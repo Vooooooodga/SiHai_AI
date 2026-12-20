@@ -76,6 +76,11 @@ country_event = {
                 sh_fit_step = { FIT = sh_home_fit AGAIN = sh_home_again POOR = sh_home_poor }
                 log = "SIHAI PROJECT DOMESTIC STABLE"
             }
+            # Only a discretionary plan that actually completed and passed both samples.
+            if = {
+                limit = { has_country_flag = sh_match_plan }
+                set_timed_country_flag = { flag = sh_review_earned days = 330 }
+            }
         }
         else_if = {
             limit = { is_difficulty > 2 has_country_flag = sh_red sh_project_stress = yes }

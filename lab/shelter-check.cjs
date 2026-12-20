@@ -90,7 +90,7 @@ function query(s,terms,peer=false){
   if(k==='sh_special_danger')return bool(s.danger);
   if(k==='sh_deficit')return bool(s.deficit);
   if(k==='sh_free')return bool(!['sh_pace','sh_watch','sh_asking','sh_reset'].some(f=>s.flags.has(f)));
-  a(['is_xenophobe','is_gestalt','is_xenophile','is_pacifist','is_militarist','is_egalitarian','is_authoritarian','has_ai_expansion_plan','is_democratic_authority','sh_committed_build','is_under_colonization','has_orbital_bombardment','sh_late','sh_early','sh_middle'].includes(k),k);
+  a(['is_xenophobe','is_gestalt','is_xenophile','is_pacifist','is_militarist','is_egalitarian','is_authoritarian','is_fanatic_egalitarian','is_fanatic_authoritarian','has_ai_expansion_plan','is_democratic_authority','sh_committed_build','is_under_colonization','has_orbital_bombardment','sh_late','sh_early','sh_middle'].includes(k),k);
   return bool(s[k]||s.fx.has(k));
  };
  return terms.every(test);
@@ -110,6 +110,15 @@ for(const [k,mod] of Object.entries(negatives)){
  const s={...baseline(),...mod};
  a.equal(can(s),false,k);
  a.equal(query(s,get(get(body(84),'if'),'limit')),false,k);
+}
+const strength=[];
+for(const [ethic,sign] of [['egalitarian',1],['authoritarian',-1]]){
+ const test=(fan,change={})=>chance({...baseline(),fx:new Set(['is_'+ethic,...(fan?['is_fanatic_'+ethic]:[])]),...change});
+ const usual=test(false),strong=test(true);
+ a(usual>0&&strong>0&&strong<1&&(strong-usual)*sign>0);
+ for(const patch of [{war:true},{permitted:false},{ai:false},{free_jobs:0},{level:2},{level:6},{deficit:true}])
+   a.equal(test(true,patch),null);
+ strength.push({ethic,usual,strong});
 }
 const curves=[];
 for(const level of [0,1,2,3,4,5,6])for(const stage of ['sh_early','sh_middle','sh_late'])for(const traits of [[],['is_authoritarian'],['is_pacifist','is_democratic_authority'],['is_egalitarian','is_xenophile'],['is_xenophobe']]){
@@ -172,4 +181,4 @@ for(let n=0;n<128;n++){
  a.equal(alarm,bomb&&seen&&!cloak&&owned&&met&&hostile&&crisis);
  annualAlarms+=Number(alarm);spaceCases++;
 }
-console.log(JSON.stringify({spaceCases,annualAlarms,scope:'Static checks and parsed condition models. No movement of refugees, no inference of observed acceptance frequencies. Inbox checks hold all other locks open.',durations,negatives:Object.keys(negatives),orders,admitted,stress,curves,budgets},null,2));
+console.log(JSON.stringify({spaceCases,annualAlarms,strength,scope:'Static checks and parsed condition models. No movement of refugees, no inference of observed acceptance frequencies. Inbox checks hold all other locks open.',durations,negatives:Object.keys(negatives),orders,admitted,stress,curves,budgets},null,2));

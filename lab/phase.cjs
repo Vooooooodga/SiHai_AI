@@ -36,9 +36,12 @@ function weights(view,table=choices,coverEnabled=view.level>=4){
    if(k==='has_policy_flag'&&v==='economic_policy_military')return !!view.military;
    if(k==='factor')return true;
    if(k==='always'&&['yes','no'].includes(v))return v==='yes';
+   if(/^is_(fanatic_)?(xenophile|xenophobe|spiritualist|pacifist|militarist|materialist)$/.test(k)){
+      const traits=view.character.map(t=>t.replace(/^is_absolute_/,'is_fanatic_'));
+      return traits.some(t=>t===k||t.replace(/^is_fanatic_/,'is_')===k)===(v==='yes');
+   }
    if(['is_imperial_authority','is_democratic_authority','is_dictatorial_authority','is_oligarchic_authority',
-       'is_megacorp','is_hive_empire','is_machine_empire','is_xenophile','is_xenophobe','is_spiritualist',
-       'is_pacifist','is_militarist','is_materialist'].includes(k))return view.character.includes(k)===(v==='yes');
+       'is_megacorp','is_hive_empire','is_machine_empire'].includes(k))return view.character.includes(k)===(v==='yes');
    if(!Object.hasOwn(truth,k)||typeof truth[k]!=='boolean'||!['yes','no'].includes(v))throw Error('unhandled '+k);
    return truth[k]===(v==='yes');
  };

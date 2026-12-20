@@ -18,6 +18,7 @@ sh_drop_project = {
     remove_country_flag = sh_build_valid
     remove_country_flag = sh_local_window
     remove_country_flag = sh_orbital_window
+    remove_country_flag = sh_match_plan
     remove_country_flag = sh_home_test
     remove_country_flag = sh_site_test
     remove_country_flag = sh_green
@@ -27,6 +28,18 @@ sh_start_project = {
     sh_drop_project = yes
     set_timed_country_flag = { flag = sh_project_lock days = 360 }
     set_timed_country_flag = { flag = $CASE$ days = 135 }
+    # The observed completion must match the current discretionary direction.
+    # A new annual decision cancels this association even if the same route wins.
+    if = {
+        limit = {
+            has_country_flag = sh_discretion
+            OR = {
+                AND = { has_country_flag = sh_home has_country_flag = sh_home_test }
+                AND = { has_country_flag = sh_scout has_country_flag = sh_site_test }
+            }
+        }
+        set_timed_country_flag = { flag = sh_match_plan days = 135 }
+    }
     country_event = { id = sihaiwater.44 days = 45 }
 }
 # Bounded reinforcement, not an estimate of profitability. One contrary observation

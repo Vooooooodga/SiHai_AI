@@ -53,3 +53,69 @@ sh_local_work = {
         AND = { has_country_flag = sh_tight sh_need = yes }
     }
 }
+
+# Evaluate once in the ordinary annual country event. A single home opportunity,
+# even if a society and its ascension both qualify on multiple worlds.
+sh_society_needs_home = {
+    sh_active = yes
+    is_nomadic = no
+    is_at_war = no
+    sh_special_danger = no
+    sh_deficit = no
+    NOT = { has_country_flag = sh_reset }
+    has_resource = { type = minerals amount > 200 }
+    has_monthly_income = { resource = energy value > 0 }
+    resource_income_compare = { resource = energy value > 0 }
+    resource_income_compare = { resource = minerals value > 0 }
+    OR = {
+        has_valid_civic = civic_machine_servitor
+        has_valid_civic = civic_machine_assimilator
+        has_active_tradition = tr_virtuality_finish
+        AND = {
+            has_active_tradition = tr_nanotech_1
+            resource_income_compare = { resource = nanites value < 0 }
+        }
+    }
+    any_owned_colony = {
+        exists = planet
+        planet = {
+            is_owned_by = root
+            is_controlled_by = root
+            is_under_colonization = no
+            has_orbital_bombardment = no
+            has_building_construction = no
+            OR = {
+                AND = {
+                    root = { has_valid_civic = civic_machine_servitor }
+                    free_building_slots > 0
+                    any_owned_pop_group = { is_pop_category = bio_trophy_unemployment }
+                }
+                AND = {
+                    root = { has_valid_civic = civic_machine_assimilator }
+                    free_district_slots > 0
+                    free_housing < 0
+                    any_owned_pop_group = { is_being_assimilated = yes }
+                }
+                AND = {
+                    root = { has_active_tradition = tr_virtuality_finish }
+                    free_district_slots > 0
+                    free_jobs < 1
+                    free_housing >= 0
+                }
+                AND = {
+                    root = {
+                        has_active_tradition = tr_nanotech_1
+                        resource_income_compare = { resource = nanites value < 0 }
+                    }
+                    free_district_slots > 0
+                    num_unemployed > 0
+                    free_jobs < 1
+                    OR = {
+                        num_free_districts = { type = district_mining value > 0 }
+                        num_free_districts = { type = district_farming value > 0 }
+                    }
+                }
+            }
+        }
+    }
+}

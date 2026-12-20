@@ -2,6 +2,8 @@
 
 > **研究分支，退出验收失败，暂不试用。** [收信与行动实测](experiments/receipt/README.md)中，AI 在冷却中记录更新，20 天后才转为合作。菜单退出异常，已停止追加启动。下文的试用包及预览说明属于早期版本。
 
+> **文明与项目研究**　[思潮强度、特殊社会与战略延续](experiments/priorities/README.md)已写入研究脚本，只有静态和离线证据。Z1 后未追加启动。朋友版保持不变。
+
 > **难度研究更新**　[65 条需求核对表](research/REQUIREMENTS.zh.md) · [取消原版难度加成的范围](experiments/difficulty/README.md)。当前源码默认尝试移除通用难度加成，保留四海 0–6 档决策差异。只通过静态和离线检查，实际效果与其他局势差异待查。
 
 > 本分支最新试用包为 **0.26.0-rc.5**。见[本版安装与回退](experiments/attribution/preview/README.txt)、[供给归因实测](experiments/attribution/LIVE.zh.md)与[年度选择离线对照](experiments/diversity/README.md)。下文保留 0.25.0 朋友试用包说明。各版请勿混装。

@@ -48,6 +48,9 @@ sh_choose_asylum = {
             modifier = { factor = 1.35 is_pacifist = yes }
             modifier = { factor = 1.4 is_egalitarian = yes }
             modifier = { factor = 0.75 is_authoritarian = yes }
+            # Strength only affects a legal opening, never the right to request it.
+            modifier = { factor = 1.18 is_fanatic_egalitarian = yes }
+            modifier = { factor = 0.85 is_fanatic_authoritarian = yes }
             modifier = { factor = 1.2 is_democratic_authority = yes }
             modifier = { factor = 0.75 sh_early = yes has_ai_expansion_plan = yes }
             modifier = { factor = 1.35 sh_middle = yes has_commercial_pact = from }

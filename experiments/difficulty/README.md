@@ -26,7 +26,7 @@
 ## 已完成的检查
 
 - 在仓库根用 `node lab/equality-check.cjs` 复算[目标范围](results.json)，逐个检查允许的键、空值及遗漏。用 `python3 -B experiments/difficulty/inspect.py "$GAME"` 指向本人已有的 4.6.2 安装根目录，可复算[本地比对摘要](input.json)。只读取三份原版定义与两份候选，统计覆盖的数值项。
-- `node lab/depth-check.cjs` 复算[离线对照](depth.json)。36 份脚本、92 条难度判断。仅在内存中固定四海各档用于核查，检查正向与反向门槛、七档组合和 588 个年度权重对照。实际包沿用开局难度，未提供第二个档位开关。未模拟原版经济、游戏调度、视觉效果或胜率。
+- `node lab/depth-check.cjs` 复算[离线对照](depth.json)。本次历史版本为 36 份脚本、92 条难度判断。study-priorities-1 增加项目延续后为 37 份脚本、94 条判断。仅在内存中固定四海各档用于核查，检查正向与反向门槛、七档组合和 588 个年度权重对照。实际包沿用开局难度，未提供第二个档位开关。未模拟原版经济、游戏调度、视觉效果或胜率。
 - `node lab/review.cjs`、`node lab/portable.cjs` 和 lab 下 39 份 *-check.cjs 通过，另复核此前多组回放。无本轮游戏记录。
 
 ## 下一步与回退

@@ -1,0 +1,244 @@
+{
+  "scope": "Restricted .20, .44 and .45 interpreter with supplied completion and native condition proxies. No game actions or realized spending.",
+  "pressureComparisons": 1374,
+  "societies": [
+    {
+      "society": "servitor",
+      "year": 2220,
+      "base": 0.24528301886792453,
+      "home": 0.34210526315789475
+    },
+    {
+      "society": "servitor",
+      "year": 2315,
+      "base": 0.2631578947368421,
+      "home": 0.36363636363636365
+    },
+    {
+      "society": "servitor",
+      "year": 2420,
+      "base": 0.3979591836734694,
+      "home": 0.514003294892916
+    },
+    {
+      "society": "assimilator",
+      "year": 2220,
+      "base": 0.24528301886792453,
+      "home": 0.34210526315789475
+    },
+    {
+      "society": "assimilator",
+      "year": 2315,
+      "base": 0.2631578947368421,
+      "home": 0.36363636363636365
+    },
+    {
+      "society": "assimilator",
+      "year": 2420,
+      "base": 0.3979591836734694,
+      "home": 0.514003294892916
+    },
+    {
+      "society": "virtual",
+      "year": 2220,
+      "base": 0.24528301886792453,
+      "home": 0.34210526315789475
+    },
+    {
+      "society": "virtual",
+      "year": 2315,
+      "base": 0.2631578947368421,
+      "home": 0.36363636363636365
+    },
+    {
+      "society": "virtual",
+      "year": 2420,
+      "base": 0.3979591836734694,
+      "home": 0.514003294892916
+    },
+    {
+      "society": "nanites",
+      "year": 2220,
+      "base": 0.24528301886792453,
+      "home": 0.34210526315789475
+    },
+    {
+      "society": "nanites",
+      "year": 2315,
+      "base": 0.2631578947368421,
+      "home": 0.36363636363636365
+    },
+    {
+      "society": "nanites",
+      "year": 2420,
+      "base": 0.3979591836734694,
+      "home": 0.514003294892916
+    }
+  ],
+  "strength": [
+    {
+      "year": 2220,
+      "ethic": "xenophile",
+      "key": "bridge",
+      "usual": 0.1984732824427481,
+      "strong": 0.2261202830188679
+    },
+    {
+      "year": 2220,
+      "ethic": "xenophobe",
+      "key": "bridge",
+      "usual": 0.11016949152542373,
+      "strong": 0.09521757862990089
+    },
+    {
+      "year": 2220,
+      "ethic": "materialist",
+      "key": "scout",
+      "usual": 0.45454545454545453,
+      "strong": 0.4957983193277311
+    },
+    {
+      "year": 2220,
+      "ethic": "militarist",
+      "key": "guard",
+      "usual": 0.14563106796116504,
+      "strong": 0.16745506149479658
+    },
+    {
+      "year": 2220,
+      "ethic": "pacifist",
+      "key": "home",
+      "usual": 0.23809523809523808,
+      "strong": 0.2694063926940639
+    },
+    {
+      "year": 2220,
+      "ethic": "spiritualist",
+      "key": "home",
+      "usual": 0.24528301886792453,
+      "strong": 0.2771955186122154
+    },
+    {
+      "year": 2315,
+      "ethic": "xenophile",
+      "key": "bridge",
+      "usual": 0.36908517350157727,
+      "strong": 0.4083890433650832
+    },
+    {
+      "year": 2315,
+      "ethic": "xenophobe",
+      "key": "bridge",
+      "usual": 0.2263056092843327,
+      "strong": 0.19911903093402744
+    },
+    {
+      "year": 2315,
+      "ethic": "materialist",
+      "key": "scout",
+      "usual": 0.2556237218813906,
+      "strong": 0.2883675464320626
+    },
+    {
+      "year": 2315,
+      "ethic": "militarist",
+      "key": "guard",
+      "usual": 0.15657620041753653,
+      "strong": 0.17969543147208122
+    },
+    {
+      "year": 2315,
+      "ethic": "pacifist",
+      "key": "home",
+      "usual": 0.2556237218813906,
+      "strong": 0.2883675464320626
+    },
+    {
+      "year": 2315,
+      "ethic": "spiritualist",
+      "key": "home",
+      "usual": 0.2631578947368421,
+      "strong": 0.2964824120603015
+    },
+    {
+      "year": 2420,
+      "ethic": "xenophile",
+      "key": "bridge",
+      "usual": 0.22174840085287847,
+      "strong": 0.2516197818420405
+    },
+    {
+      "year": 2420,
+      "ethic": "xenophobe",
+      "key": "bridge",
+      "usual": 0.12470023980815348,
+      "strong": 0.10801564027370478
+    },
+    {
+      "year": 2420,
+      "ethic": "materialist",
+      "key": "scout",
+      "usual": 0.17615176151761516,
+      "strong": 0.2014709745206199
+    },
+    {
+      "year": 2420,
+      "ethic": "militarist",
+      "key": "guard",
+      "usual": 0.24064171122994651,
+      "strong": 0.2721681189133778
+    },
+    {
+      "year": 2420,
+      "ethic": "pacifist",
+      "key": "home",
+      "usual": 0.38860103626943004,
+      "strong": 0.42857142857142855
+    },
+    {
+      "year": 2420,
+      "ethic": "spiritualist",
+      "key": "home",
+      "usual": 0.3979591836734694,
+      "strong": 0.4382022471910112
+    }
+  ],
+  "continuity": [
+    {
+      "year": 2220,
+      "route": "home",
+      "without": 0.23076923076923078,
+      "withReview": 0.2727272727272727
+    },
+    {
+      "year": 2220,
+      "route": "scout",
+      "without": 0.4444444444444444,
+      "withReview": 0.5
+    },
+    {
+      "year": 2315,
+      "route": "home",
+      "without": 0.24793388429752067,
+      "withReview": 0.2918287937743191
+    },
+    {
+      "year": 2315,
+      "route": "scout",
+      "without": 0.24793388429752067,
+      "withReview": 0.2918287937743191
+    },
+    {
+      "year": 2420,
+      "route": "home",
+      "without": 0.37894736842105264,
+      "withReview": 0.4326923076923077
+    },
+    {
+      "year": 2420,
+      "route": "scout",
+      "without": 0.1703056768558952,
+      "withReview": 0.20418848167539266
+    }
+  ]
+}

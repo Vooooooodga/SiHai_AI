@@ -1,7 +1,7 @@
 {
   "scope": "Offline script predicate equivalence and annual proxy weights. No game, production or difficulty modifiers simulated.",
-  "fileCount": 36,
-  "predicateCount": 92,
+  "fileCount": 37,
+  "predicateCount": 94,
   "checks": 588,
   "ensign": {
     "world": 2,
@@ -373,6 +373,7 @@
   "counts": {
     "sihai/common/scripted_effects/sihai.txt": 6,
     "sihai/common/scripted_effects/sihai_choice.txt": 1,
+    "sihai/common/scripted_effects/sihai_context.txt": 1,
     "sihai/common/scripted_effects/sihai_field.txt": 1,
     "sihai/common/scripted_effects/sihai_incident.txt": 1,
     "sihai/common/scripted_effects/sihai_memory.txt": 6,
@@ -400,7 +401,7 @@
     "sihai/common/scripted_triggers/sihai_supply.txt": 5,
     "sihai/common/scripted_triggers/sihai_warning.txt": 2,
     "sihai/events/sihai.txt": 1,
-    "sihai/events/sihai_context.txt": 12,
+    "sihai/events/sihai_context.txt": 13,
     "sihai/events/sihai_line.txt": 1,
     "sihai/events/sihai_orders.txt": 2,
     "sihai/events/sihai_projects.txt": 1,

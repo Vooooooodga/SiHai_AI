@@ -1,4 +1,5 @@
 sh_displace = {
+    sh_drop_review = yes
     sh_gate_cancel = yes
     sh_clear_shelter_review = yes
     sh_close_partnership = yes

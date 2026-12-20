@@ -6,7 +6,7 @@ const {base,read,parse,get}=require('../../lab/syntax.cjs');
 const {weights}=require('../../lab/phase.cjs');
 const authority='is_democratic_authority is_oligarchic_authority is_dictatorial_authority is_imperial_authority is_megacorp is_hive_empire is_machine_empire'.split(' ');
 const ethics='is_pacifist is_militarist is_xenophile is_xenophobe is_authoritarian is_egalitarian is_materialist is_spiritualist'.split(' ');
-const selected=new Set([...authority,...ethics,...'is_gestalt is_homicidal is_unfriendly is_genocidal_infernal is_worker_coop_empire is_nomadic country_uses_bio_ships is_robotic has_encountered_other_species has_citizenship_type has_trait has_civic has_valid_civic has_tradition has_ethic has_authority has_origin has_ascension_perk has_menace_perk has_advanced_authority on_post_government_changed on_country_ethos_changed on_tradition_picked'.split(' ')]);
+const selected=new Set([...authority,...ethics,...'is_gestalt is_homicidal is_unfriendly is_genocidal_infernal is_worker_coop_empire is_nomadic country_uses_bio_ships is_robotic has_encountered_other_species has_citizenship_type has_trait has_civic has_valid_civic has_active_tradition has_tradition has_ethic has_authority has_origin has_ascension_perk has_menace_perk has_advanced_authority on_post_government_changed on_country_ethos_changed on_tradition_picked'.split(' ')]);
 function files(d){
  return fs.readdirSync(path.join(base,d),{withFileTypes:true}).flatMap(e=>{
    const p=d+'/'+e.name;
@@ -28,10 +28,12 @@ for (const file of inputs){
 assert(authority.concat(ethics).every(k=>refs[k]?.length));
 const distinct=k=>[...new Set((refs[k]||[]).map(v=>v.value))].sort();
 assert.deepEqual(distinct('has_trait'),['trait_hive_mind']);
-assert.deepEqual(distinct('has_valid_civic'),['civic_fanatic_purifiers','civic_hive_devouring_swarm','civic_inwards_perfection']);
+assert.deepEqual(distinct('has_valid_civic'),['civic_fanatic_purifiers','civic_hive_devouring_swarm','civic_inwards_perfection','civic_machine_assimilator','civic_machine_servitor']);
 assert.deepEqual(distinct('has_civic'),['civic_machine_terminator']);
 assert.deepEqual(distinct('has_tradition'),['tr_mercantile_adaptive_economic_policies','tr_mercantile_adopt']);
-assert(!Object.keys(refs).some(k=>/^is_fanatic_|^is_absolute_/.test(k)));
+assert.deepEqual(distinct('has_active_tradition'),['tr_nanotech_1','tr_virtuality_finish']);
+assert(ethics.every(k=>refs[k.replace(/^is_/,'is_fanatic_')]?.length));
+assert(!Object.keys(refs).some(k=>/^is_absolute_/.test(k)));
 const absent=['has_ascension_perk','has_menace_perk','has_advanced_authority','has_origin','has_authority','has_ethic'];
 assert(absent.every(k=>!refs[k]));
 // Evaluate exactly the local speaker guard. Only the native flags are stubbed.
@@ -62,14 +64,16 @@ function annual(year,character,opts={}){
 const comparisons=[];
 for(const year of [2220,2315,2420]){
  // The two pairs have the same broad flags under 4.6.2 native predicates.
- // Fail if a new annual test needs a narrower flag. No full empire generation.
+ // Pass narrow inputs and infer the broad predicate. No full empire generation.
  // Proxy for common/scripted_triggers/00_scripted_triggers.txt:1681-1792.
  const oligarchy=(...traits)=>annual(year,['is_oligarchic_authority',...traits.map(t=>{
    const key='is_'+t.replace(/^(fanatic|absolute)_/,'');
-   assert(ethics.includes(key));return key;
+   assert(ethics.includes(key));return "is_"+t;
  })]);
  const x=oligarchy('fanatic_materialist','xenophile'),y=oligarchy('materialist','fanatic_xenophile');
- assert.deepEqual(x,y);
+ assert(x.scout>y.scout&&x.bridge<y.bridge);
+ assert.deepEqual(x,oligarchy('absolute_materialist','xenophile'));
+ assert.deepEqual(y,oligarchy('materialist','absolute_xenophile'));
  const other=oligarchy('fanatic_materialist','xenophobe');
  assert(other.bridge<x.bridge);
  const closed=['is_oligarchic_authority','is_pacifist','is_xenophobe'];

@@ -42,6 +42,7 @@ sh_reopen = {
     sh_end_quote = yes
     sh_clear_edge = yes
     sh_forget_projects = yes
+    sh_drop_review = yes
     sh_clear_warning = yes
     remove_country_flag = sh_hint
     sh_forget = yes
