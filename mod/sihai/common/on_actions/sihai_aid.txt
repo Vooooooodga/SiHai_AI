@@ -1,0 +1,10 @@
+on_leaving_system_fleet = { events = { sihaiwater.444 } }
+on_entering_system_fleet = { events = { sihaiwater.445 } }
+on_entering_battle = { events = { sihaiwater.446 } }
+on_leave_federation = { events = { sihaiwater.447 } }
+on_war_exited = { events = { sihaiwater.448 } }
+on_new_country_selected = { events = { sihaiwater.448 } }
+on_sign_defensive_pact = { events = { sihaiwater.449 } }
+on_fleet_destroyed_victim = { events = { sihaiwater.450 } }
+on_system_lost = { events = { sihaiwater.452 } }
+on_system_controller_changed = { events = { sihaiwater.453 } }

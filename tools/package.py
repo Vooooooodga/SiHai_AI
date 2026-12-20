@@ -65,10 +65,12 @@ def package(target):
                      'TRADE_YES TRADE_TIGHT TRADE_MUTE TRADE_UPDATE TRADE_SKIP TRADE_KEEP TRADE_CHANGE '
                      'DISPATCH_TITLE DISPATCH_TEXT DISPATCH_SKIP DISPATCH_SEND DISPATCH_MUTE '
                      'DISPATCH_READY DISPATCH_NOTED '
+                     'AID_TITLE AID_REQUEST AID_SKIP AID_TRY AID_RECEIPT_TITLE AID_ACK AID_FOUGHT AID_MUTE INBOX_AID '
+                     'AID_ASK AID_SEND AID_PASS AID_OFF AID_ATTEMPT '
                      'INBOX_TEXT INBOX_CLOSE INBOX_ROUTE INBOX_TRADE INBOX_KIN INBOX_DISPATCH INBOX_BLOCKED '
                      'WARNING_TITLE WARNING_TEXT UPGRADE_TITLE UPGRADE_TEXT').split()
             expected_keys = {'SIHAI_' + part for part in parts}
-            expected_keys.update(('sihai_opinion_route_kept', 'sihai_opinion_route_gap'))
+            expected_keys.update(('sihai_opinion_route_kept', 'sihai_opinion_route_gap','sihai_opinion_aid_seen'))
             expected_keys.update(('decision_sihai_inbox', 'decision_sihai_inbox_desc'))
             messages_by_name = {}
             for row in lines[1:]:
@@ -83,7 +85,7 @@ def package(target):
                 if re.findall(r'[0-9]+',suffix) != [days]:
                     raise ValueError('Review reply deadline ' + name + ' in ' + key)
             for name, value in messages_by_name.items():
-                if name in ('SIHAI_DISPATCH_READY','SIHAI_DISPATCH_NOTED','SIHAI_AFTER_WAR_TEXT', 'SIHAI_KIN_BROKEN', 'SIHAI_KIN_CLEAR',
+                if name in ('SIHAI_AID_ACK','SIHAI_AID_FOUGHT','SIHAI_AID_ATTEMPT','SIHAI_DISPATCH_READY','SIHAI_DISPATCH_NOTED','SIHAI_AFTER_WAR_TEXT', 'SIHAI_KIN_BROKEN', 'SIHAI_KIN_CLEAR',
                             'SIHAI_KIN_UNKNOWN', 'SIHAI_ROUTE_OPEN', 'SIHAI_ROUTE_KEPT',
                             'SIHAI_ROUTE_GAP', 'SIHAI_ROUTE_LAPSED', 'SIHAI_ROUTE_REVOKED', 'SIHAI_ENVOY_TEXT', 'SIHAI_TRADE_ACK_TEXT', 'SIHAI_TRADE_LAPSED_TEXT',
                             'SIHAI_TRADE_RECEIVED_TEXT', 'SIHAI_WARNING_TEXT'):
@@ -92,6 +94,11 @@ def package(target):
                 if name in ('SIHAI_DISPATCH_TEXT','SIHAI_KIN_TEXT', 'SIHAI_ROUTE_TEXT', 'SIHAI_TRADE_POWER',
                             'SIHAI_TRADE_FOOD', 'SIHAI_TRADE_GOODS') and value.count('[From.GetName]') != 1:
                     raise ValueError('Missing sender name in ' + key + ' ' + name)
+            for prompt in ('SIHAI_AID_REQUEST','SIHAI_AID_ASK'):
+                plea = messages_by_name[prompt]
+                if (sorted(re.findall(r'\[[^]]+\]',plea)) != ['[From.GetName]','[FromFrom.GetName]']
+                        or '15' not in plea):
+                    raise ValueError('Missing or unexpected allied plea details in '+key)
             if messages_by_name['SIHAI_KIN_TEXT'].count('[FromFrom.GetName]') != 1:
                 raise ValueError('Missing planet in ' + key)
             for topic, item in [('POWER', 'energy'), ('FOOD', 'food'),
@@ -106,6 +113,8 @@ def package(target):
                              'sihai_materials', 'sihai_solidarity', 'sihai_campaign', 'sihai_development')]
     required.extend(messages)
     for feature, folders in {
+        'aid': ('events','common/on_actions','common/scripted_triggers','common/scripted_effects'),
+        'sortie': ('common/scripted_triggers',),
         'player': ('events', 'common/on_actions', 'common/opinion_modifiers', 'common/message_types',
                    'common/scripted_triggers', 'common/scripted_effects'),
         'envoy': ('events', 'common/message_types', 'common/scripted_triggers', 'common/scripted_effects'),

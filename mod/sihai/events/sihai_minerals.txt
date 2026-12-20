@@ -11,6 +11,7 @@ country_event = {
         NOR = {
             has_country_flag = sh_trade28_mail
             has_country_flag = sh_dispatch28_mail
+            has_country_flag = sh_aid28_mail
             has_country_flag = sh_route28_mail
             has_country_flag = sh_kin28_mail_recent
         }

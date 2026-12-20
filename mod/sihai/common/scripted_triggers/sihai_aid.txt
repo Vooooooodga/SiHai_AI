@@ -1,0 +1,306 @@
+# ROOT has lost a fleet at home, FROM is the invader, FROMFROM the site.
+# Never choose an ally by inspecting their hidden readiness, ships or funds.
+sh_aid28_home = {
+    sh_028_active = yes
+    sh_speaker = yes
+    is_difficulty > 3
+    OR = { has_federation = yes num_defensive_pacts > 0 }
+    sh_free = yes
+    has_country_flag = sh_aid28_seed
+    has_country_flag = sh_sol_open
+    exists = from
+    exists = fromfrom
+    has_country_flag = sh_sol_attacker@from
+    has_communications = from
+    is_at_war_with = from
+    NOR = {
+        has_country_flag = sh_aid28_open
+        has_country_flag = sh_aid28_pledged
+        has_country_flag = sh_sortie28_live
+        has_country_flag = sh_strategy_rest
+        has_country_flag = sh_sol_watch
+    }
+    fromfrom = {
+        is_owned_by = root
+        is_in_sensor_range_of_country = root
+        has_star_flag = sh_sol_site@root
+        exists = starbase
+        starbase = { is_controlled_by = root }
+    }
+    any_war = {
+        has_war_flag = sh_sol_case@root
+        sh_sol_defence = yes
+    }
+}
+# THIS is a possible recipient in ROOT's known relations.
+sh_aid28_candidate = {
+    OR = { is_in_federation_with = root has_defensive_pact = root }
+    is_at_war_with = from
+    has_communications = root
+    root = {
+        sh_sol_peer = { ALLY = prev }
+        NOT = { has_country_flag = sh_aid28_asked@prev }
+    }
+    any_war = {
+        has_war_flag = sh_sol_case@root
+        sh_sol_defence = yes
+        is_war_participant = { who = prev side = defenders }
+    }
+}
+
+# ROOT responder, FROM requesting home, FROMFROM system, FROMFROMFROM invader.
+# A letter about an unseen system is withheld. No new map or combat intel.
+sh_aid28_channel = {
+    exists = from
+    exists = fromfrom
+    exists = fromfromfrom
+    has_country_flag = sh_aid28_ticket@from
+    has_country_flag = sh_aid28_delivery
+    NOT = { has_country_flag = sh_aid28_pledged }
+    has_communications = from
+    has_communications = fromfromfrom
+    is_at_war_with = fromfromfrom
+    OR = { is_in_federation_with = from has_defensive_pact = from }
+    OR = {
+        AND = {
+            NOT = { has_country_flag = sh_aid28_sender@from }
+            from = { sh_028_active = yes sh_speaker = yes sh_sol_peer = { ALLY = root } }
+        }
+        AND = {
+            has_country_flag = sh_aid28_sender@from
+            sh_028_active = yes
+            sh_speaker = yes
+            sh_sol_peer = { ALLY = from }
+            from = { sh_player28_peer = yes has_country_flag = sh_aid28_origin }
+        }
+    }
+    from = {
+        has_country_flag = sh_aid28_open
+        has_country_flag = sh_aid28_invited@root
+        has_country_flag = sh_sol_attacker@fromfromfrom
+        has_communications = fromfromfrom
+        is_at_war_with = fromfromfrom
+    }
+    fromfrom = {
+        has_star_flag = sh_sol_site@from
+        is_owned_by = from
+        is_in_sensor_range_of_country = from
+        is_in_sensor_range_of_country = root
+        has_access_fleet = root
+        exists = starbase
+        starbase = { is_controlled_by = from }
+    }
+    any_war = {
+        has_war_flag = sh_sol_case@from
+        is_war_participant = { who = from side = defenders }
+        is_war_participant = { who = root side = defenders }
+        is_war_participant = { who = fromfromfrom side = attackers }
+    }
+}
+sh_aid28_player = {
+    sh_player28_peer = yes
+    sh_aid28_channel = yes
+    from = { has_country_flag = sh_aid28_human@root }
+    NOT = { has_country_flag = sh_aid28_quiet }
+}
+sh_aid28_available = {
+    NOR = {
+        has_country_flag = sh_aid28_mail
+        has_country_flag = sh_trade28_mail
+        has_country_flag = sh_route28_mail
+        has_country_flag = sh_dispatch28_mail
+        has_country_flag = sh_kin28_mail_recent
+        has_active_event = { sihaiwater.420 }
+        has_active_event = { sihaiwater.305 }
+        has_active_event = { sihaiwater.313 }
+    }
+}
+
+# ROOT entering fleet, FROM entered system. Being seen here is not combat.
+sh_aid28_path = {
+    exists = owner
+    exists = from
+    exists = from.owner
+    is_controlled_by = owner
+    is_mobile = yes
+    is_ship_class = shipclass_military
+    has_ship_owner_type = country
+    is_alliance_fleet = no
+    is_leased = no
+    is_cloaked = no
+    has_fleet_flag = sh_sortie28_sent@owner
+    is_in_sensor_range_of_country = from.owner
+    owner = {
+        sh_028_active = yes
+        has_country_flag = sh_sortie28_live
+        has_country_flag = sh_aid28_pledged
+        has_country_flag = sh_aid28_watch@from.owner
+    }
+    from = {
+        has_star_flag = sh_sortie28_dest@root
+        has_star_flag = sh_sol_site@owner
+        is_in_sensor_range_of_country = owner
+    }
+    from.owner = {
+        OR = {
+            AND = { sh_028_active = yes sh_sol_peer = { ALLY = root.owner } }
+            AND = {
+                sh_player28_peer = yes
+                has_country_flag = sh_aid28_origin
+                root.owner = { has_country_flag = sh_aid28_sender@from.owner sh_sol_peer = { ALLY = from.owner } }
+            }
+        }
+        has_country_flag = sh_aid28_open
+        has_country_flag = sh_aid28_try@root.owner
+        any_war = {
+            has_war_flag = sh_sol_case@prev
+            is_war_participant = { who = prev side = defenders }
+            is_war_participant = { who = root.owner side = defenders }
+            any_war_participant = {
+                from.owner = {
+                    has_country_flag = sh_sol_attacker@prev
+                    is_at_war_with = prev
+                    has_communications = prev
+                }
+                prev = { is_war_participant = { who = prev side = attackers } }
+            }
+        }
+    }
+}
+
+# THIS home, ROOT and FROM combatants, FROMFROM and FROMFROMFROM their fleets.
+# Only a new combat callback after consent counts, never passage or presence.
+sh_aid28_evidence = {
+    has_country_flag = sh_aid28_open
+    has_country_flag = sh_aid28_invited@$ALLY$
+    has_country_flag = sh_aid28_try@$ALLY$
+    sh_sol_engagement = { ALLY = $ALLY$ ENEMY = $ENEMY$ }
+    $ALLY$ = {
+        has_country_flag = sh_aid28_pledged
+        has_country_flag = sh_aid28_watch@prev
+    }
+    $FLEET$ = {
+        is_controlled_by = $ALLY$
+        is_mobile = yes
+        has_ship_owner_type = country
+        is_alliance_fleet = no
+        is_leased = no
+    }
+    OR = {
+        AND = { has_country_flag = sh_aid28_human@$ALLY$ $ALLY$ = { sh_player28_peer = yes } }
+        AND = {
+            NOT = { has_country_flag = sh_aid28_human@$ALLY$ }
+            $ALLY$ = { sh_028_active = yes has_country_flag = sh_sortie28_live }
+            $FLEET$ = { has_fleet_flag = sh_sortie28_arrived@owner }
+        }
+    }
+}
+
+sh_aid28_outstanding = {
+    OR = {
+        has_country_flag = sh_aid28_delivery
+        has_country_flag = sh_aid28_seed
+        has_country_flag = sh_aid28_outbox
+        has_country_flag = sh_aid28_origin
+        has_country_flag = sh_aid28_open
+        has_country_flag = sh_aid28_pledged
+        has_country_flag = sh_sortie28_live
+    }
+}
+
+# Only the player can authorize transmitting a loss in their own territory.
+# ROOT = player, FROM invader, FROMFROM lost fleet, FROMFROMFROM combatant.
+sh_aid28_own_loss = {
+    sh_player28_peer = yes
+    is_difficulty > 3
+    sh_aid28_available = yes
+    OR = { has_federation = yes num_defensive_pacts > 0 }
+    NOR = {
+        has_country_flag = sh_sol_lock
+        has_country_flag = sh_aid28_quiet
+        sh_aid28_outstanding = yes
+    }
+    exists = from
+    from = { sh_028_active = yes }
+    has_communications = from
+    is_at_war_with = from
+    exists = fromfrom.solar_system
+    exists = fromfromfrom.solar_system
+    fromfrom = {
+        is_owned_by = root
+        is_controlled_by = root
+        is_ship_class = shipclass_military
+        has_ship_owner_type = country
+        is_mobile = yes
+        is_alliance_fleet = no
+        is_leased = no
+        solar_system = {
+            is_owned_by = root
+            is_in_sensor_range_of_country = root
+            exists = starbase
+            starbase = { is_controlled_by = root }
+        }
+    }
+    fromfromfrom = {
+        is_owned_by = from
+        is_controlled_by = from
+        is_in_sensor_range_of_country = root
+        is_mobile = yes
+        is_ship_class = shipclass_military
+        is_cloaked = no
+        solar_system = { is_same_value = fromfrom.solar_system }
+    }
+    count_war = { count = 1 limit = { sh_sol_defence = yes } }
+}
+# Player's choice of recipient uses only bilateral status and the common war.
+sh_aid28_public = {
+    sh_028_active = yes
+    sh_speaker = yes
+    has_communications = root
+    is_at_war_with = from
+    OR = { has_defensive_pact = root is_in_federation_with = root }
+    root = {
+        has_communications = prev
+        NOR = {
+            has_country_flag = sh_aid28_asked@prev
+            is_at_war_with = prev
+            has_rival = prev
+            is_hostile = prev
+        }
+    }
+    any_war = {
+        sh_sol_defence = yes
+        is_war_participant = { who = prev side = defenders }
+    }
+}
+# ROOT = human homeowner, FROM prospective ally, FROMFROM site,
+# FROMFROMFROM attacker. The loss does not leave this country before SEND.
+sh_aid28_offer = {
+    sh_player28_peer = yes
+    has_country_flag = sh_aid28_outbox
+    NOT = { has_country_flag = sh_aid28_quiet }
+    exists = from
+    exists = fromfrom
+    exists = fromfromfrom
+    has_country_flag = sh_aid28_draft@from
+    has_country_flag = sh_sol_attacker@fromfromfrom
+    has_communications = from
+    has_communications = fromfromfrom
+    is_at_war_with = fromfromfrom
+    OR = { has_defensive_pact = from is_in_federation_with = from }
+    NOR = { is_at_war_with = from is_hostile = from has_rival = from }
+    from = { sh_028_active = yes sh_speaker = yes has_communications = root }
+    fromfrom = {
+        has_star_flag = sh_sol_site@root
+        is_owned_by = root
+        is_in_sensor_range_of_country = root
+        exists = starbase
+        starbase = { is_controlled_by = root }
+    }
+    any_war = {
+        has_war_flag = sh_sol_case@root
+        is_war_participant = { who = root side = defenders }
+        is_war_participant = { who = from side = defenders }
+        is_war_participant = { who = fromfromfrom side = attackers }
+    }
+}

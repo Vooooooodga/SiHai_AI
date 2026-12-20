@@ -1,0 +1,180 @@
+# ROOT responder, FROM petitioner, FROMFROM site, FROMFROMFROM aggressor.
+# The caller checks the live case, federation and shared defensive war.
+sh_sortie28_ready = {
+    sh_028_active = yes
+    sh_speaker = yes
+    sh_sortie28_slot = yes
+    sh_deficit = no
+    NOT = { has_country_flag = sh_sol_open }
+    NOT = { has_country_flag = sh_sol_pending }
+    NOT = { has_country_flag = sh_sol_watch }
+    NOT = { has_country_flag = sh_aid28_open }
+    is_difficulty > 3
+    is_at_war = yes
+    OR = { is_in_federation_with = from has_defensive_pact = from }
+    NOR = {
+        has_country_flag = sh_sortie28_rest
+        has_country_flag = sh_many_fronts
+        has_country_flag = sh_defend
+        has_country_flag = sh_worsening
+        has_country_flag = sh_edge_gap
+        has_country_flag = sh_hit_unknown
+        has_country_flag = sh_alert_unknown
+        has_country_flag = sh_hazard
+        has_country_flag = sh_hazard_contact
+        sh_special_danger = yes
+        sh_war_load = yes
+        sh_exhausted = yes
+        sh_rationing = yes
+    }
+    has_resource = { type = energy amount > 600 }
+    resource_income_compare = { resource = energy value > 3 }
+    has_resource = { type = minerals amount > 300 }
+    OR = {
+        AND = {
+            country_uses_bio_ships = yes
+            has_resource = { type = food amount > 600 }
+            resource_income_compare = { resource = food value > 3 }
+        }
+        AND = {
+            country_uses_bio_ships = no
+            has_resource = { type = alloys amount > 400 }
+            resource_income_compare = { resource = alloys value > 0 }
+        }
+    }
+    NOT = {
+        any_owned_colony = {
+            exists = planet
+            planet = {
+                OR = {
+                    NOT = { is_controlled_by = root }
+                    has_ground_combat = yes
+                    has_orbital_bombardment = yes
+                }
+            }
+        }
+    }
+}
+
+# Allow a watch after withdrawal. No enemy fleet power, orders or destinations
+# are read directly. A visible third belligerent invalidates this dispatch.
+sh_sortie28_target = {
+    is_in_sensor_range_of_country = root
+    is_owned_by = from
+    has_access_fleet = root
+    exists = starbase
+    starbase = {
+        is_owned_by = from
+        is_controlled_by = from
+        exists = fleet
+        fleet = { is_in_sensor_range_of_country = root is_disabled = no }
+    }
+    NOT = {
+        any_fleet_in_system = {
+            is_in_sensor_range_of_country = root
+            is_cloaked = no
+            NOT = { is_owned_by = fromfromfrom }
+            exists = owner
+            OR = {
+                owner = { is_hostile = root }
+                root = { is_hostile = prev.owner }
+            }
+        }
+    }
+}
+
+# Fleet scope, shared with the home guard check. Automation settings are
+# transient in vanilla. Events can check active auto-move targets and orders.
+sh_sortie28_available = {
+    is_owned_by = root
+    is_controlled_by = root
+    is_ship_class = shipclass_military
+    has_ship_owner_type = country
+    is_alliance_fleet = no
+    is_leased = no
+    is_mobile = yes
+    exists = solar_system
+    is_system_locked = no
+    is_fleet_idle = yes
+    has_auto_move_target = no
+    is_disabled = no
+    is_cloaked = no
+    is_in_combat = no
+    is_upgrading = no
+    is_being_repaired = no
+    NOR = {
+        has_fleet_order = repair_fleet_order
+        has_fleet_order = return_fleet_order
+        has_fleet_order = merge_fleet_order
+        has_fleet_order = follow_order
+        has_fleet_order = upgrade_design_at_starbase_fleet_order
+        has_fleet_order = upgrade_design_at_orbitable_fleet_order
+    }
+}
+
+sh_sortie28_fleet = {
+    sh_sortie28_available = yes
+    fleet_power > 1000
+    solar_system = {
+        has_hyperlane_to = fromfrom
+        is_capital_system = no
+        is_in_sensor_range_of_country = root
+        exists = starbase
+        OR = {
+            AND = { is_owned_by = root starbase = { is_controlled_by = root } }
+            AND = { is_owned_by = from starbase = { is_controlled_by = from } }
+        }
+        hostile_military_power = { who = root safety_buffer = no value <= 0 }
+    }
+    # PREV here is the candidate fleet. Compare only ROOT's perceived
+    # aggregate threat, with the engine's safety margin.
+    fromfrom = {
+        hostile_military_power = { who = root safety_buffer = yes value < prev.trigger:fleet_power }
+    }
+}
+# Check once after selection, never a nested search per candidate.
+sh_sortie28_reserve = {
+    # Keep a separate idle domestic formation even if deploying from home.
+    root = {
+        any_owned_fleet = {
+            NOT = { is_same_value = prevprev }
+            sh_sortie28_available = yes
+            fleet_power > 750
+            # A non-federal ally mobilizing for its own defence requires
+            # a second formation at least as strong as the one it may send.
+            OR = {
+                root = { NOT = { has_country_flag = sh_military_call } }
+                fleet_power >= prevprev.trigger:fleet_power
+            }
+            solar_system = {
+                is_owned_by = root
+                hostile_military_power = { who = root safety_buffer = no value <= 0 }
+                exists = starbase
+                starbase = { is_controlled_by = root }
+            }
+        }
+    }
+}
+
+# The annual federation reserve can support this mission. Preserve every
+# other executive veto. Never interrupt a local solidarity observation.
+sh_sortie28_slot = {
+    sh_active = yes
+    is_nomadic = no
+    sh_free = yes
+    NOR = {
+        has_country_flag = sh_hold
+        has_country_flag = sh_debate
+        has_country_flag = sh_vote_open
+        has_country_flag = sh_counting
+        has_country_flag = sh_observing
+        has_country_flag = sh_field
+        has_country_flag = sh_ward_pending
+        has_country_flag = sh_orbit_funding
+        has_country_flag = sh_access_window
+        has_country_flag = sh_access_out
+        has_country_flag = sh_gate_due
+        has_country_flag = sh_study_pending
+        has_country_flag = sh_strategy_rest
+    }
+}

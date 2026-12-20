@@ -2,7 +2,10 @@
 sh_sol_loss = {
     sh_speaker = yes
     is_difficulty > 2
-    has_federation = yes
+    OR = {
+        has_federation = yes
+        AND = { sh_028_active = yes is_difficulty > 3 num_defensive_pacts > 0 }
+    }
     NOT = { has_country_flag = sh_sol_lock }
     exists = from
     is_at_war_with = from
@@ -34,7 +37,10 @@ sh_sol_defence = {
 sh_sol_peer = {
     NOT = { is_same_value = $ALLY$ }
     has_communications = $ALLY$
-    is_in_federation_with = $ALLY$
+    OR = {
+        is_in_federation_with = $ALLY$
+        AND = { sh_028_active = yes is_difficulty > 3 has_defensive_pact = $ALLY$ }
+    }
     $ALLY$ = { has_communications = prev }
     NOR = {
         is_hostile = $ALLY$
@@ -72,6 +78,7 @@ sh_sol_review = {
     has_country_flag = sh_sol_partner@from
     sh_policy_room = yes
     sh_joint_capacity = yes
+    is_in_federation_with = from
     sh_sol_peer = { ALLY = from }
     any_war = {
         has_war_flag = sh_sol_case@root
@@ -122,7 +129,10 @@ sh_sol_visible_pair = {
     exists = fromfrom.solar_system.owner
     fromfrom.solar_system.owner = {
         sh_speaker = yes
-        has_federation = yes
+        OR = {
+            has_federation = yes
+            AND = { sh_028_active = yes is_difficulty > 3 num_defensive_pacts > 0 }
+        }
         is_in_sensor_range = fromfrom.solar_system
     }
     fromfrom.solar_system = { has_star_flag = sh_sol_site@owner }

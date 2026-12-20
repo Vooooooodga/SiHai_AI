@@ -21,6 +21,7 @@ sh_sol_record = {
 # Recontact cannot revive a pending observation or a past contribution.
 # Leave the case lock in place and do not touch other allies' histories.
 sh_sol_clear_peer = {
+    sh_aid28_disconnect = { PEER = $PEER$ }
     if = {
         limit = { OR = { has_country_flag = sh_sol_partner@$PEER$ has_country_flag = sh_sol_attacker@$PEER$ } }
         remove_country_flag = sh_sol_open

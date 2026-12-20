@@ -1,10 +1,17 @@
 # 四海 AI · main 单机开发包
 
-面向《群星》4.6.2。**当前源码为 0.28.27 修订候选，仅完成静态复核。** [0.28.0 的 Steam 实测](research/STEAM-028.zh.md)确认本机能从启动器进入主菜单并正常退出，但有脚本报错。请暂停旧局升级，继续使用原播放集和原存档。请勿用于联机、铁人或唯一的长期战役。
+面向《群星》4.6.2。**当前源码为 0.28.28 修订候选，仅完成静态复核。** [0.28.0 的 Steam 实测](research/STEAM-028.zh.md)确认本机能从启动器进入主菜单并正常退出，但有脚本报错。请暂停旧局升级，继续使用原播放集和原存档。请勿用于联机、铁人或唯一的长期战役。
 
-[65 项需求与 245 份 TXT 对照](https://github.com/Vooooooodga/SiHai_AI/blob/main/research/IMPLEMENTATION.zh.md) · [Windows 模组库排查](https://github.com/Vooooooodga/SiHai_AI/blob/main/playtest/WINDOWS.zh.md)
+[65 项需求与 250 份 TXT 对照](https://github.com/Vooooooodga/SiHai_AI/blob/main/research/IMPLEMENTATION.zh.md) · [Windows 模组库排查](https://github.com/Vooooooodga/SiHai_AI/blob/main/playtest/WINDOWS.zh.md)
 
 0.26.0 朋友包仍保留在 `b0fe3b6` 的 123 个游戏文件。[600 星测试](research/LIVE-M4.zh.md)使用修订前的 f40001b。0.26.0 修正过清理旧情报的调用，改后未复测。Windows 用户曾反馈 0.25.0 在模组库未显示，仍待独立复核。
+
+## 0.28.28 共同防守时向谁求援　[仅静态检查]
+
+- 第 4 档起，一方在本土损失舰队后，可以向同一场防御战中的一位联邦盟友或防御协定伙伴求援。玩家可以发出或收到请求。两种询问共用一项通信设置。
+- 电脑盟友须能观察目标、保留本土守军且没有更紧急的任务。最多给一支相邻星系的空闲本国舰队追加一次移动指令。玩家仍须亲自调舰。
+- 求援方是电脑时，只有观察到响应方在求援星系同原进攻方交战，才可能给出新的参战评价。电脑援军还要核对同一支舰队的出发和抵达。未到场不扣信誉。
+- [改动与检查记录](research/INTEGRATION-02828.zh.md)列出延误、取消、误判与存档风险。尚未在游戏中确认移动指令能被执行。
 
 ## 0.28.27 缺矿时如何使用伙伴的回答　[仅静态检查]
 
@@ -121,7 +128,7 @@
 
 - 一支自有、自控的军用舰队被已知危机势力消灭后，玩家可能收到“向盟友预警”。有 24 个游戏日决定是否通报一位防御条约伙伴或联邦成员。不答不会发送，简报不提供坐标、兵力或进攻方向。
 - 收信方会结合制度、来源记录、独立预警、预算和船厂情况考虑造舰。繁忙或缺少佐证时可再等一次。原定根据之后的战损学习，旧版可能在复查前已清除记录。见 0.28.15 的修订。
-- 补查断联和转述凭据、短缺恢复后的报价、取消调查后的曝光。当前候选有七种限时来信，更新了十种语言的文本。
+- 补查断联和转述凭据、短缺恢复后的报价、取消调查后的曝光。0.28.11 当时有七种限时来信，更新了十种语言的文本。
 
 [玩家说明](CHANGES_FOR_PLAYERS.md) · [依据与复核记录](research/INTEGRATION-02810.zh.md)
 
@@ -197,7 +204,7 @@
 
 [玩家对照表](CHANGES_FOR_PLAYERS.md) · [本版改动和限制](research/INTEGRATION-028.zh.md) · [静态检查及后续实机验收](research/ACCEPTANCE-028.zh.md)
 
-0.28.27 打包后的路径为 `mod/sihai_0_28_27.mod` 和 `mod/sihai_0_28_27/`。下文的 `mod/sihai/` 指仓库源码路径。设计目标是让 0.26.0 旧局中已登记的电脑帝国在月度检查时接续，信用从新交往开始计算。尚无合适的隔离测试档，未验证读档、保存和回退。[后续验收步骤](UPDATING.zh.md)
+0.28.28 打包后的路径为 `mod/sihai_0_28_28.mod` 和 `mod/sihai_0_28_28/`。下文的 `mod/sihai/` 指仓库源码路径。设计目标是让 0.26.0 旧局中已登记的电脑帝国在月度检查时接续，信用从新交往开始计算。尚无合适的隔离测试档，未验证读档、保存和回退。[后续验收步骤](UPDATING.zh.md)
 
 ### 计划在局内出现的互动
 
@@ -209,7 +216,7 @@
 
 旧局试升看“四海 AI · 版本更新”和 `SIHAI UPGRADE`。这只说明至少一个旧帝国接续，不能证明全局兼容。
 
-后续验收通过 Steam 启动时，先确认模组库和当前播放集。使用启动器创建目录时保留它生成的两个描述文件，把候选包中 `mod/sihai_0_28_27/` 里的 `common`、`events`、`localisation` 三个目录放在 `descriptor.mod` 旁。普通单机新局推进一天后应显示一次版本通知。在游戏用户目录的 `logs/game.log` 搜索 `SIHAI START`、`SIHAI REGISTER` 和 `SIHAI NOTICE`，分别核对开局入口、至少一个 AI 登记和通知请求。看到通知不能证明所有行为都生效。候选包版本号应为 `0.28.27`。本版另有“四海 AI · 战后记录”通知，限玩家作为主要对手且 AI 记下战果时，实际显示未核验。详见[星球分工与建设反馈](https://github.com/Vooooooodga/SiHai_AI/blob/main/research/DEVELOPMENT-0272.zh.md)、[调查与造舰](https://github.com/Vooooooodga/SiHai_AI/blob/main/research/INTELLIGENCE-0271.zh.md)及[0.27.0 证据与玩法](https://github.com/Vooooooodga/SiHai_AI/blob/main/research/INTEGRATION-027.zh.md)。
+后续验收通过 Steam 启动时，先确认模组库和当前播放集。使用启动器创建目录时保留它生成的两个描述文件，把候选包中 `mod/sihai_0_28_28/` 里的 `common`、`events`、`localisation` 三个目录放在 `descriptor.mod` 旁。普通单机新局推进一天后应显示一次版本通知。在游戏用户目录的 `logs/game.log` 搜索 `SIHAI START`、`SIHAI REGISTER` 和 `SIHAI NOTICE`，分别核对开局入口、至少一个 AI 登记和通知请求。看到通知不能证明所有行为都生效。候选包版本号应为 `0.28.28`。本版另有“四海 AI · 战后记录”通知，限玩家作为主要对手且 AI 记下战果时，实际显示未核验。详见[星球分工与建设反馈](https://github.com/Vooooooodga/SiHai_AI/blob/main/research/DEVELOPMENT-0272.zh.md)、[调查与造舰](https://github.com/Vooooooodga/SiHai_AI/blob/main/research/INTELLIGENCE-0271.zh.md)及[0.27.0 证据与玩法](https://github.com/Vooooooodga/SiHai_AI/blob/main/research/INTEGRATION-027.zh.md)。
 
 ## 实际会交给游戏的内容
 
@@ -249,7 +256,8 @@
 | `sihai_dispatch.txt` 407–413、417、418、438 | 玩家发信、求证、延迟判断与军舰交付。查 `SIHAI DISPATCH` | 仅观察本国舰船，无法判断订单由哪项预算促成 |
 | `sihai_bulletin.txt` 202–207 | 4 档起，收到直接预警的 AI 可向一位已知邻国转述。接收者只在认识双方且当前负担允许时向原报告国求证。对方可按当前所见回答或沉默 | 一次转述不计作另一份独立来源，不触发开境、动员或制裁。只有直接更新且现有情报仍允许使用时，才可暂时提高基地预算倾向，最多 36 天。每段都要检查相关国家和联系，无法证明两次检查之间始终未失联 |
 | `sihai_materials.txt` 208–210 | 2 档起，易爆微粒、异星天然气或稀有水晶库存低于 60 且月收入为负，40 天后复核同一种资源。检查市场报价或工业条件后可短期调整采购或生产重点，80 天后复查。3 档起可记住持续短缺 | 计划与预算交给原版执行，不能从持续短缺推断已成交或生产失败 |
-| `sihai_solidarity.txt` 216–220 | 3 档起，防守国在本土损失舰队，120 天内观察到联邦盟友在同一星系与相同进攻国作战。30 天后再核实战况、资源与船厂，可暂时启用联合造舰预算并追踪本国新舰 | 不会指挥盟军或免费造舰。目击不证明援救意图，军舰下水不证明预算导致建造 |
+| `sihai_aid.txt` 441–453 | 本土战损、共同防御、双向询问、一次出动、离开和进入星系、亲见交战。选舰条件另见 `sihai_sortie.txt` | 控制权变化、退盟、退出战争和星系失守时停止有关跟踪。已提交的原版移动指令可能继续执行。不能推断救援成败 |
+| `sihai_solidarity.txt` 216–220 | 3 档起，防守国在本土损失舰队，120 天内观察到联邦盟友在同一星系与相同进攻国作战。30 天后再核实战况、资源与船厂，可暂时启用联合造舰预算并追踪本国新舰 | 该项观察不指挥盟军或免费造舰。目击不证明援救意图，军舰下水不证明预算导致建造 |
 | `sihai_upgrade.txt` 307–308 | 原有有效参与者在月度更新接续一次，首个参与者请求通知 | 不读取或转换磁盘上的存档文件，无法从旧标记识别精确版本 |
 | `sihai_player.txt` 301–305、`sihai_warning.txt` 306 | 协定、通行、物资答复与危机提醒 | 没有共享地图，原版视野与开境权仍独立 |
 | `sihai_peace.txt` 235、236、434–437 | 议和、复议及撤销。战败从 `sihai_strategy.txt` 175 进入。查 `SIHAI WAR` | 看见战后通知不能证明国家更改政策。冷却和对外宣称仍按原版处理 |

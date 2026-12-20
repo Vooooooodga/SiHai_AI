@@ -8,3 +8,9 @@ sihai_opinion_route_gap = {
     opinion = { base = -5 }
     decay = { base = 1 }
 }
+
+# Once per known ally, only after a witnessed engagement in the same case.
+sihai_opinion_aid_seen = {
+    opinion = { base = 5 }
+    decay = { base = 1 }
+}

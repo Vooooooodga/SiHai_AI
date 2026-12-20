@@ -33,6 +33,10 @@ LITERAL = {
 # Declared root types reviewed against common/on_actions/00_on_actions.txt
 # and the matching stock events. This table does not test the engine callback.
 ENTRY = {
+    'on_leaving_system_fleet': (444,'fleet'),
+    'on_system_controller_changed': (453,'system'),
+    'on_system_lost': (452,'country'),
+    'on_entering_system_fleet': (445,'fleet'),
     'on_fleet_destroyed_victim': (407,'country'),
     'on_post_communications_established_always_fire': (121,'country'),
     'on_ship_order': (401,'ship'),
@@ -254,6 +258,119 @@ def check_naval(base, local, events, links, ids, docs):
            and 'is_leased = no is_alliance_fleet = no' in refit
            and 'flag = sh_refit28_watch days = 160' in records, 'Review postwar ship selection')
     print('Naval references:',len(used),'component keys,',len(adopted),'preferences,',len(orders),'fleet orders, 8 extra callback links')
+
+
+def check_aid(base,local,docs,events,effects,triggers,links,ids):
+    """Check contracts and exclusivity of declarations, without executing them."""
+    def need(body,*terms):
+        for term in terms:
+            expect(term in body,'Review allied response: '+term)
+    def sequence(body,*terms):
+        i=0
+        for term in terms:
+            expect(term in body[i:],'Review response order: '+term)
+            i=body.index(term,i)+len(term)
+    def unique(key,numbers):
+        return sorted(n for n,b in events.items() if key in b)==numbers
+    for name,number in [('leaving_system_fleet',444),('entering_system_fleet',445),
+                       ('entering_battle',446),('leave_federation',447),('new_country_selected',448),
+                       ('war_exited',448),('sign_defensive_pact',449),('fleet_destroyed_victim',450)]:
+        event='sihaiwater.'+str(number)
+        expect(('on_'+name,event) in links and ids[event]==('fleet_event' if number in (444,445)
+               else 'country_event'),'Review aid callback '+name)
+    require_scope=read(base/'on_actions'/'00_on_actions.txt')
+    expect(re.search(r'(?im)^# FROM = system\s*^# FROMFROM = country \(new owner\)\s*^# this = country \(previous owner\)\s*^on_system_lost\s*=',require_scope)
+           and re.search(r'(?im)^# THIS = System:.*\n# FROM = Country: New controller of the system\s*^# FROMFROM = Country: Old controller of the system\s*^on_system_controller_changed\s*=',require_scope)
+           and re.search(r'\bsystem_event\s*=\s*\{\s*id\s*=\s*grand_archive\.4550\b',TEXT.sub(' ',read(base.parent/'events'/'grand_archive_events.txt')))
+           and 'has_star_flag = sh_sol_site@root' in events[452]
+           and 'has_star_flag = sh_sol_site@fromfrom' in events[453]
+           and all('sh_aid28_site_end = yes' in events[n] for n in (452,453)),
+           'Review system loss and old controller')
+
+    for hook in ('on_entering_system_fleet','on_leaving_system_fleet'):
+        expect(re.search(r'(?m)^# Scope = Fleet\s*^# From = System\s*^'+hook+r'\s*=',require_scope),
+               'Unexpected system travel callback '+hook)
+    expect(re.search(r'fromfromfrom\s*=\s*from\b',TEXT.sub(' ',read(base.parent/'events'/'nomads_arkship_events.txt'))),
+           'Review third explicit argument syntax')
+    need(read(docs/'triggers.log'),'as perceived by the given country','safety_buffer = yes value > 5000')
+    need(events[216],'flag = sh_aid28_seed days = 9','is_leased = no is_alliance_fleet = no',
+         'sihaiwater.441 days = 5 scopes = { from = from fromfrom = fromfrom.solar_system }')
+    need(triggers['sh_aid28_candidate'],'has_defensive_pact = root','is_in_federation_with = root',
+         'sh_sol_case@root','sh_sol_defence = yes','is_war_participant = { who = prev side = defenders }')
+    need(triggers['sh_aid28_channel'],'sh_aid28_ticket@from','sh_aid28_delivery','sh_aid28_open',
+         'sh_aid28_invited@root','sh_sol_attacker@fromfromfrom','sh_sol_site@from','is_owned_by = from',
+         'is_in_sensor_range_of_country = from is_in_sensor_range_of_country = root','sh_sol_case@from',
+         'who = from side = defenders','who = root side = defenders','who = fromfromfrom side = attackers',
+         'sh_aid28_sender@from','sh_aid28_origin')
+    for key in ('sh_aid28_candidate','sh_aid28_public','sh_aid28_offer','sh_aid28_player'):
+        expect(not re.search(r'has_resource|fleet_power|owned_fleet|can_access_system|resource_income_compare',
+                             triggers[key]),'Review private readiness read in '+key)
+    need(events[441],'sh_aid28_home = yes','random_relation = { limit = { sh_aid28_candidate = yes }',
+         'sh_aid28_asked@prev days = 1080','sh_aid28_proven@prev','sh_aid28_open days = 114',
+         'sihaiwater.442 days = 3 scopes = { from = root fromfrom = fromfrom fromfromfrom = from }',
+         'sihaiwater.443 days = 6 scopes = { from = root fromfrom = fromfrom fromfromfrom = from }')
+    need(triggers['sh_aid28_own_loss'],'sh_player28_peer = yes','is_difficulty > 3',
+         'is_owned_by = root is_controlled_by = root','is_mobile = yes','is_leased = no',
+         'is_in_sensor_range_of_country = root','count_war = { count = 1 limit = { sh_sol_defence = yes } }')
+    need(events[450],'sh_aid28_own_loss = yes','sh_aid28_public = yes','flag = sh_sol_lock days = 540',
+         'sihaiwater.451 days = 3 scopes = { from = prev fromfrom = fromfrom.solar_system fromfromfrom = from }')
+    expect('sihaiwater.443' not in events[450] and 'sh_aid28_ticket' not in events[450],
+           'Review unsolicited aid request')
+    for n,names in [(442,['SKIP','TRY','MUTE']),(451,['PASS','SEND','OFF'])]:
+        need(events[n],'sh_aid28_available = yes','flag = sh_aid28_mail days = 360',
+             'flag = sh_aid28_letter@from days = 15','sh_player28 = no')
+        options=[b.strip() for k,b,d in blocks(events[n]) if k=='option' and not d]
+        expect(len(options)==3 and options[0]=='name = SIHAI_AID_'+names[0]+' default_hide_option = yes'
+               and options[1].startswith('name = SIHAI_AID_'+names[1]+' ')
+               and options[2].startswith('name = SIHAI_AID_'+names[2]+' '),'Review voluntary aid')
+        need(options[2],'set_country_flag = sh_aid28_quiet')
+        expect('country_event =' not in options[2] and 'sh_aid28_accept' not in options[2]
+               and 'sh_sortie28_send' not in events[n], 'Review player control')
+        if n==451:
+            need(options[1],'sh_aid28_offer = yes','sh_aid28_sender@root days = 114',
+                 'sihaiwater.443 days = 6 scopes = { from = root fromfrom = fromfrom fromfromfrom = fromfromfrom }')
+        else:
+            need(options[1],'sh_aid28_player = yes','sh_aid28_accept = yes','localization = SIHAI_AID_ACK')
+    expect(unique('sh_sortie28_send = yes',[443]) and unique('sh_aid28_recognise =',[446]),
+           'Review extra movement or opinion callers')
+    need(triggers['sh_sortie28_ready'],'sh_028_active = yes','sh_sortie28_slot = yes','is_difficulty > 3',
+         'has_country_flag = sh_sortie28_rest','sh_exhausted = yes','sh_war_load = yes','sh_rationing = yes',
+         'resource_income_compare = { resource = energy value > 3 }','has_ground_combat = yes')
+    expect(triggers['sh_sortie28_slot']==triggers['sh_executive_room'].replace('has_country_flag = sh_joint_reserve ',''),
+           'Any other exception to the action budget needs review')
+    need(triggers['sh_sortie28_target'],'is_in_sensor_range_of_country = root','is_owned_by = from',
+         'is_controlled_by = from','has_access_fleet = root','is_cloaked = no')
+    need(triggers['sh_sortie28_available'],'is_owned_by = root is_controlled_by = root',
+         'is_ship_class = shipclass_military','is_alliance_fleet = no is_leased = no','is_mobile = yes',
+         'is_fleet_idle = yes has_auto_move_target = no','is_in_combat = no','is_being_repaired = no')
+    need(triggers['sh_sortie28_fleet'],'sh_sortie28_available = yes','fleet_power > 1000',
+         'has_hyperlane_to = fromfrom','is_capital_system = no',
+         'hostile_military_power = { who = root safety_buffer = yes value < prev.trigger:fleet_power }')
+    need(triggers['sh_sortie28_reserve'],'any_owned_fleet','NOT = { is_same_value = prevprev }',
+         'fleet_power > 750','fleet_power >= prevprev.trigger:fleet_power','is_owned_by = root')
+    sequence(events[443],'sh_028_active = yes','sh_aid28_channel = yes','sh_sortie28_ready = yes',
+             'fromfrom = { sh_sortie28_target = yes }','random_owned_fleet','sh_sortie28_fleet = yes',
+             'sh_sortie28_reserve = yes','can_access_system = fromfrom','random_list','sh_sortie28_send = yes')
+    sequence(effects['sh_sortie28_send'],'sh_aid28_accept = yes','sh_strategy_spend = yes',
+             'sh_sortie28_rest days = 720','sh_sortie28_live days = 100','sh_sortie28_sent@owner days = 100',
+             'sh_sortie28_origin@prev','sh_sortie28_dest@prev','queue_actions = { move_to = fromfrom }')
+    sequence(events[444],'remove_fleet_flag = sh_sortie28_depart','sh_sortie28_origin@root',
+             'sh_sortie28_sent@owner','sh_sortie28_live','flag = sh_sortie28_crossed days = 100')
+    sequence(events[445],'sh_sortie28_crossed sh_aid28_path = yes','flag = sh_sortie28_arrived@owner',
+             'remove_fleet_flag = sh_sortie28_crossed','remove_fleet_flag = sh_sortie28_depart')
+    need(triggers['sh_aid28_path'],'sh_sortie28_dest@root','sh_sol_site@owner','sh_sol_case@prev',
+         'sh_aid28_try@root.owner','sh_aid28_watch@from.owner','is_in_sensor_range_of_country = from.owner')
+    need(events[446],'sh_sol_visible_pair = yes','ALLY = root ENEMY = from FLEET = fromfrom',
+         'ALLY = from ENEMY = root FLEET = fromfromfrom')
+    need(triggers['sh_aid28_evidence'],'sh_aid28_try@$ALLY$','sh_sol_engagement = { ALLY = $ALLY$ ENEMY = $ENEMY$ }',
+         'sh_aid28_pledged','sh_aid28_watch@prev','sh_sortie28_arrived@owner','sh_aid28_human@$ALLY$')
+    sequence(effects['sh_aid28_recognise'],'remove_country_flag = sh_aid28_open',
+             'flag = sh_aid28_proven@$ALLY$ days = 1800','NOT = { has_opinion_modifier',
+             'add_opinion_modifier = { who = $ALLY$ modifier = sihai_opinion_aid_seen }')
+    expect(sum(s.count('add_opinion_modifier = { who = $ALLY$ modifier = sihai_opinion_aid_seen }')
+               for s in effects.values())==1 and 'sh_aid28_stop = yes' in effects['sh_cancel_session']
+           and 'sh_aid28_disconnect' in effects['sh_sol_clear_peer'], 'Review interruption or repeated credit')
+    print('Allied requests: two voluntary letters, one AI order, first transit and witnessed battle declarations checked')
 
 
 def check_inquiry(events, effects, triggers, budget):
@@ -797,6 +914,7 @@ def check_reports(base, local, events, links, ids, docs):
            and 'has_country_flag = sh_near_ore' in triggers['sh_drawdown_station'],
            'Review one-day mineral-station receipt')
     print('Three station callbacks: ship to planet, owner and controller, visibility and one-day delay checked.')
+    check_aid(base,local,docs,bodies,effects,triggers,links,ids)
     check_inquiry(bodies,effects,triggers,budget)
     check_decision_evidence(base,docs,links,bodies,effects,triggers)
     check_vigilance(base,bodies,effects,triggers,budget)
@@ -1432,7 +1550,7 @@ def check_inbox(game, local, events, callbacks):
                'is_scope_type = planet exists = from exists = owner is_capital = yes is_controlled_by = owner '
                'owner = { is_same_value = from sh_player28 = yes NOR = { ' +
                ' '.join('has_active_event = { sihaiwater.'+str(n)+' }'
-                        for n in (238,303,304,305,311,313,408,420)) + ' } }')
+                        for n in (238,303,304,305,311,313,408,420,442,451)) + ' } }')
            and triggers['sh_inbox28_safe'] == (
                'exists = owner owner = { has_country_flag = planetary_decision_enacted } '
                'NOT = { AND = { is_planet_class = pc_shattered_ring_habitable owner = { '
@@ -1444,14 +1562,14 @@ def check_inbox(game, local, events, callbacks):
     prefix = ('id = sihaiwater.420 title = decision_sihai_inbox desc = SIHAI_INBOX_TEXT '
               'picture = GFX_evt_diplomatic_visit is_triggered_only = yes trigger = { sh_player28 = yes } '
               'abort_trigger = { sh_player28 = no } option = { name = SIHAI_INBOX_CLOSE default_hide_option = yes }')
-    for name in ('route','trade','kin','dispatch'):
+    for name in ('route','trade','kin','dispatch','aid'):
         flag = 'sh_'+name+'28_quiet'
         expect('set_country_flag = '+flag in events, 'Review mute option '+name)
         prefix += (' option = { name = SIHAI_INBOX_'+name.upper()+' trigger = { has_country_flag = '+flag+
                    ' } hidden_effect = { if = { limit = { sh_player28 = yes has_country_flag = '+flag+
                    ' } remove_country_flag = '+flag+' } } }')
     expect(panels == [prefix], 'Review settings options and side effects')
-    print('Player inbox: owner, two stock decision callbacks, seven letters, neutral close, four opt-ins checked')
+    print('Player inbox: owner, two stock decision callbacks, nine letters, neutral close, five opt-ins checked')
 
 
 def check(game, docs):
@@ -1492,7 +1610,18 @@ def check(game, docs):
            {k for k,_,d in blocks(letters[0]) if not d}, 'Review stock letter withdrawal')
     expect(re.search(r'\bEVENT_AUTOSELECT_MONTHS\s*=\s*9\b',folder(base/'defines')),
            'Review event auto-selection period')
-    known = {'default_hide_option','percentage','abort_trigger','abort_effect'}
+    # move_to belongs to a fleet action queue, not to the ordinary effects list.
+    # Only accept the single documented order here, with a separately typed destination.
+    actions = read(game/'events'/'000_fleet_action_examples.txt')
+    vanilla = TEXT.sub(' ',read(game/'events'/'an4_events.txt'))
+    expect(re.search(r'(?im)^#\s*move_to\s*=\s*from\b.*galactic objects',actions)
+           and any(k=='queue_actions' and 'move_to = event_target:mining_drone_expansion_destination_system' in b
+                   for k,b,_ in blocks(vanilla))
+           and re.findall(r'\bmove_to\s*=\s*([\w.]+)',source)==['fromfrom']
+           and [' '.join(b.split()) for k,b,d in blocks(source) if k=='queue_actions']==['move_to = fromfrom']
+           and not re.search(r'\b(?:clear_fleet_actions|auto_follow_fleet|auto_move_to_planet|set_location|set_fleet_stance)\s*=',source),
+           'Review stock and mod fleet command form')
+    known = {'default_hide_option','percentage','abort_trigger','abort_effect','move_to'}
     native = {k:' '.join(b.split()) for k,b,d in blocks(folder(base/'ai_budget')) if not d}
     finance = {k:' '.join(b.split()) for k,b,d in blocks(source) if not d}
     gate = native['influence_expenditure_operations']

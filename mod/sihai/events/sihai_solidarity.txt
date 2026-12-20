@@ -19,6 +19,22 @@ country_event = {
             limit = { sh_sol_defence = yes }
             set_timed_war_flag = { flag = sh_sol_case@root days = 300 }
         }
+        if = {
+            limit = {
+                sh_028_active = yes
+                is_difficulty > 3
+                fromfrom = {
+                    is_controlled_by = root
+                    is_mobile = yes
+                    has_ship_owner_type = country
+                    is_leased = no
+                    is_alliance_fleet = no
+                }
+                fromfromfrom = { is_controlled_by = from is_mobile = yes }
+            }
+            set_timed_country_flag = { flag = sh_aid28_seed days = 9 }
+            country_event = { id = sihaiwater.441 days = 5 scopes = { from = from fromfrom = fromfrom.solar_system } }
+        }
         log = "SIHAI SOLIDARITY home loss [Root.GetName]"
     }
 }

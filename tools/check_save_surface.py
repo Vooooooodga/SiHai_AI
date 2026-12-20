@@ -130,7 +130,7 @@ def delay_forms(scripts, events):
                 literal = ' '.join(data.split())
                 for name, value in params.items():
                     literal = literal.replace('$' + name + '$',value)
-                m = re.fullmatch(r'id = (sihaiwater\.\d+) days = (\d+)(?: scopes = \{ (from = [\w.]+(?: fromfrom = [\w.]+)?) \})?',literal)
+                m = re.fullmatch(r'id = (sihaiwater\.\d+) days = (\d+)(?: scopes = \{ (from = [\w.]+(?: fromfrom = [\w.]+(?: fromfromfrom = [\w.]+)?)?) \})?',literal)
                 require(m and int(m[2]) > 0 and events.get(m[1]) == kind, 'Review delay: ' + kind + ' ' + literal)
                 forms.add((kind,m[1],int(m[2]),m[3] or 'implicit'))
     return forms
@@ -165,10 +165,12 @@ def check_owners(bodies, actions, text):
                 continue
             require(op in local,'Review operation during control change: ' + op)
             pending.append(op)
-    require({'sh_recall_access','sh_cap28_close','sh_cancel_session','sh_cancel_campaign','sh_service28_stop','sh_dispatch28_cancel'} <= seen, 'Missing handoff cleanup')
+    require({'sh_recall_access','sh_cap28_close','sh_cancel_session','sh_cancel_campaign','sh_service28_stop','sh_dispatch28_cancel','sh_aid28_stop'} <= seen, 'Missing handoff cleanup')
     print('Country selection and monthly fallback both revoke AI registration. Local cleanup blocks:',len(seen))
     print('Player letter declarations (no live option or timeout test):')
     for number, stamp, days, check, neutral in (
+        (451,'aid28_letter',15,'aid28_offer','AID_PASS'),
+        (442,'aid28_letter',15,'aid28_player','AID_SKIP'),
         (408,'dispatch28_letter',24,'dispatch28_offer','DISPATCH_SKIP'),
         (238,'kin28_letter',90,'kin28_letter','KIN_DECLINE'),
         (303,'route28_letter',105,'player28_letter','ROUTE_DECLINE'),
@@ -189,7 +191,7 @@ def check_owners(bodies, actions, text):
             require(guard + ' remove_country_flag = ' + token in opt, 'Review option for ' + stamp)
         guards = [' '.join(b.split()) for k,b,d in blocks(msg) if not d and k == 'abort_trigger']
         cancels = [' '.join(b.split()) for k,b,d in blocks(msg) if not d and k == 'abort_effect']
-        shown = {408:'dispatch28_mail',238:'kin28_mail_recent',303:'route28_mail',
+        shown = {451:'aid28_mail',442:'aid28_mail',408:'dispatch28_mail',238:'kin28_mail_recent',303:'route28_mail',
                  304:'trade28_mail',311:'trade28_mail'}.get(number,'review28_shown@from')
         gone = 'AND = { has_country_flag = sh_' + shown + ' NOT = { has_country_flag = ' + token + ' } }'
         require(len(guards)==1 and gone in guards[0] and 'NOT = { exists = from }' in guards[0]
@@ -307,7 +309,8 @@ def check(require_upgrade=False, candidate=None):
                            ('0.28.23 candidate', baseline('35023bb')),
                            ('0.28.24 candidate', baseline('4b6e4f0')),
                            ('0.28.25 candidate', baseline('44fd5c3')),
-                           ('0.28.26 candidate', baseline('eec1838'))]:
+                           ('0.28.26 candidate', baseline('eec1838')),
+                           ('0.28.27 candidate', baseline('44ce083'))]:
         version = label.split()[0]
         past, names, markers, legacy_reads, values, args, queued = index(scripts)
         changed = {k: (past[k], events.get(k)) for k in sorted(past) if events.get(k) != past[k]}

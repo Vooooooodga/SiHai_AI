@@ -1,4 +1,5 @@
 sh_cancel_session = {
+    sh_aid28_stop = yes
     # Interrupt spending and pending observations, never clear rate limits
     # or roll an alternative. A delayed callback must not punish interruption.
     if = {

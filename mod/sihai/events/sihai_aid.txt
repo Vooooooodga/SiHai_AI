@@ -1,0 +1,384 @@
+namespace = sihaiwater
+
+# The home fleet loss is recorded in .216. Wait five days. Choose one
+# known co-defender, never the most powerful fleet in a hidden system.
+country_event = {
+    id = sihaiwater.441
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_aid28_home = yes }
+    immediate = {
+        remove_country_flag = sh_aid28_seed
+        random_relation = {
+            limit = { sh_aid28_candidate = yes }
+            weights = {
+                base = 1
+                modifier = { factor = 2 is_neighbor_of = root }
+                modifier = { factor = 1.4 root = { has_country_flag = sh_sol_history@prev } }
+                modifier = { factor = 1.5 root = { has_country_flag = sh_aid28_proven@prev } }
+                modifier = { factor = 0.75 root = { has_country_flag = sh_late_peer@prev } }
+            }
+            root = {
+                set_timed_country_flag = { flag = sh_aid28_asked@prev days = 1080 }
+                set_timed_country_flag = { flag = sh_aid28_invited@prev days = 114 }
+                set_timed_country_flag = { flag = sh_aid28_open days = 114 }
+                # Ends before the earliest post-engagement review (.218).
+                set_timed_country_flag = { flag = sh_pace days = 25 }
+            }
+            log = "SIHAI AID request [Root.GetName] to [This.GetName] at [FromFrom.GetName]"
+            # Only the recipient gates its inbox. No reroll or negative
+            # attribution if an unavailable recipient never responds.
+            if = {
+                limit = {
+                    NOT = { has_country_flag = sh_aid28_cool }
+                    sh_aid28_outstanding = no
+                }
+                set_timed_country_flag = { flag = sh_aid28_cool days = 125 }
+                set_timed_country_flag = { flag = sh_aid28_delivery days = 24 }
+                set_timed_country_flag = { flag = sh_aid28_ticket@root days = 24 }
+                if = {
+                    limit = { sh_player28_peer = yes }
+                    root = { set_timed_country_flag = { flag = sh_aid28_human@prev days = 114 } }
+                    country_event = { id = sihaiwater.442 days = 3 scopes = { from = root fromfrom = fromfrom fromfromfrom = from } }
+                }
+                else_if = {
+                    limit = { sh_028_active = yes }
+                    country_event = { id = sihaiwater.443 days = 6 scopes = { from = root fromfrom = fromfrom fromfromfrom = from } }
+                }
+            }
+        }
+    }
+}
+
+# A voluntary attempt is neither a fleet command nor an enforceable treaty.
+country_event = {
+    id = sihaiwater.442
+    title = SIHAI_AID_TITLE
+    desc = SIHAI_AID_REQUEST
+    picture = GFX_evt_diplomatic_visit
+    is_triggered_only = yes
+    trigger = { sh_aid28_available = yes sh_aid28_player = yes }
+    immediate = {
+        set_timed_country_flag = { flag = sh_aid28_mail days = 360 }
+        set_timed_country_flag = { flag = sh_aid28_letter@from days = 15 }
+        log = "SIHAI AID player letter"
+    }
+    abort_trigger = {
+        OR = {
+            sh_player28 = no
+            NOT = { exists = from }
+            NOT = { has_communications = from }
+            sh_aid28_player = no
+            AND = {
+                has_country_flag = sh_aid28_mail
+                NOT = { has_country_flag = sh_aid28_letter@from }
+            }
+        }
+    }
+    abort_effect = {
+        if = { limit = { exists = from } remove_country_flag = sh_aid28_letter@from }
+        log = "SIHAI AID letter closed"
+    }
+    option = { name = SIHAI_AID_SKIP default_hide_option = yes }
+    option = {
+        name = SIHAI_AID_TRY
+        hidden_effect = {
+            if = {
+                limit = { sh_aid28_player = yes has_country_flag = sh_aid28_letter@from }
+                remove_country_flag = sh_aid28_letter@from
+                sh_aid28_accept = yes
+                create_message = {
+                    type = SIHAI_AID_RECEIPT
+                    localization = SIHAI_AID_ACK
+                    target = from
+                    days = 30
+                    variable = { type = name localization = SIHAI_PEER scope = from }
+                }
+                log = "SIHAI AID player will try"
+            }
+        }
+    }
+    option = {
+        name = SIHAI_AID_MUTE
+        hidden_effect = {
+            if = {
+                limit = { sh_aid28_player = yes has_country_flag = sh_aid28_letter@from }
+                remove_country_flag = sh_aid28_letter@from
+                set_country_flag = sh_aid28_quiet
+            }
+        }
+    }
+}
+
+# One AI response, one adjacent idle national fleet at most. Select only
+# available forces. The costly route query runs once on the chosen fleet.
+country_event = {
+    id = sihaiwater.443
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        sh_028_active = yes
+        sh_aid28_channel = yes
+        from = { NOT = { has_country_flag = sh_aid28_human@root } }
+        sh_sortie28_ready = yes
+        fromfrom = { sh_sortie28_target = yes }
+    }
+    immediate = {
+        remove_country_flag = sh_aid28_delivery
+        random_owned_fleet = {
+            limit = { sh_sortie28_fleet = yes }
+            if = {
+                limit = { sh_sortie28_reserve = yes can_access_system = fromfrom }
+                random_list = {
+                    45 = {
+                        modifier = { factor = 1.5 root = { has_country_flag = sh_joint_reserve } }
+                        modifier = { factor = 1.4 root = { is_militarist = yes } }
+                        modifier = { factor = 0.7 root = { is_pacifist = yes } }
+                        modifier = { factor = 1.35 root = { is_xenophile = yes } }
+                        modifier = { factor = 1.8 root = { has_country_flag = sh_aid28_proven@from } }
+                        modifier = { factor = 1.35 root = { sh_sol_reliable = { ALLY = from } } }
+                        modifier = { factor = 0.6 root = { is_difficulty > 4 def_war_exhaustion_sum > 0.35 } }
+                        sh_sortie28_send = yes
+                    }
+                    35 = { log = "SIHAI AID held at home [Root.GetName]" }
+                }
+            }
+            else = { log = "SIHAI AID no reserve or route [Root.GetName]" }
+        }
+        if = {
+            limit = { NOT = { has_country_flag = sh_sortie28_live } }
+            log = "SIHAI AID no movement requested [Root.GetName]"
+        }
+    }
+}
+
+# Cheap fleet flag guards on travel. Consume the first departure and next
+# system entry. A detour, an ownership change or a gap is not an arrival.
+fleet_event = {
+    id = sihaiwater.444
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { has_fleet_flag = sh_sortie28_depart }
+    immediate = {
+        remove_fleet_flag = sh_sortie28_depart
+        if = {
+            limit = {
+                exists = from
+                exists = owner
+                from = { has_star_flag = sh_sortie28_origin@root }
+                has_fleet_flag = sh_sortie28_sent@owner
+                is_controlled_by = owner
+                is_leased = no
+                is_alliance_fleet = no
+                owner = { sh_028_active = yes has_country_flag = sh_sortie28_live }
+            }
+            set_timed_fleet_flag = { flag = sh_sortie28_crossed days = 100 }
+            log = "SIHAI AID left origin [Owner.GetName] / [From.GetName]"
+        }
+    }
+}
+fleet_event = {
+    id = sihaiwater.445
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { OR = { has_fleet_flag = sh_sortie28_crossed has_fleet_flag = sh_sortie28_depart } }
+    immediate = {
+        if = {
+            limit = {
+                has_fleet_flag = sh_sortie28_crossed
+                sh_aid28_path = yes
+            }
+            set_timed_fleet_flag = { flag = sh_sortie28_arrived@owner days = 100 }
+            log = "SIHAI AID arrival observed [Owner.GetName] / [From.GetName]"
+        }
+        else = { log = "SIHAI AID arrival not established" }
+        remove_fleet_flag = sh_sortie28_crossed
+        remove_fleet_flag = sh_sortie28_depart
+    }
+}
+
+# Battle participants may be listed either way round. The earlier generic
+# solidarity report may concern another ally. Do not depend on it to establish
+# a response, and never treat it as a second hostile fleet or a second war.
+country_event = {
+    id = sihaiwater.446
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        exists = fromfrom.solar_system.owner
+        fromfrom.solar_system.owner = { has_country_flag = sh_aid28_open sh_028_active = yes }
+        sh_sol_visible_pair = yes
+        fromfrom = { is_controlled_by = root }
+        fromfromfrom = { is_controlled_by = from }
+    }
+    immediate = {
+        fromfrom.solar_system.owner = {
+            if = {
+                limit = { sh_aid28_evidence = { ALLY = root ENEMY = from FLEET = fromfrom } }
+                sh_aid28_recognise = { ALLY = root }
+            }
+            else_if = {
+                limit = { sh_aid28_evidence = { ALLY = from ENEMY = root FLEET = fromfromfrom } }
+                sh_aid28_recognise = { ALLY = from }
+            }
+        }
+    }
+}
+
+# Federation leader is ROOT, departing member is FROM. The member can
+# also be a player. Nothing here changes their settings or native orders.
+country_event = {
+    id = sihaiwater.447
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { exists = from from = { sh_aid28_outstanding = yes } }
+    immediate = { from = { sh_aid28_stop = yes } }
+}
+# Only the active country on selection and the belligerent on war exit.
+country_event = {
+    id = sihaiwater.448
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_aid28_outstanding = yes }
+    immediate = { sh_aid28_stop = yes }
+}
+
+# The stock callbacks expose defensive-pact acceptance. A new signing
+# cannot revive a message from a previous agreement with that peer.
+country_event = {
+    id = sihaiwater.449
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        exists = from
+        OR = { sh_aid28_outstanding = yes from = { sh_aid28_outstanding = yes } }
+    }
+    immediate = {
+        sh_aid28_resign = { PEER = from }
+        from = { sh_aid28_resign = { PEER = root } }
+    }
+}
+
+# A human home country keeps its own short-lived evidence of a real loss.
+# The only outgoing message is sent from the affirmative option of .451.
+country_event = {
+    id = sihaiwater.450
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_aid28_own_loss = yes }
+    immediate = {
+        random_relation = {
+            limit = { sh_aid28_public = yes }
+            weights = {
+                base = 1
+                modifier = { factor = 2 is_neighbor_of = root }
+            }
+            root = {
+                set_timed_country_flag = { flag = sh_sol_lock days = 540 }
+                set_timed_country_flag = { flag = sh_aid28_outbox days = 22 }
+                set_timed_country_flag = { flag = sh_aid28_draft@prev days = 22 }
+                set_timed_country_flag = { flag = sh_sol_attacker@from days = 160 }
+                fromfrom.solar_system = { set_timed_star_flag = { flag = sh_sol_site@root days = 160 } }
+                random_war = {
+                    limit = { sh_sol_defence = yes }
+                    set_timed_war_flag = { flag = sh_sol_case@root days = 300 }
+                }
+                country_event = { id = sihaiwater.451 days = 3 scopes = { from = prev fromfrom = fromfrom.solar_system fromfromfrom = from } }
+                log = "SIHAI AID local draft"
+            }
+        }
+    }
+}
+country_event = {
+    id = sihaiwater.451
+    title = SIHAI_AID_TITLE
+    desc = SIHAI_AID_ASK
+    picture = GFX_evt_diplomatic_visit
+    is_triggered_only = yes
+    trigger = { sh_aid28_available = yes sh_aid28_offer = yes }
+    immediate = {
+        set_timed_country_flag = { flag = sh_aid28_mail days = 360 }
+        set_timed_country_flag = { flag = sh_aid28_letter@from days = 15 }
+        log = "SIHAI AID player request offered"
+    }
+    abort_trigger = {
+        OR = {
+            sh_player28 = no
+            NOT = { exists = from }
+            NOT = { has_communications = from }
+            sh_aid28_offer = no
+            AND = {
+                has_country_flag = sh_aid28_mail
+                NOT = { has_country_flag = sh_aid28_letter@from }
+            }
+        }
+    }
+    abort_effect = {
+        if = { limit = { exists = from } remove_country_flag = sh_aid28_letter@from }
+        log = "SIHAI AID draft closed"
+    }
+    option = { name = SIHAI_AID_PASS default_hide_option = yes }
+    option = {
+        name = SIHAI_AID_SEND
+        hidden_effect = {
+            if = {
+                limit = { sh_aid28_offer = yes has_country_flag = sh_aid28_letter@from }
+                remove_country_flag = sh_aid28_letter@from
+                remove_country_flag = sh_aid28_outbox
+                set_timed_country_flag = { flag = sh_aid28_asked@from days = 1080 }
+                set_timed_country_flag = { flag = sh_aid28_origin days = 114 }
+                set_timed_country_flag = { flag = sh_aid28_open days = 114 }
+                set_timed_country_flag = { flag = sh_aid28_invited@from days = 114 }
+                log = "SIHAI AID player sent to [From.GetName] at [FromFrom.GetName]"
+                from = {
+                    if = {
+                        limit = {
+                            NOT = { has_country_flag = sh_aid28_cool }
+                            sh_aid28_outstanding = no
+                        }
+                        set_timed_country_flag = { flag = sh_aid28_cool days = 125 }
+                        set_timed_country_flag = { flag = sh_aid28_delivery days = 24 }
+                        set_timed_country_flag = { flag = sh_aid28_ticket@root days = 24 }
+                        set_timed_country_flag = { flag = sh_aid28_sender@root days = 114 }
+                        country_event = { id = sihaiwater.443 days = 6 scopes = { from = root fromfrom = fromfrom fromfromfrom = fromfromfrom } }
+                    }
+                }
+            }
+        }
+    }
+    option = {
+        name = SIHAI_AID_OFF
+        hidden_effect = {
+            if = {
+                limit = { sh_aid28_offer = yes has_country_flag = sh_aid28_letter@from }
+                remove_country_flag = sh_aid28_letter@from
+                set_country_flag = sh_aid28_quiet
+            }
+        }
+    }
+}
+
+# Close the observation when the defended site changes hands. A rapid
+# recapture cannot validate the previous message. Never alter native orders.
+country_event = {
+    id = sihaiwater.452
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        sh_aid28_outstanding = yes
+        exists = from
+        from = { has_star_flag = sh_sol_site@root }
+    }
+    immediate = { sh_aid28_site_end = yes }
+}
+system_event = {
+    id = sihaiwater.453
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        exists = fromfrom
+        has_star_flag = sh_sol_site@fromfrom
+        fromfrom = { sh_aid28_outstanding = yes }
+    }
+    immediate = { fromfrom = { sh_aid28_site_end = yes } }
+}

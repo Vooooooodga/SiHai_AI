@@ -2,6 +2,16 @@
 
 按 [需求原表](requirements.psv) 编号。[M4](LIVE-M4.zh.md)只测了修订前的 `f40001b`。0.26.0 朋友包修正一处旧情报调用，[0.27.0](INTEGRATION-027.zh.md)、[0.27.1](INTELLIGENCE-0271.zh.md) 和 [0.27.2](DEVELOPMENT-0272.zh.md) 的变化尚未进游戏。“实测片段”只代表已观察到的局部现象。参见[改动清单](../CURRENT.zh.md)和[任务书](../GOAL.zh.md)。
 
+## 0.28.28 增补　[仅静态检查]
+
+[防御战求援与参战观察](INTEGRATION-02828.zh.md)仍需核对原版舰队是否接受移动指令。
+
+| 需求 | 可核对的行为 | 仍需验证 |
+|---|---|---|
+| 07、12、27、32、33、54 | [来信和发信](../mod/sihai/events/sihai_aid.txt)要求同一场共同防御战。人类可以拒绝和静音。盟友自己检查视野、关系与通行 | 15 天答复、控制权变化与旧约中断时的撤销 |
+| 11、42、45、47、53、55 | [电脑选舰](../mod/sihai/common/scripted_triggers/sihai_sortie.txt)核对本土守备和感知到的敌舰实力。[一次移动](../mod/sihai/common/scripted_effects/sihai_aid.txt)不强制战斗 | 调度冲突、移动的实际执行、离开和到达的先后、开销 |
+| 12、47、49、60 | [参战证据](../mod/sihai/common/scripted_triggers/sihai_aid.txt)区分应约、出发、抵达和亲见同一敌方的交战 | 游戏中战斗双方的顺序、归因、过期、读档与回退 |
+
 ## 0.28.27 增补　[仅静态检查]
 
 [从商业伙伴回答到国内用工](INTEGRATION-02827.zh.md)保留第 37、60 项未通过状态。
@@ -413,7 +423,7 @@
 
 ## 逐文件索引
 
-下表按文件名分组，列出当前开发包的全部 245 个 TXT。前缀含义见上表。数字只列在该文件定义的事件，不含调用。
+下表按文件名分组，列出当前开发包的全部 250 个 TXT。前缀含义见上表。数字只列在该文件定义的事件，不含调用。
 
 |文件名|原生文件|事件编号|
 |---|---|---|
@@ -421,6 +431,7 @@
 | `sihai_accord.txt` | [O](../mod/sihai/common/on_actions/sihai_accord.txt) · [F](../mod/sihai/common/scripted_effects/sihai_accord.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_accord.txt) · [E](../mod/sihai/events/sihai_accord.txt) | 142、143、144、145、153、146、152、147、148、149、150、151、154、155、158、159 |
 | `sihai_account.txt` | [F](../mod/sihai/common/scripted_effects/sihai_account.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_account.txt) | — |
 | `sihai_age.txt` | [O](../mod/sihai/common/on_actions/sihai_age.txt) · [F](../mod/sihai/common/scripted_effects/sihai_age.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_age.txt) · [E](../mod/sihai/events/sihai_age.txt) | 121 |
+| `sihai_aid.txt` | [O](../mod/sihai/common/on_actions/sihai_aid.txt) · [F](../mod/sihai/common/scripted_effects/sihai_aid.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_aid.txt) · [E](../mod/sihai/events/sihai_aid.txt) | 441、442、443、444、445、446、447、448、449、450、451、452、453 |
 | `sihai_arsenal.txt` | [F](../mod/sihai/common/scripted_effects/sihai_arsenal.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_arsenal.txt) · [E](../mod/sihai/events/sihai_arsenal.txt) | 186、187、188、189、190 |
 | `sihai_attention.txt` | [F](../mod/sihai/common/scripted_effects/sihai_attention.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_attention.txt) | — |
 | `sihai_attack.txt` | [E](../mod/sihai/events/sihai_attack.txt) | 32 |
@@ -488,6 +499,7 @@
 | `sihai_settlement.txt` | [B](../mod/sihai/common/ai_budget/sihai_settlement.txt) · [O](../mod/sihai/common/on_actions/sihai_settlement.txt) · [F](../mod/sihai/common/scripted_effects/sihai_settlement.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_settlement.txt) · [E](../mod/sihai/events/sihai_settlement.txt) | 240、241、242、243、350、351、352、353、354 |
 | `sihai_shelter.txt` | [F](../mod/sihai/common/scripted_effects/sihai_shelter.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_shelter.txt) · [E](../mod/sihai/events/sihai_shelter.txt) | 80、81、82、83、84、85、86、87 |
 | `sihai_solidarity.txt` | [O](../mod/sihai/common/on_actions/sihai_solidarity.txt) · [F](../mod/sihai/common/scripted_effects/sihai_solidarity.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_solidarity.txt) · [E](../mod/sihai/events/sihai_solidarity.txt) | 216、217、218、219、220、340 |
+| `sihai_sortie.txt` | [T](../mod/sihai/common/scripted_triggers/sihai_sortie.txt) | — |
 | `sihai_source.txt` | [F](../mod/sihai/common/scripted_effects/sihai_source.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_source.txt) | — |
 | `sihai_stakes.txt` | [O](../mod/sihai/common/on_actions/sihai_stakes.txt) · [F](../mod/sihai/common/scripted_effects/sihai_stakes.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_stakes.txt) · [E](../mod/sihai/events/sihai_stakes.txt) | 198、199 |
 | `sihai_start.txt` | [M](../mod/sihai/common/message_types/sihai_start.txt) · [E](../mod/sihai/events/sihai_start.txt) | 221、222 |

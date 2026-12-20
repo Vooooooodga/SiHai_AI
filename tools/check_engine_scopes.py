@@ -147,7 +147,7 @@ for kinds, names in {
       post_communications_established post_communications_established_always_fire
       resolution_vetoed ship_order sign_commercial_pact sign_defensive_pact
       sign_non_aggression_pact sign_research_pact starbase_transfer war_entered''',
-    'country colony':'colony_attackers_win', 'country country':'colony_transfer',
+    'country colony':'colony_attackers_win', 'country country':'colony_transfer system_controller_changed',
     '? country':'colony_ownerless', 'fleet':'fleet_detected starbase_disabled',
     'country fleet fleet':'entering_battle fleet_destroyed_victim space_battle_lost space_battle_won',
     'country ship ship':'ship_destroyed_victim ship_destroyed_perp',
@@ -155,6 +155,8 @@ for kinds, names in {
     'country country country war':'status_quo status_quo_forced',
     'country war':'war_end_trade_deal war_won war_lost', 'war':'war_exited',
     'planet':'ship_built',
+    'galactic_object':'entering_system_fleet leaving_system_fleet',
+    'galactic_object country':'system_lost',
     'galactic_object fleet':'system_survey megastructure_build_start',
     'megastructure galactic_object':'megastructure_upgrade_begin'
 }.items():
@@ -211,7 +213,9 @@ def check_scopes(mod, docs, base):
     pointers,outputs=metadata(docs/'scopes.log')
     defs={k:b for sub in ['scripted_triggers','scripted_effects']
           for k,b,_ in statements(common/sub)}
-    events={named(body,'id'):(kind.removesuffix('_event'),body)
+    if effects.get('system_event') != {'galactic_object'}:
+        raise ValueError('Review system event root type')
+    events={named(body,'id'):('galactic_object' if kind=='system_event' else kind.removesuffix('_event'),body)
             for kind,body,_ in statements(mod/'events') if kind.endswith('_event')}
     # A valid country scope does not make an effect a valid condition.
     # Check the role at the definition and use, before applying any scopes.
@@ -258,6 +262,10 @@ def check_scopes(mod, docs, base):
     print('Command roles examined:',roles,'conflicts:',len(side_issues))
     work=deque()
     stations=station_sources(base)
+    on_actions=read(base/'on_actions'/'00_on_actions.txt')
+    for hook in ('on_entering_system_fleet','on_leaving_system_fleet'):
+        if not re.search(r'(?m)^# Scope = Fleet\s*^# From = System\s*^'+hook+r'\s*=\s*\{',on_actions):
+            raise ValueError('Check fleet/system callback signature: '+hook)
     # Verify the global observer's counter holder against its creation site.
     targets = {}
     if any(name.startswith('sihaiobs.') for name in events):
@@ -356,6 +364,11 @@ def check_scopes(mod, docs, base):
                 label=family(named(rhs,'flag'),args)
                 if label.startswith('sh_'):
                     used_flags.add((current,label))
+            if key=='queue_actions' and group:
+                if (current!='fleet' or len(rhs)!=1 or rhs[0][0]!='move_to'
+                    or rhs[0].operator!='=' or rhs[0][1]!='fromfrom'
+                    or pointer('fromfrom',loc)!='galactic_object'):
+                    raise ValueError('Unexpected movement action, scope or destination at '+str(loc))
             if key in defs:
                 nested={k:subst(v,args) for k,v,_ in rhs} if group else {}
                 tag=key,stack,roots,tuple(sorted(nested.items()))

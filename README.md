@@ -6,11 +6,11 @@
 
 **[30 秒看懂原版和四海的区别](CHANGES_FOR_PLAYERS.md)**　·　包含各版本差别、未修改的内容和实测范围。
 
-**正在玩 0.26.0 的朋友请继续使用原播放集，暂缓升级。** 0.28.0 在 Mac 上能从 Steam 启动并正常退出，但加载时有脚本错误。[0.28.27 开发候选](research/INTEGRATION-02827.zh.md)允许你在矿物问询中回答“我们自己也缺矿”。商业伙伴可能改为在国内找矿工、考虑扩建或为采购留钱。尚未实机复测。[查看实测结果](research/STEAM-028.zh.md)
+**正在玩 0.26.0 的朋友请继续使用原播放集，暂缓升级。** 0.28.0 在 Mac 上能从 Steam 启动并正常退出，但加载时有脚本错误。[0.28.28 开发候选](research/INTEGRATION-02828.zh.md)让共同防守的盟友可以互相求援。你能请求电脑盟友派舰，也能亲自决定要不要支援它。尚未实机复测。[查看实测结果](research/STEAM-028.zh.md)
 
 ## 这个 Mod 改了什么？
 
-两个电脑帝国约好互开边境后，一方可能反悔。先开放的一方如果迟迟等不到回应，也可能收回通行权。四海让电脑帝国根据自己掌握的情报、眼下的资源和过去的交往，调整部分政策、建设重点和外交选择。具体建造、舰队指挥与战斗仍由原版负责。
+两个电脑帝国约好互开边境后，一方可能反悔。先开放的一方如果迟迟等不到回应，也可能收回通行权。四海让电脑帝国根据自己掌握的情报、眼下的资源和过去的交往，调整部分政策、建设重点和外交选择。协防时，四海可以给一支空闲的电脑舰队追加一次移动指令。具体建造、寻路、交战与撤退仍由原版负责。
 
 - **内政与换届**　新统治者可能搁置前任的提案，也可能保留已有进展的项目。财政紧张时，不同政体会重新考虑哪些计划还负担得起。
 - **动态外交**　邻国的领土宣称与安全协定会影响信任。答应互相开放边境的一方可能反悔，先开放的一方可以继续等，也可以收回通行权。
@@ -50,7 +50,7 @@
 
 只维护 `main`。游戏读取 [mod/](mod/) 下的[事件](mod/sihai/events/)、[触发条件](mod/sihai/common/scripted_triggers/)、[执行效果](mod/sihai/common/scripted_effects/)及经济和预算定义。`lab/` 和 `experiments/` 保留历史记录和旧工具，游戏不会加载。
 
-[三组旧实机日志核对与独立观察工具](experiments/observatory/README.md) · [65 项需求与 245 份脚本对照](research/IMPLEMENTATION.zh.md) · [本次改动清单](CURRENT.zh.md) · [600 星实机记录](research/LIVE-M4.zh.md) · [400 星实机记录](experiments/exchange/README.md) · [需求与未完成项](research/REQUIREMENTS.zh.md) · [开发目标](GOAL.zh.md) · [提交历史](https://github.com/Vooooooodga/SiHai_AI/commits/main/)
+[三组旧实机日志核对与独立观察工具](experiments/observatory/README.md) · [65 项需求与 250 份脚本对照](research/IMPLEMENTATION.zh.md) · [本次改动清单](CURRENT.zh.md) · [600 星实机记录](research/LIVE-M4.zh.md) · [400 星实机记录](experiments/exchange/README.md) · [需求与未完成项](research/REQUIREMENTS.zh.md) · [开发目标](GOAL.zh.md) · [提交历史](https://github.com/Vooooooodga/SiHai_AI/commits/main/)
 
 [0.28.0 的设计](research/INTEGRATION-028.zh.md) 追加派系复议、议程、信用、企业投入、扩张、设施升级、战后改装取舍、按对手区分的 12 年战争记录、不同原因的积怨和玩家外交。旧版 [0.27.2](research/DEVELOPMENT-0272.zh.md) 会在改变星球定位后复查当地岗位和全国收支，让结果影响下一次选择。另含[情报调查与造舰](research/INTELLIGENCE-0271.zh.md)、[开局通知、局势判断、战争学说和联邦协防](research/INTEGRATION-027.zh.md)。这些改动还没有经过实机验证，未加入上方的朋友试玩包。
 

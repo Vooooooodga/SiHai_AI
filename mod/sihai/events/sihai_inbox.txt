@@ -51,4 +51,14 @@ country_event = {
             }
         }
     }
+    option = {
+        name = SIHAI_INBOX_AID
+        trigger = { has_country_flag = sh_aid28_quiet }
+        hidden_effect = {
+            if = {
+                limit = { sh_player28 = yes has_country_flag = sh_aid28_quiet }
+                remove_country_flag = sh_aid28_quiet
+            }
+        }
+    }
 }

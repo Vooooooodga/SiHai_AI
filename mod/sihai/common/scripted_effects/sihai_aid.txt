@@ -1,0 +1,127 @@
+# ROOT responder; all paths have rechecked the original request and identity.
+sh_aid28_accept = {
+    remove_country_flag = sh_aid28_delivery
+    remove_country_flag = sh_aid28_ticket@from
+    set_timed_country_flag = { flag = sh_aid28_pledged days = 100 }
+    set_timed_country_flag = { flag = sh_aid28_watch@from days = 100 }
+    from = { set_timed_country_flag = { flag = sh_aid28_try@root days = 100 } }
+}
+
+# An order request is not evidence of acceptance by the native fleet AI.
+# Inside the only chosen AI fleet. No repeat, target lock, teleport or reset.
+sh_sortie28_send = {
+    root = {
+        sh_aid28_accept = yes
+        sh_strategy_spend = yes
+        set_timed_country_flag = { flag = sh_sortie28_rest days = 720 }
+        set_timed_country_flag = { flag = sh_sortie28_live days = 100 }
+    }
+    set_timed_fleet_flag = { flag = sh_sortie28_sent@owner days = 100 }
+    set_timed_fleet_flag = { flag = sh_sortie28_depart days = 100 }
+    solar_system = { set_timed_star_flag = { flag = sh_sortie28_origin@prev days = 100 } }
+    fromfrom = { set_timed_star_flag = { flag = sh_sortie28_dest@prev days = 100 } }
+    queue_actions = { move_to = fromfrom }
+    if = {
+        limit = {
+            root = { has_country_flag = sh_aid28_sender@from }
+            from = { sh_player28_peer = yes has_country_flag = sh_aid28_origin }
+        }
+        from = {
+            create_message = {
+                type = SIHAI_AID_RECEIPT
+                localization = SIHAI_AID_ATTEMPT
+                target = root
+                days = 45
+                variable = { type = name localization = SIHAI_PEER scope = root }
+            }
+        }
+    }
+    log = "SIHAI AID move requested \\[Root.GetName] to \\[FromFrom.GetName]"
+}
+
+# One opinion per counterpart. Never infer an intention or a rescue from
+# fleet presence, silence, an unsuccessful attempt or the absence of a loss.
+sh_aid28_recognise = {
+    remove_country_flag = sh_aid28_open
+    remove_country_flag = sh_aid28_try@$ALLY$
+    remove_country_flag = sh_aid28_proven@$ALLY$
+    set_timed_country_flag = { flag = sh_aid28_proven@$ALLY$ days = 1800 }
+    if = {
+        limit = { NOT = { has_opinion_modifier = { who = $ALLY$ modifier = sihai_opinion_aid_seen } } }
+        add_opinion_modifier = { who = $ALLY$ modifier = sihai_opinion_aid_seen }
+    }
+    $ALLY$ = {
+        remove_country_flag = sh_aid28_watch@prev
+        remove_country_flag = sh_aid28_pledged
+        remove_country_flag = sh_sortie28_live
+        if = {
+            limit = { sh_player28_peer = yes }
+            create_message = {
+                type = SIHAI_AID_RECEIPT
+                localization = SIHAI_AID_FOUGHT
+                target = prev
+                days = 60
+                variable = { type = name localization = SIHAI_PEER scope = prev }
+            }
+        }
+    }
+    log = "SIHAI AID observed combat \\[This.GetName]"
+}
+
+# Cut off attribution on interruption. Never cancel an ordinary game order.
+# Keep quiet periods and the separate 720-day deployment limit.
+sh_aid28_stop = {
+    remove_country_flag = sh_aid28_delivery
+    remove_country_flag = sh_aid28_seed
+    remove_country_flag = sh_aid28_outbox
+    remove_country_flag = sh_aid28_origin
+    remove_country_flag = sh_aid28_open
+    remove_country_flag = sh_aid28_pledged
+    remove_country_flag = sh_sortie28_live
+}
+sh_aid28_disconnect = {
+    if = {
+        limit = { has_country_flag = sh_aid28_invited@$PEER$ }
+        remove_country_flag = sh_aid28_open
+    }
+    if = {
+        limit = { has_country_flag = sh_aid28_watch@$PEER$ }
+        remove_country_flag = sh_aid28_pledged
+        remove_country_flag = sh_sortie28_live
+    }
+    remove_country_flag = sh_aid28_watch@$PEER$
+    remove_country_flag = sh_aid28_ticket@$PEER$
+    remove_country_flag = sh_aid28_sender@$PEER$
+    remove_country_flag = sh_aid28_try@$PEER$
+    remove_country_flag = sh_aid28_invited@$PEER$
+    remove_country_flag = sh_aid28_human@$PEER$
+    remove_country_flag = sh_aid28_proven@$PEER$
+}
+
+sh_aid28_resign = {
+    if = {
+        limit = { has_country_flag = sh_aid28_draft@$PEER$ }
+        remove_country_flag = sh_aid28_outbox
+    }
+    if = {
+        limit = { has_country_flag = sh_aid28_invited@$PEER$ }
+        remove_country_flag = sh_aid28_open
+    }
+    if = {
+        limit = { has_country_flag = sh_aid28_ticket@$PEER$ }
+        remove_country_flag = sh_aid28_delivery
+    }
+    if = {
+        limit = { has_country_flag = sh_aid28_watch@$PEER$ }
+        remove_country_flag = sh_aid28_pledged
+        remove_country_flag = sh_sortie28_live
+    }
+}
+
+# A home loss does not authorize cancelling another country's movement.
+sh_aid28_site_end = {
+    remove_country_flag = sh_aid28_seed
+    remove_country_flag = sh_aid28_open
+    remove_country_flag = sh_aid28_origin
+    remove_country_flag = sh_aid28_outbox
+}
