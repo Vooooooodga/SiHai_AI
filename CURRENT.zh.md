@@ -1,10 +1,16 @@
 # 四海 AI · main 单机开发包
 
-面向《群星》4.6.2。**当前源码为 0.28.10 修订候选，仅完成静态复核。** [0.28.0 的 Steam 实测](research/STEAM-028.zh.md)确认本机能从启动器进入主菜单并正常退出，但有脚本报错。请暂停旧局升级，继续使用原播放集和原存档。请勿用于联机、铁人或唯一的长期战役。
+面向《群星》4.6.2。**当前源码为 0.28.11 修订候选，仅完成静态复核。** [0.28.0 的 Steam 实测](research/STEAM-028.zh.md)确认本机能从启动器进入主菜单并正常退出，但有脚本报错。请暂停旧局升级，继续使用原播放集和原存档。请勿用于联机、铁人或唯一的长期战役。
 
 [65 项需求与 224 份 TXT 对照](https://github.com/Vooooooodga/SiHai_AI/blob/main/research/IMPLEMENTATION.zh.md) · [Windows 模组库排查](https://github.com/Vooooooodga/SiHai_AI/blob/main/playtest/WINDOWS.zh.md)
 
 0.26.0 朋友包仍保留在 `b0fe3b6` 的 123 个游戏文件。[600 星测试](research/LIVE-M4.zh.md)使用修订前的 f40001b。0.26.0 修正过清理旧情报的调用，改后未复测。Windows 用户曾反馈 0.25.0 在模组库未显示，仍待独立复核。
+
+## 0.28.11 过期来信与调查经费　[仅静态检查]
+
+七类来信分别按 15 至 105 天的期限、联系状态和相关条约决定是否撤回。重新选择国家时，清理可查到的旧答复资格，保留已经作出的承诺和静音选择。较高难度下，间谍网已达到 20 级但影响力在 200 以上、250 以内的帝国，满足其余调查条件时仍能申请预算。
+
+[静态对照和待测场景](research/INTEGRATION-02811.zh.md)涵盖原版与四海规则、七类来信和从 0.25.0 到 0.28.10 的可用对照包。四处空间站建造时的对象类型仍需游戏确认。
 
 ## 0.28.10 玩家向盟友预警　[仅静态检查]
 
@@ -86,7 +92,7 @@
 
 [玩家对照表](CHANGES_FOR_PLAYERS.md) · [本版改动和限制](research/INTEGRATION-028.zh.md) · [静态检查及后续实机验收](research/ACCEPTANCE-028.zh.md)
 
-0.28.10 打包后的路径为 `mod/sihai_0_28_10.mod` 和 `mod/sihai_0_28_10/`。下文的 `mod/sihai/` 指仓库源码路径。设计目标是让 0.26.0 旧局中已登记的电脑帝国在月度检查时接续，信用从新交往开始计算。尚无合适的隔离测试档，未验证读档、保存和回退。[后续验收步骤](UPDATING.zh.md)
+0.28.11 打包后的路径为 `mod/sihai_0_28_11.mod` 和 `mod/sihai_0_28_11/`。下文的 `mod/sihai/` 指仓库源码路径。设计目标是让 0.26.0 旧局中已登记的电脑帝国在月度检查时接续，信用从新交往开始计算。尚无合适的隔离测试档，未验证读档、保存和回退。[后续验收步骤](UPDATING.zh.md)
 
 ### 计划在局内出现的互动
 
@@ -98,7 +104,7 @@
 
 旧局试升看“四海 AI · 版本更新”和 `SIHAI UPGRADE`。这只说明至少一个旧帝国接续，不能证明全局兼容。
 
-后续验收通过 Steam 启动时，先确认模组库和当前播放集。使用启动器创建目录时保留它生成的两个描述文件，把候选包中 `mod/sihai_0_28_10/` 里的 `common`、`events`、`localisation` 三个目录放在 `descriptor.mod` 旁。普通单机新局推进一天后应显示一次版本通知。在游戏用户目录的 `logs/game.log` 搜索 `SIHAI START`、`SIHAI REGISTER` 和 `SIHAI NOTICE`，分别核对开局入口、至少一个 AI 登记和通知请求。看到通知不能证明所有行为都生效。候选包版本号应为 `0.28.10`。本版另有“四海 AI · 战后记录”通知，限玩家作为主要对手且 AI 记下战果时，实际显示未核验。详见[星球分工与建设反馈](https://github.com/Vooooooodga/SiHai_AI/blob/main/research/DEVELOPMENT-0272.zh.md)、[调查与造舰](https://github.com/Vooooooodga/SiHai_AI/blob/main/research/INTELLIGENCE-0271.zh.md)及[0.27.0 证据与玩法](https://github.com/Vooooooodga/SiHai_AI/blob/main/research/INTEGRATION-027.zh.md)。
+后续验收通过 Steam 启动时，先确认模组库和当前播放集。使用启动器创建目录时保留它生成的两个描述文件，把候选包中 `mod/sihai_0_28_11/` 里的 `common`、`events`、`localisation` 三个目录放在 `descriptor.mod` 旁。普通单机新局推进一天后应显示一次版本通知。在游戏用户目录的 `logs/game.log` 搜索 `SIHAI START`、`SIHAI REGISTER` 和 `SIHAI NOTICE`，分别核对开局入口、至少一个 AI 登记和通知请求。看到通知不能证明所有行为都生效。候选包版本号应为 `0.28.11`。本版另有“四海 AI · 战后记录”通知，限玩家作为主要对手且 AI 记下战果时，实际显示未核验。详见[星球分工与建设反馈](https://github.com/Vooooooodga/SiHai_AI/blob/main/research/DEVELOPMENT-0272.zh.md)、[调查与造舰](https://github.com/Vooooooodga/SiHai_AI/blob/main/research/INTELLIGENCE-0271.zh.md)及[0.27.0 证据与玩法](https://github.com/Vooooooodga/SiHai_AI/blob/main/research/INTEGRATION-027.zh.md)。
 
 ## 实际会交给游戏的内容
 

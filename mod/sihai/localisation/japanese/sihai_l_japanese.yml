@@ -1,5 +1,5 @@
 ﻿l_japanese:
- SIHAI_START_TITLE:0 "四海 AI 0.28.10"
+ SIHAI_START_TITLE:0 "四海 AI 0.28.11"
  SIHAI_START_TEXT:0 "四海 AI を読み込みました。AI 帝国は自動的に戦略を調整します。"
  SIHAI_AFTER_WAR_TITLE:0 "四海 AI · 戦後の記録"
  SIHAI_AFTER_WAR_TEXT:0 "$SIHAI_PEER$は今回の戦争の結果を12年間記憶します。艦隊情報は時間とともに古くなります。休戦期限は外交画面で確認できます。"
@@ -48,7 +48,7 @@
  SIHAI_WARNING_TITLE:0 "四海 AI · 危機警報"
  SIHAI_WARNING_TEXT:0 "$SIHAI_PEER$から、艦隊が危機勢力と遭遇したとの報告が届いた。この報告だけでは脅威の位置や動向は判断できない。"
  SIHAI_UPGRADE_TITLE:0 "四海 AI · バージョン更新"
- SIHAI_UPGRADE_TEXT:0 "四海 AI 0.28.10 でゲームを再開しました。旧バージョンで登録済みの AI 帝国は新たな交渉に参加します。過去の決定は再評価されません。"
+ SIHAI_UPGRADE_TEXT:0 "四海 AI 0.28.11 でゲームを再開しました。旧バージョンで登録済みの AI 帝国は新たな交渉に参加します。過去の決定は再評価されません。"
  SIHAI_DISPATCH_TITLE:0 "四海 AI · 同盟国への警告"
  SIHAI_DISPATCH_TEXT:0 "危機勢力との交戦で艦隊をひとつ失った。交戦地点やわが国の艦隊戦力を明かさずに、[From.GetName]にこの事実を伝えられる。増援を要請するものではない。\n\n24日以内に判断しよう。返答しなければ報告は送られない。"
  SIHAI_DISPATCH_SKIP:0 "報告は国内にとどめる。"

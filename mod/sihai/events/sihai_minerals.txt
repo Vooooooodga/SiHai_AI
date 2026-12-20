@@ -20,7 +20,29 @@ country_event = {
         set_timed_country_flag = { flag = sh_mineral28_letter@from days = 15 }
         log = "SIHAI MINERALS human inquiry"
     }
+    abort_trigger = {
+        OR = {
+            sh_player28 = no
+            NOT = { exists = from }
+            # Test expiry only after this letter has been presented.
+            AND = {
+                has_country_flag = sh_trade28_mail
+                NOT = { has_country_flag = sh_mineral28_letter@from }
+            }
+            NOT = { has_communications = from }
+            from = { is_ai = no }
+            is_at_war_with = from
+            NOT = { has_commercial_pact = from }
+        }
+    }
     # The first option is a neutral timeout. A refusal must be explicit.
+    abort_effect = {
+        if = {
+            limit = { exists = from }
+            remove_country_flag = sh_mineral28_letter@from
+        }
+        log = "SIHAI LETTER 311 expired or withdrawn"
+    }
     option = { name = SIHAI_TRADE_SILENT default_hide_option = yes }
     option = {
         name = SIHAI_TRADE_PRIVATE
@@ -98,7 +120,30 @@ country_event = {
         NOT = { has_country_flag = sh_mineral28_check@from }
     }
     immediate = {
+        set_timed_country_flag = { flag = sh_review28_shown@from days = 280 }
         set_timed_country_flag = { flag = sh_mineral28_check@from days = 25 }
+    }
+    abort_trigger = {
+        OR = {
+            sh_player28 = no
+            NOT = { exists = from }
+            # Test expiry only after this letter has been presented.
+            AND = {
+                has_country_flag = sh_review28_shown@from
+                NOT = { has_country_flag = sh_mineral28_check@from }
+            }
+            NOT = { has_communications = from }
+            from = { is_ai = no }
+            is_at_war_with = from
+            NOT = { has_commercial_pact = from }
+        }
+    }
+    abort_effect = {
+        if = {
+            limit = { exists = from }
+            remove_country_flag = sh_mineral28_check@from
+        }
+        log = "SIHAI LETTER 313 expired or withdrawn"
     }
     option = { name = SIHAI_TRADE_SKIP default_hide_option = yes }
     option = {

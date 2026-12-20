@@ -1,0 +1,356 @@
+"""Read-only audit of the actual mod plus installed Stellaris rule metadata.
+
+This is a static source check. It does not run the engine, resolve optional
+objects, follow AI decisions or predict which branches occur in a campaign.
+Only known, documented scopes are compared. A carrier may be a ship or planet.
+"""
+from collections import deque
+from functools import lru_cache
+from pathlib import Path
+import argparse
+import re
+
+from check_loading import TEXT, MAX_DEPTH
+from check_save_surface import blocks
+from check_game_interfaces import read
+
+DEFAULT = Path(__file__).resolve().parents[1] / 'mod' / 'sihai'
+ASSIGN = re.compile(r'([^\s{}=<>!]+)\s*(?:>=|<=|!=|[=<>])\s*(\{|[^\s{}=<>!]+)|(\})')
+CALL = re.compile(r'\b(\w+)\s*=\s*(?:yes\b|no\b|\{)')
+SUB = re.compile(r'\$([A-Z_0-9]+)\$')
+DOC = re.compile(r'(?m)^(\w+) - .*?(?=^\w+ - |\Z)', re.S)
+SCOPE = re.compile(r'(?m)^Supported Scopes: ([\w ]+)')
+OUT = re.compile(r'(?m)^Output Scope: (\w+)')
+
+
+def source(path):
+    return TEXT.sub(lambda m: ' ' * len(m[0]) if m[0].startswith('#') else
+                    'Q' + ' ' * (len(m[0])-1), read(path))
+
+
+def table(folder):
+    result = {}
+    for f in sorted(folder.glob('*.txt')):
+        for k, body, depth in blocks(source(f)):
+            if not depth and k:
+                if k in result:
+                    raise ValueError('Duplicate rule: ' + k)
+                result[k] = body
+    if not result:
+        raise ValueError('No rule definitions in ' + folder.name)
+    return result
+
+
+def depth_check(mod, base, kind):
+    native = table(base / kind)
+    own = table(mod / 'common' / kind)
+    overlap = own.keys() & native.keys()
+    if overlap:
+        raise ValueError('Overlapping definitions: ' + str(sorted(overlap)))
+    all_names = {**native, **own}
+    calls = {k: sorted(set(CALL.findall(b)) & all_names.keys()) for k,b in all_names.items()}
+    visiting = set()
+
+    @lru_cache(None)
+    def chain(name):
+        if name in visiting:
+            raise ValueError('Recursive rule ' + name)
+        visiting.add(name)
+        child = max(map(chain,calls[name]),key=len,default=())
+        visiting.remove(name)
+        return (name,)+child
+
+    paths = {k:chain(k) for k in own}
+    top = max(paths.values(), key=len)
+    print(kind, len(own), 'mod and', len(native), 'stock definitions, longest literal chain',len(top))
+    print(' -> '.join(top))
+    if kind == 'scripted_triggers':
+        for key in ('sh_world_program','sh_office28_market'):
+            if key in paths:
+                print(key,'including stock calls:',len(paths[key]))
+        unsafe = [p for p in paths.values() if len(p) > MAX_DEPTH]
+        if unsafe:
+            print('Above the project margin:',', '.join(sorted(p[0] for p in unsafe)))
+        return bool(unsafe)
+    return False
+
+
+def metadata(path):
+    kinds, outputs = {}, {}
+    for hit in DOC.finditer(read(path)):
+        allowed = SCOPE.search(hit[0])
+        if allowed:
+            kinds[hit[1]] = set(allowed[1].split())
+        out = OUT.search(hit[0])
+        if out:
+            outputs[hit[1]] = out[1]
+    if not kinds:
+        raise ValueError('No documented scopes in ' + path.name)
+    return kinds,outputs
+
+
+def statements(folder):
+    """Parse the assignment syntax used by this mod. Quoted data stays opaque."""
+    for path in sorted(folder.glob('*.txt')):
+        data=source(path)
+        groups=[[]]
+        for m in ASSIGN.finditer(data):
+            if m[3]:
+                if len(groups)==1:
+                    raise ValueError('Unmatched close: '+path.name)
+                groups.pop()
+                continue
+            rhs = [] if m[2]=='{' else m[2]
+            groups[-1].append((m[1],rhs,(path.parent.name+'/'+path.name,data.count('\n',0,m.start())+1)))
+            if isinstance(rhs,list):
+                groups.append(rhs)
+        if len(groups)!=1:
+            raise ValueError('Unmatched open: '+path.name)
+        yield from groups[0]
+
+
+# Iterators have no Output Scope line in the engine export. Only iterators
+# identified in the installed definitions and stock event call sites are listed.
+ITER = {}
+for output, suffixes in {
+    'country':'country neighbor_country relation attacker defender war_participant',
+    'war':'war', 'colony':'owned_colony', 'ship':'owned_ship',
+    'galactic_object':'neighbor_system system_within_border',
+    'planet':'owned_planet system_planet', 'starbase':'owned_starbase',
+    'fleet':'controlled_fleet owned_fleet fleet_in_orbit fleet_in_system',
+    'leader':'envoy owned_leader pool_leader', 'design':'owned_design',
+    'pop_group':'owned_pop_amount owned_pop_group job_pop_group',
+    'job':'owned_pop_job', 'first_contact':'active_first_contact',
+    'megastructure':'owned_megastructure', 'spy_network':'spynetwork',
+    'espionage_operation':'espionage_operation'
+}.items():
+    for suffix in suffixes.split():
+        for prefix in ('any','count','every','random'):
+            ITER[prefix+'_'+suffix]=output
+ITER['pop_amount_percentage']='pop_group'
+
+# FROM scopes described by common/on_actions/00_on_actions.txt. No guesses
+# for optional resolution targets, multiple alternative types, or omitted data.
+HOOKS = {}
+for kinds, names in {
+    'country':'''branch_office_closed branch_office_established building_starbase_outpost
+      claim_system commercial_pact_broken country_attacked federation_law_vote_failed
+      federation_law_vote_succeed join_federation leave_federation planet_bombarded
+      post_communications_established post_communications_established_always_fire
+      resolution_vetoed ship_order sign_commercial_pact sign_defensive_pact
+      sign_non_aggression_pact sign_research_pact starbase_transfer war_entered''',
+    'country colony':'colony_attackers_win', 'country country':'colony_transfer',
+    '? country':'colony_ownerless', 'fleet':'fleet_detected starbase_disabled',
+    'country fleet fleet':'entering_battle fleet_destroyed_victim space_battle_lost space_battle_won',
+    'country ship ship':'ship_destroyed_victim ship_destroyed_perp',
+    'leader':'ruler_removed', 'spy_network':'spynetwork_formed',
+    'country country country war':'status_quo status_quo_forced',
+    'country war':'war_end_trade_deal war_won war_lost', 'war':'war_exited',
+    'galactic_object fleet':'system_survey', 'planet':'ship_built'
+}.items():
+    for name in names.split():
+        HOOKS['on_'+name]=tuple(kinds.split())
+
+
+def named(body,key,default=''):
+    return next((v for k,v,_ in body if k==key), default)
+
+
+def subst(value, args):
+    return SUB.sub(lambda m:args.get(m[1],m[0]),value)
+
+
+def check_scopes(mod, docs):
+    common=mod/'common'
+    triggers,_=metadata(docs/'triggers.log')
+    effects,_=metadata(docs/'effects.log')
+    pointers,outputs=metadata(docs/'scopes.log')
+    defs={k:b for sub in ['scripted_triggers','scripted_effects']
+          for k,b,_ in statements(common/sub)}
+    events={named(body,'id'):(kind.removesuffix('_event'),body)
+            for kind,body,_ in statements(mod/'events') if kind.endswith('_event')}
+    # A valid country scope does not make an effect a valid condition.
+    # Check the role at the definition and use, before applying any scopes.
+    side_issues=set()
+    roles=0
+    conditions = set(triggers) | {k for k,_,_ in statements(common/'scripted_triggers')}
+    changes = set(effects) | {k for k,_,_ in statements(common/'scripted_effects')}
+
+    documented = conditions | changes
+
+    def check_role(rows,role):
+        nonlocal roles
+        for key,rhs,loc in rows:
+            child=role
+            if key in ('trigger','abort_trigger','pre_triggers','limit','potential','allow',
+                       'ai_chance','modifier','weight','network_weight','strategy_weight','fail_trigger'):
+                child='condition'
+            elif key in ('immediate','abort_effect','option','after','hidden_effect'):
+                child='effect'
+            elif key in ('if','else_if','else','OR','AND','NOT','NAND','NOR','random_list'):
+                pass
+            elif key in outputs and isinstance(rhs,list):
+                pass
+            elif role and key in documented:
+                roles+=1
+                proper=conditions if role=='condition' else changes
+                if key not in proper:
+                    side_issues.add((loc,key,role))
+                if key not in ITER and key not in ('pop_amount_percentage','random'):
+                    continue  # Fields inside an action are its own data.
+            if isinstance(rhs,list):
+                check_role(rhs,child)
+
+    for sub,role in [('scripted_triggers','condition'),('scripted_effects','effect'),
+                     ('ai_budget',None),('economic_plans',None),
+                     ('ai_espionage/operations',None),('ai_espionage/spynetworks',None)]:
+        for _,body,_ in statements(common/sub):
+            if isinstance(body,list):
+                check_role(body,role)
+    for _,body in events.values():
+        check_role(body,None)
+    for (file,line),key,role in sorted(side_issues):
+        print('Review command role:',file,line,key,'used as',role)
+    print('Command roles examined:',roles,'conflicts:',len(side_issues))
+    work=deque()
+    for file in sorted((common/'on_actions').glob('*.txt')):
+        for hook,b,d in blocks(source(file)):
+            if not d:
+                for name in re.findall(r'\bsihaiwater\.\d+',b):
+                    work.append((name,HOOKS.get(hook,())))
+    checked=set()
+    calls=set()
+    problems={}
+    unresolved=set()
+    sites=set()
+    untyped=set()
+
+    def inspect(key,typ,allowed,loc,origin):
+        if not allowed:
+            return
+        if typ in ('?', 'various'):
+            untyped.add((key,loc))
+            return
+        sites.add((key,loc,typ))
+        possible = {'planet','ship','colony'} if typ=='carrier' else {typ}
+        if 'all' not in allowed and possible.isdisjoint(allowed):
+            problems.setdefault((loc,key,typ), (origin,' '.join(sorted(allowed))))
+
+    def walk(rows, stack, roots, args, origin, parent):
+        current=stack[0]
+
+        def pointer(path,loc):
+            typ=current
+            for i,part in enumerate(path.split('.')):
+                if part=='root':
+                    typ=roots[0]
+                elif re.fullmatch(r'(from)+',part):
+                    n=len(part)//4
+                    typ=roots[n] if n<len(roots) else '?'
+                elif re.fullmatch(r'(prev)+',part):
+                    n=len(part)//4
+                    typ=stack[n] if n<len(stack) else '?'
+                elif part=='this':
+                    typ=current
+                elif part in outputs:
+                    inspect(part,typ,pointers.get(part),loc,origin)
+                    # scopes.log specifies a country for a spy network's target.
+                    # A particular operation may target something different.
+                    typ='country' if part=='target' and typ=='spy_network' else outputs[part]
+                else:
+                    return '?'
+            return typ
+
+        for raw,rhs,loc in rows:
+            key=subst(raw,args)
+            group=isinstance(rhs,list)
+            if key in defs:
+                nested={k:subst(v,args) for k,v,_ in rhs} if group else {}
+                tag=key,stack,roots,tuple(sorted(nested.items()))
+                if tag not in calls:
+                    calls.add(tag)
+                    walk(defs[key],stack,roots,nested,origin+' / '+key,key)
+                continue
+            if key.endswith('_event') and group and key in effects:
+                inspect(key,current,effects[key],loc,origin)
+                target=subst(named(rhs,'id'),args)
+                env=named(rhs,'scopes',[])
+                values=tuple(pointer(subst(named(env,'from'*n),args),loc) for n in range(1,5)
+                             if named(env,'from'*n))
+                if target in events:
+                    work.append((target,values))
+                elif target:
+                    raise ValueError('Unresolved local event at '+str(loc)+': '+target)
+                continue
+            if key.isdigit() and group and parent!='random_list':
+                raise ValueError('Weight outside random_list: '+str(loc))
+            if key in ITER and group:
+                inspect(key,current,triggers.get(key,effects.get(key)),loc,origin)
+                walk(rhs,(ITER[key],)+stack[:4],roots,args,origin,key)
+                continue
+            if group and (key.split('.')[0] in outputs or
+                          re.fullmatch(r'(?:root|this|(?:from)+|(?:prev)+)(?:\.\w+)*',key)):
+                walk(rhs,(pointer(key,loc),)+stack[:4],roots,args,origin,key)
+                continue
+            if key=='exists' and not group:
+                pointer(subst(rhs,args),loc)
+            if key in triggers or key in effects:
+                inspect(key,current,triggers.get(key,set()) | effects.get(key,set()),loc,origin)
+            if not group:
+                continue
+            if key in ('AND','NOT','OR','NOR','NAND','if','else','else_if','trigger',
+                       'limit','modifier','potential','abort_trigger','abort_effect','triggered_desc',
+                       'immediate','option','hidden_effect','random_list','pre_triggers','desc',
+                       'weights','weight','ai_chance','after','fail_trigger','subplan',
+                       'allow','strategy_weight','network_weight') or key.isdigit():
+                walk(rhs,stack,roots,args,origin,key)
+            elif key in ('desired_min','desired_max','focus') and all(
+                    re.fullmatch(r'\d+(?:\.\d+)?',str(v)) for _,v,_ in rhs):
+                continue  # Numeric resource goals in the current economic data.
+            elif key not in triggers and key not in effects:
+                unresolved.add(key)
+
+    for sub in ('ai_budget','economic_plans','ai_espionage/operations','ai_espionage/spynetworks'):
+        for key,body,loc in statements(common/sub):
+            for row in body:
+                if sub.endswith('spynetworks') and row[0] not in ('network_weight','strategy_weight'):
+                    continue
+                typ='spy_network' if sub.endswith('operations') or row[0]=='network_weight' else 'country'
+                walk([row],(typ,),(typ,),{},key,key)
+    # Follow explicitly typed event edges only. A callback missing FROM data
+    # cannot establish what object will be present during gameplay.
+    for pending in (work,deque((k,()) for k in events)):
+        if pending is not work:
+            work.extend((k,env) for k,env in pending if not any(n==k for n,_ in checked))
+        while work:
+            name,env=work.popleft()
+            if (name,env) in checked:
+                continue
+            checked.add((name,env))
+            kind,body=events[name]
+            walk(body,(kind,),(kind,)+env,{},name,name)
+    print('Event definitions:',len(events),'documented command/site/type combinations:',len(sites))
+    print('Without a known input type:',len(untyped),'unclassified blocks:',sorted(unresolved))
+    for key,(file,line) in sorted(untyped):
+        print('Unknown source type:',file,line,key)
+    for (loc,key,typ),(origin,allowed) in sorted(problems.items()):
+        print('%s:%d'%loc,key,typ,'expected',allowed,'at',origin)
+    print('Scope mismatches requiring review:',len(problems))
+    return bool(problems or side_issues)
+
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument('game',type=Path)
+    p.add_argument('docs',type=Path)
+    p.add_argument('--mod',type=Path,default=DEFAULT)
+    opt=p.parse_args()
+    failed=depth_check(opt.mod,opt.game/'common','scripted_triggers')
+    depth_check(opt.mod,opt.game/'common','scripted_effects')
+    failed=check_scopes(opt.mod,opt.docs) or failed
+    print('Literal source checks only. No engine execution or guarantee of live object validity.')
+    return int(failed)
+
+
+if __name__=='__main__':
+    raise SystemExit(main())

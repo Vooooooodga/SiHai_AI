@@ -67,7 +67,31 @@ country_event = {
         set_timed_country_flag = { flag = sh_route28_letter@from days = 105 }
         log = "SIHAI ROUTE human invitation"
     }
+    abort_trigger = {
+        OR = {
+            sh_player28 = no
+            NOT = { exists = from }
+            # Test expiry only after this letter has been presented.
+            AND = {
+                has_country_flag = sh_route28_mail
+                NOT = { has_country_flag = sh_route28_letter@from }
+            }
+            NOT = { has_communications = from }
+            from = { is_ai = no }
+            is_at_war_with = from
+            # Both treaties may have existed. Keep only the proposal that
+            # the sponsor still authorizes under the original public pact.
+            sh_player28_letter = no
+        }
+    }
     # A timeout choosing the first option cannot make a promise.
+    abort_effect = {
+        if = {
+            limit = { exists = from }
+            remove_country_flag = sh_route28_letter@from
+        }
+        log = "SIHAI LETTER 303 expired or withdrawn"
+    }
     option = {
         name = SIHAI_ROUTE_DECLINE
         default_hide_option = yes
@@ -125,7 +149,29 @@ country_event = {
         set_timed_country_flag = { flag = sh_trade28_letter@from days = 36 }
         log = "SIHAI SUPPLY human inquiry"
     }
+    abort_trigger = {
+        OR = {
+            sh_player28 = no
+            NOT = { exists = from }
+            # Test expiry only after this letter has been presented.
+            AND = {
+                has_country_flag = sh_trade28_mail
+                NOT = { has_country_flag = sh_trade28_letter@from }
+            }
+            NOT = { has_communications = from }
+            from = { is_ai = no }
+            is_at_war_with = from
+            NOT = { has_commercial_pact = from }
+        }
+    }
     # The first option is a neutral timeout. A refusal must be explicit.
+    abort_effect = {
+        if = {
+            limit = { exists = from }
+            remove_country_flag = sh_trade28_letter@from
+        }
+        log = "SIHAI LETTER 304 expired or withdrawn"
+    }
     option = { name = SIHAI_TRADE_SILENT default_hide_option = yes }
     option = {
         name = SIHAI_TRADE_PRIVATE
@@ -175,8 +221,31 @@ country_event = {
         NOT = { has_country_flag = sh_trade28_check@from }
     }
     immediate = {
+        set_timed_country_flag = { flag = sh_review28_shown@from days = 280 }
         # Review arrives at +80. The buyer closes this case at +126.
         set_timed_country_flag = { flag = sh_trade28_check@from days = 46 }
+    }
+    abort_trigger = {
+        OR = {
+            sh_player28 = no
+            NOT = { exists = from }
+            # Test expiry only after this letter has been presented.
+            AND = {
+                has_country_flag = sh_review28_shown@from
+                NOT = { has_country_flag = sh_trade28_check@from }
+            }
+            NOT = { has_communications = from }
+            from = { is_ai = no }
+            is_at_war_with = from
+            NOT = { has_commercial_pact = from }
+        }
+    }
+    abort_effect = {
+        if = {
+            limit = { exists = from }
+            remove_country_flag = sh_trade28_check@from
+        }
+        log = "SIHAI LETTER 305 expired or withdrawn"
     }
     option = { name = SIHAI_TRADE_SKIP default_hide_option = yes }
     option = {

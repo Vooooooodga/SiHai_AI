@@ -32,13 +32,17 @@ sh_inquiry_envelope = {
         has_country_flag = sh_gathering
         has_country_flag = sh_defend
     }
-    # Only fund an eligible network before any of ours reaches level 20.
+    # Yield to influence_expenditure_operations when both native gates pass.
+    # At 200 < influence <= 250 the stricter finance checks still apply at level 20+.
     # Do not pool with another staffed network, even for a different target.
     NOT = {
         any_spynetwork = {
             owner = { is_same_value = root }
             OR = {
-                is_spynetwork_level >= 20
+                AND = {
+                    is_spynetwork_level >= 20
+                    owner = { has_resource = { type = influence amount > 250 } }
+                }
                 AND = { exists = leader NOT = { sh_network_case = yes } }
             }
         }

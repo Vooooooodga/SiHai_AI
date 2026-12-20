@@ -179,12 +179,27 @@ def check_owners(bodies, actions, text):
         msg = bodies['sihaiwater.' + str(number)]
         options = [' '.join(b.split()) for k,b,d in blocks(msg) if not d and k == 'option']
         token = 'sh_' + stamp + '@from'
-        require(('flag = %s days = %d }' % (token,days)) in ' '.join(msg.split()), 'Review lifetime ' + stamp)
+        initial = [' '.join(b.split()) for k,b,d in blocks(msg) if not d and k == 'immediate']
+        require(len(initial)==1 and ('flag = %s days = %d }' % (token,days)) in initial[0],
+                'Review lifetime ' + stamp)
         require(len(options) >= 3 and options[0].startswith('name = SIHAI_' + neutral + ' default_hide_option = yes')
                 and msg.count('default_hide_option') == 1, 'Review default for ' + stamp)
         for opt in options[0 if number == 303 else 1:]:
             guard = 'limit = { sh_' + check + ' = yes has_country_flag = ' + token + ' }'
             require(guard + ' remove_country_flag = ' + token in opt, 'Review option for ' + stamp)
+        guards = [' '.join(b.split()) for k,b,d in blocks(msg) if not d and k == 'abort_trigger']
+        cancels = [' '.join(b.split()) for k,b,d in blocks(msg) if not d and k == 'abort_effect']
+        shown = {408:'dispatch28_mail',238:'kin28_mail_recent',303:'route28_mail',
+                 304:'trade28_mail',311:'trade28_mail'}.get(number,'review28_shown@from')
+        gone = 'AND = { has_country_flag = sh_' + shown + ' NOT = { has_country_flag = ' + token + ' } }'
+        require(len(guards)==1 and gone in guards[0] and 'NOT = { exists = from }' in guards[0]
+                and 'NOT = { has_communications = from }' in guards[0], 'Review abort conditions '+stamp)
+        if number in (305,313):
+            require('flag = sh_review28_shown@from days = 280' in initial[0], 'Review follow-up')
+        require(cancels == ['if = { limit = { exists = from } remove_country_flag = ' + token + ' } log ='],
+                'Review withdrawal side effects '+stamp)
+        handoff = 'sh_dispatch28_owner' if number == 408 else 'sh_' + stamp + '@prev'
+        require('remove_country_flag = ' + handoff in bodies['sihaiwater.413'], 'Review transfer '+stamp)
         print(' ',number,len(options),'options,',days,'days, default',neutral)
 
 
@@ -267,7 +282,9 @@ def check(require_upgrade=False, candidate=None):
                            ('0.28.6 candidate', baseline('c79b349')),
                            ('0.28.7 candidate', baseline('ac153de')),
                            ('0.28.8 candidate', baseline('08ba999')),
-                           ('0.28.9 candidate', baseline('9623239'))]:
+                           ('0.28.9 candidate', baseline('9623239')),
+                           ('0.28.10 candidate', baseline('53ee6f7'))]:
+        version = label.split()[0]
         past, names, markers, legacy_reads, values, args, queued = index(scripts)
         changed = {k: (past[k], events.get(k)) for k in sorted(past) if events.get(k) != past[k]}
         print(label, len(past), 'event IDs, missing or changed event types', changed,
@@ -286,7 +303,7 @@ def check(require_upgrade=False, candidate=None):
         # 0.28.3+ queues on the vendor after receipt by the buyer 12 days later.
         old195 = ('country_event','sihaiwater.195',96,'from = from')
         new195 = ('country_event','sihaiwater.195',84,'from = root')
-        if label.startswith(('0.26','0.27','0.28.0','0.28.1','0.28.2')):
+        if version in ('0.26.0','0.27.2','0.28.0','0.28.1','0.28.2'):
             require(missing == {old195} and new195 in forms and
                     'sh_update_allowed = yes' in bodies['sihaiwater.195'], 'Review supplier callback transition')
         else:
@@ -309,7 +326,7 @@ def check(require_upgrade=False, candidate=None):
             require(legacy_reads-reads <= {('remove', 'country', 'sh_hurt28_humiliated@$PEER$')},
                     label + ' unexpected change in old reads')
             print('  defeat memory now uses explicit FROM from .175')
-        if label.startswith(('0.28.0','0.28.1','0.28.2','0.28.3','0.28.4')):
+        if version in ('0.28.0','0.28.1','0.28.2','0.28.3','0.28.4'):
             # Calls on the planet owner (kin) and the original sponsor (route)
             # now write in the receiving country's event. Preserve the peer.
             previous = event_bodies(scripts)
@@ -329,7 +346,7 @@ def check(require_upgrade=False, candidate=None):
                 print('  writer moved from',key,target,'to',dest,'peer now FROM:',flag,ttl)
         if label.startswith('0.28'):
             require(queued <= pending and args <= bindings, label + ' lost delay or argument')
-            if label.startswith(('0.28.1', '0.28.2', '0.28.3', '0.28.4', '0.28.5', '0.28.6', '0.28.7', '0.28.8', '0.28.9')):
+            if version != '0.28.0':
                 require(legacy_reads <= reads, label + ' lost flag use')
         require(names <= defs and markers-flags <= retired and values <= variables,
                 label + ' unexpected symbol loss')

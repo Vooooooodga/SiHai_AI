@@ -91,6 +91,35 @@ country_event = {
         set_timed_country_flag = { flag = sh_kin28_letter@from days = 90 }
         log = "SIHAI KIN letter requested"
     }
+    abort_trigger = {
+        OR = {
+            sh_player28 = no
+            NOT = { exists = from }
+            # Test expiry only after this letter has been presented.
+            AND = {
+                has_country_flag = sh_kin28_mail_recent
+                NOT = { has_country_flag = sh_kin28_letter@from }
+            }
+            NOT = { has_communications = from }
+            from = { is_ai = no }
+            is_at_war = yes
+            NOT = { exists = fromfrom }
+            fromfrom = {
+                OR = {
+                    is_colony = no
+                    NOT = { is_owned_by = root }
+                    NOT = { is_controlled_by = root }
+                }
+            }
+        }
+    }
+    abort_effect = {
+        if = {
+            limit = { exists = from }
+            remove_country_flag = sh_kin28_letter@from
+        }
+        log = "SIHAI LETTER 238 expired or withdrawn"
+    }
     option = {
         name = SIHAI_KIN_DECLINE
         default_hide_option = yes

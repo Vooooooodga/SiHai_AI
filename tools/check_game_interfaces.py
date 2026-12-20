@@ -372,7 +372,30 @@ def check(game, docs):
     expect(re.search(r'^pop_amount_percentage = \{\s*percentage\s*>',population,re.M)
            and re.search(r'\bpop_amount_percentage\s*=\s*\{\s*percentage\s*>',read(base/'achievements.txt')),
            'Review population share syntax')
-    known = {'default_hide_option','percentage'}
+    stock = TEXT.sub(' ', read(game/'events'/'forceofwill_events.txt'))
+    letters = [b for k,b,d in blocks(stock) if not d and k == 'country_event'
+               and re.search(r'\bid\s*=\s*forceofwill\.7200\b', b)]
+    expect(len(letters)==1 and {'abort_trigger','abort_effect'} <=
+           {k for k,_,d in blocks(letters[0]) if not d}, 'Review stock letter withdrawal')
+    expect(re.search(r'\bEVENT_AUTOSELECT_MONTHS\s*=\s*9\b',folder(base/'defines')),
+           'Review event auto-selection period')
+    known = {'default_hide_option','percentage','abort_trigger','abort_effect'}
+    native = {k:' '.join(b.split()) for k,b,d in blocks(folder(base/'ai_budget')) if not d}
+    finance = {k:' '.join(b.split()) for k,b,d in blocks(source) if not d}
+    gate = native['influence_expenditure_operations']
+    expect('potential = { has_resource = { type = influence amount > 250 } any_spynetwork = { '
+           'owner = { is_same_value = root } is_spynetwork_level >= 20 } }' in gate,
+           'Review stock operation budget')
+    for budget in (gate,finance['sihai_inquiry_reserve']):
+        expect('resource = influence type = expenditure category = operations' in budget,
+               'Review operation category')
+    envelope = finance['sh_inquiry_envelope']
+    expect('NOT = { any_spynetwork = { owner = { is_same_value = root } OR = { AND = { '
+           'is_spynetwork_level >= 20 owner = { has_resource = { type = influence amount > 250 } } } '
+           'AND = { exists = leader NOT = { sh_network_case = yes } } } } }' in envelope
+           and 'sh_inquiry_finance = yes' in envelope and 'sh_ready_operation = yes' in envelope,
+           'Review mod operation budget')
+    print('Stock country event withdrawal, auto-selection and operation budget gates checked')
     for name in ('effects', 'triggers', 'scopes'):
         known.update(re.findall(r'(?m)^(\w+) - ', read(docs / (name + '.log'))))
     for sub in ('scripted_effects','scripted_triggers'):

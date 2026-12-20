@@ -53,6 +53,30 @@ country_event = {
         set_timed_country_flag = { flag = sh_dispatch28_letter@from days = 24 }
         log = "SIHAI DISPATCH player choice offered"
     }
+    abort_trigger = {
+        OR = {
+            sh_player28 = no
+            NOT = { exists = from }
+            # Test expiry only after this letter has been presented.
+            AND = {
+                has_country_flag = sh_dispatch28_mail
+                NOT = { has_country_flag = sh_dispatch28_letter@from }
+            }
+            NOT = { has_communications = from }
+            from = { is_ai = no }
+            NOT = { has_country_flag = sh_dispatch28_owner }
+            NOT = { has_country_flag = sh_dispatch28_out@from }
+            is_at_war_with = from
+            sh_dispatch28_offer = no
+        }
+    }
+    abort_effect = {
+        if = {
+            limit = { exists = from }
+            remove_country_flag = sh_dispatch28_letter@from
+        }
+        log = "SIHAI LETTER 408 expired or withdrawn"
+    }
     option = { name = SIHAI_DISPATCH_SKIP default_hide_option = yes }
     option = {
         name = SIHAI_DISPATCH_SEND
@@ -147,11 +171,53 @@ country_event = {
     }
 }
 
-# A country put back under human control cannot revive its old proposal.
+# Only the newly selected country is supplied. The mail cooldowns outlast
+# their reply windows, including both follow-ups. Keep promises and preferences.
 country_event = {
     id = sihaiwater.413
     hide_window = yes
     is_triggered_only = yes
-    trigger = { sh_player28 = yes has_country_flag = sh_dispatch28_owner }
-    immediate = { remove_country_flag = sh_dispatch28_owner }
+    trigger = {
+        sh_player28 = yes
+        OR = {
+            has_country_flag = sh_dispatch28_owner
+            has_country_flag = sh_route28_mail
+            has_country_flag = sh_trade28_mail
+            has_country_flag = sh_kin28_mail_recent
+        }
+    }
+    immediate = {
+        remove_country_flag = sh_dispatch28_owner
+        if = {
+            limit = {
+                OR = {
+                    has_country_flag = sh_route28_mail
+                    has_country_flag = sh_trade28_mail
+                    has_country_flag = sh_kin28_mail_recent
+                }
+            }
+            every_relation = {
+                limit = {
+                    root = {
+                        OR = {
+                            has_country_flag = sh_route28_letter@prev
+                            has_country_flag = sh_trade28_letter@prev
+                            has_country_flag = sh_trade28_check@prev
+                            has_country_flag = sh_mineral28_letter@prev
+                            has_country_flag = sh_mineral28_check@prev
+                            has_country_flag = sh_kin28_letter@prev
+                        }
+                    }
+                }
+                root = {
+                    remove_country_flag = sh_route28_letter@prev
+                    remove_country_flag = sh_trade28_letter@prev
+                    remove_country_flag = sh_trade28_check@prev
+                    remove_country_flag = sh_mineral28_letter@prev
+                    remove_country_flag = sh_mineral28_check@prev
+                    remove_country_flag = sh_kin28_letter@prev
+                }
+            }
+        }
+    }
 }
