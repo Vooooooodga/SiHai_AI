@@ -18,21 +18,43 @@ sh_science_people = {
         sh_fitted_group = { JOB = biologist APTITUDE = trait_intelligent }
     }
 }
+# Display swaps keep the underlying job's eligibility.
 sh_artisan_people = {
-    OR = {
-        sh_fitted_group = { JOB = artisan APTITUDE = trait_adaptive }
-        sh_fitted_group = { JOB = artificer APTITUDE = trait_adaptive }
-    }
+    sh_fitted_group = { JOB = artisan APTITUDE = trait_adaptive }
 }
 sh_foundry_people = {
-    OR = {
-        AND = {
-            root = { is_catalytic_empire = no }
-            sh_fitted_group = { JOB = foundry APTITUDE = trait_adaptive }
+    sh_fitted_group = { JOB = foundry APTITUDE = trait_adaptive }
+}
+# Planet. Check one base artisan's inputs before modifiers. On wet Angler
+# worlds the pearl-diver adjustment stacks with catalytic processing.
+sh_artisan_inputs = {
+    if = {
+        limit = { artisan_is_pearl_diver_trigger = yes }
+        owner = {
+            has_resource = { type = minerals amount > $RESERVE$ }
+            has_resource = { type = food amount > $RESERVE$ }
+            if = {
+                limit = { is_catalytic_empire = yes }
+                resource_income_compare = { resource = minerals value >= 2 }
+                resource_income_compare = { resource = food value >= 6 }
+            }
+            else = {
+                resource_income_compare = { resource = minerals value >= 4 }
+                resource_income_compare = { resource = food value >= 3 }
+            }
         }
-        AND = {
-            root = { is_catalytic_empire = yes }
-            sh_fitted_group = { JOB = catalytic_technician APTITUDE = trait_adaptive }
+    }
+    else_if = {
+        limit = { owner = { is_catalytic_empire = yes } }
+        owner = {
+            has_resource = { type = food amount > $RESERVE$ }
+            resource_income_compare = { resource = food value >= 9 }
+        }
+    }
+    else = {
+        owner = {
+            has_resource = { type = minerals amount > $RESERVE$ }
+            resource_income_compare = { resource = minerals value >= 6 }
         }
     }
 }
@@ -48,6 +70,7 @@ sh_factory_site = {
     sh_processing_site = yes
     OR = { has_any_factory_zone = yes has_mixed_industrial_zone = yes }
     total_workforce_with_job_tag = { tags = { consumer_goods } value > 0 }
+    sh_artisan_inputs = { RESERVE = 550 }
 }
 sh_forge_site = {
     sh_processing_site = yes
@@ -83,7 +106,7 @@ sh_factory_ready = {
     has_country_flag = sh_watch_goods
     sh_tight_consumer_goods = yes
     resource_income_compare = { resource = consumer_goods value < 0 }
-    has_monthly_income = { resource = minerals value > 5 }
+    # Retain the construction reserve even when artisans eat food.
     has_resource = { type = minerals amount > 550 }
     has_resource = { type = alloys amount > 350 }
     has_monthly_income = { resource = alloys value > 3 }

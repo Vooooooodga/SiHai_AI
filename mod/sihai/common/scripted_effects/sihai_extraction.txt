@@ -20,10 +20,21 @@ sh_ore28_start = {
             set_timed_planet_flag = { flag = sh_local_rest@root days = 3600 }
         }
     }
+    else_if = {
+        limit = { sh_ore28_capital = yes }
+        set_colony_type = col_capital_extraction
+        if = {
+            limit = { has_designation = col_capital_extraction }
+            set_timed_carrier_flag = { flag = sh_ore28_switched@root days = 570 }
+            set_timed_planet_flag = { flag = sh_local_rest@root days = 3600 }
+            log = "SIHAI EXTRACTION capital switched \\[Root.GetName] / \\[This.GetName]"
+        }
+    }
     if = {
         limit = {
             OR = {
                 AND = { has_designation = col_mining is_capital = no }
+                AND = { has_designation = col_capital_extraction is_capital = yes has_carrier_flag = sh_ore28_switched@root }
                 AND = { has_designation = col_capital is_capital = yes }
             }
         }
@@ -32,11 +43,16 @@ sh_ore28_start = {
             set_timed_country_flag = { flag = sh_local_lock days = 730 }
         }
         if = {
+            limit = { is_capital = yes has_designation = col_capital_extraction }
+            sh_dev_begin = { TYPE = col_capital_extraction PRODUCT = minerals }
+        }
+        else_if = {
             limit = { is_capital = yes }
             sh_dev_begin = { TYPE = col_capital PRODUCT = minerals }
         }
         else = { sh_dev_begin = { TYPE = col_mining PRODUCT = minerals } }
         set_timed_carrier_flag = { flag = sh_ore28_review@root days = 570 }
+        log = "SIHAI EXTRACTION review opened \\[Root.GetName] / \\[This.GetName]"
         if = {
             limit = { sh_ore28_expand = yes root = { sh_ore28_funds = yes } }
             root = { set_timed_country_flag = { flag = sh_dev_grant days = 150 } }
@@ -89,6 +105,7 @@ sh_ore28_result = {
             is_variable_set = sh_ore28_miners
             is_variable_set = sh_dev_districts
         }
+        log = "SIHAI EXTRACTION final review \\[From.GetName] / \\[Root.GetName]"
         if = {
             limit = { num_assigned_jobs = { job = miner value > sh_ore28_miners } }
             log = "SIHAI EXTRACTION more employed miners"
@@ -149,6 +166,61 @@ sh_ore28_result = {
                     log = "SIHAI EXTRACTION empty mines, urban designation restored"
                 }
             }
+        }
+    }
+}
+
+# Any local order consumes this site's one request. The country's other
+# budget rules and the game's actual construction order remain untouched.
+sh_ore28_committed = {
+    set_timed_carrier_flag = { flag = sh_ore28_order@owner days = 570 }
+    owner = { remove_country_flag = sh_dev_grant }
+}
+
+# One reconsideration at the normal final review. No return to another
+# owner's planet or to a capital whose designation changed in the meantime.
+sh_ore28_reconsider = {
+    if = {
+        limit = {
+            has_carrier_flag = sh_ore28_switched@from
+            has_carrier_flag = sh_eval_col_capital_extraction
+            is_capital = yes
+            has_designation = col_capital_extraction
+            has_current_purge = no
+            has_building_construction = no
+            has_planetary_ascension_tier < 1
+            is_special_colony_type = no
+            planet_devastation < 10
+            NOR = {
+                has_carrier_flag = sh_site_busy
+                has_carrier_flag = sh_site_unclear
+                has_carrier_flag = sh_booking@from
+                has_carrier_flag = arcology_project_construction
+            }
+            from = {
+                sh_028_active = yes
+                is_regular_empire = yes
+                is_gestalt = no
+                is_wilderness_empire = no
+                sh_ore28_room = yes
+                sh_project_safe = yes
+                sh_urgent_front = no
+            }
+            OR = {
+                from = { resource_income_compare = { resource = minerals value >= 0 } }
+                from = { sh_tight_consumer_goods = yes }
+                num_assigned_jobs = { job = miner value < 100 }
+                pop_amount_percentage = {
+                    percentage < 0.60
+                    limit = { is_pop_category = worker is_unemployed = no }
+                }
+            }
+        }
+        set_colony_type = col_capital
+        if = {
+            limit = { has_designation = col_capital }
+            from = { sh_strategy_spend = yes }
+            log = "SIHAI EXTRACTION general capital restored \\[From.GetName] / \\[Root.GetName]"
         }
     }
 }

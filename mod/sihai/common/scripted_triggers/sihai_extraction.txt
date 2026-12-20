@@ -38,20 +38,21 @@ sh_ore28_room = {
 # Restrict the change to an urban world with no established trade focus.
 sh_ore28_urban = {
     has_designation = col_city
+    NOT = { has_carrier_flag = arcology_project_construction }
     sh_changeable_world = yes
     has_current_purge = no
     num_districts = { type = district_mining value >= 1 }
     num_assigned_jobs = { job = miner value >= 100 }
-    total_workforce_with_job_tag = { tags = { minerals } value > 0 }
+    # Count actual miners separately. Compare the two tags in workforce units.
+    total_workforce_with_job_tag = { tags = { minerals } value >= 100 }
     NOR = {
         has_forbidden_jobs = miner
         has_any_trade_zone = yes
-        # Basic services can carry a trade tag too. Keep a clear miner
-        # majority over that tag even when the colony has no trade zone.
+        # Basic services can carry a trade tag even without a trade zone.
         total_workforce_with_job_tag = { tags = { trade } value >= 300 }
         AND = {
             total_workforce_with_job_tag = { tags = { trade } value >= 100 }
-            num_assigned_jobs = { job = miner value < 300 }
+            total_workforce_with_job_tag = { tags = { minerals } value < 300 }
         }
         has_carrier_flag = sh_ore28_stalled@root
     }
@@ -69,9 +70,11 @@ sh_ore28_fit = {
         }
     }
 }
-# Same group for available labour, eligibility and habitability. A capital
-# keeps its designation; the only possible action there is a budget request.
+# Same group for available labour, eligibility and habitability.
+# Respect the stock 4.6.2 AI_FREE_JOBS_DISTRICT_BUILD_CAP as a candidate filter.
 sh_ore28_expand = {
+    free_jobs <= 200
+    NOT = { has_carrier_flag = arcology_project_construction }
     free_district_slots > 0
     num_free_districts = { type = district_mining value > 0 }
     free_housing > 0
@@ -121,4 +124,54 @@ sh_ore28_funds = {
     has_resource = { type = minerals amount > 450 }
     has_resource = { type = energy amount > 250 }
     resource_income_compare = { resource = energy value > 0 }
+}
+
+# Only called on the final, already expandable capital candidate.
+# Keep the stock AI age and size limits. A general capital also benefits
+# specialists. Require a clear worker majority before giving that up.
+sh_ore28_capital = {
+    is_capital = yes
+    has_designation = col_capital
+    has_planetary_ascension_tier < 1
+    is_special_colony_type = no
+    root = {
+        sh_028_active = yes
+        is_regular_empire = yes
+        is_gestalt = no
+        is_nomadic = no
+        is_difficulty > 2
+        years_passed > 25
+        num_owned_planets >= 5
+        has_resource = { type = consumer_goods amount > 450 }
+        has_monthly_income = { resource = consumer_goods value >= 5 }
+        has_resource = { type = alloys amount > 500 }
+        has_monthly_income = { resource = alloys value >= 8 }
+    }
+    NOR = {
+        has_carrier_flag = arcology_project_construction
+        uses_district_set = city_world
+        uses_district_set = ring_world
+        uses_district_set = habitat
+        uses_district_set = cosmogenesis_world
+        uses_district_set = machine_world
+        is_planet_class = pc_nanotech
+    }
+    num_assigned_jobs = { job = miner value >= 200 }
+    pop_amount_percentage = {
+        percentage >= 0.70
+        limit = { is_pop_category = worker is_unemployed = no }
+    }
+}
+
+# Carrier callbacks can run after an ownership change or a player takeover.
+sh_ore28_observed = {
+    exists = owner
+    has_carrier_flag = sh_ore28_review@owner
+    has_carrier_flag = sh_dev_site@owner
+    is_controlled_by = owner
+    owner = {
+        sh_028_active = yes
+        has_country_flag = sh_dev_live
+        has_country_flag = sh_dev_minerals
+    }
 }

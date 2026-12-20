@@ -33,6 +33,10 @@ LITERAL = {
 # Declared root types reviewed against common/on_actions/00_on_actions.txt
 # and the matching stock events. This table does not test the engine callback.
 ENTRY = {
+    'on_district_queued': (60, 'carrier'),
+    'on_building_queued': (61, 'carrier'),
+    'on_district_unqueued': (394, 'carrier'),
+    'on_district_complete': (395, 'carrier'),
     'on_tech_increased': (392, 'country'),
     'on_policy_changed': (170, 'country'),
     'on_spynetwork_formed': (17, 'country'),
@@ -152,7 +156,11 @@ def check(game, docs):
     stock = TEXT.sub(' ',read(game / 'events' / 'astral_planes_events.txt'))
     expect(any(key == 'option' and re.search(r'\bdefault_hide_option\s*=\s*yes\b', body)
                for key,body,_ in blocks(stock)), 'Review stock event option field')
-    known = {'default_hide_option'}
+    population = read(docs/'triggers.log')
+    expect(re.search(r'^pop_amount_percentage = \{\s*percentage\s*>',population,re.M)
+           and re.search(r'\bpop_amount_percentage\s*=\s*\{\s*percentage\s*>',read(base/'achievements.txt')),
+           'Review population share syntax')
+    known = {'default_hide_option','percentage'}
     for name in ('effects', 'triggers', 'scopes'):
         known.update(re.findall(r'(?m)^(\w+) - ', read(docs / (name + '.log'))))
     for sub in ('scripted_effects','scripted_triggers'):
@@ -170,6 +178,23 @@ def check(game, docs):
         total += len(keys)
     print('Literal names across',len(LITERAL),'rule folders:',total)
 
+    # Compare local filters to stock examples. Literal matches do not
+    # verify pop scope traversal, build orders or designation persistence.
+    mining = read(local/'scripted_triggers'/'sihai_extraction.txt')
+    ceiling = re.search(r'\bAI_FREE_JOBS_DISTRICT_BUILD_CAP\s*=\s*(\d+)',folder(base/'defines'))
+    expect(ceiling and re.search(r'\bfree_jobs\s*<=\s*'+ceiling[1]+r'\b',mining),
+           'Review free-job cap for rural districts')
+    capitals = {k:b for k,b,d in blocks(folder(base/'colony_types')) if not d}
+    target = capitals['col_capital_extraction']
+    for pattern in (r'\byears_passed\s*>\s*25\b',r'\bnum_owned_planets\s*>=\s*5\b'):
+        expect(re.search(pattern,target) and re.search(pattern,mining),'Review capital restrictions')
+    expect(re.search(r'\bmining\s*=\s*1\.5\b',target),'Review capital mining affinity')
+    jobs = {k:b for k,b,d in blocks(read(base/'pop_jobs'/'02_specialist_jobs.txt')) if not d}
+    for display in ('artificer','catalytic_technician'):
+        expect(re.search(r'\bpossible\s*=\s*\{\s*always\s*=\s*no\b',TEXT.sub(' ',jobs[display]))
+               and not re.search(r'\b(?:JOB|job|can_work_specific_job)\s*=\s*'+display+r'\b',source),
+               'Review display-only job '+display)
+    print('District vacancy cap:',ceiling[1],'capital age/size, mining affinity and two display-only jobs checked')
     check_security(base,local,source)
     agendas = set(HEADER.findall(folder(base / 'council_agendas')))
     finish = set(HEADER.findall(folder(base / 'static_modifiers')))

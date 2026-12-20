@@ -78,11 +78,16 @@ sh_cap28_lab = {
 # display swaps with possible = { always = no } in 02_specialist_jobs.
 sh_cap28_worker = {
     free_jobs_of_type = { job = $JOB$ include_deprioritized_jobs = yes value < 1 }
-    any_owned_pop_group = {
-        is_unemployed = yes
-        is_being_assimilated = no
-        can_work_specific_job = $JOB$
-        prev = { habitability = { who = prev value >= 0.65 } }
+    # The qualifying population itself must cover the threshold, not
+    # the sum of eligible and ineligible unemployed groups on this world.
+    count_owned_pop_amount = {
+        count >= 50
+        limit = {
+            is_unemployed = yes
+            is_being_assimilated = no
+            can_work_specific_job = $JOB$
+            prev = { habitability = { who = prev value >= 0.65 } }
+        }
     }
 }
 sh_cap28_site = {
@@ -96,6 +101,8 @@ sh_cap28_site = {
     planet_devastation < 10
     sh_open_site = yes
     num_unemployed >= 50
+    has_current_purge = no
+    NOT = { has_carrier_flag = arcology_project_construction }
     free_housing >= 0
     NOR = { has_modifier = resort_colony has_modifier = slave_colony has_modifier = penal_colony }
     OR = {
@@ -103,6 +110,7 @@ sh_cap28_site = {
             root = { sh_cap28_factory = yes }
             num_buildings = { type = building_factory_1 disabled = no in_construction = no value >= 1 }
             total_workforce_with_job_tag = { tags = { consumer_goods } value > 0 }
+            sh_artisan_inputs = { RESERVE = 250 }
             sh_cap28_worker = { JOB = artisan }
         }
         AND = {

@@ -138,7 +138,28 @@ sh_dev_compare = {
                 remove_country_flag = sh_cost_$PRODUCT$
                 if = {
                     limit = {
-                        root = { check_variable = { which = sh_dev_jobs_after value > sh_dev_jobs_before } }
+                        root = {
+                            check_variable = { which = sh_dev_jobs_after value > sh_dev_jobs_before }
+                            # Mining designation bonuses alone can raise workforce.
+                            # Only this review records a baseline of employed miners.
+                            OR = {
+                                NOT = { has_carrier_flag = sh_ore28_review@from }
+                                AND = {
+                                    is_variable_set = sh_ore28_miners
+                                    num_assigned_jobs = { job = miner value > sh_ore28_miners }
+                                    # A budget alone is not an order. Require a local
+                                    # switch or both callbacks and a net new district.
+                                    OR = {
+                                        has_carrier_flag = sh_ore28_switched@from
+                                        AND = {
+                                            has_carrier_flag = sh_ore28_built@from
+                                            is_variable_set = sh_dev_districts
+                                            num_districts = { type = district_mining value > sh_dev_districts }
+                                        }
+                                    }
+                                }
+                            }
+                        }
                         OR = {
                             AND = {
                                 has_country_flag = sh_dev_research
@@ -187,6 +208,10 @@ sh_dev_clear_site = {
     remove_carrier_flag = sh_ore28_switched@$WHO$
     remove_carrier_flag = sh_ore28_review@$WHO$
     remove_carrier_flag = sh_eval_col_capital
+    remove_carrier_flag = sh_eval_col_capital_extraction
+    remove_carrier_flag = sh_ore28_order@$WHO$
+    remove_carrier_flag = sh_ore28_queued@$WHO$
+    remove_carrier_flag = sh_ore28_built@$WHO$
     remove_carrier_flag = sh_eval_col_generator
     remove_carrier_flag = sh_eval_col_mining
     remove_carrier_flag = sh_eval_col_farming

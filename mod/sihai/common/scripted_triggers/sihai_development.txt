@@ -35,11 +35,16 @@ sh_dev_same = {
     is_owned_by = from
     is_controlled_by = from
     OR = {
-        AND = { is_capital = no NOT = { has_carrier_flag = sh_eval_col_capital } }
+        AND = {
+            is_capital = no
+            NOR = { has_carrier_flag = sh_eval_col_capital has_carrier_flag = sh_eval_col_capital_extraction }
+        }
         AND = {
             is_capital = yes
-            has_designation = col_capital
-            has_carrier_flag = sh_eval_col_capital
+            OR = {
+                AND = { has_carrier_flag = sh_eval_col_capital has_designation = col_capital }
+                AND = { has_carrier_flag = sh_eval_col_capital_extraction has_designation = col_capital_extraction }
+            }
             has_carrier_flag = sh_ore28_review@from
             from = { sh_028_active = yes has_country_flag = sh_dev_minerals }
         }

@@ -33,6 +33,7 @@ planet_event = {
         has_carrier_flag = sh_ore28_review@from
         OR = {
             AND = { has_carrier_flag = sh_eval_col_capital has_designation = col_capital }
+            AND = { has_carrier_flag = sh_eval_col_capital_extraction has_designation = col_capital_extraction }
             AND = { has_carrier_flag = sh_eval_col_mining has_designation = col_mining }
         }
     }
@@ -47,6 +48,7 @@ planet_event = {
                 has_building_construction = no
                 NOR = {
                     has_forbidden_jobs = miner
+                    has_carrier_flag = sh_ore28_order@from
                     has_carrier_flag = sh_site_busy
                     has_carrier_flag = sh_site_unclear
                     has_carrier_flag = sh_booking@from
@@ -54,6 +56,33 @@ planet_event = {
                 sh_ore28_expand = yes
             }
             from = { set_timed_country_flag = { flag = sh_dev_grant days = 150 } }
+        }
+    }
+}
+
+# The district-only callback identifies the last change. A dequeue can
+# accompany completion. It does not prove cancellation or refund.
+carrier_event = {
+    id = sihaiwater.394
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = { sh_ore28_observed = yes last_district_changed = district_mining }
+    immediate = {
+        sh_ore28_committed = yes
+        log = "SIHAI EXTRACTION district left queue [Owner.GetName] / [Root.GetName]"
+    }
+}
+carrier_event = {
+    id = sihaiwater.395
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = { sh_ore28_observed = yes last_district_changed = district_mining }
+    immediate = {
+        sh_ore28_committed = yes
+        log = "SIHAI EXTRACTION district completed [Owner.GetName] / [Root.GetName]"
+        if = {
+            limit = { has_carrier_flag = sh_ore28_queued@owner }
+            set_timed_carrier_flag = { flag = sh_ore28_built@owner days = 570 }
         }
     }
 }

@@ -30,18 +30,19 @@ sh_sup_need = {
         AND = { sh_late = yes has_resource = { type = consumer_goods amount < 1000 } }
     }
 }
-# Both unemployed people and empty jobs on the same world, with inputs to spare.
+# Check the vacancy, worker eligibility and local job variant on one planet.
 sh_sup_local = {
-    has_resource = { type = minerals amount > 250 }
-    resource_income_compare = { resource = minerals value > 0 }
     any_owned_colony = {
         exists = planet
         planet = {
             is_controlled_by = root
             num_unemployed > 0
-            OR = {
-                free_jobs_of_type = { job = artisan value > 0 }
-                free_jobs_of_type = { job = artificer value > 0 }
+            free_jobs_of_type = { job = artisan value > 0 }
+            sh_artisan_inputs = { RESERVE = 250 }
+            any_owned_pop_group = {
+                is_unemployed = yes
+                is_being_assimilated = no
+                can_work_specific_job = artisan
             }
         }
     }
@@ -68,7 +69,7 @@ sh_sup_opportunity = {
     resource_income_compare = { resource = energy value > 10 }
     resource_revenue_compare = { resource = energy category = trade_policy value > 0 }
 }
-# A vacancy need not be fillable. Grant at most one extra review per episode.
+# Eligibility does not guarantee assignment. Grant at most one extra review per episode.
 sh_sup_wait_local = {
     NOT = { has_country_flag = sh_sup_patient }
     OR = {

@@ -1,6 +1,6 @@
 on_district_queued = { events = { sihaiwater.60 } }
 on_building_queued = { events = { sihaiwater.61 } }
-on_district_unqueued = { events = { sihaiwater.62 } }
+on_district_unqueued = { events = { sihaiwater.62 sihaiwater.394 } }
 on_building_unqueued = { events = { sihaiwater.62 } }
 on_colony_transfer = { events = { sihaiwater.63 } }
 on_colony_ownerless = { events = { sihaiwater.63 } }

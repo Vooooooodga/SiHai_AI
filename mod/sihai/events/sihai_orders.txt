@@ -6,6 +6,16 @@ carrier_event = {
     trigger = { exists = owner owner = { sh_active = yes is_nomadic = no is_difficulty > 0 } }
     immediate = {
         if = {
+            limit = { sh_ore28_observed = yes }
+            sh_ore28_committed = yes
+            if = {
+                limit = { last_district_changed = district_mining }
+                set_timed_carrier_flag = { flag = sh_ore28_queued@owner days = 570 }
+                log = "SIHAI EXTRACTION district queued [Owner.GetName] / [Root.GetName]"
+            }
+            else = { log = "SIHAI EXTRACTION other district queued [Owner.GetName] / [Root.GetName]" }
+        }
+        if = {
             limit = { OR = { has_carrier_flag = sh_site_busy has_carrier_flag = sh_site_unclear has_carrier_flag = sh_booking@owner } }
             sh_conflict = yes
         }
@@ -24,6 +34,11 @@ carrier_event = {
     hide_window = yes
     trigger = { exists = owner owner = { sh_active = yes is_nomadic = no is_difficulty > 0 } }
     immediate = {
+        if = {
+            limit = { sh_ore28_observed = yes }
+            sh_ore28_committed = yes
+            log = "SIHAI EXTRACTION building queued [Owner.GetName] / [Root.GetName]"
+        }
         if = {
             limit = { OR = { has_carrier_flag = sh_site_busy has_carrier_flag = sh_site_unclear has_carrier_flag = sh_booking@owner } }
             sh_conflict = yes

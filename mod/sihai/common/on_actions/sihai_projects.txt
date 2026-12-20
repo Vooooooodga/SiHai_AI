@@ -1,4 +1,4 @@
 on_building_mining_station = { events = { sihaiwater.40 sihaiwater.157 } }
 on_building_research_station = { events = { sihaiwater.41 } }
 on_building_complete = { events = { sihaiwater.46 } }
-on_district_complete = { events = { sihaiwater.47 } }
+on_district_complete = { events = { sihaiwater.47 sihaiwater.395 } }
