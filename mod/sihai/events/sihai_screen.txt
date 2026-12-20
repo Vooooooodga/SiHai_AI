@@ -1,0 +1,49 @@
+namespace = sihaiwater
+# Only read components inside a successful visibility and intel gate.
+country_event = {
+    id = sihaiwater.114
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_screen_witness = yes }
+    immediate = {
+        if = {
+            limit = { fromfromfrom = { sh_screen_payload = yes } }
+            sh_screen_learn = yes
+            log = "SIHAI SCREEN witnessed"
+        }
+    }
+}
+# The country lock outlasts this delayed event. A second country cannot substitute.
+country_event = {
+    id = sihaiwater.115
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        sh_active = yes
+        exists = from
+        has_country_flag = sh_screen_decide@from
+    }
+    immediate = {
+        remove_country_flag = sh_screen_decide@from
+        if = {
+            limit = {
+                sh_screen_owner = yes
+                sh_screen_war = yes
+                sh_screen_gap = yes
+                sh_screen_means = yes
+            }
+            set_policy = { policy = fleet_doctrine option = strike_wing_fleet_doctrine cooldown = yes }
+            if = {
+                limit = {
+                    has_policy_flag = fleet_doctrine_strike_wing
+                    NOT = { can_change_policy = fleet_doctrine }
+                }
+                set_timed_country_flag = { flag = sh_pace days = 90 }
+                set_timed_country_flag = { flag = sh_screen_lock days = 3600 }
+                log = "SIHAI SCREEN policy locked"
+            }
+            else = { log = "SIHAI SCREEN unconfirmed" }
+        }
+        else = { log = "SIHAI SCREEN declined" }
+    }
+}

@@ -1,5 +1,7 @@
 # 四海 AI · Sihai
 
+> **实验分支 0.25.0-rc.3**　mod 目录是 T3–T5 的屏卫应对候选，描述文件版本为 0.25.0。该版使用受控战报验证，尚未证明自然触发或长期收益。请勿把测试目录装入游戏。下方试用包仍指向 0.24.0。
+
 《群星》4.6.2 单机实验 Mod。文明会根据自己知道什么、能承受什么和过去经历了什么，调整部分外交、经济与防卫决策。原版继续处理内政、战术和大多数具体订单。无需外部服务或多线程插件。
 
 **[下载 0.24.0 朋友试用包](https://github.com/Vooooooodga/SiHai_AI/releases/download/v0.24.0/SihaiAI-0.24.0-playtest.zip)**　｜　[安装与回退](playtest/README.txt)　｜　[反馈模板](playtest/FEEDBACK.txt)

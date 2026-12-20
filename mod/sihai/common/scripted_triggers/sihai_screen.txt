@@ -1,0 +1,79 @@
+# ROOT is the defending country, FROM the same known opponent throughout.
+# Restrict doctrine changes to an early, conventional corvette force.
+sh_screen_owner = {
+    sh_active = yes
+    is_difficulty > 3
+    sh_early = yes
+    is_nomadic = no
+    is_subject = no
+    is_gestalt = no
+    country_uses_bio_ships = no
+    has_policy_flag = fleet_doctrine_battleline
+    has_technology = tech_pd_tracking_1
+    NOR = {
+        has_technology = tech_destroyers
+        has_ai_personality_behaviour = sneak_attacker
+        has_country_flag = sh_reset
+        has_country_flag = sh_screen_lock
+    }
+}
+sh_screen_war = {
+    exists = from
+    has_communications = from
+    is_at_war_with = from
+    from = { sh_active = yes }
+    has_intel = { who = from intel = intel_military_fleet_details }
+}
+# This gate runs before the component test. Do not inspect invisible designs.
+sh_screen_witness = {
+    sh_screen_owner = yes
+    NOT = { has_country_flag = sh_screen_quiet }
+    exists = fromfrom
+    fromfrom = { is_ship_size = corvette is_ship_class = shipclass_military }
+    exists = fromfrom.solar_system
+    exists = fromfromfrom
+    sh_screen_war = yes
+    fromfromfrom = {
+        is_owned_by = from
+        is_ship_class = shipclass_military
+        is_in_sensor_range_of_country = root
+        is_cloaked = no
+        exists = solar_system
+        solar_system = { is_same_value = fromfrom.solar_system }
+    }
+}
+# Equipment is evidence of capability. It does not identify which weapon killed us.
+sh_screen_payload = {
+    OR = {
+        has_component = MISSILE_1
+        has_component = MISSILE_2
+        has_component = MISSILE_3
+        has_component = MISSILE_4
+        has_component = MISSILE_5
+        has_component = SWARMER_MISSILE_1
+        has_component = SWARMER_MISSILE_2
+        has_component = TORPEDO_1
+        has_component = TORPEDO_2
+        has_component = TORPEDO_3
+    }
+}
+sh_screen_gap = {
+    can_change_policy = fleet_doctrine
+    is_ai_ship_role = { ship_size = corvette role = screen }
+    any_owned_design = { is_ship_size = corvette has_role = gunship }
+    NOT = { any_owned_design = { is_ship_size = corvette has_role = screen } }
+    NOT = {
+        any_owned_fleet = {
+            is_ship_class = shipclass_military
+            any_owned_ship = { is_ship_size = corvette exists = design design = { has_role = screen } }
+        }
+    }
+}
+sh_screen_means = {
+    NOT = { has_country_flag = sh_pace }
+    has_monthly_income = { resource = alloys value > 0 }
+    has_monthly_income = { resource = energy value > 0 }
+    has_resource = { type = alloys amount > 75 }
+    used_naval_capacity_percent < 1
+    sh_yard_alternative = yes
+}

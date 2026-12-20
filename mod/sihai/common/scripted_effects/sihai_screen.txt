@@ -1,0 +1,23 @@
+# A short burst counts as one warning. No delayed event per casualty.
+sh_screen_learn = {
+    if = {
+        limit = {
+            sh_screen_owner = yes
+            sh_screen_war = yes
+            NOT = { has_country_flag = sh_screen_quiet }
+        }
+        if = {
+            limit = { has_country_flag = sh_screen_seen@from }
+            remove_country_flag = sh_screen_seen@from
+            set_timed_country_flag = { flag = sh_screen_quiet days = 180 }
+            set_timed_country_flag = { flag = sh_screen_decide@from days = 35 }
+            country_event = { id = sihaiwater.115 days = 24 scopes = { from = from } }
+            log = "SIHAI SCREEN review"
+        }
+        else = {
+            set_timed_country_flag = { flag = sh_screen_seen@from days = 150 }
+            set_timed_country_flag = { flag = sh_screen_quiet days = 15 }
+            log = "SIHAI SCREEN first"
+        }
+    }
+}
