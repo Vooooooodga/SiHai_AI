@@ -1,4 +1,5 @@
 sh_cancel_session = {
+    sh_cancel_bulletin = yes
     remove_country_flag = sh_succession
     remove_country_flag = sh_offer_power
     remove_country_flag = sh_offer_food

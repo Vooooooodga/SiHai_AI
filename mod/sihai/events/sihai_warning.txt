@@ -23,6 +23,11 @@ country_event = {
             set_timed_country_flag = { flag = sh_window days = 360 }
             log = "SIHAI REGIONAL ONE"
             sh_gate_invite = yes
+            if = {
+                limit = { is_difficulty > 3 NOT = { has_country_flag = sh_bulletin_rest } }
+                set_timed_country_flag = { flag = sh_consider_relay days = 48 }
+                country_event = { id = sihaiwater.202 days = 38 scopes = { from = from } }
+            }
         }
     }
 }

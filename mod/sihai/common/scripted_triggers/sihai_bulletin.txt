@@ -1,0 +1,78 @@
+# The first-hand report and a relay are separate channels. An indirect
+# message can never trigger the direct-warning, access or reinforcement events.
+sh_bulletin_room = {
+    sh_speaker = yes
+    is_difficulty > 3
+    sh_free = yes
+    sh_diplomatic_capacity = yes
+    NOT = { has_country_flag = sh_observing }
+    NOR = {
+        has_country_flag = sh_access_in
+        has_country_flag = sh_access_out
+        has_country_flag = sh_gate_due
+        has_country_flag = sh_gate_review
+        has_country_flag = sh_vote_open
+        has_country_flag = sh_debate
+        has_country_flag = sh_market_review
+        has_country_flag = sh_strategy_rest
+        has_country_flag = sh_ward_pending
+        has_country_flag = sh_diplomatic_review
+        has_country_flag = sh_commit
+        has_country_flag = sh_bulletin_rest
+    }
+}
+# In both receipt and deliberation ROOT is C, FROM is B, FROMFROM is A.
+sh_bulletin_chain = {
+    sh_speaker = yes
+    is_difficulty > 3
+    is_at_war = no
+    sh_special_danger = no
+    exists = from
+    exists = fromfrom
+    from = { sh_warning_link = yes NOT = { is_same_value = fromfrom } }
+    fromfrom = { sh_warning_link = yes }
+    NOR = {
+        has_country_flag = sh_reset
+        has_country_flag = sh_notice
+        has_country_flag = sh_inbox
+        has_country_flag = sh_first@fromfrom
+        has_country_flag = sh_second@fromfrom
+        has_country_flag = sh_warned@fromfrom
+        has_country_flag = sh_former@from
+        has_country_flag = sh_former@fromfrom
+    }
+}
+# C receives A's direct reply. B is only used for matching the question.
+sh_bulletin_reply = {
+    sh_speaker = yes
+    is_at_war = no
+    sh_special_danger = no
+    exists = from
+    exists = fromfrom
+    has_country_flag = sh_confirming
+    has_country_flag = sh_asked_origin@from
+    has_country_flag = sh_via_bulletin@fromfrom
+    from = { sh_warning_link = yes }
+    fromfrom = { sh_warning_link = yes }
+    NOR = {
+        has_country_flag = sh_reset
+        has_country_flag = sh_notice
+        has_country_flag = sh_warned@from
+        has_country_flag = sh_former@from
+        has_country_flag = sh_former@fromfrom
+    }
+}
+# A fresh direct answer is usable only during an active link to A.
+sh_verified_front = {
+    has_country_flag = sh_brief_alarm
+    is_at_war = no
+    sh_speaker = yes
+    NOT = { has_country_flag = sh_notice }
+    any_relation = {
+        sh_warning_link = yes
+        root = {
+            has_country_flag = sh_alarm_origin@prev
+            NOT = { has_country_flag = sh_former@prev }
+        }
+    }
+}

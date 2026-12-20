@@ -1,0 +1,149 @@
+namespace = sihaiwater
+# D+50. B first considers its own duties. This never renews the original notice.
+country_event = {
+    id = sihaiwater.202
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = {
+        sh_bulletin_room = yes
+        is_at_war = no
+        sh_special_danger = no
+        exists = from
+        has_country_flag = sh_consider_relay
+        has_country_flag = sh_first@from
+        has_country_flag = sh_notice
+        NOT = { has_country_flag = sh_extra }
+        from = { sh_warning_link = yes }
+    }
+    immediate = {
+        remove_country_flag = sh_consider_relay
+        random_list = {
+            46 = {
+                modifier = { factor = 1.4 is_xenophile = yes }
+                modifier = { factor = 1.35 has_country_flag = sh_prompt@from }
+                modifier = { factor = 0.55 has_country_flag = sh_two_late@from }
+                modifier = { factor = 0.5 is_xenophobe = yes }
+                sh_pass_bulletin = yes
+            }
+            52 = { log = "SIHAI BULLETIN no relay" }
+        }
+    }
+}
+# D+58. Never count one origin twice, even if another intermediary appears.
+country_event = {
+    id = sihaiwater.203
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = {
+        sh_bulletin_chain = yes
+        NOR = {
+            has_country_flag = sh_heard_origin@fromfrom
+            has_country_flag = sh_bulletin_inbox
+            has_country_flag = sh_bulletin_rest
+        }
+    }
+    immediate = {
+        set_timed_country_flag = { flag = sh_bulletin_inbox days = 155 }
+        set_timed_country_flag = { flag = sh_heard_origin@fromfrom days = 360 }
+        set_timed_country_flag = { flag = sh_via_bulletin@from days = 90 }
+        set_timed_country_flag = { flag = sh_consider_inquiry days = 48 }
+        country_event = { id = sihaiwater.204 days = 36 scopes = { from = from fromfrom = fromfrom } }
+        log = "SIHAI BULLETIN hearsay only"
+    }
+}
+# D+94. Inquiry competes with spending the same attention on other duties.
+country_event = {
+    id = sihaiwater.204
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = {
+        sh_bulletin_chain = yes
+        sh_bulletin_room = yes
+        has_country_flag = sh_consider_inquiry
+        has_country_flag = sh_via_bulletin@from
+        has_country_flag = sh_heard_origin@fromfrom
+        has_resource = { type = energy amount > 600 }
+        has_monthly_income = { resource = energy value > 4 }
+        sh_rationing = no
+        # No new inquiry when local evidence already justifies the same reserve.
+        sh_fortify = no
+        NOR = { has_country_flag = sh_ground_alert has_country_flag = sh_relay_fund }
+        OR = {
+            AND = { country_uses_bio_ships = yes has_resource = { type = food amount > 750 } has_monthly_income = { resource = food value > 8 } }
+            AND = { country_uses_bio_ships = no has_resource = { type = alloys amount > 550 } has_monthly_income = { resource = alloys value > 6 } }
+        }
+    }
+    immediate = {
+        remove_country_flag = sh_consider_inquiry
+        random_list = {
+            48 = {
+                modifier = { factor = 1.4 is_difficulty > 4 has_country_flag = sh_two_late@from }
+                modifier = { factor = 1.4 has_defensive_pact = fromfrom }
+                modifier = { factor = 1.4 has_country_flag = sh_outlook_risk }
+                modifier = { factor = 0.6 has_country_flag = sh_two_late@fromfrom }
+                modifier = { factor = 0.45 has_country_flag = sh_previous_shortfall }
+                sh_ask_origin = yes
+            }
+            45 = { log = "SIHAI BULLETIN leave unconfirmed" }
+        }
+    }
+}
+# D+103. ROOT A receives a question from C naming B. Use A's own memory only.
+country_event = {
+    id = sihaiwater.205
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = {
+        sh_bulletin_room = yes
+        exists = from
+        exists = fromfrom
+        has_country_flag = sh_may_confirm
+        has_country_flag = sh_first_dispatch@fromfrom
+        has_country_flag = sh_hit_crisis
+        from = { sh_warning_link = yes }
+        fromfrom = { sh_warning_link = yes NOT = { is_same_value = from } }
+    }
+    immediate = {
+        remove_country_flag = sh_may_confirm
+        random_list = {
+            52 = {
+                modifier = { factor = 1.4 has_defensive_pact = from }
+                modifier = { factor = 0.6 sh_war_load = yes }
+                set_timed_country_flag = { flag = sh_pace days = 90 }
+                set_timed_country_flag = { flag = sh_bulletin_rest days = 360 }
+                if = {
+                    limit = { sh_crisis_here = yes }
+                    from = { country_event = { id = sihaiwater.206 days = 8 scopes = { from = root fromfrom = fromfrom } } }
+                }
+                else = { from = { country_event = { id = sihaiwater.207 days = 8 scopes = { from = root fromfrom = fromfrom } } } }
+            }
+            32 = { log = "SIHAI BULLETIN origin silent" }
+        }
+    }
+}
+# D+111. No ship data, target identity or second-source credit. The extra
+# starbase budget expires by day 147, before B's original notice expires.
+country_event = {
+    id = sihaiwater.206
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = { sh_bulletin_reply = yes }
+    immediate = {
+        remove_country_flag = sh_confirming
+        sh_credit = { PEER = from }
+        set_timed_country_flag = { flag = sh_alarm_origin@from days = 36 }
+        set_timed_country_flag = { flag = sh_brief_alarm days = 36 }
+        log = "SIHAI BULLETIN fresh primary report"
+    }
+}
+country_event = {
+    id = sihaiwater.207
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = { sh_bulletin_reply = yes }
+    immediate = {
+        remove_country_flag = sh_confirming
+        sh_credit = { PEER = from }
+        log = "SIHAI BULLETIN no current confirmation"
+    }
+}

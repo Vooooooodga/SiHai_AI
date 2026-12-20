@@ -272,6 +272,7 @@ sh_hold_ground = {
 }
 sh_fortify = {
     OR = {
+        sh_verified_front = yes
         has_country_flag = sh_home_breached
         has_country_flag = sh_recent_defeat
         has_country_flag = sh_line_pattern

@@ -6,6 +6,7 @@ sh_register_assurance = {
     }
 }
 sh_forget_stakes = {
+    sh_forget_bulletin = { PEER = $PEER$ }
     if = {
         limit = {
             OR = {

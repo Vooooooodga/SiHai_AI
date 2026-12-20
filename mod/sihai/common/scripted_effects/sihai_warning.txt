@@ -1,5 +1,5 @@
 # Only invoked for the victim on its own recently confirmed crisis fleet loss.
-# One recipient or silence. Never react to another warning by forwarding it.
+# One direct recipient or silence. The optional single relay has a separate event chain.
 sh_offer_warning = {
     if = {
         limit = { sh_speaker = yes is_difficulty > 1 sh_free = yes has_country_flag = sh_hit_crisis }
@@ -28,6 +28,11 @@ sh_offer_warning = {
                     modifier = { factor = 0.6 root = { is_difficulty > 2 sh_deficit = yes } }
                     root = {
                         set_timed_country_flag = { flag = sh_sent@prev days = 30 }
+                        if = {
+                            limit = { is_difficulty > 3 }
+                            set_timed_country_flag = { flag = sh_first_dispatch@prev days = 148 }
+                            set_timed_country_flag = { flag = sh_may_confirm days = 148 }
+                        }
                         set_timed_country_flag = { flag = sh_pace days = 90 }
                     }
                     country_event = { id = sihaiwater.33 days = 12 scopes = { from = root } }
