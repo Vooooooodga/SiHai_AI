@@ -38,52 +38,46 @@ sh_consider_supply = {
 # over four months including a human's reply windows. Use only our current
 # net flow. The stock projection is neither a supply pledge nor real income.
 sh_inquiry28_screen = {
-    if = {
-        limit = { resource_income_compare = { resource = minerals value >= 0 } }
-        set_timed_country_flag = { flag = sh_inquiry28_pause days = 28 }
-        log = "SIHAI REPORT wait for next balance"
+    # Both callers already require a current net flow below -1.
+    export_resource_stockpile_to_variable = { resource = minerals variable = sh_inquiry28_stock }
+    export_trigger_value_to_variable = {
+        trigger = resource_income_compare
+        parameters = { resource = minerals }
+        variable = sh_inquiry28_flow
     }
-    else = {
-        export_resource_stockpile_to_variable = { resource = minerals variable = sh_inquiry28_stock }
-        export_trigger_value_to_variable = {
-            trigger = resource_income_compare
-            parameters = { resource = minerals }
-            variable = sh_inquiry28_flow
+    if = {
+        limit = {
+            is_variable_set = sh_inquiry28_stock
+            is_variable_set = sh_inquiry28_flow
+            check_variable = { which = sh_inquiry28_flow value < 0 }
         }
         if = {
-            limit = {
-                is_variable_set = sh_inquiry28_stock
-                is_variable_set = sh_inquiry28_flow
-                check_variable = { which = sh_inquiry28_flow value < 0 }
-            }
-            if = {
-                limit = { is_difficulty > 4 NOT = { has_country_flag = sh_loss } }
-                multiply_variable = { which = sh_inquiry28_flow value = 5 }
-            }
-            else = { multiply_variable = { which = sh_inquiry28_flow value = 2 } }
-            change_variable = { which = sh_inquiry28_stock value = sh_inquiry28_flow }
-            if = {
-                limit = { check_variable = { which = sh_inquiry28_stock value <= 0 } }
-                # Do not send a question that cannot be used before depletion.
-                set_timed_country_flag = { flag = sh_inquiry28_pause days = 28 }
-                if = {
-                    limit = { sh_inquiry28_liquid = yes NOT = { has_country_flag = sh_quote_lock } }
-                    set_timed_country_flag = { flag = sh_inquiry28_urgent days = 28 }
-                    set_timed_country_flag = { flag = sh_quote_lock days = 360 }
-                    log = "SIHAI REPORT near depletion, market budget"
-                }
-                else = { log = "SIHAI REPORT near depletion, no new order" }
-            }
-            else = { sh_inquiry28_compare = yes }
+            limit = { is_difficulty > 4 NOT = { has_country_flag = sh_loss } }
+            multiply_variable = { which = sh_inquiry28_flow value = 5 }
         }
-        else = {
-            # An unreadable projection is not evidence of a safe wait.
+        else = { multiply_variable = { which = sh_inquiry28_flow value = 2 } }
+        change_variable = { which = sh_inquiry28_stock value = sh_inquiry28_flow }
+        if = {
+            limit = { check_variable = { which = sh_inquiry28_stock value <= 0 } }
+            # Do not send a question that cannot be used before depletion.
             set_timed_country_flag = { flag = sh_inquiry28_pause days = 28 }
-            log = "SIHAI REPORT projection unavailable"
+            if = {
+                limit = { sh_inquiry28_liquid = yes NOT = { has_country_flag = sh_quote_lock } }
+                set_timed_country_flag = { flag = sh_inquiry28_urgent days = 28 }
+                set_timed_country_flag = { flag = sh_quote_lock days = 360 }
+                log = "SIHAI REPORT near depletion, market budget"
+            }
+            else = { log = "SIHAI REPORT near depletion, no new order" }
         }
-        if = { limit = { is_variable_set = sh_inquiry28_stock } clear_variable = sh_inquiry28_stock }
-        if = { limit = { is_variable_set = sh_inquiry28_flow } clear_variable = sh_inquiry28_flow }
+        else = { sh_inquiry28_compare = yes }
     }
+    else = {
+        # An unreadable projection is not evidence of a safe wait.
+        set_timed_country_flag = { flag = sh_inquiry28_pause days = 28 }
+        log = "SIHAI REPORT projection unavailable"
+    }
+    if = { limit = { is_variable_set = sh_inquiry28_stock } clear_variable = sh_inquiry28_stock }
+    if = { limit = { is_variable_set = sh_inquiry28_flow } clear_variable = sh_inquiry28_flow }
 }
 # Compare three real alternatives when available. A near-term local
 # review cannot consume the opportunity to ask again indefinitely.

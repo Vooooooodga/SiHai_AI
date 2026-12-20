@@ -7,18 +7,10 @@ country_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
-        sh_speaker = yes
-        exists = from
-        has_communications = from
-        NOR = {
-            is_at_war_with = from
-            is_hostile = from
-            has_rival = from
-            has_country_flag = sh_reset
-            sh_sensitive_link = { PEER = from }
-        }
+        sh_ask29_public = yes
         from = {
             sh_active = yes
+            NOT = { has_country_flag = sh_mineral28_report }
             has_country_flag = sh_first_review@root
             has_country_flag = sh_due
             sh_update_channel = yes

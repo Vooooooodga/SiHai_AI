@@ -118,3 +118,99 @@ sh_sup_budget = {
         }
     }
 }
+
+sh_return29_country = {
+    sh_028_active = yes
+    is_difficulty > 2
+    is_regular_empire = yes
+    is_gestalt = no
+    is_wilderness_empire = no
+    is_nomadic = no
+    is_subject = no
+    is_homicidal = no
+    is_worker_coop_empire = no
+}
+# The original goods policy must still be available. A forced transition
+# into a trade federation ends the case even before the policy flag updates.
+sh_return29_current = {
+    sh_return29_country = yes
+    has_policy_flag = trade_conversion_consumer_goods
+    has_tradition = tr_mercantile_adaptive_economic_policies
+    OR = {
+        has_federation = no
+        AND = {
+            has_federation = yes
+            federation = { NOT = { has_federation_perk = trade_federation_passive } }
+        }
+    }
+}
+sh_return29_open = {
+    NOR = {
+        has_country_flag = sh_sup_lock
+        has_country_flag = sh_sup_follow
+        has_country_flag = sh_sup_queued
+        has_country_flag = sh_commit_econ
+        has_country_flag = sh_quote_case
+    }
+    # Compare the net balance directly. A gross revenue reading does not
+    # tell us whether energy upkeep exceeds production.
+    is_at_war = no
+    has_resource = { type = energy amount < 600 }
+    resource_income_compare = { resource = energy value < -1 }
+    has_resource = { type = consumer_goods amount > 300 }
+    resource_revenue_compare = { resource = consumer_goods category = trade_policy value > 0 }
+    can_change_policy = trade_policy
+    can_set_policy = { policy = trade_policy option = trade_policy_default }
+    sh_staff28_room = yes
+    sh_joint_alert = no
+}
+sh_return29_affordable = {
+    check_variable = { which = sh_return29_energy value > 5 }
+    check_variable = { which = sh_return29_goods value > 2 }
+    check_variable = { which = sh_return29_stock value >= 0 }
+    OR = {
+        NOT = { has_country_flag = sh_return29_costly }
+        AND = {
+            check_variable = { which = sh_return29_energy value > 15 }
+            check_variable = { which = sh_return29_goods value > 5 }
+        }
+    }
+}
+
+# A native cooldown governs policy changes. Reassess industrial options
+# separately, only after observing revenue under the same adopted option.
+sh_goods29_record = {
+    sh_return29_country = yes
+    has_country_flag = sh_sup_lock
+    OR = {
+        AND = {
+            has_country_flag = sh_goods29_goods
+            has_country_flag = sh_return29_owner
+            has_policy_flag = trade_conversion_consumer_goods
+        }
+        AND = {
+            has_country_flag = sh_goods29_energy
+            has_policy_flag = trade_conversion_default
+        }
+    }
+}
+sh_goods29_pressure = {
+    is_at_war = no
+    NOT = { has_country_flag = sh_reset }
+    country_uses_consumer_goods = yes
+    has_resource = { type = consumer_goods amount < 500 }
+    resource_income_compare = { resource = consumer_goods value < -1 }
+}
+# Applies at the existing decision and budget sites. Never schedules
+# another action or shortens the trade policy cooldown.
+sh_goods29_local = {
+    OR = {
+        NOT = { has_country_flag = sh_sup_lock }
+        AND = {
+            has_country_flag = sh_goods29_gap
+            sh_goods29_record = yes
+            sh_goods29_pressure = yes
+            resource_income_compare = { resource = energy value > 2 }
+        }
+    }
+}

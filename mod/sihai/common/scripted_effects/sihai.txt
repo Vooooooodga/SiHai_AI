@@ -1,4 +1,5 @@
 sh_forget = {
+    remove_country_flag = sh_ask29_ack
     remove_country_flag = sh_mineral28_report
     remove_country_flag = sh_rx_attempt
     remove_country_flag = sh_deferred
@@ -29,6 +30,18 @@ sh_reopen = {
     sh_cancel_session = yes
     sh_forget_fleet_views = yes
     sh_sup_forget = yes
+    # A war or reform interrupts the two readings, not the provenance of
+    # an unchanged option. Retirement also ends all new reviews.
+    remove_country_flag = sh_sup_follow
+    sh_goods29_reset = yes
+    remove_country_flag = sh_return29_seen
+    remove_country_flag = sh_return29_follow
+    if = {
+        limit = { has_country_flag = sh_retired }
+        sh_goods29_close = yes
+        remove_country_flag = sh_return29_owner
+        remove_country_flag = sh_return29_costly
+    }
     # Clear pending authorization but retain the rate limit and the
     # history of a real loss. The site and actor expire before the lock.
     remove_country_flag = sh_relief_open
@@ -165,17 +178,18 @@ sh_approach = {
             set_timed_country_flag = { flag = sh_pace days = 90 }
             set_timed_country_flag = { flag = sh_asking days = 45 }
             set_timed_country_flag = { flag = sh_wait@prev days = 45 }
+            # The buyer can observe an economic comparison even if the
+            # selected partner never replies. No look into the partner's queue.
+            sh_est28_dispatch = yes
         }
         log = "SIHAI ASK \\[Root.GetName] -> \\[This.GetName]"
         # Mail preferences are local to the player and checked only at delivery.
         if = {
             limit = { sh_player28_peer = yes }
-            root = { sh_est28_dispatch = yes }
             country_event = { id = sihaiwater.311 days = 30 scopes = { from = root } }
         }
         else_if = {
             limit = { sh_free = yes is_at_war = no sh_special_danger = no NOT = { sh_sensitive_link = { PEER = root } } }
-            root = { sh_est28_dispatch = yes }
             set_timed_country_flag = { flag = sh_pace days = 90 }
             country_event = { id = sihaiwater.4 days = 30 scopes = { from = root } }
         }
@@ -191,6 +205,7 @@ sh_accept = {
         remove_country_flag = sh_rx_attempt
         remove_country_flag = sh_deferred
         remove_country_flag = sh_deferred@root
+        remove_country_flag = sh_ask29_ack
         remove_country_flag = sh_rx_open@root
         remove_country_flag = sh_rx28_window@root
         remove_country_flag = sh_pledge28_received@root
@@ -205,15 +220,11 @@ sh_accept = {
                 set_timed_country_flag = { flag = sh_caution days = 110 }
                 log = "SIHAI RESERVE"
             }
-            # Receiving an answer never authorizes another order during cooldown.
-            if = {
-                limit = { sh_executive_room = yes sh_first_review_allowed = yes }
-                sh_update_action = yes
-            }
-            else = {
-                set_timed_country_flag = { flag = sh_first_review@root days = 64 }
-                log = "SIHAI REPORT receipt without commitment"
-            }
+            # The 90-day outgoing cooldown is still running. Do not poll
+            # the policy here. Both initial routes schedule the first check
+            # at reply +62, after the cooldown and before the +65 update.
+            set_timed_country_flag = { flag = sh_first_review@root days = 64 }
+            log = "SIHAI REPORT receipt without commitment"
         }
         set_timed_country_flag = { flag = sh_recent days = 80 }
         country_event = { id = sihaiwater.5 days = 90 scopes = { from = root } }

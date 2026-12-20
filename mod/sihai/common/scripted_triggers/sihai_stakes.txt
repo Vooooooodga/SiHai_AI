@@ -31,6 +31,7 @@ sh_contact_memory = {
         has_country_flag = sh_edge_check@$PEER$
         has_country_flag = sh_pledge28_sent@$PEER$
         has_country_flag = sh_pledge28_retry@$PEER$
+        has_country_flag = sh_ask29_checked@$PEER$
         has_country_flag = sh_rx28_window@$PEER$
         has_country_flag = sh_pivot28_peer@$PEER$
         has_country_flag = sh_pledge28_received@$PEER$

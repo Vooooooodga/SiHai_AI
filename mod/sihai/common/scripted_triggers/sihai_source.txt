@@ -66,3 +66,50 @@ sh_pledge28_channel = {
         sh_sensitive_link = { PEER = from }
     }
 }
+
+# FROM buyer checks an already chosen initial answer. No foreign decision
+# or new charge is conditional on this private budget.
+sh_ask29_inbox = {
+    sh_wait_possible = yes
+    has_communications = root
+    has_country_flag = sh_asking
+    has_country_flag = sh_wait@root
+    NOR = {
+        has_country_flag = sh_report
+        is_hostile = root
+        has_rival = root
+        has_country_flag = sh_former@root
+        sh_disputed = { PEER = root }
+        sh_sensitive_link = { PEER = root }
+        has_intel = { who = root intel = resource_production }
+    }
+}
+# ROOT supplier, FROM buyer. The supplier is only an address when the
+# buyer reconsiders a received reply. Neither alarms nor hidden incidents.
+sh_ask29_public = {
+    sh_speaker = yes
+    exists = from
+    has_communications = from
+    NOR = {
+        is_same_value = from
+        is_at_war_with = from
+        is_hostile = from
+        has_rival = from
+    }
+}
+# FROM buyer, ROOT supplier. The request address and the original reply
+# stay valid until the buyer closes them. No reserves, intel or activity.
+sh_ask29_ticket = {
+    sh_speaker = yes
+    has_communications = root
+    has_country_flag = sh_report
+    has_country_flag = sh_source@root
+    has_country_flag = sh_spare
+    has_country_flag = sh_due
+    NOR = {
+        has_country_flag = sh_mineral28_report
+        is_hostile = root
+        is_at_war_with = root
+        has_rival = root
+    }
+}

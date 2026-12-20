@@ -4,7 +4,16 @@ country_event = {
     id = sihaiwater.116
     hide_window = yes
     is_triggered_only = yes
-    trigger = { sh_active = yes OR = { has_country_flag = sh_sup_seen sh_sup_need = yes } }
+    trigger = {
+        sh_active = yes
+        OR = {
+            has_country_flag = sh_sup_seen
+            has_country_flag = sh_return29_owner
+            has_country_flag = sh_goods29_goods
+            has_country_flag = sh_goods29_energy
+            sh_sup_need = yes
+        }
+    }
     immediate = {
         if = {
             limit = { sh_sup_need = yes }
@@ -17,7 +26,15 @@ country_event = {
             set_timed_country_flag = { flag = sh_sup_seen days = 44 }
             sh_sup_schedule = yes
         }
-        else = { sh_sup_forget = yes }
+        else_if = { limit = { has_country_flag = sh_sup_seen } sh_sup_forget = yes }
+        if = {
+            limit = { sh_028_active = yes has_country_flag = sh_return29_owner }
+            sh_return29_review = yes
+        }
+        if = {
+            limit = { OR = { has_country_flag = sh_goods29_goods has_country_flag = sh_goods29_energy } }
+            sh_goods29_read = yes
+        }
     }
 }
 country_event = {
@@ -63,6 +80,11 @@ country_event = {
                 NOT = { has_country_flag = sh_reset }
             }
             if = {
+                limit = { sh_return29_country = yes has_country_flag = sh_return29_owner has_country_flag = sh_sup_lock }
+                sh_goods29_close = yes
+                set_timed_country_flag = { flag = sh_goods29_goods days = 3600 }
+            }
+            if = {
                 limit = {
                     resource_income_compare = { resource = energy value > 0 }
                     resource_income_compare = { resource = consumer_goods value >= 0 }
@@ -75,5 +97,66 @@ country_event = {
             }
         }
         else = { log = "SIHAI SUPPLY [Root.GetName] unknown" }
+    }
+}
+
+# End provenance on an intervening trade change, even between two pulses.
+country_event = {
+    id = sihaiwater.454
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        sh_028_active = yes
+        last_changed_policy = trade_policy
+        OR = {
+            AND = { has_country_flag = sh_return29_owner NOT = { has_policy_flag = trade_conversion_consumer_goods } }
+            AND = { has_country_flag = sh_return29_follow NOT = { has_policy_flag = trade_conversion_default } }
+            AND = { has_country_flag = sh_goods29_energy NOT = { has_policy_flag = trade_conversion_default } }
+            AND = { has_country_flag = sh_goods29_goods NOT = { has_policy_flag = trade_conversion_consumer_goods } }
+        }
+    }
+    immediate = {
+        sh_return29_close = yes
+        sh_goods29_close = yes
+        remove_country_flag = sh_sup_follow
+        remove_country_flag = sh_return29_follow
+    }
+}
+country_event = {
+    id = sihaiwater.455
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_028_active = yes has_country_flag = sh_return29_follow }
+    immediate = {
+        remove_country_flag = sh_return29_follow
+        if = {
+            limit = {
+                sh_return29_country = yes
+                NOT = { has_country_flag = sh_reset }
+                is_at_war = no
+                has_policy_flag = trade_conversion_default
+                resource_revenue_compare = { resource = energy category = trade_policy value > 0 }
+                resource_revenue_compare = { resource = consumer_goods category = trade_policy value <= 0 }
+            }
+            if = {
+                limit = { has_country_flag = sh_sup_lock }
+                sh_goods29_close = yes
+                set_timed_country_flag = { flag = sh_goods29_energy days = 3600 }
+            }
+            if = {
+                limit = {
+                    resource_income_compare = { resource = energy value > 0 }
+                    resource_income_compare = { resource = consumer_goods value >= 0 }
+                }
+                remove_country_flag = sh_return29_costly
+                log = "SIHAI RETURN29 [Root.GetName] covered"
+            }
+            else = {
+                # A second return requires two intervening native cooldowns.
+                set_timed_country_flag = { flag = sh_return29_costly days = 10800 }
+                log = "SIHAI RETURN29 [Root.GetName] exposed"
+            }
+        }
+        else = { log = "SIHAI RETURN29 [Root.GetName] unknown" }
     }
 }

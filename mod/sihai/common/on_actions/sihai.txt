@@ -17,7 +17,7 @@ on_game_start_country = { events = { sihaiwater.1 sihaiwater.221 } }
 on_commercial_pact_broken = { events = { sihaiwater.2 } }
 on_monthly_pulse_country = { events = { sihaiwater.6 sihaiwater.307 sihaiwater.70 sihaiwater.14 sihaiwater.116 } }
 on_tradition_picked = { events = { sihaiwater.117 } }
-on_policy_changed = { events = { sihaiwater.71 sihaiwater.72 sihaiwater.87 sihaiwater.106 } }
+on_policy_changed = { events = { sihaiwater.71 sihaiwater.72 sihaiwater.87 sihaiwater.106 sihaiwater.454 } }
 on_post_government_changed = { events = { sihaiwater.8 } }
 on_war_entered = { events = { sihaiwater.8 } }
 on_country_ethos_changed = { events = { sihaiwater.8 } }

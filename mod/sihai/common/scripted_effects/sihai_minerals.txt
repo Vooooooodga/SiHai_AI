@@ -38,6 +38,7 @@ sh_mineral28_cancel = {
     remove_country_flag = sh_pledge28_sent@$PEER$
     remove_country_flag = sh_pledge28_retry@$PEER$
     remove_country_flag = sh_pledge28_received@$PEER$
+    remove_country_flag = sh_ask29_checked@$PEER$
     remove_country_flag = sh_rx_open@$PEER$
     remove_country_flag = sh_rx28_window@$PEER$
     remove_country_flag = sh_deferred@$PEER$

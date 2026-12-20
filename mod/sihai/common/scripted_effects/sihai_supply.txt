@@ -83,6 +83,12 @@ sh_sup_assess = {
             set_timed_country_flag = { flag = sh_pace days = 90 }
             set_timed_country_flag = { flag = sh_sup_lock days = 3600 }
             set_timed_country_flag = { flag = sh_sup_follow days = 105 }
+            sh_goods29_close = yes
+            # Provenance starts here only. An old .119 callback cannot create it.
+            if = {
+                limit = { sh_return29_country = yes }
+                set_timed_country_flag = { flag = sh_return29_owner days = 7200 }
+            }
             country_event = { id = sihaiwater.119 days = 75 }
             log = "SIHAI SUPPLY \\[Root.GetName] switched"
         }
@@ -112,4 +118,119 @@ sh_sup_assess = {
         limit = { NOT = { has_country_flag = sh_sup_forecast_pause } }
         set_timed_country_flag = { flag = sh_sup_backoff days = 150 }
     }
+}
+
+sh_return29_close = {
+    remove_country_flag = sh_return29_owner
+    remove_country_flag = sh_return29_seen
+}
+sh_return29_review = {
+    if = {
+        limit = { sh_return29_current = no }
+        sh_return29_close = yes
+    }
+    else_if = {
+        limit = { sh_return29_open = yes }
+        # Both policies retain half the trade. Lose the entire goods line,
+        # gain twice that line in energy. Keep six months of gross goods
+        # expenses and cover a further 10% rise from non-trade income.
+        export_trigger_value_to_variable = {
+            trigger = resource_revenue_compare parameters = { resource = consumer_goods category = trade_policy }
+            variable = sh_return29_loss
+        }
+        export_trigger_value_to_variable = {
+            trigger = resource_income_compare parameters = { resource = consumer_goods }
+            variable = sh_return29_goods
+        }
+        export_trigger_value_to_variable = {
+            trigger = resource_income_compare parameters = { resource = energy }
+            variable = sh_return29_energy
+        }
+        export_trigger_value_to_variable = {
+            trigger = resource_expenses_compare parameters = { resource = consumer_goods }
+            variable = sh_return29_spend
+        }
+        export_resource_stockpile_to_variable = { resource = consumer_goods variable = sh_return29_stock }
+        if = {
+            limit = {
+                is_variable_set = sh_return29_loss
+                is_variable_set = sh_return29_goods
+                is_variable_set = sh_return29_energy
+                is_variable_set = sh_return29_spend
+                is_variable_set = sh_return29_stock
+                check_variable = { which = sh_return29_loss value > 0 }
+                check_variable = { which = sh_return29_spend value >= 0 }
+            }
+            sh_return29_compare = yes
+        }
+        else = { remove_country_flag = sh_return29_seen }
+        if = { limit = { is_variable_set = sh_return29_loss } clear_variable = sh_return29_loss }
+        if = { limit = { is_variable_set = sh_return29_goods } clear_variable = sh_return29_goods }
+        if = { limit = { is_variable_set = sh_return29_energy } clear_variable = sh_return29_energy }
+        if = { limit = { is_variable_set = sh_return29_spend } clear_variable = sh_return29_spend }
+        if = { limit = { is_variable_set = sh_return29_stock } clear_variable = sh_return29_stock }
+    }
+    else_if = { limit = { has_country_flag = sh_return29_seen } remove_country_flag = sh_return29_seen }
+}
+sh_return29_compare = {
+    subtract_variable = { which = sh_return29_goods value = sh_return29_loss }
+    multiply_variable = { which = sh_return29_loss value = 2 }
+    change_variable = { which = sh_return29_energy value = sh_return29_loss }
+    multiply_variable = { which = sh_return29_spend value = 6 }
+    subtract_variable = { which = sh_return29_stock value = sh_return29_spend }
+    divide_variable = { which = sh_return29_spend value = 60 }
+    subtract_variable = { which = sh_return29_goods value = sh_return29_spend }
+    if = {
+        limit = { sh_return29_affordable = yes }
+        if = {
+            limit = { has_country_flag = sh_return29_seen }
+            sh_return29_close = yes
+            set_policy = { policy = trade_policy option = trade_policy_default cooldown = yes }
+            if = {
+                limit = { has_policy_flag = trade_conversion_default NOT = { can_change_policy = trade_policy } }
+                set_timed_country_flag = { flag = sh_sup_lock days = 3600 }
+                set_timed_country_flag = { flag = sh_pace days = 90 }
+                sh_goods29_close = yes
+                set_timed_country_flag = { flag = sh_return29_follow days = 105 }
+                country_event = { id = sihaiwater.455 days = 75 }
+                log = "SIHAI RETURN29 \\[Root.GetName] switched"
+            }
+            else = { log = "SIHAI RETURN29 \\[Root.GetName] unconfirmed" }
+        }
+        else = { set_timed_country_flag = { flag = sh_return29_seen days = 44 } }
+    }
+    else = { remove_country_flag = sh_return29_seen }
+}
+
+sh_goods29_reset = {
+    remove_country_flag = sh_goods29_seen
+    remove_country_flag = sh_goods29_gap
+}
+sh_goods29_close = {
+    sh_goods29_reset = yes
+    remove_country_flag = sh_goods29_goods
+    remove_country_flag = sh_goods29_energy
+}
+# The day-75 read establishes the active conversion. Only subsequent
+# monthly readings count towards a local industry review.
+sh_goods29_read = {
+    if = {
+        limit = { sh_goods29_record = no }
+        sh_goods29_close = yes
+    }
+    else_if = {
+        limit = { sh_goods29_pressure = yes }
+        if = {
+            limit = { has_country_flag = sh_goods29_seen }
+            if = {
+                limit = { NOT = { has_country_flag = sh_goods29_gap } }
+                log = "SIHAI INDUSTRY persistent goods deficit after trade review"
+            }
+            remove_country_flag = sh_goods29_gap
+            set_timed_country_flag = { flag = sh_goods29_gap days = 44 }
+        }
+        remove_country_flag = sh_goods29_seen
+        set_timed_country_flag = { flag = sh_goods29_seen days = 44 }
+    }
+    else_if = { limit = { has_country_flag = sh_goods29_seen } sh_goods29_reset = yes }
 }

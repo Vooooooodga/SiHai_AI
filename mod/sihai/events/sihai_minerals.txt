@@ -205,7 +205,6 @@ country_event = {
             if = {
                 limit = { sh_mineral28_update = yes has_country_flag = sh_mineral28_check@from }
                 remove_country_flag = sh_mineral28_check@from
-                from = { set_timed_country_flag = { flag = sh_rx_attempt days = 60 } }
                 sh_echo = yes
                 sh_trade28_receipt = { PARTNER = from }
             }

@@ -2,6 +2,15 @@
 
 按 [需求原表](requirements.psv) 编号。[M4](LIVE-M4.zh.md)只测了修订前的 `f40001b`。0.26.0 朋友包修正一处旧情报调用，[0.27.0](INTEGRATION-027.zh.md)、[0.27.1](INTELLIGENCE-0271.zh.md) 和 [0.27.2](DEVELOPMENT-0272.zh.md) 的变化尚未进游戏。“实测片段”只代表已观察到的局部现象。参见[改动清单](../CURRENT.zh.md)和[任务书](../GOAL.zh.md)。
 
+## 0.28.29 增补　[仅静态检查]
+
+[矿物回信与消费品政策](INTEGRATION-02829.zh.md)区分原版文件依据、四海的决策与后续观察。
+
+| 需求 | 可核对的行为 | 仍需验证 |
+|---|---|---|
+| 07、09、11、24–27、31、54 | [发信时记录经济实力](../mod/sihai/common/scripted_effects/sihai.txt)，[通信条件](../mod/sihai/common/scripted_triggers/sihai_source.txt)区分双方。[第 62 天](../mod/sihai/events/sihai_choice.txt)按买方判断重看旧消息 | 只改变一方隐藏状态，确认另一方既有消息和决策不受影响。核对更正、延后、缺报和玩家免计 |
+| 13、34–37、40、49 | [政策条件](../mod/sihai/common/scripted_triggers/sihai_supply.txt)和[机会成本](../mod/sihai/common/scripted_effects/sihai_supply.txt)允许有来源的电脑在冷却结束后改回默认。确认收入后可重新考虑[工厂分工](../mod/sihai/common/scripted_triggers/sihai_workforce.txt)和[升级](../mod/sihai/common/scripted_triggers/sihai_capacity.txt) | 财政复查、政策持续时间、岗位与实际产量、行动抢占和回退 |
+
 ## 0.28.28 增补　[仅静态检查]
 
 [防御战求援与参战观察](INTEGRATION-02828.zh.md)仍需核对原版舰队是否接受移动指令。
@@ -504,7 +513,7 @@
 | `sihai_stakes.txt` | [O](../mod/sihai/common/on_actions/sihai_stakes.txt) · [F](../mod/sihai/common/scripted_effects/sihai_stakes.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_stakes.txt) · [E](../mod/sihai/events/sihai_stakes.txt) | 198、199 |
 | `sihai_start.txt` | [M](../mod/sihai/common/message_types/sihai_start.txt) · [E](../mod/sihai/events/sihai_start.txt) | 221、222 |
 | `sihai_strategy.txt` | [B](../mod/sihai/common/ai_budget/sihai_strategy.txt) · [O](../mod/sihai/common/on_actions/sihai_strategy.txt) · [F](../mod/sihai/common/scripted_effects/sihai_strategy.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_strategy.txt) · [E](../mod/sihai/events/sihai_strategy.txt) | 165、166、167、168、169、170、171、172、173、174、175、176、177、178、179、180、181、182、183、184、185、400 |
-| `sihai_supply.txt` | [F](../mod/sihai/common/scripted_effects/sihai_supply.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_supply.txt) · [E](../mod/sihai/events/sihai_supply.txt) | 116、117、118、119 |
+| `sihai_supply.txt` | [F](../mod/sihai/common/scripted_effects/sihai_supply.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_supply.txt) · [E](../mod/sihai/events/sihai_supply.txt) | 116、117、118、119、454、455 |
 | `sihai_survey.txt` | [O](../mod/sihai/common/on_actions/sihai_survey.txt) · [F](../mod/sihai/common/scripted_effects/sihai_survey.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_survey.txt) · [E](../mod/sihai/events/sihai_survey.txt) | 380、381、382、383、384、385、386 |
 | `sihai_trend.txt` | [F](../mod/sihai/common/scripted_effects/sihai_trend.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_trend.txt) | — |
 | `sihai_upgrade.txt` | [M](../mod/sihai/common/message_types/sihai_upgrade.txt) · [E](../mod/sihai/events/sihai_upgrade.txt) | 307、308、389 |

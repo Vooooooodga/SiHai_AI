@@ -1,13 +1,14 @@
 # A repeat is an observable check-in. It is not a second independent source.
-# Callers .15, .416 and .313 validate both parties, this exact report, current need and opportunity.
+# Charge the AI in its own outgoing decision. The buyer alone decides
+# whether an actual confirmation is still current, even on a late retry.
 sh_echo = {
     if = {
-        limit = { from = { has_country_flag = sh_due has_country_flag = sh_source@root has_country_flag = sh_report has_country_flag = sh_spare } }
-        if = {
-            limit = { sh_active = yes }
-            set_timed_country_flag = { flag = sh_pace days = 90 }
-        }
+        limit = { from = { sh_update_channel = yes has_country_flag = sh_due } }
         from = {
+            if = {
+                limit = { NOT = { has_country_flag = sh_rx_attempt } }
+                set_timed_country_flag = { flag = sh_rx_attempt days = 60 }
+            }
             remove_country_flag = sh_due
             remove_country_flag = sh_pledge28_received@root
             remove_country_flag = sh_caution
@@ -71,12 +72,7 @@ sh_pledge28_offer = {
             sh_028_active = yes
             is_difficulty > 1
             NOT = { has_country_flag = sh_alarm }
-            from = {
-                sh_028_active = yes
-                has_country_flag = sh_due
-                has_country_flag = sh_source@root
-                has_country_flag = sh_spare
-            }
+            from = { sh_028_active = yes }
         }
         random_list = {
             45 = {
@@ -89,7 +85,6 @@ sh_pledge28_offer = {
                 modifier = { factor = 0.4 is_difficulty > 3 sh_rationing = yes }
                 modifier = { factor = 0.5 is_difficulty > 4 has_country_flag = sh_joint_reserve }
                 set_timed_country_flag = { flag = sh_pledge28_sent@from days = 85 }
-                from = { set_timed_country_flag = { flag = sh_pledge28_received@root days = 100 } }
                 log = "SIHAI REPORT update promised"
             }
             55 = { log = "SIHAI REPORT no undertaking" }
@@ -99,23 +94,30 @@ sh_pledge28_offer = {
 # Same check for on-time and late replies. Re-read the supplier's own
 # position now. A deliberate decision to withhold does not get another draw.
 sh_pledge28_reply = {
-    # Both callers have validated a live channel and a free supplier.
-    # Record only a joint opportunity before the decision, never its cause
-    # or result. Legacy sh_rx_open alone only recorded buyer availability.
+    # Charge once for assessing the follow-up, even if the buyer has
+    # recovered. A promised review opens with an explicit acknowledgement,
+    # not a hidden test of the other country's attention.
+    set_timed_country_flag = { flag = sh_pace days = 90 }
     if = {
-        limit = {
-            sh_028_active = yes
-            has_country_flag = sh_pledge28_sent@from
-            from = {
-                sh_028_active = yes
-                sh_free = yes
-                has_country_flag = sh_pledge28_received@root
-            }
-        }
+        limit = { sh_028_active = yes has_country_flag = sh_pledge28_sent@from }
+        log = "SIHAI REPORT review acknowledged"
         from = {
-            # Retain the legacy receipt for this narrower case only.
-            set_timed_country_flag = { flag = sh_rx_open@root days = 40 }
-            set_timed_country_flag = { flag = sh_rx28_window@root days = 40 }
+            if = {
+                limit = {
+                    sh_028_active = yes
+                    has_country_flag = sh_pledge28_received@root
+                    sh_update_channel = yes
+                    sh_free = yes
+                }
+                if = {
+                    limit = { NOT = { has_country_flag = sh_rx_attempt } }
+                    set_timed_country_flag = { flag = sh_rx_attempt days = 60 }
+                }
+                set_timed_country_flag = { flag = sh_ask29_ack days = 40 }
+                set_timed_country_flag = { flag = sh_rx_open@root days = 40 }
+                set_timed_country_flag = { flag = sh_rx28_window@root days = 40 }
+                log = "SIHAI REPORT acknowledgement received"
+            }
         }
     }
     if = {
@@ -131,8 +133,10 @@ sh_pledge28_reply = {
                 modifier = { factor = 1.25 is_egalitarian = yes }
                 modifier = { factor = 0.5 has_country_flag = sh_guard }
                 modifier = { factor = 1.5 has_country_flag = sh_pledge28_sent@from }
-                set_timed_country_flag = { flag = sh_pace days = 90 }
-                sh_mineral28_retract = yes
+                if = {
+                    limit = { from = { sh_update_channel = yes has_country_flag = sh_due } }
+                    sh_mineral28_retract = yes
+                }
             }
             20 = {
                 modifier = { factor = 0 OR = { has_defensive_pact = from has_commercial_pact = from } }
@@ -148,4 +152,14 @@ sh_pledge28_reply = {
     }
     remove_country_flag = sh_pledge28_sent@from
     remove_country_flag = sh_pledge28_retry@from
+}
+
+# Only the addressed inquiry closes. Keep both parties' rate limits.
+sh_ask29_lapse = {
+    remove_country_flag = sh_pledge28_sent@from
+    from = {
+        remove_country_flag = sh_wait@root
+        remove_country_flag = sh_asking
+    }
+    log = "SIHAI REPORT stale answer discarded"
 }

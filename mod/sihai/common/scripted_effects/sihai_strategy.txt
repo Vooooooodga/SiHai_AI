@@ -358,6 +358,7 @@ sh_break_contact = {
     }
     sh_est28_clear = { PEER = $PEER$ }
     sh_pivot28_cancel = { PEER = $PEER$ }
+    remove_country_flag = sh_ask29_checked@$PEER$
     remove_country_flag = sh_rx_open@$PEER$
     remove_country_flag = sh_rx28_window@$PEER$
     remove_country_flag = sh_pledge28_sent@$PEER$

@@ -134,19 +134,13 @@ sh_ready = {
         is_hostile = from
         has_rival = from
     }
+    # Only the addressed request is shared. The buyer can withdraw it.
     from = {
-        sh_wait_possible = yes
+        sh_speaker = yes
         has_communications = root
         has_country_flag = sh_asking
         has_country_flag = sh_wait@root
-        NOR = {
-            is_hostile = root
-            has_rival = root
-            has_country_flag = sh_former@root
-            sh_disputed = { PEER = root }
-            sh_sensitive_link = { PEER = root }
-            has_intel = { who = root intel = resource_production }
-        }
+        NOR = { is_hostile = root has_rival = root }
     }
 }
 sh_surplus = {

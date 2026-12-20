@@ -135,7 +135,7 @@ sh_processing_country = {
     }
 }
 sh_factory_ready = {
-    NOT = { has_country_flag = sh_sup_lock }
+    sh_goods29_local = yes
     sh_processing_country = yes
     has_country_flag = sh_watch_goods
     sh_tight_consumer_goods = yes

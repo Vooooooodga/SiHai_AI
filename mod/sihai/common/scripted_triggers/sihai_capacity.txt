@@ -43,7 +43,7 @@ sh_cap28_factory = {
     has_monthly_income = { resource = alloys value > 3 }
     has_resource = { type = consumer_goods amount < 500 }
     has_monthly_income = { resource = consumer_goods value < 0 }
-    NOT = { has_country_flag = sh_sup_lock }
+    sh_goods29_local = yes
 }
 sh_cap28_foundry = {
     has_technology = tech_alloys_1

@@ -405,7 +405,8 @@ def check_inquiry(events, effects, triggers, budget):
            and 'has_country_flag = sh_rx_attempt NOT = { has_country_flag = sh_due }' in budget['sihai_buffer'],
            'Current confirmation required independently of old correspondence')
     expect(events[4].count('sh_pledge28_offer = yes')==1
-           and events[4].index('sh_accept = { KIND = sh_spare }') < events[4].index('sh_pledge28_offer = yes')
+           and events[4].index('sh_pledge28_offer = yes') < events[4].index('sh_ask29_inbox = yes')
+           < events[4].index('sh_accept = { KIND = sh_spare }') < events[4].index('flag = sh_pledge28_received@root')
            and all('sh_pledge28_offer' not in events[n] for n in (311,312,313))
            and all('sh_debit' not in events[n] for n in (311,312,313,15,416))
            and has(events[5],'has_country_flag = sh_pledge28_received@from',
@@ -421,11 +422,12 @@ def check_inquiry(events, effects, triggers, budget):
     expect(delays(accept,5)==[90] and delays(events[4],15)==[65] and delays(events[15],416)==[12]
            and not delays(events[416],416)
            and has(events[416],'sh_pledge28_sent@from','sh_pledge28_retry@from',
-                   'sh_pledge28_channel = yes','sh_free = yes','sh_update_channel = yes',
-                   'sh_pledge28_received@root','sh_rx_attempt','sh_due')
+                   'sh_pledge28_channel = yes','sh_free = yes','sh_ask29_ticket = yes',
+                   'sh_pledge28_received@root')
+           and has(triggers['sh_ask29_ticket'],'sh_due','sh_spare','sh_source@root','sh_report')
            and duration(offer,'sh_pledge28_sent@from')>65+12
            and duration(events[15],'sh_pledge28_retry@from')>12
-           and duration(offer,'sh_pledge28_received@root')>90
+           and duration(events[4],'sh_pledge28_received@root')>90
            and duration(effects['sh_pledge28_reply'],'sh_rx_open@root')>90-65
            and duration(effects['sh_pledge28_reply'],'sh_rx28_window@root')>90-65,
            'Review promised retry, expiry or repeat scheduling')
@@ -433,11 +435,11 @@ def check_inquiry(events, effects, triggers, budget):
     expect(all(has(events[n], 'sh_pledge28_channel = yes sh_free = yes } sh_pledge28_reply = yes')
                if n==15 else has(events[n],'sh_pledge28_channel = yes sh_free = yes',
                                   'immediate = { sh_pledge28_reply = yes }') for n in (15,416))
-           and has(promise,'sh_pledge28_sent@from from = { sh_028_active = yes sh_free = yes has_country_flag = sh_pledge28_received@root',
+           and has(promise,'sh_pledge28_sent@from } log = from = { if = { limit = { sh_028_active = yes has_country_flag = sh_pledge28_received@root sh_update_channel = yes sh_free = yes',
                    'flag = sh_rx28_window@root days = 40')
            and promise.index('flag = sh_rx28_window@root')<promise.index('sh_surplus = yes')
            and all('flag = sh_rx28_window@root days' not in ev for ev in events.values())
-           and has(events[5],'has_country_flag = sh_rx28_window@from','sh_speaker = yes is_at_war = no NOT = { has_country_flag = sh_reset }')
+           and has(events[5],'has_country_flag = sh_rx28_window@from','has_country_flag = sh_ask29_ack','from = { sh_028_active = yes sh_speaker = yes }')
            and 'sh_reneged' not in events[5], 'Review shared opportunity for promised follow-up')
     expect(has(events[2],'sh_mineral28_cancel = { PEER = root }','sh_break_contact = { PEER = from }')
            and 'sh_forget = yes' not in events[2] and 'sh_close_partnership = yes' not in events[2]
@@ -474,7 +476,74 @@ def check_inquiry(events, effects, triggers, budget):
                    'NOT = { has_country_flag = sh_pivot28_human } from = { sh_contact = yes }')
            and 'remove_country_flag = sh_pivot28_due' in effects['sh_funds28_end'],
            'Review tight reply, domestic decision, identity and interruption')
-    print('Mineral replies: player choices, joint opportunity, net need and day 91 alternatives checked statically')
+    # Walk local trigger calls from the address declarations, not merely
+    # the files containing their names. This is not a full information-flow proof.
+    def reachable(body):
+        parts=[body]
+        seen=set()
+        for item in parts:
+            for name in re.findall(r'\b(sh_\w+)\s*=',item):
+                if name in triggers and name not in seen:
+                    seen.add(name)
+                    parts.append(triggers[name])
+        return ' '.join(parts)
+    def source_blocks(body, key):
+        return [' '.join(b.split()) for k,b,_ in blocks(body) if k==key]
+    addresses = [triggers['sh_ask29_public'], triggers['sh_ask29_ticket']]
+    for body in (triggers['sh_ready'],offer,events[15],events[416]):
+        recipients=source_blocks(body,'from')
+        expect(recipients,'Review addressed supplier path')
+        addresses.extend(recipients)
+    for body in addresses:
+        # Cross-country reads may only establish identity, public relations
+        # and the open request. Neither a ledger nor a private policy gate.
+        closure=reachable(body)
+        private=re.findall(r'\b(?:has_resource|resource_\w+|has_monthly_income|sh_(?:wait_possible|sensitive_link|update_channel|special_danger|free|alarm|reset|pace|disputed|deficit|pledge28_channel)|has_intel|any_owned_\w+)\b',closure)
+        flags=set(re.findall(r'\bhas_country_flag = ([\w@]+)',closure))
+        expect(not private and flags <= {
+            'sh_start','sihai_l3_initial_ai','sihai_l4_initial','sh_retired','sh_campaign_028',
+            'sh_asking','sh_wait@root','sh_source@root','sh_spare','sh_due','sh_report',
+            'sh_mineral28_report','sh_pledge28_received@root'},
+            'Private state in mineral address '+str(private)+' '+str(sorted(flags)))
+    expect(all(has(events[n],'sh_ask29_public = yes','sh_update_channel = yes')
+               and 'sh_pledge28_channel' not in events[n] and 'sh_sensitive_link' not in events[n]
+               for n in (120,228))
+           and 'sh_ask29_ticket = yes' in events[15]
+           and not any('sh_update_channel' in events[n] for n in (15,416))
+           and all('sh_rx_attempt' not in events[n] for n in (15,416))
+           and 'sh_wait_possible = yes' in triggers['sh_ask29_inbox']
+           and events[4].count('from = { sh_ask29_inbox = yes }')==4
+           and events[4].count('sh_ask29_lapse = yes')==4
+           and 'sh_update_channel = yes has_country_flag = sh_due' in echo
+           and 'sh_update_channel = yes has_country_flag = sh_due' in promise,
+           'Separate private supplier decisions from buyer-side receipt and review')
+    expect(duration(promise,'sh_ask29_ack')>90-65
+           and duration(promise,'sh_pace')==90 and 'flag = sh_pace days' not in echo
+           and promise.index('flag = sh_pace days') < promise.index('sh_update_channel = yes')
+           and promise.index('flag = sh_ask29_ack') < promise.index('sh_surplus = yes')
+           and all('remove_country_flag = sh_ask29_ack' in effects[n] for n in ('sh_accept','sh_forget'))
+           and all('remove_country_flag = sh_ask29_checked@$PEER$' in effects[n]
+                   for n in ('sh_break_contact','sh_mineral28_cancel'))
+           and 'sh_ask29_checked@$PEER$' in triggers['sh_contact_memory']
+           and 'NOT = { has_country_flag = sh_ask29_checked@from }' in events[15],
+           'Review explicit acknowledgement, own pace and interruption')
+    approach=effects['sh_approach']
+    expect('sh_update_action' not in accept and 'sh_executive_room' not in accept
+           and 'resource_income_compare = { resource = minerals value >= 0 }' not in effects['sh_inquiry28_screen']
+           and 'sh_can_ask = yes' in events[3] and 'sh_can_ask = yes' in events[6]
+           and 'sh_wait_possible = yes' in triggers['sh_can_ask']
+           and 'sh_need = yes' in triggers['sh_wait_possible'] and 'sh_deficit = yes' in triggers['sh_need'],
+           'No immediate action or contradictory current balance')
+    expect('flag = sh_pace days = 90' in approach and 'flag = sh_asking days = 45' in approach,
+           'Check initial inquiry pace')
+    for first,review,update in ((4,228,15),(311,312,313)):
+        expect(delays(approach,first)==[30] and delays(events[first],review)==[62]
+               and delays(events[first],update)==[65]
+               and duration(accept,'sh_first_review@root')>62
+               and 30+62>90 and has(events[review],'sh_first_review@root','sh_executive_room = yes',
+                                   'sh_first_review_allowed = yes','sh_update_action = yes'),
+               'Review cold-start mineral timing '+str(first))
+    print('Mineral replies: scoped request and receipt, acknowledgement, day 62/65/77 and day 91 alternatives checked statically')
     remaining=duration(accept,'sh_source@root')-delays(accept,5)[0]
     waits=delays(echo,120)
     bounds=[int(v) for v in re.findall(r'timed_flag_days_left = { flag = sh_source@root value > (\d+)',echo)]
@@ -590,14 +659,17 @@ def check_vigilance(base, events, effects, triggers, budget):
             'category = economy value < equivalent','flag = sh_est28_stronger@$PEER$ days = 900',
             'category = economy value > equivalent','flag = sh_est28_weaker@$PEER$ days = 900')
     ask=effects['sh_approach']
-    record='root = { sh_est28_dispatch = yes }'
+    record='sh_est28_dispatch = yes'
     require(effects['sh_est28_dispatch'],'sh_est28_prior = { PEER = prev }',
             'else = { sh_est28_record = { PEER = prev } }')
     expect('set_timed_country_flag' not in effects['sh_est28_dispatch'], 'Review stale timer refresh')
-    expect(ask.count(record)==2 and ask.count('sh_est28_prior = { PEER = prev }')==4,
+    expect(ask.count(record)==1 and ask.count('sh_est28_prior = { PEER = prev }')==4,
            'Review target selection, player and AI dispatch')
-    ordered(ask,'flag = sh_wait@prev days = 45',record,'id = sihaiwater.311 days = 30',
-            record,'id = sihaiwater.4 days = 30')
+    ordered(ask,'flag = sh_wait@prev days = 45',record,'limit = { sh_player28_peer = yes }',
+            'id = sihaiwater.311 days = 30','limit = { sh_free = yes is_at_war = no',
+            'id = sihaiwater.4 days = 30')
+    expect('flag = sh_wait@prev days = 45 } sh_est28_dispatch = yes }' in ask,
+           'Buyer estimate must precede any private recipient availability decision')
     for direction,early,late in [('stronger','1.16','1.08'),('weaker','0.90','0.95')]:
         for factor,compare in ((early,'>'),(late,'<=')):
             require(ask,'factor = '+factor+' root = { has_country_flag = sh_est28_'+direction+
@@ -716,6 +788,97 @@ def check_vigilance(base, events, effects, triggers, budget):
            and effects['sh_trend_defence'].count('id = sihaiwater.426 days = 25 scopes = { from = prev }')==2,
            'Review expiry checks or 55-day preference')
     print('Bilateral estimates, border checks, two ship budgets and source-specific withdrawals checked')
+
+
+def check_trade_review(base, links, events, effects, triggers, budget):
+    """Check the two actual stock conversions and the observation paths."""
+    def contains(body, *tokens):
+        for token in tokens:
+            expect(token in body,'Review trade policy: '+token)
+    def ordered(body, *tokens):
+        for token in tokens:
+            expect(token in body,'Review trade review sequence: '+token)
+            body=body.split(token,1)[1]
+    raw=read(base/'policies'/'00_policies.txt')
+    policy,=[b for k,b,d in blocks(re.sub(r'#[^\n]*','',raw)) if k=='trade_policy' and not d]
+    options={}
+    for key,body,depth in blocks(policy):
+        if key!='option' or depth:
+            continue
+        name=re.search(r'\bname\s*=\s*"?(\w+)',body)
+        if name:
+            options[name[1]]=' '.join(body.split())
+    contains(options['trade_policy_default'], 'is_worker_coop_empire = no',
+             'set_trade_conversions = { trade = 0.5 energy = 0.5 }','trade_conversion_default')
+    contains(options['trade_policy_consumer_goods'],'tr_mercantile_adaptive_economic_policies',
+             'trade_federation_passive','set_trade_conversions = { trade = 0.5 consumer_goods = 0.25 }',
+             'trade_conversion_consumer_goods')
+    expect('trade_policy' in HEADER.findall(folder(base/'economic_categories')),
+           'Unknown ledger category trade_policy')
+    for event,hook in ((116,'on_monthly_pulse_country'),(454,'on_policy_changed')):
+        expect({k for k,v in links if v=='sihaiwater.'+str(event)}=={hook},'Trade review callback')
+    ordered(effects['sh_sup_assess'],
+            'option = trade_policy_consumer_goods cooldown = yes',
+            'has_policy_flag = trade_conversion_consumer_goods NOT = { can_change_policy = trade_policy }',
+            'flag = sh_sup_lock days = 3600','sh_return29_country = yes',
+            'flag = sh_return29_owner days = 7200','sihaiwater.119 days = 75')
+    contains(triggers['sh_return29_country'],'sh_028_active = yes','is_difficulty > 2',
+             'is_subject = no','is_gestalt = no','is_homicidal = no','is_worker_coop_empire = no')
+    contains(triggers['sh_return29_current'],'sh_return29_country = yes','trade_conversion_consumer_goods',
+             'tr_mercantile_adaptive_economic_policies','NOT = { has_federation_perk = trade_federation_passive }')
+    contains(events[116],'sh_028_active = yes has_country_flag = sh_return29_owner } sh_return29_review = yes',
+             'sh_goods29_read = yes')
+    contains(triggers['sh_return29_open'],'has_country_flag = sh_sup_lock','is_at_war = no',
+             'type = energy amount < 600','resource_income_compare = { resource = energy value < -1 }',
+             'has_resource = { type = consumer_goods amount > 300 }',
+             'can_change_policy = trade_policy','can_set_policy = { policy = trade_policy option = trade_policy_default }',
+             'sh_staff28_room = yes','sh_joint_alert = no')
+    review=effects['sh_return29_review']
+    ordered(review,'sh_return29_current = no','sh_return29_close = yes','sh_return29_open = yes',
+            'resource_revenue_compare parameters = { resource = consumer_goods category = trade_policy }',
+            'trigger = resource_expenses_compare','export_resource_stockpile_to_variable','sh_return29_compare = yes')
+    for balance in ('energy','goods','stock','spend','loss'):
+        variable='sh_return29_'+balance
+        ordered(review, 'variable = '+variable,'is_variable_set = '+variable,'sh_return29_compare = yes','clear_variable = '+variable)
+    compare=effects['sh_return29_compare']
+    ordered(compare,'subtract_variable = { which = sh_return29_goods value = sh_return29_loss }',
+            'multiply_variable = { which = sh_return29_loss value = 2 }',
+            'change_variable = { which = sh_return29_energy value = sh_return29_loss }',
+            'multiply_variable = { which = sh_return29_spend value = 6 }',
+            'subtract_variable = { which = sh_return29_stock value = sh_return29_spend }',
+            'divide_variable = { which = sh_return29_spend value = 60 }',
+            'subtract_variable = { which = sh_return29_goods value = sh_return29_spend }',
+            'sh_return29_affordable = yes','has_country_flag = sh_return29_seen','sh_return29_close = yes',
+            'set_policy = { policy = trade_policy option = trade_policy_default cooldown = yes }',
+            'has_policy_flag = trade_conversion_default NOT = { can_change_policy = trade_policy }',
+            'flag = sh_sup_lock days = 3600','flag = sh_pace days = 90',
+            'flag = sh_return29_follow days = 105','sihaiwater.455 days = 75','flag = sh_return29_seen days = 44')
+    contains(triggers['sh_return29_affordable'],'sh_return29_costly','sh_return29_energy value > 15',
+             'sh_return29_stock value >= 0','sh_return29_goods value > 5')
+    contains(events[454],'last_changed_policy = trade_policy','sh_return29_close = yes',
+             'sh_goods29_close = yes','remove_country_flag = sh_return29_follow')
+    contains(effects['sh_reopen'],'sh_goods29_reset = yes','remove_country_flag = sh_return29_seen',
+             'remove_country_flag = sh_return29_follow','remove_country_flag = sh_return29_owner',
+             'remove_country_flag = sh_return29_costly')
+    ordered(events[119],'consumer_goods category = trade_policy value > 0',
+            'has_country_flag = sh_return29_owner','flag = sh_goods29_goods days = 3600')
+    ordered(events[455],'has_country_flag = sh_return29_follow','energy category = trade_policy value > 0',
+            'consumer_goods category = trade_policy value <= 0','flag = sh_goods29_energy days = 3600',
+            'remove_country_flag = sh_return29_costly','flag = sh_return29_costly days = 10800')
+    ordered(effects['sh_goods29_read'],'sh_goods29_record = no','sh_goods29_pressure = yes',
+            'has_country_flag = sh_goods29_seen','flag = sh_goods29_gap days = 44','flag = sh_goods29_seen days = 44')
+    contains(triggers['sh_goods29_local'],'NOT = { has_country_flag = sh_sup_lock }',
+             'sh_goods29_gap','sh_goods29_record = yes','sh_goods29_pressure = yes',
+             'resource_income_compare = { resource = energy value > 2 }')
+    contains(triggers['sh_factory_ready'],'sh_goods29_local = yes','sh_processing_country = yes','sh_factory_site = yes')
+    contains(triggers['sh_cap28_factory'],'sh_goods29_local = yes','sh_cap28_feed = yes','tech_luxuries_1')
+    contains(budget['sh_cap28_crystals'],'sh_cap28_factory_window','sh_cap28_safe = yes sh_cap28_factory = yes')
+    code=' '.join(list(events.values())+list(effects.values()))
+    expect(code.count('flag = sh_return29_owner days')==1 and 'remove_country_flag = sh_sup_lock' not in code
+           and 'set_trade_conversions =' not in code and 'reset_policy_cooldowns =' not in code
+           and len(re.findall(r'\bset_policy = \{ policy = trade_policy\b',code))==2,
+           'Recheck policy provenance, cooldown or direct conversion')
+    print('Trade: base conversion ratios, provenance, two monthly readings, 75-day revenue and local factory conditions checked statically')
 
 
 def check_reports(base, local, events, links, ids, docs):
@@ -916,6 +1079,7 @@ def check_reports(base, local, events, links, ids, docs):
     print('Three station callbacks: ship to planet, owner and controller, visibility and one-day delay checked.')
     check_aid(base,local,docs,bodies,effects,triggers,links,ids)
     check_inquiry(bodies,effects,triggers,budget)
+    check_trade_review(base,links,bodies,effects,triggers,budget)
     check_decision_evidence(base,docs,links,bodies,effects,triggers)
     check_vigilance(base,bodies,effects,triggers,budget)
     crisis = {k:b for k,b,d in blocks(folder(base/'scripted_triggers')) if not d and k=='is_crisis_faction'}
@@ -1111,7 +1275,7 @@ def check_reports(base, local, events, links, ids, docs):
     pieces(triggers['sh_surplus'],'resource_income_compare = { resource = minerals value > 5 }')
     pieces(bodies[5],'has_source_for_sihai = yes','flag = sh_funds28_local days = 360')
     pieces(effects['sh_mineral28_retract'],'flag = sh_funds28_local days = 180')
-    pieces(bodies[120],'sh_pledge28_channel = yes','sh_update_channel = yes')
+    pieces(bodies[120],'sh_ask29_public = yes','sh_update_channel = yes')
     for block in (effects['sh_displace'],effects['sh_reopen'],bodies[2],bodies[6]):
         pieces(block,'sh_funds28_end = yes')
     expect('sh_retry_local' not in effects['sh_funds28_end'] + ''.join(budget.values())

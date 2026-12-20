@@ -18,7 +18,7 @@ country_event = {
         if = {
             limit = { NOT = { has_global_flag = sh_boot_registered } }
             set_timed_global_flag = { flag = sh_boot_registered days = 3 }
-            log = "SIHAI REGISTER 0.28.28 first eligible AI"
+            log = "SIHAI REGISTER 0.28.29 first eligible AI"
         }
     }
 }
@@ -131,22 +131,27 @@ country_event = {
                 modifier = { factor = 0.8 has_country_flag = sh_two_late@from }
                 if = {
                     limit = { sh_surplus = yes }
-                    sh_accept = { KIND = sh_spare }
-                    # Day 30 + 62. Review locally before the day 65 follow-up.
-                    if = {
-                        limit = { from = { has_country_flag = sh_first_review@root } }
-                        country_event = { id = sihaiwater.228 days = 62 scopes = { from = from } }
-                    }
-                    # The initial message may include a promise to update.
-                    # The player reply in .311 is always voluntary.
+                    # The decision to promise an update precedes delivery.
+                    # An obsolete request cannot authorize policy action.
                     sh_pledge28_offer = yes
-                    # One scheduled check-in for this report.
-                    country_event = { id = sihaiwater.15 days = 65 scopes = { from = from } }
+                    if = {
+                        limit = { from = { sh_ask29_inbox = yes } }
+                        sh_accept = { KIND = sh_spare }
+                        if = {
+                            limit = { has_country_flag = sh_pledge28_sent@from }
+                            from = { set_timed_country_flag = { flag = sh_pledge28_received@root days = 100 } }
+                        }
+                        country_event = { id = sihaiwater.228 days = 62 scopes = { from = from } }
+                        country_event = { id = sihaiwater.15 days = 65 scopes = { from = from } }
+                    }
+                    else = { sh_ask29_lapse = yes }
                 }
-                else = {
+                else_if = {
+                    limit = { from = { sh_ask29_inbox = yes } }
                     sh_accept = { KIND = sh_tight }
                     sh_introduce = yes
                 }
+                else = { sh_ask29_lapse = yes }
                 if = {
                     limit = { sh_028_active = yes }
                     remove_country_flag = sh_withheld@from
@@ -156,7 +161,11 @@ country_event = {
             40 = {
                 modifier = { factor = 1.25 is_authoritarian = yes }
                 modifier = { factor = 0.85 is_democratic_authority = yes }
-                sh_mineral28_decline = yes
+                if = {
+                    limit = { from = { sh_ask29_inbox = yes } }
+                    sh_mineral28_decline = yes
+                }
+                else = { sh_ask29_lapse = yes }
             }
             5 = {
                 modifier = {
@@ -166,7 +175,11 @@ country_event = {
                 modifier = { factor = 2 is_xenophobe = yes }
                 modifier = { factor = 0.5 sh_account28_repair = { PEER = from } }
                 # Strategic understatement. Only sender knows the discrepancy.
-                sh_accept = { KIND = sh_tight }
+                if = {
+                    limit = { from = { sh_ask29_inbox = yes } }
+                    sh_accept = { KIND = sh_tight }
+                }
+                else = { sh_ask29_lapse = yes }
                 set_timed_country_flag = { flag = sh_withheld@from days = 360 }
             }
         }
@@ -192,12 +205,10 @@ country_event = {
                 # Never infer intent, delivery, or the supplier's private workload.
                 limit = {
                     has_country_flag = sh_spare
-                    from = {
-                        sh_028_active = yes
-                        sh_speaker = yes
-                        is_at_war = no
-                        NOT = { has_country_flag = sh_reset }
-                    }
+                    # Score only our explicit acknowledgement for this
+                    # request. Never read the supplier's current private alarm.
+                    from = { sh_028_active = yes sh_speaker = yes }
+                    has_country_flag = sh_ask29_ack
                     has_country_flag = sh_pledge28_received@from
                     has_country_flag = sh_rx_attempt
                     has_country_flag = sh_rx_open@from
@@ -441,18 +452,13 @@ country_event = {
     trigger = {
         sh_active = yes
         exists = from
-        from = {
-            sh_update_channel = yes
-            has_country_flag = sh_due
-            NOT = { has_country_flag = sh_rx_attempt }
-        }
+        NOT = { has_country_flag = sh_ask29_checked@from }
+        from = { sh_ask29_ticket = yes }
     }
     immediate = {
-        # Consume this callback once. Only an eligible reply decision can
-        # open a scoring window, including on the single delayed attempt.
-        from = {
-            set_timed_country_flag = { flag = sh_rx_attempt days = 60 }
-        }
+        # Consume this callback locally. A private scheduling conflict
+        # cannot send a receipt or grant policy authority to the buyer.
+        set_timed_country_flag = { flag = sh_ask29_checked@from days = 55 }
         if = {
             limit = { sh_pledge28_channel = yes sh_free = yes }
             sh_pledge28_reply = yes
@@ -486,13 +492,11 @@ country_event = {
         sh_free = yes
         from = {
             sh_028_active = yes
-            sh_update_channel = yes
+            sh_ask29_ticket = yes
             has_country_flag = sh_pledge28_received@root
-            has_country_flag = sh_due
-            has_country_flag = sh_rx_attempt
         }
     }
-    # Recheck the buyer's attention in the shared reply effect at day 77.
+    # The single retry credential also works for an older pending .416.
     immediate = { sh_pledge28_reply = yes }
 }
 
@@ -525,8 +529,8 @@ country_event = {
             limit = {
                 OR = {
                     sh_mineral28_channel = yes
-                    # The AI channel must still pass the same safety checks as .15 and .416.
-                    sh_pledge28_channel = yes
+                    # This is a local review, not another foreign decision.
+                    sh_ask29_public = yes
                 }
                 from = {
                     sh_update_channel = yes
