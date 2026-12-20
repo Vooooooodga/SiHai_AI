@@ -10,6 +10,8 @@
 
 只维护 **main**。这里的 [最新 Mod 源码](mod/) 包含尚在验证的改动，包括取消常规难度数值加成。无需挑选分支、运行后台程序或安装多线程插件。请不要把整个仓库放入游戏。
 
+- 游戏直接读取 [事件](mod/sihai/events/)、[判断条件](mod/sihai/common/scripted_triggers/)和[执行逻辑](mod/sihai/common/scripted_effects/)里的 P 社脚本。`lab/` 和 `experiments/` 下的 JavaScript、Python 供开发时测试和生成报告，不会被游戏加载。
+- [本次游戏内改动](CURRENT.zh.md)包括初次接触、星球专业化、科研方向、边境撤权、补给问询、舰队学说和战争反馈。当前整合包仅核对了文件和接口，尚未进入游戏。
 - [上次实机记录](experiments/exchange/README.md)覆盖 400 星、1 倍资源、原版和仅四海各一局。两个进程都正常退出。新增调查尚未自然触发，难度脚本有一条同名定义提示。
 - [功能与未完成项](research/REQUIREMENTS.zh.md)列出全部需求和证据。[开发目标](GOAL.zh.md)说明设计取舍与安全边界。
 

@@ -1,0 +1,447 @@
+namespace = sihaiwater
+# A single check per year. Shortages are reconfirmed first. A government change
+# or a war between observation and review invalidates outstanding requests.
+country_event = {
+    id = sihaiwater.165
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = { sh_active = yes }
+    immediate = {
+        sh_refresh_outlook = yes
+        if = {
+            limit = {
+                is_difficulty > 1
+                is_nomadic = no
+                is_at_war = no
+                NOT = { has_country_flag = sh_reset }
+            }
+            if = {
+                limit = {
+                    is_gestalt = no
+                    sh_rationing = yes
+                }
+                sh_watch_shortfall = yes
+            }
+            else = {
+                set_timed_country_flag = { flag = sh_second_review days = 195 }
+                country_event = { id = sihaiwater.168 days = 175 }
+            }
+        }
+    }
+}
+country_event = {
+    id = sihaiwater.166
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = { sh_shortage_again = yes }
+    immediate = {
+        if = {
+            limit = { NOT = { has_country_flag = sh_local_lock } }
+            sh_choose_industry = yes
+        }
+        if = { limit = { sh_free = yes } sh_supplier_choice = yes }
+    }
+}
+planet_event = {
+    id = sihaiwater.167
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = {
+        exists = from
+        from = { sh_active = yes }
+        is_colony = yes
+        is_owned_by = from
+        is_controlled_by = from
+        has_planet_flag = sh_specialist@from
+    }
+    immediate = {
+        if = {
+            limit = {
+                OR = {
+                    AND = { has_planet_flag = sh_field_power has_designation = col_generator }
+                    AND = { has_planet_flag = sh_field_ore has_designation = col_mining }
+                    AND = { has_planet_flag = sh_field_food has_designation = col_farming }
+                }
+            }
+            if = {
+                limit = {
+                    OR = {
+                        AND = { has_planet_flag = sh_field_power from = { sh_tight_energy = yes } }
+                        AND = { has_planet_flag = sh_field_ore from = { sh_tight_minerals = yes } }
+                        AND = { has_planet_flag = sh_field_food from = { sh_tight_food = yes } }
+                    }
+                }
+                from = {
+                    if = {
+                        limit = { is_difficulty > 2 }
+                        set_timed_country_flag = { flag = sh_previous_shortfall days = 1080 }
+                    }
+                    log = "SIHAI INDUSTRY same shortage after 180 days"
+                }
+            }
+            else = { log = "SIHAI INDUSTRY designation held shortage absent" }
+        }
+        else = { log = "SIHAI INDUSTRY designation changed" }
+    }
+}
+
+# A country may withdraw only an opening it remembers making. Recheck the
+# relationship after deliberation. Mere distrust or a smear never suffices.
+country_event = {
+    id = sihaiwater.168
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = { sh_policy_room = yes has_country_flag = sh_second_review }
+    immediate = {
+        remove_country_flag = sh_second_review
+        if = {
+            limit = { sh_security_review = yes any_relation = { sh_withdrawal_case = yes } }
+            random_relation = {
+                limit = { sh_withdrawal_case = yes }
+                root = {
+                    set_timed_country_flag = { flag = sh_sanction_pending@prev days = 85 }
+                    if = {
+                        limit = { OR = { is_democratic_authority = yes has_valid_civic = civic_parliamentary_system } }
+                        country_event = { id = sihaiwater.169 days = 70 scopes = { from = prev } }
+                    }
+                    else = { country_event = { id = sihaiwater.169 days = 30 scopes = { from = prev } } }
+                    log = "SIHAI TRUST access reconsidered"
+                }
+            }
+        }
+        else_if = {
+            limit = { sh_civil_room = yes sh_relay_gap = yes }
+            random_list = {
+                40 = {
+                    modifier = { factor = 1.45 has_country_flag = sh_home_breached }
+                    modifier = { factor = 1.3 has_country_flag = sh_ally_seen }
+                    modifier = { factor = 0.5 has_country_flag = sh_bill_lab }
+                    sh_strategy_spend = yes
+                    set_timed_country_flag = { flag = sh_relay_fund days = 150 }
+                    log = "SIHAI TRANSIT own relay priority"
+                }
+                35 = {
+                    if = { limit = { sh_academic_room = yes } sh_research_choice = yes }
+                }
+            }
+        }
+        else_if = {
+            limit = { sh_academic_room = yes }
+            sh_research_choice = yes
+        }
+    }
+}
+country_event = {
+    id = sihaiwater.169
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = {
+        sh_security_review = yes
+        exists = from
+        has_country_flag = sh_sanction_pending@from
+        from = { sh_withdrawal_case = yes }
+    }
+    immediate = {
+        remove_country_flag = sh_sanction_pending@from
+        set_timed_country_flag = { flag = sh_sanction_rest days = 360 }
+        set_timed_country_flag = { flag = sh_reconsider@from days = 1080 }
+        random_list = {
+            42 = {
+                modifier = { factor = 1.6 is_xenophobe = yes }
+                modifier = { factor = 1.4 has_rival = from }
+                modifier = { factor = 1.3 has_country_flag = sh_outlook_bad }
+                modifier = { factor = 0.55 is_difficulty > 3 has_country_flag = sh_helped@from }
+                modifier = { factor = 0.4 has_commercial_pact = from }
+                modifier = { factor = 0.5 has_research_agreement = from }
+                sh_strategy_spend = yes
+                set_timed_country_flag = { flag = sh_gate_rest days = 360 }
+                set_closed_borders = { who = from status = yes }
+                if = {
+                    limit = { has_closed_borders = from }
+                    remove_country_flag = sh_granted@from
+                    remove_country_flag = sh_access_both@from
+                    remove_country_flag = sh_access_used@from
+                    remove_country_flag = sh_helped@from
+                    set_timed_country_flag = { flag = sh_suspension@from days = 1080 }
+                    log = "SIHAI TRUST own access withdrawn"
+                }
+                else = { log = "SIHAI TRUST withdrawal unconfirmed" }
+            }
+            35 = {
+                modifier = { factor = 1.5 is_xenophile = yes }
+                modifier = { factor = 1.4 is_megacorp = yes }
+                modifier = { factor = 1.4 has_country_flag = sh_outlook_good }
+                log = "SIHAI TRUST retain access"
+            }
+        }
+    }
+}
+
+# A policy-family notification is weaker evidence than a confirmed option.
+country_event = {
+    id = sihaiwater.170
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = {
+        sh_active = yes
+        OR = {
+            AND = { has_country_flag = sh_eng_request last_changed_policy = engineering_research_policy }
+            AND = { has_country_flag = sh_soc_request last_changed_policy = society_research_policy }
+            AND = { has_country_flag = sh_phy_request last_changed_policy = physics_research_policy }
+        }
+    }
+    immediate = {
+        remove_country_flag = sh_eng_request
+        remove_country_flag = sh_soc_request
+        remove_country_flag = sh_phy_request
+        log = "SIHAI RESEARCH category change observed"
+    }
+}
+
+# A battle may generate many casualties. Sample at most one qualifying sighting
+# every 20 days. Do not infer weapon attribution from the kill notification.
+country_event = {
+    id = sihaiwater.171
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = { sh_line_evidence = yes }
+    immediate = {
+        if = {
+            limit = { has_country_flag = sh_salvo@from }
+            remove_country_flag = sh_salvo@from
+            set_timed_country_flag = { flag = sh_line_quiet days = 210 }
+            set_timed_country_flag = { flag = sh_salvo_decision@from days = 65 }
+            country_event = { id = sihaiwater.172 days = 40 scopes = { from = from } }
+        }
+        else = {
+            set_timed_country_flag = { flag = sh_salvo@from days = 180 }
+            set_timed_country_flag = { flag = sh_line_quiet days = 20 }
+        }
+    }
+}
+country_event = {
+    id = sihaiwater.172
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = {
+        exists = from
+        has_country_flag = sh_salvo_decision@from
+        sh_can_reform_line = yes
+    }
+    immediate = {
+        remove_country_flag = sh_salvo_decision@from
+        random_list = {
+            50 = {
+                modifier = { factor = 1.4 is_militarist = yes }
+                modifier = { factor = 1.4 has_country_flag = sh_worsening }
+                modifier = { factor = 1.3 sh_late = yes }
+                modifier = { factor = 0.5 has_country_flag = sh_many_fronts }
+                sh_strategy_spend = yes
+                set_timed_country_flag = { flag = sh_screen_lock days = 3600 }
+                set_policy = { policy = fleet_doctrine option = phalanx_fleet_doctrine cooldown = yes }
+                if = {
+                    limit = { has_policy_flag = fleet_doctrine_phalanx }
+                    set_timed_country_flag = { flag = sh_line_refit days = 540 }
+                    log = "SIHAI LINE phalanx read back"
+                }
+                else = { log = "SIHAI LINE phalanx unconfirmed" }
+            }
+            30 = { log = "SIHAI LINE retain existing doctrine" }
+        }
+    }
+}
+
+# The country pays from existing stocks. No spawning or planet orders.
+carrier_event = {
+    id = sihaiwater.173
+    is_triggered_only = yes
+    hide_window = yes
+    pre_triggers = { has_owner = yes }
+    trigger = {
+        exists = owner
+        owner = {
+            NOT = { has_country_flag = sh_ground_alert }
+            sh_active = yes
+            is_at_war = yes
+            is_nomadic = no
+        }
+        is_controlled_by = owner
+    }
+    immediate = { owner = { set_timed_country_flag = { flag = sh_ground_alert days = 120 } } }
+}
+# Before controller changes. Exclude recaptures of occupied colonies by the owner.
+country_event = {
+    id = sihaiwater.174
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = {
+        exists = from
+        NOT = { is_same_value = from }
+        exists = fromfrom
+        fromfrom = { is_owned_by = from is_controlled_by = from }
+        from = { sh_active = yes is_at_war_with = root }
+    }
+    immediate = {
+        from = {
+            set_timed_country_flag = { flag = sh_ground_alert days = 240 }
+            set_timed_country_flag = { flag = sh_home_breached days = 900 }
+        }
+    }
+}
+# Only the war leaders get these observations. Never infer outcomes for bystanders.
+country_event = {
+    id = sihaiwater.175
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = { sh_active = yes }
+    immediate = {
+        remove_country_flag = sh_recent_win
+        set_timed_country_flag = { flag = sh_recent_defeat days = 1080 }
+        if = {
+            limit = { exists = from has_communications = from is_difficulty > 2 }
+            set_timed_country_flag = { flag = sh_lost_to@from days = 1800 }
+        }
+    }
+}
+country_event = {
+    id = sihaiwater.176
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = { sh_active = yes }
+    immediate = {
+        set_timed_country_flag = { flag = sh_recent_win days = 540 }
+        if = {
+            limit = { exists = from has_communications = from }
+            remove_country_flag = sh_lost_to@from
+        }
+    }
+}
+country_event = {
+    id = sihaiwater.177
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = { sh_active = yes is_difficulty > 2 }
+    immediate = {
+        remove_country_flag = sh_senate_support
+        set_timed_country_flag = { flag = sh_senate_rebuff days = 1080 }
+    }
+}
+country_event = {
+    id = sihaiwater.178
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = { sh_active = yes is_difficulty > 2 }
+    immediate = {
+        remove_country_flag = sh_senate_rebuff
+        set_timed_country_flag = { flag = sh_senate_support days = 1080 }
+    }
+}
+# ROOT federation leader. Only the actual proposer learns from the vote.
+country_event = {
+    id = sihaiwater.179
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = { exists = from from = { sh_active = yes is_difficulty > 2 } }
+    immediate = {
+        from = {
+            remove_country_flag = sh_law_pass
+            set_timed_country_flag = { flag = sh_law_fail days = 720 }
+        }
+    }
+}
+country_event = {
+    id = sihaiwater.180
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = { exists = from from = { sh_active = yes is_difficulty > 2 } }
+    immediate = {
+        from = {
+            remove_country_flag = sh_law_fail
+            set_timed_country_flag = { flag = sh_law_pass days = 1080 }
+        }
+    }
+}
+agreement_event = {
+    id = sihaiwater.181
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = { exists = owner owner = { sh_active = yes is_difficulty > 1 } }
+    immediate = { owner = { set_timed_country_flag = { flag = sh_contract_rest days = 720 } } }
+}
+
+# Voluntary reply with stale information risk. A withheld surplus looks exactly like a refusal.
+country_event = {
+    id = sihaiwater.182
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = { sh_clear_to_answer = yes }
+    immediate = {
+        random_list = {
+            43 = {
+                modifier = { factor = 0 sh_vendor_surplus = no }
+                modifier = { factor = 1.45 is_xenophile = yes }
+                modifier = { factor = 1.5 is_megacorp = yes }
+                modifier = { factor = 1.5 has_country_flag = sh_helped@from }
+                sh_vendor_reply = { REPLY = sihaiwater.183 }
+            }
+            20 = {
+                modifier = { factor = 1.6 is_xenophobe = yes }
+                modifier = { factor = 1.4 has_country_flag = sh_outlook_risk }
+                sh_vendor_reply = { REPLY = sihaiwater.184 }
+            }
+            22 = { set_timed_country_flag = { flag = sh_vendor_busy days = 60 } }
+        }
+    }
+}
+country_event = {
+    id = sihaiwater.183
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = { sh_waiting_on_vendor = yes }
+    immediate = {
+        remove_country_flag = sh_quote_to@from
+        if = {
+            limit = { is_difficulty > 3 has_country_flag = sh_two_late@from }
+            log = "SIHAI SUPPLY wait for better evidence"
+        }
+        else = {
+            set_timed_country_flag = { flag = sh_supplier_signal days = 95 }
+            set_timed_country_flag = { flag = sh_market_review@from days = 100 }
+            set_timed_country_flag = { flag = sh_market_review days = 100 }
+            country_event = { id = sihaiwater.185 days = 80 scopes = { from = from } }
+            log = "SIHAI SUPPLY surplus reported"
+        }
+    }
+}
+country_event = {
+    id = sihaiwater.184
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = { sh_waiting_on_vendor = yes }
+    immediate = {
+        remove_country_flag = sh_quote_to@from
+        log = "SIHAI SUPPLY no disclosure"
+    }
+}
+country_event = {
+    id = sihaiwater.185
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = {
+        sh_active = yes
+        exists = from
+        has_country_flag = sh_market_review
+        has_country_flag = sh_market_review@from
+    }
+    immediate = {
+        remove_country_flag = sh_supplier_signal
+        remove_country_flag = sh_market_review
+        remove_country_flag = sh_market_review@from
+        if = {
+            limit = { sh_supplier_need = yes }
+            set_timed_country_flag = { flag = sh_previous_shortfall days = 1080 }
+            log = "SIHAI SUPPLY still short after report"
+        }
+        else = { log = "SIHAI SUPPLY shortage ended cause unknown" }
+    }
+}

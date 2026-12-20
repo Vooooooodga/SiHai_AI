@@ -2,6 +2,7 @@
 sh_recall_access = {
     remove_country_flag = sh_study_pending
     remove_country_flag = sh_study_seen
+    if = { limit = { has_country_flag = sh_access_window } log = "SIHAI REVIEW cancelled before dispatch" }
     remove_country_flag = sh_access_window
     remove_country_flag = sh_access_out
     remove_country_flag = sh_access_in
@@ -68,12 +69,21 @@ sh_request_access = {
 sh_open_own_side = {
     set_timed_country_flag = { flag = sh_pace days = 90 }
     set_timed_country_flag = { flag = sh_gate_rest days = 360 }
+    if = {
+        limit = { has_closed_borders = from }
+        set_timed_country_flag = { flag = sh_open_check days = 1 }
+    }
     set_closed_borders = { who = from status = no }
     if = {
         limit = { NOT = { has_closed_borders = from } }
+        if = {
+            limit = { has_country_flag = sh_open_check }
+            set_timed_country_flag = { flag = sh_granted@from days = 1800 }
+        }
         log = "SIHAI ACCORD own border open"
     }
     else = { log = "SIHAI ACCORD access not confirmed" }
+    remove_country_flag = sh_open_check
 }
 
 sh_offer_answer = {

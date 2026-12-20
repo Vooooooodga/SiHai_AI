@@ -1,0 +1,114 @@
+# Only vanilla expense categories. No floors, negative weights or resource creation.
+sihai_home_armies = {
+    resource = minerals
+    type = expenditure
+    category = armies
+    potential = {
+        sh_hold_ground = yes
+        country_uses_bio_ships = no
+        NOT = { has_valid_civic = civic_reanimated_armies }
+        has_resource = { type = minerals amount > 600 }
+        has_monthly_income = { resource = minerals value > 5 }
+    }
+    weight = { weight = 0.055 }
+}
+sihai_bio_armies = {
+    resource = food
+    type = expenditure
+    category = armies
+    potential = {
+        sh_hold_ground = yes
+        country_uses_bio_ships = yes
+        NOT = { has_valid_civic = civic_reanimated_armies }
+        has_resource = { type = food amount > 600 }
+        has_monthly_income = { resource = food value > 5 }
+    }
+    weight = { weight = 0.055 }
+}
+sihai_reanimated_armies = {
+    resource = energy
+    type = expenditure
+    category = armies
+    potential = {
+        sh_hold_ground = yes
+        has_valid_civic = civic_reanimated_armies
+        has_resource = { type = energy amount > 900 }
+        has_monthly_income = { resource = energy value > 8 }
+    }
+    weight = { weight = 0.05 }
+}
+sihai_port_reserve = {
+    resource = alloys
+    type = expenditure
+    category = starbases
+    potential = {
+        sh_fortify = yes
+        country_uses_bio_ships = no
+        has_resource = { type = alloys amount > 550 }
+        has_monthly_income = { resource = alloys value > 6 }
+    }
+    weight = { weight = 0.05 }
+}
+sihai_bio_port_reserve = {
+    resource = food
+    type = expenditure
+    category = starbases
+    potential = {
+        sh_fortify = yes
+        country_uses_bio_ships = yes
+        has_resource = { type = food amount > 750 }
+        has_monthly_income = { resource = food value > 8 }
+    }
+    weight = { weight = 0.05 }
+}
+sihai_relay_reserve = {
+    resource = rare_crystals
+    type = expenditure
+    category = megastructures_hyper_relay
+    potential = { has_country_flag = sh_relay_fund sh_relay_cost = yes }
+    weight = { weight = 0.07 }
+}
+sihai_science_reserve = {
+    resource = exotic_gases
+    type = expenditure
+    category = planets
+    potential = {
+        has_country_flag = sh_bill_lab
+        has_country_flag = sh_plan_live
+        sh_active = yes
+        is_nomadic = no
+        sh_free_plan = yes
+        sh_treasury = yes
+        has_resource = { type = exotic_gases amount > 90 }
+        has_monthly_income = { resource = exotic_gases value > 1 }
+    }
+    weight = { weight = 0.04 }
+}
+
+sihai_nonmineral_trade = {
+    resource = trade
+    type = expenditure
+    category = trade
+    potential = {
+        OR = { has_country_flag = sh_supplier_spot has_country_flag = sh_supplier_signal }
+        sh_supplier_ready = yes
+        OR = {
+            AND = { has_country_flag = sh_supplier_spot sh_supplier_quote = yes }
+            AND = {
+                has_country_flag = sh_supplier_signal
+                sh_speaker = yes
+                any_relation = {
+                    has_communications = root
+                    has_commercial_pact = root
+                    root = { has_country_flag = sh_market_review@prev }
+                    sh_link = yes
+                }
+            }
+        }
+    }
+    weight = {
+        weight = 0.045
+        modifier = { factor = 1.4 has_country_flag = sh_supplier_spot }
+        modifier = { factor = 0.75 has_country_flag = sh_previous_shortfall }
+    }
+}

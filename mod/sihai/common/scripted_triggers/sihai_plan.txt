@@ -183,6 +183,7 @@ sh_assembly = {
 }
 
 sh_contract = {
+    NOT = { has_country_flag = sh_contract_rest }
     is_overlord = yes
     ai_wants_to_negotiate_agreement = yes
 }
@@ -202,8 +203,9 @@ sh_counterclaim = {
         has_communications = root
         is_country_type = default
         root = {
-            has_rival = prev
             has_communications = prev
+            has_rival = prev
+            NOT = { has_country_flag = sh_lost_to@prev }
             has_intel = { who = prev intel = relative_fleet }
             relative_power = { who = prev category = fleet value > equivalent }
             NOR = { has_defensive_pact = prev has_non_aggression_pact = prev is_in_federation_with = prev has_commercial_pact = prev }

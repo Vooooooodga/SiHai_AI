@@ -69,6 +69,7 @@ sh_can_ask = {
     sh_wait_possible = yes
     sh_free = yes
     NOT = { has_country_flag = sh_retry_local }
+    NOT = { has_country_flag = sh_market_review }
     NOT = { has_country_flag = sh_observing }
     NOR = { has_country_flag = sh_out has_country_flag = sh_report }
     OR = {
@@ -142,6 +143,7 @@ sh_cooperate = {
         has_defensive_pact = root
     }
     NOT = { has_country_flag = sh_retry_local }
+    NOT = { has_country_flag = sh_market_review }
     NOR = { has_country_flag = sh_defend has_country_flag = sh_edge_gap }
     NOT = { has_country_flag = sh_observing }
     OR = {

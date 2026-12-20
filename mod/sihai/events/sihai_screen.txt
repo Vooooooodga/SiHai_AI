@@ -31,6 +31,7 @@ country_event = {
                 sh_screen_war = yes
                 sh_screen_gap = yes
                 sh_screen_means = yes
+                can_set_policy = { policy = fleet_doctrine option = strike_wing_fleet_doctrine }
             }
             set_policy = { policy = fleet_doctrine option = strike_wing_fleet_doctrine cooldown = yes }
             if = {

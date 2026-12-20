@@ -1,6 +1,6 @@
 namespace = sihaiwater
 
-# First monthly review after an eligible .125 or .126 decision. At most one path.
+# One delayed review per approval. Closed options can lead to a domestic alternative.
 country_event = {
     id = sihaiwater.142
     hide_window = yes
@@ -53,7 +53,10 @@ country_event = {
                         35 = { log = "SIHAI ACCORD wait" }
                     }
                 }
-                else = { log = "SIHAI ACCORD no options" }
+                else = {
+                    log = "SIHAI ACCORD no options"
+                    sh_home_choice = yes
+                }
             }
             else = {
                 random_list = {
@@ -93,7 +96,11 @@ country_event = {
             log = "SIHAI REVIEW domestic"
         }
         else_if = { limit = { has_country_flag = sh_access_lock } log = "SIHAI REVIEW lock" }
-        else = { log = "SIHAI REVIEW unavailable or lapsed" }
+        else = {
+            log = "SIHAI REVIEW unavailable or lapsed"
+            # Local station work need not require diplomatic eligibility.
+            sh_home_choice = yes
+        }
     }
 }
 

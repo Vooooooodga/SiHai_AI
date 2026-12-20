@@ -14,6 +14,8 @@ def node(file):
 
 
 def build(dst):
+    if (ROOT / 'mod/sihai/events/sihai_frontier.txt').exists():
+        raise ValueError('Historical package only. Use tools/package.py for main.')
     if dst.suffix != '.zip' or dst.exists() or dst.is_symlink():
         raise ValueError('Provide an unused .zip filename')
     audit = node('lab/portable.cjs')

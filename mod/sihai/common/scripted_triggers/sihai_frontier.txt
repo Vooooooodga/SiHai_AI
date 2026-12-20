@@ -1,0 +1,186 @@
+# Domestic actions of the reviewing country. No peer or first-contact target is inspected.
+sh_follow_plan = {
+    has_country_flag = sh_plan_live
+    OR = { has_country_flag = sh_bill_lab has_country_flag = sh_bill_site }
+    is_difficulty > 1
+    sh_active = yes
+    sh_free = yes
+    sh_bill_safe = yes
+    NOR = {
+        has_country_flag = sh_strategy_rest
+        has_country_flag = sh_access_lock
+        has_country_flag = sh_commit
+        has_country_flag = sh_gate_due
+        has_country_flag = sh_hold
+        has_country_flag = sh_observing
+        has_country_flag = sh_field
+        has_country_flag = sh_ward_pending
+        has_country_flag = sh_vote_open
+        has_country_flag = sh_counting
+        has_country_flag = sh_debate
+        has_country_flag = sh_hazard
+        has_country_flag = sh_reset
+    }
+}
+
+# We only prepare our own future posture. Never change a live encounter or enable attack.
+sh_protocol_free = {
+    sh_access_ready = yes
+    NOT = { any_active_first_contact = { always = yes } }
+    NOT = { has_country_flag = sh_protocol_lock }
+    can_change_policy = first_contact_protocol
+}
+sh_protocol_open = {
+    has_policy_flag = first_contact_cautious
+    is_xenophobe = no
+    NOT = { has_origin = origin_payback }
+    NOR = {
+        has_country_flag = sh_encounter_attack
+        has_country_flag = sh_border_risk
+        has_country_flag = sh_alert_unknown
+        has_country_flag = sh_loss
+        has_country_flag = sh_protocol_regret
+    }
+    OR = {
+        AND = { sh_early = yes num_communications < 3 }
+        AND = { sh_middle = yes has_country_flag = sh_frontier_fit num_communications < 6 }
+        AND = { is_difficulty > 3 has_country_flag = sh_contact_seen NOT = { sh_late = yes } }
+    }
+    OR = {
+        has_country_flag = sh_scout
+        has_country_flag = sh_frontier_fit
+        has_ai_expansion_plan = yes
+        AND = { has_country_flag = sh_bill_lab is_xenophile = yes }
+    }
+    sh_protocol_free = yes
+    can_set_policy = { policy = first_contact_protocol option = first_contact_proactive }
+}
+sh_protocol_guard = {
+    has_policy_flag = first_contact_proactive
+    OR = {
+        has_country_flag = sh_encounter_attack
+        has_country_flag = sh_protocol_regret
+        AND = { has_country_flag = sh_border_risk has_country_flag = sh_alert_unknown }
+    }
+    sh_protocol_free = yes
+    can_set_policy = { policy = first_contact_protocol option = first_contact_cautious }
+}
+
+# Only inspect completed surveys of unoccupied bodies within our own borders.
+sh_orbit_clear = {
+    is_in_sensor_range_of_country = root
+    is_surveyed = { who = root status = yes }
+    has_owner = no
+    has_orbital_station = no
+    OR = {
+        AND = {
+            root = { has_country_flag = sh_bill_lab }
+            has_deposit_for = shipclass_research_station
+        }
+        AND = {
+            root = { has_country_flag = sh_bill_site }
+            has_deposit_for = shipclass_mining_station
+            num_minerals > 0
+        }
+    }
+}
+sh_orbit_base = {
+    exists = solar_system
+    solar_system = {
+        is_within_borders_of = root
+        is_in_sensor_range_of_country = root
+        is_surveyed = { who = root status = yes }
+        has_access_fleet = root
+        any_system_planet = { sh_orbit_clear = yes }
+    }
+}
+
+# Fast clauses only in the budget. No map walk on repeated economic evaluations.
+sh_orbit_solvent = {
+    has_monthly_income = { resource = energy value > 3 }
+    has_resource = { type = energy amount > 500 }
+    OR = {
+        AND = {
+            country_uses_bio_ships = no
+            has_monthly_income = { resource = minerals value > 5 }
+            has_resource = { type = minerals amount > 600 }
+        }
+        AND = {
+            country_uses_bio_ships = yes
+            has_monthly_income = { resource = food value > 5 }
+            has_resource = { type = food amount > 650 }
+        }
+    }
+}
+sh_orbit_possible = {
+    # Reserve the entire callback interval, even if the first observation cancels.
+    NOT = { has_country_flag = sh_orbit_lock }
+    NOT = { has_country_flag = sh_orbit_ticket }
+    sh_orbit_room = yes
+    sh_orbit_solvent = yes
+    any_owned_fleet = {
+        is_ship_class = shipclass_constructor
+        is_disabled = no
+        is_in_combat = no
+        NOR = { is_constructing = mining_station is_constructing = research_station }
+    }
+    NOT = {
+        any_owned_fleet = {
+            is_ship_class = shipclass_constructor
+            OR = { is_constructing = mining_station is_constructing = research_station }
+        }
+    }
+    any_owned_starbase = { sh_orbit_base = yes }
+}
+sh_orbit_budget = {
+    has_country_flag = sh_orbit_funding
+    has_country_flag = sh_orbit_ticket
+    sh_active = yes
+    is_difficulty > 1
+    is_nomadic = no
+    is_at_war = no
+    has_country_flag = sh_plan_live
+    OR = {
+        AND = { has_country_flag = sh_orbit_lab has_country_flag = sh_bill_lab }
+        AND = { has_country_flag = sh_orbit_site has_country_flag = sh_bill_site }
+    }
+    sh_orbit_room = yes
+    sh_orbit_solvent = yes
+}
+sh_orbit_room = {
+    NOR = {
+        has_country_flag = sh_invested
+        has_country_flag = sh_hold
+        has_country_flag = sh_hazard
+        has_country_flag = sh_caution
+        has_country_flag = sh_defend
+        has_country_flag = sh_reset
+        has_country_flag = sh_after_war
+        has_country_flag = sh_home_queue
+        has_country_flag = sh_site_queue
+        sh_urgent_front = yes
+        has_country_flag = sh_retry_local
+        has_country_flag = sh_joint_reserve
+        sh_rationing = yes
+    }
+}
+# ROOT is the monitored planet. FROM is the original sponsoring country.
+sh_orbit_visible = {
+    is_in_sensor_range_of_country = from
+    is_surveyed = { who = from status = yes }
+    exists = solar_system
+    solar_system = {
+        is_in_sensor_range_of_country = from
+        is_surveyed = { who = from status = yes }
+        is_within_borders_of = from
+        has_access_fleet = from
+    }
+}
+sh_orbit_station = {
+    OR = {
+        AND = { from = { has_country_flag = sh_orbit_lab } has_research_station = yes }
+        AND = { from = { has_country_flag = sh_orbit_site } has_mining_station = yes }
+    }
+    exists = orbital_station
+    orbital_station = { is_owned_by = from is_controlled_by = from }
+}

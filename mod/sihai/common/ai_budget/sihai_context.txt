@@ -48,7 +48,7 @@ sihai_retrofit = {
     category = ship_upgrades
     potential = {
         sh_active = yes
-        has_country_flag = sh_guard
+        OR = { has_country_flag = sh_guard has_country_flag = sh_line_refit }
         country_uses_bio_ships = no
         used_naval_capacity_percent > 0.6
         has_resource = { type = alloys amount > 250 }
@@ -58,6 +58,7 @@ sihai_retrofit = {
     weight = {
         weight = 0.04
         modifier = { factor = 1.5 sh_late = yes }
+        modifier = { factor = 1.4 has_country_flag = sh_line_refit is_at_war = no }
         modifier = { factor = 0.5 has_country_flag = sh_many_fronts }
     }
 }

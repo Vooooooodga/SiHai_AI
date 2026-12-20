@@ -14,14 +14,15 @@ sh_no_reentry = {
 }
 sh_sensitive_link = {
     OR = {
+        has_country_flag = sh_suspension@$PEER$
         has_opinion_modifier = { who = $PEER$ modifier = opinion_caught_spying }
         sh_no_reentry = { PEER = $PEER$ }
     }
 }
 # ROOT = observer, THIS = possible neighbour. A supplier declining an inquiry is never a threat signal.
 sh_pressure = {
-    sh_active = yes
     has_communications = root
+    sh_active = yes
     NOT = { is_same_value = root }
     root = {
         has_communications = prev

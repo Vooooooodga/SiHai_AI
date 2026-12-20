@@ -19,6 +19,7 @@ country_event = {
         NOR = { is_same_value = from has_country_flag = sh_repeat@from }
     }
     immediate = {
+        sh_break_contact = { PEER = from }
         set_timed_country_flag = { flag = sh_repeat@from days = 90 }
         remove_country_flag = sh_helped@from
         remove_country_flag = sh_former@from

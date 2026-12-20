@@ -22,6 +22,7 @@ sh_gate_link = {
         is_harming_relations_with = from
         has_truce = from
         is_in_federation_with = from
+        has_country_flag = sh_suspension@from
         has_country_flag = sh_former@from
         has_country_flag = sh_defend
         has_country_flag = sh_hit_unknown

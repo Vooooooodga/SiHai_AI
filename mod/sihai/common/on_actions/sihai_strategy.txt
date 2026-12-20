@@ -1,0 +1,11 @@
+on_ship_destroyed_victim = { events = { sihaiwater.171 } }
+on_policy_changed = { events = { sihaiwater.170 } }
+on_planet_bombarded = { events = { sihaiwater.173 } }
+on_colony_attackers_win = { events = { sihaiwater.174 } }
+on_war_lost = { events = { sihaiwater.175 } }
+on_war_won = { events = { sihaiwater.176 } }
+on_resolution_failed = { events = { sihaiwater.177 } }
+on_resolution_passed = { events = { sihaiwater.178 } }
+on_federation_law_vote_failed = { events = { sihaiwater.179 } }
+on_federation_law_vote_succeed = { events = { sihaiwater.180 } }
+on_agreement_change_accepted = { events = { sihaiwater.181 } }

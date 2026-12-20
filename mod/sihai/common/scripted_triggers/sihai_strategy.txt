@@ -1,0 +1,381 @@
+# ROOT is the decision maker. Delayed reviews never assume it still qualifies.
+sh_policy_room = {
+    sh_active = yes
+    is_difficulty > 1
+    is_nomadic = no
+    sh_free = yes
+    NOR = {
+        has_country_flag = sh_hold
+        has_country_flag = sh_debate
+        has_country_flag = sh_vote_open
+        has_country_flag = sh_counting
+        has_country_flag = sh_observing
+        has_country_flag = sh_field
+        has_country_flag = sh_ward_pending
+        has_country_flag = sh_orbit_funding
+        has_country_flag = sh_access_window
+        has_country_flag = sh_access_out
+        has_country_flag = sh_gate_due
+        has_country_flag = sh_study_pending
+        has_country_flag = sh_joint_reserve
+        has_country_flag = sh_strategy_rest
+    }
+}
+sh_civil_room = {
+    sh_policy_room = yes
+    is_at_war = no
+    is_wilderness_empire = no
+    sh_urgent_front = no
+    NOR = {
+        has_country_flag = sh_after_war
+        has_country_flag = sh_retry_local
+        has_country_flag = sh_hazard
+        has_country_flag = sh_caution
+    }
+}
+
+# Follow the shared 4.6.2 potential of the three rural designations.
+# Change only general city worlds. Never undo another specialisation or an ascension.
+sh_general_world = {
+    is_colony = yes
+    is_owned_by = root
+    is_controlled_by = root
+    is_capital = no
+    is_special_colony_type = no
+    is_occupied_flag = no
+    is_under_colonization = no
+    has_orbital_bombardment = no
+    has_building_construction = no
+    planet_devastation < 10
+    has_planetary_ascension_tier < 1
+    has_designation = col_city
+    NOT = { has_carrier_flag = sh_booking@root }
+    free_housing >= 0
+    NOR = {
+        has_planet_flag = sh_local_rest
+        uses_district_set = city_world
+        uses_district_set = ring_world
+        uses_district_set = habitat
+        uses_district_set = cosmogenesis_world
+        uses_district_set = machine_world
+        is_planet_class = pc_nanotech
+    }
+}
+sh_local_capacity = {
+    sh_general_world = yes
+    num_districts = { type = $DISTRICT$ value >= 2 }
+    total_workforce_with_job_tag = { tags = { $RESOURCE$ } value > 0 }
+}
+sh_shortage_again = {
+    sh_civil_room = yes
+    is_gestalt = no
+    OR = {
+        AND = { has_country_flag = sh_watch_goods sh_tight_consumer_goods = yes }
+        AND = { has_country_flag = sh_watch_power sh_tight_energy = yes }
+        AND = { has_country_flag = sh_watch_food sh_tight_food = yes }
+        AND = { has_country_flag = sh_watch_ore sh_tight_minerals = yes }
+    }
+}
+sh_academic_room = {
+    sh_civil_room = yes
+    sh_rationing = no
+    sh_treasury = yes
+    sh_bill_safe = yes
+    has_ascension_perk = ap_technological_ascendancy
+    is_researching_any_technology = yes
+    has_country_flag = sh_plan_live
+    OR = {
+        has_country_flag = sh_bill_lab
+        has_country_flag = sh_bill_site
+        has_country_flag = sh_bill_pact
+    }
+    NOT = { has_country_flag = sh_academic_rest }
+}
+sh_can_specialise = {
+    can_change_policy = $AREA$
+    can_set_policy = { policy = $AREA$ option = $FOCUS$ }
+}
+
+# A real incident against us is distinct from an accusation, a refusal or a missed message.
+# THIS peer, ROOT original grantor. No hidden stock, operations or political preferences.
+sh_withdrawal_case = {
+    has_communications = root
+    sh_speaker = yes
+    NOT = { is_same_value = root }
+    NOT = { has_migration_access = root }
+    NOT = { is_guaranteeing = root }
+    root = {
+        has_communications = prev
+        has_country_flag = sh_granted@prev
+        sh_attribution = { PEER = prev }
+        can_control_access_for = prev
+        NOT = { has_closed_borders = prev }
+        NOR = {
+            has_country_flag = sh_reconsider@prev
+            has_country_flag = sh_suspension@prev
+            is_at_war_with = prev
+            has_truce = prev
+            is_in_federation_with = prev
+            has_defensive_pact = prev
+            has_non_aggression_pact = prev
+            has_migration_access = prev
+            is_guaranteeing = prev
+            has_sensor_link_from = prev
+            sh_disputed = { PEER = prev }
+        }
+        OR = {
+            has_rival = prev
+            is_harming_relations_with = prev
+            opinion = { who = prev value < -50 }
+        }
+    }
+}
+sh_security_review = {
+    sh_speaker = yes
+    NOT = { has_country_flag = sh_commit }
+    sh_policy_room = yes
+    is_at_war = no
+    is_difficulty > 2
+    NOT = { has_country_flag = sh_gate_rest }
+    NOT = { has_country_flag = sh_new_mandate }
+    NOT = { has_country_flag = sh_access_lock }
+    NOT = { has_country_flag = sh_sanction_rest }
+    sh_special_danger = no
+    sh_rationing = no
+    sh_diplomatic_capacity = yes
+}
+
+# Ships actually lost after destroyers enter service. The early corvette path is disjoint.
+sh_line_adaptation = {
+    sh_active = yes
+    is_difficulty > 3
+    is_nomadic = no
+    is_subject = no
+    country_uses_bio_ships = no
+    has_technology = tech_destroyers
+    has_technology = tech_pd_tracking_1
+    is_at_war = yes
+    NOR = {
+        has_country_flag = sh_screen_lock
+        has_country_flag = sh_reset
+        has_policy_flag = fleet_doctrine_phalanx
+        has_ai_personality_behaviour = sneak_attacker
+    }
+    exists = from
+    has_communications = from
+    is_at_war_with = from
+    has_intel = { who = from intel = intel_military_fleet_details }
+}
+sh_line_evidence = {
+    NOT = { has_country_flag = sh_line_quiet }
+    sh_line_adaptation = yes
+    exists = fromfrom
+    exists = fromfrom.solar_system
+    fromfrom = {
+        is_ship_class = shipclass_military
+        OR = {
+            is_ship_size = corvette
+            is_ship_size = frigate
+            is_ship_size = destroyer
+            is_ship_size = cruiser
+            is_ship_size = battleship
+            is_ship_size = titan
+        }
+    }
+    exists = fromfromfrom
+    fromfromfrom = {
+        is_owned_by = from
+        is_ship_class = shipclass_military
+        is_in_sensor_range_of_country = root
+        is_cloaked = no
+        exists = solar_system
+        solar_system = { is_same_value = fromfrom.solar_system }
+        sh_screen_payload = yes
+    }
+}
+sh_can_reform_line = {
+    sh_line_adaptation = yes
+    sh_policy_room = yes
+    sh_screen_means = yes
+    sh_exhausted = no
+    sh_rationing = no
+    has_resource = { type = alloys amount > 300 }
+    has_monthly_income = { resource = alloys value > 5 }
+    can_change_policy = fleet_doctrine
+    can_set_policy = { policy = fleet_doctrine option = phalanx_fleet_doctrine }
+    NOT = {
+        any_owned_fleet = {
+            is_ship_class = shipclass_military
+            any_owned_ship = { is_ship_size = destroyer exists = design design = { has_role = screen } }
+        }
+    }
+}
+
+# One-time geography check in a national review. Never scan systems inside a budget rule.
+sh_relay_gap = {
+    is_difficulty > 2
+    sh_early = no
+    has_technology = tech_hyper_relays
+    OR = {
+        has_country_flag = sh_home_breached
+        has_country_flag = sh_recent_defeat
+        has_country_flag = sh_ally_seen
+        has_country_flag = sh_raided_again
+        has_country_flag = sh_many_fronts
+    }
+    sh_relay_cost = yes
+    any_system_within_border = {
+        is_in_sensor_range_of_country = root
+        is_surveyed = { who = root status = yes }
+        has_access_fleet = root
+        has_hyper_relay = no
+        OR = {
+            is_capital_system = yes
+            any_neighbor_system = {
+                is_in_sensor_range_of_country = root
+                is_surveyed = { who = root status = yes }
+                is_within_borders_of = root
+                has_access_fleet = root
+                has_hyper_relay = yes
+            }
+        }
+    }
+}
+sh_relay_cost = {
+    sh_active = yes
+    is_nomadic = no
+    is_at_war = no
+    sh_rationing = no
+    sh_special_danger = no
+    NOT = { has_country_flag = sh_reset }
+    has_resource = { type = rare_crystals amount > 120 }
+    has_resource = { type = influence amount > 120 }
+    has_resource = { type = alloys amount > 800 }
+    has_monthly_income = { resource = alloys value > 8 }
+    has_monthly_income = { resource = energy value > 4 }
+    has_monthly_income = { resource = rare_crystals value > 0 }
+}
+sh_hold_ground = {
+    has_country_flag = sh_ground_alert
+    sh_active = yes
+    is_at_war = yes
+    is_nomadic = no
+    sh_exhausted = no
+    NOT = { has_country_flag = sh_reset }
+    has_resource = { type = energy amount > 400 }
+    has_monthly_income = { resource = energy value > 2 }
+}
+sh_fortify = {
+    OR = {
+        has_country_flag = sh_home_breached
+        has_country_flag = sh_recent_defeat
+        has_country_flag = sh_line_pattern
+        has_country_flag = sh_raided_again
+    }
+    sh_active = yes
+    is_nomadic = no
+    sh_rationing = no
+    sh_exhausted = no
+    NOR = { has_country_flag = sh_reset has_country_flag = sh_ground_alert has_country_flag = sh_relay_fund }
+    has_resource = { type = energy amount > 600 }
+    has_monthly_income = { resource = energy value > 4 }
+}
+
+# Quote prices are ours, not deductions from somebody else's stock. Only one topic.
+sh_public_price = {
+    can_buy_on_market = $GOOD$
+    market_resource_price = { resource = $GOOD$ amount = 100 trade_type = market_buy value > 0 }
+    market_resource_price = { resource = $GOOD$ amount = 100 trade_type = market_buy value < $CEILING$ }
+}
+sh_supplier_need = {
+    OR = {
+        AND = { has_country_flag = sh_seek_power sh_tight_energy = yes }
+        AND = { has_country_flag = sh_seek_food sh_tight_food = yes }
+        AND = { has_country_flag = sh_seek_goods sh_tight_consumer_goods = yes }
+    }
+}
+sh_supplier_quote = {
+    OR = {
+        AND = { has_country_flag = sh_seek_power sh_public_price = { GOOD = energy CEILING = 165 } }
+        AND = { has_country_flag = sh_seek_food sh_public_price = { GOOD = food CEILING = 165 } }
+        AND = { has_country_flag = sh_seek_goods sh_public_price = { GOOD = consumer_goods CEILING = 285 } }
+    }
+}
+sh_supplier_ready = {
+    sh_active = yes
+    is_nomadic = no
+    sh_supplier_need = yes
+    is_at_war = no
+    has_resource = { type = trade amount > 350 }
+    NOR = {
+        has_country_flag = sh_reset
+        has_country_flag = sh_report
+        has_country_flag = sh_asking
+        has_country_flag = sh_watch
+        has_country_flag = sh_quote_case
+        sh_special_danger = yes
+        sh_deficit = yes
+    }
+}
+sh_vendor = {
+    has_communications = root
+    sh_contact = yes
+    has_commercial_pact = root
+    root = {
+        has_commercial_pact = prev
+        NOT = { has_country_flag = sh_vendor_rest@prev }
+        NOT = { sh_disputed = { PEER = prev } }
+    }
+}
+# ROOT respondent. From contains the question (topic only), never the requested price.
+sh_vendor_surplus = {
+    OR = {
+        AND = {
+            from = { has_country_flag = sh_seek_power }
+            has_resource = { type = energy amount > 1100 }
+            has_monthly_income = { resource = energy value > 8 }
+        }
+        AND = {
+            from = { has_country_flag = sh_seek_food }
+            country_uses_food = yes
+            has_resource = { type = food amount > 600 }
+            has_monthly_income = { resource = food value > 5 }
+        }
+        AND = {
+            from = { has_country_flag = sh_seek_goods }
+            country_uses_consumer_goods = yes
+            has_resource = { type = consumer_goods amount > 450 }
+            has_monthly_income = { resource = consumer_goods value > 4 }
+        }
+    }
+}
+sh_clear_to_answer = {
+    exists = from
+    sh_speaker = yes
+    sh_policy_room = yes
+    is_at_war = no
+    sh_special_danger = no
+    has_communications = from
+    has_commercial_pact = from
+    NOT = { sh_sensitive_link = { PEER = from } }
+    NOT = { has_country_flag = sh_vendor_busy }
+    NOT = { has_country_flag = sh_report }
+    NOT = { has_country_flag = sh_deferred }
+    from = {
+        sh_speaker = yes
+        has_country_flag = sh_quote_to@root
+        has_communications = root
+        has_commercial_pact = root
+    }
+}
+sh_waiting_on_vendor = {
+    exists = from
+    sh_speaker = yes
+    sh_supplier_ready = yes
+    has_country_flag = sh_quote_to@from
+    has_communications = from
+    has_commercial_pact = from
+    NOT = { has_intel = { who = from intel = resource_production } }
+    NOT = { sh_disputed = { PEER = from } }
+    from = { sh_link = yes has_commercial_pact = root }
+}

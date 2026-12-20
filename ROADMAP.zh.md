@@ -1,8 +1,6 @@
 # 四海 AI 需求排期 · 2026-12-20
 
-> **M3 · study-exchange-1 仅供隔离研究。** 400 星、1× 资源，原版至 2205 年、仅四海至 2210 年，两局菜单退出均为 0。四次复核没有可行动作，新增调查与姿态切换只在离线对照中触发。跟踪到 14 笔区划排队。难度定义提示仍在，历史 Z1 异常未定因。
->
-> [实机与离线证据](experiments/exchange/README.md) · [安装和回退](experiments/exchange/INSTALL.zh.md) · [65 项需求及缺口](research/REQUIREMENTS.zh.md) · [难度范围](experiments/difficulty/README.md) · [M2 对照](experiments/accord/README.md)
+> **当前开发都在 main。** [本次改动与测试](CURRENT.zh.md) · [上次实机记录](experiments/exchange/README.md) · [65 项需求](research/REQUIREMENTS.zh.md) · [朋友试用](FRIENDS.zh.md)
 
 ## M2 之后的验收顺序
 

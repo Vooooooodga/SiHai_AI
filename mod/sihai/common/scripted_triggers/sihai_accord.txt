@@ -1,5 +1,6 @@
 # Own capacity only. A reply is voluntary, and may compete with an earlier emergency.
 sh_access_ready = {
+    NOT = { has_country_flag = sh_strategy_rest }
     sh_gate_actor = yes
     sh_free = yes
     sh_free_plan = yes
@@ -63,6 +64,7 @@ sh_access_candidate = {
             is_harming_relations_with = prev
             sh_sensitive_link = { PEER = prev }
             sh_disputed = { PEER = prev }
+            has_country_flag = sh_suspension@prev
             has_country_flag = sh_former@prev
             has_country_flag = sh_decline@prev
             has_country_flag = sh_access_backoff@prev
@@ -107,6 +109,7 @@ sh_access_live = {
     sh_access_terms = yes
     opinion = { who = from value >= 0 }
     NOR = {
+        has_country_flag = sh_suspension@from
         has_country_flag = sh_decline@from
         has_country_flag = sh_access_one@from
         has_country_flag = sh_recent_gate@from
@@ -180,6 +183,7 @@ sh_open_science_peer = {
             is_harming_relations_with = prev
             sh_sensitive_link = { PEER = prev }
             sh_disputed = { PEER = prev }
+            has_country_flag = sh_suspension@prev
             has_country_flag = sh_former@prev
             has_country_flag = sh_decline@prev
             has_country_flag = sh_access_one@prev

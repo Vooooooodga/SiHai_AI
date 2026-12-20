@@ -64,6 +64,8 @@ country_event = {
             random_list = {
                 25 = {
                     modifier = { factor = 0 sh_frontier = no }
+                    modifier = { factor = 0.7 has_country_flag = sh_outlook_bad }
+                    modifier = { factor = 1.2 has_country_flag = sh_outlook_open }
                     modifier = { factor = 1.32 has_country_flag = sh_near_ore }
                     modifier = { factor = 1.23 has_country_flag = sh_many_exits }
                     modifier = { factor = 2 sh_early = yes }
@@ -92,6 +94,8 @@ country_event = {
                     modifier = { factor = 1.6 is_difficulty > 3 has_country_flag = sh_cg_cost has_country_flag = sh_conversion has_policy_flag = economic_policy_military }
                     modifier = { factor = 1.2 has_country_flag = sh_hazard }
                     modifier = { factor = 1.35 OR = { has_country_flag = sh_raided_again has_country_flag = sh_relief_loss_seen } }
+                    modifier = { factor = 1.25 has_country_flag = sh_outlook_risk }
+                    modifier = { factor = 1.25 has_country_flag = sh_production_review }
                     modifier = { factor = 1.25 has_country_flag = sh_self_supply }
                     modifier = { factor = 1.35 has_country_flag = sh_ward_load }
                     modifier = { factor = 1.25 is_pacifist = yes }
@@ -111,6 +115,8 @@ country_event = {
                     modifier = { factor = 1.8 sh_middle = yes }
                     modifier = { factor = 1.25 has_country_flag = sh_crowded }
                     modifier = { factor = 0.85 has_country_flag = sh_self_supply }
+                    modifier = { factor = 1.25 has_country_flag = sh_outlook_good }
+                    modifier = { factor = 0.75 has_country_flag = sh_outlook_bad }
                     modifier = { factor = 1.2 has_country_flag = sh_open_trade }
                     modifier = { factor = 1.6 is_megacorp = yes }
                     modifier = { factor = 1.2 is_oligarchic_authority = yes }

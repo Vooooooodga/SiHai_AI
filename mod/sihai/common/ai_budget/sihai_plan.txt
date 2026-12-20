@@ -18,7 +18,11 @@ sihai_plan_council = {
     type = expenditure
     category = resolutions
     potential = { sh_active = yes is_nomadic = no has_country_flag = sh_plan_live has_country_flag = sh_bill_pact sh_bill_safe = yes sh_assembly = yes }
-    weight = { weight = 0.045 }
+    weight = {
+        weight = 0.045
+        modifier = { factor = 0.45 has_country_flag = sh_senate_rebuff }
+        modifier = { factor = 1.2 has_country_flag = sh_senate_support }
+    }
 }
 sihai_plan_negotiation = {
     resource = influence

@@ -1,5 +1,8 @@
 # Only the observer writes its own pair-indexed flags.
 sh_erase_assessment = {
+    remove_country_flag = sh_economy_even@$PARTY$
+    remove_country_flag = sh_science_even@$PARTY$
+    remove_country_flag = sh_verify_position@$PARTY$
     remove_country_flag = sh_read_short@$PARTY$
     remove_country_flag = sh_read_mid@$PARTY$
     remove_country_flag = sh_parity@$PARTY$
@@ -18,16 +21,22 @@ sh_date_assessment = {
 # Existing interruption hooks only. No per-day, monthly or all-country traversal.
 sh_forget_fleet_views = {
     if = {
-        limit = { has_country_flag = sh_any_assessment }
+        limit = { OR = { has_country_flag = sh_any_assessment has_country_flag = sh_position_history } }
         every_relation = {
             limit = {
                 root = {
-                    OR = { has_country_flag = sh_parity@prev has_country_flag = sh_outmatched@prev }
+                    OR = { has_country_flag = sh_parity@prev has_country_flag = sh_outmatched@prev has_country_flag = sh_economy_even@prev has_country_flag = sh_science_even@prev }
                 }
             }
-            root = { sh_erase_assessment = { PARTY = prev } }
+            root = { sh_erase_assessment = {
+    remove_country_flag = sh_economy_even@$PARTY$
+    remove_country_flag = sh_science_even@$PARTY$
+    remove_country_flag = sh_verify_position@$PARTY$ PARTY = prev } }
         }
         remove_country_flag = sh_any_assessment
     }
+    remove_country_flag = sh_position_history
+    remove_country_flag = sh_science_review
+    remove_country_flag = sh_production_review
     remove_country_flag = sh_worsening
 }

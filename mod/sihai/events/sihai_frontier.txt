@@ -1,0 +1,103 @@
+namespace = sihaiwater
+
+# An opportunity is information about our own horizon, not a statement about others' intentions.
+country_event = {
+    id = sihaiwater.160
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        sh_active = yes
+        is_difficulty > 3
+        exists = from
+        has_communications = from
+        NOT = { is_same_value = from }
+        NOT = { has_country_flag = sh_contact_seen }
+    }
+    immediate = { set_timed_country_flag = { flag = sh_contact_seen days = 540 } }
+}
+country_event = {
+    id = sihaiwater.161
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        sh_active = yes
+        is_difficulty > 1
+        NOT = { has_country_flag = sh_contact_shock_lock }
+    }
+    immediate = {
+        if = {
+            limit = { has_country_flag = sh_encounter_attack is_difficulty > 2 }
+            set_timed_country_flag = { flag = sh_encounter_repeat days = 1620 }
+        }
+        set_timed_country_flag = { flag = sh_contact_shock_lock days = 180 }
+        set_timed_country_flag = { flag = sh_encounter_attack days = 1620 }
+        # Apparent association can be mistaken. Never penalise a specific peer for it.
+        if = {
+            limit = { has_country_flag = sh_open_experience has_policy_flag = first_contact_proactive is_difficulty > 3 }
+            set_timed_country_flag = { flag = sh_protocol_regret days = 4000 }
+            log = "SIHAI FRONTIER attack after outreach"
+        }
+    }
+}
+country_event = {
+    id = sihaiwater.162
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_active = yes OR = { has_country_flag = sh_reach_check has_country_flag = sh_caution_check } }
+    immediate = {
+        if = {
+            limit = {
+                OR = {
+                    AND = { has_country_flag = sh_reach_check has_policy_flag = first_contact_proactive }
+                    AND = { has_country_flag = sh_caution_check has_policy_flag = first_contact_cautious }
+                }
+            }
+            log = "SIHAI FRONTIER protocol held"
+        }
+        else = { remove_country_flag = sh_open_experience log = "SIHAI FRONTIER protocol changed" }
+        remove_country_flag = sh_reach_check
+        remove_country_flag = sh_caution_check
+    }
+}
+
+# A station allocation is category-wide. The site is a benchmark, never an order or a claim of causation.
+planet_event = {
+    id = sihaiwater.163
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        exists = from
+        from = { has_country_flag = sh_orbit_ticket has_country_flag = sh_orbit_at@root sh_active = yes }
+    }
+    immediate = {
+        if = { limit = { sh_orbit_visible = no } from = { sh_stop_orbit = yes log = "SIHAI ORBIT view lost" } }
+        else_if = { limit = { sh_orbit_station = yes } sh_observe_orbit = yes }
+        else_if = {
+            limit = { OR = { has_orbital_station = yes has_owner = yes } }
+            from = { sh_stop_orbit = yes log = "SIHAI ORBIT occupied" }
+        }
+        else_if = {
+            limit = { from = { sh_orbit_budget = no } }
+            from = { remove_country_flag = sh_orbit_funding log = "SIHAI ORBIT suspended" }
+        }
+    }
+}
+planet_event = {
+    id = sihaiwater.164
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        exists = from
+        from = { has_country_flag = sh_orbit_ticket has_country_flag = sh_orbit_at@root sh_active = yes }
+    }
+    immediate = {
+        if = { limit = { sh_orbit_visible = no } from = { sh_stop_orbit = yes log = "SIHAI ORBIT unknown" } }
+        else_if = { limit = { sh_orbit_station = yes } sh_observe_orbit = yes }
+        else = {
+            from = {
+                sh_stop_orbit = yes
+                log = "SIHAI ORBIT not confirmed at site"
+            }
+        }
+    }
+}
