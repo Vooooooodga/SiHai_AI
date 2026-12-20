@@ -1,0 +1,6 @@
+on_yearly_pulse_country = { events = { sihaiwater.260 } }
+on_building_queued = { events = { sihaiwater.262 } }
+on_district_queued = { events = { sihaiwater.262 } }
+on_colony_destroyed = { events = { sihaiwater.262 } }
+on_colony_transfer = { events = { sihaiwater.263 } }
+on_colony_ownerless = { events = { sihaiwater.263 } }

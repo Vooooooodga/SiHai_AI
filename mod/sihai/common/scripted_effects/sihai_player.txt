@@ -1,0 +1,76 @@
+# ROOT sponsor. FROM peer. No order or AI registration on the human.
+sh_player28_notice = {
+    if = {
+        limit = {
+            sh_028_active = yes
+            exists = from
+            has_communications = from
+            has_country_flag = sh_route28_reply@from
+            from = { sh_player28 = yes has_communications = root }
+        }
+        from = {
+            create_message = {
+                type = SIHAI_ROUTE
+                localization = SIHAI_ROUTE_$OUTCOME$
+                target = root
+                days = 60
+                variable = { type = name localization = SIHAI_PEER scope = root }
+            }
+        }
+    }
+}
+# ROOT sponsor, FROM actual participant. Two checks are required and no
+# penalty for refusal, missing communications or contrary observations.
+sh_route28_record = {
+    if = {
+        limit = {
+            sh_028_active = yes
+            exists = from
+            has_communications = from
+            from = { has_communications = root }
+            has_country_flag = sh_route28_round@from
+        }
+        if = {
+            limit = { has_opinion_modifier = { who = from modifier = sihai_opinion_route_$OLD$ } }
+            remove_opinion_modifier = { who = from modifier = sihai_opinion_route_$OLD$ }
+        }
+        if = {
+            limit = { NOT = { has_opinion_modifier = { who = from modifier = sihai_opinion_route_$NEW$ } } }
+            add_opinion_modifier = { who = from modifier = sihai_opinion_route_$NEW$ }
+        }
+        log = "SIHAI ROUTE [Root.GetName] $NEW$ after two observations"
+    }
+}
+# Same single offer, lock, first move, acknowledgement and checks as .142.
+# Called while THIS is the selected counterparty and ROOT the sponsor.
+sh_route28_send = {
+    root = {
+        set_timed_country_flag = { flag = sh_pace days = 90 }
+        set_timed_country_flag = { flag = sh_access_lock days = 320 }
+        set_timed_country_flag = { flag = sh_access_out days = 295 }
+        if = {
+            limit = { sh_028_active = yes }
+            set_timed_country_flag = { flag = sh_route28_round@prev days = 295 }
+        }
+        set_timed_country_flag = { flag = sh_access_to@prev days = 295 }
+        set_timed_country_flag = { flag = sh_access_backoff@prev days = 1080 }
+        if = {
+            limit = {
+                has_commercial_pact = prev
+                NOT = { AND = { has_country_flag = sh_bill_lab has_research_agreement = prev } }
+            }
+            set_timed_country_flag = { flag = sh_access_trade days = 295 }
+            log = "SIHAI ACCORD commercial offer"
+        }
+        else = {
+            set_timed_country_flag = { flag = sh_access_science days = 295 }
+            log = "SIHAI ACCORD research offer"
+        }
+        country_event = { id = sihaiwater.146 days = 110 scopes = { from = prev } }
+    }
+    if = {
+        limit = { sh_player28 = yes }
+        country_event = { id = sihaiwater.303 days = 5 scopes = { from = root } }
+    }
+    else = { country_event = { id = sihaiwater.143 days = 5 scopes = { from = root } } }
+}

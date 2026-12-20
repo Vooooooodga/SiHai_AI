@@ -1,0 +1,123 @@
+# Country. No colony iteration in budget potentials. Recheck the balance
+# throughout the request, but do not veto it with its own action cooldown.
+sh_cap28_safe = {
+    sh_028_active = yes
+    is_difficulty > 2
+    is_regular_empire = yes
+    is_gestalt = no
+    is_wilderness_empire = no
+    country_uses_consumer_goods = yes
+    sh_project_safe = yes
+    sh_urgent_front = no
+    sh_treasury = yes
+    sh_committed_build = no
+    has_resource = { type = minerals amount >= 1100 }
+    has_resource = { type = energy amount >= 500 }
+    has_monthly_income = { resource = energy value >= 8 }
+    NOR = {
+        sh_tight_food = yes
+        has_country_flag = sh_ground_alert
+        has_country_flag = sh_military_call
+        has_country_flag = sh_settle_funding
+        has_country_flag = sh_office28_branch
+        has_country_flag = sh_process_strain
+        has_country_flag = sh_dev_live
+        has_country_flag = sh_invested
+        has_country_flag = sh_hold
+    }
+}
+# Both artisan and foundry jobs switch to food in catalytic empires.
+sh_cap28_feed = {
+    sh_metals_safe = yes
+    OR = {
+        AND = { is_catalytic_empire = yes has_monthly_income = { resource = food value >= 20 } }
+        AND = { is_catalytic_empire = no has_monthly_income = { resource = minerals value >= 15 } }
+    }
+}
+sh_cap28_factory = {
+    has_technology = tech_luxuries_1
+    has_resource = { type = rare_crystals amount >= 150 }
+    has_monthly_income = { resource = rare_crystals value >= 3 }
+    sh_cap28_feed = yes
+    has_resource = { type = alloys amount > 350 }
+    has_monthly_income = { resource = alloys value > 3 }
+    has_resource = { type = consumer_goods amount < 500 }
+    has_monthly_income = { resource = consumer_goods value < 0 }
+    NOT = { has_country_flag = sh_sup_lock }
+}
+sh_cap28_foundry = {
+    has_technology = tech_alloys_1
+    has_resource = { type = volatile_motes amount >= 150 }
+    has_monthly_income = { resource = volatile_motes value >= 3 }
+    sh_cap28_feed = yes
+    country_uses_bio_ships = no
+    has_resource = { type = consumer_goods amount > 450 }
+    has_monthly_income = { resource = consumer_goods value > 4 }
+    has_resource = { type = alloys amount < 700 }
+    has_monthly_income = { resource = alloys value < 15 }
+    OR = {
+        has_country_flag = sh_recent_defeat
+        has_country_flag = sh_line_refit
+        has_country_flag = sh_home_breached
+        has_country_flag = sh_guard
+    }
+}
+sh_cap28_lab = {
+    has_technology = tech_basic_science_lab_2
+    has_resource = { type = exotic_gases amount >= 100 }
+    has_monthly_income = { resource = exotic_gases value >= 2 }
+    has_resource = { type = consumer_goods amount > 450 }
+    has_monthly_income = { resource = consumer_goods value >= 6 }
+    has_resource = { type = alloys amount >= 700 }
+    is_researching_any_technology = yes
+    sh_knowledge_economy = yes
+    # The approved science bill already has a gas budget.
+    NOT = { AND = { has_country_flag = sh_bill_lab has_country_flag = sh_plan_live } }
+}
+# Planet. Test the real jobs. Artificer and catalytic technician are
+# display swaps with possible = { always = no } in 02_specialist_jobs.
+sh_cap28_worker = {
+    free_jobs_of_type = { job = $JOB$ include_deprioritized_jobs = yes value < 1 }
+    any_owned_pop_group = {
+        is_unemployed = yes
+        is_being_assimilated = no
+        can_work_specific_job = $JOB$
+        prev = { habitability = { who = prev value >= 0.65 } }
+    }
+}
+sh_cap28_site = {
+    is_colony = yes
+    is_owned_by = root
+    is_controlled_by = root
+    is_occupied_flag = no
+    is_special_colony_type = no
+    is_under_colonization = no
+    has_orbital_bombardment = no
+    planet_devastation < 10
+    sh_open_site = yes
+    num_unemployed >= 50
+    free_housing >= 0
+    NOR = { has_modifier = resort_colony has_modifier = slave_colony has_modifier = penal_colony }
+    OR = {
+        AND = {
+            root = { sh_cap28_factory = yes }
+            num_buildings = { type = building_factory_1 disabled = no in_construction = no value >= 1 }
+            total_workforce_with_job_tag = { tags = { consumer_goods } value > 0 }
+            sh_cap28_worker = { JOB = artisan }
+        }
+        AND = {
+            root = { sh_cap28_foundry = yes }
+            num_buildings = { type = building_foundry_1 disabled = no in_construction = no value >= 1 }
+            total_workforce_with_job_tag = { tags = { alloys } value > 0 }
+            sh_cap28_worker = { JOB = foundry }
+        }
+        AND = {
+            root = { sh_cap28_lab = yes }
+            num_buildings = { type = building_research_lab_1 disabled = no in_construction = no value >= 1 }
+            total_workforce_with_job_tag = { tags = { research } value > 0 }
+            sh_cap28_worker = { JOB = engineer }
+            sh_cap28_worker = { JOB = physicist }
+            sh_cap28_worker = { JOB = biologist }
+        }
+    }
+}

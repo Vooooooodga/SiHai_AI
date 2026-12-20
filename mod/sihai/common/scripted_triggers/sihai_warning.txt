@@ -86,3 +86,19 @@ sh_near_clash = {
         }
     }
 }
+
+# THIS is the player candidate at selection and the recipient at delivery.
+# SENDER is ROOT at selection and FROM at delivery. Only public ties qualify.
+sh_warning28_player_link = {
+    sh_player28_peer = yes
+    has_communications = $SENDER$
+    $SENDER$ = {
+        sh_028_active = yes
+        sh_speaker = yes
+        is_difficulty > 1
+        has_country_flag = sh_hit_crisis
+        has_communications = prev
+        OR = { has_defensive_pact = prev is_in_federation_with = prev }
+        NOR = { is_at_war_with = prev is_hostile = prev has_rival = prev }
+    }
+}

@@ -57,6 +57,9 @@ sh_changeable_world = {
     has_planetary_ascension_tier < 1
     free_housing >= 0
     NOR = {
+        # 0.26.0 wrote a non-owner-specific 3600-day lock. Respect the
+        # remaining time if it exists, without extending or rewriting it.
+        has_planet_flag = sh_local_rest
         has_planet_flag = sh_local_rest@root
         uses_district_set = city_world
         uses_district_set = ring_world
@@ -108,7 +111,7 @@ sh_can_specialise = {
 # THIS peer, ROOT original grantor. No hidden stock, operations or political preferences.
 sh_may_close_grant = {
     has_communications = root
-    sh_speaker = yes
+    OR = { sh_speaker = yes sh_player28_gate = yes }
     NOT = { is_same_value = root }
     NOT = { has_migration_access = root }
     NOT = { is_guaranteeing = root }
@@ -280,6 +283,7 @@ sh_hold_ground = {
 }
 sh_fortify = {
     OR = {
+        AND = { has_country_flag = sh_kin28_guard sh_028_active = yes is_at_war = no }
         sh_verified_front = yes
         has_country_flag = sh_home_breached
         has_country_flag = sh_recent_defeat
@@ -333,7 +337,7 @@ sh_supplier_ready = {
 }
 sh_vendor = {
     has_communications = root
-    sh_contact = yes
+    OR = { sh_contact = yes sh_player28_supplier = yes }
     has_commercial_pact = root
     root = {
         has_commercial_pact = prev
@@ -391,5 +395,5 @@ sh_waiting_on_vendor = {
     has_commercial_pact = from
     NOT = { has_intel = { who = from intel = resource_production } }
     NOT = { sh_disputed = { PEER = from } }
-    from = { sh_link = yes has_commercial_pact = root }
+    from = { OR = { sh_link = yes sh_player28_supplier = yes } has_commercial_pact = root }
 }

@@ -1,0 +1,181 @@
+namespace = sihaiwater
+
+# ROOT accepted the agreement. FROM proposed it. Dispatch only to the AI.
+country_event = {
+    id = sihaiwater.301
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        exists = from
+        has_communications = from
+        from = { has_communications = root }
+        OR = {
+            AND = { sh_028_active = yes from = { sh_player28_peer = yes } }
+            AND = { sh_player28_peer = yes from = { sh_028_active = yes } }
+        }
+    }
+    immediate = {
+        if = {
+            limit = { sh_028_active = yes }
+            country_event = { id = sihaiwater.302 days = 100 scopes = { from = from } }
+        }
+        else = { from = { country_event = { id = sihaiwater.302 days = 100 scopes = { from = root } } } }
+    }
+}
+country_event = {
+    id = sihaiwater.302
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_player28_invite = yes }
+    immediate = {
+        random_list = {
+            60 = {
+                modifier = { factor = 1.5 is_xenophile = yes }
+                modifier = { factor = 1.3 sh_assured = { PEER = from } }
+                modifier = { factor = 1.4 sh_rep28_reliable = { PEER = from } }
+                modifier = { factor = 0.6 is_xenophobe = yes }
+                modifier = { factor = 0.5 sh_hurt28_unresolved = { PEER = from } }
+                modifier = { factor = 0.5 sh_rep28_cautious = { PEER = from } }
+                set_timed_country_flag = { flag = sh_route28_pact@from days = 295 }
+                set_timed_country_flag = { flag = sh_route28_independent days = 295 }
+                from = { sh_route28_send = yes }
+            }
+            40 = { log = "SIHAI ROUTE agreement without offer" }
+        }
+    }
+}
+
+country_event = {
+    id = sihaiwater.303
+    title = SIHAI_ROUTE_TITLE
+    desc = SIHAI_ROUTE_TEXT
+    picture = GFX_evt_diplomatic_visit
+    is_triggered_only = yes
+    trigger = {
+        sh_player28_letter = yes
+        NOR = {
+            has_country_flag = sh_route28_quiet
+            has_country_flag = sh_route28_mail
+            has_country_flag = sh_kin28_mail_recent
+            has_country_flag = sh_trade28_mail
+        }
+    }
+    immediate = {
+        set_timed_country_flag = { flag = sh_route28_mail days = 360 }
+        log = "SIHAI ROUTE human invitation"
+    }
+    # A timeout choosing the first option cannot make a promise.
+    option = {
+        name = SIHAI_ROUTE_DECLINE
+        hidden_effect = {
+            if = {
+                limit = { sh_player28_letter = yes }
+                from = { country_event = { id = sihaiwater.153 scopes = { from = root } } }
+            }
+        }
+    }
+    option = {
+        name = SIHAI_ROUTE_AGREE
+        hidden_effect = {
+            if = {
+                limit = { sh_player28_letter = yes }
+                from = {
+                    set_timed_country_flag = { flag = sh_access_reply days = 110 }
+                    set_timed_country_flag = { flag = sh_route28_reply@root days = 295 }
+                    log = "SIHAI ROUTE human pledge received"
+                }
+            }
+        }
+    }
+    option = {
+        name = SIHAI_ROUTE_MUTE
+        hidden_effect = {
+            if = { limit = { sh_player28 = yes } set_country_flag = sh_route28_quiet }
+        }
+    }
+}
+
+# Voluntary statements. No transfer, simulated market order or inventory read.
+country_event = {
+    id = sihaiwater.304
+    title = SIHAI_TRADE_TITLE
+    desc = { text = SIHAI_TRADE_POWER trigger = { from = { has_country_flag = sh_seek_power } } }
+    desc = { text = SIHAI_TRADE_FOOD trigger = { from = { has_country_flag = sh_seek_food } } }
+    desc = { text = SIHAI_TRADE_GOODS trigger = { from = { has_country_flag = sh_seek_goods } } }
+    picture = GFX_evt_diplomatic_visit
+    is_triggered_only = yes
+    trigger = {
+        sh_player28_topic = yes
+        from = { has_country_flag = sh_quote_to@root }
+        NOR = {
+            has_country_flag = sh_route28_mail
+            has_country_flag = sh_kin28_mail_recent
+            has_country_flag = sh_trade28_mail
+            has_country_flag = sh_trade28_quiet
+        }
+    }
+    immediate = {
+        set_timed_country_flag = { flag = sh_trade28_mail days = 360 }
+        log = "SIHAI SUPPLY human inquiry"
+    }
+    option = {
+        name = SIHAI_TRADE_PRIVATE
+        hidden_effect = {
+            if = {
+                limit = { sh_player28_topic = yes from = { has_country_flag = sh_quote_to@root } }
+                from = { country_event = { id = sihaiwater.184 scopes = { from = root } } }
+            }
+        }
+    }
+    option = {
+        name = SIHAI_TRADE_YES
+        hidden_effect = {
+            if = {
+                limit = { sh_player28_topic = yes from = { has_country_flag = sh_quote_to@root } }
+                from = { country_event = { id = sihaiwater.183 scopes = { from = root } } }
+            }
+        }
+    }
+    option = {
+        name = SIHAI_TRADE_MUTE
+        hidden_effect = { if = { limit = { sh_player28 = yes } set_country_flag = sh_trade28_quiet } }
+    }
+}
+# A single optional correction of the same message, never a second source.
+country_event = {
+    id = sihaiwater.305
+    title = SIHAI_TRADE_UPDATE
+    desc = { text = SIHAI_TRADE_POWER trigger = { from = { has_country_flag = sh_seek_power } } }
+    desc = { text = SIHAI_TRADE_FOOD trigger = { from = { has_country_flag = sh_seek_food } } }
+    desc = { text = SIHAI_TRADE_GOODS trigger = { from = { has_country_flag = sh_seek_goods } } }
+    picture = GFX_evt_diplomatic_visit
+    is_triggered_only = yes
+    trigger = {
+        sh_player28_topic = yes
+        NOT = { has_country_flag = sh_trade28_quiet }
+        from = {
+            has_country_flag = sh_market_review
+            has_country_flag = sh_market_review@root
+            NOT = { has_country_flag = sh_quote_counted@root }
+        }
+    }
+    option = { name = SIHAI_TRADE_SKIP }
+    option = {
+        name = SIHAI_TRADE_KEEP
+        hidden_effect = {
+            if = {
+                limit = { sh_player28_topic = yes from = { has_country_flag = sh_market_review@root } }
+                from = { country_event = { id = sihaiwater.196 scopes = { from = root } } }
+            }
+        }
+    }
+    option = {
+        name = SIHAI_TRADE_CHANGE
+        hidden_effect = {
+            if = {
+                limit = { sh_player28_topic = yes from = { has_country_flag = sh_market_review@root } }
+                from = { country_event = { id = sihaiwater.197 scopes = { from = root } } }
+            }
+        }
+    }
+}

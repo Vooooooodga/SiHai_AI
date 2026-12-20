@@ -1,0 +1,58 @@
+# Reuse the original 45-day / same-ruler review. No second draw, extra
+# executive action, faction change or alteration of an existing agreement.
+sh_mandate28_defer = {
+    set_timed_country_flag = { flag = sh_review28_active days = 65 }
+    set_timed_country_flag = { flag = sh_review28_bloc@ruler.pop_faction days = 68 }
+    set_timed_country_flag = { flag = sh_strict_debate days = 65 }
+    set_timed_country_flag = { flag = sh_debate days = 65 }
+    set_timed_country_flag = { flag = sh_sponsor@ruler days = 68 }
+    country_event = { id = sihaiwater.126 days = 45 }
+    log = "SIHAI MANDATE [Root.GetName] faction review"
+}
+
+# Capture last year's forecast before replacing it. Either a new attack
+# under a low risk forecast or cooperation under a high risk forecast is a
+# surprise. Silence, mixed evidence and old messages do not qualify.
+sh_surprise28_check = {
+    if = {
+        limit = {
+            sh_028_active = yes
+            is_difficulty > 3
+            has_country_flag = sh_outlook_live
+            is_variable_set = sh_outlook_belief
+            NOT = { has_country_flag = sh_outlook_mixed }
+            OR = {
+                AND = {
+                    check_variable = { which = sh_outlook_belief value < 0.38 }
+                    has_country_flag = sh_sign_attack
+                    has_country_flag = sh_fresh_attack
+                    NOR = { has_country_flag = sh_sign_aid has_country_flag = sh_sign_assurance }
+                }
+                AND = {
+                    check_variable = { which = sh_outlook_belief value > 0.62 }
+                    has_country_flag = sh_sign_aid
+                    has_country_flag = sh_fresh_aid
+                    NOR = { has_country_flag = sh_sign_attack has_country_flag = sh_sign_claim }
+                }
+            }
+        }
+        if = {
+            limit = {
+                OR = {
+                    is_difficulty > 4
+                    AND = { is_difficulty > 3 has_country_flag = sh_surprise28_first }
+                }
+            }
+            # Shrink excess confidence in the inherited estimate. Do not
+            # feed the evidence into this year's likelihood calculation twice.
+            subtract_variable = { which = sh_outlook_belief value = 0.50 }
+            multiply_variable = { which = sh_outlook_belief value = 0.5 }
+            change_variable = { which = sh_outlook_belief value = 0.50 }
+            remove_country_flag = sh_surprise28_revised
+            set_timed_country_flag = { flag = sh_surprise28_revised days = 365 }
+            log = "SIHAI FORECAST [Root.GetName] reduced reliance on last year"
+        }
+        remove_country_flag = sh_surprise28_first
+        set_timed_country_flag = { flag = sh_surprise28_first days = 1100 }
+    }
+}

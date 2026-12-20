@@ -2,6 +2,8 @@
 # Only the same peer's later report on the same topic can move it further.
 sh_note_quote = {
     set_timed_country_flag = { flag = sh_quote_counted@from days = 160 }
+    # A voluntary correction counts as communication, never as delivery.
+    sh_rep28_cooperate = yes
     if = {
         limit = { is_difficulty > 3 }
         if = {

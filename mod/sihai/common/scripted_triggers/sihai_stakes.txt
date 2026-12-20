@@ -32,6 +32,17 @@ sh_contact_memory = {
         has_country_flag = sh_market_review@$PEER$
         has_country_flag = sh_quote_to@$PEER$
         sh_has_quote_memory = { PEER = $PEER$ }
+        # Each longer window contains its corresponding repeat marker.
+        AND = {
+            sh_028_active = yes
+            OR = {
+                has_country_flag = sh_route28_reply@$PEER$
+                has_country_flag = sh_route28_pact@$PEER$
+                has_country_flag = sh_warning28_direct@$PEER$
+                has_country_flag = sh_rep28_cooperation@$PEER$
+                has_country_flag = sh_rep28_gap@$PEER$
+            }
+        }
         has_country_flag = sh_vendor_follow@$PEER$
         has_country_flag = sh_granted@$PEER$
         has_country_flag = sh_route_trial@$PEER$

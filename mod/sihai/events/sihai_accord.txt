@@ -171,6 +171,7 @@ country_event = {
                 # A private intention has no observable field in the offer.
                 8 = {
                     modifier = { factor = 0 sh_tempted_by_access = no }
+                    modifier = { factor = 0.35 sh_rep28_reliable = { PEER = from } }
                     modifier = { factor = 1.45 sh_known_crowd = yes }
                     modifier = { factor = 1.4 is_xenophobe = yes }
                     modifier = { factor = 1.3 is_authoritarian = yes }
@@ -236,11 +237,15 @@ country_event = {
             if = {
                 limit = { NOT = { has_closed_borders = from } }
                 sh_access_monitor = yes
-                from = { country_event = { id = sihaiwater.152 days = 2 scopes = { from = root } } }
+                if = {
+                    limit = { from = { sh_player28 = yes } }
+                    sh_player28_notice = { OUTCOME = OPEN }
+                }
+                else = { from = { country_event = { id = sihaiwater.152 days = 2 scopes = { from = root } } } }
             }
-            else = { sh_recall_access = yes }
+            else = { sh_player28_notice = { OUTCOME = LAPSED } sh_recall_access = yes }
         }
-        else = { sh_recall_access = yes log = "SIHAI ACCORD proposal expired" }
+        else = { sh_player28_notice = { OUTCOME = LAPSED } sh_recall_access = yes log = "SIHAI ACCORD proposal expired" }
     }
 }
 country_event = {
@@ -272,6 +277,8 @@ country_event = {
             random_list = {
                 90 = {
                     modifier = { factor = 1.4 has_country_flag = sh_access_both@from }
+                    modifier = { factor = 1.35 sh_rep28_reliable = { PEER = from } }
+                    modifier = { factor = 0.65 sh_rep28_cautious = { PEER = from } }
                     modifier = { factor = 1.4 is_pacifist = yes }
                     sh_open_own_side = yes
                 }
@@ -284,6 +291,7 @@ country_event = {
                 95 = {
                     modifier = { factor = 0 NOT = { has_country_flag = sh_private_option } }
                     modifier = { factor = 0 sh_uses_one_way_route = no }
+                    modifier = { factor = 0.4 sh_rep28_reliable = { PEER = from } }
                     modifier = { factor = 0.4 has_country_flag = sh_outlook_good }
                     modifier = { factor = 1.3 has_country_flag = sh_outlook_risk }
                     modifier = { factor = 0.5 has_country_flag = sh_helped@from }
@@ -317,7 +325,7 @@ country_event = {
             else = { set_timed_country_flag = { flag = sh_access_return days = 55 } }
             country_event = { id = sihaiwater.149 days = 45 scopes = { from = from } }
         }
-        else = { sh_recall_access = yes log = "SIHAI ACCORD unassessed" }
+        else = { sh_player28_notice = { OUTCOME = LAPSED } sh_recall_access = yes log = "SIHAI ACCORD unassessed" }
     }
 }
 country_event = {
@@ -330,7 +338,7 @@ country_event = {
             limit = { sh_access_sponsor = yes NOT = { has_closed_borders = from } }
             sh_access_result = yes
         }
-        else = { log = "SIHAI ACCORD unassessed" }
+        else = { sh_player28_notice = { OUTCOME = LAPSED } log = "SIHAI ACCORD unassessed" }
         sh_recall_access = yes
     }
 }

@@ -4,7 +4,9 @@
 
 **[下载 0.26.0 朋友试玩包](https://github.com/Vooooooodga/SiHai_AI/raw/refs/heads/main/playtest/SihaiAI-playtest.zip)**　·　[安装与回退](FRIENDS.zh.md)　·　[问题反馈](playtest/FEEDBACK.txt)
 
-**[30 秒看懂原版和四海的区别](CHANGES_FOR_PLAYERS.md)**　·　包含 0.25.0、0.26.0 与开发版 0.27.2 的差别和实测范围。
+**[30 秒看懂原版和四海的区别](CHANGES_FOR_PLAYERS.md)**　·　包含各版本差别、未修改的内容和实测范围。
+
+**已启用 0.26.0 的单机旧局可以用副本试升，无需重开。** [下载 0.28.0 玩家互动预览包](https://github.com/Vooooooodga/SiHai_AI/raw/refs/heads/main/playtest/SihaiAI-0.28.0-preview.zip)可分开安装，尚未通过实机验收。请按[独立安装与回退](UPDATING.zh.md)操作。以下三步只适用于 0.26.0 试玩包。
 
 ## 这个 Mod 改了什么？
 
@@ -17,7 +19,7 @@
 - **战争与配装**　反复遭受损失并看清敌舰装备后，AI 可以调整自动设计使用的武器或防御偏好。情报不足时，它也可能保持原样。
 - **难度调整（测试中）**　难度会影响记忆和复核方式。本版还尝试取消常规难度带来的数值加成，实际效果尚未逐档确认。
 
-这些选择取决于局势，并非每局都会出现。玩家不用操作额外面板。
+这些选择取决于局势，并非每局都会出现。玩家不用操作额外面板。0.25.0 和 0.26.0 没有四海专属提示。0.28.0 预览版可以收到通行提议、物资询问、同胞交涉、盟友预警和战后记录。玩家的答复和实际通行情况会影响电脑帝国的判断。升级后第一次月度检查应收到“四海 AI · 版本更新”。均待实机确认。
 
 ## 三步安装
 
@@ -48,8 +50,8 @@
 
 只维护 `main`。游戏读取 [mod/](mod/) 下的[事件](mod/sihai/events/)、[触发条件](mod/sihai/common/scripted_triggers/)、[执行效果](mod/sihai/common/scripted_effects/)及经济和预算定义。`lab/` 和 `experiments/` 保留历史记录和旧工具，游戏不会加载。
 
-[65 项需求与 147 份脚本对照](research/IMPLEMENTATION.zh.md) · [本次改动清单](CURRENT.zh.md) · [600 星实机记录](research/LIVE-M4.zh.md) · [400 星实机记录](experiments/exchange/README.md) · [需求与未完成项](research/REQUIREMENTS.zh.md) · [开发目标](GOAL.zh.md) · [提交历史](https://github.com/Vooooooodga/SiHai_AI/commits/main/)
+[65 项需求与 190 份脚本对照](research/IMPLEMENTATION.zh.md) · [本次改动清单](CURRENT.zh.md) · [600 星实机记录](research/LIVE-M4.zh.md) · [400 星实机记录](experiments/exchange/README.md) · [需求与未完成项](research/REQUIREMENTS.zh.md) · [开发目标](GOAL.zh.md) · [提交历史](https://github.com/Vooooooodga/SiHai_AI/commits/main/)
 
-[开发版 0.27.2](research/DEVELOPMENT-0272.zh.md) 会在改变星球定位后复查当地岗位和全国收支，让结果影响下一次选择。另含[情报调查与造舰](research/INTELLIGENCE-0271.zh.md)、[开局通知、局势判断、战争学说和联邦协防](research/INTEGRATION-027.zh.md)。这些改动还没有经过实机验证，未加入上方的朋友试玩包。
+[开发版 0.28.0](research/INTEGRATION-028.zh.md) 追加派系复议、议程、信用、企业投入、扩张、设施升级、战后改装取舍、按对手区分的 12 年战争记录、不同原因的积怨和玩家外交。旧版 [0.27.2](research/DEVELOPMENT-0272.zh.md) 会在改变星球定位后复查当地岗位和全国收支，让结果影响下一次选择。另含[情报调查与造舰](research/INTELLIGENCE-0271.zh.md)、[开局通知、局势判断、战争学说和联邦协防](research/INTEGRATION-027.zh.md)。这些改动还没有经过实机验证，未加入上方的朋友试玩包。
 
 </details>

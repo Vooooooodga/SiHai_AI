@@ -1,0 +1,111 @@
+# Country ROOT at the domestic review. Use only the non-biological cost schedule.
+sh_settle_room = {
+    sh_028_active = yes
+    is_difficulty > 1
+    is_country_type = default
+    is_nomadic = no
+    is_at_war = no
+    country_uses_bio_ships = no
+    has_country_flag = sh_plan_live
+    OR = { has_country_flag = sh_bill_site has_country_flag = sh_bill_lab }
+    sh_orbit_room = yes
+    NOR = {
+        has_country_flag = sh_orbit_funding
+        has_country_flag = sh_cap28_factory_window
+        has_country_flag = sh_cap28_foundry_window
+        has_country_flag = sh_cap28_lab_window
+        has_country_flag = sh_border_risk
+        has_country_flag = sh_alert_unknown
+        has_country_flag = sh_loss
+    }
+    has_resource = { type = energy amount > 600 }
+    has_monthly_income = { resource = energy value > 3 }
+    has_resource = { type = alloys amount > 450 }
+    has_monthly_income = { resource = alloys value > 6 }
+}
+sh_settle_colony_cost = {
+    ai_colonize_plans > 0
+    has_technology = tech_colonization_1
+    is_infernal_empire = no
+    NOT = { has_origin = origin_tree_of_life }
+    OR = {
+        is_gestalt = yes
+        AND = {
+            has_resource = { type = consumer_goods amount > 400 }
+            has_monthly_income = { resource = consumer_goods value > 0 }
+        }
+    }
+    OR = {
+        AND = { is_robot_empire = yes has_resource = { type = energy amount > 900 } }
+        AND = {
+            is_lithoid_empire = yes
+            has_resource = { type = minerals amount > 600 }
+            has_monthly_income = { resource = minerals value > 5 }
+        }
+        AND = {
+            is_robot_empire = no
+            is_lithoid_empire = no
+            has_resource = { type = food amount > 500 }
+            has_monthly_income = { resource = food value > 0 }
+        }
+    }
+}
+sh_settle_outpost_cost = {
+    has_ai_expansion_plan = yes
+    has_resource = { type = influence amount > 125 }
+    has_monthly_income = { resource = influence value > 0 }
+}
+sh_settle_habitat_cost = {
+    has_technology = tech_habitat_1
+    OR = { is_void_dweller_empire = yes AND = { sh_early = no ai_colonize_plans <= 0 } }
+    has_resource = { type = alloys amount > 2200 }
+    has_resource = { type = influence amount > 250 }
+    has_monthly_income = { resource = alloys value > 18 }
+    has_monthly_income = { resource = influence value > 0 }
+}
+# Existing Science Nexus stages only. No greenfield project or restored ruin.
+sh_settle_nexus_cost = {
+    sh_large_project = yes
+    has_technology = tech_science_nexus
+    used_naval_capacity_percent > 0.8
+    has_resource = { type = alloys amount > 17000 }
+    has_resource = { type = unity amount > 6000 }
+    has_monthly_income = { resource = unity value > 0 }
+}
+sh_settle_nexus = {
+    OR = {
+        is_megastructure_type = think_tank_0
+        is_megastructure_type = think_tank_1
+        is_megastructure_type = think_tank_2
+    }
+}
+sh_settle_builder = {
+    any_owned_fleet = {
+        is_ship_class = shipclass_constructor
+        is_disabled = no
+        is_in_combat = no
+        NOR = {
+            is_constructing = starbase
+            is_constructing = megastructure
+            is_constructing = mining_station
+            is_constructing = research_station
+            is_constructing = observation_post
+        }
+    }
+}
+# An adjacent surveyed opening is a witness, not necessarily the AI's chosen destination.
+sh_settle_opening = {
+    any_owned_starbase = {
+        is_controlled_by = root
+        exists = solar_system
+        solar_system = {
+            is_within_borders_of = root
+            any_neighbor_system = {
+                is_in_sensor_range_of_country = root
+                is_surveyed = { who = root status = yes }
+                has_owner = no
+                has_access_fleet = root
+            }
+        }
+    }
+}

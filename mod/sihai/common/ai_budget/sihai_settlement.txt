@@ -1,0 +1,79 @@
+# Small relative shares only. Vanilla 04_influence_budget uses stations for expansion.
+sh_settle_colony_alloys = {
+    resource = alloys
+    type = expenditure
+    category = colonies
+    potential = {
+        has_country_flag = sh_settle_funding
+        has_country_flag = sh_settle_colony
+        sh_028_active = yes
+        sh_settle_room = yes
+        sh_settle_colony_cost = yes
+    }
+    weight = { weight = 0.09 }
+}
+sh_settle_outpost_alloys = {
+    resource = alloys
+    type = expenditure
+    category = starbases
+    potential = {
+        has_country_flag = sh_settle_funding
+        has_country_flag = sh_settle_outpost
+        sh_028_active = yes
+        sh_settle_room = yes
+        sh_settle_outpost_cost = yes
+    }
+    weight = { weight = 0.05 }
+}
+sh_settle_outpost_influence = {
+    resource = influence
+    type = expenditure
+    category = stations
+    potential = {
+        has_country_flag = sh_settle_funding
+        has_country_flag = sh_settle_outpost
+        sh_028_active = yes
+        sh_settle_room = yes
+        sh_settle_outpost_cost = yes
+    }
+    weight = { weight = 0.08 }
+}
+sh_settle_habitat_alloys = {
+    resource = alloys
+    type = expenditure
+    category = megastructures_habitat
+    potential = {
+        has_country_flag = sh_settle_funding
+        has_country_flag = sh_settle_habitat
+        sh_028_active = yes
+        sh_settle_room = yes
+        sh_settle_habitat_cost = yes
+    }
+    weight = { weight = 0.055 }
+}
+sh_settle_habitat_influence = {
+    resource = influence
+    type = expenditure
+    category = megastructures_habitat
+    potential = {
+        has_country_flag = sh_settle_funding
+        has_country_flag = sh_settle_habitat
+        sh_028_active = yes
+        sh_settle_room = yes
+        sh_settle_habitat_cost = yes
+    }
+    weight = { weight = 0.06 }
+}
+sh_settle_nexus_alloys = {
+    resource = alloys
+    type = expenditure
+    category = megastructures
+    potential = {
+        has_country_flag = sh_settle_funding
+        has_country_flag = sh_settle_nexus
+        sh_028_active = yes
+        sh_settle_room = yes
+        sh_settle_nexus_cost = yes
+    }
+    weight = { weight = 0.09 }
+}

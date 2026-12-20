@@ -1,0 +1,148 @@
+namespace = sihaiwater
+
+# Remember one own hull loss. No estimates of opposing fleets or casualty counts.
+country_event = {
+    id = sihaiwater.280
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        NOR = { has_country_flag = sh_refit28_loss has_country_flag = sh_refit28_lock }
+        sh_028_active = yes
+        is_difficulty > 2
+        is_at_war = yes
+        is_nomadic = no
+        is_subject = no
+        exists = from
+        is_at_war_with = from
+        exists = fromfrom
+        fromfrom = { sh_refit28_hull = yes is_owned_by = root is_controlled_by = root }
+    }
+    immediate = { set_timed_country_flag = { flag = sh_refit28_loss days = 720 } }
+}
+# Allow a full annual civilian review after peace. .128 supplies sh_after_war.
+country_event = {
+    id = sihaiwater.281
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        has_country_flag = sh_refit28_loss
+        sh_028_active = yes
+        NOT = { has_country_flag = sh_refit28_lock }
+    }
+    immediate = { country_event = { id = sihaiwater.286 days = 1 } }
+}
+# Let all war-exit handlers finish. Keep the loss for a later exit if still fighting.
+country_event = {
+    id = sihaiwater.286
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        has_country_flag = sh_refit28_loss
+        sh_028_active = yes
+        is_at_war = no
+        has_country_flag = sh_after_war
+        NOT = { has_country_flag = sh_refit28_lock }
+    }
+    immediate = {
+        remove_country_flag = sh_refit28_loss
+        set_timed_country_flag = { flag = sh_refit28_lock days = 560 }
+        set_timed_country_flag = { flag = sh_refit28_due days = 405 }
+        country_event = { id = sihaiwater.282 days = 389 }
+    }
+}
+country_event = {
+    id = sihaiwater.282
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { has_country_flag = sh_refit28_due sh_028_active = yes }
+    immediate = {
+        remove_country_flag = sh_refit28_due
+        if = {
+            limit = {
+                sh_refit28_room = yes
+                sh_executive_room = yes
+                NOT = { has_country_flag = sh_access_lock }
+                sh_yard_alternative = yes
+                sh_refit28_ordered = no
+            }
+            if = {
+                limit = { sh_refit28_available = yes }
+                set_timed_country_flag = { flag = sh_refit28_candidate days = 1 }
+            }
+            random_list = {
+                42 = {
+                    modifier = { factor = 0 NOT = { has_country_flag = sh_refit28_candidate } }
+                    modifier = { factor = 2 used_naval_capacity_percent >= 0.8 }
+                    modifier = { factor = 0.6 used_naval_capacity_percent < 0.5 }
+                    set_timed_country_flag = { flag = sh_refit28_upgrade days = 90 }
+                    set_timed_country_flag = { flag = sh_pace days = 90 }
+                    log = "SIHAI REFIT postwar upgrade priority"
+                }
+                38 = {
+                    modifier = { factor = 0 sh_refit28_replace = no }
+                    modifier = { factor = 2 used_naval_capacity_percent < 0.5 }
+                    modifier = { factor = 1.3 is_militarist = yes }
+                    modifier = { factor = 0.6 is_pacifist = yes }
+                    set_timed_country_flag = { flag = sh_refit28_build days = 90 }
+                    set_timed_country_flag = { flag = sh_pace days = 90 }
+                    log = "SIHAI REFIT postwar replacement priority"
+                }
+                30 = { log = "SIHAI REFIT retain civilian priority" }
+            }
+            remove_country_flag = sh_refit28_candidate
+        }
+        else = { log = "SIHAI REFIT postwar review deferred" }
+    }
+}
+ship_event = {
+    id = sihaiwater.283
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        exists = owner
+        owner = {
+            OR = { has_country_flag = sh_refit28_due has_country_flag = sh_refit28_build }
+            NOT = { has_country_flag = sh_refit28_launch }
+            sh_028_active = yes
+            is_at_war = no
+        }
+        is_controlled_by = owner
+        sh_refit28_hull = yes
+    }
+    immediate = {
+        owner = {
+            set_timed_country_flag = { flag = sh_refit28_launch days = 410 }
+            remove_country_flag = sh_refit28_build
+            log = "SIHAI REFIT postwar hull launched"
+        }
+    }
+}
+ship_event = {
+    id = sihaiwater.284
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        exists = owner
+        owner = { has_country_flag = sh_refit28_upgrade sh_028_active = yes is_at_war = no }
+        is_controlled_by = owner
+        sh_refit28_hull = yes
+    }
+    immediate = {
+        owner = {
+            remove_country_flag = sh_refit28_upgrade
+            log = "SIHAI REFIT upgraded hull observed"
+        }
+    }
+}
+country_event = {
+    id = sihaiwater.285
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { has_country_flag = sh_refit28_lock sh_028_active = yes }
+    immediate = {
+        remove_country_flag = sh_refit28_due
+        remove_country_flag = sh_refit28_build
+        remove_country_flag = sh_refit28_upgrade
+        remove_country_flag = sh_refit28_launch
+    }
+}

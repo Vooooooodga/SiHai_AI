@@ -1,0 +1,6 @@
+# Country scope, guarded by the old or current owner's event trigger.
+sh_cap28_close = {
+    remove_country_flag = sh_cap28_factory_window
+    remove_country_flag = sh_cap28_foundry_window
+    remove_country_flag = sh_cap28_lab_window
+}

@@ -1,0 +1,117 @@
+namespace = sihaiwater
+
+# Separate the review from the annual cabinet session. No colony scan
+# unless an input-financed, technology-qualified option is still needed.
+country_event = {
+    id = sihaiwater.260
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        sh_028_active = yes
+        is_difficulty > 2
+        is_regular_empire = yes
+        is_nomadic = no
+        country_uses_consumer_goods = yes
+        OR = {
+            has_technology = tech_alloys_1
+            has_technology = tech_luxuries_1
+            has_technology = tech_basic_science_lab_2
+        }
+    }
+    immediate = { country_event = { id = sihaiwater.261 days = 175 } }
+}
+
+country_event = {
+    id = sihaiwater.261
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        sh_cap28_safe = yes
+        sh_processing_country = yes
+        sh_project_open = yes
+        OR = { sh_cap28_factory = yes sh_cap28_foundry = yes sh_cap28_lab = yes }
+        num_unemployed >= 50
+    }
+    immediate = {
+        random_owned_colony = {
+            limit = { exists = planet planet = { sh_cap28_site = yes } }
+            weights = {
+                base = 1
+                modifier = { factor = 1.5 planet = { num_unemployed >= 150 } }
+                modifier = {
+                    factor = 1.4
+                    planet = {
+                        OR = {
+                            AND = { has_designation = col_factory root = { sh_cap28_factory = yes } }
+                            AND = { has_designation = col_foundry root = { sh_cap28_foundry = yes } }
+                            AND = { has_designation = col_research root = { sh_cap28_lab = yes } sh_science_people = yes }
+                        }
+                    }
+                }
+            }
+            set_timed_carrier_flag = { flag = sh_cap28_site@root days = 90 }
+            # Mutually exclusive by consumer goods income and alloy reserves.
+            root = {
+                sh_strategy_spend = yes
+                if = {
+                    limit = { sh_cap28_factory = yes }
+                    set_timed_country_flag = { flag = sh_cap28_factory_window days = 90 }
+                    log = "SIHAI CAPACITY [Root.GetName] factory crystal budget request"
+                }
+                else_if = {
+                    limit = { sh_cap28_foundry = yes }
+                    set_timed_country_flag = { flag = sh_cap28_foundry_window days = 90 }
+                    log = "SIHAI CAPACITY [Root.GetName] foundry mote budget request"
+                }
+                else = {
+                    set_timed_country_flag = { flag = sh_cap28_lab_window days = 90 }
+                    log = "SIHAI CAPACITY [Root.GetName] lab gas budget request"
+                }
+            }
+            planet = { log = "SIHAI CAPACITY [Root.GetName] candidate [This.GetName]" }
+        }
+    }
+}
+
+# One local queue change closes the request, even when vanilla chose
+# something else. A matching construction is not evidence of causality.
+carrier_event = {
+    id = sihaiwater.262
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        exists = owner
+        has_carrier_flag = sh_cap28_site@owner
+        owner = { sh_028_active = yes }
+    }
+    immediate = {
+        if = {
+            limit = {
+                OR = {
+                    AND = { owner = { has_country_flag = sh_cap28_factory_window } has_building_construction = building_factory_2 }
+                    AND = { owner = { has_country_flag = sh_cap28_foundry_window } has_building_construction = building_foundry_2 }
+                    AND = { owner = { has_country_flag = sh_cap28_lab_window } has_building_construction = building_research_lab_2 }
+                }
+            }
+            log = "SIHAI CAPACITY [Owner.GetName] matching tier two construction visible [Root.GetName]"
+        }
+        else = { log = "SIHAI CAPACITY [Owner.GetName] site closed without matching construction confirmed" }
+        remove_carrier_flag = sh_cap28_site@owner
+        owner = { sh_cap28_close = yes }
+    }
+}
+
+carrier_event = {
+    id = sihaiwater.263
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        exists = fromfrom
+        has_carrier_flag = sh_cap28_site@fromfrom
+        fromfrom = { sh_028_active = yes }
+    }
+    immediate = {
+        remove_carrier_flag = sh_cap28_site@fromfrom
+        fromfrom = { sh_cap28_close = yes }
+    }
+}

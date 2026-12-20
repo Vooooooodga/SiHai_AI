@@ -1,0 +1,58 @@
+namespace = sihaiwater
+
+# Two bounded snapshots. A new launch or construction can predate our budget.
+country_event = {
+    id = sihaiwater.240
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { has_country_flag = sh_settle_funding sh_028_active = yes }
+    immediate = {
+        sh_settle_readback = yes
+        if = {
+            limit = {
+                has_country_flag = sh_settle_funding
+                OR = {
+                    sh_settle_room = no
+                    AND = { has_country_flag = sh_settle_habitat ai_should_build_habitats = no }
+                    AND = { has_country_flag = sh_settle_outpost sh_settle_opening = no }
+                }
+            }
+            remove_country_flag = sh_settle_funding
+            log = "SIHAI SETTLE suspended"
+        }
+    }
+}
+country_event = {
+    id = sihaiwater.241
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { has_country_flag = sh_settle_lock sh_028_active = yes }
+    immediate = {
+        sh_settle_readback = yes
+        if = { limit = { has_country_flag = sh_settle_colony } sh_settle_unresolved = { ROUTE = colony } }
+        else_if = { limit = { has_country_flag = sh_settle_outpost } sh_settle_unresolved = { ROUTE = outpost } }
+        else_if = { limit = { has_country_flag = sh_settle_habitat } sh_settle_unresolved = { ROUTE = habitat } }
+        else_if = { limit = { has_country_flag = sh_settle_nexus } sh_settle_unresolved = { ROUTE = nexus } }
+    }
+}
+ship_event = {
+    id = sihaiwater.242
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        is_ship_class = shipclass_colonizer
+        exists = owner
+        owner = { has_country_flag = sh_settle_colony sh_028_active = yes }
+    }
+    immediate = { owner = { sh_settle_seen = { ROUTE = colony } } }
+}
+ship_event = {
+    id = sihaiwater.243
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        exists = owner
+        owner = { has_country_flag = sh_settle_outpost sh_028_active = yes }
+    }
+    immediate = { owner = { sh_settle_seen = { ROUTE = outpost } } }
+}

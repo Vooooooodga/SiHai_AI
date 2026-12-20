@@ -1,0 +1,22 @@
+# Read the observer's own record. PEER is FROM in a reply or PREV inside ROOT
+# while selecting a relation. This never grants eligibility for an action.
+sh_rep28_reliable = {
+    sh_028_active = yes
+    is_difficulty > 3
+    has_country_flag = sh_rep28_cooperation@$PEER$
+    has_country_flag = sh_rep28_repeat@$PEER$
+    NOR = {
+        has_country_flag = sh_rep28_gap@$PEER$
+        sh_sensitive_link = { PEER = $PEER$ }
+        sh_disputed = { PEER = $PEER$ }
+    }
+}
+sh_rep28_cautious = {
+    sh_028_active = yes
+    is_difficulty > 3
+    has_country_flag = sh_rep28_gap@$PEER$
+}
+sh_rep28_repeated_gap = {
+    sh_rep28_cautious = { PEER = $PEER$ }
+    has_country_flag = sh_rep28_second_gap@$PEER$
+}

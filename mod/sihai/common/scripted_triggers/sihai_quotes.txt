@@ -29,6 +29,7 @@ sh_can_wait_for_supply = {
 sh_wait_for_quote = {
     # The highest tiers can afford to wait for confirmation only with stock on hand.
     OR = {
+        AND = { sh_rep28_cautious = { PEER = from } sh_can_wait_for_supply = yes }
         AND = { is_difficulty > 3 has_country_flag = sh_two_late@from }
         AND = {
             is_difficulty > 4
@@ -76,5 +77,5 @@ sh_receive_quote_update = {
     has_communications = from
     has_commercial_pact = from
     NOT = { sh_disputed = { PEER = from } }
-    from = { sh_link = yes has_commercial_pact = root }
+    from = { OR = { sh_link = yes sh_player28_supplier = yes } has_commercial_pact = root }
 }

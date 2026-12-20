@@ -22,7 +22,7 @@ sh_sensitive_link = {
 # ROOT = observer, THIS = possible neighbour. A supplier declining an inquiry is never a threat signal.
 sh_pressure = {
     has_communications = root
-    sh_active = yes
+    OR = { sh_active = yes AND = { sh_player28 = yes root = { sh_028_active = yes } } }
     NOT = { is_same_value = root }
     root = {
         has_communications = prev
@@ -106,7 +106,10 @@ sh_watch_target = {
     has_country_flag = sh_watch
     exists = prev.target
     OR = { sh_dispatch_room = yes prev = { exists = leader } }
-    prev.target = { sh_active = yes }
+    OR = {
+        prev.target = { sh_active = yes }
+        AND = { sh_028_active = yes prev.target = { sh_player28 = yes } }
+    }
     has_country_flag = sh_case@prev.target
     has_communications = prev.target
     is_neighbor_of = prev.target

@@ -1,0 +1,171 @@
+namespace = sihaiwater
+
+# ROOT observer, FROM known peer. The native opinion is read once per pair.
+country_event = {
+    id = sihaiwater.237
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        sh_028_active = yes
+        exists = from
+        has_communications = from
+        from = { is_country_type = default }
+        NOT = { is_same_value = from }
+    }
+    immediate = {
+        if = {
+            limit = { sh_kin28_report = { PEER = from } }
+            set_country_flag = sh_kin28_reported@from
+            sh_kin28_note = { PEER = from CAUSE = purge YEARS = 20 SERIOUS = yes }
+        }
+        if = {
+            limit = { has_intel = { who = from intel = intel_economy_colonies_full } }
+            from = {
+                random_owned_colony = {
+                    limit = { exists = planet planet = { sh_kin28_site = { HOLDER = from OBSERVER = root } } }
+                    planet = {
+                        if = {
+                            limit = { sh_kin28_abuse = { HOLDER = from OBSERVER = root } }
+                            sh_kin28_record_site = { HOLDER = from OBSERVER = root }
+                            if = {
+                                limit = {
+                                    root = { sh_speaker = yes is_at_war = no }
+                                    owner = {
+                                        is_ai = no
+                                        is_homicidal = no
+                                        is_at_war = no
+                                        NOR = {
+                                            has_valid_civic = civic_inwards_perfection
+                                            has_country_flag = sh_kin28_quiet
+                                            has_country_flag = sh_trade28_mail
+                                            has_country_flag = sh_route28_mail
+                                            has_country_flag = sh_kin28_mail
+                                            has_country_flag = sh_kin28_contact@root
+                                        }
+                                    }
+                                }
+                                owner = {
+                                    set_timed_country_flag = { flag = sh_kin28_mail years = 5 }
+                                    set_timed_country_flag = { flag = sh_kin28_mail_recent days = 360 }
+                                    set_timed_country_flag = { flag = sh_kin28_contact@root years = 15 }
+                                    country_event = { id = sihaiwater.238 scopes = { from = root fromfrom = prev } }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+# Human recipient, FROM the AI sender, FROMFROM the observed planet.
+# This never changes rights or assigns an envoy. Silence affects only these letters.
+country_event = {
+    id = sihaiwater.238
+    title = SIHAI_KIN_TITLE
+    desc = SIHAI_KIN_TEXT
+    picture = GFX_evt_diplomatic_visit
+    is_triggered_only = yes
+    trigger = {
+        is_multiplayer = no
+        is_ai = no
+        is_country_type = default
+        exists = from
+        exists = fromfrom
+        from = { sh_028_active = yes sh_speaker = yes has_communications = root }
+        fromfrom = { is_owned_by = root }
+        NOT = { has_country_flag = sh_kin28_quiet }
+    }
+    immediate = { log = "SIHAI KIN letter requested" }
+    option = {
+        name = SIHAI_KIN_DECLINE
+        hidden_effect = { log = "SIHAI KIN no pledge" }
+    }
+    option = {
+        name = SIHAI_KIN_PROMISE
+        hidden_effect = {
+            country_event = { id = sihaiwater.239 days = 360 scopes = { from = from fromfrom = fromfrom } }
+            log = "SIHAI KIN review promised"
+        }
+    }
+    option = {
+        name = SIHAI_KIN_MUTE
+        hidden_effect = {
+            set_country_flag = sh_kin28_quiet
+            log = "SIHAI KIN letters muted"
+        }
+    }
+}
+
+# One review of the same planet, on the same human country. Missing people,
+# lost access, combat, occupation or stale intel do not establish compliance.
+country_event = {
+    id = sihaiwater.239
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        is_multiplayer = no
+        is_ai = no
+        is_country_type = default
+        exists = from
+        from = { sh_028_active = yes has_communications = root }
+        has_communications = from
+    }
+    immediate = {
+        if = {
+            limit = {
+                exists = fromfrom
+                NOT = { is_at_war_with = from }
+                from = { has_intel = { who = root intel = intel_economy_colonies_full } }
+                fromfrom = { sh_kin28_site = { HOLDER = root OBSERVER = from } }
+            }
+            if = {
+                limit = { fromfrom = { sh_kin28_abuse = { HOLDER = root OBSERVER = from } } }
+                fromfrom = { sh_kin28_record_site = { HOLDER = root OBSERVER = from } }
+                from = {
+                    set_timed_country_flag = { flag = sh_kin28_broken@root years = 10 }
+                    # Join the existing, capped home budget. A broken pledge
+                    # alone does not identify a military threat or order a base.
+                    if = {
+                        limit = {
+                            is_at_war = no
+                            is_neighbor_of = root
+                            OR = { has_rival = root is_hostile = root }
+                            NOR = {
+                                has_truce = root
+                                has_defensive_pact = root
+                                has_non_aggression_pact = root
+                                is_in_federation_with = root
+                            }
+                        }
+                        set_timed_country_flag = { flag = sh_kin28_guard days = 720 }
+                        log = "SIHAI KIN hostile neighbour reserve considered"
+                    }
+                }
+                sh_kin28_notice = { RESULT = BROKEN }
+            }
+            else_if = {
+                limit = {
+                    fromfrom = {
+                        any_owned_pop_group = {
+                            sh_kin28_people = { HOLDER = root OBSERVER = from }
+                            is_enslaved = no
+                            is_being_purged = no
+                        }
+                        NOT = {
+                            any_owned_pop_group = {
+                                sh_kin28_people = { HOLDER = root OBSERVER = from }
+                                is_being_purged = yes
+                            }
+                        }
+                    }
+                }
+                from = { sh_hurt28_ease = { PEER = root } }
+                sh_kin28_notice = { RESULT = CLEAR }
+            }
+            else = { sh_kin28_notice = { RESULT = UNKNOWN } }
+        }
+        else = { sh_kin28_notice = { RESULT = UNKNOWN } }
+    }
+}

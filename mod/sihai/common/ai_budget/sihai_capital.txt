@@ -1,0 +1,16 @@
+# 4.6.2 defines planet_branch_offices as a child of planets. Only its
+# parent is budgetable (04_influence_budget). This share is not earmarked.
+sh_office28_planets = {
+    resource = influence
+    type = expenditure
+    category = planets
+    potential = {
+        sh_office28_invest = yes
+        sh_office28_market = yes
+    }
+    weight = {
+        weight = 0.12
+        modifier = { factor = 0.5 has_resource = { type = influence amount < 200 } }
+        modifier = { factor = 1.35 has_resource = { type = influence amount > 500 } }
+    }
+}

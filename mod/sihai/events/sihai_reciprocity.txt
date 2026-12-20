@@ -17,6 +17,12 @@ country_event = {
                 random_list = {
                     42 = {
                         modifier = { factor = 1.6 has_country_flag = sh_repeat_gap@from }
+                        # Cover a longer interval without counting the same two openings twice.
+                        modifier = {
+                            factor = 1.4
+                            sh_rep28_repeated_gap = { PEER = from }
+                            NOT = { has_country_flag = sh_repeat_gap@from }
+                        }
                         modifier = { factor = 1.35 has_country_flag = sh_outlook_bad }
                         modifier = { factor = 1.25 is_xenophobe = yes }
                         modifier = { factor = 0.55 has_country_flag = sh_helped@from }

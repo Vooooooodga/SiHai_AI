@@ -1,0 +1,23 @@
+# Optional category shares for the secondary cost of tier-two upgrades.
+# Vanilla retains its mineral budget, priorities, eligibility and queues.
+sh_cap28_crystals = {
+    resource = rare_crystals
+    type = expenditure
+    category = planets
+    potential = { has_country_flag = sh_cap28_factory_window sh_cap28_safe = yes sh_cap28_factory = yes }
+    weight = { weight = 0.06 }
+}
+sh_cap28_motes = {
+    resource = volatile_motes
+    type = expenditure
+    category = planets
+    potential = { has_country_flag = sh_cap28_foundry_window sh_cap28_safe = yes sh_cap28_foundry = yes }
+    weight = { weight = 0.06 }
+}
+sh_cap28_gas = {
+    resource = exotic_gases
+    type = expenditure
+    category = planets
+    potential = { has_country_flag = sh_cap28_lab_window sh_cap28_safe = yes sh_cap28_lab = yes }
+    weight = { weight = 0.06 }
+}

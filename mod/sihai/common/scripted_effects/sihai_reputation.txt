@@ -1,0 +1,58 @@
+# ROOT is the observer, FROM the direct counterpart. Only one completed
+# observation per access negotiation (.149) or supply update (.196 OR .197).
+# No credit for the original promise, the original quote, or a third party.
+sh_rep28_cooperate = {
+    if = {
+        limit = {
+            sh_028_active = yes
+            is_difficulty > 3
+            NOT = { has_country_flag = sh_rep28_gap@from }
+        }
+        if = {
+            limit = { has_country_flag = sh_rep28_cooperation@from }
+            remove_country_flag = sh_rep28_repeat@from
+            set_timed_country_flag = { flag = sh_rep28_repeat@from days = 1800 }
+            log = "SIHAI REPUTATION repeated cooperation"
+        }
+        remove_country_flag = sh_rep28_cooperation@from
+        set_timed_country_flag = { flag = sh_rep28_cooperation@from days = 2520 }
+    }
+}
+sh_rep28_clear_credit = {
+    remove_country_flag = sh_rep28_cooperation@$PEER$
+    remove_country_flag = sh_rep28_repeat@$PEER$
+}
+# Called only after the sponsor actually opened and saw closed borders twice.
+# The longer window covers pair backoff and a later independent negotiation.
+sh_rep28_unreturned = {
+    if = {
+        limit = { sh_028_active = yes is_difficulty > 3 }
+        sh_rep28_clear_credit = { PEER = from }
+        if = {
+            limit = { has_country_flag = sh_rep28_gap@from }
+            remove_country_flag = sh_rep28_second_gap@from
+            set_timed_country_flag = { flag = sh_rep28_second_gap@from days = 2160 }
+            log = "SIHAI REPUTATION repeated unilateral access"
+        }
+        remove_country_flag = sh_rep28_gap@from
+        set_timed_country_flag = { flag = sh_rep28_gap@from days = 3600 }
+    }
+}
+# Either a late return or a new mutual outcome repairs one step.
+# A quote never repairs access.
+sh_rep28_repair = {
+    if = {
+        limit = { sh_rep28_cautious = { PEER = from } }
+        if = {
+            limit = { has_country_flag = sh_rep28_second_gap@from }
+            remove_country_flag = sh_rep28_second_gap@from
+            remove_country_flag = sh_rep28_gap@from
+            set_timed_country_flag = { flag = sh_rep28_gap@from days = 1440 }
+            log = "SIHAI REPUTATION partial repair"
+        }
+        else = {
+            remove_country_flag = sh_rep28_gap@from
+            log = "SIHAI REPUTATION access concern cleared"
+        }
+    }
+}

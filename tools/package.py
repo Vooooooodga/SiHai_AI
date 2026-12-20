@@ -11,7 +11,10 @@ def package(target):
     mod = ROOT / 'mod'
     if mod.is_symlink() or mod.resolve() in target.resolve().parents:
         raise ValueError("Keep the output outside the mod directory")
-    entries = {'请先阅读.md': (ROOT / 'CURRENT.zh.md').read_bytes()}
+    # Never ship files targeting the unversioned folder used by earlier players.
+    # Keep the launcher name and both descriptors aligned with the installation.
+    guide = (ROOT / 'UPDATING.zh.md').read_bytes()
+    entries = {}
     if target.suffix != '.zip':
         raise ValueError("Choose a new ZIP path")
     locales = ('braz_por', 'english', 'french', 'german', 'japanese', 'korean',
@@ -33,16 +36,61 @@ def package(target):
             raise ValueError(key)
         if key in messages:
             lines = text.splitlines()
-            if len(lines) != 3 or lines[0] != '\ufeffl_' + messages[key] + ':':
+            if lines[0] != '\ufeffl_' + messages[key] + ':':
                 raise ValueError('Bad localization header ' + key)
-            for i, part in enumerate(('TITLE', 'TEXT'), 1):
-                if not re.fullmatch(' SIHAI_START_' + part + ':0 "[^"]+"', lines[i]):
-                    raise ValueError('Bad notification text ' + key)
+            parts = ('START_TITLE START_TEXT AFTER_WAR_TITLE AFTER_WAR_TEXT '
+                     'KIN_TITLE KIN_TEXT KIN_PROMISE KIN_DECLINE KIN_MUTE '
+                     'KIN_REVIEW_TITLE KIN_BROKEN KIN_CLEAR KIN_UNKNOWN '
+                     'ROUTE_TITLE ROUTE_TEXT ROUTE_DECLINE ROUTE_AGREE ROUTE_MUTE '
+                     'ROUTE_OPEN ROUTE_KEPT ROUTE_GAP ROUTE_LAPSED '
+                     'TRADE_TITLE TRADE_POWER TRADE_FOOD TRADE_GOODS TRADE_PRIVATE '
+                     'TRADE_YES TRADE_MUTE TRADE_UPDATE TRADE_SKIP TRADE_KEEP TRADE_CHANGE '
+                     'WARNING_TITLE WARNING_TEXT UPGRADE_TITLE UPGRADE_TEXT').split()
+            expected_keys = {'SIHAI_' + part for part in parts}
+            expected_keys.update(('sihai_opinion_route_kept', 'sihai_opinion_route_gap'))
+            messages_by_name = {}
+            for row in lines[1:]:
+                match = re.fullmatch(r' (\w+):0 "([^"]+)"', row)
+                if not match or match[1] in messages_by_name:
+                    raise ValueError('Bad message or duplicate in ' + key)
+                messages_by_name[match[1]] = match[2]
+            if set(messages_by_name) != expected_keys:
+                raise ValueError('Unexpected messages ' + key + str(expected_keys ^ set(messages_by_name)))
+            for name, value in messages_by_name.items():
+                if name in ('SIHAI_AFTER_WAR_TEXT', 'SIHAI_KIN_BROKEN', 'SIHAI_KIN_CLEAR',
+                            'SIHAI_KIN_UNKNOWN', 'SIHAI_ROUTE_OPEN', 'SIHAI_ROUTE_KEPT',
+                            'SIHAI_ROUTE_GAP', 'SIHAI_ROUTE_LAPSED', 'SIHAI_WARNING_TEXT'):
+                    if value.count('$SIHAI_PEER$') != 1:
+                        raise ValueError('Missing peer name in ' + key + ' ' + name)
+                if name in ('SIHAI_KIN_TEXT', 'SIHAI_ROUTE_TEXT', 'SIHAI_TRADE_POWER',
+                            'SIHAI_TRADE_FOOD', 'SIHAI_TRADE_GOODS') and value.count('[From.GetName]') != 1:
+                    raise ValueError('Missing sender name in ' + key + ' ' + name)
+            if messages_by_name['SIHAI_KIN_TEXT'].count('[FromFrom.GetName]') != 1:
+                raise ValueError('Missing planet in ' + key)
+            for topic, item in [('POWER', 'energy'), ('FOOD', 'food'), ('GOODS', 'consumer_goods')]:
+                if messages_by_name['SIHAI_TRADE_' + topic].count('$' + item + '$') != 1:
+                    raise ValueError('Missing commodity in ' + key)
         entries[key] = raw
     required = ['mod/sihai/common/on_actions/' + name + '.txt'
                 for name in ('sihai', 'sihai_plan', 'sihai_strategy', 'sihai_stakes', 'sihai_age',
                              'sihai_materials', 'sihai_solidarity', 'sihai_campaign', 'sihai_development')]
     required.extend(messages)
+    for feature, folders in {
+        'player': ('events', 'common/on_actions', 'common/opinion_modifiers', 'common/message_types',
+                   'common/scripted_triggers', 'common/scripted_effects'),
+        'upgrade': ('events', 'common/message_types'),
+        'warning': ('events', 'common/message_types', 'common/scripted_triggers', 'common/scripted_effects'),
+        'peace': ('events', 'common/on_actions', 'common/message_types', 'common/scripted_effects', 'common/scripted_triggers'),
+        'refit': ('events', 'common/on_actions', 'common/scripted_triggers', 'common/ai_budget'),
+        'council': ('events', 'common/on_actions', 'common/scripted_triggers', 'common/scripted_effects'),
+        'capital': ('common/scripted_triggers', 'common/scripted_effects', 'common/ai_budget'),
+        'reputation': ('common/scripted_triggers', 'common/scripted_effects'),
+        'mandate': ('common/scripted_triggers', 'common/scripted_effects'),
+        'grievance': ('events', 'common/message_types', 'common/scripted_triggers', 'common/scripted_effects'),
+        'settlement': ('events', 'common/on_actions', 'common/scripted_triggers', 'common/scripted_effects', 'common/ai_budget'),
+        'capacity': ('events', 'common/on_actions', 'common/scripted_triggers', 'common/scripted_effects', 'common/ai_budget'),
+    }.items():
+        required.extend('mod/sihai/' + folder + '/sihai_' + feature + '.txt' for folder in folders)
     required.extend(['mod/sihai/common/message_types/sihai_start.txt',
                      'mod/sihai/events/sihai_start.txt',
                      'mod/sihai/common/scripted_effects/sihai_outlook.txt',
@@ -59,9 +107,40 @@ def package(target):
     outer = entries['mod/sihai.mod'].strip().splitlines()
     if outer != entries['mod/sihai/descriptor.mod'].strip().splitlines() + [b'path="mod/sihai"']:
         raise ValueError('Descriptor mismatch')
+    match = re.fullmatch(rb'version="([0-9]+\.[0-9]+\.[0-9]+)"', outer[0])
+    if not match:
+        raise ValueError('A release requires a numeric three-part version')
+    version = match.group(1).decode('ascii')
+    slug = 'sihai_' + version.replace('.', '_')
+    if slug.encode() not in guide or version.encode() not in guide:
+        raise ValueError('Version mismatch in installation guide')
+    for key in messages:
+        if version.encode() not in entries[key].splitlines()[1]:
+            raise ValueError('Notification title and release version differ')
+    packaged = {'请先阅读.md': guide}
+    for path, data in entries.items():
+        if path.endswith('.mod'):
+            text = data.decode('utf-8')
+            text, count = re.subn(r'(?m)^name="[^"]+"$', 'name="四海 AI • Sihai ' + version + ' (单机测试)"', text)
+            if count != 1:
+                raise ValueError('Missing descriptor name')
+            data = text.replace('path="mod/sihai"', 'path="mod/' + slug + '"').encode('utf-8')
+        key = path.replace('mod/sihai', 'mod/' + slug, 1)
+        if key in packaged or not (key.startswith('mod/' + slug + '/') or key == 'mod/' + slug + '.mod'):
+            raise ValueError(key)
+        packaged[key] = data
+    entries = packaged
+    inside = entries['mod/' + slug + '/descriptor.mod'].strip().splitlines()
+    expected = inside + [('path="mod/' + slug + '"').encode('ascii')]
+    if entries['mod/' + slug + '.mod'].strip().splitlines() != expected:
+        raise ValueError('Installation descriptors disagree')
     with zipfile.ZipFile(target, 'x', compression=zipfile.ZIP_DEFLATED) as out:
         for path, data in entries.items():
-            out.writestr(path, data)
+            item = zipfile.ZipInfo(path, date_time=(2026, 1, 1, 0, 0, 0))
+            item.compress_type = zipfile.ZIP_DEFLATED
+            item.create_system = 3
+            item.external_attr = 0o100644 << 16
+            out.writestr(item, data)
     with zipfile.ZipFile(target) as z:
         if z.namelist() != list(entries) or any(z.read(k) != v for k, v in entries.items()):
             raise ValueError('Unexpected package content')

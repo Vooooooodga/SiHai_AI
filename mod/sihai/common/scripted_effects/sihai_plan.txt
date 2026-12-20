@@ -1,4 +1,20 @@
 sh_cancel_session = {
+    # Interrupt spending and pending observations, never clear rate limits
+    # or roll an alternative. A delayed callback must not punish interruption.
+    if = {
+        limit = { sh_028_active = yes }
+        sh_cap28_close = yes
+        remove_country_flag = sh_settle_colony
+        remove_country_flag = sh_settle_outpost
+        remove_country_flag = sh_settle_habitat
+        remove_country_flag = sh_settle_nexus
+        remove_country_flag = sh_refit28_due
+        remove_country_flag = sh_refit28_build
+        remove_country_flag = sh_refit28_upgrade
+        remove_country_flag = sh_office28_branch
+        remove_country_flag = sh_office28_assembly
+        remove_country_flag = sh_office28_contract
+    }
     sh_dev_stop = yes
     sh_mat_forget = yes
     remove_country_flag = sh_sol_open
@@ -33,10 +49,22 @@ sh_cancel_session = {
 }
 
 sh_end_plan = {
+    if = {
+        limit = { sh_028_active = yes }
+        remove_country_flag = sh_review28_active
+        remove_country_flag = sh_settle_funding
+    }
     remove_country_flag = sh_sol_watch
     remove_country_flag = sh_cost_review
     remove_country_flag = sh_personal_review
-    if = { limit = { OR = { has_country_flag = sh_access_out has_country_flag = sh_study_pending } } sh_recall_access = yes }
+    # The independent follow-up to a signed pact is not part of this annual plan.
+    if = {
+        limit = {
+            NOT = { has_country_flag = sh_route28_independent }
+            OR = { has_country_flag = sh_access_out has_country_flag = sh_study_pending }
+        }
+        sh_recall_access = yes
+    }
     if = { limit = { has_country_flag = sh_access_window } log = "SIHAI REVIEW cancelled before dispatch" }
     remove_country_flag = sh_access_window
     remove_country_flag = sh_progress_lab
@@ -179,6 +207,7 @@ sh_enact = {
     country_event = { id = sihaiwater.142 days = 12 }
     set_timed_country_flag = { flag = sh_plan_live days = 365 }
     set_timed_country_flag = { flag = sh_plan_midpoint days = 210 }
+    if = { limit = { sh_028_active = yes } sh_office28_allocate = yes }
     country_event = { id = sihaiwater.127 days = 150 }
     if = { limit = { has_country_flag = sh_bill_lab } log = "SIHAI PLAN ENACT LAB" }
     if = { limit = { has_country_flag = sh_bill_civic } log = "SIHAI PLAN ENACT CIVIC" }
@@ -189,7 +218,8 @@ sh_enact = {
 }
 
 sh_review_bill = {
-    if = { limit = { sh_needs_signoff = yes } sh_signoff = yes }
+    if = { limit = { sh_mandate28_scrutiny = yes } sh_mandate28_defer = yes }
+    else_if = { limit = { sh_needs_signoff = yes } sh_signoff = yes }
     else_if = {
         limit = {
             has_country_flag = sh_new_mandate

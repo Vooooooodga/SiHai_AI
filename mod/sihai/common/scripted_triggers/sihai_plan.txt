@@ -214,6 +214,7 @@ sh_counterclaim = {
             NOT = { has_country_flag = sh_lost_to@prev }
             has_intel = { who = prev intel = relative_fleet }
             relative_power = { who = prev category = fleet value > equivalent }
+            sh_mandate28_peer_affordable = { PEER = prev }
             NOR = { has_defensive_pact = prev has_non_aggression_pact = prev is_in_federation_with = prev has_commercial_pact = prev }
         }
     }

@@ -1,0 +1,138 @@
+# Only a direct participant can be human. No membership in sh_active, no
+# inspection of their map, economic situation, intel, queues, intentions or AI.
+sh_player28 = {
+    is_multiplayer = no
+    is_country_type = default
+    is_ai = no
+}
+sh_player28_peer = {
+    sh_player28 = yes
+    is_subject = no
+    is_homicidal = no
+    is_nomadic = no
+    NOT = { has_valid_civic = civic_inwards_perfection }
+}
+# THIS possible counterparty. ROOT is always the AI observer here.
+sh_player28_gate = {
+    sh_player28_peer = yes
+    has_communications = root
+    has_borders_trigger = yes
+    is_genocidal_infernal = no
+    NOT = { has_civic = civic_machine_terminator }
+    root = { sh_028_active = yes has_communications = prev }
+}
+sh_player28_link = {
+    sh_player28_gate = yes
+    root = {
+        is_neighbor_of = prev
+        NOR = {
+            is_at_war_with = prev
+            is_hostile = prev
+            has_rival = prev
+            sh_sensitive_link = { PEER = prev }
+            sh_disputed = { PEER = prev }
+            sh_hurt28_hard_line = { PEER = prev }
+        }
+    }
+}
+# A bilateral agreement (from the native acceptance callback) can also prompt
+# an ordinary invitation. The player manages access through vanilla diplomacy.
+sh_player28_invite = {
+    sh_028_active = yes
+    is_difficulty > 1
+    sh_access_ready = yes
+    exists = from
+    from = { sh_player28_link = yes }
+    can_control_access_for = from
+    opinion = { who = from value >= 0 }
+    OR = { has_research_agreement = from has_commercial_pact = from }
+    NOR = {
+        has_country_flag = sh_access_lock
+        has_country_flag = sh_access_backoff@from
+        has_country_flag = sh_access_one@from
+        has_country_flag = sh_access_window
+        has_country_flag = sh_plan_live
+        has_country_flag = sh_recent_gate@from
+        has_country_flag = sh_former@from
+        has_country_flag = sh_decline@from
+        sh_unsafe_opening = { PEER = from }
+        is_harming_relations_with = from
+        is_in_federation_with = from
+        has_truce = from
+        sh_special_danger = yes
+        sh_rep28_repeated_gap = { PEER = from }
+    }
+    OR = {
+        NOT = { has_closed_borders = from }
+        AND = {
+            is_difficulty > 3
+            OR = {
+                sh_assured = { PEER = from }
+                has_country_flag = sh_access_both@from
+                AND = { has_research_agreement = from has_commercial_pact = from }
+            }
+        }
+    }
+}
+# ROOT human receiving one addressed, still live proposal. Our own UI
+# preferences are checked at delivery only and are never a trust signal.
+sh_player28_letter = {
+    sh_player28_peer = yes
+    exists = from
+    has_communications = from
+    can_control_access_for = from
+    NOT = { is_at_war_with = from }
+    from = {
+        sh_028_active = yes
+        has_communications = root
+        has_country_flag = sh_access_out
+        has_country_flag = sh_access_to@root
+        NOT = { has_country_flag = sh_access_reply }
+        OR = {
+            AND = { has_country_flag = sh_access_trade has_commercial_pact = root }
+            AND = { has_country_flag = sh_access_science has_research_agreement = root }
+        }
+    }
+}
+
+# THIS is a potential commercial partner. Only reciprocal public facts and
+# the buyer's own knowledge. No check of a human supplier's actual stockpile.
+sh_player28_supplier = {
+    sh_player28_peer = yes
+    has_communications = root
+    has_commercial_pact = root
+    root = {
+        sh_028_active = yes
+        has_communications = prev
+        has_commercial_pact = prev
+        NOR = {
+            is_at_war_with = prev
+            is_hostile = prev
+            has_rival = prev
+            has_country_flag = sh_former@prev
+            has_country_flag = sh_decline@prev
+            sh_sensitive_link = { PEER = prev }
+            sh_disputed = { PEER = prev }
+            sh_kin28_severe = { PEER = prev }
+            has_intel = { who = prev intel = resource_production }
+        }
+    }
+}
+# ROOT human. Only the subject of an addressed inquiry reaches the UI.
+sh_player28_topic = {
+    sh_player28_peer = yes
+    exists = from
+    has_communications = from
+    has_commercial_pact = from
+    NOT = { is_at_war_with = from }
+    from = {
+        sh_028_active = yes
+        has_commercial_pact = root
+        has_communications = root
+        OR = {
+            has_country_flag = sh_seek_power
+            has_country_flag = sh_seek_food
+            has_country_flag = sh_seek_goods
+        }
+    }
+}

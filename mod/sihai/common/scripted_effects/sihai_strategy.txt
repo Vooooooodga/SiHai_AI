@@ -263,6 +263,9 @@ sh_supplier_choice = {
                         modifier = { factor = 1.3 root = { has_country_flag = sh_two_prompt@prev } }
                         modifier = { factor = 1.16 root = { sh_quote_memory = { STATE = stable PEER = prev } } }
                         modifier = { factor = 0.78 root = { sh_quote_memory = { STATE = changing PEER = prev } } }
+                        modifier = { factor = 1.65 root = { sh_rep28_reliable = { PEER = prev } } }
+                        modifier = { factor = 0.65 root = { sh_rep28_cautious = { PEER = prev } } }
+                        modifier = { factor = 0.45 root = { sh_rep28_repeated_gap = { PEER = prev } } }
                     }
                     root = {
                         sh_strategy_spend = yes
@@ -270,7 +273,11 @@ sh_supplier_choice = {
                         set_timed_country_flag = { flag = sh_vendor_rest@prev days = 720 }
                         log = "SIHAI SUPPLY ask one trading partner"
                     }
-                    country_event = { id = sihaiwater.182 days = 14 scopes = { from = root } }
+                    if = {
+                        limit = { sh_player28 = yes }
+                        country_event = { id = sihaiwater.304 days = 14 scopes = { from = root } }
+                    }
+                    else = { country_event = { id = sihaiwater.182 days = 14 scopes = { from = root } } }
                 }
             }
         }
@@ -282,6 +289,12 @@ sh_vendor_reply = {
     from = { country_event = { id = $REPLY$ days = 12 scopes = { from = root } } }
 }
 sh_break_contact = {
+    if = {
+        limit = { sh_028_active = yes }
+        sh_rep28_clear_credit = { PEER = $PEER$ }
+        remove_country_flag = sh_rep28_gap@$PEER$
+        remove_country_flag = sh_rep28_second_gap@$PEER$
+    }
     sh_probe_disconnect = { PEER = $PEER$ }
     sh_clear_quote_memory = { PEER = $PEER$ }
     remove_country_flag = sh_first_review@$PEER$

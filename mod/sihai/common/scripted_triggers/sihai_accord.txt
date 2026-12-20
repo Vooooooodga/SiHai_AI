@@ -40,7 +40,8 @@ sh_access_public = {
 # THIS candidate, ROOT proposer. Use only public qualifications and our own assessment.
 sh_access_candidate = {
     has_communications = root
-    sh_access_public = yes
+    root = { NOT = { sh_hurt28_hard_line = { PEER = prev } } }
+    OR = { sh_access_public = yes sh_player28_gate = yes }
     has_closed_borders = root
     NOT = { is_same_value = root }
     root = {
@@ -100,7 +101,13 @@ sh_access_terms = {
 sh_access_live = {
     sh_gate_actor = yes
     exists = from
-    from = { sh_access_public = yes sh_warning_link = yes }
+    from = {
+        can_control_access_for = root
+        OR = {
+            AND = { sh_access_public = yes sh_warning_link = yes }
+            sh_player28_link = yes
+        }
+    }
     is_neighbor_of = from
     is_at_war = no
     sh_special_danger = no
@@ -122,8 +129,10 @@ sh_access_sponsor = {
     has_country_flag = sh_access_out
     exists = from
     has_country_flag = sh_access_to@from
-    has_country_flag = sh_plan_live
-    sh_bill_safe = yes
+    OR = {
+        AND = { has_country_flag = sh_plan_live sh_bill_safe = yes }
+        AND = { sh_028_active = yes has_country_flag = sh_route28_pact@from from = { sh_player28 = yes } }
+    }
     sh_access_live = yes
 }
 
@@ -170,7 +179,7 @@ sh_open_science_peer = {
     has_research_agreement = root
     NOT = { is_same_value = root }
     NOT = { has_closed_borders = root }
-    sh_access_public = yes
+    OR = { sh_access_public = yes sh_player28_gate = yes }
     root = {
         has_communications = prev
         is_neighbor_of = prev
@@ -293,7 +302,7 @@ sh_access_sighting = {
         exists = owner
         owner = {
             has_communications = root
-            sh_access_public = yes
+            OR = { sh_access_public = yes sh_player28_gate = yes }
             NOT = { is_same_value = root }
             root = {
                 has_communications = prev

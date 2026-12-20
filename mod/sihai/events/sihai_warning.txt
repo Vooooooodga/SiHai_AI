@@ -31,3 +31,28 @@ country_event = {
         }
     }
 }
+
+# The UI cooldown is local to the recipient. It never feeds back into AI selection.
+country_event = {
+    id = sihaiwater.306
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        exists = from
+        sh_warning28_player_link = { SENDER = from }
+        from = { has_country_flag = sh_warning28_direct@root }
+        NOT = { has_country_flag = sh_warning28_toast }
+    }
+    immediate = {
+        from = { remove_country_flag = sh_warning28_direct@root }
+        set_timed_country_flag = { flag = sh_warning28_toast days = 90 }
+        create_message = {
+            type = SIHAI_WARNING
+            localization = SIHAI_WARNING_TEXT
+            days = 60
+            target = from
+            variable = { type = name localization = SIHAI_PEER scope = from }
+        }
+        log = "SIHAI WARNING human ally notice requested"
+    }
+}

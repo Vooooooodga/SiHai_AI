@@ -4,17 +4,19 @@ country_event = {
     id = sihaiwater.1
     hide_window = yes
     is_triggered_only = yes
-    trigger = { sh_machine = yes }
+    # New enrollment is separate from .307, which honors prior enrollment.
+    trigger = { sh_machine = yes NOT = { has_country_flag = sh_start } }
     immediate = {
         set_country_flag = sh_start
+        set_country_flag = sh_campaign_028
         if = {
             limit = { NOT = { has_global_flag = sh_boot_registered } }
             set_timed_global_flag = { flag = sh_boot_registered days = 3 }
-            log = "SIHAI REGISTER 0.27.2 first eligible AI"
+            log = "SIHAI REGISTER 0.28.0 first eligible AI"
         }
     }
 }
-# The broken pact is a shock, not proof of malice. Do not involve human partners.
+# A broken pact is a shock, not proof of malice. Apply it to the AI side only.
 country_event = {
     id = sihaiwater.2
     hide_window = yes
@@ -22,7 +24,7 @@ country_event = {
     trigger = {
         sh_active = yes
         exists = from
-        from = { sh_active = yes }
+        OR = { from = { sh_active = yes } AND = { sh_028_active = yes from = { sh_player28 = yes } } }
         NOR = { is_same_value = from has_country_flag = sh_repeat@from }
     }
     immediate = {
@@ -171,6 +173,7 @@ country_event = {
         if = {
             limit = { sh_machine = no }
             remove_country_flag = sh_start
+            remove_country_flag = sh_campaign_028
             set_country_flag = sh_retired
             sh_reopen = yes
         }

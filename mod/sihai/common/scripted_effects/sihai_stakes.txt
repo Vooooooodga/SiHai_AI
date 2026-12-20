@@ -7,6 +7,13 @@ sh_register_assurance = {
     }
 }
 sh_forget_stakes = {
+    if = {
+        limit = { sh_028_active = yes }
+        remove_country_flag = sh_review28_peer@$PEER$
+        remove_country_flag = sh_route28_pact@$PEER$
+        remove_country_flag = sh_route28_reply@$PEER$
+        remove_country_flag = sh_warning28_direct@$PEER$
+    }
     sh_campaign_clear_peer = { PEER = $PEER$ }
     sh_forget_bulletin = { PEER = $PEER$ }
     if = {
@@ -66,6 +73,11 @@ sh_weigh_stakes = {
                         NOT = { sh_assured = { PEER = prev } }
                     }
                     set_timed_country_flag = { flag = sh_exclusive days = 2 }
+                    # Preserve which rival caused the concern, not a lasting verdict.
+                    if = {
+                        limit = { sh_028_active = yes is_democratic_authority = yes has_rival = prev }
+                        set_timed_country_flag = { flag = sh_review28_peer@prev days = 60 }
+                    }
                 }
                 if = {
                     limit = { is_difficulty > 2 sh_ambiguous_front = { PEER = prev } }

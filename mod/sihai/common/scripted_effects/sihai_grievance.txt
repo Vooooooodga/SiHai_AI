@@ -1,0 +1,172 @@
+# Called once per principal result. Use the war's actual roles, not whether
+# this side won. Only the owner's own records are consulted.
+sh_hurt28_remember = {
+    remove_country_flag = sh_hurt28_relief@$PEER$
+    if = {
+        limit = { sh_hurt28_world = { PEER = $PEER$ } }
+        # At most one permanent record per observed counterpart. Native
+        # opinion alone cannot identify a homeworld or the date of its loss.
+        if = {
+            limit = { NOR = { has_country_flag = sh_hurt28_scar@$PEER$ has_country_flag = sh_hurt28_prior_world@$PEER$ } }
+            set_country_flag = sh_hurt28_scar@$PEER$
+            set_timed_country_flag = { flag = sh_hurt28_recent_world@$PEER$ years = 20 }
+        }
+    }
+    if = {
+        limit = {
+            exists = $DEFENDER$
+            exists = $ATTACKER$
+            is_same_value = $DEFENDER$
+            $ATTACKER$ = { is_same_value = $PEER$ }
+        }
+        if = {
+            limit = { has_country_flag = sh_hurt28_invaded@$PEER$ }
+            remove_country_flag = sh_hurt28_again@$PEER$
+            set_timed_country_flag = { flag = sh_hurt28_again@$PEER$ years = 15 }
+        }
+        remove_country_flag = sh_hurt28_invaded@$PEER$
+        set_timed_country_flag = { flag = sh_hurt28_invaded@$PEER$ years = 20 }
+        log = "SIHAI MEMORY [This.GetName] defended against primary attacker"
+    }
+    else_if = {
+        limit = {
+            has_country_flag = sh_war28_lost@$PEER$
+            exists = $ATTACKER$
+            exists = $DEFENDER$
+            is_same_value = $ATTACKER$
+            $DEFENDER$ = { is_same_value = $PEER$ }
+        }
+        # A failed offensive is not an invasion by the opponent. A defeat
+        # can be a prestige grievance even if this country began the war.
+        random_list = {
+            25 = {
+                modifier = { factor = 2 is_militarist = yes }
+                modifier = { factor = 2 sh_hurt28_proud = yes }
+                modifier = { factor = 1.5 sh_hurt28_rigid = yes }
+                modifier = { factor = 1.3 OR = { is_imperial_authority = yes is_dictatorial_authority = yes } }
+                modifier = { factor = 0.4 sh_hurt28_conciliatory = yes }
+                modifier = { factor = 0.35 is_pacifist = yes }
+                modifier = { factor = 0 is_gestalt = yes }
+                remove_country_flag = sh_hurt28_humiliated@$PEER$
+                set_timed_country_flag = { flag = sh_hurt28_humiliated@$PEER$ years = 15 }
+                log = "SIHAI MEMORY [This.GetName] prestige loss"
+            }
+            75 = { log = "SIHAI MEMORY [This.GetName] military setback without new prestige grievance" }
+        }
+    }
+}
+# Cooperation grants a cooling-off period. It does not clear the history.
+# A promise, supply quote or single treaty signature never suffices.
+sh_hurt28_ease = {
+    if = {
+        limit = {
+            sh_hurt28_remembers = { PEER = $PEER$ }
+            NOT = { is_at_war_with = $PEER$ }
+            NOT = { has_country_flag = sh_hurt28_relief@$PEER$ }
+            NOR = {
+                sh_kin28_severe = { PEER = $PEER$ }
+                has_country_flag = sh_kin28_broken@$PEER$
+                has_country_flag = sh_incoming_claim@$PEER$
+                sh_sensitive_link = { PEER = $PEER$ }
+                AND = {
+                    has_country_flag = sh_hurt28_scar@$PEER$
+                    OR = { has_valid_civic = civic_nationalistic_zeal has_ethic = ethic_fanatic_xenophobe has_ethic = ethic_absolute_xenophobe }
+                }
+            }
+        }
+        if = {
+            limit = { OR = { is_xenophile = yes is_pacifist = yes sh_hurt28_conciliatory = yes } }
+            set_timed_country_flag = { flag = sh_hurt28_relief@$PEER$ years = 6 }
+        }
+        else_if = {
+            limit = { sh_hurt28_rigid = no NOT = { has_country_flag = sh_hurt28_again@$PEER$ } }
+            set_timed_country_flag = { flag = sh_hurt28_relief@$PEER$ years = 3 }
+        }
+    }
+}
+
+# One existing relationship per yearly check. No filtering on unseen populations.
+sh_kin28_watch = {
+    if = {
+        limit = { sh_028_active = yes }
+        random_relation = {
+            limit = {
+                is_country_type = default
+                NOT = { is_same_value = root }
+                has_communications = root
+                root = {
+                    has_communications = prev
+                    OR = {
+                        sh_kin28_report = { PEER = prev }
+                        has_intel = { who = prev intel = intel_economy_colonies_full }
+                    }
+                }
+            }
+            weights = {
+                base = 1
+                modifier = { factor = 8 root = { sh_kin28_report = { PEER = prev } } }
+                modifier = { factor = 2 root = { has_country_flag = sh_kin28_broken@prev } }
+            }
+            root = { country_event = { id = sihaiwater.237 scopes = { from = prev } } }
+        }
+    }
+}
+# The native opinion is evidence of a purge, never of a particular method.
+# Food and slavery are observed separately. Two sightings can reflect one
+# continuing practice. They do not prove that two incidents took place.
+sh_kin28_note = {
+    remove_country_flag = sh_hurt28_relief@$PEER$
+    if = {
+        limit = { sh_kin28_identity = yes always = $SERIOUS$ }
+        set_country_flag = sh_kin28_$CAUSE$_scar@$PEER$
+    }
+    remove_country_flag = sh_kin28_$CAUSE$@$PEER$
+    set_timed_country_flag = { flag = sh_kin28_$CAUSE$@$PEER$ years = $YEARS$ }
+    log = "SIHAI KIN [This.GetName] $CAUSE$ recorded"
+}
+# Planet scope in both the initial observation and the one-year follow-up.
+sh_kin28_record_site = {
+    if = {
+        limit = {
+            any_owned_pop_group = {
+                sh_kin28_people = { HOLDER = $HOLDER$ OBSERVER = $OBSERVER$ }
+                sh_kin28_food = { HOLDER = $HOLDER$ }
+            }
+        }
+        $OBSERVER$ = { sh_kin28_note = { PEER = $HOLDER$ CAUSE = food YEARS = 20 SERIOUS = yes } }
+    }
+    else_if = {
+        limit = {
+            any_owned_pop_group = {
+                sh_kin28_people = { HOLDER = $HOLDER$ OBSERVER = $OBSERVER$ }
+                is_enslaved = yes
+            }
+        }
+        $OBSERVER$ = {
+            if = {
+                limit = {
+                    sh_kin28_identity = yes
+                    has_country_flag = sh_kin28_slave@$HOLDER$
+                    NOT = { has_country_flag = sh_kin28_cool@$HOLDER$ }
+                }
+                set_country_flag = sh_kin28_slave_scar@$HOLDER$
+            }
+            sh_kin28_note = { PEER = $HOLDER$ CAUSE = slave YEARS = 12 SERIOUS = no }
+            if = {
+                limit = { NOT = { has_country_flag = sh_kin28_cool@$HOLDER$ } }
+                set_timed_country_flag = { flag = sh_kin28_cool@$HOLDER$ days = 330 }
+            }
+        }
+    }
+}
+
+sh_kin28_notice = {
+    create_message = {
+        type = SIHAI_KIN_REVIEW
+        localization = SIHAI_KIN_$RESULT$
+        days = 60
+        target = from
+        variable = { type = name localization = SIHAI_PEER scope = from }
+    }
+    log = "SIHAI KIN review $RESULT$"
+}

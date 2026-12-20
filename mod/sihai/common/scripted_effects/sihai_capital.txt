@@ -1,0 +1,51 @@
+# One draw after annual approval. The other bill cannot be enacted here.
+sh_office28_allocate = {
+    remove_country_flag = sh_office28_branch
+    remove_country_flag = sh_office28_assembly
+    remove_country_flag = sh_office28_contract
+    if = {
+        limit = { sh_office28_market = yes }
+        random_list = {
+            46 = {
+                modifier = { factor = 1.4 num_commercial_pacts > 1 }
+                modifier = { factor = 1.25 has_country_flag = sh_learned_firm }
+                modifier = { factor = 0.45 has_country_flag = sh_strain_firm }
+                modifier = { factor = 0.55 has_country_flag = sh_office_added }
+                modifier = { factor = 0.4 sh_contract = yes }
+                modifier = { factor = 0.6 sh_assembly = yes has_country_flag = sh_senate_support }
+                set_timed_country_flag = { flag = sh_office28_branch days = 150 }
+                log = "SIHAI CAPITAL corporate planet budget selected"
+            }
+            32 = { log = "SIHAI CAPITAL keep commercial priorities" }
+        }
+    }
+    else_if = {
+        limit = {
+            has_country_flag = sh_bill_pact
+            sh_office28_funds = yes
+            OR = { sh_assembly = yes sh_contract = yes }
+        }
+        random_list = {
+            42 = {
+                modifier = { factor = 0 sh_assembly = no }
+                modifier = { factor = 1.4 has_country_flag = sh_senate_support }
+                modifier = { factor = 0.4 has_country_flag = sh_senate_rebuff }
+                modifier = { factor = 1.25 has_country_flag = sh_ally_fighting }
+                set_timed_country_flag = { flag = sh_office28_assembly days = 375 }
+                log = "SIHAI CAPITAL resolution budget selected"
+            }
+            55 = {
+                modifier = { factor = 0 sh_contract = no }
+                modifier = { factor = 1.4 has_country_flag = sh_senate_rebuff }
+                set_timed_country_flag = { flag = sh_office28_contract days = 375 }
+                log = "SIHAI CAPITAL negotiation budget selected"
+            }
+            18 = {
+                modifier = { factor = 2 has_resource = { type = influence amount < 200 } }
+                modifier = { factor = 1.5 has_country_flag = sh_strain_pact }
+                modifier = { factor = 1.4 sh_new_capital = yes num_commercial_pacts > 1 }
+                log = "SIHAI CAPITAL no extra influence budget"
+            }
+        }
+    }
+}

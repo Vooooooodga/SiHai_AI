@@ -1,0 +1,2 @@
+on_ship_built = { events = { sihaiwater.242 } }
+on_building_starbase_outpost = { events = { sihaiwater.243 } }

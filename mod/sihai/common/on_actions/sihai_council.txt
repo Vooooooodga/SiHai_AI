@@ -1,0 +1,2 @@
+on_agenda_finished = { events = { sihaiwater.290 } }
+on_tradition_picked = { events = { sihaiwater.292 } }

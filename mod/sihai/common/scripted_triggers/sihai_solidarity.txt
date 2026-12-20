@@ -7,7 +7,7 @@ sh_sol_loss = {
     exists = from
     is_at_war_with = from
     has_communications = from
-    from = { sh_active = yes }
+    OR = { from = { sh_active = yes } AND = { sh_028_active = yes from = { sh_player28 = yes } } }
     exists = fromfrom.solar_system.owner
     fromfrom = {
         is_ship_class = shipclass_military
@@ -40,13 +40,13 @@ sh_sol_peer = {
         sh_sensitive_link = { PEER = $ALLY$ }
         sh_disputed = { PEER = $ALLY$ }
     }
-    $ALLY$ = { sh_speaker = yes }
+    OR = { $ALLY$ = { sh_speaker = yes } AND = { sh_028_active = yes $ALLY$ = { sh_player28_peer = yes } } }
 }
 sh_sol_engagement = {
     has_country_flag = sh_sol_attacker@$ENEMY$
     has_communications = $ENEMY$
     is_at_war_with = $ENEMY$
-    $ENEMY$ = { sh_active = yes }
+    OR = { $ENEMY$ = { sh_active = yes } AND = { sh_028_active = yes $ENEMY$ = { sh_player28 = yes } } }
     sh_sol_peer = { ALLY = $ALLY$ }
     any_war = {
         has_war_flag = sh_sol_case@prev
@@ -72,7 +72,7 @@ sh_sol_review = {
                 has_communications = prev
                 is_at_war_with = prev
             }
-            sh_active = yes
+            OR = { sh_active = yes AND = { sh_player28 = yes root = { sh_028_active = yes } } }
             prev = { is_war_participant = { who = prev side = attackers } }
         }
     }

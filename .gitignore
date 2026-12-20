@@ -4,6 +4,7 @@
 *.zip
 !playtest/SihaiAI-playtest.zip
 !playtest/SihaiAI-0.25.0-content.zip
+!playtest/SihaiAI-0.28.0-preview.zip
 *.exe
 *.dll
 *.so

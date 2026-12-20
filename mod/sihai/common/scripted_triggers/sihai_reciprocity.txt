@@ -46,5 +46,5 @@ sh_check_return = {
         AND = { has_country_flag = sh_late_science@from has_research_agreement = from }
         AND = { has_country_flag = sh_late_commerce@from has_commercial_pact = from }
     }
-    from = { has_communications = root sh_speaker = yes }
+    from = { has_communications = root OR = { sh_speaker = yes sh_player28_gate = yes } }
 }

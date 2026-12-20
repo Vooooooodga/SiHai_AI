@@ -10,6 +10,11 @@ sh_machine = {
     }
 }
 sh_active = { has_country_flag = sh_start sh_machine = yes }
+# Keep the original sh_active for legacy callbacks already pending in a save.
+sh_028_active = {
+    has_country_flag = sh_campaign_028
+    sh_active = yes
+}
 sh_speaker = {
     sh_active = yes
     is_subject = no

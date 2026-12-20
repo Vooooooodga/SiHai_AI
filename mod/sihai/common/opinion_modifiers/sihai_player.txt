@@ -1,0 +1,10 @@
+# Same non-stacking, decaying reaction for a human or computer counterpart.
+# The computer sponsor forms an opinion, never the human.
+sihai_opinion_route_kept = {
+    opinion = { base = 5 }
+    decay = { base = 1 }
+}
+sihai_opinion_route_gap = {
+    opinion = { base = -5 }
+    decay = { base = 1 }
+}

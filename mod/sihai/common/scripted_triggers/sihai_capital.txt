@@ -1,0 +1,60 @@
+# A corporate annual mandate selects the direction (firm OR pact).
+# The selection within that mandate is made once at enactment.
+sh_office28_applies = {
+    sh_028_active = yes
+    is_difficulty > 2
+    is_megacorp = yes
+    has_country_flag = sh_plan_live
+}
+sh_office28_funds = {
+    sh_office28_applies = yes
+    sh_bill_safe = yes
+    has_resource = { type = influence amount >= 125 }
+    has_monthly_income = { resource = influence value > 0 }
+}
+# Check one and the same potential treaty market. No foreign stock, colony
+# scan, assumed vacancy, or attempt to compute the engine's distance costs.
+sh_office28_market = {
+    sh_office28_funds = yes
+    has_country_flag = sh_bill_firm
+    has_resource = { type = energy amount > 1000 }
+    has_resource = { type = trade amount > 500 }
+    NOT = { has_country_flag = sh_progress_firm }
+    any_relation = {
+        has_communications = root
+        sh_028_active = yes
+        is_country_type = default
+        is_gestalt = no
+        has_commercial_pact = root
+        root = {
+            has_communications = prev
+            has_commercial_pact = prev
+            NOR = {
+                is_hostile = prev
+                has_rival = prev
+                is_harming_relations_with = prev
+                sh_sensitive_link = { PEER = prev }
+                sh_disputed = { PEER = prev }
+                sh_unsafe_opening = { PEER = prev }
+                sh_rep28_repeated_gap = { PEER = prev }
+            }
+        }
+    }
+}
+sh_office28_invest = {
+    sh_office28_applies = yes
+    has_country_flag = sh_office28_branch
+    has_country_flag = sh_plan_midpoint
+    has_country_flag = sh_bill_firm
+}
+# Gate the two existing pact budgets. Non-corporate and legacy countries retain
+# the original potentials. Losing eligibility cannot promote the other option.
+sh_office28_public = {
+    OR = {
+        sh_office28_applies = no
+        AND = {
+            has_country_flag = sh_office28_$OPTION$
+            sh_office28_funds = yes
+        }
+    }
+}

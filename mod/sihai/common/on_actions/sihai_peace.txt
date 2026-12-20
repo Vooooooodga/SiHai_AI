@@ -1,0 +1,4 @@
+# Both callbacks provide the principal attacker and defender, not the allies.
+on_status_quo = { events = { sihaiwater.235 } }
+on_status_quo_forced = { events = { sihaiwater.235 } }
+on_war_end_trade_deal = { events = { sihaiwater.236 } }

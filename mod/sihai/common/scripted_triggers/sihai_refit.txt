@@ -1,0 +1,95 @@
+# Ship scope. Skip civilian vessels, platforms and scripted military ship types.
+sh_refit28_hull = {
+    is_ship_class = shipclass_military
+    OR = {
+        sh_warship = yes
+        is_ship_size = mauler_stage_1
+        is_ship_size = mauler_stage_2
+        is_ship_size = mauler_stage_3
+        is_ship_size = weaver_stage_1
+        is_ship_size = weaver_stage_2
+        is_ship_size = weaver_stage_3
+        is_ship_size = harbinger_stage_1
+        is_ship_size = harbinger_stage_2
+        is_ship_size = harbinger_stage_3
+        is_ship_size = stinger_stage_1
+        is_ship_size = stinger_stage_2
+        is_ship_size = stinger_stage_3
+        is_ship_size = bio_titan
+    }
+}
+# Country ROOT. A pending refit already has a destination. Let vanilla finish it.
+sh_refit28_ordered = {
+    any_owned_fleet = {
+        is_ship_class = shipclass_military
+        is_controlled_by = root
+        OR = {
+            is_upgrading = yes
+            has_fleet_order = upgrade_design_at_starbase_fleet_order
+            has_fleet_order = upgrade_design_at_orbitable_fleet_order
+        }
+    }
+}
+sh_refit28_available = {
+    any_owned_fleet = {
+        is_ship_class = shipclass_military
+        is_controlled_by = root
+        is_mobile = yes
+        is_in_combat = no
+        is_disabled = no
+        exists = solar_system
+        solar_system = { is_within_borders_of = root }
+        NOR = {
+            has_fleet_order = repair_fleet_order
+            has_fleet_order = return_fleet_order
+            has_fleet_order = merge_fleet_order
+            has_fleet_order = evade_hostiles_order
+        }
+        can_be_upgraded = yes
+    }
+}
+# Do not stack with sihai_ready, sihai_bio_ready, joint aid or sihai_retrofit.
+sh_refit28_room = {
+    sh_028_active = yes
+    has_country_flag = sh_after_war
+    is_difficulty > 2
+    is_at_war = no
+    is_nomadic = no
+    is_subject = no
+    sh_defence_need = no
+    sh_urgent_front = no
+    sh_rationing = no
+    sh_deficit = no
+    NOR = {
+        has_country_flag = sh_joint_reserve
+        has_country_flag = sh_guard
+        has_country_flag = sh_line_refit
+        has_country_flag = sh_reset
+        has_country_flag = sh_retry_local
+        has_country_flag = sh_hazard
+        has_country_flag = sh_hold
+        has_country_flag = sh_invested
+    }
+    has_resource = { type = minerals amount > 650 }
+    has_resource = { type = energy amount > 900 }
+    has_monthly_income = { resource = minerals value > 4 }
+    has_monthly_income = { resource = energy value > 6 }
+    has_resource = { type = alloys amount > 650 }
+    has_monthly_income = { resource = alloys value > 6 }
+    OR = {
+        AND = {
+            country_uses_bio_ships = no
+            has_resource = { type = alloys amount > 1200 }
+            has_monthly_income = { resource = alloys value > 12 }
+        }
+        AND = {
+            country_uses_bio_ships = yes
+            has_resource = { type = food amount > 1500 }
+            has_monthly_income = { resource = food value > 15 }
+        }
+    }
+}
+sh_refit28_replace = {
+    used_naval_capacity_percent < 0.85
+    NOT = { has_country_flag = sh_refit28_launch }
+}

@@ -1,0 +1,68 @@
+namespace = sihaiwater
+
+# After the old .6 retirement check. Do not start campaigns, replay past
+# diplomacy, reset plans, fill in missing promises, or enroll unmarked empires.
+country_event = {
+    id = sihaiwater.307
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        sh_active = yes
+        has_country_flag = sh_start
+        NOT = { has_country_flag = sh_campaign_028 }
+    }
+    immediate = {
+        set_country_flag = sh_campaign_028
+        # Old native opinions carry no date. Do not turn the backlog into a
+        # fresh grievance. Present-day, directly witnessed harm remains eligible.
+        if = {
+            limit = {
+                OR = {
+                    has_opinion_modifier = { modifier = opinion_genocidal_our_species }
+                    has_opinion_modifier = { modifier = opinion_cracked_my_world }
+                    has_opinion_modifier = { modifier = opinion_swept_my_world }
+                    has_opinion_modifier = { modifier = opinion_toxified_my_world }
+                    has_opinion_modifier = { modifier = opinion_shielded_my_world }
+                }
+            }
+            every_relation = {
+                limit = { is_country_type = default NOT = { is_same_value = root } }
+                root = {
+                    if = {
+                        limit = { has_opinion_modifier = { who = prev modifier = opinion_genocidal_our_species } }
+                        set_country_flag = sh_kin28_reported@prev
+                    }
+                    if = {
+                        limit = { sh_hurt28_world = { PEER = prev } }
+                        set_country_flag = sh_hurt28_prior_world@prev
+                    }
+                }
+            }
+        }
+        log = "SIHAI UPGRADE 0.28.0 [Root.GetName] resumed"
+        if = {
+            limit = { NOT = { has_global_flag = sh_upgrade28_notice } }
+            set_global_flag = sh_upgrade28_notice
+            every_country = {
+                limit = { sh_player28 = yes }
+                country_event = { id = sihaiwater.308 }
+            }
+        }
+    }
+}
+
+country_event = {
+    id = sihaiwater.308
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_player28 = yes has_global_flag = sh_upgrade28_notice }
+    immediate = {
+        create_message = {
+            type = SIHAI_UPGRADE
+            localization = SIHAI_UPGRADE_TEXT
+            days = 90
+            target = root
+        }
+        log = "SIHAI UPGRADE notice requested"
+    }
+}

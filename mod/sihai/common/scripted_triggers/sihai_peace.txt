@@ -1,0 +1,19 @@
+# Memory can change review priority only. Always consult the actual truce.
+sh_war28_ended = {
+    sh_028_active = yes
+    has_communications = $PEER$
+    NOR = { has_truce = $PEER$ is_at_war_with = $PEER$ }
+    OR = {
+        has_country_flag = sh_war28_lost@$PEER$
+        has_country_flag = sh_war28_won@$PEER$
+        has_country_flag = sh_war28_settled@$PEER$
+    }
+}
+sh_war28_needs_economy = {
+    sh_war28_ended = { PEER = $PEER$ }
+    OR = {
+        has_country_flag = sh_war28_lost@$PEER$
+        AND = { is_difficulty > 2 has_country_flag = sh_war28_settled@$PEER$ }
+        is_difficulty > 4
+    }
+}

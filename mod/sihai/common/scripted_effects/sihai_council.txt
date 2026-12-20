@@ -1,0 +1,23 @@
+# Vanilla focus.505 reads the finish modifier on on_agenda_finished.
+# Mirror COUNCIL_AGENDA_COOLDOWN (10800 days) with a small margin.
+# An older modifier still present on a subsequent launch can extend
+# our own abstention but cannot shorten the vanilla interval.
+sh_council28_remember = {
+    if = {
+        limit = { has_modifier = agenda_$TOPIC$_finish }
+        set_timed_country_flag = { flag = sh_council28_lock_$TOPIC$ days = 10830 }
+    }
+}
+sh_council28_select = {
+    if = {
+        limit = { sh_council28_room = yes }
+        set_council_agenda = agenda_$TOPIC$
+        if = {
+            limit = { has_agenda_selected = agenda_$TOPIC$ }
+            sh_strategy_spend = yes
+            set_timed_country_flag = { flag = sh_council28_lock_$TOPIC$ days = 10830 }
+            log = "SIHAI COUNCIL [Root.GetName] selected agenda_$TOPIC$"
+        }
+        else = { log = "SIHAI COUNCIL [Root.GetName] selection unconfirmed agenda_$TOPIC$" }
+    }
+}

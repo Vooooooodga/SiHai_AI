@@ -10,6 +10,7 @@ sh_remember_unreturned = {
             set_timed_country_flag = { flag = sh_repeat_gap@from days = 540 }
         }
         remove_country_flag = sh_uncertain_access@from
+        sh_rep28_unreturned = yes
         set_timed_country_flag = { flag = sh_uncertain_access@from days = 2160 }
         remove_country_flag = sh_late_science@from
         remove_country_flag = sh_late_commerce@from
@@ -28,6 +29,11 @@ sh_remember_unreturned = {
     }
 }
 sh_late_return = {
+    if = {
+        limit = { sh_028_active = yes has_opinion_modifier = { who = from modifier = sihai_opinion_route_gap } }
+        remove_opinion_modifier = { who = from modifier = sihai_opinion_route_gap }
+    }
+    sh_rep28_repair = yes
     remove_country_flag = sh_missed_grant@from
     remove_country_flag = sh_access_one@from
     remove_country_flag = sh_repeat_gap@from

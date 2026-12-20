@@ -1,0 +1,68 @@
+# Country scope. A reserve protects recruitment and traditions. It does
+# not buy agenda progress. Vanilla decides when and whether to launch.
+sh_council28_room = {
+    sh_028_active = yes
+    is_difficulty > 2
+    has_paragon_dlc = yes
+    is_regular_empire = yes
+    is_gestalt = no
+    is_nomadic = no
+    has_agenda_selected = no
+    exists = ruler
+    ruler = { is_ruler = yes }
+    sh_civil_room = yes
+    sh_free_plan = yes
+    sh_treasury = yes
+    has_resource = { type = unity amount >= 500 }
+    has_monthly_income = { resource = unity value > 5 }
+    NOR = {
+        has_country_flag = sh_council28_pause
+        has_country_flag = sh_invested
+        has_country_flag = sh_market_review
+        has_country_flag = sh_military_call
+    }
+}
+# 01_council_agendas_traditions.txt potential and allow, plus local
+# reasons to choose each. The common gate above excludes gestalt/nomads.
+sh_council28_training = {
+    has_tradition = tr_statecraft_adopt
+    NOR = {
+        has_country_flag = sh_council28_lock_departmental_efficiency
+        has_modifier = agenda_departmental_efficiency_finish
+    }
+    any_owned_leader = { is_councilor = yes is_ruler = no has_base_skill < 5 }
+}
+sh_council28_peace = {
+    has_tradition = tr_harmony_adopt
+    NOR = {
+        has_country_flag = sh_council28_lock_inner_stability
+        has_modifier = agenda_inner_stability_finish
+    }
+    any_owned_colony = {
+        exists = planet
+        planet = { is_controlled_by = root is_under_colonization = no planet_stability < 45 }
+    }
+}
+sh_council28_refit = {
+    has_tradition = tr_supremacy_adopt
+    NOR = {
+        has_country_flag = sh_council28_lock_military_buildup
+        has_modifier = agenda_military_buildup_finish
+    }
+    country_uses_bio_ships = no
+    has_resource = { type = alloys amount >= 500 }
+    has_monthly_income = { resource = alloys value >= 10 }
+    used_naval_capacity_percent < 0.8
+    OR = { has_country_flag = sh_recent_defeat has_country_flag = sh_line_refit has_country_flag = sh_home_breached }
+}
+sh_council28_relations = {
+    has_tradition = tr_diplomacy_adopt
+    NOR = {
+        has_valid_civic = civic_inwards_perfection
+        has_valid_civic = civic_hive_devouring_swarm
+        has_country_flag = sh_council28_lock_build_relations
+        has_modifier = agenda_build_relations_finish
+    }
+    sh_speaker = yes
+    OR = { num_research_agreements > 0 has_federation = yes }
+}

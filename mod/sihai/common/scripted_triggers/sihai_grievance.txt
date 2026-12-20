@@ -1,0 +1,157 @@
+# All reads on the observing country. Neither a lost war nor an
+# unconfirmed report establishes who destroyed a population centre.
+sh_hurt28_world = {
+    OR = {
+        has_opinion_modifier = { who = $PEER$ modifier = opinion_cracked_my_world }
+        has_opinion_modifier = { who = $PEER$ modifier = opinion_swept_my_world }
+        has_opinion_modifier = { who = $PEER$ modifier = opinion_toxified_my_world }
+        has_opinion_modifier = { who = $PEER$ modifier = opinion_shielded_my_world }
+    }
+}
+sh_hurt28_proud = {
+    OR = {
+        has_valid_civic = civic_warrior_culture
+        has_valid_civic = civic_nationalistic_zeal
+        has_valid_civic = civic_crusader_spirit
+        has_ethic = ethic_fanatic_militarist
+        has_ethic = ethic_absolute_militarist
+    }
+}
+# Personality is checked at the time of choice. It never rewrites a fact.
+sh_hurt28_rigid = {
+    is_gestalt = no
+    exists = ruler
+    ruler = {
+        OR = {
+            has_trait = leader_trait_aggressive
+            has_trait = leader_trait_stubborn
+            has_trait = leader_trait_stubborn_2
+            has_trait = leader_trait_intolerant
+            has_trait = leader_trait_intolerant_2
+        }
+    }
+}
+sh_hurt28_conciliatory = {
+    is_gestalt = no
+    exists = ruler
+    ruler = {
+        OR = {
+            has_trait = leader_trait_peacekeeper
+            has_trait = leader_trait_master_diplomat
+            has_trait = leader_trait_cautious
+        }
+    }
+}
+# Default countries' own species, not every resident or lookalike portrait.
+sh_kin28_identity = {
+    OR = {
+        has_valid_civic = civic_nationalistic_zeal
+        has_ethic = ethic_fanatic_xenophobe
+        has_ethic = ethic_absolute_xenophobe
+    }
+}
+sh_kin28_report = {
+    has_opinion_modifier = { who = $PEER$ modifier = opinion_genocidal_our_species }
+    NOT = { has_country_flag = sh_kin28_reported@$PEER$ }
+}
+sh_kin28_archive = {
+    OR = {
+        has_country_flag = sh_kin28_purge_scar@$PEER$
+        has_country_flag = sh_kin28_food_scar@$PEER$
+        has_country_flag = sh_kin28_slave_scar@$PEER$
+    }
+}
+sh_kin28_severe = {
+    sh_kin28_identity = yes
+    sh_kin28_archive = { PEER = $PEER$ }
+}
+# PLANET. Only after the observer's fresh full colony intel check.
+sh_kin28_site = {
+    is_colony = yes
+    is_owned_by = $HOLDER$
+    is_controlled_by = $HOLDER$
+    is_in_sensor_range_of_country = $OBSERVER$
+    is_under_colonization = no
+    has_orbital_bombardment = no
+}
+# POP GROUP. A foreign policy alone never counts.
+sh_kin28_people = {
+    is_owned_by = $HOLDER$
+    pop_group_size > 0
+    is_sapient = yes
+    is_same_species = $OBSERVER$
+}
+sh_kin28_food = {
+    OR = {
+        AND = { is_enslaved = yes has_slavery_type = { country = $HOLDER$ type = slavery_livestock } }
+        AND = { is_being_purged = yes has_purge_type = { country = $HOLDER$ type = purge_processing } }
+    }
+}
+sh_kin28_abuse = {
+    any_owned_pop_group = {
+        sh_kin28_people = { HOLDER = $HOLDER$ OBSERVER = $OBSERVER$ }
+        OR = { is_enslaved = yes sh_kin28_food = { HOLDER = $HOLDER$ } }
+    }
+}
+
+sh_hurt28_remembers = {
+    sh_028_active = yes
+    has_communications = $PEER$
+    OR = {
+        sh_kin28_archive = { PEER = $PEER$ }
+        has_country_flag = sh_kin28_purge@$PEER$
+        has_country_flag = sh_kin28_food@$PEER$
+        has_country_flag = sh_kin28_slave@$PEER$
+        has_country_flag = sh_hurt28_scar@$PEER$
+        has_country_flag = sh_hurt28_invaded@$PEER$
+        has_country_flag = sh_hurt28_humiliated@$PEER$
+    }
+}
+# An old catastrophe can cease to govern today's choices without being erased.
+sh_hurt28_unresolved = {
+    sh_hurt28_remembers = { PEER = $PEER$ }
+    OR = {
+        NOT = { has_country_flag = sh_hurt28_relief@$PEER$ }
+        sh_kin28_severe = { PEER = $PEER$ }
+    }
+    OR = {
+        has_country_flag = sh_kin28_purge@$PEER$
+        has_country_flag = sh_kin28_food@$PEER$
+        has_country_flag = sh_kin28_slave@$PEER$
+        AND = {
+            sh_kin28_archive = { PEER = $PEER$ }
+            OR = { sh_kin28_identity = yes sh_hurt28_rigid = yes is_xenophobe = yes }
+        }
+        has_country_flag = sh_hurt28_invaded@$PEER$
+        has_country_flag = sh_hurt28_humiliated@$PEER$
+        has_country_flag = sh_hurt28_recent_world@$PEER$
+        AND = {
+            has_country_flag = sh_hurt28_scar@$PEER$
+            OR = { sh_hurt28_proud = yes is_xenophobe = yes sh_hurt28_rigid = yes is_gestalt = yes }
+        }
+    }
+}
+# Only veto our own optional new overture. Existing rights, the base game's
+# diplomacy and defensive cooperation remain available.
+sh_hurt28_hard_line = {
+    sh_hurt28_unresolved = { PEER = $PEER$ }
+    OR = {
+        sh_kin28_severe = { PEER = $PEER$ }
+        AND = { has_country_flag = sh_kin28_broken@$PEER$ sh_hurt28_conciliatory = no }
+        AND = {
+            has_country_flag = sh_hurt28_scar@$PEER$
+            OR = {
+                has_valid_civic = civic_nationalistic_zeal
+                has_ethic = ethic_fanatic_xenophobe
+                has_ethic = ethic_absolute_xenophobe
+            }
+        }
+        AND = {
+            sh_hurt28_conciliatory = no
+            OR = {
+                AND = { has_country_flag = sh_hurt28_again@$PEER$ OR = { sh_hurt28_rigid = yes sh_hurt28_proud = yes is_xenophobe = yes } }
+                AND = { has_country_flag = sh_hurt28_humiliated@$PEER$ sh_hurt28_proud = yes sh_hurt28_rigid = yes }
+            }
+        }
+    }
+}

@@ -1,0 +1,39 @@
+# Only a main participant records its own publicly known outcome.
+# No rival classification, fleet snapshot, ship budget or truce change.
+sh_war28_record = {
+    if = {
+        limit = {
+            sh_028_active = yes
+            exists = $PEER$
+            NOT = { is_same_value = $PEER$ }
+            has_communications = $PEER$
+            $PEER$ = { is_country_type = default }
+            NOT = { has_country_flag = sh_war28_receipt@$PEER$ }
+        }
+        remove_country_flag = sh_war28_lost@$PEER$
+        remove_country_flag = sh_war28_won@$PEER$
+        remove_country_flag = sh_war28_settled@$PEER$
+        set_timed_country_flag = { flag = sh_war28_$RESULT$@$PEER$ years = 12 }
+        set_timed_country_flag = { flag = sh_war28_receipt@$PEER$ days = 1 }
+        if = {
+            limit = { has_country_flag = sh_war28_$RESULT$@$PEER$ }
+            sh_hurt28_remember = { PEER = $PEER$ ATTACKER = $ATTACKER$ DEFENDER = $DEFENDER$ }
+            log = "SIHAI PEACE [This.GetName] $RESULT$ recorded"
+            # Address only the human principal, never an uninvolved observer.
+            # This message discloses no private plans or third-party intelligence.
+            if = {
+                limit = { $PEER$ = { is_ai = no } }
+                $PEER$ = {
+                    create_message = {
+                        type = SIHAI_AFTER_WAR
+                        localization = SIHAI_AFTER_WAR_TEXT
+                        days = 60
+                        target = prev
+                        variable = { type = name localization = SIHAI_PEER scope = prev }
+                    }
+                }
+                log = "SIHAI PEACE human principal notice requested"
+            }
+        }
+    }
+}

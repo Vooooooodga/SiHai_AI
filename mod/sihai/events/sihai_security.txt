@@ -14,6 +14,32 @@ country_event = {
                 modifier = { factor = 1.45 root = { has_country_flag = sh_incoming_claim@prev } }
                 modifier = { factor = 1.25 root = { has_country_flag = sh_repeated_claim@prev } }
                 modifier = { factor = 1.4 root = { has_country_flag = sh_lost_to@prev } }
+                # The same existing candidate pool and annual attention limit.
+                # No new spy target or action solely on the basis of an old war.
+                modifier = {
+                    factor = 1.45
+                    root = {
+                        sh_war28_ended = { PEER = prev }
+                        has_country_flag = sh_war28_lost@prev
+                        NOT = { has_country_flag = sh_lost_to@prev }
+                    }
+                }
+                modifier = {
+                    factor = 1.2
+                    root = {
+                        sh_war28_ended = { PEER = prev }
+                        NOT = { has_country_flag = sh_war28_lost@prev }
+                    }
+                }
+                modifier = {
+                    factor = 1.35
+                    root = {
+                        sh_hurt28_unresolved = { PEER = prev }
+                        NOT = { has_truce = prev }
+                        NOT = { sh_war28_ended = { PEER = prev } }
+                        NOT = { has_country_flag = sh_lost_to@prev }
+                    }
+                }
                 modifier = { factor = 2 root = { sh_attribution = { PEER = prev } } }
             }
             root = {

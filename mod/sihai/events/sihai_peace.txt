@@ -1,0 +1,35 @@
+namespace = sihaiwater
+
+# Root and From can swap on forced peace. Use the actual principal countries.
+country_event = {
+    id = sihaiwater.235
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        is_multiplayer = no
+        exists = fromfrom
+        exists = fromfromfrom
+        OR = { fromfrom = { sh_028_active = yes } fromfromfrom = { sh_028_active = yes } }
+    }
+    immediate = {
+        fromfrom = { sh_war28_record = { PEER = fromfromfrom RESULT = settled ATTACKER = fromfrom DEFENDER = fromfromfrom } }
+        fromfromfrom = { sh_war28_record = { PEER = fromfrom RESULT = settled ATTACKER = fromfrom DEFENDER = fromfromfrom } }
+    }
+}
+
+# A negotiated settlement names the primary attacker and defender in
+# Root and From. Do not use the separate early-exit callback for allies.
+country_event = {
+    id = sihaiwater.236
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        is_multiplayer = no
+        exists = from
+        OR = { sh_028_active = yes from = { sh_028_active = yes } }
+    }
+    immediate = {
+        sh_war28_record = { PEER = from RESULT = settled ATTACKER = root DEFENDER = from }
+        from = { sh_war28_record = { PEER = root RESULT = settled ATTACKER = root DEFENDER = from } }
+    }
+}

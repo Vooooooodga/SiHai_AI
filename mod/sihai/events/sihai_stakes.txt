@@ -7,7 +7,10 @@ country_event = {
     hide_window = yes
     trigger = {
         exists = from
-        sh_active = yes
+        OR = {
+            sh_active = yes
+            AND = { sh_player28 = yes from = { sh_028_active = yes } }
+        }
         NOT = { is_same_value = from }
         has_communications = from
         from = { sh_active = yes is_difficulty > 1 has_communications = root }
@@ -22,6 +25,7 @@ country_event = {
                 }
                 set_timed_country_flag = { flag = sh_repeated_claim@root days = 720 }
             }
+            if = { limit = { sh_028_active = yes } remove_country_flag = sh_hurt28_relief@root }
             sh_notice_environment = { KIND = claim }
             remove_country_flag = sh_assurance@root
             remove_country_flag = sh_incoming_claim@root
@@ -37,13 +41,17 @@ country_event = {
     hide_window = yes
     trigger = {
         exists = from
-        sh_speaker = yes
         NOT = { is_same_value = from }
         has_communications = from
-        from = { sh_speaker = yes has_communications = root }
+        from = { has_communications = root }
+        OR = {
+            AND = { sh_speaker = yes from = { sh_speaker = yes } }
+            AND = { sh_028_active = yes sh_speaker = yes from = { sh_player28_peer = yes } }
+            AND = { sh_player28_peer = yes from = { sh_028_active = yes sh_speaker = yes } }
+        }
     }
     immediate = {
-        sh_register_assurance = { PEER = from }
-        from = { sh_register_assurance = { PEER = root } }
+        if = { limit = { sh_speaker = yes } sh_register_assurance = { PEER = from } }
+        if = { limit = { from = { sh_speaker = yes } } from = { sh_register_assurance = { PEER = root } } }
     }
 }

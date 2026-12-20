@@ -1,0 +1,105 @@
+# This review does not change the vanilla election result.
+# Check only the current ruler's known faction. Its approval is not a vote count.
+sh_mandate28_scrutiny = {
+    sh_028_active = yes
+    is_difficulty > 1
+    sh_electorate = yes
+    is_democratic_authority = yes
+    exists = ruler
+    exists = ruler.pop_faction
+    NOT = { has_valid_civic = civic_shadow_council }
+    OR = { has_country_flag = sh_bill_site has_country_flag = sh_bill_claim has_country_flag = sh_bill_pact }
+    OR = {
+        AND = {
+            OR = { has_valid_civic = civic_parliamentary_system is_egalitarian = yes }
+            ruler.pop_faction = { faction_approval < 0.5 }
+        }
+        ruler.pop_faction = { faction_approval < 0.35 }
+    }
+}
+
+# Re-evaluate one and the same proposal, including all original legal tests.
+sh_mandate28_still_valid = {
+    sh_028_active = yes
+    sh_electorate = yes
+    is_democratic_authority = yes
+    exists = ruler
+    exists = ruler.pop_faction
+    has_country_flag = sh_review28_bloc@ruler.pop_faction
+    has_country_flag = sh_sponsor@ruler
+    sh_quorum = yes
+    OR = {
+        ruler.pop_faction = { faction_approval >= 0.5 }
+        AND = {
+            ruler.pop_faction = { faction_approval >= 0.35 }
+            has_resource = { type = energy amount > 750 }
+            has_monthly_income = { resource = energy value > 4 }
+            NOT = { has_country_flag = sh_previous_shortfall }
+            OR = {
+                AND = { has_country_flag = sh_bill_site has_country_flag = sh_learned_site }
+                AND = { has_country_flag = sh_bill_pact has_country_flag = sh_ally_fighting }
+                AND = {
+                    has_country_flag = sh_bill_claim
+                    is_militarist = yes
+                    any_neighbor_country = {
+                        has_communications = root
+                        is_country_type = default
+                        root = {
+                            has_country_flag = sh_review28_peer@prev
+                            has_country_flag = sh_incoming_claim@prev
+                            has_communications = prev
+                            has_rival = prev
+                            has_intel = { who = prev intel = relative_fleet }
+                            relative_power = { who = prev category = fleet value > equivalent }
+                            sh_mandate28_peer_affordable = { PEER = prev }
+                            NOR = {
+                                has_country_flag = sh_lost_to@prev
+                                has_defensive_pact = prev
+                                has_non_aggression_pact = prev
+                                is_in_federation_with = prev
+                                has_commercial_pact = prev
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+# A higher-difficulty cabinet requires independent *current* fleet and
+# economic information for a new optional claim when civilian risk is high.
+# Never use an unknown economy as evidence that the opponent is weak.
+sh_mandate28_needs_comparison = {
+    sh_028_active = yes
+    is_difficulty > 3
+    OR = {
+        has_country_flag = sh_outlook_risk
+        has_country_flag = sh_previous_shortfall
+        has_country_flag = sh_outlook_mixed
+        has_country_flag = sh_surprise28_revised
+        AND = { is_egalitarian = yes has_country_flag = sh_bloc_changed }
+    }
+}
+sh_mandate28_peer_affordable = {
+    # Exclude a truce-bound rival as grounds for this extra claims budget.
+    # Vanilla can still make its own legal claims. A prior victory is not intel.
+    OR = { sh_028_active = no NOT = { has_truce = $PEER$ } }
+    OR = {
+        AND = {
+            sh_mandate28_needs_comparison = no
+            NOT = { sh_war28_needs_economy = { PEER = $PEER$ } }
+            NOT = { sh_hurt28_unresolved = { PEER = $PEER$ } }
+        }
+        AND = {
+            has_intel = { who = $PEER$ intel = intel_economy_relative_power }
+            NOT = { has_stale_intel = { who = $PEER$ intel = relative_fleet } }
+            NOT = { has_stale_intel = { who = $PEER$ intel = intel_economy_relative_power } }
+            relative_power = { who = $PEER$ category = economy value >= equivalent }
+            OR = {
+                AND = { country_uses_bio_ships = no has_resource = { type = alloys amount > 600 } has_monthly_income = { resource = alloys value > 6 } }
+                AND = { country_uses_bio_ships = yes has_resource = { type = food amount > 800 } has_monthly_income = { resource = food value > 8 } }
+            }
+        }
+    }
+}

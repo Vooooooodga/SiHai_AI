@@ -74,6 +74,7 @@ sh_update_outlook = {
     clear_variable = sh_outlook_total
 }
 sh_refresh_outlook = {
+    sh_surprise28_check = yes
     sh_predict_outlook = yes
     remove_country_flag = sh_outlook_open
     remove_country_flag = sh_outlook_risk

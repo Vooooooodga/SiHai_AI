@@ -1,5 +1,6 @@
 # A single annual authorization. Do not spend the same opportunity on diplomacy and construction.
 sh_home_choice = {
+    sh_settle_consider = yes
     if = {
         limit = { sh_follow_plan = yes }
         if = {

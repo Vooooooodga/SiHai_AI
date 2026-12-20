@@ -4,18 +4,24 @@ sh_offer_warning = {
     if = {
         limit = { sh_speaker = yes is_difficulty > 1 sh_free = yes has_country_flag = sh_hit_crisis }
         random_relation = {
-            limit = { sh_warning_link = yes }
+            limit = {
+                OR = {
+                    AND = { is_ai = yes sh_warning_link = yes }
+                    sh_warning28_player_link = { SENDER = root }
+                }
+            }
             weights = {
                 base = 1
                 modifier = { factor = 2 has_defensive_pact = root }
-                modifier = { factor = 1.5 root = { is_difficulty > 3 } sh_gate_history = yes }
+                modifier = { factor = 1.5 is_ai = yes root = { is_difficulty > 3 } sh_gate_history = yes }
                 modifier = {
                     factor = 2
+                    is_ai = yes
                     root = { is_difficulty > 3 }
                     OR = { sh_gate_at_risk = yes sh_near_clash = yes }
                 }
                 modifier = { factor = 1.5 is_in_federation_with = root }
-                modifier = { factor = 1.5 root = { has_country_flag = sh_warned@prev } }
+                modifier = { factor = 1.5 is_ai = yes root = { has_country_flag = sh_warned@prev } }
             }
             random_list = {
                 60 = {
@@ -23,19 +29,26 @@ sh_offer_warning = {
                     modifier = { factor = 1.4 is_in_federation_with = root }
                     modifier = { factor = 1.4 root = { is_xenophile = yes } }
                     modifier = { factor = 0.6 root = { is_xenophobe = yes } }
-                    modifier = { factor = 1.3 root = { has_country_flag = sh_warned@prev } }
+                    modifier = { factor = 1.3 is_ai = yes root = { has_country_flag = sh_warned@prev } }
                     modifier = { factor = 1.25 root = { sh_late = yes } }
                     modifier = { factor = 0.6 root = { is_difficulty > 2 sh_deficit = yes } }
-                    root = {
-                        set_timed_country_flag = { flag = sh_sent@prev days = 30 }
-                        if = {
-                            limit = { is_difficulty > 3 }
-                            set_timed_country_flag = { flag = sh_first_dispatch@prev days = 148 }
-                            set_timed_country_flag = { flag = sh_may_confirm days = 148 }
-                        }
-                        set_timed_country_flag = { flag = sh_pace days = 90 }
+                    root = { set_timed_country_flag = { flag = sh_pace days = 90 } }
+                    if = {
+                        limit = { sh_player28_peer = yes }
+                        root = { set_timed_country_flag = { flag = sh_warning28_direct@prev days = 30 } }
+                        country_event = { id = sihaiwater.306 days = 12 scopes = { from = root } }
                     }
-                    country_event = { id = sihaiwater.33 days = 12 scopes = { from = root } }
+                    else = {
+                        root = {
+                            set_timed_country_flag = { flag = sh_sent@prev days = 30 }
+                            if = {
+                                limit = { is_difficulty > 3 }
+                                set_timed_country_flag = { flag = sh_first_dispatch@prev days = 148 }
+                                set_timed_country_flag = { flag = sh_may_confirm days = 148 }
+                            }
+                        }
+                        country_event = { id = sihaiwater.33 days = 12 scopes = { from = root } }
+                    }
                     log = "SIHAI WARNING SENT"
                 }
                 40 = { log = "SIHAI WARNING HELD" }

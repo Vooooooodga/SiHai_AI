@@ -1,5 +1,6 @@
 # One issue and one participant per country. Keep the lock and pair backoff on cancellation.
 sh_recall_access = {
+    remove_country_flag = sh_route28_independent
     remove_country_flag = sh_first_move
     remove_country_flag = sh_private_option
     remove_country_flag = sh_study_pending
@@ -43,29 +44,22 @@ sh_request_access = {
             modifier = { factor = 1.6 root = { has_country_flag = sh_helped@prev } }
             modifier = { factor = 1.3 root = { has_country_flag = sh_two_prompt@prev } }
             modifier = { factor = 1.4 root = { has_country_flag = sh_access_both@prev } }
+            modifier = { factor = 1.65 root = { sh_rep28_reliable = { PEER = prev } } }
+            modifier = { factor = 0.55 root = { sh_hurt28_unresolved = { PEER = prev } } }
+            modifier = {
+                factor = 0.65
+                root = {
+                    sh_rep28_cautious = { PEER = prev }
+                    NOT = { has_country_flag = sh_uncertain_access@prev }
+                }
+            }
+            modifier = { factor = 0.45 root = { sh_rep28_repeated_gap = { PEER = prev } } }
             modifier = { factor = 1.2 root = { sh_assured = { PEER = prev } } }
             modifier = { factor = 0.5 root = { has_country_flag = sh_unreturned@prev } }
             modifier = { factor = 0.45 root = { has_country_flag = sh_uncertain_access@prev } }
             modifier = { factor = 1.5 has_non_aggression_pact = root }
         }
-        root = {
-            set_timed_country_flag = { flag = sh_pace days = 90 }
-            set_timed_country_flag = { flag = sh_access_lock days = 320 }
-            set_timed_country_flag = { flag = sh_access_out days = 295 }
-            set_timed_country_flag = { flag = sh_access_to@prev days = 295 }
-            set_timed_country_flag = { flag = sh_access_backoff@prev days = 1080 }
-            if = {
-                limit = { has_commercial_pact = prev NOT = { has_country_flag = sh_bill_lab } }
-                set_timed_country_flag = { flag = sh_access_trade days = 295 }
-                log = "SIHAI ACCORD commercial offer"
-            }
-            else = {
-                set_timed_country_flag = { flag = sh_access_science days = 295 }
-                log = "SIHAI ACCORD research offer"
-            }
-            country_event = { id = sihaiwater.146 days = 110 scopes = { from = prev } }
-        }
-        country_event = { id = sihaiwater.143 days = 5 scopes = { from = root } }
+        sh_route28_send = yes
     }
 }
 
@@ -107,12 +101,20 @@ sh_access_monitor = {
 sh_access_result = {
     if = {
         limit = { has_country_flag = sh_access_return from = { NOT = { has_closed_borders = root } } }
+        sh_route28_record = { OLD = gap NEW = kept }
+        sh_player28_notice = { OUTCOME = KEPT }
         remove_country_flag = sh_access_one@from
+        if = {
+            limit = { sh_rep28_cautious = { PEER = from } }
+            sh_rep28_repair = yes
+        }
+        else = { sh_rep28_cooperate = yes }
         remove_country_flag = sh_uncertain_access@from
         remove_country_flag = sh_missed_grant@from
         set_timed_country_flag = { flag = sh_access_both@from days = 1440 }
         if = {
             limit = { has_country_flag = sh_access_seen }
+            sh_hurt28_ease = { PEER = from }
             sh_notice_environment = { KIND = aid }
             set_timed_country_flag = { flag = sh_access_used@from days = 840 }
             set_timed_country_flag = { flag = sh_access_used days = 840 }
@@ -125,10 +127,16 @@ sh_access_result = {
         remove_country_flag = sh_access_both@from
         remove_country_flag = sh_access_used@from
         set_timed_country_flag = { flag = sh_access_one@from days = 1080 }
+        sh_route28_record = { OLD = kept NEW = gap }
+        sh_player28_notice = { OUTCOME = GAP }
+        if = {
+            limit = { NOT = { has_country_flag = sh_first_move } }
+            sh_rep28_unreturned = yes
+        }
         sh_remember_unreturned = yes
         log = "SIHAI ACCORD unilateral no attribution"
     }
-    else = { log = "SIHAI ACCORD mixed observations" }
+    else = { sh_player28_notice = { OUTCOME = LAPSED } log = "SIHAI ACCORD mixed observations" }
 }
 
 sh_choose_cooperation = { sh_execute_stance = { STANCE = diplo_stance_cooperative } }

@@ -1,0 +1,67 @@
+namespace = sihaiwater
+
+# Record vanilla launches too, even at low difficulty, at war, or
+# when the shared action slot is busy. Early launches also fire this.
+country_event = {
+    id = sihaiwater.290
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_028_active = yes has_paragon_dlc = yes }
+    immediate = {
+        sh_council28_remember = { TOPIC = departmental_efficiency }
+        sh_council28_remember = { TOPIC = inner_stability }
+        sh_council28_remember = { TOPIC = military_buildup }
+        sh_council28_remember = { TOPIC = build_relations }
+        # Give vanilla time to clear the launched agenda. Never replace
+        # an agenda already selected by the AI in the meantime.
+        country_event = { id = sihaiwater.291 days = 1 }
+    }
+}
+country_event = {
+    id = sihaiwater.291
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        sh_council28_room = yes
+        OR = {
+            sh_council28_training = yes
+            sh_council28_relations = yes
+            sh_council28_refit = yes
+            sh_council28_peace = yes
+        }
+    }
+    immediate = {
+        random_list = {
+            25 = {
+                modifier = { factor = 0 sh_council28_training = no }
+                modifier = { factor = 1.5 ruler = { has_base_skill < 4 } }
+                sh_council28_select = { TOPIC = departmental_efficiency }
+            }
+            55 = {
+                modifier = { factor = 0 sh_council28_peace = no }
+                modifier = { factor = 1.3 is_ethic_represented_on_council = ethic_pacifist }
+                sh_council28_select = { TOPIC = inner_stability }
+            }
+            35 = {
+                modifier = { factor = 0 sh_council28_refit = no }
+                modifier = { factor = 1.4 is_ethic_represented_on_council = ethic_militarist }
+                sh_council28_select = { TOPIC = military_buildup }
+            }
+            20 = {
+                modifier = { factor = 0 sh_council28_relations = no }
+                modifier = { factor = 1.5 is_ethic_represented_on_council = ethic_xenophile }
+                sh_council28_select = { TOPIC = build_relations }
+            }
+            15 = { log = "SIHAI COUNCIL [Root.GetName] deferred to vanilla" }
+        }
+        set_timed_country_flag = { flag = sh_council28_pause days = 180 }
+    }
+}
+# New traditions can open choices during a vacancy. No polling.
+country_event = {
+    id = sihaiwater.292
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_028_active = yes has_paragon_dlc = yes has_agenda_selected = no }
+    immediate = { country_event = { id = sihaiwater.291 days = 1 } }
+}
