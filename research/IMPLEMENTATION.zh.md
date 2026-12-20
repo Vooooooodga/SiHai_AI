@@ -2,6 +2,16 @@
 
 按 [需求原表](requirements.psv) 编号。[M4](LIVE-M4.zh.md)只测了修订前的 `f40001b`。0.26.0 朋友包修正一处旧情报调用，[0.27.0](INTEGRATION-027.zh.md)、[0.27.1](INTELLIGENCE-0271.zh.md) 和 [0.27.2](DEVELOPMENT-0272.zh.md) 的变化尚未进游戏。“实测片段”只代表已观察到的局部现象。参见[改动清单](../CURRENT.zh.md)和[任务书](../GOAL.zh.md)。
 
+## 0.28.23 增补　[仅静态检查]
+
+| 需求 | 实现 | 尚未核实 |
+|---|---|---|
+| 05、24、25、26 | [矿物报告](../mod/sihai/common/scripted_triggers/sihai_minerals.txt)核对收支、时效、来源和争议。[初次回信](../mod/sihai/events/sihai_strategy.txt)使用本国的[四个月库存估计](../mod/sihai/common/scripted_effects/sihai_quotes.txt) | 同月内收支变化、按资源判断等待、失联和订正 |
+| 27、34、35 | [本地市场复查](../mod/sihai/events/sihai_quotes.txt)只在新询价后安排一次。矿物求助冷却不能单独延长[建设侧重](../mod/sihai/common/ai_budget/sihai_context.txt) | 市场是否有可买项目、真实预算分配、年度计划 |
+| 49、54、55、60 | [贸易支出](../mod/sihai/common/ai_budget/sihai_strategy.txt)仅参考对应物资的记录。无额外询问，无玩家仓库读取，保留旧复查入口 | 实际成交、长期影响、旧局及退出 |
+
+[逐项复核、已知限制和待测场景](INTEGRATION-02823.zh.md)
+
 ## 0.28.22 增补　[仅静态检查]
 
 | 需求 | 实现 | 尚未核实 |
@@ -423,7 +433,7 @@
 | `sihai_plan.txt` | [B](../mod/sihai/common/ai_budget/sihai_plan.txt) · [O](../mod/sihai/common/on_actions/sihai_plan.txt) · [F](../mod/sihai/common/scripted_effects/sihai_plan.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_plan.txt) · [E](../mod/sihai/events/sihai_plan.txt) | 122、123、124、128、129、130、131、132、133、134、139、140、126、127、135、136、399、137、138、141、125、414、415 |
 | `sihai_player.txt` | [M](../mod/sihai/common/message_types/sihai_player.txt) · [O](../mod/sihai/common/on_actions/sihai_player.txt) · [R](../mod/sihai/common/opinion_modifiers/sihai_player.txt) · [F](../mod/sihai/common/scripted_effects/sihai_player.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_player.txt) · [E](../mod/sihai/events/sihai_player.txt) | 301、302、303、304、305 |
 | `sihai_projects.txt` | [O](../mod/sihai/common/on_actions/sihai_projects.txt) · [F](../mod/sihai/common/scripted_effects/sihai_projects.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_projects.txt) · [E](../mod/sihai/events/sihai_projects.txt) | 40、42、41、43、44、45、46、47 |
-| `sihai_quotes.txt` | [F](../mod/sihai/common/scripted_effects/sihai_quotes.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_quotes.txt) · [E](../mod/sihai/events/sihai_quotes.txt) | 195、196、197、316、317 |
+| `sihai_quotes.txt` | [F](../mod/sihai/common/scripted_effects/sihai_quotes.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_quotes.txt) · [E](../mod/sihai/events/sihai_quotes.txt) | 195、196、197、316、317、432 |
 | `sihai_reciprocity.txt` | [F](../mod/sihai/common/scripted_effects/sihai_reciprocity.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_reciprocity.txt) · [E](../mod/sihai/events/sihai_reciprocity.txt) | 191、192、193 |
 | `sihai_refit.txt` | [B](../mod/sihai/common/ai_budget/sihai_refit.txt) · [O](../mod/sihai/common/on_actions/sihai_refit.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_refit.txt) · [E](../mod/sihai/events/sihai_refit.txt) | 280、281、282、283、284、285、286、401 |
 | `sihai_relief.txt` | [T](../mod/sihai/common/scripted_triggers/sihai_relief.txt) · [E](../mod/sihai/events/sihai_relief.txt) | 107、108、109、110 |

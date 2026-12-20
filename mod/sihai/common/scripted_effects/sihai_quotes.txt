@@ -90,6 +90,8 @@ sh_quote28_apply = {
                 NOT = { has_intel = { who = from intel = resource_production } }
             }
             set_timed_country_flag = { flag = sh_supplier_signal days = $LEFT$ }
+            remove_country_flag = sh_supply28_considered
+            set_timed_country_flag = { flag = sh_supply28_considered days = 60 }
             set_timed_country_flag = { flag = sh_vendor_fresh days = $LEFT$ }
             log = "SIHAI SUPPLY updated same source"
         }
@@ -104,4 +106,59 @@ sh_quote28_apply = {
     else = { log = "SIHAI SUPPLY receipt only" }
     remove_country_flag = sh_quote28_verified@from
     remove_country_flag = sh_quote28_withdrawn@from
+}
+
+# Buyer scope only, reused for dispatch and a later first reply.
+# A projection is reserved for the current decision, never a live balance.
+sh_quote28_clear = {
+    if = { limit = { is_variable_set = sh_quote28_stock } clear_variable = sh_quote28_stock }
+    if = { limit = { is_variable_set = sh_quote28_flow } clear_variable = sh_quote28_flow }
+}
+sh_quote28_measure = {
+    sh_quote28_clear = yes
+    if = {
+        limit = {
+            has_country_flag = sh_seek_power
+            NOR = { has_country_flag = sh_seek_food has_country_flag = sh_seek_goods }
+        }
+        export_resource_stockpile_to_variable = { resource = energy variable = sh_quote28_stock }
+        export_trigger_value_to_variable = {
+            trigger = resource_income_compare
+            parameters = { resource = energy }
+            variable = sh_quote28_flow
+        }
+    }
+    else_if = {
+        limit = {
+            has_country_flag = sh_seek_food
+            NOR = { has_country_flag = sh_seek_power has_country_flag = sh_seek_goods }
+        }
+        export_resource_stockpile_to_variable = { resource = food variable = sh_quote28_stock }
+        export_trigger_value_to_variable = {
+            trigger = resource_income_compare
+            parameters = { resource = food }
+            variable = sh_quote28_flow
+        }
+    }
+    else_if = {
+        limit = {
+            has_country_flag = sh_seek_goods
+            NOR = { has_country_flag = sh_seek_power has_country_flag = sh_seek_food }
+        }
+        export_resource_stockpile_to_variable = { resource = consumer_goods variable = sh_quote28_stock }
+        export_trigger_value_to_variable = {
+            trigger = resource_income_compare
+            parameters = { resource = consumer_goods }
+            variable = sh_quote28_flow
+        }
+    }
+    if = {
+        limit = {
+            is_variable_set = sh_quote28_stock
+            is_variable_set = sh_quote28_flow
+            check_variable = { which = sh_quote28_flow value < 0 }
+        }
+        multiply_variable = { which = sh_quote28_flow value = 4 }
+        change_variable = { which = sh_quote28_stock value = sh_quote28_flow }
+    }
 }

@@ -10,6 +10,7 @@ sh_displace = {
     sh_clear_warning = yes
     remove_country_flag = sh_hint
     sh_forget = yes
+    sh_funds28_end = yes
     sh_end_inquiry = yes
     remove_country_flag = sh_probe_receipt
     sh_probe_drop = yes

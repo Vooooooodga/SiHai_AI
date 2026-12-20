@@ -3,7 +3,7 @@ sihai_local = {
     resource = minerals
     type = expenditure
     category = planets
-    potential = { OR = { sh_local_work = yes sh_dev_funding = yes } }
+    potential = { OR = { sh_local_work = yes sh_dev_funding = yes sh_funds28_home = yes } }
     weight = {
         weight = 0.08
         modifier = { factor = 1.2 sh_dev_funding = yes }
@@ -12,8 +12,9 @@ sihai_local = {
         modifier = {
             factor = 1.3
             sh_deficit = yes
+            resource_income_compare = { resource = minerals value < 0 }
             OR = {
-                has_country_flag = sh_retry_local
+                has_country_flag = sh_funds28_local
                 has_country_flag = sh_ore28_retry
             }
         }

@@ -28,7 +28,7 @@ sh_domestic_window = {
     sh_urgent_front = no
     NOR = {
         has_country_flag = sh_after_war
-        has_country_flag = sh_retry_local
+        sh_funds28_need = yes
         has_country_flag = sh_hazard
         has_country_flag = sh_caution
     }
@@ -309,9 +309,24 @@ sh_public_price = {
 }
 sh_supplier_need = {
     OR = {
-        AND = { has_country_flag = sh_seek_power sh_tight_energy = yes }
-        AND = { has_country_flag = sh_seek_food sh_tight_food = yes }
-        AND = { has_country_flag = sh_seek_goods sh_tight_consumer_goods = yes }
+        AND = {
+            has_country_flag = sh_seek_power
+            NOR = { has_country_flag = sh_seek_food has_country_flag = sh_seek_goods }
+            sh_tight_energy = yes
+            resource_income_compare = { resource = energy value < 0 }
+        }
+        AND = {
+            has_country_flag = sh_seek_food
+            NOR = { has_country_flag = sh_seek_power has_country_flag = sh_seek_goods }
+            sh_tight_food = yes
+            resource_income_compare = { resource = food value < 0 }
+        }
+        AND = {
+            has_country_flag = sh_seek_goods
+            NOR = { has_country_flag = sh_seek_power has_country_flag = sh_seek_food }
+            sh_tight_consumer_goods = yes
+            resource_income_compare = { resource = consumer_goods value < 0 }
+        }
     }
 }
 sh_supplier_quote = {
@@ -355,18 +370,21 @@ sh_vendor_surplus = {
             from = { has_country_flag = sh_seek_power }
             has_resource = { type = energy amount > 1100 }
             has_monthly_income = { resource = energy value > 8 }
+            resource_income_compare = { resource = energy value > 8 }
         }
         AND = {
             from = { has_country_flag = sh_seek_food }
             country_uses_food = yes
             has_resource = { type = food amount > 600 }
             has_monthly_income = { resource = food value > 5 }
+            resource_income_compare = { resource = food value > 5 }
         }
         AND = {
             from = { has_country_flag = sh_seek_goods }
             country_uses_consumer_goods = yes
             has_resource = { type = consumer_goods amount > 450 }
             has_monthly_income = { resource = consumer_goods value > 4 }
+            resource_income_compare = { resource = consumer_goods value > 4 }
         }
     }
 }

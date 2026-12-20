@@ -28,7 +28,6 @@ sh_reconsider_project = {
             sh_joint_alert = no
             resource_income_compare = { resource = energy value > 0 }
             NOR = {
-                has_country_flag = sh_retry_local
                 has_country_flag = sh_hazard
                 has_country_flag = sh_hazard_contact
                 has_country_flag = sh_alert_unknown

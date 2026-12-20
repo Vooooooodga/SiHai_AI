@@ -49,8 +49,7 @@ sh_local_work = {
     has_monthly_income = { resource = energy value > 0 }
     OR = {
         has_country_flag = sh_home
-        has_country_flag = sh_retry_local
-        AND = { has_country_flag = sh_tight sh_need = yes }
+        sh_funds28_need = yes
     }
 }
 

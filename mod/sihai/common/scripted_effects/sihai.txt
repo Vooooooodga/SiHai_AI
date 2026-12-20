@@ -47,6 +47,7 @@ sh_reopen = {
     remove_country_flag = sh_cg_down
     remove_country_flag = sh_cg_up
     sh_inquiry28_end = yes
+    sh_funds28_end = yes
     sh_end_quote = yes
     sh_clear_edge = yes
     sh_forget_projects = yes
@@ -79,7 +80,6 @@ sh_approach = {
             modifier = { factor = 1.45 root = { has_country_flag = sh_tip_valid has_country_flag = sh_pick@prev } }
             modifier = { factor = 1.20 root = { has_country_flag = sh_two_prompt@prev } }
             modifier = { factor = 0.65 root = { has_country_flag = sh_two_late@prev } }
-            modifier = { factor = 0.7 root = { is_difficulty > 1 sh_disputed = { PEER = prev } } }
             modifier = { factor = 1.5 has_research_agreement = root root = { sh_middle = yes } }
             modifier = { factor = 1.5 has_defensive_pact = root root = { sh_late = yes } }
             modifier = { factor = 1.5 root = { opinion = { who = prev value > 50 } } }

@@ -18,7 +18,7 @@ sh_focus28_competes = {
     sh_urgent_front = no
     NOR = {
         has_country_flag = sh_after_war
-        has_country_flag = sh_retry_local
+        sh_funds28_need = yes
         has_country_flag = sh_hazard
         has_country_flag = sh_caution
         has_country_flag = sh_hold
@@ -66,6 +66,7 @@ sh_focus28_unfinished = {
 # Compare delivery delays with available reserves. At the highest levels
 # avoid spending the sole enquiry on a reply that cannot arrive in time.
 sh_focus28_can_wait = {
+    OR = { is_difficulty < 5 sh_quote28_runway = yes }
     OR = {
         is_difficulty < 5
         sh_can_wait_for_supply = yes

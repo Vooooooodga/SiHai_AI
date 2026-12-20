@@ -14,13 +14,13 @@ sihai_buffer = {
         modifier = { factor = 1.15 sh_late = yes has_country_flag = sh_alarm }
         modifier = { factor = 1.15 is_xenophile = yes }
         modifier = { factor = 0.85 is_xenophobe = yes }
-        modifier = { factor = 1.25 has_country_flag = sh_tight }
+        modifier = { factor = 1.25 has_country_flag = sh_tight sh_funds28_report = yes }
         # A favourable rumour cannot reduce the advanced buyer's buffer
         # before an actual current follow-up. This is not a delivery.
         modifier = {
             factor = 0.90
             has_country_flag = sh_spare
-            has_country_flag = sh_report
+            sh_funds28_report = yes
             NOT = { has_country_flag = sh_caution }
             OR = {
                 is_difficulty < 4

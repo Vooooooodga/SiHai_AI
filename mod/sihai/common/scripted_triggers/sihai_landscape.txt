@@ -59,7 +59,7 @@ sh_drawdown_station = {
     has_resource = { type = energy amount > 300 }
     has_monthly_income = { resource = minerals value > -12 }
     NOR = {
-        has_country_flag = sh_retry_local
+        sh_funds28_need = yes
         has_country_flag = sh_hazard
         has_country_flag = sh_site_queue
         has_country_flag = sh_home_queue

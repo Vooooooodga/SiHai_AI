@@ -44,3 +44,27 @@ sh_mineral28_update = {
         NOT = { has_country_flag = sh_rx_attempt }
     }
 }
+
+# ROOT is the AI buyer in these two budget entries. Retire spending at
+# day 90 even if the addressed source disappears before the callback.
+sh_funds28_report = {
+    has_country_flag = sh_report
+    timed_flag_days_left = { flag = sh_report value > 90 }
+    sh_wait_possible = yes
+    # Both the AI and human source routes exclude a disputed channel.
+    any_relation = { has_source_for_sihai = yes }
+}
+# Keep the report-only route out of project attribution in planet scope.
+sh_funds28_home = {
+    has_country_flag = sh_tight
+    is_nomadic = no
+    has_resource = { type = minerals amount > 200 }
+    has_monthly_income = { resource = energy value > 0 }
+    sh_funds28_report = yes
+}
+# Ordinary country scope. An old national inquiry cooldown is not evidence.
+sh_funds28_need = {
+    has_country_flag = sh_funds28_local
+    sh_deficit = yes
+    resource_income_compare = { resource = minerals value < 0 }
+}

@@ -532,7 +532,7 @@ def check_reports(base, local, events, links, ids, docs):
     watch = effects['sh_bond28_read']
     def pieces(text, *need):
         for s in need:
-            expect(s in text,'Review agreement observation: '+s)
+            expect(s in text,'Review report declaration '+s)
     for key,pact,_,term in topics:
         flag = 'sh_bond28_'+key+'@from'
         opinion = 'opinion_broke_'+pact
@@ -719,6 +719,59 @@ def check_reports(base, local, events, links, ids, docs):
            and 'sh_first_dispatch@fromfrom' in triggers['sh_bulletin_reply']
            and 'remove_country_flag = sh_sent@$PEER$' in effects['sh_forget_bulletin'],
            'Review direct delivery and inquiry cancellation')
+    # A cooldown must not act as a continuing deficit. Only the buyer's
+    # still-addressed report can alter either of the two spending routes.
+    pieces(triggers['sh_funds28_report'],'flag = sh_report value > 90',
+           'sh_wait_possible = yes','any_relation = { has_source_for_sihai = yes }')
+    pieces(triggers['has_source_for_sihai'],'sh_source@prev','sh_contact = yes','sh_player28_supplier = yes')
+    for k in ('sh_contact','sh_player28_supplier'):
+        pieces(triggers[k],'sh_disputed = { PEER = prev }')
+    pieces(triggers['sh_wait_possible'],'resource_income_compare = { resource = minerals value < 0 }')
+    pieces(triggers['sh_surplus'],'resource_income_compare = { resource = minerals value > 5 }')
+    pieces(bodies[5],'has_source_for_sihai = yes','flag = sh_funds28_local days = 360')
+    pieces(effects['sh_mineral28_retract'],'flag = sh_funds28_local days = 180')
+    pieces(bodies[120],'sh_pledge28_channel = yes','sh_update_channel = yes')
+    for block in (effects['sh_displace'],effects['sh_reopen'],bodies[2],bodies[6]):
+        pieces(block,'sh_funds28_end = yes')
+    expect('sh_retry_local' not in effects['sh_funds28_end'] + ''.join(budget.values())
+           and budget['sihai_buffer'].count('sh_funds28_report = yes')==2,
+           'Review stale mineral reports or inquiry cooldown')
+    pieces(budget['sihai_local'],'sh_funds28_home = yes','resource_income_compare = { resource = minerals value < 0 }')
+    pieces(triggers['sh_funds28_home'],'sh_funds28_report = yes')
+    pieces(triggers['sh_local_work'],'sh_funds28_need = yes')
+    pieces(effects['sh_supplier_choice'],'flag = sh_supply28_reprice days = 110',
+           'id = sihaiwater.432 days = 104','sh_quote28_measure = yes','sh_quote28_clear = yes')
+    pieces(bodies[183],'remove_country_flag = sh_supply28_reprice','sh_quote28_measure = yes',
+           'sh_wait_for_quote = yes','sh_quote28_clear = yes','sihaiwater.316 days = 78')
+    pieces(bodies[184],'has_country_flag = sh_supply28_reprice','remove_country_flag = sh_quote_to@from')
+    pieces(bodies[432],'sh_028_active = yes has_country_flag = sh_supply28_reprice',
+           'remove_country_flag = sh_supply28_reprice','sh_funds28_reprice = yes',
+           'flag = sh_supplier_spot days = 45','flag = sh_pace days = 90')
+    expect(not any(x in bodies[432] for x in ('from','@','country_event','sh_credit','sh_debit')),
+           'Local reprice must not contact a peer, reschedule or change credit')
+    pieces(triggers['sh_funds28_reprice'],'sh_supplier_ready = yes','sh_free = yes',
+           'sh_urgent_front = no','sh_supplier_quote = yes','has_country_flag = sh_strategy_rest')
+    pieces(effects['sh_clear_supply_review'],'remove_country_flag = sh_supply28_reprice',
+           'remove_country_flag = sh_supply28_considered')
+    pieces(effects['sh_quote28_measure'],'sh_quote28_clear = yes','which = sh_quote28_flow value = 4',
+           'which = sh_quote28_stock value = sh_quote28_flow')
+    pieces(triggers['sh_quote28_runway'],'which = sh_quote28_stock value > 0','which = sh_quote28_flow value < 0')
+    for topic,resource,threshold in [('power','energy',8),('food','food',5),('goods','consumer_goods',4)]:
+        pieces(effects['sh_quote28_measure'],'resource = '+resource+' variable = sh_quote28_stock',
+               'parameters = { resource = '+resource+' } variable = sh_quote28_flow')
+        pieces(triggers['sh_supplier_need'],'resource_income_compare = { resource = '+resource+' value < 0 }')
+        for k in ('sh_vendor_surplus','sh_offer_still_holds'):
+            pieces(triggers[k],'resource_income_compare = { resource = '+resource+' value > '+str(threshold)+' }')
+        pieces(bodies[185],'flag = sh_supply28_short_'+topic+' days = 1080')
+        pieces(triggers['sh_funds28_unresolved'],'sh_seek_'+topic+' has_country_flag = sh_supply28_short_'+topic)
+    for block in (bodies[316],effects['sh_quote28_apply']):
+        pieces(block,'flag = sh_supply28_considered days = 60')
+    pieces(bodies[185],'has_country_flag = sh_supply28_considered sh_quote28_current = yes')
+    pieces(bodies[197],'remove_country_flag = sh_supply28_considered')
+    expect('sh_supply28_considered' not in bodies[196]+effects['sh_quote28_receive'],
+           'A held confirmation must not erase the initial budget decision')
+    pieces(budget['sihai_nonmineral_trade'],'has_country_flag = sh_supplier_signal sh_funds28_unresolved = yes')
+    print('Supply: mineral channel and cooldown, 3 stock projections, one domestic recheck and commodity records checked')
     expect('sh_quote28_budget = yes' in budget['sihai_nonmineral_trade']
            and 'sh_quote28_budget = yes' in triggers['sh_sup_wait_local']
            and 'sh_quote28_budget = yes' in triggers['sh_mat_safe']

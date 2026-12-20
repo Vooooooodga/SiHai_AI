@@ -82,7 +82,7 @@ sh_chart28_window = {
         has_country_flag = sh_after_war
         has_country_flag = sh_invested
         has_country_flag = sh_orbit_funding
-        has_country_flag = sh_retry_local
+        sh_funds28_need = yes
         any_active_first_contact = { always = yes }
     }
 }

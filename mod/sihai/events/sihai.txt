@@ -18,7 +18,7 @@ country_event = {
         if = {
             limit = { NOT = { has_global_flag = sh_boot_registered } }
             set_timed_global_flag = { flag = sh_boot_registered days = 3 }
-            log = "SIHAI REGISTER 0.28.22 first eligible AI"
+            log = "SIHAI REGISTER 0.28.23 first eligible AI"
         }
     }
 }
@@ -84,6 +84,7 @@ country_event = {
                 set_timed_country_flag = { flag = sh_repeat@from days = 90 }
                 sh_close_partnership = yes
                 sh_inquiry28_end = yes
+                sh_funds28_end = yes
                 sh_end_quote = yes
                 sh_drop_project = yes
                 sh_forget = yes
@@ -219,6 +220,7 @@ country_event = {
             }
             remove_country_flag = sh_retry_local
             set_timed_country_flag = { flag = sh_retry_local days = 360 }
+            set_timed_country_flag = { flag = sh_funds28_local days = 360 }
             log = "SIHAI UNRESOLVED [Root.GetName]"
         }
         remove_country_flag = sh_pledge28_received@from
@@ -238,6 +240,13 @@ country_event = {
             sh_retire28 = yes
         }
         else = {
+            if = {
+                limit = {
+                    OR = { has_country_flag = sh_funds28_local has_country_flag = sh_ore28_retry }
+                    OR = { sh_deficit = no resource_income_compare = { resource = minerals value >= 0 } }
+                }
+                sh_funds28_end = yes
+            }
             if = { limit = { OR = { has_country_flag = sh_home has_country_flag = sh_scout } } sh_project_window = yes }
             if = { limit = { has_country_flag = sh_notice } sh_check_warning = yes }
             if = {
@@ -479,16 +488,8 @@ country_event = {
             limit = {
                 OR = {
                     sh_mineral28_channel = yes
-                    AND = {
-                        sh_speaker = yes
-                        has_communications = from
-                        NOR = {
-                            is_at_war_with = from
-                            is_hostile = from
-                            has_rival = from
-                            has_country_flag = sh_reset
-                        }
-                    }
+                    # The AI channel must still pass the same safety checks as .15 and .416.
+                    sh_pledge28_channel = yes
                 }
                 from = {
                     sh_update_channel = yes

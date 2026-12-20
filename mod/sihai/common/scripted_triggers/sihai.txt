@@ -45,6 +45,12 @@ sh_need = {
 sh_wait_possible = {
     sh_speaker = yes
     sh_need = yes
+    # Before dispatch sh_inquiry28_screen owns the projection and its pause.
+    # Once addressed, the buyer must still be losing minerals at each reading.
+    OR = {
+        NOR = { has_country_flag = sh_asking has_country_flag = sh_report }
+        resource_income_compare = { resource = minerals value < 0 }
+    }
     is_at_war = no
     has_resource = { type = minerals amount > 100 }
     OR = {
@@ -79,7 +85,11 @@ sh_link = {
 sh_contact = {
     sh_link = yes
     root = {
-        NOR = { has_country_flag = sh_decline@prev has_intel = { who = prev intel = resource_production } }
+        NOR = {
+            has_country_flag = sh_decline@prev
+            has_intel = { who = prev intel = resource_production }
+            sh_disputed = { PEER = prev }
+        }
     }
 }
 sh_can_ask = {
@@ -133,13 +143,16 @@ sh_ready = {
             is_hostile = root
             has_rival = root
             has_country_flag = sh_former@root
+            sh_disputed = { PEER = root }
             sh_sensitive_link = { PEER = root }
             has_intel = { who = root intel = resource_production }
         }
     }
 }
 sh_surplus = {
+    # Only AI respondents (.4, .15 and .416) evaluate their own margin.
     has_monthly_income = { resource = minerals value > 5 }
+    resource_income_compare = { resource = minerals value > 5 }
     has_resource = { type = minerals amount > 500 }
 }
 # Explicit choice with the vanilla policy tradeoff and cooldown. ROOT supplier, THIS consumer.
@@ -147,9 +160,6 @@ sh_cooperate = {
     sh_executive_room = yes
     sh_update_channel = yes
     sh_runway_short = no
-    sh_wait_possible = yes
-    has_country_flag = sh_spare
-    has_country_flag = sh_source@root
     NOT = { has_country_flag = sh_caution }
     # A more deliberative recipient waits for an offered check-in even
     # after a shock. Waiting never guarantees a cooperative stance.

@@ -368,7 +368,7 @@ country_event = {
         sh_interpret = yes
         if = { limit = { sh_rationing = yes } sh_relieve = yes }
         else_if = { limit = { sh_urgent_front = yes } sh_mobilize = yes }
-        else_if = { limit = { OR = { has_country_flag = sh_after_war has_country_flag = sh_retry_local } } set_timed_country_flag = { flag = sh_civilian_rebuild days = 375 } log = "SIHAI PLAN REBUILD" }
+        else_if = { limit = { has_country_flag = sh_after_war } set_timed_country_flag = { flag = sh_civilian_rebuild days = 375 } log = "SIHAI PLAN REBUILD" }
         else_if = { limit = { sh_bill_ready = yes } sh_propose = yes if = { limit = { OR = { has_country_flag = sh_bill_lab has_country_flag = sh_bill_civic has_country_flag = sh_bill_firm has_country_flag = sh_bill_pact has_country_flag = sh_bill_site has_country_flag = sh_bill_claim } } sh_review_bill = yes } }
         remove_country_flag = sh_new_mandate
         remove_country_flag = sh_bloc_changed

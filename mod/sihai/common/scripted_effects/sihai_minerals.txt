@@ -24,6 +24,7 @@ sh_mineral28_retract = {
         set_timed_country_flag = { flag = sh_corrected@root days = 720 }
         sh_credit = { PEER = root }
         set_timed_country_flag = { flag = sh_retry_local days = 180 }
+        set_timed_country_flag = { flag = sh_funds28_local days = 180 }
     }
     log = "SIHAI RETRACT"
 }
@@ -49,4 +50,10 @@ sh_mineral28_cancel = {
         sh_close_partnership = yes
         remove_country_flag = sh_partner@$PEER$
     }
+}
+
+# Stopping a domestic response never shortens the outbound cooldown.
+sh_funds28_end = {
+    remove_country_flag = sh_funds28_local
+    remove_country_flag = sh_ore28_retry
 }

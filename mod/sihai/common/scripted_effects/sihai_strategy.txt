@@ -264,15 +264,19 @@ sh_supplier_choice = {
         if = {
             limit = {
                 OR = {
-                    AND = { has_country_flag = sh_watch_power sh_tight_energy = yes }
-                    AND = { has_country_flag = sh_watch_food sh_tight_food = yes }
-                    AND = { has_country_flag = sh_watch_goods sh_tight_consumer_goods = yes }
+                    AND = { has_country_flag = sh_watch_power sh_tight_energy = yes resource_income_compare = { resource = energy value < 0 } }
+                    AND = { has_country_flag = sh_watch_food sh_tight_food = yes resource_income_compare = { resource = food value < 0 } }
+                    AND = { has_country_flag = sh_watch_goods sh_tight_consumer_goods = yes resource_income_compare = { resource = consumer_goods value < 0 } }
                 }
             }
             sh_focus28_topic = yes
         }
         if = {
             limit = { sh_supplier_ready = yes }
+            if = {
+                limit = { is_difficulty > 4 sh_supplier_quote = no }
+                sh_quote28_measure = yes
+            }
             if = {
                 limit = { sh_supplier_quote = yes }
                 sh_strategy_spend = yes
@@ -311,6 +315,12 @@ sh_supplier_choice = {
                             set_timed_country_flag = { flag = sh_quote28_human@prev days = 200 }
                         }
                         set_timed_country_flag = { flag = sh_quote_to@prev days = 50 }
+                        # A local fallback outlives the address but never the original topic.
+                        if = {
+                            limit = { sh_028_active = yes }
+                            set_timed_country_flag = { flag = sh_supply28_reprice days = 110 }
+                            country_event = { id = sihaiwater.432 days = 104 }
+                        }
                         set_timed_country_flag = { flag = sh_vendor_rest@prev days = 720 }
                         log = "SIHAI SUPPLY ask one trading partner"
                     }
@@ -322,6 +332,7 @@ sh_supplier_choice = {
                 }
             }
         }
+        sh_quote28_clear = yes
         if = {
             limit = { NOT = { has_country_flag = sh_supplier_rest } }
             remove_country_flag = sh_seek_power
@@ -395,6 +406,8 @@ sh_quote28_cancel = {
     }
 }
 sh_clear_supply_review = {
+    remove_country_flag = sh_supply28_reprice
+    remove_country_flag = sh_supply28_considered
     remove_country_flag = sh_seek_power
     remove_country_flag = sh_seek_food
     remove_country_flag = sh_seek_goods

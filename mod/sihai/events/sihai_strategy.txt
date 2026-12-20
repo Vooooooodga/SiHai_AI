@@ -487,6 +487,7 @@ country_event = {
     hide_window = yes
     trigger = { sh_waiting_on_vendor = yes }
     immediate = {
+        remove_country_flag = sh_supply28_reprice
         remove_country_flag = sh_quote_to@from
         set_timed_country_flag = { flag = sh_market_review@from days = 145 }
         set_timed_country_flag = { flag = sh_market_review days = 145 }
@@ -507,10 +508,11 @@ country_event = {
                 country_event = { id = sihaiwater.195 days = 84 scopes = { from = root } }
             }
         }
+        if = { limit = { sh_quote28_wait_reason = yes } sh_quote28_measure = yes }
         # The request spent a 90-day action slot. The first reply can arrive
         # on day 14. Review once, 78 days after receipt, before the check-in.
         if = {
-            limit = { OR = { sh_wait_for_quote = yes sh_quote_memory = { STATE = changing PEER = from } } }
+            limit = { sh_wait_for_quote = yes }
             log = "SIHAI SUPPLY wait for better evidence"
         }
         else = {
@@ -518,6 +520,7 @@ country_event = {
             country_event = { id = sihaiwater.316 days = 78 scopes = { from = from } }
             log = "SIHAI SUPPLY first reply held"
         }
+        sh_quote28_clear = yes
     }
 }
 country_event = {
@@ -526,7 +529,12 @@ country_event = {
     hide_window = yes
     trigger = { sh_waiting_on_vendor = yes }
     immediate = {
-        sh_quote28_cancel = { PEER = from }
+        if = {
+            limit = { sh_028_active = yes has_country_flag = sh_supply28_reprice }
+            remove_country_flag = sh_quote_to@from
+            sh_quote28_release = { PEER = from }
+        }
+        else = { sh_quote28_cancel = { PEER = from } }
         log = "SIHAI SUPPLY no disclosure"
     }
 }
@@ -545,7 +553,33 @@ country_event = {
         # any local fallback chosen on a late correction.
         if = {
             limit = { sh_supplier_need = yes }
+            # The domestic shortage is still observable. Learn about
+            # relying on this kind of report only after a real budget window.
             set_timed_country_flag = { flag = sh_previous_shortfall days = 1080 }
+            if = {
+                limit = {
+                    sh_028_active = yes
+                    has_country_flag = sh_supply28_considered
+                    sh_quote28_current = yes
+                    NOT = { has_intel = { who = from intel = resource_production } }
+                }
+                if = {
+                    limit = { has_country_flag = sh_seek_power }
+                    remove_country_flag = sh_supply28_short_power
+                    set_timed_country_flag = { flag = sh_supply28_short_power days = 1080 }
+                }
+                else_if = {
+                    limit = { has_country_flag = sh_seek_food }
+                    remove_country_flag = sh_supply28_short_food
+                    set_timed_country_flag = { flag = sh_supply28_short_food days = 1080 }
+                }
+                else_if = {
+                    limit = { has_country_flag = sh_seek_goods }
+                    remove_country_flag = sh_supply28_short_goods
+                    set_timed_country_flag = { flag = sh_supply28_short_goods days = 1080 }
+                }
+                log = "SIHAI SUPPLY same topic still short"
+            }
             log = "SIHAI SUPPLY still short after report"
         }
         else = { log = "SIHAI SUPPLY shortage ended cause unknown" }

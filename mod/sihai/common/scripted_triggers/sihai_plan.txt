@@ -125,7 +125,7 @@ sh_free_plan = {
     is_at_war = no
     sh_urgent_front = no
     sh_rationing = no
-    NOR = { has_country_flag = sh_reset has_country_flag = sh_retry_local has_country_flag = sh_after_war }
+    NOR = { has_country_flag = sh_reset has_country_flag = sh_after_war }
 }
 
 sh_treasury = {

@@ -55,6 +55,8 @@ country_event = {
         else = {
             sh_credit = { PEER = from }
             sh_note_quote = { NEW = changing OLD = stable }
+            # A withdrawal voids the prior reliance record even when busy.
+            remove_country_flag = sh_supply28_considered
             sh_quote28_receive = { STATE = withdrawn }
             from = { sh_trade28_receipt = { PARTNER = root } }
         }
@@ -90,6 +92,7 @@ country_event = {
                 set_timed_country_flag = { flag = sh_supplier_signal days = 22 }
             }
             else = { set_timed_country_flag = { flag = sh_supplier_signal days = 34 } }
+            set_timed_country_flag = { flag = sh_supply28_considered days = 60 }
             log = "SIHAI SUPPLY first reply budget eligible"
         }
         else = {
@@ -122,5 +125,36 @@ country_event = {
             sh_quote28_cancel = { PEER = from }
         }
         else = { sh_quote28_apply = { LEFT = 16 } }
+    }
+}
+
+# One domestic recheck on day 104 after an unanswered or declined request.
+# No live source, no partner callback, and no reliability observation.
+country_event = {
+    id = sihaiwater.432
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = { sh_028_active = yes has_country_flag = sh_supply28_reprice }
+    immediate = {
+        remove_country_flag = sh_supply28_reprice
+        if = {
+            limit = {
+                NOR = {
+                    has_country_flag = sh_market_review
+                    has_country_flag = sh_supplier_signal
+                    has_country_flag = sh_supplier_spot
+                }
+            }
+            if = {
+                limit = { sh_funds28_reprice = yes }
+                set_timed_country_flag = { flag = sh_supplier_spot days = 45 }
+                set_timed_country_flag = { flag = sh_pace days = 90 }
+                log = "SIHAI SUPPLY local price reconsidered"
+            }
+            else = {
+                sh_clear_supply_review = yes
+                log = "SIHAI SUPPLY local review closed"
+            }
+        }
     }
 }

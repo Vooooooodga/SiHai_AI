@@ -25,31 +25,39 @@ sh_can_wait_for_supply = {
     }
 }
 
-# The recipient may decline to allocate a budget on one unconfirmed report.
-sh_wait_for_quote = {
-    # The highest tiers can afford to wait for confirmation only with stock on hand.
+# A first reply can be held for a check-in only on the buyer's own
+# evidence. At tier four, a changed quote alone is insufficient.
+sh_quote28_wait_reason = {
+    is_difficulty > 3
     OR = {
-        AND = { sh_rep28_cautious = { PEER = from } sh_can_wait_for_supply = yes }
-        AND = { is_difficulty > 3 has_country_flag = sh_two_late@from }
+        sh_rep28_cautious = { PEER = from }
+        has_country_flag = sh_two_late@from
         AND = {
             is_difficulty > 4
-            sh_can_wait_for_supply = yes
-            sh_quote_memory = { STATE = changing PEER = from }
-        }
-        AND = {
-            is_difficulty > 4
-            NOT = { has_country_flag = sh_prompt@from }
-            NOT = { has_country_flag = sh_helped@from }
-            sh_can_wait_for_supply = yes
+            OR = {
+                sh_quote_memory = { STATE = changing PEER = from }
+                NOR = { has_country_flag = sh_prompt@from has_country_flag = sh_helped@from }
+            }
         }
     }
+}
+sh_wait_for_quote = {
+    sh_quote28_wait_reason = yes
+    sh_quote28_runway = yes
+}
+# Only the current topic, after four months at the measured negative rate.
+sh_quote28_runway = {
+    is_variable_set = sh_quote28_flow
+    is_variable_set = sh_quote28_stock
+    check_variable = { which = sh_quote28_flow value < 0 }
+    check_variable = { which = sh_quote28_stock value > 0 }
 }
 # ROOT supplier, FROM questioner. This second assessment uses a local copy of the topic.
 sh_offer_still_holds = {
     OR = {
-        AND = { has_country_flag = sh_offer_power has_resource = { type = energy amount > 1100 } has_monthly_income = { resource = energy value > 8 } }
-        AND = { has_country_flag = sh_offer_food country_uses_food = yes has_resource = { type = food amount > 600 } has_monthly_income = { resource = food value > 5 } }
-        AND = { has_country_flag = sh_offer_goods country_uses_consumer_goods = yes has_resource = { type = consumer_goods amount > 450 } has_monthly_income = { resource = consumer_goods value > 4 } }
+        AND = { has_country_flag = sh_offer_power has_resource = { type = energy amount > 1100 } has_monthly_income = { resource = energy value > 8 } resource_income_compare = { resource = energy value > 8 } }
+        AND = { has_country_flag = sh_offer_food country_uses_food = yes has_resource = { type = food amount > 600 } has_monthly_income = { resource = food value > 5 } resource_income_compare = { resource = food value > 5 } }
+        AND = { has_country_flag = sh_offer_goods country_uses_consumer_goods = yes has_resource = { type = consumer_goods amount > 450 } has_monthly_income = { resource = consumer_goods value > 4 } resource_income_compare = { resource = consumer_goods value > 4 } }
     }
 }
 sh_update_allowed = {
@@ -129,4 +137,39 @@ sh_quote28_budget = {
             }
         }
     }
+}
+
+# Only a prior decision on this commodity can temper a future reply.
+# No peer score or penalty for an independently affordable local price.
+sh_funds28_unresolved = {
+    OR = {
+        AND = { has_country_flag = sh_seek_power has_country_flag = sh_supply28_short_power }
+        AND = { has_country_flag = sh_seek_food has_country_flag = sh_supply28_short_food }
+        AND = { has_country_flag = sh_seek_goods has_country_flag = sh_supply28_short_goods }
+    }
+}
+# The follow-up consumes the already booked strategic choice. Repeat
+# sh_executive_room's exclusions except for that very same strategy_rest.
+sh_funds28_reprice = {
+    has_country_flag = sh_supplier_rest
+    has_country_flag = sh_strategy_rest
+    sh_supplier_ready = yes
+    sh_free = yes
+    sh_urgent_front = no
+    NOR = {
+        has_country_flag = sh_hold
+        has_country_flag = sh_debate
+        has_country_flag = sh_vote_open
+        has_country_flag = sh_counting
+        has_country_flag = sh_observing
+        has_country_flag = sh_field
+        has_country_flag = sh_ward_pending
+        has_country_flag = sh_orbit_funding
+        has_country_flag = sh_access_window
+        has_country_flag = sh_access_out
+        has_country_flag = sh_gate_due
+        has_country_flag = sh_study_pending
+        has_country_flag = sh_joint_reserve
+    }
+    sh_supplier_quote = yes
 }

@@ -154,7 +154,7 @@ sh_orbit_room = {
         has_country_flag = sh_home_queue
         has_country_flag = sh_site_queue
         sh_urgent_front = yes
-        has_country_flag = sh_retry_local
+        sh_funds28_need = yes
         has_country_flag = sh_joint_reserve
         sh_rationing = yes
     }

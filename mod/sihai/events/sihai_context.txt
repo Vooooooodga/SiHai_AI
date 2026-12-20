@@ -48,7 +48,7 @@ country_event = {
             set_timed_country_flag = { flag = sh_guard days = 375 }
         }
         else_if = {
-            limit = { OR = { sh_deficit = yes has_country_flag = sh_retry_local } }
+            limit = { sh_deficit = yes }
             set_timed_country_flag = { flag = sh_home days = 375 }
         }
         else = {

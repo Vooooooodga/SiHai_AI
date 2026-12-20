@@ -32,10 +32,11 @@ sh_first_review_allowed = {
 # THIS received the SPARE report from ROOT. Listening needs a current
 # channel, not a free action slot. A conflicting live request is not a match.
 sh_update_channel = {
-    sh_wait_possible = yes
     has_country_flag = sh_report
     has_country_flag = sh_source@root
     has_country_flag = sh_spare
+    # Includes the buyer's current flow, also for deferred stance decisions.
+    sh_wait_possible = yes
     has_communications = root
     NOR = {
         is_same_value = root
@@ -43,6 +44,7 @@ sh_update_channel = {
         has_country_flag = sh_former@root
         is_hostile = root
         has_rival = root
+        sh_disputed = { PEER = root }
         sh_sensitive_link = { PEER = root }
         has_intel = { who = root intel = resource_production }
     }
