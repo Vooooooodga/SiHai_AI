@@ -67,3 +67,41 @@ sh_send_quote_update = {
     }
     else = { from = { country_event = { id = sihaiwater.197 days = 8 scopes = { from = root } } } }
 }
+
+# Receipt changes the record even while other business precludes a decision.
+# A correction always invalidates the previous budget signal immediately.
+sh_quote28_receive = {
+    remove_country_flag = sh_quote28_pending@from
+    remove_country_flag = sh_vendor_fresh
+    remove_country_flag = sh_supplier_signal
+    set_timed_country_flag = { flag = sh_quote28_$STATE$@from days = 32 }
+    if = {
+        limit = { sh_028_active = yes sh_free = no }
+        country_event = { id = sihaiwater.317 days = 16 scopes = { from = from } }
+        log = "SIHAI SUPPLY update held"
+    }
+    else = { sh_quote28_apply = { LEFT = 32 } }
+}
+sh_quote28_apply = {
+    if = {
+        limit = { sh_quote28_current = yes sh_supplier_ready = yes sh_free = yes }
+        if = {
+            limit = {
+                has_country_flag = sh_quote28_verified@from
+                NOT = { has_intel = { who = from intel = resource_production } }
+            }
+            set_timed_country_flag = { flag = sh_supplier_signal days = $LEFT$ }
+            set_timed_country_flag = { flag = sh_vendor_fresh days = $LEFT$ }
+            log = "SIHAI SUPPLY updated same source"
+        }
+        else_if = {
+            limit = { has_country_flag = sh_quote28_withdrawn@from sh_supplier_quote = yes }
+            set_timed_country_flag = { flag = sh_supplier_spot days = $LEFT$ }
+            set_timed_country_flag = { flag = sh_pace days = 90 }
+            log = "SIHAI SUPPLY correction local quote"
+        }
+    }
+    else = { log = "SIHAI SUPPLY receipt only" }
+    remove_country_flag = sh_quote28_verified@from
+    remove_country_flag = sh_quote28_withdrawn@from
+}

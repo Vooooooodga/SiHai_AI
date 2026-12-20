@@ -8,6 +8,16 @@ sh_erase_assessment = {
     remove_country_flag = sh_parity@$PARTY$
     remove_country_flag = sh_outmatched@$PARTY$
     remove_country_flag = sh_fleet_flip@$PARTY$
+    if = {
+        limit = { has_country_flag = sh_trend_posture@$PARTY$ }
+        remove_country_flag = sh_trend_ports
+        remove_country_flag = sh_trend_patrol
+        remove_country_flag = sh_trend_posture@$PARTY$
+    }
+    remove_country_flag = sh_trend_rest@$PARTY$
+    sh_trend_clear_axis = { AXIS = fleet PEER = $PARTY$ }
+    sh_trend_clear_axis = { AXIS = economy PEER = $PARTY$ }
+    sh_trend_clear_axis = { AXIS = technology PEER = $PARTY$ }
 }
 # Called only inside the fresh branch, after comparing the previous direction.
 sh_date_assessment = {

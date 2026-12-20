@@ -1,0 +1,77 @@
+# Both the sample and the proposal require a live comparison for this axis.
+sh_trend_fresh = {
+    has_intel = { who = $PEER$ intel = $INTEL$ }
+    NOT = { has_stale_intel = { who = $PEER$ intel = $INTEL$ } }
+}
+sh_trend_still_down = {
+    OR = {
+        AND = {
+            has_country_flag = sh_trend_$AXIS$_slip@$PEER$
+            relative_power = { who = $PEER$ category = $AXIS$ value <= equivalent }
+        }
+        AND = {
+            has_country_flag = sh_trend_$AXIS$_gap@$PEER$
+            relative_power = { who = $PEER$ category = $AXIS$ value < equivalent }
+        }
+    }
+}
+
+# No fresh pressure classification based on power. Reuse the existing
+# diplomatic screen and only check a recorded pair during annual budgeting.
+sh_trend_current = {
+    sh_028_active = yes
+    is_difficulty > 4
+    # Pending only avoids neighbour searches. It cannot establish a trend.
+    has_country_flag = sh_trend_$AXIS$_pending
+    has_country_flag = sh_any_assessment
+    is_at_war = no
+    any_neighbor_country = {
+        root = {
+            OR = { has_country_flag = sh_trend_$AXIS$_slip@prev has_country_flag = sh_trend_$AXIS$_gap@prev }
+            NOT = { has_truce = prev }
+        }
+        sh_pressure = yes
+        root = {
+            sh_trend_fresh = { PEER = prev INTEL = $INTEL$ }
+            sh_trend_still_down = { PEER = prev AXIS = $AXIS$ }
+        }
+    }
+}
+
+# Both spending categories must be viable. This guard uses only our own state.
+# It is also safe in a budget potential: no neighbour or fleet scans.
+sh_trend_means = {
+    sh_028_active = yes
+    is_difficulty > 4
+    has_country_flag = sh_military_call
+    has_country_flag = sh_defend
+    has_country_flag = sh_any_assessment
+    is_at_war = no
+    is_nomadic = no
+    sh_special_danger = no
+    sh_rationing = no
+    used_naval_capacity_percent < 1
+    has_resource = { type = energy amount > 600 }
+    has_monthly_income = { resource = energy value > 4 }
+    NOR = {
+        has_country_flag = sh_reset
+        has_country_flag = sh_ground_alert
+        has_country_flag = sh_relay_fund
+        has_country_flag = sh_joint_reserve
+        sh_probe_spending = yes
+    }
+    OR = {
+        AND = {
+            country_uses_bio_ships = no
+            has_resource = { type = alloys amount > 550 }
+            has_monthly_income = { resource = alloys value > 6 }
+        }
+        AND = {
+            country_uses_bio_ships = yes
+            has_resource = { type = food amount > 750 }
+            has_monthly_income = { resource = food value > 8 }
+        }
+    }
+}
+sh_trend_ports = { has_country_flag = sh_trend_ports sh_trend_means = yes }
+sh_trend_patrol = { has_country_flag = sh_trend_patrol sh_trend_means = yes }

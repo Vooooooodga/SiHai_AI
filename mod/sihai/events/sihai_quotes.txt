@@ -29,18 +29,8 @@ country_event = {
     immediate = {
         sh_credit = { PEER = from }
         sh_note_quote = { NEW = stable OLD = changing }
-        remove_country_flag = sh_supplier_signal
-        if = {
-            limit = {
-                sh_supplier_ready = yes
-                sh_free = yes
-                NOT = { has_intel = { who = from intel = resource_production } }
-            }
-            set_timed_country_flag = { flag = sh_supplier_signal days = 32 }
-            set_timed_country_flag = { flag = sh_vendor_fresh days = 32 }
-            log = "SIHAI SUPPLY updated same source"
-        }
-        else = { log = "SIHAI SUPPLY receipt only" }
+        sh_quote28_receive = { STATE = verified }
+        from = { sh_trade28_receipt = { PARTNER = root } }
     }
 }
 country_event = {
@@ -51,14 +41,59 @@ country_event = {
     immediate = {
         sh_credit = { PEER = from }
         sh_note_quote = { NEW = changing OLD = stable }
-        remove_country_flag = sh_vendor_fresh
-        remove_country_flag = sh_supplier_signal
-        if = {
-            limit = { sh_supplier_ready = yes sh_free = yes sh_supplier_quote = yes }
-            set_timed_country_flag = { flag = sh_supplier_spot days = 32 }
-            set_timed_country_flag = { flag = sh_pace days = 90 }
-            log = "SIHAI SUPPLY correction local quote"
-        }
-        else = { log = "SIHAI SUPPLY correction withdrawn" }
+        sh_quote28_receive = { STATE = withdrawn }
+        from = { sh_trade28_receipt = { PARTNER = root } }
     }
+}
+
+# The original opportunity ends at +126. No repeated enquiry, no trade order.
+country_event = {
+    id = sihaiwater.316
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = {
+        sh_028_active = yes
+        exists = from
+        has_country_flag = sh_quote28_pending@from
+    }
+    immediate = {
+        remove_country_flag = sh_quote28_pending@from
+        if = {
+            limit = {
+                sh_receive_quote_update = yes
+                sh_supplier_ready = yes
+                sh_free = yes
+                NOT = { has_intel = { who = from intel = resource_production } }
+            }
+            # These are remaining lifetimes after 78 days, not new reports.
+            if = {
+                limit = { sh_quote_memory = { STATE = stable PEER = from } }
+                set_timed_country_flag = { flag = sh_supplier_signal days = 42 }
+            }
+            else_if = {
+                limit = { is_difficulty > 3 }
+                set_timed_country_flag = { flag = sh_supplier_signal days = 22 }
+            }
+            else = { set_timed_country_flag = { flag = sh_supplier_signal days = 34 } }
+            log = "SIHAI SUPPLY first reply budget eligible"
+        }
+        else = { log = "SIHAI SUPPLY first reply lapsed" }
+    }
+}
+
+# One retry for a received update. A late retry cannot refresh the signal.
+country_event = {
+    id = sihaiwater.317
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = {
+        sh_028_active = yes
+        exists = from
+        has_country_flag = sh_quote_counted@from
+        OR = {
+            has_country_flag = sh_quote28_verified@from
+            has_country_flag = sh_quote28_withdrawn@from
+        }
+    }
+    immediate = { sh_quote28_apply = { LEFT = 16 } }
 }

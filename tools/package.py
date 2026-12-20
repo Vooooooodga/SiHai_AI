@@ -44,6 +44,8 @@ def package(target):
                      'ROUTE_TITLE ROUTE_TEXT ROUTE_DECLINE ROUTE_AGREE ROUTE_MUTE '
                      'ROUTE_OPEN ROUTE_KEPT ROUTE_GAP ROUTE_LAPSED '
                      'TRADE_TITLE TRADE_POWER TRADE_FOOD TRADE_GOODS TRADE_PRIVATE '
+                     'TRADE_RECEIVED_TEXT TRADE_MINERALS TRADE_SILENT TRADE_MINERALS_REVIEW '
+                     'TRADE_POWER_REVIEW TRADE_FOOD_REVIEW TRADE_GOODS_REVIEW '
                      'TRADE_YES TRADE_MUTE TRADE_UPDATE TRADE_SKIP TRADE_KEEP TRADE_CHANGE '
                      'WARNING_TITLE WARNING_TEXT UPGRADE_TITLE UPGRADE_TEXT').split()
             expected_keys = {'SIHAI_' + part for part in parts}
@@ -59,7 +61,7 @@ def package(target):
             for name, value in messages_by_name.items():
                 if name in ('SIHAI_AFTER_WAR_TEXT', 'SIHAI_KIN_BROKEN', 'SIHAI_KIN_CLEAR',
                             'SIHAI_KIN_UNKNOWN', 'SIHAI_ROUTE_OPEN', 'SIHAI_ROUTE_KEPT',
-                            'SIHAI_ROUTE_GAP', 'SIHAI_ROUTE_LAPSED', 'SIHAI_WARNING_TEXT'):
+                            'SIHAI_ROUTE_GAP', 'SIHAI_ROUTE_LAPSED', 'SIHAI_TRADE_RECEIVED_TEXT', 'SIHAI_WARNING_TEXT'):
                     if value.count('$SIHAI_PEER$') != 1:
                         raise ValueError('Missing peer name in ' + key + ' ' + name)
                 if name in ('SIHAI_KIN_TEXT', 'SIHAI_ROUTE_TEXT', 'SIHAI_TRADE_POWER',
@@ -67,9 +69,12 @@ def package(target):
                     raise ValueError('Missing sender name in ' + key + ' ' + name)
             if messages_by_name['SIHAI_KIN_TEXT'].count('[FromFrom.GetName]') != 1:
                 raise ValueError('Missing planet in ' + key)
-            for topic, item in [('POWER', 'energy'), ('FOOD', 'food'), ('GOODS', 'consumer_goods')]:
-                if messages_by_name['SIHAI_TRADE_' + topic].count('$' + item + '$') != 1:
-                    raise ValueError('Missing commodity in ' + key)
+            for topic, item in [('POWER', 'energy'), ('FOOD', 'food'),
+                                ('GOODS', 'consumer_goods'), ('MINERALS', 'minerals')]:
+                for suffix in ('', '_REVIEW'):
+                    line = messages_by_name['SIHAI_TRADE_' + topic + suffix]
+                    if line.count('$' + item + '$') != 1 or line.count('[From.GetName]') != 1:
+                        raise ValueError('Missing commodity or source in ' + key)
         entries[key] = raw
     required = ['mod/sihai/common/on_actions/' + name + '.txt'
                 for name in ('sihai', 'sihai_plan', 'sihai_strategy', 'sihai_stakes', 'sihai_age',
@@ -78,6 +83,9 @@ def package(target):
     for feature, folders in {
         'player': ('events', 'common/on_actions', 'common/opinion_modifiers', 'common/message_types',
                    'common/scripted_triggers', 'common/scripted_effects'),
+        'minerals': ('events', 'common/scripted_triggers', 'common/scripted_effects'),
+        'trend': ('common/scripted_triggers', 'common/scripted_effects'),
+        'observer': ('common/scripted_triggers',),
         'upgrade': ('events', 'common/message_types'),
         'warning': ('events', 'common/message_types', 'common/scripted_triggers', 'common/scripted_effects'),
         'peace': ('events', 'common/on_actions', 'common/message_types', 'common/scripted_effects', 'common/scripted_triggers'),

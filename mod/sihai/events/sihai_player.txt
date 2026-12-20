@@ -118,6 +118,8 @@ country_event = {
         set_timed_country_flag = { flag = sh_trade28_mail days = 360 }
         log = "SIHAI SUPPLY human inquiry"
     }
+    # The first option is a neutral timeout. A refusal must be explicit.
+    option = { name = SIHAI_TRADE_SILENT }
     option = {
         name = SIHAI_TRADE_PRIVATE
         hidden_effect = {
@@ -145,9 +147,9 @@ country_event = {
 country_event = {
     id = sihaiwater.305
     title = SIHAI_TRADE_UPDATE
-    desc = { text = SIHAI_TRADE_POWER trigger = { from = { has_country_flag = sh_seek_power } } }
-    desc = { text = SIHAI_TRADE_FOOD trigger = { from = { has_country_flag = sh_seek_food } } }
-    desc = { text = SIHAI_TRADE_GOODS trigger = { from = { has_country_flag = sh_seek_goods } } }
+    desc = { text = SIHAI_TRADE_POWER_REVIEW trigger = { from = { has_country_flag = sh_seek_power } } }
+    desc = { text = SIHAI_TRADE_FOOD_REVIEW trigger = { from = { has_country_flag = sh_seek_food } } }
+    desc = { text = SIHAI_TRADE_GOODS_REVIEW trigger = { from = { has_country_flag = sh_seek_goods } } }
     picture = GFX_evt_diplomatic_visit
     is_triggered_only = yes
     trigger = {

@@ -1,0 +1,20 @@
+# THIS is the observing country. PEER must resolve from THIS, including
+# inside an operation callback where ROOT is the operation, not a country.
+# Human counterparts participate only in an enrolled single-player campaign.
+sh_observer28_pair = {
+    sh_active = yes
+    exists = $PEER$
+    NOT = { is_same_value = $PEER$ }
+    has_communications = $PEER$
+    $PEER$ = { has_communications = prev }
+    OR = {
+        $PEER$ = { sh_active = yes }
+        AND = { sh_028_active = yes $PEER$ = { sh_player28 = yes } }
+    }
+}
+
+# Prior war, suspected smear or a claim alone can justify looking at public
+# information. They cannot open or sustain the extra spy preference.
+sh_observer28_reason = {
+    OR = { has_rival = from is_hostile = from sh_attribution = { PEER = from } }
+}

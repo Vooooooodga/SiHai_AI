@@ -27,6 +27,13 @@ sh_probe_disconnect = {
         limit = { OR = { has_country_flag = sh_returned@$PEER$ has_country_flag = sh_probe_key@$PEER$ } }
         sh_probe_drop = yes
     }
+    if = {
+        limit = { has_country_flag = sh_edge_check@$PEER$ }
+        sh_clear_edge = yes
+        remove_country_flag = sh_edge_check@$PEER$
+    }
+    remove_country_flag = sh_screen_seen@$PEER$
+    remove_country_flag = sh_screen_decide@$PEER$
     remove_country_flag = sh_observe@$PEER$
     remove_country_flag = sh_case@$PEER$
     remove_country_flag = sh_listener@$PEER$

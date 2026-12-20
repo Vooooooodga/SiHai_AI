@@ -439,25 +439,16 @@ country_event = {
             limit = { sh_028_active = yes from = { sh_player28 = yes } }
             from = { country_event = { id = sihaiwater.305 days = 80 scopes = { from = root } } }
         }
+        # The request spent a 90-day action slot. The first reply can arrive
+        # on day 14. Review once, 78 days after receipt, before the check-in.
         if = {
-            limit = { sh_wait_for_quote = yes }
+            limit = { OR = { sh_wait_for_quote = yes sh_quote_memory = { STATE = changing PEER = from } } }
             log = "SIHAI SUPPLY wait for better evidence"
         }
         else = {
-            if = {
-                limit = { sh_quote_memory = { STATE = changing PEER = from } }
-                set_timed_country_flag = { flag = sh_supplier_signal days = 24 }
-            }
-            else_if = {
-                limit = { sh_quote_memory = { STATE = stable PEER = from } }
-                set_timed_country_flag = { flag = sh_supplier_signal days = 80 }
-            }
-            else_if = {
-                limit = { is_difficulty > 3 }
-                set_timed_country_flag = { flag = sh_supplier_signal days = 60 }
-            }
-            else = { set_timed_country_flag = { flag = sh_supplier_signal days = 112 } }
-            log = "SIHAI SUPPLY surplus reported"
+            set_timed_country_flag = { flag = sh_quote28_pending@from days = 80 }
+            country_event = { id = sihaiwater.316 days = 78 scopes = { from = from } }
+            log = "SIHAI SUPPLY first reply held"
         }
     }
 }

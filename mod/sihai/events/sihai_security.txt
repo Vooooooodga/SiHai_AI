@@ -85,7 +85,7 @@ country_event = {
                 NOT = { has_country_flag = sh_spent }
                 NOT = { has_research_agreement = from }
                 NOT = { sh_no_reentry = { PEER = from } }
-                OR = { has_rival = from is_hostile = from sh_attribution = { PEER = from } }
+                sh_observer28_reason = yes
                 sh_staff_case = yes
                 # At higher tiers avoid spending a last envoy on a decision
                 # we cannot act on unless it could change expansion or policy.

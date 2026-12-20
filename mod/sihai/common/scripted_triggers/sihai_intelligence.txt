@@ -37,6 +37,7 @@ sh_probe_link = {
     has_federation = no
     exists = from
     from = { sh_pressure = yes }
+    sh_observer28_reason = yes
     is_at_war = no
     sh_deficit = no
     sh_special_danger = no

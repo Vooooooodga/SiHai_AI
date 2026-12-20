@@ -2,8 +2,26 @@
 sh_network_case = {
     exists = owner
     exists = target
-    target = { sh_active = yes }
-    owner = { sh_watch_target = yes }
+    owner = {
+        sh_observer28_pair = { PEER = prev.target }
+        has_country_flag = sh_horizon
+        sh_watch_target = yes
+        # A new first contact can arrive between monthly checks. Do not
+        # compete for the last envoy then. A staffed network needs no hire.
+        OR = {
+            prev = { exists = leader }
+            AND = {
+                has_country_flag = sh_dispatch
+                NOT = { has_country_flag = sh_field }
+                any_envoy = { has_envoy_task = { task = none } has_envoy_cooldown = no }
+                OR = {
+                    is_difficulty < 3
+                    NOT = { any_active_first_contact = { always = yes } }
+                    count_envoy = { count >= 2 limit = { has_envoy_task = { task = none } has_envoy_cooldown = no } }
+                }
+            }
+        }
+    }
 }
 sh_ready_operation = {
     sh_network_case = yes

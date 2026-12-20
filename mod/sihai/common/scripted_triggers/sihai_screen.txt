@@ -18,10 +18,8 @@ sh_screen_owner = {
     }
 }
 sh_screen_war = {
-    exists = from
-    has_communications = from
+    sh_observer28_pair = { PEER = from }
     is_at_war_with = from
-    from = { sh_active = yes }
     has_intel = { who = from intel = intel_military_fleet_details }
 }
 # This gate runs before the component test. Do not inspect invisible designs.

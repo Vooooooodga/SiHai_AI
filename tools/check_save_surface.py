@@ -78,8 +78,8 @@ def prior_package(filename, prefix):
                 n[len(prefix):].startswith(('events/', 'common/'))}
 
 
-def baseline():
-    result = subprocess.run(['git', 'archive', '--format=tar', BASELINE, PREFIX],
+def baseline(revision=BASELINE):
+    result = subprocess.run(['git', 'archive', '--format=tar', revision, PREFIX],
                             cwd=ROOT, check=True, stdout=subprocess.PIPE)
     with tarfile.open(fileobj=io.BytesIO(result.stdout), mode='r:') as archive:
         return {a.name[len(PREFIX):]: archive.extractfile(a).read()
@@ -175,7 +175,9 @@ def check(require_upgrade=False, candidate=None):
     old = baseline()
     for label, scripts in [('0.25.0 content', prior_package('SihaiAI-0.25.0-content.zip', '')),
                            ('0.26.0 friends', prior_package('SihaiAI-playtest.zip', PREFIX)),
-                           ('0.27.2 main', old)]:
+                           ('0.27.2 main', old),
+                           ('0.28.0 preview', prior_package('SihaiAI-0.28.0-preview.zip', None)),
+                           ('0.28.1 candidate', baseline('7888e96'))]:
         past, names, markers, legacy_reads, values, args, queued = index(scripts)
         changed = {k: (past[k], events.get(k)) for k in sorted(past) if events.get(k) != past[k]}
         print(label, len(past), 'event IDs, missing or changed event types', changed,
@@ -190,6 +192,24 @@ def check(require_upgrade=False, candidate=None):
             '0.25.0 content': {('country', 'sh_unmet@from'), ('country', 'sh_useful@prev')},
             '0.26.0 friends': {('planet', 'sh_local_rest')},
         }.get(label, set())
+        if label.startswith('0.28.0'):
+            # In .175 only, PEER=from. 0.28.1 made the writer literal.
+            # Check both the call and the read before mapping the prior template.
+            losses = re.findall(r'\bsh_war28_record\s*=\s*\{([^{}]*\bRESULT\s*=\s*lost\b[^{}]*)\}', text)
+            require(len(losses) == 1 and losses[0] in bodies['sihaiwater.175'] and
+                    re.search(r'\bPEER\s*=\s*from\b', losses[0]), 'Review the defeat counterpart')
+            require(('country', 'sh_hurt28_humiliated@from') in flags and
+                    ('remove', 'country', 'sh_hurt28_humiliated@from') in reads and
+                    ('has', 'country', 'sh_hurt28_humiliated@$PEER$') in reads,
+                    'Review old prestige-memory readers and writers')
+            retired = {('country', 'sh_hurt28_humiliated@$PEER$')}
+            require(legacy_reads-reads <= {('remove', 'country', 'sh_hurt28_humiliated@$PEER$')},
+                    label + ' unexpected change in old reads')
+            print('  defeat memory now uses explicit FROM from .175')
+        if label.startswith('0.28'):
+            require(queued <= pending and args <= bindings, label + ' lost delay or argument')
+            if label.startswith('0.28.1'):
+                require(legacy_reads <= reads, label + ' lost flag use')
         require(names <= defs and markers-flags <= retired and values <= variables,
                 label + ' unexpected symbol loss')
         if label.startswith('0.26'):
@@ -197,7 +217,7 @@ def check(require_upgrade=False, candidate=None):
             print('  sh_local_rest retained as a read lock')
             require(re.search(r'has_planet_flag\s*=\s*sh_local_rest\s', text),
                     'Legacy planet lock no longer honored')
-        if scripts is old or label.startswith('0.26'):
+        if scripts is old or label.startswith(('0.26', '0.28')):
             keys = ('common/static_modifiers/sihai_difficulty.txt', 'common/script_values/sihai_difficulty.txt')
             for key in keys:
                 require(key in current and current[key] == scripts[key], label + ' difficulty content changed: ' + key)

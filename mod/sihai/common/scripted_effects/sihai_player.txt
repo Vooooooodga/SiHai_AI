@@ -74,3 +74,23 @@ sh_route28_send = {
     }
     else = { country_event = { id = sihaiwater.143 days = 5 scopes = { from = root } } }
 }
+
+# Acknowledge only an actual, addressed update. Never reveal the recipient's
+# inventory, stance, credibility estimate, budget or subsequent orders.
+sh_trade28_receipt = {
+    if = {
+        limit = {
+            sh_player28 = yes
+            exists = $PARTNER$
+            has_communications = $PARTNER$
+            $PARTNER$ = { sh_028_active = yes }
+        }
+        create_message = {
+            type = SIHAI_TRADE_RECEIVED
+            localization = SIHAI_TRADE_RECEIVED_TEXT
+            target = $PARTNER$
+            days = 30
+            variable = { type = name localization = SIHAI_PEER scope = $PARTNER$ }
+        }
+    }
+}

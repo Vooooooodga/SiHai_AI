@@ -1,4 +1,5 @@
 sh_forget = {
+    remove_country_flag = sh_mineral28_report
     remove_country_flag = sh_rx_attempt
     remove_country_flag = sh_deferred
     remove_country_flag = sh_due
@@ -61,7 +62,7 @@ sh_reopen = {
 sh_approach = {
     sh_screen_tip = yes
     random_relation = {
-        limit = { sh_contact = yes }
+        limit = { OR = { sh_contact = yes sh_player28_supplier = yes } }
         weights = {
             base = 1
             modifier = { factor = 2 has_commercial_pact = root }
@@ -110,7 +111,12 @@ sh_approach = {
             set_timed_country_flag = { flag = sh_wait@prev days = 45 }
         }
         log = "SIHAI ASK \\[Root.GetName] -> \\[This.GetName]"
+        # Mail preferences are local to the player and checked only at delivery.
         if = {
+            limit = { sh_player28_peer = yes }
+            country_event = { id = sihaiwater.311 days = 30 scopes = { from = root } }
+        }
+        else_if = {
             limit = { sh_free = yes is_at_war = no sh_special_danger = no NOT = { sh_sensitive_link = { PEER = root } } }
             set_timed_country_flag = { flag = sh_pace days = 90 }
             country_event = { id = sihaiwater.4 days = 30 scopes = { from = root } }

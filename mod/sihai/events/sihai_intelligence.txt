@@ -95,32 +95,32 @@ country_event = {
         else_if = {
             limit = {
                 has_country_flag = sh_probe_key@from
-                has_country_flag = sh_probe_continue
                 sh_probe_link = yes
-                sh_probe_spending = yes
-                sh_probe_option = yes
                 has_country_flag = sh_outmatched@from
                 has_intel = { who = from intel = relative_fleet }
-                relative_power = { who = from category = fleet value < equivalent }
+            }
+            # Only compare inside the fresh, paired branch. Losing the
+            # evidence ends the bid without recording parity or weakness.
+            if = {
+                limit = { NOT = { relative_power = { who = from category = fleet value < equivalent } } }
+                sh_assess_visible = yes
+                remove_country_flag = sh_probe_continue
+                log = "SIHAI PROBE reversal [Root.GetName] / [From.GetName]"
+            }
+        }
+        else = { remove_country_flag = sh_probe_continue }
+        if = {
+            limit = {
+                exists = from
+                has_country_flag = sh_probe_bid
+                has_country_flag = sh_probe_continue
+                sh_probe_spending = yes
+                sh_probe_option = yes
             }
             country_event = { id = sihaiwater.231 days = 60 scopes = { from = from } }
         }
-        else = {
-            # A new parity observation can correct this pair's memory.
-            # Do not erase another border's defence posture.
-            if = {
-                limit = {
-                    has_country_flag = sh_probe_key@from
-                    sh_probe_link = yes
-                    has_country_flag = sh_outmatched@from
-                    has_intel = { who = from intel = relative_fleet }
-                }
-                if = {
-                    limit = { NOT = { relative_power = { who = from category = fleet value < equivalent } } }
-                    sh_assess_visible = yes
-                    log = "SIHAI PROBE reversal [Root.GetName] / [From.GetName]"
-                }
-            }
+        else_if = {
+            limit = { exists = from has_country_flag = sh_probe_bid }
             if = {
                 limit = { has_country_flag = sh_probe_seen }
                 log = "SIHAI PROBE closed with sighting [Root.GetName] / [From.GetName]"

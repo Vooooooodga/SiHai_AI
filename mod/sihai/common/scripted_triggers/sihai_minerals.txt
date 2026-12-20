@@ -1,0 +1,45 @@
+# Reverse sh_player28_supplier for delivery, choice and review. ROOT human,
+# FROM the original requester. No access to the human's private situation.
+sh_mineral28_channel = {
+    sh_player28_peer = yes
+    exists = from
+    has_communications = from
+    has_commercial_pact = from
+    from = {
+        sh_028_active = yes
+        sh_wait_possible = yes
+        has_communications = root
+        has_commercial_pact = root
+        NOR = {
+            is_at_war_with = root
+            is_hostile = root
+            has_rival = root
+            has_country_flag = sh_former@root
+            has_country_flag = sh_decline@root
+            sh_sensitive_link = { PEER = root }
+            sh_disputed = { PEER = root }
+            sh_kin28_severe = { PEER = root }
+            has_intel = { who = root intel = resource_production }
+        }
+    }
+}
+sh_mineral28_pending = {
+    sh_mineral28_channel = yes
+    from = {
+        has_country_flag = sh_asking
+        has_country_flag = sh_wait@root
+        NOT = { has_country_flag = sh_report }
+    }
+}
+
+# One addressed, voluntary check-in. The day-90 outcome consumes the report.
+sh_mineral28_update = {
+    sh_mineral28_channel = yes
+    NOT = { has_country_flag = sh_trade28_quiet }
+    from = {
+        sh_update_channel = yes
+        has_country_flag = sh_due
+        has_country_flag = sh_mineral28_report
+        NOT = { has_country_flag = sh_rx_attempt }
+    }
+}

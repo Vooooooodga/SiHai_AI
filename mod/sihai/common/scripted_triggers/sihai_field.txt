@@ -18,6 +18,7 @@ sh_dispatch_room = {
 # A monthly-confirmed assignment does not need a second envoy. Before
 # confirmation an alert may pause the additional strategy until the check.
 sh_mission_priority = {
+    has_country_flag = sh_horizon
     OR = { sh_dispatch_room = yes has_country_flag = sh_field }
 }
 sh_staff_case = {
@@ -46,9 +47,8 @@ sh_valid_case = {
 sh_matched_finish = {
     has_espionage_type = operation_gather_information
     exists = owner
-    owner = { sh_active = yes }
     exists = spynetwork.target
-    spynetwork.target = { sh_active = yes }
+    owner = { sh_observer28_pair = { PEER = root.spynetwork.target } }
     OR = {
         owner = { has_country_flag = sh_watch has_country_flag = sh_case@root.spynetwork.target }
         AND = {

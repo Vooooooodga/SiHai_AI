@@ -1,0 +1,135 @@
+# ROOT observer, FROM the already selected neighbour. The two positive
+# baselines distinguish losing a lead from falling behind. An absent
+# baseline never means that the observer was weaker.
+sh_trend_clear_axis = {
+    remove_country_flag = sh_trend_$AXIS$_lead@$PEER$
+    remove_country_flag = sh_trend_$AXIS$_even@$PEER$
+    remove_country_flag = sh_trend_$AXIS$_slip@$PEER$
+    remove_country_flag = sh_trend_$AXIS$_gap@$PEER$
+}
+
+sh_trend_sample = {
+    if = {
+        limit = { sh_trend_fresh = { PEER = from INTEL = $INTEL$ } }
+        # A follow-up during the same investigation cannot start another
+        # comparison or extend its lifetime. It can disprove a warning.
+        if = {
+            limit = { has_country_flag = sh_trend_rest@from }
+            if = {
+                limit = { NOT = { sh_trend_still_down = { PEER = from AXIS = $AXIS$ } } }
+                remove_country_flag = sh_trend_$AXIS$_slip@from
+                remove_country_flag = sh_trend_$AXIS$_gap@from
+            }
+        }
+        else = {
+            remove_country_flag = sh_trend_$AXIS$_slip@from
+            remove_country_flag = sh_trend_$AXIS$_gap@from
+            if = {
+                limit = {
+                    has_country_flag = sh_trend_$AXIS$_lead@from
+                    relative_power = { who = from category = $AXIS$ value <= equivalent }
+                }
+                set_timed_country_flag = { flag = sh_trend_$AXIS$_slip@from days = 310 }
+                remove_country_flag = sh_trend_$AXIS$_pending
+                set_timed_country_flag = { flag = sh_trend_$AXIS$_pending days = 310 }
+                log = "SIHAI TREND $AXIS$ lead lost"
+            }
+            else_if = {
+                limit = {
+                    has_country_flag = sh_trend_$AXIS$_even@from
+                    relative_power = { who = from category = $AXIS$ value < equivalent }
+                }
+                set_timed_country_flag = { flag = sh_trend_$AXIS$_gap@from days = 310 }
+                remove_country_flag = sh_trend_$AXIS$_pending
+                set_timed_country_flag = { flag = sh_trend_$AXIS$_pending days = 310 }
+                log = "SIHAI TREND $AXIS$ behind after parity"
+            }
+            remove_country_flag = sh_trend_$AXIS$_lead@from
+            remove_country_flag = sh_trend_$AXIS$_even@from
+            if = {
+                limit = { relative_power = { who = from category = $AXIS$ value > equivalent } }
+                set_timed_country_flag = { flag = sh_trend_$AXIS$_lead@from days = 450 }
+            }
+            else_if = {
+                limit = { relative_power = { who = from category = $AXIS$ value = equivalent } }
+                set_timed_country_flag = { flag = sh_trend_$AXIS$_even@from days = 450 }
+            }
+        }
+    }
+    else = { sh_trend_clear_axis = { AXIS = $AXIS$ PEER = from } }
+}
+
+sh_trend_observe = {
+    if = {
+        limit = {
+            sh_028_active = yes
+            is_difficulty > 4
+            is_at_war = no
+            from = { sh_pressure = yes }
+            NOT = { has_truce = from }
+        }
+        sh_trend_sample = { AXIS = fleet INTEL = relative_fleet }
+        sh_trend_sample = { AXIS = economy INTEL = intel_economy_relative_power }
+        sh_trend_sample = { AXIS = technology INTEL = intel_tech_relative_power }
+        if = {
+            limit = { NOT = { has_country_flag = sh_trend_rest@from } }
+            set_timed_country_flag = { flag = sh_trend_rest@from days = 240 }
+        }
+    }
+}
+
+# Military emergencies bypass ordinary proposals. Spend the same annual review
+# on one competing pair of budget priorities. Never dispatch a fleet.
+sh_trend_defence = {
+    if = {
+        limit = {
+            has_country_flag = sh_trend_fleet_pending
+            sh_trend_means = yes
+            sh_free = yes
+        }
+        random_neighbor_country = {
+            limit = {
+                sh_pressure = yes
+                root = {
+                    NOT = { has_truce = prev }
+                    OR = {
+                        has_country_flag = sh_trend_fleet_gap@prev
+                        has_country_flag = sh_trend_fleet_slip@prev
+                    }
+                    sh_trend_fresh = { PEER = prev INTEL = relative_fleet }
+                    relative_power = { who = prev category = fleet value < equivalent }
+                }
+            }
+            root = {
+                random_list = {
+                    35 = {
+                        modifier = { factor = 1.6 is_pacifist = yes }
+                        modifier = { factor = 1.3 has_country_flag = sh_home_breached }
+                        modifier = {
+                            factor = 1.4
+                            sh_trend_fresh = { PEER = prev INTEL = intel_economy_relative_power }
+                            sh_trend_still_down = { PEER = prev AXIS = economy }
+                        }
+                        set_timed_country_flag = { flag = sh_trend_ports days = 55 }
+                        set_timed_country_flag = { flag = sh_trend_posture@prev days = 55 }
+                        log = "SIHAI TREND prefer starbases"
+                    }
+                    35 = {
+                        # Require a second, pair-specific reason in these polities.
+                        modifier = {
+                            factor = 0
+                            OR = { is_democratic_authority = yes is_pacifist = yes }
+                            NOR = { has_country_flag = sh_lost_to@prev has_country_flag = sh_repeated_claim@prev }
+                        }
+                        modifier = { factor = 1.55 is_militarist = yes }
+                        modifier = { factor = 1.35 has_country_flag = sh_edge_gap }
+                        set_timed_country_flag = { flag = sh_trend_patrol days = 55 }
+                        set_timed_country_flag = { flag = sh_trend_posture@prev days = 55 }
+                        log = "SIHAI TREND prefer mobile defence"
+                    }
+                    30 = { log = "SIHAI TREND keep current defence" }
+                }
+            }
+        }
+    }
+}

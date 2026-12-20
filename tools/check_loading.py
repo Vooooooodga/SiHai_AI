@@ -32,9 +32,48 @@ def definitions(folder):
     return result
 
 
+def check_calls(root, definitions):
+    """Check literal argument names, including calls nested in budget conditions."""
+    signature = {key: set(re.findall(r'\$([A-Z_0-9]+)\$', body))
+                 for key, (_, body) in definitions.items()}
+    token = re.compile(r'(?:(\b[\w.@$]+)\s*=\s*)?(\{|\})')
+    argument = re.compile(r'([A-Z_0-9]+)\s*=\s*([^\s{}]+)')
+    sites = 0
+    for path in sorted(root.rglob("*.txt")):
+        code = TEXT.sub(lambda m: ' ' * len(m[0]), path.read_text(encoding="utf-8-sig"))
+        stack = []
+        for match in token.finditer(code):
+            if match[2] == '{':
+                stack.append((match[1], match.end()))
+                continue
+            if not stack:
+                raise ValueError(f"Unexpected closing brace in {path}")
+            key, start = stack.pop()
+            if not stack or key not in signature:
+                continue
+            body = code[start:match.start()]
+            keys = [key for key, _ in argument.findall(body)]
+            sites += 1
+            if (len(set(keys)) != len(keys) or set(keys) != signature[key]
+                    or argument.sub('', body).strip()):
+                line = 1 + code.count('\n', 0, start)
+                raise ValueError(f"{path}:{line} {key} expects {sorted(signature[key])}, got {keys}")
+        if stack:
+            raise ValueError(f"Unclosed brace in {path}")
+        for key in re.findall(r'\b(\w+)\s*=\s*(?:yes|no)\b', code):
+            if key in signature:
+                if signature[key]:
+                    raise ValueError(f"Missing arguments for {key} in {path}")
+                sites += 1
+    print(f"{sites} calls to local triggers and effects checked")
+
+
 def check(root):
     triggers = definitions(root / "common/scripted_triggers")
     effects = definitions(root / "common/scripted_effects")
+    if triggers.keys() & effects.keys():
+        raise ValueError("Trigger and effect share a name")
+    check_calls(root, {**triggers, **effects})
     risks = [name for name, (_, body) in effects.items()
              if LOG_SCOPE.search(body)]
     calls = {name: sorted(set(re.findall(r'\b(\w+)\s*=\s*(?:yes\b|no\b|\{)', code))

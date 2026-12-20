@@ -32,5 +32,6 @@ sh_assess_visible = {
             log = "SIHAI HOLD"
         }
         sh_date_assessment = yes
+        sh_trend_observe = yes
     }
 }

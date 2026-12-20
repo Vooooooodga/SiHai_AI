@@ -8,7 +8,11 @@ country_event = {
     immediate = {
         if = {
             limit = { sh_valid_case = no }
-            sh_record_exposure = { PEER = from }
+            if = {
+                limit = { exists = from }
+                sh_record_exposure = { PEER = from }
+                remove_country_flag = sh_case@from
+            }
             sh_end_inquiry = yes
             log = "SIHAI CLOSED new circumstances"
         }
@@ -89,7 +93,7 @@ country_event = {
         exists = from.owner
         from.owner = { is_same_value = root }
         exists = from.target
-        from.target = { sh_active = yes }
+        sh_observer28_pair = { PEER = from.target }
         has_country_flag = sh_case@from.target
     }
     immediate = { log = "SIHAI NETWORK formed during inquiry" }
@@ -107,6 +111,8 @@ country_event = {
     immediate = {
         if = {
             limit = { sh_valid_case = no }
+            # The native response to exposure may arrive after completion.
+            sh_record_exposure = { PEER = from }
             log = "SIHAI PROBE invalid receipt [Root.GetName] / [From.GetName]"
         }
         else_if = {

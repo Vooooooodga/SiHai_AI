@@ -3,13 +3,11 @@
 sh_record_exposure = {
     if = {
         limit = {
-            sh_active = yes
-            exists = $PEER$
-            $PEER$ = { sh_active = yes }
-            has_communications = $PEER$
+            sh_observer28_pair = { PEER = $PEER$ }
             OR = {
                 AND = { has_country_flag = sh_watch has_country_flag = sh_case@$PEER$ }
                 AND = { has_country_flag = sh_listening has_country_flag = sh_listener@$PEER$ }
+                AND = { has_country_flag = sh_probe_receipt has_country_flag = sh_returned@$PEER$ }
             }
             sh_own_exposure = { PEER = $PEER$ }
             NOT = { has_country_flag = sh_burned@$PEER$ }

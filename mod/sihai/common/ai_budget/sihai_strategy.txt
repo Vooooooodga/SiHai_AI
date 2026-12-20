@@ -47,7 +47,11 @@ sihai_port_reserve = {
         has_resource = { type = alloys amount > 550 }
         has_monthly_income = { resource = alloys value > 6 }
     }
-    weight = { weight = 0.05 }
+    weight = {
+        weight = 0.05
+        modifier = { factor = 1.5 sh_trend_ports = yes }
+        modifier = { factor = 0.8 sh_trend_patrol = yes }
+    }
 }
 sihai_bio_port_reserve = {
     resource = food
@@ -59,7 +63,11 @@ sihai_bio_port_reserve = {
         has_resource = { type = food amount > 750 }
         has_monthly_income = { resource = food value > 8 }
     }
-    weight = { weight = 0.05 }
+    weight = {
+        weight = 0.05
+        modifier = { factor = 1.5 sh_trend_ports = yes }
+        modifier = { factor = 0.8 sh_trend_patrol = yes }
+    }
 }
 sihai_relay_reserve = {
     resource = rare_crystals
@@ -96,6 +104,7 @@ sihai_nonmineral_trade = {
             AND = { has_country_flag = sh_supplier_spot sh_supplier_quote = yes }
             AND = {
                 has_country_flag = sh_supplier_signal
+                has_country_flag = sh_market_review
                 sh_speaker = yes
                 any_relation = {
                     has_communications = root
@@ -105,7 +114,7 @@ sihai_nonmineral_trade = {
                         NOT = { has_intel = { who = prev intel = resource_production } }
                         NOT = { sh_disputed = { PEER = prev } }
                     }
-                    sh_link = yes
+                    sh_quote28_partner = yes
                 }
             }
         }

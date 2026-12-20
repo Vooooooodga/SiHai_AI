@@ -1,0 +1,122 @@
+namespace = sihaiwater
+
+country_event = {
+    id = sihaiwater.311
+    title = SIHAI_TRADE_TITLE
+    desc = SIHAI_TRADE_MINERALS
+    picture = GFX_evt_diplomatic_visit
+    is_triggered_only = yes
+    trigger = {
+        sh_mineral28_pending = yes
+        NOR = {
+            has_country_flag = sh_trade28_mail
+            has_country_flag = sh_route28_mail
+            has_country_flag = sh_kin28_mail_recent
+            has_country_flag = sh_trade28_quiet
+        }
+    }
+    immediate = {
+        set_timed_country_flag = { flag = sh_trade28_mail days = 360 }
+        set_timed_country_flag = { flag = sh_mineral28_letter@from days = 15 }
+        log = "SIHAI MINERALS human inquiry"
+    }
+    # The first option is a neutral timeout. A refusal must be explicit.
+    option = { name = SIHAI_TRADE_SILENT }
+    option = {
+        name = SIHAI_TRADE_PRIVATE
+        hidden_effect = {
+            if = {
+                limit = { sh_mineral28_pending = yes has_country_flag = sh_mineral28_letter@from }
+                sh_mineral28_decline = yes
+            }
+        }
+    }
+    option = {
+        name = SIHAI_TRADE_YES
+        hidden_effect = {
+            if = {
+                limit = { sh_mineral28_pending = yes has_country_flag = sh_mineral28_letter@from }
+                from = { set_timed_country_flag = { flag = sh_mineral28_report days = 180 } }
+                sh_accept = { KIND = sh_spare }
+                country_event = { id = sihaiwater.313 days = 65 scopes = { from = from } }
+                # No automated supplier check-in (.15) or receipt obligation.
+                if = {
+                    limit = { from = { has_country_flag = sh_first_review@root } }
+                    country_event = { id = sihaiwater.312 days = 62 scopes = { from = from } }
+                }
+            }
+        }
+    }
+    option = {
+        name = SIHAI_TRADE_MUTE
+        hidden_effect = {
+            if = {
+                limit = { sh_player28 = yes exists = from has_country_flag = sh_mineral28_letter@from }
+                set_country_flag = sh_trade28_quiet
+            }
+        }
+    }
+}
+
+# Same recipient-side review as .228. ROOT provides identity only.
+country_event = {
+    id = sihaiwater.312
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        sh_mineral28_channel = yes
+        from = {
+            has_country_flag = sh_mineral28_report
+            has_country_flag = sh_first_review@root
+            has_country_flag = sh_due
+            sh_update_channel = yes
+        }
+    }
+    immediate = {
+        from = {
+            remove_country_flag = sh_first_review@root
+            if = {
+                limit = { sh_free = yes sh_first_review_allowed = yes }
+                sh_update_action = yes
+            }
+        }
+    }
+}
+
+# No sh_rx_open: absence of an update never counts against the player.
+country_event = {
+    id = sihaiwater.313
+    title = SIHAI_TRADE_UPDATE
+    desc = SIHAI_TRADE_MINERALS_REVIEW
+    picture = GFX_evt_diplomatic_visit
+    is_triggered_only = yes
+    trigger = {
+        sh_mineral28_update = yes
+        NOT = { has_country_flag = sh_mineral28_check@from }
+    }
+    immediate = {
+        set_timed_country_flag = { flag = sh_mineral28_check@from days = 25 }
+    }
+    option = { name = SIHAI_TRADE_SKIP }
+    option = {
+        name = SIHAI_TRADE_KEEP
+        hidden_effect = {
+            if = {
+                limit = { sh_mineral28_update = yes has_country_flag = sh_mineral28_check@from }
+                from = { set_timed_country_flag = { flag = sh_rx_attempt days = 60 } }
+                sh_echo = yes
+                sh_trade28_receipt = { PARTNER = from }
+            }
+        }
+    }
+    option = {
+        name = SIHAI_TRADE_CHANGE
+        hidden_effect = {
+            if = {
+                limit = { sh_mineral28_update = yes has_country_flag = sh_mineral28_check@from }
+                sh_mineral28_retract = yes
+                sh_trade28_receipt = { PARTNER = from }
+            }
+        }
+    }
+}

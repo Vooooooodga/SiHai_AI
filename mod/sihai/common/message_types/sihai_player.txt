@@ -9,3 +9,15 @@ message_type = {
     default_popup = no
     default_autopause = no
 }
+
+message_type = {
+    key = "SIHAI_TRADE_RECEIVED"
+    icon = "GFX_message_diplomatic_generic"
+    icon_frame = 1
+    name = "SIHAI_TRADE_UPDATE"
+    category = diplomacy
+    default_notification = yes
+    default_toast = yes
+    default_popup = no
+    default_autopause = no
+}

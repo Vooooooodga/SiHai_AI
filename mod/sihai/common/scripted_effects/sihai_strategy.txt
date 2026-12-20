@@ -269,6 +269,11 @@ sh_supplier_choice = {
                     }
                     root = {
                         sh_strategy_spend = yes
+                        # The sender's role cannot change between dispatch and review.
+                        if = {
+                            limit = { prev = { sh_player28 = yes } }
+                            set_timed_country_flag = { flag = sh_quote28_human@prev days = 200 }
+                        }
                         set_timed_country_flag = { flag = sh_quote_to@prev days = 50 }
                         set_timed_country_flag = { flag = sh_vendor_rest@prev days = 720 }
                         log = "SIHAI SUPPLY ask one trading partner"
@@ -295,6 +300,11 @@ sh_break_contact = {
         remove_country_flag = sh_rep28_gap@$PEER$
         remove_country_flag = sh_rep28_second_gap@$PEER$
     }
+    if = {
+        limit = { has_country_flag = sh_wait@$PEER$ }
+        remove_country_flag = sh_wait@$PEER$
+        remove_country_flag = sh_asking
+    }
     sh_probe_disconnect = { PEER = $PEER$ }
     sh_clear_quote_memory = { PEER = $PEER$ }
     remove_country_flag = sh_first_review@$PEER$
@@ -315,6 +325,13 @@ sh_break_contact = {
     remove_country_flag = sh_uncertain_access@$PEER$
     remove_country_flag = sh_granted@$PEER$
     remove_country_flag = sh_sanction_pending@$PEER$
+    sh_quote28_cancel = { PEER = $PEER$ }
+}
+sh_quote28_cancel = {
+    remove_country_flag = sh_quote28_human@$PEER$
+    remove_country_flag = sh_quote28_pending@$PEER$
+    remove_country_flag = sh_quote28_verified@$PEER$
+    remove_country_flag = sh_quote28_withdrawn@$PEER$
     if = {
         limit = { OR = { has_country_flag = sh_quote_to@$PEER$ has_country_flag = sh_market_review@$PEER$ } }
         sh_clear_supply_review = yes

@@ -104,6 +104,13 @@ sh_propose = {
             modifier = { factor = 1.4 num_research_agreements > 0 }
             modifier = { factor = 1.25 has_country_flag = sh_knowledge }
             modifier = { factor = 1.3 has_country_flag = sh_science_review }
+            # Do not pay twice for an existing science shortfall.
+            modifier = {
+                factor = 1.3
+                NOT = { has_country_flag = sh_science_review }
+                OR = { is_materialist = yes has_valid_civic = civic_technocracy }
+                sh_trend_current = { AXIS = technology INTEL = intel_tech_relative_power }
+            }
             modifier = { factor = 1.35 OR = { sh_transition_society = yes sh_transition_engineering = yes } }
             modifier = { factor = 1.35 is_difficulty > 2 has_country_flag = sh_learned_lab }
             modifier = { factor = 0.5 is_difficulty > 2 has_country_flag = sh_strain_lab }
@@ -127,6 +134,7 @@ sh_propose = {
         }
         19 = {
             modifier = { factor = 0 sh_new_capital = no }
+            modifier = { factor = 1.35 is_megacorp = yes sh_trend_current = { AXIS = economy INTEL = intel_economy_relative_power } }
             modifier = { factor = 1.5 has_country_flag = sh_open_trade }
             modifier = { factor = 1.25 has_country_flag = sh_office_added }
             modifier = { factor = 1.25 has_country_flag = sh_bridge }
@@ -141,6 +149,11 @@ sh_propose = {
         }
         20 = {
             modifier = { factor = 0 sh_coalition = no }
+            modifier = {
+                factor = 1.35
+                OR = { is_democratic_authority = yes is_pacifist = yes }
+                sh_trend_current = { AXIS = fleet INTEL = relative_fleet }
+            }
             modifier = { factor = 1.4 has_federation = yes }
             modifier = { factor = 1.25 has_country_flag = sh_law_pass }
             modifier = { factor = 0.65 has_country_flag = sh_law_fail }
@@ -164,6 +177,12 @@ sh_propose = {
         }
         28 = {
             modifier = { factor = 0 sh_asset_plan = no }
+            modifier = {
+                factor = 1.25
+                is_megacorp = no
+                NOT = { has_country_flag = sh_defend }
+                sh_trend_current = { AXIS = economy INTEL = intel_economy_relative_power }
+            }
             modifier = { factor = 1.5 sh_early = yes }
             modifier = { factor = 1.5 sh_large_project = yes }
             modifier = { factor = 1.3 has_country_flag = sh_frontier_fit }
@@ -178,6 +197,8 @@ sh_propose = {
         }
         12 = {
             modifier = { factor = 0 sh_counterclaim = no }
+            # The national claim envelope cannot be aimed at a selected rival.
+            modifier = { factor = 0.55 sh_trend_current = { AXIS = fleet INTEL = relative_fleet } }
             modifier = { factor = 0.5 has_country_flag = sh_recent_defeat }
             modifier = { factor = 1.15 has_country_flag = sh_recent_win NOT = { has_country_flag = sh_recent_defeat } }
             modifier = { factor = 1.5 is_militarist = yes }
@@ -407,5 +428,9 @@ sh_relieve = {
 sh_mobilize = {
     if = { limit = { sh_exhausted = yes } set_timed_country_flag = { flag = sh_wear_limit days = 375 } log = "SIHAI PLAN ENDURANCE" }
     else_if = { limit = { sh_joint_capacity = yes } set_timed_country_flag = { flag = sh_joint_reserve days = 375 } log = "SIHAI PLAN FEDERATION RESERVE" }
-    else = { set_timed_country_flag = { flag = sh_military_call days = 375 } log = "SIHAI PLAN DEFENCE" }
+    else = {
+        set_timed_country_flag = { flag = sh_military_call days = 375 }
+        sh_trend_defence = yes
+        log = "SIHAI PLAN DEFENCE"
+    }
 }

@@ -68,14 +68,28 @@ sh_update_allowed = {
 }
 # Reverse direction, ROOT receives. Checking the reply costs no new active order.
 sh_receive_quote_update = {
+    exists = from
+    NOT = { has_country_flag = sh_quote_counted@from }
+    sh_quote28_current = yes
+}
+# ROOT is the buyer. FROM is the sole source of this live review.
+sh_quote28_current = {
     sh_speaker = yes
     is_at_war = no
     exists = from
     has_country_flag = sh_market_review
     has_country_flag = sh_market_review@from
-    NOT = { has_country_flag = sh_quote_counted@from }
     has_communications = from
     has_commercial_pact = from
     NOT = { sh_disputed = { PEER = from } }
-    from = { OR = { sh_link = yes sh_player28_supplier = yes } has_commercial_pact = root }
+    from = { sh_quote28_partner = yes }
+}
+# Same eligibility for initial receipts, updates, deferred review and budget.
+# THIS is the source, ROOT is the buyer. No inventory or UI preferences.
+sh_quote28_partner = {
+    has_commercial_pact = root
+    OR = {
+        AND = { sh_link = yes root = { NOT = { has_country_flag = sh_quote28_human@prev } } }
+        AND = { sh_player28_supplier = yes root = { has_country_flag = sh_quote28_human@prev } }
+    }
 }

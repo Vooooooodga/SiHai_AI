@@ -217,4 +217,13 @@ sh_cooperate = {
         }
     }
 }
-has_source_for_sihai = { root = { has_country_flag = sh_source@prev } sh_contact = yes }
+has_source_for_sihai = {
+    root = { has_country_flag = sh_source@prev }
+    OR = {
+        AND = { sh_contact = yes root = { NOT = { has_country_flag = sh_mineral28_report } } }
+        AND = {
+            sh_player28_supplier = yes
+            root = { has_country_flag = sh_mineral28_report }
+        }
+    }
+}

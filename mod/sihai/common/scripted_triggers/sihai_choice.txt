@@ -9,7 +9,10 @@ sh_partnership_live = {
     has_country_flag = sh_diplomatic_review
     exists = from
     has_country_flag = sh_partner@from
-    from = { sh_link = yes }
+    OR = {
+        AND = { has_country_flag = sh_partner28_human from = { sh_player28_supplier = yes } }
+        AND = { NOT = { has_country_flag = sh_partner28_human } from = { sh_link = yes } }
+    }
     NOR = {
         has_country_flag = sh_reset
         has_country_flag = sh_defend
