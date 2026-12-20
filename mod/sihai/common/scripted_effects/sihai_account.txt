@@ -1,0 +1,166 @@
+# Snapshot only the acting country's output. No changes to production, prices
+# or budgets here. A rise in production is an observation, not attribution.
+sh_account28_close = {
+    remove_country_flag = sh_account28_terms
+    remove_country_flag = sh_account28_assembly
+    remove_country_flag = sh_account28_contract
+    remove_country_flag = sh_account28_colony
+    remove_country_flag = sh_account28_mega
+    remove_country_flag = sh_account28_post
+    remove_country_flag = sh_account28_eng
+    remove_country_flag = sh_account28_soc
+    remove_country_flag = sh_account28_all
+    remove_country_flag = sh_account28_unity
+    remove_country_flag = sh_account28_trade
+    remove_country_flag = sh_account28_up
+    remove_country_flag = sh_account28_down
+    if = { limit = { is_variable_set = sh_account28_high } clear_variable = sh_account28_high }
+    if = { limit = { is_variable_set = sh_account28_low } clear_variable = sh_account28_low }
+}
+
+sh_account28_measure = {
+    if = {
+        limit = { has_country_flag = sh_account28_eng }
+        export_resource_produce_to_variable = { resource = engineering_research variable = sh_account28_now }
+    }
+    else_if = {
+        limit = { has_country_flag = sh_account28_soc }
+        export_resource_produce_to_variable = { resource = society_research variable = sh_account28_now }
+    }
+    else_if = {
+        limit = { has_country_flag = sh_account28_all }
+        export_resource_produce_to_variable = { resource = physics_research variable = sh_account28_now }
+        export_resource_produce_to_variable = { resource = engineering_research variable = sh_account28_part }
+        change_variable = { which = sh_account28_now value = sh_account28_part }
+        export_resource_produce_to_variable = { resource = society_research variable = sh_account28_part }
+        change_variable = { which = sh_account28_now value = sh_account28_part }
+        clear_variable = sh_account28_part
+    }
+    else_if = {
+        limit = { has_country_flag = sh_account28_trade }
+        export_resource_produce_to_variable = { resource = trade variable = sh_account28_now }
+    }
+    else_if = {
+        limit = { has_country_flag = sh_account28_unity }
+        export_resource_produce_to_variable = { resource = unity variable = sh_account28_now }
+    }
+}
+
+# Called after the corporate choice. An existing proposal or an unused
+# funding category cannot qualify as a new action during this plan.
+sh_account28_start = {
+    sh_account28_close = yes
+    set_timed_country_flag = { flag = sh_account28_terms days = 270 }
+    if = {
+        limit = { has_country_flag = sh_bill_pact }
+        if = {
+            limit = { sh_assembly = yes sh_office28_public = { OPTION = assembly } }
+            set_timed_country_flag = { flag = sh_account28_assembly days = 165 }
+        }
+        if = {
+            limit = { sh_contract = yes sh_office28_public = { OPTION = contract } }
+            set_timed_country_flag = { flag = sh_account28_contract days = 165 }
+        }
+    }
+    else_if = {
+        limit = { has_country_flag = sh_bill_site }
+        if = {
+            limit = { ai_colonize_plans > 0 NOT = { has_country_flag = sh_settle_consolidate } }
+            set_timed_country_flag = { flag = sh_account28_colony days = 165 }
+        }
+        if = {
+            limit = { sh_large_project = yes }
+            set_timed_country_flag = { flag = sh_account28_mega days = 165 }
+        }
+        if = {
+            limit = { has_country_flag = sh_chart28_route }
+            set_timed_country_flag = { flag = sh_account28_post days = 165 }
+        }
+    }
+    else_if = {
+        limit = { is_difficulty > 3 }
+        if = {
+            limit = { has_country_flag = sh_bill_lab }
+            if = {
+                limit = { sh_transition_engineering = yes }
+                set_timed_country_flag = { flag = sh_account28_eng days = 270 }
+            }
+            else_if = {
+                limit = { sh_transition_society = yes }
+                set_timed_country_flag = { flag = sh_account28_soc days = 270 }
+            }
+            else = { set_timed_country_flag = { flag = sh_account28_all days = 270 } }
+        }
+        else_if = {
+            limit = { has_country_flag = sh_bill_civic }
+            set_timed_country_flag = { flag = sh_account28_unity days = 270 }
+        }
+        else_if = {
+            limit = { has_country_flag = sh_bill_firm }
+            set_timed_country_flag = { flag = sh_account28_trade days = 270 }
+        }
+        if = {
+            limit = { sh_account28_field = yes }
+            sh_account28_measure = yes
+            # Ignore tiny bases. The 5% band is a design choice.
+            if = {
+                limit = { is_variable_set = sh_account28_now check_variable = { which = sh_account28_now value >= 20 } }
+                set_variable = { which = sh_account28_high value = sh_account28_now }
+                set_variable = { which = sh_account28_low value = sh_account28_now }
+                multiply_variable = { which = sh_account28_high value = 1.05 }
+                multiply_variable = { which = sh_account28_low value = 0.95 }
+            }
+            if = { limit = { is_variable_set = sh_account28_now } clear_variable = sh_account28_now }
+        }
+    }
+}
+
+# Day 150. Only a detectable change in the original field warrants a
+# second look. Do not book another project or take another action.
+sh_account28_compare = {
+    sh_account28_measure = yes
+    if = {
+        limit = { is_variable_set = sh_account28_now }
+        if = {
+            limit = { check_variable = { which = sh_account28_now value > sh_account28_high } }
+            set_timed_country_flag = { flag = sh_account28_up days = 100 }
+        }
+        else_if = {
+            limit = { check_variable = { which = sh_account28_now value < sh_account28_low } }
+            set_timed_country_flag = { flag = sh_account28_down days = 100 }
+        }
+        clear_variable = sh_account28_now
+    }
+    if = {
+        limit = { OR = { has_country_flag = sh_account28_up has_country_flag = sh_account28_down } }
+        country_event = { id = sihaiwater.415 days = 90 }
+    }
+    else = { sh_account28_close = yes }
+}
+
+# One revision of the existing preference, not a second multiplier.
+# A sustained fall is a reason to diversify, never evidence of misconduct.
+sh_account28_revise = {
+    if = {
+        limit = {
+            has_country_flag = sh_account28_up
+            check_variable = { which = sh_account28_now value > sh_account28_high }
+        }
+        remove_country_flag = sh_strain_$TOPIC$
+        remove_country_flag = sh_learned_$TOPIC$
+        remove_country_flag = sh_account28_soft_$TOPIC$
+        set_timed_country_flag = { flag = sh_learned_$TOPIC$ days = 720 }
+        log = "SIHAI PLAN $TOPIC$ output above baseline twice"
+    }
+    else_if = {
+        limit = {
+            has_country_flag = sh_account28_down
+            check_variable = { which = sh_account28_now value < sh_account28_low }
+        }
+        remove_country_flag = sh_learned_$TOPIC$
+        remove_country_flag = sh_account28_soft_$TOPIC$
+        set_timed_country_flag = { flag = sh_account28_soft_$TOPIC$ days = 440 }
+        log = "SIHAI PLAN $TOPIC$ output below baseline twice"
+    }
+    else = { log = "SIHAI PLAN output changed direction or returned to band" }
+}

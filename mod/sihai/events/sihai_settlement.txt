@@ -70,6 +70,15 @@ ship_event = {
             }
             solar_system = { remove_star_flag = sh_chart28_mine@root.owner }
             owner = {
+                if = {
+                    limit = {
+                        has_country_flag = sh_account28_post
+                        has_country_flag = sh_bill_site
+                        has_country_flag = sh_plan_midpoint
+                    }
+                    set_timed_country_flag = { flag = sh_progress_site days = 165 }
+                    log = "SIHAI PLAN outpost in selected system"
+                }
                 remove_country_flag = sh_chart28_lead
                 remove_country_flag = sh_chart28_route
                 log = "SIHAI SURVEY outpost observed in recorded system"
@@ -101,6 +110,15 @@ planet_event = {
         remove_planet_flag = sh_settle_established@owner
         set_timed_planet_flag = { flag = sh_settle_landing@owner days = 1800 }
         owner = {
+            if = {
+                limit = {
+                    has_country_flag = sh_account28_colony
+                    has_country_flag = sh_plan_midpoint
+                    has_country_flag = sh_bill_site
+                }
+                set_timed_country_flag = { flag = sh_progress_site days = 165 }
+                log = "SIHAI PLAN colony work started"
+            }
             if = {
                 limit = { has_country_flag = sh_settle_colony }
                 sh_settle_seen = { ROUTE = colony }

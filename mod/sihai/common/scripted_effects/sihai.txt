@@ -82,6 +82,15 @@ sh_approach = {
             modifier = { factor = 1.5 has_defensive_pact = root root = { sh_late = yes } }
             modifier = { factor = 1.5 root = { opinion = { who = prev value > 50 } } }
             modifier = { factor = 2 root = { has_country_flag = sh_helped@prev } }
+            # If I concealed supply or failed to send a correction, I am less
+            # inclined to rely on this contact when my own situation reverses.
+            modifier = {
+                factor = 0.65
+                root = {
+                    sh_account28_discretion = { PEER = prev }
+                    NOT = { sh_account28_repair = { PEER = prev } }
+                }
+            }
             modifier = { factor = 0.8 root = { is_difficulty > 4 has_country_flag = sh_uncertain_access@prev } }
             modifier = { factor = 1.25 root = { has_stale_intel = { who = prev intel = resource_production } } }
             modifier = { factor = 1.5 root = { is_neighbor_of = prev } }

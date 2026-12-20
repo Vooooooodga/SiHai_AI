@@ -29,6 +29,8 @@ sh_sol_clear_peer = {
     }
     remove_country_flag = sh_sol_attacker@$PEER$
     remove_country_flag = sh_sol_partner@$PEER$
+    remove_country_flag = sh_sol_enemy_loss@$PEER$
+    remove_country_flag = sh_sol_screen@$PEER$
     remove_country_flag = sh_sol_paid@$PEER$
     remove_country_flag = sh_sol_repeat@$PEER$
     remove_country_flag = sh_sol_cost@$PEER$

@@ -14,6 +14,7 @@ sh_check_instead = {
     is_difficulty > 3
     OR = {
         has_country_flag = sh_fleet_flip@from
+        sh_prior_caution = yes
         AND = {
             has_country_flag = sh_parity@from
             OR = { has_country_flag = sh_edge_patrol has_country_flag = sh_guard }

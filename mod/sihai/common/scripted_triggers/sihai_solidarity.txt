@@ -69,6 +69,7 @@ sh_sol_engagement = {
 sh_sol_review = {
     exists = from
     exists = fromfrom
+    has_country_flag = sh_sol_partner@from
     sh_policy_room = yes
     sh_joint_capacity = yes
     sh_sol_peer = { ALLY = from }
@@ -142,12 +143,24 @@ sh_sol_visible_pair = {
     }
 }
 
-# The history of a costly engagement only matters for a current eligible
+# The case key covers opening + review + watch (120 + 30 + 150 days).
+# A separate war cannot validate or discredit the local production plan.
+sh_sol_build_war = {
+    any_war = {
+        has_war_flag = sh_sol_case@prev
+        is_war_participant = { who = prev side = defenders }
+    }
+}
+
+# The history of a witnessed fleet loss only matters for a current eligible
 # partner. An unobserved contribution says nothing about reliability.
 sh_sol_reliable = {
     sh_028_active = yes
     sh_speaker = yes
     is_difficulty > 3
-    has_country_flag = sh_sol_cost@$ALLY$
+    OR = {
+        has_country_flag = sh_sol_cost@$ALLY$
+        has_country_flag = sh_sol_screen@$ALLY$
+    }
     sh_sol_peer = { ALLY = $ALLY$ }
 }

@@ -1,0 +1,81 @@
+# Annual policy review. After an accepted negotiation the empire may have
+# nothing left to negotiate. Financing another proposal is a different test.
+sh_account28_room = {
+    sh_028_active = yes
+    is_difficulty > 2
+    is_nomadic = no
+    has_country_flag = sh_plan_live
+    sh_free_plan = yes
+    sh_treasury = yes
+    NOT = { has_country_flag = sh_hold }
+}
+# A snapshot of ordinary work in progress is not a country-wide spending lock.
+# Keep existing reservations, minimum reserves and primary crisis response.
+sh_account28_spare = {
+    sh_028_active = yes
+    is_difficulty > 2
+    has_resource = { type = energy amount > 600 }
+    has_monthly_income = { resource = energy value > 4 }
+    has_resource = { type = minerals amount > 400 }
+    has_monthly_income = { resource = minerals value > 3 }
+    NOT = { has_country_flag = sh_invested }
+}
+# The claim budget cannot force a particular opponent. Credit only a claim
+# against a currently comparable, still legal neighbouring rival.
+sh_account28_rival = {
+    exists = from
+    has_communications = from
+    is_neighbor_of = from
+    has_rival = from
+    from = { is_country_type = default has_communications = root }
+    has_intel = { who = from intel = relative_fleet }
+    relative_power = { who = from category = fleet value > equivalent }
+    sh_mandate28_peer_affordable = { PEER = from }
+    NOR = {
+        has_country_flag = sh_lost_to@from
+        has_defensive_pact = from
+        has_non_aggression_pact = from
+        has_commercial_pact = from
+        is_in_federation_with = from
+    }
+}
+# Compare output in precisely the field chosen at enactment. End an
+# observation if the focus changes, including completion of an ascension.
+sh_account28_field = {
+    has_country_flag = sh_account28_terms
+    is_difficulty > 3
+    OR = {
+        AND = {
+            has_country_flag = sh_bill_lab
+            sh_knowledge_economy = yes
+            OR = {
+                AND = { has_country_flag = sh_account28_eng sh_transition_engineering = yes }
+                AND = { has_country_flag = sh_account28_soc sh_transition_engineering = no sh_transition_society = yes }
+                AND = { has_country_flag = sh_account28_all sh_transition_engineering = no sh_transition_society = no }
+            }
+        }
+        AND = { has_country_flag = sh_account28_trade has_country_flag = sh_bill_firm sh_new_capital = yes }
+        AND = { has_country_flag = sh_account28_unity has_country_flag = sh_bill_civic sh_domestic_offer = yes }
+    }
+}
+
+# A speaker can remember its own actions even if nobody else could verify
+# them. Do not infer that the counterpart noticed, lied or will retaliate.
+sh_account28_discretion = {
+    is_difficulty > 2
+    sh_028_active = yes
+    OR = {
+        has_country_flag = sh_withheld@$PEER$
+        has_country_flag = sh_reneged@$PEER$
+    }
+}
+sh_account28_repair = {
+    sh_account28_discretion = { PEER = $PEER$ }
+    is_difficulty > 3
+    OR = {
+        has_country_flag = sh_prompt@$PEER$
+        has_country_flag = sh_helped@$PEER$
+        has_commercial_pact = $PEER$
+        AND = { is_xenophile = yes opinion = { who = $PEER$ value > 0 } }
+    }
+}

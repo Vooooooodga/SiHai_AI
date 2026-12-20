@@ -58,6 +58,9 @@ sh_assess_visible = {
             set_timed_country_flag = { flag = sh_parity@from days = 730 }
             log = "SIHAI HOLD"
         }
+        # The flip flag was cleared and recomputed against a live old
+        # direction above. Consume the choice before dating this reading.
+        sh_review_prior_choice = yes
         sh_date_assessment = yes
         sh_trend_observe = yes
     }

@@ -283,7 +283,8 @@ def check(require_upgrade=False, candidate=None):
                            ('0.28.7 candidate', baseline('ac153de')),
                            ('0.28.8 candidate', baseline('08ba999')),
                            ('0.28.9 candidate', baseline('9623239')),
-                           ('0.28.10 candidate', baseline('53ee6f7'))]:
+                           ('0.28.10 candidate', baseline('53ee6f7')),
+                           ('0.28.11 candidate', baseline('24ffadc'))]:
         version = label.split()[0]
         past, names, markers, legacy_reads, values, args, queued = index(scripts)
         changed = {k: (past[k], events.get(k)) for k in sorted(past) if events.get(k) != past[k]}

@@ -122,6 +122,7 @@ sh_listen28_compare = {
             40 = {
                 modifier = { factor = 1.5 is_militarist = yes }
                 modifier = { factor = 1.6 has_country_flag = sh_verify_position@from }
+                modifier = { factor = 1.25 is_difficulty > 5 sh_prior_caution = yes }
                 log = "SIHAI INQUIRY keep active option"
             }
         }

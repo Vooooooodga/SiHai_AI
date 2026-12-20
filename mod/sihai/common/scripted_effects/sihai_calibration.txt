@@ -1,0 +1,35 @@
+# Only a choice aligned with the applied modifier qualifies. The prior need
+# not have been decisive. One choice per reading, never renew on repeated use.
+sh_note_prior_choice = {
+    if = {
+        limit = {
+            is_difficulty > 4
+            sh_028_active = yes
+            has_country_flag = sh_$DIRECTION$@from
+            sh_use_fleet_prior = yes
+            NOT = { has_country_flag = sh_prior_choice@from }
+        }
+        set_timed_country_flag = { flag = sh_prior_choice@from days = 390 }
+        remove_country_flag = sh_prior_outstanding
+        set_timed_country_flag = { flag = sh_prior_outstanding days = 395 }
+        log = "SIHAI PRIOR $DIRECTION$ choice \\[Root.GetName] / \\[From.GetName]"
+    }
+}
+
+# Only sh_assess_visible replaces the pair's direction. A choice key by
+# itself cannot revive an expired reading or survive its first replacement.
+sh_review_prior_choice = {
+    if = {
+        limit = { has_country_flag = sh_prior_choice@from }
+        remove_country_flag = sh_prior_choice@from
+        if = {
+            limit = {
+                is_difficulty > 4
+                sh_028_active = yes
+                has_country_flag = sh_fleet_flip@from
+            }
+            set_timed_country_flag = { flag = sh_prior_recheck@from days = 720 }
+            log = "SIHAI PRIOR changed after choice \\[Root.GetName] / \\[From.GetName]"
+        }
+    }
+}

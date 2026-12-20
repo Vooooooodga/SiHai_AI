@@ -305,7 +305,11 @@ sh_bill_ready = {
     is_nomadic = no
     sh_free_plan = yes
     sh_treasury = yes
-    NOR = { has_country_flag = sh_hold has_country_flag = sh_invested has_country_flag = sh_site_queue has_country_flag = sh_home_queue has_country_flag = sh_counting has_country_flag = sh_vote_open }
+    NOR = { has_country_flag = sh_hold has_country_flag = sh_invested has_country_flag = sh_counting has_country_flag = sh_vote_open }
+    OR = {
+        NOR = { has_country_flag = sh_site_queue has_country_flag = sh_home_queue }
+        sh_account28_spare = yes
+    }
 }
 
 sh_bill_safe = {

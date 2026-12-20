@@ -15,3 +15,5 @@ on_resolution_vetoed = { events = { sihaiwater.399 } }
 on_colonized = { events = { sihaiwater.137 } }
 on_agreement_change_accepted = { events = { sihaiwater.138 } }
 on_ruler_removed = { events = { sihaiwater.141 sihaiwater.201 } }
+on_megastructure_build_start = { events = { sihaiwater.414 } }
+on_megastructure_upgrade_begin = { events = { sihaiwater.414 } }

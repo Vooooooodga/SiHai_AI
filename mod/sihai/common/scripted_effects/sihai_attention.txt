@@ -35,6 +35,21 @@ sh_focus28_select = {
                 modifier = { factor = 1.25 is_megacorp = yes }
                 modifier = { factor = 1.75 is_difficulty > 2 sh_focus28_unfinished = yes }
                 modifier = { factor = 1.45 has_country_flag = sh_previous_shortfall }
+                # First-year pressure only. The unresolved case and past
+                # shortfall already carry their own weights.
+                modifier = {
+                    factor = 1.3
+                    is_difficulty > 3
+                    has_country_flag = sh_supply_call
+                    NOT = { has_country_flag = sh_previous_shortfall }
+                    sh_focus28_unfinished = no
+                    NOT = { has_country_flag = sh_edge_gap }
+                    OR = {
+                        AND = { has_country_flag = sh_make_energy sh_tight_energy = yes }
+                        AND = { has_country_flag = sh_make_food sh_tight_food = yes }
+                        AND = { has_country_flag = sh_make_consumer_goods sh_tight_consumer_goods = yes }
+                    }
+                }
                 modifier = { factor = 0.5 has_country_flag = sh_edge_gap }
                 modifier = { factor = 1.3 is_difficulty > 3 sh_committed_build = yes }
                 remove_country_flag = sh_focus28_later@prev

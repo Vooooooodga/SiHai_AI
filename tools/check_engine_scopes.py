@@ -146,7 +146,9 @@ for kinds, names in {
     'leader':'ruler_removed', 'spy_network':'spynetwork_formed',
     'country country country war':'status_quo status_quo_forced',
     'country war':'war_end_trade_deal war_won war_lost', 'war':'war_exited',
-    'galactic_object fleet':'system_survey', 'planet':'ship_built'
+    'planet':'ship_built',
+    'galactic_object fleet':'system_survey megastructure_build_start',
+    'megastructure galactic_object':'megastructure_upgrade_begin'
 }.items():
     for name in names.split():
         HOOKS['on_'+name]=tuple(kinds.split())
@@ -224,6 +226,15 @@ def check_scopes(mod, docs):
     unresolved=set()
     sites=set()
     untyped=set()
+    written=set()
+    used_flags=set()
+    dynamic=set()
+    flag_command=re.compile(r'(set|has)_(?:timed_)?(\w+)_flag')
+
+
+    def family(literal,args):
+        key,marked,_=subst(literal,args).partition('@')
+        return key+('@*' if marked else '')
 
     def inspect(key,typ,allowed,loc,origin):
         if not allowed:
@@ -264,6 +275,21 @@ def check_scopes(mod, docs):
         for raw,rhs,loc in rows:
             key=subst(raw,args)
             group=isinstance(rhs,list)
+            # Compare the declared flag family only. Dynamic object identity
+            # and the overlap of two time windows require live observations.
+            signal=flag_command.fullmatch(key)
+            if signal:
+                literal=named(rhs,'flag') if group else rhs
+                label=family(literal,args)
+                if '$' in label:
+                    dynamic.add(label)
+                elif label.startswith('sh_'):
+                    bucket=written if signal[1]=='set' else used_flags
+                    bucket.add((signal[2],label))
+            if key=='timed_flag_days_left' and group:
+                label=family(named(rhs,'flag'),args)
+                if label.startswith('sh_'):
+                    used_flags.add((current,label))
             if key in defs:
                 nested={k:subst(v,args) for k,v,_ in rhs} if group else {}
                 tag=key,stack,roots,tuple(sorted(nested.items()))
@@ -336,7 +362,18 @@ def check_scopes(mod, docs):
     for (loc,key,typ),(origin,allowed) in sorted(problems.items()):
         print('%s:%d'%loc,key,typ,'expected',allowed,'at',origin)
     print('Scope mismatches requiring review:',len(problems))
-    return bool(problems or side_issues)
+    print('Flag families in inspected paths:',len(written),'written,',len(used_flags),'tested,',
+          len(dynamic),'unresolved templates')
+    absent=used_flags-written
+    for kind,name in sorted(absent):
+        print('Test without a visible writer:',kind,name)
+    for kind,name in sorted(written-used_flags):
+        print('Write without a visible test:',kind,name)
+    # A pre-0.27 colony cooldown may still exist when a campaign resumes.
+    # The new writer records the observer as well, so retain both distinct keys.
+    allowed={('planet','sh_local_rest')}
+    flag_gap=dynamic or (absent-allowed) or (written-used_flags)
+    return bool(problems or side_issues or flag_gap)
 
 
 def main():

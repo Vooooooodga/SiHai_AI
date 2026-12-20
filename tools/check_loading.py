@@ -7,7 +7,7 @@ from pathlib import Path
 # Match comments without treating a '#' in a quoted string as a comment.
 TEXT = re.compile(r'"(?:[^"\\]|\\.)*"|#[^\n]*')
 HEADER = re.compile(r'(?m)^([a-zA-Z_]\w*)\s*=\s*\{')
-LOG_SCOPE = re.compile(r'\blog\s*=\s*"[^"\n]*(?<!\\)\[\w+\.\w+\]')
+LOG_SCOPE = re.compile(r'\blog\s*=\s*"[^"\n]*(?<!\\\\)\[\w+\.\w+\]')
 # Project margin for vanilla/external triggers that this check cannot count.
 MAX_DEPTH = 8
 

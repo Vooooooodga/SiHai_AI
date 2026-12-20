@@ -17,7 +17,7 @@ country_event = {
         fromfrom.solar_system = { set_timed_star_flag = { flag = sh_sol_site@root days = 160 } }
         random_war = {
             limit = { sh_sol_defence = yes }
-            set_timed_war_flag = { flag = sh_sol_case@root days = 160 }
+            set_timed_war_flag = { flag = sh_sol_case@root days = 300 }
         }
         log = "SIHAI SOLIDARITY home loss [Root.GetName]"
     }
@@ -65,6 +65,8 @@ country_event = {
                     modifier = { factor = 1.3 has_country_flag = sh_warned@from }
                     modifier = { factor = 1.2 has_country_flag = sh_sol_repeat@from }
                     modifier = { factor = 1.45 has_country_flag = sh_sol_paid@from }
+                    # Count one observed combat result per case.
+                    modifier = { factor = 1.25 has_country_flag = sh_sol_enemy_loss@from }
                     sh_strategy_spend = yes
                     set_timed_country_flag = { flag = sh_joint_reserve days = 150 }
                     set_timed_country_flag = { flag = sh_sol_watch days = 150 }
@@ -89,7 +91,7 @@ ship_event = {
             has_country_flag = sh_sol_watch
             has_country_flag = sh_joint_reserve
             sh_joint_capacity = yes
-            is_at_war = yes
+            sh_sol_build_war = yes
         }
         is_ship_class = shipclass_military
         exists = solar_system.starbase
@@ -119,7 +121,7 @@ country_event = {
                 is_difficulty > 3
                 has_country_flag = sh_joint_reserve
                 sh_joint_capacity = yes
-                is_at_war = yes
+                sh_sol_build_war = yes
             }
             set_timed_country_flag = { flag = sh_sol_unconfirmed days = 1080 }
             log = "SIHAI SOLIDARITY local output unconfirmed [Root.GetName]"
@@ -127,8 +129,9 @@ country_event = {
     }
 }
 
-# ROOT lost a fleet to FROM. Only their visible engagement at the original
-# home site counts. The ally could already have been fighting at case opening.
+# ROOT lost a fleet to FROM. Either the ally or the recorded invader
+# may have lost it, including when combat began before the home loss.
+# A combatant attribution is not proof of a kill or a successful rescue.
 country_event = {
     id = sihaiwater.340
     is_triggered_only = yes
@@ -138,25 +141,51 @@ country_event = {
         fromfrom.solar_system.owner = {
             has_country_flag = sh_sol_window
             sh_028_active = yes
-            OR = {
-                has_country_flag = sh_sol_open
-                AND = { has_country_flag = sh_sol_pending has_country_flag = sh_sol_partner@root }
-            }
+            OR = { has_country_flag = sh_sol_open has_country_flag = sh_sol_pending }
         }
         sh_sol_visible_pair = yes
-        fromfrom.solar_system.owner = { sh_sol_engagement = { ALLY = root ENEMY = from } }
     }
     immediate = {
         fromfrom.solar_system.owner = {
             if = {
-                limit = { has_country_flag = sh_sol_open }
-                sh_sol_record = { ALLY = root }
+                limit = {
+                    OR = {
+                        has_country_flag = sh_sol_open
+                        AND = { has_country_flag = sh_sol_pending has_country_flag = sh_sol_partner@root }
+                    }
+                    sh_sol_engagement = { ALLY = root ENEMY = from }
+                }
+                if = {
+                    limit = { has_country_flag = sh_sol_open }
+                    sh_sol_record = { ALLY = root }
+                }
+                remove_country_flag = sh_sol_window
+                set_timed_country_flag = { flag = sh_sol_paid@root days = 45 }
+                remove_country_flag = sh_sol_cost@root
+                set_timed_country_flag = { flag = sh_sol_cost@root days = 1080 }
+                log = "SIHAI SOLIDARITY allied fleet lost at defended site"
             }
-            remove_country_flag = sh_sol_window
-            set_timed_country_flag = { flag = sh_sol_paid@root days = 45 }
-            remove_country_flag = sh_sol_cost@root
-            set_timed_country_flag = { flag = sh_sol_cost@root days = 1080 }
-            log = "SIHAI SOLIDARITY allied fleet lost at defended site"
+            else_if = {
+                limit = {
+                    OR = {
+                        has_country_flag = sh_sol_open
+                        AND = { has_country_flag = sh_sol_pending has_country_flag = sh_sol_partner@from }
+                    }
+                    sh_sol_engagement = { ALLY = from ENEMY = root }
+                }
+                if = {
+                    limit = { has_country_flag = sh_sol_open }
+                    sh_sol_record = { ALLY = from }
+                }
+                remove_country_flag = sh_sol_window
+                set_timed_country_flag = { flag = sh_sol_enemy_loss@from days = 45 }
+                if = {
+                    limit = { is_difficulty > 3 }
+                    remove_country_flag = sh_sol_screen@from
+                    set_timed_country_flag = { flag = sh_sol_screen@from days = 720 }
+                }
+                log = "SIHAI SOLIDARITY [This.GetName] saw invader loss in combat with [From.GetName]"
+            }
         }
     }
 }

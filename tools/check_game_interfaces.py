@@ -72,6 +72,8 @@ ENTRY = {
     'on_colony_destroyed': (353, 'carrier'),
     'on_starbase_transfer': (354, 'ship'),
     'on_agenda_finished': (290, 'country'),
+    'on_megastructure_build_start': (414, 'country'),
+    'on_megastructure_upgrade_begin': (414, 'country'),
     'on_country_attacked': (32, 'country'),
 }
 # Declaration and parameter names, not alternative engine commands.
@@ -252,6 +254,67 @@ def check_naval(base, local, events, links, ids, docs):
     print('Naval references:',len(used),'component keys,',len(adopted),'preferences,',len(orders),'fleet orders, 8 extra callback links')
 
 
+def check_decision_evidence(base, docs, links, events, effects, triggers):
+    """Review connections in source, without scoring countries or simulating choices."""
+    def contains(body,*terms):
+        return all(term in body for term in terms)
+    rules=folder(base/'defines')
+    timers=[int(re.search(r'\b'+key+r'\s*=\s*(\d+)',rules)[1]) for key in (
+        'RESOLUTION_VOTE_TIMER','RESOLUTION_VOTE_PREMATURE_TIMER')]
+    expect(min(timers)>150 and 'is_proposing_resolution - ' in read(docs/'triggers.log')
+           and 'sh_assembly = yes' in effects['sh_account28_start']
+           and contains(events[127],'sh_account28_assembly','is_proposing_resolution','sh_progress_pact')
+           and 'NOT = { has_country_flag = sh_account28_terms }' in events[136]
+           and 'sh_senate_support' in events[178] and 'sh_senate_rebuff' in events[177]
+           and 'sh_account28_contract' in events[138], 'Review proposal, vote and agreement observations')
+    expect('sh_contract' not in triggers['sh_account28_room']
+           and effects['sh_learn_plan'].count('sh_account28_room = yes')==6
+           and events[127].index('sh_learn_plan = yes') < events[127].index('sh_end_plan = yes')
+           and 'sh_account28_spare = yes' in triggers['sh_bill_ready']
+           and 'sh_account28_rival = yes' in events[135], 'Review plan eligibility after progress')
+    expect(contains(events[414],'sh_account28_mega','sh_plan_midpoint','sh_progress_site')
+           and contains(events[350],'sh_account28_colony','sh_progress_site')
+           and contains(events[243],'sh_chart28_mine@root.owner','sh_account28_post','sh_progress_site')
+           and 'NOT = { has_country_flag = sh_account28_terms }' in events[137], 'Review project dates')
+    measure=effects['sh_account28_measure']
+    exports=re.findall(r'export_resource_produce_to_variable = \{ resource = (\w+) variable = sh_account28_\w+ \}',measure)
+    expected={'unity','trade','engineering_research','physics_research','society_research'}
+    expect('export_resource_produce_to_variable - ' in read(docs/'effects.log')
+           and set(exports)==expected and len(exports)==7 and not re.search(r'\b(?:from|prev|owner|target)\b',measure),
+           'Review production observations')
+    expect(contains(effects['sh_enact'],'sh_account28_start = yes','id = sihaiwater.127 days = 150')
+           and contains(effects['sh_account28_compare'],'id = sihaiwater.415 days = 90',
+                        'sh_account28_up days = 100','sh_account28_down days = 100')
+           and contains(events[415],'sh_account28_room = yes','sh_account28_field = yes','sh_account28_close = yes')
+           and 'sh_account28_close = yes' in effects['sh_end_plan']
+           and all('clear_variable = sh_account28_'+v in effects['sh_account28_close'] for v in ('low','high')),
+           'Review production window and cleanup')
+    for topic in ('lab','firm','civic'):
+        expect(('TOPIC = '+topic) in events[415] and contains(effects['sh_propose'],
+               'sh_learned_'+topic,'sh_account28_soft_'+topic,'sh_strain_'+topic), 'Review plan '+topic)
+    expect('sh_use_fleet_prior = yes' in effects['sh_note_prior_choice']
+           and 'has_stale_intel' in triggers['sh_fleet_prior']
+           and contains(effects['sh_assess_visible'],'has_intel = { who = from intel = relative_fleet }',
+                        'sh_review_prior_choice = yes sh_date_assessment = yes')
+           and contains(effects['sh_review_prior_choice'],'remove_country_flag = sh_prior_choice@from',
+                        'has_country_flag = sh_fleet_flip@from','sh_prior_recheck@from days = 720')
+           and contains(events[11],'sh_check_instead = yes sh_prior_caution = no','factor = 1.65 sh_prior_caution = yes')
+           and 'sh_prior_caution = yes' in effects['sh_listen28_compare'], 'Review prior use and reassessment')
+    expect(('on_fleet_destroyed_victim','sihaiwater.340') in links
+           and contains(events[340],'sh_sol_visible_pair = yes','sh_sol_partner@from','sh_sol_partner@root',
+                        'ALLY = from ENEMY = root','ALLY = root ENEMY = from')
+           and contains(triggers['sh_sol_engagement'],'sh_sol_case@prev','side = attackers','side = defenders')
+           and triggers['sh_sol_visible_pair'].count('is_cloaked = no')==2
+           and contains(events[218],'sh_sol_enemy_loss@from','sh_sol_paid@from')
+           and all('sh_sol_build_war = yes' in events[i] for i in (219,220)), 'Review battlefield evidence')
+    expect('sh_account28_discretion = { PEER = prev }' in effects['sh_approach']
+           and 'sh_account28_repair = { PEER = from }' in events[4]
+           and 'sh_supply_call' in effects['sh_focus28_select']
+           and all('remove_country_flag = '+k+'@$PEER$' in effects['sh_break_contact']
+                   for k in ('sh_withheld','sh_reneged')), 'Review supplier memory and first-year shortages')
+    print('Annual review at 150 days, vote timers',timers,'five domestic output types, prior choices and joint defence checked')
+
+
 def check_reports(base, local, events, links, ids, docs):
     """Selected scope, route, time-window and privacy declarations, not runtime tests."""
     def compact(value):
@@ -268,6 +331,7 @@ def check_reports(base, local, events, links, ids, docs):
         ref = re.search(r'\bid\s*=\s*sihaiwater\.(\d+)\b', body)
         if ref:
             bodies[int(ref[1])] = compact(body)
+    check_decision_evidence(base,docs,links,bodies,effects,triggers)
     crisis = {k:b for k,b,d in blocks(folder(base/'scripted_triggers')) if not d and k=='is_crisis_faction'}
     examples = set(re.findall(r'is_country_type\s*=\s*(\w+)',crisis['is_crisis_faction']))
     expect({'gray_goo','awakened_marauders','swarm'} <= examples,'Review named crisis examples')

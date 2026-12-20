@@ -1,0 +1,8 @@
+# Still requires the game's stale reading AND an unambiguous own record.
+# A history of changed comparisons says nothing about the other party's intent.
+sh_prior_caution = {
+    is_difficulty > 4
+    has_country_flag = sh_prior_recheck@from
+    sh_028_active = yes
+    sh_fleet_prior = yes
+}

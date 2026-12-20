@@ -126,7 +126,12 @@ country_event = {
     id = sihaiwater.132
     hide_window = yes
     is_triggered_only = yes
-    trigger = { sh_active = yes has_country_flag = sh_plan_midpoint }
+    # On tiers 4+ a tech finishing is not proof that research production rose.
+    trigger = {
+        sh_active = yes
+        has_country_flag = sh_plan_midpoint
+        OR = { is_difficulty < 4 NOT = { has_country_flag = sh_account28_terms } }
+    }
     immediate = {
         if = { limit = { has_country_flag = sh_plan_midpoint has_country_flag = sh_bill_lab } set_timed_country_flag = { flag = sh_progress_lab days = 165 } }
     }
@@ -213,7 +218,31 @@ country_event = {
     trigger = { sh_active = yes has_country_flag = sh_plan_midpoint has_country_flag = sh_plan_live }
     immediate = {
         remove_country_flag = sh_plan_midpoint
+        # A new proposal is a step, not a successful vote. Actual passage
+        # and rejection retain their own, usually much later, observations.
+        if = {
+            limit = {
+                has_country_flag = sh_account28_assembly
+                has_country_flag = sh_bill_pact
+                sh_account28_room = yes
+                is_galactic_community_member = yes
+                is_proposing_resolution = "any"
+            }
+            set_timed_country_flag = { flag = sh_progress_pact days = 165 }
+            log = "SIHAI PLAN new proposal pending [Root.GetName]"
+        }
         if = { limit = { is_difficulty > 2 is_at_war = no sh_urgent_front = no } sh_learn_plan = yes }
+        if = {
+            limit = {
+                sh_account28_room = yes
+                sh_account28_field = yes
+                is_variable_set = sh_account28_high
+                is_variable_set = sh_account28_low
+                sh_bill_safe = yes
+            }
+            sh_account28_compare = yes
+        }
+        else = { sh_account28_close = yes }
         if = { limit = { sh_bill_safe = no } sh_end_plan = yes log = "SIHAI PLAN STOP" }
     }
 }
@@ -222,7 +251,12 @@ country_event = {
     id = sihaiwater.135
     hide_window = yes
     is_triggered_only = yes
-    trigger = { sh_active = yes has_country_flag = sh_plan_midpoint has_country_flag = sh_bill_claim }
+    trigger = {
+        sh_active = yes
+        has_country_flag = sh_plan_midpoint
+        has_country_flag = sh_bill_claim
+        OR = { NOT = { has_country_flag = sh_account28_terms } sh_account28_rival = yes }
+    }
     immediate = {
         set_timed_country_flag = { flag = sh_progress_claim days = 165 }
     }
@@ -237,6 +271,8 @@ country_event = {
         has_country_flag = sh_plan_live
         has_country_flag = sh_plan_midpoint
         has_country_flag = sh_bill_pact
+        # Keep the earlier callback for an existing save only.
+        NOT = { has_country_flag = sh_account28_terms }
         OR = {
             has_country_flag = sh_office28_assembly
             AND = { sh_office28_applies = no NOT = { has_country_flag = sh_office28_review } }
@@ -269,7 +305,17 @@ carrier_event = {
     id = sihaiwater.137
     hide_window = yes
     is_triggered_only = yes
-    trigger = { exists = owner owner = { sh_active = yes has_country_flag = sh_plan_midpoint has_country_flag = sh_bill_site } }
+    # Existing plans keep completion credit. New plans use the start of
+    # colonization (.350), not a landing ordered years before approval.
+    trigger = {
+        exists = owner
+        owner = {
+            sh_active = yes
+            has_country_flag = sh_plan_midpoint
+            has_country_flag = sh_bill_site
+            NOT = { has_country_flag = sh_account28_terms }
+        }
+    }
     immediate = {
         owner = { set_timed_country_flag = { flag = sh_progress_site days = 165 } }
     }
@@ -286,6 +332,7 @@ agreement_event = {
             has_country_flag = sh_plan_live
             has_country_flag = sh_plan_midpoint
             has_country_flag = sh_bill_pact
+            OR = { NOT = { has_country_flag = sh_account28_terms } has_country_flag = sh_account28_contract }
             OR = {
                 has_country_flag = sh_office28_contract
                 AND = { sh_office28_applies = no NOT = { has_country_flag = sh_office28_review } }
@@ -325,5 +372,56 @@ country_event = {
         else_if = { limit = { sh_bill_ready = yes } sh_propose = yes if = { limit = { OR = { has_country_flag = sh_bill_lab has_country_flag = sh_bill_civic has_country_flag = sh_bill_firm has_country_flag = sh_bill_pact has_country_flag = sh_bill_site has_country_flag = sh_bill_claim } } sh_review_bill = yes } }
         remove_country_flag = sh_new_mandate
         remove_country_flag = sh_bloc_changed
+    }
+}
+
+# ROOT is the country that started construction or an upgrade. Neither
+# signal identifies the source of funding, completion, or project value.
+country_event = {
+    id = sihaiwater.414
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        has_country_flag = sh_account28_mega
+        has_country_flag = sh_plan_midpoint
+        has_country_flag = sh_bill_site
+        sh_028_active = yes
+        is_at_war = no
+    }
+    immediate = {
+        set_timed_country_flag = { flag = sh_progress_site days = 165 }
+        log = "SIHAI PLAN megastructure work started [Root.GetName]"
+    }
+}
+
+# Day 240 is earlier than the next cycle even after a 45-day debate.
+# An interruption clears the observation in sh_end_plan. No catch-up.
+country_event = {
+    id = sihaiwater.415
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        sh_028_active = yes
+        has_country_flag = sh_account28_terms
+        OR = { has_country_flag = sh_account28_up has_country_flag = sh_account28_down }
+    }
+    immediate = {
+        if = {
+            limit = {
+                sh_account28_room = yes
+                sh_account28_field = yes
+                is_variable_set = sh_account28_high
+                is_variable_set = sh_account28_low
+            }
+            sh_account28_measure = yes
+            if = {
+                limit = { is_variable_set = sh_account28_now }
+                if = { limit = { has_country_flag = sh_bill_lab } sh_account28_revise = { TOPIC = lab } }
+                else_if = { limit = { has_country_flag = sh_bill_civic } sh_account28_revise = { TOPIC = civic } }
+                else_if = { limit = { has_country_flag = sh_bill_firm } sh_account28_revise = { TOPIC = firm } }
+                clear_variable = sh_account28_now
+            }
+        }
+        sh_account28_close = yes
     }
 }

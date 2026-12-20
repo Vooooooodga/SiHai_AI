@@ -18,7 +18,7 @@ country_event = {
         if = {
             limit = { NOT = { has_global_flag = sh_boot_registered } }
             set_timed_global_flag = { flag = sh_boot_registered days = 3 }
-            log = "SIHAI REGISTER 0.28.11 first eligible AI"
+            log = "SIHAI REGISTER 0.28.12 first eligible AI"
         }
     }
 }
@@ -105,6 +105,9 @@ country_event = {
                 modifier = { factor = 1.5 opinion = { who = from value > 50 } }
                 modifier = { factor = 0.35 opinion = { who = from value < -25 } }
                 modifier = { factor = 1.3 has_country_flag = sh_helped@from }
+                # Voluntary truthful reply on a new inquiry, never an
+                # automatic correction, offer or second message.
+                modifier = { factor = 1.55 sh_account28_repair = { PEER = from } }
                 # Reciprocity. My past experience as a recipient affects my present offer.
                 modifier = { factor = 1.3 has_country_flag = sh_prompt@from }
                 modifier = { factor = 1.25 has_country_flag = sh_two_prompt@from }
@@ -125,6 +128,11 @@ country_event = {
                     sh_accept = { KIND = sh_tight }
                     sh_introduce = yes
                 }
+                if = {
+                    limit = { sh_028_active = yes }
+                    remove_country_flag = sh_withheld@from
+                    remove_country_flag = sh_reneged@from
+                }
             }
             40 = {
                 modifier = { factor = 1.25 is_authoritarian = yes }
@@ -137,6 +145,7 @@ country_event = {
                     OR = { sh_surplus = no has_commercial_pact = from opinion = { who = from value > 10 } }
                 }
                 modifier = { factor = 2 is_xenophobe = yes }
+                modifier = { factor = 0.5 sh_account28_repair = { PEER = from } }
                 # Strategic understatement. Only sender knows the discrepancy.
                 sh_accept = { KIND = sh_tight }
                 set_timed_country_flag = { flag = sh_withheld@from days = 360 }
