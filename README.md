@@ -1,5 +1,7 @@
 # 四海 AI · Sihai
 
+[开发排期与当前缺口](ROADMAP.zh.md)　｜　[目标任务书](GOAL.zh.md)　｜　[文明身份核查](https://github.com/Vooooooodga/SiHai_AI/blob/study-identity-1/experiments/identity/README.md)
+
 《群星》4.6.2 单机实验 Mod。文明会根据自己知道什么、能承受什么和过去经历了什么，调整部分外交、经济与防卫决策。原版继续处理内政、战术和大多数具体订单。无需外部服务或多线程插件。
 
 **[下载 0.25.0 朋友试用包](https://github.com/Vooooooodga/SiHai_AI/releases/download/v0.25.0/SihaiAI-0.25.0-playtest.zip)**　｜　[安装与回退](playtest/README.txt)　｜　[反馈模板](playtest/FEEDBACK.txt)
