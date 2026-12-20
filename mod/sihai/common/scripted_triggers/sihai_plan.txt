@@ -407,6 +407,10 @@ sh_target_general = {
 # rolling a new personality. Only direct domestic criteria belong in this block.
 sh_direction34_home_civic = {
     OR = {
+        has_valid_civic = civic_functional_architecture
+        has_valid_civic = civic_byzantine_bureaucracy
+        has_valid_civic = civic_agrarian_idyll
+        has_valid_civic = civic_efficient_bureaucracy
         has_valid_civic = civic_inwards_perfection
         has_valid_civic = civic_parliamentary_system
         has_valid_civic = civic_death_cult
@@ -419,6 +423,7 @@ sh_direction34_home_civic = {
 }
 sh_direction34_lab_civic = {
     OR = {
+        has_valid_civic = civic_hive_pooled_knowledge
         has_valid_civic = civic_technocracy
         has_valid_civic = civic_hive_natural_neural_network
         has_valid_civic = civic_machine_introspective
@@ -426,6 +431,10 @@ sh_direction34_lab_civic = {
 }
 sh_direction34_edge_civic = {
     OR = {
+        has_valid_civic = civic_eager_explorers
+        has_valid_civic = civic_hive_stargazers
+        has_valid_civic = civic_machine_exploration_protocol
+        has_valid_civic = civic_privatized_exploration
         has_valid_civic = civic_private_prospectors
         has_valid_civic = civic_nationalistic_zeal
         has_valid_civic = civic_barbaric_despoilers
@@ -437,6 +446,8 @@ sh_direction34_edge_civic = {
 }
 sh_direction34_exchange_civic = {
     OR = {
+        has_valid_civic = civic_machine_diplomatic_protocols
+        has_valid_civic = civic_free_traders
         has_valid_civic = civic_merchant_guilds
         has_valid_civic = civic_diplomatic_corps
         has_valid_civic = civic_public_relations_specialists
@@ -515,4 +526,22 @@ sh_direction34_exchange_support = {
         sh_direction34_exchange_civic = yes
         sh_direction34_exchange_authority = yes
     }
+}
+
+# Shared between the roll and early eligibility observations.
+sh_direction36_edge_open = {
+    OR = {
+        has_ai_expansion_plan = yes
+        ai_colonize_plans > 0
+        has_country_flag = sh_scout
+        has_country_flag = sh_frontier_fit
+        AND = {
+            sh_direction34_edge_support = yes
+            has_country_flag = sh_chart28_lead
+            sh_chart28_witness = yes
+        }
+    }
+}
+sh_direction36_exchange_open = {
+    NOR = { sh_speaker = no is_fanatic_xenophobe = yes has_valid_civic = civic_inwards_perfection }
 }

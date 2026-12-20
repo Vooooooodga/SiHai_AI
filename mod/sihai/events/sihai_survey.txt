@@ -105,6 +105,7 @@ country_event = {
         }
         if = {
             limit = {
+                from = { is_scope_type = galactic_object exists = solar_system }
                 fromfrom = {
                     OR = { is_scope_type = ship is_scope_type = fleet }
                     exists = fleet
@@ -114,7 +115,7 @@ country_event = {
                         is_controlled_by = root
                         is_leased = no
                         exists = solar_system
-                        solar_system = { is_same_value = from }
+                        solar_system = { is_same_value = from.solar_system }
                     }
                 }
                 from = { is_in_sensor_range_of_country = root is_surveyed = { who = root status = yes } }

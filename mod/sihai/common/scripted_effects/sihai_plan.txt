@@ -158,6 +158,28 @@ sh_aim31_choose = {
                 has_country_flag = sh_aim31_exchange
             }
         }
+        if = {
+            limit = { years_passed < 8 }
+            if = {
+                limit = { sh_direction34_home_civic = yes }
+                log = "SIHAI CIVIC eligible home \\[This.GetName]"
+            }
+            if = {
+                limit = { sh_direction34_lab_civic = yes }
+                if = { limit = { is_researching_any_technology = yes } log = "SIHAI CIVIC eligible lab \\[This.GetName]" }
+                else = { log = "SIHAI CIVIC blocked lab \\[This.GetName]" }
+            }
+            if = {
+                limit = { sh_direction34_edge_civic = yes }
+                if = { limit = { sh_direction36_edge_open = yes } log = "SIHAI CIVIC eligible edge \\[This.GetName]" }
+                else = { log = "SIHAI CIVIC blocked edge \\[This.GetName]" }
+            }
+            if = {
+                limit = { sh_direction34_exchange_civic = yes }
+                if = { limit = { sh_direction36_exchange_open = yes } log = "SIHAI CIVIC eligible exchange \\[This.GetName]" }
+                else = { log = "SIHAI CIVIC blocked exchange \\[This.GetName]" }
+            }
+        }
         random_list = {
             28 = {
                 modifier = { factor = 1.9 sh_direction34_home_ethic = yes }
@@ -199,7 +221,7 @@ sh_aim31_choose = {
             25 = {
                 modifier = {
                     factor = 0
-                    NOR = { has_ai_expansion_plan = yes ai_colonize_plans > 0 has_country_flag = sh_scout has_country_flag = sh_frontier_fit }
+                    sh_direction36_edge_open = no
                 }
                 modifier = { factor = 1.9 sh_direction34_edge_ethic = yes }
                 modifier = { factor = 1.2 OR = { is_fanatic_militarist = yes is_fanatic_authoritarian = yes } }
@@ -219,7 +241,7 @@ sh_aim31_choose = {
                 log = "SIHAI PRIORITY frontier \\[This.GetName]"
             }
             18 = {
-                modifier = { factor = 0 OR = { sh_speaker = no is_fanatic_xenophobe = yes has_valid_civic = civic_inwards_perfection } }
+                modifier = { factor = 0 sh_direction36_exchange_open = no }
                 modifier = { factor = 0.35 is_xenophobe = yes }
                 modifier = { factor = 1.9 sh_direction34_exchange_ethic = yes }
                 modifier = { factor = 1.2 OR = { is_fanatic_xenophile = yes is_fanatic_pacifist = yes is_fanatic_egalitarian = yes } }

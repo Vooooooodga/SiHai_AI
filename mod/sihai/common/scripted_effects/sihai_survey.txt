@@ -121,5 +121,6 @@ sh_chart28_reconsider = {
             sh_chart28_witness = yes
         }
         set_timed_country_flag = { flag = sh_chart28_route days = 200 }
+        log = "SIHAI SURVEY route considered"
     }
 }

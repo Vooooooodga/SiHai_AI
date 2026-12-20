@@ -1006,11 +1006,20 @@ def check_reports(base, local, events, links, ids, docs):
         pieces(triggers[k],'NOT = { sh_bond28_wary = { PEER = '+peer+' } }')
     pieces(bodies[384], 'exists = fromfrom', 'OR = { is_scope_type = ship is_scope_type = fleet }',
            'exists = fleet fleet = { is_ship_class = shipclass_science_ship is_owned_by = root is_controlled_by = root is_leased = no',
-           'solar_system = { is_same_value = from }', 'is_in_sensor_range_of_country = root',
+           'from = { is_scope_type = galactic_object exists = solar_system } fromfrom = {',
+           'is_leased = no exists = solar_system solar_system = { is_same_value = from.solar_system }', 'is_in_sensor_range_of_country = root',
            'fromfrom = { fleet = { sh_chart28_pair = yes } }')
     # Own priorities cannot be selected by a foreign reply. The same
     # national-interest filter applies to all cooperative stance changes.
     own=effects['sh_aim31_choose']
+    for key in ['edge','exchange']:
+        gate='sh_direction36_'+key+'_open'
+        pieces(own,gate+' = yes','factor = 0 '+gate+' = no')
+    pieces(triggers['sh_direction36_edge_open'],'sh_direction34_edge_support = yes has_country_flag = sh_chart28_lead sh_chart28_witness = yes')
+    pieces(triggers['sh_direction36_exchange_open'],'NOR = { sh_speaker = no is_fanatic_xenophobe = yes has_valid_civic = civic_inwards_perfection }')
+    for key,count in [('home',12),('lab',4),('edge',11),('exchange',6)]:
+        group=triggers['sh_direction34_'+key+'_civic']
+        expect(len(set(re.findall(r'has_valid_civic = (civic_\w+)',group)))>=count,'Check national direction coverage '+key)
     expect(not re.search(r'\b(?:from|prev|root|any_relation)\b|@',own), 'Peer data in priority roll')
     expect(own.count('days = 900')==4 and 'sh_temper31_init = yes' in own, 'Priority duration')
     pieces(effects['sh_temper31_init'],'NOT = { has_country_flag = sh_temper31_set }',
