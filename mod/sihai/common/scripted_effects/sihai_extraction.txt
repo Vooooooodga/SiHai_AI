@@ -34,8 +34,14 @@ sh_ore28_start = {
         limit = {
             OR = {
                 AND = { has_designation = col_mining is_capital = no }
-                AND = { has_designation = col_capital_extraction is_capital = yes has_carrier_flag = sh_ore28_switched@root }
-                AND = { has_designation = col_capital is_capital = yes }
+                # A pre-existing extraction capital never gets the switched flag.
+                AND = {
+                    has_designation = col_capital_extraction
+                    is_capital = yes
+                    OR = { has_carrier_flag = sh_ore28_switched@root sh_ore28_expand = yes }
+                }
+                # A failed switch without expansion cannot spend an action.
+                AND = { has_designation = col_capital is_capital = yes sh_ore28_expand = yes }
             }
         }
         root = {
@@ -56,6 +62,10 @@ sh_ore28_start = {
         if = {
             limit = { sh_ore28_expand = yes root = { sh_ore28_funds = yes } }
             root = { set_timed_country_flag = { flag = sh_dev_grant days = 150 } }
+            log = "SIHAI EXTRACTION budget requested \\[Root.GetName] / \\[This.GetName]"
+        }
+        else = {
+            log = "SIHAI EXTRACTION designation only \\[Root.GetName] / \\[This.GetName]"
         }
         planet_event = { id = sihaiwater.332 days = 180 scopes = { from = root } }
     }
@@ -73,6 +83,7 @@ sh_ore28_choose = {
             modifier = { factor = 2 planet = { num_assigned_jobs = { job = miner value >= 300 } } }
             modifier = { factor = 1.4 planet = { sh_ore28_fit = yes } }
             modifier = { factor = 1.5 planet = { sh_ore28_expand = yes } }
+            modifier = { factor = 1.4 planet = { has_any_mining_zone = yes } }
         }
         planet = { sh_ore28_start = yes }
     }
@@ -93,6 +104,14 @@ sh_ore28_choose = {
                 planet = { sh_ore28_start = yes }
             }
         }
+    }
+    if = {
+        limit = { NOT = { has_country_flag = sh_dev_live } }
+        if = {
+            limit = { sh_ore28_funds = yes }
+            log = "SIHAI EXTRACTION no project opened \\[Root.GetName]"
+        }
+        else = { log = "SIHAI EXTRACTION no urban change, budget unavailable \\[Root.GetName]" }
     }
 }
 
@@ -115,6 +134,7 @@ sh_ore28_result = {
                 num_districts = { type = district_mining value <= sh_dev_districts }
                 has_building_construction = no
                 NOR = {
+                    has_carrier_flag = sh_ore28_order@from
                     has_carrier_flag = sh_site_busy
                     has_carrier_flag = sh_site_unclear
                     has_carrier_flag = sh_booking@from
@@ -209,6 +229,8 @@ sh_ore28_reconsider = {
             OR = {
                 from = { resource_income_compare = { resource = minerals value >= 0 } }
                 from = { sh_tight_consumer_goods = yes }
+                # Only the just-evaluated, uninterrupted site can be stalled.
+                has_carrier_flag = sh_ore28_stalled@from
                 num_assigned_jobs = { job = miner value < 100 }
                 pop_amount_percentage = {
                     percentage < 0.60

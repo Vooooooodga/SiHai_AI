@@ -65,19 +65,44 @@ sh_ore28_fit = {
         any_job_pop_group = {
             is_being_assimilated = no
             can_work_specific_job = miner
-            OR = { has_trait = trait_industrious has_trait = trait_robot_power_drills }
+            # Group size is not the number of its members assigned as miners.
+            pop_group_size >= 50
+            OR = {
+                has_trait = trait_industrious
+                has_trait = trait_robot_power_drills
+                has_trait = trait_cyborg_power_drills
+                has_trait = trait_cave_dweller
+                has_trait = trait_robot_cave_dweller
+                has_trait = trait_robot_history_resourcebot
+                has_trait = trait_crack_miner
+                has_trait = trait_malleable_minerals
+                has_trait = trait_adaptive_minerals
+            }
             prevprev = { habitability = { who = prev value >= 0.65 } }
         }
     }
 }
+# The review can run with either country or planet ROOT. Look up the
+# technology on the current owner in both cases.
+sh_ore28_land = {
+    exists = owner
+    owner = {
+        has_technology = tech_mechanized_mining
+        is_nomadic = no
+        is_wilderness_empire = no
+    }
+    OR = { uses_district_set = standard uses_district_set = shattered_ring_world }
+    NOT = { has_modifier = resort_colony }
+    NOT = { has_carrier_flag = arcology_project_construction }
+}
 # Same group for available labour, eligibility and habitability.
 # Respect the stock 4.6.2 AI_FREE_JOBS_DISTRICT_BUILD_CAP as a candidate filter.
 sh_ore28_expand = {
+    sh_ore28_land = yes
     free_jobs <= 200
-    NOT = { has_carrier_flag = arcology_project_construction }
     free_district_slots > 0
     num_free_districts = { type = district_mining value > 0 }
-    free_housing > 0
+    free_housing >= 0
     free_jobs_of_type = { job = miner include_deprioritized_jobs = yes value < 1 }
     any_owned_pop_group = {
         pop_group_size >= 50
@@ -98,7 +123,10 @@ sh_ore28_existing = {
     planet_devastation < 10
     OR = {
         AND = { is_capital = no has_designation = col_mining }
-        AND = { is_capital = yes has_designation = col_capital }
+        AND = {
+            is_capital = yes
+            OR = { has_designation = col_capital has_designation = col_capital_extraction }
+        }
     }
     sh_open_site = yes
     num_districts = { type = district_mining value > 0 }
@@ -110,7 +138,9 @@ sh_ore28_existing = {
         has_planet_flag = sh_local_rest@root
         has_carrier_flag = sh_ore28_stalled@root
     }
-    sh_ore28_expand = yes
+    # A staffed general capital may change designation without adding a
+    # district. An already specialised site only competes for expansion.
+    OR = { sh_ore28_expand = yes sh_ore28_capital = yes }
 }
 # Match the national budget's actual affordability checks before using the
 # action slot for a budget-only request. No promise of a particular order.
@@ -121,17 +151,27 @@ sh_ore28_funds = {
     sh_committed_build = no
     is_difficulty > 2
     sh_deficit = yes
+    is_regular_empire = yes
+    is_gestalt = no
+    resource_income_compare = { resource = minerals value < 0 }
+    NOR = {
+        sh_tight_energy = yes
+        sh_tight_food = yes
+        sh_tight_consumer_goods = yes
+    }
     has_resource = { type = minerals amount > 450 }
     has_resource = { type = energy amount > 250 }
     resource_income_compare = { resource = energy value > 0 }
 }
 
-# Only called on the final, already expandable capital candidate.
+# General capital only. The worker bonus applies to people already here.
 # Keep the stock AI age and size limits. A general capital also benefits
 # specialists. Require a clear worker majority before giving that up.
 sh_ore28_capital = {
     is_capital = yes
     has_designation = col_capital
+    sh_ore28_land = yes
+    free_housing >= 0
     has_planetary_ascension_tier < 1
     is_special_colony_type = no
     root = {
@@ -147,15 +187,7 @@ sh_ore28_capital = {
         has_resource = { type = alloys amount > 500 }
         has_monthly_income = { resource = alloys value >= 8 }
     }
-    NOR = {
-        has_carrier_flag = arcology_project_construction
-        uses_district_set = city_world
-        uses_district_set = ring_world
-        uses_district_set = habitat
-        uses_district_set = cosmogenesis_world
-        uses_district_set = machine_world
-        is_planet_class = pc_nanotech
-    }
+    NOT = { is_planet_class = pc_nanotech }
     num_assigned_jobs = { job = miner value >= 200 }
     pop_amount_percentage = {
         percentage >= 0.70

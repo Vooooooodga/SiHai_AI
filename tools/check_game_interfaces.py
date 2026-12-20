@@ -405,6 +405,61 @@ def check_reports(base, local, events, links, ids, docs):
           'stock crisis classes. Checked relay, quote and exposure declarations.')
 
 
+def check_extraction(base, local):
+    """Compare declarations only. A trait key does not imply its modifier is active."""
+    def defs(text):
+        return {k:b for k,b,d in blocks(TEXT.sub(' ',text)) if not d}
+
+    path=local/'scripted_triggers'
+    mine=defs(read(path/'sihai_extraction.txt'))
+    work=defs(read(path/'sihai_workforce.txt'))
+    action=defs(read(local/'scripted_effects'/'sihai_extraction.txt'))
+    district=defs(read(base/'districts'/'02_rural_districts.txt'))['district_mining']
+    sections=defs(district)
+    for stock, pattern in [
+        ('potential',r'uses_district_set\s*=\s*standard\b'),
+        ('potential',r'uses_district_set\s*=\s*shattered_ring_world\b'),
+        ('potential',r'NOT\s*=\s*\{\s*has_modifier\s*=\s*resort_colony\b'),
+        ('potential',r'is_wilderness_empire\s*=\s*no\b'),
+        ('allow',r'NOT\s*=\s*\{\s*has_carrier_flag\s*=\s*arcology_project_construction\b'),
+        ('prerequisites',r'\btech_mechanized_mining\b')]:
+        expect(re.search(pattern,sections[stock]) and re.search(pattern,mine['sh_ore28_land']),
+               'Review mining district requirement '+stock+' '+pattern)
+    expect(re.search(r'planet_housing_add\s*=\s*200\b',sections['planet_modifier']),
+           'Review mining district housing assumption')
+    expect('sh_ore28_land = yes' in mine['sh_ore28_expand'] and
+           'has_designation = col_capital_extraction' in mine['sh_ore28_existing'] and
+           'OR = { sh_ore28_expand = yes sh_ore28_capital = yes }' in mine['sh_ore28_existing'] and
+           'OR = { has_carrier_flag = sh_ore28_switched@root sh_ore28_expand = yes }' in action['sh_ore28_start']
+           and 'AND = { has_designation = col_capital is_capital = yes sh_ore28_expand = yes }' in action['sh_ore28_start'],
+           'Review capital designation vs expansion paths')
+    expect('has_carrier_flag = sh_ore28_switched@from' in action['sh_ore28_reconsider']
+           and 'has_carrier_flag = sh_ore28_order@from' in action['sh_ore28_result'],
+           'Review prior designation and local order safeguards')
+    refs=defs(folder(base/'traits'))
+    fields={'trait_natural_engineers':'engineer','trait_natural_physicists':'physicist',
+            'trait_natural_sociologists':'biologist'}
+    for trigger,body,jobs,n in [
+        ('miners',mine['sh_ore28_fit'],('miner',),9),
+        ('industry',work['sh_industry_people'],('artisan','foundry'),6),
+        ('research',work['sh_science_people'],('researcher',),8)]:
+        traits=set(re.findall(r'\bhas_trait\s*=\s*(trait_\w+)',body))
+        expect(len(traits)==n and 'is_being_assimilated = no' in body
+               and 'habitability' in body and 'can_work_specific_job' in body,
+               'Review trait group '+trigger)
+        for key in traits:
+            for job in jobs:
+                target=fields.get(key,job)
+                expect(re.search(r'\b'+target+r'_jobs_bonus_workforce_mult\s*=',refs[key]),
+                       'Review stock workforce modifier '+key+' '+target)
+        if trigger=='research':
+            for key,job in fields.items():
+                expect('has_trait = '+key+' can_work_specific_job = '+job in body,
+                       'Review field-specific research trait '+key)
+        print('Trait definitions with corresponding workforce keys:',trigger,len(traits))
+    print('Mining district filters, capital designation guards and local order declarations checked')
+
+
 def check(game, docs):
     base = game / 'common'
     local = ROOT / 'common'
@@ -494,6 +549,7 @@ def check(game, docs):
                and not re.search(r'\b(?:JOB|job|can_work_specific_job)\s*=\s*'+display+r'\b',source),
                'Review display-only job '+display)
     print('District vacancy cap:',ceiling[1],'capital age/size, mining affinity and two display-only jobs checked')
+    check_extraction(base,local)
     check_reports(base,local,events,links,ids,docs)
     check_naval(base,local,events,links,ids,docs)
     check_diplomacy(game,local,source,events,docs)

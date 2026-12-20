@@ -8,22 +8,56 @@ sh_fitted_group = {
         prev = { habitability = { who = prev value >= 0.65 } }
     }
 }
+# Keep field-specific traits tied to the job the same group can fill.
+# Check all science matches in one pass through the planet's population.
 sh_science_people = {
-    OR = {
-        sh_fitted_group = { JOB = engineer APTITUDE = trait_natural_engineers }
-        sh_fitted_group = { JOB = physicist APTITUDE = trait_natural_physicists }
-        sh_fitted_group = { JOB = biologist APTITUDE = trait_natural_sociologists }
-        sh_fitted_group = { JOB = physicist APTITUDE = trait_intelligent }
-        sh_fitted_group = { JOB = engineer APTITUDE = trait_intelligent }
-        sh_fitted_group = { JOB = biologist APTITUDE = trait_intelligent }
+    any_owned_pop_group = {
+        is_being_assimilated = no
+        OR = {
+            AND = { has_trait = trait_natural_engineers can_work_specific_job = engineer }
+            AND = { has_trait = trait_natural_physicists can_work_specific_job = physicist }
+            AND = { has_trait = trait_natural_sociologists can_work_specific_job = biologist }
+            AND = {
+                OR = {
+                    has_trait = trait_intelligent
+                    has_trait = trait_erudite
+                    has_trait = trait_robot_logic_engines
+                    has_trait = trait_cyborg_logic_engines
+                    has_trait = trait_cyborg_creed_of_research
+                }
+                OR = {
+                    can_work_specific_job = physicist
+                    can_work_specific_job = engineer
+                    can_work_specific_job = biologist
+                }
+            }
+        }
+        prev = { habitability = { who = prev value >= 0.65 } }
+    }
+}
+# Both industrial jobs receive workforce bonuses from these traits in
+# consumer-goods economies. Adaptive affects habitability only.
+sh_industry_people = {
+    any_owned_pop_group = {
+        is_being_assimilated = no
+        OR = {
+            has_trait = trait_natural_machinist
+            has_trait = trait_cyborg_creed_of_construction
+            has_trait = trait_cyborg_ritualistic_implants
+            has_trait = trait_robot_mote_powered_tools
+            has_trait = trait_malleable_forge
+            has_trait = trait_adaptive_forge
+        }
+        can_work_specific_job = $JOB$
+        prev = { habitability = { who = prev value >= 0.65 } }
     }
 }
 # Display swaps keep the underlying job's eligibility.
 sh_artisan_people = {
-    sh_fitted_group = { JOB = artisan APTITUDE = trait_adaptive }
+    sh_industry_people = { JOB = artisan }
 }
 sh_foundry_people = {
-    sh_fitted_group = { JOB = foundry APTITUDE = trait_adaptive }
+    sh_industry_people = { JOB = foundry }
 }
 # Planet. Check one base artisan's inputs before modifiers. On wet Angler
 # worlds the pearl-diver adjustment stacks with catalytic processing.

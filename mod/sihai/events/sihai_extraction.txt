@@ -5,10 +5,17 @@ country_event = {
     id = sihaiwater.330
     hide_window = yes
     is_triggered_only = yes
-    trigger = { sh_ore28_case = yes }
+    trigger = { sh_028_active = yes has_country_flag = sh_ore28_watch }
     immediate = {
-        if = { limit = { sh_ore28_room = yes } sh_ore28_choose = yes }
-        else = { country_event = { id = sihaiwater.331 days = 96 } }
+        if = {
+            limit = { sh_ore28_case = no }
+            log = "SIHAI EXTRACTION day 64 case closed [Root.GetName]"
+        }
+        else_if = { limit = { sh_ore28_room = yes } sh_ore28_choose = yes }
+        else = {
+            log = "SIHAI EXTRACTION deferred to day 160 [Root.GetName]"
+            country_event = { id = sihaiwater.331 days = 96 }
+        }
     }
 }
 # Only one retry, inside the original observation. No new spending while busy.
@@ -16,8 +23,14 @@ country_event = {
     id = sihaiwater.331
     hide_window = yes
     is_triggered_only = yes
-    trigger = { sh_ore28_case = yes sh_ore28_room = yes }
-    immediate = { sh_ore28_choose = yes }
+    trigger = { sh_028_active = yes has_country_flag = sh_ore28_watch }
+    immediate = {
+        if = {
+            limit = { sh_ore28_case = yes sh_ore28_room = yes }
+            sh_ore28_choose = yes
+        }
+        else = { log = "SIHAI EXTRACTION day 160 case closed [Root.GetName]" }
+    }
 }
 
 # Renew only while the same site could take another district. Occupied
@@ -56,7 +69,9 @@ planet_event = {
                 sh_ore28_expand = yes
             }
             from = { set_timed_country_flag = { flag = sh_dev_grant days = 150 } }
+            log = "SIHAI EXTRACTION day 180 budget requested [From.GetName] / [Root.GetName]"
         }
+        else = { log = "SIHAI EXTRACTION day 180 no new request [From.GetName] / [Root.GetName]" }
     }
 }
 
