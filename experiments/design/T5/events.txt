@@ -1,0 +1,502 @@
+[12:21:14][game_application.cpp:264]: Game Version: Corona Borealis v4.6.2
+[12:21:59][gamestate.cpp:7017]: Generating Galaxy! Random seed for the launch option: random=1212325994
+[12:21:59][galaxy_generator.cpp:4569]: Generating World! Specified Seed: 1411448905
+[12:22:20][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/assign.txt line: 11. SHLAB T level4
+[12:22:20][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/assign.txt line: 18. SHLAB T 1 host 人类联邦
+[12:22:20][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/assign.txt line: 30. SHLAB T 1 inspect
+[12:22:20][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/assign.txt line: 32. SHLAB T 1 policy battleline
+[12:22:20][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/assign.txt line: 37. SHLAB T 1 unlocked
+[12:22:20][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/assign.txt line: 39. SHLAB T 1 allowed screen
+[12:22:20][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/assign.txt line: 40. SHLAB T 1 allowed gunship
+[12:22:20][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/assign.txt line: 46. SHLAB T 1 plan gunship
+[12:22:20][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/assign.txt line: 51. SHLAB T 1 end
+[12:22:20][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/assign.txt line: 18. SHLAB T 2 host 科械族框架
+[12:22:20][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/assign.txt line: 30. SHLAB T 2 inspect
+[12:22:20][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/assign.txt line: 32. SHLAB T 2 policy battleline
+[12:22:20][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/assign.txt line: 37. SHLAB T 2 unlocked
+[12:22:20][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/assign.txt line: 39. SHLAB T 2 allowed screen
+[12:22:20][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/assign.txt line: 40. SHLAB T 2 allowed gunship
+[12:22:20][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/assign.txt line: 45. SHLAB T 2 plan screen
+[12:22:20][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/assign.txt line: 51. SHLAB T 2 end
+[12:22:20][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/assign.txt line: 18. SHLAB T 3 host 卡札姆星海国度
+[12:22:20][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/assign.txt line: 30. SHLAB T 3 inspect
+[12:22:20][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/assign.txt line: 32. SHLAB T 3 policy battleline
+[12:22:20][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/assign.txt line: 37. SHLAB T 3 unlocked
+[12:22:20][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/assign.txt line: 39. SHLAB T 3 allowed screen
+[12:22:20][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/assign.txt line: 40. SHLAB T 3 allowed gunship
+[12:22:20][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/assign.txt line: 46. SHLAB T 3 plan gunship
+[12:22:20][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/assign.txt line: 51. SHLAB T 3 end
+[12:22:20][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/assign.txt line: 18. SHLAB T 4 host 尤斯联合体
+[12:22:20][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/assign.txt line: 30. SHLAB T 4 inspect
+[12:22:20][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/assign.txt line: 32. SHLAB T 4 policy battleline
+[12:22:20][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/assign.txt line: 37. SHLAB T 4 unlocked
+[12:22:20][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/assign.txt line: 39. SHLAB T 4 allowed screen
+[12:22:20][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/assign.txt line: 40. SHLAB T 4 allowed gunship
+[12:22:20][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/assign.txt line: 46. SHLAB T 4 plan gunship
+[12:22:20][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/assign.txt line: 51. SHLAB T 4 end
+[12:22:20][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/assign.txt line: 18. SHLAB T 5 host 星海德萨坎联合
+[12:22:20][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/assign.txt line: 30. SHLAB T 5 inspect
+[12:22:20][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/assign.txt line: 34. SHLAB T 5 policy strike_wing
+[12:22:20][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/assign.txt line: 37. SHLAB T 5 unlocked
+[12:22:20][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/assign.txt line: 39. SHLAB T 5 allowed screen
+[12:22:20][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/assign.txt line: 45. SHLAB T 5 plan screen
+[12:22:20][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/assign.txt line: 51. SHLAB T 5 end
+[12:22:20][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/assign.txt line: 18. SHLAB T 6 host 加尔克弗奇邦联
+[12:22:20][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/assign.txt line: 30. SHLAB T 6 inspect
+[12:22:20][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/assign.txt line: 36. SHLAB T 6 policy phalanx
+[12:22:20][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/assign.txt line: 37. SHLAB T 6 unlocked
+[12:22:20][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/assign.txt line: 49. SHLAB T 6 plan other
+[12:22:20][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/assign.txt line: 51. SHLAB T 6 end
+[12:22:20][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/assign.txt line: 18. SHLAB T 7 host 联合贾克雷政权
+[12:22:20][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/assign.txt line: 30. SHLAB T 7 inspect
+[12:22:20][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/assign.txt line: 35. SHLAB T 7 policy ambush
+[12:22:20][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/assign.txt line: 37. SHLAB T 7 unlocked
+[12:22:20][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/assign.txt line: 49. SHLAB T 7 plan other
+[12:22:20][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/assign.txt line: 51. SHLAB T 7 end
+[12:22:20][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/assign.txt line: 21. SHLAB T subjects 7
+[12:22:20][effect_impl.cpp:22746]: [2200.1.7] Log effect, file: events/assign.txt line: 29. SHLAB T 1 resetting
+[12:22:20][effect_impl.cpp:22746]: [2200.1.7] Log effect, file: events/assign.txt line: 30. SHLAB T 1 inspect
+[12:22:20][effect_impl.cpp:22746]: [2200.1.7] Log effect, file: events/assign.txt line: 32. SHLAB T 1 policy battleline
+[12:22:20][effect_impl.cpp:22746]: [2200.1.7] Log effect, file: events/assign.txt line: 37. SHLAB T 1 unlocked
+[12:22:20][effect_impl.cpp:22746]: [2200.1.7] Log effect, file: events/assign.txt line: 39. SHLAB T 1 allowed screen
+[12:22:20][effect_impl.cpp:22746]: [2200.1.7] Log effect, file: events/assign.txt line: 40. SHLAB T 1 allowed gunship
+[12:22:20][effect_impl.cpp:22746]: [2200.1.7] Log effect, file: events/assign.txt line: 46. SHLAB T 1 plan gunship
+[12:22:20][effect_impl.cpp:22746]: [2200.1.7] Log effect, file: events/assign.txt line: 51. SHLAB T 1 end
+[12:22:20][effect_impl.cpp:22746]: [2200.1.7] Log effect, file: events/assign.txt line: 30. SHLAB T 2 inspect
+[12:22:20][effect_impl.cpp:22746]: [2200.1.7] Log effect, file: events/assign.txt line: 32. SHLAB T 2 policy battleline
+[12:22:20][effect_impl.cpp:22746]: [2200.1.7] Log effect, file: events/assign.txt line: 37. SHLAB T 2 unlocked
+[12:22:20][effect_impl.cpp:22746]: [2200.1.7] Log effect, file: events/assign.txt line: 39. SHLAB T 2 allowed screen
+[12:22:20][effect_impl.cpp:22746]: [2200.1.7] Log effect, file: events/assign.txt line: 40. SHLAB T 2 allowed gunship
+[12:22:20][effect_impl.cpp:22746]: [2200.1.7] Log effect, file: events/assign.txt line: 45. SHLAB T 2 plan screen
+[12:22:20][effect_impl.cpp:22746]: [2200.1.7] Log effect, file: events/assign.txt line: 51. SHLAB T 2 end
+[12:22:20][effect_impl.cpp:22746]: [2200.1.7] Log effect, file: events/assign.txt line: 30. SHLAB T 3 inspect
+[12:22:20][effect_impl.cpp:22746]: [2200.1.7] Log effect, file: events/assign.txt line: 32. SHLAB T 3 policy battleline
+[12:22:20][effect_impl.cpp:22746]: [2200.1.7] Log effect, file: events/assign.txt line: 37. SHLAB T 3 unlocked
+[12:22:20][effect_impl.cpp:22746]: [2200.1.7] Log effect, file: events/assign.txt line: 39. SHLAB T 3 allowed screen
+[12:22:20][effect_impl.cpp:22746]: [2200.1.7] Log effect, file: events/assign.txt line: 40. SHLAB T 3 allowed gunship
+[12:22:20][effect_impl.cpp:22746]: [2200.1.7] Log effect, file: events/assign.txt line: 46. SHLAB T 3 plan gunship
+[12:22:20][effect_impl.cpp:22746]: [2200.1.7] Log effect, file: events/assign.txt line: 51. SHLAB T 3 end
+[12:22:20][effect_impl.cpp:22746]: [2200.1.7] Log effect, file: events/assign.txt line: 29. SHLAB T 4 resetting
+[12:22:20][effect_impl.cpp:22746]: [2200.1.7] Log effect, file: events/assign.txt line: 30. SHLAB T 4 inspect
+[12:22:20][effect_impl.cpp:22746]: [2200.1.7] Log effect, file: events/assign.txt line: 32. SHLAB T 4 policy battleline
+[12:22:20][effect_impl.cpp:22746]: [2200.1.7] Log effect, file: events/assign.txt line: 37. SHLAB T 4 unlocked
+[12:22:20][effect_impl.cpp:22746]: [2200.1.7] Log effect, file: events/assign.txt line: 39. SHLAB T 4 allowed screen
+[12:22:20][effect_impl.cpp:22746]: [2200.1.7] Log effect, file: events/assign.txt line: 40. SHLAB T 4 allowed gunship
+[12:22:20][effect_impl.cpp:22746]: [2200.1.7] Log effect, file: events/assign.txt line: 46. SHLAB T 4 plan gunship
+[12:22:20][effect_impl.cpp:22746]: [2200.1.7] Log effect, file: events/assign.txt line: 51. SHLAB T 4 end
+[12:22:20][effect_impl.cpp:22746]: [2200.1.7] Log effect, file: events/assign.txt line: 30. SHLAB T 5 inspect
+[12:22:20][effect_impl.cpp:22746]: [2200.1.7] Log effect, file: events/assign.txt line: 34. SHLAB T 5 policy strike_wing
+[12:22:20][effect_impl.cpp:22746]: [2200.1.7] Log effect, file: events/assign.txt line: 37. SHLAB T 5 unlocked
+[12:22:20][effect_impl.cpp:22746]: [2200.1.7] Log effect, file: events/assign.txt line: 39. SHLAB T 5 allowed screen
+[12:22:20][effect_impl.cpp:22746]: [2200.1.7] Log effect, file: events/assign.txt line: 45. SHLAB T 5 plan screen
+[12:22:20][effect_impl.cpp:22746]: [2200.1.7] Log effect, file: events/assign.txt line: 51. SHLAB T 5 end
+[12:22:20][effect_impl.cpp:22746]: [2200.1.7] Log effect, file: events/assign.txt line: 30. SHLAB T 6 inspect
+[12:22:20][effect_impl.cpp:22746]: [2200.1.7] Log effect, file: events/assign.txt line: 36. SHLAB T 6 policy phalanx
+[12:22:20][effect_impl.cpp:22746]: [2200.1.7] Log effect, file: events/assign.txt line: 37. SHLAB T 6 unlocked
+[12:22:20][effect_impl.cpp:22746]: [2200.1.7] Log effect, file: events/assign.txt line: 49. SHLAB T 6 plan other
+[12:22:20][effect_impl.cpp:22746]: [2200.1.7] Log effect, file: events/assign.txt line: 51. SHLAB T 6 end
+[12:22:20][effect_impl.cpp:22746]: [2200.1.7] Log effect, file: events/assign.txt line: 30. SHLAB T 7 inspect
+[12:22:20][effect_impl.cpp:22746]: [2200.1.7] Log effect, file: events/assign.txt line: 35. SHLAB T 7 policy ambush
+[12:22:20][effect_impl.cpp:22746]: [2200.1.7] Log effect, file: events/assign.txt line: 37. SHLAB T 7 unlocked
+[12:22:20][effect_impl.cpp:22746]: [2200.1.7] Log effect, file: events/assign.txt line: 49. SHLAB T 7 plan other
+[12:22:20][effect_impl.cpp:22746]: [2200.1.7] Log effect, file: events/assign.txt line: 51. SHLAB T 7 end
+[12:22:20][effect_impl.cpp:22746]: [2200.1.7] Log effect, file: events/assign.txt line: 86. SHLAB T end
+[12:22:22][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/assign.txt line: 29. SHLAB T 1 resetting
+[12:22:22][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/assign.txt line: 30. SHLAB T 1 inspect
+[12:22:22][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/assign.txt line: 32. SHLAB T 1 policy battleline
+[12:22:22][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/assign.txt line: 37. SHLAB T 1 unlocked
+[12:22:22][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/assign.txt line: 39. SHLAB T 1 allowed screen
+[12:22:22][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/assign.txt line: 40. SHLAB T 1 allowed gunship
+[12:22:22][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/assign.txt line: 46. SHLAB T 1 plan gunship
+[12:22:22][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/assign.txt line: 51. SHLAB T 1 end
+[12:22:22][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/assign.txt line: 30. SHLAB T 2 inspect
+[12:22:22][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/assign.txt line: 32. SHLAB T 2 policy battleline
+[12:22:22][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/assign.txt line: 37. SHLAB T 2 unlocked
+[12:22:22][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/assign.txt line: 39. SHLAB T 2 allowed screen
+[12:22:22][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/assign.txt line: 40. SHLAB T 2 allowed gunship
+[12:22:22][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/assign.txt line: 45. SHLAB T 2 plan screen
+[12:22:22][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/assign.txt line: 51. SHLAB T 2 end
+[12:22:22][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/assign.txt line: 30. SHLAB T 3 inspect
+[12:22:22][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/assign.txt line: 32. SHLAB T 3 policy battleline
+[12:22:22][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/assign.txt line: 37. SHLAB T 3 unlocked
+[12:22:22][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/assign.txt line: 39. SHLAB T 3 allowed screen
+[12:22:22][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/assign.txt line: 40. SHLAB T 3 allowed gunship
+[12:22:22][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/assign.txt line: 46. SHLAB T 3 plan gunship
+[12:22:22][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/assign.txt line: 51. SHLAB T 3 end
+[12:22:22][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/assign.txt line: 29. SHLAB T 4 resetting
+[12:22:22][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/assign.txt line: 30. SHLAB T 4 inspect
+[12:22:22][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/assign.txt line: 32. SHLAB T 4 policy battleline
+[12:22:22][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/assign.txt line: 37. SHLAB T 4 unlocked
+[12:22:22][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/assign.txt line: 39. SHLAB T 4 allowed screen
+[12:22:22][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/assign.txt line: 40. SHLAB T 4 allowed gunship
+[12:22:22][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/assign.txt line: 46. SHLAB T 4 plan gunship
+[12:22:22][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/assign.txt line: 51. SHLAB T 4 end
+[12:22:22][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/assign.txt line: 30. SHLAB T 5 inspect
+[12:22:22][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/assign.txt line: 34. SHLAB T 5 policy strike_wing
+[12:22:22][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/assign.txt line: 37. SHLAB T 5 unlocked
+[12:22:22][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/assign.txt line: 39. SHLAB T 5 allowed screen
+[12:22:22][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/assign.txt line: 45. SHLAB T 5 plan screen
+[12:22:22][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/assign.txt line: 51. SHLAB T 5 end
+[12:22:22][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/assign.txt line: 30. SHLAB T 6 inspect
+[12:22:22][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/assign.txt line: 36. SHLAB T 6 policy phalanx
+[12:22:22][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/assign.txt line: 37. SHLAB T 6 unlocked
+[12:22:22][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/assign.txt line: 49. SHLAB T 6 plan other
+[12:22:22][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/assign.txt line: 51. SHLAB T 6 end
+[12:22:22][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/assign.txt line: 30. SHLAB T 7 inspect
+[12:22:22][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/assign.txt line: 35. SHLAB T 7 policy ambush
+[12:22:22][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/assign.txt line: 37. SHLAB T 7 unlocked
+[12:22:22][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/assign.txt line: 49. SHLAB T 7 plan other
+[12:22:22][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/assign.txt line: 51. SHLAB T 7 end
+[12:22:22][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/assign.txt line: 86. SHLAB T end
+[12:22:24][effect_impl.cpp:22746]: [2200.3.26] Log effect, file: events/assign.txt line: 98. SHLAB T 3 completed
+[12:22:24][effect_impl.cpp:22746]: [2200.3.26] Log effect, file: events/assign.txt line: 100. SHLAB T 3 as gunship
+[12:22:24][effect_impl.cpp:22746]: [2200.3.26] Log effect, file: events/assign.txt line: 113. SHLAB T 3 pd unobserved
+[12:22:25][effect_impl.cpp:22746]: [2200.4.1] Log effect, file: events/assign.txt line: 98. SHLAB T 5 completed
+[12:22:25][effect_impl.cpp:22746]: [2200.4.1] Log effect, file: events/assign.txt line: 99. SHLAB T 5 as screen
+[12:22:25][effect_impl.cpp:22746]: [2200.4.1] Log effect, file: events/assign.txt line: 112. SHLAB T 5 pd found
+[12:22:25][effect_impl.cpp:22746]: [2200.4.1] Log effect, file: events/assign.txt line: 98. SHLAB T 6 completed
+[12:22:25][effect_impl.cpp:22746]: [2200.4.1] Log effect, file: events/assign.txt line: 103. SHLAB T 6 as other
+[12:22:25][effect_impl.cpp:22746]: [2200.4.1] Log effect, file: events/assign.txt line: 113. SHLAB T 6 pd unobserved
+[12:22:25][effect_impl.cpp:22746]: [2200.4.1] Log effect, file: events/assign.txt line: 98. SHLAB T 7 completed
+[12:22:25][effect_impl.cpp:22746]: [2200.4.1] Log effect, file: events/assign.txt line: 103. SHLAB T 7 as other
+[12:22:25][effect_impl.cpp:22746]: [2200.4.1] Log effect, file: events/assign.txt line: 113. SHLAB T 7 pd unobserved
+[12:22:25][effect_impl.cpp:22746]: [2200.4.1] Log effect, file: events/assign.txt line: 29. SHLAB T 1 resetting
+[12:22:25][effect_impl.cpp:22746]: [2200.4.1] Log effect, file: events/assign.txt line: 30. SHLAB T 1 inspect
+[12:22:25][effect_impl.cpp:22746]: [2200.4.1] Log effect, file: events/assign.txt line: 32. SHLAB T 1 policy battleline
+[12:22:25][effect_impl.cpp:22746]: [2200.4.1] Log effect, file: events/assign.txt line: 37. SHLAB T 1 unlocked
+[12:22:25][effect_impl.cpp:22746]: [2200.4.1] Log effect, file: events/assign.txt line: 39. SHLAB T 1 allowed screen
+[12:22:25][effect_impl.cpp:22746]: [2200.4.1] Log effect, file: events/assign.txt line: 40. SHLAB T 1 allowed gunship
+[12:22:25][effect_impl.cpp:22746]: [2200.4.1] Log effect, file: events/assign.txt line: 46. SHLAB T 1 plan gunship
+[12:22:25][effect_impl.cpp:22746]: [2200.4.1] Log effect, file: events/assign.txt line: 51. SHLAB T 1 end
+[12:22:25][effect_impl.cpp:22746]: [2200.4.1] Log effect, file: events/assign.txt line: 30. SHLAB T 2 inspect
+[12:22:25][effect_impl.cpp:22746]: [2200.4.1] Log effect, file: events/assign.txt line: 32. SHLAB T 2 policy battleline
+[12:22:25][effect_impl.cpp:22746]: [2200.4.1] Log effect, file: events/assign.txt line: 37. SHLAB T 2 unlocked
+[12:22:25][effect_impl.cpp:22746]: [2200.4.1] Log effect, file: events/assign.txt line: 39. SHLAB T 2 allowed screen
+[12:22:25][effect_impl.cpp:22746]: [2200.4.1] Log effect, file: events/assign.txt line: 40. SHLAB T 2 allowed gunship
+[12:22:25][effect_impl.cpp:22746]: [2200.4.1] Log effect, file: events/assign.txt line: 46. SHLAB T 2 plan gunship
+[12:22:25][effect_impl.cpp:22746]: [2200.4.1] Log effect, file: events/assign.txt line: 45. SHLAB T 2 plan screen
+[12:22:25][effect_impl.cpp:22746]: [2200.4.1] Log effect, file: events/assign.txt line: 51. SHLAB T 2 end
+[12:22:25][effect_impl.cpp:22746]: [2200.4.1] Log effect, file: events/assign.txt line: 30. SHLAB T 3 inspect
+[12:22:25][effect_impl.cpp:22746]: [2200.4.1] Log effect, file: events/assign.txt line: 32. SHLAB T 3 policy battleline
+[12:22:25][effect_impl.cpp:22746]: [2200.4.1] Log effect, file: events/assign.txt line: 37. SHLAB T 3 unlocked
+[12:22:25][effect_impl.cpp:22746]: [2200.4.1] Log effect, file: events/assign.txt line: 39. SHLAB T 3 allowed screen
+[12:22:25][effect_impl.cpp:22746]: [2200.4.1] Log effect, file: events/assign.txt line: 40. SHLAB T 3 allowed gunship
+[12:22:25][effect_impl.cpp:22746]: [2200.4.1] Log effect, file: events/assign.txt line: 46. SHLAB T 3 plan gunship
+[12:22:25][effect_impl.cpp:22746]: [2200.4.1] Log effect, file: events/assign.txt line: 51. SHLAB T 3 end
+[12:22:25][effect_impl.cpp:22746]: [2200.4.1] Log effect, file: events/assign.txt line: 29. SHLAB T 4 resetting
+[12:22:25][effect_impl.cpp:22746]: [2200.4.1] Log effect, file: events/assign.txt line: 30. SHLAB T 4 inspect
+[12:22:25][effect_impl.cpp:22746]: [2200.4.1] Log effect, file: events/assign.txt line: 32. SHLAB T 4 policy battleline
+[12:22:25][effect_impl.cpp:22746]: [2200.4.1] Log effect, file: events/assign.txt line: 37. SHLAB T 4 unlocked
+[12:22:25][effect_impl.cpp:22746]: [2200.4.1] Log effect, file: events/assign.txt line: 39. SHLAB T 4 allowed screen
+[12:22:25][effect_impl.cpp:22746]: [2200.4.1] Log effect, file: events/assign.txt line: 40. SHLAB T 4 allowed gunship
+[12:22:25][effect_impl.cpp:22746]: [2200.4.1] Log effect, file: events/assign.txt line: 46. SHLAB T 4 plan gunship
+[12:22:25][effect_impl.cpp:22746]: [2200.4.1] Log effect, file: events/assign.txt line: 51. SHLAB T 4 end
+[12:22:25][effect_impl.cpp:22746]: [2200.4.1] Log effect, file: events/assign.txt line: 30. SHLAB T 5 inspect
+[12:22:25][effect_impl.cpp:22746]: [2200.4.1] Log effect, file: events/assign.txt line: 34. SHLAB T 5 policy strike_wing
+[12:22:25][effect_impl.cpp:22746]: [2200.4.1] Log effect, file: events/assign.txt line: 37. SHLAB T 5 unlocked
+[12:22:25][effect_impl.cpp:22746]: [2200.4.1] Log effect, file: events/assign.txt line: 39. SHLAB T 5 allowed screen
+[12:22:25][effect_impl.cpp:22746]: [2200.4.1] Log effect, file: events/assign.txt line: 45. SHLAB T 5 plan screen
+[12:22:25][effect_impl.cpp:22746]: [2200.4.1] Log effect, file: events/assign.txt line: 51. SHLAB T 5 end
+[12:22:25][effect_impl.cpp:22746]: [2200.4.1] Log effect, file: events/assign.txt line: 30. SHLAB T 6 inspect
+[12:22:25][effect_impl.cpp:22746]: [2200.4.1] Log effect, file: events/assign.txt line: 36. SHLAB T 6 policy phalanx
+[12:22:25][effect_impl.cpp:22746]: [2200.4.1] Log effect, file: events/assign.txt line: 37. SHLAB T 6 unlocked
+[12:22:25][effect_impl.cpp:22746]: [2200.4.1] Log effect, file: events/assign.txt line: 49. SHLAB T 6 plan other
+[12:22:25][effect_impl.cpp:22746]: [2200.4.1] Log effect, file: events/assign.txt line: 51. SHLAB T 6 end
+[12:22:25][effect_impl.cpp:22746]: [2200.4.1] Log effect, file: events/assign.txt line: 30. SHLAB T 7 inspect
+[12:22:25][effect_impl.cpp:22746]: [2200.4.1] Log effect, file: events/assign.txt line: 35. SHLAB T 7 policy ambush
+[12:22:25][effect_impl.cpp:22746]: [2200.4.1] Log effect, file: events/assign.txt line: 37. SHLAB T 7 unlocked
+[12:22:25][effect_impl.cpp:22746]: [2200.4.1] Log effect, file: events/assign.txt line: 49. SHLAB T 7 plan other
+[12:22:25][effect_impl.cpp:22746]: [2200.4.1] Log effect, file: events/assign.txt line: 51. SHLAB T 7 end
+[12:22:25][effect_impl.cpp:22746]: [2200.4.1] Log effect, file: events/assign.txt line: 86. SHLAB T end
+[12:22:26][effect_impl.cpp:22746]: [2200.4.18] Log effect, file: events/assign.txt line: 120. SHLAB T 1 simulate 4
+[12:22:26][effect_impl.cpp:22746]: [2200.4.18] Log effect, file: events/assign.txt line: 121. SHLAB T 1 qualified
+[12:22:26][effect_impl.cpp:22746]: [2200.4.18] Log effect, file: events/assign.txt line: 122. SHLAB T 1 identifiable
+[12:22:26][effect_impl.cpp:22746]: [2200.4.18] Log effect, common/scripted_effects/sihai_screen.txt:20 @ scripted effect sh_screen_learn at file: events/assign.txt line: 124. SIHAI SCREEN first
+[12:22:26][effect_impl.cpp:22746]: [2200.4.20] Log effect, file: events/assign.txt line: 98. SHLAB T 4 completed
+[12:22:26][effect_impl.cpp:22746]: [2200.4.20] Log effect, file: events/assign.txt line: 100. SHLAB T 4 as gunship
+[12:22:26][effect_impl.cpp:22746]: [2200.4.20] Log effect, file: events/assign.txt line: 113. SHLAB T 4 pd unobserved
+[12:22:26][effect_impl.cpp:22746]: [2200.4.20] Log effect, file: events/assign.txt line: 120. SHLAB T 1 simulate 4
+[12:22:26][effect_impl.cpp:22746]: [2200.4.20] Log effect, file: events/assign.txt line: 121. SHLAB T 1 qualified
+[12:22:26][effect_impl.cpp:22746]: [2200.4.20] Log effect, file: events/assign.txt line: 122. SHLAB T 1 identifiable
+[12:22:26][effect_impl.cpp:22746]: [2200.4.24] Log effect, file: events/assign.txt line: 98. SHLAB T 1 completed
+[12:22:26][effect_impl.cpp:22746]: [2200.4.24] Log effect, file: events/assign.txt line: 100. SHLAB T 1 as gunship
+[12:22:26][effect_impl.cpp:22746]: [2200.4.24] Log effect, file: events/assign.txt line: 113. SHLAB T 1 pd unobserved
+[12:22:35][effect_impl.cpp:22746]: [2200.5.8] Log effect, file: events/assign.txt line: 131. SHLAB T 1 later 4
+[12:22:36][effect_impl.cpp:22746]: [2200.6.1] Log effect, file: events/assign.txt line: 139. SHLAB T 1 preflight 4
+[12:22:36][effect_impl.cpp:22746]: [2200.6.1] Log effect, file: events/assign.txt line: 143. SHLAB T 1 ok owner
+[12:22:36][effect_impl.cpp:22746]: [2200.6.1] Log effect, file: events/assign.txt line: 144. SHLAB T 1 ok war
+[12:22:36][effect_impl.cpp:22746]: [2200.6.1] Log effect, file: events/assign.txt line: 145. SHLAB T 1 ok gap
+[12:22:36][effect_impl.cpp:22746]: [2200.6.1] Log effect, file: events/assign.txt line: 146. SHLAB T 1 ok means
+[12:22:36][effect_impl.cpp:22746]: [2200.6.1] Log effect, file: events/assign.txt line: 148. SHLAB T 1 ok combat
+[12:22:36][effect_impl.cpp:22746]: [2200.6.1] Log effect, file: events/assign.txt line: 149. SHLAB T 1 ok intel
+[12:22:36][effect_impl.cpp:22746]: [2200.6.1] Log effect, file: events/assign.txt line: 150. SHLAB T 1 ok yard
+[12:22:36][effect_impl.cpp:22746]: [2200.6.1] Log effect, file: events/assign.txt line: 151. SHLAB T 1 ok stock
+[12:22:36][effect_impl.cpp:22746]: [2200.6.1] Log effect, file: events/assign.txt line: 152. SHLAB T 1 ok energy
+[12:22:36][effect_impl.cpp:22746]: [2200.6.1] Log effect, file: events/assign.txt line: 153. SHLAB T 1 ok alloys
+[12:22:36][effect_impl.cpp:22746]: [2200.6.1] Log effect, file: events/assign.txt line: 154. SHLAB T 1 ok capacity
+[12:22:36][effect_impl.cpp:22746]: [2200.6.2] Log effect, file: events/assign.txt line: 98. SHLAB T 2 completed
+[12:22:36][effect_impl.cpp:22746]: [2200.6.2] Log effect, file: events/assign.txt line: 100. SHLAB T 2 as gunship
+[12:22:36][effect_impl.cpp:22746]: [2200.6.2] Log effect, file: events/assign.txt line: 113. SHLAB T 2 pd unobserved
+[12:22:36][effect_impl.cpp:22746]: [2200.6.3] Log effect, file: events/assign.txt line: 30. SHLAB T 1 inspect
+[12:22:36][effect_impl.cpp:22746]: [2200.6.3] Log effect, file: events/assign.txt line: 32. SHLAB T 1 policy battleline
+[12:22:36][effect_impl.cpp:22746]: [2200.6.3] Log effect, file: events/assign.txt line: 37. SHLAB T 1 unlocked
+[12:22:36][effect_impl.cpp:22746]: [2200.6.3] Log effect, file: events/assign.txt line: 39. SHLAB T 1 allowed screen
+[12:22:36][effect_impl.cpp:22746]: [2200.6.3] Log effect, file: events/assign.txt line: 40. SHLAB T 1 allowed gunship
+[12:22:36][effect_impl.cpp:22746]: [2200.6.3] Log effect, file: events/assign.txt line: 46. SHLAB T 1 plan gunship
+[12:22:36][effect_impl.cpp:22746]: [2200.6.3] Log effect, file: events/assign.txt line: 51. SHLAB T 1 end
+[12:22:36][effect_impl.cpp:22746]: [2200.6.3] Log effect, file: events/assign.txt line: 30. SHLAB T 2 inspect
+[12:22:36][effect_impl.cpp:22746]: [2200.6.3] Log effect, file: events/assign.txt line: 32. SHLAB T 2 policy battleline
+[12:22:36][effect_impl.cpp:22746]: [2200.6.3] Log effect, file: events/assign.txt line: 37. SHLAB T 2 unlocked
+[12:22:36][effect_impl.cpp:22746]: [2200.6.3] Log effect, file: events/assign.txt line: 39. SHLAB T 2 allowed screen
+[12:22:36][effect_impl.cpp:22746]: [2200.6.3] Log effect, file: events/assign.txt line: 40. SHLAB T 2 allowed gunship
+[12:22:36][effect_impl.cpp:22746]: [2200.6.3] Log effect, file: events/assign.txt line: 46. SHLAB T 2 plan gunship
+[12:22:36][effect_impl.cpp:22746]: [2200.6.3] Log effect, file: events/assign.txt line: 45. SHLAB T 2 plan screen
+[12:22:36][effect_impl.cpp:22746]: [2200.6.3] Log effect, file: events/assign.txt line: 51. SHLAB T 2 end
+[12:22:36][effect_impl.cpp:22746]: [2200.6.3] Log effect, file: events/assign.txt line: 30. SHLAB T 3 inspect
+[12:22:36][effect_impl.cpp:22746]: [2200.6.3] Log effect, file: events/assign.txt line: 32. SHLAB T 3 policy battleline
+[12:22:36][effect_impl.cpp:22746]: [2200.6.3] Log effect, file: events/assign.txt line: 37. SHLAB T 3 unlocked
+[12:22:36][effect_impl.cpp:22746]: [2200.6.3] Log effect, file: events/assign.txt line: 39. SHLAB T 3 allowed screen
+[12:22:36][effect_impl.cpp:22746]: [2200.6.3] Log effect, file: events/assign.txt line: 40. SHLAB T 3 allowed gunship
+[12:22:36][effect_impl.cpp:22746]: [2200.6.3] Log effect, file: events/assign.txt line: 46. SHLAB T 3 plan gunship
+[12:22:36][effect_impl.cpp:22746]: [2200.6.3] Log effect, file: events/assign.txt line: 51. SHLAB T 3 end
+[12:22:36][effect_impl.cpp:22746]: [2200.6.3] Log effect, file: events/assign.txt line: 30. SHLAB T 4 inspect
+[12:22:36][effect_impl.cpp:22746]: [2200.6.3] Log effect, file: events/assign.txt line: 32. SHLAB T 4 policy battleline
+[12:22:36][effect_impl.cpp:22746]: [2200.6.3] Log effect, file: events/assign.txt line: 37. SHLAB T 4 unlocked
+[12:22:36][effect_impl.cpp:22746]: [2200.6.3] Log effect, file: events/assign.txt line: 39. SHLAB T 4 allowed screen
+[12:22:36][effect_impl.cpp:22746]: [2200.6.3] Log effect, file: events/assign.txt line: 40. SHLAB T 4 allowed gunship
+[12:22:36][effect_impl.cpp:22746]: [2200.6.3] Log effect, file: events/assign.txt line: 46. SHLAB T 4 plan gunship
+[12:22:36][effect_impl.cpp:22746]: [2200.6.3] Log effect, file: events/assign.txt line: 51. SHLAB T 4 end
+[12:22:36][effect_impl.cpp:22746]: [2200.6.3] Log effect, file: events/assign.txt line: 30. SHLAB T 5 inspect
+[12:22:36][effect_impl.cpp:22746]: [2200.6.3] Log effect, file: events/assign.txt line: 34. SHLAB T 5 policy strike_wing
+[12:22:36][effect_impl.cpp:22746]: [2200.6.3] Log effect, file: events/assign.txt line: 37. SHLAB T 5 unlocked
+[12:22:36][effect_impl.cpp:22746]: [2200.6.3] Log effect, file: events/assign.txt line: 39. SHLAB T 5 allowed screen
+[12:22:36][effect_impl.cpp:22746]: [2200.6.3] Log effect, file: events/assign.txt line: 45. SHLAB T 5 plan screen
+[12:22:36][effect_impl.cpp:22746]: [2200.6.3] Log effect, file: events/assign.txt line: 51. SHLAB T 5 end
+[12:22:36][effect_impl.cpp:22746]: [2200.6.3] Log effect, file: events/assign.txt line: 30. SHLAB T 6 inspect
+[12:22:36][effect_impl.cpp:22746]: [2200.6.3] Log effect, file: events/assign.txt line: 36. SHLAB T 6 policy phalanx
+[12:22:36][effect_impl.cpp:22746]: [2200.6.3] Log effect, file: events/assign.txt line: 37. SHLAB T 6 unlocked
+[12:22:36][effect_impl.cpp:22746]: [2200.6.3] Log effect, file: events/assign.txt line: 49. SHLAB T 6 plan other
+[12:22:36][effect_impl.cpp:22746]: [2200.6.3] Log effect, file: events/assign.txt line: 51. SHLAB T 6 end
+[12:22:36][effect_impl.cpp:22746]: [2200.6.3] Log effect, file: events/assign.txt line: 30. SHLAB T 7 inspect
+[12:22:36][effect_impl.cpp:22746]: [2200.6.3] Log effect, file: events/assign.txt line: 35. SHLAB T 7 policy ambush
+[12:22:36][effect_impl.cpp:22746]: [2200.6.3] Log effect, file: events/assign.txt line: 37. SHLAB T 7 unlocked
+[12:22:36][effect_impl.cpp:22746]: [2200.6.3] Log effect, file: events/assign.txt line: 49. SHLAB T 7 plan other
+[12:22:36][effect_impl.cpp:22746]: [2200.6.3] Log effect, file: events/assign.txt line: 51. SHLAB T 7 end
+[12:22:36][effect_impl.cpp:22746]: [2200.6.3] Log effect, file: events/assign.txt line: 86. SHLAB T end
+[12:22:37][effect_impl.cpp:22746]: [2200.6.20] Log effect, file: events/assign.txt line: 98. SHLAB T 4 completed
+[12:22:37][effect_impl.cpp:22746]: [2200.6.20] Log effect, file: events/assign.txt line: 100. SHLAB T 4 as gunship
+[12:22:37][effect_impl.cpp:22746]: [2200.6.20] Log effect, file: events/assign.txt line: 113. SHLAB T 4 pd unobserved
+[12:22:37][effect_impl.cpp:22746]: [2200.6.24] Log effect, file: events/assign.txt line: 98. SHLAB T 1 completed
+[12:22:37][effect_impl.cpp:22746]: [2200.6.24] Log effect, file: events/assign.txt line: 100. SHLAB T 1 as gunship
+[12:22:37][effect_impl.cpp:22746]: [2200.6.24] Log effect, file: events/assign.txt line: 113. SHLAB T 1 pd unobserved
+[12:22:38][effect_impl.cpp:22746]: [2200.7.1] Log effect, file: events/assign.txt line: 30. SHLAB T 1 inspect
+[12:22:38][effect_impl.cpp:22746]: [2200.7.1] Log effect, file: events/assign.txt line: 32. SHLAB T 1 policy battleline
+[12:22:38][effect_impl.cpp:22746]: [2200.7.1] Log effect, file: events/assign.txt line: 37. SHLAB T 1 unlocked
+[12:22:38][effect_impl.cpp:22746]: [2200.7.1] Log effect, file: events/assign.txt line: 39. SHLAB T 1 allowed screen
+[12:22:38][effect_impl.cpp:22746]: [2200.7.1] Log effect, file: events/assign.txt line: 40. SHLAB T 1 allowed gunship
+[12:22:38][effect_impl.cpp:22746]: [2200.7.1] Log effect, file: events/assign.txt line: 46. SHLAB T 1 plan gunship
+[12:22:38][effect_impl.cpp:22746]: [2200.7.1] Log effect, file: events/assign.txt line: 51. SHLAB T 1 end
+[12:22:38][effect_impl.cpp:22746]: [2200.7.1] Log effect, file: events/assign.txt line: 30. SHLAB T 2 inspect
+[12:22:38][effect_impl.cpp:22746]: [2200.7.1] Log effect, file: events/assign.txt line: 32. SHLAB T 2 policy battleline
+[12:22:38][effect_impl.cpp:22746]: [2200.7.1] Log effect, file: events/assign.txt line: 37. SHLAB T 2 unlocked
+[12:22:38][effect_impl.cpp:22746]: [2200.7.1] Log effect, file: events/assign.txt line: 39. SHLAB T 2 allowed screen
+[12:22:38][effect_impl.cpp:22746]: [2200.7.1] Log effect, file: events/assign.txt line: 40. SHLAB T 2 allowed gunship
+[12:22:38][effect_impl.cpp:22746]: [2200.7.1] Log effect, file: events/assign.txt line: 46. SHLAB T 2 plan gunship
+[12:22:38][effect_impl.cpp:22746]: [2200.7.1] Log effect, file: events/assign.txt line: 45. SHLAB T 2 plan screen
+[12:22:38][effect_impl.cpp:22746]: [2200.7.1] Log effect, file: events/assign.txt line: 51. SHLAB T 2 end
+[12:22:38][effect_impl.cpp:22746]: [2200.7.1] Log effect, file: events/assign.txt line: 30. SHLAB T 3 inspect
+[12:22:38][effect_impl.cpp:22746]: [2200.7.1] Log effect, file: events/assign.txt line: 32. SHLAB T 3 policy battleline
+[12:22:38][effect_impl.cpp:22746]: [2200.7.1] Log effect, file: events/assign.txt line: 37. SHLAB T 3 unlocked
+[12:22:38][effect_impl.cpp:22746]: [2200.7.1] Log effect, file: events/assign.txt line: 39. SHLAB T 3 allowed screen
+[12:22:38][effect_impl.cpp:22746]: [2200.7.1] Log effect, file: events/assign.txt line: 40. SHLAB T 3 allowed gunship
+[12:22:38][effect_impl.cpp:22746]: [2200.7.1] Log effect, file: events/assign.txt line: 46. SHLAB T 3 plan gunship
+[12:22:38][effect_impl.cpp:22746]: [2200.7.1] Log effect, file: events/assign.txt line: 51. SHLAB T 3 end
+[12:22:38][effect_impl.cpp:22746]: [2200.7.1] Log effect, file: events/assign.txt line: 30. SHLAB T 4 inspect
+[12:22:38][effect_impl.cpp:22746]: [2200.7.1] Log effect, file: events/assign.txt line: 32. SHLAB T 4 policy battleline
+[12:22:38][effect_impl.cpp:22746]: [2200.7.1] Log effect, file: events/assign.txt line: 37. SHLAB T 4 unlocked
+[12:22:38][effect_impl.cpp:22746]: [2200.7.1] Log effect, file: events/assign.txt line: 39. SHLAB T 4 allowed screen
+[12:22:38][effect_impl.cpp:22746]: [2200.7.1] Log effect, file: events/assign.txt line: 40. SHLAB T 4 allowed gunship
+[12:22:38][effect_impl.cpp:22746]: [2200.7.1] Log effect, file: events/assign.txt line: 46. SHLAB T 4 plan gunship
+[12:22:38][effect_impl.cpp:22746]: [2200.7.1] Log effect, file: events/assign.txt line: 51. SHLAB T 4 end
+[12:22:38][effect_impl.cpp:22746]: [2200.7.1] Log effect, file: events/assign.txt line: 30. SHLAB T 5 inspect
+[12:22:38][effect_impl.cpp:22746]: [2200.7.1] Log effect, file: events/assign.txt line: 34. SHLAB T 5 policy strike_wing
+[12:22:38][effect_impl.cpp:22746]: [2200.7.1] Log effect, file: events/assign.txt line: 37. SHLAB T 5 unlocked
+[12:22:38][effect_impl.cpp:22746]: [2200.7.1] Log effect, file: events/assign.txt line: 39. SHLAB T 5 allowed screen
+[12:22:38][effect_impl.cpp:22746]: [2200.7.1] Log effect, file: events/assign.txt line: 45. SHLAB T 5 plan screen
+[12:22:38][effect_impl.cpp:22746]: [2200.7.1] Log effect, file: events/assign.txt line: 51. SHLAB T 5 end
+[12:22:38][effect_impl.cpp:22746]: [2200.7.1] Log effect, file: events/assign.txt line: 30. SHLAB T 6 inspect
+[12:22:38][effect_impl.cpp:22746]: [2200.7.1] Log effect, file: events/assign.txt line: 36. SHLAB T 6 policy phalanx
+[12:22:38][effect_impl.cpp:22746]: [2200.7.1] Log effect, file: events/assign.txt line: 37. SHLAB T 6 unlocked
+[12:22:38][effect_impl.cpp:22746]: [2200.7.1] Log effect, file: events/assign.txt line: 49. SHLAB T 6 plan other
+[12:22:38][effect_impl.cpp:22746]: [2200.7.1] Log effect, file: events/assign.txt line: 51. SHLAB T 6 end
+[12:22:38][effect_impl.cpp:22746]: [2200.7.1] Log effect, file: events/assign.txt line: 30. SHLAB T 7 inspect
+[12:22:38][effect_impl.cpp:22746]: [2200.7.1] Log effect, file: events/assign.txt line: 35. SHLAB T 7 policy ambush
+[12:22:38][effect_impl.cpp:22746]: [2200.7.1] Log effect, file: events/assign.txt line: 37. SHLAB T 7 unlocked
+[12:22:38][effect_impl.cpp:22746]: [2200.7.1] Log effect, file: events/assign.txt line: 49. SHLAB T 7 plan other
+[12:22:38][effect_impl.cpp:22746]: [2200.7.1] Log effect, file: events/assign.txt line: 51. SHLAB T 7 end
+[12:22:38][effect_impl.cpp:22746]: [2200.7.1] Log effect, file: events/assign.txt line: 86. SHLAB T end
+[12:22:41][effect_impl.cpp:22746]: [2200.8.24] Log effect, file: events/assign.txt line: 98. SHLAB T 1 completed
+[12:22:41][effect_impl.cpp:22746]: [2200.8.24] Log effect, file: events/assign.txt line: 100. SHLAB T 1 as gunship
+[12:22:41][effect_impl.cpp:22746]: [2200.8.24] Log effect, file: events/assign.txt line: 113. SHLAB T 1 pd unobserved
+[12:22:48][effect_impl.cpp:22746]: [2200.12.24] Log effect, file: events/assign.txt line: 98. SHLAB T 1 completed
+[12:22:48][effect_impl.cpp:22746]: [2200.12.24] Log effect, file: events/assign.txt line: 100. SHLAB T 1 as gunship
+[12:22:48][effect_impl.cpp:22746]: [2200.12.24] Log effect, file: events/assign.txt line: 113. SHLAB T 1 pd unobserved
+[12:22:49][effect_impl.cpp:22746]: [2201.1.1] Log effect, file: events/assign.txt line: 30. SHLAB T 1 inspect
+[12:22:49][effect_impl.cpp:22746]: [2201.1.1] Log effect, file: events/assign.txt line: 32. SHLAB T 1 policy battleline
+[12:22:49][effect_impl.cpp:22746]: [2201.1.1] Log effect, file: events/assign.txt line: 37. SHLAB T 1 unlocked
+[12:22:49][effect_impl.cpp:22746]: [2201.1.1] Log effect, file: events/assign.txt line: 39. SHLAB T 1 allowed screen
+[12:22:49][effect_impl.cpp:22746]: [2201.1.1] Log effect, file: events/assign.txt line: 40. SHLAB T 1 allowed gunship
+[12:22:49][effect_impl.cpp:22746]: [2201.1.1] Log effect, file: events/assign.txt line: 46. SHLAB T 1 plan gunship
+[12:22:49][effect_impl.cpp:22746]: [2201.1.1] Log effect, file: events/assign.txt line: 51. SHLAB T 1 end
+[12:22:49][effect_impl.cpp:22746]: [2201.1.1] Log effect, file: events/assign.txt line: 30. SHLAB T 2 inspect
+[12:22:49][effect_impl.cpp:22746]: [2201.1.1] Log effect, file: events/assign.txt line: 32. SHLAB T 2 policy battleline
+[12:22:49][effect_impl.cpp:22746]: [2201.1.1] Log effect, file: events/assign.txt line: 37. SHLAB T 2 unlocked
+[12:22:49][effect_impl.cpp:22746]: [2201.1.1] Log effect, file: events/assign.txt line: 39. SHLAB T 2 allowed screen
+[12:22:49][effect_impl.cpp:22746]: [2201.1.1] Log effect, file: events/assign.txt line: 40. SHLAB T 2 allowed gunship
+[12:22:49][effect_impl.cpp:22746]: [2201.1.1] Log effect, file: events/assign.txt line: 46. SHLAB T 2 plan gunship
+[12:22:49][effect_impl.cpp:22746]: [2201.1.1] Log effect, file: events/assign.txt line: 45. SHLAB T 2 plan screen
+[12:22:49][effect_impl.cpp:22746]: [2201.1.1] Log effect, file: events/assign.txt line: 51. SHLAB T 2 end
+[12:22:49][effect_impl.cpp:22746]: [2201.1.1] Log effect, file: events/assign.txt line: 30. SHLAB T 3 inspect
+[12:22:49][effect_impl.cpp:22746]: [2201.1.1] Log effect, file: events/assign.txt line: 32. SHLAB T 3 policy battleline
+[12:22:49][effect_impl.cpp:22746]: [2201.1.1] Log effect, file: events/assign.txt line: 37. SHLAB T 3 unlocked
+[12:22:49][effect_impl.cpp:22746]: [2201.1.1] Log effect, file: events/assign.txt line: 39. SHLAB T 3 allowed screen
+[12:22:49][effect_impl.cpp:22746]: [2201.1.1] Log effect, file: events/assign.txt line: 40. SHLAB T 3 allowed gunship
+[12:22:49][effect_impl.cpp:22746]: [2201.1.1] Log effect, file: events/assign.txt line: 46. SHLAB T 3 plan gunship
+[12:22:49][effect_impl.cpp:22746]: [2201.1.1] Log effect, file: events/assign.txt line: 51. SHLAB T 3 end
+[12:22:49][effect_impl.cpp:22746]: [2201.1.1] Log effect, file: events/assign.txt line: 30. SHLAB T 4 inspect
+[12:22:49][effect_impl.cpp:22746]: [2201.1.1] Log effect, file: events/assign.txt line: 32. SHLAB T 4 policy battleline
+[12:22:49][effect_impl.cpp:22746]: [2201.1.1] Log effect, file: events/assign.txt line: 37. SHLAB T 4 unlocked
+[12:22:49][effect_impl.cpp:22746]: [2201.1.1] Log effect, file: events/assign.txt line: 39. SHLAB T 4 allowed screen
+[12:22:49][effect_impl.cpp:22746]: [2201.1.1] Log effect, file: events/assign.txt line: 40. SHLAB T 4 allowed gunship
+[12:22:49][effect_impl.cpp:22746]: [2201.1.1] Log effect, file: events/assign.txt line: 46. SHLAB T 4 plan gunship
+[12:22:49][effect_impl.cpp:22746]: [2201.1.1] Log effect, file: events/assign.txt line: 51. SHLAB T 4 end
+[12:22:49][effect_impl.cpp:22746]: [2201.1.1] Log effect, file: events/assign.txt line: 30. SHLAB T 5 inspect
+[12:22:49][effect_impl.cpp:22746]: [2201.1.1] Log effect, file: events/assign.txt line: 34. SHLAB T 5 policy strike_wing
+[12:22:49][effect_impl.cpp:22746]: [2201.1.1] Log effect, file: events/assign.txt line: 37. SHLAB T 5 unlocked
+[12:22:49][effect_impl.cpp:22746]: [2201.1.1] Log effect, file: events/assign.txt line: 39. SHLAB T 5 allowed screen
+[12:22:49][effect_impl.cpp:22746]: [2201.1.1] Log effect, file: events/assign.txt line: 45. SHLAB T 5 plan screen
+[12:22:49][effect_impl.cpp:22746]: [2201.1.1] Log effect, file: events/assign.txt line: 51. SHLAB T 5 end
+[12:22:49][effect_impl.cpp:22746]: [2201.1.1] Log effect, file: events/assign.txt line: 30. SHLAB T 6 inspect
+[12:22:49][effect_impl.cpp:22746]: [2201.1.1] Log effect, file: events/assign.txt line: 36. SHLAB T 6 policy phalanx
+[12:22:49][effect_impl.cpp:22746]: [2201.1.1] Log effect, file: events/assign.txt line: 37. SHLAB T 6 unlocked
+[12:22:49][effect_impl.cpp:22746]: [2201.1.1] Log effect, file: events/assign.txt line: 49. SHLAB T 6 plan other
+[12:22:49][effect_impl.cpp:22746]: [2201.1.1] Log effect, file: events/assign.txt line: 51. SHLAB T 6 end
+[12:22:49][effect_impl.cpp:22746]: [2201.1.1] Log effect, file: events/assign.txt line: 30. SHLAB T 7 inspect
+[12:22:49][effect_impl.cpp:22746]: [2201.1.1] Log effect, file: events/assign.txt line: 35. SHLAB T 7 policy ambush
+[12:22:49][effect_impl.cpp:22746]: [2201.1.1] Log effect, file: events/assign.txt line: 37. SHLAB T 7 unlocked
+[12:22:49][effect_impl.cpp:22746]: [2201.1.1] Log effect, file: events/assign.txt line: 49. SHLAB T 7 plan other
+[12:22:49][effect_impl.cpp:22746]: [2201.1.1] Log effect, file: events/assign.txt line: 51. SHLAB T 7 end
+[12:22:49][effect_impl.cpp:22746]: [2201.1.1] Log effect, file: events/assign.txt line: 86. SHLAB T end
+[12:22:52][effect_impl.cpp:22746]: [2201.2.24] Log effect, file: events/assign.txt line: 98. SHLAB T 1 completed
+[12:22:52][effect_impl.cpp:22746]: [2201.2.24] Log effect, file: events/assign.txt line: 100. SHLAB T 1 as gunship
+[12:22:52][effect_impl.cpp:22746]: [2201.2.24] Log effect, file: events/assign.txt line: 113. SHLAB T 1 pd unobserved
+[12:22:55][effect_impl.cpp:22746]: [2201.4.2] Log effect, file: events/assign.txt line: 98. SHLAB T 2 completed
+[12:22:55][effect_impl.cpp:22746]: [2201.4.2] Log effect, file: events/assign.txt line: 100. SHLAB T 2 as gunship
+[12:22:55][effect_impl.cpp:22746]: [2201.4.2] Log effect, file: events/assign.txt line: 113. SHLAB T 2 pd unobserved
+[12:22:56][effect_impl.cpp:22746]: [2201.4.24] Log effect, file: events/assign.txt line: 98. SHLAB T 1 completed
+[12:22:56][effect_impl.cpp:22746]: [2201.4.24] Log effect, file: events/assign.txt line: 100. SHLAB T 1 as gunship
+[12:22:56][effect_impl.cpp:22746]: [2201.4.24] Log effect, file: events/assign.txt line: 113. SHLAB T 1 pd unobserved
+[12:22:58][effect_impl.cpp:22746]: [2201.5.22] Log effect, common/scripted_effects/sihai_orders.txt:10 @ scripted effect sh_note_kind at common/scripted_effects/sihai_orders.txt:13 @ scripted effect sh_note_district at file: events/sihai_orders.txt line: 16. SIHAI ORDER ACCEPT
+[12:23:01][effect_impl.cpp:22746]: [2201.7.1] Log effect, file: events/assign.txt line: 30. SHLAB T 1 inspect
+[12:23:01][effect_impl.cpp:22746]: [2201.7.1] Log effect, file: events/assign.txt line: 32. SHLAB T 1 policy battleline
+[12:23:01][effect_impl.cpp:22746]: [2201.7.1] Log effect, file: events/assign.txt line: 37. SHLAB T 1 unlocked
+[12:23:01][effect_impl.cpp:22746]: [2201.7.1] Log effect, file: events/assign.txt line: 39. SHLAB T 1 allowed screen
+[12:23:01][effect_impl.cpp:22746]: [2201.7.1] Log effect, file: events/assign.txt line: 40. SHLAB T 1 allowed gunship
+[12:23:01][effect_impl.cpp:22746]: [2201.7.1] Log effect, file: events/assign.txt line: 46. SHLAB T 1 plan gunship
+[12:23:01][effect_impl.cpp:22746]: [2201.7.1] Log effect, file: events/assign.txt line: 51. SHLAB T 1 end
+[12:23:01][effect_impl.cpp:22746]: [2201.7.1] Log effect, file: events/assign.txt line: 30. SHLAB T 2 inspect
+[12:23:01][effect_impl.cpp:22746]: [2201.7.1] Log effect, file: events/assign.txt line: 32. SHLAB T 2 policy battleline
+[12:23:01][effect_impl.cpp:22746]: [2201.7.1] Log effect, file: events/assign.txt line: 37. SHLAB T 2 unlocked
+[12:23:01][effect_impl.cpp:22746]: [2201.7.1] Log effect, file: events/assign.txt line: 39. SHLAB T 2 allowed screen
+[12:23:01][effect_impl.cpp:22746]: [2201.7.1] Log effect, file: events/assign.txt line: 40. SHLAB T 2 allowed gunship
+[12:23:01][effect_impl.cpp:22746]: [2201.7.1] Log effect, file: events/assign.txt line: 46. SHLAB T 2 plan gunship
+[12:23:01][effect_impl.cpp:22746]: [2201.7.1] Log effect, file: events/assign.txt line: 45. SHLAB T 2 plan screen
+[12:23:01][effect_impl.cpp:22746]: [2201.7.1] Log effect, file: events/assign.txt line: 51. SHLAB T 2 end
+[12:23:01][effect_impl.cpp:22746]: [2201.7.1] Log effect, file: events/assign.txt line: 30. SHLAB T 3 inspect
+[12:23:01][effect_impl.cpp:22746]: [2201.7.1] Log effect, file: events/assign.txt line: 32. SHLAB T 3 policy battleline
+[12:23:01][effect_impl.cpp:22746]: [2201.7.1] Log effect, file: events/assign.txt line: 37. SHLAB T 3 unlocked
+[12:23:01][effect_impl.cpp:22746]: [2201.7.1] Log effect, file: events/assign.txt line: 39. SHLAB T 3 allowed screen
+[12:23:01][effect_impl.cpp:22746]: [2201.7.1] Log effect, file: events/assign.txt line: 40. SHLAB T 3 allowed gunship
+[12:23:01][effect_impl.cpp:22746]: [2201.7.1] Log effect, file: events/assign.txt line: 46. SHLAB T 3 plan gunship
+[12:23:01][effect_impl.cpp:22746]: [2201.7.1] Log effect, file: events/assign.txt line: 51. SHLAB T 3 end
+[12:23:01][effect_impl.cpp:22746]: [2201.7.1] Log effect, file: events/assign.txt line: 30. SHLAB T 4 inspect
+[12:23:01][effect_impl.cpp:22746]: [2201.7.1] Log effect, file: events/assign.txt line: 32. SHLAB T 4 policy battleline
+[12:23:01][effect_impl.cpp:22746]: [2201.7.1] Log effect, file: events/assign.txt line: 37. SHLAB T 4 unlocked
+[12:23:01][effect_impl.cpp:22746]: [2201.7.1] Log effect, file: events/assign.txt line: 39. SHLAB T 4 allowed screen
+[12:23:01][effect_impl.cpp:22746]: [2201.7.1] Log effect, file: events/assign.txt line: 40. SHLAB T 4 allowed gunship
+[12:23:01][effect_impl.cpp:22746]: [2201.7.1] Log effect, file: events/assign.txt line: 46. SHLAB T 4 plan gunship
+[12:23:01][effect_impl.cpp:22746]: [2201.7.1] Log effect, file: events/assign.txt line: 51. SHLAB T 4 end
+[12:23:01][effect_impl.cpp:22746]: [2201.7.1] Log effect, file: events/assign.txt line: 30. SHLAB T 5 inspect
+[12:23:01][effect_impl.cpp:22746]: [2201.7.1] Log effect, file: events/assign.txt line: 34. SHLAB T 5 policy strike_wing
+[12:23:01][effect_impl.cpp:22746]: [2201.7.1] Log effect, file: events/assign.txt line: 37. SHLAB T 5 unlocked
+[12:23:01][effect_impl.cpp:22746]: [2201.7.1] Log effect, file: events/assign.txt line: 39. SHLAB T 5 allowed screen
+[12:23:01][effect_impl.cpp:22746]: [2201.7.1] Log effect, file: events/assign.txt line: 45. SHLAB T 5 plan screen
+[12:23:01][effect_impl.cpp:22746]: [2201.7.1] Log effect, file: events/assign.txt line: 51. SHLAB T 5 end
+[12:23:01][effect_impl.cpp:22746]: [2201.7.1] Log effect, file: events/assign.txt line: 30. SHLAB T 6 inspect
+[12:23:01][effect_impl.cpp:22746]: [2201.7.1] Log effect, file: events/assign.txt line: 36. SHLAB T 6 policy phalanx
+[12:23:01][effect_impl.cpp:22746]: [2201.7.1] Log effect, file: events/assign.txt line: 37. SHLAB T 6 unlocked
+[12:23:01][effect_impl.cpp:22746]: [2201.7.1] Log effect, file: events/assign.txt line: 49. SHLAB T 6 plan other
+[12:23:01][effect_impl.cpp:22746]: [2201.7.1] Log effect, file: events/assign.txt line: 51. SHLAB T 6 end
+[12:23:01][effect_impl.cpp:22746]: [2201.7.1] Log effect, file: events/assign.txt line: 30. SHLAB T 7 inspect
+[12:23:01][effect_impl.cpp:22746]: [2201.7.1] Log effect, file: events/assign.txt line: 35. SHLAB T 7 policy ambush
+[12:23:01][effect_impl.cpp:22746]: [2201.7.1] Log effect, file: events/assign.txt line: 37. SHLAB T 7 unlocked
+[12:23:01][effect_impl.cpp:22746]: [2201.7.1] Log effect, file: events/assign.txt line: 49. SHLAB T 7 plan other
+[12:23:01][effect_impl.cpp:22746]: [2201.7.1] Log effect, file: events/assign.txt line: 51. SHLAB T 7 end
+[12:23:01][effect_impl.cpp:22746]: [2201.7.1] Log effect, file: events/assign.txt line: 86. SHLAB T end
+[12:23:07][effect_impl.cpp:22746]: [2201.10.8] Log effect, common/scripted_effects/sihai_orders.txt:10 @ scripted effect sh_note_kind at common/scripted_effects/sihai_orders.txt:14 @ scripted effect sh_note_district at file: events/sihai_orders.txt line: 16. SIHAI ORDER ACCEPT
+[12:23:09][effect_impl.cpp:22746]: [2201.11.2] Log effect, file: events/assign.txt line: 98. SHLAB T 2 completed
+[12:23:09][effect_impl.cpp:22746]: [2201.11.2] Log effect, file: events/assign.txt line: 100. SHLAB T 2 as gunship
+[12:23:09][effect_impl.cpp:22746]: [2201.11.2] Log effect, file: events/assign.txt line: 113. SHLAB T 2 pd unobserved
+[12:23:13][effect_impl.cpp:22746]: [2202.1.1] Log effect, file: events/assign.txt line: 30. SHLAB T 1 inspect
+[12:23:13][effect_impl.cpp:22746]: [2202.1.1] Log effect, file: events/assign.txt line: 32. SHLAB T 1 policy battleline
+[12:23:13][effect_impl.cpp:22746]: [2202.1.1] Log effect, file: events/assign.txt line: 37. SHLAB T 1 unlocked
+[12:23:13][effect_impl.cpp:22746]: [2202.1.1] Log effect, file: events/assign.txt line: 39. SHLAB T 1 allowed screen
+[12:23:13][effect_impl.cpp:22746]: [2202.1.1] Log effect, file: events/assign.txt line: 40. SHLAB T 1 allowed gunship
+[12:23:13][effect_impl.cpp:22746]: [2202.1.1] Log effect, file: events/assign.txt line: 46. SHLAB T 1 plan gunship
+[12:23:13][effect_impl.cpp:22746]: [2202.1.1] Log effect, file: events/assign.txt line: 51. SHLAB T 1 end
+[12:23:13][effect_impl.cpp:22746]: [2202.1.1] Log effect, file: events/assign.txt line: 30. SHLAB T 2 inspect
+[12:23:13][effect_impl.cpp:22746]: [2202.1.1] Log effect, file: events/assign.txt line: 32. SHLAB T 2 policy battleline
+[12:23:13][effect_impl.cpp:22746]: [2202.1.1] Log effect, file: events/assign.txt line: 37. SHLAB T 2 unlocked
+[12:23:13][effect_impl.cpp:22746]: [2202.1.1] Log effect, file: events/assign.txt line: 39. SHLAB T 2 allowed screen
+[12:23:13][effect_impl.cpp:22746]: [2202.1.1] Log effect, file: events/assign.txt line: 40. SHLAB T 2 allowed gunship
+[12:23:13][effect_impl.cpp:22746]: [2202.1.1] Log effect, file: events/assign.txt line: 46. SHLAB T 2 plan gunship
+[12:23:13][effect_impl.cpp:22746]: [2202.1.1] Log effect, file: events/assign.txt line: 45. SHLAB T 2 plan screen
+[12:23:13][effect_impl.cpp:22746]: [2202.1.1] Log effect, file: events/assign.txt line: 51. SHLAB T 2 end
+[12:23:13][effect_impl.cpp:22746]: [2202.1.1] Log effect, file: events/assign.txt line: 30. SHLAB T 3 inspect
+[12:23:13][effect_impl.cpp:22746]: [2202.1.1] Log effect, file: events/assign.txt line: 32. SHLAB T 3 policy battleline
+[12:23:13][effect_impl.cpp:22746]: [2202.1.1] Log effect, file: events/assign.txt line: 37. SHLAB T 3 unlocked
+[12:23:13][effect_impl.cpp:22746]: [2202.1.1] Log effect, file: events/assign.txt line: 39. SHLAB T 3 allowed screen
+[12:23:13][effect_impl.cpp:22746]: [2202.1.1] Log effect, file: events/assign.txt line: 40. SHLAB T 3 allowed gunship
+[12:23:13][effect_impl.cpp:22746]: [2202.1.1] Log effect, file: events/assign.txt line: 46. SHLAB T 3 plan gunship
+[12:23:13][effect_impl.cpp:22746]: [2202.1.1] Log effect, file: events/assign.txt line: 51. SHLAB T 3 end
+[12:23:13][effect_impl.cpp:22746]: [2202.1.1] Log effect, file: events/assign.txt line: 30. SHLAB T 4 inspect
+[12:23:13][effect_impl.cpp:22746]: [2202.1.1] Log effect, file: events/assign.txt line: 32. SHLAB T 4 policy battleline
+[12:23:13][effect_impl.cpp:22746]: [2202.1.1] Log effect, file: events/assign.txt line: 37. SHLAB T 4 unlocked
+[12:23:13][effect_impl.cpp:22746]: [2202.1.1] Log effect, file: events/assign.txt line: 39. SHLAB T 4 allowed screen
+[12:23:13][effect_impl.cpp:22746]: [2202.1.1] Log effect, file: events/assign.txt line: 40. SHLAB T 4 allowed gunship
+[12:23:13][effect_impl.cpp:22746]: [2202.1.1] Log effect, file: events/assign.txt line: 46. SHLAB T 4 plan gunship
+[12:23:13][effect_impl.cpp:22746]: [2202.1.1] Log effect, file: events/assign.txt line: 51. SHLAB T 4 end
+[12:23:13][effect_impl.cpp:22746]: [2202.1.1] Log effect, file: events/assign.txt line: 30. SHLAB T 5 inspect
+[12:23:13][effect_impl.cpp:22746]: [2202.1.1] Log effect, file: events/assign.txt line: 34. SHLAB T 5 policy strike_wing
+[12:23:13][effect_impl.cpp:22746]: [2202.1.1] Log effect, file: events/assign.txt line: 37. SHLAB T 5 unlocked
+[12:23:13][effect_impl.cpp:22746]: [2202.1.1] Log effect, file: events/assign.txt line: 39. SHLAB T 5 allowed screen
+[12:23:13][effect_impl.cpp:22746]: [2202.1.1] Log effect, file: events/assign.txt line: 45. SHLAB T 5 plan screen
+[12:23:13][effect_impl.cpp:22746]: [2202.1.1] Log effect, file: events/assign.txt line: 51. SHLAB T 5 end
+[12:23:13][effect_impl.cpp:22746]: [2202.1.1] Log effect, file: events/assign.txt line: 30. SHLAB T 6 inspect
+[12:23:13][effect_impl.cpp:22746]: [2202.1.1] Log effect, file: events/assign.txt line: 36. SHLAB T 6 policy phalanx
+[12:23:13][effect_impl.cpp:22746]: [2202.1.1] Log effect, file: events/assign.txt line: 37. SHLAB T 6 unlocked
+[12:23:13][effect_impl.cpp:22746]: [2202.1.1] Log effect, file: events/assign.txt line: 49. SHLAB T 6 plan other
+[12:23:13][effect_impl.cpp:22746]: [2202.1.1] Log effect, file: events/assign.txt line: 51. SHLAB T 6 end
+[12:23:13][effect_impl.cpp:22746]: [2202.1.1] Log effect, file: events/assign.txt line: 30. SHLAB T 7 inspect
+[12:23:13][effect_impl.cpp:22746]: [2202.1.1] Log effect, file: events/assign.txt line: 35. SHLAB T 7 policy ambush
+[12:23:13][effect_impl.cpp:22746]: [2202.1.1] Log effect, file: events/assign.txt line: 37. SHLAB T 7 unlocked
+[12:23:13][effect_impl.cpp:22746]: [2202.1.1] Log effect, file: events/assign.txt line: 49. SHLAB T 7 plan other
+[12:23:13][effect_impl.cpp:22746]: [2202.1.1] Log effect, file: events/assign.txt line: 51. SHLAB T 7 end
+[12:23:13][effect_impl.cpp:22746]: [2202.1.1] Log effect, file: events/assign.txt line: 86. SHLAB T end
+[12:23:15][effect_impl.cpp:22746]: [2202.1.28] Log effect, common/scripted_effects/sihai_orders.txt:10 @ scripted effect sh_note_kind at common/scripted_effects/sihai_orders.txt:13 @ scripted effect sh_note_district at file: events/sihai_orders.txt line: 16. SIHAI ORDER ACCEPT
+[12:23:15][effect_impl.cpp:22746]: [2202.2.2] Log effect, file: events/assign.txt line: 98. SHLAB T 2 completed
+[12:23:15][effect_impl.cpp:22746]: [2202.2.2] Log effect, file: events/assign.txt line: 100. SHLAB T 2 as gunship
+[12:23:15][effect_impl.cpp:22746]: [2202.2.2] Log effect, file: events/assign.txt line: 113. SHLAB T 2 pd unobserved
+[12:23:17][effect_impl.cpp:22746]: [2202.2.23] Log effect, file: events/assign.txt line: 98. SHLAB T 7 completed
+[12:23:17][effect_impl.cpp:22746]: [2202.2.23] Log effect, file: events/assign.txt line: 103. SHLAB T 7 as other
+[12:23:17][effect_impl.cpp:22746]: [2202.2.23] Log effect, file: events/assign.txt line: 113. SHLAB T 7 pd unobserved

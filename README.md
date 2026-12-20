@@ -8,6 +8,8 @@
 
 [原版 AI 操作与四海分工](research/README.md)　｜　[七个社区项目](research/PEERS.zh.md)　｜　[行星建设实机对照](experiments/colony/README.md)　｜　[矿物重点实机对照](experiments/colony/MINING.zh.md)　｜　[护卫舰实机对照](experiments/design/README.md)
 
+**开发实验**　[0.25.0-rc.3 的两年对照](experiments/design/RESPONSE.zh.md)里，两次分开的模拟战报让一个 AI 调整了原版学说，之后有 5 艘屏卫护卫舰完工。自然战斗输入与战果仍待验证。此功能仅在独立实验分支，未进入试用包。
+
 ## 能验证什么
 
 例如，同样损失一艘新船，原船厂失守后，另一处可用船厂可能改变 AI 是否转产军工。具体政策仍受敌情、国内供应和冷却约束。可查阅[决策说明](DECISIONS.zh.md)、[版本记录](README.zh.md)、[覆盖与缺口](COVERAGE.zh.md)和[测试边界](VALIDATION.zh.md)。

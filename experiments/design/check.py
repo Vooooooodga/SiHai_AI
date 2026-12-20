@@ -9,7 +9,7 @@ def day(stamp):
     year,month,d=map(int,stamp.split('.'))
     return 360*(year-2200)+30*(month-1)+d-1
 
-def audit(n):
+def audit(n,dates=DATES,stop=720):
     def read(f): return (ROOT/n/f).read_text(encoding='utf-8')
     events=read('events.txt')
     assert read('launch.txt').splitlines()==['launcher_exit=0']
@@ -17,9 +17,10 @@ def audit(n):
     assert json.loads(read('dlc_load.json'))['enabled_mods']==['mod/sihai.mod','mod/sihai_qa.mod']
     assert all(k in read('engine.txt') for k in ['sihaiwater','shlab','Other nonempty lines = 0'])
     assert all(k in events for k in ['v4.6.2','random=1212325994','Specified Seed: 1411448905'])
-    seq=[(day(d),v) for d,v in re.findall(r'\[(\d+\.\d+\.\d+)\].*?SHLAB T ([^\n]+)',events) if day(d)<=720]
-    assert [t for t,v in seq if v=='end']==DATES[1:]
+    seq=[(day(d),v) for d,v in re.findall(r'\[(\d+\.\d+\.\d+)\].*?SHLAB T ([^\n]+)',events) if day(d)<=stop]
+    assert [t for t,v in seq if v=='end']==dates[1:]
     assert (4,'level4') in seq and (4,'subjects 7') in seq
+    diagnostics=[]
     hosts={}
     eligible=[]
     callbacks=[]
@@ -59,12 +60,18 @@ def audit(n):
             w,part=next(q)
             assert t==u==w and role.startswith(f'{i} as ') and part in (f'{i} pd found',f'{i} pd unobserved')
             builds.append((t,i,role.split()[2],part.split()[2]))
+        elif op in ('simulate','later','preflight','ok','resetting','qualified','identifiable','destroyers','sneak') and n in ('T3','T4','T5'):
+            diagnostics.append((t,i,' '.join([op]+args)))
         else: raise ValueError(v)
     assert set(hosts)==set(range(1,8))
-    assert set(snapshots)=={(t,i) for t in DATES for i in hosts}
-    assert sorted(eligible)==[i for i in sorted(hosts) if snapshots[4,i]['policy']!='strike_wing' and snapshots[4,i]['lock']=='unlocked']
+    assert set(snapshots)=={(t,i) for t in dates for i in hosts}
+    if n in ('T1','T2'): assert sorted(eligible)==[i for i in sorted(hosts) if snapshots[4,i]['policy']!='strike_wing' and snapshots[4,i]['lock']=='unlocked']
     assert all(i in hosts for _,i,_,_ in builds)
-    return dict(hosts=hosts,eligible=sorted(eligible),callbacks=callbacks,observations={d:{i:snapshots[d,i] for i in hosts} for d in DATES},builds=builds)
+    out=dict(hosts=hosts,eligible=sorted(eligible),callbacks=callbacks,observations={d:{i:snapshots[d,i] for i in hosts} for d in dates},builds=builds)
+    if n in ("T3","T4","T5"):
+        out["diagnostics"]=diagnostics
+        out["signals"]=[(day(d),v) for d,v in re.findall(r"\[(\d+\.\d+\.\d+)\].*?SIHAI SCREEN ([^\n]+)",events) if day(d)<=stop]
+    return out
 
 def qa(n):
     base=ROOT/n

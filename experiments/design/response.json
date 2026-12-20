@@ -1,0 +1,2356 @@
+{
+  "ships": {
+    "T4": [
+      [
+        113,
+        "gunship",
+        "unobserved"
+      ],
+      [
+        173,
+        "gunship",
+        "unobserved"
+      ],
+      [
+        233,
+        "screen",
+        "found"
+      ],
+      [
+        293,
+        "screen",
+        "found"
+      ],
+      [
+        413,
+        "screen",
+        "found"
+      ],
+      [
+        473,
+        "screen",
+        "found"
+      ],
+      [
+        533,
+        "screen",
+        "found"
+      ]
+    ],
+    "T5": [
+      [
+        113,
+        "gunship",
+        "unobserved"
+      ],
+      [
+        173,
+        "gunship",
+        "unobserved"
+      ],
+      [
+        233,
+        "gunship",
+        "unobserved"
+      ],
+      [
+        353,
+        "gunship",
+        "unobserved"
+      ],
+      [
+        413,
+        "gunship",
+        "unobserved"
+      ],
+      [
+        473,
+        "gunship",
+        "unobserved"
+      ]
+    ]
+  },
+  "T3": {
+    "hosts": {
+      "1": "人类联邦",
+      "2": "科械族框架",
+      "3": "卡札姆星海国度",
+      "4": "尤斯联合体",
+      "5": "星海德萨坎联合",
+      "6": "加尔克弗奇邦联",
+      "7": "联合贾克雷政权"
+    },
+    "eligible": [],
+    "callbacks": [],
+    "observations": {
+      "4": {
+        "1": {
+          "allowed": [
+            "screen",
+            "gunship"
+          ],
+          "plan": [
+            "gunship"
+          ],
+          "policy": "battleline",
+          "lock": "unlocked"
+        },
+        "2": {
+          "allowed": [
+            "screen",
+            "gunship"
+          ],
+          "plan": [
+            "screen"
+          ],
+          "policy": "battleline",
+          "lock": "unlocked"
+        },
+        "3": {
+          "allowed": [
+            "screen",
+            "gunship"
+          ],
+          "plan": [
+            "gunship"
+          ],
+          "policy": "battleline",
+          "lock": "unlocked"
+        },
+        "4": {
+          "allowed": [
+            "screen",
+            "gunship"
+          ],
+          "plan": [
+            "gunship"
+          ],
+          "policy": "battleline",
+          "lock": "unlocked"
+        },
+        "5": {
+          "allowed": [
+            "screen"
+          ],
+          "plan": [
+            "screen"
+          ],
+          "policy": "strike_wing",
+          "lock": "unlocked"
+        },
+        "6": {
+          "allowed": [],
+          "plan": [
+            "other"
+          ],
+          "policy": "phalanx",
+          "lock": "unlocked"
+        },
+        "7": {
+          "allowed": [],
+          "plan": [
+            "other"
+          ],
+          "policy": "ambush",
+          "lock": "unlocked"
+        }
+      },
+      "6": {
+        "1": {
+          "allowed": [
+            "screen",
+            "gunship"
+          ],
+          "plan": [
+            "gunship"
+          ],
+          "policy": "battleline",
+          "lock": "unlocked"
+        },
+        "2": {
+          "allowed": [
+            "screen",
+            "gunship"
+          ],
+          "plan": [
+            "screen"
+          ],
+          "policy": "battleline",
+          "lock": "unlocked"
+        },
+        "3": {
+          "allowed": [
+            "screen",
+            "gunship"
+          ],
+          "plan": [
+            "gunship"
+          ],
+          "policy": "battleline",
+          "lock": "unlocked"
+        },
+        "4": {
+          "allowed": [
+            "screen",
+            "gunship"
+          ],
+          "plan": [
+            "gunship"
+          ],
+          "policy": "battleline",
+          "lock": "unlocked"
+        },
+        "5": {
+          "allowed": [
+            "screen"
+          ],
+          "plan": [
+            "screen"
+          ],
+          "policy": "strike_wing",
+          "lock": "unlocked"
+        },
+        "6": {
+          "allowed": [],
+          "plan": [
+            "other"
+          ],
+          "policy": "phalanx",
+          "lock": "unlocked"
+        },
+        "7": {
+          "allowed": [],
+          "plan": [
+            "other"
+          ],
+          "policy": "ambush",
+          "lock": "unlocked"
+        }
+      },
+      "30": {
+        "1": {
+          "allowed": [
+            "screen",
+            "gunship"
+          ],
+          "plan": [
+            "gunship"
+          ],
+          "policy": "battleline",
+          "lock": "unlocked"
+        },
+        "2": {
+          "allowed": [
+            "screen",
+            "gunship"
+          ],
+          "plan": [
+            "screen"
+          ],
+          "policy": "battleline",
+          "lock": "unlocked"
+        },
+        "3": {
+          "allowed": [
+            "screen",
+            "gunship"
+          ],
+          "plan": [
+            "gunship"
+          ],
+          "policy": "battleline",
+          "lock": "unlocked"
+        },
+        "4": {
+          "allowed": [
+            "screen",
+            "gunship"
+          ],
+          "plan": [
+            "gunship"
+          ],
+          "policy": "battleline",
+          "lock": "unlocked"
+        },
+        "5": {
+          "allowed": [
+            "screen"
+          ],
+          "plan": [
+            "screen"
+          ],
+          "policy": "strike_wing",
+          "lock": "unlocked"
+        },
+        "6": {
+          "allowed": [],
+          "plan": [
+            "other"
+          ],
+          "policy": "phalanx",
+          "lock": "unlocked"
+        },
+        "7": {
+          "allowed": [],
+          "plan": [
+            "other"
+          ],
+          "policy": "ambush",
+          "lock": "unlocked"
+        }
+      },
+      "52": {
+        "1": {
+          "allowed": [
+            "screen",
+            "gunship"
+          ],
+          "plan": [
+            "gunship"
+          ],
+          "policy": "battleline",
+          "lock": "unlocked"
+        },
+        "2": {
+          "allowed": [
+            "screen",
+            "gunship"
+          ],
+          "plan": [
+            "gunship",
+            "screen"
+          ],
+          "policy": "battleline",
+          "lock": "unlocked"
+        },
+        "3": {
+          "allowed": [
+            "screen",
+            "gunship"
+          ],
+          "plan": [
+            "gunship"
+          ],
+          "policy": "battleline",
+          "lock": "unlocked"
+        },
+        "4": {
+          "allowed": [
+            "screen",
+            "gunship"
+          ],
+          "plan": [
+            "gunship"
+          ],
+          "policy": "battleline",
+          "lock": "unlocked"
+        },
+        "5": {
+          "allowed": [
+            "screen"
+          ],
+          "plan": [
+            "screen"
+          ],
+          "policy": "strike_wing",
+          "lock": "unlocked"
+        },
+        "6": {
+          "allowed": [],
+          "plan": [
+            "other"
+          ],
+          "policy": "phalanx",
+          "lock": "unlocked"
+        },
+        "7": {
+          "allowed": [],
+          "plan": [
+            "other"
+          ],
+          "policy": "ambush",
+          "lock": "unlocked"
+        }
+      },
+      "90": {
+        "1": {
+          "allowed": [
+            "screen",
+            "gunship"
+          ],
+          "plan": [
+            "gunship"
+          ],
+          "policy": "battleline",
+          "lock": "unlocked"
+        },
+        "2": {
+          "allowed": [
+            "screen",
+            "gunship"
+          ],
+          "plan": [
+            "gunship",
+            "screen"
+          ],
+          "policy": "battleline",
+          "lock": "unlocked"
+        },
+        "3": {
+          "allowed": [
+            "screen",
+            "gunship"
+          ],
+          "plan": [
+            "gunship"
+          ],
+          "policy": "battleline",
+          "lock": "unlocked"
+        },
+        "4": {
+          "allowed": [
+            "screen",
+            "gunship"
+          ],
+          "plan": [
+            "gunship"
+          ],
+          "policy": "battleline",
+          "lock": "unlocked"
+        },
+        "5": {
+          "allowed": [
+            "screen"
+          ],
+          "plan": [
+            "screen"
+          ],
+          "policy": "strike_wing",
+          "lock": "unlocked"
+        },
+        "6": {
+          "allowed": [],
+          "plan": [
+            "other"
+          ],
+          "policy": "phalanx",
+          "lock": "unlocked"
+        },
+        "7": {
+          "allowed": [],
+          "plan": [
+            "other"
+          ],
+          "policy": "ambush",
+          "lock": "unlocked"
+        }
+      }
+    },
+    "builds": [
+      [
+        85,
+        3,
+        "gunship",
+        "unobserved"
+      ],
+      [
+        90,
+        5,
+        "screen",
+        "found"
+      ],
+      [
+        90,
+        6,
+        "other",
+        "unobserved"
+      ],
+      [
+        90,
+        7,
+        "other",
+        "unobserved"
+      ]
+    ],
+    "diagnostics": [
+      [
+        7,
+        1,
+        "simulate 4"
+      ],
+      [
+        9,
+        1,
+        "simulate 4"
+      ],
+      [
+        27,
+        1,
+        "later 4"
+      ],
+      [
+        50,
+        1,
+        "preflight 4"
+      ],
+      [
+        50,
+        1,
+        "ok war"
+      ],
+      [
+        50,
+        1,
+        "ok gap"
+      ],
+      [
+        50,
+        1,
+        "ok means"
+      ],
+      [
+        50,
+        1,
+        "ok combat"
+      ],
+      [
+        50,
+        1,
+        "ok intel"
+      ],
+      [
+        50,
+        1,
+        "ok yard"
+      ],
+      [
+        50,
+        1,
+        "ok stock"
+      ],
+      [
+        50,
+        1,
+        "ok energy"
+      ],
+      [
+        50,
+        1,
+        "ok alloys"
+      ],
+      [
+        50,
+        1,
+        "ok capacity"
+      ]
+    ],
+    "signals": []
+  },
+  "T4": {
+    "hosts": {
+      "1": "人类联邦",
+      "2": "科械族框架",
+      "3": "卡札姆星海国度",
+      "4": "尤斯联合体",
+      "5": "星海德萨坎联合",
+      "6": "加尔克弗奇邦联",
+      "7": "联合贾克雷政权"
+    },
+    "eligible": [],
+    "callbacks": [
+      [
+        151,
+        1
+      ]
+    ],
+    "observations": {
+      "4": {
+        "1": {
+          "allowed": [
+            "screen",
+            "gunship"
+          ],
+          "plan": [
+            "gunship"
+          ],
+          "policy": "battleline",
+          "lock": "unlocked"
+        },
+        "2": {
+          "allowed": [
+            "screen",
+            "gunship"
+          ],
+          "plan": [
+            "screen"
+          ],
+          "policy": "battleline",
+          "lock": "unlocked"
+        },
+        "3": {
+          "allowed": [
+            "screen",
+            "gunship"
+          ],
+          "plan": [
+            "gunship"
+          ],
+          "policy": "battleline",
+          "lock": "unlocked"
+        },
+        "4": {
+          "allowed": [
+            "screen",
+            "gunship"
+          ],
+          "plan": [
+            "gunship"
+          ],
+          "policy": "battleline",
+          "lock": "unlocked"
+        },
+        "5": {
+          "allowed": [
+            "screen"
+          ],
+          "plan": [
+            "screen"
+          ],
+          "policy": "strike_wing",
+          "lock": "unlocked"
+        },
+        "6": {
+          "allowed": [],
+          "plan": [
+            "other"
+          ],
+          "policy": "phalanx",
+          "lock": "unlocked"
+        },
+        "7": {
+          "allowed": [],
+          "plan": [
+            "other"
+          ],
+          "policy": "ambush",
+          "lock": "unlocked"
+        }
+      },
+      "6": {
+        "1": {
+          "allowed": [
+            "screen",
+            "gunship"
+          ],
+          "plan": [
+            "gunship"
+          ],
+          "policy": "battleline",
+          "lock": "unlocked"
+        },
+        "2": {
+          "allowed": [
+            "screen",
+            "gunship"
+          ],
+          "plan": [
+            "screen"
+          ],
+          "policy": "battleline",
+          "lock": "unlocked"
+        },
+        "3": {
+          "allowed": [
+            "screen",
+            "gunship"
+          ],
+          "plan": [
+            "gunship"
+          ],
+          "policy": "battleline",
+          "lock": "unlocked"
+        },
+        "4": {
+          "allowed": [
+            "screen",
+            "gunship"
+          ],
+          "plan": [
+            "gunship"
+          ],
+          "policy": "battleline",
+          "lock": "unlocked"
+        },
+        "5": {
+          "allowed": [
+            "screen"
+          ],
+          "plan": [
+            "screen"
+          ],
+          "policy": "strike_wing",
+          "lock": "unlocked"
+        },
+        "6": {
+          "allowed": [],
+          "plan": [
+            "other"
+          ],
+          "policy": "phalanx",
+          "lock": "unlocked"
+        },
+        "7": {
+          "allowed": [],
+          "plan": [
+            "other"
+          ],
+          "policy": "ambush",
+          "lock": "unlocked"
+        }
+      },
+      "30": {
+        "1": {
+          "allowed": [
+            "screen",
+            "gunship"
+          ],
+          "plan": [
+            "gunship"
+          ],
+          "policy": "battleline",
+          "lock": "unlocked"
+        },
+        "2": {
+          "allowed": [
+            "screen",
+            "gunship"
+          ],
+          "plan": [
+            "screen"
+          ],
+          "policy": "battleline",
+          "lock": "unlocked"
+        },
+        "3": {
+          "allowed": [
+            "screen",
+            "gunship"
+          ],
+          "plan": [
+            "gunship"
+          ],
+          "policy": "battleline",
+          "lock": "unlocked"
+        },
+        "4": {
+          "allowed": [
+            "screen",
+            "gunship"
+          ],
+          "plan": [
+            "gunship"
+          ],
+          "policy": "battleline",
+          "lock": "unlocked"
+        },
+        "5": {
+          "allowed": [
+            "screen"
+          ],
+          "plan": [
+            "screen"
+          ],
+          "policy": "strike_wing",
+          "lock": "unlocked"
+        },
+        "6": {
+          "allowed": [],
+          "plan": [
+            "other"
+          ],
+          "policy": "phalanx",
+          "lock": "unlocked"
+        },
+        "7": {
+          "allowed": [],
+          "plan": [
+            "other"
+          ],
+          "policy": "ambush",
+          "lock": "unlocked"
+        }
+      },
+      "90": {
+        "1": {
+          "allowed": [
+            "screen",
+            "gunship"
+          ],
+          "plan": [
+            "gunship"
+          ],
+          "policy": "battleline",
+          "lock": "unlocked"
+        },
+        "2": {
+          "allowed": [
+            "screen",
+            "gunship"
+          ],
+          "plan": [
+            "gunship",
+            "screen"
+          ],
+          "policy": "battleline",
+          "lock": "unlocked"
+        },
+        "3": {
+          "allowed": [
+            "screen",
+            "gunship"
+          ],
+          "plan": [
+            "gunship"
+          ],
+          "policy": "battleline",
+          "lock": "unlocked"
+        },
+        "4": {
+          "allowed": [
+            "screen",
+            "gunship"
+          ],
+          "plan": [
+            "gunship"
+          ],
+          "policy": "battleline",
+          "lock": "unlocked"
+        },
+        "5": {
+          "allowed": [
+            "screen"
+          ],
+          "plan": [
+            "screen"
+          ],
+          "policy": "strike_wing",
+          "lock": "unlocked"
+        },
+        "6": {
+          "allowed": [],
+          "plan": [
+            "other"
+          ],
+          "policy": "phalanx",
+          "lock": "unlocked"
+        },
+        "7": {
+          "allowed": [],
+          "plan": [
+            "other"
+          ],
+          "policy": "ambush",
+          "lock": "unlocked"
+        }
+      },
+      "152": {
+        "1": {
+          "allowed": [
+            "screen"
+          ],
+          "plan": [
+            "screen"
+          ],
+          "policy": "strike_wing",
+          "lock": "locked"
+        },
+        "2": {
+          "allowed": [
+            "screen",
+            "gunship"
+          ],
+          "plan": [
+            "gunship",
+            "screen"
+          ],
+          "policy": "battleline",
+          "lock": "unlocked"
+        },
+        "3": {
+          "allowed": [
+            "screen",
+            "gunship"
+          ],
+          "plan": [
+            "gunship"
+          ],
+          "policy": "battleline",
+          "lock": "unlocked"
+        },
+        "4": {
+          "allowed": [
+            "screen",
+            "gunship"
+          ],
+          "plan": [
+            "gunship"
+          ],
+          "policy": "battleline",
+          "lock": "unlocked"
+        },
+        "5": {
+          "allowed": [
+            "screen"
+          ],
+          "plan": [
+            "screen"
+          ],
+          "policy": "strike_wing",
+          "lock": "unlocked"
+        },
+        "6": {
+          "allowed": [],
+          "plan": [
+            "other"
+          ],
+          "policy": "phalanx",
+          "lock": "unlocked"
+        },
+        "7": {
+          "allowed": [],
+          "plan": [
+            "other"
+          ],
+          "policy": "ambush",
+          "lock": "unlocked"
+        }
+      },
+      "180": {
+        "1": {
+          "allowed": [
+            "screen"
+          ],
+          "plan": [
+            "screen"
+          ],
+          "policy": "strike_wing",
+          "lock": "locked"
+        },
+        "2": {
+          "allowed": [
+            "screen",
+            "gunship"
+          ],
+          "plan": [
+            "gunship",
+            "screen"
+          ],
+          "policy": "battleline",
+          "lock": "unlocked"
+        },
+        "3": {
+          "allowed": [
+            "screen",
+            "gunship"
+          ],
+          "plan": [
+            "gunship"
+          ],
+          "policy": "battleline",
+          "lock": "unlocked"
+        },
+        "4": {
+          "allowed": [
+            "screen",
+            "gunship"
+          ],
+          "plan": [
+            "gunship"
+          ],
+          "policy": "battleline",
+          "lock": "unlocked"
+        },
+        "5": {
+          "allowed": [
+            "screen"
+          ],
+          "plan": [
+            "screen"
+          ],
+          "policy": "strike_wing",
+          "lock": "unlocked"
+        },
+        "6": {
+          "allowed": [],
+          "plan": [
+            "other"
+          ],
+          "policy": "phalanx",
+          "lock": "unlocked"
+        },
+        "7": {
+          "allowed": [],
+          "plan": [
+            "other"
+          ],
+          "policy": "ambush",
+          "lock": "unlocked"
+        }
+      },
+      "360": {
+        "1": {
+          "allowed": [
+            "screen"
+          ],
+          "plan": [
+            "screen"
+          ],
+          "policy": "strike_wing",
+          "lock": "locked"
+        },
+        "2": {
+          "allowed": [
+            "screen",
+            "gunship"
+          ],
+          "plan": [
+            "gunship",
+            "screen"
+          ],
+          "policy": "battleline",
+          "lock": "unlocked"
+        },
+        "3": {
+          "allowed": [
+            "screen",
+            "gunship"
+          ],
+          "plan": [
+            "gunship"
+          ],
+          "policy": "battleline",
+          "lock": "unlocked"
+        },
+        "4": {
+          "allowed": [
+            "screen",
+            "gunship"
+          ],
+          "plan": [
+            "gunship"
+          ],
+          "policy": "battleline",
+          "lock": "unlocked"
+        },
+        "5": {
+          "allowed": [
+            "screen"
+          ],
+          "plan": [
+            "screen"
+          ],
+          "policy": "strike_wing",
+          "lock": "unlocked"
+        },
+        "6": {
+          "allowed": [],
+          "plan": [
+            "other"
+          ],
+          "policy": "phalanx",
+          "lock": "unlocked"
+        },
+        "7": {
+          "allowed": [],
+          "plan": [
+            "other"
+          ],
+          "policy": "ambush",
+          "lock": "unlocked"
+        }
+      },
+      "540": {
+        "1": {
+          "allowed": [
+            "screen"
+          ],
+          "plan": [
+            "screen"
+          ],
+          "policy": "strike_wing",
+          "lock": "locked"
+        },
+        "2": {
+          "allowed": [
+            "screen",
+            "gunship"
+          ],
+          "plan": [
+            "gunship",
+            "screen"
+          ],
+          "policy": "battleline",
+          "lock": "unlocked"
+        },
+        "3": {
+          "allowed": [
+            "screen",
+            "gunship"
+          ],
+          "plan": [
+            "gunship"
+          ],
+          "policy": "battleline",
+          "lock": "unlocked"
+        },
+        "4": {
+          "allowed": [
+            "screen",
+            "gunship"
+          ],
+          "plan": [
+            "gunship"
+          ],
+          "policy": "battleline",
+          "lock": "unlocked"
+        },
+        "5": {
+          "allowed": [
+            "screen"
+          ],
+          "plan": [
+            "screen"
+          ],
+          "policy": "strike_wing",
+          "lock": "unlocked"
+        },
+        "6": {
+          "allowed": [],
+          "plan": [
+            "other"
+          ],
+          "policy": "phalanx",
+          "lock": "unlocked"
+        },
+        "7": {
+          "allowed": [],
+          "plan": [
+            "other"
+          ],
+          "policy": "ambush",
+          "lock": "unlocked"
+        }
+      },
+      "720": {
+        "1": {
+          "allowed": [
+            "screen"
+          ],
+          "plan": [
+            "screen"
+          ],
+          "policy": "strike_wing",
+          "lock": "locked"
+        },
+        "2": {
+          "allowed": [
+            "screen",
+            "gunship"
+          ],
+          "plan": [
+            "gunship",
+            "screen"
+          ],
+          "policy": "battleline",
+          "lock": "unlocked"
+        },
+        "3": {
+          "allowed": [
+            "screen",
+            "gunship"
+          ],
+          "plan": [
+            "gunship"
+          ],
+          "policy": "battleline",
+          "lock": "unlocked"
+        },
+        "4": {
+          "allowed": [
+            "screen",
+            "gunship"
+          ],
+          "plan": [
+            "gunship"
+          ],
+          "policy": "battleline",
+          "lock": "unlocked"
+        },
+        "5": {
+          "allowed": [
+            "screen"
+          ],
+          "plan": [
+            "screen"
+          ],
+          "policy": "strike_wing",
+          "lock": "unlocked"
+        },
+        "6": {
+          "allowed": [],
+          "plan": [
+            "other"
+          ],
+          "policy": "phalanx",
+          "lock": "unlocked"
+        },
+        "7": {
+          "allowed": [],
+          "plan": [
+            "other"
+          ],
+          "policy": "ambush",
+          "lock": "unlocked"
+        }
+      }
+    },
+    "builds": [
+      [
+        85,
+        3,
+        "gunship",
+        "unobserved"
+      ],
+      [
+        90,
+        5,
+        "screen",
+        "found"
+      ],
+      [
+        90,
+        6,
+        "other",
+        "unobserved"
+      ],
+      [
+        90,
+        7,
+        "other",
+        "unobserved"
+      ],
+      [
+        109,
+        4,
+        "gunship",
+        "unobserved"
+      ],
+      [
+        113,
+        1,
+        "gunship",
+        "unobserved"
+      ],
+      [
+        151,
+        2,
+        "gunship",
+        "unobserved"
+      ],
+      [
+        169,
+        4,
+        "gunship",
+        "unobserved"
+      ],
+      [
+        173,
+        1,
+        "gunship",
+        "unobserved"
+      ],
+      [
+        233,
+        1,
+        "screen",
+        "found"
+      ],
+      [
+        293,
+        1,
+        "screen",
+        "found"
+      ],
+      [
+        413,
+        1,
+        "screen",
+        "found"
+      ],
+      [
+        451,
+        2,
+        "gunship",
+        "unobserved"
+      ],
+      [
+        473,
+        1,
+        "screen",
+        "found"
+      ],
+      [
+        533,
+        1,
+        "screen",
+        "found"
+      ],
+      [
+        661,
+        2,
+        "gunship",
+        "unobserved"
+      ]
+    ],
+    "diagnostics": [
+      [
+        6,
+        1,
+        "resetting"
+      ],
+      [
+        6,
+        4,
+        "resetting"
+      ],
+      [
+        30,
+        1,
+        "resetting"
+      ],
+      [
+        30,
+        4,
+        "resetting"
+      ],
+      [
+        90,
+        1,
+        "resetting"
+      ],
+      [
+        90,
+        4,
+        "resetting"
+      ],
+      [
+        107,
+        1,
+        "simulate 4"
+      ],
+      [
+        107,
+        1,
+        "qualified"
+      ],
+      [
+        107,
+        1,
+        "identifiable"
+      ],
+      [
+        109,
+        1,
+        "simulate 4"
+      ],
+      [
+        109,
+        1,
+        "qualified"
+      ],
+      [
+        109,
+        1,
+        "identifiable"
+      ],
+      [
+        127,
+        1,
+        "later 4"
+      ],
+      [
+        150,
+        1,
+        "preflight 4"
+      ],
+      [
+        150,
+        1,
+        "ok owner"
+      ],
+      [
+        150,
+        1,
+        "ok war"
+      ],
+      [
+        150,
+        1,
+        "ok gap"
+      ],
+      [
+        150,
+        1,
+        "ok means"
+      ],
+      [
+        150,
+        1,
+        "ok pending"
+      ],
+      [
+        150,
+        1,
+        "ok combat"
+      ],
+      [
+        150,
+        1,
+        "ok intel"
+      ],
+      [
+        150,
+        1,
+        "ok yard"
+      ],
+      [
+        150,
+        1,
+        "ok stock"
+      ],
+      [
+        150,
+        1,
+        "ok energy"
+      ],
+      [
+        150,
+        1,
+        "ok alloys"
+      ],
+      [
+        150,
+        1,
+        "ok capacity"
+      ]
+    ],
+    "signals": [
+      [
+        107,
+        "first"
+      ],
+      [
+        127,
+        "review"
+      ],
+      [
+        151,
+        "policy locked"
+      ]
+    ]
+  },
+  "T5": {
+    "hosts": {
+      "1": "人类联邦",
+      "2": "科械族框架",
+      "3": "卡札姆星海国度",
+      "4": "尤斯联合体",
+      "5": "星海德萨坎联合",
+      "6": "加尔克弗奇邦联",
+      "7": "联合贾克雷政权"
+    },
+    "eligible": [],
+    "callbacks": [],
+    "observations": {
+      "4": {
+        "1": {
+          "allowed": [
+            "screen",
+            "gunship"
+          ],
+          "plan": [
+            "gunship"
+          ],
+          "policy": "battleline",
+          "lock": "unlocked"
+        },
+        "2": {
+          "allowed": [
+            "screen",
+            "gunship"
+          ],
+          "plan": [
+            "screen"
+          ],
+          "policy": "battleline",
+          "lock": "unlocked"
+        },
+        "3": {
+          "allowed": [
+            "screen",
+            "gunship"
+          ],
+          "plan": [
+            "gunship"
+          ],
+          "policy": "battleline",
+          "lock": "unlocked"
+        },
+        "4": {
+          "allowed": [
+            "screen",
+            "gunship"
+          ],
+          "plan": [
+            "gunship"
+          ],
+          "policy": "battleline",
+          "lock": "unlocked"
+        },
+        "5": {
+          "allowed": [
+            "screen"
+          ],
+          "plan": [
+            "screen"
+          ],
+          "policy": "strike_wing",
+          "lock": "unlocked"
+        },
+        "6": {
+          "allowed": [],
+          "plan": [
+            "other"
+          ],
+          "policy": "phalanx",
+          "lock": "unlocked"
+        },
+        "7": {
+          "allowed": [],
+          "plan": [
+            "other"
+          ],
+          "policy": "ambush",
+          "lock": "unlocked"
+        }
+      },
+      "6": {
+        "1": {
+          "allowed": [
+            "screen",
+            "gunship"
+          ],
+          "plan": [
+            "gunship"
+          ],
+          "policy": "battleline",
+          "lock": "unlocked"
+        },
+        "2": {
+          "allowed": [
+            "screen",
+            "gunship"
+          ],
+          "plan": [
+            "screen"
+          ],
+          "policy": "battleline",
+          "lock": "unlocked"
+        },
+        "3": {
+          "allowed": [
+            "screen",
+            "gunship"
+          ],
+          "plan": [
+            "gunship"
+          ],
+          "policy": "battleline",
+          "lock": "unlocked"
+        },
+        "4": {
+          "allowed": [
+            "screen",
+            "gunship"
+          ],
+          "plan": [
+            "gunship"
+          ],
+          "policy": "battleline",
+          "lock": "unlocked"
+        },
+        "5": {
+          "allowed": [
+            "screen"
+          ],
+          "plan": [
+            "screen"
+          ],
+          "policy": "strike_wing",
+          "lock": "unlocked"
+        },
+        "6": {
+          "allowed": [],
+          "plan": [
+            "other"
+          ],
+          "policy": "phalanx",
+          "lock": "unlocked"
+        },
+        "7": {
+          "allowed": [],
+          "plan": [
+            "other"
+          ],
+          "policy": "ambush",
+          "lock": "unlocked"
+        }
+      },
+      "30": {
+        "1": {
+          "allowed": [
+            "screen",
+            "gunship"
+          ],
+          "plan": [
+            "gunship"
+          ],
+          "policy": "battleline",
+          "lock": "unlocked"
+        },
+        "2": {
+          "allowed": [
+            "screen",
+            "gunship"
+          ],
+          "plan": [
+            "screen"
+          ],
+          "policy": "battleline",
+          "lock": "unlocked"
+        },
+        "3": {
+          "allowed": [
+            "screen",
+            "gunship"
+          ],
+          "plan": [
+            "gunship"
+          ],
+          "policy": "battleline",
+          "lock": "unlocked"
+        },
+        "4": {
+          "allowed": [
+            "screen",
+            "gunship"
+          ],
+          "plan": [
+            "gunship"
+          ],
+          "policy": "battleline",
+          "lock": "unlocked"
+        },
+        "5": {
+          "allowed": [
+            "screen"
+          ],
+          "plan": [
+            "screen"
+          ],
+          "policy": "strike_wing",
+          "lock": "unlocked"
+        },
+        "6": {
+          "allowed": [],
+          "plan": [
+            "other"
+          ],
+          "policy": "phalanx",
+          "lock": "unlocked"
+        },
+        "7": {
+          "allowed": [],
+          "plan": [
+            "other"
+          ],
+          "policy": "ambush",
+          "lock": "unlocked"
+        }
+      },
+      "90": {
+        "1": {
+          "allowed": [
+            "screen",
+            "gunship"
+          ],
+          "plan": [
+            "gunship"
+          ],
+          "policy": "battleline",
+          "lock": "unlocked"
+        },
+        "2": {
+          "allowed": [
+            "screen",
+            "gunship"
+          ],
+          "plan": [
+            "gunship",
+            "screen"
+          ],
+          "policy": "battleline",
+          "lock": "unlocked"
+        },
+        "3": {
+          "allowed": [
+            "screen",
+            "gunship"
+          ],
+          "plan": [
+            "gunship"
+          ],
+          "policy": "battleline",
+          "lock": "unlocked"
+        },
+        "4": {
+          "allowed": [
+            "screen",
+            "gunship"
+          ],
+          "plan": [
+            "gunship"
+          ],
+          "policy": "battleline",
+          "lock": "unlocked"
+        },
+        "5": {
+          "allowed": [
+            "screen"
+          ],
+          "plan": [
+            "screen"
+          ],
+          "policy": "strike_wing",
+          "lock": "unlocked"
+        },
+        "6": {
+          "allowed": [],
+          "plan": [
+            "other"
+          ],
+          "policy": "phalanx",
+          "lock": "unlocked"
+        },
+        "7": {
+          "allowed": [],
+          "plan": [
+            "other"
+          ],
+          "policy": "ambush",
+          "lock": "unlocked"
+        }
+      },
+      "152": {
+        "1": {
+          "allowed": [
+            "screen",
+            "gunship"
+          ],
+          "plan": [
+            "gunship"
+          ],
+          "policy": "battleline",
+          "lock": "unlocked"
+        },
+        "2": {
+          "allowed": [
+            "screen",
+            "gunship"
+          ],
+          "plan": [
+            "gunship",
+            "screen"
+          ],
+          "policy": "battleline",
+          "lock": "unlocked"
+        },
+        "3": {
+          "allowed": [
+            "screen",
+            "gunship"
+          ],
+          "plan": [
+            "gunship"
+          ],
+          "policy": "battleline",
+          "lock": "unlocked"
+        },
+        "4": {
+          "allowed": [
+            "screen",
+            "gunship"
+          ],
+          "plan": [
+            "gunship"
+          ],
+          "policy": "battleline",
+          "lock": "unlocked"
+        },
+        "5": {
+          "allowed": [
+            "screen"
+          ],
+          "plan": [
+            "screen"
+          ],
+          "policy": "strike_wing",
+          "lock": "unlocked"
+        },
+        "6": {
+          "allowed": [],
+          "plan": [
+            "other"
+          ],
+          "policy": "phalanx",
+          "lock": "unlocked"
+        },
+        "7": {
+          "allowed": [],
+          "plan": [
+            "other"
+          ],
+          "policy": "ambush",
+          "lock": "unlocked"
+        }
+      },
+      "180": {
+        "1": {
+          "allowed": [
+            "screen",
+            "gunship"
+          ],
+          "plan": [
+            "gunship"
+          ],
+          "policy": "battleline",
+          "lock": "unlocked"
+        },
+        "2": {
+          "allowed": [
+            "screen",
+            "gunship"
+          ],
+          "plan": [
+            "gunship",
+            "screen"
+          ],
+          "policy": "battleline",
+          "lock": "unlocked"
+        },
+        "3": {
+          "allowed": [
+            "screen",
+            "gunship"
+          ],
+          "plan": [
+            "gunship"
+          ],
+          "policy": "battleline",
+          "lock": "unlocked"
+        },
+        "4": {
+          "allowed": [
+            "screen",
+            "gunship"
+          ],
+          "plan": [
+            "gunship"
+          ],
+          "policy": "battleline",
+          "lock": "unlocked"
+        },
+        "5": {
+          "allowed": [
+            "screen"
+          ],
+          "plan": [
+            "screen"
+          ],
+          "policy": "strike_wing",
+          "lock": "unlocked"
+        },
+        "6": {
+          "allowed": [],
+          "plan": [
+            "other"
+          ],
+          "policy": "phalanx",
+          "lock": "unlocked"
+        },
+        "7": {
+          "allowed": [],
+          "plan": [
+            "other"
+          ],
+          "policy": "ambush",
+          "lock": "unlocked"
+        }
+      },
+      "360": {
+        "1": {
+          "allowed": [
+            "screen",
+            "gunship"
+          ],
+          "plan": [
+            "gunship"
+          ],
+          "policy": "battleline",
+          "lock": "unlocked"
+        },
+        "2": {
+          "allowed": [
+            "screen",
+            "gunship"
+          ],
+          "plan": [
+            "gunship",
+            "screen"
+          ],
+          "policy": "battleline",
+          "lock": "unlocked"
+        },
+        "3": {
+          "allowed": [
+            "screen",
+            "gunship"
+          ],
+          "plan": [
+            "gunship"
+          ],
+          "policy": "battleline",
+          "lock": "unlocked"
+        },
+        "4": {
+          "allowed": [
+            "screen",
+            "gunship"
+          ],
+          "plan": [
+            "gunship"
+          ],
+          "policy": "battleline",
+          "lock": "unlocked"
+        },
+        "5": {
+          "allowed": [
+            "screen"
+          ],
+          "plan": [
+            "screen"
+          ],
+          "policy": "strike_wing",
+          "lock": "unlocked"
+        },
+        "6": {
+          "allowed": [],
+          "plan": [
+            "other"
+          ],
+          "policy": "phalanx",
+          "lock": "unlocked"
+        },
+        "7": {
+          "allowed": [],
+          "plan": [
+            "other"
+          ],
+          "policy": "ambush",
+          "lock": "unlocked"
+        }
+      },
+      "540": {
+        "1": {
+          "allowed": [
+            "screen",
+            "gunship"
+          ],
+          "plan": [
+            "gunship"
+          ],
+          "policy": "battleline",
+          "lock": "unlocked"
+        },
+        "2": {
+          "allowed": [
+            "screen",
+            "gunship"
+          ],
+          "plan": [
+            "gunship",
+            "screen"
+          ],
+          "policy": "battleline",
+          "lock": "unlocked"
+        },
+        "3": {
+          "allowed": [
+            "screen",
+            "gunship"
+          ],
+          "plan": [
+            "gunship"
+          ],
+          "policy": "battleline",
+          "lock": "unlocked"
+        },
+        "4": {
+          "allowed": [
+            "screen",
+            "gunship"
+          ],
+          "plan": [
+            "gunship"
+          ],
+          "policy": "battleline",
+          "lock": "unlocked"
+        },
+        "5": {
+          "allowed": [
+            "screen"
+          ],
+          "plan": [
+            "screen"
+          ],
+          "policy": "strike_wing",
+          "lock": "unlocked"
+        },
+        "6": {
+          "allowed": [],
+          "plan": [
+            "other"
+          ],
+          "policy": "phalanx",
+          "lock": "unlocked"
+        },
+        "7": {
+          "allowed": [],
+          "plan": [
+            "other"
+          ],
+          "policy": "ambush",
+          "lock": "unlocked"
+        }
+      },
+      "720": {
+        "1": {
+          "allowed": [
+            "screen",
+            "gunship"
+          ],
+          "plan": [
+            "gunship"
+          ],
+          "policy": "battleline",
+          "lock": "unlocked"
+        },
+        "2": {
+          "allowed": [
+            "screen",
+            "gunship"
+          ],
+          "plan": [
+            "gunship",
+            "screen"
+          ],
+          "policy": "battleline",
+          "lock": "unlocked"
+        },
+        "3": {
+          "allowed": [
+            "screen",
+            "gunship"
+          ],
+          "plan": [
+            "gunship"
+          ],
+          "policy": "battleline",
+          "lock": "unlocked"
+        },
+        "4": {
+          "allowed": [
+            "screen",
+            "gunship"
+          ],
+          "plan": [
+            "gunship"
+          ],
+          "policy": "battleline",
+          "lock": "unlocked"
+        },
+        "5": {
+          "allowed": [
+            "screen"
+          ],
+          "plan": [
+            "screen"
+          ],
+          "policy": "strike_wing",
+          "lock": "unlocked"
+        },
+        "6": {
+          "allowed": [],
+          "plan": [
+            "other"
+          ],
+          "policy": "phalanx",
+          "lock": "unlocked"
+        },
+        "7": {
+          "allowed": [],
+          "plan": [
+            "other"
+          ],
+          "policy": "ambush",
+          "lock": "unlocked"
+        }
+      }
+    },
+    "builds": [
+      [
+        85,
+        3,
+        "gunship",
+        "unobserved"
+      ],
+      [
+        90,
+        5,
+        "screen",
+        "found"
+      ],
+      [
+        90,
+        6,
+        "other",
+        "unobserved"
+      ],
+      [
+        90,
+        7,
+        "other",
+        "unobserved"
+      ],
+      [
+        109,
+        4,
+        "gunship",
+        "unobserved"
+      ],
+      [
+        113,
+        1,
+        "gunship",
+        "unobserved"
+      ],
+      [
+        151,
+        2,
+        "gunship",
+        "unobserved"
+      ],
+      [
+        169,
+        4,
+        "gunship",
+        "unobserved"
+      ],
+      [
+        173,
+        1,
+        "gunship",
+        "unobserved"
+      ],
+      [
+        233,
+        1,
+        "gunship",
+        "unobserved"
+      ],
+      [
+        353,
+        1,
+        "gunship",
+        "unobserved"
+      ],
+      [
+        413,
+        1,
+        "gunship",
+        "unobserved"
+      ],
+      [
+        451,
+        2,
+        "gunship",
+        "unobserved"
+      ],
+      [
+        473,
+        1,
+        "gunship",
+        "unobserved"
+      ],
+      [
+        661,
+        2,
+        "gunship",
+        "unobserved"
+      ]
+    ],
+    "diagnostics": [
+      [
+        6,
+        1,
+        "resetting"
+      ],
+      [
+        6,
+        4,
+        "resetting"
+      ],
+      [
+        30,
+        1,
+        "resetting"
+      ],
+      [
+        30,
+        4,
+        "resetting"
+      ],
+      [
+        90,
+        1,
+        "resetting"
+      ],
+      [
+        90,
+        4,
+        "resetting"
+      ],
+      [
+        107,
+        1,
+        "simulate 4"
+      ],
+      [
+        107,
+        1,
+        "qualified"
+      ],
+      [
+        107,
+        1,
+        "identifiable"
+      ],
+      [
+        109,
+        1,
+        "simulate 4"
+      ],
+      [
+        109,
+        1,
+        "qualified"
+      ],
+      [
+        109,
+        1,
+        "identifiable"
+      ],
+      [
+        127,
+        1,
+        "later 4"
+      ],
+      [
+        150,
+        1,
+        "preflight 4"
+      ],
+      [
+        150,
+        1,
+        "ok owner"
+      ],
+      [
+        150,
+        1,
+        "ok war"
+      ],
+      [
+        150,
+        1,
+        "ok gap"
+      ],
+      [
+        150,
+        1,
+        "ok means"
+      ],
+      [
+        150,
+        1,
+        "ok combat"
+      ],
+      [
+        150,
+        1,
+        "ok intel"
+      ],
+      [
+        150,
+        1,
+        "ok yard"
+      ],
+      [
+        150,
+        1,
+        "ok stock"
+      ],
+      [
+        150,
+        1,
+        "ok energy"
+      ],
+      [
+        150,
+        1,
+        "ok alloys"
+      ],
+      [
+        150,
+        1,
+        "ok capacity"
+      ]
+    ],
+    "signals": [
+      [
+        107,
+        "first"
+      ]
+    ]
+  }
+}
