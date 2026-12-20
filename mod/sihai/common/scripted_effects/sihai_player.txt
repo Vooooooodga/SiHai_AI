@@ -61,7 +61,7 @@ sh_route28_send = {
         if = {
             limit = {
                 has_commercial_pact = prev
-                NOT = { AND = { has_country_flag = sh_bill_lab has_research_agreement = prev } }
+                NOT = { sh_pass37_prefer_lab = { PEER = prev } }
             }
             set_timed_country_flag = { flag = sh_access_trade days = 295 }
             log = "SIHAI ACCORD commercial offer"

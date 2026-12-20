@@ -47,6 +47,7 @@ sh_request_access = {
                 factor = 1.55
                 root = {
                     OR = {
+                        sh_pass37_interest = { PEER = prev }
                         AND = { has_country_flag = sh_aim31_lab has_research_agreement = prev }
                         AND = { has_valid_civic = civic_merchant_guilds has_commercial_pact = prev }
                         AND = { has_country_flag = sh_aim31_edge has_defensive_pact = prev }

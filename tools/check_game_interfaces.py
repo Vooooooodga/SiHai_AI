@@ -1047,6 +1047,15 @@ def check_reports(base, local, events, links, ids, docs):
     pieces(triggers['sh_aim31_national'],'has_ai_expansion_plan = no','ai_colonize_plans < 1','is_fanatic_xenophobe = no')
     for key,peer in [('sh_access_candidate','prev'),('sh_player28_invite','from')]:
         pieces(triggers[key],'sh_aim31_risk = { PEER = '+peer+' }')
+        pieces(triggers[key],'sh_pass37_consent = { PEER = '+peer+' }')
+    for k in ['security','trade','science','interest','consent','prefer_lab']:
+        rule=triggers['sh_pass37_'+k]
+        expect(not re.search(r'\b(from|prev|root|any_relation)\b|@|\$PEER\$ =',rule),'Check peer access in '+k)
+    pieces(triggers['sh_pass37_consent'],'has_defensive_pact = $PEER$', 'has_non_aggression_pact = $PEER$')
+    pieces(effects['sh_route28_send'],'sh_pass37_prefer_lab = { PEER = prev }')
+    pieces(bodies[302],'factor = 1.15 OR = { sh_assured = { PEER = from } sh_rep28_reliable = { PEER = from } }','sh_pass37_interest = { PEER = from }')
+    expect(bodies[144].count('factor = 0 NOT = { sh_pass37_consent = { PEER = from } }')==2,'Check both kinds of access promise')
+    pieces(triggers['sh_protocol_open'],'sh_pass37_security = no','sh_protocol_free = yes','sh_pass37_science = yes')
     for text in (effects['sh_gate_decide'],bodies[144]):
         expect('sh_helped@from' not in text and 'factor = 1.15 OR = { from =' in text, 'Stacked courtesy bonus')
     expect('sh_two_prompt@from' not in triggers['sh_uses_one_way_route'], 'Correspondence vetoes self-interest')

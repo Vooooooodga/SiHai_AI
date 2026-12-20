@@ -6,7 +6,7 @@
 
 **[30 秒看懂原版和四海的区别](CHANGES_FOR_PLAYERS.md)**　·　包含各版本差别、未修改的内容和实测范围。
 
-**正在玩 0.26.0 的朋友请继续使用原播放集，暂缓升级。** [0.28.36 实测](research/INTEGRATION-02836.zh.md)记录了思潮、国民理念和权力制度与各国实际选择的关系。[文明差异和开发顺序](research/CIVILIZATIONS.zh.md)
+**正在玩 0.26.0 的朋友请继续使用原播放集，暂缓升级。** [0.28.37 实测](research/INTEGRATION-02837.zh.md)记录了 200 星新局的选择。新版通行规则尚未自然触发。[文明差异和开发顺序](research/CIVILIZATIONS.zh.md)
 
 ## 这个 Mod 改了什么？
 
