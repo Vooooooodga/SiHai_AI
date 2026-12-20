@@ -4,30 +4,30 @@ sh_collective_sites = {
         limit = { has_country_flag = sh_watch_power sh_tight_energy = yes resource_income_compare = { resource = energy value < 0 } }
         if = {
             limit = { is_wilderness_empire = yes }
-            sh_inspect_industry = { WATCH = sh_watch_power NEED = sh_tight_energy RESOURCE = energy DISTRICT = district_photosynthesis_fields FIT = sh_local_energy }
+            sh_inspect_industry = { WATCH = sh_watch_power NEED = sh_tight_energy RESOURCE = energy JOB = technician_drone DISTRICT = district_photosynthesis_fields FIT = sh_local_energy }
         }
         else = {
-            sh_inspect_industry = { WATCH = sh_watch_power NEED = sh_tight_energy RESOURCE = energy DISTRICT = district_generator FIT = sh_local_energy }
+            sh_inspect_industry = { WATCH = sh_watch_power NEED = sh_tight_energy RESOURCE = energy JOB = technician_drone DISTRICT = district_generator FIT = sh_local_energy }
         }
     }
     if = {
         limit = { has_country_flag = sh_watch_ore sh_tight_minerals = yes resource_income_compare = { resource = minerals value < 0 } }
         if = {
             limit = { is_wilderness_empire = yes }
-            sh_inspect_industry = { WATCH = sh_watch_ore NEED = sh_tight_minerals RESOURCE = minerals DISTRICT = district_hollow_mountains FIT = sh_local_ore }
+            sh_inspect_industry = { WATCH = sh_watch_ore NEED = sh_tight_minerals RESOURCE = minerals JOB = mining_drone DISTRICT = district_hollow_mountains FIT = sh_local_ore }
         }
         else = {
-            sh_inspect_industry = { WATCH = sh_watch_ore NEED = sh_tight_minerals RESOURCE = minerals DISTRICT = district_mining FIT = sh_local_ore }
+            sh_inspect_industry = { WATCH = sh_watch_ore NEED = sh_tight_minerals RESOURCE = minerals JOB = mining_drone DISTRICT = district_mining FIT = sh_local_ore }
         }
     }
     if = {
         limit = { has_country_flag = sh_watch_food sh_tight_food = yes resource_income_compare = { resource = food value < 0 } }
         if = {
             limit = { is_wilderness_empire = yes }
-            sh_inspect_industry = { WATCH = sh_watch_food NEED = sh_tight_food RESOURCE = food DISTRICT = district_orchard_forests FIT = sh_local_food }
+            sh_inspect_industry = { WATCH = sh_watch_food NEED = sh_tight_food RESOURCE = food JOB = agri_drone DISTRICT = district_orchard_forests FIT = sh_local_food }
         }
         else = {
-            sh_inspect_industry = { WATCH = sh_watch_food NEED = sh_tight_food RESOURCE = food DISTRICT = district_farming FIT = sh_local_food }
+            sh_inspect_industry = { WATCH = sh_watch_food NEED = sh_tight_food RESOURCE = food JOB = agri_drone DISTRICT = district_farming FIT = sh_local_food }
         }
     }
 }

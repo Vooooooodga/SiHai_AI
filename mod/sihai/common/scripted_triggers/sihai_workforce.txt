@@ -59,6 +59,20 @@ sh_artisan_people = {
 sh_foundry_people = {
     sh_industry_people = { JOB = foundry }
 }
+# Colony. Commodity tags can include unrelated professions. Check the
+# job that would actually benefit from this change of designation.
+sh_crew31_work = {
+    num_assigned_jobs = { job = $JOB$ value >= 50 }
+    NOT = { has_forbidden_jobs = $JOB$ }
+}
+# Switching away from an ordinary city loses its trader workforce bonus.
+# Trade-tagged support roles alone do not establish a commercial centre.
+sh_crew31_city = {
+    has_designation = col_city
+    NOT = { has_any_trade_zone = yes }
+    num_assigned_jobs = { job = trader value < 50 }
+}
+
 # Planet. Check one base artisan's inputs before modifiers. On wet Angler
 # worlds the pearl-diver adjustment stacks with catalytic processing.
 sh_artisan_inputs = {
@@ -96,18 +110,40 @@ sh_artisan_inputs = {
 # but prefer expansion where compatible pops already live.
 sh_processing_site = {
     sh_changeable_world = yes
+    has_current_purge = no
+    NOT = { has_carrier_flag = arcology_project_construction }
     NOT = { uses_district_set = hive_world }
     OR = { has_designation = col_city has_designation = col_industrial }
     OR = { has_any_industrial_zone = yes has_any_research_zone = yes }
 }
 sh_factory_site = {
     sh_processing_site = yes
+    sh_crew31_work = { JOB = artisan }
+    NOT = { has_carrier_flag = has_produce_requisitorium }
+    OR = {
+        sh_crew31_city = yes
+        AND = {
+            has_designation = col_industrial
+            num_assigned_jobs = { job = artisan value >= 100 }
+            num_assigned_jobs = { job = foundry value < 50 }
+        }
+    }
     OR = { has_any_factory_zone = yes has_mixed_industrial_zone = yes }
     total_workforce_with_job_tag = { tags = { consumer_goods } value > 0 }
     sh_artisan_inputs = { RESERVE = 550 }
 }
 sh_forge_site = {
     sh_processing_site = yes
+    sh_crew31_work = { JOB = foundry }
+    NOT = { has_carrier_flag = has_material_requisitorium }
+    OR = {
+        sh_crew31_city = yes
+        AND = {
+            has_designation = col_industrial
+            num_assigned_jobs = { job = foundry value >= 100 }
+            num_assigned_jobs = { job = artisan value < 50 }
+        }
+    }
     OR = { has_any_foundry_zone = yes has_mixed_industrial_zone = yes }
     total_workforce_with_job_tag = { tags = { alloys } value > 0 }
 }
@@ -123,7 +159,7 @@ sh_processing_country = {
     is_gestalt = no
     country_uses_consumer_goods = yes
     has_resource = { type = energy amount > 450 }
-    has_monthly_income = { resource = energy value > 2 }
+    resource_income_compare = { resource = energy value > 2 }
     NOR = {
         has_country_flag = sh_local_lock
         has_country_flag = sh_ground_alert
@@ -143,7 +179,7 @@ sh_factory_ready = {
     # Retain the construction reserve even when artisans eat food.
     has_resource = { type = minerals amount > 550 }
     has_resource = { type = alloys amount > 350 }
-    has_monthly_income = { resource = alloys value > 3 }
+    resource_income_compare = { resource = alloys value > 3 }
     any_owned_colony = { exists = planet planet = { sh_factory_site = yes } }
 }
 sh_metals_safe = {
@@ -151,23 +187,23 @@ sh_metals_safe = {
         AND = {
             is_catalytic_empire = yes
             has_resource = { type = food amount > 850 }
-            has_monthly_income = { resource = food value > 12 }
+            resource_income_compare = { resource = food value > 12 }
         }
         AND = {
             is_catalytic_empire = no
             has_resource = { type = minerals amount > 850 }
-            has_monthly_income = { resource = minerals value > 12 }
+            resource_income_compare = { resource = minerals value > 12 }
         }
     }
 }
-sh_forge_ready = {
-    sh_processing_country = yes
+# Both callers separately check civilian policy authority.
+sh_steel31_need = {
     country_uses_bio_ships = no
     has_resource = { type = consumer_goods amount > 450 }
-    has_monthly_income = { resource = consumer_goods value > 4 }
+    resource_income_compare = { resource = consumer_goods value > 4 }
     sh_metals_safe = yes
     has_resource = { type = alloys amount < 700 }
-    has_monthly_income = { resource = alloys value < 15 }
+    resource_income_compare = { resource = alloys value < 15 }
     OR = {
         has_country_flag = sh_home_breached
         has_country_flag = sh_recent_defeat
@@ -175,6 +211,10 @@ sh_forge_ready = {
         has_country_flag = sh_outlook_bad
         AND = { has_country_flag = sh_guard used_naval_capacity_percent < 0.8 }
     }
+}
+sh_forge_ready = {
+    sh_processing_country = yes
+    sh_steel31_need = yes
     any_owned_colony = { exists = planet planet = { sh_forge_site = yes } }
 }
 sh_research_site_ready = {
@@ -183,12 +223,13 @@ sh_research_site_ready = {
     has_country_flag = sh_bill_lab
     sh_bill_safe = yes
     has_resource = { type = consumer_goods amount > 450 }
-    has_monthly_income = { resource = consumer_goods value > 5 }
+    resource_income_compare = { resource = consumer_goods value > 5 }
     has_resource = { type = alloys amount > 250 }
     any_owned_colony = { exists = planet planet = { sh_science_site = yes } }
 }
 sh_world_program = {
     OR = {
+        sh_staff31_steel = yes
         sh_forge_ready = yes
         sh_research_site_ready = yes
     }

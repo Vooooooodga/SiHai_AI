@@ -65,19 +65,19 @@ country_event = {
             30 = {
                 modifier = { factor = 0 NOT = { sh_mat_candidate = { GOOD = volatile_motes } } }
                 modifier = { factor = 3 has_resource = { type = volatile_motes amount < 15 } }
-                modifier = { factor = 2 has_monthly_income = { resource = volatile_motes value < -3 } }
+                modifier = { factor = 2 resource_income_compare = { resource = volatile_motes value < -3 } }
                 sh_mat_commit = { GOOD = volatile_motes }
             }
             30 = {
                 modifier = { factor = 0 NOT = { sh_mat_candidate = { GOOD = exotic_gases } } }
                 modifier = { factor = 3 has_resource = { type = exotic_gases amount < 15 } }
-                modifier = { factor = 2 has_monthly_income = { resource = exotic_gases value < -3 } }
+                modifier = { factor = 2 resource_income_compare = { resource = exotic_gases value < -3 } }
                 sh_mat_commit = { GOOD = exotic_gases }
             }
             30 = {
                 modifier = { factor = 0 NOT = { sh_mat_candidate = { GOOD = rare_crystals } } }
                 modifier = { factor = 3 has_resource = { type = rare_crystals amount < 15 } }
-                modifier = { factor = 2 has_monthly_income = { resource = rare_crystals value < -3 } }
+                modifier = { factor = 2 resource_income_compare = { resource = rare_crystals value < -3 } }
                 sh_mat_commit = { GOOD = rare_crystals }
             }
             8 = { }

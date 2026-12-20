@@ -10,17 +10,32 @@ sh_staff28_try = {
             modifier = { factor = 2 planet = { free_jobs_of_type = { job = $JOB$ include_deprioritized_jobs = no value >= 100 } } }
         }
         planet = {
-            sh_staff28_evaluate = { JOB = $JOB$ }
-            if = {
-                limit = { is_variable_set = sh_staff28_before }
-                if = {
-                    limit = { num_assigned_jobs = { job = $JOB$ value > sh_staff28_before } }
-                    root = { set_timed_country_flag = { flag = sh_local_lock days = 730 } }
-                }
-                else = { set_timed_planet_flag = { flag = sh_staff28_wait@root days = 1440 } }
-                clear_variable = sh_staff28_before
-            }
+            sh_staff31_apply = { JOB = $JOB$ }
         }
+    }
+}
+# Industrial vacancies have planet-specific input and holding guards.
+sh_staff31_industry = {
+    random_owned_colony = {
+        limit = { exists = planet planet = { $SITE$ = yes } }
+        weights = {
+            base = 1
+            modifier = { factor = 2 planet = { free_jobs_of_type = { job = $JOB$ include_deprioritized_jobs = no value >= 100 } } }
+            modifier = { factor = 1.35 planet = { has_designation = $TYPE$ } }
+        }
+        planet = { sh_staff31_apply = { JOB = $JOB$ } }
+    }
+}
+sh_staff31_apply = {
+    sh_staff28_evaluate = { JOB = $JOB$ }
+    if = {
+        limit = { is_variable_set = sh_staff28_before }
+        if = {
+            limit = { num_assigned_jobs = { job = $JOB$ value > sh_staff28_before } }
+            root = { set_timed_country_flag = { flag = sh_local_lock days = 730 } }
+        }
+        else = { set_timed_planet_flag = { flag = sh_staff28_wait@root days = 1440 } }
+        clear_variable = sh_staff28_before
     }
 }
 # One native job review, always on the verified colony itself. Use its
@@ -80,12 +95,12 @@ sh_staff28_civil = {
             has_country_flag = sh_watch_goods
             sh_tight_consumer_goods = yes
             resource_income_compare = { resource = consumer_goods value < 0 }
-            has_resource = { type = minerals amount > 450 }
-            resource_income_compare = { resource = minerals value >= 8 }
+            country_uses_consumer_goods = yes
+            sh_goods29_local = yes
             sh_tight_energy = no
             sh_tight_food = no
         }
-        sh_staff28_try = { JOB = artisan MIN = 50 }
+        sh_staff31_industry = { SITE = sh_staff31_artisan JOB = artisan TYPE = col_factory }
     }
 }
 

@@ -151,6 +151,8 @@ sh_surplus = {
 }
 # Explicit choice with the vanilla policy tradeoff and cooldown. ROOT supplier, THIS consumer.
 sh_cooperate = {
+    sh_aim31_national = yes
+    OR = { has_commercial_pact = root has_defensive_pact = root }
     sh_executive_room = yes
     sh_update_channel = yes
     sh_runway_short = no
@@ -199,11 +201,6 @@ sh_cooperate = {
     is_unfriendly = no
     NOT = { has_country_flag = sh_commit }
     NOT = { opinion = { who = root value < -25 } }
-    OR = {
-        sh_early = no
-        has_country_flag = sh_helped@root
-        has_ai_expansion_plan = no
-    }
     # Consider repeated timely communication without assuming independent sources.
     OR = {
         sh_late = no

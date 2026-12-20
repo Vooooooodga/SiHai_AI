@@ -998,6 +998,27 @@ def check_reports(base, local, events, links, ids, docs):
         pieces(effects[k],'sh_bond28_wary = { PEER = prev }')
     for k,peer in [('sh_access_candidate','prev'),('sh_player28_invite','from')]:
         pieces(triggers[k],'NOT = { sh_bond28_wary = { PEER = '+peer+' } }')
+    # Own priorities cannot be selected by a foreign reply. The same
+    # national-interest filter applies to all cooperative stance changes.
+    own=effects['sh_aim31_choose']
+    expect(not re.search(r'\b(?:from|prev|root|any_relation)\b|@',own), 'Peer data in priority roll')
+    expect(own.count('days = 900')==4 and 'sh_temper31_init = yes' in own, 'Priority duration')
+    pieces(effects['sh_temper31_init'],'NOT = { has_country_flag = sh_temper31_set }',
+           'set_country_flag = sh_temper31_set')
+    for key in ['edge','home','exchange','lab']:
+        pieces(effects['sh_propose'],'has_country_flag = sh_aim31_'+key)
+        pieces(effects['sh_aim31_clear'],'remove_country_flag = sh_aim31_'+key)
+    pieces(bodies[125],'sh_aim31_choose = yes','sh_propose = yes')
+    pieces(triggers['sh_cooperate'],'sh_aim31_national = yes','has_commercial_pact = root has_defensive_pact = root')
+    pieces(triggers['sh_joint_permitted'],'sh_aim31_national = yes')
+    pieces(triggers['sh_aim31_national'],'has_ai_expansion_plan = no','ai_colonize_plans < 1','is_fanatic_xenophobe = no')
+    for key,peer in [('sh_access_candidate','prev'),('sh_player28_invite','from')]:
+        pieces(triggers[key],'sh_aim31_risk = { PEER = '+peer+' }')
+    for text in (effects['sh_gate_decide'],bodies[144]):
+        expect('sh_helped@from' not in text and 'factor = 1.15 OR = { from =' in text, 'Stacked courtesy bonus')
+    expect('sh_two_prompt@from' not in triggers['sh_uses_one_way_route'], 'Correspondence vetoes self-interest')
+    for name in set(re.findall(r'has_ai_personality = (\w+)',own)):
+        expect(name in set(HEADER.findall(folder(base/'personalities'))),'Unknown personality '+name)
     pieces(triggers['sh_envoy28_same'],'sh_envoy28_bond@from sh_envoy28_bond_reason = { PEER = from }')
     pieces(triggers['sh_envoy28_peer'],'sh_envoy28_bond_reason = { PEER = prev }','has_truce = prev')
     pieces(effects['sh_forget_stakes'],'sh_bond28_forget =','remove_country_flag = sh_envoy28_bond@$PEER$')
@@ -1492,8 +1513,11 @@ def check_extraction(base, local, docs):
     require(mine['sh_ore28_empty'],'is_capital = yes has_designation = col_capital',
             'is_capital = no has_designation = col_city','is_capital = no has_designation = col_mining',
             'num_districts = { type = district_mining value < 1 }','num_assigned_jobs = { job = miner value < 1 }',
-            'total_workforce_with_job_tag = { tags = { minerals } value < 1 }','has_current_purge = no')
-    for v in ['sh_dev_districts','sh_ore28_miners','sh_dev_jobs_before']:
+            'has_current_purge = no')
+    expect('tags = { minerals }' not in compact(mine['sh_ore28_empty']), 'Other mineral tags are not miners')
+    require(mine['sh_ore28_zero'],'is_variable_set = sh_dev_jobs_before',
+            'check_variable = { which = sh_dev_jobs_before value >= 0 }')
+    for v in ['sh_dev_districts','sh_ore28_miners']:
         require(mine['sh_ore28_zero'],'is_variable_set = '+v, 'check_variable = { which = '+v+' value = 0 }')
     require(read(local.parent/'events'/'sihai_extraction.txt'),'sh_ore28_zero = yes sh_ore28_empty = yes')
     require(action['sh_ore28_reconsider'],'has_carrier_flag = sh_ore28_switched@from')
@@ -1534,7 +1558,12 @@ def check_extraction(base, local, docs):
     jobs=set(HEADER.findall(folder(base/'pop_jobs')))
     sources=TEXT.sub(' ',folder(area)+'\n'+folder(evt))
     calls=re.findall(r'\bsh_staff28_try\s*=\s*\{\s*JOB\s*=\s*(\w+)\s+MIN\s*=\s*(\d+)\s*\}',sources)
-    expected={'miner':'1','technician':'50','farmer':'50','artisan':'50'}
+    expected={'miner':'1','technician':'50','farmer':'50'}
+    for job,designation in [('artisan','col_factory'),('foundry','col_foundry')]:
+        expect(job in jobs, 'Unknown industrial job '+job)
+        require(sources, 'sh_staff31_industry = { SITE = sh_staff31_'+job+' JOB = '+job+' TYPE = '+designation+' }')
+        require(read(path/'sihai_employment.txt'), 'sh_staff28_site = { JOB = '+job+' MIN = 50 }')
+    require(employ['sh_staff31_industry'],'$SITE$ = yes','sh_staff31_apply = { JOB = $JOB$ }')
     expect(sorted(calls)==sorted(list(expected.items())+[('miner','50')]*2) and set(expected)<=jobs,
            'Review vacancy thresholds and stock job names')
     expect(len(re.findall(r'\bcheck_planet_employment\s*=',sources))==1
@@ -1559,7 +1588,9 @@ def check_extraction(base, local, docs):
             'sh_free = yes','sh_ore28_urban = yes','sh_ore28_capital = yes')
     job=compact(employ['sh_staff28_try'])
     ordered(job,'random_owned_colony','planet = { sh_staff28_site = { JOB = $JOB$ MIN = $MIN$ } }',
-            'factor = 0.25','sh_staff28_evaluate = { JOB = $JOB$ }',
+            'factor = 0.25','sh_staff31_apply = { JOB = $JOB$ }')
+    job=compact(employ['sh_staff31_apply'])
+    ordered(job,'sh_staff28_evaluate = { JOB = $JOB$ }',
             'limit = { is_variable_set = sh_staff28_before }','value > sh_staff28_before',
             'flag = sh_local_lock days = 730','flag = sh_staff28_wait@root days = 1440',
             'clear_variable = sh_staff28_before')

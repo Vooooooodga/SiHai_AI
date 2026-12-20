@@ -88,9 +88,10 @@ sh_access_candidate = {
             AND = {
                 is_difficulty > 3
                 NOT = { sh_bond28_wary = { PEER = prev } }
+                sh_aim31_risk = { PEER = prev }
                 OR = {
-                    has_country_flag = sh_followed@prev
-                    has_country_flag = sh_helped@prev
+                    has_defensive_pact = prev
+                    has_non_aggression_pact = prev
                     has_country_flag = sh_mutual@prev
                     has_country_flag = sh_access_both@prev
                     AND = { has_research_agreement = prev has_commercial_pact = prev }
@@ -222,6 +223,7 @@ sh_open_science_peer = {
 }
 
 sh_joint_permitted = {
+    sh_aim31_national = yes
     OR = { has_country_flag = sh_bill_lab has_country_flag = sh_bill_pact }
     has_policy_flag = diplo_stance_expansionist
     has_ai_expansion_plan = no
@@ -326,6 +328,43 @@ sh_access_sighting = {
                 has_country_flag = sh_access_to@prev
                 NOT = { has_closed_borders = prev }
                 NOR = { is_hostile = prev has_rival = prev is_at_war_with = prev }
+            }
+        }
+    }
+}
+
+# National diplomacy is more consequential than one bilateral transaction.
+sh_aim31_national = {
+    has_ai_expansion_plan = no
+    ai_colonize_plans < 1
+    is_fanatic_xenophobe = no
+    NOR = {
+        has_country_flag = sh_aim31_home
+        has_country_flag = sh_aim31_edge
+        has_country_flag = sh_bill_claim
+        has_ai_personality = xenophobic_isolationists
+        has_ascension_perk = ap_become_the_crisis
+    }
+    OR = {
+        has_country_flag = sh_aim31_exchange
+        AND = { has_country_flag = sh_aim31_lab has_country_flag = sh_bill_lab }
+        AND = { has_country_flag = sh_bill_pact has_federation = yes has_country_flag = sh_ally_fighting }
+    }
+    OR = {
+        NOR = { is_xenophobe = yes has_ai_personality_behaviour = subjugator has_country_flag = sh_temper31_careful }
+        AND = { has_federation = yes has_country_flag = sh_bill_pact }
+    }
+}
+# While undertaking sensitive expansion / turning inwards, require a
+# security guarantee before proactively offering access on closed borders.
+sh_aim31_risk = {
+    OR = {
+        has_defensive_pact = $PEER$
+        AND = {
+            NOT = { has_ai_personality = xenophobic_isolationists }
+            OR = {
+                NOR = { has_country_flag = sh_aim31_home has_country_flag = sh_aim31_edge has_ai_expansion_plan = yes }
+                AND = { has_non_aggression_pact = $PEER$ is_xenophobe = no }
             }
         }
     }

@@ -43,6 +43,7 @@ sh_ore28_urban = {
     has_current_purge = no
     num_districts = { type = district_mining value >= 1 }
     num_assigned_jobs = { job = miner value >= 100 }
+    num_assigned_jobs = { job = trader value < 50 }
     # Count actual miners separately. Compare the two tags in workforce units.
     total_workforce_with_job_tag = { tags = { minerals } value >= 100 }
     NOR = {
@@ -232,7 +233,8 @@ sh_ore28_empty = {
     has_current_purge = no
     num_districts = { type = district_mining value < 1 }
     num_assigned_jobs = { job = miner value < 1 }
-    total_workforce_with_job_tag = { tags = { minerals } value < 1 }
+    # Other occupations may carry the mineral tag. The zero-district
+    # and zero-miner tests above identify a first mine independently.
     free_housing > 0
     NOT = { has_forbidden_jobs = miner }
 }
@@ -270,7 +272,7 @@ sh_ore28_zero = {
     is_variable_set = sh_dev_jobs_before
     check_variable = { which = sh_dev_districts value = 0 }
     check_variable = { which = sh_ore28_miners value = 0 }
-    check_variable = { which = sh_dev_jobs_before value = 0 }
+    check_variable = { which = sh_dev_jobs_before value >= 0 }
 }
 
 # ROOT planet, FROM observer. A switch without orders or one observed

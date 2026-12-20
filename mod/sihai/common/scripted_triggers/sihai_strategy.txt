@@ -71,11 +71,22 @@ sh_changeable_world = {
 }
 sh_local_capacity = {
     sh_general_world = yes
+    has_current_purge = no
+    NOT = { has_carrier_flag = arcology_project_construction }
+    sh_crew31_work = { JOB = $JOB$ }
     OR = {
         num_districts = { type = $DISTRICT$ value >= 2 }
         sh_first_district = { DISTRICT = $DISTRICT$ }
+        # Allow the one older, working district to matter even if this
+        # world has no room for another. Never grant a new district here.
+        AND = {
+            root = { sh_028_active = yes is_regular_empire = yes is_gestalt = no is_difficulty > 2 }
+            num_districts = { type = $DISTRICT$ value = 1 }
+            num_assigned_jobs = { job = $JOB$ value >= 100 }
+        }
     }
     total_workforce_with_job_tag = { tags = { $RESOURCE$ } value > 0 }
+    OR = { root = { is_gestalt = yes } sh_crew31_city = yes }
 }
 sh_shortage_again = {
     sh_civil_room = yes

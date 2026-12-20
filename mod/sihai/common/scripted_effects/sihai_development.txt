@@ -76,13 +76,106 @@ sh_dev_begin = {
     planet_event = { id = sihaiwater.232 days = 540 scopes = { from = root } }
     log = "SIHAI DEVELOPMENT $PRODUCT$ start"
 }
-# The intermediate check already read the designation and occupied jobs.
-sh_dev_midpoint = {
+# Employment is sampled immediately AFTER the confirmed switch.
+# The old workforce baseline, by contrast, precedes that switch.
+sh_crew31_start = {
+    export_trigger_value_to_variable = {
+        trigger = num_assigned_jobs
+        parameters = { job = $JOB$ }
+        variable = sh_crew31_before
+    }
+    set_timed_carrier_flag = { flag = sh_crew31_$JOB$ days = 570 }
+}
+# Planet, FROM its original owner. The monthly AI may reallocate jobs.
+# Never infer a hire from an increase in the tag's effective workforce.
+sh_crew31_count = {
     if = {
-        limit = { sh_dev_same = yes }
+        limit = {
+            NOT = { has_forbidden_jobs = $JOB$ }
+            has_current_purge = no
+            is_under_colonization = no
+            planet_devastation < 10
+        }
+        export_trigger_value_to_variable = {
+            trigger = num_assigned_jobs
+            parameters = { job = $JOB$ }
+            variable = sh_crew31_now
+        }
+    }
+}
+sh_crew31_update = {
+    if = { limit = { is_variable_set = sh_crew31_now } clear_variable = sh_crew31_now }
+    if = {
+        limit = { is_variable_set = sh_crew31_before }
+        if = {
+            limit = { has_carrier_flag = sh_crew31_technician from = { is_gestalt = no } }
+            sh_crew31_count = { JOB = technician }
+        }
+        else_if = {
+            limit = { has_carrier_flag = sh_crew31_farmer from = { is_gestalt = no } }
+            sh_crew31_count = { JOB = farmer }
+        }
+        else_if = {
+            limit = { has_carrier_flag = sh_crew31_miner from = { is_gestalt = no } }
+            sh_crew31_count = { JOB = miner }
+        }
+        else_if = {
+            limit = { has_carrier_flag = sh_crew31_technician_drone from = { is_gestalt = yes } }
+            sh_crew31_count = { JOB = technician_drone }
+        }
+        else_if = {
+            limit = { has_carrier_flag = sh_crew31_agri_drone from = { is_gestalt = yes } }
+            sh_crew31_count = { JOB = agri_drone }
+        }
+        else_if = {
+            limit = { has_carrier_flag = sh_crew31_mining_drone from = { is_gestalt = yes } }
+            sh_crew31_count = { JOB = mining_drone }
+        }
+        else_if = {
+            limit = { has_carrier_flag = sh_crew31_artisan from = { is_gestalt = no } }
+            sh_crew31_count = { JOB = artisan }
+        }
+        else_if = {
+            limit = { has_carrier_flag = sh_crew31_foundry from = { is_gestalt = no } }
+            sh_crew31_count = { JOB = foundry }
+        }
+    }
+}
+# The intermediate check already matched the designation and job tag.
+# Require the specific role too, except for a multi-field science site.
+sh_dev_midpoint = {
+    sh_crew31_update = yes
+    if = {
+        limit = {
+            sh_dev_same = yes
+            OR = {
+                has_carrier_flag = sh_eval_col_research
+                AND = {
+                    is_variable_set = sh_crew31_now
+                    check_variable = { which = sh_crew31_now value > 0 }
+                }
+            }
+        }
         set_timed_carrier_flag = { flag = sh_dev_mid@from days = 380 }
+        if = {
+            limit = {
+                OR = {
+                    NOR = { has_carrier_flag = sh_eval_col_factory has_carrier_flag = sh_eval_col_foundry }
+                    AND = {
+                        has_carrier_flag = sh_eval_col_factory
+                        NOT = { has_carrier_flag = has_produce_requisitorium }
+                        sh_artisan_inputs = { RESERVE = 250 }
+                    }
+                    AND = {
+                        has_carrier_flag = sh_eval_col_foundry
+                        NOT = { has_carrier_flag = has_material_requisitorium }
+                        from = { sh_metals_safe = yes }
+                    }
+                }
+            }
+            from = { set_timed_country_flag = { flag = sh_dev_grant days = 150 } }
+        }
         from = {
-            set_timed_country_flag = { flag = sh_dev_grant days = 150 }
             if = {
                 limit = { sh_dev_funding = yes }
                 log = "SIHAI DEVELOPMENT planet budget eligible \\[This.GetName] / \\[Root.GetName]"
@@ -93,6 +186,7 @@ sh_dev_midpoint = {
 # Planet ROOT. Compare the same tag with its pre-change value. Report the
 # national account separately, since unrelated events can change the balance.
 sh_dev_compare = {
+    sh_crew31_update = yes
     export_trigger_value_to_variable = {
         trigger = total_workforce_with_job_tag
         parameters = { tags = { $PRODUCT$ } }
@@ -141,6 +235,18 @@ sh_dev_compare = {
                 log = "SIHAI EXTRACTION insufficient local evidence, prior lesson retained"
             }
             else_if = {
+                limit = {
+                    root = {
+                        NOR = {
+                            has_carrier_flag = sh_ore28_review@from
+                            has_carrier_flag = sh_eval_col_research
+                            AND = { is_variable_set = sh_crew31_before is_variable_set = sh_crew31_now }
+                        }
+                    }
+                }
+                log = "SIHAI DEVELOPMENT employment missing, prior lesson retained"
+            }
+            else_if = {
                 limit = { is_difficulty > 2 }
                 # One short-lived lesson per product. Mixed evidence is neutral.
                 remove_country_flag = sh_gain_$PRODUCT$
@@ -149,11 +255,19 @@ sh_dev_compare = {
                     limit = {
                         root = {
                             check_variable = { which = sh_dev_jobs_after value > sh_dev_jobs_before }
-                            # Mining designation bonuses alone can raise workforce.
-                            # Only this review records a baseline of employed miners.
+                            # Separate the mineral project, a multi-field lab
+                            # and sites with a recorded primary occupation.
                             OR = {
-                                NOT = { has_carrier_flag = sh_ore28_review@from }
-                                num_assigned_jobs = { job = miner value > sh_ore28_miners }
+                                has_carrier_flag = sh_eval_col_research
+                                AND = {
+                                    has_carrier_flag = sh_ore28_review@from
+                                    num_assigned_jobs = { job = miner value > sh_ore28_miners }
+                                }
+                                AND = {
+                                    is_variable_set = sh_crew31_before
+                                    is_variable_set = sh_crew31_now
+                                    check_variable = { which = sh_crew31_now value > sh_crew31_before }
+                                }
                             }
                         }
                         OR = {
@@ -176,8 +290,16 @@ sh_dev_compare = {
                         root = {
                             check_variable = { which = sh_dev_jobs_after value <= sh_dev_jobs_before }
                             OR = {
-                                NOT = { has_carrier_flag = sh_ore28_review@from }
-                                num_assigned_jobs = { job = miner value <= sh_ore28_miners }
+                                has_carrier_flag = sh_eval_col_research
+                                AND = {
+                                    has_carrier_flag = sh_ore28_review@from
+                                    num_assigned_jobs = { job = miner value <= sh_ore28_miners }
+                                }
+                                AND = {
+                                    is_variable_set = sh_crew31_before
+                                    is_variable_set = sh_crew31_now
+                                    check_variable = { which = sh_crew31_now value <= sh_crew31_before }
+                                }
                             }
                         }
                         check_variable = { which = sh_dev_net_after value < sh_dev_net_before }
@@ -203,6 +325,16 @@ sh_dev_area = {
     }
 }
 sh_dev_clear_site = {
+    if = { limit = { is_variable_set = sh_crew31_before } clear_variable = sh_crew31_before }
+    if = { limit = { is_variable_set = sh_crew31_now } clear_variable = sh_crew31_now }
+    remove_carrier_flag = sh_crew31_technician
+    remove_carrier_flag = sh_crew31_farmer
+    remove_carrier_flag = sh_crew31_miner
+    remove_carrier_flag = sh_crew31_technician_drone
+    remove_carrier_flag = sh_crew31_agri_drone
+    remove_carrier_flag = sh_crew31_mining_drone
+    remove_carrier_flag = sh_crew31_artisan
+    remove_carrier_flag = sh_crew31_foundry
     if = { limit = { is_variable_set = sh_dev_districts } clear_variable = sh_dev_districts }
     remove_carrier_flag = sh_dev_site@$WHO$
     remove_carrier_flag = sh_dev_mid@$WHO$

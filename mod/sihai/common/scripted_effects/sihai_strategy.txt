@@ -82,7 +82,7 @@ sh_inspect_industry = {
             $NEED$ = yes
             any_owned_colony = {
                 exists = planet
-                planet = { sh_local_capacity = { RESOURCE = $RESOURCE$ DISTRICT = $DISTRICT$ } }
+                planet = { sh_local_capacity = { RESOURCE = $RESOURCE$ DISTRICT = $DISTRICT$ JOB = $JOB$ } }
             }
         }
         set_timed_country_flag = { flag = $FIT$ days = 1 }
@@ -92,7 +92,7 @@ sh_specialise_world = {
     random_owned_colony = {
         limit = {
             exists = planet
-            planet = { sh_local_capacity = { RESOURCE = $RESOURCE$ DISTRICT = $DISTRICT$ } }
+            planet = { sh_local_capacity = { RESOURCE = $RESOURCE$ DISTRICT = $DISTRICT$ JOB = $JOB$ } }
         }
         weights = {
             base = 1
@@ -101,10 +101,9 @@ sh_specialise_world = {
             modifier = { factor = 0.5 planet = { total_workforce_with_job_tag = { tags = { trade } value > 300 } } }
         }
         planet = {
-            root = {
-                sh_strategy_spend = yes
-                set_timed_country_flag = { flag = sh_local_lock days = 730 }
-            }
+            # The attempt uses the current action. Only a confirmed
+            # change can occupy the national development window.
+            root = { sh_strategy_spend = yes }
             sh_dev_baseline = { PRODUCT = $RESOURCE$ ACCOUNT = $RESOURCE$ }
             export_trigger_value_to_variable = {
                 trigger = num_districts
@@ -114,6 +113,8 @@ sh_specialise_world = {
             set_colony_type = $TYPE$
             if = {
                 limit = { has_designation = $TYPE$ }
+                root = { set_timed_country_flag = { flag = sh_local_lock days = 730 } }
+                sh_crew31_start = { JOB = $JOB$ }
                 sh_dev_begin = { TYPE = $TYPE$ PRODUCT = $RESOURCE$ }
                 set_timed_planet_flag = { flag = sh_local_rest@root days = 3600 }
                 set_timed_planet_flag = { flag = sh_specialist@root days = 210 }
@@ -130,7 +131,7 @@ sh_specialise_world = {
     }
 }
 sh_choose_industry = {
-    sh_inspect_industry = { WATCH = sh_watch_power NEED = sh_tight_energy RESOURCE = energy DISTRICT = district_generator FIT = sh_local_energy }
+    sh_inspect_industry = { WATCH = sh_watch_power NEED = sh_tight_energy RESOURCE = energy JOB = technician DISTRICT = district_generator FIT = sh_local_energy }
     # Day 64 and its possible retry own mining for these empires, even
     # when no site qualified. Do not reuse an earlier survey on day 65.
     remove_country_flag = sh_local_ore
@@ -146,9 +147,9 @@ sh_choose_industry = {
                 }
             }
         }
-        sh_inspect_industry = { WATCH = sh_watch_ore NEED = sh_tight_minerals RESOURCE = minerals DISTRICT = district_mining FIT = sh_local_ore }
+        sh_inspect_industry = { WATCH = sh_watch_ore NEED = sh_tight_minerals RESOURCE = minerals JOB = miner DISTRICT = district_mining FIT = sh_local_ore }
     }
-    sh_inspect_industry = { WATCH = sh_watch_food NEED = sh_tight_food RESOURCE = food DISTRICT = district_farming FIT = sh_local_food }
+    sh_inspect_industry = { WATCH = sh_watch_food NEED = sh_tight_food RESOURCE = food JOB = farmer DISTRICT = district_farming FIT = sh_local_food }
     random_list = {
         38 = {
             modifier = { factor = 0 NOT = { has_country_flag = sh_local_energy } }

@@ -85,22 +85,26 @@ planet_event = {
             }
             sh_dev_midpoint = yes
             if = {
-                limit = {
-                    OR = {
-                        AND = { has_planet_flag = sh_field_power from = { sh_tight_energy = yes } }
-                        AND = { has_planet_flag = sh_field_ore from = { sh_tight_minerals = yes } }
-                        AND = { has_planet_flag = sh_field_food from = { sh_tight_food = yes } }
+                limit = { has_carrier_flag = sh_dev_mid@from }
+                if = {
+                    limit = {
+                        OR = {
+                            AND = { has_planet_flag = sh_field_power from = { sh_tight_energy = yes } }
+                            AND = { has_planet_flag = sh_field_ore from = { sh_tight_minerals = yes } }
+                            AND = { has_planet_flag = sh_field_food from = { sh_tight_food = yes } }
+                        }
+                    }
+                    from = {
+                        if = {
+                            limit = { is_difficulty > 2 }
+                            set_timed_country_flag = { flag = sh_previous_shortfall days = 1080 }
+                        }
+                        log = "SIHAI INDUSTRY same shortage after 180 days"
                     }
                 }
-                from = {
-                    if = {
-                        limit = { is_difficulty > 2 }
-                        set_timed_country_flag = { flag = sh_previous_shortfall days = 1080 }
-                    }
-                    log = "SIHAI INDUSTRY same shortage after 180 days"
-                }
+                else = { log = "SIHAI INDUSTRY designation held shortage absent" }
             }
-            else = { log = "SIHAI INDUSTRY designation held shortage absent" }
+            else = { log = "SIHAI DEVELOPMENT no matching occupation at midpoint" }
         }
         else = { log = "SIHAI INDUSTRY designation or workforce not confirmed" }
     }

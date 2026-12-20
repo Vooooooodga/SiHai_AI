@@ -19,7 +19,6 @@ sh_uses_one_way_route = {
         is_guaranteeing = from
         has_migration_access = from
         has_sensor_link_from = from
-        has_country_flag = sh_two_prompt@from
         has_country_flag = sh_access_both@from
     }
     OR = {

@@ -10,14 +10,22 @@ sh_redirect_world = {
             modifier = { factor = 0.6 root = { is_megacorp = yes } planet = { sh_fitted_group = { JOB = trader APTITUDE = trait_thrifty } } }
         }
         planet = {
-            root = {
-                sh_strategy_spend = yes
-                set_timed_country_flag = { flag = sh_local_lock days = 730 }
-            }
+            # The attempt uses the current action. Only a confirmed
+            # change can occupy the national development window.
+            root = { sh_strategy_spend = yes }
             sh_dev_baseline = { PRODUCT = $PRODUCT$ ACCOUNT = $ACCOUNT$ }
             set_colony_type = $TYPE$
             if = {
                 limit = { has_designation = $TYPE$ }
+                root = { set_timed_country_flag = { flag = sh_local_lock days = 730 } }
+                if = {
+                    limit = { has_designation = col_factory }
+                    sh_crew31_start = { JOB = artisan }
+                }
+                else_if = {
+                    limit = { has_designation = col_foundry }
+                    sh_crew31_start = { JOB = foundry }
+                }
                 sh_dev_begin = { TYPE = $TYPE$ PRODUCT = $PRODUCT$ }
                 set_timed_planet_flag = { flag = sh_local_rest@root days = 3600 }
                 set_timed_planet_flag = { flag = sh_process@root days = 260 }
@@ -35,6 +43,13 @@ sh_redirect_world = {
 }
 sh_sector_choice = {
     random_list = {
+        46 = {
+            modifier = { factor = 0 sh_staff31_steel = no }
+            modifier = { factor = 1.5 has_country_flag = sh_recent_defeat }
+            modifier = { factor = 1.4 is_militarist = yes }
+            modifier = { factor = 1.35 has_country_flag = sh_cost_alloys }
+            sh_staff31_industry = { SITE = sh_staff31_foundry JOB = foundry TYPE = col_foundry }
+        }
         40 = {
             modifier = { factor = 0 sh_forge_ready = no }
             modifier = { factor = 1.25 has_country_flag = sh_gain_alloys }

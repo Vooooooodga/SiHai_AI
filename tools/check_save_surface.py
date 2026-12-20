@@ -147,7 +147,11 @@ def check_owners(bodies, actions, text):
             'Lost monthly fallback')
     retire = [' '.join(b.split()) for k,b,d in blocks(text) if not d and k == 'sh_retire28']
     require(retire == ['remove_country_flag = sh_start remove_country_flag = sh_campaign_028 '
-                       'set_country_flag = sh_retired sh_cancel_campaign = yes sh_reopen = yes'],
+                       'set_country_flag = sh_retired '
+                       'remove_country_flag = sh_temper31_set remove_country_flag = sh_temper31_careful '
+                       'remove_country_flag = sh_temper31_measured remove_country_flag = sh_temper31_enterprising '
+                       'remove_country_flag = sh_temper31_local remove_country_flag = sh_temper31_balanced '
+                       'remove_country_flag = sh_temper31_outward sh_cancel_campaign = yes sh_reopen = yes'],
             'Review retirement cleanup')
     # Traverse literal local cleanup calls. Any additional operation needs review.
     local = {k:b for k,b,d in blocks(text) if not d and k.startswith('sh_')}
@@ -312,7 +316,8 @@ def check(require_upgrade=False, candidate=None):
                            ('0.28.26 candidate', baseline('eec1838')),
                            ('0.28.27 candidate', baseline('44ce083')),
                            ('0.28.28 candidate', baseline('fbc7089')),
-                           ('0.28.29 candidate', baseline('235c07d'))]:
+                           ('0.28.29 candidate', baseline('235c07d')),
+                           ('0.28.30 candidate', baseline('92f3031'))]:
         version = label.split()[0]
         past, names, markers, legacy_reads, values, args, queued = index(scripts)
         changed = {k: (past[k], events.get(k)) for k in sorted(past) if events.get(k) != past[k]}

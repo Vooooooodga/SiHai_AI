@@ -23,21 +23,25 @@ planet_event = {
                 }
             }
             sh_dev_midpoint = yes
-            from = {
-                if = {
-                    limit = {
-                        is_difficulty > 2
-                        OR = {
-                            sh_rationing = yes
-                            AND = { root = { has_planet_flag = sh_industry_steel } sh_metals_safe = no }
-                            AND = { root = { has_planet_flag = sh_industry_goods } has_monthly_income = { resource = alloys value < 0 } }
+            if = {
+                limit = { has_carrier_flag = sh_dev_mid@from }
+                from = {
+                    if = {
+                        limit = {
+                            is_difficulty > 2
+                            OR = {
+                                sh_rationing = yes
+                                AND = { root = { has_planet_flag = sh_industry_steel } sh_metals_safe = no }
+                                AND = { root = { has_planet_flag = sh_industry_goods } resource_income_compare = { resource = alloys value < 0 } }
+                            }
                         }
+                        set_timed_country_flag = { flag = sh_process_strain days = 1080 }
+                        log = "SIHAI WORKFORCE occupied with input pressure"
                     }
-                    set_timed_country_flag = { flag = sh_process_strain days = 1080 }
-                    log = "SIHAI WORKFORCE occupied with input pressure"
+                    else = { log = "SIHAI WORKFORCE occupied at review" }
                 }
-                else = { log = "SIHAI WORKFORCE occupied at review" }
             }
+            else = { log = "SIHAI DEVELOPMENT no matching occupation at midpoint" }
         }
         else = { log = "SIHAI WORKFORCE designation or workforce unconfirmed" }
         remove_planet_flag = sh_process@from

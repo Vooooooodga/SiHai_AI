@@ -1,6 +1,6 @@
 # Country scope throughout. Low reserves alone do not indicate a deficit.
 sh_mat_low = {
-    has_monthly_income = { resource = $GOOD$ value < 0 }
+    resource_income_compare = { resource = $GOOD$ value < 0 }
     has_resource = { type = $GOOD$ amount < 60 }
 }
 sh_mat_safe = {

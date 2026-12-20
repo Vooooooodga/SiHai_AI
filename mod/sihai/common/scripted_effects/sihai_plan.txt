@@ -117,11 +117,99 @@ sh_end_plan = {
     remove_country_flag = sh_make_consumer_goods
 }
 
+# Two persistent, independent, small differences between countries. Reforms
+# change live criteria and cancel the current priority, not these two draws.
+sh_temper31_init = {
+    if = {
+        limit = { NOT = { has_country_flag = sh_temper31_set } }
+        random_list = {
+            30 = { set_country_flag = sh_temper31_careful }
+            40 = { set_country_flag = sh_temper31_measured }
+            30 = { set_country_flag = sh_temper31_enterprising }
+        }
+        random_list = {
+            30 = { set_country_flag = sh_temper31_local }
+            40 = { set_country_flag = sh_temper31_balanced }
+            30 = { set_country_flag = sh_temper31_outward }
+        }
+        set_country_flag = sh_temper31_set
+    }
+}
+sh_aim31_clear = {
+    remove_country_flag = sh_aim31_home
+    remove_country_flag = sh_aim31_lab
+    remove_country_flag = sh_aim31_edge
+    remove_country_flag = sh_aim31_exchange
+}
+# No neighbour, report, trade signature or vote is used to pick a priority.
+# A priority is not a bill and cannot spend resources or authorize an action.
+sh_aim31_choose = {
+    sh_temper31_init = yes
+    if = {
+        limit = {
+            NOR = {
+                has_country_flag = sh_aim31_home
+                has_country_flag = sh_aim31_lab
+                has_country_flag = sh_aim31_edge
+                has_country_flag = sh_aim31_exchange
+            }
+        }
+        random_list = {
+            28 = {
+                modifier = { factor = 1.6 OR = { is_xenophobe = yes is_spiritualist = yes } }
+                modifier = { factor = 1.65 OR = { has_ai_personality = xenophobic_isolationists has_valid_civic = civic_inwards_perfection } }
+                modifier = { factor = 1.25 OR = { is_dictatorial_authority = yes is_gestalt = yes has_valid_civic = civic_parliamentary_system } }
+                modifier = { factor = 1.2 has_country_flag = sh_temper31_local }
+                modifier = { factor = 1.15 has_country_flag = sh_temper31_careful }
+                modifier = { factor = 0.6 is_difficulty > 2 has_country_flag = sh_strain_civic }
+                set_timed_country_flag = { flag = sh_aim31_home days = 900 }
+                log = "SIHAI PRIORITY domestic"
+            }
+            25 = {
+                modifier = { factor = 0 is_researching_any_technology = no }
+                modifier = { factor = 1.6 is_materialist = yes }
+                modifier = { factor = 1.65 OR = { has_ai_personality = erudite_explorers has_valid_civic = civic_technocracy has_valid_civic = civic_hive_natural_neural_network } }
+                modifier = { factor = 1.2 is_oligarchic_authority = yes }
+                modifier = { factor = 1.15 has_country_flag = sh_temper31_measured }
+                modifier = { factor = 0.6 is_difficulty > 2 has_country_flag = sh_strain_lab }
+                set_timed_country_flag = { flag = sh_aim31_lab days = 900 }
+                log = "SIHAI PRIORITY research"
+            }
+            25 = {
+                modifier = {
+                    factor = 0
+                    NOR = { has_ai_expansion_plan = yes ai_colonize_plans > 0 has_country_flag = sh_scout has_country_flag = sh_frontier_fit }
+                }
+                modifier = { factor = 1.5 is_militarist = yes }
+                modifier = { factor = 1.6 OR = { has_ai_personality_behaviour = conqueror has_valid_civic = civic_private_prospectors has_valid_civic = civic_nationalistic_zeal } }
+                modifier = { factor = 1.25 OR = { is_imperial_authority = yes is_authoritarian = yes } }
+                modifier = { factor = 1.2 has_country_flag = sh_temper31_enterprising }
+                modifier = { factor = 0.6 is_difficulty > 2 has_country_flag = sh_strain_site }
+                set_timed_country_flag = { flag = sh_aim31_edge days = 900 }
+                log = "SIHAI PRIORITY frontier"
+            }
+            18 = {
+                modifier = { factor = 0 OR = { sh_speaker = no is_fanatic_xenophobe = yes has_valid_civic = civic_inwards_perfection } }
+                modifier = { factor = 0.35 is_xenophobe = yes }
+                modifier = { factor = 1.5 OR = { is_xenophile = yes is_pacifist = yes } }
+                modifier = { factor = 1.6 OR = { has_ai_personality = federation_builders has_ai_personality = peaceful_traders has_ai_personality = hive_mind_friend } }
+                modifier = { factor = 1.25 OR = { is_democratic_authority = yes is_megacorp = yes is_egalitarian = yes } }
+                modifier = { factor = 1.2 has_country_flag = sh_temper31_outward }
+                modifier = { factor = 0.6 is_difficulty > 2 has_country_flag = sh_strain_pact }
+                set_timed_country_flag = { flag = sh_aim31_exchange days = 900 }
+                log = "SIHAI PRIORITY exchange"
+            }
+        }
+    }
+}
+
 sh_propose = {
     sh_weigh_stakes = yes
     random_list = {
         24 = {
             modifier = { factor = 0 sh_knowledge_economy = no }
+            modifier = { factor = 1.8 has_country_flag = sh_aim31_lab }
+            modifier = { factor = 1.12 has_country_flag = sh_temper31_measured }
             modifier = { factor = 1.45 is_materialist = yes }
             modifier = { factor = 1.4 num_research_agreements > 0 }
             modifier = { factor = 1.25 has_country_flag = sh_knowledge }
@@ -149,6 +237,8 @@ sh_propose = {
         }
         17 = {
             modifier = { factor = 0 sh_domestic_offer = no }
+            modifier = { factor = 1.8 has_country_flag = sh_aim31_home }
+            modifier = { factor = 1.12 has_country_flag = sh_temper31_local }
             modifier = { factor = 1.4 is_spiritualist = yes }
             modifier = { factor = 1.25 is_egalitarian = yes }
             modifier = { factor = 1.2 has_agenda_selected = no }
@@ -168,6 +258,8 @@ sh_propose = {
         }
         19 = {
             modifier = { factor = 0 sh_new_capital = no }
+            modifier = { factor = 1.8 has_country_flag = sh_aim31_exchange }
+            modifier = { factor = 1.12 has_country_flag = sh_temper31_enterprising }
             modifier = { factor = 1.35 is_megacorp = yes sh_trend_current = { AXIS = economy INTEL = intel_economy_relative_power } }
             modifier = { factor = 1.5 has_country_flag = sh_open_trade }
             modifier = { factor = 1.25 has_country_flag = sh_office_added }
@@ -189,34 +281,43 @@ sh_propose = {
         }
         20 = {
             modifier = { factor = 0 sh_coalition = no }
+            modifier = { factor = 1.8 has_country_flag = sh_aim31_exchange }
+            modifier = { factor = 1.12 has_country_flag = sh_temper31_outward }
             modifier = {
                 factor = 1.35
                 OR = { is_democratic_authority = yes is_pacifist = yes }
                 sh_trend_current = { AXIS = fleet INTEL = relative_fleet }
             }
-            modifier = { factor = 1.4 has_federation = yes }
-            modifier = { factor = 1.25 has_country_flag = sh_law_pass }
-            modifier = { factor = 0.65 has_country_flag = sh_law_fail }
-            modifier = { factor = 1.25 has_country_flag = sh_senate_support }
-            modifier = { factor = 0.7 has_country_flag = sh_senate_rebuff }
+            # One combined benefit even if all of these public signals agree.
+            modifier = {
+                factor = 1.2
+                OR = {
+                    has_federation = yes
+                    sh_contract = yes
+                    has_country_flag = sh_law_pass
+                    has_country_flag = sh_senate_support
+                    has_country_flag = sh_ally_fighting
+                    has_country_flag = sh_bridge
+                    has_country_flag = sh_mutual
+                    has_country_flag = sh_commons
+                    has_country_flag = sh_dilemma
+                }
+            }
+            modifier = { factor = 0.7 OR = { has_country_flag = sh_law_fail has_country_flag = sh_senate_rebuff } }
             modifier = { factor = 1.3 has_country_flag = sh_recent_defeat is_xenophile = yes }
-            modifier = { factor = 1.3 has_country_flag = sh_ally_fighting }
-            modifier = { factor = 1.65 has_country_flag = sh_bridge }
+            modifier = { factor = 0.55 OR = { has_country_flag = sh_aim31_home has_country_flag = sh_aim31_edge } }
             modifier = { factor = 1.35 is_xenophile = yes }
-            modifier = { factor = 1.3 sh_contract = yes }
             modifier = { factor = 0.65 is_xenophobe = yes }
             modifier = { factor = 1.35 is_difficulty > 2 has_country_flag = sh_learned_pact }
             modifier = { factor = 0.5 is_difficulty > 2 has_country_flag = sh_strain_pact }
             modifier = { factor = 0.55 has_country_flag = sh_uneasy }
-            modifier = { factor = 1.2 has_country_flag = sh_mutual }
-            modifier = { factor = 1.4 has_country_flag = sh_commons }
-            modifier = { factor = 1.2 has_country_flag = sh_dilemma }
-            modifier = { factor = 1.3 has_country_flag = sh_dilemma is_pacifist = yes }
             modifier = { factor = 0.75 has_country_flag = sh_contention }
             set_timed_country_flag = { flag = sh_bill_pact days = 375 }
         }
         28 = {
             modifier = { factor = 0 sh_asset_plan = no }
+            modifier = { factor = 1.8 has_country_flag = sh_aim31_edge }
+            modifier = { factor = 1.12 has_country_flag = sh_temper31_balanced }
             modifier = {
                 factor = 1.25
                 is_megacorp = no
@@ -238,6 +339,8 @@ sh_propose = {
         }
         12 = {
             modifier = { factor = 0 sh_counterclaim = no }
+            modifier = { factor = 1.35 has_country_flag = sh_aim31_edge }
+            modifier = { factor = 1.12 has_country_flag = sh_temper31_enterprising }
             # The national claim envelope cannot be aimed at a selected rival.
             modifier = { factor = 0.55 sh_trend_current = { AXIS = fleet INTEL = relative_fleet } }
             modifier = { factor = 0.5 has_country_flag = sh_recent_defeat }

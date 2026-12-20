@@ -30,9 +30,22 @@ sh_gate_decide = {
     set_timed_country_flag = { flag = sh_gate_rest days = 360 }
     random_list = {
         40 = {
-            modifier = { factor = 2 from = { NOT = { has_closed_borders = root } } }
-            modifier = { factor = 1.7 has_non_aggression_pact = from }
-            modifier = { factor = 1.4 has_country_flag = sh_helped@from }
+            modifier = { factor = 1.45 OR = { has_ai_personality = federation_builders has_ai_personality = peaceful_traders } }
+            modifier = { factor = 0.6 OR = { has_ai_personality = xenophobic_isolationists has_valid_civic = civic_nationalistic_zeal } }
+            modifier = { factor = 1.35 has_country_flag = sh_aim31_exchange }
+            modifier = { factor = 0.55 OR = { has_country_flag = sh_aim31_home has_country_flag = sh_aim31_edge } }
+            modifier = { factor = 0.8 has_country_flag = sh_temper31_careful }
+            modifier = { factor = 1.15 has_country_flag = sh_temper31_outward }
+            modifier = { factor = 0.85 has_country_flag = sh_temper31_local }
+            modifier = {
+                factor = 1.15
+                OR = {
+                    from = { NOT = { has_closed_borders = root } }
+                    has_non_aggression_pact = from
+                    AND = { is_difficulty > 3 has_country_flag = sh_mutual@from }
+                    sh_joint_alert = yes
+                }
+            }
             modifier = { factor = 1.5 is_xenophile = yes }
             modifier = { factor = 0.5 is_xenophobe = yes }
             modifier = { factor = 1.25 is_megacorp = yes }
@@ -40,9 +53,7 @@ sh_gate_decide = {
             modifier = { factor = 0.75 is_imperial_authority = yes }
             modifier = { factor = 0.65 sh_early = yes has_ai_expansion_plan = yes }
             modifier = { factor = 1.3 sh_late = yes }
-            modifier = { factor = 1.6 sh_joint_alert = yes }
             modifier = { factor = 0.35 is_difficulty > 3 has_country_flag = sh_unreturned@from }
-            modifier = { factor = 1.5 is_difficulty > 3 has_country_flag = sh_mutual@from }
             modifier = { factor = 0.5 is_difficulty > 4 has_resource = { type = alloys amount < 100 } }
             sh_grant_entry = yes
         }

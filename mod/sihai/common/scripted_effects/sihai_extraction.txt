@@ -116,6 +116,22 @@ sh_ore28_develop = {
                 modifier = { factor = 2 planet = { num_assigned_jobs = { job = miner value >= 300 } } }
                 modifier = { factor = 1.4 planet = { sh_ore28_fit = yes } }
                 modifier = { factor = 1.4 planet = { has_any_mining_zone = yes } }
+                # Match two observable considerations, not the engine score.
+                # An empty zone slot need not have a usable unlocked zone.
+                modifier = {
+                    factor = 1.45
+                    planet = {
+                        num_districts = { type = district_mining value = 0 }
+                        count_owned_pop_amount = { count >= 2500 limit = { is_sapient = yes } }
+                    }
+                }
+                modifier = {
+                    factor = 0.65
+                    planet = {
+                        num_districts = { type = district_mining value > 0 }
+                        num_unspecialized_districts = { type = district_mining value > 0 }
+                    }
+                }
             }
             planet = { sh_ore28_start = yes }
         }
