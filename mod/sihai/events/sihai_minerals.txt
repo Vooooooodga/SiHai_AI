@@ -12,7 +12,6 @@ country_event = {
             has_country_flag = sh_trade28_mail
             has_country_flag = sh_route28_mail
             has_country_flag = sh_kin28_mail_recent
-            has_country_flag = sh_trade28_quiet
         }
     }
     immediate = {
@@ -21,12 +20,13 @@ country_event = {
         log = "SIHAI MINERALS human inquiry"
     }
     # The first option is a neutral timeout. A refusal must be explicit.
-    option = { name = SIHAI_TRADE_SILENT }
+    option = { name = SIHAI_TRADE_SILENT default_hide_option = yes }
     option = {
         name = SIHAI_TRADE_PRIVATE
         hidden_effect = {
             if = {
                 limit = { sh_mineral28_pending = yes has_country_flag = sh_mineral28_letter@from }
+                remove_country_flag = sh_mineral28_letter@from
                 sh_mineral28_decline = yes
             }
         }
@@ -36,6 +36,7 @@ country_event = {
         hidden_effect = {
             if = {
                 limit = { sh_mineral28_pending = yes has_country_flag = sh_mineral28_letter@from }
+                remove_country_flag = sh_mineral28_letter@from
                 from = { set_timed_country_flag = { flag = sh_mineral28_report days = 180 } }
                 sh_accept = { KIND = sh_spare }
                 country_event = { id = sihaiwater.313 days = 65 scopes = { from = from } }
@@ -51,7 +52,8 @@ country_event = {
         name = SIHAI_TRADE_MUTE
         hidden_effect = {
             if = {
-                limit = { sh_player28 = yes exists = from has_country_flag = sh_mineral28_letter@from }
+                limit = { sh_mineral28_pending = yes has_country_flag = sh_mineral28_letter@from }
+                remove_country_flag = sh_mineral28_letter@from
                 set_country_flag = sh_trade28_quiet
             }
         }
@@ -97,12 +99,13 @@ country_event = {
     immediate = {
         set_timed_country_flag = { flag = sh_mineral28_check@from days = 25 }
     }
-    option = { name = SIHAI_TRADE_SKIP }
+    option = { name = SIHAI_TRADE_SKIP default_hide_option = yes }
     option = {
         name = SIHAI_TRADE_KEEP
         hidden_effect = {
             if = {
                 limit = { sh_mineral28_update = yes has_country_flag = sh_mineral28_check@from }
+                remove_country_flag = sh_mineral28_check@from
                 from = { set_timed_country_flag = { flag = sh_rx_attempt days = 60 } }
                 sh_echo = yes
                 sh_trade28_receipt = { PARTNER = from }
@@ -114,6 +117,7 @@ country_event = {
         hidden_effect = {
             if = {
                 limit = { sh_mineral28_update = yes has_country_flag = sh_mineral28_check@from }
+                remove_country_flag = sh_mineral28_check@from
                 sh_mineral28_retract = yes
                 sh_trade28_receipt = { PARTNER = from }
             }

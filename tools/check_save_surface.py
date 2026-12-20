@@ -109,6 +109,84 @@ def index(scripts):
     return events, defs, *surface(scripts)
 
 
+def delay_forms(scripts, events):
+    """Scheduling declarations only. No execution or inference of runtime scopes."""
+    text = '\n'.join(map(code, scripts.values()))
+    calls = list(blocks(text))
+    forms = set()
+    for outer, body, level in calls:
+        if level or '_event' not in body:
+            continue
+        for kind, data, _ in blocks(body):
+            if not kind.endswith('_event') or not re.search(r'\b(?:days|months|years|random)\s*=', data):
+                continue
+            args = [{}]
+            if '$' in data:
+                # Resolve named arguments only in the two known direct templates.
+                require(outer in ('sh_vendor_reply', 'sh_sol_record'), 'Review delay template ' + outer)
+                args = [dict(ARG.findall(b)) for k,b,d in calls if d and k == outer]
+                require(args, 'No callers for ' + outer)
+            for params in args:
+                literal = ' '.join(data.split())
+                for name, value in params.items():
+                    literal = literal.replace('$' + name + '$',value)
+                m = re.fullmatch(r'id = (sihaiwater\.\d+) days = (\d+)(?: scopes = \{ (from = [\w.]+(?: fromfrom = [\w.]+)?) \})?',literal)
+                require(m and int(m[2]) > 0 and events.get(m[1]) == kind, 'Review delay: ' + kind + ' ' + literal)
+                forms.add((kind,m[1],int(m[2]),m[3] or 'implicit'))
+    return forms
+
+
+def check_owners(bodies, actions, text):
+    callback = 'sihaiwater.389'
+    require(re.search(r'\bon_new_country_selected\s*=\s*\{\s*events\s*=\s*\{\s*sihaiwater\.389\s*\}',actions),
+            'Missing country selection hook')
+    require(' '.join(bodies[callback].split()).endswith(
+        'trigger = { is_multiplayer = no is_ai = no has_country_flag = sh_start } immediate = { sh_retire28 = yes }'),
+        'Review control change guard')
+    require('limit = { sh_machine = no } sh_retire28 = yes' in ' '.join(bodies['sihaiwater.6'].split()),
+            'Lost monthly fallback')
+    retire = [' '.join(b.split()) for k,b,d in blocks(text) if not d and k == 'sh_retire28']
+    require(retire == ['remove_country_flag = sh_start remove_country_flag = sh_campaign_028 '
+                       'set_country_flag = sh_retired sh_reopen = yes'],
+            'Review retirement cleanup')
+    # Traverse literal local cleanup calls. Any additional operation needs review.
+    local = {k:b for k,b,d in blocks(text) if not d and k.startswith('sh_')}
+    seen, pending = set(), ['sh_retire28']
+    allowed = set(('if limit OR NOT root every_relation log is_variable_set clear_variable '
+                   'remove_country_flag set_country_flag set_timed_country_flag has_country_flag '
+                   'days flag AXIS PARTY PEER sh_028_active').split())
+    while pending:
+        key = pending.pop()
+        if key in seen:
+            continue
+        seen.add(key)
+        for op in re.findall(r'(?<![\w.$])(\w+)\s*=',local[key]):
+            if op in allowed:
+                continue
+            require(op in local,'Review operation during control change: ' + op)
+            pending.append(op)
+    require({'sh_recall_access','sh_cap28_close','sh_cancel_session'} <= seen, 'Missing handoff cleanup')
+    print('Country selection and monthly fallback both revoke AI registration. Local cleanup blocks:',len(seen))
+    print('Player letter declarations (no live option or timeout test):')
+    for number, stamp, days, check, neutral in (
+        (238,'kin28_letter',90,'kin28_letter','KIN_DECLINE'),
+        (303,'route28_letter',105,'player28_letter','ROUTE_DECLINE'),
+        (304,'trade28_letter',36,'trade28_inquiry','TRADE_SILENT'),
+        (305,'trade28_check',46,'trade28_review','TRADE_SKIP'),
+        (311,'mineral28_letter',15,'mineral28_pending','TRADE_SILENT'),
+        (313,'mineral28_check',25,'mineral28_update','TRADE_SKIP')):
+        msg = bodies['sihaiwater.' + str(number)]
+        options = [' '.join(b.split()) for k,b,d in blocks(msg) if not d and k == 'option']
+        token = 'sh_' + stamp + '@from'
+        require(('flag = %s days = %d }' % (token,days)) in ' '.join(msg.split()), 'Review lifetime ' + stamp)
+        require(len(options) >= 3 and options[0].startswith('name = SIHAI_' + neutral + ' default_hide_option = yes')
+                and msg.count('default_hide_option') == 1, 'Review default for ' + stamp)
+        for opt in options[0 if number == 303 else 1:]:
+            guard = 'limit = { sh_' + check + ' = yes has_country_flag = ' + token + ' }'
+            require(guard + ' remove_country_flag = ' + token in opt, 'Review option for ' + stamp)
+        print(' ',number,len(options),'options,',days,'days, default',neutral)
+
+
 def check(require_upgrade=False, candidate=None):
     folder = ROOT / PREFIX
     if candidate:
@@ -172,6 +250,9 @@ def check(require_upgrade=False, candidate=None):
     require(re.search(r'sh_028_active\s*=\s*\{\s*has_country_flag\s*=\s*sh_campaign_028\s+sh_active\s*=\s*yes\s*\}',gate),
             'Missing active AI requirement')
     print('current', len(current), 'files,', len(events), 'event IDs,', len(defs), 'named definitions')
+    forms = delay_forms(current,events)
+    print('current delayed forms',len(forms),'unique IDs including template targets',len({x[1] for x in forms}))
+    check_owners(bodies,actions,text)
     old = baseline()
     for label, scripts in [('0.25.0 content', prior_package('SihaiAI-0.25.0-content.zip', '')),
                            ('0.26.0 friends', prior_package('SihaiAI-playtest.zip', PREFIX)),
@@ -179,7 +260,8 @@ def check(require_upgrade=False, candidate=None):
                            ('0.28.0 preview', prior_package('SihaiAI-0.28.0-preview.zip', None)),
                            ('0.28.1 candidate', baseline('7888e96')),
                            ('0.28.2 candidate', baseline('781cb28')),
-                           ('0.28.3 candidate', baseline('4aab121'))]:
+                           ('0.28.3 candidate', baseline('4aab121')),
+                           ('0.28.4 candidate', baseline('6d22b00'))]:
         past, names, markers, legacy_reads, values, args, queued = index(scripts)
         changed = {k: (past[k], events.get(k)) for k in sorted(past) if events.get(k) != past[k]}
         print(label, len(past), 'event IDs, missing or changed event types', changed,
@@ -190,6 +272,19 @@ def check(require_upgrade=False, candidate=None):
         print('  variable names', len({v for _, _, v in values}), 'missing operations', sorted(values-variables),
               'missing script arguments', sorted(args-bindings))
         require(not changed and queued <= events.keys(), label + ' pending event types need review')
+        then = delay_forms(scripts,past)
+        missing = then - forms
+        print('  delayed forms',len(then),'including template destinations',len({x[1] for x in then}),
+              'old forms not scheduled today',sorted(missing))
+        # .195 stays on the vendor. Earlier versions queued it at send time.
+        # 0.28.3+ queues on the vendor after receipt by the buyer 12 days later.
+        old195 = ('country_event','sihaiwater.195',96,'from = from')
+        new195 = ('country_event','sihaiwater.195',84,'from = root')
+        if label.startswith(('0.26','0.27','0.28.0','0.28.1','0.28.2')):
+            require(missing == {old195} and new195 in forms and
+                    'sh_update_allowed = yes' in bodies['sihaiwater.195'], 'Review supplier callback transition')
+        else:
+            require(not missing, 'Review changed delayed forms ' + label)
         retired = {
             '0.25.0 content': {('country', 'sh_unmet@from'), ('country', 'sh_useful@prev')},
             '0.26.0 friends': {('planet', 'sh_local_rest')},
@@ -209,8 +304,25 @@ def check(require_upgrade=False, candidate=None):
                     label + ' unexpected change in old reads')
             print('  defeat memory now uses explicit FROM from .175')
         if label.startswith('0.28'):
+            # Calls on the planet owner (kin) and the original sponsor (route)
+            # now write in the receiving country's event. Preserve the peer.
+            previous = event_bodies(scripts)
+            for flag, sender, receiver, target, direction, ttl in (
+                ('sh_kin28_contact',237,238,'owner','from = root fromfrom = prev','years = 15'),
+                ('sh_route28_reply',303,390,'from','from = root','days = 295')):
+                key, dest = 'sihaiwater.' + str(sender), 'sihaiwater.' + str(receiver)
+                old_writes = [b for k,b,d in blocks(previous[key]) if k == target and
+                              ('flag = ' + flag + '@root ' + ttl) in ' '.join(b.split())]
+                addressed = 'id = ' + dest + ' scopes = { ' + direction + ' }'
+                sends = [b for k,b,d in blocks(bodies[key]) if k == target and addressed in ' '.join(b.split())]
+                require(len(old_writes) == len(sends) == 1 and ('country',flag + '@from') in flags and
+                        ('flag = ' + flag + '@from ' + ttl) in ' '.join(bodies[dest].split()) and
+                        ('has','country',flag + '@from') in reads,
+                        'Review change in event scope: ' + flag)
+                retired.add(('country',flag + '@root'))
+                print('  writer moved from',key,target,'to',dest,'peer now FROM:',flag,ttl)
             require(queued <= pending and args <= bindings, label + ' lost delay or argument')
-            if label.startswith(('0.28.1', '0.28.2', '0.28.3')):
+            if label.startswith(('0.28.1', '0.28.2', '0.28.3', '0.28.4')):
                 require(legacy_reads <= reads, label + ' lost flag use')
         require(names <= defs and markers-flags <= retired and values <= variables,
                 label + ' unexpected symbol loss')

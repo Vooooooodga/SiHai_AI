@@ -1,0 +1,22 @@
+namespace = sihaiwater
+
+# The proposer must be ROOT to recheck the original mandate, treaty,
+# public access rights and bilateral risks. Only .146 can commit resources.
+country_event = {
+    id = sihaiwater.390
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        sh_028_active = yes
+        exists = from
+        from = { sh_player28 = yes }
+        has_country_flag = sh_route28_human@from
+        sh_access_sponsor = yes
+        NOT = { has_country_flag = sh_access_reply }
+    }
+    immediate = {
+        set_timed_country_flag = { flag = sh_access_reply days = 110 }
+        set_timed_country_flag = { flag = sh_route28_reply@from days = 295 }
+        log = "SIHAI ROUTE human pledge received"
+    }
+}

@@ -445,7 +445,11 @@ country_event = {
         # No follow-up to an expired or undelivered AI response.
         else_if = {
             limit = { from = { sh_active = yes has_country_flag = sh_vendor_follow@root } }
-            from = { country_event = { id = sihaiwater.195 days = 84 scopes = { from = root } } }
+            # A receipt belongs to the supplier. No access to the buyer's private review.
+            from = {
+                set_timed_country_flag = { flag = sh_vendor_ack28@root days = 100 }
+                country_event = { id = sihaiwater.195 days = 84 scopes = { from = root } }
+            }
         }
         # The request spent a 90-day action slot. The first reply can arrive
         # on day 14. Review once, 78 days after receipt, before the check-in.

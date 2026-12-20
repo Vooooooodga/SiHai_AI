@@ -47,12 +47,22 @@ sh_contact_memory = {
             OR = {
                 has_country_flag = sh_route28_reply@$PEER$
                 has_country_flag = sh_route28_pact@$PEER$
+                has_country_flag = sh_route28_round@$PEER$
+                has_country_flag = sh_route28_human@$PEER$
+                has_country_flag = sh_late_human28@$PEER$
+                has_country_flag = sh_late_ai28@$PEER$
                 has_country_flag = sh_warning28_direct@$PEER$
                 has_country_flag = sh_rep28_cooperation@$PEER$
                 has_country_flag = sh_rep28_gap@$PEER$
             }
         }
         has_country_flag = sh_vendor_follow@$PEER$
+        has_country_flag = sh_vendor_ack28@$PEER$
+        has_country_flag = sh_study_peer@$PEER$
+        has_country_flag = sh_science_twice@$PEER$
+        has_country_flag = sh_mutual@$PEER$
+        has_country_flag = sh_unreturned@$PEER$
+        AND = { has_country_flag = sh_gate_review has_country_flag = sh_recent_gate@$PEER$ }
         has_country_flag = sh_granted@$PEER$
         has_country_flag = sh_route_trial@$PEER$
         has_country_flag = sh_uncertain_access@$PEER$

@@ -18,7 +18,7 @@ country_event = {
         if = {
             limit = { NOT = { has_global_flag = sh_boot_registered } }
             set_timed_global_flag = { flag = sh_boot_registered days = 3 }
-            log = "SIHAI REGISTER 0.28.4 first eligible AI"
+            log = "SIHAI REGISTER 0.28.5 first eligible AI"
         }
     }
 }
@@ -31,7 +31,7 @@ country_event = {
         exists = from
         NOT = { is_same_value = from }
         OR = {
-            AND = { sh_active = yes from = { sh_active = yes } NOT = { has_country_flag = sh_repeat@from } }
+            AND = { sh_active = yes from = { sh_active = yes } }
             AND = { sh_028_active = yes from = { sh_player28 = yes } }
             AND = { sh_player28 = yes from = { sh_028_active = yes } }
         }
@@ -48,17 +48,19 @@ country_event = {
                 limit = { from = { sh_player28 = yes } }
                 sh_mineral28_cancel = { PEER = from }
             }
+            # Every break invalidates that partner's messages. Only the
+            # economic shock and rescheduling share the 90-day rate limit.
+            sh_break_contact = { PEER = from }
+            remove_country_flag = sh_helped@from
+            remove_country_flag = sh_former@from
+            set_timed_country_flag = { flag = sh_former@from days = 720 }
+            if = {
+                limit = { OR = { has_country_flag = sh_via@from has_country_flag = sh_pick@from } }
+                remove_country_flag = sh_hint
+            }
             if = {
                 limit = { NOT = { has_country_flag = sh_repeat@from } }
-                sh_break_contact = { PEER = from }
                 set_timed_country_flag = { flag = sh_repeat@from days = 90 }
-                remove_country_flag = sh_helped@from
-                remove_country_flag = sh_former@from
-                set_timed_country_flag = { flag = sh_former@from days = 720 }
-                if = {
-                    limit = { OR = { has_country_flag = sh_via@from has_country_flag = sh_pick@from } }
-                    remove_country_flag = sh_hint
-                }
                 sh_close_partnership = yes
                 sh_end_quote = yes
                 sh_drop_project = yes
@@ -191,10 +193,7 @@ country_event = {
         # Retire before any pending project or warning handler can run.
         if = {
             limit = { sh_machine = no }
-            remove_country_flag = sh_start
-            remove_country_flag = sh_campaign_028
-            set_country_flag = sh_retired
-            sh_reopen = yes
+            sh_retire28 = yes
         }
         else = {
             if = { limit = { OR = { has_country_flag = sh_home has_country_flag = sh_scout } } sh_project_window = yes }

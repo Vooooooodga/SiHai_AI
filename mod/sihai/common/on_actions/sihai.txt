@@ -12,6 +12,7 @@ on_yearly_pulse_country = { events = { sihaiwater.30 sihaiwater.156 sihaiwater.1
 on_spynetwork_formed = { events = { sihaiwater.17 } }
 on_operation_finished = { events = { sihaiwater.12 } }
 on_operation_cancelled = { events = { sihaiwater.13 } }
+on_new_country_selected = { events = { sihaiwater.389 } }
 on_game_start_country = { events = { sihaiwater.1 sihaiwater.221 } }
 on_commercial_pact_broken = { events = { sihaiwater.2 } }
 on_monthly_pulse_country = { events = { sihaiwater.6 sihaiwater.307 sihaiwater.70 sihaiwater.14 sihaiwater.116 } }

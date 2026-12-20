@@ -84,6 +84,7 @@ sh_player28_letter = {
     from = {
         sh_028_active = yes
         has_communications = root
+        has_country_flag = sh_route28_human@root
         has_country_flag = sh_access_out
         has_country_flag = sh_access_to@root
         NOT = { has_country_flag = sh_access_reply }
@@ -133,5 +134,37 @@ sh_player28_topic = {
             has_country_flag = sh_seek_food
             has_country_flag = sh_seek_goods
         }
+    }
+}
+
+# Delivery and review use the same public channel as the buyer's
+# sh_player28_supplier. Only the AI's own intel and memory are queried.
+sh_trade28_channel = {
+    sh_player28_topic = yes
+    NOT = { has_country_flag = sh_trade28_quiet }
+    from = {
+        sh_speaker = yes
+        is_at_war = no
+        NOR = {
+            is_hostile = root
+            has_rival = root
+            has_country_flag = sh_former@root
+            sh_sensitive_link = { PEER = root }
+            sh_disputed = { PEER = root }
+            sh_kin28_severe = { PEER = root }
+            has_intel = { who = root intel = resource_production }
+        }
+    }
+}
+sh_trade28_inquiry = {
+    sh_trade28_channel = yes
+    from = { sh_supplier_ready = yes has_country_flag = sh_quote_to@root }
+}
+sh_trade28_review = {
+    sh_trade28_channel = yes
+    from = {
+        has_country_flag = sh_market_review
+        has_country_flag = sh_market_review@root
+        NOT = { has_country_flag = sh_quote_counted@root }
     }
 }

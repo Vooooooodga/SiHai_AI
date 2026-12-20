@@ -12,10 +12,30 @@ sh_forget_stakes = {
         remove_country_flag = sh_review28_peer@$PEER$
         remove_country_flag = sh_route28_pact@$PEER$
         remove_country_flag = sh_route28_reply@$PEER$
+        remove_country_flag = sh_route28_round@$PEER$
+        remove_country_flag = sh_route28_human@$PEER$
+        remove_country_flag = sh_late_human28@$PEER$
+        remove_country_flag = sh_late_ai28@$PEER$
         remove_country_flag = sh_warning28_direct@$PEER$
     }
     sh_campaign_clear_peer = { PEER = $PEER$ }
     sh_forget_bulletin = { PEER = $PEER$ }
+    # A study names one peer for 125 days, within the 320-day access lock.
+    if = {
+        limit = { has_country_flag = sh_study_peer@$PEER$ }
+        remove_country_flag = sh_study_peer@$PEER$
+        remove_country_flag = sh_study_pending
+        remove_country_flag = sh_study_seen
+    }
+    remove_country_flag = sh_science_twice@$PEER$
+    remove_country_flag = sh_mutual@$PEER$
+    remove_country_flag = sh_unreturned@$PEER$
+    # The 720-day per-peer cooldown can outlive a later review of someone
+    # else. Invalidate only this peer's samples for the 110-day review.
+    if = {
+        limit = { has_country_flag = sh_gate_review has_country_flag = sh_recent_gate@$PEER$ }
+        set_timed_country_flag = { flag = sh_gate_interrupted@$PEER$ days = 110 }
+    }
     if = {
         limit = {
             OR = {

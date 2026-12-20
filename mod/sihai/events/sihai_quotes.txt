@@ -6,6 +6,7 @@ country_event = {
     trigger = { sh_update_allowed = yes }
     immediate = {
         remove_country_flag = sh_vendor_follow@from
+        remove_country_flag = sh_vendor_ack28@from
         random_list = {
             53 = {
                 modifier = { factor = 1.3 is_xenophile = yes }

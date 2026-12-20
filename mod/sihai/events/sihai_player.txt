@@ -62,14 +62,18 @@ country_event = {
     }
     immediate = {
         set_timed_country_flag = { flag = sh_route28_mail days = 360 }
+        # Delivered on day 5. The sponsor acts on day 110.
+        set_timed_country_flag = { flag = sh_route28_letter@from days = 105 }
         log = "SIHAI ROUTE human invitation"
     }
     # A timeout choosing the first option cannot make a promise.
     option = {
         name = SIHAI_ROUTE_DECLINE
+        default_hide_option = yes
         hidden_effect = {
             if = {
-                limit = { sh_player28_letter = yes }
+                limit = { sh_player28_letter = yes has_country_flag = sh_route28_letter@from }
+                remove_country_flag = sh_route28_letter@from
                 from = { country_event = { id = sihaiwater.153 scopes = { from = root } } }
             }
         }
@@ -78,19 +82,20 @@ country_event = {
         name = SIHAI_ROUTE_AGREE
         hidden_effect = {
             if = {
-                limit = { sh_player28_letter = yes }
-                from = {
-                    set_timed_country_flag = { flag = sh_access_reply days = 110 }
-                    set_timed_country_flag = { flag = sh_route28_reply@root days = 295 }
-                    log = "SIHAI ROUTE human pledge received"
-                }
+                limit = { sh_player28_letter = yes has_country_flag = sh_route28_letter@from }
+                remove_country_flag = sh_route28_letter@from
+                from = { country_event = { id = sihaiwater.390 scopes = { from = root } } }
             }
         }
     }
     option = {
         name = SIHAI_ROUTE_MUTE
         hidden_effect = {
-            if = { limit = { sh_player28 = yes } set_country_flag = sh_route28_quiet }
+            if = {
+                limit = { sh_player28_letter = yes has_country_flag = sh_route28_letter@from }
+                remove_country_flag = sh_route28_letter@from
+                set_country_flag = sh_route28_quiet
+            }
         }
     }
 }
@@ -105,26 +110,27 @@ country_event = {
     picture = GFX_evt_diplomatic_visit
     is_triggered_only = yes
     trigger = {
-        sh_player28_topic = yes
-        from = { has_country_flag = sh_quote_to@root }
+        sh_trade28_inquiry = yes
         NOR = {
             has_country_flag = sh_route28_mail
             has_country_flag = sh_kin28_mail_recent
             has_country_flag = sh_trade28_mail
-            has_country_flag = sh_trade28_quiet
         }
     }
     immediate = {
         set_timed_country_flag = { flag = sh_trade28_mail days = 360 }
+        # Day 14 delivery, day 50 expiry.
+        set_timed_country_flag = { flag = sh_trade28_letter@from days = 36 }
         log = "SIHAI SUPPLY human inquiry"
     }
     # The first option is a neutral timeout. A refusal must be explicit.
-    option = { name = SIHAI_TRADE_SILENT }
+    option = { name = SIHAI_TRADE_SILENT default_hide_option = yes }
     option = {
         name = SIHAI_TRADE_PRIVATE
         hidden_effect = {
             if = {
-                limit = { sh_player28_topic = yes from = { has_country_flag = sh_quote_to@root } }
+                limit = { sh_trade28_inquiry = yes has_country_flag = sh_trade28_letter@from }
+                remove_country_flag = sh_trade28_letter@from
                 from = { country_event = { id = sihaiwater.184 scopes = { from = root } } }
             }
         }
@@ -133,14 +139,21 @@ country_event = {
         name = SIHAI_TRADE_YES
         hidden_effect = {
             if = {
-                limit = { sh_player28_topic = yes from = { has_country_flag = sh_quote_to@root } }
+                limit = { sh_trade28_inquiry = yes has_country_flag = sh_trade28_letter@from }
+                remove_country_flag = sh_trade28_letter@from
                 from = { country_event = { id = sihaiwater.183 scopes = { from = root } } }
             }
         }
     }
     option = {
         name = SIHAI_TRADE_MUTE
-        hidden_effect = { if = { limit = { sh_player28 = yes } set_country_flag = sh_trade28_quiet } }
+        hidden_effect = {
+            if = {
+                limit = { sh_trade28_inquiry = yes has_country_flag = sh_trade28_letter@from }
+                remove_country_flag = sh_trade28_letter@from
+                set_country_flag = sh_trade28_quiet
+            }
+        }
     }
 }
 # A single optional correction of the same message, never a second source.
@@ -153,20 +166,20 @@ country_event = {
     picture = GFX_evt_diplomatic_visit
     is_triggered_only = yes
     trigger = {
-        sh_player28_topic = yes
-        NOT = { has_country_flag = sh_trade28_quiet }
-        from = {
-            has_country_flag = sh_market_review
-            has_country_flag = sh_market_review@root
-            NOT = { has_country_flag = sh_quote_counted@root }
-        }
+        sh_trade28_review = yes
+        NOT = { has_country_flag = sh_trade28_check@from }
     }
-    option = { name = SIHAI_TRADE_SKIP }
+    immediate = {
+        # Review arrives at +80. The buyer closes this case at +126.
+        set_timed_country_flag = { flag = sh_trade28_check@from days = 46 }
+    }
+    option = { name = SIHAI_TRADE_SKIP default_hide_option = yes }
     option = {
         name = SIHAI_TRADE_KEEP
         hidden_effect = {
             if = {
-                limit = { sh_player28_topic = yes from = { has_country_flag = sh_market_review@root } }
+                limit = { sh_trade28_review = yes has_country_flag = sh_trade28_check@from }
+                remove_country_flag = sh_trade28_check@from
                 from = { country_event = { id = sihaiwater.196 scopes = { from = root } } }
             }
         }
@@ -175,7 +188,8 @@ country_event = {
         name = SIHAI_TRADE_CHANGE
         hidden_effect = {
             if = {
-                limit = { sh_player28_topic = yes from = { has_country_flag = sh_market_review@root } }
+                limit = { sh_trade28_review = yes has_country_flag = sh_trade28_check@from }
+                remove_country_flag = sh_trade28_check@from
                 from = { country_event = { id = sihaiwater.197 scopes = { from = root } } }
             }
         }

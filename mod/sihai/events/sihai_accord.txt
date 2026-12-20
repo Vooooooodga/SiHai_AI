@@ -203,7 +203,7 @@ country_event = {
     is_triggered_only = yes
     trigger = {
         sh_access_sponsor = yes
-        from = { has_country_flag = sh_access_promised has_country_flag = sh_access_by@root }
+        from = { is_ai = yes has_country_flag = sh_access_promised has_country_flag = sh_access_by@root }
         NOT = { has_country_flag = sh_access_reply }
     }
     immediate = { set_timed_country_flag = { flag = sh_access_reply days = 20 } }
@@ -224,7 +224,16 @@ country_event = {
     trigger = { has_country_flag = sh_access_out sh_active = yes }
     immediate = {
         if = {
-            limit = { has_country_flag = sh_access_reply sh_access_sponsor = yes sh_access_ready = yes }
+            limit = {
+                has_country_flag = sh_access_reply
+                sh_access_sponsor = yes
+                sh_access_ready = yes
+                # A personnel or pact change may have revoked the AI reply.
+                OR = {
+                    AND = { has_country_flag = sh_route28_human@from has_country_flag = sh_route28_reply@from }
+                    from = { is_ai = yes has_country_flag = sh_access_promised has_country_flag = sh_access_by@root }
+                }
+            }
             if = {
                 limit = { has_closed_borders = from }
                 sh_open_own_side = yes

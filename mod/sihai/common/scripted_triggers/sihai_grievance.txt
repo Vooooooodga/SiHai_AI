@@ -157,3 +157,30 @@ sh_hurt28_hard_line = {
         }
     }
 }
+
+# ROOT human, FROM observer, FROMFROM observed planet. Revalidate the
+# original report before taking a pledge, without recording a second sighting.
+sh_kin28_letter = {
+    sh_player28 = yes
+    is_homicidal = no
+    is_at_war = no
+    exists = from
+    exists = fromfrom
+    has_communications = from
+    NOR = {
+        has_valid_civic = civic_inwards_perfection
+        has_country_flag = sh_kin28_quiet
+        has_country_flag = sh_kin28_pledge@from
+    }
+    from = {
+        sh_028_active = yes
+        sh_speaker = yes
+        is_at_war = no
+        has_communications = root
+        has_intel = { who = root intel = intel_economy_colonies_full }
+    }
+    fromfrom = {
+        sh_kin28_site = { HOLDER = root OBSERVER = from }
+        sh_kin28_abuse = { HOLDER = root OBSERVER = from }
+    }
+}

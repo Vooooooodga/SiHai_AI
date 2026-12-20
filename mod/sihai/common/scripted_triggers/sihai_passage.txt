@@ -66,6 +66,7 @@ sh_gate_follow = {
     sh_gate_link = yes
     has_country_flag = sh_gate_review
     has_country_flag = sh_recent_gate@from
+    NOT = { has_country_flag = sh_gate_interrupted@from }
     can_control_access_for = from
     NOT = { has_closed_borders = from }
 }

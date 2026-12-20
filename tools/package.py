@@ -14,6 +14,21 @@ def package(target):
     # Never ship files targeting the unversioned folder used by earlier players.
     # Keep the launcher name and both descriptors aligned with the installation.
     guide = (ROOT / 'UPDATING.zh.md').read_bytes()
+    windows = {}
+    for script, stamp, names in (
+        ('grievance','kin28_letter',['KIN_TEXT']),
+        ('player','route28_letter',['ROUTE_TEXT']),
+        ('player','trade28_letter',['TRADE_POWER','TRADE_FOOD','TRADE_GOODS']),
+        ('player','trade28_check',['TRADE_POWER_REVIEW','TRADE_FOOD_REVIEW','TRADE_GOODS_REVIEW']),
+        ('minerals','mineral28_letter',['TRADE_MINERALS']),
+        ('minerals','mineral28_check',['TRADE_MINERALS_REVIEW'])):
+        event = mod / 'sihai' / 'events' / ('sihai_' + script + '.txt')
+        if event.is_symlink() or not event.resolve().is_relative_to(mod.resolve()):
+            raise ValueError('Unexpected script path')
+        dates = re.findall(r'flag = sh_' + stamp + r'@from days = (\d+)',event.read_text(encoding='utf-8-sig'))
+        if len(dates) != 1:
+            raise ValueError('Missing or repeated letter timer: ' + stamp)
+        windows.update({'SIHAI_' + name:dates[0] for name in names})
     entries = {}
     if target.suffix != '.zip':
         raise ValueError("Choose a new ZIP path")
@@ -58,6 +73,10 @@ def package(target):
                 messages_by_name[match[1]] = match[2]
             if set(messages_by_name) != expected_keys:
                 raise ValueError('Unexpected messages ' + key + str(expected_keys ^ set(messages_by_name)))
+            for name, days in windows.items():
+                suffix = messages_by_name[name].rsplit(r'\n\n',1)[-1]
+                if re.findall(r'[0-9]+',suffix) != [days]:
+                    raise ValueError('Review reply deadline ' + name + ' in ' + key)
             for name, value in messages_by_name.items():
                 if name in ('SIHAI_AFTER_WAR_TEXT', 'SIHAI_KIN_BROKEN', 'SIHAI_KIN_CLEAR',
                             'SIHAI_KIN_UNKNOWN', 'SIHAI_ROUTE_OPEN', 'SIHAI_ROUTE_KEPT',
@@ -83,6 +102,7 @@ def package(target):
     for feature, folders in {
         'player': ('events', 'common/on_actions', 'common/opinion_modifiers', 'common/message_types',
                    'common/scripted_triggers', 'common/scripted_effects'),
+        'reply': ('events',),
         'survey': ('events', 'common/on_actions', 'common/scripted_triggers', 'common/scripted_effects'),
         'hazard': ('common/scripted_triggers',),
         'attention': ('common/scripted_triggers', 'common/scripted_effects'),

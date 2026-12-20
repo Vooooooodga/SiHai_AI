@@ -1,6 +1,6 @@
 # Country scope. No readings of opposing orders, components or raw strength.
 sh_campaign_country = {
-    sh_active = yes
+    sh_028_active = yes
     is_difficulty > 2
     is_at_war = yes
     is_nomadic = no
@@ -19,10 +19,7 @@ sh_campaign_peer = {
     is_at_war_with = from
     has_communications = from
     from = { is_country_type = default }
-    OR = {
-        sh_028_active = no
-        from = { has_communications = root OR = { sh_active = yes sh_player28 = yes } }
-    }
+    from = { has_communications = root OR = { sh_active = yes sh_player28 = yes } }
 }
 # Pair flags alone cannot distinguish a later war against the same country.
 # ROOT owns the reports. FROM is the actual opponent in the battle callback.
@@ -42,7 +39,7 @@ sh_campaign_opposed = {
 sh_campaign_battle = {
     sh_campaign_country = yes
     sh_campaign_peer = yes
-    OR = { sh_028_active = no count_war = { count = 1 limit = { sh_campaign_opposed = yes } } }
+    count_war = { count = 1 limit = { sh_campaign_opposed = yes } }
     exists = fromfrom.solar_system
     fromfrom = {
         is_owned_by = root
@@ -66,10 +63,8 @@ sh_campaign_options = {
     sh_campaign_peer = yes
     has_country_flag = sh_cp_review
     has_country_flag = sh_cp_pair@from
-    OR = {
-        sh_028_active = no
-        any_war = { has_war_flag = sh_cp_review_war@root sh_campaign_opposed = yes }
-    }
+    count_war = { count = 1 limit = { sh_campaign_opposed = yes } }
+    any_war = { has_war_flag = sh_cp_review_war@root sh_campaign_opposed = yes }
     sh_policy_room = yes
     can_change_policy = war_doctrine
     NOT = { has_country_flag = sh_arsenal_due }
@@ -104,9 +99,6 @@ sh_campaign_result = {
     NOT = { has_country_flag = sh_cp_gap }
     sh_campaign_battle = yes
     has_country_flag = sh_cp_test@from
-    OR = {
-        sh_028_active = no
-        any_war = { has_war_flag = sh_cp_follow_war@root sh_campaign_opposed = yes }
-    }
+    any_war = { has_war_flag = sh_cp_follow_war@root sh_campaign_opposed = yes }
     NOT = { can_change_policy = war_doctrine }
 }

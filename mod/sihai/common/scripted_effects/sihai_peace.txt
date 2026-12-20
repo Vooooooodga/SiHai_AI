@@ -22,7 +22,7 @@ sh_war28_record = {
             # Address only the human principal, never an uninvolved observer.
             # This message discloses no private plans or third-party intelligence.
             if = {
-                limit = { $PEER$ = { is_ai = no } }
+                limit = { $PEER$ = { sh_player28 = yes has_communications = prev } }
                 $PEER$ = {
                     create_message = {
                         type = SIHAI_AFTER_WAR

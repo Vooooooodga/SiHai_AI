@@ -1,10 +1,19 @@
 # 四海 AI · main 单机开发包
 
-面向《群星》4.6.2。**当前源码为 0.28.4 修订候选，仅完成静态复核。** [0.28.0 的 Steam 实测](research/STEAM-028.zh.md)确认本机能从启动器进入主菜单并正常退出，但有脚本报错。请暂停旧局升级，继续使用原播放集和原存档。请勿用于联机、铁人或唯一的长期战役。
+面向《群星》4.6.2。**当前源码为 0.28.5 修订候选，仅完成静态复核。** [0.28.0 的 Steam 实测](research/STEAM-028.zh.md)确认本机能从启动器进入主菜单并正常退出，但有脚本报错。请暂停旧局升级，继续使用原播放集和原存档。请勿用于联机、铁人或唯一的长期战役。
 
-[65 项需求与 206 份 TXT 对照](https://github.com/Vooooooodga/SiHai_AI/blob/main/research/IMPLEMENTATION.zh.md) · [Windows 模组库排查](https://github.com/Vooooooodga/SiHai_AI/blob/main/playtest/WINDOWS.zh.md)
+[65 项需求与 207 份 TXT 对照](https://github.com/Vooooooodga/SiHai_AI/blob/main/research/IMPLEMENTATION.zh.md) · [Windows 模组库排查](https://github.com/Vooooooodga/SiHai_AI/blob/main/playtest/WINDOWS.zh.md)
 
 0.26.0 朋友包仍保留在 `b0fe3b6` 的 123 个游戏文件。[600 星测试](research/LIVE-M4.zh.md)使用修订前的 f40001b。0.26.0 修正过清理旧情报的调用，改后未复测。Windows 用户曾反馈 0.25.0 在模组库未显示，仍待独立复核。
+
+## 0.28.5 玩家接管与旧约　[仅静态检查]
+
+[玩家说明](CHANGES_FOR_PLAYERS.md) · [脚本和旧版差异](research/INTEGRATION-0285.zh.md) · [试升与回退计划](UPDATING.zh.md)
+
+- 六种来信写明最长答复期。在游戏通知玩家选中原电脑帝国时，四海停止给该国追加决策，保留月检。
+- 通行答复、开境、两次观察和后续回访区分玩家与电脑。缺少必要凭据的旧答复会失效。玩家仍需亲自处理边境和物种权利。
+- 重签后再次解约会撤掉相关供货记录。再次建立通信时清除相关旧研究与通行观察。战损改变学说前再核对原战争。
+- 核对八份旧版本的事件声明和延迟调用。0.26.0 的 165 个事件均保留原类型，仍未完成存读档测试。
 
 ## 0.28.4 新增内容　[仅静态检查]
 

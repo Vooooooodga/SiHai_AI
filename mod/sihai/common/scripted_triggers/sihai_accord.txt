@@ -127,6 +127,14 @@ sh_access_sponsor = {
     has_country_flag = sh_access_out
     exists = from
     has_country_flag = sh_access_to@from
+    # Do not reassign a pledge to a different kind of participant.
+    OR = {
+        AND = { has_country_flag = sh_route28_human@from from = { sh_player28 = yes } }
+        AND = {
+            NOR = { has_country_flag = sh_route28_human@from has_country_flag = sh_route28_reply@from }
+            from = { is_ai = yes }
+        }
+    }
     OR = {
         AND = { has_country_flag = sh_plan_live sh_bill_safe = yes }
         AND = { sh_028_active = yes has_country_flag = sh_route28_pact@from from = { sh_player28 = yes } }
@@ -138,6 +146,7 @@ sh_access_recipient = {
     has_country_flag = sh_access_in
     exists = from
     has_country_flag = sh_access_by@from
+    from = { is_ai = yes has_country_flag = sh_access_out has_country_flag = sh_access_to@root }
     sh_access_live = yes
     has_closed_borders = from
 }

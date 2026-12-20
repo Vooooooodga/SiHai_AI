@@ -2,6 +2,16 @@
 
 按 [需求原表](requirements.psv) 编号。[M4](LIVE-M4.zh.md)只测了修订前的 `f40001b`。0.26.0 朋友包修正一处旧情报调用，[0.27.0](INTEGRATION-027.zh.md)、[0.27.1](INTELLIGENCE-0271.zh.md) 和 [0.27.2](DEVELOPMENT-0272.zh.md) 的变化尚未进游戏。“实测片段”只代表已观察到的局部现象。参见[改动清单](../CURRENT.zh.md)和[任务书](../GOAL.zh.md)。
 
+## 0.28.5 增补　[仅静态检查]
+
+| 对应需求 | 进入游戏脚本的改动 | 仍待验证 |
+|---|---|---|
+| 24、25、27、35 | 六类答复复查对象和时限。收到物资来信的确认后，供应方才有资格回访。重复解约仍会清掉旧消息。 | 跨月答复、断联重签、失效选项与自然超时 |
+| 31、32、54 | 玩家接管触发 389，保留月检。390 在提议国复核玩家答复，双方兑现及回访按原角色核对。 | 各接管途径是否触发、回访窗口、开境与好感 |
+| 43、60 | 学说复查需识别原战争。核对八个历史版本的排队声明、事件类型与对象写法。 | 同一对手多场战争、实际读档、再保存与回退 |
+
+[逐项依据与待验收场景](INTEGRATION-0285.zh.md)
+
 ## 0.28.4 增补　[仅静态检查]
 
 | 对应需求 | 进入游戏脚本的改动 | 仍待验证 |
@@ -186,7 +196,7 @@
 
 ## 逐文件索引
 
-下表按文件名分组，列出当前开发包的全部 206 个 TXT。前缀含义见上表。数字只列在该文件定义的事件，不含调用。
+下表按文件名分组，列出当前开发包的全部 207 个 TXT。前缀含义见上表。数字只列在该文件定义的事件，不含调用。
 
 |文件名|原生文件|事件编号|
 |---|---|---|
@@ -242,6 +252,7 @@
 | `sihai_reciprocity.txt` | [F](../mod/sihai/common/scripted_effects/sihai_reciprocity.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_reciprocity.txt) · [E](../mod/sihai/events/sihai_reciprocity.txt) | 191、192、193 |
 | `sihai_refit.txt` | [B](../mod/sihai/common/ai_budget/sihai_refit.txt) · [O](../mod/sihai/common/on_actions/sihai_refit.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_refit.txt) · [E](../mod/sihai/events/sihai_refit.txt) | 280、281、282、283、284、285、286 |
 | `sihai_relief.txt` | [T](../mod/sihai/common/scripted_triggers/sihai_relief.txt) · [E](../mod/sihai/events/sihai_relief.txt) | 107、108、109、110 |
+| `sihai_reply.txt` | [E](../mod/sihai/events/sihai_reply.txt) | 390 |
 | `sihai_reputation.txt` | [F](../mod/sihai/common/scripted_effects/sihai_reputation.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_reputation.txt) | — |
 | `sihai_response.txt` | [T](../mod/sihai/common/scripted_triggers/sihai_response.txt) · [E](../mod/sihai/events/sihai_response.txt) | 34、35、36、37、38、70、71 |
 | `sihai_screen.txt` | [F](../mod/sihai/common/scripted_effects/sihai_screen.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_screen.txt) · [E](../mod/sihai/events/sihai_screen.txt) | 114、115 |
@@ -256,7 +267,7 @@
 | `sihai_supply.txt` | [F](../mod/sihai/common/scripted_effects/sihai_supply.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_supply.txt) · [E](../mod/sihai/events/sihai_supply.txt) | 116、117、118、119 |
 | `sihai_survey.txt` | [O](../mod/sihai/common/on_actions/sihai_survey.txt) · [F](../mod/sihai/common/scripted_effects/sihai_survey.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_survey.txt) · [E](../mod/sihai/events/sihai_survey.txt) | 380、381、382、383、384、385、386 |
 | `sihai_trend.txt` | [F](../mod/sihai/common/scripted_effects/sihai_trend.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_trend.txt) | — |
-| `sihai_upgrade.txt` | [M](../mod/sihai/common/message_types/sihai_upgrade.txt) · [E](../mod/sihai/events/sihai_upgrade.txt) | 307、308 |
+| `sihai_upgrade.txt` | [M](../mod/sihai/common/message_types/sihai_upgrade.txt) · [E](../mod/sihai/events/sihai_upgrade.txt) | 307、308、389 |
 | `sihai_warning.txt` | [M](../mod/sihai/common/message_types/sihai_warning.txt) · [F](../mod/sihai/common/scripted_effects/sihai_warning.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_warning.txt) · [E](../mod/sihai/events/sihai_warning.txt) | 33、306 |
 | `sihai_workforce.txt` | [F](../mod/sihai/common/scripted_effects/sihai_workforce.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_workforce.txt) · [E](../mod/sihai/events/sihai_workforce.txt) | 194 |
 | `sihai_yard.txt` | [T](../mod/sihai/common/scripted_triggers/sihai_yard.txt) · [E](../mod/sihai/events/sihai_yard.txt) | 111、112、113 |

@@ -25,6 +25,7 @@ sh_mineral28_channel = {
 }
 sh_mineral28_pending = {
     sh_mineral28_channel = yes
+    NOT = { has_country_flag = sh_trade28_quiet }
     from = {
         has_country_flag = sh_asking
         has_country_flag = sh_wait@root

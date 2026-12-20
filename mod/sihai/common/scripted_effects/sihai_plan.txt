@@ -2,7 +2,8 @@ sh_cancel_session = {
     # Interrupt spending and pending observations, never clear rate limits
     # or roll an alternative. A delayed callback must not punish interruption.
     if = {
-        limit = { sh_028_active = yes }
+        # A handoff has already revoked AI authority. Permit cleanup only.
+        limit = { OR = { sh_028_active = yes has_country_flag = sh_retired } }
         sh_cap28_close = yes
         remove_country_flag = sh_chart28_pending
         remove_country_flag = sh_chart28_observe

@@ -64,6 +64,8 @@ sh_update_allowed = {
     has_commercial_pact = from
     NOT = { sh_sensitive_link = { PEER = from } }
     NOT = { sh_disputed = { PEER = from } }
+    # Require a receipt even for a follow-up queued before 0.28.3.
+    has_country_flag = sh_vendor_ack28@from
     from = { sh_link = yes has_commercial_pact = root }
 }
 # Reverse direction, ROOT receives. Checking the reply costs no new active order.

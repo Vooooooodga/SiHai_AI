@@ -180,3 +180,11 @@ sh_consider = {
         }
     }
 }
+
+# Shared with the monthly fallback. No policy, border or player order changes.
+sh_retire28 = {
+    remove_country_flag = sh_start
+    remove_country_flag = sh_campaign_028
+    set_country_flag = sh_retired
+    sh_reopen = yes
+}

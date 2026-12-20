@@ -39,7 +39,7 @@ country_event = {
                 }
             }
         }
-        log = "SIHAI UPGRADE 0.28.4 [Root.GetName] resumed"
+        log = "SIHAI UPGRADE 0.28.5 [Root.GetName] resumed"
         if = {
             limit = { NOT = { has_global_flag = sh_upgrade28_notice } }
             set_global_flag = sh_upgrade28_notice
@@ -65,4 +65,17 @@ country_event = {
         }
         log = "SIHAI UPGRADE notice requested"
     }
+}
+
+# Vanilla supplies only the newly selected country. Do not infer a former owner.
+country_event = {
+    id = sihaiwater.389
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        is_multiplayer = no
+        is_ai = no
+        has_country_flag = sh_start
+    }
+    immediate = { sh_retire28 = yes }
 }

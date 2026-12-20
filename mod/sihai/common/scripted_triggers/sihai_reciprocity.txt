@@ -4,6 +4,7 @@ sh_uses_one_way_route = {
     has_country_flag = sh_access_in
     exists = from
     has_country_flag = sh_access_by@from
+    from = { is_ai = yes has_country_flag = sh_access_out has_country_flag = sh_access_to@root }
     sh_access_live = yes
     has_closed_borders = from
     has_ai_expansion_plan = yes
@@ -51,5 +52,9 @@ sh_check_return = {
         AND = { has_country_flag = sh_late_science@from has_research_agreement = from }
         AND = { has_country_flag = sh_late_commerce@from has_commercial_pact = from }
     }
-    from = { has_communications = root OR = { sh_speaker = yes sh_player28_gate = yes } }
+    from = { has_communications = root }
+    OR = {
+        AND = { has_country_flag = sh_late_human28@from from = { sh_player28_gate = yes } }
+        AND = { has_country_flag = sh_late_ai28@from from = { sh_speaker = yes } }
+    }
 }

@@ -45,9 +45,6 @@ country_event = {
                                     }
                                 }
                                 owner = {
-                                    set_timed_country_flag = { flag = sh_kin28_mail years = 5 }
-                                    set_timed_country_flag = { flag = sh_kin28_mail_recent days = 360 }
-                                    set_timed_country_flag = { flag = sh_kin28_contact@root years = 15 }
                                     country_event = { id = sihaiwater.238 scopes = { from = root fromfrom = prev } }
                                 }
                             }
@@ -68,32 +65,47 @@ country_event = {
     picture = GFX_evt_diplomatic_visit
     is_triggered_only = yes
     trigger = {
-        is_multiplayer = no
-        is_ai = no
-        is_country_type = default
-        exists = from
-        exists = fromfrom
-        from = { sh_028_active = yes sh_speaker = yes has_communications = root }
-        fromfrom = { is_owned_by = root }
-        NOT = { has_country_flag = sh_kin28_quiet }
+        sh_kin28_letter = yes
+        NOR = {
+            has_country_flag = sh_trade28_mail
+            has_country_flag = sh_route28_mail
+            has_country_flag = sh_kin28_mail
+            has_country_flag = sh_kin28_contact@from
+        }
     }
-    immediate = { log = "SIHAI KIN letter requested" }
+    immediate = {
+        set_timed_country_flag = { flag = sh_kin28_mail years = 5 }
+        set_timed_country_flag = { flag = sh_kin28_mail_recent days = 360 }
+        set_timed_country_flag = { flag = sh_kin28_contact@from years = 15 }
+        set_timed_country_flag = { flag = sh_kin28_letter@from days = 90 }
+        log = "SIHAI KIN letter requested"
+    }
     option = {
         name = SIHAI_KIN_DECLINE
+        default_hide_option = yes
         hidden_effect = { log = "SIHAI KIN no pledge" }
     }
     option = {
         name = SIHAI_KIN_PROMISE
         hidden_effect = {
-            country_event = { id = sihaiwater.239 days = 360 scopes = { from = from fromfrom = fromfrom } }
-            log = "SIHAI KIN review promised"
+            if = {
+                limit = { sh_kin28_letter = yes has_country_flag = sh_kin28_letter@from }
+                remove_country_flag = sh_kin28_letter@from
+                set_timed_country_flag = { flag = sh_kin28_pledge@from days = 361 }
+                country_event = { id = sihaiwater.239 days = 360 scopes = { from = from fromfrom = fromfrom } }
+                log = "SIHAI KIN review promised"
+            }
         }
     }
     option = {
         name = SIHAI_KIN_MUTE
         hidden_effect = {
-            set_country_flag = sh_kin28_quiet
-            log = "SIHAI KIN letters muted"
+            if = {
+                limit = { sh_kin28_letter = yes has_country_flag = sh_kin28_letter@from }
+                remove_country_flag = sh_kin28_letter@from
+                set_country_flag = sh_kin28_quiet
+                log = "SIHAI KIN letters muted"
+            }
         }
     }
 }
@@ -105,19 +117,25 @@ country_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
-        is_multiplayer = no
-        is_ai = no
-        is_country_type = default
+        sh_player28 = yes
         exists = from
+        has_country_flag = sh_kin28_pledge@from
         from = { sh_028_active = yes has_communications = root }
         has_communications = from
     }
     immediate = {
+        remove_country_flag = sh_kin28_pledge@from
         if = {
             limit = {
                 exists = fromfrom
-                NOT = { is_at_war_with = from }
-                from = { has_intel = { who = root intel = intel_economy_colonies_full } }
+                is_homicidal = no
+                is_at_war = no
+                NOT = { has_valid_civic = civic_inwards_perfection }
+                from = {
+                    sh_speaker = yes
+                    is_at_war = no
+                    has_intel = { who = root intel = intel_economy_colonies_full }
+                }
                 fromfrom = { sh_kin28_site = { HOLDER = root OBSERVER = from } }
             }
             if = {
@@ -129,7 +147,6 @@ country_event = {
                     # alone does not identify a military threat or order a base.
                     if = {
                         limit = {
-                            is_at_war = no
                             is_neighbor_of = root
                             OR = { has_rival = root is_hostile = root }
                             NOR = {

@@ -22,6 +22,14 @@ sh_remember_unreturned = {
             limit = { has_country_flag = sh_access_trade }
             set_timed_country_flag = { flag = sh_late_commerce@from days = 740 }
         }
+        # This review outlives the 295-day original offer.
+        remove_country_flag = sh_late_human28@from
+        remove_country_flag = sh_late_ai28@from
+        if = {
+            limit = { has_country_flag = sh_route28_human@from }
+            set_timed_country_flag = { flag = sh_late_human28@from days = 740 }
+        }
+        else = { set_timed_country_flag = { flag = sh_late_ai28@from days = 740 } }
         set_timed_country_flag = { flag = sh_missed_grant@from days = 740 }
         # Own gate rest expires 360 days after opening. The second observation
         # is 155 days after it. Another 260 days permits a free, later review.

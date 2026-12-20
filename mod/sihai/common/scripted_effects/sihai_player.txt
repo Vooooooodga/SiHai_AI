@@ -52,6 +52,10 @@ sh_route28_send = {
             limit = { sh_028_active = yes }
             set_timed_country_flag = { flag = sh_route28_round@prev days = 295 }
         }
+        if = {
+            limit = { prev = { sh_player28 = yes } }
+            set_timed_country_flag = { flag = sh_route28_human@prev days = 295 }
+        }
         set_timed_country_flag = { flag = sh_access_to@prev days = 295 }
         set_timed_country_flag = { flag = sh_access_backoff@prev days = 1080 }
         if = {

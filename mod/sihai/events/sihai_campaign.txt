@@ -15,7 +15,6 @@ country_event = {
         sh_campaign_battle = yes
         OR = { NOT = { has_country_flag = sh_cp_first } has_country_flag = sh_cp_enemy@from }
         OR = {
-            sh_028_active = no
             NOT = { has_country_flag = sh_cp_first }
             any_war = { has_war_flag = sh_cp_first_war@root sh_campaign_opposed = yes }
         }

@@ -32,6 +32,7 @@ LITERAL = {
 # Declared root types reviewed against common/on_actions/00_on_actions.txt
 # and the matching stock events. This table does not test the engine callback.
 ENTRY = {
+    'on_new_country_selected': (389, 'country'),
     'on_yearly_pulse_country': (380, 'country'),
     'on_leader_hired': (381, 'leader'),
     'on_ship_built': (382, 'ship'),
@@ -95,7 +96,12 @@ def check(game, docs):
 
     # Match lower-case simple names only. Excludes parameter templates and
     # chained scopes. Entries on the left of comparisons need a known name.
-    known = set()
+    # Event option field, verified separately from effects and triggers.
+    # Check for the stock syntax without relying on undocumented timeout behaviour.
+    stock = TEXT.sub(' ',read(game / 'events' / 'astral_planes_events.txt'))
+    expect(any(key == 'option' and re.search(r'\bdefault_hide_option\s*=\s*yes\b', body)
+               for key,body,_ in blocks(stock)), 'Review stock event option field')
+    known = {'default_hide_option'}
     for name in ('effects', 'triggers', 'scopes'):
         known.update(re.findall(r'(?m)^(\w+) - ', read(docs / (name + '.log'))))
     for sub in ('scripted_effects','scripted_triggers'):
