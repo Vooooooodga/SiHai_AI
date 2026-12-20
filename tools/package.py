@@ -110,6 +110,7 @@ def package(target):
                    'common/scripted_triggers', 'common/scripted_effects'),
         'envoy': ('events', 'common/message_types', 'common/scripted_triggers', 'common/scripted_effects'),
         'safeguard': ('events', 'common/scripted_triggers', 'common/scripted_effects'),
+        'encounters': ('events','common/on_actions','common/scripted_effects','common/scripted_triggers'),
         'inbox': ('events','common/decisions'),
         'reply': ('events',),
         'survey': ('events', 'common/on_actions', 'common/scripted_triggers', 'common/scripted_effects'),

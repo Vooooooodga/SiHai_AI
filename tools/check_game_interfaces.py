@@ -74,6 +74,8 @@ ENTRY = {
     'on_agenda_finished': (290, 'country'),
     'on_megastructure_build_start': (414, 'country'),
     'on_megastructure_upgrade_begin': (414, 'country'),
+    'on_first_contact_started': (421,'first_contact'),
+    'on_first_contact_finished': (422,'first_contact'),
     'on_country_attacked': (32, 'country'),
 }
 # Declaration and parameter names, not alternative engine commands.
@@ -616,6 +618,82 @@ def check_extraction(base, local):
     print('Mining district filters, capital designation guards and local order declarations checked')
 
 
+def check_encounters(game, local, events, links, docs):
+    """Inspect the local first-contact sources and downstream policy sites."""
+    def top(text):
+        return {k:' '.join(b.split()) for k,b,d in blocks(text) if not d}
+
+    def contains(body, *pieces):
+        for piece in pieces:
+            expect(piece in body, 'Review first contact: '+piece)
+
+    fx = top(folder(local/'scripted_effects'))
+    gates = top(folder(local/'scripted_triggers'))
+    cases = {int(m[1]):' '.join(b.split()) for k,b,d in blocks(events)
+             if not d and (m := re.search(r'\bid\s*=\s*sihaiwater\.(\d+)\b', b))}
+    for n, hooks in [(161,{'on_country_attacked'}), (421,{'on_first_contact_started'}),
+                     (422,{'on_first_contact_finished'}), (424,{'on_policy_changed'}),
+                     (199,{'on_sign_non_aggression_pact','on_sign_defensive_pact'})]:
+        expect({k for k,v in links if v == 'sihaiwater.'+str(n)} == hooks,'Check encounter hook '+str(n))
+    stock = top(folder(game/'common'/'scripted_effects'))['finish_first_contact_effect']
+    contains(stock,'set_country_flag = first_contact_completed@root.contact_country',
+             'has_first_contact_flag = hostile_first_contact_attempted','finish_first_contact = yes')
+    contains(read(game/'events'/'first_contact_events.txt'), 'on_action = on_first_contact_started')
+    contains(read(docs/'triggers.log'),'has_active_first_contact_with = <country>')
+    stock_policy = top(read(game/'common'/'policies'/'00_policies.txt'))['first_contact_protocol']
+    contains(stock_policy, 'name = "first_contact_proactive"', 'name = "first_contact_cautious"',
+             'name = "first_contact_attack_allowed"')
+    contains(cases[421],'owner = { sh_028_active = yes','set_first_contact_flag = sh_fc28_peer@contact_country',
+             'set_first_contact_flag = sh_fc28_start@owner','has_country_flag = sh_fc28_trial')
+    contains(cases[422],'has_first_contact_flag = sh_fc28_peer@from',
+             'has_first_contact_flag = sh_fc28_start@owner',
+             'NOR = { has_first_contact_flag = hostile_first_contact_attempted has_first_contact_flag = sh_fc28_hit@owner }',
+             'id = sihaiwater.423 days = 1 scopes = { from = from }')
+    contains(cases[423],'sh_028_active = yes exists = from has_country_flag = sh_fc28_verify@from',
+             'sh_fc28_contact = { PEER = from }','flag = sh_fc28_recent@from days = 1080')
+    expect('contact_country' not in cases[423] and 'first_contact_flag' not in cases[423],
+           'Delayed event reads a retired contact site')
+    contains(cases[424],'last_changed_policy = first_contact_protocol',
+             'NOT = { has_policy_flag = first_contact_proactive }','remove_country_flag = sh_fc28_trial')
+    contains(fx['sh_fc28_attacked'],'NOT = { has_communications = from } has_active_first_contact_with = from',
+             'every_active_first_contact = {','contact_country = { is_same_value = from }',
+             'NOT = { has_first_contact_flag = sh_fc28_hit@owner }',
+             'has_first_contact_flag = sh_fc28_peer@from','has_first_contact_flag = sh_fc28_test@owner',
+             'has_country_flag = sh_fc28_trial','is_at_war = no',
+             'flag = sh_fc28_lesson days = 4680','flag = sh_protocol_regret days = 4680')
+    contains(gates['sh_fc28_contact'],'has_communications = $PEER$', 'has_country_flag = first_contact_completed@$PEER$',
+             'opinion_hostile_first_contact_vivisection','opinion_hostile_first_contact_hungry')
+    contains(cases[199],'sh_fc28_pact = { PEER = from VIEW = root }','sh_fc28_pact = { PEER = root VIEW = from }')
+    contains(fx['sh_fc28_pact'],'remove_country_flag = sh_fc28_recent@$PEER$',
+             'NOT = { is_same_value = $PEER$ } $VIEW$ = { has_country_flag = sh_fc28_counted@prev',
+             'OR = { has_defensive_pact = prev has_non_aggression_pact = prev }',
+             'sh_fc28_contact = { PEER = prev }','flag = sh_fc28_first days = 2160',
+             'flag = sh_fc28_counted@$PEER$ days = 2160')
+    for site, who in [(cases[8],'from'),(cases[198],'root'),(fx['sh_fc28_attacked'],'from'),
+                      (fx['sh_forget_stakes'],'$PEER$')]:
+        for marker in ('recent','counted'):
+            contains(site,'remove_country_flag = sh_fc28_'+marker+'@'+who)
+    contains(gates['sh_protocol_free'],'NOT = { any_active_first_contact = { always = yes } }',
+             'can_change_policy = first_contact_protocol')
+    contains(fx['sh_spend_contact'],'flag = sh_pace days = 90','flag = sh_access_lock days = 320',
+             'flag = sh_protocol_lock days = 3600')
+    choice = ' '.join([gates['sh_protocol_open'],gates['sh_protocol_guard'],fx['sh_home_choice'],cases[142]])
+    expect(not any(key in choice for key in ('sh_contact_seen','sh_encounter_attack','sh_encounter_repeat')),
+           'General contact or combat still directly authorizes a protocol')
+    contains(cases[161], 'sh_fc28_attacked = yes', 'sh_notice_environment = { KIND = attack }')
+    contains(fx['sh_fc28_review'],'sh_access_start = yes sh_follow_plan = yes')
+    expect(cases[142].count('sh_fc28_review = yes')==2,'Check both discretionary draws')
+    script = events+' '+folder(local/'scripted_effects')
+    changes = [b for k,b,d in blocks(script) if k=='set_policy' and 'first_contact_protocol' in b]
+    expect(len(changes)==2 and 'first_contact_attack_allowed' not in script,'Review first contact policy changes')
+    for verb,mode in [('proactive','open'),('cautious','guard')]:
+        contains(gates['sh_protocol_'+mode], 'sh_protocol_free = yes',
+                 'can_set_policy = { policy = first_contact_protocol option = first_contact_'+verb+' }')
+        contains(fx['sh_fc28_'+verb], 'sh_spend_contact = yes set_policy = { policy = first_contact_protocol option = first_contact_'+verb+' cooldown = yes }',
+                 'id = sihaiwater.162 days = 90')
+    print('First contact: project identity, attack, one-day recheck, two signatories, prior pact and two policy writes checked')
+
+
 def check_inbox(game, local, events, callbacks):
     """Review the one local UI entry and the two stock decision side effects."""
     def top(text):
@@ -762,6 +840,7 @@ def check(game, docs):
                and not re.search(r'\b(?:JOB|job|can_work_specific_job)\s*=\s*'+display+r'\b',source),
                'Review display-only job '+display)
     print('District vacancy cap:',ceiling[1],'capital age/size, mining affinity and two display-only jobs checked')
+    check_encounters(game,local,events,links,docs)
     check_inbox(game,local,events,callbacks)
     check_extraction(base,local)
     check_reports(base,local,events,links,ids,docs)

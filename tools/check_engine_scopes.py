@@ -142,7 +142,7 @@ ITER['pop_amount_percentage']='pop_group'
 HOOKS = {}
 for kinds, names in {
     'country':'''branch_office_closed branch_office_established building_starbase_outpost
-      claim_system commercial_pact_broken country_attacked federation_law_vote_failed
+      claim_system commercial_pact_broken country_attacked first_contact_finished federation_law_vote_failed
       federation_law_vote_succeed join_federation leave_federation planet_bombarded
       post_communications_established post_communications_established_always_fire
       resolution_vetoed ship_order sign_commercial_pact sign_defensive_pact

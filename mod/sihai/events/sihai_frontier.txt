@@ -1,6 +1,6 @@
 namespace = sihaiwater
 
-# An opportunity is information about our own horizon, not a statement about others' intentions.
+# Legacy diagnostic only. A communication event cannot enable a policy.
 country_event = {
     id = sihaiwater.160
     hide_window = yes
@@ -11,6 +11,8 @@ country_event = {
         exists = from
         has_communications = from
         NOT = { is_same_value = from }
+        has_country_flag = first_contact_completed@from
+        from = { is_country_type = default }
         NOT = { has_country_flag = sh_contact_seen }
     }
     immediate = { set_timed_country_flag = { flag = sh_contact_seen days = 540 } }
@@ -22,21 +24,35 @@ country_event = {
     trigger = {
         sh_active = yes
         is_difficulty > 1
-        NOT = { has_country_flag = sh_contact_shock_lock }
+        exists = from
+        NOT = { is_same_value = from }
+        OR = {
+            NOT = { has_country_flag = sh_contact_shock_lock }
+            has_country_flag = sh_fc28_recent@from
+            has_country_flag = sh_fc28_verify@from
+            has_country_flag = sh_fc28_counted@from
+            AND = {
+                NOT = { has_communications = from }
+                has_active_first_contact_with = from
+            }
+        }
     }
     immediate = {
+        # General threat and first-contact experience have separate evidence.
+        # A known opponent cannot spend the only observation of a new project.
         if = {
-            limit = { has_country_flag = sh_encounter_attack is_difficulty > 2 }
-            set_timed_country_flag = { flag = sh_encounter_repeat days = 1620 }
+            limit = { sh_028_active = yes }
+            sh_fc28_attacked = yes
         }
-        set_timed_country_flag = { flag = sh_contact_shock_lock days = 180 }
-        sh_notice_environment = { KIND = attack }
-        set_timed_country_flag = { flag = sh_encounter_attack days = 1620 }
-        # Apparent association can be mistaken. Never penalise a specific peer for it.
         if = {
-            limit = { has_country_flag = sh_open_experience has_policy_flag = first_contact_proactive is_difficulty > 3 }
-            set_timed_country_flag = { flag = sh_protocol_regret days = 4000 }
-            log = "SIHAI FRONTIER attack after outreach"
+            limit = { NOT = { has_country_flag = sh_contact_shock_lock } }
+            if = {
+                limit = { has_country_flag = sh_encounter_attack is_difficulty > 2 }
+                set_timed_country_flag = { flag = sh_encounter_repeat days = 1620 }
+            }
+            set_timed_country_flag = { flag = sh_contact_shock_lock days = 180 }
+            sh_notice_environment = { KIND = attack }
+            set_timed_country_flag = { flag = sh_encounter_attack days = 1620 }
         }
     }
 }
@@ -55,7 +71,7 @@ country_event = {
             }
             log = "SIHAI FRONTIER protocol held"
         }
-        else = { remove_country_flag = sh_open_experience log = "SIHAI FRONTIER protocol changed" }
+        else = { remove_country_flag = sh_open_experience remove_country_flag = sh_fc28_trial log = "SIHAI FRONTIER protocol changed" }
         remove_country_flag = sh_reach_check
         remove_country_flag = sh_caution_check
     }

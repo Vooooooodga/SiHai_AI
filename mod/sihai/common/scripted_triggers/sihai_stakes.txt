@@ -2,6 +2,8 @@
 sh_contact_memory = {
     sh_active = yes
     OR = {
+        has_country_flag = sh_fc28_recent@$PEER$
+        has_country_flag = sh_fc28_counted@$PEER$
         has_country_flag = sh_dispatch28_ticket@$PEER$
         has_country_flag = sh_dispatch28_peer@$PEER$
         has_country_flag = sh_dispatch28_backed@$PEER$

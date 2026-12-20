@@ -1,0 +1,140 @@
+# ROOT victim. FROM attacker. Compare identity only against our own ongoing
+# first contacts. Mark a project once, regardless of combat notification rate.
+sh_fc28_attacked = {
+    remove_country_flag = sh_fc28_recent@from
+    remove_country_flag = sh_fc28_counted@from
+    remove_country_flag = sh_fc28_verify@from
+    if = {
+        limit = {
+            NOT = { has_communications = from }
+            has_active_first_contact_with = from
+        }
+        every_active_first_contact = {
+            limit = {
+                exists = owner
+                owner = { is_same_value = root }
+                exists = contact_country
+                contact_country = { is_same_value = from }
+                NOT = { has_first_contact_flag = sh_fc28_hit@owner }
+            }
+            set_first_contact_flag = sh_fc28_hit@owner
+            if = {
+                limit = {
+                    has_first_contact_flag = sh_fc28_start@owner
+                    has_first_contact_flag = sh_fc28_peer@from
+                    NOT = { has_first_contact_flag = hostile_first_contact_attempted }
+                }
+                owner = {
+                    remove_country_flag = sh_fc28_open
+                    sh_fc28_drop_pair = { VIEW = root }
+                    remove_country_flag = sh_fc28_alarm
+                    set_timed_country_flag = { flag = sh_fc28_alarm days = 1620 }
+                    log = "SIHAI CONTACT attack matched to an active project"
+                }
+                if = {
+                    limit = {
+                        has_first_contact_flag = sh_fc28_test@owner
+                        owner = {
+                            is_difficulty > 3
+                            has_country_flag = sh_open_experience
+                            has_country_flag = sh_fc28_trial
+                            has_policy_flag = first_contact_proactive
+                            is_at_war = no
+                        }
+                    }
+                    owner = {
+                        remove_country_flag = sh_protocol_regret
+                        remove_country_flag = sh_fc28_lesson
+                        set_timed_country_flag = { flag = sh_protocol_regret days = 4680 }
+                        set_timed_country_flag = { flag = sh_fc28_lesson days = 4680 }
+                        log = "SIHAI CONTACT adverse experience during outreach"
+                    }
+                }
+            }
+        }
+    }
+}
+
+# Called for each eligible AI signatory of an actual non-aggression or
+# defensive pact. Consume the completed encounter even if now invalid.
+sh_fc28_pact = {
+    if = {
+        limit = { has_country_flag = sh_fc28_recent@$PEER$ }
+        remove_country_flag = sh_fc28_recent@$PEER$
+        if = {
+            limit = { sh_fc28_contact = { PEER = $PEER$ } }
+            if = {
+                limit = { sh_fc28_guarded = no }
+                remove_country_flag = sh_fc28_open
+                set_timed_country_flag = { flag = sh_fc28_open days = 1440 }
+                log = "SIHAI CONTACT security pact after contact"
+            }
+            else_if = {
+                limit = {
+                    sh_fc28_revisable = yes
+                    NOT = { has_country_flag = sh_fc28_counted@$PEER$ }
+                }
+                if = {
+                    limit = {
+                        has_country_flag = sh_fc28_first
+                        any_relation = {
+                            NOT = { is_same_value = $PEER$ }
+                            $VIEW$ = {
+                                has_country_flag = sh_fc28_counted@prev
+                                OR = { has_defensive_pact = prev has_non_aggression_pact = prev }
+                                sh_fc28_contact = { PEER = prev }
+                            }
+                        }
+                    }
+                    sh_fc28_drop_pair = { VIEW = $VIEW$ }
+                    remove_country_flag = sh_fc28_alarm
+                    remove_country_flag = sh_fc28_lesson
+                    remove_country_flag = sh_protocol_regret
+                    set_timed_country_flag = { flag = sh_fc28_open days = 1440 }
+                    log = "SIHAI CONTACT two partners changed the assessment"
+                }
+                else = {
+                    sh_fc28_drop_pair = { VIEW = $VIEW$ }
+                    set_timed_country_flag = { flag = sh_fc28_first days = 2160 }
+                    set_timed_country_flag = { flag = sh_fc28_counted@$PEER$ days = 2160 }
+                    log = "SIHAI CONTACT one partner insufficient"
+                }
+            }
+        }
+    }
+}
+
+# The draw spends this review even when eligibility is lost. No retry.
+sh_fc28_review = {
+    if = {
+        limit = {
+            sh_028_active = yes
+            has_country_flag = sh_fc28_option
+            sh_access_start = yes
+            sh_follow_plan = yes
+        }
+        if = {
+            limit = { sh_protocol_guard = yes }
+            log = "SIHAI CONTACT review chose caution"
+            sh_fc28_cautious = yes
+        }
+        else_if = {
+            limit = { has_country_flag = sh_fc28_open sh_protocol_open = yes }
+            log = "SIHAI CONTACT review chose outreach"
+            sh_fc28_proactive = yes
+        }
+    }
+}
+
+# Only after an actual pact or a new, matched attack. No daily or annual
+# search. A vanished relation is invalidated by .121 if it reconnects.
+sh_fc28_drop_pair = {
+    if = {
+        limit = { has_country_flag = sh_fc28_first }
+        remove_country_flag = sh_fc28_first
+        every_relation = {
+            limit = { $VIEW$ = { has_country_flag = sh_fc28_counted@prev } }
+            $VIEW$ = { remove_country_flag = sh_fc28_counted@prev }
+        }
+    }
+}

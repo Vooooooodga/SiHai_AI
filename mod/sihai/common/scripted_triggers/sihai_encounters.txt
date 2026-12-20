@@ -1,0 +1,44 @@
+# Observations available to THIS. Read only our side of the opinion record.
+# A negative record is a veto, never proof of when or how a ship was lost.
+sh_fc28_contact = {
+    sh_028_active = yes
+    is_difficulty > 2
+    exists = $PEER$
+    NOT = { is_same_value = $PEER$ }
+    has_communications = $PEER$
+    has_country_flag = first_contact_completed@$PEER$
+    $PEER$ = { is_country_type = default }
+    NOR = {
+        has_active_first_contact_with = $PEER$
+        is_hostile = $PEER$
+        is_at_war_with = $PEER$
+        has_truce = $PEER$
+        has_rival = $PEER$
+        has_country_flag = sh_incoming_claim@$PEER$
+        has_opinion_modifier = { who = $PEER$ modifier = opinion_hostile_first_contact }
+        has_opinion_modifier = { who = $PEER$ modifier = opinion_hostile_first_contact_vivisection }
+        has_opinion_modifier = { who = $PEER$ modifier = opinion_hostile_first_contact_hungry }
+    }
+}
+
+# The old regret flag also exists in old campaigns without project evidence.
+# It cannot be used alone. Two distinct subsequent partners may temper it.
+sh_fc28_guarded = {
+    OR = {
+        has_country_flag = sh_fc28_alarm
+        AND = {
+            has_country_flag = sh_protocol_regret
+            has_country_flag = sh_fc28_lesson
+        }
+    }
+}
+
+sh_fc28_revisable = {
+    is_difficulty > 4
+    sh_hurt28_rigid = no
+    OR = {
+        is_xenophile = yes
+        sh_hurt28_conciliatory = yes
+        AND = { is_difficulty > 5 sh_kin28_identity = no }
+    }
+}

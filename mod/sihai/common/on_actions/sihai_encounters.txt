@@ -1,0 +1,4 @@
+# Project owner evaluates only an encounter they personally observed.
+on_first_contact_started = { events = { sihaiwater.421 } }
+on_first_contact_finished = { events = { sihaiwater.422 } }
+on_policy_changed = { events = { sihaiwater.424 } }

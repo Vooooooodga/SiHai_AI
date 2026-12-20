@@ -1,0 +1,106 @@
+namespace = sihaiwater
+
+# A new, owned project. No classification of an unidentified counterpart.
+# Old projects without a start observation cannot become positive examples.
+first_contact_event = {
+    id = sihaiwater.421
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        exists = owner
+        exists = contact_country
+        NOT = { has_first_contact_flag = sh_fc28_start@owner }
+        owner = {
+            sh_028_active = yes
+            is_difficulty > 1
+            NOT = { is_same_value = root.contact_country }
+            NOT = { has_communications = root.contact_country }
+        }
+    }
+    immediate = {
+        set_first_contact_flag = sh_fc28_start@owner
+        set_first_contact_flag = sh_fc28_peer@contact_country
+        if = {
+            limit = {
+                owner = {
+                    has_country_flag = sh_fc28_trial
+                    has_policy_flag = first_contact_proactive
+                }
+            }
+            set_first_contact_flag = sh_fc28_test@owner
+        }
+    }
+}
+
+# FROM and the project's contact must match. This callback proves neither
+# a successful negotiation nor a benign intent. Verify communications later.
+first_contact_event = {
+    id = sihaiwater.422
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        exists = owner
+        exists = from
+        has_first_contact_flag = sh_fc28_peer@from
+        OR = {
+            NOT = { exists = contact_country }
+            contact_country = { is_same_value = from }
+        }
+        has_first_contact_flag = sh_fc28_start@owner
+        NOR = {
+            has_first_contact_flag = hostile_first_contact_attempted
+            has_first_contact_flag = sh_fc28_hit@owner
+        }
+        owner = {
+            sh_028_active = yes
+            is_difficulty > 2
+            NOT = { is_same_value = from }
+        }
+    }
+    immediate = {
+        remove_first_contact_flag = sh_fc28_start@owner
+        owner = {
+            set_timed_country_flag = { flag = sh_fc28_verify@from days = 3 }
+            country_event = { id = sihaiwater.423 days = 1 scopes = { from = from } }
+        }
+    }
+}
+
+# No reference to a retired project in this delayed event. A letter, a
+# purchased contact or a quiet year cannot substitute for an agreement.
+country_event = {
+    id = sihaiwater.423
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        sh_028_active = yes
+        exists = from
+        has_country_flag = sh_fc28_verify@from
+    }
+    immediate = {
+        remove_country_flag = sh_fc28_verify@from
+        if = {
+            limit = { sh_fc28_contact = { PEER = from } }
+            set_timed_country_flag = { flag = sh_fc28_recent@from days = 1080 }
+            log = "SIHAI CONTACT project recorded without credit"
+        }
+    }
+}
+
+# Never reinstate a trial after switching away, even if the policy later
+# returns to proactive before the 90-day readback.
+country_event = {
+    id = sihaiwater.424
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        sh_028_active = yes
+        has_country_flag = sh_fc28_trial
+        last_changed_policy = first_contact_protocol
+        NOT = { has_policy_flag = first_contact_proactive }
+    }
+    immediate = {
+        remove_country_flag = sh_fc28_trial
+        remove_country_flag = sh_open_experience
+    }
+}
