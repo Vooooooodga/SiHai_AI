@@ -13,12 +13,7 @@ sh_network_case = {
             AND = {
                 has_country_flag = sh_dispatch
                 NOT = { has_country_flag = sh_field }
-                any_envoy = { has_envoy_task = { task = none } has_envoy_cooldown = no }
-                OR = {
-                    is_difficulty < 3
-                    NOT = { any_active_first_contact = { always = yes } }
-                    count_envoy = { count >= 2 limit = { has_envoy_task = { task = none } has_envoy_cooldown = no } }
-                }
+                sh_dispatch_available = yes
             }
         }
     }

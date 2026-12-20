@@ -99,6 +99,9 @@ sh_listen28_compare = {
             60 = {
                 modifier = { factor = 1.5 is_pacifist = yes }
                 modifier = { factor = 1.4 has_resource = { type = influence amount < 280 } }
+                # One previous cancellation favours waiting on an already
+                # staffed network. The target is not blamed for that event.
+                modifier = { factor = 1.7 has_country_flag = sh_cancel@from }
                 modifier = { factor = 0.45 has_country_flag = sh_empty@from }
                 modifier = { factor = 0.5 sh_use_fleet_prior = yes has_country_flag = sh_outmatched@from }
                 if = {
@@ -126,5 +129,92 @@ sh_listen28_compare = {
                 log = "SIHAI INQUIRY keep active option"
             }
         }
+    }
+}
+
+# This draw can decline, both initially and after one timed assessment.
+sh_inquest28_decide = {
+    random_list = {
+        45 = {
+            modifier = { factor = 1.5 is_militarist = yes }
+            modifier = { factor = 0.5 is_pacifist = yes }
+            modifier = { factor = 0.6 is_xenophile = yes }
+            modifier = { factor = 1.4 is_dictatorial_authority = yes }
+            modifier = { factor = 0.65 is_democratic_authority = yes }
+            # Low tiers react to staleness only. At depth 2+, use at most
+            # one mutually exclusive interpretation of a prior reading.
+            modifier = { factor = 0.7 is_difficulty < 2 has_stale_intel = { who = from intel = relative_fleet } }
+            # Replace the normal reversal weight, never multiply both.
+            modifier = { factor = 1.4 sh_check_instead = yes sh_prior_caution = no }
+            modifier = { factor = 1.65 sh_prior_caution = yes }
+            modifier = { factor = 1.35 has_country_flag = sh_verify_position@from }
+            modifier = { factor = 0.55 is_difficulty > 4 has_country_flag = sh_production_review@from has_resource = { type = energy amount < 1200 } }
+            modifier = { factor = 0.45 sh_focus28_unfinished = yes }
+            modifier = { factor = 0.55 sh_use_fleet_prior = yes has_country_flag = sh_parity@from has_country_flag = sh_read_short@from }
+            modifier = { factor = 0.8 sh_use_fleet_prior = yes has_country_flag = sh_parity@from NOT = { has_country_flag = sh_read_short@from } }
+            modifier = { factor = 1.55 sh_use_fleet_prior = yes has_country_flag = sh_outmatched@from has_country_flag = sh_read_short@from }
+            modifier = { factor = 1.25 sh_use_fleet_prior = yes has_country_flag = sh_outmatched@from NOT = { has_country_flag = sh_read_short@from } }
+            modifier = { factor = 1.4 is_difficulty > 2 sh_probe_option = yes OR = { has_country_flag = sh_lost_to@from has_country_flag = sh_repeated_claim@from } }
+            modifier = { factor = 0.5 sh_cover = yes }
+            modifier = { factor = 0.35 has_country_flag = sh_cancel@from }
+            modifier = { factor = 1.5 sh_assigned = yes }
+            modifier = { factor = 0.4 sh_last_envoy = yes }
+            modifier = { factor = 0.5 is_difficulty > 1 has_country_flag = sh_empty@from }
+            modifier = { factor = 0.5 is_difficulty > 2 has_resource = { type = influence amount < 100 } }
+            modifier = { factor = 0.65 is_difficulty > 2 has_ai_expansion_plan = yes }
+            sh_note_prior_choice = { DIRECTION = outmatched }
+            sh_begin_inquiry = yes
+        }
+        55 = {
+            sh_note_prior_choice = { DIRECTION = parity }
+            log = "SIHAI WAIT exposure cost"
+        }
+    }
+}
+
+# At most one pending review nationally. The lock outlives all keys and
+# survives interruption. No envoy is reserved or influenced until approval.
+sh_inquest28_book = {
+    set_timed_country_flag = { flag = sh_inquest28_lock days = 115 }
+    set_timed_country_flag = { flag = sh_inquest28_due days = 105 }
+    set_timed_country_flag = { flag = sh_inquest28_peer@from days = 105 }
+    if = {
+        limit = { exists = ruler }
+        set_timed_country_flag = { flag = sh_inquest28_sponsor@ruler days = 105 }
+    }
+    if = {
+        limit = { sh_inquest28_scrutiny = yes }
+        set_timed_country_flag = { flag = sh_inquest28_hearing days = 105 }
+        log = "SIHAI OUTLOOK inquiry needs corroboration"
+    }
+    if = {
+        limit = { sh_inquest28_near = yes }
+        set_timed_country_flag = { flag = sh_inquest28_timing days = 105 }
+        log = "SIHAI OUTLOOK near threshold"
+    }
+    country_event = { id = sihaiwater.433 days = 95 scopes = { from = from } }
+    log = "SIHAI OUTLOOK inquiry deferred"
+}
+sh_inquest28_stop = {
+    remove_country_flag = sh_inquest28_due
+    remove_country_flag = sh_inquest28_timing
+    remove_country_flag = sh_inquest28_hearing
+}
+# Only score the timing question if it actually informed this review.
+# Nothing here says how information arrived or blames the neighbour.
+sh_inquest28_note = {
+    if = {
+        limit = {
+            is_difficulty > 3
+            has_country_flag = sh_inquest28_timing
+            is_running_espionage_operation = no
+        }
+        remove_country_flag = sh_inquest28_seen@from
+        remove_country_flag = sh_inquest28_dry@from
+        if = {
+            limit = { has_intel = { who = from intel = relative_fleet } }
+            set_timed_country_flag = { flag = sh_inquest28_seen@from days = 1080 }
+        }
+        else = { set_timed_country_flag = { flag = sh_inquest28_dry@from days = 1080 } }
     }
 }

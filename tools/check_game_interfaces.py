@@ -375,7 +375,9 @@ def check_decision_evidence(base, docs, links, events, effects, triggers):
                         'sh_review_prior_choice = yes sh_date_assessment = yes')
            and contains(effects['sh_review_prior_choice'],'remove_country_flag = sh_prior_choice@from',
                         'has_country_flag = sh_fleet_flip@from','sh_prior_recheck@from days = 720')
-           and contains(events[11],'sh_check_instead = yes sh_prior_caution = no','factor = 1.65 sh_prior_caution = yes')
+           and 'sh_inquest28_decide = yes' in events[11] and 'sh_inquest28_decide = yes' in events[433]
+           and contains(effects['sh_inquest28_decide'],'sh_check_instead = yes sh_prior_caution = no',
+                        'factor = 1.65 sh_prior_caution = yes','sh_begin_inquiry = yes')
            and 'sh_prior_caution = yes' in effects['sh_listen28_compare'], 'Review prior use and reassessment')
     expect(('on_fleet_destroyed_victim','sihaiwater.340') in links
            and contains(events[340],'sh_sol_visible_pair = yes','sh_sol_partner@from','sh_sol_partner@root',
@@ -476,7 +478,61 @@ def check_vigilance(base, events, effects, triggers, budget):
     for number in (9,121,199):
         for peer in ('from','root'):
             require(events[number],'sh_view28_deescalate = { PEER = '+peer+' }')
-    require(events[11],'has_country_flag = sh_production_review@from')
+    # First assessment and the optional second one share the very same
+    # choice, including the benefit of fresh non-military comparisons.
+    require(effects['sh_inquest28_decide'],'has_country_flag = sh_production_review@from',
+            'sh_begin_inquiry = yes','sh_note_prior_choice = { DIRECTION = parity }')
+    ordered(effects['sh_focus28_border'],'intel = { who = prev value < 28 }',
+            'flag = sh_inquest28_low@prev days = 75','intel = { who = prev value < 29 }',
+            'flag = sh_inquest28_mid@prev days = 75','id = sihaiwater.11 days = 60')
+    ordered(events[11],'sh_inquest28_wait = yes','sh_inquest28_book = yes',
+            'sh_inquest28_can_ask = yes','sh_inquest28_scrutiny = no','sh_inquest28_decide = yes')
+    require(triggers['sh_inquest28_near'],'who = from value >= 28','who = from value < 30',
+            'sh_inquest28_seen@from','sh_inquest28_dry@from','sh_inquest28_mid@from','who = from value >= 29')
+    require(triggers['sh_inquest28_wait'],'sh_028_active = yes','is_difficulty > 2',
+            'sh_observer28_reason = yes','sh_inquest28_urgent = no','sh_inquest28_near = yes',
+            'sh_inquest28_scrutiny = yes','has_country_flag = sh_cancel@from')
+    require(triggers['sh_inquest28_scrutiny'],'is_pacifist = yes','is_democratic_authority = yes',
+            'civic_shadow_council','civic_parliamentary_system','ruler.pop_faction = { faction_approval < 0.5 }')
+    require(triggers['sh_inquest28_authorized'],'sh_inquest28_sponsor@ruler','sh_inquest28_hearing',
+            'sh_inquest28_scrutiny = yes','sh_inquest28_support = yes')
+    ordered(triggers['sh_inquest28_support'],'sh_incoming_claim@from','intel = intel_economy_relative_power',
+            'intel = intel_tech_relative_power','category = economy value < equivalent',
+            'category = technology value < equivalent')
+    require(triggers['sh_inquest28_can_ask'],'sh_watch_budget = yes','sh_staff_case = yes',
+            'sh_observer28_reason = yes','sh_no_reentry = { PEER = from }','sh_probe_option = yes')
+    booking=effects['sh_inquest28_book']
+    require(booking,'sh_inquest28_lock days = 115','sh_inquest28_due days = 105',
+            'sh_inquest28_sponsor@ruler days = 105','sh_inquest28_peer@from days = 105',
+            'id = sihaiwater.433 days = 95 scopes = { from = from }')
+    ordered(events[433],'sh_inquest28_due','exists = from','sh_inquest28_peer@from',
+            'sh_pressure = yes','sh_inquest28_note = yes','intel = relative_fleet','sh_assess_visible = yes',
+            'sh_inquest28_authorized = no','sh_free = yes','sh_sample_edge = yes',
+            'flag = sh_edge_check@from days = 35','limit = { has_country_flag = sh_edge_gap }',
+            'sh_inquest28_can_ask = yes',
+            'sh_read_position = yes','sh_pace days = 90','sh_inquest28_decide = yes','sh_inquest28_stop = yes')
+    expect(sum(b.count('id = sihaiwater.433 days') for b in list(events.values())+list(effects.values()))==1
+           and not any(x in booking+events[433]+effects['sh_inquest28_note'] for x in
+                       ('sh_begin_inquiry','sh_debit','sh_credit','add_intel','add_resource','relative_power =')),
+           'Review scope of second look, privilege or repeat')
+    for block in ('sh_reopen','sh_displace','sh_probe_disconnect'):
+        require(effects[block],'sh_inquest28_stop = yes')
+    for k in ('seen','dry'):
+        require(effects['sh_inquest28_note'],'sh_inquest28_'+k+'@from days = 1080')
+        require(effects['sh_probe_disconnect'],'remove_country_flag = sh_inquest28_'+k+'@$PEER$')
+    require(triggers['sh_mission_priority'],'has_country_flag = sh_dispatch','sh_dispatch_available = yes',
+            'owner = { is_same_value = root }','sh_case@prev.target','task = spy_network target = prev.target',
+            'sh_network_case = yes')
+    require(triggers['sh_dispatch_available'],'task = none','has_envoy_cooldown = no','any_active_first_contact',
+            'count >= 2')
+    require(triggers['sh_network_case'],'sh_dispatch_available = yes')
+    ordered(events[16],'sh_staff_case = no','sh_end_inquiry = yes','has_country_flag = sh_dispatch','sh_end_inquiry = yes')
+    expect('sh_inconclusive' not in events[16].split('sh_staff_case = no')[-1],
+           'Dispatch without assignment must not count as an inconclusive result')
+    ordered(effects['sh_record_exposure'],'sh_own_exposure =','sh_burned@$PEER$ days = 1080',
+            'has_country_flag = sh_probe_key@$PEER$','sh_probe_drop = yes','remove_country_flag = sh_probe_key@$PEER$')
+    require(effects['sh_listen28_compare'],'has_country_flag = sh_cancel@from')
+    print('Inquiry: two intel observations, government consent, single follow-up, envoy and exposure guards checked')
     for number in (172,229,231,426):
         ordered(events[number],'has_intel = { who = from intel = relative_fleet }',
                 'relative_power = { who = from category = fleet')

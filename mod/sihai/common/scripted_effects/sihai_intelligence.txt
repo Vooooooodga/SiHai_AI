@@ -10,6 +10,15 @@ sh_probe_drop = {
 # Leave historical diplomatic penalties, attention locks and vanilla tasks alone.
 sh_probe_disconnect = {
     if = {
+        limit = { has_country_flag = sh_inquest28_peer@$PEER$ }
+        sh_inquest28_stop = yes
+        remove_country_flag = sh_inquest28_peer@$PEER$
+    }
+    remove_country_flag = sh_inquest28_low@$PEER$
+    remove_country_flag = sh_inquest28_mid@$PEER$
+    remove_country_flag = sh_inquest28_seen@$PEER$
+    remove_country_flag = sh_inquest28_dry@$PEER$
+    if = {
         limit = {
             OR = {
                 AND = { has_country_flag = sh_watch has_country_flag = sh_case@$PEER$ }

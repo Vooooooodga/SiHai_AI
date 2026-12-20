@@ -33,8 +33,15 @@ country_event = {
         }
         else_if = {
             limit = { NOT = { has_country_flag = sh_horizon } }
-            sh_inconclusive = yes
-            log = "SIHAI CLOSED horizon"
+            if = {
+                limit = { sh_assigned = yes }
+                sh_inconclusive = yes
+                log = "SIHAI CLOSED horizon"
+            }
+            else = {
+                sh_end_inquiry = yes
+                log = "SIHAI CLOSED horizon without envoy"
+            }
         }
         else_if = {
             limit = { sh_own_operation = yes }
@@ -72,15 +79,17 @@ country_event = {
             sh_end_inquiry = yes
             log = "SIHAI CLOSED envoy reassigned"
         }
-        else_if = {
-            limit = { NOT = { has_country_flag = sh_dispatch } }
-            sh_inconclusive = yes
-            log = "SIHAI CLOSED no assignment"
-        }
+        # Neither a competing duty nor an unused dispatch window says
+        # anything about the counterpart or the quality of its intel.
         else_if = {
             limit = { sh_staff_case = no }
             sh_end_inquiry = yes
             log = "SIHAI CLOSED competing assignment"
+        }
+        else_if = {
+            limit = { NOT = { has_country_flag = sh_dispatch } }
+            sh_end_inquiry = yes
+            log = "SIHAI CLOSED dispatch expired without assignment"
         }
         if = {
             limit = { has_country_flag = sh_watch }

@@ -15,24 +15,46 @@ sh_dispatch_room = {
         count_envoy = { count >= 2 limit = { has_envoy_task = { task = none } has_envoy_cooldown = no } }
     }
 }
-# A monthly-confirmed assignment does not need a second envoy. Before
-# confirmation an alert may pause the additional strategy until the check.
+# Country scope. An unstaffed proposal must leave a ready envoy for
+# first contact at tier three and above. A live assignment needs no hire.
+sh_dispatch_available = {
+    any_envoy = { has_envoy_task = { task = none } has_envoy_cooldown = no }
+    OR = {
+        is_difficulty < 3
+        NOT = { any_active_first_contact = { always = yes } }
+        count_envoy = { count >= 2 limit = { has_envoy_task = { task = none } has_envoy_cooldown = no } }
+    }
+}
+# Strategy ROOT is the observer. A new network need not exist yet.
+# A native posting can precede the first monthly confirmation. In that
+# interval retain the alert reserve and verify the actual network too.
 sh_mission_priority = {
     has_country_flag = sh_horizon
     OR = { sh_dispatch_room = yes has_country_flag = sh_field }
+    OR = {
+        AND = {
+            NOT = { has_country_flag = sh_field }
+            has_country_flag = sh_dispatch
+            sh_dispatch_available = yes
+        }
+        AND = {
+            any_envoy = { has_envoy_task = { task = spy_network } }
+            any_spynetwork = {
+                exists = owner
+                owner = { is_same_value = root }
+                exists = target
+                exists = leader
+                owner = { has_country_flag = sh_case@prev.target }
+                leader = { is_owned_by = root has_envoy_task = { task = spy_network target = prev.target } }
+                sh_network_case = yes
+            }
+        }
+    }
 }
 sh_staff_case = {
     OR = {
         sh_assigned = yes
-        AND = {
-            sh_dispatch_room = yes
-            any_envoy = { has_envoy_task = { task = none } has_envoy_cooldown = no }
-            OR = {
-                is_difficulty < 3
-                sh_last_envoy = no
-                NOT = { any_active_first_contact = { always = yes } }
-            }
-        }
+        AND = { sh_dispatch_room = yes sh_dispatch_available = yes }
     }
 }
 sh_valid_case = {

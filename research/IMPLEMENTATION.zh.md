@@ -2,6 +2,16 @@
 
 按 [需求原表](requirements.psv) 编号。[M4](LIVE-M4.zh.md)只测了修订前的 `f40001b`。0.26.0 朋友包修正一处旧情报调用，[0.27.0](INTEGRATION-027.zh.md)、[0.27.1](INTELLIGENCE-0271.zh.md) 和 [0.27.2](DEVELOPMENT-0272.zh.md) 的变化尚未进游戏。“实测片段”只代表已观察到的局部现象。参见[改动清单](../CURRENT.zh.md)和[任务书](../GOAL.zh.md)。
 
+## 0.28.24 增补　[仅静态检查]
+
+| 需求 | 实现 | 尚未核实 |
+|---|---|---|
+| 05、07、09、13、29 | [年初所选对象](../mod/sihai/common/scripted_effects/sihai_attention.txt)的情报区间与 60 天后的读数比较。[延迟决定](../mod/sihai/events/sihai_security.txt)发生在再过 95 天，届时须有明确的舰力情报才能比较强弱 | 不同来源叠加、缺报、消息变化、等待后改变实际行动 |
+| 12、15、18、27 | [审批](../mod/sihai/common/scripted_triggers/sihai_observer.txt)区分议会制度、暗影议会、执政者派系支持和和平主义。延后授权须核对同一统治者，重新检查边境、预算与人手 | 真实换届、派系变化、边境舰队移动和原版特使竞争 |
+| 29、30、49、55、60 | [人手判断](../mod/sihai/common/scripted_triggers/sihai_field.txt)与[无收获记录](../mod/sihai/events/sihai_field.txt)分开。[政治暴露](../mod/sihai/common/scripted_effects/sihai_incident.txt)只关闭同对象的调查增量。等待结果按对象保留三年 | 原版行动能否实际发生、双边暴露的覆盖率、大图开销、旧局接续与退出 |
+
+[来源、限制和复核步骤](INTEGRATION-02824.zh.md)
+
 ## 0.28.23 增补　[仅静态检查]
 
 | 需求 | 实现 | 尚未核实 |
@@ -442,7 +452,7 @@
 | `sihai_response.txt` | [T](../mod/sihai/common/scripted_triggers/sihai_response.txt) · [E](../mod/sihai/events/sihai_response.txt) | 34、35、36、37、38、70、71 |
 | `sihai_safeguard.txt` | [F](../mod/sihai/common/scripted_effects/sihai_safeguard.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_safeguard.txt) · [E](../mod/sihai/events/sihai_safeguard.txt) | 391、392、393 |
 | `sihai_screen.txt` | [F](../mod/sihai/common/scripted_effects/sihai_screen.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_screen.txt) · [E](../mod/sihai/events/sihai_screen.txt) | 114、115 |
-| `sihai_security.txt` | [T](../mod/sihai/common/scripted_triggers/sihai_security.txt) · [E](../mod/sihai/events/sihai_security.txt) | 10、11、12、13、14 |
+| `sihai_security.txt` | [T](../mod/sihai/common/scripted_triggers/sihai_security.txt) · [E](../mod/sihai/events/sihai_security.txt) | 10、11、12、13、14、433 |
 | `sihai_service.txt` | [O](../mod/sihai/common/on_actions/sihai_service.txt) · [F](../mod/sihai/common/scripted_effects/sihai_service.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_service.txt) · [E](../mod/sihai/events/sihai_service.txt) | 404、405、406 |
 | `sihai_settlement.txt` | [B](../mod/sihai/common/ai_budget/sihai_settlement.txt) · [O](../mod/sihai/common/on_actions/sihai_settlement.txt) · [F](../mod/sihai/common/scripted_effects/sihai_settlement.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_settlement.txt) · [E](../mod/sihai/events/sihai_settlement.txt) | 240、241、242、243、350、351、352、353、354 |
 | `sihai_shelter.txt` | [F](../mod/sihai/common/scripted_effects/sihai_shelter.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_shelter.txt) · [E](../mod/sihai/events/sihai_shelter.txt) | 80、81、82、83、84、85、86、87 |

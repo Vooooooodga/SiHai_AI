@@ -13,11 +13,26 @@ sh_record_exposure = {
             NOT = { has_country_flag = sh_burned@$PEER$ }
         }
         set_timed_country_flag = { flag = sh_burned@$PEER$ days = 1080 }
+        # The 300-day spacing lock outlives the 285-day address and its bid.
+        # A bilateral response cannot identify which operation drew attention.
+        if = {
+            limit = {
+                has_country_flag = sh_probe_key@$PEER$
+                OR = { has_country_flag = sh_probe_pending has_country_flag = sh_probe_bid }
+            }
+            if = {
+                limit = { has_country_flag = sh_probe_bid }
+                log = "SIHAI PROBE ship preference withdrawn on bilateral exposure"
+            }
+            else = { log = "SIHAI PROBE pending review closed on bilateral exposure" }
+            sh_probe_drop = yes
+            remove_country_flag = sh_probe_key@$PEER$
+        }
         # Prior voluntary cooperation is no longer a reason to prefer this source.
         remove_country_flag = sh_helped@$PEER$
         remove_country_flag = sh_two_prompt@$PEER$
         remove_country_flag = sh_warned@$PEER$
-        log = "SIHAI EXPOSED bilateral pause"
+        log = "SIHAI EXPOSED bilateral pause, operation unknown"
     }
 }
 

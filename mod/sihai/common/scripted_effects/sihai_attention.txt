@@ -4,6 +4,23 @@ sh_focus28_border = {
     set_timed_country_flag = { flag = sh_observing days = 80 }
     set_timed_country_flag = { flag = sh_observe@prev days = 80 }
     remove_country_flag = sh_focus28_later@prev
+    # This is the observer's own country-intel number, not infiltration
+    # or the other side's forces. Compare only while both readings lack a fleet report.
+    if = {
+        limit = {
+            sh_028_active = yes
+            is_difficulty > 2
+            NOT = { has_intel = { who = prev intel = relative_fleet } }
+        }
+        if = {
+            limit = { intel = { who = prev value < 28 } }
+            set_timed_country_flag = { flag = sh_inquest28_low@prev days = 75 }
+        }
+        else_if = {
+            limit = { intel = { who = prev value < 29 } }
+            set_timed_country_flag = { flag = sh_inquest28_mid@prev days = 75 }
+        }
+    }
     country_event = { id = sihaiwater.11 days = 60 scopes = { from = prev } }
 }
 sh_focus28_select = {

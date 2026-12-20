@@ -14,6 +14,7 @@ sh_displace = {
     sh_end_inquiry = yes
     remove_country_flag = sh_probe_receipt
     sh_probe_drop = yes
+    sh_inquest28_stop = yes
     remove_country_flag = sh_observing
     remove_country_flag = sh_verify_civilian
     remove_country_flag = sh_verify_calm

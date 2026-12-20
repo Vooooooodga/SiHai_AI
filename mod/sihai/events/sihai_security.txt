@@ -82,60 +82,25 @@ country_event = {
             log = "SIHAI BORDER PRIORITY"
         }
         else_if = {
+            limit = { sh_inquest28_wait = yes }
+            sh_inquest28_book = yes
+        }
+        else_if = {
             limit = {
-                sh_watch_budget = yes
-                NOT = { has_country_flag = sh_spent }
-                NOT = { has_research_agreement = from }
-                NOT = { sh_no_reentry = { PEER = from } }
-                sh_observer28_reason = yes
-                sh_staff_case = yes
-                # At higher tiers avoid spending a last envoy on a decision
-                # we cannot act on unless it could change expansion or policy.
+                sh_inquest28_can_ask = yes
+                # If an interruption prevents the hearing, don't bypass it.
                 OR = {
-                    is_difficulty < 4
-                    sh_probe_option = yes
-                    AND = { has_ai_expansion_plan = yes has_country_flag = sh_scout }
-                    has_policy_flag = economic_policy_military
+                    sh_028_active = no
+                    is_difficulty < 3
+                    sh_inquest28_urgent = yes
+                    sh_inquest28_scrutiny = no
                 }
             }
-            random_list = {
-                45 = {
-                    modifier = { factor = 1.5 is_militarist = yes }
-                    modifier = { factor = 0.5 is_pacifist = yes }
-                    modifier = { factor = 0.6 is_xenophile = yes }
-                    modifier = { factor = 1.4 is_dictatorial_authority = yes }
-                    modifier = { factor = 0.65 is_democratic_authority = yes }
-                    # Low tiers react to staleness only. At depth 2+, use at most
-                    # one mutually exclusive interpretation of a prior reading.
-                    modifier = { factor = 0.7 is_difficulty < 2 has_stale_intel = { who = from intel = relative_fleet } }
-                    # Replace the normal reversal weight, never multiply both.
-                    modifier = { factor = 1.4 sh_check_instead = yes sh_prior_caution = no }
-                    modifier = { factor = 1.65 sh_prior_caution = yes }
-                    modifier = { factor = 1.35 has_country_flag = sh_verify_position@from }
-                    modifier = { factor = 0.55 is_difficulty > 4 has_country_flag = sh_production_review@from has_resource = { type = energy amount < 1200 } }
-                    modifier = { factor = 0.45 sh_focus28_unfinished = yes }
-                    modifier = { factor = 0.55 sh_use_fleet_prior = yes has_country_flag = sh_parity@from has_country_flag = sh_read_short@from }
-                    modifier = { factor = 0.8 sh_use_fleet_prior = yes has_country_flag = sh_parity@from NOT = { has_country_flag = sh_read_short@from } }
-                    modifier = { factor = 1.55 sh_use_fleet_prior = yes has_country_flag = sh_outmatched@from has_country_flag = sh_read_short@from }
-                    modifier = { factor = 1.25 sh_use_fleet_prior = yes has_country_flag = sh_outmatched@from NOT = { has_country_flag = sh_read_short@from } }
-                    modifier = { factor = 1.4 is_difficulty > 2 sh_probe_option = yes OR = { has_country_flag = sh_lost_to@from has_country_flag = sh_repeated_claim@from } }
-                    modifier = { factor = 0.5 sh_cover = yes }
-                    modifier = { factor = 0.35 has_country_flag = sh_cancel@from }
-                    modifier = { factor = 1.5 sh_assigned = yes }
-                    modifier = { factor = 0.4 sh_last_envoy = yes }
-                    modifier = { factor = 0.5 is_difficulty > 1 has_country_flag = sh_empty@from }
-                    modifier = { factor = 0.5 is_difficulty > 2 has_resource = { type = influence amount < 100 } }
-                    modifier = { factor = 0.65 is_difficulty > 2 has_ai_expansion_plan = yes }
-                    sh_note_prior_choice = { DIRECTION = outmatched }
-                    sh_begin_inquiry = yes
-                }
-                55 = {
-                    sh_note_prior_choice = { DIRECTION = parity }
-                    log = "SIHAI WAIT exposure cost"
-                }
-            }
+            sh_inquest28_decide = yes
         }
         else = { log = "SIHAI WAIT uncertain" }
+        remove_country_flag = sh_inquest28_low@from
+        remove_country_flag = sh_inquest28_mid@from
     }
 }
 # The operation may have been selected by vanilla. Completion alone is not knowledge.
@@ -228,5 +193,83 @@ country_event = {
                 set_timed_country_flag = { flag = sh_verify_civilian days = 45 }
             }
         }
+    }
+}
+
+# One reassessment at day 95. Receiving a reading needs no free envoy.
+# A fresh initiative must pass today's cost, opportunity and authority gates.
+country_event = {
+    id = sihaiwater.433
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = { sh_028_active = yes has_country_flag = sh_inquest28_due }
+    immediate = {
+        if = {
+            limit = {
+                exists = from
+                has_country_flag = sh_inquest28_peer@from
+                from = { sh_pressure = yes }
+                sh_observer28_reason = yes
+                is_at_war = no
+                sh_special_danger = no
+                NOR = {
+                    has_country_flag = sh_reset
+                    has_country_flag = sh_watch
+                    has_country_flag = sh_observing
+                    has_country_flag = sh_listening
+                    has_country_flag = sh_probe_receipt
+                    has_research_agreement = from
+                    sh_no_reentry = { PEER = from }
+                }
+            }
+            sh_inquest28_note = yes
+            if = {
+                limit = { has_intel = { who = from intel = relative_fleet } }
+                sh_assess_visible = yes
+                log = "SIHAI OUTLOOK fleet now visible, source unknown"
+            }
+            else = {
+                sh_view28_fleet_end = { PEER = from }
+                if = {
+                    limit = { sh_inquest28_authorized = no }
+                    log = "SIHAI OUTLOOK inquiry not authorized"
+                }
+                else_if = {
+                    limit = {
+                        sh_free = yes
+                        sh_deficit = no
+                        NOR = {
+                            has_country_flag = sh_report
+                            has_country_flag = sh_hit_unknown
+                            has_country_flag = sh_vote_open
+                            has_country_flag = sh_debate
+                            has_country_flag = sh_counting
+                        }
+                    }
+                    # Both original border marks have expired. Sample only
+                    # this frontier, with no extra .50 or hearing scheduled.
+                    sh_sample_edge = yes
+                    if = {
+                        limit = { OR = { has_country_flag = sh_edge_patrol has_country_flag = sh_edge_gap } }
+                        set_timed_country_flag = { flag = sh_edge_check@from days = 35 }
+                    }
+                    if = {
+                        limit = { has_country_flag = sh_edge_gap }
+                        log = "SIHAI OUTLOOK border now has priority"
+                    }
+                    else_if = {
+                        limit = { sh_inquest28_can_ask = yes }
+                        sh_read_position = yes
+                        set_timed_country_flag = { flag = sh_pace days = 90 }
+                        sh_inquest28_decide = yes
+                    }
+                    else = { log = "SIHAI OUTLOOK inquiry resources unavailable" }
+                }
+                else = { log = "SIHAI OUTLOOK inquiry no longer feasible" }
+            }
+        }
+        else = { log = "SIHAI OUTLOOK inquiry interrupted" }
+        if = { limit = { exists = from } remove_country_flag = sh_inquest28_peer@from }
+        sh_inquest28_stop = yes
     }
 }

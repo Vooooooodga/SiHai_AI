@@ -18,3 +18,123 @@ sh_observer28_pair = {
 sh_observer28_reason = {
     OR = { has_rival = from is_hostile = from sh_attribution = { PEER = from } }
 }
+
+# Observer country, FROM the one known neighbour. The same spending,
+# opportunity and personnel tests apply after a delay as at first review.
+sh_inquest28_can_ask = {
+    sh_watch_budget = yes
+    NOT = { has_country_flag = sh_spent }
+    NOT = { has_research_agreement = from }
+    NOT = { sh_no_reentry = { PEER = from } }
+    sh_observer28_reason = yes
+    sh_staff_case = yes
+    # At higher tiers avoid spending a last envoy on a decision
+    # we cannot act on unless it could change expansion or policy.
+    OR = {
+        is_difficulty < 4
+        sh_probe_option = yes
+        AND = { has_ai_expansion_plan = yes has_country_flag = sh_scout }
+        has_policy_flag = economic_policy_military
+    }
+}
+
+# A claim or a parliamentary concern is not, on its own, a spy mandate.
+# These are the observer's own reasons to dispense with the waiting period.
+sh_inquest28_urgent = {
+    OR = {
+        has_country_flag = sh_lost_to@from
+        has_country_flag = sh_repeated_claim@from
+        sh_attribution = { PEER = from }
+    }
+}
+
+# Institutional consent, separate from the eventual action weights. A
+# shadow council changes public scrutiny, not foreign visibility or cost.
+sh_inquest28_scrutiny = {
+    OR = {
+        is_pacifist = yes
+        AND = {
+            is_democratic_authority = yes
+            NOT = { has_valid_civic = civic_shadow_council }
+            OR = {
+                has_valid_civic = civic_parliamentary_system
+                is_egalitarian = yes
+                AND = {
+                    exists = ruler
+                    exists = ruler.pop_faction
+                    ruler.pop_faction = { faction_approval < 0.5 }
+                }
+            }
+        }
+    }
+}
+
+# Observe our own intel change between the annual choice and day 60.
+# A rise from below 28 into the 28-29 band, or 28 to 29, is sufficient.
+# Past reviews affect willingness to wait, never the visibility test.
+sh_inquest28_near = {
+    intel = { who = from value >= 28 }
+    intel = { who = from value < 30 }
+    OR = {
+        AND = { is_difficulty > 3 has_country_flag = sh_inquest28_seen@from }
+        AND = {
+            OR = { is_difficulty < 4 NOT = { has_country_flag = sh_inquest28_dry@from } }
+            OR = {
+                has_country_flag = sh_inquest28_low@from
+                AND = { has_country_flag = sh_inquest28_mid@from intel = { who = from value >= 29 } }
+            }
+        }
+    }
+}
+sh_inquest28_wait = {
+    sh_028_active = yes
+    is_difficulty > 2
+    exists = from
+    sh_observer28_reason = yes
+    sh_inquest28_urgent = no
+    NOR = {
+        has_country_flag = sh_inquest28_lock
+        has_country_flag = sh_listening
+        has_country_flag = sh_probe_receipt
+        has_country_flag = sh_edge_gap
+        has_country_flag = sh_hit_unknown
+        has_intel = { who = from intel = relative_fleet }
+        is_running_espionage_operation = yes
+        has_research_agreement = from
+        sh_no_reentry = { PEER = from }
+    }
+    # A rising reading can justify a look even when a posting is impossible.
+    OR = {
+        sh_inquest28_near = yes
+        AND = {
+            sh_inquest28_can_ask = yes
+            OR = {
+                sh_inquest28_scrutiny = yes
+                AND = { is_difficulty > 3 has_country_flag = sh_cancel@from }
+            }
+        }
+    }
+}
+# A recent claim, first-hand evidence or two currently visible economic and research
+# indicators may support scrutiny. A stale fleet impression never suffices.
+sh_inquest28_support = {
+    OR = {
+        sh_inquest28_urgent = yes
+        has_country_flag = sh_incoming_claim@from
+        AND = {
+            has_intel = { who = from intel = intel_economy_relative_power }
+            has_intel = { who = from intel = intel_tech_relative_power }
+            relative_power = { who = from category = economy value < equivalent }
+            relative_power = { who = from category = technology value < equivalent }
+        }
+    }
+}
+# The old sponsor cannot authorize a new preference after losing office.
+sh_inquest28_authorized = {
+    exists = ruler
+    has_country_flag = sh_inquest28_sponsor@ruler
+    OR = {
+        NOR = { has_country_flag = sh_inquest28_hearing sh_inquest28_scrutiny = yes }
+        sh_inquest28_support = yes
+    }
+}

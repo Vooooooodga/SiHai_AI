@@ -69,6 +69,7 @@ sh_discretionary = {
     NOR = { sh_special_danger = yes }
     NOT = { has_country_flag = sh_report }
     NOT = { has_country_flag = sh_observing }
+    NOT = { has_country_flag = sh_inquest28_lock }
     has_resource = { type = minerals amount > 100 }
     sh_deficit = no
 }

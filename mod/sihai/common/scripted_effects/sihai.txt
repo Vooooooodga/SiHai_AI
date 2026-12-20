@@ -60,6 +60,7 @@ sh_reopen = {
     sh_end_inquiry = yes
     remove_country_flag = sh_probe_receipt
     sh_probe_drop = yes
+    sh_inquest28_stop = yes
     remove_country_flag = sh_observing
     remove_country_flag = sh_defend
     remove_country_flag = sh_reset
