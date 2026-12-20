@@ -68,7 +68,7 @@ def package(target):
                      'AID_TITLE AID_REQUEST AID_SKIP AID_TRY AID_RECEIPT_TITLE AID_ACK AID_FOUGHT AID_MUTE INBOX_AID '
                      'AID_ASK AID_SEND AID_PASS AID_OFF AID_ATTEMPT '
                      'INBOX_TEXT INBOX_CLOSE INBOX_ROUTE INBOX_TRADE INBOX_KIN INBOX_DISPATCH INBOX_BLOCKED '
-                     'WARNING_TITLE WARNING_TEXT UPGRADE_TITLE UPGRADE_TEXT').split()
+                     'FLANK_TEXT WARNING_TITLE WARNING_TEXT UPGRADE_TITLE UPGRADE_TEXT').split()
             expected_keys = {'SIHAI_' + part for part in parts}
             expected_keys.update(('sihai_opinion_route_kept', 'sihai_opinion_route_gap','sihai_opinion_aid_seen'))
             expected_keys.update(('decision_sihai_inbox', 'decision_sihai_inbox_desc', 'any_job_pop_group_trigger'))
@@ -85,7 +85,7 @@ def package(target):
                 if re.findall(r'[0-9]+',suffix) != [days]:
                     raise ValueError('Review reply deadline ' + name + ' in ' + key)
             for name, value in messages_by_name.items():
-                if name in ('SIHAI_AID_ACK','SIHAI_AID_FOUGHT','SIHAI_AID_ATTEMPT','SIHAI_DISPATCH_READY','SIHAI_DISPATCH_NOTED','SIHAI_AFTER_WAR_TEXT', 'SIHAI_KIN_BROKEN', 'SIHAI_KIN_CLEAR',
+                if name in ('SIHAI_FLANK_TEXT','SIHAI_AID_ACK','SIHAI_AID_FOUGHT','SIHAI_AID_ATTEMPT','SIHAI_DISPATCH_READY','SIHAI_DISPATCH_NOTED','SIHAI_AFTER_WAR_TEXT', 'SIHAI_KIN_BROKEN', 'SIHAI_KIN_CLEAR',
                             'SIHAI_KIN_UNKNOWN', 'SIHAI_ROUTE_OPEN', 'SIHAI_ROUTE_KEPT',
                             'SIHAI_ROUTE_GAP', 'SIHAI_ROUTE_LAPSED', 'SIHAI_ROUTE_REVOKED', 'SIHAI_ENVOY_TEXT', 'SIHAI_TRADE_ACK_TEXT', 'SIHAI_TRADE_LAPSED_TEXT',
                             'SIHAI_TRADE_RECEIVED_TEXT', 'SIHAI_WARNING_TEXT'):

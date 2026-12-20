@@ -2,7 +2,7 @@
 
 适用于《群星》4.6.2 单机、非铁人模式，无需前置 Mod、后台程序或多线程插件。四海让电脑帝国根据本国收支、邻国的行动和战损，调整部分政策、星球分工和军备。
 
-**正在玩 0.26.0 的朋友请留在原播放集。** [0.28.39](research/INTEGRATION-02839.zh.md) 已读取上一版 0.28.38 的隔离测试档并继续游戏。未验证 0.26.0 升级和回退。以下改动均不包含在 0.26.0 中，除非另有说明。
+**正在玩 0.26.0 的朋友请留在原播放集。** [0.28.40](research/INTEGRATION-02840.zh.md) 已读取 0.28.38 的隔离测试档并继续游戏。未验证 0.26.0 升级和回退。以下改动均不包含在 0.26.0 中，除非另有说明。
 
 | 局势 | 原版 | 开启四海后，你可能看到什么 |
 |---|---|---|
@@ -23,7 +23,7 @@
 
 ### 误关了来信，怎么恢复　[仅静态检查]
 
-原版的星球决议里没有四海通信设置。从 0.28.17 起，普通单机帝国可在自己控制的**首都星球 → 决议**里查看「四海 AI 0.28.39 · 通信设置」。若有四海的限时询问开着，先处理或关闭它。
+原版的星球决议里没有四海通信设置。从 0.28.17 起，普通单机帝国可在自己控制的**首都星球 → 决议**里查看「四海 AI 0.28.40 · 通信设置」。若有四海的限时询问开着，先处理或关闭它。
 
 - **只列出已关闭的类别。** 你可以恢复互开边境邀请、物资问询、同胞交涉、向盟友预警或收发求援。一次选一类。只看到关闭按钮，表示五类都没有静音。
 - **恢复后仍要等合适的局势。** 例如，恢复物资问询后，商业伙伴仍须满足提问条件。不会补发旧信，也不会替你答应对方。恢复边境邀请还可能重新收到相关的边境审查和特使召回提示。
@@ -202,6 +202,16 @@ AI 还要等政策冷却结束、没有正在进行的接触，并与其他外�
 | 30 天后边境情况变化，或双方签署互不侵犯、共同防御或商业协定 | 原版按协定规则处理双方关系。 | 这次额外的造舰倾向可能提前结束，最长维持 60 天。另一位强邻带来的警戒可以保留。已排队的军舰不会因此取消。 |
 
 仍然有误判的可能。边境没看到巡逻舰，只说明这次观察没找到符合条件的本国舰队。观察到对方舰力变化也无法说明它是否准备开战。
+
+### 0.28.40 面对共同宿敌时，邻国可能先停止损害关系
+
+**[尚未自然触发]** 原版可以派特使损害关系。现在较高难度（第 4–6 档，从 0 起算）的电脑会考虑暂时收手。它必须知道双方有共同宿敌，而且能判断这个宿敌就在自己边上，舰队至少与自己相当。
+
+- 和平主义、企业政体和外交使团理念更愿意收手。军国主义和帝制更愿意保持压力。近期宣称、已查明的间谍事件或严重旧怨可能使提议根本不会出现。
+- 如果电脑召回了派到你这里的特使，确认任务结束后，你可能收到「四海 AI · 特使召回」。你可以照常让自己的特使继续损害关系，也可以主动撤回。电脑看不到你的命令和打算，半年后只看双方当时是否还在损害关系。
+- 如果原本双方都在损害关系，复查时都已停止，并且没有新的冲突信号，它在随后两年挑选需要监视的邻国时可能少关注你。若它仍停手而你继续施压，它会在十年内避免向你重复这次让步。
+
+不会强制解除宿敌、改变停战期限或替玩家下令。原版仍可重新派遣特使，不保证双方最终和解。
 
 ### 0.28.39 附庸、分离建国和刚进入太空的文明
 
@@ -582,6 +592,7 @@ AI 还要等政策冷却结束、没有正在进行的接触，并与其他外�
 | 科研与备战 | [研究方向](mod/sihai/common/scripted_effects/sihai_strategy.txt) · [间谍网](mod/sihai/common/ai_espionage/spynetworks/sihai.txt) · [行动偏好](mod/sihai/common/ai_espionage/operations/sihai.txt) · [军力复查](mod/sihai/events/sihai_intelligence.txt) · [造舰预算](mod/sihai/common/ai_budget/sihai_defense.txt) |
 | 战争与防务 | [屏卫舰](mod/sihai/events/sihai_screen.txt) · [配装](mod/sihai/common/scripted_effects/sihai_arsenal.txt) · [战争学说](mod/sihai/events/sihai_campaign.txt) · [联邦协防](mod/sihai/events/sihai_solidarity.txt) · [平台防御](mod/sihai/events/sihai_line.txt) |
 | 难度 | [常规修正](mod/sihai/common/static_modifiers/sihai_difficulty.txt) · [玩家意识形态](mod/sihai/common/script_values/sihai_difficulty.txt) · [跨年判断](mod/sihai/common/scripted_effects/sihai_outlook.txt) · [与原版对照](experiments/difficulty/README.md) |
+| 0.28.40 共同宿敌 | [特使](mod/sihai/events/sihai_envoy.txt) · [情报门槛](mod/sihai/common/scripted_triggers/sihai_envoy.txt) · [后续关注](mod/sihai/events/sihai_security.txt) |
 | 0.28.39 新国家与协防 | [登记](mod/sihai/events/sihai_plan.txt) · [条件](mod/sihai/common/scripted_triggers/sihai_plan.txt) · [选择](mod/sihai/common/scripted_effects/sihai_plan.txt) · [援军](mod/sihai/common/scripted_triggers/sihai_sortie.txt) |
 | 0.28.38 借道与失约 | [机会与代价](mod/sihai/common/scripted_triggers/sihai_reciprocity.txt) · [承诺和执行](mod/sihai/events/sihai_accord.txt) · [复查](mod/sihai/events/sihai_reciprocity.txt) |
 | 0.28.37 通行与接触 | [条件](mod/sihai/common/scripted_triggers/sihai_accord.txt) · [接触](mod/sihai/common/scripted_triggers/sihai_frontier.txt) · [邀请](mod/sihai/events/sihai_player.txt) · [回应](mod/sihai/events/sihai_accord.txt) |

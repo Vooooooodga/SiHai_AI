@@ -160,6 +160,10 @@ sh_aim31_choose = {
         }
         if = {
             limit = { years_passed < 8 }
+            # Observe the actual gates at selection time. No additional draws.
+            if = { limit = { is_researching_any_technology = yes } log = "SIHAI OPTION research \\[This.GetName]" }
+            if = { limit = { sh_direction36_edge_open = yes } log = "SIHAI OPTION frontier \\[This.GetName]" }
+            if = { limit = { sh_direction36_exchange_open = yes } log = "SIHAI OPTION exchange \\[This.GetName]" }
             if = {
                 limit = { sh_direction34_home_civic = yes }
                 log = "SIHAI CIVIC eligible home \\[This.GetName]"

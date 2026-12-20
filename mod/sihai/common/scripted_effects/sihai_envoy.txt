@@ -135,3 +135,41 @@ sh_floor28_write = {
     set_timed_country_flag = { flag = sh_floor28_$SIDE$@prev days = 2160 }
     log = "SIHAI ASSEMBLY $SIDE$ \\[Root.GetName] / \\[Prev.GetName]"
 }
+
+sh_flank40_consider = {
+    random_envoy = {
+        limit = { sh_flank40_candidate = yes }
+        set_timed_leader_flag = { flag = sh_flank40_review@root days = 95 }
+        envoy_location_country = {
+            root = {
+                set_timed_country_flag = { flag = sh_envoy28_open days = 95 }
+                set_timed_country_flag = { flag = sh_flank40_case@prev days = 95 }
+                if = {
+                    limit = { prev = { sh_player28_peer = yes } }
+                    set_timed_country_flag = { flag = sh_envoy28_human@prev days = 500 }
+                }
+                else = { set_timed_country_flag = { flag = sh_envoy28_ai@prev days = 500 } }
+                if = {
+                    limit = { OR = { is_democratic_authority = yes has_valid_civic = civic_parliamentary_system } }
+                    country_event = { id = sihaiwater.484 days = 75 scopes = { from = prev fromfrom = prevprev } }
+                }
+                else = { country_event = { id = sihaiwater.484 days = 35 scopes = { from = prev fromfrom = prevprev } } }
+                log = "SIHAI FLANK shared rival review"
+            }
+        }
+    }
+}
+sh_flank40_request = {
+    sh_strategy_spend = yes
+    set_timed_country_flag = { flag = sh_flank40_verify@from days = 15 }
+    if = {
+        limit = { from = { is_harming_relations_with = root } }
+        set_timed_country_flag = { flag = sh_flank40_mutual@from days = 380 }
+    }
+    fromfrom = {
+        set_timed_leader_flag = { flag = sh_flank40_request@root days = 15 }
+        unassign_leader = this
+    }
+    country_event = { id = sihaiwater.485 days = 5 scopes = { from = from fromfrom = fromfrom } }
+    log = "SIHAI FLANK recall requested"
+}

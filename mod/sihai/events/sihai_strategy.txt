@@ -143,6 +143,16 @@ country_event = {
             }
             sh_envoy28_consider = yes
         }
+        # One attempt at reducing pressure on a second front.
+        else_if = {
+            limit = {
+                is_difficulty > 3
+                sh_envoy28_room = yes
+                NOT = { has_country_flag = sh_envoy28_open }
+                any_envoy = { sh_flank40_candidate = yes }
+            }
+            sh_flank40_consider = yes
+        }
         # A confirmed diplomatic incident can also prompt a domestic
         # response. The standing opinion is not dated as a fresh attack.
         else_if = {

@@ -155,3 +155,67 @@ sh_floor28_memory = {
     has_country_flag = sh_floor28_$SIDE$@$PEER$
     $PEER$ = { is_galactic_community_member = yes }
 }
+
+# THIS is one of ROOT's rivals, PREVPREV the envoy's destination. Only
+# evaluate the third-party relationship after checking intel on PREVPREV.
+sh_flank40_threat = {
+    is_country_type = default
+    NOT = { is_same_value = $OTHER$ }
+    root = {
+        has_communications = prev
+        is_neighbor_of = prev
+        has_intel = { who = prev intel = relative_fleet }
+        relative_power = { who = prev category = fleet value <= equivalent }
+    }
+    $OTHER$ = { has_rival = prev }
+}
+# ROOT -> leader -> partner. Only observable reciprocal friction.
+sh_flank40_peer = {
+    NOT = { is_same_value = root }
+    has_communications = root
+    OR = { sh_player28_peer = yes AND = { sh_028_active = yes sh_speaker = yes } }
+    root = {
+        has_communications = prev
+        is_neighbor_of = prev
+        is_harming_relations_with = prev
+        has_intel = { who = prev intel = rivalries }
+        NOR = {
+            has_country_flag = sh_envoy28_peer_rest@prev
+            has_country_flag = sh_incoming_claim@prev
+            has_country_flag = sh_repeated_claim@prev
+            has_country_flag = sh_suspension@prev
+            has_country_flag = sh_flank40_failed@prev
+            sh_attribution = { PEER = prev }
+            sh_disputed = { PEER = prev }
+            sh_hurt28_hard_line = { PEER = prev }
+        }
+    }
+    root = {
+        any_rival_country = {
+            sh_flank40_threat = { OTHER = prevprev }
+        }
+    }
+}
+sh_flank40_candidate = {
+    is_owned_by = root
+    has_envoy_task = { task = harm_relations }
+    has_envoy_cooldown = no
+    exists = envoy_location_country
+    envoy_location_country = { sh_flank40_peer = yes }
+}
+sh_flank40_same = {
+    sh_envoy28_room = yes
+    sh_envoy28_pair = yes
+    exists = fromfrom
+    from = { sh_flank40_peer = yes }
+    count_envoy = { count = 1 limit = { has_envoy_task = { task = harm_relations target = from } } }
+    any_envoy = {
+        is_same_value = fromfrom
+        is_owned_by = root
+        has_leader_flag = sh_flank40_review@root
+        has_envoy_task = { task = harm_relations target = from }
+        has_envoy_cooldown = no
+        exists = envoy_location_country
+        envoy_location_country = { is_same_value = from }
+    }
+}

@@ -129,9 +129,21 @@ def check_diplomacy(game,local,source,events,docs):
     expect('unassign_leader = this' in stock and 'exists = envoy_location_country' in stock
            and 'task = improve_relations' in stock and 'has_envoy_cooldown - ' in tasks,
            'Review stock envoy interface')
-    expect('remove_envoys_to' not in raw and raw.count('unassign_leader =') == 1
+    expect('remove_envoys_to' not in raw and raw.count('unassign_leader =') == 2
            and 'fromfrom = { set_timed_leader_flag = { flag = sh_envoy28_requested@root days = 210 } unassign_leader = this }' in effects['sh_envoy28_request'],
            'Unexpected envoy reassignment')
+    expect(raw.count('sh_flank40_request = yes') == 1 and 'sh_flank40_request = yes' in records[484]
+           and 'sh_flank40_same = yes' in records[484]
+           and 'fromfrom = { set_timed_leader_flag = { flag = sh_flank40_request@root days = 15 } unassign_leader = this }' in effects['sh_flank40_request']
+           and all(part in triggers['sh_flank40_same'] for part in (
+               'count = 1', 'is_same_value = fromfrom', 'is_owned_by = root', 'sh_envoy28_room = yes',
+               'sh_envoy28_pair = yes', 'has_leader_flag = sh_flank40_review@root', 'has_envoy_cooldown = no',
+               'has_envoy_task = { task = harm_relations target = from }', 'envoy_location_country = { is_same_value = from }'))
+           and 'intel = rivalries' in triggers['sh_flank40_peer']
+           and 'intel = relative_fleet' in triggers['sh_flank40_threat']
+           and 'has_envoy_task = { task = none }' in records[485]
+           and 'sh_flank40_mutual@from' in records[486]
+           and 'end_rivalry =' not in raw, 'Review shared rival and unilateral recall')
     expect(raw.count('sh_envoy28_request = yes') == 1 and 'sh_envoy28_request = yes' in records[396]
            and 'sh_envoy28_room = yes sh_envoy28_same = yes' in records[396]
            and 'sh_envoy28_authorized = no' in records[396] and 'sh_028_active = yes' in triggers['sh_envoy28_room'],
