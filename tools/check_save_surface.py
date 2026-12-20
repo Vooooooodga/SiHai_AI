@@ -294,7 +294,8 @@ def check(require_upgrade=False, candidate=None):
                            ('0.28.10 candidate', baseline('53ee6f7')),
                            ('0.28.11 candidate', baseline('24ffadc')),
                            ('0.28.12 candidate', baseline('4c46aa3')),
-                           ('0.28.13 candidate', baseline('7591928'))]:
+                           ('0.28.13 candidate', baseline('7591928')),
+                           ('0.28.14 candidate', baseline('46a86ed'))]:
         version = label.split()[0]
         past, names, markers, legacy_reads, values, args, queued = index(scripts)
         changed = {k: (past[k], events.get(k)) for k in sorted(past) if events.get(k) != past[k]}
@@ -355,6 +356,38 @@ def check(require_upgrade=False, candidate=None):
                         'Review change in event scope: ' + flag)
                 retired.add(('country',flag + '@root'))
                 print('  writer moved from',key,target,'to',dest,'peer now FROM:',flag,ttl)
+        if version in ('0.28.10','0.28.11','0.28.12','0.28.13','0.28.14'):
+            # Old .412 arrived at the observer with FROM = human. In the
+            # loss callback FROM is the attacker. PREV must be the very
+            # same addressed human, never the country causing the loss.
+            prior = event_bodies(scripts)
+            key = 'sh_dispatch28_backed'
+            old = key + '@from'
+            new = key + '@prev'
+            require(('country',old) in markers and
+                    ('flag = '+old+' days = 1800') in ' '.join(prior['sihaiwater.412'].split()) and
+                    'sh_dispatch28_open = yes' in prior['sihaiwater.412'] and
+                    ('country_event','sihaiwater.412',95,'from = from') in forms and
+                    'sh_dispatch28_cancel = yes' in bodies['sihaiwater.412'] and
+                    'sh_dispatch28_local_loss = yes' in bodies['sihaiwater.31'],
+                    'Review change of dispatch memory callback')
+            loss = [b for k,b,d in blocks(text) if not d and k == 'sh_dispatch28_local_loss']
+            require(len(loss) == 1, 'Expected one local-loss effect')
+            peers = [b for k,b,_ in blocks(loss[0]) if k == 'random_relation']
+            require(len(peers) == 1, 'Expected one dispatch correspondent')
+            parts = {k:' '.join(b.split()) for k,b,d in blocks(peers[0]) if not d}
+            require(all(v in parts['limit'] for v in ('is_ai = no','sh_dispatch28_owner',
+                        'root = { has_country_flag = sh_dispatch28_peer@prev sh_dispatch28_ally = { HUMAN = prev }'))
+                    and ('flag = '+new+' days = 1800') in parts['root']
+                    and ('remove_country_flag = '+new) in parts['root']
+                    and ('country',new) in flags
+                    and ('remove','country',new) in reads
+                    and ('has','country',old) in reads and ('has','country',new) in reads
+                    and ('remove','country',key+'@$PEER$') in reads,
+                    'Review dispatch observer, player binding and memory readers')
+            retired.add(('country',old))
+            legacy_reads = legacy_reads - {('remove','country',old)}
+            print('  conditionally mapped .412 FROM to .31 selected human PREV, 1800 days. Live identity unverified.')
         if label.startswith('0.28'):
             require(queued <= pending and args <= bindings, label + ' lost delay or argument')
             if version != '0.28.0':

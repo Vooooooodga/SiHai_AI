@@ -134,6 +134,10 @@ country_event = {
         if = {
             limit = { OR = { sh_executive_room = no sh_dispatch28_authorized = no } }
             set_timed_country_flag = { flag = sh_dispatch28_aged days = 35 }
+            if = {
+                limit = { sh_dispatch28_can_ask = yes }
+                sh_dispatch28_ask = yes
+            }
             country_event = { id = sihaiwater.411 days = 30 scopes = { from = from } }
             log = "SIHAI DISPATCH waiting"
         }
@@ -147,27 +151,50 @@ country_event = {
     trigger = { has_country_flag = sh_dispatch28_due has_country_flag = sh_dispatch28_aged sh_dispatch28_open = yes }
     immediate = { sh_dispatch28_decide = { LEFT = 42 } }
 }
-# Learn only from a new personal loss. A quiet period gives no contrary
-# evidence. This does not claim that the battles or attackers were identical.
+# The loss callback now records its own observation before interruption.
+# Retain this event for old pending callbacks. Silence carries no penalty.
 country_event = {
     id = sihaiwater.412
     hide_window = yes
     is_triggered_only = yes
     trigger = { has_country_flag = sh_dispatch28_active sh_028_active = yes }
+    immediate = { sh_dispatch28_cancel = yes }
+}
+
+# At day 26 the other computer ally can volunteer a firsthand observation.
+# A busy or unwilling witness and a witness with no evidence look alike.
+country_event = {
+    id = sihaiwater.417
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_dispatch28_may_answer = yes }
     immediate = {
-        if = {
-            limit = {
-                sh_dispatch28_open = yes
-                has_country_flag = sh_dispatch28_reviewed
-                has_country_flag = sh_dispatch28_unseen
-                has_country_flag = sh_hit_crisis
-                is_difficulty > 3
+        random_list = {
+            60 = {
+                modifier = { factor = 1.4 has_defensive_pact = from }
+                modifier = { factor = 1.25 is_xenophile = yes }
+                modifier = { factor = 0.55 is_xenophobe = yes }
+                modifier = { factor = 0.5 sh_rep28_cautious = { PEER = from } }
+                set_timed_country_flag = { flag = sh_pace days = 90 }
+                set_timed_country_flag = { flag = sh_dispatch28_answer@from days = 12 }
+                from = { country_event = { id = sihaiwater.418 days = 8 scopes = { from = root } } }
+                log = "SIHAI DISPATCH volunteered own loss"
             }
-            remove_country_flag = sh_dispatch28_backed@from
-            set_timed_country_flag = { flag = sh_dispatch28_backed@from days = 1800 }
-            log = "SIHAI DISPATCH later local encounter"
+            40 = { log = "SIHAI DISPATCH withheld observation" }
         }
-        sh_dispatch28_cancel = yes
+    }
+}
+# Day 34. A receipt only permits consideration at the existing day-48
+# decision. It cannot schedule another inquiry, forward a report or spend.
+country_event = {
+    id = sihaiwater.418
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_dispatch28_accept = yes }
+    immediate = {
+        from = { remove_country_flag = sh_dispatch28_answer@root }
+        set_timed_country_flag = { flag = sh_dispatch28_confirm@from days = 20 }
+        log = "SIHAI DISPATCH second source received"
     }
 }
 

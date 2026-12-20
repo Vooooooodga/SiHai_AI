@@ -46,6 +46,25 @@ country_event = {
         NOT = { is_same_value = from }
     }
     immediate = {
+        # A first crisis loss below calls sh_displace, which cancels the
+        # current warning. Learn from this observation before that cleanup.
+        if = {
+            limit = {
+                is_difficulty > 3
+                sh_028_active = yes
+                has_communications = from
+                from = { is_crisis_faction = yes }
+                exists = fromfrom
+                fromfrom = {
+                    is_ship_class = shipclass_military
+                    is_owned_by = root
+                    is_controlled_by = root
+                    is_leased = no
+                    is_alliance_fleet = no
+                }
+            }
+            sh_dispatch28_local_loss = yes
+        }
         if = {
             limit = { NOT = { has_communications = from } }
             if = {

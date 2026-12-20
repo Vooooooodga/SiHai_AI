@@ -21,6 +21,10 @@ country_event = {
         else = {
             set_timed_country_flag = { flag = sh_first@from days = 150 }
             set_timed_country_flag = { flag = sh_notice days = 150 }
+            if = {
+                limit = { sh_028_active = yes is_difficulty > 4 }
+                set_timed_country_flag = { flag = sh_dispatch28_recent days = 60 }
+            }
             set_timed_country_flag = { flag = sh_window days = 360 }
             log = "SIHAI REGIONAL ONE"
             sh_gate_invite = yes

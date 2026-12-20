@@ -53,30 +53,102 @@ sh_dispatch28_open = {
     has_country_flag = sh_dispatch28_peer@from
     sh_dispatch28_ally = { HUMAN = from }
 }
-# Require a distinct direct AI report that is still on file. No forwarding
-# of a player's warning and no attribution of both reports to one battle.
+# ROOT is the observer, FROM the player. At 5+ the ordinary 150-day
+# notice is usable for 60 days only. A solicited report needs its own
+# live mandate and ally. These are alternatives, never a tally of battles.
 sh_dispatch28_second = {
-    has_country_flag = sh_notice
-    any_relation = {
-        is_ai = yes
-        root = { has_country_flag = sh_first@prev }
-        sh_warning_link = yes
+    OR = {
+        AND = {
+            has_country_flag = sh_notice
+            OR = { is_difficulty < 5 has_country_flag = sh_dispatch28_recent }
+            any_relation = {
+                is_ai = yes
+                root = { has_country_flag = sh_first@prev }
+                sh_warning_link = yes
+            }
+        }
+        AND = {
+            is_difficulty > 4
+            has_country_flag = sh_dispatch28_consult
+            any_relation = {
+                sh_028_active = yes
+                OR = { has_defensive_pact = root is_in_federation_with = root }
+                root = {
+                    has_country_flag = sh_dispatch28_asked@prev
+                    has_country_flag = sh_dispatch28_confirm@prev
+                }
+                sh_warning_link = yes
+            }
+        }
     }
 }
-# Different decision rules, not just larger weights at high difficulty.
-# A public assembly asks for prior evidence or another direct report.
-# A previous unreturned opening requires independent support.
+# At 5+ an assembly does not take trade or access credit as prior
+# crisis evidence. At 6 it requires another source even with a good
+# history. Other governments at 6 can use their own prior experience.
 sh_dispatch28_authorized = {
     OR = {
         sh_dispatch28_second = yes
         AND = {
             NOT = { sh_rep28_cautious = { PEER = from } }
             OR = {
-                NOR = { is_democratic_authority = yes has_valid_civic = civic_parliamentary_system }
-                sh_rep28_reliable = { PEER = from }
-                has_country_flag = sh_dispatch28_backed@from
+                AND = {
+                    NOR = { is_democratic_authority = yes has_valid_civic = civic_parliamentary_system }
+                    OR = { is_difficulty < 6 has_country_flag = sh_dispatch28_backed@from }
+                }
+                AND = { is_difficulty < 5 sh_rep28_reliable = { PEER = from } }
+                AND = { is_difficulty < 6 has_country_flag = sh_dispatch28_backed@from }
             }
         }
+    }
+}
+# A single inquiry is useful only if confirmation could change a decision.
+sh_dispatch28_can_ask = {
+    is_difficulty > 4
+    sh_executive_room = yes
+    sh_diplomatic_capacity = yes
+    NOT = { has_country_flag = sh_dispatch28_consult_rest }
+    NOT = { sh_sensitive_link = { PEER = from } }
+    NOT = { sh_disputed = { PEER = from } }
+    sh_dispatch28_authorized = no
+    sh_dispatch28_means = yes
+    sh_yard_alternative = yes
+}
+# ROOT is the prospective witness, FROM the AI requester. Only here may
+# the witness consult its own history. No statement about the player.
+sh_dispatch28_may_answer = {
+    is_difficulty > 4
+    sh_028_active = yes
+    has_country_flag = sh_dispatch28_witness
+    sh_diplomatic_capacity = yes
+    sh_executive_room = yes
+    exists = from
+    from = {
+        sh_028_active = yes
+        sh_warning_link = yes
+        OR = { has_defensive_pact = root is_in_federation_with = root }
+        has_country_flag = sh_dispatch28_active
+        has_country_flag = sh_dispatch28_due
+        has_country_flag = sh_dispatch28_consult
+        has_country_flag = sh_dispatch28_asked@root
+    }
+}
+# ROOT is the original requester, FROM the AI witness.
+sh_dispatch28_accept = {
+    is_difficulty > 4
+    sh_028_active = yes
+    exists = from
+    has_country_flag = sh_dispatch28_active
+    has_country_flag = sh_dispatch28_due
+    has_country_flag = sh_dispatch28_aged
+    has_country_flag = sh_dispatch28_consult
+    has_country_flag = sh_dispatch28_asked@from
+    NOT = { has_country_flag = sh_dispatch28_confirm@from }
+    sh_dispatch28_link = yes
+    from = {
+        sh_028_active = yes
+        has_country_flag = sh_dispatch28_answer@root
+        OR = { has_defensive_pact = root is_in_federation_with = root }
+        sh_warning_link = yes
     }
 }
 # Re-evaluate our own finances and avoid overlapping standing readiness,

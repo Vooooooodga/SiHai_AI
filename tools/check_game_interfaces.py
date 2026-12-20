@@ -435,7 +435,7 @@ def check_reports(base, local, events, links, ids, docs):
            and 'sh_dispatch28_ticket@from' in triggers['sh_dispatch28_envelope']
            and 'sh_dispatch28_forget = { PEER = $PEER$ }' in effects['sh_forget_stakes'],
            'Review dispatch addressing')
-    text = ' '.join(bodies[i] for i in range(407,414))
+    text = ' '.join(bodies[i] for i in (*range(407,414),417,418))
     keys = [s for k,s in triggers.items() if k.startswith('sh_dispatch28_')]
     expect(not re.search(r'\b(?:has_resource|has_monthly_income|relative_power|has_intel|set_policy|add_resource|solar_system|every_country)\b',
                          text+' '+triggers['sh_dispatch28_ally']+' '+triggers['sh_dispatch28_offer']),
@@ -451,8 +451,65 @@ def check_reports(base, local, events, links, ids, docs):
            and 'sh_dispatch28_decide = { LEFT = 42 }' in bodies[411]
            and 'sh_dispatch28_fund days = $LEFT$' in effects['sh_dispatch28_decide']
            and 'sh_dispatch28_aged' in effects['sh_dispatch28_decide']
-           and 'sh_dispatch28_unseen' in bodies[412] and 'sh_hit_crisis' in bodies[412]
-           and 'sh_dispatch28_reviewed' in bodies[412], 'Review report expiry and local observation')
+           and 'sh_dispatch28_cancel = yes' in bodies[412], 'Review report expiry')
+    # .31 invokes sh_displace on a first loss. The later cleanup callback
+    # cannot learn from a packet already canceled on the victim's side.
+    loss = effects['sh_dispatch28_local_loss']
+    expect(('on_fleet_destroyed_victim','sihaiwater.31') in links
+           and 'fromfrom = { is_ship_class = shipclass_military is_owned_by = root' in bodies[31]
+           and 'sh_dispatch28_local_loss = yes' in bodies[31]
+           and bodies[31].index('sh_dispatch28_local_loss = yes') < bodies[31].index('sh_displace = yes')
+           and 'sh_dispatch28_cancel = yes' in effects['sh_cancel_session']
+           and 'sh_cancel_session = yes' in effects['sh_displace']
+           and 'sh_dispatch28_backed' not in bodies[412]
+           and all(k in loss for k in ('sh_dispatch28_active','sh_dispatch28_reviewed',
+                                       'sh_dispatch28_unseen','NOT = { has_country_flag = sh_hit_crisis }',
+                                       'sh_dispatch28_owner','sh_dispatch28_peer@prev',
+                                       'sh_dispatch28_ally = { HUMAN = prev }',
+                                       'sh_dispatch28_backed@prev days = 1800',
+                                       'sh_dispatch28_witness days = 60')),
+           'Review local loss, learning and cancellation order')
+    ask = effects['sh_dispatch28_ask']
+    gate = triggers['sh_dispatch28_can_ask']
+    answer = triggers['sh_dispatch28_may_answer']
+    receive = triggers['sh_dispatch28_accept']
+    evidence = triggers['sh_dispatch28_second']
+    expect('sh_dispatch28_can_ask = yes' in bodies[410] and 'sh_dispatch28_ask = yes' in bodies[410]
+           and 'sh_dispatch28_ask' not in bodies[411] and 'is_difficulty > 4' in gate
+           and all(k in gate for k in ('sh_dispatch28_authorized = no','sh_executive_room = yes',
+                                       'sh_dispatch28_means = yes','sh_yard_alternative = yes',
+                                       'sh_dispatch28_consult_rest'))
+           and ask.count('random_relation =') == 1 and 'sh_warning_link = yes' in ask
+           and 'sh_dispatch28_witness' not in ask + gate + receive + evidence
+           and 'sh_dispatch28_asked@prev days = 34' in ask
+           and 'sh_dispatch28_consult_rest days = 360' in ask and 'flag = sh_pace days = 28' in ask,
+           'Review information boundary and single inquiry')
+    expect(all(ids.get('sihaiwater.'+str(n)) == 'country_event' for n in (417,418))
+           and 'id = sihaiwater.417 days = 8 scopes = { from = root }' in ask
+           and 'sh_dispatch28_may_answer = yes' in bodies[417] and 'sh_dispatch28_witness' in answer
+           and 'sh_dispatch28_asked@root' in answer and 'sh_executive_room = yes' in answer
+           and 'sh_sensitive_link' not in answer and 'sh_disputed' not in answer
+           and 'sh_dispatch28_answer@from days = 12' in bodies[417]
+           and 'flag = sh_pace days = 90' in bodies[417]
+           and 'id = sihaiwater.418 days = 8 scopes = { from = root }' in bodies[417]
+           and 'sh_dispatch28_accept = yes' in bodies[418] and 'sh_dispatch28_link = yes' in receive
+           and 'sh_dispatch28_asked@from' in receive and 'sh_dispatch28_answer@root' in receive
+           and 'remove_country_flag = sh_dispatch28_answer@root' in bodies[418]
+           and 'sh_dispatch28_confirm@from days = 20' in bodies[418]
+           and not re.search(r'\b(?:sh_dispatch28_fund|sh_dispatch28_backed|fromfrom|sh_dispatch28_send)\b',
+                             bodies[417]+bodies[418]+ask), 'Review dispatch reply binding')
+    expect('sh_dispatch28_recent days = 60' in bodies[33]
+           and 'remove_country_flag = sh_dispatch28_recent' in effects['sh_clear_warning']
+           and 'sh_dispatch28_recent' in evidence and 'sh_dispatch28_confirm@prev' in evidence
+           and 'sh_dispatch28_asked@prev' in evidence and 'sh_dispatch28_consult' in evidence
+           and 'sh_dispatch28_second = yes' in triggers['sh_dispatch28_authorized']
+           and 'is_difficulty < 5 sh_rep28_reliable' in triggers['sh_dispatch28_authorized']
+           and 'is_difficulty < 6' in triggers['sh_dispatch28_authorized']
+           and 'remove_country_flag = sh_dispatch28_consult' in effects['sh_dispatch28_cancel']
+           and all('remove_country_flag = sh_dispatch28_'+k+'@$PEER$' in effects['sh_dispatch28_forget']
+                   and 'has_country_flag = sh_dispatch28_'+k+'@$PEER$' in triggers['sh_contact_memory']
+                   for k in ('asked','answer','confirm')), 'Review dispatch source and cleanup')
+
     for label,bio in [('alloys','no'),('food','yes')]:
         b = budget['sihai_dispatch_'+label]
         expect('resource = '+label in b and 'category = ships' in b
@@ -477,7 +534,7 @@ def check_reports(base, local, events, links, ids, docs):
            and 'sh_receipt_only@from' in bodies[18] and 'id = sihaiwater.18 days = 2' in bodies[18]
            and 'sh_receipt_only@root.spynetwork.target days = 4' in effects['sh_late_exposure_check'],
            'Review espionage receipts')
-    print('Reports: 7 dispatch events,',len(keys),'conditions, 2 budgets,',len(examples),
+    print('Reports: 9 dispatch events,',len(keys),'conditions, 2 budgets,',len(examples),
           'stock crisis classes. Checked relay, quote and exposure declarations.')
 
 

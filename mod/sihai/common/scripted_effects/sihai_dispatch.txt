@@ -4,6 +4,7 @@ sh_dispatch28_cancel = {
     remove_country_flag = sh_dispatch28_active
     remove_country_flag = sh_dispatch28_due
     remove_country_flag = sh_dispatch28_aged
+    remove_country_flag = sh_dispatch28_consult
     remove_country_flag = sh_dispatch28_fund
     remove_country_flag = sh_dispatch28_reviewed
     remove_country_flag = sh_dispatch28_unseen
@@ -21,6 +22,9 @@ sh_dispatch28_forget = {
         remove_country_flag = sh_dispatch28_peer@$PEER$
     }
     remove_country_flag = sh_dispatch28_backed@$PEER$
+    remove_country_flag = sh_dispatch28_asked@$PEER$
+    remove_country_flag = sh_dispatch28_answer@$PEER$
+    remove_country_flag = sh_dispatch28_confirm@$PEER$
 }
 # Inform the original player of an explicit decision. No ship counts, hidden
 # intel, individual votes or private reasons are shared.
@@ -72,5 +76,74 @@ sh_dispatch28_decide = {
     else = {
         sh_dispatch28_ack = { TEXT = SIHAI_DISPATCH_NOTED }
         log = "SIHAI DISPATCH no commitment"
+    }
+}
+
+# ROOT lost an owned military fleet. FROM is the known crisis country,
+# never the human source. Match the one live player packet separately.
+sh_dispatch28_local_loss = {
+    if = {
+        limit = { is_difficulty > 4 }
+        remove_country_flag = sh_dispatch28_witness
+        set_timed_country_flag = { flag = sh_dispatch28_witness days = 60 }
+    }
+    if = {
+        limit = {
+            has_country_flag = sh_dispatch28_active
+            has_country_flag = sh_dispatch28_reviewed
+            has_country_flag = sh_dispatch28_unseen
+            NOT = { has_country_flag = sh_hit_crisis }
+        }
+        random_relation = {
+            limit = {
+                is_ai = no
+                has_country_flag = sh_dispatch28_owner
+                root = {
+                    has_country_flag = sh_dispatch28_peer@prev
+                    sh_dispatch28_ally = { HUMAN = prev }
+                    NOT = { sh_sensitive_link = { PEER = prev } }
+                    NOT = { sh_disputed = { PEER = prev } }
+                }
+            }
+            root = {
+                remove_country_flag = sh_dispatch28_unseen
+                remove_country_flag = sh_dispatch28_backed@prev
+                set_timed_country_flag = { flag = sh_dispatch28_backed@prev days = 1800 }
+                log = "SIHAI DISPATCH local military loss after review"
+            }
+        }
+    }
+}
+
+# A asks one other AI ally about that ally's own recent experience.
+# No player identity or coordinates in either event. Select on contacts
+# and our own records, never on the responder's loss or willingness.
+sh_dispatch28_ask = {
+    random_relation = {
+        limit = {
+            sh_028_active = yes
+            sh_warning_link = yes
+            OR = { has_defensive_pact = root is_in_federation_with = root }
+            root = {
+                NOR = {
+                    has_country_flag = sh_first@prev
+                    has_country_flag = sh_second@prev
+                    has_country_flag = sh_former@prev
+                }
+            }
+        }
+        weights = {
+            base = 1
+            modifier = { factor = 1.5 is_neighbor_of = root }
+            modifier = { factor = 1.25 has_defensive_pact = root }
+        }
+        root = {
+            set_timed_country_flag = { flag = sh_pace days = 28 }
+            set_timed_country_flag = { flag = sh_dispatch28_consult_rest days = 360 }
+            set_timed_country_flag = { flag = sh_dispatch28_consult days = 34 }
+            set_timed_country_flag = { flag = sh_dispatch28_asked@prev days = 34 }
+        }
+        country_event = { id = sihaiwater.417 days = 8 scopes = { from = root } }
+        log = "SIHAI DISPATCH asked another ally"
     }
 }
