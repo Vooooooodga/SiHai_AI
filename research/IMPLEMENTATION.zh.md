@@ -2,6 +2,16 @@
 
 按 [需求原表](requirements.psv) 编号。[M4](LIVE-M4.zh.md)只测了修订前的 `f40001b`。0.26.0 朋友包修正一处旧情报调用，[0.27.0](INTEGRATION-027.zh.md)、[0.27.1](INTELLIGENCE-0271.zh.md) 和 [0.27.2](DEVELOPMENT-0272.zh.md) 的变化尚未进游戏。“实测片段”只代表已观察到的局部现象。参见[改动清单](../CURRENT.zh.md)和[任务书](../GOAL.zh.md)。
 
+## 0.28.22 增补　[仅静态检查]
+
+| 需求 | 实现 | 尚未核实 |
+|---|---|---|
+| 05、20、35、37 | [常规选址](../mod/sihai/common/scripted_effects/sihai_strategy.txt)为第 3–6 档常规非格式塔帝国让出矿业决策。[劳力筛选](../mod/sihai/common/scripted_triggers/sihai_employment.txt)保留同星、适居和能任职的要求，接受少量剩余矿工空岗 | 多资源同时短缺、在职人口变化与原版实际排队 |
+| 27、34、40、49 | [第 504 天](../mod/sihai/events/sihai_extraction.txt)核实净增、定位和在建情况。[原版就业重评](../mod/sihai/common/scripted_effects/sihai_employment.txt)沿用全国行动间隔。第 540 天仍统一记录成效。[普通建设](../mod/sihai/common/scripted_effects/sihai_orders.txt)在结算时排除该专项矿区 | 订单移出、建成顺序、岗位异动、首都后续复议及预算取舍 |
+| 54、55、60 | 原所有权、控制权、已登记 AI 和同一项目缺一不可。每个新项目多一个定时检查，不添加月度全图遍历 | 战争、接管、转让、长期负担、旧局读写与正常退出 |
+
+[证据与实机验收条件](INTEGRATION-02822.zh.md)
+
 ## 0.28.21 增补　[仅静态检查]
 
 | 需求 | 实现 | 尚未核实 |
@@ -384,7 +394,7 @@
 | `sihai_external.txt` | [T](../mod/sihai/common/scripted_triggers/sihai_external.txt) · [E](../mod/sihai/events/sihai_external.txt) | 30、31 |
 | `sihai_field.txt` | [F](../mod/sihai/common/scripted_effects/sihai_field.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_field.txt) · [E](../mod/sihai/events/sihai_field.txt) | 16、17、18 |
 | `sihai_envoy.txt` | [M](../mod/sihai/common/message_types/sihai_envoy.txt) · [F](../mod/sihai/common/scripted_effects/sihai_envoy.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_envoy.txt) · [E](../mod/sihai/events/sihai_envoy.txt) | 396、397、398 |
-| `sihai_extraction.txt` | [F](../mod/sihai/common/scripted_effects/sihai_extraction.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_extraction.txt) · [E](../mod/sihai/events/sihai_extraction.txt) | 330、331、332、394、395 |
+| `sihai_extraction.txt` | [F](../mod/sihai/common/scripted_effects/sihai_extraction.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_extraction.txt) · [E](../mod/sihai/events/sihai_extraction.txt) | 330、331、332、394、395、431 |
 | `sihai_frontier.txt` | [B](../mod/sihai/common/ai_budget/sihai_frontier.txt) · [F](../mod/sihai/common/scripted_effects/sihai_frontier.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_frontier.txt) · [E](../mod/sihai/events/sihai_frontier.txt) | 160、161、162、163、164 |
 | `sihai_funding.txt` | [B](../mod/sihai/common/ai_budget/sihai_funding.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_funding.txt) | — |
 | `sihai_grievance.txt` | [M](../mod/sihai/common/message_types/sihai_grievance.txt) · [F](../mod/sihai/common/scripted_effects/sihai_grievance.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_grievance.txt) · [E](../mod/sihai/events/sihai_grievance.txt) | 237、238、239 |

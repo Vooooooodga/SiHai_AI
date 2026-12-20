@@ -110,7 +110,19 @@ sh_order_close = {
         owner = { remove_country_flag = sh_invested }
         if = {
             limit = {
+                # The booking identifies the current owner. Loss of control
+                # prevents credit but must still release the reservation.
+                is_controlled_by = owner
                 NOT = { has_carrier_flag = sh_site_unclear }
+                # Keep the in-flight spending guard, but let the regional
+                # assessment alone judge this mine, including old bookings.
+                NOT = {
+                    AND = {
+                        has_carrier_flag = sh_k_d4@owner
+                        has_carrier_flag = sh_ore28_review@owner
+                        has_carrier_flag = sh_ore28_queued@owner
+                    }
+                }
                 $CHECK$ = yes
                 owner = { has_country_flag = sh_build_valid sh_project_open = yes }
             }

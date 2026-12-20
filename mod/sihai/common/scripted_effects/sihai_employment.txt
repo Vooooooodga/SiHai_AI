@@ -2,43 +2,58 @@
 # the entire colony. There is no priority edit and no designated hire.
 sh_staff28_try = {
     random_owned_colony = {
-        limit = { exists = planet planet = { sh_staff28_site = { JOB = $JOB$ } } }
+        limit = { exists = planet planet = { sh_staff28_site = { JOB = $JOB$ MIN = $MIN$ } } }
         weights = {
             base = 1
+            # Do not prefer a residual vacancy over a full opening.
+            modifier = { factor = 0.25 planet = { free_jobs_of_type = { job = $JOB$ include_deprioritized_jobs = no value < 50 } } }
             modifier = { factor = 2 planet = { free_jobs_of_type = { job = $JOB$ include_deprioritized_jobs = no value >= 100 } } }
         }
         planet = {
-            if = { limit = { is_variable_set = sh_staff28_before } clear_variable = sh_staff28_before }
-            export_trigger_value_to_variable = {
-                trigger = num_assigned_jobs
-                parameters = { job = $JOB$ }
-                variable = sh_staff28_before
-            }
+            sh_staff28_evaluate = { JOB = $JOB$ }
             if = {
                 limit = { is_variable_set = sh_staff28_before }
-                # Spend this decision even if the engine keeps all jobs unchanged.
-                root = { sh_strategy_spend = yes }
-                log = "SIHAI STAFF $JOB$ evaluation \\[Root.GetName] / \\[This.GetName]"
-                check_planet_employment = yes
                 if = {
                     limit = { num_assigned_jobs = { job = $JOB$ value > sh_staff28_before } }
                     root = { set_timed_country_flag = { flag = sh_local_lock days = 730 } }
-                    log = "SIHAI STAFF $JOB$ immediate increase \\[Root.GetName] / \\[This.GetName]"
                 }
-                else = {
-                    set_timed_planet_flag = { flag = sh_staff28_wait@root days = 1440 }
-                    if = {
-                        limit = { num_assigned_jobs = { job = $JOB$ value < sh_staff28_before } }
-                        log = "SIHAI STAFF $JOB$ immediate decrease \\[Root.GetName] / \\[This.GetName]"
-                    }
-                    else = { log = "SIHAI STAFF $JOB$ unchanged \\[Root.GetName] / \\[This.GetName]" }
-                }
+                else = { set_timed_planet_flag = { flag = sh_staff28_wait@root days = 1440 } }
                 clear_variable = sh_staff28_before
             }
-            else = { log = "SIHAI STAFF $JOB$ missing baseline, skipped" }
         }
     }
 }
+# One native job review, always on the verified colony itself. Use its
+# current owner after checking that the original AI still controls it.
+# Both callers consume and clear the temporary count in the same effect.
+sh_staff28_evaluate = {
+    if = { limit = { is_variable_set = sh_staff28_before } clear_variable = sh_staff28_before }
+    export_trigger_value_to_variable = {
+        trigger = num_assigned_jobs
+        parameters = { job = $JOB$ }
+        variable = sh_staff28_before
+    }
+    if = {
+        limit = { is_variable_set = sh_staff28_before }
+        # Spend this decision even if the engine keeps all jobs unchanged.
+        owner = { sh_strategy_spend = yes }
+        log = "SIHAI STAFF $JOB$ evaluation \\[Owner.GetName] / \\[This.GetName]"
+        check_planet_employment = yes
+        if = {
+            limit = { num_assigned_jobs = { job = $JOB$ value > sh_staff28_before } }
+            log = "SIHAI STAFF $JOB$ immediate increase \\[Owner.GetName] / \\[This.GetName]"
+        }
+        else = {
+            if = {
+                limit = { num_assigned_jobs = { job = $JOB$ value < sh_staff28_before } }
+                log = "SIHAI STAFF $JOB$ immediate decrease \\[Owner.GetName] / \\[This.GetName]"
+            }
+            else = { log = "SIHAI STAFF $JOB$ unchanged \\[Owner.GetName] / \\[This.GetName]" }
+        }
+    }
+    else = { log = "SIHAI STAFF $JOB$ missing baseline, skipped" }
+}
+
 # Annual priority and two readings. Craftsmen also require spare inputs.
 sh_staff28_civil = {
     if = {
@@ -48,7 +63,7 @@ sh_staff28_civil = {
             sh_tight_energy = yes
             resource_income_compare = { resource = energy value < 0 }
         }
-        sh_staff28_try = { JOB = technician }
+        sh_staff28_try = { JOB = technician MIN = 50 }
     }
     else_if = {
         limit = {
@@ -57,7 +72,7 @@ sh_staff28_civil = {
             sh_tight_food = yes
             resource_income_compare = { resource = food value < 0 }
         }
-        sh_staff28_try = { JOB = farmer }
+        sh_staff28_try = { JOB = farmer MIN = 50 }
     }
     else_if = {
         limit = {
@@ -70,6 +85,6 @@ sh_staff28_civil = {
             sh_tight_energy = no
             sh_tight_food = no
         }
-        sh_staff28_try = { JOB = artisan }
+        sh_staff28_try = { JOB = artisan MIN = 50 }
     }
 }

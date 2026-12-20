@@ -131,7 +131,23 @@ sh_specialise_world = {
 }
 sh_choose_industry = {
     sh_inspect_industry = { WATCH = sh_watch_power NEED = sh_tight_energy RESOURCE = energy DISTRICT = district_generator FIT = sh_local_energy }
-    sh_inspect_industry = { WATCH = sh_watch_ore NEED = sh_tight_minerals RESOURCE = minerals DISTRICT = district_mining FIT = sh_local_ore }
+    # Day 64 and its possible retry own mining for these empires, even
+    # when no site qualified. Do not reuse an earlier survey on day 65.
+    remove_country_flag = sh_local_ore
+    if = {
+        limit = {
+            NOT = {
+                AND = {
+                    sh_028_active = yes
+                    is_difficulty > 2
+                    is_regular_empire = yes
+                    is_gestalt = no
+                    is_wilderness_empire = no
+                }
+            }
+        }
+        sh_inspect_industry = { WATCH = sh_watch_ore NEED = sh_tight_minerals RESOURCE = minerals DISTRICT = district_mining FIT = sh_local_ore }
+    }
     sh_inspect_industry = { WATCH = sh_watch_food NEED = sh_tight_food RESOURCE = food DISTRICT = district_farming FIT = sh_local_food }
     random_list = {
         38 = {

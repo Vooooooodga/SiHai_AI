@@ -40,12 +40,92 @@ sh_staff28_site = {
         has_carrier_flag = arcology_project_construction
         has_forbidden_jobs = $JOB$
     }
-    free_jobs_of_type = { job = $JOB$ include_deprioritized_jobs = no value >= 50 }
+    sh_staff28_labour = { JOB = $JOB$ MIN = $MIN$ }
+}
+
+# PLANET. Candidate size is in population units, not a promise of hires.
+sh_staff28_labour = {
+    free_jobs_of_type = { job = $JOB$ include_deprioritized_jobs = no value >= $MIN$ }
     any_owned_pop_group = {
         pop_group_size >= 50
         OR = { is_unemployed = yes has_civilian_job_category = yes }
         is_being_assimilated = no
         can_work_specific_job = $JOB$
         prev = { habitability = { who = prev value >= 0.65 } }
+    }
+}
+
+# PROJECT, ROOT planet and FROM original observer. The existing local lock
+# protects this very site. The national activity and strategy locks are
+# still checked by sh_ore28_room. Do not order another district here.
+sh_staff28_mine_site = {
+    sh_dev_same = yes
+    has_carrier_flag = sh_dev_mid@from
+    has_carrier_flag = sh_ore28_order@from
+    has_carrier_flag = sh_ore28_queued@from
+    has_carrier_flag = sh_ore28_built@from
+    sh_ore28_evidence = yes
+    num_districts = { type = district_mining value > sh_dev_districts }
+    OR = {
+        AND = { has_carrier_flag = sh_eval_col_capital has_designation = col_capital }
+        AND = { has_carrier_flag = sh_eval_col_capital_extraction has_designation = col_capital_extraction }
+        AND = { has_carrier_flag = sh_eval_col_city has_designation = col_city }
+        AND = { has_carrier_flag = sh_eval_col_mining has_designation = col_mining }
+    }
+    is_under_colonization = no
+    is_special_colony_type = no
+    free_housing >= 0
+    NOR = {
+        has_carrier_flag = arcology_project_construction
+        has_carrier_flag = sh_ore28_stalled@from
+        has_planet_flag = sh_local_rest
+        has_planet_flag = sh_staff28_wait@from
+    }
+    # A designation lock created by this very project is not a second
+    # project. It remains in force and is never removed or extended here.
+    OR = {
+        NOT = { has_planet_flag = sh_local_rest@from }
+        has_carrier_flag = sh_ore28_switched@from
+    }
+    # A staffing choice would also use the final review's strategy slot.
+    # Preserve the opportunity to restore an unsuitable capital instead.
+    NOT = {
+        AND = {
+            is_capital = yes
+            has_carrier_flag = sh_ore28_switched@from
+            has_carrier_flag = sh_eval_col_capital_extraction
+            OR = {
+                num_assigned_jobs = { job = miner value < 100 }
+                pop_amount_percentage = {
+                    percentage < 0.60
+                    limit = { is_pop_category = worker is_unemployed = no }
+                }
+            }
+        }
+    }
+    sh_staff28_labour = { JOB = miner MIN = 1 }
+}
+sh_staff28_mine_owner = {
+    sh_028_active = yes
+    is_difficulty > 2
+    is_regular_empire = yes
+    is_gestalt = no
+    is_wilderness_empire = no
+    has_country_flag = sh_dev_minerals
+    has_country_flag = sh_make_minerals
+    has_country_flag = sh_local_lock
+    sh_deficit = yes
+    resource_income_compare = { resource = minerals value < 0 }
+    sh_project_safe = yes
+    sh_urgent_front = no
+    sh_ore28_room = yes
+    NOR = {
+        has_country_flag = sh_after_war
+        has_country_flag = sh_hazard
+        has_country_flag = sh_ground_alert
+        has_country_flag = sh_military_call
+        sh_tight_energy = yes
+        sh_tight_food = yes
+        sh_tight_consumer_goods = yes
     }
 }

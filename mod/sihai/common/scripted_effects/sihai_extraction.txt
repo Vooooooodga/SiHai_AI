@@ -72,6 +72,9 @@ sh_ore28_start = {
             log = "SIHAI EXTRACTION designation only \\[Root.GetName] / \\[This.GetName]"
         }
         planet_event = { id = sihaiwater.332 days = 180 scopes = { from = root } }
+        # Separate check near the end of the project. The original action
+        # lock lasts 320 days. No catch-up for late orders or older saves.
+        planet_event = { id = sihaiwater.431 days = 504 scopes = { from = root } }
     }
     else = {
         sh_dev_clear_site = { WHO = root }
@@ -80,7 +83,7 @@ sh_ore28_start = {
 }
 sh_ore28_choose = {
     remove_country_flag = sh_ore28_watch
-    sh_staff28_try = { JOB = miner }
+    sh_staff28_try = { JOB = miner MIN = 1 }
     if = {
         limit = { sh_free = yes NOT = { has_country_flag = sh_local_lock } }
         sh_ore28_develop = yes
