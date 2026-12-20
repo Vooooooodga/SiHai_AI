@@ -1,0 +1,563 @@
+{
+  "scope": "M3 offline only. Enacted bills injected, observed callbacks, supplied policies, fixed draws and mocked native changes. Culture totals per 100 at each isolated decision. No game observations.",
+  "outcomes": [
+    "no options",
+    "wait",
+    "no options",
+    "SIHAI REVIEW unavailable or lapsed",
+    "SIHAI REVIEW tier"
+  ],
+  "depth": [
+    {
+      "level": 0,
+      "visible": 0,
+      "absentNow": 0,
+      "threeChecks": 0,
+      "expired": 0,
+      "broken": 0
+    },
+    {
+      "level": 1,
+      "visible": 0,
+      "absentNow": 0,
+      "threeChecks": 0,
+      "expired": 0,
+      "broken": 0
+    },
+    {
+      "level": 2,
+      "visible": 0,
+      "absentNow": 0,
+      "threeChecks": 0,
+      "expired": 0,
+      "broken": 0
+    },
+    {
+      "level": 3,
+      "visible": 1,
+      "absentNow": 0,
+      "threeChecks": 0,
+      "expired": 0,
+      "broken": 0
+    },
+    {
+      "level": 4,
+      "visible": 1,
+      "absentNow": 0,
+      "threeChecks": 1,
+      "expired": 0,
+      "broken": 0
+    },
+    {
+      "level": 5,
+      "visible": 1,
+      "absentNow": 0,
+      "threeChecks": 1,
+      "expired": 0,
+      "broken": 0
+    },
+    {
+      "level": 6,
+      "visible": 1,
+      "absentNow": 0,
+      "threeChecks": 1,
+      "expired": 0,
+      "broken": 0
+    }
+  ],
+  "culture": [
+    {
+      "stance": "neutral",
+      "starts": 49,
+      "switches": 46
+    },
+    {
+      "stance": "is_xenophile",
+      "starts": 57,
+      "switches": 55
+    },
+    {
+      "stance": "is_xenophobe",
+      "starts": 36,
+      "switches": 34
+    }
+  ],
+  "privacy": {
+    "pairs": 600
+  },
+  "study": [
+    {
+      "sequence": [
+        [
+          0,
+          "A",
+          "SIHAI PLAN ENACT LAB"
+        ],
+        [
+          12,
+          "A",
+          "SIHAI REVIEW option study"
+        ],
+        [
+          12,
+          "A",
+          "study started"
+        ],
+        [
+          45,
+          "A",
+          "civilian sighted during study"
+        ],
+        [
+          117,
+          "A",
+          "open at two checks"
+        ],
+        [
+          117,
+          "A",
+          "stance immediate diplo_stance_cooperative"
+        ],
+        [
+          207,
+          "A",
+          "same stance at review"
+        ]
+      ],
+      "orders": [
+        [
+          117,
+          "A",
+          "stance",
+          "diplo_stance_cooperative"
+        ]
+      ],
+      "attentionDays": [
+        12,
+        117
+      ]
+    },
+    {
+      "sequence": [
+        [
+          0,
+          "A",
+          "SIHAI PLAN ENACT LAB"
+        ],
+        [
+          12,
+          "A",
+          "SIHAI REVIEW option study"
+        ],
+        [
+          12,
+          "A",
+          "study started"
+        ],
+        [
+          117,
+          "A",
+          "open at two checks"
+        ],
+        [
+          117,
+          "A",
+          "study no sighting"
+        ],
+        [
+          360,
+          "A",
+          "SIHAI PLAN ENACT LAB"
+        ],
+        [
+          372,
+          "A",
+          "SIHAI REVIEW option joint"
+        ],
+        [
+          372,
+          "A",
+          "stance immediate diplo_stance_cooperative"
+        ],
+        [
+          462,
+          "A",
+          "same stance at review"
+        ]
+      ],
+      "orders": [
+        [
+          372,
+          "A",
+          "stance",
+          "diplo_stance_cooperative"
+        ]
+      ],
+      "attentionDays": [
+        12,
+        372
+      ]
+    },
+    {
+      "sequence": [
+        [
+          0,
+          "A",
+          "SIHAI PLAN ENACT LAB"
+        ],
+        [
+          12,
+          "A",
+          "SIHAI REVIEW option study"
+        ],
+        [
+          12,
+          "A",
+          "study started"
+        ],
+        [
+          117,
+          "A",
+          "open at two checks"
+        ],
+        [
+          117,
+          "A",
+          "study no sighting"
+        ],
+        [
+          580,
+          "A",
+          "SIHAI PLAN ENACT LAB"
+        ],
+        [
+          592,
+          "A",
+          "SIHAI REVIEW option study"
+        ],
+        [
+          592,
+          "A",
+          "study started"
+        ],
+        [
+          697,
+          "A",
+          "open at two checks"
+        ],
+        [
+          697,
+          "A",
+          "study no sighting"
+        ]
+      ],
+      "orders": [],
+      "attentionDays": [
+        12,
+        592
+      ]
+    }
+  ],
+  "office": [
+    {
+      "name": "none",
+      "sequence": [
+        [
+          0,
+          "A",
+          "SIHAI PLAN ENACT FIRM"
+        ],
+        [
+          12,
+          "A",
+          "no options"
+        ]
+      ],
+      "orders": [],
+      "attentionDays": []
+    },
+    {
+      "name": "recent",
+      "sequence": [
+        [
+          0,
+          "A",
+          "SIHAI PLAN ENACT FIRM"
+        ],
+        [
+          12,
+          "A",
+          "SIHAI REVIEW option market"
+        ],
+        [
+          12,
+          "A",
+          "stance immediate diplo_stance_mercantile"
+        ],
+        [
+          102,
+          "A",
+          "same stance at review"
+        ]
+      ],
+      "orders": [
+        [
+          12,
+          "A",
+          "stance",
+          "diplo_stance_mercantile"
+        ]
+      ],
+      "attentionDays": [
+        12
+      ]
+    },
+    {
+      "name": "cooldown",
+      "sequence": [
+        [
+          0,
+          "A",
+          "SIHAI PLAN ENACT FIRM"
+        ],
+        [
+          12,
+          "A",
+          "no options"
+        ]
+      ],
+      "orders": [],
+      "attentionDays": []
+    },
+    {
+      "name": "closed",
+      "sequence": [
+        [
+          0,
+          "A",
+          "SIHAI PLAN ENACT FIRM"
+        ],
+        [
+          12,
+          "A",
+          "SIHAI REVIEW unavailable or lapsed"
+        ],
+        [
+          150,
+          "A",
+          "SIHAI PLAN STOP"
+        ]
+      ],
+      "orders": [],
+      "attentionDays": []
+    },
+    {
+      "name": "lostPartner",
+      "sequence": [
+        [
+          0,
+          "A",
+          "SIHAI PLAN ENACT FIRM"
+        ],
+        [
+          12,
+          "A",
+          "SIHAI REVIEW unavailable or lapsed"
+        ],
+        [
+          150,
+          "A",
+          "SIHAI PLAN STOP"
+        ]
+      ],
+      "orders": [],
+      "attentionDays": []
+    },
+    {
+      "name": "expired",
+      "sequence": [
+        [
+          541,
+          "A",
+          "SIHAI PLAN ENACT FIRM"
+        ],
+        [
+          553,
+          "A",
+          "no options"
+        ]
+      ],
+      "orders": [],
+      "attentionDays": []
+    },
+    {
+      "name": "decliningTrade",
+      "sequence": [
+        [
+          0,
+          "A",
+          "SIHAI PLAN ENACT FIRM"
+        ],
+        [
+          12,
+          "A",
+          "SIHAI REVIEW unavailable or lapsed"
+        ],
+        [
+          150,
+          "A",
+          "SIHAI PLAN STOP"
+        ]
+      ],
+      "orders": [],
+      "attentionDays": []
+    }
+  ],
+  "guards": [
+    [
+      "leader",
+      [
+        "mandate withdrawn"
+      ]
+    ],
+    [
+      "war",
+      [
+        "study inconclusive"
+      ]
+    ],
+    [
+      "expansion",
+      [
+        "open at two checks",
+        "study blocked"
+      ]
+    ],
+    [
+      "subject",
+      [
+        "study inconclusive"
+      ]
+    ],
+    [
+      "player",
+      [
+        "study inconclusive"
+      ]
+    ],
+    [
+      "playerObserver",
+      []
+    ],
+    [
+      "emergency",
+      [
+        "open at two checks",
+        "study blocked"
+      ]
+    ],
+    [
+      "shock",
+      [
+        "open at two checks",
+        "study blocked"
+      ]
+    ],
+    [
+      "lostContact",
+      [
+        "study inconclusive"
+      ]
+    ],
+    [
+      "lostPact",
+      [
+        "study inconclusive"
+      ]
+    ],
+    [
+      "closedHere",
+      [
+        "study inconclusive"
+      ]
+    ],
+    [
+      "closedThere",
+      [
+        "study inconclusive"
+      ]
+    ],
+    [
+      "dispute",
+      [
+        "study inconclusive"
+      ]
+    ],
+    [
+      "rival",
+      [
+        "study inconclusive"
+      ]
+    ],
+    [
+      "hostile",
+      [
+        "study inconclusive"
+      ]
+    ],
+    [
+      "locked",
+      [
+        "open at two checks",
+        "study blocked"
+      ]
+    ],
+    [
+      "illegal",
+      [
+        "open at two checks",
+        "study blocked"
+      ]
+    ],
+    [
+      "costs",
+      [
+        "open at two checks",
+        "study blocked"
+      ]
+    ],
+    [
+      "occupied",
+      [
+        "open at two checks",
+        "study blocked"
+      ]
+    ],
+    [
+      "mandate",
+      []
+    ],
+    [
+      "truce",
+      [
+        "study inconclusive"
+      ]
+    ]
+  ],
+  "rejected": [
+    "fog",
+    "cloaked",
+    "disabled",
+    "warship",
+    "outside",
+    "lostLocation",
+    "lostOwner",
+    "player",
+    "subject",
+    "nomad",
+    "fallen",
+    "purifier",
+    "uncontacted",
+    "terminator"
+  ]
+}

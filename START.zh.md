@@ -1,8 +1,8 @@
-# 四海 AI · M2 隔离研究记录
+# 四海 AI · M3 隔离研究记录
 
-> **M2 · study-accord-1 仅供隔离研究。** 原版与仅四海各开一局，菜单退出均为 0。四海局至 2210.01.04，实测年度计划、建设观察和防御分支。新通行流程仅观察到等待。难度脚本值有一条重复定义提示，旧版 Z1 异常原因未定。
+> **M3 · study-exchange-1 仅供隔离研究。** 400 星、1× 资源，原版至 2205 年、仅四海至 2210 年，两局菜单退出均为 0。四次复核没有可行动作，新增调查与姿态切换只在离线对照中触发。跟踪到 14 笔区划排队。难度定义提示仍在，历史 Z1 异常未定因。
 >
-> [实机证据、局限与复现](experiments/accord/README.md) · [安装和回退](experiments/accord/INSTALL.zh.md) · [65 项需求及缺口](research/REQUIREMENTS.zh.md) · [难度范围](experiments/difficulty/README.md) · [整合机制](experiments/mandate/README.md)
+> [实机与离线证据](experiments/exchange/README.md) · [安装和回退](experiments/exchange/INSTALL.zh.md) · [65 项需求及缺口](research/REQUIREMENTS.zh.md) · [难度范围](experiments/difficulty/README.md) · [M2 对照](experiments/accord/README.md)
 
 ## 0.25.0 源码包导览（历史）
 

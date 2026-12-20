@@ -99,17 +99,17 @@ for(let d=0;d<7;d++)for(const firstClosed of [false,true])for(const bill of ['fi
  const key=logs(m).at(-1);response[key]=(response[key]||0)+1;
 }
 a.equal(hidden,672);
-// M2 logged "wait" four times. Show exactly why that observation is ambiguous.
+// M2 used the same marker for both cases. M3 skips the draw if all options are blocked.
 // Same local plan, same draw. Only the neighbor's public border setting changes.
 function waitCase(closed,ticket){
  const research={has_research_agreement:true,num_research_agreements:1};
  const m=open({a:{...defaults,...research},b:{...research,has_closed_borders:closed},draws:[ticket]},'lab');
- const first=m.draws[0];a.equal(first.day,12);
- return {closed,ticket,weights:first.weights,marker:logs(m).at(-1)}
+ const first=m.draws[0];if(first)a.equal(first.day,12);else a.equal(logs(m).at(-1),"no options");
+ return {closed,ticket,weights:first?.weights??[],marker:logs(m).at(-1)}
 }
 const waits=[waitCase(false,.99),waitCase(true,.99),waitCase(true,.01)];
-a.deepEqual(waits.map(x=>x.marker),['wait','wait','research offer']);
-a.deepEqual(waits[0].weights,[0,0,0,0,35]);
+a.deepEqual(waits.map(x=>x.marker),['no options','wait','research offer']);
+a.deepEqual(waits[0].weights,[]);
 a.deepEqual(waits[1].weights,[0,0,0,40,35]);
 a.deepEqual(waits[2].weights,waits[1].weights);
 console.log(JSON.stringify({scope:'Offline event script with controlled game facts, scripted draws and mocked native responses. No game measured.',hidden,waits,trace,interrupted,response},null,2));

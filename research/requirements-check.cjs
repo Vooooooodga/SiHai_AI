@@ -16,8 +16,8 @@ let cases=0;
 for(const [button,total] of [['rq',65],['op',59]]){
  els[button].onclick();a.equal(els.table.children.length,total+1);
  const all=els.table.children.slice(1).map(row=>row.children);
- if(button==='rq')for(const [, ,data] of all)a(data.children[2].href.startsWith('https://github.com/Vooooooodga/SiHai_AI/blob/study-accord-1/'));
- if(button==='op')for(const [,,,next] of all){a(next.children[1].href.startsWith('https://github.com/Vooooooodga/SiHai_AI/blob/study-accord-1/'));a(next.children[2].textContent.length>0)}
+ if(button==='rq')for(const [, ,data] of all)a(data.children[2].href.startsWith('https://github.com/Vooooooodga/SiHai_AI/blob/study-exchange-1/'));
+ if(button==='op')for(const [,,,next] of all){a(next.children[1].href.startsWith('https://github.com/Vooooooodga/SiHai_AI/blob/study-exchange-1/'));a(next.children[2].textContent.length>0)}
  for(const group of els.group.children)for(const status of els.state.children){
    els.group.value=group.value;els.state.value=status.value;els.state.onchange();
    const expected=all.filter(([name,tag])=>{

@@ -1,11 +1,11 @@
 'use strict';
-// Restricted interpreter for the shipped M1 approval / M2 bilateral protocol.
+// Restricted interpreter for the shipped M1 approval, M2 bilateral protocol and M3 review.
 // Country facts and engine acceptance are inputs. No claim about engine scheduling.
 const a=require('node:assert/strict'),{parse,get}=require('./syntax.cjs');
 const definitions=(kind,...files)=>files.flatMap(n=>parse('common/'+kind+'/sihai'+(n?'_'+n:'')+'.txt'));
 const tr=definitions('scripted_triggers','','plan','accord','passage','warning','projects','landscape','context');
 const fx=definitions('scripted_effects','accord','plan');
-const ev=['plan','accord','landscape'].flatMap(n=>parse('events/sihai_'+n+'.txt')).filter(x=>x[0]==='country_event');
+const ev=['plan','accord','landscape'].flatMap(n=>parse('events/sihai_'+n+'.txt')).filter(x=>['country_event','carrier_event'].includes(x[0]));
 const active='is_ai has_borders_trigger is_neighbor_of has_communications has_commercial_pact can_control_access_for has_closed_borders is_megacorp can_change_policy can_set_policy is_researching_any_technology country_uses_food country_uses_consumer_goods'.split(' ');
 const inactive='is_nomadic is_multiplayer is_subject is_at_war_with is_homicidal is_genocidal_infernal is_unfriendly is_at_war is_hostile has_rival has_truce is_in_federation_with has_federation is_harming_relations_with has_defensive_pact has_non_aggression_pact has_research_agreement sh_sensitive_link sh_disputed sh_special_danger sh_joint_alert is_gestalt is_wilderness_empire is_pacifist is_xenophile is_xenophobe sh_early is_overlord is_galactic_community_member can_build_megastructures has_ai_expansion_plan'.split(' ');
 const mk=(id,opt={})=>({
@@ -133,12 +133,12 @@ function setup(options={}){
   step(to);
  }
  function begin(bill='firm'){
-  add(A,'bill_'+bill,375);run(get(fx,'sh_enact'),ctx(A));advance(12);fire(142)
+  add(A,'bill_'+bill,375);run(get(fx,'sh_enact'),ctx(A));advance(day+12);fire(142)
  }
  function detected(p={},owner=B){
   const fleet={owner,is_in_sensor_range_of_country:true,is_cloaked:false,is_disabled:false,is_ship_class:'shipclass_science_ship',
    solar_system:{is_within_borders_of:true},...p};
-  fire(150,A,fleet)
+  fire(150,A,fleet);fire(158,A,fleet)
  }
  return {A,B,C,yes,add,advance,allowed:b=>all(b,ctx(A)),begin,fire,detected,trace,orders,packets,draws,queue,checks:()=>checks,
   cancel:s=>run(get(fx,'sh_cancel_session'),ctx(s)),test:(k,s=A,from=B)=>all(get(tr,k),ctx(s,from))}

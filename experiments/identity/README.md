@@ -1,6 +1,6 @@
 # 四海 AI 身份与决策核查 · 2026-12-20
 
-当前为 study-accord-1 的研究脚本。早期基准见 [study-identity-1](https://github.com/Vooooooodga/SiHai_AI/tree/study-identity-1/experiments/identity)。本表仅依据 4.6.2 本机定义和离线输入。另见 [M2 隔离实测](../accord/README.md)。只统计四海的 common 与 events，不计 QA、离线模型或历史版本。
+当前为 study-exchange-1 的研究脚本。早期基准见 [study-identity-1](https://github.com/Vooooooodga/SiHai_AI/tree/study-identity-1/experiments/identity)。本表仅依据 4.6.2 本机定义和离线输入。另见 [M2 隔离实测](../accord/README.md)和 [M3 对照](../exchange/README.md)。只统计四海的 common 与 events，不计 QA、离线模型或历史版本。
 
 ## 脚本现在会读哪些输入
 

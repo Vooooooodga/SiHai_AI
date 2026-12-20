@@ -1,0 +1,539 @@
+{
+  "scope": "Offline event script with controlled game facts, scripted draws and mocked native responses. No game measured.",
+  "hidden": 672,
+  "waits": [
+    {
+      "closed": false,
+      "ticket": 0.99,
+      "weights": [],
+      "marker": "no options"
+    },
+    {
+      "closed": true,
+      "ticket": 0.99,
+      "weights": [
+        0,
+        0,
+        0,
+        40,
+        35
+      ],
+      "marker": "wait"
+    },
+    {
+      "closed": true,
+      "ticket": 0.01,
+      "weights": [
+        0,
+        0,
+        0,
+        40,
+        35
+      ],
+      "marker": "research offer"
+    }
+  ],
+  "trace": {
+    "mutual": {
+      "sequence": [
+        [
+          0,
+          "A",
+          "SIHAI PLAN ENACT FIRM"
+        ],
+        [
+          12,
+          "A",
+          "SIHAI REVIEW option offer"
+        ],
+        [
+          12,
+          "A",
+          "commercial offer"
+        ],
+        [
+          17,
+          "B",
+          "recorded"
+        ],
+        [
+          109,
+          "B",
+          "positive answer"
+        ],
+        [
+          122,
+          "A",
+          "own border open"
+        ],
+        [
+          214,
+          "B",
+          "own border open"
+        ],
+        [
+          230,
+          "A",
+          "civilian sighting"
+        ],
+        [
+          277,
+          "A",
+          "mutual and civilian present"
+        ]
+      ],
+      "orders": [
+        [
+          122,
+          "A",
+          "open",
+          "B"
+        ],
+        [
+          214,
+          "B",
+          "open",
+          "A"
+        ]
+      ],
+      "pace": {
+        "A": [
+          12,
+          122
+        ],
+        "B": [
+          109,
+          214
+        ]
+      }
+    },
+    "decline": {
+      "sequence": [
+        [
+          0,
+          "A",
+          "SIHAI PLAN ENACT FIRM"
+        ],
+        [
+          12,
+          "A",
+          "SIHAI REVIEW option offer"
+        ],
+        [
+          12,
+          "A",
+          "commercial offer"
+        ],
+        [
+          17,
+          "B",
+          "recorded"
+        ],
+        [
+          109,
+          "B",
+          "decline"
+        ],
+        [
+          111,
+          "A",
+          "declined no blame"
+        ]
+      ],
+      "orders": [],
+      "pace": {
+        "A": [
+          12
+        ],
+        "B": [
+          109
+        ]
+      }
+    },
+    "silence": {
+      "sequence": [
+        [
+          0,
+          "A",
+          "SIHAI PLAN ENACT FIRM"
+        ],
+        [
+          12,
+          "A",
+          "SIHAI REVIEW option offer"
+        ],
+        [
+          12,
+          "A",
+          "commercial offer"
+        ],
+        [
+          17,
+          "B",
+          "recorded"
+        ],
+        [
+          109,
+          "B",
+          "silent"
+        ],
+        [
+          122,
+          "A",
+          "proposal expired"
+        ]
+      ],
+      "orders": [],
+      "pace": {
+        "A": [
+          12
+        ],
+        "B": []
+      }
+    },
+    "renege": {
+      "sequence": [
+        [
+          0,
+          "A",
+          "SIHAI PLAN ENACT FIRM"
+        ],
+        [
+          12,
+          "A",
+          "SIHAI REVIEW option offer"
+        ],
+        [
+          12,
+          "A",
+          "commercial offer"
+        ],
+        [
+          17,
+          "B",
+          "recorded"
+        ],
+        [
+          109,
+          "B",
+          "positive answer"
+        ],
+        [
+          122,
+          "A",
+          "own border open"
+        ],
+        [
+          214,
+          "B",
+          "reconsidered"
+        ],
+        [
+          277,
+          "A",
+          "unilateral no attribution"
+        ]
+      ],
+      "orders": [
+        [
+          122,
+          "A",
+          "open",
+          "B"
+        ]
+      ],
+      "pace": {
+        "A": [
+          12,
+          122
+        ],
+        "B": [
+          109
+        ]
+      }
+    },
+    "reciprocate": {
+      "sequence": [
+        [
+          0,
+          "A",
+          "SIHAI PLAN ENACT FIRM"
+        ],
+        [
+          12,
+          "A",
+          "SIHAI REVIEW option offer"
+        ],
+        [
+          12,
+          "A",
+          "commercial offer"
+        ],
+        [
+          17,
+          "B",
+          "recorded"
+        ],
+        [
+          109,
+          "B",
+          "positive answer"
+        ],
+        [
+          122,
+          "A",
+          "own border open"
+        ],
+        [
+          214,
+          "B",
+          "own border open"
+        ],
+        [
+          277,
+          "A",
+          "mutual without sighting"
+        ]
+      ],
+      "orders": [
+        [
+          122,
+          "A",
+          "open",
+          "B"
+        ],
+        [
+          214,
+          "B",
+          "open",
+          "A"
+        ]
+      ],
+      "pace": {
+        "A": [
+          12,
+          122
+        ],
+        "B": [
+          109,
+          214
+        ]
+      }
+    },
+    "mercantile": {
+      "sequence": [
+        [
+          0,
+          "A",
+          "SIHAI PLAN ENACT FIRM"
+        ],
+        [
+          12,
+          "A",
+          "SIHAI REVIEW option market"
+        ],
+        [
+          12,
+          "A",
+          "stance immediate diplo_stance_mercantile"
+        ],
+        [
+          102,
+          "A",
+          "same stance at review"
+        ]
+      ],
+      "orders": [
+        [
+          12,
+          "A",
+          "stance",
+          "diplo_stance_mercantile"
+        ]
+      ],
+      "pace": {
+        "A": [
+          12
+        ],
+        "B": []
+      }
+    },
+    "cooperative": {
+      "sequence": [
+        [
+          0,
+          "A",
+          "SIHAI PLAN ENACT PACT"
+        ],
+        [
+          12,
+          "A",
+          "SIHAI REVIEW option joint"
+        ],
+        [
+          12,
+          "A",
+          "stance immediate diplo_stance_cooperative"
+        ],
+        [
+          102,
+          "A",
+          "same stance at review"
+        ]
+      ],
+      "orders": [
+        [
+          12,
+          "A",
+          "stance",
+          "diplo_stance_cooperative"
+        ]
+      ],
+      "pace": {
+        "A": [
+          12
+        ],
+        "B": []
+      }
+    },
+    "expansionist": {
+      "sequence": [
+        [
+          0,
+          "A",
+          "SIHAI PLAN ENACT SITE"
+        ],
+        [
+          12,
+          "A",
+          "SIHAI REVIEW option settle"
+        ],
+        [
+          12,
+          "A",
+          "stance immediate diplo_stance_expansionist"
+        ],
+        [
+          102,
+          "A",
+          "same stance at review"
+        ]
+      ],
+      "orders": [
+        [
+          12,
+          "A",
+          "stance",
+          "diplo_stance_expansionist"
+        ]
+      ],
+      "pace": {
+        "A": [
+          12
+        ],
+        "B": []
+      }
+    }
+  },
+  "interrupted": {
+    "first_vacancy": [
+      0,
+      "cancelled or unavailable"
+    ],
+    "second_vacancy": [
+      1,
+      "unilateral no attribution"
+    ],
+    "revoked": [
+      1,
+      "cancelled or unavailable"
+    ],
+    "pact": [
+      1,
+      "unilateral no attribution"
+    ],
+    "unrelated": [
+      2,
+      "mutual without sighting"
+    ],
+    "handoff": [
+      0,
+      "cancelled or unavailable"
+    ],
+    "senderWar": [
+      0,
+      "cancelled or unavailable"
+    ],
+    "partnerWar": [
+      1,
+      "unilateral no attribution"
+    ],
+    "old_treaty": [
+      0,
+      "cancelled or unavailable"
+    ],
+    "capacity": [
+      0,
+      "cancelled or unavailable"
+    ],
+    "danger": [
+      1,
+      "unilateral no attribution"
+    ],
+    "receiverGone": [
+      1,
+      "unassessed"
+    ],
+    "spyEvidence": [
+      1,
+      "unilateral no attribution"
+    ],
+    "accessLost": [
+      1,
+      "unilateral no attribution"
+    ],
+    "contactLost": [
+      0,
+      "SIHAI PLAN STOP"
+    ],
+    "refusalLater": [
+      2,
+      "mixed observations"
+    ],
+    "newTask": [
+      1,
+      "unilateral no attribution"
+    ],
+    "noAck": [
+      1,
+      "cancelled or unavailable"
+    ],
+    "noEffect": [
+      2,
+      "unilateral no attribution"
+    ],
+    "oldReport": [
+      0,
+      "proposal expired"
+    ],
+    "cooldown": [
+      0,
+      "proposal expired"
+    ],
+    "incoming": [
+      0,
+      "cancelled or unavailable"
+    ],
+    "incomplete": [
+      0,
+      "cancelled or unavailable"
+    ]
+  },
+  "response": {
+    "SIHAI REVIEW tier": 192,
+    "mutual without sighting": 232,
+    "proposal expired": 76,
+    "declined no blame": 76,
+    "no options": 96
+  }
+}

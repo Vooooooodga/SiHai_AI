@@ -1,0 +1,285 @@
+{
+  "scope": "Actual sampled AI construction queue notifications, not a census or a treatment effect. Dates inclusive. No linkage across records.",
+  "sources": [
+    "common/on_actions/sihai_orders.txt",
+    "events/sihai_orders.txt",
+    "common/scripted_effects/sihai_orders.txt"
+  ],
+  "m2": {
+    "toFive": {
+      "through": "2205.05.07",
+      "logged": 5,
+      "items": {
+        "district_city": 3,
+        "district_nexus": 2
+      },
+      "completed": 4,
+      "released": 0,
+      "withoutCredit": 0,
+      "stable": 4
+    },
+    "firstTen": {
+      "through": "2209.12.30",
+      "logged": 10,
+      "items": {
+        "district_city": 6,
+        "district_generator": 1,
+        "district_mining": 1,
+        "district_nexus": 2
+      },
+      "completed": 8,
+      "released": 0,
+      "withoutCredit": 0,
+      "stable": 6
+    },
+    "entries": [
+      [
+        "2201.12.4",
+        {
+          "item": "district_nexus",
+          "callback": "on_district_queued",
+          "eventLine": 16,
+          "callLine": 14
+        }
+      ],
+      [
+        "2202.6.24",
+        {
+          "item": "district_city",
+          "callback": "on_district_queued",
+          "eventLine": 16,
+          "callLine": 13
+        }
+      ],
+      [
+        "2202.10.21",
+        {
+          "item": "district_city",
+          "callback": "on_district_queued",
+          "eventLine": 16,
+          "callLine": 13
+        }
+      ],
+      [
+        "2203.6.20",
+        {
+          "item": "district_city",
+          "callback": "on_district_queued",
+          "eventLine": 16,
+          "callLine": 13
+        }
+      ],
+      [
+        "2204.4.4",
+        {
+          "item": "district_nexus",
+          "callback": "on_district_queued",
+          "eventLine": 16,
+          "callLine": 14
+        }
+      ],
+      [
+        "2206.10.24",
+        {
+          "item": "district_city",
+          "callback": "on_district_queued",
+          "eventLine": 16,
+          "callLine": 13
+        }
+      ],
+      [
+        "2208.8.26",
+        {
+          "item": "district_mining",
+          "callback": "on_district_queued",
+          "eventLine": 16,
+          "callLine": 17
+        }
+      ],
+      [
+        "2208.9.22",
+        {
+          "item": "district_generator",
+          "callback": "on_district_queued",
+          "eventLine": 16,
+          "callLine": 16
+        }
+      ],
+      [
+        "2209.2.23",
+        {
+          "item": "district_city",
+          "callback": "on_district_queued",
+          "eventLine": 16,
+          "callLine": 13
+        }
+      ],
+      [
+        "2209.12.25",
+        {
+          "item": "district_city",
+          "callback": "on_district_queued",
+          "eventLine": 16,
+          "callLine": 13
+        }
+      ]
+    ]
+  },
+  "m3": {
+    "toFive": {
+      "through": "2205.05.07",
+      "logged": 8,
+      "items": {
+        "district_city": 4,
+        "district_hab_energy": 3,
+        "district_hab_housing": 1
+      },
+      "completed": 4,
+      "released": 3,
+      "withoutCredit": 0,
+      "stable": 3
+    },
+    "firstTen": {
+      "through": "2209.12.30",
+      "logged": 13,
+      "items": {
+        "district_city": 7,
+        "district_hab_energy": 3,
+        "district_hab_housing": 2,
+        "district_hive": 1
+      },
+      "completed": 9,
+      "released": 3,
+      "withoutCredit": 0,
+      "stable": 7
+    },
+    "entries": [
+      [
+        "2201.10.25",
+        {
+          "item": "district_city",
+          "callback": "on_district_queued",
+          "eventLine": 16,
+          "callLine": 13
+        }
+      ],
+      [
+        "2201.12.4",
+        {
+          "item": "district_city",
+          "callback": "on_district_queued",
+          "eventLine": 16,
+          "callLine": 13
+        }
+      ],
+      [
+        "2203.5.13",
+        {
+          "item": "district_city",
+          "callback": "on_district_queued",
+          "eventLine": 16,
+          "callLine": 13
+        }
+      ],
+      [
+        "2203.7.27",
+        {
+          "item": "district_city",
+          "callback": "on_district_queued",
+          "eventLine": 16,
+          "callLine": 13
+        }
+      ],
+      [
+        "2204.4.25",
+        {
+          "item": "district_hab_energy",
+          "callback": "on_district_queued",
+          "eventLine": 16,
+          "callLine": 23
+        }
+      ],
+      [
+        "2204.5.23",
+        {
+          "item": "district_hab_energy",
+          "callback": "on_district_queued",
+          "eventLine": 16,
+          "callLine": 23
+        }
+      ],
+      [
+        "2204.6.28",
+        {
+          "item": "district_hab_energy",
+          "callback": "on_district_queued",
+          "eventLine": 16,
+          "callLine": 23
+        }
+      ],
+      [
+        "2204.10.27",
+        {
+          "item": "district_hab_housing",
+          "callback": "on_district_queued",
+          "eventLine": 16,
+          "callLine": 22
+        }
+      ],
+      [
+        "2206.10.25",
+        {
+          "item": "district_hive",
+          "callback": "on_district_queued",
+          "eventLine": 16,
+          "callLine": 15
+        }
+      ],
+      [
+        "2206.11.21",
+        {
+          "item": "district_city",
+          "callback": "on_district_queued",
+          "eventLine": 16,
+          "callLine": 13
+        }
+      ],
+      [
+        "2206.12.24",
+        {
+          "item": "district_hab_housing",
+          "callback": "on_district_queued",
+          "eventLine": 16,
+          "callLine": 22
+        }
+      ],
+      [
+        "2207.10.23",
+        {
+          "item": "district_city",
+          "callback": "on_district_queued",
+          "eventLine": 16,
+          "callLine": 13
+        }
+      ],
+      [
+        "2209.5.8",
+        {
+          "item": "district_city",
+          "callback": "on_district_queued",
+          "eventLine": 16,
+          "callLine": 13
+        }
+      ],
+      [
+        "2210.3.28",
+        {
+          "item": "district_mining",
+          "callback": "on_district_queued",
+          "eventLine": 16,
+          "callLine": 17
+        }
+      ]
+    ]
+  }
+}

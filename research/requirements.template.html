@@ -7,19 +7,19 @@
 .m1{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin:4px 0 28px}.m1 article{border-top:2px solid #b3ccc4;padding-top:12px}.m1 h2{font-size:18px;margin:3px 0 7px}.m1 .id{font:600 12px system-ui;color:#246351;letter-spacing:1px}.m1 p{color:#344f58;font-size:14px}.m1 a{font-weight:600}.m1 a:hover{text-decoration:underline}@media(max-width:780px){.m1{grid-template-columns:1fr;gap:11px;margin-bottom:18px}}
 </style>
 <header><div class="head"><div class="logo">四海 AI　/　STELLARIS 4.6.2　·　单机研究分支</div><h1>四海 AI 还缺哪些能力？</h1>
-<p>M2 实机核对　·　65 项需求中，59 项仍需开发或验证。另页把 59 类原版操作关联到当前需求。两组数字来自不同清单。</p></div></header>
-<main><div class="notice"><strong>M2 仅供隔离研究</strong>　原版和仅四海各开一局，均从菜单退出并返回 0。四海新增一条同名脚本值记录。历史 Z1 退出 133 尚未定因。朋友版 0.25.0 保留原版加成。</div>
-<section class="m1" aria-label="实机核对 M2">
-<article><div class="id">01　实际看到什么</div><h2>四海运行了十年</h2><p>200 恒星、6 个电脑帝国、上将。日志有 69 条四海标记。新外交分支四次等待，还没看到实际开境或改姿态。</p><a target="_blank" rel="noopener noreferrer" href="https://github.com/Vooooooodga/SiHai_AI/blob/study-accord-1/experiments/accord/README.md">查看实测与限制 ↗</a></article>
-<article><div class="id">02　不同宇宙怎么测</div><h2>星系和资源分开比较</h2><p>AI 依据已勘测的矿点、可达出口和已联系邻国调整方向。5 个尺寸与 6 个资源档的组合尚待实机验证。</p><a target="_blank" rel="noopener noreferrer" href="https://github.com/Vooooooodga/SiHai_AI/blob/study-accord-1/experiments/accord/plan.csv">查看 75 项待测设计 ↗</a></article>
-<article><div class="id">03　仍待解决的两项反例</div><h2>建设效果和退出安全</h2><p>有建造完成记录，仍缺对照增量。一次正常退出无法解释旧故障，存读档与禁用回退仍缺同版验收。</p><button id="failures">只看未通过项</button></article>
+<p>M3 实机核对　·　65 项需求中，59 项仍需开发或验证。另页把 59 类原版操作关联到当前需求。两组数字来自不同清单。</p></div></header>
+<main><div class="notice"><strong>M3 仅供隔离研究</strong>　原版和仅四海各开一局，均从菜单退出并返回 0。四海新增一条同名脚本值记录。历史 Z1 退出 133 尚未定因。朋友版 0.25.0 保留原版加成。</div>
+<section class="m1" aria-label="实机核对 M3">
+<article><div class="id">01　实际看到什么</div><h2>本轮能区分两种等待</h2><p>400 恒星，1× 资源。实机看到了没有可选行动的记录。主动等待有独立标记，不能据此重判旧版。</p><a target="_blank" rel="noopener noreferrer" href="https://github.com/Vooooooodga/SiHai_AI/blob/study-exchange-1/experiments/exchange/README.md">查看实测与限制 ↗</a></article>
+<article><div class="id">02　不同宇宙怎么测</div><h2>星系和资源分开比较</h2><p>AI 依据已勘测的矿点、可达出口和已联系邻国调整方向。已看过 200 和 400 星开局。还缺同版本、统一危机设定和多种子对照。</p><a target="_blank" rel="noopener noreferrer" href="https://github.com/Vooooooodga/SiHai_AI/blob/study-exchange-1/experiments/accord/plan.csv">查看 75 项待测设计 ↗</a></article>
+<article><div class="id">03　仍待解决的两项反例</div><h2>建设效果和退出安全</h2><p>部分订单已核对到区划种类。还不能把建设量归给四海，旧故障仍需排查，存读档与退回尚待验收。</p><button id="failures">只看未通过项</button></article>
 </section>
 <nav><button id="rq">项目需求 · 65</button><button id="op">原版操作 · 59</button></nav>
 <p id="hint"></p>
 <div class="tools"><input id="find" type="search" placeholder="搜索关键词，如飞升、舰船、加成" aria-label="搜索关键词"><select id="group" aria-label="领域"></select><select id="state" aria-label="状态"></select><button id="reset">清除筛选</button></div>
 <div class="top"><span role="status" id="count"></span><span id="counter"></span></div>
 <div id="table" class="rows"></div>
-<footer>2026-12-20　·　study-accord-1　·　本页数据均内嵌，可离线使用。只有点击依据链接才会打开 GitHub。原版操作按公开脚本可见范围归类，未穷举引擎内部调度。</footer></main>
+<footer>2026-12-20　·　study-exchange-1　·　本页数据均内嵌，可离线使用。只有点击依据链接才会打开 GitHub。原版操作按公开脚本可见范围归类，未穷举引擎内部调度。</footer></main>
 <script>
 const {req,ops,links,base,related}=/*DATA*/;
 const el=id=>document.getElementById(id),make=(tag,txt,cl='')=>{const n=document.createElement(tag);n.textContent=txt;n.className=cl;return n};

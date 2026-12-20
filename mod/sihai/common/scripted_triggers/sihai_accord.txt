@@ -38,8 +38,8 @@ sh_access_public = {
 # No access to the other side's hidden capacity, goals or beliefs.
 # THIS candidate, ROOT proposer. Use only public qualifications and our own assessment.
 sh_access_candidate = {
-    sh_access_public = yes
     has_communications = root
+    sh_access_public = yes
     has_closed_borders = root
     NOT = { is_same_value = root }
     root = {
@@ -150,31 +150,101 @@ sh_market_stance = {
     is_megacorp = yes
     is_gestalt = no
     has_policy_flag = diplo_stance_expansionist
-    has_country_flag = sh_open_trade
+    # sh_bill_safe rechecks commercial ties, income and any later office closure.
+    OR = { has_country_flag = sh_open_trade has_country_flag = sh_office_added }
+    NOT = { has_country_flag = sh_office_lost }
     has_monthly_income = { resource = trade value > 0 }
     has_ai_expansion_plan = no
     can_change_policy = diplomatic_stance
     can_set_policy = { policy = diplomatic_stance option = diplo_stance_mercantile }
 }
 
-sh_joint_stance = {
+# THIS = research partner of ROOT. Only public contact, our opinion and our own history.
+sh_open_science_peer = {
+    has_communications = root
+    has_research_agreement = root
+    NOT = { is_same_value = root }
+    NOT = { has_closed_borders = root }
+    sh_access_public = yes
+    root = {
+        has_communications = prev
+        is_neighbor_of = prev
+        has_research_agreement = prev
+        opinion = { who = prev value >= 0 }
+        NOR = {
+            has_closed_borders = prev
+            is_hostile = prev
+            has_rival = prev
+            is_at_war_with = prev
+            has_truce = prev
+            is_harming_relations_with = prev
+            sh_sensitive_link = { PEER = prev }
+            sh_disputed = { PEER = prev }
+            has_country_flag = sh_former@prev
+            has_country_flag = sh_decline@prev
+            has_country_flag = sh_access_one@prev
+            has_country_flag = sh_recent_gate@prev
+        }
+    }
+}
+
+sh_joint_permitted = {
     OR = { has_country_flag = sh_bill_lab has_country_flag = sh_bill_pact }
     has_policy_flag = diplo_stance_expansionist
     has_ai_expansion_plan = no
+    can_change_policy = diplomatic_stance
+    can_set_policy = { policy = diplomatic_stance option = diplo_stance_cooperative }
+}
+
+sh_joint_stance = {
+    sh_joint_permitted = yes
     OR = {
         AND = { has_federation = yes has_country_flag = sh_ally_fighting }
         any_relation = {
-            has_communications = root
-            has_research_agreement = root
+            sh_open_science_peer = yes
             root = {
-                has_country_flag = sh_access_used@prev
-                NOR = { has_closed_borders = prev has_rival = prev sh_sensitive_link = { PEER = prev } sh_disputed = { PEER = prev } }
+                OR = {
+                    has_country_flag = sh_access_used@prev
+                    # Two prior snapshots and a third check today. No claim of uninterrupted access.
+                    AND = { is_difficulty > 3 has_country_flag = sh_science_twice@prev }
+                }
             }
-            NOT = { has_closed_borders = root }
         }
     }
-    can_change_policy = diplomatic_stance
-    can_set_policy = { policy = diplomatic_stance option = diplo_stance_cooperative }
+}
+
+# A domestic review of one open link. No diplomatic message, access or intel grant.
+sh_watch_science = {
+    is_difficulty > 2
+    sh_joint_permitted = yes
+    NOT = { has_country_flag = sh_study_pending }
+    any_relation = { sh_study_partner = yes }
+}
+sh_study_partner = {
+    sh_open_science_peer = yes
+    root = { NOT = { has_country_flag = sh_study_rest@prev } }
+}
+
+# Pending for one named AI only. Check the fleet's visibility and location before the owner.
+sh_study_detection = {
+    has_country_flag = sh_study_pending
+    NOT = { has_country_flag = sh_study_seen }
+    sh_gate_actor = yes
+    is_at_war = no
+    exists = from
+    from = {
+        is_in_sensor_range_of_country = root
+        is_cloaked = no
+        is_disabled = no
+        OR = { is_ship_class = shipclass_science_ship is_ship_class = shipclass_constructor }
+        exists = solar_system
+        solar_system = { is_within_borders_of = root }
+        exists = owner
+        owner = {
+            root = { has_country_flag = sh_study_peer@prev }
+            sh_open_science_peer = yes
+        }
+    }
 }
 
 sh_settler_stance = {
@@ -209,8 +279,8 @@ sh_access_sighting = {
         solar_system = { is_within_borders_of = root }
         exists = owner
         owner = {
-            sh_access_public = yes
             has_communications = root
+            sh_access_public = yes
             NOT = { is_same_value = root }
             root = {
                 has_communications = prev

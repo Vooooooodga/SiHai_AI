@@ -10,32 +10,90 @@ country_event = {
         remove_country_flag = sh_access_window
         if = {
             limit = { sh_access_start = yes }
-            random_list = {
-                36 = {
-                    modifier = { factor = 0 sh_market_stance = no }
-                    modifier = { factor = 1.5 has_country_flag = sh_office_added }
-                    sh_execute_stance = { STANCE = diplo_stance_mercantile }
-                }
-                32 = {
-                    modifier = { factor = 0 sh_joint_stance = no }
-                    modifier = { factor = 1.4 is_xenophile = yes }
-                    sh_execute_stance = { STANCE = diplo_stance_cooperative }
-                }
-                31 = {
-                    modifier = { factor = 0 sh_settler_stance = no }
-                    modifier = { factor = 1.5 sh_early = yes }
-                    sh_execute_stance = { STANCE = diplo_stance_expansionist }
-                }
-                40 = {
-                    modifier = { factor = 0 NOT = { any_relation = { sh_access_candidate = yes } } }
-                    modifier = { factor = 1.4 is_xenophile = yes }
-                    modifier = { factor = 0.60 is_xenophobe = yes }
-                    modifier = { factor = 1.25 has_country_flag = sh_bridge }
-                    sh_request_access = yes
-                }
-                35 = { log = "SIHAI ACCORD wait" }
+            # Test each option once, before the draw. Transient flags are removed in this event.
+            if = {
+                limit = { sh_market_stance = yes }
+                set_timed_country_flag = { flag = sh_option_market days = 1 }
+                log = "SIHAI REVIEW option market"
             }
+            if = {
+                limit = { sh_joint_stance = yes }
+                set_timed_country_flag = { flag = sh_option_joint days = 1 }
+                log = "SIHAI REVIEW option joint"
+            }
+            if = {
+                limit = { sh_settler_stance = yes }
+                set_timed_country_flag = { flag = sh_option_settle days = 1 }
+                log = "SIHAI REVIEW option settle"
+            }
+            if = {
+                limit = { any_relation = { sh_access_candidate = yes } }
+                set_timed_country_flag = { flag = sh_option_offer days = 1 }
+                log = "SIHAI REVIEW option offer"
+            }
+            if = {
+                limit = {
+                    NOR = {
+                        has_country_flag = sh_option_market
+                        has_country_flag = sh_option_joint
+                        has_country_flag = sh_option_settle
+                        has_country_flag = sh_option_offer
+                    }
+                }
+                if = {
+                    limit = { sh_watch_science = yes }
+                    log = "SIHAI REVIEW option study"
+                    random_list = {
+                        33 = {
+                            modifier = { factor = 1.4 is_xenophile = yes }
+                            modifier = { factor = 0.6 is_xenophobe = yes }
+                            modifier = { factor = 1.25 has_country_flag = sh_bridge }
+                            sh_start_study = yes
+                        }
+                        35 = { log = "SIHAI ACCORD wait" }
+                    }
+                }
+                else = { log = "SIHAI ACCORD no options" }
+            }
+            else = {
+                random_list = {
+                    36 = {
+                        modifier = { factor = 0 NOT = { has_country_flag = sh_option_market } }
+                        modifier = { factor = 1.5 has_country_flag = sh_office_added }
+                        sh_execute_stance = { STANCE = diplo_stance_mercantile }
+                    }
+                    32 = {
+                        modifier = { factor = 0 NOT = { has_country_flag = sh_option_joint } }
+                        modifier = { factor = 1.4 is_xenophile = yes }
+                        sh_choose_cooperation = yes
+                    }
+                    31 = {
+                        modifier = { factor = 0 NOT = { has_country_flag = sh_option_settle } }
+                        modifier = { factor = 1.5 sh_early = yes }
+                        sh_execute_stance = { STANCE = diplo_stance_expansionist }
+                    }
+                    40 = {
+                        modifier = { factor = 0 NOT = { has_country_flag = sh_option_offer } }
+                        modifier = { factor = 1.4 is_xenophile = yes }
+                        modifier = { factor = 0.60 is_xenophobe = yes }
+                        modifier = { factor = 1.25 has_country_flag = sh_bridge }
+                        sh_request_access = yes
+                    }
+                    35 = { log = "SIHAI ACCORD wait" }
+                }
+            }
+            remove_country_flag = sh_option_market
+            remove_country_flag = sh_option_joint
+            remove_country_flag = sh_option_settle
+            remove_country_flag = sh_option_offer
         }
+        else_if = { limit = { NOT = { is_difficulty > 1 } } log = "SIHAI REVIEW tier" }
+        else_if = {
+            limit = { OR = { has_country_flag = sh_bill_civic has_country_flag = sh_bill_claim } }
+            log = "SIHAI REVIEW domestic"
+        }
+        else_if = { limit = { has_country_flag = sh_access_lock } log = "SIHAI REVIEW lock" }
+        else = { log = "SIHAI REVIEW unavailable or lapsed" }
     }
 }
 
@@ -272,7 +330,7 @@ country_event = {
     is_triggered_only = yes
     trigger = {
         sh_active = yes
-        OR = { has_country_flag = sh_access_out has_country_flag = sh_access_in has_country_flag = sh_access_window }
+        OR = { has_country_flag = sh_access_out has_country_flag = sh_access_in has_country_flag = sh_access_window has_country_flag = sh_study_pending }
     }
     immediate = { sh_recall_access = yes log = "SIHAI ACCORD mandate withdrawn" }
 }
@@ -287,4 +345,65 @@ country_event = {
         OR = { has_country_flag = sh_access_to@from has_country_flag = sh_access_by@from }
     }
     immediate = { sh_recall_access = yes log = "SIHAI ACCORD pact ended" }
+}
+
+# One positive detection per observation window. Not a promise, delivery, or source of trust.
+country_event = {
+    id = sihaiwater.158
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_study_detection = yes }
+    immediate = {
+        set_timed_country_flag = { flag = sh_study_seen days = 125 }
+        log = "SIHAI ACCORD civilian sighted during study"
+    }
+}
+
+# Recheck the original partner after the 90-day attention cost. Never substitute a third party.
+country_event = {
+    id = sihaiwater.159
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        has_country_flag = sh_study_pending
+        sh_active = yes
+        exists = from
+        has_country_flag = sh_study_peer@from
+    }
+    immediate = {
+        if = {
+            limit = {
+                has_country_flag = sh_plan_live
+                is_difficulty > 2
+                sh_gate_actor = yes
+                is_at_war = no
+                from = { sh_open_science_peer = yes }
+            }
+            # The link was open at two checks. This does not imply continuous access.
+            set_timed_country_flag = { flag = sh_science_twice@from days = 450 }
+            log = "SIHAI ACCORD open at two checks"
+            if = {
+                limit = {
+                    has_country_flag = sh_study_seen
+                    sh_access_ready = yes
+                    sh_bill_safe = yes
+                    sh_joint_permitted = yes
+                }
+                random_list = {
+                    30 = {
+                        modifier = { factor = 1.4 is_xenophile = yes }
+                        modifier = { factor = 0.6 is_xenophobe = yes }
+                        modifier = { factor = 1.5 has_non_aggression_pact = from }
+                        sh_choose_cooperation = yes
+                    }
+                    35 = { log = "SIHAI ACCORD study held" }
+                }
+            }
+            else_if = { limit = { has_country_flag = sh_study_seen } log = "SIHAI ACCORD study blocked" }
+            else = { log = "SIHAI ACCORD study no sighting" }
+        }
+        else = { log = "SIHAI ACCORD study inconclusive" }
+        remove_country_flag = sh_study_pending
+        remove_country_flag = sh_study_seen
+    }
 }

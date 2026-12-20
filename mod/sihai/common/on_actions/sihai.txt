@@ -3,7 +3,7 @@ on_colony_attackers_win = { events = { sihaiwater.81 } }
 on_ship_built = { events = { sihaiwater.111 } }
 on_ship_destroyed_victim = { events = { sihaiwater.112 sihaiwater.114 } }
 on_starbase_disabled = { events = { sihaiwater.100 sihaiwater.108 } }
-on_fleet_detected = { events = { sihaiwater.34 sihaiwater.150 } }
+on_fleet_detected = { events = { sihaiwater.34 sihaiwater.150 sihaiwater.158 } }
 on_country_attacked = { events = { sihaiwater.32 } }
 on_fleet_destroyed_victim = { events = { sihaiwater.31 sihaiwater.36 sihaiwater.107 } }
 on_yearly_pulse_country = { events = { sihaiwater.30 sihaiwater.156 sihaiwater.20 sihaiwater.125 sihaiwater.10 } }

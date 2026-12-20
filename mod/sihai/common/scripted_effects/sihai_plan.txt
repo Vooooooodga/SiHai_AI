@@ -14,7 +14,7 @@ sh_cancel_session = {
 }
 
 sh_end_plan = {
-    if = { limit = { has_country_flag = sh_access_out } sh_recall_access = yes }
+    if = { limit = { OR = { has_country_flag = sh_access_out has_country_flag = sh_study_pending } } sh_recall_access = yes }
     remove_country_flag = sh_access_window
     remove_country_flag = sh_progress_lab
     remove_country_flag = sh_progress_civic

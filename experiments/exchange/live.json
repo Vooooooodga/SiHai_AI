@@ -1,0 +1,445 @@
+{
+  "scope": "M3. Single new game per arm. UI observations separate. No causal, balance or speed inference. Missing markers are not proof that an action was illegal.",
+  "decisions": {
+    "ACCORD no options": 4,
+    "PLAN ENACT CIVIC": 1,
+    "PLAN ENACT LAB": 3,
+    "PLAN ENACT SITE": 2,
+    "PLAN OBSERVED CIVIC": 1,
+    "PLAN OBSERVED SITE": 1,
+    "PLAN RESERVE": 3,
+    "REVIEW domestic": 1
+  },
+  "arms": {
+    "base": {
+      "mods": [],
+      "orders": [],
+      "exit": 0,
+      "story7": [],
+      "comet": [
+        8
+      ],
+      "lines": 26,
+      "crashEntries": 0,
+      "launch": 1212325994,
+      "world": 1411448905,
+      "starSeed": 2137390917,
+      "generatorStarCount": 393,
+      "missingFiles": 26,
+      "duplicateValue": 0,
+      "otherErrorLines": 0,
+      "mountMessages": 9,
+      "textureMessages": 1,
+      "telemetryWait": true,
+      "events": []
+    },
+    "mod": {
+      "mods": [
+        "mod/sihai.mod"
+      ],
+      "orders": [
+        [
+          "2201.10.25",
+          {
+            "item": "district_city",
+            "callback": "on_district_queued",
+            "eventLine": 16,
+            "callLine": 13
+          }
+        ],
+        [
+          "2201.12.4",
+          {
+            "item": "district_city",
+            "callback": "on_district_queued",
+            "eventLine": 16,
+            "callLine": 13
+          }
+        ],
+        [
+          "2203.5.13",
+          {
+            "item": "district_city",
+            "callback": "on_district_queued",
+            "eventLine": 16,
+            "callLine": 13
+          }
+        ],
+        [
+          "2203.7.27",
+          {
+            "item": "district_city",
+            "callback": "on_district_queued",
+            "eventLine": 16,
+            "callLine": 13
+          }
+        ],
+        [
+          "2204.4.25",
+          {
+            "item": "district_hab_energy",
+            "callback": "on_district_queued",
+            "eventLine": 16,
+            "callLine": 23
+          }
+        ],
+        [
+          "2204.5.23",
+          {
+            "item": "district_hab_energy",
+            "callback": "on_district_queued",
+            "eventLine": 16,
+            "callLine": 23
+          }
+        ],
+        [
+          "2204.6.28",
+          {
+            "item": "district_hab_energy",
+            "callback": "on_district_queued",
+            "eventLine": 16,
+            "callLine": 23
+          }
+        ],
+        [
+          "2204.10.27",
+          {
+            "item": "district_hab_housing",
+            "callback": "on_district_queued",
+            "eventLine": 16,
+            "callLine": 22
+          }
+        ],
+        [
+          "2206.10.25",
+          {
+            "item": "district_hive",
+            "callback": "on_district_queued",
+            "eventLine": 16,
+            "callLine": 15
+          }
+        ],
+        [
+          "2206.11.21",
+          {
+            "item": "district_city",
+            "callback": "on_district_queued",
+            "eventLine": 16,
+            "callLine": 13
+          }
+        ],
+        [
+          "2206.12.24",
+          {
+            "item": "district_hab_housing",
+            "callback": "on_district_queued",
+            "eventLine": 16,
+            "callLine": 22
+          }
+        ],
+        [
+          "2207.10.23",
+          {
+            "item": "district_city",
+            "callback": "on_district_queued",
+            "eventLine": 16,
+            "callLine": 13
+          }
+        ],
+        [
+          "2209.5.8",
+          {
+            "item": "district_city",
+            "callback": "on_district_queued",
+            "eventLine": 16,
+            "callLine": 13
+          }
+        ],
+        [
+          "2210.3.28",
+          {
+            "item": "district_mining",
+            "callback": "on_district_queued",
+            "eventLine": 16,
+            "callLine": 17
+          }
+        ]
+      ],
+      "exit": 0,
+      "story7": [
+        6
+      ],
+      "comet": [],
+      "lines": 27,
+      "crashEntries": 0,
+      "launch": 1212325994,
+      "world": 1411448905,
+      "starSeed": 2137390917,
+      "generatorStarCount": 393,
+      "missingFiles": 26,
+      "duplicateValue": 1,
+      "otherErrorLines": 0,
+      "mountMessages": 9,
+      "textureMessages": 1,
+      "telemetryWait": true,
+      "events": [
+        [
+          "2201.10.25",
+          "ORDER ACCEPT"
+        ],
+        [
+          "2201.12.4",
+          "ORDER ACCEPT"
+        ],
+        [
+          "2202.1.1",
+          "PLAN ENACT CIVIC"
+        ],
+        [
+          "2202.1.1",
+          "PLAN ENACT LAB"
+        ],
+        [
+          "2202.2.1",
+          "REVIEW domestic"
+        ],
+        [
+          "2202.2.1",
+          "ACCORD no options"
+        ],
+        [
+          "2202.6.1",
+          "PLAN OBSERVED CIVIC"
+        ],
+        [
+          "2203.1.1",
+          "PLAN RESERVE"
+        ],
+        [
+          "2203.2.25",
+          "PROJECT DOMESTIC COMPLETED"
+        ],
+        [
+          "2203.4.4",
+          "PROJECT DOMESTIC COMPLETED"
+        ],
+        [
+          "2203.5.13",
+          "ORDER ACCEPT"
+        ],
+        [
+          "2203.6.9",
+          "PROJECT DOMESTIC STABLE"
+        ],
+        [
+          "2203.7.18",
+          "PROJECT DOMESTIC STABLE"
+        ],
+        [
+          "2203.7.27",
+          "ORDER ACCEPT"
+        ],
+        [
+          "2204.1.1",
+          "PLAN ENACT LAB"
+        ],
+        [
+          "2204.1.1",
+          "PLAN ENACT SITE"
+        ],
+        [
+          "2204.2.1",
+          "ACCORD no options"
+        ],
+        [
+          "2204.4.25",
+          "ORDER ACCEPT"
+        ],
+        [
+          "2204.5.2",
+          "ORDER RELEASED"
+        ],
+        [
+          "2204.5.23",
+          "ORDER ACCEPT"
+        ],
+        [
+          "2204.5.30",
+          "ORDER RELEASED"
+        ],
+        [
+          "2204.6.10",
+          "PROJECT RESEARCH VERIFIED"
+        ],
+        [
+          "2204.6.28",
+          "ORDER ACCEPT"
+        ],
+        [
+          "2204.7.5",
+          "ORDER RELEASED"
+        ],
+        [
+          "2204.9.13",
+          "PROJECT DOMESTIC COMPLETED"
+        ],
+        [
+          "2204.9.25",
+          "PROJECT ORBITAL STABLE"
+        ],
+        [
+          "2204.10.27",
+          "ORDER ACCEPT"
+        ],
+        [
+          "2204.11.27",
+          "PROJECT DOMESTIC COMPLETED"
+        ],
+        [
+          "2204.12.27",
+          "PROJECT INCONCLUSIVE"
+        ],
+        [
+          "2205.3.11",
+          "PROJECT DOMESTIC STABLE"
+        ],
+        [
+          "2205.10.27",
+          "PROJECT DOMESTIC COMPLETED"
+        ],
+        [
+          "2206.1.1",
+          "PLAN RESERVE"
+        ],
+        [
+          "2206.1.1",
+          "PLAN ENACT SITE"
+        ],
+        [
+          "2206.2.1",
+          "ACCORD no options"
+        ],
+        [
+          "2206.2.11",
+          "PROJECT DOMESTIC STABLE"
+        ],
+        [
+          "2206.6.1",
+          "PLAN OBSERVED SITE"
+        ],
+        [
+          "2206.10.25",
+          "ORDER ACCEPT"
+        ],
+        [
+          "2206.11.21",
+          "ORDER ACCEPT"
+        ],
+        [
+          "2206.12.24",
+          "ORDER ACCEPT"
+        ],
+        [
+          "2207.1.1",
+          "PLAN ENACT LAB"
+        ],
+        [
+          "2207.2.1",
+          "ACCORD no options"
+        ],
+        [
+          "2207.5.11",
+          "PROJECT MINING VERIFIED"
+        ],
+        [
+          "2207.8.26",
+          "PROJECT ORBITAL STABLE"
+        ],
+        [
+          "2207.10.23",
+          "ORDER ACCEPT"
+        ],
+        [
+          "2207.12.24",
+          "PROJECT DOMESTIC COMPLETED"
+        ],
+        [
+          "2208.2.25",
+          "PROJECT DOMESTIC COMPLETED"
+        ],
+        [
+          "2208.3.21",
+          "PROJECT DOMESTIC COMPLETED"
+        ],
+        [
+          "2208.4.8",
+          "PROJECT DOMESTIC STABLE"
+        ],
+        [
+          "2208.6.9",
+          "PROJECT INCONCLUSIVE"
+        ],
+        [
+          "2208.7.5",
+          "PROJECT DOMESTIC STABLE"
+        ],
+        [
+          "2208.9.21",
+          "PROJECT MINING VERIFIED"
+        ],
+        [
+          "2209.1.6",
+          "PROJECT INCONCLUSIVE"
+        ],
+        [
+          "2209.2.23",
+          "PROJECT DOMESTIC COMPLETED"
+        ],
+        [
+          "2209.3.22",
+          "PROJECT RESEARCH VERIFIED"
+        ],
+        [
+          "2209.5.8",
+          "ORDER ACCEPT"
+        ],
+        [
+          "2209.6.7",
+          "PROJECT DOMESTIC STABLE"
+        ],
+        [
+          "2209.7.7",
+          "PROJECT ORBITAL STABLE"
+        ],
+        [
+          "2210.1.1",
+          "PLAN RESERVE"
+        ],
+        [
+          "2210.3.28",
+          "ORDER ACCEPT"
+        ]
+      ]
+    }
+  },
+  "sameMissingFileList": true,
+  "sameSeeds": true,
+  "counts": {
+    "ACCORD no options": 4,
+    "ORDER ACCEPT": 14,
+    "ORDER RELEASED": 3,
+    "PLAN ENACT CIVIC": 1,
+    "PLAN ENACT LAB": 3,
+    "PLAN ENACT SITE": 2,
+    "PLAN OBSERVED CIVIC": 1,
+    "PLAN OBSERVED SITE": 1,
+    "PLAN RESERVE": 3,
+    "PROJECT DOMESTIC COMPLETED": 9,
+    "PROJECT DOMESTIC STABLE": 7,
+    "PROJECT INCONCLUSIVE": 3,
+    "PROJECT MINING VERIFIED": 2,
+    "PROJECT ORBITAL STABLE": 3,
+    "PROJECT RESEARCH VERIFIED": 2,
+    "REVIEW domestic": 1
+  }
+}

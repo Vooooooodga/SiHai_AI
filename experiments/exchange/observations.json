@@ -1,0 +1,46 @@
+{
+  "source": "Manual readings in separate Stellaris windows. Rounded player UI only, not AI economies. UTC+8 on 2026-12-20.",
+  "common": {
+    "galaxy": 400,
+    "shape": "elliptical",
+    "advancedAI": 0,
+    "difficulty": "admiral",
+    "scaling": false,
+    "ironman": false,
+    "empire": "UNE",
+    "normalAI": 6,
+    "lanes": 1,
+    "abundance": 1,
+    "habitable": 1,
+    "guaranteed": 2,
+    "crisis": 0.75,
+    "observation": "2205.05.07"
+  },
+  "base": {
+    "end": "2205.05.07",
+    "time": "17:59:18 – 18:05:48",
+    "confirm": "18:05:46",
+    "player": {
+      "paused": true,
+      "consumerGoods": 831,
+      "alloys": 899,
+      "consumerMonthly": 11,
+      "alloyMonthly": 11
+    },
+    "events": "2204.02.16, accepted the sole comet option"
+  },
+  "mod": {
+    "player": {
+      "paused": false,
+      "consumerGoods": 843,
+      "alloys": 910,
+      "consumerMonthly": 11,
+      "alloyMonthly": 11
+    },
+    "end": "2210.04.06",
+    "time": "18:06:03 – 18:14:19",
+    "confirm": "18:14:17",
+    "events": "2209.04.19, first option at mysterious space travelers contact report"
+  },
+  "finding": "59 条四海标记中，科研计划通过 3 次、内政 1 次、扩张 2 次。四次复核没有可选行动，另有一次记录非适用议题。2204 年 1 月通过两份计划，2 月只见一次无选项。剩下的去向不明。未观察到新调查、通行请求或姿态切换。"
+}
