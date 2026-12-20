@@ -1,0 +1,3 @@
+[11:36:07][eventmanager.cpp:303]: >=== NAMESPACE > 'shlab' is set to #1100000
+Workshop missing-file messages (IDs omitted) = 26
+Other nonempty lines = 0

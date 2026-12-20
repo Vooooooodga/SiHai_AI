@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>四海 AI ｜ 原版决策图谱</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f4f1;color:#122f34;font:15px/1.58 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+main,header>div{max-width:1280px;margin:auto;padding:24px 4%}header{background:#10323b;color:#eff9f5;border-bottom:4px solid #c49955}header>div{padding-top:30px;padding-bottom:26px}
+h1{font-size:clamp(25px,4vw,40px);font-weight:650;line-height:1.26;margin:12px 0 15px}h2{font-size:20px}
+header p{color:#c8e3e1;max-width:820px;margin:0}small{letter-spacing:.12em;color:#eac88d}button,select,input{font:inherit;color:inherit;border:1px solid #bfd0cd;border-radius:6px;padding:7px 13px;background:white;max-width:100%}
+button{cursor:pointer}button:hover,select:hover{border-color:#146c64}button:disabled{opacity:.45;cursor:auto}button[aria-pressed=true]{background:#145e59;color:white;border-color:#145e59}button:focus-visible,input:focus,select:focus{outline:3px solid #cf8d3b}
+nav,.bar,.pager{display:flex;align-items:center;gap:9px;flex-wrap:wrap}nav{margin:0 0 15px}a{color:#135d60}strong{font-weight:650}.bar input{flex:1;min-width:190px}.meta{margin:14px 0;color:#466268}#hits{font-weight:700;margin-right:auto}
+.wrap{border-radius:9px;overflow:auto;border:1px solid #d0dcd7;background:white;max-height:66vh}table{width:100%;border-collapse:collapse;min-width:860px;font-size:14px}th,td{text-align:left;vertical-align:top;padding:13px 15px;overflow-wrap:anywhere;border-bottom:1px solid #e1e9e7}th{background:#e0ebe6;position:sticky;top:0;white-space:nowrap;z-index:1}th button{border:0;padding:0;font-size:13px;background:transparent;font-weight:650}tr:nth-child(even){background:#f8faf8}tr:hover{background:#fff8e8}td:first-child{color:#5d746f;min-width:70px}td:nth-child(2){font-weight:620}td:nth-child(3){min-width:72px}.act td:nth-child(2){width:23%}.act td:nth-child(4){width:29%}.act td:nth-child(5){width:23%}.idx td:nth-child(3){width:25%;font-family:ui-monospace,monospace;font-size:13px}.idx td:nth-child(4){width:25%}
+td button{padding:1px 5px;margin:2px;color:#165f5b;font-size:12px;overflow-wrap:anywhere;text-align:left}.pager{margin-top:12px;justify-content:flex-end}.muted{font-size:13px;color:#506967}b{background:#e3efeb;color:#185950;padding:3px 6px;border-radius:4px;white-space:nowrap}b[data-kind=行动]{background:#155a52;color:white}b[data-kind=权重]{background:#f8edce;color:#785528}b[data-kind=原版],b[data-kind=保留]{background:#eff1f4;color:#516271}details{padding:14px 0;border-bottom:1px solid #d4dfdc}summary{cursor:pointer;font-weight:650}code{overflow-wrap:anywhere}#back[hidden]{display:none}
+</style>
+<header><div><small>四海 AI　·　STELLARIS 4.6.2　/　0.24.0</small><h1>原版 AI 怎么选，四海改了什么？</h1><p>先看 59 组决策的分工，再点目录标签查具体定义。外交与谍报页另列 103 个中文释义。引擎内部的最终排序和真实选择频率仍需实测。</p></div></header>
+<main>
+<nav id="nav" aria-label="视图"></nav>
+<div id="hint" class="meta"></div>
+<div class="bar"><input id="search" type="search" placeholder="搜索关键词、脚本名或原版目录" aria-label="搜索"><select id="a" aria-label="领域或层级"></select><select id="b" aria-label="四海覆盖或文件目录"></select><select id="has" aria-label="按字段筛选"><option value="">全部字段</option><option value="yes">含显式 AI 字段</option><option value="no">未识别显式 AI 字段</option></select><button id="clear">清除条件</button><button id="back" hidden>返回分工表</button></div>
+<div class="meta" aria-live="polite" id="hits"></div>
+<div class="wrap" id="wrap"><table id="t"><thead id="head"></thead><tbody id="body"></tbody></table></div>
+<div class="pager"><button id="prev">上一页</button><span id="page"></span><button id="next">下一页</button></div>
+<details open><summary>如何解读</summary>
+<p>行动指四海能在某些条件下执行具体动作。权重指影响候选优先级。判读指只观察、记忆或响应。原版指尚无专门控制。保留指按设计交给游戏。每行按最直接的影响归类，一行里只可能有部分行为被四海覆盖。分类数不能用作完成率。</p>
+<p>明文索引记录本机 common 与 events 里的定义、子选项、参数和辅助结构。显式字段包含 ai_weight、ai_chance、ai_ship_data 等，也可能仅提供数据或条件。空白可能由原生逻辑、通用 weight、内联脚本或别处的规则控制。没有展开宏、DLC 条件、科技可用性与实际权重，不能推断所有条目都可选。</p></details>
+<details><summary>怎样确认一次建设真的发生</summary><p>跟踪同一所有者与星球，从资源余量、排队、移出到完工，再看岗位和维护费。候选与只移除新预算条件的对照，在同一 665 天窗口各出现 21 次入队、13 次移出、4 次完工。四海的暂停条件曾成立，但这次没有改善队列。详见<a href="https://github.com/Vooooooodga/SiHai_AI/tree/main/experiments/colony">隔离局记录</a>。</p></details>
+<p class="muted">数据只包含索引和分析。页面离线工作，点击外部链接才会访问网络。<a href="https://github.com/Vooooooodga/SiHai_AI/blob/main/research/PEERS.zh.md">七个社区项目对照</a>　·　<a href="https://github.com/Vooooooodga/SiHai_AI/tree/v0.24.0">四海源代码</a></p>
+</main>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+const $=id=>document.getElementById(id),D=JSON.parse($('data').textContent)
+const tabs=['决策分工','外交与谍报','原版明文索引']
+const hints=['点击末列绿色标签可查对应脚本条目。可按领域、四海影响方式筛选。','中文为功能释义。特定 DLC、政体、目标和关系条件会限制使用。提议与接受分别计算。','路径均相对 Stellaris 安装目录。字段后 * 表示出现次数。子项的字段单独列出。']
+const sources=[D.actions,D.dip,D.index],norm=x=>String(x).toLowerCase(), cell=(tag,text)=>{let e=document.createElement(tag);e.textContent=text;return e}
+let view=0,sort=-1,dir=1,pg=0,list=[],memory=null
+const size=40
+function button(label,fn){let b=cell('button',label);b.onclick=fn;return b}
+function choices(el,label,col){
+ el.replaceChildren(new Option(label,''));[...new Set(sources[view].slice(1).map(r=>r[col]))].sort().forEach(v=>el.add(new Option(v,v)))
+}
+function enter(v,scope='',restore=null){
+ view=v;pg=0;sort=-1;dir=1;$('nav').replaceChildren(...tabs.map((name,i)=>{let b=button(name,()=>enter(i));b.setAttribute('aria-pressed',String(i===v));return b}))
+ $('hint').textContent=hints[v];$('search').value='';$('has').value='';$('has').hidden=v===0;$('back').hidden=!scope
+ choices($('a'),v===0?'全部领域':v===1?'全部类型':'全部层级',0)
+ choices($('b'),v===0?'全部影响':'全部目录',v===0?2:1)
+ $('b').hidden=v===1
+ if(scope)$('b').value=scope
+ if(restore){[$('search').value,$('a').value,$('b').value,sort,dir,pg]=restore}
+ $('t').className=v===0?'act':'idx'
+ run(false)
+}
+function run(reset=true){
+ if(reset)pg=0
+ let q=norm($('search').value.trim()).split(/\s+/),a=$('a').value,b=$('b').value,h=$('has').value
+ list=sources[view].slice(1).filter(r=>(!a||r[0]===a)&&(!b||r[view===0?2:1]===b)&&(!h||Boolean(r[5])===(h==='yes'))&&q.every(w=>!w||norm(r.join(' ')).includes(w)))
+ if(sort>=0)list.sort((x,y)=>dir*String(x[sort]).localeCompare(String(y[sort]),'zh',{numeric:true}))
+ show()
+}
+function show(){
+ const max=Math.max(1,Math.ceil(list.length/size));pg=Math.max(0,Math.min(pg,max-1));$('wrap').scrollTop=0
+ let tr=document.createElement('tr')
+ sources[view][0].forEach((key,i)=>{let th=document.createElement('th');th.append(button(key+(i===sort?(dir===1?' ↑':' ↓'):''),()=>{dir=sort===i?-dir:1;sort=i;run()}));tr.append(th)})
+ $('head').replaceChildren(tr);$('body').replaceChildren()
+ for(let row of list.slice(pg*size,(pg+1)*size)){
+  let tr=document.createElement('tr')
+  row.forEach((v,i)=>{
+   let td=document.createElement('td')
+   if(view===0&&i===5){for(let g of v.split(' '))td.append(button(g,()=>{memory=[$('search').value,$('a').value,$('b').value,sort,dir,pg];enter(2,g)}))}
+   else if(view===0&&i===2){let b=cell('b',v);b.dataset.kind=v;td.append(b)}
+   else td.textContent=v||'—'
+   tr.append(td)
+  });$('body').append(tr)
+ }
+ $('hits').textContent='符合条件 '+list.length.toLocaleString('zh')+' 条　/　共 '+(sources[view].length-1).toLocaleString('zh')+' 条'
+ $('page').textContent=(pg+1)+' / '+max;$('prev').disabled=pg===0;$('next').disabled=pg+1>=max
+}
+for(let id of ['search','a','b','has'])$(id).oninput=()=>run()
+$('clear').onclick=()=>enter(view);$('back').onclick=()=>enter(0,'',memory)
+$('prev').onclick=()=>{pg--;show()};$('next').onclick=()=>{pg++;show()};enter(0)
+</script></html>

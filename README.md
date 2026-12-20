@@ -6,6 +6,8 @@
 
 解压后仅复制 `mod` 里的 `sihai.mod` 和 `sihai/` 至游戏用户目录的 `mod`。保留同名旧文件，另建播放集，只启用四海，单人非铁人新局。停用时移出本次新增两项，回到原播放集和启用前的存档。请勿安装整个仓库、QA 或历史版本合集。
 
+[原版 AI 操作与四海分工](research/README.md)　｜　[七个社区项目](research/PEERS.zh.md)　｜　[行星建设实机对照](experiments/colony/README.md)
+
 ## 能验证什么
 
 例如，同样损失一艘新船，原船厂失守后，另一处可用船厂可能改变 AI 是否转产军工。具体政策仍受敌情、国内供应和冷却约束。可查阅[决策说明](DECISIONS.zh.md)、[版本记录](README.zh.md)、[覆盖与缺口](COVERAGE.zh.md)和[测试边界](VALIDATION.zh.md)。

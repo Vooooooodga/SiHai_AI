@@ -1,0 +1,1020 @@
+[11:21:08][game_application.cpp:264]: Game Version: Corona Borealis v4.6.2
+[11:21:49][gamestate.cpp:7017]: Generating Galaxy! Random seed for the launch option: random=1212325994
+[11:21:50][galaxy_generator.cpp:4569]: Generating World! Specified Seed: 1411448905
+[11:22:06][effect_impl.cpp:22746]: [2200.1.3] Log effect, file: events/assign.txt line: 11. SHLAB S level4
+[11:22:06][effect_impl.cpp:22746]: [2200.1.3] Log effect, file: events/assign.txt line: 12. SHLAB S Nemesis
+[11:22:06][effect_impl.cpp:22746]: [2200.1.3] Log effect, file: events/assign.txt line: 19. SHLAB S 1 host 不明帝国
+[11:22:06][effect_impl.cpp:22746]: [2200.1.3] Log effect, file: events/assign.txt line: 19. SHLAB S 2 host 复仇女神
+[11:22:06][effect_impl.cpp:22746]: [2200.1.3] Log effect, file: events/assign.txt line: 19. SHLAB S 3 host 不明帝国
+[11:22:06][effect_impl.cpp:22746]: [2200.1.3] Log effect, file: events/assign.txt line: 19. SHLAB S 4 host 不明帝国
+[11:22:06][effect_impl.cpp:22746]: [2200.1.3] Log effect, file: events/assign.txt line: 19. SHLAB S 5 host 不明帝国
+[11:22:06][effect_impl.cpp:22746]: [2200.1.3] Log effect, file: events/assign.txt line: 25. SHLAB S subjects 5
+[11:22:07][effect_impl.cpp:22746]: [2200.1.6] Log effect, file: events/assign.txt line: 44. SHLAB S 1 finances 21.236 1500 78.4474 1000 44.948 700 28.961 500 9.80164 600
+[11:22:07][effect_impl.cpp:22746]: [2200.1.6] Log effect, file: events/assign.txt line: 65. SHLAB S 1 labor 0 0 -540 8 districts 2 4 2 8 3 4 3 8 jobs 400 400 600 150 350
+[11:22:07][effect_impl.cpp:22746]: [2200.1.6] Log effect, file: events/assign.txt line: 44. SHLAB S 2 finances 29.23546 1500 76.80847 200 46.51632 200 14.29153 100 12.96553 200
+[11:22:07][effect_impl.cpp:22746]: [2200.1.6] Log effect, file: events/assign.txt line: 65. SHLAB S 2 labor 0 0 1672 6 districts 2 4 2 4 3 4 3 6 jobs 400 400 600 150 350
+[11:22:07][effect_impl.cpp:22746]: [2200.1.6] Log effect, file: events/assign.txt line: 44. SHLAB S 3 finances 23.65715 1400 111.25118 200 77.97145 200 15.03251 100 11.96382 200
+[11:22:07][effect_impl.cpp:22746]: [2200.1.6] Log effect, file: events/assign.txt line: 65. SHLAB S 3 labor 0 0 160 5 districts 2 4 3 3 4 3 3 5 jobs 400 600 800 150 350
+[11:22:07][effect_impl.cpp:22746]: [2200.1.6] Log effect, file: events/assign.txt line: 44. SHLAB S 4 finances 21.94579 1400 78.3654 200 34.58504 200 23.75632 100 4.37332 200
+[11:22:07][effect_impl.cpp:22746]: [2200.1.6] Log effect, file: events/assign.txt line: 65. SHLAB S 4 labor 0 0 664 4 districts 2 4 2 4 3 4 3 4 jobs 400 400 750 150 500
+[11:22:07][effect_impl.cpp:22746]: [2200.1.6] Log effect, file: events/assign.txt line: 44. SHLAB S 5 finances 50.49574 1400 68.45878 200 16.21808 400 21.21464 100 14.51228 200
+[11:22:07][effect_impl.cpp:22746]: [2200.1.6] Log effect, file: events/assign.txt line: 65. SHLAB S 5 labor 0 0 1356 6 districts 1 5 2 4 5 2 3 6 jobs 200 400 1000 150 350
+[11:22:07][effect_impl.cpp:22746]: [2200.1.6] Log effect, file: events/assign.txt line: 69. SHLAB S end
+[11:22:08][effect_impl.cpp:22746]: [2200.1.21] Log effect, file: events/assign.txt line: 44. SHLAB S 1 finances 21.236 1300 78.4474 1000 44.948 700 28.961 500 9.80164 600
+[11:22:08][effect_impl.cpp:22746]: [2200.1.21] Log effect, file: events/assign.txt line: 65. SHLAB S 1 labor 0 0 -540 8 districts 2 4 2 8 3 4 3 8 jobs 400 400 600 150 350
+[11:22:08][effect_impl.cpp:22746]: [2200.1.21] Log effect, file: events/assign.txt line: 44. SHLAB S 2 finances 29.23546 1300 76.80847 200 46.51632 200 14.29153 100 12.96553 200
+[11:22:08][effect_impl.cpp:22746]: [2200.1.21] Log effect, file: events/assign.txt line: 65. SHLAB S 2 labor 0 0 1672 6 districts 2 4 2 4 3 4 3 6 jobs 400 400 600 150 350
+[11:22:08][effect_impl.cpp:22746]: [2200.1.21] Log effect, file: events/assign.txt line: 44. SHLAB S 3 finances 23.65715 1200 111.25118 200 77.97145 200 15.03251 100 11.96382 200
+[11:22:08][effect_impl.cpp:22746]: [2200.1.21] Log effect, file: events/assign.txt line: 65. SHLAB S 3 labor 0 0 160 5 districts 2 4 3 3 4 3 3 5 jobs 400 600 800 150 350
+[11:22:08][effect_impl.cpp:22746]: [2200.1.21] Log effect, file: events/assign.txt line: 44. SHLAB S 4 finances 21.94579 1200 78.3654 200 34.58504 200 23.75632 100 4.37332 200
+[11:22:08][effect_impl.cpp:22746]: [2200.1.21] Log effect, file: events/assign.txt line: 65. SHLAB S 4 labor 0 0 664 4 districts 2 4 2 4 3 4 3 4 jobs 400 400 750 150 500
+[11:22:08][effect_impl.cpp:22746]: [2200.1.21] Log effect, file: events/assign.txt line: 44. SHLAB S 5 finances 50.49574 1200 68.45878 200 16.21808 400 21.21464 100 14.51228 200
+[11:22:08][effect_impl.cpp:22746]: [2200.1.21] Log effect, file: events/assign.txt line: 65. SHLAB S 5 labor 0 0 1356 6 districts 1 5 2 4 5 2 3 6 jobs 200 400 1000 150 350
+[11:22:08][effect_impl.cpp:22746]: [2200.1.21] Log effect, file: events/assign.txt line: 69. SHLAB S end
+[11:22:08][effect_impl.cpp:22746]: [2200.1.24] Log effect, file: events/assign.txt line: 77. SHLAB S 3 queued district 卡扎卡
+[11:22:08][effect_impl.cpp:22746]: [2200.1.24] Log effect, file: events/assign.txt line: 78. SHLAB S 3 capital queued district
+[11:22:08][effect_impl.cpp:22746]: [2200.1.24] Log effect, file: events/assign.txt line: 79. SHLAB S 3 queued district_city
+[11:22:08][effect_impl.cpp:22746]: [2200.1.25] Log effect, file: events/assign.txt line: 77. SHLAB S 4 queued district 尤斯特卡
+[11:22:08][effect_impl.cpp:22746]: [2200.1.25] Log effect, file: events/assign.txt line: 78. SHLAB S 4 capital queued district
+[11:22:08][effect_impl.cpp:22746]: [2200.1.25] Log effect, file: events/assign.txt line: 79. SHLAB S 4 queued district_city
+[11:22:08][effect_impl.cpp:22746]: [2200.1.26] Log effect, file: events/assign.txt line: 77. SHLAB S 5 queued district 德萨克
+[11:22:08][effect_impl.cpp:22746]: [2200.1.26] Log effect, file: events/assign.txt line: 78. SHLAB S 5 capital queued district
+[11:22:08][effect_impl.cpp:22746]: [2200.1.26] Log effect, file: events/assign.txt line: 79. SHLAB S 5 queued district_city
+[11:22:09][effect_impl.cpp:22746]: [2200.1.29] Log effect, file: events/assign.txt line: 77. SHLAB S 2 queued district 贾卡洛
+[11:22:09][effect_impl.cpp:22746]: [2200.1.29] Log effect, file: events/assign.txt line: 78. SHLAB S 2 capital queued district
+[11:22:09][effect_impl.cpp:22746]: [2200.1.29] Log effect, file: events/assign.txt line: 79. SHLAB S 2 queued district_city
+[11:22:09][effect_impl.cpp:22746]: [2200.1.29] Log effect, file: events/assign.txt line: 140. SHLAB S 1 queued building 联合
+[11:22:09][effect_impl.cpp:22746]: [2200.1.29] Log effect, file: events/assign.txt line: 141. SHLAB S 1 capital queued building
+[11:22:09][effect_impl.cpp:22746]: [2200.1.29] Log effect, file: events/assign.txt line: 162. SHLAB S 1 queued building_capital
+[11:22:09][effect_impl.cpp:22746]: [2200.2.6] Log effect, file: events/assign.txt line: 44. SHLAB S 1 finances 21.236 521.236 83.09638 1083.09638 42.308 742.308 28.241 528.241 10.19326 522.19326
+[11:22:09][effect_impl.cpp:22746]: [2200.2.6] Log effect, file: events/assign.txt line: 65. SHLAB S 1 labor 0 0 -544 8 districts 2 4 2 8 3 4 3 8 jobs 400 400 600 150 350
+[11:22:09][effect_impl.cpp:22746]: [2200.2.6] Log effect, file: events/assign.txt line: 66. SHLAB S 1 building
+[11:22:09][effect_impl.cpp:22746]: [2200.2.6] Log effect, file: events/assign.txt line: 44. SHLAB S 2 finances 27.02714 627.02714 75.48169 275.48169 40.14135 240.14135 11.84062 111.84062 14.1909 126.1909
+[11:22:09][effect_impl.cpp:22746]: [2200.2.6] Log effect, file: events/assign.txt line: 65. SHLAB S 2 labor 0 0 1669 6 districts 2 4 2 4 3 4 3 5 jobs 400 400 600 150 350
+[11:22:09][effect_impl.cpp:22746]: [2200.2.6] Log effect, file: events/assign.txt line: 66. SHLAB S 2 building
+[11:22:09][effect_impl.cpp:22746]: [2200.2.6] Log effect, file: events/assign.txt line: 44. SHLAB S 3 finances 24.46022 524.46022 116.36914 316.36914 77.98067 277.98067 15.48904 115.48904 13.78968 125.78968
+[11:22:09][effect_impl.cpp:22746]: [2200.2.6] Log effect, file: events/assign.txt line: 65. SHLAB S 3 labor 0 0 156 5 districts 2 4 3 3 4 3 3 4 jobs 400 600 800 150 350
+[11:22:09][effect_impl.cpp:22746]: [2200.2.6] Log effect, file: events/assign.txt line: 66. SHLAB S 3 building
+[11:22:09][effect_impl.cpp:22746]: [2200.2.6] Log effect, file: events/assign.txt line: 44. SHLAB S 4 finances 20.25033 520.25033 75.90128 275.90128 27.05657 227.05657 20.68276 120.68276 5.54946 205.54946
+[11:22:09][effect_impl.cpp:22746]: [2200.2.6] Log effect, file: events/assign.txt line: 65. SHLAB S 4 labor 0 0 660 4 districts 2 3 2 3 3 3 3 3 jobs 400 400 750 150 500
+[11:22:09][effect_impl.cpp:22746]: [2200.2.6] Log effect, file: events/assign.txt line: 66. SHLAB S 4 building
+[11:22:09][effect_impl.cpp:22746]: [2200.2.6] Log effect, file: events/assign.txt line: 44. SHLAB S 5 finances 50.19702 550.19702 69.68982 269.68982 11.57771 411.57771 19.66668 119.66668 14.30861 127.90861
+[11:22:09][effect_impl.cpp:22746]: [2200.2.6] Log effect, file: events/assign.txt line: 65. SHLAB S 5 labor 0 0 1351 6 districts 1 5 2 4 5 2 3 5 jobs 200 400 1000 150 350
+[11:22:09][effect_impl.cpp:22746]: [2200.2.6] Log effect, file: events/assign.txt line: 66. SHLAB S 5 building
+[11:22:09][effect_impl.cpp:22746]: [2200.2.6] Log effect, file: events/assign.txt line: 69. SHLAB S end
+[11:22:11][effect_impl.cpp:22746]: [2200.2.21] Log effect, file: events/assign.txt line: 44. SHLAB S 1 finances 21.236 421.236 83.09638 1083.09638 42.308 742.308 28.241 528.241 10.19326 522.19326
+[11:22:11][effect_impl.cpp:22746]: [2200.2.21] Log effect, file: events/assign.txt line: 65. SHLAB S 1 labor 0 0 -544 8 districts 2 4 2 8 3 4 3 8 jobs 400 400 600 150 350
+[11:22:11][effect_impl.cpp:22746]: [2200.2.21] Log effect, file: events/assign.txt line: 66. SHLAB S 1 building
+[11:22:11][effect_impl.cpp:22746]: [2200.2.21] Log effect, file: events/assign.txt line: 44. SHLAB S 2 finances 27.02714 527.02714 75.48169 275.48169 40.14135 240.14135 11.84062 111.84062 14.1909 126.1909
+[11:22:11][effect_impl.cpp:22746]: [2200.2.21] Log effect, file: events/assign.txt line: 65. SHLAB S 2 labor 0 0 1669 6 districts 2 4 2 4 3 4 3 5 jobs 400 400 600 150 350
+[11:22:11][effect_impl.cpp:22746]: [2200.2.21] Log effect, file: events/assign.txt line: 66. SHLAB S 2 building
+[11:22:11][effect_impl.cpp:22746]: [2200.2.21] Log effect, file: events/assign.txt line: 44. SHLAB S 3 finances 24.46022 524.46022 116.36914 16.36914 77.98067 277.98067 15.48904 115.48904 13.78968 125.78968
+[11:22:11][effect_impl.cpp:22746]: [2200.2.21] Log effect, file: events/assign.txt line: 65. SHLAB S 3 labor 0 0 156 5 districts 2 4 3 3 4 3 3 4 jobs 400 600 800 150 350
+[11:22:11][effect_impl.cpp:22746]: [2200.2.21] Log effect, file: events/assign.txt line: 66. SHLAB S 3 building
+[11:22:11][effect_impl.cpp:22746]: [2200.2.21] Log effect, file: events/assign.txt line: 44. SHLAB S 4 finances 20.25033 520.25033 75.90128 275.90128 27.05657 227.05657 20.68276 120.68276 5.54946 205.54946
+[11:22:11][effect_impl.cpp:22746]: [2200.2.21] Log effect, file: events/assign.txt line: 65. SHLAB S 4 labor 0 0 660 4 districts 2 3 2 3 3 3 3 3 jobs 400 400 750 150 500
+[11:22:11][effect_impl.cpp:22746]: [2200.2.21] Log effect, file: events/assign.txt line: 66. SHLAB S 4 building
+[11:22:11][effect_impl.cpp:22746]: [2200.2.21] Log effect, file: events/assign.txt line: 44. SHLAB S 5 finances 50.19702 550.19702 69.68982 269.68982 11.57771 411.57771 19.66668 119.66668 14.30861 127.90861
+[11:22:11][effect_impl.cpp:22746]: [2200.2.21] Log effect, file: events/assign.txt line: 65. SHLAB S 5 labor 0 0 1351 6 districts 1 5 2 4 5 2 3 5 jobs 200 400 1000 150 350
+[11:22:11][effect_impl.cpp:22746]: [2200.2.21] Log effect, file: events/assign.txt line: 66. SHLAB S 5 building
+[11:22:11][effect_impl.cpp:22746]: [2200.2.21] Log effect, file: events/assign.txt line: 69. SHLAB S end
+[11:22:12][effect_impl.cpp:22746]: [2200.3.6] Log effect, file: events/assign.txt line: 44. SHLAB S 1 finances 21.236 442.472 82.91868 1166.01506 42.264 784.572 28.229 556.47 10.19326 532.38652
+[11:22:12][effect_impl.cpp:22746]: [2200.3.6] Log effect, file: events/assign.txt line: 65. SHLAB S 1 labor 0 0 -548 8 districts 2 4 2 8 3 4 3 8 jobs 400 400 600 150 350
+[11:22:12][effect_impl.cpp:22746]: [2200.3.6] Log effect, file: events/assign.txt line: 66. SHLAB S 1 building
+[11:22:12][effect_impl.cpp:22746]: [2200.3.6] Log effect, file: events/assign.txt line: 44. SHLAB S 2 finances 27.02948 554.05662 75.14257 350.62426 40.10557 280.24692 11.84297 123.68359 14.19141 140.38231
+[11:22:12][effect_impl.cpp:22746]: [2200.3.6] Log effect, file: events/assign.txt line: 65. SHLAB S 2 labor 0 0 1665 6 districts 2 4 2 4 3 4 3 5 jobs 400 400 600 150 350
+[11:22:12][effect_impl.cpp:22746]: [2200.3.6] Log effect, file: events/assign.txt line: 66. SHLAB S 2 building
+[11:22:12][effect_impl.cpp:22746]: [2200.3.6] Log effect, file: events/assign.txt line: 44. SHLAB S 3 finances 24.45971 548.91993 116.04473 132.41387 77.93913 355.9198 15.48087 130.96991 13.78954 139.57922
+[11:22:12][effect_impl.cpp:22746]: [2200.3.6] Log effect, file: events/assign.txt line: 65. SHLAB S 3 labor 0 0 151 5 districts 2 4 3 3 4 3 3 4 jobs 400 600 800 150 350
+[11:22:12][effect_impl.cpp:22746]: [2200.3.6] Log effect, file: events/assign.txt line: 66. SHLAB S 3 building
+[11:22:12][effect_impl.cpp:22746]: [2200.3.6] Log effect, file: events/assign.txt line: 44. SHLAB S 4 finances 20.25235 540.50268 75.67773 351.57901 27.01624 254.07281 20.68612 141.36888 5.54996 211.09942
+[11:22:12][effect_impl.cpp:22746]: [2200.3.6] Log effect, file: events/assign.txt line: 65. SHLAB S 4 labor 0 0 657 4 districts 2 3 2 3 3 3 3 3 jobs 400 400 750 150 500
+[11:22:12][effect_impl.cpp:22746]: [2200.3.6] Log effect, file: events/assign.txt line: 66. SHLAB S 4 building
+[11:22:12][effect_impl.cpp:22746]: [2200.3.6] Log effect, file: events/assign.txt line: 44. SHLAB S 5 finances 50.19676 600.39378 69.34733 339.03715 11.53573 423.11344 19.65834 139.32502 14.30843 142.21704
+[11:22:12][effect_impl.cpp:22746]: [2200.3.6] Log effect, file: events/assign.txt line: 65. SHLAB S 5 labor 0 0 1347 6 districts 1 5 2 4 5 2 3 5 jobs 200 400 1000 150 350
+[11:22:12][effect_impl.cpp:22746]: [2200.3.6] Log effect, file: events/assign.txt line: 66. SHLAB S 5 building
+[11:22:12][effect_impl.cpp:22746]: [2200.3.6] Log effect, file: events/assign.txt line: 69. SHLAB S end
+[11:22:13][effect_impl.cpp:22746]: [2200.3.21] Log effect, file: events/assign.txt line: 44. SHLAB S 1 finances 21.236 442.472 82.91868 1166.01506 42.264 784.572 28.229 556.47 10.19326 532.38652
+[11:22:13][effect_impl.cpp:22746]: [2200.3.21] Log effect, file: events/assign.txt line: 65. SHLAB S 1 labor 0 0 -548 8 districts 2 4 2 8 3 4 3 8 jobs 400 400 600 150 350
+[11:22:13][effect_impl.cpp:22746]: [2200.3.21] Log effect, file: events/assign.txt line: 66. SHLAB S 1 building
+[11:22:13][effect_impl.cpp:22746]: [2200.3.21] Log effect, file: events/assign.txt line: 44. SHLAB S 2 finances 27.02948 554.05662 75.14257 350.62426 40.10557 280.24692 11.84297 123.68359 14.19141 140.38231
+[11:22:13][effect_impl.cpp:22746]: [2200.3.21] Log effect, file: events/assign.txt line: 65. SHLAB S 2 labor 0 0 1665 6 districts 2 4 2 4 3 4 3 5 jobs 400 400 600 150 350
+[11:22:13][effect_impl.cpp:22746]: [2200.3.21] Log effect, file: events/assign.txt line: 66. SHLAB S 2 building
+[11:22:13][effect_impl.cpp:22746]: [2200.3.21] Log effect, file: events/assign.txt line: 44. SHLAB S 3 finances 24.45971 548.91993 116.04473 132.41387 77.93913 355.9198 15.48087 130.96991 13.78954 139.57922
+[11:22:13][effect_impl.cpp:22746]: [2200.3.21] Log effect, file: events/assign.txt line: 65. SHLAB S 3 labor 0 0 151 5 districts 2 4 3 3 4 3 3 4 jobs 400 600 800 150 350
+[11:22:13][effect_impl.cpp:22746]: [2200.3.21] Log effect, file: events/assign.txt line: 66. SHLAB S 3 building
+[11:22:13][effect_impl.cpp:22746]: [2200.3.21] Log effect, file: events/assign.txt line: 44. SHLAB S 4 finances 20.25235 540.50268 75.67773 351.57901 27.01624 254.07281 20.68612 141.36888 5.54996 211.09942
+[11:22:13][effect_impl.cpp:22746]: [2200.3.21] Log effect, file: events/assign.txt line: 65. SHLAB S 4 labor 0 0 657 4 districts 2 3 2 3 3 3 3 3 jobs 400 400 750 150 500
+[11:22:13][effect_impl.cpp:22746]: [2200.3.21] Log effect, file: events/assign.txt line: 66. SHLAB S 4 building
+[11:22:13][effect_impl.cpp:22746]: [2200.3.21] Log effect, file: events/assign.txt line: 44. SHLAB S 5 finances 50.19676 600.39378 69.34733 39.03715 11.53573 423.11344 19.65834 139.32502 14.30843 142.21704
+[11:22:13][effect_impl.cpp:22746]: [2200.3.21] Log effect, file: events/assign.txt line: 65. SHLAB S 5 labor 0 0 1347 6 districts 1 5 2 4 5 2 3 5 jobs 200 400 1000 150 350
+[11:22:13][effect_impl.cpp:22746]: [2200.3.21] Log effect, file: events/assign.txt line: 66. SHLAB S 5 building
+[11:22:13][effect_impl.cpp:22746]: [2200.3.21] Log effect, file: events/assign.txt line: 69. SHLAB S end
+[11:22:15][effect_impl.cpp:22746]: [2200.4.6] Log effect, file: events/assign.txt line: 44. SHLAB S 1 finances 21.236 463.708 82.16008 1248.17514 42.22 826.792 28.217 584.687 9.88246 454.26898
+[11:22:15][effect_impl.cpp:22746]: [2200.4.6] Log effect, file: events/assign.txt line: 65. SHLAB S 1 labor 0 0 -553 8 districts 2 4 2 8 3 4 3 8 jobs 400 400 600 150 350
+[11:22:15][effect_impl.cpp:22746]: [2200.4.6] Log effect, file: events/assign.txt line: 66. SHLAB S 1 building
+[11:22:15][effect_impl.cpp:22746]: [2200.4.6] Log effect, file: events/assign.txt line: 44. SHLAB S 2 finances 27.0325 581.08912 74.29755 124.92181 40.061 320.30792 11.845 135.52859 13.84106 154.22337
+[11:22:15][effect_impl.cpp:22746]: [2200.4.6] Log effect, file: events/assign.txt line: 65. SHLAB S 2 labor 0 0 1662 6 districts 2 4 2 4 3 4 3 5 jobs 400 400 600 150 350
+[11:22:15][effect_impl.cpp:22746]: [2200.4.6] Log effect, file: events/assign.txt line: 66. SHLAB S 2 building
+[11:22:15][effect_impl.cpp:22746]: [2200.4.6] Log effect, file: events/assign.txt line: 44. SHLAB S 3 finances 24.4592 573.37913 115.22856 247.64243 77.8876 433.8074 15.4702 146.44011 13.4474 153.02662
+[11:22:15][effect_impl.cpp:22746]: [2200.4.6] Log effect, file: events/assign.txt line: 65. SHLAB S 3 labor 0 0 147 5 districts 2 4 3 3 4 3 3 4 jobs 400 600 800 150 350
+[11:22:15][effect_impl.cpp:22746]: [2200.4.6] Log effect, file: events/assign.txt line: 66. SHLAB S 3 building
+[11:22:15][effect_impl.cpp:22746]: [2200.4.6] Log effect, file: events/assign.txt line: 44. SHLAB S 4 finances 20.25379 560.75647 75.71651 427.29552 26.98579 281.0586 20.68957 162.05845 5.55032 216.64974
+[11:22:15][effect_impl.cpp:22746]: [2200.4.6] Log effect, file: events/assign.txt line: 65. SHLAB S 4 labor 0 0 654 4 districts 2 3 2 3 3 3 3 3 jobs 400 400 750 150 500
+[11:22:15][effect_impl.cpp:22746]: [2200.4.6] Log effect, file: events/assign.txt line: 66. SHLAB S 4 building
+[11:22:15][effect_impl.cpp:22746]: [2200.4.6] Log effect, file: events/assign.txt line: 44. SHLAB S 5 finances 50.1965 650.59028 68.4998 107.53695 11.49375 434.60719 19.65 158.97502 13.96427 156.18131
+[11:22:15][effect_impl.cpp:22746]: [2200.4.6] Log effect, file: events/assign.txt line: 65. SHLAB S 5 labor 0 0 1342 6 districts 1 5 2 4 5 2 3 5 jobs 200 400 1000 150 350
+[11:22:15][effect_impl.cpp:22746]: [2200.4.6] Log effect, file: events/assign.txt line: 66. SHLAB S 5 building
+[11:22:15][effect_impl.cpp:22746]: [2200.4.6] Log effect, file: events/assign.txt line: 69. SHLAB S end
+[11:22:16][effect_impl.cpp:22746]: [2200.4.21] Log effect, file: events/assign.txt line: 44. SHLAB S 1 finances 21.236 463.708 82.16008 1248.17514 42.22 826.792 28.217 584.687 9.88246 454.26898
+[11:22:16][effect_impl.cpp:22746]: [2200.4.21] Log effect, file: events/assign.txt line: 65. SHLAB S 1 labor 0 0 -553 8 districts 2 4 2 8 3 4 3 8 jobs 400 400 600 150 350
+[11:22:16][effect_impl.cpp:22746]: [2200.4.21] Log effect, file: events/assign.txt line: 66. SHLAB S 1 building
+[11:22:16][effect_impl.cpp:22746]: [2200.4.21] Log effect, file: events/assign.txt line: 44. SHLAB S 2 finances 27.0325 581.08912 74.29755 124.92181 40.061 320.30792 11.845 135.52859 13.84106 154.22337
+[11:22:16][effect_impl.cpp:22746]: [2200.4.21] Log effect, file: events/assign.txt line: 65. SHLAB S 2 labor 0 0 1662 6 districts 2 4 2 4 3 4 3 5 jobs 400 400 600 150 350
+[11:22:16][effect_impl.cpp:22746]: [2200.4.21] Log effect, file: events/assign.txt line: 66. SHLAB S 2 building
+[11:22:16][effect_impl.cpp:22746]: [2200.4.21] Log effect, file: events/assign.txt line: 44. SHLAB S 3 finances 24.4592 573.37913 115.22856 247.64243 77.8876 433.8074 15.4702 146.44011 13.4474 153.02662
+[11:22:16][effect_impl.cpp:22746]: [2200.4.21] Log effect, file: events/assign.txt line: 65. SHLAB S 3 labor 0 0 147 5 districts 2 4 3 3 4 3 3 4 jobs 400 600 800 150 350
+[11:22:16][effect_impl.cpp:22746]: [2200.4.21] Log effect, file: events/assign.txt line: 66. SHLAB S 3 building
+[11:22:16][effect_impl.cpp:22746]: [2200.4.21] Log effect, file: events/assign.txt line: 44. SHLAB S 4 finances 20.25379 560.75647 75.71651 27.29552 26.98579 281.0586 20.68957 162.05845 5.55032 216.64974
+[11:22:16][effect_impl.cpp:22746]: [2200.4.21] Log effect, file: events/assign.txt line: 65. SHLAB S 4 labor 0 0 654 4 districts 2 3 2 3 3 3 3 3 jobs 400 400 750 150 500
+[11:22:16][effect_impl.cpp:22746]: [2200.4.21] Log effect, file: events/assign.txt line: 66. SHLAB S 4 building
+[11:22:16][effect_impl.cpp:22746]: [2200.4.21] Log effect, file: events/assign.txt line: 44. SHLAB S 5 finances 50.1965 650.59028 68.4998 107.53695 11.49375 434.60719 19.65 158.97502 13.96427 156.18131
+[11:22:16][effect_impl.cpp:22746]: [2200.4.21] Log effect, file: events/assign.txt line: 65. SHLAB S 5 labor 0 0 1342 6 districts 1 5 2 4 5 2 3 5 jobs 200 400 1000 150 350
+[11:22:16][effect_impl.cpp:22746]: [2200.4.21] Log effect, file: events/assign.txt line: 66. SHLAB S 5 building
+[11:22:16][effect_impl.cpp:22746]: [2200.4.21] Log effect, file: events/assign.txt line: 69. SHLAB S end
+[11:22:18][effect_impl.cpp:22746]: [2200.5.6] Log effect, file: events/assign.txt line: 44. SHLAB S 1 finances 21.236 484.944 82.21545 1330.39059 42.165 868.957 28.202 612.889 9.88246 464.15144
+[11:22:18][effect_impl.cpp:22746]: [2200.5.6] Log effect, file: events/assign.txt line: 65. SHLAB S 1 labor 0 0 -558 8 districts 2 4 2 8 3 4 3 8 jobs 400 400 600 150 350
+[11:22:18][effect_impl.cpp:22746]: [2200.5.6] Log effect, file: events/assign.txt line: 66. SHLAB S 1 building
+[11:22:18][effect_impl.cpp:22746]: [2200.5.6] Log effect, file: events/assign.txt line: 44. SHLAB S 2 finances 27.03484 608.12396 74.34842 199.27023 40.02522 360.33314 11.84735 147.37594 13.84156 168.06493
+[11:22:18][effect_impl.cpp:22746]: [2200.5.6] Log effect, file: events/assign.txt line: 65. SHLAB S 2 labor 0 0 1660 6 districts 2 4 2 4 3 4 3 5 jobs 400 400 600 150 350
+[11:22:18][effect_impl.cpp:22746]: [2200.5.6] Log effect, file: events/assign.txt line: 66. SHLAB S 2 building
+[11:22:18][effect_impl.cpp:22746]: [2200.5.6] Log effect, file: events/assign.txt line: 44. SHLAB S 3 finances 24.45894 597.83807 115.28488 362.92731 77.84683 511.65423 15.46236 161.90247 13.44732 166.47394
+[11:22:18][effect_impl.cpp:22746]: [2200.5.6] Log effect, file: events/assign.txt line: 65. SHLAB S 3 labor 0 0 142 5 districts 2 4 3 3 4 3 3 4 jobs 400 600 800 150 350
+[11:22:18][effect_impl.cpp:22746]: [2200.5.6] Log effect, file: events/assign.txt line: 66. SHLAB S 3 building
+[11:22:18][effect_impl.cpp:22746]: [2200.5.6] Log effect, file: events/assign.txt line: 44. SHLAB S 4 finances 20.25552 581.01199 75.76521 103.06073 26.94465 308.00325 20.69245 182.7509 5.55076 222.2005
+[11:22:18][effect_impl.cpp:22746]: [2200.5.6] Log effect, file: events/assign.txt line: 65. SHLAB S 4 labor 0 0 650 4 districts 2 3 2 3 3 3 3 3 jobs 400 400 750 150 500
+[11:22:18][effect_impl.cpp:22746]: [2200.5.6] Log effect, file: events/assign.txt line: 66. SHLAB S 4 building
+[11:22:18][effect_impl.cpp:22746]: [2200.5.6] Log effect, file: events/assign.txt line: 44. SHLAB S 5 finances 50.19636 700.78664 68.54784 176.08479 11.45276 446.05995 19.64208 178.6171 13.96418 170.14549
+[11:22:18][effect_impl.cpp:22746]: [2200.5.6] Log effect, file: events/assign.txt line: 65. SHLAB S 5 labor 0 0 1338 6 districts 1 5 2 4 5 2 3 5 jobs 200 400 1000 150 350
+[11:22:18][effect_impl.cpp:22746]: [2200.5.6] Log effect, file: events/assign.txt line: 66. SHLAB S 5 building
+[11:22:18][effect_impl.cpp:22746]: [2200.5.6] Log effect, file: events/assign.txt line: 69. SHLAB S end
+[11:22:19][effect_impl.cpp:22746]: [2200.5.21] Log effect, file: events/assign.txt line: 44. SHLAB S 1 finances 21.236 484.944 82.21545 1330.39059 42.165 868.957 28.202 612.889 9.88246 464.15144
+[11:22:19][effect_impl.cpp:22746]: [2200.5.21] Log effect, file: events/assign.txt line: 65. SHLAB S 1 labor 0 0 -558 8 districts 2 4 2 8 3 4 3 8 jobs 400 400 600 150 350
+[11:22:19][effect_impl.cpp:22746]: [2200.5.21] Log effect, file: events/assign.txt line: 66. SHLAB S 1 building
+[11:22:19][effect_impl.cpp:22746]: [2200.5.21] Log effect, file: events/assign.txt line: 44. SHLAB S 2 finances 27.03484 608.12396 74.34842 199.27023 40.02522 360.33314 11.84735 147.37594 13.84156 168.06493
+[11:22:19][effect_impl.cpp:22746]: [2200.5.21] Log effect, file: events/assign.txt line: 65. SHLAB S 2 labor 0 0 1660 6 districts 2 4 2 4 3 4 3 5 jobs 400 400 600 150 350
+[11:22:19][effect_impl.cpp:22746]: [2200.5.21] Log effect, file: events/assign.txt line: 66. SHLAB S 2 building
+[11:22:19][effect_impl.cpp:22746]: [2200.5.21] Log effect, file: events/assign.txt line: 44. SHLAB S 3 finances 24.45894 597.83807 115.28488 362.92731 77.84683 511.65423 15.46236 161.90247 13.44732 166.47394
+[11:22:19][effect_impl.cpp:22746]: [2200.5.21] Log effect, file: events/assign.txt line: 65. SHLAB S 3 labor 0 0 142 5 districts 2 4 3 3 4 3 3 4 jobs 400 600 800 150 350
+[11:22:19][effect_impl.cpp:22746]: [2200.5.21] Log effect, file: events/assign.txt line: 66. SHLAB S 3 building
+[11:22:19][effect_impl.cpp:22746]: [2200.5.21] Log effect, file: events/assign.txt line: 44. SHLAB S 4 finances 20.25552 581.01199 75.76521 103.06073 26.94465 308.00325 20.69245 182.7509 5.55076 222.2005
+[11:22:19][effect_impl.cpp:22746]: [2200.5.21] Log effect, file: events/assign.txt line: 65. SHLAB S 4 labor 0 0 650 4 districts 2 3 2 3 3 3 3 3 jobs 400 400 750 150 500
+[11:22:19][effect_impl.cpp:22746]: [2200.5.21] Log effect, file: events/assign.txt line: 66. SHLAB S 4 building
+[11:22:19][effect_impl.cpp:22746]: [2200.5.21] Log effect, file: events/assign.txt line: 44. SHLAB S 5 finances 50.19636 700.78664 68.54784 176.08479 11.45276 446.05995 19.64208 178.6171 13.96418 170.14549
+[11:22:19][effect_impl.cpp:22746]: [2200.5.21] Log effect, file: events/assign.txt line: 65. SHLAB S 5 labor 0 0 1338 6 districts 1 5 2 4 5 2 3 5 jobs 200 400 1000 150 350
+[11:22:19][effect_impl.cpp:22746]: [2200.5.21] Log effect, file: events/assign.txt line: 66. SHLAB S 5 building
+[11:22:19][effect_impl.cpp:22746]: [2200.5.21] Log effect, file: events/assign.txt line: 69. SHLAB S end
+[11:22:21][effect_impl.cpp:22746]: [2200.6.6] Log effect, file: events/assign.txt line: 44. SHLAB S 1 finances 25.736 410.68 80.46793 1410.85852 42.11 911.067 28.187 641.076 9.57166 385.7231
+[11:22:21][effect_impl.cpp:22746]: [2200.6.6] Log effect, file: events/assign.txt line: 65. SHLAB S 1 labor 0 0 -563 8 districts 2 4 2 8 3 4 3 8 jobs 400 400 600 150 350
+[11:22:21][effect_impl.cpp:22746]: [2200.6.6] Log effect, file: events/assign.txt line: 66. SHLAB S 1 building
+[11:22:21][effect_impl.cpp:22746]: [2200.6.6] Log effect, file: events/assign.txt line: 44. SHLAB S 2 finances 27.03752 535.16148 77.89989 277.17012 39.99004 400.32318 11.85004 159.22598 13.84214 181.90707
+[11:22:21][effect_impl.cpp:22746]: [2200.6.6] Log effect, file: events/assign.txt line: 65. SHLAB S 2 labor 0 0 1657 6 districts 2 4 2 4 3 4 3 5 jobs 400 400 600 150 350
+[11:22:21][effect_impl.cpp:22746]: [2200.6.6] Log effect, file: events/assign.txt line: 66. SHLAB S 2 building
+[11:22:21][effect_impl.cpp:22746]: [2200.6.6] Log effect, file: events/assign.txt line: 44. SHLAB S 3 finances 24.45843 622.2965 115.35221 478.27952 77.79529 589.44952 15.45169 177.35416 13.44718 179.92112
+[11:22:21][effect_impl.cpp:22746]: [2200.6.6] Log effect, file: events/assign.txt line: 65. SHLAB S 3 labor 0 0 138 5 districts 2 4 3 3 4 3 3 4 jobs 400 600 800 150 350
+[11:22:21][effect_impl.cpp:22746]: [2200.6.6] Log effect, file: events/assign.txt line: 66. SHLAB S 3 building
+[11:22:21][effect_impl.cpp:22746]: [2200.6.6] Log effect, file: events/assign.txt line: 44. SHLAB S 4 finances 20.25753 501.26952 74.81468 177.87541 26.90432 334.90757 20.69581 203.44671 5.55126 227.75176
+[11:22:21][effect_impl.cpp:22746]: [2200.6.6] Log effect, file: events/assign.txt line: 65. SHLAB S 4 labor 0 0 647 4 districts 2 3 2 3 3 3 3 3 jobs 400 400 750 150 500
+[11:22:21][effect_impl.cpp:22746]: [2200.6.6] Log effect, file: events/assign.txt line: 66. SHLAB S 4 building
+[11:22:21][effect_impl.cpp:22746]: [2200.6.6] Log effect, file: events/assign.txt line: 44. SHLAB S 5 finances 50.1961 650.98274 70.59535 246.68014 11.41078 457.47073 19.63374 198.25084 13.964 184.10949
+[11:22:21][effect_impl.cpp:22746]: [2200.6.6] Log effect, file: events/assign.txt line: 65. SHLAB S 5 labor 0 0 1334 6 districts 1 5 2 4 5 2 3 5 jobs 200 400 1000 150 350
+[11:22:21][effect_impl.cpp:22746]: [2200.6.6] Log effect, file: events/assign.txt line: 66. SHLAB S 5 building
+[11:22:21][effect_impl.cpp:22746]: [2200.6.6] Log effect, file: events/assign.txt line: 69. SHLAB S end
+[11:22:22][effect_impl.cpp:22746]: [2200.6.21] Log effect, file: events/assign.txt line: 44. SHLAB S 1 finances 25.736 410.68 80.46793 1410.85852 42.11 911.067 28.187 641.076 9.57166 385.7231
+[11:22:22][effect_impl.cpp:22746]: [2200.6.21] Log effect, file: events/assign.txt line: 65. SHLAB S 1 labor 0 0 -563 8 districts 2 4 2 8 3 4 3 8 jobs 400 400 600 150 350
+[11:22:22][effect_impl.cpp:22746]: [2200.6.21] Log effect, file: events/assign.txt line: 66. SHLAB S 1 building
+[11:22:22][effect_impl.cpp:22746]: [2200.6.21] Log effect, file: events/assign.txt line: 44. SHLAB S 2 finances 27.03752 535.16148 77.89989 277.17012 39.99004 400.32318 11.85004 159.22598 13.84214 181.90707
+[11:22:22][effect_impl.cpp:22746]: [2200.6.21] Log effect, file: events/assign.txt line: 65. SHLAB S 2 labor 0 0 1657 6 districts 2 4 2 4 3 4 3 5 jobs 400 400 600 150 350
+[11:22:22][effect_impl.cpp:22746]: [2200.6.21] Log effect, file: events/assign.txt line: 66. SHLAB S 2 building
+[11:22:22][effect_impl.cpp:22746]: [2200.6.21] Log effect, file: events/assign.txt line: 44. SHLAB S 3 finances 24.45843 522.2965 115.35221 478.27952 77.79529 589.44952 15.45169 177.35416 13.44718 179.92112
+[11:22:22][effect_impl.cpp:22746]: [2200.6.21] Log effect, file: events/assign.txt line: 65. SHLAB S 3 labor 0 0 138 5 districts 2 4 3 3 4 3 3 4 jobs 400 600 800 150 350
+[11:22:22][effect_impl.cpp:22746]: [2200.6.21] Log effect, file: events/assign.txt line: 66. SHLAB S 3 building
+[11:22:22][effect_impl.cpp:22746]: [2200.6.21] Log effect, file: events/assign.txt line: 44. SHLAB S 4 finances 20.25753 501.26952 74.81468 177.87541 26.90432 334.90757 20.69581 203.44671 5.55126 227.75176
+[11:22:22][effect_impl.cpp:22746]: [2200.6.21] Log effect, file: events/assign.txt line: 65. SHLAB S 4 labor 0 0 647 4 districts 2 3 2 3 3 3 3 3 jobs 400 400 750 150 500
+[11:22:22][effect_impl.cpp:22746]: [2200.6.21] Log effect, file: events/assign.txt line: 66. SHLAB S 4 building
+[11:22:22][effect_impl.cpp:22746]: [2200.6.21] Log effect, file: events/assign.txt line: 44. SHLAB S 5 finances 50.1961 650.98274 70.59535 246.68014 11.41078 457.47073 19.63374 198.25084 13.964 184.10949
+[11:22:22][effect_impl.cpp:22746]: [2200.6.21] Log effect, file: events/assign.txt line: 65. SHLAB S 5 labor 0 0 1334 6 districts 1 5 2 4 5 2 3 5 jobs 200 400 1000 150 350
+[11:22:22][effect_impl.cpp:22746]: [2200.6.21] Log effect, file: events/assign.txt line: 66. SHLAB S 5 building
+[11:22:22][effect_impl.cpp:22746]: [2200.6.21] Log effect, file: events/assign.txt line: 69. SHLAB S end
+[11:22:23][effect_impl.cpp:22746]: [2200.7.6] Log effect, file: events/assign.txt line: 44. SHLAB S 1 finances 25.736 436.416 80.5233 1491.38182 42.055 953.122 28.172 669.248 9.57166 395.29476
+[11:22:23][effect_impl.cpp:22746]: [2200.7.6] Log effect, file: events/assign.txt line: 65. SHLAB S 1 labor 0 0 -568 8 districts 2 4 2 8 3 4 3 8 jobs 400 400 600 150 350
+[11:22:23][effect_impl.cpp:22746]: [2200.7.6] Log effect, file: events/assign.txt line: 66. SHLAB S 1 building
+[11:22:23][effect_impl.cpp:22746]: [2200.7.6] Log effect, file: events/assign.txt line: 44. SHLAB S 2 finances 27.03987 562.20135 77.95078 355.1209 39.95426 440.27744 11.85239 171.07837 13.84264 115.74971
+[11:22:23][effect_impl.cpp:22746]: [2200.7.6] Log effect, file: events/assign.txt line: 65. SHLAB S 2 labor 0 0 1654 6 districts 2 4 2 4 3 4 3 5 jobs 400 400 600 150 350
+[11:22:23][effect_impl.cpp:22746]: [2200.7.6] Log effect, file: events/assign.txt line: 66. SHLAB S 2 building
+[11:22:23][effect_impl.cpp:22746]: [2200.7.6] Log effect, file: events/assign.txt line: 44. SHLAB S 3 finances 24.45792 546.75442 114.40779 592.68731 77.75376 667.20328 15.44352 192.79768 13.44704 193.36816
+[11:22:23][effect_impl.cpp:22746]: [2200.7.6] Log effect, file: events/assign.txt line: 65. SHLAB S 3 labor 0 0 134 5 districts 2 4 3 3 4 3 3 4 jobs 400 600 800 150 350
+[11:22:23][effect_impl.cpp:22746]: [2200.7.6] Log effect, file: events/assign.txt line: 66. SHLAB S 3 building
+[11:22:23][effect_impl.cpp:22746]: [2200.7.6] Log effect, file: events/assign.txt line: 44. SHLAB S 4 finances 20.25897 521.52849 74.85346 252.72887 26.87387 361.78144 20.69926 224.14597 5.55162 233.30338
+[11:22:23][effect_impl.cpp:22746]: [2200.7.6] Log effect, file: events/assign.txt line: 65. SHLAB S 4 labor 0 0 645 4 districts 2 3 2 3 3 3 3 3 jobs 400 400 750 150 500
+[11:22:23][effect_impl.cpp:22746]: [2200.7.6] Log effect, file: events/assign.txt line: 66. SHLAB S 4 building
+[11:22:23][effect_impl.cpp:22746]: [2200.7.6] Log effect, file: events/assign.txt line: 44. SHLAB S 5 finances 50.19584 701.17858 70.64286 317.323 11.3688 468.83953 19.6254 217.87624 13.96382 118.07331
+[11:22:23][effect_impl.cpp:22746]: [2200.7.6] Log effect, file: events/assign.txt line: 65. SHLAB S 5 labor 0 0 1329 6 districts 1 5 2 4 5 2 3 5 jobs 200 400 1000 150 350
+[11:22:23][effect_impl.cpp:22746]: [2200.7.6] Log effect, file: events/assign.txt line: 66. SHLAB S 5 building
+[11:22:23][effect_impl.cpp:22746]: [2200.7.6] Log effect, file: events/assign.txt line: 69. SHLAB S end
+[11:22:25][effect_impl.cpp:22746]: [2200.7.21] Log effect, file: events/assign.txt line: 44. SHLAB S 1 finances 25.736 436.416 80.5233 1491.38182 42.055 953.122 28.172 669.248 9.57166 395.29476
+[11:22:25][effect_impl.cpp:22746]: [2200.7.21] Log effect, file: events/assign.txt line: 65. SHLAB S 1 labor 0 0 -568 8 districts 2 4 2 8 3 4 3 8 jobs 400 400 600 150 350
+[11:22:25][effect_impl.cpp:22746]: [2200.7.21] Log effect, file: events/assign.txt line: 66. SHLAB S 1 building
+[11:22:25][effect_impl.cpp:22746]: [2200.7.21] Log effect, file: events/assign.txt line: 44. SHLAB S 2 finances 27.03987 562.20135 77.95078 355.1209 39.95426 440.27744 11.85239 171.07837 13.84264 115.74971
+[11:22:25][effect_impl.cpp:22746]: [2200.7.21] Log effect, file: events/assign.txt line: 65. SHLAB S 2 labor 0 0 1654 6 districts 2 4 2 4 3 4 3 5 jobs 400 400 600 150 350
+[11:22:25][effect_impl.cpp:22746]: [2200.7.21] Log effect, file: events/assign.txt line: 66. SHLAB S 2 building
+[11:22:25][effect_impl.cpp:22746]: [2200.7.21] Log effect, file: events/assign.txt line: 44. SHLAB S 3 finances 24.45792 546.75442 114.40779 592.68731 77.75376 667.20328 15.44352 192.79768 13.44704 193.36816
+[11:22:25][effect_impl.cpp:22746]: [2200.7.21] Log effect, file: events/assign.txt line: 65. SHLAB S 3 labor 0 0 134 5 districts 2 4 3 3 4 3 3 4 jobs 400 600 800 150 350
+[11:22:25][effect_impl.cpp:22746]: [2200.7.21] Log effect, file: events/assign.txt line: 66. SHLAB S 3 building
+[11:22:25][effect_impl.cpp:22746]: [2200.7.21] Log effect, file: events/assign.txt line: 44. SHLAB S 4 finances 20.25897 521.52849 74.85346 252.72887 26.87387 361.78144 20.69926 224.14597 5.55162 233.30338
+[11:22:25][effect_impl.cpp:22746]: [2200.7.21] Log effect, file: events/assign.txt line: 65. SHLAB S 4 labor 0 0 645 4 districts 2 3 2 3 3 3 3 3 jobs 400 400 750 150 500
+[11:22:25][effect_impl.cpp:22746]: [2200.7.21] Log effect, file: events/assign.txt line: 66. SHLAB S 4 building
+[11:22:25][effect_impl.cpp:22746]: [2200.7.21] Log effect, file: events/assign.txt line: 44. SHLAB S 5 finances 50.19584 701.17858 70.64286 317.323 11.3688 468.83953 19.6254 217.87624 13.96382 118.07331
+[11:22:25][effect_impl.cpp:22746]: [2200.7.21] Log effect, file: events/assign.txt line: 65. SHLAB S 5 labor 0 0 1329 6 districts 1 5 2 4 5 2 3 5 jobs 200 400 1000 150 350
+[11:22:25][effect_impl.cpp:22746]: [2200.7.21] Log effect, file: events/assign.txt line: 66. SHLAB S 5 building
+[11:22:25][effect_impl.cpp:22746]: [2200.7.21] Log effect, file: events/assign.txt line: 69. SHLAB S end
+[11:22:26][effect_impl.cpp:22746]: [2200.8.6] Log effect, file: events/assign.txt line: 44. SHLAB S 1 finances 25.736 462.152 79.77578 1571.1576 42 995.122 28.157 697.405 9.26086 324.55562
+[11:22:26][effect_impl.cpp:22746]: [2200.8.6] Log effect, file: events/assign.txt line: 65. SHLAB S 1 labor 0 0 -573 8 districts 2 4 2 8 3 4 3 8 jobs 400 400 600 150 350
+[11:22:26][effect_impl.cpp:22746]: [2200.8.6] Log effect, file: events/assign.txt line: 66. SHLAB S 1 building
+[11:22:26][effect_impl.cpp:22746]: [2200.8.6] Log effect, file: events/assign.txt line: 44. SHLAB S 2 finances 27.04255 589.2439 78.00227 433.12317 39.91909 480.19653 11.85508 182.93345 13.84322 129.59293
+[11:22:26][effect_impl.cpp:22746]: [2200.8.6] Log effect, file: events/assign.txt line: 65. SHLAB S 2 labor 0 0 1651 6 districts 2 4 2 4 3 4 3 5 jobs 400 400 600 150 350
+[11:22:26][effect_impl.cpp:22746]: [2200.8.6] Log effect, file: events/assign.txt line: 66. SHLAB S 2 building
+[11:22:26][effect_impl.cpp:22746]: [2200.8.6] Log effect, file: events/assign.txt line: 44. SHLAB S 3 finances 24.4574 571.21182 114.46335 707.15066 77.71222 744.9155 15.43534 208.23302 13.44689 206.81505
+[11:22:26][effect_impl.cpp:22746]: [2200.8.6] Log effect, file: events/assign.txt line: 65. SHLAB S 3 labor 0 0 129 5 districts 2 4 3 3 4 3 3 4 jobs 400 600 800 150 350
+[11:22:26][effect_impl.cpp:22746]: [2200.8.6] Log effect, file: events/assign.txt line: 66. SHLAB S 3 building
+[11:22:26][effect_impl.cpp:22746]: [2200.8.6] Log effect, file: events/assign.txt line: 44. SHLAB S 4 finances 20.26041 541.7889 74.89225 327.62112 26.84342 388.62486 20.70271 244.84868 5.55198 238.85536
+[11:22:26][effect_impl.cpp:22746]: [2200.8.6] Log effect, file: events/assign.txt line: 65. SHLAB S 4 labor 0 0 641 4 districts 2 3 2 3 3 3 3 3 jobs 400 400 750 150 500
+[11:22:26][effect_impl.cpp:22746]: [2200.8.6] Log effect, file: events/assign.txt line: 66. SHLAB S 4 building
+[11:22:26][effect_impl.cpp:22746]: [2200.8.6] Log effect, file: events/assign.txt line: 44. SHLAB S 5 finances 50.43317 751.61175 71.67546 388.99846 13.10882 481.94835 20.37306 238.2493 14.12564 132.19895
+[11:22:26][effect_impl.cpp:22746]: [2200.8.6] Log effect, file: events/assign.txt line: 65. SHLAB S 5 labor 0 0 1325 6 districts 1 5 2 4 5 2 3 5 jobs 200 400 1000 150 350
+[11:22:26][effect_impl.cpp:22746]: [2200.8.6] Log effect, file: events/assign.txt line: 66. SHLAB S 5 building
+[11:22:26][effect_impl.cpp:22746]: [2200.8.6] Log effect, file: events/assign.txt line: 69. SHLAB S end
+[11:22:28][effect_impl.cpp:22746]: [2200.8.21] Log effect, file: events/assign.txt line: 44. SHLAB S 1 finances 25.736 462.152 79.77578 1571.1576 42 995.122 28.157 697.405 9.26086 324.55562
+[11:22:28][effect_impl.cpp:22746]: [2200.8.21] Log effect, file: events/assign.txt line: 65. SHLAB S 1 labor 0 0 -573 8 districts 2 4 2 8 3 4 3 8 jobs 400 400 600 150 350
+[11:22:28][effect_impl.cpp:22746]: [2200.8.21] Log effect, file: events/assign.txt line: 66. SHLAB S 1 building
+[11:22:28][effect_impl.cpp:22746]: [2200.8.21] Log effect, file: events/assign.txt line: 44. SHLAB S 2 finances 27.04255 589.2439 78.00227 433.12317 39.91909 480.19653 11.85508 182.93345 13.84322 129.59293
+[11:22:28][effect_impl.cpp:22746]: [2200.8.21] Log effect, file: events/assign.txt line: 65. SHLAB S 2 labor 0 0 1651 6 districts 2 4 2 4 3 4 3 5 jobs 400 400 600 150 350
+[11:22:28][effect_impl.cpp:22746]: [2200.8.21] Log effect, file: events/assign.txt line: 66. SHLAB S 2 building
+[11:22:28][effect_impl.cpp:22746]: [2200.8.21] Log effect, file: events/assign.txt line: 44. SHLAB S 3 finances 24.4574 571.21182 114.46335 707.15066 77.71222 744.9155 15.43534 208.23302 13.44689 206.81505
+[11:22:28][effect_impl.cpp:22746]: [2200.8.21] Log effect, file: events/assign.txt line: 65. SHLAB S 3 labor 0 0 129 5 districts 2 4 3 3 4 3 3 4 jobs 400 600 800 150 350
+[11:22:28][effect_impl.cpp:22746]: [2200.8.21] Log effect, file: events/assign.txt line: 66. SHLAB S 3 building
+[11:22:28][effect_impl.cpp:22746]: [2200.8.21] Log effect, file: events/assign.txt line: 44. SHLAB S 4 finances 20.26041 541.7889 74.89225 327.62112 26.84342 388.62486 20.70271 244.84868 5.55198 238.85536
+[11:22:28][effect_impl.cpp:22746]: [2200.8.21] Log effect, file: events/assign.txt line: 65. SHLAB S 4 labor 0 0 641 4 districts 2 3 2 3 3 3 3 3 jobs 400 400 750 150 500
+[11:22:28][effect_impl.cpp:22746]: [2200.8.21] Log effect, file: events/assign.txt line: 66. SHLAB S 4 building
+[11:22:28][effect_impl.cpp:22746]: [2200.8.21] Log effect, file: events/assign.txt line: 44. SHLAB S 5 finances 50.43317 751.61175 71.67546 388.99846 13.10882 481.94835 20.37306 238.2493 14.12564 132.19895
+[11:22:28][effect_impl.cpp:22746]: [2200.8.21] Log effect, file: events/assign.txt line: 65. SHLAB S 5 labor 0 0 1325 6 districts 1 5 2 4 5 2 3 5 jobs 200 400 1000 150 350
+[11:22:28][effect_impl.cpp:22746]: [2200.8.21] Log effect, file: events/assign.txt line: 66. SHLAB S 5 building
+[11:22:28][effect_impl.cpp:22746]: [2200.8.21] Log effect, file: events/assign.txt line: 69. SHLAB S end
+[11:22:29][effect_impl.cpp:22746]: [2200.9.6] Log effect, file: events/assign.txt line: 44. SHLAB S 1 finances 25.736 487.888 79.83115 1650.98875 41.945 1037.067 28.142 725.547 9.26086 333.81648
+[11:22:29][effect_impl.cpp:22746]: [2200.9.6] Log effect, file: events/assign.txt line: 65. SHLAB S 1 labor 0 0 -578 8 districts 2 4 2 8 3 4 3 8 jobs 400 400 600 150 350
+[11:22:29][effect_impl.cpp:22746]: [2200.9.6] Log effect, file: events/assign.txt line: 66. SHLAB S 1 building
+[11:22:29][effect_impl.cpp:22746]: [2200.9.6] Log effect, file: events/assign.txt line: 44. SHLAB S 2 finances 27.04489 616.28879 77.46817 510.59134 39.88331 520.07984 11.85743 194.79088 13.84372 143.43665
+[11:22:29][effect_impl.cpp:22746]: [2200.9.6] Log effect, file: events/assign.txt line: 65. SHLAB S 2 labor 0 0 1648 6 districts 2 4 2 4 3 4 3 5 jobs 400 400 600 150 350
+[11:22:29][effect_impl.cpp:22746]: [2200.9.6] Log effect, file: events/assign.txt line: 66. SHLAB S 2 building
+[11:22:29][effect_impl.cpp:22746]: [2200.9.6] Log effect, file: events/assign.txt line: 44. SHLAB S 3 finances 24.45689 595.66871 114.53068 821.68134 77.66068 822.57618 15.42467 223.65769 13.44675 220.2618
+[11:22:29][effect_impl.cpp:22746]: [2200.9.6] Log effect, file: events/assign.txt line: 65. SHLAB S 3 labor 0 0 125 5 districts 2 4 3 3 4 3 3 4 jobs 400 600 800 150 350
+[11:22:29][effect_impl.cpp:22746]: [2200.9.6] Log effect, file: events/assign.txt line: 66. SHLAB S 3 building
+[11:22:29][effect_impl.cpp:22746]: [2200.9.6] Log effect, file: events/assign.txt line: 44. SHLAB S 4 finances 20.26214 562.05104 74.94096 402.56208 26.80228 415.42714 20.70559 265.55427 5.55241 244.40777
+[11:22:29][effect_impl.cpp:22746]: [2200.9.6] Log effect, file: events/assign.txt line: 65. SHLAB S 4 labor 0 0 637 4 districts 2 3 2 3 3 3 3 3 jobs 400 400 750 150 500
+[11:22:29][effect_impl.cpp:22746]: [2200.9.6] Log effect, file: events/assign.txt line: 66. SHLAB S 4 building
+[11:22:29][effect_impl.cpp:22746]: [2200.9.6] Log effect, file: events/assign.txt line: 44. SHLAB S 5 finances 50.43291 802.04466 71.13868 460.13714 13.06684 495.01519 20.36472 258.61402 14.12546 146.32441
+[11:22:29][effect_impl.cpp:22746]: [2200.9.6] Log effect, file: events/assign.txt line: 65. SHLAB S 5 labor 0 0 1320 6 districts 1 5 2 4 5 2 3 5 jobs 200 400 1000 150 350
+[11:22:29][effect_impl.cpp:22746]: [2200.9.6] Log effect, file: events/assign.txt line: 66. SHLAB S 5 building
+[11:22:29][effect_impl.cpp:22746]: [2200.9.6] Log effect, file: events/assign.txt line: 69. SHLAB S end
+[11:22:31][effect_impl.cpp:22746]: [2200.9.21] Log effect, file: events/assign.txt line: 44. SHLAB S 1 finances 25.736 387.888 79.83115 1650.98875 41.945 1037.067 28.142 725.547 9.26086 333.81648
+[11:22:31][effect_impl.cpp:22746]: [2200.9.21] Log effect, file: events/assign.txt line: 65. SHLAB S 1 labor 0 0 -578 8 districts 2 4 2 8 3 4 3 8 jobs 400 400 600 150 350
+[11:22:31][effect_impl.cpp:22746]: [2200.9.21] Log effect, file: events/assign.txt line: 66. SHLAB S 1 building
+[11:22:31][effect_impl.cpp:22746]: [2200.9.21] Log effect, file: events/assign.txt line: 44. SHLAB S 2 finances 27.04489 616.28879 77.46817 510.59134 39.88331 520.07984 11.85743 194.79088 13.84372 143.43665
+[11:22:31][effect_impl.cpp:22746]: [2200.9.21] Log effect, file: events/assign.txt line: 65. SHLAB S 2 labor 0 0 1648 6 districts 2 4 2 4 3 4 3 5 jobs 400 400 600 150 350
+[11:22:31][effect_impl.cpp:22746]: [2200.9.21] Log effect, file: events/assign.txt line: 66. SHLAB S 2 building
+[11:22:31][effect_impl.cpp:22746]: [2200.9.21] Log effect, file: events/assign.txt line: 44. SHLAB S 3 finances 24.45689 595.66871 114.53068 821.68134 77.66068 822.57618 15.42467 223.65769 13.44675 220.2618
+[11:22:31][effect_impl.cpp:22746]: [2200.9.21] Log effect, file: events/assign.txt line: 65. SHLAB S 3 labor 0 0 125 5 districts 2 4 3 3 4 3 3 4 jobs 400 600 800 150 350
+[11:22:31][effect_impl.cpp:22746]: [2200.9.21] Log effect, file: events/assign.txt line: 66. SHLAB S 3 building
+[11:22:31][effect_impl.cpp:22746]: [2200.9.21] Log effect, file: events/assign.txt line: 44. SHLAB S 4 finances 20.26214 462.05104 74.94096 402.56208 26.80228 415.42714 20.70559 265.55427 5.55241 244.40777
+[11:22:31][effect_impl.cpp:22746]: [2200.9.21] Log effect, file: events/assign.txt line: 65. SHLAB S 4 labor 0 0 637 4 districts 2 3 2 3 3 3 3 3 jobs 400 400 750 150 500
+[11:22:31][effect_impl.cpp:22746]: [2200.9.21] Log effect, file: events/assign.txt line: 66. SHLAB S 4 building
+[11:22:31][effect_impl.cpp:22746]: [2200.9.21] Log effect, file: events/assign.txt line: 44. SHLAB S 5 finances 50.43291 802.04466 71.13868 460.13714 13.06684 495.01519 20.36472 258.61402 14.12546 146.32441
+[11:22:31][effect_impl.cpp:22746]: [2200.9.21] Log effect, file: events/assign.txt line: 65. SHLAB S 5 labor 0 0 1320 6 districts 1 5 2 4 5 2 3 5 jobs 200 400 1000 150 350
+[11:22:31][effect_impl.cpp:22746]: [2200.9.21] Log effect, file: events/assign.txt line: 66. SHLAB S 5 building
+[11:22:31][effect_impl.cpp:22746]: [2200.9.21] Log effect, file: events/assign.txt line: 69. SHLAB S end
+[11:22:32][effect_impl.cpp:22746]: [2200.10.6] Log effect, file: events/assign.txt line: 44. SHLAB S 1 finances 25.736 413.624 78.14653 1729.13528 41.89 1078.957 28.127 753.674 9.26086 255.07734
+[11:22:32][effect_impl.cpp:22746]: [2200.10.6] Log effect, file: events/assign.txt line: 65. SHLAB S 1 labor 0 0 -582 8 districts 2 4 2 8 3 4 3 8 jobs 400 400 600 150 350
+[11:22:32][effect_impl.cpp:22746]: [2200.10.6] Log effect, file: events/assign.txt line: 66. SHLAB S 1 building
+[11:22:32][effect_impl.cpp:22746]: [2200.10.6] Log effect, file: events/assign.txt line: 44. SHLAB S 2 finances 27.04757 643.33636 76.51966 587.111 39.84813 559.92797 11.86012 206.651 13.8443 157.28095
+[11:22:32][effect_impl.cpp:22746]: [2200.10.6] Log effect, file: events/assign.txt line: 65. SHLAB S 2 labor 0 0 1646 6 districts 2 4 2 4 3 4 3 5 jobs 400 400 600 150 350
+[11:22:32][effect_impl.cpp:22746]: [2200.10.6] Log effect, file: events/assign.txt line: 66. SHLAB S 2 building
+[11:22:32][effect_impl.cpp:22746]: [2200.10.6] Log effect, file: events/assign.txt line: 44. SHLAB S 3 finances 28.95638 624.62509 113.58625 935.26759 77.61915 900.19533 15.4165 239.07419 13.4466 233.7084
+[11:22:32][effect_impl.cpp:22746]: [2200.10.6] Log effect, file: events/assign.txt line: 65. SHLAB S 3 labor 0 0 121 5 districts 2 4 3 3 4 3 3 4 jobs 400 600 800 150 350
+[11:22:32][effect_impl.cpp:22746]: [2200.10.6] Log effect, file: events/assign.txt line: 66. SHLAB S 3 building
+[11:22:32][effect_impl.cpp:22746]: [2200.10.6] Log effect, file: events/assign.txt line: 44. SHLAB S 4 finances 20.26416 482.3152 76.99046 479.55254 26.76195 442.18909 20.70895 286.26322 5.55292 249.96069
+[11:22:32][effect_impl.cpp:22746]: [2200.10.6] Log effect, file: events/assign.txt line: 65. SHLAB S 4 labor 0 0 634 4 districts 2 3 2 3 3 3 3 3 jobs 400 400 750 150 500
+[11:22:32][effect_impl.cpp:22746]: [2200.10.6] Log effect, file: events/assign.txt line: 66. SHLAB S 4 building
+[11:22:32][effect_impl.cpp:22746]: [2200.10.6] Log effect, file: events/assign.txt line: 44. SHLAB S 5 finances 50.43264 752.4773 70.18691 530.32405 13.02486 508.04005 20.35638 278.9704 14.12528 160.44969
+[11:22:32][effect_impl.cpp:22746]: [2200.10.6] Log effect, file: events/assign.txt line: 65. SHLAB S 5 labor 0 0 1316 6 districts 1 5 2 4 5 2 3 5 jobs 200 400 1000 150 350
+[11:22:32][effect_impl.cpp:22746]: [2200.10.6] Log effect, file: events/assign.txt line: 66. SHLAB S 5 building
+[11:22:32][effect_impl.cpp:22746]: [2200.10.6] Log effect, file: events/assign.txt line: 69. SHLAB S end
+[11:22:34][effect_impl.cpp:22746]: [2200.10.21] Log effect, file: events/assign.txt line: 44. SHLAB S 1 finances 25.736 413.624 78.14653 1729.13528 41.89 1078.957 28.127 753.674 9.26086 255.07734
+[11:22:34][effect_impl.cpp:22746]: [2200.10.21] Log effect, file: events/assign.txt line: 65. SHLAB S 1 labor 0 0 -582 8 districts 2 4 2 8 3 4 3 8 jobs 400 400 600 150 350
+[11:22:34][effect_impl.cpp:22746]: [2200.10.21] Log effect, file: events/assign.txt line: 66. SHLAB S 1 building
+[11:22:34][effect_impl.cpp:22746]: [2200.10.21] Log effect, file: events/assign.txt line: 44. SHLAB S 2 finances 27.04757 643.33636 76.51966 587.111 39.84813 559.92797 11.86012 206.651 13.8443 157.28095
+[11:22:34][effect_impl.cpp:22746]: [2200.10.21] Log effect, file: events/assign.txt line: 65. SHLAB S 2 labor 0 0 1646 6 districts 2 4 2 4 3 4 3 5 jobs 400 400 600 150 350
+[11:22:34][effect_impl.cpp:22746]: [2200.10.21] Log effect, file: events/assign.txt line: 66. SHLAB S 2 building
+[11:22:34][effect_impl.cpp:22746]: [2200.10.21] Log effect, file: events/assign.txt line: 44. SHLAB S 3 finances 28.95638 624.62509 113.58625 935.26759 77.61915 900.19533 15.4165 239.07419 13.4466 143.7084
+[11:22:34][effect_impl.cpp:22746]: [2200.10.21] Log effect, file: events/assign.txt line: 65. SHLAB S 3 labor 0 0 121 5 districts 2 4 3 3 4 3 3 4 jobs 400 600 800 150 350
+[11:22:34][effect_impl.cpp:22746]: [2200.10.21] Log effect, file: events/assign.txt line: 66. SHLAB S 3 building
+[11:22:34][effect_impl.cpp:22746]: [2200.10.21] Log effect, file: events/assign.txt line: 44. SHLAB S 4 finances 20.26416 482.3152 76.99046 479.55254 26.76195 442.18909 20.70895 286.26322 5.55292 249.96069
+[11:22:34][effect_impl.cpp:22746]: [2200.10.21] Log effect, file: events/assign.txt line: 65. SHLAB S 4 labor 0 0 634 4 districts 2 3 2 3 3 3 3 3 jobs 400 400 750 150 500
+[11:22:34][effect_impl.cpp:22746]: [2200.10.21] Log effect, file: events/assign.txt line: 66. SHLAB S 4 building
+[11:22:34][effect_impl.cpp:22746]: [2200.10.21] Log effect, file: events/assign.txt line: 44. SHLAB S 5 finances 50.43264 752.4773 70.18691 530.32405 13.02486 508.04005 20.35638 278.9704 14.12528 160.44969
+[11:22:34][effect_impl.cpp:22746]: [2200.10.21] Log effect, file: events/assign.txt line: 65. SHLAB S 5 labor 0 0 1316 6 districts 1 5 2 4 5 2 3 5 jobs 200 400 1000 150 350
+[11:22:34][effect_impl.cpp:22746]: [2200.10.21] Log effect, file: events/assign.txt line: 66. SHLAB S 5 building
+[11:22:34][effect_impl.cpp:22746]: [2200.10.21] Log effect, file: events/assign.txt line: 69. SHLAB S end
+[11:22:35][effect_impl.cpp:22746]: [2200.11.6] Log effect, file: events/assign.txt line: 44. SHLAB S 1 finances 25.736 439.36 78.19083 1807.32611 41.846 1120.803 28.115 781.789 9.26086 264.3382
+[11:22:35][effect_impl.cpp:22746]: [2200.11.6] Log effect, file: events/assign.txt line: 65. SHLAB S 1 labor 0 0 -586 8 districts 2 4 2 8 3 4 3 8 jobs 400 400 600 150 350
+[11:22:35][effect_impl.cpp:22746]: [2200.11.6] Log effect, file: events/assign.txt line: 66. SHLAB S 1 building
+[11:22:35][effect_impl.cpp:22746]: [2200.11.6] Log effect, file: events/assign.txt line: 44. SHLAB S 2 finances 27.04992 670.38628 76.57058 663.68158 39.81235 599.74032 11.86247 218.51347 13.8448 171.12575
+[11:22:35][effect_impl.cpp:22746]: [2200.11.6] Log effect, file: events/assign.txt line: 65. SHLAB S 2 labor 0 0 1642 6 districts 2 4 2 4 3 4 3 5 jobs 400 400 600 150 350
+[11:22:35][effect_impl.cpp:22746]: [2200.11.6] Log effect, file: events/assign.txt line: 66. SHLAB S 2 building
+[11:22:35][effect_impl.cpp:22746]: [2200.11.6] Log effect, file: events/assign.txt line: 44. SHLAB S 3 finances 28.95587 653.58096 113.64182 1048.90941 77.57761 977.77294 15.40833 254.48252 13.44646 157.15486
+[11:22:35][effect_impl.cpp:22746]: [2200.11.6] Log effect, file: events/assign.txt line: 65. SHLAB S 3 labor 0 0 117 5 districts 2 4 3 3 4 3 3 4 jobs 400 600 800 150 350
+[11:22:35][effect_impl.cpp:22746]: [2200.11.6] Log effect, file: events/assign.txt line: 66. SHLAB S 3 building
+[11:22:35][effect_impl.cpp:22746]: [2200.11.6] Log effect, file: events/assign.txt line: 44. SHLAB S 4 finances 20.26588 502.58108 77.03917 556.59171 26.72081 468.9099 20.71183 306.97505 5.55335 255.51404
+[11:22:35][effect_impl.cpp:22746]: [2200.11.6] Log effect, file: events/assign.txt line: 65. SHLAB S 4 labor 0 0 631 4 districts 2 3 2 3 3 3 3 3 jobs 400 400 750 150 500
+[11:22:35][effect_impl.cpp:22746]: [2200.11.6] Log effect, file: events/assign.txt line: 66. SHLAB S 4 building
+[11:22:35][effect_impl.cpp:22746]: [2200.11.6] Log effect, file: events/assign.txt line: 44. SHLAB S 5 finances 50.43238 802.90968 70.23513 600.55918 12.98288 521.02293 20.34804 299.31844 14.1251 174.57479
+[11:22:35][effect_impl.cpp:22746]: [2200.11.6] Log effect, file: events/assign.txt line: 65. SHLAB S 5 labor 0 0 1312 6 districts 1 5 2 4 5 2 3 5 jobs 200 400 1000 150 350
+[11:22:35][effect_impl.cpp:22746]: [2200.11.6] Log effect, file: events/assign.txt line: 66. SHLAB S 5 building
+[11:22:35][effect_impl.cpp:22746]: [2200.11.6] Log effect, file: events/assign.txt line: 69. SHLAB S end
+[11:22:37][effect_impl.cpp:22746]: [2200.11.21] Log effect, file: events/assign.txt line: 44. SHLAB S 1 finances 25.736 439.36 78.19083 1807.32611 41.846 1120.803 28.115 781.789 9.26086 264.3382
+[11:22:37][effect_impl.cpp:22746]: [2200.11.21] Log effect, file: events/assign.txt line: 65. SHLAB S 1 labor 0 0 -586 8 districts 2 4 2 8 3 4 3 8 jobs 400 400 600 150 350
+[11:22:37][effect_impl.cpp:22746]: [2200.11.21] Log effect, file: events/assign.txt line: 66. SHLAB S 1 building
+[11:22:37][effect_impl.cpp:22746]: [2200.11.21] Log effect, file: events/assign.txt line: 44. SHLAB S 2 finances 27.04992 670.38628 76.57058 663.68158 39.81235 599.74032 11.86247 218.51347 13.8448 171.12575
+[11:22:37][effect_impl.cpp:22746]: [2200.11.21] Log effect, file: events/assign.txt line: 65. SHLAB S 2 labor 0 0 1642 6 districts 2 4 2 4 3 4 3 5 jobs 400 400 600 150 350
+[11:22:37][effect_impl.cpp:22746]: [2200.11.21] Log effect, file: events/assign.txt line: 66. SHLAB S 2 building
+[11:22:37][effect_impl.cpp:22746]: [2200.11.21] Log effect, file: events/assign.txt line: 44. SHLAB S 3 finances 28.95587 653.58096 113.64182 1048.90941 77.57761 977.77294 15.40833 254.48252 13.44646 157.15486
+[11:22:37][effect_impl.cpp:22746]: [2200.11.21] Log effect, file: events/assign.txt line: 65. SHLAB S 3 labor 0 0 117 5 districts 2 4 3 3 4 3 3 4 jobs 400 600 800 150 350
+[11:22:37][effect_impl.cpp:22746]: [2200.11.21] Log effect, file: events/assign.txt line: 66. SHLAB S 3 building
+[11:22:37][effect_impl.cpp:22746]: [2200.11.21] Log effect, file: events/assign.txt line: 44. SHLAB S 4 finances 20.26588 502.58108 77.03917 556.59171 26.72081 468.9099 20.71183 306.97505 5.55335 175.51404
+[11:22:37][effect_impl.cpp:22746]: [2200.11.21] Log effect, file: events/assign.txt line: 65. SHLAB S 4 labor 0 0 631 4 districts 2 3 2 3 3 3 3 3 jobs 400 400 750 150 500
+[11:22:37][effect_impl.cpp:22746]: [2200.11.21] Log effect, file: events/assign.txt line: 66. SHLAB S 4 building
+[11:22:37][effect_impl.cpp:22746]: [2200.11.21] Log effect, file: events/assign.txt line: 44. SHLAB S 5 finances 50.43238 802.90968 70.23513 600.55918 12.98288 521.02293 20.34804 299.31844 14.1251 174.57479
+[11:22:37][effect_impl.cpp:22746]: [2200.11.21] Log effect, file: events/assign.txt line: 65. SHLAB S 5 labor 0 0 1312 6 districts 1 5 2 4 5 2 3 5 jobs 200 400 1000 150 350
+[11:22:37][effect_impl.cpp:22746]: [2200.11.21] Log effect, file: events/assign.txt line: 66. SHLAB S 5 building
+[11:22:37][effect_impl.cpp:22746]: [2200.11.21] Log effect, file: events/assign.txt line: 69. SHLAB S end
+[11:22:38][effect_impl.cpp:22746]: [2200.12.6] Log effect, file: events/assign.txt line: 44. SHLAB S 1 finances 25.736 465.096 77.43223 1884.75834 41.802 1162.605 28.103 809.892 8.95006 185.28826
+[11:22:38][effect_impl.cpp:22746]: [2200.12.6] Log effect, file: events/assign.txt line: 65. SHLAB S 1 labor 0 0 -591 8 districts 2 4 2 8 3 4 3 8 jobs 400 400 600 150 350
+[11:22:38][effect_impl.cpp:22746]: [2200.12.6] Log effect, file: events/assign.txt line: 66. SHLAB S 1 building
+[11:22:38][effect_impl.cpp:22746]: [2200.12.6] Log effect, file: events/assign.txt line: 44. SHLAB S 2 finances 27.05293 697.43921 76.63236 740.31394 39.76778 639.5081 11.86449 230.37796 13.84545 184.9712
+[11:22:38][effect_impl.cpp:22746]: [2200.12.6] Log effect, file: events/assign.txt line: 65. SHLAB S 2 labor 0 0 1639 6 districts 2 4 2 4 3 4 3 5 jobs 400 400 600 150 350
+[11:22:38][effect_impl.cpp:22746]: [2200.12.6] Log effect, file: events/assign.txt line: 66. SHLAB S 2 building
+[11:22:38][effect_impl.cpp:22746]: [2200.12.6] Log effect, file: events/assign.txt line: 44. SHLAB S 3 finances 28.95536 682.53632 113.69739 1162.6068 77.53608 1055.30902 15.40016 269.88268 13.44632 170.60118
+[11:22:38][effect_impl.cpp:22746]: [2200.12.6] Log effect, file: events/assign.txt line: 65. SHLAB S 3 labor 0 0 113 5 districts 2 4 3 3 4 3 3 4 jobs 400 600 800 150 350
+[11:22:38][effect_impl.cpp:22746]: [2200.12.6] Log effect, file: events/assign.txt line: 66. SHLAB S 3 building
+[11:22:38][effect_impl.cpp:22746]: [2200.12.6] Log effect, file: events/assign.txt line: 44. SHLAB S 4 finances 20.26732 522.8484 77.07798 633.66969 26.69036 495.60026 20.71528 327.69033 5.55371 181.06775
+[11:22:38][effect_impl.cpp:22746]: [2200.12.6] Log effect, file: events/assign.txt line: 65. SHLAB S 4 labor 0 0 628 4 districts 2 3 2 3 3 3 3 3 jobs 400 400 750 150 500
+[11:22:38][effect_impl.cpp:22746]: [2200.12.6] Log effect, file: events/assign.txt line: 66. SHLAB S 4 building
+[11:22:38][effect_impl.cpp:22746]: [2200.12.6] Log effect, file: events/assign.txt line: 44. SHLAB S 5 finances 50.43212 853.3418 70.28335 670.84253 12.9409 533.96383 20.3397 319.65814 14.12492 108.69971
+[11:22:38][effect_impl.cpp:22746]: [2200.12.6] Log effect, file: events/assign.txt line: 65. SHLAB S 5 labor 0 0 1307 6 districts 1 5 2 4 5 2 3 5 jobs 200 400 1000 150 350
+[11:22:38][effect_impl.cpp:22746]: [2200.12.6] Log effect, file: events/assign.txt line: 66. SHLAB S 5 building
+[11:22:38][effect_impl.cpp:22746]: [2200.12.6] Log effect, file: events/assign.txt line: 69. SHLAB S end
+[11:22:40][effect_impl.cpp:22746]: [2200.12.21] Log effect, file: events/assign.txt line: 44. SHLAB S 1 finances 25.736 465.096 77.43223 1884.75834 41.802 1162.605 28.103 809.892 8.95006 185.28826
+[11:22:40][effect_impl.cpp:22746]: [2200.12.21] Log effect, file: events/assign.txt line: 65. SHLAB S 1 labor 0 0 -591 8 districts 2 4 2 8 3 4 3 8 jobs 400 400 600 150 350
+[11:22:40][effect_impl.cpp:22746]: [2200.12.21] Log effect, file: events/assign.txt line: 66. SHLAB S 1 building
+[11:22:40][effect_impl.cpp:22746]: [2200.12.21] Log effect, file: events/assign.txt line: 44. SHLAB S 2 finances 27.05293 697.43921 76.63236 740.31394 39.76778 639.5081 11.86449 230.37796 13.84545 184.9712
+[11:22:40][effect_impl.cpp:22746]: [2200.12.21] Log effect, file: events/assign.txt line: 65. SHLAB S 2 labor 0 0 1639 6 districts 2 4 2 4 3 4 3 5 jobs 400 400 600 150 350
+[11:22:40][effect_impl.cpp:22746]: [2200.12.21] Log effect, file: events/assign.txt line: 66. SHLAB S 2 building
+[11:22:40][effect_impl.cpp:22746]: [2200.12.21] Log effect, file: events/assign.txt line: 44. SHLAB S 3 finances 28.95536 682.53632 113.69739 1162.6068 77.53608 1055.30902 15.40016 269.88268 13.44632 170.60118
+[11:22:40][effect_impl.cpp:22746]: [2200.12.21] Log effect, file: events/assign.txt line: 65. SHLAB S 3 labor 0 0 113 5 districts 2 4 3 3 4 3 3 4 jobs 400 600 800 150 350
+[11:22:40][effect_impl.cpp:22746]: [2200.12.21] Log effect, file: events/assign.txt line: 66. SHLAB S 3 building
+[11:22:40][effect_impl.cpp:22746]: [2200.12.21] Log effect, file: events/assign.txt line: 44. SHLAB S 4 finances 20.26732 522.8484 77.07798 633.66969 26.69036 495.60026 20.71528 327.69033 5.55371 181.06775
+[11:22:40][effect_impl.cpp:22746]: [2200.12.21] Log effect, file: events/assign.txt line: 65. SHLAB S 4 labor 0 0 628 4 districts 2 3 2 3 3 3 3 3 jobs 400 400 750 150 500
+[11:22:40][effect_impl.cpp:22746]: [2200.12.21] Log effect, file: events/assign.txt line: 66. SHLAB S 4 building
+[11:22:40][effect_impl.cpp:22746]: [2200.12.21] Log effect, file: events/assign.txt line: 44. SHLAB S 5 finances 50.43212 853.3418 70.28335 670.84253 12.9409 533.96383 20.3397 319.65814 14.12492 108.69971
+[11:22:40][effect_impl.cpp:22746]: [2200.12.21] Log effect, file: events/assign.txt line: 65. SHLAB S 5 labor 0 0 1307 6 districts 1 5 2 4 5 2 3 5 jobs 200 400 1000 150 350
+[11:22:40][effect_impl.cpp:22746]: [2200.12.21] Log effect, file: events/assign.txt line: 66. SHLAB S 5 building
+[11:22:40][effect_impl.cpp:22746]: [2200.12.21] Log effect, file: events/assign.txt line: 69. SHLAB S end
+[11:22:41][effect_impl.cpp:22746]: [2201.1.6] Log effect, file: events/assign.txt line: 44. SHLAB S 1 finances 25.736 490.832 80.9876 1965.74594 41.747 1204.352 28.088 837.98 8.95006 194.23832
+[11:22:41][effect_impl.cpp:22746]: [2201.1.6] Log effect, file: events/assign.txt line: 45. SHLAB S 1 home
+[11:22:41][effect_impl.cpp:22746]: [2201.1.6] Log effect, file: events/assign.txt line: 46. SHLAB S 1 local
+[11:22:41][effect_impl.cpp:22746]: [2201.1.6] Log effect, file: events/assign.txt line: 65. SHLAB S 1 labor 0 0 -595 8 districts 2 4 2 8 3 4 3 8 jobs 400 400 600 150 350
+[11:22:41][effect_impl.cpp:22746]: [2201.1.6] Log effect, file: events/assign.txt line: 66. SHLAB S 1 building
+[11:22:41][effect_impl.cpp:22746]: [2201.1.6] Log effect, file: events/assign.txt line: 44. SHLAB S 2 finances 27.05561 724.49482 76.68387 816.99781 39.7326 679.2407 11.86718 242.24514 13.84602 118.81722
+[11:22:41][effect_impl.cpp:22746]: [2201.1.6] Log effect, file: events/assign.txt line: 45. SHLAB S 2 home
+[11:22:41][effect_impl.cpp:22746]: [2201.1.6] Log effect, file: events/assign.txt line: 46. SHLAB S 2 local
+[11:22:41][effect_impl.cpp:22746]: [2201.1.6] Log effect, file: events/assign.txt line: 65. SHLAB S 2 labor 0 0 1637 6 districts 2 4 2 4 3 4 3 5 jobs 400 400 600 150 350
+[11:22:41][effect_impl.cpp:22746]: [2201.1.6] Log effect, file: events/assign.txt line: 66. SHLAB S 2 building
+[11:22:41][effect_impl.cpp:22746]: [2201.1.6] Log effect, file: events/assign.txt line: 44. SHLAB S 3 finances 28.95484 711.49116 113.75295 1276.35975 77.49454 1132.80356 15.39198 285.27466 13.44617 184.04735
+[11:22:41][effect_impl.cpp:22746]: [2201.1.6] Log effect, file: events/assign.txt line: 45. SHLAB S 3 home
+[11:22:41][effect_impl.cpp:22746]: [2201.1.6] Log effect, file: events/assign.txt line: 46. SHLAB S 3 local
+[11:22:41][effect_impl.cpp:22746]: [2201.1.6] Log effect, file: events/assign.txt line: 65. SHLAB S 3 labor 0 0 108 5 districts 2 4 3 3 4 3 3 4 jobs 400 600 800 150 350
+[11:22:41][effect_impl.cpp:22746]: [2201.1.6] Log effect, file: events/assign.txt line: 66. SHLAB S 3 building
+[11:22:41][effect_impl.cpp:22746]: [2201.1.6] Log effect, file: events/assign.txt line: 44. SHLAB S 4 finances 20.26934 543.11774 77.12748 710.79717 26.65003 522.25029 20.71864 348.40897 5.55421 186.62196
+[11:22:41][effect_impl.cpp:22746]: [2201.1.6] Log effect, file: events/assign.txt line: 45. SHLAB S 4 home
+[11:22:41][effect_impl.cpp:22746]: [2201.1.6] Log effect, file: events/assign.txt line: 46. SHLAB S 4 local
+[11:22:41][effect_impl.cpp:22746]: [2201.1.6] Log effect, file: events/assign.txt line: 65. SHLAB S 4 labor 0 0 625 4 districts 2 3 2 3 3 3 3 3 jobs 400 400 750 150 500
+[11:22:41][effect_impl.cpp:22746]: [2201.1.6] Log effect, file: events/assign.txt line: 66. SHLAB S 4 building
+[11:22:41][effect_impl.cpp:22746]: [2201.1.6] Log effect, file: events/assign.txt line: 44. SHLAB S 5 finances 50.43185 903.77365 70.33155 741.17408 12.89892 546.86275 20.33136 339.9895 14.12474 122.82445
+[11:22:41][effect_impl.cpp:22746]: [2201.1.6] Log effect, file: events/assign.txt line: 45. SHLAB S 5 home
+[11:22:41][effect_impl.cpp:22746]: [2201.1.6] Log effect, file: events/assign.txt line: 46. SHLAB S 5 local
+[11:22:41][effect_impl.cpp:22746]: [2201.1.6] Log effect, file: events/assign.txt line: 65. SHLAB S 5 labor 0 0 1303 6 districts 1 5 2 4 5 2 3 5 jobs 200 400 1000 150 350
+[11:22:41][effect_impl.cpp:22746]: [2201.1.6] Log effect, file: events/assign.txt line: 66. SHLAB S 5 building
+[11:22:41][effect_impl.cpp:22746]: [2201.1.6] Log effect, file: events/assign.txt line: 69. SHLAB S end
+[11:22:43][effect_impl.cpp:22746]: [2201.1.21] Log effect, file: events/assign.txt line: 44. SHLAB S 1 finances 25.736 490.832 80.9876 1965.74594 41.747 1204.352 28.088 837.98 8.95006 194.23832
+[11:22:43][effect_impl.cpp:22746]: [2201.1.21] Log effect, file: events/assign.txt line: 45. SHLAB S 1 home
+[11:22:43][effect_impl.cpp:22746]: [2201.1.21] Log effect, file: events/assign.txt line: 46. SHLAB S 1 local
+[11:22:43][effect_impl.cpp:22746]: [2201.1.21] Log effect, file: events/assign.txt line: 65. SHLAB S 1 labor 0 0 -595 8 districts 2 4 2 8 3 4 3 8 jobs 400 400 600 150 350
+[11:22:43][effect_impl.cpp:22746]: [2201.1.21] Log effect, file: events/assign.txt line: 66. SHLAB S 1 building
+[11:22:43][effect_impl.cpp:22746]: [2201.1.21] Log effect, file: events/assign.txt line: 44. SHLAB S 2 finances 27.05561 724.49482 76.68387 816.99781 39.7326 679.2407 11.86718 242.24514 13.84602 118.81722
+[11:22:43][effect_impl.cpp:22746]: [2201.1.21] Log effect, file: events/assign.txt line: 45. SHLAB S 2 home
+[11:22:43][effect_impl.cpp:22746]: [2201.1.21] Log effect, file: events/assign.txt line: 46. SHLAB S 2 local
+[11:22:43][effect_impl.cpp:22746]: [2201.1.21] Log effect, file: events/assign.txt line: 65. SHLAB S 2 labor 0 0 1637 6 districts 2 4 2 4 3 4 3 5 jobs 400 400 600 150 350
+[11:22:43][effect_impl.cpp:22746]: [2201.1.21] Log effect, file: events/assign.txt line: 66. SHLAB S 2 building
+[11:22:43][effect_impl.cpp:22746]: [2201.1.21] Log effect, file: events/assign.txt line: 44. SHLAB S 3 finances 28.95484 711.49116 113.75295 1276.35975 77.49454 1132.80356 15.39198 285.27466 13.44617 184.04735
+[11:22:43][effect_impl.cpp:22746]: [2201.1.21] Log effect, file: events/assign.txt line: 45. SHLAB S 3 home
+[11:22:43][effect_impl.cpp:22746]: [2201.1.21] Log effect, file: events/assign.txt line: 46. SHLAB S 3 local
+[11:22:43][effect_impl.cpp:22746]: [2201.1.21] Log effect, file: events/assign.txt line: 65. SHLAB S 3 labor 0 0 108 5 districts 2 4 3 3 4 3 3 4 jobs 400 600 800 150 350
+[11:22:43][effect_impl.cpp:22746]: [2201.1.21] Log effect, file: events/assign.txt line: 66. SHLAB S 3 building
+[11:22:43][effect_impl.cpp:22746]: [2201.1.21] Log effect, file: events/assign.txt line: 44. SHLAB S 4 finances 20.26934 543.11774 77.12748 710.79717 26.65003 522.25029 20.71864 348.40897 5.55421 186.62196
+[11:22:43][effect_impl.cpp:22746]: [2201.1.21] Log effect, file: events/assign.txt line: 45. SHLAB S 4 home
+[11:22:43][effect_impl.cpp:22746]: [2201.1.21] Log effect, file: events/assign.txt line: 46. SHLAB S 4 local
+[11:22:43][effect_impl.cpp:22746]: [2201.1.21] Log effect, file: events/assign.txt line: 65. SHLAB S 4 labor 0 0 625 4 districts 2 3 2 3 3 3 3 3 jobs 400 400 750 150 500
+[11:22:43][effect_impl.cpp:22746]: [2201.1.21] Log effect, file: events/assign.txt line: 66. SHLAB S 4 building
+[11:22:43][effect_impl.cpp:22746]: [2201.1.21] Log effect, file: events/assign.txt line: 44. SHLAB S 5 finances 50.43185 903.77365 70.33155 741.17408 12.89892 546.86275 20.33136 339.9895 14.12474 122.82445
+[11:22:43][effect_impl.cpp:22746]: [2201.1.21] Log effect, file: events/assign.txt line: 45. SHLAB S 5 home
+[11:22:43][effect_impl.cpp:22746]: [2201.1.21] Log effect, file: events/assign.txt line: 46. SHLAB S 5 local
+[11:22:43][effect_impl.cpp:22746]: [2201.1.21] Log effect, file: events/assign.txt line: 65. SHLAB S 5 labor 0 0 1303 6 districts 1 5 2 4 5 2 3 5 jobs 200 400 1000 150 350
+[11:22:43][effect_impl.cpp:22746]: [2201.1.21] Log effect, file: events/assign.txt line: 66. SHLAB S 5 building
+[11:22:43][effect_impl.cpp:22746]: [2201.1.21] Log effect, file: events/assign.txt line: 69. SHLAB S end
+[11:22:44][effect_impl.cpp:22746]: [2201.2.6] Log effect, file: events/assign.txt line: 44. SHLAB S 1 finances 25.736 516.568 80.229 2045.97494 41.703 1246.055 28.076 866.056 8.63926 114.87758
+[11:22:44][effect_impl.cpp:22746]: [2201.2.6] Log effect, file: events/assign.txt line: 45. SHLAB S 1 home
+[11:22:44][effect_impl.cpp:22746]: [2201.2.6] Log effect, file: events/assign.txt line: 46. SHLAB S 1 local
+[11:22:44][effect_impl.cpp:22746]: [2201.2.6] Log effect, file: events/assign.txt line: 65. SHLAB S 1 labor 0 300 100 8 districts 2 4 2 8 3 4 3 8 jobs 400 400 600 150 350
+[11:22:44][effect_impl.cpp:22746]: [2201.2.6] Log effect, file: events/assign.txt line: 44. SHLAB S 2 finances 27.05796 751.55278 76.73481 893.73262 39.69682 718.93752 11.86953 254.11467 13.84653 132.66375
+[11:22:44][effect_impl.cpp:22746]: [2201.2.6] Log effect, file: events/assign.txt line: 45. SHLAB S 2 home
+[11:22:44][effect_impl.cpp:22746]: [2201.2.6] Log effect, file: events/assign.txt line: 46. SHLAB S 2 local
+[11:22:44][effect_impl.cpp:22746]: [2201.2.6] Log effect, file: events/assign.txt line: 65. SHLAB S 2 labor 0 0 1634 6 districts 2 4 2 4 3 4 3 5 jobs 400 400 600 150 350
+[11:22:44][effect_impl.cpp:22746]: [2201.2.6] Log effect, file: events/assign.txt line: 66. SHLAB S 2 building
+[11:22:44][effect_impl.cpp:22746]: [2201.2.6] Log effect, file: events/assign.txt line: 44. SHLAB S 3 finances 28.95433 740.44549 113.82026 1390.18001 77.443 1210.24656 15.38131 300.65597 13.44603 197.49338
+[11:22:44][effect_impl.cpp:22746]: [2201.2.6] Log effect, file: events/assign.txt line: 45. SHLAB S 3 home
+[11:22:44][effect_impl.cpp:22746]: [2201.2.6] Log effect, file: events/assign.txt line: 46. SHLAB S 3 local
+[11:22:44][effect_impl.cpp:22746]: [2201.2.6] Log effect, file: events/assign.txt line: 65. SHLAB S 3 labor 0 0 104 5 districts 2 4 3 3 4 3 3 4 jobs 400 600 800 150 350
+[11:22:44][effect_impl.cpp:22746]: [2201.2.6] Log effect, file: events/assign.txt line: 66. SHLAB S 3 building
+[11:22:44][effect_impl.cpp:22746]: [2201.2.6] Log effect, file: events/assign.txt line: 44. SHLAB S 4 finances 23.27078 566.38852 75.62029 786.41746 26.61958 548.86987 20.72209 369.13106 5.55457 192.17653
+[11:22:44][effect_impl.cpp:22746]: [2201.2.6] Log effect, file: events/assign.txt line: 45. SHLAB S 4 home
+[11:22:44][effect_impl.cpp:22746]: [2201.2.6] Log effect, file: events/assign.txt line: 46. SHLAB S 4 local
+[11:22:44][effect_impl.cpp:22746]: [2201.2.6] Log effect, file: events/assign.txt line: 65. SHLAB S 4 labor 0 0 622 4 districts 2 3 2 3 3 3 3 3 jobs 400 400 750 150 500
+[11:22:44][effect_impl.cpp:22746]: [2201.2.6] Log effect, file: events/assign.txt line: 66. SHLAB S 4 building
+[11:22:44][effect_impl.cpp:22746]: [2201.2.6] Log effect, file: events/assign.txt line: 44. SHLAB S 5 finances 53.43159 957.20524 68.59977 809.77385 12.85694 559.71969 20.32302 360.31252 14.12456 136.94901
+[11:22:44][effect_impl.cpp:22746]: [2201.2.6] Log effect, file: events/assign.txt line: 45. SHLAB S 5 home
+[11:22:44][effect_impl.cpp:22746]: [2201.2.6] Log effect, file: events/assign.txt line: 46. SHLAB S 5 local
+[11:22:44][effect_impl.cpp:22746]: [2201.2.6] Log effect, file: events/assign.txt line: 65. SHLAB S 5 labor 0 0 1298 6 districts 1 5 2 4 5 2 3 5 jobs 200 400 1000 150 350
+[11:22:44][effect_impl.cpp:22746]: [2201.2.6] Log effect, file: events/assign.txt line: 66. SHLAB S 5 building
+[11:22:44][effect_impl.cpp:22746]: [2201.2.6] Log effect, file: events/assign.txt line: 69. SHLAB S end
+[11:22:45][effect_impl.cpp:22746]: [2201.2.21] Log effect, file: events/assign.txt line: 44. SHLAB S 1 finances 25.736 516.568 80.229 2045.97494 41.703 1246.055 28.076 866.056 8.63926 114.87758
+[11:22:45][effect_impl.cpp:22746]: [2201.2.21] Log effect, file: events/assign.txt line: 45. SHLAB S 1 home
+[11:22:45][effect_impl.cpp:22746]: [2201.2.21] Log effect, file: events/assign.txt line: 46. SHLAB S 1 local
+[11:22:45][effect_impl.cpp:22746]: [2201.2.21] Log effect, file: events/assign.txt line: 65. SHLAB S 1 labor 0 0 100 8 districts 2 4 2 8 3 4 3 8 jobs 400 400 600 150 350
+[11:22:45][effect_impl.cpp:22746]: [2201.2.21] Log effect, file: events/assign.txt line: 44. SHLAB S 2 finances 27.05796 751.55278 76.73481 893.73262 39.69682 718.93752 11.86953 254.11467 13.84653 132.66375
+[11:22:45][effect_impl.cpp:22746]: [2201.2.21] Log effect, file: events/assign.txt line: 45. SHLAB S 2 home
+[11:22:45][effect_impl.cpp:22746]: [2201.2.21] Log effect, file: events/assign.txt line: 46. SHLAB S 2 local
+[11:22:45][effect_impl.cpp:22746]: [2201.2.21] Log effect, file: events/assign.txt line: 65. SHLAB S 2 labor 0 0 1634 6 districts 2 4 2 4 3 4 3 5 jobs 400 400 600 150 350
+[11:22:45][effect_impl.cpp:22746]: [2201.2.21] Log effect, file: events/assign.txt line: 66. SHLAB S 2 building
+[11:22:45][effect_impl.cpp:22746]: [2201.2.21] Log effect, file: events/assign.txt line: 44. SHLAB S 3 finances 28.95433 740.44549 113.82026 1390.18001 77.443 1210.24656 15.38131 300.65597 13.44603 197.49338
+[11:22:45][effect_impl.cpp:22746]: [2201.2.21] Log effect, file: events/assign.txt line: 45. SHLAB S 3 home
+[11:22:45][effect_impl.cpp:22746]: [2201.2.21] Log effect, file: events/assign.txt line: 46. SHLAB S 3 local
+[11:22:45][effect_impl.cpp:22746]: [2201.2.21] Log effect, file: events/assign.txt line: 65. SHLAB S 3 labor 0 0 104 5 districts 2 4 3 3 4 3 3 4 jobs 400 600 800 150 350
+[11:22:45][effect_impl.cpp:22746]: [2201.2.21] Log effect, file: events/assign.txt line: 66. SHLAB S 3 building
+[11:22:45][effect_impl.cpp:22746]: [2201.2.21] Log effect, file: events/assign.txt line: 44. SHLAB S 4 finances 23.27078 566.38852 75.62029 786.41746 26.61958 548.86987 20.72209 369.13106 5.55457 192.17653
+[11:22:45][effect_impl.cpp:22746]: [2201.2.21] Log effect, file: events/assign.txt line: 45. SHLAB S 4 home
+[11:22:45][effect_impl.cpp:22746]: [2201.2.21] Log effect, file: events/assign.txt line: 46. SHLAB S 4 local
+[11:22:45][effect_impl.cpp:22746]: [2201.2.21] Log effect, file: events/assign.txt line: 65. SHLAB S 4 labor 0 0 622 4 districts 2 3 2 3 3 3 3 3 jobs 400 400 750 150 500
+[11:22:45][effect_impl.cpp:22746]: [2201.2.21] Log effect, file: events/assign.txt line: 66. SHLAB S 4 building
+[11:22:45][effect_impl.cpp:22746]: [2201.2.21] Log effect, file: events/assign.txt line: 44. SHLAB S 5 finances 53.43159 957.20524 68.59977 809.77385 12.85694 559.71969 20.32302 360.31252 14.12456 136.94901
+[11:22:45][effect_impl.cpp:22746]: [2201.2.21] Log effect, file: events/assign.txt line: 45. SHLAB S 5 home
+[11:22:45][effect_impl.cpp:22746]: [2201.2.21] Log effect, file: events/assign.txt line: 46. SHLAB S 5 local
+[11:22:45][effect_impl.cpp:22746]: [2201.2.21] Log effect, file: events/assign.txt line: 65. SHLAB S 5 labor 0 0 1298 6 districts 1 5 2 4 5 2 3 5 jobs 200 400 1000 150 350
+[11:22:45][effect_impl.cpp:22746]: [2201.2.21] Log effect, file: events/assign.txt line: 66. SHLAB S 5 building
+[11:22:45][effect_impl.cpp:22746]: [2201.2.21] Log effect, file: events/assign.txt line: 69. SHLAB S end
+[11:22:47][effect_impl.cpp:22746]: [2201.3.6] Log effect, file: events/assign.txt line: 44. SHLAB S 1 finances 23.54417 540.11217 70.856 2116.83094 32.62439 1278.67939 13.78723 879.84323 8.0228 122.90038
+[11:22:47][effect_impl.cpp:22746]: [2201.3.6] Log effect, file: events/assign.txt line: 45. SHLAB S 1 home
+[11:22:47][effect_impl.cpp:22746]: [2201.3.6] Log effect, file: events/assign.txt line: 46. SHLAB S 1 local
+[11:22:47][effect_impl.cpp:22746]: [2201.3.6] Log effect, file: events/assign.txt line: 65. SHLAB S 1 labor 0 0 95 8 districts 2 4 2 8 3 4 3 8 jobs 400 400 600 150 350
+[11:22:47][effect_impl.cpp:22746]: [2201.3.6] Log effect, file: events/assign.txt line: 44. SHLAB S 2 finances 27.06064 778.61342 76.20133 969.93395 39.66165 758.59917 11.87222 265.98689 13.8471 146.51085
+[11:22:47][effect_impl.cpp:22746]: [2201.3.6] Log effect, file: events/assign.txt line: 45. SHLAB S 2 home
+[11:22:47][effect_impl.cpp:22746]: [2201.3.6] Log effect, file: events/assign.txt line: 46. SHLAB S 2 local
+[11:22:47][effect_impl.cpp:22746]: [2201.3.6] Log effect, file: events/assign.txt line: 65. SHLAB S 2 labor 0 0 1630 6 districts 2 4 2 4 3 4 3 5 jobs 400 400 600 150 350
+[11:22:47][effect_impl.cpp:22746]: [2201.3.6] Log effect, file: events/assign.txt line: 66. SHLAB S 2 building
+[11:22:47][effect_impl.cpp:22746]: [2201.3.6] Log effect, file: events/assign.txt line: 44. SHLAB S 3 finances 28.95382 769.39931 113.87583 1504.05584 77.40147 1287.64803 15.37314 316.02911 13.44588 210.93926
+[11:22:47][effect_impl.cpp:22746]: [2201.3.6] Log effect, file: events/assign.txt line: 45. SHLAB S 3 home
+[11:22:47][effect_impl.cpp:22746]: [2201.3.6] Log effect, file: events/assign.txt line: 46. SHLAB S 3 local
+[11:22:47][effect_impl.cpp:22746]: [2201.3.6] Log effect, file: events/assign.txt line: 65. SHLAB S 3 labor 0 0 100 5 districts 2 4 3 3 4 3 3 4 jobs 400 600 800 150 350
+[11:22:47][effect_impl.cpp:22746]: [2201.3.6] Log effect, file: events/assign.txt line: 66. SHLAB S 3 building
+[11:22:47][effect_impl.cpp:22746]: [2201.3.6] Log effect, file: events/assign.txt line: 44. SHLAB S 4 finances 23.27251 589.66103 75.65989 862.07735 26.58994 575.45981 20.72602 389.85708 5.555 197.73153
+[11:22:47][effect_impl.cpp:22746]: [2201.3.6] Log effect, file: events/assign.txt line: 45. SHLAB S 4 home
+[11:22:47][effect_impl.cpp:22746]: [2201.3.6] Log effect, file: events/assign.txt line: 46. SHLAB S 4 local
+[11:22:47][effect_impl.cpp:22746]: [2201.3.6] Log effect, file: events/assign.txt line: 65. SHLAB S 4 labor 0 0 619 4 districts 2 3 2 3 3 3 3 3 jobs 400 400 750 150 500
+[11:22:47][effect_impl.cpp:22746]: [2201.3.6] Log effect, file: events/assign.txt line: 66. SHLAB S 4 building
+[11:22:47][effect_impl.cpp:22746]: [2201.3.6] Log effect, file: events/assign.txt line: 44. SHLAB S 5 finances 53.43132 1010.63656 68.64798 878.42183 12.81496 572.53465 20.31468 380.6272 14.12438 151.07339
+[11:22:47][effect_impl.cpp:22746]: [2201.3.6] Log effect, file: events/assign.txt line: 45. SHLAB S 5 home
+[11:22:47][effect_impl.cpp:22746]: [2201.3.6] Log effect, file: events/assign.txt line: 46. SHLAB S 5 local
+[11:22:47][effect_impl.cpp:22746]: [2201.3.6] Log effect, file: events/assign.txt line: 65. SHLAB S 5 labor 0 0 1294 6 districts 1 5 2 4 5 2 3 5 jobs 200 400 1000 150 350
+[11:22:47][effect_impl.cpp:22746]: [2201.3.6] Log effect, file: events/assign.txt line: 66. SHLAB S 5 building
+[11:22:47][effect_impl.cpp:22746]: [2201.3.6] Log effect, file: events/assign.txt line: 69. SHLAB S end
+[11:22:49][effect_impl.cpp:22746]: [2201.3.21] Log effect, file: events/assign.txt line: 44. SHLAB S 1 finances 23.54417 540.11217 70.856 2116.83094 32.62439 1278.67939 13.78723 879.84323 8.0228 122.90038
+[11:22:49][effect_impl.cpp:22746]: [2201.3.21] Log effect, file: events/assign.txt line: 45. SHLAB S 1 home
+[11:22:49][effect_impl.cpp:22746]: [2201.3.21] Log effect, file: events/assign.txt line: 46. SHLAB S 1 local
+[11:22:49][effect_impl.cpp:22746]: [2201.3.21] Log effect, file: events/assign.txt line: 65. SHLAB S 1 labor 0 0 95 8 districts 2 4 2 8 3 4 3 8 jobs 400 400 600 150 350
+[11:22:49][effect_impl.cpp:22746]: [2201.3.21] Log effect, file: events/assign.txt line: 44. SHLAB S 2 finances 27.06064 778.61342 76.20133 969.93395 39.66165 758.59917 11.87222 265.98689 13.8471 146.51085
+[11:22:49][effect_impl.cpp:22746]: [2201.3.21] Log effect, file: events/assign.txt line: 45. SHLAB S 2 home
+[11:22:49][effect_impl.cpp:22746]: [2201.3.21] Log effect, file: events/assign.txt line: 46. SHLAB S 2 local
+[11:22:49][effect_impl.cpp:22746]: [2201.3.21] Log effect, file: events/assign.txt line: 65. SHLAB S 2 labor 0 0 1630 6 districts 2 4 2 4 3 4 3 5 jobs 400 400 600 150 350
+[11:22:49][effect_impl.cpp:22746]: [2201.3.21] Log effect, file: events/assign.txt line: 66. SHLAB S 2 building
+[11:22:49][effect_impl.cpp:22746]: [2201.3.21] Log effect, file: events/assign.txt line: 44. SHLAB S 3 finances 28.95382 769.39931 113.87583 1504.05584 77.40147 1287.64803 15.37314 316.02911 13.44588 210.93926
+[11:22:49][effect_impl.cpp:22746]: [2201.3.21] Log effect, file: events/assign.txt line: 45. SHLAB S 3 home
+[11:22:49][effect_impl.cpp:22746]: [2201.3.21] Log effect, file: events/assign.txt line: 46. SHLAB S 3 local
+[11:22:49][effect_impl.cpp:22746]: [2201.3.21] Log effect, file: events/assign.txt line: 65. SHLAB S 3 labor 0 0 100 5 districts 2 4 3 3 4 3 3 4 jobs 400 600 800 150 350
+[11:22:49][effect_impl.cpp:22746]: [2201.3.21] Log effect, file: events/assign.txt line: 66. SHLAB S 3 building
+[11:22:49][effect_impl.cpp:22746]: [2201.3.21] Log effect, file: events/assign.txt line: 44. SHLAB S 4 finances 23.27251 589.66103 75.65989 862.07735 26.58994 575.45981 20.72602 389.85708 5.555 197.73153
+[11:22:49][effect_impl.cpp:22746]: [2201.3.21] Log effect, file: events/assign.txt line: 45. SHLAB S 4 home
+[11:22:49][effect_impl.cpp:22746]: [2201.3.21] Log effect, file: events/assign.txt line: 46. SHLAB S 4 local
+[11:22:49][effect_impl.cpp:22746]: [2201.3.21] Log effect, file: events/assign.txt line: 65. SHLAB S 4 labor 0 0 619 4 districts 2 3 2 3 3 3 3 3 jobs 400 400 750 150 500
+[11:22:49][effect_impl.cpp:22746]: [2201.3.21] Log effect, file: events/assign.txt line: 66. SHLAB S 4 building
+[11:22:49][effect_impl.cpp:22746]: [2201.3.21] Log effect, file: events/assign.txt line: 44. SHLAB S 5 finances 53.43132 1010.63656 68.64798 878.42183 12.81496 572.53465 20.31468 380.6272 14.12438 151.07339
+[11:22:49][effect_impl.cpp:22746]: [2201.3.21] Log effect, file: events/assign.txt line: 45. SHLAB S 5 home
+[11:22:49][effect_impl.cpp:22746]: [2201.3.21] Log effect, file: events/assign.txt line: 46. SHLAB S 5 local
+[11:22:49][effect_impl.cpp:22746]: [2201.3.21] Log effect, file: events/assign.txt line: 65. SHLAB S 5 labor 0 0 1294 6 districts 1 5 2 4 5 2 3 5 jobs 200 400 1000 150 350
+[11:22:49][effect_impl.cpp:22746]: [2201.3.21] Log effect, file: events/assign.txt line: 66. SHLAB S 5 building
+[11:22:49][effect_impl.cpp:22746]: [2201.3.21] Log effect, file: events/assign.txt line: 69. SHLAB S end
+[11:22:50][effect_impl.cpp:22746]: [2201.4.6] Log effect, file: events/assign.txt line: 44. SHLAB S 1 finances 23.5469 563.65907 70.11976 2186.9507 32.57553 1311.25492 13.77881 893.62204 7.71277 130.61315
+[11:22:50][effect_impl.cpp:22746]: [2201.4.6] Log effect, file: events/assign.txt line: 45. SHLAB S 1 home
+[11:22:50][effect_impl.cpp:22746]: [2201.4.6] Log effect, file: events/assign.txt line: 46. SHLAB S 1 local
+[11:22:50][effect_impl.cpp:22746]: [2201.4.6] Log effect, file: events/assign.txt line: 65. SHLAB S 1 labor 0 0 89 8 districts 2 4 2 8 3 4 3 8 jobs 400 400 600 150 350
+[11:22:50][effect_impl.cpp:22746]: [2201.4.6] Log effect, file: events/assign.txt line: 44. SHLAB S 2 finances 27.06365 805.67707 76.26315 1046.1971 39.61707 798.21624 11.87424 277.86113 13.84775 160.3586
+[11:22:50][effect_impl.cpp:22746]: [2201.4.6] Log effect, file: events/assign.txt line: 45. SHLAB S 2 home
+[11:22:50][effect_impl.cpp:22746]: [2201.4.6] Log effect, file: events/assign.txt line: 46. SHLAB S 2 local
+[11:22:50][effect_impl.cpp:22746]: [2201.4.6] Log effect, file: events/assign.txt line: 65. SHLAB S 2 labor 0 0 1627 6 districts 2 4 2 4 3 4 3 5 jobs 400 400 600 150 350
+[11:22:50][effect_impl.cpp:22746]: [2201.4.6] Log effect, file: events/assign.txt line: 66. SHLAB S 2 building
+[11:22:50][effect_impl.cpp:22746]: [2201.4.6] Log effect, file: events/assign.txt line: 44. SHLAB S 3 finances 28.95356 798.35287 113.93214 1617.98798 77.3607 1365.00873 15.3653 331.39441 13.44581 224.38507
+[11:22:50][effect_impl.cpp:22746]: [2201.4.6] Log effect, file: events/assign.txt line: 45. SHLAB S 3 home
+[11:22:50][effect_impl.cpp:22746]: [2201.4.6] Log effect, file: events/assign.txt line: 46. SHLAB S 3 local
+[11:22:50][effect_impl.cpp:22746]: [2201.4.6] Log effect, file: events/assign.txt line: 65. SHLAB S 3 labor 0 0 96 5 districts 2 4 3 3 4 3 3 4 jobs 400 600 800 150 350
+[11:22:50][effect_impl.cpp:22746]: [2201.4.6] Log effect, file: events/assign.txt line: 66. SHLAB S 3 building
+[11:22:50][effect_impl.cpp:22746]: [2201.4.6] Log effect, file: events/assign.txt line: 44. SHLAB S 4 finances 23.27424 612.93527 75.70864 937.78599 26.5488 602.00861 20.7289 410.58598 5.55544 203.28697
+[11:22:50][effect_impl.cpp:22746]: [2201.4.6] Log effect, file: events/assign.txt line: 45. SHLAB S 4 home
+[11:22:50][effect_impl.cpp:22746]: [2201.4.6] Log effect, file: events/assign.txt line: 46. SHLAB S 4 local
+[11:22:50][effect_impl.cpp:22746]: [2201.4.6] Log effect, file: events/assign.txt line: 65. SHLAB S 4 labor 0 0 615 4 districts 2 3 2 3 3 3 3 3 jobs 400 400 750 150 500
+[11:22:50][effect_impl.cpp:22746]: [2201.4.6] Log effect, file: events/assign.txt line: 66. SHLAB S 4 building
+[11:22:50][effect_impl.cpp:22746]: [2201.4.6] Log effect, file: events/assign.txt line: 44. SHLAB S 5 finances 53.43119 1064.06775 68.69674 947.11857 12.77397 585.30862 20.30676 400.93396 14.12429 165.19768
+[11:22:50][effect_impl.cpp:22746]: [2201.4.6] Log effect, file: events/assign.txt line: 45. SHLAB S 5 home
+[11:22:50][effect_impl.cpp:22746]: [2201.4.6] Log effect, file: events/assign.txt line: 46. SHLAB S 5 local
+[11:22:50][effect_impl.cpp:22746]: [2201.4.6] Log effect, file: events/assign.txt line: 65. SHLAB S 5 labor 0 0 1290 6 districts 1 5 2 4 5 2 3 5 jobs 200 400 1000 150 350
+[11:22:50][effect_impl.cpp:22746]: [2201.4.6] Log effect, file: events/assign.txt line: 66. SHLAB S 5 building
+[11:22:50][effect_impl.cpp:22746]: [2201.4.6] Log effect, file: events/assign.txt line: 69. SHLAB S end
+[11:22:51][effect_impl.cpp:22746]: [2201.4.21] Log effect, file: events/assign.txt line: 44. SHLAB S 1 finances 23.5469 563.65907 70.11976 2186.9507 32.57553 1311.25492 13.77881 893.62204 7.71277 130.61315
+[11:22:51][effect_impl.cpp:22746]: [2201.4.21] Log effect, file: events/assign.txt line: 45. SHLAB S 1 home
+[11:22:51][effect_impl.cpp:22746]: [2201.4.21] Log effect, file: events/assign.txt line: 46. SHLAB S 1 local
+[11:22:51][effect_impl.cpp:22746]: [2201.4.21] Log effect, file: events/assign.txt line: 65. SHLAB S 1 labor 0 0 89 8 districts 2 4 2 8 3 4 3 8 jobs 400 400 600 150 350
+[11:22:51][effect_impl.cpp:22746]: [2201.4.21] Log effect, file: events/assign.txt line: 44. SHLAB S 2 finances 27.06365 805.67707 76.26315 1046.1971 39.61707 798.21624 11.87424 277.86113 13.84775 160.3586
+[11:22:51][effect_impl.cpp:22746]: [2201.4.21] Log effect, file: events/assign.txt line: 45. SHLAB S 2 home
+[11:22:51][effect_impl.cpp:22746]: [2201.4.21] Log effect, file: events/assign.txt line: 46. SHLAB S 2 local
+[11:22:51][effect_impl.cpp:22746]: [2201.4.21] Log effect, file: events/assign.txt line: 65. SHLAB S 2 labor 0 0 1627 6 districts 2 4 2 4 3 4 3 5 jobs 400 400 600 150 350
+[11:22:51][effect_impl.cpp:22746]: [2201.4.21] Log effect, file: events/assign.txt line: 66. SHLAB S 2 building
+[11:22:51][effect_impl.cpp:22746]: [2201.4.21] Log effect, file: events/assign.txt line: 44. SHLAB S 3 finances 28.95356 798.35287 113.93214 1617.98798 77.3607 1365.00873 15.3653 331.39441 13.44581 224.38507
+[11:22:51][effect_impl.cpp:22746]: [2201.4.21] Log effect, file: events/assign.txt line: 45. SHLAB S 3 home
+[11:22:51][effect_impl.cpp:22746]: [2201.4.21] Log effect, file: events/assign.txt line: 46. SHLAB S 3 local
+[11:22:51][effect_impl.cpp:22746]: [2201.4.21] Log effect, file: events/assign.txt line: 65. SHLAB S 3 labor 0 0 96 5 districts 2 4 3 3 4 3 3 4 jobs 400 600 800 150 350
+[11:22:51][effect_impl.cpp:22746]: [2201.4.21] Log effect, file: events/assign.txt line: 66. SHLAB S 3 building
+[11:22:51][effect_impl.cpp:22746]: [2201.4.21] Log effect, file: events/assign.txt line: 44. SHLAB S 4 finances 23.27424 612.93527 75.70864 937.78599 26.5488 602.00861 20.7289 410.58598 5.55544 203.28697
+[11:22:51][effect_impl.cpp:22746]: [2201.4.21] Log effect, file: events/assign.txt line: 45. SHLAB S 4 home
+[11:22:51][effect_impl.cpp:22746]: [2201.4.21] Log effect, file: events/assign.txt line: 46. SHLAB S 4 local
+[11:22:51][effect_impl.cpp:22746]: [2201.4.21] Log effect, file: events/assign.txt line: 65. SHLAB S 4 labor 0 0 615 4 districts 2 3 2 3 3 3 3 3 jobs 400 400 750 150 500
+[11:22:51][effect_impl.cpp:22746]: [2201.4.21] Log effect, file: events/assign.txt line: 66. SHLAB S 4 building
+[11:22:51][effect_impl.cpp:22746]: [2201.4.21] Log effect, file: events/assign.txt line: 44. SHLAB S 5 finances 53.43119 1064.06775 68.69674 947.11857 12.77397 585.30862 20.30676 400.93396 14.12429 165.19768
+[11:22:51][effect_impl.cpp:22746]: [2201.4.21] Log effect, file: events/assign.txt line: 45. SHLAB S 5 home
+[11:22:51][effect_impl.cpp:22746]: [2201.4.21] Log effect, file: events/assign.txt line: 46. SHLAB S 5 local
+[11:22:51][effect_impl.cpp:22746]: [2201.4.21] Log effect, file: events/assign.txt line: 65. SHLAB S 5 labor 0 0 1290 6 districts 1 5 2 4 5 2 3 5 jobs 200 400 1000 150 350
+[11:22:51][effect_impl.cpp:22746]: [2201.4.21] Log effect, file: events/assign.txt line: 66. SHLAB S 5 building
+[11:22:51][effect_impl.cpp:22746]: [2201.4.21] Log effect, file: events/assign.txt line: 69. SHLAB S end
+[11:22:53][effect_impl.cpp:22746]: [2201.5.6] Log effect, file: events/assign.txt line: 44. SHLAB S 1 finances 23.55012 587.20919 70.19791 2257.14861 32.51678 1343.7717 13.76804 907.39008 7.71368 48.32683
+[11:22:53][effect_impl.cpp:22746]: [2201.5.6] Log effect, file: events/assign.txt line: 45. SHLAB S 1 home
+[11:22:53][effect_impl.cpp:22746]: [2201.5.6] Log effect, file: events/assign.txt line: 46. SHLAB S 1 local
+[11:22:53][effect_impl.cpp:22746]: [2201.5.6] Log effect, file: events/assign.txt line: 65. SHLAB S 1 labor 0 0 84 8 districts 2 4 2 8 3 4 3 8 jobs 400 400 600 150 350
+[11:22:53][effect_impl.cpp:22746]: [2201.5.6] Log effect, file: events/assign.txt line: 44. SHLAB S 2 finances 27.066 832.74307 76.11911 1122.31621 39.5813 837.79754 11.8766 289.73773 13.84826 174.20686
+[11:22:53][effect_impl.cpp:22746]: [2201.5.6] Log effect, file: events/assign.txt line: 45. SHLAB S 2 home
+[11:22:53][effect_impl.cpp:22746]: [2201.5.6] Log effect, file: events/assign.txt line: 46. SHLAB S 2 local
+[11:22:53][effect_impl.cpp:22746]: [2201.5.6] Log effect, file: events/assign.txt line: 65. SHLAB S 2 labor 0 0 1625 6 districts 2 4 2 4 3 4 3 5 jobs 400 400 600 150 350
+[11:22:53][effect_impl.cpp:22746]: [2201.5.6] Log effect, file: events/assign.txt line: 66. SHLAB S 2 building
+[11:22:53][effect_impl.cpp:22746]: [2201.5.6] Log effect, file: events/assign.txt line: 44. SHLAB S 3 finances 28.9528 827.30567 112.98696 1730.97494 77.3184 1442.32713 15.3568 346.75121 13.4456 237.83067
+[11:22:53][effect_impl.cpp:22746]: [2201.5.6] Log effect, file: events/assign.txt line: 45. SHLAB S 3 home
+[11:22:53][effect_impl.cpp:22746]: [2201.5.6] Log effect, file: events/assign.txt line: 46. SHLAB S 3 local
+[11:22:53][effect_impl.cpp:22746]: [2201.5.6] Log effect, file: events/assign.txt line: 65. SHLAB S 3 labor 0 0 92 5 districts 2 4 3 3 4 3 3 4 jobs 400 600 800 150 350
+[11:22:53][effect_impl.cpp:22746]: [2201.5.6] Log effect, file: events/assign.txt line: 66. SHLAB S 3 building
+[11:22:53][effect_impl.cpp:22746]: [2201.5.6] Log effect, file: events/assign.txt line: 44. SHLAB S 4 finances 23.27596 636.21123 75.75738 1013.54337 26.50766 628.51627 20.73178 431.31776 5.55587 108.84284
+[11:22:53][effect_impl.cpp:22746]: [2201.5.6] Log effect, file: events/assign.txt line: 45. SHLAB S 4 home
+[11:22:53][effect_impl.cpp:22746]: [2201.5.6] Log effect, file: events/assign.txt line: 46. SHLAB S 4 local
+[11:22:53][effect_impl.cpp:22746]: [2201.5.6] Log effect, file: events/assign.txt line: 65. SHLAB S 4 labor 0 0 612 4 districts 2 3 2 3 3 3 3 3 jobs 400 400 750 150 500
+[11:22:53][effect_impl.cpp:22746]: [2201.5.6] Log effect, file: events/assign.txt line: 66. SHLAB S 4 building
+[11:22:53][effect_impl.cpp:22746]: [2201.5.6] Log effect, file: events/assign.txt line: 44. SHLAB S 5 finances 53.4308 1117.49855 68.74441 1015.86298 12.731 598.03962 20.298 421.23196 14.12402 179.3217
+[11:22:53][effect_impl.cpp:22746]: [2201.5.6] Log effect, file: events/assign.txt line: 45. SHLAB S 5 home
+[11:22:53][effect_impl.cpp:22746]: [2201.5.6] Log effect, file: events/assign.txt line: 46. SHLAB S 5 local
+[11:22:53][effect_impl.cpp:22746]: [2201.5.6] Log effect, file: events/assign.txt line: 65. SHLAB S 5 labor 0 0 1285 6 districts 1 5 2 4 5 2 3 5 jobs 200 400 1000 150 350
+[11:22:53][effect_impl.cpp:22746]: [2201.5.6] Log effect, file: events/assign.txt line: 66. SHLAB S 5 building
+[11:22:53][effect_impl.cpp:22746]: [2201.5.6] Log effect, file: events/assign.txt line: 69. SHLAB S end
+[11:22:55][effect_impl.cpp:22746]: [2201.5.21] Log effect, file: events/assign.txt line: 44. SHLAB S 1 finances 23.55012 587.20919 70.19791 2257.14861 32.51678 1343.7717 13.76804 907.39008 7.71368 48.32683
+[11:22:55][effect_impl.cpp:22746]: [2201.5.21] Log effect, file: events/assign.txt line: 45. SHLAB S 1 home
+[11:22:55][effect_impl.cpp:22746]: [2201.5.21] Log effect, file: events/assign.txt line: 46. SHLAB S 1 local
+[11:22:55][effect_impl.cpp:22746]: [2201.5.21] Log effect, file: events/assign.txt line: 65. SHLAB S 1 labor 0 0 84 8 districts 2 4 2 8 3 4 3 8 jobs 400 400 600 150 350
+[11:22:55][effect_impl.cpp:22746]: [2201.5.21] Log effect, file: events/assign.txt line: 44. SHLAB S 2 finances 27.066 832.74307 76.11911 1122.31621 39.5813 837.79754 11.8766 289.73773 13.84826 174.20686
+[11:22:55][effect_impl.cpp:22746]: [2201.5.21] Log effect, file: events/assign.txt line: 45. SHLAB S 2 home
+[11:22:55][effect_impl.cpp:22746]: [2201.5.21] Log effect, file: events/assign.txt line: 46. SHLAB S 2 local
+[11:22:55][effect_impl.cpp:22746]: [2201.5.21] Log effect, file: events/assign.txt line: 65. SHLAB S 2 labor 0 0 1625 6 districts 2 4 2 4 3 4 3 5 jobs 400 400 600 150 350
+[11:22:55][effect_impl.cpp:22746]: [2201.5.21] Log effect, file: events/assign.txt line: 66. SHLAB S 2 building
+[11:22:55][effect_impl.cpp:22746]: [2201.5.21] Log effect, file: events/assign.txt line: 44. SHLAB S 3 finances 28.9528 727.30567 112.98696 1730.97494 77.3184 1442.32713 15.3568 346.75121 13.4456 149.83067
+[11:22:55][effect_impl.cpp:22746]: [2201.5.21] Log effect, file: events/assign.txt line: 45. SHLAB S 3 home
+[11:22:55][effect_impl.cpp:22746]: [2201.5.21] Log effect, file: events/assign.txt line: 46. SHLAB S 3 local
+[11:22:55][effect_impl.cpp:22746]: [2201.5.21] Log effect, file: events/assign.txt line: 65. SHLAB S 3 labor 0 0 92 5 districts 2 4 3 3 4 3 3 4 jobs 400 600 800 150 350
+[11:22:55][effect_impl.cpp:22746]: [2201.5.21] Log effect, file: events/assign.txt line: 66. SHLAB S 3 building
+[11:22:55][effect_impl.cpp:22746]: [2201.5.21] Log effect, file: events/assign.txt line: 44. SHLAB S 4 finances 23.27596 636.21123 75.75738 1013.54337 26.50766 628.51627 20.73178 431.31776 5.55587 108.84284
+[11:22:55][effect_impl.cpp:22746]: [2201.5.21] Log effect, file: events/assign.txt line: 45. SHLAB S 4 home
+[11:22:55][effect_impl.cpp:22746]: [2201.5.21] Log effect, file: events/assign.txt line: 46. SHLAB S 4 local
+[11:22:55][effect_impl.cpp:22746]: [2201.5.21] Log effect, file: events/assign.txt line: 65. SHLAB S 4 labor 0 0 612 4 districts 2 3 2 3 3 3 3 3 jobs 400 400 750 150 500
+[11:22:55][effect_impl.cpp:22746]: [2201.5.21] Log effect, file: events/assign.txt line: 66. SHLAB S 4 building
+[11:22:55][effect_impl.cpp:22746]: [2201.5.21] Log effect, file: events/assign.txt line: 44. SHLAB S 5 finances 53.4308 1117.49855 68.74441 1015.86298 12.731 598.03962 20.298 421.23196 14.12402 179.3217
+[11:22:55][effect_impl.cpp:22746]: [2201.5.21] Log effect, file: events/assign.txt line: 45. SHLAB S 5 home
+[11:22:55][effect_impl.cpp:22746]: [2201.5.21] Log effect, file: events/assign.txt line: 46. SHLAB S 5 local
+[11:22:55][effect_impl.cpp:22746]: [2201.5.21] Log effect, file: events/assign.txt line: 65. SHLAB S 5 labor 0 0 1285 6 districts 1 5 2 4 5 2 3 5 jobs 200 400 1000 150 350
+[11:22:55][effect_impl.cpp:22746]: [2201.5.21] Log effect, file: events/assign.txt line: 66. SHLAB S 5 building
+[11:22:55][effect_impl.cpp:22746]: [2201.5.21] Log effect, file: events/assign.txt line: 69. SHLAB S end
+[11:22:55][effect_impl.cpp:22746]: [2201.5.24] Log effect, file: events/assign.txt line: 119. SHLAB S 3 complete district 卡扎卡
+[11:22:55][effect_impl.cpp:22746]: [2201.5.24] Log effect, file: events/assign.txt line: 120. SHLAB S 3 capital complete district
+[11:22:55][effect_impl.cpp:22746]: [2201.5.24] Log effect, file: events/assign.txt line: 121. SHLAB S 3 complete district_city
+[11:22:55][effect_impl.cpp:22746]: [2201.5.25] Log effect, file: events/assign.txt line: 119. SHLAB S 4 complete district 尤斯特卡
+[11:22:55][effect_impl.cpp:22746]: [2201.5.25] Log effect, file: events/assign.txt line: 120. SHLAB S 4 capital complete district
+[11:22:55][effect_impl.cpp:22746]: [2201.5.25] Log effect, file: events/assign.txt line: 121. SHLAB S 4 complete district_city
+[11:22:55][effect_impl.cpp:22746]: [2201.5.26] Log effect, file: events/assign.txt line: 119. SHLAB S 5 complete district 德萨克
+[11:22:55][effect_impl.cpp:22746]: [2201.5.26] Log effect, file: events/assign.txt line: 120. SHLAB S 5 capital complete district
+[11:22:55][effect_impl.cpp:22746]: [2201.5.26] Log effect, file: events/assign.txt line: 121. SHLAB S 5 complete district_city
+[11:22:55][effect_impl.cpp:22746]: [2201.5.29] Log effect, file: events/assign.txt line: 119. SHLAB S 2 complete district 贾卡洛
+[11:22:55][effect_impl.cpp:22746]: [2201.5.29] Log effect, file: events/assign.txt line: 120. SHLAB S 2 capital complete district
+[11:22:55][effect_impl.cpp:22746]: [2201.5.29] Log effect, file: events/assign.txt line: 121. SHLAB S 2 complete district_city
+[11:22:56][effect_impl.cpp:22746]: [2201.6.6] Log effect, file: events/assign.txt line: 44. SHLAB S 1 finances 23.5531 610.76229 70.26514 2327.41375 32.46848 1376.24018 13.75994 921.15002 7.71452 56.04135
+[11:22:56][effect_impl.cpp:22746]: [2201.6.6] Log effect, file: events/assign.txt line: 45. SHLAB S 1 home
+[11:22:56][effect_impl.cpp:22746]: [2201.6.6] Log effect, file: events/assign.txt line: 46. SHLAB S 1 local
+[11:22:56][effect_impl.cpp:22746]: [2201.6.6] Log effect, file: events/assign.txt line: 65. SHLAB S 1 labor 0 0 79 8 districts 2 4 2 8 3 4 3 8 jobs 400 400 600 150 350
+[11:22:56][effect_impl.cpp:22746]: [2201.6.6] Log effect, file: events/assign.txt line: 44. SHLAB S 2 finances 17.38426 850.12733 72.41641 1194.73262 39.39416 877.1917 12.7187 302.45643 17.23523 111.44209
+[11:22:56][effect_impl.cpp:22746]: [2201.6.6] Log effect, file: events/assign.txt line: 45. SHLAB S 2 home
+[11:22:56][effect_impl.cpp:22746]: [2201.6.6] Log effect, file: events/assign.txt line: 46. SHLAB S 2 local
+[11:22:56][effect_impl.cpp:22746]: [2201.6.6] Log effect, file: events/assign.txt line: 65. SHLAB S 2 labor 0 0 2222 5 districts 2 4 2 4 3 4 4 5 jobs 400 400 600 200 400
+[11:22:56][effect_impl.cpp:22746]: [2201.6.6] Log effect, file: events/assign.txt line: 44. SHLAB S 3 finances 19.35254 746.65821 109.02448 1839.99942 77.27763 1519.60476 18.58131 365.33252 16.7167 166.54737
+[11:22:56][effect_impl.cpp:22746]: [2201.6.6] Log effect, file: events/assign.txt line: 45. SHLAB S 3 home
+[11:22:56][effect_impl.cpp:22746]: [2201.6.6] Log effect, file: events/assign.txt line: 46. SHLAB S 3 local
+[11:22:56][effect_impl.cpp:22746]: [2201.6.6] Log effect, file: events/assign.txt line: 65. SHLAB S 3 labor 0 0 687 4 districts 2 4 3 3 4 3 4 4 jobs 400 600 800 200 400
+[11:22:56][effect_impl.cpp:22746]: [2201.6.6] Log effect, file: events/assign.txt line: 44. SHLAB S 4 finances 15.04153 651.25276 72.52663 1086.07 23.41382 651.93009 20.82236 452.14012 8.71739 117.56023
+[11:22:56][effect_impl.cpp:22746]: [2201.6.6] Log effect, file: events/assign.txt line: 45. SHLAB S 4 home
+[11:22:56][effect_impl.cpp:22746]: [2201.6.6] Log effect, file: events/assign.txt line: 46. SHLAB S 4 local
+[11:22:56][effect_impl.cpp:22746]: [2201.6.6] Log effect, file: events/assign.txt line: 65. SHLAB S 4 labor 0 0 1209 3 districts 2 3 2 3 3 3 4 3 jobs 400 400 750 200 550
+[11:22:56][effect_impl.cpp:22746]: [2201.6.6] Log effect, file: events/assign.txt line: 44. SHLAB S 5 finances 53.43066 1170.92921 66.02827 1081.89125 -1.70999 596.32963 24.16402 445.39598 17.6309 116.9526
+[11:22:56][effect_impl.cpp:22746]: [2201.6.6] Log effect, file: events/assign.txt line: 45. SHLAB S 5 home
+[11:22:56][effect_impl.cpp:22746]: [2201.6.6] Log effect, file: events/assign.txt line: 46. SHLAB S 5 local
+[11:22:56][effect_impl.cpp:22746]: [2201.6.6] Log effect, file: events/assign.txt line: 65. SHLAB S 5 labor 0 0 1881 5 districts 1 5 2 4 5 2 4 5 jobs 200 400 1000 200 400
+[11:22:56][effect_impl.cpp:22746]: [2201.6.6] Log effect, file: events/assign.txt line: 69. SHLAB S end
+[11:22:57][effect_impl.cpp:22746]: [2201.6.21] Log effect, file: events/assign.txt line: 44. SHLAB S 1 finances 23.5531 610.76229 70.26514 2327.41375 32.46848 1376.24018 13.75994 921.15002 7.71452 56.04135
+[11:22:57][effect_impl.cpp:22746]: [2201.6.21] Log effect, file: events/assign.txt line: 45. SHLAB S 1 home
+[11:22:57][effect_impl.cpp:22746]: [2201.6.21] Log effect, file: events/assign.txt line: 46. SHLAB S 1 local
+[11:22:57][effect_impl.cpp:22746]: [2201.6.21] Log effect, file: events/assign.txt line: 65. SHLAB S 1 labor 0 0 79 8 districts 2 4 2 8 3 4 3 8 jobs 400 400 600 150 350
+[11:22:57][effect_impl.cpp:22746]: [2201.6.21] Log effect, file: events/assign.txt line: 44. SHLAB S 2 finances 17.38426 850.12733 72.41641 1194.73262 39.39416 877.1917 12.7187 302.45643 17.23523 111.44209
+[11:22:57][effect_impl.cpp:22746]: [2201.6.21] Log effect, file: events/assign.txt line: 45. SHLAB S 2 home
+[11:22:57][effect_impl.cpp:22746]: [2201.6.21] Log effect, file: events/assign.txt line: 46. SHLAB S 2 local
+[11:22:57][effect_impl.cpp:22746]: [2201.6.21] Log effect, file: events/assign.txt line: 65. SHLAB S 2 labor 0 0 2222 5 districts 2 4 2 4 3 4 4 5 jobs 400 400 600 200 400
+[11:22:57][effect_impl.cpp:22746]: [2201.6.21] Log effect, file: events/assign.txt line: 44. SHLAB S 3 finances 19.35254 746.65821 109.02448 1839.99942 77.27763 1519.60476 18.58131 365.33252 16.7167 166.54737
+[11:22:57][effect_impl.cpp:22746]: [2201.6.21] Log effect, file: events/assign.txt line: 45. SHLAB S 3 home
+[11:22:57][effect_impl.cpp:22746]: [2201.6.21] Log effect, file: events/assign.txt line: 46. SHLAB S 3 local
+[11:22:57][effect_impl.cpp:22746]: [2201.6.21] Log effect, file: events/assign.txt line: 65. SHLAB S 3 labor 0 0 687 4 districts 2 4 3 3 4 3 4 4 jobs 400 600 800 200 400
+[11:22:57][effect_impl.cpp:22746]: [2201.6.21] Log effect, file: events/assign.txt line: 44. SHLAB S 4 finances 15.04153 651.25276 72.52663 1086.07 23.41382 651.93009 20.82236 452.14012 8.71739 117.56023
+[11:22:57][effect_impl.cpp:22746]: [2201.6.21] Log effect, file: events/assign.txt line: 45. SHLAB S 4 home
+[11:22:57][effect_impl.cpp:22746]: [2201.6.21] Log effect, file: events/assign.txt line: 46. SHLAB S 4 local
+[11:22:57][effect_impl.cpp:22746]: [2201.6.21] Log effect, file: events/assign.txt line: 65. SHLAB S 4 labor 0 0 1209 3 districts 2 3 2 3 3 3 4 3 jobs 400 400 750 200 550
+[11:22:57][effect_impl.cpp:22746]: [2201.6.21] Log effect, file: events/assign.txt line: 44. SHLAB S 5 finances 53.43066 1170.92921 66.02827 1081.89125 -1.70999 596.32963 24.16402 445.39598 17.6309 116.9526
+[11:22:57][effect_impl.cpp:22746]: [2201.6.21] Log effect, file: events/assign.txt line: 45. SHLAB S 5 home
+[11:22:57][effect_impl.cpp:22746]: [2201.6.21] Log effect, file: events/assign.txt line: 46. SHLAB S 5 local
+[11:22:57][effect_impl.cpp:22746]: [2201.6.21] Log effect, file: events/assign.txt line: 65. SHLAB S 5 labor 0 0 1881 5 districts 1 5 2 4 5 2 4 5 jobs 200 400 1000 200 400
+[11:22:57][effect_impl.cpp:22746]: [2201.6.21] Log effect, file: events/assign.txt line: 69. SHLAB S end
+[11:22:58][effect_impl.cpp:22746]: [2201.6.23] Log effect, file: events/assign.txt line: 77. SHLAB S 2 queued district 贾卡洛
+[11:22:58][effect_impl.cpp:22746]: [2201.6.23] Log effect, file: events/assign.txt line: 78. SHLAB S 2 capital queued district
+[11:22:58][effect_impl.cpp:22746]: [2201.6.23] Log effect, file: events/assign.txt line: 79. SHLAB S 2 queued district_city
+[11:22:58][effect_impl.cpp:22746]: [2201.6.23] Log effect, common/scripted_effects/sihai_orders.txt:10 @ scripted effect sh_note_kind at common/scripted_effects/sihai_orders.txt:13 @ scripted effect sh_note_district at file: events/sihai_orders.txt line: 16. SIHAI ORDER ACCEPT
+[11:22:58][effect_impl.cpp:22746]: [2201.6.25] Log effect, file: events/assign.txt line: 77. SHLAB S 3 queued district 卡扎卡
+[11:22:58][effect_impl.cpp:22746]: [2201.6.25] Log effect, file: events/assign.txt line: 78. SHLAB S 3 capital queued district
+[11:22:58][effect_impl.cpp:22746]: [2201.6.25] Log effect, file: events/assign.txt line: 79. SHLAB S 3 queued district_city
+[11:22:58][effect_impl.cpp:22746]: [2201.6.25] Log effect, common/scripted_effects/sihai_orders.txt:10 @ scripted effect sh_note_kind at common/scripted_effects/sihai_orders.txt:13 @ scripted effect sh_note_district at file: events/sihai_orders.txt line: 16. SIHAI ORDER ACCEPT
+[11:22:58][effect_impl.cpp:22746]: [2201.6.27] Log effect, file: events/assign.txt line: 77. SHLAB S 5 queued district 德萨克
+[11:22:58][effect_impl.cpp:22746]: [2201.6.27] Log effect, file: events/assign.txt line: 78. SHLAB S 5 capital queued district
+[11:22:58][effect_impl.cpp:22746]: [2201.6.27] Log effect, file: events/assign.txt line: 84. SHLAB S 5 queued district_farming
+[11:22:58][effect_impl.cpp:22746]: [2201.6.27] Log effect, common/scripted_effects/sihai_orders.txt:10 @ scripted effect sh_note_kind at common/scripted_effects/sihai_orders.txt:18 @ scripted effect sh_note_district at file: events/sihai_orders.txt line: 16. SIHAI ORDER ACCEPT
+[11:22:58][effect_impl.cpp:22746]: [2201.6.30] Log effect, file: events/assign.txt line: 98. SHLAB S 2 unqueued district 贾卡洛
+[11:22:58][effect_impl.cpp:22746]: [2201.6.30] Log effect, file: events/assign.txt line: 99. SHLAB S 2 capital unqueued district
+[11:22:58][effect_impl.cpp:22746]: [2201.6.30] Log effect, file: events/assign.txt line: 100. SHLAB S 2 unqueued district_city
+[11:22:58][effect_impl.cpp:22746]: [2201.6.30] Log effect, common/scripted_effects/sihai_orders.txt:97 @ scripted effect sh_abandon_site at file: events/sihai_orders.txt line: 49. SIHAI ORDER RELEASED
+[11:22:59][effect_impl.cpp:22746]: [2201.7.2] Log effect, file: events/assign.txt line: 98. SHLAB S 3 unqueued district 卡扎卡
+[11:22:59][effect_impl.cpp:22746]: [2201.7.2] Log effect, file: events/assign.txt line: 99. SHLAB S 3 capital unqueued district
+[11:22:59][effect_impl.cpp:22746]: [2201.7.2] Log effect, file: events/assign.txt line: 100. SHLAB S 3 unqueued district_city
+[11:22:59][effect_impl.cpp:22746]: [2201.7.2] Log effect, common/scripted_effects/sihai_orders.txt:97 @ scripted effect sh_abandon_site at file: events/sihai_orders.txt line: 49. SIHAI ORDER RELEASED
+[11:22:59][effect_impl.cpp:22746]: [2201.7.4] Log effect, file: events/assign.txt line: 98. SHLAB S 5 unqueued district 德萨克
+[11:22:59][effect_impl.cpp:22746]: [2201.7.4] Log effect, file: events/assign.txt line: 99. SHLAB S 5 capital unqueued district
+[11:22:59][effect_impl.cpp:22746]: [2201.7.4] Log effect, file: events/assign.txt line: 105. SHLAB S 5 unqueued district_farming
+[11:22:59][effect_impl.cpp:22746]: [2201.7.4] Log effect, common/scripted_effects/sihai_orders.txt:97 @ scripted effect sh_abandon_site at file: events/sihai_orders.txt line: 49. SIHAI ORDER RELEASED
+[11:22:59][effect_impl.cpp:22746]: [2201.7.6] Log effect, file: events/assign.txt line: 44. SHLAB S 1 finances 23.55608 634.31837 70.33239 2397.74614 32.42018 1408.66036 13.75185 934.90187 7.71535 63.7567
+[11:22:59][effect_impl.cpp:22746]: [2201.7.6] Log effect, file: events/assign.txt line: 45. SHLAB S 1 home
+[11:22:59][effect_impl.cpp:22746]: [2201.7.6] Log effect, file: events/assign.txt line: 46. SHLAB S 1 local
+[11:22:59][effect_impl.cpp:22746]: [2201.7.6] Log effect, file: events/assign.txt line: 65. SHLAB S 1 labor 0 0 74 8 districts 2 4 2 8 3 4 3 8 jobs 400 400 600 150 350
+[11:22:59][effect_impl.cpp:22746]: [2201.7.6] Log effect, file: events/assign.txt line: 44. SHLAB S 2 finances 17.19096 867.31829 72.13666 1266.86928 39.00623 916.19793 12.49713 314.95356 17.17984 128.62193
+[11:22:59][effect_impl.cpp:22746]: [2201.7.6] Log effect, file: events/assign.txt line: 45. SHLAB S 2 home
+[11:22:59][effect_impl.cpp:22746]: [2201.7.6] Log effect, file: events/assign.txt line: 46. SHLAB S 2 local
+[11:22:59][effect_impl.cpp:22746]: [2201.7.6] Log effect, file: events/assign.txt line: 65. SHLAB S 2 labor 0 0 2219 5 districts 2 4 2 4 3 4 4 5 jobs 400 400 600 200 400
+[11:22:59][effect_impl.cpp:22746]: [2201.7.6] Log effect, file: events/assign.txt line: 44. SHLAB S 3 finances 19.35203 766.01024 109.0826 1949.08202 77.22609 1596.83085 18.57054 383.90306 16.71651 183.26388
+[11:22:59][effect_impl.cpp:22746]: [2201.7.6] Log effect, file: events/assign.txt line: 45. SHLAB S 3 home
+[11:22:59][effect_impl.cpp:22746]: [2201.7.6] Log effect, file: events/assign.txt line: 46. SHLAB S 3 local
+[11:22:59][effect_impl.cpp:22746]: [2201.7.6] Log effect, file: events/assign.txt line: 65. SHLAB S 3 labor 0 0 682 4 districts 2 4 3 3 4 3 4 4 jobs 400 600 800 200 400
+[11:22:59][effect_impl.cpp:22746]: [2201.7.6] Log effect, file: events/assign.txt line: 44. SHLAB S 4 finances 15.04297 666.29573 72.38933 1158.45933 23.37187 675.30196 20.825 472.96512 8.71787 126.2781
+[11:22:59][effect_impl.cpp:22746]: [2201.7.6] Log effect, file: events/assign.txt line: 45. SHLAB S 4 home
+[11:22:59][effect_impl.cpp:22746]: [2201.7.6] Log effect, file: events/assign.txt line: 46. SHLAB S 4 local
+[11:22:59][effect_impl.cpp:22746]: [2201.7.6] Log effect, file: events/assign.txt line: 65. SHLAB S 4 labor 0 0 1205 3 districts 2 3 2 3 3 3 4 3 jobs 400 400 750 200 550
+[11:22:59][effect_impl.cpp:22746]: [2201.7.6] Log effect, file: events/assign.txt line: 44. SHLAB S 5 finances 53.4304 1124.35961 65.97014 3191.86139 -1.75197 594.57766 24.15556 469.55154 17.63066 34.58326
+[11:22:59][effect_impl.cpp:22746]: [2201.7.6] Log effect, file: events/assign.txt line: 45. SHLAB S 5 home
+[11:22:59][effect_impl.cpp:22746]: [2201.7.6] Log effect, file: events/assign.txt line: 46. SHLAB S 5 local
+[11:22:59][effect_impl.cpp:22746]: [2201.7.6] Log effect, file: events/assign.txt line: 65. SHLAB S 5 labor 0 0 1876 5 districts 1 5 2 4 5 2 4 5 jobs 200 400 1000 200 400
+[11:22:59][effect_impl.cpp:22746]: [2201.7.6] Log effect, file: events/assign.txt line: 69. SHLAB S end
+[11:23:00][effect_impl.cpp:22746]: [2201.7.21] Log effect, file: events/assign.txt line: 44. SHLAB S 1 finances 23.55608 634.31837 70.33239 2397.74614 32.42018 1408.66036 13.75185 934.90187 7.71535 63.7567
+[11:23:00][effect_impl.cpp:22746]: [2201.7.21] Log effect, file: events/assign.txt line: 45. SHLAB S 1 home
+[11:23:00][effect_impl.cpp:22746]: [2201.7.21] Log effect, file: events/assign.txt line: 46. SHLAB S 1 local
+[11:23:00][effect_impl.cpp:22746]: [2201.7.21] Log effect, file: events/assign.txt line: 65. SHLAB S 1 labor 0 0 74 8 districts 2 4 2 8 3 4 3 8 jobs 400 400 600 150 350
+[11:23:00][effect_impl.cpp:22746]: [2201.7.21] Log effect, file: events/assign.txt line: 44. SHLAB S 2 finances 17.19096 867.31829 72.13666 1266.86928 39.00623 916.19793 12.49713 314.95356 17.17984 128.62193
+[11:23:00][effect_impl.cpp:22746]: [2201.7.21] Log effect, file: events/assign.txt line: 45. SHLAB S 2 home
+[11:23:00][effect_impl.cpp:22746]: [2201.7.21] Log effect, file: events/assign.txt line: 46. SHLAB S 2 local
+[11:23:00][effect_impl.cpp:22746]: [2201.7.21] Log effect, file: events/assign.txt line: 65. SHLAB S 2 labor 0 0 2219 5 districts 2 4 2 4 3 4 4 5 jobs 400 400 600 200 400
+[11:23:00][effect_impl.cpp:22746]: [2201.7.21] Log effect, file: events/assign.txt line: 44. SHLAB S 3 finances 19.35203 766.01024 109.0826 1949.08202 77.22609 1596.83085 18.57054 383.90306 16.71651 183.26388
+[11:23:00][effect_impl.cpp:22746]: [2201.7.21] Log effect, file: events/assign.txt line: 45. SHLAB S 3 home
+[11:23:00][effect_impl.cpp:22746]: [2201.7.21] Log effect, file: events/assign.txt line: 46. SHLAB S 3 local
+[11:23:00][effect_impl.cpp:22746]: [2201.7.21] Log effect, file: events/assign.txt line: 65. SHLAB S 3 labor 0 0 682 4 districts 2 4 3 3 4 3 4 4 jobs 400 600 800 200 400
+[11:23:00][effect_impl.cpp:22746]: [2201.7.21] Log effect, file: events/assign.txt line: 44. SHLAB S 4 finances 15.04297 666.29573 72.38933 1158.45933 23.37187 675.30196 20.825 472.96512 8.71787 126.2781
+[11:23:00][effect_impl.cpp:22746]: [2201.7.21] Log effect, file: events/assign.txt line: 45. SHLAB S 4 home
+[11:23:00][effect_impl.cpp:22746]: [2201.7.21] Log effect, file: events/assign.txt line: 46. SHLAB S 4 local
+[11:23:00][effect_impl.cpp:22746]: [2201.7.21] Log effect, file: events/assign.txt line: 65. SHLAB S 4 labor 0 0 1205 3 districts 2 3 2 3 3 3 4 3 jobs 400 400 750 200 550
+[11:23:00][effect_impl.cpp:22746]: [2201.7.21] Log effect, file: events/assign.txt line: 44. SHLAB S 5 finances 53.4304 1124.35961 65.97014 3191.86139 -1.75197 594.57766 24.15556 469.55154 17.63066 34.58326
+[11:23:00][effect_impl.cpp:22746]: [2201.7.21] Log effect, file: events/assign.txt line: 45. SHLAB S 5 home
+[11:23:00][effect_impl.cpp:22746]: [2201.7.21] Log effect, file: events/assign.txt line: 46. SHLAB S 5 local
+[11:23:00][effect_impl.cpp:22746]: [2201.7.21] Log effect, file: events/assign.txt line: 65. SHLAB S 5 labor 0 0 1876 5 districts 1 5 2 4 5 2 4 5 jobs 200 400 1000 200 400
+[11:23:00][effect_impl.cpp:22746]: [2201.7.21] Log effect, file: events/assign.txt line: 69. SHLAB S end
+[11:23:01][effect_impl.cpp:22746]: [2201.7.23] Log effect, file: events/assign.txt line: 77. SHLAB S 3 queued district 卡扎卡
+[11:23:01][effect_impl.cpp:22746]: [2201.7.23] Log effect, file: events/assign.txt line: 78. SHLAB S 3 capital queued district
+[11:23:01][effect_impl.cpp:22746]: [2201.7.23] Log effect, file: events/assign.txt line: 79. SHLAB S 3 queued district_city
+[11:23:01][effect_impl.cpp:22746]: [2201.7.23] Log effect, common/scripted_effects/sihai_orders.txt:10 @ scripted effect sh_note_kind at common/scripted_effects/sihai_orders.txt:13 @ scripted effect sh_note_district at file: events/sihai_orders.txt line: 16. SIHAI ORDER ACCEPT
+[11:23:01][effect_impl.cpp:22746]: [2201.7.24] Log effect, file: events/assign.txt line: 77. SHLAB S 4 queued district 尤斯特卡
+[11:23:01][effect_impl.cpp:22746]: [2201.7.24] Log effect, file: events/assign.txt line: 78. SHLAB S 4 capital queued district
+[11:23:01][effect_impl.cpp:22746]: [2201.7.24] Log effect, file: events/assign.txt line: 79. SHLAB S 4 queued district_city
+[11:23:01][effect_impl.cpp:22746]: [2201.7.24] Log effect, common/scripted_effects/sihai_orders.txt:10 @ scripted effect sh_note_kind at common/scripted_effects/sihai_orders.txt:13 @ scripted effect sh_note_district at file: events/sihai_orders.txt line: 16. SIHAI ORDER ACCEPT
+[11:23:01][effect_impl.cpp:22746]: [2201.7.25] Log effect, file: events/assign.txt line: 77. SHLAB S 5 queued district 德萨克
+[11:23:01][effect_impl.cpp:22746]: [2201.7.25] Log effect, file: events/assign.txt line: 78. SHLAB S 5 capital queued district
+[11:23:01][effect_impl.cpp:22746]: [2201.7.25] Log effect, file: events/assign.txt line: 84. SHLAB S 5 queued district_farming
+[11:23:01][effect_impl.cpp:22746]: [2201.7.25] Log effect, common/scripted_effects/sihai_orders.txt:10 @ scripted effect sh_note_kind at common/scripted_effects/sihai_orders.txt:18 @ scripted effect sh_note_district at file: events/sihai_orders.txt line: 16. SIHAI ORDER ACCEPT
+[11:23:01][effect_impl.cpp:22746]: [2201.7.28] Log effect, file: events/assign.txt line: 77. SHLAB S 2 queued district 贾卡洛
+[11:23:01][effect_impl.cpp:22746]: [2201.7.28] Log effect, file: events/assign.txt line: 78. SHLAB S 2 capital queued district
+[11:23:01][effect_impl.cpp:22746]: [2201.7.28] Log effect, file: events/assign.txt line: 79. SHLAB S 2 queued district_city
+[11:23:01][effect_impl.cpp:22746]: [2201.7.28] Log effect, common/scripted_effects/sihai_orders.txt:10 @ scripted effect sh_note_kind at common/scripted_effects/sihai_orders.txt:13 @ scripted effect sh_note_district at file: events/sihai_orders.txt line: 16. SIHAI ORDER ACCEPT
+[11:23:01][effect_impl.cpp:22746]: [2201.7.30] Log effect, file: events/assign.txt line: 98. SHLAB S 3 unqueued district 卡扎卡
+[11:23:01][effect_impl.cpp:22746]: [2201.7.30] Log effect, file: events/assign.txt line: 99. SHLAB S 3 capital unqueued district
+[11:23:01][effect_impl.cpp:22746]: [2201.7.30] Log effect, file: events/assign.txt line: 100. SHLAB S 3 unqueued district_city
+[11:23:01][effect_impl.cpp:22746]: [2201.7.30] Log effect, common/scripted_effects/sihai_orders.txt:97 @ scripted effect sh_abandon_site at file: events/sihai_orders.txt line: 49. SIHAI ORDER RELEASED
+[11:23:01][effect_impl.cpp:22746]: [2201.8.1] Log effect, file: events/assign.txt line: 98. SHLAB S 4 unqueued district 尤斯特卡
+[11:23:01][effect_impl.cpp:22746]: [2201.8.1] Log effect, file: events/assign.txt line: 99. SHLAB S 4 capital unqueued district
+[11:23:01][effect_impl.cpp:22746]: [2201.8.1] Log effect, file: events/assign.txt line: 100. SHLAB S 4 unqueued district_city
+[11:23:01][effect_impl.cpp:22746]: [2201.8.1] Log effect, common/scripted_effects/sihai_orders.txt:97 @ scripted effect sh_abandon_site at file: events/sihai_orders.txt line: 49. SIHAI ORDER RELEASED
+[11:23:02][effect_impl.cpp:22746]: [2201.8.2] Log effect, file: events/assign.txt line: 98. SHLAB S 5 unqueued district 德萨克
+[11:23:02][effect_impl.cpp:22746]: [2201.8.2] Log effect, file: events/assign.txt line: 99. SHLAB S 5 capital unqueued district
+[11:23:02][effect_impl.cpp:22746]: [2201.8.2] Log effect, file: events/assign.txt line: 105. SHLAB S 5 unqueued district_farming
+[11:23:02][effect_impl.cpp:22746]: [2201.8.2] Log effect, common/scripted_effects/sihai_orders.txt:97 @ scripted effect sh_abandon_site at file: events/sihai_orders.txt line: 49. SIHAI ORDER RELEASED
+[11:23:02][effect_impl.cpp:22746]: [2201.8.5] Log effect, file: events/assign.txt line: 98. SHLAB S 2 unqueued district 贾卡洛
+[11:23:02][effect_impl.cpp:22746]: [2201.8.5] Log effect, file: events/assign.txt line: 99. SHLAB S 2 capital unqueued district
+[11:23:02][effect_impl.cpp:22746]: [2201.8.5] Log effect, file: events/assign.txt line: 100. SHLAB S 2 unqueued district_city
+[11:23:02][effect_impl.cpp:22746]: [2201.8.5] Log effect, common/scripted_effects/sihai_orders.txt:97 @ scripted effect sh_abandon_site at file: events/sihai_orders.txt line: 49. SIHAI ORDER RELEASED
+[11:23:02][effect_impl.cpp:22746]: [2201.8.6] Log effect, file: events/assign.txt line: 44. SHLAB S 1 finances 23.5588 657.87717 70.39909 2468.14523 32.37131 1441.03167 13.74343 948.6453 7.71612 71.47282
+[11:23:02][effect_impl.cpp:22746]: [2201.8.6] Log effect, file: events/assign.txt line: 45. SHLAB S 1 home
+[11:23:02][effect_impl.cpp:22746]: [2201.8.6] Log effect, file: events/assign.txt line: 46. SHLAB S 1 local
+[11:23:02][effect_impl.cpp:22746]: [2201.8.6] Log effect, file: events/assign.txt line: 65. SHLAB S 1 labor 0 0 69 8 districts 2 4 2 8 3 4 3 8 jobs 400 400 600 150 350
+[11:23:02][effect_impl.cpp:22746]: [2201.8.6] Log effect, file: events/assign.txt line: 44. SHLAB S 2 finances 17.19297 884.51126 71.60163 1338.47091 38.96985 955.16778 12.49944 327.453 17.18042 145.80235
+[11:23:02][effect_impl.cpp:22746]: [2201.8.6] Log effect, file: events/assign.txt line: 45. SHLAB S 2 home
+[11:23:02][effect_impl.cpp:22746]: [2201.8.6] Log effect, file: events/assign.txt line: 46. SHLAB S 2 local
+[11:23:02][effect_impl.cpp:22746]: [2201.8.6] Log effect, file: events/assign.txt line: 65. SHLAB S 2 labor 0 0 2216 5 districts 2 4 2 4 3 4 4 5 jobs 400 400 600 200 400
+[11:23:02][effect_impl.cpp:22746]: [2201.8.6] Log effect, file: events/assign.txt line: 44. SHLAB S 3 finances 19.35152 785.36176 108.26641 2057.34843 77.17456 1674.00541 18.55978 402.46284 16.37432 199.6382
+[11:23:02][effect_impl.cpp:22746]: [2201.8.6] Log effect, file: events/assign.txt line: 45. SHLAB S 3 home
+[11:23:02][effect_impl.cpp:22746]: [2201.8.6] Log effect, file: events/assign.txt line: 46. SHLAB S 3 local
+[11:23:02][effect_impl.cpp:22746]: [2201.8.6] Log effect, file: events/assign.txt line: 65. SHLAB S 3 labor 0 0 676 4 districts 2 4 3 3 4 3 4 4 jobs 400 600 800 200 400
+[11:23:02][effect_impl.cpp:22746]: [2201.8.6] Log effect, file: events/assign.txt line: 44. SHLAB S 4 finances 15.0447 681.34043 72.4378 1230.89713 23.33073 698.63269 20.82817 493.79329 8.71844 134.99654
+[11:23:02][effect_impl.cpp:22746]: [2201.8.6] Log effect, file: events/assign.txt line: 45. SHLAB S 4 home
+[11:23:02][effect_impl.cpp:22746]: [2201.8.6] Log effect, file: events/assign.txt line: 46. SHLAB S 4 local
+[11:23:02][effect_impl.cpp:22746]: [2201.8.6] Log effect, file: events/assign.txt line: 65. SHLAB S 4 labor 0 0 1202 3 districts 2 3 2 3 3 3 4 3 jobs 400 400 750 200 550
+[11:23:02][effect_impl.cpp:22746]: [2201.8.6] Log effect, file: events/assign.txt line: 44. SHLAB S 5 finances 53.43014 1177.78975 65.43126 3257.29265 -1.79395 592.78371 24.1471 493.69864 17.63042 52.21368
+[11:23:02][effect_impl.cpp:22746]: [2201.8.6] Log effect, file: events/assign.txt line: 45. SHLAB S 5 home
+[11:23:02][effect_impl.cpp:22746]: [2201.8.6] Log effect, file: events/assign.txt line: 46. SHLAB S 5 local
+[11:23:02][effect_impl.cpp:22746]: [2201.8.6] Log effect, file: events/assign.txt line: 65. SHLAB S 5 labor 0 0 1872 5 districts 1 5 2 4 5 2 4 5 jobs 200 400 1000 200 400
+[11:23:02][effect_impl.cpp:22746]: [2201.8.6] Log effect, file: events/assign.txt line: 69. SHLAB S end
+[11:23:03][effect_impl.cpp:22746]: [2201.8.21] Log effect, file: events/assign.txt line: 44. SHLAB S 1 finances 23.5588 657.87717 70.39909 2468.14523 32.37131 1441.03167 13.74343 948.6453 7.71612 71.47282
+[11:23:03][effect_impl.cpp:22746]: [2201.8.21] Log effect, file: events/assign.txt line: 45. SHLAB S 1 home
+[11:23:03][effect_impl.cpp:22746]: [2201.8.21] Log effect, file: events/assign.txt line: 46. SHLAB S 1 local
+[11:23:03][effect_impl.cpp:22746]: [2201.8.21] Log effect, file: events/assign.txt line: 65. SHLAB S 1 labor 0 0 69 8 districts 2 4 2 8 3 4 3 8 jobs 400 400 600 150 350
+[11:23:03][effect_impl.cpp:22746]: [2201.8.21] Log effect, file: events/assign.txt line: 44. SHLAB S 2 finances 17.19297 884.51126 71.60163 1338.47091 38.96985 955.16778 12.49944 327.453 17.18042 145.80235
+[11:23:03][effect_impl.cpp:22746]: [2201.8.21] Log effect, file: events/assign.txt line: 45. SHLAB S 2 home
+[11:23:03][effect_impl.cpp:22746]: [2201.8.21] Log effect, file: events/assign.txt line: 46. SHLAB S 2 local
+[11:23:03][effect_impl.cpp:22746]: [2201.8.21] Log effect, file: events/assign.txt line: 65. SHLAB S 2 labor 0 0 2216 5 districts 2 4 2 4 3 4 4 5 jobs 400 400 600 200 400
+[11:23:03][effect_impl.cpp:22746]: [2201.8.21] Log effect, file: events/assign.txt line: 44. SHLAB S 3 finances 19.35152 785.36176 108.26641 2057.34843 77.17456 1674.00541 18.55978 402.46284 16.37432 199.6382
+[11:23:03][effect_impl.cpp:22746]: [2201.8.21] Log effect, file: events/assign.txt line: 45. SHLAB S 3 home
+[11:23:03][effect_impl.cpp:22746]: [2201.8.21] Log effect, file: events/assign.txt line: 46. SHLAB S 3 local
+[11:23:03][effect_impl.cpp:22746]: [2201.8.21] Log effect, file: events/assign.txt line: 65. SHLAB S 3 labor 0 0 676 4 districts 2 4 3 3 4 3 4 4 jobs 400 600 800 200 400
+[11:23:03][effect_impl.cpp:22746]: [2201.8.21] Log effect, file: events/assign.txt line: 44. SHLAB S 4 finances 15.0447 681.34043 72.4378 1230.89713 23.33073 698.63269 20.82817 493.79329 8.71844 134.99654
+[11:23:03][effect_impl.cpp:22746]: [2201.8.21] Log effect, file: events/assign.txt line: 45. SHLAB S 4 home
+[11:23:03][effect_impl.cpp:22746]: [2201.8.21] Log effect, file: events/assign.txt line: 46. SHLAB S 4 local
+[11:23:03][effect_impl.cpp:22746]: [2201.8.21] Log effect, file: events/assign.txt line: 65. SHLAB S 4 labor 0 0 1202 3 districts 2 3 2 3 3 3 4 3 jobs 400 400 750 200 550
+[11:23:03][effect_impl.cpp:22746]: [2201.8.21] Log effect, file: events/assign.txt line: 44. SHLAB S 5 finances 53.43014 1177.78975 65.43126 3257.29265 -1.79395 592.78371 24.1471 493.69864 17.63042 52.21368
+[11:23:03][effect_impl.cpp:22746]: [2201.8.21] Log effect, file: events/assign.txt line: 45. SHLAB S 5 home
+[11:23:03][effect_impl.cpp:22746]: [2201.8.21] Log effect, file: events/assign.txt line: 46. SHLAB S 5 local
+[11:23:03][effect_impl.cpp:22746]: [2201.8.21] Log effect, file: events/assign.txt line: 65. SHLAB S 5 labor 0 0 1872 5 districts 1 5 2 4 5 2 4 5 jobs 200 400 1000 200 400
+[11:23:03][effect_impl.cpp:22746]: [2201.8.21] Log effect, file: events/assign.txt line: 69. SHLAB S end
+[11:23:03][effect_impl.cpp:22746]: [2201.8.21] Log effect, file: events/assign.txt line: 77. SHLAB S 3 queued district 卡扎卡
+[11:23:03][effect_impl.cpp:22746]: [2201.8.21] Log effect, file: events/assign.txt line: 78. SHLAB S 3 capital queued district
+[11:23:03][effect_impl.cpp:22746]: [2201.8.21] Log effect, file: events/assign.txt line: 79. SHLAB S 3 queued district_city
+[11:23:03][effect_impl.cpp:22746]: [2201.8.21] Log effect, common/scripted_effects/sihai_orders.txt:10 @ scripted effect sh_note_kind at common/scripted_effects/sihai_orders.txt:13 @ scripted effect sh_note_district at file: events/sihai_orders.txt line: 16. SIHAI ORDER ACCEPT
+[11:23:04][effect_impl.cpp:22746]: [2201.8.22] Log effect, file: events/assign.txt line: 77. SHLAB S 4 queued district 尤斯特卡
+[11:23:04][effect_impl.cpp:22746]: [2201.8.22] Log effect, file: events/assign.txt line: 78. SHLAB S 4 capital queued district
+[11:23:04][effect_impl.cpp:22746]: [2201.8.22] Log effect, file: events/assign.txt line: 79. SHLAB S 4 queued district_city
+[11:23:04][effect_impl.cpp:22746]: [2201.8.23] Log effect, file: events/assign.txt line: 77. SHLAB S 5 queued district 德萨克
+[11:23:04][effect_impl.cpp:22746]: [2201.8.23] Log effect, file: events/assign.txt line: 78. SHLAB S 5 capital queued district
+[11:23:04][effect_impl.cpp:22746]: [2201.8.23] Log effect, file: events/assign.txt line: 84. SHLAB S 5 queued district_farming
+[11:23:04][effect_impl.cpp:22746]: [2201.8.23] Log effect, common/scripted_effects/sihai_orders.txt:10 @ scripted effect sh_note_kind at common/scripted_effects/sihai_orders.txt:18 @ scripted effect sh_note_district at file: events/sihai_orders.txt line: 16. SIHAI ORDER ACCEPT
+[11:23:04][effect_impl.cpp:22746]: [2201.8.26] Log effect, file: events/assign.txt line: 77. SHLAB S 2 queued district 贾卡洛
+[11:23:04][effect_impl.cpp:22746]: [2201.8.26] Log effect, file: events/assign.txt line: 78. SHLAB S 2 capital queued district
+[11:23:04][effect_impl.cpp:22746]: [2201.8.26] Log effect, file: events/assign.txt line: 79. SHLAB S 2 queued district_city
+[11:23:04][effect_impl.cpp:22746]: [2201.8.26] Log effect, common/scripted_effects/sihai_orders.txt:10 @ scripted effect sh_note_kind at common/scripted_effects/sihai_orders.txt:13 @ scripted effect sh_note_district at file: events/sihai_orders.txt line: 16. SIHAI ORDER ACCEPT
+[11:23:04][effect_impl.cpp:22746]: [2201.8.28] Log effect, file: events/assign.txt line: 98. SHLAB S 3 unqueued district 卡扎卡
+[11:23:04][effect_impl.cpp:22746]: [2201.8.28] Log effect, file: events/assign.txt line: 99. SHLAB S 3 capital unqueued district
+[11:23:04][effect_impl.cpp:22746]: [2201.8.28] Log effect, file: events/assign.txt line: 100. SHLAB S 3 unqueued district_city
+[11:23:04][effect_impl.cpp:22746]: [2201.8.28] Log effect, common/scripted_effects/sihai_orders.txt:97 @ scripted effect sh_abandon_site at file: events/sihai_orders.txt line: 49. SIHAI ORDER RELEASED
+[11:23:04][effect_impl.cpp:22746]: [2201.8.29] Log effect, file: events/assign.txt line: 98. SHLAB S 4 unqueued district 尤斯特卡
+[11:23:04][effect_impl.cpp:22746]: [2201.8.29] Log effect, file: events/assign.txt line: 99. SHLAB S 4 capital unqueued district
+[11:23:04][effect_impl.cpp:22746]: [2201.8.29] Log effect, file: events/assign.txt line: 100. SHLAB S 4 unqueued district_city
+[11:23:04][effect_impl.cpp:22746]: [2201.8.30] Log effect, file: events/assign.txt line: 98. SHLAB S 5 unqueued district 德萨克
+[11:23:04][effect_impl.cpp:22746]: [2201.8.30] Log effect, file: events/assign.txt line: 99. SHLAB S 5 capital unqueued district
+[11:23:04][effect_impl.cpp:22746]: [2201.8.30] Log effect, file: events/assign.txt line: 105. SHLAB S 5 unqueued district_farming
+[11:23:04][effect_impl.cpp:22746]: [2201.8.30] Log effect, common/scripted_effects/sihai_orders.txt:97 @ scripted effect sh_abandon_site at file: events/sihai_orders.txt line: 49. SIHAI ORDER RELEASED
+[11:23:05][effect_impl.cpp:22746]: [2201.9.3] Log effect, file: events/assign.txt line: 98. SHLAB S 2 unqueued district 贾卡洛
+[11:23:05][effect_impl.cpp:22746]: [2201.9.3] Log effect, file: events/assign.txt line: 99. SHLAB S 2 capital unqueued district
+[11:23:05][effect_impl.cpp:22746]: [2201.9.3] Log effect, file: events/assign.txt line: 100. SHLAB S 2 unqueued district_city
+[11:23:05][effect_impl.cpp:22746]: [2201.9.3] Log effect, common/scripted_effects/sihai_orders.txt:97 @ scripted effect sh_abandon_site at file: events/sihai_orders.txt line: 49. SIHAI ORDER RELEASED
+[11:23:05][effect_impl.cpp:22746]: [2201.9.6] Log effect, file: events/assign.txt line: 44. SHLAB S 1 finances 23.56178 681.43895 70.46635 2538.61158 32.32301 1473.35468 13.73534 962.38064 7.71696 79.18978
+[11:23:05][effect_impl.cpp:22746]: [2201.9.6] Log effect, file: events/assign.txt line: 45. SHLAB S 1 home
+[11:23:05][effect_impl.cpp:22746]: [2201.9.6] Log effect, file: events/assign.txt line: 46. SHLAB S 1 local
+[11:23:05][effect_impl.cpp:22746]: [2201.9.6] Log effect, file: events/assign.txt line: 65. SHLAB S 1 labor 0 0 64 8 districts 2 4 2 8 3 4 3 8 jobs 400 400 600 150 350
+[11:23:05][effect_impl.cpp:22746]: [2201.9.6] Log effect, file: events/assign.txt line: 44. SHLAB S 2 finances 17.19532 901.70658 71.65215 1410.12306 38.93407 994.10185 12.50212 339.95512 17.18109 162.98344
+[11:23:05][effect_impl.cpp:22746]: [2201.9.6] Log effect, file: events/assign.txt line: 45. SHLAB S 2 home
+[11:23:05][effect_impl.cpp:22746]: [2201.9.6] Log effect, file: events/assign.txt line: 46. SHLAB S 2 local
+[11:23:05][effect_impl.cpp:22746]: [2201.9.6] Log effect, file: events/assign.txt line: 65. SHLAB S 2 labor 0 0 2213 5 districts 2 4 2 4 3 4 4 5 jobs 400 400 600 200 400
+[11:23:05][effect_impl.cpp:22746]: [2201.9.6] Log effect, file: events/assign.txt line: 44. SHLAB S 3 finances 19.351 804.71276 108.34544 2165.69387 77.11302 1751.11843 18.54651 421.00935 16.37412 216.01232
+[11:23:05][effect_impl.cpp:22746]: [2201.9.6] Log effect, file: events/assign.txt line: 45. SHLAB S 3 home
+[11:23:05][effect_impl.cpp:22746]: [2201.9.6] Log effect, file: events/assign.txt line: 46. SHLAB S 3 local
+[11:23:05][effect_impl.cpp:22746]: [2201.9.6] Log effect, file: events/assign.txt line: 65. SHLAB S 3 labor 0 0 671 4 districts 2 4 3 3 4 3 4 4 jobs 400 600 800 200 400
+[11:23:05][effect_impl.cpp:22746]: [2201.9.6] Log effect, file: events/assign.txt line: 44. SHLAB S 4 finances 15.04585 696.38628 72.47567 1303.3728 23.29947 721.93216 20.83133 514.62462 8.71883 143.71537
+[11:23:05][effect_impl.cpp:22746]: [2201.9.6] Log effect, file: events/assign.txt line: 45. SHLAB S 4 home
+[11:23:05][effect_impl.cpp:22746]: [2201.9.6] Log effect, file: events/assign.txt line: 46. SHLAB S 4 local
+[11:23:05][effect_impl.cpp:22746]: [2201.9.6] Log effect, file: events/assign.txt line: 65. SHLAB S 4 labor 0 0 1198 3 districts 2 3 2 3 3 3 4 3 jobs 400 400 750 200 550
+[11:23:05][effect_impl.cpp:22746]: [2201.9.6] Log effect, file: events/assign.txt line: 44. SHLAB S 5 finances 53.42987 1231.21962 65.47736 3322.77001 -1.83593 590.94778 24.13864 517.83728 17.63018 69.84386
+[11:23:05][effect_impl.cpp:22746]: [2201.9.6] Log effect, file: events/assign.txt line: 45. SHLAB S 5 home
+[11:23:05][effect_impl.cpp:22746]: [2201.9.6] Log effect, file: events/assign.txt line: 46. SHLAB S 5 local
+[11:23:05][effect_impl.cpp:22746]: [2201.9.6] Log effect, file: events/assign.txt line: 65. SHLAB S 5 labor 0 0 1868 5 districts 1 5 2 4 5 2 4 5 jobs 200 400 1000 200 400
+[11:23:05][effect_impl.cpp:22746]: [2201.9.6] Log effect, file: events/assign.txt line: 69. SHLAB S end
+[11:23:06][effect_impl.cpp:22746]: [2201.9.19] Log effect, file: events/assign.txt line: 77. SHLAB S 3 queued district 卡扎卡
+[11:23:06][effect_impl.cpp:22746]: [2201.9.19] Log effect, file: events/assign.txt line: 78. SHLAB S 3 capital queued district
+[11:23:06][effect_impl.cpp:22746]: [2201.9.19] Log effect, file: events/assign.txt line: 79. SHLAB S 3 queued district_city
+[11:23:06][effect_impl.cpp:22746]: [2201.9.19] Log effect, common/scripted_effects/sihai_orders.txt:10 @ scripted effect sh_note_kind at common/scripted_effects/sihai_orders.txt:13 @ scripted effect sh_note_district at file: events/sihai_orders.txt line: 16. SIHAI ORDER ACCEPT
+[11:23:06][effect_impl.cpp:22746]: [2201.9.20] Log effect, file: events/assign.txt line: 77. SHLAB S 4 queued district 尤斯特卡
+[11:23:06][effect_impl.cpp:22746]: [2201.9.20] Log effect, file: events/assign.txt line: 78. SHLAB S 4 capital queued district
+[11:23:06][effect_impl.cpp:22746]: [2201.9.20] Log effect, file: events/assign.txt line: 79. SHLAB S 4 queued district_city
+[11:23:06][effect_impl.cpp:22746]: [2201.9.20] Log effect, common/scripted_effects/sihai_orders.txt:10 @ scripted effect sh_note_kind at common/scripted_effects/sihai_orders.txt:13 @ scripted effect sh_note_district at file: events/sihai_orders.txt line: 16. SIHAI ORDER ACCEPT
+[11:23:06][effect_impl.cpp:22746]: [2201.9.21] Log effect, file: events/assign.txt line: 44. SHLAB S 1 finances 23.56178 681.43895 70.46635 2538.61158 32.32301 1473.35468 13.73534 962.38064 7.71696 79.18978
+[11:23:06][effect_impl.cpp:22746]: [2201.9.21] Log effect, file: events/assign.txt line: 45. SHLAB S 1 home
+[11:23:06][effect_impl.cpp:22746]: [2201.9.21] Log effect, file: events/assign.txt line: 46. SHLAB S 1 local
+[11:23:06][effect_impl.cpp:22746]: [2201.9.21] Log effect, file: events/assign.txt line: 65. SHLAB S 1 labor 0 0 64 8 districts 2 4 2 8 3 4 3 8 jobs 400 400 600 150 350
+[11:23:06][effect_impl.cpp:22746]: [2201.9.21] Log effect, file: events/assign.txt line: 44. SHLAB S 2 finances 17.19532 901.70658 71.65215 1410.12306 38.93407 994.10185 12.50212 339.95512 17.18109 162.98344
+[11:23:06][effect_impl.cpp:22746]: [2201.9.21] Log effect, file: events/assign.txt line: 45. SHLAB S 2 home
+[11:23:06][effect_impl.cpp:22746]: [2201.9.21] Log effect, file: events/assign.txt line: 46. SHLAB S 2 local
+[11:23:06][effect_impl.cpp:22746]: [2201.9.21] Log effect, file: events/assign.txt line: 65. SHLAB S 2 labor 0 0 2213 5 districts 2 4 2 4 3 4 4 5 jobs 400 400 600 200 400
+[11:23:06][effect_impl.cpp:22746]: [2201.9.21] Log effect, file: events/assign.txt line: 44. SHLAB S 3 finances 19.351 304.71276 108.34544 2165.69387 77.11302 1751.11843 18.54651 421.00935 16.37412 136.01232
+[11:23:06][effect_impl.cpp:22746]: [2201.9.21] Log effect, file: events/assign.txt line: 45. SHLAB S 3 home
+[11:23:06][effect_impl.cpp:22746]: [2201.9.21] Log effect, file: events/assign.txt line: 46. SHLAB S 3 local
+[11:23:06][effect_impl.cpp:22746]: [2201.9.21] Log effect, file: events/assign.txt line: 65. SHLAB S 3 labor 0 0 671 4 districts 2 3 3 3 4 3 4 3 jobs 400 600 800 200 400
+[11:23:06][effect_impl.cpp:22746]: [2201.9.21] Log effect, file: events/assign.txt line: 66. SHLAB S 3 building
+[11:23:06][effect_impl.cpp:22746]: [2201.9.21] Log effect, file: events/assign.txt line: 44. SHLAB S 4 finances 15.04585 196.38628 72.47567 1303.3728 23.29947 721.93216 20.83133 514.62462 8.71883 143.71537
+[11:23:06][effect_impl.cpp:22746]: [2201.9.21] Log effect, file: events/assign.txt line: 45. SHLAB S 4 home
+[11:23:06][effect_impl.cpp:22746]: [2201.9.21] Log effect, file: events/assign.txt line: 65. SHLAB S 4 labor 0 0 1198 3 districts 2 2 2 2 3 2 4 2 jobs 400 400 750 200 550
+[11:23:06][effect_impl.cpp:22746]: [2201.9.21] Log effect, file: events/assign.txt line: 66. SHLAB S 4 building
+[11:23:06][effect_impl.cpp:22746]: [2201.9.21] Log effect, file: events/assign.txt line: 44. SHLAB S 5 finances 53.42987 1231.21962 65.47736 3322.77001 -1.83593 590.94778 24.13864 517.83728 17.63018 69.84386
+[11:23:06][effect_impl.cpp:22746]: [2201.9.21] Log effect, file: events/assign.txt line: 45. SHLAB S 5 home
+[11:23:06][effect_impl.cpp:22746]: [2201.9.21] Log effect, file: events/assign.txt line: 46. SHLAB S 5 local
+[11:23:06][effect_impl.cpp:22746]: [2201.9.21] Log effect, file: events/assign.txt line: 65. SHLAB S 5 labor 0 0 1868 5 districts 1 5 2 4 5 2 4 5 jobs 200 400 1000 200 400
+[11:23:06][effect_impl.cpp:22746]: [2201.9.21] Log effect, file: events/assign.txt line: 69. SHLAB S end
+[11:23:06][effect_impl.cpp:22746]: [2201.9.21] Log effect, file: events/assign.txt line: 77. SHLAB S 5 queued district 德萨克
+[11:23:06][effect_impl.cpp:22746]: [2201.9.21] Log effect, file: events/assign.txt line: 78. SHLAB S 5 capital queued district
+[11:23:06][effect_impl.cpp:22746]: [2201.9.21] Log effect, file: events/assign.txt line: 84. SHLAB S 5 queued district_farming
+[11:23:06][effect_impl.cpp:22746]: [2201.9.21] Log effect, common/scripted_effects/sihai_orders.txt:10 @ scripted effect sh_note_kind at common/scripted_effects/sihai_orders.txt:18 @ scripted effect sh_note_district at file: events/sihai_orders.txt line: 16. SIHAI ORDER ACCEPT
+[11:23:07][effect_impl.cpp:22746]: [2201.9.24] Log effect, file: events/assign.txt line: 77. SHLAB S 2 queued district 贾卡洛
+[11:23:07][effect_impl.cpp:22746]: [2201.9.24] Log effect, file: events/assign.txt line: 78. SHLAB S 2 capital queued district
+[11:23:07][effect_impl.cpp:22746]: [2201.9.24] Log effect, file: events/assign.txt line: 79. SHLAB S 2 queued district_city
+[11:23:07][effect_impl.cpp:22746]: [2201.9.24] Log effect, common/scripted_effects/sihai_orders.txt:10 @ scripted effect sh_note_kind at common/scripted_effects/sihai_orders.txt:13 @ scripted effect sh_note_district at file: events/sihai_orders.txt line: 16. SIHAI ORDER ACCEPT
+[11:23:07][effect_impl.cpp:22746]: [2201.9.27] Log effect, file: events/assign.txt line: 98. SHLAB S 4 unqueued district 尤斯特卡
+[11:23:07][effect_impl.cpp:22746]: [2201.9.27] Log effect, file: events/assign.txt line: 99. SHLAB S 4 capital unqueued district
+[11:23:07][effect_impl.cpp:22746]: [2201.9.27] Log effect, file: events/assign.txt line: 100. SHLAB S 4 unqueued district_city
+[11:23:07][effect_impl.cpp:22746]: [2201.9.27] Log effect, common/scripted_effects/sihai_orders.txt:97 @ scripted effect sh_abandon_site at file: events/sihai_orders.txt line: 49. SIHAI ORDER RELEASED
+[11:23:08][effect_impl.cpp:22746]: [2201.10.6] Log effect, file: events/assign.txt line: 44. SHLAB S 1 finances 23.56476 605.00371 69.53363 2608.14521 32.27471 1505.62939 13.72724 976.10788 7.71779 86.90757
+[11:23:08][effect_impl.cpp:22746]: [2201.10.6] Log effect, file: events/assign.txt line: 45. SHLAB S 1 home
+[11:23:08][effect_impl.cpp:22746]: [2201.10.6] Log effect, file: events/assign.txt line: 46. SHLAB S 1 local
+[11:23:08][effect_impl.cpp:22746]: [2201.10.6] Log effect, file: events/assign.txt line: 65. SHLAB S 1 labor 0 0 59 8 districts 2 4 2 8 3 4 3 8 jobs 400 400 600 150 350
+[11:23:08][effect_impl.cpp:22746]: [2201.10.6] Log effect, file: events/assign.txt line: 44. SHLAB S 2 finances 17.18091 418.88749 72.63832 1482.76138 37.86814 1031.96999 12.38561 352.34073 17.17696 180.1604
+[11:23:08][effect_impl.cpp:22746]: [2201.10.6] Log effect, file: events/assign.txt line: 45. SHLAB S 2 home
+[11:23:08][effect_impl.cpp:22746]: [2201.10.6] Log effect, file: events/assign.txt line: 46. SHLAB S 2 local
+[11:23:08][effect_impl.cpp:22746]: [2201.10.6] Log effect, file: events/assign.txt line: 65. SHLAB S 2 labor 0 0 2141 6 districts 2 4 2 4 3 4 4 5 jobs 400 400 600 200 400
+[11:23:08][effect_impl.cpp:22746]: [2201.10.6] Log effect, file: events/assign.txt line: 66. SHLAB S 2 building
+[11:23:08][effect_impl.cpp:22746]: [2201.10.6] Log effect, file: events/assign.txt line: 44. SHLAB S 3 finances 19.35049 324.06325 109.58706 2275.28093 76.06148 1827.17991 18.28574 439.29509 16.37393 152.38625
+[11:23:08][effect_impl.cpp:22746]: [2201.10.6] Log effect, file: events/assign.txt line: 45. SHLAB S 3 home
+[11:23:08][effect_impl.cpp:22746]: [2201.10.6] Log effect, file: events/assign.txt line: 46. SHLAB S 3 local
+[11:23:08][effect_impl.cpp:22746]: [2201.10.6] Log effect, file: events/assign.txt line: 65. SHLAB S 3 labor 0 0 566 5 districts 2 4 3 3 4 3 4 4 jobs 400 600 800 200 400
+[11:23:08][effect_impl.cpp:22746]: [2201.10.6] Log effect, file: events/assign.txt line: 66. SHLAB S 3 building
+[11:23:08][effect_impl.cpp:22746]: [2201.10.6] Log effect, file: events/assign.txt line: 44. SHLAB S 4 finances 15.04787 711.43415 71.53398 1374.90678 23.24764 745.1798 20.83398 535.4586 8.7195 152.43487
+[11:23:08][effect_impl.cpp:22746]: [2201.10.6] Log effect, file: events/assign.txt line: 45. SHLAB S 4 home
+[11:23:08][effect_impl.cpp:22746]: [2201.10.6] Log effect, file: events/assign.txt line: 46. SHLAB S 4 local
+[11:23:08][effect_impl.cpp:22746]: [2201.10.6] Log effect, file: events/assign.txt line: 65. SHLAB S 4 labor 0 0 1194 3 districts 2 3 2 3 3 3 4 3 jobs 400 400 750 200 550
+[11:23:08][effect_impl.cpp:22746]: [2201.10.6] Log effect, file: events/assign.txt line: 44. SHLAB S 5 finances 53.42961 884.64923 41.22353 3363.99354 -2.87791 588.06987 23.88018 541.71746 17.62994 87.4738
+[11:23:08][effect_impl.cpp:22746]: [2201.10.6] Log effect, file: events/assign.txt line: 45. SHLAB S 5 home
+[11:23:08][effect_impl.cpp:22746]: [2201.10.6] Log effect, file: events/assign.txt line: 46. SHLAB S 5 local
+[11:23:08][effect_impl.cpp:22746]: [2201.10.6] Log effect, file: events/assign.txt line: 65. SHLAB S 5 labor 0 0 1753 6 districts 1 5 2 4 5 1 4 5 jobs 200 400 1000 200 400
+[11:23:08][effect_impl.cpp:22746]: [2201.10.6] Log effect, file: events/assign.txt line: 66. SHLAB S 5 building
+[11:23:08][effect_impl.cpp:22746]: [2201.10.6] Log effect, file: events/assign.txt line: 69. SHLAB S end
+[11:23:08][effect_impl.cpp:22746]: [2201.10.8] Log effect, common/scripted_effects/sihai_orders.txt:10 @ scripted effect sh_note_kind at common/scripted_effects/sihai_orders.txt:14 @ scripted effect sh_note_district at file: events/sihai_orders.txt line: 16. SIHAI ORDER ACCEPT
+[11:23:09][effect_impl.cpp:22746]: [2201.10.21] Log effect, file: events/assign.txt line: 44. SHLAB S 1 finances 23.56476 605.00371 69.53363 2608.14521 32.27471 1505.62939 13.72724 976.10788 7.71779 86.90757
+[11:23:09][effect_impl.cpp:22746]: [2201.10.21] Log effect, file: events/assign.txt line: 45. SHLAB S 1 home
+[11:23:09][effect_impl.cpp:22746]: [2201.10.21] Log effect, file: events/assign.txt line: 46. SHLAB S 1 local
+[11:23:09][effect_impl.cpp:22746]: [2201.10.21] Log effect, file: events/assign.txt line: 65. SHLAB S 1 labor 0 0 59 8 districts 2 4 2 8 3 4 3 8 jobs 400 400 600 150 350
+[11:23:09][effect_impl.cpp:22746]: [2201.10.21] Log effect, file: events/assign.txt line: 44. SHLAB S 2 finances 17.18091 418.88749 72.63832 1482.76138 37.86814 1031.96999 12.38561 352.34073 17.17696 180.1604
+[11:23:09][effect_impl.cpp:22746]: [2201.10.21] Log effect, file: events/assign.txt line: 45. SHLAB S 2 home
+[11:23:09][effect_impl.cpp:22746]: [2201.10.21] Log effect, file: events/assign.txt line: 46. SHLAB S 2 local
+[11:23:09][effect_impl.cpp:22746]: [2201.10.21] Log effect, file: events/assign.txt line: 65. SHLAB S 2 labor 0 0 2141 6 districts 2 4 2 4 3 4 4 5 jobs 400 400 600 200 400
+[11:23:09][effect_impl.cpp:22746]: [2201.10.21] Log effect, file: events/assign.txt line: 66. SHLAB S 2 building
+[11:23:09][effect_impl.cpp:22746]: [2201.10.21] Log effect, file: events/assign.txt line: 44. SHLAB S 3 finances 19.35049 324.06325 109.58706 1975.28093 76.06148 1827.17991 18.28574 439.29509 16.37393 152.38625
+[11:23:09][effect_impl.cpp:22746]: [2201.10.21] Log effect, file: events/assign.txt line: 45. SHLAB S 3 home
+[11:23:09][effect_impl.cpp:22746]: [2201.10.21] Log effect, file: events/assign.txt line: 46. SHLAB S 3 local
+[11:23:09][effect_impl.cpp:22746]: [2201.10.21] Log effect, file: events/assign.txt line: 65. SHLAB S 3 labor 0 0 566 5 districts 2 4 3 3 4 3 4 4 jobs 400 600 800 200 400
+[11:23:09][effect_impl.cpp:22746]: [2201.10.21] Log effect, file: events/assign.txt line: 66. SHLAB S 3 building
+[11:23:09][effect_impl.cpp:22746]: [2201.10.21] Log effect, file: events/assign.txt line: 44. SHLAB S 4 finances 15.04787 711.43415 71.53398 1374.90678 23.24764 745.1798 20.83398 535.4586 8.7195 152.43487
+[11:23:09][effect_impl.cpp:22746]: [2201.10.21] Log effect, file: events/assign.txt line: 45. SHLAB S 4 home
+[11:23:09][effect_impl.cpp:22746]: [2201.10.21] Log effect, file: events/assign.txt line: 46. SHLAB S 4 local
+[11:23:09][effect_impl.cpp:22746]: [2201.10.21] Log effect, file: events/assign.txt line: 65. SHLAB S 4 labor 0 0 1194 3 districts 2 3 2 3 3 3 4 3 jobs 400 400 750 200 550
+[11:23:09][effect_impl.cpp:22746]: [2201.10.21] Log effect, file: events/assign.txt line: 44. SHLAB S 5 finances 53.42961 884.64923 41.22353 3363.99354 -2.87791 588.06987 23.88018 541.71746 17.62994 87.4738
+[11:23:09][effect_impl.cpp:22746]: [2201.10.21] Log effect, file: events/assign.txt line: 45. SHLAB S 5 home
+[11:23:09][effect_impl.cpp:22746]: [2201.10.21] Log effect, file: events/assign.txt line: 46. SHLAB S 5 local
+[11:23:09][effect_impl.cpp:22746]: [2201.10.21] Log effect, file: events/assign.txt line: 65. SHLAB S 5 labor 0 0 1753 6 districts 1 5 2 4 5 1 4 5 jobs 200 400 1000 200 400
+[11:23:09][effect_impl.cpp:22746]: [2201.10.21] Log effect, file: events/assign.txt line: 66. SHLAB S 5 building
+[11:23:09][effect_impl.cpp:22746]: [2201.10.21] Log effect, file: events/assign.txt line: 69. SHLAB S end
+[11:23:10][effect_impl.cpp:22746]: [2201.10.25] Log effect, file: events/assign.txt line: 77. SHLAB S 4 queued district 尤斯特卡
+[11:23:10][effect_impl.cpp:22746]: [2201.10.25] Log effect, file: events/assign.txt line: 78. SHLAB S 4 capital queued district
+[11:23:10][effect_impl.cpp:22746]: [2201.10.25] Log effect, file: events/assign.txt line: 79. SHLAB S 4 queued district_city
+[11:23:10][effect_impl.cpp:22746]: [2201.10.25] Log effect, common/scripted_effects/sihai_orders.txt:10 @ scripted effect sh_note_kind at common/scripted_effects/sihai_orders.txt:13 @ scripted effect sh_note_district at file: events/sihai_orders.txt line: 16. SIHAI ORDER ACCEPT
+[11:23:11][effect_impl.cpp:22746]: [2201.11.2] Log effect, file: events/assign.txt line: 98. SHLAB S 4 unqueued district 尤斯特卡
+[11:23:11][effect_impl.cpp:22746]: [2201.11.2] Log effect, file: events/assign.txt line: 99. SHLAB S 4 capital unqueued district
+[11:23:11][effect_impl.cpp:22746]: [2201.11.2] Log effect, file: events/assign.txt line: 100. SHLAB S 4 unqueued district_city
+[11:23:11][effect_impl.cpp:22746]: [2201.11.2] Log effect, common/scripted_effects/sihai_orders.txt:97 @ scripted effect sh_abandon_site at file: events/sihai_orders.txt line: 49. SIHAI ORDER RELEASED
+[11:23:11][effect_impl.cpp:22746]: [2201.11.6] Log effect, file: events/assign.txt line: 44. SHLAB S 1 finances 23.56748 628.57119 69.60037 2677.74558 32.22584 1537.85523 13.71882 989.8267 7.71856 94.62613
+[11:23:11][effect_impl.cpp:22746]: [2201.11.6] Log effect, file: events/assign.txt line: 45. SHLAB S 1 home
+[11:23:11][effect_impl.cpp:22746]: [2201.11.6] Log effect, file: events/assign.txt line: 46. SHLAB S 1 local
+[11:23:11][effect_impl.cpp:22746]: [2201.11.6] Log effect, file: events/assign.txt line: 65. SHLAB S 1 labor 0 0 53 8 districts 2 4 2 8 3 4 3 8 jobs 400 400 600 150 350
+[11:23:11][effect_impl.cpp:22746]: [2201.11.6] Log effect, file: events/assign.txt line: 44. SHLAB S 2 finances 17.23853 436.12602 72.78387 1555.54525 37.93186 1069.90185 12.45166 364.79239 17.19347 197.35387
+[11:23:11][effect_impl.cpp:22746]: [2201.11.6] Log effect, file: events/assign.txt line: 45. SHLAB S 2 home
+[11:23:11][effect_impl.cpp:22746]: [2201.11.6] Log effect, file: events/assign.txt line: 46. SHLAB S 2 local
+[11:23:11][effect_impl.cpp:22746]: [2201.11.6] Log effect, file: events/assign.txt line: 65. SHLAB S 2 labor 0 0 2137 6 districts 2 4 2 4 3 4 4 5 jobs 400 400 600 200 400
+[11:23:11][effect_impl.cpp:22746]: [2201.11.6] Log effect, file: events/assign.txt line: 66. SHLAB S 2 building
+[11:23:11][effect_impl.cpp:22746]: [2201.11.6] Log effect, file: events/assign.txt line: 44. SHLAB S 3 finances 19.34998 343.41323 113.15434 2088.43527 76.00995 1903.18986 18.27497 457.57006 16.37374 168.75999
+[11:23:11][effect_impl.cpp:22746]: [2201.11.6] Log effect, file: events/assign.txt line: 45. SHLAB S 3 home
+[11:23:11][effect_impl.cpp:22746]: [2201.11.6] Log effect, file: events/assign.txt line: 46. SHLAB S 3 local
+[11:23:11][effect_impl.cpp:22746]: [2201.11.6] Log effect, file: events/assign.txt line: 65. SHLAB S 3 labor 0 0 561 5 districts 2 4 3 3 4 3 4 4 jobs 400 600 800 200 400
+[11:23:11][effect_impl.cpp:22746]: [2201.11.6] Log effect, file: events/assign.txt line: 66. SHLAB S 3 building
+[11:23:11][effect_impl.cpp:22746]: [2201.11.6] Log effect, file: events/assign.txt line: 44. SHLAB S 4 finances 15.04931 626.48346 71.34773 1446.25451 23.20569 768.38549 20.83662 556.29522 8.71998 161.15485
+[11:23:11][effect_impl.cpp:22746]: [2201.11.6] Log effect, file: events/assign.txt line: 45. SHLAB S 4 home
+[11:23:11][effect_impl.cpp:22746]: [2201.11.6] Log effect, file: events/assign.txt line: 46. SHLAB S 4 local
+[11:23:11][effect_impl.cpp:22746]: [2201.11.6] Log effect, file: events/assign.txt line: 65. SHLAB S 4 labor 0 0 1191 3 districts 2 3 2 3 3 3 4 3 jobs 400 400 750 200 550
+[11:23:11][effect_impl.cpp:22746]: [2201.11.6] Log effect, file: events/assign.txt line: 44. SHLAB S 5 finances 53.42934 938.07857 41.22274 3405.21628 -2.91989 585.14998 23.87172 565.58918 17.6297 105.1035
+[11:23:11][effect_impl.cpp:22746]: [2201.11.6] Log effect, file: events/assign.txt line: 45. SHLAB S 5 home
+[11:23:11][effect_impl.cpp:22746]: [2201.11.6] Log effect, file: events/assign.txt line: 46. SHLAB S 5 local
+[11:23:11][effect_impl.cpp:22746]: [2201.11.6] Log effect, file: events/assign.txt line: 65. SHLAB S 5 labor 0 0 1749 6 districts 1 5 2 4 5 1 4 5 jobs 200 400 1000 200 400
+[11:23:11][effect_impl.cpp:22746]: [2201.11.6] Log effect, file: events/assign.txt line: 66. SHLAB S 5 building
+[11:23:11][effect_impl.cpp:22746]: [2201.11.6] Log effect, file: events/assign.txt line: 69. SHLAB S end
