@@ -1,5 +1,5 @@
 ﻿l_polish:
- SIHAI_START_TITLE:0 "Sihai AI 0.28.7"
+ SIHAI_START_TITLE:0 "Sihai AI 0.28.8"
  SIHAI_START_TEXT:0 "Wczytano Sihai AI. Imperia sterowane przez SI będą automatycznie dostosowywać swoje strategie."
  SIHAI_AFTER_WAR_TITLE:0 "Sihai AI · Zapis wojny"
  SIHAI_AFTER_WAR_TEXT:0 "$SIHAI_PEER$ zachowa wynik tej wojny w pamięci przez 12 lat. Dane o flotach nadal tracą ważność. Datę końca rozejmu sprawdź na ekranie dyplomacji."
@@ -20,6 +20,8 @@
  SIHAI_ROUTE_OPEN:0 "Imperium $SIHAI_PEER$ otworzyło dla ciebie granice. Ręcznie otwórz swoje na ekranie dyplomacji lub pozostaw je otwarte."
  SIHAI_ROUTE_KEPT:0 "Imperium $SIHAI_PEER$ dwukrotnie potwierdziło swobodne przejście w obu kierunkach."
  SIHAI_ROUTE_GAP:0 "Imperium $SIHAI_PEER$ dwukrotnie stwierdziło, że otwarte były tylko jego własne granice."
+ SIHAI_ENVOY_TITLE:0 "Sihai AI · Odwołanie wysłannika"
+ SIHAI_ENVOY_TEXT:0 "$SIHAI_PEER$ odwołuje wysłannika, który pracował nad poprawą stosunków z nami. Zadania naszych wysłanników pozostają bez zmian."
  SIHAI_SECURITY_TITLE:0 "Sihai AI · Kontrola granic"
  SIHAI_ROUTE_REVOKED:0 "Po przeglądzie bezpieczeństwa państwo $SIHAI_PEER$ cofnęło nam prawo przejścia. Nasza polityka graniczna nie uległa zmianie."
  SIHAI_ROUTE_LAPSED:0 "Imperium $SIHAI_PEER$ nie mogło sprawdzić dostępu i wstrzymało się z oceną."
@@ -46,4 +48,4 @@
  SIHAI_WARNING_TITLE:0 "Sihai AI · Ostrzeżenie o kryzysie"
  SIHAI_WARNING_TEXT:0 "Imperium $SIHAI_PEER$ informuje, że jego flota napotkała siły kryzysu. Sam raport nie pozwala ustalić ich położenia ani kierunku ruchu."
  SIHAI_UPGRADE_TITLE:0 "Sihai AI · Aktualizacja wersji"
- SIHAI_UPGRADE_TEXT:0 "Wznowiono grę z Sihai AI 0.28.7. Zarejestrowane wcześniej imperia SI wezmą udział w nowych interakcjach. Poprzednie decyzje nie będą ponownie oceniane."
+ SIHAI_UPGRADE_TEXT:0 "Wznowiono grę z Sihai AI 0.28.8. Zarejestrowane wcześniej imperia SI wezmą udział w nowych interakcjach. Poprzednie decyzje nie będą ponownie oceniane."

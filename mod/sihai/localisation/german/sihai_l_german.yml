@@ -1,5 +1,5 @@
 ﻿l_german:
- SIHAI_START_TITLE:0 "Sihai AI 0.28.7"
+ SIHAI_START_TITLE:0 "Sihai AI 0.28.8"
  SIHAI_START_TEXT:0 "Sihai AI geladen. KI-Reiche passen ihre Strategien automatisch an."
  SIHAI_AFTER_WAR_TITLE:0 "Sihai AI · Kriegsbilanz"
  SIHAI_AFTER_WAR_TEXT:0 "$SIHAI_PEER$ merkt sich das Kriegsergebnis 12 Jahre lang. Flottendaten veralten weiterhin. Die Waffenruhe steht in der Diplomatieansicht."
@@ -20,6 +20,8 @@
  SIHAI_ROUTE_OPEN:0 "$SIHAI_PEER$ hat uns die Grenzen geöffnet. Öffnet unsere Grenzen manuell in der Diplomatieansicht oder lasst sie offen."
  SIHAI_ROUTE_KEPT:0 "$SIHAI_PEER$ stellte bei beiden Prüfungen fest, dass die Grenzen beider Reiche offen waren."
  SIHAI_ROUTE_GAP:0 "$SIHAI_PEER$ stellte bei beiden Prüfungen fest, dass nur die eigenen Grenzen offen waren."
+ SIHAI_ENVOY_TITLE:0 "Sihai AI · Gesandter zurückgerufen"
+ SIHAI_ENVOY_TEXT:0 "$SIHAI_PEER$ hat den Gesandten zur Verbesserung unserer Beziehungen zurückgerufen. Die Aufträge unserer Gesandten bleiben unverändert."
  SIHAI_SECURITY_TITLE:0 "Sihai AI · Grenzüberprüfung"
  SIHAI_ROUTE_REVOKED:0 "$SIHAI_PEER$ hat euch nach einer Sicherheitsprüfung das Durchreiserecht entzogen. Eure eigene Grenzpolitik bleibt unverändert."
  SIHAI_ROUTE_LAPSED:0 "$SIHAI_PEER$ konnte den Zugang nicht prüfen und enthält sich eines Urteils."
@@ -46,4 +48,4 @@
  SIHAI_WARNING_TITLE:0 "Sihai AI · Krisenwarnung"
  SIHAI_WARNING_TEXT:0 "$SIHAI_PEER$ meldet, dass seine Flotte auf Krisenstreitkräfte gestoßen ist. Aus dieser Meldung allein gehen weder Standort noch Bewegungen der Bedrohung hervor."
  SIHAI_UPGRADE_TITLE:0 "Sihai AI · Versionsupdate"
- SIHAI_UPGRADE_TEXT:0 "Die Partie wird mit Sihai AI 0.28.7 fortgesetzt. Bereits registrierte KI-Reiche nehmen an den neuen Interaktionen teil. Frühere Entscheidungen werden nicht neu bewertet."
+ SIHAI_UPGRADE_TEXT:0 "Die Partie wird mit Sihai AI 0.28.8 fortgesetzt. Bereits registrierte KI-Reiche nehmen an den neuen Interaktionen teil. Frühere Entscheidungen werden nicht neu bewertet."

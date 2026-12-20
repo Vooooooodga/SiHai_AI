@@ -129,6 +129,15 @@ country_event = {
                 }
             }
         }
+        # A targeted staffing decision, never a scan of foreign assignments.
+        else_if = {
+            limit = {
+                sh_envoy28_room = yes
+                NOT = { has_country_flag = sh_envoy28_open }
+                any_envoy = { sh_envoy28_candidate = yes }
+            }
+            sh_envoy28_consider = yes
+        }
         # A confirmed diplomatic incident can also prompt a domestic
         # response. The standing opinion is not dated as a fresh attack.
         else_if = {
@@ -385,6 +394,7 @@ country_event = {
     immediate = {
         remove_country_flag = sh_senate_support
         set_timed_country_flag = { flag = sh_senate_rebuff days = 1080 }
+        sh_floor28_observe = yes
     }
 }
 country_event = {
@@ -395,6 +405,7 @@ country_event = {
     immediate = {
         remove_country_flag = sh_senate_rebuff
         set_timed_country_flag = { flag = sh_senate_support days = 1080 }
+        sh_floor28_observe = yes
     }
 }
 # ROOT federation leader. Only the actual proposer learns from the vote.
@@ -525,5 +536,34 @@ country_event = {
             log = "SIHAI SUPPLY still short after report"
         }
         else = { log = "SIHAI SUPPLY shortage ended cause unknown" }
+    }
+}
+
+# Both membership hooks scope ROOT to the president and FROM to the member.
+# Only unkeyed federation observations expire here. Keep bilateral war history.
+country_event = {
+    id = sihaiwater.400
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = {
+        exists = from
+        from = {
+            sh_active = yes
+            NOT = { is_same_value = root }
+            OR = {
+                has_country_flag = sh_ally_seen
+                has_country_flag = sh_ally_fighting
+                has_country_flag = sh_law_pass
+                has_country_flag = sh_law_fail
+            }
+        }
+    }
+    immediate = {
+        from = {
+            remove_country_flag = sh_ally_seen
+            remove_country_flag = sh_ally_fighting
+            remove_country_flag = sh_law_pass
+            remove_country_flag = sh_law_fail
+        }
     }
 }

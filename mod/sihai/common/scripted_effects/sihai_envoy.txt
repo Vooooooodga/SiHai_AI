@@ -1,0 +1,127 @@
+# AI country at the annual review. One envoy, one partner, one reason.
+# ROOT -> envoy -> foreign location -> ROOT. Preserve both identity scopes.
+sh_envoy28_consider = {
+    random_envoy = {
+        limit = { sh_envoy28_candidate = yes }
+        set_timed_leader_flag = { flag = sh_envoy28_review@root days = 95 }
+        envoy_location_country = {
+            root = {
+                set_timed_country_flag = { flag = sh_envoy28_open days = 95 }
+                set_timed_country_flag = { flag = sh_envoy28_case@prev days = 95 }
+                if = {
+                    limit = { prev = { sh_player28_peer = yes } }
+                    set_timed_country_flag = { flag = sh_envoy28_human@prev days = 300 }
+                }
+                else = { set_timed_country_flag = { flag = sh_envoy28_ai@prev days = 300 } }
+                if = {
+                    limit = { sh_envoy28_incident = { PEER = prev } }
+                    set_timed_country_flag = { flag = sh_envoy28_spy@prev days = 95 }
+                }
+                else = { set_timed_country_flag = { flag = sh_envoy28_pledge@prev days = 95 } }
+                if = {
+                    limit = { OR = { is_democratic_authority = yes has_valid_civic = civic_parliamentary_system } }
+                    country_event = { id = sihaiwater.396 days = 75 scopes = { from = prev fromfrom = prevprev } }
+                }
+                else = { country_event = { id = sihaiwater.396 days = 35 scopes = { from = prev fromfrom = prevprev } } }
+                log = "SIHAI ENVOY continue or recall \\[Root.GetName] / \\[Prev.GetName]"
+            }
+        }
+    }
+}
+
+# Called only after validating the same assignment, task, ownership,
+# cooldown and subject. Never cancel all envoys assigned to a country.
+sh_envoy28_request = {
+    sh_strategy_spend = yes
+    set_timed_country_flag = { flag = sh_envoy28_verify@from days = 15 }
+    if = {
+        limit = { sh_envoy28_demand = yes }
+        set_timed_country_flag = { flag = sh_envoy28_need@from days = 210 }
+    }
+    fromfrom = {
+        set_timed_leader_flag = { flag = sh_envoy28_requested@root days = 210 }
+        unassign_leader = this
+    }
+    country_event = { id = sihaiwater.397 days = 5 scopes = { from = from fromfrom = fromfrom } }
+    log = "SIHAI ENVOY recall requested \\[Root.GetName] / \\[From.GetName]"
+}
+
+# This notification reports only a public change in bilateral relations.
+# It never discloses a spy, internal evidence or an envoy's next assignment.
+sh_envoy28_notify = {
+    if = {
+        limit = {
+            has_country_flag = sh_envoy28_human@from
+            from = {
+                sh_player28_peer = yes
+                NOR = { has_country_flag = sh_envoy28_quiet has_country_flag = sh_route28_quiet }
+            }
+        }
+        from = {
+            set_timed_country_flag = { flag = sh_envoy28_quiet days = 360 }
+            create_message = {
+                type = SIHAI_ENVOY
+                localization = SIHAI_ENVOY_TEXT
+                target = root
+                days = 60
+                variable = { type = name localization = SIHAI_PEER scope = root }
+            }
+        }
+        log = "SIHAI ENVOY notice requested"
+    }
+}
+
+# Invoke only synchronously from resolution passed / failed. FROM, if
+# present, is the resolution target and is excluded from this observation.
+# Choose one known partner before checking the public vote. Ignore
+# abstentions, vetoes and any resolution we did not ourselves support.
+sh_floor28_observe = {
+    if = {
+        limit = {
+            sh_028_active = yes
+            is_difficulty > 3
+            is_galactic_community_member = yes
+            position_on_last_resolution = support
+        }
+        random_relation = {
+            limit = {
+                is_country_type = default
+                is_galactic_community_member = yes
+                NOT = { is_same_value = root }
+                NOT = { AND = { exists = from is_same_value = from } }
+                has_communications = root
+                root = {
+                    has_communications = prev
+                    OR = {
+                        has_commercial_pact = prev
+                        has_research_agreement = prev
+                        has_defensive_pact = prev
+                        is_in_federation_with = prev
+                        is_improving_relations_with = prev
+                    }
+                }
+            }
+            if = {
+                limit = { position_on_last_resolution = support }
+                root = { sh_floor28_write = { SIDE = aligned OTHER = opposed } }
+            }
+            else_if = {
+                limit = { position_on_last_resolution = oppose }
+                root = { sh_floor28_write = { SIDE = opposed OTHER = aligned } }
+            }
+        }
+    }
+}
+# A contrary vote clears both the old direction and its repeat credit.
+sh_floor28_write = {
+    remove_country_flag = sh_floor28_repeat_$OTHER$@prev
+    remove_country_flag = sh_floor28_$OTHER$@prev
+    if = {
+        limit = { is_difficulty > 4 has_country_flag = sh_floor28_$SIDE$@prev }
+        remove_country_flag = sh_floor28_repeat_$SIDE$@prev
+        set_timed_country_flag = { flag = sh_floor28_repeat_$SIDE$@prev days = 1440 }
+    }
+    remove_country_flag = sh_floor28_$SIDE$@prev
+    set_timed_country_flag = { flag = sh_floor28_$SIDE$@prev days = 2160 }
+    log = "SIHAI ASSEMBLY $SIDE$ \\[Root.GetName] / \\[Prev.GetName]"
+}

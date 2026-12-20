@@ -141,7 +141,8 @@ sh_withdrawal_case = {
         sh_attribution = { PEER = prev }
         OR = {
             has_rival = prev
-            is_harming_relations_with = prev
+            # Our own harm-relations mission says nothing about their actions.
+            has_country_flag = sh_incoming_claim@prev
             opinion = { who = prev value < -50 }
         }
     }

@@ -1,5 +1,5 @@
 ﻿l_simp_chinese:
- SIHAI_START_TITLE:0 "四海 AI 0.28.7"
+ SIHAI_START_TITLE:0 "四海 AI 0.28.8"
  SIHAI_START_TEXT:0 "已加载四海 AI。电脑帝国将自行调整战略，无需额外操作。"
  SIHAI_AFTER_WAR_TITLE:0 "四海 AI · 战后记录"
  SIHAI_AFTER_WAR_TEXT:0 "$SIHAI_PEER$已记下这场战争的结果。这段记录保留 12 年，军力情报仍会过期。停战期限以外交界面为准。"
@@ -20,6 +20,8 @@
  SIHAI_ROUTE_OPEN:0 "$SIHAI_PEER$已向你方开放边境。请在外交界面手动开放或保持开放。"
  SIHAI_ROUTE_KEPT:0 "$SIHAI_PEER$两次查看时，双方边境均已互相开放。"
  SIHAI_ROUTE_GAP:0 "$SIHAI_PEER$报告，两次查看时均已向你方开放边境，但未见你方对等开放。"
+ SIHAI_ENVOY_TITLE:0 "四海 AI · 特使召回"
+ SIHAI_ENVOY_TEXT:0 "$SIHAI_PEER$已召回派来改善双方关系的特使。这次召回不影响你方的特使。"
  SIHAI_SECURITY_TITLE:0 "四海 AI · 边境审查"
  SIHAI_ROUTE_REVOKED:0 "$SIHAI_PEER$在安全审查后撤回了对你方的通行许可。你方的边境设置未因此改变。"
  SIHAI_ROUTE_LAPSED:0 "$SIHAI_PEER$未能确认通行情况，暂不作判断。"
@@ -46,4 +48,4 @@
  SIHAI_WARNING_TITLE:0 "四海 AI · 危机预警"
  SIHAI_WARNING_TEXT:0 "$SIHAI_PEER$报告其舰队遭遇危机势力。尚不能据此判断威胁位置或动向。"
  SIHAI_UPGRADE_TITLE:0 "四海 AI · 版本更新"
- SIHAI_UPGRADE_TEXT:0 "已接续四海 AI 0.28.7。旧局已登记的电脑帝国将参与新版互动，不追溯以往的决定。"
+ SIHAI_UPGRADE_TEXT:0 "已接续四海 AI 0.28.8。旧局已登记的电脑帝国将参与新版互动，不追溯以往的决定。"

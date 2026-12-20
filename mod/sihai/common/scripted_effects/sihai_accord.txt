@@ -42,6 +42,12 @@ sh_request_access = {
         weights = {
             base = 1
             modifier = { factor = 1.6 root = { has_country_flag = sh_helped@prev } }
+            # Political alignment can break a tie between valid partners.
+            # It grants neither access nor a reputation for honesty.
+            modifier = { factor = 1.22 root = { sh_floor28_memory = { PEER = prev SIDE = aligned } } }
+            modifier = { factor = 1.15 root = { sh_floor28_memory = { PEER = prev SIDE = repeat_aligned } } }
+            modifier = { factor = 0.86 root = { sh_floor28_memory = { PEER = prev SIDE = opposed } } }
+            modifier = { factor = 0.88 root = { sh_floor28_memory = { PEER = prev SIDE = repeat_opposed } } }
             modifier = { factor = 1.3 root = { has_country_flag = sh_two_prompt@prev } }
             modifier = { factor = 1.4 root = { has_country_flag = sh_access_both@prev } }
             modifier = { factor = 1.65 root = { sh_rep28_reliable = { PEER = prev } } }
@@ -132,6 +138,14 @@ sh_access_result = {
         if = {
             limit = { NOT = { has_country_flag = sh_first_move } }
             sh_rep28_unreturned = yes
+            # Already open when we accepted. Review reciprocity without
+            # claiming a grant, even if a previous negotiation left one.
+            if = {
+                limit = { sh_028_active = yes has_country_flag = sh_route28_round@from }
+                remove_country_flag = sh_missed_grant@from
+                set_timed_country_flag = { flag = sh_late_existing28@from days = 740 }
+                sh_schedule_return_review = yes
+            }
         }
         sh_remember_unreturned = yes
         log = "SIHAI ACCORD unilateral no attribution"
@@ -149,6 +163,9 @@ sh_start_study = {
             modifier = { factor = 1.5 has_commercial_pact = root }
             modifier = { factor = 1.5 has_non_aggression_pact = root }
             modifier = { factor = 1.3 root = { has_country_flag = sh_helped@prev } }
+            # Disagreement can make observing a research partner more useful.
+            modifier = { factor = 1.2 root = { sh_floor28_memory = { PEER = prev SIDE = opposed } } }
+            modifier = { factor = 1.2 root = { sh_floor28_memory = { PEER = prev SIDE = repeat_opposed } } }
         }
         root = {
             set_timed_country_flag = { flag = sh_pace days = 90 }

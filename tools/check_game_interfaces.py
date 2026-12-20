@@ -33,6 +33,12 @@ LITERAL = {
 # Declared root types reviewed against common/on_actions/00_on_actions.txt
 # and the matching stock events. This table does not test the engine callback.
 ENTRY = {
+    'on_resolution_failed': (177, 'country'),
+    'on_resolution_passed': (178, 'country'),
+    'on_resolution_vetoed': (399, 'country'),
+    'on_join_federation': (400, 'country'),
+    'on_leave_federation': (400, 'country'),
+    'on_agreement_change_accepted': (138, 'agreement'),
     'on_district_queued': (60, 'carrier'),
     'on_building_queued': (61, 'carrier'),
     'on_district_unqueued': (394, 'carrier'),
@@ -82,6 +88,59 @@ def folder(path):
 def expect(condition, detail):
     if not condition:
         raise ValueError(detail)
+
+
+def check_diplomacy(game,local,source,events,docs):
+    """Guard literal staffing scope, vote sources and recall call sites only."""
+    def compact(text):
+        return ' '.join(TEXT.sub(' ', text).split())
+    def definitions(kind):
+        return {k:compact(b) for k,b,d in blocks(folder(local/kind)) if not d}
+    effects = definitions('scripted_effects')
+    triggers = definitions('scripted_triggers')
+    records = {}
+    for k,b,d in blocks(events):
+        if d == 0 and k.endswith('_event'):
+            match = re.search(r'\bid\s*=\s*sihaiwater\.(\d+)\b', b)
+            if match:
+                records[int(match[1])] = compact(b)
+    raw = compact(source)
+    stock = compact(read(game/'events'/'first_contact_dlc_situation_events.txt'))
+    tasks = read(docs/'triggers.log')
+    expect('unassign_leader = this' in stock and 'exists = envoy_location_country' in stock
+           and 'task = improve_relations' in stock and 'has_envoy_cooldown - ' in tasks,
+           'Review stock envoy interface')
+    expect('remove_envoys_to' not in raw and raw.count('unassign_leader =') == 1
+           and 'fromfrom = { set_timed_leader_flag = { flag = sh_envoy28_requested@root days = 210 } unassign_leader = this }' in effects['sh_envoy28_request'],
+           'Unexpected envoy reassignment')
+    expect(raw.count('sh_envoy28_request = yes') == 1 and 'sh_envoy28_request = yes' in records[396]
+           and 'sh_envoy28_room = yes sh_envoy28_same = yes' in records[396]
+           and 'sh_envoy28_authorized = no' in records[396] and 'sh_028_active = yes' in triggers['sh_envoy28_room'],
+           'Review recall authorization')
+    expect(all(key in triggers['sh_envoy28_same'] for key in (
+        'count = 1','is_same_value = fromfrom','has_leader_flag = sh_envoy28_review@root',
+        'has_envoy_task = { task = improve_relations target = from }',
+        'is_owned_by = root','has_envoy_cooldown = no','envoy_location_country = { is_same_value = from }')),
+        'Review identity and task filters')
+    expect(effects['sh_envoy28_consider'].count('scopes = { from = prev fromfrom = prevprev }') == 2
+           and 'scopes = { from = from fromfrom = fromfrom }' in effects['sh_envoy28_request']
+           and 'scopes = { from = from fromfrom = fromfrom }' in records[397],
+           'Review delayed envoy identities')
+    expect(raw.count('sh_envoy28_notify = yes') == 1 and 'sh_envoy28_notify = yes' in records[397]
+           and 'has_envoy_task = { task = none }' in records[397]
+           and 'is_improving_relations_with = from' in records[397], 'Review player notice')
+    expect('position_on_last_resolution = support' in compact(read(game/'events'/'galactic_community_events.txt'))
+           and 'position_on_last_resolution = oppose' in compact(read(game/'events'/'biogenesis_origin_events.txt'))
+           and {i for i,b in records.items() if 'sh_floor28_observe = yes' in b} == {177,178}
+           and 'from = { remove_country_flag = sh_senate_support' in records[399]
+           and 'from = { remove_country_flag = sh_ally_seen' in records[400],
+           'Verify resolution and federation observations')
+    expect('sh_office28_assembly' in records[136] and 'sh_office28_contract' in records[138]
+           and all('sh_office28_review' in records[i] for i in (136,138)), 'Review project credit')
+    expect('NOT = { has_country_flag = sh_late_existing28@from }' in records[191]
+           and 'has_country_flag = sh_missed_grant@from' in records[191]
+           and 'sh_end_unilateral' not in records[192], 'Review late access withdrawal')
+    print('Envoy: one scoped unassignment, identity/task guards, two follow-ups. Vote and late access declarations checked.')
 
 
 def check_security(base,local,source):
@@ -195,6 +254,7 @@ def check(game, docs):
                and not re.search(r'\b(?:JOB|job|can_work_specific_job)\s*=\s*'+display+r'\b',source),
                'Review display-only job '+display)
     print('District vacancy cap:',ceiling[1],'capital age/size, mining affinity and two display-only jobs checked')
+    check_diplomacy(game,local,source,events,docs)
     check_security(base,local,source)
     agendas = set(HEADER.findall(folder(base / 'council_agendas')))
     finish = set(HEADER.findall(folder(base / 'static_modifiers')))

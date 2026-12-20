@@ -3,6 +3,12 @@ sh_office28_allocate = {
     remove_country_flag = sh_office28_branch
     remove_country_flag = sh_office28_assembly
     remove_country_flag = sh_office28_contract
+    # Remember the review rules even if authority changes or no project wins.
+    remove_country_flag = sh_office28_review
+    if = {
+        limit = { has_country_flag = sh_bill_pact sh_office28_applies = yes }
+        set_timed_country_flag = { flag = sh_office28_review days = 210 }
+    }
     if = {
         limit = { sh_office28_market = yes }
         random_list = {

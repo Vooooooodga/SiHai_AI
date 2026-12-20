@@ -263,7 +263,8 @@ def check(require_upgrade=False, candidate=None):
                            ('0.28.3 candidate', baseline('4aab121')),
                            ('0.28.4 candidate', baseline('6d22b00')),
                            ('0.28.5 candidate', baseline('02fcc4d')),
-                           ('0.28.6 candidate', baseline('c79b349'))]:
+                           ('0.28.6 candidate', baseline('c79b349')),
+                           ('0.28.7 candidate', baseline('ac153de'))]:
         past, names, markers, legacy_reads, values, args, queued = index(scripts)
         changed = {k: (past[k], events.get(k)) for k in sorted(past) if events.get(k) != past[k]}
         print(label, len(past), 'event IDs, missing or changed event types', changed,
@@ -325,7 +326,7 @@ def check(require_upgrade=False, candidate=None):
                 print('  writer moved from',key,target,'to',dest,'peer now FROM:',flag,ttl)
         if label.startswith('0.28'):
             require(queued <= pending and args <= bindings, label + ' lost delay or argument')
-            if label.startswith(('0.28.1', '0.28.2', '0.28.3', '0.28.4', '0.28.5', '0.28.6')):
+            if label.startswith(('0.28.1', '0.28.2', '0.28.3', '0.28.4', '0.28.5', '0.28.6', '0.28.7')):
                 require(legacy_reads <= reads, label + ' lost flag use')
         require(names <= defs and markers-flags <= retired and values <= variables,
                 label + ' unexpected symbol loss')

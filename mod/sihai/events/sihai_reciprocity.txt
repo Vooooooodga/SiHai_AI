@@ -10,6 +10,10 @@ country_event = {
         else = {
             if = {
                 limit = {
+                    # A prior grant may still exist on a pre-opened route.
+                    # Only this round's new grant permits withdrawal.
+                    has_country_flag = sh_missed_grant@from
+                    NOT = { has_country_flag = sh_late_existing28@from }
                     sh_security_review = yes
                     sh_access_ready = yes
                     from = { sh_may_close_grant = yes }
@@ -37,7 +41,9 @@ country_event = {
                 }
             }
             if = {
-                limit = { has_country_flag = sh_missed_grant@from }
+                limit = {
+                    OR = { has_country_flag = sh_missed_grant@from has_country_flag = sh_late_existing28@from }
+                }
                 country_event = { id = sihaiwater.192 days = 360 scopes = { from = from } }
             }
         }
@@ -50,7 +56,10 @@ country_event = {
     trigger = { sh_check_return = yes }
     immediate = {
         if = { limit = { from = { NOT = { has_closed_borders = root } } } sh_late_return = yes }
-        else = { remove_country_flag = sh_missed_grant@from }
+        else = {
+            remove_country_flag = sh_missed_grant@from
+            remove_country_flag = sh_late_existing28@from
+        }
     }
 }
 # B learns only whether the route remained available. It cannot infer why it closed.

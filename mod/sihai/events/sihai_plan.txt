@@ -216,9 +216,36 @@ country_event = {
     id = sihaiwater.136
     hide_window = yes
     is_triggered_only = yes
-    trigger = { sh_active = yes has_country_flag = sh_plan_midpoint has_country_flag = sh_bill_pact }
+    trigger = {
+        sh_active = yes
+        has_country_flag = sh_plan_live
+        has_country_flag = sh_plan_midpoint
+        has_country_flag = sh_bill_pact
+        OR = {
+            has_country_flag = sh_office28_assembly
+            AND = { sh_office28_applies = no NOT = { has_country_flag = sh_office28_review } }
+        }
+    }
     immediate = {
         set_timed_country_flag = { flag = sh_progress_pact days = 165 }
+    }
+}
+
+# Veto: ROOT exercised the veto. Only FROM proposed the resolution.
+country_event = {
+    id = sihaiwater.399
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        exists = from
+        NOT = { is_same_value = from }
+        from = { sh_028_active = yes is_difficulty > 2 }
+    }
+    immediate = {
+        from = {
+            remove_country_flag = sh_senate_support
+            set_timed_country_flag = { flag = sh_senate_rebuff days = 1080 }
+        }
     }
 }
 
@@ -236,7 +263,19 @@ agreement_event = {
     id = sihaiwater.138
     hide_window = yes
     is_triggered_only = yes
-    trigger = { exists = owner owner = { sh_active = yes has_country_flag = sh_plan_midpoint has_country_flag = sh_bill_pact } }
+    trigger = {
+        exists = owner
+        owner = {
+            sh_active = yes
+            has_country_flag = sh_plan_live
+            has_country_flag = sh_plan_midpoint
+            has_country_flag = sh_bill_pact
+            OR = {
+                has_country_flag = sh_office28_contract
+                AND = { sh_office28_applies = no NOT = { has_country_flag = sh_office28_review } }
+            }
+        }
+    }
     immediate = {
         owner = { set_timed_country_flag = { flag = sh_progress_pact days = 165 } }
     }

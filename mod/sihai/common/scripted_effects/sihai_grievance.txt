@@ -1,13 +1,15 @@
 # Called once per principal result. Use the war's actual roles, not whether
 # this side won. Only the owner's own records are consulted.
 sh_hurt28_remember = {
-    remove_country_flag = sh_hurt28_relief@$PEER$
+    # Only a newly recorded harm overrides reconciliation. Losing an
+    # offensive can generate resentment without reviving an old invasion.
     if = {
         limit = { sh_hurt28_world = { PEER = $PEER$ } }
         # At most one permanent record per observed counterpart. Native
         # opinion alone cannot identify a homeworld or the date of its loss.
         if = {
             limit = { NOR = { has_country_flag = sh_hurt28_scar@$PEER$ has_country_flag = sh_hurt28_prior_world@$PEER$ } }
+            remove_country_flag = sh_hurt28_relief@$PEER$
             set_country_flag = sh_hurt28_scar@$PEER$
             set_timed_country_flag = { flag = sh_hurt28_recent_world@$PEER$ years = 20 }
         }
@@ -19,6 +21,7 @@ sh_hurt28_remember = {
             is_same_value = $DEFENDER$
             $ATTACKER$ = { is_same_value = $PEER$ }
         }
+        remove_country_flag = sh_hurt28_relief@$PEER$
         if = {
             limit = { has_country_flag = sh_hurt28_invaded@$PEER$ }
             remove_country_flag = sh_hurt28_again@$PEER$
@@ -106,6 +109,10 @@ sh_kin28_watch = {
                     has_communications = prev
                     OR = {
                         sh_kin28_report = { PEER = prev }
+                        AND = {
+                            has_country_flag = sh_kin28_reported@prev
+                            NOT = { has_opinion_modifier = { who = prev modifier = opinion_genocidal_our_species } }
+                        }
                         has_intel = { who = prev intel = intel_economy_colonies_full }
                     }
                 }

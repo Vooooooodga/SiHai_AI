@@ -1,6 +1,6 @@
 namespace = sihaiwater
 
-# ROOT observer, FROM known peer. The native opinion is read once per pair.
+# ROOT observer, FROM known peer. Do not refresh an uninterrupted opinion.
 country_event = {
     id = sihaiwater.237
     hide_window = yes
@@ -17,6 +17,15 @@ country_event = {
             limit = { sh_kin28_report = { PEER = from } }
             set_country_flag = sh_kin28_reported@from
             sh_kin28_note = { PEER = from CAUSE = purge YEARS = 20 SERIOUS = yes }
+        }
+        else_if = {
+            # Clear only the observation latch. A missing opinion is not
+            # proof of reform. The grievance and any permanent scar remain.
+            limit = {
+                has_country_flag = sh_kin28_reported@from
+                NOT = { has_opinion_modifier = { who = from modifier = opinion_genocidal_our_species } }
+            }
+            remove_country_flag = sh_kin28_reported@from
         }
         if = {
             limit = { has_intel = { who = from intel = intel_economy_colonies_full } }

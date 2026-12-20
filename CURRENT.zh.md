@@ -1,10 +1,18 @@
 # 四海 AI · main 单机开发包
 
-面向《群星》4.6.2。**当前源码为 0.28.7 修订候选，仅完成静态复核。** [0.28.0 的 Steam 实测](research/STEAM-028.zh.md)确认本机能从启动器进入主菜单并正常退出，但有脚本报错。请暂停旧局升级，继续使用原播放集和原存档。请勿用于联机、铁人或唯一的长期战役。
+面向《群星》4.6.2。**当前源码为 0.28.8 修订候选，仅完成静态复核。** [0.28.0 的 Steam 实测](research/STEAM-028.zh.md)确认本机能从启动器进入主菜单并正常退出，但有脚本报错。请暂停旧局升级，继续使用原播放集和原存档。请勿用于联机、铁人或唯一的长期战役。
 
-[65 项需求与 210 份 TXT 对照](https://github.com/Vooooooodga/SiHai_AI/blob/main/research/IMPLEMENTATION.zh.md) · [Windows 模组库排查](https://github.com/Vooooooodga/SiHai_AI/blob/main/playtest/WINDOWS.zh.md)
+[65 项需求与 214 份 TXT 对照](https://github.com/Vooooooodga/SiHai_AI/blob/main/research/IMPLEMENTATION.zh.md) · [Windows 模组库排查](https://github.com/Vooooooodga/SiHai_AI/blob/main/playtest/WINDOWS.zh.md)
 
 0.26.0 朋友包仍保留在 `b0fe3b6` 的 123 个游戏文件。[600 星测试](research/LIVE-M4.zh.md)使用修订前的 f40001b。0.26.0 修正过清理旧情报的调用，改后未复测。Windows 用户曾反馈 0.25.0 在模组库未显示，仍待独立复核。
+
+## 0.28.8 特使与共同体表决　[仅静态检查]
+
+- 原版派出的特使正在改善关系时，派遣国若已有明确的间谍事件记录和其他顾虑，或复查到对方没有履行处理本族遭遇的承诺，可以考虑召回本国一名特使。保留任务也是可选结果。对玩家的任务确认结束后才可能收到“四海 AI · 特使召回”。
+- 共同体的提案国可以记住一名已知伙伴的公开表决，用于今后的通行和科研交流。议案遭否决时由提案国重新衡量后续预算。联邦进退时清理成员的旧会观察。
+- 调整企业专项成效、战败积怨、同族遭遇和原已开放边境的回访。旧提案和人员安排不会为本次升级补算。
+
+[玩家说明](CHANGES_FOR_PLAYERS.md) · [原版依据、复核结果与风险](research/INTEGRATION-0288.zh.md)
 
 ## 0.28.7 星球建设与就业　[仅静态检查]
 

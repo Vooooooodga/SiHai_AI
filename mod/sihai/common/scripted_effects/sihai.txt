@@ -21,6 +21,7 @@ sh_end_conversion = {
 }
 
 sh_reopen = {
+    remove_country_flag = sh_envoy28_open
     sh_discard_armament = yes
     sh_cancel_session = yes
     sh_forget_fleet_views = yes

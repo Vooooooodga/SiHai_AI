@@ -8,3 +8,5 @@ on_resolution_passed = { events = { sihaiwater.178 } }
 on_federation_law_vote_failed = { events = { sihaiwater.179 } }
 on_federation_law_vote_succeed = { events = { sihaiwater.180 } }
 on_agreement_change_accepted = { events = { sihaiwater.181 } }
+on_join_federation = { events = { sihaiwater.400 } }
+on_leave_federation = { events = { sihaiwater.400 } }

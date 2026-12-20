@@ -1,0 +1,144 @@
+# ROOT is always the AI employing the envoy. This review competes
+# for the same annual slot as research, sector and transit reviews.
+sh_envoy28_room = {
+    sh_028_active = yes
+    is_difficulty > 2
+    sh_diplomatic_capacity = yes
+    sh_policy_room = yes
+    is_at_war = no
+    sh_special_danger = no
+    sh_rationing = no
+    NOR = {
+        has_country_flag = sh_envoy28_rest
+        has_country_flag = sh_new_mandate
+        has_country_flag = sh_after_war
+        has_country_flag = sh_commit
+        has_country_flag = sh_access_lock
+        has_country_flag = sh_access_in
+        has_country_flag = sh_gate_rest
+        has_country_flag = sh_pact_shock
+        has_country_flag = sh_sanction_rest
+        has_country_flag = sh_counter28_open
+    }
+}
+# Retain a channel if the only evidence is an allegation, a late
+# answer, a disagreement in the senate or a failed offensive of ours.
+sh_envoy28_incident = {
+    sh_attribution = { PEER = $PEER$ }
+    OR = {
+        opinion = { who = $PEER$ value < 0 }
+        has_country_flag = sh_incoming_claim@$PEER$
+        has_country_flag = sh_repeated_claim@$PEER$
+        sh_rep28_repeated_gap = { PEER = $PEER$ }
+    }
+}
+sh_envoy28_kin = {
+    has_country_flag = sh_kin28_broken@$PEER$
+    sh_hurt28_conciliatory = no
+    sh_hurt28_unresolved = { PEER = $PEER$ }
+    OR = {
+        has_country_flag = sh_kin28_slave@$PEER$
+        has_country_flag = sh_kin28_food@$PEER$
+    }
+}
+# THIS is the location country. Never look at its own envoy roster,
+# finances, operations, or evaluation of ROOT.
+sh_envoy28_peer = {
+    has_communications = root
+    NOT = { is_same_value = root }
+    OR = {
+        AND = { sh_028_active = yes sh_speaker = yes }
+        sh_player28_peer = yes
+    }
+    NOT = { is_guaranteeing = root }
+    root = {
+        has_communications = prev
+        is_improving_relations_with = prev
+        NOR = {
+            is_at_war_with = prev
+            has_truce = prev
+            has_defensive_pact = prev
+            has_non_aggression_pact = prev
+            is_guaranteeing = prev
+            is_in_federation_with = prev
+            has_migration_access = prev
+            has_sensor_link_from = prev
+            has_country_flag = sh_envoy28_peer_rest@prev
+            sh_disputed = { PEER = prev }
+        }
+        OR = {
+            sh_envoy28_incident = { PEER = prev }
+            sh_envoy28_kin = { PEER = prev }
+        }
+    }
+}
+# Only traverse our own envoys. The deliberation follows this exact
+# leader even if the country replaces them while the case is pending.
+sh_envoy28_candidate = {
+    is_owned_by = root
+    has_envoy_task = { task = improve_relations }
+    has_envoy_cooldown = no
+    exists = envoy_location_country
+    envoy_location_country = { sh_envoy28_peer = yes }
+}
+sh_envoy28_pair = {
+    exists = from
+    has_communications = from
+    from = { has_communications = root }
+    OR = {
+        AND = { has_country_flag = sh_envoy28_human@from from = { sh_player28_peer = yes } }
+        AND = { has_country_flag = sh_envoy28_ai@from from = { sh_028_active = yes sh_speaker = yes } }
+    }
+}
+# ROOT actor, FROM partner, FROMFROM selected envoy. Include envoys
+# still on cooldown when counting all active improvement assignments.
+sh_envoy28_same = {
+    sh_envoy28_pair = yes
+    exists = fromfrom
+    from = { sh_envoy28_peer = yes }
+    count_envoy = {
+        count = 1
+        limit = { has_envoy_task = { task = improve_relations target = from } }
+    }
+    any_envoy = {
+        is_same_value = fromfrom
+        has_leader_flag = sh_envoy28_review@root
+        is_owned_by = root
+        has_envoy_task = { task = improve_relations target = from }
+        has_envoy_cooldown = no
+        exists = envoy_location_country
+        envoy_location_country = { is_same_value = from }
+    }
+    OR = {
+        AND = { has_country_flag = sh_envoy28_spy@from sh_envoy28_incident = { PEER = from } }
+        AND = { has_country_flag = sh_envoy28_pledge@from sh_envoy28_kin = { PEER = from } }
+    }
+}
+# Representative institutions require a second, concrete reason beyond
+# the standing espionage opinion and a merely negative opinion score.
+sh_envoy28_authorized = {
+    OR = {
+        NOR = { is_democratic_authority = yes has_valid_civic = civic_parliamentary_system }
+        has_country_flag = sh_incoming_claim@from
+        has_country_flag = sh_repeated_claim@from
+        sh_rep28_repeated_gap = { PEER = from }
+        sh_envoy28_kin = { PEER = from }
+        AND = { sh_envoy28_demand = yes opinion = { who = from value < -50 } }
+    }
+}
+# A scarce ready envoy and another open first contact constitute an
+# opportunity. A vacant position does not promise a reassignment.
+sh_envoy28_demand = {
+    any_active_first_contact = { always = yes }
+    NOT = { any_envoy = { has_envoy_task = { task = none } has_envoy_cooldown = no } }
+}
+# Only one current memory per sampled partner. Opposing a proposal
+# is never espionage, disloyalty or a breach of promise.
+sh_floor28_memory = {
+    sh_028_active = yes
+    is_difficulty > 3
+    is_galactic_community_member = yes
+    has_communications = $PEER$
+    has_country_flag = sh_floor28_$SIDE$@$PEER$
+    $PEER$ = { is_galactic_community_member = yes }
+}

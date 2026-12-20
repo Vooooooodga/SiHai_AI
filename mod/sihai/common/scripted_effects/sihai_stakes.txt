@@ -21,6 +21,26 @@ sh_forget_stakes = {
         remove_country_flag = sh_route28_human@$PEER$
         remove_country_flag = sh_late_human28@$PEER$
         remove_country_flag = sh_late_ai28@$PEER$
+        remove_country_flag = sh_late_existing28@$PEER$
+        # A restored channel invalidates only this partner's cases.
+        # Keep the national and per-partner frequency limits.
+        if = {
+            limit = { has_country_flag = sh_envoy28_case@$PEER$ }
+            remove_country_flag = sh_envoy28_open
+        }
+        remove_country_flag = sh_envoy28_case@$PEER$
+        remove_country_flag = sh_envoy28_ai@$PEER$
+        remove_country_flag = sh_envoy28_human@$PEER$
+        remove_country_flag = sh_envoy28_spy@$PEER$
+        remove_country_flag = sh_envoy28_pledge@$PEER$
+        remove_country_flag = sh_envoy28_verify@$PEER$
+        remove_country_flag = sh_envoy28_follow@$PEER$
+        remove_country_flag = sh_envoy28_need@$PEER$
+        remove_country_flag = sh_envoy28_return@$PEER$
+        remove_country_flag = sh_floor28_aligned@$PEER$
+        remove_country_flag = sh_floor28_opposed@$PEER$
+        remove_country_flag = sh_floor28_repeat_aligned@$PEER$
+        remove_country_flag = sh_floor28_repeat_opposed@$PEER$
         remove_country_flag = sh_warning28_direct@$PEER$
     }
     sh_campaign_clear_peer = { PEER = $PEER$ }
