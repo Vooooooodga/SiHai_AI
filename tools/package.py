@@ -51,7 +51,7 @@ def package(target):
     required.extend('mod/sihai/common/' + folder + '/sihai_materials.txt'
                     for folder in ('ai_budget', 'economic_plans'))
     for feature in ('strategy', 'frontier', 'arsenal', 'bulletin', 'cabinet', 'quotes', 'reciprocity',
-                    'stakes', 'workforce', 'accord', 'plan', 'materials', 'solidarity', 'campaign'):
+                    'stakes', 'workforce', 'accord', 'plan', 'materials', 'solidarity', 'campaign', 'intelligence'):
         for folder in ('events', 'common/scripted_triggers', 'common/scripted_effects'):
             required.append(f'mod/sihai/{folder}/sihai_{feature}.txt')
     if not all(k in entries for k in required):

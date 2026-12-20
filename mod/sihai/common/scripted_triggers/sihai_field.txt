@@ -35,14 +35,11 @@ sh_staff_case = {
     }
 }
 sh_valid_case = {
-    sh_active = yes
-    exists = from
-    OR = { has_country_flag = sh_case@from has_country_flag = sh_returned@from }
-    from = { sh_pressure = yes }
-    is_at_war = no
-    sh_deficit = no
-    sh_special_danger = no
-    NOR = { has_country_flag = sh_reset has_research_agreement = from sh_no_reentry = { PEER = from } }
+    sh_probe_link = yes
+    OR = {
+        AND = { has_country_flag = sh_watch has_country_flag = sh_case@from }
+        AND = { has_country_flag = sh_probe_receipt has_country_flag = sh_returned@from }
+    }
 }
 # Current operation scope. No inference from timing alone. A late receipt
 # requires a tag on this exact live operation and both owner's matching keys.

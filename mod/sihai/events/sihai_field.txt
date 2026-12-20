@@ -14,6 +14,7 @@ country_event = {
         }
         else_if = {
             limit = { has_intel = { who = from intel = relative_fleet } }
+            log = "SIHAI PROBE visible during watch [Root.GetName] / [From.GetName]"
             sh_closed_with_intel = yes
         }
         else_if = {
@@ -97,15 +98,27 @@ country_event = {
     id = sihaiwater.18
     is_triggered_only = yes
     hide_window = yes
-    trigger = { sh_valid_case = yes }
+    trigger = {
+        sh_active = yes
+        has_country_flag = sh_probe_receipt
+        exists = from
+        has_country_flag = sh_returned@from
+    }
     immediate = {
         if = {
+            limit = { sh_valid_case = no }
+            log = "SIHAI PROBE invalid receipt [Root.GetName] / [From.GetName]"
+        }
+        else_if = {
             limit = { has_intel = { who = from intel = relative_fleet } }
+            log = "SIHAI PROBE visible after receipt [Root.GetName] / [From.GetName]"
             sh_closed_with_intel = yes
         }
         else = {
             sh_inconclusive = yes
             log = "SIHAI FINISHED fleet still unknown"
         }
+        remove_country_flag = sh_probe_receipt
+        remove_country_flag = sh_returned@from
     }
 }

@@ -62,6 +62,8 @@ sh_discretionary = {
     sh_deficit = no
 }
 sh_watch_reserve = {
+    NOR = { has_country_flag = sh_probe_spacing has_country_flag = sh_probe_receipt }
+    sh_probe_cost = yes
     NOT = { has_country_flag = sh_listening }
     sh_runway_short = no
     sh_active = yes

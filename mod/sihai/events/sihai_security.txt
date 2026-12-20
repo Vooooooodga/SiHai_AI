@@ -41,6 +41,7 @@ country_event = {
     }
     immediate = {
         remove_country_flag = sh_observing
+        remove_country_flag = sh_observe@from
         sh_border_review = yes
         sh_read_position = yes
         set_timed_country_flag = { flag = sh_pace days = 90 }
@@ -60,6 +61,14 @@ country_event = {
                 NOT = { sh_no_reentry = { PEER = from } }
                 OR = { has_rival = from is_hostile = from sh_attribution = { PEER = from } }
                 sh_staff_case = yes
+                # At higher tiers avoid spending a last envoy on a decision
+                # we cannot act on unless it could change expansion or policy.
+                OR = {
+                    is_difficulty < 4
+                    sh_probe_option = yes
+                    AND = { has_ai_expansion_plan = yes has_country_flag = sh_scout }
+                    has_policy_flag = economic_policy_military
+                }
             }
             random_list = {
                 45 = {
@@ -79,6 +88,7 @@ country_event = {
                     modifier = { factor = 0.8 sh_use_fleet_prior = yes has_country_flag = sh_parity@from NOT = { has_country_flag = sh_read_short@from } }
                     modifier = { factor = 1.55 sh_use_fleet_prior = yes has_country_flag = sh_outmatched@from has_country_flag = sh_read_short@from }
                     modifier = { factor = 1.25 sh_use_fleet_prior = yes has_country_flag = sh_outmatched@from NOT = { has_country_flag = sh_read_short@from } }
+                    modifier = { factor = 1.4 is_difficulty > 2 sh_probe_option = yes OR = { has_country_flag = sh_lost_to@from has_country_flag = sh_repeated_claim@from } }
                     modifier = { factor = 0.5 sh_cover = yes }
                     modifier = { factor = 0.35 has_country_flag = sh_cancel@from }
                     modifier = { factor = 1.5 sh_assigned = yes }
@@ -105,10 +115,11 @@ espionage_operation_event = {
             sh_record_exposure = { PEER = root.spynetwork.target }
             if = {
                 limit = { has_country_flag = sh_listening }
-                set_timed_country_flag = { flag = sh_returned@root.spynetwork.target days = 4 }
                 log = "SIHAI LATE matching receipt"
             }
             sh_end_inquiry = yes
+            set_timed_country_flag = { flag = sh_probe_receipt days = 4 }
+            set_timed_country_flag = { flag = sh_returned@root.spynetwork.target days = 4 }
             set_timed_country_flag = { flag = sh_recall days = 360 }
             # Completion is not proof of new usable intel. Recheck once, with original case.
             country_event = { id = sihaiwater.18 days = 1 scopes = { from = root.spynetwork.target } }

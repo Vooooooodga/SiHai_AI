@@ -263,6 +263,7 @@ sh_vendor_reply = {
     from = { country_event = { id = $REPLY$ days = 12 scopes = { from = root } } }
 }
 sh_break_contact = {
+    sh_probe_disconnect = { PEER = $PEER$ }
     sh_clear_quote_memory = { PEER = $PEER$ }
     remove_country_flag = sh_first_review@$PEER$
     if = {

@@ -1,6 +1,6 @@
 # 四海 AI 的 65 项需求如何落到《群星》脚本
 
-按 [需求原表](requirements.psv) 编号。[M4](LIVE-M4.zh.md)只测了修订前的 `f40001b`。0.26.0 朋友包修正一处旧情报调用，[0.27.0 开发版](INTEGRATION-027.zh.md)的变化尚未进游戏。“实测片段”只代表已观察到的局部现象。参见[改动清单](../CURRENT.zh.md)和[任务书](../GOAL.zh.md)。
+按 [需求原表](requirements.psv) 编号。[M4](LIVE-M4.zh.md)只测了修订前的 `f40001b`。0.26.0 朋友包修正一处旧情报调用，[0.27.0](INTEGRATION-027.zh.md) 和 [0.27.1](INTELLIGENCE-0271.zh.md) 的变化尚未进游戏。“实测片段”只代表已观察到的局部现象。参见[改动清单](../CURRENT.zh.md)和[任务书](../GOAL.zh.md)。
 
 ## 怎样从需求追到代码
 
@@ -38,7 +38,7 @@
 |10 隐状态估计与马尔可夫式更新|部分|[F.plan](../mod/sihai/common/scripted_effects/sihai_plan.txt) [F.outlook](../mod/sihai/common/scripted_effects/sihai_outlook.txt) [E.strategy](../mod/sihai/events/sihai_strategy.txt)|0.27.0 在原生脚本中维护二状态局势判断。每年按当前思潮预测，按袭击、宣称、协防、通行和协定的新证据更新。矛盾观察合并处理，缺报时只做预测。|仍需验证引擎变量、缺报偏差和跨年行为。转移系数及似然比是设计参数，未实测校准。|
 |11 绝对国力、相对国力和趋势|部分|[F.military](../mod/sihai/common/scripted_effects/sihai_military.txt) [F.strategy](../mod/sihai/common/scripted_effects/sihai_strategy.txt) [E.strategy](../mod/sihai/events/sihai_strategy.txt)|`sh_compare_position` 比较经济和科技，`sh_assess_visible` 识别军力转折，结合本国收支调整调查|仍缺前线可用力量、民生韧性和增速联合比较|
 |12 地缘、局部军力与盟友兑现能力|部分|[T.landscape](../mod/sihai/common/scripted_triggers/sihai_landscape.txt) [E.plan](../mod/sihai/events/sihai_plan.txt) [E.accord](../mod/sihai/events/sihai_accord.txt)|`sh_known_exits` 与 `sh_known_crowd` 描述地缘，139 记 `sh_ally_seen` 和 `sh_ally_fighting`，另查民船|目击不能证明履约，须关联同场战役、时机与贡献|
-|13 比较等待、直接处理、询价和调查|部分|[T](../mod/sihai/common/scripted_triggers/sihai.txt) [T.market](../mod/sihai/common/scripted_triggers/sihai_market.txt) [T.field](../mod/sihai/common/scripted_triggers/sihai_field.txt) [F.market](../mod/sihai/common/scripted_effects/sihai_market.txt)|`sh_wait_possible`、`sh_spot_first`、`sh_dispatch_room` 分别检查等待、市场和特使余量|尚无统一的信息价值比较，补无需问询的对照|
+|13 比较等待、直接处理、询价和调查|部分|[T](../mod/sihai/common/scripted_triggers/sihai.txt) [T.market](../mod/sihai/common/scripted_triggers/sihai_market.txt) [T.field](../mod/sihai/common/scripted_triggers/sihai_field.txt) [F.market](../mod/sihai/common/scripted_effects/sihai_market.txt) [T.intelligence](../mod/sihai/common/scripted_triggers/sihai_intelligence.txt) [E.security](../mod/sihai/events/sihai_security.txt)|`sh_wait_possible`、`sh_spot_first`、`sh_dispatch_room` 分别检查等待、市场和特使余量。调查前新增本国船厂、调查费用、扩张和军事政策的取舍。|尚无统一的信息价值比较，补无需问询的对照|
 
 ## 文明与环境
 
@@ -64,8 +64,8 @@
 |26 冷却时收信，稍后才行动|实测片段|[F.source](../mod/sihai/common/scripted_effects/sihai_source.txt) [E](../mod/sihai/events/sihai.txt) [E.choice](../mod/sihai/events/sihai_choice.txt) [T.source](../mod/sihai/common/scripted_triggers/sihai_source.txt)|`sh_echo` 收信时若受限则保留 `sh_deferred` 24 天，120 在 20 天后复查，`sh_update_action` 再决定是否行动。0.27.0 在矿物初次回信与外交承诺之间重新核实 90 天冷却，收到后第 62 天复核。|补战争、过期、重复和中断对照|
 |27 限制外交通信频率与并行任务|部分|[T](../mod/sihai/common/scripted_triggers/sihai.txt) [T.accord](../mod/sihai/common/scripted_triggers/sihai_accord.txt) [F.accord](../mod/sihai/common/scripted_effects/sihai_accord.txt) [F.frontier](../mod/sihai/common/scripted_effects/sihai_frontier.txt) [T.quotes](../mod/sihai/common/scripted_triggers/sihai_quotes.txt) [T.strategy](../mod/sihai/common/scripted_triggers/sihai_strategy.txt) [T.campaign](../mod/sihai/common/scripted_triggers/sihai_campaign.txt)|`sh_free`、`sh_access_ready` 和 `sh_wait_for_quote` 限制并行，`sh_start_study` 只调查一国，站点与接触共享节奏。初次收信和战时学说共用决策排他条件。|查抢占、积压和长期等不到行动的议题|
 |28 第三国转介、双来源与主动预警|部分|[F.memory](../mod/sihai/common/scripted_effects/sihai_memory.txt) [F.warning](../mod/sihai/common/scripted_effects/sihai_warning.txt) [F.bulletin](../mod/sihai/common/scripted_effects/sihai_bulletin.txt) [E.bulletin](../mod/sihai/events/sihai_bulletin.txt) [T.bulletin](../mod/sihai/common/scripted_triggers/sihai_bulletin.txt)|`sh_introduce` 可转介，202–207 经一国转述再以 `sh_ask_origin` 求证，`sh_verified_front` 检查直接更新|转述不增加独立来源，须验三国作用域、失联和拒答|
-|29 比较公开信息和间谍建网|实测片段|[T.network](../mod/sihai/common/scripted_triggers/sihai_network.txt) [T.field](../mod/sihai/common/scripted_triggers/sihai_field.txt) [N](../mod/sihai/common/ai_espionage/spynetworks/sihai.txt) [A](../mod/sihai/common/ai_espionage/operations/sihai.txt) [E.field](../mod/sihai/events/sihai_field.txt)|`sh_network_case`、`sh_ready_operation` 影响 `sihai_border_inquiry` 和 `sihai_collect`，16–18 跟踪调查|原版可拒绝，待计特使、耗时、曝光成本和后续收益|
-|30 间谍曝光、反制与严重外交后果|部分|[F.incident](../mod/sihai/common/scripted_effects/sihai_incident.txt) [T.security](../mod/sihai/common/scripted_triggers/sihai_security.txt) [T.strategy](../mod/sihai/common/scripted_triggers/sihai_strategy.txt) [E.strategy](../mod/sihai/events/sihai_strategy.txt)|`sh_record_exposure` 记录曝光，`sh_no_reentry` 限制重入，169 复核 `sh_may_close_grant` 后可撤回单方通行|没有驱逐、主动断交或反间行动|
+|29 比较公开信息和间谍建网|实测片段|[T.network](../mod/sihai/common/scripted_triggers/sihai_network.txt) [T.field](../mod/sihai/common/scripted_triggers/sihai_field.txt) [N](../mod/sihai/common/ai_espionage/spynetworks/sihai.txt) [A](../mod/sihai/common/ai_espionage/operations/sihai.txt) [E.field](../mod/sihai/events/sihai_field.txt) [E.intelligence](../mod/sihai/events/sihai_intelligence.txt) [T.intelligence](../mod/sihai/common/scripted_triggers/sihai_intelligence.txt) [F.intelligence](../mod/sihai/common/scripted_effects/sihai_intelligence.txt) [B.defense](../mod/sihai/common/ai_budget/sihai_defense.txt)|`sh_network_case`、`sh_ready_operation` 影响 `sihai_border_inquiry` 和 `sihai_collect`，16–18 跟踪调查。新增调查期间和行动完成后一日的独立判断。对同一邻国复核新鲜军力，再考虑临时造舰预算及在严格条件下改变经济政策。新增分支未实测。|验证调查收益、实际费用、政策、完工和中断，排除已有排队订单及被动情报的影响。|
+|30 间谍曝光、反制与严重外交后果|部分|[F.incident](../mod/sihai/common/scripted_effects/sihai_incident.txt) [T.security](../mod/sihai/common/scripted_triggers/sihai_security.txt) [T.strategy](../mod/sihai/common/scripted_triggers/sihai_strategy.txt) [E.strategy](../mod/sihai/events/sihai_strategy.txt) [F.intelligence](../mod/sihai/common/scripted_effects/sihai_intelligence.txt) [E.age](../mod/sihai/events/sihai_age.txt)|`sh_record_exposure` 记录曝光，`sh_no_reentry` 限制重入，169 复核 `sh_may_close_grant` 后可撤回单方通行。重建联系后清除该对象的旧调查、回执和追加投入资格，保留本国已知的曝光代价。|没有驱逐、主动断交或反间行动|
 |31 欺骗、试探、背叛和长期声誉|部分|[T.reciprocity](../mod/sihai/common/scripted_triggers/sihai_reciprocity.txt) [F.accord](../mod/sihai/common/scripted_effects/sihai_accord.txt) [E.reciprocity](../mod/sihai/events/sihai_reciprocity.txt)|`sh_tempted_by_access` 允许答应后暂不兑现，191–193 复看实际通行，可宽恕或撤权|未实现正式毁约、秘密效忠和跨领域造假|
 |32 开放边境、危机协作与难民|实测片段|[F.passage](../mod/sihai/common/scripted_effects/sihai_passage.txt) [F.accord](../mod/sihai/common/scripted_effects/sihai_accord.txt) [E.accord](../mod/sihai/events/sihai_accord.txt) [F.shelter](../mod/sihai/common/scripted_effects/sihai_shelter.txt)|`sh_grant_entry`、`sh_open_own_side` 执行通行，`sh_choose_asylum` 处理难民政策。区分同意、已开境与目击|核对双边执行、难民迁入、援军和长期负担|
 |33 联盟、联邦、附庸和银河政治|部分|[T.plan](../mod/sihai/common/scripted_triggers/sihai_plan.txt) [B.plan](../mod/sihai/common/ai_budget/sihai_plan.txt) [O.plan](../mod/sihai/common/on_actions/sihai_plan.txt) [E.plan](../mod/sihai/events/sihai_plan.txt)|`sh_contract`、`sh_assembly` 筛选磋商与提案，136、138 记议案通过和契约变动，调整影响力支出|原版决定缔约、条款、提案和表决|
@@ -87,7 +87,7 @@
 
 |编号与需求|原表状态|脚本入口|机制与可观察结果|缺口或边界|
 |---|---|---|---|---|
-|42 局部威胁、边境观察和警戒|实测片段|[O](../mod/sihai/common/on_actions/sihai.txt) [E.response](../mod/sihai/events/sihai_response.txt) [F.local](../mod/sihai/common/scripted_effects/sihai_local.txt) [T.local](../mod/sihai/common/scripted_triggers/sihai_local.txt)|`on_fleet_detected` 触发 34，`sh_sample_edge` 与 `sh_border_review` 复看边境，未证实损失保留匿名|补自然冲突、未知雇主和误警解除|
+|42 局部威胁、边境观察和警戒|实测片段|[O](../mod/sihai/common/on_actions/sihai.txt) [E.response](../mod/sihai/events/sihai_response.txt) [F.local](../mod/sihai/common/scripted_effects/sihai_local.txt) [T.local](../mod/sihai/common/scripted_triggers/sihai_local.txt) [E.intelligence](../mod/sihai/events/sihai_intelligence.txt) [B.defense](../mod/sihai/common/ai_budget/sihai_defense.txt)|`on_fleet_detected` 触发 34，`sh_sample_edge` 与 `sh_border_review` 复看边境，未证实损失保留匿名。新分支只给同一邻国安排一次复议，最迟在第三次预算复核时收回额外造舰倾向。|补自然冲突、未知雇主和误警解除|
 |43 战损影响防御、船厂与军工|实测片段|[E.line](../mod/sihai/events/sihai_line.txt) [E.yard](../mod/sihai/events/sihai_yard.txt) [T.yard](../mod/sihai/common/scripted_triggers/sihai_yard.txt) [F.industry](../mod/sihai/common/scripted_effects/sihai_industry.txt) [B.strategy](../mod/sihai/common/ai_budget/sihai_strategy.txt) [E.campaign](../mod/sihai/events/sihai_campaign.txt)|100–106 观察基地失守，111–113 检查船厂与 `sh_yard_alternative`，可转军工并调整陆军、基地预算。对同一交战方两次失利后可复议战争学说。|验证修理、航线、补给与长期战损反应|
 |44 根据战况改变后续舰船|实测片段|[O](../mod/sihai/common/on_actions/sihai.txt) [F.screen](../mod/sihai/common/scripted_effects/sihai_screen.txt) [E.screen](../mod/sihai/events/sihai_screen.txt) [E.arsenal](../mod/sihai/events/sihai_arsenal.txt) [F.arsenal](../mod/sihai/common/scripted_effects/sihai_arsenal.txt)|114、115 复核屏卫需求，186–190 在损失和重复目击后延迟 45 天复查，`sh_inspect_ship` 最多查两艘新造或升级舰|旧护卫舰对照不能证明新增配装有效，补不同敌舰与战果|
 |45 全舰种、配装、编队、升级和补员|部分|[T.arsenal](../mod/sihai/common/scripted_triggers/sihai_arsenal.txt) [F.arsenal](../mod/sihai/common/scripted_effects/sihai_arsenal.txt) [B.context](../mod/sihai/common/ai_budget/sihai_context.txt) [B.defense](../mod/sihai/common/ai_budget/sihai_defense.txt)|`sh_has_sizes` 和 `sh_refit_means` 检查舰种与改装能力，`sh_choose_adaptation` 从四类偏好中至多选一类，另分普通舰和生物舰预算|93 个部件模板仅用于识别，编队、升级、补员和集结仍缺联合规划|
@@ -134,7 +134,7 @@
 
 ## 逐文件索引
 
-下表按文件名分组，列出当前开发包的全部 140 个 TXT。前缀含义见上表。数字只列在该文件定义的事件，不含调用。
+下表按文件名分组，列出当前开发包的全部 143 个 TXT。前缀含义见上表。数字只列在该文件定义的事件，不含调用。
 
 |文件名|原生文件|事件编号|
 |---|---|---|
@@ -157,6 +157,7 @@
 | `sihai_funding.txt` | [B](../mod/sihai/common/ai_budget/sihai_funding.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_funding.txt) | — |
 | `sihai_incident.txt` | [F](../mod/sihai/common/scripted_effects/sihai_incident.txt) | — |
 | `sihai_industry.txt` | [F](../mod/sihai/common/scripted_effects/sihai_industry.txt) | — |
+| `sihai_intelligence.txt` | [F](../mod/sihai/common/scripted_effects/sihai_intelligence.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_intelligence.txt) · [E](../mod/sihai/events/sihai_intelligence.txt) | 229、230、231 |
 | `sihai_interrupt.txt` | [F](../mod/sihai/common/scripted_effects/sihai_interrupt.txt) | — |
 | `sihai_landscape.txt` | [B](../mod/sihai/common/ai_budget/sihai_landscape.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_landscape.txt) · [E](../mod/sihai/events/sihai_landscape.txt) | 156、157 |
 | `sihai_ledger.txt` | [F](../mod/sihai/common/scripted_effects/sihai_ledger.txt) | — |

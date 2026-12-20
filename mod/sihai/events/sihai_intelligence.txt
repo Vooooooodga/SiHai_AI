@@ -1,0 +1,133 @@
+namespace = sihaiwater
+
+# A new decision after the original 90-day action delay. No retry on a busy
+# government. An earlier shortfall is never a substitute for current visibility.
+country_event = {
+    id = sihaiwater.229
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = {
+        sh_active = yes
+        has_country_flag = sh_probe_pending
+        exists = from
+        has_country_flag = sh_probe_key@from
+    }
+    immediate = {
+        remove_country_flag = sh_probe_pending
+        if = {
+            limit = {
+                sh_probe_link = yes
+                has_country_flag = sh_outmatched@from
+                has_intel = { who = from intel = relative_fleet }
+            }
+            if = {
+                limit = { relative_power = { who = from category = fleet value < equivalent } }
+                if = {
+                    limit = {
+                        sh_policy_room = yes
+                        sh_probe_option = yes
+                        resource_income_compare = { resource = energy value > 0 }
+                        has_country_flag = sh_defend
+                    }
+                    sh_probe_invest = yes
+                }
+                else = { log = "SIHAI PROBE unavailable [Root.GetName] / [From.GetName]" }
+            }
+            else = {
+                sh_assess_visible = yes
+                log = "SIHAI PROBE revised [Root.GetName] / [From.GetName]"
+            }
+        }
+        else = { log = "SIHAI PROBE lapsed [Root.GetName] / [From.GetName]" }
+        if = {
+            limit = { NOT = { has_country_flag = sh_probe_bid } }
+            remove_country_flag = sh_probe_key@from
+        }
+    }
+}
+# A hull may have been queued before the decision. This is an observation,
+# never a claim that a particular operation, weight or policy caused construction.
+ship_event = {
+    id = sihaiwater.230
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = {
+        exists = owner
+        owner = {
+            has_country_flag = sh_probe_bid
+            NOT = { has_country_flag = sh_probe_seen }
+            sh_active = yes
+            is_at_war = no
+            is_subject = no
+            has_federation = no
+        }
+        is_ship_class = shipclass_military
+        exists = solar_system.starbase
+        solar_system.starbase = {
+            is_owned_by = root.owner
+            is_controlled_by = root.owner
+            has_starbase_module = shipyard
+        }
+    }
+    immediate = {
+        owner = {
+            set_timed_country_flag = { flag = sh_probe_seen days = 185 }
+            log = "SIHAI PROBE hull observed [This.GetName]"
+        }
+    }
+}
+# At most three paired reviews. Expiration ends only this marginal preference,
+# never a vanilla build order, policy cooldown or another frontier's needs.
+country_event = {
+    id = sihaiwater.231
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = {
+        sh_active = yes
+        has_country_flag = sh_probe_bid
+    }
+    immediate = {
+        if = {
+            limit = { NOT = { exists = from } }
+            sh_probe_drop = yes
+            log = "SIHAI PROBE lost counterpart [Root.GetName]"
+        }
+        else_if = {
+            limit = {
+                has_country_flag = sh_probe_key@from
+                has_country_flag = sh_probe_continue
+                sh_probe_link = yes
+                sh_probe_spending = yes
+                sh_probe_option = yes
+                has_country_flag = sh_outmatched@from
+                has_intel = { who = from intel = relative_fleet }
+                relative_power = { who = from category = fleet value < equivalent }
+            }
+            country_event = { id = sihaiwater.231 days = 60 scopes = { from = from } }
+        }
+        else = {
+            # A new parity observation can correct this pair's memory.
+            # Do not erase another border's defence posture.
+            if = {
+                limit = {
+                    has_country_flag = sh_probe_key@from
+                    sh_probe_link = yes
+                    has_country_flag = sh_outmatched@from
+                    has_intel = { who = from intel = relative_fleet }
+                }
+                if = {
+                    limit = { NOT = { relative_power = { who = from category = fleet value < equivalent } } }
+                    sh_assess_visible = yes
+                    log = "SIHAI PROBE reversal [Root.GetName] / [From.GetName]"
+                }
+            }
+            if = {
+                limit = { has_country_flag = sh_probe_seen }
+                log = "SIHAI PROBE closed with sighting [Root.GetName] / [From.GetName]"
+            }
+            else = { log = "SIHAI PROBE closed unconfirmed [Root.GetName] / [From.GetName]" }
+            sh_probe_drop = yes
+            remove_country_flag = sh_probe_key@from
+        }
+    }
+}

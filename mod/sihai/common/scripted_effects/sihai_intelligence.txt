@@ -1,0 +1,70 @@
+# Only one new case can be funded per observer. A 300-day spacing lock
+# outlives the pair key and both delayed events, even if a reset interrupts them.
+sh_probe_drop = {
+    remove_country_flag = sh_probe_receipt
+    remove_country_flag = sh_probe_pending
+    remove_country_flag = sh_probe_bid
+    remove_country_flag = sh_probe_continue
+    remove_country_flag = sh_probe_seen
+}
+# Recontact never reactivates old selectors or a political authorization.
+# Leave historical diplomatic penalties, attention locks and vanilla tasks alone.
+sh_probe_disconnect = {
+    if = {
+        limit = {
+            OR = {
+                AND = { has_country_flag = sh_watch has_country_flag = sh_case@$PEER$ }
+                AND = { has_country_flag = sh_listening has_country_flag = sh_listener@$PEER$ }
+            }
+        }
+        sh_end_inquiry = yes
+    }
+    if = {
+        limit = { has_country_flag = sh_observe@$PEER$ }
+        remove_country_flag = sh_observing
+    }
+    if = {
+        limit = { OR = { has_country_flag = sh_returned@$PEER$ has_country_flag = sh_probe_key@$PEER$ } }
+        sh_probe_drop = yes
+    }
+    remove_country_flag = sh_observe@$PEER$
+    remove_country_flag = sh_case@$PEER$
+    remove_country_flag = sh_listener@$PEER$
+    remove_country_flag = sh_returned@$PEER$
+    remove_country_flag = sh_probe_key@$PEER$
+}
+sh_probe_review = {
+    if = {
+        limit = {
+            is_difficulty > 1
+            has_country_flag = sh_outmatched@from
+            NOT = { has_country_flag = sh_probe_spacing }
+        }
+        set_timed_country_flag = { flag = sh_probe_key@from days = 285 }
+        set_timed_country_flag = { flag = sh_probe_pending days = 100 }
+        set_timed_country_flag = { flag = sh_probe_spacing days = 300 }
+        country_event = { id = sihaiwater.229 days = 95 scopes = { from = from } }
+        log = "SIHAI PROBE review scheduled [Root.GetName] / [From.GetName]"
+    }
+    else = { log = "SIHAI PROBE baseline only [Root.GetName] / [From.GetName]" }
+}
+sh_probe_invest = {
+    set_timed_country_flag = { flag = sh_probe_bid days = 185 }
+    set_timed_country_flag = { flag = sh_probe_continue days = 150 }
+    country_event = { id = sihaiwater.231 days = 60 scopes = { from = from } }
+    log = "SIHAI PROBE ship preference opened [Root.GetName] / [From.GetName]"
+    if = {
+        limit = { sh_probe_conversion = yes }
+        sh_shift_industry = yes
+        if = {
+            limit = { has_policy_flag = economic_policy_military has_country_flag = sh_conversion }
+            log = "SIHAI PROBE policy confirmed [Root.GetName] / [From.GetName]"
+        }
+        else = { log = "SIHAI PROBE policy unconfirmed [Root.GetName] / [From.GetName]" }
+    }
+    else = { log = "SIHAI PROBE no policy request [Root.GetName] / [From.GetName]" }
+    if = {
+        limit = { NOT = { has_country_flag = sh_pace } }
+        set_timed_country_flag = { flag = sh_pace days = 90 }
+    }
+}
