@@ -1,0 +1,1 @@
+shlab_pressure = { country_base_minerals_produces_add = -18 }
