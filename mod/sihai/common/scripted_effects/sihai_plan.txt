@@ -1,4 +1,7 @@
 sh_cancel_session = {
+    sh_mat_forget = yes
+    remove_country_flag = sh_sol_open
+    remove_country_flag = sh_sol_pending
     sh_cancel_bulletin = yes
     remove_country_flag = sh_succession
     remove_country_flag = sh_offer_power
@@ -29,6 +32,7 @@ sh_cancel_session = {
 }
 
 sh_end_plan = {
+    remove_country_flag = sh_sol_watch
     remove_country_flag = sh_cost_review
     remove_country_flag = sh_personal_review
     if = { limit = { OR = { has_country_flag = sh_access_out has_country_flag = sh_study_pending } } sh_recall_access = yes }

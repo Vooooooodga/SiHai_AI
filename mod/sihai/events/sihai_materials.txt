@@ -1,0 +1,98 @@
+namespace = sihaiwater
+
+country_event = {
+    id = sihaiwater.208
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        sh_active = yes
+        is_difficulty > 1
+        NOR = { has_country_flag = sh_mat_rest has_country_flag = sh_strategy_rest }
+        OR = {
+            sh_mat_low = { GOOD = volatile_motes }
+            sh_mat_low = { GOOD = exotic_gases }
+            sh_mat_low = { GOOD = rare_crystals }
+        }
+        sh_mat_safe = yes
+    }
+    immediate = {
+        set_timed_country_flag = { flag = sh_mat_rest days = 150 }
+        sh_mat_note = { GOOD = volatile_motes }
+        sh_mat_note = { GOOD = exotic_gases }
+        sh_mat_note = { GOOD = rare_crystals }
+        country_event = { id = sihaiwater.209 days = 40 }
+    }
+}
+
+country_event = {
+    id = sihaiwater.209
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        has_country_flag = sh_mat_rest
+        OR = {
+            has_country_flag = sh_mat_seen_volatile_motes
+            has_country_flag = sh_mat_seen_exotic_gases
+            has_country_flag = sh_mat_seen_rare_crystals
+        }
+        sh_mat_safe = yes
+        sh_civil_room = yes
+    }
+    immediate = {
+        # One site check per review. It indicates industrial activity only,
+        # and is never evaluated from budget or economic plan potentials.
+        if = {
+            limit = {
+                sh_mat_inputs = yes
+                any_owned_colony = {
+                    exists = planet
+                    planet = {
+                        is_owned_by = root
+                        is_controlled_by = root
+                        has_orbital_bombardment = no
+                        NOR = { has_modifier = resort_colony has_modifier = slave_colony }
+                        has_any_industrial_zone = yes
+                        OR = {
+                            total_workforce_with_job_tag = { tags = { alloys } value > 0 }
+                            total_workforce_with_job_tag = { tags = { consumer_goods } value > 0 }
+                        }
+                    }
+                }
+            }
+            set_timed_country_flag = { flag = sh_mat_industry days = 85 }
+        }
+        random_list = {
+            30 = {
+                modifier = { factor = 0 NOT = { sh_mat_candidate = { GOOD = volatile_motes } } }
+                modifier = { factor = 3 has_resource = { type = volatile_motes amount < 15 } }
+                modifier = { factor = 2 has_monthly_income = { resource = volatile_motes value < -3 } }
+                sh_mat_commit = { GOOD = volatile_motes }
+            }
+            30 = {
+                modifier = { factor = 0 NOT = { sh_mat_candidate = { GOOD = exotic_gases } } }
+                modifier = { factor = 3 has_resource = { type = exotic_gases amount < 15 } }
+                modifier = { factor = 2 has_monthly_income = { resource = exotic_gases value < -3 } }
+                sh_mat_commit = { GOOD = exotic_gases }
+            }
+            30 = {
+                modifier = { factor = 0 NOT = { sh_mat_candidate = { GOOD = rare_crystals } } }
+                modifier = { factor = 3 has_resource = { type = rare_crystals amount < 15 } }
+                modifier = { factor = 2 has_monthly_income = { resource = rare_crystals value < -3 } }
+                sh_mat_commit = { GOOD = rare_crystals }
+            }
+            8 = { }
+        }
+    }
+}
+
+country_event = {
+    id = sihaiwater.210
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_mat_safe = yes }
+    immediate = {
+        sh_mat_review = { GOOD = volatile_motes }
+        sh_mat_review = { GOOD = exotic_gases }
+        sh_mat_review = { GOOD = rare_crystals }
+    }
+}

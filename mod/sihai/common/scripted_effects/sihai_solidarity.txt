@@ -1,0 +1,16 @@
+# Scoped to system owner. Both participants were observed at the site.
+sh_sol_record = {
+    remove_country_flag = sh_sol_open
+    if = {
+        limit = { is_difficulty > 3 }
+        if = {
+            limit = { has_country_flag = sh_sol_history@$ALLY$ }
+            set_timed_country_flag = { flag = sh_sol_repeat@$ALLY$ days = 45 }
+        }
+        remove_country_flag = sh_sol_history@$ALLY$
+        set_timed_country_flag = { flag = sh_sol_history@$ALLY$ days = 1440 }
+    }
+    set_timed_country_flag = { flag = sh_sol_pending days = 45 }
+    country_event = { id = sihaiwater.218 days = 30 scopes = { from = $ALLY$ fromfrom = fromfrom.solar_system } }
+    log = "SIHAI SOLIDARITY observed local engagement [This.GetName]"
+}

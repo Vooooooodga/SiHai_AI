@@ -46,8 +46,8 @@
 
 只维护 `main`。游戏读取 [mod/](mod/) 下的[事件](mod/sihai/events/)、[触发条件](mod/sihai/common/scripted_triggers/)、[执行效果](mod/sihai/common/scripted_effects/)及经济和预算定义。`lab/` 和 `experiments/` 保留历史记录和旧工具，游戏不会加载。
 
-[本次改动清单](CURRENT.zh.md) · [600 星实机记录](research/LIVE-M4.zh.md) · [400 星实机记录](experiments/exchange/README.md) · [需求与未完成项](research/REQUIREMENTS.zh.md) · [开发目标](GOAL.zh.md) · [提交历史](https://github.com/Vooooooodga/SiHai_AI/commits/main/)
+[65 项需求与 131 份脚本对照](research/IMPLEMENTATION.zh.md) · [本次改动清单](CURRENT.zh.md) · [600 星实机记录](research/LIVE-M4.zh.md) · [400 星实机记录](experiments/exchange/README.md) · [需求与未完成项](research/REQUIREMENTS.zh.md) · [开发目标](GOAL.zh.md) · [提交历史](https://github.com/Vooooooodga/SiHai_AI/commits/main/)
 
-试玩包独立更新，可能与最新开发源码不同。
+试玩包独立更新。`main` 还加入了稀有资源连续短缺后的采购与生产选择、联邦舰队参战后的本国造舰复核。这两项尚未进游戏验证，未加入上方试玩包。
 
 </details>

@@ -30,9 +30,12 @@ def package(target):
             raise ValueError(key)
         entries[key] = raw
     required = ['mod/sihai/common/on_actions/' + name + '.txt'
-                for name in ('sihai', 'sihai_plan', 'sihai_strategy', 'sihai_stakes', 'sihai_age')]
+                for name in ('sihai', 'sihai_plan', 'sihai_strategy', 'sihai_stakes', 'sihai_age',
+                             'sihai_materials', 'sihai_solidarity')]
+    required.extend('mod/sihai/common/' + folder + '/sihai_materials.txt'
+                    for folder in ('ai_budget', 'economic_plans'))
     for feature in ('strategy', 'frontier', 'arsenal', 'bulletin', 'cabinet', 'quotes', 'reciprocity',
-                    'stakes', 'workforce', 'accord', 'plan'):
+                    'stakes', 'workforce', 'accord', 'plan', 'materials', 'solidarity'):
         for folder in ('events', 'common/scripted_triggers', 'common/scripted_effects'):
             required.append(f'mod/sihai/{folder}/sihai_{feature}.txt')
     if not all(k in entries for k in required):

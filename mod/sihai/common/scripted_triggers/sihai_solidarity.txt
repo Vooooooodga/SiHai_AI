@@ -1,0 +1,107 @@
+# A single case per home country. The lock outlasts all site/war keys.
+sh_sol_loss = {
+    sh_speaker = yes
+    is_difficulty > 2
+    has_federation = yes
+    NOT = { has_country_flag = sh_sol_lock }
+    exists = from
+    is_at_war_with = from
+    has_communications = from
+    from = { sh_active = yes }
+    exists = fromfrom.solar_system.owner
+    fromfrom = {
+        is_ship_class = shipclass_military
+        solar_system = { is_owned_by = root is_in_sensor_range_of_country = root }
+    }
+    exists = fromfromfrom.solar_system
+    fromfromfrom = {
+        is_in_sensor_range_of_country = root
+        is_cloaked = no
+        is_ship_class = shipclass_military
+        is_owned_by = from
+        solar_system = { is_same_value = fromfrom.solar_system }
+    }
+    any_war = { sh_sol_defence = yes }
+}
+sh_sol_defence = {
+    is_war_participant = { who = root side = defenders }
+    is_war_participant = { who = from side = attackers }
+}
+
+# THIS is the observer at home, not a participant inferred from fleet strength.
+sh_sol_peer = {
+    NOT = { is_same_value = $ALLY$ }
+    has_communications = $ALLY$
+    is_in_federation_with = $ALLY$
+    NOR = {
+        is_hostile = $ALLY$
+        is_at_war_with = $ALLY$
+        has_rival = $ALLY$
+        sh_sensitive_link = { PEER = $ALLY$ }
+        sh_disputed = { PEER = $ALLY$ }
+    }
+    $ALLY$ = { sh_speaker = yes }
+}
+sh_sol_engagement = {
+    has_country_flag = sh_sol_attacker@$ENEMY$
+    has_communications = $ENEMY$
+    is_at_war_with = $ENEMY$
+    $ENEMY$ = { sh_active = yes }
+    sh_sol_peer = { ALLY = $ALLY$ }
+    any_war = {
+        has_war_flag = sh_sol_case@prev
+        is_war_participant = { who = prev side = defenders }
+        is_war_participant = { who = $ALLY$ side = defenders }
+        is_war_participant = { who = $ENEMY$ side = attackers }
+    }
+}
+# ROOT is the home country again. FROM ally, FROMFROM system.
+sh_sol_review = {
+    exists = from
+    exists = fromfrom
+    sh_policy_room = yes
+    sh_joint_capacity = yes
+    sh_sol_peer = { ALLY = from }
+    any_war = {
+        has_war_flag = sh_sol_case@root
+        is_war_participant = { who = root side = defenders }
+        is_war_participant = { who = from side = defenders }
+        any_war_participant = {
+            root = {
+                has_country_flag = sh_sol_attacker@prev
+                has_communications = prev
+                is_at_war_with = prev
+            }
+            sh_active = yes
+            prev = { is_war_participant = { who = prev side = attackers } }
+        }
+    }
+    fromfrom = {
+        has_star_flag = sh_sol_site@root
+        is_owned_by = root
+        is_in_sensor_range_of_country = root
+        exists = starbase
+        starbase = { is_controlled_by = root }
+    }
+    NOR = {
+        has_country_flag = sh_military_call
+        has_country_flag = sh_plan_live
+        sh_exhausted = yes
+        sh_rationing = yes
+        sh_deficit = yes
+    }
+    used_naval_capacity_percent < 0.9
+    OR = {
+        AND = {
+            country_uses_bio_ships = yes
+            has_resource = { type = food amount > 400 }
+            has_monthly_income = { resource = food value > 0 }
+        }
+        AND = {
+            country_uses_bio_ships = no
+            has_resource = { type = alloys amount > 400 }
+            has_monthly_income = { resource = alloys value > 0 }
+        }
+    }
+    sh_yard_alternative = yes
+}

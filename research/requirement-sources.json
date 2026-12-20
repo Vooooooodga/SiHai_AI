@@ -23,5 +23,7 @@
   "朋友": "FRIENDS.zh.md",
   "整合": "experiments/mandate/README.md",
   "通行": "experiments/accord/README.md",
-  "复查": "experiments/exchange/README.md"
+  "复查": "experiments/exchange/README.md",
+  "安装": "playtest/WINDOWS.zh.md",
+  "实机四": "research/LIVE-M4.zh.md"
 }

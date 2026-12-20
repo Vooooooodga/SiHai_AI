@@ -1,0 +1,27 @@
+# Only one route can be live. Neither pool is earmarked for an item.
+sihai_mat_market = {
+    resource = trade
+    type = expenditure
+    category = trade
+    potential = {
+        OR = {
+            sh_mat_market = { GOOD = volatile_motes }
+            sh_mat_market = { GOOD = exotic_gases }
+            sh_mat_market = { GOOD = rare_crystals }
+        }
+    }
+    weight = { weight = 0.055 }
+}
+sihai_mat_industry = {
+    resource = minerals
+    type = expenditure
+    category = planets
+    potential = {
+        OR = {
+            sh_mat_focus = { GOOD = volatile_motes }
+            sh_mat_focus = { GOOD = exotic_gases }
+            sh_mat_focus = { GOOD = rare_crystals }
+        }
+    }
+    weight = { weight = 0.08 }
+}

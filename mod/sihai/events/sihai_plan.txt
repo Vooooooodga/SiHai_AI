@@ -68,6 +68,8 @@ country_event = {
     trigger = { sh_active = yes }
     immediate = {
         sh_discard_armament = yes
+        remove_country_flag = sh_sol_open
+        remove_country_flag = sh_sol_pending
         set_timed_country_flag = { flag = sh_after_war days = 540 }
         sh_end_plan = yes
     }

@@ -1,0 +1,75 @@
+# Cancel pending observations and budget shifts, keeping the anti-spam cooldown.
+sh_mat_forget = {
+    remove_country_flag = sh_mat_industry
+    remove_country_flag = sh_mat_seen_volatile_motes
+    remove_country_flag = sh_mat_make_volatile_motes
+    remove_country_flag = sh_mat_buy_volatile_motes
+    remove_country_flag = sh_mat_unresolved_volatile_motes
+    remove_country_flag = sh_mat_seen_exotic_gases
+    remove_country_flag = sh_mat_make_exotic_gases
+    remove_country_flag = sh_mat_buy_exotic_gases
+    remove_country_flag = sh_mat_unresolved_exotic_gases
+    remove_country_flag = sh_mat_seen_rare_crystals
+    remove_country_flag = sh_mat_make_rare_crystals
+    remove_country_flag = sh_mat_buy_rare_crystals
+    remove_country_flag = sh_mat_unresolved_rare_crystals
+}
+
+sh_mat_note = {
+    if = {
+        limit = { sh_mat_low = { GOOD = $GOOD$ } }
+        set_timed_country_flag = { flag = sh_mat_seen_$GOOD$ days = 55 }
+    }
+}
+
+# Prefer a short market response at very low stocks. If the same imbalance
+# persisted after a previous market window, prefer a feasible domestic route.
+sh_mat_commit = {
+    if = {
+        limit = {
+            sh_mat_local = { GOOD = $GOOD$ }
+            OR = {
+                NOT = { sh_mat_quote = { GOOD = $GOOD$ } }
+                NOT = { has_resource = { type = $GOOD$ amount < 15 } }
+                AND = {
+                    is_difficulty > 2
+                    has_country_flag = sh_mat_unresolved_$GOOD$
+                }
+            }
+        }
+        set_timed_country_flag = { flag = sh_mat_make_$GOOD$ days = 84 }
+    }
+    else_if = {
+        limit = { sh_mat_quote = { GOOD = $GOOD$ } }
+        set_timed_country_flag = { flag = sh_mat_buy_$GOOD$ days = 84 }
+    }
+    if = {
+        limit = {
+            OR = {
+                has_country_flag = sh_mat_make_$GOOD$
+                has_country_flag = sh_mat_buy_$GOOD$
+            }
+        }
+        sh_strategy_spend = yes
+        country_event = { id = sihaiwater.210 days = 80 }
+    }
+}
+
+# This records pressure at two dates, never whether a specific order executed.
+sh_mat_review = {
+    if = {
+        limit = { has_country_flag = sh_mat_buy_$GOOD$ }
+        remove_country_flag = sh_mat_unresolved_$GOOD$
+        if = {
+            limit = { sh_mat_low = { GOOD = $GOOD$ } }
+            set_timed_country_flag = { flag = sh_mat_unresolved_$GOOD$ days = 480 }
+        }
+    }
+    else_if = {
+        limit = {
+            has_country_flag = sh_mat_make_$GOOD$
+            NOT = { sh_mat_low = { GOOD = $GOOD$ } }
+        }
+        remove_country_flag = sh_mat_unresolved_$GOOD$
+    }
+}

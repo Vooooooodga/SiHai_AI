@@ -1,0 +1,67 @@
+# Country scope throughout. Low reserves alone do not indicate a deficit.
+sh_mat_low = {
+    has_monthly_income = { resource = $GOOD$ value < 0 }
+    has_resource = { type = $GOOD$ amount < 60 }
+}
+sh_mat_safe = {
+    sh_active = yes
+    is_difficulty > 1
+    is_nomadic = no
+    is_wilderness_empire = no
+    sh_free_plan = yes
+    sh_deficit = no
+    NOR = {
+        has_country_flag = sh_report
+        has_country_flag = sh_asking
+        has_country_flag = sh_watch
+        has_country_flag = sh_supplier_spot
+        has_country_flag = sh_supplier_signal
+        has_country_flag = sh_hazard
+        has_country_flag = sh_caution
+    }
+}
+# A ten-unit lot has a base price of 100 for each of the three materials.
+sh_mat_quote = {
+    has_resource = { type = trade amount > 450 }
+    has_monthly_income = { resource = trade value > 0 }
+    can_buy_on_market = $GOOD$
+    market_resource_price = { resource = $GOOD$ amount = 10 trade_type = market_buy value > 0 }
+    market_resource_price = { resource = $GOOD$ amount = 10 trade_type = market_buy value < 155 }
+}
+# Industrial add-ons cost minerals to build even in a catalytic economy.
+# sh_metals_safe separately checks the recurring mineral or food input.
+sh_mat_inputs = {
+    sh_metals_safe = yes
+    has_resource = { type = minerals amount > 750 }
+    has_monthly_income = { resource = minerals value > 0 }
+    has_resource = { type = energy amount > 500 }
+    has_monthly_income = { resource = energy value > 6 }
+}
+sh_mat_local = {
+    has_country_flag = sh_mat_industry
+    has_technology = tech_$GOOD$
+    sh_mat_inputs = yes
+}
+sh_mat_candidate = {
+    has_country_flag = sh_mat_seen_$GOOD$
+    sh_mat_low = { GOOD = $GOOD$ }
+    OR = {
+        sh_mat_local = { GOOD = $GOOD$ }
+        sh_mat_quote = { GOOD = $GOOD$ }
+    }
+}
+
+# The spending decision sets the shared pace itself. Recheck safety and
+# affordability, without requiring an unused action slot during execution.
+sh_mat_focus = {
+    has_country_flag = sh_mat_make_$GOOD$
+    sh_mat_safe = yes
+    sh_mat_low = { GOOD = $GOOD$ }
+    sh_mat_local = { GOOD = $GOOD$ }
+}
+sh_mat_market = {
+    has_country_flag = sh_mat_buy_$GOOD$
+    sh_mat_safe = yes
+    sh_mat_low = { GOOD = $GOOD$ }
+    sh_mat_quote = { GOOD = $GOOD$ }
+}

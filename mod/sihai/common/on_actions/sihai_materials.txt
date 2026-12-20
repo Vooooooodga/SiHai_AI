@@ -1,0 +1,1 @@
+on_monthly_pulse_country = { events = { sihaiwater.208 } }
