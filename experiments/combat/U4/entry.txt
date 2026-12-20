@@ -1,0 +1,4 @@
+mode=six matrix=6 ai=1 scheduler=1 threads_from_parent=0
+exit=0
+verified=arm64-six-distance6-hooks57-clean-exit
+SHUTDOWN complete

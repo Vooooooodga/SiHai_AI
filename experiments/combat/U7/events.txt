@@ -1,0 +1,10 @@
+[12:41:54][game_application.cpp:264]: Game Version: Corona Borealis v4.6.2
+[12:42:37][gamestate.cpp:7017]: Generating Galaxy! Random seed for the launch option: random=1212325994
+[12:42:38][galaxy_generator.cpp:4569]: Generating World! Specified Seed: 1411448905
+[12:43:52][effect_impl.cpp:22746]: [2201.8.30] Log effect, file:  line: 1. SHLIVE U7 loaded
+[12:43:56][effect_impl.cpp:22746]: [2201.10.8] Log effect, common/scripted_effects/sihai_orders.txt:10 @ scripted effect sh_note_kind at common/scripted_effects/sihai_orders.txt:14 @ scripted effect sh_note_district at file: events/sihai_orders.txt line: 16. SIHAI ORDER ACCEPT
+[12:44:03][effect_impl.cpp:22746]: [2201.12.15] Log effect, file:  line: 1. SHLIVE U7 player_out ai_in
+[12:44:08][effect_impl.cpp:22746]: [2202.2.4] Log effect, file:  line: 1. SHLIVE U7 specials_out
+[12:44:13][effect_impl.cpp:22746]: [2202.3.27] Log effect, file:  line: 1. SHLIVE U7 eligible
+[12:44:13][effect_impl.cpp:22746]: [2202.3.27] Log effect, file:  line: 1. SHLIVE U7 level4
+[12:44:21][effect_impl.cpp:22746]: [2202.6.17] Log effect, file: events/sihai_projects.txt line: 23. SIHAI PROJECT MINING VERIFIED

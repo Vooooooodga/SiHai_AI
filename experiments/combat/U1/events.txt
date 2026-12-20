@@ -1,0 +1,1 @@
+[12:27:58][game_application.cpp:264]: Game Version: Corona Borealis v4.6.2

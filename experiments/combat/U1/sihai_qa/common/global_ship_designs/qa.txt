@@ -1,0 +1,39 @@
+# Two non-buildable test hulls. They never enter the player distribution.
+ship_design = {
+    name = "NAME_SHLAB_rocket"
+    is_event_design = yes
+    allow_buildable_trigger = { always = no }
+    ship_size = corvette
+    section = {
+        template = "CORVETTE_MID_S3"
+        slot = "mid"
+        component = { slot = "SMALL_GUN_01" template = "MISSILE_1" }
+        component = { slot = "SMALL_GUN_02" template = "MISSILE_1" }
+        component = { slot = "SMALL_GUN_03" template = "MISSILE_1" }
+        component = { slot = "SMALL_UTILITY_1" template = "SMALL_ARMOR_1" }
+    }
+    required_component = "COMBAT_COMPUTER_SWARM_DEFAULT"
+    required_component = "CORVETTE_FISSION_REACTOR"
+    required_component = "SENSOR_1"
+    required_component = "SHIP_THRUSTER_1"
+    required_component = "HYPER_DRIVE_1"
+}
+ship_design = {
+    name = "NAME_SHLAB_beam"
+    is_event_design = yes
+    allow_buildable_trigger = { always = no }
+    ship_size = corvette
+    section = {
+        template = "CORVETTE_MID_S3"
+        slot = "mid"
+        component = { slot = "SMALL_GUN_01" template = "SMALL_RED_LASER" }
+        component = { slot = "SMALL_GUN_02" template = "SMALL_RED_LASER" }
+        component = { slot = "SMALL_GUN_03" template = "SMALL_RED_LASER" }
+        component = { slot = "SMALL_UTILITY_1" template = "SMALL_ARMOR_1" }
+    }
+    required_component = "COMBAT_COMPUTER_SWARM_DEFAULT"
+    required_component = "CORVETTE_FISSION_REACTOR"
+    required_component = "SENSOR_1"
+    required_component = "SHIP_THRUSTER_1"
+    required_component = "HYPER_DRIVE_1"
+}

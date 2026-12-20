@@ -1,0 +1,224 @@
+namespace = shlab
+# Test only. AI conflict and three controlled engagements. No synthetic observations.
+country_event = {
+ id = shlab.1 hide_window = yes is_triggered_only = yes
+ trigger = { is_country_type = default is_ai = no is_multiplayer = no }
+ immediate = { country_event = { id = shlab.2 days = 4 } }
+}
+country_event = {
+ id = shlab.2 hide_window = yes is_triggered_only = yes
+ immediate = {
+  if = { limit = { is_difficulty = 4 } log = "SHLAB T level4" }
+  set_variable = { which = tq_n value = 0 }
+  every_country = {
+   limit = { sh_active = yes is_nomadic = no country_uses_bio_ships = no any_owned_design = { is_ship_size = corvette } }
+   root = { change_variable = { which = tq_n value = 1 } }
+   set_variable = { which = tq_id value = root.tq_n }
+   set_country_flag = tq_test
+   log = "SHLAB T [This.tq_id] host [This.GetName]"
+   country_event = { id = shlab.3 }
+  }
+  log = "SHLAB T subjects [Root.tq_n]"
+  country_event = { id = shlab.6 days = 1 }
+ }
+}
+country_event = {
+ id = shlab.3 hide_window = yes is_triggered_only = yes
+ trigger = { sh_active = yes has_country_flag = tq_test }
+ immediate = {
+  if = { limit = { has_country_flag = sh_reset } log = "SHLAB T [Root.tq_id] resetting" }
+  if = {
+   limit = { has_country_flag = uq_target }
+   if = { limit = { sh_screen_owner = yes } log = "SHLAB U check owner" }
+   if = { limit = { sh_screen_gap = yes } log = "SHLAB U check gap" }
+   if = { limit = { sh_screen_means = yes } log = "SHLAB U check means" }
+   if = { limit = { sh_yard_alternative = yes } log = "SHLAB U check yard" }
+   if = { limit = { has_country_flag = sh_screen_quiet } log = "SHLAB U check quiet" }
+   if = { limit = { has_country_flag = sh_pace } log = "SHLAB U check pace" }
+   if = { limit = { has_resource = { type = alloys amount > 75 } } log = "SHLAB U check stock" }
+   if = { limit = { used_naval_capacity_percent < 1 } log = "SHLAB U check capacity" }
+   if = { limit = { has_monthly_income = { resource = energy value > 0 } } log = "SHLAB U check energy" }
+   if = { limit = { has_monthly_income = { resource = alloys value > 0 } } log = "SHLAB U check alloys" }
+  }
+  log = "SHLAB T [Root.tq_id] inspect"
+  if = { limit = { has_policy_flag = fleet_doctrine_spearhead } log = "SHLAB T [Root.tq_id] policy spearhead" }
+  if = { limit = { has_policy_flag = fleet_doctrine_battleline } log = "SHLAB T [Root.tq_id] policy battleline" }
+  if = { limit = { has_policy_flag = fleet_doctrine_barrage } log = "SHLAB T [Root.tq_id] policy barrage" }
+  if = { limit = { has_policy_flag = fleet_doctrine_strike_wing } log = "SHLAB T [Root.tq_id] policy strike_wing" }
+  if = { limit = { has_policy_flag = fleet_doctrine_ambush } log = "SHLAB T [Root.tq_id] policy ambush" }
+  if = { limit = { has_policy_flag = fleet_doctrine_phalanx } log = "SHLAB T [Root.tq_id] policy phalanx" }
+  if = { limit = { can_change_policy = fleet_doctrine } log = "SHLAB T [Root.tq_id] unlocked" }
+  else = { log = "SHLAB T [Root.tq_id] locked" }
+  if = { limit = { is_ai_ship_role = { ship_size = corvette role = screen } } log = "SHLAB T [Root.tq_id] allowed screen" }
+  if = { limit = { is_ai_ship_role = { ship_size = corvette role = gunship } } log = "SHLAB T [Root.tq_id] allowed gunship" }
+  if = { limit = { is_ai_ship_role = { ship_size = corvette role = artillery } } log = "SHLAB T [Root.tq_id] allowed artillery" }
+  if = { limit = { is_ai_ship_role = { ship_size = corvette role = brawler } } log = "SHLAB T [Root.tq_id] allowed brawler" }
+  every_owned_design = {
+   limit = { is_ship_size = corvette }
+   if = { limit = { has_role = screen } log = "SHLAB T [Root.tq_id] plan screen" }
+   else_if = { limit = { has_role = gunship } log = "SHLAB T [Root.tq_id] plan gunship" }
+   else_if = { limit = { has_role = artillery } log = "SHLAB T [Root.tq_id] plan artillery" }
+   else_if = { limit = { has_role = brawler } log = "SHLAB T [Root.tq_id] plan brawler" }
+   else = { log = "SHLAB T [Root.tq_id] plan other" }
+  }
+  log = "SHLAB T [Root.tq_id] end"
+ }
+}
+country_event = {
+ id = shlab.6 hide_window = yes is_triggered_only = yes
+ immediate = {
+  every_country = {
+   limit = { sh_active = yes has_country_flag = tq_test check_variable = { which = tq_id value = 4 } }
+   save_event_target_as = tq_other
+  }
+  every_country = {
+   limit = { sh_active = yes has_country_flag = tq_test check_variable = { which = tq_id value = 1 } exists = event_target:tq_other }
+   save_event_target_as = tq_home
+   establish_communications_no_message = event_target:tq_other
+   add_intel = { who = event_target:tq_other amount = 100 }
+   event_target:tq_other = { declare_war = { target = event_target:tq_home attacker_war_goal = wg_humiliation } }
+   set_country_flag = uq_target
+   country_event = { id = shlab.8 days = 103 scopes = { from = event_target:tq_other } }
+   country_event = { id = shlab.8 days = 159 scopes = { from = event_target:tq_other } }
+   country_event = { id = shlab.8 days = 215 scopes = { from = event_target:tq_other } }
+  }
+  country_event = { id = shlab.7 days = 115 }
+  country_event = { id = shlab.7 days = 145 }
+  country_event = { id = shlab.7 days = 170 }
+  country_event = { id = shlab.7 days = 185 }
+  country_event = { id = shlab.7 days = 195 }
+  country_event = { id = shlab.7 days = 205 }
+  country_event = { id = shlab.7 days = 225 }
+  country_event = { id = shlab.7 days = 265 }
+  country_event = { id = shlab.7 days = 295 }
+  country_event = { id = shlab.7 days = 1 }
+  country_event = { id = shlab.7 days = 25 }
+  country_event = { id = shlab.7 days = 85 }
+  country_event = { id = shlab.7 days = 175 }
+  country_event = { id = shlab.7 days = 355 }
+  country_event = { id = shlab.7 days = 535 }
+  country_event = { id = shlab.7 days = 715 }
+ }
+}
+country_event = {
+ id = shlab.7 hide_window = yes is_triggered_only = yes
+ immediate = {
+  every_country = { limit = { sh_active = yes has_country_flag = tq_test } country_event = { id = shlab.3 } }
+  log = "SHLAB T end"
+ }
+}
+country_event = {
+ id = shlab.4 hide_window = yes is_triggered_only = yes
+ trigger = { sh_active = yes has_country_flag = tq_test last_changed_policy = fleet_doctrine }
+ immediate = { log = "SHLAB T [Root.tq_id] callback" }
+}
+ship_event = {
+ id = shlab.5 hide_window = yes is_triggered_only = yes
+ trigger = { is_ship_size = corvette exists = owner owner = { sh_active = yes has_country_flag = tq_test } }
+ immediate = {
+  log = "SHLAB T [Root.Owner.tq_id] completed"
+  if = { limit = { exists = design design = { has_role = screen } } log = "SHLAB T [Root.Owner.tq_id] as screen" }
+  else_if = { limit = { exists = design design = { has_role = gunship } } log = "SHLAB T [Root.Owner.tq_id] as gunship" }
+  else_if = { limit = { exists = design design = { has_role = artillery } } log = "SHLAB T [Root.Owner.tq_id] as artillery" }
+  else_if = { limit = { exists = design design = { has_role = brawler } } log = "SHLAB T [Root.Owner.tq_id] as brawler" }
+  else = { log = "SHLAB T [Root.Owner.tq_id] as other" }
+  if = { limit = { OR = {
+   has_component = POINT_DEFENCE_1
+   has_component = POINT_DEFENCE_2
+   has_component = POINT_DEFENCE_3
+   has_component = FLAK_BATTERY_1
+   has_component = FLAK_BATTERY_2
+   has_component = FLAK_BATTERY_3
+   has_component = FLAK_BATTERY_4
+  } } log = "SHLAB T [Root.Owner.tq_id] pd found" }
+  else = { log = "SHLAB T [Root.Owner.tq_id] pd unobserved" }
+ }
+}
+country_event = {
+ id = shlab.8 hide_window = yes is_triggered_only = yes
+ trigger = {
+  sh_active = yes has_country_flag = uq_target exists = from
+  is_at_war_with = from from = { sh_active = yes exists = capital_scope.solar_system }
+ }
+ immediate = {
+  log = "SHLAB U [Root.tq_id] wave [From.tq_id]"
+  from.capital_scope.solar_system = {
+   random_neighbor_system = {
+    limit = { NOT = { exists = starbase } NOT = { exists = space_owner } }
+    save_event_target_as = uq_zone
+   }
+  }
+  if = {
+   limit = { exists = event_target:uq_zone }
+   create_fleet = {
+    name = "NAME_SHLAB_probe"
+    effect = {
+     set_owner = root
+     create_ship = { name = random random_existing_design = corvette }
+     create_ship = { name = random random_existing_design = corvette }
+     create_ship = { name = random random_existing_design = corvette }
+     create_ship = { name = random random_existing_design = corvette }
+     if = { limit = { num_ships = 4 } log = "SHLAB U defenders 4" }
+     every_owned_ship = { set_ship_flag = uq_probe log = "SHLAB U placed probe" }
+     set_fleet_stance = aggressive
+     set_aggro_range_measure_from = self
+     set_aggro_range = 110
+     set_location = { target = event_target:uq_zone.star distance = 28 angle = 0 }
+    }
+   }
+   create_fleet = {
+    name = "NAME_SHLAB_opposition"
+    effect = {
+     set_owner = from
+     create_ship = { name = random design = "NAME_SHLAB_rocket" }
+     create_ship = { name = random design = "NAME_SHLAB_rocket" }
+     create_ship = { name = random design = "NAME_SHLAB_rocket" }
+     create_ship = { name = random design = "NAME_SHLAB_rocket" }
+     create_ship = { name = random design = "NAME_SHLAB_rocket" }
+     create_ship = { name = random design = "NAME_SHLAB_rocket" }
+     create_ship = { name = random design = "NAME_SHLAB_rocket" }
+     create_ship = { name = random design = "NAME_SHLAB_rocket" }
+     if = { limit = { num_ships = 8 } log = "SHLAB U attackers 8" }
+     every_owned_ship = {
+      set_ship_flag = uq_firing
+      if = { limit = { has_component = MISSILE_1 } log = "SHLAB U placed missile" }
+      else_if = { limit = { has_component = SMALL_RED_LASER } log = "SHLAB U placed beam" }
+      else = { log = "SHLAB U placed unknown" }
+     }
+     set_fleet_stance = aggressive
+     set_aggro_range_measure_from = self
+     set_aggro_range = 110
+     set_location = { target = event_target:uq_zone.star distance = 32 angle = 2 }
+    }
+   }
+  }
+  else = { log = "SHLAB U no arena" }
+ }
+}
+country_event = {
+ id = shlab.9 hide_window = yes is_triggered_only = yes
+ trigger = { has_country_flag = uq_target exists = fromfrom fromfrom = { is_ship_size = corvette } }
+ immediate = {
+  log = "SHLAB U loss"
+  if = { limit = { exists = fromfromfrom fromfromfrom = { exists = solar_system solar_system = { is_same_value = fromfrom.solar_system } } } log = "SHLAB U same system" }
+  if = { limit = { fromfrom = { has_ship_flag = uq_probe } } log = "SHLAB U tagged victim" }
+  if = { limit = { exists = from from = { has_country_flag = tq_test } } log = "SHLAB U attacker [From.tq_id]" }
+  if = { limit = { exists = fromfromfrom } log = "SHLAB U attacker exists" }
+  if = { limit = { exists = fromfromfrom fromfromfrom = { has_ship_flag = uq_firing } } log = "SHLAB U tagged attacker" }
+  if = { limit = { exists = fromfromfrom fromfromfrom = { is_in_sensor_range_of_country = root is_cloaked = no } } log = "SHLAB U visible" }
+  if = { limit = { exists = from has_intel = { who = from intel = intel_military_fleet_details } } log = "SHLAB U detail" }
+  if = { limit = { exists = from sh_screen_war = yes } log = "SHLAB U war" }
+  if = { limit = { has_country_flag = sh_screen_quiet } log = "SHLAB U quiet" }
+  if = { limit = { exists = from has_country_flag = sh_screen_seen@from } log = "SHLAB U seen" }
+  if = { limit = { exists = from has_country_flag = sh_screen_decide@from } log = "SHLAB U pending" }
+  log = "SHLAB U loss end"
+ }
+}
+ship_event = {
+ id = shlab.11 hide_window = yes is_triggered_only = yes
+ trigger = { exists = owner owner = { has_country_flag = uq_target } is_ship_size = corvette }
+ immediate = {
+  if = { limit = { has_ship_flag = uq_probe } log = "SHLAB U probe in completions" }
+  else = { log = "SHLAB U completion" }
+ }
+}

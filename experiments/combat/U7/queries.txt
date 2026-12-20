@@ -1,0 +1,4 @@
+effect log = "SHLIVE U7 loaded"
+effect if = { limit = { is_ai = no sh_active = no sh_screen_owner = no any_country = { sh_active = yes } } log = "SHLIVE U7 player_out ai_in" }
+effect if = { limit = { any_country = { NOT = { is_country_type = default } } NOT = { any_country = { NOT = { is_country_type = default } sh_active = yes } } } log = "SHLIVE U7 specials_out" }
+effect if = { limit = { any_country = { sh_screen_owner = yes } } log = "SHLIVE U7 eligible" } if = { limit = { is_difficulty = 4 } log = "SHLIVE U7 level4" }

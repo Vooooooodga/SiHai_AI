@@ -1,0 +1,2547 @@
+{
+  "U2": {
+    "ships": [
+      [
+        113,
+        "gunship",
+        "unobserved"
+      ],
+      [
+        173,
+        "gunship",
+        "unobserved"
+      ],
+      [
+        293,
+        "gunship",
+        "unobserved"
+      ],
+      [
+        353,
+        "gunship",
+        "unobserved"
+      ],
+      [
+        473,
+        "gunship",
+        "unobserved"
+      ],
+      [
+        533,
+        "gunship",
+        "unobserved"
+      ]
+    ],
+    "losses": [
+      [
+        185,
+        [
+          "tagged victim",
+          "attacker 4",
+          "attacker exists",
+          "tagged attacker",
+          "visible",
+          "detail",
+          "war"
+        ]
+      ]
+    ],
+    "signals": [
+      [
+        185,
+        "first"
+      ],
+      [
+        185,
+        "witnessed"
+      ]
+    ],
+    "callbacks": [],
+    "waves": {
+      "108": [
+        "placed probe",
+        "placed missile"
+      ],
+      "162": [
+        "placed probe",
+        "placed missile"
+      ]
+    },
+    "checks": {
+      "4": [],
+      "6": [
+        "gap",
+        "yard",
+        "stock",
+        "capacity"
+      ],
+      "30": [
+        "gap",
+        "yard",
+        "stock",
+        "capacity"
+      ],
+      "90": [
+        "gap",
+        "means",
+        "yard",
+        "stock",
+        "capacity",
+        "energy",
+        "alloys"
+      ],
+      "120": [
+        "owner",
+        "gap",
+        "means",
+        "yard",
+        "stock",
+        "capacity",
+        "energy",
+        "alloys"
+      ],
+      "150": [
+        "owner",
+        "gap",
+        "means",
+        "yard",
+        "stock",
+        "capacity",
+        "energy",
+        "alloys"
+      ],
+      "175": [
+        "owner",
+        "gap",
+        "means",
+        "yard",
+        "stock",
+        "capacity",
+        "energy",
+        "alloys"
+      ],
+      "180": [
+        "owner",
+        "gap",
+        "means",
+        "yard",
+        "stock",
+        "capacity",
+        "energy",
+        "alloys"
+      ],
+      "190": [
+        "owner",
+        "gap",
+        "means",
+        "yard",
+        "quiet",
+        "stock",
+        "capacity",
+        "energy",
+        "alloys"
+      ],
+      "200": [
+        "owner",
+        "gap",
+        "means",
+        "yard",
+        "stock",
+        "capacity",
+        "energy",
+        "alloys"
+      ],
+      "210": [
+        "owner",
+        "gap",
+        "means",
+        "yard",
+        "stock",
+        "capacity",
+        "energy",
+        "alloys"
+      ],
+      "230": [
+        "owner",
+        "gap",
+        "means",
+        "yard",
+        "stock",
+        "capacity",
+        "energy",
+        "alloys"
+      ],
+      "270": [
+        "owner",
+        "gap",
+        "means",
+        "yard",
+        "stock",
+        "capacity",
+        "energy",
+        "alloys"
+      ],
+      "300": [
+        "owner",
+        "gap",
+        "means",
+        "yard",
+        "stock",
+        "capacity",
+        "energy",
+        "alloys"
+      ],
+      "360": [
+        "owner",
+        "gap",
+        "means",
+        "yard",
+        "stock",
+        "capacity",
+        "energy",
+        "alloys"
+      ],
+      "540": [
+        "owner",
+        "gap",
+        "yard",
+        "capacity",
+        "energy",
+        "alloys"
+      ],
+      "720": [
+        "owner",
+        "gap",
+        "means",
+        "yard",
+        "stock",
+        "capacity",
+        "energy",
+        "alloys"
+      ]
+    },
+    "policy": {
+      "4": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "gunship"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "6": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "gunship"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "30": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "gunship"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "90": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "gunship"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "120": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "gunship"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "150": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "gunship"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "175": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "gunship"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "180": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "gunship"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "190": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "gunship"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "200": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "gunship"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "210": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "gunship"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "230": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "gunship"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "270": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "gunship"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "300": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "gunship"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "360": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "gunship"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "540": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "gunship"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "720": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "gunship"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      }
+    },
+    "initial": {
+      "1": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "gunship"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "2": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "screen"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "3": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "gunship"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "4": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "gunship"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "5": {
+        "allowed": [
+          "screen"
+        ],
+        "plan": [
+          "screen"
+        ],
+        "policy": "strike_wing",
+        "lock": "unlocked"
+      },
+      "6": {
+        "allowed": [],
+        "plan": [
+          "other"
+        ],
+        "policy": "phalanx",
+        "lock": "unlocked"
+      },
+      "7": {
+        "allowed": [],
+        "plan": [
+          "other"
+        ],
+        "policy": "ambush",
+        "lock": "unlocked"
+      }
+    },
+    "hosts": {
+      "1": "人类联邦",
+      "2": "科械族框架",
+      "3": "卡札姆星海国度",
+      "4": "尤斯联合体",
+      "5": "星海德萨坎联合",
+      "6": "加尔克弗奇邦联",
+      "7": "联合贾克雷政权"
+    }
+  },
+  "U3": {
+    "ships": [
+      [
+        113,
+        "gunship",
+        "unobserved"
+      ],
+      [
+        233,
+        "gunship",
+        "unobserved"
+      ],
+      [
+        413,
+        "screen",
+        "found"
+      ],
+      [
+        473,
+        "screen",
+        "found"
+      ],
+      [
+        533,
+        "screen",
+        "found"
+      ]
+    ],
+    "losses": [
+      [
+        164,
+        [
+          "same system",
+          "tagged victim",
+          "attacker 4",
+          "attacker exists",
+          "tagged attacker",
+          "visible",
+          "detail",
+          "war"
+        ]
+      ],
+      [
+        228,
+        [
+          "same system",
+          "tagged victim",
+          "attacker 4",
+          "attacker exists",
+          "tagged attacker",
+          "visible",
+          "detail",
+          "war",
+          "seen"
+        ]
+      ],
+      [
+        234,
+        [
+          "same system",
+          "tagged victim",
+          "attacker 4",
+          "attacker exists",
+          "tagged attacker",
+          "visible",
+          "detail",
+          "war",
+          "quiet",
+          "pending"
+        ]
+      ]
+    ],
+    "signals": [
+      [
+        164,
+        "first"
+      ],
+      [
+        164,
+        "witnessed"
+      ],
+      [
+        228,
+        "review"
+      ],
+      [
+        228,
+        "witnessed"
+      ],
+      [
+        252,
+        "policy locked"
+      ]
+    ],
+    "callbacks": [
+      [
+        252,
+        1
+      ]
+    ],
+    "waves": {
+      "108": [
+        "placed probe",
+        "placed missile"
+      ],
+      "164": [
+        "placed probe",
+        "placed missile"
+      ],
+      "220": [
+        "placed probe",
+        "placed missile"
+      ]
+    },
+    "checks": {
+      "4": [],
+      "6": [
+        "gap",
+        "yard",
+        "stock",
+        "capacity"
+      ],
+      "30": [
+        "gap",
+        "yard",
+        "stock",
+        "capacity"
+      ],
+      "90": [
+        "gap",
+        "means",
+        "yard",
+        "stock",
+        "capacity",
+        "energy",
+        "alloys"
+      ],
+      "120": [
+        "owner",
+        "gap",
+        "means",
+        "yard",
+        "stock",
+        "capacity",
+        "energy",
+        "alloys"
+      ],
+      "150": [
+        "owner",
+        "gap",
+        "means",
+        "yard",
+        "stock",
+        "capacity",
+        "energy",
+        "alloys"
+      ],
+      "175": [
+        "owner",
+        "gap",
+        "means",
+        "yard",
+        "quiet",
+        "stock",
+        "capacity",
+        "energy",
+        "alloys"
+      ],
+      "180": [
+        "owner",
+        "gap",
+        "means",
+        "yard",
+        "stock",
+        "capacity",
+        "energy",
+        "alloys"
+      ],
+      "190": [
+        "owner",
+        "gap",
+        "means",
+        "yard",
+        "stock",
+        "capacity",
+        "energy",
+        "alloys"
+      ],
+      "200": [
+        "owner",
+        "gap",
+        "means",
+        "yard",
+        "stock",
+        "capacity",
+        "energy",
+        "alloys"
+      ],
+      "210": [
+        "owner",
+        "gap",
+        "means",
+        "yard",
+        "stock",
+        "capacity",
+        "energy",
+        "alloys"
+      ],
+      "230": [
+        "owner",
+        "gap",
+        "means",
+        "yard",
+        "quiet",
+        "stock",
+        "capacity",
+        "energy",
+        "alloys"
+      ],
+      "270": [
+        "yard",
+        "quiet",
+        "pace",
+        "stock",
+        "capacity",
+        "energy",
+        "alloys"
+      ],
+      "300": [
+        "yard",
+        "quiet",
+        "pace",
+        "stock",
+        "capacity",
+        "energy",
+        "alloys"
+      ],
+      "360": [
+        "means",
+        "yard",
+        "quiet",
+        "stock",
+        "capacity",
+        "energy",
+        "alloys"
+      ],
+      "540": [
+        "yard",
+        "capacity",
+        "energy",
+        "alloys"
+      ],
+      "720": [
+        "means",
+        "yard",
+        "stock",
+        "capacity",
+        "energy",
+        "alloys"
+      ]
+    },
+    "policy": {
+      "4": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "gunship"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "6": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "gunship"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "30": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "gunship"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "90": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "gunship"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "120": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "gunship"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "150": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "gunship"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "175": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "gunship"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "180": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "gunship"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "190": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "gunship"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "200": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "gunship"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "210": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "gunship"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "230": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "gunship"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "270": {
+        "allowed": [
+          "screen"
+        ],
+        "plan": [
+          "screen"
+        ],
+        "policy": "strike_wing",
+        "lock": "locked"
+      },
+      "300": {
+        "allowed": [
+          "screen"
+        ],
+        "plan": [
+          "screen"
+        ],
+        "policy": "strike_wing",
+        "lock": "locked"
+      },
+      "360": {
+        "allowed": [
+          "screen"
+        ],
+        "plan": [
+          "screen"
+        ],
+        "policy": "strike_wing",
+        "lock": "locked"
+      },
+      "540": {
+        "allowed": [
+          "screen"
+        ],
+        "plan": [
+          "screen"
+        ],
+        "policy": "strike_wing",
+        "lock": "locked"
+      },
+      "720": {
+        "allowed": [
+          "screen"
+        ],
+        "plan": [
+          "screen"
+        ],
+        "policy": "strike_wing",
+        "lock": "locked"
+      }
+    },
+    "initial": {
+      "1": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "gunship"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "2": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "screen"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "3": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "gunship"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "4": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "gunship"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "5": {
+        "allowed": [
+          "screen"
+        ],
+        "plan": [
+          "screen"
+        ],
+        "policy": "strike_wing",
+        "lock": "unlocked"
+      },
+      "6": {
+        "allowed": [],
+        "plan": [
+          "other"
+        ],
+        "policy": "phalanx",
+        "lock": "unlocked"
+      },
+      "7": {
+        "allowed": [],
+        "plan": [
+          "other"
+        ],
+        "policy": "ambush",
+        "lock": "unlocked"
+      }
+    },
+    "hosts": {
+      "1": "人类联邦",
+      "2": "科械族框架",
+      "3": "卡札姆星海国度",
+      "4": "尤斯联合体",
+      "5": "星海德萨坎联合",
+      "6": "加尔克弗奇邦联",
+      "7": "联合贾克雷政权"
+    }
+  },
+  "U4": {
+    "ships": [
+      [
+        113,
+        "gunship",
+        "unobserved"
+      ],
+      [
+        293,
+        "gunship",
+        "unobserved"
+      ],
+      [
+        353,
+        "gunship",
+        "unobserved"
+      ],
+      [
+        413,
+        "gunship",
+        "unobserved"
+      ]
+    ],
+    "losses": [
+      [
+        181,
+        [
+          "same system",
+          "tagged victim",
+          "attacker 4",
+          "attacker exists",
+          "tagged attacker",
+          "visible"
+        ]
+      ],
+      [
+        196,
+        [
+          "same system",
+          "tagged victim",
+          "attacker 4",
+          "attacker exists",
+          "tagged attacker",
+          "visible"
+        ]
+      ],
+      [
+        208,
+        [
+          "same system",
+          "tagged victim",
+          "attacker 4",
+          "attacker exists",
+          "tagged attacker",
+          "visible"
+        ]
+      ],
+      [
+        226,
+        [
+          "same system",
+          "tagged victim",
+          "attacker 4",
+          "attacker exists",
+          "tagged attacker",
+          "visible"
+        ]
+      ],
+      [
+        244,
+        [
+          "same system",
+          "tagged victim",
+          "attacker 4",
+          "attacker exists",
+          "tagged attacker",
+          "visible"
+        ]
+      ],
+      [
+        247,
+        [
+          "same system",
+          "tagged victim",
+          "attacker 4",
+          "attacker exists",
+          "tagged attacker",
+          "visible"
+        ]
+      ]
+    ],
+    "signals": [],
+    "callbacks": [],
+    "waves": {
+      "108": [
+        "placed probe",
+        "placed missile"
+      ],
+      "164": [
+        "placed probe",
+        "placed missile"
+      ],
+      "220": [
+        "placed probe",
+        "placed missile"
+      ]
+    },
+    "checks": {
+      "4": [],
+      "6": [
+        "gap",
+        "yard",
+        "stock",
+        "capacity"
+      ],
+      "30": [
+        "gap",
+        "yard",
+        "stock",
+        "capacity"
+      ],
+      "90": [
+        "gap",
+        "means",
+        "yard",
+        "stock",
+        "capacity",
+        "energy",
+        "alloys"
+      ],
+      "120": [
+        "owner",
+        "gap",
+        "means",
+        "yard",
+        "stock",
+        "capacity",
+        "energy",
+        "alloys"
+      ],
+      "150": [
+        "owner",
+        "gap",
+        "means",
+        "yard",
+        "stock",
+        "capacity",
+        "energy",
+        "alloys"
+      ],
+      "175": [
+        "owner",
+        "gap",
+        "means",
+        "yard",
+        "stock",
+        "capacity",
+        "energy",
+        "alloys"
+      ],
+      "180": [
+        "owner",
+        "gap",
+        "means",
+        "yard",
+        "stock",
+        "capacity",
+        "energy",
+        "alloys"
+      ],
+      "190": [
+        "owner",
+        "gap",
+        "means",
+        "yard",
+        "stock",
+        "capacity",
+        "energy",
+        "alloys"
+      ],
+      "200": [
+        "owner",
+        "gap",
+        "means",
+        "yard",
+        "stock",
+        "capacity",
+        "energy",
+        "alloys"
+      ],
+      "210": [
+        "owner",
+        "gap",
+        "means",
+        "yard",
+        "stock",
+        "capacity",
+        "energy",
+        "alloys"
+      ],
+      "230": [
+        "owner",
+        "gap",
+        "means",
+        "yard",
+        "stock",
+        "capacity",
+        "energy",
+        "alloys"
+      ],
+      "270": [
+        "owner",
+        "gap",
+        "means",
+        "yard",
+        "stock",
+        "capacity",
+        "energy",
+        "alloys"
+      ],
+      "300": [
+        "owner",
+        "gap",
+        "means",
+        "yard",
+        "stock",
+        "capacity",
+        "energy",
+        "alloys"
+      ],
+      "360": [
+        "owner",
+        "gap",
+        "means",
+        "yard",
+        "stock",
+        "capacity",
+        "energy",
+        "alloys"
+      ],
+      "540": [
+        "owner",
+        "gap",
+        "yard",
+        "capacity",
+        "energy",
+        "alloys"
+      ],
+      "720": [
+        "owner",
+        "gap",
+        "means",
+        "yard",
+        "stock",
+        "capacity",
+        "energy",
+        "alloys"
+      ]
+    },
+    "policy": {
+      "4": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "gunship"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "6": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "gunship"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "30": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "gunship"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "90": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "gunship"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "120": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "gunship"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "150": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "gunship"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "175": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "gunship"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "180": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "gunship"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "190": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "gunship"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "200": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "gunship"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "210": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "gunship"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "230": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "gunship"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "270": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "gunship"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "300": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "gunship"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "360": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "gunship"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "540": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "gunship"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "720": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "gunship"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      }
+    },
+    "initial": {
+      "1": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "gunship"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "2": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "screen"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "3": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "gunship"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "4": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "gunship"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "5": {
+        "allowed": [
+          "screen"
+        ],
+        "plan": [
+          "screen"
+        ],
+        "policy": "strike_wing",
+        "lock": "unlocked"
+      },
+      "6": {
+        "allowed": [],
+        "plan": [
+          "other"
+        ],
+        "policy": "phalanx",
+        "lock": "unlocked"
+      },
+      "7": {
+        "allowed": [],
+        "plan": [
+          "other"
+        ],
+        "policy": "ambush",
+        "lock": "unlocked"
+      }
+    },
+    "hosts": {
+      "1": "人类联邦",
+      "2": "科械族框架",
+      "3": "卡札姆星海国度",
+      "4": "尤斯联合体",
+      "5": "星海德萨坎联合",
+      "6": "加尔克弗奇邦联",
+      "7": "联合贾克雷政权"
+    }
+  },
+  "U5": {
+    "ships": [
+      [
+        113,
+        "gunship",
+        "unobserved"
+      ],
+      [
+        293,
+        "gunship",
+        "unobserved"
+      ],
+      [
+        413,
+        "gunship",
+        "unobserved"
+      ],
+      [
+        473,
+        "gunship",
+        "unobserved"
+      ]
+    ],
+    "losses": [
+      [
+        177,
+        [
+          "same system",
+          "tagged victim",
+          "attacker 4",
+          "attacker exists",
+          "tagged attacker",
+          "visible",
+          "detail",
+          "war"
+        ]
+      ],
+      [
+        199,
+        [
+          "same system",
+          "tagged victim",
+          "attacker 4",
+          "attacker exists",
+          "tagged attacker",
+          "visible",
+          "detail",
+          "war"
+        ]
+      ]
+    ],
+    "signals": [],
+    "callbacks": [],
+    "waves": {
+      "108": [
+        "placed probe",
+        "placed beam"
+      ],
+      "164": [
+        "placed probe",
+        "placed beam"
+      ],
+      "220": [
+        "placed probe",
+        "placed beam"
+      ]
+    },
+    "checks": {
+      "4": [],
+      "6": [
+        "gap",
+        "yard",
+        "stock",
+        "capacity"
+      ],
+      "30": [
+        "gap",
+        "yard",
+        "stock",
+        "capacity"
+      ],
+      "90": [
+        "gap",
+        "means",
+        "yard",
+        "stock",
+        "capacity",
+        "energy",
+        "alloys"
+      ],
+      "120": [
+        "owner",
+        "gap",
+        "means",
+        "yard",
+        "stock",
+        "capacity",
+        "energy",
+        "alloys"
+      ],
+      "150": [
+        "owner",
+        "gap",
+        "means",
+        "yard",
+        "stock",
+        "capacity",
+        "energy",
+        "alloys"
+      ],
+      "175": [
+        "owner",
+        "gap",
+        "means",
+        "yard",
+        "stock",
+        "capacity",
+        "energy",
+        "alloys"
+      ],
+      "180": [
+        "owner",
+        "gap",
+        "means",
+        "yard",
+        "stock",
+        "capacity",
+        "energy",
+        "alloys"
+      ],
+      "190": [
+        "owner",
+        "gap",
+        "means",
+        "yard",
+        "stock",
+        "capacity",
+        "energy",
+        "alloys"
+      ],
+      "200": [
+        "owner",
+        "gap",
+        "means",
+        "yard",
+        "stock",
+        "capacity",
+        "energy",
+        "alloys"
+      ],
+      "210": [
+        "owner",
+        "gap",
+        "means",
+        "yard",
+        "stock",
+        "capacity",
+        "energy",
+        "alloys"
+      ],
+      "230": [
+        "owner",
+        "gap",
+        "means",
+        "yard",
+        "stock",
+        "capacity",
+        "energy",
+        "alloys"
+      ],
+      "270": [
+        "owner",
+        "gap",
+        "means",
+        "yard",
+        "stock",
+        "capacity",
+        "energy",
+        "alloys"
+      ],
+      "300": [
+        "owner",
+        "gap",
+        "means",
+        "yard",
+        "stock",
+        "capacity",
+        "energy",
+        "alloys"
+      ],
+      "360": [
+        "owner",
+        "gap",
+        "means",
+        "yard",
+        "stock",
+        "capacity",
+        "energy",
+        "alloys"
+      ],
+      "540": [
+        "owner",
+        "gap",
+        "yard",
+        "capacity",
+        "energy",
+        "alloys"
+      ],
+      "720": [
+        "owner",
+        "gap",
+        "yard",
+        "capacity",
+        "energy",
+        "alloys"
+      ]
+    },
+    "policy": {
+      "4": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "gunship"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "6": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "gunship"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "30": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "gunship"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "90": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "gunship"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "120": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "gunship"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "150": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "gunship"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "175": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "gunship"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "180": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "gunship"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "190": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "gunship"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "200": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "gunship"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "210": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "gunship"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "230": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "gunship"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "270": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "gunship"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "300": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "gunship"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "360": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "gunship"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "540": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "gunship"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "720": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "gunship"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      }
+    },
+    "initial": {
+      "1": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "gunship"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "2": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "screen"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "3": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "gunship"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "4": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "gunship"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "5": {
+        "allowed": [
+          "screen"
+        ],
+        "plan": [
+          "screen"
+        ],
+        "policy": "strike_wing",
+        "lock": "unlocked"
+      },
+      "6": {
+        "allowed": [],
+        "plan": [
+          "other"
+        ],
+        "policy": "phalanx",
+        "lock": "unlocked"
+      },
+      "7": {
+        "allowed": [],
+        "plan": [
+          "other"
+        ],
+        "policy": "ambush",
+        "lock": "unlocked"
+      }
+    },
+    "hosts": {
+      "1": "人类联邦",
+      "2": "科械族框架",
+      "3": "卡札姆星海国度",
+      "4": "尤斯联合体",
+      "5": "星海德萨坎联合",
+      "6": "加尔克弗奇邦联",
+      "7": "联合贾克雷政权"
+    }
+  },
+  "U6": {
+    "ships": [
+      [
+        113,
+        "gunship",
+        "unobserved"
+      ],
+      [
+        233,
+        "gunship",
+        "unobserved"
+      ],
+      [
+        413,
+        "gunship",
+        "unobserved"
+      ],
+      [
+        473,
+        "gunship",
+        "unobserved"
+      ],
+      [
+        533,
+        "gunship",
+        "unobserved"
+      ]
+    ],
+    "losses": [
+      [
+        164,
+        [
+          "same system",
+          "tagged victim",
+          "attacker 4",
+          "attacker exists",
+          "tagged attacker",
+          "visible",
+          "detail",
+          "war"
+        ]
+      ],
+      [
+        228,
+        [
+          "same system",
+          "tagged victim",
+          "attacker 4",
+          "attacker exists",
+          "tagged attacker",
+          "visible",
+          "detail",
+          "war"
+        ]
+      ],
+      [
+        234,
+        [
+          "same system",
+          "tagged victim",
+          "attacker 4",
+          "attacker exists",
+          "tagged attacker",
+          "visible",
+          "detail",
+          "war"
+        ]
+      ]
+    ],
+    "signals": [],
+    "callbacks": [],
+    "waves": {
+      "108": [
+        "placed probe",
+        "placed missile"
+      ],
+      "164": [
+        "placed probe",
+        "placed missile"
+      ],
+      "220": [
+        "placed probe",
+        "placed missile"
+      ]
+    },
+    "checks": {
+      "4": [],
+      "6": [
+        "gap",
+        "yard",
+        "stock",
+        "capacity"
+      ],
+      "30": [
+        "gap",
+        "yard",
+        "stock",
+        "capacity"
+      ],
+      "90": [
+        "gap",
+        "means",
+        "yard",
+        "stock",
+        "capacity",
+        "energy",
+        "alloys"
+      ],
+      "120": [
+        "owner",
+        "gap",
+        "means",
+        "yard",
+        "stock",
+        "capacity",
+        "energy",
+        "alloys"
+      ],
+      "150": [
+        "owner",
+        "gap",
+        "means",
+        "yard",
+        "stock",
+        "capacity",
+        "energy",
+        "alloys"
+      ],
+      "175": [
+        "owner",
+        "gap",
+        "means",
+        "yard",
+        "stock",
+        "capacity",
+        "energy",
+        "alloys"
+      ],
+      "180": [
+        "owner",
+        "gap",
+        "means",
+        "yard",
+        "stock",
+        "capacity",
+        "energy",
+        "alloys"
+      ],
+      "190": [
+        "owner",
+        "gap",
+        "means",
+        "yard",
+        "stock",
+        "capacity",
+        "energy",
+        "alloys"
+      ],
+      "200": [
+        "owner",
+        "gap",
+        "means",
+        "yard",
+        "stock",
+        "capacity",
+        "energy",
+        "alloys"
+      ],
+      "210": [
+        "owner",
+        "gap",
+        "means",
+        "yard",
+        "stock",
+        "capacity",
+        "energy",
+        "alloys"
+      ],
+      "230": [
+        "owner",
+        "gap",
+        "means",
+        "yard",
+        "stock",
+        "capacity",
+        "energy",
+        "alloys"
+      ],
+      "270": [
+        "owner",
+        "gap",
+        "means",
+        "yard",
+        "stock",
+        "capacity",
+        "energy",
+        "alloys"
+      ],
+      "300": [
+        "owner",
+        "gap",
+        "means",
+        "yard",
+        "stock",
+        "capacity",
+        "energy",
+        "alloys"
+      ],
+      "360": [
+        "owner",
+        "gap",
+        "means",
+        "yard",
+        "stock",
+        "capacity",
+        "energy",
+        "alloys"
+      ],
+      "540": [
+        "owner",
+        "gap",
+        "yard",
+        "capacity",
+        "energy",
+        "alloys"
+      ],
+      "720": [
+        "owner",
+        "gap",
+        "means",
+        "yard",
+        "stock",
+        "capacity",
+        "energy",
+        "alloys"
+      ]
+    },
+    "policy": {
+      "4": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "gunship"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "6": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "gunship"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "30": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "gunship"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "90": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "gunship"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "120": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "gunship"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "150": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "gunship"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "175": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "gunship"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "180": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "gunship"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "190": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "gunship"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "200": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "gunship"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "210": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "gunship"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "230": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "gunship"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "270": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "gunship"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "300": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "gunship"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "360": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "gunship"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "540": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "gunship"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "720": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "gunship"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      }
+    },
+    "initial": {
+      "1": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "gunship"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "2": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "screen"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "3": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "gunship"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "4": {
+        "allowed": [
+          "screen",
+          "gunship"
+        ],
+        "plan": [
+          "gunship"
+        ],
+        "policy": "battleline",
+        "lock": "unlocked"
+      },
+      "5": {
+        "allowed": [
+          "screen"
+        ],
+        "plan": [
+          "screen"
+        ],
+        "policy": "strike_wing",
+        "lock": "unlocked"
+      },
+      "6": {
+        "allowed": [],
+        "plan": [
+          "other"
+        ],
+        "policy": "phalanx",
+        "lock": "unlocked"
+      },
+      "7": {
+        "allowed": [],
+        "plan": [
+          "other"
+        ],
+        "policy": "ambush",
+        "lock": "unlocked"
+      }
+    },
+    "hosts": {
+      "1": "人类联邦",
+      "2": "科械族框架",
+      "3": "卡札姆星海国度",
+      "4": "尤斯联合体",
+      "5": "星海德萨坎联合",
+      "6": "加尔克弗奇邦联",
+      "7": "联合贾克雷政权"
+    }
+  }
+}

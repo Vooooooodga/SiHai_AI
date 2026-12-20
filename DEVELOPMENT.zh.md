@@ -7,6 +7,13 @@
 - lab 是独立离线分析，不会在游戏中执行。没有游戏进程读取器、桥接服务或联网学习。GOAL.zh.md 是本次任务书原文。COVERAGE.zh.md 对照各项证据与缺口。
 - README.zh.md 供安装者阅读。VALIDATION.zh.md 核对实机逐轮证据。annual.html 为离线交互页。
 
+## 0.25.0 · 从可见战损到后续舰型
+
+- .114 在 on_ship_destroyed_victim 先过观测与情报条件，再查攻击舰组件。sh_screen_learn 负责按对手记忆与国家级间隔。.115 延迟复核及请求原版 fleet_doctrine，保留原版冷却。
+- [U 组说明](experiments/combat/README.md)含实机与控制条件。仓库根目录运行 `python3 -B experiments/combat/replay.py` 会复算筛选后的 U 组记录。原 T 组回放命令为 `python3 -B experiments/design/check.py` 和 `python3 -B experiments/design/response.py`。
+- `node lab/screen-check.cjs` 在离线合成对象上检查 12 个观测拒绝条件与 26 个复查拒绝条件。静态结构和包布局另见 `node lab/review.cjs`、`node lab/portable.cjs`。本版游戏文件共 70 个，合计 186186 字节。试用包另含两份文本。
+- annual.html 为截至 0.24 的回看。用于游戏的文件只取 mod 目录，勿加载实验目录。
+
 ## 0.24.0 · 新舰出厂损失
 
 - common/scripted_triggers/sihai_yard.txt 和 events/sihai_yard.txt 配合两个原版事件。在 on_ship_built 的舰船作用域，.111 只给正在处理首次或二次复核的受灾国、在失守地点完工的常规机动军舰添加 12 天带所有者的标记。未按日轮询。on_ship_destroyed_victim 的国家作用域中，.112 重新检查受害船、同一地点、同一已知对手和实际可见的攻击者。遇到首个合格损失保留 110 天，后续不续期。

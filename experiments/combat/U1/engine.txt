@@ -1,0 +1,8 @@
+[12:28:21][eventmanager.cpp:303]: >=== NAMESPACE > 'shlab' is set to #1100000
+[12:28:22][eventmanager.cpp:303]: >=== NAMESPACE > 'sihaiwater' is set to #10400000
+Workshop missing-file messages (IDs omitted) = 26
+Other nonempty lines = 4
+[12:28:23][persistent.cpp:41]: Error: "Unexpected token: always, near line: 5
+" in file: "common/global_ship_designs/qa.txt" near line: 5
+[12:28:26][trigger_impl.cpp:1713]: Scripted Trigger { is invalid at
+[12:28:26][trigger_impl.cpp:1684]: []: Error in scripted trigger, cannot find: {

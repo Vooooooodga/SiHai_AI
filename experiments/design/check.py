@@ -9,8 +9,8 @@ def day(stamp):
     year,month,d=map(int,stamp.split('.'))
     return 360*(year-2200)+30*(month-1)+d-1
 
-def audit(n,dates=DATES,stop=720):
-    def read(f): return (ROOT/n/f).read_text(encoding='utf-8')
+def audit(n,dates=DATES,stop=720,folder=ROOT):
+    def read(f): return (folder/n/f).read_text(encoding='utf-8')
     events=read('events.txt')
     assert read('launch.txt').splitlines()==['launcher_exit=0']
     assert {'exit=0','SHUTDOWN complete','verified=arm64-six-distance6-hooks57-clean-exit'}<=set(read('entry.txt').splitlines())
@@ -60,6 +60,8 @@ def audit(n,dates=DATES,stop=720):
             w,part=next(q)
             assert t==u==w and role.startswith(f'{i} as ') and part in (f'{i} pd found',f'{i} pd unobserved')
             builds.append((t,i,role.split()[2],part.split()[2]))
+        elif op=='resetting' and n.startswith('U'):
+            diagnostics.append((t,i,op))
         elif op in ('simulate','later','preflight','ok','resetting','qualified','identifiable','destroyers','sneak') and n in ('T3','T4','T5'):
             diagnostics.append((t,i,' '.join([op]+args)))
         else: raise ValueError(v)
@@ -68,13 +70,13 @@ def audit(n,dates=DATES,stop=720):
     if n in ('T1','T2'): assert sorted(eligible)==[i for i in sorted(hosts) if snapshots[4,i]['policy']!='strike_wing' and snapshots[4,i]['lock']=='unlocked']
     assert all(i in hosts for _,i,_,_ in builds)
     out=dict(hosts=hosts,eligible=sorted(eligible),callbacks=callbacks,observations={d:{i:snapshots[d,i] for i in hosts} for d in dates},builds=builds)
-    if n in ("T3","T4","T5"):
+    if n in ("T3","T4","T5") or n.startswith("U"):
         out["diagnostics"]=diagnostics
         out["signals"]=[(day(d),v) for d,v in re.findall(r"\[(\d+\.\d+\.\d+)\].*?SIHAI SCREEN ([^\n]+)",events) if day(d)<=stop]
     return out
 
-def qa(n):
-    base=ROOT/n
+def qa(n,folder=ROOT):
+    base=folder/n
     return {str(p.relative_to(base)):p.read_bytes() for p in base.glob("sihai_qa*") if p.is_file()} | {str(p.relative_to(base)):p.read_bytes() for p in (base/"sihai_qa").rglob('*') if p.is_file()}
 
 def compare(a,b):

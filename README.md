@@ -1,16 +1,20 @@
 # 四海 AI · Sihai
 
-> **实验分支 0.25.0-rc.3**　mod 目录是 T3–T5 的屏卫应对候选，描述文件版本为 0.25.0。该版使用受控战报验证，尚未证明自然触发或长期收益。请勿把测试目录装入游戏。下方试用包仍指向 0.24.0。
-
 《群星》4.6.2 单机实验 Mod。文明会根据自己知道什么、能承受什么和过去经历了什么，调整部分外交、经济与防卫决策。原版继续处理内政、战术和大多数具体订单。无需外部服务或多线程插件。
 
-**[下载 0.24.0 朋友试用包](https://github.com/Vooooooodga/SiHai_AI/releases/download/v0.24.0/SihaiAI-0.24.0-playtest.zip)**　｜　[安装与回退](playtest/README.txt)　｜　[反馈模板](playtest/FEEDBACK.txt)
+**[下载 0.25.0 朋友试用包](https://github.com/Vooooooodga/SiHai_AI/releases/download/v0.25.0/SihaiAI-0.25.0-playtest.zip)**　｜　[安装与回退](playtest/README.txt)　｜　[反馈模板](playtest/FEEDBACK.txt)
 
 解压后仅复制 `mod` 里的 `sihai.mod` 和 `sihai/` 至游戏用户目录的 `mod`。保留同名旧文件，另建播放集，只启用四海，单人非铁人新局。停用时移出本次新增两项，回到原播放集和启用前的存档。请勿安装整个仓库、QA 或历史版本合集。
 
-[原版 AI 操作与四海分工](research/README.md)　｜　[七个社区项目](research/PEERS.zh.md)　｜　[行星建设实机对照](experiments/colony/README.md)　｜　[矿物重点实机对照](experiments/colony/MINING.zh.md)　｜　[护卫舰实机对照](experiments/design/README.md)
+[原版 AI 与四海 0.24 的分工](research/README.md)　｜　[七个社区项目](research/PEERS.zh.md)　｜　[行星建设实机对照](experiments/colony/README.md)　｜　[矿物重点实机对照](experiments/colony/MINING.zh.md)　｜　[护卫舰实机对照](experiments/design/README.md)
 
-**开发实验**　[0.25.0-rc.3 的两年对照](experiments/design/RESPONSE.zh.md)里，两次分开的模拟战报让一个 AI 调整了原版学说，之后有 5 艘屏卫护卫舰完工。自然战斗输入与战果仍待验证。此功能仅在独立实验分支，未进入试用包。
+## 0.25.0 有什么变化
+
+一个文明看见带导弹的敌舰并反复受损，可能会改变舰队学说。只有看清敌方装备、具备相关科技、有船厂和资源、又缺屏卫时才考虑。用哪种设计、排多少订单依然由原版决定。
+
+在[两年实战对照](experiments/combat/README.md)中，两局中同一个 AI 都造好了五艘护卫舰，完工日期逐一吻合。启用新判断时，后三艘都是装有点防御或防空组件的屏卫舰。关闭这一项时，五艘都是炮舰。另两组里，缺乏舰队细节情报或敌舰使用红激光时，都没换学说。
+
+战争和参战舰艇由测试模块布置。战损、学说回调和新舰完工由游戏产生。尚未测得战争胜率、净成本或自然对局里的触发频率。可以对照[先前的模拟战报实验](experiments/design/RESPONSE.zh.md)。
 
 ## 能验证什么
 
