@@ -1,4 +1,3 @@
-on_ship_destroyed_victim = { events = { sihaiwater.171 } }
 on_policy_changed = { events = { sihaiwater.170 } }
 on_planet_bombarded = { events = { sihaiwater.173 } }
 on_colony_attackers_win = { events = { sihaiwater.174 } }

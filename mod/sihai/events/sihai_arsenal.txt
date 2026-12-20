@@ -1,0 +1,80 @@
+namespace = sihaiwater
+country_event = {
+    id = sihaiwater.186
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_arsenal_observable = yes }
+    immediate = {
+        sh_read_ship = yes
+        if = {
+            limit = {
+                OR = {
+                    has_country_flag = sh_choose_energy
+                    has_country_flag = sh_choose_kinetic
+                    has_country_flag = sh_choose_armor
+                    has_country_flag = sh_choose_shields
+                }
+            }
+            set_timed_country_flag = { flag = sh_arsenal_due days = 65 }
+            set_timed_country_flag = { flag = sh_arsenal_peer@from days = 65 }
+            set_timed_country_flag = { flag = sh_arsenal_quiet days = 195 }
+            country_event = { id = sihaiwater.187 days = 45 scopes = { from = from } }
+            log = "SIHAI ARSENAL repeat observation"
+        }
+        else = { set_timed_country_flag = { flag = sh_arsenal_quiet days = 30 } }
+    }
+}
+country_event = {
+    id = sihaiwater.187
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_active = yes has_country_flag = sh_arsenal_due }
+    immediate = {
+        if = {
+            limit = { exists = from has_country_flag = sh_arsenal_peer@from sh_refit_means = yes }
+            sh_choose_adaptation = yes
+        }
+        else = { log = "SIHAI ARSENAL decision lapsed" }
+        sh_drop_arsenal = yes
+    }
+}
+ship_event = {
+    id = sihaiwater.188
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_refit_output = yes }
+    immediate = { sh_inspect_ship = { SOURCE = built } }
+}
+ship_event = {
+    id = sihaiwater.189
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_refit_output = yes }
+    immediate = { sh_inspect_ship = { SOURCE = upgraded } }
+}
+country_event = {
+    id = sihaiwater.190
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_active = yes has_country_flag = sh_arsenal_rest }
+    immediate = {
+        if = {
+            limit = { has_country_flag = sh_refit_observed }
+            remove_country_flag = sh_refit_missing
+            log = "SIHAI ARSENAL component seen"
+        }
+        else_if = {
+            limit = { has_country_flag = sh_refit_first }
+            if = { limit = { is_difficulty > 3 } set_timed_country_flag = { flag = sh_refit_missing days = 1080 } }
+            log = "SIHAI ARSENAL output inconclusive"
+        }
+        else = { log = "SIHAI ARSENAL no eligible hull observed" }
+        remove_country_flag = sh_refit_watch
+        remove_country_flag = sh_refit_first
+        remove_country_flag = sh_refit_observed
+        remove_country_flag = sh_check_laser
+        remove_country_flag = sh_check_driver
+        remove_country_flag = sh_check_armor
+        remove_country_flag = sh_check_shields
+    }
+}

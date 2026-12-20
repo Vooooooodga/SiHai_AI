@@ -1,4 +1,8 @@
 sh_cancel_session = {
+    remove_country_flag = sh_succession
+    remove_country_flag = sh_offer_power
+    remove_country_flag = sh_offer_food
+    remove_country_flag = sh_offer_goods
     sh_clear_supply_review = yes
     remove_country_flag = sh_relay_fund
     remove_country_flag = sh_second_review
@@ -24,6 +28,8 @@ sh_cancel_session = {
 }
 
 sh_end_plan = {
+    remove_country_flag = sh_cost_review
+    remove_country_flag = sh_personal_review
     if = { limit = { OR = { has_country_flag = sh_access_out has_country_flag = sh_study_pending } } sh_recall_access = yes }
     if = { limit = { has_country_flag = sh_access_window } log = "SIHAI REVIEW cancelled before dispatch" }
     remove_country_flag = sh_access_window
@@ -56,6 +62,7 @@ sh_end_plan = {
 }
 
 sh_propose = {
+    sh_weigh_stakes = yes
     random_list = {
         24 = {
             modifier = { factor = 0 sh_knowledge_economy = no }
@@ -67,6 +74,8 @@ sh_propose = {
             modifier = { factor = 1.35 is_difficulty > 2 has_country_flag = sh_learned_lab }
             modifier = { factor = 0.5 is_difficulty > 2 has_country_flag = sh_strain_lab }
             modifier = { factor = 1.18 has_country_flag = sh_uneasy }
+            modifier = { factor = 1.3 has_country_flag = sh_surplus_together }
+            modifier = { factor = 1.15 has_country_flag = sh_dilemma }
             set_timed_country_flag = { flag = sh_bill_lab days = 375 }
         }
         17 = {
@@ -78,6 +87,8 @@ sh_propose = {
             modifier = { factor = 1.35 is_difficulty > 2 has_country_flag = sh_learned_civic }
             modifier = { factor = 0.5 is_difficulty > 2 has_country_flag = sh_strain_civic }
             modifier = { factor = 1.18 has_country_flag = sh_uneasy }
+            modifier = { factor = 1.3 has_country_flag = sh_contention }
+            modifier = { factor = 1.3 sh_costly_contest = yes }
             set_timed_country_flag = { flag = sh_bill_civic days = 375 }
         }
         19 = {
@@ -89,6 +100,9 @@ sh_propose = {
             modifier = { factor = 0.5 is_difficulty > 2 has_country_flag = sh_strain_firm }
             modifier = { factor = 0.55 has_country_flag = sh_uneasy }
             modifier = { factor = 1.2 has_country_flag = sh_mutual }
+            modifier = { factor = 1.35 has_country_flag = sh_surplus_together }
+            modifier = { factor = 0.55 has_country_flag = sh_contention }
+            modifier = { factor = 0.75 has_country_flag = sh_exclusive }
             set_timed_country_flag = { flag = sh_bill_firm days = 375 }
         }
         20 = {
@@ -108,6 +122,10 @@ sh_propose = {
             modifier = { factor = 0.5 is_difficulty > 2 has_country_flag = sh_strain_pact }
             modifier = { factor = 0.55 has_country_flag = sh_uneasy }
             modifier = { factor = 1.2 has_country_flag = sh_mutual }
+            modifier = { factor = 1.4 has_country_flag = sh_commons }
+            modifier = { factor = 1.2 has_country_flag = sh_dilemma }
+            modifier = { factor = 1.3 has_country_flag = sh_dilemma is_pacifist = yes }
+            modifier = { factor = 0.75 has_country_flag = sh_contention }
             set_timed_country_flag = { flag = sh_bill_pact days = 375 }
         }
         28 = {
@@ -119,6 +137,9 @@ sh_propose = {
             modifier = { factor = 0.5 is_difficulty > 2 has_country_flag = sh_strain_site }
             modifier = { factor = 0.55 has_country_flag = sh_uneasy }
             modifier = { factor = 1.2 has_country_flag = sh_mutual }
+            modifier = { factor = 1.15 has_country_flag = sh_contention }
+            modifier = { factor = 0.7 has_country_flag = sh_dilemma }
+            modifier = { factor = 0.6 sh_costly_contest = yes }
             set_timed_country_flag = { flag = sh_bill_site days = 375 }
         }
         12 = {
@@ -131,9 +152,18 @@ sh_propose = {
             modifier = { factor = 1.35 is_difficulty > 2 has_country_flag = sh_learned_claim }
             modifier = { factor = 0.5 is_difficulty > 2 has_country_flag = sh_strain_claim }
             modifier = { factor = 1.18 has_country_flag = sh_uneasy }
+            modifier = { factor = 1.5 has_country_flag = sh_exclusive }
+            modifier = { factor = 0.5 has_country_flag = sh_dilemma }
+            modifier = { factor = 0.65 has_country_flag = sh_commons }
+            modifier = { factor = 0 sh_costly_contest = yes }
             set_timed_country_flag = { flag = sh_bill_claim days = 375 }
         }
-        16 = { log = "SIHAI PLAN RESERVE" }
+        16 = {
+            modifier = { factor = 1.55 has_country_flag = sh_dilemma }
+            modifier = { factor = 1.25 has_country_flag = sh_contention }
+            modifier = { factor = 1.35 sh_costly_contest = yes }
+            log = "SIHAI PLAN RESERVE"
+        }
     }
 }
 
@@ -153,7 +183,8 @@ sh_enact = {
 }
 
 sh_review_bill = {
-    if = {
+    if = { limit = { sh_needs_signoff = yes } sh_signoff = yes }
+    else_if = {
         limit = {
             has_country_flag = sh_new_mandate
             exists = ruler

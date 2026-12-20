@@ -1,0 +1,48 @@
+namespace = sihaiwater
+# ROOT made a claim. Only the owner of the claimed system learns about it.
+# The callback does not identify a particular system. No read of other claims.
+country_event = {
+    id = sihaiwater.198
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = {
+        exists = from
+        sh_active = yes
+        NOT = { is_same_value = from }
+        has_communications = from
+        from = { sh_active = yes is_difficulty > 1 has_communications = root }
+    }
+    immediate = {
+        from = {
+            if = {
+                limit = {
+                    is_difficulty > 3
+                    has_country_flag = sh_incoming_claim@root
+                    NOT = { has_country_flag = sh_claim_batch@root }
+                }
+                set_timed_country_flag = { flag = sh_repeated_claim@root days = 720 }
+            }
+            remove_country_flag = sh_assurance@root
+            remove_country_flag = sh_incoming_claim@root
+            set_timed_country_flag = { flag = sh_claim_batch@root days = 90 }
+            set_timed_country_flag = { flag = sh_incoming_claim@root days = 1080 }
+        }
+    }
+}
+# ROOT accepted, FROM proposed. Signing a pact does not erase prior pressure.
+country_event = {
+    id = sihaiwater.199
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = {
+        exists = from
+        sh_speaker = yes
+        NOT = { is_same_value = from }
+        has_communications = from
+        from = { sh_speaker = yes has_communications = root }
+    }
+    immediate = {
+        sh_register_assurance = { PEER = from }
+        from = { sh_register_assurance = { PEER = root } }
+    }
+}

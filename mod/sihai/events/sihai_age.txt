@@ -9,8 +9,8 @@ country_event = {
     trigger = {
         exists = from
         OR = {
-            AND = { sh_active = yes OR = { has_country_flag = sh_any_assessment has_country_flag = sh_position_history has_country_flag = sh_market_review@from has_country_flag = sh_quote_to@from has_country_flag = sh_granted@from } }
-            from = { sh_active = yes OR = { has_country_flag = sh_any_assessment has_country_flag = sh_position_history has_country_flag = sh_market_review@root has_country_flag = sh_quote_to@root has_country_flag = sh_granted@root } }
+            sh_contact_memory = { PEER = from }
+            from = { sh_contact_memory = { PEER = root } }
         }
     }
     immediate = {
@@ -18,12 +18,14 @@ country_event = {
             limit = { sh_active = yes }
             sh_erase_assessment = { PARTY = from }
             sh_break_contact = { PEER = from }
+            sh_forget_stakes = { PEER = from }
         }
         from = {
             if = {
                 limit = { sh_active = yes }
                 sh_erase_assessment = { PARTY = root }
                 sh_break_contact = { PEER = root }
+                sh_forget_stakes = { PEER = root }
             }
         }
     }

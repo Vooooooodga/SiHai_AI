@@ -20,6 +20,7 @@ sh_end_conversion = {
 }
 
 sh_reopen = {
+    sh_discard_armament = yes
     sh_cancel_session = yes
     sh_forget_fleet_views = yes
     sh_sup_forget = yes
@@ -71,6 +72,7 @@ sh_approach = {
             modifier = { factor = 1.5 has_defensive_pact = root root = { sh_late = yes } }
             modifier = { factor = 1.5 root = { opinion = { who = prev value > 50 } } }
             modifier = { factor = 2 root = { has_country_flag = sh_helped@prev } }
+            modifier = { factor = 0.8 root = { is_difficulty > 4 has_country_flag = sh_uncertain_access@prev } }
             modifier = { factor = 1.25 root = { has_stale_intel = { who = prev intel = resource_production } } }
             modifier = { factor = 1.5 root = { is_neighbor_of = prev } }
             modifier = { factor = 0.45 root = { is_difficulty > 1 has_country_flag = sh_missed@prev } }

@@ -1,0 +1,49 @@
+namespace = sihaiwater
+# Deferred review checks the same proposal. Never roll a replacement.
+country_event = {
+    id = sihaiwater.200
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        sh_active = yes
+        has_country_flag = sh_debate
+        OR = { has_country_flag = sh_personal_review has_country_flag = sh_cost_review }
+    }
+    immediate = {
+        remove_country_flag = sh_debate
+        if = {
+            limit = { sh_signoff_valid = yes }
+            remove_country_flag = sh_cost_review
+            remove_country_flag = sh_personal_review
+            sh_enact = yes
+            log = "SIHAI CABINET ratified"
+        }
+        else = { sh_end_plan = yes log = "SIHAI CABINET withheld" }
+    }
+}
+# An outgoing office holder ceases to sponsor unspent discretionary priorities.
+# Do not reverse actual policies, current orders, access or wartime budgets.
+country_event = {
+    id = sihaiwater.201
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_active = yes is_difficulty > 1 sh_personal_rule = yes is_nomadic = no }
+    immediate = {
+        remove_country_flag = sh_succession
+        set_timed_country_flag = { flag = sh_succession days = 520 }
+        if = {
+            limit = { has_country_flag = sh_plan_live }
+            if = {
+                limit = {
+                    sh_bill_safe = yes
+                    OR = {
+                        AND = { is_imperial_authority = yes sh_retain_project = yes }
+                        AND = { has_valid_civic = civic_shadow_council sh_quorum = yes }
+                    }
+                }
+                log = "SIHAI CABINET continuity"
+            }
+            else = { sh_end_plan = yes log = "SIHAI CABINET sponsor departed" }
+        }
+    }
+}

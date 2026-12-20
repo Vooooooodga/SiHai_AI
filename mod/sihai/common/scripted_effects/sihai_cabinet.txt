@@ -1,0 +1,25 @@
+sh_signoff = {
+    if = {
+        limit = { is_gestalt = no NOT = { exists = ruler } }
+        sh_end_plan = yes
+        log = "SIHAI CABINET vacancy"
+    }
+    else = {
+        if = {
+            limit = { is_gestalt = no exists = ruler }
+            set_timed_country_flag = { flag = sh_sponsor@ruler days = 52 }
+        }
+        set_timed_country_flag = { flag = sh_debate days = 50 }
+        if = {
+            limit = { sh_personal_rule = yes }
+            remove_country_flag = sh_succession
+            set_timed_country_flag = { flag = sh_personal_review days = 50 }
+            log = "SIHAI CABINET new ruler review"
+        }
+        else = {
+            set_timed_country_flag = { flag = sh_cost_review days = 50 }
+            log = "SIHAI CABINET operating reserve review"
+        }
+        country_event = { id = sihaiwater.200 days = 35 }
+    }
+}

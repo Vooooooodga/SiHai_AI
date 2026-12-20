@@ -1,0 +1,82 @@
+sh_register_assurance = {
+    if = {
+        limit = { is_difficulty > 2 }
+        remove_country_flag = sh_assurance@$PEER$
+        set_timed_country_flag = { flag = sh_assurance@$PEER$ days = 1080 }
+    }
+}
+sh_forget_stakes = {
+    if = {
+        limit = {
+            OR = {
+                AND = { has_country_flag = sh_access_to@$PEER$ has_country_flag = sh_access_out }
+                AND = { has_country_flag = sh_access_by@$PEER$ has_country_flag = sh_access_in }
+            }
+        }
+        sh_recall_access = yes
+    }
+    remove_country_flag = sh_access_by@$PEER$
+    remove_country_flag = sh_access_to@$PEER$
+    remove_country_flag = sh_access_both@$PEER$
+    remove_country_flag = sh_access_one@$PEER$
+    remove_country_flag = sh_access_used@$PEER$
+    remove_country_flag = sh_incoming_claim@$PEER$
+    remove_country_flag = sh_claim_batch@$PEER$
+    remove_country_flag = sh_repeated_claim@$PEER$
+    remove_country_flag = sh_assurance@$PEER$
+}
+# Five independent incentives can coexist. The short flags end after this
+# proposal. They do not replace fresh legality / affordability checks at enactment.
+sh_weigh_stakes = {
+    if = {
+        limit = { is_difficulty > 1 }
+        random_neighbor_country = {
+            limit = { sh_local_interest = yes }
+            weights = {
+                base = 1
+                modifier = { factor = 2 root = { has_country_flag = sh_incoming_claim@prev } }
+                modifier = { factor = 1.45 root = { has_country_flag = sh_uncertain_access@prev } }
+                modifier = { factor = 1.35 root = { has_country_flag = sh_helped@prev } }
+                modifier = { factor = 1.5 root = { has_country_flag = sh_ally_fighting is_in_federation_with = prev } }
+            }
+            root = {
+                if = {
+                    limit = {
+                        OR = { has_commercial_pact = prev has_research_agreement = prev }
+                        OR = { has_country_flag = sh_access_both@prev has_country_flag = sh_helped@prev sh_assured = { PEER = prev } }
+                        NOT = { sh_sensitive_link = { PEER = prev } }
+                    }
+                    set_timed_country_flag = { flag = sh_surplus_together days = 2 }
+                }
+                if = {
+                    limit = {
+                        OR = { has_commercial_pact = prev has_research_agreement = prev }
+                        OR = { has_country_flag = sh_uncertain_access@prev has_country_flag = sh_two_late@prev }
+                    }
+                    set_timed_country_flag = { flag = sh_contention days = 2 }
+                }
+                if = {
+                    limit = {
+                        is_difficulty > 2
+                        OR = { has_rival = prev has_claim = prev }
+                        has_country_flag = sh_incoming_claim@prev
+                        NOT = { sh_assured = { PEER = prev } }
+                    }
+                    set_timed_country_flag = { flag = sh_exclusive days = 2 }
+                }
+                if = {
+                    limit = { is_difficulty > 2 sh_ambiguous_front = { PEER = prev } }
+                    set_timed_country_flag = { flag = sh_dilemma days = 2 }
+                }
+                if = {
+                    limit = {
+                        is_difficulty > 3
+                        OR = { has_defensive_pact = prev is_in_federation_with = prev }
+                        OR = { has_country_flag = sh_ally_fighting has_country_flag = sh_warned@prev has_country_flag = sh_recent_defeat }
+                    }
+                    set_timed_country_flag = { flag = sh_commons days = 2 }
+                }
+            }
+        }
+    }
+}

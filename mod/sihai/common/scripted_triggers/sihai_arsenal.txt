@@ -1,0 +1,129 @@
+# Compare only families which carry a clear anti-armor or anti-shield role.
+# A missing tag means "not recognized here", not "the ship has none".
+sh_known_laser = {
+    OR = {
+        sh_has_sizes = { PART = RED_LASER }
+        sh_has_sizes = { PART = BLUE_LASER }
+        sh_has_sizes = { PART = UV_LASER }
+        sh_has_sizes = { PART = XRAY_LASER }
+        sh_has_sizes = { PART = GAMMA_LASER }
+        sh_has_sizes = { PART = PLASMA_1 }
+        sh_has_sizes = { PART = PLASMA_2 }
+        sh_has_sizes = { PART = PLASMA_3 }
+    }
+}
+sh_known_driver = {
+    OR = {
+        sh_has_sizes = { PART = MASS_DRIVER_1 }
+        sh_has_sizes = { PART = MASS_DRIVER_2 }
+        sh_has_sizes = { PART = MASS_DRIVER_3 }
+        sh_has_sizes = { PART = MASS_DRIVER_4 }
+        sh_has_sizes = { PART = MASS_DRIVER_5 }
+        sh_has_sizes = { PART = AUTOCANNON_1 }
+        sh_has_sizes = { PART = AUTOCANNON_2 }
+        sh_has_sizes = { PART = AUTOCANNON_3 }
+        sh_has_sizes = { PART = AUTOCANNON_4 }
+    }
+}
+sh_known_armor = {
+    OR = {
+        sh_has_sizes = { PART = ARMOR_1 }
+        sh_has_sizes = { PART = ARMOR_2 }
+        sh_has_sizes = { PART = ARMOR_3 }
+        sh_has_sizes = { PART = ARMOR_4 }
+        sh_has_sizes = { PART = ARMOR_5 }
+        sh_has_sizes = { PART = DRAGON_ARMOR }
+    }
+}
+sh_known_shield = {
+    OR = {
+        sh_has_sizes = { PART = SHIELD_1 }
+        sh_has_sizes = { PART = SHIELD_2 }
+        sh_has_sizes = { PART = SHIELD_3 }
+        sh_has_sizes = { PART = SHIELD_4 }
+        sh_has_sizes = { PART = SHIELD_5 }
+        sh_has_sizes = { PART = DARK_MATTER_DEFLECTOR }
+        sh_has_sizes = { PART = PSI_SHIELD }
+        sh_has_sizes = { PART = PSI_BARRIER }
+    }
+}
+sh_has_sizes = {
+    OR = {
+        has_component = SMALL_$PART$
+        has_component = MEDIUM_$PART$
+        has_component = LARGE_$PART$
+    }
+}
+sh_warship = {
+    is_ship_class = shipclass_military
+    OR = {
+        is_ship_size = corvette
+        is_ship_size = frigate
+        is_ship_size = destroyer
+        is_ship_size = cruiser
+        is_ship_size = battleship
+        is_ship_size = titan
+    }
+}
+# ROOT lost a ship, FROM is the observed opposing country.
+sh_arsenal_owner = {
+    sh_active = yes
+    is_difficulty > 2
+    is_nomadic = no
+    is_subject = no
+    country_uses_bio_ships = no
+    is_at_war = yes
+    NOR = {
+        has_country_flag = sh_arsenal_rest
+        has_country_flag = sh_reset
+        has_country_flag = sh_screen_lock
+    }
+    exists = from
+    has_communications = from
+    is_at_war_with = from
+    has_intel = { who = from intel = intel_military_fleet_details }
+}
+sh_arsenal_observable = {
+    NOT = { has_country_flag = sh_arsenal_quiet }
+    sh_arsenal_owner = yes
+    exists = fromfrom
+    exists = fromfrom.solar_system
+    fromfrom = { sh_warship = yes }
+    exists = fromfromfrom
+    fromfromfrom = {
+        is_in_sensor_range_of_country = root
+        is_cloaked = no
+        is_owned_by = from
+        exists = solar_system
+        solar_system = { is_same_value = fromfrom.solar_system }
+        sh_warship = yes
+    }
+}
+sh_refit_means = {
+    sh_arsenal_owner = yes
+    sh_policy_room = yes
+    sh_rationing = no
+    sh_exhausted = no
+    has_resource = { type = alloys amount > 350 }
+    has_monthly_income = { resource = alloys value > 4 }
+    has_monthly_income = { resource = energy value > 3 }
+    has_resource = { type = energy amount > 500 }
+    used_naval_capacity_percent > 0.25
+    sh_yard_alternative = yes
+    NOT = { has_country_flag = sh_salvo_decision@from }
+    NOT = { has_country_flag = sh_screen_decide@from }
+}
+sh_arsenal_permitted = {
+    has_country_flag = $MATCH$
+    NOT = { has_country_flag = $CURRENT$ }
+    has_technology = $TECH$
+    can_change_policy = $POLICY$
+    can_set_policy = { policy = $POLICY$ option = $PICK$ }
+}
+sh_refit_output = {
+    exists = owner
+    owner = { has_country_flag = sh_refit_watch sh_active = yes }
+    sh_warship = yes
+    is_controlled_by = owner
+    NOT = { has_ship_flag = sh_inspected@owner }
+}

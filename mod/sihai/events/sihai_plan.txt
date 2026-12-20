@@ -67,6 +67,7 @@ country_event = {
     is_triggered_only = yes
     trigger = { sh_active = yes }
     immediate = {
+        sh_discard_armament = yes
         set_timed_country_flag = { flag = sh_after_war days = 540 }
         sh_end_plan = yes
     }
@@ -161,7 +162,7 @@ country_event = {
     id = sihaiwater.126
     hide_window = yes
     is_triggered_only = yes
-    trigger = { sh_active = yes has_country_flag = sh_debate }
+    trigger = { sh_active = yes has_country_flag = sh_debate NOR = { has_country_flag = sh_cost_review has_country_flag = sh_personal_review } }
     immediate = {
         remove_country_flag = sh_debate
         if = {

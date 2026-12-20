@@ -1,0 +1,3 @@
+on_claim_system = { events = { sihaiwater.198 } }
+on_sign_defensive_pact = { events = { sihaiwater.199 } }
+on_sign_non_aggression_pact = { events = { sihaiwater.199 } }

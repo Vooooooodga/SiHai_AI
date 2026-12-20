@@ -1,0 +1,100 @@
+# These are rules of authorization for Four Seas' own annual proposal only.
+# No new ruler, faction, empire modifier, free construction or agenda progress.
+sh_personal_rule = {
+    is_gestalt = no
+    OR = { is_imperial_authority = yes is_dictatorial_authority = yes }
+}
+sh_retain_project = {
+    OR = {
+        AND = {
+            has_country_flag = sh_bill_lab
+            OR = { has_country_flag = sh_progress_lab has_country_flag = sh_learned_lab sh_transition_engineering = yes sh_transition_society = yes }
+        }
+        AND = {
+            has_country_flag = sh_bill_site
+            OR = { has_country_flag = sh_progress_site has_country_flag = sh_learned_site ai_colonize_plans > 0 }
+        }
+        AND = { has_country_flag = sh_bill_pact has_valid_civic = civic_feudal_realm is_overlord = yes }
+    }
+}
+sh_needs_signoff = {
+    is_difficulty > 1
+    OR = {
+        AND = { sh_personal_rule = yes has_country_flag = sh_succession }
+        AND = {
+            OR = { is_megacorp = yes is_oligarchic_authority = yes }
+            NOT = { has_valid_civic = civic_shadow_council }
+            OR = { has_country_flag = sh_bill_firm has_country_flag = sh_bill_claim has_country_flag = sh_bill_site }
+            OR = {
+                has_country_flag = sh_office_lost
+                has_country_flag = sh_previous_shortfall
+                has_country_flag = sh_process_strain
+                AND = { has_valid_civic = civic_aristocratic_elite has_country_flag = sh_bill_claim }
+            }
+        }
+        AND = {
+            is_gestalt = yes
+            OR = { is_machine_empire = yes is_hive_empire = yes }
+            OR = { has_country_flag = sh_bill_site has_country_flag = sh_bill_lab has_country_flag = sh_bill_claim }
+            OR = {
+                has_country_flag = sh_previous_shortfall
+                has_country_flag = sh_recent_defeat
+                has_country_flag = sh_supply_shift
+                AND = { is_machine_empire = yes has_monthly_income = { resource = energy value < 8 } }
+                AND = { is_hive_empire = yes country_uses_food = yes has_monthly_income = { resource = food value < 8 } }
+            }
+        }
+    }
+}
+sh_operating_reserve = {
+    OR = {
+        AND = {
+            is_machine_empire = yes
+            has_monthly_income = { resource = energy value > 3 }
+            has_resource = { type = energy amount > 550 }
+            OR = {
+                NOT = { has_valid_civic = civic_machine_servitor }
+                AND = { has_resource = { type = consumer_goods amount > 200 } has_monthly_income = { resource = consumer_goods value > 0 } }
+            }
+        }
+        AND = {
+            is_hive_empire = yes
+            OR = {
+                AND = { country_uses_food = yes has_resource = { type = food amount > 350 } has_monthly_income = { resource = food value > 2 } }
+                AND = { country_uses_food = no has_resource = { type = minerals amount > 500 } has_monthly_income = { resource = minerals value > 3 } }
+                AND = { has_valid_civic = civic_hive_natural_neural_network has_country_flag = sh_bill_lab has_country_flag = sh_learned_lab }
+            }
+        }
+        AND = {
+            OR = { is_oligarchic_authority = yes is_megacorp = yes }
+            has_resource = { type = energy amount > 750 }
+            has_monthly_income = { resource = energy value > 4 }
+            OR = {
+                is_megacorp = no
+                has_monthly_income = { resource = trade value > 0 }
+            }
+        }
+    }
+}
+sh_signoff_valid = {
+    sh_bill_safe = yes
+    NOR = { has_country_flag = sh_counting has_country_flag = sh_vote_open }
+    OR = {
+        AND = {
+            has_country_flag = sh_cost_review
+            sh_operating_reserve = yes
+            OR = { is_gestalt = yes AND = { exists = ruler has_country_flag = sh_sponsor@ruler } }
+        }
+        AND = {
+            has_country_flag = sh_personal_review
+            sh_personal_rule = yes
+            exists = ruler
+            has_country_flag = sh_sponsor@ruler
+            OR = {
+                AND = { is_imperial_authority = yes sh_retain_project = yes }
+                AND = { is_dictatorial_authority = yes has_valid_civic = civic_police_state has_country_flag = sh_bill_civic }
+                AND = { sh_quorum = yes has_resource = { type = energy amount > 550 } }
+            }
+        }
+    }
+}

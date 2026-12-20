@@ -72,6 +72,7 @@ sh_sup_opportunity = {
 sh_sup_wait_local = {
     NOT = { has_country_flag = sh_sup_patient }
     OR = {
+        AND = { has_country_flag = sh_vendor_fresh has_country_flag = sh_seek_goods has_resource = { type = consumer_goods amount > 100 } }
         sh_sup_local = yes
         AND = { is_difficulty > 4 sh_committed_build = yes }
     }

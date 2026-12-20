@@ -13,4 +13,4 @@ on_claim_system = { events = { sihaiwater.135 } }
 on_resolution_passed = { events = { sihaiwater.136 } }
 on_colonized = { events = { sihaiwater.137 } }
 on_agreement_change_accepted = { events = { sihaiwater.138 } }
-on_ruler_removed = { events = { sihaiwater.141 } }
+on_ruler_removed = { events = { sihaiwater.141 sihaiwater.201 } }

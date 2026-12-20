@@ -125,6 +125,12 @@ sh_specialise_world = {
             exists = planet
             planet = { sh_local_capacity = { RESOURCE = $RESOURCE$ DISTRICT = $DISTRICT$ } }
         }
+        weights = {
+            base = 1
+            modifier = { factor = 1.45 planet = { num_districts = { type = $DISTRICT$ value >= 4 } } }
+            modifier = { factor = 1.4 root = { is_difficulty > 2 } planet = { sh_fitted_group = { JOB = $JOB$ APTITUDE = $APTITUDE$ } } }
+            modifier = { factor = 0.5 planet = { total_workforce_with_job_tag = { tags = { trade } value > 300 } } }
+        }
         planet = {
             root = {
                 sh_strategy_spend = yes
@@ -152,19 +158,26 @@ sh_choose_industry = {
             modifier = { factor = 0 NOT = { has_country_flag = sh_local_energy } }
             modifier = { factor = 2 has_resource = { type = energy amount < 200 } }
             modifier = { factor = 1.4 is_materialist = yes }
-            sh_specialise_world = { RESOURCE = energy DISTRICT = district_generator TYPE = col_generator FIELD = sh_field_power }
+            sh_specialise_world = { RESOURCE = energy DISTRICT = district_generator JOB = technician APTITUDE = trait_ingenious TYPE = col_generator FIELD = sh_field_power }
         }
         36 = {
             modifier = { factor = 0 NOT = { has_country_flag = sh_local_ore } }
             modifier = { factor = 2 has_resource = { type = minerals amount < 250 } }
             modifier = { factor = 1.4 has_country_flag = sh_home }
-            sh_specialise_world = { RESOURCE = minerals DISTRICT = district_mining TYPE = col_mining FIELD = sh_field_ore }
+            sh_specialise_world = { RESOURCE = minerals DISTRICT = district_mining JOB = miner APTITUDE = trait_industrious TYPE = col_mining FIELD = sh_field_ore }
         }
         40 = {
             modifier = { factor = 0 NOT = { has_country_flag = sh_local_food } }
             modifier = { factor = 2 has_resource = { type = food amount < 100 } }
             modifier = { factor = 1.5 country_uses_bio_ships = yes }
-            sh_specialise_world = { RESOURCE = food DISTRICT = district_farming TYPE = col_farming FIELD = sh_field_food }
+            sh_specialise_world = { RESOURCE = food DISTRICT = district_farming JOB = farmer APTITUDE = trait_agrarian TYPE = col_farming FIELD = sh_field_food }
+        }
+        37 = {
+            modifier = { factor = 0 sh_factory_ready = no }
+            modifier = { factor = 1.5 has_resource = { type = consumer_goods amount < 120 } }
+            modifier = { factor = 1.35 is_egalitarian = yes }
+            modifier = { factor = 0.45 has_country_flag = sh_process_strain }
+            sh_redirect_world = { SITE = sh_factory_site PEOPLE = sh_artisan_people PRODUCT = consumer_goods TYPE = col_factory FIELD = sh_industry_goods }
         }
         24 = {
             modifier = { factor = 1.6 is_megacorp = yes }
@@ -246,15 +259,15 @@ sh_supplier_choice = {
         }
         if = {
             limit = { has_country_flag = sh_watch_power sh_tight_energy = yes }
-            set_timed_country_flag = { flag = sh_seek_power days = 155 }
+            set_timed_country_flag = { flag = sh_seek_power days = 185 }
         }
         else_if = {
             limit = { has_country_flag = sh_watch_food sh_tight_food = yes }
-            set_timed_country_flag = { flag = sh_seek_food days = 155 }
+            set_timed_country_flag = { flag = sh_seek_food days = 185 }
         }
         else_if = {
             limit = { has_country_flag = sh_watch_goods sh_tight_consumer_goods = yes }
-            set_timed_country_flag = { flag = sh_seek_goods days = 155 }
+            set_timed_country_flag = { flag = sh_seek_goods days = 185 }
         }
         if = {
             limit = { sh_supplier_ready = yes }
@@ -298,6 +311,14 @@ sh_vendor_reply = {
     from = { country_event = { id = $REPLY$ days = 12 scopes = { from = root } } }
 }
 sh_break_contact = {
+    sh_erase_armament = { PEER = $PEER$ }
+    remove_country_flag = sh_late_science@$PEER$
+    remove_country_flag = sh_late_commerce@$PEER$
+    remove_country_flag = sh_route_trial@$PEER$
+    remove_country_flag = sh_vendor_follow@$PEER$
+    remove_country_flag = sh_repeat_gap@$PEER$
+    remove_country_flag = sh_missed_grant@$PEER$
+    remove_country_flag = sh_uncertain_access@$PEER$
     remove_country_flag = sh_granted@$PEER$
     remove_country_flag = sh_sanction_pending@$PEER$
     if = {
@@ -314,5 +335,6 @@ sh_clear_supply_review = {
     remove_country_flag = sh_seek_goods
     remove_country_flag = sh_supplier_spot
     remove_country_flag = sh_supplier_signal
+    remove_country_flag = sh_vendor_fresh
     remove_country_flag = sh_market_review
 }

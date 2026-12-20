@@ -29,8 +29,12 @@ def package(target):
         if not text.strip() or re.search(r'\x00|/Users/|/home/|/Volumes/|remote_file_id|replace_path|https?://|MTS_OPT_', text):
             raise ValueError(key)
         entries[key] = raw
-    required = ['mod/sihai/events/sihai_strategy.txt', 'mod/sihai/events/sihai_frontier.txt',
-                'mod/sihai/common/on_actions/sihai.txt', 'mod/sihai/common/on_actions/sihai_strategy.txt']
+    required = ['mod/sihai/common/on_actions/' + name + '.txt'
+                for name in ('sihai', 'sihai_plan', 'sihai_strategy', 'sihai_stakes', 'sihai_age')]
+    for feature in ('strategy', 'frontier', 'arsenal', 'cabinet', 'quotes', 'reciprocity',
+                    'stakes', 'workforce', 'accord', 'plan'):
+        for folder in ('events', 'common/scripted_triggers', 'common/scripted_effects'):
+            required.append(f'mod/sihai/{folder}/sihai_{feature}.txt')
     if not all(k in entries for k in required):
         raise ValueError("Incomplete Mod")
     outer = entries['mod/sihai.mod'].strip().splitlines()

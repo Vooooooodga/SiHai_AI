@@ -35,8 +35,9 @@ sh_civil_room = {
 }
 
 # Follow the shared 4.6.2 potential of the three rural designations.
-# Change only general city worlds. Never undo another specialisation or an ascension.
-sh_general_world = {
+# The rural choices use only city worlds. Workforce rules can also use mixed industry.
+sh_general_world = { sh_changeable_world = yes has_designation = col_city }
+sh_changeable_world = {
     is_colony = yes
     is_owned_by = root
     is_controlled_by = root
@@ -48,7 +49,6 @@ sh_general_world = {
     has_building_construction = no
     planet_devastation < 10
     has_planetary_ascension_tier < 1
-    has_designation = col_city
     NOT = { has_carrier_flag = sh_booking@root }
     free_housing >= 0
     NOR = {
@@ -98,7 +98,7 @@ sh_can_specialise = {
 
 # A real incident against us is distinct from an accusation, a refusal or a missed message.
 # THIS peer, ROOT original grantor. No hidden stock, operations or political preferences.
-sh_withdrawal_case = {
+sh_may_close_grant = {
     has_communications = root
     sh_speaker = yes
     NOT = { is_same_value = root }
@@ -107,7 +107,6 @@ sh_withdrawal_case = {
     root = {
         has_communications = prev
         has_country_flag = sh_granted@prev
-        sh_attribution = { PEER = prev }
         can_control_access_for = prev
         NOT = { has_closed_borders = prev }
         NOR = {
@@ -123,6 +122,12 @@ sh_withdrawal_case = {
             has_sensor_link_from = prev
             sh_disputed = { PEER = prev }
         }
+    }
+}
+sh_withdrawal_case = {
+    sh_may_close_grant = yes
+    root = {
+        sh_attribution = { PEER = prev }
         OR = {
             has_rival = prev
             is_harming_relations_with = prev

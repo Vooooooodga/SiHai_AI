@@ -34,6 +34,8 @@ sh_fit_energy = {
                 is_unemployed = yes
                 can_work_specific_job = technician
                 has_trait = trait_ingenious
+                is_being_assimilated = no
+                prev = { habitability = { who = prev value >= 0.65 } }
             }
         }
     }
@@ -63,6 +65,8 @@ sh_fit_food = {
                 is_unemployed = yes
                 can_work_specific_job = farmer
                 has_trait = trait_agrarian
+                is_being_assimilated = no
+                prev = { habitability = { who = prev value >= 0.65 } }
             }
         }
     }
@@ -90,6 +94,8 @@ sh_fit_minerals = {
                 is_unemployed = yes
                 can_work_specific_job = miner
                 has_trait = trait_industrious
+                is_being_assimilated = no
+                prev = { habitability = { who = prev value >= 0.65 } }
             }
         }
     }

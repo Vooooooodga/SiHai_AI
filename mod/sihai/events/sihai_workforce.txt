@@ -1,0 +1,43 @@
+namespace = sihaiwater
+# This is a delayed check of the very same world. No inferred completion or causal claim.
+planet_event = {
+    id = sihaiwater.194
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        exists = from
+        from = { sh_active = yes }
+        is_colony = yes
+        is_owned_by = from
+        is_controlled_by = from
+        has_planet_flag = sh_process@from
+    }
+    immediate = {
+        if = {
+            limit = {
+                OR = {
+                    AND = { has_planet_flag = sh_industry_steel has_designation = col_foundry total_workforce_with_job_tag = { tags = { alloys } value > 0 } }
+                    AND = { has_planet_flag = sh_industry_goods has_designation = col_factory total_workforce_with_job_tag = { tags = { consumer_goods } value > 0 } }
+                    AND = { has_planet_flag = sh_industry_lab has_designation = col_research total_workforce_with_job_tag = { tags = { research } value > 0 } }
+                }
+            }
+            from = {
+                if = {
+                    limit = {
+                        is_difficulty > 2
+                        OR = {
+                            sh_rationing = yes
+                            AND = { root = { has_planet_flag = sh_industry_steel } sh_metals_safe = no }
+                            AND = { root = { has_planet_flag = sh_industry_goods } has_monthly_income = { resource = alloys value < 0 } }
+                        }
+                    }
+                    set_timed_country_flag = { flag = sh_process_strain days = 1080 }
+                    log = "SIHAI WORKFORCE occupied with input pressure"
+                }
+                else = { log = "SIHAI WORKFORCE occupied at review" }
+            }
+        }
+        else = { log = "SIHAI WORKFORCE designation or workforce unconfirmed" }
+        remove_planet_flag = sh_process@from
+    }
+}

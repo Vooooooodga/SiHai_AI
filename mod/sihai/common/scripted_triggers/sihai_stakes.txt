@@ -1,0 +1,84 @@
+# A restored link invalidates open requests tied to this particular counterpart.
+sh_contact_memory = {
+    sh_active = yes
+    OR = {
+        has_country_flag = sh_any_assessment
+        has_country_flag = sh_position_history
+        has_country_flag = sh_arsenal_history
+        has_country_flag = sh_market_review@$PEER$
+        has_country_flag = sh_quote_to@$PEER$
+        has_country_flag = sh_vendor_follow@$PEER$
+        has_country_flag = sh_granted@$PEER$
+        has_country_flag = sh_route_trial@$PEER$
+        has_country_flag = sh_uncertain_access@$PEER$
+        has_country_flag = sh_access_to@$PEER$
+        has_country_flag = sh_access_by@$PEER$
+        has_country_flag = sh_access_both@$PEER$
+        has_country_flag = sh_access_one@$PEER$
+        has_country_flag = sh_access_used@$PEER$
+        has_country_flag = sh_incoming_claim@$PEER$
+        has_country_flag = sh_assurance@$PEER$
+    }
+}
+# Evaluate within ROOT's annual review. THIS is a single contacted neighbour.
+sh_local_interest = {
+    is_country_type = default
+    has_communications = root
+    NOT = { is_same_value = root }
+    root = {
+        has_communications = prev
+        OR = {
+            has_country_flag = sh_incoming_claim@prev
+            has_country_flag = sh_uncertain_access@prev
+            has_research_agreement = prev
+            has_commercial_pact = prev
+            is_in_federation_with = prev
+            has_defensive_pact = prev
+            has_rival = prev
+            has_claim = prev
+            has_stale_intel = { who = prev intel = relative_fleet }
+        }
+    }
+}
+# A new pact is useful only as long as an actual security relationship still exists.
+sh_assured = {
+    has_country_flag = sh_assurance@$PEER$
+    OR = { has_defensive_pact = $PEER$ has_non_aggression_pact = $PEER$ }
+}
+sh_unsafe_opening = {
+    is_difficulty > 1
+    has_country_flag = sh_incoming_claim@$PEER$
+    OR = {
+        has_country_flag = sh_repeated_claim@$PEER$
+        NOT = { sh_assured = { PEER = $PEER$ } }
+    }
+}
+# Flags belong to the observer. Missing current intelligence does not establish weakness.
+sh_ambiguous_front = {
+    NOR = {
+        is_in_federation_with = $PEER$
+        has_defensive_pact = $PEER$
+        has_non_aggression_pact = $PEER$
+        has_truce = $PEER$
+        has_country_flag = sh_repeated_claim@$PEER$
+    }
+    OR = {
+        has_stale_intel = { who = $PEER$ intel = relative_fleet }
+        AND = {
+            has_intel = { who = $PEER$ intel = relative_fleet }
+            relative_power = { who = $PEER$ category = fleet value = equivalent }
+            OR = { has_country_flag = sh_incoming_claim@$PEER$ has_rival = $PEER$ }
+        }
+    }
+}
+sh_costly_contest = {
+    is_difficulty > 4
+    has_country_flag = sh_exclusive
+    OR = {
+        has_country_flag = sh_previous_shortfall
+        has_country_flag = sh_recent_defeat
+        has_country_flag = sh_process_strain
+        has_country_flag = sh_dilemma
+        AND = { has_country_flag = sh_commons used_naval_capacity_percent > 0.8 }
+    }
+}

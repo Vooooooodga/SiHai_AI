@@ -1,0 +1,50 @@
+# The responder considers the advantage of unilateral transit. No foreign intent checks.
+sh_uses_one_way_route = {
+    sh_access_recipient = yes
+    has_ai_expansion_plan = yes
+    is_difficulty > 2
+    NOR = {
+        has_country_flag = sh_route_rest
+        has_country_flag = sh_new_mandate
+        has_country_flag = sh_notice
+        has_country_flag = sh_ally_fighting
+        has_non_aggression_pact = from
+        has_defensive_pact = from
+        is_guaranteeing = from
+        has_migration_access = from
+        has_sensor_link_from = from
+        has_country_flag = sh_two_prompt@from
+        has_country_flag = sh_access_both@from
+    }
+    OR = {
+        sh_known_crowd = yes
+        has_country_flag = sh_scout
+        has_country_flag = sh_frontier_fit
+    }
+    # Oversight raises the evidence requirement. It does not prescribe a strategy.
+    OR = {
+        NOR = { is_democratic_authority = yes has_valid_civic = civic_parliamentary_system }
+        AND = { sh_known_crowd = yes has_country_flag = sh_frontier_fit has_country_flag = sh_two_late@from }
+    }
+}
+sh_tempted_by_access = {
+    sh_uses_one_way_route = yes
+    from = { has_closed_borders = root }
+}
+# No assumed blame. We can observe our own grant and the present border state only.
+sh_check_return = {
+    sh_speaker = yes
+    exists = from
+    has_communications = from
+    has_country_flag = sh_missed_grant@from
+    has_country_flag = sh_granted@from
+    NOT = { has_closed_borders = from }
+    is_neighbor_of = from
+    NOT = { is_at_war_with = from }
+    NOT = { has_truce = from }
+    OR = {
+        AND = { has_country_flag = sh_late_science@from has_research_agreement = from }
+        AND = { has_country_flag = sh_late_commerce@from has_commercial_pact = from }
+    }
+    from = { has_communications = root sh_speaker = yes }
+}

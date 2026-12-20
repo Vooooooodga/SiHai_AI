@@ -11,6 +11,8 @@ country_event = {
             weights = {
                 base = 1
                 modifier = { factor = 2 root = { has_rival = prev } }
+                modifier = { factor = 1.45 root = { has_country_flag = sh_incoming_claim@prev } }
+                modifier = { factor = 1.25 root = { has_country_flag = sh_repeated_claim@prev } }
                 modifier = { factor = 1.4 root = { has_country_flag = sh_lost_to@prev } }
                 modifier = { factor = 2 root = { sh_attribution = { PEER = prev } } }
             }

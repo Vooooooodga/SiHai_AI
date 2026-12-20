@@ -1,7 +1,8 @@
 on_planet_bombarded = { events = { sihaiwater.80 } }
 on_colony_attackers_win = { events = { sihaiwater.81 } }
-on_ship_built = { events = { sihaiwater.111 } }
-on_ship_destroyed_victim = { events = { sihaiwater.112 sihaiwater.114 } }
+on_ship_built = { events = { sihaiwater.111 sihaiwater.188 } }
+on_ship_upgraded = { events = { sihaiwater.189 } }
+on_ship_destroyed_victim = { events = { sihaiwater.112 sihaiwater.114 sihaiwater.171 sihaiwater.186 } }
 on_starbase_disabled = { events = { sihaiwater.100 sihaiwater.108 } }
 on_fleet_detected = { events = { sihaiwater.34 sihaiwater.150 sihaiwater.158 } }
 on_country_attacked = { events = { sihaiwater.32 sihaiwater.161 } }

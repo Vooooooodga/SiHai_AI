@@ -100,7 +100,11 @@ sihai_nonmineral_trade = {
                 any_relation = {
                     has_communications = root
                     has_commercial_pact = root
-                    root = { has_country_flag = sh_market_review@prev }
+                    root = {
+                        has_country_flag = sh_market_review@prev
+                        NOT = { has_intel = { who = prev intel = resource_production } }
+                        NOT = { sh_disputed = { PEER = prev } }
+                    }
                     sh_link = yes
                 }
             }
@@ -109,6 +113,7 @@ sihai_nonmineral_trade = {
     weight = {
         weight = 0.045
         modifier = { factor = 1.4 has_country_flag = sh_supplier_spot }
+        modifier = { factor = 1.2 has_country_flag = sh_vendor_fresh }
         modifier = { factor = 0.75 has_country_flag = sh_previous_shortfall }
     }
 }

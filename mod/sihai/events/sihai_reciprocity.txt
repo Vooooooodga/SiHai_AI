@@ -1,0 +1,73 @@
+namespace = sihaiwater
+# A learns only the resulting pattern. A response is optional and uses its own capacity.
+country_event = {
+    id = sihaiwater.191
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = { sh_check_return = yes }
+    immediate = {
+        if = { limit = { from = { NOT = { has_closed_borders = root } } } sh_late_return = yes }
+        else = {
+            if = {
+                limit = {
+                    sh_security_review = yes
+                    sh_access_ready = yes
+                    from = { sh_may_close_grant = yes }
+                }
+                random_list = {
+                    42 = {
+                        modifier = { factor = 1.6 has_country_flag = sh_repeat_gap@from }
+                        modifier = { factor = 1.35 has_country_flag = sh_outlook_bad }
+                        modifier = { factor = 1.25 is_xenophobe = yes }
+                        modifier = { factor = 0.55 has_country_flag = sh_helped@from }
+                        modifier = { factor = 0.5 is_megacorp = yes has_commercial_pact = from }
+                        sh_end_unilateral = yes
+                    }
+                    54 = {
+                        modifier = { factor = 1.4 is_xenophile = yes }
+                        modifier = { factor = 1.4 is_pacifist = yes }
+                        log = "SIHAI RECIPROCITY keep own grant"
+                    }
+                }
+            }
+            if = {
+                limit = { has_country_flag = sh_missed_grant@from }
+                country_event = { id = sihaiwater.192 days = 360 scopes = { from = from } }
+            }
+        }
+    }
+}
+country_event = {
+    id = sihaiwater.192
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = { sh_check_return = yes }
+    immediate = {
+        if = { limit = { from = { NOT = { has_closed_borders = root } } } sh_late_return = yes }
+        else = { remove_country_flag = sh_missed_grant@from }
+    }
+}
+# B learns only whether the route remained available. It cannot infer why it closed.
+country_event = {
+    id = sihaiwater.193
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = {
+        sh_speaker = yes
+        exists = from
+        has_communications = from
+        has_country_flag = sh_route_trial@from
+        is_at_war = no
+        NOT = { has_truce = from }
+        from = { has_communications = root sh_speaker = yes }
+    }
+    immediate = {
+        remove_country_flag = sh_route_trial@from
+        if = {
+            limit = { from = { has_closed_borders = root } }
+            set_timed_country_flag = { flag = sh_route_backlash days = 1440 }
+            log = "SIHAI RECIPROCITY access no longer available"
+        }
+        else = { log = "SIHAI RECIPROCITY access still available" }
+    }
+}

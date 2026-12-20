@@ -1,0 +1,62 @@
+namespace = sihaiwater
+country_event = {
+    id = sihaiwater.195
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_update_allowed = yes }
+    immediate = {
+        remove_country_flag = sh_vendor_follow@from
+        random_list = {
+            53 = {
+                modifier = { factor = 1.3 is_xenophile = yes }
+                modifier = { factor = 1.4 is_megacorp = yes }
+                modifier = { factor = 1.5 has_country_flag = sh_prompt@from }
+                modifier = { factor = 0.55 has_country_flag = sh_uncertain_access@from }
+                sh_send_quote_update = yes
+            }
+            33 = {
+                modifier = { factor = 1.5 sh_rationing = yes }
+                log = "SIHAI SUPPLY no additional report"
+            }
+        }
+    }
+}
+country_event = {
+    id = sihaiwater.196
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_receive_quote_update = yes }
+    immediate = {
+        sh_credit = { PEER = from }
+        remove_country_flag = sh_supplier_signal
+        if = {
+            limit = {
+                sh_supplier_ready = yes
+                sh_free = yes
+                NOT = { has_intel = { who = from intel = resource_production } }
+            }
+            set_timed_country_flag = { flag = sh_supplier_signal days = 32 }
+            set_timed_country_flag = { flag = sh_vendor_fresh days = 32 }
+            log = "SIHAI SUPPLY updated same source"
+        }
+        else = { log = "SIHAI SUPPLY receipt only" }
+    }
+}
+country_event = {
+    id = sihaiwater.197
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_receive_quote_update = yes }
+    immediate = {
+        sh_credit = { PEER = from }
+        remove_country_flag = sh_vendor_fresh
+        remove_country_flag = sh_supplier_signal
+        if = {
+            limit = { sh_supplier_ready = yes sh_free = yes sh_supplier_quote = yes }
+            set_timed_country_flag = { flag = sh_supplier_spot days = 32 }
+            set_timed_country_flag = { flag = sh_pace days = 90 }
+            log = "SIHAI SUPPLY correction local quote"
+        }
+        else = { log = "SIHAI SUPPLY correction withdrawn" }
+    }
+}

@@ -125,6 +125,7 @@ country_event = {
                 }
             }
         }
+        else_if = { limit = { sh_world_program = yes } sh_sector_choice = yes }
         else_if = {
             limit = { sh_academic_room = yes }
             sh_research_choice = yes
@@ -382,6 +383,7 @@ country_event = {
                 modifier = { factor = 1.45 is_xenophile = yes }
                 modifier = { factor = 1.5 is_megacorp = yes }
                 modifier = { factor = 1.5 has_country_flag = sh_helped@from }
+                sh_store_question = yes
                 sh_vendor_reply = { REPLY = sihaiwater.183 }
             }
             20 = {
@@ -400,15 +402,19 @@ country_event = {
     trigger = { sh_waiting_on_vendor = yes }
     immediate = {
         remove_country_flag = sh_quote_to@from
+        set_timed_country_flag = { flag = sh_market_review@from days = 145 }
+        set_timed_country_flag = { flag = sh_market_review days = 145 }
+        country_event = { id = sihaiwater.185 days = 126 scopes = { from = from } }
         if = {
-            limit = { is_difficulty > 3 has_country_flag = sh_two_late@from }
+            limit = { sh_wait_for_quote = yes }
             log = "SIHAI SUPPLY wait for better evidence"
         }
         else = {
-            set_timed_country_flag = { flag = sh_supplier_signal days = 95 }
-            set_timed_country_flag = { flag = sh_market_review@from days = 100 }
-            set_timed_country_flag = { flag = sh_market_review days = 100 }
-            country_event = { id = sihaiwater.185 days = 80 scopes = { from = from } }
+            if = {
+                limit = { is_difficulty > 3 }
+                set_timed_country_flag = { flag = sh_supplier_signal days = 60 }
+            }
+            else = { set_timed_country_flag = { flag = sh_supplier_signal days = 112 } }
             log = "SIHAI SUPPLY surplus reported"
         }
     }
@@ -435,6 +441,7 @@ country_event = {
     }
     immediate = {
         remove_country_flag = sh_supplier_signal
+        remove_country_flag = sh_vendor_fresh
         remove_country_flag = sh_market_review
         remove_country_flag = sh_market_review@from
         if = {

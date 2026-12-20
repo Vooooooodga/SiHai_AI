@@ -1,0 +1,26 @@
+# One voluntary check per positive reply. The busy period exceeds the schedule,
+# so another partner or a changed need cannot take over the old question.
+sh_store_question = {
+    if = {
+        limit = { from = { has_country_flag = sh_seek_power } }
+        set_timed_country_flag = { flag = sh_offer_power days = 115 }
+    }
+    else_if = {
+        limit = { from = { has_country_flag = sh_seek_food } }
+        set_timed_country_flag = { flag = sh_offer_food days = 115 }
+    }
+    else_if = {
+        limit = { from = { has_country_flag = sh_seek_goods } }
+        set_timed_country_flag = { flag = sh_offer_goods days = 115 }
+    }
+    set_timed_country_flag = { flag = sh_vendor_follow@from days = 115 }
+    country_event = { id = sihaiwater.195 days = 96 scopes = { from = from } }
+}
+sh_send_quote_update = {
+    set_timed_country_flag = { flag = sh_pace days = 90 }
+    if = {
+        limit = { sh_offer_still_holds = yes }
+        from = { country_event = { id = sihaiwater.196 days = 8 scopes = { from = root } } }
+    }
+    else = { from = { country_event = { id = sihaiwater.197 days = 8 scopes = { from = root } } } }
+}

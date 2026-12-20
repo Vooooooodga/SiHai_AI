@@ -70,6 +70,7 @@ sh_access_candidate = {
             has_country_flag = sh_access_backoff@prev
             has_country_flag = sh_recent_gate@prev
             has_country_flag = sh_access_one@prev
+            sh_unsafe_opening = { PEER = prev }
         }
         # Where our own border is still shut, require corroboration to assume first-mover risk.
         OR = {
@@ -112,6 +113,7 @@ sh_access_live = {
         has_country_flag = sh_suspension@from
         has_country_flag = sh_decline@from
         has_country_flag = sh_access_one@from
+        sh_unsafe_opening = { PEER = from }
         has_country_flag = sh_recent_gate@from
     }
 }
@@ -187,6 +189,7 @@ sh_open_science_peer = {
             has_country_flag = sh_former@prev
             has_country_flag = sh_decline@prev
             has_country_flag = sh_access_one@prev
+            sh_unsafe_opening = { PEER = prev }
             has_country_flag = sh_recent_gate@prev
         }
     }
@@ -209,6 +212,12 @@ sh_joint_stance = {
             root = {
                 OR = {
                     has_country_flag = sh_access_used@prev
+                    AND = {
+                        is_difficulty > 3
+                        sh_assured = { PEER = prev }
+                        has_country_flag = sh_access_both@prev
+                        NOT = { has_country_flag = sh_uncertain_access@prev }
+                    }
                     # Two prior snapshots and a third check today. No claim of uninterrupted access.
                     AND = { is_difficulty > 3 has_country_flag = sh_science_twice@prev }
                 }

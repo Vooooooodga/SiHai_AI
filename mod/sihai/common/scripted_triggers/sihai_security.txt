@@ -29,6 +29,7 @@ sh_pressure = {
         is_neighbor_of = prev
         OR = {
             has_rival = prev
+            AND = { is_difficulty > 2 has_country_flag = sh_incoming_claim@prev }
             sh_attribution = { PEER = prev }
             is_hostile = prev
             AND = { has_country_flag = sh_former@prev opinion = { who = prev value < -50 } }
