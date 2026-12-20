@@ -1,0 +1,940 @@
+{
+  "pair": {
+    "seed": 1411448905,
+    "days": 121,
+    "end_day": 1259,
+    "countries": {
+      "1": "人类联邦",
+      "2": "联合贾克雷政权",
+      "3": "卡札姆星海国度",
+      "4": "尤斯联合体",
+      "5": "星海德萨坎联合"
+    },
+    "matching_before": 842,
+    "first_difference": {
+      "1": 314,
+      "2": 344,
+      "3": 524,
+      "4": 100,
+      "5": 1064
+    },
+    "estimates_for_4": {
+      "accounts": {
+        "stock": "92.48058",
+        "net": "0.82955",
+        "spending": "34.81685",
+        "trade_energy": "40.01328",
+        "unity": "25.43116"
+      },
+      "emergency_branch": false,
+      "no_production_months": "2.656201810330342923038701089",
+      "current_months": null,
+      "stress_months": "34.87023850595840709466147085",
+      "stress_net": "-2.652135",
+      "unity_if_legal_increment": "10.00332",
+      "horizon_fraction_if_legal": "0.7176953069439709571016704633",
+      "sensitivity": {
+        "0": {
+          "6": [
+            "wait",
+            "wait"
+          ],
+          "12": [
+            "wait",
+            "wait"
+          ],
+          "24": [
+            "wait",
+            "wait"
+          ],
+          "36": [
+            "wait",
+            "wait"
+          ],
+          "48": [
+            "wait",
+            "wait"
+          ]
+        },
+        "5": {
+          "6": [
+            "wait",
+            "wait"
+          ],
+          "12": [
+            "wait",
+            "wait"
+          ],
+          "24": [
+            "wait",
+            "wait"
+          ],
+          "36": [
+            "wait",
+            "wait"
+          ],
+          "48": [
+            "wait",
+            "wait"
+          ]
+        },
+        "10": {
+          "6": [
+            "wait",
+            "wait"
+          ],
+          "12": [
+            "wait",
+            "wait"
+          ],
+          "24": [
+            "wait",
+            "wait"
+          ],
+          "36": [
+            "retain",
+            "wait"
+          ],
+          "48": [
+            "retain",
+            "wait"
+          ]
+        },
+        "15": {
+          "6": [
+            "wait",
+            "wait"
+          ],
+          "12": [
+            "wait",
+            "wait"
+          ],
+          "24": [
+            "retain",
+            "wait"
+          ],
+          "36": [
+            "retain",
+            "retain"
+          ],
+          "48": [
+            "retain",
+            "retain"
+          ]
+        },
+        "20": {
+          "6": [
+            "wait",
+            "wait"
+          ],
+          "12": [
+            "wait",
+            "wait"
+          ],
+          "24": [
+            "retain",
+            "retain"
+          ],
+          "36": [
+            "retain",
+            "retain"
+          ],
+          "48": [
+            "retain",
+            "retain"
+          ]
+        }
+      }
+    },
+    "transactions": {
+      "W1": [
+        {
+          "pick": 408,
+          "before_day": 404,
+          "before": "479.94365",
+          "after_day": 419,
+          "after": "32.90757"
+        },
+        {
+          "pick": 858,
+          "before_day": 854,
+          "before": "609.09218",
+          "after_day": 869,
+          "after": "4.05894"
+        }
+      ],
+      "W2": [
+        {
+          "pick": 498,
+          "before_day": 494,
+          "before": "455.86568",
+          "after_day": 509,
+          "after": "8.8296"
+        },
+        {
+          "pick": 1188,
+          "before_day": 1184,
+          "before": "626.95805",
+          "after_day": 1199,
+          "after": "21.92481"
+        }
+      ]
+    },
+    "earlier_by_days": [
+      90,
+      330
+    ],
+    "policy": {
+      "W1": [
+        [
+          101,
+          "trade changed"
+        ]
+      ],
+      "W2": [
+        [
+          99,
+          "trade changed"
+        ],
+        [
+          99,
+          "trade goods"
+        ]
+      ]
+    },
+    "supply": {
+      "W1": [
+        [
+          99,
+          3,
+          "switched"
+        ],
+        [
+          99,
+          4,
+          "horizon"
+        ],
+        [
+          174,
+          3,
+          "covered"
+        ]
+      ],
+      "W2": [
+        [
+          99,
+          3,
+          "switched"
+        ],
+        [
+          99,
+          4,
+          "switched"
+        ],
+        [
+          174,
+          3,
+          "covered"
+        ],
+        [
+          174,
+          4,
+          "covered"
+        ]
+      ]
+    },
+    "readings": {
+      "W1": {
+        "99": {
+          "civil": "0.82955",
+          "energy": "73.3689",
+          "unity": "25.43116",
+          "goods_stock": "92.48058",
+          "energy_stock": "420.18538",
+          "from_goods": "0",
+          "from_energy": "40.01328",
+          "from_unity": "0",
+          "unity_stock": "126.28935"
+        },
+        "121": {
+          "civil": "0.83243",
+          "energy": "33.35821",
+          "unity": "35.44726",
+          "goods_stock": "93.31301",
+          "energy_stock": "53.54359",
+          "from_goods": "0",
+          "from_energy": "0",
+          "from_unity": "10.01479",
+          "unity_stock": "161.73661"
+        },
+        "254": {
+          "civil": "20.84395",
+          "energy": "32.36858",
+          "unity": "35.49838",
+          "goods_stock": "116.67153",
+          "energy_stock": "184.00234",
+          "from_goods": "0",
+          "from_energy": "0",
+          "from_unity": "10.06069",
+          "unity_stock": "303.65345"
+        },
+        "404": {
+          "civil": "22.29883",
+          "energy": "35.13197",
+          "unity": "36.46439",
+          "goods_stock": "226.6964",
+          "energy_stock": "360.52383",
+          "from_goods": "0",
+          "from_energy": "0",
+          "from_unity": "10.36715",
+          "unity_stock": "479.94365"
+        },
+        "419": {
+          "civil": "22.29883",
+          "energy": "35.13197",
+          "unity": "36.46439",
+          "goods_stock": "226.6964",
+          "energy_stock": "360.52383",
+          "from_goods": "0",
+          "from_energy": "0",
+          "from_unity": "10.36715",
+          "unity_stock": "32.90757"
+        },
+        "494": {
+          "civil": "23.11189",
+          "energy": "34.96011",
+          "unity": "37.31763",
+          "goods_stock": "296.02466",
+          "energy_stock": "465.39466",
+          "from_goods": "0",
+          "from_energy": "0",
+          "from_unity": "10.80325",
+          "unity_stock": "144.81223"
+        },
+        "509": {
+          "civil": "23.11189",
+          "energy": "34.96011",
+          "unity": "37.31763",
+          "goods_stock": "296.02466",
+          "energy_stock": "465.39466",
+          "from_goods": "0",
+          "from_energy": "0",
+          "from_unity": "10.80325",
+          "unity_stock": "144.81223"
+        },
+        "854": {
+          "civil": "30.93376",
+          "energy": "40.05872",
+          "unity": "41.49568",
+          "goods_stock": "603.69881",
+          "energy_stock": "406.1377",
+          "from_goods": "0",
+          "from_energy": "0",
+          "from_unity": "12.29525",
+          "unity_stock": "609.09218"
+        },
+        "869": {
+          "civil": "30.93376",
+          "energy": "40.05872",
+          "unity": "41.49568",
+          "goods_stock": "603.69881",
+          "energy_stock": "406.1377",
+          "from_goods": "0",
+          "from_energy": "0",
+          "from_unity": "12.29525",
+          "unity_stock": "4.05894"
+        },
+        "1184": {
+          "civil": "31.07596",
+          "energy": "41.20128",
+          "unity": "37.96597",
+          "goods_stock": "785.27673",
+          "energy_stock": "844.05025",
+          "from_goods": "0",
+          "from_energy": "0",
+          "from_unity": "12.69373",
+          "unity_stock": "434.53982"
+        },
+        "1199": {
+          "civil": "31.07596",
+          "energy": "41.20128",
+          "unity": "37.96597",
+          "goods_stock": "785.27673",
+          "energy_stock": "844.05025",
+          "from_goods": "0",
+          "from_energy": "0",
+          "from_unity": "12.69373",
+          "unity_stock": "434.53982"
+        },
+        "1259": {
+          "civil": "31.08136",
+          "energy": "41.20776",
+          "unity": "38.00144",
+          "goods_stock": "847.43699",
+          "energy_stock": "926.46275",
+          "from_goods": "0",
+          "from_energy": "0",
+          "from_unity": "12.72594",
+          "unity_stock": "510.52512"
+        }
+      },
+      "W2": {
+        "99": {
+          "civil": "0.82955",
+          "energy": "73.3689",
+          "unity": "25.43116",
+          "goods_stock": "92.48058",
+          "energy_stock": "420.18538",
+          "from_goods": "0",
+          "from_energy": "40.01328",
+          "from_unity": "0",
+          "unity_stock": "126.28935"
+        },
+        "121": {
+          "civil": "20.86201",
+          "energy": "33.35821",
+          "unity": "25.43247",
+          "goods_stock": "113.34259",
+          "energy_stock": "53.54359",
+          "from_goods": "20.02958",
+          "from_energy": "0",
+          "from_unity": "0",
+          "unity_stock": "151.72182"
+        },
+        "254": {
+          "civil": "40.96534",
+          "energy": "32.36858",
+          "unity": "25.43769",
+          "goods_stock": "217.04895",
+          "energy_stock": "184.00234",
+          "from_goods": "20.12139",
+          "from_energy": "0",
+          "from_unity": "0",
+          "unity_stock": "253.46475"
+        },
+        "404": {
+          "civil": "43.03742",
+          "energy": "35.1324",
+          "unity": "26.09745",
+          "goods_stock": "424.21223",
+          "energy_stock": "356.63669",
+          "from_goods": "20.73916",
+          "from_energy": "0",
+          "from_unity": "0",
+          "unity_stock": "376.3269"
+        },
+        "419": {
+          "civil": "43.03742",
+          "energy": "35.1324",
+          "unity": "26.09745",
+          "goods_stock": "424.21223",
+          "energy_stock": "356.63669",
+          "from_goods": "20.73916",
+          "from_energy": "0",
+          "from_unity": "0",
+          "unity_stock": "376.3269"
+        },
+        "494": {
+          "civil": "44.7184",
+          "energy": "34.96011",
+          "unity": "26.51438",
+          "goods_stock": "558.28185",
+          "energy_stock": "461.50838",
+          "from_goods": "21.60651",
+          "from_energy": "0",
+          "from_unity": "0",
+          "unity_stock": "455.86568"
+        },
+        "509": {
+          "civil": "44.7184",
+          "energy": "34.96011",
+          "unity": "26.51438",
+          "goods_stock": "558.28185",
+          "energy_stock": "461.50838",
+          "from_goods": "21.60651",
+          "from_energy": "0",
+          "from_unity": "0",
+          "unity_stock": "8.8296"
+        },
+        "854": {
+          "civil": "55.51925",
+          "energy": "40.05829",
+          "unity": "29.20021",
+          "goods_stock": "1128.52906",
+          "energy_stock": "397.88907",
+          "from_goods": "24.58507",
+          "from_energy": "0",
+          "from_unity": "0",
+          "unity_stock": "335.12097"
+        },
+        "869": {
+          "civil": "55.51925",
+          "energy": "40.05829",
+          "unity": "29.20021",
+          "goods_stock": "1128.52906",
+          "energy_stock": "397.88907",
+          "from_goods": "24.58507",
+          "from_energy": "0",
+          "from_unity": "0",
+          "unity_stock": "335.12097"
+        },
+        "1184": {
+          "civil": "56.09513",
+          "energy": "41.20085",
+          "unity": "25.27202",
+          "goods_stock": "1583.27225",
+          "energy_stock": "835.79037",
+          "from_goods": "25.01875",
+          "from_energy": "0",
+          "from_unity": "0",
+          "unity_stock": "626.95805"
+        },
+        "1199": {
+          "civil": "56.09513",
+          "energy": "41.20085",
+          "unity": "25.27202",
+          "goods_stock": "1583.27225",
+          "energy_stock": "835.79037",
+          "from_goods": "25.01875",
+          "from_energy": "0",
+          "from_unity": "0",
+          "unity_stock": "21.92481"
+        },
+        "1259": {
+          "civil": "57.97797",
+          "energy": "41.20776",
+          "unity": "25.2755",
+          "goods_stock": "1699.18523",
+          "energy_stock": "918.202",
+          "from_goods": "26.89661",
+          "from_energy": "0",
+          "from_unity": "0",
+          "unity_stock": "72.47385"
+        }
+      }
+    }
+  },
+  "energy": {
+    "four": {
+      "net_goods": "0.82955",
+      "net_energy": "55.3689",
+      "goods_in_store": "92.48058",
+      "spending": "34.81685",
+      "six_months": "208.90110",
+      "policy_energy": "40.01328",
+      "after_energy": "15.35562",
+      "gain": "20.00664",
+      "stress_before": "-2.652135",
+      "stress_after": "17.354505"
+    },
+    "five": {
+      "net_goods": "0.25",
+      "net_energy": "48.0878",
+      "goods_in_store": "90.77502",
+      "spending": "43.1025",
+      "six_months": "258.6150",
+      "policy_energy": "20.6336",
+      "after_energy": "27.4542",
+      "gain": "10.3168",
+      "stress_before": "-4.06025",
+      "stress_after": "6.25655"
+    },
+    "orders": [
+      [
+        99,
+        3,
+        "switched"
+      ],
+      [
+        99,
+        4,
+        "reserve"
+      ],
+      [
+        99,
+        5,
+        "switched"
+      ],
+      [
+        174,
+        3,
+        "covered"
+      ],
+      [
+        174,
+        5,
+        "covered"
+      ]
+    ]
+  },
+  "repeated": {
+    "W1": "V5",
+    "W2": "V4",
+    "W3": "V6"
+  },
+  "shock": {
+    "W4": {
+      "actions": [
+        [
+          99,
+          3,
+          "switched"
+        ],
+        [
+          99,
+          4,
+          "horizon"
+        ],
+        [
+          174,
+          3,
+          "covered"
+        ]
+      ],
+      "pick": [
+        408
+      ],
+      "min_goods_and_day": [
+        "38.14832",
+        164
+      ],
+      "min_trade_and_day": [
+        "23.04381",
+        389
+      ],
+      "unsourced_stock_movements": [
+        {
+          "start": 164,
+          "through": 179,
+          "monthly_count": 0,
+          "goods": "100.00000",
+          "energy": "0.00000",
+          "trade": "-262.42660",
+          "minerals": "-100.00000",
+          "alloys": "0.00000"
+        },
+        {
+          "start": 179,
+          "through": 194,
+          "monthly_count": 1,
+          "goods": "50.00000",
+          "energy": "0.00000",
+          "trade": "-134.84840",
+          "minerals": "0.00000",
+          "alloys": "0.00000"
+        },
+        {
+          "start": 284,
+          "through": 299,
+          "monthly_count": 0,
+          "goods": "50.00000",
+          "energy": "0.00000",
+          "trade": "-134.74059",
+          "minerals": "0.00000",
+          "alloys": "0.00000"
+        }
+      ],
+      "samples": {
+        "99": {
+          "civil": "0.82955",
+          "energy": "73.3689",
+          "unity": "25.43116",
+          "goods_stock": "92.48058",
+          "energy_stock": "420.18538",
+          "from_goods": "0",
+          "from_energy": "40.01328",
+          "from_unity": "0",
+          "unity_stock": "126.28935"
+        },
+        "121": {
+          "civil": "-27.16757",
+          "energy": "33.35821",
+          "unity": "35.44726",
+          "goods_stock": "65.31301",
+          "energy_stock": "53.54359",
+          "from_goods": "0",
+          "from_energy": "0",
+          "from_unity": "10.01479",
+          "unity_stock": "161.73661"
+        },
+        "164": {
+          "civil": "-27.16469",
+          "energy": "33.3608",
+          "unity": "35.46003",
+          "goods_stock": "38.14832",
+          "energy_stock": "86.90439",
+          "from_goods": "0",
+          "from_energy": "0",
+          "from_unity": "10.02626",
+          "unity_stock": "197.19664"
+        },
+        "179": {
+          "civil": "-27.16469",
+          "energy": "33.3608",
+          "unity": "35.46003",
+          "goods_stock": "138.14832",
+          "energy_stock": "86.90439",
+          "from_goods": "0",
+          "from_energy": "0",
+          "from_unity": "10.02626",
+          "unity_stock": "197.19664"
+        },
+        "194": {
+          "civil": "-27.16181",
+          "energy": "32.36339",
+          "unity": "35.47282",
+          "goods_stock": "160.98651",
+          "energy_stock": "119.26778",
+          "from_goods": "0",
+          "from_energy": "0",
+          "from_unity": "10.03774",
+          "unity_stock": "232.66946"
+        },
+        "254": {
+          "civil": "-7.15605",
+          "energy": "32.36858",
+          "unity": "35.49838",
+          "goods_stock": "126.67153",
+          "energy_stock": "184.00234",
+          "from_goods": "0",
+          "from_energy": "0",
+          "from_unity": "10.06069",
+          "unity_stock": "303.65345"
+        },
+        "284": {
+          "civil": "-7.15317",
+          "energy": "34.37117",
+          "unity": "35.51117",
+          "goods_stock": "119.51836",
+          "energy_stock": "218.37351",
+          "from_goods": "0",
+          "from_energy": "0",
+          "from_unity": "10.07217",
+          "unity_stock": "339.16462"
+        },
+        "299": {
+          "civil": "-7.15317",
+          "energy": "34.37117",
+          "unity": "35.51117",
+          "goods_stock": "169.51836",
+          "energy_stock": "218.37351",
+          "from_goods": "0",
+          "from_energy": "0",
+          "from_unity": "10.07217",
+          "unity_stock": "334.16462"
+        },
+        "404": {
+          "civil": "-5.70117",
+          "energy": "35.13197",
+          "unity": "36.46439",
+          "goods_stock": "146.6964",
+          "energy_stock": "360.52383",
+          "from_goods": "0",
+          "from_energy": "0",
+          "from_unity": "10.36715",
+          "unity_stock": "479.94365"
+        },
+        "599": {
+          "civil": "23.11939",
+          "energy": "34.96875",
+          "unity": "37.36289",
+          "goods_stock": "285.37533",
+          "energy_stock": "70.29228",
+          "from_goods": "0",
+          "from_energy": "0",
+          "from_unity": "10.84416",
+          "unity_stock": "256.85563"
+        }
+      }
+    },
+    "W5": {
+      "actions": [
+        [
+          99,
+          3,
+          "switched"
+        ],
+        [
+          99,
+          4,
+          "switched"
+        ],
+        [
+          174,
+          3,
+          "covered"
+        ],
+        [
+          174,
+          4,
+          "exposed"
+        ]
+      ],
+      "pick": [
+        498
+      ],
+      "min_goods_and_day": [
+        "78.23043",
+        164
+      ],
+      "min_trade_and_day": [
+        "42.93295",
+        194
+      ],
+      "unsourced_stock_movements": [
+        {
+          "start": 164,
+          "through": 179,
+          "monthly_count": 0,
+          "goods": "100.00000",
+          "energy": "0.00000",
+          "trade": "-262.42660",
+          "minerals": "-100.00000",
+          "alloys": "0.00000"
+        },
+        {
+          "start": 179,
+          "through": 194,
+          "monthly_count": 1,
+          "goods": "50.00000",
+          "energy": "0.00000",
+          "trade": "-134.84840",
+          "minerals": "0.00000",
+          "alloys": "0.00000"
+        }
+      ],
+      "samples": {
+        "99": {
+          "civil": "0.82955",
+          "energy": "73.3689",
+          "unity": "25.43116",
+          "goods_stock": "92.48058",
+          "energy_stock": "420.18538",
+          "from_goods": "0",
+          "from_energy": "40.01328",
+          "from_unity": "0",
+          "unity_stock": "126.28935"
+        },
+        "121": {
+          "civil": "-7.13799",
+          "energy": "33.35821",
+          "unity": "25.43247",
+          "goods_stock": "85.34259",
+          "energy_stock": "53.54359",
+          "from_goods": "20.02958",
+          "from_energy": "0",
+          "from_unity": "0",
+          "unity_stock": "151.72182"
+        },
+        "164": {
+          "civil": "-7.11216",
+          "energy": "33.3608",
+          "unity": "25.43377",
+          "goods_stock": "78.23043",
+          "energy_stock": "86.90439",
+          "from_goods": "20.05253",
+          "from_energy": "0",
+          "from_unity": "0",
+          "unity_stock": "177.15559"
+        },
+        "179": {
+          "civil": "-7.11216",
+          "energy": "33.3608",
+          "unity": "25.43377",
+          "goods_stock": "178.23043",
+          "energy_stock": "86.90439",
+          "from_goods": "20.05253",
+          "from_energy": "0",
+          "from_unity": "0",
+          "unity_stock": "177.15559"
+        },
+        "194": {
+          "civil": "-7.08633",
+          "energy": "32.36339",
+          "unity": "25.43508",
+          "goods_stock": "221.1441",
+          "energy_stock": "119.26778",
+          "from_goods": "20.07548",
+          "from_energy": "0",
+          "from_unity": "0",
+          "unity_stock": "202.59067"
+        },
+        "254": {
+          "civil": "12.96534",
+          "energy": "32.36858",
+          "unity": "25.43769",
+          "goods_stock": "227.04895",
+          "energy_stock": "184.00234",
+          "from_goods": "20.12139",
+          "from_energy": "0",
+          "from_unity": "0",
+          "unity_stock": "253.46475"
+        },
+        "284": {
+          "civil": "12.99118",
+          "energy": "34.37117",
+          "unity": "25.439",
+          "goods_stock": "240.04013",
+          "energy_stock": "218.37351",
+          "from_goods": "20.14435",
+          "from_energy": "0",
+          "from_unity": "0",
+          "unity_stock": "278.90375"
+        },
+        "299": {
+          "civil": "12.99118",
+          "energy": "34.37117",
+          "unity": "25.439",
+          "goods_stock": "240.04013",
+          "energy_stock": "218.37351",
+          "from_goods": "20.14435",
+          "from_energy": "0",
+          "from_unity": "0",
+          "unity_stock": "278.90375"
+        },
+        "404": {
+          "civil": "15.03742",
+          "energy": "35.1324",
+          "unity": "26.09745",
+          "goods_stock": "294.21223",
+          "energy_stock": "356.63669",
+          "from_goods": "20.73916",
+          "from_energy": "0",
+          "from_unity": "0",
+          "unity_stock": "376.3269"
+        },
+        "599": {
+          "civil": "44.80335",
+          "energy": "34.96832",
+          "unity": "26.51851",
+          "goods_stock": "562.60694",
+          "energy_stock": "66.40513",
+          "from_goods": "21.68339",
+          "from_energy": "0",
+          "from_unity": "0",
+          "unity_stock": "88.38099"
+        }
+      }
+    }
+  },
+  "standalone": {
+    "days": 3600,
+    "seed": 68639441,
+    "qa": false,
+    "active_at_end": [
+      "人类联邦",
+      "希尔达鲁斯邦联国",
+      "戈尔夫星际实业公司",
+      "圣洁索朗议会",
+      "凶猛希辛虫族",
+      "迪马禅尼天佑皇权国",
+      "科麦西尼统一体"
+    ],
+    "unlocked_at_end": [],
+    "any_need_at_end": false,
+    "any_lock_at_end": false,
+    "supply_log_lines": 0,
+    "order_accept_lines": 14,
+    "project_lines": 39
+  }
+}

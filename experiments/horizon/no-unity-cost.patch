@@ -1,0 +1,11 @@
+--- a/mod/sihai/common/scripted_effects/sihai_supply.txt
++++ b/mod/sihai/common/scripted_effects/sihai_supply.txt
+@@ -45,7 +45,7 @@
+     if = {
+         limit = { check_variable = { which = sh_sup_goods_net value >= -1 } }
+         if = {
+-            limit = { can_set_policy = { policy = trade_policy option = trade_policy_unity } }
++            limit = { always = no can_set_policy = { policy = trade_policy option = trade_policy_unity } }
+             # A legal unity option could accelerate a fixed-cost tradition. Approximate
+             # relative time by U/(U+trade_energy/4). Do not read actual future unlocks.
+             export_trigger_value_to_variable = {

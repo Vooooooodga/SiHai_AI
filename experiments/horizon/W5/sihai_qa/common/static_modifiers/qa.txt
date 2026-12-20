@@ -1,0 +1,3 @@
+shlab_civil = { country_base_consumer_goods_produces_add = -20 }
+
+shlab_loss = { country_base_consumer_goods_produces_add = -28 }

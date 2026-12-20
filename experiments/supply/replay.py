@@ -8,8 +8,8 @@ def stamp(value):
     y,m,d=map(int,value.split('.'))
     return (y-2200)*360+(m-1)*30+d-1
 
-def extract(n):
-    def read(name): return (ROOT/n/name).read_text(encoding='utf-8')
+def extract(n,root=ROOT):
+    def read(name): return (root/n/name).read_text(encoding='utf-8')
     raw=read('events.txt')
     assert read('launch.txt').splitlines()==['launcher_exit=0']
     assert read('entry.txt').splitlines()==[
@@ -40,8 +40,8 @@ def extract(n):
             order_accept_lines=raw.count('SIHAI ORDER ACCEPT'),project_lines=raw.count('SIHAI PROJECT '))
     return [(stamp(d),src,s) for d,src,s in re.findall(r'\[(220\d\.\d+\.\d+)\].*?(SHLAB V|SIHAI SUPPLY) (.*)',raw)]
 
-def audit(n,last=254):
-    log=extract(n)
+def audit(n,last=254,root=ROOT):
+    log=extract(n,root)
     rows,hosts,changes,actions,ends={},{},[],[],[]
     current=None
     for d,src,s in log:
@@ -68,6 +68,7 @@ def audit(n,last=254):
             assert current==(d,i)
             for k,w in [('net',5),('stocks',5),('policy',4),('work',5)]+([] if n=='V3' else [('outside',3)]):
                 assert k in r and len(r[k])==w,(n,d,i,k)
+            if n.startswith('W'): assert len(r['unitybank'])==1
             current=None
         elif payload in ('trade changed','trade goods','picked','unlock'):
             changes.append((d,i,payload))
@@ -75,7 +76,7 @@ def audit(n,last=254):
             assert current==(d,i),(n,d,i,payload)
             bits=payload.split()
             k=bits[0]
-            if k in ('net','stocks','policy','work','outside'):
+            if k in ('net','stocks','policy','work','outside','unitybank'):
                 assert k not in r
                 r[k]=list(map(D,bits[1:]))
             else:
@@ -85,9 +86,9 @@ def audit(n,last=254):
     assert len(rows)==len(ends) and current is None and set(rows)==set(ends)
     return hosts,rows,changes,actions,ends
 
-def compare_files(a,b):
+def compare_files(a,b,root=ROOT):
     def inputs(n):
-        folder=ROOT/n
+        folder=root/n
         return {str(p.relative_to(folder)):p.read_bytes() for p in folder.rglob('*')
             if p.is_file() and (p.name=='dlc_load.json' or p.relative_to(folder).parts[0].startswith('sihai_qa'))}
     aa,bb=inputs(a),inputs(b)

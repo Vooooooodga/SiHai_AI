@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>四海 AI · 一项传统能早多久？</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#f6f5ef;--ink:#192f39;--dim:#465f6b;--a:#006454;--b:#994510;--rule:#c6cec9}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1140px;margin:0 auto;padding:32px clamp(16px,4vw,54px) 40px}
+.brand{display:flex;justify-content:space-between;gap:.55rem;flex-wrap:wrap;border-top:4px solid var(--ink);padding-top:.7rem;color:var(--dim);font-weight:650;font-size:.82rem;letter-spacing:.04em}
+h1,h2{font-family:ui-serif,"Songti SC",Georgia,serif;line-height:1.28}h1{font-size:clamp(30px,4.4vw,54px);margin:28px 0 10px;letter-spacing:.01em}
+.intro{margin:0 0 20px;max-width:840px;font-size:1.09rem}
+h2{font-size:1.38rem;margin:0 0 .65rem}
+p{margin:.5rem 0}
+.controls,.legend{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap}
+.controls span{font-size:.86rem;color:var(--dim);margin-right:.3rem;font-weight:650}
+.choose{padding:15px 0;border-top:1px solid var(--rule);display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between}
+button{border:1px solid #a1afa9;color:var(--ink);padding:5px 12px;background:transparent;cursor:pointer;font:inherit;font-size:.89rem;border-radius:5px}
+button:hover{border-color:var(--ink);background:#eaede8}button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:3px solid #bf620b;outline-offset:3px}
+.legend{gap:7px 24px;font-size:.94rem;margin-top:8px}.a{color:var(--a)}.b{color:var(--b)}
+.grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(320px,1fr);gap:28px;align-items:center}
+svg{width:100%;display:block;overflow:visible;touch-action:pan-y;cursor:crosshair}
+.note,footer{font-size:.87rem;color:var(--dim)}
+#dates{display:flex;justify-content:space-between;align-items:center;gap:.6rem;margin-top:4px}
+input{width:100%;min-width:0;accent-color:var(--a);cursor:pointer}output{font-weight:700;white-space:nowrap;min-width:6em}
+table{width:100%;font-size:.93rem;border-collapse:collapse}th,td{border-bottom:1px solid var(--rule);white-space:nowrap;text-align:right;padding:7px 0 7px 5px}th:first-child,td:first-child{padding-left:0;text-align:left}
+.sel{background:#e6eee7}
+#summary{margin:18px 0;padding:12px 18px;border-left:3px solid var(--a);background:#e5eee8}
+article{display:grid;grid-template-columns:1fr 1fr;gap:26px;border-top:1px solid var(--rule);padding:20px 0 16px}
+#milestones button{font-weight:600} .jump{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+footer{border-top:1px solid var(--rule);padding-top:15px}a{color:var(--a)}
+@media(max-width:830px){.grid,article{grid-template-columns:1fr;gap:16px}.grid{margin-top:8px}svg{max-width:640px;margin:auto}main{padding-top:18px}.legend{font-size:.86rem}button{padding:5px 9px}}
+@media(max-width:420px){.choose .controls span{width:100%}table{font-size:.84rem}.intro{font-size:1rem}.legend{gap:4px 12px}.grid{gap:8px}}
+</style></head>
+<body><main>
+<header>
+<div class="brand"><span>四海 AI　/　文明决策实测</span><span>4.6.2　·　0.26.0-rc.3</span></div>
+<h1>一项传统能早多久？</h1>
+<p class="intro">第 99 天，尤斯联合体仍能收支平衡。若四海考虑到放弃凝聚力的代价，它会暂缓改策，随后原版选了凝聚力。关闭这一步，四海就会提前转向民用品。</p>
+</header>
+<div class="choose">
+<div class="controls" role="group" aria-label="实验条件"><span>测试条件</span><button id="normal">初始压力</button><button id="shock">再追加冲击</button></div>
+<div class="controls" role="group" aria-label="纵轴变量"><span>库存</span><button id="unity">凝聚力</button><button id="goods">民用品</button><button id="trade">贸易</button></div>
+</div>
+<div class="legend"><strong class="a" id="tagA"></strong><strong class="b" id="tagB"></strong></div>
+<div class="grid">
+<div>
+<svg id="chart" role="img" viewBox="0 0 620 304" aria-label="两局库存随游戏日变化，下面可逐日采样查看数值"></svg>
+<label id="dates"><output id="day" for="position"></output><input type="range" id="position" min="0" step="1" aria-label="选择采样日"></label>
+<div class="jump" id="milestones"></div>
+</div>
+<div>
+<table><thead><tr><th id="title">观测值</th><th class="a" id="colA"></th><th class="b" id="colB"></th></tr></thead><tbody id="values"></tbody></table>
+<p class="note">月净收入按当期账目显示。库存会因消费、交易和其他行为另行变化。</p>
+</div>
+</div>
+<div id="summary" role="status"></div>
+<article>
+<section><h2>凝聚力用在了哪里</h2><p id="picks"></p><p class="note">图中竖线表示选取传统的回调，位置依据具体游戏日。折线连接实际采样点，库存下降的斜率不能当成每日消耗速度。记录没有提供传统名称。</p></section>
+<section><h2>保留多少应急物资</h2><p id="cost"></p><p class="note" id="risk"></p></section>
+</article>
+<footer>这是同一星系、同一文明在受控条件下的对照。测试模块预先设置传统、库存和临时产出，未指定贸易政策。在 W1 和 W2 中，其他国家的观测字段从第 314 天起也出现差异。无法把后续所有变化归给一条规则。<br>本页可离线使用。<a href="https://github.com/Vooooooodga/SiHai_AI/tree/v0.26.0-rc.3/experiments/horizon">查看实机记录与回放代码</a></footer>
+</main>
+<script>
+'use strict';
+const runs=__SERIES__;
+const by=id=>document.getElementById(id);
+const labels=['凝聚力','民用品','贸易'], keys=['unity','goods','trade'], colors=['#006454','#994510'];
+let mode=0,metric=0,index=0;
+function show(id,s){by(id).textContent=s}
+function press(id,b){by(id).setAttribute('aria-pressed',String(b))}
+const fmt=x=>x.toFixed(2);
+function near(day){
+ const rows=runs[mode].observations;
+ let best=0;
+ for(let i=1;i<rows.length;i++)if(Math.abs(day-rows[i][0])<Math.abs(day-rows[best][0]))best=i;
+ return best;
+}
+function selectDay(day){index=near(day);draw()}
+function draw(){
+ const run=runs[mode],rows=run.observations,pt=rows[index],end=rows[rows.length-1][0];
+ const z=Math.max(...rows.flatMap(p=>[p[1][metric],p[2][metric]])),step=z>1200?500:z>700?250:z>400?200:100,top=step*Math.ceil(z/step);
+ const x=d=>63+(d-99)*537/(end-99), y=v=>265-v*226/top;
+ const marks=[];
+ for(let v=0;v<=top;v+=step)marks.push('<path d="M62 '+y(v)+'H600" stroke="#c9d1cd"/><text text-anchor="end" x="53" y="'+(y(v)+5)+'">'+v+'</text>');
+ for(const d of mode?[99,194,299,404,494,599]:[99,314,524,734,944,1154])marks.push('<text x="'+x(d)+'" text-anchor="middle" y="292">'+d+'</text>');
+ marks.push('<text x="62" y="19">'+labels[metric]+'库存</text><text x="600" y="19" text-anchor="end">游戏日</text>');
+ for(let j=0;j<2;j++){
+  for(const d of run.picks[j])marks.push('<path stroke="'+colors[j]+'" stroke-dasharray="2 4" d="M'+x(d)+' 40V265"/>');
+  marks.push('<polyline fill="none" stroke-linejoin="round" stroke-width="2.8" stroke="'+colors[j]+'" stroke-dasharray="'+(j?'7 4':'none')+'" points="'+rows.map(p=>x(p[0])+','+y(p[j+1][metric])).join(' ')+'"/>');
+ }
+ marks.push('<path d="M'+x(pt[0])+' 30V267" stroke="#0e2b38" stroke-width="1.3"/>');
+ for(let j=0;j<2;j++){
+  const cx=x(pt[0]),cy=y(pt[j+1][metric]);
+  marks.push('<g fill="'+colors[j]+'" stroke="#fff" stroke-width="1.5" transform="translate('+cx+' '+cy+')">'+(j?'<rect x="-5" y="-5" width="10" height="10" transform="rotate(45)"/>':'<circle r="7"/>')+'</g>');
+ }
+ by('chart').innerHTML='<g fill="#364e58" font-size="17">'+marks.join('')+'</g>';
+ by('position').value=index;show('day','第 '+pt[0]+' 天');
+ by('position').setAttribute('aria-valuetext',by('day').textContent);
+ keys.forEach((k,i)=>press(k,i===metric));
+ const names=[...labels.map(s=>s+'库存'),...labels.map(s=>s+'月净收入')];
+ by('values').innerHTML=names.map((s,i)=>'<tr class="'+(metric===i%3?'sel':'')+'"><td>'+s+'</td><td>'+fmt(pt[1][i])+'</td><td>'+fmt(pt[2][i])+'</td></tr>').join('');
+ const counts=run.picks.map(list=>list.filter(d=>d<=pt[0]).length);
+ const diff=pt[1][metric]-pt[2][metric];
+ show('summary','第 '+pt[0]+' 天，'+(diff===0?'两局的'+labels[metric]+'库存相同。':run.ids[0]+' 的'+labels[metric]+'库存比 '+run.ids[1]+(diff>0?' 多 ':' 少 ')+fmt(Math.abs(diff))+'。')+'此时已新增的传统分别为 '+counts[0]+' 项和 '+counts[1]+' 项。');
+}
+function scenario(i){
+ mode=i;metric=i?1:0;const r=runs[i],ids=r.ids;
+ press('normal',i===0);press('shock',i===1);
+ show('tagA','● '+ids[0]+'　考虑凝聚力');show('tagB','◆ '+ids[1]+'　提前储备民用品');
+ show('colA',ids[0]);show('colB',ids[1]);by('position').max=r.observations.length-1;
+ by('milestones').replaceChildren();
+ for(const [day,title] of (i?[[99,'改策前'],[164,'库存低点'],[179,'首次回升'],[299,'额外补给'],[599,'期末']]:[[99,'改策前'],[254,'五次月结'],[419,'首次选取后'],[509,'两边已选'],[869,'第二次选取后']])){
+  const b=document.createElement('button');b.textContent=title;b.onclick=()=>selectDay(day);by('milestones').appendChild(b);
+ }
+ show('picks',i?'W4 第 408 天选择下一项传统，W5 第 498 天选择。均在最初测试授予的传统之外。两组本轮只比较至第 599 天。':'W1 在第 408、858 天触发两次选择，W2 在第 498、1188 天触发。相邻采样间的两笔凝聚力降幅分别为 447.04 和 605.03，两组逐笔相同。');
+ show('cost',i?'在第 100 天额外减少 28 点民用品月产，持续 300 天。W4 最低观测库存 38.15，W5 为 78.23。W4 的传统仍更早取得，承受的供应风险更高。':'五次结算后，W1 多积累 50.19 凝聚力，同时少存 100.38 民用品。W1 在第 419 天库存很低，此时它已经选了一项传统。');
+ show('risk',i?'W4 在第 284 到 299 天间另增 50 民用品，贸易库存同时减少 134.74。没有成交单据，无法确认交易对象或价格。':'两局开局均有供给压力，未发生额外冲击。切换至「再追加冲击」可比较两条路线在突发减产下的表现。');
+ selectDay(i?164:419)
+}
+by('normal').onclick=()=>scenario(0);by('shock').onclick=()=>scenario(1);
+by('position').oninput=()=>{index=Number(by('position').value);draw()};
+keys.forEach((k,i)=>by(k).onclick=()=>{metric=i;draw()});
+by('chart').onclick=e=>{
+ const b=by('chart').getBoundingClientRect(),n=runs[mode].observations;
+ selectDay(99+((e.clientX-b.left)*620/b.width-63)/537*(n[n.length-1][0]-99));
+};
+scenario(0)
+</script></body></html>

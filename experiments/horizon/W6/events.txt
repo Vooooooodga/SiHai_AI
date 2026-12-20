@@ -1,0 +1,69 @@
+[14:12:56][game_application.cpp:264]: Game Version: Corona Borealis v4.6.2
+[14:13:53][gamestate.cpp:7017]: Generating Galaxy! Random seed for the launch option: random=1212326041
+[14:13:53][galaxy_generator.cpp:4569]: Generating World! Specified Seed: 68639441
+[14:14:09][effect_impl.cpp:22746]: [2200.1.1] Log effect, file:  line: 1. SHLIVE W6 isolated
+[14:15:25][effect_impl.cpp:22746]: [2201.3.8] Log effect, common/scripted_effects/sihai_orders.txt:10 @ scripted effect sh_note_kind at common/scripted_effects/sihai_orders.txt:17 @ scripted effect sh_note_district at file: events/sihai_orders.txt line: 16. SIHAI ORDER ACCEPT
+[14:15:43][effect_impl.cpp:22746]: [2201.6.23] Log effect, common/scripted_effects/sihai_orders.txt:10 @ scripted effect sh_note_kind at common/scripted_effects/sihai_orders.txt:15 @ scripted effect sh_note_district at file: events/sihai_orders.txt line: 16. SIHAI ORDER ACCEPT
+[14:16:05][effect_impl.cpp:22746]: [2201.11.8] Log effect, common/scripted_effects/sihai_orders.txt:118 @ scripted effect sh_order_close at file: events/sihai_projects.txt line: 112. SIHAI PROJECT DOMESTIC COMPLETED
+[14:16:22][effect_impl.cpp:22746]: [2202.2.22] Log effect, file: events/sihai_projects.txt line: 77. SIHAI PROJECT DOMESTIC STABLE
+[14:16:42][effect_impl.cpp:22746]: [2202.6.22] Log effect, file: events/sihai_projects.txt line: 23. SIHAI PROJECT MINING VERIFIED
+[14:16:59][effect_impl.cpp:22746]: [2202.10.7] Log effect, file: events/sihai_projects.txt line: 73. SIHAI PROJECT ORBITAL STABLE
+[14:17:02][effect_impl.cpp:22746]: [2202.10.23] Log effect, common/scripted_effects/sihai_orders.txt:118 @ scripted effect sh_order_close at file: events/sihai_projects.txt line: 112. SIHAI PROJECT DOMESTIC COMPLETED
+[14:17:19][effect_impl.cpp:22746]: [2203.2.7] Log effect, file: events/sihai_projects.txt line: 77. SIHAI PROJECT DOMESTIC STABLE
+[14:17:37][effect_impl.cpp:22746]: [2203.5.22] Log effect, common/scripted_effects/sihai_orders.txt:10 @ scripted effect sh_note_kind at common/scripted_effects/sihai_orders.txt:13 @ scripted effect sh_note_district at file: events/sihai_orders.txt line: 16. SIHAI ORDER ACCEPT
+[14:18:08][effect_impl.cpp:22746]: [2203.12.5] Log effect, common/scripted_effects/sihai_orders.txt:10 @ scripted effect sh_note_kind at common/scripted_effects/sihai_orders.txt:13 @ scripted effect sh_note_district at file: events/sihai_orders.txt line: 16. SIHAI ORDER ACCEPT
+[14:18:09][effect_impl.cpp:22746]: [2203.12.12] Log effect, common/scripted_effects/sihai_orders.txt:97 @ scripted effect sh_abandon_site at file: events/sihai_orders.txt line: 49. SIHAI ORDER RELEASED
+[14:18:13][effect_impl.cpp:22746]: [2204.1.3] Log effect, common/scripted_effects/sihai_orders.txt:10 @ scripted effect sh_note_kind at common/scripted_effects/sihai_orders.txt:13 @ scripted effect sh_note_district at file: events/sihai_orders.txt line: 16. SIHAI ORDER ACCEPT
+[14:18:14][effect_impl.cpp:22746]: [2204.1.10] Log effect, common/scripted_effects/sihai_orders.txt:97 @ scripted effect sh_abandon_site at file: events/sihai_orders.txt line: 49. SIHAI ORDER RELEASED
+[14:18:18][effect_impl.cpp:22746]: [2204.2.2] Log effect, file: events/sihai_projects.txt line: 23. SIHAI PROJECT MINING VERIFIED
+[14:18:19][effect_impl.cpp:22746]: [2204.2.8] Log effect, common/scripted_effects/sihai_orders.txt:10 @ scripted effect sh_note_kind at common/scripted_effects/sihai_orders.txt:13 @ scripted effect sh_note_district at file: events/sihai_orders.txt line: 16. SIHAI ORDER ACCEPT
+[14:18:20][effect_impl.cpp:22746]: [2204.2.15] Log effect, common/scripted_effects/sihai_orders.txt:97 @ scripted effect sh_abandon_site at file: events/sihai_orders.txt line: 49. SIHAI ORDER RELEASED
+[14:18:35][effect_impl.cpp:22746]: [2204.5.17] Log effect, file: events/sihai_projects.txt line: 73. SIHAI PROJECT ORBITAL STABLE
+[14:18:40][effect_impl.cpp:22746]: [2204.6.16] Log effect, common/scripted_effects/sihai_orders.txt:118 @ scripted effect sh_order_close at file: events/sihai_projects.txt line: 112. SIHAI PROJECT DOMESTIC COMPLETED
+[14:18:54][effect_impl.cpp:22746]: [2204.9.8] Log effect, common/scripted_effects/sihai_orders.txt:10 @ scripted effect sh_note_kind at common/scripted_effects/sihai_orders.txt:13 @ scripted effect sh_note_district at file: events/sihai_orders.txt line: 16. SIHAI ORDER ACCEPT
+[14:18:57][effect_impl.cpp:22746]: [2204.9.30] Log effect, file: events/sihai_projects.txt line: 77. SIHAI PROJECT DOMESTIC STABLE
+[14:19:16][effect_impl.cpp:22746]: [2205.1.23] Log effect, common/scripted_effects/sihai_orders.txt:10 @ scripted effect sh_note_kind at common/scripted_effects/sihai_orders.txt:13 @ scripted effect sh_note_district at file: events/sihai_orders.txt line: 16. SIHAI ORDER ACCEPT
+[14:19:27][effect_impl.cpp:22746]: [2205.4.4] Log effect, file: events/sihai_projects.txt line: 23. SIHAI PROJECT MINING VERIFIED
+[14:19:44][effect_impl.cpp:22746]: [2205.7.19] Log effect, file: events/sihai_projects.txt line: 73. SIHAI PROJECT ORBITAL STABLE
+[14:19:51][effect_impl.cpp:22746]: [2205.8.28] Log effect, common/scripted_effects/sihai_orders.txt:10 @ scripted effect sh_note_kind at common/scripted_effects/sihai_orders.txt:15 @ scripted effect sh_note_district at file: events/sihai_orders.txt line: 16. SIHAI ORDER ACCEPT
+[14:20:12][effect_impl.cpp:22746]: [2206.1.8] Log effect, common/scripted_effects/sihai_orders.txt:118 @ scripted effect sh_order_close at file: events/sihai_projects.txt line: 112. SIHAI PROJECT DOMESTIC COMPLETED
+[14:20:17][effect_impl.cpp:22746]: [2206.2.10] Log effect, file: events/sihai_projects.txt line: 23. SIHAI PROJECT MINING VERIFIED
+[14:20:29][effect_impl.cpp:22746]: [2206.4.22] Log effect, file: events/sihai_projects.txt line: 77. SIHAI PROJECT DOMESTIC STABLE
+[14:20:34][effect_impl.cpp:22746]: [2206.5.23] Log effect, common/scripted_effects/sihai_orders.txt:118 @ scripted effect sh_order_close at file: events/sihai_projects.txt line: 112. SIHAI PROJECT DOMESTIC COMPLETED
+[14:20:34][effect_impl.cpp:22746]: [2206.5.25] Log effect, file: events/sihai_projects.txt line: 73. SIHAI PROJECT ORBITAL STABLE
+[14:20:48][effect_impl.cpp:22746]: [2206.8.24] Log effect, common/scripted_effects/sihai_orders.txt:118 @ scripted effect sh_order_close at file: events/sihai_projects.txt line: 112. SIHAI PROJECT DOMESTIC COMPLETED
+[14:20:51][effect_impl.cpp:22746]: [2206.9.7] Log effect, file: events/sihai_projects.txt line: 77. SIHAI PROJECT DOMESTIC STABLE
+[14:20:54][effect_impl.cpp:22746]: [2206.9.26] Log effect, common/scripted_effects/sihai_orders.txt:10 @ scripted effect sh_note_kind at common/scripted_effects/sihai_orders.txt:13 @ scripted effect sh_note_district at file: events/sihai_orders.txt line: 16. SIHAI ORDER ACCEPT
+[14:21:06][effect_impl.cpp:22746]: [2206.12.8] Log effect, file: events/sihai_projects.txt line: 77. SIHAI PROJECT DOMESTIC STABLE
+[14:21:25][effect_impl.cpp:22746]: [2207.4.8] Log effect, file: events/sihai_projects.txt line: 23. SIHAI PROJECT MINING VERIFIED
+[14:21:28][effect_impl.cpp:22746]: [2207.4.24] Log effect, file: events/sihai_projects.txt line: 23. SIHAI PROJECT MINING VERIFIED
+[14:21:36][effect_impl.cpp:22746]: [2207.6.15] Log effect, file: events/sihai_projects.txt line: 23. SIHAI PROJECT MINING VERIFIED
+[14:21:42][effect_impl.cpp:22746]: [2207.7.23] Log effect, file: events/sihai_projects.txt line: 73. SIHAI PROJECT ORBITAL STABLE
+[14:21:45][effect_impl.cpp:22746]: [2207.8.9] Log effect, file: events/sihai_projects.txt line: 73. SIHAI PROJECT ORBITAL STABLE
+[14:21:53][effect_impl.cpp:22746]: [2207.9.30] Log effect, file: events/sihai_projects.txt line: 73. SIHAI PROJECT ORBITAL STABLE
+[14:21:56][effect_impl.cpp:22746]: [2207.10.20] Log effect, common/scripted_effects/sihai_orders.txt:118 @ scripted effect sh_order_close at file: events/sihai_projects.txt line: 112. SIHAI PROJECT DOMESTIC COMPLETED
+[14:22:14][effect_impl.cpp:22746]: [2208.2.4] Log effect, file: events/sihai_projects.txt line: 77. SIHAI PROJECT DOMESTIC STABLE
+[14:22:36][effect_impl.cpp:22746]: [2208.6.27] Log effect, common/scripted_effects/sihai_orders.txt:10 @ scripted effect sh_note_kind at common/scripted_effects/sihai_orders.txt:17 @ scripted effect sh_note_district at file: events/sihai_orders.txt line: 16. SIHAI ORDER ACCEPT
+[14:22:37][effect_impl.cpp:22746]: [2208.7.4] Log effect, file: events/sihai_projects.txt line: 23. SIHAI PROJECT MINING VERIFIED
+[14:22:41][effect_impl.cpp:22746]: [2208.7.28] Log effect, common/scripted_effects/sihai_orders.txt:10 @ scripted effect sh_note_kind at common/scripted_effects/sihai_orders.txt:15 @ scripted effect sh_note_district at file: events/sihai_orders.txt line: 16. SIHAI ORDER ACCEPT
+[14:22:48][effect_impl.cpp:22746]: [2208.9.19] Log effect, common/scripted_effects/sihai_orders.txt:10 @ scripted effect sh_note_kind at common/scripted_effects/sihai_orders.txt:13 @ scripted effect sh_note_district at file: events/sihai_orders.txt line: 16. SIHAI ORDER ACCEPT
+[14:22:53][effect_impl.cpp:22746]: [2208.10.19] Log effect, file: events/sihai_projects.txt line: 73. SIHAI PROJECT ORBITAL STABLE
+[14:23:10][effect_impl.cpp:22746]: [2209.2.6] Log effect, common/scripted_effects/sihai_orders.txt:118 @ scripted effect sh_order_close at file: events/sihai_projects.txt line: 112. SIHAI PROJECT DOMESTIC COMPLETED
+[14:23:13][effect_impl.cpp:22746]: [2209.2.24] Log effect, common/scripted_effects/sihai_orders.txt:10 @ scripted effect sh_note_kind at common/scripted_effects/sihai_orders.txt:17 @ scripted effect sh_note_district at file: events/sihai_orders.txt line: 16. SIHAI ORDER ACCEPT
+[14:23:19][effect_impl.cpp:22746]: [2209.3.24] Log effect, file: events/sihai_projects.txt line: 23. SIHAI PROJECT MINING VERIFIED
+[14:23:28][effect_impl.cpp:22746]: [2209.5.20] Log effect, file: events/sihai_projects.txt line: 92. SIHAI PROJECT INCONCLUSIVE
+[14:23:34][effect_impl.cpp:22746]: [2209.6.30] Log effect, common/scripted_effects/sihai_orders.txt:118 @ scripted effect sh_order_close at file: events/sihai_projects.txt line: 112. SIHAI PROJECT DOMESTIC COMPLETED
+[14:23:36][effect_impl.cpp:22746]: [2209.7.9] Log effect, file: events/sihai_projects.txt line: 92. SIHAI PROJECT INCONCLUSIVE
+[14:23:40][effect_impl.cpp:22746]: [2209.7.30] Log effect, common/scripted_effects/sihai_orders.txt:118 @ scripted effect sh_order_close at file: events/sihai_projects.txt line: 112. SIHAI PROJECT DOMESTIC COMPLETED
+[14:23:49][effect_impl.cpp:22746]: [2209.9.24] Log effect, file: events/sihai_projects.txt line: 46. SIHAI PROJECT RESEARCH VERIFIED
+[14:23:52][effect_impl.cpp:22746]: [2209.10.14] Log effect, file: events/sihai_projects.txt line: 77. SIHAI PROJECT DOMESTIC STABLE
+[14:23:56][effect_impl.cpp:22746]: [2209.11.14] Log effect, file: events/sihai_projects.txt line: 77. SIHAI PROJECT DOMESTIC STABLE
+[14:24:13][effect_impl.cpp:22746]: [2210.1.1] Log effect, file:  line: 1. SHLIVE W6 isolated
+[14:24:18][effect_impl.cpp:22746]: [2210.1.1] Log effect, file:  line: 1. SHLIVE W6 active 人类联邦
+[14:24:18][effect_impl.cpp:22746]: [2210.1.1] Log effect, file:  line: 1. SHLIVE W6 active 希尔达鲁斯邦联国
+[14:24:18][effect_impl.cpp:22746]: [2210.1.1] Log effect, file:  line: 1. SHLIVE W6 active 戈尔夫星际实业公司
+[14:24:18][effect_impl.cpp:22746]: [2210.1.1] Log effect, file:  line: 1. SHLIVE W6 active 圣洁索朗议会
+[14:24:18][effect_impl.cpp:22746]: [2210.1.1] Log effect, file:  line: 1. SHLIVE W6 active 凶猛希辛虫族
+[14:24:18][effect_impl.cpp:22746]: [2210.1.1] Log effect, file:  line: 1. SHLIVE W6 active 迪马禅尼天佑皇权国
+[14:24:18][effect_impl.cpp:22746]: [2210.1.1] Log effect, file:  line: 1. SHLIVE W6 active 科麦西尼统一体
+[14:24:25][effect_impl.cpp:22746]: [2210.1.1] Log effect, file:  line: 1. SHLIVE W6 end
