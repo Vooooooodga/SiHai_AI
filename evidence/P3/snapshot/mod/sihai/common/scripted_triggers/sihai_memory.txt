@@ -1,0 +1,24 @@
+# ROOT = requester, THIS = a known country. No exam of the other side's private flags.
+sh_valid_referrer = {
+    sh_link = yes
+    root = {
+        has_country_flag = sh_via@prev
+        NOR = {
+            has_country_flag = sh_late_peer@prev
+            has_country_flag = sh_missed@prev
+            sh_disputed = { PEER = prev }
+        }
+    }
+}
+sh_valid_pick = {
+    sh_contact = yes
+    root = {
+        has_country_flag = sh_pick@prev
+        NOR = {
+            has_country_flag = sh_late_peer@prev
+            has_country_flag = sh_missed@prev
+            has_country_flag = sh_unmet@prev
+            sh_disputed = { PEER = prev }
+        }
+    }
+}

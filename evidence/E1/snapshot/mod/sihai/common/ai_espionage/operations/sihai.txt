@@ -1,0 +1,12 @@
+sihai_collect = {
+    weight = {
+        base = 0
+        modifier = {
+            owner = { NOT = { has_country_flag = qa_shut } }
+            sh_ready_operation = yes
+            weight = 10
+        }
+        modifier = { factor = 1 owner = { has_country_flag = qa_trace log = "SHLAB E1 [This.qa_id] evaluated policy" } }
+        modifier = { factor = 1 sh_ready_operation = yes owner = { has_country_flag = qa_trace log = "SHLAB E1 [This.qa_id] qualifying policy" } }
+    }
+}

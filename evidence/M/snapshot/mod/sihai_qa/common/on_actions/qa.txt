@@ -1,0 +1,4 @@
+on_game_start_country = { events = { shlab.1 } }
+on_spynetwork_formed = { events = { shlab.14 } }
+on_operation_finished = { events = { shlab.15 } }
+on_operation_cancelled = { events = { shlab.16 } }

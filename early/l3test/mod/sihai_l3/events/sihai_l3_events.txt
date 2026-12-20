@@ -1,0 +1,38 @@
+namespace = sihailab
+
+country_event = {
+    id = sihailab.1
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sihai_l3_ai = yes }
+    immediate = {
+        set_country_flag = sihai_l3_initial_ai
+    }
+}
+
+country_event = {
+    id = sihailab.2
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        sihai_l3_enrolled_ai = yes
+        exists = from
+        NOT = { has_country_flag = sihai_l3_repeat@from }
+    }
+    immediate = {
+        # One record per counterpart per 90 days. Different losses refresh,
+        # but never multiply, the one country-wide exposure.
+        set_timed_country_flag = { flag = sihai_l3_repeat@from days = 90 }
+        if = {
+            limit = { has_country_flag = sihai_l3_acute }
+            remove_country_flag = sihai_l3_acute
+        }
+        if = {
+            limit = { has_country_flag = sihai_l3_link_loss }
+            remove_country_flag = sihai_l3_link_loss
+        }
+        set_timed_country_flag = { flag = sihai_l3_acute days = 360 }
+        set_timed_country_flag = { flag = sihai_l3_link_loss days = 720 }
+        log = "SihaiL3 commercial link loss observed by [This.GetName]"
+    }
+}

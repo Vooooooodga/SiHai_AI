@@ -1,0 +1,40 @@
+{
+  "paths": 256,
+  "syntheticTimeline": {
+    "changes": [
+      [
+        105,
+        "economic_policy_military"
+      ],
+      [
+        3750,
+        "economic_policy_balanced"
+      ]
+    ],
+    "lines": [
+      [
+        0,
+        "\"SIHAI FLEET REVIEW\""
+      ],
+      [
+        45,
+        "\"SIHAI INDUSTRY CONSIDER\""
+      ],
+      [
+        105,
+        "\"SIHAI INDUSTRY SHIFT\""
+      ],
+      [
+        3750,
+        "\"SIHAI REBALANCE\""
+      ]
+    ],
+    "committed": true
+  },
+  "scope": "Offline branch checks with synthetic observations. No engine events or economy forecast.",
+  "senses": 4096,
+  "survivors": 4,
+  "reserves": 22400,
+  "blockers": 25,
+  "recovery": 8
+}

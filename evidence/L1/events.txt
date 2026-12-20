@@ -1,0 +1,387 @@
+[06:57:06][game_application.cpp:264]: Game Version: Corona Borealis v4.6.2
+[06:58:06][gamestate.cpp:7017]: Generating Galaxy! Random seed for the launch option: random=1212325994
+[06:58:07][galaxy_generator.cpp:4569]: Generating World! Specified Seed: 1411448905
+[06:58:22][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/assign.txt line: 15. SHLAB L DLC Nemesis
+[06:58:22][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/assign.txt line: 16. SHLAB L difficulty 4
+[06:58:22][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/assign.txt line: 73. SHLAB L frontier placed
+[06:58:22][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/assign.txt line: 85. SHLAB L 1 pair
+[06:58:22][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/assign.txt line: 93. SHLAB L pair B
+[06:58:22][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/assign.txt line: 99. SHLAB L pair C
+[06:58:23][effect_impl.cpp:22746]: [2200.1.8] Log effect, file: events/assign.txt line: 111. SHLAB L 31 pair 科械族框架 / 星海德萨坎联合
+[06:58:23][effect_impl.cpp:22746]: [2200.1.8] Log effect, file: events/assign.txt line: 111. SHLAB L 21 pair 尤斯联合体 / 人类联邦
+[06:58:23][effect_impl.cpp:22746]: [2200.1.8] Log effect, file: events/assign.txt line: 111. SHLAB L 11 pair 加尔克弗奇邦联 / 联合贾克雷政权
+[06:58:23][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 133. SHLAB L 31 begin
+[06:58:23][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 134. SHLAB L 31 closes
+[06:58:23][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 136. SHLAB L 31 control
+[06:58:23][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 137. SHLAB L 31 peer control
+[06:58:23][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 139. SHLAB L 31 return
+[06:58:23][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 140. SHLAB L 31 adjacent
+[06:58:23][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 141. SHLAB L 31 warning link
+[06:58:23][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 142. SHLAB L 31 clean
+[06:58:23][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 145. SHLAB L 31 opinion 0
+[06:58:23][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 148. SHLAB L 31 speaker
+[06:58:23][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 149. SHLAB L 31 peer speaker
+[06:58:23][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 150. SHLAB L 31 can reach
+[06:58:23][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 158. SHLAB L 31 host AI
+[06:58:23][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 159. SHLAB L 31 peer AI
+[06:58:23][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 160. SHLAB L 31 end
+[06:58:23][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 133. SHLAB L 21 begin
+[06:58:23][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 134. SHLAB L 21 closes
+[06:58:23][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 135. SHLAB L 21 peer closes
+[06:58:23][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 136. SHLAB L 21 control
+[06:58:23][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 137. SHLAB L 21 peer control
+[06:58:23][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 140. SHLAB L 21 adjacent
+[06:58:23][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 141. SHLAB L 21 warning link
+[06:58:23][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 142. SHLAB L 21 clean
+[06:58:23][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 148. SHLAB L 21 speaker
+[06:58:23][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 149. SHLAB L 21 peer speaker
+[06:58:23][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 150. SHLAB L 21 can reach
+[06:58:23][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 158. SHLAB L 21 host AI
+[06:58:23][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 159. SHLAB L 21 peer AI
+[06:58:23][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 160. SHLAB L 21 end
+[06:58:23][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 133. SHLAB L 11 begin
+[06:58:23][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 134. SHLAB L 11 closes
+[06:58:23][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 136. SHLAB L 11 control
+[06:58:23][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 137. SHLAB L 11 peer control
+[06:58:23][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 139. SHLAB L 11 return
+[06:58:23][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 140. SHLAB L 11 adjacent
+[06:58:23][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 141. SHLAB L 11 warning link
+[06:58:23][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 142. SHLAB L 11 clean
+[06:58:23][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 145. SHLAB L 11 opinion 0
+[06:58:23][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 149. SHLAB L 11 peer speaker
+[06:58:23][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 150. SHLAB L 11 can reach
+[06:58:23][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 158. SHLAB L 11 host AI
+[06:58:23][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 159. SHLAB L 11 peer AI
+[06:58:23][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 160. SHLAB L 11 end
+[06:58:27][effect_impl.cpp:22746]: [2200.1.21] Log effect, file: events/assign.txt line: 133. SHLAB L 31 begin
+[06:58:27][effect_impl.cpp:22746]: [2200.1.21] Log effect, file: events/assign.txt line: 134. SHLAB L 31 closes
+[06:58:27][effect_impl.cpp:22746]: [2200.1.21] Log effect, file: events/assign.txt line: 135. SHLAB L 31 peer closes
+[06:58:27][effect_impl.cpp:22746]: [2200.1.21] Log effect, file: events/assign.txt line: 136. SHLAB L 31 control
+[06:58:27][effect_impl.cpp:22746]: [2200.1.21] Log effect, file: events/assign.txt line: 137. SHLAB L 31 peer control
+[06:58:27][effect_impl.cpp:22746]: [2200.1.21] Log effect, file: events/assign.txt line: 140. SHLAB L 31 adjacent
+[06:58:27][effect_impl.cpp:22746]: [2200.1.21] Log effect, file: events/assign.txt line: 141. SHLAB L 31 warning link
+[06:58:27][effect_impl.cpp:22746]: [2200.1.21] Log effect, file: events/assign.txt line: 142. SHLAB L 31 clean
+[06:58:27][effect_impl.cpp:22746]: [2200.1.21] Log effect, file: events/assign.txt line: 148. SHLAB L 31 speaker
+[06:58:27][effect_impl.cpp:22746]: [2200.1.21] Log effect, file: events/assign.txt line: 149. SHLAB L 31 peer speaker
+[06:58:27][effect_impl.cpp:22746]: [2200.1.21] Log effect, file: events/assign.txt line: 150. SHLAB L 31 can reach
+[06:58:27][effect_impl.cpp:22746]: [2200.1.21] Log effect, file: events/assign.txt line: 158. SHLAB L 31 host AI
+[06:58:27][effect_impl.cpp:22746]: [2200.1.21] Log effect, file: events/assign.txt line: 159. SHLAB L 31 peer AI
+[06:58:27][effect_impl.cpp:22746]: [2200.1.21] Log effect, file: events/assign.txt line: 160. SHLAB L 31 end
+[06:58:27][effect_impl.cpp:22746]: [2200.1.21] Log effect, file: events/assign.txt line: 133. SHLAB L 21 begin
+[06:58:27][effect_impl.cpp:22746]: [2200.1.21] Log effect, file: events/assign.txt line: 134. SHLAB L 21 closes
+[06:58:27][effect_impl.cpp:22746]: [2200.1.21] Log effect, file: events/assign.txt line: 135. SHLAB L 21 peer closes
+[06:58:27][effect_impl.cpp:22746]: [2200.1.21] Log effect, file: events/assign.txt line: 136. SHLAB L 21 control
+[06:58:27][effect_impl.cpp:22746]: [2200.1.21] Log effect, file: events/assign.txt line: 137. SHLAB L 21 peer control
+[06:58:27][effect_impl.cpp:22746]: [2200.1.21] Log effect, file: events/assign.txt line: 140. SHLAB L 21 adjacent
+[06:58:27][effect_impl.cpp:22746]: [2200.1.21] Log effect, file: events/assign.txt line: 141. SHLAB L 21 warning link
+[06:58:27][effect_impl.cpp:22746]: [2200.1.21] Log effect, file: events/assign.txt line: 142. SHLAB L 21 clean
+[06:58:27][effect_impl.cpp:22746]: [2200.1.21] Log effect, file: events/assign.txt line: 148. SHLAB L 21 speaker
+[06:58:27][effect_impl.cpp:22746]: [2200.1.21] Log effect, file: events/assign.txt line: 149. SHLAB L 21 peer speaker
+[06:58:27][effect_impl.cpp:22746]: [2200.1.21] Log effect, file: events/assign.txt line: 150. SHLAB L 21 can reach
+[06:58:27][effect_impl.cpp:22746]: [2200.1.21] Log effect, file: events/assign.txt line: 158. SHLAB L 21 host AI
+[06:58:27][effect_impl.cpp:22746]: [2200.1.21] Log effect, file: events/assign.txt line: 159. SHLAB L 21 peer AI
+[06:58:27][effect_impl.cpp:22746]: [2200.1.21] Log effect, file: events/assign.txt line: 160. SHLAB L 21 end
+[06:58:27][effect_impl.cpp:22746]: [2200.1.21] Log effect, file: events/assign.txt line: 133. SHLAB L 11 begin
+[06:58:27][effect_impl.cpp:22746]: [2200.1.21] Log effect, file: events/assign.txt line: 134. SHLAB L 11 closes
+[06:58:27][effect_impl.cpp:22746]: [2200.1.21] Log effect, file: events/assign.txt line: 135. SHLAB L 11 peer closes
+[06:58:27][effect_impl.cpp:22746]: [2200.1.21] Log effect, file: events/assign.txt line: 136. SHLAB L 11 control
+[06:58:27][effect_impl.cpp:22746]: [2200.1.21] Log effect, file: events/assign.txt line: 137. SHLAB L 11 peer control
+[06:58:27][effect_impl.cpp:22746]: [2200.1.21] Log effect, file: events/assign.txt line: 140. SHLAB L 11 adjacent
+[06:58:27][effect_impl.cpp:22746]: [2200.1.21] Log effect, file: events/assign.txt line: 141. SHLAB L 11 warning link
+[06:58:27][effect_impl.cpp:22746]: [2200.1.21] Log effect, file: events/assign.txt line: 142. SHLAB L 11 clean
+[06:58:27][effect_impl.cpp:22746]: [2200.1.21] Log effect, file: events/assign.txt line: 149. SHLAB L 11 peer speaker
+[06:58:27][effect_impl.cpp:22746]: [2200.1.21] Log effect, file: events/assign.txt line: 150. SHLAB L 11 can reach
+[06:58:27][effect_impl.cpp:22746]: [2200.1.21] Log effect, file: events/assign.txt line: 158. SHLAB L 11 host AI
+[06:58:27][effect_impl.cpp:22746]: [2200.1.21] Log effect, file: events/assign.txt line: 159. SHLAB L 11 peer AI
+[06:58:27][effect_impl.cpp:22746]: [2200.1.21] Log effect, file: events/assign.txt line: 160. SHLAB L 11 end
+[06:58:30][effect_impl.cpp:22746]: [2200.2.4] Log effect, file: events/assign.txt line: 133. SHLAB L 31 begin
+[06:58:30][effect_impl.cpp:22746]: [2200.2.4] Log effect, file: events/assign.txt line: 134. SHLAB L 31 closes
+[06:58:30][effect_impl.cpp:22746]: [2200.2.4] Log effect, file: events/assign.txt line: 135. SHLAB L 31 peer closes
+[06:58:30][effect_impl.cpp:22746]: [2200.2.4] Log effect, file: events/assign.txt line: 136. SHLAB L 31 control
+[06:58:30][effect_impl.cpp:22746]: [2200.2.4] Log effect, file: events/assign.txt line: 137. SHLAB L 31 peer control
+[06:58:30][effect_impl.cpp:22746]: [2200.2.4] Log effect, file: events/assign.txt line: 140. SHLAB L 31 adjacent
+[06:58:30][effect_impl.cpp:22746]: [2200.2.4] Log effect, file: events/assign.txt line: 141. SHLAB L 31 warning link
+[06:58:30][effect_impl.cpp:22746]: [2200.2.4] Log effect, file: events/assign.txt line: 142. SHLAB L 31 clean
+[06:58:30][effect_impl.cpp:22746]: [2200.2.4] Log effect, file: events/assign.txt line: 148. SHLAB L 31 speaker
+[06:58:30][effect_impl.cpp:22746]: [2200.2.4] Log effect, file: events/assign.txt line: 149. SHLAB L 31 peer speaker
+[06:58:30][effect_impl.cpp:22746]: [2200.2.4] Log effect, file: events/assign.txt line: 150. SHLAB L 31 can reach
+[06:58:30][effect_impl.cpp:22746]: [2200.2.4] Log effect, file: events/assign.txt line: 158. SHLAB L 31 host AI
+[06:58:30][effect_impl.cpp:22746]: [2200.2.4] Log effect, file: events/assign.txt line: 159. SHLAB L 31 peer AI
+[06:58:30][effect_impl.cpp:22746]: [2200.2.4] Log effect, file: events/assign.txt line: 160. SHLAB L 31 end
+[06:58:30][effect_impl.cpp:22746]: [2200.2.4] Log effect, file: events/assign.txt line: 133. SHLAB L 21 begin
+[06:58:30][effect_impl.cpp:22746]: [2200.2.4] Log effect, file: events/assign.txt line: 134. SHLAB L 21 closes
+[06:58:30][effect_impl.cpp:22746]: [2200.2.4] Log effect, file: events/assign.txt line: 135. SHLAB L 21 peer closes
+[06:58:30][effect_impl.cpp:22746]: [2200.2.4] Log effect, file: events/assign.txt line: 136. SHLAB L 21 control
+[06:58:30][effect_impl.cpp:22746]: [2200.2.4] Log effect, file: events/assign.txt line: 137. SHLAB L 21 peer control
+[06:58:30][effect_impl.cpp:22746]: [2200.2.4] Log effect, file: events/assign.txt line: 140. SHLAB L 21 adjacent
+[06:58:30][effect_impl.cpp:22746]: [2200.2.4] Log effect, file: events/assign.txt line: 141. SHLAB L 21 warning link
+[06:58:30][effect_impl.cpp:22746]: [2200.2.4] Log effect, file: events/assign.txt line: 142. SHLAB L 21 clean
+[06:58:30][effect_impl.cpp:22746]: [2200.2.4] Log effect, file: events/assign.txt line: 148. SHLAB L 21 speaker
+[06:58:30][effect_impl.cpp:22746]: [2200.2.4] Log effect, file: events/assign.txt line: 149. SHLAB L 21 peer speaker
+[06:58:30][effect_impl.cpp:22746]: [2200.2.4] Log effect, file: events/assign.txt line: 150. SHLAB L 21 can reach
+[06:58:30][effect_impl.cpp:22746]: [2200.2.4] Log effect, file: events/assign.txt line: 158. SHLAB L 21 host AI
+[06:58:30][effect_impl.cpp:22746]: [2200.2.4] Log effect, file: events/assign.txt line: 159. SHLAB L 21 peer AI
+[06:58:30][effect_impl.cpp:22746]: [2200.2.4] Log effect, file: events/assign.txt line: 160. SHLAB L 21 end
+[06:58:30][effect_impl.cpp:22746]: [2200.2.4] Log effect, file: events/assign.txt line: 133. SHLAB L 11 begin
+[06:58:30][effect_impl.cpp:22746]: [2200.2.4] Log effect, file: events/assign.txt line: 134. SHLAB L 11 closes
+[06:58:30][effect_impl.cpp:22746]: [2200.2.4] Log effect, file: events/assign.txt line: 135. SHLAB L 11 peer closes
+[06:58:30][effect_impl.cpp:22746]: [2200.2.4] Log effect, file: events/assign.txt line: 136. SHLAB L 11 control
+[06:58:30][effect_impl.cpp:22746]: [2200.2.4] Log effect, file: events/assign.txt line: 137. SHLAB L 11 peer control
+[06:58:30][effect_impl.cpp:22746]: [2200.2.4] Log effect, file: events/assign.txt line: 140. SHLAB L 11 adjacent
+[06:58:30][effect_impl.cpp:22746]: [2200.2.4] Log effect, file: events/assign.txt line: 141. SHLAB L 11 warning link
+[06:58:30][effect_impl.cpp:22746]: [2200.2.4] Log effect, file: events/assign.txt line: 142. SHLAB L 11 clean
+[06:58:30][effect_impl.cpp:22746]: [2200.2.4] Log effect, file: events/assign.txt line: 149. SHLAB L 11 peer speaker
+[06:58:30][effect_impl.cpp:22746]: [2200.2.4] Log effect, file: events/assign.txt line: 150. SHLAB L 11 can reach
+[06:58:30][effect_impl.cpp:22746]: [2200.2.4] Log effect, file: events/assign.txt line: 158. SHLAB L 11 host AI
+[06:58:30][effect_impl.cpp:22746]: [2200.2.4] Log effect, file: events/assign.txt line: 159. SHLAB L 11 peer AI
+[06:58:30][effect_impl.cpp:22746]: [2200.2.4] Log effect, file: events/assign.txt line: 160. SHLAB L 11 end
+[06:58:34][effect_impl.cpp:22746]: [2200.2.16] Log effect, file: events/assign.txt line: 133. SHLAB L 31 begin
+[06:58:34][effect_impl.cpp:22746]: [2200.2.16] Log effect, file: events/assign.txt line: 134. SHLAB L 31 closes
+[06:58:34][effect_impl.cpp:22746]: [2200.2.16] Log effect, file: events/assign.txt line: 135. SHLAB L 31 peer closes
+[06:58:34][effect_impl.cpp:22746]: [2200.2.16] Log effect, file: events/assign.txt line: 136. SHLAB L 31 control
+[06:58:34][effect_impl.cpp:22746]: [2200.2.16] Log effect, file: events/assign.txt line: 137. SHLAB L 31 peer control
+[06:58:34][effect_impl.cpp:22746]: [2200.2.16] Log effect, file: events/assign.txt line: 140. SHLAB L 31 adjacent
+[06:58:34][effect_impl.cpp:22746]: [2200.2.16] Log effect, file: events/assign.txt line: 141. SHLAB L 31 warning link
+[06:58:34][effect_impl.cpp:22746]: [2200.2.16] Log effect, file: events/assign.txt line: 142. SHLAB L 31 clean
+[06:58:34][effect_impl.cpp:22746]: [2200.2.16] Log effect, file: events/assign.txt line: 148. SHLAB L 31 speaker
+[06:58:34][effect_impl.cpp:22746]: [2200.2.16] Log effect, file: events/assign.txt line: 149. SHLAB L 31 peer speaker
+[06:58:34][effect_impl.cpp:22746]: [2200.2.16] Log effect, file: events/assign.txt line: 150. SHLAB L 31 can reach
+[06:58:34][effect_impl.cpp:22746]: [2200.2.16] Log effect, file: events/assign.txt line: 158. SHLAB L 31 host AI
+[06:58:34][effect_impl.cpp:22746]: [2200.2.16] Log effect, file: events/assign.txt line: 159. SHLAB L 31 peer AI
+[06:58:34][effect_impl.cpp:22746]: [2200.2.16] Log effect, file: events/assign.txt line: 160. SHLAB L 31 end
+[06:58:34][effect_impl.cpp:22746]: [2200.2.16] Log effect, file: events/assign.txt line: 133. SHLAB L 21 begin
+[06:58:34][effect_impl.cpp:22746]: [2200.2.16] Log effect, file: events/assign.txt line: 134. SHLAB L 21 closes
+[06:58:34][effect_impl.cpp:22746]: [2200.2.16] Log effect, file: events/assign.txt line: 135. SHLAB L 21 peer closes
+[06:58:34][effect_impl.cpp:22746]: [2200.2.16] Log effect, file: events/assign.txt line: 136. SHLAB L 21 control
+[06:58:34][effect_impl.cpp:22746]: [2200.2.16] Log effect, file: events/assign.txt line: 137. SHLAB L 21 peer control
+[06:58:34][effect_impl.cpp:22746]: [2200.2.16] Log effect, file: events/assign.txt line: 140. SHLAB L 21 adjacent
+[06:58:34][effect_impl.cpp:22746]: [2200.2.16] Log effect, file: events/assign.txt line: 141. SHLAB L 21 warning link
+[06:58:34][effect_impl.cpp:22746]: [2200.2.16] Log effect, file: events/assign.txt line: 142. SHLAB L 21 clean
+[06:58:34][effect_impl.cpp:22746]: [2200.2.16] Log effect, file: events/assign.txt line: 148. SHLAB L 21 speaker
+[06:58:34][effect_impl.cpp:22746]: [2200.2.16] Log effect, file: events/assign.txt line: 149. SHLAB L 21 peer speaker
+[06:58:34][effect_impl.cpp:22746]: [2200.2.16] Log effect, file: events/assign.txt line: 150. SHLAB L 21 can reach
+[06:58:34][effect_impl.cpp:22746]: [2200.2.16] Log effect, file: events/assign.txt line: 158. SHLAB L 21 host AI
+[06:58:34][effect_impl.cpp:22746]: [2200.2.16] Log effect, file: events/assign.txt line: 159. SHLAB L 21 peer AI
+[06:58:34][effect_impl.cpp:22746]: [2200.2.16] Log effect, file: events/assign.txt line: 160. SHLAB L 21 end
+[06:58:34][effect_impl.cpp:22746]: [2200.2.16] Log effect, file: events/assign.txt line: 133. SHLAB L 11 begin
+[06:58:34][effect_impl.cpp:22746]: [2200.2.16] Log effect, file: events/assign.txt line: 134. SHLAB L 11 closes
+[06:58:34][effect_impl.cpp:22746]: [2200.2.16] Log effect, file: events/assign.txt line: 135. SHLAB L 11 peer closes
+[06:58:34][effect_impl.cpp:22746]: [2200.2.16] Log effect, file: events/assign.txt line: 136. SHLAB L 11 control
+[06:58:34][effect_impl.cpp:22746]: [2200.2.16] Log effect, file: events/assign.txt line: 137. SHLAB L 11 peer control
+[06:58:34][effect_impl.cpp:22746]: [2200.2.16] Log effect, file: events/assign.txt line: 140. SHLAB L 11 adjacent
+[06:58:34][effect_impl.cpp:22746]: [2200.2.16] Log effect, file: events/assign.txt line: 141. SHLAB L 11 warning link
+[06:58:34][effect_impl.cpp:22746]: [2200.2.16] Log effect, file: events/assign.txt line: 142. SHLAB L 11 clean
+[06:58:34][effect_impl.cpp:22746]: [2200.2.16] Log effect, file: events/assign.txt line: 149. SHLAB L 11 peer speaker
+[06:58:34][effect_impl.cpp:22746]: [2200.2.16] Log effect, file: events/assign.txt line: 150. SHLAB L 11 can reach
+[06:58:34][effect_impl.cpp:22746]: [2200.2.16] Log effect, file: events/assign.txt line: 158. SHLAB L 11 host AI
+[06:58:34][effect_impl.cpp:22746]: [2200.2.16] Log effect, file: events/assign.txt line: 159. SHLAB L 11 peer AI
+[06:58:34][effect_impl.cpp:22746]: [2200.2.16] Log effect, file: events/assign.txt line: 160. SHLAB L 11 end
+[06:58:34][effect_impl.cpp:22746]: [2200.2.17] Log effect, file: events/assign.txt line: 172. SHLAB L 31 interface
+[06:58:34][effect_impl.cpp:22746]: [2200.2.17] Log effect, file: events/assign.txt line: 172. SHLAB L 21 interface
+[06:58:34][effect_impl.cpp:22746]: [2200.2.17] Log effect, file: events/assign.txt line: 172. SHLAB L 11 interface
+[06:58:34][effect_impl.cpp:22746]: [2200.2.18] Log effect, file: events/assign.txt line: 133. SHLAB L 31 begin
+[06:58:34][effect_impl.cpp:22746]: [2200.2.18] Log effect, file: events/assign.txt line: 135. SHLAB L 31 peer closes
+[06:58:34][effect_impl.cpp:22746]: [2200.2.18] Log effect, file: events/assign.txt line: 136. SHLAB L 31 control
+[06:58:34][effect_impl.cpp:22746]: [2200.2.18] Log effect, file: events/assign.txt line: 137. SHLAB L 31 peer control
+[06:58:34][effect_impl.cpp:22746]: [2200.2.18] Log effect, file: events/assign.txt line: 138. SHLAB L 31 entry
+[06:58:34][effect_impl.cpp:22746]: [2200.2.18] Log effect, file: events/assign.txt line: 140. SHLAB L 31 adjacent
+[06:58:34][effect_impl.cpp:22746]: [2200.2.18] Log effect, file: events/assign.txt line: 141. SHLAB L 31 warning link
+[06:58:34][effect_impl.cpp:22746]: [2200.2.18] Log effect, file: events/assign.txt line: 142. SHLAB L 31 clean
+[06:58:34][effect_impl.cpp:22746]: [2200.2.18] Log effect, file: events/assign.txt line: 148. SHLAB L 31 speaker
+[06:58:34][effect_impl.cpp:22746]: [2200.2.18] Log effect, file: events/assign.txt line: 149. SHLAB L 31 peer speaker
+[06:58:34][effect_impl.cpp:22746]: [2200.2.18] Log effect, file: events/assign.txt line: 150. SHLAB L 31 can reach
+[06:58:34][effect_impl.cpp:22746]: [2200.2.18] Log effect, file: events/assign.txt line: 158. SHLAB L 31 host AI
+[06:58:34][effect_impl.cpp:22746]: [2200.2.18] Log effect, file: events/assign.txt line: 159. SHLAB L 31 peer AI
+[06:58:34][effect_impl.cpp:22746]: [2200.2.18] Log effect, file: events/assign.txt line: 160. SHLAB L 31 end
+[06:58:34][effect_impl.cpp:22746]: [2200.2.18] Log effect, file: events/assign.txt line: 133. SHLAB L 21 begin
+[06:58:34][effect_impl.cpp:22746]: [2200.2.18] Log effect, file: events/assign.txt line: 135. SHLAB L 21 peer closes
+[06:58:34][effect_impl.cpp:22746]: [2200.2.18] Log effect, file: events/assign.txt line: 136. SHLAB L 21 control
+[06:58:34][effect_impl.cpp:22746]: [2200.2.18] Log effect, file: events/assign.txt line: 137. SHLAB L 21 peer control
+[06:58:34][effect_impl.cpp:22746]: [2200.2.18] Log effect, file: events/assign.txt line: 138. SHLAB L 21 entry
+[06:58:34][effect_impl.cpp:22746]: [2200.2.18] Log effect, file: events/assign.txt line: 140. SHLAB L 21 adjacent
+[06:58:34][effect_impl.cpp:22746]: [2200.2.18] Log effect, file: events/assign.txt line: 141. SHLAB L 21 warning link
+[06:58:34][effect_impl.cpp:22746]: [2200.2.18] Log effect, file: events/assign.txt line: 142. SHLAB L 21 clean
+[06:58:34][effect_impl.cpp:22746]: [2200.2.18] Log effect, file: events/assign.txt line: 148. SHLAB L 21 speaker
+[06:58:34][effect_impl.cpp:22746]: [2200.2.18] Log effect, file: events/assign.txt line: 149. SHLAB L 21 peer speaker
+[06:58:34][effect_impl.cpp:22746]: [2200.2.18] Log effect, file: events/assign.txt line: 150. SHLAB L 21 can reach
+[06:58:34][effect_impl.cpp:22746]: [2200.2.18] Log effect, file: events/assign.txt line: 158. SHLAB L 21 host AI
+[06:58:34][effect_impl.cpp:22746]: [2200.2.18] Log effect, file: events/assign.txt line: 159. SHLAB L 21 peer AI
+[06:58:34][effect_impl.cpp:22746]: [2200.2.18] Log effect, file: events/assign.txt line: 160. SHLAB L 21 end
+[06:58:34][effect_impl.cpp:22746]: [2200.2.18] Log effect, file: events/assign.txt line: 133. SHLAB L 11 begin
+[06:58:34][effect_impl.cpp:22746]: [2200.2.18] Log effect, file: events/assign.txt line: 135. SHLAB L 11 peer closes
+[06:58:34][effect_impl.cpp:22746]: [2200.2.18] Log effect, file: events/assign.txt line: 136. SHLAB L 11 control
+[06:58:34][effect_impl.cpp:22746]: [2200.2.18] Log effect, file: events/assign.txt line: 137. SHLAB L 11 peer control
+[06:58:34][effect_impl.cpp:22746]: [2200.2.18] Log effect, file: events/assign.txt line: 138. SHLAB L 11 entry
+[06:58:34][effect_impl.cpp:22746]: [2200.2.18] Log effect, file: events/assign.txt line: 140. SHLAB L 11 adjacent
+[06:58:34][effect_impl.cpp:22746]: [2200.2.18] Log effect, file: events/assign.txt line: 141. SHLAB L 11 warning link
+[06:58:34][effect_impl.cpp:22746]: [2200.2.18] Log effect, file: events/assign.txt line: 142. SHLAB L 11 clean
+[06:58:34][effect_impl.cpp:22746]: [2200.2.18] Log effect, file: events/assign.txt line: 149. SHLAB L 11 peer speaker
+[06:58:34][effect_impl.cpp:22746]: [2200.2.18] Log effect, file: events/assign.txt line: 150. SHLAB L 11 can reach
+[06:58:34][effect_impl.cpp:22746]: [2200.2.18] Log effect, file: events/assign.txt line: 158. SHLAB L 11 host AI
+[06:58:34][effect_impl.cpp:22746]: [2200.2.18] Log effect, file: events/assign.txt line: 159. SHLAB L 11 peer AI
+[06:58:34][effect_impl.cpp:22746]: [2200.2.18] Log effect, file: events/assign.txt line: 160. SHLAB L 11 end
+[06:58:39][effect_impl.cpp:22746]: [2200.3.4] Log effect, file: events/assign.txt line: 133. SHLAB L 31 begin
+[06:58:39][effect_impl.cpp:22746]: [2200.3.4] Log effect, file: events/assign.txt line: 134. SHLAB L 31 closes
+[06:58:39][effect_impl.cpp:22746]: [2200.3.4] Log effect, file: events/assign.txt line: 135. SHLAB L 31 peer closes
+[06:58:39][effect_impl.cpp:22746]: [2200.3.4] Log effect, file: events/assign.txt line: 136. SHLAB L 31 control
+[06:58:39][effect_impl.cpp:22746]: [2200.3.4] Log effect, file: events/assign.txt line: 137. SHLAB L 31 peer control
+[06:58:39][effect_impl.cpp:22746]: [2200.3.4] Log effect, file: events/assign.txt line: 140. SHLAB L 31 adjacent
+[06:58:39][effect_impl.cpp:22746]: [2200.3.4] Log effect, file: events/assign.txt line: 141. SHLAB L 31 warning link
+[06:58:39][effect_impl.cpp:22746]: [2200.3.4] Log effect, file: events/assign.txt line: 142. SHLAB L 31 clean
+[06:58:39][effect_impl.cpp:22746]: [2200.3.4] Log effect, file: events/assign.txt line: 148. SHLAB L 31 speaker
+[06:58:39][effect_impl.cpp:22746]: [2200.3.4] Log effect, file: events/assign.txt line: 149. SHLAB L 31 peer speaker
+[06:58:39][effect_impl.cpp:22746]: [2200.3.4] Log effect, file: events/assign.txt line: 150. SHLAB L 31 can reach
+[06:58:39][effect_impl.cpp:22746]: [2200.3.4] Log effect, file: events/assign.txt line: 158. SHLAB L 31 host AI
+[06:58:39][effect_impl.cpp:22746]: [2200.3.4] Log effect, file: events/assign.txt line: 159. SHLAB L 31 peer AI
+[06:58:39][effect_impl.cpp:22746]: [2200.3.4] Log effect, file: events/assign.txt line: 160. SHLAB L 31 end
+[06:58:39][effect_impl.cpp:22746]: [2200.3.4] Log effect, file: events/assign.txt line: 133. SHLAB L 21 begin
+[06:58:39][effect_impl.cpp:22746]: [2200.3.4] Log effect, file: events/assign.txt line: 135. SHLAB L 21 peer closes
+[06:58:39][effect_impl.cpp:22746]: [2200.3.4] Log effect, file: events/assign.txt line: 136. SHLAB L 21 control
+[06:58:39][effect_impl.cpp:22746]: [2200.3.4] Log effect, file: events/assign.txt line: 137. SHLAB L 21 peer control
+[06:58:39][effect_impl.cpp:22746]: [2200.3.4] Log effect, file: events/assign.txt line: 138. SHLAB L 21 entry
+[06:58:39][effect_impl.cpp:22746]: [2200.3.4] Log effect, file: events/assign.txt line: 140. SHLAB L 21 adjacent
+[06:58:39][effect_impl.cpp:22746]: [2200.3.4] Log effect, file: events/assign.txt line: 141. SHLAB L 21 warning link
+[06:58:39][effect_impl.cpp:22746]: [2200.3.4] Log effect, file: events/assign.txt line: 142. SHLAB L 21 clean
+[06:58:39][effect_impl.cpp:22746]: [2200.3.4] Log effect, file: events/assign.txt line: 148. SHLAB L 21 speaker
+[06:58:39][effect_impl.cpp:22746]: [2200.3.4] Log effect, file: events/assign.txt line: 149. SHLAB L 21 peer speaker
+[06:58:39][effect_impl.cpp:22746]: [2200.3.4] Log effect, file: events/assign.txt line: 150. SHLAB L 21 can reach
+[06:58:39][effect_impl.cpp:22746]: [2200.3.4] Log effect, file: events/assign.txt line: 158. SHLAB L 21 host AI
+[06:58:39][effect_impl.cpp:22746]: [2200.3.4] Log effect, file: events/assign.txt line: 159. SHLAB L 21 peer AI
+[06:58:39][effect_impl.cpp:22746]: [2200.3.4] Log effect, file: events/assign.txt line: 160. SHLAB L 21 end
+[06:58:39][effect_impl.cpp:22746]: [2200.3.4] Log effect, file: events/assign.txt line: 133. SHLAB L 11 begin
+[06:58:39][effect_impl.cpp:22746]: [2200.3.4] Log effect, file: events/assign.txt line: 135. SHLAB L 11 peer closes
+[06:58:39][effect_impl.cpp:22746]: [2200.3.4] Log effect, file: events/assign.txt line: 136. SHLAB L 11 control
+[06:58:39][effect_impl.cpp:22746]: [2200.3.4] Log effect, file: events/assign.txt line: 137. SHLAB L 11 peer control
+[06:58:39][effect_impl.cpp:22746]: [2200.3.4] Log effect, file: events/assign.txt line: 138. SHLAB L 11 entry
+[06:58:39][effect_impl.cpp:22746]: [2200.3.4] Log effect, file: events/assign.txt line: 140. SHLAB L 11 adjacent
+[06:58:39][effect_impl.cpp:22746]: [2200.3.4] Log effect, file: events/assign.txt line: 141. SHLAB L 11 warning link
+[06:58:39][effect_impl.cpp:22746]: [2200.3.4] Log effect, file: events/assign.txt line: 142. SHLAB L 11 clean
+[06:58:39][effect_impl.cpp:22746]: [2200.3.4] Log effect, file: events/assign.txt line: 149. SHLAB L 11 peer speaker
+[06:58:39][effect_impl.cpp:22746]: [2200.3.4] Log effect, file: events/assign.txt line: 150. SHLAB L 11 can reach
+[06:58:39][effect_impl.cpp:22746]: [2200.3.4] Log effect, file: events/assign.txt line: 158. SHLAB L 11 host AI
+[06:58:39][effect_impl.cpp:22746]: [2200.3.4] Log effect, file: events/assign.txt line: 159. SHLAB L 11 peer AI
+[06:58:39][effect_impl.cpp:22746]: [2200.3.4] Log effect, file: events/assign.txt line: 160. SHLAB L 11 end
+[06:58:45][effect_impl.cpp:22746]: [2200.3.24] Log effect, file: events/assign.txt line: 133. SHLAB L 31 begin
+[06:58:45][effect_impl.cpp:22746]: [2200.3.24] Log effect, file: events/assign.txt line: 134. SHLAB L 31 closes
+[06:58:45][effect_impl.cpp:22746]: [2200.3.24] Log effect, file: events/assign.txt line: 135. SHLAB L 31 peer closes
+[06:58:45][effect_impl.cpp:22746]: [2200.3.24] Log effect, file: events/assign.txt line: 136. SHLAB L 31 control
+[06:58:45][effect_impl.cpp:22746]: [2200.3.24] Log effect, file: events/assign.txt line: 137. SHLAB L 31 peer control
+[06:58:45][effect_impl.cpp:22746]: [2200.3.24] Log effect, file: events/assign.txt line: 140. SHLAB L 31 adjacent
+[06:58:45][effect_impl.cpp:22746]: [2200.3.24] Log effect, file: events/assign.txt line: 141. SHLAB L 31 warning link
+[06:58:45][effect_impl.cpp:22746]: [2200.3.24] Log effect, file: events/assign.txt line: 142. SHLAB L 31 clean
+[06:58:45][effect_impl.cpp:22746]: [2200.3.24] Log effect, file: events/assign.txt line: 148. SHLAB L 31 speaker
+[06:58:45][effect_impl.cpp:22746]: [2200.3.24] Log effect, file: events/assign.txt line: 149. SHLAB L 31 peer speaker
+[06:58:45][effect_impl.cpp:22746]: [2200.3.24] Log effect, file: events/assign.txt line: 150. SHLAB L 31 can reach
+[06:58:45][effect_impl.cpp:22746]: [2200.3.24] Log effect, file: events/assign.txt line: 158. SHLAB L 31 host AI
+[06:58:45][effect_impl.cpp:22746]: [2200.3.24] Log effect, file: events/assign.txt line: 159. SHLAB L 31 peer AI
+[06:58:45][effect_impl.cpp:22746]: [2200.3.24] Log effect, file: events/assign.txt line: 160. SHLAB L 31 end
+[06:58:45][effect_impl.cpp:22746]: [2200.3.24] Log effect, file: events/assign.txt line: 133. SHLAB L 21 begin
+[06:58:45][effect_impl.cpp:22746]: [2200.3.24] Log effect, file: events/assign.txt line: 136. SHLAB L 21 control
+[06:58:45][effect_impl.cpp:22746]: [2200.3.24] Log effect, file: events/assign.txt line: 137. SHLAB L 21 peer control
+[06:58:45][effect_impl.cpp:22746]: [2200.3.24] Log effect, file: events/assign.txt line: 138. SHLAB L 21 entry
+[06:58:45][effect_impl.cpp:22746]: [2200.3.24] Log effect, file: events/assign.txt line: 139. SHLAB L 21 return
+[06:58:45][effect_impl.cpp:22746]: [2200.3.24] Log effect, file: events/assign.txt line: 140. SHLAB L 21 adjacent
+[06:58:45][effect_impl.cpp:22746]: [2200.3.24] Log effect, file: events/assign.txt line: 141. SHLAB L 21 warning link
+[06:58:45][effect_impl.cpp:22746]: [2200.3.24] Log effect, file: events/assign.txt line: 142. SHLAB L 21 clean
+[06:58:45][effect_impl.cpp:22746]: [2200.3.24] Log effect, file: events/assign.txt line: 148. SHLAB L 21 speaker
+[06:58:45][effect_impl.cpp:22746]: [2200.3.24] Log effect, file: events/assign.txt line: 149. SHLAB L 21 peer speaker
+[06:58:45][effect_impl.cpp:22746]: [2200.3.24] Log effect, file: events/assign.txt line: 150. SHLAB L 21 can reach
+[06:58:45][effect_impl.cpp:22746]: [2200.3.24] Log effect, file: events/assign.txt line: 158. SHLAB L 21 host AI
+[06:58:45][effect_impl.cpp:22746]: [2200.3.24] Log effect, file: events/assign.txt line: 159. SHLAB L 21 peer AI
+[06:58:45][effect_impl.cpp:22746]: [2200.3.24] Log effect, file: events/assign.txt line: 160. SHLAB L 21 end
+[06:58:45][effect_impl.cpp:22746]: [2200.3.24] Log effect, file: events/assign.txt line: 133. SHLAB L 11 begin
+[06:58:45][effect_impl.cpp:22746]: [2200.3.24] Log effect, file: events/assign.txt line: 134. SHLAB L 11 closes
+[06:58:45][effect_impl.cpp:22746]: [2200.3.24] Log effect, file: events/assign.txt line: 136. SHLAB L 11 control
+[06:58:45][effect_impl.cpp:22746]: [2200.3.24] Log effect, file: events/assign.txt line: 137. SHLAB L 11 peer control
+[06:58:45][effect_impl.cpp:22746]: [2200.3.24] Log effect, file: events/assign.txt line: 139. SHLAB L 11 return
+[06:58:45][effect_impl.cpp:22746]: [2200.3.24] Log effect, file: events/assign.txt line: 140. SHLAB L 11 adjacent
+[06:58:45][effect_impl.cpp:22746]: [2200.3.24] Log effect, file: events/assign.txt line: 141. SHLAB L 11 warning link
+[06:58:45][effect_impl.cpp:22746]: [2200.3.24] Log effect, file: events/assign.txt line: 142. SHLAB L 11 clean
+[06:58:45][effect_impl.cpp:22746]: [2200.3.24] Log effect, file: events/assign.txt line: 149. SHLAB L 11 peer speaker
+[06:58:45][effect_impl.cpp:22746]: [2200.3.24] Log effect, file: events/assign.txt line: 150. SHLAB L 11 can reach
+[06:58:45][effect_impl.cpp:22746]: [2200.3.24] Log effect, file: events/assign.txt line: 158. SHLAB L 11 host AI
+[06:58:45][effect_impl.cpp:22746]: [2200.3.24] Log effect, file: events/assign.txt line: 159. SHLAB L 11 peer AI
+[06:58:45][effect_impl.cpp:22746]: [2200.3.24] Log effect, file: events/assign.txt line: 160. SHLAB L 11 end
+[06:58:53][effect_impl.cpp:22746]: [2200.4.23] Log effect, file: events/assign.txt line: 133. SHLAB L 31 begin
+[06:58:53][effect_impl.cpp:22746]: [2200.4.23] Log effect, file: events/assign.txt line: 134. SHLAB L 31 closes
+[06:58:53][effect_impl.cpp:22746]: [2200.4.23] Log effect, file: events/assign.txt line: 135. SHLAB L 31 peer closes
+[06:58:53][effect_impl.cpp:22746]: [2200.4.23] Log effect, file: events/assign.txt line: 136. SHLAB L 31 control
+[06:58:53][effect_impl.cpp:22746]: [2200.4.23] Log effect, file: events/assign.txt line: 137. SHLAB L 31 peer control
+[06:58:53][effect_impl.cpp:22746]: [2200.4.23] Log effect, file: events/assign.txt line: 140. SHLAB L 31 adjacent
+[06:58:53][effect_impl.cpp:22746]: [2200.4.23] Log effect, file: events/assign.txt line: 141. SHLAB L 31 warning link
+[06:58:53][effect_impl.cpp:22746]: [2200.4.23] Log effect, file: events/assign.txt line: 142. SHLAB L 31 clean
+[06:58:53][effect_impl.cpp:22746]: [2200.4.23] Log effect, file: events/assign.txt line: 148. SHLAB L 31 speaker
+[06:58:53][effect_impl.cpp:22746]: [2200.4.23] Log effect, file: events/assign.txt line: 149. SHLAB L 31 peer speaker
+[06:58:53][effect_impl.cpp:22746]: [2200.4.23] Log effect, file: events/assign.txt line: 150. SHLAB L 31 can reach
+[06:58:53][effect_impl.cpp:22746]: [2200.4.23] Log effect, file: events/assign.txt line: 158. SHLAB L 31 host AI
+[06:58:53][effect_impl.cpp:22746]: [2200.4.23] Log effect, file: events/assign.txt line: 159. SHLAB L 31 peer AI
+[06:58:53][effect_impl.cpp:22746]: [2200.4.23] Log effect, file: events/assign.txt line: 160. SHLAB L 31 end
+[06:58:53][effect_impl.cpp:22746]: [2200.4.23] Log effect, file: events/assign.txt line: 133. SHLAB L 21 begin
+[06:58:53][effect_impl.cpp:22746]: [2200.4.23] Log effect, file: events/assign.txt line: 136. SHLAB L 21 control
+[06:58:53][effect_impl.cpp:22746]: [2200.4.23] Log effect, file: events/assign.txt line: 137. SHLAB L 21 peer control
+[06:58:53][effect_impl.cpp:22746]: [2200.4.23] Log effect, file: events/assign.txt line: 138. SHLAB L 21 entry
+[06:58:53][effect_impl.cpp:22746]: [2200.4.23] Log effect, file: events/assign.txt line: 139. SHLAB L 21 return
+[06:58:53][effect_impl.cpp:22746]: [2200.4.23] Log effect, file: events/assign.txt line: 140. SHLAB L 21 adjacent
+[06:58:53][effect_impl.cpp:22746]: [2200.4.23] Log effect, file: events/assign.txt line: 141. SHLAB L 21 warning link
+[06:58:53][effect_impl.cpp:22746]: [2200.4.23] Log effect, file: events/assign.txt line: 142. SHLAB L 21 clean
+[06:58:53][effect_impl.cpp:22746]: [2200.4.23] Log effect, file: events/assign.txt line: 148. SHLAB L 21 speaker
+[06:58:53][effect_impl.cpp:22746]: [2200.4.23] Log effect, file: events/assign.txt line: 149. SHLAB L 21 peer speaker
+[06:58:53][effect_impl.cpp:22746]: [2200.4.23] Log effect, file: events/assign.txt line: 150. SHLAB L 21 can reach
+[06:58:53][effect_impl.cpp:22746]: [2200.4.23] Log effect, file: events/assign.txt line: 158. SHLAB L 21 host AI
+[06:58:53][effect_impl.cpp:22746]: [2200.4.23] Log effect, file: events/assign.txt line: 159. SHLAB L 21 peer AI
+[06:58:53][effect_impl.cpp:22746]: [2200.4.23] Log effect, file: events/assign.txt line: 160. SHLAB L 21 end
+[06:58:53][effect_impl.cpp:22746]: [2200.4.23] Log effect, file: events/assign.txt line: 133. SHLAB L 11 begin
+[06:58:53][effect_impl.cpp:22746]: [2200.4.23] Log effect, file: events/assign.txt line: 134. SHLAB L 11 closes
+[06:58:53][effect_impl.cpp:22746]: [2200.4.23] Log effect, file: events/assign.txt line: 136. SHLAB L 11 control
+[06:58:53][effect_impl.cpp:22746]: [2200.4.23] Log effect, file: events/assign.txt line: 137. SHLAB L 11 peer control
+[06:58:53][effect_impl.cpp:22746]: [2200.4.23] Log effect, file: events/assign.txt line: 139. SHLAB L 11 return
+[06:58:53][effect_impl.cpp:22746]: [2200.4.23] Log effect, file: events/assign.txt line: 140. SHLAB L 11 adjacent
+[06:58:53][effect_impl.cpp:22746]: [2200.4.23] Log effect, file: events/assign.txt line: 141. SHLAB L 11 warning link
+[06:58:53][effect_impl.cpp:22746]: [2200.4.23] Log effect, file: events/assign.txt line: 142. SHLAB L 11 clean
+[06:58:53][effect_impl.cpp:22746]: [2200.4.23] Log effect, file: events/assign.txt line: 149. SHLAB L 11 peer speaker
+[06:58:53][effect_impl.cpp:22746]: [2200.4.23] Log effect, file: events/assign.txt line: 150. SHLAB L 11 can reach
+[06:58:53][effect_impl.cpp:22746]: [2200.4.23] Log effect, file: events/assign.txt line: 158. SHLAB L 11 host AI
+[06:58:53][effect_impl.cpp:22746]: [2200.4.23] Log effect, file: events/assign.txt line: 159. SHLAB L 11 peer AI
+[06:58:53][effect_impl.cpp:22746]: [2200.4.23] Log effect, file: events/assign.txt line: 160. SHLAB L 11 end
+[06:59:06][effect_impl.cpp:22746]: [2200.6.8] Log effect, file: events/assign.txt line: 133. SHLAB L 31 begin
+[06:59:06][effect_impl.cpp:22746]: [2200.6.8] Log effect, file: events/assign.txt line: 134. SHLAB L 31 closes
+[06:59:06][effect_impl.cpp:22746]: [2200.6.8] Log effect, file: events/assign.txt line: 135. SHLAB L 31 peer closes
+[06:59:06][effect_impl.cpp:22746]: [2200.6.8] Log effect, file: events/assign.txt line: 136. SHLAB L 31 control
+[06:59:06][effect_impl.cpp:22746]: [2200.6.8] Log effect, file: events/assign.txt line: 137. SHLAB L 31 peer control
+[06:59:06][effect_impl.cpp:22746]: [2200.6.8] Log effect, file: events/assign.txt line: 140. SHLAB L 31 adjacent
+[06:59:06][effect_impl.cpp:22746]: [2200.6.8] Log effect, file: events/assign.txt line: 141. SHLAB L 31 warning link
+[06:59:06][effect_impl.cpp:22746]: [2200.6.8] Log effect, file: events/assign.txt line: 142. SHLAB L 31 clean
+[06:59:06][effect_impl.cpp:22746]: [2200.6.8] Log effect, file: events/assign.txt line: 148. SHLAB L 31 speaker
+[06:59:06][effect_impl.cpp:22746]: [2200.6.8] Log effect, file: events/assign.txt line: 149. SHLAB L 31 peer speaker
+[06:59:06][effect_impl.cpp:22746]: [2200.6.8] Log effect, file: events/assign.txt line: 150. SHLAB L 31 can reach
+[06:59:06][effect_impl.cpp:22746]: [2200.6.8] Log effect, file: events/assign.txt line: 158. SHLAB L 31 host AI
+[06:59:06][effect_impl.cpp:22746]: [2200.6.8] Log effect, file: events/assign.txt line: 159. SHLAB L 31 peer AI
+[06:59:06][effect_impl.cpp:22746]: [2200.6.8] Log effect, file: events/assign.txt line: 160. SHLAB L 31 end
+[06:59:06][effect_impl.cpp:22746]: [2200.6.8] Log effect, file: events/assign.txt line: 133. SHLAB L 21 begin
+[06:59:06][effect_impl.cpp:22746]: [2200.6.8] Log effect, file: events/assign.txt line: 136. SHLAB L 21 control
+[06:59:06][effect_impl.cpp:22746]: [2200.6.8] Log effect, file: events/assign.txt line: 137. SHLAB L 21 peer control
+[06:59:06][effect_impl.cpp:22746]: [2200.6.8] Log effect, file: events/assign.txt line: 138. SHLAB L 21 entry
+[06:59:06][effect_impl.cpp:22746]: [2200.6.8] Log effect, file: events/assign.txt line: 139. SHLAB L 21 return
+[06:59:06][effect_impl.cpp:22746]: [2200.6.8] Log effect, file: events/assign.txt line: 140. SHLAB L 21 adjacent
+[06:59:06][effect_impl.cpp:22746]: [2200.6.8] Log effect, file: events/assign.txt line: 141. SHLAB L 21 warning link
+[06:59:06][effect_impl.cpp:22746]: [2200.6.8] Log effect, file: events/assign.txt line: 142. SHLAB L 21 clean
+[06:59:06][effect_impl.cpp:22746]: [2200.6.8] Log effect, file: events/assign.txt line: 148. SHLAB L 21 speaker
+[06:59:06][effect_impl.cpp:22746]: [2200.6.8] Log effect, file: events/assign.txt line: 149. SHLAB L 21 peer speaker
+[06:59:06][effect_impl.cpp:22746]: [2200.6.8] Log effect, file: events/assign.txt line: 150. SHLAB L 21 can reach
+[06:59:06][effect_impl.cpp:22746]: [2200.6.8] Log effect, file: events/assign.txt line: 158. SHLAB L 21 host AI
+[06:59:06][effect_impl.cpp:22746]: [2200.6.8] Log effect, file: events/assign.txt line: 159. SHLAB L 21 peer AI
+[06:59:06][effect_impl.cpp:22746]: [2200.6.8] Log effect, file: events/assign.txt line: 160. SHLAB L 21 end
+[06:59:06][effect_impl.cpp:22746]: [2200.6.8] Log effect, file: events/assign.txt line: 133. SHLAB L 11 begin
+[06:59:06][effect_impl.cpp:22746]: [2200.6.8] Log effect, file: events/assign.txt line: 134. SHLAB L 11 closes
+[06:59:06][effect_impl.cpp:22746]: [2200.6.8] Log effect, file: events/assign.txt line: 136. SHLAB L 11 control
+[06:59:06][effect_impl.cpp:22746]: [2200.6.8] Log effect, file: events/assign.txt line: 137. SHLAB L 11 peer control
+[06:59:06][effect_impl.cpp:22746]: [2200.6.8] Log effect, file: events/assign.txt line: 139. SHLAB L 11 return
+[06:59:06][effect_impl.cpp:22746]: [2200.6.8] Log effect, file: events/assign.txt line: 140. SHLAB L 11 adjacent
+[06:59:06][effect_impl.cpp:22746]: [2200.6.8] Log effect, file: events/assign.txt line: 141. SHLAB L 11 warning link
+[06:59:06][effect_impl.cpp:22746]: [2200.6.8] Log effect, file: events/assign.txt line: 142. SHLAB L 11 clean
+[06:59:06][effect_impl.cpp:22746]: [2200.6.8] Log effect, file: events/assign.txt line: 149. SHLAB L 11 peer speaker
+[06:59:06][effect_impl.cpp:22746]: [2200.6.8] Log effect, file: events/assign.txt line: 150. SHLAB L 11 can reach
+[06:59:06][effect_impl.cpp:22746]: [2200.6.8] Log effect, file: events/assign.txt line: 158. SHLAB L 11 host AI
+[06:59:06][effect_impl.cpp:22746]: [2200.6.8] Log effect, file: events/assign.txt line: 159. SHLAB L 11 peer AI
+[06:59:06][effect_impl.cpp:22746]: [2200.6.8] Log effect, file: events/assign.txt line: 160. SHLAB L 11 end
+[06:59:10][effect_impl.cpp:22746]: [2200.6.16] Log effect, file:  line: 1. SHLIVE L1 player_out ai_in specials_out end

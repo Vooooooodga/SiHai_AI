@@ -1,0 +1,8 @@
+on_game_start_country = { events = { shlab.1 } }
+on_starbase_disabled = { events = { shlab.6 } }
+on_policy_changed = { events = { shlab.7 } }
+on_space_battle_won = { events = { shlab.11 } }
+on_space_battle_lost = { events = { shlab.12 } }
+on_fleet_exit_battle = { events = { shlab.13 } }
+on_ship_destroyed_victim = { events = { shlab.14 } }
+on_ship_destroyed_perp = { events = { shlab.15 } }

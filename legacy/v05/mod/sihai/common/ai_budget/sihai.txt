@@ -1,0 +1,19 @@
+# A relative weight in the trade envelope. Never a transfer or guaranteed purchase.
+sihai_buffer = {
+    resource = trade
+    type = expenditure
+    category = trade
+    potential = { sh_need = yes has_resource = { type = trade amount > 100 } }
+    weight = {
+        weight = 0.04
+        modifier = { factor = 2 has_country_flag = sh_acute }
+        modifier = { factor = 1.2 has_country_flag = sh_bridge }
+        modifier = { factor = 1.15 sh_late = yes has_country_flag = sh_alarm }
+        modifier = { factor = 1.15 is_xenophile = yes }
+        modifier = { factor = 0.85 is_xenophobe = yes }
+        modifier = { factor = 1.25 has_country_flag = sh_tight }
+        modifier = { factor = 0.90 has_country_flag = sh_spare }
+        modifier = { factor = 1.5 has_resource = { type = minerals amount < 100 } }
+        modifier = { factor = 1.2 is_at_war = yes }
+    }
+}

@@ -1,0 +1,3 @@
+{"id":"R1","shifts":[],"military":[150,210,330,390,450],"constructors":[270,533],"minus80":[474],"final":{"day":640,"stock":148.66377,"net":10.47074,"mil":0,"build":2,"science":1,"yard":1,"open":0}}
+{"id":"R2","shifts":[230],"military":[150,210],"constructors":[413,623],"minus80":[354,564],"final":{"day":640,"stock":131.57716,"net":12.21463,"mil":0,"build":2,"science":1,"yard":1,"open":0}}
+{"id":"R3","shifts":[],"military":[150,210],"constructors":[413],"minus80":[354,624],"final":{"day":640,"stock":107.16431,"net":10.47074,"mil":0,"build":1,"science":1,"yard":1,"open":0}}

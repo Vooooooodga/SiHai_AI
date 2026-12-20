@@ -1,0 +1,13 @@
+.DS_Store
+*.sav
+*.dylib
+*.zip
+*.exe
+*.dll
+*.so
+*.pyc
+__pycache__/
+/trials/
+/work/
+.env
+.env.*

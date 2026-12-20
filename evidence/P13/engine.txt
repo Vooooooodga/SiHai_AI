@@ -1,0 +1,5 @@
+[09:49:21][eventmanager.cpp:303]: >=== NAMESPACE > 'shlab' is set to #1100000
+[09:49:21][eventmanager.cpp:303]: >=== NAMESPACE > 'sihaiwater' is set to #10400000
+Workshop missing-file messages (IDs omitted) = 26
+Other nonempty lines = 1
+[09:49:47][effect_utils.cpp:99]: Unable to add trait for [reason] councilor_trait_not_allowed [at]  common/scripted_effects/marauder_scripted_effects.txt:1380 @ scripted effect make_khan_effect at file: events/assign.txt line: 19

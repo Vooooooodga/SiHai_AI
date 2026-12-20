@@ -1,0 +1,251 @@
+{
+  "passed": 37,
+  "sweep": 77265,
+  "checks": [
+    "idle envoy, information can change a choice",
+    "loss is prospective",
+    "recall only, never assign simultaneously",
+    "deadline respected",
+    "deadline equality",
+    "authority to withdraw",
+    "locked assignment outside model",
+    "cannot initiate forbidden mission",
+    "cooldown in progress",
+    "new evidence changes goal after cooldown",
+    "eligibility unknown",
+    "human has no state or advice",
+    "player empire under AI substitution bypassed",
+    "missing ownership bypassed",
+    "separate observers",
+    "not observed",
+    "alert changes belief",
+    "already actionable, no extra value",
+    "a reassuring report differs from no report",
+    "only half the excess remains",
+    "do not count a report again",
+    "older report discarded",
+    "no reporting does not mean safety",
+    "accept visible evidence between reviews",
+    "review not postponed by fresh data",
+    "do not rerun a frame",
+    "future information rejected",
+    "no benefit from uninformative data",
+    "no timely mission means keep free",
+    "switching on a tie suppressed",
+    "sunk expense has no effect",
+    "order of candidates does not affect outcome",
+    "inputs unchanged",
+    "unavailable envoy",
+    "withdraw if an operation has negative net value",
+    "uncertain delivery reduces value",
+    "one continuing memory, normalized free-envoy snapshots"
+  ],
+  "trajectories": [
+    {
+      "day": 0,
+      "p": 0.5,
+      "information": 6,
+      "goal": "spy_network/B"
+    },
+    {
+      "day": 30,
+      "p": 0.9,
+      "information": 0,
+      "goal": "improve_relations/C"
+    },
+    {
+      "day": 390,
+      "p": 0.7,
+      "information": 2.0000000000000036,
+      "goal": "improve_relations/C"
+    },
+    {
+      "day": 1110,
+      "p": 0.55,
+      "information": 5,
+      "goal": "spy_network/B"
+    }
+  ],
+  "scenarios": [
+    {
+      "label": "free",
+      "status": "ok",
+      "advice": {
+        "action": "assign",
+        "goal": "spy_network/B",
+        "score": 6,
+        "earliest": 1440
+      },
+      "rows": [
+        {
+          "id": "spy_network/B",
+          "active": false,
+          "feasible": true,
+          "p": 0.5,
+          "time": 90,
+          "value": 6,
+          "delivered": 1,
+          "score": 6,
+          "cost": 0,
+          "exitCost": 0
+        },
+        {
+          "id": "improve_relations/C",
+          "active": false,
+          "feasible": true,
+          "p": 0.5,
+          "time": 90,
+          "value": 4,
+          "delivered": 1,
+          "score": 4,
+          "cost": 0,
+          "exitCost": 0
+        }
+      ]
+    },
+    {
+      "label": "existing relationship",
+      "status": "ok",
+      "advice": {
+        "action": "keep",
+        "goal": "improve_relations/C",
+        "score": 4,
+        "earliest": 1440
+      },
+      "rows": [
+        {
+          "id": "spy_network/B",
+          "active": false,
+          "feasible": true,
+          "p": 0.5,
+          "time": 450,
+          "value": 6,
+          "delivered": 1,
+          "score": 3.5,
+          "cost": 0,
+          "exitCost": 2.5
+        },
+        {
+          "id": "improve_relations/C",
+          "active": true,
+          "feasible": true,
+          "p": 0.5,
+          "time": 90,
+          "value": 4,
+          "delivered": 1,
+          "score": 4,
+          "cost": 0,
+          "exitCost": 0
+        }
+      ]
+    },
+    {
+      "label": "no future loss",
+      "status": "ok",
+      "advice": {
+        "action": "recall",
+        "goal": "spy_network/B",
+        "score": 6,
+        "earliest": 1800
+      },
+      "rows": [
+        {
+          "id": "spy_network/B",
+          "active": false,
+          "feasible": true,
+          "p": 0.5,
+          "time": 450,
+          "value": 6,
+          "delivered": 1,
+          "score": 6,
+          "cost": 0,
+          "exitCost": 0
+        },
+        {
+          "id": "improve_relations/C",
+          "active": true,
+          "feasible": true,
+          "p": 0.5,
+          "time": 90,
+          "value": 4,
+          "delivered": 1,
+          "score": 4,
+          "cost": 0,
+          "exitCost": 0
+        }
+      ]
+    },
+    {
+      "label": "short window",
+      "status": "ok",
+      "advice": {
+        "action": "keep",
+        "goal": "improve_relations/C",
+        "score": 4,
+        "earliest": 1440
+      },
+      "rows": [
+        {
+          "id": "spy_network/B",
+          "feasible": false,
+          "reason": "too_late",
+          "time": 450
+        },
+        {
+          "id": "improve_relations/C",
+          "active": true,
+          "feasible": true,
+          "p": 0.5,
+          "time": 90,
+          "value": 4,
+          "delivered": 1,
+          "score": 4,
+          "cost": 0,
+          "exitCost": 0
+        }
+      ]
+    },
+    {
+      "label": "visible warning",
+      "status": "ok",
+      "advice": {
+        "action": "assign",
+        "goal": "improve_relations/C",
+        "score": 4,
+        "earliest": 1440
+      },
+      "rows": [
+        {
+          "id": "spy_network/B",
+          "active": false,
+          "feasible": true,
+          "p": 0.9,
+          "time": 90,
+          "value": 0,
+          "delivered": 1,
+          "score": 0,
+          "cost": 0,
+          "exitCost": 0
+        },
+        {
+          "id": "improve_relations/C",
+          "active": false,
+          "feasible": true,
+          "p": 0.5,
+          "time": 90,
+          "value": 4,
+          "delivered": 1,
+          "score": 4,
+          "cost": 0,
+          "exitCost": 0
+        }
+      ]
+    },
+    {
+      "label": "human",
+      "status": "excluded",
+      "advice": null,
+      "rows": []
+    }
+  ]
+}

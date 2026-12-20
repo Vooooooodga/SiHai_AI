@@ -1,0 +1,51 @@
+# A warning is an opportunity to think. Only the first sender can initiate this.
+sh_gate_invite = {
+    if = {
+        limit = { sh_gate_option = yes }
+        set_timed_country_flag = { flag = sh_gate_due days = 45 }
+        country_event = { id = sihaiwater.90 days = 36 scopes = { from = from } }
+        log = "SIHAI PASS proposed"
+    }
+}
+sh_gate_cancel = {
+    remove_country_flag = sh_gate_due
+    remove_country_flag = sh_gate_review
+    remove_country_flag = sh_gate_return
+    remove_country_flag = sh_gate_single
+}
+# The observer controls its own border only. Leave subsequent policy to vanilla.
+sh_grant_entry = {
+    set_timed_country_flag = { flag = sh_pace days = 90 }
+    set_timed_country_flag = { flag = sh_recent_gate@from days = 720 }
+    set_closed_borders = { who = from status = no }
+    if = {
+        limit = { NOT = { has_closed_borders = from } }
+        set_timed_country_flag = { flag = sh_gate_review days = 110 }
+        country_event = { id = sihaiwater.91 days = 30 scopes = { from = from } }
+        log = "SIHAI PASS opened"
+    }
+    else = { log = "SIHAI PASS unconfirmed" }
+}
+sh_gate_decide = {
+    set_timed_country_flag = { flag = sh_gate_rest days = 360 }
+    random_list = {
+        40 = {
+            modifier = { factor = 2 from = { NOT = { has_closed_borders = root } } }
+            modifier = { factor = 1.7 has_non_aggression_pact = from }
+            modifier = { factor = 1.4 has_country_flag = sh_helped@from }
+            modifier = { factor = 1.5 is_xenophile = yes }
+            modifier = { factor = 0.5 is_xenophobe = yes }
+            modifier = { factor = 1.25 is_megacorp = yes }
+            modifier = { factor = 1.2 is_democratic_authority = yes }
+            modifier = { factor = 0.75 is_imperial_authority = yes }
+            modifier = { factor = 0.65 sh_early = yes has_ai_expansion_plan = yes }
+            modifier = { factor = 1.3 sh_late = yes }
+            modifier = { factor = 1.6 sh_joint_alert = yes }
+            modifier = { factor = 0.35 is_difficulty > 3 has_country_flag = sh_unreturned@from }
+            modifier = { factor = 1.5 is_difficulty > 3 has_country_flag = sh_mutual@from }
+            modifier = { factor = 0.5 is_difficulty > 4 has_resource = { type = alloys amount < 100 } }
+            sh_grant_entry = yes
+        }
+        60 = { log = "SIHAI PASS hold" }
+    }
+}

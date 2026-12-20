@@ -1,0 +1,45 @@
+namespace = sihaiwater
+# A local attack signal, no assumptions about territorial reach, sponsor or fleet size.
+# ROOT attacked, FROM attacker. Attack and loss timers do not multiply each other.
+country_event = {
+    id = sihaiwater.32
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = {
+        sh_active = yes
+        exists = from
+        NOT = { is_same_value = from }
+    }
+    immediate = {
+        if = {
+            limit = { NOT = { has_communications = from } }
+            if = {
+                limit = { NOT = { has_country_flag = sh_alert_unknown } }
+                set_timed_country_flag = { flag = sh_alert_unknown days = 45 }
+            }
+        }
+        else_if = {
+            limit = { from = { is_crisis_faction = yes } }
+            if = {
+                limit = { NOR = { has_country_flag = sh_fire_crisis has_country_flag = sh_hit_crisis } }
+                set_timed_country_flag = { flag = sh_fire_crisis days = 120 }
+                sh_displace = yes
+                log = "SIHAI DIRECT CRISIS"
+            }
+        }
+        else_if = {
+            limit = { from = { sh_raider = yes } }
+            if = {
+                limit = { NOR = { has_country_flag = sh_fire_raid has_country_flag = sh_hit_raid } }
+                set_timed_country_flag = { flag = sh_fire_raid days = 60 }
+                sh_displace = yes
+                log = "SIHAI DIRECT INCURSION"
+            }
+        }
+        else_if = {
+            limit = { from = { sh_wild = yes } NOT = { has_country_flag = sh_hazard_contact } }
+            set_timed_country_flag = { flag = sh_hazard_contact days = 60 }
+            log = "SIHAI DIRECT HAZARD"
+        }
+    }
+}

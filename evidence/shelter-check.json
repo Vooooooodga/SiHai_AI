@@ -1,0 +1,1117 @@
+{
+  "spaceCases": 128,
+  "annualAlarms": 1,
+  "scope": "Static checks and parsed condition models. No movement of refugees, no inference of observed acceptance frequencies. Inbox checks hold all other locks open.",
+  "durations": {
+    "sh_sos_lock": 360,
+    "sh_sos_named@root.species": 55,
+    "sh_sos_live": 55,
+    "sh_sos_to@prev": 55,
+    "sh_pace": 90,
+    "sh_ward_lock": 3600,
+    "sh_ward_track": 265,
+    "sh_sos_echo": 22,
+    "sh_sos_orbit": 55,
+    "sh_sos_early": 16,
+    "sh_sos_attacker@from": 26,
+    "sh_inbox": 30,
+    "sh_ward_pending": 35,
+    "sh_ward_from@from": 35,
+    "sh_ward_first": 135,
+    "sh_ward_load": 720,
+    "sh_warned@from": 720,
+    "sh_extra": 150,
+    "sh_second_lock": 155,
+    "sh_second@from": 150,
+    "sh_first@from": 150,
+    "sh_notice": 150,
+    "sh_window": 360
+  },
+  "negatives": [
+    "noSpecies",
+    "unreported",
+    "alreadyFull",
+    "excluded",
+    "hive",
+    "robot",
+    "actor",
+    "multiplayer",
+    "invalid",
+    "retired",
+    "war",
+    "danger",
+    "hungry",
+    "low",
+    "broken",
+    "source",
+    "noContact",
+    "expired",
+    "wrong",
+    "government",
+    "closed",
+    "ineligible",
+    "policy",
+    "locked",
+    "disallowed",
+    "hostile",
+    "food",
+    "energy",
+    "goods",
+    "housing",
+    "jobs",
+    "stability",
+    "control",
+    "planet",
+    "settling",
+    "bombed",
+    "horizon",
+    "noHistory",
+    "sh_ward_lock",
+    "sh_reset",
+    "sh_screen",
+    "sh_defend",
+    "sh_edge_gap",
+    "sh_hit_unknown",
+    "sh_alert_unknown",
+    "sh_asking",
+    "sh_watch",
+    "sh_diplomatic_review",
+    "sh_due",
+    "sh_observing",
+    "sh_cg_cost",
+    "sh_loss",
+    "sh_many_fronts",
+    "negative_food",
+    "negative_consumer_goods",
+    "negative_energy"
+  ],
+  "orders": 122,
+  "admitted": 62,
+  "stress": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    true,
+    true,
+    true,
+    false,
+    false,
+    true,
+    true,
+    true,
+    false,
+    false,
+    true,
+    true,
+    true,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+  ],
+  "curves": [
+    {
+      "level": 0,
+      "stage": "sh_early",
+      "traits": [],
+      "ordinary": null,
+      "past": null
+    },
+    {
+      "level": 0,
+      "stage": "sh_early",
+      "traits": [
+        "is_authoritarian"
+      ],
+      "ordinary": null,
+      "past": null
+    },
+    {
+      "level": 0,
+      "stage": "sh_early",
+      "traits": [
+        "is_pacifist",
+        "is_democratic_authority"
+      ],
+      "ordinary": null,
+      "past": null
+    },
+    {
+      "level": 0,
+      "stage": "sh_early",
+      "traits": [
+        "is_egalitarian",
+        "is_xenophile"
+      ],
+      "ordinary": null,
+      "past": null
+    },
+    {
+      "level": 0,
+      "stage": "sh_early",
+      "traits": [
+        "is_xenophobe"
+      ],
+      "ordinary": null,
+      "past": null
+    },
+    {
+      "level": 0,
+      "stage": "sh_middle",
+      "traits": [],
+      "ordinary": null,
+      "past": null
+    },
+    {
+      "level": 0,
+      "stage": "sh_middle",
+      "traits": [
+        "is_authoritarian"
+      ],
+      "ordinary": null,
+      "past": null
+    },
+    {
+      "level": 0,
+      "stage": "sh_middle",
+      "traits": [
+        "is_pacifist",
+        "is_democratic_authority"
+      ],
+      "ordinary": null,
+      "past": null
+    },
+    {
+      "level": 0,
+      "stage": "sh_middle",
+      "traits": [
+        "is_egalitarian",
+        "is_xenophile"
+      ],
+      "ordinary": null,
+      "past": null
+    },
+    {
+      "level": 0,
+      "stage": "sh_middle",
+      "traits": [
+        "is_xenophobe"
+      ],
+      "ordinary": null,
+      "past": null
+    },
+    {
+      "level": 0,
+      "stage": "sh_late",
+      "traits": [],
+      "ordinary": null,
+      "past": null
+    },
+    {
+      "level": 0,
+      "stage": "sh_late",
+      "traits": [
+        "is_authoritarian"
+      ],
+      "ordinary": null,
+      "past": null
+    },
+    {
+      "level": 0,
+      "stage": "sh_late",
+      "traits": [
+        "is_pacifist",
+        "is_democratic_authority"
+      ],
+      "ordinary": null,
+      "past": null
+    },
+    {
+      "level": 0,
+      "stage": "sh_late",
+      "traits": [
+        "is_egalitarian",
+        "is_xenophile"
+      ],
+      "ordinary": null,
+      "past": null
+    },
+    {
+      "level": 0,
+      "stage": "sh_late",
+      "traits": [
+        "is_xenophobe"
+      ],
+      "ordinary": null,
+      "past": null
+    },
+    {
+      "level": 1,
+      "stage": "sh_early",
+      "traits": [],
+      "ordinary": null,
+      "past": null
+    },
+    {
+      "level": 1,
+      "stage": "sh_early",
+      "traits": [
+        "is_authoritarian"
+      ],
+      "ordinary": null,
+      "past": null
+    },
+    {
+      "level": 1,
+      "stage": "sh_early",
+      "traits": [
+        "is_pacifist",
+        "is_democratic_authority"
+      ],
+      "ordinary": null,
+      "past": null
+    },
+    {
+      "level": 1,
+      "stage": "sh_early",
+      "traits": [
+        "is_egalitarian",
+        "is_xenophile"
+      ],
+      "ordinary": null,
+      "past": null
+    },
+    {
+      "level": 1,
+      "stage": "sh_early",
+      "traits": [
+        "is_xenophobe"
+      ],
+      "ordinary": null,
+      "past": null
+    },
+    {
+      "level": 1,
+      "stage": "sh_middle",
+      "traits": [],
+      "ordinary": null,
+      "past": null
+    },
+    {
+      "level": 1,
+      "stage": "sh_middle",
+      "traits": [
+        "is_authoritarian"
+      ],
+      "ordinary": null,
+      "past": null
+    },
+    {
+      "level": 1,
+      "stage": "sh_middle",
+      "traits": [
+        "is_pacifist",
+        "is_democratic_authority"
+      ],
+      "ordinary": null,
+      "past": null
+    },
+    {
+      "level": 1,
+      "stage": "sh_middle",
+      "traits": [
+        "is_egalitarian",
+        "is_xenophile"
+      ],
+      "ordinary": null,
+      "past": null
+    },
+    {
+      "level": 1,
+      "stage": "sh_middle",
+      "traits": [
+        "is_xenophobe"
+      ],
+      "ordinary": null,
+      "past": null
+    },
+    {
+      "level": 1,
+      "stage": "sh_late",
+      "traits": [],
+      "ordinary": null,
+      "past": null
+    },
+    {
+      "level": 1,
+      "stage": "sh_late",
+      "traits": [
+        "is_authoritarian"
+      ],
+      "ordinary": null,
+      "past": null
+    },
+    {
+      "level": 1,
+      "stage": "sh_late",
+      "traits": [
+        "is_pacifist",
+        "is_democratic_authority"
+      ],
+      "ordinary": null,
+      "past": null
+    },
+    {
+      "level": 1,
+      "stage": "sh_late",
+      "traits": [
+        "is_egalitarian",
+        "is_xenophile"
+      ],
+      "ordinary": null,
+      "past": null
+    },
+    {
+      "level": 1,
+      "stage": "sh_late",
+      "traits": [
+        "is_xenophobe"
+      ],
+      "ordinary": null,
+      "past": null
+    },
+    {
+      "level": 2,
+      "stage": "sh_early",
+      "traits": [],
+      "ordinary": null,
+      "past": null
+    },
+    {
+      "level": 2,
+      "stage": "sh_early",
+      "traits": [
+        "is_authoritarian"
+      ],
+      "ordinary": null,
+      "past": null
+    },
+    {
+      "level": 2,
+      "stage": "sh_early",
+      "traits": [
+        "is_pacifist",
+        "is_democratic_authority"
+      ],
+      "ordinary": null,
+      "past": null
+    },
+    {
+      "level": 2,
+      "stage": "sh_early",
+      "traits": [
+        "is_egalitarian",
+        "is_xenophile"
+      ],
+      "ordinary": null,
+      "past": null
+    },
+    {
+      "level": 2,
+      "stage": "sh_early",
+      "traits": [
+        "is_xenophobe"
+      ],
+      "ordinary": null,
+      "past": null
+    },
+    {
+      "level": 2,
+      "stage": "sh_middle",
+      "traits": [],
+      "ordinary": null,
+      "past": null
+    },
+    {
+      "level": 2,
+      "stage": "sh_middle",
+      "traits": [
+        "is_authoritarian"
+      ],
+      "ordinary": null,
+      "past": null
+    },
+    {
+      "level": 2,
+      "stage": "sh_middle",
+      "traits": [
+        "is_pacifist",
+        "is_democratic_authority"
+      ],
+      "ordinary": null,
+      "past": null
+    },
+    {
+      "level": 2,
+      "stage": "sh_middle",
+      "traits": [
+        "is_egalitarian",
+        "is_xenophile"
+      ],
+      "ordinary": null,
+      "past": null
+    },
+    {
+      "level": 2,
+      "stage": "sh_middle",
+      "traits": [
+        "is_xenophobe"
+      ],
+      "ordinary": null,
+      "past": null
+    },
+    {
+      "level": 2,
+      "stage": "sh_late",
+      "traits": [],
+      "ordinary": null,
+      "past": null
+    },
+    {
+      "level": 2,
+      "stage": "sh_late",
+      "traits": [
+        "is_authoritarian"
+      ],
+      "ordinary": null,
+      "past": null
+    },
+    {
+      "level": 2,
+      "stage": "sh_late",
+      "traits": [
+        "is_pacifist",
+        "is_democratic_authority"
+      ],
+      "ordinary": null,
+      "past": null
+    },
+    {
+      "level": 2,
+      "stage": "sh_late",
+      "traits": [
+        "is_egalitarian",
+        "is_xenophile"
+      ],
+      "ordinary": null,
+      "past": null
+    },
+    {
+      "level": 2,
+      "stage": "sh_late",
+      "traits": [
+        "is_xenophobe"
+      ],
+      "ordinary": null,
+      "past": null
+    },
+    {
+      "level": 3,
+      "stage": "sh_early",
+      "traits": [],
+      "ordinary": 0.4090909090909091,
+      "past": 0.4090909090909091
+    },
+    {
+      "level": 3,
+      "stage": "sh_early",
+      "traits": [
+        "is_authoritarian"
+      ],
+      "ordinary": 0.34177215189873417,
+      "past": 0.34177215189873417
+    },
+    {
+      "level": 3,
+      "stage": "sh_early",
+      "traits": [
+        "is_pacifist",
+        "is_democratic_authority"
+      ],
+      "ordinary": 0.5286439448875997,
+      "past": 0.5286439448875997
+    },
+    {
+      "level": 3,
+      "stage": "sh_early",
+      "traits": [
+        "is_egalitarian",
+        "is_xenophile"
+      ],
+      "ordinary": 0.6079613992762365,
+      "past": 0.6079613992762365
+    },
+    {
+      "level": 3,
+      "stage": "sh_early",
+      "traits": [
+        "is_xenophobe"
+      ],
+      "ordinary": null,
+      "past": null
+    },
+    {
+      "level": 3,
+      "stage": "sh_middle",
+      "traits": [],
+      "ordinary": 0.48,
+      "past": 0.48
+    },
+    {
+      "level": 3,
+      "stage": "sh_middle",
+      "traits": [
+        "is_authoritarian"
+      ],
+      "ordinary": 0.4090909090909091,
+      "past": 0.4090909090909091
+    },
+    {
+      "level": 3,
+      "stage": "sh_middle",
+      "traits": [
+        "is_pacifist",
+        "is_democratic_authority"
+      ],
+      "ordinary": 0.5992601726263873,
+      "past": 0.5992601726263873
+    },
+    {
+      "level": 3,
+      "stage": "sh_middle",
+      "traits": [
+        "is_egalitarian",
+        "is_xenophile"
+      ],
+      "ordinary": 0.6740220661985958,
+      "past": 0.6740220661985958
+    },
+    {
+      "level": 3,
+      "stage": "sh_middle",
+      "traits": [
+        "is_xenophobe"
+      ],
+      "ordinary": null,
+      "past": null
+    },
+    {
+      "level": 3,
+      "stage": "sh_late",
+      "traits": [],
+      "ordinary": 0.48,
+      "past": 0.48
+    },
+    {
+      "level": 3,
+      "stage": "sh_late",
+      "traits": [
+        "is_authoritarian"
+      ],
+      "ordinary": 0.4090909090909091,
+      "past": 0.4090909090909091
+    },
+    {
+      "level": 3,
+      "stage": "sh_late",
+      "traits": [
+        "is_pacifist",
+        "is_democratic_authority"
+      ],
+      "ordinary": 0.5992601726263873,
+      "past": 0.5992601726263873
+    },
+    {
+      "level": 3,
+      "stage": "sh_late",
+      "traits": [
+        "is_egalitarian",
+        "is_xenophile"
+      ],
+      "ordinary": 0.6740220661985958,
+      "past": 0.6740220661985958
+    },
+    {
+      "level": 3,
+      "stage": "sh_late",
+      "traits": [
+        "is_xenophobe"
+      ],
+      "ordinary": null,
+      "past": null
+    },
+    {
+      "level": 4,
+      "stage": "sh_early",
+      "traits": [],
+      "ordinary": 0.4090909090909091,
+      "past": 0.574468085106383
+    },
+    {
+      "level": 4,
+      "stage": "sh_early",
+      "traits": [
+        "is_authoritarian"
+      ],
+      "ordinary": 0.34177215189873417,
+      "past": 0.5031055900621118
+    },
+    {
+      "level": 4,
+      "stage": "sh_early",
+      "traits": [
+        "is_pacifist",
+        "is_democratic_authority"
+      ],
+      "ordinary": 0.5286439448875997,
+      "past": 0.6862252902416065
+    },
+    {
+      "level": 4,
+      "stage": "sh_early",
+      "traits": [
+        "is_egalitarian",
+        "is_xenophile"
+      ],
+      "ordinary": 0.6079613992762365,
+      "past": 0.7514910536779325
+    },
+    {
+      "level": 4,
+      "stage": "sh_early",
+      "traits": [
+        "is_xenophobe"
+      ],
+      "ordinary": null,
+      "past": null
+    },
+    {
+      "level": 4,
+      "stage": "sh_middle",
+      "traits": [],
+      "ordinary": 0.48,
+      "past": 0.6428571428571428
+    },
+    {
+      "level": 4,
+      "stage": "sh_middle",
+      "traits": [
+        "is_authoritarian"
+      ],
+      "ordinary": 0.4090909090909091,
+      "past": 0.574468085106383
+    },
+    {
+      "level": 4,
+      "stage": "sh_middle",
+      "traits": [
+        "is_pacifist",
+        "is_democratic_authority"
+      ],
+      "ordinary": 0.5992601726263873,
+      "past": 0.7446373850868233
+    },
+    {
+      "level": 4,
+      "stage": "sh_middle",
+      "traits": [
+        "is_egalitarian",
+        "is_xenophile"
+      ],
+      "ordinary": 0.6740220661985958,
+      "past": 0.8012718600953895
+    },
+    {
+      "level": 4,
+      "stage": "sh_middle",
+      "traits": [
+        "is_xenophobe"
+      ],
+      "ordinary": null,
+      "past": null
+    },
+    {
+      "level": 4,
+      "stage": "sh_late",
+      "traits": [],
+      "ordinary": 0.48,
+      "past": 0.6428571428571428
+    },
+    {
+      "level": 4,
+      "stage": "sh_late",
+      "traits": [
+        "is_authoritarian"
+      ],
+      "ordinary": 0.4090909090909091,
+      "past": 0.574468085106383
+    },
+    {
+      "level": 4,
+      "stage": "sh_late",
+      "traits": [
+        "is_pacifist",
+        "is_democratic_authority"
+      ],
+      "ordinary": 0.5992601726263873,
+      "past": 0.7446373850868233
+    },
+    {
+      "level": 4,
+      "stage": "sh_late",
+      "traits": [
+        "is_egalitarian",
+        "is_xenophile"
+      ],
+      "ordinary": 0.6740220661985958,
+      "past": 0.8012718600953895
+    },
+    {
+      "level": 4,
+      "stage": "sh_late",
+      "traits": [
+        "is_xenophobe"
+      ],
+      "ordinary": null,
+      "past": null
+    },
+    {
+      "level": 5,
+      "stage": "sh_early",
+      "traits": [],
+      "ordinary": 0.4090909090909091,
+      "past": 0.574468085106383
+    },
+    {
+      "level": 5,
+      "stage": "sh_early",
+      "traits": [
+        "is_authoritarian"
+      ],
+      "ordinary": 0.34177215189873417,
+      "past": 0.5031055900621118
+    },
+    {
+      "level": 5,
+      "stage": "sh_early",
+      "traits": [
+        "is_pacifist",
+        "is_democratic_authority"
+      ],
+      "ordinary": 0.5286439448875997,
+      "past": 0.6862252902416065
+    },
+    {
+      "level": 5,
+      "stage": "sh_early",
+      "traits": [
+        "is_egalitarian",
+        "is_xenophile"
+      ],
+      "ordinary": 0.6079613992762365,
+      "past": 0.7514910536779325
+    },
+    {
+      "level": 5,
+      "stage": "sh_early",
+      "traits": [
+        "is_xenophobe"
+      ],
+      "ordinary": null,
+      "past": null
+    },
+    {
+      "level": 5,
+      "stage": "sh_middle",
+      "traits": [],
+      "ordinary": 0.48,
+      "past": 0.6428571428571428
+    },
+    {
+      "level": 5,
+      "stage": "sh_middle",
+      "traits": [
+        "is_authoritarian"
+      ],
+      "ordinary": 0.4090909090909091,
+      "past": 0.574468085106383
+    },
+    {
+      "level": 5,
+      "stage": "sh_middle",
+      "traits": [
+        "is_pacifist",
+        "is_democratic_authority"
+      ],
+      "ordinary": 0.5992601726263873,
+      "past": 0.7446373850868233
+    },
+    {
+      "level": 5,
+      "stage": "sh_middle",
+      "traits": [
+        "is_egalitarian",
+        "is_xenophile"
+      ],
+      "ordinary": 0.6740220661985958,
+      "past": 0.8012718600953895
+    },
+    {
+      "level": 5,
+      "stage": "sh_middle",
+      "traits": [
+        "is_xenophobe"
+      ],
+      "ordinary": null,
+      "past": null
+    },
+    {
+      "level": 5,
+      "stage": "sh_late",
+      "traits": [],
+      "ordinary": 0.48,
+      "past": 0.6428571428571428
+    },
+    {
+      "level": 5,
+      "stage": "sh_late",
+      "traits": [
+        "is_authoritarian"
+      ],
+      "ordinary": 0.4090909090909091,
+      "past": 0.574468085106383
+    },
+    {
+      "level": 5,
+      "stage": "sh_late",
+      "traits": [
+        "is_pacifist",
+        "is_democratic_authority"
+      ],
+      "ordinary": 0.5992601726263873,
+      "past": 0.7446373850868233
+    },
+    {
+      "level": 5,
+      "stage": "sh_late",
+      "traits": [
+        "is_egalitarian",
+        "is_xenophile"
+      ],
+      "ordinary": 0.6740220661985958,
+      "past": 0.8012718600953895
+    },
+    {
+      "level": 5,
+      "stage": "sh_late",
+      "traits": [
+        "is_xenophobe"
+      ],
+      "ordinary": null,
+      "past": null
+    },
+    {
+      "level": 6,
+      "stage": "sh_early",
+      "traits": [],
+      "ordinary": null,
+      "past": 0.574468085106383
+    },
+    {
+      "level": 6,
+      "stage": "sh_early",
+      "traits": [
+        "is_authoritarian"
+      ],
+      "ordinary": null,
+      "past": 0.5031055900621118
+    },
+    {
+      "level": 6,
+      "stage": "sh_early",
+      "traits": [
+        "is_pacifist",
+        "is_democratic_authority"
+      ],
+      "ordinary": null,
+      "past": 0.6862252902416065
+    },
+    {
+      "level": 6,
+      "stage": "sh_early",
+      "traits": [
+        "is_egalitarian",
+        "is_xenophile"
+      ],
+      "ordinary": null,
+      "past": 0.7514910536779325
+    },
+    {
+      "level": 6,
+      "stage": "sh_early",
+      "traits": [
+        "is_xenophobe"
+      ],
+      "ordinary": null,
+      "past": null
+    },
+    {
+      "level": 6,
+      "stage": "sh_middle",
+      "traits": [],
+      "ordinary": null,
+      "past": 0.6428571428571428
+    },
+    {
+      "level": 6,
+      "stage": "sh_middle",
+      "traits": [
+        "is_authoritarian"
+      ],
+      "ordinary": null,
+      "past": 0.574468085106383
+    },
+    {
+      "level": 6,
+      "stage": "sh_middle",
+      "traits": [
+        "is_pacifist",
+        "is_democratic_authority"
+      ],
+      "ordinary": null,
+      "past": 0.7446373850868233
+    },
+    {
+      "level": 6,
+      "stage": "sh_middle",
+      "traits": [
+        "is_egalitarian",
+        "is_xenophile"
+      ],
+      "ordinary": null,
+      "past": 0.8012718600953895
+    },
+    {
+      "level": 6,
+      "stage": "sh_middle",
+      "traits": [
+        "is_xenophobe"
+      ],
+      "ordinary": null,
+      "past": null
+    },
+    {
+      "level": 6,
+      "stage": "sh_late",
+      "traits": [],
+      "ordinary": null,
+      "past": 0.6428571428571428
+    },
+    {
+      "level": 6,
+      "stage": "sh_late",
+      "traits": [
+        "is_authoritarian"
+      ],
+      "ordinary": null,
+      "past": 0.574468085106383
+    },
+    {
+      "level": 6,
+      "stage": "sh_late",
+      "traits": [
+        "is_pacifist",
+        "is_democratic_authority"
+      ],
+      "ordinary": null,
+      "past": 0.7446373850868233
+    },
+    {
+      "level": 6,
+      "stage": "sh_late",
+      "traits": [
+        "is_egalitarian",
+        "is_xenophile"
+      ],
+      "ordinary": null,
+      "past": 0.8012718600953895
+    },
+    {
+      "level": 6,
+      "stage": "sh_late",
+      "traits": [
+        "is_xenophobe"
+      ],
+      "ordinary": null,
+      "past": null
+    }
+  ],
+  "budgets": [
+    {
+      "year": 2220,
+      "plain": {
+        "scout": 0.3883495145631068,
+        "home": 0.2233009708737864,
+        "bridge": 0.1553398058252427,
+        "guard": 0.11650485436893204,
+        "hold": 0.11650485436893204
+      },
+      "after": {
+        "scout": 0.360198108959928,
+        "home": 0.2796037820801441,
+        "bridge": 0.14407924358397117,
+        "guard": 0.1080594326879784,
+        "hold": 0.1080594326879784
+      }
+    },
+    {
+      "year": 2320,
+      "plain": {
+        "scout": 0.20876826722338204,
+        "home": 0.24008350730688932,
+        "bridge": 0.30062630480167013,
+        "guard": 0.12526096033402923,
+        "hold": 0.12526096033402923
+      },
+      "after": {
+        "scout": 0.19258545979778527,
+        "home": 0.2989889263360616,
+        "bridge": 0.2773230621088108,
+        "guard": 0.11555127587867116,
+        "hold": 0.11555127587867116
+      }
+    },
+    {
+      "year": 2420,
+      "plain": {
+        "scout": 0.13903743315508021,
+        "home": 0.3689839572192513,
+        "bridge": 0.1711229946524064,
+        "guard": 0.1925133689839572,
+        "hold": 0.12834224598930483
+      },
+      "after": {
+        "scout": 0.12313521193464362,
+        "home": 0.44115557660430965,
+        "bridge": 0.15155103007340753,
+        "guard": 0.17049490883258347,
+        "hold": 0.11366327255505565
+      }
+    }
+  ]
+}

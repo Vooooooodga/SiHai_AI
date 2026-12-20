@@ -1,0 +1,6 @@
+[23:28:12][eventmanager.cpp:303]: >=== NAMESPACE > 'shlab' is set to #10100000
+[23:28:12][eventmanager.cpp:303]: >=== NAMESPACE > 'sihaiwater' is set to #10400000
+Workshop missing-file messages (IDs omitted) = 26
+Other nonempty lines = 2
+[23:28:36][effect_impl_pop.cpp:607]: create_pop_group: Unable to find target pop group from event_target:nascent_stage_source_pop_group (got (invalid scope / scope not set)) at  common/scripted_effects/biogenesis_effects.txt:1584 @ scripted effect make_nascent_starting_pops at common/scripted_effects/01_start_of_game_effects.txt:2149 @ scripted effect generate_start_pops at file: common/solar_system_initializers/federations_initializers.txt line: 944
+[23:28:50][trigger_utils.cpp:99]: Could not create dynamic flag 'sh_wait' with target 'event_target:sh_peer' in scope: 'country' at  common/scripted_effects/qa.txt:33 @ scripted effect shlab_fake_wait at file: events/qa.txt line: 98

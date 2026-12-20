@@ -1,0 +1,32 @@
+qa_move_away = {
+    random_system = {
+        limit = {
+            exists = star
+            NOT = { exists = space_owner }
+            NOT = { is_in_sensor_range_of_country = root }
+            NOT = { any_neighbor_system = { is_within_borders_of = root } }
+            NOT = { any_fleet_in_system = { always = yes } }
+        }
+        star = { save_event_target_as = qa_far }
+    }
+    if = {
+        limit = { exists = event_target:qa_far }
+        from = {
+            every_controlled_fleet = {
+                limit = { is_ship_class = shipclass_military is_owned_by = from }
+                set_fleet_flag = qa_sampled
+                clear_orders = yes
+                set_location = event_target:qa_far
+            }
+        }
+    }
+}
+qa_readiness = {
+    export_trigger_value_to_variable = { trigger = fleet_power variable = qa_us }
+    from = { export_trigger_value_to_variable = { trigger = fleet_power variable = qa_them } }
+    log = "SHLAB X \\[Root.qa_id] power \\[Root.qa_us] other \\[From.qa_them]"
+    if = { limit = { from = { any_controlled_fleet = { sh_local_contact = yes } } } log = "SHLAB X \\[Root.qa_id] close visible" }
+    if = { limit = { from = { any_controlled_fleet = { has_fleet_flag = qa_sampled is_in_sensor_range_of_country = root } } } log = "SHLAB X \\[Root.qa_id] sensor" }
+    if = { limit = { any_controlled_fleet = { is_ship_class = shipclass_military is_fleet_idle = yes is_within_borders_of = root } } log = "SHLAB X \\[Root.qa_id] home idle" }
+    if = { limit = { NOT = { has_intel = { who = from intel = relative_fleet } } } log = "SHLAB X \\[Root.qa_id] relative unknown" }
+}

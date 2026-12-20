@@ -1,0 +1,940 @@
+[
+  {
+    "id": "R4",
+    "shifts": [],
+    "events": [
+      [
+        210,
+        "built military"
+      ],
+      [
+        210,
+        "disabled system"
+      ],
+      [
+        212,
+        "lost military"
+      ],
+      [
+        212,
+        "lost marked"
+      ],
+      [
+        212,
+        "lost tagged"
+      ],
+      [
+        215,
+        "review 215"
+      ],
+      [
+        215,
+        "loss memory"
+      ],
+      [
+        215,
+        "free policy"
+      ],
+      [
+        234,
+        "review 234"
+      ],
+      [
+        234,
+        "loss memory"
+      ],
+      [
+        234,
+        "waiting"
+      ],
+      [
+        234,
+        "free policy"
+      ],
+      [
+        254,
+        "review 254"
+      ],
+      [
+        254,
+        "loss memory"
+      ],
+      [
+        254,
+        "free policy"
+      ],
+      [
+        330,
+        "review 330"
+      ],
+      [
+        330,
+        "free policy"
+      ],
+      [
+        413,
+        "built constructor"
+      ],
+      [
+        413,
+        "disabled system"
+      ],
+      [
+        640,
+        "done"
+      ]
+    ],
+    "days": [
+      {
+        "day": 210,
+        "stock": 106.107,
+        "net": 11.107,
+        "mil": 1,
+        "build": 0,
+        "science": 1,
+        "yard": 1,
+        "open": 0
+      },
+      {
+        "day": 213,
+        "stock": 116.77888,
+        "net": 10.67188,
+        "mil": 0,
+        "build": 0,
+        "science": 1,
+        "yard": 1,
+        "open": 0
+      },
+      {
+        "day": 225,
+        "stock": 116.77888,
+        "net": 10.67188,
+        "mil": 0,
+        "build": 0,
+        "science": 1,
+        "yard": 1,
+        "open": 0
+      },
+      {
+        "day": 245,
+        "stock": 127.88588,
+        "net": 11.107,
+        "mil": 0,
+        "build": 0,
+        "science": 1,
+        "yard": 1,
+        "open": 0
+      },
+      {
+        "day": 254,
+        "stock": 127.88588,
+        "net": 11.107,
+        "mil": 0,
+        "build": 0,
+        "science": 1,
+        "yard": 1,
+        "open": 0
+      },
+      {
+        "day": 330,
+        "stock": 150.09988,
+        "net": 11.107,
+        "mil": 0,
+        "build": 0,
+        "science": 1,
+        "yard": 1,
+        "open": 0
+      },
+      {
+        "day": 540,
+        "stock": 145.28618,
+        "net": 10.46753,
+        "mil": 0,
+        "build": 1,
+        "science": 1,
+        "yard": 1,
+        "open": 0
+      },
+      {
+        "day": 640,
+        "stock": 107.16431,
+        "net": 10.47074,
+        "mil": 0,
+        "build": 1,
+        "science": 1,
+        "yard": 1,
+        "open": 0
+      }
+    ]
+  },
+  {
+    "id": "R5",
+    "shifts": [
+      230
+    ],
+    "events": [
+      [
+        210,
+        "built military"
+      ],
+      [
+        210,
+        "disabled system"
+      ],
+      [
+        212,
+        "lost military"
+      ],
+      [
+        212,
+        "lost marked"
+      ],
+      [
+        212,
+        "lost tagged"
+      ],
+      [
+        215,
+        "review 215"
+      ],
+      [
+        215,
+        "free policy"
+      ],
+      [
+        234,
+        "review 234"
+      ],
+      [
+        234,
+        "military policy"
+      ],
+      [
+        254,
+        "review 254"
+      ],
+      [
+        254,
+        "military policy"
+      ],
+      [
+        330,
+        "review 330"
+      ],
+      [
+        330,
+        "military policy"
+      ],
+      [
+        413,
+        "built constructor"
+      ],
+      [
+        413,
+        "disabled system"
+      ],
+      [
+        623,
+        "built constructor"
+      ],
+      [
+        623,
+        "disabled system"
+      ],
+      [
+        640,
+        "done"
+      ]
+    ],
+    "days": [
+      {
+        "day": 210,
+        "stock": 106.107,
+        "net": 11.107,
+        "mil": 1,
+        "build": 0,
+        "science": 1,
+        "yard": 1,
+        "open": 0
+      },
+      {
+        "day": 213,
+        "stock": 116.77888,
+        "net": 10.67188,
+        "mil": 0,
+        "build": 0,
+        "science": 1,
+        "yard": 1,
+        "open": 0
+      },
+      {
+        "day": 225,
+        "stock": 116.77888,
+        "net": 10.67188,
+        "mil": 0,
+        "build": 0,
+        "science": 1,
+        "yard": 1,
+        "open": 0
+      },
+      {
+        "day": 245,
+        "stock": 129.62963,
+        "net": 12.85075,
+        "mil": 0,
+        "build": 0,
+        "science": 1,
+        "yard": 1,
+        "open": 0
+      },
+      {
+        "day": 254,
+        "stock": 129.62963,
+        "net": 12.85075,
+        "mil": 0,
+        "build": 0,
+        "science": 1,
+        "yard": 1,
+        "open": 0
+      },
+      {
+        "day": 330,
+        "stock": 155.33113,
+        "net": 12.85075,
+        "mil": 0,
+        "build": 0,
+        "science": 1,
+        "yard": 1,
+        "open": 0
+      },
+      {
+        "day": 540,
+        "stock": 162.72368,
+        "net": 12.21128,
+        "mil": 0,
+        "build": 1,
+        "science": 1,
+        "yard": 1,
+        "open": 0
+      },
+      {
+        "day": 640,
+        "stock": 131.57716,
+        "net": 12.21463,
+        "mil": 0,
+        "build": 2,
+        "science": 1,
+        "yard": 1,
+        "open": 0
+      }
+    ]
+  },
+  {
+    "id": "R6",
+    "shifts": [
+      230
+    ],
+    "events": [
+      [
+        210,
+        "built military"
+      ],
+      [
+        210,
+        "disabled system"
+      ],
+      [
+        212,
+        "lost military"
+      ],
+      [
+        212,
+        "lost marked"
+      ],
+      [
+        212,
+        "lost tagged"
+      ],
+      [
+        215,
+        "review 215"
+      ],
+      [
+        215,
+        "loss memory"
+      ],
+      [
+        215,
+        "free policy"
+      ],
+      [
+        223,
+        "test shipyard"
+      ],
+      [
+        234,
+        "review 234"
+      ],
+      [
+        234,
+        "loss memory"
+      ],
+      [
+        234,
+        "alternative"
+      ],
+      [
+        234,
+        "military policy"
+      ],
+      [
+        254,
+        "review 254"
+      ],
+      [
+        254,
+        "loss memory"
+      ],
+      [
+        254,
+        "alternative"
+      ],
+      [
+        254,
+        "military policy"
+      ],
+      [
+        330,
+        "review 330"
+      ],
+      [
+        330,
+        "alternative"
+      ],
+      [
+        330,
+        "military policy"
+      ],
+      [
+        330,
+        "done"
+      ]
+    ],
+    "days": [
+      {
+        "day": 210,
+        "stock": 106.107,
+        "net": 11.107,
+        "mil": 1,
+        "build": 0,
+        "science": 1,
+        "yard": 1,
+        "open": 0
+      },
+      {
+        "day": 213,
+        "stock": 116.77888,
+        "net": 10.67188,
+        "mil": 0,
+        "build": 0,
+        "science": 1,
+        "yard": 1,
+        "open": 0
+      },
+      {
+        "day": 225,
+        "stock": 116.77888,
+        "net": 10.67188,
+        "mil": 0,
+        "build": 0,
+        "science": 1,
+        "yard": 2,
+        "open": 1
+      },
+      {
+        "day": 245,
+        "stock": 129.62963,
+        "net": 12.85075,
+        "mil": 0,
+        "build": 0,
+        "science": 1,
+        "yard": 2,
+        "open": 1
+      },
+      {
+        "day": 254,
+        "stock": 129.62963,
+        "net": 12.85075,
+        "mil": 0,
+        "build": 0,
+        "science": 1,
+        "yard": 2,
+        "open": 1
+      },
+      {
+        "day": 330,
+        "stock": 155.33113,
+        "net": 12.85075,
+        "mil": 0,
+        "build": 0,
+        "science": 1,
+        "yard": 2,
+        "open": 1
+      }
+    ]
+  },
+  {
+    "id": "R7",
+    "shifts": [
+      250
+    ],
+    "events": [
+      [
+        210,
+        "built military"
+      ],
+      [
+        210,
+        "disabled system"
+      ],
+      [
+        212,
+        "lost military"
+      ],
+      [
+        212,
+        "lost marked"
+      ],
+      [
+        212,
+        "lost tagged"
+      ],
+      [
+        215,
+        "review 215"
+      ],
+      [
+        215,
+        "loss memory"
+      ],
+      [
+        215,
+        "free policy"
+      ],
+      [
+        234,
+        "review 234"
+      ],
+      [
+        234,
+        "loss memory"
+      ],
+      [
+        234,
+        "waiting"
+      ],
+      [
+        234,
+        "free policy"
+      ],
+      [
+        240,
+        "test shipyard"
+      ],
+      [
+        254,
+        "review 254"
+      ],
+      [
+        254,
+        "loss memory"
+      ],
+      [
+        254,
+        "alternative"
+      ],
+      [
+        254,
+        "military policy"
+      ],
+      [
+        330,
+        "review 330"
+      ],
+      [
+        330,
+        "alternative"
+      ],
+      [
+        330,
+        "military policy"
+      ],
+      [
+        330,
+        "done"
+      ]
+    ],
+    "days": [
+      {
+        "day": 210,
+        "stock": 106.107,
+        "net": 11.107,
+        "mil": 1,
+        "build": 0,
+        "science": 1,
+        "yard": 1,
+        "open": 0
+      },
+      {
+        "day": 213,
+        "stock": 116.77888,
+        "net": 10.67188,
+        "mil": 0,
+        "build": 0,
+        "science": 1,
+        "yard": 1,
+        "open": 0
+      },
+      {
+        "day": 225,
+        "stock": 116.77888,
+        "net": 10.67188,
+        "mil": 0,
+        "build": 0,
+        "science": 1,
+        "yard": 1,
+        "open": 0
+      },
+      {
+        "day": 245,
+        "stock": 127.88588,
+        "net": 11.107,
+        "mil": 0,
+        "build": 0,
+        "science": 1,
+        "yard": 2,
+        "open": 1
+      },
+      {
+        "day": 254,
+        "stock": 127.88588,
+        "net": 11.107,
+        "mil": 0,
+        "build": 0,
+        "science": 1,
+        "yard": 2,
+        "open": 1
+      },
+      {
+        "day": 330,
+        "stock": 103.58738,
+        "net": 12.85075,
+        "mil": 0,
+        "build": 0,
+        "science": 1,
+        "yard": 2,
+        "open": 1
+      }
+    ]
+  },
+  {
+    "id": "R8",
+    "shifts": [],
+    "events": [
+      [
+        210,
+        "built military"
+      ],
+      [
+        210,
+        "disabled system"
+      ],
+      [
+        212,
+        "lost military"
+      ],
+      [
+        212,
+        "lost marked"
+      ],
+      [
+        212,
+        "lost tagged"
+      ],
+      [
+        215,
+        "review 215"
+      ],
+      [
+        215,
+        "loss memory"
+      ],
+      [
+        215,
+        "free policy"
+      ],
+      [
+        234,
+        "review 234"
+      ],
+      [
+        234,
+        "loss memory"
+      ],
+      [
+        234,
+        "waiting"
+      ],
+      [
+        234,
+        "free policy"
+      ],
+      [
+        240,
+        "test anchorage"
+      ],
+      [
+        254,
+        "review 254"
+      ],
+      [
+        254,
+        "loss memory"
+      ],
+      [
+        254,
+        "free policy"
+      ],
+      [
+        330,
+        "review 330"
+      ],
+      [
+        330,
+        "free policy"
+      ],
+      [
+        330,
+        "done"
+      ]
+    ],
+    "days": [
+      {
+        "day": 210,
+        "stock": 106.107,
+        "net": 11.107,
+        "mil": 1,
+        "build": 0,
+        "science": 1,
+        "yard": 1,
+        "open": 0
+      },
+      {
+        "day": 213,
+        "stock": 116.77888,
+        "net": 10.67188,
+        "mil": 0,
+        "build": 0,
+        "science": 1,
+        "yard": 1,
+        "open": 0
+      },
+      {
+        "day": 225,
+        "stock": 116.77888,
+        "net": 10.67188,
+        "mil": 0,
+        "build": 0,
+        "science": 1,
+        "yard": 1,
+        "open": 0
+      },
+      {
+        "day": 245,
+        "stock": 127.88588,
+        "net": 11.107,
+        "mil": 0,
+        "build": 0,
+        "science": 1,
+        "yard": 1,
+        "open": 0
+      },
+      {
+        "day": 254,
+        "stock": 127.88588,
+        "net": 11.107,
+        "mil": 0,
+        "build": 0,
+        "science": 1,
+        "yard": 1,
+        "open": 0
+      },
+      {
+        "day": 330,
+        "stock": 100.09988,
+        "net": 11.107,
+        "mil": 0,
+        "build": 0,
+        "science": 1,
+        "yard": 1,
+        "open": 0
+      }
+    ]
+  },
+  {
+    "id": "R9",
+    "shifts": [],
+    "events": [
+      [
+        210,
+        "built military"
+      ],
+      [
+        210,
+        "disabled system"
+      ],
+      [
+        212,
+        "lost military"
+      ],
+      [
+        212,
+        "lost marked"
+      ],
+      [
+        212,
+        "lost tagged"
+      ],
+      [
+        215,
+        "review 215"
+      ],
+      [
+        215,
+        "loss memory"
+      ],
+      [
+        215,
+        "free policy"
+      ],
+      [
+        234,
+        "review 234"
+      ],
+      [
+        234,
+        "loss memory"
+      ],
+      [
+        234,
+        "waiting"
+      ],
+      [
+        234,
+        "free policy"
+      ],
+      [
+        240,
+        "test shipyard"
+      ],
+      [
+        241,
+        "test withdraw"
+      ],
+      [
+        254,
+        "review 254"
+      ],
+      [
+        254,
+        "loss memory"
+      ],
+      [
+        254,
+        "alternative"
+      ],
+      [
+        254,
+        "free policy"
+      ],
+      [
+        330,
+        "review 330"
+      ],
+      [
+        330,
+        "alternative"
+      ],
+      [
+        330,
+        "free policy"
+      ],
+      [
+        330,
+        "done"
+      ]
+    ],
+    "days": [
+      {
+        "day": 210,
+        "stock": 106.107,
+        "net": 11.107,
+        "mil": 1,
+        "build": 0,
+        "science": 1,
+        "yard": 1,
+        "open": 0
+      },
+      {
+        "day": 213,
+        "stock": 116.77888,
+        "net": 10.67188,
+        "mil": 0,
+        "build": 0,
+        "science": 1,
+        "yard": 1,
+        "open": 0
+      },
+      {
+        "day": 225,
+        "stock": 116.77888,
+        "net": 10.67188,
+        "mil": 0,
+        "build": 0,
+        "science": 1,
+        "yard": 1,
+        "open": 0
+      },
+      {
+        "day": 245,
+        "stock": 127.88588,
+        "net": 11.107,
+        "mil": 0,
+        "build": 0,
+        "science": 1,
+        "yard": 2,
+        "open": 1
+      },
+      {
+        "day": 254,
+        "stock": 127.88588,
+        "net": 11.107,
+        "mil": 0,
+        "build": 0,
+        "science": 1,
+        "yard": 2,
+        "open": 1
+      },
+      {
+        "day": 330,
+        "stock": 100.09988,
+        "net": 11.107,
+        "mil": 0,
+        "build": 0,
+        "science": 1,
+        "yard": 2,
+        "open": 2
+      }
+    ]
+  }
+]

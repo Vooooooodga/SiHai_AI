@@ -1,0 +1,6326 @@
+{
+  "scope": "Extracted monthly and annual receipts. Real elapsed seconds include game, optimization, QA and local machine load.",
+  "years": [
+    {
+      "year": 2202,
+      "seconds": 76
+    },
+    {
+      "year": 2203,
+      "seconds": 65
+    },
+    {
+      "year": 2204,
+      "seconds": 64
+    },
+    {
+      "year": 2205,
+      "seconds": 63
+    },
+    {
+      "year": 2206,
+      "seconds": 62
+    },
+    {
+      "year": 2207,
+      "seconds": 63
+    },
+    {
+      "year": 2208,
+      "seconds": 67
+    },
+    {
+      "year": 2209,
+      "seconds": 67
+    },
+    {
+      "year": 2210,
+      "seconds": 56
+    },
+    {
+      "year": 2211,
+      "seconds": 58
+    }
+  ],
+  "D1": {
+    "name": "D1",
+    "actors": {
+      "1": {
+        "id": 1,
+        "events": [
+          {
+            "line": 7,
+            "date": "2200.1.9",
+            "label": "assigned gray_goo"
+          },
+          {
+            "line": 8,
+            "date": "2200.1.9",
+            "label": "linked"
+          },
+          {
+            "line": 9,
+            "date": "2200.1.9",
+            "label": "hostile"
+          },
+          {
+            "line": 10,
+            "date": "2200.1.9",
+            "label": "deployed"
+          },
+          {
+            "line": 30,
+            "date": "2200.1.9",
+            "label": "native attack"
+          },
+          {
+            "line": 31,
+            "date": "2200.1.9",
+            "label": "native defender"
+          },
+          {
+            "line": 32,
+            "date": "2200.1.9",
+            "label": "native attacker"
+          },
+          {
+            "line": 65,
+            "date": "2200.1.10",
+            "label": "day 1"
+          },
+          {
+            "line": 66,
+            "date": "2200.1.10",
+            "label": "unlocked"
+          },
+          {
+            "line": 67,
+            "date": "2200.1.10",
+            "label": "alloy 210 cg 1500"
+          },
+          {
+            "line": 68,
+            "date": "2200.1.10",
+            "label": "persistent"
+          },
+          {
+            "line": 69,
+            "date": "2200.1.10",
+            "label": "local force"
+          },
+          {
+            "line": 70,
+            "date": "2200.1.10",
+            "label": "hostile now"
+          },
+          {
+            "line": 71,
+            "date": "2200.1.10",
+            "label": "known"
+          },
+          {
+            "line": 72,
+            "date": "2200.1.10",
+            "label": "inside visible"
+          },
+          {
+            "line": 73,
+            "date": "2200.1.10",
+            "label": "engaged"
+          },
+          {
+            "line": 74,
+            "date": "2200.1.10",
+            "label": "still controlled"
+          },
+          {
+            "line": 75,
+            "date": "2200.1.10",
+            "label": "recognized"
+          },
+          {
+            "line": 76,
+            "date": "2200.1.10",
+            "label": "crisis fire"
+          },
+          {
+            "line": 77,
+            "date": "2200.1.10",
+            "label": "native detected"
+          },
+          {
+            "line": 78,
+            "date": "2200.1.10",
+            "label": "visible at detection"
+          },
+          {
+            "line": 111,
+            "date": "2200.1.13",
+            "label": "native destruction"
+          },
+          {
+            "line": 112,
+            "date": "2200.1.13",
+            "label": "inside loss"
+          },
+          {
+            "line": 114,
+            "date": "2200.1.14",
+            "label": "native destruction"
+          },
+          {
+            "line": 115,
+            "date": "2200.1.14",
+            "label": "home lost"
+          },
+          {
+            "line": 116,
+            "date": "2200.1.14",
+            "label": "military lost"
+          },
+          {
+            "line": 117,
+            "date": "2200.1.14",
+            "label": "inside loss"
+          },
+          {
+            "line": 151,
+            "date": "2200.1.18",
+            "label": "day 9"
+          },
+          {
+            "line": 152,
+            "date": "2200.1.18",
+            "label": "watch"
+          },
+          {
+            "line": 153,
+            "date": "2200.1.18",
+            "label": "review"
+          },
+          {
+            "line": 154,
+            "date": "2200.1.18",
+            "label": "unlocked"
+          },
+          {
+            "line": 155,
+            "date": "2200.1.18",
+            "label": "alloy 210 cg 1500"
+          },
+          {
+            "line": 156,
+            "date": "2200.1.18",
+            "label": "hostile now"
+          },
+          {
+            "line": 157,
+            "date": "2200.1.18",
+            "label": "known"
+          },
+          {
+            "line": 158,
+            "date": "2200.1.18",
+            "label": "recognized"
+          },
+          {
+            "line": 159,
+            "date": "2200.1.18",
+            "label": "crisis loss"
+          },
+          {
+            "line": 160,
+            "date": "2200.1.18",
+            "label": "crisis fire"
+          },
+          {
+            "line": 192,
+            "date": "2200.2.5",
+            "label": "first withdrawal"
+          },
+          {
+            "line": 193,
+            "date": "2200.2.5",
+            "label": "first withdrawn"
+          },
+          {
+            "line": 425,
+            "date": "2201.1.1",
+            "label": "annual survival"
+          }
+        ],
+        "pulses": [
+          {
+            "id": 1,
+            "line": 181,
+            "date": "2200.2.1",
+            "cg": 1571.98455,
+            "net": 321.98455,
+            "alloys": 222.08459,
+            "alnet": 12.08459,
+            "states": [
+              "registered",
+              "changeable",
+              "danger"
+            ]
+          },
+          {
+            "id": 1,
+            "line": 213,
+            "date": "2200.3.1",
+            "cg": 1893.59477,
+            "net": 321.61022,
+            "alloys": 234.12048,
+            "alnet": 12.03589,
+            "states": [
+              "registered",
+              "changeable",
+              "danger"
+            ]
+          },
+          {
+            "id": 1,
+            "line": 233,
+            "date": "2200.4.1",
+            "cg": 2215.12213,
+            "net": 321.52736,
+            "alloys": 246.15592,
+            "alnet": 12.03544,
+            "states": [
+              "registered",
+              "changeable",
+              "danger"
+            ]
+          },
+          {
+            "id": 1,
+            "line": 253,
+            "date": "2200.5.1",
+            "cg": 2536.71774,
+            "net": 321.59561,
+            "alloys": 258.21652,
+            "alnet": 12.0606,
+            "states": [
+              "registered",
+              "changeable",
+              "danger"
+            ]
+          },
+          {
+            "id": 1,
+            "line": 273,
+            "date": "2200.6.1",
+            "cg": 2858.40044,
+            "net": 321.6827,
+            "alloys": 270.30542,
+            "alnet": 12.0889,
+            "states": [
+              "registered",
+              "changeable",
+              "danger"
+            ]
+          },
+          {
+            "id": 1,
+            "line": 293,
+            "date": "2200.7.1",
+            "cg": 3180.11825,
+            "net": 321.71781,
+            "alloys": 282.41378,
+            "alnet": 12.10836,
+            "states": [
+              "registered",
+              "changeable",
+              "danger"
+            ]
+          },
+          {
+            "id": 1,
+            "line": 313,
+            "date": "2200.8.1",
+            "cg": 3201.7345,
+            "net": 21.61625,
+            "alloys": 294.52155,
+            "alnet": 12.10777,
+            "states": [
+              "registered",
+              "changeable",
+              "danger"
+            ]
+          },
+          {
+            "id": 1,
+            "line": 333,
+            "date": "2200.9.1",
+            "cg": 3223.24974,
+            "net": 21.51524,
+            "alloys": 306.6288,
+            "alnet": 12.10725,
+            "states": [
+              "registered",
+              "changeable",
+              "danger"
+            ]
+          },
+          {
+            "id": 1,
+            "line": 353,
+            "date": "2200.10.1",
+            "cg": 3247.46342,
+            "net": 24.21368,
+            "alloys": 318.73545,
+            "alnet": 12.10665,
+            "states": [
+              "registered",
+              "changeable",
+              "danger"
+            ]
+          },
+          {
+            "id": 1,
+            "line": 373,
+            "date": "2200.11.1",
+            "cg": 3271.52751,
+            "net": 24.06409,
+            "alloys": 330.8326,
+            "alnet": 12.09715,
+            "states": [
+              "registered",
+              "changeable",
+              "danger"
+            ]
+          },
+          {
+            "id": 1,
+            "line": 393,
+            "date": "2200.12.1",
+            "cg": 3295.49058,
+            "net": 23.96307,
+            "alloys": 342.92923,
+            "alnet": 12.09663,
+            "states": [
+              "registered",
+              "changeable",
+              "danger"
+            ]
+          },
+          {
+            "id": 1,
+            "line": 413,
+            "date": "2201.1.1",
+            "cg": 3319.37049,
+            "net": 23.87991,
+            "alloys": 355.02541,
+            "alnet": 12.09618,
+            "states": [
+              "registered",
+              "changeable",
+              "danger"
+            ]
+          },
+          {
+            "id": 1,
+            "line": 437,
+            "date": "2201.2.1",
+            "cg": 3341.43669,
+            "net": 22.0662,
+            "alloys": 367.12107,
+            "alnet": 12.09566,
+            "states": [
+              "registered",
+              "changeable"
+            ]
+          },
+          {
+            "id": 1,
+            "line": 455,
+            "date": "2201.3.1",
+            "cg": 3363.33762,
+            "net": 21.90093,
+            "alloys": 379.20745,
+            "alnet": 12.08638,
+            "states": [
+              "registered",
+              "changeable"
+            ]
+          },
+          {
+            "id": 1,
+            "line": 472,
+            "date": "2201.4.1",
+            "cg": 3385.13754,
+            "net": 21.79992,
+            "alloys": 391.29331,
+            "alnet": 12.08586,
+            "states": [
+              "registered",
+              "changeable"
+            ]
+          },
+          {
+            "id": 1,
+            "line": 488,
+            "date": "2201.5.1",
+            "cg": 3406.85429,
+            "net": 21.71675,
+            "alloys": 403.37873,
+            "alnet": 12.08542,
+            "states": [
+              "registered",
+              "changeable"
+            ]
+          },
+          {
+            "id": 1,
+            "line": 504,
+            "date": "2201.6.1",
+            "cg": 3428.46949,
+            "net": 21.6152,
+            "alloys": 415.46355,
+            "alnet": 12.08482,
+            "states": [
+              "registered",
+              "changeable"
+            ]
+          },
+          {
+            "id": 1,
+            "line": 520,
+            "date": "2201.7.1",
+            "cg": 3450.00152,
+            "net": 21.53203,
+            "alloys": 427.54793,
+            "alnet": 12.08438,
+            "states": [
+              "registered",
+              "changeable"
+            ]
+          }
+        ],
+        "interval": null,
+        "order": false,
+        "loss": "2200.1.14"
+      },
+      "2": {
+        "id": 2,
+        "events": [
+          {
+            "line": 11,
+            "date": "2200.1.9",
+            "label": "assigned gray_goo"
+          },
+          {
+            "line": 12,
+            "date": "2200.1.9",
+            "label": "linked"
+          },
+          {
+            "line": 13,
+            "date": "2200.1.9",
+            "label": "hostile"
+          },
+          {
+            "line": 14,
+            "date": "2200.1.9",
+            "label": "deployed"
+          },
+          {
+            "line": 33,
+            "date": "2200.1.9",
+            "label": "native attack"
+          },
+          {
+            "line": 34,
+            "date": "2200.1.9",
+            "label": "native defender"
+          },
+          {
+            "line": 35,
+            "date": "2200.1.9",
+            "label": "native attacker"
+          },
+          {
+            "line": 79,
+            "date": "2200.1.10",
+            "label": "day 1"
+          },
+          {
+            "line": 80,
+            "date": "2200.1.10",
+            "label": "unlocked"
+          },
+          {
+            "line": 81,
+            "date": "2200.1.10",
+            "label": "alloy 210 cg 1500"
+          },
+          {
+            "line": 82,
+            "date": "2200.1.10",
+            "label": "persistent"
+          },
+          {
+            "line": 83,
+            "date": "2200.1.10",
+            "label": "local force"
+          },
+          {
+            "line": 84,
+            "date": "2200.1.10",
+            "label": "hostile now"
+          },
+          {
+            "line": 85,
+            "date": "2200.1.10",
+            "label": "known"
+          },
+          {
+            "line": 86,
+            "date": "2200.1.10",
+            "label": "inside visible"
+          },
+          {
+            "line": 87,
+            "date": "2200.1.10",
+            "label": "engaged"
+          },
+          {
+            "line": 88,
+            "date": "2200.1.10",
+            "label": "still controlled"
+          },
+          {
+            "line": 89,
+            "date": "2200.1.10",
+            "label": "recognized"
+          },
+          {
+            "line": 90,
+            "date": "2200.1.10",
+            "label": "crisis fire"
+          },
+          {
+            "line": 91,
+            "date": "2200.1.10",
+            "label": "native detected"
+          },
+          {
+            "line": 92,
+            "date": "2200.1.10",
+            "label": "visible at detection"
+          },
+          {
+            "line": 102,
+            "date": "2200.1.11",
+            "label": "native destruction"
+          },
+          {
+            "line": 103,
+            "date": "2200.1.11",
+            "label": "home lost"
+          },
+          {
+            "line": 104,
+            "date": "2200.1.11",
+            "label": "military lost"
+          },
+          {
+            "line": 105,
+            "date": "2200.1.11",
+            "label": "inside loss"
+          },
+          {
+            "line": 127,
+            "date": "2200.1.15",
+            "label": "native destruction"
+          },
+          {
+            "line": 128,
+            "date": "2200.1.15",
+            "label": "inside loss"
+          },
+          {
+            "line": 129,
+            "date": "2200.1.16",
+            "label": "native destruction"
+          },
+          {
+            "line": 130,
+            "date": "2200.1.16",
+            "label": "inside loss"
+          },
+          {
+            "line": 161,
+            "date": "2200.1.18",
+            "label": "day 9"
+          },
+          {
+            "line": 162,
+            "date": "2200.1.18",
+            "label": "watch"
+          },
+          {
+            "line": 163,
+            "date": "2200.1.18",
+            "label": "review"
+          },
+          {
+            "line": 164,
+            "date": "2200.1.18",
+            "label": "unlocked"
+          },
+          {
+            "line": 165,
+            "date": "2200.1.18",
+            "label": "alloy 210 cg 1500"
+          },
+          {
+            "line": 166,
+            "date": "2200.1.18",
+            "label": "hostile now"
+          },
+          {
+            "line": 167,
+            "date": "2200.1.18",
+            "label": "known"
+          },
+          {
+            "line": 168,
+            "date": "2200.1.18",
+            "label": "recognized"
+          },
+          {
+            "line": 169,
+            "date": "2200.1.18",
+            "label": "crisis loss"
+          },
+          {
+            "line": 170,
+            "date": "2200.1.18",
+            "label": "crisis fire"
+          },
+          {
+            "line": 194,
+            "date": "2200.2.5",
+            "label": "first withdrawal"
+          },
+          {
+            "line": 195,
+            "date": "2200.2.5",
+            "label": "first withdrawn"
+          },
+          {
+            "line": 426,
+            "date": "2201.1.1",
+            "label": "annual survival"
+          }
+        ],
+        "pulses": [
+          {
+            "id": 2,
+            "line": 186,
+            "date": "2200.2.1",
+            "cg": 1328.89273,
+            "net": 328.89273,
+            "alloys": 221.09471,
+            "alnet": 11.09471,
+            "states": [
+              "registered",
+              "changeable",
+              "danger"
+            ]
+          },
+          {
+            "id": 2,
+            "line": 218,
+            "date": "2200.3.1",
+            "cg": 1657.56554,
+            "net": 328.67281,
+            "alloys": 232.15257,
+            "alnet": 11.05786,
+            "states": [
+              "registered",
+              "changeable",
+              "danger"
+            ]
+          },
+          {
+            "id": 2,
+            "line": 238,
+            "date": "2200.4.1",
+            "cg": 1986.22635,
+            "net": 328.66081,
+            "alloys": 243.21043,
+            "alnet": 11.05786,
+            "states": [
+              "registered",
+              "changeable",
+              "danger"
+            ]
+          },
+          {
+            "id": 2,
+            "line": 258,
+            "date": "2200.5.1",
+            "cg": 2314.99132,
+            "net": 328.76497,
+            "alloys": 254.28972,
+            "alnet": 11.07929,
+            "states": [
+              "registered",
+              "changeable",
+              "danger"
+            ]
+          },
+          {
+            "id": 2,
+            "line": 278,
+            "date": "2200.6.1",
+            "cg": 2643.87679,
+            "net": 328.88547,
+            "alloys": 265.39284,
+            "alnet": 11.10312,
+            "states": [
+              "registered",
+              "changeable",
+              "danger"
+            ]
+          },
+          {
+            "id": 2,
+            "line": 298,
+            "date": "2200.7.1",
+            "cg": 2972.76879,
+            "net": 328.892,
+            "alloys": 276.49984,
+            "alnet": 11.107,
+            "states": [
+              "registered",
+              "changeable",
+              "danger"
+            ]
+          },
+          {
+            "id": 2,
+            "line": 318,
+            "date": "2200.8.1",
+            "cg": 3001.64579,
+            "net": 28.877,
+            "alloys": 287.60684,
+            "alnet": 11.107,
+            "states": [
+              "registered",
+              "changeable",
+              "danger"
+            ]
+          },
+          {
+            "id": 2,
+            "line": 338,
+            "date": "2200.9.1",
+            "cg": 3030.50779,
+            "net": 28.862,
+            "alloys": 298.71384,
+            "alnet": 11.107,
+            "states": [
+              "registered",
+              "changeable",
+              "danger"
+            ]
+          },
+          {
+            "id": 2,
+            "line": 358,
+            "date": "2200.10.1",
+            "cg": 3059.35779,
+            "net": 28.85,
+            "alloys": 309.82084,
+            "alnet": 11.107,
+            "states": [
+              "registered",
+              "changeable",
+              "danger"
+            ]
+          },
+          {
+            "id": 2,
+            "line": 378,
+            "date": "2200.11.1",
+            "cg": 3088.19279,
+            "net": 28.835,
+            "alloys": 320.92784,
+            "alnet": 11.107,
+            "states": [
+              "registered",
+              "changeable",
+              "danger"
+            ]
+          },
+          {
+            "id": 2,
+            "line": 398,
+            "date": "2200.12.1",
+            "cg": 3117.01279,
+            "net": 28.82,
+            "alloys": 332.03484,
+            "alnet": 11.107,
+            "states": [
+              "registered",
+              "changeable",
+              "danger"
+            ]
+          },
+          {
+            "id": 2,
+            "line": 418,
+            "date": "2201.1.1",
+            "cg": 3145.82079,
+            "net": 28.808,
+            "alloys": 343.14184,
+            "alnet": 11.107,
+            "states": [
+              "registered",
+              "changeable",
+              "danger"
+            ]
+          },
+          {
+            "id": 2,
+            "line": 441,
+            "date": "2201.2.1",
+            "cg": 3160.21365,
+            "net": 14.39286,
+            "alloys": 353.60595,
+            "alnet": 10.46411,
+            "states": [
+              "registered",
+              "changeable"
+            ]
+          },
+          {
+            "id": 2,
+            "line": 459,
+            "date": "2201.3.1",
+            "cg": 3174.59842,
+            "net": 14.38477,
+            "alloys": 364.0709,
+            "alnet": 10.46495,
+            "states": [
+              "registered",
+              "changeable"
+            ]
+          },
+          {
+            "id": 2,
+            "line": 476,
+            "date": "2201.4.1",
+            "cg": 3188.97477,
+            "net": 14.37635,
+            "alloys": 374.53661,
+            "alnet": 10.46571,
+            "states": [
+              "registered",
+              "changeable"
+            ]
+          },
+          {
+            "id": 2,
+            "line": 492,
+            "date": "2201.5.1",
+            "cg": 3203.3427,
+            "net": 14.36793,
+            "alloys": 385.00309,
+            "alnet": 10.46648,
+            "states": [
+              "registered",
+              "changeable"
+            ]
+          },
+          {
+            "id": 2,
+            "line": 508,
+            "date": "2201.6.1",
+            "cg": 3217.70253,
+            "net": 14.35983,
+            "alloys": 395.47041,
+            "alnet": 10.46732,
+            "states": [
+              "registered",
+              "changeable"
+            ]
+          },
+          {
+            "id": 2,
+            "line": 524,
+            "date": "2201.7.1",
+            "cg": 3232.05427,
+            "net": 14.35174,
+            "alloys": 405.93856,
+            "alnet": 10.46815,
+            "states": [
+              "registered",
+              "changeable"
+            ]
+          }
+        ],
+        "interval": null,
+        "order": false,
+        "loss": "2200.1.11"
+      },
+      "3": {
+        "id": 3,
+        "events": [
+          {
+            "line": 15,
+            "date": "2200.1.9",
+            "label": "assigned gray_goo"
+          },
+          {
+            "line": 16,
+            "date": "2200.1.9",
+            "label": "linked"
+          },
+          {
+            "line": 17,
+            "date": "2200.1.9",
+            "label": "hostile"
+          },
+          {
+            "line": 18,
+            "date": "2200.1.9",
+            "label": "deployed"
+          },
+          {
+            "line": 23,
+            "date": "2200.1.9",
+            "label": "native attack"
+          },
+          {
+            "line": 25,
+            "date": "2200.1.9",
+            "label": "native defender"
+          },
+          {
+            "line": 26,
+            "date": "2200.1.9",
+            "label": "native attacker"
+          },
+          {
+            "line": 36,
+            "date": "2200.1.10",
+            "label": "day 1"
+          },
+          {
+            "line": 37,
+            "date": "2200.1.10",
+            "label": "unlocked"
+          },
+          {
+            "line": 38,
+            "date": "2200.1.10",
+            "label": "alloy 210 cg 1500"
+          },
+          {
+            "line": 39,
+            "date": "2200.1.10",
+            "label": "persistent"
+          },
+          {
+            "line": 40,
+            "date": "2200.1.10",
+            "label": "local force"
+          },
+          {
+            "line": 41,
+            "date": "2200.1.10",
+            "label": "hostile now"
+          },
+          {
+            "line": 42,
+            "date": "2200.1.10",
+            "label": "known"
+          },
+          {
+            "line": 43,
+            "date": "2200.1.10",
+            "label": "inside visible"
+          },
+          {
+            "line": 44,
+            "date": "2200.1.10",
+            "label": "engaged"
+          },
+          {
+            "line": 45,
+            "date": "2200.1.10",
+            "label": "still controlled"
+          },
+          {
+            "line": 46,
+            "date": "2200.1.10",
+            "label": "recognized"
+          },
+          {
+            "line": 47,
+            "date": "2200.1.10",
+            "label": "crisis fire"
+          },
+          {
+            "line": 48,
+            "date": "2200.1.10",
+            "label": "native detected"
+          },
+          {
+            "line": 49,
+            "date": "2200.1.10",
+            "label": "visible at detection"
+          },
+          {
+            "line": 93,
+            "date": "2200.1.10",
+            "label": "native destruction"
+          },
+          {
+            "line": 94,
+            "date": "2200.1.10",
+            "label": "home lost"
+          },
+          {
+            "line": 95,
+            "date": "2200.1.10",
+            "label": "military lost"
+          },
+          {
+            "line": 96,
+            "date": "2200.1.10",
+            "label": "inside loss"
+          },
+          {
+            "line": 107,
+            "date": "2200.1.11",
+            "label": "native destruction"
+          },
+          {
+            "line": 108,
+            "date": "2200.1.11",
+            "label": "inside loss"
+          },
+          {
+            "line": 119,
+            "date": "2200.1.14",
+            "label": "native destruction"
+          },
+          {
+            "line": 120,
+            "date": "2200.1.14",
+            "label": "inside loss"
+          },
+          {
+            "line": 123,
+            "date": "2200.1.15",
+            "label": "native destruction"
+          },
+          {
+            "line": 124,
+            "date": "2200.1.15",
+            "label": "inside loss"
+          },
+          {
+            "line": 131,
+            "date": "2200.1.18",
+            "label": "day 9"
+          },
+          {
+            "line": 132,
+            "date": "2200.1.18",
+            "label": "watch"
+          },
+          {
+            "line": 133,
+            "date": "2200.1.18",
+            "label": "review"
+          },
+          {
+            "line": 134,
+            "date": "2200.1.18",
+            "label": "unlocked"
+          },
+          {
+            "line": 135,
+            "date": "2200.1.18",
+            "label": "alloy 210 cg 1500"
+          },
+          {
+            "line": 136,
+            "date": "2200.1.18",
+            "label": "hostile now"
+          },
+          {
+            "line": 137,
+            "date": "2200.1.18",
+            "label": "known"
+          },
+          {
+            "line": 138,
+            "date": "2200.1.18",
+            "label": "recognized"
+          },
+          {
+            "line": 139,
+            "date": "2200.1.18",
+            "label": "crisis loss"
+          },
+          {
+            "line": 140,
+            "date": "2200.1.18",
+            "label": "crisis fire"
+          },
+          {
+            "line": 196,
+            "date": "2200.2.5",
+            "label": "first withdrawal"
+          },
+          {
+            "line": 197,
+            "date": "2200.2.5",
+            "label": "first withdrawn"
+          },
+          {
+            "line": 423,
+            "date": "2201.1.1",
+            "label": "annual survival"
+          }
+        ],
+        "pulses": [
+          {
+            "id": 3,
+            "line": 171,
+            "date": "2200.2.1",
+            "cg": 1567.23751,
+            "net": 317.23751,
+            "alloys": 225.18562,
+            "alnet": 15.18562,
+            "states": [
+              "registered",
+              "changeable",
+              "danger"
+            ]
+          },
+          {
+            "id": 3,
+            "line": 203,
+            "date": "2200.3.1",
+            "cg": 1884.3777,
+            "net": 317.14019,
+            "alloys": 240.29859,
+            "alnet": 15.11297,
+            "states": [
+              "registered",
+              "changeable",
+              "danger"
+            ]
+          },
+          {
+            "id": 3,
+            "line": 223,
+            "date": "2200.4.1",
+            "cg": 2201.51726,
+            "net": 317.13956,
+            "alloys": 255.4125,
+            "alnet": 15.11391,
+            "states": [
+              "registered",
+              "changeable",
+              "danger"
+            ]
+          },
+          {
+            "id": 3,
+            "line": 243,
+            "date": "2200.5.1",
+            "cg": 2518.7025,
+            "net": 317.18524,
+            "alloys": 270.56853,
+            "alnet": 15.15603,
+            "states": [
+              "registered",
+              "changeable",
+              "danger"
+            ]
+          },
+          {
+            "id": 3,
+            "line": 263,
+            "date": "2200.6.1",
+            "cg": 2835.94237,
+            "net": 317.23987,
+            "alloys": 285.7715,
+            "alnet": 15.20297,
+            "states": [
+              "registered",
+              "changeable",
+              "danger"
+            ]
+          },
+          {
+            "id": 3,
+            "line": 283,
+            "date": "2200.7.1",
+            "cg": 3153.19258,
+            "net": 317.25021,
+            "alloys": 300.98333,
+            "alnet": 15.21183,
+            "states": [
+              "registered",
+              "changeable",
+              "danger"
+            ]
+          },
+          {
+            "id": 3,
+            "line": 303,
+            "date": "2200.8.1",
+            "cg": 3170.44216,
+            "net": 17.24958,
+            "alloys": 316.19609,
+            "alnet": 15.21276,
+            "states": [
+              "registered",
+              "changeable",
+              "danger"
+            ]
+          },
+          {
+            "id": 3,
+            "line": 323,
+            "date": "2200.9.1",
+            "cg": 3187.69111,
+            "net": 17.24895,
+            "alloys": 331.40979,
+            "alnet": 15.2137,
+            "states": [
+              "registered",
+              "changeable",
+              "danger"
+            ]
+          },
+          {
+            "id": 3,
+            "line": 343,
+            "date": "2200.10.1",
+            "cg": 3204.93943,
+            "net": 17.24832,
+            "alloys": 346.62443,
+            "alnet": 15.21464,
+            "states": [
+              "registered",
+              "changeable",
+              "danger"
+            ]
+          },
+          {
+            "id": 3,
+            "line": 363,
+            "date": "2200.11.1",
+            "cg": 3222.18562,
+            "net": 17.24619,
+            "alloys": 361.84022,
+            "alnet": 15.21579,
+            "states": [
+              "registered",
+              "changeable",
+              "danger"
+            ]
+          },
+          {
+            "id": 3,
+            "line": 383,
+            "date": "2200.12.1",
+            "cg": 3239.43118,
+            "net": 17.24556,
+            "alloys": 377.05694,
+            "alnet": 15.21672,
+            "states": [
+              "registered",
+              "changeable",
+              "danger"
+            ]
+          },
+          {
+            "id": 3,
+            "line": 403,
+            "date": "2201.1.1",
+            "cg": 3256.67611,
+            "net": 17.24493,
+            "alloys": 392.2746,
+            "alnet": 15.21766,
+            "states": [
+              "registered",
+              "changeable",
+              "danger"
+            ]
+          },
+          {
+            "id": 3,
+            "line": 429,
+            "date": "2201.2.1",
+            "cg": 3273.92041,
+            "net": 17.2443,
+            "alloys": 407.4932,
+            "alnet": 15.2186,
+            "states": [
+              "registered",
+              "changeable"
+            ]
+          },
+          {
+            "id": 3,
+            "line": 447,
+            "date": "2201.3.1",
+            "cg": 3291.16374,
+            "net": 17.24333,
+            "alloys": 422.71266,
+            "alnet": 15.21946,
+            "states": [
+              "registered",
+              "changeable"
+            ]
+          },
+          {
+            "id": 3,
+            "line": 464,
+            "date": "2201.4.1",
+            "cg": 3308.40644,
+            "net": 17.2427,
+            "alloys": 437.93306,
+            "alnet": 15.2204,
+            "states": [
+              "registered",
+              "changeable"
+            ]
+          },
+          {
+            "id": 3,
+            "line": 480,
+            "date": "2201.5.1",
+            "cg": 3325.64668,
+            "net": 17.24024,
+            "alloys": 453.15454,
+            "alnet": 15.22148,
+            "states": [
+              "registered",
+              "changeable"
+            ]
+          },
+          {
+            "id": 3,
+            "line": 496,
+            "date": "2201.6.1",
+            "cg": 3346.03718,
+            "net": 20.3905,
+            "alloys": 471.78654,
+            "alnet": 18.632,
+            "states": [
+              "registered",
+              "changeable"
+            ]
+          },
+          {
+            "id": 3,
+            "line": 512,
+            "date": "2201.7.1",
+            "cg": 3366.15829,
+            "net": 20.12111,
+            "alloys": 490.35306,
+            "alnet": 18.56652,
+            "states": [
+              "registered",
+              "changeable"
+            ]
+          }
+        ],
+        "interval": null,
+        "order": false,
+        "loss": "2200.1.10"
+      },
+      "4": {
+        "id": 4,
+        "events": [
+          {
+            "line": 19,
+            "date": "2200.1.9",
+            "label": "assigned gray_goo"
+          },
+          {
+            "line": 20,
+            "date": "2200.1.9",
+            "label": "linked"
+          },
+          {
+            "line": 21,
+            "date": "2200.1.9",
+            "label": "hostile"
+          },
+          {
+            "line": 22,
+            "date": "2200.1.9",
+            "label": "deployed"
+          },
+          {
+            "line": 27,
+            "date": "2200.1.9",
+            "label": "native attack"
+          },
+          {
+            "line": 28,
+            "date": "2200.1.9",
+            "label": "native defender"
+          },
+          {
+            "line": 29,
+            "date": "2200.1.9",
+            "label": "native attacker"
+          },
+          {
+            "line": 51,
+            "date": "2200.1.10",
+            "label": "day 1"
+          },
+          {
+            "line": 52,
+            "date": "2200.1.10",
+            "label": "unlocked"
+          },
+          {
+            "line": 53,
+            "date": "2200.1.10",
+            "label": "alloy 210 cg 1500"
+          },
+          {
+            "line": 54,
+            "date": "2200.1.10",
+            "label": "persistent"
+          },
+          {
+            "line": 55,
+            "date": "2200.1.10",
+            "label": "local force"
+          },
+          {
+            "line": 56,
+            "date": "2200.1.10",
+            "label": "hostile now"
+          },
+          {
+            "line": 57,
+            "date": "2200.1.10",
+            "label": "known"
+          },
+          {
+            "line": 58,
+            "date": "2200.1.10",
+            "label": "inside visible"
+          },
+          {
+            "line": 59,
+            "date": "2200.1.10",
+            "label": "engaged"
+          },
+          {
+            "line": 60,
+            "date": "2200.1.10",
+            "label": "still controlled"
+          },
+          {
+            "line": 61,
+            "date": "2200.1.10",
+            "label": "recognized"
+          },
+          {
+            "line": 62,
+            "date": "2200.1.10",
+            "label": "crisis fire"
+          },
+          {
+            "line": 63,
+            "date": "2200.1.10",
+            "label": "native detected"
+          },
+          {
+            "line": 64,
+            "date": "2200.1.10",
+            "label": "visible at detection"
+          },
+          {
+            "line": 99,
+            "date": "2200.1.11",
+            "label": "native destruction"
+          },
+          {
+            "line": 100,
+            "date": "2200.1.11",
+            "label": "inside loss"
+          },
+          {
+            "line": 109,
+            "date": "2200.1.11",
+            "label": "home lost"
+          },
+          {
+            "line": 110,
+            "date": "2200.1.11",
+            "label": "military lost"
+          },
+          {
+            "line": 121,
+            "date": "2200.1.14",
+            "label": "native destruction"
+          },
+          {
+            "line": 122,
+            "date": "2200.1.14",
+            "label": "inside loss"
+          },
+          {
+            "line": 125,
+            "date": "2200.1.15",
+            "label": "native destruction"
+          },
+          {
+            "line": 126,
+            "date": "2200.1.15",
+            "label": "inside loss"
+          },
+          {
+            "line": 141,
+            "date": "2200.1.18",
+            "label": "day 9"
+          },
+          {
+            "line": 142,
+            "date": "2200.1.18",
+            "label": "watch"
+          },
+          {
+            "line": 143,
+            "date": "2200.1.18",
+            "label": "review"
+          },
+          {
+            "line": 144,
+            "date": "2200.1.18",
+            "label": "unlocked"
+          },
+          {
+            "line": 145,
+            "date": "2200.1.18",
+            "label": "alloy 210 cg 1500"
+          },
+          {
+            "line": 146,
+            "date": "2200.1.18",
+            "label": "hostile now"
+          },
+          {
+            "line": 147,
+            "date": "2200.1.18",
+            "label": "known"
+          },
+          {
+            "line": 148,
+            "date": "2200.1.18",
+            "label": "recognized"
+          },
+          {
+            "line": 149,
+            "date": "2200.1.18",
+            "label": "crisis loss"
+          },
+          {
+            "line": 150,
+            "date": "2200.1.18",
+            "label": "crisis fire"
+          },
+          {
+            "line": 198,
+            "date": "2200.2.5",
+            "label": "first withdrawal"
+          },
+          {
+            "line": 199,
+            "date": "2200.2.5",
+            "label": "first withdrawn"
+          },
+          {
+            "line": 424,
+            "date": "2201.1.1",
+            "label": "annual survival"
+          }
+        ],
+        "pulses": [
+          {
+            "id": 4,
+            "line": 176,
+            "date": "2200.2.1",
+            "cg": 1560.17572,
+            "net": 310.17572,
+            "alloys": 222.17549,
+            "alnet": 12.17549,
+            "states": [
+              "registered",
+              "changeable",
+              "danger"
+            ]
+          },
+          {
+            "id": 4,
+            "line": 208,
+            "date": "2200.3.1",
+            "cg": 1870.32617,
+            "net": 310.15045,
+            "alloys": 234.3146,
+            "alnet": 12.13911,
+            "states": [
+              "registered",
+              "changeable",
+              "danger"
+            ]
+          },
+          {
+            "id": 4,
+            "line": 228,
+            "date": "2200.4.1",
+            "cg": 2180.46837,
+            "net": 310.1422,
+            "alloys": 246.45371,
+            "alnet": 12.13911,
+            "states": [
+              "registered",
+              "changeable",
+              "danger"
+            ]
+          },
+          {
+            "id": 4,
+            "line": 248,
+            "date": "2200.5.1",
+            "cg": 2490.61062,
+            "net": 310.14225,
+            "alloys": 258.61399,
+            "alnet": 12.16028,
+            "states": [
+              "registered",
+              "changeable",
+              "danger"
+            ]
+          },
+          {
+            "id": 4,
+            "line": 268,
+            "date": "2200.6.1",
+            "cg": 2800.75385,
+            "net": 310.14323,
+            "alloys": 270.79775,
+            "alnet": 12.18376,
+            "states": [
+              "registered",
+              "changeable",
+              "danger"
+            ]
+          },
+          {
+            "id": 4,
+            "line": 288,
+            "date": "2200.7.1",
+            "cg": 3110.89807,
+            "net": 310.14422,
+            "alloys": 283.00503,
+            "alnet": 12.20728,
+            "states": [
+              "registered",
+              "changeable",
+              "danger"
+            ]
+          },
+          {
+            "id": 4,
+            "line": 308,
+            "date": "2200.8.1",
+            "cg": 3121.04057,
+            "net": 10.1425,
+            "alloys": 295.22903,
+            "alnet": 12.224,
+            "states": [
+              "registered",
+              "changeable",
+              "danger"
+            ]
+          },
+          {
+            "id": 4,
+            "line": 328,
+            "date": "2200.9.1",
+            "cg": 3131.17207,
+            "net": 10.1315,
+            "alloys": 307.45303,
+            "alnet": 12.224,
+            "states": [
+              "registered",
+              "changeable",
+              "danger"
+            ]
+          },
+          {
+            "id": 4,
+            "line": 348,
+            "date": "2200.10.1",
+            "cg": 3141.29532,
+            "net": 10.12325,
+            "alloys": 319.67703,
+            "alnet": 12.224,
+            "states": [
+              "registered",
+              "changeable",
+              "danger"
+            ]
+          },
+          {
+            "id": 4,
+            "line": 368,
+            "date": "2200.11.1",
+            "cg": 3151.41032,
+            "net": 10.115,
+            "alloys": 331.90103,
+            "alnet": 12.224,
+            "states": [
+              "registered",
+              "changeable",
+              "danger"
+            ]
+          },
+          {
+            "id": 4,
+            "line": 388,
+            "date": "2200.12.1",
+            "cg": 3161.51707,
+            "net": 10.10675,
+            "alloys": 344.12503,
+            "alnet": 12.224,
+            "states": [
+              "registered",
+              "changeable",
+              "danger"
+            ]
+          },
+          {
+            "id": 4,
+            "line": 408,
+            "date": "2201.1.1",
+            "cg": 3171.61557,
+            "net": 10.0985,
+            "alloys": 356.34903,
+            "alnet": 12.224,
+            "states": [
+              "registered",
+              "changeable",
+              "danger"
+            ]
+          },
+          {
+            "id": 4,
+            "line": 433,
+            "date": "2201.2.1",
+            "cg": 3181.70582,
+            "net": 10.09025,
+            "alloys": 368.57303,
+            "alnet": 12.224,
+            "states": [
+              "registered",
+              "changeable"
+            ]
+          },
+          {
+            "id": 4,
+            "line": 451,
+            "date": "2201.3.1",
+            "cg": 3191.78782,
+            "net": 10.082,
+            "alloys": 380.79703,
+            "alnet": 12.224,
+            "states": [
+              "registered",
+              "changeable"
+            ]
+          },
+          {
+            "id": 4,
+            "line": 468,
+            "date": "2201.4.1",
+            "cg": 3201.86157,
+            "net": 10.07375,
+            "alloys": 393.02103,
+            "alnet": 12.224,
+            "states": [
+              "registered",
+              "changeable"
+            ]
+          },
+          {
+            "id": 4,
+            "line": 484,
+            "date": "2201.5.1",
+            "cg": 3211.92707,
+            "net": 10.0655,
+            "alloys": 405.24503,
+            "alnet": 12.224,
+            "states": [
+              "registered",
+              "changeable"
+            ]
+          },
+          {
+            "id": 4,
+            "line": 500,
+            "date": "2201.6.1",
+            "cg": 3225.48532,
+            "net": 13.55825,
+            "alloys": 420.87703,
+            "alnet": 15.632,
+            "states": [
+              "registered",
+              "changeable"
+            ]
+          },
+          {
+            "id": 4,
+            "line": 516,
+            "date": "2201.7.1",
+            "cg": 3239.03257,
+            "net": 13.54725,
+            "alloys": 436.50903,
+            "alnet": 15.632,
+            "states": [
+              "registered",
+              "changeable"
+            ]
+          }
+        ],
+        "interval": null,
+        "order": false,
+        "loss": "2200.1.11"
+      }
+    },
+    "global": [
+      {
+        "line": 4,
+        "date": "2200.1.9",
+        "label": "SHLAB D1 difficulty 4"
+      },
+      {
+        "line": 5,
+        "date": "2200.1.9",
+        "label": "SHLAB DLC Distant Stars"
+      },
+      {
+        "line": 6,
+        "date": "2200.1.9",
+        "label": "SHLAB DLC Apocalypse"
+      },
+      {
+        "line": 24,
+        "date": "2200.1.9",
+        "label": "SIHAI DIRECT CRISIS"
+      },
+      {
+        "line": 50,
+        "date": "2200.1.10",
+        "label": "SIHAI WATCH VISIBLE"
+      },
+      {
+        "line": 97,
+        "date": "2200.1.10",
+        "label": "SIHAI CRISIS LOSS"
+      },
+      {
+        "line": 98,
+        "date": "2200.1.10",
+        "label": "SIHAI FLEET REVIEW"
+      },
+      {
+        "line": 101,
+        "date": "2200.1.11",
+        "label": "SIHAI CRISIS LOSS"
+      },
+      {
+        "line": 106,
+        "date": "2200.1.11",
+        "label": "SIHAI FLEET REVIEW"
+      },
+      {
+        "line": 113,
+        "date": "2200.1.13",
+        "label": "SIHAI CRISIS LOSS"
+      },
+      {
+        "line": 118,
+        "date": "2200.1.14",
+        "label": "SIHAI FLEET REVIEW"
+      },
+      {
+        "line": 191,
+        "date": "2200.2.4",
+        "label": "SIHAI WATCH LAPSED"
+      },
+      {
+        "line": 200,
+        "date": "2200.2.25",
+        "label": "SIHAI INDUSTRY HOLD"
+      },
+      {
+        "line": 201,
+        "date": "2200.2.26",
+        "label": "SIHAI INDUSTRY HOLD"
+      },
+      {
+        "line": 202,
+        "date": "2200.2.28",
+        "label": "SIHAI INDUSTRY HOLD"
+      },
+      {
+        "line": 427,
+        "date": "2201.1.5",
+        "label": "SIHAI ORDER ACCEPT"
+      },
+      {
+        "line": 428,
+        "date": "2201.1.12",
+        "label": "SIHAI ORDER RELEASED"
+      },
+      {
+        "line": 445,
+        "date": "2201.2.3",
+        "label": "SIHAI ORDER ACCEPT"
+      },
+      {
+        "line": 446,
+        "date": "2201.2.10",
+        "label": "SIHAI ORDER RELEASED"
+      },
+      {
+        "line": 463,
+        "date": "2201.3.8",
+        "label": "SIHAI ORDER ACCEPT"
+      },
+      {
+        "line": 528,
+        "date": "2201.7.22",
+        "label": "SHLIVE D1 no foes or visitors"
+      },
+      {
+        "line": 529,
+        "date": "2201.7.22",
+        "label": "SHLIVE D1 player_out ai_in specials_out"
+      },
+      {
+        "line": 530,
+        "date": "2201.7.22",
+        "label": "SHLIVE D1 alive no shift"
+      }
+    ]
+  },
+  "D2": {
+    "name": "D2",
+    "actors": {
+      "1": {
+        "id": 1,
+        "events": [
+          {
+            "line": 7,
+            "date": "2200.1.9",
+            "label": "assigned gray_goo"
+          },
+          {
+            "line": 8,
+            "date": "2200.1.9",
+            "label": "linked"
+          },
+          {
+            "line": 9,
+            "date": "2200.1.9",
+            "label": "hostile"
+          },
+          {
+            "line": 10,
+            "date": "2200.1.9",
+            "label": "deployed"
+          },
+          {
+            "line": 15,
+            "date": "2200.1.9",
+            "label": "native attack"
+          },
+          {
+            "line": 17,
+            "date": "2200.1.9",
+            "label": "native defender"
+          },
+          {
+            "line": 18,
+            "date": "2200.1.9",
+            "label": "native attacker"
+          },
+          {
+            "line": 22,
+            "date": "2200.1.10",
+            "label": "day 1"
+          },
+          {
+            "line": 23,
+            "date": "2200.1.10",
+            "label": "unlocked"
+          },
+          {
+            "line": 24,
+            "date": "2200.1.10",
+            "label": "alloy 210 cg 1500"
+          },
+          {
+            "line": 25,
+            "date": "2200.1.10",
+            "label": "persistent"
+          },
+          {
+            "line": 26,
+            "date": "2200.1.10",
+            "label": "local force"
+          },
+          {
+            "line": 27,
+            "date": "2200.1.10",
+            "label": "hostile now"
+          },
+          {
+            "line": 28,
+            "date": "2200.1.10",
+            "label": "known"
+          },
+          {
+            "line": 29,
+            "date": "2200.1.10",
+            "label": "inside visible"
+          },
+          {
+            "line": 30,
+            "date": "2200.1.10",
+            "label": "engaged"
+          },
+          {
+            "line": 31,
+            "date": "2200.1.10",
+            "label": "still controlled"
+          },
+          {
+            "line": 32,
+            "date": "2200.1.10",
+            "label": "recognized"
+          },
+          {
+            "line": 33,
+            "date": "2200.1.10",
+            "label": "crisis fire"
+          },
+          {
+            "line": 34,
+            "date": "2200.1.10",
+            "label": "native detected"
+          },
+          {
+            "line": 35,
+            "date": "2200.1.10",
+            "label": "visible at detection"
+          },
+          {
+            "line": 57,
+            "date": "2200.1.13",
+            "label": "native destruction"
+          },
+          {
+            "line": 58,
+            "date": "2200.1.13",
+            "label": "inside loss"
+          },
+          {
+            "line": 59,
+            "date": "2200.1.13",
+            "label": "home lost"
+          },
+          {
+            "line": 60,
+            "date": "2200.1.13",
+            "label": "military lost"
+          },
+          {
+            "line": 61,
+            "date": "2200.1.14",
+            "label": "native destruction"
+          },
+          {
+            "line": 62,
+            "date": "2200.1.14",
+            "label": "inside loss"
+          },
+          {
+            "line": 65,
+            "date": "2200.1.18",
+            "label": "day 9"
+          },
+          {
+            "line": 66,
+            "date": "2200.1.18",
+            "label": "watch"
+          },
+          {
+            "line": 67,
+            "date": "2200.1.18",
+            "label": "review"
+          },
+          {
+            "line": 68,
+            "date": "2200.1.18",
+            "label": "unlocked"
+          },
+          {
+            "line": 69,
+            "date": "2200.1.18",
+            "label": "alloy 210 cg 1250"
+          },
+          {
+            "line": 70,
+            "date": "2200.1.18",
+            "label": "hostile now"
+          },
+          {
+            "line": 71,
+            "date": "2200.1.18",
+            "label": "known"
+          },
+          {
+            "line": 72,
+            "date": "2200.1.18",
+            "label": "recognized"
+          },
+          {
+            "line": 73,
+            "date": "2200.1.18",
+            "label": "crisis loss"
+          },
+          {
+            "line": 74,
+            "date": "2200.1.18",
+            "label": "crisis fire"
+          },
+          {
+            "line": 96,
+            "date": "2200.2.7",
+            "label": "day 28"
+          },
+          {
+            "line": 97,
+            "date": "2200.2.7",
+            "label": "review"
+          },
+          {
+            "line": 98,
+            "date": "2200.2.7",
+            "label": "unlocked"
+          },
+          {
+            "line": 99,
+            "date": "2200.2.7",
+            "label": "alloy 219.35508 cg 1563.5107"
+          },
+          {
+            "line": 100,
+            "date": "2200.2.7",
+            "label": "margin"
+          },
+          {
+            "line": 101,
+            "date": "2200.2.7",
+            "label": "hostile now"
+          },
+          {
+            "line": 102,
+            "date": "2200.2.7",
+            "label": "known"
+          },
+          {
+            "line": 103,
+            "date": "2200.2.7",
+            "label": "recognized"
+          },
+          {
+            "line": 104,
+            "date": "2200.2.7",
+            "label": "metal ready"
+          },
+          {
+            "line": 105,
+            "date": "2200.2.7",
+            "label": "crisis loss"
+          },
+          {
+            "line": 106,
+            "date": "2200.2.7",
+            "label": "crisis fire"
+          },
+          {
+            "line": 118,
+            "date": "2200.2.23",
+            "label": "day 44"
+          },
+          {
+            "line": 119,
+            "date": "2200.2.23",
+            "label": "review"
+          },
+          {
+            "line": 120,
+            "date": "2200.2.23",
+            "label": "unlocked"
+          },
+          {
+            "line": 121,
+            "date": "2200.2.23",
+            "label": "alloy 219.35508 cg 1563.5107"
+          },
+          {
+            "line": 122,
+            "date": "2200.2.23",
+            "label": "margin"
+          },
+          {
+            "line": 123,
+            "date": "2200.2.23",
+            "label": "hostile now"
+          },
+          {
+            "line": 124,
+            "date": "2200.2.23",
+            "label": "known"
+          },
+          {
+            "line": 125,
+            "date": "2200.2.23",
+            "label": "recognized"
+          },
+          {
+            "line": 126,
+            "date": "2200.2.23",
+            "label": "metal ready"
+          },
+          {
+            "line": 127,
+            "date": "2200.2.23",
+            "label": "crisis loss"
+          },
+          {
+            "line": 128,
+            "date": "2200.2.23",
+            "label": "crisis fire"
+          },
+          {
+            "line": 141,
+            "date": "2200.2.26",
+            "label": "fixture new outpost"
+          },
+          {
+            "line": 144,
+            "date": "2200.2.27",
+            "label": "native detected"
+          },
+          {
+            "line": 145,
+            "date": "2200.2.27",
+            "label": "visible at detection"
+          },
+          {
+            "line": 166,
+            "date": "2200.2.28",
+            "label": "lossday 45"
+          },
+          {
+            "line": 167,
+            "date": "2200.2.28",
+            "label": "legal"
+          },
+          {
+            "line": 168,
+            "date": "2200.2.28",
+            "label": "net alloy 9.35508 cg 313.5107"
+          },
+          {
+            "line": 169,
+            "date": "2200.2.28",
+            "label": "free"
+          },
+          {
+            "line": 170,
+            "date": "2200.2.28",
+            "label": "solvent"
+          },
+          {
+            "line": 171,
+            "date": "2200.2.28",
+            "label": "review"
+          },
+          {
+            "line": 172,
+            "date": "2200.2.28",
+            "label": "unlocked"
+          },
+          {
+            "line": 173,
+            "date": "2200.2.28",
+            "label": "alloy 210 cg 1500"
+          },
+          {
+            "line": 174,
+            "date": "2200.2.28",
+            "label": "margin"
+          },
+          {
+            "line": 175,
+            "date": "2200.2.28",
+            "label": "persistent"
+          },
+          {
+            "line": 176,
+            "date": "2200.2.28",
+            "label": "test"
+          },
+          {
+            "line": 177,
+            "date": "2200.2.28",
+            "label": "local force"
+          },
+          {
+            "line": 178,
+            "date": "2200.2.28",
+            "label": "hostile now"
+          },
+          {
+            "line": 179,
+            "date": "2200.2.28",
+            "label": "known"
+          },
+          {
+            "line": 180,
+            "date": "2200.2.28",
+            "label": "inside visible"
+          },
+          {
+            "line": 181,
+            "date": "2200.2.28",
+            "label": "recognized"
+          },
+          {
+            "line": 182,
+            "date": "2200.2.28",
+            "label": "metal ready"
+          },
+          {
+            "line": 183,
+            "date": "2200.2.28",
+            "label": "crisis loss"
+          },
+          {
+            "line": 184,
+            "date": "2200.2.28",
+            "label": "crisis fire"
+          },
+          {
+            "line": 187,
+            "date": "2200.2.30",
+            "label": "day 51"
+          },
+          {
+            "line": 188,
+            "date": "2200.2.30",
+            "label": "consider"
+          },
+          {
+            "line": 189,
+            "date": "2200.2.30",
+            "label": "unlocked"
+          },
+          {
+            "line": 190,
+            "date": "2200.2.30",
+            "label": "alloy 210 cg 1500"
+          },
+          {
+            "line": 191,
+            "date": "2200.2.30",
+            "label": "margin"
+          },
+          {
+            "line": 192,
+            "date": "2200.2.30",
+            "label": "persistent"
+          },
+          {
+            "line": 193,
+            "date": "2200.2.30",
+            "label": "test"
+          },
+          {
+            "line": 194,
+            "date": "2200.2.30",
+            "label": "local force"
+          },
+          {
+            "line": 195,
+            "date": "2200.2.30",
+            "label": "hostile now"
+          },
+          {
+            "line": 196,
+            "date": "2200.2.30",
+            "label": "known"
+          },
+          {
+            "line": 197,
+            "date": "2200.2.30",
+            "label": "inside visible"
+          },
+          {
+            "line": 198,
+            "date": "2200.2.30",
+            "label": "recognized"
+          },
+          {
+            "line": 199,
+            "date": "2200.2.30",
+            "label": "metal ready"
+          },
+          {
+            "line": 200,
+            "date": "2200.2.30",
+            "label": "crisis loss"
+          },
+          {
+            "line": 201,
+            "date": "2200.2.30",
+            "label": "crisis fire"
+          },
+          {
+            "line": 227,
+            "date": "2200.3.3",
+            "label": "native attack"
+          },
+          {
+            "line": 232,
+            "date": "2200.3.12",
+            "label": "native destruction"
+          },
+          {
+            "line": 233,
+            "date": "2200.3.12",
+            "label": "inside loss"
+          },
+          {
+            "line": 234,
+            "date": "2200.3.13",
+            "label": "native destruction"
+          },
+          {
+            "line": 235,
+            "date": "2200.3.13",
+            "label": "inside loss"
+          },
+          {
+            "line": 236,
+            "date": "2200.3.21",
+            "label": "day 72"
+          },
+          {
+            "line": 237,
+            "date": "2200.3.21",
+            "label": "consider"
+          },
+          {
+            "line": 238,
+            "date": "2200.3.21",
+            "label": "unlocked"
+          },
+          {
+            "line": 239,
+            "date": "2200.3.21",
+            "label": "alloy 219.17168 cg 1813.00538"
+          },
+          {
+            "line": 240,
+            "date": "2200.3.21",
+            "label": "margin"
+          },
+          {
+            "line": 241,
+            "date": "2200.3.21",
+            "label": "hostile now"
+          },
+          {
+            "line": 242,
+            "date": "2200.3.21",
+            "label": "known"
+          },
+          {
+            "line": 243,
+            "date": "2200.3.21",
+            "label": "recognized"
+          },
+          {
+            "line": 244,
+            "date": "2200.3.21",
+            "label": "metal ready"
+          },
+          {
+            "line": 245,
+            "date": "2200.3.21",
+            "label": "crisis loss"
+          },
+          {
+            "line": 246,
+            "date": "2200.3.21",
+            "label": "crisis fire"
+          },
+          {
+            "line": 268,
+            "date": "2200.4.21",
+            "label": "day 102"
+          },
+          {
+            "line": 269,
+            "date": "2200.4.21",
+            "label": "consider"
+          },
+          {
+            "line": 270,
+            "date": "2200.4.21",
+            "label": "unlocked"
+          },
+          {
+            "line": 271,
+            "date": "2200.4.21",
+            "label": "alloy 224.90394 cg 2121.29781"
+          },
+          {
+            "line": 272,
+            "date": "2200.4.21",
+            "label": "margin"
+          },
+          {
+            "line": 273,
+            "date": "2200.4.21",
+            "label": "hostile now"
+          },
+          {
+            "line": 274,
+            "date": "2200.4.21",
+            "label": "known"
+          },
+          {
+            "line": 275,
+            "date": "2200.4.21",
+            "label": "recognized"
+          },
+          {
+            "line": 276,
+            "date": "2200.4.21",
+            "label": "metal ready"
+          },
+          {
+            "line": 277,
+            "date": "2200.4.21",
+            "label": "crisis loss"
+          },
+          {
+            "line": 278,
+            "date": "2200.4.21",
+            "label": "crisis fire"
+          },
+          {
+            "line": 291,
+            "date": "2200.4.26",
+            "label": "fixture new outpost"
+          },
+          {
+            "line": 295,
+            "date": "2200.4.27",
+            "label": "native detected"
+          },
+          {
+            "line": 296,
+            "date": "2200.4.27",
+            "label": "visible at detection"
+          },
+          {
+            "line": 321,
+            "date": "2200.4.28",
+            "label": "native economic change"
+          },
+          {
+            "line": 322,
+            "date": "2200.4.28",
+            "label": "native military change"
+          },
+          {
+            "line": 324,
+            "date": "2200.4.28",
+            "label": "lossday 105"
+          },
+          {
+            "line": 325,
+            "date": "2200.4.28",
+            "label": "legal"
+          },
+          {
+            "line": 326,
+            "date": "2200.4.28",
+            "label": "net alloy 5.73226 cg 308.29243"
+          },
+          {
+            "line": 327,
+            "date": "2200.4.28",
+            "label": "remote unseen"
+          },
+          {
+            "line": 328,
+            "date": "2200.4.28",
+            "label": "committed"
+          },
+          {
+            "line": 329,
+            "date": "2200.4.28",
+            "label": "locked"
+          },
+          {
+            "line": 330,
+            "date": "2200.4.28",
+            "label": "solvent"
+          },
+          {
+            "line": 331,
+            "date": "2200.4.28",
+            "label": "watch"
+          },
+          {
+            "line": 332,
+            "date": "2200.4.28",
+            "label": "shift"
+          },
+          {
+            "line": 333,
+            "date": "2200.4.28",
+            "label": "military"
+          },
+          {
+            "line": 334,
+            "date": "2200.4.28",
+            "label": "alloy 210 cg 1500"
+          },
+          {
+            "line": 335,
+            "date": "2200.4.28",
+            "label": "persistent"
+          },
+          {
+            "line": 336,
+            "date": "2200.4.28",
+            "label": "local force"
+          },
+          {
+            "line": 337,
+            "date": "2200.4.28",
+            "label": "hostile now"
+          },
+          {
+            "line": 338,
+            "date": "2200.4.28",
+            "label": "known"
+          },
+          {
+            "line": 339,
+            "date": "2200.4.28",
+            "label": "inside visible"
+          },
+          {
+            "line": 340,
+            "date": "2200.4.28",
+            "label": "recognized"
+          },
+          {
+            "line": 341,
+            "date": "2200.4.28",
+            "label": "metal ready"
+          },
+          {
+            "line": 342,
+            "date": "2200.4.28",
+            "label": "crisis loss"
+          },
+          {
+            "line": 343,
+            "date": "2200.4.28",
+            "label": "crisis fire"
+          },
+          {
+            "line": 364,
+            "date": "2200.4.29",
+            "label": "native attack"
+          },
+          {
+            "line": 365,
+            "date": "2200.4.30",
+            "label": "lossday 107"
+          },
+          {
+            "line": 366,
+            "date": "2200.4.30",
+            "label": "legal"
+          },
+          {
+            "line": 367,
+            "date": "2200.4.30",
+            "label": "net alloy 5.73226 cg 308.29243"
+          },
+          {
+            "line": 368,
+            "date": "2200.4.30",
+            "label": "remote unseen"
+          },
+          {
+            "line": 369,
+            "date": "2200.4.30",
+            "label": "committed"
+          },
+          {
+            "line": 370,
+            "date": "2200.4.30",
+            "label": "locked"
+          },
+          {
+            "line": 371,
+            "date": "2200.4.30",
+            "label": "solvent"
+          },
+          {
+            "line": 372,
+            "date": "2200.4.30",
+            "label": "watch"
+          },
+          {
+            "line": 373,
+            "date": "2200.4.30",
+            "label": "shift"
+          },
+          {
+            "line": 374,
+            "date": "2200.4.30",
+            "label": "military"
+          },
+          {
+            "line": 375,
+            "date": "2200.4.30",
+            "label": "alloy 210 cg 1500"
+          },
+          {
+            "line": 376,
+            "date": "2200.4.30",
+            "label": "persistent"
+          },
+          {
+            "line": 377,
+            "date": "2200.4.30",
+            "label": "local force"
+          },
+          {
+            "line": 378,
+            "date": "2200.4.30",
+            "label": "hostile now"
+          },
+          {
+            "line": 379,
+            "date": "2200.4.30",
+            "label": "known"
+          },
+          {
+            "line": 380,
+            "date": "2200.4.30",
+            "label": "inside visible"
+          },
+          {
+            "line": 381,
+            "date": "2200.4.30",
+            "label": "recognized"
+          },
+          {
+            "line": 382,
+            "date": "2200.4.30",
+            "label": "metal ready"
+          },
+          {
+            "line": 383,
+            "date": "2200.4.30",
+            "label": "crisis loss"
+          },
+          {
+            "line": 384,
+            "date": "2200.4.30",
+            "label": "crisis fire"
+          },
+          {
+            "line": 404,
+            "date": "2200.5.5",
+            "label": "day 116"
+          },
+          {
+            "line": 405,
+            "date": "2200.5.5",
+            "label": "watch"
+          },
+          {
+            "line": 406,
+            "date": "2200.5.5",
+            "label": "shift"
+          },
+          {
+            "line": 407,
+            "date": "2200.5.5",
+            "label": "military"
+          },
+          {
+            "line": 408,
+            "date": "2200.5.5",
+            "label": "alloy 217.04011 cg 1802.00753"
+          },
+          {
+            "line": 409,
+            "date": "2200.5.5",
+            "label": "persistent"
+          },
+          {
+            "line": 410,
+            "date": "2200.5.5",
+            "label": "local force"
+          },
+          {
+            "line": 411,
+            "date": "2200.5.5",
+            "label": "hostile now"
+          },
+          {
+            "line": 412,
+            "date": "2200.5.5",
+            "label": "known"
+          },
+          {
+            "line": 413,
+            "date": "2200.5.5",
+            "label": "inside visible"
+          },
+          {
+            "line": 414,
+            "date": "2200.5.5",
+            "label": "recognized"
+          },
+          {
+            "line": 415,
+            "date": "2200.5.5",
+            "label": "metal ready"
+          },
+          {
+            "line": 416,
+            "date": "2200.5.5",
+            "label": "crisis loss"
+          },
+          {
+            "line": 417,
+            "date": "2200.5.5",
+            "label": "crisis fire"
+          },
+          {
+            "line": 432,
+            "date": "2200.5.8",
+            "label": "native destruction"
+          },
+          {
+            "line": 433,
+            "date": "2200.5.8",
+            "label": "inside loss"
+          },
+          {
+            "line": 434,
+            "date": "2200.5.9",
+            "label": "native destruction"
+          },
+          {
+            "line": 435,
+            "date": "2200.5.9",
+            "label": "inside loss"
+          },
+          {
+            "line": 440,
+            "date": "2200.5.11",
+            "label": "first withdrawal"
+          },
+          {
+            "line": 441,
+            "date": "2200.5.11",
+            "label": "first withdrawn"
+          },
+          {
+            "line": 480,
+            "date": "2200.6.9",
+            "label": "lossday 146"
+          },
+          {
+            "line": 481,
+            "date": "2200.6.9",
+            "label": "legal"
+          },
+          {
+            "line": 482,
+            "date": "2200.6.9",
+            "label": "net alloy 7.05585 cg 302.1426"
+          },
+          {
+            "line": 483,
+            "date": "2200.6.9",
+            "label": "remote unseen"
+          },
+          {
+            "line": 484,
+            "date": "2200.6.9",
+            "label": "committed"
+          },
+          {
+            "line": 485,
+            "date": "2200.6.9",
+            "label": "locked"
+          },
+          {
+            "line": 486,
+            "date": "2200.6.9",
+            "label": "solvent"
+          },
+          {
+            "line": 487,
+            "date": "2200.6.9",
+            "label": "shift"
+          },
+          {
+            "line": 488,
+            "date": "2200.6.9",
+            "label": "military"
+          },
+          {
+            "line": 489,
+            "date": "2200.6.9",
+            "label": "alloy 224.09596 cg 2104.15013"
+          },
+          {
+            "line": 490,
+            "date": "2200.6.9",
+            "label": "hostile now"
+          },
+          {
+            "line": 491,
+            "date": "2200.6.9",
+            "label": "known"
+          },
+          {
+            "line": 492,
+            "date": "2200.6.9",
+            "label": "recognized"
+          },
+          {
+            "line": 493,
+            "date": "2200.6.9",
+            "label": "metal ready"
+          },
+          {
+            "line": 494,
+            "date": "2200.6.9",
+            "label": "crisis loss"
+          },
+          {
+            "line": 495,
+            "date": "2200.6.14",
+            "label": "day 155"
+          },
+          {
+            "line": 496,
+            "date": "2200.6.14",
+            "label": "shift"
+          },
+          {
+            "line": 497,
+            "date": "2200.6.14",
+            "label": "military"
+          },
+          {
+            "line": 498,
+            "date": "2200.6.14",
+            "label": "alloy 224.09596 cg 2104.15013"
+          },
+          {
+            "line": 499,
+            "date": "2200.6.14",
+            "label": "hostile now"
+          },
+          {
+            "line": 500,
+            "date": "2200.6.14",
+            "label": "known"
+          },
+          {
+            "line": 501,
+            "date": "2200.6.14",
+            "label": "recognized"
+          },
+          {
+            "line": 502,
+            "date": "2200.6.14",
+            "label": "metal ready"
+          },
+          {
+            "line": 503,
+            "date": "2200.6.14",
+            "label": "crisis loss"
+          },
+          {
+            "line": 531,
+            "date": "2200.7.3",
+            "label": "end withdrawal"
+          },
+          {
+            "line": 532,
+            "date": "2200.7.3",
+            "label": "withdrawn"
+          },
+          {
+            "line": 535,
+            "date": "2200.7.4",
+            "label": "foe destroyed"
+          },
+          {
+            "line": 555,
+            "date": "2200.8.15",
+            "label": "test drain"
+          },
+          {
+            "line": 641,
+            "date": "2201.1.1",
+            "label": "annual survival"
+          },
+          {
+            "line": 642,
+            "date": "2201.1.1",
+            "label": "annual conversion"
+          },
+          {
+            "line": 643,
+            "date": "2201.1.1",
+            "label": "annual military"
+          },
+          {
+            "line": 644,
+            "date": "2201.1.1",
+            "label": "annual cost"
+          },
+          {
+            "line": 664,
+            "date": "2201.2.19",
+            "label": "test relief"
+          },
+          {
+            "line": 773,
+            "date": "2202.1.1",
+            "label": "annual survival"
+          },
+          {
+            "line": 774,
+            "date": "2202.1.1",
+            "label": "annual conversion"
+          },
+          {
+            "line": 775,
+            "date": "2202.1.1",
+            "label": "annual military"
+          },
+          {
+            "line": 801,
+            "date": "2203.1.1",
+            "label": "annual survival"
+          },
+          {
+            "line": 802,
+            "date": "2203.1.1",
+            "label": "annual conversion"
+          },
+          {
+            "line": 803,
+            "date": "2203.1.1",
+            "label": "annual military"
+          },
+          {
+            "line": 804,
+            "date": "2203.1.1",
+            "label": "annual home"
+          },
+          {
+            "line": 815,
+            "date": "2204.1.1",
+            "label": "annual survival"
+          },
+          {
+            "line": 816,
+            "date": "2204.1.1",
+            "label": "annual conversion"
+          },
+          {
+            "line": 817,
+            "date": "2204.1.1",
+            "label": "annual military"
+          },
+          {
+            "line": 825,
+            "date": "2205.1.1",
+            "label": "annual survival"
+          },
+          {
+            "line": 826,
+            "date": "2205.1.1",
+            "label": "annual conversion"
+          },
+          {
+            "line": 827,
+            "date": "2205.1.1",
+            "label": "annual military"
+          },
+          {
+            "line": 828,
+            "date": "2205.1.1",
+            "label": "annual home"
+          },
+          {
+            "line": 844,
+            "date": "2206.1.1",
+            "label": "annual survival"
+          },
+          {
+            "line": 845,
+            "date": "2206.1.1",
+            "label": "annual conversion"
+          },
+          {
+            "line": 846,
+            "date": "2206.1.1",
+            "label": "annual military"
+          },
+          {
+            "line": 847,
+            "date": "2206.1.1",
+            "label": "annual home"
+          },
+          {
+            "line": 857,
+            "date": "2207.1.1",
+            "label": "annual survival"
+          },
+          {
+            "line": 858,
+            "date": "2207.1.1",
+            "label": "annual conversion"
+          },
+          {
+            "line": 859,
+            "date": "2207.1.1",
+            "label": "annual military"
+          },
+          {
+            "line": 865,
+            "date": "2208.1.1",
+            "label": "annual survival"
+          },
+          {
+            "line": 866,
+            "date": "2208.1.1",
+            "label": "annual conversion"
+          },
+          {
+            "line": 867,
+            "date": "2208.1.1",
+            "label": "annual military"
+          },
+          {
+            "line": 877,
+            "date": "2209.1.1",
+            "label": "annual survival"
+          },
+          {
+            "line": 878,
+            "date": "2209.1.1",
+            "label": "annual conversion"
+          },
+          {
+            "line": 879,
+            "date": "2209.1.1",
+            "label": "annual military"
+          },
+          {
+            "line": 890,
+            "date": "2209.11.19",
+            "label": "late followup"
+          },
+          {
+            "line": 891,
+            "date": "2209.11.19",
+            "label": "test reserves"
+          },
+          {
+            "line": 926,
+            "date": "2210.1.1",
+            "label": "annual survival"
+          },
+          {
+            "line": 927,
+            "date": "2210.1.1",
+            "label": "annual conversion"
+          },
+          {
+            "line": 928,
+            "date": "2210.1.1",
+            "label": "annual military"
+          },
+          {
+            "line": 929,
+            "date": "2210.1.1",
+            "label": "annual home"
+          },
+          {
+            "line": 986,
+            "date": "2210.4.30",
+            "label": "native economic change"
+          },
+          {
+            "line": 987,
+            "date": "2210.4.30",
+            "label": "nonmilitary change"
+          },
+          {
+            "line": 1065,
+            "date": "2211.1.1",
+            "label": "annual survival"
+          }
+        ],
+        "pulses": [
+          {
+            "id": 1,
+            "line": 85,
+            "date": "2200.2.1",
+            "cg": 1563.5107,
+            "net": 313.5107,
+            "alloys": 219.35508,
+            "alnet": 9.35508,
+            "states": [
+              "registered",
+              "changeable",
+              "danger"
+            ],
+            "elapsed": -87
+          },
+          {
+            "id": 1,
+            "line": 217,
+            "date": "2200.3.1",
+            "cg": 1813.00538,
+            "net": 313.00538,
+            "alloys": 219.17168,
+            "alnet": 9.17168,
+            "states": [
+              "registered",
+              "changeable",
+              "danger"
+            ],
+            "elapsed": -57
+          },
+          {
+            "id": 1,
+            "line": 258,
+            "date": "2200.4.1",
+            "cg": 2121.29781,
+            "net": 308.29243,
+            "alloys": 224.90394,
+            "alnet": 5.73226,
+            "states": [
+              "registered",
+              "changeable",
+              "danger"
+            ],
+            "elapsed": -27
+          },
+          {
+            "id": 1,
+            "line": 385,
+            "date": "2200.5.1",
+            "cg": 1802.00753,
+            "net": 302.00753,
+            "alloys": 217.04011,
+            "alnet": 7.04011,
+            "states": [
+              "registered",
+              "conversion",
+              "own lock",
+              "military read",
+              "cooldown",
+              "preoccupied",
+              "danger"
+            ],
+            "elapsed": 3
+          },
+          {
+            "id": 1,
+            "line": 446,
+            "date": "2200.6.1",
+            "cg": 2104.15013,
+            "net": 302.1426,
+            "alloys": 224.09596,
+            "alnet": 7.05585,
+            "states": [
+              "registered",
+              "conversion",
+              "own lock",
+              "military read",
+              "cooldown",
+              "preoccupied",
+              "danger"
+            ],
+            "elapsed": 33
+          },
+          {
+            "id": 1,
+            "line": 513,
+            "date": "2200.7.1",
+            "cg": 2406.3579,
+            "net": 302.20777,
+            "alloys": 231.15392,
+            "alnet": 7.05796,
+            "states": [
+              "registered",
+              "conversion",
+              "own lock",
+              "military read",
+              "cooldown",
+              "preoccupied",
+              "danger"
+            ],
+            "elapsed": 63
+          },
+          {
+            "id": 1,
+            "line": 539,
+            "date": "2200.8.1",
+            "cg": 2408.63723,
+            "net": 2.27933,
+            "alloys": 238.21005,
+            "alnet": 7.05613,
+            "states": [
+              "registered",
+              "conversion",
+              "own lock",
+              "military read",
+              "cooldown",
+              "danger"
+            ],
+            "elapsed": 93
+          },
+          {
+            "id": 1,
+            "line": 557,
+            "date": "2200.9.1",
+            "cg": 397.35718,
+            "net": -92.64282,
+            "alloys": 245.26326,
+            "alnet": 7.05321,
+            "states": [
+              "registered",
+              "conversion",
+              "own lock",
+              "military read",
+              "cooldown",
+              "danger"
+            ],
+            "elapsed": 123
+          },
+          {
+            "id": 1,
+            "line": 573,
+            "date": "2200.10.1",
+            "cg": 304.79271,
+            "net": -92.56447,
+            "alloys": 252.31362,
+            "alnet": 7.05036,
+            "states": [
+              "registered",
+              "conversion",
+              "own lock",
+              "military read",
+              "cooldown",
+              "danger"
+            ],
+            "elapsed": 153
+          },
+          {
+            "id": 1,
+            "line": 589,
+            "date": "2200.11.1",
+            "cg": 512.30691,
+            "net": -92.4858,
+            "alloys": 259.36119,
+            "alnet": 7.04757,
+            "states": [
+              "registered",
+              "conversion",
+              "down",
+              "own lock",
+              "military read",
+              "cooldown",
+              "danger"
+            ],
+            "elapsed": 183
+          },
+          {
+            "id": 1,
+            "line": 607,
+            "date": "2200.12.1",
+            "cg": 469.90065,
+            "net": -92.40626,
+            "alloys": 291.40611,
+            "alnet": 7.04492,
+            "states": [
+              "registered",
+              "conversion",
+              "strain",
+              "own lock",
+              "military read",
+              "cooldown",
+              "danger"
+            ],
+            "elapsed": 213
+          },
+          {
+            "id": 1,
+            "line": 624,
+            "date": "2201.1.1",
+            "cg": 472.57453,
+            "net": 2.67388,
+            "alloys": 298.44849,
+            "alnet": 7.04238,
+            "states": [
+              "registered",
+              "conversion",
+              "strain",
+              "own lock",
+              "military read",
+              "cooldown",
+              "danger"
+            ],
+            "elapsed": 243
+          },
+          {
+            "id": 1,
+            "line": 649,
+            "date": "2201.2.1",
+            "cg": 475.32878,
+            "net": 2.75425,
+            "alloys": 305.48836,
+            "alnet": 7.03987,
+            "states": [
+              "registered",
+              "conversion",
+              "strain",
+              "own lock",
+              "military read",
+              "cooldown"
+            ],
+            "elapsed": 273
+          },
+          {
+            "id": 1,
+            "line": 666,
+            "date": "2201.3.1",
+            "cg": 1982.83526,
+            "net": 302.83526,
+            "alloys": 312.52583,
+            "alnet": 7.03747,
+            "states": [
+              "registered",
+              "conversion",
+              "strain",
+              "own lock",
+              "military read",
+              "cooldown"
+            ],
+            "elapsed": 303
+          },
+          {
+            "id": 1,
+            "line": 681,
+            "date": "2201.4.1",
+            "cg": 2285.75233,
+            "net": 302.91707,
+            "alloys": 319.56103,
+            "alnet": 7.0352,
+            "states": [
+              "registered",
+              "conversion",
+              "strain",
+              "own lock",
+              "military read",
+              "cooldown"
+            ],
+            "elapsed": 333
+          },
+          {
+            "id": 1,
+            "line": 696,
+            "date": "2201.5.1",
+            "cg": 2588.75156,
+            "net": 302.99923,
+            "alloys": 326.59403,
+            "alnet": 7.033,
+            "states": [
+              "registered",
+              "conversion",
+              "strain",
+              "up",
+              "own lock",
+              "military read",
+              "cooldown"
+            ],
+            "elapsed": 363
+          },
+          {
+            "id": 1,
+            "line": 713,
+            "date": "2201.6.1",
+            "cg": 2894.79914,
+            "net": 306.04758,
+            "alloys": 337.3658,
+            "alnet": 10.77177,
+            "states": [
+              "registered",
+              "conversion",
+              "own lock",
+              "military read",
+              "cooldown"
+            ],
+            "elapsed": 393
+          },
+          {
+            "id": 1,
+            "line": 729,
+            "date": "2201.7.1",
+            "cg": 2900.8858,
+            "net": 6.08666,
+            "alloys": 348.1504,
+            "alnet": 10.7846,
+            "states": [
+              "registered",
+              "conversion",
+              "own lock",
+              "military read",
+              "cooldown"
+            ],
+            "elapsed": 423
+          },
+          {
+            "id": 1,
+            "line": 744,
+            "date": "2201.8.1",
+            "cg": 2907.0115,
+            "net": 6.1257,
+            "alloys": 358.94782,
+            "alnet": 10.79742,
+            "states": [
+              "registered",
+              "conversion",
+              "own lock",
+              "military read",
+              "cooldown"
+            ],
+            "elapsed": 453
+          },
+          {
+            "id": 1,
+            "line": 758,
+            "date": "2201.9.1",
+            "cg": 2913.17625,
+            "net": 6.16475,
+            "alloys": 369.75805,
+            "alnet": 10.81023,
+            "states": [
+              "registered",
+              "conversion",
+              "own lock",
+              "military read",
+              "cooldown"
+            ],
+            "elapsed": 483
+          },
+          {
+            "id": 1,
+            "line": 894,
+            "date": "2209.12.1",
+            "cg": 3863.57479,
+            "net": 19.2715,
+            "alloys": 2605.008,
+            "alnet": 105.008,
+            "states": [
+              "registered",
+              "conversion",
+              "own lock",
+              "military read",
+              "cooldown",
+              "reserve ok"
+            ],
+            "elapsed": 3453
+          },
+          {
+            "id": 1,
+            "line": 910,
+            "date": "2210.1.1",
+            "cg": 3882.81929,
+            "net": 19.2445,
+            "alloys": 2260.016,
+            "alnet": 105.008,
+            "states": [
+              "registered",
+              "conversion",
+              "own lock",
+              "military read",
+              "cooldown",
+              "reserve ok"
+            ],
+            "elapsed": 3483
+          },
+          {
+            "id": 1,
+            "line": 933,
+            "date": "2210.2.1",
+            "cg": 3902.03379,
+            "net": 19.2145,
+            "alloys": 2015.024,
+            "alnet": 105.008,
+            "states": [
+              "registered",
+              "conversion",
+              "own lock",
+              "military read",
+              "cooldown",
+              "reserve ok"
+            ],
+            "elapsed": 3513
+          },
+          {
+            "id": 1,
+            "line": 949,
+            "date": "2210.3.1",
+            "cg": 3921.21829,
+            "net": 19.1845,
+            "alloys": 1939.0744,
+            "alnet": 104.0504,
+            "states": [
+              "registered",
+              "conversion",
+              "own lock",
+              "military read",
+              "cooldown",
+              "reserve ok"
+            ],
+            "elapsed": 3543
+          },
+          {
+            "id": 1,
+            "line": 966,
+            "date": "2210.4.1",
+            "cg": 3938.27279,
+            "net": 17.0545,
+            "alloys": 2043.1248,
+            "alnet": 104.0504,
+            "states": [
+              "registered",
+              "conversion",
+              "own lock",
+              "military read",
+              "cooldown",
+              "reserve ok"
+            ],
+            "elapsed": 3573
+          },
+          {
+            "id": 1,
+            "line": 989,
+            "date": "2210.5.1",
+            "cg": 3968.49729,
+            "net": 30.2245,
+            "alloys": 1942.4964,
+            "alnet": 99.3716,
+            "states": [
+              "registered",
+              "cooldown"
+            ],
+            "elapsed": 3603
+          },
+          {
+            "id": 1,
+            "line": 997,
+            "date": "2210.6.1",
+            "cg": 3998.69179,
+            "net": 30.1945,
+            "alloys": 2041.868,
+            "alnet": 99.3716,
+            "states": [
+              "registered",
+              "cooldown"
+            ],
+            "elapsed": 3633
+          },
+          {
+            "id": 1,
+            "line": 1006,
+            "date": "2210.7.1",
+            "cg": 4028.85929,
+            "net": 30.1675,
+            "alloys": 1940.282,
+            "alnet": 98.414,
+            "states": [
+              "registered",
+              "cooldown"
+            ],
+            "elapsed": 3663
+          },
+          {
+            "id": 1,
+            "line": 1015,
+            "date": "2210.8.1",
+            "cg": 4063.36679,
+            "net": 34.5075,
+            "alloys": 1841.5544,
+            "alnet": 101.2724,
+            "states": [
+              "registered",
+              "cooldown"
+            ],
+            "elapsed": 3693
+          },
+          {
+            "id": 1,
+            "line": 1023,
+            "date": "2210.9.1",
+            "cg": 3997.32229,
+            "net": 33.9555,
+            "alloys": 1842.8268,
+            "alnet": 101.2724,
+            "states": [
+              "registered",
+              "cooldown"
+            ],
+            "elapsed": 3723
+          },
+          {
+            "id": 1,
+            "line": 1031,
+            "date": "2210.10.1",
+            "cg": 4031.25629,
+            "net": 33.934,
+            "alloys": 1763.1416,
+            "alnet": 100.3148,
+            "states": [
+              "registered",
+              "cooldown"
+            ],
+            "elapsed": 3753
+          },
+          {
+            "id": 1,
+            "line": 1039,
+            "date": "2210.11.1",
+            "cg": 4066.09379,
+            "net": 34.8375,
+            "alloys": 1763.4564,
+            "alnet": 100.3148,
+            "states": [
+              "registered",
+              "cooldown"
+            ],
+            "elapsed": 3783
+          },
+          {
+            "id": 1,
+            "line": 1049,
+            "date": "2210.12.1",
+            "cg": 4100.85979,
+            "net": 34.766,
+            "alloys": 1683.2924,
+            "alnet": 99.836,
+            "states": [
+              "registered",
+              "cooldown"
+            ],
+            "elapsed": 3813
+          },
+          {
+            "id": 1,
+            "line": 1057,
+            "date": "2211.1.1",
+            "cg": 4134.53211,
+            "net": 33.67232,
+            "alloys": 1683.11784,
+            "alnet": 99.82544,
+            "states": [
+              "registered",
+              "cooldown"
+            ],
+            "elapsed": 3843
+          },
+          {
+            "id": 1,
+            "line": 1068,
+            "date": "2211.2.1",
+            "cg": 4167.28675,
+            "net": 32.75464,
+            "alloys": 1502.42108,
+            "alnet": 99.30324,
+            "states": [
+              "registered",
+              "cooldown"
+            ],
+            "elapsed": 3873
+          },
+          {
+            "id": 1,
+            "line": 1077,
+            "date": "2211.3.1",
+            "cg": 4199.86625,
+            "net": 32.5795,
+            "alloys": 1601.68861,
+            "alnet": 99.26753,
+            "states": [
+              "registered",
+              "cooldown"
+            ],
+            "elapsed": 3903
+          }
+        ],
+        "interval": 3602,
+        "order": false,
+        "loss": "2200.1.13"
+      },
+      "2": {
+        "id": 2,
+        "events": [
+          {
+            "line": 11,
+            "date": "2200.1.9",
+            "label": "assigned gray_goo"
+          },
+          {
+            "line": 12,
+            "date": "2200.1.9",
+            "label": "linked"
+          },
+          {
+            "line": 13,
+            "date": "2200.1.9",
+            "label": "hostile"
+          },
+          {
+            "line": 14,
+            "date": "2200.1.9",
+            "label": "deployed"
+          },
+          {
+            "line": 19,
+            "date": "2200.1.9",
+            "label": "native attack"
+          },
+          {
+            "line": 20,
+            "date": "2200.1.9",
+            "label": "native defender"
+          },
+          {
+            "line": 21,
+            "date": "2200.1.9",
+            "label": "native attacker"
+          },
+          {
+            "line": 37,
+            "date": "2200.1.10",
+            "label": "day 1"
+          },
+          {
+            "line": 38,
+            "date": "2200.1.10",
+            "label": "unlocked"
+          },
+          {
+            "line": 39,
+            "date": "2200.1.10",
+            "label": "alloy 210 cg 1500"
+          },
+          {
+            "line": 40,
+            "date": "2200.1.10",
+            "label": "persistent"
+          },
+          {
+            "line": 41,
+            "date": "2200.1.10",
+            "label": "local force"
+          },
+          {
+            "line": 42,
+            "date": "2200.1.10",
+            "label": "hostile now"
+          },
+          {
+            "line": 43,
+            "date": "2200.1.10",
+            "label": "known"
+          },
+          {
+            "line": 44,
+            "date": "2200.1.10",
+            "label": "inside visible"
+          },
+          {
+            "line": 45,
+            "date": "2200.1.10",
+            "label": "engaged"
+          },
+          {
+            "line": 46,
+            "date": "2200.1.10",
+            "label": "still controlled"
+          },
+          {
+            "line": 47,
+            "date": "2200.1.10",
+            "label": "recognized"
+          },
+          {
+            "line": 48,
+            "date": "2200.1.10",
+            "label": "crisis fire"
+          },
+          {
+            "line": 49,
+            "date": "2200.1.10",
+            "label": "native detected"
+          },
+          {
+            "line": 50,
+            "date": "2200.1.10",
+            "label": "visible at detection"
+          },
+          {
+            "line": 51,
+            "date": "2200.1.13",
+            "label": "native destruction"
+          },
+          {
+            "line": 52,
+            "date": "2200.1.13",
+            "label": "home lost"
+          },
+          {
+            "line": 53,
+            "date": "2200.1.13",
+            "label": "military lost"
+          },
+          {
+            "line": 54,
+            "date": "2200.1.13",
+            "label": "inside loss"
+          },
+          {
+            "line": 63,
+            "date": "2200.1.14",
+            "label": "native destruction"
+          },
+          {
+            "line": 64,
+            "date": "2200.1.14",
+            "label": "inside loss"
+          },
+          {
+            "line": 75,
+            "date": "2200.1.18",
+            "label": "day 9"
+          },
+          {
+            "line": 76,
+            "date": "2200.1.18",
+            "label": "watch"
+          },
+          {
+            "line": 77,
+            "date": "2200.1.18",
+            "label": "review"
+          },
+          {
+            "line": 78,
+            "date": "2200.1.18",
+            "label": "unlocked"
+          },
+          {
+            "line": 79,
+            "date": "2200.1.18",
+            "label": "alloy 210 cg 1500"
+          },
+          {
+            "line": 80,
+            "date": "2200.1.18",
+            "label": "hostile now"
+          },
+          {
+            "line": 81,
+            "date": "2200.1.18",
+            "label": "known"
+          },
+          {
+            "line": 82,
+            "date": "2200.1.18",
+            "label": "recognized"
+          },
+          {
+            "line": 83,
+            "date": "2200.1.18",
+            "label": "crisis loss"
+          },
+          {
+            "line": 84,
+            "date": "2200.1.18",
+            "label": "crisis fire"
+          },
+          {
+            "line": 107,
+            "date": "2200.2.7",
+            "label": "day 28"
+          },
+          {
+            "line": 108,
+            "date": "2200.2.7",
+            "label": "review"
+          },
+          {
+            "line": 109,
+            "date": "2200.2.7",
+            "label": "unlocked"
+          },
+          {
+            "line": 110,
+            "date": "2200.2.7",
+            "label": "alloy 221.05786 cg 1328.68781"
+          },
+          {
+            "line": 111,
+            "date": "2200.2.7",
+            "label": "margin"
+          },
+          {
+            "line": 112,
+            "date": "2200.2.7",
+            "label": "hostile now"
+          },
+          {
+            "line": 113,
+            "date": "2200.2.7",
+            "label": "known"
+          },
+          {
+            "line": 114,
+            "date": "2200.2.7",
+            "label": "recognized"
+          },
+          {
+            "line": 115,
+            "date": "2200.2.7",
+            "label": "metal ready"
+          },
+          {
+            "line": 116,
+            "date": "2200.2.7",
+            "label": "crisis loss"
+          },
+          {
+            "line": 117,
+            "date": "2200.2.7",
+            "label": "crisis fire"
+          },
+          {
+            "line": 129,
+            "date": "2200.2.23",
+            "label": "day 44"
+          },
+          {
+            "line": 130,
+            "date": "2200.2.23",
+            "label": "review"
+          },
+          {
+            "line": 131,
+            "date": "2200.2.23",
+            "label": "unlocked"
+          },
+          {
+            "line": 132,
+            "date": "2200.2.23",
+            "label": "alloy 221.05786 cg 1328.68781"
+          },
+          {
+            "line": 133,
+            "date": "2200.2.23",
+            "label": "margin"
+          },
+          {
+            "line": 134,
+            "date": "2200.2.23",
+            "label": "hostile now"
+          },
+          {
+            "line": 135,
+            "date": "2200.2.23",
+            "label": "known"
+          },
+          {
+            "line": 136,
+            "date": "2200.2.23",
+            "label": "recognized"
+          },
+          {
+            "line": 137,
+            "date": "2200.2.23",
+            "label": "metal ready"
+          },
+          {
+            "line": 138,
+            "date": "2200.2.23",
+            "label": "crisis loss"
+          },
+          {
+            "line": 139,
+            "date": "2200.2.23",
+            "label": "crisis fire"
+          },
+          {
+            "line": 140,
+            "date": "2200.2.25",
+            "label": "fixture new outpost"
+          },
+          {
+            "line": 142,
+            "date": "2200.2.26",
+            "label": "native detected"
+          },
+          {
+            "line": 143,
+            "date": "2200.2.26",
+            "label": "visible at detection"
+          },
+          {
+            "line": 146,
+            "date": "2200.2.27",
+            "label": "lossday 45"
+          },
+          {
+            "line": 147,
+            "date": "2200.2.27",
+            "label": "legal"
+          },
+          {
+            "line": 148,
+            "date": "2200.2.27",
+            "label": "net alloy 11.05786 cg 328.68781"
+          },
+          {
+            "line": 149,
+            "date": "2200.2.27",
+            "label": "free"
+          },
+          {
+            "line": 150,
+            "date": "2200.2.27",
+            "label": "solvent"
+          },
+          {
+            "line": 151,
+            "date": "2200.2.27",
+            "label": "review"
+          },
+          {
+            "line": 152,
+            "date": "2200.2.27",
+            "label": "unlocked"
+          },
+          {
+            "line": 153,
+            "date": "2200.2.27",
+            "label": "alloy 210 cg 1500"
+          },
+          {
+            "line": 154,
+            "date": "2200.2.27",
+            "label": "margin"
+          },
+          {
+            "line": 155,
+            "date": "2200.2.27",
+            "label": "persistent"
+          },
+          {
+            "line": 156,
+            "date": "2200.2.27",
+            "label": "test"
+          },
+          {
+            "line": 157,
+            "date": "2200.2.27",
+            "label": "local force"
+          },
+          {
+            "line": 158,
+            "date": "2200.2.27",
+            "label": "hostile now"
+          },
+          {
+            "line": 159,
+            "date": "2200.2.27",
+            "label": "known"
+          },
+          {
+            "line": 160,
+            "date": "2200.2.27",
+            "label": "inside visible"
+          },
+          {
+            "line": 161,
+            "date": "2200.2.27",
+            "label": "recognized"
+          },
+          {
+            "line": 162,
+            "date": "2200.2.27",
+            "label": "metal ready"
+          },
+          {
+            "line": 163,
+            "date": "2200.2.27",
+            "label": "crisis loss"
+          },
+          {
+            "line": 164,
+            "date": "2200.2.27",
+            "label": "crisis fire"
+          },
+          {
+            "line": 186,
+            "date": "2200.2.28",
+            "label": "native attack"
+          },
+          {
+            "line": 202,
+            "date": "2200.2.30",
+            "label": "day 51"
+          },
+          {
+            "line": 203,
+            "date": "2200.2.30",
+            "label": "consider"
+          },
+          {
+            "line": 204,
+            "date": "2200.2.30",
+            "label": "unlocked"
+          },
+          {
+            "line": 205,
+            "date": "2200.2.30",
+            "label": "alloy 210 cg 1500"
+          },
+          {
+            "line": 206,
+            "date": "2200.2.30",
+            "label": "margin"
+          },
+          {
+            "line": 207,
+            "date": "2200.2.30",
+            "label": "persistent"
+          },
+          {
+            "line": 208,
+            "date": "2200.2.30",
+            "label": "test"
+          },
+          {
+            "line": 209,
+            "date": "2200.2.30",
+            "label": "local force"
+          },
+          {
+            "line": 210,
+            "date": "2200.2.30",
+            "label": "hostile now"
+          },
+          {
+            "line": 211,
+            "date": "2200.2.30",
+            "label": "known"
+          },
+          {
+            "line": 212,
+            "date": "2200.2.30",
+            "label": "inside visible"
+          },
+          {
+            "line": 213,
+            "date": "2200.2.30",
+            "label": "recognized"
+          },
+          {
+            "line": 214,
+            "date": "2200.2.30",
+            "label": "metal ready"
+          },
+          {
+            "line": 215,
+            "date": "2200.2.30",
+            "label": "crisis loss"
+          },
+          {
+            "line": 216,
+            "date": "2200.2.30",
+            "label": "crisis fire"
+          },
+          {
+            "line": 228,
+            "date": "2200.3.7",
+            "label": "native destruction"
+          },
+          {
+            "line": 229,
+            "date": "2200.3.7",
+            "label": "inside loss"
+          },
+          {
+            "line": 230,
+            "date": "2200.3.8",
+            "label": "native destruction"
+          },
+          {
+            "line": 231,
+            "date": "2200.3.8",
+            "label": "inside loss"
+          },
+          {
+            "line": 247,
+            "date": "2200.3.21",
+            "label": "day 72"
+          },
+          {
+            "line": 248,
+            "date": "2200.3.21",
+            "label": "consider"
+          },
+          {
+            "line": 249,
+            "date": "2200.3.21",
+            "label": "unlocked"
+          },
+          {
+            "line": 250,
+            "date": "2200.3.21",
+            "label": "alloy 220.68912 cg 1826.6226"
+          },
+          {
+            "line": 251,
+            "date": "2200.3.21",
+            "label": "margin"
+          },
+          {
+            "line": 252,
+            "date": "2200.3.21",
+            "label": "hostile now"
+          },
+          {
+            "line": 253,
+            "date": "2200.3.21",
+            "label": "known"
+          },
+          {
+            "line": 254,
+            "date": "2200.3.21",
+            "label": "recognized"
+          },
+          {
+            "line": 255,
+            "date": "2200.3.21",
+            "label": "metal ready"
+          },
+          {
+            "line": 256,
+            "date": "2200.3.21",
+            "label": "crisis loss"
+          },
+          {
+            "line": 257,
+            "date": "2200.3.21",
+            "label": "crisis fire"
+          },
+          {
+            "line": 279,
+            "date": "2200.4.21",
+            "label": "day 102"
+          },
+          {
+            "line": 280,
+            "date": "2200.4.21",
+            "label": "consider"
+          },
+          {
+            "line": 281,
+            "date": "2200.4.21",
+            "label": "unlocked"
+          },
+          {
+            "line": 282,
+            "date": "2200.4.21",
+            "label": "alloy 230.86727 cg 2150.57628"
+          },
+          {
+            "line": 283,
+            "date": "2200.4.21",
+            "label": "margin"
+          },
+          {
+            "line": 284,
+            "date": "2200.4.21",
+            "label": "hostile now"
+          },
+          {
+            "line": 285,
+            "date": "2200.4.21",
+            "label": "known"
+          },
+          {
+            "line": 286,
+            "date": "2200.4.21",
+            "label": "recognized"
+          },
+          {
+            "line": 287,
+            "date": "2200.4.21",
+            "label": "metal ready"
+          },
+          {
+            "line": 288,
+            "date": "2200.4.21",
+            "label": "crisis loss"
+          },
+          {
+            "line": 289,
+            "date": "2200.4.21",
+            "label": "crisis fire"
+          },
+          {
+            "line": 290,
+            "date": "2200.4.25",
+            "label": "fixture new outpost"
+          },
+          {
+            "line": 292,
+            "date": "2200.4.26",
+            "label": "native detected"
+          },
+          {
+            "line": 293,
+            "date": "2200.4.26",
+            "label": "visible at detection"
+          },
+          {
+            "line": 298,
+            "date": "2200.4.27",
+            "label": "native economic change"
+          },
+          {
+            "line": 299,
+            "date": "2200.4.27",
+            "label": "native military change"
+          },
+          {
+            "line": 301,
+            "date": "2200.4.27",
+            "label": "lossday 105"
+          },
+          {
+            "line": 302,
+            "date": "2200.4.27",
+            "label": "legal"
+          },
+          {
+            "line": 303,
+            "date": "2200.4.27",
+            "label": "net alloy 10.17815 cg 323.95368"
+          },
+          {
+            "line": 304,
+            "date": "2200.4.27",
+            "label": "remote unseen"
+          },
+          {
+            "line": 305,
+            "date": "2200.4.27",
+            "label": "committed"
+          },
+          {
+            "line": 306,
+            "date": "2200.4.27",
+            "label": "locked"
+          },
+          {
+            "line": 307,
+            "date": "2200.4.27",
+            "label": "solvent"
+          },
+          {
+            "line": 308,
+            "date": "2200.4.27",
+            "label": "watch"
+          },
+          {
+            "line": 309,
+            "date": "2200.4.27",
+            "label": "shift"
+          },
+          {
+            "line": 310,
+            "date": "2200.4.27",
+            "label": "military"
+          },
+          {
+            "line": 311,
+            "date": "2200.4.27",
+            "label": "alloy 210 cg 1500"
+          },
+          {
+            "line": 312,
+            "date": "2200.4.27",
+            "label": "persistent"
+          },
+          {
+            "line": 313,
+            "date": "2200.4.27",
+            "label": "local force"
+          },
+          {
+            "line": 314,
+            "date": "2200.4.27",
+            "label": "hostile now"
+          },
+          {
+            "line": 315,
+            "date": "2200.4.27",
+            "label": "known"
+          },
+          {
+            "line": 316,
+            "date": "2200.4.27",
+            "label": "inside visible"
+          },
+          {
+            "line": 317,
+            "date": "2200.4.27",
+            "label": "recognized"
+          },
+          {
+            "line": 318,
+            "date": "2200.4.27",
+            "label": "metal ready"
+          },
+          {
+            "line": 319,
+            "date": "2200.4.27",
+            "label": "crisis loss"
+          },
+          {
+            "line": 320,
+            "date": "2200.4.27",
+            "label": "crisis fire"
+          },
+          {
+            "line": 344,
+            "date": "2200.4.29",
+            "label": "lossday 107"
+          },
+          {
+            "line": 345,
+            "date": "2200.4.29",
+            "label": "legal"
+          },
+          {
+            "line": 346,
+            "date": "2200.4.29",
+            "label": "net alloy 10.17815 cg 323.95368"
+          },
+          {
+            "line": 347,
+            "date": "2200.4.29",
+            "label": "remote unseen"
+          },
+          {
+            "line": 348,
+            "date": "2200.4.29",
+            "label": "committed"
+          },
+          {
+            "line": 349,
+            "date": "2200.4.29",
+            "label": "locked"
+          },
+          {
+            "line": 350,
+            "date": "2200.4.29",
+            "label": "solvent"
+          },
+          {
+            "line": 351,
+            "date": "2200.4.29",
+            "label": "watch"
+          },
+          {
+            "line": 352,
+            "date": "2200.4.29",
+            "label": "shift"
+          },
+          {
+            "line": 353,
+            "date": "2200.4.29",
+            "label": "military"
+          },
+          {
+            "line": 354,
+            "date": "2200.4.29",
+            "label": "alloy 210 cg 1500"
+          },
+          {
+            "line": 355,
+            "date": "2200.4.29",
+            "label": "persistent"
+          },
+          {
+            "line": 356,
+            "date": "2200.4.29",
+            "label": "local force"
+          },
+          {
+            "line": 357,
+            "date": "2200.4.29",
+            "label": "hostile now"
+          },
+          {
+            "line": 358,
+            "date": "2200.4.29",
+            "label": "known"
+          },
+          {
+            "line": 359,
+            "date": "2200.4.29",
+            "label": "inside visible"
+          },
+          {
+            "line": 360,
+            "date": "2200.4.29",
+            "label": "recognized"
+          },
+          {
+            "line": 361,
+            "date": "2200.4.29",
+            "label": "metal ready"
+          },
+          {
+            "line": 362,
+            "date": "2200.4.29",
+            "label": "crisis loss"
+          },
+          {
+            "line": 363,
+            "date": "2200.4.29",
+            "label": "crisis fire"
+          },
+          {
+            "line": 403,
+            "date": "2200.5.1",
+            "label": "native attack"
+          },
+          {
+            "line": 418,
+            "date": "2200.5.5",
+            "label": "day 116"
+          },
+          {
+            "line": 419,
+            "date": "2200.5.5",
+            "label": "watch"
+          },
+          {
+            "line": 420,
+            "date": "2200.5.5",
+            "label": "shift"
+          },
+          {
+            "line": 421,
+            "date": "2200.5.5",
+            "label": "military"
+          },
+          {
+            "line": 422,
+            "date": "2200.5.5",
+            "label": "alloy 221.39894 cg 1814.19229"
+          },
+          {
+            "line": 423,
+            "date": "2200.5.5",
+            "label": "persistent"
+          },
+          {
+            "line": 424,
+            "date": "2200.5.5",
+            "label": "local force"
+          },
+          {
+            "line": 425,
+            "date": "2200.5.5",
+            "label": "hostile now"
+          },
+          {
+            "line": 426,
+            "date": "2200.5.5",
+            "label": "known"
+          },
+          {
+            "line": 427,
+            "date": "2200.5.5",
+            "label": "inside visible"
+          },
+          {
+            "line": 428,
+            "date": "2200.5.5",
+            "label": "recognized"
+          },
+          {
+            "line": 429,
+            "date": "2200.5.5",
+            "label": "metal ready"
+          },
+          {
+            "line": 430,
+            "date": "2200.5.5",
+            "label": "crisis loss"
+          },
+          {
+            "line": 431,
+            "date": "2200.5.5",
+            "label": "crisis fire"
+          },
+          {
+            "line": 436,
+            "date": "2200.5.10",
+            "label": "native destruction"
+          },
+          {
+            "line": 437,
+            "date": "2200.5.10",
+            "label": "inside loss"
+          },
+          {
+            "line": 438,
+            "date": "2200.5.11",
+            "label": "native destruction"
+          },
+          {
+            "line": 439,
+            "date": "2200.5.11",
+            "label": "inside loss"
+          },
+          {
+            "line": 442,
+            "date": "2200.5.11",
+            "label": "first withdrawal"
+          },
+          {
+            "line": 443,
+            "date": "2200.5.11",
+            "label": "first withdrawn"
+          },
+          {
+            "line": 464,
+            "date": "2200.6.2",
+            "label": "native detected"
+          },
+          {
+            "line": 465,
+            "date": "2200.6.8",
+            "label": "lossday 146"
+          },
+          {
+            "line": 466,
+            "date": "2200.6.8",
+            "label": "legal"
+          },
+          {
+            "line": 467,
+            "date": "2200.6.8",
+            "label": "net alloy 11.19632 cg 313.56787"
+          },
+          {
+            "line": 468,
+            "date": "2200.6.8",
+            "label": "remote unseen"
+          },
+          {
+            "line": 469,
+            "date": "2200.6.8",
+            "label": "committed"
+          },
+          {
+            "line": 470,
+            "date": "2200.6.8",
+            "label": "locked"
+          },
+          {
+            "line": 471,
+            "date": "2200.6.8",
+            "label": "solvent"
+          },
+          {
+            "line": 472,
+            "date": "2200.6.8",
+            "label": "shift"
+          },
+          {
+            "line": 473,
+            "date": "2200.6.8",
+            "label": "military"
+          },
+          {
+            "line": 474,
+            "date": "2200.6.8",
+            "label": "alloy 232.59526 cg 2127.76016"
+          },
+          {
+            "line": 475,
+            "date": "2200.6.8",
+            "label": "hostile now"
+          },
+          {
+            "line": 476,
+            "date": "2200.6.8",
+            "label": "known"
+          },
+          {
+            "line": 477,
+            "date": "2200.6.8",
+            "label": "recognized"
+          },
+          {
+            "line": 478,
+            "date": "2200.6.8",
+            "label": "metal ready"
+          },
+          {
+            "line": 479,
+            "date": "2200.6.8",
+            "label": "crisis loss"
+          },
+          {
+            "line": 504,
+            "date": "2200.6.14",
+            "label": "day 155"
+          },
+          {
+            "line": 505,
+            "date": "2200.6.14",
+            "label": "shift"
+          },
+          {
+            "line": 506,
+            "date": "2200.6.14",
+            "label": "military"
+          },
+          {
+            "line": 507,
+            "date": "2200.6.14",
+            "label": "alloy 232.59526 cg 2127.76016"
+          },
+          {
+            "line": 508,
+            "date": "2200.6.14",
+            "label": "hostile now"
+          },
+          {
+            "line": 509,
+            "date": "2200.6.14",
+            "label": "known"
+          },
+          {
+            "line": 510,
+            "date": "2200.6.14",
+            "label": "recognized"
+          },
+          {
+            "line": 511,
+            "date": "2200.6.14",
+            "label": "metal ready"
+          },
+          {
+            "line": 512,
+            "date": "2200.6.14",
+            "label": "crisis loss"
+          },
+          {
+            "line": 533,
+            "date": "2200.7.3",
+            "label": "end withdrawal"
+          },
+          {
+            "line": 534,
+            "date": "2200.7.3",
+            "label": "withdrawn"
+          },
+          {
+            "line": 536,
+            "date": "2200.7.4",
+            "label": "foe destroyed"
+          },
+          {
+            "line": 556,
+            "date": "2200.8.15",
+            "label": "test normal"
+          },
+          {
+            "line": 645,
+            "date": "2201.1.1",
+            "label": "annual survival"
+          },
+          {
+            "line": 646,
+            "date": "2201.1.1",
+            "label": "annual conversion"
+          },
+          {
+            "line": 647,
+            "date": "2201.1.1",
+            "label": "annual military"
+          },
+          {
+            "line": 665,
+            "date": "2201.2.19",
+            "label": "test relief"
+          },
+          {
+            "line": 776,
+            "date": "2202.1.1",
+            "label": "annual survival"
+          },
+          {
+            "line": 777,
+            "date": "2202.1.1",
+            "label": "annual conversion"
+          },
+          {
+            "line": 778,
+            "date": "2202.1.1",
+            "label": "annual military"
+          },
+          {
+            "line": 805,
+            "date": "2203.1.1",
+            "label": "annual survival"
+          },
+          {
+            "line": 806,
+            "date": "2203.1.1",
+            "label": "annual conversion"
+          },
+          {
+            "line": 807,
+            "date": "2203.1.1",
+            "label": "annual military"
+          },
+          {
+            "line": 808,
+            "date": "2203.1.1",
+            "label": "annual home"
+          },
+          {
+            "line": 818,
+            "date": "2204.1.1",
+            "label": "annual survival"
+          },
+          {
+            "line": 819,
+            "date": "2204.1.1",
+            "label": "annual conversion"
+          },
+          {
+            "line": 820,
+            "date": "2204.1.1",
+            "label": "annual military"
+          },
+          {
+            "line": 821,
+            "date": "2204.1.1",
+            "label": "annual home"
+          },
+          {
+            "line": 829,
+            "date": "2205.1.1",
+            "label": "annual survival"
+          },
+          {
+            "line": 830,
+            "date": "2205.1.1",
+            "label": "annual conversion"
+          },
+          {
+            "line": 831,
+            "date": "2205.1.1",
+            "label": "annual military"
+          },
+          {
+            "line": 848,
+            "date": "2206.1.1",
+            "label": "annual survival"
+          },
+          {
+            "line": 849,
+            "date": "2206.1.1",
+            "label": "annual conversion"
+          },
+          {
+            "line": 850,
+            "date": "2206.1.1",
+            "label": "annual military"
+          },
+          {
+            "line": 851,
+            "date": "2206.1.1",
+            "label": "annual home"
+          },
+          {
+            "line": 860,
+            "date": "2207.1.1",
+            "label": "annual survival"
+          },
+          {
+            "line": 861,
+            "date": "2207.1.1",
+            "label": "annual conversion"
+          },
+          {
+            "line": 862,
+            "date": "2207.1.1",
+            "label": "annual military"
+          },
+          {
+            "line": 868,
+            "date": "2208.1.1",
+            "label": "annual survival"
+          },
+          {
+            "line": 869,
+            "date": "2208.1.1",
+            "label": "annual conversion"
+          },
+          {
+            "line": 870,
+            "date": "2208.1.1",
+            "label": "annual military"
+          },
+          {
+            "line": 871,
+            "date": "2208.1.1",
+            "label": "annual home"
+          },
+          {
+            "line": 880,
+            "date": "2209.1.1",
+            "label": "annual survival"
+          },
+          {
+            "line": 881,
+            "date": "2209.1.1",
+            "label": "annual conversion"
+          },
+          {
+            "line": 882,
+            "date": "2209.1.1",
+            "label": "annual military"
+          },
+          {
+            "line": 892,
+            "date": "2209.11.19",
+            "label": "late followup"
+          },
+          {
+            "line": 893,
+            "date": "2209.11.19",
+            "label": "test reserves"
+          },
+          {
+            "line": 930,
+            "date": "2210.1.1",
+            "label": "annual survival"
+          },
+          {
+            "line": 931,
+            "date": "2210.1.1",
+            "label": "annual conversion"
+          },
+          {
+            "line": 932,
+            "date": "2210.1.1",
+            "label": "annual military"
+          },
+          {
+            "line": 983,
+            "date": "2210.4.28",
+            "label": "native economic change"
+          },
+          {
+            "line": 984,
+            "date": "2210.4.28",
+            "label": "nonmilitary change"
+          },
+          {
+            "line": 1066,
+            "date": "2211.1.1",
+            "label": "annual survival"
+          }
+        ],
+        "pulses": [
+          {
+            "id": 2,
+            "line": 90,
+            "date": "2200.2.1",
+            "cg": 1328.68781,
+            "net": 328.68781,
+            "alloys": 221.05786,
+            "alnet": 11.05786,
+            "states": [
+              "registered",
+              "changeable",
+              "danger"
+            ],
+            "elapsed": -86
+          },
+          {
+            "id": 2,
+            "line": 222,
+            "date": "2200.3.1",
+            "cg": 1826.6226,
+            "net": 326.6226,
+            "alloys": 220.68912,
+            "alnet": 10.68912,
+            "states": [
+              "registered",
+              "changeable",
+              "danger"
+            ],
+            "elapsed": -56
+          },
+          {
+            "id": 2,
+            "line": 263,
+            "date": "2200.4.1",
+            "cg": 2150.57628,
+            "net": 323.95368,
+            "alloys": 230.86727,
+            "alnet": 10.17815,
+            "states": [
+              "registered",
+              "changeable",
+              "danger"
+            ],
+            "elapsed": -26
+          },
+          {
+            "id": 2,
+            "line": 394,
+            "date": "2200.5.1",
+            "cg": 1814.19229,
+            "net": 314.19229,
+            "alloys": 221.39894,
+            "alnet": 11.39894,
+            "states": [
+              "registered",
+              "conversion",
+              "own lock",
+              "military read",
+              "cooldown",
+              "preoccupied",
+              "danger"
+            ],
+            "elapsed": 4
+          },
+          {
+            "id": 2,
+            "line": 455,
+            "date": "2200.6.1",
+            "cg": 2127.76016,
+            "net": 313.56787,
+            "alloys": 232.59526,
+            "alnet": 11.19632,
+            "states": [
+              "registered",
+              "conversion",
+              "own lock",
+              "military read",
+              "cooldown",
+              "preoccupied",
+              "danger"
+            ],
+            "elapsed": 34
+          },
+          {
+            "id": 2,
+            "line": 522,
+            "date": "2200.7.1",
+            "cg": 2441.34015,
+            "net": 313.57999,
+            "alloys": 243.78453,
+            "alnet": 11.18927,
+            "states": [
+              "registered",
+              "conversion",
+              "own lock",
+              "military read",
+              "cooldown",
+              "preoccupied",
+              "danger"
+            ],
+            "elapsed": 64
+          },
+          {
+            "id": 2,
+            "line": 547,
+            "date": "2200.8.1",
+            "cg": 2455.11929,
+            "net": 13.77914,
+            "alloys": 255.00365,
+            "alnet": 11.21912,
+            "states": [
+              "registered",
+              "conversion",
+              "own lock",
+              "military read",
+              "cooldown",
+              "danger"
+            ],
+            "elapsed": 94
+          },
+          {
+            "id": 2,
+            "line": 565,
+            "date": "2200.9.1",
+            "cg": 504.04778,
+            "net": 14.04778,
+            "alloys": 266.26612,
+            "alnet": 11.26247,
+            "states": [
+              "registered",
+              "conversion",
+              "own lock",
+              "military read",
+              "cooldown",
+              "danger"
+            ],
+            "elapsed": 124
+          },
+          {
+            "id": 2,
+            "line": 581,
+            "date": "2200.10.1",
+            "cg": 518.36452,
+            "net": 14.31674,
+            "alloys": 277.57203,
+            "alnet": 11.30591,
+            "states": [
+              "registered",
+              "conversion",
+              "own lock",
+              "military read",
+              "cooldown",
+              "danger"
+            ],
+            "elapsed": 154
+          },
+          {
+            "id": 2,
+            "line": 599,
+            "date": "2200.11.1",
+            "cg": 532.95065,
+            "net": 14.58613,
+            "alloys": 288.92146,
+            "alnet": 11.34943,
+            "states": [
+              "registered",
+              "conversion",
+              "own lock",
+              "military read",
+              "cooldown",
+              "danger"
+            ],
+            "elapsed": 184
+          },
+          {
+            "id": 2,
+            "line": 616,
+            "date": "2200.12.1",
+            "cg": 547.80673,
+            "net": 14.85608,
+            "alloys": 300.31454,
+            "alnet": 11.39308,
+            "states": [
+              "registered",
+              "conversion",
+              "own lock",
+              "military read",
+              "cooldown",
+              "danger"
+            ],
+            "elapsed": 214
+          },
+          {
+            "id": 2,
+            "line": 633,
+            "date": "2201.1.1",
+            "cg": 562.93307,
+            "net": 15.12634,
+            "alloys": 311.75132,
+            "alnet": 11.43678,
+            "states": [
+              "registered",
+              "conversion",
+              "own lock",
+              "military read",
+              "cooldown",
+              "danger"
+            ],
+            "elapsed": 244
+          },
+          {
+            "id": 2,
+            "line": 657,
+            "date": "2201.2.1",
+            "cg": 565.80293,
+            "net": 2.86986,
+            "alloys": 322.42135,
+            "alnet": 10.67003,
+            "states": [
+              "registered",
+              "conversion",
+              "own lock",
+              "military read",
+              "cooldown"
+            ],
+            "elapsed": 274
+          },
+          {
+            "id": 2,
+            "line": 674,
+            "date": "2201.3.1",
+            "cg": 1983.03442,
+            "net": 303.03442,
+            "alloys": 333.13369,
+            "alnet": 10.71234,
+            "states": [
+              "registered",
+              "conversion",
+              "own lock",
+              "military read",
+              "cooldown"
+            ],
+            "elapsed": 304
+          },
+          {
+            "id": 2,
+            "line": 689,
+            "date": "2201.4.1",
+            "cg": 2286.23373,
+            "net": 303.19931,
+            "alloys": 343.88842,
+            "alnet": 10.75473,
+            "states": [
+              "registered",
+              "conversion",
+              "own lock",
+              "military read",
+              "cooldown"
+            ],
+            "elapsed": 334
+          },
+          {
+            "id": 2,
+            "line": 706,
+            "date": "2201.5.1",
+            "cg": 2589.58491,
+            "net": 303.35118,
+            "alloys": 354.68466,
+            "alnet": 10.79624,
+            "states": [
+              "registered",
+              "conversion",
+              "own lock",
+              "military read",
+              "cooldown"
+            ],
+            "elapsed": 364
+          },
+          {
+            "id": 2,
+            "line": 720,
+            "date": "2201.6.1",
+            "cg": 2893.08776,
+            "net": 303.50285,
+            "alloys": 365.52238,
+            "alnet": 10.83772,
+            "states": [
+              "registered",
+              "conversion",
+              "own lock",
+              "military read",
+              "cooldown"
+            ],
+            "elapsed": 394
+          },
+          {
+            "id": 2,
+            "line": 736,
+            "date": "2201.7.1",
+            "cg": 2896.74258,
+            "net": 3.65482,
+            "alloys": 376.40164,
+            "alnet": 10.87926,
+            "states": [
+              "registered",
+              "conversion",
+              "own lock",
+              "military read",
+              "cooldown"
+            ],
+            "elapsed": 424
+          },
+          {
+            "id": 2,
+            "line": 751,
+            "date": "2201.8.1",
+            "cg": 2900.54509,
+            "net": 3.80251,
+            "alloys": 387.32218,
+            "alnet": 10.92054,
+            "states": [
+              "registered",
+              "conversion",
+              "own lock",
+              "military read",
+              "cooldown"
+            ],
+            "elapsed": 454
+          },
+          {
+            "id": 2,
+            "line": 765,
+            "date": "2201.9.1",
+            "cg": 2904.49943,
+            "net": 3.95434,
+            "alloys": 398.28422,
+            "alnet": 10.96204,
+            "states": [
+              "registered",
+              "conversion",
+              "own lock",
+              "military read",
+              "cooldown"
+            ],
+            "elapsed": 484
+          },
+          {
+            "id": 2,
+            "line": 902,
+            "date": "2209.12.1",
+            "cg": 3577.87298,
+            "net": 11.80833,
+            "alloys": 2604.37079,
+            "alnet": 104.37079,
+            "states": [
+              "registered",
+              "conversion",
+              "own lock",
+              "military read",
+              "cooldown",
+              "reserve ok"
+            ],
+            "elapsed": 3454
+          },
+          {
+            "id": 2,
+            "line": 918,
+            "date": "2210.1.1",
+            "cg": 3589.66089,
+            "net": 11.78791,
+            "alloys": 2208.74272,
+            "alnet": 104.37193,
+            "states": [
+              "registered",
+              "conversion",
+              "own lock",
+              "military read",
+              "cooldown",
+              "reserve ok"
+            ],
+            "elapsed": 3484
+          },
+          {
+            "id": 2,
+            "line": 941,
+            "date": "2210.2.1",
+            "cg": 3601.42538,
+            "net": 11.76449,
+            "alloys": 2313.11579,
+            "alnet": 104.37307,
+            "states": [
+              "registered",
+              "conversion",
+              "own lock",
+              "military read",
+              "cooldown",
+              "reserve ok"
+            ],
+            "elapsed": 3514
+          },
+          {
+            "id": 2,
+            "line": 957,
+            "date": "2210.3.1",
+            "cg": 3612.07678,
+            "net": 10.6514,
+            "alloys": 2420.16121,
+            "alnet": 107.04542,
+            "states": [
+              "registered",
+              "conversion",
+              "own lock",
+              "military read",
+              "cooldown",
+              "reserve ok"
+            ],
+            "elapsed": 3544
+          },
+          {
+            "id": 2,
+            "line": 974,
+            "date": "2210.4.1",
+            "cg": 3622.70397,
+            "net": 10.62719,
+            "alloys": 2527.20756,
+            "alnet": 107.04635,
+            "states": [
+              "registered",
+              "conversion",
+              "own lock",
+              "military read",
+              "cooldown",
+              "reserve ok"
+            ],
+            "elapsed": 3574
+          },
+          {
+            "id": 2,
+            "line": 993,
+            "date": "2210.5.1",
+            "cg": 3647.25883,
+            "net": 24.55486,
+            "alloys": 2629.60447,
+            "alnet": 102.39691,
+            "states": [
+              "registered",
+              "cooldown"
+            ],
+            "elapsed": 3604
+          },
+          {
+            "id": 2,
+            "line": 1001,
+            "date": "2210.6.1",
+            "cg": 3671.81404,
+            "net": 24.55521,
+            "alloys": 2732.0105,
+            "alnet": 102.40603,
+            "states": [
+              "registered",
+              "cooldown"
+            ],
+            "elapsed": 3634
+          },
+          {
+            "id": 2,
+            "line": 1010,
+            "date": "2210.7.1",
+            "cg": 3696.3133,
+            "net": 24.49926,
+            "alloys": 2834.40388,
+            "alnet": 102.39338,
+            "states": [
+              "registered",
+              "cooldown"
+            ],
+            "elapsed": 3664
+          },
+          {
+            "id": 2,
+            "line": 1019,
+            "date": "2210.8.1",
+            "cg": 3720.75885,
+            "net": 24.44555,
+            "alloys": 2836.78535,
+            "alnet": 102.38147,
+            "states": [
+              "registered",
+              "cooldown"
+            ],
+            "elapsed": 3694
+          },
+          {
+            "id": 2,
+            "line": 1027,
+            "date": "2210.9.1",
+            "cg": 3745.14992,
+            "net": 24.39107,
+            "alloys": 2939.15566,
+            "alnet": 102.37031,
+            "states": [
+              "registered",
+              "cooldown"
+            ],
+            "elapsed": 3724
+          },
+          {
+            "id": 2,
+            "line": 1035,
+            "date": "2210.10.1",
+            "cg": 3769.49118,
+            "net": 24.34126,
+            "alloys": 3041.51537,
+            "alnet": 102.35971,
+            "states": [
+              "registered",
+              "cooldown"
+            ],
+            "elapsed": 3754
+          },
+          {
+            "id": 2,
+            "line": 1043,
+            "date": "2210.11.1",
+            "cg": 3793.78599,
+            "net": 24.29481,
+            "alloys": 3143.8656,
+            "alnet": 102.35023,
+            "states": [
+              "registered",
+              "cooldown"
+            ],
+            "elapsed": 3784
+          },
+          {
+            "id": 2,
+            "line": 1053,
+            "date": "2210.12.1",
+            "cg": 3817.97107,
+            "net": 24.18508,
+            "alloys": 3346.18625,
+            "alnet": 102.32065,
+            "states": [
+              "registered",
+              "cooldown"
+            ],
+            "elapsed": 3814
+          },
+          {
+            "id": 2,
+            "line": 1061,
+            "date": "2211.1.1",
+            "cg": 3842.12957,
+            "net": 24.1585,
+            "alloys": 3348.50504,
+            "alnet": 102.31879,
+            "states": [
+              "registered",
+              "cooldown"
+            ],
+            "elapsed": 3844
+          },
+          {
+            "id": 2,
+            "line": 1072,
+            "date": "2211.2.1",
+            "cg": 3867.03432,
+            "net": 24.90475,
+            "alloys": 3451.07958,
+            "alnet": 102.57454,
+            "states": [
+              "registered",
+              "cooldown"
+            ],
+            "elapsed": 3874
+          },
+          {
+            "id": 2,
+            "line": 1081,
+            "date": "2211.3.1",
+            "cg": 3892.14351,
+            "net": 25.10919,
+            "alloys": 3553.72927,
+            "alnet": 102.64969,
+            "states": [
+              "registered",
+              "cooldown"
+            ],
+            "elapsed": 3904
+          }
+        ],
+        "interval": 3601,
+        "order": false,
+        "loss": "2200.1.13"
+      }
+    },
+    "global": [
+      {
+        "line": 4,
+        "date": "2200.1.9",
+        "label": "SHLAB D2 difficulty 4"
+      },
+      {
+        "line": 5,
+        "date": "2200.1.9",
+        "label": "SHLAB DLC Distant Stars"
+      },
+      {
+        "line": 6,
+        "date": "2200.1.9",
+        "label": "SHLAB DLC Apocalypse"
+      },
+      {
+        "line": 16,
+        "date": "2200.1.9",
+        "label": "SIHAI DIRECT CRISIS"
+      },
+      {
+        "line": 36,
+        "date": "2200.1.10",
+        "label": "SIHAI WATCH VISIBLE"
+      },
+      {
+        "line": 55,
+        "date": "2200.1.13",
+        "label": "SIHAI CRISIS LOSS"
+      },
+      {
+        "line": 56,
+        "date": "2200.1.13",
+        "label": "SIHAI FLEET REVIEW"
+      },
+      {
+        "line": 95,
+        "date": "2200.2.4",
+        "label": "SIHAI WATCH LAPSED"
+      },
+      {
+        "line": 165,
+        "date": "2200.2.27",
+        "label": "SIHAI INDUSTRY CONSIDER"
+      },
+      {
+        "line": 185,
+        "date": "2200.2.28",
+        "label": "SIHAI INDUSTRY CONSIDER"
+      },
+      {
+        "line": 294,
+        "date": "2200.4.26",
+        "label": "SIHAI WATCH VISIBLE"
+      },
+      {
+        "line": 297,
+        "date": "2200.4.27",
+        "label": "SIHAI WATCH VISIBLE"
+      },
+      {
+        "line": 300,
+        "date": "2200.4.27",
+        "label": "SIHAI INDUSTRY SHIFT"
+      },
+      {
+        "line": 323,
+        "date": "2200.4.28",
+        "label": "SIHAI INDUSTRY SHIFT"
+      },
+      {
+        "line": 444,
+        "date": "2200.5.20",
+        "label": "SIHAI WATCH LAPSED"
+      },
+      {
+        "line": 445,
+        "date": "2200.5.21",
+        "label": "SIHAI WATCH LAPSED"
+      },
+      {
+        "line": 537,
+        "date": "2200.7.27",
+        "label": "SHLAB D2 observer no foe"
+      },
+      {
+        "line": 538,
+        "date": "2200.7.27",
+        "label": "SHLAB D2 observer clear"
+      },
+      {
+        "line": 598,
+        "date": "2200.11.1",
+        "label": "SIHAI CIVIL STRAIN"
+      },
+      {
+        "line": 648,
+        "date": "2201.1.5",
+        "label": "SIHAI ORDER ACCEPT"
+      },
+      {
+        "line": 705,
+        "date": "2201.5.1",
+        "label": "SIHAI CIVIL RECOVERY"
+      },
+      {
+        "line": 727,
+        "date": "2201.6.19",
+        "label": "SHLIVE D2 player_out ai_in specials_out"
+      },
+      {
+        "line": 728,
+        "date": "2201.6.19",
+        "label": "SHLIVE D2 no foes or visitors"
+      },
+      {
+        "line": 743,
+        "date": "2201.7.26",
+        "label": "SIHAI ORDER ACCEPT"
+      },
+      {
+        "line": 772,
+        "date": "2201.10.26",
+        "label": "SIHAI ORDER ACCEPT"
+      },
+      {
+        "line": 779,
+        "date": "2202.1.19",
+        "label": "SIHAI ORDER ACCEPT"
+      },
+      {
+        "line": 780,
+        "date": "2202.1.26",
+        "label": "SIHAI ORDER RELEASED"
+      },
+      {
+        "line": 781,
+        "date": "2202.1.26",
+        "label": "SIHAI ORDER ACCEPT"
+      },
+      {
+        "line": 782,
+        "date": "2202.2.17",
+        "label": "SIHAI ORDER ACCEPT"
+      },
+      {
+        "line": 783,
+        "date": "2202.3.26",
+        "label": "SIHAI ORDER ACCEPT"
+      },
+      {
+        "line": 784,
+        "date": "2202.4.3",
+        "label": "SIHAI ORDER RELEASED"
+      },
+      {
+        "line": 785,
+        "date": "2202.4.24",
+        "label": "SIHAI ORDER ACCEPT"
+      },
+      {
+        "line": 786,
+        "date": "2202.5.1",
+        "label": "SIHAI ORDER RELEASED"
+      },
+      {
+        "line": 787,
+        "date": "2202.5.5",
+        "label": "SIHAI PROJECT DOMESTIC COMPLETED"
+      },
+      {
+        "line": 788,
+        "date": "2202.5.29",
+        "label": "SIHAI ORDER ACCEPT"
+      },
+      {
+        "line": 789,
+        "date": "2202.6.6",
+        "label": "SIHAI ORDER RELEASED"
+      },
+      {
+        "line": 790,
+        "date": "2202.6.27",
+        "label": "SIHAI ORDER ACCEPT"
+      },
+      {
+        "line": 791,
+        "date": "2202.7.4",
+        "label": "SIHAI ORDER RELEASED"
+      },
+      {
+        "line": 792,
+        "date": "2202.7.25",
+        "label": "SIHAI ORDER ACCEPT"
+      },
+      {
+        "line": 793,
+        "date": "2202.8.2",
+        "label": "SIHAI ORDER RELEASED"
+      },
+      {
+        "line": 794,
+        "date": "2202.8.19",
+        "label": "SIHAI PROJECT DOMESTIC STABLE"
+      },
+      {
+        "line": 795,
+        "date": "2202.8.23",
+        "label": "SIHAI ORDER ACCEPT"
+      },
+      {
+        "line": 796,
+        "date": "2202.8.30",
+        "label": "SIHAI ORDER RELEASED"
+      },
+      {
+        "line": 797,
+        "date": "2202.9.28",
+        "label": "SIHAI ORDER ACCEPT"
+      },
+      {
+        "line": 798,
+        "date": "2202.10.20",
+        "label": "SIHAI PROJECT DOMESTIC COMPLETED"
+      },
+      {
+        "line": 799,
+        "date": "2202.11.26",
+        "label": "SIHAI PROJECT DOMESTIC COMPLETED"
+      },
+      {
+        "line": 800,
+        "date": "2202.12.24",
+        "label": "SIHAI PROJECT DOMESTIC COMPLETED"
+      },
+      {
+        "line": 809,
+        "date": "2203.2.4",
+        "label": "SIHAI PROJECT DOMESTIC STABLE"
+      },
+      {
+        "line": 810,
+        "date": "2203.3.10",
+        "label": "SIHAI PROJECT DOMESTIC STABLE"
+      },
+      {
+        "line": 811,
+        "date": "2203.4.8",
+        "label": "SIHAI PROJECT DOMESTIC STABLE"
+      },
+      {
+        "line": 812,
+        "date": "2203.5.26",
+        "label": "SIHAI PROJECT DOMESTIC COMPLETED"
+      },
+      {
+        "line": 813,
+        "date": "2203.9.10",
+        "label": "SIHAI PROJECT DOMESTIC STABLE"
+      },
+      {
+        "line": 814,
+        "date": "2203.11.7",
+        "label": "SIHAI ORDER ACCEPT"
+      },
+      {
+        "line": 822,
+        "date": "2204.2.1",
+        "label": "SIHAI PROJECT DOMESTIC COMPLETED"
+      },
+      {
+        "line": 823,
+        "date": "2204.5.15",
+        "label": "SIHAI PROJECT DOMESTIC STABLE"
+      },
+      {
+        "line": 824,
+        "date": "2204.9.18",
+        "label": "SIHAI ORDER ACCEPT"
+      },
+      {
+        "line": 832,
+        "date": "2205.3.7",
+        "label": "SIHAI PROJECT DOMESTIC COMPLETED"
+      },
+      {
+        "line": 833,
+        "date": "2205.5.18",
+        "label": "SIHAI PROJECT DOMESTIC COMPLETED"
+      },
+      {
+        "line": 834,
+        "date": "2205.5.22",
+        "label": "SIHAI ORDER ACCEPT"
+      },
+      {
+        "line": 835,
+        "date": "2205.5.29",
+        "label": "SIHAI ORDER RELEASED"
+      },
+      {
+        "line": 836,
+        "date": "2205.6.20",
+        "label": "SIHAI ORDER ACCEPT"
+      },
+      {
+        "line": 837,
+        "date": "2205.6.21",
+        "label": "SIHAI PROJECT DOMESTIC STABLE"
+      },
+      {
+        "line": 838,
+        "date": "2205.6.27",
+        "label": "SIHAI ORDER RELEASED"
+      },
+      {
+        "line": 839,
+        "date": "2205.7.25",
+        "label": "SIHAI ORDER ACCEPT"
+      },
+      {
+        "line": 840,
+        "date": "2205.8.2",
+        "label": "SIHAI ORDER RELEASED"
+      },
+      {
+        "line": 841,
+        "date": "2205.8.23",
+        "label": "SIHAI ORDER ACCEPT"
+      },
+      {
+        "line": 842,
+        "date": "2205.9.2",
+        "label": "SIHAI PROJECT DOMESTIC STABLE"
+      },
+      {
+        "line": 843,
+        "date": "2205.11.25",
+        "label": "SIHAI ORDER ACCEPT"
+      },
+      {
+        "line": 852,
+        "date": "2206.4.23",
+        "label": "SIHAI PROJECT DOMESTIC COMPLETED"
+      },
+      {
+        "line": 853,
+        "date": "2206.5.3",
+        "label": "SIHAI PROJECT RESEARCH VERIFIED"
+      },
+      {
+        "line": 854,
+        "date": "2206.8.7",
+        "label": "SIHAI PROJECT DOMESTIC STABLE"
+      },
+      {
+        "line": 855,
+        "date": "2206.8.18",
+        "label": "SIHAI PROJECT ORBITAL STABLE"
+      },
+      {
+        "line": 856,
+        "date": "2206.10.23",
+        "label": "SIHAI PROJECT DOMESTIC COMPLETED"
+      },
+      {
+        "line": 863,
+        "date": "2207.2.7",
+        "label": "SIHAI PROJECT DOMESTIC STABLE"
+      },
+      {
+        "line": 864,
+        "date": "2207.6.15",
+        "label": "SIHAI ORDER ACCEPT"
+      },
+      {
+        "line": 872,
+        "date": "2208.2.3",
+        "label": "SIHAI ORDER ACCEPT"
+      },
+      {
+        "line": 873,
+        "date": "2208.2.15",
+        "label": "SIHAI PROJECT DOMESTIC COMPLETED"
+      },
+      {
+        "line": 874,
+        "date": "2208.2.24",
+        "label": "SIHAI ORDER ACCEPT"
+      },
+      {
+        "line": 875,
+        "date": "2208.5.29",
+        "label": "SIHAI PROJECT DOMESTIC STABLE"
+      },
+      {
+        "line": 876,
+        "date": "2208.11.18",
+        "label": "SIHAI PROJECT RESEARCH VERIFIED"
+      },
+      {
+        "line": 883,
+        "date": "2209.3.3",
+        "label": "SIHAI PROJECT ORBITAL STABLE"
+      },
+      {
+        "line": 884,
+        "date": "2209.3.15",
+        "label": "SIHAI ORDER ACCEPT"
+      },
+      {
+        "line": 885,
+        "date": "2209.3.18",
+        "label": "SIHAI PROJECT DOMESTIC COMPLETED"
+      },
+      {
+        "line": 886,
+        "date": "2209.3.21",
+        "label": "SIHAI ORDER ACCEPT"
+      },
+      {
+        "line": 887,
+        "date": "2209.6.3",
+        "label": "SIHAI PROJECT DOMESTIC COMPLETED"
+      },
+      {
+        "line": 888,
+        "date": "2209.7.2",
+        "label": "SIHAI PROJECT DOMESTIC STABLE"
+      },
+      {
+        "line": 889,
+        "date": "2209.9.17",
+        "label": "SIHAI PROJECT DOMESTIC STABLE"
+      },
+      {
+        "line": 965,
+        "date": "2210.3.15",
+        "label": "SIHAI PROJECT DOMESTIC COMPLETED"
+      },
+      {
+        "line": 982,
+        "date": "2210.4.28",
+        "label": "SIHAI ORDER ACCEPT"
+      },
+      {
+        "line": 985,
+        "date": "2210.4.28",
+        "label": "SIHAI RETURN EXTERNAL"
+      },
+      {
+        "line": 988,
+        "date": "2210.4.30",
+        "label": "SIHAI RETURN EXTERNAL"
+      },
+      {
+        "line": 1005,
+        "date": "2210.6.29",
+        "label": "SIHAI PROJECT DOMESTIC STABLE"
+      },
+      {
+        "line": 1014,
+        "date": "2210.7.21",
+        "label": "SIHAI PROJECT DOMESTIC COMPLETED"
+      },
+      {
+        "line": 1047,
+        "date": "2210.11.5",
+        "label": "SIHAI PROJECT DOMESTIC STABLE"
+      },
+      {
+        "line": 1048,
+        "date": "2210.11.29",
+        "label": "SIHAI PROJECT RESEARCH VERIFIED"
+      },
+      {
+        "line": 1067,
+        "date": "2211.1.7",
+        "label": "SIHAI PROJECT MINING VERIFIED"
+      },
+      {
+        "line": 1076,
+        "date": "2211.2.16",
+        "label": "SIHAI PROJECT DOMESTIC COMPLETED"
+      },
+      {
+        "line": 1085,
+        "date": "2211.3.14",
+        "label": "SIHAI PROJECT ORBITAL STABLE"
+      },
+      {
+        "line": 1086,
+        "date": "2211.3.21",
+        "label": "SHLIVE D2 end"
+      },
+      {
+        "line": 1087,
+        "date": "2211.3.21",
+        "label": "SHLIVE D2 released"
+      }
+    ]
+  }
+}

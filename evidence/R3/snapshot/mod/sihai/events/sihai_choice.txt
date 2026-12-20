@@ -1,0 +1,65 @@
+namespace = sihaiwater
+# A native change away from cooperation interrupts the pending assessment.
+country_event = {
+    id = sihaiwater.72
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        has_country_flag = sh_diplomatic_review
+        sh_active = yes
+        last_changed_policy = diplomatic_stance
+        NOT = { has_policy_flag = diplo_stance_cooperative }
+    }
+    immediate = { sh_close_partnership = yes }
+}
+country_event = {
+    id = sihaiwater.73
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_active = yes has_country_flag = sh_diplomatic_review }
+    immediate = {
+        if = {
+            limit = { sh_partnership_live = yes }
+            if = {
+                limit = { sh_trade_strain = yes }
+                set_timed_country_flag = { flag = sh_strain_sample days = 70 }
+                log = "SIHAI STANCE first strain"
+            }
+            else_if = {
+                limit = { sh_trade_calm = yes }
+                set_timed_country_flag = { flag = sh_calm_sample days = 70 }
+                log = "SIHAI STANCE first calm"
+            }
+            if = {
+                limit = { OR = { has_country_flag = sh_strain_sample has_country_flag = sh_calm_sample } }
+                country_event = { id = sihaiwater.74 days = 60 scopes = { from = from } }
+            }
+            else = { sh_close_partnership = yes log = "SIHAI STANCE mixed first" }
+        }
+        else = { sh_close_partnership = yes log = "SIHAI STANCE context changed" }
+    }
+}
+country_event = {
+    id = sihaiwater.74
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_active = yes has_country_flag = sh_diplomatic_review }
+    immediate = {
+        if = {
+            limit = { sh_partnership_live = yes }
+            if = {
+                limit = { has_country_flag = sh_strain_sample sh_trade_strain = yes }
+                set_timed_country_flag = { flag = sh_self_supply days = 720 }
+                log = "SIHAI STANCE lasting strain"
+            }
+            else_if = {
+                limit = { has_country_flag = sh_calm_sample sh_trade_calm = yes }
+                set_timed_country_flag = { flag = sh_open_trade days = 720 }
+                log = "SIHAI STANCE lasting relief"
+            }
+            else = { log = "SIHAI STANCE mixed final" }
+        }
+        else = { log = "SIHAI STANCE context changed" }
+        sh_close_partnership = yes
+    }
+}

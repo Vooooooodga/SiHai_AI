@@ -1,0 +1,232 @@
+[09:44:52][eventmanager.cpp:303]: >=== NAMESPACE > 'shlab' is set to #1100000
+[09:44:52][eventmanager.cpp:303]: >=== NAMESPACE > 'sihaiwater' is set to #10400000
+Workshop missing-file messages (IDs omitted) = 26
+Other nonempty lines = 228
+[09:45:28][government_restrictions_solver.cpp:1448]: create_country/create_rebels at  file: events/assign.txt line: 92: Failed to randomize ethics
+=== Debug Data ===
+Country Type: awakened_marauders
+Origin: origin_default
+Authority: auth_oligarchic
+Civics: civic_environmental_architects civic_beastmasters
+Species Class: MOL
+Species Traits: trait_pc_habitat_preference trait_organic trait_extremely_adaptive trait_rapid_breeders trait_nomadic trait_quarrelsome trait_deviants
+Ship Categories: default_ship space_amoeba tiyanki voidworm cutholoid crystalline_entity
+[09:45:28][government_restrictions_solver.cpp:1448]: create_country/create_rebels at  file: events/assign.txt line: 92: Failed to randomize ethics
+=== Debug Data ===
+Country Type: awakened_marauders
+Origin: origin_default
+Authority: auth_hive_mind
+Civics: civic_hive_devouring_swarm civic_hive_strength_of_legions
+Species Class: MOL
+Species Traits: trait_pc_habitat_preference trait_organic trait_extremely_adaptive trait_rapid_breeders trait_nomadic trait_quarrelsome trait_deviants
+Ship Categories: default_ship space_amoeba tiyanki voidworm cutholoid crystalline_entity
+[09:45:28][government_restrictions_solver.cpp:1448]: create_country/create_rebels at  file: events/assign.txt line: 92: Failed to randomize ethics
+=== Debug Data ===
+Country Type: awakened_marauders
+Origin: origin_default
+Authority: auth_dictatorial
+Civics: civic_scavengers civic_reanimated_armies
+Species Class: MOL
+Species Traits: trait_pc_habitat_preference trait_organic trait_extremely_adaptive trait_rapid_breeders trait_nomadic trait_quarrelsome trait_deviants
+Ship Categories: default_ship space_amoeba tiyanki voidworm cutholoid crystalline_entity
+[09:45:28][government_restrictions_solver.cpp:1448]: create_country/create_rebels at  file: events/assign.txt line: 92: Failed to randomize ethics
+=== Debug Data ===
+Country Type: awakened_marauders
+Origin: origin_default
+Authority: auth_democratic
+Civics: civic_mining_guilds civic_diplomatic_corps
+Species Class: MOL
+Species Traits: trait_pc_habitat_preference trait_organic trait_extremely_adaptive trait_rapid_breeders trait_nomadic trait_quarrelsome trait_deviants
+Ship Categories: default_ship space_amoeba tiyanki voidworm cutholoid crystalline_entity
+[09:45:28][government_restrictions_solver.cpp:1448]: create_country/create_rebels at  file: events/assign.txt line: 92: Failed to randomize ethics
+=== Debug Data ===
+Country Type: awakened_marauders
+Origin: origin_default
+Authority: auth_imperial
+Civics: civic_memorialist civic_philosopher_king
+Species Class: MOL
+Species Traits: trait_pc_habitat_preference trait_organic trait_extremely_adaptive trait_rapid_breeders trait_nomadic trait_quarrelsome trait_deviants
+Ship Categories: default_ship space_amoeba tiyanki voidworm cutholoid crystalline_entity
+[09:45:28][government_restrictions_solver.cpp:1448]: create_country/create_rebels at  file: events/assign.txt line: 92: Failed to randomize ethics
+=== Debug Data ===
+Country Type: awakened_marauders
+Origin: origin_default
+Authority: auth_corporate
+Civics: civic_brand_loyalty civic_secret_societies_corporate
+Species Class: MOL
+Species Traits: trait_pc_habitat_preference trait_organic trait_extremely_adaptive trait_rapid_breeders trait_nomadic trait_quarrelsome trait_deviants
+Ship Categories: default_ship space_amoeba tiyanki voidworm cutholoid crystalline_entity
+[09:45:28][effect_impl.cpp:8048]: create_country/create_rebels: Failed to find ethics/government configuration with given constraints at  file: events/assign.txt line: 92
+[09:45:28][government_restrictions_solver.cpp:1448]: create_country/create_rebels at  file: events/assign.txt line: 92: Failed to randomize ethics
+=== Debug Data ===
+Country Type: awakened_marauders
+Origin: origin_default
+Authority: auth_dictatorial
+Civics: civic_heroic_tales civic_corvee_system
+Species Class: MOL
+Species Traits: trait_pc_habitat_preference trait_organic trait_extremely_adaptive trait_rapid_breeders trait_nomadic trait_quarrelsome trait_deviants
+Ship Categories: default_ship space_amoeba tiyanki voidworm cutholoid crystalline_entity
+[09:45:28][government_restrictions_solver.cpp:1448]: create_country/create_rebels at  file: events/assign.txt line: 92: Failed to randomize ethics
+=== Debug Data ===
+Country Type: awakened_marauders
+Origin: origin_default
+Authority: auth_hive_mind
+Civics: civic_hive_bodysnatcher civic_hive_familiar_face
+Species Class: MOL
+Species Traits: trait_pc_habitat_preference trait_organic trait_extremely_adaptive trait_rapid_breeders trait_nomadic trait_quarrelsome trait_deviants
+Ship Categories: default_ship space_amoeba tiyanki voidworm cutholoid crystalline_entity
+[09:45:28][government_restrictions_solver.cpp:1448]: create_country/create_rebels at  file: events/assign.txt line: 92: Failed to randomize ethics
+=== Debug Data ===
+Country Type: awakened_marauders
+Origin: origin_default
+Authority: auth_democratic
+Civics: civic_heroic_tales civic_memorialist
+Species Class: MOL
+Species Traits: trait_pc_habitat_preference trait_organic trait_extremely_adaptive trait_rapid_breeders trait_nomadic trait_quarrelsome trait_deviants
+Ship Categories: default_ship space_amoeba tiyanki voidworm cutholoid crystalline_entity
+[09:45:28][government_restrictions_solver.cpp:1448]: create_country/create_rebels at  file: events/assign.txt line: 92: Failed to randomize ethics
+=== Debug Data ===
+Country Type: awakened_marauders
+Origin: origin_default
+Authority: auth_imperial
+Civics: civic_memory_vault civic_merchant_guilds
+Species Class: MOL
+Species Traits: trait_pc_habitat_preference trait_organic trait_extremely_adaptive trait_rapid_breeders trait_nomadic trait_quarrelsome trait_deviants
+Ship Categories: default_ship space_amoeba tiyanki voidworm cutholoid crystalline_entity
+[09:45:28][government_restrictions_solver.cpp:1448]: create_country/create_rebels at  file: events/assign.txt line: 92: Failed to randomize ethics
+=== Debug Data ===
+Country Type: awakened_marauders
+Origin: origin_default
+Authority: auth_oligarchic
+Civics: civic_cutthroat_politics civic_functional_architecture
+Species Class: MOL
+Species Traits: trait_pc_habitat_preference trait_organic trait_extremely_adaptive trait_rapid_breeders trait_nomadic trait_quarrelsome trait_deviants
+Ship Categories: default_ship space_amoeba tiyanki voidworm cutholoid crystalline_entity
+[09:45:28][government_restrictions_solver.cpp:1448]: create_country/create_rebels at  file: events/assign.txt line: 92: Failed to randomize ethics
+=== Debug Data ===
+Country Type: awakened_marauders
+Origin: origin_default
+Authority: auth_corporate
+Civics: civic_brand_loyalty civic_corporate_dark_consortium
+Species Class: MOL
+Species Traits: trait_pc_habitat_preference trait_organic trait_extremely_adaptive trait_rapid_breeders trait_nomadic trait_quarrelsome trait_deviants
+Ship Categories: default_ship space_amoeba tiyanki voidworm cutholoid crystalline_entity
+[09:45:28][government_restrictions_solver.cpp:1448]: create_country/create_rebels at  file: events/assign.txt line: 92: Failed to randomize ethics
+=== Debug Data ===
+Country Type: awakened_marauders
+Origin: origin_default
+Authority: auth_dictatorial
+Civics: civic_world_forgers civic_police_state
+Species Class: MOL
+Species Traits: trait_pc_habitat_preference trait_organic trait_extremely_adaptive trait_rapid_breeders trait_nomadic trait_quarrelsome trait_deviants
+Ship Categories: default_ship space_amoeba tiyanki voidworm cutholoid crystalline_entity
+[09:45:28][government_restrictions_solver.cpp:1448]: create_country/create_rebels at  file: events/assign.txt line: 92: Failed to randomize ethics
+=== Debug Data ===
+Country Type: awakened_marauders
+Origin: origin_default
+Authority: auth_hive_mind
+Civics: civic_hive_catalytic_processing civic_dark_consortium
+Species Class: MOL
+Species Traits: trait_pc_habitat_preference trait_organic trait_extremely_adaptive trait_rapid_breeders trait_nomadic trait_quarrelsome trait_deviants
+Ship Categories: default_ship space_amoeba tiyanki voidworm cutholoid crystalline_entity
+[09:45:28][government_restrictions_solver.cpp:1448]: create_country/create_rebels at  file: events/assign.txt line: 92: Failed to randomize ethics
+=== Debug Data ===
+Country Type: awakened_marauders
+Origin: origin_default
+Authority: auth_imperial
+Civics: civic_catalytic_processing civic_feudal_realm
+Species Class: MOL
+Species Traits: trait_pc_habitat_preference trait_organic trait_extremely_adaptive trait_rapid_breeders trait_nomadic trait_quarrelsome trait_deviants
+Ship Categories: default_ship space_amoeba tiyanki voidworm cutholoid crystalline_entity
+[09:45:28][government_restrictions_solver.cpp:1448]: create_country/create_rebels at  file: events/assign.txt line: 92: Failed to randomize ethics
+=== Debug Data ===
+Country Type: awakened_marauders
+Origin: origin_default
+Authority: auth_democratic
+Civics: civic_memorialist civic_cutthroat_politics
+Species Class: MOL
+Species Traits: trait_pc_habitat_preference trait_organic trait_extremely_adaptive trait_rapid_breeders trait_nomadic trait_quarrelsome trait_deviants
+Ship Categories: default_ship space_amoeba tiyanki voidworm cutholoid crystalline_entity
+[09:45:28][government_restrictions_solver.cpp:1448]: create_country/create_rebels at  file: events/assign.txt line: 92: Failed to randomize ethics
+=== Debug Data ===
+Country Type: awakened_marauders
+Origin: origin_default
+Authority: auth_oligarchic
+Civics: civic_cutthroat_politics civic_heroic_tales
+Species Class: MOL
+Species Traits: trait_pc_habitat_preference trait_organic trait_extremely_adaptive trait_rapid_breeders trait_nomadic trait_quarrelsome trait_deviants
+Ship Categories: default_ship space_amoeba tiyanki voidworm cutholoid crystalline_entity
+[09:45:28][government_restrictions_solver.cpp:1448]: create_country/create_rebels at  file: events/assign.txt line: 92: Failed to randomize ethics
+=== Debug Data ===
+Country Type: awakened_marauders
+Origin: origin_default
+Authority: auth_corporate
+Civics: civic_trading_posts civic_entropy_drinkers_corporate
+Species Class: MOL
+Species Traits: trait_pc_habitat_preference trait_organic trait_extremely_adaptive trait_rapid_breeders trait_nomadic trait_quarrelsome trait_deviants
+Ship Categories: default_ship space_amoeba tiyanki voidworm cutholoid crystalline_entity
+[09:45:28][government_restrictions_solver.cpp:1448]: create_country/create_rebels at  file: events/assign.txt line: 92: Failed to randomize ethics
+=== Debug Data ===
+Country Type: awakened_marauders
+Origin: origin_default
+Authority: auth_hive_mind
+Civics: civic_hive_memorialist civic_hive_empath
+Species Class: MOL
+Species Traits: trait_pc_habitat_preference trait_organic trait_extremely_adaptive trait_rapid_breeders trait_nomadic trait_quarrelsome trait_deviants
+Ship Categories: default_ship space_amoeba tiyanki voidworm cutholoid crystalline_entity
+[09:45:28][government_restrictions_solver.cpp:1448]: create_country/create_rebels at  file: events/assign.txt line: 92: Failed to randomize ethics
+=== Debug Data ===
+Country Type: awakened_marauders
+Origin: origin_default
+Authority: auth_corporate
+Civics: civic_free_traders civic_private_healthcare_corporate
+Species Class: MOL
+Species Traits: trait_pc_habitat_preference trait_organic trait_extremely_adaptive trait_rapid_breeders trait_nomadic trait_quarrelsome trait_deviants
+Ship Categories: default_ship space_amoeba tiyanki voidworm cutholoid crystalline_entity
+[09:45:28][government_restrictions_solver.cpp:1448]: create_country/create_rebels at  file: events/assign.txt line: 92: Failed to randomize ethics
+=== Debug Data ===
+Country Type: awakened_marauders
+Origin: origin_default
+Authority: auth_dictatorial
+Civics: civic_efficient_bureaucracy civic_pleasure_seekers
+Species Class: MOL
+Species Traits: trait_pc_habitat_preference trait_organic trait_extremely_adaptive trait_rapid_breeders trait_nomadic trait_quarrelsome trait_deviants
+Ship Categories: default_ship space_amoeba tiyanki voidworm cutholoid crystalline_entity
+[09:45:28][government_restrictions_solver.cpp:1448]: create_country/create_rebels at  file: events/assign.txt line: 92: Failed to randomize ethics
+=== Debug Data ===
+Country Type: awakened_marauders
+Origin: origin_default
+Authority: auth_imperial
+Civics: civic_police_state civic_mining_guilds
+Species Class: MOL
+Species Traits: trait_pc_habitat_preference trait_organic trait_extremely_adaptive trait_rapid_breeders trait_nomadic trait_quarrelsome trait_deviants
+Ship Categories: default_ship space_amoeba tiyanki voidworm cutholoid crystalline_entity
+[09:45:28][government_restrictions_solver.cpp:1448]: create_country/create_rebels at  file: events/assign.txt line: 92: Failed to randomize ethics
+=== Debug Data ===
+Country Type: awakened_marauders
+Origin: origin_default
+Authority: auth_democratic
+Civics: civic_beastmasters civic_memorialist
+Species Class: MOL
+Species Traits: trait_pc_habitat_preference trait_organic trait_extremely_adaptive trait_rapid_breeders trait_nomadic trait_quarrelsome trait_deviants
+Ship Categories: default_ship space_amoeba tiyanki voidworm cutholoid crystalline_entity
+[09:45:28][government_restrictions_solver.cpp:1448]: create_country/create_rebels at  file: events/assign.txt line: 92: Failed to randomize ethics
+=== Debug Data ===
+Country Type: awakened_marauders
+Origin: origin_default
+Authority: auth_oligarchic
+Civics: civic_heroic_tales civic_police_state
+Species Class: MOL
+Species Traits: trait_pc_habitat_preference trait_organic trait_extremely_adaptive trait_rapid_breeders trait_nomadic trait_quarrelsome trait_deviants
+Ship Categories: default_ship space_amoeba tiyanki voidworm cutholoid crystalline_entity
+[09:46:08][game_text.cpp:1568]: Unknown promotion `raider_khanate` [game text omitted]
+[continued game text omitted]
+[09:46:08][game_text.cpp:1315]: Unknown property `GetSpeciesNamePlural` [game text omitted]
+[continued game text omitted]
+[09:46:08][game_text.cpp:1568]: Unknown promotion `raider_khanate` [game text omitted]
+[continued game text omitted]
+[09:46:08][game_text.cpp:1315]: Unknown property `GetSpeciesName` [game text omitted]
+[continued game text omitted]
+[09:46:08][game_text.cpp:1568]: Unknown promotion `raider_khanate` [game text omitted]
+[09:46:08][game_text.cpp:1315]: Unknown property `GetSpeciesNamePlural` [game text omitted]
+[09:46:08][event.cpp:1616]: Failed to deduce location for event marauder.501 from 'event_target:marauder_rally_point'

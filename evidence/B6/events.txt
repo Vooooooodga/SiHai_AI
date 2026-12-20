@@ -1,0 +1,21 @@
+[02:15:23][game_application.cpp:264]: Game Version: Corona Borealis v4.6.2
+[02:18:01][gamestate.cpp:7017]: Generating Galaxy! Random seed for the launch option: random=497171980
+[02:18:01][galaxy_generator.cpp:4569]: Generating World! Specified Seed: 2107702477
+[02:19:23][effect_impl.cpp:22746]: [2201.2.20] Log effect, common/scripted_effects/sihai_orders.txt:10 @ scripted effect sh_note_kind at common/scripted_effects/sihai_orders.txt:17 @ scripted effect sh_note_district at file: events/sihai_orders.txt line: 16. SIHAI ORDER ACCEPT
+[02:20:02][effect_impl.cpp:22746]: [2201.10.20] Log effect, common/scripted_effects/sihai_orders.txt:118 @ scripted effect sh_order_close at file: events/sihai_projects.txt line: 112. SIHAI PROJECT DOMESTIC COMPLETED
+[02:20:19][effect_impl.cpp:22746]: [2202.2.4] Log effect, file: events/sihai_projects.txt line: 77. SIHAI PROJECT DOMESTIC STABLE
+[02:20:25][effect_impl.cpp:22746]: [2202.3.14] Log effect, file: events/sihai_projects.txt line: 23. SIHAI PROJECT MINING VERIFIED
+[02:20:39][effect_impl.cpp:22746]: [2202.6.11] Log effect, file: events/sihai_projects.txt line: 23. SIHAI PROJECT MINING VERIFIED
+[02:20:42][effect_impl.cpp:22746]: [2202.6.29] Log effect, file: events/sihai_projects.txt line: 73. SIHAI PROJECT ORBITAL STABLE
+[02:20:56][effect_impl.cpp:22746]: [2202.9.26] Log effect, file: events/sihai_projects.txt line: 73. SIHAI PROJECT ORBITAL STABLE
+[02:21:39][effect_impl.cpp:22746]: [2203.6.22] Log effect, common/scripted_effects/sihai_orders.txt:10 @ scripted effect sh_note_kind at common/scripted_effects/sihai_orders.txt:13 @ scripted effect sh_note_district at file: events/sihai_orders.txt line: 16. SIHAI ORDER ACCEPT
+[02:21:41][effect_impl.cpp:22746]: [2203.7.6] Log effect, common/scripted_effects/sihai_orders.txt:10 @ scripted effect sh_note_kind at common/scripted_effects/sihai_orders.txt:48 @ scripted effect sh_note_building at file: events/sihai_orders.txt line: 35. SIHAI ORDER ACCEPT
+[02:22:11][effect_impl.cpp:22746]: [2204.1.13] Log effect, common/scripted_effects/sihai_orders.txt:10 @ scripted effect sh_note_kind at common/scripted_effects/sihai_orders.txt:13 @ scripted effect sh_note_district at file: events/sihai_orders.txt line: 16. SIHAI ORDER ACCEPT
+[02:22:30][effect_impl.cpp:22746]: [2204.4.1] Log effect, file:  line: 1. SHLIVE B6 player_out ai_in specials_out
+[02:22:31][effect_impl.cpp:22746]: [2204.4.1] Log effect, file:  line: 1. SHLIVE B6 level2
+[02:22:37][effect_impl.cpp:22746]: [2204.4.1] Log effect, file:  line: 1. SHLIVE B6 learned
+[02:22:38][effect_impl.cpp:22746]: [2204.4.1] Log effect, file:  line: 1. SHLIVE B6 pending_order
+[02:22:45][effect_impl.cpp:22746]: [2204.4.1] Log effect, file:  line: 1. SHLIVE B6 rbital_fit
+[02:22:46][effect_impl.cpp:22746]: [2204.4.1] Log effect, file:  line: 1. SHLIVE B6 BioGenesis
+[02:22:59][effect_impl.cpp:22746]: [2204.4.1] Log effect, file:  line: 1. SHLIVE B6 rontier
+[02:23:07][effect_impl.cpp:22746]: [2204.4.1] Log effect, file:  line: 1. SHLIVE B6 outer

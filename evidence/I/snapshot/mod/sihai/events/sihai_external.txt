@@ -1,0 +1,84 @@
+namespace = sihaiwater
+# No special polity is enrolled. A service actually received and a local contact
+# are different observations. Never scan global L-cluster flags or issue enclave orders.
+country_event = {
+    id = sihaiwater.30
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = { sh_active = yes }
+    immediate = {
+        remove_country_flag = sh_knowledge
+        remove_country_flag = sh_border_risk
+        if = {
+            limit = { has_modifier = curator_insight }
+            set_timed_country_flag = { flag = sh_knowledge days = 375 }
+        }
+        if = {
+            limit = { has_modifier = dessanu_gift }
+            remove_country_flag = sh_had_gift
+            set_timed_country_flag = { flag = sh_had_gift days = 405 }
+        }
+        else_if = {
+            limit = { has_country_flag = sh_had_gift }
+            remove_country_flag = sh_had_gift
+            set_timed_country_flag = { flag = sh_supply_shift days = 360 }
+        }
+        if = {
+            limit = {
+                any_neighbor_country = {
+                    has_communications = root
+                    is_hostile = root
+                    sh_raider = yes
+                }
+            }
+            set_timed_country_flag = { flag = sh_border_risk days = 375 }
+        }
+    }
+}
+# Actual loss, not a claim about who started the fight. Without comms, an anonymous shock.
+country_event = {
+    id = sihaiwater.31
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = {
+        sh_active = yes
+        exists = from
+        NOT = { is_same_value = from }
+    }
+    immediate = {
+        if = {
+            limit = { NOT = { has_communications = from } }
+            if = {
+                limit = { NOT = { has_country_flag = sh_hit_unknown } }
+                set_timed_country_flag = { flag = sh_hit_unknown days = 90 }
+            }
+        }
+        else_if = {
+            limit = { from = { is_crisis_faction = yes } NOT = { has_country_flag = sh_hit_crisis } }
+            set_timed_country_flag = { flag = sh_hit_crisis days = 360 }
+            sh_displace = yes
+            log = "SIHAI CRISIS LOSS"
+        }
+        else_if = {
+            limit = {
+                from = {
+                    sh_raider = yes
+                }
+                NOT = { has_country_flag = sh_hit_raid }
+            }
+            set_timed_country_flag = { flag = sh_hit_raid days = 180 }
+            sh_displace = yes
+            log = "SIHAI RAID LOSS"
+        }
+        else_if = {
+            limit = {
+                from = {
+                    sh_wild = yes
+                }
+                NOT = { has_country_flag = sh_hazard }
+            }
+            set_timed_country_flag = { flag = sh_hazard days = 180 }
+            log = "SIHAI HAZARD LOSS"
+        }
+    }
+}

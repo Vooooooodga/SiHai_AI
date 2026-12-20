@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>四海 AI · 文明如何选择</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f4ed;color:#193332;font:16px/1.72 system-ui,"PingFang SC",sans-serif}
+main,.shell{max-width:1080px;margin:auto;padding:0 5%}header{background:#0d302f;color:#f8f1d9;overflow:hidden}
+.hero{position:relative;padding-top:44px;padding-bottom:52px}svg{position:absolute;right:-3%;top:0;height:100%;max-width:48%;opacity:.88}
+h1,h2{font-family:"Songti SC",serif;font-weight:700;line-height:1.26;margin:10px 0 14px;letter-spacing:.035em}h1{font-size:clamp(36px,6vw,68px)}
+h2{font-size:clamp(25px,4vw,37px)}p{max-width:760px;margin:10px 0}
+header p{color:#d3e4dc;max-width:57%}small,.tag{font-size:12px;font-weight:650;letter-spacing:.12em}header small{color:#e5c98d}
+section{padding:36px 0;border-bottom:1px solid #cccabf}.tag{display:inline-block;padding:4px 10px;background:#e2ece4;color:#195546;border-radius:3px}.gold{color:#825117;background:#f2e5c6}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:23px 0}article{background:white;border-top:3px solid #35857b;padding:20px;border-radius:2px;box-shadow:0 4px 20px #1234a00a}
+article:first-child{border-top-color:#b27633}article h3{margin:6px 0;font-size:22px}small{color:#476661}
+fieldset{margin:25px 0 16px;display:grid;grid-template-columns:repeat(4,1fr);border:0;padding:0;gap:12px}
+label{font-size:13px;color:#496460}select{display:block;background:white;color:#173634;border:1px solid #bccbc1;border-radius:5px;width:100%;font:inherit;font-size:15px;padding:11px 5px;margin-top:4px}
+figure{margin:20px 0;padding:20px;background:white}#plot{display:grid;grid-template-columns:76px repeat(3,1fr);gap:16px 14px;align-items:center;font-variant-numeric:tabular-nums}
+.head{font-weight:650;font-size:14px}.track{background:#f4f2ed;height:30px;position:relative;isolation:isolate}.track i{position:absolute;height:100%;background:#b7d8ca;z-index:-1}.track.lead i{background:#ebce92}
+.track b{padding-left:6px;font-size:14px;line-height:30px;font-weight:550}.note,figcaption{font-size:14px;color:#4d6361}figcaption{margin-top:16px}
+table{width:100%;border-collapse:collapse;font-size:15px}td,th{text-align:left;padding:13px 9px;vertical-align:top;border-bottom:1px solid #dddcd2}th{font-weight:650}td:first-child{font-weight:600;width:24%}code{color:#245852;overflow-wrap:anywhere}footer{padding:26px 0;color:#45615b}details{margin:14px 0}summary{cursor:pointer;color:#006355;font-weight:bold}
+@media(max-width:650px){fieldset{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}svg{opacity:.22}header p{max-width:100%}.hero>*:not(svg){position:relative}#plot{gap:12px 5px;grid-template-columns:42px repeat(3,1fr);font-size:13px}figure{padding:12px}.track b{font-size:12px}td{padding:10px 4px}}
+</style>
+<header><div class="shell hero">
+<svg viewBox="0 0 420 325" aria-hidden="true"><g transform="rotate(-23 215 160)" fill="none" stroke="#87b8ab" stroke-width=".8"><ellipse cx="218" cy="150" rx="190" ry="110"/><ellipse cx="218" cy="150" rx="148" ry="88"/><ellipse cx="218" cy="150" rx="87" ry="46"/><path d="M34 100L118 179 226 138 303 97 417 202" stroke-dasharray="4 4"/><path d="M56 230L118 179 230 266 362 220" stroke-dasharray="2 4"/></g>
+<g fill="#edce8a"><circle cx="218" cy="150" r="12"/><circle cx="147" cy="215" r="6"/><circle cx="356" cy="48" r="4"/><circle cx="237" cy="255" r="3"/></g><g fill="#a1d4bf"><circle cx="302" cy="89" r="6"/><circle cx="91" cy="139" r="4"/><circle cx="311" cy="234" r="5"/><circle cx="125" cy="50" r="2"/></g></svg>
+<small>四海 AI　/　0.7.0　·　单机实验版</small><h1>文明如何选择</h1><p>外部局势、有限情报和自身的制度偏好，共同影响一项决策。这里可以回看实测，也可以改变条件，比较同一个文明的年度选择。</p></div></header>
+<main>
+<section><span class="tag">0.7.0　/　实机观察</span>
+<h2>同一个邻国，下一次还值得查吗？</h2>
+<p>这组记录来自隔离单机局。测试模块提供相邻边界和事件线索，原版自行选择特使和行动。点击下拉框，沿着一次决定看下去。</p>
+<label>查看决策过程<select id="brief"><option>军力逆转　·　P 局 12 号</option><option>行动结束仍有疑问　·　N 局 21 号</option><option>不同方向的证据　·　P 局六国</option></select></label>
+<table aria-live="polite"><thead><tr><th>时点或输入</th><th>看得见什么</th><th>四海怎样应对</th></tr></thead><tbody id="briefRows"></tbody></table>
+<p class="note" id="briefNote"></p>
+</section>
+<section><span class="tag">0.6.0　/　游戏内受控实验</span>
+<h2>能联系上，是否就要动员？</h2>
+<p>一个文明收到的线索会随时间改变。选一个接触对象，比较四海施加的短期影响。下表读取本版规则的时间窗口，战斗没有实际发生。</p>
+<label>接触对象　<select id="encounter"><option>灰蛊风暴</option><option>掠夺者部族</option><option>觉醒的大可汗势力</option><option>太空变形虫</option><option>身份不明</option></select></label>
+<div class="grid" aria-live="polite"><article><small>01　刚刚收到受袭通知</small><h3 id="attacked"></h3><p id="attackDetail"></p></article><article><small>02　本国舰队被摧毁</small><h3 id="destroyed"></h3><p id="lossDetail"></p></article></div>
+<p id="scope" class="note"></p>
+<p>仅建立通讯不会触发上述警报。已知的敌对邻居和本国殖民地遭危机轰炸，另由年度评估处理。特殊势力继续使用原版逻辑。</p></section>
+<section><span class="tag">L 局　/　给出条件，AI 自主回话</span><h2>供应方守时，短缺依然存在</h2>
+<table><tr><th>游戏日期</th><th>受控局中观察到的决定</th></tr>
+<tr><td>2200.03.10</td><td>在测试造成的矿物短缺下，商业协议中止通知到达。</td></tr>
+<tr><td>03.11</td><td>AI 发出询问。没有预先指定答复。</td></tr>
+<tr><td>04.11</td><td>一条回答称有余力。同日也出现了拒绝回答的记录。</td></tr>
+<tr><td>06.16</td><td>原供应方 65 天后回报仍有余力。没有为同一条消息增加独立来源数。</td></tr>
+<tr><td>07.11 至 07.19</td><td>90 天复查时仍然短缺。AI 记住对方按时反馈，同时转向本地建设预算。没有确认实际成交或建设金额。</td></tr></table>
+<p class="note">H 局先设定漏报历史。收到“有余力”时 AI 保留扩张立场，测试脚本送入复核后才改用合作，进入原版冷却。I 局真实等待 65 天后，反馈记录已恢复，但没有观察到四海改动政策。</p></section>
+<section><span class="tag">历史对照 0.5.0 · 受控消息</span><h2>同一天，两种回答</h2>
+<p>2200 年 3 月 11 日，测试 F。某国矿物库存 700，月净收入 −106.88，贸易库存 700，舰队战力 266.81。发送者、接收者及这些读数在两次输入之间保持一致。</p>
+<div class="grid"><article><small>01　收到供应紧张的消息</small><h3>扩张 → 保留扩张</h3>政策仍可变更。当前消息提高了贸易预算的相对权重，但无法据此推断实际买了多少矿。</article><article><small>02　收到对方有余力的消息</small><h3>扩张 → 合作</h3>读回原版合作政策，并确认变更受到冷却限制。承诺有代价，余力依旧不等于供货保证。</article></div>
+<p class="note">测试脚本准备了短缺、既往合作和可用政策，在同日依次送入两种答复，中间清理第一份记录。它检验答复处理器，不衡量自然发生率。源码包 evidence/F/events.txt 第 47–68 行可复核。</p></section>
+<section><span class="tag gold">离线 · 读取发行脚本的年度权重</span><h2>只改一项，比较三个阶段</h2>
+<p>下面模拟和平时期的年度选择。中期和终局分别设为 2300 年和 2400 年。战争、已确认的危机和持续短缺有更高优先级，不在这个抽签模型中。</p>
+<fieldset><label>政体<select id="gov"><option>民主</option><option>寡头</option><option>独裁</option><option>帝制</option><option>企业</option><option>蜂群</option><option>机械智能</option></select></label>
+<label>文化维度<select id="eth"><option>亲外</option><option>排外</option><option>和平</option><option>军国</option><option>唯物</option><option>唯心</option><option>未指定</option></select></label>
+<label>环境<select id="env"><option>有扩张空间</option><option>扩张受阻</option><option>无协定和宿敌</option><option>强邻与防御伙伴</option><option>遭遇局部危险</option><option>已有策展人见识</option><option>失去外部馈赠</option><option>边境险情，无宿敌</option></select></label>
+<label>决策深度<select id="lvl"><option value="0">0　短期</option><option value="2" selected>2　考虑经验</option><option value="4">4　计入伙伴</option><option value="6">6　深层复核</option></select></label></fieldset>
+<figure><div id="plot" aria-label="年度选择概率"></div><figcaption id="readout" aria-live="polite"></figcaption></figure>
+<p class="note">金色表示该阶段权重最高的选项。图中每格以 100% 为满宽。默认有一个宿敌、已有协定、能源和矿物充足，上一年扩张条件仍然成立。切换环境后会调整相应假设。蜂群和机械智能不套用普通思潮。</p>
+<details><summary>为什么提高难度不一定让图表变化</summary><p>不同等级启用的机制分布在询问、威胁估计、谍报和年度判断等环节。这里仅比较年度和平分支，缺少相关证据时不同难度可能相同。数据由源码直接读取年度 random_list，再用假设的条件求相对概率。它没有执行游戏的随机数或预算分配。</p></details></section>
+<section><span class="tag">实机 · 边界与行为</span><h2>看见什么，才可以做什么</h2>
+<table><tr><th>场景</th><th>观察及证据范围</th></tr>
+<tr><td>没有断约</td><td>F 局第二个 AI 在受控短缺下自主问询，目标忙碌保持沉默，等待随后解除。没有强制达成交易。</td></tr>
+<tr><td>情报过期</td><td>D 局新鲜生产情报阻止重复询问，过期后恢复资格。F 局对方已经拒绝，过期后仍须退避。</td></tr>
+<tr><td>舰队损失</td><td>F 局向同一文明模拟两次损失。未知对手只留下匿名影响，建立通讯后才识别局部危险。未实际触发灰蛊风暴或大汗。</td></tr>
+<tr><td>交给玩家</td><td>C 局接管后立即停用，跨月再交回 AI 依然停用。原版政策已有的冷却不会消失。</td></tr>
+<tr><td>独立安装包</td><td>G 局没有加载测试脚本。2201 年 2 月 16 日读到内建、暂缓，玩家和非普通国家未参与。游戏退出码为 0。</td></tr></table>
+<p class="note">表中 C 至 G 为前版记录。本轮 H、I、J、L 采用独立测试模块，K 仅启用新版发行包。I 的本地化和组件报错、J 的控制台输入错误均保留在证据包。未实测长期战局、自然断约、谍报任务实际执行、交易金额或性能收益。</p></section>
+<footer>四海 AI · Stellaris 4.6.2 · Apple Silicon　/　独立实验资料，不含个人存档</footer>
+</main>
+<script>
+const data=/*DATA*/{};
+const by=id=>document.getElementById(id);
+function update(){
+ const g=by('gov').selectedIndex,h=by('eth');h.disabled=g>=5;if(h.disabled)h.selectedIndex=6;
+ const vals=data[[g,h.selectedIndex,by('env').selectedIndex,by('lvl').value]];
+ const names=['扩张','内建','协作','戒备','暂缓'];
+ let html='<span></span>'+['前期','中期','后期'].map(s=>'<div class="head">'+s+'</div>').join('');
+ const best=vals.map(xs=>xs.indexOf(Math.max(...xs)));
+ names.forEach((nm,j)=>{html+='<span>'+nm+'</span>';vals.forEach((r,k)=>{html+='<div class="track '+(best[k]===j?'lead':'')+'"><i style="width:'+r[j]+'%"></i><b>'+r[j].toFixed(1)+'%</b></div>'})});
+ by('plot').innerHTML=html;
+ by('readout').textContent='各阶段首选依次为 '+best.map(i=>names[i]).join(' → ')+'。概率经四舍五入。';
+}
+for(const id of ['gov','eth','env','lvl'])by(id).onchange=update;
+update();
+</script><script>
+(function(){
+const el=k=>document.getElementById(k), sel=el("encounter");
+const rows=[
+["fire_crisis","hit_crisis","暂停问询和额外侦察，危机权重生效。","满足成本和舰容条件后，提高造舰预算倾向。","I 局直接调用，J 与 L 局走受袭通知入口。使用无舰队的灰蛊测试对象。"],
+["fire_raid","hit_raid","暂停待办并考虑防备，不推断幕后雇主。","损失记忆持续更久，不自动宣战。","H 局以真实部族为对象，模拟了受袭和损失回调。"],
+["fire_crisis","hit_crisis","原版把觉醒掠夺者划入危机。","符合条件时提高危机防务权重。","依据 4.6.2 原版类型和四海脚本推断，未在实局复现大可汗。"],
+["hazard_contact","hazard","暂缓高风险的扩张追加预算。","记录局部危险，不迁怒附近文明。","H 局测了危险类处理，具体物种未单独记录。"],
+["alert_unknown","hit_unknown","暂缓扩张，不推断袭击者身份。","短时考虑基本防备，不读取隐藏阵营。","I、J、L 验证了匿名受袭分支，H 验证了匿名损失。"]
+];
+const days=/*DURATIONS*/{};
+function updateEncounter(){const [a,b,c,d,e]=rows[sel.selectedIndex];el("attacked").textContent=days["sh_"+a]+" 天";el("destroyed").textContent=days["sh_"+b]+" 天";el("attackDetail").textContent=c;el("lossDetail").textContent=d;el("scope").textContent=e;}
+sel.addEventListener("change",updateEncounter);updateEncounter();
+})();
+</script>
+<script>
+(function(){
+ const pick=document.getElementById("brief");
+ const stories=[
+  [[["2200.05.21","对该邻国的军力缺乏把握","选择额外调查，原版稍后建立间谍网。"],["07.03 至 07.17","获得一份测试军力报告","复核后判断本国不弱，停止额外调查。"],["12.19","保留了上次的可抗衡记录","两边先前的测试强化均已解除，再只增强邻国，提供新军力报告。"],["2201.03.25","读回本国已弱于邻国","防备和相对恶化标记同时成立，造舰预算有资格参与。"]],"最高档的前后对照。两份军力报告和强弱变化由测试提供。资料足够时不必继续冒险。未读到实际建造金额。"],
+  [[["2200.02.16","原版已建立间谍网","早于四海第一次选择，无法归功于四海。"],["2203.03.11","游戏内有一项正在执行的收集情报行动","同期四海已记录到与调查对象匹配的行动。"],["07.26 至 07.27","收到原版完成通知，次日依然缺少军力分档","结束额外跟踪，并保留信息未解决的经验。"],["2204.08.16","该国仍有一次未获得所需信息的记录","下次判断时可降低重复尝试的优先级。"]],"N 局使用开发中间版本。无法从行动完成推断是否暴露，也没有证明原版是受四海影响才选择此行动。"],
+  [[["抓到刺探","本国持有对方刺探的对应意见记录","已接触的邻国可能成为观察对象。"],["自身暴露","我方情报行动遭对方揭露","限制敏感来往和额外行动，不据此认定对方刺探。"],["遭遇抹黑","线索可能误指无辜者","单独的指控不构成敌意证据。"],["恢复证据","移除临时指控后还原原始输入","边境观察资格恢复。"]],"此处是同一目标的受控意见记录切换。没有强制原版实际派遣、失败、曝光或发动抹黑。"]
+ ];
+ function updateBrief(){const [rows,note]=stories[pick.selectedIndex];document.getElementById('briefRows').innerHTML=rows.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('');document.getElementById('briefNote').textContent=note;}
+ pick.addEventListener('change',updateBrief);updateBrief();
+})();
+</script></html>

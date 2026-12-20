@@ -1,0 +1,312 @@
+{
+  "mode": "Offline only. Native file structure, guard and timer assertions. No engine execution.",
+  "details": {
+    "files": [
+      "common/ai_budget/sihai.txt",
+      "common/ai_budget/sihai_context.txt",
+      "common/ai_budget/sihai_defense.txt",
+      "common/ai_budget/sihai_funding.txt",
+      "common/ai_espionage/operations/sihai.txt",
+      "common/ai_espionage/spynetworks/sihai.txt",
+      "common/on_actions/sihai.txt",
+      "common/on_actions/sihai_orders.txt",
+      "common/on_actions/sihai_projects.txt",
+      "common/scripted_effects/sihai.txt",
+      "common/scripted_effects/sihai_choice.txt",
+      "common/scripted_effects/sihai_context.txt",
+      "common/scripted_effects/sihai_field.txt",
+      "common/scripted_effects/sihai_incident.txt",
+      "common/scripted_effects/sihai_industry.txt",
+      "common/scripted_effects/sihai_interrupt.txt",
+      "common/scripted_effects/sihai_ledger.txt",
+      "common/scripted_effects/sihai_local.txt",
+      "common/scripted_effects/sihai_market.txt",
+      "common/scripted_effects/sihai_memory.txt",
+      "common/scripted_effects/sihai_military.txt",
+      "common/scripted_effects/sihai_orders.txt",
+      "common/scripted_effects/sihai_passage.txt",
+      "common/scripted_effects/sihai_projects.txt",
+      "common/scripted_effects/sihai_shelter.txt",
+      "common/scripted_effects/sihai_source.txt",
+      "common/scripted_effects/sihai_warning.txt",
+      "common/scripted_triggers/sihai.txt",
+      "common/scripted_triggers/sihai_choice.txt",
+      "common/scripted_triggers/sihai_context.txt",
+      "common/scripted_triggers/sihai_external.txt",
+      "common/scripted_triggers/sihai_field.txt",
+      "common/scripted_triggers/sihai_funding.txt",
+      "common/scripted_triggers/sihai_line.txt",
+      "common/scripted_triggers/sihai_local.txt",
+      "common/scripted_triggers/sihai_market.txt",
+      "common/scripted_triggers/sihai_memory.txt",
+      "common/scripted_triggers/sihai_network.txt",
+      "common/scripted_triggers/sihai_orders.txt",
+      "common/scripted_triggers/sihai_passage.txt",
+      "common/scripted_triggers/sihai_projects.txt",
+      "common/scripted_triggers/sihai_relief.txt",
+      "common/scripted_triggers/sihai_response.txt",
+      "common/scripted_triggers/sihai_security.txt",
+      "common/scripted_triggers/sihai_shelter.txt",
+      "common/scripted_triggers/sihai_source.txt",
+      "common/scripted_triggers/sihai_warning.txt",
+      "common/scripted_triggers/sihai_yard.txt",
+      "events/sihai.txt",
+      "events/sihai_attack.txt",
+      "events/sihai_choice.txt",
+      "events/sihai_context.txt",
+      "events/sihai_external.txt",
+      "events/sihai_field.txt",
+      "events/sihai_line.txt",
+      "events/sihai_local.txt",
+      "events/sihai_orders.txt",
+      "events/sihai_passage.txt",
+      "events/sihai_projects.txt",
+      "events/sihai_relief.txt",
+      "events/sihai_response.txt",
+      "events/sihai_security.txt",
+      "events/sihai_shelter.txt",
+      "events/sihai_warning.txt",
+      "events/sihai_yard.txt"
+    ],
+    "ids": [
+      "sihaiwater.1",
+      "sihaiwater.2",
+      "sihaiwater.3",
+      "sihaiwater.4",
+      "sihaiwater.5",
+      "sihaiwater.6",
+      "sihaiwater.8",
+      "sihaiwater.9",
+      "sihaiwater.15",
+      "sihaiwater.32",
+      "sihaiwater.72",
+      "sihaiwater.73",
+      "sihaiwater.74",
+      "sihaiwater.20",
+      "sihaiwater.30",
+      "sihaiwater.31",
+      "sihaiwater.16",
+      "sihaiwater.17",
+      "sihaiwater.18",
+      "sihaiwater.100",
+      "sihaiwater.101",
+      "sihaiwater.102",
+      "sihaiwater.103",
+      "sihaiwater.104",
+      "sihaiwater.105",
+      "sihaiwater.106",
+      "sihaiwater.50",
+      "sihaiwater.60",
+      "sihaiwater.61",
+      "sihaiwater.62",
+      "sihaiwater.63",
+      "sihaiwater.64",
+      "sihaiwater.90",
+      "sihaiwater.91",
+      "sihaiwater.92",
+      "sihaiwater.40",
+      "sihaiwater.42",
+      "sihaiwater.41",
+      "sihaiwater.43",
+      "sihaiwater.44",
+      "sihaiwater.45",
+      "sihaiwater.46",
+      "sihaiwater.47",
+      "sihaiwater.107",
+      "sihaiwater.108",
+      "sihaiwater.109",
+      "sihaiwater.110",
+      "sihaiwater.34",
+      "sihaiwater.35",
+      "sihaiwater.36",
+      "sihaiwater.37",
+      "sihaiwater.38",
+      "sihaiwater.70",
+      "sihaiwater.71",
+      "sihaiwater.10",
+      "sihaiwater.11",
+      "sihaiwater.12",
+      "sihaiwater.13",
+      "sihaiwater.14",
+      "sihaiwater.80",
+      "sihaiwater.81",
+      "sihaiwater.82",
+      "sihaiwater.83",
+      "sihaiwater.84",
+      "sihaiwater.85",
+      "sihaiwater.86",
+      "sihaiwater.87",
+      "sihaiwater.33",
+      "sihaiwater.111",
+      "sihaiwater.112",
+      "sihaiwater.113"
+    ],
+    "blocked": [
+      "every_country",
+      "random_country",
+      "add_resource",
+      "set_resource",
+      "add_modifier",
+      "add_intel",
+      "add_intel_report",
+      "set_policy_cooldown",
+      "reset_policy_cooldowns",
+      "declare_war",
+      "remove_envoys_to",
+      "add_opinion_modifier",
+      "transfer_resources_to_empire",
+      "add_spy_network_level",
+      "create_espionage_asset",
+      "establish_communications",
+      "establish_communications_no_message"
+    ],
+    "policies": [
+      [
+        [
+          "policy",
+          "=",
+          "diplomatic_stance"
+        ],
+        [
+          "option",
+          "=",
+          "diplo_stance_cooperative"
+        ],
+        [
+          "cooldown",
+          "=",
+          "yes"
+        ]
+      ],
+      [
+        [
+          "policy",
+          "=",
+          "economic_policy"
+        ],
+        [
+          "option",
+          "=",
+          "economic_policy_military"
+        ],
+        [
+          "cooldown",
+          "=",
+          "yes"
+        ]
+      ],
+      [
+        [
+          "policy",
+          "=",
+          "refugees"
+        ],
+        [
+          "option",
+          "=",
+          "refugees_allowed"
+        ],
+        [
+          "cooldown",
+          "=",
+          "yes"
+        ]
+      ],
+      [
+        [
+          "policy",
+          "=",
+          "defense_platform_protocols"
+        ],
+        [
+          "option",
+          "=",
+          "defense_platform_reinforced_plating"
+        ],
+        [
+          "cooldown",
+          "=",
+          "yes"
+        ]
+      ],
+      [
+        [
+          "policy",
+          "=",
+          "defense_platform_protocols"
+        ],
+        [
+          "option",
+          "=",
+          "defense_platform_standard"
+        ],
+        [
+          "cooldown",
+          "=",
+          "yes"
+        ]
+      ],
+      [
+        [
+          "policy",
+          "=",
+          "economic_policy"
+        ],
+        [
+          "option",
+          "=",
+          "economic_policy_balanced"
+        ],
+        [
+          "cooldown",
+          "=",
+          "yes"
+        ]
+      ]
+    ]
+  },
+  "table": [
+    {
+      "ratio": 0.25,
+      "reach": 0.1,
+      "p": 0.06000000000000001,
+      "advice": "network",
+      "covertNet": 8.054367943750009
+    },
+    {
+      "ratio": 0.25,
+      "reach": 1,
+      "p": 0.06000000000000001,
+      "advice": "network",
+      "covertNet": 7.168430443750026
+    },
+    {
+      "ratio": 1,
+      "reach": 0.1,
+      "p": 0.06000000000000001,
+      "advice": "network",
+      "covertNet": 7.7590554437500145
+    },
+    {
+      "ratio": 1,
+      "reach": 1,
+      "p": 0.06000000000000001,
+      "advice": "network",
+      "covertNet": 4.215305443750026
+    },
+    {
+      "ratio": 4,
+      "reach": 0.1,
+      "p": 0.06000000000000001,
+      "advice": "network",
+      "covertNet": 6.577805443750009
+    },
+    {
+      "ratio": 4,
+      "reach": 1,
+      "p": 0.06000000000000001,
+      "advice": "market",
+      "covertNet": -7.597194556249974
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+[02:33:23][eventmanager.cpp:303]: >=== NAMESPACE > 'shlab' is set to #2400000
+[02:33:24][eventmanager.cpp:303]: >=== NAMESPACE > 'sihaiwater' is set to #10400000
+Workshop missing-file messages (IDs omitted) = 26
+Other nonempty lines = 9
+[02:34:01][namelist.cpp:1833]: Name list [graygoo] failed to generate a ship class name for ship size [corvette] even after falling back to ship names
+[02:34:01][namelist.cpp:1833]: Name list [graygoo] failed to generate a ship class name for ship size [destroyer] even after falling back to ship names
+[02:34:01][namelist.cpp:1833]: Name list [graygoo] failed to generate a ship class name for ship size [cruiser] even after falling back to ship names
+[02:34:01][namelist.cpp:1833]: Name list [graygoo] failed to generate a ship class name for ship size [battleship] even after falling back to ship names
+[02:34:01][namelist.cpp:1833]: Name list [graygoo] failed to generate a ship class name for ship size [titan] even after falling back to ship names
+[02:34:01][namelist.cpp:1833]: Name list [graygoo] failed to generate a ship class name for ship size [military_station_small] even after falling back to ship names
+[02:34:01][namelist.cpp:1833]: Name list [graygoo] failed to generate a ship class name for ship size [ion_cannon] even after falling back to ship names
+[02:34:01][namelist.cpp:1833]: Name list [graygoo] failed to generate a ship class name for ship size [colossus] even after falling back to ship names
+[02:34:01][namelist.cpp:1833]: Name list [graygoo] failed to generate a ship class name for ship size [juggernaut] even after falling back to ship names

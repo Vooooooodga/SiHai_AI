@@ -1,0 +1,2061 @@
+{
+  "scope": "Controlled single-message change in a live engine. Pre-reply observations match, not a proof of equality of all game state.",
+  "matched": 33,
+  "records": [
+    {
+      "id": "F2",
+      "seeds": [
+        1212325994,
+        1411448905
+      ],
+      "register": [
+        "人类联邦 军事独裁制 失落行星",
+        "科械族框架 人工智能网络 繁荣一统",
+        "卡札姆星海国度 极权主义 繁荣一统",
+        "尤斯联合体 宪政独裁制 星耀天堡",
+        "星海德萨坎联合 极权主义 寻宝猎人",
+        "加尔克弗奇邦联 直接民主制 合成繁衍",
+        "联合贾克雷政权 极权主义 屹于巨人之肩"
+      ],
+      "customer": "人类联邦 军事独裁制 失落行星",
+      "partner": "联合贾克雷政权 极权主义 屹于巨人之肩",
+      "samples": [
+        {
+          "date": "2200.3.11",
+          "line": 16,
+          "kind": "supplier",
+          "flags": [
+            "locked",
+            "permitted",
+            "active",
+            "below",
+            "secure"
+          ],
+          "ledger": [
+            840,
+            91.92999,
+            243.83969,
+            345.63854,
+            201.5625
+          ]
+        },
+        {
+          "date": "2200.3.11",
+          "line": 24,
+          "kind": "before",
+          "flags": [
+            "expansion",
+            "unlocked",
+            "permitted",
+            "deficit",
+            "active",
+            "below",
+            "monthly",
+            "balance",
+            "stress"
+          ],
+          "ledger": [
+            590,
+            -92.324,
+            180,
+            959.62738,
+            244.24219
+          ]
+        },
+        {
+          "date": "2200.3.11",
+          "line": 43,
+          "kind": "after",
+          "flags": [
+            "cooperation",
+            "locked",
+            "permitted",
+            "sh_spare",
+            "sh_commit",
+            "sh_diplomatic_review",
+            "deficit",
+            "active",
+            "below",
+            "monthly",
+            "balance",
+            "stress"
+          ],
+          "ledger": [
+            590,
+            -92.324,
+            180,
+            959.62738,
+            244.24219
+          ]
+        },
+        {
+          "date": "2200.3.12",
+          "line": 58,
+          "kind": "follow",
+          "flags": [
+            "cooperation",
+            "locked",
+            "permitted",
+            "sh_spare",
+            "sh_commit",
+            "sh_diplomatic_review",
+            "deficit",
+            "active",
+            "below",
+            "monthly",
+            "balance",
+            "stress"
+          ],
+          "ledger": [
+            590,
+            -92.324,
+            180,
+            959.62738,
+            244.24219
+          ]
+        },
+        {
+          "date": "2200.4.28",
+          "line": 74,
+          "kind": "follow",
+          "flags": [
+            "cooperation",
+            "locked",
+            "permitted",
+            "sh_spare",
+            "sh_commit",
+            "sh_diplomatic_review",
+            "sh_strain_sample",
+            "deficit",
+            "active",
+            "below",
+            "monthly",
+            "balance",
+            "stress"
+          ],
+          "ledger": [
+            597.676,
+            -92.324,
+            78.758,
+            1038.06886,
+            311.42969
+          ]
+        },
+        {
+          "date": "2200.5.19",
+          "line": 91,
+          "kind": "follow",
+          "flags": [
+            "cooperation",
+            "locked",
+            "permitted",
+            "sh_spare",
+            "sh_commit",
+            "sh_diplomatic_review",
+            "sh_strain_sample",
+            "deficit",
+            "active",
+            "below",
+            "monthly",
+            "balance",
+            "stress"
+          ],
+          "ledger": [
+            505.352,
+            -92.324,
+            107.57137,
+            1116.56571,
+            311.42969
+          ]
+        },
+        {
+          "date": "2200.6.28",
+          "line": 109,
+          "kind": "follow",
+          "flags": [
+            "cooperation",
+            "locked",
+            "permitted",
+            "sh_commit",
+            "sh_self_supply",
+            "sh_retry_local",
+            "deficit",
+            "domestic",
+            "active",
+            "below",
+            "monthly",
+            "balance",
+            "stress"
+          ],
+          "ledger": [
+            317.528,
+            -87.824,
+            136.44012,
+            1193.31504,
+            378.61719
+          ]
+        },
+        {
+          "date": "2200.7.19",
+          "line": 125,
+          "kind": "follow",
+          "flags": [
+            "cooperation",
+            "locked",
+            "permitted",
+            "sh_commit",
+            "sh_self_supply",
+            "sh_retry_local",
+            "deficit",
+            "domestic",
+            "active",
+            "below",
+            "monthly",
+            "balance",
+            "stress"
+          ],
+          "ledger": [
+            229.704,
+            -87.824,
+            165.36424,
+            1270.11974,
+            378.61719
+          ]
+        },
+        {
+          "date": "2201.2.23",
+          "line": 141,
+          "kind": "follow",
+          "flags": [
+            "cooperation",
+            "locked",
+            "permitted",
+            "sh_commit",
+            "sh_self_supply",
+            "sh_home",
+            "sh_retry_local",
+            "active",
+            "below"
+          ],
+          "ledger": [
+            185.34,
+            26.387,
+            243.86303,
+            1803.25069,
+            580.17969
+          ]
+        }
+      ],
+      "log": [
+        {
+          "date": "2200.1.4",
+          "line": 4,
+          "type": "SHLAB F",
+          "label": "level4"
+        },
+        {
+          "date": "2200.1.4",
+          "line": 5,
+          "type": "SHLAB F",
+          "label": "Nemesis"
+        },
+        {
+          "date": "2200.1.4",
+          "line": 13,
+          "type": "SHLAB F",
+          "label": "customer 人类联邦 军事独裁制 失落行星"
+        },
+        {
+          "date": "2200.1.4",
+          "line": 14,
+          "type": "SHLAB F",
+          "label": "partner 联合贾克雷政权 极权主义 屹于巨人之肩"
+        },
+        {
+          "date": "2200.3.11",
+          "line": 15,
+          "type": "SHLAB F",
+          "label": "original supplier"
+        },
+        {
+          "date": "2200.3.11",
+          "line": 36,
+          "type": "SHLAB F",
+          "label": "eligible"
+        },
+        {
+          "date": "2200.3.11",
+          "line": 37,
+          "type": "SHLAB F",
+          "label": "single answer"
+        },
+        {
+          "date": "2200.3.11",
+          "line": 38,
+          "type": "SHLAB F",
+          "label": "native stance changed"
+        },
+        {
+          "date": "2200.3.11",
+          "line": 39,
+          "type": "SHLAB F",
+          "label": "native cooperative"
+        },
+        {
+          "date": "2200.3.11",
+          "line": 40,
+          "type": "SIHAI",
+          "label": "STANCE review opened"
+        },
+        {
+          "date": "2200.3.11",
+          "line": 41,
+          "type": "SIHAI",
+          "label": "COOPERATIVE 不明帝国"
+        },
+        {
+          "date": "2200.3.11",
+          "line": 42,
+          "type": "SIHAI",
+          "label": "SPARE"
+        },
+        {
+          "date": "2200.4.26",
+          "line": 73,
+          "type": "SIHAI",
+          "label": "STANCE first strain"
+        },
+        {
+          "date": "2200.5.16",
+          "line": 90,
+          "type": "SIHAI",
+          "label": "FOLLOW UP"
+        },
+        {
+          "date": "2200.6.11",
+          "line": 107,
+          "type": "SIHAI",
+          "label": "UNRESOLVED 不明帝国"
+        },
+        {
+          "date": "2200.6.26",
+          "line": 108,
+          "type": "SIHAI",
+          "label": "STANCE lasting strain"
+        },
+        {
+          "date": "2201.3.6",
+          "line": 153,
+          "type": "SHLIVE",
+          "label": "F2 player_out ai_in specials_out end"
+        }
+      ]
+    },
+    {
+      "id": "F3",
+      "seeds": [
+        1212325994,
+        1411448905
+      ],
+      "register": [
+        "人类联邦 军事独裁制 失落行星",
+        "科械族框架 人工智能网络 繁荣一统",
+        "卡札姆星海国度 极权主义 繁荣一统",
+        "尤斯联合体 宪政独裁制 星耀天堡",
+        "星海德萨坎联合 极权主义 寻宝猎人",
+        "加尔克弗奇邦联 直接民主制 合成繁衍",
+        "联合贾克雷政权 极权主义 屹于巨人之肩"
+      ],
+      "customer": "人类联邦 军事独裁制 失落行星",
+      "partner": "联合贾克雷政权 极权主义 屹于巨人之肩",
+      "samples": [
+        {
+          "date": "2200.3.11",
+          "line": 16,
+          "kind": "supplier",
+          "flags": [
+            "locked",
+            "permitted",
+            "active",
+            "below",
+            "secure"
+          ],
+          "ledger": [
+            840,
+            91.92999,
+            243.83969,
+            345.63854,
+            201.5625
+          ]
+        },
+        {
+          "date": "2200.3.11",
+          "line": 24,
+          "kind": "before",
+          "flags": [
+            "expansion",
+            "unlocked",
+            "permitted",
+            "deficit",
+            "active",
+            "below",
+            "monthly",
+            "balance",
+            "stress"
+          ],
+          "ledger": [
+            590,
+            -92.324,
+            180,
+            959.62738,
+            244.24219
+          ]
+        },
+        {
+          "date": "2200.3.11",
+          "line": 39,
+          "kind": "after",
+          "flags": [
+            "expansion",
+            "unlocked",
+            "permitted",
+            "sh_tight",
+            "deficit",
+            "domestic",
+            "active",
+            "below",
+            "monthly",
+            "balance",
+            "stress"
+          ],
+          "ledger": [
+            590,
+            -92.324,
+            180,
+            959.62738,
+            244.24219
+          ]
+        },
+        {
+          "date": "2200.3.12",
+          "line": 53,
+          "kind": "follow",
+          "flags": [
+            "expansion",
+            "unlocked",
+            "permitted",
+            "sh_tight",
+            "deficit",
+            "domestic",
+            "active",
+            "below",
+            "monthly",
+            "balance",
+            "stress"
+          ],
+          "ledger": [
+            590,
+            -92.324,
+            180,
+            959.62738,
+            244.24219
+          ]
+        },
+        {
+          "date": "2200.4.28",
+          "line": 67,
+          "kind": "follow",
+          "flags": [
+            "expansion",
+            "unlocked",
+            "permitted",
+            "sh_tight",
+            "deficit",
+            "domestic",
+            "active",
+            "below",
+            "monthly",
+            "balance",
+            "stress"
+          ],
+          "ledger": [
+            597.676,
+            -92.324,
+            78.758,
+            1038.06886,
+            311.42969
+          ]
+        },
+        {
+          "date": "2200.5.19",
+          "line": 81,
+          "kind": "follow",
+          "flags": [
+            "expansion",
+            "unlocked",
+            "permitted",
+            "sh_tight",
+            "deficit",
+            "domestic",
+            "active",
+            "below",
+            "monthly",
+            "balance",
+            "stress"
+          ],
+          "ledger": [
+            505.352,
+            -92.324,
+            107.57137,
+            1116.56571,
+            311.42969
+          ]
+        },
+        {
+          "date": "2200.6.28",
+          "line": 96,
+          "kind": "follow",
+          "flags": [
+            "expansion",
+            "unlocked",
+            "permitted",
+            "sh_retry_local",
+            "deficit",
+            "domestic",
+            "active",
+            "below",
+            "monthly",
+            "balance",
+            "stress"
+          ],
+          "ledger": [
+            317.528,
+            -87.824,
+            136.44012,
+            1193.31504,
+            378.61719
+          ]
+        },
+        {
+          "date": "2200.7.19",
+          "line": 110,
+          "kind": "follow",
+          "flags": [
+            "expansion",
+            "unlocked",
+            "permitted",
+            "sh_retry_local",
+            "deficit",
+            "domestic",
+            "active",
+            "below",
+            "monthly",
+            "balance",
+            "stress"
+          ],
+          "ledger": [
+            229.704,
+            -87.824,
+            165.36424,
+            1270.11974,
+            378.61719
+          ]
+        },
+        {
+          "date": "2201.2.23",
+          "line": 124,
+          "kind": "follow",
+          "flags": [
+            "expansion",
+            "unlocked",
+            "permitted",
+            "sh_home",
+            "sh_retry_local",
+            "active",
+            "below"
+          ],
+          "ledger": [
+            185.34,
+            26.387,
+            243.97379,
+            1803.36145,
+            580.17969
+          ]
+        }
+      ],
+      "log": [
+        {
+          "date": "2200.1.4",
+          "line": 4,
+          "type": "SHLAB F",
+          "label": "level4"
+        },
+        {
+          "date": "2200.1.4",
+          "line": 5,
+          "type": "SHLAB F",
+          "label": "Nemesis"
+        },
+        {
+          "date": "2200.1.4",
+          "line": 13,
+          "type": "SHLAB F",
+          "label": "customer 人类联邦 军事独裁制 失落行星"
+        },
+        {
+          "date": "2200.1.4",
+          "line": 14,
+          "type": "SHLAB F",
+          "label": "partner 联合贾克雷政权 极权主义 屹于巨人之肩"
+        },
+        {
+          "date": "2200.3.11",
+          "line": 15,
+          "type": "SHLAB F",
+          "label": "original supplier"
+        },
+        {
+          "date": "2200.3.11",
+          "line": 36,
+          "type": "SHLAB F",
+          "label": "eligible"
+        },
+        {
+          "date": "2200.3.11",
+          "line": 37,
+          "type": "SHLAB F",
+          "label": "single answer"
+        },
+        {
+          "date": "2200.3.11",
+          "line": 38,
+          "type": "SIHAI",
+          "label": "TIGHT"
+        },
+        {
+          "date": "2200.6.11",
+          "line": 95,
+          "type": "SIHAI",
+          "label": "UNRESOLVED 不明帝国"
+        },
+        {
+          "date": "2201.3.6",
+          "line": 134,
+          "type": "SHLIVE",
+          "label": "F3 player_out ai_in specials_out end"
+        }
+      ]
+    },
+    {
+      "id": "F4",
+      "seeds": [
+        1212325994,
+        1411448905
+      ],
+      "register": [
+        "人类联邦 军事独裁制 失落行星",
+        "科械族框架 人工智能网络 繁荣一统",
+        "卡札姆星海国度 极权主义 繁荣一统",
+        "尤斯联合体 宪政独裁制 星耀天堡",
+        "星海德萨坎联合 极权主义 寻宝猎人",
+        "加尔克弗奇邦联 直接民主制 合成繁衍",
+        "联合贾克雷政权 极权主义 屹于巨人之肩"
+      ],
+      "customer": "人类联邦 军事独裁制 失落行星",
+      "partner": "联合贾克雷政权 极权主义 屹于巨人之肩",
+      "samples": [
+        {
+          "date": "2200.3.11",
+          "line": 16,
+          "kind": "supplier",
+          "flags": [
+            "locked",
+            "permitted",
+            "active",
+            "secure"
+          ],
+          "ledger": [
+            3600,
+            91.92999,
+            243.83969,
+            345.63854,
+            5318.41406
+          ]
+        },
+        {
+          "date": "2200.3.11",
+          "line": 23,
+          "kind": "before",
+          "flags": [
+            "expansion",
+            "unlocked",
+            "permitted",
+            "deficit",
+            "active",
+            "below",
+            "monthly",
+            "balance",
+            "stress"
+          ],
+          "ledger": [
+            590,
+            -92.324,
+            180,
+            959.62738,
+            244.24219
+          ]
+        },
+        {
+          "date": "2200.3.11",
+          "line": 42,
+          "kind": "after",
+          "flags": [
+            "cooperation",
+            "locked",
+            "permitted",
+            "sh_spare",
+            "sh_commit",
+            "sh_diplomatic_review",
+            "deficit",
+            "active",
+            "below",
+            "monthly",
+            "balance",
+            "stress"
+          ],
+          "ledger": [
+            590,
+            -92.324,
+            180,
+            959.62738,
+            244.24219
+          ]
+        },
+        {
+          "date": "2200.3.12",
+          "line": 57,
+          "kind": "follow",
+          "flags": [
+            "cooperation",
+            "locked",
+            "permitted",
+            "sh_spare",
+            "sh_commit",
+            "sh_diplomatic_review",
+            "deficit",
+            "active",
+            "below",
+            "monthly",
+            "balance",
+            "stress"
+          ],
+          "ledger": [
+            590,
+            -92.324,
+            180,
+            959.62738,
+            244.24219
+          ]
+        },
+        {
+          "date": "2200.4.28",
+          "line": 73,
+          "kind": "follow",
+          "flags": [
+            "cooperation",
+            "locked",
+            "permitted",
+            "sh_spare",
+            "sh_commit",
+            "sh_diplomatic_review",
+            "sh_strain_sample",
+            "deficit",
+            "active",
+            "below",
+            "monthly",
+            "balance",
+            "stress"
+          ],
+          "ledger": [
+            597.676,
+            -92.324,
+            78.758,
+            1038.06886,
+            311.42969
+          ]
+        },
+        {
+          "date": "2200.5.19",
+          "line": 90,
+          "kind": "follow",
+          "flags": [
+            "cooperation",
+            "locked",
+            "permitted",
+            "sh_spare",
+            "sh_commit",
+            "sh_diplomatic_review",
+            "sh_strain_sample",
+            "deficit",
+            "active",
+            "below",
+            "monthly",
+            "balance",
+            "stress"
+          ],
+          "ledger": [
+            505.352,
+            -92.324,
+            107.57137,
+            1116.56571,
+            311.42969
+          ]
+        },
+        {
+          "date": "2200.6.28",
+          "line": 108,
+          "kind": "follow",
+          "flags": [
+            "cooperation",
+            "locked",
+            "permitted",
+            "sh_commit",
+            "sh_self_supply",
+            "sh_retry_local",
+            "deficit",
+            "domestic",
+            "active",
+            "below",
+            "monthly",
+            "balance",
+            "stress"
+          ],
+          "ledger": [
+            317.528,
+            -87.824,
+            136.44012,
+            1193.31504,
+            378.61719
+          ]
+        },
+        {
+          "date": "2200.7.19",
+          "line": 124,
+          "kind": "follow",
+          "flags": [
+            "cooperation",
+            "locked",
+            "permitted",
+            "sh_commit",
+            "sh_self_supply",
+            "sh_retry_local",
+            "deficit",
+            "domestic",
+            "active",
+            "below",
+            "monthly",
+            "balance",
+            "stress"
+          ],
+          "ledger": [
+            229.704,
+            -87.824,
+            165.36424,
+            1270.11974,
+            378.61719
+          ]
+        }
+      ],
+      "log": [
+        {
+          "date": "2200.1.4",
+          "line": 4,
+          "type": "SHLAB F",
+          "label": "level4"
+        },
+        {
+          "date": "2200.1.4",
+          "line": 5,
+          "type": "SHLAB F",
+          "label": "Nemesis"
+        },
+        {
+          "date": "2200.1.4",
+          "line": 13,
+          "type": "SHLAB F",
+          "label": "customer 人类联邦 军事独裁制 失落行星"
+        },
+        {
+          "date": "2200.1.4",
+          "line": 14,
+          "type": "SHLAB F",
+          "label": "partner 联合贾克雷政权 极权主义 屹于巨人之肩"
+        },
+        {
+          "date": "2200.3.11",
+          "line": 15,
+          "type": "SHLAB F",
+          "label": "masked supplier"
+        },
+        {
+          "date": "2200.3.11",
+          "line": 35,
+          "type": "SHLAB F",
+          "label": "eligible"
+        },
+        {
+          "date": "2200.3.11",
+          "line": 36,
+          "type": "SHLAB F",
+          "label": "single answer"
+        },
+        {
+          "date": "2200.3.11",
+          "line": 37,
+          "type": "SHLAB F",
+          "label": "native stance changed"
+        },
+        {
+          "date": "2200.3.11",
+          "line": 38,
+          "type": "SHLAB F",
+          "label": "native cooperative"
+        },
+        {
+          "date": "2200.3.11",
+          "line": 39,
+          "type": "SIHAI",
+          "label": "STANCE review opened"
+        },
+        {
+          "date": "2200.3.11",
+          "line": 40,
+          "type": "SIHAI",
+          "label": "COOPERATIVE 不明帝国"
+        },
+        {
+          "date": "2200.3.11",
+          "line": 41,
+          "type": "SIHAI",
+          "label": "SPARE"
+        },
+        {
+          "date": "2200.4.26",
+          "line": 72,
+          "type": "SIHAI",
+          "label": "STANCE first strain"
+        },
+        {
+          "date": "2200.5.16",
+          "line": 89,
+          "type": "SIHAI",
+          "label": "FOLLOW UP"
+        },
+        {
+          "date": "2200.6.11",
+          "line": 106,
+          "type": "SIHAI",
+          "label": "UNRESOLVED 不明帝国"
+        },
+        {
+          "date": "2200.6.26",
+          "line": 107,
+          "type": "SIHAI",
+          "label": "STANCE lasting strain"
+        },
+        {
+          "date": "2200.8.6",
+          "line": 140,
+          "type": "SHLIVE",
+          "label": "F4 player_out ai_in specials_out end"
+        }
+      ]
+    },
+    {
+      "id": "F5",
+      "seeds": [
+        1212325994,
+        1411448905
+      ],
+      "register": [
+        "人类联邦 军事独裁制 失落行星",
+        "科械族框架 人工智能网络 繁荣一统",
+        "卡札姆星海国度 极权主义 繁荣一统",
+        "尤斯联合体 宪政独裁制 星耀天堡",
+        "星海德萨坎联合 极权主义 寻宝猎人",
+        "加尔克弗奇邦联 直接民主制 合成繁衍",
+        "联合贾克雷政权 极权主义 屹于巨人之肩"
+      ],
+      "customer": "人类联邦 军事独裁制 失落行星",
+      "partner": "联合贾克雷政权 极权主义 屹于巨人之肩",
+      "samples": [
+        {
+          "date": "2200.3.11",
+          "line": 16,
+          "kind": "supplier",
+          "flags": [
+            "locked",
+            "permitted",
+            "active",
+            "below",
+            "secure"
+          ],
+          "ledger": [
+            840,
+            91.92999,
+            243.83969,
+            345.63854,
+            201.5625
+          ]
+        },
+        {
+          "date": "2200.3.11",
+          "line": 24,
+          "kind": "before",
+          "flags": [
+            "expansion",
+            "unlocked",
+            "permitted",
+            "deficit",
+            "active",
+            "below",
+            "monthly",
+            "balance",
+            "stress"
+          ],
+          "ledger": [
+            590,
+            -92.324,
+            180,
+            959.62738,
+            244.24219
+          ]
+        },
+        {
+          "date": "2200.3.11",
+          "line": 43,
+          "kind": "after",
+          "flags": [
+            "cooperation",
+            "locked",
+            "permitted",
+            "sh_spare",
+            "sh_commit",
+            "sh_diplomatic_review",
+            "deficit",
+            "active",
+            "below",
+            "monthly",
+            "balance",
+            "stress"
+          ],
+          "ledger": [
+            590,
+            -92.324,
+            180,
+            959.62738,
+            244.24219
+          ]
+        },
+        {
+          "date": "2200.3.12",
+          "line": 58,
+          "kind": "follow",
+          "flags": [
+            "cooperation",
+            "locked",
+            "permitted",
+            "sh_spare",
+            "sh_commit",
+            "sh_diplomatic_review",
+            "deficit",
+            "active",
+            "below",
+            "monthly",
+            "balance",
+            "stress"
+          ],
+          "ledger": [
+            590,
+            -92.324,
+            180,
+            959.62738,
+            244.24219
+          ]
+        },
+        {
+          "date": "2200.4.28",
+          "line": 74,
+          "kind": "follow",
+          "flags": [
+            "cooperation",
+            "locked",
+            "permitted",
+            "sh_spare",
+            "sh_commit",
+            "sh_diplomatic_review",
+            "sh_strain_sample",
+            "deficit",
+            "active",
+            "below",
+            "monthly",
+            "stress"
+          ],
+          "ledger": [
+            711.236,
+            21.236,
+            78.758,
+            1038.06886,
+            311.42969
+          ]
+        },
+        {
+          "date": "2200.5.19",
+          "line": 90,
+          "kind": "follow",
+          "flags": [
+            "cooperation",
+            "locked",
+            "permitted",
+            "sh_commit",
+            "sh_diplomatic_review",
+            "sh_strain_sample",
+            "active",
+            "below",
+            "secure"
+          ],
+          "ledger": [
+            732.472,
+            21.236,
+            108.65412,
+            1117.64846,
+            311.42969
+          ]
+        },
+        {
+          "date": "2200.6.28",
+          "line": 103,
+          "kind": "follow",
+          "flags": [
+            "cooperation",
+            "locked",
+            "permitted",
+            "sh_commit",
+            "active",
+            "below",
+            "secure"
+          ],
+          "ledger": [
+            658.208,
+            25.736,
+            138.60562,
+            1195.48054,
+            378.61719
+          ]
+        },
+        {
+          "date": "2200.7.19",
+          "line": 113,
+          "kind": "follow",
+          "flags": [
+            "cooperation",
+            "locked",
+            "permitted",
+            "sh_commit",
+            "active",
+            "below",
+            "secure"
+          ],
+          "ledger": [
+            683.944,
+            25.736,
+            168.61249,
+            1273.36799,
+            378.61719
+          ]
+        }
+      ],
+      "log": [
+        {
+          "date": "2200.1.4",
+          "line": 4,
+          "type": "SHLAB F",
+          "label": "level4"
+        },
+        {
+          "date": "2200.1.4",
+          "line": 5,
+          "type": "SHLAB F",
+          "label": "Nemesis"
+        },
+        {
+          "date": "2200.1.4",
+          "line": 13,
+          "type": "SHLAB F",
+          "label": "customer 人类联邦 军事独裁制 失落行星"
+        },
+        {
+          "date": "2200.1.4",
+          "line": 14,
+          "type": "SHLAB F",
+          "label": "partner 联合贾克雷政权 极权主义 屹于巨人之肩"
+        },
+        {
+          "date": "2200.3.11",
+          "line": 15,
+          "type": "SHLAB F",
+          "label": "original supplier"
+        },
+        {
+          "date": "2200.3.11",
+          "line": 36,
+          "type": "SHLAB F",
+          "label": "eligible"
+        },
+        {
+          "date": "2200.3.11",
+          "line": 37,
+          "type": "SHLAB F",
+          "label": "single answer"
+        },
+        {
+          "date": "2200.3.11",
+          "line": 38,
+          "type": "SHLAB F",
+          "label": "native stance changed"
+        },
+        {
+          "date": "2200.3.11",
+          "line": 39,
+          "type": "SHLAB F",
+          "label": "native cooperative"
+        },
+        {
+          "date": "2200.3.11",
+          "line": 40,
+          "type": "SIHAI",
+          "label": "STANCE review opened"
+        },
+        {
+          "date": "2200.3.11",
+          "line": 41,
+          "type": "SIHAI",
+          "label": "COOPERATIVE 不明帝国"
+        },
+        {
+          "date": "2200.3.11",
+          "line": 42,
+          "type": "SIHAI",
+          "label": "SPARE"
+        },
+        {
+          "date": "2200.4.26",
+          "line": 73,
+          "type": "SIHAI",
+          "label": "STANCE first strain"
+        },
+        {
+          "date": "2200.5.1",
+          "line": 89,
+          "type": "SIHAI",
+          "label": "RECOVERED 不明帝国"
+        },
+        {
+          "date": "2200.6.26",
+          "line": 102,
+          "type": "SIHAI",
+          "label": "STANCE mixed final"
+        },
+        {
+          "date": "2200.8.6",
+          "line": 123,
+          "type": "SHLIVE",
+          "label": "F5 player_out ai_in specials_out end"
+        }
+      ]
+    },
+    {
+      "id": "F6",
+      "seeds": [
+        1212325994,
+        1411448905
+      ],
+      "register": [
+        "人类联邦 军事独裁制 失落行星",
+        "科械族框架 人工智能网络 繁荣一统",
+        "卡札姆星海国度 极权主义 繁荣一统",
+        "尤斯联合体 宪政独裁制 星耀天堡",
+        "星海德萨坎联合 极权主义 寻宝猎人",
+        "加尔克弗奇邦联 直接民主制 合成繁衍",
+        "联合贾克雷政权 极权主义 屹于巨人之肩"
+      ],
+      "customer": "人类联邦 军事独裁制 失落行星",
+      "partner": "联合贾克雷政权 极权主义 屹于巨人之肩",
+      "samples": [
+        {
+          "date": "2200.3.11",
+          "line": 16,
+          "kind": "supplier",
+          "flags": [
+            "locked",
+            "permitted",
+            "active",
+            "below",
+            "secure"
+          ],
+          "ledger": [
+            840,
+            91.92999,
+            243.83969,
+            345.63854,
+            201.5625
+          ]
+        },
+        {
+          "date": "2200.3.11",
+          "line": 24,
+          "kind": "before",
+          "flags": [
+            "expansion",
+            "unlocked",
+            "permitted",
+            "deficit",
+            "active",
+            "below",
+            "monthly",
+            "balance",
+            "stress"
+          ],
+          "ledger": [
+            590,
+            -92.324,
+            180,
+            959.62738,
+            244.24219
+          ]
+        },
+        {
+          "date": "2200.3.11",
+          "line": 43,
+          "kind": "after",
+          "flags": [
+            "cooperation",
+            "locked",
+            "permitted",
+            "sh_spare",
+            "sh_commit",
+            "sh_diplomatic_review",
+            "deficit",
+            "active",
+            "below",
+            "monthly",
+            "balance",
+            "stress"
+          ],
+          "ledger": [
+            590,
+            -92.324,
+            180,
+            959.62738,
+            244.24219
+          ]
+        },
+        {
+          "date": "2200.3.12",
+          "line": 58,
+          "kind": "follow",
+          "flags": [
+            "cooperation",
+            "locked",
+            "permitted",
+            "sh_spare",
+            "sh_commit",
+            "sh_diplomatic_review",
+            "deficit",
+            "active",
+            "below",
+            "monthly",
+            "balance",
+            "stress"
+          ],
+          "ledger": [
+            590,
+            -92.324,
+            180,
+            959.62738,
+            244.24219
+          ]
+        },
+        {
+          "date": "2200.4.28",
+          "line": 74,
+          "kind": "follow",
+          "flags": [
+            "cooperation",
+            "locked",
+            "permitted",
+            "sh_spare",
+            "sh_commit",
+            "sh_diplomatic_review",
+            "sh_calm_sample",
+            "deficit",
+            "active",
+            "below",
+            "monthly",
+            "secure"
+          ],
+          "ledger": [
+            711.236,
+            21.236,
+            78.758,
+            1038.06886,
+            311.42969
+          ]
+        },
+        {
+          "date": "2200.5.19",
+          "line": 90,
+          "kind": "follow",
+          "flags": [
+            "cooperation",
+            "locked",
+            "permitted",
+            "sh_commit",
+            "sh_diplomatic_review",
+            "sh_calm_sample",
+            "active",
+            "below",
+            "secure"
+          ],
+          "ledger": [
+            732.472,
+            21.236,
+            108.65412,
+            1117.64846,
+            311.42969
+          ]
+        },
+        {
+          "date": "2200.6.28",
+          "line": 103,
+          "kind": "follow",
+          "flags": [
+            "cooperation",
+            "locked",
+            "permitted",
+            "sh_commit",
+            "sh_open_trade",
+            "active",
+            "below",
+            "secure"
+          ],
+          "ledger": [
+            658.208,
+            25.736,
+            138.60562,
+            1195.48054,
+            378.61719
+          ]
+        },
+        {
+          "date": "2200.7.19",
+          "line": 114,
+          "kind": "follow",
+          "flags": [
+            "cooperation",
+            "locked",
+            "permitted",
+            "sh_commit",
+            "sh_open_trade",
+            "active",
+            "below",
+            "secure"
+          ],
+          "ledger": [
+            683.944,
+            25.736,
+            168.61249,
+            1273.36799,
+            378.61719
+          ]
+        }
+      ],
+      "log": [
+        {
+          "date": "2200.1.4",
+          "line": 4,
+          "type": "SHLAB F",
+          "label": "level4"
+        },
+        {
+          "date": "2200.1.4",
+          "line": 5,
+          "type": "SHLAB F",
+          "label": "Nemesis"
+        },
+        {
+          "date": "2200.1.4",
+          "line": 13,
+          "type": "SHLAB F",
+          "label": "customer 人类联邦 军事独裁制 失落行星"
+        },
+        {
+          "date": "2200.1.4",
+          "line": 14,
+          "type": "SHLAB F",
+          "label": "partner 联合贾克雷政权 极权主义 屹于巨人之肩"
+        },
+        {
+          "date": "2200.3.11",
+          "line": 15,
+          "type": "SHLAB F",
+          "label": "original supplier"
+        },
+        {
+          "date": "2200.3.11",
+          "line": 36,
+          "type": "SHLAB F",
+          "label": "eligible"
+        },
+        {
+          "date": "2200.3.11",
+          "line": 37,
+          "type": "SHLAB F",
+          "label": "single answer"
+        },
+        {
+          "date": "2200.3.11",
+          "line": 38,
+          "type": "SHLAB F",
+          "label": "native stance changed"
+        },
+        {
+          "date": "2200.3.11",
+          "line": 39,
+          "type": "SHLAB F",
+          "label": "native cooperative"
+        },
+        {
+          "date": "2200.3.11",
+          "line": 40,
+          "type": "SIHAI",
+          "label": "STANCE review opened"
+        },
+        {
+          "date": "2200.3.11",
+          "line": 41,
+          "type": "SIHAI",
+          "label": "COOPERATIVE 不明帝国"
+        },
+        {
+          "date": "2200.3.11",
+          "line": 42,
+          "type": "SIHAI",
+          "label": "SPARE"
+        },
+        {
+          "date": "2200.4.26",
+          "line": 73,
+          "type": "SIHAI",
+          "label": "STANCE first calm"
+        },
+        {
+          "date": "2200.5.1",
+          "line": 89,
+          "type": "SIHAI",
+          "label": "RECOVERED 不明帝国"
+        },
+        {
+          "date": "2200.6.26",
+          "line": 102,
+          "type": "SIHAI",
+          "label": "STANCE lasting relief"
+        },
+        {
+          "date": "2200.8.6",
+          "line": 125,
+          "type": "SHLIVE",
+          "label": "F6 player_out ai_in specials_out end"
+        }
+      ]
+    },
+    {
+      "id": "F7",
+      "seeds": [
+        1212325994,
+        1411448905
+      ],
+      "register": [
+        "人类联邦 军事独裁制 失落行星",
+        "科械族框架 人工智能网络 繁荣一统",
+        "卡札姆星海国度 极权主义 繁荣一统",
+        "尤斯联合体 宪政独裁制 星耀天堡",
+        "星海德萨坎联合 极权主义 寻宝猎人",
+        "加尔克弗奇邦联 直接民主制 合成繁衍",
+        "联合贾克雷政权 极权主义 屹于巨人之肩"
+      ],
+      "customer": "人类联邦 军事独裁制 失落行星",
+      "partner": "联合贾克雷政权 极权主义 屹于巨人之肩",
+      "samples": [
+        {
+          "date": "2200.3.11",
+          "line": 15,
+          "kind": "supplier",
+          "flags": [
+            "locked",
+            "permitted",
+            "active",
+            "below",
+            "secure"
+          ],
+          "ledger": [
+            840,
+            91.92999,
+            243.83969,
+            345.63854,
+            201.5625
+          ]
+        },
+        {
+          "date": "2200.3.11",
+          "line": 23,
+          "kind": "before",
+          "flags": [
+            "expansion",
+            "unlocked",
+            "permitted",
+            "deficit",
+            "active",
+            "below",
+            "monthly",
+            "balance",
+            "stress"
+          ],
+          "ledger": [
+            820,
+            -92.324,
+            180,
+            959.62738,
+            244.24219
+          ]
+        },
+        {
+          "date": "2200.3.13",
+          "line": 39,
+          "kind": "follow",
+          "flags": [
+            "expansion",
+            "unlocked",
+            "permitted",
+            "deficit",
+            "active",
+            "below",
+            "monthly",
+            "balance",
+            "stress"
+          ],
+          "ledger": [
+            820,
+            -92.324,
+            180,
+            959.62738,
+            244.24219
+          ]
+        },
+        {
+          "date": "2200.4.11",
+          "line": 52,
+          "kind": "follow",
+          "flags": [
+            "expansion",
+            "unlocked",
+            "permitted",
+            "deficit",
+            "active",
+            "below",
+            "monthly",
+            "balance",
+            "stress"
+          ],
+          "ledger": [
+            827.676,
+            -92.324,
+            78.758,
+            1038.06886,
+            311.42969
+          ]
+        },
+        {
+          "date": "2200.4.14",
+          "line": 70,
+          "kind": "follow",
+          "flags": [
+            "cooperation",
+            "locked",
+            "permitted",
+            "sh_spare",
+            "sh_commit",
+            "sh_diplomatic_review",
+            "deficit",
+            "active",
+            "below",
+            "monthly",
+            "balance",
+            "stress"
+          ],
+          "ledger": [
+            827.676,
+            -92.324,
+            78.758,
+            1038.06886,
+            311.42969
+          ]
+        },
+        {
+          "date": "2200.5.1",
+          "line": 86,
+          "kind": "follow",
+          "flags": [
+            "cooperation",
+            "locked",
+            "permitted",
+            "sh_spare",
+            "sh_commit",
+            "sh_diplomatic_review",
+            "deficit",
+            "active",
+            "below",
+            "monthly",
+            "balance",
+            "stress"
+          ],
+          "ledger": [
+            827.676,
+            -92.324,
+            78.758,
+            1038.06886,
+            311.42969
+          ]
+        },
+        {
+          "date": "2200.5.30",
+          "line": 103,
+          "kind": "follow",
+          "flags": [
+            "cooperation",
+            "locked",
+            "permitted",
+            "sh_spare",
+            "sh_commit",
+            "sh_diplomatic_review",
+            "sh_strain_sample",
+            "deficit",
+            "active",
+            "below",
+            "monthly",
+            "balance",
+            "stress"
+          ],
+          "ledger": [
+            635.352,
+            -92.324,
+            107.57137,
+            1116.56571,
+            311.42969
+          ]
+        },
+        {
+          "date": "2200.6.21",
+          "line": 121,
+          "kind": "follow",
+          "flags": [
+            "cooperation",
+            "locked",
+            "permitted",
+            "sh_spare",
+            "sh_commit",
+            "sh_diplomatic_review",
+            "sh_strain_sample",
+            "deficit",
+            "active",
+            "below",
+            "monthly",
+            "balance",
+            "stress"
+          ],
+          "ledger": [
+            547.528,
+            -87.824,
+            136.44012,
+            1193.31504,
+            378.61719
+          ]
+        },
+        {
+          "date": "2200.7.30",
+          "line": 141,
+          "kind": "follow",
+          "flags": [
+            "cooperation",
+            "locked",
+            "permitted",
+            "sh_commit",
+            "sh_self_supply",
+            "sh_retry_local",
+            "deficit",
+            "domestic",
+            "active",
+            "below",
+            "monthly",
+            "balance",
+            "stress"
+          ],
+          "ledger": [
+            559.704,
+            -87.824,
+            35.36424,
+            1270.11974,
+            378.61719
+          ]
+        },
+        {
+          "date": "2200.8.24",
+          "line": 159,
+          "kind": "follow",
+          "flags": [
+            "cooperation",
+            "locked",
+            "permitted",
+            "sh_commit",
+            "sh_self_supply",
+            "sh_retry_local",
+            "deficit",
+            "domestic",
+            "active",
+            "below",
+            "monthly",
+            "balance",
+            "stress"
+          ],
+          "ledger": [
+            471.88,
+            -87.824,
+            64.34374,
+            1346.17692,
+            445.80469
+          ]
+        },
+        {
+          "date": "2201.2.23",
+          "line": 177,
+          "kind": "follow",
+          "flags": [
+            "cooperation",
+            "locked",
+            "permitted",
+            "sh_commit",
+            "sh_self_supply",
+            "sh_home",
+            "sh_retry_local",
+            "domestic",
+            "active",
+            "below",
+            "secure"
+          ],
+          "ledger": [
+            412.736,
+            25.736,
+            243.63708,
+            1803.02474,
+            580.17969
+          ]
+        }
+      ],
+      "log": [
+        {
+          "date": "2200.1.4",
+          "line": 4,
+          "type": "SHLAB F",
+          "label": "level4"
+        },
+        {
+          "date": "2200.1.4",
+          "line": 5,
+          "type": "SHLAB F",
+          "label": "Nemesis"
+        },
+        {
+          "date": "2200.1.4",
+          "line": 13,
+          "type": "SHLAB F",
+          "label": "customer 人类联邦 军事独裁制 失落行星"
+        },
+        {
+          "date": "2200.1.4",
+          "line": 14,
+          "type": "SHLAB F",
+          "label": "partner 联合贾克雷政权 极权主义 屹于巨人之肩"
+        },
+        {
+          "date": "2200.3.11",
+          "line": 35,
+          "type": "SHLAB F",
+          "label": "former 加尔克弗奇邦联"
+        },
+        {
+          "date": "2200.3.11",
+          "line": 36,
+          "type": "SHLAB F",
+          "label": "simulated break"
+        },
+        {
+          "date": "2200.3.11",
+          "line": 37,
+          "type": "SIHAI",
+          "label": "LOSS 不明帝国 peer 不明帝国"
+        },
+        {
+          "date": "2200.3.12",
+          "line": 38,
+          "type": "SIHAI",
+          "label": "ASK 不明帝国 -> 复仇女神"
+        },
+        {
+          "date": "2200.3.13",
+          "line": 51,
+          "type": "SHLAB F",
+          "label": "expected recipient"
+        },
+        {
+          "date": "2200.4.11",
+          "line": 64,
+          "type": "SHLAB F",
+          "label": "expected recipient"
+        },
+        {
+          "date": "2200.4.12",
+          "line": 65,
+          "type": "SHLAB F",
+          "label": "native stance changed"
+        },
+        {
+          "date": "2200.4.12",
+          "line": 66,
+          "type": "SHLAB F",
+          "label": "native cooperative"
+        },
+        {
+          "date": "2200.4.12",
+          "line": 67,
+          "type": "SIHAI",
+          "label": "STANCE review opened"
+        },
+        {
+          "date": "2200.4.12",
+          "line": 68,
+          "type": "SIHAI",
+          "label": "COOPERATIVE 不明帝国"
+        },
+        {
+          "date": "2200.4.12",
+          "line": 69,
+          "type": "SIHAI",
+          "label": "SPARE"
+        },
+        {
+          "date": "2200.4.14",
+          "line": 85,
+          "type": "SHLAB F",
+          "label": "expected source"
+        },
+        {
+          "date": "2200.5.1",
+          "line": 101,
+          "type": "SHLAB F",
+          "label": "expected source"
+        },
+        {
+          "date": "2200.5.27",
+          "line": 102,
+          "type": "SIHAI",
+          "label": "STANCE first strain"
+        },
+        {
+          "date": "2200.5.30",
+          "line": 119,
+          "type": "SHLAB F",
+          "label": "expected source"
+        },
+        {
+          "date": "2200.6.17",
+          "line": 120,
+          "type": "SIHAI",
+          "label": "FOLLOW UP"
+        },
+        {
+          "date": "2200.6.21",
+          "line": 137,
+          "type": "SHLAB F",
+          "label": "expected source"
+        },
+        {
+          "date": "2200.6.21",
+          "line": 138,
+          "type": "SHLAB F",
+          "label": "expected update"
+        },
+        {
+          "date": "2200.7.12",
+          "line": 139,
+          "type": "SIHAI",
+          "label": "UNRESOLVED 不明帝国"
+        },
+        {
+          "date": "2200.7.27",
+          "line": 140,
+          "type": "SIHAI",
+          "label": "STANCE lasting strain"
+        },
+        {
+          "date": "2200.7.30",
+          "line": 157,
+          "type": "SHLAB F",
+          "label": "expected source"
+        },
+        {
+          "date": "2200.7.30",
+          "line": 158,
+          "type": "SHLAB F",
+          "label": "expected update"
+        },
+        {
+          "date": "2200.8.24",
+          "line": 175,
+          "type": "SHLAB F",
+          "label": "expected source"
+        },
+        {
+          "date": "2200.8.24",
+          "line": 176,
+          "type": "SHLAB F",
+          "label": "expected update"
+        },
+        {
+          "date": "2201.2.23",
+          "line": 191,
+          "type": "SHLAB F",
+          "label": "expected update"
+        },
+        {
+          "date": "2201.3.6",
+          "line": 192,
+          "type": "SHLIVE",
+          "label": "F7 player_out ai_in specials_out end"
+        }
+      ]
+    }
+  ],
+  "changedFiles": [
+    "sihai/common/scripted_triggers/sihai_choice.txt"
+  ]
+}

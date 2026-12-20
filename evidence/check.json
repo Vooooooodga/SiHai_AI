@@ -1,0 +1,538 @@
+{
+  "passed": 38,
+  "checks": [
+    "same source equals no additional report",
+    "unseen relay cannot strengthen",
+    "stateful route change",
+    "cross source warning",
+    "known common basis in conflict suspended",
+    "retraction works",
+    "replay does not undo correction",
+    "forget expired roots",
+    "stale signal cannot be revived",
+    "observed date not transmission",
+    "path discounts evidence",
+    "shorter route supersedes relay",
+    "cycle rejected",
+    "unknown source rejected",
+    "owner filter",
+    "no leaks",
+    "foreign subject",
+    "foreign topic",
+    "future packet refused",
+    "editing in place suspended",
+    "cannot impersonate a correction",
+    "new version updates",
+    "same source aliases do not stack",
+    "recommendation is not an action",
+    "unconfirmed report of action",
+    "foreign receipt",
+    "unmatched reply",
+    "reply while waiting",
+    "refusal timer",
+    "refusal backoff",
+    "player exclusion",
+    "different campaign",
+    "duplicate date",
+    "avoid duplicate legacy input",
+    "memory ceiling",
+    "observer memory unchanged",
+    "serializable state",
+    "unchanged evidence across values"
+  ],
+  "cases": 1920,
+  "base": [
+    {
+      "day": 0,
+      "title": "先决定是否核实",
+      "packets": [],
+      "events": [],
+      "status": "ok",
+      "choice": {
+        "id": "ask",
+        "first": "ask",
+        "no": 156.4375,
+        "expected": 145.22953099,
+        "cases": [
+          {
+            "event": "bad",
+            "w": 0.219564,
+            "post": 0.3831775700934579,
+            "plan": "market+mine",
+            "loss": 156.4375
+          },
+          {
+            "event": "good",
+            "w": 0.680436,
+            "post": 0.035077509126501254,
+            "plan": "imports",
+            "loss": 139.9657539283636
+          },
+          {
+            "event": "silence",
+            "w": 0.09999999999999998,
+            "post": 0.12,
+            "plan": "market+mine",
+            "loss": 156.4375
+          }
+        ],
+        "gross": 11.20796901,
+        "loss": 147.22953099,
+        "net": 8.77046901,
+        "delay": 1,
+        "timeCost": 0.4375,
+        "mission": 2,
+        "consequence": 0
+      },
+      "p": 0.12,
+      "kept": [],
+      "merged": [],
+      "gate": null,
+      "stored": 0,
+      "scores": [
+        {
+          "id": "act",
+          "net": 0
+        },
+        {
+          "id": "ask",
+          "net": 8.77046901
+        },
+        {
+          "id": "covert",
+          "net": -0.4527150499999948
+        }
+      ]
+    },
+    {
+      "day": 1,
+      "title": "确认已向丙发出询问",
+      "packets": [],
+      "events": [
+        "recorded"
+      ],
+      "status": "waiting",
+      "choice": null,
+      "p": 0.12,
+      "kept": [],
+      "merged": [],
+      "gate": {
+        "reason": "pending"
+      },
+      "stored": 0,
+      "scores": []
+    },
+    {
+      "day": 30,
+      "title": "丙答复，认为乙能供货",
+      "packets": [
+        "accepted"
+      ],
+      "events": [
+        "answered"
+      ],
+      "status": "busy",
+      "choice": null,
+      "p": 0.03507750912650126,
+      "kept": [
+        {
+          "root": "r1",
+          "source": "C",
+          "basis": "shipment1",
+          "channel": "public",
+          "observed": 30,
+          "issued": 30,
+          "revision": 0,
+          "claim": "good",
+          "hops": 0,
+          "frozen": false,
+          "score": -1.3220574536175418
+        }
+      ],
+      "merged": [],
+      "gate": {
+        "reason": "cooldown",
+        "remaining": 331
+      },
+      "stored": 1,
+      "scores": []
+    },
+    {
+      "day": 60,
+      "title": "丁转发丙的原话",
+      "packets": [
+        "echo"
+      ],
+      "events": [],
+      "status": "ok",
+      "choice": {
+        "id": "act",
+        "first": "imports",
+        "plan": "imports",
+        "loss": 142.65531270991448,
+        "net": 0
+      },
+      "p": 0.037677510848729966,
+      "kept": [
+        {
+          "root": "r1",
+          "source": "C",
+          "basis": "shipment1",
+          "channel": "public",
+          "observed": 30,
+          "issued": 30,
+          "revision": 0,
+          "claim": "good",
+          "hops": 0,
+          "frozen": false,
+          "score": -1.2478560703589672
+        }
+      ],
+      "merged": [],
+      "gate": {
+        "reason": "cooldown",
+        "remaining": 301
+      },
+      "stored": 1,
+      "scores": [
+        {
+          "id": "act",
+          "net": 0
+        },
+        {
+          "id": "ask",
+          "reason": "cooldown"
+        },
+        {
+          "id": "covert",
+          "net": -5.045511951647171
+        }
+      ]
+    },
+    {
+      "day": 90,
+      "title": "戊称发现供货风险",
+      "packets": [
+        "accepted"
+      ],
+      "events": [],
+      "status": "ok",
+      "choice": {
+        "id": "act",
+        "first": "market",
+        "plan": "market+mine",
+        "loss": 156,
+        "net": 0
+      },
+      "p": 0.32565519556803235,
+      "kept": [
+        {
+          "root": "r2",
+          "source": "E",
+          "basis": "port2",
+          "channel": "network",
+          "observed": 90,
+          "issued": 90,
+          "revision": 0,
+          "claim": "bad",
+          "hops": 0,
+          "frozen": false,
+          "score": 2.442347035369205
+        },
+        {
+          "root": "r1",
+          "source": "C",
+          "basis": "shipment1",
+          "channel": "public",
+          "observed": 30,
+          "issued": 30,
+          "revision": 0,
+          "claim": "good",
+          "hops": 0,
+          "frozen": false,
+          "score": -1.177819290735749
+        }
+      ],
+      "merged": [],
+      "gate": {
+        "reason": "cooldown",
+        "remaining": 271
+      },
+      "stored": 2,
+      "scores": [
+        {
+          "id": "act",
+          "net": 0
+        },
+        {
+          "id": "ask",
+          "reason": "cooldown"
+        },
+        {
+          "id": "covert",
+          "net": -20.79079879080885
+        }
+      ]
+    },
+    {
+      "day": 120,
+      "title": "丙撤回最初说法",
+      "packets": [
+        "withdrawn"
+      ],
+      "events": [],
+      "status": "ok",
+      "choice": {
+        "id": "act",
+        "first": "market",
+        "plan": "market+mine",
+        "loss": 156,
+        "net": 0
+      },
+      "p": 0.5775779465210756,
+      "kept": [
+        {
+          "root": "r2",
+          "source": "E",
+          "basis": "port2",
+          "channel": "network",
+          "observed": 90,
+          "issued": 90,
+          "revision": 0,
+          "claim": "bad",
+          "hops": 0,
+          "frozen": false,
+          "score": 2.3052686293392806
+        }
+      ],
+      "merged": [],
+      "gate": {
+        "reason": "cooldown",
+        "remaining": 241
+      },
+      "stored": 2,
+      "scores": [
+        {
+          "id": "act",
+          "net": 0
+        },
+        {
+          "id": "ask",
+          "reason": "cooldown"
+        },
+        {
+          "id": "covert",
+          "net": -26.93749999999997
+        }
+      ]
+    },
+    {
+      "day": 150,
+      "title": "旧消息再次转来",
+      "packets": [
+        "stale"
+      ],
+      "events": [],
+      "status": "ok",
+      "choice": {
+        "id": "act",
+        "first": "market",
+        "plan": "market+mine",
+        "loss": 156,
+        "net": 0
+      },
+      "p": 0.5457352222817738,
+      "kept": [
+        {
+          "root": "r2",
+          "source": "E",
+          "basis": "port2",
+          "channel": "network",
+          "observed": 90,
+          "issued": 90,
+          "revision": 0,
+          "claim": "bad",
+          "hops": 0,
+          "frozen": false,
+          "score": 2.1758838430642826
+        }
+      ],
+      "merged": [],
+      "gate": {
+        "reason": "cooldown",
+        "remaining": 211
+      },
+      "stored": 2,
+      "scores": [
+        {
+          "id": "act",
+          "net": 0
+        },
+        {
+          "id": "ask",
+          "reason": "cooldown"
+        },
+        {
+          "id": "covert",
+          "net": -26.9375
+        }
+      ]
+    },
+    {
+      "day": 361,
+      "title": "可重新评估同一问题",
+      "packets": [],
+      "events": [],
+      "status": "ok",
+      "choice": {
+        "id": "act",
+        "first": "market",
+        "plan": "market+mine",
+        "loss": 156,
+        "net": 0
+      },
+      "p": 0.3674910579785017,
+      "kept": [
+        {
+          "root": "r2",
+          "source": "E",
+          "basis": "port2",
+          "channel": "network",
+          "observed": 90,
+          "issued": 90,
+          "revision": 0,
+          "claim": "bad",
+          "hops": 0,
+          "frozen": false,
+          "score": 1.449434792930644
+        }
+      ],
+      "merged": [],
+      "gate": null,
+      "stored": 2,
+      "scores": [
+        {
+          "id": "act",
+          "net": 0
+        },
+        {
+          "id": "ask",
+          "net": -2.4375
+        },
+        {
+          "id": "covert",
+          "net": -24.928118398625912
+        }
+      ]
+    },
+    {
+      "day": 810,
+      "title": "没有新的独立证据",
+      "packets": [],
+      "events": [],
+      "status": "ok",
+      "choice": {
+        "id": "act",
+        "first": "market",
+        "plan": "market+mine",
+        "loss": 156,
+        "net": 0
+      },
+      "p": 0.2007131038642641,
+      "kept": [
+        {
+          "root": "r2",
+          "source": "E",
+          "basis": "port2",
+          "channel": "network",
+          "observed": 90,
+          "issued": 90,
+          "revision": 0,
+          "claim": "bad",
+          "hops": 0,
+          "frozen": false,
+          "score": 0.6105867588423013
+        }
+      ],
+      "merged": [],
+      "gate": null,
+      "stored": 2,
+      "scores": [
+        {
+          "id": "act",
+          "net": 0
+        },
+        {
+          "id": "ask",
+          "net": -2.4375
+        },
+        {
+          "id": "covert",
+          "net": -8.434764133846102
+        }
+      ]
+    },
+    {
+      "day": 1530,
+      "title": "所有证据均过期",
+      "packets": [],
+      "events": [],
+      "status": "ok",
+      "choice": {
+        "id": "ask",
+        "first": "ask",
+        "no": 156.4375,
+        "expected": 145.22953099,
+        "cases": [
+          {
+            "event": "bad",
+            "w": 0.219564,
+            "post": 0.3831775700934579,
+            "plan": "market+mine",
+            "loss": 156.4375
+          },
+          {
+            "event": "good",
+            "w": 0.680436,
+            "post": 0.035077509126501254,
+            "plan": "imports",
+            "loss": 139.9657539283636
+          },
+          {
+            "event": "silence",
+            "w": 0.09999999999999998,
+            "post": 0.12,
+            "plan": "market+mine",
+            "loss": 156.4375
+          }
+        ],
+        "gross": 11.20796901,
+        "loss": 147.22953099,
+        "net": 8.77046901,
+        "delay": 1,
+        "timeCost": 0.4375,
+        "mission": 2,
+        "consequence": 0
+      },
+      "p": 0.12,
+      "kept": [],
+      "merged": [],
+      "gate": null,
+      "stored": 0,
+      "scores": [
+        {
+          "id": "act",
+          "net": 0
+        },
+        {
+          "id": "ask",
+          "net": 8.77046901
+        },
+        {
+          "id": "covert",
+          "net": -0.4527150499999948
+        }
+      ]
+    }
+  ]
+}

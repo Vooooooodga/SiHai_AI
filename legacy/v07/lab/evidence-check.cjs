@@ -1,0 +1,87 @@
+'use strict';
+// Checks already collected text, never launches Stellaris. Run from the extracted source kit.
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const read=(n,file='events.txt')=>fs.readFileSync(path.join(__dirname,'../evidence',n,file),'utf8');
+const check=(n,...terms)=>{
+ let at=0,log=read(n);
+ for(const term of terms){
+  const found=log.indexOf(term,at);
+  assert(found>=0,n+' missing or out of order: '+term);
+  at=found+term.length;
+ }
+};
+const results=[];
+for(const n of 'ABCDEFGHIJKLMNOPQ'){
+ const s=read(n),launch=read(n,'launch.txt'),entry=read(n,'entry.txt'),mods=JSON.parse(read(n,'dlc_load.json')).enabled_mods;
+ assert(s.includes('v4.6.2'));
+ assert(launch.includes('launcher_exit=0'));
+ assert(entry.includes('arch=arm64')&&entry.includes('mode=six')&&entry.includes('SHUTDOWN complete.')&&entry.includes('exit=0'));
+ assert.deepEqual(mods,'GKQ'.includes(n)?['mod/sihai.mod']:['mod/sihai.mod','mod/sihai_qa.mod']);
+ const warnings=read(n,'engine.txt').match(/Other nonempty lines = (\d+)/);
+ if(n>='C')assert.equal(+warnings[1],n==='I'?9:n==='J'?3:n==='N'?8:0);
+ if(n>='C'&&n<='F'){
+   check(n,'SHLAB after TIGHT','policy EXPANSIONIST','can_change yes','TIGHT linked','SIHAI COOPERATIVE','SHLAB after SPARE','policy COOPERATIVE','can_change no','SPARE linked','paired switched and locked');
+   const status=kind=>s.split('SHLAB after '+kind)[1].split('\n')[1].match(/minerals [\d.-]+ income [\d.-]+ trade [\d.-]+ fleet [\d.-]+/)[0];
+   assert.equal(status('TIGHT'),status('SPARE'));
+   assert.equal((s.match(/SIHAI LOSS /g)||[]).length,1);
+ }
+ assert(!s.includes('SHLAB ERROR'));
+ results.push({trial:n,gameSeed:s.match(/random=(\d+)/)[1],worldSeed:s.match(/Specified Seed: (\d+)/)[1],nonWorkshopLines:+warnings[1],exit:0});
+}
+check('M','engine formed pair network','PRE existing task','SIHAI WAIT uncertain','CHECK ready','after_M');
+assert(!read('M').includes('WATCH requested'));
+check('N','SHLAB 12 CONTROL force inquiry only','SIHAI WATCH requested','SHLAB 12 engine formed pair network','SIHAI NETWORK formed during inquiry','SIHAI ASSIGNED matching envoy','SHLAB 12 CHECK matching task','SHLAB 12 LATE before tracked','SHLAB 12 LATE report received','SIHAI CURRENT fleet assessment','SHLAB 12 LATE assessed no active case');
+check('N','SHLAB 22 CHECK watching','SHLAB 22 CHECK qualified capacity','SHLAB 22 still watching','SIHAI ACTIVE gather observed','SHLIVE 21 gather_record','SHLIVE 21 live_operation','SHLIVE 21 live_gather','SHLAB engine gather finished','SIHAI FINISHED matching inquiry','SIHAI FINISHED fleet still unknown','SHLIVE 21 inconclusive_retained');
+check('O','difficulty 6','SHLAB 11 PUBLIC now fresh','SIHAI DEFEND','SHLAB 11 PUBLIC observed defense instead','SHLAB 11 PUBLIC ship budget eligible');
+check('O','SHLAB 12 NATURAL watch','SHLAB 12 engine formed pair network','SIHAI ASSIGNED matching envoy','SHLAB 12 LATE before tracked','SHLAB 12 LATE report received','SHLAB 12 LATE assessed no active case','SHLAB 12 TREND earlier parity','SHLAB 12 TREND fresh');
+check('O','21 CHECK exact operation gate','SIHAI CLOSED envoy reassigned','SIHAI CLOSED changed costs');
+for(const id of [11,12,21,22,31,32]){
+ const dir='SHLAB '+id+' DIR ';
+ check('P', ...['caught baseline clears','own exposure no blame','allegation not proof','restored pressure'].map(s=>dir+s));
+}
+check('P','difficulty 6','11 PUBLIC now fresh','11 PUBLIC observed defense instead','11 PUBLIC ship budget eligible');
+check('P','12 NATURAL watch','12 engine formed pair network','SIHAI ASSIGNED matching envoy','12 LATE before tracked','12 LATE report received','SIHAI CURRENT fleet assessment','12 LATE assessed no active case');
+check('P','12 TREND earlier parity','12 TREND both unmodified','12 TREND fresh','12 TREND now weaker','12 TREND reinforced','12 TREND ship budget eligible');
+check('P','21 CHECK exact operation gate','31 CHECK exact operation gate','SIHAI CLOSED horizon','P first_three_years','SIHAI CLOSED changed costs');
+assert(!read('P').includes('CONTROL force inquiry only'));
+assert(!read('Q','engine.txt').includes('shlab'));
+check('P','SIHAI CLOSED changed costs','SHLAB engine gather finished','SHLAB engine gather finished','SHLIVE end_P');
+assert(!read('P').includes('SIHAI FINISHED matching inquiry'));
+assert.equal((read('P').match(/SHLAB engine gather finished/g)||[]).length,2);
+check('Q','SHLIVE Q player_out','SHLIVE Q ai_in','SHLIVE Q specials_out');
+check('A','SHLAB precondition FAILED');
+check('B','SHLAB TIGHT linked','SIHAI ASK','answer stored');
+check('C','SHLAB controlled_inactive','SHLAB player_retired','SHLAB ai_return_inactive','SHLAB returned_human');
+check('D','difficulty 6','clean link','caught blocked','clean again','SIHAI ASK','SIHAI SPARE','delivery original peer','answer stored','source FRESH','contact CLOSED','source STALE','contact OPEN','open before exposure','attributed closed','open after removal');
+check('F','real enclave excluded','real clans excluded','anonymous only','SIHAI HAZARD LOSS','known hazard excluded','actor compare peer BELOW','peer compare actor ABOVE','SIHAI ASK','SIHAI ASK','SIHAI SILENT','SIHAI DECLINED','demand only asked','second waiting','second not waiting','no confirmed rebalance');
+check('G','SHLIVE player_out_ai_in','SHLIVE nonstandard_out','SHLIVE home','SHLIVE hold');
+assert(!read('G','engine.txt').includes('shlab'));
+check('H','EARLY exclusive','real clans excluded','CLAN quiet contact','DIRECT INCURSION','CLAN direct single pause','SIHAI RESERVE','SHLAB missed deferred','SIHAI FOLLOW UP','SIHAI COOPERATIVE','SHLAB receipt repaired','paired switched and locked');
+check('H','SHLAB consecutive lab conditions','SIHAI REBALANCE','CLAN quiet again','SIHAI RAID LOSS','CLAN loss persists','balanced and locked','CLAN loss expired','MIDDLE exclusive','LATE exclusive','SHLIVE current_late');
+check('I','trial I level6','A reserved','A scheduled duplicate','SIHAI FOLLOW UP','A delayed receipt restored','SIHAI NO UPDATE');
+check('I','C no prior miss','C suppress update','C still pending','C late lower reliance fallback');
+check('I','SHLAB A prompt but unhelpful');
+for(const tag of 'IJL')check(tag,'SHLAB NANO anonymous first','SHLAB NANO contact alone quiet','SIHAI DIRECT CRISIS','SHLAB NANO pre-loss alert','SIHAI CRISIS LOSS','SHLAB NANO loss classified');
+check('J','SIHAI ASK','SHLIVE J asking_without_break','SIHAI SPARE','SIHAI RECOVERED');
+assert(!read('J').includes('SIHAI LOSS'));
+check('L','SHLAB L eligible','SHLAB L notified','SIHAI LOSS','SIHAI ASK','SIHAI SPARE','SHLAB L offer from selected source','SIHAI FOLLOW UP','SHLAB L timely named update','SIHAI UNRESOLVED','SHLAB L complete timely but local');
+check('L','SIHAI DECLINED');
+assert(!read('K','engine.txt').includes('shlab'));
+check('K','SHLIVE K early_player_out_ai_in','SHLIVE K special_out','SHLIVE K home','SHLIVE K hold','SHLIVE K clan_excluded');
+for(const n of 'HIL'){
+ const count=(read(n).match(/SIHAI FOLLOW UP/g)||[]).length;
+ assert.equal(count,1);
+}
+const time=(tag,term)=>{
+ const line=read(tag).split('\n').find(s=>s.includes(term));
+ const [,y,m,d]=line.match(/\[(22\d+)\.(\d+)\.(\d+)\]/);
+ return +y*360 + +m*30 + +d;
+};
+const l=t=>time('L','SIHAI '+t);
+assert.equal(l('ASK')-l('LOSS'),1);
+assert.equal(l('SPARE')-l('ASK'),30);
+assert.equal(l('FOLLOW UP')-l('SPARE'),65);
+assert.equal(l('UNRESOLVED')-l('SPARE'),90);
+assert.equal(time('I','SIHAI FOLLOW UP')-time('I','A scheduled duplicate'),65);
+assert.equal(time('I','SIHAI NO UPDATE')-time('I','C suppress update'),90);
+console.log(JSON.stringify({mode:'receipt assertions, not a new live run',results},null,2));

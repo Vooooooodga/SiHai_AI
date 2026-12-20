@@ -1,0 +1,223 @@
+namespace = shlab
+# Isolated input. No call to the asylum chooser, no transfer or scripted outcome.
+country_event = {
+    id = shlab.1 is_triggered_only = yes hide_window = yes
+    trigger = { is_ai = no is_country_type = default is_multiplayer = no }
+    immediate = {
+        country_event = { id = shlab.2 days = 4 }
+    }
+}
+country_event = {
+    id = shlab.2 is_triggered_only = yes hide_window = yes
+    trigger = { is_ai = no }
+    immediate = {
+        if = { limit = { is_difficulty = 4 } log = "SHLAB H level4" }
+        if = { limit = { host_has_dlc = "Apocalypse" } log = "SHLAB H Apocalypse" }
+        if = { limit = { host_has_dlc = "Distant Stars Story Pack" } log = "SHLAB H Distant Stars" }
+        random_country = {
+            limit = { sh_speaker = yes is_gestalt = no is_xenophobe = no exists = capital_scope.solar_system NOT = { has_country_flag = qa_taken } }
+            set_country_flag = qa_taken
+            set_variable = { which = qa_id value = 1 }
+            save_event_target_as = qa_host1
+        }
+        random_country = {
+            limit = { sh_speaker = yes is_gestalt = no is_xenophobe = no exists = capital_scope.solar_system NOT = { has_country_flag = qa_taken } }
+            set_country_flag = qa_taken
+            set_variable = { which = qa_id value = 2 }
+            save_event_target_as = qa_host2
+        }
+        random_country = {
+            limit = { sh_speaker = yes is_gestalt = no is_xenophobe = no exists = capital_scope.solar_system NOT = { has_country_flag = qa_taken } }
+            set_country_flag = qa_taken
+            set_variable = { which = qa_id value = 3 }
+            save_event_target_as = qa_host3
+        }
+        if = { limit = { exists = event_target:qa_host1 } event_target:qa_host1 = { country_event = { id = shlab.3 } } }
+        if = { limit = { exists = event_target:qa_host2 } event_target:qa_host2 = { country_event = { id = shlab.3 } } }
+        if = { limit = { exists = event_target:qa_host3 } event_target:qa_host3 = { country_event = { id = shlab.3 } } }
+    }
+}
+country_event = {
+    id = shlab.3 is_triggered_only = yes hide_window = yes
+    trigger = { sh_speaker = yes }
+    immediate = {
+        log = "SHLAB H [Root.qa_id] host [Root.GetRealName] [Root.GetGovernmentName]"
+        random_country = {
+            limit = { sh_speaker = yes is_gestalt = no exists = capital_scope.solar_system NOT = { has_country_flag = qa_taken } }
+            set_country_flag = qa_taken
+            set_country_flag = qa_victim
+            if = { limit = { root = { check_variable = { which = qa_id value = 1 } } } set_variable = { which = qa_id value = 1 } }
+            else = { set_variable = { which = qa_id value = 2 } }
+            save_event_target_as = qa_sender
+            log = "SHLAB H [Root.qa_id] sender [This.GetRealName] [This.GetGovernmentName]"
+        }
+        if = {
+            limit = { exists = event_target:qa_sender }
+            capital_scope.solar_system = {
+                random_neighbor_system = {
+                    limit = { NOT = { exists = starbase } NOT = { exists = space_owner } }
+                    create_starbase = { size = starbase_outpost owner = event_target:qa_sender }
+                }
+            }
+            event_target:qa_sender.capital_scope.solar_system = {
+                random_neighbor_system = {
+                    limit = { NOT = { exists = starbase } NOT = { exists = space_owner } }
+                    create_starbase = { size = starbase_outpost owner = root }
+                }
+            }
+            set_visited = event_target:qa_sender.capital_scope.solar_system
+            event_target:qa_sender = { set_visited = root.capital_scope.solar_system }
+            establish_communications_no_message = event_target:qa_sender
+            add_modifier = { modifier = qa_room days = 430 }
+            capital_scope = { add_modifier = { modifier = qa_space days = 430 } }
+            country_event = { id = shlab.4 days = 65 scopes = { from = event_target:qa_sender } }
+        }
+    }
+}
+country_event = {
+    id = shlab.4 is_triggered_only = yes hide_window = yes
+    trigger = { sh_speaker = yes exists = from }
+    immediate = {
+        reset_policy_cooldowns = yes
+        if = {
+            limit = { can_set_policy = { policy = refugees option = refugees_only_citizens } }
+            set_policy = { policy = refugees option = refugees_only_citizens cooldown = no }
+            reset_policy_cooldowns = yes
+        }
+        if = { limit = { opinion = { who = from value < -25 } } add_opinion_modifier = { who = from modifier = opinion_liberated_us } }
+        set_variable = { which = qa_stock value = 1500 }
+        set_resource = { resource = energy value = qa_stock }
+        set_resource = { resource = food value = qa_stock }
+        set_resource = { resource = consumer_goods value = qa_stock }
+        set_resource = { resource = minerals value = qa_stock }
+        # Two past interactions before this decision, no acceptance planted.
+        set_timed_country_flag = { flag = sh_helped@from days = 350 }
+        set_timed_country_flag = { flag = sh_warned@from days = 350 }
+        set_country_flag = qa_measure
+        if = { limit = { has_country_flag = sh_helped@from has_country_flag = sh_warned@from } log = "SHLAB H [Root.qa_id] past" }
+        log = "SHLAB H [Root.qa_id] before"
+        country_event = { id = shlab.8 scopes = { from = from } }
+        from = {
+            create_country = {
+                type = gray_goo name_list = HUM1 name = "NAME_Gray_Goo"
+                effect = { save_event_target_as = qa_signal }
+            }
+            establish_communications_no_message = event_target:qa_signal
+            if = { limit = { has_communications = event_target:qa_signal } log = "SHLAB H [Root.qa_id] recognized" }
+            if = { limit = { sh_may_call = yes } log = "SHLAB H [Root.qa_id] sender free" }
+            if = {
+                limit = { exists = event_target:qa_signal event_target:qa_signal = { is_country_type = gray_goo sh_active = no } }
+                log = "SHLAB H [Root.qa_id] input gray_goo"
+                capital_scope.planet = { save_event_target_as = qa_world }
+                create_fleet = {
+                    name = "NAME_Tempest_Fleet"
+                    effect = {
+                        set_owner = event_target:qa_signal
+                        create_graygoo_ships_1 = yes
+                        set_fleet_flag = qa_visitor
+                        set_fleet_stance = aggressive
+                        set_aggro_range_measure_from = self
+                        set_aggro_range = 150
+                        set_location = { target = event_target:qa_world distance = 12 angle = 0 }
+                        queue_actions = { orbit_planet = event_target:qa_world wait = 390 }
+                    }
+                }
+                log = "SHLAB H [Root.qa_id] deployed"
+            }
+        }
+        country_event = { id = shlab.8 days = 5 scopes = { from = from } }
+        country_event = { id = shlab.8 days = 25 scopes = { from = from } }
+        country_event = { id = shlab.8 days = 48 scopes = { from = from } }
+        country_event = { id = shlab.8 days = 72 scopes = { from = from } }
+        country_event = { id = shlab.8 days = 98 scopes = { from = from } }
+        country_event = { id = shlab.8 days = 130 scopes = { from = from } }
+        country_event = { id = shlab.8 days = 165 scopes = { from = from } }
+        country_event = { id = shlab.8 days = 205 scopes = { from = from } }
+        country_event = { id = shlab.8 days = 265 scopes = { from = from } }
+        country_event = { id = shlab.8 days = 345 scopes = { from = from } }
+    }
+}
+country_event = {
+    id = shlab.8 is_triggered_only = yes hide_window = yes
+    trigger = { has_country_flag = qa_measure exists = from }
+    immediate = {
+        export_resource_stockpile_to_variable = { resource = food variable = qa_food }
+        export_resource_income_to_variable = { resource = food variable = qa_net }
+        export_resource_stockpile_to_variable = { resource = consumer_goods variable = qa_cg }
+        export_resource_stockpile_to_variable = { resource = energy variable = qa_en }
+        log = "SHLAB H [Root.qa_id] ledger [Root.qa_food] [Root.qa_net] [Root.qa_cg] [Root.qa_en]"
+        capital_scope = {
+            if = { limit = { free_housing > 99 } log = "SHLAB H [Root.qa_id] housing" }
+            if = { limit = { free_jobs > 0 } log = "SHLAB H [Root.qa_id] jobs" }
+            if = { limit = { planet_stability > 39 } log = "SHLAB H [Root.qa_id] stable" }
+        }
+        if = { limit = { from = { sh_warning_link = yes } } log = "SHLAB H [Root.qa_id] neighbor" }
+        if = { limit = { from = { has_country_flag = sh_sos_to@root } } log = "SHLAB H [Root.qa_id] ticket" }
+        if = { limit = { has_policy_flag = refugees_only_citizens } log = "SHLAB H [Root.qa_id] citizens" }
+        if = { limit = { has_policy_flag = refugees_allowed } log = "SHLAB H [Root.qa_id] open" }
+        if = { limit = { can_change_policy = refugees } log = "SHLAB H [Root.qa_id] unlocked" }
+        if = { limit = { can_set_policy = { policy = refugees option = refugees_allowed } } log = "SHLAB H [Root.qa_id] permitted" }
+        if = { limit = { sh_provisions = yes } log = "SHLAB H [Root.qa_id] funded" }
+        if = { limit = { sh_safe_space = yes } log = "SHLAB H [Root.qa_id] space" }
+        if = { limit = { sh_free = yes } log = "SHLAB H [Root.qa_id] free" }
+        if = { limit = { sh_sos_live = yes } log = "SHLAB H [Root.qa_id] valid" }
+        if = { limit = { sh_asylum_possible = yes } log = "SHLAB H [Root.qa_id] possible" }
+        if = { limit = { sh_asylum_stress = yes } log = "SHLAB H [Root.qa_id] stress" }
+        if = { limit = { has_country_flag = sh_ward_pending } log = "SHLAB H [Root.qa_id] sh_ward_pending" }
+        if = { limit = { has_country_flag = sh_ward_lock } log = "SHLAB H [Root.qa_id] sh_ward_lock" }
+        if = { limit = { has_country_flag = sh_ward_load } log = "SHLAB H [Root.qa_id] sh_ward_load" }
+        if = { limit = { has_country_flag = sh_ward_track } log = "SHLAB H [Root.qa_id] sh_ward_track" }
+        if = { limit = { has_country_flag = sh_ward_first } log = "SHLAB H [Root.qa_id] sh_ward_first" }
+        if = { limit = { has_country_flag = sh_pace } log = "SHLAB H [Root.qa_id] sh_pace" }
+        if = { limit = { has_country_flag = sh_inbox } log = "SHLAB H [Root.qa_id] sh_inbox" }
+        if = { limit = { has_country_flag = sh_guard } log = "SHLAB H [Root.qa_id] sh_guard" }
+        if = { limit = { has_country_flag = sh_home } log = "SHLAB H [Root.qa_id] sh_home" }
+        if = { limit = { has_country_flag = refugeecountry@from } log = "SHLAB H [Root.qa_id] accepted origin" }
+        if = { limit = { has_country_flag = refugeespecies@from.species } log = "SHLAB H [Root.qa_id] accepted species" }
+        if = { limit = { has_country_flag = recentrefugees@from.species } log = "SHLAB H [Root.qa_id] recent species" }
+        if = { limit = { any_owned_pop_group = { is_same_species = from.species } } log = "SHLAB H [Root.qa_id] species present" }
+        from = {
+            if = { limit = { has_country_flag = sh_sos_lock } log = "SHLAB H [Root.qa_id] attempt" }
+            if = { limit = { sh_may_call = yes } log = "SHLAB H [Root.qa_id] may call" }
+            if = { limit = { has_country_flag = sh_pace } log = "SHLAB H [Root.qa_id] pacing" }
+            if = { limit = { sh_crisis_here = yes } log = "SHLAB H [Root.qa_id] annual signal" }
+            if = { limit = { exists = capital_scope } capital_scope = {
+                if = { limit = { exists = planet planet = { any_fleet_in_orbit = { has_fleet_flag = qa_visitor } } } log = "SHLAB H [Root.qa_id] orbit" }
+                if = { limit = { exists = planet planet = { any_fleet_in_orbit = { has_fleet_flag = qa_visitor is_cloaked = no is_in_sensor_range_of_country = from } } } log = "SHLAB H [Root.qa_id] seen" }
+                if = { limit = { has_orbital_bombardment = yes } log = "SHLAB H [Root.qa_id] bombarded" }
+                if = { limit = { has_carrier_flag = refugees_escaping_crisis } log = "SHLAB H [Root.qa_id] escape pending" }
+                if = { limit = { any_owned_pop_group = { is_valid_refugee_pop = yes } } log = "SHLAB H [Root.qa_id] eligible group" }
+                if = { limit = { planet_devastation > 0 } log = "SHLAB H [Root.qa_id] damaged" }
+            } }
+        }
+        log = "SHLAB H [Root.qa_id] end"
+    }
+}
+country_event = {
+    id = shlab.9 is_triggered_only = yes hide_window = yes
+    trigger = { has_country_flag = qa_measure last_changed_policy = refugees }
+    immediate = {
+        log = "SHLAB H [Root.qa_id] native policy"
+        if = { limit = { has_policy_flag = refugees_allowed } log = "SHLAB H [Root.qa_id] native open" }
+    }
+}
+
+# Observe the native on_action without manually dispatching the production event.
+carrier_event = {
+    id = shlab.10 is_triggered_only = yes hide_window = yes
+    pre_triggers = { has_owner = yes }
+    trigger = { exists = owner owner = { has_country_flag = qa_victim } exists = from from = { is_country_type = gray_goo } }
+    immediate = {
+        if = {
+            limit = { NOT = { has_carrier_flag = qa_native } }
+            set_carrier_flag = qa_native
+            log = "SHLAB H [Owner.qa_id] native hit"
+            if = { limit = { is_under_crisis_bombardment = yes } log = "SHLAB H [Owner.qa_id] crisis orbit" }
+            if = { limit = { has_global_flag = galactic_crisis_happened } log = "SHLAB H [Owner.qa_id] global yes" }
+            else = { log = "SHLAB H [Owner.qa_id] global no" }
+            if = { limit = { has_carrier_flag = refugees_escaping_crisis } log = "SHLAB H [Owner.qa_id] escape started" }
+            if = { limit = { owner = { has_communications = from } } log = "SHLAB H [Owner.qa_id] known" }
+            if = { limit = { owner = { has_country_flag = sh_sos_lock } } log = "SHLAB H [Owner.qa_id] already called" }
+        }
+    }
+}

@@ -1,0 +1,56 @@
+# One 30-day observation chain, abandoned after 150 days without staffing.
+# Watch and case markers outlive the final check by 15 days, not the spacing lock.
+sh_begin_inquiry = {
+    set_timed_country_flag = { flag = sh_watch days = 555 }
+    set_timed_country_flag = { flag = sh_case@from days = 555 }
+    set_timed_country_flag = { flag = sh_dispatch days = 145 }
+    set_timed_country_flag = { flag = sh_horizon days = 535 }
+    set_timed_country_flag = { flag = sh_spent days = 720 }
+    country_event = { id = sihaiwater.16 days = 30 scopes = { from = from } }
+    log = "SIHAI WATCH requested"
+}
+sh_end_inquiry = {
+    remove_country_flag = sh_listening
+    remove_country_flag = sh_watch
+    remove_country_flag = sh_dispatch
+    remove_country_flag = sh_horizon
+    remove_country_flag = sh_field
+    remove_country_flag = sh_gathering
+    remove_country_flag = sh_capacity
+}
+# Drop the extra preference, then tag only the already-running gather.
+# No order, extra budget, repeated poll or envoy lock.
+sh_wait_for_result = {
+    sh_end_inquiry = yes
+    every_spynetwork = {
+        limit = {
+            owner = { is_same_value = root }
+            exists = target
+            target = { is_same_value = from }
+        }
+        every_espionage_operation = {
+            limit = { has_espionage_type = operation_gather_information }
+            set_timed_espionage_operation_flag = { flag = sh_inflight days = 360 }
+            root = {
+                set_timed_country_flag = { flag = sh_listening days = 360 }
+                set_timed_country_flag = { flag = sh_listener@from days = 360 }
+                log = "SIHAI AWAIT outstanding operation"
+            }
+        }
+    }
+}
+# Only the owner's attention and the extra operation preference end here.
+sh_inconclusive = {
+    if = {
+        limit = { is_difficulty > 1 }
+        remove_country_flag = sh_empty@from
+        set_timed_country_flag = { flag = sh_empty@from days = 1080 }
+    }
+    sh_end_inquiry = yes
+}
+sh_closed_with_intel = {
+    remove_country_flag = sh_empty@from
+    sh_assess_visible = yes
+    sh_end_inquiry = yes
+    log = "SIHAI CURRENT fleet assessment"
+}

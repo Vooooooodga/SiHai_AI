@@ -1,0 +1,176 @@
+# No retroactive enrolment, including released sectors and a player temporarily under AI control.
+sh_machine = {
+    is_multiplayer = no
+    is_ai = yes
+    is_country_type = default
+    NOR = {
+        has_country_flag = sihai_l3_initial_ai
+        has_country_flag = sihai_l4_initial
+        has_country_flag = sh_retired
+    }
+}
+sh_active = { has_country_flag = sh_start sh_machine = yes }
+sh_speaker = {
+    sh_active = yes
+    is_subject = no
+    is_homicidal = no
+    is_nomadic = no
+    NOT = { has_valid_civic = civic_inwards_perfection }
+}
+sh_deficit = {
+    sh_active = yes
+    has_resource = { type = minerals amount < 1000 }
+    has_monthly_income = { resource = minerals value < -1 }
+}
+sh_need = {
+    sh_deficit = yes
+    OR = { has_country_flag = sh_loss has_country_flag = sh_short }
+}
+sh_wait_possible = {
+    sh_speaker = yes
+    sh_need = yes
+    is_at_war = no
+    has_resource = { type = minerals amount > 100 }
+    OR = {
+        has_resource = { type = trade amount > 100 }
+        AND = { has_resource = { type = energy amount > 100 } has_monthly_income = { resource = energy value > 0 } }
+    }
+    NOR = { has_country_flag = sh_reset has_country_flag = sh_alarm }
+}
+sh_free = {
+    NOR = {
+        has_country_flag = sh_pace
+        has_country_flag = sh_asking
+        has_country_flag = sh_watch
+        has_country_flag = sh_reset
+    }
+}
+# ROOT requester, THIS respondent. Blocked status and valid contacts only.
+sh_link = {
+    sh_speaker = yes
+    has_communications = root
+    NOR = { is_same_value = root is_at_war_with = root is_hostile = root has_rival = root }
+    root = {
+        has_communications = prev
+        NOR = {
+            is_hostile = prev
+            has_rival = prev
+            has_country_flag = sh_former@prev
+            has_country_flag = sh_decline@prev
+            sh_attribution = { PEER = prev }
+        }
+    }
+}
+sh_contact = {
+    sh_link = yes
+    root = { NOT = { has_intel = { who = prev intel = resource_production } } }
+}
+sh_can_ask = {
+    sh_wait_possible = yes
+    sh_free = yes
+    NOT = { has_country_flag = sh_retry_local }
+    NOT = { has_country_flag = sh_observing }
+    NOR = { has_country_flag = sh_out has_country_flag = sh_report }
+    OR = {
+        has_country_flag = sh_loss
+        has_country_flag = sh_confirmed_short
+    }
+    OR = {
+        sh_early = no
+        has_country_flag = sh_loss
+        NOT = { any_active_first_contact = { always = yes } }
+    }
+    # If supplies cannot last even the reply delay, use the local route.
+    OR = {
+        is_difficulty < 3
+        has_resource = { type = minerals amount > 300 }
+        has_monthly_income = { resource = minerals value > -50 }
+    }
+}
+# ROOT respondent. Final preconditions must hold even for decisions delivered out of order.
+sh_ready = {
+    sh_speaker = yes
+    exists = from
+    is_at_war = no
+    NOT = { has_country_flag = sh_alarm }
+    has_communications = from
+    NOT = { sh_attribution = { PEER = from } }
+    NOR = {
+        is_same_value = from
+        has_country_flag = sh_reset
+        is_at_war_with = from
+        is_hostile = from
+        has_rival = from
+    }
+    from = {
+        sh_wait_possible = yes
+        has_communications = root
+        has_country_flag = sh_asking
+        has_country_flag = sh_wait@root
+        NOR = {
+            is_hostile = root
+            has_rival = root
+            has_country_flag = sh_former@root
+            sh_attribution = { PEER = root }
+            has_intel = { who = root intel = resource_production }
+        }
+    }
+}
+sh_surplus = {
+    has_monthly_income = { resource = minerals value > 5 }
+    has_resource = { type = minerals amount > 500 }
+}
+# Explicit choice with the vanilla policy tradeoff and cooldown. ROOT supplier, THIS consumer.
+sh_cooperate = {
+    sh_wait_possible = yes
+    has_country_flag = sh_spare
+    has_country_flag = sh_source@root
+    NOT = { has_country_flag = sh_unmet@root }
+    NOT = { has_country_flag = sh_defend }
+    NOT = { has_country_flag = sh_observing }
+    OR = {
+        has_country_flag = sh_loss
+        AND = { has_country_flag = sh_confirmed_short has_country_flag = sh_useful@root has_country_flag = sh_helped@root }
+    }
+    has_policy_flag = diplo_stance_expansionist
+    can_change_policy = diplomatic_stance
+    can_set_policy = { policy = diplomatic_stance option = diplo_stance_cooperative }
+    is_unfriendly = no
+    NOT = { has_country_flag = sh_commit }
+    NOT = { opinion = { who = root value < -25 } }
+    OR = {
+        sh_early = no
+        has_country_flag = sh_helped@root
+        has_ai_expansion_plan = no
+    }
+    OR = {
+        sh_late = no
+        has_country_flag = sh_useful@root
+        has_commercial_pact = root
+        has_defensive_pact = root
+    }
+    OR = {
+        is_difficulty < 6
+        has_commercial_pact = root
+        has_country_flag = sh_useful@root
+        AND = { has_country_flag = sh_helped@root has_resource = { type = minerals amount > 300 } }
+    }
+    OR = {
+        has_commercial_pact = root
+        has_country_flag = sh_helped@root
+        is_xenophile = yes
+        is_pacifist = yes
+        is_megacorp = yes
+        AND = { is_xenophobe = no is_militarist = no }
+    }
+    OR = {
+        is_difficulty < 3
+        has_country_flag = sh_helped@root
+        AND = {
+            is_neighbor_of = root
+            has_ai_expansion_plan = no
+            has_resource = { type = alloys amount > 100 }
+        }
+    }
+}
+has_source_for_sihai = { root = { has_country_flag = sh_source@prev } sh_contact = yes }

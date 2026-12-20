@@ -1,0 +1,9 @@
+sihai_collect = {
+    weight = {
+        base = 0
+        modifier = {
+            sh_ready_operation = yes
+            weight = 10
+        }
+    }
+}

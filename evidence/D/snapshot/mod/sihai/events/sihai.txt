@@ -1,0 +1,223 @@
+namespace = sihaiwater
+
+country_event = {
+    id = sihaiwater.1
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_machine = yes }
+    immediate = { set_country_flag = sh_start }
+}
+# The broken pact is a shock, not proof of malice. Do not involve human partners.
+country_event = {
+    id = sihaiwater.2
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        sh_active = yes
+        exists = from
+        from = { sh_active = yes }
+        NOR = { is_same_value = from has_country_flag = sh_repeat@from }
+    }
+    immediate = {
+        set_timed_country_flag = { flag = sh_repeat@from days = 90 }
+        remove_country_flag = sh_helped@from
+        remove_country_flag = sh_useful@from
+        remove_country_flag = sh_former@from
+        set_timed_country_flag = { flag = sh_former@from days = 720 }
+        sh_forget = yes
+        remove_country_flag = sh_loss
+        remove_country_flag = sh_acute
+        set_timed_country_flag = { flag = sh_loss days = 720 }
+        set_timed_country_flag = { flag = sh_acute days = 360 }
+        log = "SIHAI LOSS [Root.GetName] peer [From.GetName]"
+        if = {
+            limit = { NOT = { has_country_flag = sh_queue } }
+            set_timed_country_flag = { flag = sh_queue days = 60 }
+            country_event = { id = sihaiwater.3 days = 1 }
+        }
+    }
+}
+country_event = {
+    id = sihaiwater.3
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_can_ask = yes has_country_flag = sh_queue }
+    immediate = { sh_approach = yes }
+}
+country_event = {
+    id = sihaiwater.4
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_ready = yes }
+    immediate = {
+        random_list = {
+            55 = {
+                modifier = { factor = 1.5 is_xenophile = yes }
+                modifier = { factor = 0.55 is_xenophobe = yes }
+                modifier = { factor = 1.2 is_megacorp = yes }
+                modifier = { factor = 1.25 has_country_flag = sh_bridge }
+                modifier = { factor = 1.2 sh_middle = yes has_research_agreement = from }
+                modifier = { factor = 1.3 sh_late = yes has_defensive_pact = from }
+                modifier = { factor = 0.65 has_country_flag = sh_guard }
+                modifier = { factor = 1.3 has_commercial_pact = from }
+                modifier = { factor = 1.5 opinion = { who = from value > 50 } }
+                modifier = { factor = 0.35 opinion = { who = from value < -25 } }
+                modifier = { factor = 1.3 has_country_flag = sh_helped@from }
+                if = {
+                    limit = { sh_surplus = yes }
+                    sh_accept = { KIND = sh_spare }
+                }
+                else = { sh_accept = { KIND = sh_tight } }
+            }
+            40 = {
+                modifier = { factor = 1.25 is_authoritarian = yes }
+                modifier = { factor = 0.85 is_democratic_authority = yes }
+                from = {
+                    remove_country_flag = sh_asking
+                    remove_country_flag = sh_wait@root
+                    set_timed_country_flag = { flag = sh_decline@root days = 720 }
+                }
+                log = "SIHAI DECLINED [Root.GetName] -> [From.GetName]"
+            }
+            5 = {
+                modifier = {
+                    factor = 0
+                    OR = { sh_surplus = no has_commercial_pact = from opinion = { who = from value > 10 } }
+                }
+                modifier = { factor = 2 is_xenophobe = yes }
+                # Strategic understatement. Only sender knows the discrepancy.
+                sh_accept = { KIND = sh_tight }
+                set_timed_country_flag = { flag = sh_withheld@from days = 360 }
+            }
+        }
+    }
+}
+# Outcome is the recipient's own balance. Relief does not certify anyone's honesty.
+country_event = {
+    id = sihaiwater.5
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        sh_active = yes
+        exists = from
+        has_country_flag = sh_report
+        has_country_flag = sh_source@from
+        NOT = { has_country_flag = sh_recent }
+    }
+    immediate = {
+        if = {
+            limit = { sh_wait_possible = yes from = { sh_contact = yes } }
+            if = {
+                limit = { has_country_flag = sh_spare is_difficulty > 0 }
+                remove_country_flag = sh_useful@from
+                set_timed_country_flag = { flag = sh_unmet@from days = 540 }
+            }
+            set_timed_country_flag = { flag = sh_retry_local days = 360 }
+            log = "SIHAI UNRESOLVED [Root.GetName]"
+        }
+        sh_forget = yes
+    }
+}
+# One constant-cost screen per month. No target iteration for healthy empires.
+country_event = {
+    id = sihaiwater.6
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { has_country_flag = sh_start is_multiplayer = no }
+    immediate = {
+        if = {
+            limit = {
+                has_country_flag = sh_watch
+                OR = {
+                    sh_deficit = yes
+                    NOT = { any_relation = { root = { has_country_flag = sh_case@prev NOT = { has_intel = { who = prev intel = relative_fleet } } } sh_pressure = yes } }
+                }
+            }
+            remove_country_flag = sh_watch
+        }
+        if = {
+            limit = { sh_machine = no }
+            remove_country_flag = sh_start
+            set_country_flag = sh_retired
+            sh_reopen = yes
+        }
+        else_if = {
+            limit = { sh_deficit = yes }
+            if = {
+                limit = { has_country_flag = sh_short NOT = { has_country_flag = sh_confirmed_short } }
+                set_timed_country_flag = { flag = sh_confirmed_short days = 95 }
+            }
+            if = {
+                limit = { NOT = { has_country_flag = sh_short } }
+                set_timed_country_flag = { flag = sh_short days = 95 }
+            }
+            if = {
+                limit = {
+                    sh_can_ask = yes
+                    NOR = { has_country_flag = sh_queue has_country_flag = sh_probe has_country_flag = sh_retry_local }
+                }
+                set_timed_country_flag = { flag = sh_probe days = 120 }
+                sh_approach = yes
+            }
+            if = {
+                limit = {
+                    OR = { has_country_flag = sh_report has_country_flag = sh_asking }
+                    OR = {
+                        sh_wait_possible = no
+                        AND = {
+                            has_country_flag = sh_report
+                            NOT = { any_relation = { has_source_for_sihai = yes } }
+                        }
+                    }
+                }
+                sh_forget = yes
+            }
+        }
+        else_if = {
+            limit = {
+                OR = { has_country_flag = sh_short has_country_flag = sh_report has_country_flag = sh_asking }
+            }
+            if = {
+                limit = { has_country_flag = sh_report has_monthly_income = { resource = minerals value > -1 } }
+                if = {
+                    limit = { is_difficulty > 0 has_country_flag = sh_spare }
+                    random_relation = {
+                        limit = { has_source_for_sihai = yes }
+                        root = {
+                            remove_country_flag = sh_unmet@prev
+                            remove_country_flag = sh_useful@prev
+                            set_timed_country_flag = { flag = sh_useful@prev days = 720 }
+                        }
+                    }
+                }
+                log = "SIHAI RECOVERED [Root.GetName]"
+            }
+            sh_forget = yes
+            remove_country_flag = sh_short
+            remove_country_flag = sh_confirmed_short
+        }
+    }
+}
+country_event = {
+    id = sihaiwater.8
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_active = yes }
+    immediate = { sh_reopen = yes sh_clear_route = yes }
+}
+country_event = {
+    id = sihaiwater.9
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_speaker = yes exists = from from = { sh_speaker = yes } }
+    immediate = {
+        remove_country_flag = sh_former@from
+        remove_country_flag = sh_helped@from
+        set_timed_country_flag = { flag = sh_helped@from days = 1080 }
+        from = {
+            remove_country_flag = sh_former@root
+            remove_country_flag = sh_helped@root
+            set_timed_country_flag = { flag = sh_helped@root days = 1080 }
+        }
+    }
+}

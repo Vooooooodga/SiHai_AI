@@ -1,0 +1,3 @@
+qa_room = { country_base_consumer_goods_produces_add = 65 country_base_energy_produces_add = 65 country_base_food_produces_add = 65 country_base_minerals_produces_add = 65 }
+qa_drain = { country_base_food_produces_add = -195 }
+qa_space = { planet_housing_add = 3000 job_technician_add = 2000 planet_stability_add = 20 }

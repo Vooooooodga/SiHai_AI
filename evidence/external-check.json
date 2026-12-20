@@ -1,0 +1,213 @@
+{
+  "sequences": 71407,
+  "comparisons": [
+    {
+      "source": "marauder_raiders",
+      "known": true,
+      "second": "awakened_marauders",
+      "seen": true,
+      "gap": 30,
+      "old": "sh_hit_raid 180",
+      "flags": [
+        "sh_hit_raid"
+      ],
+      "next": "sh_hit_crisis 360"
+    },
+    {
+      "source": "marauder_raiders",
+      "known": true,
+      "second": "dormant_marauders",
+      "seen": true,
+      "gap": 30,
+      "old": "sh_hit_raid 180",
+      "flags": [
+        "sh_hit_raid"
+      ],
+      "next": "-"
+    },
+    {
+      "source": "marauder_raiders",
+      "known": true,
+      "second": "dormant_marauders",
+      "seen": true,
+      "gap": 181,
+      "old": "sh_hit_raid 180",
+      "flags": [],
+      "next": "sh_hit_raid 180"
+    },
+    {
+      "source": "gray_goo",
+      "known": false,
+      "second": "gray_goo",
+      "seen": true,
+      "gap": 30,
+      "old": "sh_hit_unknown 90",
+      "flags": [
+        "sh_hit_unknown"
+      ],
+      "next": "sh_hit_crisis 360"
+    },
+    {
+      "source": "gray_goo",
+      "known": true,
+      "second": "awakened_marauders",
+      "seen": true,
+      "gap": 30,
+      "old": "sh_hit_crisis 360",
+      "flags": [
+        "sh_hit_crisis"
+      ],
+      "next": "-"
+    },
+    {
+      "source": "gray_goo",
+      "known": true,
+      "second": "awakened_marauders",
+      "seen": true,
+      "gap": 361,
+      "old": "sh_hit_crisis 360",
+      "flags": [],
+      "next": "sh_hit_crisis 360"
+    },
+    {
+      "source": "gray_goo",
+      "known": false,
+      "second": "marauder_raiders",
+      "seen": false,
+      "gap": 30,
+      "old": "sh_hit_unknown 90",
+      "flags": [
+        "sh_hit_unknown"
+      ],
+      "next": "-"
+    },
+    {
+      "source": "ldragon_country",
+      "known": true,
+      "second": "gray_goo",
+      "seen": true,
+      "gap": 30,
+      "old": "sh_hazard 180",
+      "flags": [
+        "sh_hazard"
+      ],
+      "next": "sh_hit_crisis 360"
+    }
+  ],
+  "timing": "Synthetic notification pairs, first timer only. Uninterrupted observer, no removal by other effects. No exposure or diplomatic inference.",
+  "scope": "Static 4.6.2 type names; distinct source assumed. No spawn, actual attack or DLC test. is_pirate approximated by pirate=yes in country type. A dash means no extra special response.",
+  "admission": 1616,
+  "anonymousSignals": 202,
+  "knownSignals": 202,
+  "groups": {
+    "- / -": [
+      "abandoned_hatchery",
+      "adversary",
+      "ambient",
+      "amoeba_faction",
+      "asteroid_faction",
+      "behemoth_hatchling",
+      "caravaneer_fleet",
+      "caravaneer_home",
+      "champions_forge_contestant",
+      "clutch_of_whelps",
+      "crystal_faction",
+      "cybrex_empire",
+      "debt_collectors",
+      "default",
+      "dragon_dummy",
+      "drone_faction",
+      "dummy_miners",
+      "enclave",
+      "enclave_mercenary",
+      "enigmatic_cache",
+      "exiled",
+      "faction",
+      "feral_prethoryn",
+      "feral_prethoryn_infighting",
+      "formless",
+      "formless_event_aberrant_country",
+      "gdf",
+      "global_event",
+      "grave_guardian",
+      "gray",
+      "jaunting_traveler_dummy",
+      "lured_fauna_faction",
+      "mechanocalibrator",
+      "mindwarden_enclave",
+      "mirrored_country",
+      "neutral_faction",
+      "nice_faction",
+      "no_contact_neutral_faction",
+      "nomad",
+      "origin_dragon",
+      "paragon_event_country",
+      "portal_holder",
+      "primal_mind",
+      "primitive",
+      "ratlings",
+      "rebel",
+      "sentinels",
+      "shroud",
+      "shroud_spirits",
+      "slavers_dummy",
+      "synth_queen_convoys",
+      "synth_queen_outposts",
+      "the_reckoning",
+      "tiyanki_garrison",
+      "vluur",
+      "voidspawn_boss",
+      "voidworms_treasure_hunters",
+      "vol"
+    ],
+    "sh_fire_crisis 120 / sh_hit_crisis 360": [
+      "ai_empire",
+      "awakened_marauders",
+      "awakened_synth_queen",
+      "extradimensional",
+      "extradimensional_2",
+      "extradimensional_3",
+      "gray_goo",
+      "swarm",
+      "synth_queen",
+      "synth_queen_storm",
+      "voidworms_crisis"
+    ],
+    "sh_hazard_contact 60 / sh_hazard 180": [
+      "amoeba",
+      "amoeba_borderless",
+      "amoeba_garrison",
+      "cloud",
+      "crystal",
+      "cutholoids",
+      "drone",
+      "frenzied_voidworms",
+      "guardian",
+      "guardian_dragon",
+      "guardian_dreadnought",
+      "guardian_elderly_tiyanki",
+      "guardian_fortress",
+      "guardian_hatchling",
+      "guardian_hiver",
+      "guardian_horror",
+      "guardian_opus_sentinel",
+      "guardian_scavenger_bot",
+      "guardian_sphere",
+      "guardian_stellarite",
+      "guardian_toxic_god",
+      "guardian_wraith",
+      "ldragon_country",
+      "tiyanki",
+      "voidworms"
+    ],
+    "sh_fire_raid 60 / sh_hit_raid 180": [
+      "awakened_fallen_empire",
+      "dormant_marauders",
+      "fallen_empire",
+      "gate_builders",
+      "marauder_raiders",
+      "pirate",
+      "ruined_marauders"
+    ]
+  }
+}

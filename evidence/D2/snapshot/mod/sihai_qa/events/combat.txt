@@ -1,0 +1,1106 @@
+namespace = shlab
+# Disposable QA only. Spawn real hostile fleets beside ordinary AI home fleets.
+# No calls to Sihai events, no manual attack or loss messages, no L-cluster story.
+country_event = {
+ id = shlab.1 is_triggered_only = yes hide_window = yes
+ trigger = { is_ai = no is_multiplayer = no is_country_type = default }
+ immediate = { country_event = { id = shlab.2 days = 8 } country_event = { id = shlab.70 days = 206 } }
+}
+country_event = {
+ id = shlab.2 is_triggered_only = yes hide_window = yes
+ immediate = {
+  if = { limit = { is_difficulty = 2 } log = "SHLAB D2 difficulty 2" }
+  if = { limit = { is_difficulty = 4 } log = "SHLAB D2 difficulty 4" }
+  if = { limit = { host_has_dlc = "Distant Stars Story Pack" } log = "SHLAB DLC Distant Stars" }
+  if = { limit = { host_has_dlc = "Apocalypse" } log = "SHLAB DLC Apocalypse" }
+  
+  random_country = {
+   limit = { is_gestalt = no is_homicidal = no country_uses_bio_ships = no NOT = { has_policy_flag = economic_policy_military }  sh_active = yes is_subject = no is_nomadic = no NOT = { has_country_flag = qa_taken } exists = capital_scope any_controlled_fleet = { is_ship_class = shipclass_military exists = solar_system exists = solar_system.star is_in_combat = no is_owned_by = prev } }
+   set_country_flag = qa_taken
+   set_timed_country_flag = { flag = qa_early days = 620 }
+   country_event = { id = shlab.65 days = 216 }
+   country_event = { id = shlab.67 days = 3550 }
+   set_variable = { which = qa_id value = 1 }
+   set_country_flag = qa_short
+   
+   add_modifier = { modifier = qa_room days = 180 }
+   set_variable = { which = qa_high value = 1500 }
+   set_resource = { resource = energy value = qa_high }
+   set_resource = { resource = minerals value = qa_high }
+   set_resource = { resource = consumer_goods value = qa_high }
+   set_variable = { which = qa_goal value = 210 }
+   set_resource = { resource = alloys value = qa_goal }
+   set_country_flag = qa_probe
+   set_country_flag = qa_twice
+   
+   country_event = { id = shlab.10 }
+  }
+  random_country = {
+   limit = { is_gestalt = no is_homicidal = no country_uses_bio_ships = no NOT = { has_policy_flag = economic_policy_military }  sh_active = yes is_subject = no is_nomadic = no NOT = { has_country_flag = qa_taken } exists = capital_scope any_controlled_fleet = { is_ship_class = shipclass_military exists = solar_system exists = solar_system.star is_in_combat = no is_owned_by = prev } }
+   set_country_flag = qa_taken
+   set_timed_country_flag = { flag = qa_early days = 620 }
+   country_event = { id = shlab.65 days = 216 }
+   country_event = { id = shlab.67 days = 3550 }
+   set_variable = { which = qa_id value = 2 }
+   
+   
+   add_modifier = { modifier = qa_room days = 180 }
+   set_variable = { which = qa_high value = 1500 }
+   set_resource = { resource = energy value = qa_high }
+   set_resource = { resource = minerals value = qa_high }
+   set_resource = { resource = consumer_goods value = qa_high }
+   set_variable = { which = qa_goal value = 210 }
+   set_resource = { resource = alloys value = qa_goal }
+   set_country_flag = qa_probe
+   set_country_flag = qa_twice
+   
+   country_event = { id = shlab.11 }
+  }
+  random_country = {
+   limit = { is_gestalt = no is_homicidal = no country_uses_bio_ships = no NOT = { has_policy_flag = economic_policy_military }  sh_active = yes is_subject = no is_nomadic = no NOT = { has_country_flag = qa_taken } exists = capital_scope any_controlled_fleet = { is_ship_class = shipclass_military exists = solar_system exists = solar_system.star is_in_combat = no is_owned_by = prev } }
+   set_country_flag = qa_taken
+   set_timed_country_flag = { flag = qa_early days = 620 }
+   country_event = { id = shlab.65 days = 216 }
+   country_event = { id = shlab.67 days = 3550 }
+   set_variable = { which = qa_id value = 3 }
+   set_country_flag = qa_short
+   
+   add_modifier = { modifier = qa_room days = 180 }
+   set_variable = { which = qa_high value = 1500 }
+   set_resource = { resource = energy value = qa_high }
+   set_resource = { resource = minerals value = qa_high }
+   set_resource = { resource = consumer_goods value = qa_high }
+   set_variable = { which = qa_goal value = 210 }
+   set_resource = { resource = alloys value = qa_goal }
+   set_country_flag = qa_probe
+   set_country_flag = qa_twice
+   
+   country_event = { id = shlab.12 }
+  }
+  random_country = {
+   limit = { is_gestalt = no is_homicidal = no country_uses_bio_ships = no NOT = { has_policy_flag = economic_policy_military }  sh_active = yes is_subject = no is_nomadic = no NOT = { has_country_flag = qa_taken } exists = capital_scope any_controlled_fleet = { is_ship_class = shipclass_military exists = solar_system exists = solar_system.star is_in_combat = no is_owned_by = prev } }
+   set_country_flag = qa_taken
+   set_timed_country_flag = { flag = qa_early days = 620 }
+   country_event = { id = shlab.65 days = 216 }
+   country_event = { id = shlab.67 days = 3550 }
+   set_variable = { which = qa_id value = 4 }
+   
+   add_modifier = { modifier = qa_room days = 180 }
+   set_variable = { which = qa_high value = 1500 }
+   set_resource = { resource = energy value = qa_high }
+   set_resource = { resource = minerals value = qa_high }
+   set_resource = { resource = consumer_goods value = qa_high }
+   set_variable = { which = qa_goal value = 210 }
+   set_resource = { resource = alloys value = qa_goal }
+   set_country_flag = qa_probe
+   set_country_flag = qa_twice
+   
+   country_event = { id = shlab.13 }
+  }
+
+ }
+}
+country_event = {
+ id = shlab.10 is_triggered_only = yes hide_window = yes
+ trigger = { sh_active = yes }
+ immediate = {
+  log = "SHLAB D2 1 assigned gray_goo"
+  create_country = {
+   name = "NAME_Gray_Goo" type = gray_goo name_list = HUM1
+   effect = {
+    save_event_target_as = qa_intruder
+    set_country_flag = qa_foe
+    set_variable = { which = qa_id value = root.qa_id }
+    country_event = { id = shlab.60 days = 122 }
+    country_event = { id = shlab.61 days = 174 }
+   }
+  }
+  establish_communications_no_message = event_target:qa_intruder
+  
+  if = { limit = { has_communications = event_target:qa_intruder } log = "SHLAB D2 1 linked" }
+  if = { limit = { event_target:qa_intruder = { is_hostile = root } } log = "SHLAB D2 1 hostile" }
+  random_controlled_fleet = {
+   limit = { is_ship_class = shipclass_military exists = solar_system exists = solar_system.star is_in_combat = no is_owned_by = root }
+   set_fleet_flag = qa_home
+   save_event_target_as = qa_home
+  }
+  if = {
+   limit = { exists = event_target:qa_home }
+   create_fleet = {
+    name = "NAME_Tempest_Fleet"
+    effect = {
+     set_owner = event_target:qa_intruder
+     create_graygoo_ships_1 = yes
+     set_fleet_flag = qa_visitor
+     set_fleet_stance = aggressive
+     set_aggro_range_measure_from = self
+     set_aggro_range = 150
+     set_location = { target = event_target:qa_home.solar_system.star distance = 30 angle = 0 }
+    }
+   }
+   log = "SHLAB D2 1 deployed"
+   country_event = { id = shlab.40 days = 1 scopes = { from = event_target:qa_intruder } }
+   country_event = { id = shlab.41 days = 9 scopes = { from = event_target:qa_intruder } }
+   country_event = { id = shlab.42 days = 28 scopes = { from = event_target:qa_intruder } }
+   country_event = { id = shlab.43 days = 44 scopes = { from = event_target:qa_intruder } }
+   country_event = { id = shlab.44 days = 51 scopes = { from = event_target:qa_intruder } }
+   country_event = { id = shlab.45 days = 72 scopes = { from = event_target:qa_intruder } }
+   country_event = { id = shlab.46 days = 102 scopes = { from = event_target:qa_intruder } }
+   country_event = { id = shlab.47 days = 116 scopes = { from = event_target:qa_intruder } }
+   country_event = { id = shlab.48 days = 155 scopes = { from = event_target:qa_intruder } }
+  }
+ }
+}
+
+country_event = {
+ id = shlab.11 is_triggered_only = yes hide_window = yes
+ trigger = { sh_active = yes }
+ immediate = {
+  log = "SHLAB D2 2 assigned gray_goo"
+  create_country = {
+   name = "NAME_Gray_Goo" type = gray_goo name_list = HUM1
+   effect = {
+    save_event_target_as = qa_intruder
+    set_country_flag = qa_foe
+    set_variable = { which = qa_id value = root.qa_id }
+    country_event = { id = shlab.60 days = 122 }
+    country_event = { id = shlab.61 days = 174 }
+   }
+  }
+  establish_communications_no_message = event_target:qa_intruder
+  
+  if = { limit = { has_communications = event_target:qa_intruder } log = "SHLAB D2 2 linked" }
+  if = { limit = { event_target:qa_intruder = { is_hostile = root } } log = "SHLAB D2 2 hostile" }
+  random_controlled_fleet = {
+   limit = { is_ship_class = shipclass_military exists = solar_system exists = solar_system.star is_in_combat = no is_owned_by = root }
+   set_fleet_flag = qa_home
+   save_event_target_as = qa_home
+  }
+  if = {
+   limit = { exists = event_target:qa_home }
+   create_fleet = {
+    name = "NAME_Tempest_Fleet"
+    effect = {
+     set_owner = event_target:qa_intruder
+     create_graygoo_ships_1 = yes
+     set_fleet_flag = qa_visitor
+     set_fleet_stance = aggressive
+     set_aggro_range_measure_from = self
+     set_aggro_range = 150
+     set_location = { target = event_target:qa_home.solar_system.star distance = 30 angle = 0 }
+    }
+   }
+   log = "SHLAB D2 2 deployed"
+   country_event = { id = shlab.40 days = 1 scopes = { from = event_target:qa_intruder } }
+   country_event = { id = shlab.41 days = 9 scopes = { from = event_target:qa_intruder } }
+   country_event = { id = shlab.42 days = 28 scopes = { from = event_target:qa_intruder } }
+   country_event = { id = shlab.43 days = 44 scopes = { from = event_target:qa_intruder } }
+   country_event = { id = shlab.44 days = 51 scopes = { from = event_target:qa_intruder } }
+   country_event = { id = shlab.45 days = 72 scopes = { from = event_target:qa_intruder } }
+   country_event = { id = shlab.46 days = 102 scopes = { from = event_target:qa_intruder } }
+   country_event = { id = shlab.47 days = 116 scopes = { from = event_target:qa_intruder } }
+   country_event = { id = shlab.48 days = 155 scopes = { from = event_target:qa_intruder } }
+  }
+ }
+}
+
+country_event = {
+ id = shlab.12 is_triggered_only = yes hide_window = yes
+ trigger = { sh_active = yes }
+ immediate = {
+  log = "SHLAB D2 3 assigned gray_goo"
+  create_country = {
+   name = "NAME_Gray_Goo" type = gray_goo name_list = HUM1
+   effect = {
+    save_event_target_as = qa_intruder
+    set_country_flag = qa_foe
+    set_variable = { which = qa_id value = root.qa_id }
+    country_event = { id = shlab.60 days = 122 }
+    country_event = { id = shlab.61 days = 174 }
+   }
+  }
+  establish_communications_no_message = event_target:qa_intruder
+  
+  if = { limit = { has_communications = event_target:qa_intruder } log = "SHLAB D2 3 linked" }
+  if = { limit = { event_target:qa_intruder = { is_hostile = root } } log = "SHLAB D2 3 hostile" }
+  random_controlled_fleet = {
+   limit = { is_ship_class = shipclass_military exists = solar_system exists = solar_system.star is_in_combat = no is_owned_by = root }
+   set_fleet_flag = qa_home
+   save_event_target_as = qa_home
+  }
+  if = {
+   limit = { exists = event_target:qa_home }
+   create_fleet = {
+    name = "NAME_Tempest_Fleet"
+    effect = {
+     set_owner = event_target:qa_intruder
+     create_graygoo_ships_1 = yes
+     set_fleet_flag = qa_visitor
+     set_fleet_stance = aggressive
+     set_aggro_range_measure_from = self
+     set_aggro_range = 150
+     set_location = { target = event_target:qa_home.solar_system.star distance = 30 angle = 0 }
+    }
+   }
+   log = "SHLAB D2 3 deployed"
+   country_event = { id = shlab.40 days = 1 scopes = { from = event_target:qa_intruder } }
+   country_event = { id = shlab.41 days = 9 scopes = { from = event_target:qa_intruder } }
+   country_event = { id = shlab.42 days = 28 scopes = { from = event_target:qa_intruder } }
+   country_event = { id = shlab.43 days = 44 scopes = { from = event_target:qa_intruder } }
+   country_event = { id = shlab.44 days = 51 scopes = { from = event_target:qa_intruder } }
+   country_event = { id = shlab.45 days = 72 scopes = { from = event_target:qa_intruder } }
+   country_event = { id = shlab.46 days = 102 scopes = { from = event_target:qa_intruder } }
+   country_event = { id = shlab.47 days = 116 scopes = { from = event_target:qa_intruder } }
+   country_event = { id = shlab.48 days = 155 scopes = { from = event_target:qa_intruder } }
+  }
+ }
+}
+
+country_event = {
+ id = shlab.13 is_triggered_only = yes hide_window = yes
+ trigger = { sh_active = yes }
+ immediate = {
+  log = "SHLAB D2 4 assigned gray_goo"
+  create_country = {
+   name = "NAME_Gray_Goo" type = gray_goo name_list = HUM1
+   effect = {
+    save_event_target_as = qa_intruder
+    set_country_flag = qa_foe
+    set_variable = { which = qa_id value = root.qa_id }
+    country_event = { id = shlab.60 days = 122 }
+    country_event = { id = shlab.61 days = 174 }
+   }
+  }
+  establish_communications_no_message = event_target:qa_intruder
+  
+  if = { limit = { has_communications = event_target:qa_intruder } log = "SHLAB D2 4 linked" }
+  if = { limit = { event_target:qa_intruder = { is_hostile = root } } log = "SHLAB D2 4 hostile" }
+  random_controlled_fleet = {
+   limit = { is_ship_class = shipclass_military exists = solar_system exists = solar_system.star is_in_combat = no is_owned_by = root }
+   set_fleet_flag = qa_home
+   save_event_target_as = qa_home
+  }
+  if = {
+   limit = { exists = event_target:qa_home }
+   create_fleet = {
+    name = "NAME_Tempest_Fleet"
+    effect = {
+     set_owner = event_target:qa_intruder
+     create_graygoo_ships_1 = yes
+     set_fleet_flag = qa_visitor
+     set_fleet_stance = aggressive
+     set_aggro_range_measure_from = self
+     set_aggro_range = 150
+     set_location = { target = event_target:qa_home.solar_system.star distance = 30 angle = 0 }
+    }
+   }
+   log = "SHLAB D2 4 deployed"
+   country_event = { id = shlab.40 days = 1 scopes = { from = event_target:qa_intruder } }
+   country_event = { id = shlab.41 days = 9 scopes = { from = event_target:qa_intruder } }
+   country_event = { id = shlab.42 days = 28 scopes = { from = event_target:qa_intruder } }
+   country_event = { id = shlab.43 days = 44 scopes = { from = event_target:qa_intruder } }
+   country_event = { id = shlab.44 days = 51 scopes = { from = event_target:qa_intruder } }
+   country_event = { id = shlab.45 days = 72 scopes = { from = event_target:qa_intruder } }
+   country_event = { id = shlab.46 days = 102 scopes = { from = event_target:qa_intruder } }
+   country_event = { id = shlab.47 days = 116 scopes = { from = event_target:qa_intruder } }
+   country_event = { id = shlab.48 days = 155 scopes = { from = event_target:qa_intruder } }
+  }
+ }
+}
+
+country_event = {
+ id = shlab.40 is_triggered_only = yes hide_window = yes
+ trigger = { sh_active = yes exists = from }
+ immediate = {
+  log = "SHLAB D2 [Root.qa_id] day 1"
+  if = { limit = { has_country_flag = sh_screen } log = "SHLAB D2 [Root.qa_id] watch" }
+  if = { limit = { has_country_flag = sh_assess } log = "SHLAB D2 [Root.qa_id] review" }
+  if = { limit = { has_country_flag = sh_repeat } log = "SHLAB D2 [Root.qa_id] consider" }
+  if = { limit = { has_country_flag = sh_conversion } log = "SHLAB D2 [Root.qa_id] shift" }
+  if = { limit = { has_policy_flag = economic_policy_military } log = "SHLAB D2 [Root.qa_id] military" }
+  if = { limit = { can_change_policy = economic_policy } log = "SHLAB D2 [Root.qa_id] unlocked" }
+  if = { limit = { is_gestalt = no }
+   export_resource_stockpile_to_variable = { resource = consumer_goods variable = qa_cg }
+   export_resource_stockpile_to_variable = { resource = alloys variable = qa_al }
+   log = "SHLAB D2 [Root.qa_id] alloy [Root.qa_al] cg [Root.qa_cg]"
+  }
+  if = { limit = { sh_industry_room = yes } log = "SHLAB D2 [Root.qa_id] margin" }
+  if = { limit = { sh_present = yes } log = "SHLAB D2 [Root.qa_id] persistent" }
+  if = { limit = { sh_war_test = yes } log = "SHLAB D2 [Root.qa_id] test" }
+  if = { limit = { from = { any_controlled_fleet = { sh_inside = yes } } } log = "SHLAB D2 [Root.qa_id] local force" }
+  if = { limit = { from = { is_hostile = root } } log = "SHLAB D2 [Root.qa_id] hostile now" }
+  if = { limit = { is_gestalt = yes } log = "SHLAB D2 [Root.qa_id] gestalt" }
+  if = { limit = { country_uses_bio_ships = yes } log = "SHLAB D2 [Root.qa_id] bio" }
+  if = { limit = { has_communications = from } log = "SHLAB D2 [Root.qa_id] known" }
+  if = { limit = { from = { any_controlled_fleet = { has_fleet_flag = qa_visitor is_within_borders_of = root is_in_sensor_range_of_country = root } } } log = "SHLAB D2 [Root.qa_id] inside visible" }
+  if = { limit = { any_controlled_fleet = { has_fleet_flag = qa_home is_in_combat = yes } } log = "SHLAB D2 [Root.qa_id] engaged" }
+  if = { limit = { any_controlled_fleet = { has_fleet_flag = qa_home } } log = "SHLAB D2 [Root.qa_id] still controlled" }
+  if = { limit = { sh_special_danger = yes } log = "SHLAB D2 [Root.qa_id] recognized" }
+  if = { limit = { has_country_flag = sh_hit_unknown } log = "SHLAB D2 [Root.qa_id] anonymous damage" }
+  if = { limit = { has_country_flag = sh_alert_unknown } log = "SHLAB D2 [Root.qa_id] anonymous fire" }
+  if = { limit = { sh_security_window = yes } log = "SHLAB D2 [Root.qa_id] metal ready" }
+  if = { limit = { sh_bio_window = yes } log = "SHLAB D2 [Root.qa_id] organic ready" }
+  if = { limit = { has_country_flag = sh_hit_crisis } log = "SHLAB D2 [Root.qa_id] crisis loss" }
+  if = { limit = { has_country_flag = sh_hit_raid } log = "SHLAB D2 [Root.qa_id] raid loss" }
+  if = { limit = { has_country_flag = sh_fire_crisis } log = "SHLAB D2 [Root.qa_id] crisis fire" }
+  if = { limit = { has_country_flag = sh_fire_raid } log = "SHLAB D2 [Root.qa_id] raid fire" }
+ }
+}
+country_event = {
+ id = shlab.41 is_triggered_only = yes hide_window = yes
+ trigger = { sh_active = yes exists = from }
+ immediate = {
+  log = "SHLAB D2 [Root.qa_id] day 9"
+  if = { limit = { has_country_flag = sh_screen } log = "SHLAB D2 [Root.qa_id] watch" }
+  if = { limit = { has_country_flag = sh_assess } log = "SHLAB D2 [Root.qa_id] review" }
+  if = { limit = { has_country_flag = sh_repeat } log = "SHLAB D2 [Root.qa_id] consider" }
+  if = { limit = { has_country_flag = sh_conversion } log = "SHLAB D2 [Root.qa_id] shift" }
+  if = { limit = { has_policy_flag = economic_policy_military } log = "SHLAB D2 [Root.qa_id] military" }
+  if = { limit = { can_change_policy = economic_policy } log = "SHLAB D2 [Root.qa_id] unlocked" }
+  if = { limit = { is_gestalt = no }
+   export_resource_stockpile_to_variable = { resource = consumer_goods variable = qa_cg }
+   export_resource_stockpile_to_variable = { resource = alloys variable = qa_al }
+   log = "SHLAB D2 [Root.qa_id] alloy [Root.qa_al] cg [Root.qa_cg]"
+  }
+  if = { limit = { sh_industry_room = yes } log = "SHLAB D2 [Root.qa_id] margin" }
+  if = { limit = { sh_present = yes } log = "SHLAB D2 [Root.qa_id] persistent" }
+  if = { limit = { sh_war_test = yes } log = "SHLAB D2 [Root.qa_id] test" }
+  if = { limit = { from = { any_controlled_fleet = { sh_inside = yes } } } log = "SHLAB D2 [Root.qa_id] local force" }
+  if = { limit = { from = { is_hostile = root } } log = "SHLAB D2 [Root.qa_id] hostile now" }
+  if = { limit = { is_gestalt = yes } log = "SHLAB D2 [Root.qa_id] gestalt" }
+  if = { limit = { country_uses_bio_ships = yes } log = "SHLAB D2 [Root.qa_id] bio" }
+  if = { limit = { has_communications = from } log = "SHLAB D2 [Root.qa_id] known" }
+  if = { limit = { from = { any_controlled_fleet = { has_fleet_flag = qa_visitor is_within_borders_of = root is_in_sensor_range_of_country = root } } } log = "SHLAB D2 [Root.qa_id] inside visible" }
+  if = { limit = { any_controlled_fleet = { has_fleet_flag = qa_home is_in_combat = yes } } log = "SHLAB D2 [Root.qa_id] engaged" }
+  if = { limit = { any_controlled_fleet = { has_fleet_flag = qa_home } } log = "SHLAB D2 [Root.qa_id] still controlled" }
+  if = { limit = { sh_special_danger = yes } log = "SHLAB D2 [Root.qa_id] recognized" }
+  if = { limit = { has_country_flag = sh_hit_unknown } log = "SHLAB D2 [Root.qa_id] anonymous damage" }
+  if = { limit = { has_country_flag = sh_alert_unknown } log = "SHLAB D2 [Root.qa_id] anonymous fire" }
+  if = { limit = { sh_security_window = yes } log = "SHLAB D2 [Root.qa_id] metal ready" }
+  if = { limit = { sh_bio_window = yes } log = "SHLAB D2 [Root.qa_id] organic ready" }
+  if = { limit = { has_country_flag = sh_hit_crisis } log = "SHLAB D2 [Root.qa_id] crisis loss" }
+  if = { limit = { has_country_flag = sh_hit_raid } log = "SHLAB D2 [Root.qa_id] raid loss" }
+  if = { limit = { has_country_flag = sh_fire_crisis } log = "SHLAB D2 [Root.qa_id] crisis fire" }
+  if = { limit = { has_country_flag = sh_fire_raid } log = "SHLAB D2 [Root.qa_id] raid fire" }
+ }
+}
+country_event = {
+ id = shlab.42 is_triggered_only = yes hide_window = yes
+ trigger = { sh_active = yes exists = from }
+ immediate = {
+  log = "SHLAB D2 [Root.qa_id] day 28"
+  if = { limit = { has_country_flag = sh_screen } log = "SHLAB D2 [Root.qa_id] watch" }
+  if = { limit = { has_country_flag = sh_assess } log = "SHLAB D2 [Root.qa_id] review" }
+  if = { limit = { has_country_flag = sh_repeat } log = "SHLAB D2 [Root.qa_id] consider" }
+  if = { limit = { has_country_flag = sh_conversion } log = "SHLAB D2 [Root.qa_id] shift" }
+  if = { limit = { has_policy_flag = economic_policy_military } log = "SHLAB D2 [Root.qa_id] military" }
+  if = { limit = { can_change_policy = economic_policy } log = "SHLAB D2 [Root.qa_id] unlocked" }
+  if = { limit = { is_gestalt = no }
+   export_resource_stockpile_to_variable = { resource = consumer_goods variable = qa_cg }
+   export_resource_stockpile_to_variable = { resource = alloys variable = qa_al }
+   log = "SHLAB D2 [Root.qa_id] alloy [Root.qa_al] cg [Root.qa_cg]"
+  }
+  if = { limit = { sh_industry_room = yes } log = "SHLAB D2 [Root.qa_id] margin" }
+  if = { limit = { sh_present = yes } log = "SHLAB D2 [Root.qa_id] persistent" }
+  if = { limit = { sh_war_test = yes } log = "SHLAB D2 [Root.qa_id] test" }
+  if = { limit = { from = { any_controlled_fleet = { sh_inside = yes } } } log = "SHLAB D2 [Root.qa_id] local force" }
+  if = { limit = { from = { is_hostile = root } } log = "SHLAB D2 [Root.qa_id] hostile now" }
+  if = { limit = { is_gestalt = yes } log = "SHLAB D2 [Root.qa_id] gestalt" }
+  if = { limit = { country_uses_bio_ships = yes } log = "SHLAB D2 [Root.qa_id] bio" }
+  if = { limit = { has_communications = from } log = "SHLAB D2 [Root.qa_id] known" }
+  if = { limit = { from = { any_controlled_fleet = { has_fleet_flag = qa_visitor is_within_borders_of = root is_in_sensor_range_of_country = root } } } log = "SHLAB D2 [Root.qa_id] inside visible" }
+  if = { limit = { any_controlled_fleet = { has_fleet_flag = qa_home is_in_combat = yes } } log = "SHLAB D2 [Root.qa_id] engaged" }
+  if = { limit = { any_controlled_fleet = { has_fleet_flag = qa_home } } log = "SHLAB D2 [Root.qa_id] still controlled" }
+  if = { limit = { sh_special_danger = yes } log = "SHLAB D2 [Root.qa_id] recognized" }
+  if = { limit = { has_country_flag = sh_hit_unknown } log = "SHLAB D2 [Root.qa_id] anonymous damage" }
+  if = { limit = { has_country_flag = sh_alert_unknown } log = "SHLAB D2 [Root.qa_id] anonymous fire" }
+  if = { limit = { sh_security_window = yes } log = "SHLAB D2 [Root.qa_id] metal ready" }
+  if = { limit = { sh_bio_window = yes } log = "SHLAB D2 [Root.qa_id] organic ready" }
+  if = { limit = { has_country_flag = sh_hit_crisis } log = "SHLAB D2 [Root.qa_id] crisis loss" }
+  if = { limit = { has_country_flag = sh_hit_raid } log = "SHLAB D2 [Root.qa_id] raid loss" }
+  if = { limit = { has_country_flag = sh_fire_crisis } log = "SHLAB D2 [Root.qa_id] crisis fire" }
+  if = { limit = { has_country_flag = sh_fire_raid } log = "SHLAB D2 [Root.qa_id] raid fire" }
+ }
+}
+country_event = {
+ id = shlab.43 is_triggered_only = yes hide_window = yes
+ trigger = { sh_active = yes exists = from }
+ immediate = {
+  log = "SHLAB D2 [Root.qa_id] day 44"
+  if = { limit = { has_country_flag = sh_screen } log = "SHLAB D2 [Root.qa_id] watch" }
+  if = { limit = { has_country_flag = sh_assess } log = "SHLAB D2 [Root.qa_id] review" }
+  if = { limit = { has_country_flag = sh_repeat } log = "SHLAB D2 [Root.qa_id] consider" }
+  if = { limit = { has_country_flag = sh_conversion } log = "SHLAB D2 [Root.qa_id] shift" }
+  if = { limit = { has_policy_flag = economic_policy_military } log = "SHLAB D2 [Root.qa_id] military" }
+  if = { limit = { can_change_policy = economic_policy } log = "SHLAB D2 [Root.qa_id] unlocked" }
+  if = { limit = { is_gestalt = no }
+   export_resource_stockpile_to_variable = { resource = consumer_goods variable = qa_cg }
+   export_resource_stockpile_to_variable = { resource = alloys variable = qa_al }
+   log = "SHLAB D2 [Root.qa_id] alloy [Root.qa_al] cg [Root.qa_cg]"
+  }
+  if = { limit = { sh_industry_room = yes } log = "SHLAB D2 [Root.qa_id] margin" }
+  if = { limit = { sh_present = yes } log = "SHLAB D2 [Root.qa_id] persistent" }
+  if = { limit = { sh_war_test = yes } log = "SHLAB D2 [Root.qa_id] test" }
+  if = { limit = { from = { any_controlled_fleet = { sh_inside = yes } } } log = "SHLAB D2 [Root.qa_id] local force" }
+  if = { limit = { from = { is_hostile = root } } log = "SHLAB D2 [Root.qa_id] hostile now" }
+  if = { limit = { is_gestalt = yes } log = "SHLAB D2 [Root.qa_id] gestalt" }
+  if = { limit = { country_uses_bio_ships = yes } log = "SHLAB D2 [Root.qa_id] bio" }
+  if = { limit = { has_communications = from } log = "SHLAB D2 [Root.qa_id] known" }
+  if = { limit = { from = { any_controlled_fleet = { has_fleet_flag = qa_visitor is_within_borders_of = root is_in_sensor_range_of_country = root } } } log = "SHLAB D2 [Root.qa_id] inside visible" }
+  if = { limit = { any_controlled_fleet = { has_fleet_flag = qa_home is_in_combat = yes } } log = "SHLAB D2 [Root.qa_id] engaged" }
+  if = { limit = { any_controlled_fleet = { has_fleet_flag = qa_home } } log = "SHLAB D2 [Root.qa_id] still controlled" }
+  if = { limit = { sh_special_danger = yes } log = "SHLAB D2 [Root.qa_id] recognized" }
+  if = { limit = { has_country_flag = sh_hit_unknown } log = "SHLAB D2 [Root.qa_id] anonymous damage" }
+  if = { limit = { has_country_flag = sh_alert_unknown } log = "SHLAB D2 [Root.qa_id] anonymous fire" }
+  if = { limit = { sh_security_window = yes } log = "SHLAB D2 [Root.qa_id] metal ready" }
+  if = { limit = { sh_bio_window = yes } log = "SHLAB D2 [Root.qa_id] organic ready" }
+  if = { limit = { has_country_flag = sh_hit_crisis } log = "SHLAB D2 [Root.qa_id] crisis loss" }
+  if = { limit = { has_country_flag = sh_hit_raid } log = "SHLAB D2 [Root.qa_id] raid loss" }
+  if = { limit = { has_country_flag = sh_fire_crisis } log = "SHLAB D2 [Root.qa_id] crisis fire" }
+  if = { limit = { has_country_flag = sh_fire_raid } log = "SHLAB D2 [Root.qa_id] raid fire" }
+ }
+}
+country_event = {
+ id = shlab.44 is_triggered_only = yes hide_window = yes
+ trigger = { sh_active = yes exists = from }
+ immediate = {
+  log = "SHLAB D2 [Root.qa_id] day 51"
+  if = { limit = { has_country_flag = sh_screen } log = "SHLAB D2 [Root.qa_id] watch" }
+  if = { limit = { has_country_flag = sh_assess } log = "SHLAB D2 [Root.qa_id] review" }
+  if = { limit = { has_country_flag = sh_repeat } log = "SHLAB D2 [Root.qa_id] consider" }
+  if = { limit = { has_country_flag = sh_conversion } log = "SHLAB D2 [Root.qa_id] shift" }
+  if = { limit = { has_policy_flag = economic_policy_military } log = "SHLAB D2 [Root.qa_id] military" }
+  if = { limit = { can_change_policy = economic_policy } log = "SHLAB D2 [Root.qa_id] unlocked" }
+  if = { limit = { is_gestalt = no }
+   export_resource_stockpile_to_variable = { resource = consumer_goods variable = qa_cg }
+   export_resource_stockpile_to_variable = { resource = alloys variable = qa_al }
+   log = "SHLAB D2 [Root.qa_id] alloy [Root.qa_al] cg [Root.qa_cg]"
+  }
+  if = { limit = { sh_industry_room = yes } log = "SHLAB D2 [Root.qa_id] margin" }
+  if = { limit = { sh_present = yes } log = "SHLAB D2 [Root.qa_id] persistent" }
+  if = { limit = { sh_war_test = yes } log = "SHLAB D2 [Root.qa_id] test" }
+  if = { limit = { from = { any_controlled_fleet = { sh_inside = yes } } } log = "SHLAB D2 [Root.qa_id] local force" }
+  if = { limit = { from = { is_hostile = root } } log = "SHLAB D2 [Root.qa_id] hostile now" }
+  if = { limit = { is_gestalt = yes } log = "SHLAB D2 [Root.qa_id] gestalt" }
+  if = { limit = { country_uses_bio_ships = yes } log = "SHLAB D2 [Root.qa_id] bio" }
+  if = { limit = { has_communications = from } log = "SHLAB D2 [Root.qa_id] known" }
+  if = { limit = { from = { any_controlled_fleet = { has_fleet_flag = qa_visitor is_within_borders_of = root is_in_sensor_range_of_country = root } } } log = "SHLAB D2 [Root.qa_id] inside visible" }
+  if = { limit = { any_controlled_fleet = { has_fleet_flag = qa_home is_in_combat = yes } } log = "SHLAB D2 [Root.qa_id] engaged" }
+  if = { limit = { any_controlled_fleet = { has_fleet_flag = qa_home } } log = "SHLAB D2 [Root.qa_id] still controlled" }
+  if = { limit = { sh_special_danger = yes } log = "SHLAB D2 [Root.qa_id] recognized" }
+  if = { limit = { has_country_flag = sh_hit_unknown } log = "SHLAB D2 [Root.qa_id] anonymous damage" }
+  if = { limit = { has_country_flag = sh_alert_unknown } log = "SHLAB D2 [Root.qa_id] anonymous fire" }
+  if = { limit = { sh_security_window = yes } log = "SHLAB D2 [Root.qa_id] metal ready" }
+  if = { limit = { sh_bio_window = yes } log = "SHLAB D2 [Root.qa_id] organic ready" }
+  if = { limit = { has_country_flag = sh_hit_crisis } log = "SHLAB D2 [Root.qa_id] crisis loss" }
+  if = { limit = { has_country_flag = sh_hit_raid } log = "SHLAB D2 [Root.qa_id] raid loss" }
+  if = { limit = { has_country_flag = sh_fire_crisis } log = "SHLAB D2 [Root.qa_id] crisis fire" }
+  if = { limit = { has_country_flag = sh_fire_raid } log = "SHLAB D2 [Root.qa_id] raid fire" }
+ }
+}
+country_event = {
+ id = shlab.45 is_triggered_only = yes hide_window = yes
+ trigger = { sh_active = yes exists = from }
+ immediate = {
+  log = "SHLAB D2 [Root.qa_id] day 72"
+  if = { limit = { has_country_flag = sh_screen } log = "SHLAB D2 [Root.qa_id] watch" }
+  if = { limit = { has_country_flag = sh_assess } log = "SHLAB D2 [Root.qa_id] review" }
+  if = { limit = { has_country_flag = sh_repeat } log = "SHLAB D2 [Root.qa_id] consider" }
+  if = { limit = { has_country_flag = sh_conversion } log = "SHLAB D2 [Root.qa_id] shift" }
+  if = { limit = { has_policy_flag = economic_policy_military } log = "SHLAB D2 [Root.qa_id] military" }
+  if = { limit = { can_change_policy = economic_policy } log = "SHLAB D2 [Root.qa_id] unlocked" }
+  if = { limit = { is_gestalt = no }
+   export_resource_stockpile_to_variable = { resource = consumer_goods variable = qa_cg }
+   export_resource_stockpile_to_variable = { resource = alloys variable = qa_al }
+   log = "SHLAB D2 [Root.qa_id] alloy [Root.qa_al] cg [Root.qa_cg]"
+  }
+  if = { limit = { sh_industry_room = yes } log = "SHLAB D2 [Root.qa_id] margin" }
+  if = { limit = { sh_present = yes } log = "SHLAB D2 [Root.qa_id] persistent" }
+  if = { limit = { sh_war_test = yes } log = "SHLAB D2 [Root.qa_id] test" }
+  if = { limit = { from = { any_controlled_fleet = { sh_inside = yes } } } log = "SHLAB D2 [Root.qa_id] local force" }
+  if = { limit = { from = { is_hostile = root } } log = "SHLAB D2 [Root.qa_id] hostile now" }
+  if = { limit = { is_gestalt = yes } log = "SHLAB D2 [Root.qa_id] gestalt" }
+  if = { limit = { country_uses_bio_ships = yes } log = "SHLAB D2 [Root.qa_id] bio" }
+  if = { limit = { has_communications = from } log = "SHLAB D2 [Root.qa_id] known" }
+  if = { limit = { from = { any_controlled_fleet = { has_fleet_flag = qa_visitor is_within_borders_of = root is_in_sensor_range_of_country = root } } } log = "SHLAB D2 [Root.qa_id] inside visible" }
+  if = { limit = { any_controlled_fleet = { has_fleet_flag = qa_home is_in_combat = yes } } log = "SHLAB D2 [Root.qa_id] engaged" }
+  if = { limit = { any_controlled_fleet = { has_fleet_flag = qa_home } } log = "SHLAB D2 [Root.qa_id] still controlled" }
+  if = { limit = { sh_special_danger = yes } log = "SHLAB D2 [Root.qa_id] recognized" }
+  if = { limit = { has_country_flag = sh_hit_unknown } log = "SHLAB D2 [Root.qa_id] anonymous damage" }
+  if = { limit = { has_country_flag = sh_alert_unknown } log = "SHLAB D2 [Root.qa_id] anonymous fire" }
+  if = { limit = { sh_security_window = yes } log = "SHLAB D2 [Root.qa_id] metal ready" }
+  if = { limit = { sh_bio_window = yes } log = "SHLAB D2 [Root.qa_id] organic ready" }
+  if = { limit = { has_country_flag = sh_hit_crisis } log = "SHLAB D2 [Root.qa_id] crisis loss" }
+  if = { limit = { has_country_flag = sh_hit_raid } log = "SHLAB D2 [Root.qa_id] raid loss" }
+  if = { limit = { has_country_flag = sh_fire_crisis } log = "SHLAB D2 [Root.qa_id] crisis fire" }
+  if = { limit = { has_country_flag = sh_fire_raid } log = "SHLAB D2 [Root.qa_id] raid fire" }
+ }
+}
+country_event = {
+ id = shlab.46 is_triggered_only = yes hide_window = yes
+ trigger = { sh_active = yes exists = from }
+ immediate = {
+  log = "SHLAB D2 [Root.qa_id] day 102"
+  if = { limit = { has_country_flag = sh_screen } log = "SHLAB D2 [Root.qa_id] watch" }
+  if = { limit = { has_country_flag = sh_assess } log = "SHLAB D2 [Root.qa_id] review" }
+  if = { limit = { has_country_flag = sh_repeat } log = "SHLAB D2 [Root.qa_id] consider" }
+  if = { limit = { has_country_flag = sh_conversion } log = "SHLAB D2 [Root.qa_id] shift" }
+  if = { limit = { has_policy_flag = economic_policy_military } log = "SHLAB D2 [Root.qa_id] military" }
+  if = { limit = { can_change_policy = economic_policy } log = "SHLAB D2 [Root.qa_id] unlocked" }
+  if = { limit = { is_gestalt = no }
+   export_resource_stockpile_to_variable = { resource = consumer_goods variable = qa_cg }
+   export_resource_stockpile_to_variable = { resource = alloys variable = qa_al }
+   log = "SHLAB D2 [Root.qa_id] alloy [Root.qa_al] cg [Root.qa_cg]"
+  }
+  if = { limit = { sh_industry_room = yes } log = "SHLAB D2 [Root.qa_id] margin" }
+  if = { limit = { sh_present = yes } log = "SHLAB D2 [Root.qa_id] persistent" }
+  if = { limit = { sh_war_test = yes } log = "SHLAB D2 [Root.qa_id] test" }
+  if = { limit = { from = { any_controlled_fleet = { sh_inside = yes } } } log = "SHLAB D2 [Root.qa_id] local force" }
+  if = { limit = { from = { is_hostile = root } } log = "SHLAB D2 [Root.qa_id] hostile now" }
+  if = { limit = { is_gestalt = yes } log = "SHLAB D2 [Root.qa_id] gestalt" }
+  if = { limit = { country_uses_bio_ships = yes } log = "SHLAB D2 [Root.qa_id] bio" }
+  if = { limit = { has_communications = from } log = "SHLAB D2 [Root.qa_id] known" }
+  if = { limit = { from = { any_controlled_fleet = { has_fleet_flag = qa_visitor is_within_borders_of = root is_in_sensor_range_of_country = root } } } log = "SHLAB D2 [Root.qa_id] inside visible" }
+  if = { limit = { any_controlled_fleet = { has_fleet_flag = qa_home is_in_combat = yes } } log = "SHLAB D2 [Root.qa_id] engaged" }
+  if = { limit = { any_controlled_fleet = { has_fleet_flag = qa_home } } log = "SHLAB D2 [Root.qa_id] still controlled" }
+  if = { limit = { sh_special_danger = yes } log = "SHLAB D2 [Root.qa_id] recognized" }
+  if = { limit = { has_country_flag = sh_hit_unknown } log = "SHLAB D2 [Root.qa_id] anonymous damage" }
+  if = { limit = { has_country_flag = sh_alert_unknown } log = "SHLAB D2 [Root.qa_id] anonymous fire" }
+  if = { limit = { sh_security_window = yes } log = "SHLAB D2 [Root.qa_id] metal ready" }
+  if = { limit = { sh_bio_window = yes } log = "SHLAB D2 [Root.qa_id] organic ready" }
+  if = { limit = { has_country_flag = sh_hit_crisis } log = "SHLAB D2 [Root.qa_id] crisis loss" }
+  if = { limit = { has_country_flag = sh_hit_raid } log = "SHLAB D2 [Root.qa_id] raid loss" }
+  if = { limit = { has_country_flag = sh_fire_crisis } log = "SHLAB D2 [Root.qa_id] crisis fire" }
+  if = { limit = { has_country_flag = sh_fire_raid } log = "SHLAB D2 [Root.qa_id] raid fire" }
+ }
+}
+country_event = {
+ id = shlab.47 is_triggered_only = yes hide_window = yes
+ trigger = { sh_active = yes exists = from }
+ immediate = {
+  log = "SHLAB D2 [Root.qa_id] day 116"
+  if = { limit = { has_country_flag = sh_screen } log = "SHLAB D2 [Root.qa_id] watch" }
+  if = { limit = { has_country_flag = sh_assess } log = "SHLAB D2 [Root.qa_id] review" }
+  if = { limit = { has_country_flag = sh_repeat } log = "SHLAB D2 [Root.qa_id] consider" }
+  if = { limit = { has_country_flag = sh_conversion } log = "SHLAB D2 [Root.qa_id] shift" }
+  if = { limit = { has_policy_flag = economic_policy_military } log = "SHLAB D2 [Root.qa_id] military" }
+  if = { limit = { can_change_policy = economic_policy } log = "SHLAB D2 [Root.qa_id] unlocked" }
+  if = { limit = { is_gestalt = no }
+   export_resource_stockpile_to_variable = { resource = consumer_goods variable = qa_cg }
+   export_resource_stockpile_to_variable = { resource = alloys variable = qa_al }
+   log = "SHLAB D2 [Root.qa_id] alloy [Root.qa_al] cg [Root.qa_cg]"
+  }
+  if = { limit = { sh_industry_room = yes } log = "SHLAB D2 [Root.qa_id] margin" }
+  if = { limit = { sh_present = yes } log = "SHLAB D2 [Root.qa_id] persistent" }
+  if = { limit = { sh_war_test = yes } log = "SHLAB D2 [Root.qa_id] test" }
+  if = { limit = { from = { any_controlled_fleet = { sh_inside = yes } } } log = "SHLAB D2 [Root.qa_id] local force" }
+  if = { limit = { from = { is_hostile = root } } log = "SHLAB D2 [Root.qa_id] hostile now" }
+  if = { limit = { is_gestalt = yes } log = "SHLAB D2 [Root.qa_id] gestalt" }
+  if = { limit = { country_uses_bio_ships = yes } log = "SHLAB D2 [Root.qa_id] bio" }
+  if = { limit = { has_communications = from } log = "SHLAB D2 [Root.qa_id] known" }
+  if = { limit = { from = { any_controlled_fleet = { has_fleet_flag = qa_visitor is_within_borders_of = root is_in_sensor_range_of_country = root } } } log = "SHLAB D2 [Root.qa_id] inside visible" }
+  if = { limit = { any_controlled_fleet = { has_fleet_flag = qa_home is_in_combat = yes } } log = "SHLAB D2 [Root.qa_id] engaged" }
+  if = { limit = { any_controlled_fleet = { has_fleet_flag = qa_home } } log = "SHLAB D2 [Root.qa_id] still controlled" }
+  if = { limit = { sh_special_danger = yes } log = "SHLAB D2 [Root.qa_id] recognized" }
+  if = { limit = { has_country_flag = sh_hit_unknown } log = "SHLAB D2 [Root.qa_id] anonymous damage" }
+  if = { limit = { has_country_flag = sh_alert_unknown } log = "SHLAB D2 [Root.qa_id] anonymous fire" }
+  if = { limit = { sh_security_window = yes } log = "SHLAB D2 [Root.qa_id] metal ready" }
+  if = { limit = { sh_bio_window = yes } log = "SHLAB D2 [Root.qa_id] organic ready" }
+  if = { limit = { has_country_flag = sh_hit_crisis } log = "SHLAB D2 [Root.qa_id] crisis loss" }
+  if = { limit = { has_country_flag = sh_hit_raid } log = "SHLAB D2 [Root.qa_id] raid loss" }
+  if = { limit = { has_country_flag = sh_fire_crisis } log = "SHLAB D2 [Root.qa_id] crisis fire" }
+  if = { limit = { has_country_flag = sh_fire_raid } log = "SHLAB D2 [Root.qa_id] raid fire" }
+ }
+}
+country_event = {
+ id = shlab.48 is_triggered_only = yes hide_window = yes
+ trigger = { sh_active = yes exists = from }
+ immediate = {
+  log = "SHLAB D2 [Root.qa_id] day 155"
+  if = { limit = { has_country_flag = sh_screen } log = "SHLAB D2 [Root.qa_id] watch" }
+  if = { limit = { has_country_flag = sh_assess } log = "SHLAB D2 [Root.qa_id] review" }
+  if = { limit = { has_country_flag = sh_repeat } log = "SHLAB D2 [Root.qa_id] consider" }
+  if = { limit = { has_country_flag = sh_conversion } log = "SHLAB D2 [Root.qa_id] shift" }
+  if = { limit = { has_policy_flag = economic_policy_military } log = "SHLAB D2 [Root.qa_id] military" }
+  if = { limit = { can_change_policy = economic_policy } log = "SHLAB D2 [Root.qa_id] unlocked" }
+  if = { limit = { is_gestalt = no }
+   export_resource_stockpile_to_variable = { resource = consumer_goods variable = qa_cg }
+   export_resource_stockpile_to_variable = { resource = alloys variable = qa_al }
+   log = "SHLAB D2 [Root.qa_id] alloy [Root.qa_al] cg [Root.qa_cg]"
+  }
+  if = { limit = { sh_industry_room = yes } log = "SHLAB D2 [Root.qa_id] margin" }
+  if = { limit = { sh_present = yes } log = "SHLAB D2 [Root.qa_id] persistent" }
+  if = { limit = { sh_war_test = yes } log = "SHLAB D2 [Root.qa_id] test" }
+  if = { limit = { from = { any_controlled_fleet = { sh_inside = yes } } } log = "SHLAB D2 [Root.qa_id] local force" }
+  if = { limit = { from = { is_hostile = root } } log = "SHLAB D2 [Root.qa_id] hostile now" }
+  if = { limit = { is_gestalt = yes } log = "SHLAB D2 [Root.qa_id] gestalt" }
+  if = { limit = { country_uses_bio_ships = yes } log = "SHLAB D2 [Root.qa_id] bio" }
+  if = { limit = { has_communications = from } log = "SHLAB D2 [Root.qa_id] known" }
+  if = { limit = { from = { any_controlled_fleet = { has_fleet_flag = qa_visitor is_within_borders_of = root is_in_sensor_range_of_country = root } } } log = "SHLAB D2 [Root.qa_id] inside visible" }
+  if = { limit = { any_controlled_fleet = { has_fleet_flag = qa_home is_in_combat = yes } } log = "SHLAB D2 [Root.qa_id] engaged" }
+  if = { limit = { any_controlled_fleet = { has_fleet_flag = qa_home } } log = "SHLAB D2 [Root.qa_id] still controlled" }
+  if = { limit = { sh_special_danger = yes } log = "SHLAB D2 [Root.qa_id] recognized" }
+  if = { limit = { has_country_flag = sh_hit_unknown } log = "SHLAB D2 [Root.qa_id] anonymous damage" }
+  if = { limit = { has_country_flag = sh_alert_unknown } log = "SHLAB D2 [Root.qa_id] anonymous fire" }
+  if = { limit = { sh_security_window = yes } log = "SHLAB D2 [Root.qa_id] metal ready" }
+  if = { limit = { sh_bio_window = yes } log = "SHLAB D2 [Root.qa_id] organic ready" }
+  if = { limit = { has_country_flag = sh_hit_crisis } log = "SHLAB D2 [Root.qa_id] crisis loss" }
+  if = { limit = { has_country_flag = sh_hit_raid } log = "SHLAB D2 [Root.qa_id] raid loss" }
+  if = { limit = { has_country_flag = sh_fire_crisis } log = "SHLAB D2 [Root.qa_id] crisis fire" }
+  if = { limit = { has_country_flag = sh_fire_raid } log = "SHLAB D2 [Root.qa_id] raid fire" }
+ }
+}
+country_event = {
+ id = shlab.3 is_triggered_only = yes hide_window = yes
+ trigger = { has_country_flag = qa_taken exists = from from = { has_fleet_flag = qa_visitor } }
+ immediate = {
+  log = "SHLAB D2 [Root.qa_id] native detected"
+  if = { limit = { from = { is_in_sensor_range_of_country = root is_within_borders_of = root } } log = "SHLAB D2 [Root.qa_id] visible at detection" }
+ }
+}
+country_event = {
+ id = shlab.4 is_triggered_only = yes hide_window = yes
+ trigger = { has_country_flag = qa_taken exists = from from = { OR = { is_country_type = gray_goo is_country_type = marauder_raiders } } }
+ immediate = { log = "SHLAB D2 [Root.qa_id] native attack" }
+}
+country_event = {
+ id = shlab.5 is_triggered_only = yes hide_window = yes
+ trigger = { has_country_flag = qa_taken exists = from from = { OR = { is_country_type = gray_goo is_country_type = marauder_raiders } } }
+ immediate = {
+  log = "SHLAB D2 [Root.qa_id] native destruction"
+  if = {
+   limit = { has_country_flag = qa_probe exists = fromfrom fromfrom = { is_ship_class = shipclass_military } }
+   remove_country_flag = qa_probe
+   country_event = { id = shlab.52 days = 43 scopes = { from = from } }
+   country_event = { id = shlab.54 days = 45 scopes = { from = from } }
+   country_event = { id = shlab.55 days = 105 scopes = { from = from } }
+   country_event = { id = shlab.56 days = 107 scopes = { from = from } }
+   country_event = { id = shlab.57 days = 146 scopes = { from = from } }
+   if = { limit = { has_country_flag = qa_twice } country_event = { id = shlab.52 days = 103 scopes = { from = from } } }
+  }
+  if = { limit = { exists = fromfrom fromfrom = { has_fleet_flag = qa_home } } log = "SHLAB D2 [Root.qa_id] home lost" }
+  if = { limit = { exists = fromfrom fromfrom = { is_ship_class = shipclass_military } } log = "SHLAB D2 [Root.qa_id] military lost" }
+  if = { limit = { exists = fromfromfrom fromfromfrom = { is_within_borders_of = root } } log = "SHLAB D2 [Root.qa_id] inside loss" }
+ }
+}
+fleet_event = {
+ id = shlab.6 is_triggered_only = yes hide_window = yes
+ trigger = { has_fleet_flag = qa_home exists = owner exists = from from = { has_fleet_flag = qa_visitor } }
+ immediate = { owner = { log = "SHLAB D2 [This.qa_id] native defender" } }
+}
+fleet_event = {
+ id = shlab.7 is_triggered_only = yes hide_window = yes
+ trigger = { has_fleet_flag = qa_home exists = owner exists = from from = { has_fleet_flag = qa_visitor } }
+ immediate = { owner = { log = "SHLAB D2 [This.qa_id] native attacker" } }
+}
+# Timed QA pressure, separate from the original attack. A new test outpost and
+# one ship belonging to the same attacker, not necessarily the same individual fleet.
+country_event = {
+ id = shlab.52 hide_window = yes is_triggered_only = yes
+ trigger = { sh_active = yes exists = from from = { has_country_flag = qa_foe is_country_type = gray_goo } }
+ immediate = {
+  set_variable = { which = qa_goal value = 210 }
+  set_resource = { resource = alloys value = qa_goal }
+  set_variable = { which = qa_high value = 1500 }
+  set_resource = { resource = energy value = qa_high }
+  set_resource = { resource = minerals value = qa_high }
+  set_resource = { resource = consumer_goods value = qa_high }
+  if = {
+   limit = { has_country_flag = qa_costly }
+   set_variable = { which = qa_low value = 150 }
+   set_resource = { resource = consumer_goods value = qa_low }
+  }
+  random_system = {
+   limit = { exists = star NOT = { exists = starbase } NOT = { exists = space_owner } NOT = { any_fleet_in_system = { always = yes } } }
+   save_event_target_as = qa_temp
+  }
+  if = {
+   limit = { exists = event_target:qa_temp }
+   set_visited = event_target:qa_temp
+   event_target:qa_temp = { create_starbase = { size = starbase_outpost owner = root } }
+   event_target:qa_temp.star = { save_event_target_as = qa_focus }
+   if = {
+    limit = { has_country_flag = qa_far has_country_flag = qa_recheck }
+    random_system = {
+     limit = {
+      exists = star
+      NOT = { exists = starbase }
+      NOT = { exists = space_owner }
+      NOT = { is_same_value = event_target:qa_temp }
+      NOT = { is_in_sensor_range_of_country = root }
+      NOT = { any_neighbor_system = { is_within_borders_of = root } }
+      NOT = { any_fleet_in_system = { always = yes } }
+     }
+     star = { save_event_target_as = qa_focus }
+     root = { log = "SHLAB D2 [Root.qa_id] fixture remote" }
+    }
+   }
+   set_country_flag = qa_recheck
+   create_fleet = {
+    name = "NAME_Tempest_Fleet"
+    effect = {
+     set_owner = from
+     create_ship = { name = "NAME_Tempest_Fleet" design = "NAME_Nanite_Interdictor" graphical_culture = "pirate_01" }
+     set_fleet_flag = qa_visitor
+     set_fleet_flag = qa_repeat_visitor
+     set_fleet_stance = passive
+     set_location = { target = event_target:qa_focus distance = 135 angle = 0 }
+    }
+    settings = { garrison = yes }
+   }
+   log = "SHLAB D2 [Root.qa_id] fixture new outpost"
+  }
+ }
+}
+country_event = {
+ id = shlab.54 is_triggered_only = yes hide_window = yes
+ trigger = { sh_active = yes exists = from }
+ immediate = {
+  log = "SHLAB D2 [Root.qa_id] lossday 45"
+  if = { limit = { is_pacifist = yes } log = "SHLAB D2 [Root.qa_id] peaceful" }
+  if = { limit = { is_democratic_authority = yes } log = "SHLAB D2 [Root.qa_id] democracy" }
+  if = { limit = { can_set_policy = { policy = economic_policy option = economic_policy_military } } log = "SHLAB D2 [Root.qa_id] legal" }
+  export_resource_income_to_variable = { resource = consumer_goods variable = qa_ncg }
+  export_resource_income_to_variable = { resource = alloys variable = qa_nal }
+  log = "SHLAB D2 [Root.qa_id] net alloy [Root.qa_nal] cg [Root.qa_ncg]"
+  if = { limit = { from = { any_controlled_fleet = { has_fleet_flag = qa_repeat_visitor NOT = { is_in_sensor_range_of_country = root } NOT = { is_within_borders_of = root } } } } log = "SHLAB D2 [Root.qa_id] remote unseen" }
+  if = { limit = { sh_free = yes } log = "SHLAB D2 [Root.qa_id] free" }
+  if = { limit = { has_country_flag = sh_commit_econ } log = "SHLAB D2 [Root.qa_id] committed" }
+  if = { limit = { NOT = { can_change_policy = economic_policy } } log = "SHLAB D2 [Root.qa_id] locked" }
+  if = { limit = { resource_income_to_expenditure_balance_ratio = { resource = consumer_goods value > 1.6 } } log = "SHLAB D2 [Root.qa_id] solvent" }
+  if = { limit = { has_country_flag = sh_screen } log = "SHLAB D2 [Root.qa_id] watch" }
+  if = { limit = { has_country_flag = sh_assess } log = "SHLAB D2 [Root.qa_id] review" }
+  if = { limit = { has_country_flag = sh_repeat } log = "SHLAB D2 [Root.qa_id] consider" }
+  if = { limit = { has_country_flag = sh_conversion } log = "SHLAB D2 [Root.qa_id] shift" }
+  if = { limit = { has_policy_flag = economic_policy_military } log = "SHLAB D2 [Root.qa_id] military" }
+  if = { limit = { can_change_policy = economic_policy } log = "SHLAB D2 [Root.qa_id] unlocked" }
+  if = { limit = { is_gestalt = no }
+   export_resource_stockpile_to_variable = { resource = consumer_goods variable = qa_cg }
+   export_resource_stockpile_to_variable = { resource = alloys variable = qa_al }
+   log = "SHLAB D2 [Root.qa_id] alloy [Root.qa_al] cg [Root.qa_cg]"
+  }
+  if = { limit = { sh_industry_room = yes } log = "SHLAB D2 [Root.qa_id] margin" }
+  if = { limit = { sh_present = yes } log = "SHLAB D2 [Root.qa_id] persistent" }
+  if = { limit = { sh_war_test = yes } log = "SHLAB D2 [Root.qa_id] test" }
+  if = { limit = { from = { any_controlled_fleet = { sh_inside = yes } } } log = "SHLAB D2 [Root.qa_id] local force" }
+  if = { limit = { from = { is_hostile = root } } log = "SHLAB D2 [Root.qa_id] hostile now" }
+  if = { limit = { is_gestalt = yes } log = "SHLAB D2 [Root.qa_id] gestalt" }
+  if = { limit = { country_uses_bio_ships = yes } log = "SHLAB D2 [Root.qa_id] bio" }
+  if = { limit = { has_communications = from } log = "SHLAB D2 [Root.qa_id] known" }
+  if = { limit = { from = { any_controlled_fleet = { has_fleet_flag = qa_visitor is_within_borders_of = root is_in_sensor_range_of_country = root } } } log = "SHLAB D2 [Root.qa_id] inside visible" }
+  if = { limit = { any_controlled_fleet = { has_fleet_flag = qa_home is_in_combat = yes } } log = "SHLAB D2 [Root.qa_id] engaged" }
+  if = { limit = { any_controlled_fleet = { has_fleet_flag = qa_home } } log = "SHLAB D2 [Root.qa_id] still controlled" }
+  if = { limit = { sh_special_danger = yes } log = "SHLAB D2 [Root.qa_id] recognized" }
+  if = { limit = { has_country_flag = sh_hit_unknown } log = "SHLAB D2 [Root.qa_id] anonymous damage" }
+  if = { limit = { has_country_flag = sh_alert_unknown } log = "SHLAB D2 [Root.qa_id] anonymous fire" }
+  if = { limit = { sh_security_window = yes } log = "SHLAB D2 [Root.qa_id] metal ready" }
+  if = { limit = { sh_bio_window = yes } log = "SHLAB D2 [Root.qa_id] organic ready" }
+  if = { limit = { has_country_flag = sh_hit_crisis } log = "SHLAB D2 [Root.qa_id] crisis loss" }
+  if = { limit = { has_country_flag = sh_hit_raid } log = "SHLAB D2 [Root.qa_id] raid loss" }
+  if = { limit = { has_country_flag = sh_fire_crisis } log = "SHLAB D2 [Root.qa_id] crisis fire" }
+  if = { limit = { has_country_flag = sh_fire_raid } log = "SHLAB D2 [Root.qa_id] raid fire" }
+ }
+}
+country_event = {
+ id = shlab.55 is_triggered_only = yes hide_window = yes
+ trigger = { sh_active = yes exists = from }
+ immediate = {
+  log = "SHLAB D2 [Root.qa_id] lossday 105"
+  if = { limit = { is_pacifist = yes } log = "SHLAB D2 [Root.qa_id] peaceful" }
+  if = { limit = { is_democratic_authority = yes } log = "SHLAB D2 [Root.qa_id] democracy" }
+  if = { limit = { can_set_policy = { policy = economic_policy option = economic_policy_military } } log = "SHLAB D2 [Root.qa_id] legal" }
+  export_resource_income_to_variable = { resource = consumer_goods variable = qa_ncg }
+  export_resource_income_to_variable = { resource = alloys variable = qa_nal }
+  log = "SHLAB D2 [Root.qa_id] net alloy [Root.qa_nal] cg [Root.qa_ncg]"
+  if = { limit = { from = { any_controlled_fleet = { has_fleet_flag = qa_repeat_visitor NOT = { is_in_sensor_range_of_country = root } NOT = { is_within_borders_of = root } } } } log = "SHLAB D2 [Root.qa_id] remote unseen" }
+  if = { limit = { sh_free = yes } log = "SHLAB D2 [Root.qa_id] free" }
+  if = { limit = { has_country_flag = sh_commit_econ } log = "SHLAB D2 [Root.qa_id] committed" }
+  if = { limit = { NOT = { can_change_policy = economic_policy } } log = "SHLAB D2 [Root.qa_id] locked" }
+  if = { limit = { resource_income_to_expenditure_balance_ratio = { resource = consumer_goods value > 1.6 } } log = "SHLAB D2 [Root.qa_id] solvent" }
+  if = { limit = { has_country_flag = sh_screen } log = "SHLAB D2 [Root.qa_id] watch" }
+  if = { limit = { has_country_flag = sh_assess } log = "SHLAB D2 [Root.qa_id] review" }
+  if = { limit = { has_country_flag = sh_repeat } log = "SHLAB D2 [Root.qa_id] consider" }
+  if = { limit = { has_country_flag = sh_conversion } log = "SHLAB D2 [Root.qa_id] shift" }
+  if = { limit = { has_policy_flag = economic_policy_military } log = "SHLAB D2 [Root.qa_id] military" }
+  if = { limit = { can_change_policy = economic_policy } log = "SHLAB D2 [Root.qa_id] unlocked" }
+  if = { limit = { is_gestalt = no }
+   export_resource_stockpile_to_variable = { resource = consumer_goods variable = qa_cg }
+   export_resource_stockpile_to_variable = { resource = alloys variable = qa_al }
+   log = "SHLAB D2 [Root.qa_id] alloy [Root.qa_al] cg [Root.qa_cg]"
+  }
+  if = { limit = { sh_industry_room = yes } log = "SHLAB D2 [Root.qa_id] margin" }
+  if = { limit = { sh_present = yes } log = "SHLAB D2 [Root.qa_id] persistent" }
+  if = { limit = { sh_war_test = yes } log = "SHLAB D2 [Root.qa_id] test" }
+  if = { limit = { from = { any_controlled_fleet = { sh_inside = yes } } } log = "SHLAB D2 [Root.qa_id] local force" }
+  if = { limit = { from = { is_hostile = root } } log = "SHLAB D2 [Root.qa_id] hostile now" }
+  if = { limit = { is_gestalt = yes } log = "SHLAB D2 [Root.qa_id] gestalt" }
+  if = { limit = { country_uses_bio_ships = yes } log = "SHLAB D2 [Root.qa_id] bio" }
+  if = { limit = { has_communications = from } log = "SHLAB D2 [Root.qa_id] known" }
+  if = { limit = { from = { any_controlled_fleet = { has_fleet_flag = qa_visitor is_within_borders_of = root is_in_sensor_range_of_country = root } } } log = "SHLAB D2 [Root.qa_id] inside visible" }
+  if = { limit = { any_controlled_fleet = { has_fleet_flag = qa_home is_in_combat = yes } } log = "SHLAB D2 [Root.qa_id] engaged" }
+  if = { limit = { any_controlled_fleet = { has_fleet_flag = qa_home } } log = "SHLAB D2 [Root.qa_id] still controlled" }
+  if = { limit = { sh_special_danger = yes } log = "SHLAB D2 [Root.qa_id] recognized" }
+  if = { limit = { has_country_flag = sh_hit_unknown } log = "SHLAB D2 [Root.qa_id] anonymous damage" }
+  if = { limit = { has_country_flag = sh_alert_unknown } log = "SHLAB D2 [Root.qa_id] anonymous fire" }
+  if = { limit = { sh_security_window = yes } log = "SHLAB D2 [Root.qa_id] metal ready" }
+  if = { limit = { sh_bio_window = yes } log = "SHLAB D2 [Root.qa_id] organic ready" }
+  if = { limit = { has_country_flag = sh_hit_crisis } log = "SHLAB D2 [Root.qa_id] crisis loss" }
+  if = { limit = { has_country_flag = sh_hit_raid } log = "SHLAB D2 [Root.qa_id] raid loss" }
+  if = { limit = { has_country_flag = sh_fire_crisis } log = "SHLAB D2 [Root.qa_id] crisis fire" }
+  if = { limit = { has_country_flag = sh_fire_raid } log = "SHLAB D2 [Root.qa_id] raid fire" }
+ }
+}
+country_event = {
+ id = shlab.56 is_triggered_only = yes hide_window = yes
+ trigger = { sh_active = yes exists = from }
+ immediate = {
+  log = "SHLAB D2 [Root.qa_id] lossday 107"
+  if = { limit = { is_pacifist = yes } log = "SHLAB D2 [Root.qa_id] peaceful" }
+  if = { limit = { is_democratic_authority = yes } log = "SHLAB D2 [Root.qa_id] democracy" }
+  if = { limit = { can_set_policy = { policy = economic_policy option = economic_policy_military } } log = "SHLAB D2 [Root.qa_id] legal" }
+  export_resource_income_to_variable = { resource = consumer_goods variable = qa_ncg }
+  export_resource_income_to_variable = { resource = alloys variable = qa_nal }
+  log = "SHLAB D2 [Root.qa_id] net alloy [Root.qa_nal] cg [Root.qa_ncg]"
+  if = { limit = { from = { any_controlled_fleet = { has_fleet_flag = qa_repeat_visitor NOT = { is_in_sensor_range_of_country = root } NOT = { is_within_borders_of = root } } } } log = "SHLAB D2 [Root.qa_id] remote unseen" }
+  if = { limit = { sh_free = yes } log = "SHLAB D2 [Root.qa_id] free" }
+  if = { limit = { has_country_flag = sh_commit_econ } log = "SHLAB D2 [Root.qa_id] committed" }
+  if = { limit = { NOT = { can_change_policy = economic_policy } } log = "SHLAB D2 [Root.qa_id] locked" }
+  if = { limit = { resource_income_to_expenditure_balance_ratio = { resource = consumer_goods value > 1.6 } } log = "SHLAB D2 [Root.qa_id] solvent" }
+  if = { limit = { has_country_flag = sh_screen } log = "SHLAB D2 [Root.qa_id] watch" }
+  if = { limit = { has_country_flag = sh_assess } log = "SHLAB D2 [Root.qa_id] review" }
+  if = { limit = { has_country_flag = sh_repeat } log = "SHLAB D2 [Root.qa_id] consider" }
+  if = { limit = { has_country_flag = sh_conversion } log = "SHLAB D2 [Root.qa_id] shift" }
+  if = { limit = { has_policy_flag = economic_policy_military } log = "SHLAB D2 [Root.qa_id] military" }
+  if = { limit = { can_change_policy = economic_policy } log = "SHLAB D2 [Root.qa_id] unlocked" }
+  if = { limit = { is_gestalt = no }
+   export_resource_stockpile_to_variable = { resource = consumer_goods variable = qa_cg }
+   export_resource_stockpile_to_variable = { resource = alloys variable = qa_al }
+   log = "SHLAB D2 [Root.qa_id] alloy [Root.qa_al] cg [Root.qa_cg]"
+  }
+  if = { limit = { sh_industry_room = yes } log = "SHLAB D2 [Root.qa_id] margin" }
+  if = { limit = { sh_present = yes } log = "SHLAB D2 [Root.qa_id] persistent" }
+  if = { limit = { sh_war_test = yes } log = "SHLAB D2 [Root.qa_id] test" }
+  if = { limit = { from = { any_controlled_fleet = { sh_inside = yes } } } log = "SHLAB D2 [Root.qa_id] local force" }
+  if = { limit = { from = { is_hostile = root } } log = "SHLAB D2 [Root.qa_id] hostile now" }
+  if = { limit = { is_gestalt = yes } log = "SHLAB D2 [Root.qa_id] gestalt" }
+  if = { limit = { country_uses_bio_ships = yes } log = "SHLAB D2 [Root.qa_id] bio" }
+  if = { limit = { has_communications = from } log = "SHLAB D2 [Root.qa_id] known" }
+  if = { limit = { from = { any_controlled_fleet = { has_fleet_flag = qa_visitor is_within_borders_of = root is_in_sensor_range_of_country = root } } } log = "SHLAB D2 [Root.qa_id] inside visible" }
+  if = { limit = { any_controlled_fleet = { has_fleet_flag = qa_home is_in_combat = yes } } log = "SHLAB D2 [Root.qa_id] engaged" }
+  if = { limit = { any_controlled_fleet = { has_fleet_flag = qa_home } } log = "SHLAB D2 [Root.qa_id] still controlled" }
+  if = { limit = { sh_special_danger = yes } log = "SHLAB D2 [Root.qa_id] recognized" }
+  if = { limit = { has_country_flag = sh_hit_unknown } log = "SHLAB D2 [Root.qa_id] anonymous damage" }
+  if = { limit = { has_country_flag = sh_alert_unknown } log = "SHLAB D2 [Root.qa_id] anonymous fire" }
+  if = { limit = { sh_security_window = yes } log = "SHLAB D2 [Root.qa_id] metal ready" }
+  if = { limit = { sh_bio_window = yes } log = "SHLAB D2 [Root.qa_id] organic ready" }
+  if = { limit = { has_country_flag = sh_hit_crisis } log = "SHLAB D2 [Root.qa_id] crisis loss" }
+  if = { limit = { has_country_flag = sh_hit_raid } log = "SHLAB D2 [Root.qa_id] raid loss" }
+  if = { limit = { has_country_flag = sh_fire_crisis } log = "SHLAB D2 [Root.qa_id] crisis fire" }
+  if = { limit = { has_country_flag = sh_fire_raid } log = "SHLAB D2 [Root.qa_id] raid fire" }
+ }
+}
+
+country_event = {
+ id = shlab.57 is_triggered_only = yes hide_window = yes
+ trigger = { sh_active = yes exists = from }
+ immediate = {
+  log = "SHLAB D2 [Root.qa_id] lossday 146"
+  if = { limit = { is_pacifist = yes } log = "SHLAB D2 [Root.qa_id] peaceful" }
+  if = { limit = { is_democratic_authority = yes } log = "SHLAB D2 [Root.qa_id] democracy" }
+  if = { limit = { can_set_policy = { policy = economic_policy option = economic_policy_military } } log = "SHLAB D2 [Root.qa_id] legal" }
+  export_resource_income_to_variable = { resource = consumer_goods variable = qa_ncg }
+  export_resource_income_to_variable = { resource = alloys variable = qa_nal }
+  log = "SHLAB D2 [Root.qa_id] net alloy [Root.qa_nal] cg [Root.qa_ncg]"
+  if = { limit = { from = { any_controlled_fleet = { has_fleet_flag = qa_repeat_visitor NOT = { is_in_sensor_range_of_country = root } NOT = { is_within_borders_of = root } } } } log = "SHLAB D2 [Root.qa_id] remote unseen" }
+  if = { limit = { sh_free = yes } log = "SHLAB D2 [Root.qa_id] free" }
+  if = { limit = { has_country_flag = sh_commit_econ } log = "SHLAB D2 [Root.qa_id] committed" }
+  if = { limit = { NOT = { can_change_policy = economic_policy } } log = "SHLAB D2 [Root.qa_id] locked" }
+  if = { limit = { resource_income_to_expenditure_balance_ratio = { resource = consumer_goods value > 1.6 } } log = "SHLAB D2 [Root.qa_id] solvent" }
+  if = { limit = { has_country_flag = sh_screen } log = "SHLAB D2 [Root.qa_id] watch" }
+  if = { limit = { has_country_flag = sh_assess } log = "SHLAB D2 [Root.qa_id] review" }
+  if = { limit = { has_country_flag = sh_repeat } log = "SHLAB D2 [Root.qa_id] consider" }
+  if = { limit = { has_country_flag = sh_conversion } log = "SHLAB D2 [Root.qa_id] shift" }
+  if = { limit = { has_policy_flag = economic_policy_military } log = "SHLAB D2 [Root.qa_id] military" }
+  if = { limit = { can_change_policy = economic_policy } log = "SHLAB D2 [Root.qa_id] unlocked" }
+  if = { limit = { is_gestalt = no }
+   export_resource_stockpile_to_variable = { resource = consumer_goods variable = qa_cg }
+   export_resource_stockpile_to_variable = { resource = alloys variable = qa_al }
+   log = "SHLAB D2 [Root.qa_id] alloy [Root.qa_al] cg [Root.qa_cg]"
+  }
+  if = { limit = { sh_industry_room = yes } log = "SHLAB D2 [Root.qa_id] margin" }
+  if = { limit = { sh_present = yes } log = "SHLAB D2 [Root.qa_id] persistent" }
+  if = { limit = { sh_war_test = yes } log = "SHLAB D2 [Root.qa_id] test" }
+  if = { limit = { from = { any_controlled_fleet = { sh_inside = yes } } } log = "SHLAB D2 [Root.qa_id] local force" }
+  if = { limit = { from = { is_hostile = root } } log = "SHLAB D2 [Root.qa_id] hostile now" }
+  if = { limit = { is_gestalt = yes } log = "SHLAB D2 [Root.qa_id] gestalt" }
+  if = { limit = { country_uses_bio_ships = yes } log = "SHLAB D2 [Root.qa_id] bio" }
+  if = { limit = { has_communications = from } log = "SHLAB D2 [Root.qa_id] known" }
+  if = { limit = { from = { any_controlled_fleet = { has_fleet_flag = qa_visitor is_within_borders_of = root is_in_sensor_range_of_country = root } } } log = "SHLAB D2 [Root.qa_id] inside visible" }
+  if = { limit = { any_controlled_fleet = { has_fleet_flag = qa_home is_in_combat = yes } } log = "SHLAB D2 [Root.qa_id] engaged" }
+  if = { limit = { any_controlled_fleet = { has_fleet_flag = qa_home } } log = "SHLAB D2 [Root.qa_id] still controlled" }
+  if = { limit = { sh_special_danger = yes } log = "SHLAB D2 [Root.qa_id] recognized" }
+  if = { limit = { has_country_flag = sh_hit_unknown } log = "SHLAB D2 [Root.qa_id] anonymous damage" }
+  if = { limit = { has_country_flag = sh_alert_unknown } log = "SHLAB D2 [Root.qa_id] anonymous fire" }
+  if = { limit = { sh_security_window = yes } log = "SHLAB D2 [Root.qa_id] metal ready" }
+  if = { limit = { sh_bio_window = yes } log = "SHLAB D2 [Root.qa_id] organic ready" }
+  if = { limit = { has_country_flag = sh_hit_crisis } log = "SHLAB D2 [Root.qa_id] crisis loss" }
+  if = { limit = { has_country_flag = sh_hit_raid } log = "SHLAB D2 [Root.qa_id] raid loss" }
+  if = { limit = { has_country_flag = sh_fire_crisis } log = "SHLAB D2 [Root.qa_id] crisis fire" }
+  if = { limit = { has_country_flag = sh_fire_raid } log = "SHLAB D2 [Root.qa_id] raid fire" }
+ }
+}
+
+country_event = {
+ id = shlab.58 hide_window = yes is_triggered_only = yes
+ trigger = { has_country_flag = qa_taken last_changed_policy = economic_policy }
+ immediate = {
+  log = "SHLAB D2 [Root.qa_id] native economic change"
+  if = { limit = { has_country_flag = sh_return_order } log = "SHLAB D2 [Root.qa_id] inside return order" }
+  if = { limit = { NOT = { has_policy_flag = economic_policy_military } } log = "SHLAB D2 [Root.qa_id] nonmilitary change" }
+  if = { limit = { has_policy_flag = economic_policy_military } log = "SHLAB D2 [Root.qa_id] native military change" }
+ }
+}
+
+# Independent test-world cleanup. The only deleted fleets have both an
+# experiment-only creator *and* a tagged controlled asset with the same owner.
+country_event = {
+ id = shlab.60 is_triggered_only = yes hide_window = yes
+ trigger = { has_country_flag = qa_foe is_country_type = gray_goo is_multiplayer = no }
+ immediate = {
+  log = "SHLAB D2 [Root.qa_id] first withdrawal"
+  every_controlled_fleet = {
+   limit = { is_owned_by = root has_fleet_flag = qa_visitor NOT = { has_fleet_flag = qa_repeat_visitor } }
+   log = "SHLAB D2 [Root.qa_id] first withdrawn"
+   delete_fleet = this
+  }
+ }
+}
+country_event = {
+ id = shlab.61 is_triggered_only = yes hide_window = yes
+ trigger = { has_country_flag = qa_foe is_country_type = gray_goo is_multiplayer = no }
+ immediate = {
+  log = "SHLAB D2 [Root.qa_id] end withdrawal"
+  every_controlled_fleet = {
+   limit = { is_owned_by = root has_fleet_flag = qa_visitor }
+   log = "SHLAB D2 [Root.qa_id] withdrawn"
+   delete_fleet = this
+  }
+  country_event = { id = shlab.68 days = 4 }
+ }
+}
+country_event = {
+ id = shlab.68 is_triggered_only = yes hide_window = yes
+ trigger = { has_country_flag = qa_foe is_country_type = gray_goo }
+ immediate = {
+  if = { limit = { any_controlled_fleet = { has_fleet_flag = qa_visitor } } log = "SHLAB D2 [Root.qa_id] remaining visitor" }
+  else = { log = "SHLAB D2 [Root.qa_id] zero visitors" }
+ }
+}
+country_event = {
+ id = shlab.62 is_triggered_only = yes hide_window = yes
+ trigger = {
+  has_country_flag = qa_taken
+  OR = { has_country_flag = qa_early has_country_flag = qa_late has_country_flag = sh_verify_calm has_country_flag = sh_verify_civilian is_ai = no }
+ }
+ immediate = {
+  export_resource_income_to_variable = { resource = consumer_goods variable = qa_ncg }
+  export_resource_income_to_variable = { resource = alloys variable = qa_nal }
+  export_resource_stockpile_to_variable = { resource = consumer_goods variable = qa_cg }
+  export_resource_stockpile_to_variable = { resource = alloys variable = qa_al }
+  log = "SHLAB D2 [Root.qa_id] pulse cg [Root.qa_cg] net [Root.qa_ncg] alloy [Root.qa_al] net [Root.qa_nal]"
+  if = { limit = { is_ai = no } log = "SHLAB D2 [Root.qa_id] player takeover" }
+  if = { limit = { sh_active = yes } log = "SHLAB D2 [Root.qa_id] registered" }
+  if = { limit = { has_country_flag = sh_conversion } log = "SHLAB D2 [Root.qa_id] conversion" }
+  if = { limit = { has_country_flag = sh_cg_cost } log = "SHLAB D2 [Root.qa_id] strain" }
+  if = { limit = { has_country_flag = sh_cg_up } log = "SHLAB D2 [Root.qa_id] up" }
+  if = { limit = { has_country_flag = sh_cg_down } log = "SHLAB D2 [Root.qa_id] down" }
+  if = { limit = { has_country_flag = sh_commit_econ } log = "SHLAB D2 [Root.qa_id] own lock" }
+  if = { limit = { has_country_flag = sh_verify_calm } log = "SHLAB D2 [Root.qa_id] first calm" }
+  if = { limit = { has_country_flag = sh_verify_civilian } log = "SHLAB D2 [Root.qa_id] first urgent" }
+  if = { limit = { has_policy_flag = economic_policy_military } log = "SHLAB D2 [Root.qa_id] military read" }
+  if = { limit = { can_change_policy = economic_policy } log = "SHLAB D2 [Root.qa_id] changeable" }
+  else = { log = "SHLAB D2 [Root.qa_id] cooldown" }
+  if = { limit = { sh_demobilize = yes } log = "SHLAB D2 [Root.qa_id] can return" }
+  if = { limit = { sh_return_ready = yes } log = "SHLAB D2 [Root.qa_id] reserve ok" }
+  if = { limit = { sh_free = no } log = "SHLAB D2 [Root.qa_id] preoccupied" }
+  if = { limit = { is_at_war = yes } log = "SHLAB D2 [Root.qa_id] at war" }
+  if = { limit = { is_subject = yes } log = "SHLAB D2 [Root.qa_id] subject" }
+  if = { limit = { OR = { sh_special_danger = yes has_country_flag = sh_defend has_country_flag = sh_edge_gap has_country_flag = sh_observing } } log = "SHLAB D2 [Root.qa_id] danger" }
+  log = "SHLAB D2 [Root.qa_id] end pulse"
+ }
+}
+country_event = {
+ id = shlab.63 is_triggered_only = yes hide_window = yes
+ trigger = { has_country_flag = qa_taken }
+ immediate = {
+  log = "SHLAB D2 [Root.qa_id] annual survival"
+  if = { limit = { is_ai = no } log = "SHLAB D2 [Root.qa_id] player takeover" }
+  if = { limit = { has_country_flag = sh_conversion } log = "SHLAB D2 [Root.qa_id] annual conversion" }
+  if = { limit = { has_policy_flag = economic_policy_military } log = "SHLAB D2 [Root.qa_id] annual military" }
+  if = { limit = { has_country_flag = sh_cg_cost } log = "SHLAB D2 [Root.qa_id] annual cost" }
+  if = { limit = { has_country_flag = sh_home } log = "SHLAB D2 [Root.qa_id] annual home" }
+ }
+}
+country_event = {
+ id = shlab.64 is_triggered_only = yes hide_window = yes
+ trigger = { OR = { has_country_flag = qa_taken has_country_flag = qa_foe } }
+ immediate = {
+  if = { limit = { has_country_flag = qa_foe } log = "SHLAB D2 [Root.qa_id] foe destroyed" }
+  else = { log = "SHLAB D2 [Root.qa_id] destroyed" }
+ }
+}
+country_event = {
+ id = shlab.65 is_triggered_only = yes hide_window = yes
+ trigger = { has_country_flag = qa_taken sh_active = yes has_country_flag = sh_conversion }
+ immediate = {
+  set_variable = { which = qa_target value = 490 }
+  set_resource = { resource = consumer_goods value = qa_target }
+  if = {
+   limit = { has_country_flag = qa_short }
+   add_modifier = { modifier = qa_drain days = 124 }
+   log = "SHLAB D2 [Root.qa_id] test drain"
+  }
+  else = { log = "SHLAB D2 [Root.qa_id] test normal" }
+  country_event = { id = shlab.66 days = 184 }
+ }
+}
+country_event = {
+ id = shlab.66 is_triggered_only = yes hide_window = yes
+ trigger = { has_country_flag = qa_taken sh_active = yes has_country_flag = sh_conversion }
+ immediate = {
+  set_variable = { which = qa_target value = 1680 }
+  set_resource = { resource = consumer_goods value = qa_target }
+  add_modifier = { modifier = qa_room days = 123 }
+  log = "SHLAB D2 [Root.qa_id] test relief"
+ }
+}
+country_event = {
+ id = shlab.67 is_triggered_only = yes hide_window = yes
+ trigger = { has_country_flag = qa_taken sh_active = yes }
+ immediate = {
+  set_timed_country_flag = { flag = qa_late days = 750 }
+  log = "SHLAB D2 [Root.qa_id] late followup"
+  if = {
+   limit = { has_country_flag = sh_conversion }
+   set_variable = { which = qa_target value = 2500 }
+   set_resource = { resource = alloys value = qa_target }
+   add_modifier = { modifier = qa_industry days = 660 }
+   log = "SHLAB D2 [Root.qa_id] test reserves"
+  }
+ }
+}
+country_event = {
+ id = shlab.69 is_triggered_only = yes hide_window = yes
+ trigger = { has_country_flag = qa_taken }
+ immediate = { log = "SHLAB D2 [Root.qa_id] type changed" }
+}
+country_event = {
+ id = shlab.70 is_triggered_only = yes hide_window = yes
+ trigger = { is_multiplayer = no is_ai = no is_country_type = default }
+ immediate = {
+  if = { limit = { any_country = { has_country_flag = qa_foe } } log = "SHLAB D2 observer foe retained" }
+  else = { log = "SHLAB D2 observer no foe" }
+  if = { limit = { any_country = { any_controlled_fleet = { has_fleet_flag = qa_visitor } } } log = "SHLAB D2 observer visitor remains" }
+  else = { log = "SHLAB D2 observer clear" }
+ }
+}

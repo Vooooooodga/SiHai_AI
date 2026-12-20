@@ -1,0 +1,7 @@
+# QA only. Force compressed startup thresholds for the two native time triggers.
+NGameplay = {
+    MID_GAME_START_MIN = 1
+    MID_GAME_START_DEFAULT = 1
+    END_GAME_START_MIN = 2
+    END_GAME_START_DEFAULT = 2
+}

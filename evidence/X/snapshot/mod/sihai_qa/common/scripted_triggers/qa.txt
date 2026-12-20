@@ -1,0 +1,11 @@
+qa_actor = {
+    sh_active = yes
+    is_subject = no
+    has_federation = no
+    is_at_war = no
+    is_nomadic = no
+    NOT = { has_country_flag = qa_taken }
+    exists = capital_scope.star
+    exists = capital_scope.solar_system
+    any_controlled_fleet = { is_ship_class = shipclass_military }
+}

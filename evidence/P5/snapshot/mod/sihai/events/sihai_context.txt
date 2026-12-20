@@ -1,0 +1,114 @@
+namespace = sihaiwater
+
+# One strategic review per year, not a monthly loop of all pairs. A route is a marginal budget,
+# not a build order. Legal action space is rechecked again inside the budget.
+country_event = {
+    id = sihaiwater.20
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_active = yes }
+    immediate = {
+        # Annual opportunity cost of leaving construction unfinished. Never force orders.
+        remove_country_flag = sh_site_queue
+        remove_country_flag = sh_home_queue
+        if = {
+            limit = { is_difficulty > 2 is_nomadic = no is_at_war = no }
+            if = {
+                limit = { OR = { sh_committed_build = yes any_owned_colony = { has_building_construction = yes } } }
+                set_timed_country_flag = { flag = sh_home_queue days = 10 }
+            }
+            if = {
+                limit = {
+                    any_owned_fleet = {
+                        is_ship_class = shipclass_constructor
+                        OR = { is_constructing = mining_station is_constructing = research_station }
+                    }
+                }
+                set_timed_country_flag = { flag = sh_site_queue days = 10 }
+            }
+        }
+        sh_clear_route = yes
+        remove_country_flag = sh_alarm
+        remove_country_flag = sh_many_fronts
+        if = {
+            limit = { sh_war_load = yes }
+            set_timed_country_flag = { flag = sh_many_fronts days = 365 }
+        }
+        if = {
+            limit = { sh_crisis_here = yes }
+            set_timed_country_flag = { flag = sh_alarm days = 365 }
+            sh_displace = yes
+        }
+        if = {
+            limit = { OR = { sh_special_danger = yes is_at_war = yes has_country_flag = sh_defend } }
+            set_timed_country_flag = { flag = sh_guard days = 375 }
+        }
+        else_if = {
+            limit = { OR = { sh_deficit = yes has_country_flag = sh_retry_local } }
+            set_timed_country_flag = { flag = sh_home days = 375 }
+        }
+        else = {
+            random_list = {
+                25 = {
+                    modifier = { factor = 0 sh_frontier = no }
+                    modifier = { factor = 2 sh_early = yes }
+                    modifier = { factor = 0.60 is_difficulty > 3 has_country_flag = sh_cg_cost has_country_flag = sh_conversion has_policy_flag = economic_policy_military }
+                    modifier = { factor = 1.2 has_country_flag = sh_knowledge }
+                    modifier = { factor = 0.7 has_country_flag = sh_border_risk }
+                    modifier = { factor = 0.65 has_country_flag = sh_raided_again }
+                    modifier = { factor = 0.65 sh_late = yes }
+                    modifier = { factor = 1.3 is_hive_empire = yes }
+                    modifier = { factor = 1.2 is_imperial_authority = yes }
+                    modifier = { factor = 1.25 is_materialist = yes }
+                    modifier = { factor = 1.2 is_difficulty > 0 has_country_flag = sh_frontier_fit }
+                    modifier = { factor = 1.12 is_difficulty > 4 has_country_flag = sh_frontier_again }
+                    modifier = { factor = 0.78 is_difficulty > 2 has_country_flag = sh_frontier_poor }
+                    modifier = { factor = 1.25 is_difficulty > 2 has_country_flag = sh_site_queue }
+                    modifier = { factor = 0.6 is_difficulty > 2 num_rivals > 1 }
+                    set_timed_country_flag = { flag = sh_scout days = 375 }
+                }
+                25 = {
+                    modifier = { factor = 0 is_nomadic = yes }
+                    modifier = { factor = 1.5 sh_late = yes }
+                    modifier = { factor = 1.3 is_machine_empire = yes }
+                    modifier = { factor = 1.4 has_country_flag = sh_supply_shift }
+                    modifier = { factor = 1.6 is_difficulty > 3 has_country_flag = sh_cg_cost has_country_flag = sh_conversion has_policy_flag = economic_policy_military }
+                    modifier = { factor = 1.2 has_country_flag = sh_hazard }
+                    modifier = { factor = 1.35 has_country_flag = sh_raided_again }
+                    modifier = { factor = 1.25 has_country_flag = sh_self_supply }
+                    modifier = { factor = 1.35 has_country_flag = sh_ward_load }
+                    modifier = { factor = 1.25 is_pacifist = yes }
+                    modifier = { factor = 1.3 is_spiritualist = yes }
+                    modifier = { factor = 1.15 is_democratic_authority = yes }
+                    modifier = { factor = 1.2 is_difficulty > 0 has_country_flag = sh_home_fit }
+                    modifier = { factor = 1.12 is_difficulty > 4 has_country_flag = sh_home_again }
+                    modifier = { factor = 0.78 is_difficulty > 2 has_country_flag = sh_home_poor }
+                    modifier = { factor = 1.25 is_difficulty > 2 has_country_flag = sh_home_queue }
+                    modifier = { factor = 1.5 has_valid_civic = civic_inwards_perfection }
+                    set_timed_country_flag = { flag = sh_home days = 375 }
+                }
+                20 = {
+                    modifier = { factor = 0 OR = { sh_speaker = no sh_interdependent = no } }
+                    modifier = { factor = 1.8 sh_middle = yes }
+                    modifier = { factor = 0.85 has_country_flag = sh_self_supply }
+                    modifier = { factor = 1.2 has_country_flag = sh_open_trade }
+                    modifier = { factor = 1.6 is_megacorp = yes }
+                    modifier = { factor = 1.2 is_oligarchic_authority = yes }
+                    modifier = { factor = 1.3 is_xenophile = yes }
+                    modifier = { factor = 0.65 is_xenophobe = yes }
+                    set_timed_country_flag = { flag = sh_bridge days = 375 }
+                }
+                15 = {
+                    modifier = { factor = 0 num_rivals < 1 NOT = { has_country_flag = sh_border_risk } }
+                    modifier = { factor = 1.25 is_dictatorial_authority = yes }
+                    modifier = { factor = 1.25 is_militarist = yes }
+                    modifier = { factor = 1.5 sh_late = yes }
+                    modifier = { factor = 0.65 sh_cover = yes }
+                    set_timed_country_flag = { flag = sh_guard days = 375 }
+                }
+                15 = { set_timed_country_flag = { flag = sh_hold days = 375 } }
+            }
+        }
+        sh_project_window = yes
+    }
+}

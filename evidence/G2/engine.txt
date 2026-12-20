@@ -1,0 +1,5 @@
+[04:43:51][eventmanager.cpp:303]: >=== NAMESPACE > 'shlab' is set to #10200000
+[04:43:51][eventmanager.cpp:303]: >=== NAMESPACE > 'sihaiwater' is set to #10400000
+Workshop missing-file messages (IDs omitted) = 26
+Other nonempty lines = 1
+[04:44:45][effect_utils.cpp:99]: Unable to add trait for [reason] rules_leader_cannot_get_normal_trait [at]  file: events/on_action_events_2.txt line: 2794

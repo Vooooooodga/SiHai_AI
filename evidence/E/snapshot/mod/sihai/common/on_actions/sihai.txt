@@ -1,0 +1,10 @@
+on_yearly_pulse_country = { events = { sihaiwater.20 sihaiwater.10 } }
+on_operation_finished = { events = { sihaiwater.12 } }
+on_operation_cancelled = { events = { sihaiwater.13 } }
+on_game_start_country = { events = { sihaiwater.1 } }
+on_commercial_pact_broken = { events = { sihaiwater.2 } }
+on_monthly_pulse_country = { events = { sihaiwater.6 sihaiwater.14 } }
+on_post_government_changed = { events = { sihaiwater.8 } }
+on_war_entered = { events = { sihaiwater.8 } }
+on_country_ethos_changed = { events = { sihaiwater.8 } }
+on_sign_commercial_pact = { events = { sihaiwater.9 } }

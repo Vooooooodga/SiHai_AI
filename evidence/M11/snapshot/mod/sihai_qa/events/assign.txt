@@ -1,0 +1,397 @@
+namespace = shlab
+# Only for a disposable new galaxy. Never point at a real playset.
+country_event = {
+    id = shlab.1
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { is_ai = no is_multiplayer = no is_country_type = default }
+    immediate = { country_event = { id = shlab.2 days = 4 } }
+}
+country_event = {
+    id = shlab.2
+    hide_window = yes
+    is_triggered_only = yes
+    immediate = {
+        if = { limit = { host_has_dlc = "Nemesis" } log = "SHLAB L DLC Nemesis" }
+        if = { limit = { is_difficulty = 4 } log = "SHLAB L difficulty 4" }
+        if = { limit = { is_difficulty = 6 } log = "SHLAB L difficulty 6" }
+        while = {
+            count = 3
+            random_country = {
+                limit = { sh_active = yes is_subject = no has_federation = no exists = capital_scope.solar_system NOT = { has_country_flag = qa_pair } }
+                set_country_flag = qa_pair
+                country_event = { id = shlab.3 }
+            }
+        }
+    }
+}
+country_event = {
+    id = shlab.3
+    hide_window = yes
+    is_triggered_only = yes
+    immediate = {
+        random_country = {
+            limit = { sh_active = yes is_subject = no has_federation = no exists = capital_scope.solar_system NOT = { has_country_flag = qa_pair } }
+            set_country_flag = qa_pair
+            save_event_target_as = qa_third
+        }
+        if = {
+            limit = { exists = event_target:qa_third }
+            # Synthetic shared border made from empty non-owned systems. No vanilla data edits.
+            capital_scope.solar_system = {
+                save_event_target_as = qa_core
+                random_neighbor_system = {
+                    limit = {
+                        NOT = { exists = starbase }
+                        NOT = { exists = space_owner }
+                        any_neighbor_system = {
+                            NOT = { exists = starbase }
+                            NOT = { exists = space_owner }
+                            NOT = { has_hyperlane_to = event_target:qa_core }
+                            NOT = { is_same_value = event_target:qa_core }
+                        }
+                    }
+                    save_event_target_as = qa_near
+                    random_neighbor_system = {
+                        limit = {
+                            NOT = { exists = starbase }
+                            NOT = { exists = space_owner }
+                            NOT = { has_hyperlane_to = event_target:qa_core }
+                            NOT = { is_same_value = event_target:qa_core }
+                        }
+                        save_event_target_as = qa_far
+                    }
+                }
+            }
+            if = {
+                limit = { exists = event_target:qa_near exists = event_target:qa_far
+                    event_target:qa_near = { NOT = { exists = starbase } has_hyperlane_to = event_target:qa_core }
+                    event_target:qa_far = { NOT = { exists = starbase } has_hyperlane_to = event_target:qa_near }
+                }
+                event_target:qa_near = { create_starbase = { size = starbase_outpost owner = root } }
+                event_target:qa_far = { create_starbase = { size = starbase_outpost owner = event_target:qa_third } }
+                log = "SHLAB L frontier placed"
+            }
+            else = { log = "SHLAB L frontier unavailable" }
+            set_visited = event_target:qa_third.capital_scope.solar_system
+            event_target:qa_third = { set_visited = root.capital_scope.solar_system }
+            establish_communications_no_message = event_target:qa_third
+            if = {
+                limit = { NOT = { any_country = { has_country_flag = qa_public } } }
+                set_country_flag = qa_public
+                set_variable = { which = qa_id value = 11 }
+                event_target:qa_third = { set_variable = { which = qa_id value = 12 }  }
+
+                log = "SHLAB L 1 pair"
+            }
+            else_if = {
+                limit = { NOT = { any_country = { has_country_flag = qa_next } } }
+                set_country_flag = qa_next
+                
+                set_variable = { which = qa_id value = 21 }
+                event_target:qa_third = { set_variable = { which = qa_id value = 22 } }
+                log = "SHLAB L pair B"
+            }
+            else = {
+                
+                set_variable = { which = qa_id value = 31 }
+                event_target:qa_third = { set_variable = { which = qa_id value = 32 } }
+                log = "SHLAB L pair C"
+            }
+            country_event = { id = shlab.4 days = 3 scopes = { from = event_target:qa_third } }
+        }
+        else = { log = "SHLAB L NO PARTNER" }
+    }
+}
+country_event = {
+    id = shlab.4
+    hide_window = yes
+    is_triggered_only = yes
+    immediate = {
+        log = "SHLAB L [Root.qa_id] pair [Root.GetRealName] / [From.GetRealName]"
+        set_country_flag = qa_target@from
+        set_closed_borders = { who = from status = yes }
+        from = { set_closed_borders = { who = root status = no } }
+        country_event = { id = shlab.5 days = 1 scopes = { from = from } }
+        country_event = { id = shlab.5 days = 12 scopes = { from = from } }
+        country_event = { id = shlab.5 days = 14 scopes = { from = from } }
+        country_event = { id = shlab.5 days = 28 scopes = { from = from } }
+        country_event = { id = shlab.5 days = 42 scopes = { from = from } }
+        country_event = { id = shlab.5 days = 48 scopes = { from = from } }
+        country_event = { id = shlab.5 days = 50 scopes = { from = from } }
+        country_event = { id = shlab.5 days = 51 scopes = { from = from } }
+        country_event = { id = shlab.5 days = 55 scopes = { from = from } }
+        country_event = { id = shlab.5 days = 62 scopes = { from = from } }
+        country_event = { id = shlab.5 days = 78 scopes = { from = from } }
+        country_event = { id = shlab.5 days = 80 scopes = { from = from } }
+        country_event = { id = shlab.5 days = 96 scopes = { from = from } }
+        country_event = { id = shlab.5 days = 125 scopes = { from = from } }
+        country_event = { id = shlab.5 days = 138 scopes = { from = from } }
+        country_event = { id = shlab.5 days = 140 scopes = { from = from } }
+        country_event = { id = shlab.5 days = 155 scopes = { from = from } }
+        country_event = { id = shlab.5 days = 171 scopes = { from = from } }
+
+        # no earlier message
+        if = { limit = { has_country_flag = qa_next } country_event = { id = shlab.20 days = 3 scopes = { from = from } } }
+    }
+}
+country_event = {
+    id = shlab.5
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { exists = from has_country_flag = qa_target@from }
+    immediate = {
+        log = "SHLAB L [Root.qa_id] begin"
+        if = { limit = { has_closed_borders = from } log = "SHLAB L [Root.qa_id] closes" }
+        if = { limit = { from = { has_closed_borders = root } } log = "SHLAB L [Root.qa_id] peer closes" }
+        if = { limit = { can_control_access_for = from } log = "SHLAB L [Root.qa_id] control" }
+        if = { limit = { from = { can_control_access_for = root } } log = "SHLAB L [Root.qa_id] peer control" }
+        if = { limit = { capital_scope.solar_system = { has_access_fleet = from } } log = "SHLAB L [Root.qa_id] entry" }
+        if = { limit = { from.capital_scope.solar_system = { has_access_fleet = root } } log = "SHLAB L [Root.qa_id] return" }
+        if = { limit = { is_neighbor_of = from } log = "SHLAB L [Root.qa_id] adjacent" }
+        if = { limit = { from = { sh_warning_link = yes } } log = "SHLAB L [Root.qa_id] warning link" }
+        if = { limit = { from = { sh_link = yes } } log = "SHLAB L [Root.qa_id] clean" }
+        if = { limit = { is_hostile = from } log = "SHLAB L [Root.qa_id] own hostile" }
+        if = { limit = { from = { is_hostile = root } } log = "SHLAB L [Root.qa_id] peer hostile" }
+        if = { limit = { opinion = { who = from value >= 0 } } log = "SHLAB L [Root.qa_id] opinion 0" }
+        if = { limit = { opinion = { who = from value < -50 } } log = "SHLAB L [Root.qa_id] opinion low" }
+        if = { limit = { opinion = { who = from value < -100 } } log = "SHLAB L [Root.qa_id] opinion bad" }
+        if = { limit = { sh_speaker = yes } log = "SHLAB L [Root.qa_id] speaker" }
+        if = { limit = { from = { sh_speaker = yes } } log = "SHLAB L [Root.qa_id] peer speaker" }
+        if = { limit = { sh_free = yes } log = "SHLAB L [Root.qa_id] can reach" }
+        if = { limit = { has_country_flag = sh_notice } log = "SHLAB L [Root.qa_id] alert" }
+        if = { limit = { has_country_flag = sh_first@from } log = "SHLAB L [Root.qa_id] addressed" }
+        if = { limit = { has_country_flag = sh_extra } log = "SHLAB L [Root.qa_id] confirmed" }
+        if = { limit = { from = { has_country_flag = sh_hit_crisis } } log = "SHLAB L [Root.qa_id] loss" }
+        if = { limit = { sh_special_danger = yes } log = "SHLAB L [Root.qa_id] own risk" }
+        if = { limit = { sh_deficit = yes } log = "SHLAB L [Root.qa_id] deficit" }
+        if = { limit = { has_country_flag = sh_hit_unknown } log = "SHLAB L [Root.qa_id] inflicted" }
+        if = { limit = { sh_active = yes } log = "SHLAB L [Root.qa_id] host AI" }
+        if = { limit = { from = { sh_active = yes } } log = "SHLAB L [Root.qa_id] peer AI" }
+        if = { limit = { sh_gate_link = yes } log = "SHLAB L [Root.qa_id] link" }
+        if = { limit = { sh_gate_actor = yes } log = "SHLAB L [Root.qa_id] legal" }
+        if = { limit = { from = { sh_gate_actor = yes } } log = "SHLAB L [Root.qa_id] peer legal" }
+        if = { limit = { sh_gate_option = yes } log = "SHLAB L [Root.qa_id] option" }
+        if = { limit = { has_country_flag = sh_gate_due } log = "SHLAB L [Root.qa_id] queued" }
+        if = { limit = { has_country_flag = sh_gate_rest } log = "SHLAB L [Root.qa_id] decision" }
+        if = { limit = { has_country_flag = sh_pace } log = "SHLAB L [Root.qa_id] pace" }
+        if = { limit = { has_country_flag = sh_recent_gate@from } log = "SHLAB L [Root.qa_id] attempt" }
+        if = { limit = { has_country_flag = sh_gate_review } log = "SHLAB L [Root.qa_id] tracking" }
+        if = { limit = { has_country_flag = sh_gate_return } log = "SHLAB L [Root.qa_id] both" }
+        if = { limit = { has_country_flag = sh_gate_single } log = "SHLAB L [Root.qa_id] one" }
+        if = { limit = { has_country_flag = sh_mutual@from } log = "SHLAB L [Root.qa_id] mutual" }
+        if = { limit = { has_country_flag = sh_unreturned@from } log = "SHLAB L [Root.qa_id] asymmetric" }
+        if = { limit = { from = { sh_gate_history = yes } } log = "SHLAB L [Root.qa_id] previous access" }
+        if = { limit = { has_resource = { type = energy amount > 100 } } log = "SHLAB L [Root.qa_id] stocks" }
+        if = { limit = { resource_income_compare = { resource = energy value > 0 } } log = "SHLAB L [Root.qa_id] income" }
+        if = { limit = { has_country_flag = sh_hit_crisis } log = "SHLAB L [Root.qa_id] direct loss" }
+        if = { limit = { has_country_flag = sh_warned@from } log = "SHLAB L [Root.qa_id] proposal received" }
+        if = { limit = { from = { has_country_flag = sh_sent@root } } log = "SHLAB L [Root.qa_id] incoming prepared" }
+        if = { limit = { has_country_flag = sh_alert_unknown } log = "SHLAB L [Root.qa_id] danger" }
+        if = { limit = { from = { sh_free = yes } } log = "SHLAB L [Root.qa_id] willing sender" }
+        if = { limit = { sh_warnable = yes } log = "SHLAB L [Root.qa_id] normal legality" }
+        log = "SHLAB L [Root.qa_id] end"
+    }
+}
+
+# The warning is offered by a synthetic sender, with genuine claimant conditions.
+# The identical recipient uses the normal .33 event, including identity and link checks.
+country_event = {
+    id = shlab.7
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_active = yes exists = from from = { sh_active = yes } has_country_flag = qa_target@from }
+    immediate = {
+        from = {
+            set_timed_country_flag = { flag = sh_hit_crisis days = 360 }
+            set_timed_country_flag = { flag = sh_pace days = 90 }
+            set_timed_country_flag = { flag = sh_sent@root days = 30 }
+        }
+        log = "SHLAB L [Root.qa_id] report staged"
+        country_event = { id = sihaiwater.33 days = 12 scopes = { from = from } }
+    }
+}
+# The rest is instrumentation for a single disposable, paused-start test galaxy.
+country_event = {
+    id = shlab.20
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_speaker = yes exists = from has_country_flag = qa_target@from }
+    immediate = {
+        if = { limit = { has_country_flag = sh_mutual@from } log = "SHLAB M reciprocal observed" }
+        from = { save_event_target_as = qa_buddy }
+        random_country = {
+            limit = {
+                sh_speaker = yes has_federation = no exists = capital_scope.solar_system
+                NOT = { has_country_flag = qa_pair }
+            }
+            set_country_flag = qa_new_peer
+            save_event_target_as = qa_alt
+            set_variable = { which = qa_id value = 40 }
+        }
+        if = {
+            limit = { exists = event_target:qa_alt }
+            event_target:qa_alt.capital_scope.solar_system = {
+                save_event_target_as = qa_hub
+                random_neighbor_system = {
+                    limit = {
+                        NOT = { exists = starbase }
+                        NOT = { exists = space_owner }
+                        any_neighbor_system = {
+                            NOT = { exists = starbase }
+                            NOT = { exists = space_owner }
+                            NOT = { has_hyperlane_to = event_target:qa_hub }
+                            NOT = { is_same_value = event_target:qa_hub }
+                        }
+                    }
+                    save_event_target_as = qa_edge
+                    random_neighbor_system = {
+                        limit = {
+                            NOT = { exists = starbase }
+                            NOT = { exists = space_owner }
+                            NOT = { has_hyperlane_to = event_target:qa_hub }
+                            NOT = { is_same_value = event_target:qa_hub }
+                        }
+                        save_event_target_as = qa_relay
+                    }
+                }
+            }
+            if = {
+                limit = { exists = event_target:qa_edge exists = event_target:qa_relay
+                    event_target:qa_edge = { NOT = { exists = starbase } has_hyperlane_to = event_target:qa_hub }
+                    event_target:qa_relay = { NOT = { exists = starbase } has_hyperlane_to = event_target:qa_edge }
+                }
+                event_target:qa_edge = { set_star_flag = qa_new_edge create_starbase = { size = starbase_outpost owner = event_target:qa_alt } }
+                event_target:qa_relay = { set_star_flag = qa_outer create_starbase = { size = starbase_outpost owner = root } }
+                log = "SHLAB M two stations"
+            }
+            else = { log = "SHLAB M missing stations" }
+            set_visited = event_target:qa_alt.capital_scope.solar_system
+            event_target:qa_alt = { set_visited = root.capital_scope.solar_system }
+            establish_communications_no_message = event_target:qa_alt
+            set_closed_borders = { who = event_target:qa_alt status = no }
+            event_target:qa_alt = { set_closed_borders = { who = root status = no } }
+            log = "SHLAB M alternative [event_target:qa_alt.GetRealName]"
+        }
+        if = { limit = { exists = event_target:qa_edge } log = "SHLAB M adjacent" }
+        # retain the measured experience
+        create_country = {
+            name = "NAME_Gray_Goo"
+            type = gray_goo
+            name_list = graygoo
+            flag = random
+            default_ships = no
+            auto_delete = no
+            effect = { save_event_target_as = qa_attacker }
+        }
+        if = {
+            limit = { exists = event_target:qa_attacker }
+            establish_communications_no_message = event_target:qa_attacker
+            
+            country_event = { id = shlab.21 days = 5 scopes = { from = event_target:qa_attacker } }
+        }
+    }
+}
+country_event = {
+    id = shlab.21
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_speaker = yes exists = from has_communications = from }
+    immediate = {
+        random_country = {
+            limit = { has_country_flag = qa_new_peer }
+            save_event_target_as = qa_alt
+            log = "SHLAB M partner [This.GetRealName]"
+            random_system_within_border = {
+                limit = { has_star_flag = qa_new_edge }
+                save_event_target_as = qa_edge
+                log = "SHLAB M verified border"
+            }
+        }
+        if = { limit = { sh_free = yes } log = "SHLAB M free" }
+        if = { limit = { from = { is_crisis_faction = yes } } log = "SHLAB M crisis" }
+        if = {
+            limit = { exists = event_target:qa_alt }
+            if = { limit = { has_communications = event_target:qa_alt } log = "SHLAB M linked" }
+            if = { limit = { is_neighbor_of = event_target:qa_alt } log = "SHLAB M neighboring" }
+            if = { limit = { event_target:qa_alt = { sh_warning_link = yes } } log = "SHLAB M allowed" }
+        }
+        if = {
+            limit = { exists = event_target:qa_alt }
+            event_target:qa_alt = {
+                random_controlled_fleet = {
+                    limit = { is_ship_class = shipclass_military is_in_combat = no is_owned_by = prev }
+                    set_location = { target = root.capital_scope.solar_system.star distance = 80 angle = 10 }
+                    save_event_target_as = qa_visitor
+                }
+            }
+            random_system_within_border = { limit = { has_star_flag = qa_outer } save_event_target_as = qa_other }
+            from = { save_event_target_as = qa_foreign }
+            create_fleet = {
+                name = "NAME_Tempest_Fleet"
+                effect = {
+                    set_owner = event_target:qa_foreign
+                    create_graygoo_ships_1 = yes
+                    set_location = { target = event_target:qa_other.star distance = 80 angle = 230 }
+                }
+            }
+            if = { limit = { exists = event_target:qa_visitor } log = "SHLAB M visitor" }
+        }
+        if = { limit = { exists = event_target:qa_visitor event_target:qa_visitor = { sh_inside = yes } } log = "SHLAB M visitor visible" }
+        if = { limit = { from = { any_controlled_fleet = { sh_inside = yes } } } log = "SHLAB M intruder visible" }
+        every_relation = {
+            limit = { sh_warning_link = yes }
+            set_variable = { which = qa_hits value = 0 }
+            log = "SHLAB M [This.qa_id] eligible [This.GetRealName]"
+            if = { limit = { sh_gate_history = yes } log = "SHLAB M [This.qa_id] mutual" }
+            if = { limit = { sh_gate_at_risk = yes } log = "SHLAB M [This.qa_id] gate" }
+            if = { limit = { sh_near_clash = yes } log = "SHLAB M [This.qa_id] clash" }
+            if = { limit = { root = { has_country_flag = sh_warned@prev } } log = "SHLAB M [This.qa_id] source" }
+            if = { limit = { has_defensive_pact = root } log = "SHLAB M [This.qa_id] pact" }
+            if = { limit = { is_in_federation_with = root } log = "SHLAB M [This.qa_id] federal" }
+            if = { limit = { NOT = { has_closed_borders = root } root = { NOT = { has_closed_borders = prev } } } log = "SHLAB M [This.qa_id] open" }
+        }
+        # Test only the choice, never send on this diagnostic path.
+        while = {
+            count = 320
+            random_relation = {
+            limit = { sh_warning_link = yes }
+            weights = {
+                base = 1
+                modifier = { factor = 2 has_defensive_pact = root }
+                modifier = { factor = 1.5 root = { is_difficulty > 3 } sh_gate_history = yes }
+                modifier = {
+                    factor = 2
+                    root = { is_difficulty > 3 }
+                    OR = { sh_gate_at_risk = yes sh_near_clash = yes }
+                }
+                modifier = { factor = 1.5 is_in_federation_with = root }
+                modifier = { factor = 1.5 root = { has_country_flag = sh_warned@prev } }
+            }
+            change_variable = { which = qa_hits value = 1 }
+            }
+        }
+        every_relation = {
+            limit = { sh_warning_link = yes }
+            log = "SHLAB M [This.qa_id] draws [This.qa_hits]"
+        }
+        log = "SHLAB M one staged loss"
+        country_event = { id = sihaiwater.31 scopes = { from = from } }
+        country_event = { id = shlab.22 days = 1 }
+        country_event = { id = shlab.22 days = 14 }
+        
+    }
+}
+country_event = {
+    id = shlab.22
+    hide_window = yes
+    is_triggered_only = yes
+    immediate = {
+        every_relation = {
+            limit = { sh_warning_link = yes }
+            if = { limit = { root = { has_country_flag = sh_sent@prev } } log = "SHLAB M [This.qa_id] sent" }
+            if = { limit = { has_country_flag = sh_first@root has_country_flag = sh_notice } log = "SHLAB M [This.qa_id] received" }
+        }
+        log = "SHLAB M receipt check"
+    }
+}

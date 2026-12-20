@@ -1,0 +1,123 @@
+[04:17:42][game_application.cpp:264]: Game Version: Corona Borealis v4.6.2
+[04:18:32][gamestate.cpp:7017]: Generating Galaxy! Random seed for the launch option: random=1212325994
+[04:18:32][galaxy_generator.cpp:4569]: Generating World! Specified Seed: 1411448905
+[04:18:51][effect_impl.cpp:22746]: [2200.1.4] Log effect, file: events/contrast.txt line: 12. SHLAB F level4
+[04:18:51][effect_impl.cpp:22746]: [2200.1.4] Log effect, file: events/contrast.txt line: 13. SHLAB F Nemesis
+[04:18:51][effect_impl.cpp:22746]: [2200.1.4] Log effect, file: events/contrast.txt line: 16. SHLAB F register 人类联邦 军事独裁制 失落行星
+[04:18:51][effect_impl.cpp:22746]: [2200.1.4] Log effect, file: events/contrast.txt line: 16. SHLAB F register 科械族框架 人工智能网络 繁荣一统
+[04:18:51][effect_impl.cpp:22746]: [2200.1.4] Log effect, file: events/contrast.txt line: 16. SHLAB F register 卡札姆星海国度 极权主义 繁荣一统
+[04:18:51][effect_impl.cpp:22746]: [2200.1.4] Log effect, file: events/contrast.txt line: 16. SHLAB F register 尤斯联合体 宪政独裁制 星耀天堡
+[04:18:51][effect_impl.cpp:22746]: [2200.1.4] Log effect, file: events/contrast.txt line: 16. SHLAB F register 星海德萨坎联合 极权主义 寻宝猎人
+[04:18:51][effect_impl.cpp:22746]: [2200.1.4] Log effect, file: events/contrast.txt line: 16. SHLAB F register 加尔克弗奇邦联 直接民主制 合成繁衍
+[04:18:51][effect_impl.cpp:22746]: [2200.1.4] Log effect, file: events/contrast.txt line: 16. SHLAB F register 联合贾克雷政权 极权主义 屹于巨人之肩
+[04:18:51][effect_impl.cpp:22746]: [2200.1.4] Log effect, file: events/contrast.txt line: 25. SHLAB F customer 人类联邦 军事独裁制 失落行星
+[04:18:51][effect_impl.cpp:22746]: [2200.1.4] Log effect, file: events/contrast.txt line: 30. SHLAB F partner 联合贾克雷政权 极权主义 屹于巨人之肩
+[04:19:04][effect_impl.cpp:22746]: [2200.3.11] Log effect, common/scripted_effects/variant.txt:1 @ scripted effect qa_hidden at file: events/contrast.txt line: 82. SHLAB F original supplier
+[04:19:04][effect_impl.cpp:22746]: [2200.3.11] Log effect, file: events/contrast.txt line: 83. SHLAB F supplier
+[04:19:04][effect_impl.cpp:22746]: [2200.3.11] Log effect, common/scripted_effects/qa.txt:7 @ scripted effect qa_read at file: events/contrast.txt line: 84. SHLAB F ledger 840 91.92999 243.83969 345.63854 201.5625
+[04:19:04][effect_impl.cpp:22746]: [2200.3.11] Log effect, common/scripted_effects/qa.txt:11 @ scripted effect qa_read at file: events/contrast.txt line: 84. SHLAB F locked
+[04:19:04][effect_impl.cpp:22746]: [2200.3.11] Log effect, common/scripted_effects/qa.txt:12 @ scripted effect qa_read at file: events/contrast.txt line: 84. SHLAB F permitted
+[04:19:04][effect_impl.cpp:22746]: [2200.3.11] Log effect, common/scripted_effects/qa.txt:30 @ scripted effect qa_read at file: events/contrast.txt line: 84. SHLAB F active
+[04:19:04][effect_impl.cpp:22746]: [2200.3.11] Log effect, common/scripted_effects/qa.txt:31 @ scripted effect qa_read at file: events/contrast.txt line: 84. SHLAB F below
+[04:19:04][effect_impl.cpp:22746]: [2200.3.11] Log effect, common/scripted_effects/qa.txt:35 @ scripted effect qa_read at file: events/contrast.txt line: 84. SHLAB F secure
+[04:19:04][effect_impl.cpp:22746]: [2200.3.11] Log effect, common/scripted_effects/qa.txt:36 @ scripted effect qa_read at file: events/contrast.txt line: 84. SHLAB F end
+[04:19:04][effect_impl.cpp:22746]: [2200.3.11] Log effect, file: events/contrast.txt line: 86. SHLAB F before
+[04:19:04][effect_impl.cpp:22746]: [2200.3.11] Log effect, common/scripted_effects/qa.txt:7 @ scripted effect qa_read at file: events/contrast.txt line: 87. SHLAB F ledger 590 -92.324 180 959.62738 244.24219
+[04:19:04][effect_impl.cpp:22746]: [2200.3.11] Log effect, common/scripted_effects/qa.txt:8 @ scripted effect qa_read at file: events/contrast.txt line: 87. SHLAB F expansion
+[04:19:04][effect_impl.cpp:22746]: [2200.3.11] Log effect, common/scripted_effects/qa.txt:10 @ scripted effect qa_read at file: events/contrast.txt line: 87. SHLAB F unlocked
+[04:19:04][effect_impl.cpp:22746]: [2200.3.11] Log effect, common/scripted_effects/qa.txt:12 @ scripted effect qa_read at file: events/contrast.txt line: 87. SHLAB F permitted
+[04:19:04][effect_impl.cpp:22746]: [2200.3.11] Log effect, common/scripted_effects/qa.txt:28 @ scripted effect qa_read at file: events/contrast.txt line: 87. SHLAB F deficit
+[04:19:04][effect_impl.cpp:22746]: [2200.3.11] Log effect, common/scripted_effects/qa.txt:30 @ scripted effect qa_read at file: events/contrast.txt line: 87. SHLAB F active
+[04:19:04][effect_impl.cpp:22746]: [2200.3.11] Log effect, common/scripted_effects/qa.txt:31 @ scripted effect qa_read at file: events/contrast.txt line: 87. SHLAB F below
+[04:19:04][effect_impl.cpp:22746]: [2200.3.11] Log effect, common/scripted_effects/qa.txt:32 @ scripted effect qa_read at file: events/contrast.txt line: 87. SHLAB F monthly
+[04:19:04][effect_impl.cpp:22746]: [2200.3.11] Log effect, common/scripted_effects/qa.txt:33 @ scripted effect qa_read at file: events/contrast.txt line: 87. SHLAB F balance
+[04:19:04][effect_impl.cpp:22746]: [2200.3.11] Log effect, common/scripted_effects/qa.txt:34 @ scripted effect qa_read at file: events/contrast.txt line: 87. SHLAB F stress
+[04:19:04][effect_impl.cpp:22746]: [2200.3.11] Log effect, common/scripted_effects/qa.txt:36 @ scripted effect qa_read at file: events/contrast.txt line: 87. SHLAB F end
+[04:19:04][effect_impl.cpp:22746]: [2200.3.11] Log effect, file: events/contrast.txt line: 90. SHLAB F eligible
+[04:19:04][effect_impl.cpp:22746]: [2200.3.11] Log effect, file: events/contrast.txt line: 94. SHLAB F single answer
+[04:19:04][effect_impl.cpp:22746]: [2200.3.11] Log effect, file: events/contrast.txt line: 113. SHLAB F native stance changed
+[04:19:04][effect_impl.cpp:22746]: [2200.3.11] Log effect, file: events/contrast.txt line: 114. SHLAB F native cooperative
+[04:19:04][effect_impl.cpp:22746]: [2200.3.11] Log effect, common/scripted_effects/sihai_choice.txt:18 @ scripted effect sh_open_partnership at common/scripted_effects/sihai.txt:138 @ scripted effect sh_consider at common/scripted_effects/sihai.txt:121 @ scripted effect sh_accept at common/scripted_effects/variant.txt:3 @ scripted effect qa_answer at file: events/contrast.txt line: 95. SIHAI STANCE review opened
+[04:19:04][effect_impl.cpp:22746]: [2200.3.11] Log effect, common/scripted_effects/sihai.txt:139 @ scripted effect sh_consider at common/scripted_effects/sihai.txt:121 @ scripted effect sh_accept at common/scripted_effects/variant.txt:3 @ scripted effect qa_answer at file: events/contrast.txt line: 95. SIHAI COOPERATIVE 不明帝国
+[04:19:04][effect_impl.cpp:22746]: [2200.3.11] Log effect, common/scripted_effects/sihai.txt:126 @ scripted effect sh_accept at common/scripted_effects/variant.txt:3 @ scripted effect qa_answer at file: events/contrast.txt line: 95. SIHAI SPARE
+[04:19:04][effect_impl.cpp:22746]: [2200.3.11] Log effect, file: events/contrast.txt line: 98. SHLAB F after
+[04:19:04][effect_impl.cpp:22746]: [2200.3.11] Log effect, common/scripted_effects/qa.txt:7 @ scripted effect qa_read at file: events/contrast.txt line: 98. SHLAB F ledger 590 -92.324 180 959.62738 244.24219
+[04:19:04][effect_impl.cpp:22746]: [2200.3.11] Log effect, common/scripted_effects/qa.txt:9 @ scripted effect qa_read at file: events/contrast.txt line: 98. SHLAB F cooperation
+[04:19:04][effect_impl.cpp:22746]: [2200.3.11] Log effect, common/scripted_effects/qa.txt:11 @ scripted effect qa_read at file: events/contrast.txt line: 98. SHLAB F locked
+[04:19:04][effect_impl.cpp:22746]: [2200.3.11] Log effect, common/scripted_effects/qa.txt:12 @ scripted effect qa_read at file: events/contrast.txt line: 98. SHLAB F permitted
+[04:19:04][effect_impl.cpp:22746]: [2200.3.11] Log effect, common/scripted_effects/qa.txt:13 @ scripted effect qa_read at file: events/contrast.txt line: 98. SHLAB F sh_spare
+[04:19:04][effect_impl.cpp:22746]: [2200.3.11] Log effect, common/scripted_effects/qa.txt:15 @ scripted effect qa_read at file: events/contrast.txt line: 98. SHLAB F sh_commit
+[04:19:04][effect_impl.cpp:22746]: [2200.3.11] Log effect, common/scripted_effects/qa.txt:16 @ scripted effect qa_read at file: events/contrast.txt line: 98. SHLAB F sh_diplomatic_review
+[04:19:04][effect_impl.cpp:22746]: [2200.3.11] Log effect, common/scripted_effects/qa.txt:28 @ scripted effect qa_read at file: events/contrast.txt line: 98. SHLAB F deficit
+[04:19:04][effect_impl.cpp:22746]: [2200.3.11] Log effect, common/scripted_effects/qa.txt:30 @ scripted effect qa_read at file: events/contrast.txt line: 98. SHLAB F active
+[04:19:04][effect_impl.cpp:22746]: [2200.3.11] Log effect, common/scripted_effects/qa.txt:31 @ scripted effect qa_read at file: events/contrast.txt line: 98. SHLAB F below
+[04:19:04][effect_impl.cpp:22746]: [2200.3.11] Log effect, common/scripted_effects/qa.txt:32 @ scripted effect qa_read at file: events/contrast.txt line: 98. SHLAB F monthly
+[04:19:04][effect_impl.cpp:22746]: [2200.3.11] Log effect, common/scripted_effects/qa.txt:33 @ scripted effect qa_read at file: events/contrast.txt line: 98. SHLAB F balance
+[04:19:04][effect_impl.cpp:22746]: [2200.3.11] Log effect, common/scripted_effects/qa.txt:34 @ scripted effect qa_read at file: events/contrast.txt line: 98. SHLAB F stress
+[04:19:04][effect_impl.cpp:22746]: [2200.3.11] Log effect, common/scripted_effects/qa.txt:36 @ scripted effect qa_read at file: events/contrast.txt line: 98. SHLAB F end
+[04:19:05][effect_impl.cpp:22746]: [2200.3.12] Log effect, file: events/contrast.txt line: 105. SHLAB F follow
+[04:19:05][effect_impl.cpp:22746]: [2200.3.12] Log effect, common/scripted_effects/qa.txt:7 @ scripted effect qa_read at file: events/contrast.txt line: 106. SHLAB F ledger 590 -92.324 180 959.62738 244.24219
+[04:19:05][effect_impl.cpp:22746]: [2200.3.12] Log effect, common/scripted_effects/qa.txt:9 @ scripted effect qa_read at file: events/contrast.txt line: 106. SHLAB F cooperation
+[04:19:05][effect_impl.cpp:22746]: [2200.3.12] Log effect, common/scripted_effects/qa.txt:11 @ scripted effect qa_read at file: events/contrast.txt line: 106. SHLAB F locked
+[04:19:05][effect_impl.cpp:22746]: [2200.3.12] Log effect, common/scripted_effects/qa.txt:12 @ scripted effect qa_read at file: events/contrast.txt line: 106. SHLAB F permitted
+[04:19:05][effect_impl.cpp:22746]: [2200.3.12] Log effect, common/scripted_effects/qa.txt:13 @ scripted effect qa_read at file: events/contrast.txt line: 106. SHLAB F sh_spare
+[04:19:05][effect_impl.cpp:22746]: [2200.3.12] Log effect, common/scripted_effects/qa.txt:15 @ scripted effect qa_read at file: events/contrast.txt line: 106. SHLAB F sh_commit
+[04:19:05][effect_impl.cpp:22746]: [2200.3.12] Log effect, common/scripted_effects/qa.txt:16 @ scripted effect qa_read at file: events/contrast.txt line: 106. SHLAB F sh_diplomatic_review
+[04:19:05][effect_impl.cpp:22746]: [2200.3.12] Log effect, common/scripted_effects/qa.txt:28 @ scripted effect qa_read at file: events/contrast.txt line: 106. SHLAB F deficit
+[04:19:05][effect_impl.cpp:22746]: [2200.3.12] Log effect, common/scripted_effects/qa.txt:30 @ scripted effect qa_read at file: events/contrast.txt line: 106. SHLAB F active
+[04:19:05][effect_impl.cpp:22746]: [2200.3.12] Log effect, common/scripted_effects/qa.txt:31 @ scripted effect qa_read at file: events/contrast.txt line: 106. SHLAB F below
+[04:19:05][effect_impl.cpp:22746]: [2200.3.12] Log effect, common/scripted_effects/qa.txt:32 @ scripted effect qa_read at file: events/contrast.txt line: 106. SHLAB F monthly
+[04:19:05][effect_impl.cpp:22746]: [2200.3.12] Log effect, common/scripted_effects/qa.txt:33 @ scripted effect qa_read at file: events/contrast.txt line: 106. SHLAB F balance
+[04:19:05][effect_impl.cpp:22746]: [2200.3.12] Log effect, common/scripted_effects/qa.txt:34 @ scripted effect qa_read at file: events/contrast.txt line: 106. SHLAB F stress
+[04:19:05][effect_impl.cpp:22746]: [2200.3.12] Log effect, common/scripted_effects/qa.txt:36 @ scripted effect qa_read at file: events/contrast.txt line: 106. SHLAB F end
+[04:19:13][effect_impl.cpp:22746]: [2200.4.26] Log effect, file: events/sihai_choice.txt line: 26. SIHAI STANCE first strain
+[04:19:14][effect_impl.cpp:22746]: [2200.4.28] Log effect, file: events/contrast.txt line: 105. SHLAB F follow
+[04:19:14][effect_impl.cpp:22746]: [2200.4.28] Log effect, common/scripted_effects/qa.txt:7 @ scripted effect qa_read at file: events/contrast.txt line: 106. SHLAB F ledger 711.236 21.236 78.758 1038.06886 311.42969
+[04:19:14][effect_impl.cpp:22746]: [2200.4.28] Log effect, common/scripted_effects/qa.txt:9 @ scripted effect qa_read at file: events/contrast.txt line: 106. SHLAB F cooperation
+[04:19:14][effect_impl.cpp:22746]: [2200.4.28] Log effect, common/scripted_effects/qa.txt:11 @ scripted effect qa_read at file: events/contrast.txt line: 106. SHLAB F locked
+[04:19:14][effect_impl.cpp:22746]: [2200.4.28] Log effect, common/scripted_effects/qa.txt:12 @ scripted effect qa_read at file: events/contrast.txt line: 106. SHLAB F permitted
+[04:19:14][effect_impl.cpp:22746]: [2200.4.28] Log effect, common/scripted_effects/qa.txt:13 @ scripted effect qa_read at file: events/contrast.txt line: 106. SHLAB F sh_spare
+[04:19:14][effect_impl.cpp:22746]: [2200.4.28] Log effect, common/scripted_effects/qa.txt:15 @ scripted effect qa_read at file: events/contrast.txt line: 106. SHLAB F sh_commit
+[04:19:14][effect_impl.cpp:22746]: [2200.4.28] Log effect, common/scripted_effects/qa.txt:16 @ scripted effect qa_read at file: events/contrast.txt line: 106. SHLAB F sh_diplomatic_review
+[04:19:14][effect_impl.cpp:22746]: [2200.4.28] Log effect, common/scripted_effects/qa.txt:17 @ scripted effect qa_read at file: events/contrast.txt line: 106. SHLAB F sh_strain_sample
+[04:19:14][effect_impl.cpp:22746]: [2200.4.28] Log effect, common/scripted_effects/qa.txt:28 @ scripted effect qa_read at file: events/contrast.txt line: 106. SHLAB F deficit
+[04:19:14][effect_impl.cpp:22746]: [2200.4.28] Log effect, common/scripted_effects/qa.txt:30 @ scripted effect qa_read at file: events/contrast.txt line: 106. SHLAB F active
+[04:19:14][effect_impl.cpp:22746]: [2200.4.28] Log effect, common/scripted_effects/qa.txt:31 @ scripted effect qa_read at file: events/contrast.txt line: 106. SHLAB F below
+[04:19:14][effect_impl.cpp:22746]: [2200.4.28] Log effect, common/scripted_effects/qa.txt:32 @ scripted effect qa_read at file: events/contrast.txt line: 106. SHLAB F monthly
+[04:19:14][effect_impl.cpp:22746]: [2200.4.28] Log effect, common/scripted_effects/qa.txt:34 @ scripted effect qa_read at file: events/contrast.txt line: 106. SHLAB F stress
+[04:19:14][effect_impl.cpp:22746]: [2200.4.28] Log effect, common/scripted_effects/qa.txt:36 @ scripted effect qa_read at file: events/contrast.txt line: 106. SHLAB F end
+[04:19:14][effect_impl.cpp:22746]: [2200.5.1] Log effect, file: events/sihai.txt line: 232. SIHAI RECOVERED 不明帝国
+[04:19:18][effect_impl.cpp:22746]: [2200.5.19] Log effect, file: events/contrast.txt line: 105. SHLAB F follow
+[04:19:18][effect_impl.cpp:22746]: [2200.5.19] Log effect, common/scripted_effects/qa.txt:7 @ scripted effect qa_read at file: events/contrast.txt line: 106. SHLAB F ledger 732.472 21.236 108.65412 1117.64846 311.42969
+[04:19:18][effect_impl.cpp:22746]: [2200.5.19] Log effect, common/scripted_effects/qa.txt:9 @ scripted effect qa_read at file: events/contrast.txt line: 106. SHLAB F cooperation
+[04:19:18][effect_impl.cpp:22746]: [2200.5.19] Log effect, common/scripted_effects/qa.txt:11 @ scripted effect qa_read at file: events/contrast.txt line: 106. SHLAB F locked
+[04:19:18][effect_impl.cpp:22746]: [2200.5.19] Log effect, common/scripted_effects/qa.txt:12 @ scripted effect qa_read at file: events/contrast.txt line: 106. SHLAB F permitted
+[04:19:18][effect_impl.cpp:22746]: [2200.5.19] Log effect, common/scripted_effects/qa.txt:15 @ scripted effect qa_read at file: events/contrast.txt line: 106. SHLAB F sh_commit
+[04:19:18][effect_impl.cpp:22746]: [2200.5.19] Log effect, common/scripted_effects/qa.txt:16 @ scripted effect qa_read at file: events/contrast.txt line: 106. SHLAB F sh_diplomatic_review
+[04:19:18][effect_impl.cpp:22746]: [2200.5.19] Log effect, common/scripted_effects/qa.txt:17 @ scripted effect qa_read at file: events/contrast.txt line: 106. SHLAB F sh_strain_sample
+[04:19:18][effect_impl.cpp:22746]: [2200.5.19] Log effect, common/scripted_effects/qa.txt:30 @ scripted effect qa_read at file: events/contrast.txt line: 106. SHLAB F active
+[04:19:18][effect_impl.cpp:22746]: [2200.5.19] Log effect, common/scripted_effects/qa.txt:31 @ scripted effect qa_read at file: events/contrast.txt line: 106. SHLAB F below
+[04:19:18][effect_impl.cpp:22746]: [2200.5.19] Log effect, common/scripted_effects/qa.txt:35 @ scripted effect qa_read at file: events/contrast.txt line: 106. SHLAB F secure
+[04:19:18][effect_impl.cpp:22746]: [2200.5.19] Log effect, common/scripted_effects/qa.txt:36 @ scripted effect qa_read at file: events/contrast.txt line: 106. SHLAB F end
+[04:19:25][effect_impl.cpp:22746]: [2200.6.26] Log effect, file: events/sihai_choice.txt line: 60. SIHAI STANCE mixed final
+[04:19:26][effect_impl.cpp:22746]: [2200.6.28] Log effect, file: events/contrast.txt line: 105. SHLAB F follow
+[04:19:26][effect_impl.cpp:22746]: [2200.6.28] Log effect, common/scripted_effects/qa.txt:7 @ scripted effect qa_read at file: events/contrast.txt line: 106. SHLAB F ledger 658.208 25.736 138.60562 1195.48054 378.61719
+[04:19:26][effect_impl.cpp:22746]: [2200.6.28] Log effect, common/scripted_effects/qa.txt:9 @ scripted effect qa_read at file: events/contrast.txt line: 106. SHLAB F cooperation
+[04:19:26][effect_impl.cpp:22746]: [2200.6.28] Log effect, common/scripted_effects/qa.txt:11 @ scripted effect qa_read at file: events/contrast.txt line: 106. SHLAB F locked
+[04:19:26][effect_impl.cpp:22746]: [2200.6.28] Log effect, common/scripted_effects/qa.txt:12 @ scripted effect qa_read at file: events/contrast.txt line: 106. SHLAB F permitted
+[04:19:26][effect_impl.cpp:22746]: [2200.6.28] Log effect, common/scripted_effects/qa.txt:15 @ scripted effect qa_read at file: events/contrast.txt line: 106. SHLAB F sh_commit
+[04:19:26][effect_impl.cpp:22746]: [2200.6.28] Log effect, common/scripted_effects/qa.txt:30 @ scripted effect qa_read at file: events/contrast.txt line: 106. SHLAB F active
+[04:19:26][effect_impl.cpp:22746]: [2200.6.28] Log effect, common/scripted_effects/qa.txt:31 @ scripted effect qa_read at file: events/contrast.txt line: 106. SHLAB F below
+[04:19:26][effect_impl.cpp:22746]: [2200.6.28] Log effect, common/scripted_effects/qa.txt:35 @ scripted effect qa_read at file: events/contrast.txt line: 106. SHLAB F secure
+[04:19:26][effect_impl.cpp:22746]: [2200.6.28] Log effect, common/scripted_effects/qa.txt:36 @ scripted effect qa_read at file: events/contrast.txt line: 106. SHLAB F end
+[04:19:30][effect_impl.cpp:22746]: [2200.7.19] Log effect, file: events/contrast.txt line: 105. SHLAB F follow
+[04:19:30][effect_impl.cpp:22746]: [2200.7.19] Log effect, common/scripted_effects/qa.txt:7 @ scripted effect qa_read at file: events/contrast.txt line: 106. SHLAB F ledger 683.944 25.736 168.61249 1273.36799 378.61719
+[04:19:30][effect_impl.cpp:22746]: [2200.7.19] Log effect, common/scripted_effects/qa.txt:9 @ scripted effect qa_read at file: events/contrast.txt line: 106. SHLAB F cooperation
+[04:19:30][effect_impl.cpp:22746]: [2200.7.19] Log effect, common/scripted_effects/qa.txt:11 @ scripted effect qa_read at file: events/contrast.txt line: 106. SHLAB F locked
+[04:19:30][effect_impl.cpp:22746]: [2200.7.19] Log effect, common/scripted_effects/qa.txt:12 @ scripted effect qa_read at file: events/contrast.txt line: 106. SHLAB F permitted
+[04:19:30][effect_impl.cpp:22746]: [2200.7.19] Log effect, common/scripted_effects/qa.txt:15 @ scripted effect qa_read at file: events/contrast.txt line: 106. SHLAB F sh_commit
+[04:19:30][effect_impl.cpp:22746]: [2200.7.19] Log effect, common/scripted_effects/qa.txt:30 @ scripted effect qa_read at file: events/contrast.txt line: 106. SHLAB F active
+[04:19:30][effect_impl.cpp:22746]: [2200.7.19] Log effect, common/scripted_effects/qa.txt:31 @ scripted effect qa_read at file: events/contrast.txt line: 106. SHLAB F below
+[04:19:30][effect_impl.cpp:22746]: [2200.7.19] Log effect, common/scripted_effects/qa.txt:35 @ scripted effect qa_read at file: events/contrast.txt line: 106. SHLAB F secure
+[04:19:30][effect_impl.cpp:22746]: [2200.7.19] Log effect, common/scripted_effects/qa.txt:36 @ scripted effect qa_read at file: events/contrast.txt line: 106. SHLAB F end
+[04:19:38][effect_impl.cpp:22746]: [2200.8.6] Log effect, file:  line: 1. SHLIVE F5 player_out ai_in specials_out end

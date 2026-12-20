@@ -1,0 +1,20 @@
+sh_close_partnership = {
+    remove_country_flag = sh_diplomatic_review
+    remove_country_flag = sh_strain_sample
+    remove_country_flag = sh_calm_sample
+}
+# ROOT supplied the answer, THIS adopted a cooperative stance in sh_consider.
+sh_open_partnership = {
+    if = {
+        limit = {
+            is_difficulty > 1
+            has_country_flag = sh_source@root
+            has_policy_flag = diplo_stance_cooperative
+            NOT = { can_change_policy = diplomatic_stance }
+        }
+        set_timed_country_flag = { flag = sh_partner@root days = 120 }
+        set_timed_country_flag = { flag = sh_diplomatic_review days = 120 }
+        country_event = { id = sihaiwater.73 days = 45 scopes = { from = root } }
+        log = "SIHAI STANCE review opened"
+    }
+}

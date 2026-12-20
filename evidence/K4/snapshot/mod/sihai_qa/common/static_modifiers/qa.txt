@@ -1,0 +1,2 @@
+shlab_margin = { country_base_energy_produces_add = 60 country_base_minerals_produces_add = 60 country_base_alloys_produces_add = 25 }
+shlab_heavy = { ship_weapon_damage = 30 ship_hull_mult = 10 }

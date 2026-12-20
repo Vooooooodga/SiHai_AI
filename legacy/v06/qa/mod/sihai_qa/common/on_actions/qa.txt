@@ -1,0 +1,2 @@
+on_monthly_pulse_country = { events = { shlab.23 } }
+on_game_start_country = { events = { shlab.90 } }

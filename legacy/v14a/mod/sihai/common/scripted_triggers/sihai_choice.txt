@@ -1,0 +1,30 @@
+# A decision to change diplomatic stance is expensive and global. Monitor only
+# our own subsequent balance, never infer who supplied a mineral or with what intent.
+sh_partnership_live = {
+    sh_speaker = yes
+    is_at_war = no
+    sh_special_danger = no
+    has_policy_flag = diplo_stance_cooperative
+    has_country_flag = sh_commit
+    has_country_flag = sh_diplomatic_review
+    exists = from
+    has_country_flag = sh_partner@from
+    from = { sh_link = yes }
+    NOR = {
+        has_country_flag = sh_reset
+        has_country_flag = sh_defend
+        has_country_flag = sh_edge_gap
+        sh_disputed = { PEER = from }
+    }
+}
+sh_trade_strain = {
+    sh_deficit = yes
+    OR = {
+        has_resource = { type = minerals amount < 400 }
+        has_monthly_income = { resource = minerals value < -25 }
+    }
+}
+sh_trade_calm = {
+    has_resource = { type = minerals amount > 300 }
+    has_monthly_income = { resource = minerals value >= 0 }
+}

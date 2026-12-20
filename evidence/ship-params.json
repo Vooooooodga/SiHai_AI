@@ -1,0 +1,79 @@
+{
+  "scope": "Static comparison only. No orders, roles, design or combat simulated.",
+  "profile": [
+    "BATTLELINE",
+    "SPEARHEAD",
+    "BARRAGE",
+    "STRIKE_WING",
+    "AMBUSH",
+    "PHALANX"
+  ],
+  "actual": [
+    {
+      "hull": "corvette",
+      "weight": 15,
+      "unit": 5,
+      "multipliers": [
+        1,
+        2,
+        0.5,
+        1.25,
+        1.25,
+        1.5
+      ]
+    },
+    {
+      "hull": "frigate",
+      "weight": 10,
+      "unit": 8,
+      "multipliers": [
+        1,
+        1,
+        1.25,
+        0.7,
+        1.5,
+        1
+      ]
+    },
+    {
+      "hull": "destroyer",
+      "weight": 10,
+      "unit": 10,
+      "multipliers": [
+        1,
+        1.5,
+        0.7,
+        1.25,
+        1.5,
+        1.5
+      ]
+    },
+    {
+      "hull": "cruiser",
+      "weight": 50,
+      "unit": 20,
+      "multipliers": [
+        1,
+        0.7,
+        1.5,
+        1.5,
+        1.25,
+        1
+      ]
+    },
+    {
+      "hull": "battleship",
+      "weight": 50,
+      "unit": 40,
+      "multipliers": [
+        1,
+        0.5,
+        2,
+        1.5,
+        1,
+        1.25
+      ]
+    }
+  ],
+  "taper": 0.7
+}

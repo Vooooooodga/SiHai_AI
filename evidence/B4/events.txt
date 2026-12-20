@@ -1,0 +1,287 @@
+[02:10:18][game_application.cpp:264]: Game Version: Corona Borealis v4.6.2
+[02:11:15][gamestate.cpp:7017]: Generating Galaxy! Random seed for the launch option: random=191000036
+[02:11:15][galaxy_generator.cpp:4569]: Generating World! Specified Seed: 425698743
+[02:11:34][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/trade.txt line: 11. SHLAB B4 difficulty 4
+[02:11:34][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/trade.txt line: 12. SHLAB DLC BioGenesis
+[02:11:44][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/trade.txt line: 41. SHLAB B4 4 supplier eligible
+[02:11:44][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/trade.txt line: 42. SHLAB B4 4 normal
+[02:11:44][effect_impl.cpp:22746]: [2200.3.10] Log effect, common/scripted_effects/qa.txt:10 @ scripted effect qa_status at file: events/trade.txt line: 43. SHLAB B4 4 stock 700 income -35.89661 trade 700
+[02:11:44][effect_impl.cpp:22746]: [2200.3.10] Log effect, common/scripted_effects/qa.txt:12 @ scripted effect qa_status at file: events/trade.txt line: 43. SHLAB B4 4 market legal
+[02:11:44][effect_impl.cpp:22746]: [2200.3.10] Log effect, common/scripted_effects/qa.txt:14 @ scripted effect qa_status at file: events/trade.txt line: 43. SHLAB B4 4 ordinary fee
+[02:11:44][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/trade.txt line: 45. SHLAB B4 4 costly
+[02:11:44][effect_impl.cpp:22746]: [2200.3.10] Log effect, common/scripted_effects/qa.txt:10 @ scripted effect qa_status at file: events/trade.txt line: 46. SHLAB B4 4 stock 700 income -35.89661 trade 700
+[02:11:44][effect_impl.cpp:22746]: [2200.3.10] Log effect, common/scripted_effects/qa.txt:12 @ scripted effect qa_status at file: events/trade.txt line: 46. SHLAB B4 4 market legal
+[02:11:44][effect_impl.cpp:22746]: [2200.3.10] Log effect, common/scripted_effects/qa.txt:14 @ scripted effect qa_status at file: events/trade.txt line: 46. SHLAB B4 4 ordinary fee
+[02:11:44][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/trade.txt line: 49. SHLAB B4 4 selected
+[02:11:44][effect_impl.cpp:22746]: [2200.3.10] Log effect, common/scripted_effects/qa.txt:10 @ scripted effect qa_status at file: events/trade.txt line: 50. SHLAB B4 4 stock 700 income -35.89661 trade 700
+[02:11:44][effect_impl.cpp:22746]: [2200.3.10] Log effect, common/scripted_effects/qa.txt:12 @ scripted effect qa_status at file: events/trade.txt line: 50. SHLAB B4 4 market legal
+[02:11:44][effect_impl.cpp:22746]: [2200.3.10] Log effect, common/scripted_effects/qa.txt:14 @ scripted effect qa_status at file: events/trade.txt line: 50. SHLAB B4 4 ordinary fee
+[02:11:44][effect_impl.cpp:22746]: [2200.3.10] Log effect, common/scripted_effects/sihai.txt:77 @ scripted effect sh_approach at common/scripted_effects/sihai_market.txt:34 @ scripted effect sh_consider_supply at file: events/sihai.txt line: 197. SIHAI ASK 不明帝国 -> 不明帝国
+[02:11:44][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/trade.txt line: 41. SHLAB B4 3 supplier eligible
+[02:11:44][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/trade.txt line: 42. SHLAB B4 3 normal
+[02:11:44][effect_impl.cpp:22746]: [2200.3.10] Log effect, common/scripted_effects/qa.txt:10 @ scripted effect qa_status at file: events/trade.txt line: 43. SHLAB B4 3 stock 700 income -33.43069 trade 700
+[02:11:44][effect_impl.cpp:22746]: [2200.3.10] Log effect, common/scripted_effects/qa.txt:12 @ scripted effect qa_status at file: events/trade.txt line: 43. SHLAB B4 3 market legal
+[02:11:44][effect_impl.cpp:22746]: [2200.3.10] Log effect, common/scripted_effects/qa.txt:14 @ scripted effect qa_status at file: events/trade.txt line: 43. SHLAB B4 3 ordinary fee
+[02:11:44][effect_impl.cpp:22746]: [2200.3.10] Log effect, common/scripted_effects/qa.txt:15 @ scripted effect qa_status at file: events/trade.txt line: 43. SHLAB B4 3 spot candidate
+[02:11:44][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/trade.txt line: 45. SHLAB B4 3 costly
+[02:11:44][effect_impl.cpp:22746]: [2200.3.10] Log effect, common/scripted_effects/qa.txt:10 @ scripted effect qa_status at file: events/trade.txt line: 46. SHLAB B4 3 stock 700 income -33.43069 trade 700
+[02:11:44][effect_impl.cpp:22746]: [2200.3.10] Log effect, common/scripted_effects/qa.txt:12 @ scripted effect qa_status at file: events/trade.txt line: 46. SHLAB B4 3 market legal
+[02:11:44][effect_impl.cpp:22746]: [2200.3.10] Log effect, common/scripted_effects/qa.txt:14 @ scripted effect qa_status at file: events/trade.txt line: 46. SHLAB B4 3 ordinary fee
+[02:11:44][effect_impl.cpp:22746]: [2200.3.10] Log effect, common/scripted_effects/qa.txt:15 @ scripted effect qa_status at file: events/trade.txt line: 46. SHLAB B4 3 spot candidate
+[02:11:44][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/trade.txt line: 49. SHLAB B4 3 selected
+[02:11:44][effect_impl.cpp:22746]: [2200.3.10] Log effect, common/scripted_effects/qa.txt:10 @ scripted effect qa_status at file: events/trade.txt line: 50. SHLAB B4 3 stock 700 income -33.43069 trade 700
+[02:11:44][effect_impl.cpp:22746]: [2200.3.10] Log effect, common/scripted_effects/qa.txt:12 @ scripted effect qa_status at file: events/trade.txt line: 50. SHLAB B4 3 market legal
+[02:11:44][effect_impl.cpp:22746]: [2200.3.10] Log effect, common/scripted_effects/qa.txt:14 @ scripted effect qa_status at file: events/trade.txt line: 50. SHLAB B4 3 ordinary fee
+[02:11:44][effect_impl.cpp:22746]: [2200.3.10] Log effect, common/scripted_effects/qa.txt:15 @ scripted effect qa_status at file: events/trade.txt line: 50. SHLAB B4 3 spot candidate
+[02:11:44][effect_impl.cpp:22746]: [2200.3.10] Log effect, common/scripted_effects/sihai_market.txt:30 @ scripted effect sh_consider_supply at file: events/sihai.txt line: 197. SIHAI MARKET TRY
+[02:11:44][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/trade.txt line: 41. SHLAB B4 2 supplier eligible
+[02:11:44][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/trade.txt line: 42. SHLAB B4 2 normal
+[02:11:44][effect_impl.cpp:22746]: [2200.3.10] Log effect, common/scripted_effects/qa.txt:10 @ scripted effect qa_status at file: events/trade.txt line: 43. SHLAB B4 2 stock 700 income -28.51848 trade 700
+[02:11:44][effect_impl.cpp:22746]: [2200.3.10] Log effect, common/scripted_effects/qa.txt:12 @ scripted effect qa_status at file: events/trade.txt line: 43. SHLAB B4 2 market legal
+[02:11:44][effect_impl.cpp:22746]: [2200.3.10] Log effect, common/scripted_effects/qa.txt:14 @ scripted effect qa_status at file: events/trade.txt line: 43. SHLAB B4 2 ordinary fee
+[02:11:44][effect_impl.cpp:22746]: [2200.3.10] Log effect, common/scripted_effects/qa.txt:15 @ scripted effect qa_status at file: events/trade.txt line: 43. SHLAB B4 2 spot candidate
+[02:11:44][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/trade.txt line: 45. SHLAB B4 2 costly
+[02:11:44][effect_impl.cpp:22746]: [2200.3.10] Log effect, common/scripted_effects/qa.txt:10 @ scripted effect qa_status at file: events/trade.txt line: 46. SHLAB B4 2 stock 700 income -28.51848 trade 700
+[02:11:44][effect_impl.cpp:22746]: [2200.3.10] Log effect, common/scripted_effects/qa.txt:12 @ scripted effect qa_status at file: events/trade.txt line: 46. SHLAB B4 2 market legal
+[02:11:44][effect_impl.cpp:22746]: [2200.3.10] Log effect, common/scripted_effects/qa.txt:14 @ scripted effect qa_status at file: events/trade.txt line: 46. SHLAB B4 2 ordinary fee
+[02:11:44][effect_impl.cpp:22746]: [2200.3.10] Log effect, common/scripted_effects/qa.txt:15 @ scripted effect qa_status at file: events/trade.txt line: 46. SHLAB B4 2 spot candidate
+[02:11:44][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/trade.txt line: 49. SHLAB B4 2 selected
+[02:11:44][effect_impl.cpp:22746]: [2200.3.10] Log effect, common/scripted_effects/qa.txt:10 @ scripted effect qa_status at file: events/trade.txt line: 50. SHLAB B4 2 stock 700 income -28.51848 trade 700
+[02:11:44][effect_impl.cpp:22746]: [2200.3.10] Log effect, common/scripted_effects/qa.txt:12 @ scripted effect qa_status at file: events/trade.txt line: 50. SHLAB B4 2 market legal
+[02:11:44][effect_impl.cpp:22746]: [2200.3.10] Log effect, common/scripted_effects/qa.txt:14 @ scripted effect qa_status at file: events/trade.txt line: 50. SHLAB B4 2 ordinary fee
+[02:11:44][effect_impl.cpp:22746]: [2200.3.10] Log effect, common/scripted_effects/qa.txt:15 @ scripted effect qa_status at file: events/trade.txt line: 50. SHLAB B4 2 spot candidate
+[02:11:44][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/trade.txt line: 41. SHLAB B4 1 supplier eligible
+[02:11:44][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/trade.txt line: 42. SHLAB B4 1 normal
+[02:11:44][effect_impl.cpp:22746]: [2200.3.10] Log effect, common/scripted_effects/qa.txt:10 @ scripted effect qa_status at file: events/trade.txt line: 43. SHLAB B4 1 stock 700 income -25.084 trade 700
+[02:11:44][effect_impl.cpp:22746]: [2200.3.10] Log effect, common/scripted_effects/qa.txt:12 @ scripted effect qa_status at file: events/trade.txt line: 43. SHLAB B4 1 market legal
+[02:11:44][effect_impl.cpp:22746]: [2200.3.10] Log effect, common/scripted_effects/qa.txt:14 @ scripted effect qa_status at file: events/trade.txt line: 43. SHLAB B4 1 ordinary fee
+[02:11:44][effect_impl.cpp:22746]: [2200.3.10] Log effect, common/scripted_effects/qa.txt:15 @ scripted effect qa_status at file: events/trade.txt line: 43. SHLAB B4 1 spot candidate
+[02:11:44][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/trade.txt line: 45. SHLAB B4 1 costly
+[02:11:44][effect_impl.cpp:22746]: [2200.3.10] Log effect, common/scripted_effects/qa.txt:10 @ scripted effect qa_status at file: events/trade.txt line: 46. SHLAB B4 1 stock 700 income -25.084 trade 700
+[02:11:44][effect_impl.cpp:22746]: [2200.3.10] Log effect, common/scripted_effects/qa.txt:12 @ scripted effect qa_status at file: events/trade.txt line: 46. SHLAB B4 1 market legal
+[02:11:44][effect_impl.cpp:22746]: [2200.3.10] Log effect, common/scripted_effects/qa.txt:14 @ scripted effect qa_status at file: events/trade.txt line: 46. SHLAB B4 1 ordinary fee
+[02:11:44][effect_impl.cpp:22746]: [2200.3.10] Log effect, common/scripted_effects/qa.txt:15 @ scripted effect qa_status at file: events/trade.txt line: 46. SHLAB B4 1 spot candidate
+[02:11:44][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/trade.txt line: 49. SHLAB B4 1 selected
+[02:11:44][effect_impl.cpp:22746]: [2200.3.10] Log effect, common/scripted_effects/qa.txt:10 @ scripted effect qa_status at file: events/trade.txt line: 50. SHLAB B4 1 stock 700 income -25.084 trade 700
+[02:11:44][effect_impl.cpp:22746]: [2200.3.10] Log effect, common/scripted_effects/qa.txt:12 @ scripted effect qa_status at file: events/trade.txt line: 50. SHLAB B4 1 market legal
+[02:11:44][effect_impl.cpp:22746]: [2200.3.10] Log effect, common/scripted_effects/qa.txt:14 @ scripted effect qa_status at file: events/trade.txt line: 50. SHLAB B4 1 ordinary fee
+[02:11:44][effect_impl.cpp:22746]: [2200.3.10] Log effect, common/scripted_effects/qa.txt:15 @ scripted effect qa_status at file: events/trade.txt line: 50. SHLAB B4 1 spot candidate
+[02:11:44][effect_impl.cpp:22746]: [2200.3.12] Log effect, file: events/trade.txt line: 65. SHLAB B4 4 day 2
+[02:11:44][effect_impl.cpp:22746]: [2200.3.12] Log effect, common/scripted_effects/qa.txt:10 @ scripted effect qa_status at file: events/trade.txt line: 67. SHLAB B4 4 stock 700 income -35.89661 trade 700
+[02:11:44][effect_impl.cpp:22746]: [2200.3.12] Log effect, common/scripted_effects/qa.txt:12 @ scripted effect qa_status at file: events/trade.txt line: 67. SHLAB B4 4 market legal
+[02:11:44][effect_impl.cpp:22746]: [2200.3.12] Log effect, common/scripted_effects/qa.txt:14 @ scripted effect qa_status at file: events/trade.txt line: 67. SHLAB B4 4 ordinary fee
+[02:11:44][effect_impl.cpp:22746]: [2200.3.12] Log effect, common/scripted_effects/qa.txt:19 @ scripted effect qa_status at file: events/trade.txt line: 67. SHLAB B4 4 asking
+[02:11:44][effect_impl.cpp:22746]: [2200.3.12] Log effect, common/scripted_effects/qa.txt:21 @ scripted effect qa_status at file: events/trade.txt line: 67. SHLAB B4 4 sent
+[02:11:44][effect_impl.cpp:22746]: [2200.3.12] Log effect, file: events/trade.txt line: 65. SHLAB B4 3 day 2
+[02:11:44][effect_impl.cpp:22746]: [2200.3.12] Log effect, common/scripted_effects/qa.txt:10 @ scripted effect qa_status at file: events/trade.txt line: 67. SHLAB B4 3 stock 700 income -33.43069 trade 700
+[02:11:44][effect_impl.cpp:22746]: [2200.3.12] Log effect, common/scripted_effects/qa.txt:11 @ scripted effect qa_status at file: events/trade.txt line: 67. SHLAB B4 3 could ask
+[02:11:44][effect_impl.cpp:22746]: [2200.3.12] Log effect, common/scripted_effects/qa.txt:12 @ scripted effect qa_status at file: events/trade.txt line: 67. SHLAB B4 3 market legal
+[02:11:44][effect_impl.cpp:22746]: [2200.3.12] Log effect, common/scripted_effects/qa.txt:14 @ scripted effect qa_status at file: events/trade.txt line: 67. SHLAB B4 3 ordinary fee
+[02:11:44][effect_impl.cpp:22746]: [2200.3.12] Log effect, common/scripted_effects/qa.txt:16 @ scripted effect qa_status at file: events/trade.txt line: 67. SHLAB B4 3 locked
+[02:11:44][effect_impl.cpp:22746]: [2200.3.12] Log effect, common/scripted_effects/qa.txt:17 @ scripted effect qa_status at file: events/trade.txt line: 67. SHLAB B4 3 trade trial
+[02:11:44][effect_impl.cpp:22746]: [2200.3.12] Log effect, common/scripted_effects/qa.txt:18 @ scripted effect qa_status at file: events/trade.txt line: 67. SHLAB B4 3 waiting
+[02:11:44][effect_impl.cpp:22746]: [2200.3.12] Log effect, file: events/trade.txt line: 65. SHLAB B4 2 day 2
+[02:11:44][effect_impl.cpp:22746]: [2200.3.12] Log effect, common/scripted_effects/qa.txt:10 @ scripted effect qa_status at file: events/trade.txt line: 67. SHLAB B4 2 stock 700 income -28.51848 trade 700
+[02:11:44][effect_impl.cpp:22746]: [2200.3.12] Log effect, common/scripted_effects/qa.txt:11 @ scripted effect qa_status at file: events/trade.txt line: 67. SHLAB B4 2 could ask
+[02:11:44][effect_impl.cpp:22746]: [2200.3.12] Log effect, common/scripted_effects/qa.txt:12 @ scripted effect qa_status at file: events/trade.txt line: 67. SHLAB B4 2 market legal
+[02:11:44][effect_impl.cpp:22746]: [2200.3.12] Log effect, common/scripted_effects/qa.txt:13 @ scripted effect qa_status at file: events/trade.txt line: 67. SHLAB B4 2 high fee
+[02:11:44][effect_impl.cpp:22746]: [2200.3.12] Log effect, common/scripted_effects/qa.txt:16 @ scripted effect qa_status at file: events/trade.txt line: 67. SHLAB B4 2 locked
+[02:11:44][effect_impl.cpp:22746]: [2200.3.12] Log effect, common/scripted_effects/qa.txt:18 @ scripted effect qa_status at file: events/trade.txt line: 67. SHLAB B4 2 waiting
+[02:11:44][effect_impl.cpp:22746]: [2200.3.12] Log effect, file: events/trade.txt line: 65. SHLAB B4 1 day 2
+[02:11:44][effect_impl.cpp:22746]: [2200.3.12] Log effect, common/scripted_effects/qa.txt:10 @ scripted effect qa_status at file: events/trade.txt line: 67. SHLAB B4 1 stock 700 income -25.084 trade 700
+[02:11:44][effect_impl.cpp:22746]: [2200.3.12] Log effect, common/scripted_effects/qa.txt:11 @ scripted effect qa_status at file: events/trade.txt line: 67. SHLAB B4 1 could ask
+[02:11:44][effect_impl.cpp:22746]: [2200.3.12] Log effect, common/scripted_effects/qa.txt:12 @ scripted effect qa_status at file: events/trade.txt line: 67. SHLAB B4 1 market legal
+[02:11:44][effect_impl.cpp:22746]: [2200.3.12] Log effect, common/scripted_effects/qa.txt:14 @ scripted effect qa_status at file: events/trade.txt line: 67. SHLAB B4 1 ordinary fee
+[02:11:44][effect_impl.cpp:22746]: [2200.3.12] Log effect, common/scripted_effects/qa.txt:16 @ scripted effect qa_status at file: events/trade.txt line: 67. SHLAB B4 1 locked
+[02:11:44][effect_impl.cpp:22746]: [2200.3.12] Log effect, common/scripted_effects/qa.txt:17 @ scripted effect qa_status at file: events/trade.txt line: 67. SHLAB B4 1 trade trial
+[02:11:44][effect_impl.cpp:22746]: [2200.3.12] Log effect, common/scripted_effects/qa.txt:18 @ scripted effect qa_status at file: events/trade.txt line: 67. SHLAB B4 1 waiting
+[02:11:46][effect_impl.cpp:22746]: [2200.3.25] Log effect, file: events/trade.txt line: 73. SHLAB B4 4 day 15
+[02:11:46][effect_impl.cpp:22746]: [2200.3.25] Log effect, common/scripted_effects/qa.txt:10 @ scripted effect qa_status at file: events/trade.txt line: 75. SHLAB B4 4 stock 500 income -35.89661 trade 570
+[02:11:46][effect_impl.cpp:22746]: [2200.3.25] Log effect, common/scripted_effects/qa.txt:12 @ scripted effect qa_status at file: events/trade.txt line: 75. SHLAB B4 4 market legal
+[02:11:46][effect_impl.cpp:22746]: [2200.3.25] Log effect, common/scripted_effects/qa.txt:14 @ scripted effect qa_status at file: events/trade.txt line: 75. SHLAB B4 4 ordinary fee
+[02:11:46][effect_impl.cpp:22746]: [2200.3.25] Log effect, common/scripted_effects/qa.txt:19 @ scripted effect qa_status at file: events/trade.txt line: 75. SHLAB B4 4 asking
+[02:11:46][effect_impl.cpp:22746]: [2200.3.25] Log effect, common/scripted_effects/qa.txt:21 @ scripted effect qa_status at file: events/trade.txt line: 75. SHLAB B4 4 sent
+[02:11:46][effect_impl.cpp:22746]: [2200.3.25] Log effect, file: events/trade.txt line: 73. SHLAB B4 3 day 15
+[02:11:46][effect_impl.cpp:22746]: [2200.3.25] Log effect, common/scripted_effects/qa.txt:10 @ scripted effect qa_status at file: events/trade.txt line: 75. SHLAB B4 3 stock 400 income -33.43069 trade 570
+[02:11:46][effect_impl.cpp:22746]: [2200.3.25] Log effect, common/scripted_effects/qa.txt:11 @ scripted effect qa_status at file: events/trade.txt line: 75. SHLAB B4 3 could ask
+[02:11:46][effect_impl.cpp:22746]: [2200.3.25] Log effect, common/scripted_effects/qa.txt:12 @ scripted effect qa_status at file: events/trade.txt line: 75. SHLAB B4 3 market legal
+[02:11:46][effect_impl.cpp:22746]: [2200.3.25] Log effect, common/scripted_effects/qa.txt:14 @ scripted effect qa_status at file: events/trade.txt line: 75. SHLAB B4 3 ordinary fee
+[02:11:46][effect_impl.cpp:22746]: [2200.3.25] Log effect, common/scripted_effects/qa.txt:16 @ scripted effect qa_status at file: events/trade.txt line: 75. SHLAB B4 3 locked
+[02:11:46][effect_impl.cpp:22746]: [2200.3.25] Log effect, common/scripted_effects/qa.txt:17 @ scripted effect qa_status at file: events/trade.txt line: 75. SHLAB B4 3 trade trial
+[02:11:46][effect_impl.cpp:22746]: [2200.3.25] Log effect, common/scripted_effects/qa.txt:18 @ scripted effect qa_status at file: events/trade.txt line: 75. SHLAB B4 3 waiting
+[02:11:46][effect_impl.cpp:22746]: [2200.3.25] Log effect, file: events/trade.txt line: 73. SHLAB B4 2 day 15
+[02:11:46][effect_impl.cpp:22746]: [2200.3.25] Log effect, common/scripted_effects/qa.txt:10 @ scripted effect qa_status at file: events/trade.txt line: 75. SHLAB B4 2 stock 700 income -28.51848 trade 700
+[02:11:46][effect_impl.cpp:22746]: [2200.3.25] Log effect, common/scripted_effects/qa.txt:11 @ scripted effect qa_status at file: events/trade.txt line: 75. SHLAB B4 2 could ask
+[02:11:46][effect_impl.cpp:22746]: [2200.3.25] Log effect, common/scripted_effects/qa.txt:12 @ scripted effect qa_status at file: events/trade.txt line: 75. SHLAB B4 2 market legal
+[02:11:46][effect_impl.cpp:22746]: [2200.3.25] Log effect, common/scripted_effects/qa.txt:13 @ scripted effect qa_status at file: events/trade.txt line: 75. SHLAB B4 2 high fee
+[02:11:46][effect_impl.cpp:22746]: [2200.3.25] Log effect, common/scripted_effects/qa.txt:16 @ scripted effect qa_status at file: events/trade.txt line: 75. SHLAB B4 2 locked
+[02:11:46][effect_impl.cpp:22746]: [2200.3.25] Log effect, common/scripted_effects/qa.txt:18 @ scripted effect qa_status at file: events/trade.txt line: 75. SHLAB B4 2 waiting
+[02:11:46][effect_impl.cpp:22746]: [2200.3.25] Log effect, file: events/trade.txt line: 73. SHLAB B4 1 day 15
+[02:11:46][effect_impl.cpp:22746]: [2200.3.25] Log effect, common/scripted_effects/qa.txt:10 @ scripted effect qa_status at file: events/trade.txt line: 75. SHLAB B4 1 stock 700 income -25.084 trade 700
+[02:11:46][effect_impl.cpp:22746]: [2200.3.25] Log effect, common/scripted_effects/qa.txt:11 @ scripted effect qa_status at file: events/trade.txt line: 75. SHLAB B4 1 could ask
+[02:11:46][effect_impl.cpp:22746]: [2200.3.25] Log effect, common/scripted_effects/qa.txt:12 @ scripted effect qa_status at file: events/trade.txt line: 75. SHLAB B4 1 market legal
+[02:11:46][effect_impl.cpp:22746]: [2200.3.25] Log effect, common/scripted_effects/qa.txt:14 @ scripted effect qa_status at file: events/trade.txt line: 75. SHLAB B4 1 ordinary fee
+[02:11:46][effect_impl.cpp:22746]: [2200.3.25] Log effect, common/scripted_effects/qa.txt:16 @ scripted effect qa_status at file: events/trade.txt line: 75. SHLAB B4 1 locked
+[02:11:46][effect_impl.cpp:22746]: [2200.3.25] Log effect, common/scripted_effects/qa.txt:17 @ scripted effect qa_status at file: events/trade.txt line: 75. SHLAB B4 1 trade trial
+[02:11:46][effect_impl.cpp:22746]: [2200.3.25] Log effect, common/scripted_effects/qa.txt:18 @ scripted effect qa_status at file: events/trade.txt line: 75. SHLAB B4 1 waiting
+[02:11:47][effect_impl.cpp:22746]: [2200.4.1] Log effect, common/scripted_effects/sihai_market.txt:20 @ scripted effect sh_review_quote at file: events/sihai.txt line: 159. SIHAI MARKET RECONSIDER
+[02:11:47][effect_impl.cpp:22746]: [2200.4.1] Log effect, common/scripted_effects/sihai.txt:77 @ scripted effect sh_approach at common/scripted_effects/sihai_market.txt:34 @ scripted effect sh_consider_supply at file: events/sihai.txt line: 197. SIHAI ASK 不明帝国 -> 不明帝国
+[02:11:47][effect_impl.cpp:22746]: [2200.4.1] Log effect, common/scripted_effects/sihai.txt:83 @ scripted effect sh_approach at common/scripted_effects/sihai_market.txt:34 @ scripted effect sh_consider_supply at file: events/sihai.txt line: 197. SIHAI SILENT 不明帝国
+[02:11:48][effect_impl.cpp:22746]: [2200.4.6] Log effect, file: events/trade.txt line: 81. SHLAB B4 4 day 26
+[02:11:48][effect_impl.cpp:22746]: [2200.4.6] Log effect, common/scripted_effects/qa.txt:10 @ scripted effect qa_status at file: events/trade.txt line: 83. SHLAB B4 4 stock 664.09904 income -35.90096 trade 430.07164
+[02:11:48][effect_impl.cpp:22746]: [2200.4.6] Log effect, common/scripted_effects/qa.txt:12 @ scripted effect qa_status at file: events/trade.txt line: 83. SHLAB B4 4 market legal
+[02:11:48][effect_impl.cpp:22746]: [2200.4.6] Log effect, common/scripted_effects/qa.txt:14 @ scripted effect qa_status at file: events/trade.txt line: 83. SHLAB B4 4 ordinary fee
+[02:11:48][effect_impl.cpp:22746]: [2200.4.6] Log effect, common/scripted_effects/qa.txt:19 @ scripted effect qa_status at file: events/trade.txt line: 83. SHLAB B4 4 asking
+[02:11:48][effect_impl.cpp:22746]: [2200.4.6] Log effect, common/scripted_effects/qa.txt:21 @ scripted effect qa_status at file: events/trade.txt line: 83. SHLAB B4 4 sent
+[02:11:48][effect_impl.cpp:22746]: [2200.4.6] Log effect, file: events/trade.txt line: 81. SHLAB B4 3 day 26
+[02:11:48][effect_impl.cpp:22746]: [2200.4.6] Log effect, common/scripted_effects/qa.txt:10 @ scripted effect qa_status at file: events/trade.txt line: 83. SHLAB B4 3 stock 866.61641 income -33.38359 trade 522.33385
+[02:11:48][effect_impl.cpp:22746]: [2200.4.6] Log effect, common/scripted_effects/qa.txt:11 @ scripted effect qa_status at file: events/trade.txt line: 83. SHLAB B4 3 could ask
+[02:11:48][effect_impl.cpp:22746]: [2200.4.6] Log effect, common/scripted_effects/qa.txt:12 @ scripted effect qa_status at file: events/trade.txt line: 83. SHLAB B4 3 market legal
+[02:11:48][effect_impl.cpp:22746]: [2200.4.6] Log effect, common/scripted_effects/qa.txt:14 @ scripted effect qa_status at file: events/trade.txt line: 83. SHLAB B4 3 ordinary fee
+[02:11:48][effect_impl.cpp:22746]: [2200.4.6] Log effect, common/scripted_effects/qa.txt:16 @ scripted effect qa_status at file: events/trade.txt line: 83. SHLAB B4 3 locked
+[02:11:48][effect_impl.cpp:22746]: [2200.4.6] Log effect, common/scripted_effects/qa.txt:17 @ scripted effect qa_status at file: events/trade.txt line: 83. SHLAB B4 3 trade trial
+[02:11:48][effect_impl.cpp:22746]: [2200.4.6] Log effect, common/scripted_effects/qa.txt:18 @ scripted effect qa_status at file: events/trade.txt line: 83. SHLAB B4 3 waiting
+[02:11:48][effect_impl.cpp:22746]: [2200.4.6] Log effect, file: events/trade.txt line: 81. SHLAB B4 2 day 26
+[02:11:48][effect_impl.cpp:22746]: [2200.4.6] Log effect, common/scripted_effects/qa.txt:10 @ scripted effect qa_status at file: events/trade.txt line: 83. SHLAB B4 2 stock 871.481 income -28.519 trade 434.50816
+[02:11:48][effect_impl.cpp:22746]: [2200.4.6] Log effect, common/scripted_effects/qa.txt:12 @ scripted effect qa_status at file: events/trade.txt line: 83. SHLAB B4 2 market legal
+[02:11:48][effect_impl.cpp:22746]: [2200.4.6] Log effect, common/scripted_effects/qa.txt:13 @ scripted effect qa_status at file: events/trade.txt line: 83. SHLAB B4 2 high fee
+[02:11:48][effect_impl.cpp:22746]: [2200.4.6] Log effect, common/scripted_effects/qa.txt:16 @ scripted effect qa_status at file: events/trade.txt line: 83. SHLAB B4 2 locked
+[02:11:48][effect_impl.cpp:22746]: [2200.4.6] Log effect, common/scripted_effects/qa.txt:19 @ scripted effect qa_status at file: events/trade.txt line: 83. SHLAB B4 2 asking
+[02:11:48][effect_impl.cpp:22746]: [2200.4.6] Log effect, common/scripted_effects/qa.txt:21 @ scripted effect qa_status at file: events/trade.txt line: 83. SHLAB B4 2 sent
+[02:11:48][effect_impl.cpp:22746]: [2200.4.6] Log effect, file: events/trade.txt line: 81. SHLAB B4 1 day 26
+[02:11:48][effect_impl.cpp:22746]: [2200.4.6] Log effect, common/scripted_effects/qa.txt:10 @ scripted effect qa_status at file: events/trade.txt line: 83. SHLAB B4 1 stock 874.916 income -25.084 trade 395.10226
+[02:11:48][effect_impl.cpp:22746]: [2200.4.6] Log effect, common/scripted_effects/qa.txt:12 @ scripted effect qa_status at file: events/trade.txt line: 83. SHLAB B4 1 market legal
+[02:11:48][effect_impl.cpp:22746]: [2200.4.6] Log effect, common/scripted_effects/qa.txt:13 @ scripted effect qa_status at file: events/trade.txt line: 83. SHLAB B4 1 high fee
+[02:11:48][effect_impl.cpp:22746]: [2200.4.6] Log effect, common/scripted_effects/qa.txt:16 @ scripted effect qa_status at file: events/trade.txt line: 83. SHLAB B4 1 locked
+[02:11:48][effect_impl.cpp:22746]: [2200.4.6] Log effect, common/scripted_effects/qa.txt:19 @ scripted effect qa_status at file: events/trade.txt line: 83. SHLAB B4 1 asking
+[02:11:48][effect_impl.cpp:22746]: [2200.4.6] Log effect, common/scripted_effects/qa.txt:21 @ scripted effect qa_status at file: events/trade.txt line: 83. SHLAB B4 1 sent
+[02:11:49][effect_impl.cpp:22746]: [2200.4.10] Log effect, common/scripted_effects/sihai.txt:108 @ scripted effect sh_accept at file: events/sihai.txt line: 79. SIHAI SPARE
+[02:11:52][effect_impl.cpp:22746]: [2200.5.1] Log effect, common/scripted_effects/sihai_market.txt:20 @ scripted effect sh_review_quote at file: events/sihai.txt line: 159. SIHAI MARKET RECONSIDER
+[02:11:52][effect_impl.cpp:22746]: [2200.5.1] Log effect, common/scripted_effects/sihai.txt:77 @ scripted effect sh_approach at common/scripted_effects/sihai_market.txt:34 @ scripted effect sh_consider_supply at file: events/sihai.txt line: 197. SIHAI ASK 不明帝国 -> 不明帝国
+[02:11:52][effect_impl.cpp:22746]: [2200.5.1] Log effect, common/scripted_effects/sihai.txt:83 @ scripted effect sh_approach at common/scripted_effects/sihai_market.txt:34 @ scripted effect sh_consider_supply at file: events/sihai.txt line: 197. SIHAI SILENT 不明帝国
+[02:11:53][effect_impl.cpp:22746]: [2200.5.5] Log effect, file: events/trade.txt line: 89. SHLAB B4 4 day 55
+[02:11:53][effect_impl.cpp:22746]: [2200.5.5] Log effect, common/scripted_effects/qa.txt:10 @ scripted effect qa_status at file: events/trade.txt line: 91. SHLAB B4 4 stock 929.05324 income -35.0458 trade 8.89266
+[02:11:53][effect_impl.cpp:22746]: [2200.5.5] Log effect, common/scripted_effects/qa.txt:12 @ scripted effect qa_status at file: events/trade.txt line: 91. SHLAB B4 4 market legal
+[02:11:53][effect_impl.cpp:22746]: [2200.5.5] Log effect, common/scripted_effects/qa.txt:14 @ scripted effect qa_status at file: events/trade.txt line: 91. SHLAB B4 4 ordinary fee
+[02:11:53][effect_impl.cpp:22746]: [2200.5.5] Log effect, common/scripted_effects/qa.txt:20 @ scripted effect qa_status at file: events/trade.txt line: 91. SHLAB B4 4 answered
+[02:11:53][effect_impl.cpp:22746]: [2200.5.5] Log effect, common/scripted_effects/qa.txt:21 @ scripted effect qa_status at file: events/trade.txt line: 91. SHLAB B4 4 sent
+[02:11:53][effect_impl.cpp:22746]: [2200.5.5] Log effect, file: events/trade.txt line: 89. SHLAB B4 3 day 55
+[02:11:53][effect_impl.cpp:22746]: [2200.5.5] Log effect, common/scripted_effects/qa.txt:10 @ scripted effect qa_status at file: events/trade.txt line: 91. SHLAB B4 3 stock 1033.23513 income -33.38128 trade 205.04059
+[02:11:53][effect_impl.cpp:22746]: [2200.5.5] Log effect, common/scripted_effects/qa.txt:12 @ scripted effect qa_status at file: events/trade.txt line: 91. SHLAB B4 3 market legal
+[02:11:53][effect_impl.cpp:22746]: [2200.5.5] Log effect, common/scripted_effects/qa.txt:14 @ scripted effect qa_status at file: events/trade.txt line: 91. SHLAB B4 3 ordinary fee
+[02:11:53][effect_impl.cpp:22746]: [2200.5.5] Log effect, common/scripted_effects/qa.txt:16 @ scripted effect qa_status at file: events/trade.txt line: 91. SHLAB B4 3 locked
+[02:11:53][effect_impl.cpp:22746]: [2200.5.5] Log effect, common/scripted_effects/qa.txt:19 @ scripted effect qa_status at file: events/trade.txt line: 91. SHLAB B4 3 asking
+[02:11:53][effect_impl.cpp:22746]: [2200.5.5] Log effect, common/scripted_effects/qa.txt:21 @ scripted effect qa_status at file: events/trade.txt line: 91. SHLAB B4 3 sent
+[02:11:53][effect_impl.cpp:22746]: [2200.5.5] Log effect, file: events/trade.txt line: 89. SHLAB B4 2 day 55
+[02:11:53][effect_impl.cpp:22746]: [2200.5.5] Log effect, common/scripted_effects/qa.txt:10 @ scripted effect qa_status at file: events/trade.txt line: 91. SHLAB B4 2 stock 1042.96173 income -28.51927 trade 154.1665
+[02:11:53][effect_impl.cpp:22746]: [2200.5.5] Log effect, common/scripted_effects/qa.txt:12 @ scripted effect qa_status at file: events/trade.txt line: 91. SHLAB B4 2 market legal
+[02:11:53][effect_impl.cpp:22746]: [2200.5.5] Log effect, common/scripted_effects/qa.txt:13 @ scripted effect qa_status at file: events/trade.txt line: 91. SHLAB B4 2 high fee
+[02:11:53][effect_impl.cpp:22746]: [2200.5.5] Log effect, common/scripted_effects/qa.txt:16 @ scripted effect qa_status at file: events/trade.txt line: 91. SHLAB B4 2 locked
+[02:11:53][effect_impl.cpp:22746]: [2200.5.5] Log effect, common/scripted_effects/qa.txt:21 @ scripted effect qa_status at file: events/trade.txt line: 91. SHLAB B4 2 sent
+[02:11:53][effect_impl.cpp:22746]: [2200.5.5] Log effect, file: events/trade.txt line: 89. SHLAB B4 1 day 55
+[02:11:53][effect_impl.cpp:22746]: [2200.5.5] Log effect, common/scripted_effects/qa.txt:10 @ scripted effect qa_status at file: events/trade.txt line: 91. SHLAB B4 1 stock 949.832 income -25.084 trade 286.53405
+[02:11:53][effect_impl.cpp:22746]: [2200.5.5] Log effect, common/scripted_effects/qa.txt:12 @ scripted effect qa_status at file: events/trade.txt line: 91. SHLAB B4 1 market legal
+[02:11:53][effect_impl.cpp:22746]: [2200.5.5] Log effect, common/scripted_effects/qa.txt:13 @ scripted effect qa_status at file: events/trade.txt line: 91. SHLAB B4 1 high fee
+[02:11:53][effect_impl.cpp:22746]: [2200.5.5] Log effect, common/scripted_effects/qa.txt:16 @ scripted effect qa_status at file: events/trade.txt line: 91. SHLAB B4 1 locked
+[02:11:53][effect_impl.cpp:22746]: [2200.5.5] Log effect, common/scripted_effects/qa.txt:19 @ scripted effect qa_status at file: events/trade.txt line: 91. SHLAB B4 1 asking
+[02:11:53][effect_impl.cpp:22746]: [2200.5.5] Log effect, common/scripted_effects/qa.txt:21 @ scripted effect qa_status at file: events/trade.txt line: 91. SHLAB B4 1 sent
+[02:11:53][effect_impl.cpp:22746]: [2200.5.7] Log effect, file: events/trade.txt line: 97. SHLAB B4 4 day 57
+[02:11:53][effect_impl.cpp:22746]: [2200.5.7] Log effect, common/scripted_effects/qa.txt:10 @ scripted effect qa_status at file: events/trade.txt line: 99. SHLAB B4 4 stock 929.05324 income -35.0458 trade 8.89266
+[02:11:53][effect_impl.cpp:22746]: [2200.5.7] Log effect, common/scripted_effects/qa.txt:12 @ scripted effect qa_status at file: events/trade.txt line: 99. SHLAB B4 4 market legal
+[02:11:53][effect_impl.cpp:22746]: [2200.5.7] Log effect, common/scripted_effects/qa.txt:14 @ scripted effect qa_status at file: events/trade.txt line: 99. SHLAB B4 4 ordinary fee
+[02:11:53][effect_impl.cpp:22746]: [2200.5.7] Log effect, common/scripted_effects/qa.txt:20 @ scripted effect qa_status at file: events/trade.txt line: 99. SHLAB B4 4 answered
+[02:11:53][effect_impl.cpp:22746]: [2200.5.7] Log effect, common/scripted_effects/qa.txt:21 @ scripted effect qa_status at file: events/trade.txt line: 99. SHLAB B4 4 sent
+[02:11:53][effect_impl.cpp:22746]: [2200.5.7] Log effect, file: events/trade.txt line: 97. SHLAB B4 3 day 57
+[02:11:53][effect_impl.cpp:22746]: [2200.5.7] Log effect, common/scripted_effects/qa.txt:10 @ scripted effect qa_status at file: events/trade.txt line: 99. SHLAB B4 3 stock 1033.23513 income -33.38128 trade 205.04059
+[02:11:53][effect_impl.cpp:22746]: [2200.5.7] Log effect, common/scripted_effects/qa.txt:12 @ scripted effect qa_status at file: events/trade.txt line: 99. SHLAB B4 3 market legal
+[02:11:53][effect_impl.cpp:22746]: [2200.5.7] Log effect, common/scripted_effects/qa.txt:14 @ scripted effect qa_status at file: events/trade.txt line: 99. SHLAB B4 3 ordinary fee
+[02:11:53][effect_impl.cpp:22746]: [2200.5.7] Log effect, common/scripted_effects/qa.txt:16 @ scripted effect qa_status at file: events/trade.txt line: 99. SHLAB B4 3 locked
+[02:11:53][effect_impl.cpp:22746]: [2200.5.7] Log effect, common/scripted_effects/qa.txt:19 @ scripted effect qa_status at file: events/trade.txt line: 99. SHLAB B4 3 asking
+[02:11:53][effect_impl.cpp:22746]: [2200.5.7] Log effect, common/scripted_effects/qa.txt:21 @ scripted effect qa_status at file: events/trade.txt line: 99. SHLAB B4 3 sent
+[02:11:53][effect_impl.cpp:22746]: [2200.5.7] Log effect, file: events/trade.txt line: 97. SHLAB B4 2 day 57
+[02:11:53][effect_impl.cpp:22746]: [2200.5.7] Log effect, common/scripted_effects/qa.txt:10 @ scripted effect qa_status at file: events/trade.txt line: 99. SHLAB B4 2 stock 1042.96173 income -28.51927 trade 154.1665
+[02:11:53][effect_impl.cpp:22746]: [2200.5.7] Log effect, common/scripted_effects/qa.txt:12 @ scripted effect qa_status at file: events/trade.txt line: 99. SHLAB B4 2 market legal
+[02:11:53][effect_impl.cpp:22746]: [2200.5.7] Log effect, common/scripted_effects/qa.txt:13 @ scripted effect qa_status at file: events/trade.txt line: 99. SHLAB B4 2 high fee
+[02:11:53][effect_impl.cpp:22746]: [2200.5.7] Log effect, common/scripted_effects/qa.txt:16 @ scripted effect qa_status at file: events/trade.txt line: 99. SHLAB B4 2 locked
+[02:11:53][effect_impl.cpp:22746]: [2200.5.7] Log effect, common/scripted_effects/qa.txt:21 @ scripted effect qa_status at file: events/trade.txt line: 99. SHLAB B4 2 sent
+[02:11:53][effect_impl.cpp:22746]: [2200.5.7] Log effect, file: events/trade.txt line: 97. SHLAB B4 1 day 57
+[02:11:53][effect_impl.cpp:22746]: [2200.5.7] Log effect, common/scripted_effects/qa.txt:10 @ scripted effect qa_status at file: events/trade.txt line: 99. SHLAB B4 1 stock 949.832 income -25.084 trade 286.53405
+[02:11:53][effect_impl.cpp:22746]: [2200.5.7] Log effect, common/scripted_effects/qa.txt:12 @ scripted effect qa_status at file: events/trade.txt line: 99. SHLAB B4 1 market legal
+[02:11:53][effect_impl.cpp:22746]: [2200.5.7] Log effect, common/scripted_effects/qa.txt:13 @ scripted effect qa_status at file: events/trade.txt line: 99. SHLAB B4 1 high fee
+[02:11:53][effect_impl.cpp:22746]: [2200.5.7] Log effect, common/scripted_effects/qa.txt:16 @ scripted effect qa_status at file: events/trade.txt line: 99. SHLAB B4 1 locked
+[02:11:53][effect_impl.cpp:22746]: [2200.5.7] Log effect, common/scripted_effects/qa.txt:19 @ scripted effect qa_status at file: events/trade.txt line: 99. SHLAB B4 1 asking
+[02:11:53][effect_impl.cpp:22746]: [2200.5.7] Log effect, common/scripted_effects/qa.txt:21 @ scripted effect qa_status at file: events/trade.txt line: 99. SHLAB B4 1 sent
+[02:11:58][effect_impl.cpp:22746]: [2200.6.8] Log effect, file: events/trade.txt line: 105. SHLAB B4 4 day 88
+[02:11:58][effect_impl.cpp:22746]: [2200.6.8] Log effect, common/scripted_effects/qa.txt:10 @ scripted effect qa_status at file: events/trade.txt line: 107. SHLAB B4 4 stock 794.00581 income -35.04743 trade 136.88129
+[02:11:58][effect_impl.cpp:22746]: [2200.6.8] Log effect, common/scripted_effects/qa.txt:12 @ scripted effect qa_status at file: events/trade.txt line: 107. SHLAB B4 4 market legal
+[02:11:58][effect_impl.cpp:22746]: [2200.6.8] Log effect, common/scripted_effects/qa.txt:14 @ scripted effect qa_status at file: events/trade.txt line: 107. SHLAB B4 4 ordinary fee
+[02:11:58][effect_impl.cpp:22746]: [2200.6.8] Log effect, common/scripted_effects/qa.txt:20 @ scripted effect qa_status at file: events/trade.txt line: 107. SHLAB B4 4 answered
+[02:11:58][effect_impl.cpp:22746]: [2200.6.8] Log effect, common/scripted_effects/qa.txt:21 @ scripted effect qa_status at file: events/trade.txt line: 107. SHLAB B4 4 sent
+[02:11:58][effect_impl.cpp:22746]: [2200.6.8] Log effect, file: events/trade.txt line: 105. SHLAB B4 3 day 88
+[02:11:58][effect_impl.cpp:22746]: [2200.6.8] Log effect, common/scripted_effects/qa.txt:10 @ scripted effect qa_status at file: events/trade.txt line: 107. SHLAB B4 3 stock 902.86204 income -30.37309 trade 289.91087
+[02:11:58][effect_impl.cpp:22746]: [2200.6.8] Log effect, common/scripted_effects/qa.txt:12 @ scripted effect qa_status at file: events/trade.txt line: 107. SHLAB B4 3 market legal
+[02:11:58][effect_impl.cpp:22746]: [2200.6.8] Log effect, common/scripted_effects/qa.txt:14 @ scripted effect qa_status at file: events/trade.txt line: 107. SHLAB B4 3 ordinary fee
+[02:11:58][effect_impl.cpp:22746]: [2200.6.8] Log effect, common/scripted_effects/qa.txt:16 @ scripted effect qa_status at file: events/trade.txt line: 107. SHLAB B4 3 locked
+[02:11:58][effect_impl.cpp:22746]: [2200.6.8] Log effect, common/scripted_effects/qa.txt:19 @ scripted effect qa_status at file: events/trade.txt line: 107. SHLAB B4 3 asking
+[02:11:58][effect_impl.cpp:22746]: [2200.6.8] Log effect, common/scripted_effects/qa.txt:21 @ scripted effect qa_status at file: events/trade.txt line: 107. SHLAB B4 3 sent
+[02:11:58][effect_impl.cpp:22746]: [2200.6.8] Log effect, file: events/trade.txt line: 105. SHLAB B4 2 day 88
+[02:11:58][effect_impl.cpp:22746]: [2200.6.8] Log effect, common/scripted_effects/qa.txt:10 @ scripted effect qa_status at file: events/trade.txt line: 107. SHLAB B4 2 stock 917.44193 income -25.5198 trade 292.51445
+[02:11:58][effect_impl.cpp:22746]: [2200.6.8] Log effect, common/scripted_effects/qa.txt:12 @ scripted effect qa_status at file: events/trade.txt line: 107. SHLAB B4 2 market legal
+[02:11:58][effect_impl.cpp:22746]: [2200.6.8] Log effect, common/scripted_effects/qa.txt:13 @ scripted effect qa_status at file: events/trade.txt line: 107. SHLAB B4 2 high fee
+[02:11:58][effect_impl.cpp:22746]: [2200.6.8] Log effect, common/scripted_effects/qa.txt:16 @ scripted effect qa_status at file: events/trade.txt line: 107. SHLAB B4 2 locked
+[02:11:58][effect_impl.cpp:22746]: [2200.6.8] Log effect, common/scripted_effects/qa.txt:21 @ scripted effect qa_status at file: events/trade.txt line: 107. SHLAB B4 2 sent
+[02:11:58][effect_impl.cpp:22746]: [2200.6.8] Log effect, file: events/trade.txt line: 105. SHLAB B4 1 day 88
+[02:11:58][effect_impl.cpp:22746]: [2200.6.8] Log effect, common/scripted_effects/qa.txt:10 @ scripted effect qa_status at file: events/trade.txt line: 107. SHLAB B4 1 stock 924.748 income -25.084 trade 118.94362
+[02:11:58][effect_impl.cpp:22746]: [2200.6.8] Log effect, common/scripted_effects/qa.txt:12 @ scripted effect qa_status at file: events/trade.txt line: 107. SHLAB B4 1 market legal
+[02:11:58][effect_impl.cpp:22746]: [2200.6.8] Log effect, common/scripted_effects/qa.txt:14 @ scripted effect qa_status at file: events/trade.txt line: 107. SHLAB B4 1 ordinary fee
+[02:11:58][effect_impl.cpp:22746]: [2200.6.8] Log effect, common/scripted_effects/qa.txt:16 @ scripted effect qa_status at file: events/trade.txt line: 107. SHLAB B4 1 locked
+[02:11:58][effect_impl.cpp:22746]: [2200.6.8] Log effect, common/scripted_effects/qa.txt:21 @ scripted effect qa_status at file: events/trade.txt line: 107. SHLAB B4 1 sent
+[02:12:03][effect_impl.cpp:22746]: [2200.7.10] Log effect, file: events/sihai.txt line: 137. SIHAI NO UPDATE
+[02:12:03][effect_impl.cpp:22746]: [2200.7.10] Log effect, file: events/sihai.txt line: 145. SIHAI UNRESOLVED 不明帝国
+[02:12:03][effect_impl.cpp:22746]: [2200.7.10] Log effect, file: events/trade.txt line: 113. SHLAB B4 4 day 120
+[02:12:03][effect_impl.cpp:22746]: [2200.7.10] Log effect, common/scripted_effects/qa.txt:10 @ scripted effect qa_status at file: events/trade.txt line: 115. SHLAB B4 4 stock 758.95621 income -35.0496 trade 264.95676
+[02:12:03][effect_impl.cpp:22746]: [2200.7.10] Log effect, common/scripted_effects/qa.txt:12 @ scripted effect qa_status at file: events/trade.txt line: 115. SHLAB B4 4 market legal
+[02:12:03][effect_impl.cpp:22746]: [2200.7.10] Log effect, common/scripted_effects/qa.txt:14 @ scripted effect qa_status at file: events/trade.txt line: 115. SHLAB B4 4 ordinary fee
+[02:12:03][effect_impl.cpp:22746]: [2200.7.10] Log effect, common/scripted_effects/qa.txt:21 @ scripted effect qa_status at file: events/trade.txt line: 115. SHLAB B4 4 sent
+[02:12:03][effect_impl.cpp:22746]: [2200.7.10] Log effect, file: events/trade.txt line: 113. SHLAB B4 3 day 120
+[02:12:03][effect_impl.cpp:22746]: [2200.7.10] Log effect, common/scripted_effects/qa.txt:10 @ scripted effect qa_status at file: events/trade.txt line: 115. SHLAB B4 3 stock 672.52863 income -30.33341 trade 97.39356
+[02:12:03][effect_impl.cpp:22746]: [2200.7.10] Log effect, common/scripted_effects/qa.txt:12 @ scripted effect qa_status at file: events/trade.txt line: 115. SHLAB B4 3 market legal
+[02:12:03][effect_impl.cpp:22746]: [2200.7.10] Log effect, common/scripted_effects/qa.txt:14 @ scripted effect qa_status at file: events/trade.txt line: 115. SHLAB B4 3 ordinary fee
+[02:12:03][effect_impl.cpp:22746]: [2200.7.10] Log effect, common/scripted_effects/qa.txt:16 @ scripted effect qa_status at file: events/trade.txt line: 115. SHLAB B4 3 locked
+[02:12:03][effect_impl.cpp:22746]: [2200.7.10] Log effect, common/scripted_effects/qa.txt:21 @ scripted effect qa_status at file: events/trade.txt line: 115. SHLAB B4 3 sent
+[02:12:03][effect_impl.cpp:22746]: [2200.7.10] Log effect, file: events/trade.txt line: 113. SHLAB B4 2 day 120
+[02:12:03][effect_impl.cpp:22746]: [2200.7.10] Log effect, common/scripted_effects/qa.txt:10 @ scripted effect qa_status at file: events/trade.txt line: 115. SHLAB B4 2 stock 1091.92161 income -25.52032 trade 153.8911
+[02:12:03][effect_impl.cpp:22746]: [2200.7.10] Log effect, common/scripted_effects/qa.txt:12 @ scripted effect qa_status at file: events/trade.txt line: 115. SHLAB B4 2 market legal
+[02:12:03][effect_impl.cpp:22746]: [2200.7.10] Log effect, common/scripted_effects/qa.txt:14 @ scripted effect qa_status at file: events/trade.txt line: 115. SHLAB B4 2 ordinary fee
+[02:12:03][effect_impl.cpp:22746]: [2200.7.10] Log effect, common/scripted_effects/qa.txt:16 @ scripted effect qa_status at file: events/trade.txt line: 115. SHLAB B4 2 locked
+[02:12:03][effect_impl.cpp:22746]: [2200.7.10] Log effect, common/scripted_effects/qa.txt:21 @ scripted effect qa_status at file: events/trade.txt line: 115. SHLAB B4 2 sent
+[02:12:03][effect_impl.cpp:22746]: [2200.7.10] Log effect, file: events/trade.txt line: 113. SHLAB B4 1 day 120
+[02:12:03][effect_impl.cpp:22746]: [2200.7.10] Log effect, common/scripted_effects/qa.txt:10 @ scripted effect qa_status at file: events/trade.txt line: 115. SHLAB B4 1 stock 899.664 income -25.084 trade 217.94524
+[02:12:03][effect_impl.cpp:22746]: [2200.7.10] Log effect, common/scripted_effects/qa.txt:12 @ scripted effect qa_status at file: events/trade.txt line: 115. SHLAB B4 1 market legal
+[02:12:03][effect_impl.cpp:22746]: [2200.7.10] Log effect, common/scripted_effects/qa.txt:14 @ scripted effect qa_status at file: events/trade.txt line: 115. SHLAB B4 1 ordinary fee
+[02:12:03][effect_impl.cpp:22746]: [2200.7.10] Log effect, common/scripted_effects/qa.txt:16 @ scripted effect qa_status at file: events/trade.txt line: 115. SHLAB B4 1 locked
+[02:12:03][effect_impl.cpp:22746]: [2200.7.10] Log effect, common/scripted_effects/qa.txt:21 @ scripted effect qa_status at file: events/trade.txt line: 115. SHLAB B4 1 sent
+[02:12:08][effect_impl.cpp:22746]: [2200.8.11] Log effect, file: events/trade.txt line: 121. SHLAB B4 4 day 151
+[02:12:08][effect_impl.cpp:22746]: [2200.8.11] Log effect, common/scripted_effects/qa.txt:10 @ scripted effect qa_status at file: events/trade.txt line: 123. SHLAB B4 4 stock 996.86497 income 37.90876 trade 29.2605
+[02:12:08][effect_impl.cpp:22746]: [2200.8.11] Log effect, common/scripted_effects/qa.txt:12 @ scripted effect qa_status at file: events/trade.txt line: 123. SHLAB B4 4 market legal
+[02:12:08][effect_impl.cpp:22746]: [2200.8.11] Log effect, common/scripted_effects/qa.txt:14 @ scripted effect qa_status at file: events/trade.txt line: 123. SHLAB B4 4 ordinary fee
+[02:12:08][effect_impl.cpp:22746]: [2200.8.11] Log effect, common/scripted_effects/qa.txt:21 @ scripted effect qa_status at file: events/trade.txt line: 123. SHLAB B4 4 sent
+[02:12:08][effect_impl.cpp:22746]: [2200.8.11] Log effect, file: events/trade.txt line: 121. SHLAB B4 3 day 151
+[02:12:08][effect_impl.cpp:22746]: [2200.8.11] Log effect, common/scripted_effects/qa.txt:10 @ scripted effect qa_status at file: events/trade.txt line: 123. SHLAB B4 3 stock 689.23727 income 16.70864 trade 113.34155
+[02:12:08][effect_impl.cpp:22746]: [2200.8.11] Log effect, common/scripted_effects/qa.txt:12 @ scripted effect qa_status at file: events/trade.txt line: 123. SHLAB B4 3 market legal
+[02:12:08][effect_impl.cpp:22746]: [2200.8.11] Log effect, common/scripted_effects/qa.txt:14 @ scripted effect qa_status at file: events/trade.txt line: 123. SHLAB B4 3 ordinary fee
+[02:12:08][effect_impl.cpp:22746]: [2200.8.11] Log effect, common/scripted_effects/qa.txt:16 @ scripted effect qa_status at file: events/trade.txt line: 123. SHLAB B4 3 locked
+[02:12:08][effect_impl.cpp:22746]: [2200.8.11] Log effect, common/scripted_effects/qa.txt:21 @ scripted effect qa_status at file: events/trade.txt line: 123. SHLAB B4 3 sent
+[02:12:08][effect_impl.cpp:22746]: [2200.8.11] Log effect, file: events/trade.txt line: 121. SHLAB B4 2 day 151
+[02:12:08][effect_impl.cpp:22746]: [2200.8.11] Log effect, common/scripted_effects/qa.txt:10 @ scripted effect qa_status at file: events/trade.txt line: 123. SHLAB B4 2 stock 1114.16076 income 22.23915 trade 86.73617
+[02:12:08][effect_impl.cpp:22746]: [2200.8.11] Log effect, common/scripted_effects/qa.txt:12 @ scripted effect qa_status at file: events/trade.txt line: 123. SHLAB B4 2 market legal
+[02:12:08][effect_impl.cpp:22746]: [2200.8.11] Log effect, common/scripted_effects/qa.txt:14 @ scripted effect qa_status at file: events/trade.txt line: 123. SHLAB B4 2 ordinary fee
+[02:12:08][effect_impl.cpp:22746]: [2200.8.11] Log effect, common/scripted_effects/qa.txt:16 @ scripted effect qa_status at file: events/trade.txt line: 123. SHLAB B4 2 locked
+[02:12:08][effect_impl.cpp:22746]: [2200.8.11] Log effect, common/scripted_effects/qa.txt:21 @ scripted effect qa_status at file: events/trade.txt line: 123. SHLAB B4 2 sent
+[02:12:08][effect_impl.cpp:22746]: [2200.8.11] Log effect, file: events/trade.txt line: 121. SHLAB B4 1 day 151
+[02:12:08][effect_impl.cpp:22746]: [2200.8.11] Log effect, common/scripted_effects/qa.txt:10 @ scripted effect qa_status at file: events/trade.txt line: 123. SHLAB B4 1 stock 1020.9 income 21.236 trade 109.71369
+[02:12:08][effect_impl.cpp:22746]: [2200.8.11] Log effect, common/scripted_effects/qa.txt:12 @ scripted effect qa_status at file: events/trade.txt line: 123. SHLAB B4 1 market legal
+[02:12:08][effect_impl.cpp:22746]: [2200.8.11] Log effect, common/scripted_effects/qa.txt:14 @ scripted effect qa_status at file: events/trade.txt line: 123. SHLAB B4 1 ordinary fee
+[02:12:08][effect_impl.cpp:22746]: [2200.8.11] Log effect, common/scripted_effects/qa.txt:16 @ scripted effect qa_status at file: events/trade.txt line: 123. SHLAB B4 1 locked
+[02:12:08][effect_impl.cpp:22746]: [2200.8.11] Log effect, common/scripted_effects/qa.txt:21 @ scripted effect qa_status at file: events/trade.txt line: 123. SHLAB B4 1 sent
+[02:12:16][effect_impl.cpp:22746]: [2200.8.24] Log effect, file:  line: 1. SHLIVE B4 player_out ai_in specials_out

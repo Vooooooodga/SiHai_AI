@@ -1,0 +1,21 @@
+{
+  "scope": "Offline parsed filters. Locked applicant, valid address. No assumption of engine scheduler precision.",
+  "gates": 28672,
+  "rights": 160,
+  "reviews": 16,
+  "repeat": {
+    "16": 1,
+    "17": 1,
+    "18": 1,
+    "19": 1,
+    "20": 1,
+    "21": 1,
+    "22": 1,
+    "23": 1,
+    "24": 1,
+    "25": 1
+  },
+  "lapse": 16,
+  "stop": 26,
+  "ttl": 22
+}

@@ -1,0 +1,39 @@
+# Use the save's actual scenario thresholds. Coincident mid/end boundaries belong to late.
+sh_early = { mid_game_years_passed < 0 end_game_years_passed < 0 }
+sh_middle = { mid_game_years_passed >= 0 end_game_years_passed < 0 }
+sh_late = { end_game_years_passed >= 0 }
+# Only neighbouring threats with communications or an attack on own territory.
+sh_crisis_here = {
+    OR = {
+        any_neighbor_country = { has_communications = root is_crisis_faction = yes is_hostile = root }
+        any_owned_colony = { exists = planet planet = { is_under_crisis_bombardment = yes } }
+    }
+}
+sh_war_load = { count_war = { count > 1 limit = { always = yes } } }
+sh_frontier = {
+    is_at_war = no
+    has_ai_expansion_plan = yes
+    has_resource = { type = minerals amount > 300 }
+    has_monthly_income = { resource = minerals value > 0 }
+    has_monthly_income = { resource = energy value > 0 }
+    sh_deficit = no
+    NOR = { has_country_flag = sh_alarm has_country_flag = sh_defend has_country_flag = sh_hit_crisis has_country_flag = sh_hit_raid has_country_flag = sh_hazard }
+}
+sh_interdependent = {
+    OR = {
+        has_federation = yes
+        any_relation = { has_commercial_pact = prev }
+        any_relation = { has_research_agreement = prev }
+    }
+}
+sh_local_work = {
+    sh_active = yes
+    is_nomadic = no
+    has_resource = { type = minerals amount > 200 }
+    has_monthly_income = { resource = energy value > 0 }
+    OR = {
+        has_country_flag = sh_home
+        has_country_flag = sh_retry_local
+        AND = { has_country_flag = sh_tight sh_need = yes }
+    }
+}

@@ -1,0 +1,10 @@
+{
+  "scope": "Extra category entry, synthetic inputs. No inferred engine spending.",
+  "checks": {
+    "country": 15360,
+    "network": 768,
+    "pooling": 1536,
+    "finance": 7000
+  },
+  "empty": false
+}

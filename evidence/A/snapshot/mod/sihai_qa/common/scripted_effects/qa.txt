@@ -1,0 +1,33 @@
+shlab_stock = {
+    set_variable = { which = qa_stock value = 700 }
+    set_resource = { resource = minerals value = qa_stock }
+    set_resource = { resource = trade value = qa_stock }
+}
+shlab_status = {
+    export_resource_income_to_variable = { resource = minerals variable = mi }
+    export_resource_stockpile_to_variable = { resource = minerals variable = ms }
+    export_resource_stockpile_to_variable = { resource = trade variable = ts }
+    export_trigger_value_to_variable = { trigger = fleet_power variable = fv }
+    log = "SHLAB [This.GetName] minerals [This.ms] income [This.mi] trade [This.ts] fleet [This.fv]"
+    if = { limit = { has_policy_flag = diplo_stance_expansionist } log = "SHLAB policy EXPANSIONIST" }
+    if = { limit = { has_policy_flag = diplo_stance_cooperative } log = "SHLAB policy COOPERATIVE" }
+    if = { limit = { can_change_policy = diplomatic_stance } log = "SHLAB can_change yes" }
+    else = { log = "SHLAB can_change no" }
+    if = { limit = { can_set_policy = { policy = diplomatic_stance option = diplo_stance_cooperative } } log = "SHLAB can_set yes" }
+    if = { limit = { sh_wait_possible = yes } log = "SHLAB viable" }
+    if = { limit = { has_country_flag = sh_reset } log = "SHLAB reset" }
+    if = { limit = { sh_active = yes } log = "SHLAB active" }
+}
+shlab_power = {
+    if = { limit = { fleet_power < event_target:sh_peer.trigger:fleet_power } log = "SHLAB actual actor weaker" }
+    if = { limit = { relative_power = { who = event_target:sh_peer category = fleet value > equivalent } } log = "SHLAB actor compare peer ABOVE" }
+    if = { limit = { relative_power = { who = event_target:sh_peer category = fleet value < equivalent } } log = "SHLAB actor compare peer BELOW" }
+    if = { limit = { relative_power = { who = event_target:sh_peer category = fleet value = equivalent } } log = "SHLAB actor compare peer EQUAL" }
+    if = { limit = { has_intel = { who = event_target:sh_peer intel = resource_production } } log = "SHLAB source FRESH" }
+    else_if = { limit = { has_stale_intel = { who = event_target:sh_peer intel = resource_production } } log = "SHLAB source STALE" }
+    else = { log = "SHLAB source UNKNOWN" }
+}
+shlab_fake_wait = {
+    set_timed_country_flag = { flag = sh_asking days = 45 }
+    set_timed_country_flag = { flag = sh_wait@event_target:sh_peer days = 45 }
+}

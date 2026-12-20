@@ -1,0 +1,18 @@
+{
+  "scope": "Passage script truth table. Native legality and historical timers supplied. Does not estimate in-game probabilities.",
+  "matrices": 28672,
+  "eligible": 7,
+  "exclusions": 257,
+  "money": 36,
+  "times": {
+    "sh_gate_due": 45,
+    "sh_pace": 90,
+    "sh_recent_gate@from": 720,
+    "sh_gate_review": 110,
+    "sh_gate_rest": 360,
+    "sh_gate_single": 70,
+    "sh_gate_return": 70,
+    "sh_mutual@from": 1080,
+    "sh_unreturned@from": 1080
+  }
+}

@@ -1,0 +1,16 @@
+[02:10:41][eventmanager.cpp:303]: >=== NAMESPACE > 'sihaiwater' is set to #10300000
+[02:10:41][eventmanager.cpp:303]: >=== NAMESPACE > 'shlab' is set to #11500000
+Workshop missing-file messages (IDs omitted) = 26
+Other nonempty lines = 12
+[02:10:36][lexer.cpp:476]: Location: common/scripted_effects/qa.txt(10): Backslash followed by neither quote nor backslash, if you meant to write a single backslash, write two backslashes.
+[02:10:36][lexer.cpp:476]: Location: common/scripted_effects/qa.txt(11): Backslash followed by neither quote nor backslash, if you meant to write a single backslash, write two backslashes.
+[02:10:36][lexer.cpp:476]: Location: common/scripted_effects/qa.txt(12): Backslash followed by neither quote nor backslash, if you meant to write a single backslash, write two backslashes.
+[02:10:36][lexer.cpp:476]: Location: common/scripted_effects/qa.txt(13): Backslash followed by neither quote nor backslash, if you meant to write a single backslash, write two backslashes.
+[02:10:36][lexer.cpp:476]: Location: common/scripted_effects/qa.txt(14): Backslash followed by neither quote nor backslash, if you meant to write a single backslash, write two backslashes.
+[02:10:36][lexer.cpp:476]: Location: common/scripted_effects/qa.txt(15): Backslash followed by neither quote nor backslash, if you meant to write a single backslash, write two backslashes.
+[02:10:36][lexer.cpp:476]: Location: common/scripted_effects/qa.txt(16): Backslash followed by neither quote nor backslash, if you meant to write a single backslash, write two backslashes.
+[02:10:36][lexer.cpp:476]: Location: common/scripted_effects/qa.txt(17): Backslash followed by neither quote nor backslash, if you meant to write a single backslash, write two backslashes.
+[02:10:36][lexer.cpp:476]: Location: common/scripted_effects/qa.txt(18): Backslash followed by neither quote nor backslash, if you meant to write a single backslash, write two backslashes.
+[02:10:36][lexer.cpp:476]: Location: common/scripted_effects/qa.txt(19): Backslash followed by neither quote nor backslash, if you meant to write a single backslash, write two backslashes.
+[02:10:36][lexer.cpp:476]: Location: common/scripted_effects/qa.txt(20): Backslash followed by neither quote nor backslash, if you meant to write a single backslash, write two backslashes.
+[02:10:36][lexer.cpp:476]: Location: common/scripted_effects/qa.txt(21): Backslash followed by neither quote nor backslash, if you meant to write a single backslash, write two backslashes.

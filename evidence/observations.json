@@ -1,0 +1,275 @@
+{
+  "mode": "Date joins between native callbacks, tagged QA receipts and untagged outcome dates, not spending or causality",
+  "receipts": [
+    {
+      "actor": "7",
+      "route": "home",
+      "callback": "2201.1.8",
+      "accepted": "2201.1.8",
+      "outcome": "DOMESTIC STABLE",
+      "end": "2201.4.22",
+      "delta": 104,
+      "lines": [
+        79,
+        80,
+        86,
+        91
+      ]
+    },
+    {
+      "actor": "1",
+      "route": "home",
+      "callback": "2201.3.3",
+      "accepted": "2201.3.3",
+      "outcome": "DOMESTIC STABLE",
+      "end": "2201.6.17",
+      "delta": 104,
+      "lines": [
+        88,
+        89,
+        90,
+        97
+      ]
+    },
+    {
+      "actor": "9",
+      "route": "home",
+      "callback": "2202.1.23",
+      "accepted": "2202.1.23",
+      "outcome": "DOMESTIC STABLE",
+      "end": "2202.5.7",
+      "delta": 104,
+      "lines": [
+        124,
+        125,
+        128,
+        133
+      ]
+    },
+    {
+      "actor": "7",
+      "route": "home",
+      "callback": "2202.2.10",
+      "accepted": "2202.2.10",
+      "outcome": "DOMESTIC STABLE",
+      "end": "2202.5.24",
+      "delta": 104,
+      "lines": [
+        129,
+        130,
+        131,
+        138
+      ]
+    },
+    {
+      "actor": "5",
+      "route": "scout",
+      "callback": "2202.6.14",
+      "accepted": "2202.6.15",
+      "outcome": "ORBITAL STABLE",
+      "end": "2202.9.30",
+      "delta": 105,
+      "lines": [
+        139,
+        140,
+        146,
+        149
+      ]
+    },
+    {
+      "actor": "2",
+      "route": "home",
+      "callback": "2202.10.2",
+      "accepted": "2202.10.2",
+      "outcome": "DOMESTIC STABLE",
+      "end": "2203.1.16",
+      "delta": 104,
+      "lines": [
+        151,
+        152,
+        157,
+        188
+      ]
+    },
+    {
+      "actor": "7",
+      "route": "home",
+      "callback": "2203.3.12",
+      "accepted": "2203.3.12",
+      "outcome": "DOMESTIC STABLE",
+      "end": "2203.6.26",
+      "delta": 104,
+      "lines": [
+        196,
+        197,
+        199,
+        202
+      ]
+    },
+    {
+      "actor": "3",
+      "route": "scout",
+      "callback": "2203.7.14",
+      "accepted": "2203.7.15",
+      "outcome": "ORBITAL STABLE",
+      "end": "2203.10.30",
+      "delta": 105,
+      "lines": [
+        204,
+        205,
+        209,
+        219
+      ]
+    },
+    {
+      "actor": "5",
+      "route": "scout",
+      "callback": "2203.8.30",
+      "accepted": "2203.9.1",
+      "outcome": "ORBITAL STABLE",
+      "end": "2203.12.16",
+      "delta": 105,
+      "lines": [
+        211,
+        212,
+        213,
+        226
+      ]
+    },
+    {
+      "actor": "4",
+      "route": "home",
+      "callback": "2203.10.23",
+      "accepted": "2203.10.23",
+      "outcome": "INCONCLUSIVE",
+      "end": "2204.2.7",
+      "delta": 104,
+      "lines": [
+        217,
+        218,
+        220,
+        265
+      ]
+    },
+    {
+      "actor": "9",
+      "route": "scout",
+      "callback": "2204.1.2",
+      "accepted": "2204.1.3",
+      "outcome": "ORBITAL STABLE",
+      "end": "2204.4.18",
+      "delta": 105,
+      "lines": [
+        232,
+        262,
+        264,
+        273
+      ]
+    },
+    {
+      "actor": "1",
+      "route": "home",
+      "callback": "2204.10.1",
+      "accepted": "2204.10.1",
+      "outcome": "INCONCLUSIVE",
+      "end": "2205.1.15",
+      "delta": 104,
+      "lines": [
+        289,
+        290,
+        291,
+        335
+      ]
+    },
+    {
+      "actor": "8",
+      "route": "home",
+      "callback": "2204.11.29",
+      "accepted": "2204.11.29",
+      "outcome": "DOMESTIC STABLE",
+      "end": "2205.3.13",
+      "delta": 104,
+      "lines": [
+        297,
+        298,
+        299,
+        344
+      ]
+    },
+    {
+      "actor": "5",
+      "route": "scout",
+      "callback": "2205.2.13",
+      "accepted": "2205.2.14",
+      "outcome": "ORBITAL STABLE",
+      "end": "2205.5.29",
+      "delta": 105,
+      "lines": [
+        339,
+        340,
+        342,
+        357
+      ]
+    },
+    {
+      "actor": "7",
+      "route": "home",
+      "callback": "2205.4.11",
+      "accepted": "2205.4.11",
+      "outcome": "DOMESTIC STABLE",
+      "end": "2205.7.25",
+      "delta": 104,
+      "lines": [
+        349,
+        350,
+        355,
+        368
+      ]
+    },
+    {
+      "actor": "6",
+      "route": "home",
+      "callback": "2205.7.8",
+      "accepted": "2205.7.8",
+      "outcome": "DOMESTIC STABLE",
+      "end": "2205.10.22",
+      "delta": 104,
+      "lines": [
+        365,
+        366,
+        369,
+        382
+      ]
+    },
+    {
+      "actor": "2",
+      "route": "home",
+      "callback": "2205.8.4",
+      "accepted": "2205.8.4",
+      "outcome": "DOMESTIC STABLE",
+      "end": "2205.11.18",
+      "delta": 104,
+      "lines": [
+        370,
+        371,
+        376,
+        383
+      ]
+    },
+    {
+      "actor": "1",
+      "route": "home",
+      "callback": "2205.12.29",
+      "accepted": "2205.12.29",
+      "outcome": "observation ended",
+      "end": null,
+      "delta": null,
+      "lines": [
+        394,
+        395,
+        396,
+        null
+      ]
+    }
+  ]
+}

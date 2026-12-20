@@ -1,0 +1,175 @@
+[23:52:04][game_application.cpp:264]: Game Version: Corona Borealis v4.6.2
+[23:52:48][gamestate.cpp:7017]: Generating Galaxy! Random seed for the launch option: random=486873947
+[23:52:48][galaxy_generator.cpp:4569]: Generating World! Specified Seed: 1276155283
+[23:52:58][effect_impl.cpp:22746]: [2200.1.4] Log effect, file: events/qa.txt line: 14. SHLAB PLAYER excluded
+[23:52:58][effect_impl.cpp:22746]: [2200.1.4] Log effect, file: events/qa.txt line: 17. SHLAB EARLY exclusive
+[23:52:58][effect_impl.cpp:22746]: [2200.1.4] Log effect, file: events/qa.txt line: 22. SHLAB difficulty 2
+[23:52:58][effect_impl.cpp:22746]: [2200.1.4] Log effect, file: events/qa.txt line: 27. SHLAB DLC Nemesis
+[23:52:58][effect_impl.cpp:22746]: [2200.1.4] Log effect, file: events/qa.txt line: 28. SHLAB DLC Overlord
+[23:52:58][effect_impl.cpp:22746]: [2200.1.4] Log effect, file: events/qa.txt line: 29. SHLAB DLC Federations
+[23:52:58][effect_impl.cpp:22746]: [2200.1.4] Log effect, file: events/qa.txt line: 30. SHLAB DLC Megacorp
+[23:52:58][effect_impl.cpp:22746]: [2200.1.4] Log effect, file: events/qa.txt line: 31. SHLAB DLC The Machine Age
+[23:52:58][effect_impl.cpp:22746]: [2200.1.4] Log effect, file: events/qa.txt line: 32. SHLAB DLC BioGenesis
+[23:52:58][effect_impl.cpp:22746]: [2200.1.4] Log effect, file: events/qa.txt line: 34. SHLAB DLC Galactic Paragons
+[23:52:58][effect_impl.cpp:22746]: [2200.1.4] Log effect, file: events/qa.txt line: 35. SHLAB DLC Shadows of the Shroud
+[23:52:58][effect_impl.cpp:22746]: [2200.1.4] Log effect, file: events/qa.txt line: 36. SHLAB DLC First Contact Story Pack
+[23:52:58][effect_impl.cpp:22746]: [2200.1.4] Log effect, file: events/qa.txt line: 37. SHLAB DLC Apocalypse
+[23:52:58][effect_impl.cpp:22746]: [2200.1.4] Log effect, file: events/qa.txt line: 41. SHLAB no fallen flags
+[23:52:58][effect_impl.cpp:22746]: [2200.1.4] Log effect, file: events/qa.txt line: 49. SHLAB actor 不明帝国
+[23:52:58][effect_impl.cpp:22746]: [2200.1.4] Log effect, file: events/qa.txt line: 55. SHLAB peer 不明帝国
+[23:52:58][effect_impl.cpp:22746]: [2200.1.4] Log effect, file: events/qa.txt line: 62. SHLAB former 不明帝国
+[23:52:58][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/qa.txt line: 338. SHLAB industrial actor
+[23:52:59][effect_impl.cpp:22746]: [2200.1.16] Log effect, file: events/qa.txt line: 393. SHLAB real enclave excluded
+[23:52:59][effect_impl.cpp:22746]: [2200.1.16] Log effect, file: events/qa.txt line: 395. SHLAB real clans excluded
+[23:52:59][effect_impl.cpp:22746]: [2200.1.19] Log effect, file: events/qa.txt line: 428. SHLAB anonymous only
+[23:52:59][effect_impl.cpp:22746]: [2200.1.19] Log effect, file: events/sihai_external.txt line: 94. SIHAI HAZARD LOSS
+[23:52:59][effect_impl.cpp:22746]: [2200.1.21] Log effect, file: events/qa.txt line: 447. SHLAB known hazard excluded from diplomacy
+[23:53:03][effect_impl.cpp:22746]: [2200.3.11] Log effect, file: events/qa.txt line: 111. SHLAB pre
+[23:53:03][effect_impl.cpp:22746]: [2200.3.11] Log effect, common/scripted_effects/qa.txt:11 @ scripted effect shlab_status at file: events/qa.txt line: 124. SHLAB 不明帝国 minerals 700 income -106.87614 trade 700 fleet 266.8125
+[23:53:03][effect_impl.cpp:22746]: [2200.3.11] Log effect, common/scripted_effects/qa.txt:12 @ scripted effect shlab_status at file: events/qa.txt line: 124. SHLAB policy EXPANSIONIST
+[23:53:03][effect_impl.cpp:22746]: [2200.3.11] Log effect, common/scripted_effects/qa.txt:14 @ scripted effect shlab_status at file: events/qa.txt line: 124. SHLAB can_change yes
+[23:53:03][effect_impl.cpp:22746]: [2200.3.11] Log effect, common/scripted_effects/qa.txt:16 @ scripted effect shlab_status at file: events/qa.txt line: 124. SHLAB can_set yes
+[23:53:03][effect_impl.cpp:22746]: [2200.3.11] Log effect, common/scripted_effects/qa.txt:17 @ scripted effect shlab_status at file: events/qa.txt line: 124. SHLAB deficit
+[23:53:03][effect_impl.cpp:22746]: [2200.3.11] Log effect, common/scripted_effects/qa.txt:18 @ scripted effect shlab_status at file: events/qa.txt line: 124. SHLAB viable
+[23:53:03][effect_impl.cpp:22746]: [2200.3.11] Log effect, common/scripted_effects/qa.txt:20 @ scripted effect shlab_status at file: events/qa.txt line: 124. SHLAB active
+[23:53:03][effect_impl.cpp:22746]: [2200.3.11] Log effect, common/scripted_effects/qa.txt:23 @ scripted effect shlab_power at file: events/qa.txt line: 125. SHLAB actual actor weaker
+[23:53:03][effect_impl.cpp:22746]: [2200.3.11] Log effect, common/scripted_effects/qa.txt:25 @ scripted effect shlab_power at file: events/qa.txt line: 125. SHLAB actor compare peer BELOW
+[23:53:03][effect_impl.cpp:22746]: [2200.3.11] Log effect, common/scripted_effects/qa.txt:29 @ scripted effect shlab_power at file: events/qa.txt line: 125. SHLAB source UNKNOWN
+[23:53:03][effect_impl.cpp:22746]: [2200.3.11] Log effect, file: events/qa.txt line: 127. SHLAB peer compare actor ABOVE
+[23:53:03][effect_impl.cpp:22746]: [2200.3.11] Log effect, file: events/qa.txt line: 128. SHLAB chosen contact legal
+[23:53:03][effect_impl.cpp:22746]: [2200.3.11] Log effect, common/scripted_effects/qa.txt:11 @ scripted effect shlab_status at file: events/qa.txt line: 130. SHLAB 不明帝国 minerals 144.16004 income 22.08048 trade 233.78731 fleet 5113.14844
+[23:53:03][effect_impl.cpp:22746]: [2200.3.11] Log effect, common/scripted_effects/qa.txt:15 @ scripted effect shlab_status at file: events/qa.txt line: 130. SHLAB can_change no
+[23:53:03][effect_impl.cpp:22746]: [2200.3.11] Log effect, common/scripted_effects/qa.txt:16 @ scripted effect shlab_status at file: events/qa.txt line: 130. SHLAB can_set yes
+[23:53:03][effect_impl.cpp:22746]: [2200.3.11] Log effect, common/scripted_effects/qa.txt:20 @ scripted effect shlab_status at file: events/qa.txt line: 130. SHLAB active
+[23:53:03][effect_impl.cpp:22746]: [2200.3.11] Log effect, file: events/qa.txt line: 132. SHLAB military visible
+[23:53:03][effect_impl.cpp:22746]: [2200.3.11] Log effect, file: events/qa.txt line: 142. SHLAB paired 不明帝国 to 不明帝国
+[23:53:03][effect_impl.cpp:22746]: [2200.3.11] Log effect, common/scripted_effects/sihai.txt:89 @ scripted effect sh_accept at file: events/qa.txt line: 145. SIHAI TIGHT
+[23:53:03][effect_impl.cpp:22746]: [2200.3.11] Log effect, file: events/qa.txt line: 147. SHLAB after TIGHT
+[23:53:03][effect_impl.cpp:22746]: [2200.3.11] Log effect, common/scripted_effects/qa.txt:11 @ scripted effect shlab_status at file: events/qa.txt line: 148. SHLAB 不明帝国 minerals 700 income -106.87614 trade 700 fleet 266.8125
+[23:53:03][effect_impl.cpp:22746]: [2200.3.11] Log effect, common/scripted_effects/qa.txt:12 @ scripted effect shlab_status at file: events/qa.txt line: 148. SHLAB policy EXPANSIONIST
+[23:53:03][effect_impl.cpp:22746]: [2200.3.11] Log effect, common/scripted_effects/qa.txt:14 @ scripted effect shlab_status at file: events/qa.txt line: 148. SHLAB can_change yes
+[23:53:03][effect_impl.cpp:22746]: [2200.3.11] Log effect, common/scripted_effects/qa.txt:16 @ scripted effect shlab_status at file: events/qa.txt line: 148. SHLAB can_set yes
+[23:53:03][effect_impl.cpp:22746]: [2200.3.11] Log effect, common/scripted_effects/qa.txt:17 @ scripted effect shlab_status at file: events/qa.txt line: 148. SHLAB deficit
+[23:53:03][effect_impl.cpp:22746]: [2200.3.11] Log effect, common/scripted_effects/qa.txt:18 @ scripted effect shlab_status at file: events/qa.txt line: 148. SHLAB viable
+[23:53:03][effect_impl.cpp:22746]: [2200.3.11] Log effect, common/scripted_effects/qa.txt:20 @ scripted effect shlab_status at file: events/qa.txt line: 148. SHLAB active
+[23:53:03][effect_impl.cpp:22746]: [2200.3.11] Log effect, file: events/qa.txt line: 149. SHLAB TIGHT linked
+[23:53:03][effect_impl.cpp:22746]: [2200.3.11] Log effect, file: events/qa.txt line: 157. SHLAB SPARE preconditions OK
+[23:53:03][effect_impl.cpp:22746]: [2200.3.11] Log effect, common/scripted_effects/sihai.txt:82 @ scripted effect sh_accept at file: events/qa.txt line: 158. SIHAI COOPERATIVE 不明帝国
+[23:53:03][effect_impl.cpp:22746]: [2200.3.11] Log effect, common/scripted_effects/sihai.txt:88 @ scripted effect sh_accept at file: events/qa.txt line: 158. SIHAI SPARE
+[23:53:03][effect_impl.cpp:22746]: [2200.3.11] Log effect, file: events/qa.txt line: 160. SHLAB after SPARE
+[23:53:03][effect_impl.cpp:22746]: [2200.3.11] Log effect, common/scripted_effects/qa.txt:11 @ scripted effect shlab_status at file: events/qa.txt line: 161. SHLAB 不明帝国 minerals 700 income -106.87614 trade 700 fleet 266.8125
+[23:53:03][effect_impl.cpp:22746]: [2200.3.11] Log effect, common/scripted_effects/qa.txt:13 @ scripted effect shlab_status at file: events/qa.txt line: 161. SHLAB policy COOPERATIVE
+[23:53:03][effect_impl.cpp:22746]: [2200.3.11] Log effect, common/scripted_effects/qa.txt:15 @ scripted effect shlab_status at file: events/qa.txt line: 161. SHLAB can_change no
+[23:53:03][effect_impl.cpp:22746]: [2200.3.11] Log effect, common/scripted_effects/qa.txt:16 @ scripted effect shlab_status at file: events/qa.txt line: 161. SHLAB can_set yes
+[23:53:03][effect_impl.cpp:22746]: [2200.3.11] Log effect, common/scripted_effects/qa.txt:17 @ scripted effect shlab_status at file: events/qa.txt line: 161. SHLAB deficit
+[23:53:03][effect_impl.cpp:22746]: [2200.3.11] Log effect, common/scripted_effects/qa.txt:18 @ scripted effect shlab_status at file: events/qa.txt line: 161. SHLAB viable
+[23:53:03][effect_impl.cpp:22746]: [2200.3.11] Log effect, common/scripted_effects/qa.txt:20 @ scripted effect shlab_status at file: events/qa.txt line: 161. SHLAB active
+[23:53:03][effect_impl.cpp:22746]: [2200.3.11] Log effect, file: events/qa.txt line: 162. SHLAB SPARE linked
+[23:53:03][effect_impl.cpp:22746]: [2200.3.11] Log effect, file: events/qa.txt line: 163. SHLAB paired switched and locked
+[23:53:04][effect_impl.cpp:22746]: [2200.3.13] Log effect, file: events/qa.txt line: 291. SHLAB clean link
+[23:53:04][effect_impl.cpp:22746]: [2200.3.13] Log effect, file: events/qa.txt line: 293. SHLAB caught blocked
+[23:53:04][effect_impl.cpp:22746]: [2200.3.13] Log effect, file: events/qa.txt line: 295. SHLAB clean again
+[23:53:04][effect_impl.cpp:22746]: [2200.3.16] Log effect, file: events/qa.txt line: 183. SHLAB dispatch
+[23:53:04][effect_impl.cpp:22746]: [2200.3.16] Log effect, common/scripted_effects/qa.txt:11 @ scripted effect shlab_status at file: events/qa.txt line: 187. SHLAB 不明帝国 minerals 700 income -106.87614 trade 700 fleet 266.8125
+[23:53:04][effect_impl.cpp:22746]: [2200.3.16] Log effect, common/scripted_effects/qa.txt:13 @ scripted effect shlab_status at file: events/qa.txt line: 187. SHLAB policy COOPERATIVE
+[23:53:04][effect_impl.cpp:22746]: [2200.3.16] Log effect, common/scripted_effects/qa.txt:15 @ scripted effect shlab_status at file: events/qa.txt line: 187. SHLAB can_change no
+[23:53:04][effect_impl.cpp:22746]: [2200.3.16] Log effect, common/scripted_effects/qa.txt:16 @ scripted effect shlab_status at file: events/qa.txt line: 187. SHLAB can_set yes
+[23:53:04][effect_impl.cpp:22746]: [2200.3.16] Log effect, common/scripted_effects/qa.txt:17 @ scripted effect shlab_status at file: events/qa.txt line: 187. SHLAB deficit
+[23:53:04][effect_impl.cpp:22746]: [2200.3.16] Log effect, common/scripted_effects/qa.txt:18 @ scripted effect shlab_status at file: events/qa.txt line: 187. SHLAB viable
+[23:53:04][effect_impl.cpp:22746]: [2200.3.16] Log effect, common/scripted_effects/qa.txt:20 @ scripted effect shlab_status at file: events/qa.txt line: 187. SHLAB active
+[23:53:04][effect_impl.cpp:22746]: [2200.3.16] Log effect, file: events/qa.txt line: 191. SHLAB sender surplus at dispatch
+[23:53:04][effect_impl.cpp:22746]: [2200.3.16] Log effect, file: events/sihai.txt line: 32. SIHAI LOSS 不明帝国 peer 不明帝国
+[23:53:04][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/qa.txt line: 365. SHLAB eligible industrial
+[23:53:04][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/qa.txt line: 366. SHLAB military policy
+[23:53:04][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/qa.txt line: 372. SHLAB industrial review
+[23:53:04][effect_impl.cpp:22746]: [2200.3.17] Log effect, common/scripted_effects/sihai.txt:59 @ scripted effect sh_approach at file: events/sihai.txt line: 45. SIHAI ASK 不明帝国 -> 不明帝国
+[23:53:05][effect_impl.cpp:22746]: [2200.3.27] Log effect, file: events/qa.txt line: 303. SHLAB independent domestic
+[23:53:05][effect_impl.cpp:22746]: [2200.3.27] Log effect, file: events/qa.txt line: 306. SHLAB other contact busy
+[23:53:05][effect_impl.cpp:22746]: [2200.3.27] Log effect, file: events/qa.txt line: 308. SHLAB second deficit
+[23:53:05][effect_impl.cpp:22746]: [2200.3.27] Log effect, file: events/qa.txt line: 315. SHLAB second not waiting
+[23:53:05][effect_impl.cpp:22746]: [2200.4.1] Log effect, common/scripted_effects/sihai.txt:59 @ scripted effect sh_approach at file: events/sihai.txt line: 164. SIHAI ASK 不明帝国 -> 不明帝国
+[23:53:05][effect_impl.cpp:22746]: [2200.4.1] Log effect, common/scripted_effects/sihai.txt:65 @ scripted effect sh_approach at file: events/sihai.txt line: 164. SIHAI SILENT 不明帝国
+[23:53:07][effect_impl.cpp:22746]: [2200.4.17] Log effect, file: events/qa.txt line: 367. SHLAB industrial locked
+[23:53:07][effect_impl.cpp:22746]: [2200.4.17] Log effect, file: events/qa.txt line: 372. SHLAB industrial review
+[23:53:07][effect_impl.cpp:22746]: [2200.4.17] Log effect, file: events/sihai.txt line: 83. SIHAI DECLINED 不明帝国 -> 不明帝国
+[23:53:07][effect_impl.cpp:22746]: [2200.4.24] Log effect, file: events/qa.txt line: 202. SHLAB post
+[23:53:07][effect_impl.cpp:22746]: [2200.4.24] Log effect, common/scripted_effects/qa.txt:11 @ scripted effect shlab_status at file: events/qa.txt line: 203. SHLAB 不明帝国 minerals 1093.12084 income -106.87916 trade 227.6589 fleet 341.07031
+[23:53:07][effect_impl.cpp:22746]: [2200.4.24] Log effect, common/scripted_effects/qa.txt:13 @ scripted effect shlab_status at file: events/qa.txt line: 203. SHLAB policy COOPERATIVE
+[23:53:07][effect_impl.cpp:22746]: [2200.4.24] Log effect, common/scripted_effects/qa.txt:15 @ scripted effect shlab_status at file: events/qa.txt line: 203. SHLAB can_change no
+[23:53:07][effect_impl.cpp:22746]: [2200.4.24] Log effect, common/scripted_effects/qa.txt:16 @ scripted effect shlab_status at file: events/qa.txt line: 203. SHLAB can_set yes
+[23:53:07][effect_impl.cpp:22746]: [2200.4.24] Log effect, common/scripted_effects/qa.txt:20 @ scripted effect shlab_status at file: events/qa.txt line: 203. SHLAB active
+[23:53:07][effect_impl.cpp:22746]: [2200.4.24] Log effect, common/scripted_effects/qa.txt:23 @ scripted effect shlab_power at file: events/qa.txt line: 204. SHLAB actual actor weaker
+[23:53:07][effect_impl.cpp:22746]: [2200.4.24] Log effect, common/scripted_effects/qa.txt:25 @ scripted effect shlab_power at file: events/qa.txt line: 204. SHLAB actor compare peer BELOW
+[23:53:07][effect_impl.cpp:22746]: [2200.4.24] Log effect, common/scripted_effects/qa.txt:29 @ scripted effect shlab_power at file: events/qa.txt line: 204. SHLAB source UNKNOWN
+[23:53:07][effect_impl.cpp:22746]: [2200.4.24] Log effect, file: events/qa.txt line: 205. SHLAB ASK paced
+[23:53:07][effect_impl.cpp:22746]: [2200.4.24] Log effect, file: events/qa.txt line: 209. SHLAB decline stored
+[23:53:07][effect_impl.cpp:22746]: [2200.4.27] Log effect, common/scripted_effects/qa.txt:23 @ scripted effect shlab_power at file: events/qa.txt line: 220. SHLAB actual actor weaker
+[23:53:07][effect_impl.cpp:22746]: [2200.4.27] Log effect, common/scripted_effects/qa.txt:25 @ scripted effect shlab_power at file: events/qa.txt line: 220. SHLAB actor compare peer BELOW
+[23:53:07][effect_impl.cpp:22746]: [2200.4.27] Log effect, common/scripted_effects/qa.txt:27 @ scripted effect shlab_power at file: events/qa.txt line: 220. SHLAB source FRESH
+[23:53:07][effect_impl.cpp:22746]: [2200.4.27] Log effect, file: events/qa.txt line: 222. SHLAB contact CLOSED
+[23:53:08][effect_impl.cpp:22746]: [2200.4.29] Log effect, file: events/qa.txt line: 303. SHLAB independent domestic
+[23:53:08][effect_impl.cpp:22746]: [2200.4.29] Log effect, file: events/qa.txt line: 305. SHLAB second evaluated
+[23:53:08][effect_impl.cpp:22746]: [2200.4.29] Log effect, file: events/qa.txt line: 306. SHLAB other contact busy
+[23:53:08][effect_impl.cpp:22746]: [2200.4.29] Log effect, file: events/qa.txt line: 308. SHLAB second deficit
+[23:53:08][effect_impl.cpp:22746]: [2200.4.29] Log effect, file: events/qa.txt line: 309. SHLAB second confirmed
+[23:53:08][effect_impl.cpp:22746]: [2200.4.29] Log effect, file: events/qa.txt line: 310. SHLAB demand only asked
+[23:53:08][effect_impl.cpp:22746]: [2200.4.29] Log effect, file: events/qa.txt line: 311. SHLAB second waiting
+[23:53:09][effect_impl.cpp:22746]: [2200.5.17] Log effect, file: events/qa.txt line: 367. SHLAB industrial locked
+[23:53:10][effect_impl.cpp:22746]: [2200.5.22] Log effect, common/scripted_effects/qa.txt:23 @ scripted effect shlab_power at file: events/qa.txt line: 220. SHLAB actual actor weaker
+[23:53:10][effect_impl.cpp:22746]: [2200.5.22] Log effect, common/scripted_effects/qa.txt:25 @ scripted effect shlab_power at file: events/qa.txt line: 220. SHLAB actor compare peer BELOW
+[23:53:10][effect_impl.cpp:22746]: [2200.5.22] Log effect, common/scripted_effects/qa.txt:28 @ scripted effect shlab_power at file: events/qa.txt line: 220. SHLAB source STALE
+[23:53:10][effect_impl.cpp:22746]: [2200.5.22] Log effect, file: events/qa.txt line: 222. SHLAB contact CLOSED
+[23:53:11][effect_impl.cpp:22746]: [2200.6.3] Log effect, file: events/qa.txt line: 303. SHLAB independent domestic
+[23:53:11][effect_impl.cpp:22746]: [2200.6.3] Log effect, file: events/qa.txt line: 305. SHLAB second evaluated
+[23:53:11][effect_impl.cpp:22746]: [2200.6.3] Log effect, file: events/qa.txt line: 306. SHLAB other contact busy
+[23:53:11][effect_impl.cpp:22746]: [2200.6.3] Log effect, file: events/qa.txt line: 308. SHLAB second deficit
+[23:53:11][effect_impl.cpp:22746]: [2200.6.3] Log effect, file: events/qa.txt line: 309. SHLAB second confirmed
+[23:53:11][effect_impl.cpp:22746]: [2200.6.3] Log effect, file: events/qa.txt line: 310. SHLAB demand only asked
+[23:53:11][effect_impl.cpp:22746]: [2200.6.3] Log effect, file: events/qa.txt line: 315. SHLAB second not waiting
+[23:53:12][effect_impl.cpp:22746]: [2200.6.23] Log effect, file: events/qa.txt line: 385. SHLAB no confirmed rebalance
+[23:53:14][effect_impl.cpp:22746]: [2200.7.8] Log effect, file: events/qa.txt line: 303. SHLAB independent domestic
+[23:53:14][effect_impl.cpp:22746]: [2200.7.8] Log effect, file: events/qa.txt line: 305. SHLAB second evaluated
+[23:53:14][effect_impl.cpp:22746]: [2200.7.8] Log effect, file: events/qa.txt line: 306. SHLAB other contact busy
+[23:53:14][effect_impl.cpp:22746]: [2200.7.8] Log effect, file: events/qa.txt line: 308. SHLAB second deficit
+[23:53:14][effect_impl.cpp:22746]: [2200.7.8] Log effect, file: events/qa.txt line: 310. SHLAB demand only asked
+[23:53:14][effect_impl.cpp:22746]: [2200.7.8] Log effect, file: events/qa.txt line: 315. SHLAB second not waiting
+[23:53:17][effect_impl.cpp:22746]: [2200.8.13] Log effect, common/scripted_effects/qa.txt:11 @ scripted effect shlab_status at file: events/qa.txt line: 230. SHLAB 不明帝国 minerals 365.57411 income -106.89109 trade 325.97418 fleet 415.32813
+[23:53:17][effect_impl.cpp:22746]: [2200.8.13] Log effect, common/scripted_effects/qa.txt:13 @ scripted effect shlab_status at file: events/qa.txt line: 230. SHLAB policy COOPERATIVE
+[23:53:17][effect_impl.cpp:22746]: [2200.8.13] Log effect, common/scripted_effects/qa.txt:15 @ scripted effect shlab_status at file: events/qa.txt line: 230. SHLAB can_change no
+[23:53:17][effect_impl.cpp:22746]: [2200.8.13] Log effect, common/scripted_effects/qa.txt:16 @ scripted effect shlab_status at file: events/qa.txt line: 230. SHLAB can_set yes
+[23:53:17][effect_impl.cpp:22746]: [2200.8.13] Log effect, common/scripted_effects/qa.txt:17 @ scripted effect shlab_status at file: events/qa.txt line: 230. SHLAB deficit
+[23:53:17][effect_impl.cpp:22746]: [2200.8.13] Log effect, common/scripted_effects/qa.txt:18 @ scripted effect shlab_status at file: events/qa.txt line: 230. SHLAB viable
+[23:53:17][effect_impl.cpp:22746]: [2200.8.13] Log effect, common/scripted_effects/qa.txt:20 @ scripted effect shlab_status at file: events/qa.txt line: 230. SHLAB active
+[23:53:17][effect_impl.cpp:22746]: [2200.8.13] Log effect, file: events/qa.txt line: 231. SHLAB clear
+[23:53:17][effect_impl.cpp:22746]: [2200.8.13] Log effect, file: events/qa.txt line: 232. SHLAB outbound still locked
+[23:53:17][effect_impl.cpp:22746]: [2200.8.13] Log effect, file: events/qa.txt line: 233. SHLAB local fallback
+[23:53:17][effect_impl.cpp:22746]: [2200.8.13] Log effect, file: events/qa.txt line: 234. SHLAB retreat
+[23:53:17][effect_impl.cpp:22746]: [2200.8.13] Log effect, file: events/qa.txt line: 237. SHLAB attributed closed
+[23:53:17][effect_impl.cpp:22746]: [2200.8.13] Log effect, file: events/qa.txt line: 240. SHLAB observed contact
+[23:53:17][effect_impl.cpp:22746]: [2200.8.13] Log effect, file: events/qa.txt line: 241. SHLAB former excluded
+[23:53:17][effect_impl.cpp:22746]: [2200.8.13] Log effect, file: events/qa.txt line: 243. SHLAB END
+[23:53:18][effect_impl.cpp:22746]: [2200.8.24] Log effect, file: events/qa.txt line: 303. SHLAB independent domestic
+[23:53:18][effect_impl.cpp:22746]: [2200.8.24] Log effect, file: events/qa.txt line: 306. SHLAB other contact busy
+[23:53:18][effect_impl.cpp:22746]: [2200.8.24] Log effect, file: events/qa.txt line: 308. SHLAB second deficit
+[23:53:18][effect_impl.cpp:22746]: [2200.8.24] Log effect, file: events/qa.txt line: 309. SHLAB second confirmed
+[23:53:18][effect_impl.cpp:22746]: [2200.8.24] Log effect, file: events/qa.txt line: 310. SHLAB demand only asked
+[23:53:18][effect_impl.cpp:22746]: [2200.8.24] Log effect, file: events/qa.txt line: 315. SHLAB second not waiting
+[23:53:18][effect_impl.cpp:22746]: [2200.9.3] Log effect, file: events/qa.txt line: 251. SHLAB no current military
+[23:53:18][effect_impl.cpp:22746]: [2200.9.3] Log effect, file: events/qa.txt line: 252. SHLAB still throttled
+[23:53:18][effect_impl.cpp:22746]: [2200.9.3] Log effect, file: events/qa.txt line: 253. SHLAB before retirement
+[23:53:18][effect_impl.cpp:22746]: [2200.9.3] Log effect, file: events/qa.txt line: 255. SHLAB retired inactive
+[23:53:20][effect_impl.cpp:22746]: [2200.9.24] Log effect, file: events/qa.txt line: 303. SHLAB independent domestic
+[23:53:20][effect_impl.cpp:22746]: [2200.9.24] Log effect, file: events/qa.txt line: 306. SHLAB other contact busy
+[23:53:20][effect_impl.cpp:22746]: [2200.9.24] Log effect, file: events/qa.txt line: 308. SHLAB second deficit
+[23:53:20][effect_impl.cpp:22746]: [2200.9.24] Log effect, file: events/qa.txt line: 309. SHLAB second confirmed
+[23:53:20][effect_impl.cpp:22746]: [2200.9.24] Log effect, file: events/qa.txt line: 310. SHLAB demand only asked
+[23:53:20][effect_impl.cpp:22746]: [2200.9.24] Log effect, file: events/qa.txt line: 315. SHLAB second not waiting
+[23:53:24][effect_impl.cpp:22746]: [2200.11.3] Log effect, file: events/qa.txt line: 264. SHLAB retirement persisted
+[23:53:24][effect_impl.cpp:22746]: [2200.11.9] Log effect, file: events/qa.txt line: 303. SHLAB independent domestic
+[23:53:24][effect_impl.cpp:22746]: [2200.11.9] Log effect, file: events/qa.txt line: 306. SHLAB other contact busy
+[23:53:24][effect_impl.cpp:22746]: [2200.11.9] Log effect, file: events/qa.txt line: 308. SHLAB second deficit
+[23:53:24][effect_impl.cpp:22746]: [2200.11.9] Log effect, file: events/qa.txt line: 310. SHLAB demand only asked
+[23:53:24][effect_impl.cpp:22746]: [2200.11.9] Log effect, file: events/qa.txt line: 315. SHLAB second not waiting
+[23:53:30][effect_impl.cpp:22746]: [2201.1.19] Log effect, file: events/qa.txt line: 272. SHLAB year checkpoint
+[23:53:30][effect_impl.cpp:22746]: [2201.1.19] Log effect, file: events/qa.txt line: 276. SHLAB route home
+[23:53:30][effect_impl.cpp:22746]: [2201.1.19] Log effect, file: events/qa.txt line: 279. SHLAB route hold

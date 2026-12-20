@@ -1,0 +1,175 @@
+namespace = shlab
+# Test-only AI targets in a disposable galaxy. All combat outcomes use the engine.
+country_event = {
+    id = shlab.1
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { is_country_type = default is_ai = no is_multiplayer = no }
+    immediate = { country_event = { id = shlab.2 days = 4 } }
+}
+country_event = {
+    id = shlab.2
+    hide_window = yes
+    is_triggered_only = yes
+    immediate = {
+        if = { limit = { host_has_dlc = "Apocalypse" } log = "SHLAB N Apocalypse" }
+        if = { limit = { host_has_dlc = "Nemesis" } log = "SHLAB N Nemesis" }
+        if = { limit = { is_difficulty = 4 } log = "SHLAB N level4" }
+        if = { limit = { any_country = { is_country_type = dormant_marauders } } log = "SHLAB N clans" }
+        while = {
+            count = 3
+            random_country = {
+                limit = {
+                    sh_active = yes is_nomadic = no is_subject = no is_homicidal = no
+                    exists = capital_scope.solar_system.starbase
+                    capital_scope.solar_system = { any_neighbor_system = { NOT = { exists = starbase } NOT = { exists = space_owner } } }
+                    NOT = { has_country_flag = qa_subject }
+                }
+                set_country_flag = qa_subject
+                country_event = { id = shlab.3 }
+            }
+        }
+    }
+}
+country_event = {
+    id = shlab.3
+    hide_window = yes
+    is_triggered_only = yes
+    immediate = {
+        if = {
+            limit = { NOT = { any_country = { has_country_flag = qa_one } } }
+            set_country_flag = qa_one
+            set_variable = { which = qa_id value = 1 }
+        }
+        else_if = {
+            limit = { NOT = { any_country = { has_country_flag = qa_two } } }
+            set_country_flag = qa_two
+            set_variable = { which = qa_id value = 2 }
+        }
+        else = {
+            set_country_flag = qa_three
+            set_variable = { which = qa_id value = 3 }
+        }
+        log = "SHLAB N [Root.qa_id] host [Root.GetRealName]"
+        capital_scope.solar_system = {
+            random_neighbor_system = {
+                limit = { NOT = { exists = starbase } NOT = { exists = space_owner } }
+                save_event_target_as = qa_field
+                set_star_flag = qa_field
+            }
+        }
+        if = {
+            limit = { exists = event_target:qa_field }
+            event_target:qa_field = { create_starbase = { size = starbase_outpost owner = root } }
+            country_event = { id = shlab.4 days = 3 }
+        }
+        country_event = { id = shlab.5 days = 1 }
+        country_event = { id = shlab.5 days = 6 }
+        country_event = { id = shlab.5 days = 18 }
+        country_event = { id = shlab.5 days = 36 }
+        country_event = { id = shlab.5 days = 72 }
+        country_event = { id = shlab.5 days = 100 }
+        country_event = { id = shlab.5 days = 135 }
+    }
+}
+country_event = {
+    id = shlab.4
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_active = yes has_country_flag = qa_subject }
+    immediate = {
+        random_system_within_border = {
+            limit = { has_star_flag = qa_field exists = starbase }
+            save_event_target_as = qa_witness
+        }
+        random_country = {
+            limit = { is_country_type = dormant_marauders exists = owner_species }
+            save_event_target_as = qa_clan
+        }
+        if = {
+            limit = { exists = event_target:qa_witness exists = event_target:qa_clan }
+            create_country = {
+                name = event_target:qa_clan type = marauder_raiders
+                species = event_target:qa_clan.owner_species
+                flag = event_target:qa_clan
+                effect = { save_event_target_as = qa_raider }
+            }
+            if = {
+                limit = { exists = event_target:qa_raider }
+                if = {
+                    limit = { NOT = { has_country_flag = qa_three } }
+                    establish_communications_no_message = event_target:qa_raider
+                }
+                event_target:qa_raider = {
+                    set_faction_hostility = { target = root set_hostile = yes set_neutral = no set_friendly = no }
+                }
+                create_fleet = {
+                    name = "NAME_Raiders"
+                    effect = {
+                        set_owner = event_target:qa_clan
+                        create_marauder_raiders = yes
+                        set_owner = event_target:qa_raider
+                        set_fleet_stance = aggressive
+                        set_aggro_range_measure_from = self
+                        set_aggro_range = 150
+                        set_location = { target = event_target:qa_witness.star distance = 25 angle = 0 }
+                    }
+                }
+                log = "SHLAB N [Root.qa_id] raid placed"
+            }
+        }
+        if = {
+            limit = { has_country_flag = qa_one can_change_policy = defense_platform_protocols can_set_policy = { policy = defense_platform_protocols option = defense_platform_reinforced_plating } }
+            set_policy = { policy = defense_platform_protocols option = defense_platform_reinforced_plating cooldown = yes }
+            log = "SHLAB N [Root.qa_id] manual policy"
+        }
+    }
+}
+country_event = {
+    id = shlab.5
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_active = yes has_country_flag = qa_subject }
+    immediate = {
+        log = "SHLAB N [Root.qa_id] begin"
+        if = { limit = { can_change_policy = defense_platform_protocols } log = "SHLAB N [Root.qa_id] free" }
+        if = { limit = { can_set_policy = { policy = defense_platform_protocols option = defense_platform_reinforced_plating } } log = "SHLAB N [Root.qa_id] legal" }
+        if = { limit = { has_policy_flag = defense_platform_reinforced_plating } log = "SHLAB N [Root.qa_id] reinforced" }
+        if = { limit = { any_owned_fleet = { is_defense_platform_fleet = yes } } log = "SHLAB N [Root.qa_id] station fleet" }
+        if = { limit = { capital_scope.solar_system.starbase.fleet = { has_modifier = defense_platform_reinforced_field } } log = "SHLAB N [Root.qa_id] capital field" }
+        if = { limit = { any_owned_starbase = { is_controlled_by = root has_starbase_size >= starbase_starport exists = fleet fleet = { is_disabled = no is_in_combat = no } } } log = "SHLAB N [Root.qa_id] port" }
+        if = { limit = { has_country_flag = sh_hit_raid } log = "SHLAB N [Root.qa_id] known loss" }
+        if = { limit = { has_country_flag = sh_hit_unknown } log = "SHLAB N [Root.qa_id] unidentified loss" }
+        if = { limit = { has_country_flag = sh_fire_raid } log = "SHLAB N [Root.qa_id] attacked" }
+        if = { limit = { has_country_flag = sh_alert_unknown } log = "SHLAB N [Root.qa_id] unknown attack" }
+        if = { limit = { has_monthly_income = { resource = energy value > 5 } } log = "SHLAB N [Root.qa_id] energy" }
+        if = { limit = { has_monthly_income = { resource = alloys value > 2 } } log = "SHLAB N [Root.qa_id] alloys" }
+        if = { limit = { has_resource = { type = energy amount > 400 } } log = "SHLAB N [Root.qa_id] reserves" }
+        log = "SHLAB N [Root.qa_id] end"
+    }
+}
+starbase_event = {
+    id = shlab.6
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { exists = owner owner = { has_country_flag = qa_subject } }
+    immediate = {
+        log = "SHLAB N [Root.Owner.qa_id] base disabled"
+        if = { limit = { exists = from exists = from.owner from.owner = { is_country_type = marauder_raiders } } log = "SHLAB N [Root.Owner.qa_id] actual raider" }
+        if = { limit = { exists = from.owner owner = { has_communications = from.owner } } log = "SHLAB N [Root.Owner.qa_id] known" }
+        if = { limit = { exists = from.owner from.owner = { is_hostile = root.owner } } log = "SHLAB N [Root.Owner.qa_id] hostile" }
+        if = { limit = { exists = from from = { is_in_sensor_range_of_country = root.owner is_cloaked = no is_ship_class = shipclass_military } } log = "SHLAB N [Root.Owner.qa_id] seen" }
+        if = { limit = { exists = from.solar_system from.solar_system = { is_same_value = root.solar_system } } log = "SHLAB N [Root.Owner.qa_id] same" }
+        if = { limit = { is_controlled_by = owner } log = "SHLAB N [Root.Owner.qa_id] owner control" }
+    }
+}
+country_event = {
+    id = shlab.7
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = { has_country_flag = qa_subject last_changed_policy = defense_platform_protocols }
+    immediate = {
+        log = "SHLAB N [Root.qa_id] native change"
+        if = { limit = { has_policy_flag = defense_platform_reinforced_plating } log = "SHLAB N [Root.qa_id] native plating" }
+    }
+}

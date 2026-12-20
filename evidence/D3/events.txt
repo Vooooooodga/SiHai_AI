@@ -1,0 +1,10 @@
+[03:32:19][game_application.cpp:264]: Game Version: Corona Borealis v4.6.2
+[03:33:08][gamestate.cpp:7017]: Generating Galaxy! Random seed for the launch option: random=818570374
+[03:33:09][galaxy_generator.cpp:4569]: Generating World! Specified Seed: 235037940
+[03:33:28][effect_impl.cpp:22746]: [2200.1.1] Log effect, file:  line: 1. SHLIVE D3 level4
+[03:34:36][effect_impl.cpp:22746]: [2201.1.23] Log effect, common/scripted_effects/sihai_orders.txt:10 @ scripted effect sh_note_kind at common/scripted_effects/sihai_orders.txt:13 @ scripted effect sh_note_district at file: events/sihai_orders.txt line: 16. SIHAI ORDER ACCEPT
+[03:34:38][effect_impl.cpp:22746]: [2201.1.30] Log effect, common/scripted_effects/sihai_orders.txt:97 @ scripted effect sh_abandon_site at file: events/sihai_orders.txt line: 49. SIHAI ORDER RELEASED
+[03:34:44][effect_impl.cpp:22746]: [2201.2.19] Log effect, file:  line: 1. SHLIVE D3 home
+[03:34:49][effect_impl.cpp:22746]: [2201.2.19] Log effect, file:  line: 1. SHLIVE D3 hold
+[03:34:59][effect_impl.cpp:22746]: [2201.2.19] Log effect, file:  line: 1. SHLIVE D3 player_out ai_in specials_out
+[03:35:00][effect_impl.cpp:22746]: [2201.2.19] Log effect, file:  line: 1. SHLIVE D3 end

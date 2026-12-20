@@ -1,0 +1,73 @@
+# A window records recent eligibility, never spending or causal attribution.
+sh_project_window = {
+    if = {
+        limit = { sh_project_open = yes }
+        if = {
+            limit = { has_country_flag = sh_scout sh_frontier = yes }
+            remove_country_flag = sh_orbital_window
+            set_timed_country_flag = { flag = sh_orbital_window days = 40 }
+        }
+        else_if = {
+            limit = { has_country_flag = sh_home sh_local_work = yes }
+            remove_country_flag = sh_local_window
+            set_timed_country_flag = { flag = sh_local_window days = 40 }
+        }
+    }
+}
+sh_drop_project = {
+    remove_country_flag = sh_build_valid
+    remove_country_flag = sh_local_window
+    remove_country_flag = sh_orbital_window
+    remove_country_flag = sh_home_test
+    remove_country_flag = sh_site_test
+    remove_country_flag = sh_green
+    remove_country_flag = sh_red
+}
+sh_start_project = {
+    sh_drop_project = yes
+    set_timed_country_flag = { flag = sh_project_lock days = 360 }
+    set_timed_country_flag = { flag = $CASE$ days = 135 }
+    country_event = { id = sihaiwater.44 days = 45 }
+}
+# Bounded reinforcement, not an estimate of profitability. One contrary observation
+# removes one prior step. The second positive layer is shorter and high-tier only.
+sh_fit_step = {
+    if = {
+        limit = { has_country_flag = $POOR$ }
+        remove_country_flag = $POOR$
+    }
+    else = {
+        if = {
+            limit = { is_difficulty > 4 has_country_flag = $FIT$ }
+            remove_country_flag = $AGAIN$
+            set_timed_country_flag = { flag = $AGAIN$ days = 630 }
+        }
+        remove_country_flag = $FIT$
+        set_timed_country_flag = { flag = $FIT$ days = 1080 }
+    }
+}
+sh_cost_step = {
+    if = {
+        limit = { has_country_flag = $AGAIN$ }
+        remove_country_flag = $AGAIN$
+    }
+    else_if = {
+        limit = { has_country_flag = $FIT$ }
+        remove_country_flag = $FIT$
+    }
+    else = {
+        remove_country_flag = $POOR$
+        set_timed_country_flag = { flag = $POOR$ days = 720 }
+    }
+}
+sh_forget_projects = {
+    sh_drop_project = yes
+    remove_country_flag = sh_home_fit
+    remove_country_flag = sh_home_again
+    remove_country_flag = sh_home_poor
+    remove_country_flag = sh_frontier_fit
+    remove_country_flag = sh_frontier_again
+    remove_country_flag = sh_frontier_poor
+    remove_country_flag = sh_site_queue
+    remove_country_flag = sh_home_queue
+}

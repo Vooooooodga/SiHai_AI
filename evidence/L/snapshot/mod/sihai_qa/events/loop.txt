@@ -1,0 +1,131 @@
+namespace = shlab
+# Test L. Prepare an observable problem, plus a past contact. All asks and responses
+# below use the normal randomized handler. No direct sh_accept in this test.
+country_event = {
+    id = shlab.90
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = { is_ai = no is_multiplayer = no is_country_type = default }
+    immediate = { country_event = { id = shlab.91 days = 4 } }
+}
+country_event = {
+    id = shlab.91
+    is_triggered_only = yes
+    hide_window = yes
+    immediate = {
+        log = "SHLAB trial L"
+        if = { limit = { is_difficulty = 2 } log = "SHLAB level2" }
+        if = { limit = { host_has_dlc = "Distant Stars Story Pack" } log = "SHLAB DLC Distant Stars" }
+        if = { limit = { host_has_dlc = "Apocalypse" } log = "SHLAB DLC Apocalypse" }
+        country_event = { id = shlab.80 days = 215 }
+        random_country = {
+            limit = { sh_active = yes sh_speaker = no }
+            save_event_target_as = qa_old
+            set_country_flag = qa_other
+        }
+        if = {
+            limit = { NOT = { exists = event_target:qa_old } }
+            random_country = {
+                limit = { sh_active = yes }
+                save_event_target_as = qa_old
+                set_country_flag = qa_other
+            }
+        }
+        while = {
+            count = 2
+            random_country = {
+                limit = { sh_speaker = yes NOT = { has_country_flag = qa_other } }
+                set_country_flag = qa_other
+                set_country_flag = qa_b
+                add_modifier = { modifier = shlab_margin days = 215 }
+                country_event = { id = shlab.92 }
+            }
+        }
+    }
+}
+country_event = {
+    id = shlab.92
+    is_triggered_only = yes
+    hide_window = yes
+    immediate = {
+        random_country = {
+            limit = { sh_speaker = yes NOT = { has_country_flag = qa_other } }
+            set_country_flag = qa_other
+            set_country_flag = qa_a
+            set_timed_country_flag = { flag = qa_steady days = 215 }
+            set_timed_country_flag = { flag = sh_probe days = 215 }
+            set_timed_country_flag = { flag = sh_helped@root days = 365 }
+            add_modifier = { modifier = shlab_shortage days = 215 }
+            establish_communications_no_message = root
+            establish_communications_no_message = event_target:qa_old
+            root = { set_timed_country_flag = { flag = sh_helped@prev days = 365 } }
+            country_event = { id = shlab.93 days = 65 scopes = { from = root } }
+            country_event = { id = shlab.94 days = 106 scopes = { from = root } }
+            country_event = { id = shlab.95 days = 170 scopes = { from = root } }
+            country_event = { id = shlab.96 days = 194 scopes = { from = root } }
+            log = "SHLAB L pair"
+        }
+    }
+}
+country_event = {
+    id = shlab.93
+    is_triggered_only = yes
+    hide_window = yes
+    immediate = {
+        shlab_stock = yes
+        from = { shlab_stock = yes }
+        if = { limit = { sh_deficit = yes from = { sh_contact = yes sh_surplus = yes } } log = "SHLAB L eligible" }
+        # Explicit scopes used by .93 need not carry a target saved several events earlier.
+        random_country = {
+            limit = { sh_active = yes has_country_flag = qa_other NOR = { has_country_flag = qa_a has_country_flag = qa_b } }
+            save_event_target_as = qa_break
+        }
+        if = {
+            limit = { exists = event_target:qa_break }
+            log = "SHLAB L notified"
+            fire_on_action = { on_action = on_commercial_pact_broken scopes = { from = event_target:qa_break } }
+        }
+        else = { log = "SHLAB L missing former" }
+    }
+}
+country_event = {
+    id = shlab.94
+    is_triggered_only = yes
+    hide_window = yes
+    immediate = {
+        if = {
+            limit = { has_country_flag = sh_out has_country_flag = sh_report has_country_flag = sh_source@from has_country_flag = sh_due }
+            set_country_flag = qa_j_answer
+            log = "SHLAB L offer from selected source"
+        }
+        if = { limit = { has_country_flag = sh_decline@from } log = "SHLAB L refusal respected" }
+    }
+}
+country_event = {
+    id = shlab.95
+    is_triggered_only = yes
+    hide_window = yes
+    immediate = {
+        if = {
+            limit = { has_country_flag = qa_j_answer has_country_flag = sh_followed@from NOT = { has_country_flag = sh_due } }
+            log = "SHLAB L timely named update"
+        }
+        if = { limit = { has_country_flag = sh_corrected@from } log = "SHLAB L timely retraction" }
+    }
+}
+country_event = {
+    id = shlab.96
+    is_triggered_only = yes
+    hide_window = yes
+    immediate = {
+        if = {
+            limit = {
+                has_country_flag = qa_j_answer has_country_flag = sh_followed@from has_country_flag = sh_unmet@from
+                has_country_flag = sh_retry_local has_country_flag = sh_out sh_local_work = yes
+                NOR = { has_country_flag = sh_missed@from has_country_flag = sh_report has_country_flag = sh_due }
+            }
+            log = "SHLAB L complete timely but local"
+        }
+        if = { limit = { has_country_flag = sh_decline@from has_country_flag = sh_out sh_can_ask = no } log = "SHLAB L refusal still throttled" }
+    }
+}

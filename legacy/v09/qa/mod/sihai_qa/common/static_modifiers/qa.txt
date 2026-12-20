@@ -1,0 +1,2 @@
+shlab_shortage = { country_base_minerals_produces_add = -110 planet_jobs_minerals_produces_mult = -0.95 country_base_trade_produces_add = 360 country_base_energy_produces_add = 100 country_base_food_produces_add = 80 }
+shlab_margin = { country_base_minerals_produces_add = 180 country_base_energy_produces_add = 120 country_base_food_produces_add = 80 }

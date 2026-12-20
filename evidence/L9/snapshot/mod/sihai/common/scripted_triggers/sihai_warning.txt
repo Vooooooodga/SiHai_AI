@@ -1,0 +1,52 @@
+# ROOT is the observer, THIS the partner. Use only communications, accessible
+# geography, public ties, our own evidence of interference and the legal actor filter.
+sh_warning_link = {
+    sh_speaker = yes
+    has_communications = root
+    NOT = { is_same_value = root }
+    root = {
+        has_communications = prev
+        OR = { is_neighbor_of = prev has_defensive_pact = prev is_in_federation_with = prev }
+        NOR = {
+            is_at_war_with = prev
+            is_hostile = prev
+            has_rival = prev
+            sh_sensitive_link = { PEER = prev }
+            sh_disputed = { PEER = prev }
+        }
+    }
+}
+# Incoming claims are about danger in the sender's region. Neither attacker
+# identity nor fleet data enters the packet. Delivery is direct only.
+sh_warnable = {
+    sh_speaker = yes
+    is_difficulty > 1
+    is_at_war = no
+    sh_special_danger = no
+    exists = from
+    from = {
+        sh_warning_link = yes
+        has_country_flag = sh_hit_crisis
+        has_country_flag = sh_sent@root
+    }
+    NOR = {
+        has_country_flag = sh_reset
+        has_country_flag = sh_inbox
+        has_country_flag = sh_first@from
+        has_country_flag = sh_extra
+        has_country_flag = sh_second_lock
+    }
+    OR = {
+        NOT = { has_country_flag = sh_window }
+        AND = {
+            is_difficulty > 3
+            has_country_flag = sh_notice
+            any_relation = { sh_warning_link = yes root = { has_country_flag = sh_first@prev } }
+        }
+    }
+}
+sh_joint_alert = {
+    has_country_flag = sh_notice
+    has_country_flag = sh_extra
+    sh_speaker = yes
+}

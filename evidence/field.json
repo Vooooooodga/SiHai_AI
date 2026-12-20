@@ -1,0 +1,26 @@
+{
+  "scope": "abstract branch priorities from live script, Boolean native inputs",
+  "cases": 1024,
+  "step": 30,
+  "days": {
+    "sh_watch": 555,
+    "sh_case@from": 555,
+    "sh_dispatch": 145,
+    "sh_horizon": 535,
+    "sh_spent": 720
+  },
+  "outcomes": {
+    "new circumstances": 512,
+    "horizon": 64,
+    "assess": 256,
+    "changed costs": 16,
+    "await existing": 64,
+    "sh_gathering": 64,
+    "operation no longer observed": 32,
+    "no assignment": 2,
+    "sh_field": 8,
+    "envoy reassigned": 4,
+    "competing assignment": 1,
+    "wait": 1
+  }
+}

@@ -1,0 +1,41 @@
+[01:12:49][game_application.cpp:264]: Game Version: Corona Borealis v4.6.2
+[01:13:41][gamestate.cpp:7017]: Generating Galaxy! Random seed for the launch option: random=1037694825
+[01:13:41][galaxy_generator.cpp:4569]: Generating World! Specified Seed: 244807389
+[01:13:51][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/learning.txt line: 19. SHLAB T difficulty 4
+[01:13:51][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/learning.txt line: 20. SHLAB DLC Distant Stars
+[01:13:51][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/learning.txt line: 21. SHLAB DLC Apocalypse
+[01:13:51][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/learning.txt line: 86. SHLAB T 11 pair 12
+[01:13:51][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/learning.txt line: 86. SHLAB T 21 pair 22
+[01:13:51][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/learning.txt line: 86. SHLAB T 31 pair 32
+[01:14:00][effect_impl.cpp:22746]: [2200.3.15] Log effect, file: events/learning.txt line: 107. SHLAB T 21 sender link
+[01:14:00][effect_impl.cpp:22746]: [2200.3.15] Log effect, file: events/learning.txt line: 113. SHLAB T 21 free
+[01:14:00][effect_impl.cpp:22746]: [2200.3.15] Log effect, file: events/sihai_external.txt line: 60. SIHAI CRISIS LOSS
+[01:14:00][effect_impl.cpp:22746]: [2200.3.15] Log effect, common/scripted_effects/sihai_warning.txt:30 @ scripted effect sh_offer_warning at file: events/sihai_external.txt line: 61. SIHAI WARNING HELD
+[01:14:00][effect_impl.cpp:22746]: [2200.3.15] Log effect, file: events/learning.txt line: 107. SHLAB T 31 sender link
+[01:14:00][effect_impl.cpp:22746]: [2200.3.15] Log effect, file: events/learning.txt line: 113. SHLAB T 31 free
+[01:14:00][effect_impl.cpp:22746]: [2200.3.15] Log effect, common/scripted_effects/sihai_warning.txt:28 @ scripted effect sh_offer_warning at file: events/sihai_external.txt line: 61. SIHAI WARNING SENT
+[01:14:00][effect_impl.cpp:22746]: [2200.3.15] Log effect, file: events/learning.txt line: 107. SHLAB T 11 sender link
+[01:14:00][effect_impl.cpp:22746]: [2200.3.15] Log effect, file: events/learning.txt line: 113. SHLAB T 11 free
+[01:14:00][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/learning.txt line: 126. SHLAB T 21 witnessed
+[01:14:00][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/learning.txt line: 126. SHLAB T 31 witnessed
+[01:14:00][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/learning.txt line: 133. SHLAB T 31 voluntary send to peer
+[01:14:00][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/learning.txt line: 126. SHLAB T 11 witnessed
+[01:14:01][effect_impl.cpp:22746]: [2200.3.27] Log effect, file: events/sihai_warning.txt line: 24. SIHAI REGIONAL ONE
+[01:14:02][effect_impl.cpp:22746]: [2200.4.3] Log effect, file: events/learning.txt line: 152. SHLAB T 32 delivered from peer
+[01:14:02][effect_impl.cpp:22746]: [2200.4.3] Log effect, file: events/learning.txt line: 153. SHLAB T 32 no identity
+[01:14:02][effect_impl.cpp:22746]: [2200.4.3] Log effect, file: events/learning.txt line: 155. SHLAB T 22 no matched receipt
+[01:14:02][effect_impl.cpp:22746]: [2200.4.3] Log effect, file: events/learning.txt line: 155. SHLAB T 12 no matched receipt
+[01:14:54][effect_impl.cpp:22746]: [2201.5.12] Log effect, file: events/learning.txt line: 107. SHLAB T 32 sender link
+[01:14:54][effect_impl.cpp:22746]: [2201.5.12] Log effect, file: events/learning.txt line: 111. SHLAB T 32 prior help from peer
+[01:14:54][effect_impl.cpp:22746]: [2201.5.12] Log effect, file: events/learning.txt line: 113. SHLAB T 32 free
+[01:14:54][effect_impl.cpp:22746]: [2201.5.12] Log effect, file: events/sihai_external.txt line: 60. SIHAI CRISIS LOSS
+[01:14:54][effect_impl.cpp:22746]: [2201.5.12] Log effect, common/scripted_effects/sihai_warning.txt:30 @ scripted effect sh_offer_warning at file: events/sihai_external.txt line: 61. SIHAI WARNING HELD
+[01:14:54][effect_impl.cpp:22746]: [2201.5.12] Log effect, file: events/learning.txt line: 113. SHLAB T 22 free
+[01:14:54][effect_impl.cpp:22746]: [2201.5.12] Log effect, file: events/learning.txt line: 107. SHLAB T 12 sender link
+[01:14:54][effect_impl.cpp:22746]: [2201.5.12] Log effect, file: events/learning.txt line: 113. SHLAB T 12 free
+[01:14:54][effect_impl.cpp:22746]: [2201.5.14] Log effect, file: events/learning.txt line: 126. SHLAB T 32 witnessed
+[01:14:54][effect_impl.cpp:22746]: [2201.5.14] Log effect, file: events/learning.txt line: 126. SHLAB T 22 witnessed
+[01:14:54][effect_impl.cpp:22746]: [2201.5.14] Log effect, file: events/learning.txt line: 126. SHLAB T 12 witnessed
+[01:14:56][effect_impl.cpp:22746]: [2201.5.30] Log effect, file: events/learning.txt line: 155. SHLAB T 21 no matched receipt
+[01:14:56][effect_impl.cpp:22746]: [2201.5.30] Log effect, file: events/learning.txt line: 155. SHLAB T 31 no matched receipt
+[01:14:56][effect_impl.cpp:22746]: [2201.5.30] Log effect, file: events/learning.txt line: 155. SHLAB T 11 no matched receipt

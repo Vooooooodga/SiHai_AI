@@ -1,0 +1,67 @@
+namespace = sihaiwater
+country_event = {
+    id = sihaiwater.90
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_active = yes has_country_flag = sh_gate_due }
+    immediate = {
+        remove_country_flag = sh_gate_due
+        # Recheck the first source and the validity of any second report.
+        sh_check_warning = yes
+        if = {
+            limit = { sh_gate_option = yes }
+            sh_gate_decide = yes
+        }
+        else = { log = "SIHAI PASS changed" }
+    }
+}
+country_event = {
+    id = sihaiwater.91
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_active = yes has_country_flag = sh_gate_review }
+    immediate = {
+        if = {
+            limit = { sh_gate_follow = yes }
+            if = {
+                limit = { from = { has_closed_borders = root } }
+                set_timed_country_flag = { flag = sh_gate_single days = 70 }
+                log = "SIHAI PASS first one way"
+            }
+            else = {
+                set_timed_country_flag = { flag = sh_gate_return days = 70 }
+                log = "SIHAI PASS first mutual"
+            }
+            country_event = { id = sihaiwater.92 days = 60 scopes = { from = from } }
+        }
+        else = { sh_gate_cancel = yes log = "SIHAI PASS interrupted" }
+    }
+}
+country_event = {
+    id = sihaiwater.92
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_active = yes has_country_flag = sh_gate_review }
+    immediate = {
+        if = {
+            limit = { sh_gate_follow = yes }
+            if = {
+                limit = { has_country_flag = sh_gate_return from = { NOT = { has_closed_borders = root } } }
+                remove_country_flag = sh_unreturned@from
+                remove_country_flag = sh_mutual@from
+                set_timed_country_flag = { flag = sh_mutual@from days = 1080 }
+                log = "SIHAI PASS mutual access"
+            }
+            else_if = {
+                limit = { has_country_flag = sh_gate_single from = { has_closed_borders = root } }
+                remove_country_flag = sh_unreturned@from
+                remove_country_flag = sh_mutual@from
+                set_timed_country_flag = { flag = sh_unreturned@from days = 1080 }
+                log = "SIHAI PASS one way access"
+            }
+            else = { log = "SIHAI PASS mixed" }
+        }
+        else = { log = "SIHAI PASS interrupted" }
+        sh_gate_cancel = yes
+    }
+}

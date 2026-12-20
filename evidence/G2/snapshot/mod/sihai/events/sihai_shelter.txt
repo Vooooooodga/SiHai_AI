@@ -1,0 +1,129 @@
+namespace = sihaiwater
+# As in native on_planet_bombarded: carrier ROOT, FROM the bombarder.
+# No polling. Reject a locked owner before asking about the attacker.
+carrier_event = {
+    id = sihaiwater.80
+    hide_window = yes
+    is_triggered_only = yes
+    pre_triggers = { has_owner = yes }
+    trigger = {
+        exists = owner
+        owner = { sh_may_call = yes }
+        is_controlled_by = owner
+        exists = from
+        owner = { has_communications = from }
+        from = { is_crisis_faction = yes }
+    }
+    immediate = {
+        owner = { country_event = { id = sihaiwater.82 scopes = { from = from } } }
+    }
+}
+# on_colony_attackers_win: ROOT lead attacker, FROM previous colony owner.
+# This event never writes to the special country or the colony.
+country_event = {
+    id = sihaiwater.81
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        is_multiplayer = no
+        is_ai = yes
+        exists = from
+        from = { sh_may_call = yes has_communications = root }
+        is_crisis_faction = yes
+    }
+    immediate = {
+        from = { country_event = { id = sihaiwater.82 scopes = { from = root } } }
+    }
+}
+country_event = {
+    id = sihaiwater.82
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_known_assault = yes }
+    immediate = {
+        log = "SIHAI SHELTER local"
+        sh_send_sos = yes
+    }
+}
+country_event = {
+    id = sihaiwater.83
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        sh_free = yes
+        NOT = { has_country_flag = sh_inbox }
+        sh_sos_live = yes
+    }
+    immediate = {
+        set_timed_country_flag = { flag = sh_inbox days = 30 }
+        if = {
+            limit = { sh_asylum_possible = yes }
+            set_timed_country_flag = { flag = sh_ward_pending days = 35 }
+            set_timed_country_flag = { flag = sh_ward_from@from days = 35 }
+            set_timed_country_flag = { flag = sh_pace days = 90 }
+            country_event = { id = sihaiwater.84 days = 20 scopes = { from = from } }
+            log = "SIHAI SHELTER considering"
+        }
+        else = { log = "SIHAI SHELTER unavailable" }
+    }
+}
+country_event = {
+    id = sihaiwater.84
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_active = yes has_country_flag = sh_ward_pending exists = from has_country_flag = sh_ward_from@from }
+    immediate = {
+        remove_country_flag = sh_ward_pending
+        if = {
+            limit = { sh_asylum_possible = yes }
+            sh_choose_asylum = yes
+        }
+        else = { log = "SIHAI SHELTER reconsidered" }
+    }
+}
+# Check our own capacity, never attribute pressure to specific people.
+country_event = {
+    id = sihaiwater.85
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_asylum_track = yes }
+    immediate = {
+        if = {
+            limit = { sh_asylum_stress = yes }
+            set_timed_country_flag = { flag = sh_ward_first days = 135 }
+            country_event = { id = sihaiwater.86 days = 120 }
+            log = "SIHAI SHELTER first pressure"
+        }
+        else = {
+            remove_country_flag = sh_ward_track
+            log = "SIHAI SHELTER room remains"
+        }
+    }
+}
+country_event = {
+    id = sihaiwater.86
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_asylum_track = yes has_country_flag = sh_ward_first }
+    immediate = {
+        if = {
+            limit = { sh_asylum_stress = yes }
+            set_timed_country_flag = { flag = sh_ward_load days = 720 }
+            log = "SIHAI SHELTER lasting pressure"
+        }
+        else = { log = "SIHAI SHELTER recovered" }
+        remove_country_flag = sh_ward_first
+        remove_country_flag = sh_ward_track
+    }
+}
+country_event = {
+    id = sihaiwater.87
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        sh_active = yes
+        last_changed_policy = refugees
+        OR = { has_country_flag = sh_ward_pending has_country_flag = sh_ward_track }
+    }
+    immediate = { sh_clear_shelter_review = yes }
+}

@@ -1,0 +1,11 @@
+sihai_collect = {
+    weight = {
+        base = 0
+        modifier = {
+            target = { sh_active = yes }
+            owner = { sh_watch_target = yes }
+            has_available_spy_power >= 10
+            weight = 10
+        }
+    }
+}

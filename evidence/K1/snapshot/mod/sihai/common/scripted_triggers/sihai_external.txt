@@ -1,0 +1,38 @@
+# Evaluate types ONLY after personal exposure to a named attacker, or on a known border.
+sh_raider = {
+    is_crisis_faction = no
+    OR = {
+        is_marauder_empire = yes
+        is_pirate = yes
+        is_fallen_empire = yes
+        is_country_type = gate_builders
+    }
+}
+sh_wild = {
+    OR = {
+        is_guardian_country = yes
+        is_country_type = ldragon_country
+        is_country_type = amoeba
+        is_country_type = amoeba_borderless
+        is_country_type = amoeba_garrison
+        is_country_type = crystal
+        is_country_type = drone
+        is_country_type = cloud
+        is_country_type = voidworms
+        is_country_type = frenzied_voidworms
+        is_country_type = cutholoids
+        is_country_type = tiyanki
+    }
+}
+sh_special_danger = {
+    OR = {
+        has_country_flag = sh_alarm
+        has_country_flag = sh_hit_crisis
+        has_country_flag = sh_hit_raid
+        has_country_flag = sh_fire_crisis
+        has_country_flag = sh_fire_raid
+    }
+}
+sh_crisis_severe = {
+    OR = { has_country_flag = sh_alarm has_country_flag = sh_fire_crisis has_country_flag = sh_hit_crisis }
+}

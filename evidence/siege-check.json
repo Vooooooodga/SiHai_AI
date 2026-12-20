@@ -1,0 +1,21 @@
+{
+  "scope": "Parsed triggers with simulated native conditions. Synthetic annual weights. No game simulation.",
+  "times": {
+    "sh_relief_lock": 360,
+    "sh_relief_open": 90,
+    "sh_relief_actor@from": 200,
+    "sh_relief_loss_seen": 720,
+    "sh_relief_first": 42,
+    "sh_relief_second": 52,
+    "sh_yard_wait": 26,
+    "sh_relief_site@root": 200
+  },
+  "due": [
+    35,
+    45
+  ],
+  "refusals": 77,
+  "tests": 72576,
+  "passed": 180,
+  "preferences": 63
+}

@@ -1,0 +1,14 @@
+sihai_l4_trade_contingency = {
+    resource = trade
+    type = expenditure
+    category = trade
+    potential = { sihai_l4_trade_need = yes }
+    weight = {
+        weight = 0.04
+        modifier = { factor = 2 has_country_flag = sihai_l4_acute }
+        modifier = { factor = 1.15 is_xenophile = yes }
+        modifier = { factor = 0.85 is_xenophobe = yes }
+        modifier = { factor = 1.25 has_country_flag = sihai_l4_tight }
+        modifier = { factor = 0.90 has_country_flag = sihai_l4_spare }
+    }
+}

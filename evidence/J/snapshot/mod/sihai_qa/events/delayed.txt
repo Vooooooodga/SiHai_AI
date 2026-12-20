@@ -1,0 +1,153 @@
+namespace = shlab
+# Test I. A synthetic pair of reports, real .15 scheduling for one, no update for the other.
+country_event = {
+    id = shlab.70
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = { is_ai = no is_multiplayer = no is_country_type = default }
+    immediate = { country_event = { id = shlab.71 days = 4 } }
+}
+country_event = {
+    id = shlab.71
+    is_triggered_only = yes
+    hide_window = yes
+    immediate = {
+        if = { limit = { is_difficulty = 6 } log = "SHLAB trial I level6" }
+        if = { limit = { host_has_dlc = "Distant Stars Story Pack" } log = "SHLAB DLC Distant Stars" }
+        if = { limit = { host_has_dlc = "Apocalypse" } log = "SHLAB DLC Apocalypse" }
+        country_event = { id = shlab.80 days = 187 }
+        random_country = {
+            limit = {
+                sh_speaker = yes is_unfriendly = no is_wilderness_empire = no
+                can_set_policy = { policy = diplomatic_stance option = diplo_stance_cooperative }
+            }
+            set_country_flag = qa_a
+            save_event_target_as = qa_asker
+        }
+        random_country = {
+            limit = { sh_speaker = yes NOT = { has_country_flag = qa_a } }
+            set_country_flag = qa_b
+            save_event_target_as = sh_peer
+            add_modifier = { modifier = shlab_margin days = 190 }
+        }
+        random_country = {
+            limit = { sh_speaker = yes NOR = { has_country_flag = qa_a has_country_flag = qa_b } }
+            set_country_flag = qa_c
+        }
+        if = {
+            limit = { exists = event_target:sh_peer }
+            every_country = {
+                limit = { OR = { has_country_flag = qa_a has_country_flag = qa_c } }
+                establish_communications_no_message = event_target:sh_peer
+                set_timed_country_flag = { flag = sh_probe days = 190 }
+                set_timed_country_flag = { flag = qa_steady days = 190 }
+                set_timed_country_flag = { flag = sh_helped@event_target:sh_peer days = 360 }
+                add_modifier = { modifier = shlab_shortage days = 190 }
+                country_event = { id = shlab.72 days = 66 }
+                country_event = { id = shlab.74 days = 134 }
+                country_event = { id = shlab.75 days = 161 }
+            }
+        }
+    }
+}
+country_event = {
+    id = shlab.72
+    is_triggered_only = yes
+    hide_window = yes
+    immediate = {
+        shlab_stock = yes
+        if = {
+            limit = { has_country_flag = qa_a }
+            reset_policy_cooldowns = yes
+            set_policy = { policy = diplomatic_stance option = diplo_stance_expansionist cooldown = no }
+            reset_policy_cooldowns = yes
+            if = {
+                limit = { opinion = { who = event_target:sh_peer value < -25 } }
+                add_opinion_modifier = { who = event_target:sh_peer modifier = opinion_liberated_us }
+            }
+            set_timed_country_flag = { flag = sh_missed@event_target:sh_peer days = 900 }
+        }
+        set_timed_country_flag = { flag = sh_loss days = 185 }
+        remove_country_flag = sh_reset
+        set_timed_country_flag = { flag = sh_out days = 360 }
+        set_timed_country_flag = { flag = sh_pace days = 60 }
+        shlab_fake_wait = yes
+        event_target:sh_peer = {
+            shlab_stock = yes
+            country_event = { id = shlab.73 scopes = { from = root } }
+        }
+    }
+}
+country_event = {
+    id = shlab.73
+    is_triggered_only = yes
+    hide_window = yes
+    immediate = {
+        if = {
+            limit = { sh_ready = yes sh_surplus = yes }
+            sh_accept = { KIND = sh_spare }
+            if = {
+                limit = { from = { has_country_flag = qa_a } }
+                from = {
+                    if = { limit = { has_country_flag = sh_caution has_policy_flag = diplo_stance_expansionist can_change_policy = diplomatic_stance } log = "SHLAB A reserved" }
+                }
+                set_timed_country_flag = { flag = sh_pace days = 60 }
+                country_event = { id = sihaiwater.15 days = 65 scopes = { from = from } }
+                country_event = { id = sihaiwater.15 days = 67 scopes = { from = from } }
+                log = "SHLAB A scheduled duplicate"
+            }
+            else = {
+                if = { limit = { from = { NOT = { has_country_flag = sh_missed@root } } } log = "SHLAB C no prior miss" }
+                log = "SHLAB C suppress update"
+            }
+        }
+        else = { log = "SHLAB setup receipt ineligible" }
+    }
+}
+country_event = {
+    id = shlab.74
+    is_triggered_only = yes
+    hide_window = yes
+    immediate = {
+        if = {
+            limit = { has_country_flag = qa_a }
+            shlab_status = yes
+            if = {
+                limit = {
+                    has_country_flag = sh_followed@event_target:sh_peer
+                    has_country_flag = sh_report
+                    NOR = { has_country_flag = sh_missed@event_target:sh_peer has_country_flag = sh_caution has_country_flag = sh_due }
+                }
+                log = "SHLAB A delayed receipt restored"
+            }
+            if = { limit = { has_country_flag = sh_commit has_policy_flag = diplo_stance_cooperative NOT = { can_change_policy = diplomatic_stance } } log = "SHLAB A locked by four seas" }
+        }
+        else_if = {
+            limit = { has_country_flag = sh_due NOT = { has_country_flag = sh_followed@event_target:sh_peer } }
+            log = "SHLAB C still pending"
+        }
+    }
+}
+country_event = {
+    id = shlab.75
+    is_triggered_only = yes
+    hide_window = yes
+    immediate = {
+        if = {
+            limit = {
+                has_country_flag = qa_c has_country_flag = sh_missed@event_target:sh_peer
+                has_country_flag = sh_retry_local has_country_flag = sh_unmet@event_target:sh_peer
+                NOR = { has_country_flag = sh_report has_country_flag = sh_due has_country_flag = sh_caution has_country_flag = sh_followed@event_target:sh_peer has_country_flag = sh_decline@event_target:sh_peer }
+            }
+            log = "SHLAB C late lower reliance fallback"
+        }
+        if = {
+            limit = {
+                has_country_flag = qa_a has_country_flag = sh_followed@event_target:sh_peer
+                has_country_flag = sh_unmet@event_target:sh_peer
+                NOR = { has_country_flag = sh_report has_country_flag = sh_missed@event_target:sh_peer }
+            }
+            log = "SHLAB A prompt but unhelpful"
+        }
+    }
+}

@@ -1,0 +1,8 @@
+[02:09:34][eventmanager.cpp:303]: >=== NAMESPACE > 'sihaiwater' is set to #10300000
+[02:09:34][eventmanager.cpp:303]: >=== NAMESPACE > 'shlab' is set to #11500000
+Workshop missing-file messages (IDs omitted) = 26
+Other nonempty lines = 4
+[02:09:30][static_modifier.cpp:128]: Missing modifier localization: qa_fee
+[02:09:30][static_modifier.cpp:128]: Missing modifier localization: qa_offer
+[02:09:30][static_modifier.cpp:128]: Missing modifier localization: qa_demand
+[02:09:30][metascript.cpp:218]: Invalid macro entry in qa_status: his.qa_id

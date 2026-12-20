@@ -1,0 +1,153 @@
+namespace = sihaiwater
+# One frontier at most per year. No omniscient scan of fleets.
+country_event = {
+    id = sihaiwater.10
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = { sh_discretionary = yes }
+    immediate = {
+        random_relation = {
+            limit = { sh_pressure = yes }
+            weights = {
+                base = 1
+                modifier = { factor = 2 root = { has_rival = prev } }
+                modifier = { factor = 2 root = { sh_attribution = { PEER = prev } } }
+            }
+            root = {
+                set_timed_country_flag = { flag = sh_observing days = 80 }
+                set_timed_country_flag = { flag = sh_observe@prev days = 80 }
+                country_event = { id = sihaiwater.11 days = 60 scopes = { from = prev } }
+            }
+        }
+    }
+}
+country_event = {
+    id = sihaiwater.11
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = {
+        sh_active = yes
+        sh_free = yes
+        sh_special_danger = no
+        exists = from
+        has_country_flag = sh_observing
+        has_country_flag = sh_observe@from
+        from = { sh_pressure = yes }
+        sh_deficit = no
+        is_at_war = no
+    }
+    immediate = {
+        remove_country_flag = sh_observing
+        set_timed_country_flag = { flag = sh_pace days = 90 }
+        if = {
+            limit = { has_intel = { who = from intel = relative_fleet } }
+            # In the fixture a 210-power ROOT facing 5113 returned below equivalent.
+            if = {
+                limit = { relative_power = { who = from category = fleet value < equivalent } }
+                if = {
+                    limit = { is_difficulty > 4 has_country_flag = sh_parity@from }
+                    set_timed_country_flag = { flag = sh_worsening days = 400 }
+                }
+                remove_country_flag = sh_parity@from
+                remove_country_flag = sh_defend
+                set_timed_country_flag = { flag = sh_defend days = 359 }
+                log = "SIHAI DEFEND"
+            }
+            else = {
+                remove_country_flag = sh_parity@from
+                set_timed_country_flag = { flag = sh_parity@from days = 730 }
+                log = "SIHAI HOLD"
+            }
+        }
+        else_if = {
+            limit = {
+                sh_watch_budget = yes
+                NOT = { has_country_flag = sh_spent }
+                NOT = { has_research_agreement = from }
+                OR = { has_rival = from is_hostile = from sh_attribution = { PEER = from } }
+                OR = {
+                    any_envoy = { has_envoy_task = { task = none } has_envoy_cooldown = no }
+                    any_envoy = { has_envoy_task = { task = spy_network target = from } }
+                }
+            }
+            random_list = {
+                45 = {
+                    modifier = { factor = 1.5 is_militarist = yes }
+                    modifier = { factor = 0.5 is_pacifist = yes }
+                    modifier = { factor = 0.6 is_xenophile = yes }
+                    modifier = { factor = 1.4 is_dictatorial_authority = yes }
+                    modifier = { factor = 0.65 is_democratic_authority = yes }
+                    modifier = { factor = 0.7 has_stale_intel = { who = from intel = relative_fleet } }
+                    modifier = { factor = 0.5 sh_cover = yes }
+                    modifier = { factor = 0.35 has_country_flag = sh_cancel@from }
+                    set_timed_country_flag = { flag = sh_watch days = 240 }
+                    set_timed_country_flag = { flag = sh_case@from days = 240 }
+                    set_timed_country_flag = { flag = sh_spent days = 720 }
+                    log = "SIHAI WATCH requested"
+                }
+                55 = { log = "SIHAI WAIT exposure cost" }
+            }
+        }
+        else = { log = "SIHAI WAIT uncertain" }
+    }
+}
+# The operation may have been selected by vanilla. Completion alone is not knowledge.
+espionage_operation_event = {
+    id = sihaiwater.12
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = {
+        has_espionage_type = operation_gather_information
+        exists = owner
+        owner = { sh_active = yes has_country_flag = sh_watch }
+        exists = spynetwork.target
+        owner = { has_country_flag = sh_case@root.spynetwork.target }
+    }
+    immediate = {
+        owner = {
+            remove_country_flag = sh_watch
+            set_timed_country_flag = { flag = sh_recall days = 360 }
+            log = "SIHAI FINISHED matching inquiry"
+        }
+    }
+}
+espionage_operation_event = {
+    id = sihaiwater.13
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = {
+        has_espionage_type = operation_gather_information
+        exists = owner
+        owner = { sh_active = yes has_country_flag = sh_watch }
+        exists = spynetwork.target
+        owner = { has_country_flag = sh_case@root.spynetwork.target }
+    }
+    immediate = {
+        owner = {
+            remove_country_flag = sh_watch
+            set_timed_country_flag = { flag = sh_cancel@root.spynetwork.target days = 1080 }
+            set_timed_country_flag = { flag = sh_recall days = 720 }
+            log = "SIHAI CANCELLED no attribution"
+        }
+    }
+}
+# Real expenditure constraints. Respond to prolonged domestic stress only after a second sample.
+country_event = {
+    id = sihaiwater.14
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = { sh_demobilize = yes }
+    immediate = {
+        if = {
+            limit = { has_country_flag = sh_verify_civilian }
+            set_policy = { policy = economic_policy option = economic_policy_balanced cooldown = yes }
+            if = {
+                limit = { NOT = { has_policy_flag = economic_policy_military } }
+                set_timed_country_flag = { flag = sh_commit_econ days = 3600 }
+                set_timed_country_flag = { flag = sh_pace days = 90 }
+                log = "SIHAI REBALANCE"
+            }
+        }
+        else = { set_timed_country_flag = { flag = sh_verify_civilian days = 45 } }
+    }
+}

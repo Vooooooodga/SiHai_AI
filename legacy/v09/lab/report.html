@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>四海 AI · 文明如何选择</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f4ed;color:#193332;font:16px/1.72 system-ui,"PingFang SC",sans-serif}
+main,.shell{max-width:1080px;margin:auto;padding:0 5%}header{background:#0d302f;color:#f8f1d9;overflow:hidden}
+.hero{position:relative;padding-top:44px;padding-bottom:52px}svg{position:absolute;right:-3%;top:0;height:100%;max-width:48%;opacity:.88}
+h1,h2{font-family:"Songti SC",serif;font-weight:700;line-height:1.26;margin:10px 0 14px;letter-spacing:.035em}h1{font-size:clamp(36px,6vw,68px)}
+h2{font-size:clamp(25px,4vw,37px)}p{max-width:760px;margin:10px 0}
+header p{color:#d3e4dc;max-width:57%}small,.tag{font-size:12px;font-weight:650;letter-spacing:.12em}header small{color:#e5c98d}
+section{padding:36px 0;border-bottom:1px solid #cccabf}.tag{display:inline-block;padding:4px 10px;background:#e2ece4;color:#195546;border-radius:3px}.gold{color:#825117;background:#f2e5c6}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:23px 0}article{background:white;border-top:3px solid #35857b;padding:20px;border-radius:2px;box-shadow:0 4px 20px #1234a00a}
+article:first-child{border-top-color:#b27633}article h3{margin:6px 0;font-size:22px}small{color:#476661}
+fieldset{margin:25px 0 16px;display:grid;grid-template-columns:repeat(4,1fr);border:0;padding:0;gap:12px}
+label{font-size:13px;color:#496460}select{display:block;background:white;color:#173634;border:1px solid #bccbc1;border-radius:5px;width:100%;font:inherit;font-size:15px;padding:11px 5px;margin-top:4px}
+figure{margin:20px 0;padding:20px;background:white}#plot{display:grid;grid-template-columns:76px repeat(3,1fr);gap:16px 14px;align-items:center;font-variant-numeric:tabular-nums}
+.head{font-weight:650;font-size:14px}.track{background:#f4f2ed;height:30px;position:relative;isolation:isolate}.track i{position:absolute;height:100%;background:#b7d8ca;z-index:-1}.track.lead i{background:#ebce92}
+.track b{padding-left:6px;font-size:14px;line-height:30px;font-weight:550}.note,figcaption{font-size:14px;color:#4d6361}figcaption{margin-top:16px}
+table{width:100%;border-collapse:collapse;font-size:15px}td,th{text-align:left;padding:13px 9px;vertical-align:top;border-bottom:1px solid #dddcd2}th{font-weight:650}td:first-child{font-weight:600;width:24%}code{color:#245852;overflow-wrap:anywhere}footer{padding:26px 0;color:#45615b}details{margin:14px 0}summary{cursor:pointer;color:#006355;font-weight:bold}
+@media(max-width:650px){fieldset{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}svg{opacity:.22}header p{max-width:100%}.hero>*:not(svg){position:relative}#plot{gap:12px 5px;grid-template-columns:42px repeat(3,1fr);font-size:13px}figure{padding:12px}.track b{font-size:12px}td{padding:10px 4px}}
+.countrow{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:24px 0}.countrow div{background:#e4ede5;padding:15px 18px;font-size:14px}.countrow b{display:block;font:600 33px/1.2 Georgia,serif;color:#1d5b56}.halves{grid-template-columns:1fr 1fr}#history td{font-size:14px;padding:7px}#actor{max-width:470px}@media(max-width:600px){.countrow{grid-template-columns:1fr 1fr}.halves{grid-template-columns:1fr}#history td{font-size:12px;padding:7px 1px}}
+</style>
+<header><div class="shell hero">
+<svg viewBox="0 0 420 325" aria-hidden="true"><g transform="rotate(-23 215 160)" fill="none" stroke="#87b8ab" stroke-width=".8"><ellipse cx="218" cy="150" rx="190" ry="110"/><ellipse cx="218" cy="150" rx="148" ry="88"/><ellipse cx="218" cy="150" rx="87" ry="46"/><path d="M34 100L118 179 226 138 303 97 417 202" stroke-dasharray="4 4"/><path d="M56 230L118 179 230 266 362 220" stroke-dasharray="2 4"/></g>
+<g fill="#edce8a"><circle cx="218" cy="150" r="12"/><circle cx="147" cy="215" r="6"/><circle cx="356" cy="48" r="4"/><circle cx="237" cy="255" r="3"/></g><g fill="#a1d4bf"><circle cx="302" cy="89" r="6"/><circle cx="91" cy="139" r="4"/><circle cx="311" cy="234" r="5"/><circle cx="125" cy="50" r="2"/></g></svg>
+<small>四海 AI　/　0.9.0　·　单机实验版</small><h1>文明如何选择</h1><p>外部局势、有限情报和自身的制度偏好，共同影响一项决策。这里可以回看实测，也可以改变条件，比较同一个文明的年度选择。</p></div></header>
+<main>
+<section><span class="tag">0.9.0　/　A1 局受控实测</span>
+<h2>同样遭到袭击，警戒会持续多久？</h2>
+<p>两国分别遭遇不明袭击。测试让它们先建立通讯，再收到新的受袭与舰队损失通知。选一个时点，比较这两国当时记住了什么。</p>
+<label>观察时点<select id="a1step"><option>首次受袭</option><option>建立通讯</option><option>再次受袭</option><option>记录损失</option><option>确认损失后 63 天</option><option>确认损失后 124 天</option><option selected>确认损失后 185 天</option><option>确认损失后 365 天</option></select></label>
+<div class="grid" aria-live="polite"><article><small>观察者甲　·　劫掠方测试身份</small><h3 id="raidView"></h3><p class="note" id="raidLine"></p></article><article><small>观察者乙　·　灰蛊测试身份</small><h3 id="crisisView"></h3><p class="note" id="crisisLine"></p></article></div>
+<p id="a1why"></p><p class="note">日期和行号来自源码包 evidence/A1/events.txt。测试方没有舰船，两国各自的起始日相隔两天。显示的是四海的防备标记，无法说明是否真的造舰或打赢战斗。</p></section>
+<section><span class="tag">0.9.0　/　V 局实机观察</span>
+<h2>建成以后，要不要接着投入？</h2>
+<p>九个 AI 在六年多的独立新局中自行发展。测试模块只负责记录。点选文明，可以看见它在区划或矿站完成之后，怎样比较两次收支。</p>
+<div class="countrow"><div><b>18</b>进入复查</div><div><b>15</b>收支持续稳定</div><div><b>2</b>证据不一致或不足</div><div><b>1</b>尚未到期</div></div>
+<label>观察对象<select id="actor"><option>全部九个文明</option><option>01　独裁 · 排外 · 唯心</option><option>02　寡头 · 军国</option><option>03　蜂群</option><option>04　蜂群</option><option>05　寡头 · 排外 · 军国 · 唯心</option><option>06　机械智能</option><option>07　寡头 · 亲外 · 唯心</option><option>08　独裁 · 排外 · 军国</option><option>09　寡头 · 和平 · 唯物</option></select></label>
+<table><thead><tr><th>文明与项目</th><th>确认日</th><th>复查日</th><th>结果</th></tr></thead><tbody id="history"></tbody></table>
+<p id="projectNote" aria-live="polite"></p>
+<p class="note">这里只记录年度方向、近期预算条件与完工相符的项目。选中 5 号可查看三个矿站。收支稳定说明这段时间承受得住，不能证明项目赚了钱，或原版一定因为四海才建造。</p></section>
+<section><span class="tag">0.9.0　/　X 局受控边境对照</span>
+<h2>舰队没变，为什么开始戒备？</h2>
+<p>三个观察者知道邻国曾经刺探自己，但都没有对方的相对军力情报。选择观察者与日期，比较同一支舰队出现、己方巡逻舰离开、目标淡出后的反应。</p>
+<fieldset class="halves"><label>观察者<select id="observer"><option>01　已看见邻国舰队</option><option>02　没有近处目击</option><option>03　已看见邻国舰队</option></select></label><label>游戏日期<select id="moment"><option>2200.03.13　对方在视野外</option><option>2200.03.14　尝试靠近边境</option><option selected>2200.03.15　调离己方巡逻舰</option><option>2200.04.18　复查之后</option></select></label></fieldset>
+<div class="grid" aria-live="polite"><article><small>文明当时掌握的局势</small><h3 id="sight"></h3><p id="response"></p></article>
+<article><small>测试员读数　/　AI 决策不读取对方数值</small><h3 id="power"></h3><p id="check"></p></article></div>
+<p class="note">测试设定了哨站、外交压力和储备，并移动双方试验舰队。预算条件成立只代表对应的额外权重可用。现有舰队是否足以击退对方、最终花了多少合金仍未测得。</p></section>
+<section><span class="tag">0.8.0　/　相同消息，不同经历</span>
+<h2>他上次有回音，这次还要信他吗？</h2>
+<p>一名邻国曾经两次说有余力，却没按时更新。现在他准时回了消息。调整下方的经历和难度，看看下次双方交换角色时，我愿意如实答复他的概率。</p>
+<fieldset>
+<label>本次之前的两轮<select id="prior"><option>两次漏报</option><option>先准时，后漏报</option><option>两次准时</option></select></label>
+<label>本轮观察<select id="news"><option>按时更新</option><option>主动更正</option><option>应更新却没收到</option><option>无可用新证据</option></select></label>
+<label>四海机制档<select id="depth"><option>0 至 1 档</option><option>2 至 3 档</option><option selected>4 至 6 档</option></select></label>
+<label>再过多久<select id="elapsed"><option>立即比较</option><option>再过 630 天</option><option>再过 1080 天</option></select></label>
+</fieldset>
+<div class="grid" aria-live="polite">
+<article><small>我对这名邻国的回访记录</small><h3 id="balance"></h3><p id="past"></p></article>
+<article><small>下次由我回答时　/　条件权重换算</small><h3 id="truth"></h3><p id="others"></p></article></div>
+<p class="note">离线重算正式脚本中的记忆步进与答复权重。假设每轮相隔 360 天，双方已通过资格筛选，我有足够余力，可以选择隐瞒。其他修正项均按中性处理。数值不代表实局频率，按时更新也不保证矿物短缺会消失。</p>
+<details open><summary>在游戏里，记忆真的改变选择了吗？</summary>
+<p>S 局同一天，测试给同一 AI 设置了两次漏报的历史，再压缩等待，送达一次补报。它仍维持扩张姿态。只移除余下的一档负面记录，重新判断后，外交姿态切换为合作，原版冷却生效。R 局的另一名 AI 选择向他人推荐的对象发问，30 天后收到拒绝。</p></details>
+</section>
+<section><span class="tag">0.8.0　/　收到危机预警</span>
+<h2>两封来自边境的消息</h2>
+<p>隔离测试中，接收国始终没有和灰蛊建立通信。两名邻国第一次都选择沉默，由测试模块补发消息，检验接收端的反应。</p>
+<table><thead><tr><th>游戏日期</th><th>接收国知道什么</th><th>实机结果</th></tr></thead><tbody>
+<tr><td>2200.07.19</td><td>西边邻国报告损失</td><td>单一来源，额外造舰预算条件未满足。</td></tr>
+<tr><td>2200.08.12</td><td>仍然是西边的消息</td><td>收件冷却已过，重复来源仍被挡下。</td></tr>
+<tr><td>2200.09.12</td><td>东边邻国也报告损失</td><td>暂缓额外开拓，造舰预算条件满足。没有直接目击危机。</td></tr>
+<tr><td>2200.12.19</td><td>最早的消息过期</td><td>第二封消息没有续期效果，额外造舰条件关闭。</td></tr>
+</tbody></table><p class="note">另一个独立测试 T 中，31 号自愿发送，32 号收到预警后仍不认识灰蛊。下一轮 32 号记得对方曾经帮过自己，却选择了沉默。预算资格不代表已支出。两地可能遭到不同势力袭击，四海只推断附近风险升高。</p></section>
+<section><span class="tag">0.7.0　/　实机观察</span>
+<h2>同一个邻国，下一次还值得查吗？</h2>
+<p>这组记录来自隔离单机局。测试模块提供相邻边界和事件线索，原版自行选择特使和行动。点击下拉框，沿着一次决定看下去。</p>
+<label>查看决策过程<select id="brief"><option>军力逆转　·　P 局 12 号</option><option>行动结束仍有疑问　·　N 局 21 号</option><option>不同方向的证据　·　P 局六国</option></select></label>
+<table aria-live="polite"><thead><tr><th>时点或输入</th><th>看得见什么</th><th>四海怎样应对</th></tr></thead><tbody id="briefRows"></tbody></table>
+<p class="note" id="briefNote"></p>
+</section>
+<section><span class="tag">0.6.0　/　游戏内受控实验</span>
+<h2>能联系上，是否就要动员？</h2>
+<p>一个文明收到的线索会随时间改变。选一个接触对象，比较四海施加的短期影响。下表读取本版规则的时间窗口，战斗没有实际发生。</p>
+<label>接触对象　<select id="encounter"><option>灰蛊风暴</option><option>掠夺者部族或劫掠舰队</option><option>觉醒的大可汗势力</option><option>太空变形虫</option><option>身份不明</option></select></label>
+<div class="grid" aria-live="polite"><article><small>01　刚刚收到受袭通知</small><h3 id="attacked"></h3><p id="attackDetail"></p></article><article><small>02　本国舰队被摧毁</small><h3 id="destroyed"></h3><p id="lossDetail"></p></article></div>
+<p id="scope" class="note"></p>
+<p>仅建立通讯不会触发上述警报。已知的敌对邻居和本国殖民地遭危机轰炸，另由年度评估处理。特殊势力继续使用原版逻辑。</p></section>
+<section><span class="tag">L 局　/　给出条件，AI 自主回话</span><h2>供应方守时，短缺依然存在</h2>
+<table><tr><th>游戏日期</th><th>受控局中观察到的决定</th></tr>
+<tr><td>2200.03.10</td><td>在测试造成的矿物短缺下，商业协议中止通知到达。</td></tr>
+<tr><td>03.11</td><td>AI 发出询问。没有预先指定答复。</td></tr>
+<tr><td>04.11</td><td>一条回答称有余力。同日也出现了拒绝回答的记录。</td></tr>
+<tr><td>06.16</td><td>原供应方 65 天后回报仍有余力。没有为同一条消息增加独立来源数。</td></tr>
+<tr><td>07.11 至 07.19</td><td>90 天复查时仍然短缺。AI 记住对方按时反馈，同时转向本地建设预算。没有确认实际成交或建设金额。</td></tr></table>
+<p class="note">H 局先设定漏报历史。收到“有余力”时 AI 保留扩张立场，测试脚本送入复核后才改用合作，进入原版冷却。I 局真实等待 65 天后，反馈记录已恢复，但没有观察到四海改动政策。</p></section>
+<section><span class="tag">历史对照 0.5.0 · 受控消息</span><h2>同一天，两种回答</h2>
+<p>2200 年 3 月 11 日，测试 F。某国矿物库存 700，月净收入 −106.88，贸易库存 700，舰队战力 266.81。发送者、接收者及这些读数在两次输入之间保持一致。</p>
+<div class="grid"><article><small>01　收到供应紧张的消息</small><h3>扩张 → 保留扩张</h3>政策仍可变更。当前消息提高了贸易预算的相对权重，但无法据此推断实际买了多少矿。</article><article><small>02　收到对方有余力的消息</small><h3>扩张 → 合作</h3>读回原版合作政策，并确认变更受到冷却限制。承诺有代价，余力依旧不等于供货保证。</article></div>
+<p class="note">测试脚本准备了短缺、既往合作和可用政策，在同日依次送入两种答复，中间清理第一份记录。它检验答复处理器，不衡量自然发生率。源码包 evidence/F/events.txt 第 47–68 行可复核。</p></section>
+<section><span class="tag gold">离线 · 读取发行脚本的年度权重</span><h2>只改一项，比较三个阶段</h2>
+<p>下面模拟和平时期的年度选择。中期和终局分别设为 2300 年和 2400 年。战争、已确认的危机和持续短缺有更高优先级，不在这个抽签模型中。</p>
+<fieldset><label>政体<select id="gov"><option>民主</option><option>寡头</option><option>独裁</option><option>帝制</option><option>企业</option><option>蜂群</option><option>机械智能</option></select></label>
+<label>文化维度<select id="eth"><option>亲外</option><option>排外</option><option>和平</option><option>军国</option><option>唯物</option><option>唯心</option><option>未指定</option></select></label>
+<label>环境<select id="env"><option>有扩张空间</option><option>扩张受阻</option><option>无协定和宿敌</option><option>强邻与共享传感器的伙伴</option><option>遭遇局部危险</option><option>已有策展人见识</option><option>失去外部馈赠</option><option>边境险情，无宿敌</option></select></label>
+<label>决策深度<select id="lvl"><option value="0">0　短期</option><option value="2" selected>2　考虑经验</option><option value="4">4　计入伙伴</option><option value="6">6　深层复核</option></select></label></fieldset>
+<figure><div id="plot" aria-label="年度选择概率"></div><figcaption id="readout" aria-live="polite"></figcaption></figure>
+<p class="note">金色表示该阶段权重最高的选项。图中每格以 100% 为满宽。默认有一个宿敌、已有协定、能源和矿物充足，曾有开拓项目完成且两次收支稳定。切换环境后会调整相应假设。蜂群和机械智能不套用普通思潮。</p>
+<details><summary>为什么提高难度不一定让图表变化</summary><p>不同等级启用的机制分布在询问、威胁估计、谍报和年度判断等环节。这里仅比较年度和平分支，缺少相关证据时不同难度可能相同。数据由源码直接读取年度 random_list，再用假设的条件求相对概率。它没有执行游戏的随机数或预算分配。</p></details></section>
+<section><span class="tag">实机 · 边界与行为</span><h2>看见什么，才可以做什么</h2>
+<table><tr><th>场景</th><th>观察及证据范围</th></tr>
+<tr><td>没有断约</td><td>F 局第二个 AI 在受控短缺下自主问询，目标忙碌保持沉默，等待随后解除。没有强制达成交易。</td></tr>
+<tr><td>情报过期</td><td>D 局新鲜生产情报阻止重复询问，过期后恢复资格。F 局对方已经拒绝，过期后仍须退避。</td></tr>
+<tr><td>舰队损失</td><td>F 局向同一文明模拟两次损失。未知对手只留下匿名影响，建立通讯后才识别局部危险。未实际触发灰蛊风暴或大汗。</td></tr>
+<tr><td>交给玩家</td><td>C 局接管后立即停用，跨月再交回 AI 依然停用。原版政策已有的冷却不会消失。</td></tr>
+<tr><td>独立安装包</td><td>G 局没有加载测试脚本。2201 年 2 月 16 日读到内建、暂缓，玩家和非普通国家未参与。游戏退出码为 0。</td></tr></table>
+<p class="note">表中 C 至 G 为历史记录。H 至 Q 的阶段与谍报证据按版本保存。R、S、T 是 0.8.0 的隔离实验，U 仅载入当时的安装包。V 至 Z 详见本版验证记录。未验证自然断约、长期战局、交易金额或性能收益。</p></section>
+<footer>四海 AI · Stellaris 4.6.2 · Apple Silicon　/　独立实验资料，不含个人存档</footer>
+</main>
+<script>
+const data=/*DATA*/{};
+const by=id=>document.getElementById(id);
+function update(){
+ const g=by('gov').selectedIndex,h=by('eth');h.disabled=g>=5;if(h.disabled)h.selectedIndex=6;
+ const vals=data[[g,h.selectedIndex,by('env').selectedIndex,by('lvl').value]];
+ const names=['扩张','内建','协作','戒备','暂缓'];
+ let html='<span></span>'+['前期','中期','后期'].map(s=>'<div class="head">'+s+'</div>').join('');
+ const best=vals.map(xs=>xs.indexOf(Math.max(...xs)));
+ names.forEach((nm,j)=>{html+='<span>'+nm+'</span>';vals.forEach((r,k)=>{html+='<div class="track '+(best[k]===j?'lead':'')+'"><i style="width:'+r[j]+'%"></i><b>'+r[j].toFixed(1)+'%</b></div>'})});
+ by('plot').innerHTML=html;
+ by('readout').textContent='各阶段首选依次为 '+best.map(i=>names[i]).join(' → ')+'。概率经四舍五入。';
+}
+for(const id of ['gov','eth','env','lvl'])by(id).onchange=update;
+update();
+</script><script>
+(function(){
+const el=k=>document.getElementById(k), sel=el("encounter");
+const rows=[
+["fire_crisis","hit_crisis","暂停问询和额外侦察，危机权重生效。","满足成本和舰容条件后，提高造舰预算倾向。","A1 局和早期 J、L 局向游戏发送了受袭通知。灰蛊为无舰队的测试对象，损失由实验直接通知四海。"],
+["fire_raid","hit_raid","暂停待办并考虑防备，不推断幕后雇主。","损失记忆持续更久，不自动宣战。","A1 局确认原有部族被排除在普通决策外。劫掠舰队用空测试身份，受袭通知和损失均由实验触发。"],
+["fire_crisis","hit_crisis","原版把觉醒掠夺者划入危机。","符合条件时提高危机防务权重。","依据 4.6.2 原版类型和四海脚本推断，未在实局复现大可汗。"],
+["hazard_contact","hazard","暂缓高风险的扩张追加预算。","记录局部危险，不迁怒附近文明。","H 局测了危险类处理，具体物种未单独记录。"],
+["alert_unknown","hit_unknown","暂缓扩张，不推断袭击者身份。","短时考虑基本防备，不读取隐藏阵营。","A1 局中，灰蛊和劫掠方均先触发匿名警戒。随后建立通讯时，两种专属警报均未触发。"]
+];
+const days=/*DURATIONS*/{};
+const dates=/*ALERTS*/[];
+const a1=[
+ ['只知受袭','只知受袭','失去安全感并不意味着知道谁下的手。两国都没有取得对手的分类。'],
+ ['未新增劫掠警报','未新增危机警报','建立通讯没有追溯认定上一次攻击的责任。'],
+ ['局部侵扰','危机威胁','新一次受袭才让两国启动各自的专属防备。'],
+ ['记下劫掠损失','记下危机损失','同一国家内部两类记录没有串到一起。'],
+ ['只剩损失记忆','受袭和损失都记得','短期受袭警报先在甲国到期。'],
+ ['只剩损失记忆','只剩损失记忆','两国的受袭警报均已到期，仍保留损失记录。'],
+ ['专属警戒已解除','仍记得危机损失','同样过去了半年，危机造成的损失仍会影响乙国决策。'],
+ ['专属警戒已解除','专属警戒已解除','两国都可以重新评估。解除这一项限制，并不保证恢复扩张。']
+];
+const updateA1=()=>{
+ const n=el('a1step').selectedIndex;
+ ['raid','crisis'].forEach((name,i)=>{
+   el(name+'View').textContent=a1[n][i];
+   el(name+'Line').textContent=dates[n][i][0]+'　·　记录第 '+dates[n][i][1]+' 行';
+ });
+ el('a1why').textContent=a1[n][2];
+};
+el('a1step').addEventListener('change',updateA1);updateA1();
+function updateEncounter(){const [a,b,c,d,e]=rows[sel.selectedIndex];el("attacked").textContent=days["sh_"+a]+" 天";el("destroyed").textContent=days["sh_"+b]+" 天";el("attackDetail").textContent=c;el("lossDetail").textContent=d;el("scope").textContent=e;}
+sel.addEventListener("change",updateEncounter);updateEncounter();
+})();
+</script>
+<script>
+(function(){
+ const pick=document.getElementById("brief");
+ const stories=[
+  [[["2200.05.21","对该邻国的军力缺乏把握","选择额外调查，原版稍后建立间谍网。"],["07.03 至 07.17","获得一份测试军力报告","复核后判断本国不弱，停止额外调查。"],["12.19","保留了上次的可抗衡记录","两边先前的测试强化均已解除，再只增强邻国，提供新军力报告。"],["2201.03.25","读回本国已弱于邻国","防备和相对恶化标记同时成立，造舰预算有资格参与。"]],"最高档的前后对照。两份军力报告和强弱变化由测试提供。资料足够时不必继续冒险。未读到实际建造金额。"],
+  [[["2200.02.16","原版已建立间谍网","早于四海第一次选择，无法归功于四海。"],["2203.03.11","游戏内有一项正在执行的收集情报行动","同期四海已记录到与调查对象匹配的行动。"],["07.26 至 07.27","收到原版完成通知，次日依然缺少军力分档","结束额外跟踪，并保留信息未解决的经验。"],["2204.08.16","该国仍有一次未获得所需信息的记录","下次判断时可降低重复尝试的优先级。"]],"N 局使用开发中间版本。无法从行动完成推断是否暴露，也没有证明原版是受四海影响才选择此行动。"],
+  [[["抓到刺探","本国持有对方刺探的对应意见记录","已接触的邻国可能成为观察对象。"],["自身暴露","我方情报行动遭对方揭露","限制敏感来往和额外行动，不据此认定对方刺探。"],["遭遇抹黑","线索可能误指无辜者","单独的指控不构成敌意证据。"],["恢复证据","移除临时指控后还原原始输入","边境观察资格恢复。"]],"此处是同一目标的受控意见记录切换。没有强制原版实际派遣、失败、曝光或发动抹黑。"]
+ ];
+ function updateBrief(){const [rows,note]=stories[pick.selectedIndex];document.getElementById('briefRows').innerHTML=rows.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('');document.getElementById('briefNote').textContent=note;}
+ pick.addEventListener('change',updateBrief);updateBrief();
+})();
+</script><script>
+(function(){
+ const table=/*LEARNING*/{};
+ const ids=['prior','news','depth','elapsed'], el=k=>document.getElementById(k);
+ function tell(){
+   const [p,n,d,e]=ids.map(k=>el(k).selectedIndex);
+   const [before,after,now,t,r,w]=table[[p,n,d,e]];
+   const status=v=>['连续漏报','仍有顾虑','持中性看法','有过及时反馈','持续及时反馈'][v+2];
+   el('balance').textContent=status(now);
+   el('past').textContent='本轮前'+status(before)+'。记录新情况后，'+status(after)+'。'+(d===0?'此档没有累积回访记录。':'旧经历会随时间淡化。');
+   el('truth').textContent='如实答复 '+t+'%';
+   el('others').textContent='拒绝 '+r+'%　隐瞒余力 '+w+'% 。这些选择只影响消息，未承诺出售。';
+ }
+ for(const k of ids)el(k).addEventListener('change',tell);
+ tell();
+})();
+</script><script>
+(function(){
+ const q=id=>document.getElementById(id), data=/*PROJECTS*/[], powers=/*PATROL*/[];
+ function draw(){
+   const n=q('actor').selectedIndex;
+   const filtered=data.filter(x=>!n||n===Number(x.actor));
+   q('history').innerHTML=filtered.map(x=>'<tr><td>'+x.actor+' 号 · '+(x.route==='home'?'区划':'矿站')+'</td><td>'+x.accepted+'</td><td>'+(x.end||'—')+'</td><td>'+({'INCONCLUSIVE':'暂不调整','observation ended':'尚未到期','DOMESTIC STABLE':'收支稳定','ORBITAL STABLE':'收支稳定'}[x.outcome])+'</td></tr>').join('');
+   q('projectNote').textContent='这组有 '+filtered.length+' 条记录。'+(n===5?'2202 年首次复查稳定后，次年再选开拓。':n===1?'内建留下正向经验后，次年仍选择探索。':n===9?'该国保留了内建与矿站两条不同的经验。':'确认日是区划完工当日或矿站次日归属核验日。');
+ }
+ function border(){
+   const k=q('observer').selectedIndex,j=q('moment').selectedIndex;
+   const unseen=k===1;
+   q('sight').textContent=j===3?'没有当前警报':unseen||j===0?'没有近处目击':j===1?'本地有闲置巡逻舰':'近处缺少可用巡逻舰';
+   q('response').textContent=j===3?'额外造舰条件关闭。不能据此认定对方已经撤军。':j===0?'远处有舰队，但传感器没有发现，四海保留未知。':unseen?'未观察到有效的边境接触，未据此开启造舰权重。':j===1?'邻国军舰已在传感器范围内。己方有相邻的闲置舰队，没有额外造舰需求。':'优先短期防备，暂缓额外谍报。两天后核验合金造舰预算条件成立。';
+   q('power').textContent=j===3?'未重新读取战力':powers[k].join('　/　');
+   q('check').textContent='前三日分别核对本国与邻国的舰队总战力，三次读数均相同。'+(unseen?'本组没有完成近处目击。':'近处目击来自传感器，双方相对军力仍然未知。');
+ }
+ q('actor').addEventListener('change',draw);
+ for(const id of ['moment','observer'])q(id).addEventListener('change',border);
+ draw();border();
+})();
+</script></html>

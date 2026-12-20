@@ -1,0 +1,37 @@
+# Only the already selected bilateral case. One visible point (not "all
+# borders safe"), one home check, and at most one delayed recheck.
+sh_clear_edge = {
+    remove_country_flag = sh_edge_gap
+    remove_country_flag = sh_edge_patrol
+}
+sh_sample_edge = {
+    sh_clear_edge = yes
+    if = {
+        limit = { sh_live_front = yes }
+        from = {
+            random_controlled_fleet = {
+                limit = { sh_local_contact = yes }
+                solar_system = { save_event_target_as = sh_edge }
+                root = {
+                    if = {
+                        limit = { any_controlled_fleet = { sh_ready_patrol = yes } }
+                        set_timed_country_flag = { flag = sh_edge_patrol days = 35 }
+                        log = "SIHAI BORDER PATROL"
+                    }
+                    else = {
+                        set_timed_country_flag = { flag = sh_edge_gap days = 35 }
+                        log = "SIHAI BORDER GAP"
+                    }
+                }
+            }
+        }
+    }
+}
+sh_border_review = {
+    sh_sample_edge = yes
+    if = {
+        limit = { OR = { has_country_flag = sh_edge_gap has_country_flag = sh_edge_patrol } }
+        set_timed_country_flag = { flag = sh_edge_check@from days = 40 }
+        country_event = { id = sihaiwater.50 days = 30 scopes = { from = from } }
+    }
+}

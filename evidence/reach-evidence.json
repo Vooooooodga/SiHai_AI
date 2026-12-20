@@ -1,0 +1,312 @@
+{
+  "row": {
+    "M1": {
+      "eligible": [
+        [
+          "22",
+          "人类联邦"
+        ]
+      ],
+      "hits": {
+        "22": 320
+      },
+      "tags": [
+        "22 mutual",
+        "22 open",
+        "22 source"
+      ],
+      "decisions": [
+        "HELD"
+      ],
+      "sent": [],
+      "received": []
+    },
+    "M2": {
+      "eligible": [
+        [
+          "22",
+          "人类联邦"
+        ]
+      ],
+      "hits": {
+        "22": 320
+      },
+      "tags": [
+        "22 mutual",
+        "22 open",
+        "22 source"
+      ],
+      "decisions": [
+        "HELD"
+      ],
+      "sent": [],
+      "received": []
+    },
+    "M3": {
+      "eligible": [
+        [
+          "22",
+          "人类联邦"
+        ],
+        [
+          "40",
+          "卡札姆星海国度"
+        ]
+      ],
+      "hits": {
+        "22": 106,
+        "40": 214
+      },
+      "tags": [
+        "40 gate",
+        "40 open"
+      ],
+      "decisions": [
+        "HELD"
+      ],
+      "sent": [],
+      "received": []
+    },
+    "M4": {
+      "eligible": [
+        [
+          "22",
+          "人类联邦"
+        ],
+        [
+          "40",
+          "卡札姆星海国度"
+        ]
+      ],
+      "hits": {
+        "22": 171,
+        "40": 149
+      },
+      "tags": [
+        "40 open"
+      ],
+      "decisions": [
+        "HELD"
+      ],
+      "sent": [],
+      "received": []
+    },
+    "M5": {
+      "eligible": [
+        [
+          "22",
+          "人类联邦"
+        ],
+        [
+          "40",
+          "卡札姆星海国度"
+        ]
+      ],
+      "hits": {
+        "22": 171,
+        "40": 149
+      },
+      "tags": [
+        "40 open"
+      ],
+      "decisions": [
+        "HELD"
+      ],
+      "sent": [],
+      "received": []
+    },
+    "M6": {
+      "eligible": [
+        [
+          "22",
+          "人类联邦"
+        ],
+        [
+          "40",
+          "卡札姆星海国度"
+        ]
+      ],
+      "hits": {
+        "22": 211,
+        "40": 109
+      },
+      "tags": [
+        "22 mutual",
+        "22 open",
+        "22 source",
+        "40 open"
+      ],
+      "decisions": [
+        "HELD"
+      ],
+      "sent": [],
+      "received": []
+    },
+    "M7": {
+      "eligible": [
+        [
+          "22",
+          "人类联邦"
+        ],
+        [
+          "40",
+          "卡札姆星海国度"
+        ]
+      ],
+      "hits": {
+        "22": 182,
+        "40": 138
+      },
+      "tags": [
+        "22 open",
+        "22 source",
+        "40 open"
+      ],
+      "decisions": [
+        "HELD"
+      ],
+      "sent": [],
+      "received": []
+    },
+    "M8": {
+      "eligible": [
+        [
+          "22",
+          "人类联邦"
+        ],
+        [
+          "40",
+          "卡札姆星海国度"
+        ]
+      ],
+      "hits": {
+        "22": 96,
+        "40": 224
+      },
+      "tags": [
+        "40 clash",
+        "40 open"
+      ],
+      "decisions": [
+        "SENT"
+      ],
+      "sent": [
+        "40"
+      ],
+      "received": [
+        "40"
+      ]
+    },
+    "M9": {
+      "eligible": [
+        [
+          "22",
+          "人类联邦"
+        ],
+        [
+          "40",
+          "卡札姆星海国度"
+        ]
+      ],
+      "hits": {
+        "22": 171,
+        "40": 149
+      },
+      "tags": [
+        "40 open"
+      ],
+      "decisions": [
+        "HELD"
+      ],
+      "sent": [],
+      "received": []
+    },
+    "M11": {
+      "eligible": [
+        [
+          "22",
+          "人类联邦"
+        ],
+        [
+          "40",
+          "卡札姆星海国度"
+        ]
+      ],
+      "hits": {
+        "22": 147,
+        "40": 173
+      },
+      "tags": [
+        "40 open"
+      ],
+      "decisions": [
+        "SENT"
+      ],
+      "sent": [
+        "22"
+      ],
+      "received": [
+        "22"
+      ]
+    },
+    "M12": {
+      "eligible": [
+        [
+          "22",
+          "人类联邦"
+        ],
+        [
+          "40",
+          "卡札姆星海国度"
+        ]
+      ],
+      "hits": {
+        "22": 96,
+        "40": 224
+      },
+      "tags": [
+        "40 clash",
+        "40 open"
+      ],
+      "decisions": [
+        "SENT"
+      ],
+      "sent": [
+        "40"
+      ],
+      "received": [
+        "40"
+      ]
+    },
+    "M13": {
+      "eligible": [
+        [
+          "22",
+          "人类联邦"
+        ],
+        [
+          "40",
+          "卡札姆星海国度"
+        ]
+      ],
+      "hits": {
+        "22": 96,
+        "40": 224
+      },
+      "tags": [
+        "40 clash",
+        "40 open"
+      ],
+      "decisions": [
+        "SENT"
+      ],
+      "sent": [
+        "22"
+      ],
+      "received": [
+        "22"
+      ]
+    }
+  },
+  "scope": "One seed, 320 selection-only draws per setup. Decisions cover only the first staged loss through the second receipt check. M1, M2 and M4 are diagnostics. M9 is a type probe, with engine warnings."
+}

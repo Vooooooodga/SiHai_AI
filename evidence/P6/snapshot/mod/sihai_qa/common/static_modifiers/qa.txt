@@ -1,0 +1,1 @@
+qa_pressure = { country_base_alloys_produces_add = -7.55 }

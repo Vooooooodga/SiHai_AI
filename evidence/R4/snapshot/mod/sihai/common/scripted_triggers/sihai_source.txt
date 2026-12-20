@@ -1,0 +1,15 @@
+# THIS recipient, ROOT supplier. Neither foreign stocks nor sender-only decisions.
+sh_double_check = {
+    OR = {
+        AND = { is_difficulty > 1 has_country_flag = sh_missed@root }
+        AND = {
+            is_difficulty > 4
+            NOR = {
+                has_commercial_pact = root
+                has_country_flag = sh_followed@root
+                has_country_flag = sh_corrected@root
+                has_country_flag = sh_useful@root
+            }
+        }
+    }
+}

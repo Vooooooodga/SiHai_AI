@@ -1,0 +1,1005 @@
+{
+  "scope": "Synthetic 4.6.2 scripted-scope interpreter. Finite native sensor inputs, mocked cooldown of 3600 days. Not measurements of combat, state recovery or game difficulty.",
+  "doors": 16384,
+  "breaches": 2,
+  "bills": {
+    "points": 9000,
+    "decisions": 3408
+  },
+  "identityChecks": 505,
+  "scopeAudit": {
+    "abandoned_hatchery": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "adversary": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "ai_empire": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "ambient": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "amoeba": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "amoeba_borderless": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "amoeba_faction": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "amoeba_garrison": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "asteroid_faction": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "awakened_fallen_empire": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "awakened_marauders": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "awakened_synth_queen": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "behemoth_hatchling": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "caravaneer_fleet": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "caravaneer_home": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "champions_forge_contestant": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "cloud": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "clutch_of_whelps": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "crystal": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "crystal_faction": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "cutholoids": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "cybrex_empire": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "debt_collectors": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "default": {
+      "canRespond": true,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "dormant_marauders": {
+      "canRespond": false,
+      "identified": true,
+      "anonymous": false,
+      "afterChange": [
+        1,
+        1
+      ]
+    },
+    "dragon_dummy": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "drone": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "drone_faction": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "dummy_miners": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "enclave": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "enclave_mercenary": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "enigmatic_cache": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "exiled": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "extradimensional": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "extradimensional_2": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "extradimensional_3": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "faction": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "fallen_empire": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "feral_prethoryn": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "feral_prethoryn_infighting": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "formless": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "formless_event_aberrant_country": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "frenzied_voidworms": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "gate_builders": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "gdf": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "global_event": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "grave_guardian": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "gray": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "gray_goo": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "guardian": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "guardian_dragon": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "guardian_dreadnought": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "guardian_elderly_tiyanki": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "guardian_fortress": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "guardian_hatchling": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "guardian_hiver": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "guardian_horror": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "guardian_opus_sentinel": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "guardian_scavenger_bot": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "guardian_sphere": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "guardian_stellarite": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "guardian_toxic_god": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "guardian_wraith": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "jaunting_traveler_dummy": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "ldragon_country": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "lured_fauna_faction": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "marauder_raiders": {
+      "canRespond": false,
+      "identified": true,
+      "anonymous": false,
+      "afterChange": [
+        1,
+        1
+      ]
+    },
+    "mechanocalibrator": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "mindwarden_enclave": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "mirrored_country": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "neutral_faction": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "nice_faction": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "no_contact_neutral_faction": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "nomad": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "origin_dragon": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "paragon_event_country": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "pirate": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "portal_holder": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "primal_mind": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "primitive": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "ratlings": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "rebel": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "ruined_marauders": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "sentinels": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "shroud": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "shroud_spirits": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "slavers_dummy": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "swarm": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "synth_queen": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "synth_queen_convoys": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "synth_queen_outposts": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "synth_queen_storm": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "the_reckoning": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "tiyanki": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "tiyanki_garrison": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "vluur": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "voidspawn_boss": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "voidworms": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "voidworms_crisis": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "voidworms_treasure_hunters": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    },
+    "vol": {
+      "canRespond": false,
+      "identified": false,
+      "anonymous": false,
+      "afterChange": [
+        0,
+        0
+      ]
+    }
+  },
+  "exits": 92,
+  "pairs": 21504,
+  "perLevel": [
+    {
+      "level": 0,
+      "accepted": 0,
+      "total": 3072
+    },
+    {
+      "level": 1,
+      "accepted": 0,
+      "total": 3072
+    },
+    {
+      "level": 2,
+      "accepted": 0,
+      "total": 3072
+    },
+    {
+      "level": 3,
+      "accepted": 384,
+      "total": 3072
+    },
+    {
+      "level": 4,
+      "accepted": 560,
+      "total": 3072
+    },
+    {
+      "level": 5,
+      "accepted": 192,
+      "total": 3072
+    },
+    {
+      "level": 6,
+      "accepted": 192,
+      "total": 3072
+    }
+  ],
+  "demoPoints": 6048,
+  "synthetic": {
+    "ordinary": [
+      [
+        64,
+        "reinforce"
+      ],
+      [
+        3764,
+        "standard"
+      ]
+    ],
+    "temporaryReset": [
+      [
+        64,
+        "reinforce"
+      ],
+      [
+        4124,
+        "standard"
+      ]
+    ],
+    "repeatOnReview": [
+      [
+        64,
+        "reinforce"
+      ]
+    ],
+    "shortfallAfterRepeat": [
+      [
+        64,
+        "reinforce"
+      ],
+      [
+        4124,
+        "standard"
+      ]
+    ],
+    "changedByOther": [
+      [
+        64,
+        "reinforce"
+      ]
+    ]
+  }
+}

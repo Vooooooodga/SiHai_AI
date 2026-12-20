@@ -1,0 +1,111 @@
+namespace = sihaiwater
+# Each check carries the original observer and target, without a galaxy or relation scan.
+country_event = {
+    id = sihaiwater.16
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = { sh_active = yes has_country_flag = sh_watch }
+    immediate = {
+        if = {
+            limit = { sh_valid_case = no }
+            sh_record_exposure = { PEER = from }
+            sh_end_inquiry = yes
+            log = "SIHAI CLOSED new circumstances"
+        }
+        else_if = {
+            limit = { has_intel = { who = from intel = relative_fleet } }
+            sh_closed_with_intel = yes
+        }
+        else_if = {
+            limit = { NOT = { has_country_flag = sh_horizon } sh_own_operation = yes }
+            sh_wait_for_result = yes
+        }
+        else_if = {
+            limit = { NOT = { has_country_flag = sh_horizon } }
+            sh_inconclusive = yes
+            log = "SIHAI CLOSED horizon"
+        }
+        else_if = {
+            limit = { sh_own_operation = yes }
+            if = {
+                limit = { NOT = { has_country_flag = sh_gathering } }
+                set_timed_country_flag = { flag = sh_gathering days = 540 }
+                log = "SIHAI ACTIVE gather observed"
+            }
+        }
+        else_if = {
+            limit = { has_country_flag = sh_gathering }
+            sh_inconclusive = yes
+            log = "SIHAI CLOSED operation no longer observed"
+        }
+        else_if = {
+            limit = { sh_watch_budget = no }
+            sh_end_inquiry = yes
+            log = "SIHAI CLOSED changed costs"
+        }
+        else_if = {
+            limit = { sh_assigned = yes }
+            if = {
+                limit = { NOT = { has_country_flag = sh_field } }
+                set_timed_country_flag = { flag = sh_field days = 540 }
+                log = "SIHAI ASSIGNED matching envoy"
+            }
+            if = {
+                limit = { sh_own_network_ready = yes NOT = { has_country_flag = sh_capacity } }
+                set_timed_country_flag = { flag = sh_capacity days = 540 }
+                log = "SIHAI CAPACITY matching active network"
+            }
+        }
+        else_if = {
+            limit = { has_country_flag = sh_field }
+            sh_end_inquiry = yes
+            log = "SIHAI CLOSED envoy reassigned"
+        }
+        else_if = {
+            limit = { NOT = { has_country_flag = sh_dispatch } }
+            sh_inconclusive = yes
+            log = "SIHAI CLOSED no assignment"
+        }
+        else_if = {
+            limit = { sh_staff_case = no }
+            sh_end_inquiry = yes
+            log = "SIHAI CLOSED competing assignment"
+        }
+        if = {
+            limit = { has_country_flag = sh_watch }
+            country_event = { id = sihaiwater.16 days = 30 scopes = { from = from } }
+        }
+    }
+}
+# Formation tells the owner about its own structure. It need not imply an operation.
+country_event = {
+    id = sihaiwater.17
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = {
+        sh_active = yes
+        has_country_flag = sh_watch
+        exists = from.owner
+        from.owner = { is_same_value = root }
+        exists = from.target
+        from.target = { sh_active = yes }
+        has_country_flag = sh_case@from.target
+    }
+    immediate = { log = "SIHAI NETWORK formed during inquiry" }
+}
+country_event = {
+    id = sihaiwater.18
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = { sh_valid_case = yes }
+    immediate = {
+        if = {
+            limit = { has_intel = { who = from intel = relative_fleet } }
+            sh_closed_with_intel = yes
+        }
+        else = {
+            sh_inconclusive = yes
+            log = "SIHAI FINISHED fleet still unknown"
+        }
+    }
+}

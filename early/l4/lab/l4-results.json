@@ -1,0 +1,47 @@
+{
+  "mode": "Offline only. Native file structure, guard and timer assertions. No engine execution.",
+  "table": [
+    {
+      "ratio": 0.25,
+      "reach": 0.1,
+      "p": 0.06000000000000001,
+      "advice": "network",
+      "covertNet": 8.054367943750009
+    },
+    {
+      "ratio": 0.25,
+      "reach": 1,
+      "p": 0.06000000000000001,
+      "advice": "network",
+      "covertNet": 7.168430443750026
+    },
+    {
+      "ratio": 1,
+      "reach": 0.1,
+      "p": 0.06000000000000001,
+      "advice": "network",
+      "covertNet": 7.7590554437500145
+    },
+    {
+      "ratio": 1,
+      "reach": 1,
+      "p": 0.06000000000000001,
+      "advice": "network",
+      "covertNet": 4.215305443750026
+    },
+    {
+      "ratio": 4,
+      "reach": 0.1,
+      "p": 0.06000000000000001,
+      "advice": "network",
+      "covertNet": 6.577805443750009
+    },
+    {
+      "ratio": 4,
+      "reach": 1,
+      "p": 0.06000000000000001,
+      "advice": "market",
+      "covertNet": -7.597194556249974
+    }
+  ]
+}

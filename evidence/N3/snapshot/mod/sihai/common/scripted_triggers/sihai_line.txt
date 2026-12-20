@@ -1,0 +1,160 @@
+# ROOT is the observing country except in the starbase callback.
+# No hired_fleet, parent_of, diplomatic-target, sponsor or global story flags.
+sh_line_enemy = {
+    OR = { is_country_type = marauder_raiders is_country_type = dormant_marauders }
+}
+sh_line_country = {
+    sh_active = yes
+    is_difficulty > 2
+    is_nomadic = no
+    is_subject = no
+    NOT = { has_country_flag = sh_reset }
+}
+# The same event often also generates a fleet loss. Only this callback counts
+# for the installation history, and at most once per 180-day interval.
+sh_line_breach = {
+    exists = owner
+    owner = { sh_line_country = yes NOT = { has_country_flag = sh_line_lock } }
+    is_controlled_by = owner
+    exists = from
+    exists = from.owner
+    exists = from.solar_system
+    from = {
+        is_in_sensor_range_of_country = root.owner
+        is_cloaked = no
+        is_ship_class = shipclass_military
+        solar_system = { is_same_value = root.solar_system }
+    }
+    owner = { has_communications = from.owner }
+    from.owner = { sh_line_enemy = yes is_hostile = root.owner }
+}
+# Starbases are part of the vanilla reinforcement field. Count a controlled,
+# functioning port on the front, not a distant platform or an occupied base.
+sh_line_port = {
+    exists = starbase
+    starbase = {
+        is_owned_by = root
+        is_controlled_by = root
+        has_starbase_size >= starbase_starport
+        exists = fleet
+        fleet = { is_defense_platform_fleet = yes is_disabled = no is_in_combat = no }
+    }
+}
+sh_line_front = {
+    exists = from
+    has_communications = from
+    from = {
+        sh_line_enemy = yes
+        is_hostile = root
+        any_controlled_fleet = {
+            is_in_sensor_range_of_country = root
+            is_cloaked = no
+            is_ship_class = shipclass_military
+            is_owned_by = prev
+            is_disabled = no
+            is_within_borders_of = root
+            exists = solar_system
+            solar_system = {
+                OR = {
+                    sh_line_port = yes
+                    any_neighbor_system = { sh_line_port = yes }
+                }
+            }
+            # A fleeting small contact alone is a poor reason for a ten-year commitment.
+            OR = {
+                fleet_power > 500
+                root = { has_country_flag = sh_line_pattern }
+            }
+        }
+    }
+}
+# The vanilla standard option has no flag. Exclude every alternative in 4.6.2.
+sh_line_standard = {
+    NOR = {
+        has_policy_flag = defense_platform_synchronized_shielding
+        has_policy_flag = defense_platform_reinforced_plating
+        has_policy_flag = defense_platform_resilient_frames
+        has_policy_flag = defense_platform_provocation_arrays
+    }
+}
+sh_line_margin = {
+    has_resource = { type = energy amount > 250 }
+    has_resource = { type = alloys amount > 75 }
+    resource_income_compare = { resource = energy value > 5 }
+    resource_income_compare = { resource = alloys value > 2 }
+    # Compare current whole-economy surplus, not an invented quote per platform.
+    OR = {
+        NOT = { any_owned_ship = { is_defense_platform_ship = yes } }
+        AND = {
+            resource_income_to_expenditure_balance_ratio = { resource = energy value > 1.3 }
+            resource_income_to_expenditure_balance_ratio = { resource = alloys value > 1.3 }
+        }
+    }
+    OR = {
+        is_difficulty < 5
+        AND = {
+            sh_committed_build = no
+            sh_deficit = no
+            has_resource = { type = energy amount > 500 }
+            NOT = { has_country_flag = sh_cg_cost }
+        }
+    }
+}
+sh_line_case = {
+    sh_line_country = yes
+    is_at_war = no
+    sh_free = yes
+    has_country_flag = sh_line_window
+    has_country_flag = sh_line_lock
+    exists = from
+    has_country_flag = sh_line_case@from
+    NOR = {
+        has_country_flag = sh_line_duty
+        has_country_flag = sh_commit_econ
+        has_country_flag = sh_assess
+        has_country_flag = sh_gate_due
+        has_country_flag = sh_diplomatic_review
+        sh_crisis_severe = yes
+    }
+    sh_line_standard = yes
+    can_change_policy = defense_platform_protocols
+    can_set_policy = { policy = defense_platform_protocols option = defense_platform_reinforced_plating }
+    sh_line_margin = yes
+    sh_line_front = yes
+    OR = {
+        has_country_flag = sh_line_pattern
+        # At 4+ a very local danger can justify acting on a single costly lesson.
+        AND = {
+            is_difficulty > 3
+            OR = {
+                is_militarist = yes
+                is_gestalt = yes
+                is_xenophobe = yes
+                has_resource = { type = energy amount > 400 }
+            }
+        }
+    }
+}
+sh_line_rest = {
+    sh_line_country = yes
+    sh_free = yes
+    is_at_war = no
+    has_country_flag = sh_line_duty
+    has_policy_flag = defense_platform_reinforced_plating
+    can_change_policy = defense_platform_protocols
+    can_set_policy = { policy = defense_platform_protocols option = defense_platform_standard }
+    NOR = {
+        sh_special_danger = yes
+        sh_joint_alert = yes
+        has_country_flag = sh_screen
+        has_country_flag = sh_line_lock
+        has_country_flag = sh_hit_unknown
+        has_country_flag = sh_defend
+        has_country_flag = sh_edge_gap
+    }
+    OR = {
+        NOT = { has_country_flag = sh_line_lesson }
+        resource_income_compare = { resource = energy value < 0 }
+        resource_income_compare = { resource = alloys value < 0 }
+    }
+}

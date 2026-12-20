@@ -1,0 +1,5057 @@
+{
+  "source": "Engine excerpts. Scripted fleet deployment and relationships. Original effects handle damage and refugees.",
+  "observations": {
+    "H2": {
+      "rows": [
+        {
+          "day": 86,
+          "at": "2200.3.27",
+          "line": 87,
+          "who": 1,
+          "tag": "SHLAB",
+          "what": "native hit"
+        },
+        {
+          "day": 86,
+          "at": "2200.3.27",
+          "line": 88,
+          "who": 1,
+          "tag": "SHLAB",
+          "what": "crisis orbit"
+        },
+        {
+          "day": 86,
+          "at": "2200.3.27",
+          "line": 89,
+          "who": 1,
+          "tag": "SHLAB",
+          "what": "global no"
+        },
+        {
+          "day": 86,
+          "at": "2200.3.27",
+          "line": 91,
+          "who": 0,
+          "tag": "SIHAI",
+          "what": "SHELTER local"
+        },
+        {
+          "day": 86,
+          "at": "2200.3.27",
+          "line": 92,
+          "who": 0,
+          "tag": "SIHAI",
+          "what": "SHELTER silent"
+        },
+        {
+          "day": 87,
+          "at": "2200.3.28",
+          "line": 93,
+          "who": 2,
+          "tag": "SHLAB",
+          "what": "native hit"
+        },
+        {
+          "day": 87,
+          "at": "2200.3.28",
+          "line": 94,
+          "who": 2,
+          "tag": "SHLAB",
+          "what": "crisis orbit"
+        },
+        {
+          "day": 87,
+          "at": "2200.3.28",
+          "line": 95,
+          "who": 2,
+          "tag": "SHLAB",
+          "what": "global no"
+        },
+        {
+          "day": 87,
+          "at": "2200.3.28",
+          "line": 97,
+          "who": 0,
+          "tag": "SIHAI",
+          "what": "SHELTER local"
+        },
+        {
+          "day": 87,
+          "at": "2200.3.28",
+          "line": 98,
+          "who": 0,
+          "tag": "SIHAI",
+          "what": "SHELTER sent"
+        },
+        {
+          "day": 99,
+          "at": "2200.4.10",
+          "line": 142,
+          "who": 0,
+          "tag": "SIHAI",
+          "what": "SHELTER considering"
+        },
+        {
+          "day": 119,
+          "at": "2200.4.30",
+          "line": 189,
+          "who": 2,
+          "tag": "SHLAB",
+          "what": "native policy"
+        },
+        {
+          "day": 119,
+          "at": "2200.4.30",
+          "line": 190,
+          "who": 2,
+          "tag": "SHLAB",
+          "what": "native open"
+        },
+        {
+          "day": 119,
+          "at": "2200.4.30",
+          "line": 191,
+          "who": 0,
+          "tag": "SIHAI",
+          "what": "SHELTER opened"
+        },
+        {
+          "day": 239,
+          "at": "2200.8.30",
+          "line": 348,
+          "who": 0,
+          "tag": "SIHAI",
+          "what": "SHELTER room remains"
+        },
+        {
+          "day": 425,
+          "at": "2201.3.6",
+          "line": 445,
+          "who": 0,
+          "tag": "SHLIVE",
+          "what": "H2 player_out ai_in specials_out end"
+        }
+      ],
+      "pairs": [
+        [
+          {
+            "day": 69,
+            "at": "2200.3.10",
+            "line": 33,
+            "to": 46,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "funded",
+              "space",
+              "free",
+              "may call",
+              "eligible group"
+            ],
+            "ledger": [
+              1500,
+              104.49841,
+              1500,
+              1500
+            ]
+          },
+          {
+            "day": 74,
+            "at": "2200.3.15",
+            "line": 73,
+            "to": 86,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "funded",
+              "space",
+              "free",
+              "may call",
+              "eligible group"
+            ],
+            "ledger": [
+              1500,
+              104.49841,
+              1500,
+              1500
+            ]
+          },
+          {
+            "day": 94,
+            "at": "2200.4.5",
+            "line": 123,
+            "to": 141,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "funded",
+              "space",
+              "free",
+              "attempt",
+              "annual signal",
+              "orbit",
+              "seen",
+              "bombarded",
+              "eligible group",
+              "damaged"
+            ],
+            "ledger": [
+              1404.43333,
+              104.43333,
+              1325.39794,
+              1833.62485
+            ]
+          },
+          {
+            "day": 117,
+            "at": "2200.4.28",
+            "line": 169,
+            "to": 187,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "funded",
+              "space",
+              "free",
+              "attempt",
+              "annual signal",
+              "orbit",
+              "seen",
+              "bombarded",
+              "eligible group",
+              "damaged"
+            ],
+            "ledger": [
+              1304.43333,
+              104.43333,
+              1075.39794,
+              1833.62485
+            ]
+          },
+          {
+            "day": 141,
+            "at": "2200.5.22",
+            "line": 215,
+            "to": 233,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "funded",
+              "space",
+              "free",
+              "attempt",
+              "annual signal",
+              "orbit",
+              "seen",
+              "bombarded",
+              "eligible group",
+              "damaged"
+            ],
+            "ledger": [
+              1408.80219,
+              104.36886,
+              1150.78682,
+              2168.06491
+            ]
+          },
+          {
+            "day": 167,
+            "at": "2200.6.18",
+            "line": 255,
+            "to": 273,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "funded",
+              "space",
+              "free",
+              "attempt",
+              "annual signal",
+              "orbit",
+              "seen",
+              "bombarded",
+              "eligible group",
+              "damaged"
+            ],
+            "ledger": [
+              1513.11658,
+              104.31439,
+              1226.16763,
+              2505.70886
+            ]
+          },
+          {
+            "day": 199,
+            "at": "2200.7.20",
+            "line": 294,
+            "to": 308,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "funded",
+              "space",
+              "free",
+              "attempt",
+              "eligible group",
+              "damaged"
+            ],
+            "ledger": [
+              1616.38434,
+              103.26776,
+              1301.44475,
+              2849.23119
+            ]
+          },
+          {
+            "day": 234,
+            "at": "2200.8.25",
+            "line": 329,
+            "to": 347,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "funded",
+              "space",
+              "free",
+              "attempt",
+              "annual signal",
+              "orbit",
+              "seen",
+              "bombarded",
+              "eligible group",
+              "damaged"
+            ],
+            "ledger": [
+              1719.31627,
+              102.93193,
+              1384.46042,
+              3186.04909
+            ]
+          },
+          {
+            "day": 274,
+            "at": "2200.10.5",
+            "line": 368,
+            "to": 386,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "funded",
+              "space",
+              "free",
+              "attempt",
+              "annual signal",
+              "orbit",
+              "seen",
+              "bombarded",
+              "eligible group",
+              "damaged"
+            ],
+            "ledger": [
+              1925.02395,
+              102.82781,
+              1550.46584,
+              3858.66009
+            ]
+          },
+          {
+            "day": 334,
+            "at": "2200.12.5",
+            "line": 406,
+            "to": 424,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "funded",
+              "space",
+              "free",
+              "attempt",
+              "annual signal",
+              "orbit",
+              "seen",
+              "bombarded",
+              "eligible group",
+              "damaged"
+            ],
+            "ledger": [
+              2137.66232,
+              106.29225,
+              1221.55114,
+              4558.76897
+            ]
+          },
+          {
+            "day": 414,
+            "at": "2201.2.25",
+            "line": 425,
+            "to": 443,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "funded",
+              "space",
+              "free",
+              "attempt",
+              "annual signal",
+              "orbit",
+              "seen",
+              "bombarded",
+              "eligible group",
+              "damaged"
+            ],
+            "ledger": [
+              2350.04375,
+              106.15667,
+              1392.5855,
+              5259.17327
+            ]
+          }
+        ],
+        [
+          {
+            "day": 69,
+            "at": "2200.3.10",
+            "line": 13,
+            "to": 26,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "funded",
+              "space",
+              "free",
+              "may call",
+              "eligible group"
+            ],
+            "ledger": [
+              1500,
+              84.89355,
+              1500,
+              1500
+            ]
+          },
+          {
+            "day": 74,
+            "at": "2200.3.15",
+            "line": 59,
+            "to": 72,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "funded",
+              "space",
+              "free",
+              "may call",
+              "eligible group"
+            ],
+            "ledger": [
+              1500,
+              84.89355,
+              1500,
+              1500
+            ]
+          },
+          {
+            "day": 94,
+            "at": "2200.4.5",
+            "line": 100,
+            "to": 122,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "ticket",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "funded",
+              "space",
+              "free",
+              "valid",
+              "possible",
+              "attempt",
+              "pacing",
+              "annual signal",
+              "orbit",
+              "seen",
+              "bombarded",
+              "eligible group",
+              "damaged"
+            ],
+            "ledger": [
+              1484.84365,
+              84.84365,
+              1337.7717,
+              1813.29845
+            ]
+          },
+          {
+            "day": 117,
+            "at": "2200.4.28",
+            "line": 144,
+            "to": 168,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "ticket",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "funded",
+              "space",
+              "valid",
+              "possible",
+              "sh_ward_pending",
+              "sh_pace",
+              "sh_inbox",
+              "attempt",
+              "pacing",
+              "annual signal",
+              "orbit",
+              "seen",
+              "bombarded",
+              "eligible group",
+              "damaged"
+            ],
+            "ledger": [
+              1284.84365,
+              84.84365,
+              1087.7717,
+              1813.29845
+            ]
+          },
+          {
+            "day": 141,
+            "at": "2200.5.22",
+            "line": 192,
+            "to": 214,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "ticket",
+              "open",
+              "permitted",
+              "funded",
+              "space",
+              "valid",
+              "sh_ward_lock",
+              "sh_ward_track",
+              "sh_pace",
+              "attempt",
+              "pacing",
+              "annual signal",
+              "orbit",
+              "seen",
+              "bombarded",
+              "eligible group",
+              "damaged"
+            ],
+            "ledger": [
+              1369.64136,
+              84.79771,
+              1175.53088,
+              2127.26352
+            ]
+          },
+          {
+            "day": 167,
+            "at": "2200.6.18",
+            "line": 234,
+            "to": 254,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "open",
+              "permitted",
+              "funded",
+              "space",
+              "sh_ward_lock",
+              "sh_ward_track",
+              "sh_pace",
+              "attempt",
+              "pacing",
+              "annual signal",
+              "orbit",
+              "seen",
+              "bombarded",
+              "eligible group",
+              "damaged"
+            ],
+            "ledger": [
+              1454.39313,
+              84.75177,
+              1263.27754,
+              2442.8051
+            ]
+          },
+          {
+            "day": 199,
+            "at": "2200.7.20",
+            "line": 274,
+            "to": 293,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "open",
+              "permitted",
+              "funded",
+              "space",
+              "free",
+              "sh_ward_lock",
+              "sh_ward_track",
+              "attempt",
+              "annual signal",
+              "orbit",
+              "seen",
+              "bombarded",
+              "eligible group",
+              "damaged"
+            ],
+            "ledger": [
+              1537.95343,
+              83.5603,
+              1350.69994,
+              2769.61706
+            ]
+          },
+          {
+            "day": 234,
+            "at": "2200.8.25",
+            "line": 309,
+            "to": 328,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "open",
+              "permitted",
+              "funded",
+              "space",
+              "free",
+              "sh_ward_lock",
+              "sh_ward_track",
+              "attempt",
+              "annual signal",
+              "orbit",
+              "seen",
+              "bombarded",
+              "eligible group",
+              "damaged"
+            ],
+            "ledger": [
+              1621.46878,
+              83.51535,
+              1438.11024,
+              3096.90144
+            ]
+          },
+          {
+            "day": 274,
+            "at": "2200.10.5",
+            "line": 349,
+            "to": 367,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "open",
+              "permitted",
+              "funded",
+              "space",
+              "free",
+              "sh_ward_lock",
+              "attempt",
+              "annual signal",
+              "orbit",
+              "seen",
+              "bombarded",
+              "eligible group",
+              "damaged"
+            ],
+            "ledger": [
+              1788.36166,
+              83.42347,
+              1612.89328,
+              3749.5359
+            ]
+          },
+          {
+            "day": 334,
+            "at": "2200.12.5",
+            "line": 387,
+            "to": 405,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "open",
+              "permitted",
+              "funded",
+              "space",
+              "free",
+              "sh_ward_lock",
+              "attempt",
+              "annual signal",
+              "orbit",
+              "seen",
+              "bombarded",
+              "eligible group",
+              "damaged"
+            ],
+            "ledger": [
+              1955.07177,
+              83.33258,
+              1787.62666,
+              4401.87811
+            ]
+          }
+        ]
+      ]
+    },
+    "H3": {
+      "rows": [
+        {
+          "day": 86,
+          "at": "2200.3.27",
+          "line": 87,
+          "who": 1,
+          "tag": "SHLAB",
+          "what": "native hit"
+        },
+        {
+          "day": 86,
+          "at": "2200.3.27",
+          "line": 88,
+          "who": 1,
+          "tag": "SHLAB",
+          "what": "crisis orbit"
+        },
+        {
+          "day": 86,
+          "at": "2200.3.27",
+          "line": 89,
+          "who": 1,
+          "tag": "SHLAB",
+          "what": "global yes"
+        },
+        {
+          "day": 86,
+          "at": "2200.3.27",
+          "line": 90,
+          "who": 1,
+          "tag": "SHLAB",
+          "what": "escape started"
+        },
+        {
+          "day": 86,
+          "at": "2200.3.27",
+          "line": 92,
+          "who": 0,
+          "tag": "SIHAI",
+          "what": "SHELTER local"
+        },
+        {
+          "day": 86,
+          "at": "2200.3.27",
+          "line": 93,
+          "who": 0,
+          "tag": "SIHAI",
+          "what": "SHELTER sent"
+        },
+        {
+          "day": 87,
+          "at": "2200.3.28",
+          "line": 94,
+          "who": 2,
+          "tag": "SHLAB",
+          "what": "native hit"
+        },
+        {
+          "day": 87,
+          "at": "2200.3.28",
+          "line": 95,
+          "who": 2,
+          "tag": "SHLAB",
+          "what": "crisis orbit"
+        },
+        {
+          "day": 87,
+          "at": "2200.3.28",
+          "line": 96,
+          "who": 2,
+          "tag": "SHLAB",
+          "what": "global yes"
+        },
+        {
+          "day": 87,
+          "at": "2200.3.28",
+          "line": 97,
+          "who": 2,
+          "tag": "SHLAB",
+          "what": "escape started"
+        },
+        {
+          "day": 87,
+          "at": "2200.3.28",
+          "line": 99,
+          "who": 0,
+          "tag": "SIHAI",
+          "what": "SHELTER local"
+        },
+        {
+          "day": 87,
+          "at": "2200.3.28",
+          "line": 100,
+          "who": 0,
+          "tag": "SIHAI",
+          "what": "SHELTER silent"
+        },
+        {
+          "day": 98,
+          "at": "2200.4.9",
+          "line": 146,
+          "who": 0,
+          "tag": "SIHAI",
+          "what": "SHELTER considering"
+        },
+        {
+          "day": 118,
+          "at": "2200.4.29",
+          "line": 194,
+          "who": 0,
+          "tag": "SIHAI",
+          "what": "SHELTER reserve"
+        },
+        {
+          "day": 300,
+          "at": "2200.11.1",
+          "line": 394,
+          "who": 0,
+          "tag": "SHLIVE",
+          "what": "H3 player_out ai_in specials_out end"
+        }
+      ],
+      "pairs": [
+        [
+          {
+            "day": 69,
+            "at": "2200.3.10",
+            "line": 33,
+            "to": 46,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "funded",
+              "space",
+              "free",
+              "may call",
+              "eligible group"
+            ],
+            "ledger": [
+              1500,
+              104.49841,
+              1500,
+              1500
+            ]
+          },
+          {
+            "day": 74,
+            "at": "2200.3.15",
+            "line": 73,
+            "to": 86,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "funded",
+              "space",
+              "free",
+              "may call",
+              "eligible group"
+            ],
+            "ledger": [
+              1500,
+              104.49841,
+              1500,
+              1500
+            ]
+          },
+          {
+            "day": 94,
+            "at": "2200.4.5",
+            "line": 122,
+            "to": 145,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "ticket",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "funded",
+              "space",
+              "free",
+              "valid",
+              "possible",
+              "attempt",
+              "pacing",
+              "annual signal",
+              "orbit",
+              "seen",
+              "bombarded",
+              "escape pending",
+              "eligible group",
+              "damaged"
+            ],
+            "ledger": [
+              1404.43333,
+              104.43333,
+              1325.39794,
+              1833.62485
+            ]
+          },
+          {
+            "day": 117,
+            "at": "2200.4.28",
+            "line": 168,
+            "to": 193,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "ticket",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "funded",
+              "space",
+              "valid",
+              "possible",
+              "sh_ward_pending",
+              "sh_pace",
+              "sh_inbox",
+              "attempt",
+              "pacing",
+              "annual signal",
+              "orbit",
+              "seen",
+              "bombarded",
+              "escape pending",
+              "eligible group",
+              "damaged"
+            ],
+            "ledger": [
+              1304.43333,
+              104.43333,
+              1075.39794,
+              1833.62485
+            ]
+          },
+          {
+            "day": 141,
+            "at": "2200.5.22",
+            "line": 216,
+            "to": 236,
+            "flags": [
+              "housing",
+              "stable",
+              "neighbor",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "stress",
+              "sh_pace",
+              "recent species",
+              "species present",
+              "attempt",
+              "pacing",
+              "annual signal",
+              "orbit",
+              "seen",
+              "bombarded",
+              "escape pending",
+              "eligible group",
+              "damaged"
+            ],
+            "ledger": [
+              1408.80219,
+              104.36886,
+              1150.78682,
+              2168.06491
+            ]
+          },
+          {
+            "day": 167,
+            "at": "2200.6.18",
+            "line": 257,
+            "to": 277,
+            "flags": [
+              "housing",
+              "stable",
+              "neighbor",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "stress",
+              "sh_pace",
+              "recent species",
+              "species present",
+              "attempt",
+              "pacing",
+              "annual signal",
+              "orbit",
+              "seen",
+              "bombarded",
+              "escape pending",
+              "eligible group",
+              "damaged"
+            ],
+            "ledger": [
+              1482.27167,
+              73.46948,
+              1224.61714,
+              2536.07679
+            ]
+          },
+          {
+            "day": 199,
+            "at": "2200.7.20",
+            "line": 298,
+            "to": 313,
+            "flags": [
+              "housing",
+              "stable",
+              "neighbor",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "free",
+              "stress",
+              "recent species",
+              "species present",
+              "attempt",
+              "escape pending",
+              "eligible group",
+              "damaged"
+            ],
+            "ledger": [
+              1555.18721,
+              72.91554,
+              1298.62241,
+              2907.98692
+            ]
+          },
+          {
+            "day": 234,
+            "at": "2200.8.25",
+            "line": 334,
+            "to": 353,
+            "flags": [
+              "housing",
+              "stable",
+              "neighbor",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "free",
+              "stress",
+              "recent species",
+              "species present",
+              "attempt",
+              "annual signal",
+              "orbit",
+              "seen",
+              "bombarded",
+              "escape pending",
+              "eligible group",
+              "damaged"
+            ],
+            "ledger": [
+              1620.6941,
+              65.50689,
+              1380.4919,
+              3280.67163
+            ]
+          },
+          {
+            "day": 274,
+            "at": "2200.10.5",
+            "line": 374,
+            "to": 393,
+            "flags": [
+              "housing",
+              "stable",
+              "neighbor",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "free",
+              "stress",
+              "recent species",
+              "species present",
+              "attempt",
+              "annual signal",
+              "orbit",
+              "seen",
+              "bombarded",
+              "escape pending",
+              "eligible group",
+              "damaged"
+            ],
+            "ledger": [
+              1725.3027,
+              39.13142,
+              1538.10809,
+              4000.14349
+            ]
+          }
+        ],
+        [
+          {
+            "day": 69,
+            "at": "2200.3.10",
+            "line": 13,
+            "to": 26,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "funded",
+              "space",
+              "free",
+              "may call",
+              "eligible group"
+            ],
+            "ledger": [
+              1500,
+              84.89355,
+              1500,
+              1500
+            ]
+          },
+          {
+            "day": 74,
+            "at": "2200.3.15",
+            "line": 59,
+            "to": 72,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "funded",
+              "space",
+              "free",
+              "may call",
+              "eligible group"
+            ],
+            "ledger": [
+              1500,
+              84.89355,
+              1500,
+              1500
+            ]
+          },
+          {
+            "day": 94,
+            "at": "2200.4.5",
+            "line": 102,
+            "to": 121,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "funded",
+              "space",
+              "free",
+              "attempt",
+              "annual signal",
+              "orbit",
+              "seen",
+              "bombarded",
+              "escape pending",
+              "eligible group",
+              "damaged"
+            ],
+            "ledger": [
+              1484.84365,
+              84.84365,
+              1337.7717,
+              1813.29845
+            ]
+          },
+          {
+            "day": 117,
+            "at": "2200.4.28",
+            "line": 148,
+            "to": 167,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "funded",
+              "space",
+              "free",
+              "attempt",
+              "annual signal",
+              "orbit",
+              "seen",
+              "bombarded",
+              "escape pending",
+              "eligible group",
+              "damaged"
+            ],
+            "ledger": [
+              1284.84365,
+              84.84365,
+              1087.7717,
+              1813.29845
+            ]
+          },
+          {
+            "day": 141,
+            "at": "2200.5.22",
+            "line": 196,
+            "to": 215,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "funded",
+              "space",
+              "free",
+              "attempt",
+              "annual signal",
+              "orbit",
+              "seen",
+              "bombarded",
+              "escape pending",
+              "eligible group",
+              "damaged"
+            ],
+            "ledger": [
+              1369.64136,
+              84.79771,
+              1175.53088,
+              2127.26352
+            ]
+          },
+          {
+            "day": 167,
+            "at": "2200.6.18",
+            "line": 237,
+            "to": 256,
+            "flags": [
+              "housing",
+              "stable",
+              "neighbor",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "free",
+              "stress",
+              "recent species",
+              "species present",
+              "attempt",
+              "annual signal",
+              "orbit",
+              "seen",
+              "bombarded",
+              "escape pending",
+              "eligible group",
+              "damaged"
+            ],
+            "ledger": [
+              1454.39313,
+              84.75177,
+              1263.27754,
+              2442.8051
+            ]
+          },
+          {
+            "day": 199,
+            "at": "2200.7.20",
+            "line": 278,
+            "to": 297,
+            "flags": [
+              "housing",
+              "stable",
+              "neighbor",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "free",
+              "stress",
+              "recent species",
+              "species present",
+              "attempt",
+              "annual signal",
+              "orbit",
+              "seen",
+              "bombarded",
+              "escape pending",
+              "eligible group",
+              "damaged"
+            ],
+            "ledger": [
+              1504.30713,
+              49.914,
+              1341.94154,
+              2807.52826
+            ]
+          },
+          {
+            "day": 234,
+            "at": "2200.8.25",
+            "line": 314,
+            "to": 333,
+            "flags": [
+              "housing",
+              "stable",
+              "neighbor",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "free",
+              "stress",
+              "recent species",
+              "species present",
+              "attempt",
+              "annual signal",
+              "orbit",
+              "seen",
+              "bombarded",
+              "escape pending",
+              "eligible group",
+              "damaged"
+            ],
+            "ledger": [
+              1554.20113,
+              49.894,
+              1420.60054,
+              3171.32974
+            ]
+          },
+          {
+            "day": 274,
+            "at": "2200.10.5",
+            "line": 354,
+            "to": 373,
+            "flags": [
+              "housing",
+              "stable",
+              "neighbor",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "free",
+              "stress",
+              "recent species",
+              "species present",
+              "attempt",
+              "annual signal",
+              "orbit",
+              "seen",
+              "bombarded",
+              "escape pending",
+              "eligible group",
+              "damaged"
+            ],
+            "ledger": [
+              1636.85813,
+              32.81,
+              1573.38504,
+              3904.46437
+            ]
+          }
+        ]
+      ]
+    },
+    "H4": {
+      "rows": [
+        {
+          "day": 86,
+          "at": "2200.3.27",
+          "line": 87,
+          "who": 1,
+          "tag": "SHLAB",
+          "what": "native hit"
+        },
+        {
+          "day": 86,
+          "at": "2200.3.27",
+          "line": 88,
+          "who": 1,
+          "tag": "SHLAB",
+          "what": "crisis orbit"
+        },
+        {
+          "day": 86,
+          "at": "2200.3.27",
+          "line": 89,
+          "who": 1,
+          "tag": "SHLAB",
+          "what": "global no"
+        },
+        {
+          "day": 86,
+          "at": "2200.3.27",
+          "line": 91,
+          "who": 0,
+          "tag": "SIHAI",
+          "what": "SHELTER local"
+        },
+        {
+          "day": 86,
+          "at": "2200.3.27",
+          "line": 92,
+          "who": 0,
+          "tag": "SIHAI",
+          "what": "SHELTER silent"
+        },
+        {
+          "day": 87,
+          "at": "2200.3.28",
+          "line": 93,
+          "who": 2,
+          "tag": "SHLAB",
+          "what": "native hit"
+        },
+        {
+          "day": 87,
+          "at": "2200.3.28",
+          "line": 94,
+          "who": 2,
+          "tag": "SHLAB",
+          "what": "crisis orbit"
+        },
+        {
+          "day": 87,
+          "at": "2200.3.28",
+          "line": 95,
+          "who": 2,
+          "tag": "SHLAB",
+          "what": "global no"
+        },
+        {
+          "day": 87,
+          "at": "2200.3.28",
+          "line": 97,
+          "who": 0,
+          "tag": "SIHAI",
+          "what": "SHELTER local"
+        },
+        {
+          "day": 87,
+          "at": "2200.3.28",
+          "line": 98,
+          "who": 0,
+          "tag": "SIHAI",
+          "what": "SHELTER sent"
+        },
+        {
+          "day": 99,
+          "at": "2200.4.10",
+          "line": 142,
+          "who": 0,
+          "tag": "SIHAI",
+          "what": "SHELTER considering"
+        },
+        {
+          "day": 119,
+          "at": "2200.4.30",
+          "line": 181,
+          "who": 2,
+          "tag": "SHLAB",
+          "what": "native policy"
+        },
+        {
+          "day": 119,
+          "at": "2200.4.30",
+          "line": 182,
+          "who": 2,
+          "tag": "SHLAB",
+          "what": "native open"
+        },
+        {
+          "day": 119,
+          "at": "2200.4.30",
+          "line": 183,
+          "who": 0,
+          "tag": "SIHAI",
+          "what": "SHELTER opened"
+        },
+        {
+          "day": 180,
+          "at": "2200.7.1",
+          "line": 250,
+          "who": 0,
+          "tag": "SHLIVE",
+          "what": "H4 player_out ai_in specials_out end"
+        }
+      ],
+      "pairs": [
+        [
+          {
+            "day": 69,
+            "at": "2200.3.10",
+            "line": 33,
+            "to": 46,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "funded",
+              "space",
+              "free",
+              "may call",
+              "eligible group"
+            ],
+            "ledger": [
+              1500,
+              104.49841,
+              1500,
+              1500
+            ]
+          },
+          {
+            "day": 74,
+            "at": "2200.3.15",
+            "line": 73,
+            "to": 86,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "funded",
+              "space",
+              "free",
+              "may call",
+              "eligible group"
+            ],
+            "ledger": [
+              1500,
+              104.49841,
+              1500,
+              1500
+            ]
+          },
+          {
+            "day": 94,
+            "at": "2200.4.5",
+            "line": 123,
+            "to": 141,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "funded",
+              "space",
+              "free",
+              "attempt",
+              "annual signal",
+              "orbit",
+              "seen",
+              "bombarded",
+              "eligible group",
+              "damaged"
+            ],
+            "ledger": [
+              1404.43333,
+              104.43333,
+              1325.39794,
+              1833.62485
+            ]
+          },
+          {
+            "day": 117,
+            "at": "2200.4.28",
+            "line": 165,
+            "to": 179,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "funded",
+              "space",
+              "free",
+              "attempt",
+              "eligible group",
+              "damaged"
+            ],
+            "ledger": [
+              1304.43333,
+              104.43333,
+              1075.39794,
+              1833.62485
+            ]
+          },
+          {
+            "day": 141,
+            "at": "2200.5.22",
+            "line": 203,
+            "to": 217,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "funded",
+              "space",
+              "free",
+              "attempt",
+              "eligible group",
+              "damaged"
+            ],
+            "ledger": [
+              1408.80219,
+              104.36886,
+              1150.78682,
+              2168.06491
+            ]
+          },
+          {
+            "day": 167,
+            "at": "2200.6.18",
+            "line": 235,
+            "to": 249,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "funded",
+              "space",
+              "free",
+              "attempt",
+              "eligible group",
+              "damaged"
+            ],
+            "ledger": [
+              1513.10417,
+              104.30198,
+              1226.16529,
+              2505.81243
+            ]
+          }
+        ],
+        [
+          {
+            "day": 69,
+            "at": "2200.3.10",
+            "line": 13,
+            "to": 26,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "funded",
+              "space",
+              "free",
+              "may call",
+              "eligible group"
+            ],
+            "ledger": [
+              1500,
+              84.89355,
+              1500,
+              1500
+            ]
+          },
+          {
+            "day": 74,
+            "at": "2200.3.15",
+            "line": 59,
+            "to": 72,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "funded",
+              "space",
+              "free",
+              "may call",
+              "eligible group"
+            ],
+            "ledger": [
+              1500,
+              84.89355,
+              1500,
+              1500
+            ]
+          },
+          {
+            "day": 94,
+            "at": "2200.4.5",
+            "line": 100,
+            "to": 122,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "ticket",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "funded",
+              "space",
+              "free",
+              "valid",
+              "possible",
+              "attempt",
+              "pacing",
+              "annual signal",
+              "orbit",
+              "seen",
+              "bombarded",
+              "eligible group",
+              "damaged"
+            ],
+            "ledger": [
+              1484.84365,
+              84.84365,
+              1337.7717,
+              1813.29845
+            ]
+          },
+          {
+            "day": 117,
+            "at": "2200.4.28",
+            "line": 144,
+            "to": 164,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "ticket",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "funded",
+              "space",
+              "valid",
+              "possible",
+              "sh_ward_pending",
+              "sh_pace",
+              "sh_inbox",
+              "attempt",
+              "pacing",
+              "eligible group",
+              "damaged"
+            ],
+            "ledger": [
+              1284.84365,
+              84.84365,
+              1087.7717,
+              1813.29845
+            ]
+          },
+          {
+            "day": 141,
+            "at": "2200.5.22",
+            "line": 184,
+            "to": 202,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "ticket",
+              "open",
+              "permitted",
+              "funded",
+              "space",
+              "valid",
+              "sh_ward_lock",
+              "sh_ward_track",
+              "sh_pace",
+              "attempt",
+              "pacing",
+              "eligible group",
+              "damaged"
+            ],
+            "ledger": [
+              1369.64136,
+              84.79771,
+              1175.53088,
+              2127.26352
+            ]
+          },
+          {
+            "day": 167,
+            "at": "2200.6.18",
+            "line": 218,
+            "to": 234,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "open",
+              "permitted",
+              "funded",
+              "space",
+              "sh_ward_lock",
+              "sh_ward_track",
+              "sh_pace",
+              "attempt",
+              "pacing",
+              "eligible group",
+              "damaged"
+            ],
+            "ledger": [
+              1454.39313,
+              84.75177,
+              1263.27754,
+              2442.8051
+            ]
+          }
+        ]
+      ]
+    },
+    "H5": {
+      "rows": [
+        {
+          "day": 86,
+          "at": "2200.3.27",
+          "line": 91,
+          "who": 1,
+          "tag": "SHLAB",
+          "what": "native hit"
+        },
+        {
+          "day": 86,
+          "at": "2200.3.27",
+          "line": 92,
+          "who": 1,
+          "tag": "SHLAB",
+          "what": "crisis orbit"
+        },
+        {
+          "day": 86,
+          "at": "2200.3.27",
+          "line": 93,
+          "who": 1,
+          "tag": "SHLAB",
+          "what": "global no"
+        },
+        {
+          "day": 86,
+          "at": "2200.3.27",
+          "line": 95,
+          "who": 0,
+          "tag": "SIHAI",
+          "what": "SHELTER local"
+        },
+        {
+          "day": 86,
+          "at": "2200.3.27",
+          "line": 96,
+          "who": 0,
+          "tag": "SIHAI",
+          "what": "SHELTER silent"
+        },
+        {
+          "day": 87,
+          "at": "2200.3.28",
+          "line": 97,
+          "who": 2,
+          "tag": "SHLAB",
+          "what": "native hit"
+        },
+        {
+          "day": 87,
+          "at": "2200.3.28",
+          "line": 98,
+          "who": 2,
+          "tag": "SHLAB",
+          "what": "crisis orbit"
+        },
+        {
+          "day": 87,
+          "at": "2200.3.28",
+          "line": 99,
+          "who": 2,
+          "tag": "SHLAB",
+          "what": "global no"
+        },
+        {
+          "day": 87,
+          "at": "2200.3.28",
+          "line": 101,
+          "who": 0,
+          "tag": "SIHAI",
+          "what": "SHELTER local"
+        },
+        {
+          "day": 87,
+          "at": "2200.3.28",
+          "line": 102,
+          "who": 0,
+          "tag": "SIHAI",
+          "what": "SHELTER sent"
+        },
+        {
+          "day": 99,
+          "at": "2200.4.10",
+          "line": 150,
+          "who": 0,
+          "tag": "SIHAI",
+          "what": "SHELTER no new access"
+        },
+        {
+          "day": 103,
+          "at": "2200.4.14",
+          "line": 151,
+          "who": 0,
+          "tag": "SIHAI",
+          "what": "SHELTER repeat hit"
+        },
+        {
+          "day": 180,
+          "at": "2200.7.1",
+          "line": 288,
+          "who": 0,
+          "tag": "SHLIVE",
+          "what": "H5 player_out ai_in specials_out end"
+        }
+      ],
+      "pairs": [
+        [
+          {
+            "day": 69,
+            "at": "2200.3.10",
+            "line": 34,
+            "to": 48,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "funded",
+              "space",
+              "free",
+              "full rights",
+              "may call",
+              "eligible group"
+            ],
+            "ledger": [
+              1500,
+              104.49841,
+              1500,
+              1500
+            ]
+          },
+          {
+            "day": 74,
+            "at": "2200.3.15",
+            "line": 76,
+            "to": 90,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "funded",
+              "space",
+              "free",
+              "full rights",
+              "may call",
+              "eligible group"
+            ],
+            "ledger": [
+              1500,
+              104.49841,
+              1500,
+              1500
+            ]
+          },
+          {
+            "day": 94,
+            "at": "2200.4.5",
+            "line": 129,
+            "to": 149,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "funded",
+              "space",
+              "free",
+              "full rights",
+              "orbit appeal",
+              "attempt",
+              "annual signal",
+              "orbit",
+              "seen",
+              "bombarded",
+              "eligible group",
+              "damaged"
+            ],
+            "ledger": [
+              1404.43333,
+              104.43333,
+              1325.39794,
+              1833.62485
+            ]
+          },
+          {
+            "day": 117,
+            "at": "2200.4.28",
+            "line": 180,
+            "to": 200,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "funded",
+              "space",
+              "free",
+              "full rights",
+              "orbit appeal",
+              "attempt",
+              "annual signal",
+              "orbit",
+              "seen",
+              "bombarded",
+              "eligible group",
+              "damaged"
+            ],
+            "ledger": [
+              1304.43333,
+              104.43333,
+              1075.39794,
+              1833.62485
+            ]
+          },
+          {
+            "day": 141,
+            "at": "2200.5.22",
+            "line": 227,
+            "to": 246,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "funded",
+              "space",
+              "free",
+              "full rights",
+              "attempt",
+              "annual signal",
+              "orbit",
+              "seen",
+              "bombarded",
+              "eligible group",
+              "damaged"
+            ],
+            "ledger": [
+              1408.80219,
+              104.36886,
+              1150.78682,
+              2168.06491
+            ]
+          },
+          {
+            "day": 167,
+            "at": "2200.6.18",
+            "line": 268,
+            "to": 287,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "funded",
+              "space",
+              "free",
+              "full rights",
+              "attempt",
+              "annual signal",
+              "orbit",
+              "seen",
+              "bombarded",
+              "eligible group",
+              "damaged"
+            ],
+            "ledger": [
+              1513.11658,
+              104.31439,
+              1226.16763,
+              2505.70886
+            ]
+          }
+        ],
+        [
+          {
+            "day": 69,
+            "at": "2200.3.10",
+            "line": 13,
+            "to": 27,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "funded",
+              "space",
+              "free",
+              "full rights",
+              "may call",
+              "eligible group"
+            ],
+            "ledger": [
+              1500,
+              84.89355,
+              1500,
+              1500
+            ]
+          },
+          {
+            "day": 74,
+            "at": "2200.3.15",
+            "line": 61,
+            "to": 75,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "funded",
+              "space",
+              "free",
+              "full rights",
+              "may call",
+              "eligible group"
+            ],
+            "ledger": [
+              1500,
+              84.89355,
+              1500,
+              1500
+            ]
+          },
+          {
+            "day": 94,
+            "at": "2200.4.5",
+            "line": 104,
+            "to": 128,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "ticket",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "funded",
+              "space",
+              "free",
+              "valid",
+              "full rights",
+              "declared",
+              "orbit appeal",
+              "attempt",
+              "pacing",
+              "annual signal",
+              "orbit",
+              "seen",
+              "bombarded",
+              "eligible group",
+              "damaged"
+            ],
+            "ledger": [
+              1484.84365,
+              84.84365,
+              1337.7717,
+              1813.29845
+            ]
+          },
+          {
+            "day": 117,
+            "at": "2200.4.28",
+            "line": 153,
+            "to": 179,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "ticket",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "funded",
+              "space",
+              "free",
+              "valid",
+              "sh_inbox",
+              "full rights",
+              "declared",
+              "orbit appeal",
+              "corroborated",
+              "attempt",
+              "pacing",
+              "annual signal",
+              "orbit",
+              "seen",
+              "bombarded",
+              "eligible group",
+              "damaged"
+            ],
+            "ledger": [
+              1284.84365,
+              84.84365,
+              1087.7717,
+              1813.29845
+            ]
+          },
+          {
+            "day": 141,
+            "at": "2200.5.22",
+            "line": 202,
+            "to": 226,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "ticket",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "funded",
+              "space",
+              "free",
+              "valid",
+              "full rights",
+              "declared",
+              "orbit appeal",
+              "attempt",
+              "pacing",
+              "annual signal",
+              "orbit",
+              "seen",
+              "bombarded",
+              "eligible group",
+              "damaged"
+            ],
+            "ledger": [
+              1369.64136,
+              84.79771,
+              1175.53088,
+              2127.26352
+            ]
+          },
+          {
+            "day": 167,
+            "at": "2200.6.18",
+            "line": 247,
+            "to": 267,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "funded",
+              "space",
+              "free",
+              "full rights",
+              "attempt",
+              "pacing",
+              "annual signal",
+              "orbit",
+              "seen",
+              "bombarded",
+              "eligible group",
+              "damaged"
+            ],
+            "ledger": [
+              1454.39313,
+              84.75177,
+              1263.27754,
+              2442.8051
+            ]
+          }
+        ]
+      ]
+    },
+    "H6": {
+      "rows": [
+        {
+          "day": 86,
+          "at": "2200.3.27",
+          "line": 87,
+          "who": 1,
+          "tag": "SHLAB",
+          "what": "native hit"
+        },
+        {
+          "day": 86,
+          "at": "2200.3.27",
+          "line": 88,
+          "who": 1,
+          "tag": "SHLAB",
+          "what": "crisis orbit"
+        },
+        {
+          "day": 86,
+          "at": "2200.3.27",
+          "line": 89,
+          "who": 1,
+          "tag": "SHLAB",
+          "what": "global no"
+        },
+        {
+          "day": 86,
+          "at": "2200.3.27",
+          "line": 91,
+          "who": 0,
+          "tag": "SIHAI",
+          "what": "SHELTER local"
+        },
+        {
+          "day": 86,
+          "at": "2200.3.27",
+          "line": 92,
+          "who": 0,
+          "tag": "SIHAI",
+          "what": "SHELTER silent"
+        },
+        {
+          "day": 87,
+          "at": "2200.3.28",
+          "line": 93,
+          "who": 2,
+          "tag": "SHLAB",
+          "what": "native hit"
+        },
+        {
+          "day": 87,
+          "at": "2200.3.28",
+          "line": 94,
+          "who": 2,
+          "tag": "SHLAB",
+          "what": "crisis orbit"
+        },
+        {
+          "day": 87,
+          "at": "2200.3.28",
+          "line": 95,
+          "who": 2,
+          "tag": "SHLAB",
+          "what": "global no"
+        },
+        {
+          "day": 87,
+          "at": "2200.3.28",
+          "line": 97,
+          "who": 0,
+          "tag": "SIHAI",
+          "what": "SHELTER local"
+        },
+        {
+          "day": 87,
+          "at": "2200.3.28",
+          "line": 98,
+          "who": 0,
+          "tag": "SIHAI",
+          "what": "SHELTER sent"
+        },
+        {
+          "day": 99,
+          "at": "2200.4.10",
+          "line": 145,
+          "who": 0,
+          "tag": "SIHAI",
+          "what": "SHELTER considering"
+        },
+        {
+          "day": 103,
+          "at": "2200.4.14",
+          "line": 146,
+          "who": 0,
+          "tag": "SIHAI",
+          "what": "SHELTER repeat hit"
+        },
+        {
+          "day": 119,
+          "at": "2200.4.30",
+          "line": 197,
+          "who": 2,
+          "tag": "SHLAB",
+          "what": "native policy"
+        },
+        {
+          "day": 119,
+          "at": "2200.4.30",
+          "line": 198,
+          "who": 2,
+          "tag": "SHLAB",
+          "what": "native open"
+        },
+        {
+          "day": 119,
+          "at": "2200.4.30",
+          "line": 199,
+          "who": 0,
+          "tag": "SIHAI",
+          "what": "SHELTER opened"
+        },
+        {
+          "day": 180,
+          "at": "2200.7.1",
+          "line": 287,
+          "who": 0,
+          "tag": "SHLIVE",
+          "what": "H6 player_out ai_in specials_out end"
+        }
+      ],
+      "pairs": [
+        [
+          {
+            "day": 69,
+            "at": "2200.3.10",
+            "line": 33,
+            "to": 46,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "funded",
+              "space",
+              "free",
+              "limited rights",
+              "may call"
+            ],
+            "ledger": [
+              1500,
+              104.49841,
+              1500,
+              1500
+            ]
+          },
+          {
+            "day": 74,
+            "at": "2200.3.15",
+            "line": 73,
+            "to": 86,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "funded",
+              "space",
+              "free",
+              "limited rights",
+              "may call"
+            ],
+            "ledger": [
+              1500,
+              104.49841,
+              1500,
+              1500
+            ]
+          },
+          {
+            "day": 94,
+            "at": "2200.4.5",
+            "line": 125,
+            "to": 144,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "funded",
+              "space",
+              "free",
+              "limited rights",
+              "orbit appeal",
+              "attempt",
+              "annual signal",
+              "orbit",
+              "seen",
+              "bombarded",
+              "damaged"
+            ],
+            "ledger": [
+              1404.43333,
+              104.43333,
+              1325.39794,
+              1833.62485
+            ]
+          },
+          {
+            "day": 117,
+            "at": "2200.4.28",
+            "line": 176,
+            "to": 195,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "funded",
+              "space",
+              "free",
+              "limited rights",
+              "orbit appeal",
+              "attempt",
+              "annual signal",
+              "orbit",
+              "seen",
+              "bombarded",
+              "damaged"
+            ],
+            "ledger": [
+              1304.43333,
+              104.43333,
+              1075.39794,
+              1833.62485
+            ]
+          },
+          {
+            "day": 141,
+            "at": "2200.5.22",
+            "line": 226,
+            "to": 244,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "funded",
+              "space",
+              "free",
+              "limited rights",
+              "attempt",
+              "annual signal",
+              "orbit",
+              "seen",
+              "bombarded",
+              "damaged"
+            ],
+            "ledger": [
+              1408.80219,
+              104.36886,
+              1150.78682,
+              2168.06491
+            ]
+          },
+          {
+            "day": 167,
+            "at": "2200.6.18",
+            "line": 267,
+            "to": 286,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "funded",
+              "space",
+              "free",
+              "full rights",
+              "attempt",
+              "annual signal",
+              "orbit",
+              "seen",
+              "bombarded",
+              "eligible group",
+              "damaged"
+            ],
+            "ledger": [
+              1513.11658,
+              104.31439,
+              1226.16763,
+              2505.70886
+            ]
+          }
+        ],
+        [
+          {
+            "day": 69,
+            "at": "2200.3.10",
+            "line": 13,
+            "to": 26,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "funded",
+              "space",
+              "free",
+              "limited rights",
+              "may call"
+            ],
+            "ledger": [
+              1500,
+              84.89355,
+              1500,
+              1500
+            ]
+          },
+          {
+            "day": 74,
+            "at": "2200.3.15",
+            "line": 59,
+            "to": 72,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "funded",
+              "space",
+              "free",
+              "limited rights",
+              "may call"
+            ],
+            "ledger": [
+              1500,
+              84.89355,
+              1500,
+              1500
+            ]
+          },
+          {
+            "day": 94,
+            "at": "2200.4.5",
+            "line": 100,
+            "to": 124,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "ticket",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "funded",
+              "space",
+              "free",
+              "valid",
+              "possible",
+              "limited rights",
+              "declared",
+              "orbit appeal",
+              "attempt",
+              "pacing",
+              "annual signal",
+              "orbit",
+              "seen",
+              "bombarded",
+              "damaged"
+            ],
+            "ledger": [
+              1484.84365,
+              84.84365,
+              1337.7717,
+              1813.29845
+            ]
+          },
+          {
+            "day": 117,
+            "at": "2200.4.28",
+            "line": 148,
+            "to": 175,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "ticket",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "funded",
+              "space",
+              "valid",
+              "possible",
+              "sh_ward_pending",
+              "sh_pace",
+              "sh_inbox",
+              "limited rights",
+              "declared",
+              "orbit appeal",
+              "corroborated",
+              "attempt",
+              "pacing",
+              "annual signal",
+              "orbit",
+              "seen",
+              "bombarded",
+              "damaged"
+            ],
+            "ledger": [
+              1284.84365,
+              84.84365,
+              1087.7717,
+              1813.29845
+            ]
+          },
+          {
+            "day": 141,
+            "at": "2200.5.22",
+            "line": 200,
+            "to": 225,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "ticket",
+              "open",
+              "permitted",
+              "funded",
+              "space",
+              "valid",
+              "sh_ward_lock",
+              "sh_ward_track",
+              "sh_pace",
+              "full rights",
+              "declared",
+              "orbit appeal",
+              "attempt",
+              "pacing",
+              "annual signal",
+              "orbit",
+              "seen",
+              "bombarded",
+              "eligible group",
+              "damaged"
+            ],
+            "ledger": [
+              1369.64136,
+              84.79771,
+              1175.53088,
+              2127.26352
+            ]
+          },
+          {
+            "day": 167,
+            "at": "2200.6.18",
+            "line": 245,
+            "to": 266,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "open",
+              "permitted",
+              "funded",
+              "space",
+              "sh_ward_lock",
+              "sh_ward_track",
+              "sh_pace",
+              "full rights",
+              "attempt",
+              "pacing",
+              "annual signal",
+              "orbit",
+              "seen",
+              "bombarded",
+              "eligible group",
+              "damaged"
+            ],
+            "ledger": [
+              1454.39313,
+              84.75177,
+              1263.27754,
+              2442.8051
+            ]
+          }
+        ]
+      ]
+    },
+    "H7": {
+      "rows": [
+        {
+          "day": 86,
+          "at": "2200.3.27",
+          "line": 87,
+          "who": 1,
+          "tag": "SHLAB",
+          "what": "native hit"
+        },
+        {
+          "day": 86,
+          "at": "2200.3.27",
+          "line": 88,
+          "who": 1,
+          "tag": "SHLAB",
+          "what": "crisis orbit"
+        },
+        {
+          "day": 86,
+          "at": "2200.3.27",
+          "line": 89,
+          "who": 1,
+          "tag": "SHLAB",
+          "what": "global no"
+        },
+        {
+          "day": 86,
+          "at": "2200.3.27",
+          "line": 91,
+          "who": 0,
+          "tag": "SIHAI",
+          "what": "SHELTER local"
+        },
+        {
+          "day": 86,
+          "at": "2200.3.27",
+          "line": 92,
+          "who": 0,
+          "tag": "SIHAI",
+          "what": "SHELTER silent"
+        },
+        {
+          "day": 87,
+          "at": "2200.3.28",
+          "line": 93,
+          "who": 2,
+          "tag": "SHLAB",
+          "what": "native hit"
+        },
+        {
+          "day": 87,
+          "at": "2200.3.28",
+          "line": 94,
+          "who": 2,
+          "tag": "SHLAB",
+          "what": "crisis orbit"
+        },
+        {
+          "day": 87,
+          "at": "2200.3.28",
+          "line": 95,
+          "who": 2,
+          "tag": "SHLAB",
+          "what": "global no"
+        },
+        {
+          "day": 87,
+          "at": "2200.3.28",
+          "line": 97,
+          "who": 0,
+          "tag": "SIHAI",
+          "what": "SHELTER local"
+        },
+        {
+          "day": 87,
+          "at": "2200.3.28",
+          "line": 98,
+          "who": 0,
+          "tag": "SIHAI",
+          "what": "SHELTER sent"
+        },
+        {
+          "day": 94,
+          "at": "2200.4.5",
+          "line": 145,
+          "who": 0,
+          "tag": "SHLAB",
+          "what": "withdrawal order"
+        },
+        {
+          "day": 95,
+          "at": "2200.4.6",
+          "line": 146,
+          "who": 0,
+          "tag": "SHLAB",
+          "what": "withdrawal order"
+        },
+        {
+          "day": 99,
+          "at": "2200.4.10",
+          "line": 147,
+          "who": 0,
+          "tag": "SIHAI",
+          "what": "SHELTER considering"
+        },
+        {
+          "day": 119,
+          "at": "2200.4.30",
+          "line": 189,
+          "who": 0,
+          "tag": "SIHAI",
+          "what": "SHELTER stale report"
+        },
+        {
+          "day": 180,
+          "at": "2200.7.1",
+          "line": 259,
+          "who": 0,
+          "tag": "SHLIVE",
+          "what": "H7 player_out ai_in specials_out end"
+        }
+      ],
+      "pairs": [
+        [
+          {
+            "day": 69,
+            "at": "2200.3.10",
+            "line": 33,
+            "to": 46,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "funded",
+              "space",
+              "free",
+              "limited rights",
+              "may call"
+            ],
+            "ledger": [
+              1500,
+              104.49841,
+              1500,
+              1500
+            ]
+          },
+          {
+            "day": 74,
+            "at": "2200.3.15",
+            "line": 73,
+            "to": 86,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "funded",
+              "space",
+              "free",
+              "limited rights",
+              "may call"
+            ],
+            "ledger": [
+              1500,
+              104.49841,
+              1500,
+              1500
+            ]
+          },
+          {
+            "day": 94,
+            "at": "2200.4.5",
+            "line": 125,
+            "to": 144,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "funded",
+              "space",
+              "free",
+              "limited rights",
+              "orbit appeal",
+              "attempt",
+              "annual signal",
+              "orbit",
+              "seen",
+              "bombarded",
+              "damaged"
+            ],
+            "ledger": [
+              1404.43333,
+              104.43333,
+              1325.39794,
+              1833.62485
+            ]
+          },
+          {
+            "day": 117,
+            "at": "2200.4.28",
+            "line": 172,
+            "to": 187,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "funded",
+              "space",
+              "free",
+              "limited rights",
+              "orbit appeal",
+              "attempt",
+              "damaged"
+            ],
+            "ledger": [
+              1304.43333,
+              104.43333,
+              1075.39794,
+              1833.62485
+            ]
+          },
+          {
+            "day": 141,
+            "at": "2200.5.22",
+            "line": 211,
+            "to": 225,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "funded",
+              "space",
+              "free",
+              "limited rights",
+              "attempt",
+              "damaged"
+            ],
+            "ledger": [
+              1408.80219,
+              104.36886,
+              1150.78682,
+              2168.06491
+            ]
+          },
+          {
+            "day": 167,
+            "at": "2200.6.18",
+            "line": 243,
+            "to": 258,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "funded",
+              "space",
+              "free",
+              "full rights",
+              "attempt",
+              "eligible group",
+              "damaged"
+            ],
+            "ledger": [
+              1513.10417,
+              104.30198,
+              1226.16529,
+              2505.81243
+            ]
+          }
+        ],
+        [
+          {
+            "day": 69,
+            "at": "2200.3.10",
+            "line": 13,
+            "to": 26,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "funded",
+              "space",
+              "free",
+              "limited rights",
+              "may call"
+            ],
+            "ledger": [
+              1500,
+              84.89355,
+              1500,
+              1500
+            ]
+          },
+          {
+            "day": 74,
+            "at": "2200.3.15",
+            "line": 59,
+            "to": 72,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "funded",
+              "space",
+              "free",
+              "limited rights",
+              "may call"
+            ],
+            "ledger": [
+              1500,
+              84.89355,
+              1500,
+              1500
+            ]
+          },
+          {
+            "day": 94,
+            "at": "2200.4.5",
+            "line": 100,
+            "to": 124,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "ticket",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "funded",
+              "space",
+              "free",
+              "valid",
+              "possible",
+              "limited rights",
+              "declared",
+              "orbit appeal",
+              "attempt",
+              "pacing",
+              "annual signal",
+              "orbit",
+              "seen",
+              "bombarded",
+              "damaged"
+            ],
+            "ledger": [
+              1484.84365,
+              84.84365,
+              1337.7717,
+              1813.29845
+            ]
+          },
+          {
+            "day": 117,
+            "at": "2200.4.28",
+            "line": 149,
+            "to": 171,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "ticket",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "funded",
+              "space",
+              "valid",
+              "possible",
+              "sh_ward_pending",
+              "sh_pace",
+              "sh_inbox",
+              "limited rights",
+              "declared",
+              "orbit appeal",
+              "attempt",
+              "pacing",
+              "damaged"
+            ],
+            "ledger": [
+              1284.84365,
+              84.84365,
+              1087.7717,
+              1813.29845
+            ]
+          },
+          {
+            "day": 141,
+            "at": "2200.5.22",
+            "line": 190,
+            "to": 210,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "ticket",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "funded",
+              "space",
+              "valid",
+              "sh_pace",
+              "full rights",
+              "declared",
+              "orbit appeal",
+              "attempt",
+              "pacing",
+              "eligible group",
+              "damaged"
+            ],
+            "ledger": [
+              1369.64136,
+              84.79771,
+              1175.53088,
+              2127.26352
+            ]
+          },
+          {
+            "day": 167,
+            "at": "2200.6.18",
+            "line": 226,
+            "to": 242,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "funded",
+              "space",
+              "sh_pace",
+              "full rights",
+              "attempt",
+              "pacing",
+              "eligible group",
+              "damaged"
+            ],
+            "ledger": [
+              1454.39313,
+              84.75177,
+              1263.27754,
+              2442.8051
+            ]
+          }
+        ]
+      ]
+    },
+    "H8": {
+      "rows": [
+        {
+          "day": 86,
+          "at": "2200.3.27",
+          "line": 87,
+          "who": 1,
+          "tag": "SHLAB",
+          "what": "native hit"
+        },
+        {
+          "day": 86,
+          "at": "2200.3.27",
+          "line": 88,
+          "who": 1,
+          "tag": "SHLAB",
+          "what": "crisis orbit"
+        },
+        {
+          "day": 86,
+          "at": "2200.3.27",
+          "line": 89,
+          "who": 1,
+          "tag": "SHLAB",
+          "what": "global yes"
+        },
+        {
+          "day": 86,
+          "at": "2200.3.27",
+          "line": 90,
+          "who": 1,
+          "tag": "SHLAB",
+          "what": "escape started"
+        },
+        {
+          "day": 86,
+          "at": "2200.3.27",
+          "line": 92,
+          "who": 0,
+          "tag": "SIHAI",
+          "what": "SHELTER local"
+        },
+        {
+          "day": 86,
+          "at": "2200.3.27",
+          "line": 93,
+          "who": 0,
+          "tag": "SIHAI",
+          "what": "SHELTER sent"
+        },
+        {
+          "day": 87,
+          "at": "2200.3.28",
+          "line": 94,
+          "who": 2,
+          "tag": "SHLAB",
+          "what": "native hit"
+        },
+        {
+          "day": 87,
+          "at": "2200.3.28",
+          "line": 95,
+          "who": 2,
+          "tag": "SHLAB",
+          "what": "crisis orbit"
+        },
+        {
+          "day": 87,
+          "at": "2200.3.28",
+          "line": 96,
+          "who": 2,
+          "tag": "SHLAB",
+          "what": "global yes"
+        },
+        {
+          "day": 87,
+          "at": "2200.3.28",
+          "line": 97,
+          "who": 2,
+          "tag": "SHLAB",
+          "what": "escape started"
+        },
+        {
+          "day": 87,
+          "at": "2200.3.28",
+          "line": 99,
+          "who": 0,
+          "tag": "SIHAI",
+          "what": "SHELTER local"
+        },
+        {
+          "day": 87,
+          "at": "2200.3.28",
+          "line": 100,
+          "who": 0,
+          "tag": "SIHAI",
+          "what": "SHELTER silent"
+        },
+        {
+          "day": 98,
+          "at": "2200.4.9",
+          "line": 149,
+          "who": 0,
+          "tag": "SIHAI",
+          "what": "SHELTER considering"
+        },
+        {
+          "day": 102,
+          "at": "2200.4.13",
+          "line": 150,
+          "who": 0,
+          "tag": "SIHAI",
+          "what": "SHELTER repeat hit"
+        },
+        {
+          "day": 118,
+          "at": "2200.4.29",
+          "line": 202,
+          "who": 0,
+          "tag": "SIHAI",
+          "what": "SHELTER reserve"
+        },
+        {
+          "day": 300,
+          "at": "2200.11.1",
+          "line": 412,
+          "who": 0,
+          "tag": "SHLIVE",
+          "what": "H8 player_out ai_in specials_out end"
+        }
+      ],
+      "pairs": [
+        [
+          {
+            "day": 69,
+            "at": "2200.3.10",
+            "line": 33,
+            "to": 46,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "funded",
+              "space",
+              "free",
+              "limited rights",
+              "may call"
+            ],
+            "ledger": [
+              1500,
+              104.49841,
+              1500,
+              1500
+            ]
+          },
+          {
+            "day": 74,
+            "at": "2200.3.15",
+            "line": 73,
+            "to": 86,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "funded",
+              "space",
+              "free",
+              "limited rights",
+              "may call"
+            ],
+            "ledger": [
+              1500,
+              104.49841,
+              1500,
+              1500
+            ]
+          },
+          {
+            "day": 94,
+            "at": "2200.4.5",
+            "line": 123,
+            "to": 148,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "ticket",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "funded",
+              "space",
+              "free",
+              "valid",
+              "possible",
+              "limited rights",
+              "declared",
+              "orbit appeal",
+              "attempt",
+              "pacing",
+              "annual signal",
+              "orbit",
+              "seen",
+              "bombarded",
+              "escape pending",
+              "damaged"
+            ],
+            "ledger": [
+              1404.43333,
+              104.43333,
+              1325.39794,
+              1833.62485
+            ]
+          },
+          {
+            "day": 117,
+            "at": "2200.4.28",
+            "line": 173,
+            "to": 201,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "ticket",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "funded",
+              "space",
+              "valid",
+              "possible",
+              "sh_ward_pending",
+              "sh_pace",
+              "sh_inbox",
+              "limited rights",
+              "declared",
+              "orbit appeal",
+              "corroborated",
+              "attempt",
+              "pacing",
+              "annual signal",
+              "orbit",
+              "seen",
+              "bombarded",
+              "escape pending",
+              "damaged"
+            ],
+            "ledger": [
+              1304.43333,
+              104.43333,
+              1075.39794,
+              1833.62485
+            ]
+          },
+          {
+            "day": 141,
+            "at": "2200.5.22",
+            "line": 226,
+            "to": 246,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "funded",
+              "space",
+              "sh_pace",
+              "limited rights",
+              "attempt",
+              "pacing",
+              "annual signal",
+              "orbit",
+              "seen",
+              "bombarded",
+              "escape pending",
+              "damaged"
+            ],
+            "ledger": [
+              1408.80219,
+              104.36886,
+              1150.78682,
+              2168.06491
+            ]
+          },
+          {
+            "day": 167,
+            "at": "2200.6.18",
+            "line": 268,
+            "to": 289,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "funded",
+              "space",
+              "sh_pace",
+              "full rights",
+              "attempt",
+              "pacing",
+              "annual signal",
+              "orbit",
+              "seen",
+              "bombarded",
+              "escape pending",
+              "eligible group",
+              "damaged"
+            ],
+            "ledger": [
+              1513.11658,
+              104.31439,
+              1226.16763,
+              2505.70886
+            ]
+          },
+          {
+            "day": 199,
+            "at": "2200.7.20",
+            "line": 311,
+            "to": 327,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "funded",
+              "space",
+              "free",
+              "full rights",
+              "attempt",
+              "escape pending",
+              "eligible group",
+              "damaged"
+            ],
+            "ledger": [
+              1616.38434,
+              103.26776,
+              1301.44475,
+              2849.23119
+            ]
+          },
+          {
+            "day": 234,
+            "at": "2200.8.25",
+            "line": 349,
+            "to": 369,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "funded",
+              "space",
+              "free",
+              "full rights",
+              "attempt",
+              "annual signal",
+              "orbit",
+              "seen",
+              "bombarded",
+              "escape pending",
+              "eligible group",
+              "damaged"
+            ],
+            "ledger": [
+              1719.32869,
+              102.94435,
+              1384.46315,
+              3185.94604
+            ]
+          },
+          {
+            "day": 274,
+            "at": "2200.10.5",
+            "line": 391,
+            "to": 411,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "funded",
+              "space",
+              "free",
+              "full rights",
+              "attempt",
+              "annual signal",
+              "orbit",
+              "seen",
+              "bombarded",
+              "escape pending",
+              "eligible group",
+              "damaged"
+            ],
+            "ledger": [
+              1925.03637,
+              102.82781,
+              1550.46857,
+              3858.55704
+            ]
+          }
+        ],
+        [
+          {
+            "day": 69,
+            "at": "2200.3.10",
+            "line": 13,
+            "to": 26,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "funded",
+              "space",
+              "free",
+              "limited rights",
+              "may call"
+            ],
+            "ledger": [
+              1500,
+              84.89355,
+              1500,
+              1500
+            ]
+          },
+          {
+            "day": 74,
+            "at": "2200.3.15",
+            "line": 59,
+            "to": 72,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "funded",
+              "space",
+              "free",
+              "limited rights",
+              "may call"
+            ],
+            "ledger": [
+              1500,
+              84.89355,
+              1500,
+              1500
+            ]
+          },
+          {
+            "day": 94,
+            "at": "2200.4.5",
+            "line": 102,
+            "to": 122,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "funded",
+              "space",
+              "free",
+              "limited rights",
+              "orbit appeal",
+              "attempt",
+              "annual signal",
+              "orbit",
+              "seen",
+              "bombarded",
+              "escape pending",
+              "damaged"
+            ],
+            "ledger": [
+              1484.84365,
+              84.84365,
+              1337.7717,
+              1813.29845
+            ]
+          },
+          {
+            "day": 117,
+            "at": "2200.4.28",
+            "line": 152,
+            "to": 172,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "funded",
+              "space",
+              "free",
+              "limited rights",
+              "orbit appeal",
+              "attempt",
+              "annual signal",
+              "orbit",
+              "seen",
+              "bombarded",
+              "escape pending",
+              "damaged"
+            ],
+            "ledger": [
+              1284.84365,
+              84.84365,
+              1087.7717,
+              1813.29845
+            ]
+          },
+          {
+            "day": 141,
+            "at": "2200.5.22",
+            "line": 204,
+            "to": 225,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "funded",
+              "space",
+              "free",
+              "full rights",
+              "orbit appeal",
+              "attempt",
+              "annual signal",
+              "orbit",
+              "seen",
+              "bombarded",
+              "escape pending",
+              "eligible group",
+              "damaged"
+            ],
+            "ledger": [
+              1369.64136,
+              84.79771,
+              1175.53088,
+              2127.26352
+            ]
+          },
+          {
+            "day": 167,
+            "at": "2200.6.18",
+            "line": 247,
+            "to": 267,
+            "flags": [
+              "housing",
+              "stable",
+              "neighbor",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "free",
+              "stress",
+              "full rights",
+              "recent species",
+              "species present",
+              "attempt",
+              "annual signal",
+              "orbit",
+              "seen",
+              "bombarded",
+              "escape pending",
+              "eligible group",
+              "damaged"
+            ],
+            "ledger": [
+              1454.39313,
+              84.75177,
+              1263.27754,
+              2442.8051
+            ]
+          },
+          {
+            "day": 199,
+            "at": "2200.7.20",
+            "line": 290,
+            "to": 310,
+            "flags": [
+              "housing",
+              "stable",
+              "neighbor",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "free",
+              "stress",
+              "full rights",
+              "recent species",
+              "species present",
+              "attempt",
+              "annual signal",
+              "orbit",
+              "seen",
+              "bombarded",
+              "escape pending",
+              "eligible group",
+              "damaged"
+            ],
+            "ledger": [
+              1504.30713,
+              49.914,
+              1341.94154,
+              2807.52826
+            ]
+          },
+          {
+            "day": 234,
+            "at": "2200.8.25",
+            "line": 328,
+            "to": 348,
+            "flags": [
+              "housing",
+              "stable",
+              "neighbor",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "free",
+              "stress",
+              "full rights",
+              "recent species",
+              "species present",
+              "attempt",
+              "annual signal",
+              "orbit",
+              "seen",
+              "bombarded",
+              "escape pending",
+              "eligible group",
+              "damaged"
+            ],
+            "ledger": [
+              1554.17413,
+              49.867,
+              1420.59354,
+              3171.34884
+            ]
+          },
+          {
+            "day": 274,
+            "at": "2200.10.5",
+            "line": 370,
+            "to": 390,
+            "flags": [
+              "housing",
+              "stable",
+              "neighbor",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "free",
+              "stress",
+              "full rights",
+              "recent species",
+              "species present",
+              "attempt",
+              "annual signal",
+              "orbit",
+              "seen",
+              "bombarded",
+              "escape pending",
+              "eligible group",
+              "damaged"
+            ],
+            "ledger": [
+              1624.48225,
+              35.384,
+              1570.0285,
+              3901.89416
+            ]
+          }
+        ]
+      ]
+    },
+    "H9": {
+      "rows": [
+        {
+          "day": 86,
+          "at": "2200.3.27",
+          "line": 87,
+          "who": 1,
+          "tag": "SHLAB",
+          "what": "native hit"
+        },
+        {
+          "day": 86,
+          "at": "2200.3.27",
+          "line": 88,
+          "who": 1,
+          "tag": "SHLAB",
+          "what": "crisis orbit"
+        },
+        {
+          "day": 86,
+          "at": "2200.3.27",
+          "line": 89,
+          "who": 1,
+          "tag": "SHLAB",
+          "what": "global no"
+        },
+        {
+          "day": 86,
+          "at": "2200.3.27",
+          "line": 91,
+          "who": 0,
+          "tag": "SIHAI",
+          "what": "SHELTER local"
+        },
+        {
+          "day": 86,
+          "at": "2200.3.27",
+          "line": 92,
+          "who": 0,
+          "tag": "SIHAI",
+          "what": "SHELTER silent"
+        },
+        {
+          "day": 87,
+          "at": "2200.3.28",
+          "line": 93,
+          "who": 2,
+          "tag": "SHLAB",
+          "what": "native hit"
+        },
+        {
+          "day": 87,
+          "at": "2200.3.28",
+          "line": 94,
+          "who": 2,
+          "tag": "SHLAB",
+          "what": "crisis orbit"
+        },
+        {
+          "day": 87,
+          "at": "2200.3.28",
+          "line": 95,
+          "who": 2,
+          "tag": "SHLAB",
+          "what": "global no"
+        },
+        {
+          "day": 87,
+          "at": "2200.3.28",
+          "line": 97,
+          "who": 0,
+          "tag": "SIHAI",
+          "what": "SHELTER local"
+        },
+        {
+          "day": 87,
+          "at": "2200.3.28",
+          "line": 98,
+          "who": 0,
+          "tag": "SIHAI",
+          "what": "SHELTER sent"
+        },
+        {
+          "day": 99,
+          "at": "2200.4.10",
+          "line": 145,
+          "who": 0,
+          "tag": "SIHAI",
+          "what": "SHELTER considering"
+        },
+        {
+          "day": 103,
+          "at": "2200.4.14",
+          "line": 146,
+          "who": 0,
+          "tag": "SIHAI",
+          "what": "SHELTER repeat hit"
+        },
+        {
+          "day": 119,
+          "at": "2200.4.30",
+          "line": 197,
+          "who": 2,
+          "tag": "SHLAB",
+          "what": "native policy"
+        },
+        {
+          "day": 119,
+          "at": "2200.4.30",
+          "line": 198,
+          "who": 2,
+          "tag": "SHLAB",
+          "what": "native open"
+        },
+        {
+          "day": 119,
+          "at": "2200.4.30",
+          "line": 199,
+          "who": 0,
+          "tag": "SIHAI",
+          "what": "SHELTER opened"
+        },
+        {
+          "day": 239,
+          "at": "2200.8.30",
+          "line": 376,
+          "who": 0,
+          "tag": "SIHAI",
+          "what": "SHELTER first pressure"
+        },
+        {
+          "day": 375,
+          "at": "2201.1.16",
+          "line": 445,
+          "who": 0,
+          "tag": "SHLIVE",
+          "what": "H9 player_out ai_in specials_out end"
+        }
+      ],
+      "pairs": [
+        [
+          {
+            "day": 69,
+            "at": "2200.3.10",
+            "line": 33,
+            "to": 46,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "funded",
+              "space",
+              "free",
+              "limited rights",
+              "may call"
+            ],
+            "ledger": [
+              1500,
+              104.49841,
+              1500,
+              1500
+            ]
+          },
+          {
+            "day": 74,
+            "at": "2200.3.15",
+            "line": 73,
+            "to": 86,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "funded",
+              "space",
+              "free",
+              "limited rights",
+              "may call"
+            ],
+            "ledger": [
+              1500,
+              104.49841,
+              1500,
+              1500
+            ]
+          },
+          {
+            "day": 94,
+            "at": "2200.4.5",
+            "line": 125,
+            "to": 144,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "funded",
+              "space",
+              "free",
+              "limited rights",
+              "orbit appeal",
+              "attempt",
+              "annual signal",
+              "orbit",
+              "seen",
+              "bombarded",
+              "damaged"
+            ],
+            "ledger": [
+              1404.43333,
+              104.43333,
+              1325.39794,
+              1833.62485
+            ]
+          },
+          {
+            "day": 117,
+            "at": "2200.4.28",
+            "line": 176,
+            "to": 195,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "funded",
+              "space",
+              "free",
+              "limited rights",
+              "orbit appeal",
+              "attempt",
+              "annual signal",
+              "orbit",
+              "seen",
+              "bombarded",
+              "damaged"
+            ],
+            "ledger": [
+              1304.43333,
+              104.43333,
+              1075.39794,
+              1833.62485
+            ]
+          },
+          {
+            "day": 141,
+            "at": "2200.5.22",
+            "line": 228,
+            "to": 247,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "funded",
+              "space",
+              "free",
+              "limited rights",
+              "attempt",
+              "annual signal",
+              "orbit",
+              "seen",
+              "bombarded",
+              "escape pending",
+              "damaged"
+            ],
+            "ledger": [
+              1408.80219,
+              104.36886,
+              1150.78682,
+              2168.06491
+            ]
+          },
+          {
+            "day": 167,
+            "at": "2200.6.18",
+            "line": 271,
+            "to": 291,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "funded",
+              "space",
+              "free",
+              "full rights",
+              "attempt",
+              "annual signal",
+              "orbit",
+              "seen",
+              "bombarded",
+              "escape pending",
+              "eligible group",
+              "damaged"
+            ],
+            "ledger": [
+              1513.11658,
+              104.31439,
+              1226.16763,
+              2505.70886
+            ]
+          },
+          {
+            "day": 199,
+            "at": "2200.7.20",
+            "line": 314,
+            "to": 332,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "funded",
+              "space",
+              "free",
+              "full rights",
+              "recent species",
+              "species present",
+              "attempt",
+              "escape pending",
+              "eligible group",
+              "damaged"
+            ],
+            "ledger": [
+              1616.38434,
+              103.26776,
+              1301.44475,
+              2849.23119
+            ]
+          },
+          {
+            "day": 234,
+            "at": "2200.8.25",
+            "line": 355,
+            "to": 375,
+            "flags": [
+              "housing",
+              "stable",
+              "neighbor",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "free",
+              "stress",
+              "full rights",
+              "recent species",
+              "species present",
+              "attempt",
+              "annual signal",
+              "orbit",
+              "seen",
+              "bombarded",
+              "escape pending",
+              "eligible group",
+              "damaged"
+            ],
+            "ledger": [
+              1697.35765,
+              80.97331,
+              1383.64988,
+              3207.38196
+            ]
+          },
+          {
+            "day": 274,
+            "at": "2200.10.5",
+            "line": 400,
+            "to": 420,
+            "flags": [
+              "housing",
+              "stable",
+              "neighbor",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "free",
+              "stress",
+              "full rights",
+              "recent species",
+              "species present",
+              "attempt",
+              "annual signal",
+              "orbit",
+              "seen",
+              "bombarded",
+              "escape pending",
+              "eligible group",
+              "damaged"
+            ],
+            "ledger": [
+              1837.82309,
+              59.52243,
+              1547.65912,
+              3942.02448
+            ]
+          },
+          {
+            "day": 334,
+            "at": "2200.12.5",
+            "line": 422,
+            "to": 442,
+            "flags": [
+              "housing",
+              "stable",
+              "neighbor",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "free",
+              "stress",
+              "full rights",
+              "recent species",
+              "species present",
+              "attempt",
+              "annual signal",
+              "orbit",
+              "seen",
+              "bombarded",
+              "escape pending",
+              "eligible group",
+              "damaged"
+            ],
+            "ledger": [
+              1938.69802,
+              41.34809,
+              1711.05797,
+              4713.98308
+            ]
+          }
+        ],
+        [
+          {
+            "day": 69,
+            "at": "2200.3.10",
+            "line": 13,
+            "to": 26,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "funded",
+              "space",
+              "free",
+              "limited rights",
+              "may call"
+            ],
+            "ledger": [
+              1500,
+              84.89355,
+              1500,
+              1500
+            ]
+          },
+          {
+            "day": 74,
+            "at": "2200.3.15",
+            "line": 59,
+            "to": 72,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "funded",
+              "space",
+              "free",
+              "limited rights",
+              "may call"
+            ],
+            "ledger": [
+              1500,
+              84.89355,
+              1500,
+              1500
+            ]
+          },
+          {
+            "day": 94,
+            "at": "2200.4.5",
+            "line": 100,
+            "to": 124,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "ticket",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "funded",
+              "space",
+              "free",
+              "valid",
+              "possible",
+              "limited rights",
+              "declared",
+              "orbit appeal",
+              "attempt",
+              "pacing",
+              "annual signal",
+              "orbit",
+              "seen",
+              "bombarded",
+              "damaged"
+            ],
+            "ledger": [
+              1484.84365,
+              84.84365,
+              1337.7717,
+              1813.29845
+            ]
+          },
+          {
+            "day": 117,
+            "at": "2200.4.28",
+            "line": 148,
+            "to": 175,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "ticket",
+              "citizens",
+              "unlocked",
+              "permitted",
+              "funded",
+              "space",
+              "valid",
+              "possible",
+              "sh_ward_pending",
+              "sh_pace",
+              "sh_inbox",
+              "limited rights",
+              "declared",
+              "orbit appeal",
+              "corroborated",
+              "attempt",
+              "pacing",
+              "annual signal",
+              "orbit",
+              "seen",
+              "bombarded",
+              "damaged"
+            ],
+            "ledger": [
+              1284.84365,
+              84.84365,
+              1087.7717,
+              1813.29845
+            ]
+          },
+          {
+            "day": 141,
+            "at": "2200.5.22",
+            "line": 201,
+            "to": 227,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "ticket",
+              "open",
+              "permitted",
+              "funded",
+              "space",
+              "valid",
+              "sh_ward_lock",
+              "sh_ward_track",
+              "sh_pace",
+              "full rights",
+              "declared",
+              "orbit appeal",
+              "attempt",
+              "pacing",
+              "annual signal",
+              "orbit",
+              "seen",
+              "bombarded",
+              "escape pending",
+              "eligible group",
+              "damaged"
+            ],
+            "ledger": [
+              1369.64136,
+              84.79771,
+              1175.53088,
+              2127.26352
+            ]
+          },
+          {
+            "day": 167,
+            "at": "2200.6.18",
+            "line": 248,
+            "to": 270,
+            "flags": [
+              "housing",
+              "jobs",
+              "stable",
+              "neighbor",
+              "open",
+              "permitted",
+              "funded",
+              "space",
+              "sh_ward_lock",
+              "sh_ward_track",
+              "sh_pace",
+              "full rights",
+              "attempt",
+              "pacing",
+              "annual signal",
+              "orbit",
+              "seen",
+              "bombarded",
+              "escape pending",
+              "eligible group",
+              "damaged"
+            ],
+            "ledger": [
+              1454.39313,
+              84.75177,
+              1263.27754,
+              2442.8051
+            ]
+          },
+          {
+            "day": 199,
+            "at": "2200.7.20",
+            "line": 292,
+            "to": 313,
+            "flags": [
+              "housing",
+              "stable",
+              "neighbor",
+              "open",
+              "permitted",
+              "free",
+              "stress",
+              "sh_ward_lock",
+              "sh_ward_track",
+              "full rights",
+              "recent species",
+              "species present",
+              "attempt",
+              "annual signal",
+              "orbit",
+              "seen",
+              "bombarded",
+              "escape pending",
+              "eligible group",
+              "damaged"
+            ],
+            "ledger": [
+              1537.95343,
+              83.5603,
+              1350.69994,
+              2769.61706
+            ]
+          },
+          {
+            "day": 234,
+            "at": "2200.8.25",
+            "line": 333,
+            "to": 354,
+            "flags": [
+              "housing",
+              "stable",
+              "neighbor",
+              "open",
+              "permitted",
+              "free",
+              "stress",
+              "sh_ward_lock",
+              "sh_ward_track",
+              "full rights",
+              "recent species",
+              "species present",
+              "attempt",
+              "annual signal",
+              "orbit",
+              "seen",
+              "bombarded",
+              "escape pending",
+              "eligible group",
+              "damaged"
+            ],
+            "ledger": [
+              1598.69343,
+              60.74,
+              1432.24494,
+              3132.33634
+            ]
+          },
+          {
+            "day": 274,
+            "at": "2200.10.5",
+            "line": 377,
+            "to": 399,
+            "flags": [
+              "housing",
+              "stable",
+              "neighbor",
+              "open",
+              "permitted",
+              "free",
+              "stress",
+              "sh_ward_lock",
+              "sh_ward_track",
+              "sh_ward_first",
+              "full rights",
+              "recent species",
+              "species present",
+              "attempt",
+              "annual signal",
+              "orbit",
+              "seen",
+              "bombarded",
+              "escape pending",
+              "eligible group",
+              "damaged"
+            ],
+            "ledger": [
+              1703.04243,
+              43.656,
+              1590.80144,
+              3862.66784
+            ]
+          }
+        ]
+      ]
+    }
+  },
+  "prefixes": [
+    {
+      "n1": "H2",
+      "n2": "H3",
+      "same": 85,
+      "left": {
+        "day": 86,
+        "at": "2200.3.27",
+        "line": 89,
+        "who": 1,
+        "tag": "SHLAB",
+        "what": "global no"
+      },
+      "right": {
+        "day": 86,
+        "at": "2200.3.27",
+        "line": 89,
+        "who": 1,
+        "tag": "SHLAB",
+        "what": "global yes"
+      }
+    },
+    {
+      "n1": "H2",
+      "n2": "H4",
+      "same": 158,
+      "left": {
+        "day": 117,
+        "at": "2200.4.28",
+        "line": 162,
+        "who": 2,
+        "tag": "SHLAB",
+        "what": "annual signal"
+      },
+      "right": {
+        "day": 117,
+        "at": "2200.4.28",
+        "line": 162,
+        "who": 2,
+        "tag": "SHLAB",
+        "what": "eligible group"
+      }
+    },
+    {
+      "n1": "H5",
+      "n2": "H6",
+      "same": 20,
+      "left": {
+        "day": 69,
+        "at": "2200.3.10",
+        "line": 24,
+        "who": 2,
+        "tag": "SHLAB",
+        "what": "full rights"
+      },
+      "right": {
+        "day": 69,
+        "at": "2200.3.10",
+        "line": 24,
+        "who": 2,
+        "tag": "SHLAB",
+        "what": "limited rights"
+      }
+    },
+    {
+      "n1": "H6",
+      "n2": "H7",
+      "same": 141,
+      "left": {
+        "day": 99,
+        "at": "2200.4.10",
+        "line": 145,
+        "who": 0,
+        "tag": "SIHAI",
+        "what": "SHELTER considering"
+      },
+      "right": {
+        "day": 94,
+        "at": "2200.4.5",
+        "line": 145,
+        "who": 0,
+        "tag": "SHLAB",
+        "what": "withdrawal order"
+      }
+    },
+    {
+      "n1": "H8",
+      "n2": "H9",
+      "same": 85,
+      "left": {
+        "day": 86,
+        "at": "2200.3.27",
+        "line": 89,
+        "who": 1,
+        "tag": "SHLAB",
+        "what": "global yes"
+      },
+      "right": {
+        "day": 86,
+        "at": "2200.3.27",
+        "line": 89,
+        "who": 1,
+        "tag": "SHLAB",
+        "what": "global no"
+      }
+    },
+    {
+      "n1": "H6",
+      "n2": "H9",
+      "same": 196,
+      "left": {
+        "day": 141,
+        "at": "2200.5.22",
+        "line": 200,
+        "who": 2,
+        "tag": "SHLAB",
+        "what": "ledger 1369.64136 84.79771 1175.53088 2127.26352"
+      },
+      "right": {
+        "day": 129,
+        "at": "2200.5.10",
+        "line": 200,
+        "who": 0,
+        "tag": "SHLAB",
+        "what": "late global"
+      }
+    }
+  ]
+}

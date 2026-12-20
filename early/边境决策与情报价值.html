@@ -1,0 +1,110 @@
+<!doctype html><html lang="zh-Hans"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>关口之外 · 有限情报下的决策</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f3ec;color:#1b332f;font:16px/1.68 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft Yahei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1140px;margin:auto;padding:36px 28px}header,.line,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{border-top:3px solid #163f38;padding:19px 0 10px}h1,h2,h3,p{margin:0}h1{font-size:clamp(29px,4vw,42px);line-height:1.42;font-weight:630;letter-spacing:.6px}h2{font-size:18px}h3{font-size:15px}p+p{margin-top:9px}.sub,.hint,small,footer,.key{color:#53665f;font-size:13px}.sub{letter-spacing:2px;color:#346059;font-weight:600}.key{font-size:14px}.intro{max-width:850px;color:#314a45;margin-bottom:16px}nav{justify-content:flex-start;gap:8px;margin-bottom:14px}button{font:inherit;cursor:pointer;background:#fffdf9;color:#19443d;font-size:14px;border:1px solid #b6c8bf;padding:7px 13px;border-radius:7px}button:hover{background:#e1f0e8}button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #ecae64;outline-offset:3px}
+.grid{display:grid;grid-template-columns:minmax(285px, .86fr) minmax(0,1.55fr);gap:16px}.card{background:#fffefa;border:1px solid #d8ded5;padding:21px;border-radius:13px}.in label{display:block;font-size:14px;margin-top:12px}output{float:right;color:#0e7163;font-weight:620}input{accent-color:#127c68;vertical-align:middle}input[type=range]{width:100%;display:block;margin:6px 0 0;height:16px}hr{border:0;border-bottom:1px solid #dfe4dc;margin:19px 0}
+.rec{background:#123f39;color:#f9faf5;border-radius:12px;padding:19px 22px;margin:0 0 14px}.rec h2{font-size:26px;font-weight:600;color:#b3efcc;margin:2px 0 6px}.rec p{font-size:14px}.rec .sub{color:#b1cfbf}.legend{display:flex;gap:15px;flex-wrap:wrap;font-size:12px;margin:9px 0 4px;color:#405b55}.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px}.own{background:#718bb0}.press{background:#cc7949}.agree{background:#278973}.bar{display:flex;overflow:hidden;height:11px;border-radius:5px;margin:6px 0 2px}.bar div{min-width:0}.row{padding:10px 0 8px;border-bottom:1px solid #e0e6df}.row .line{font-size:14px}.muted{color:#72827c}.pos{color:#097260}.neg{color:#a1432d}.branches{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.branches div{background:#edf3ed;padding:11px 13px;border-radius:8px}.branches strong{font-size:17px;display:block}.branches small{display:block}.notice{color:#6c522b;background:#f8f1dd;padding:10px 13px;border-radius:7px;font-size:14px;margin-top:12px}details{margin-top:14px}summary{cursor:pointer;font-weight:600}details p{font-size:14px;margin-top:10px}footer{margin-top:14px}#gut{padding-top:9px}.tiny{font-size:12px}.choices{margin-top:15px}#metric{color:#0b7160;font-size:15px}.frame{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+@media(max-width:770px){main{padding:16px 13px}.grid{grid-template-columns:1fr}.card,.rec{padding:16px}.branches div{padding:10px}.legend{gap:9px}button{font-size:13px;padding:7px 8px}header .key{display:none}}
+</style></head><body><main>
+<header><div><div class="sub">四海　/　机制实验 03</div><h1>邻国还有别的出口吗？</h1></div><span class="key">单次决策　·　仅使用本方判断</span></header>
+<p class="intro">你和邻国共用一处关口。双方可以实时通话，但你还没探清它背后的航道。本期只能优先做一件事。切换情报和条件，观察何时值得先派一艘科研船。</p>
+<nav><span class="key">对照情境</span><button id="s0">情报不足</button><button id="s1">很可能只有一条路</button><button id="s2">同样受困，承诺难信</button><button id="s3">支路可能畅通</button><button id="s4">没有时间侦察</button></nav>
+<div class="grid"><div class="card in">
+<h2>你掌握的局面</h2>
+<label>估计邻国只有这条路的概率 <output id="qo"></output><input id="q" type="range" min="0" max="100" step="5"></label>
+<p class="hint">50% 表示两种解释等可能。你的资源紧张程度不直接改变对邻国的判断。</p>
+<label>预计对方认可互通安排的程度 <output id="trusto"></output><input id="trust" type="range" min="-2" max="2" step=".25"></label>
+<p class="hint">由你判断对方眼中的协议价值。数值为相对未遭驻防时争控的优势，可正可负。</p>
+<hr><h2>本国的利益与约束</h2>
+<label>投资内政的价值 <output id="homeo"></output><input id="home" type="range" min="0" max="9" step=".25"></label>
+<label>关口遭到争夺的损失 <output id="losso"></output><input id="loss" type="range" min="0" max="12" step=".5"></label>
+<label>互通获接受后的额外净收益 <output id="bonuso"></output><input id="bonus" type="range" min="-3" max="6" step=".25"></label>
+<label><input type="checkbox" id="deal"> 本次可提出互通安排</label>
+<hr><h2>勘察的代价</h2>
+<label>勘察报告的可靠性 <output id="accuracyo"></output><input id="accuracy" type="range" min="50" max="100" step="5"></label>
+<label>科研船占用与等待成本 <output id="costo"></output><input id="cost" type="range" min="0" max="2" step=".05"></label>
+<label><input type="checkbox" id="window"> 来得及等报告再决定</label>
+<p class="hint">所有得分都是本国对未来后果的主观估值。默认参数是演示假设，可随时选择上方情境重置。</p></div>
+<div>
+<div class="rec" aria-live="polite"><div class="sub">本期建议</div><h2 id="choice"></h2><p id="why"></p></div>
+<div class="card">
+<div class="line"><h2>我这样做，对方会怎样回应？</h2></div>
+<div class="legend"><span><i class="own"></i>发展自身</span><span><i class="press"></i>争控关口</span><span><i class="agree"></i>接受互通</span></div>
+<div id="results"></div>
+<p class="hint" id="gut">色条是本方估计的回应概率。右侧是本方的期望得分，只能在同一情境内比较。</p>
+</div>
+<div class="card choices"><div class="line"><h2>多一条消息值多少？</h2><span id="metric"></span></div><p class="hint">下面两种报告互斥，实际勘察最多拿到一份。没有机会做第二次勘察。</p><div id="forks" class="branches"></div><p id="value" class="notice"></p></div>
+</div></div>
+<details class="card"><summary>展开计算方法与局限</summary>
+<p>这是一个单期的假想场景。科研船能探明支路、互通可替代控制关口、附近驻防有威慑作用，均为模型假设。未接入《群星》的地图、舰队、外交或经济系统。所有参数由演示者设定，未经游戏数据拟合。</p>
+<p>本国只保留一个概率 q，表示邻国只有这条路的可能性。只考虑对方可能怎样回应，不再递归模拟对方的内部模型。假定对方知道本方所选方案，并且知道自己的出口。假定勘察本身不会改变对方行为。</p>
+<p>你估计对方在仅有这条路时对通道估值为 6，有其他出口时为 2。对方发展自身的分数为 2，争控为通道估值减 1，若你驻防再减 3。提出互通安排时才有接受选项，得分为通道估值减 1 再加对方眼中的协议优势。各选项分数取自然指数后归一化为概率，在两种地理条件下分别算一次，再按 q 加权。这个响应假设不含固定的友敌身份。</p>
+<p>本国投资内政的基础分可调。前置驻防和提议互通的基础分为 1.60 和 1.25。减去争控概率乘争控损失，驻防时只承受该项损失的 18%。再加上达成互通的概率乘额外净收益。把制度禁止的选项去掉后，先找出此刻最好的选择。</p>
+<p>设勘察可靠性为 r。两种真实路况下各自判断正确的概率均为 r。报告没有别路的概率为 w = qr + (1−q)(1−r)。收到该报告后，只有一条路的概率更新为 qr / w。另一份报告对应 q(1−r) / (1−w)。不可能收到的分支不计入决策。</p>
+<p>分别依据两种报告重新选一次最优行动，再按报告概率加权。减去现在直接行动的最高得分，得到信息价值。只有在收益超过勘察成本且时间允许时，才优先勘察。平分时优先保留较早列出的立即行动。所有分数使用未舍入值计算。</p>
+<p>模型没有学习真实对手，也没有模拟双方的连续反馈、政策演化、长期资源约束或全局操作速度。它只演示如何用一个不确定因素做主动决策。实际外交与舰队调动可能并行，这里假定它们竞争同一次战略投入。</p>
+</details>
+<footer><span>四海　·　有限情报的价值</span><span>离线运行　不读取游戏或存档　不保存设置</span></footer></main><script>
+const options=['投资内政','前置驻防','提议互通'];
+function face(c,a,blocked){
+  const v=blocked?6:2;
+  const raw=[2,v-1-(a===1?3:0),a===2?v-1+c.trust:-Infinity];
+  const den=raw.reduce((n,x)=>n+Math.exp(x),0),p=raw.map(x=>Math.exp(x)/den);
+  const base=[c.home,1.6,1.25][a];
+  const w=base-p[1]*c.loss*(a===1 ? 0.18 : 1)+p[2]*c.bonus;
+  return {p,w};
+}
+function table(c,x){
+  return options.map((name,i)=>{
+   const lo=face(c,i,false),hi=face(c,i,true);
+   const mix=(a,b)=>a*(1-x)+b*x;
+   const score=mix(lo.w,hi.w);
+   return {name,i,score,p:lo.p.map((v,k)=>mix(v,hi.p[k])),ok:i!==2||c.deal};
+  })
+}
+function best(rows){return rows.filter(r=>r.ok).reduce((a,b)=>a.score>=b.score?a:b)}
+function signal(x,acc){
+ const w=x*acc+(1-x)*(1-acc);
+ return {w,yes:w?x*acc/w:x,no:w<1?x*(1-acc)/(1-w):x}
+}
+function decide(c){
+ const x=c.q,rows=table(c,x),current=best(rows),{w,yes,no}=signal(x,c.accuracy);
+ const y=best(table(c,yes)),n=best(table(c,no));
+ const gain=w*y.score+(1-w)*n.score-current.score;
+ const scout=c.window&&gain>c.cost+1e-10;
+ return {rows,current,w,yes,no,y,n,gain,scout,choice:scout?'先勘察支路':current.name};
+}
+const $=id=>document.getElementById(id),perc=x=>(x*100).toFixed(1)+'%',f=x=>x.toFixed(2);
+const standard={q:50,home:5.5,loss:6,trust:1.5,bonus:2.5,accuracy:85,cost:0.2,window:true,deal:true};
+function refresh(){
+ const c={};for(const [k,v] of Object.entries(standard)){
+ if(typeof v==='boolean'){c[k]=$(k).checked;continue}
+ c[k]=+$(k).value;
+ if(k==='q'||k==='accuracy'){ $(k+'o').textContent=c[k]+'%';c[k]/=100 }
+ else $(k+'o').textContent=f(c[k])
+ }
+ const r=decide(c),info=Math.max(0,r.gain),adv=info-c.cost;
+ $('choice').textContent=r.choice;
+ $('why').textContent=r.scout?'若现在就要决定，本会选择'+r.current.name+'。两种勘察报告会改变选择，扣除成本后，提前勘察还能增加 '+f(adv)+' 分。':!c.window?'当前时限内无法等到新情报。比较现有方案后，选择得分最高的一项。':info<1e-9?'新报告不足以改善行动。即使勘察免费，此时也没有必要延后决定。':'勘察可改善判断，但收益没有超过代价。用手头的信息直接选。';
+ $('results').innerHTML=r.rows.map(row=>{
+ let bar=row.p.map((v,i)=>'<div class="'+['own','press','agree'][i]+'" style="width:'+v*100+'%"></div>').join('');
+ return '<div class="row">'+(row.ok?'<div class="line"><strong>'+row.name+'</strong><b class="'+(row.score<0?'neg':'pos')+'">'+f(row.score)+' 分</b></div><div class="bar">'+bar+'</div><div class="tiny">发展 '+perc(row.p[0])+'　争控 '+perc(row.p[1])+(row.i===2?'　接受 '+perc(row.p[2]):'')+'</div>':'<div class="line muted">'+row.name+'<span>当前不可用</span></div>')+'</div>'
+ }).join('');
+ const branch=(caption,weight,q,a)=>'<div><small>'+caption+' · '+perc(weight)+'</small>'+(weight>1e-10?'<strong>'+a.name+'</strong><small>仅此一路的概率 '+perc(q)+'<br>本方得分 '+f(a.score)+'</small>':'<strong>无此分支</strong>')+'</div>';
+ $('forks').innerHTML=branch('支路不通',r.w,r.yes,r.y)+branch('支路畅通',1-r.w,r.no,r.n);
+ $('metric').textContent='信息价值 '+f(info)+' 分';
+ $('value').textContent='立刻行动 '+f(r.current.score)+' 分。看完报告再选，平均 '+f(r.current.score+info)+' 分，扣除成本 '+f(c.cost)+' 分后为 '+f(r.current.score+adv)+' 分。'+(!c.window?'当前已来不及等报告。':'');
+ return r
+}
+function scenario(k){
+ const c={...standard,...[{}, {q:85}, {q:85,trust:0}, {q:15}, {window:false}][k]};
+ for(const [key,v] of Object.entries(c))$(key)[typeof v==='boolean'?'checked':'value']=v;
+ return refresh()
+}
+for(let k=0;k<5;k++)$('s'+k).onclick=()=>scenario(k);
+for(let key of Object.keys(standard))$(key).oninput=refresh;
+scenario(0);
+</script></body></html>

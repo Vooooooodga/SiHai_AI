@@ -1,0 +1,20 @@
+[00:21:37][game_application.cpp:264]: Game Version: Corona Borealis v4.6.2
+[00:22:26][gamestate.cpp:7017]: Generating Galaxy! Random seed for the launch option: random=112457036
+[00:22:26][galaxy_generator.cpp:4569]: Generating World! Specified Seed: 303380577
+[00:22:34][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/loop.txt line: 16. SHLAB trial J
+[00:22:34][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/loop.txt line: 17. SHLAB level2
+[00:22:34][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/loop.txt line: 18. SHLAB DLC Distant Stars
+[00:22:34][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/loop.txt line: 19. SHLAB DLC Apocalypse
+[00:22:34][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/loop.txt line: 66. SHLAB J pair
+[00:22:40][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/loop.txt line: 77. SHLAB J eligible
+[00:22:53][effect_impl.cpp:22746]: [2200.8.11] Log effect, file: events/nanites.txt line: 32. SHLAB NANO anonymous first
+[00:22:54][effect_impl.cpp:22746]: [2200.8.12] Log effect, file: events/nanites.txt line: 47. SHLAB NANO contact alone quiet
+[00:22:54][effect_impl.cpp:22746]: [2200.8.12] Log effect, file: events/sihai_attack.txt line: 27. SIHAI DIRECT CRISIS
+[00:22:54][effect_impl.cpp:22746]: [2200.8.13] Log effect, file: events/nanites.txt line: 60. SHLAB NANO pre-loss alert
+[00:22:54][effect_impl.cpp:22746]: [2200.8.13] Log effect, file: events/sihai_external.txt line: 60. SIHAI CRISIS LOSS
+[00:22:54][effect_impl.cpp:22746]: [2200.8.14] Log effect, file: events/nanites.txt line: 73. SHLAB NANO loss classified
+[00:22:55][effect_impl.cpp:22746]: [2200.9.1] Log effect, common/scripted_effects/sihai.txt:63 @ scripted effect sh_approach at file: events/sihai.txt line: 174. SIHAI ASK 不明帝国 -> 不明帝国
+[00:23:06][effect_impl.cpp:22746]: [2200.9.4] Log effect, file:  line: 1. SHLIVE J asking_without_break
+[00:23:07][effect_impl.cpp:22746]: [2200.9.4] Log effect, file:  line: 1. SHLIVE J old_exists
+[00:23:24][effect_impl.cpp:22746]: [2200.10.1] Log effect, common/scripted_effects/sihai.txt:93 @ scripted effect sh_accept at file: events/sihai.txt line: 68. SIHAI SPARE
+[00:23:24][effect_impl.cpp:22746]: [2200.10.1] Log effect, file: events/sihai.txt line: 207. SIHAI RECOVERED 不明帝国

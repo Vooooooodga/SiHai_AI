@@ -1,0 +1,113 @@
+namespace = sihaiwater
+# Station on-actions run before creation. Recheck on the actual planet next day.
+# Rift construction and ownership changes are not credited.
+ship_event = {
+    id = sihaiwater.40
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { exists = owner exists = from from = { is_scope_type = planet }
+        owner = { sh_project_open = yes has_country_flag = sh_scout has_country_flag = sh_orbital_window } }
+    immediate = {
+        from = { planet_event = { id = sihaiwater.42 days = 1 scopes = { from = root.owner } } }
+    }
+}
+planet_event = {
+    id = sihaiwater.42
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { exists = from has_mining_station = yes exists = orbital_station
+        orbital_station = { is_owned_by = from is_controlled_by = from }
+        from = { sh_project_open = yes has_country_flag = sh_scout has_country_flag = sh_orbital_window } }
+    immediate = {
+        from = { sh_start_project = { CASE = sh_site_test } }
+        log = "SIHAI PROJECT MINING VERIFIED"
+    }
+}
+
+ship_event = {
+    id = sihaiwater.41
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { exists = owner exists = from from = { is_scope_type = planet }
+        owner = { sh_project_open = yes has_country_flag = sh_scout has_country_flag = sh_orbital_window } }
+    immediate = {
+        from = { planet_event = { id = sihaiwater.43 days = 1 scopes = { from = root.owner } } }
+    }
+}
+planet_event = {
+    id = sihaiwater.43
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { exists = from has_research_station = yes exists = orbital_station
+        orbital_station = { is_owned_by = from is_controlled_by = from }
+        from = { sh_project_open = yes has_country_flag = sh_scout has_country_flag = sh_orbital_window } }
+    immediate = {
+        from = { sh_start_project = { CASE = sh_site_test } }
+        log = "SIHAI PROJECT RESEARCH VERIFIED"
+    }
+}
+
+country_event = {
+    id = sihaiwater.44
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_project_pending = yes }
+    immediate = {
+        if = { limit = { sh_project_solvent = yes } set_timed_country_flag = { flag = sh_green days = 75 } }
+        else_if = { limit = { sh_project_stress = yes } set_timed_country_flag = { flag = sh_red days = 75 } }
+        country_event = { id = sihaiwater.45 days = 60 }
+    }
+}
+
+country_event = {
+    id = sihaiwater.45
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_project_pending = yes }
+    immediate = {
+        if = {
+            limit = { has_country_flag = sh_green sh_project_solvent = yes }
+            if = {
+                limit = { has_country_flag = sh_site_test }
+                sh_fit_step = { FIT = sh_frontier_fit AGAIN = sh_frontier_again POOR = sh_frontier_poor }
+                log = "SIHAI PROJECT ORBITAL STABLE"
+            }
+            else = {
+                sh_fit_step = { FIT = sh_home_fit AGAIN = sh_home_again POOR = sh_home_poor }
+                log = "SIHAI PROJECT DOMESTIC STABLE"
+            }
+        }
+        else_if = {
+            limit = { is_difficulty > 2 has_country_flag = sh_red sh_project_stress = yes }
+            if = {
+                limit = { has_country_flag = sh_site_test }
+                sh_cost_step = { FIT = sh_frontier_fit AGAIN = sh_frontier_again POOR = sh_frontier_poor }
+                log = "SIHAI PROJECT ORBITAL STRAIN"
+            }
+            else = {
+                sh_cost_step = { FIT = sh_home_fit AGAIN = sh_home_again POOR = sh_home_poor }
+                log = "SIHAI PROJECT DOMESTIC STRAIN"
+            }
+        }
+        else = { log = "SIHAI PROJECT INCONCLUSIVE" }
+        sh_drop_project = yes
+    }
+}
+
+carrier_event = {
+    id = sihaiwater.46
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { exists = owner owner = { sh_active = yes }
+        OR = { has_carrier_flag = sh_site_busy has_carrier_flag = sh_booking@owner } }
+    immediate = { sh_order_close = { CHECK = sh_kind_building NAME = BUILDING } }
+}
+
+carrier_event = {
+    id = sihaiwater.47
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { exists = owner owner = { sh_active = yes }
+        OR = { has_carrier_flag = sh_site_busy has_carrier_flag = sh_booking@owner } }
+    immediate = { sh_order_close = { CHECK = sh_kind_district NAME = DISTRICT } }
+}

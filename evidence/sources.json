@@ -1,0 +1,18 @@
+{
+  "scope": "script subset, no engine or combat replay",
+  "cautionCases": 224,
+  "durations": {
+    "sh_alert_unknown": 45,
+    "sh_fire_crisis": 120,
+    "sh_fire_raid": 60,
+    "sh_hazard_contact": 60,
+    "sh_knowledge": 375,
+    "sh_had_gift": 405,
+    "sh_supply_shift": 360,
+    "sh_border_risk": 375,
+    "sh_hit_unknown": 90,
+    "sh_hit_crisis": 360,
+    "sh_hit_raid": 180,
+    "sh_hazard": 180
+  }
+}

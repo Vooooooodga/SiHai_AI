@@ -1,0 +1,9 @@
+[03:53:23][game_application.cpp:264]: Game Version: Corona Borealis v4.6.2
+[03:54:14][gamestate.cpp:7017]: Generating Galaxy! Random seed for the launch option: random=2082777960
+[03:54:15][galaxy_generator.cpp:4569]: Generating World! Specified Seed: 1250369703
+[03:54:35][effect_impl.cpp:22746]: [2200.1.1] Log effect, file:  line: 1. SHLIVE E3 level4
+[03:55:57][effect_impl.cpp:22746]: [2201.4.1] Log effect, file:  line: 1. SHLIVE E3 readout
+[03:55:59][effect_impl.cpp:22746]: [2201.4.1] Log effect, file:  line: 1. SHLIVE E3 home
+[03:56:06][effect_impl.cpp:22746]: [2201.4.1] Log effect, file:  line: 1. SHLIVE E3 player_out ai_in specials_out
+[03:56:07][effect_impl.cpp:22746]: [2201.4.1] Log effect, file:  line: 1. SHLIVE E3 hold
+[04:01:14][effect_impl.cpp:22746]: [2201.4.1] Log effect, file:  line: 1. SHLIVE E3 end

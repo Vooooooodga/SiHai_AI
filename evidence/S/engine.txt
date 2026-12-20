@@ -1,0 +1,5 @@
+[01:09:30][eventmanager.cpp:303]: >=== NAMESPACE > 'shlab' is set to #6400000
+[01:09:31][eventmanager.cpp:303]: >=== NAMESPACE > 'sihaiwater' is set to #10400000
+Workshop missing-file messages (IDs omitted) = 26
+Other nonempty lines = 1
+[01:11:22][script_lists.h:778]: Empty every_country effect at  file:  line: 1, no effects are executed

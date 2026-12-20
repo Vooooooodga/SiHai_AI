@@ -1,0 +1,5 @@
+[03:39:16][eventmanager.cpp:303]: >=== NAMESPACE > 'shlab' is set to #1100000
+[03:39:17][eventmanager.cpp:303]: >=== NAMESPACE > 'sihaiwater' is set to #10400000
+Workshop missing-file messages (IDs omitted) = 26
+Other nonempty lines = 1
+[03:44:18][effect.cpp:250]: Empty if/else_if with no dependent else_ifs or elses at  file:  line: 1, no effects are executed

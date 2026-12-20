@@ -1,0 +1,403 @@
+{
+  "scope": "Parsed decision subset with proxy engine inputs. Annual choices assume no overriding priority.",
+  "matrix": [
+    [
+      "calm",
+      "calm",
+      "relief"
+    ],
+    [
+      "calm",
+      "strain",
+      "none"
+    ],
+    [
+      "calm",
+      "drain",
+      "none"
+    ],
+    [
+      "calm",
+      "inconclusive",
+      "none"
+    ],
+    [
+      "calm",
+      "low",
+      "none"
+    ],
+    [
+      "calm",
+      "flat",
+      "relief"
+    ],
+    [
+      "calm",
+      "seam",
+      "none"
+    ],
+    [
+      "strain",
+      "calm",
+      "none"
+    ],
+    [
+      "strain",
+      "strain",
+      "strain"
+    ],
+    [
+      "strain",
+      "drain",
+      "strain"
+    ],
+    [
+      "strain",
+      "inconclusive",
+      "none"
+    ],
+    [
+      "strain",
+      "low",
+      "none"
+    ],
+    [
+      "strain",
+      "flat",
+      "none"
+    ],
+    [
+      "strain",
+      "seam",
+      "none"
+    ],
+    [
+      "drain",
+      "calm",
+      "none"
+    ],
+    [
+      "drain",
+      "strain",
+      "strain"
+    ],
+    [
+      "drain",
+      "drain",
+      "strain"
+    ],
+    [
+      "drain",
+      "inconclusive",
+      "none"
+    ],
+    [
+      "drain",
+      "low",
+      "none"
+    ],
+    [
+      "drain",
+      "flat",
+      "none"
+    ],
+    [
+      "drain",
+      "seam",
+      "none"
+    ],
+    [
+      "inconclusive",
+      "calm",
+      "none"
+    ],
+    [
+      "inconclusive",
+      "strain",
+      "none"
+    ],
+    [
+      "inconclusive",
+      "drain",
+      "none"
+    ],
+    [
+      "inconclusive",
+      "inconclusive",
+      "none"
+    ],
+    [
+      "inconclusive",
+      "low",
+      "none"
+    ],
+    [
+      "inconclusive",
+      "flat",
+      "none"
+    ],
+    [
+      "inconclusive",
+      "seam",
+      "none"
+    ],
+    [
+      "low",
+      "calm",
+      "none"
+    ],
+    [
+      "low",
+      "strain",
+      "none"
+    ],
+    [
+      "low",
+      "drain",
+      "none"
+    ],
+    [
+      "low",
+      "inconclusive",
+      "none"
+    ],
+    [
+      "low",
+      "low",
+      "none"
+    ],
+    [
+      "low",
+      "flat",
+      "none"
+    ],
+    [
+      "low",
+      "seam",
+      "none"
+    ],
+    [
+      "flat",
+      "calm",
+      "relief"
+    ],
+    [
+      "flat",
+      "strain",
+      "none"
+    ],
+    [
+      "flat",
+      "drain",
+      "none"
+    ],
+    [
+      "flat",
+      "inconclusive",
+      "none"
+    ],
+    [
+      "flat",
+      "low",
+      "none"
+    ],
+    [
+      "flat",
+      "flat",
+      "relief"
+    ],
+    [
+      "flat",
+      "seam",
+      "none"
+    ],
+    [
+      "seam",
+      "calm",
+      "none"
+    ],
+    [
+      "seam",
+      "strain",
+      "none"
+    ],
+    [
+      "seam",
+      "drain",
+      "none"
+    ],
+    [
+      "seam",
+      "inconclusive",
+      "none"
+    ],
+    [
+      "seam",
+      "low",
+      "none"
+    ],
+    [
+      "seam",
+      "flat",
+      "none"
+    ],
+    [
+      "seam",
+      "seam",
+      "none"
+    ]
+  ],
+  "interruptions": 1029,
+  "annual": [
+    {
+      "year": 2220,
+      "treaties": false,
+      "base": {
+        "scout": 0.45977011494252873,
+        "home": 0.264367816091954,
+        "bridge": 0,
+        "guard": 0.13793103448275862,
+        "hold": 0.13793103448275862
+      },
+      "strain": {
+        "scout": 0.431266846361186,
+        "home": 0.30997304582210244,
+        "bridge": 0,
+        "guard": 0.1293800539083558,
+        "hold": 0.1293800539083558
+      },
+      "relief": {
+        "scout": 0.45977011494252873,
+        "home": 0.264367816091954,
+        "bridge": 0,
+        "guard": 0.13793103448275862,
+        "hold": 0.13793103448275862
+      }
+    },
+    {
+      "year": 2220,
+      "treaties": true,
+      "base": {
+        "scout": 0.37105751391465674,
+        "home": 0.21335807050092762,
+        "bridge": 0.19294990723562153,
+        "guard": 0.11131725417439703,
+        "hold": 0.11131725417439703
+      },
+      "strain": {
+        "scout": 0.3622204111201666,
+        "home": 0.2603459204926198,
+        "bridge": 0.16010142171511366,
+        "guard": 0.10866612333605,
+        "hold": 0.10866612333605
+      },
+      "relief": {
+        "scout": 0.35727045373347627,
+        "home": 0.20543051089674882,
+        "bridge": 0.2229367631296892,
+        "guard": 0.10718113612004287,
+        "hold": 0.10718113612004287
+      }
+    },
+    {
+      "year": 2315,
+      "treaties": false,
+      "base": {
+        "scout": 0.29850746268656714,
+        "home": 0.3432835820895522,
+        "bridge": 0,
+        "guard": 0.1791044776119403,
+        "hold": 0.1791044776119403
+      },
+      "strain": {
+        "scout": 0.27491408934707906,
+        "home": 0.3951890034364261,
+        "bridge": 0,
+        "guard": 0.16494845360824742,
+        "hold": 0.16494845360824742
+      },
+      "relief": {
+        "scout": 0.29850746268656714,
+        "home": 0.3432835820895522,
+        "bridge": 0,
+        "guard": 0.1791044776119403,
+        "hold": 0.1791044776119403
+      }
+    },
+    {
+      "year": 2315,
+      "treaties": true,
+      "base": {
+        "scout": 0.19149751053236305,
+        "home": 0.2202221371122175,
+        "bridge": 0.3584833397165837,
+        "guard": 0.11489850631941784,
+        "hold": 0.11489850631941784
+      },
+      "strain": {
+        "scout": 0.19125212767992045,
+        "home": 0.2749249335398856,
+        "bridge": 0.3043203855642894,
+        "guard": 0.11475127660795226,
+        "hold": 0.11475127660795226
+      },
+      "relief": {
+        "scout": 0.1786862983346437,
+        "home": 0.20548924308484023,
+        "bridge": 0.40140090057894356,
+        "guard": 0.10721177900078623,
+        "hold": 0.10721177900078623
+      }
+    },
+    {
+      "year": 2420,
+      "treaties": false,
+      "base": {
+        "scout": 0.16774193548387098,
+        "home": 0.44516129032258067,
+        "bridge": 0,
+        "guard": 0.23225806451612904,
+        "hold": 0.15483870967741936
+      },
+      "strain": {
+        "scout": 0.1509433962264151,
+        "home": 0.5007256894049347,
+        "bridge": 0,
+        "guard": 0.20899854862119013,
+        "hold": 0.13933236574746008
+      },
+      "relief": {
+        "scout": 0.16774193548387098,
+        "home": 0.44516129032258067,
+        "bridge": 0,
+        "guard": 0.23225806451612904,
+        "hold": 0.15483870967741936
+      }
+    },
+    {
+      "year": 2420,
+      "treaties": true,
+      "base": {
+        "scout": 0.13224821973550355,
+        "home": 0.35096642929806715,
+        "bridge": 0.2115971515768057,
+        "guard": 0.18311291963377416,
+        "hold": 0.12207527975584945
+      },
+      "strain": {
+        "scout": 0.12523481527864747,
+        "home": 0.4154424160685901,
+        "bridge": 0.17031934877896057,
+        "guard": 0.17340205192428113,
+        "hold": 0.11560136794952074
+      },
+      "relief": {
+        "scout": 0.12687878196369315,
+        "home": 0.33671676751903185,
+        "bridge": 0.2436072613702909,
+        "guard": 0.17567831348819052,
+        "hold": 0.11711887565879368
+      }
+    }
+  ]
+}

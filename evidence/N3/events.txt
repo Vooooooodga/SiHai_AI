@@ -1,0 +1,556 @@
+[08:18:04][game_application.cpp:264]: Game Version: Corona Borealis v4.6.2
+[08:19:00][gamestate.cpp:7017]: Generating Galaxy! Random seed for the launch option: random=1212325994
+[08:19:00][galaxy_generator.cpp:4569]: Generating World! Specified Seed: 1411448905
+[08:19:17][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/assign.txt line: 15. SHLAB N Apocalypse
+[08:19:17][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/assign.txt line: 16. SHLAB N Nemesis
+[08:19:17][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/assign.txt line: 17. SHLAB N level4
+[08:19:17][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/assign.txt line: 18. SHLAB N clans
+[08:19:17][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/assign.txt line: 53. SHLAB N 1 host 加尔克弗奇邦联
+[08:19:17][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/assign.txt line: 53. SHLAB N 2 host 科械族框架
+[08:19:17][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/assign.txt line: 53. SHLAB N 3 host 人类联邦
+[08:19:17][effect_impl.cpp:22746]: [2200.1.6] Log effect, file: events/assign.txt line: 136. SHLAB N 2 begin
+[08:19:17][effect_impl.cpp:22746]: [2200.1.6] Log effect, file: events/assign.txt line: 137. SHLAB N 2 free
+[08:19:17][effect_impl.cpp:22746]: [2200.1.6] Log effect, file: events/assign.txt line: 138. SHLAB N 2 legal
+[08:19:17][effect_impl.cpp:22746]: [2200.1.6] Log effect, file: events/assign.txt line: 140. SHLAB N 2 station fleet
+[08:19:17][effect_impl.cpp:22746]: [2200.1.6] Log effect, file: events/assign.txt line: 142. SHLAB N 2 port
+[08:19:17][effect_impl.cpp:22746]: [2200.1.6] Log effect, file: events/assign.txt line: 156. SHLAB N 2 standard
+[08:19:17][effect_impl.cpp:22746]: [2200.1.6] Log effect, file: events/assign.txt line: 158. SHLAB N 2 available
+[08:19:17][effect_impl.cpp:22746]: [2200.1.6] Log effect, file: events/assign.txt line: 159. SHLAB N 2 gestalt
+[08:19:17][effect_impl.cpp:22746]: [2200.1.6] Log effect, file: events/assign.txt line: 166. SHLAB N 2 end
+[08:19:17][effect_impl.cpp:22746]: [2200.1.6] Log effect, file: events/assign.txt line: 136. SHLAB N 1 begin
+[08:19:17][effect_impl.cpp:22746]: [2200.1.6] Log effect, file: events/assign.txt line: 137. SHLAB N 1 free
+[08:19:17][effect_impl.cpp:22746]: [2200.1.6] Log effect, file: events/assign.txt line: 138. SHLAB N 1 legal
+[08:19:17][effect_impl.cpp:22746]: [2200.1.6] Log effect, file: events/assign.txt line: 140. SHLAB N 1 station fleet
+[08:19:17][effect_impl.cpp:22746]: [2200.1.6] Log effect, file: events/assign.txt line: 142. SHLAB N 1 port
+[08:19:17][effect_impl.cpp:22746]: [2200.1.6] Log effect, file: events/assign.txt line: 156. SHLAB N 1 standard
+[08:19:17][effect_impl.cpp:22746]: [2200.1.6] Log effect, file: events/assign.txt line: 158. SHLAB N 1 available
+[08:19:17][effect_impl.cpp:22746]: [2200.1.6] Log effect, file: events/assign.txt line: 161. SHLAB N 1 xenophobe
+[08:19:17][effect_impl.cpp:22746]: [2200.1.6] Log effect, file: events/assign.txt line: 166. SHLAB N 1 end
+[08:19:17][effect_impl.cpp:22746]: [2200.1.6] Log effect, file: events/assign.txt line: 136. SHLAB N 3 begin
+[08:19:17][effect_impl.cpp:22746]: [2200.1.6] Log effect, file: events/assign.txt line: 137. SHLAB N 3 free
+[08:19:17][effect_impl.cpp:22746]: [2200.1.6] Log effect, file: events/assign.txt line: 138. SHLAB N 3 legal
+[08:19:17][effect_impl.cpp:22746]: [2200.1.6] Log effect, file: events/assign.txt line: 140. SHLAB N 3 station fleet
+[08:19:17][effect_impl.cpp:22746]: [2200.1.6] Log effect, file: events/assign.txt line: 142. SHLAB N 3 port
+[08:19:17][effect_impl.cpp:22746]: [2200.1.6] Log effect, file: events/assign.txt line: 149. SHLAB N 3 reserves
+[08:19:17][effect_impl.cpp:22746]: [2200.1.6] Log effect, file: events/assign.txt line: 156. SHLAB N 3 standard
+[08:19:17][effect_impl.cpp:22746]: [2200.1.6] Log effect, file: events/assign.txt line: 157. SHLAB N 3 margin
+[08:19:17][effect_impl.cpp:22746]: [2200.1.6] Log effect, file: events/assign.txt line: 158. SHLAB N 3 available
+[08:19:17][effect_impl.cpp:22746]: [2200.1.6] Log effect, file: events/assign.txt line: 160. SHLAB N 3 militarist
+[08:19:17][effect_impl.cpp:22746]: [2200.1.6] Log effect, file: events/assign.txt line: 161. SHLAB N 3 xenophobe
+[08:19:17][effect_impl.cpp:22746]: [2200.1.6] Log effect, file: events/assign.txt line: 166. SHLAB N 3 end
+[08:19:18][effect_impl.cpp:22746]: [2200.1.8] Log effect, file: events/assign.txt line: 124. SHLAB N 2 raid placed
+[08:19:18][effect_impl.cpp:22746]: [2200.1.8] Log effect, file: events/assign.txt line: 124. SHLAB N 1 raid placed
+[08:19:18][effect_impl.cpp:22746]: [2200.1.8] Log effect, file: events/assign.txt line: 124. SHLAB N 3 raid placed
+[08:19:18][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/sihai_response.txt line: 13. SIHAI WATCH VISIBLE
+[08:19:18][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/sihai_attack.txt line: 36. SIHAI DIRECT INCURSION
+[08:19:19][effect_impl.cpp:22746]: [2200.1.11] Log effect, file: events/assign.txt line: 136. SHLAB N 2 begin
+[08:19:19][effect_impl.cpp:22746]: [2200.1.11] Log effect, file: events/assign.txt line: 137. SHLAB N 2 free
+[08:19:19][effect_impl.cpp:22746]: [2200.1.11] Log effect, file: events/assign.txt line: 138. SHLAB N 2 legal
+[08:19:19][effect_impl.cpp:22746]: [2200.1.11] Log effect, file: events/assign.txt line: 140. SHLAB N 2 station fleet
+[08:19:19][effect_impl.cpp:22746]: [2200.1.11] Log effect, file: events/assign.txt line: 142. SHLAB N 2 port
+[08:19:19][effect_impl.cpp:22746]: [2200.1.11] Log effect, file: events/assign.txt line: 145. SHLAB N 2 attacked
+[08:19:19][effect_impl.cpp:22746]: [2200.1.11] Log effect, file: events/assign.txt line: 156. SHLAB N 2 standard
+[08:19:19][effect_impl.cpp:22746]: [2200.1.11] Log effect, file: events/assign.txt line: 158. SHLAB N 2 available
+[08:19:19][effect_impl.cpp:22746]: [2200.1.11] Log effect, file: events/assign.txt line: 159. SHLAB N 2 gestalt
+[08:19:19][effect_impl.cpp:22746]: [2200.1.11] Log effect, file: events/assign.txt line: 163. SHLAB N 2 danger
+[08:19:19][effect_impl.cpp:22746]: [2200.1.11] Log effect, file: events/assign.txt line: 166. SHLAB N 2 end
+[08:19:19][effect_impl.cpp:22746]: [2200.1.11] Log effect, file: events/assign.txt line: 136. SHLAB N 1 begin
+[08:19:19][effect_impl.cpp:22746]: [2200.1.11] Log effect, file: events/assign.txt line: 137. SHLAB N 1 free
+[08:19:19][effect_impl.cpp:22746]: [2200.1.11] Log effect, file: events/assign.txt line: 138. SHLAB N 1 legal
+[08:19:19][effect_impl.cpp:22746]: [2200.1.11] Log effect, file: events/assign.txt line: 140. SHLAB N 1 station fleet
+[08:19:19][effect_impl.cpp:22746]: [2200.1.11] Log effect, file: events/assign.txt line: 142. SHLAB N 1 port
+[08:19:19][effect_impl.cpp:22746]: [2200.1.11] Log effect, file: events/assign.txt line: 145. SHLAB N 1 attacked
+[08:19:19][effect_impl.cpp:22746]: [2200.1.11] Log effect, file: events/assign.txt line: 156. SHLAB N 1 standard
+[08:19:19][effect_impl.cpp:22746]: [2200.1.11] Log effect, file: events/assign.txt line: 158. SHLAB N 1 available
+[08:19:19][effect_impl.cpp:22746]: [2200.1.11] Log effect, file: events/assign.txt line: 161. SHLAB N 1 xenophobe
+[08:19:19][effect_impl.cpp:22746]: [2200.1.11] Log effect, file: events/assign.txt line: 163. SHLAB N 1 danger
+[08:19:19][effect_impl.cpp:22746]: [2200.1.11] Log effect, file: events/assign.txt line: 166. SHLAB N 1 end
+[08:19:19][effect_impl.cpp:22746]: [2200.1.11] Log effect, file: events/assign.txt line: 136. SHLAB N 3 begin
+[08:19:19][effect_impl.cpp:22746]: [2200.1.11] Log effect, file: events/assign.txt line: 137. SHLAB N 3 free
+[08:19:19][effect_impl.cpp:22746]: [2200.1.11] Log effect, file: events/assign.txt line: 138. SHLAB N 3 legal
+[08:19:19][effect_impl.cpp:22746]: [2200.1.11] Log effect, file: events/assign.txt line: 140. SHLAB N 3 station fleet
+[08:19:19][effect_impl.cpp:22746]: [2200.1.11] Log effect, file: events/assign.txt line: 142. SHLAB N 3 port
+[08:19:19][effect_impl.cpp:22746]: [2200.1.11] Log effect, file: events/assign.txt line: 145. SHLAB N 3 attacked
+[08:19:19][effect_impl.cpp:22746]: [2200.1.11] Log effect, file: events/assign.txt line: 149. SHLAB N 3 reserves
+[08:19:19][effect_impl.cpp:22746]: [2200.1.11] Log effect, file: events/assign.txt line: 156. SHLAB N 3 standard
+[08:19:19][effect_impl.cpp:22746]: [2200.1.11] Log effect, file: events/assign.txt line: 157. SHLAB N 3 margin
+[08:19:19][effect_impl.cpp:22746]: [2200.1.11] Log effect, file: events/assign.txt line: 158. SHLAB N 3 available
+[08:19:19][effect_impl.cpp:22746]: [2200.1.11] Log effect, file: events/assign.txt line: 160. SHLAB N 3 militarist
+[08:19:19][effect_impl.cpp:22746]: [2200.1.11] Log effect, file: events/assign.txt line: 161. SHLAB N 3 xenophobe
+[08:19:19][effect_impl.cpp:22746]: [2200.1.11] Log effect, file: events/assign.txt line: 163. SHLAB N 3 danger
+[08:19:19][effect_impl.cpp:22746]: [2200.1.11] Log effect, file: events/assign.txt line: 166. SHLAB N 3 end
+[08:19:21][effect_impl.cpp:22746]: [2200.1.18] Log effect, common/scripted_effects/sihai_incident.txt:49 @ scripted effect sh_record_raids at file: events/sihai_external.txt line: 72. SIHAI RAID recorded
+[08:19:21][effect_impl.cpp:22746]: [2200.1.18] Log effect, file: events/sihai_external.txt line: 73. SIHAI RAID LOSS
+[08:19:21][effect_impl.cpp:22746]: [2200.1.18] Log effect, file: events/assign.txt line: 175. SHLAB N 2 base disabled
+[08:19:21][effect_impl.cpp:22746]: [2200.1.18] Log effect, file: events/assign.txt line: 176. SHLAB N 2 actual raider
+[08:19:21][effect_impl.cpp:22746]: [2200.1.18] Log effect, file: events/assign.txt line: 177. SHLAB N 2 known
+[08:19:21][effect_impl.cpp:22746]: [2200.1.18] Log effect, file: events/assign.txt line: 178. SHLAB N 2 hostile
+[08:19:21][effect_impl.cpp:22746]: [2200.1.18] Log effect, file: events/assign.txt line: 179. SHLAB N 2 seen
+[08:19:21][effect_impl.cpp:22746]: [2200.1.18] Log effect, file: events/assign.txt line: 180. SHLAB N 2 same
+[08:19:21][effect_impl.cpp:22746]: [2200.1.18] Log effect, file: events/assign.txt line: 181. SHLAB N 2 owner control
+[08:19:21][effect_impl.cpp:22746]: [2200.1.18] Log effect, file: events/assign.txt line: 175. SHLAB N 1 base disabled
+[08:19:21][effect_impl.cpp:22746]: [2200.1.18] Log effect, file: events/assign.txt line: 176. SHLAB N 1 actual raider
+[08:19:21][effect_impl.cpp:22746]: [2200.1.18] Log effect, file: events/assign.txt line: 177. SHLAB N 1 known
+[08:19:21][effect_impl.cpp:22746]: [2200.1.18] Log effect, file: events/assign.txt line: 178. SHLAB N 1 hostile
+[08:19:21][effect_impl.cpp:22746]: [2200.1.18] Log effect, file: events/assign.txt line: 179. SHLAB N 1 seen
+[08:19:21][effect_impl.cpp:22746]: [2200.1.18] Log effect, file: events/assign.txt line: 180. SHLAB N 1 same
+[08:19:21][effect_impl.cpp:22746]: [2200.1.18] Log effect, file: events/assign.txt line: 181. SHLAB N 1 owner control
+[08:19:22][effect_impl.cpp:22746]: [2200.1.19] Log effect, common/scripted_effects/sihai_incident.txt:49 @ scripted effect sh_record_raids at file: events/sihai_external.txt line: 72. SIHAI RAID recorded
+[08:19:22][effect_impl.cpp:22746]: [2200.1.19] Log effect, file: events/sihai_external.txt line: 73. SIHAI RAID LOSS
+[08:19:22][effect_impl.cpp:22746]: [2200.1.19] Log effect, file: events/assign.txt line: 175. SHLAB N 3 base disabled
+[08:19:22][effect_impl.cpp:22746]: [2200.1.19] Log effect, file: events/assign.txt line: 176. SHLAB N 3 actual raider
+[08:19:22][effect_impl.cpp:22746]: [2200.1.19] Log effect, file: events/assign.txt line: 177. SHLAB N 3 known
+[08:19:22][effect_impl.cpp:22746]: [2200.1.19] Log effect, file: events/assign.txt line: 178. SHLAB N 3 hostile
+[08:19:22][effect_impl.cpp:22746]: [2200.1.19] Log effect, file: events/assign.txt line: 179. SHLAB N 3 seen
+[08:19:22][effect_impl.cpp:22746]: [2200.1.19] Log effect, file: events/assign.txt line: 180. SHLAB N 3 same
+[08:19:22][effect_impl.cpp:22746]: [2200.1.19] Log effect, file: events/assign.txt line: 181. SHLAB N 3 owner control
+[08:19:23][effect_impl.cpp:22746]: [2200.1.23] Log effect, file: events/assign.txt line: 136. SHLAB N 2 begin
+[08:19:23][effect_impl.cpp:22746]: [2200.1.23] Log effect, file: events/assign.txt line: 137. SHLAB N 2 free
+[08:19:23][effect_impl.cpp:22746]: [2200.1.23] Log effect, file: events/assign.txt line: 138. SHLAB N 2 legal
+[08:19:23][effect_impl.cpp:22746]: [2200.1.23] Log effect, file: events/assign.txt line: 140. SHLAB N 2 station fleet
+[08:19:23][effect_impl.cpp:22746]: [2200.1.23] Log effect, file: events/assign.txt line: 142. SHLAB N 2 port
+[08:19:23][effect_impl.cpp:22746]: [2200.1.23] Log effect, file: events/assign.txt line: 143. SHLAB N 2 known loss
+[08:19:23][effect_impl.cpp:22746]: [2200.1.23] Log effect, file: events/assign.txt line: 145. SHLAB N 2 attacked
+[08:19:23][effect_impl.cpp:22746]: [2200.1.23] Log effect, file: events/assign.txt line: 156. SHLAB N 2 standard
+[08:19:23][effect_impl.cpp:22746]: [2200.1.23] Log effect, file: events/assign.txt line: 158. SHLAB N 2 available
+[08:19:23][effect_impl.cpp:22746]: [2200.1.23] Log effect, file: events/assign.txt line: 159. SHLAB N 2 gestalt
+[08:19:23][effect_impl.cpp:22746]: [2200.1.23] Log effect, file: events/assign.txt line: 163. SHLAB N 2 danger
+[08:19:23][effect_impl.cpp:22746]: [2200.1.23] Log effect, file: events/assign.txt line: 166. SHLAB N 2 end
+[08:19:23][effect_impl.cpp:22746]: [2200.1.23] Log effect, file: events/assign.txt line: 136. SHLAB N 1 begin
+[08:19:23][effect_impl.cpp:22746]: [2200.1.23] Log effect, file: events/assign.txt line: 137. SHLAB N 1 free
+[08:19:23][effect_impl.cpp:22746]: [2200.1.23] Log effect, file: events/assign.txt line: 138. SHLAB N 1 legal
+[08:19:23][effect_impl.cpp:22746]: [2200.1.23] Log effect, file: events/assign.txt line: 140. SHLAB N 1 station fleet
+[08:19:23][effect_impl.cpp:22746]: [2200.1.23] Log effect, file: events/assign.txt line: 142. SHLAB N 1 port
+[08:19:23][effect_impl.cpp:22746]: [2200.1.23] Log effect, file: events/assign.txt line: 143. SHLAB N 1 known loss
+[08:19:23][effect_impl.cpp:22746]: [2200.1.23] Log effect, file: events/assign.txt line: 145. SHLAB N 1 attacked
+[08:19:23][effect_impl.cpp:22746]: [2200.1.23] Log effect, file: events/assign.txt line: 156. SHLAB N 1 standard
+[08:19:23][effect_impl.cpp:22746]: [2200.1.23] Log effect, file: events/assign.txt line: 158. SHLAB N 1 available
+[08:19:23][effect_impl.cpp:22746]: [2200.1.23] Log effect, file: events/assign.txt line: 161. SHLAB N 1 xenophobe
+[08:19:23][effect_impl.cpp:22746]: [2200.1.23] Log effect, file: events/assign.txt line: 163. SHLAB N 1 danger
+[08:19:23][effect_impl.cpp:22746]: [2200.1.23] Log effect, file: events/assign.txt line: 166. SHLAB N 1 end
+[08:19:23][effect_impl.cpp:22746]: [2200.1.23] Log effect, file: events/assign.txt line: 136. SHLAB N 3 begin
+[08:19:23][effect_impl.cpp:22746]: [2200.1.23] Log effect, file: events/assign.txt line: 137. SHLAB N 3 free
+[08:19:23][effect_impl.cpp:22746]: [2200.1.23] Log effect, file: events/assign.txt line: 138. SHLAB N 3 legal
+[08:19:23][effect_impl.cpp:22746]: [2200.1.23] Log effect, file: events/assign.txt line: 140. SHLAB N 3 station fleet
+[08:19:23][effect_impl.cpp:22746]: [2200.1.23] Log effect, file: events/assign.txt line: 142. SHLAB N 3 port
+[08:19:23][effect_impl.cpp:22746]: [2200.1.23] Log effect, file: events/assign.txt line: 143. SHLAB N 3 known loss
+[08:19:23][effect_impl.cpp:22746]: [2200.1.23] Log effect, file: events/assign.txt line: 145. SHLAB N 3 attacked
+[08:19:23][effect_impl.cpp:22746]: [2200.1.23] Log effect, file: events/assign.txt line: 149. SHLAB N 3 reserves
+[08:19:23][effect_impl.cpp:22746]: [2200.1.23] Log effect, file: events/assign.txt line: 156. SHLAB N 3 standard
+[08:19:23][effect_impl.cpp:22746]: [2200.1.23] Log effect, file: events/assign.txt line: 157. SHLAB N 3 margin
+[08:19:23][effect_impl.cpp:22746]: [2200.1.23] Log effect, file: events/assign.txt line: 158. SHLAB N 3 available
+[08:19:23][effect_impl.cpp:22746]: [2200.1.23] Log effect, file: events/assign.txt line: 160. SHLAB N 3 militarist
+[08:19:23][effect_impl.cpp:22746]: [2200.1.23] Log effect, file: events/assign.txt line: 161. SHLAB N 3 xenophobe
+[08:19:23][effect_impl.cpp:22746]: [2200.1.23] Log effect, file: events/assign.txt line: 163. SHLAB N 3 danger
+[08:19:23][effect_impl.cpp:22746]: [2200.1.23] Log effect, file: events/assign.txt line: 166. SHLAB N 3 end
+[08:19:26][effect_impl.cpp:22746]: [2200.2.3] Log effect, file: events/sihai_response.txt line: 39. SIHAI WATCH CONFIRMED
+[08:19:28][effect_impl.cpp:22746]: [2200.2.11] Log effect, file: events/assign.txt line: 136. SHLAB N 2 begin
+[08:19:28][effect_impl.cpp:22746]: [2200.2.11] Log effect, file: events/assign.txt line: 137. SHLAB N 2 free
+[08:19:28][effect_impl.cpp:22746]: [2200.2.11] Log effect, file: events/assign.txt line: 138. SHLAB N 2 legal
+[08:19:28][effect_impl.cpp:22746]: [2200.2.11] Log effect, file: events/assign.txt line: 140. SHLAB N 2 station fleet
+[08:19:28][effect_impl.cpp:22746]: [2200.2.11] Log effect, file: events/assign.txt line: 142. SHLAB N 2 port
+[08:19:28][effect_impl.cpp:22746]: [2200.2.11] Log effect, file: events/assign.txt line: 143. SHLAB N 2 known loss
+[08:19:28][effect_impl.cpp:22746]: [2200.2.11] Log effect, file: events/assign.txt line: 145. SHLAB N 2 attacked
+[08:19:28][effect_impl.cpp:22746]: [2200.2.11] Log effect, file: events/assign.txt line: 147. SHLAB N 2 energy
+[08:19:28][effect_impl.cpp:22746]: [2200.2.11] Log effect, file: events/assign.txt line: 148. SHLAB N 2 alloys
+[08:19:28][effect_impl.cpp:22746]: [2200.2.11] Log effect, file: events/assign.txt line: 156. SHLAB N 2 standard
+[08:19:28][effect_impl.cpp:22746]: [2200.2.11] Log effect, file: events/assign.txt line: 157. SHLAB N 2 margin
+[08:19:28][effect_impl.cpp:22746]: [2200.2.11] Log effect, file: events/assign.txt line: 158. SHLAB N 2 available
+[08:19:28][effect_impl.cpp:22746]: [2200.2.11] Log effect, file: events/assign.txt line: 159. SHLAB N 2 gestalt
+[08:19:28][effect_impl.cpp:22746]: [2200.2.11] Log effect, file: events/assign.txt line: 163. SHLAB N 2 danger
+[08:19:28][effect_impl.cpp:22746]: [2200.2.11] Log effect, file: events/assign.txt line: 166. SHLAB N 2 end
+[08:19:28][effect_impl.cpp:22746]: [2200.2.11] Log effect, file: events/assign.txt line: 136. SHLAB N 1 begin
+[08:19:28][effect_impl.cpp:22746]: [2200.2.11] Log effect, file: events/assign.txt line: 137. SHLAB N 1 free
+[08:19:28][effect_impl.cpp:22746]: [2200.2.11] Log effect, file: events/assign.txt line: 138. SHLAB N 1 legal
+[08:19:28][effect_impl.cpp:22746]: [2200.2.11] Log effect, file: events/assign.txt line: 140. SHLAB N 1 station fleet
+[08:19:28][effect_impl.cpp:22746]: [2200.2.11] Log effect, file: events/assign.txt line: 142. SHLAB N 1 port
+[08:19:28][effect_impl.cpp:22746]: [2200.2.11] Log effect, file: events/assign.txt line: 143. SHLAB N 1 known loss
+[08:19:28][effect_impl.cpp:22746]: [2200.2.11] Log effect, file: events/assign.txt line: 145. SHLAB N 1 attacked
+[08:19:28][effect_impl.cpp:22746]: [2200.2.11] Log effect, file: events/assign.txt line: 147. SHLAB N 1 energy
+[08:19:28][effect_impl.cpp:22746]: [2200.2.11] Log effect, file: events/assign.txt line: 148. SHLAB N 1 alloys
+[08:19:28][effect_impl.cpp:22746]: [2200.2.11] Log effect, file: events/assign.txt line: 156. SHLAB N 1 standard
+[08:19:28][effect_impl.cpp:22746]: [2200.2.11] Log effect, file: events/assign.txt line: 157. SHLAB N 1 margin
+[08:19:28][effect_impl.cpp:22746]: [2200.2.11] Log effect, file: events/assign.txt line: 158. SHLAB N 1 available
+[08:19:28][effect_impl.cpp:22746]: [2200.2.11] Log effect, file: events/assign.txt line: 161. SHLAB N 1 xenophobe
+[08:19:28][effect_impl.cpp:22746]: [2200.2.11] Log effect, file: events/assign.txt line: 163. SHLAB N 1 danger
+[08:19:28][effect_impl.cpp:22746]: [2200.2.11] Log effect, file: events/assign.txt line: 166. SHLAB N 1 end
+[08:19:28][effect_impl.cpp:22746]: [2200.2.11] Log effect, file: events/assign.txt line: 136. SHLAB N 3 begin
+[08:19:28][effect_impl.cpp:22746]: [2200.2.11] Log effect, file: events/assign.txt line: 137. SHLAB N 3 free
+[08:19:28][effect_impl.cpp:22746]: [2200.2.11] Log effect, file: events/assign.txt line: 138. SHLAB N 3 legal
+[08:19:28][effect_impl.cpp:22746]: [2200.2.11] Log effect, file: events/assign.txt line: 140. SHLAB N 3 station fleet
+[08:19:28][effect_impl.cpp:22746]: [2200.2.11] Log effect, file: events/assign.txt line: 142. SHLAB N 3 port
+[08:19:28][effect_impl.cpp:22746]: [2200.2.11] Log effect, file: events/assign.txt line: 143. SHLAB N 3 known loss
+[08:19:28][effect_impl.cpp:22746]: [2200.2.11] Log effect, file: events/assign.txt line: 145. SHLAB N 3 attacked
+[08:19:28][effect_impl.cpp:22746]: [2200.2.11] Log effect, file: events/assign.txt line: 147. SHLAB N 3 energy
+[08:19:28][effect_impl.cpp:22746]: [2200.2.11] Log effect, file: events/assign.txt line: 148. SHLAB N 3 alloys
+[08:19:28][effect_impl.cpp:22746]: [2200.2.11] Log effect, file: events/assign.txt line: 149. SHLAB N 3 reserves
+[08:19:28][effect_impl.cpp:22746]: [2200.2.11] Log effect, file: events/assign.txt line: 156. SHLAB N 3 standard
+[08:19:28][effect_impl.cpp:22746]: [2200.2.11] Log effect, file: events/assign.txt line: 157. SHLAB N 3 margin
+[08:19:28][effect_impl.cpp:22746]: [2200.2.11] Log effect, file: events/assign.txt line: 158. SHLAB N 3 available
+[08:19:28][effect_impl.cpp:22746]: [2200.2.11] Log effect, file: events/assign.txt line: 160. SHLAB N 3 militarist
+[08:19:28][effect_impl.cpp:22746]: [2200.2.11] Log effect, file: events/assign.txt line: 161. SHLAB N 3 xenophobe
+[08:19:28][effect_impl.cpp:22746]: [2200.2.11] Log effect, file: events/assign.txt line: 163. SHLAB N 3 danger
+[08:19:28][effect_impl.cpp:22746]: [2200.2.11] Log effect, file: events/assign.txt line: 166. SHLAB N 3 end
+[08:19:33][effect_impl.cpp:22746]: [2200.2.25] Log effect, file: events/assign.txt line: 136. SHLAB N 2 begin
+[08:19:33][effect_impl.cpp:22746]: [2200.2.25] Log effect, file: events/assign.txt line: 137. SHLAB N 2 free
+[08:19:33][effect_impl.cpp:22746]: [2200.2.25] Log effect, file: events/assign.txt line: 138. SHLAB N 2 legal
+[08:19:33][effect_impl.cpp:22746]: [2200.2.25] Log effect, file: events/assign.txt line: 140. SHLAB N 2 station fleet
+[08:19:33][effect_impl.cpp:22746]: [2200.2.25] Log effect, file: events/assign.txt line: 142. SHLAB N 2 port
+[08:19:33][effect_impl.cpp:22746]: [2200.2.25] Log effect, file: events/assign.txt line: 143. SHLAB N 2 known loss
+[08:19:33][effect_impl.cpp:22746]: [2200.2.25] Log effect, file: events/assign.txt line: 145. SHLAB N 2 attacked
+[08:19:33][effect_impl.cpp:22746]: [2200.2.25] Log effect, file: events/assign.txt line: 147. SHLAB N 2 energy
+[08:19:33][effect_impl.cpp:22746]: [2200.2.25] Log effect, file: events/assign.txt line: 148. SHLAB N 2 alloys
+[08:19:33][effect_impl.cpp:22746]: [2200.2.25] Log effect, file: events/assign.txt line: 156. SHLAB N 2 standard
+[08:19:33][effect_impl.cpp:22746]: [2200.2.25] Log effect, file: events/assign.txt line: 157. SHLAB N 2 margin
+[08:19:33][effect_impl.cpp:22746]: [2200.2.25] Log effect, file: events/assign.txt line: 158. SHLAB N 2 available
+[08:19:33][effect_impl.cpp:22746]: [2200.2.25] Log effect, file: events/assign.txt line: 159. SHLAB N 2 gestalt
+[08:19:33][effect_impl.cpp:22746]: [2200.2.25] Log effect, file: events/assign.txt line: 163. SHLAB N 2 danger
+[08:19:33][effect_impl.cpp:22746]: [2200.2.25] Log effect, file: events/assign.txt line: 166. SHLAB N 2 end
+[08:19:33][effect_impl.cpp:22746]: [2200.2.25] Log effect, file: events/assign.txt line: 136. SHLAB N 1 begin
+[08:19:33][effect_impl.cpp:22746]: [2200.2.25] Log effect, file: events/assign.txt line: 137. SHLAB N 1 free
+[08:19:33][effect_impl.cpp:22746]: [2200.2.25] Log effect, file: events/assign.txt line: 138. SHLAB N 1 legal
+[08:19:33][effect_impl.cpp:22746]: [2200.2.25] Log effect, file: events/assign.txt line: 140. SHLAB N 1 station fleet
+[08:19:33][effect_impl.cpp:22746]: [2200.2.25] Log effect, file: events/assign.txt line: 142. SHLAB N 1 port
+[08:19:33][effect_impl.cpp:22746]: [2200.2.25] Log effect, file: events/assign.txt line: 143. SHLAB N 1 known loss
+[08:19:33][effect_impl.cpp:22746]: [2200.2.25] Log effect, file: events/assign.txt line: 145. SHLAB N 1 attacked
+[08:19:33][effect_impl.cpp:22746]: [2200.2.25] Log effect, file: events/assign.txt line: 147. SHLAB N 1 energy
+[08:19:33][effect_impl.cpp:22746]: [2200.2.25] Log effect, file: events/assign.txt line: 148. SHLAB N 1 alloys
+[08:19:33][effect_impl.cpp:22746]: [2200.2.25] Log effect, file: events/assign.txt line: 156. SHLAB N 1 standard
+[08:19:33][effect_impl.cpp:22746]: [2200.2.25] Log effect, file: events/assign.txt line: 157. SHLAB N 1 margin
+[08:19:33][effect_impl.cpp:22746]: [2200.2.25] Log effect, file: events/assign.txt line: 158. SHLAB N 1 available
+[08:19:33][effect_impl.cpp:22746]: [2200.2.25] Log effect, file: events/assign.txt line: 161. SHLAB N 1 xenophobe
+[08:19:33][effect_impl.cpp:22746]: [2200.2.25] Log effect, file: events/assign.txt line: 163. SHLAB N 1 danger
+[08:19:33][effect_impl.cpp:22746]: [2200.2.25] Log effect, file: events/assign.txt line: 166. SHLAB N 1 end
+[08:19:33][effect_impl.cpp:22746]: [2200.2.25] Log effect, file: events/assign.txt line: 136. SHLAB N 3 begin
+[08:19:33][effect_impl.cpp:22746]: [2200.2.25] Log effect, file: events/assign.txt line: 137. SHLAB N 3 free
+[08:19:33][effect_impl.cpp:22746]: [2200.2.25] Log effect, file: events/assign.txt line: 138. SHLAB N 3 legal
+[08:19:33][effect_impl.cpp:22746]: [2200.2.25] Log effect, file: events/assign.txt line: 140. SHLAB N 3 station fleet
+[08:19:33][effect_impl.cpp:22746]: [2200.2.25] Log effect, file: events/assign.txt line: 142. SHLAB N 3 port
+[08:19:33][effect_impl.cpp:22746]: [2200.2.25] Log effect, file: events/assign.txt line: 143. SHLAB N 3 known loss
+[08:19:33][effect_impl.cpp:22746]: [2200.2.25] Log effect, file: events/assign.txt line: 145. SHLAB N 3 attacked
+[08:19:33][effect_impl.cpp:22746]: [2200.2.25] Log effect, file: events/assign.txt line: 147. SHLAB N 3 energy
+[08:19:33][effect_impl.cpp:22746]: [2200.2.25] Log effect, file: events/assign.txt line: 148. SHLAB N 3 alloys
+[08:19:33][effect_impl.cpp:22746]: [2200.2.25] Log effect, file: events/assign.txt line: 149. SHLAB N 3 reserves
+[08:19:33][effect_impl.cpp:22746]: [2200.2.25] Log effect, file: events/assign.txt line: 156. SHLAB N 3 standard
+[08:19:33][effect_impl.cpp:22746]: [2200.2.25] Log effect, file: events/assign.txt line: 157. SHLAB N 3 margin
+[08:19:33][effect_impl.cpp:22746]: [2200.2.25] Log effect, file: events/assign.txt line: 158. SHLAB N 3 available
+[08:19:33][effect_impl.cpp:22746]: [2200.2.25] Log effect, file: events/assign.txt line: 160. SHLAB N 3 militarist
+[08:19:33][effect_impl.cpp:22746]: [2200.2.25] Log effect, file: events/assign.txt line: 161. SHLAB N 3 xenophobe
+[08:19:33][effect_impl.cpp:22746]: [2200.2.25] Log effect, file: events/assign.txt line: 163. SHLAB N 3 danger
+[08:19:33][effect_impl.cpp:22746]: [2200.2.25] Log effect, file: events/assign.txt line: 166. SHLAB N 3 end
+[08:19:34][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 136. SHLAB N 2 begin
+[08:19:34][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 137. SHLAB N 2 free
+[08:19:34][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 138. SHLAB N 2 legal
+[08:19:34][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 140. SHLAB N 2 station fleet
+[08:19:34][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 142. SHLAB N 2 port
+[08:19:34][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 143. SHLAB N 2 known loss
+[08:19:34][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 145. SHLAB N 2 attacked
+[08:19:34][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 147. SHLAB N 2 energy
+[08:19:34][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 148. SHLAB N 2 alloys
+[08:19:34][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 156. SHLAB N 2 standard
+[08:19:34][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 157. SHLAB N 2 margin
+[08:19:34][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 158. SHLAB N 2 available
+[08:19:34][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 159. SHLAB N 2 gestalt
+[08:19:34][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 163. SHLAB N 2 danger
+[08:19:34][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 166. SHLAB N 2 end
+[08:19:34][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 136. SHLAB N 1 begin
+[08:19:34][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 137. SHLAB N 1 free
+[08:19:34][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 138. SHLAB N 1 legal
+[08:19:34][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 140. SHLAB N 1 station fleet
+[08:19:34][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 142. SHLAB N 1 port
+[08:19:34][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 143. SHLAB N 1 known loss
+[08:19:34][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 145. SHLAB N 1 attacked
+[08:19:34][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 147. SHLAB N 1 energy
+[08:19:34][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 148. SHLAB N 1 alloys
+[08:19:34][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 156. SHLAB N 1 standard
+[08:19:34][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 157. SHLAB N 1 margin
+[08:19:34][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 158. SHLAB N 1 available
+[08:19:34][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 161. SHLAB N 1 xenophobe
+[08:19:34][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 163. SHLAB N 1 danger
+[08:19:34][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 166. SHLAB N 1 end
+[08:19:34][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 136. SHLAB N 3 begin
+[08:19:34][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 137. SHLAB N 3 free
+[08:19:34][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 138. SHLAB N 3 legal
+[08:19:34][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 140. SHLAB N 3 station fleet
+[08:19:34][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 142. SHLAB N 3 port
+[08:19:34][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 143. SHLAB N 3 known loss
+[08:19:34][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 145. SHLAB N 3 attacked
+[08:19:34][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 147. SHLAB N 3 energy
+[08:19:34][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 148. SHLAB N 3 alloys
+[08:19:34][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 149. SHLAB N 3 reserves
+[08:19:34][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 156. SHLAB N 3 standard
+[08:19:34][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 157. SHLAB N 3 margin
+[08:19:34][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 158. SHLAB N 3 available
+[08:19:34][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 160. SHLAB N 3 militarist
+[08:19:34][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 161. SHLAB N 3 xenophobe
+[08:19:34][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 163. SHLAB N 3 danger
+[08:19:34][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 166. SHLAB N 3 end
+[08:19:39][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/assign.txt line: 136. SHLAB N 2 begin
+[08:19:39][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/assign.txt line: 137. SHLAB N 2 free
+[08:19:39][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/assign.txt line: 138. SHLAB N 2 legal
+[08:19:39][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/assign.txt line: 140. SHLAB N 2 station fleet
+[08:19:39][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/assign.txt line: 142. SHLAB N 2 port
+[08:19:39][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/assign.txt line: 143. SHLAB N 2 known loss
+[08:19:39][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/assign.txt line: 147. SHLAB N 2 energy
+[08:19:39][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/assign.txt line: 148. SHLAB N 2 alloys
+[08:19:39][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/assign.txt line: 156. SHLAB N 2 standard
+[08:19:39][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/assign.txt line: 157. SHLAB N 2 margin
+[08:19:39][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/assign.txt line: 158. SHLAB N 2 available
+[08:19:39][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/assign.txt line: 159. SHLAB N 2 gestalt
+[08:19:39][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/assign.txt line: 163. SHLAB N 2 danger
+[08:19:39][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/assign.txt line: 166. SHLAB N 2 end
+[08:19:39][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/assign.txt line: 136. SHLAB N 1 begin
+[08:19:39][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/assign.txt line: 137. SHLAB N 1 free
+[08:19:39][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/assign.txt line: 138. SHLAB N 1 legal
+[08:19:39][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/assign.txt line: 140. SHLAB N 1 station fleet
+[08:19:39][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/assign.txt line: 142. SHLAB N 1 port
+[08:19:39][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/assign.txt line: 143. SHLAB N 1 known loss
+[08:19:39][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/assign.txt line: 147. SHLAB N 1 energy
+[08:19:39][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/assign.txt line: 148. SHLAB N 1 alloys
+[08:19:39][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/assign.txt line: 156. SHLAB N 1 standard
+[08:19:39][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/assign.txt line: 157. SHLAB N 1 margin
+[08:19:39][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/assign.txt line: 158. SHLAB N 1 available
+[08:19:39][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/assign.txt line: 161. SHLAB N 1 xenophobe
+[08:19:39][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/assign.txt line: 163. SHLAB N 1 danger
+[08:19:39][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/assign.txt line: 166. SHLAB N 1 end
+[08:19:39][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/assign.txt line: 136. SHLAB N 3 begin
+[08:19:39][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/assign.txt line: 137. SHLAB N 3 free
+[08:19:39][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/assign.txt line: 138. SHLAB N 3 legal
+[08:19:39][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/assign.txt line: 140. SHLAB N 3 station fleet
+[08:19:39][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/assign.txt line: 142. SHLAB N 3 port
+[08:19:39][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/assign.txt line: 143. SHLAB N 3 known loss
+[08:19:39][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/assign.txt line: 147. SHLAB N 3 energy
+[08:19:39][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/assign.txt line: 148. SHLAB N 3 alloys
+[08:19:39][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/assign.txt line: 149. SHLAB N 3 reserves
+[08:19:39][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/assign.txt line: 156. SHLAB N 3 standard
+[08:19:39][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/assign.txt line: 157. SHLAB N 3 margin
+[08:19:39][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/assign.txt line: 158. SHLAB N 3 available
+[08:19:39][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/assign.txt line: 160. SHLAB N 3 militarist
+[08:19:39][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/assign.txt line: 161. SHLAB N 3 xenophobe
+[08:19:39][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/assign.txt line: 163. SHLAB N 3 danger
+[08:19:39][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/assign.txt line: 166. SHLAB N 3 end
+[08:19:41][effect_impl.cpp:22746]: [2200.3.25] Log effect, file: events/assign.txt line: 136. SHLAB N 2 begin
+[08:19:41][effect_impl.cpp:22746]: [2200.3.25] Log effect, file: events/assign.txt line: 137. SHLAB N 2 free
+[08:19:41][effect_impl.cpp:22746]: [2200.3.25] Log effect, file: events/assign.txt line: 138. SHLAB N 2 legal
+[08:19:41][effect_impl.cpp:22746]: [2200.3.25] Log effect, file: events/assign.txt line: 140. SHLAB N 2 station fleet
+[08:19:41][effect_impl.cpp:22746]: [2200.3.25] Log effect, file: events/assign.txt line: 142. SHLAB N 2 port
+[08:19:41][effect_impl.cpp:22746]: [2200.3.25] Log effect, file: events/assign.txt line: 143. SHLAB N 2 known loss
+[08:19:41][effect_impl.cpp:22746]: [2200.3.25] Log effect, file: events/assign.txt line: 147. SHLAB N 2 energy
+[08:19:41][effect_impl.cpp:22746]: [2200.3.25] Log effect, file: events/assign.txt line: 148. SHLAB N 2 alloys
+[08:19:41][effect_impl.cpp:22746]: [2200.3.25] Log effect, file: events/assign.txt line: 156. SHLAB N 2 standard
+[08:19:41][effect_impl.cpp:22746]: [2200.3.25] Log effect, file: events/assign.txt line: 157. SHLAB N 2 margin
+[08:19:41][effect_impl.cpp:22746]: [2200.3.25] Log effect, file: events/assign.txt line: 158. SHLAB N 2 available
+[08:19:41][effect_impl.cpp:22746]: [2200.3.25] Log effect, file: events/assign.txt line: 159. SHLAB N 2 gestalt
+[08:19:41][effect_impl.cpp:22746]: [2200.3.25] Log effect, file: events/assign.txt line: 163. SHLAB N 2 danger
+[08:19:41][effect_impl.cpp:22746]: [2200.3.25] Log effect, file: events/assign.txt line: 166. SHLAB N 2 end
+[08:19:41][effect_impl.cpp:22746]: [2200.3.25] Log effect, file: events/assign.txt line: 136. SHLAB N 1 begin
+[08:19:41][effect_impl.cpp:22746]: [2200.3.25] Log effect, file: events/assign.txt line: 137. SHLAB N 1 free
+[08:19:41][effect_impl.cpp:22746]: [2200.3.25] Log effect, file: events/assign.txt line: 138. SHLAB N 1 legal
+[08:19:41][effect_impl.cpp:22746]: [2200.3.25] Log effect, file: events/assign.txt line: 140. SHLAB N 1 station fleet
+[08:19:41][effect_impl.cpp:22746]: [2200.3.25] Log effect, file: events/assign.txt line: 142. SHLAB N 1 port
+[08:19:41][effect_impl.cpp:22746]: [2200.3.25] Log effect, file: events/assign.txt line: 143. SHLAB N 1 known loss
+[08:19:41][effect_impl.cpp:22746]: [2200.3.25] Log effect, file: events/assign.txt line: 147. SHLAB N 1 energy
+[08:19:41][effect_impl.cpp:22746]: [2200.3.25] Log effect, file: events/assign.txt line: 148. SHLAB N 1 alloys
+[08:19:41][effect_impl.cpp:22746]: [2200.3.25] Log effect, file: events/assign.txt line: 156. SHLAB N 1 standard
+[08:19:41][effect_impl.cpp:22746]: [2200.3.25] Log effect, file: events/assign.txt line: 157. SHLAB N 1 margin
+[08:19:41][effect_impl.cpp:22746]: [2200.3.25] Log effect, file: events/assign.txt line: 158. SHLAB N 1 available
+[08:19:41][effect_impl.cpp:22746]: [2200.3.25] Log effect, file: events/assign.txt line: 161. SHLAB N 1 xenophobe
+[08:19:41][effect_impl.cpp:22746]: [2200.3.25] Log effect, file: events/assign.txt line: 163. SHLAB N 1 danger
+[08:19:41][effect_impl.cpp:22746]: [2200.3.25] Log effect, file: events/assign.txt line: 166. SHLAB N 1 end
+[08:19:41][effect_impl.cpp:22746]: [2200.3.25] Log effect, file: events/assign.txt line: 136. SHLAB N 3 begin
+[08:19:41][effect_impl.cpp:22746]: [2200.3.25] Log effect, file: events/assign.txt line: 137. SHLAB N 3 free
+[08:19:41][effect_impl.cpp:22746]: [2200.3.25] Log effect, file: events/assign.txt line: 138. SHLAB N 3 legal
+[08:19:41][effect_impl.cpp:22746]: [2200.3.25] Log effect, file: events/assign.txt line: 140. SHLAB N 3 station fleet
+[08:19:41][effect_impl.cpp:22746]: [2200.3.25] Log effect, file: events/assign.txt line: 142. SHLAB N 3 port
+[08:19:41][effect_impl.cpp:22746]: [2200.3.25] Log effect, file: events/assign.txt line: 143. SHLAB N 3 known loss
+[08:19:41][effect_impl.cpp:22746]: [2200.3.25] Log effect, file: events/assign.txt line: 147. SHLAB N 3 energy
+[08:19:41][effect_impl.cpp:22746]: [2200.3.25] Log effect, file: events/assign.txt line: 148. SHLAB N 3 alloys
+[08:19:41][effect_impl.cpp:22746]: [2200.3.25] Log effect, file: events/assign.txt line: 149. SHLAB N 3 reserves
+[08:19:41][effect_impl.cpp:22746]: [2200.3.25] Log effect, file: events/assign.txt line: 156. SHLAB N 3 standard
+[08:19:41][effect_impl.cpp:22746]: [2200.3.25] Log effect, file: events/assign.txt line: 157. SHLAB N 3 margin
+[08:19:41][effect_impl.cpp:22746]: [2200.3.25] Log effect, file: events/assign.txt line: 158. SHLAB N 3 available
+[08:19:41][effect_impl.cpp:22746]: [2200.3.25] Log effect, file: events/assign.txt line: 160. SHLAB N 3 militarist
+[08:19:41][effect_impl.cpp:22746]: [2200.3.25] Log effect, file: events/assign.txt line: 161. SHLAB N 3 xenophobe
+[08:19:41][effect_impl.cpp:22746]: [2200.3.25] Log effect, file: events/assign.txt line: 163. SHLAB N 3 danger
+[08:19:41][effect_impl.cpp:22746]: [2200.3.25] Log effect, file: events/assign.txt line: 166. SHLAB N 3 end
+[08:19:43][effect_impl.cpp:22746]: [2200.3.30] Log effect, file: events/assign.txt line: 136. SHLAB N 2 begin
+[08:19:43][effect_impl.cpp:22746]: [2200.3.30] Log effect, file: events/assign.txt line: 137. SHLAB N 2 free
+[08:19:43][effect_impl.cpp:22746]: [2200.3.30] Log effect, file: events/assign.txt line: 138. SHLAB N 2 legal
+[08:19:43][effect_impl.cpp:22746]: [2200.3.30] Log effect, file: events/assign.txt line: 140. SHLAB N 2 station fleet
+[08:19:43][effect_impl.cpp:22746]: [2200.3.30] Log effect, file: events/assign.txt line: 142. SHLAB N 2 port
+[08:19:43][effect_impl.cpp:22746]: [2200.3.30] Log effect, file: events/assign.txt line: 143. SHLAB N 2 known loss
+[08:19:43][effect_impl.cpp:22746]: [2200.3.30] Log effect, file: events/assign.txt line: 147. SHLAB N 2 energy
+[08:19:43][effect_impl.cpp:22746]: [2200.3.30] Log effect, file: events/assign.txt line: 148. SHLAB N 2 alloys
+[08:19:43][effect_impl.cpp:22746]: [2200.3.30] Log effect, file: events/assign.txt line: 156. SHLAB N 2 standard
+[08:19:43][effect_impl.cpp:22746]: [2200.3.30] Log effect, file: events/assign.txt line: 157. SHLAB N 2 margin
+[08:19:43][effect_impl.cpp:22746]: [2200.3.30] Log effect, file: events/assign.txt line: 158. SHLAB N 2 available
+[08:19:43][effect_impl.cpp:22746]: [2200.3.30] Log effect, file: events/assign.txt line: 159. SHLAB N 2 gestalt
+[08:19:43][effect_impl.cpp:22746]: [2200.3.30] Log effect, file: events/assign.txt line: 163. SHLAB N 2 danger
+[08:19:43][effect_impl.cpp:22746]: [2200.3.30] Log effect, file: events/assign.txt line: 166. SHLAB N 2 end
+[08:19:43][effect_impl.cpp:22746]: [2200.3.30] Log effect, file: events/assign.txt line: 136. SHLAB N 1 begin
+[08:19:43][effect_impl.cpp:22746]: [2200.3.30] Log effect, file: events/assign.txt line: 137. SHLAB N 1 free
+[08:19:43][effect_impl.cpp:22746]: [2200.3.30] Log effect, file: events/assign.txt line: 138. SHLAB N 1 legal
+[08:19:43][effect_impl.cpp:22746]: [2200.3.30] Log effect, file: events/assign.txt line: 140. SHLAB N 1 station fleet
+[08:19:43][effect_impl.cpp:22746]: [2200.3.30] Log effect, file: events/assign.txt line: 142. SHLAB N 1 port
+[08:19:43][effect_impl.cpp:22746]: [2200.3.30] Log effect, file: events/assign.txt line: 143. SHLAB N 1 known loss
+[08:19:43][effect_impl.cpp:22746]: [2200.3.30] Log effect, file: events/assign.txt line: 147. SHLAB N 1 energy
+[08:19:43][effect_impl.cpp:22746]: [2200.3.30] Log effect, file: events/assign.txt line: 148. SHLAB N 1 alloys
+[08:19:43][effect_impl.cpp:22746]: [2200.3.30] Log effect, file: events/assign.txt line: 156. SHLAB N 1 standard
+[08:19:43][effect_impl.cpp:22746]: [2200.3.30] Log effect, file: events/assign.txt line: 157. SHLAB N 1 margin
+[08:19:43][effect_impl.cpp:22746]: [2200.3.30] Log effect, file: events/assign.txt line: 158. SHLAB N 1 available
+[08:19:43][effect_impl.cpp:22746]: [2200.3.30] Log effect, file: events/assign.txt line: 161. SHLAB N 1 xenophobe
+[08:19:43][effect_impl.cpp:22746]: [2200.3.30] Log effect, file: events/assign.txt line: 163. SHLAB N 1 danger
+[08:19:43][effect_impl.cpp:22746]: [2200.3.30] Log effect, file: events/assign.txt line: 166. SHLAB N 1 end
+[08:19:43][effect_impl.cpp:22746]: [2200.3.30] Log effect, file: events/assign.txt line: 136. SHLAB N 3 begin
+[08:19:43][effect_impl.cpp:22746]: [2200.3.30] Log effect, file: events/assign.txt line: 137. SHLAB N 3 free
+[08:19:43][effect_impl.cpp:22746]: [2200.3.30] Log effect, file: events/assign.txt line: 138. SHLAB N 3 legal
+[08:19:43][effect_impl.cpp:22746]: [2200.3.30] Log effect, file: events/assign.txt line: 140. SHLAB N 3 station fleet
+[08:19:43][effect_impl.cpp:22746]: [2200.3.30] Log effect, file: events/assign.txt line: 142. SHLAB N 3 port
+[08:19:43][effect_impl.cpp:22746]: [2200.3.30] Log effect, file: events/assign.txt line: 143. SHLAB N 3 known loss
+[08:19:43][effect_impl.cpp:22746]: [2200.3.30] Log effect, file: events/assign.txt line: 147. SHLAB N 3 energy
+[08:19:43][effect_impl.cpp:22746]: [2200.3.30] Log effect, file: events/assign.txt line: 148. SHLAB N 3 alloys
+[08:19:43][effect_impl.cpp:22746]: [2200.3.30] Log effect, file: events/assign.txt line: 149. SHLAB N 3 reserves
+[08:19:43][effect_impl.cpp:22746]: [2200.3.30] Log effect, file: events/assign.txt line: 156. SHLAB N 3 standard
+[08:19:43][effect_impl.cpp:22746]: [2200.3.30] Log effect, file: events/assign.txt line: 157. SHLAB N 3 margin
+[08:19:43][effect_impl.cpp:22746]: [2200.3.30] Log effect, file: events/assign.txt line: 158. SHLAB N 3 available
+[08:19:43][effect_impl.cpp:22746]: [2200.3.30] Log effect, file: events/assign.txt line: 160. SHLAB N 3 militarist
+[08:19:43][effect_impl.cpp:22746]: [2200.3.30] Log effect, file: events/assign.txt line: 161. SHLAB N 3 xenophobe
+[08:19:43][effect_impl.cpp:22746]: [2200.3.30] Log effect, file: events/assign.txt line: 163. SHLAB N 3 danger
+[08:19:43][effect_impl.cpp:22746]: [2200.3.30] Log effect, file: events/assign.txt line: 166. SHLAB N 3 end
+[08:19:47][effect_impl.cpp:22746]: [2200.4.15] Log effect, file: events/assign.txt line: 136. SHLAB N 2 begin
+[08:19:47][effect_impl.cpp:22746]: [2200.4.15] Log effect, file: events/assign.txt line: 137. SHLAB N 2 free
+[08:19:47][effect_impl.cpp:22746]: [2200.4.15] Log effect, file: events/assign.txt line: 138. SHLAB N 2 legal
+[08:19:47][effect_impl.cpp:22746]: [2200.4.15] Log effect, file: events/assign.txt line: 140. SHLAB N 2 station fleet
+[08:19:47][effect_impl.cpp:22746]: [2200.4.15] Log effect, file: events/assign.txt line: 142. SHLAB N 2 port
+[08:19:47][effect_impl.cpp:22746]: [2200.4.15] Log effect, file: events/assign.txt line: 143. SHLAB N 2 known loss
+[08:19:47][effect_impl.cpp:22746]: [2200.4.15] Log effect, file: events/assign.txt line: 147. SHLAB N 2 energy
+[08:19:47][effect_impl.cpp:22746]: [2200.4.15] Log effect, file: events/assign.txt line: 148. SHLAB N 2 alloys
+[08:19:47][effect_impl.cpp:22746]: [2200.4.15] Log effect, file: events/assign.txt line: 149. SHLAB N 2 reserves
+[08:19:47][effect_impl.cpp:22746]: [2200.4.15] Log effect, file: events/assign.txt line: 156. SHLAB N 2 standard
+[08:19:47][effect_impl.cpp:22746]: [2200.4.15] Log effect, file: events/assign.txt line: 157. SHLAB N 2 margin
+[08:19:47][effect_impl.cpp:22746]: [2200.4.15] Log effect, file: events/assign.txt line: 158. SHLAB N 2 available
+[08:19:47][effect_impl.cpp:22746]: [2200.4.15] Log effect, file: events/assign.txt line: 159. SHLAB N 2 gestalt
+[08:19:47][effect_impl.cpp:22746]: [2200.4.15] Log effect, file: events/assign.txt line: 163. SHLAB N 2 danger
+[08:19:47][effect_impl.cpp:22746]: [2200.4.15] Log effect, file: events/assign.txt line: 166. SHLAB N 2 end
+[08:19:47][effect_impl.cpp:22746]: [2200.4.15] Log effect, file: events/assign.txt line: 136. SHLAB N 1 begin
+[08:19:47][effect_impl.cpp:22746]: [2200.4.15] Log effect, file: events/assign.txt line: 137. SHLAB N 1 free
+[08:19:47][effect_impl.cpp:22746]: [2200.4.15] Log effect, file: events/assign.txt line: 138. SHLAB N 1 legal
+[08:19:47][effect_impl.cpp:22746]: [2200.4.15] Log effect, file: events/assign.txt line: 140. SHLAB N 1 station fleet
+[08:19:47][effect_impl.cpp:22746]: [2200.4.15] Log effect, file: events/assign.txt line: 142. SHLAB N 1 port
+[08:19:47][effect_impl.cpp:22746]: [2200.4.15] Log effect, file: events/assign.txt line: 143. SHLAB N 1 known loss
+[08:19:47][effect_impl.cpp:22746]: [2200.4.15] Log effect, file: events/assign.txt line: 147. SHLAB N 1 energy
+[08:19:47][effect_impl.cpp:22746]: [2200.4.15] Log effect, file: events/assign.txt line: 148. SHLAB N 1 alloys
+[08:19:47][effect_impl.cpp:22746]: [2200.4.15] Log effect, file: events/assign.txt line: 156. SHLAB N 1 standard
+[08:19:47][effect_impl.cpp:22746]: [2200.4.15] Log effect, file: events/assign.txt line: 157. SHLAB N 1 margin
+[08:19:47][effect_impl.cpp:22746]: [2200.4.15] Log effect, file: events/assign.txt line: 158. SHLAB N 1 available
+[08:19:47][effect_impl.cpp:22746]: [2200.4.15] Log effect, file: events/assign.txt line: 161. SHLAB N 1 xenophobe
+[08:19:47][effect_impl.cpp:22746]: [2200.4.15] Log effect, file: events/assign.txt line: 163. SHLAB N 1 danger
+[08:19:47][effect_impl.cpp:22746]: [2200.4.15] Log effect, file: events/assign.txt line: 166. SHLAB N 1 end
+[08:19:47][effect_impl.cpp:22746]: [2200.4.15] Log effect, file: events/assign.txt line: 136. SHLAB N 3 begin
+[08:19:47][effect_impl.cpp:22746]: [2200.4.15] Log effect, file: events/assign.txt line: 137. SHLAB N 3 free
+[08:19:47][effect_impl.cpp:22746]: [2200.4.15] Log effect, file: events/assign.txt line: 138. SHLAB N 3 legal
+[08:19:47][effect_impl.cpp:22746]: [2200.4.15] Log effect, file: events/assign.txt line: 140. SHLAB N 3 station fleet
+[08:19:47][effect_impl.cpp:22746]: [2200.4.15] Log effect, file: events/assign.txt line: 142. SHLAB N 3 port
+[08:19:47][effect_impl.cpp:22746]: [2200.4.15] Log effect, file: events/assign.txt line: 143. SHLAB N 3 known loss
+[08:19:47][effect_impl.cpp:22746]: [2200.4.15] Log effect, file: events/assign.txt line: 147. SHLAB N 3 energy
+[08:19:47][effect_impl.cpp:22746]: [2200.4.15] Log effect, file: events/assign.txt line: 148. SHLAB N 3 alloys
+[08:19:47][effect_impl.cpp:22746]: [2200.4.15] Log effect, file: events/assign.txt line: 149. SHLAB N 3 reserves
+[08:19:47][effect_impl.cpp:22746]: [2200.4.15] Log effect, file: events/assign.txt line: 156. SHLAB N 3 standard
+[08:19:47][effect_impl.cpp:22746]: [2200.4.15] Log effect, file: events/assign.txt line: 157. SHLAB N 3 margin
+[08:19:47][effect_impl.cpp:22746]: [2200.4.15] Log effect, file: events/assign.txt line: 158. SHLAB N 3 available
+[08:19:47][effect_impl.cpp:22746]: [2200.4.15] Log effect, file: events/assign.txt line: 160. SHLAB N 3 militarist
+[08:19:47][effect_impl.cpp:22746]: [2200.4.15] Log effect, file: events/assign.txt line: 161. SHLAB N 3 xenophobe
+[08:19:47][effect_impl.cpp:22746]: [2200.4.15] Log effect, file: events/assign.txt line: 163. SHLAB N 3 danger
+[08:19:47][effect_impl.cpp:22746]: [2200.4.15] Log effect, file: events/assign.txt line: 166. SHLAB N 3 end
+[08:19:58][effect_impl.cpp:22746]: [2200.5.20] Log effect, file: events/assign.txt line: 136. SHLAB N 2 begin
+[08:19:58][effect_impl.cpp:22746]: [2200.5.20] Log effect, file: events/assign.txt line: 137. SHLAB N 2 free
+[08:19:58][effect_impl.cpp:22746]: [2200.5.20] Log effect, file: events/assign.txt line: 138. SHLAB N 2 legal
+[08:19:58][effect_impl.cpp:22746]: [2200.5.20] Log effect, file: events/assign.txt line: 140. SHLAB N 2 station fleet
+[08:19:58][effect_impl.cpp:22746]: [2200.5.20] Log effect, file: events/assign.txt line: 142. SHLAB N 2 port
+[08:19:58][effect_impl.cpp:22746]: [2200.5.20] Log effect, file: events/assign.txt line: 143. SHLAB N 2 known loss
+[08:19:58][effect_impl.cpp:22746]: [2200.5.20] Log effect, file: events/assign.txt line: 147. SHLAB N 2 energy
+[08:19:58][effect_impl.cpp:22746]: [2200.5.20] Log effect, file: events/assign.txt line: 148. SHLAB N 2 alloys
+[08:19:58][effect_impl.cpp:22746]: [2200.5.20] Log effect, file: events/assign.txt line: 149. SHLAB N 2 reserves
+[08:19:58][effect_impl.cpp:22746]: [2200.5.20] Log effect, file: events/assign.txt line: 156. SHLAB N 2 standard
+[08:19:58][effect_impl.cpp:22746]: [2200.5.20] Log effect, file: events/assign.txt line: 157. SHLAB N 2 margin
+[08:19:58][effect_impl.cpp:22746]: [2200.5.20] Log effect, file: events/assign.txt line: 158. SHLAB N 2 available
+[08:19:58][effect_impl.cpp:22746]: [2200.5.20] Log effect, file: events/assign.txt line: 159. SHLAB N 2 gestalt
+[08:19:58][effect_impl.cpp:22746]: [2200.5.20] Log effect, file: events/assign.txt line: 163. SHLAB N 2 danger
+[08:19:58][effect_impl.cpp:22746]: [2200.5.20] Log effect, file: events/assign.txt line: 166. SHLAB N 2 end
+[08:19:58][effect_impl.cpp:22746]: [2200.5.20] Log effect, file: events/assign.txt line: 136. SHLAB N 1 begin
+[08:19:58][effect_impl.cpp:22746]: [2200.5.20] Log effect, file: events/assign.txt line: 137. SHLAB N 1 free
+[08:19:58][effect_impl.cpp:22746]: [2200.5.20] Log effect, file: events/assign.txt line: 138. SHLAB N 1 legal
+[08:19:58][effect_impl.cpp:22746]: [2200.5.20] Log effect, file: events/assign.txt line: 140. SHLAB N 1 station fleet
+[08:19:58][effect_impl.cpp:22746]: [2200.5.20] Log effect, file: events/assign.txt line: 142. SHLAB N 1 port
+[08:19:58][effect_impl.cpp:22746]: [2200.5.20] Log effect, file: events/assign.txt line: 143. SHLAB N 1 known loss
+[08:19:58][effect_impl.cpp:22746]: [2200.5.20] Log effect, file: events/assign.txt line: 147. SHLAB N 1 energy
+[08:19:58][effect_impl.cpp:22746]: [2200.5.20] Log effect, file: events/assign.txt line: 148. SHLAB N 1 alloys
+[08:19:58][effect_impl.cpp:22746]: [2200.5.20] Log effect, file: events/assign.txt line: 156. SHLAB N 1 standard
+[08:19:58][effect_impl.cpp:22746]: [2200.5.20] Log effect, file: events/assign.txt line: 157. SHLAB N 1 margin
+[08:19:58][effect_impl.cpp:22746]: [2200.5.20] Log effect, file: events/assign.txt line: 158. SHLAB N 1 available
+[08:19:58][effect_impl.cpp:22746]: [2200.5.20] Log effect, file: events/assign.txt line: 161. SHLAB N 1 xenophobe
+[08:19:58][effect_impl.cpp:22746]: [2200.5.20] Log effect, file: events/assign.txt line: 163. SHLAB N 1 danger
+[08:19:58][effect_impl.cpp:22746]: [2200.5.20] Log effect, file: events/assign.txt line: 166. SHLAB N 1 end
+[08:19:58][effect_impl.cpp:22746]: [2200.5.20] Log effect, file: events/assign.txt line: 136. SHLAB N 3 begin
+[08:19:58][effect_impl.cpp:22746]: [2200.5.20] Log effect, file: events/assign.txt line: 137. SHLAB N 3 free
+[08:19:58][effect_impl.cpp:22746]: [2200.5.20] Log effect, file: events/assign.txt line: 138. SHLAB N 3 legal
+[08:19:58][effect_impl.cpp:22746]: [2200.5.20] Log effect, file: events/assign.txt line: 140. SHLAB N 3 station fleet
+[08:19:58][effect_impl.cpp:22746]: [2200.5.20] Log effect, file: events/assign.txt line: 142. SHLAB N 3 port
+[08:19:58][effect_impl.cpp:22746]: [2200.5.20] Log effect, file: events/assign.txt line: 143. SHLAB N 3 known loss
+[08:19:58][effect_impl.cpp:22746]: [2200.5.20] Log effect, file: events/assign.txt line: 147. SHLAB N 3 energy
+[08:19:58][effect_impl.cpp:22746]: [2200.5.20] Log effect, file: events/assign.txt line: 148. SHLAB N 3 alloys
+[08:19:58][effect_impl.cpp:22746]: [2200.5.20] Log effect, file: events/assign.txt line: 149. SHLAB N 3 reserves
+[08:19:58][effect_impl.cpp:22746]: [2200.5.20] Log effect, file: events/assign.txt line: 156. SHLAB N 3 standard
+[08:19:58][effect_impl.cpp:22746]: [2200.5.20] Log effect, file: events/assign.txt line: 157. SHLAB N 3 margin
+[08:19:58][effect_impl.cpp:22746]: [2200.5.20] Log effect, file: events/assign.txt line: 158. SHLAB N 3 available
+[08:19:58][effect_impl.cpp:22746]: [2200.5.20] Log effect, file: events/assign.txt line: 160. SHLAB N 3 militarist
+[08:19:58][effect_impl.cpp:22746]: [2200.5.20] Log effect, file: events/assign.txt line: 161. SHLAB N 3 xenophobe
+[08:19:58][effect_impl.cpp:22746]: [2200.5.20] Log effect, file: events/assign.txt line: 163. SHLAB N 3 danger
+[08:19:58][effect_impl.cpp:22746]: [2200.5.20] Log effect, file: events/assign.txt line: 166. SHLAB N 3 end
+[08:20:11][effect_impl.cpp:22746]: [2200.7.5] Log effect, file: events/assign.txt line: 136. SHLAB N 2 begin
+[08:20:11][effect_impl.cpp:22746]: [2200.7.5] Log effect, file: events/assign.txt line: 137. SHLAB N 2 free
+[08:20:11][effect_impl.cpp:22746]: [2200.7.5] Log effect, file: events/assign.txt line: 138. SHLAB N 2 legal
+[08:20:11][effect_impl.cpp:22746]: [2200.7.5] Log effect, file: events/assign.txt line: 140. SHLAB N 2 station fleet
+[08:20:11][effect_impl.cpp:22746]: [2200.7.5] Log effect, file: events/assign.txt line: 142. SHLAB N 2 port
+[08:20:11][effect_impl.cpp:22746]: [2200.7.5] Log effect, file: events/assign.txt line: 143. SHLAB N 2 known loss
+[08:20:11][effect_impl.cpp:22746]: [2200.7.5] Log effect, file: events/assign.txt line: 147. SHLAB N 2 energy
+[08:20:11][effect_impl.cpp:22746]: [2200.7.5] Log effect, file: events/assign.txt line: 148. SHLAB N 2 alloys
+[08:20:11][effect_impl.cpp:22746]: [2200.7.5] Log effect, file: events/assign.txt line: 149. SHLAB N 2 reserves
+[08:20:11][effect_impl.cpp:22746]: [2200.7.5] Log effect, file: events/assign.txt line: 156. SHLAB N 2 standard
+[08:20:11][effect_impl.cpp:22746]: [2200.7.5] Log effect, file: events/assign.txt line: 157. SHLAB N 2 margin
+[08:20:11][effect_impl.cpp:22746]: [2200.7.5] Log effect, file: events/assign.txt line: 158. SHLAB N 2 available
+[08:20:11][effect_impl.cpp:22746]: [2200.7.5] Log effect, file: events/assign.txt line: 159. SHLAB N 2 gestalt
+[08:20:11][effect_impl.cpp:22746]: [2200.7.5] Log effect, file: events/assign.txt line: 163. SHLAB N 2 danger
+[08:20:11][effect_impl.cpp:22746]: [2200.7.5] Log effect, file: events/assign.txt line: 166. SHLAB N 2 end
+[08:20:11][effect_impl.cpp:22746]: [2200.7.5] Log effect, file: events/assign.txt line: 136. SHLAB N 1 begin
+[08:20:11][effect_impl.cpp:22746]: [2200.7.5] Log effect, file: events/assign.txt line: 137. SHLAB N 1 free
+[08:20:11][effect_impl.cpp:22746]: [2200.7.5] Log effect, file: events/assign.txt line: 138. SHLAB N 1 legal
+[08:20:11][effect_impl.cpp:22746]: [2200.7.5] Log effect, file: events/assign.txt line: 140. SHLAB N 1 station fleet
+[08:20:11][effect_impl.cpp:22746]: [2200.7.5] Log effect, file: events/assign.txt line: 142. SHLAB N 1 port
+[08:20:11][effect_impl.cpp:22746]: [2200.7.5] Log effect, file: events/assign.txt line: 143. SHLAB N 1 known loss
+[08:20:11][effect_impl.cpp:22746]: [2200.7.5] Log effect, file: events/assign.txt line: 147. SHLAB N 1 energy
+[08:20:11][effect_impl.cpp:22746]: [2200.7.5] Log effect, file: events/assign.txt line: 148. SHLAB N 1 alloys
+[08:20:11][effect_impl.cpp:22746]: [2200.7.5] Log effect, file: events/assign.txt line: 149. SHLAB N 1 reserves
+[08:20:11][effect_impl.cpp:22746]: [2200.7.5] Log effect, file: events/assign.txt line: 156. SHLAB N 1 standard
+[08:20:11][effect_impl.cpp:22746]: [2200.7.5] Log effect, file: events/assign.txt line: 157. SHLAB N 1 margin
+[08:20:11][effect_impl.cpp:22746]: [2200.7.5] Log effect, file: events/assign.txt line: 158. SHLAB N 1 available
+[08:20:11][effect_impl.cpp:22746]: [2200.7.5] Log effect, file: events/assign.txt line: 161. SHLAB N 1 xenophobe
+[08:20:11][effect_impl.cpp:22746]: [2200.7.5] Log effect, file: events/assign.txt line: 163. SHLAB N 1 danger
+[08:20:11][effect_impl.cpp:22746]: [2200.7.5] Log effect, file: events/assign.txt line: 166. SHLAB N 1 end
+[08:20:11][effect_impl.cpp:22746]: [2200.7.5] Log effect, file: events/assign.txt line: 136. SHLAB N 3 begin
+[08:20:11][effect_impl.cpp:22746]: [2200.7.5] Log effect, file: events/assign.txt line: 137. SHLAB N 3 free
+[08:20:11][effect_impl.cpp:22746]: [2200.7.5] Log effect, file: events/assign.txt line: 138. SHLAB N 3 legal
+[08:20:11][effect_impl.cpp:22746]: [2200.7.5] Log effect, file: events/assign.txt line: 140. SHLAB N 3 station fleet
+[08:20:11][effect_impl.cpp:22746]: [2200.7.5] Log effect, file: events/assign.txt line: 142. SHLAB N 3 port
+[08:20:11][effect_impl.cpp:22746]: [2200.7.5] Log effect, file: events/assign.txt line: 143. SHLAB N 3 known loss
+[08:20:11][effect_impl.cpp:22746]: [2200.7.5] Log effect, file: events/assign.txt line: 147. SHLAB N 3 energy
+[08:20:11][effect_impl.cpp:22746]: [2200.7.5] Log effect, file: events/assign.txt line: 148. SHLAB N 3 alloys
+[08:20:11][effect_impl.cpp:22746]: [2200.7.5] Log effect, file: events/assign.txt line: 149. SHLAB N 3 reserves
+[08:20:11][effect_impl.cpp:22746]: [2200.7.5] Log effect, file: events/assign.txt line: 156. SHLAB N 3 standard
+[08:20:11][effect_impl.cpp:22746]: [2200.7.5] Log effect, file: events/assign.txt line: 157. SHLAB N 3 margin
+[08:20:11][effect_impl.cpp:22746]: [2200.7.5] Log effect, file: events/assign.txt line: 158. SHLAB N 3 available
+[08:20:11][effect_impl.cpp:22746]: [2200.7.5] Log effect, file: events/assign.txt line: 160. SHLAB N 3 militarist
+[08:20:11][effect_impl.cpp:22746]: [2200.7.5] Log effect, file: events/assign.txt line: 161. SHLAB N 3 xenophobe
+[08:20:11][effect_impl.cpp:22746]: [2200.7.5] Log effect, file: events/assign.txt line: 163. SHLAB N 3 danger
+[08:20:11][effect_impl.cpp:22746]: [2200.7.5] Log effect, file: events/assign.txt line: 166. SHLAB N 3 end
+[08:20:14][effect_impl.cpp:22746]: [2200.7.13] Log effect, file:  line: 1. SHLIVE N3 finished

@@ -1,0 +1,15 @@
+{
+  "checks": 114688,
+  "admitted": 23,
+  "time": {
+    "sh_inbox": 30,
+    "sh_warned@from": 720,
+    "sh_extra": 150,
+    "sh_second_lock": 155,
+    "sh_second@from": 150,
+    "sh_first@from": 150,
+    "sh_notice": 150,
+    "sh_window": 360
+  },
+  "scope": "offline guard truth table incl. impossible and adversarial inputs, peer legal link abstracted"
+}

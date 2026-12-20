@@ -1,0 +1,319 @@
+namespace = shlab
+# Test-only AI targets in a disposable galaxy. All combat outcomes use the engine.
+country_event = {
+    id = shlab.1
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { is_country_type = default is_ai = no is_multiplayer = no }
+    immediate = { country_event = { id = shlab.2 days = 4 } }
+}
+country_event = {
+    id = shlab.2
+    hide_window = yes
+    is_triggered_only = yes
+    immediate = {
+        if = { limit = { host_has_dlc = "Apocalypse" } log = "SHLAB P Apocalypse" }
+        if = { limit = { host_has_dlc = "Nemesis" } log = "SHLAB P Nemesis" }
+        if = { limit = { is_difficulty = 4 } log = "SHLAB P level4" }
+        if = { limit = { any_country = { is_country_type = dormant_marauders } } log = "SHLAB P clans" }
+        while = {
+            count = 3
+            random_country = {
+                limit = {
+                    sh_active = yes is_nomadic = no is_subject = no is_homicidal = no
+                    exists = capital_scope.solar_system.starbase
+                    capital_scope.solar_system = { any_neighbor_system = { NOT = { exists = starbase } NOT = { exists = space_owner } } }
+                    NOT = { has_country_flag = qa_subject }
+                }
+                set_country_flag = qa_subject
+                country_event = { id = shlab.3 }
+            }
+        }
+    }
+}
+country_event = {
+    id = shlab.3
+    hide_window = yes
+    is_triggered_only = yes
+    immediate = {
+        if = {
+            limit = { NOT = { any_country = { has_country_flag = qa_one } } }
+            set_country_flag = qa_one
+            set_variable = { which = qa_id value = 1 }
+        }
+        else_if = {
+            limit = { NOT = { any_country = { has_country_flag = qa_two } } }
+            set_country_flag = qa_two
+            set_variable = { which = qa_id value = 2 }
+        }
+        else = {
+            set_country_flag = qa_three
+            set_variable = { which = qa_id value = 3 }
+        }
+        log = "SHLAB P [Root.qa_id] host [Root.GetRealName]"
+        capital_scope.solar_system = {
+            random_neighbor_system = {
+                limit = { NOT = { exists = starbase } NOT = { exists = space_owner } }
+                save_event_target_as = qa_field
+                set_star_flag = qa_field
+            }
+        }
+        if = {
+            limit = { exists = event_target:qa_field }
+            event_target:qa_field = { create_starbase = { size = starbase_outpost owner = root } }
+            country_event = { id = shlab.4 days = 3 }
+        }
+        if = {
+            limit = { any_owned_design = { is_ship_size = military_station_small } }
+            capital_scope.solar_system.starbase = {
+                spawn_free_defense_platform = yes
+                spawn_free_defense_platform = yes
+            }
+            log = "SHLAB P [Root.qa_id] test installation"
+        }
+        country_event = { id = shlab.8 days = 52 }
+        country_event = { id = shlab.5 days = 1 }
+        country_event = { id = shlab.5 days = 6 }
+        country_event = { id = shlab.5 days = 18 }
+        country_event = { id = shlab.5 days = 36 }
+        country_event = { id = shlab.5 days = 50 }
+        country_event = { id = shlab.5 days = 56 }
+        country_event = { id = shlab.5 days = 72 }
+        country_event = { id = shlab.5 days = 80 }
+        country_event = { id = shlab.5 days = 85 }
+        country_event = { id = shlab.5 days = 100 }
+        country_event = { id = shlab.5 days = 135 }
+        country_event = { id = shlab.5 days = 23 }
+        country_event = { id = shlab.5 days = 27 }
+        country_event = { id = shlab.5 days = 31 }
+        country_event = { id = shlab.5 days = 52 }
+        country_event = { id = shlab.5 days = 57 }
+        country_event = { id = shlab.5 days = 59 }
+        country_event = { id = shlab.5 days = 61 }
+        country_event = { id = shlab.5 days = 70 }
+        country_event = { id = shlab.5 days = 75 }
+        country_event = { id = shlab.5 days = 77 }
+        country_event = { id = shlab.5 days = 79 }
+        country_event = { id = shlab.5 days = 83 }
+        country_event = { id = shlab.5 days = 86 }
+        country_event = { id = shlab.5 days = 88 }
+        country_event = { id = shlab.5 days = 90 }
+        country_event = { id = shlab.5 days = 93 }
+        country_event = { id = shlab.5 days = 103 }
+        country_event = { id = shlab.5 days = 112 }
+        country_event = { id = shlab.5 days = 115 }
+        country_event = { id = shlab.5 days = 120 }
+        country_event = { id = shlab.5 days = 123 }
+        country_event = { id = shlab.5 days = 144 }
+        country_event = { id = shlab.5 days = 147 }
+        country_event = { id = shlab.5 days = 152 }
+        country_event = { id = shlab.5 days = 175 }
+        country_event = { id = shlab.5 days = 180 }
+        
+    }
+}
+country_event = {
+    id = shlab.4
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_active = yes has_country_flag = qa_subject }
+    immediate = {
+        random_system_within_border = {
+            limit = { has_star_flag = qa_field exists = starbase }
+            save_event_target_as = qa_witness
+        }
+        random_country = {
+            limit = { is_country_type = dormant_marauders exists = owner_species }
+            save_event_target_as = qa_clan
+        }
+        if = {
+            limit = { exists = event_target:qa_witness exists = event_target:qa_clan }
+            create_country = {
+                name = event_target:qa_clan type = marauder_raiders
+                species = event_target:qa_clan.owner_species
+                flag = event_target:qa_clan
+                effect = { save_event_target_as = qa_raider }
+            }
+            if = {
+                limit = { exists = event_target:qa_raider }
+                if = {
+                    limit = { NOT = { has_country_flag = qa_three } }
+                    establish_communications_no_message = event_target:qa_raider
+                }
+                event_target:qa_raider = {
+                    set_faction_hostility = { target = root set_hostile = yes set_neutral = no set_friendly = no }
+                }
+                create_fleet = {
+                    name = "NAME_Raiders"
+                    effect = {
+                        set_owner = event_target:qa_clan
+                        create_marauder_raiders = yes
+                        set_owner = event_target:qa_raider
+                        set_fleet_stance = aggressive
+                        set_aggro_range_measure_from = self
+                        set_aggro_range = 150
+                        set_location = { target = event_target:qa_witness.star distance = 25 angle = 0 }
+                    }
+                }
+                log = "SHLAB P [Root.qa_id] raid placed"
+            }
+        }
+        
+    }
+}
+country_event = {
+    id = shlab.5
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_active = yes has_country_flag = qa_subject }
+    immediate = {
+        log = "SHLAB P [Root.qa_id] begin"
+        if = { limit = { can_change_policy = defense_platform_protocols } log = "SHLAB P [Root.qa_id] free" }
+        if = { limit = { can_set_policy = { policy = defense_platform_protocols option = defense_platform_reinforced_plating } } log = "SHLAB P [Root.qa_id] legal" }
+        if = { limit = { has_policy_flag = defense_platform_reinforced_plating } log = "SHLAB P [Root.qa_id] reinforced" }
+        if = { limit = { any_owned_fleet = { is_defense_platform_fleet = yes } } log = "SHLAB P [Root.qa_id] station fleet" }
+        if = { limit = { capital_scope.solar_system.starbase.fleet = { has_modifier = defense_platform_reinforced_field } } log = "SHLAB P [Root.qa_id] capital field" }
+        if = { limit = { any_owned_starbase = { is_controlled_by = root has_starbase_size >= starbase_starport exists = fleet fleet = { is_disabled = no is_in_combat = no } } } log = "SHLAB P [Root.qa_id] port" }
+        if = { limit = { has_country_flag = sh_hit_raid } log = "SHLAB P [Root.qa_id] known loss" }
+        if = { limit = { has_country_flag = sh_hit_unknown } log = "SHLAB P [Root.qa_id] unidentified loss" }
+        if = { limit = { has_country_flag = sh_fire_raid } log = "SHLAB P [Root.qa_id] attacked" }
+        if = { limit = { has_country_flag = sh_alert_unknown } log = "SHLAB P [Root.qa_id] unknown attack" }
+        if = { limit = { has_monthly_income = { resource = energy value > 5 } } log = "SHLAB P [Root.qa_id] energy" }
+        if = { limit = { has_monthly_income = { resource = alloys value > 2 } } log = "SHLAB P [Root.qa_id] alloys" }
+        if = { limit = { has_resource = { type = energy amount > 400 } } log = "SHLAB P [Root.qa_id] reserves" }
+        if = { limit = { has_country_flag = sh_line_lesson } log = "SHLAB P [Root.qa_id] lesson" }
+        if = { limit = { has_country_flag = sh_line_pattern } log = "SHLAB P [Root.qa_id] recurrence" }
+        if = { limit = { has_country_flag = sh_line_window } log = "SHLAB P [Root.qa_id] window" }
+        if = { limit = { has_country_flag = sh_line_sample } log = "SHLAB P [Root.qa_id] sample" }
+        if = { limit = { has_country_flag = sh_line_duty } log = "SHLAB P [Root.qa_id] duty" }
+        if = { limit = { has_country_flag = sh_pace } log = "SHLAB P [Root.qa_id] pace" }
+        if = { limit = { sh_line_standard = yes } log = "SHLAB P [Root.qa_id] standard" }
+        if = { limit = { sh_line_margin = yes } log = "SHLAB P [Root.qa_id] margin" }
+        if = { limit = { sh_free = yes } log = "SHLAB P [Root.qa_id] available" }
+        if = { limit = { is_gestalt = yes } log = "SHLAB P [Root.qa_id] gestalt" }
+        if = { limit = { is_militarist = yes } log = "SHLAB P [Root.qa_id] militarist" }
+        if = { limit = { is_xenophobe = yes } log = "SHLAB P [Root.qa_id] xenophobe" }
+        if = { limit = { any_owned_ship = { is_defense_platform_ship = yes } } log = "SHLAB P [Root.qa_id] platform" }
+        if = { limit = { any_relation = { has_communications = root sh_line_enemy = yes any_controlled_fleet = { sh_inside = yes fleet_power > 500 } } } log = "SHLAB P [Root.qa_id] danger" }
+        if = { limit = { has_country_flag = sh_line_calm } log = "SHLAB P [Root.qa_id] calm" }
+        
+        set_variable = { which = q_batteries value = 0 }
+        set_variable = { which = q_guns value = 0 }
+        set_variable = { which = q_loc value = 0 }
+        every_owned_ship = {
+            limit = { is_defense_platform_ship = yes }
+            if = { limit = { is_ship_size = military_station_small } root = { change_variable = { which = q_batteries value = 1 } } }
+            if = { limit = { is_ship_size = ion_cannon } root = { change_variable = { which = q_guns value = 1 } } }
+        }
+        capital_scope.solar_system.starbase.fleet = {
+            every_owned_ship = {
+                limit = { is_defense_platform_ship = yes }
+                root = { change_variable = { which = q_loc value = 1 } }
+            }
+        }
+        export_modifier_to_variable = { modifier = ship_military_station_small_upkeep_mult variable = q_cost }
+        log = "SHLAB P [Root.qa_id] counts [Root.q_batteries] [Root.q_guns] [Root.q_loc] rate [Root.q_cost]"
+        export_trigger_value_to_variable = { trigger = resource_income_compare parameters = { resource = energy } variable = q_in }
+        export_trigger_value_to_variable = { trigger = resource_revenue_compare parameters = { resource = energy } variable = q_rev }
+        export_trigger_value_to_variable = { trigger = resource_expenses_compare parameters = { resource = energy } variable = q_out }
+        export_trigger_value_to_variable = { trigger = resource_expenses_compare parameters = { resource = energy category = ships } variable = q_ships }
+        export_trigger_value_to_variable = { trigger = resource_expenses_compare parameters = { resource = energy category = ship_components } variable = q_parts }
+        export_trigger_value_to_variable = { trigger = resource_income_to_expenditure_balance_ratio parameters = { resource = energy } variable = q_balance }
+        export_resource_stockpile_to_variable = { resource = energy variable = q_reserve }
+        log = "SHLAB P [Root.qa_id] monthly energy [Root.q_in] [Root.q_rev] [Root.q_out] [Root.q_ships] [Root.q_parts] [Root.q_balance] [Root.q_reserve]"
+        export_trigger_value_to_variable = { trigger = resource_income_compare parameters = { resource = alloys } variable = q_in }
+        export_trigger_value_to_variable = { trigger = resource_revenue_compare parameters = { resource = alloys } variable = q_rev }
+        export_trigger_value_to_variable = { trigger = resource_expenses_compare parameters = { resource = alloys } variable = q_out }
+        export_trigger_value_to_variable = { trigger = resource_expenses_compare parameters = { resource = alloys category = ships } variable = q_ships }
+        export_trigger_value_to_variable = { trigger = resource_expenses_compare parameters = { resource = alloys category = ship_components } variable = q_parts }
+        export_trigger_value_to_variable = { trigger = resource_income_to_expenditure_balance_ratio parameters = { resource = alloys } variable = q_balance }
+        export_resource_stockpile_to_variable = { resource = alloys variable = q_reserve }
+        log = "SHLAB P [Root.qa_id] monthly alloys [Root.q_in] [Root.q_rev] [Root.q_out] [Root.q_ships] [Root.q_parts] [Root.q_balance] [Root.q_reserve]"
+        export_trigger_value_to_variable = { trigger = resource_income_compare parameters = { resource = food } variable = q_in }
+        export_trigger_value_to_variable = { trigger = resource_revenue_compare parameters = { resource = food } variable = q_rev }
+        export_trigger_value_to_variable = { trigger = resource_expenses_compare parameters = { resource = food } variable = q_out }
+        export_trigger_value_to_variable = { trigger = resource_expenses_compare parameters = { resource = food category = ships } variable = q_ships }
+        export_trigger_value_to_variable = { trigger = resource_expenses_compare parameters = { resource = food category = ship_components } variable = q_parts }
+        export_trigger_value_to_variable = { trigger = resource_income_to_expenditure_balance_ratio parameters = { resource = food } variable = q_balance }
+        export_resource_stockpile_to_variable = { resource = food variable = q_reserve }
+        log = "SHLAB P [Root.qa_id] monthly food [Root.q_in] [Root.q_rev] [Root.q_out] [Root.q_ships] [Root.q_parts] [Root.q_balance] [Root.q_reserve]"
+        export_trigger_value_to_variable = { trigger = resource_income_compare parameters = { resource = energy } variable = q_net }
+        export_trigger_value_to_variable = { trigger = resource_revenue_compare parameters = { resource = energy } variable = q_gross }
+        export_trigger_value_to_variable = { trigger = resource_expenses_compare parameters = { resource = energy } variable = q_spend }
+        export_trigger_value_to_variable = { trigger = resource_income_to_expenditure_balance_ratio parameters = { resource = energy } variable = q_ratio }
+        log = "SHLAB P [Root.qa_id] compare energy [Root.q_net] [Root.q_gross] [Root.q_spend] [Root.q_ratio]"
+        if = { limit = { resource_income_to_expenditure_balance_ratio = { resource = energy value > 0 } } log = "SHLAB P [Root.qa_id] ratio energy 0" }
+        if = { limit = { resource_income_to_expenditure_balance_ratio = { resource = energy value > 0.3 } } log = "SHLAB P [Root.qa_id] ratio energy 0.3" }
+        if = { limit = { resource_income_to_expenditure_balance_ratio = { resource = energy value > 0.6 } } log = "SHLAB P [Root.qa_id] ratio energy 0.6" }
+        if = { limit = { resource_income_to_expenditure_balance_ratio = { resource = energy value > 1 } } log = "SHLAB P [Root.qa_id] ratio energy 1" }
+        if = { limit = { resource_income_to_expenditure_balance_ratio = { resource = energy value > 1.3 } } log = "SHLAB P [Root.qa_id] ratio energy 1.3" }
+        if = { limit = { resource_income_to_expenditure_balance_ratio = { resource = energy value > 1.6 } } log = "SHLAB P [Root.qa_id] ratio energy 1.6" }
+        if = { limit = { resource_income_to_expenditure_balance_ratio = { resource = energy value > 2 } } log = "SHLAB P [Root.qa_id] ratio energy 2" }
+        export_trigger_value_to_variable = { trigger = resource_income_compare parameters = { resource = alloys } variable = q_net }
+        export_trigger_value_to_variable = { trigger = resource_revenue_compare parameters = { resource = alloys } variable = q_gross }
+        export_trigger_value_to_variable = { trigger = resource_expenses_compare parameters = { resource = alloys } variable = q_spend }
+        export_trigger_value_to_variable = { trigger = resource_income_to_expenditure_balance_ratio parameters = { resource = alloys } variable = q_ratio }
+        log = "SHLAB P [Root.qa_id] compare alloys [Root.q_net] [Root.q_gross] [Root.q_spend] [Root.q_ratio]"
+        if = { limit = { resource_income_to_expenditure_balance_ratio = { resource = alloys value > 0 } } log = "SHLAB P [Root.qa_id] ratio alloys 0" }
+        if = { limit = { resource_income_to_expenditure_balance_ratio = { resource = alloys value > 0.3 } } log = "SHLAB P [Root.qa_id] ratio alloys 0.3" }
+        if = { limit = { resource_income_to_expenditure_balance_ratio = { resource = alloys value > 0.6 } } log = "SHLAB P [Root.qa_id] ratio alloys 0.6" }
+        if = { limit = { resource_income_to_expenditure_balance_ratio = { resource = alloys value > 1 } } log = "SHLAB P [Root.qa_id] ratio alloys 1" }
+        if = { limit = { resource_income_to_expenditure_balance_ratio = { resource = alloys value > 1.3 } } log = "SHLAB P [Root.qa_id] ratio alloys 1.3" }
+        if = { limit = { resource_income_to_expenditure_balance_ratio = { resource = alloys value > 1.6 } } log = "SHLAB P [Root.qa_id] ratio alloys 1.6" }
+        if = { limit = { resource_income_to_expenditure_balance_ratio = { resource = alloys value > 2 } } log = "SHLAB P [Root.qa_id] ratio alloys 2" }
+        export_trigger_value_to_variable = { trigger = resource_income_compare parameters = { resource = consumer_goods } variable = q_net }
+        export_trigger_value_to_variable = { trigger = resource_revenue_compare parameters = { resource = consumer_goods } variable = q_gross }
+        export_trigger_value_to_variable = { trigger = resource_expenses_compare parameters = { resource = consumer_goods } variable = q_spend }
+        export_trigger_value_to_variable = { trigger = resource_income_to_expenditure_balance_ratio parameters = { resource = consumer_goods } variable = q_ratio }
+        log = "SHLAB P [Root.qa_id] compare consumer_goods [Root.q_net] [Root.q_gross] [Root.q_spend] [Root.q_ratio]"
+        if = { limit = { resource_income_to_expenditure_balance_ratio = { resource = consumer_goods value > 0 } } log = "SHLAB P [Root.qa_id] ratio consumer_goods 0" }
+        if = { limit = { resource_income_to_expenditure_balance_ratio = { resource = consumer_goods value > 0.3 } } log = "SHLAB P [Root.qa_id] ratio consumer_goods 0.3" }
+        if = { limit = { resource_income_to_expenditure_balance_ratio = { resource = consumer_goods value > 0.6 } } log = "SHLAB P [Root.qa_id] ratio consumer_goods 0.6" }
+        if = { limit = { resource_income_to_expenditure_balance_ratio = { resource = consumer_goods value > 1 } } log = "SHLAB P [Root.qa_id] ratio consumer_goods 1" }
+        if = { limit = { resource_income_to_expenditure_balance_ratio = { resource = consumer_goods value > 1.3 } } log = "SHLAB P [Root.qa_id] ratio consumer_goods 1.3" }
+        if = { limit = { resource_income_to_expenditure_balance_ratio = { resource = consumer_goods value > 1.6 } } log = "SHLAB P [Root.qa_id] ratio consumer_goods 1.6" }
+        if = { limit = { resource_income_to_expenditure_balance_ratio = { resource = consumer_goods value > 2 } } log = "SHLAB P [Root.qa_id] ratio consumer_goods 2" }
+        if = {
+            limit = { OR = { has_country_flag = sh_line_funded is_variable_set = sh_line_net_energy is_variable_set = sh_line_net_alloys is_variable_set = sh_line_cost_energy is_variable_set = sh_line_cost_alloys } }
+            log = "SHLAB P [Root.qa_id] leftover"
+        }
+        
+        log = "SHLAB P [Root.qa_id] end"
+    }
+}
+starbase_event = {
+    id = shlab.6
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { exists = owner owner = { has_country_flag = qa_subject } }
+    immediate = {
+        log = "SHLAB P [Root.Owner.qa_id] base disabled"
+        if = { limit = { exists = from exists = from.owner from.owner = { is_country_type = marauder_raiders } } log = "SHLAB P [Root.Owner.qa_id] actual raider" }
+        if = { limit = { exists = from.owner owner = { has_communications = from.owner } } log = "SHLAB P [Root.Owner.qa_id] known" }
+        if = { limit = { exists = from.owner from.owner = { is_hostile = root.owner } } log = "SHLAB P [Root.Owner.qa_id] hostile" }
+        if = { limit = { exists = from from = { is_in_sensor_range_of_country = root.owner is_cloaked = no is_ship_class = shipclass_military } } log = "SHLAB P [Root.Owner.qa_id] seen" }
+        if = { limit = { exists = from.solar_system from.solar_system = { is_same_value = root.solar_system } } log = "SHLAB P [Root.Owner.qa_id] same" }
+        if = { limit = { is_controlled_by = owner } log = "SHLAB P [Root.Owner.qa_id] owner control" }
+    }
+}
+country_event = {
+    id = shlab.7
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = { has_country_flag = qa_subject last_changed_policy = defense_platform_protocols }
+    immediate = {
+        log = "SHLAB P [Root.qa_id] native change"
+        if = { limit = { has_policy_flag = defense_platform_reinforced_plating } log = "SHLAB P [Root.qa_id] native plating" }
+    }
+}
+
+country_event = {
+    id = shlab.8
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = { sh_active = yes has_country_flag = qa_subject has_country_flag = qa_three }
+    immediate = {
+        add_modifier = { modifier = qa_pressure days = 60 }
+        log = "SHLAB P [Root.qa_id] pressure"
+    }
+}

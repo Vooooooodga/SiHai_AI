@@ -1,0 +1,37 @@
+qa_read = {
+    export_resource_income_to_variable = { resource = minerals variable = qa_net }
+    export_resource_stockpile_to_variable = { resource = minerals variable = qa_m }
+    export_resource_stockpile_to_variable = { resource = trade variable = qa_trade }
+    export_resource_stockpile_to_variable = { resource = energy variable = qa_e }
+    export_trigger_value_to_variable = { trigger = fleet_power variable = qa_fleet }
+    log = "SHLAB F ledger \\[This.qa_m] \\[This.qa_net] \\[This.qa_trade] \\[This.qa_e] \\[This.qa_fleet]"
+    if = { limit = { has_policy_flag = diplo_stance_expansionist } log = "SHLAB F expansion" }
+    if = { limit = { has_policy_flag = diplo_stance_cooperative } log = "SHLAB F cooperation" }
+    if = { limit = { can_change_policy = diplomatic_stance } log = "SHLAB F unlocked" }
+    else = { log = "SHLAB F locked" }
+    if = { limit = { can_set_policy = { policy = diplomatic_stance option = diplo_stance_cooperative } } log = "SHLAB F permitted" }
+    if = { limit = { has_country_flag = sh_spare } log = "SHLAB F sh_spare" }
+    if = { limit = { has_country_flag = sh_tight } log = "SHLAB F sh_tight" }
+    if = { limit = { has_country_flag = sh_commit } log = "SHLAB F sh_commit" }
+    if = { limit = { has_country_flag = sh_diplomatic_review } log = "SHLAB F sh_diplomatic_review" }
+    if = { limit = { has_country_flag = sh_strain_sample } log = "SHLAB F sh_strain_sample" }
+    if = { limit = { has_country_flag = sh_calm_sample } log = "SHLAB F sh_calm_sample" }
+    if = { limit = { has_country_flag = sh_self_supply } log = "SHLAB F sh_self_supply" }
+    if = { limit = { has_country_flag = sh_open_trade } log = "SHLAB F sh_open_trade" }
+    if = { limit = { has_country_flag = sh_reset } log = "SHLAB F sh_reset" }
+    if = { limit = { has_country_flag = sh_home } log = "SHLAB F sh_home" }
+    if = { limit = { has_country_flag = sh_scout } log = "SHLAB F sh_scout" }
+    if = { limit = { has_country_flag = sh_hold } log = "SHLAB F sh_hold" }
+    if = { limit = { has_country_flag = sh_bridge } log = "SHLAB F sh_bridge" }
+    if = { limit = { has_country_flag = sh_guard } log = "SHLAB F sh_guard" }
+    if = { limit = { has_country_flag = sh_retry_local } log = "SHLAB F sh_retry_local" }
+    if = { limit = { sh_deficit = yes } log = "SHLAB F deficit" }
+    if = { limit = { sh_local_work = yes } log = "SHLAB F domestic" }
+    if = { limit = { sh_active = yes } log = "SHLAB F active" }
+    if = { limit = { has_resource = { type = minerals amount < 1000 } } log = "SHLAB F below" }
+    if = { limit = { has_monthly_income = { resource = minerals value < -1 } } log = "SHLAB F monthly" }
+    if = { limit = { resource_income_compare = { resource = minerals value < -1 } } log = "SHLAB F balance" }
+    if = { limit = { sh_trade_strain = yes } log = "SHLAB F stress" }
+    if = { limit = { sh_trade_calm = yes } log = "SHLAB F secure" }
+    log = "SHLAB F end"
+}

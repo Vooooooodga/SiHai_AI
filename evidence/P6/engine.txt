@@ -1,0 +1,5 @@
+[09:29:19][eventmanager.cpp:303]: >=== NAMESPACE > 'shlab' is set to #1100000
+[09:29:20][eventmanager.cpp:303]: >=== NAMESPACE > 'sihaiwater' is set to #10400000
+Workshop missing-file messages (IDs omitted) = 26
+Other nonempty lines = 1
+[09:29:15][static_modifier.cpp:128]: Missing modifier localization: qa_pressure

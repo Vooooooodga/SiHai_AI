@@ -1,0 +1,288 @@
+<!doctype html><html lang="zh-Hans"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'"><title>四海 · 文明策略推演</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 45% 10%,#16293870,transparent 70%),#0a1018;color:#ecf1f5;font:15px/1.58 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft Yahei",sans-serif;color-scheme:dark}main{max-width:1250px;margin:auto;padding:32px 32px 40px}header,.line,nav,.barlabel,footer{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}h1,h2,h3,p{margin:0}h1{font-size:clamp(26px,3.1vw,40px);font-weight:600;letter-spacing:1px;line-height:1.4}h2{font-size:17px;font-weight:600}h3{font-size:14px;color:#b7c7d5;font-weight:500}.small,.k{color:#97afc1;font-size:13px}.k{font:12px/1.7 ui-monospace,monospace;letter-spacing:1.8px;color:#82dcd0}.prompt{color:#b9c7d4;margin-top:6px}.chip{border:1px solid #415569;border-radius:4px;color:#aac0d3;padding:6px 11px;font-size:13px}nav{justify-content:flex-start;margin:23px 0 16px;gap:8px}button,select{appearance:none;font:inherit;color:#c1cddb;background:#162333;border:1px solid #34465b;padding:8px 13px;border-radius:6px;cursor:pointer;font-size:14px;transition:background .15s}button:hover,select:hover{background:#243649;border-color:#7693aa}button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #ffc790;outline-offset:3px}button[aria-pressed=true]{color:#91e3d5;border-color:#559890;background:#153732}button.reset{margin-left:auto;background:transparent}section,.panel{background:#101b28;border:1px solid #2c4051;border-radius:12px;overflow:hidden}section{margin-top:14px;padding:20px 22px}.panel{padding:21px}
+#lab{display:grid;grid-template-columns:minmax(0,1.33fr) minmax(0,1fr);gap:14px}section{padding:19px;margin-top:14px}.panel{padding:20px}.map{background:radial-gradient(ellipse at 50% 45%,#213d5185,transparent 60%),#0a1521}.pair{font-size:13px;color:#a4bcd5}.result{color:#96e2d6;font-size:18px}.legend{display:flex;gap:18px;align-items:center;justify-content:center;flex-wrap:wrap;color:#a9c2d2;font-size:12px}svg{display:block;width:100%;height:auto;max-height:326px;margin:7px 0}svg text{font-family:inherit}svg g[role]{cursor:pointer;outline:0}svg g[role]:hover rect,svg g[role]:focus rect{stroke:#fff}button[disabled]{cursor:default;opacity:.4}
+input,select{appearance:auto;min-width:0;font:inherit;color:#deebf6;accent-color:#74d9c7}select,input[type=number]{padding:6px 8px;background:#0b1520;font-size:14px;border:1px solid #354960;border-radius:5px}input[type=range]{width:100%;display:block;cursor:pointer}label{font-size:13px;color:#aec2d6}label input[type=number]{width:78px;margin-left:5px}#controls{display:grid;grid-template-columns:minmax(0,1.7fr) 1fr 1fr 1fr;gap:17px;margin:16px 0 4px}#controls select{width:100%}output{color:#96dfd3;font-variant-numeric:tabular-nums;float:right}#modes{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:13px}#modes button{text-align:left;display:flex;flex-direction:column;gap:4px;padding:12px}#modes strong{font-size:18px;font-weight:550}#modes .small{font-size:12px}#modeNote{padding-top:9px;font-size:14px;color:#c8d7e4}.head{padding:10px 0 16px}.gauge{display:flex;border-radius:4px;height:10px;gap:2px;overflow:hidden;margin:5px 0 3px}.gauge i{min-width:0}#belief{padding:13px 0 0}.numbers{display:flex;justify-content:space-between;font-size:12px;gap:4px;flex-wrap:wrap;font-variant-numeric:tabular-nums}.meter{margin-top:12px}.story{background:#0c1622;margin:14px 0 0;padding:12px 15px;border-radius:6px;font-size:14px;color:#d2e0ea}.story p+p{margin-top:6px}.hint{color:#b3c6d7;font-size:13px;line-height:1.65;margin:9px 0 2px}.rows{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:15px}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}th,td{padding:7px 8px;text-align:right;border-bottom:1px solid #23374a}th{color:#a7c1d2;font-weight:500}td:first-child,th:first-child{text-align:left}#edit input{width:62px;padding:4px 5px;text-align:center;color:#e3f2fa}#edit td,#edit th{text-align:center}#edit td:first-child,#edit th:first-child{text-align:left}.hot{color:#ffc08b}.teal{color:#81dbcd}.dim{color:#acbed0}.tick{font:600 16px ui-monospace,monospace;color:#8edfd0}.rowbutton{padding:4px 9px;font-size:13px}summary{cursor:pointer;color:#bdd5eb}details p{font-size:14px;margin-top:9px;color:#b7cbdb}footer{color:#8ea7b9;font-size:12px;margin-top:16px}.disabled{opacity:.55}.badge{font-size:13px;color:#8fe0ce}.header-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.map .line select{font-size:13px}.links{font-size:13px;line-height:1.8;color:#b3ccde}button{touch-action:manipulation}.explain{border-left:2px solid #78c6bb;padding-left:10px;color:#b5c8d8;font-size:13px;margin-top:13px}
+@media(max-width:920px){main{padding:21px 15px}#lab,.rows{grid-template-columns:1fr}#controls,#modes{grid-template-columns:1fr 1fr}.panel,section{padding:16px}#modes button{padding:9px}.chip{display:none}}@media(max-width:520px){#edit input{width:46px}td,th,#edit td{padding:6px 4px}#modes strong{font-size:16px}#modes{gap:6px}h1{font-size:25px}#controls{gap:10px}.header-controls{gap:6px}button{padding:6px 10px}#modes button .small{font-size:11px}.legend{gap:10px}section,.panel{padding:13px}nav{margin:15px 0}}
+.cgrid{display:grid;grid-template-columns:1fr 1fr;gap:36px;margin:18px 0 0}.cgrid h3{color:#83dbc8}.cgrid label{display:block;margin-top:11px}.cgrid select{margin-left:15px;width:calc(100% - 97px)}.cgrid input[type=range]{margin:3px 0}#aidRes{color:#95e4d3;font-size:20px}#matrix tr.sel{background:#193747}.sep{margin:42px 0 32px;border-top:1px solid #32475c}th{font-weight:500}#near,#matrix{margin-top:10px}#near td:last-child,#matrix td:last-child{color:#93ddc6}h1{letter-spacing:normal}@media(max-width:730px){.cgrid{grid-template-columns:1fr;gap:18px}.cgrid select{margin-left:5px;width:calc(100% - 72px)}.cgrid label{font-size:13px}.sep{margin:28px 0}}</style></head><body><main>
+<header><div><div class="k">四海　/　制度实验　01</div><h1>愿意救援，为什么没有出兵？</h1><p class="prompt">求援即时送达。固定同一个边境危机，只改四条制度规则，比较 16 种组合。</p></div><div class="chip">独立模型　·　与《群星》隔离</div></header>
+<section><div class="line"><h2>关口告急</h2><div class="header-controls"><button id="aid0">差一天</button><button id="aid1">换届时情报反转</button><button id="aid2">提前集结的代价</button></div></div>
+<p class="hint">相邻文明请求你派舰队保卫唯一通道。你知道路程需要 3 天，集结需要 2 天。对方能看见抵达结果，未必看得到你的内部程序。这里的天数、收益和规则均为实验假设。</p>
+<div class="cgrid">
+<div><h3>制度　·　四项可独立切换</h3>
+<label>提案权<select id="initiate"><option>中央独占提案</option><option>边区也能提案</option></select></label>
+<label>批准权<select id="veto"><option>行政单签</option><option>后勤部门须会签</option></select></label>
+<label>前线授权<select id="mobilize"><option>获批后集结</option><option>提案后即可集结</option></select></label>
+<label>承诺继承<select id="renew"><option>授权跨任期有效</option><option>新任须复议</option></select></label>
+</div><div><h3>文化、认知与环境　·　全组共用</h3>
+<label>重视救助邻国的程度 <output id="careN"></output><input id="care" type="range" min="0" max="4" step=".5"></label>
+<label>初报推测的关口失守概率 <output id="riskN"></output><input id="risk" type="range" min="0" max="100" step="5"></label>
+<label>本土撤防风险折价 <output id="homeRiskN"></output><input id="homeRisk" type="range" min="0" max="6" step=".5"></label>
+<label>最迟抵达日 <output id="deadlineN"></output><input id="deadline" type="range" min="4" max="10" step="1"></label>
+<label><input type="checkbox" id="shift"> 初次批准后换届</label>
+<label>换届时更新的失守概率 <output id="laterN"></output><input id="later" type="range" min="0" max="100" step="5"></label>
+</div></div></section>
+<section><div class="line"><h2 id="aidRes" aria-live="polite"></h2><span class="small" id="aidStat"></span></div><div class="story" id="aidStory"></div>
+<div class="scroll"><table id="near"></table></div><p class="hint">每行只切换一条规则，其余与当前选择相同。点按第一列切换。提前集结耗费 1 单位，即使最终未派兵也不能收回。</p>
+<details style="margin-top:14px"><summary>查看全部 16 种组合与计算方法</summary>
+<p>提案时各机构估算避免损失的价值。用当时所知的失守概率乘各自关心的损失，再加上共同的救助意愿，达到出兵负担就支持。中央、边区、行政、后勤分别按 4、9、6、5 单位损失衡量。负担为 2 加本土撤防风险折价。所有制度使用相同数字。机构分歧、救援能避免损失等均为假设。</p>
+<p>第 0 天有人支持才提案，单签需 1 天，会签需 2 天。提前集结可与审批并行，未获最终授权不能越境。初批后若发生换届，续批制度多花 1 天，使用新报告再评估。跨任期授权沿用原决定。为单独观察继承效应，这次模型没有额外的撤令通道。各机构按同一事前负担复核，未再细分沉没成本。预估赶不上就取消出发。</p><p>表中天数是获准后推算的最早抵达日，超过期限不实际发舰。集结费只记录已经发生的部分，已派兵的总负担还包括航行和撤防。表内不模拟战斗胜负。16 行是对照条件，行数占比不代表发生概率。</p>
+<div class="scroll"><table id="matrix"></table></div></details></section>
+<div class="sep"></div>
+<header><div><div class="k">四海　/　独立实验　02</div><h1>消息到了，对方会履约吗？</h1><p class="prompt">通讯即时，承诺可以落空。每个文明只有一艘船，这一轮用去采集、互换还是截货？</p></div><div class="chip">下方参数仅作用于此实验</div></header>
+<nav><span class="tick" id="clock"></span><button id="home">回到开局</button><button id="prev">上轮</button><button id="next">下一轮</button><button id="plus">＋30 轮</button><label style="flex:1;min-width:105px"><input type="range" min="0" max="180" value="60" id="time" aria-label="推演进度"></label><label>种子<input id="seed" type="number" value="42" min="1" max="999999"></label><button id="reseed">换一组</button><button class="reset" id="reset">重置实验 02</button></nav>
+<div id="lab"><div class="panel map"><div class="line"><h2>航线记录</h2><label>查看双方　<select id="edge"></select></label></div><div id="sky"></div>
+<div class="legend"><span class="teal">青色数字　成交</span><span class="hot">橙色数字　实际截获</span><span>点击数字切换航线</span></div>
+<div class="explain" id="mapnote"></div></div>
+<div class="panel"><div class="line"><h2 id="pairtitle"></h2><button class="rowbutton" id="flip">对方视角 ⇄</button></div>
+<div class="line" style="margin-top:12px"><span class="result" id="what"></span><span class="pair" id="when"></span></div><div id="belief"></div><div id="story" class="story"></div><p class="hint" id="evnote"></p></div></div>
+<section><div class="line"><h2>记忆方式对照</h2><span class="small">同一初始资源、相遇顺序与随机抽数　·　点选切换</span></div><div id="modes"></div><p id="modeNote"></p>
+<div id="controls"><label>航区资源分布<select id="gap"><option value="1">相近　5 ∶ 3</option><option value="2">分化　6 ∶ 2</option><option value="3">互补　7 ∶ 1</option></select></label>
+<label>落空误报率 <output id="noiseN"></output><input aria-label="落空误报率" type="range" id="noise" min="0" max="60" step="5"></label>
+<label>截货成本 <output id="costN"></output><input aria-label="截货成本" type="range" id="cost" min="0" max="2" step=".25"></label>
+<label style="align-self:center"><input type="checkbox" id="evo"> 每 30 轮模仿与变异</label></div><label style="display:block;max-width:360px;margin:14px 0">邀约对最终行动的影响 <output id="responseN"></output><input id="response" aria-label="邀约影响" type="range" min="0" max="100" step="5"></label><div class="line"><label><input type="checkbox" id="price" checked> 用可见信息估算行动收益</label><button id="caseDemo" class="rowbutton">载入误报示例（重置实验 02）</button></div><p class="hint" id="evolution"></p></section>
+<div class="rows"><div class="panel"><div class="line"><h2>反应表</h2><label>文明　<select id="who"></select></label></div>
+<p class="hint">编辑初始权重，程序按每行总和归一化。初始反应表相同。试着只改一个文明「货物被截」后的选择。</p>
+<label>截货倾向中转化为邀约的比例 <output id="offerN"></output><input id="offer" type="range" min="0" max="100" step="5" aria-label="邀约偏移"></label><div id="edit" class="scroll"></div><div class="line" style="margin-top:13px"><button id="revenge">被截后偏向反击</button><button id="forgive">被截后再试互换</button><button id="same">恢复该方</button></div>
+<p class="hint">实验 02 的每次调整都从开局重算到所选轮次。若开启模仿，此表仍显示初始规则。实际选择见上方航线。</p></div>
+<div class="panel"><div class="line"><h2>最近的相遇</h2><span class="small" id="historyPair"></span></div><div class="scroll" id="history"></div><p class="hint">点击轮次回放。星号表示收到错误报告，截货实际没有发生。净产出按本轮结算。</p><div id="adapt" class="links"></div></div></div>
+<section><details><summary>推演规则、隐状态与简化假设</summary>
+<p>每轮四方两两相遇，每三轮各遇一次。两方盛产矿，两方盛产水，位置由种子决定。每方每轮获得 8 单位原料，一矿一水合成 1 单位产出。每轮用新原料，剩余不结转，累计产出不能购买额外机会。</p>
+<p>可选的收益估算用自己的资源、公开货种和对方各行动的预测概率，算出每个行动相对留在本地的预期增产。未用隐模型时，预测概率一律各占三分之一。将原权重乘以 exp(0.85 × 预期增产)，再归一化。这一步发生在邀约前，不知道对方会怎么选。</p><p>双方先独立抽取是否发邀约。发出概率为互换倾向加上截货倾向乘该方的邀约偏移。即时收到邀约后，按滑杆比例把「收到互换邀约」一行混入原行动概率。双方再同时抽取行动。可以设为零，检验同样的世界中忽略消息会怎样。邀约只是意向，计划改变也会导致失约。</p><p>采集可多带回 1 单位本地稀缺原料。互换时，双方均出货且货种互补，等量交换 1、2 或 3 单位本地优势原料，否则退回。单方截货能拿走对方送出的货物或新采原料，两边都截货则没有货物。不论成败都扣截货成本。拿到自己不缺的原料未必增产。互换落空有概率被误报成遭截，实际结算不变。</p>
+<p>公开信息包括货种、当轮邀约与设定的误报率。双方当轮末收到各自的报告。滤波器只看实际交互报告，邀约只影响选择，不作为对方类型的证据。隐藏倾向有三种，分别偏向采集、互换、截货。它们是观察者的猜测，对手没有内置类型。初始概率均等。每轮保留 92% 旧信念并混入 8% 均匀分布。每种倾向下，模型假定相应行动概率 80%，其余各 10%。按自身行动、双方公开货种与收到的报告做贝叶斯更新，不使用对方真实行动或误报标记。</p>
+<p>首次接触以首行为基础。之后，隐模型将预测的三种行动分别映射到反应表前三行并加权，占决策的 65%。其余 35% 取上次观察对应的反应，随时间向首行衰减。这些系数是实验假设，未经拟合。该模型同时改变记忆与选策，收益差异不能只归因于滤波。</p>
+<p>可选的文化传播每 30 轮结算一次。启用后假设各方公开这段时间的总产出和使用过的规则。各方抽取一位同行，若对方当期净产出更高，复制其当期用过的一行权重，并随机转移最多 5 点权重。所有复制同时发生。产出也可能受地理和运气影响，模仿未必有益。</p>
+<p>只是为了让你回放，网页保留最多 180 轮记录。每次决策使用已掌握的规则、当前信念、最近报告和本轮可见信息。四种模式共用相同初始规则、产出与成本。总产出高不等于每个文明都过得更好。此处没有运行《群星》，也没有对游戏速度或胜率作预测。</p>
+</details></section><footer><span>四海　·　制度与互动　·　讨论稿 0.2</span><span>本地运行　不联网　不读取游戏或存档　刷新恢复默认</span></footer>
+</main><script>
+const N=['泉','岚','砾','汐'],C=['#8fe0ce','#ffb079','#a3b6fa','#f0cf7c'];
+const acts=['采集','互换','截货'],events=['没有记录','互换成交','货物被截','互换落空','采集返航','截到货物','截货未果','收到互换邀约'];
+const policy=[[38,52,10],[10,85,5],[45,25,30],[44,44,12],[54,39,7],[20,25,55],[48,36,16],[10,80,10]];
+const clone=x=>JSON.parse(JSON.stringify(x));
+const initial=()=>({seed:42,mode:3,gap:3,noise:5,cost:0.5,offer:[10,10,10,10],response:40,price:true,evo:false,rules:N.map(()=>clone(policy))});
+const clip=(x,a,b)=>Math.max(a,Math.min(b,x));
+function rng(seed) {let s=seed>>>0;return ()=>{s=(Math.imul(1664525,s)+1013904223)>>>0;return s/4294967296}}
+const links=[[0,1],[2,3],[0,2],[1,3],[0,3],[1,2]];
+function draw(p,x) {const sum=p[0]+p[1]+p[2]; if(!sum)throw Error('Empty distribution');return x*sum<p[0]?0:x*sum<p[0]+p[1]?1:2}
+function norm(v){const t=v.reduce((a,b)=>a+b,0);return v.map(p=>p/t)}
+// T(dt) = rho^dt I + (1-rho^dt) U ; U has identical uniform rows.
+function forecast(cell,t){const r=Math.pow(.92,t-cell.t);return cell.b.map(q=>q*r+(1-r)/3)}
+function likely(b){return b.map(q=>.1+.7*q)}
+function predictAction(cell,ev,table,prior,t){
+ const r=norm(table[ev]),f=likely(prior);
+ if(cell.t===0)return r;
+ const hot=Math.pow(.92,t-cell.t);
+ const anchors=[0,1,2].map(k=>norm(table[k]));
+ return r.map((v,k)=>.35*(hot*v+(1-hot)*anchors[0][k])+.65*f.reduce((sum,u,m)=>sum+u*anchors[m][k],0));
+}
+// Only observer's own order, local report, public cargo compatibility and known sensor error.
+function evidence(own,obs,opp,complement,noise){
+ if(own===0)return Number(obs===(opp===2?2:4));
+ if(own===2)return Number(obs===(opp===2?6:5));
+ if(opp===2)return Number(obs===2);
+ if(opp===1&&complement)return Number(obs===1);
+ return obs===2?noise:obs===3?1-noise:0;
+}
+function posterior(prior,own,obs,complement,noise){
+ const e=[0,1,2].map(opp=>evidence(own,obs,opp,complement,noise));
+ const z=prior.map((p,k)=>p*(.1*(e[0]+e[1]+e[2])+.7*e[k]));
+ return z.some(v=>v>0)?norm(z):prior.slice()
+}
+function priceChoice(c,p,q,matching){
+ const u=[1-q[2],matching?c.gap*q[1]:0,(matching?c.gap*q[1]:q[0])-c.cost];
+ return {utility:u,choice:c.price?norm(p.map((v,k)=>v*Math.exp(.85*u[k]))):p.slice()}
+}
+function run(c,rounds){
+ const random=rng(c.seed),mutate=rng((c.seed+2891)>>>0),rules=clone(c.rules);
+ const cells=N.map(()=>N.map(()=>({t:0,b:[1/3,1/3,1/3]})));
+ const signal=rng(c.seed^629),memory=N.map(()=>[0,0,0,0,0]),scores=[0,0,0,0],period=[0,0,0,0],seen=N.map(()=>new Set());
+ const edges=links.map(([i,j])=>({i,j,n:0,swap:0,raid:0,hits:0,miss:0,rows:[]})),changes=[],trace=[];
+ const type=[0,1,0,1]; for(let i=3;i>0;--i){let j=Math.floor(random()*(i+1));[type[i],type[j]]=[type[j],type[i]]}
+ let order=[0,1,2];
+ for(let t=1;t<=rounds;t++){
+  if((t-1)%3===0){for(let i=2;i>0;--i){let j=Math.floor(random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}}
+  const rolls=N.map(()=>[random(),random()]);
+  for(let m=0;m<2;m++){
+   const edge=edges[2*order[(t-1)%3]+m]; const pair=[edge.i,edge.j];
+   const [a,b]=pair.map((i,index)=>{
+    let j=pair[1-index],ev=c.mode===0?0:memory[i][c.mode===1?4:j],cell=cells[i][j],prior=forecast(cell,t);
+    const base=c.mode===3?predictAction(cell,ev,rules[i],prior,t):norm(rules[i][ev]);
+    const q=likely(prior),matching=type[i]!==type[j],{choice:p,utility}=priceChoice(c,base,q,matching);
+    const sent=signal()<p[1]+p[2]*c.offer[i]/100;
+    seen[i].add(ev);
+    const stock=[4,4];stock[type[i]]+=c.gap;stock[1-type[i]]-=c.gap;
+    return {i,j,ev,p,prior,q,utility,sent,roll:rolls[i][0],stock,falseAlarm:false}
+   });
+   for(const x of [a,b]){
+    x.received=x===a?b.sent:a.sent;
+    x.pre=x.p;
+    if(x.received&&c.response>0){
+     const blend=c.response/100;
+     const reply=norm(rules[x.i][7]);
+     x.p=x.p.map((p,k)=>(1-blend)*p+blend*reply[k]);seen[x.i].add(7);
+    }
+    x.act=draw(x.p,x.roll);x.obs=[4,3,6][x.act];
+   }
+   edge.n++;let title='各自行动',matched=false,capture=false;
+   for(const x of [a,b])if(x.act===0)x.stock[1-type[x.i]]++;
+   if(a.act===1&&b.act===1){
+    if(type[a.i]!==type[b.i]&&c.gap>0){
+     for(const x of [a,b]){x.stock[type[x.i]]-=c.gap;x.stock[1-type[x.i]]+=c.gap;x.obs=1}
+     matched=true;edge.swap++;title='互换成交';
+    }else title='货种不互补';
+   }else if(a.act===2||b.act===2){
+    edge.raid++;
+    if(a.act===2&&b.act===2){title='两船都没有带货'}
+    else{
+     const x=a.act===2?a:b,y=x===a?b:a;
+     const cargo=y.act===0?1:c.gap,which=y.act===0?1-type[y.i]:type[y.i];
+     if(cargo>0){x.stock[which]+=cargo;y.stock[which]-=cargo;x.obs=5;y.obs=2;capture=true;edge.hits++;title=N[x.i]+'截获'+N[y.i]+'的货物'}else title='没有可截取的货物';
+    }
+   }else if(a.act===1||b.act===1)title='未达成互换';
+   for(const x of [a,b]){
+    if(x.obs===3&&rolls[x.i][1]*100<c.noise){x.obs=2;x.falseAlarm=true;edge.miss++}
+    if(c.mode===3){
+     x.b=posterior(x.prior,x.act,x.obs,type[x.i]!==type[x.j],c.noise/100);
+     cells[x.i][x.j]={b:x.b,t};
+    }
+    x.net=Math.min(...x.stock)-(x.act===2?c.cost:0);
+    scores[x.i]+=x.net;period[x.i]+=x.net;
+    memory[x.i][x.j]=x.obs;memory[x.i][4]=x.obs;
+   }
+   const row={t,a,b,title,matched,capture};edge.rows.push(row);trace.push(row);
+  }
+  if(c.evo&&t%30===0){
+   const before=clone(rules);
+   for(let i=0;i<4;i++){
+    const j=(i+1+Math.floor(mutate()*3))%4,eligible=[...seen[j]],ev=eligible[Math.floor(mutate()*eligible.length)],src=Math.floor(mutate()*3),to=(src+1+Math.floor(mutate()*2))%3;
+    if(period[j]<=period[i])continue;
+    const p=before[j][ev].slice(),d=Math.min(5,p[src]);p[src]-=d;p[to]+=d;
+    if(p.every((v,k)=>v===rules[i][ev][k]))continue;
+    changes.push({t,i,j,ev,p,old:rules[i][ev].slice(),a:period[i],b:period[j]});rules[i][ev]=p;
+   }
+   period.fill(0);seen.forEach(set=>set.clear())
+  }
+ }
+ return {cells,memory,type,edges,trace,scores,rules,changes}
+}
+const $=id=>document.getElementById(id);
+const opts=(arr)=>arr.map((n,i)=>'<option value="'+i+'">'+n+'</option>').join('');
+const modes=['不记过往','只记上次接触','按对象记上次','按对象推测倾向'];
+const notes=['每次都以首行开局，仍会响应本轮邀约。','使用最近一次经历，即使当时面对的是别国。','每国分别记得与对方上一次接触的报告。','用隐马尔可夫模型压缩过往报告，并在久未接触时降低确信程度。对方没有预设类型。'];
+let c=initial(),turn=60,edge=0,flip=false,who=0;
+const points=[[115,59],[465,59],[115,276],[465,276]],labels=[[290,59],[290,276],[115,167],[465,167],[247,141],[247,194]];
+const pairname=(k)=>links[k].map(i=>N[i]).join(' ↔ ');
+$('edge').innerHTML=opts(links.map((v,i)=>pairname(i)));$('who').innerHTML=opts(N.map(n=>n+'文明'));
+const pct=a=>(a*100).toFixed(1)+'%';
+function bar(title,p,names){return '<div class="meter"><div class="small">'+title+'</div><div class="gauge">'+p.map((v,i)=>'<i style="flex:'+v+';background:'+C[i]+'"></i>').join('')+'</div><div class="numbers">'+p.map((v,i)=>'<span style="color:'+C[i]+'">'+names[i]+' '+pct(v)+'</span>').join('')+'</div></div>'}
+function map(r){
+ let d=rng(79),s='<svg viewBox="0 0 580 337" role="group" aria-label="四个文明六条航线。方框从左至右为成交和截获次数。"><defs>';
+ for(let i=0;i<4;i++)s+='<radialGradient cx="32%" cy="23%" r="78%" id="g'+i+'"><stop stop-color="#fff"/><stop offset=".35" stop-color="'+C[i]+'"/><stop offset="1" stop-color="#162438"/></radialGradient>';
+ s+='</defs>';
+ for(let i=0;i<200;i++)s+='<circle cx="'+d()*580+'" cy="'+d()*337+'" r="'+(.2+d()*.9)+'" fill="#bdd7f3" opacity="'+(.2+d()*.52)+'"/>';
+ r.edges.forEach((e,k)=>{
+  let [x,y]=points[e.i],[u,v]=points[e.j],col=e.swap>e.hits?'#72dbca':e.swap<e.hits?'#fbaf74':'#8b9cb7';
+  s+='<path d="M'+x+' '+y+'L'+u+' '+v+'" stroke="'+col+'" stroke-width="'+(k===edge?4:1.8)+'" opacity="'+(k===edge?1:.52)+'" '+(k===edge?'':'stroke-dasharray="5 4"')+'/>';
+ });
+ r.edges.forEach((e,k)=>{
+  const [x,y]=labels[k];
+  s+='<g role="button" aria-label="'+pairname(k)+' 成交'+e.swap+' 截获'+e.hits+'" tabindex="0" data-link="'+k+'" transform="translate('+x+' '+y+')"><rect x="-33" y="-14" width="66" height="28" rx="7" stroke="'+(k===edge?'#dbeaff':'#3d5165')+'" fill="#101e2c"/><text font-weight="600" y="5" text-anchor="middle" font-size="16"><tspan x="-15" fill="#87e3d2">'+e.swap+'</tspan><tspan x="0" fill="#647a8f">/</tspan><tspan x="15" fill="#ffb278">'+e.hits+'</tspan></text></g>';
+ });
+ points.forEach(([x,y],i)=>{
+  const offset=i%2?40:-40,tag=i%2?'start':'end';
+  s+='<g transform="translate('+x+' '+y+')"><circle r="34" fill="'+C[i]+'" opacity=".08"/><circle r="28" fill="none" stroke="'+C[i]+'" opacity=".38"/><circle r="20" fill="url(#g'+i+')"/><ellipse rx="33" ry="7" fill="none" stroke="'+C[i]+'" transform="rotate(-24)" opacity=".7"/><text x="'+offset+'" y="-7" text-anchor="'+tag+'" fill="'+C[i]+'" font-size="19">'+N[i]+'</text><text x="'+offset+'" y="15" text-anchor="'+tag+'" font-size="15" fill="#dbe6f0">'+(r.type[i]?'水':'矿')+' '+r.scores[i]+'</text></g>';
+ });
+ $('sky').innerHTML=s+'</svg>';
+ $('mapnote').textContent='全局回放。星球旁为优势原料与累计净产出。选中双方共相遇 '+r.edges[edge].n+' 次，其中误报 '+r.edges[edge].miss+' 次。';
+}
+function pairView(r){
+ const e=r.edges[edge],i=flip?e.j:e.i,j=flip?e.i:e.j,xs=e.rows,latest=xs.at(-1);
+ $('pairtitle').textContent=N[i]+' 看 '+N[j]+'　·　'+modes[c.mode];
+ $('what').textContent=latest?latest.title:'双方还没见过';$('when').textContent=latest?'最近相遇　'+latest.t+' 轮':'';
+ $('historyPair').textContent=N[i]+' / '+N[j];
+ if(!latest){$('story').textContent='等待首次碰面。';$('belief').innerHTML='';$('evnote').textContent='';}
+ else{
+ const x=flip?latest.b:latest.a,y=flip?latest.a:latest.b;
+ $('belief').innerHTML=(c.mode===3?bar('相遇后，'+N[i]+' 对对方倾向的估计',x.b,['自采','互换','截货']):'')+bar('出航前，'+N[i]+' 最终如何抽取行动',x.p,acts);
+ $('story').innerHTML='<p><span class="teal">当时依据</span>　'+events[x.ev]+'。'+(x.received?'收到了'+N[j]+'的即时邀约。':'对方没有发出邀约。')+'</p><p>本方'+(x.sent?'发出邀约':'没有邀约')+'，选择'+acts[x.act]+'。回报为「'+events[x.obs]+'」'+(x.falseAlarm?' <span class="hot">误报</span>':'')+'。</p><p><span class="dim">回放可见</span>　'+N[j]+'选择'+acts[y.act]+'，收到「'+events[y.obs]+'」的报告。</p>';
+ if(c.price)$('story').innerHTML+='<p class="dim">邀约前预计增产（采集 / 互换 / 截货）　'+x.utility.map(v=>v.toFixed(2)).join(' / ')+'</p>';
+ $('evnote').textContent='抽数 '+pct(x.roll)+'，按采集、互换、截货的顺序落入区间。'+(x.received?'收到邀约前，互换概率为 '+pct(x.pre[1])+'。':'')+'本方净产出 '+x.net+'。';
+ }
+ $('history').innerHTML='<table><thead><tr><th>轮次</th><th>'+N[i]+'</th><th>'+N[j]+'</th><th>净产出</th></tr></thead><tbody>'+xs.slice(-7).reverse().map(row=>{
+ let x=flip?row.b:row.a,y=flip?row.a:row.b;
+ return '<tr><td><button data-t="'+row.t+'" class="rowbutton">'+row.t+'</button></td><td>'+acts[x.act]+(x.falseAlarm?' *':'')+'</td><td>'+acts[y.act]+(y.falseAlarm?' *':'')+'</td><td>'+x.net+' / '+y.net+'</td></tr>'
+ }).join('')+'</tbody></table>';
+ $('adapt').innerHTML=r.changes.slice(-3).reverse().map(a=>'第 '+a.t+' 轮　'+N[a.i]+' 参考 '+N[a.j]+' 的「'+events[a.ev]+'」，新权重 '+a.p.join(' / ')).join('<br>');
+}
+function show(){
+ $('clock').textContent='第 '+turn+' 轮';$('time').value=turn;$('prev').disabled=turn<1;$('next').disabled=$('plus').disabled=turn>=180;
+ $('edge').value=edge;$('seed').value=c.seed;
+ for(const k of ['gap','noise','cost','response']){$(k).value=c[k];if($(k+'N'))$(k+'N').textContent=c[k]+(k==='cost'?'':'%')}
+ $('price').checked=c.price;$('evo').checked=c.evo;$('who').value=who;$('offer').value=c.offer[who];$('offerN').textContent=c.offer[who]+'%';
+ let variants=modes.map((_,mode)=>run({...c,mode},turn)),r=variants[c.mode];map(r);pairView(r);
+ $('modes').innerHTML=variants.map((x,k)=>'<button aria-pressed="'+(k===c.mode)+'" data-mode="'+k+'"><span>'+modes[k]+'</span><strong>'+x.scores.reduce((a,b)=>a+b,0)+' <small>总产出</small></strong><span class="small">成交 '+x.edges.reduce((n,z)=>n+z.swap,0)+'　截获 '+x.edges.reduce((n,z)=>n+z.hits,0)+'</span></button>').join('');
+ $('modeNote').textContent=notes[c.mode];$('evolution').textContent=c.evo?'每隔 30 轮比较产出，已更新 '+r.changes.length+' 次反应。变化见回放下方。':'反应表固定。打开模仿后，每隔 30 轮向本期产出更高的同行学习一行规则并轻微变异。';
+}
+function editor(){
+ $('edit').innerHTML='<table><thead><tr><th>当时观察</th>'+acts.map(a=>'<th>'+a+'</th>').join('')+'</tr></thead><tbody>'+c.rules[who].map((p,i)=>'<tr><td>'+events[i]+'</td>'+p.map((n,k)=>'<td><input type="number" min="0" max="100" aria-label="'+events[i]+acts[k]+'" data-event="'+i+'" data-a="'+k+'" value="'+n+'"></td>').join('')+'</tr>').join('')+'</tbody></table>'
+}
+function tick(t){turn=clip(Math.round(t),0,180);show()}
+$('home').onclick=()=>tick(0);$('prev').onclick=()=>tick(turn-1);$('next').onclick=()=>tick(turn+1);$('plus').onclick=()=>tick(turn+30);$('time').oninput=e=>tick(+e.target.value);
+$('reset').onclick=()=>{c=initial();who=edge=0;turn=60;flip=false;editor();show()};
+$('seed').onchange=e=>{c.seed=clip(Math.round(+e.target.value||1),1,999999);show()};$('reseed').onclick=()=>{c.seed=c.seed%999999+1;show()};
+function link(k){edge=k;flip=false;show()}
+$('sky').onclick=e=>{let g=e.target.closest('[data-link]');if(g)link(+g.dataset.link)};
+$('sky').onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();let g=e.target.closest('[data-link]');if(g)link(+g.dataset.link)}};
+$('edge').onchange=e=>link(+e.target.value);$('flip').onclick=()=>{flip=!flip;show()};
+$('history').onclick=e=>{let btn=e.target.closest('button');if(btn)tick(+btn.dataset.t)};
+$('modes').onclick=e=>{let btn=e.target.closest('button');if(btn){c.mode=+btn.dataset.mode;show()}};
+for(const k of ['gap','noise','cost','response'])$(k).oninput=e=>{c[k]=+e.target.value;show()};
+$('price').onchange=e=>{c.price=e.target.checked;show()};$('caseDemo').onclick=()=>{c=initial();c.seed=4;edge=0;who=1;flip=true;editor();tick(11)};
+$('evo').onchange=e=>{c.evo=e.target.checked;show()};
+$('who').onchange=e=>{who=+e.target.value;editor();show()};
+$('offer').oninput=e=>{c.offer[who]=+e.target.value;show()};
+$('edit').onchange=e=>{let el=e.target,k=+el.dataset.a,i=+el.dataset.event,p=c.rules[who][i];p[k]=clip(Math.round(+el.value||0),0,100);if(!p.some(v=>v>0))p[k]=1;el.value=p[k];show()};
+$('revenge').onclick=()=>{c.rules[who][2]=[10,5,85];editor();show()};$('forgive').onclick=()=>{c.rules[who][2]=[15,80,5];editor();show()};
+$('same').onclick=()=>{c.rules[who]=clone(policy);c.offer[who]=10;editor();show()};editor();show();
+const axes=['initiate','veto','mobilize','renew'],axnames=['提案权','批准权','前线授权','承诺继承'],sLabels=[['中央','含边区'],['单签','会签'],['等授权','可预备'],['延续','复议']],inputNames=['care','risk','homeRisk','deadline','later'];
+function evaluateAid(code,s){
+ const [local,dual,early,review]=axes.map((_,k)=>!!(code&(1<<k)));
+ const load=2+s.homeRisk, value=(p,w)=>p*w/100+s.care, supports=(p,w)=>value(p,w)+1e-9>=load;
+ const agenda=supports(s.risk,4)||local&&supports(s.risk,9);
+ const accept=p=>supports(p,6)&&(!dual||supports(p,5));
+ const vote=agenda&&accept(s.risk),recheck=vote&&s.shift&&review;
+ const ok=vote&&(!recheck||accept(s.later)),days=1+Number(dual)+Number(recheck);
+ const eta=ok?(early?Math.max(days,2):days+2)+3:null;
+ const go=ok&&eta<=s.deadline;
+ const fee=Number(go||early&&agenda);
+ const result=!agenda?'未能提案':!vote?!supports(s.risk,6)?'行政未批准':'后勤未会签':!ok?'复议未通过':go?'及时抵达':'预计迟到，取消出发';
+ return {code,load,agenda,vote,recheck,ok,days,eta,go,fee,result,early,local,dual,review,
+  values:[4,9,6,5].map(w=>value(s.risk,w).toFixed(2)),later:[6,5].map(w=>value(s.later,w).toFixed(2))};
+}
+function chooseCode(code){axes.forEach((k,i)=>$(k).selectedIndex=code>>i&1);renderAid()}
+function renderAid(){
+ const code=axes.reduce((a,k,i)=>a+($(k).selectedIndex<<i),0),s={shift:$('shift').checked};
+ for(const k of inputNames){s[k]=+$(k).value;$(k+'N').textContent=k==='later'&&!s.shift?'无换届':s[k]+(k==='deadline'?' 天':['risk','later'].includes(k)?'%':'')}
+ $('later').disabled=!s.shift;
+ const all=Array.from({length:16},(_,i)=>evaluateAid(i,s)),a=all[code];
+ $('aidRes').textContent=a.result+(a.eta==null?'':'　·　最快第 '+a.eta+' 天，期限第 '+s.deadline+' 天');
+ $('aidStat').textContent=all.filter(i=>i.go).length+' / 16 种制度能按时抵达';
+ const [center,border,exec,log]=a.values;
+ let lines=['各方眼中的救援价值　中央 '+center+'、边区 '+border+'、行政 '+exec+'、后勤 '+log+'。共同门槛为 '+a.load+'。'];
+ lines.push(a.agenda?(Number(center)>=a.load?'中央支持提案。':'中央未提案，边区发起。')+(a.early?'前线同步集结。':'前线等待最终命令。')+(a.vote?'第 '+(a.dual?2:1)+' 天获批。':a.result+'。'):'有提案权的机构均未达到门槛。');
+ if(a.vote&&s.shift)lines.push(a.review?'换届后复议需 1 天。新报告下行政估值 '+a.later[0]+(a.dual?'，后勤估值 '+a.later[1]:'')+'。'+(a.ok?'授权续期。':'授权失效。'):'换届后授权延续。新报告不触发再表决。');
+ if(a.ok)lines.push('审批共 '+a.days+' 天，集结 2 天'+(a.early?'，两者并行':'，两者串行')+'，航行再需 3 天。'+(a.go?'舰队出发。':'已知来不及，取消出发。'));
+ lines.push('已发生的集结费为 '+a.fee+'。'+(a.go?'邻国看见援军抵达。':'邻国只知道援军没到。仅凭这一点无法判断对方的意图。'));
+ $('aidStory').innerHTML=lines.map(t=>'<p>'+t+'</p>').join('');
+ const cols='<th>最快抵达</th><th>集结费</th><th>结果</th>';
+ const data=r=>'<td>'+(r.eta==null?'—':'第 '+r.eta+' 天')+'</td><td>'+r.fee+'</td><td>'+r.result+'</td></tr>';
+ const btn=(id,t)=>'<button class="rowbutton" data-code="'+id+'">'+t+'</button>';
+ $('near').innerHTML='<thead><tr><th>只改一项</th><th>改为</th>'+cols+'</tr></thead><tbody>'+axnames.map((k,i)=>{let d=code^(1<<i);return '<tr><td>'+btn(d,k)+'</td><td>'+sLabels[i][d>>i&1]+'</td>'+data(all[d])}).join('')+'</tbody>';
+ $('matrix').innerHTML='<thead><tr>'+axnames.map(k=>'<th>'+k+'</th>').join('')+cols+'</tr></thead><tbody>'+all.map((r,d)=>'<tr class="'+(d===code?'sel':'')+'">'+axes.map((_,i)=>{let t=sLabels[i][d>>i&1];return '<td>'+(i?t:btn(d,t))+'</td>'}).join('')+data(r)).join('')+'</tbody>';
+}
+function scenario(id){const [code,...v]=[[11,2,70,3,7,70],[15,2,90,3,8,20],[7,1,70,3,6,70]][id];inputNames.forEach((k,i)=>$(k).value=v[i]);$('shift').checked=id!==2;chooseCode(code)}
+for(const k of axes.concat(inputNames,'shift'))$(k).oninput=renderAid;
+for(const k of ['near','matrix'])$(k).onclick=e=>{let btn=e.target.closest('[data-code]');if(btn)chooseCode(+btn.dataset.code)};
+for(let i=0;i<3;i++)$('aid'+i).onclick=()=>scenario(i);
+scenario(0);
+</script></body></html>

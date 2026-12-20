@@ -1,0 +1,2 @@
+on_game_start_country = { events = { shlab.1 } }
+on_fleet_destroyed_victim = { events = { shlab.11 } }

@@ -1,0 +1,7 @@
+[03:46:25][eventmanager.cpp:303]: >=== NAMESPACE > 'shlab' is set to #1100000
+[03:46:25][eventmanager.cpp:303]: >=== NAMESPACE > 'sihaiwater' is set to #10400000
+Workshop missing-file messages (IDs omitted) = 26
+Other nonempty lines = 3
+[03:52:39][effect.cpp:250]: Empty if/else_if with no dependent else_ifs or elses at  file:  line: 1, no effects are executed
+[03:52:39][trigger_impl.cpp:1713]: Scripted Trigger R is invalid at  file:  line: 1
+[03:52:39][trigger_impl.cpp:1684]: [ file:  line: 1]: Error in scripted trigger, cannot find: R

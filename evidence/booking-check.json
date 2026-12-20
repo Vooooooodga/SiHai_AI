@@ -1,0 +1,6 @@
+{
+  "scope": "Offline replay of parsed booking actions. No engine IDs, actual timers or money. Native owner and callback inputs supplied.",
+  "kinds": 36,
+  "pairs": 1296,
+  "stops": 540
+}

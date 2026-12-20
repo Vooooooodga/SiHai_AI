@@ -1,0 +1,48 @@
+[01:09:08][game_application.cpp:264]: Game Version: Corona Borealis v4.6.2
+[01:10:00][gamestate.cpp:7017]: Generating Galaxy! Random seed for the launch option: random=816262398
+[01:10:00][galaxy_generator.cpp:4569]: Generating World! Specified Seed: 1665751760
+[01:10:09][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/learning.txt line: 18. SHLAB S difficulty 4
+[01:10:09][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/learning.txt line: 19. SHLAB DLC Distant Stars
+[01:10:09][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/learning.txt line: 20. SHLAB DLC Apocalypse
+[01:10:15][effect_impl.cpp:22746]: [2200.3.10] Log effect, common/scripted_effects/sihai.txt:98 @ scripted effect sh_accept at file: events/learning.txt line: 93. SIHAI RESERVE
+[01:10:15][effect_impl.cpp:22746]: [2200.3.10] Log effect, common/scripted_effects/sihai.txt:105 @ scripted effect sh_accept at file: events/learning.txt line: 93. SIHAI SPARE
+[01:10:15][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/learning.txt line: 96. SHLAB S A double miss and reserved
+[01:10:15][effect_impl.cpp:22746]: [2200.3.10] Log effect, common/scripted_effects/sihai_source.txt:19 @ scripted effect sh_echo at file: events/learning.txt line: 99. SIHAI FOLLOW UP
+[01:10:15][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/learning.txt line: 108. SHLAB S A one step repaired
+[01:10:15][effect_impl.cpp:22746]: [2200.3.10] Log effect, common/scripted_effects/qa.txt:11 @ scripted effect shlab_status at file: events/learning.txt line: 110. SHLAB 不明帝国 minerals 700 income -111.62388 trade 700 fleet 215.74219
+[01:10:15][effect_impl.cpp:22746]: [2200.3.10] Log effect, common/scripted_effects/qa.txt:12 @ scripted effect shlab_status at file: events/learning.txt line: 110. SHLAB policy EXPANSIONIST
+[01:10:15][effect_impl.cpp:22746]: [2200.3.10] Log effect, common/scripted_effects/qa.txt:14 @ scripted effect shlab_status at file: events/learning.txt line: 110. SHLAB can_change yes
+[01:10:15][effect_impl.cpp:22746]: [2200.3.10] Log effect, common/scripted_effects/qa.txt:16 @ scripted effect shlab_status at file: events/learning.txt line: 110. SHLAB can_set yes
+[01:10:15][effect_impl.cpp:22746]: [2200.3.10] Log effect, common/scripted_effects/qa.txt:17 @ scripted effect shlab_status at file: events/learning.txt line: 110. SHLAB deficit
+[01:10:15][effect_impl.cpp:22746]: [2200.3.10] Log effect, common/scripted_effects/qa.txt:18 @ scripted effect shlab_status at file: events/learning.txt line: 110. SHLAB viable
+[01:10:15][effect_impl.cpp:22746]: [2200.3.10] Log effect, common/scripted_effects/qa.txt:20 @ scripted effect shlab_status at file: events/learning.txt line: 110. SHLAB active
+[01:10:15][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/learning.txt line: 118. SHLAB S A residual blocks
+[01:10:15][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/learning.txt line: 120. SHLAB S A unchanged
+[01:10:15][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/learning.txt line: 123. SHLAB S A neutral eligible
+[01:10:15][effect_impl.cpp:22746]: [2200.3.10] Log effect, common/scripted_effects/sihai.txt:117 @ scripted effect sh_consider at file: events/learning.txt line: 124. SIHAI COOPERATIVE 不明帝国
+[01:10:15][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/learning.txt line: 131. SHLAB S A switched locked
+[01:10:21][effect_impl.cpp:22746]: [2200.5.13] Log effect, file: events/learning.txt line: 217. SHLAB S two contacts
+[01:10:22][effect_impl.cpp:22746]: [2200.6.1] Log effect, file: events/sihai.txt line: 228. SIHAI RECOVERED 不明帝国
+[01:10:25][effect_impl.cpp:22746]: [2200.6.25] Log effect, file: events/learning.txt line: 238. SHLAB S sender valid
+[01:10:25][effect_impl.cpp:22746]: [2200.6.25] Log effect, file: events/sihai_external.txt line: 60. SIHAI CRISIS LOSS
+[01:10:25][effect_impl.cpp:22746]: [2200.6.25] Log effect, common/scripted_effects/sihai_warning.txt:30 @ scripted effect sh_offer_warning at file: events/sihai_external.txt line: 61. SIHAI WARNING HELD
+[01:10:25][effect_impl.cpp:22746]: [2200.6.26] Log effect, file: events/learning.txt line: 258. SHLAB S WEST controlled
+[01:10:26][effect_impl.cpp:22746]: [2200.7.8] Log effect, file: events/sihai_warning.txt line: 24. SIHAI REGIONAL ONE
+[01:10:27][effect_impl.cpp:22746]: [2200.7.19] Log effect, file: events/learning.txt line: 277. SHLAB S single notice no identity
+[01:10:27][effect_impl.cpp:22746]: [2200.7.19] Log effect, file: events/learning.txt line: 279. SHLAB S west link
+[01:10:27][effect_impl.cpp:22746]: [2200.7.19] Log effect, file: events/learning.txt line: 280. SHLAB S east link
+[01:10:27][effect_impl.cpp:22746]: [2200.7.19] Log effect, file: events/learning.txt line: 281. SHLAB S no ship budget
+[01:10:29][effect_impl.cpp:22746]: [2200.8.12] Log effect, file: events/learning.txt line: 311. SHLAB S repeat blocked after inbox
+[01:10:30][effect_impl.cpp:22746]: [2200.8.21] Log effect, file: events/learning.txt line: 238. SHLAB S sender valid
+[01:10:30][effect_impl.cpp:22746]: [2200.8.21] Log effect, file: events/sihai_external.txt line: 60. SIHAI CRISIS LOSS
+[01:10:30][effect_impl.cpp:22746]: [2200.8.21] Log effect, common/scripted_effects/sihai_warning.txt:30 @ scripted effect sh_offer_warning at file: events/sihai_external.txt line: 61. SIHAI WARNING HELD
+[01:10:30][effect_impl.cpp:22746]: [2200.8.22] Log effect, file: events/learning.txt line: 259. SHLAB S EAST controlled
+[01:10:31][effect_impl.cpp:22746]: [2200.9.4] Log effect, file: events/sihai_warning.txt line: 18. SIHAI REGIONAL TWO
+[01:10:32][effect_impl.cpp:22746]: [2200.9.12] Log effect, file: events/learning.txt line: 331. SHLAB S independent sources no identity
+[01:10:32][effect_impl.cpp:22746]: [2200.9.12] Log effect, file: events/learning.txt line: 332. SHLAB S modest ships eligible
+[01:10:41][effect_impl.cpp:22746]: [2200.12.19] Log effect, file: events/learning.txt line: 353. SHLAB S oldest expired no extension
+[01:10:41][effect_impl.cpp:22746]: [2200.12.19] Log effect, file: events/learning.txt line: 354. SHLAB S ships closed
+[01:11:22][trigger_impl.cpp:23701]: [2201.10.16] Log trigger, file:  line: 1. SHLIVE S window clear
+[01:11:23][effect_impl.cpp:22746]: [2201.10.16] Log effect, file: events/sihai_external.txt line: 60. SIHAI CRISIS LOSS
+[01:11:35][effect_impl.cpp:22746]: [2201.12.4] Log effect, file: events/sihai_external.txt line: 60. SIHAI CRISIS LOSS
+[01:11:35][effect_impl.cpp:22746]: [2201.12.4] Log effect, common/scripted_effects/sihai_warning.txt:30 @ scripted effect sh_offer_warning at file: events/sihai_external.txt line: 61. SIHAI WARNING HELD

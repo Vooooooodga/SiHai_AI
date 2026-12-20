@@ -1,0 +1,11 @@
+[05:13:05][game_application.cpp:264]: Game Version: Corona Borealis v4.6.2
+[05:13:57][gamestate.cpp:7017]: Generating Galaxy! Random seed for the launch option: random=1212325994
+[05:13:58][galaxy_generator.cpp:4569]: Generating World! Specified Seed: 1411448905
+[05:14:18][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/shelter.txt line: 14. SHLAB H level4
+[05:14:18][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/shelter.txt line: 15. SHLAB H Apocalypse
+[05:14:18][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/shelter.txt line: 16. SHLAB H Distant Stars
+[05:14:18][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/shelter.txt line: 44. SHLAB H 1 host 联合贾克雷政权 极权主义
+[05:14:18][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/shelter.txt line: 52. SHLAB H 1 sender 卡札姆星海国度 极权主义
+[05:14:18][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/shelter.txt line: 44. SHLAB H 2 host 星海德萨坎联合 极权主义
+[05:14:18][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/shelter.txt line: 52. SHLAB H 2 sender 人类联邦 军事独裁制
+[05:19:38][effect_impl.cpp:22746]: [2200.1.7] Log effect, file:  line: 1. SHLIVE H1 player_out ai_in specials_out end

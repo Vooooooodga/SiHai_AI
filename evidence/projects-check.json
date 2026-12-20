@@ -1,0 +1,115 @@
+{
+  "scope": "Offline eligibility combinations, thresholds and step operators. Direct transitions before expiry; not payment, ship orders or engine timing.",
+  "n": 6912,
+  "times": {
+    "sh_project_lock": 360,
+    "$CASE$": 135
+  },
+  "sequences": 256,
+  "snapshots": [
+    {
+      "level": 3,
+      "seq": "++--+-",
+      "series": [
+        0,
+        1,
+        1,
+        0,
+        -1,
+        0,
+        -1
+      ]
+    },
+    {
+      "level": 3,
+      "seq": "--++++",
+      "series": [
+        0,
+        -1,
+        -1,
+        0,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "level": 4,
+      "seq": "++--+-",
+      "series": [
+        0,
+        1,
+        1,
+        0,
+        -1,
+        0,
+        -1
+      ]
+    },
+    {
+      "level": 4,
+      "seq": "--++++",
+      "series": [
+        0,
+        -1,
+        -1,
+        0,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "level": 5,
+      "seq": "++--+-",
+      "series": [
+        0,
+        1,
+        2,
+        1,
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "level": 5,
+      "seq": "--++++",
+      "series": [
+        0,
+        -1,
+        -1,
+        0,
+        1,
+        2,
+        2
+      ]
+    },
+    {
+      "level": 6,
+      "seq": "++--+-",
+      "series": [
+        0,
+        1,
+        2,
+        1,
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "level": 6,
+      "seq": "--++++",
+      "series": [
+        0,
+        -1,
+        -1,
+        0,
+        1,
+        2,
+        2
+      ]
+    }
+  ]
+}

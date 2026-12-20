@@ -1,0 +1,156 @@
+namespace = shlab
+# Passive receipts only. No commands to alter resources, policies, contacts, ships or sh_ state.
+country_event = {
+    id = shlab.1
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { is_country_type = default is_ai = no is_multiplayer = no }
+    immediate = {
+        country_event = { id = shlab.2 days = 2 }
+    }
+}
+
+country_event = {
+    id = shlab.2
+    hide_window = yes
+    is_triggered_only = yes
+    immediate = {
+        if = { limit = { is_difficulty = 4 } log = "SHLAB V difficulty 4" }
+        if = { limit = { host_has_dlc = "BioGenesis" } log = "SHLAB DLC BioGenesis" }
+        if = { limit = { host_has_dlc = "Distant Stars Story Pack" } log = "SHLAB DLC Distant Stars" }
+        set_variable = { which = qa_n value = 0 }
+        every_country = {
+            limit = { sh_active = yes }
+            root = { change_variable = { which = qa_n value = 1 } }
+            set_variable = { which = qa_id value = root.qa_n }
+            set_country_flag = qa_known
+            country_event = { id = shlab.7 }
+        }
+    }
+}
+
+country_event = {
+    id = shlab.7
+    hide_window = yes
+    is_triggered_only = yes
+    immediate = {
+        log = "SHLAB V [Root.qa_id] participant"
+        if = { limit = { is_democratic_authority = yes } log = "SHLAB V [Root.qa_id] democratic_authority" }
+        if = { limit = { is_oligarchic_authority = yes } log = "SHLAB V [Root.qa_id] oligarchic_authority" }
+        if = { limit = { is_dictatorial_authority = yes } log = "SHLAB V [Root.qa_id] dictatorial_authority" }
+        if = { limit = { is_imperial_authority = yes } log = "SHLAB V [Root.qa_id] imperial_authority" }
+        if = { limit = { is_megacorp = yes } log = "SHLAB V [Root.qa_id] megacorp" }
+        if = { limit = { is_hive_empire = yes } log = "SHLAB V [Root.qa_id] hive_empire" }
+        if = { limit = { is_machine_empire = yes } log = "SHLAB V [Root.qa_id] machine_empire" }
+        if = { limit = { is_xenophile = yes } log = "SHLAB V [Root.qa_id] xenophile" }
+        if = { limit = { is_xenophobe = yes } log = "SHLAB V [Root.qa_id] xenophobe" }
+        if = { limit = { is_militarist = yes } log = "SHLAB V [Root.qa_id] militarist" }
+        if = { limit = { is_pacifist = yes } log = "SHLAB V [Root.qa_id] pacifist" }
+        if = { limit = { is_materialist = yes } log = "SHLAB V [Root.qa_id] materialist" }
+        if = { limit = { is_spiritualist = yes } log = "SHLAB V [Root.qa_id] spiritualist" }
+        if = { limit = { is_nomadic = yes } log = "SHLAB V [Root.qa_id] nomadic" }
+        if = { limit = { country_uses_bio_ships = yes } log = "SHLAB V [Root.qa_id] bio" }
+    }
+}
+
+country_event = {
+    id = shlab.3
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_active = yes has_country_flag = qa_known }
+    immediate = {
+        country_event = { id = shlab.4 days = 2 }
+    }
+}
+
+country_event = {
+    id = shlab.4
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_active = yes has_country_flag = qa_known }
+    immediate = {
+        if = { limit = { has_country_flag = sh_home } log = "SHLAB V [Root.qa_id] year home" }
+        if = { limit = { has_country_flag = sh_scout } log = "SHLAB V [Root.qa_id] year scout" }
+        if = { limit = { has_country_flag = sh_bridge } log = "SHLAB V [Root.qa_id] year bridge" }
+        if = { limit = { has_country_flag = sh_guard } log = "SHLAB V [Root.qa_id] year guard" }
+        if = { limit = { has_country_flag = sh_hold } log = "SHLAB V [Root.qa_id] year hold" }
+        if = { limit = { has_country_flag = sh_home_queue } log = "SHLAB V [Root.qa_id] year home_queue" }
+        if = { limit = { has_country_flag = sh_site_queue } log = "SHLAB V [Root.qa_id] year site_queue" }
+        if = { limit = { has_country_flag = sh_orbital_window } log = "SHLAB V [Root.qa_id] year orbital_window" }
+        if = { limit = { has_country_flag = sh_local_window } log = "SHLAB V [Root.qa_id] year local_window" }
+        if = { limit = { has_country_flag = sh_home_fit } log = "SHLAB V [Root.qa_id] year home_fit" }
+        if = { limit = { has_country_flag = sh_frontier_fit } log = "SHLAB V [Root.qa_id] year frontier_fit" }
+        if = { limit = { has_country_flag = sh_home_poor } log = "SHLAB V [Root.qa_id] year home_poor" }
+        if = { limit = { has_country_flag = sh_frontier_poor } log = "SHLAB V [Root.qa_id] year frontier_poor" }
+    }
+}
+
+country_event = {
+    id = shlab.5
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_project_pending = yes has_country_flag = qa_known NOT = { has_country_flag = qa_tracking } }
+    immediate = {
+        set_timed_country_flag = { flag = qa_tracking days = 200 }
+        if = { limit = { has_country_flag = sh_site_test } log = "SHLAB V [Root.qa_id] track orbital" }
+        else = { log = "SHLAB V [Root.qa_id] track domestic" }
+        country_event = { id = shlab.6 days = 110 }
+    }
+}
+
+country_event = {
+    id = shlab.6
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_active = yes has_country_flag = qa_known }
+    immediate = {
+        if = { limit = { sh_project_pending = no } log = "SHLAB V [Root.qa_id] review closed" }
+        if = { limit = { has_country_flag = sh_home_fit } log = "SHLAB V [Root.qa_id] after home_fit" }
+        if = { limit = { has_country_flag = sh_frontier_fit } log = "SHLAB V [Root.qa_id] after frontier_fit" }
+        if = { limit = { has_country_flag = sh_home_again } log = "SHLAB V [Root.qa_id] after home_again" }
+        if = { limit = { has_country_flag = sh_frontier_again } log = "SHLAB V [Root.qa_id] after frontier_again" }
+        if = { limit = { has_country_flag = sh_home_poor } log = "SHLAB V [Root.qa_id] after home_poor" }
+        if = { limit = { has_country_flag = sh_frontier_poor } log = "SHLAB V [Root.qa_id] after frontier_poor" }
+        if = { limit = { has_country_flag = sh_project_lock } log = "SHLAB V [Root.qa_id] after project_lock" }
+    }
+}
+
+carrier_event = {
+    id = shlab.10
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { exists = owner owner = { sh_active = yes has_country_flag = qa_known } }
+    immediate = {
+        log = "SHLAB V [Owner.qa_id] callback building"
+    }
+}
+
+carrier_event = {
+    id = shlab.11
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { exists = owner owner = { sh_active = yes has_country_flag = qa_known } }
+    immediate = {
+        log = "SHLAB V [Owner.qa_id] callback district"
+    }
+}
+
+ship_event = {
+    id = shlab.12
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { exists = owner owner = { sh_active = yes has_country_flag = qa_known } }
+    immediate = {
+        log = "SHLAB V [Owner.qa_id] callback mining"
+    }
+}
+
+ship_event = {
+    id = shlab.13
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { exists = owner owner = { sh_active = yes has_country_flag = qa_known } }
+    immediate = {
+        log = "SHLAB V [Owner.qa_id] callback research"
+    }
+}

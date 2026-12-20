@@ -1,0 +1,124 @@
+# At most one outstanding tracked order per country. No assumption of an order id.
+# A second order at the same site makes attribution ambiguous even for different types.
+sh_note_kind = {
+    set_timed_carrier_flag = { flag = sh_k_$KEY$@owner days = 900 }
+    set_timed_carrier_flag = { flag = sh_booking@owner days = 900 }
+    owner = {
+        set_timed_country_flag = { flag = sh_invested days = 900 }
+        set_timed_country_flag = { flag = sh_build_valid days = 900 }
+    }
+    log = "SIHAI ORDER ACCEPT $KEY$"
+}
+sh_note_district = {
+    if = { limit = { last_district_changed = district_city } sh_note_kind = { KEY = d0 } }
+    else_if = { limit = { last_district_changed = district_nexus } sh_note_kind = { KEY = d1 } }
+    else_if = { limit = { last_district_changed = district_hive } sh_note_kind = { KEY = d2 } }
+    else_if = { limit = { last_district_changed = district_generator } sh_note_kind = { KEY = d3 } }
+    else_if = { limit = { last_district_changed = district_mining } sh_note_kind = { KEY = d4 } }
+    else_if = { limit = { last_district_changed = district_farming } sh_note_kind = { KEY = d5 } }
+    else_if = { limit = { last_district_changed = district_geothermal } sh_note_kind = { KEY = d6 } }
+    else_if = { limit = { last_district_changed = district_melting } sh_note_kind = { KEY = d7 } }
+    else_if = { limit = { last_district_changed = district_polytechnic } sh_note_kind = { KEY = d8 } }
+    else_if = { limit = { last_district_changed = district_hab_housing } sh_note_kind = { KEY = d9 } }
+    else_if = { limit = { last_district_changed = district_hab_energy } sh_note_kind = { KEY = d10 } }
+    else_if = { limit = { last_district_changed = district_hab_mining } sh_note_kind = { KEY = d11 } }
+    else_if = { limit = { last_district_changed = district_hab_science } sh_note_kind = { KEY = d12 } }
+}
+sh_note_building = {
+    if = { limit = { last_building_changed = building_foundry_1 } sh_note_kind = { KEY = b0 } }
+    else_if = { limit = { last_building_changed = building_factory_1 } sh_note_kind = { KEY = b1 } }
+    else_if = { limit = { last_building_changed = building_refinery } sh_note_kind = { KEY = b2 } }
+    else_if = { limit = { last_building_changed = building_chemical_plant } sh_note_kind = { KEY = b3 } }
+    else_if = { limit = { last_building_changed = building_crystal_plant } sh_note_kind = { KEY = b4 } }
+    else_if = { limit = { last_building_changed = building_luxury_residence } sh_note_kind = { KEY = b5 } }
+    else_if = { limit = { last_building_changed = building_drone_storage } sh_note_kind = { KEY = b6 } }
+    else_if = { limit = { last_building_changed = building_hive_warren } sh_note_kind = { KEY = b7 } }
+    else_if = { limit = { last_building_changed = building_holo_theatres } sh_note_kind = { KEY = b8 } }
+    else_if = { limit = { last_building_changed = building_medical_1 } sh_note_kind = { KEY = b9 } }
+    else_if = { limit = { last_building_changed = building_hydroponics_farm } sh_note_kind = { KEY = b10 } }
+    else_if = { limit = { last_building_changed = building_food_processing_facility } sh_note_kind = { KEY = b11 } }
+    else_if = { limit = { last_building_changed = building_mineral_purification_plant } sh_note_kind = { KEY = b12 } }
+    else_if = { limit = { last_building_changed = building_energy_grid } sh_note_kind = { KEY = b13 } }
+    else_if = { limit = { last_building_changed = building_robot_assembly_plant } sh_note_kind = { KEY = b14 } }
+    else_if = { limit = { last_building_changed = building_machine_assembly_plant } sh_note_kind = { KEY = b15 } }
+    else_if = { limit = { last_building_changed = building_clone_vats } sh_note_kind = { KEY = b16 } }
+    else_if = { limit = { last_building_changed = building_precinct_house } sh_note_kind = { KEY = b17 } }
+    else_if = { limit = { last_building_changed = building_commercial_zone } sh_note_kind = { KEY = b18 } }
+    else_if = { limit = { last_building_changed = building_research_lab_1 } sh_note_kind = { KEY = b19 } }
+    else_if = { limit = { last_building_changed = building_capital } sh_note_kind = { KEY = b20 } }
+    else_if = { limit = { last_building_changed = building_bureaucratic_1 } sh_note_kind = { KEY = b21 } }
+    else_if = { limit = { last_building_changed = building_temple } sh_note_kind = { KEY = b22 } }
+}
+# Flags for old types must not be allowed to outlive an early release.
+sh_clear_site = {
+    remove_carrier_flag = sh_booking@$WHO$
+    remove_carrier_flag = sh_k_d0@$WHO$
+    remove_carrier_flag = sh_k_d1@$WHO$
+    remove_carrier_flag = sh_k_d2@$WHO$
+    remove_carrier_flag = sh_k_d3@$WHO$
+    remove_carrier_flag = sh_k_d4@$WHO$
+    remove_carrier_flag = sh_k_d5@$WHO$
+    remove_carrier_flag = sh_k_d6@$WHO$
+    remove_carrier_flag = sh_k_d7@$WHO$
+    remove_carrier_flag = sh_k_d8@$WHO$
+    remove_carrier_flag = sh_k_d9@$WHO$
+    remove_carrier_flag = sh_k_d10@$WHO$
+    remove_carrier_flag = sh_k_d11@$WHO$
+    remove_carrier_flag = sh_k_d12@$WHO$
+    remove_carrier_flag = sh_k_b0@$WHO$
+    remove_carrier_flag = sh_k_b1@$WHO$
+    remove_carrier_flag = sh_k_b2@$WHO$
+    remove_carrier_flag = sh_k_b3@$WHO$
+    remove_carrier_flag = sh_k_b4@$WHO$
+    remove_carrier_flag = sh_k_b5@$WHO$
+    remove_carrier_flag = sh_k_b6@$WHO$
+    remove_carrier_flag = sh_k_b7@$WHO$
+    remove_carrier_flag = sh_k_b8@$WHO$
+    remove_carrier_flag = sh_k_b9@$WHO$
+    remove_carrier_flag = sh_k_b10@$WHO$
+    remove_carrier_flag = sh_k_b11@$WHO$
+    remove_carrier_flag = sh_k_b12@$WHO$
+    remove_carrier_flag = sh_k_b13@$WHO$
+    remove_carrier_flag = sh_k_b14@$WHO$
+    remove_carrier_flag = sh_k_b15@$WHO$
+    remove_carrier_flag = sh_k_b16@$WHO$
+    remove_carrier_flag = sh_k_b17@$WHO$
+    remove_carrier_flag = sh_k_b18@$WHO$
+    remove_carrier_flag = sh_k_b19@$WHO$
+    remove_carrier_flag = sh_k_b20@$WHO$
+    remove_carrier_flag = sh_k_b21@$WHO$
+    remove_carrier_flag = sh_k_b22@$WHO$
+}
+sh_abandon_site = {
+    if = {
+        limit = { has_carrier_flag = sh_booking@$WHO$ }
+        sh_clear_site = { WHO = $WHO$ }
+        $WHO$ = { remove_country_flag = sh_invested remove_country_flag = sh_build_valid }
+        log = "SIHAI ORDER RELEASED"
+    }
+    remove_carrier_flag = sh_site_busy
+}
+sh_conflict = {
+    sh_abandon_site = { WHO = owner }
+    remove_carrier_flag = sh_site_unclear
+    set_timed_carrier_flag = { flag = sh_site_unclear days = 960 }
+}
+sh_order_close = {
+    remove_carrier_flag = sh_site_busy
+    if = {
+        limit = { has_carrier_flag = sh_booking@owner }
+        owner = { remove_country_flag = sh_invested }
+        if = {
+            limit = {
+                NOT = { has_carrier_flag = sh_site_unclear }
+                $CHECK$ = yes
+                owner = { has_country_flag = sh_build_valid sh_project_open = yes }
+            }
+            owner = { sh_start_project = { CASE = sh_home_test } }
+            log = "SIHAI PROJECT $NAME$ COMPLETED"
+        }
+        else = { log = "SIHAI ORDER NOT CREDITED" }
+        owner = { remove_country_flag = sh_build_valid }
+        sh_clear_site = { WHO = owner }
+    }
+}

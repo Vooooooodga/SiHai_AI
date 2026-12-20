@@ -1,0 +1,18 @@
+[09:47:06][eventmanager.cpp:303]: >=== NAMESPACE > 'shlab' is set to #1100000
+[09:47:07][eventmanager.cpp:303]: >=== NAMESPACE > 'sihaiwater' is set to #10400000
+Workshop missing-file messages (IDs omitted) = 26
+Other nonempty lines = 14
+[09:47:41][effect_utils.cpp:99]: Unable to add trait for [reason] rules_leader_cannot_get_normal_trait [at]  file: events/on_action_events_2.txt line: 2794
+[09:47:42][effect_utils.cpp:99]: Unable to add trait for [reason] rules_leader_cannot_get_normal_trait [at]  file: events/leader_events_2.txt line: 733
+[09:47:42][effect_utils.cpp:99]: Unable to add trait for [reason] no_possible_random_trait [at]  file: events/leader_events_2.txt line: 737
+[09:47:53][game_text.cpp:1568]: Unknown promotion `raider_khanate` [game text omitted]
+[continued game text omitted]
+[09:47:53][game_text.cpp:1315]: Unknown property `GetSpeciesNamePlural` [game text omitted]
+[continued game text omitted]
+[09:47:53][game_text.cpp:1568]: Unknown promotion `raider_khanate` [game text omitted]
+[continued game text omitted]
+[09:47:53][game_text.cpp:1315]: Unknown property `GetSpeciesName` [game text omitted]
+[continued game text omitted]
+[09:47:53][game_text.cpp:1568]: Unknown promotion `raider_khanate` [game text omitted]
+[09:47:53][game_text.cpp:1315]: Unknown property `GetSpeciesNamePlural` [game text omitted]
+[09:47:53][event.cpp:1616]: Failed to deduce location for event marauder.501 from 'event_target:marauder_rally_point'

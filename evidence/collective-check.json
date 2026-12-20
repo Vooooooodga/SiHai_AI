@@ -1,0 +1,2085 @@
+{
+  "scope": "Synthetic public goods experiment. Seven seat rotations per seed. Independent comparisons of price and whether reinforcements are timely. No live gameplay or estimated win rates.",
+  "seeds": [
+    721,
+    722,
+    723,
+    724,
+    725,
+    726,
+    727
+  ],
+  "rounds": 24,
+  "types": [
+    "democracy",
+    "oligarchy",
+    "dictatorship",
+    "imperial",
+    "corporate",
+    "hive",
+    "machine"
+  ],
+  "aggregate": [
+    {
+      "level": 0,
+      "price": 1,
+      "inTime": true,
+      "wait": 5497,
+      "share": 1427,
+      "fortify": 1308,
+      "reached": 975,
+      "benefitedWhileWaiting": 328,
+      "loss": 21370.8,
+      "spending": 41501,
+      "alarms": 0
+    },
+    {
+      "level": 0,
+      "price": 1,
+      "inTime": false,
+      "wait": 5538,
+      "share": 113,
+      "fortify": 2581,
+      "reached": 0,
+      "benefitedWhileWaiting": 0,
+      "loss": 25155.36,
+      "spending": 30538,
+      "alarms": 0
+    },
+    {
+      "level": 0,
+      "price": 10,
+      "inTime": true,
+      "wait": 5547,
+      "share": 123,
+      "fortify": 2562,
+      "reached": 57,
+      "benefitedWhileWaiting": 25,
+      "loss": 24948.72,
+      "spending": 31626,
+      "alarms": 0
+    },
+    {
+      "level": 0,
+      "price": 10,
+      "inTime": false,
+      "wait": 5550,
+      "share": 84,
+      "fortify": 2598,
+      "reached": 0,
+      "benefitedWhileWaiting": 0,
+      "loss": 25286.4,
+      "spending": 30930,
+      "alarms": 0
+    },
+    {
+      "level": 2,
+      "price": 1,
+      "inTime": true,
+      "wait": 4914,
+      "share": 1447,
+      "fortify": 1871,
+      "reached": 959,
+      "benefitedWhileWaiting": 235,
+      "loss": 19211.52,
+      "spending": 48074,
+      "alarms": 2646
+    },
+    {
+      "level": 2,
+      "price": 1,
+      "inTime": false,
+      "wait": 5273,
+      "share": 134,
+      "fortify": 2825,
+      "reached": 0,
+      "benefitedWhileWaiting": 0,
+      "loss": 23995.2,
+      "spending": 33621,
+      "alarms": 2646
+    },
+    {
+      "level": 2,
+      "price": 10,
+      "inTime": true,
+      "wait": 5258,
+      "share": 219,
+      "fortify": 2755,
+      "reached": 140,
+      "benefitedWhileWaiting": 53,
+      "loss": 23379.36,
+      "spending": 36437,
+      "alarms": 2646
+    },
+    {
+      "level": 2,
+      "price": 10,
+      "inTime": false,
+      "wait": 5289,
+      "share": 84,
+      "fortify": 2859,
+      "reached": 0,
+      "benefitedWhileWaiting": 0,
+      "loss": 24182.4,
+      "spending": 33801,
+      "alarms": 2646
+    },
+    {
+      "level": 4,
+      "price": 1,
+      "inTime": true,
+      "wait": 5488,
+      "share": 1664,
+      "fortify": 1080,
+      "reached": 1114,
+      "benefitedWhileWaiting": 406,
+      "loss": 22717.44,
+      "spending": 43496,
+      "alarms": 2646
+    },
+    {
+      "level": 4,
+      "price": 1,
+      "inTime": false,
+      "wait": 5430,
+      "share": 117,
+      "fortify": 2685,
+      "reached": 0,
+      "benefitedWhileWaiting": 0,
+      "loss": 25530.72,
+      "spending": 31758,
+      "alarms": 2646
+    },
+    {
+      "level": 4,
+      "price": 10,
+      "inTime": true,
+      "wait": 5476,
+      "share": 190,
+      "fortify": 2566,
+      "reached": 116,
+      "benefitedWhileWaiting": 45,
+      "loss": 25437.12,
+      "spending": 33546,
+      "alarms": 2646
+    },
+    {
+      "level": 4,
+      "price": 10,
+      "inTime": false,
+      "wait": 5446,
+      "share": 84,
+      "fortify": 2702,
+      "reached": 0,
+      "benefitedWhileWaiting": 0,
+      "loss": 25551.36,
+      "spending": 32074,
+      "alarms": 2646
+    },
+    {
+      "level": 6,
+      "price": 1,
+      "inTime": true,
+      "wait": 5417,
+      "share": 2015,
+      "fortify": 800,
+      "reached": 1376,
+      "benefitedWhileWaiting": 493,
+      "loss": 20336.4,
+      "spending": 47085,
+      "alarms": 2646
+    },
+    {
+      "level": 6,
+      "price": 1,
+      "inTime": false,
+      "wait": 5430,
+      "share": 117,
+      "fortify": 2685,
+      "reached": 0,
+      "benefitedWhileWaiting": 0,
+      "loss": 25530.72,
+      "spending": 31758,
+      "alarms": 2646
+    },
+    {
+      "level": 6,
+      "price": 10,
+      "inTime": true,
+      "wait": 5488,
+      "share": 261,
+      "fortify": 2483,
+      "reached": 170,
+      "benefitedWhileWaiting": 67,
+      "loss": 25272.96,
+      "spending": 34621,
+      "alarms": 2646
+    },
+    {
+      "level": 6,
+      "price": 10,
+      "inTime": false,
+      "wait": 5446,
+      "share": 84,
+      "fortify": 2702,
+      "reached": 0,
+      "benefitedWhileWaiting": 0,
+      "loss": 25551.36,
+      "spending": 32074,
+      "alarms": 2646
+    }
+  ],
+  "example": {
+    "totals": {
+      "wait": 118,
+      "share": 28,
+      "fortify": 22,
+      "reached": 21,
+      "benefitedWhileWaiting": 8,
+      "loss": 497.27999999999986,
+      "spending": 774,
+      "alarms": 50
+    },
+    "history": [
+      [
+        {
+          "id": 0,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.16,
+          "local": null,
+          "bank": 83,
+          "harm": 0,
+          "helpFrom": []
+        },
+        {
+          "id": 1,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.16,
+          "local": null,
+          "bank": 83,
+          "harm": 0,
+          "helpFrom": []
+        },
+        {
+          "id": 2,
+          "act": "fortify",
+          "cost": 11,
+          "danger": 0.86,
+          "local": 0.86,
+          "bank": 70.08,
+          "harm": 1.92,
+          "helpFrom": []
+        },
+        {
+          "id": 3,
+          "act": "fortify",
+          "cost": 11,
+          "danger": 0.86,
+          "local": 0.86,
+          "bank": 70.08,
+          "harm": 1.92,
+          "helpFrom": []
+        },
+        {
+          "id": 4,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.16,
+          "local": null,
+          "bank": 83,
+          "harm": 0,
+          "helpFrom": []
+        },
+        {
+          "id": 5,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.06,
+          "local": 0.06,
+          "bank": 83,
+          "harm": 0,
+          "helpFrom": []
+        },
+        {
+          "id": 6,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.16,
+          "local": null,
+          "bank": 83,
+          "harm": 0,
+          "helpFrom": []
+        }
+      ],
+      [
+        {
+          "id": 0,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.16,
+          "local": null,
+          "bank": 96,
+          "harm": 0,
+          "helpFrom": []
+        },
+        {
+          "id": 1,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.523,
+          "local": null,
+          "bank": 96,
+          "harm": 0,
+          "helpFrom": []
+        },
+        {
+          "id": 2,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.414,
+          "local": 0.06,
+          "bank": 83.08,
+          "harm": 0,
+          "helpFrom": []
+        },
+        {
+          "id": 3,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.06,
+          "local": 0.06,
+          "bank": 83.08,
+          "harm": 0,
+          "helpFrom": [
+            4
+          ]
+        },
+        {
+          "id": 4,
+          "act": "share",
+          "cost": 19,
+          "danger": 0.86,
+          "local": 0.86,
+          "bank": 76.04,
+          "harm": 0.96,
+          "helpFrom": [
+            5
+          ]
+        },
+        {
+          "id": 5,
+          "act": "share",
+          "cost": 19,
+          "danger": 0.86,
+          "local": 0.86,
+          "bank": 76.04,
+          "harm": 0.96,
+          "helpFrom": [
+            4
+          ]
+        },
+        {
+          "id": 6,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.06,
+          "local": 0.06,
+          "bank": 96,
+          "harm": 0,
+          "helpFrom": [
+            5
+          ]
+        }
+      ],
+      [
+        {
+          "id": 0,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.06,
+          "local": 0.06,
+          "bank": 109,
+          "harm": 0,
+          "helpFrom": [
+            6
+          ]
+        },
+        {
+          "id": 1,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.325,
+          "local": 0.06,
+          "bank": 109,
+          "harm": 0,
+          "helpFrom": []
+        },
+        {
+          "id": 2,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.418,
+          "local": null,
+          "bank": 96.08,
+          "harm": 0,
+          "helpFrom": []
+        },
+        {
+          "id": 3,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.16,
+          "local": null,
+          "bank": 72.08,
+          "harm": 24,
+          "helpFrom": []
+        },
+        {
+          "id": 4,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.16,
+          "local": null,
+          "bank": 65.04,
+          "harm": 24,
+          "helpFrom": []
+        },
+        {
+          "id": 5,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.468,
+          "local": 0.06,
+          "bank": 89.04,
+          "harm": 0,
+          "helpFrom": [
+            6
+          ]
+        },
+        {
+          "id": 6,
+          "act": "share",
+          "cost": 19,
+          "danger": 1,
+          "local": 0.86,
+          "bank": 90,
+          "harm": 0,
+          "helpFrom": []
+        }
+      ],
+      [
+        {
+          "id": 0,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.06,
+          "local": 0.06,
+          "bank": 120,
+          "harm": 0,
+          "helpFrom": []
+        },
+        {
+          "id": 1,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.254,
+          "local": 0.06,
+          "bank": 120,
+          "harm": 0,
+          "helpFrom": []
+        },
+        {
+          "id": 2,
+          "act": "fortify",
+          "cost": 11,
+          "danger": 0.414,
+          "local": 0.06,
+          "bank": 98.08,
+          "harm": 0,
+          "helpFrom": []
+        },
+        {
+          "id": 3,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.466,
+          "local": 0.06,
+          "bank": 85.08,
+          "harm": 0,
+          "helpFrom": [
+            4
+          ]
+        },
+        {
+          "id": 4,
+          "act": "share",
+          "cost": 19,
+          "danger": 0.86,
+          "local": 0.86,
+          "bank": 53.76,
+          "harm": 5.28,
+          "helpFrom": []
+        },
+        {
+          "id": 5,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.35,
+          "local": 0.06,
+          "bank": 91.24,
+          "harm": 10.8,
+          "helpFrom": [
+            4
+          ]
+        },
+        {
+          "id": 6,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.36,
+          "local": 0.06,
+          "bank": 79,
+          "harm": 24,
+          "helpFrom": []
+        }
+      ],
+      [
+        {
+          "id": 0,
+          "act": "share",
+          "cost": 19,
+          "danger": 1,
+          "local": 0.86,
+          "bank": 108.72,
+          "harm": 5.28,
+          "helpFrom": []
+        },
+        {
+          "id": 1,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.201,
+          "local": 0.06,
+          "bank": 120,
+          "harm": 0,
+          "helpFrom": [
+            0
+          ]
+        },
+        {
+          "id": 2,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.318,
+          "local": 0.06,
+          "bank": 111.08,
+          "harm": 0,
+          "helpFrom": []
+        },
+        {
+          "id": 3,
+          "act": "fortify",
+          "cost": 11,
+          "danger": 0.401,
+          "local": 0.06,
+          "bank": 87.08,
+          "harm": 0,
+          "helpFrom": []
+        },
+        {
+          "id": 4,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.06,
+          "local": 0.06,
+          "bank": 66.76,
+          "harm": 0,
+          "helpFrom": []
+        },
+        {
+          "id": 5,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.518,
+          "local": 0.06,
+          "bank": 104.24,
+          "harm": 0,
+          "helpFrom": []
+        },
+        {
+          "id": 6,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.562,
+          "local": null,
+          "bank": 81.2,
+          "harm": 10.8,
+          "helpFrom": [
+            0
+          ]
+        }
+      ],
+      [
+        {
+          "id": 0,
+          "act": "share",
+          "cost": 19,
+          "danger": 1,
+          "local": 0.86,
+          "bank": 97.44,
+          "harm": 5.28,
+          "helpFrom": []
+        },
+        {
+          "id": 1,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.163,
+          "local": 0.06,
+          "bank": 120,
+          "harm": 0,
+          "helpFrom": [
+            0
+          ]
+        },
+        {
+          "id": 2,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.348,
+          "local": null,
+          "bank": 113.28,
+          "harm": 10.8,
+          "helpFrom": [
+            3
+          ]
+        },
+        {
+          "id": 3,
+          "act": "share",
+          "cost": 19,
+          "danger": 1,
+          "local": 0.86,
+          "bank": 81.08,
+          "harm": 0,
+          "helpFrom": []
+        },
+        {
+          "id": 4,
+          "act": "fortify",
+          "cost": 11,
+          "danger": 0.86,
+          "local": 0.86,
+          "bank": 67.8,
+          "harm": 0.96,
+          "helpFrom": [
+            3
+          ]
+        },
+        {
+          "id": 5,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.579,
+          "local": 0.06,
+          "bank": 117.24,
+          "harm": 0,
+          "helpFrom": []
+        },
+        {
+          "id": 6,
+          "act": "fortify",
+          "cost": 11,
+          "danger": 0.714,
+          "local": null,
+          "bank": 83.2,
+          "harm": 0,
+          "helpFrom": [
+            0
+          ]
+        }
+      ],
+      [
+        {
+          "id": 0,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.384,
+          "local": null,
+          "bank": 86.44,
+          "harm": 24,
+          "helpFrom": []
+        },
+        {
+          "id": 1,
+          "act": "wait",
+          "cost": 0,
+          "danger": 1,
+          "local": 0.86,
+          "bank": 109,
+          "harm": 24,
+          "helpFrom": []
+        },
+        {
+          "id": 2,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.325,
+          "local": null,
+          "bank": 120,
+          "harm": 0,
+          "helpFrom": []
+        },
+        {
+          "id": 3,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.577,
+          "local": null,
+          "bank": 94.08,
+          "harm": 0,
+          "helpFrom": []
+        },
+        {
+          "id": 4,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.06,
+          "local": 0.06,
+          "bank": 80.8,
+          "harm": 0,
+          "helpFrom": []
+        },
+        {
+          "id": 5,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.614,
+          "local": 0.06,
+          "bank": 120,
+          "harm": 0,
+          "helpFrom": []
+        },
+        {
+          "id": 6,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.507,
+          "local": 0.06,
+          "bank": 72.2,
+          "harm": 24,
+          "helpFrom": []
+        }
+      ],
+      [
+        {
+          "id": 0,
+          "act": "fortify",
+          "cost": 11,
+          "danger": 0.509,
+          "local": 0.06,
+          "bank": 88.44,
+          "harm": 0,
+          "helpFrom": [
+            1
+          ]
+        },
+        {
+          "id": 1,
+          "act": "share",
+          "cost": 19,
+          "danger": 1,
+          "local": 0.86,
+          "bank": 97.72,
+          "harm": 5.28,
+          "helpFrom": []
+        },
+        {
+          "id": 2,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.177,
+          "local": 0.06,
+          "bank": 120,
+          "harm": 0,
+          "helpFrom": [
+            1
+          ]
+        },
+        {
+          "id": 3,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.465,
+          "local": null,
+          "bank": 107.08,
+          "harm": 0,
+          "helpFrom": []
+        },
+        {
+          "id": 4,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.06,
+          "local": 0.06,
+          "bank": 93.8,
+          "harm": 0,
+          "helpFrom": []
+        },
+        {
+          "id": 5,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.564,
+          "local": 0.06,
+          "bank": 120,
+          "harm": 0,
+          "helpFrom": []
+        },
+        {
+          "id": 6,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.591,
+          "local": 0.06,
+          "bank": 85.2,
+          "harm": 0,
+          "helpFrom": []
+        }
+      ],
+      [
+        {
+          "id": 0,
+          "act": "share",
+          "cost": 19,
+          "danger": 1,
+          "local": 0.86,
+          "bank": 82.44,
+          "harm": 0,
+          "helpFrom": [
+            1
+          ]
+        },
+        {
+          "id": 1,
+          "act": "share",
+          "cost": 19,
+          "danger": 1,
+          "local": 0.86,
+          "bank": 90.76,
+          "harm": 0.96,
+          "helpFrom": [
+            0
+          ]
+        },
+        {
+          "id": 2,
+          "act": "fortify",
+          "cost": 11,
+          "danger": 1,
+          "local": 0.86,
+          "bank": 120,
+          "harm": 0.96,
+          "helpFrom": [
+            1
+          ]
+        },
+        {
+          "id": 3,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.382,
+          "local": null,
+          "bank": 120,
+          "harm": 0,
+          "helpFrom": [
+            4
+          ]
+        },
+        {
+          "id": 4,
+          "act": "share",
+          "cost": 19,
+          "danger": 0.86,
+          "local": 0.86,
+          "bank": 87.8,
+          "harm": 0,
+          "helpFrom": []
+        },
+        {
+          "id": 5,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.424,
+          "local": 0.06,
+          "bank": 120,
+          "harm": 0,
+          "helpFrom": [
+            4
+          ]
+        },
+        {
+          "id": 6,
+          "act": "fortify",
+          "cost": 11,
+          "danger": 0.435,
+          "local": 0.06,
+          "bank": 87.2,
+          "harm": 0,
+          "helpFrom": [
+            0
+          ]
+        }
+      ],
+      [
+        {
+          "id": 0,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.606,
+          "local": 0.06,
+          "bank": 95.44,
+          "harm": 0,
+          "helpFrom": []
+        },
+        {
+          "id": 1,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.493,
+          "local": 0.06,
+          "bank": 103.76,
+          "harm": 0,
+          "helpFrom": []
+        },
+        {
+          "id": 2,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.54,
+          "local": null,
+          "bank": 109,
+          "harm": 24,
+          "helpFrom": []
+        },
+        {
+          "id": 3,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.222,
+          "local": 0.06,
+          "bank": 120,
+          "harm": 0,
+          "helpFrom": []
+        },
+        {
+          "id": 4,
+          "act": "fortify",
+          "cost": 11,
+          "danger": 0.86,
+          "local": 0.86,
+          "bank": 87.88,
+          "harm": 1.92,
+          "helpFrom": []
+        },
+        {
+          "id": 5,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.323,
+          "local": 0.06,
+          "bank": 120,
+          "harm": 0,
+          "helpFrom": []
+        },
+        {
+          "id": 6,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.363,
+          "local": 0.06,
+          "bank": 100.2,
+          "harm": 0,
+          "helpFrom": []
+        }
+      ],
+      [
+        {
+          "id": 0,
+          "act": "fortify",
+          "cost": 11,
+          "danger": 1,
+          "local": 0.86,
+          "bank": 97.44,
+          "harm": 0,
+          "helpFrom": []
+        },
+        {
+          "id": 1,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.476,
+          "local": null,
+          "bank": 116.76,
+          "harm": 0,
+          "helpFrom": [
+            2
+          ]
+        },
+        {
+          "id": 2,
+          "act": "share",
+          "cost": 19,
+          "danger": 1,
+          "local": 0.86,
+          "bank": 102.04,
+          "harm": 0.96,
+          "helpFrom": [
+            3
+          ]
+        },
+        {
+          "id": 3,
+          "act": "share",
+          "cost": 19,
+          "danger": 1,
+          "local": 0.86,
+          "bank": 113.04,
+          "harm": 0.96,
+          "helpFrom": [
+            2,
+            4
+          ]
+        },
+        {
+          "id": 4,
+          "act": "share",
+          "cost": 19,
+          "danger": 0.86,
+          "local": 0.86,
+          "bank": 80.92,
+          "harm": 0.96,
+          "helpFrom": [
+            3
+          ]
+        },
+        {
+          "id": 5,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.569,
+          "local": 0.06,
+          "bank": 120,
+          "harm": 0,
+          "helpFrom": [
+            4
+          ]
+        },
+        {
+          "id": 6,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.272,
+          "local": 0.06,
+          "bank": 113.2,
+          "harm": 0,
+          "helpFrom": []
+        }
+      ],
+      [
+        {
+          "id": 0,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.331,
+          "local": 0.06,
+          "bank": 86.44,
+          "harm": 24,
+          "helpFrom": []
+        },
+        {
+          "id": 1,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.531,
+          "local": 0.06,
+          "bank": 120,
+          "harm": 0,
+          "helpFrom": [
+            2
+          ]
+        },
+        {
+          "id": 2,
+          "act": "share",
+          "cost": 19,
+          "danger": 1,
+          "local": 0.86,
+          "bank": 96.04,
+          "harm": 0,
+          "helpFrom": []
+        },
+        {
+          "id": 3,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.694,
+          "local": 0.06,
+          "bank": 120,
+          "harm": 0,
+          "helpFrom": [
+            2
+          ]
+        },
+        {
+          "id": 4,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.16,
+          "local": null,
+          "bank": 93.92,
+          "harm": 0,
+          "helpFrom": []
+        },
+        {
+          "id": 5,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.471,
+          "local": 0.06,
+          "bank": 120,
+          "harm": 0,
+          "helpFrom": []
+        },
+        {
+          "id": 6,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.209,
+          "local": 0.06,
+          "bank": 120,
+          "harm": 0,
+          "helpFrom": []
+        }
+      ],
+      [
+        {
+          "id": 0,
+          "act": "fortify",
+          "cost": 11,
+          "danger": 1,
+          "local": 0.86,
+          "bank": 88.44,
+          "harm": 0,
+          "helpFrom": []
+        },
+        {
+          "id": 1,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.642,
+          "local": 0.06,
+          "bank": 120,
+          "harm": 0,
+          "helpFrom": []
+        },
+        {
+          "id": 2,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.53,
+          "local": null,
+          "bank": 109.04,
+          "harm": 0,
+          "helpFrom": []
+        },
+        {
+          "id": 3,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.505,
+          "local": 0.06,
+          "bank": 120,
+          "harm": 0,
+          "helpFrom": []
+        },
+        {
+          "id": 4,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.06,
+          "local": 0.06,
+          "bank": 106.92,
+          "harm": 0,
+          "helpFrom": []
+        },
+        {
+          "id": 5,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.347,
+          "local": 0.06,
+          "bank": 109,
+          "harm": 24,
+          "helpFrom": []
+        },
+        {
+          "id": 6,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.266,
+          "local": null,
+          "bank": 120,
+          "harm": 0,
+          "helpFrom": []
+        }
+      ],
+      [
+        {
+          "id": 0,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.297,
+          "local": null,
+          "bank": 101.44,
+          "harm": 0,
+          "helpFrom": []
+        },
+        {
+          "id": 1,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.475,
+          "local": 0.06,
+          "bank": 120,
+          "harm": 0,
+          "helpFrom": []
+        },
+        {
+          "id": 2,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.323,
+          "local": 0.06,
+          "bank": 120,
+          "harm": 0,
+          "helpFrom": []
+        },
+        {
+          "id": 3,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.374,
+          "local": 0.06,
+          "bank": 120,
+          "harm": 0,
+          "helpFrom": [
+            4
+          ]
+        },
+        {
+          "id": 4,
+          "act": "share",
+          "cost": 19,
+          "danger": 1,
+          "local": 0.86,
+          "bank": 95.64,
+          "harm": 5.28,
+          "helpFrom": []
+        },
+        {
+          "id": 5,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.261,
+          "local": 0.06,
+          "bank": 120,
+          "harm": 0,
+          "helpFrom": [
+            4
+          ]
+        },
+        {
+          "id": 6,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.135,
+          "local": 0.06,
+          "bank": 120,
+          "harm": 0,
+          "helpFrom": []
+        }
+      ],
+      [
+        {
+          "id": 0,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.258,
+          "local": null,
+          "bank": 114.44,
+          "harm": 0,
+          "helpFrom": [
+            6
+          ]
+        },
+        {
+          "id": 1,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.456,
+          "local": null,
+          "bank": 120,
+          "harm": 0,
+          "helpFrom": []
+        },
+        {
+          "id": 2,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.248,
+          "local": 0.06,
+          "bank": 120,
+          "harm": 0,
+          "helpFrom": []
+        },
+        {
+          "id": 3,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.409,
+          "local": null,
+          "bank": 120,
+          "harm": 0,
+          "helpFrom": []
+        },
+        {
+          "id": 4,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.453,
+          "local": null,
+          "bank": 108.64,
+          "harm": 0,
+          "helpFrom": []
+        },
+        {
+          "id": 5,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.58,
+          "local": 0.06,
+          "bank": 120,
+          "harm": 0,
+          "helpFrom": [
+            6
+          ]
+        },
+        {
+          "id": 6,
+          "act": "share",
+          "cost": 19,
+          "danger": 0.913,
+          "local": 0.86,
+          "bank": 108.72,
+          "harm": 5.28,
+          "helpFrom": []
+        }
+      ],
+      [
+        {
+          "id": 0,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.13,
+          "local": 0.06,
+          "bank": 120,
+          "harm": 0,
+          "helpFrom": []
+        },
+        {
+          "id": 1,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.273,
+          "local": 0.06,
+          "bank": 120,
+          "harm": 0,
+          "helpFrom": []
+        },
+        {
+          "id": 2,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.194,
+          "local": 0.06,
+          "bank": 120,
+          "harm": 0,
+          "helpFrom": []
+        },
+        {
+          "id": 3,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.235,
+          "local": 0.06,
+          "bank": 120,
+          "harm": 0,
+          "helpFrom": []
+        },
+        {
+          "id": 4,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.273,
+          "local": 0.06,
+          "bank": 120,
+          "harm": 0,
+          "helpFrom": []
+        },
+        {
+          "id": 5,
+          "act": "fortify",
+          "cost": 11,
+          "danger": 1,
+          "local": 0.86,
+          "bank": 120,
+          "harm": 1.92,
+          "helpFrom": []
+        },
+        {
+          "id": 6,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.198,
+          "local": null,
+          "bank": 97.72,
+          "harm": 24,
+          "helpFrom": []
+        }
+      ],
+      [
+        {
+          "id": 0,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.526,
+          "local": 0.06,
+          "bank": 120,
+          "harm": 0,
+          "helpFrom": [
+            6
+          ]
+        },
+        {
+          "id": 1,
+          "act": "fortify",
+          "cost": 11,
+          "danger": 1,
+          "local": 0.86,
+          "bank": 120,
+          "harm": 0,
+          "helpFrom": []
+        },
+        {
+          "id": 2,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.256,
+          "local": null,
+          "bank": 120,
+          "harm": 0,
+          "helpFrom": []
+        },
+        {
+          "id": 3,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.183,
+          "local": 0.06,
+          "bank": 120,
+          "harm": 0,
+          "helpFrom": []
+        },
+        {
+          "id": 4,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.215,
+          "local": 0.06,
+          "bank": 120,
+          "harm": 0,
+          "helpFrom": []
+        },
+        {
+          "id": 5,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.551,
+          "local": null,
+          "bank": 120,
+          "harm": 10.8,
+          "helpFrom": [
+            6
+          ]
+        },
+        {
+          "id": 6,
+          "act": "share",
+          "cost": 19,
+          "danger": 1,
+          "local": 0.86,
+          "bank": 86.44,
+          "harm": 5.28,
+          "helpFrom": []
+        }
+      ],
+      [
+        {
+          "id": 0,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.443,
+          "local": 0.06,
+          "bank": 120,
+          "harm": 0,
+          "helpFrom": []
+        },
+        {
+          "id": 1,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.17,
+          "local": 0.06,
+          "bank": 120,
+          "harm": 0,
+          "helpFrom": []
+        },
+        {
+          "id": 2,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.129,
+          "local": 0.06,
+          "bank": 120,
+          "harm": 0,
+          "helpFrom": []
+        },
+        {
+          "id": 3,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.147,
+          "local": 0.06,
+          "bank": 120,
+          "harm": 0,
+          "helpFrom": []
+        },
+        {
+          "id": 4,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.557,
+          "local": null,
+          "bank": 120,
+          "harm": 0,
+          "helpFrom": []
+        },
+        {
+          "id": 5,
+          "act": "wait",
+          "cost": 0,
+          "danger": 1,
+          "local": 0.86,
+          "bank": 109,
+          "harm": 24,
+          "helpFrom": []
+        },
+        {
+          "id": 6,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.328,
+          "local": 0.06,
+          "bank": 99.44,
+          "harm": 0,
+          "helpFrom": []
+        }
+      ],
+      [
+        {
+          "id": 0,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.429,
+          "local": null,
+          "bank": 109,
+          "harm": 24,
+          "helpFrom": []
+        },
+        {
+          "id": 1,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.139,
+          "local": 0.06,
+          "bank": 120,
+          "harm": 0,
+          "helpFrom": []
+        },
+        {
+          "id": 2,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.21,
+          "local": null,
+          "bank": 120,
+          "harm": 0,
+          "helpFrom": []
+        },
+        {
+          "id": 3,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.122,
+          "local": 0.06,
+          "bank": 120,
+          "harm": 0,
+          "helpFrom": []
+        },
+        {
+          "id": 4,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.349,
+          "local": 0.06,
+          "bank": 120,
+          "harm": 0,
+          "helpFrom": []
+        },
+        {
+          "id": 5,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.535,
+          "local": null,
+          "bank": 98,
+          "harm": 24,
+          "helpFrom": []
+        },
+        {
+          "id": 6,
+          "act": "fortify",
+          "cost": 11,
+          "danger": 1,
+          "local": 0.86,
+          "bank": 99.52,
+          "harm": 1.92,
+          "helpFrom": []
+        }
+      ],
+      [
+        {
+          "id": 0,
+          "act": "share",
+          "cost": 19,
+          "danger": 1,
+          "local": 0.86,
+          "bank": 97.72,
+          "harm": 5.28,
+          "helpFrom": []
+        },
+        {
+          "id": 1,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.117,
+          "local": 0.06,
+          "bank": 120,
+          "harm": 10.8,
+          "helpFrom": [
+            0
+          ]
+        },
+        {
+          "id": 2,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.096,
+          "local": 0.06,
+          "bank": 120,
+          "harm": 0,
+          "helpFrom": []
+        },
+        {
+          "id": 3,
+          "act": "fortify",
+          "cost": 11,
+          "danger": 0.204,
+          "local": null,
+          "bank": 120,
+          "harm": 0,
+          "helpFrom": [
+            4
+          ]
+        },
+        {
+          "id": 4,
+          "act": "share",
+          "cost": 19,
+          "danger": 0.456,
+          "local": 0.06,
+          "bank": 114,
+          "harm": 0,
+          "helpFrom": []
+        },
+        {
+          "id": 5,
+          "act": "fortify",
+          "cost": 11,
+          "danger": 0.624,
+          "local": null,
+          "bank": 100,
+          "harm": 0,
+          "helpFrom": [
+            4
+          ]
+        },
+        {
+          "id": 6,
+          "act": "fortify",
+          "cost": 11,
+          "danger": 0.669,
+          "local": null,
+          "bank": 100.56,
+          "harm": 0.96,
+          "helpFrom": [
+            0
+          ]
+        }
+      ],
+      [
+        {
+          "id": 0,
+          "act": "share",
+          "cost": 19,
+          "danger": 1,
+          "local": 0.86,
+          "bank": 86.44,
+          "harm": 5.28,
+          "helpFrom": []
+        },
+        {
+          "id": 1,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.626,
+          "local": null,
+          "bank": 120,
+          "harm": 10.8,
+          "helpFrom": [
+            0
+          ]
+        },
+        {
+          "id": 2,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.443,
+          "local": 0.06,
+          "bank": 120,
+          "harm": 0,
+          "helpFrom": []
+        },
+        {
+          "id": 3,
+          "act": "fortify",
+          "cost": 11,
+          "danger": 0.896,
+          "local": 0.86,
+          "bank": 120,
+          "harm": 0.96,
+          "helpFrom": [
+            4
+          ]
+        },
+        {
+          "id": 4,
+          "act": "share",
+          "cost": 19,
+          "danger": 1,
+          "local": 0.86,
+          "bank": 108,
+          "harm": 0,
+          "helpFrom": []
+        },
+        {
+          "id": 5,
+          "act": "fortify",
+          "cost": 11,
+          "danger": 0.488,
+          "local": null,
+          "bank": 102,
+          "harm": 0,
+          "helpFrom": [
+            4
+          ]
+        },
+        {
+          "id": 6,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.58,
+          "local": null,
+          "bank": 113.56,
+          "harm": 0,
+          "helpFrom": [
+            0
+          ]
+        }
+      ],
+      [
+        {
+          "id": 0,
+          "act": "share",
+          "cost": 19,
+          "danger": 1,
+          "local": 0.86,
+          "bank": 75.16,
+          "harm": 5.28,
+          "helpFrom": []
+        },
+        {
+          "id": 1,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.441,
+          "local": 0.06,
+          "bank": 120,
+          "harm": 0,
+          "helpFrom": [
+            0
+          ]
+        },
+        {
+          "id": 2,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.562,
+          "local": 0.06,
+          "bank": 120,
+          "harm": 0,
+          "helpFrom": []
+        },
+        {
+          "id": 3,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.188,
+          "local": null,
+          "bank": 120,
+          "harm": 0,
+          "helpFrom": [
+            4
+          ]
+        },
+        {
+          "id": 4,
+          "act": "share",
+          "cost": 19,
+          "danger": 1,
+          "local": 0.86,
+          "bank": 102,
+          "harm": 0,
+          "helpFrom": []
+        },
+        {
+          "id": 5,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.293,
+          "local": 0.06,
+          "bank": 104.2,
+          "harm": 10.8,
+          "helpFrom": [
+            4
+          ]
+        },
+        {
+          "id": 6,
+          "act": "fortify",
+          "cost": 11,
+          "danger": 1,
+          "local": 0.86,
+          "bank": 114.6,
+          "harm": 0.96,
+          "helpFrom": [
+            0
+          ]
+        }
+      ],
+      [
+        {
+          "id": 0,
+          "act": "share",
+          "cost": 19,
+          "danger": 1,
+          "local": 0.86,
+          "bank": 68.2,
+          "harm": 0.96,
+          "helpFrom": [
+            6
+          ]
+        },
+        {
+          "id": 1,
+          "act": "fortify",
+          "cost": 11,
+          "danger": 0.623,
+          "local": 0.06,
+          "bank": 120,
+          "harm": 0,
+          "helpFrom": [
+            0
+          ]
+        },
+        {
+          "id": 2,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.425,
+          "local": 0.06,
+          "bank": 120,
+          "harm": 0,
+          "helpFrom": []
+        },
+        {
+          "id": 3,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.082,
+          "local": 0.06,
+          "bank": 120,
+          "harm": 0,
+          "helpFrom": []
+        },
+        {
+          "id": 4,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.213,
+          "local": 0.06,
+          "bank": 115,
+          "harm": 0,
+          "helpFrom": []
+        },
+        {
+          "id": 5,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.226,
+          "local": 0.06,
+          "bank": 117.2,
+          "harm": 0,
+          "helpFrom": [
+            6
+          ]
+        },
+        {
+          "id": 6,
+          "act": "share",
+          "cost": 19,
+          "danger": 1,
+          "local": 0.86,
+          "bank": 107.64,
+          "harm": 0.96,
+          "helpFrom": [
+            0
+          ]
+        }
+      ],
+      [
+        {
+          "id": 0,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.616,
+          "local": null,
+          "bank": 57.2,
+          "harm": 24,
+          "helpFrom": []
+        },
+        {
+          "id": 1,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.49,
+          "local": 0.06,
+          "bank": 120,
+          "harm": 0,
+          "helpFrom": [
+            2
+          ]
+        },
+        {
+          "id": 2,
+          "act": "share",
+          "cost": 19,
+          "danger": 1,
+          "local": 0.86,
+          "bank": 114,
+          "harm": 0,
+          "helpFrom": []
+        },
+        {
+          "id": 3,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.175,
+          "local": null,
+          "bank": 120,
+          "harm": 0,
+          "helpFrom": [
+            2
+          ]
+        },
+        {
+          "id": 4,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.172,
+          "local": 0.06,
+          "bank": 120,
+          "harm": 0,
+          "helpFrom": [
+            5
+          ]
+        },
+        {
+          "id": 5,
+          "act": "share",
+          "cost": 19,
+          "danger": 1,
+          "local": 0.86,
+          "bank": 111.2,
+          "harm": 0,
+          "helpFrom": []
+        },
+        {
+          "id": 6,
+          "act": "wait",
+          "cost": 0,
+          "danger": 0.863,
+          "local": null,
+          "bank": 109.84,
+          "harm": 10.8,
+          "helpFrom": [
+            5
+          ]
+        }
+      ]
+    ]
+  }
+}

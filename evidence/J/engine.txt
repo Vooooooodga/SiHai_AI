@@ -1,0 +1,7 @@
+[00:21:59][eventmanager.cpp:303]: >=== NAMESPACE > 'shlab' is set to #3100000
+[00:22:00][eventmanager.cpp:303]: >=== NAMESPACE > 'sihaiwater' is set to #10400000
+Workshop missing-file messages (IDs omitted) = 26
+Other nonempty lines = 3
+[00:23:17][effect_impl.cpp:572]:  effect at  file:  line: 1 accepts only yes or no as values
+[00:23:17][effect_impl.cpp:833]: Script Error: Invalid scripted effect: hlab_stock at  file:  line: 1
+[00:23:17][effect_impl.cpp:833]: Script Error: Invalid scripted effect: s at  file:  line: 1

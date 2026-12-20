@@ -1,0 +1,15 @@
+sh_displace = {
+    sh_gate_cancel = yes
+    sh_clear_shelter_review = yes
+    sh_close_partnership = yes
+    sh_end_quote = yes
+    sh_clear_edge = yes
+    sh_drop_project = yes
+    sh_clear_warning = yes
+    remove_country_flag = sh_hint
+    sh_forget = yes
+    sh_end_inquiry = yes
+    remove_country_flag = sh_observing
+    remove_country_flag = sh_verify_civilian
+    remove_country_flag = sh_verify_calm
+}

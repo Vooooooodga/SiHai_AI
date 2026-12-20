@@ -1,0 +1,52 @@
+# Invoked twice, only from a live delayed review on the observer country.
+# The components account covers our entire fleet, NOT just these platforms.
+# Reserving half of that line is a stress test, not an engine price.
+sh_line_budget = {
+    remove_country_flag = sh_line_funded
+    if = {
+        limit = { sh_line_case = yes }
+        if = {
+            limit = { any_owned_ship = { is_defense_platform_ship = yes } }
+            export_trigger_value_to_variable = {
+                trigger = resource_income_compare
+                parameters = { resource = energy }
+                variable = sh_line_net_energy
+            }
+            export_trigger_value_to_variable = {
+                trigger = resource_expenses_compare
+                parameters = { resource = energy category = ship_components }
+                variable = sh_line_cost_energy
+            }
+            multiply_variable = { which = sh_line_cost_energy value = 0.5 }
+            subtract_variable = { which = sh_line_net_energy value = sh_line_cost_energy }
+            export_trigger_value_to_variable = {
+                trigger = resource_income_compare
+                parameters = { resource = alloys }
+                variable = sh_line_net_alloys
+            }
+            export_trigger_value_to_variable = {
+                trigger = resource_expenses_compare
+                parameters = { resource = alloys category = ship_components }
+                variable = sh_line_cost_alloys
+            }
+            multiply_variable = { which = sh_line_cost_alloys value = 0.5 }
+            # Control only. Do not debit projected alloy component expenses.
+            if = {
+                limit = {
+                    check_variable = { which = sh_line_cost_energy value > 0 }
+                    check_variable = { which = sh_line_cost_alloys value > 0 }
+                    check_variable = { which = sh_line_net_energy value > 5 }
+                    check_variable = { which = sh_line_net_alloys value > 2 }
+                }
+                set_country_flag = sh_line_funded
+                log = "SIHAI LEDGER reserve passes"
+            }
+            else = { log = "SIHAI LEDGER reserve withheld" }
+            clear_variable = sh_line_net_energy
+            clear_variable = sh_line_net_alloys
+            clear_variable = sh_line_cost_energy
+            clear_variable = sh_line_cost_alloys
+        }
+        else = { set_country_flag = sh_line_funded }
+    }
+}

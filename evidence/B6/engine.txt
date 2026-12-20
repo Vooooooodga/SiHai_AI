@@ -1,0 +1,6 @@
+[02:15:47][eventmanager.cpp:303]: >=== NAMESPACE > 'sihaiwater' is set to #10300000
+Workshop missing-file messages (IDs omitted) = 26
+Other nonempty lines = 3
+[02:22:44][effect_impl.cpp:572]:  effect at  file:  line: 1 accepts only yes or no as values
+[02:22:44][effect_impl.cpp:833]: Script Error: Invalid scripted effect: o at  file:  line: 1
+[02:22:59][effect_impl.cpp:833]: Script Error: Invalid scripted effect: f at  file:  line: 1

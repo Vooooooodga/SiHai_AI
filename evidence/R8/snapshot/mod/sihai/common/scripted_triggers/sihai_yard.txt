@@ -1,0 +1,83 @@
+# Ship ROOT during on_ship_built. Tag only during the two reviews.
+# The 360-day country lock prevents the same country opening a second site.
+sh_yard_watch = {
+    OR = { has_country_flag = sh_relief_first has_country_flag = sh_relief_second }
+    NOT = { has_country_flag = sh_yard_loss }
+    has_country_flag = sh_relief_lock
+    sh_relief_owner = yes
+    is_gestalt = no
+    country_uses_bio_ships = no
+}
+sh_yard_launch = {
+    is_ship_class = shipclass_military
+    exists = owner
+    owner = { sh_yard_watch = yes }
+    exists = solar_system.starbase.fleet
+    solar_system.starbase = {
+        is_owned_by = root.owner
+        is_controlled_by = root.owner
+        has_starbase_module = shipyard
+        fleet = { is_disabled = yes has_fleet_flag = sh_relief_site@root.owner }
+    }
+}
+# Country ROOT. Require the tagged ship, the same country, the disabled
+# home port and an actual, visible killer in that system. No raid sponsor.
+sh_yard_destroyed = {
+    sh_yard_watch = yes
+    exists = fromfrom
+    fromfrom = { has_ship_flag = sh_yard_new@root is_ship_class = shipclass_military }
+    exists = fromfrom.solar_system.starbase.fleet
+    fromfrom.solar_system.starbase = {
+        is_owned_by = root
+        is_controlled_by = root
+        has_starbase_module = shipyard
+        fleet = { is_disabled = yes has_fleet_flag = sh_relief_site@root }
+    }
+    exists = from
+    exists = fromfromfrom
+    has_country_flag = sh_relief_actor@from
+    has_communications = from
+    fromfromfrom = {
+        is_in_sensor_range_of_country = root
+        is_cloaked = no
+        is_ship_class = shipclass_military
+        is_owned_by = from
+        exists = solar_system
+        solar_system = { is_same_value = fromfrom.solar_system }
+    }
+    from = { sh_line_enemy = yes is_hostile = root }
+}
+# Country ROOT. An alternative is plausible, not guaranteed to be usable.
+# Count only self-controlled primary bases with the regular shipyard module.
+sh_yard_alternative = {
+    any_owned_starbase = {
+        is_controlled_by = root
+        has_starbase_size >= starbase_starport
+        has_starbase_module = shipyard
+        exists = fleet
+        fleet = {
+            is_disabled = no
+            is_in_combat = no
+            NOT = { has_fleet_flag = sh_relief_site@root }
+        }
+        exists = solar_system
+        solar_system = {
+            is_in_sensor_range_of_country = root
+            NOT = {
+                any_fleet_in_system = {
+                    is_in_sensor_range_of_country = root
+                    is_cloaked = no
+                    is_ship_class = shipclass_military
+                    NOT = { is_owned_by = root }
+                    OR = {
+                        NOT = { exists = owner }
+                        AND = {
+                            exists = owner
+                            owner = { OR = { NOT = { has_communications = root } is_hostile = root } }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

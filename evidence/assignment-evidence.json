@@ -1,0 +1,1116 @@
+{
+  "experiment": "conditioned allocation, 1 shared world seed. No natural occurrence rates.",
+  "firstDifference": [
+    {
+      "same": 79,
+      "left": {
+        "at": "2200.2.17",
+        "day": 46,
+        "line": 83,
+        "msg": "SHLAB J 32 engine network"
+      },
+      "right": {
+        "at": "2200.2.18",
+        "day": 47,
+        "line": 83,
+        "msg": "SHLAB J 31 round 1"
+      }
+    },
+    {
+      "same": 35,
+      "left": {
+        "at": "2200.2.17",
+        "day": 46,
+        "line": 39,
+        "msg": "SHLAB J 21 push"
+      },
+      "right": {
+        "at": "2200.2.17",
+        "day": 46,
+        "line": 39,
+        "msg": "SHLAB J 21 simulated loss"
+      }
+    }
+  ],
+  "arms": {
+    "J1": {
+      "end": {
+        "day": 420,
+        "at": "2201.3.1",
+        "line": 2087
+      },
+      "series": {
+        "11": {
+          "pair": "加尔克弗奇邦联 / 联合贾克雷政权",
+          "daysAfterRequest": null,
+          "frames": 28,
+          "initial": {
+            "day": 46,
+            "at": "2200.2.17",
+            "line": 51
+          },
+          "flags": [
+            "diplomatic",
+            "energy margin",
+            "known attribution",
+            "PRE budget",
+            "PRE pressure",
+            "skipped"
+          ],
+          "stock": [
+            210,
+            970,
+            86.45562,
+            210
+          ],
+          "formation": null,
+          "taskAndLock": null,
+          "eligible": null,
+          "gather": null,
+          "intel": null,
+          "stopped": null,
+          "callbacks": []
+        },
+        "12": {
+          "pair": "联合贾克雷政权 / 加尔克弗奇邦联",
+          "daysAfterRequest": null,
+          "frames": 28,
+          "initial": {
+            "day": 46,
+            "at": "2200.2.17",
+            "line": 60
+          },
+          "flags": [
+            "idle",
+            "discover",
+            "pending contact",
+            "energy margin",
+            "known attribution",
+            "PRE budget",
+            "PRE pressure",
+            "skipped"
+          ],
+          "stock": [
+            210,
+            970,
+            131.98896,
+            210
+          ],
+          "formation": null,
+          "taskAndLock": null,
+          "eligible": null,
+          "gather": null,
+          "intel": null,
+          "stopped": null,
+          "callbacks": []
+        },
+        "21": {
+          "pair": "尤斯联合体 / 人类联邦",
+          "daysAfterRequest": 6,
+          "frames": 28,
+          "initial": {
+            "day": 46,
+            "at": "2200.2.17",
+            "line": 26
+          },
+          "flags": [
+            "idle",
+            "diplomatic",
+            "staff",
+            "energy margin",
+            "known attribution",
+            "PRE staff",
+            "PRE budget",
+            "PRE pressure",
+            "controlled intent"
+          ],
+          "stock": [
+            210,
+            970,
+            132.53507,
+            210
+          ],
+          "formation": {
+            "day": 52,
+            "at": "2200.2.23",
+            "line": 153
+          },
+          "taskAndLock": {
+            "day": 57,
+            "at": "2200.2.28",
+            "line": 164
+          },
+          "eligible": {
+            "day": 307,
+            "at": "2200.11.8",
+            "line": 1618
+          },
+          "gather": null,
+          "intel": null,
+          "stopped": null,
+          "callbacks": [
+            {
+              "at": "2200.2.23",
+              "day": 52,
+              "line": 153,
+              "kind": "network"
+            }
+          ]
+        },
+        "22": {
+          "pair": "人类联邦 / 尤斯联合体",
+          "daysAfterRequest": 3,
+          "frames": 28,
+          "initial": {
+            "day": 46,
+            "at": "2200.2.17",
+            "line": 71
+          },
+          "flags": [
+            "idle",
+            "diplomatic",
+            "staff",
+            "energy margin",
+            "known attribution",
+            "PRE staff",
+            "PRE budget",
+            "PRE pressure",
+            "controlled intent"
+          ],
+          "stock": [
+            210,
+            970,
+            139.43838,
+            210
+          ],
+          "formation": {
+            "day": 49,
+            "at": "2200.2.20",
+            "line": 151
+          },
+          "taskAndLock": {
+            "day": 57,
+            "at": "2200.2.28",
+            "line": 209
+          },
+          "eligible": {
+            "day": 307,
+            "at": "2200.11.8",
+            "line": 1669
+          },
+          "gather": null,
+          "intel": null,
+          "stopped": null,
+          "callbacks": [
+            {
+              "at": "2200.2.20",
+              "day": 49,
+              "line": 151,
+              "kind": "network"
+            }
+          ]
+        },
+        "31": {
+          "pair": "科械族框架 / 星海德萨坎联合",
+          "daysAfterRequest": null,
+          "frames": 28,
+          "initial": {
+            "day": 46,
+            "at": "2200.2.17",
+            "line": 15
+          },
+          "flags": [
+            "idle",
+            "discover",
+            "pending contact",
+            "energy margin",
+            "known attribution",
+            "PRE budget",
+            "PRE pressure",
+            "skipped"
+          ],
+          "stock": [
+            210,
+            970,
+            137.324,
+            210
+          ],
+          "formation": null,
+          "taskAndLock": null,
+          "eligible": null,
+          "gather": null,
+          "intel": null,
+          "stopped": null,
+          "callbacks": []
+        },
+        "32": {
+          "pair": "星海德萨坎联合 / 科械族框架",
+          "daysAfterRequest": 0,
+          "frames": 28,
+          "initial": {
+            "day": 46,
+            "at": "2200.2.17",
+            "line": 39
+          },
+          "flags": [
+            "idle",
+            "spare",
+            "staff",
+            "energy margin",
+            "known attribution",
+            "PRE staff",
+            "PRE budget",
+            "PRE pressure",
+            "controlled intent"
+          ],
+          "stock": [
+            210,
+            970,
+            126.27774,
+            210
+          ],
+          "formation": {
+            "day": 46,
+            "at": "2200.2.17",
+            "line": 83
+          },
+          "taskAndLock": {
+            "day": 47,
+            "at": "2200.2.18",
+            "line": 107
+          },
+          "eligible": {
+            "day": 347,
+            "at": "2200.12.18",
+            "line": 1793
+          },
+          "gather": null,
+          "intel": null,
+          "stopped": null,
+          "callbacks": [
+            {
+              "at": "2200.2.17",
+              "day": 46,
+              "line": 83,
+              "kind": "network"
+            }
+          ]
+        }
+      }
+    },
+    "J2": {
+      "end": {
+        "day": 420,
+        "at": "2201.3.1",
+        "line": 1765
+      },
+      "series": {
+        "11": {
+          "pair": "加尔克弗奇邦联 / 联合贾克雷政权",
+          "daysAfterRequest": null,
+          "frames": 28,
+          "initial": {
+            "day": 46,
+            "at": "2200.2.17",
+            "line": 51
+          },
+          "flags": [
+            "diplomatic",
+            "energy margin",
+            "known attribution",
+            "PRE budget",
+            "PRE pressure",
+            "skipped"
+          ],
+          "stock": [
+            210,
+            970,
+            86.45562,
+            210
+          ],
+          "formation": null,
+          "taskAndLock": null,
+          "eligible": null,
+          "gather": null,
+          "intel": null,
+          "stopped": null,
+          "callbacks": []
+        },
+        "12": {
+          "pair": "联合贾克雷政权 / 加尔克弗奇邦联",
+          "daysAfterRequest": null,
+          "frames": 28,
+          "initial": {
+            "day": 46,
+            "at": "2200.2.17",
+            "line": 60
+          },
+          "flags": [
+            "idle",
+            "discover",
+            "pending contact",
+            "energy margin",
+            "known attribution",
+            "PRE budget",
+            "PRE pressure",
+            "skipped"
+          ],
+          "stock": [
+            210,
+            970,
+            131.98896,
+            210
+          ],
+          "formation": null,
+          "taskAndLock": null,
+          "eligible": null,
+          "gather": null,
+          "intel": null,
+          "stopped": null,
+          "callbacks": []
+        },
+        "21": {
+          "pair": "尤斯联合体 / 人类联邦",
+          "daysAfterRequest": 328,
+          "frames": 28,
+          "initial": {
+            "day": 46,
+            "at": "2200.2.17",
+            "line": 26
+          },
+          "flags": [
+            "idle",
+            "diplomatic",
+            "staff",
+            "energy margin",
+            "known attribution",
+            "PRE staff",
+            "PRE budget",
+            "PRE pressure",
+            "controlled intent"
+          ],
+          "stock": [
+            210,
+            970,
+            132.53507,
+            210
+          ],
+          "formation": {
+            "day": 374,
+            "at": "2201.1.15",
+            "line": 1632
+          },
+          "taskAndLock": {
+            "day": 387,
+            "at": "2201.1.28",
+            "line": 1641
+          },
+          "eligible": null,
+          "gather": null,
+          "intel": null,
+          "stopped": {
+            "day": 77,
+            "at": "2200.3.18",
+            "line": 285
+          },
+          "callbacks": [
+            {
+              "at": "2201.1.15",
+              "day": 374,
+              "line": 1632,
+              "kind": "network"
+            }
+          ]
+        },
+        "22": {
+          "pair": "人类联邦 / 尤斯联合体",
+          "daysAfterRequest": 234,
+          "frames": 28,
+          "initial": {
+            "day": 46,
+            "at": "2200.2.17",
+            "line": 71
+          },
+          "flags": [
+            "idle",
+            "diplomatic",
+            "staff",
+            "energy margin",
+            "known attribution",
+            "PRE staff",
+            "PRE budget",
+            "PRE pressure",
+            "controlled intent"
+          ],
+          "stock": [
+            210,
+            970,
+            139.43838,
+            210
+          ],
+          "formation": {
+            "day": 280,
+            "at": "2200.10.11",
+            "line": 1316
+          },
+          "taskAndLock": {
+            "day": 287,
+            "at": "2200.10.18",
+            "line": 1365
+          },
+          "eligible": null,
+          "gather": null,
+          "intel": null,
+          "stopped": {
+            "day": 197,
+            "at": "2200.7.18",
+            "line": 1059
+          },
+          "callbacks": [
+            {
+              "at": "2200.10.11",
+              "day": 280,
+              "line": 1316,
+              "kind": "network"
+            }
+          ]
+        },
+        "31": {
+          "pair": "科械族框架 / 星海德萨坎联合",
+          "daysAfterRequest": null,
+          "frames": 28,
+          "initial": {
+            "day": 46,
+            "at": "2200.2.17",
+            "line": 15
+          },
+          "flags": [
+            "idle",
+            "discover",
+            "pending contact",
+            "energy margin",
+            "known attribution",
+            "PRE budget",
+            "PRE pressure",
+            "skipped"
+          ],
+          "stock": [
+            210,
+            970,
+            137.324,
+            210
+          ],
+          "formation": null,
+          "taskAndLock": null,
+          "eligible": null,
+          "gather": null,
+          "intel": null,
+          "stopped": null,
+          "callbacks": []
+        },
+        "32": {
+          "pair": "星海德萨坎联合 / 科械族框架",
+          "daysAfterRequest": null,
+          "frames": 28,
+          "initial": {
+            "day": 46,
+            "at": "2200.2.17",
+            "line": 39
+          },
+          "flags": [
+            "idle",
+            "spare",
+            "staff",
+            "energy margin",
+            "known attribution",
+            "PRE staff",
+            "PRE budget",
+            "PRE pressure",
+            "controlled intent"
+          ],
+          "stock": [
+            210,
+            970,
+            126.27774,
+            210
+          ],
+          "formation": null,
+          "taskAndLock": null,
+          "eligible": null,
+          "gather": null,
+          "intel": null,
+          "stopped": {
+            "day": 77,
+            "at": "2200.3.18",
+            "line": 297
+          },
+          "callbacks": []
+        }
+      }
+    },
+    "J3": {
+      "end": {
+        "day": 600,
+        "at": "2201.9.1",
+        "line": 2853
+      },
+      "series": {
+        "11": {
+          "pair": "加尔克弗奇邦联 / 联合贾克雷政权",
+          "daysAfterRequest": null,
+          "frames": 37,
+          "initial": {
+            "day": 46,
+            "at": "2200.2.17",
+            "line": 55
+          },
+          "flags": [
+            "diplomatic",
+            "energy margin",
+            "known attribution",
+            "PRE budget",
+            "PRE pressure",
+            "skipped"
+          ],
+          "stock": [
+            210,
+            970,
+            86.45562,
+            210
+          ],
+          "formation": null,
+          "taskAndLock": null,
+          "eligible": null,
+          "gather": null,
+          "intel": null,
+          "stopped": null,
+          "callbacks": []
+        },
+        "12": {
+          "pair": "联合贾克雷政权 / 加尔克弗奇邦联",
+          "daysAfterRequest": null,
+          "frames": 37,
+          "initial": {
+            "day": 46,
+            "at": "2200.2.17",
+            "line": 64
+          },
+          "flags": [
+            "idle",
+            "discover",
+            "pending contact",
+            "energy margin",
+            "known attribution",
+            "PRE budget",
+            "PRE pressure",
+            "skipped"
+          ],
+          "stock": [
+            210,
+            970,
+            131.98896,
+            210
+          ],
+          "formation": null,
+          "taskAndLock": null,
+          "eligible": null,
+          "gather": null,
+          "intel": null,
+          "stopped": null,
+          "callbacks": []
+        },
+        "21": {
+          "pair": "尤斯联合体 / 人类联邦",
+          "daysAfterRequest": 6,
+          "frames": 37,
+          "initial": {
+            "day": 46,
+            "at": "2200.2.17",
+            "line": 26
+          },
+          "flags": [
+            "idle",
+            "diplomatic",
+            "staff",
+            "energy margin",
+            "known attribution",
+            "PRE staff",
+            "PRE budget",
+            "PRE pressure",
+            "controlled intent",
+            "unseen gray",
+            "push"
+          ],
+          "stock": [
+            210,
+            970,
+            132.53507,
+            210
+          ],
+          "formation": {
+            "day": 52,
+            "at": "2200.2.23",
+            "line": 162
+          },
+          "taskAndLock": {
+            "day": 57,
+            "at": "2200.2.28",
+            "line": 173
+          },
+          "eligible": {
+            "day": 307,
+            "at": "2200.11.8",
+            "line": 1687
+          },
+          "gather": null,
+          "intel": null,
+          "stopped": {
+            "day": 507,
+            "at": "2201.5.28",
+            "line": 2502
+          },
+          "callbacks": [
+            {
+              "at": "2200.2.23",
+              "day": 52,
+              "line": 162,
+              "kind": "network"
+            }
+          ]
+        },
+        "22": {
+          "pair": "人类联邦 / 尤斯联合体",
+          "daysAfterRequest": 3,
+          "frames": 37,
+          "initial": {
+            "day": 46,
+            "at": "2200.2.17",
+            "line": 75
+          },
+          "flags": [
+            "idle",
+            "diplomatic",
+            "staff",
+            "energy margin",
+            "known attribution",
+            "PRE staff",
+            "PRE budget",
+            "PRE pressure",
+            "controlled intent",
+            "unseen raid",
+            "push"
+          ],
+          "stock": [
+            210,
+            970,
+            139.43838,
+            210
+          ],
+          "formation": {
+            "day": 49,
+            "at": "2200.2.20",
+            "line": 160
+          },
+          "taskAndLock": {
+            "day": 57,
+            "at": "2200.2.28",
+            "line": 220
+          },
+          "eligible": {
+            "day": 307,
+            "at": "2200.11.8",
+            "line": 1740
+          },
+          "gather": null,
+          "intel": null,
+          "stopped": {
+            "day": 467,
+            "at": "2201.4.18",
+            "line": 2401
+          },
+          "callbacks": [
+            {
+              "at": "2200.2.20",
+              "day": 49,
+              "line": 160,
+              "kind": "network"
+            }
+          ]
+        },
+        "31": {
+          "pair": "科械族框架 / 星海德萨坎联合",
+          "daysAfterRequest": null,
+          "frames": 37,
+          "initial": {
+            "day": 46,
+            "at": "2200.2.17",
+            "line": 15
+          },
+          "flags": [
+            "idle",
+            "discover",
+            "pending contact",
+            "energy margin",
+            "known attribution",
+            "PRE budget",
+            "PRE pressure",
+            "skipped"
+          ],
+          "stock": [
+            210,
+            970,
+            137.324,
+            210
+          ],
+          "formation": null,
+          "taskAndLock": null,
+          "eligible": null,
+          "gather": null,
+          "intel": null,
+          "stopped": null,
+          "callbacks": []
+        },
+        "32": {
+          "pair": "星海德萨坎联合 / 科械族框架",
+          "daysAfterRequest": 0,
+          "frames": 37,
+          "initial": {
+            "day": 46,
+            "at": "2200.2.17",
+            "line": 41
+          },
+          "flags": [
+            "idle",
+            "spare",
+            "staff",
+            "energy margin",
+            "known attribution",
+            "PRE staff",
+            "PRE budget",
+            "PRE pressure",
+            "controlled intent",
+            "unseen gray",
+            "push"
+          ],
+          "stock": [
+            210,
+            970,
+            126.27774,
+            210
+          ],
+          "formation": {
+            "day": 46,
+            "at": "2200.2.17",
+            "line": 89
+          },
+          "taskAndLock": {
+            "day": 47,
+            "at": "2200.2.18",
+            "line": 114
+          },
+          "eligible": {
+            "day": 347,
+            "at": "2200.12.18",
+            "line": 1869
+          },
+          "gather": null,
+          "intel": null,
+          "stopped": {
+            "day": 587,
+            "at": "2201.8.18",
+            "line": 2805
+          },
+          "callbacks": [
+            {
+              "at": "2200.2.17",
+              "day": 46,
+              "line": 89,
+              "kind": "network"
+            }
+          ]
+        }
+      }
+    },
+    "J4": {
+      "end": {
+        "day": 600,
+        "at": "2201.9.1",
+        "line": 2585
+      },
+      "series": {
+        "11": {
+          "pair": "加尔克弗奇邦联 / 联合贾克雷政权",
+          "daysAfterRequest": null,
+          "frames": 37,
+          "initial": {
+            "day": 46,
+            "at": "2200.2.17",
+            "line": 59
+          },
+          "flags": [
+            "diplomatic",
+            "energy margin",
+            "known attribution",
+            "PRE budget",
+            "PRE pressure",
+            "skipped"
+          ],
+          "stock": [
+            210,
+            970,
+            86.45562,
+            210
+          ],
+          "formation": null,
+          "taskAndLock": null,
+          "eligible": null,
+          "gather": null,
+          "intel": null,
+          "stopped": null,
+          "callbacks": []
+        },
+        "12": {
+          "pair": "联合贾克雷政权 / 加尔克弗奇邦联",
+          "daysAfterRequest": null,
+          "frames": 37,
+          "initial": {
+            "day": 46,
+            "at": "2200.2.17",
+            "line": 68
+          },
+          "flags": [
+            "idle",
+            "discover",
+            "pending contact",
+            "energy margin",
+            "known attribution",
+            "PRE budget",
+            "PRE pressure",
+            "skipped"
+          ],
+          "stock": [
+            210,
+            970,
+            131.98896,
+            210
+          ],
+          "formation": null,
+          "taskAndLock": null,
+          "eligible": null,
+          "gather": null,
+          "intel": null,
+          "stopped": null,
+          "callbacks": []
+        },
+        "21": {
+          "pair": "尤斯联合体 / 人类联邦",
+          "daysAfterRequest": 328,
+          "frames": 37,
+          "initial": {
+            "day": 46,
+            "at": "2200.2.17",
+            "line": 26
+          },
+          "flags": [
+            "idle",
+            "diplomatic",
+            "staff",
+            "energy margin",
+            "known attribution",
+            "PRE staff",
+            "PRE budget",
+            "PRE pressure",
+            "controlled intent",
+            "unseen gray",
+            "simulated loss",
+            "unknown",
+            "reserve"
+          ],
+          "stock": [
+            210,
+            970,
+            132.53507,
+            210
+          ],
+          "formation": {
+            "day": 374,
+            "at": "2201.1.15",
+            "line": 1785
+          },
+          "taskAndLock": {
+            "day": 387,
+            "at": "2201.1.28",
+            "line": 1795
+          },
+          "eligible": null,
+          "gather": null,
+          "intel": null,
+          "stopped": {
+            "day": 77,
+            "at": "2200.3.18",
+            "line": 316
+          },
+          "callbacks": [
+            {
+              "at": "2201.1.15",
+              "day": 374,
+              "line": 1785,
+              "kind": "network"
+            }
+          ]
+        },
+        "22": {
+          "pair": "人类联邦 / 尤斯联合体",
+          "daysAfterRequest": 234,
+          "frames": 37,
+          "initial": {
+            "day": 46,
+            "at": "2200.2.17",
+            "line": 79
+          },
+          "flags": [
+            "idle",
+            "diplomatic",
+            "staff",
+            "energy margin",
+            "known attribution",
+            "PRE staff",
+            "PRE budget",
+            "PRE pressure",
+            "controlled intent",
+            "unseen raid",
+            "simulated loss",
+            "unknown",
+            "reserve"
+          ],
+          "stock": [
+            210,
+            970,
+            139.43838,
+            210
+          ],
+          "formation": {
+            "day": 280,
+            "at": "2200.10.11",
+            "line": 1444
+          },
+          "taskAndLock": {
+            "day": 287,
+            "at": "2200.10.18",
+            "line": 1498
+          },
+          "eligible": null,
+          "gather": null,
+          "intel": null,
+          "stopped": {
+            "day": 77,
+            "at": "2200.3.18",
+            "line": 365
+          },
+          "callbacks": [
+            {
+              "at": "2200.10.11",
+              "day": 280,
+              "line": 1444,
+              "kind": "network"
+            }
+          ]
+        },
+        "31": {
+          "pair": "科械族框架 / 星海德萨坎联合",
+          "daysAfterRequest": null,
+          "frames": 37,
+          "initial": {
+            "day": 46,
+            "at": "2200.2.17",
+            "line": 15
+          },
+          "flags": [
+            "idle",
+            "discover",
+            "pending contact",
+            "energy margin",
+            "known attribution",
+            "PRE budget",
+            "PRE pressure",
+            "skipped"
+          ],
+          "stock": [
+            210,
+            970,
+            137.324,
+            210
+          ],
+          "formation": null,
+          "taskAndLock": null,
+          "eligible": null,
+          "gather": null,
+          "intel": null,
+          "stopped": null,
+          "callbacks": []
+        },
+        "32": {
+          "pair": "星海德萨坎联合 / 科械族框架",
+          "daysAfterRequest": 0,
+          "frames": 37,
+          "initial": {
+            "day": 46,
+            "at": "2200.2.17",
+            "line": 43
+          },
+          "flags": [
+            "idle",
+            "spare",
+            "staff",
+            "energy margin",
+            "known attribution",
+            "PRE staff",
+            "PRE budget",
+            "PRE pressure",
+            "controlled intent",
+            "unseen gray",
+            "simulated loss",
+            "unknown",
+            "push"
+          ],
+          "stock": [
+            210,
+            970,
+            126.27774,
+            210
+          ],
+          "formation": {
+            "day": 46,
+            "at": "2200.2.17",
+            "line": 95
+          },
+          "taskAndLock": {
+            "day": 47,
+            "at": "2200.2.18",
+            "line": 120
+          },
+          "eligible": {
+            "day": 347,
+            "at": "2200.12.18",
+            "line": 1667
+          },
+          "gather": null,
+          "intel": null,
+          "stopped": {
+            "day": 587,
+            "at": "2201.8.18",
+            "line": 2537
+          },
+          "callbacks": [
+            {
+              "at": "2200.2.17",
+              "day": 46,
+              "line": 95,
+              "kind": "network"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

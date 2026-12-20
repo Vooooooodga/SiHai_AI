@@ -1,0 +1,144 @@
+# Evidence known by the evaluating country. No use of the hidden operation-targeted flag.
+# first_contact.1140 records the OTHER country's espionage against us.
+sh_attribution = { has_opinion_modifier = { who = $PEER$ modifier = opinion_caught_spying } }
+# espionage.1071.b is an optional response by the EXPOSED operator, toward the accuser.
+# It cannot be used as evidence that the accuser spied on us.
+sh_own_exposure = { has_opinion_modifier = { who = $PEER$ modifier = opinion_exposed_espionage } }
+# A smear may point at an innocent country. Guard commitments, never infer culpability.
+sh_disputed = { has_opinion_modifier = { who = $PEER$ modifier = opinion_smear_campaign_espionage } }
+sh_no_reentry = {
+    OR = {
+        sh_own_exposure = { PEER = $PEER$ }
+        has_country_flag = sh_burned@$PEER$
+    }
+}
+sh_sensitive_link = {
+    OR = {
+        has_opinion_modifier = { who = $PEER$ modifier = opinion_caught_spying }
+        sh_no_reentry = { PEER = $PEER$ }
+    }
+}
+# ROOT = observer, THIS = possible neighbour. A supplier declining an inquiry is never a threat signal.
+sh_pressure = {
+    sh_active = yes
+    has_communications = root
+    NOT = { is_same_value = root }
+    root = {
+        has_communications = prev
+        is_neighbor_of = prev
+        OR = {
+            has_rival = prev
+            sh_attribution = { PEER = prev }
+            is_hostile = prev
+            AND = { has_country_flag = sh_former@prev opinion = { who = prev value < -50 } }
+        }
+        NOR = {
+            is_in_federation_with = prev
+            has_defensive_pact = prev
+            has_non_aggression_pact = prev
+            has_commercial_pact = prev
+            is_at_war_with = prev
+        }
+    }
+}
+sh_cover = {
+    is_difficulty > 3
+    any_relation = {
+        has_defensive_pact = prev
+        # A recent warning plus an actual sensor link, never promised reinforcements.
+        prev = { is_neighbor_of = prev has_sensor_link_from = prev has_country_flag = sh_warned@prev }
+    }
+}
+sh_discretionary = {
+    sh_active = yes
+    is_at_war = no
+    sh_free = yes
+    NOR = { sh_special_danger = yes }
+    NOT = { has_country_flag = sh_report }
+    NOT = { has_country_flag = sh_observing }
+    has_resource = { type = minerals amount > 100 }
+    sh_deficit = no
+}
+sh_watch_reserve = {
+    sh_runway_short = no
+    sh_active = yes
+    is_subject = no
+    is_at_war = no
+    has_federation = no
+    sh_deficit = no
+    has_resource = { type = influence amount > 60 }
+    has_resource = { type = energy amount > 400 }
+    has_monthly_income = { resource = energy value > 5 }
+    NOR = { has_country_flag = sh_edge_gap has_country_flag = sh_recall has_country_flag = sh_reset sh_special_danger = yes }
+    OR = {
+        is_difficulty < 3
+        AND = { has_ai_expansion_plan = no NOT = { any_active_first_contact = { always = yes } } }
+        has_resource = { type = influence amount > 180 }
+    }
+    OR = {
+        is_difficulty < 5
+        AND = {
+            has_resource = { type = energy amount > 800 }
+            has_monthly_income = { resource = energy value > 9 }
+        }
+    }
+}
+sh_watch_budget = {
+    sh_watch_reserve = yes
+    is_running_espionage_operation = no
+    # A decision that a fleet assessment could really change.
+    OR = {
+        AND = { country_uses_bio_ships = no has_resource = { type = alloys amount > 100 } used_naval_capacity_percent < 1 }
+        AND = { country_uses_bio_ships = yes has_resource = { type = food amount > 400 } has_monthly_income = { resource = food value > 0 } used_naval_capacity_percent < 1 }
+        AND = { has_ai_expansion_plan = yes has_country_flag = sh_scout }
+        has_policy_flag = economic_policy_military
+    }
+}
+# THIS owner country, PREV evaluated spy network. Same trigger in the monthly evidence
+# checks and the native selector. All sensitive inputs are from the owner.
+sh_watch_target = {
+    sh_watch_budget = yes
+    has_country_flag = sh_watch
+    exists = prev.target
+    prev.target = { sh_active = yes }
+    has_country_flag = sh_case@prev.target
+    has_communications = prev.target
+    is_neighbor_of = prev.target
+    OR = { has_rival = prev.target is_hostile = prev.target sh_attribution = { PEER = prev.target } }
+    NOR = {
+        sh_no_reentry = { PEER = prev.target }
+        is_at_war_with = prev.target
+        is_in_federation_with = prev.target
+        has_intel = { who = prev.target intel = relative_fleet }
+        has_defensive_pact = prev.target
+        has_non_aggression_pact = prev.target
+        has_commercial_pact = prev.target
+        has_research_agreement = prev.target
+    }
+}
+sh_security_window = {
+    sh_defence_need = yes
+    has_resource = { type = alloys amount > 100 }
+    country_uses_bio_ships = no
+}
+sh_civil_urgent = {
+    has_monthly_income = { resource = consumer_goods value < -2 }
+    has_resource = { type = consumer_goods amount < 300 }
+    has_resource = { type = alloys amount > 500 }
+}
+sh_demobilize = {
+    sh_active = yes
+    is_gestalt = no
+    is_at_war = no
+    is_subject = no
+    sh_free = yes
+    has_policy_flag = economic_policy_military
+    OR = {
+        sh_return_ready = yes
+        sh_civil_urgent = yes
+    }
+    NOT = { has_country_flag = sh_screen }
+    NOR = { sh_special_danger = yes has_country_flag = sh_defend has_country_flag = sh_edge_gap has_country_flag = sh_observing has_country_flag = sh_commit_econ }
+    can_change_policy = economic_policy
+    can_set_policy = { policy = economic_policy option = economic_policy_balanced }
+}

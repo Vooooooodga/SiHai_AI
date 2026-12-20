@@ -1,0 +1,22 @@
+qa_stock = {
+    set_variable = { which = qa_stock value = 700 }
+    set_resource = { resource = minerals value = qa_stock }
+    set_resource = { resource = trade value = qa_stock }
+}
+qa_status = {
+    export_resource_income_to_variable = { resource = minerals variable = mi }
+    export_resource_stockpile_to_variable = { resource = minerals variable = ms }
+    export_resource_stockpile_to_variable = { resource = trade variable = ts }
+    log = "SHLAB B5 \\[This.qa_id] stock \\[This.ms] income \\[This.mi] trade \\[This.ts]"
+    if = { limit = { sh_can_ask = yes } log = "SHLAB B5 \\[This.qa_id] could ask" }
+    if = { limit = { can_buy_on_market = minerals } log = "SHLAB B5 \\[This.qa_id] market legal" }
+    if = { limit = { market_resource_price = { resource = minerals amount = 100 trade_type = market_buy value >= 160 } } log = "SHLAB B5 \\[This.qa_id] high fee" }
+    else_if = { limit = { market_resource_price = { resource = minerals amount = 100 trade_type = market_buy value > 0 } } log = "SHLAB B5 \\[This.qa_id] ordinary fee" }
+    if = { limit = { sh_spot_first = yes } log = "SHLAB B5 \\[This.qa_id] spot candidate" }
+    if = { limit = { has_country_flag = sh_quote_lock } log = "SHLAB B5 \\[This.qa_id] locked" }
+    if = { limit = { sh_spot_open = yes } log = "SHLAB B5 \\[This.qa_id] trade trial" }
+    if = { limit = { has_country_flag = sh_quote_case } log = "SHLAB B5 \\[This.qa_id] waiting" }
+    if = { limit = { has_country_flag = sh_asking } log = "SHLAB B5 \\[This.qa_id] asking" }
+    if = { limit = { has_country_flag = sh_report } log = "SHLAB B5 \\[This.qa_id] answered" }
+    if = { limit = { has_country_flag = sh_out } log = "SHLAB B5 \\[This.qa_id] sent" }
+}

@@ -1,0 +1,182 @@
+[00:39:46][game_application.cpp:264]: Game Version: Corona Borealis v4.6.2
+[00:40:42][gamestate.cpp:7017]: Generating Galaxy! Random seed for the launch option: random=1202151578
+[00:40:42][galaxy_generator.cpp:4569]: Generating World! Specified Seed: 684490956
+[00:40:52][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/security.txt line: 15. SHLAB DLC Nemesis
+[00:40:52][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/security.txt line: 16. SHLAB difficulty 2
+[00:40:52][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/security.txt line: 56. SHLAB PUBLIC pair
+[00:40:52][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/security.txt line: 64. SHLAB TEST pair B
+[00:40:52][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/security.txt line: 70. SHLAB TEST pair C
+[00:40:56][effect_impl.cpp:22746]: [2200.2.16] Log effect, file: events/security.txt line: 210. SHLAB 21 engine formed pair network
+[00:40:58][effect_impl.cpp:22746]: [2200.3.15] Log effect, file: events/security.txt line: 210. SHLAB 22 engine formed pair network
+[00:40:58][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/security.txt line: 118. SHLAB 31 known origin
+[00:40:58][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/security.txt line: 119. SHLAB 31 discretionary
+[00:40:58][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/security.txt line: 121. SHLAB 31 staffed or available
+[00:40:58][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/security.txt line: 122. SHLAB 31 costs covered
+[00:40:58][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/security.txt line: 124. SHLAB 31 UNKNOWN
+[00:40:58][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/security.txt line: 116. SHLAB 12 peer pressure
+[00:40:58][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/security.txt line: 117. SHLAB 12 local border
+[00:40:58][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/security.txt line: 118. SHLAB 12 known origin
+[00:40:58][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/security.txt line: 119. SHLAB 12 discretionary
+[00:40:58][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/security.txt line: 121. SHLAB 12 staffed or available
+[00:40:58][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/security.txt line: 122. SHLAB 12 costs covered
+[00:40:58][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/security.txt line: 124. SHLAB 12 UNKNOWN
+[00:40:58][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/security.txt line: 118. SHLAB 21 known origin
+[00:40:58][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/security.txt line: 119. SHLAB 21 discretionary
+[00:40:58][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/security.txt line: 120. SHLAB 21 PRE existing task
+[00:40:58][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/security.txt line: 121. SHLAB 21 staffed or available
+[00:40:58][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/security.txt line: 122. SHLAB 21 costs covered
+[00:40:58][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/security.txt line: 124. SHLAB 21 UNKNOWN
+[00:40:58][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/security.txt line: 116. SHLAB 22 peer pressure
+[00:40:58][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/security.txt line: 117. SHLAB 22 local border
+[00:40:58][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/security.txt line: 118. SHLAB 22 known origin
+[00:40:58][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/security.txt line: 119. SHLAB 22 discretionary
+[00:40:58][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/security.txt line: 120. SHLAB 22 PRE existing task
+[00:40:58][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/security.txt line: 121. SHLAB 22 staffed or available
+[00:40:58][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/security.txt line: 122. SHLAB 22 costs covered
+[00:40:58][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/security.txt line: 124. SHLAB 22 UNKNOWN
+[00:40:58][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/security.txt line: 118. SHLAB 11 known origin
+[00:40:58][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/security.txt line: 119. SHLAB 11 discretionary
+[00:40:58][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/security.txt line: 121. SHLAB 11 staffed or available
+[00:40:58][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/security.txt line: 122. SHLAB 11 costs covered
+[00:40:58][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/security.txt line: 124. SHLAB 11 UNKNOWN
+[00:40:58][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/security.txt line: 116. SHLAB 32 peer pressure
+[00:40:58][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/security.txt line: 117. SHLAB 32 local border
+[00:40:58][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/security.txt line: 118. SHLAB 32 known origin
+[00:40:58][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/security.txt line: 119. SHLAB 32 discretionary
+[00:40:58][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/security.txt line: 121. SHLAB 32 staffed or available
+[00:40:58][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/security.txt line: 122. SHLAB 32 costs covered
+[00:40:58][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/security.txt line: 124. SHLAB 32 UNKNOWN
+[00:41:03][effect_impl.cpp:22746]: [2200.5.5] Log effect, file: events/security.txt line: 143. SHLAB 31 before choice no pressure
+[00:41:03][effect_impl.cpp:22746]: [2200.5.5] Log effect, file: events/security.txt line: 144. SHLAB 31 before choice attribution
+[00:41:03][effect_impl.cpp:22746]: [2200.5.5] Log effect, file: events/security.txt line: 134. SHLAB 12 named observation
+[00:41:03][effect_impl.cpp:22746]: [2200.5.5] Log effect, file: events/security.txt line: 144. SHLAB 12 before choice attribution
+[00:41:03][effect_impl.cpp:22746]: [2200.5.5] Log effect, file: events/security.txt line: 140. SHLAB 21 before choice envoy assigned
+[00:41:03][effect_impl.cpp:22746]: [2200.5.5] Log effect, file: events/security.txt line: 143. SHLAB 21 before choice no pressure
+[00:41:03][effect_impl.cpp:22746]: [2200.5.5] Log effect, file: events/security.txt line: 144. SHLAB 21 before choice attribution
+[00:41:03][effect_impl.cpp:22746]: [2200.5.5] Log effect, file: events/security.txt line: 134. SHLAB 22 named observation
+[00:41:03][effect_impl.cpp:22746]: [2200.5.5] Log effect, file: events/security.txt line: 140. SHLAB 22 before choice envoy assigned
+[00:41:03][effect_impl.cpp:22746]: [2200.5.5] Log effect, file: events/security.txt line: 144. SHLAB 22 before choice attribution
+[00:41:03][effect_impl.cpp:22746]: [2200.5.5] Log effect, file: events/security.txt line: 138. SHLAB 11 PUBLIC now fresh
+[00:41:03][effect_impl.cpp:22746]: [2200.5.5] Log effect, file: events/security.txt line: 143. SHLAB 11 before choice no pressure
+[00:41:03][effect_impl.cpp:22746]: [2200.5.5] Log effect, file: events/security.txt line: 144. SHLAB 11 before choice attribution
+[00:41:03][effect_impl.cpp:22746]: [2200.5.5] Log effect, file: events/security.txt line: 134. SHLAB 32 named observation
+[00:41:03][effect_impl.cpp:22746]: [2200.5.5] Log effect, file: events/security.txt line: 144. SHLAB 32 before choice attribution
+[00:41:04][effect_impl.cpp:22746]: [2200.5.17] Log effect, file: events/sihai_security.txt line: 72. SIHAI WAIT exposure cost
+[00:41:04][effect_impl.cpp:22746]: [2200.5.21] Log effect, file: events/security.txt line: 169. SHLAB 12 CONTROL force inquiry only
+[00:41:04][effect_impl.cpp:22746]: [2200.5.21] Log effect, common/scripted_effects/sihai_field.txt:10 @ scripted effect sh_begin_inquiry at file: events/security.txt line: 170. SIHAI WATCH requested
+[00:41:04][effect_impl.cpp:22746]: [2200.5.21] Log effect, file: events/security.txt line: 172. SHLAB 22 WAIT left alone
+[00:41:04][effect_impl.cpp:22746]: [2200.5.21] Log effect, file: events/security.txt line: 172. SHLAB 32 WAIT left alone
+[00:41:05][effect_impl.cpp:22746]: [2200.5.30] Log effect, file: events/security.txt line: 210. SHLAB 12 engine formed pair network
+[00:41:05][effect_impl.cpp:22746]: [2200.5.30] Log effect, file: events/sihai_field.txt line: 89. SIHAI NETWORK formed during inquiry
+[00:41:07][effect_impl.cpp:22746]: [2200.6.21] Log effect, file: events/sihai_field.txt line: 46. SIHAI ASSIGNED matching envoy
+[00:41:07][effect_impl.cpp:22746]: [2200.6.24] Log effect, file: events/security.txt line: 182. SHLAB 31 CHECK
+[00:41:07][effect_impl.cpp:22746]: [2200.6.24] Log effect, file: events/security.txt line: 182. SHLAB 12 CHECK
+[00:41:07][effect_impl.cpp:22746]: [2200.6.24] Log effect, file: events/security.txt line: 183. SHLAB 12 CHECK valid budget
+[00:41:07][effect_impl.cpp:22746]: [2200.6.24] Log effect, file: events/security.txt line: 186. SHLAB 12 CHECK envoy
+[00:41:07][effect_impl.cpp:22746]: [2200.6.24] Log effect, file: events/security.txt line: 190. SHLAB 12 CHECK watching
+[00:41:07][effect_impl.cpp:22746]: [2200.6.24] Log effect, file: events/security.txt line: 191. SHLAB 12 CHECK matching task
+[00:41:07][effect_impl.cpp:22746]: [2200.6.24] Log effect, file: events/security.txt line: 182. SHLAB 21 CHECK
+[00:41:07][effect_impl.cpp:22746]: [2200.6.24] Log effect, file: events/security.txt line: 186. SHLAB 21 CHECK envoy
+[00:41:07][effect_impl.cpp:22746]: [2200.6.24] Log effect, file: events/security.txt line: 182. SHLAB 22 CHECK
+[00:41:07][effect_impl.cpp:22746]: [2200.6.24] Log effect, file: events/security.txt line: 186. SHLAB 22 CHECK envoy
+[00:41:07][effect_impl.cpp:22746]: [2200.6.24] Log effect, file: events/security.txt line: 182. SHLAB 11 CHECK
+[00:41:07][effect_impl.cpp:22746]: [2200.6.24] Log effect, file: events/security.txt line: 182. SHLAB 32 CHECK
+[00:41:08][effect_impl.cpp:22746]: [2200.7.3] Log effect, file: events/security.txt line: 234. SHLAB 12 LATE before tracked
+[00:41:08][effect_impl.cpp:22746]: [2200.7.3] Log effect, file: events/security.txt line: 236. SHLAB 12 LATE report received
+[00:41:09][effect_impl.cpp:22746]: [2200.7.21] Log effect, common/scripted_effects/sihai_military.txt:20 @ scripted effect sh_assess_visible at common/scripted_effects/sihai_field.txt:31 @ scripted effect sh_closed_with_intel at file: events/sihai_field.txt line: 16. SIHAI HOLD
+[00:41:09][effect_impl.cpp:22746]: [2200.7.21] Log effect, common/scripted_effects/sihai_field.txt:33 @ scripted effect sh_closed_with_intel at file: events/sihai_field.txt line: 16. SIHAI CURRENT fleet assessment
+[00:41:10][effect_impl.cpp:22746]: [2200.8.1] Log effect, file: events/security.txt line: 250. SHLAB 12 LATE assessed no active case
+[00:41:17][effect_impl.cpp:22746]: [2200.10.22] Log effect, file: events/security.txt line: 182. SHLAB 31 CHECK
+[00:41:17][effect_impl.cpp:22746]: [2200.10.22] Log effect, file: events/security.txt line: 182. SHLAB 12 CHECK
+[00:41:17][effect_impl.cpp:22746]: [2200.10.22] Log effect, file: events/security.txt line: 186. SHLAB 12 CHECK envoy
+[00:41:17][effect_impl.cpp:22746]: [2200.10.22] Log effect, file: events/security.txt line: 182. SHLAB 21 CHECK
+[00:41:17][effect_impl.cpp:22746]: [2200.10.22] Log effect, file: events/security.txt line: 186. SHLAB 21 CHECK envoy
+[00:41:17][effect_impl.cpp:22746]: [2200.10.22] Log effect, file: events/security.txt line: 187. SHLAB 21 CHECK ready
+[00:41:17][effect_impl.cpp:22746]: [2200.10.22] Log effect, file: events/security.txt line: 182. SHLAB 22 CHECK
+[00:41:17][effect_impl.cpp:22746]: [2200.10.22] Log effect, file: events/security.txt line: 186. SHLAB 22 CHECK envoy
+[00:41:17][effect_impl.cpp:22746]: [2200.10.22] Log effect, file: events/security.txt line: 182. SHLAB 11 CHECK
+[00:41:17][effect_impl.cpp:22746]: [2200.10.22] Log effect, file: events/security.txt line: 182. SHLAB 32 CHECK
+[00:41:28][effect_impl.cpp:22746]: [2201.3.1] Log effect, file: events/sihai_security.txt line: 75. SIHAI WAIT uncertain
+[00:41:28][effect_impl.cpp:22746]: [2201.3.1] Log effect, common/scripted_effects/sihai_field.txt:10 @ scripted effect sh_begin_inquiry at file: events/sihai_security.txt line: 70. SIHAI WATCH requested
+[00:41:28][effect_impl.cpp:22746]: [2201.3.1] Log effect, file: events/sihai_security.txt line: 72. SIHAI WAIT exposure cost
+[00:41:30][effect_impl.cpp:22746]: [2201.3.17] Log effect, file: events/security.txt line: 182. SHLAB 31 CHECK
+[00:41:30][effect_impl.cpp:22746]: [2201.3.17] Log effect, file: events/security.txt line: 182. SHLAB 12 CHECK
+[00:41:30][effect_impl.cpp:22746]: [2201.3.17] Log effect, file: events/security.txt line: 186. SHLAB 12 CHECK envoy
+[00:41:30][effect_impl.cpp:22746]: [2201.3.17] Log effect, file: events/security.txt line: 187. SHLAB 12 CHECK ready
+[00:41:30][effect_impl.cpp:22746]: [2201.3.17] Log effect, file: events/security.txt line: 182. SHLAB 21 CHECK
+[00:41:30][effect_impl.cpp:22746]: [2201.3.17] Log effect, file: events/security.txt line: 186. SHLAB 21 CHECK envoy
+[00:41:30][effect_impl.cpp:22746]: [2201.3.17] Log effect, file: events/security.txt line: 187. SHLAB 21 CHECK ready
+[00:41:30][effect_impl.cpp:22746]: [2201.3.17] Log effect, file: events/security.txt line: 182. SHLAB 22 CHECK
+[00:41:30][effect_impl.cpp:22746]: [2201.3.17] Log effect, file: events/security.txt line: 183. SHLAB 22 CHECK valid budget
+[00:41:30][effect_impl.cpp:22746]: [2201.3.17] Log effect, file: events/security.txt line: 186. SHLAB 22 CHECK envoy
+[00:41:30][effect_impl.cpp:22746]: [2201.3.17] Log effect, file: events/security.txt line: 187. SHLAB 22 CHECK ready
+[00:41:30][effect_impl.cpp:22746]: [2201.3.17] Log effect, file: events/security.txt line: 190. SHLAB 22 CHECK watching
+[00:41:30][effect_impl.cpp:22746]: [2201.3.17] Log effect, file: events/security.txt line: 182. SHLAB 11 CHECK
+[00:41:30][effect_impl.cpp:22746]: [2201.3.17] Log effect, file: events/security.txt line: 182. SHLAB 32 CHECK
+[00:41:31][effect_impl.cpp:22746]: [2201.4.1] Log effect, file: events/sihai_field.txt line: 46. SIHAI ASSIGNED matching envoy
+[00:41:31][effect_impl.cpp:22746]: [2201.4.1] Log effect, file: events/sihai_field.txt line: 51. SIHAI CAPACITY matching active network
+[00:41:44][effect_impl.cpp:22746]: [2201.8.27] Log effect, file: events/security.txt line: 182. SHLAB 31 CHECK
+[00:41:44][effect_impl.cpp:22746]: [2201.8.27] Log effect, file: events/security.txt line: 182. SHLAB 12 CHECK
+[00:41:44][effect_impl.cpp:22746]: [2201.8.27] Log effect, file: events/security.txt line: 186. SHLAB 12 CHECK envoy
+[00:41:44][effect_impl.cpp:22746]: [2201.8.27] Log effect, file: events/security.txt line: 187. SHLAB 12 CHECK ready
+[00:41:44][effect_impl.cpp:22746]: [2201.8.27] Log effect, file: events/security.txt line: 182. SHLAB 21 CHECK
+[00:41:44][effect_impl.cpp:22746]: [2201.8.27] Log effect, file: events/security.txt line: 186. SHLAB 21 CHECK envoy
+[00:41:44][effect_impl.cpp:22746]: [2201.8.27] Log effect, file: events/security.txt line: 187. SHLAB 21 CHECK ready
+[00:41:44][effect_impl.cpp:22746]: [2201.8.27] Log effect, file: events/security.txt line: 182. SHLAB 22 CHECK
+[00:41:44][effect_impl.cpp:22746]: [2201.8.27] Log effect, file: events/security.txt line: 183. SHLAB 22 CHECK valid budget
+[00:41:44][effect_impl.cpp:22746]: [2201.8.27] Log effect, file: events/security.txt line: 184. SHLAB 22 CHECK qualified capacity
+[00:41:44][effect_impl.cpp:22746]: [2201.8.27] Log effect, file: events/security.txt line: 186. SHLAB 22 CHECK envoy
+[00:41:44][effect_impl.cpp:22746]: [2201.8.27] Log effect, file: events/security.txt line: 187. SHLAB 22 CHECK ready
+[00:41:44][effect_impl.cpp:22746]: [2201.8.27] Log effect, file: events/security.txt line: 190. SHLAB 22 CHECK watching
+[00:41:44][effect_impl.cpp:22746]: [2201.8.27] Log effect, file: events/security.txt line: 191. SHLAB 22 CHECK matching task
+[00:41:44][effect_impl.cpp:22746]: [2201.8.27] Log effect, file: events/security.txt line: 182. SHLAB 11 CHECK
+[00:41:44][effect_impl.cpp:22746]: [2201.8.27] Log effect, file: events/security.txt line: 182. SHLAB 32 CHECK
+[00:41:52][effect_impl.cpp:22746]: [2201.11.25] Log effect, file: events/security.txt line: 182. SHLAB 31 CHECK
+[00:41:52][effect_impl.cpp:22746]: [2201.11.25] Log effect, file: events/security.txt line: 182. SHLAB 12 CHECK
+[00:41:52][effect_impl.cpp:22746]: [2201.11.25] Log effect, file: events/security.txt line: 186. SHLAB 12 CHECK envoy
+[00:41:52][effect_impl.cpp:22746]: [2201.11.25] Log effect, file: events/security.txt line: 187. SHLAB 12 CHECK ready
+[00:41:52][effect_impl.cpp:22746]: [2201.11.25] Log effect, file: events/security.txt line: 182. SHLAB 21 CHECK
+[00:41:52][effect_impl.cpp:22746]: [2201.11.25] Log effect, file: events/security.txt line: 186. SHLAB 21 CHECK envoy
+[00:41:52][effect_impl.cpp:22746]: [2201.11.25] Log effect, file: events/security.txt line: 187. SHLAB 21 CHECK ready
+[00:41:52][effect_impl.cpp:22746]: [2201.11.25] Log effect, file: events/security.txt line: 182. SHLAB 22 CHECK
+[00:41:52][effect_impl.cpp:22746]: [2201.11.25] Log effect, file: events/security.txt line: 183. SHLAB 22 CHECK valid budget
+[00:41:52][effect_impl.cpp:22746]: [2201.11.25] Log effect, file: events/security.txt line: 184. SHLAB 22 CHECK qualified capacity
+[00:41:52][effect_impl.cpp:22746]: [2201.11.25] Log effect, file: events/security.txt line: 186. SHLAB 22 CHECK envoy
+[00:41:52][effect_impl.cpp:22746]: [2201.11.25] Log effect, file: events/security.txt line: 187. SHLAB 22 CHECK ready
+[00:41:52][effect_impl.cpp:22746]: [2201.11.25] Log effect, file: events/security.txt line: 190. SHLAB 22 CHECK watching
+[00:41:52][effect_impl.cpp:22746]: [2201.11.25] Log effect, file: events/security.txt line: 191. SHLAB 22 CHECK matching task
+[00:41:52][effect_impl.cpp:22746]: [2201.11.25] Log effect, file: events/security.txt line: 182. SHLAB 11 CHECK
+[00:41:52][effect_impl.cpp:22746]: [2201.11.25] Log effect, file: events/security.txt line: 182. SHLAB 32 CHECK
+[00:41:54][effect_impl.cpp:22746]: [2201.12.27] Log effect, file: events/security.txt line: 201. SHLAB 12 complete lock retained
+[00:41:54][effect_impl.cpp:22746]: [2201.12.27] Log effect, file: events/security.txt line: 202. SHLAB 22 still watching
+[00:42:07][effect_impl.cpp:22746]: [2202.3.1] Log effect, file: events/sihai_security.txt line: 75. SIHAI WAIT uncertain
+[00:42:07][effect_impl.cpp:22746]: [2202.3.1] Log effect, common/scripted_effects/sihai_field.txt:10 @ scripted effect sh_begin_inquiry at file: events/sihai_security.txt line: 70. SIHAI WATCH requested
+[00:42:07][effect_impl.cpp:22746]: [2202.3.1] Log effect, file: events/sihai_security.txt line: 72. SIHAI WAIT exposure cost
+[00:42:10][effect_impl.cpp:22746]: [2202.4.1] Log effect, file: events/sihai_field.txt line: 46. SIHAI ASSIGNED matching envoy
+[00:42:10][effect_impl.cpp:22746]: [2202.4.1] Log effect, file: events/sihai_field.txt line: 51. SIHAI CAPACITY matching active network
+[00:42:23][effect_impl.cpp:22746]: [2202.9.1] Log effect, file: events/sihai_field.txt line: 28. SIHAI ACTIVE gather observed
+[00:42:23][effect_impl.cpp:22746]: [2202.9.1] Log effect, file: events/sihai_field.txt line: 21. SIHAI CLOSED horizon
+[00:42:29][effect_impl.cpp:22746]: [2202.11.10] Log effect, file: events/security.txt line: 210. SHLAB 32 engine formed pair network
+[00:42:39][effect_impl.cpp:22746]: [2203.3.1] Log effect, file: events/sihai_security.txt line: 72. SIHAI WAIT exposure cost
+[00:42:39][effect_impl.cpp:22746]: [2203.3.1] Log effect, file: events/sihai_security.txt line: 75. SIHAI WAIT uncertain
+[00:42:39][effect_impl.cpp:22746]: [2203.3.1] Log effect, common/scripted_effects/sihai_military.txt:20 @ scripted effect sh_assess_visible at file: events/sihai_security.txt line: 44. SIHAI HOLD
+[00:42:47][effect_impl.cpp:22746]: [2203.3.11] Log effect, file:  line: 1. SHLIVE 32 cohort
+[00:42:47][effect_impl.cpp:22746]: [2203.3.11] Log effect, file:  line: 1. SHLIVE 31 cohort
+[00:42:47][effect_impl.cpp:22746]: [2203.3.11] Log effect, file:  line: 1. SHLIVE 12 cohort
+[00:42:47][effect_impl.cpp:22746]: [2203.3.11] Log effect, file:  line: 1. SHLIVE 21 cohort
+[00:42:47][effect_impl.cpp:22746]: [2203.3.11] Log effect, file:  line: 1. SHLIVE 22 cohort
+[00:42:47][effect_impl.cpp:22746]: [2203.3.11] Log effect, file:  line: 1. SHLIVE 11 cohort
+[00:42:48][effect_impl.cpp:22746]: [2203.3.11] Log effect, file:  line: 1. SHLIVE 21 gather_record
+[00:42:58][effect_impl.cpp:22746]: [2203.3.11] Log effect, file:  line: 1. SHLIVE 21 live_operation
+[00:42:59][effect_impl.cpp:22746]: [2203.3.11] Log effect, file:  line: 1. SHLIVE 21 live_gather
+[00:43:24][effect_impl.cpp:22746]: [2203.7.26] Log effect, file: events/security.txt line: 218. SHLAB engine operation finished
+[00:43:24][effect_impl.cpp:22746]: [2203.7.26] Log effect, file: events/security.txt line: 219. SHLAB engine gather finished
+[00:43:24][effect_impl.cpp:22746]: [2203.7.26] Log effect, file: events/sihai_security.txt line: 96. SIHAI FINISHED matching inquiry
+[00:43:24][effect_impl.cpp:22746]: [2203.7.27] Log effect, file: events/sihai_field.txt line: 103. SIHAI FINISHED fleet still unknown
+[00:43:43][effect_impl.cpp:22746]: [2204.3.1] Log effect, file: events/sihai_security.txt line: 72. SIHAI WAIT exposure cost
+[00:43:43][effect_impl.cpp:22746]: [2204.3.1] Log effect, file: events/sihai_security.txt line: 75. SIHAI WAIT uncertain
+[00:43:43][effect_impl.cpp:22746]: [2204.3.1] Log effect, common/scripted_effects/sihai_military.txt:20 @ scripted effect sh_assess_visible at file: events/sihai_security.txt line: 44. SIHAI HOLD
+[00:43:49][effect_impl.cpp:22746]: [2204.5.14] Log effect, file: events/security.txt line: 210. SHLAB 11 engine formed pair network
+[00:43:59][effect_impl.cpp:22746]: [2204.8.16] Log effect, file:  line: 1. SHLIVE 22 inconclusive_retained
+[00:43:59][effect_impl.cpp:22746]: [2204.8.16] Log effect, file:  line: 1. SHLIVE 21 inconclusive_retained
+[00:44:00][effect_impl.cpp:22746]: [2204.8.16] Log effect, file:  line: 1. SHLIVE end_N

@@ -1,0 +1,5021 @@
+{
+  "verification": {
+    "note": "K5 less K7; l and r contain distinct flags. Stock = influence, energy, energy flow, alloys. No hidden state assumptions.",
+    "separate": {
+      "11": null,
+      "12": {
+        "day": 727,
+        "left": 5120,
+        "right": 5138,
+        "changes": [
+          0,
+          0.01015,
+          0.01015,
+          0.0001
+        ]
+      },
+      "21": {
+        "day": 367,
+        "left": 2660,
+        "right": 2660,
+        "changes": [
+          0,
+          500,
+          0,
+          0
+        ]
+      },
+      "22": {
+        "day": 767,
+        "left": 5422,
+        "right": 5438,
+        "changes": [
+          0,
+          -0.95306,
+          -0.95306,
+          -0.12555
+        ]
+      },
+      "31": {
+        "day": 727,
+        "left": 5030,
+        "right": 5043,
+        "changes": [
+          0,
+          0.011,
+          0.011,
+          0
+        ]
+      },
+      "32": null
+    },
+    "raw": {
+      "same": 2657,
+      "left": {
+        "at": "2201.1.8",
+        "day": 367,
+        "line": 2661,
+        "msg": "SHLAB K 21 ledger 235.41844 1016.7392 134.07091 306.02707"
+      },
+      "right": {
+        "at": "2201.1.8",
+        "day": 367,
+        "line": 2661,
+        "msg": "SHLAB K 21 ledger 235.41844 1516.7392 134.07091 306.02707"
+      }
+    },
+    "differences": [
+      {
+        "id": 21,
+        "day": 367,
+        "k5": 2660,
+        "k7": 2660,
+        "l": [],
+        "r": [],
+        "stock": [
+          0,
+          -500,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 21,
+        "day": 387,
+        "k5": 2784,
+        "k7": 2784,
+        "l": [],
+        "r": [],
+        "stock": [
+          0,
+          -500,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 21,
+        "day": 407,
+        "k5": 2910,
+        "k7": 2910,
+        "l": [],
+        "r": [],
+        "stock": [
+          0,
+          -500,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 21,
+        "day": 427,
+        "k5": 3038,
+        "k7": 3038,
+        "l": [],
+        "r": [],
+        "stock": [
+          0,
+          -500,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 21,
+        "day": 447,
+        "k5": 3172,
+        "k7": 3172,
+        "l": [],
+        "r": [],
+        "stock": [
+          0,
+          -500,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 21,
+        "day": 467,
+        "k5": 3304,
+        "k7": 3304,
+        "l": [],
+        "r": [],
+        "stock": [
+          0,
+          -500,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 21,
+        "day": 487,
+        "k5": 3436,
+        "k7": 3436,
+        "l": [],
+        "r": [],
+        "stock": [
+          0,
+          -500,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 21,
+        "day": 507,
+        "k5": 3569,
+        "k7": 3569,
+        "l": [],
+        "r": [],
+        "stock": [
+          0,
+          -500,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 21,
+        "day": 527,
+        "k5": 3697,
+        "k7": 3697,
+        "l": [],
+        "r": [],
+        "stock": [
+          0,
+          -500,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 21,
+        "day": 547,
+        "k5": 3831,
+        "k7": 3831,
+        "l": [],
+        "r": [],
+        "stock": [
+          0,
+          -500,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 21,
+        "day": 567,
+        "k5": 3965,
+        "k7": 3965,
+        "l": [],
+        "r": [],
+        "stock": [
+          0,
+          -500,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 21,
+        "day": 587,
+        "k5": 4097,
+        "k7": 4097,
+        "l": [],
+        "r": [],
+        "stock": [
+          0,
+          -500,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 21,
+        "day": 647,
+        "k5": 4500,
+        "k7": 4500,
+        "l": [
+          "funding"
+        ],
+        "r": [],
+        "stock": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 21,
+        "day": 667,
+        "k5": 4640,
+        "k7": 4638,
+        "l": [
+          "gather",
+          "operation"
+        ],
+        "r": [
+          "case gate",
+          "valid",
+          "ready",
+          "eligible",
+          "budget only",
+          "preliminary filter",
+          "funding clearance"
+        ],
+        "stock": [
+          -20,
+          -4,
+          -4,
+          0
+        ]
+      },
+      {
+        "id": 21,
+        "day": 687,
+        "k5": 4777,
+        "k7": 4780,
+        "l": [
+          "gather",
+          "operation"
+        ],
+        "r": [
+          "case gate",
+          "valid",
+          "ready",
+          "eligible",
+          "budget only",
+          "preliminary filter",
+          "funding clearance"
+        ],
+        "stock": [
+          -20,
+          -4,
+          -4,
+          0
+        ]
+      },
+      {
+        "id": 21,
+        "day": 707,
+        "k5": 4911,
+        "k7": 4919,
+        "l": [
+          "gather",
+          "operation"
+        ],
+        "r": [
+          "case gate",
+          "valid",
+          "ready",
+          "eligible",
+          "budget only",
+          "preliminary filter",
+          "funding clearance"
+        ],
+        "stock": [
+          -20,
+          -8,
+          -4,
+          0
+        ]
+      },
+      {
+        "id": 12,
+        "day": 727,
+        "k5": 5120,
+        "k7": 5138,
+        "l": [],
+        "r": [],
+        "stock": [
+          0,
+          -0.01015,
+          -0.01015,
+          -0.0001
+        ]
+      },
+      {
+        "id": 21,
+        "day": 727,
+        "k5": 5050,
+        "k7": 5063,
+        "l": [
+          "gather",
+          "operation"
+        ],
+        "r": [
+          "case gate",
+          "valid",
+          "ready",
+          "eligible",
+          "budget only",
+          "preliminary filter",
+          "funding clearance"
+        ],
+        "stock": [
+          -20,
+          -12,
+          -4,
+          0
+        ]
+      },
+      {
+        "id": 31,
+        "day": 727,
+        "k5": 5030,
+        "k7": 5043,
+        "l": [],
+        "r": [],
+        "stock": [
+          0,
+          -0.011,
+          -0.011,
+          0
+        ]
+      },
+      {
+        "id": 12,
+        "day": 747,
+        "k5": 5263,
+        "k7": 5281,
+        "l": [],
+        "r": [],
+        "stock": [
+          0,
+          -0.01015,
+          -0.01015,
+          -0.0001
+        ]
+      },
+      {
+        "id": 21,
+        "day": 747,
+        "k5": 5194,
+        "k7": 5212,
+        "l": [
+          "staff",
+          "paired network",
+          "tasked",
+          "gather",
+          "operation"
+        ],
+        "r": [
+          "discover",
+          "case gate",
+          "valid",
+          "budget only",
+          "funding clearance"
+        ],
+        "stock": [
+          -20,
+          -12,
+          -4,
+          0
+        ]
+      },
+      {
+        "id": 31,
+        "day": 747,
+        "k5": 5174,
+        "k7": 5192,
+        "l": [],
+        "r": [],
+        "stock": [
+          0,
+          -0.011,
+          -0.011,
+          0
+        ]
+      },
+      {
+        "id": 12,
+        "day": 767,
+        "k5": 5401,
+        "k7": 5417,
+        "l": [],
+        "r": [],
+        "stock": [
+          0,
+          -0.03047,
+          -0.02032,
+          -0.00029
+        ]
+      },
+      {
+        "id": 21,
+        "day": 767,
+        "k5": 5332,
+        "k7": 5351,
+        "l": [
+          "staff",
+          "paired network",
+          "awaiting intel",
+          "watching",
+          "tasked",
+          "gather",
+          "operation",
+          "tracking peer",
+          "confirmed",
+          "finance"
+        ],
+        "r": [
+          "discover",
+          "inactive spent",
+          "valid",
+          "discretionary",
+          "budget only",
+          "can inspect",
+          "funding clearance"
+        ],
+        "stock": [
+          -20,
+          -16,
+          -4,
+          0
+        ]
+      },
+      {
+        "id": 22,
+        "day": 767,
+        "k5": 5422,
+        "k7": 5438,
+        "l": [],
+        "r": [],
+        "stock": [
+          0,
+          0.95306,
+          0.95306,
+          0.12555
+        ]
+      },
+      {
+        "id": 31,
+        "day": 767,
+        "k5": 5312,
+        "k7": 5331,
+        "l": [],
+        "r": [],
+        "stock": [
+          0,
+          -0.022,
+          -0.011,
+          0
+        ]
+      },
+      {
+        "id": 12,
+        "day": 787,
+        "k5": 5537,
+        "k7": 5552,
+        "l": [],
+        "r": [],
+        "stock": [
+          0,
+          -0.05118,
+          -0.02071,
+          -0.00049
+        ]
+      },
+      {
+        "id": 21,
+        "day": 787,
+        "k5": 5470,
+        "k7": 5486,
+        "l": [
+          "staff",
+          "paired network",
+          "awaiting intel",
+          "watching",
+          "tasked",
+          "gather",
+          "operation",
+          "tracking peer",
+          "confirmed"
+        ],
+        "r": [
+          "discover",
+          "inactive spent",
+          "valid",
+          "above floor",
+          "discretionary",
+          "budget only",
+          "can inspect",
+          "funding clearance"
+        ],
+        "stock": [
+          -20,
+          -20,
+          -4,
+          0
+        ]
+      },
+      {
+        "id": 22,
+        "day": 787,
+        "k5": 5557,
+        "k7": 5572,
+        "l": [],
+        "r": [],
+        "stock": [
+          0,
+          1.90696,
+          0.9539,
+          0.2511
+        ]
+      },
+      {
+        "id": 31,
+        "day": 787,
+        "k5": 5451,
+        "k7": 5467,
+        "l": [],
+        "r": [],
+        "stock": [
+          0,
+          -0.022,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 12,
+        "day": 807,
+        "k5": 5666,
+        "k7": 5680,
+        "l": [],
+        "r": [],
+        "stock": [
+          0,
+          -0.05118,
+          -0.02071,
+          -0.00049
+        ]
+      },
+      {
+        "id": 21,
+        "day": 807,
+        "k5": 5601,
+        "k7": 5616,
+        "l": [
+          "staff",
+          "paired network",
+          "awaiting intel",
+          "watching",
+          "tasked",
+          "gather",
+          "operation",
+          "tracking peer",
+          "confirmed"
+        ],
+        "r": [
+          "discover",
+          "inactive spent",
+          "valid",
+          "above floor",
+          "discretionary",
+          "budget only",
+          "can inspect",
+          "funding clearance"
+        ],
+        "stock": [
+          -20,
+          -20,
+          -4,
+          0
+        ]
+      },
+      {
+        "id": 22,
+        "day": 807,
+        "k5": 5685,
+        "k7": 5699,
+        "l": [],
+        "r": [],
+        "stock": [
+          0,
+          1.90696,
+          0.9539,
+          0.2511
+        ]
+      },
+      {
+        "id": 31,
+        "day": 807,
+        "k5": 5583,
+        "k7": 5598,
+        "l": [],
+        "r": [],
+        "stock": [
+          0,
+          -0.022,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 12,
+        "day": 827,
+        "k5": 5792,
+        "k7": 5809,
+        "l": [],
+        "r": [],
+        "stock": [
+          0,
+          -0.07189,
+          -0.02071,
+          -0.00068
+        ]
+      },
+      {
+        "id": 21,
+        "day": 827,
+        "k5": 5728,
+        "k7": 5742,
+        "l": [
+          "awaiting intel",
+          "watching",
+          "gather",
+          "operation",
+          "tracking peer",
+          "confirmed"
+        ],
+        "r": [
+          "envoy locked",
+          "inactive spent",
+          "valid",
+          "ready",
+          "discretionary",
+          "budget only",
+          "can inspect",
+          "preliminary filter",
+          "funding clearance"
+        ],
+        "stock": [
+          -20,
+          -24,
+          -4,
+          0
+        ]
+      },
+      {
+        "id": 22,
+        "day": 827,
+        "k5": 5813,
+        "k7": 5830,
+        "l": [],
+        "r": [],
+        "stock": [
+          0,
+          2.8617,
+          0.95474,
+          0.37665
+        ]
+      },
+      {
+        "id": 31,
+        "day": 827,
+        "k5": 5710,
+        "k7": 5724,
+        "l": [],
+        "r": [],
+        "stock": [
+          0,
+          -0.022,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 12,
+        "day": 847,
+        "k5": 5917,
+        "k7": 5937,
+        "l": [],
+        "r": [],
+        "stock": [
+          0,
+          1.30843,
+          1.38032,
+          0.27854
+        ]
+      },
+      {
+        "id": 21,
+        "day": 847,
+        "k5": 5857,
+        "k7": 5874,
+        "l": [
+          "awaiting intel",
+          "watching",
+          "gather",
+          "operation",
+          "tracking peer",
+          "confirmed"
+        ],
+        "r": [
+          "envoy locked",
+          "inactive spent",
+          "valid",
+          "ready",
+          "discretionary",
+          "budget only",
+          "can inspect",
+          "preliminary filter",
+          "funding clearance"
+        ],
+        "stock": [
+          -20,
+          -27.98896,
+          -3.98896,
+          0.00007
+        ]
+      },
+      {
+        "id": 22,
+        "day": 847,
+        "k5": 5936,
+        "k7": 5956,
+        "l": [],
+        "r": [],
+        "stock": [
+          0,
+          3.80581,
+          0.94411,
+          0.50206
+        ]
+      },
+      {
+        "id": 31,
+        "day": 847,
+        "k5": 5837,
+        "k7": 5854,
+        "l": [],
+        "r": [],
+        "stock": [
+          0,
+          -1.3276,
+          -1.3056,
+          -0.3072
+        ]
+      },
+      {
+        "id": 12,
+        "day": 867,
+        "k5": 6043,
+        "k7": 6067,
+        "l": [],
+        "r": [],
+        "stock": [
+          0,
+          1.30843,
+          1.38032,
+          0.27854
+        ]
+      },
+      {
+        "id": 21,
+        "day": 867,
+        "k5": 5983,
+        "k7": 6004,
+        "l": [
+          "awaiting intel",
+          "watching",
+          "gather",
+          "operation",
+          "tracking peer",
+          "confirmed"
+        ],
+        "r": [
+          "envoy locked",
+          "inactive spent",
+          "valid",
+          "ready",
+          "discretionary",
+          "budget only",
+          "can inspect",
+          "preliminary filter",
+          "funding clearance"
+        ],
+        "stock": [
+          -20,
+          -27.98896,
+          -3.98896,
+          0.00007
+        ]
+      },
+      {
+        "id": 22,
+        "day": 867,
+        "k5": 6062,
+        "k7": 6086,
+        "l": [],
+        "r": [],
+        "stock": [
+          0,
+          3.80581,
+          0.94411,
+          0.50206
+        ]
+      },
+      {
+        "id": 31,
+        "day": 867,
+        "k5": 5963,
+        "k7": 5984,
+        "l": [],
+        "r": [],
+        "stock": [
+          0,
+          -1.3276,
+          -1.3056,
+          -0.3072
+        ]
+      },
+      {
+        "id": 12,
+        "day": 887,
+        "k5": 6173,
+        "k7": 6200,
+        "l": [],
+        "r": [],
+        "stock": [
+          0,
+          2.74921,
+          1.44078,
+          0.58117
+        ]
+      },
+      {
+        "id": 21,
+        "day": 887,
+        "k5": 6111,
+        "k7": 6135,
+        "l": [
+          "awaiting intel",
+          "watching",
+          "gather",
+          "operation",
+          "tracking peer",
+          "confirmed"
+        ],
+        "r": [
+          "envoy locked",
+          "inactive spent",
+          "valid",
+          "ready",
+          "discretionary",
+          "budget only",
+          "can inspect",
+          "preliminary filter",
+          "funding clearance"
+        ],
+        "stock": [
+          -20,
+          -31.96686,
+          -3.9779,
+          0.00022
+        ]
+      },
+      {
+        "id": 22,
+        "day": 887,
+        "k5": 6193,
+        "k7": 6220,
+        "l": [],
+        "r": [],
+        "stock": [
+          0,
+          4.75077,
+          0.94496,
+          0.62747
+        ]
+      },
+      {
+        "id": 31,
+        "day": 887,
+        "k5": 6090,
+        "k7": 6114,
+        "l": [],
+        "r": [],
+        "stock": [
+          0,
+          -2.6332,
+          -1.3056,
+          -0.6144
+        ]
+      },
+      {
+        "id": 12,
+        "day": 907,
+        "k5": 6307,
+        "k7": 6336,
+        "l": [],
+        "r": [],
+        "stock": [
+          0,
+          4.27965,
+          1.53044,
+          0.8837
+        ]
+      },
+      {
+        "id": 21,
+        "day": 907,
+        "k5": 6242,
+        "k7": 6269,
+        "l": [
+          "awaiting intel",
+          "watching",
+          "gather",
+          "operation",
+          "level 15",
+          "tracking peer",
+          "confirmed"
+        ],
+        "r": [
+          "envoy locked",
+          "inactive spent",
+          "valid",
+          "ready",
+          "discretionary",
+          "budget only",
+          "can inspect",
+          "preliminary filter",
+          "funding clearance"
+        ],
+        "stock": [
+          -20,
+          -35.94472,
+          -3.97786,
+          0.00037
+        ]
+      },
+      {
+        "id": 22,
+        "day": 907,
+        "k5": 6327,
+        "k7": 6356,
+        "l": [],
+        "r": [],
+        "stock": [
+          0,
+          5.66928,
+          0.91851,
+          0.79478
+        ]
+      },
+      {
+        "id": 31,
+        "day": 907,
+        "k5": 6221,
+        "k7": 6248,
+        "l": [],
+        "r": [],
+        "stock": [
+          0,
+          -3.9388,
+          -1.3056,
+          -0.9984
+        ]
+      },
+      {
+        "id": 12,
+        "day": 927,
+        "k5": 6443,
+        "k7": 6473,
+        "l": [],
+        "r": [],
+        "stock": [
+          0,
+          4.27965,
+          1.53044,
+          0.8837
+        ]
+      },
+      {
+        "id": 21,
+        "day": 927,
+        "k5": 6377,
+        "k7": 6406,
+        "l": [
+          "awaiting intel",
+          "watching",
+          "gather",
+          "operation",
+          "level 15",
+          "tracking peer",
+          "intel 15",
+          "confirmed"
+        ],
+        "r": [
+          "envoy locked",
+          "inactive spent",
+          "valid",
+          "ready",
+          "discretionary",
+          "budget only",
+          "can inspect",
+          "preliminary filter",
+          "funding clearance"
+        ],
+        "stock": [
+          -20,
+          -35.94472,
+          -3.97786,
+          0.00037
+        ]
+      },
+      {
+        "id": 22,
+        "day": 927,
+        "k5": 6463,
+        "k7": 6493,
+        "l": [],
+        "r": [],
+        "stock": [
+          0,
+          5.66928,
+          0.91851,
+          0.79478
+        ]
+      },
+      {
+        "id": 31,
+        "day": 927,
+        "k5": 6356,
+        "k7": 6385,
+        "l": [],
+        "r": [],
+        "stock": [
+          0,
+          -3.9388,
+          -1.3056,
+          -0.9984
+        ]
+      },
+      {
+        "id": 12,
+        "day": 947,
+        "k5": 6575,
+        "k7": 6605,
+        "l": [],
+        "r": [],
+        "stock": [
+          0,
+          5.7982,
+          1.51855,
+          1.18604
+        ]
+      },
+      {
+        "id": 21,
+        "day": 947,
+        "k5": 6510,
+        "k7": 6540,
+        "l": [
+          "awaiting intel",
+          "watching",
+          "gather",
+          "operation",
+          "level 15",
+          "tracking peer",
+          "intel 15",
+          "confirmed",
+          "finance"
+        ],
+        "r": [
+          "envoy locked",
+          "inactive spent",
+          "valid",
+          "ready",
+          "discretionary",
+          "budget only",
+          "can inspect",
+          "preliminary filter",
+          "funding clearance"
+        ],
+        "stock": [
+          -20,
+          -39.93444,
+          -3.98972,
+          0.00037
+        ]
+      },
+      {
+        "id": 22,
+        "day": 947,
+        "k5": 6597,
+        "k7": 6627,
+        "l": [],
+        "r": [],
+        "stock": [
+          0,
+          6.62749,
+          0.95821,
+          0.96218
+        ]
+      },
+      {
+        "id": 31,
+        "day": 947,
+        "k5": 6491,
+        "k7": 6521,
+        "l": [],
+        "r": [],
+        "stock": [
+          0,
+          -5.2444,
+          -1.3056,
+          -1.3824
+        ]
+      },
+      {
+        "id": 12,
+        "day": 967,
+        "k5": 6715,
+        "k7": 6744,
+        "l": [],
+        "r": [],
+        "stock": [
+          0,
+          7.3167,
+          1.5185,
+          1.48838
+        ]
+      },
+      {
+        "id": 21,
+        "day": 967,
+        "k5": 6652,
+        "k7": 6676,
+        "l": [
+          "diplomatic",
+          "empty",
+          "recalled",
+          "intel 15",
+          "intel 20"
+        ],
+        "r": [
+          "envoy locked",
+          "staff",
+          "paired network",
+          "valid",
+          "tasked",
+          "ready",
+          "level 15",
+          "budget only",
+          "preliminary filter",
+          "funding clearance"
+        ],
+        "stock": [
+          -20,
+          -39.84659,
+          0.08785,
+          -0.00846
+        ]
+      },
+      {
+        "id": 22,
+        "day": 967,
+        "k5": 6737,
+        "k7": 6766,
+        "l": [],
+        "r": [],
+        "stock": [
+          0,
+          7.58656,
+          0.95907,
+          1.12958
+        ]
+      },
+      {
+        "id": 31,
+        "day": 967,
+        "k5": 6633,
+        "k7": 6657,
+        "l": [],
+        "r": [],
+        "stock": [
+          0,
+          -6.55,
+          -1.3056,
+          -1.7664
+        ]
+      },
+      {
+        "id": 12,
+        "day": 987,
+        "k5": 6848,
+        "k7": 6881,
+        "l": [],
+        "r": [],
+        "stock": [
+          0,
+          7.3167,
+          1.5185,
+          1.48838
+        ]
+      },
+      {
+        "id": 21,
+        "day": 987,
+        "k5": 6787,
+        "k7": 6816,
+        "l": [
+          "diplomatic",
+          "empty",
+          "recalled",
+          "intel 15",
+          "intel 20"
+        ],
+        "r": [
+          "envoy locked",
+          "staff",
+          "paired network",
+          "tasked",
+          "ready",
+          "level 15",
+          "budget only",
+          "preliminary filter",
+          "funding clearance"
+        ],
+        "stock": [
+          -20,
+          -39.84659,
+          0.08785,
+          -1.60846
+        ]
+      },
+      {
+        "id": 22,
+        "day": 987,
+        "k5": 6870,
+        "k7": 6903,
+        "l": [],
+        "r": [],
+        "stock": [
+          0,
+          7.58656,
+          0.95907,
+          1.12958
+        ]
+      },
+      {
+        "id": 31,
+        "day": 987,
+        "k5": 6767,
+        "k7": 6797,
+        "l": [],
+        "r": [],
+        "stock": [
+          0,
+          -6.55,
+          -1.3056,
+          -1.7664
+        ]
+      },
+      {
+        "id": 12,
+        "day": 1007,
+        "k5": 6977,
+        "k7": 7012,
+        "l": [],
+        "r": [],
+        "stock": [
+          0,
+          8.93575,
+          1.61905,
+          1.79081
+        ]
+      },
+      {
+        "id": 21,
+        "day": 1007,
+        "k5": 6916,
+        "k7": 6949,
+        "l": [
+          "diplomatic",
+          "empty",
+          "recalled",
+          "intel 20"
+        ],
+        "r": [
+          "envoy locked",
+          "staff",
+          "paired network",
+          "tasked",
+          "ready",
+          "level 15"
+        ],
+        "stock": [
+          -20,
+          -39.74817,
+          0.09842,
+          -1.61721
+        ]
+      },
+      {
+        "id": 22,
+        "day": 1007,
+        "k5": 6999,
+        "k7": 7034,
+        "l": [],
+        "r": [],
+        "stock": [
+          0,
+          8.54646,
+          0.9599,
+          1.29698
+        ]
+      },
+      {
+        "id": 31,
+        "day": 1007,
+        "k5": 6897,
+        "k7": 6930,
+        "l": [],
+        "r": [],
+        "stock": [
+          0,
+          -7.8556,
+          -1.3056,
+          -2.1504
+        ]
+      }
+    ]
+  },
+  "scope": "Matched disposable galaxies, no observational rates",
+  "pairedWindow": 600,
+  "linked": {
+    "21": {
+      "callback": 685,
+      "checked": 687,
+      "signal": "report technology",
+      "memory": "empty",
+      "next": "SIHAI FINISHED fleet still unknown",
+      "finished": 4614,
+      "receipt": 4615,
+      "check": 4633
+    },
+    "22": {
+      "callback": 659,
+      "checked": 667,
+      "signal": "report military",
+      "memory": "parity",
+      "next": "SIHAI CURRENT fleet assessment",
+      "finished": 4483,
+      "receipt": 4484,
+      "check": 4582
+    }
+  },
+  "delta": {
+    "same": 1948,
+    "left": {
+      "at": "2200.11.28",
+      "day": 327,
+      "line": 1952,
+      "msg": "SHLAB K 21 ledger 258.08814 1753.06937 130.59274 244.81489"
+    },
+    "right": {
+      "at": "2200.11.28",
+      "day": 327,
+      "line": 1952,
+      "msg": "SHLAB K 21 ledger 238.08814 1753.06937 130.59274 244.81489"
+    }
+  },
+  "spending": {
+    "21": {
+      "day": 327,
+      "baseLine": 1951,
+      "extraLine": 1951,
+      "base": 258.08814,
+      "extra": 238.08814,
+      "diff": -20
+    },
+    "22": {
+      "day": 347,
+      "baseLine": 2115,
+      "extraLine": 2110,
+      "base": 259.41172,
+      "extra": 239.41172,
+      "diff": -20
+    },
+    "32": {
+      "day": 447,
+      "baseLine": 2590,
+      "extraLine": 2555,
+      "base": 279.1,
+      "extra": 254.1,
+      "diff": -25
+    }
+  },
+  "arms": {
+    "K1": {
+      "11": {
+        "pair": "加尔克弗奇邦联 / 联合贾克雷政权",
+        "count": 37,
+        "callbacks": [],
+        "timeline": {
+          "observing peer": {
+            "day": 367,
+            "at": "2201.1.8",
+            "line": 2194
+          },
+          "peer sample": {
+            "day": 367,
+            "at": "2201.1.8",
+            "line": 2194
+          },
+          "cooling": {
+            "day": 427,
+            "at": "2201.3.8",
+            "line": 2508
+          },
+          "edge gap": {
+            "day": 427,
+            "at": "2201.3.8",
+            "line": 2508
+          },
+          "watching": null,
+          "tasked": null,
+          "envoy locked": null,
+          "paired network": null,
+          "level 10": null,
+          "ready": null,
+          "level 15": null,
+          "level 20": null,
+          "eligible": null,
+          "native budget predicate": null,
+          "gather": null,
+          "operation": null,
+          "paired other": null,
+          "fresh": null,
+          "knowledge": null,
+          "recalled": null,
+          "empty": null,
+          "inactive spent": null,
+          "confirmed": null,
+          "funding": null,
+          "listening": null,
+          "parity": null,
+          "other crisis": null
+        },
+        "cash": [
+          {
+            "from": 487,
+            "to": 507,
+            "delta": -60,
+            "line": 2907
+          }
+        ],
+        "eligibleFrames": 0,
+        "affordableFrames": 0,
+        "overlap": 0
+      },
+      "12": {
+        "pair": "联合贾克雷政权 / 加尔克弗奇邦联",
+        "count": 37,
+        "callbacks": [],
+        "timeline": {
+          "observing peer": {
+            "day": 367,
+            "at": "2201.1.8",
+            "line": 2205
+          },
+          "peer sample": {
+            "day": 367,
+            "at": "2201.1.8",
+            "line": 2205
+          },
+          "cooling": {
+            "day": 427,
+            "at": "2201.3.8",
+            "line": 2520
+          },
+          "edge gap": {
+            "day": 427,
+            "at": "2201.3.8",
+            "line": 2520
+          },
+          "watching": null,
+          "tasked": null,
+          "envoy locked": null,
+          "paired network": null,
+          "level 10": null,
+          "ready": null,
+          "level 15": null,
+          "level 20": null,
+          "eligible": null,
+          "native budget predicate": null,
+          "gather": null,
+          "operation": null,
+          "paired other": null,
+          "fresh": null,
+          "knowledge": null,
+          "recalled": null,
+          "empty": null,
+          "inactive spent": null,
+          "confirmed": null,
+          "funding": null,
+          "listening": null,
+          "parity": null,
+          "other crisis": null
+        },
+        "cash": [],
+        "eligibleFrames": 0,
+        "affordableFrames": 0,
+        "overlap": 0
+      },
+      "21": {
+        "pair": "尤斯联合体 / 人类联邦",
+        "count": 37,
+        "callbacks": [
+          {
+            "at": "2200.2.23",
+            "day": 52,
+            "line": 162,
+            "kind": "network"
+          }
+        ],
+        "timeline": {
+          "observing peer": null,
+          "peer sample": null,
+          "cooling": null,
+          "edge gap": null,
+          "watching": {
+            "day": 47,
+            "at": "2200.2.18",
+            "line": 96
+          },
+          "tasked": {
+            "day": 57,
+            "at": "2200.2.28",
+            "line": 175
+          },
+          "envoy locked": {
+            "day": 57,
+            "at": "2200.2.28",
+            "line": 175
+          },
+          "paired network": {
+            "day": 57,
+            "at": "2200.2.28",
+            "line": 175
+          },
+          "level 10": {
+            "day": 307,
+            "at": "2200.11.8",
+            "line": 1854
+          },
+          "ready": {
+            "day": 307,
+            "at": "2200.11.8",
+            "line": 1854
+          },
+          "level 15": null,
+          "level 20": null,
+          "eligible": {
+            "day": 307,
+            "at": "2200.11.8",
+            "line": 1854
+          },
+          "native budget predicate": null,
+          "gather": null,
+          "operation": null,
+          "paired other": null,
+          "fresh": null,
+          "knowledge": null,
+          "recalled": null,
+          "empty": null,
+          "inactive spent": {
+            "day": 507,
+            "at": "2201.5.28",
+            "line": 2868
+          },
+          "confirmed": null,
+          "funding": null,
+          "listening": null,
+          "parity": null,
+          "other crisis": null
+        },
+        "cash": [
+          {
+            "from": 447,
+            "to": 467,
+            "delta": -54.34616,
+            "line": 2672
+          }
+        ],
+        "eligibleFrames": 9,
+        "affordableFrames": 8,
+        "overlap": 0
+      },
+      "22": {
+        "pair": "人类联邦 / 尤斯联合体",
+        "count": 37,
+        "callbacks": [
+          {
+            "at": "2200.2.20",
+            "day": 49,
+            "line": 160,
+            "kind": "network"
+          }
+        ],
+        "timeline": {
+          "observing peer": null,
+          "peer sample": null,
+          "cooling": null,
+          "edge gap": null,
+          "watching": {
+            "day": 47,
+            "at": "2200.2.18",
+            "line": 146
+          },
+          "tasked": {
+            "day": 57,
+            "at": "2200.2.28",
+            "line": 226
+          },
+          "envoy locked": {
+            "day": 57,
+            "at": "2200.2.28",
+            "line": 226
+          },
+          "paired network": {
+            "day": 57,
+            "at": "2200.2.28",
+            "line": 226
+          },
+          "level 10": {
+            "day": 307,
+            "at": "2200.11.8",
+            "line": 1917
+          },
+          "ready": {
+            "day": 307,
+            "at": "2200.11.8",
+            "line": 1917
+          },
+          "level 15": {
+            "day": 587,
+            "at": "2201.8.18",
+            "line": 3294
+          },
+          "level 20": null,
+          "eligible": {
+            "day": 307,
+            "at": "2200.11.8",
+            "line": 1917
+          },
+          "native budget predicate": null,
+          "gather": null,
+          "operation": null,
+          "paired other": null,
+          "fresh": null,
+          "knowledge": null,
+          "recalled": null,
+          "empty": null,
+          "inactive spent": {
+            "day": 467,
+            "at": "2201.4.18",
+            "line": 2740
+          },
+          "confirmed": null,
+          "funding": null,
+          "listening": null,
+          "parity": null,
+          "other crisis": null
+        },
+        "cash": [
+          {
+            "from": 487,
+            "to": 507,
+            "delta": -60,
+            "line": 2929
+          }
+        ],
+        "eligibleFrames": 8,
+        "affordableFrames": 8,
+        "overlap": 0
+      },
+      "31": {
+        "pair": "科械族框架 / 星海德萨坎联合",
+        "count": 37,
+        "callbacks": [],
+        "timeline": {
+          "observing peer": {
+            "day": 367,
+            "at": "2201.1.8",
+            "line": 2137
+          },
+          "peer sample": {
+            "day": 367,
+            "at": "2201.1.8",
+            "line": 2137
+          },
+          "cooling": {
+            "day": 427,
+            "at": "2201.3.8",
+            "line": 2451
+          },
+          "edge gap": {
+            "day": 427,
+            "at": "2201.3.8",
+            "line": 2451
+          },
+          "watching": null,
+          "tasked": null,
+          "envoy locked": null,
+          "paired network": null,
+          "level 10": null,
+          "ready": null,
+          "level 15": null,
+          "level 20": null,
+          "eligible": null,
+          "native budget predicate": null,
+          "gather": null,
+          "operation": null,
+          "paired other": null,
+          "fresh": null,
+          "knowledge": null,
+          "recalled": null,
+          "empty": null,
+          "inactive spent": null,
+          "confirmed": null,
+          "funding": null,
+          "listening": null,
+          "parity": null,
+          "other crisis": null
+        },
+        "cash": [],
+        "eligibleFrames": 0,
+        "affordableFrames": 0,
+        "overlap": 0
+      },
+      "32": {
+        "pair": "星海德萨坎联合 / 科械族框架",
+        "count": 37,
+        "callbacks": [
+          {
+            "at": "2200.2.17",
+            "day": 46,
+            "line": 83,
+            "kind": "network"
+          }
+        ],
+        "timeline": {
+          "observing peer": null,
+          "peer sample": null,
+          "cooling": null,
+          "edge gap": null,
+          "watching": {
+            "day": 47,
+            "at": "2200.2.18",
+            "line": 110
+          },
+          "tasked": {
+            "day": 47,
+            "at": "2200.2.18",
+            "line": 110
+          },
+          "envoy locked": {
+            "day": 47,
+            "at": "2200.2.18",
+            "line": 110
+          },
+          "paired network": {
+            "day": 47,
+            "at": "2200.2.18",
+            "line": 110
+          },
+          "level 10": {
+            "day": 347,
+            "at": "2200.12.18",
+            "line": 2071
+          },
+          "ready": {
+            "day": 347,
+            "at": "2200.12.18",
+            "line": 2071
+          },
+          "level 15": null,
+          "level 20": null,
+          "eligible": {
+            "day": 347,
+            "at": "2200.12.18",
+            "line": 2071
+          },
+          "native budget predicate": null,
+          "gather": null,
+          "operation": null,
+          "paired other": null,
+          "fresh": null,
+          "knowledge": null,
+          "recalled": null,
+          "empty": {
+            "day": 587,
+            "at": "2201.8.18",
+            "line": 3250
+          },
+          "inactive spent": {
+            "day": 587,
+            "at": "2201.8.18",
+            "line": 3250
+          },
+          "confirmed": null,
+          "funding": null,
+          "listening": null,
+          "parity": null,
+          "other crisis": null
+        },
+        "cash": [],
+        "eligibleFrames": 12,
+        "affordableFrames": 12,
+        "overlap": 0
+      }
+    },
+    "K2": {
+      "11": {
+        "pair": "加尔克弗奇邦联 / 联合贾克雷政权",
+        "count": 44,
+        "callbacks": [],
+        "timeline": {
+          "observing peer": {
+            "day": 367,
+            "at": "2201.1.8",
+            "line": 2183
+          },
+          "peer sample": {
+            "day": 367,
+            "at": "2201.1.8",
+            "line": 2183
+          },
+          "cooling": {
+            "day": 427,
+            "at": "2201.3.8",
+            "line": 2478
+          },
+          "edge gap": {
+            "day": 427,
+            "at": "2201.3.8",
+            "line": 2478
+          },
+          "watching": null,
+          "tasked": null,
+          "envoy locked": null,
+          "paired network": null,
+          "level 10": null,
+          "ready": null,
+          "level 15": null,
+          "level 20": null,
+          "eligible": null,
+          "native budget predicate": null,
+          "gather": null,
+          "operation": null,
+          "paired other": null,
+          "fresh": null,
+          "knowledge": null,
+          "recalled": null,
+          "empty": null,
+          "inactive spent": null,
+          "confirmed": null,
+          "funding": null,
+          "listening": null,
+          "parity": null,
+          "other crisis": null
+        },
+        "cash": [
+          {
+            "from": 487,
+            "to": 507,
+            "delta": -60,
+            "line": 2861
+          }
+        ],
+        "eligibleFrames": 0,
+        "affordableFrames": 0,
+        "overlap": 0
+      },
+      "12": {
+        "pair": "联合贾克雷政权 / 加尔克弗奇邦联",
+        "count": 44,
+        "callbacks": [],
+        "timeline": {
+          "observing peer": {
+            "day": 367,
+            "at": "2201.1.8",
+            "line": 2194
+          },
+          "peer sample": {
+            "day": 367,
+            "at": "2201.1.8",
+            "line": 2194
+          },
+          "cooling": {
+            "day": 427,
+            "at": "2201.3.8",
+            "line": 2490
+          },
+          "edge gap": {
+            "day": 427,
+            "at": "2201.3.8",
+            "line": 2490
+          },
+          "watching": null,
+          "tasked": null,
+          "envoy locked": null,
+          "paired network": null,
+          "level 10": null,
+          "ready": null,
+          "level 15": null,
+          "level 20": null,
+          "eligible": null,
+          "native budget predicate": null,
+          "gather": null,
+          "operation": null,
+          "paired other": null,
+          "fresh": null,
+          "knowledge": null,
+          "recalled": null,
+          "empty": null,
+          "inactive spent": null,
+          "confirmed": null,
+          "funding": null,
+          "listening": null,
+          "parity": null,
+          "other crisis": null
+        },
+        "cash": [
+          {
+            "from": 707,
+            "to": 727,
+            "delta": -84.5,
+            "line": 3917
+          }
+        ],
+        "eligibleFrames": 0,
+        "affordableFrames": 0,
+        "overlap": 0
+      },
+      "21": {
+        "pair": "尤斯联合体 / 人类联邦",
+        "count": 44,
+        "callbacks": [
+          {
+            "at": "2200.2.23",
+            "day": 52,
+            "line": 162,
+            "kind": "network"
+          },
+          {
+            "at": "2201.11.26",
+            "day": 685,
+            "line": 3667,
+            "kind": "chapter"
+          },
+          {
+            "at": "2201.11.26",
+            "day": 685,
+            "line": 3668,
+            "kind": "gather chapter"
+          },
+          {
+            "at": "2201.11.26",
+            "day": 685,
+            "line": 3669,
+            "kind": "finished"
+          },
+          {
+            "at": "2201.11.26",
+            "day": 685,
+            "line": 3670,
+            "kind": "gather finished"
+          }
+        ],
+        "timeline": {
+          "observing peer": {
+            "day": 727,
+            "at": "2202.1.8",
+            "line": 3868
+          },
+          "peer sample": {
+            "day": 727,
+            "at": "2202.1.8",
+            "line": 3868
+          },
+          "cooling": null,
+          "edge gap": null,
+          "watching": {
+            "day": 47,
+            "at": "2200.2.18",
+            "line": 96
+          },
+          "tasked": {
+            "day": 57,
+            "at": "2200.2.28",
+            "line": 175
+          },
+          "envoy locked": {
+            "day": 57,
+            "at": "2200.2.28",
+            "line": 175
+          },
+          "paired network": {
+            "day": 57,
+            "at": "2200.2.28",
+            "line": 175
+          },
+          "level 10": {
+            "day": 307,
+            "at": "2200.11.8",
+            "line": 1854
+          },
+          "ready": {
+            "day": 307,
+            "at": "2200.11.8",
+            "line": 1854
+          },
+          "level 15": {
+            "day": 587,
+            "at": "2201.8.18",
+            "line": 3191
+          },
+          "level 20": null,
+          "eligible": {
+            "day": 307,
+            "at": "2200.11.8",
+            "line": 1854
+          },
+          "native budget predicate": null,
+          "gather": {
+            "day": 327,
+            "at": "2200.11.28",
+            "line": 1951
+          },
+          "operation": {
+            "day": 327,
+            "at": "2200.11.28",
+            "line": 1951
+          },
+          "paired other": null,
+          "fresh": null,
+          "knowledge": null,
+          "recalled": null,
+          "empty": {
+            "day": 587,
+            "at": "2201.8.18",
+            "line": 3191
+          },
+          "inactive spent": {
+            "day": 587,
+            "at": "2201.8.18",
+            "line": 3191
+          },
+          "confirmed": null,
+          "funding": null,
+          "listening": null,
+          "parity": null,
+          "other crisis": null
+        },
+        "cash": [
+          {
+            "from": 307,
+            "to": 327,
+            "delta": -20,
+            "line": 1951
+          },
+          {
+            "from": 447,
+            "to": 467,
+            "delta": -54.34616,
+            "line": 2632
+          }
+        ],
+        "eligibleFrames": 1,
+        "affordableFrames": 1,
+        "overlap": 0
+      },
+      "22": {
+        "pair": "人类联邦 / 尤斯联合体",
+        "count": 44,
+        "callbacks": [
+          {
+            "at": "2200.2.20",
+            "day": 49,
+            "line": 160,
+            "kind": "network"
+          },
+          {
+            "at": "2201.10.30",
+            "day": 659,
+            "line": 3567,
+            "kind": "chapter"
+          },
+          {
+            "at": "2201.10.30",
+            "day": 659,
+            "line": 3568,
+            "kind": "gather chapter"
+          },
+          {
+            "at": "2201.10.30",
+            "day": 659,
+            "line": 3569,
+            "kind": "finished"
+          },
+          {
+            "at": "2201.10.30",
+            "day": 659,
+            "line": 3570,
+            "kind": "gather finished"
+          }
+        ],
+        "timeline": {
+          "observing peer": {
+            "day": 727,
+            "at": "2202.1.8",
+            "line": 3929
+          },
+          "peer sample": {
+            "day": 727,
+            "at": "2202.1.8",
+            "line": 3929
+          },
+          "cooling": null,
+          "edge gap": null,
+          "watching": {
+            "day": 47,
+            "at": "2200.2.18",
+            "line": 146
+          },
+          "tasked": {
+            "day": 57,
+            "at": "2200.2.28",
+            "line": 226
+          },
+          "envoy locked": {
+            "day": 57,
+            "at": "2200.2.28",
+            "line": 226
+          },
+          "paired network": {
+            "day": 57,
+            "at": "2200.2.28",
+            "line": 226
+          },
+          "level 10": {
+            "day": 307,
+            "at": "2200.11.8",
+            "line": 1917
+          },
+          "ready": {
+            "day": 307,
+            "at": "2200.11.8",
+            "line": 1917
+          },
+          "level 15": {
+            "day": 587,
+            "at": "2201.8.18",
+            "line": 3257
+          },
+          "level 20": null,
+          "eligible": {
+            "day": 307,
+            "at": "2200.11.8",
+            "line": 1917
+          },
+          "native budget predicate": null,
+          "gather": {
+            "day": 347,
+            "at": "2200.12.18",
+            "line": 2110
+          },
+          "operation": {
+            "day": 347,
+            "at": "2200.12.18",
+            "line": 2110
+          },
+          "paired other": null,
+          "fresh": {
+            "day": 667,
+            "at": "2201.11.8",
+            "line": 3645
+          },
+          "knowledge": {
+            "day": 667,
+            "at": "2201.11.8",
+            "line": 3645
+          },
+          "recalled": null,
+          "empty": {
+            "day": 587,
+            "at": "2201.8.18",
+            "line": 3257
+          },
+          "inactive spent": {
+            "day": 587,
+            "at": "2201.8.18",
+            "line": 3257
+          },
+          "confirmed": null,
+          "funding": null,
+          "listening": null,
+          "parity": null,
+          "other crisis": null
+        },
+        "cash": [
+          {
+            "from": 327,
+            "to": 347,
+            "delta": -14.5,
+            "line": 2110
+          },
+          {
+            "from": 487,
+            "to": 507,
+            "delta": -60,
+            "line": 2883
+          },
+          {
+            "from": 567,
+            "to": 587,
+            "delta": -54.5,
+            "line": 3257
+          }
+        ],
+        "eligibleFrames": 2,
+        "affordableFrames": 2,
+        "overlap": 0
+      },
+      "31": {
+        "pair": "科械族框架 / 星海德萨坎联合",
+        "count": 44,
+        "callbacks": [],
+        "timeline": {
+          "observing peer": {
+            "day": 367,
+            "at": "2201.1.8",
+            "line": 2129
+          },
+          "peer sample": {
+            "day": 367,
+            "at": "2201.1.8",
+            "line": 2129
+          },
+          "cooling": {
+            "day": 427,
+            "at": "2201.3.8",
+            "line": 2423
+          },
+          "edge gap": {
+            "day": 427,
+            "at": "2201.3.8",
+            "line": 2423
+          },
+          "watching": null,
+          "tasked": null,
+          "envoy locked": null,
+          "paired network": null,
+          "level 10": null,
+          "ready": null,
+          "level 15": null,
+          "level 20": null,
+          "eligible": null,
+          "native budget predicate": null,
+          "gather": null,
+          "operation": null,
+          "paired other": null,
+          "fresh": null,
+          "knowledge": null,
+          "recalled": null,
+          "empty": null,
+          "inactive spent": null,
+          "confirmed": null,
+          "funding": null,
+          "listening": null,
+          "parity": null,
+          "other crisis": null
+        },
+        "cash": [
+          {
+            "from": 587,
+            "to": 607,
+            "delta": -69.08182,
+            "line": 3279
+          }
+        ],
+        "eligibleFrames": 0,
+        "affordableFrames": 0,
+        "overlap": 0
+      },
+      "32": {
+        "pair": "星海德萨坎联合 / 科械族框架",
+        "count": 44,
+        "callbacks": [
+          {
+            "at": "2200.2.17",
+            "day": 46,
+            "line": 83,
+            "kind": "network"
+          }
+        ],
+        "timeline": {
+          "observing peer": null,
+          "peer sample": null,
+          "cooling": null,
+          "edge gap": null,
+          "watching": {
+            "day": 47,
+            "at": "2200.2.18",
+            "line": 110
+          },
+          "tasked": {
+            "day": 47,
+            "at": "2200.2.18",
+            "line": 110
+          },
+          "envoy locked": {
+            "day": 47,
+            "at": "2200.2.18",
+            "line": 110
+          },
+          "paired network": {
+            "day": 47,
+            "at": "2200.2.18",
+            "line": 110
+          },
+          "level 10": {
+            "day": 347,
+            "at": "2200.12.18",
+            "line": 2066
+          },
+          "ready": {
+            "day": 347,
+            "at": "2200.12.18",
+            "line": 2066
+          },
+          "level 15": {
+            "day": 707,
+            "at": "2201.12.18",
+            "line": 3792
+          },
+          "level 20": null,
+          "eligible": {
+            "day": 347,
+            "at": "2200.12.18",
+            "line": 2066
+          },
+          "native budget predicate": null,
+          "gather": {
+            "day": 447,
+            "at": "2201.3.28",
+            "line": 2555
+          },
+          "operation": {
+            "day": 447,
+            "at": "2201.3.28",
+            "line": 2555
+          },
+          "paired other": null,
+          "fresh": null,
+          "knowledge": null,
+          "recalled": null,
+          "empty": {
+            "day": 587,
+            "at": "2201.8.18",
+            "line": 3213
+          },
+          "inactive spent": {
+            "day": 587,
+            "at": "2201.8.18",
+            "line": 3213
+          },
+          "confirmed": null,
+          "funding": null,
+          "listening": null,
+          "parity": null,
+          "other crisis": null
+        },
+        "cash": [
+          {
+            "from": 427,
+            "to": 447,
+            "delta": -25,
+            "line": 2555
+          },
+          {
+            "from": 587,
+            "to": 607,
+            "delta": -69.5,
+            "line": 3311
+          },
+          {
+            "from": 647,
+            "to": 667,
+            "delta": -69.5,
+            "line": 3603
+          }
+        ],
+        "eligibleFrames": 5,
+        "affordableFrames": 5,
+        "overlap": 0
+      }
+    },
+    "K3": {
+      "11": {
+        "pair": "加尔克弗奇邦联 / 联合贾克雷政权",
+        "count": 58,
+        "callbacks": [],
+        "timeline": {
+          "observing peer": {
+            "day": 367,
+            "at": "2201.1.8",
+            "line": 2273
+          },
+          "peer sample": {
+            "day": 367,
+            "at": "2201.1.8",
+            "line": 2273
+          },
+          "cooling": {
+            "day": 427,
+            "at": "2201.3.8",
+            "line": 2599
+          },
+          "edge gap": null,
+          "watching": null,
+          "tasked": null,
+          "envoy locked": null,
+          "paired network": null,
+          "level 10": null,
+          "ready": null,
+          "level 15": null,
+          "level 20": null,
+          "eligible": null,
+          "native budget predicate": null,
+          "gather": null,
+          "operation": null,
+          "paired other": null,
+          "fresh": null,
+          "knowledge": null,
+          "recalled": null,
+          "empty": null,
+          "inactive spent": null,
+          "confirmed": null,
+          "funding": null,
+          "listening": null,
+          "parity": null,
+          "other crisis": null
+        },
+        "cash": [
+          {
+            "from": 267,
+            "to": 287,
+            "delta": -55.375,
+            "line": 1892
+          },
+          {
+            "from": 707,
+            "to": 727,
+            "delta": -47.375,
+            "line": 4305
+          }
+        ],
+        "eligibleFrames": 0,
+        "affordableFrames": 0,
+        "overlap": 0
+      },
+      "12": {
+        "pair": "联合贾克雷政权 / 加尔克弗奇邦联",
+        "count": 58,
+        "callbacks": [],
+        "timeline": {
+          "observing peer": {
+            "day": 367,
+            "at": "2201.1.8",
+            "line": 2289
+          },
+          "peer sample": {
+            "day": 367,
+            "at": "2201.1.8",
+            "line": 2289
+          },
+          "cooling": {
+            "day": 427,
+            "at": "2201.3.8",
+            "line": 2614
+          },
+          "edge gap": null,
+          "watching": null,
+          "tasked": null,
+          "envoy locked": null,
+          "paired network": null,
+          "level 10": null,
+          "ready": null,
+          "level 15": null,
+          "level 20": null,
+          "eligible": null,
+          "native budget predicate": null,
+          "gather": null,
+          "operation": null,
+          "paired other": null,
+          "fresh": null,
+          "knowledge": null,
+          "recalled": null,
+          "empty": null,
+          "inactive spent": null,
+          "confirmed": null,
+          "funding": null,
+          "listening": null,
+          "parity": null,
+          "other crisis": null
+        },
+        "cash": [
+          {
+            "from": 47,
+            "to": 57,
+            "delta": -45,
+            "line": 225
+          },
+          {
+            "from": 827,
+            "to": 847,
+            "delta": -69.5,
+            "line": 4993
+          }
+        ],
+        "eligibleFrames": 0,
+        "affordableFrames": 0,
+        "overlap": 0
+      },
+      "21": {
+        "pair": "尤斯联合体 / 人类联邦",
+        "count": 58,
+        "callbacks": [
+          {
+            "at": "2201.1.15",
+            "day": 374,
+            "line": 2328,
+            "kind": "network"
+          }
+        ],
+        "timeline": {
+          "observing peer": {
+            "day": 367,
+            "at": "2201.1.8",
+            "line": 2241
+          },
+          "peer sample": {
+            "day": 367,
+            "at": "2201.1.8",
+            "line": 2241
+          },
+          "cooling": {
+            "day": 427,
+            "at": "2201.3.8",
+            "line": 2559
+          },
+          "edge gap": null,
+          "watching": {
+            "day": 427,
+            "at": "2201.3.8",
+            "line": 2559
+          },
+          "tasked": {
+            "day": 387,
+            "at": "2201.1.28",
+            "line": 2345
+          },
+          "envoy locked": {
+            "day": 387,
+            "at": "2201.1.28",
+            "line": 2345
+          },
+          "paired network": {
+            "day": 387,
+            "at": "2201.1.28",
+            "line": 2345
+          },
+          "level 10": {
+            "day": 627,
+            "at": "2201.9.28",
+            "line": 3669
+          },
+          "ready": {
+            "day": 627,
+            "at": "2201.9.28",
+            "line": 3669
+          },
+          "level 15": {
+            "day": 967,
+            "at": "2202.9.8",
+            "line": 5616
+          },
+          "level 20": null,
+          "eligible": {
+            "day": 627,
+            "at": "2201.9.28",
+            "line": 3669
+          },
+          "native budget predicate": null,
+          "gather": null,
+          "operation": null,
+          "paired other": null,
+          "fresh": null,
+          "knowledge": null,
+          "recalled": null,
+          "empty": null,
+          "inactive spent": {
+            "day": 767,
+            "at": "2202.2.18",
+            "line": 4500
+          },
+          "confirmed": null,
+          "funding": null,
+          "listening": null,
+          "parity": null,
+          "other crisis": null
+        },
+        "cash": [
+          {
+            "from": 107,
+            "to": 117,
+            "delta": -36,
+            "line": 697
+          },
+          {
+            "from": 447,
+            "to": 467,
+            "delta": -54.34616,
+            "line": 2781
+          },
+          {
+            "from": 807,
+            "to": 827,
+            "delta": -54.3889,
+            "line": 4828
+          },
+          {
+            "from": 987,
+            "to": 1007,
+            "delta": -54.3889,
+            "line": 5845
+          }
+        ],
+        "eligibleFrames": 6,
+        "affordableFrames": 0,
+        "overlap": 0
+      },
+      "22": {
+        "pair": "人类联邦 / 尤斯联合体",
+        "count": 58,
+        "callbacks": [
+          {
+            "at": "2200.4.9",
+            "day": 98,
+            "line": 596,
+            "kind": "network"
+          }
+        ],
+        "timeline": {
+          "observing peer": {
+            "day": 367,
+            "at": "2201.1.8",
+            "line": 2305
+          },
+          "peer sample": {
+            "day": 367,
+            "at": "2201.1.8",
+            "line": 2305
+          },
+          "cooling": {
+            "day": 427,
+            "at": "2201.3.8",
+            "line": 2629
+          },
+          "edge gap": null,
+          "watching": {
+            "day": 427,
+            "at": "2201.3.8",
+            "line": 2629
+          },
+          "tasked": {
+            "day": 107,
+            "at": "2200.4.18",
+            "line": 666
+          },
+          "envoy locked": {
+            "day": 107,
+            "at": "2200.4.18",
+            "line": 666
+          },
+          "paired network": {
+            "day": 107,
+            "at": "2200.4.18",
+            "line": 666
+          },
+          "level 10": {
+            "day": 347,
+            "at": "2200.12.18",
+            "line": 2204
+          },
+          "ready": {
+            "day": 347,
+            "at": "2200.12.18",
+            "line": 2204
+          },
+          "level 15": {
+            "day": 627,
+            "at": "2201.9.28",
+            "line": 3742
+          },
+          "level 20": null,
+          "eligible": {
+            "day": 427,
+            "at": "2201.3.8",
+            "line": 2629
+          },
+          "native budget predicate": null,
+          "gather": null,
+          "operation": null,
+          "paired other": null,
+          "fresh": null,
+          "knowledge": null,
+          "recalled": null,
+          "empty": null,
+          "inactive spent": {
+            "day": 467,
+            "at": "2201.4.18",
+            "line": 2849
+          },
+          "confirmed": null,
+          "funding": null,
+          "listening": null,
+          "parity": null,
+          "other crisis": null
+        },
+        "cash": [
+          {
+            "from": 487,
+            "to": 507,
+            "delta": -60,
+            "line": 3069
+          },
+          {
+            "from": 567,
+            "to": 587,
+            "delta": -54.5,
+            "line": 3517
+          },
+          {
+            "from": 987,
+            "to": 1007,
+            "delta": -16.5,
+            "line": 5918
+          }
+        ],
+        "eligibleFrames": 2,
+        "affordableFrames": 2,
+        "overlap": 0
+      },
+      "31": {
+        "pair": "科械族框架 / 星海德萨坎联合",
+        "count": 58,
+        "callbacks": [],
+        "timeline": {
+          "observing peer": {
+            "day": 367,
+            "at": "2201.1.8",
+            "line": 2226
+          },
+          "peer sample": {
+            "day": 367,
+            "at": "2201.1.8",
+            "line": 2226
+          },
+          "cooling": {
+            "day": 427,
+            "at": "2201.3.8",
+            "line": 2545
+          },
+          "edge gap": null,
+          "watching": null,
+          "tasked": null,
+          "envoy locked": null,
+          "paired network": null,
+          "level 10": null,
+          "ready": null,
+          "level 15": null,
+          "level 20": null,
+          "eligible": null,
+          "native budget predicate": null,
+          "gather": null,
+          "operation": null,
+          "paired other": null,
+          "fresh": null,
+          "knowledge": null,
+          "recalled": null,
+          "empty": null,
+          "inactive spent": null,
+          "confirmed": null,
+          "funding": null,
+          "listening": null,
+          "parity": null,
+          "other crisis": null
+        },
+        "cash": [
+          {
+            "from": 57,
+            "to": 67,
+            "delta": -39.7889,
+            "line": 255
+          },
+          {
+            "from": 687,
+            "to": 707,
+            "delta": -68.9,
+            "line": 4120
+          }
+        ],
+        "eligibleFrames": 0,
+        "affordableFrames": 0,
+        "overlap": 0
+      },
+      "32": {
+        "pair": "星海德萨坎联合 / 科械族框架",
+        "count": 58,
+        "callbacks": [],
+        "timeline": {
+          "observing peer": {
+            "day": 367,
+            "at": "2201.1.8",
+            "line": 2257
+          },
+          "peer sample": {
+            "day": 367,
+            "at": "2201.1.8",
+            "line": 2257
+          },
+          "cooling": {
+            "day": 427,
+            "at": "2201.3.8",
+            "line": 2584
+          },
+          "edge gap": null,
+          "watching": null,
+          "tasked": null,
+          "envoy locked": null,
+          "paired network": null,
+          "level 10": null,
+          "ready": null,
+          "level 15": null,
+          "level 20": null,
+          "eligible": null,
+          "native budget predicate": null,
+          "gather": null,
+          "operation": null,
+          "paired other": null,
+          "fresh": null,
+          "knowledge": null,
+          "recalled": null,
+          "empty": null,
+          "inactive spent": null,
+          "confirmed": null,
+          "funding": null,
+          "listening": null,
+          "parity": null,
+          "other crisis": null
+        },
+        "cash": [
+          {
+            "from": 527,
+            "to": 547,
+            "delta": -69.5,
+            "line": 3248
+          },
+          {
+            "from": 687,
+            "to": 707,
+            "delta": -69.5,
+            "line": 4166
+          }
+        ],
+        "eligibleFrames": 0,
+        "affordableFrames": 0,
+        "overlap": 0
+      }
+    },
+    "K4": {
+      "11": {
+        "pair": "加尔克弗奇邦联 / 联合贾克雷政权",
+        "count": 55,
+        "callbacks": [],
+        "timeline": {
+          "observing peer": {
+            "day": 367,
+            "at": "2201.1.8",
+            "line": 2773
+          },
+          "peer sample": {
+            "day": 367,
+            "at": "2201.1.8",
+            "line": 2773
+          },
+          "cooling": {
+            "day": 427,
+            "at": "2201.3.8",
+            "line": 3136
+          },
+          "edge gap": {
+            "day": 427,
+            "at": "2201.3.8",
+            "line": 3136
+          },
+          "watching": null,
+          "tasked": null,
+          "envoy locked": null,
+          "paired network": null,
+          "level 10": null,
+          "ready": null,
+          "level 15": null,
+          "level 20": null,
+          "eligible": null,
+          "native budget predicate": null,
+          "gather": null,
+          "operation": null,
+          "paired other": null,
+          "fresh": null,
+          "knowledge": null,
+          "recalled": null,
+          "empty": null,
+          "inactive spent": null,
+          "confirmed": null,
+          "funding": null,
+          "listening": null,
+          "parity": null,
+          "other crisis": null
+        },
+        "cash": [
+          {
+            "from": 487,
+            "to": 507,
+            "delta": -60,
+            "line": 3595
+          },
+          {
+            "from": 827,
+            "to": 847,
+            "delta": -55.375,
+            "line": 5641
+          },
+          {
+            "from": 907,
+            "to": 927,
+            "delta": -60,
+            "line": 6095
+          }
+        ],
+        "eligibleFrames": 0,
+        "affordableFrames": 0,
+        "overlap": 0
+      },
+      "12": {
+        "pair": "联合贾克雷政权 / 加尔克弗奇邦联",
+        "count": 55,
+        "callbacks": [],
+        "timeline": {
+          "observing peer": {
+            "day": 367,
+            "at": "2201.1.8",
+            "line": 2787
+          },
+          "peer sample": {
+            "day": 367,
+            "at": "2201.1.8",
+            "line": 2787
+          },
+          "cooling": {
+            "day": 427,
+            "at": "2201.3.8",
+            "line": 3150
+          },
+          "edge gap": {
+            "day": 427,
+            "at": "2201.3.8",
+            "line": 3150
+          },
+          "watching": null,
+          "tasked": null,
+          "envoy locked": null,
+          "paired network": null,
+          "level 10": null,
+          "ready": null,
+          "level 15": null,
+          "level 20": null,
+          "eligible": null,
+          "native budget predicate": null,
+          "gather": null,
+          "operation": null,
+          "paired other": null,
+          "fresh": null,
+          "knowledge": null,
+          "recalled": null,
+          "empty": null,
+          "inactive spent": null,
+          "confirmed": null,
+          "funding": null,
+          "listening": null,
+          "parity": null,
+          "other crisis": null
+        },
+        "cash": [
+          {
+            "from": 707,
+            "to": 727,
+            "delta": -84.5,
+            "line": 4933
+          },
+          {
+            "from": 727,
+            "to": 747,
+            "delta": -45,
+            "line": 5058
+          },
+          {
+            "from": 827,
+            "to": 847,
+            "delta": -69.5,
+            "line": 5654
+          }
+        ],
+        "eligibleFrames": 0,
+        "affordableFrames": 0,
+        "overlap": 0
+      },
+      "21": {
+        "pair": "尤斯联合体 / 人类联邦",
+        "count": 55,
+        "callbacks": [
+          {
+            "at": "2200.2.23",
+            "day": 52,
+            "line": 186,
+            "kind": "network"
+          },
+          {
+            "at": "2201.11.26",
+            "day": 685,
+            "line": 4611,
+            "kind": "chapter"
+          },
+          {
+            "at": "2201.11.26",
+            "day": 685,
+            "line": 4612,
+            "kind": "gather chapter"
+          },
+          {
+            "at": "2201.11.26",
+            "day": 685,
+            "line": 4613,
+            "kind": "finished"
+          },
+          {
+            "at": "2201.11.26",
+            "day": 685,
+            "line": 4614,
+            "kind": "gather finished"
+          }
+        ],
+        "timeline": {
+          "observing peer": {
+            "day": 727,
+            "at": "2202.1.8",
+            "line": 4870
+          },
+          "peer sample": {
+            "day": 727,
+            "at": "2202.1.8",
+            "line": 4870
+          },
+          "cooling": {
+            "day": 787,
+            "at": "2202.3.8",
+            "line": 5243
+          },
+          "edge gap": {
+            "day": 787,
+            "at": "2202.3.8",
+            "line": 5243
+          },
+          "watching": {
+            "day": 47,
+            "at": "2200.2.18",
+            "line": 99
+          },
+          "tasked": {
+            "day": 57,
+            "at": "2200.2.28",
+            "line": 202
+          },
+          "envoy locked": {
+            "day": 57,
+            "at": "2200.2.28",
+            "line": 202
+          },
+          "paired network": {
+            "day": 57,
+            "at": "2200.2.28",
+            "line": 202
+          },
+          "level 10": {
+            "day": 307,
+            "at": "2200.11.8",
+            "line": 2361
+          },
+          "ready": {
+            "day": 307,
+            "at": "2200.11.8",
+            "line": 2361
+          },
+          "level 15": {
+            "day": 587,
+            "at": "2201.8.18",
+            "line": 4000
+          },
+          "level 20": null,
+          "eligible": {
+            "day": 307,
+            "at": "2200.11.8",
+            "line": 2361
+          },
+          "native budget predicate": null,
+          "gather": {
+            "day": 327,
+            "at": "2200.11.28",
+            "line": 2484
+          },
+          "operation": {
+            "day": 327,
+            "at": "2200.11.28",
+            "line": 2484
+          },
+          "paired other": null,
+          "fresh": null,
+          "knowledge": null,
+          "recalled": {
+            "day": 687,
+            "at": "2201.11.28",
+            "line": 4633
+          },
+          "empty": {
+            "day": 687,
+            "at": "2201.11.28",
+            "line": 4633
+          },
+          "inactive spent": {
+            "day": 587,
+            "at": "2201.8.18",
+            "line": 4000
+          },
+          "confirmed": null,
+          "funding": {
+            "day": 307,
+            "at": "2200.11.8",
+            "line": 2361
+          },
+          "listening": {
+            "day": 587,
+            "at": "2201.8.18",
+            "line": 4000
+          },
+          "parity": null,
+          "other crisis": null
+        },
+        "cash": [
+          {
+            "from": 307,
+            "to": 327,
+            "delta": -20,
+            "line": 2484
+          },
+          {
+            "from": 447,
+            "to": 467,
+            "delta": -54.34616,
+            "line": 3318
+          },
+          {
+            "from": 827,
+            "to": 847,
+            "delta": -54.3889,
+            "line": 5595
+          }
+        ],
+        "eligibleFrames": 1,
+        "affordableFrames": 1,
+        "overlap": 0
+      },
+      "22": {
+        "pair": "人类联邦 / 尤斯联合体",
+        "count": 55,
+        "callbacks": [
+          {
+            "at": "2200.2.20",
+            "day": 49,
+            "line": 184,
+            "kind": "network"
+          },
+          {
+            "at": "2201.10.30",
+            "day": 659,
+            "line": 4480,
+            "kind": "chapter"
+          },
+          {
+            "at": "2201.10.30",
+            "day": 659,
+            "line": 4481,
+            "kind": "gather chapter"
+          },
+          {
+            "at": "2201.10.30",
+            "day": 659,
+            "line": 4482,
+            "kind": "finished"
+          },
+          {
+            "at": "2201.10.30",
+            "day": 659,
+            "line": 4483,
+            "kind": "gather finished"
+          }
+        ],
+        "timeline": {
+          "observing peer": {
+            "day": 727,
+            "at": "2202.1.8",
+            "line": 4948
+          },
+          "peer sample": {
+            "day": 727,
+            "at": "2202.1.8",
+            "line": 4948
+          },
+          "cooling": {
+            "day": 787,
+            "at": "2202.3.8",
+            "line": 5320
+          },
+          "edge gap": {
+            "day": 787,
+            "at": "2202.3.8",
+            "line": 5320
+          },
+          "watching": {
+            "day": 47,
+            "at": "2200.2.18",
+            "line": 165
+          },
+          "tasked": {
+            "day": 57,
+            "at": "2200.2.28",
+            "line": 269
+          },
+          "envoy locked": {
+            "day": 57,
+            "at": "2200.2.28",
+            "line": 269
+          },
+          "paired network": {
+            "day": 57,
+            "at": "2200.2.28",
+            "line": 269
+          },
+          "level 10": {
+            "day": 307,
+            "at": "2200.11.8",
+            "line": 2441
+          },
+          "ready": {
+            "day": 307,
+            "at": "2200.11.8",
+            "line": 2441
+          },
+          "level 15": {
+            "day": 587,
+            "at": "2201.8.18",
+            "line": 4086
+          },
+          "level 20": null,
+          "eligible": {
+            "day": 307,
+            "at": "2200.11.8",
+            "line": 2441
+          },
+          "native budget predicate": null,
+          "gather": {
+            "day": 347,
+            "at": "2200.12.18",
+            "line": 2683
+          },
+          "operation": {
+            "day": 347,
+            "at": "2200.12.18",
+            "line": 2683
+          },
+          "paired other": null,
+          "fresh": {
+            "day": 667,
+            "at": "2201.11.8",
+            "line": 4582
+          },
+          "knowledge": {
+            "day": 667,
+            "at": "2201.11.8",
+            "line": 4582
+          },
+          "recalled": {
+            "day": 667,
+            "at": "2201.11.8",
+            "line": 4582
+          },
+          "empty": null,
+          "inactive spent": {
+            "day": 587,
+            "at": "2201.8.18",
+            "line": 4086
+          },
+          "confirmed": null,
+          "funding": {
+            "day": 307,
+            "at": "2200.11.8",
+            "line": 2441
+          },
+          "listening": {
+            "day": 587,
+            "at": "2201.8.18",
+            "line": 4086
+          },
+          "parity": {
+            "day": 667,
+            "at": "2201.11.8",
+            "line": 4582
+          },
+          "other crisis": null
+        },
+        "cash": [
+          {
+            "from": 327,
+            "to": 347,
+            "delta": -14.5,
+            "line": 2683
+          },
+          {
+            "from": 487,
+            "to": 507,
+            "delta": -60,
+            "line": 3622
+          },
+          {
+            "from": 567,
+            "to": 587,
+            "delta": -54.5,
+            "line": 4086
+          }
+        ],
+        "eligibleFrames": 2,
+        "affordableFrames": 2,
+        "overlap": 0
+      },
+      "31": {
+        "pair": "科械族框架 / 星海德萨坎联合",
+        "count": 55,
+        "callbacks": [],
+        "timeline": {
+          "observing peer": {
+            "day": 367,
+            "at": "2201.1.8",
+            "line": 2706
+          },
+          "peer sample": {
+            "day": 367,
+            "at": "2201.1.8",
+            "line": 2706
+          },
+          "cooling": {
+            "day": 427,
+            "at": "2201.3.8",
+            "line": 3069
+          },
+          "edge gap": {
+            "day": 427,
+            "at": "2201.3.8",
+            "line": 3069
+          },
+          "watching": null,
+          "tasked": null,
+          "envoy locked": null,
+          "paired network": null,
+          "level 10": null,
+          "ready": null,
+          "level 15": null,
+          "level 20": null,
+          "eligible": null,
+          "native budget predicate": null,
+          "gather": null,
+          "operation": null,
+          "paired other": null,
+          "fresh": null,
+          "knowledge": null,
+          "recalled": null,
+          "empty": null,
+          "inactive spent": null,
+          "confirmed": null,
+          "funding": null,
+          "listening": null,
+          "parity": null,
+          "other crisis": null
+        },
+        "cash": [
+          {
+            "from": 587,
+            "to": 607,
+            "delta": -69.08182,
+            "line": 4114
+          }
+        ],
+        "eligibleFrames": 0,
+        "affordableFrames": 0,
+        "overlap": 0
+      },
+      "32": {
+        "pair": "星海德萨坎联合 / 科械族框架",
+        "count": 55,
+        "callbacks": [
+          {
+            "at": "2200.2.17",
+            "day": 46,
+            "line": 83,
+            "kind": "network"
+          }
+        ],
+        "timeline": {
+          "observing peer": null,
+          "peer sample": null,
+          "cooling": null,
+          "edge gap": null,
+          "watching": {
+            "day": 47,
+            "at": "2200.2.18",
+            "line": 118
+          },
+          "tasked": {
+            "day": 47,
+            "at": "2200.2.18",
+            "line": 118
+          },
+          "envoy locked": {
+            "day": 47,
+            "at": "2200.2.18",
+            "line": 118
+          },
+          "paired network": {
+            "day": 47,
+            "at": "2200.2.18",
+            "line": 118
+          },
+          "level 10": {
+            "day": 347,
+            "at": "2200.12.18",
+            "line": 2627
+          },
+          "ready": {
+            "day": 347,
+            "at": "2200.12.18",
+            "line": 2627
+          },
+          "level 15": {
+            "day": 707,
+            "at": "2201.12.18",
+            "line": 4774
+          },
+          "level 20": null,
+          "eligible": {
+            "day": 347,
+            "at": "2200.12.18",
+            "line": 2627
+          },
+          "native budget predicate": null,
+          "gather": {
+            "day": 447,
+            "at": "2201.3.28",
+            "line": 3227
+          },
+          "operation": {
+            "day": 447,
+            "at": "2201.3.28",
+            "line": 3227
+          },
+          "paired other": null,
+          "fresh": null,
+          "knowledge": null,
+          "recalled": null,
+          "empty": null,
+          "inactive spent": {
+            "day": 587,
+            "at": "2201.8.18",
+            "line": 4029
+          },
+          "confirmed": null,
+          "funding": {
+            "day": 347,
+            "at": "2200.12.18",
+            "line": 2627
+          },
+          "listening": {
+            "day": 587,
+            "at": "2201.8.18",
+            "line": 4029
+          },
+          "parity": null,
+          "other crisis": {
+            "day": 687,
+            "at": "2201.11.28",
+            "line": 4658
+          }
+        },
+        "cash": [
+          {
+            "from": 427,
+            "to": 447,
+            "delta": -25,
+            "line": 3227
+          },
+          {
+            "from": 587,
+            "to": 607,
+            "delta": -69.5,
+            "line": 4155
+          },
+          {
+            "from": 647,
+            "to": 667,
+            "delta": -69.5,
+            "line": 4529
+          }
+        ],
+        "eligibleFrames": 5,
+        "affordableFrames": 5,
+        "overlap": 0
+      }
+    },
+    "K5": {
+      "11": {
+        "pair": "加尔克弗奇邦联 / 联合贾克雷政权",
+        "count": 58,
+        "callbacks": [],
+        "timeline": {
+          "observing peer": {
+            "day": 367,
+            "at": "2201.1.8",
+            "line": 2699
+          },
+          "peer sample": {
+            "day": 367,
+            "at": "2201.1.8",
+            "line": 2699
+          },
+          "cooling": {
+            "day": 427,
+            "at": "2201.3.8",
+            "line": 3086
+          },
+          "edge gap": null,
+          "watching": null,
+          "tasked": null,
+          "envoy locked": null,
+          "paired network": null,
+          "level 10": null,
+          "ready": null,
+          "level 15": null,
+          "level 20": null,
+          "eligible": null,
+          "native budget predicate": null,
+          "gather": null,
+          "operation": null,
+          "paired other": null,
+          "fresh": null,
+          "knowledge": null,
+          "recalled": null,
+          "empty": null,
+          "inactive spent": null,
+          "confirmed": null,
+          "funding": null,
+          "listening": null,
+          "parity": null,
+          "other crisis": null
+        },
+        "cash": [
+          {
+            "from": 267,
+            "to": 287,
+            "delta": -55.375,
+            "line": 2238
+          },
+          {
+            "from": 707,
+            "to": 727,
+            "delta": -47.375,
+            "line": 5101
+          }
+        ],
+        "eligibleFrames": 0,
+        "affordableFrames": 0,
+        "overlap": 0
+      },
+      "12": {
+        "pair": "联合贾克雷政权 / 加尔克弗奇邦联",
+        "count": 58,
+        "callbacks": [],
+        "timeline": {
+          "observing peer": {
+            "day": 367,
+            "at": "2201.1.8",
+            "line": 2718
+          },
+          "peer sample": {
+            "day": 367,
+            "at": "2201.1.8",
+            "line": 2718
+          },
+          "cooling": {
+            "day": 427,
+            "at": "2201.3.8",
+            "line": 3104
+          },
+          "edge gap": null,
+          "watching": null,
+          "tasked": null,
+          "envoy locked": null,
+          "paired network": null,
+          "level 10": null,
+          "ready": null,
+          "level 15": null,
+          "level 20": null,
+          "eligible": null,
+          "native budget predicate": null,
+          "gather": null,
+          "operation": null,
+          "paired other": null,
+          "fresh": null,
+          "knowledge": null,
+          "recalled": null,
+          "empty": null,
+          "inactive spent": null,
+          "confirmed": null,
+          "funding": null,
+          "listening": null,
+          "parity": null,
+          "other crisis": null
+        },
+        "cash": [
+          {
+            "from": 47,
+            "to": 57,
+            "delta": -45,
+            "line": 253
+          },
+          {
+            "from": 827,
+            "to": 847,
+            "delta": -69.5,
+            "line": 5917
+          }
+        ],
+        "eligibleFrames": 0,
+        "affordableFrames": 0,
+        "overlap": 0
+      },
+      "21": {
+        "pair": "尤斯联合体 / 人类联邦",
+        "count": 58,
+        "callbacks": [
+          {
+            "at": "2201.1.15",
+            "day": 374,
+            "line": 2764,
+            "kind": "network"
+          },
+          {
+            "at": "2202.8.25",
+            "day": 954,
+            "line": 6627,
+            "kind": "chapter"
+          },
+          {
+            "at": "2202.8.25",
+            "day": 954,
+            "line": 6628,
+            "kind": "gather chapter"
+          },
+          {
+            "at": "2202.8.25",
+            "day": 954,
+            "line": 6629,
+            "kind": "finished"
+          },
+          {
+            "at": "2202.8.25",
+            "day": 954,
+            "line": 6630,
+            "kind": "gather finished"
+          }
+        ],
+        "timeline": {
+          "observing peer": {
+            "day": 367,
+            "at": "2201.1.8",
+            "line": 2660
+          },
+          "peer sample": {
+            "day": 367,
+            "at": "2201.1.8",
+            "line": 2660
+          },
+          "cooling": {
+            "day": 427,
+            "at": "2201.3.8",
+            "line": 3038
+          },
+          "edge gap": null,
+          "watching": {
+            "day": 427,
+            "at": "2201.3.8",
+            "line": 3038
+          },
+          "tasked": {
+            "day": 387,
+            "at": "2201.1.28",
+            "line": 2784
+          },
+          "envoy locked": {
+            "day": 387,
+            "at": "2201.1.28",
+            "line": 2784
+          },
+          "paired network": {
+            "day": 387,
+            "at": "2201.1.28",
+            "line": 2784
+          },
+          "level 10": {
+            "day": 627,
+            "at": "2201.9.28",
+            "line": 4363
+          },
+          "ready": {
+            "day": 627,
+            "at": "2201.9.28",
+            "line": 4363
+          },
+          "level 15": {
+            "day": 907,
+            "at": "2202.7.8",
+            "line": 6242
+          },
+          "level 20": null,
+          "eligible": {
+            "day": 627,
+            "at": "2201.9.28",
+            "line": 4363
+          },
+          "native budget predicate": null,
+          "gather": {
+            "day": 667,
+            "at": "2201.11.8",
+            "line": 4640
+          },
+          "operation": {
+            "day": 667,
+            "at": "2201.11.8",
+            "line": 4640
+          },
+          "paired other": null,
+          "fresh": null,
+          "knowledge": null,
+          "recalled": {
+            "day": 967,
+            "at": "2202.9.8",
+            "line": 6652
+          },
+          "empty": {
+            "day": 967,
+            "at": "2202.9.8",
+            "line": 6652
+          },
+          "inactive spent": {
+            "day": 967,
+            "at": "2202.9.8",
+            "line": 6652
+          },
+          "confirmed": {
+            "day": 647,
+            "at": "2201.10.18",
+            "line": 4500
+          },
+          "funding": {
+            "day": 647,
+            "at": "2201.10.18",
+            "line": 4500
+          },
+          "listening": null,
+          "parity": null,
+          "other crisis": null
+        },
+        "cash": [
+          {
+            "from": 107,
+            "to": 117,
+            "delta": -36,
+            "line": 807
+          },
+          {
+            "from": 447,
+            "to": 467,
+            "delta": -54.34616,
+            "line": 3304
+          },
+          {
+            "from": 647,
+            "to": 667,
+            "delta": -14.36794,
+            "line": 4640
+          },
+          {
+            "from": 807,
+            "to": 827,
+            "delta": -54.3889,
+            "line": 5728
+          },
+          {
+            "from": 987,
+            "to": 1007,
+            "delta": -54.3889,
+            "line": 6916
+          }
+        ],
+        "eligibleFrames": 2,
+        "affordableFrames": 0,
+        "overlap": 0
+      },
+      "22": {
+        "pair": "人类联邦 / 尤斯联合体",
+        "count": 58,
+        "callbacks": [
+          {
+            "at": "2200.4.9",
+            "day": 98,
+            "line": 689,
+            "kind": "network"
+          }
+        ],
+        "timeline": {
+          "observing peer": {
+            "day": 367,
+            "at": "2201.1.8",
+            "line": 2737
+          },
+          "peer sample": {
+            "day": 367,
+            "at": "2201.1.8",
+            "line": 2737
+          },
+          "cooling": {
+            "day": 427,
+            "at": "2201.3.8",
+            "line": 3122
+          },
+          "edge gap": null,
+          "watching": {
+            "day": 427,
+            "at": "2201.3.8",
+            "line": 3122
+          },
+          "tasked": {
+            "day": 107,
+            "at": "2200.4.18",
+            "line": 771
+          },
+          "envoy locked": {
+            "day": 107,
+            "at": "2200.4.18",
+            "line": 771
+          },
+          "paired network": {
+            "day": 107,
+            "at": "2200.4.18",
+            "line": 771
+          },
+          "level 10": {
+            "day": 347,
+            "at": "2200.12.18",
+            "line": 2616
+          },
+          "ready": {
+            "day": 347,
+            "at": "2200.12.18",
+            "line": 2616
+          },
+          "level 15": {
+            "day": 627,
+            "at": "2201.9.28",
+            "line": 4450
+          },
+          "level 20": null,
+          "eligible": {
+            "day": 427,
+            "at": "2201.3.8",
+            "line": 3122
+          },
+          "native budget predicate": null,
+          "gather": null,
+          "operation": null,
+          "paired other": null,
+          "fresh": null,
+          "knowledge": null,
+          "recalled": null,
+          "empty": null,
+          "inactive spent": {
+            "day": 467,
+            "at": "2201.4.18",
+            "line": 3386
+          },
+          "confirmed": null,
+          "funding": null,
+          "listening": null,
+          "parity": null,
+          "other crisis": null
+        },
+        "cash": [
+          {
+            "from": 487,
+            "to": 507,
+            "delta": -60,
+            "line": 3651
+          },
+          {
+            "from": 567,
+            "to": 587,
+            "delta": -54.5,
+            "line": 4183
+          },
+          {
+            "from": 987,
+            "to": 1007,
+            "delta": -16.5,
+            "line": 6999
+          }
+        ],
+        "eligibleFrames": 2,
+        "affordableFrames": 2,
+        "overlap": 0
+      },
+      "31": {
+        "pair": "科械族框架 / 星海德萨坎联合",
+        "count": 58,
+        "callbacks": [],
+        "timeline": {
+          "observing peer": {
+            "day": 367,
+            "at": "2201.1.8",
+            "line": 2642
+          },
+          "peer sample": {
+            "day": 367,
+            "at": "2201.1.8",
+            "line": 2642
+          },
+          "cooling": {
+            "day": 427,
+            "at": "2201.3.8",
+            "line": 3021
+          },
+          "edge gap": null,
+          "watching": null,
+          "tasked": null,
+          "envoy locked": null,
+          "paired network": null,
+          "level 10": null,
+          "ready": null,
+          "level 15": null,
+          "level 20": null,
+          "eligible": null,
+          "native budget predicate": null,
+          "gather": null,
+          "operation": null,
+          "paired other": null,
+          "fresh": null,
+          "knowledge": null,
+          "recalled": null,
+          "empty": null,
+          "inactive spent": null,
+          "confirmed": null,
+          "funding": null,
+          "listening": null,
+          "parity": null,
+          "other crisis": null
+        },
+        "cash": [
+          {
+            "from": 57,
+            "to": 67,
+            "delta": -39.7889,
+            "line": 288
+          },
+          {
+            "from": 687,
+            "to": 707,
+            "delta": -68.9,
+            "line": 4892
+          }
+        ],
+        "eligibleFrames": 0,
+        "affordableFrames": 0,
+        "overlap": 0
+      },
+      "32": {
+        "pair": "星海德萨坎联合 / 科械族框架",
+        "count": 58,
+        "callbacks": [],
+        "timeline": {
+          "observing peer": {
+            "day": 367,
+            "at": "2201.1.8",
+            "line": 2679
+          },
+          "peer sample": {
+            "day": 367,
+            "at": "2201.1.8",
+            "line": 2679
+          },
+          "cooling": {
+            "day": 427,
+            "at": "2201.3.8",
+            "line": 3067
+          },
+          "edge gap": null,
+          "watching": null,
+          "tasked": null,
+          "envoy locked": null,
+          "paired network": null,
+          "level 10": null,
+          "ready": null,
+          "level 15": null,
+          "level 20": null,
+          "eligible": null,
+          "native budget predicate": null,
+          "gather": null,
+          "operation": null,
+          "paired other": null,
+          "fresh": null,
+          "knowledge": null,
+          "recalled": null,
+          "empty": null,
+          "inactive spent": null,
+          "confirmed": null,
+          "funding": null,
+          "listening": null,
+          "parity": null,
+          "other crisis": null
+        },
+        "cash": [
+          {
+            "from": 527,
+            "to": 547,
+            "delta": -69.5,
+            "line": 3862
+          },
+          {
+            "from": 687,
+            "to": 707,
+            "delta": -69.5,
+            "line": 4942
+          }
+        ],
+        "eligibleFrames": 0,
+        "affordableFrames": 0,
+        "overlap": 0
+      }
+    },
+    "K7": {
+      "11": {
+        "pair": "加尔克弗奇邦联 / 联合贾克雷政权",
+        "count": 58,
+        "callbacks": [],
+        "timeline": {
+          "observing peer": {
+            "day": 367,
+            "at": "2201.1.8",
+            "line": 2699
+          },
+          "peer sample": {
+            "day": 367,
+            "at": "2201.1.8",
+            "line": 2699
+          },
+          "cooling": {
+            "day": 427,
+            "at": "2201.3.8",
+            "line": 3086
+          },
+          "edge gap": null,
+          "watching": null,
+          "tasked": null,
+          "envoy locked": null,
+          "paired network": null,
+          "level 10": null,
+          "ready": null,
+          "level 15": null,
+          "level 20": null,
+          "eligible": null,
+          "native budget predicate": null,
+          "gather": null,
+          "operation": null,
+          "paired other": null,
+          "fresh": null,
+          "knowledge": null,
+          "recalled": null,
+          "empty": null,
+          "inactive spent": null,
+          "confirmed": null,
+          "funding": null,
+          "listening": null,
+          "parity": null,
+          "other crisis": null
+        },
+        "cash": [
+          {
+            "from": 267,
+            "to": 287,
+            "delta": -55.375,
+            "line": 2238
+          },
+          {
+            "from": 707,
+            "to": 727,
+            "delta": -47.375,
+            "line": 5119
+          }
+        ],
+        "eligibleFrames": 0,
+        "affordableFrames": 0,
+        "overlap": 0
+      },
+      "12": {
+        "pair": "联合贾克雷政权 / 加尔克弗奇邦联",
+        "count": 58,
+        "callbacks": [],
+        "timeline": {
+          "observing peer": {
+            "day": 367,
+            "at": "2201.1.8",
+            "line": 2718
+          },
+          "peer sample": {
+            "day": 367,
+            "at": "2201.1.8",
+            "line": 2718
+          },
+          "cooling": {
+            "day": 427,
+            "at": "2201.3.8",
+            "line": 3104
+          },
+          "edge gap": null,
+          "watching": null,
+          "tasked": null,
+          "envoy locked": null,
+          "paired network": null,
+          "level 10": null,
+          "ready": null,
+          "level 15": null,
+          "level 20": null,
+          "eligible": null,
+          "native budget predicate": null,
+          "gather": null,
+          "operation": null,
+          "paired other": null,
+          "fresh": null,
+          "knowledge": null,
+          "recalled": null,
+          "empty": null,
+          "inactive spent": null,
+          "confirmed": null,
+          "funding": null,
+          "listening": null,
+          "parity": null,
+          "other crisis": null
+        },
+        "cash": [
+          {
+            "from": 47,
+            "to": 57,
+            "delta": -45,
+            "line": 253
+          },
+          {
+            "from": 827,
+            "to": 847,
+            "delta": -69.5,
+            "line": 5937
+          }
+        ],
+        "eligibleFrames": 0,
+        "affordableFrames": 0,
+        "overlap": 0
+      },
+      "21": {
+        "pair": "尤斯联合体 / 人类联邦",
+        "count": 58,
+        "callbacks": [
+          {
+            "at": "2201.1.15",
+            "day": 374,
+            "line": 2764,
+            "kind": "network"
+          }
+        ],
+        "timeline": {
+          "observing peer": {
+            "day": 367,
+            "at": "2201.1.8",
+            "line": 2660
+          },
+          "peer sample": {
+            "day": 367,
+            "at": "2201.1.8",
+            "line": 2660
+          },
+          "cooling": {
+            "day": 427,
+            "at": "2201.3.8",
+            "line": 3038
+          },
+          "edge gap": null,
+          "watching": {
+            "day": 427,
+            "at": "2201.3.8",
+            "line": 3038
+          },
+          "tasked": {
+            "day": 387,
+            "at": "2201.1.28",
+            "line": 2784
+          },
+          "envoy locked": {
+            "day": 387,
+            "at": "2201.1.28",
+            "line": 2784
+          },
+          "paired network": {
+            "day": 387,
+            "at": "2201.1.28",
+            "line": 2784
+          },
+          "level 10": {
+            "day": 627,
+            "at": "2201.9.28",
+            "line": 4363
+          },
+          "ready": {
+            "day": 627,
+            "at": "2201.9.28",
+            "line": 4363
+          },
+          "level 15": {
+            "day": 967,
+            "at": "2202.9.8",
+            "line": 6676
+          },
+          "level 20": null,
+          "eligible": {
+            "day": 627,
+            "at": "2201.9.28",
+            "line": 4363
+          },
+          "native budget predicate": null,
+          "gather": null,
+          "operation": null,
+          "paired other": null,
+          "fresh": null,
+          "knowledge": null,
+          "recalled": null,
+          "empty": null,
+          "inactive spent": {
+            "day": 767,
+            "at": "2202.2.18",
+            "line": 5351
+          },
+          "confirmed": {
+            "day": 647,
+            "at": "2201.10.18",
+            "line": 4500
+          },
+          "funding": null,
+          "listening": null,
+          "parity": null,
+          "other crisis": null
+        },
+        "cash": [
+          {
+            "from": 107,
+            "to": 117,
+            "delta": -36,
+            "line": 807
+          },
+          {
+            "from": 447,
+            "to": 467,
+            "delta": -54.34616,
+            "line": 3304
+          },
+          {
+            "from": 807,
+            "to": 827,
+            "delta": -54.3889,
+            "line": 5742
+          },
+          {
+            "from": 987,
+            "to": 1007,
+            "delta": -54.3889,
+            "line": 6949
+          }
+        ],
+        "eligibleFrames": 6,
+        "affordableFrames": 0,
+        "overlap": 0
+      },
+      "22": {
+        "pair": "人类联邦 / 尤斯联合体",
+        "count": 58,
+        "callbacks": [
+          {
+            "at": "2200.4.9",
+            "day": 98,
+            "line": 689,
+            "kind": "network"
+          }
+        ],
+        "timeline": {
+          "observing peer": {
+            "day": 367,
+            "at": "2201.1.8",
+            "line": 2737
+          },
+          "peer sample": {
+            "day": 367,
+            "at": "2201.1.8",
+            "line": 2737
+          },
+          "cooling": {
+            "day": 427,
+            "at": "2201.3.8",
+            "line": 3122
+          },
+          "edge gap": null,
+          "watching": {
+            "day": 427,
+            "at": "2201.3.8",
+            "line": 3122
+          },
+          "tasked": {
+            "day": 107,
+            "at": "2200.4.18",
+            "line": 771
+          },
+          "envoy locked": {
+            "day": 107,
+            "at": "2200.4.18",
+            "line": 771
+          },
+          "paired network": {
+            "day": 107,
+            "at": "2200.4.18",
+            "line": 771
+          },
+          "level 10": {
+            "day": 347,
+            "at": "2200.12.18",
+            "line": 2616
+          },
+          "ready": {
+            "day": 347,
+            "at": "2200.12.18",
+            "line": 2616
+          },
+          "level 15": {
+            "day": 627,
+            "at": "2201.9.28",
+            "line": 4450
+          },
+          "level 20": null,
+          "eligible": {
+            "day": 427,
+            "at": "2201.3.8",
+            "line": 3122
+          },
+          "native budget predicate": null,
+          "gather": null,
+          "operation": null,
+          "paired other": null,
+          "fresh": null,
+          "knowledge": null,
+          "recalled": null,
+          "empty": null,
+          "inactive spent": {
+            "day": 467,
+            "at": "2201.4.18",
+            "line": 3386
+          },
+          "confirmed": null,
+          "funding": null,
+          "listening": null,
+          "parity": null,
+          "other crisis": null
+        },
+        "cash": [
+          {
+            "from": 487,
+            "to": 507,
+            "delta": -60,
+            "line": 3651
+          },
+          {
+            "from": 567,
+            "to": 587,
+            "delta": -54.5,
+            "line": 4183
+          },
+          {
+            "from": 987,
+            "to": 1007,
+            "delta": -16.5,
+            "line": 7034
+          }
+        ],
+        "eligibleFrames": 2,
+        "affordableFrames": 2,
+        "overlap": 0
+      },
+      "31": {
+        "pair": "科械族框架 / 星海德萨坎联合",
+        "count": 58,
+        "callbacks": [],
+        "timeline": {
+          "observing peer": {
+            "day": 367,
+            "at": "2201.1.8",
+            "line": 2642
+          },
+          "peer sample": {
+            "day": 367,
+            "at": "2201.1.8",
+            "line": 2642
+          },
+          "cooling": {
+            "day": 427,
+            "at": "2201.3.8",
+            "line": 3021
+          },
+          "edge gap": null,
+          "watching": null,
+          "tasked": null,
+          "envoy locked": null,
+          "paired network": null,
+          "level 10": null,
+          "ready": null,
+          "level 15": null,
+          "level 20": null,
+          "eligible": null,
+          "native budget predicate": null,
+          "gather": null,
+          "operation": null,
+          "paired other": null,
+          "fresh": null,
+          "knowledge": null,
+          "recalled": null,
+          "empty": null,
+          "inactive spent": null,
+          "confirmed": null,
+          "funding": null,
+          "listening": null,
+          "parity": null,
+          "other crisis": null
+        },
+        "cash": [
+          {
+            "from": 57,
+            "to": 67,
+            "delta": -39.7889,
+            "line": 288
+          },
+          {
+            "from": 687,
+            "to": 707,
+            "delta": -68.9,
+            "line": 4900
+          }
+        ],
+        "eligibleFrames": 0,
+        "affordableFrames": 0,
+        "overlap": 0
+      },
+      "32": {
+        "pair": "星海德萨坎联合 / 科械族框架",
+        "count": 58,
+        "callbacks": [],
+        "timeline": {
+          "observing peer": {
+            "day": 367,
+            "at": "2201.1.8",
+            "line": 2679
+          },
+          "peer sample": {
+            "day": 367,
+            "at": "2201.1.8",
+            "line": 2679
+          },
+          "cooling": {
+            "day": 427,
+            "at": "2201.3.8",
+            "line": 3067
+          },
+          "edge gap": null,
+          "watching": null,
+          "tasked": null,
+          "envoy locked": null,
+          "paired network": null,
+          "level 10": null,
+          "ready": null,
+          "level 15": null,
+          "level 20": null,
+          "eligible": null,
+          "native budget predicate": null,
+          "gather": null,
+          "operation": null,
+          "paired other": null,
+          "fresh": null,
+          "knowledge": null,
+          "recalled": null,
+          "empty": null,
+          "inactive spent": null,
+          "confirmed": null,
+          "funding": null,
+          "listening": null,
+          "parity": null,
+          "other crisis": null
+        },
+        "cash": [
+          {
+            "from": 527,
+            "to": 547,
+            "delta": -69.5,
+            "line": 3862
+          },
+          {
+            "from": 687,
+            "to": 707,
+            "delta": -69.5,
+            "line": 4955
+          }
+        ],
+        "eligibleFrames": 0,
+        "affordableFrames": 0,
+        "overlap": 0
+      }
+    }
+  },
+  "early": {
+    "11": null,
+    "12": {
+      "day": 727,
+      "left": 4321,
+      "right": 5120,
+      "changes": [
+        0,
+        -0.01015,
+        -0.01015,
+        -0.0001
+      ]
+    },
+    "21": {
+      "day": 367,
+      "left": 2241,
+      "right": 2660,
+      "changes": [
+        0,
+        -500,
+        0,
+        0
+      ]
+    },
+    "22": {
+      "day": 767,
+      "left": 4573,
+      "right": 5422,
+      "changes": [
+        0,
+        0.95306,
+        0.95306,
+        0.12555
+      ]
+    },
+    "31": {
+      "day": 727,
+      "left": 4241,
+      "right": 5030,
+      "changes": [
+        0,
+        -0.011,
+        -0.011,
+        0
+      ]
+    },
+    "32": null
+  },
+  "lookup": {
+    "21": {
+      "samples": [
+        [
+          {
+            "day": 327,
+            "at": "2200.11.28",
+            "line": 1951,
+            "influence": 258.08814,
+            "eligible": true,
+            "running": false
+          },
+          {
+            "day": 327,
+            "at": "2200.11.28",
+            "line": 1951,
+            "influence": 238.08814,
+            "eligible": false,
+            "running": true
+          }
+        ],
+        [
+          {
+            "day": 307,
+            "at": "2200.11.8",
+            "line": 1854,
+            "influence": 258.08814,
+            "eligible": true,
+            "running": false
+          },
+          {
+            "day": 307,
+            "at": "2200.11.8",
+            "line": 1854,
+            "influence": 258.08814,
+            "eligible": true,
+            "running": false
+          }
+        ],
+        [
+          {
+            "day": 587,
+            "at": "2201.8.18",
+            "line": 3233,
+            "influence": 248.99532,
+            "eligible": false,
+            "running": false
+          },
+          {
+            "day": 587,
+            "at": "2201.8.18",
+            "line": 3191,
+            "influence": 228.99532,
+            "eligible": false,
+            "running": true
+          }
+        ]
+      ],
+      "ledger": [
+        {
+          "name": "K1",
+          "eligible": {
+            "day": 307,
+            "at": "2200.11.8",
+            "line": 1854
+          },
+          "collect": null,
+          "outcome": null,
+          "fleet": null
+        },
+        {
+          "name": "K2",
+          "eligible": {
+            "day": 307,
+            "at": "2200.11.8",
+            "line": 1854
+          },
+          "collect": {
+            "day": 327,
+            "at": "2200.11.28",
+            "line": 1951
+          },
+          "outcome": {
+            "day": 685,
+            "at": "2201.11.26",
+            "line": 3670
+          },
+          "fleet": null
+        },
+        {
+          "name": "K4",
+          "eligible": {
+            "day": 307,
+            "at": "2200.11.8",
+            "line": 2361
+          },
+          "collect": {
+            "day": 327,
+            "at": "2200.11.28",
+            "line": 2484
+          },
+          "outcome": {
+            "day": 685,
+            "at": "2201.11.26",
+            "line": 4614
+          },
+          "fleet": null
+        }
+      ]
+    },
+    "22": {
+      "samples": [
+        [
+          {
+            "day": 347,
+            "at": "2200.12.18",
+            "line": 2115,
+            "influence": 259.41172,
+            "eligible": true,
+            "running": false
+          },
+          {
+            "day": 347,
+            "at": "2200.12.18",
+            "line": 2110,
+            "influence": 239.41172,
+            "eligible": false,
+            "running": true
+          }
+        ],
+        [
+          {
+            "day": 327,
+            "at": "2200.11.28",
+            "line": 2014,
+            "influence": 253.91172,
+            "eligible": true,
+            "running": false
+          },
+          {
+            "day": 327,
+            "at": "2200.11.28",
+            "line": 2011,
+            "influence": 253.91172,
+            "eligible": true,
+            "running": false
+          }
+        ],
+        [
+          {
+            "day": 587,
+            "at": "2201.8.18",
+            "line": 3294,
+            "influence": 243.41172,
+            "eligible": false,
+            "running": false
+          },
+          {
+            "day": 587,
+            "at": "2201.8.18",
+            "line": 3257,
+            "influence": 163.41172,
+            "eligible": false,
+            "running": true
+          }
+        ]
+      ],
+      "ledger": [
+        {
+          "name": "K1",
+          "eligible": {
+            "day": 307,
+            "at": "2200.11.8",
+            "line": 1917
+          },
+          "collect": null,
+          "outcome": null,
+          "fleet": null
+        },
+        {
+          "name": "K2",
+          "eligible": {
+            "day": 307,
+            "at": "2200.11.8",
+            "line": 1917
+          },
+          "collect": {
+            "day": 347,
+            "at": "2200.12.18",
+            "line": 2110
+          },
+          "outcome": {
+            "day": 659,
+            "at": "2201.10.30",
+            "line": 3570
+          },
+          "fleet": {
+            "day": 667,
+            "at": "2201.11.8",
+            "line": 3645
+          }
+        },
+        {
+          "name": "K4",
+          "eligible": {
+            "day": 307,
+            "at": "2200.11.8",
+            "line": 2441
+          },
+          "collect": {
+            "day": 347,
+            "at": "2200.12.18",
+            "line": 2683
+          },
+          "outcome": {
+            "day": 659,
+            "at": "2201.10.30",
+            "line": 4483
+          },
+          "fleet": {
+            "day": 667,
+            "at": "2201.11.8",
+            "line": 4582
+          }
+        }
+      ]
+    },
+    "32": {
+      "samples": [
+        [
+          {
+            "day": 447,
+            "at": "2201.3.28",
+            "line": 2590,
+            "influence": 279.1,
+            "eligible": true,
+            "running": false
+          },
+          {
+            "day": 447,
+            "at": "2201.3.28",
+            "line": 2555,
+            "influence": 254.1,
+            "eligible": false,
+            "running": true
+          }
+        ],
+        [
+          {
+            "day": 427,
+            "at": "2201.3.8",
+            "line": 2486,
+            "influence": 279.1,
+            "eligible": true,
+            "running": false
+          },
+          {
+            "day": 427,
+            "at": "2201.3.8",
+            "line": 2456,
+            "influence": 279.1,
+            "eligible": true,
+            "running": false
+          }
+        ],
+        [
+          {
+            "day": 587,
+            "at": "2201.8.18",
+            "line": 3250,
+            "influence": 306.6,
+            "eligible": false,
+            "running": false
+          },
+          {
+            "day": 587,
+            "at": "2201.8.18",
+            "line": 3213,
+            "influence": 281.6,
+            "eligible": false,
+            "running": true
+          }
+        ]
+      ],
+      "ledger": [
+        {
+          "name": "K1",
+          "eligible": {
+            "day": 347,
+            "at": "2200.12.18",
+            "line": 2071
+          },
+          "collect": null,
+          "outcome": null,
+          "fleet": null
+        },
+        {
+          "name": "K2",
+          "eligible": {
+            "day": 347,
+            "at": "2200.12.18",
+            "line": 2066
+          },
+          "collect": {
+            "day": 447,
+            "at": "2201.3.28",
+            "line": 2555
+          },
+          "outcome": null,
+          "fleet": null
+        },
+        {
+          "name": "K4",
+          "eligible": {
+            "day": 347,
+            "at": "2200.12.18",
+            "line": 2627
+          },
+          "collect": {
+            "day": 447,
+            "at": "2201.3.28",
+            "line": 3227
+          },
+          "outcome": null,
+          "fleet": null
+        }
+      ]
+    }
+  }
+}

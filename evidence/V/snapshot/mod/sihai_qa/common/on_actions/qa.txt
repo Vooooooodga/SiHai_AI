@@ -1,0 +1,7 @@
+on_game_start_country = { events = { shlab.1 } }
+on_yearly_pulse_country = { events = { shlab.3 } }
+on_monthly_pulse_country = { events = { shlab.5 } }
+on_building_complete = { events = { shlab.10 } }
+on_district_complete = { events = { shlab.11 } }
+on_building_mining_station = { events = { shlab.12 } }
+on_building_research_station = { events = { shlab.13 } }

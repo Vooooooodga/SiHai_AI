@@ -1,0 +1,261 @@
+namespace = shlab
+# In temporary test profiles only. One previous daily value. Never send orders or set resources.
+country_event = {
+ id = shlab.1 is_triggered_only = yes hide_window = yes
+ trigger = { is_country_type = default is_ai = no is_multiplayer = no }
+ immediate = { country_event = { id = shlab.2 days = 2 } }
+}
+country_event = {
+ id = shlab.2 is_triggered_only = yes hide_window = yes
+ immediate = {
+  if = { limit = { is_difficulty = 2 } log = "SHLAB B2 difficulty 2" }
+  if = { limit = { is_difficulty = 4 } log = "SHLAB B2 difficulty 4" }
+  if = { limit = { host_has_dlc = "BioGenesis" } log = "SHLAB DLC BioGenesis" }
+  set_variable = { which = qa_count value = 0 }
+  every_country = {
+   limit = { sh_active = yes }
+   root = { change_variable = { which = qa_count value = 1 } }
+   set_variable = { which = qa_id value = root.qa_count }
+   set_timed_country_flag = { flag = qa_live days = 1470 }
+   export_resource_stockpile_to_variable = { resource = minerals variable = qa_m }
+   set_variable = { which = qa_before value = qa_m }
+   log = "SHLAB B2 [This.qa_id] start [This.qa_m]"
+   country_event = { id = shlab.3 days = 1 }
+   if = { limit = { check_variable = { which = qa_id value < 5 } } set_timed_country_flag = { flag = sh_home days = 360 } sh_project_window = yes log = "SHLAB B2 [This.qa_id] initial home" }
+  }
+ }
+}
+country_event = {
+ id = shlab.3 is_triggered_only = yes hide_window = yes
+ trigger = { sh_active = yes has_country_flag = qa_live }
+ immediate = {
+  export_resource_stockpile_to_variable = { resource = minerals variable = qa_m }
+  set_variable = { which = qa_diff value = qa_m }
+  subtract_variable = { which = qa_diff value = qa_before }
+  if = {
+   limit = { OR = { check_variable = { which = qa_diff value < -50 } has_country_flag = qa_near } }
+   log = "SHLAB B2 [Root.qa_id] tick [Root.qa_before] [Root.qa_m] [Root.qa_diff]"
+  }
+  if = {
+   limit = { has_country_flag = qa_near }
+   if = { limit = { has_country_flag = sh_invested has_country_flag = sh_build_valid } log = "SHLAB B2 [Root.qa_id] booked" }
+   if = { limit = { has_country_flag = sh_home_test } log = "SHLAB B2 [Root.qa_id] tracking" }
+   if = { limit = { NOT = { has_country_flag = sh_invested } } log = "SHLAB B2 [Root.qa_id] free" }
+  }
+  set_variable = { which = qa_before value = qa_m }
+  country_event = { id = shlab.3 days = 1 }
+ }
+}
+
+carrier_event = {
+ id = shlab.10 is_triggered_only = yes hide_window = yes
+ trigger = { exists = owner owner = { sh_active = yes has_country_flag = qa_live } }
+ immediate = {
+  owner = { export_resource_stockpile_to_variable = { resource = minerals variable = qa_m } set_timed_country_flag = { flag = qa_near days = 3 } }
+  log = "SHLAB B2 [Owner.qa_id] district_queued [Owner.qa_before] [Owner.qa_m]"
+  if = { limit = { last_district_changed = district_city } log = "SHLAB B2 [Owner.qa_id] type city" }
+  else_if = { limit = { last_district_changed = district_nexus } log = "SHLAB B2 [Owner.qa_id] type nexus" }
+  else_if = { limit = { last_district_changed = district_hive } log = "SHLAB B2 [Owner.qa_id] type hive" }
+  else_if = { limit = { last_district_changed = district_generator } log = "SHLAB B2 [Owner.qa_id] type generator" }
+  else_if = { limit = { last_district_changed = district_mining } log = "SHLAB B2 [Owner.qa_id] type mining" }
+  else_if = { limit = { last_district_changed = district_farming } log = "SHLAB B2 [Owner.qa_id] type farming" }
+  else_if = { limit = { last_district_changed = district_geothermal } log = "SHLAB B2 [Owner.qa_id] type geothermal" }
+  else_if = { limit = { last_district_changed = district_melting } log = "SHLAB B2 [Owner.qa_id] type melting" }
+  else_if = { limit = { last_district_changed = district_polytechnic } log = "SHLAB B2 [Owner.qa_id] type polytechnic" }
+  else_if = { limit = { last_district_changed = district_hab_housing } log = "SHLAB B2 [Owner.qa_id] type hab_housing" }
+  else_if = { limit = { last_district_changed = district_hab_energy } log = "SHLAB B2 [Owner.qa_id] type hab_energy" }
+  else_if = { limit = { last_district_changed = district_hab_mining } log = "SHLAB B2 [Owner.qa_id] type hab_mining" }
+  else_if = { limit = { last_district_changed = district_hab_science } log = "SHLAB B2 [Owner.qa_id] type hab_science" }
+  else = { log = "SHLAB B2 [Owner.qa_id] type unknown" }
+  if = { limit = { owner = { has_country_flag = sh_home sh_local_work = yes } } log = "SHLAB B2 [Owner.qa_id] eligible" }
+  if = { limit = { owner = { sh_order_candidate = yes } } log = "SHLAB B2 [Owner.qa_id] candidate" }
+  if = { limit = { owner = { has_country_flag = sh_home } } log = "SHLAB B2 [Owner.qa_id] home now" }
+  if = { limit = { has_carrier_flag = sh_booking@owner } log = "SHLAB B2 [Owner.qa_id] own receipt" }
+  if = { limit = { has_carrier_flag = qa_mark@owner } log = "SHLAB B2 [Owner.qa_id] same_site" }
+  set_timed_carrier_flag = { flag = qa_mark@owner days = 750 }
+ }
+}
+carrier_event = {
+ id = shlab.11 is_triggered_only = yes hide_window = yes
+ trigger = { exists = owner owner = { sh_active = yes has_country_flag = qa_live } }
+ immediate = {
+  owner = { export_resource_stockpile_to_variable = { resource = minerals variable = qa_m } set_timed_country_flag = { flag = qa_near days = 3 } }
+  log = "SHLAB B2 [Owner.qa_id] district_unqueued [Owner.qa_before] [Owner.qa_m]"
+  if = { limit = { last_district_changed = district_city } log = "SHLAB B2 [Owner.qa_id] type city" }
+  else_if = { limit = { last_district_changed = district_nexus } log = "SHLAB B2 [Owner.qa_id] type nexus" }
+  else_if = { limit = { last_district_changed = district_hive } log = "SHLAB B2 [Owner.qa_id] type hive" }
+  else_if = { limit = { last_district_changed = district_generator } log = "SHLAB B2 [Owner.qa_id] type generator" }
+  else_if = { limit = { last_district_changed = district_mining } log = "SHLAB B2 [Owner.qa_id] type mining" }
+  else_if = { limit = { last_district_changed = district_farming } log = "SHLAB B2 [Owner.qa_id] type farming" }
+  else_if = { limit = { last_district_changed = district_geothermal } log = "SHLAB B2 [Owner.qa_id] type geothermal" }
+  else_if = { limit = { last_district_changed = district_melting } log = "SHLAB B2 [Owner.qa_id] type melting" }
+  else_if = { limit = { last_district_changed = district_polytechnic } log = "SHLAB B2 [Owner.qa_id] type polytechnic" }
+  else_if = { limit = { last_district_changed = district_hab_housing } log = "SHLAB B2 [Owner.qa_id] type hab_housing" }
+  else_if = { limit = { last_district_changed = district_hab_energy } log = "SHLAB B2 [Owner.qa_id] type hab_energy" }
+  else_if = { limit = { last_district_changed = district_hab_mining } log = "SHLAB B2 [Owner.qa_id] type hab_mining" }
+  else_if = { limit = { last_district_changed = district_hab_science } log = "SHLAB B2 [Owner.qa_id] type hab_science" }
+  else = { log = "SHLAB B2 [Owner.qa_id] type unknown" }
+  if = { limit = { owner = { has_country_flag = sh_home sh_local_work = yes } } log = "SHLAB B2 [Owner.qa_id] eligible" }
+  if = { limit = { owner = { sh_order_candidate = yes } } log = "SHLAB B2 [Owner.qa_id] candidate" }
+  if = { limit = { owner = { has_country_flag = sh_home } } log = "SHLAB B2 [Owner.qa_id] home now" }
+  if = { limit = { has_carrier_flag = sh_booking@owner } log = "SHLAB B2 [Owner.qa_id] own receipt" }
+  if = { limit = { has_carrier_flag = qa_mark@owner } log = "SHLAB B2 [Owner.qa_id] same_site" }
+  remove_carrier_flag = qa_mark@owner
+ }
+}
+carrier_event = {
+ id = shlab.12 is_triggered_only = yes hide_window = yes
+ trigger = { exists = owner owner = { sh_active = yes has_country_flag = qa_live } }
+ immediate = {
+  owner = { export_resource_stockpile_to_variable = { resource = minerals variable = qa_m } set_timed_country_flag = { flag = qa_near days = 3 } }
+  log = "SHLAB B2 [Owner.qa_id] district_complete [Owner.qa_before] [Owner.qa_m]"
+  owner = { country_event = { id = shlab.18 days = 109 } }
+  if = { limit = { last_district_changed = district_city } log = "SHLAB B2 [Owner.qa_id] type city" }
+  else_if = { limit = { last_district_changed = district_nexus } log = "SHLAB B2 [Owner.qa_id] type nexus" }
+  else_if = { limit = { last_district_changed = district_hive } log = "SHLAB B2 [Owner.qa_id] type hive" }
+  else_if = { limit = { last_district_changed = district_generator } log = "SHLAB B2 [Owner.qa_id] type generator" }
+  else_if = { limit = { last_district_changed = district_mining } log = "SHLAB B2 [Owner.qa_id] type mining" }
+  else_if = { limit = { last_district_changed = district_farming } log = "SHLAB B2 [Owner.qa_id] type farming" }
+  else_if = { limit = { last_district_changed = district_geothermal } log = "SHLAB B2 [Owner.qa_id] type geothermal" }
+  else_if = { limit = { last_district_changed = district_melting } log = "SHLAB B2 [Owner.qa_id] type melting" }
+  else_if = { limit = { last_district_changed = district_polytechnic } log = "SHLAB B2 [Owner.qa_id] type polytechnic" }
+  else_if = { limit = { last_district_changed = district_hab_housing } log = "SHLAB B2 [Owner.qa_id] type hab_housing" }
+  else_if = { limit = { last_district_changed = district_hab_energy } log = "SHLAB B2 [Owner.qa_id] type hab_energy" }
+  else_if = { limit = { last_district_changed = district_hab_mining } log = "SHLAB B2 [Owner.qa_id] type hab_mining" }
+  else_if = { limit = { last_district_changed = district_hab_science } log = "SHLAB B2 [Owner.qa_id] type hab_science" }
+  else = { log = "SHLAB B2 [Owner.qa_id] type unknown" }
+  if = { limit = { owner = { has_country_flag = sh_home sh_local_work = yes } } log = "SHLAB B2 [Owner.qa_id] eligible" }
+  if = { limit = { owner = { sh_order_candidate = yes } } log = "SHLAB B2 [Owner.qa_id] candidate" }
+  if = { limit = { owner = { has_country_flag = sh_home } } log = "SHLAB B2 [Owner.qa_id] home now" }
+  if = { limit = { has_carrier_flag = sh_booking@owner } log = "SHLAB B2 [Owner.qa_id] own receipt" }
+  if = { limit = { has_carrier_flag = qa_mark@owner } log = "SHLAB B2 [Owner.qa_id] same_site" }
+  remove_carrier_flag = qa_mark@owner
+ }
+}
+carrier_event = {
+ id = shlab.13 is_triggered_only = yes hide_window = yes
+ trigger = { exists = owner owner = { sh_active = yes has_country_flag = qa_live } }
+ immediate = {
+  owner = { export_resource_stockpile_to_variable = { resource = minerals variable = qa_m } set_timed_country_flag = { flag = qa_near days = 3 } }
+  log = "SHLAB B2 [Owner.qa_id] building_queued [Owner.qa_before] [Owner.qa_m]"
+  if = { limit = { last_building_changed = building_foundry_1 } log = "SHLAB B2 [Owner.qa_id] type foundry_1" }
+  else_if = { limit = { last_building_changed = building_factory_1 } log = "SHLAB B2 [Owner.qa_id] type factory_1" }
+  else_if = { limit = { last_building_changed = building_refinery } log = "SHLAB B2 [Owner.qa_id] type refinery" }
+  else_if = { limit = { last_building_changed = building_chemical_plant } log = "SHLAB B2 [Owner.qa_id] type chemical_plant" }
+  else_if = { limit = { last_building_changed = building_crystal_plant } log = "SHLAB B2 [Owner.qa_id] type crystal_plant" }
+  else_if = { limit = { last_building_changed = building_luxury_residence } log = "SHLAB B2 [Owner.qa_id] type luxury_residence" }
+  else_if = { limit = { last_building_changed = building_drone_storage } log = "SHLAB B2 [Owner.qa_id] type drone_storage" }
+  else_if = { limit = { last_building_changed = building_hive_warren } log = "SHLAB B2 [Owner.qa_id] type hive_warren" }
+  else_if = { limit = { last_building_changed = building_holo_theatres } log = "SHLAB B2 [Owner.qa_id] type holo_theatres" }
+  else_if = { limit = { last_building_changed = building_medical_1 } log = "SHLAB B2 [Owner.qa_id] type medical_1" }
+  else_if = { limit = { last_building_changed = building_hydroponics_farm } log = "SHLAB B2 [Owner.qa_id] type hydroponics_farm" }
+  else_if = { limit = { last_building_changed = building_food_processing_facility } log = "SHLAB B2 [Owner.qa_id] type food_processing_facility" }
+  else_if = { limit = { last_building_changed = building_mineral_purification_plant } log = "SHLAB B2 [Owner.qa_id] type mineral_purification_plant" }
+  else_if = { limit = { last_building_changed = building_energy_grid } log = "SHLAB B2 [Owner.qa_id] type energy_grid" }
+  else_if = { limit = { last_building_changed = building_robot_assembly_plant } log = "SHLAB B2 [Owner.qa_id] type robot_assembly_plant" }
+  else_if = { limit = { last_building_changed = building_machine_assembly_plant } log = "SHLAB B2 [Owner.qa_id] type machine_assembly_plant" }
+  else_if = { limit = { last_building_changed = building_clone_vats } log = "SHLAB B2 [Owner.qa_id] type clone_vats" }
+  else_if = { limit = { last_building_changed = building_precinct_house } log = "SHLAB B2 [Owner.qa_id] type precinct_house" }
+  else_if = { limit = { last_building_changed = building_commercial_zone } log = "SHLAB B2 [Owner.qa_id] type commercial_zone" }
+  else_if = { limit = { last_building_changed = building_research_lab_1 } log = "SHLAB B2 [Owner.qa_id] type research_lab_1" }
+  else_if = { limit = { last_building_changed = building_capital } log = "SHLAB B2 [Owner.qa_id] type capital" }
+  else_if = { limit = { last_building_changed = building_bureaucratic_1 } log = "SHLAB B2 [Owner.qa_id] type bureaucratic_1" }
+  else_if = { limit = { last_building_changed = building_temple } log = "SHLAB B2 [Owner.qa_id] type temple" }
+  else = { log = "SHLAB B2 [Owner.qa_id] type unknown" }
+  
+  if = { limit = { owner = { has_country_flag = sh_home sh_local_work = yes } } log = "SHLAB B2 [Owner.qa_id] eligible" }
+  if = { limit = { owner = { sh_order_candidate = yes } } log = "SHLAB B2 [Owner.qa_id] candidate" }
+  if = { limit = { owner = { has_country_flag = sh_home } } log = "SHLAB B2 [Owner.qa_id] home now" }
+  if = { limit = { has_carrier_flag = sh_booking@owner } log = "SHLAB B2 [Owner.qa_id] own receipt" }
+  if = { limit = { has_carrier_flag = qa_mark@owner } log = "SHLAB B2 [Owner.qa_id] same_site" }
+  set_timed_carrier_flag = { flag = qa_mark@owner days = 750 }
+ }
+}
+carrier_event = {
+ id = shlab.14 is_triggered_only = yes hide_window = yes
+ trigger = { exists = owner owner = { sh_active = yes has_country_flag = qa_live } }
+ immediate = {
+  owner = { export_resource_stockpile_to_variable = { resource = minerals variable = qa_m } set_timed_country_flag = { flag = qa_near days = 3 } }
+  log = "SHLAB B2 [Owner.qa_id] building_unqueued [Owner.qa_before] [Owner.qa_m]"
+  if = { limit = { last_building_changed = building_foundry_1 } log = "SHLAB B2 [Owner.qa_id] type foundry_1" }
+  else_if = { limit = { last_building_changed = building_factory_1 } log = "SHLAB B2 [Owner.qa_id] type factory_1" }
+  else_if = { limit = { last_building_changed = building_refinery } log = "SHLAB B2 [Owner.qa_id] type refinery" }
+  else_if = { limit = { last_building_changed = building_chemical_plant } log = "SHLAB B2 [Owner.qa_id] type chemical_plant" }
+  else_if = { limit = { last_building_changed = building_crystal_plant } log = "SHLAB B2 [Owner.qa_id] type crystal_plant" }
+  else_if = { limit = { last_building_changed = building_luxury_residence } log = "SHLAB B2 [Owner.qa_id] type luxury_residence" }
+  else_if = { limit = { last_building_changed = building_drone_storage } log = "SHLAB B2 [Owner.qa_id] type drone_storage" }
+  else_if = { limit = { last_building_changed = building_hive_warren } log = "SHLAB B2 [Owner.qa_id] type hive_warren" }
+  else_if = { limit = { last_building_changed = building_holo_theatres } log = "SHLAB B2 [Owner.qa_id] type holo_theatres" }
+  else_if = { limit = { last_building_changed = building_medical_1 } log = "SHLAB B2 [Owner.qa_id] type medical_1" }
+  else_if = { limit = { last_building_changed = building_hydroponics_farm } log = "SHLAB B2 [Owner.qa_id] type hydroponics_farm" }
+  else_if = { limit = { last_building_changed = building_food_processing_facility } log = "SHLAB B2 [Owner.qa_id] type food_processing_facility" }
+  else_if = { limit = { last_building_changed = building_mineral_purification_plant } log = "SHLAB B2 [Owner.qa_id] type mineral_purification_plant" }
+  else_if = { limit = { last_building_changed = building_energy_grid } log = "SHLAB B2 [Owner.qa_id] type energy_grid" }
+  else_if = { limit = { last_building_changed = building_robot_assembly_plant } log = "SHLAB B2 [Owner.qa_id] type robot_assembly_plant" }
+  else_if = { limit = { last_building_changed = building_machine_assembly_plant } log = "SHLAB B2 [Owner.qa_id] type machine_assembly_plant" }
+  else_if = { limit = { last_building_changed = building_clone_vats } log = "SHLAB B2 [Owner.qa_id] type clone_vats" }
+  else_if = { limit = { last_building_changed = building_precinct_house } log = "SHLAB B2 [Owner.qa_id] type precinct_house" }
+  else_if = { limit = { last_building_changed = building_commercial_zone } log = "SHLAB B2 [Owner.qa_id] type commercial_zone" }
+  else_if = { limit = { last_building_changed = building_research_lab_1 } log = "SHLAB B2 [Owner.qa_id] type research_lab_1" }
+  else_if = { limit = { last_building_changed = building_capital } log = "SHLAB B2 [Owner.qa_id] type capital" }
+  else_if = { limit = { last_building_changed = building_bureaucratic_1 } log = "SHLAB B2 [Owner.qa_id] type bureaucratic_1" }
+  else_if = { limit = { last_building_changed = building_temple } log = "SHLAB B2 [Owner.qa_id] type temple" }
+  else = { log = "SHLAB B2 [Owner.qa_id] type unknown" }
+  
+  if = { limit = { owner = { has_country_flag = sh_home sh_local_work = yes } } log = "SHLAB B2 [Owner.qa_id] eligible" }
+  if = { limit = { owner = { sh_order_candidate = yes } } log = "SHLAB B2 [Owner.qa_id] candidate" }
+  if = { limit = { owner = { has_country_flag = sh_home } } log = "SHLAB B2 [Owner.qa_id] home now" }
+  if = { limit = { has_carrier_flag = sh_booking@owner } log = "SHLAB B2 [Owner.qa_id] own receipt" }
+  if = { limit = { has_carrier_flag = qa_mark@owner } log = "SHLAB B2 [Owner.qa_id] same_site" }
+  remove_carrier_flag = qa_mark@owner
+ }
+}
+carrier_event = {
+ id = shlab.15 is_triggered_only = yes hide_window = yes
+ trigger = { exists = owner owner = { sh_active = yes has_country_flag = qa_live } }
+ immediate = {
+  owner = { export_resource_stockpile_to_variable = { resource = minerals variable = qa_m } set_timed_country_flag = { flag = qa_near days = 3 } }
+  log = "SHLAB B2 [Owner.qa_id] building_complete [Owner.qa_before] [Owner.qa_m]"
+  owner = { country_event = { id = shlab.18 days = 109 } }
+  if = { limit = { last_building_changed = building_foundry_1 } log = "SHLAB B2 [Owner.qa_id] type foundry_1" }
+  else_if = { limit = { last_building_changed = building_factory_1 } log = "SHLAB B2 [Owner.qa_id] type factory_1" }
+  else_if = { limit = { last_building_changed = building_refinery } log = "SHLAB B2 [Owner.qa_id] type refinery" }
+  else_if = { limit = { last_building_changed = building_chemical_plant } log = "SHLAB B2 [Owner.qa_id] type chemical_plant" }
+  else_if = { limit = { last_building_changed = building_crystal_plant } log = "SHLAB B2 [Owner.qa_id] type crystal_plant" }
+  else_if = { limit = { last_building_changed = building_luxury_residence } log = "SHLAB B2 [Owner.qa_id] type luxury_residence" }
+  else_if = { limit = { last_building_changed = building_drone_storage } log = "SHLAB B2 [Owner.qa_id] type drone_storage" }
+  else_if = { limit = { last_building_changed = building_hive_warren } log = "SHLAB B2 [Owner.qa_id] type hive_warren" }
+  else_if = { limit = { last_building_changed = building_holo_theatres } log = "SHLAB B2 [Owner.qa_id] type holo_theatres" }
+  else_if = { limit = { last_building_changed = building_medical_1 } log = "SHLAB B2 [Owner.qa_id] type medical_1" }
+  else_if = { limit = { last_building_changed = building_hydroponics_farm } log = "SHLAB B2 [Owner.qa_id] type hydroponics_farm" }
+  else_if = { limit = { last_building_changed = building_food_processing_facility } log = "SHLAB B2 [Owner.qa_id] type food_processing_facility" }
+  else_if = { limit = { last_building_changed = building_mineral_purification_plant } log = "SHLAB B2 [Owner.qa_id] type mineral_purification_plant" }
+  else_if = { limit = { last_building_changed = building_energy_grid } log = "SHLAB B2 [Owner.qa_id] type energy_grid" }
+  else_if = { limit = { last_building_changed = building_robot_assembly_plant } log = "SHLAB B2 [Owner.qa_id] type robot_assembly_plant" }
+  else_if = { limit = { last_building_changed = building_machine_assembly_plant } log = "SHLAB B2 [Owner.qa_id] type machine_assembly_plant" }
+  else_if = { limit = { last_building_changed = building_clone_vats } log = "SHLAB B2 [Owner.qa_id] type clone_vats" }
+  else_if = { limit = { last_building_changed = building_precinct_house } log = "SHLAB B2 [Owner.qa_id] type precinct_house" }
+  else_if = { limit = { last_building_changed = building_commercial_zone } log = "SHLAB B2 [Owner.qa_id] type commercial_zone" }
+  else_if = { limit = { last_building_changed = building_research_lab_1 } log = "SHLAB B2 [Owner.qa_id] type research_lab_1" }
+  else_if = { limit = { last_building_changed = building_capital } log = "SHLAB B2 [Owner.qa_id] type capital" }
+  else_if = { limit = { last_building_changed = building_bureaucratic_1 } log = "SHLAB B2 [Owner.qa_id] type bureaucratic_1" }
+  else_if = { limit = { last_building_changed = building_temple } log = "SHLAB B2 [Owner.qa_id] type temple" }
+  else = { log = "SHLAB B2 [Owner.qa_id] type unknown" }
+  
+  if = { limit = { owner = { has_country_flag = sh_home sh_local_work = yes } } log = "SHLAB B2 [Owner.qa_id] eligible" }
+  if = { limit = { owner = { sh_order_candidate = yes } } log = "SHLAB B2 [Owner.qa_id] candidate" }
+  if = { limit = { owner = { has_country_flag = sh_home } } log = "SHLAB B2 [Owner.qa_id] home now" }
+  if = { limit = { has_carrier_flag = sh_booking@owner } log = "SHLAB B2 [Owner.qa_id] own receipt" }
+  if = { limit = { has_carrier_flag = qa_mark@owner } log = "SHLAB B2 [Owner.qa_id] same_site" }
+  remove_carrier_flag = qa_mark@owner
+ }
+}
+country_event = {
+ id = shlab.18 is_triggered_only = yes hide_window = yes
+ trigger = { sh_active = yes has_country_flag = qa_live }
+ immediate = {
+  log = "SHLAB B2 [Root.qa_id] later"
+  if = { limit = { has_country_flag = sh_home_fit } log = "SHLAB B2 [Root.qa_id] positive" }
+  if = { limit = { has_country_flag = sh_home_poor } log = "SHLAB B2 [Root.qa_id] negative" }
+ }
+}

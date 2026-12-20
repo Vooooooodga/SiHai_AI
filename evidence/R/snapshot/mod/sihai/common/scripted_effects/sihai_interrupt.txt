@@ -1,0 +1,7 @@
+sh_displace = {
+    remove_country_flag = sh_hint
+    sh_forget = yes
+    sh_end_inquiry = yes
+    remove_country_flag = sh_observing
+    remove_country_flag = sh_verify_civilian
+}

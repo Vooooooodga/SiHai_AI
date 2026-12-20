@@ -1,0 +1,108 @@
+sh_forget = {
+    remove_country_flag = sh_due
+    remove_country_flag = sh_caution
+    remove_country_flag = sh_asking
+    remove_country_flag = sh_report
+    remove_country_flag = sh_spare
+    remove_country_flag = sh_tight
+    remove_country_flag = sh_recent
+}
+sh_reopen = {
+    sh_forget = yes
+    remove_country_flag = sh_short
+    remove_country_flag = sh_confirmed_short
+    sh_end_inquiry = yes
+    remove_country_flag = sh_observing
+    remove_country_flag = sh_defend
+    remove_country_flag = sh_reset
+    set_timed_country_flag = { flag = sh_reset days = 95 }
+}
+sh_approach = {
+    random_relation = {
+        limit = { sh_contact = yes }
+        weights = {
+            base = 1
+            modifier = { factor = 2 has_commercial_pact = root }
+            modifier = { factor = 1.5 has_research_agreement = root root = { sh_middle = yes } }
+            modifier = { factor = 1.5 has_defensive_pact = root root = { sh_late = yes } }
+            modifier = { factor = 1.5 root = { opinion = { who = prev value > 50 } } }
+            modifier = { factor = 2 root = { has_country_flag = sh_helped@prev } }
+            modifier = { factor = 1.25 root = { has_stale_intel = { who = prev intel = resource_production } } }
+            modifier = { factor = 1.5 root = { is_neighbor_of = prev } }
+            modifier = { factor = 0.7 root = { has_country_flag = sh_unmet@prev } }
+            modifier = { factor = 0.45 root = { is_difficulty > 1 has_country_flag = sh_missed@prev } }
+            modifier = { factor = 1.15 root = { is_difficulty > 1 has_country_flag = sh_followed@prev } }
+            modifier = { factor = 1.25 root = { has_country_flag = sh_useful@prev } }
+            modifier = { factor = 1.2 root = { is_difficulty > 1 has_country_flag = sh_corrected@prev } }
+            # Relative production capacity is NOT a report of current stock or willingness.
+            modifier = {
+                factor = 1.35
+                root = {
+                    is_difficulty > 1
+                    has_intel = { who = prev intel = intel_economy_relative_power }
+                    relative_power = { who = prev category = economy value < equivalent }
+                }
+            }
+            modifier = {
+                factor = 1.15
+                root = {
+                    is_difficulty > 3
+                    is_materialist = yes
+                    has_research_agreement = prev
+                    has_intel = { who = prev intel = intel_tech_relative_power }
+                    relative_power = { who = prev category = technology value < equivalent }
+                }
+            }
+        }
+        root = {
+            set_timed_country_flag = { flag = sh_out days = 360 }
+            set_timed_country_flag = { flag = sh_pace days = 90 }
+            set_timed_country_flag = { flag = sh_asking days = 45 }
+            set_timed_country_flag = { flag = sh_wait@prev days = 45 }
+        }
+        log = "SIHAI ASK \\[Root.GetName] -> \\[This.GetName]"
+        if = {
+            limit = { sh_free = yes is_at_war = no sh_special_danger = no }
+            set_timed_country_flag = { flag = sh_pace days = 90 }
+            country_event = { id = sihaiwater.4 days = 30 scopes = { from = root } }
+        }
+        else = { log = "SIHAI SILENT \\[This.GetName]" }
+    }
+}
+# Two legal messages. Never inspect the sender's assets here. ROOT sender, FROM consumer.
+sh_accept = {
+    from = {
+        remove_country_flag = sh_asking
+        remove_country_flag = sh_wait@root
+        set_timed_country_flag = { flag = sh_report days = 180 }
+        set_timed_country_flag = { flag = sh_source@root days = 180 }
+        set_timed_country_flag = { flag = $KIND$ days = 180 }
+        if = {
+            limit = { has_country_flag = sh_spare }
+            set_timed_country_flag = { flag = sh_due days = 110 }
+            if = {
+                limit = { sh_double_check = yes }
+                set_timed_country_flag = { flag = sh_caution days = 110 }
+                log = "SIHAI RESERVE"
+            }
+            sh_consider = yes
+        }
+        set_timed_country_flag = { flag = sh_recent days = 80 }
+        country_event = { id = sihaiwater.5 days = 90 scopes = { from = root } }
+    }
+    if = { limit = { from = { has_country_flag = sh_spare } } log = "SIHAI SPARE" }
+    else = { log = "SIHAI TIGHT" }
+}
+
+# Called only by a valid answer or an update from the same speaker.
+sh_consider = {
+    if = {
+        limit = { sh_cooperate = yes }
+        set_policy = { policy = diplomatic_stance option = diplo_stance_cooperative cooldown = yes }
+        if = {
+            limit = { has_policy_flag = diplo_stance_cooperative }
+            set_timed_country_flag = { flag = sh_commit days = 3600 }
+            log = "SIHAI COOPERATIVE \\[This.GetName]"
+        }
+    }
+}

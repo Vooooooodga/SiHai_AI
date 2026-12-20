@@ -1,0 +1,34 @@
+# One conditional request for a share of our own influence. Native AI
+# ultimately chooses the expenditure. Never fund an unstaffed proposal.
+sh_inquiry_envelope = {
+    sh_active = yes
+    has_country_flag = sh_watch
+    has_country_flag = sh_field
+    has_country_flag = sh_horizon
+    sh_watch_budget = yes
+    has_resource = { type = influence amount > 250 }
+    has_monthly_income = { resource = influence value > 0 }
+    NOR = {
+        sh_joint_alert = yes
+        has_country_flag = sh_hit_unknown
+        has_country_flag = sh_observing
+        has_country_flag = sh_gathering
+        has_country_flag = sh_defend
+    }
+    # Only bridge the gap between action eligibility and the native budget.
+    # Do not pool with another staffed network, even for a different target.
+    NOT = {
+        any_spynetwork = {
+            owner = { is_same_value = root }
+            OR = {
+                is_spynetwork_level >= 20
+                AND = { exists = leader NOT = { sh_network_case = yes } }
+            }
+        }
+    }
+    any_spynetwork = {
+        owner = { is_same_value = root }
+        is_spynetwork_level >= 10
+        sh_ready_operation = yes
+    }
+}

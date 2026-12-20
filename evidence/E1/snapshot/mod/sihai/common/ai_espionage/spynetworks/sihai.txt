@@ -1,0 +1,31 @@
+# Inactive except during an enrolled owner's selected case. Engine chooses strategy and may decline.
+sihai_border_inquiry = {
+    strategy_weight = {
+        base = 0
+        modifier = {
+            NOT = { has_country_flag = qa_shut }
+            sh_watch_budget = yes
+            has_country_flag = sh_watch
+            weight = 12
+        }
+        modifier = { factor = 1 has_country_flag = qa_trace log = "SHLAB E1 [This.qa_id] evaluated strategy" }
+        modifier = { factor = 1 has_country_flag = qa_trace has_country_flag = sh_watch sh_watch_budget = yes log = "SHLAB E1 [This.qa_id] qualifying strategy" }
+    }
+    network_weight = {
+        base = 0
+        modifier = {
+            owner = { NOT = { has_country_flag = qa_shut } }
+            sh_network_case = yes
+            weight = 20
+        }
+        modifier = { factor = 1 owner = { has_country_flag = qa_trace log = "SHLAB E1 [This.qa_id] evaluated network" } }
+        modifier = { factor = 1 sh_network_case = yes owner = { has_country_flag = qa_trace log = "SHLAB E1 [This.qa_id] qualifying network" } }
+    }
+    operation_selector = weighted_random_available
+    operations = {
+        operation_gather_information = {
+            operation_policy = sihai_collect
+            target_value = { min = 1 }
+        }
+    }
+}

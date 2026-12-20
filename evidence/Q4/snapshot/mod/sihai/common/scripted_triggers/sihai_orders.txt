@@ -1,0 +1,64 @@
+# All checks below concern OUR queue and OUR last changed construction.
+sh_kind_district = {
+    OR = {
+        AND = { has_carrier_flag = sh_k_d0@owner last_district_changed = district_city }
+        AND = { has_carrier_flag = sh_k_d1@owner last_district_changed = district_nexus }
+        AND = { has_carrier_flag = sh_k_d2@owner last_district_changed = district_hive }
+        AND = { has_carrier_flag = sh_k_d3@owner last_district_changed = district_generator }
+        AND = { has_carrier_flag = sh_k_d4@owner last_district_changed = district_mining }
+        AND = { has_carrier_flag = sh_k_d5@owner last_district_changed = district_farming }
+        AND = { has_carrier_flag = sh_k_d6@owner last_district_changed = district_geothermal }
+        AND = { has_carrier_flag = sh_k_d7@owner last_district_changed = district_melting }
+        AND = { has_carrier_flag = sh_k_d8@owner last_district_changed = district_polytechnic }
+        AND = { has_carrier_flag = sh_k_d9@owner last_district_changed = district_hab_housing }
+        AND = { has_carrier_flag = sh_k_d10@owner last_district_changed = district_hab_energy }
+        AND = { has_carrier_flag = sh_k_d11@owner last_district_changed = district_hab_mining }
+        AND = { has_carrier_flag = sh_k_d12@owner last_district_changed = district_hab_science }
+    }
+}
+sh_kind_building = {
+    OR = {
+        AND = { has_carrier_flag = sh_k_b0@owner last_building_changed = building_foundry_1 }
+        AND = { has_carrier_flag = sh_k_b1@owner last_building_changed = building_factory_1 }
+        AND = { has_carrier_flag = sh_k_b2@owner last_building_changed = building_refinery }
+        AND = { has_carrier_flag = sh_k_b3@owner last_building_changed = building_chemical_plant }
+        AND = { has_carrier_flag = sh_k_b4@owner last_building_changed = building_crystal_plant }
+        AND = { has_carrier_flag = sh_k_b5@owner last_building_changed = building_luxury_residence }
+        AND = { has_carrier_flag = sh_k_b6@owner last_building_changed = building_drone_storage }
+        AND = { has_carrier_flag = sh_k_b7@owner last_building_changed = building_hive_warren }
+        AND = { has_carrier_flag = sh_k_b8@owner last_building_changed = building_holo_theatres }
+        AND = { has_carrier_flag = sh_k_b9@owner last_building_changed = building_medical_1 }
+        AND = { has_carrier_flag = sh_k_b10@owner last_building_changed = building_hydroponics_farm }
+        AND = { has_carrier_flag = sh_k_b11@owner last_building_changed = building_food_processing_facility }
+        AND = { has_carrier_flag = sh_k_b12@owner last_building_changed = building_mineral_purification_plant }
+        AND = { has_carrier_flag = sh_k_b13@owner last_building_changed = building_energy_grid }
+        AND = { has_carrier_flag = sh_k_b14@owner last_building_changed = building_robot_assembly_plant }
+        AND = { has_carrier_flag = sh_k_b15@owner last_building_changed = building_machine_assembly_plant }
+        AND = { has_carrier_flag = sh_k_b16@owner last_building_changed = building_clone_vats }
+        AND = { has_carrier_flag = sh_k_b17@owner last_building_changed = building_precinct_house }
+        AND = { has_carrier_flag = sh_k_b18@owner last_building_changed = building_commercial_zone }
+        AND = { has_carrier_flag = sh_k_b19@owner last_building_changed = building_research_lab_1 }
+        AND = { has_carrier_flag = sh_k_b20@owner last_building_changed = building_capital }
+        AND = { has_carrier_flag = sh_k_b21@owner last_building_changed = building_bureaucratic_1 }
+        AND = { has_carrier_flag = sh_k_b22@owner last_building_changed = building_temple }
+    }
+}
+sh_order_candidate = {
+    sh_project_open = yes
+    OR = {
+        AND = { has_country_flag = sh_home has_country_flag = sh_local_window }
+        sh_local_work = yes
+    }
+}
+sh_committed_build = {
+    is_difficulty > 2
+    has_country_flag = sh_invested
+    has_country_flag = sh_build_valid
+}
+sh_runway_short = {
+    sh_committed_build = yes
+    OR = {
+        AND = { has_resource = { type = minerals amount < 300 } has_monthly_income = { resource = minerals value < 1 } }
+        AND = { has_resource = { type = energy amount < 200 } has_monthly_income = { resource = energy value < 1 } }
+    }
+}

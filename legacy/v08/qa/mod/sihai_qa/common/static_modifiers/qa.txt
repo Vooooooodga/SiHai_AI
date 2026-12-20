@@ -1,0 +1,4 @@
+shlab_shortage = { country_base_minerals_produces_add = -110 planet_jobs_minerals_produces_mult = -0.95 country_base_trade_produces_add = 360 country_base_energy_produces_add = 100 }
+shlab_civil = { country_base_consumer_goods_produces_add = -95 planet_jobs_consumer_goods_produces_mult = -0.9 }
+shlab_heavy = { ship_weapon_damage = 30 ship_hull_mult = 10 }
+shlab_margin = { country_base_minerals_produces_add = 240 }

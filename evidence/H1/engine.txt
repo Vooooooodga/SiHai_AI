@@ -1,0 +1,10 @@
+[05:13:30][eventmanager.cpp:303]: >=== NAMESPACE > 'shlab' is set to #10200000
+[05:13:31][eventmanager.cpp:303]: >=== NAMESPACE > 'sihaiwater' is set to #10400000
+Workshop missing-file messages (IDs omitted) = 26
+Other nonempty lines = 6
+[05:13:30][trigger.cpp:635]: Wrong scope for trigger 'any_fleet_in_orbit' at  file: events/shelter.txt line: 185
+Current Scope: colony
+Supported Scopes: megastructure planet ship starbase
+[05:13:30][trigger.cpp:635]: Wrong scope for trigger 'any_fleet_in_orbit' at  file: events/shelter.txt line: 186
+Current Scope: colony
+Supported Scopes: megastructure planet ship starbase

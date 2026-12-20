@@ -1,0 +1,112 @@
+[07:42:05][eventmanager.cpp:303]: >=== NAMESPACE > 'shlab' is set to #1100000
+[07:42:05][eventmanager.cpp:303]: >=== NAMESPACE > 'sihaiwater' is set to #10400000
+Workshop missing-file messages (IDs omitted) = 26
+Other nonempty lines = 108
+[07:42:53][government_restrictions_solver.cpp:1448]: create_country/create_rebels at  file: events/assign.txt line: 278: Failed to randomize ethics
+=== Debug Data ===
+Country Type: awakened_marauders
+Origin: origin_default
+Authority: auth_imperial
+Civics: civic_police_state civic_feudal_realm
+Species Class: ART
+[07:42:53][government_restrictions_solver.cpp:1448]: create_country/create_rebels at  file: events/assign.txt line: 278: Failed to randomize ethics
+=== Debug Data ===
+Country Type: awakened_marauders
+Origin: origin_default
+Authority: auth_dictatorial
+Civics: civic_environmental_architects civic_corvee_system
+Species Class: ART
+[07:42:53][government_restrictions_solver.cpp:1448]: create_country/create_rebels at  file: events/assign.txt line: 278: Failed to randomize ethics
+=== Debug Data ===
+Country Type: awakened_marauders
+Origin: origin_default
+Authority: auth_oligarchic
+Civics: civic_diplomatic_corps civic_selective_kinship
+Species Class: ART
+[07:42:53][government_restrictions_solver.cpp:1448]: create_country/create_rebels at  file: events/assign.txt line: 278: Failed to randomize ethics
+=== Debug Data ===
+Country Type: awakened_marauders
+Origin: origin_default
+Authority: auth_democratic
+Civics: civic_shadow_council civic_catalytic_processing
+Species Class: ART
+[07:42:53][government_restrictions_solver.cpp:1448]: create_country/create_rebels at  file: events/assign.txt line: 278: Failed to randomize ethics
+=== Debug Data ===
+Country Type: awakened_marauders
+Origin: origin_default
+Authority: auth_hive_mind
+Civics: civic_memory_vault_hive civic_twisted_experimenters_hive_mind
+Species Class: ART
+[07:42:53][government_restrictions_solver.cpp:1448]: create_country/create_rebels at  file: events/assign.txt line: 278: Failed to randomize ethics
+=== Debug Data ===
+Country Type: awakened_marauders
+Origin: origin_default
+Authority: auth_corporate
+Civics: civic_free_traders civic_ruthless_competition
+Species Class: ART
+[07:42:53][effect_impl.cpp:8048]: create_country/create_rebels: Failed to find ethics/government configuration with given constraints at  file: events/assign.txt line: 278
+[07:42:53][government_restrictions_solver.cpp:1448]: create_country/create_rebels at  file: events/assign.txt line: 278: Failed to randomize ethics
+=== Debug Data ===
+Country Type: awakened_marauders
+Origin: origin_default
+Authority: auth_corporate
+Civics: civic_franchising civic_corporate_galactic_curators
+Species Class: ART
+Species Traits: trait_organic trait_pc_tundra_preference trait_thrifty trait_humanoid_psychological_infertility trait_quick_learners trait_resilient
+Ship Categories: default_ship space_amoeba tiyanki voidworm cutholoid crystalline_entity
+[07:42:53][government_restrictions_solver.cpp:1448]: create_country/create_rebels at  file: events/assign.txt line: 278: Failed to randomize ethics
+=== Debug Data ===
+Country Type: awakened_marauders
+Origin: origin_default
+Authority: auth_hive_mind
+Civics: civic_hive_pooled_knowledge civic_environmentalist
+Species Class: ART
+Species Traits: trait_organic trait_pc_tundra_preference trait_thrifty trait_humanoid_psychological_infertility trait_quick_learners trait_resilient
+Ship Categories: default_ship space_amoeba tiyanki voidworm cutholoid crystalline_entity
+[07:42:53][government_restrictions_solver.cpp:1448]: create_country/create_rebels at  file: events/assign.txt line: 278: Failed to randomize ethics
+=== Debug Data ===
+Country Type: awakened_marauders
+Origin: origin_default
+Authority: auth_dictatorial
+Civics: civic_toxic_baths civic_environmentalist
+Species Class: ART
+Species Traits: trait_organic trait_pc_tundra_preference trait_thrifty trait_humanoid_psychological_infertility trait_quick_learners trait_resilient
+Ship Categories: default_ship space_amoeba tiyanki voidworm cutholoid crystalline_entity
+[07:42:53][government_restrictions_solver.cpp:1448]: create_country/create_rebels at  file: events/assign.txt line: 278: Failed to randomize ethics
+=== Debug Data ===
+Country Type: awakened_marauders
+Origin: origin_default
+Authority: auth_oligarchic
+Civics: civic_environmental_architects civic_toxic_baths
+Species Class: ART
+Species Traits: trait_organic trait_pc_tundra_preference trait_thrifty trait_humanoid_psychological_infertility trait_quick_learners trait_resilient
+Ship Categories: default_ship space_amoeba tiyanki voidworm cutholoid crystalline_entity
+[07:42:53][government_restrictions_solver.cpp:1448]: create_country/create_rebels at  file: events/assign.txt line: 278: Failed to randomize ethics
+=== Debug Data ===
+Country Type: awakened_marauders
+Origin: origin_default
+Authority: auth_imperial
+Civics: civic_beastmasters civic_entropy_drinkers
+Species Class: ART
+Species Traits: trait_organic trait_pc_tundra_preference trait_thrifty trait_humanoid_psychological_infertility trait_quick_learners trait_resilient
+Ship Categories: default_ship space_amoeba tiyanki voidworm cutholoid crystalline_entity
+[07:42:53][government_restrictions_solver.cpp:1448]: create_country/create_rebels at  file: events/assign.txt line: 278: Failed to randomize ethics
+=== Debug Data ===
+Country Type: awakened_marauders
+Origin: origin_default
+Authority: auth_democratic
+Civics: civic_functional_architecture civic_astrometeorology
+Species Class: ART
+Species Traits: trait_organic trait_pc_tundra_preference trait_thrifty trait_humanoid_psychological_infertility trait_quick_learners trait_resilient
+Ship Categories: default_ship space_amoeba tiyanki voidworm cutholoid crystalline_entity
+[07:43:01][game_text.cpp:1568]: Unknown promotion `raider_khanate` in text: raider_khanate.GetSpeciesNamePlural]!大大小小的部落第一次停下狂热内战，空前团结在一位H万汗之汗!下。这位统帅以超世之才与坚忍不拔之志，在战士阶级中崭露头角，并最终完成难以置信的统一大业。尽管这些部落不过是由一群狡诈、迷信又好战的物种组成，这位新近加冕的伟大可汗还是赢得了所有[raider_khanate.GetSpeciesName]部落的忠诚与爱戴。
+既然他们已经熄灭内斗的烽火，那[raider_khanate.GetSpeciesNamePlural]便会将目光转向这片星河的其他地方。所有舰队聚集起来，载运着无数狂热战士。尽管他们数个月之前还是刀兵相见的敌人，但现在，他们是渴望一同对外战争扩张的同志了。
+[07:43:01][game_text.cpp:1315]: Unknown property `GetSpeciesNamePlural` in text: GetSpeciesNamePlural]!大大小小的部落第一次停下狂热内战，空前团结在一位H万汗之汗!下。这位统帅以超世之才与坚忍不拔之志，在战士阶级中崭露头角，并最终完成难以置信的统一大业。尽管这些部落不过是由一群狡诈、迷信又好战的物种组成，这位新近加冕的伟大可汗还是赢得了所有[raider_khanate.GetSpeciesName]部落的忠诚与爱戴。
+既然他们已经熄灭内斗的烽火，那[raider_khanate.GetSpeciesNamePlural]便会将目光转向这片星河的其他地方。所有舰队聚集起来，载运着无数狂热战士。尽管他们数个月之前还是刀兵相见的敌人，但现在，他们是渴望一同对外战争扩张的同志了。
+[07:43:01][game_text.cpp:1568]: Unknown promotion `raider_khanate` in text: raider_khanate.GetSpeciesName]部落的忠诚与爱戴。
+既然他们已经熄灭内斗的烽火，那[raider_khanate.GetSpeciesNamePlural]便会将目光转向这片星河的其他地方。所有舰队聚集起来，载运着无数狂热战士。尽管他们数个月之前还是刀兵相见的敌人，但现在，他们是渴望一同对外战争扩张的同志了。
+[07:43:01][game_text.cpp:1315]: Unknown property `GetSpeciesName` in text: GetSpeciesName]部落的忠诚与爱戴。
+既然他们已经熄灭内斗的烽火，那[raider_khanate.GetSpeciesNamePlural]便会将目光转向这片星河的其他地方。所有舰队聚集起来，载运着无数狂热战士。尽管他们数个月之前还是刀兵相见的敌人，但现在，他们是渴望一同对外战争扩张的同志了。
+[07:43:01][game_text.cpp:1568]: Unknown promotion `raider_khanate` in text: raider_khanate.GetSpeciesNamePlural]便会将目光转向这片星河的其他地方。所有舰队聚集起来，载运着无数狂热战士。尽管他们数个月之前还是刀兵相见的敌人，但现在，他们是渴望一同对外战争扩张的同志了。
+[07:43:01][game_text.cpp:1315]: Unknown property `GetSpeciesNamePlural` in text: GetSpeciesNamePlural]便会将目光转向这片星河的其他地方。所有舰队聚集起来，载运着无数狂热战士。尽管他们数个月之前还是刀兵相见的敌人，但现在，他们是渴望一同对外战争扩张的同志了。
+[07:43:01][event.cpp:1616]: Failed to deduce location for event marauder.501 from 'event_target:marauder_rally_point'

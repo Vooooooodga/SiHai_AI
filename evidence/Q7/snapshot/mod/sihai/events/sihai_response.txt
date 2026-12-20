@@ -1,0 +1,174 @@
+namespace = sihaiwater
+# A local sighting can precede or follow an attack. Only screen, never
+# label it a loss, trigger a warning, or end a diplomatic commitment.
+country_event = {
+    id = sihaiwater.34
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_intrusion = yes }
+    immediate = {
+        set_timed_country_flag = { flag = sh_scan_lock days = 60 }
+        set_timed_country_flag = { flag = sh_screen days = 32 }
+        set_timed_country_flag = { flag = sh_scan@from.owner days = 35 }
+        log = "SIHAI WATCH VISIBLE"
+        country_event = { id = sihaiwater.35 days = 24 scopes = { from = from.owner } }
+    }
+}
+country_event = {
+    id = sihaiwater.35
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        sh_active = yes
+        has_country_flag = sh_screen
+        exists = from
+        has_country_flag = sh_scan@from
+    }
+    immediate = {
+        remove_country_flag = sh_screen
+        if = {
+            limit = {
+                has_communications = from
+                from = {
+                    is_hostile = root
+                    OR = { is_crisis_faction = yes sh_raider = yes }
+                    any_controlled_fleet = { sh_local_contact = yes is_owned_by = prev }
+                }
+            }
+            set_timed_country_flag = { flag = sh_screen days = 35 }
+            log = "SIHAI WATCH CONFIRMED"
+        }
+        else = { log = "SIHAI WATCH LAPSED" }
+    }
+}
+# Independent of the broad loss lock. A civilian fleet or a station can
+# disappear before the military fleet. Do not infer the foe retroactively.
+country_event = {
+    id = sihaiwater.36
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        sh_active = yes
+        is_difficulty > 2
+        NOR = { has_country_flag = sh_assess_lock has_country_flag = sh_reset }
+        exists = from
+        NOT = { is_same_value = from }
+        has_communications = from
+        exists = fromfrom
+        fromfrom = { is_ship_class = shipclass_military }
+        from = { is_crisis_faction = yes }
+    }
+    immediate = {
+        set_timed_country_flag = { flag = sh_assess_lock days = 360 }
+        set_timed_country_flag = { flag = sh_assess@from days = 125 }
+        set_timed_country_flag = { flag = sh_assess days = 125 }
+        country_event = { id = sihaiwater.37 days = 45 scopes = { from = from } }
+        log = "SIHAI FLEET REVIEW"
+    }
+}
+country_event = {
+    id = sihaiwater.37
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_active = yes has_country_flag = sh_assess }
+    immediate = {
+        remove_country_flag = sh_assess
+        if = {
+            limit = { sh_war_test = yes }
+            set_timed_country_flag = { flag = sh_repeat days = 75 }
+            country_event = { id = sihaiwater.38 days = 60 scopes = { from = from } }
+            log = "SIHAI INDUSTRY CONSIDER"
+        }
+        else = { log = "SIHAI INDUSTRY HOLD" }
+    }
+}
+country_event = {
+    id = sihaiwater.38
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_active = yes has_country_flag = sh_repeat }
+    immediate = {
+        remove_country_flag = sh_repeat
+        if = {
+            limit = { sh_free = yes sh_war_test = yes }
+            sh_shift_industry = yes
+        }
+        else = { log = "SIHAI INDUSTRY RELEASE" }
+    }
+}
+
+# Only observe our own mobilisation. Never assign blame for the economic change.
+# Early settlement costs can have other causes. Two observations are required
+# on both sides, with different thresholds and a finite memory when uncertain.
+country_event = {
+    id = sihaiwater.70
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        has_country_flag = sh_conversion
+        sh_active = yes
+    }
+    immediate = {
+        if = {
+            limit = { NOT = { has_policy_flag = economic_policy_military } }
+            sh_end_conversion = yes
+            log = "SIHAI RETURN OBSERVED"
+        }
+        else_if = {
+            limit = { is_difficulty > 3 is_gestalt = no NOT = { has_country_flag = sh_reset } }
+            if = {
+                limit = {
+                    has_resource = { type = consumer_goods amount < 600 }
+                    has_monthly_income = { resource = consumer_goods value < 0 }
+                }
+                remove_country_flag = sh_cg_up
+                if = {
+                    limit = { NOT = { has_country_flag = sh_cg_cost } }
+                    if = {
+                        limit = { has_country_flag = sh_cg_down }
+                        set_timed_country_flag = { flag = sh_cg_cost days = 720 }
+                        remove_country_flag = sh_cg_down
+                        log = "SIHAI CIVIL STRAIN"
+                    }
+                    else = { set_timed_country_flag = { flag = sh_cg_down days = 45 } }
+                }
+            }
+            else_if = {
+                limit = {
+                    has_country_flag = sh_cg_cost
+                    has_resource = { type = consumer_goods amount > 900 }
+                    has_monthly_income = { resource = consumer_goods value > 5 }
+                }
+                remove_country_flag = sh_cg_down
+                if = {
+                    limit = { has_country_flag = sh_cg_up }
+                    remove_country_flag = sh_cg_up
+                    remove_country_flag = sh_cg_cost
+                    log = "SIHAI CIVIL RECOVERY"
+                }
+                else = { set_timed_country_flag = { flag = sh_cg_up days = 45 } }
+            }
+            else = {
+                remove_country_flag = sh_cg_down
+                remove_country_flag = sh_cg_up
+            }
+        }
+    }
+}
+# Native economic policy change. A non-military readout ends our assessment.
+# Leave all cooldowns untouched, including when another system acted first.
+country_event = {
+    id = sihaiwater.71
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        has_country_flag = sh_conversion
+        sh_active = yes
+        last_changed_policy = economic_policy
+        NOR = { has_policy_flag = economic_policy_military has_country_flag = sh_return_order }
+    }
+    immediate = {
+        sh_end_conversion = yes
+        log = "SIHAI RETURN EXTERNAL"
+    }
+}

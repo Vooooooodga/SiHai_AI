@@ -1,0 +1,36 @@
+sh_end_quote = {
+    remove_country_flag = sh_quote_case
+    remove_country_flag = sh_quote_wait
+}
+sh_review_quote = {
+    if = {
+        limit = { has_country_flag = sh_quote_case }
+        if = {
+            limit = { sh_active = no }
+            sh_end_quote = yes
+        }
+        else_if = {
+            limit = { sh_deficit = no }
+            sh_end_quote = yes
+            log = "SIHAI MARKET NEED CLOSED"
+        }
+        else_if = {
+            limit = { OR = { NOT = { has_country_flag = sh_quote_wait } sh_spot_terms = no } }
+            sh_end_quote = yes
+            log = "SIHAI MARKET RECONSIDER"
+        }
+    }
+}
+sh_consider_supply = {
+    if = {
+        limit = { sh_spot_first = yes }
+        set_timed_country_flag = { flag = sh_quote_wait days = 55 }
+        set_timed_country_flag = { flag = sh_quote_case days = 100 }
+        set_timed_country_flag = { flag = sh_quote_lock days = 360 }
+        log = "SIHAI MARKET TRY"
+    }
+    else = {
+        set_timed_country_flag = { flag = sh_probe days = 120 }
+        sh_approach = yes
+    }
+}

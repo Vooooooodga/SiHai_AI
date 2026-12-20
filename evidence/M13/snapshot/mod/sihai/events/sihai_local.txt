@@ -1,0 +1,20 @@
+namespace = sihaiwater
+country_event = {
+    id = sihaiwater.50
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = {
+        sh_active = yes
+        exists = from
+        has_country_flag = sh_edge_check@from
+        OR = { has_country_flag = sh_edge_gap has_country_flag = sh_edge_patrol }
+    }
+    immediate = {
+        remove_country_flag = sh_edge_check@from
+        sh_sample_edge = yes
+        if = {
+            limit = { NOR = { has_country_flag = sh_edge_gap has_country_flag = sh_edge_patrol } }
+            log = "SIHAI BORDER NO CURRENT CONTACT"
+        }
+    }
+}

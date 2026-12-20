@@ -1,0 +1,1982 @@
+{
+  "scope": "Observation times and account deltas. Not transaction receipts or a vanilla control.",
+  "runs": [
+    {
+      "n": "B4",
+      "events": [
+        {
+          "date": "2200.3.10",
+          "id": "4",
+          "line": 7,
+          "step": "normal",
+          "items": [
+            "market legal",
+            "ordinary fee"
+          ],
+          "minerals": 700,
+          "net": -35.89661,
+          "trade": 700
+        },
+        {
+          "date": "2200.3.10",
+          "id": "4",
+          "line": 11,
+          "step": "costly",
+          "items": [
+            "market legal",
+            "ordinary fee"
+          ],
+          "minerals": 700,
+          "net": -35.89661,
+          "trade": 700
+        },
+        {
+          "date": "2200.3.10",
+          "id": "4",
+          "line": 15,
+          "step": "selected",
+          "items": [
+            "market legal",
+            "ordinary fee"
+          ],
+          "minerals": 700,
+          "net": -35.89661,
+          "trade": 700
+        },
+        {
+          "date": "2200.3.10",
+          "id": "3",
+          "line": 21,
+          "step": "normal",
+          "items": [
+            "market legal",
+            "ordinary fee",
+            "spot candidate"
+          ],
+          "minerals": 700,
+          "net": -33.43069,
+          "trade": 700
+        },
+        {
+          "date": "2200.3.10",
+          "id": "3",
+          "line": 26,
+          "step": "costly",
+          "items": [
+            "market legal",
+            "ordinary fee",
+            "spot candidate"
+          ],
+          "minerals": 700,
+          "net": -33.43069,
+          "trade": 700
+        },
+        {
+          "date": "2200.3.10",
+          "id": "3",
+          "line": 31,
+          "step": "selected",
+          "items": [
+            "market legal",
+            "ordinary fee",
+            "spot candidate"
+          ],
+          "minerals": 700,
+          "net": -33.43069,
+          "trade": 700
+        },
+        {
+          "date": "2200.3.10",
+          "id": "2",
+          "line": 38,
+          "step": "normal",
+          "items": [
+            "market legal",
+            "ordinary fee",
+            "spot candidate"
+          ],
+          "minerals": 700,
+          "net": -28.51848,
+          "trade": 700
+        },
+        {
+          "date": "2200.3.10",
+          "id": "2",
+          "line": 43,
+          "step": "costly",
+          "items": [
+            "market legal",
+            "ordinary fee",
+            "spot candidate"
+          ],
+          "minerals": 700,
+          "net": -28.51848,
+          "trade": 700
+        },
+        {
+          "date": "2200.3.10",
+          "id": "2",
+          "line": 48,
+          "step": "selected",
+          "items": [
+            "market legal",
+            "ordinary fee",
+            "spot candidate"
+          ],
+          "minerals": 700,
+          "net": -28.51848,
+          "trade": 700
+        },
+        {
+          "date": "2200.3.10",
+          "id": "1",
+          "line": 54,
+          "step": "normal",
+          "items": [
+            "market legal",
+            "ordinary fee",
+            "spot candidate"
+          ],
+          "minerals": 700,
+          "net": -25.084,
+          "trade": 700
+        },
+        {
+          "date": "2200.3.10",
+          "id": "1",
+          "line": 59,
+          "step": "costly",
+          "items": [
+            "market legal",
+            "ordinary fee",
+            "spot candidate"
+          ],
+          "minerals": 700,
+          "net": -25.084,
+          "trade": 700
+        },
+        {
+          "date": "2200.3.10",
+          "id": "1",
+          "line": 64,
+          "step": "selected",
+          "items": [
+            "market legal",
+            "ordinary fee",
+            "spot candidate"
+          ],
+          "minerals": 700,
+          "net": -25.084,
+          "trade": 700
+        },
+        {
+          "date": "2200.3.12",
+          "id": "4",
+          "line": 69,
+          "step": "day 2",
+          "items": [
+            "market legal",
+            "ordinary fee",
+            "asking",
+            "sent"
+          ],
+          "minerals": 700,
+          "net": -35.89661,
+          "trade": 700
+        },
+        {
+          "date": "2200.3.12",
+          "id": "3",
+          "line": 75,
+          "step": "day 2",
+          "items": [
+            "could ask",
+            "market legal",
+            "ordinary fee",
+            "locked",
+            "trade trial",
+            "waiting"
+          ],
+          "minerals": 700,
+          "net": -33.43069,
+          "trade": 700
+        },
+        {
+          "date": "2200.3.12",
+          "id": "2",
+          "line": 83,
+          "step": "day 2",
+          "items": [
+            "could ask",
+            "market legal",
+            "high fee",
+            "locked",
+            "waiting"
+          ],
+          "minerals": 700,
+          "net": -28.51848,
+          "trade": 700
+        },
+        {
+          "date": "2200.3.12",
+          "id": "1",
+          "line": 90,
+          "step": "day 2",
+          "items": [
+            "could ask",
+            "market legal",
+            "ordinary fee",
+            "locked",
+            "trade trial",
+            "waiting"
+          ],
+          "minerals": 700,
+          "net": -25.084,
+          "trade": 700
+        },
+        {
+          "date": "2200.3.25",
+          "id": "4",
+          "line": 98,
+          "step": "day 15",
+          "items": [
+            "market legal",
+            "ordinary fee",
+            "asking",
+            "sent"
+          ],
+          "minerals": 500,
+          "net": -35.89661,
+          "trade": 570
+        },
+        {
+          "date": "2200.3.25",
+          "id": "3",
+          "line": 104,
+          "step": "day 15",
+          "items": [
+            "could ask",
+            "market legal",
+            "ordinary fee",
+            "locked",
+            "trade trial",
+            "waiting"
+          ],
+          "minerals": 400,
+          "net": -33.43069,
+          "trade": 570
+        },
+        {
+          "date": "2200.3.25",
+          "id": "2",
+          "line": 112,
+          "step": "day 15",
+          "items": [
+            "could ask",
+            "market legal",
+            "high fee",
+            "locked",
+            "waiting"
+          ],
+          "minerals": 700,
+          "net": -28.51848,
+          "trade": 700
+        },
+        {
+          "date": "2200.3.25",
+          "id": "1",
+          "line": 119,
+          "step": "day 15",
+          "items": [
+            "could ask",
+            "market legal",
+            "ordinary fee",
+            "locked",
+            "trade trial",
+            "waiting"
+          ],
+          "minerals": 700,
+          "net": -25.084,
+          "trade": 700
+        },
+        {
+          "date": "2200.4.6",
+          "id": "4",
+          "line": 130,
+          "step": "day 26",
+          "items": [
+            "market legal",
+            "ordinary fee",
+            "asking",
+            "sent"
+          ],
+          "minerals": 664.09904,
+          "net": -35.90096,
+          "trade": 430.07164
+        },
+        {
+          "date": "2200.4.6",
+          "id": "3",
+          "line": 136,
+          "step": "day 26",
+          "items": [
+            "could ask",
+            "market legal",
+            "ordinary fee",
+            "locked",
+            "trade trial",
+            "waiting"
+          ],
+          "minerals": 866.61641,
+          "net": -33.38359,
+          "trade": 522.33385
+        },
+        {
+          "date": "2200.4.6",
+          "id": "2",
+          "line": 144,
+          "step": "day 26",
+          "items": [
+            "market legal",
+            "high fee",
+            "locked",
+            "asking",
+            "sent"
+          ],
+          "minerals": 871.481,
+          "net": -28.519,
+          "trade": 434.50816
+        },
+        {
+          "date": "2200.4.6",
+          "id": "1",
+          "line": 151,
+          "step": "day 26",
+          "items": [
+            "market legal",
+            "high fee",
+            "locked",
+            "asking",
+            "sent"
+          ],
+          "minerals": 874.916,
+          "net": -25.084,
+          "trade": 395.10226
+        },
+        {
+          "date": "2200.5.5",
+          "id": "4",
+          "line": 162,
+          "step": "day 55",
+          "items": [
+            "market legal",
+            "ordinary fee",
+            "answered",
+            "sent"
+          ],
+          "minerals": 929.05324,
+          "net": -35.0458,
+          "trade": 8.89266
+        },
+        {
+          "date": "2200.5.5",
+          "id": "3",
+          "line": 168,
+          "step": "day 55",
+          "items": [
+            "market legal",
+            "ordinary fee",
+            "locked",
+            "asking",
+            "sent"
+          ],
+          "minerals": 1033.23513,
+          "net": -33.38128,
+          "trade": 205.04059
+        },
+        {
+          "date": "2200.5.5",
+          "id": "2",
+          "line": 175,
+          "step": "day 55",
+          "items": [
+            "market legal",
+            "high fee",
+            "locked",
+            "sent"
+          ],
+          "minerals": 1042.96173,
+          "net": -28.51927,
+          "trade": 154.1665
+        },
+        {
+          "date": "2200.5.5",
+          "id": "1",
+          "line": 181,
+          "step": "day 55",
+          "items": [
+            "market legal",
+            "high fee",
+            "locked",
+            "asking",
+            "sent"
+          ],
+          "minerals": 949.832,
+          "net": -25.084,
+          "trade": 286.53405
+        },
+        {
+          "date": "2200.5.7",
+          "id": "4",
+          "line": 188,
+          "step": "day 57",
+          "items": [
+            "market legal",
+            "ordinary fee",
+            "answered",
+            "sent"
+          ],
+          "minerals": 929.05324,
+          "net": -35.0458,
+          "trade": 8.89266
+        },
+        {
+          "date": "2200.5.7",
+          "id": "3",
+          "line": 194,
+          "step": "day 57",
+          "items": [
+            "market legal",
+            "ordinary fee",
+            "locked",
+            "asking",
+            "sent"
+          ],
+          "minerals": 1033.23513,
+          "net": -33.38128,
+          "trade": 205.04059
+        },
+        {
+          "date": "2200.5.7",
+          "id": "2",
+          "line": 201,
+          "step": "day 57",
+          "items": [
+            "market legal",
+            "high fee",
+            "locked",
+            "sent"
+          ],
+          "minerals": 1042.96173,
+          "net": -28.51927,
+          "trade": 154.1665
+        },
+        {
+          "date": "2200.5.7",
+          "id": "1",
+          "line": 207,
+          "step": "day 57",
+          "items": [
+            "market legal",
+            "high fee",
+            "locked",
+            "asking",
+            "sent"
+          ],
+          "minerals": 949.832,
+          "net": -25.084,
+          "trade": 286.53405
+        },
+        {
+          "date": "2200.6.8",
+          "id": "4",
+          "line": 214,
+          "step": "day 88",
+          "items": [
+            "market legal",
+            "ordinary fee",
+            "answered",
+            "sent"
+          ],
+          "minerals": 794.00581,
+          "net": -35.04743,
+          "trade": 136.88129
+        },
+        {
+          "date": "2200.6.8",
+          "id": "3",
+          "line": 220,
+          "step": "day 88",
+          "items": [
+            "market legal",
+            "ordinary fee",
+            "locked",
+            "asking",
+            "sent"
+          ],
+          "minerals": 902.86204,
+          "net": -30.37309,
+          "trade": 289.91087
+        },
+        {
+          "date": "2200.6.8",
+          "id": "2",
+          "line": 227,
+          "step": "day 88",
+          "items": [
+            "market legal",
+            "high fee",
+            "locked",
+            "sent"
+          ],
+          "minerals": 917.44193,
+          "net": -25.5198,
+          "trade": 292.51445
+        },
+        {
+          "date": "2200.6.8",
+          "id": "1",
+          "line": 233,
+          "step": "day 88",
+          "items": [
+            "market legal",
+            "ordinary fee",
+            "locked",
+            "sent"
+          ],
+          "minerals": 924.748,
+          "net": -25.084,
+          "trade": 118.94362
+        },
+        {
+          "date": "2200.7.10",
+          "id": "4",
+          "line": 241,
+          "step": "day 120",
+          "items": [
+            "market legal",
+            "ordinary fee",
+            "sent"
+          ],
+          "minerals": 758.95621,
+          "net": -35.0496,
+          "trade": 264.95676
+        },
+        {
+          "date": "2200.7.10",
+          "id": "3",
+          "line": 246,
+          "step": "day 120",
+          "items": [
+            "market legal",
+            "ordinary fee",
+            "locked",
+            "sent"
+          ],
+          "minerals": 672.52863,
+          "net": -30.33341,
+          "trade": 97.39356
+        },
+        {
+          "date": "2200.7.10",
+          "id": "2",
+          "line": 252,
+          "step": "day 120",
+          "items": [
+            "market legal",
+            "ordinary fee",
+            "locked",
+            "sent"
+          ],
+          "minerals": 1091.92161,
+          "net": -25.52032,
+          "trade": 153.8911
+        },
+        {
+          "date": "2200.7.10",
+          "id": "1",
+          "line": 258,
+          "step": "day 120",
+          "items": [
+            "market legal",
+            "ordinary fee",
+            "locked",
+            "sent"
+          ],
+          "minerals": 899.664,
+          "net": -25.084,
+          "trade": 217.94524
+        },
+        {
+          "date": "2200.8.11",
+          "id": "4",
+          "line": 264,
+          "step": "day 151",
+          "items": [
+            "market legal",
+            "ordinary fee",
+            "sent"
+          ],
+          "minerals": 996.86497,
+          "net": 37.90876,
+          "trade": 29.2605
+        },
+        {
+          "date": "2200.8.11",
+          "id": "3",
+          "line": 269,
+          "step": "day 151",
+          "items": [
+            "market legal",
+            "ordinary fee",
+            "locked",
+            "sent"
+          ],
+          "minerals": 689.23727,
+          "net": 16.70864,
+          "trade": 113.34155
+        },
+        {
+          "date": "2200.8.11",
+          "id": "2",
+          "line": 275,
+          "step": "day 151",
+          "items": [
+            "market legal",
+            "ordinary fee",
+            "locked",
+            "sent"
+          ],
+          "minerals": 1114.16076,
+          "net": 22.23915,
+          "trade": 86.73617
+        },
+        {
+          "date": "2200.8.11",
+          "id": "1",
+          "line": 281,
+          "step": "day 151",
+          "items": [
+            "market legal",
+            "ordinary fee",
+            "locked",
+            "sent"
+          ],
+          "minerals": 1020.9,
+          "net": 21.236,
+          "trade": 109.71369
+        }
+      ],
+      "balances": []
+    },
+    {
+      "n": "B5",
+      "events": [
+        {
+          "date": "2200.3.10",
+          "id": "2",
+          "line": 6,
+          "step": "reference",
+          "items": [
+            "market legal",
+            "ordinary fee",
+            "spot candidate"
+          ],
+          "minerals": 700,
+          "net": -26.612,
+          "trade": 700
+        },
+        {
+          "date": "2200.3.10",
+          "id": "3",
+          "line": 11,
+          "step": "reference",
+          "items": [
+            "market legal",
+            "ordinary fee",
+            "spot candidate"
+          ],
+          "minerals": 700,
+          "net": -21.929,
+          "trade": 700
+        },
+        {
+          "date": "2200.3.10",
+          "id": "4",
+          "line": 16,
+          "step": "reference",
+          "items": [
+            "market legal",
+            "ordinary fee",
+            "spot candidate"
+          ],
+          "minerals": 700,
+          "net": -21.3127,
+          "trade": 700
+        },
+        {
+          "date": "2200.3.10",
+          "id": "6",
+          "line": 21,
+          "step": "reference",
+          "items": [
+            "market legal",
+            "ordinary fee",
+            "spot candidate"
+          ],
+          "minerals": 700,
+          "net": -16.92272,
+          "trade": 700
+        },
+        {
+          "date": "2200.3.10",
+          "id": "5",
+          "line": 26,
+          "step": "reference",
+          "items": [
+            "market legal",
+            "ordinary fee",
+            "spot candidate"
+          ],
+          "minerals": 700,
+          "net": -15.464,
+          "trade": 700
+        },
+        {
+          "date": "2200.3.10",
+          "id": "1",
+          "line": 31,
+          "step": "reference",
+          "items": [
+            "market legal",
+            "ordinary fee",
+            "spot candidate"
+          ],
+          "minerals": 700,
+          "net": -32.956,
+          "trade": 700
+        },
+        {
+          "date": "2200.3.12",
+          "id": "2",
+          "line": 36,
+          "step": "repriced",
+          "items": [
+            "market legal",
+            "high fee"
+          ],
+          "minerals": 700,
+          "net": -26.612,
+          "trade": 700
+        },
+        {
+          "date": "2200.3.12",
+          "id": "3",
+          "line": 40,
+          "step": "repriced",
+          "items": [
+            "market legal",
+            "high fee"
+          ],
+          "minerals": 700,
+          "net": -21.929,
+          "trade": 700
+        },
+        {
+          "date": "2200.3.12",
+          "id": "4",
+          "line": 44,
+          "step": "repriced",
+          "items": [
+            "market legal",
+            "high fee"
+          ],
+          "minerals": 700,
+          "net": -21.3127,
+          "trade": 700
+        },
+        {
+          "date": "2200.3.12",
+          "id": "6",
+          "line": 48,
+          "step": "repriced",
+          "items": [
+            "market legal",
+            "high fee"
+          ],
+          "minerals": 700,
+          "net": -16.92272,
+          "trade": 700
+        },
+        {
+          "date": "2200.3.12",
+          "id": "5",
+          "line": 52,
+          "step": "repriced",
+          "items": [
+            "market legal",
+            "high fee"
+          ],
+          "minerals": 700,
+          "net": -15.464,
+          "trade": 700
+        },
+        {
+          "date": "2200.3.12",
+          "id": "1",
+          "line": 56,
+          "step": "repriced",
+          "items": [
+            "market legal",
+            "high fee"
+          ],
+          "minerals": 700,
+          "net": -32.956,
+          "trade": 700
+        },
+        {
+          "date": "2200.3.14",
+          "id": "2",
+          "line": 61,
+          "step": "selected",
+          "items": [
+            "market legal",
+            "high fee"
+          ],
+          "minerals": 700,
+          "net": -26.612,
+          "trade": 700
+        },
+        {
+          "date": "2200.3.14",
+          "id": "3",
+          "line": 67,
+          "step": "selected",
+          "items": [
+            "market legal",
+            "ordinary fee",
+            "spot candidate"
+          ],
+          "minerals": 700,
+          "net": -21.929,
+          "trade": 700
+        },
+        {
+          "date": "2200.3.14",
+          "id": "4",
+          "line": 74,
+          "step": "selected",
+          "items": [
+            "market legal",
+            "ordinary fee",
+            "spot candidate"
+          ],
+          "minerals": 700,
+          "net": -21.3127,
+          "trade": 700
+        },
+        {
+          "date": "2200.3.14",
+          "id": "6",
+          "line": 80,
+          "step": "selected",
+          "items": [
+            "market legal",
+            "ordinary fee",
+            "spot candidate"
+          ],
+          "minerals": 700,
+          "net": -16.92272,
+          "trade": 700
+        },
+        {
+          "date": "2200.3.14",
+          "id": "5",
+          "line": 86,
+          "step": "selected",
+          "items": [
+            "market legal",
+            "ordinary fee",
+            "spot candidate"
+          ],
+          "minerals": 700,
+          "net": -15.464,
+          "trade": 700
+        },
+        {
+          "date": "2200.3.14",
+          "id": "1",
+          "line": 92,
+          "step": "selected",
+          "items": [
+            "market legal",
+            "ordinary fee",
+            "spot candidate"
+          ],
+          "minerals": 700,
+          "net": -32.956,
+          "trade": 700
+        },
+        {
+          "date": "2200.3.16",
+          "id": "2",
+          "line": 97,
+          "step": "day 2",
+          "items": [
+            "market legal",
+            "high fee",
+            "asking",
+            "sent"
+          ],
+          "minerals": 700,
+          "net": -26.612,
+          "trade": 700
+        },
+        {
+          "date": "2200.3.16",
+          "id": "3",
+          "line": 103,
+          "step": "day 2",
+          "items": [
+            "could ask",
+            "market legal",
+            "ordinary fee",
+            "locked",
+            "trade trial",
+            "waiting"
+          ],
+          "minerals": 700,
+          "net": -21.929,
+          "trade": 700
+        },
+        {
+          "date": "2200.3.16",
+          "id": "4",
+          "line": 111,
+          "step": "day 2",
+          "items": [
+            "market legal",
+            "ordinary fee",
+            "spot candidate"
+          ],
+          "minerals": 700,
+          "net": -21.3127,
+          "trade": 700
+        },
+        {
+          "date": "2200.3.16",
+          "id": "6",
+          "line": 116,
+          "step": "day 2",
+          "items": [
+            "could ask",
+            "market legal",
+            "ordinary fee",
+            "locked",
+            "trade trial",
+            "waiting"
+          ],
+          "minerals": 700,
+          "net": -16.92272,
+          "trade": 700
+        },
+        {
+          "date": "2200.3.16",
+          "id": "5",
+          "line": 124,
+          "step": "day 2",
+          "items": [
+            "could ask",
+            "market legal",
+            "ordinary fee",
+            "locked",
+            "trade trial",
+            "waiting"
+          ],
+          "minerals": 700,
+          "net": -15.464,
+          "trade": 700
+        },
+        {
+          "date": "2200.3.16",
+          "id": "1",
+          "line": 132,
+          "step": "day 2",
+          "items": [
+            "market legal",
+            "ordinary fee",
+            "spot candidate"
+          ],
+          "minerals": 700,
+          "net": -32.956,
+          "trade": 700
+        },
+        {
+          "date": "2200.3.29",
+          "id": "2",
+          "line": 147,
+          "step": "day 15",
+          "items": [
+            "market legal",
+            "high fee",
+            "asking",
+            "sent"
+          ],
+          "minerals": 900,
+          "net": -26.612,
+          "trade": 281.3635
+        },
+        {
+          "date": "2200.3.29",
+          "id": "3",
+          "line": 153,
+          "step": "day 15",
+          "items": [
+            "could ask",
+            "market legal",
+            "ordinary fee",
+            "locked",
+            "trade trial",
+            "waiting"
+          ],
+          "minerals": 900,
+          "net": -21.929,
+          "trade": 437.5734
+        },
+        {
+          "date": "2200.3.29",
+          "id": "4",
+          "line": 162,
+          "step": "day 15",
+          "items": [
+            "market legal",
+            "ordinary fee",
+            "spot candidate"
+          ],
+          "minerals": 900,
+          "net": -21.3127,
+          "trade": 437.5734
+        },
+        {
+          "date": "2200.3.29",
+          "id": "6",
+          "line": 167,
+          "step": "day 15",
+          "items": [
+            "could ask",
+            "market legal",
+            "ordinary fee",
+            "locked",
+            "trade trial",
+            "waiting"
+          ],
+          "minerals": 500,
+          "net": -16.92272,
+          "trade": 570
+        },
+        {
+          "date": "2200.3.29",
+          "id": "5",
+          "line": 175,
+          "step": "day 15",
+          "items": [
+            "could ask",
+            "market legal",
+            "ordinary fee",
+            "locked",
+            "trade trial",
+            "waiting"
+          ],
+          "minerals": 900,
+          "net": -15.464,
+          "trade": 432.725
+        },
+        {
+          "date": "2200.3.29",
+          "id": "1",
+          "line": 183,
+          "step": "day 15",
+          "items": [
+            "market legal",
+            "ordinary fee",
+            "spot candidate"
+          ],
+          "minerals": 900,
+          "net": -32.956,
+          "trade": 444.71715
+        },
+        {
+          "date": "2200.4.10",
+          "id": "2",
+          "line": 196,
+          "step": "day 26",
+          "items": [
+            "market legal",
+            "high fee",
+            "asking",
+            "sent"
+          ],
+          "minerals": 1073.452,
+          "net": -26.548,
+          "trade": 62.8648
+        },
+        {
+          "date": "2200.4.10",
+          "id": "3",
+          "line": 202,
+          "step": "day 26",
+          "items": [
+            "could ask",
+            "market legal",
+            "ordinary fee",
+            "locked",
+            "trade trial",
+            "waiting"
+          ],
+          "minerals": 978.06995,
+          "net": -21.93005,
+          "trade": 399.67746
+        },
+        {
+          "date": "2200.4.10",
+          "id": "4",
+          "line": 210,
+          "step": "day 26",
+          "items": [
+            "market legal",
+            "ordinary fee",
+            "spot candidate"
+          ],
+          "minerals": 978.68664,
+          "net": -21.31336,
+          "trade": 403.99673
+        },
+        {
+          "date": "2200.4.10",
+          "id": "6",
+          "line": 215,
+          "step": "day 26",
+          "items": [
+            "could ask",
+            "market legal",
+            "ordinary fee",
+            "locked",
+            "trade trial",
+            "waiting"
+          ],
+          "minerals": 983.07676,
+          "net": -16.92324,
+          "trade": 398.61207
+        },
+        {
+          "date": "2200.4.10",
+          "id": "5",
+          "line": 224,
+          "step": "day 26",
+          "items": [
+            "market legal",
+            "ordinary fee",
+            "locked",
+            "waiting"
+          ],
+          "minerals": 1084.536,
+          "net": -15.464,
+          "trade": 254.64554
+        },
+        {
+          "date": "2200.4.10",
+          "id": "1",
+          "line": 230,
+          "step": "day 26",
+          "items": [
+            "market legal",
+            "high fee"
+          ],
+          "minerals": 966.994,
+          "net": -33.006,
+          "trade": 345.9191
+        },
+        {
+          "date": "2200.5.9",
+          "id": "2",
+          "line": 251,
+          "step": "day 55",
+          "items": [
+            "market legal",
+            "high fee",
+            "sent"
+          ],
+          "minerals": 746.904,
+          "net": -26.548,
+          "trade": 278.04306
+        },
+        {
+          "date": "2200.5.9",
+          "id": "3",
+          "line": 256,
+          "step": "day 55",
+          "items": [
+            "market legal",
+            "ordinary fee",
+            "locked",
+            "asking",
+            "sent"
+          ],
+          "minerals": 1056.13885,
+          "net": -21.9311,
+          "trade": 229.41624
+        },
+        {
+          "date": "2200.5.9",
+          "id": "4",
+          "line": 263,
+          "step": "day 55",
+          "items": [
+            "market legal",
+            "ordinary fee"
+          ],
+          "minerals": 1057.37262,
+          "net": -21.31402,
+          "trade": 237.92346
+        },
+        {
+          "date": "2200.5.9",
+          "id": "6",
+          "line": 267,
+          "step": "day 55",
+          "items": [
+            "market legal",
+            "ordinary fee",
+            "locked",
+            "asking",
+            "sent"
+          ],
+          "minerals": 1066.15301,
+          "net": -16.92375,
+          "trade": 227.29069
+        },
+        {
+          "date": "2200.5.9",
+          "id": "5",
+          "line": 274,
+          "step": "day 55",
+          "items": [
+            "market legal",
+            "ordinary fee",
+            "locked"
+          ],
+          "minerals": 1069.072,
+          "net": -15.464,
+          "trade": 91.47217
+        },
+        {
+          "date": "2200.5.9",
+          "id": "1",
+          "line": 279,
+          "step": "day 55",
+          "items": [
+            "market legal",
+            "high fee"
+          ],
+          "minerals": 1033.938,
+          "net": -33.056,
+          "trade": 245.42172
+        },
+        {
+          "date": "2200.5.11",
+          "id": "2",
+          "line": 283,
+          "step": "day 57",
+          "items": [
+            "market legal",
+            "high fee",
+            "sent"
+          ],
+          "minerals": 746.904,
+          "net": -26.548,
+          "trade": 278.04306
+        },
+        {
+          "date": "2200.5.11",
+          "id": "3",
+          "line": 288,
+          "step": "day 57",
+          "items": [
+            "market legal",
+            "ordinary fee",
+            "locked",
+            "asking",
+            "sent"
+          ],
+          "minerals": 1056.13885,
+          "net": -21.9311,
+          "trade": 229.41624
+        },
+        {
+          "date": "2200.5.11",
+          "id": "4",
+          "line": 295,
+          "step": "day 57",
+          "items": [
+            "market legal",
+            "ordinary fee"
+          ],
+          "minerals": 1057.37262,
+          "net": -21.31402,
+          "trade": 237.92346
+        },
+        {
+          "date": "2200.5.11",
+          "id": "6",
+          "line": 299,
+          "step": "day 57",
+          "items": [
+            "market legal",
+            "ordinary fee",
+            "locked",
+            "asking",
+            "sent"
+          ],
+          "minerals": 1066.15301,
+          "net": -16.92375,
+          "trade": 227.29069
+        },
+        {
+          "date": "2200.5.11",
+          "id": "5",
+          "line": 306,
+          "step": "day 57",
+          "items": [
+            "market legal",
+            "ordinary fee",
+            "locked"
+          ],
+          "minerals": 1069.072,
+          "net": -15.464,
+          "trade": 91.47217
+        },
+        {
+          "date": "2200.5.11",
+          "id": "1",
+          "line": 311,
+          "step": "day 57",
+          "items": [
+            "market legal",
+            "high fee"
+          ],
+          "minerals": 1033.938,
+          "net": -33.056,
+          "trade": 245.42172
+        },
+        {
+          "date": "2200.6.12",
+          "id": "2",
+          "line": 319,
+          "step": "day 88",
+          "items": [
+            "market legal",
+            "high fee",
+            "sent"
+          ],
+          "minerals": 620.356,
+          "net": -26.548,
+          "trade": 495.51643
+        },
+        {
+          "date": "2200.6.12",
+          "id": "3",
+          "line": 324,
+          "step": "day 88",
+          "items": [
+            "market legal",
+            "ordinary fee",
+            "locked",
+            "sent"
+          ],
+          "minerals": 1036.68194,
+          "net": -19.45691,
+          "trade": 325.98789
+        },
+        {
+          "date": "2200.6.12",
+          "id": "4",
+          "line": 330,
+          "step": "day 88",
+          "items": [
+            "market legal",
+            "ordinary fee"
+          ],
+          "minerals": 939.05794,
+          "net": -18.31468,
+          "trade": 339.03584
+        },
+        {
+          "date": "2200.6.12",
+          "id": "6",
+          "line": 334,
+          "step": "day 88",
+          "items": [
+            "market legal",
+            "ordinary fee",
+            "locked",
+            "asking",
+            "sent"
+          ],
+          "minerals": 953.72875,
+          "net": -12.42426,
+          "trade": 323.29149
+        },
+        {
+          "date": "2200.6.12",
+          "id": "5",
+          "line": 341,
+          "step": "day 88",
+          "items": [
+            "market legal",
+            "ordinary fee",
+            "locked"
+          ],
+          "minerals": 953.608,
+          "net": -15.464,
+          "trade": 190.43502
+        },
+        {
+          "date": "2200.6.12",
+          "id": "1",
+          "line": 346,
+          "step": "day 88",
+          "items": [
+            "market legal",
+            "ordinary fee",
+            "spot candidate"
+          ],
+          "minerals": 699.832,
+          "net": -34.106,
+          "trade": 346.24422
+        },
+        {
+          "date": "2200.7.14",
+          "id": "2",
+          "line": 353,
+          "step": "day 120",
+          "items": [
+            "market legal",
+            "ordinary fee",
+            "spot candidate",
+            "sent"
+          ],
+          "minerals": 793.808,
+          "net": -26.548,
+          "trade": 426.10728
+        },
+        {
+          "date": "2200.7.14",
+          "id": "3",
+          "line": 359,
+          "step": "day 120",
+          "items": [
+            "market legal",
+            "ordinary fee",
+            "locked",
+            "sent"
+          ],
+          "minerals": 717.20578,
+          "net": -19.47616,
+          "trade": 423.82337
+        },
+        {
+          "date": "2200.7.14",
+          "id": "4",
+          "line": 365,
+          "step": "day 120",
+          "items": [
+            "market legal",
+            "ordinary fee"
+          ],
+          "minerals": 1120.7426,
+          "net": -18.31534,
+          "trade": 30.94195
+        },
+        {
+          "date": "2200.7.14",
+          "id": "6",
+          "line": 369,
+          "step": "day 120",
+          "items": [
+            "market legal",
+            "ordinary fee",
+            "locked",
+            "sent"
+          ],
+          "minerals": 1141.30398,
+          "net": -12.42477,
+          "trade": 11.39952
+        },
+        {
+          "date": "2200.7.14",
+          "id": "5",
+          "line": 375,
+          "step": "day 120",
+          "items": [
+            "market legal",
+            "ordinary fee",
+            "locked"
+          ],
+          "minerals": 1038.144,
+          "net": -15.464,
+          "trade": 15.61687
+        },
+        {
+          "date": "2200.7.14",
+          "id": "1",
+          "line": 380,
+          "step": "day 120",
+          "items": [
+            "market legal",
+            "ordinary fee"
+          ],
+          "minerals": 865.686,
+          "net": -34.146,
+          "trade": 48.30777
+        },
+        {
+          "date": "2200.8.15",
+          "id": "2",
+          "line": 384,
+          "step": "day 151",
+          "items": [
+            "market legal",
+            "ordinary fee",
+            "sent"
+          ],
+          "minerals": 1007.524,
+          "net": 13.716,
+          "trade": 77.32333
+        },
+        {
+          "date": "2200.8.15",
+          "id": "3",
+          "line": 389,
+          "step": "day 151",
+          "items": [
+            "market legal",
+            "ordinary fee",
+            "locked",
+            "sent"
+          ],
+          "minerals": 1028.47152,
+          "net": 11.26574,
+          "trade": 32.67118
+        },
+        {
+          "date": "2200.8.15",
+          "id": "4",
+          "line": 395,
+          "step": "day 151",
+          "items": [
+            "market legal",
+            "ordinary fee"
+          ],
+          "minerals": 1047.1266,
+          "net": 26.384,
+          "trade": 61.895
+        },
+        {
+          "date": "2200.8.15",
+          "id": "6",
+          "line": 399,
+          "step": "day 151",
+          "items": [
+            "market legal",
+            "ordinary fee",
+            "locked",
+            "sent"
+          ],
+          "minerals": 1066.9187,
+          "net": 25.61472,
+          "trade": 38.691
+        },
+        {
+          "date": "2200.8.15",
+          "id": "5",
+          "line": 405,
+          "step": "day 151",
+          "items": [
+            "market legal",
+            "ordinary fee",
+            "locked"
+          ],
+          "minerals": 1060,
+          "net": 21.856,
+          "trade": 44.67939
+        },
+        {
+          "date": "2200.8.15",
+          "id": "1",
+          "line": 410,
+          "step": "day 151",
+          "items": [
+            "market legal",
+            "ordinary fee"
+          ],
+          "minerals": 928.13,
+          "net": 62.444,
+          "trade": 80.66294
+        }
+      ],
+      "balances": [
+        {
+          "date": "2200.3.19",
+          "id": "2",
+          "line": 137,
+          "minerals": 800,
+          "trade": 492.54092,
+          "dm": 100,
+          "dt": -207.45908
+        },
+        {
+          "date": "2200.3.19",
+          "id": "5",
+          "line": 138,
+          "minerals": 800,
+          "trade": 567.5734,
+          "dm": 100,
+          "dt": -132.4266
+        },
+        {
+          "date": "2200.3.20",
+          "id": "1",
+          "line": 139,
+          "minerals": 500,
+          "trade": 572.76419,
+          "dm": -200,
+          "dt": -127.23581
+        },
+        {
+          "date": "2200.3.21",
+          "id": "3",
+          "line": 140,
+          "minerals": 500,
+          "trade": 570,
+          "dm": -200,
+          "dt": -130
+        },
+        {
+          "date": "2200.3.22",
+          "id": "4",
+          "line": 141,
+          "minerals": 500,
+          "trade": 570,
+          "dm": -200,
+          "dt": -130
+        },
+        {
+          "date": "2200.3.24",
+          "id": "6",
+          "line": 142,
+          "minerals": 500,
+          "trade": 570,
+          "dm": -200,
+          "dt": -130
+        },
+        {
+          "date": "2200.3.26",
+          "id": "2",
+          "line": 143,
+          "minerals": 900,
+          "trade": 281.3635,
+          "dm": 100,
+          "dt": -211.17742
+        },
+        {
+          "date": "2200.3.26",
+          "id": "5",
+          "line": 144,
+          "minerals": 900,
+          "trade": 432.725,
+          "dm": 100,
+          "dt": -134.8484
+        },
+        {
+          "date": "2200.3.27",
+          "id": "1",
+          "line": 145,
+          "minerals": 900,
+          "trade": 444.71715,
+          "dm": 400,
+          "dt": -128.04704
+        },
+        {
+          "date": "2200.3.28",
+          "id": "3",
+          "line": 146,
+          "minerals": 900,
+          "trade": 437.5734,
+          "dm": 400,
+          "dt": -132.4266
+        },
+        {
+          "date": "2200.3.29",
+          "id": "4",
+          "line": 161,
+          "minerals": 900,
+          "trade": 437.5734,
+          "dm": 400,
+          "dt": -132.4266
+        },
+        {
+          "date": "2200.4.1",
+          "id": "6",
+          "line": 188,
+          "minerals": 900,
+          "trade": 437.5734,
+          "dm": 400,
+          "dt": -132.4266
+        },
+        {
+          "date": "2200.4.3",
+          "id": "2",
+          "line": 189,
+          "minerals": 673.452,
+          "trade": 281.45608,
+          "dm": -200,
+          "dt": -214.88818
+        },
+        {
+          "date": "2200.4.3",
+          "id": "5",
+          "line": 190,
+          "minerals": 984.536,
+          "trade": 394.32285,
+          "dm": 100,
+          "dt": -137.26532
+        },
+        {
+          "date": "2200.4.4",
+          "id": "1",
+          "line": 191,
+          "minerals": 966.994,
+          "trade": 345.9191,
+          "dm": 100,
+          "dt": -198.2408
+        },
+        {
+          "date": "2200.4.5",
+          "id": "3",
+          "line": 192,
+          "minerals": 978.06995,
+          "trade": 399.67746,
+          "dm": 100,
+          "dt": -134.8484
+        },
+        {
+          "date": "2200.4.6",
+          "id": "4",
+          "line": 193,
+          "minerals": 978.68664,
+          "trade": 403.99673,
+          "dm": 100,
+          "dt": -134.8484
+        },
+        {
+          "date": "2200.4.8",
+          "id": "6",
+          "line": 194,
+          "minerals": 983.07676,
+          "trade": 398.61207,
+          "dm": 100,
+          "dt": -134.8484
+        },
+        {
+          "date": "2200.4.10",
+          "id": "2",
+          "line": 195,
+          "minerals": 1073.452,
+          "trade": 62.8648,
+          "dm": 400,
+          "dt": -218.59128
+        },
+        {
+          "date": "2200.4.10",
+          "id": "5",
+          "line": 223,
+          "minerals": 1084.536,
+          "trade": 254.64554,
+          "dm": 100,
+          "dt": -139.67731
+        },
+        {
+          "date": "2200.4.11",
+          "id": "1",
+          "line": 234,
+          "minerals": 1066.994,
+          "trade": 145.9191,
+          "dm": 100,
+          "dt": -200
+        },
+        {
+          "date": "2200.4.12",
+          "id": "3",
+          "line": 235,
+          "minerals": 1078.06995,
+          "trade": 262.41214,
+          "dm": 100,
+          "dt": -137.26532
+        },
+        {
+          "date": "2200.4.13",
+          "id": "4",
+          "line": 236,
+          "minerals": 1078.68664,
+          "trade": 266.73141,
+          "dm": 100,
+          "dt": -137.26532
+        },
+        {
+          "date": "2200.4.15",
+          "id": "6",
+          "line": 237,
+          "minerals": 1083.07676,
+          "trade": 261.34675,
+          "dm": 100,
+          "dt": -137.26532
+        },
+        {
+          "date": "2200.4.17",
+          "id": "5",
+          "line": 238,
+          "minerals": 1084.536,
+          "trade": 124.64554,
+          "dm": 0,
+          "dt": -130
+        },
+        {
+          "date": "2200.4.19",
+          "id": "3",
+          "line": 239,
+          "minerals": 1078.06995,
+          "trade": 132.41214,
+          "dm": 0,
+          "dt": -130
+        },
+        {
+          "date": "2200.4.20",
+          "id": "4",
+          "line": 240,
+          "minerals": 1078.68664,
+          "trade": 136.73141,
+          "dm": 0,
+          "dt": -130
+        },
+        {
+          "date": "2200.4.22",
+          "id": "6",
+          "line": 241,
+          "minerals": 1083.07676,
+          "trade": 131.34675,
+          "dm": 0,
+          "dt": -130
+        },
+        {
+          "date": "2200.4.25",
+          "id": "1",
+          "line": 242,
+          "minerals": 1066.994,
+          "trade": 145.9191,
+          "dm": 300,
+          "dt": 0
+        },
+        {
+          "date": "2200.5.3",
+          "id": "3",
+          "line": 247,
+          "minerals": 1056.13885,
+          "trade": 229.41624,
+          "dm": 300,
+          "dt": 0
+        },
+        {
+          "date": "2200.5.4",
+          "id": "4",
+          "line": 248,
+          "minerals": 1057.37262,
+          "trade": 237.92346,
+          "dm": 300,
+          "dt": 0
+        },
+        {
+          "date": "2200.5.6",
+          "id": "6",
+          "line": 249,
+          "minerals": 1066.15301,
+          "trade": 227.29069,
+          "dm": 300,
+          "dt": 0
+        },
+        {
+          "date": "2200.5.8",
+          "id": "5",
+          "line": 250,
+          "minerals": 1069.072,
+          "trade": 91.47217,
+          "dm": 0,
+          "dt": -132.08084
+        },
+        {
+          "date": "2200.5.15",
+          "id": "2",
+          "line": 315,
+          "minerals": 1046.904,
+          "trade": 278.04306,
+          "dm": 300,
+          "dt": 0
+        },
+        {
+          "date": "2200.6.1",
+          "id": "3",
+          "line": 316,
+          "minerals": 1056.13885,
+          "trade": 229.41624,
+          "dm": 300,
+          "dt": 0
+        },
+        {
+          "date": "2200.6.2",
+          "id": "4",
+          "line": 317,
+          "minerals": 939.05794,
+          "trade": 339.03584,
+          "dm": 281.68532,
+          "dt": 101.11238
+        },
+        {
+          "date": "2200.6.4",
+          "id": "6",
+          "line": 318,
+          "minerals": 953.72875,
+          "trade": 323.29149,
+          "dm": 200,
+          "dt": 0
+        },
+        {
+          "date": "2200.6.13",
+          "id": "5",
+          "line": 351,
+          "minerals": 1053.608,
+          "trade": 49.88026,
+          "dm": 100,
+          "dt": -140.55476
+        },
+        {
+          "date": "2200.6.14",
+          "id": "1",
+          "line": 352,
+          "minerals": 799.832,
+          "trade": 215.19258,
+          "dm": 100,
+          "dt": -131.05164
+        }
+      ]
+    }
+  ]
+}

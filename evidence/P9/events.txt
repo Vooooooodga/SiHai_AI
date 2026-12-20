@@ -1,0 +1,1085 @@
+[09:37:03][game_application.cpp:264]: Game Version: Corona Borealis v4.6.2
+[09:37:59][gamestate.cpp:7017]: Generating Galaxy! Random seed for the launch option: random=1212325994
+[09:37:59][galaxy_generator.cpp:4569]: Generating World! Specified Seed: 1411448905
+[09:38:19][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 13. SHLAB C22 difficulty 4
+[09:38:19][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 14. SHLAB DLC Distant Stars
+[09:38:19][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 15. SHLAB DLC Apocalypse
+[09:38:19][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 87. SHLAB C22 1 host 卡札姆星海国度
+[09:38:19][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 98. SHLAB C22 1 linked
+[09:38:19][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 99. SHLAB C22 1 hostile
+[09:38:19][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 119. SHLAB C22 1 deployed
+[09:38:19][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 87. SHLAB C22 2 host 人类联邦
+[09:38:19][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 98. SHLAB C22 2 linked
+[09:38:19][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 99. SHLAB C22 2 hostile
+[09:38:19][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 119. SHLAB C22 2 deployed
+[09:38:19][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 87. SHLAB C22 3 host 加尔克弗奇邦联
+[09:38:19][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 98. SHLAB C22 3 linked
+[09:38:19][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 99. SHLAB C22 3 hostile
+[09:38:19][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 119. SHLAB C22 3 deployed
+[09:38:19][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 87. SHLAB C22 4 host 星海德萨坎联合
+[09:38:19][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 98. SHLAB C22 4 linked
+[09:38:19][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 99. SHLAB C22 4 hostile
+[09:38:19][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 119. SHLAB C22 4 deployed
+[09:38:19][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/sihai_attack.txt line: 27. SIHAI DIRECT CRISIS
+[09:38:20][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/assign.txt line: 147. SHLAB C22 1 begin
+[09:38:20][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/assign.txt line: 152. SHLAB C22 1 compare consumer_goods 15.03251 59.75251 44.72 0.33614
+[09:38:20][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/assign.txt line: 156. SHLAB C22 1 balance 1500 11.96382 210
+[09:38:20][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/assign.txt line: 157. SHLAB C22 1 consent
+[09:38:20][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/assign.txt line: 158. SHLAB C22 1 legal
+[09:38:20][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/assign.txt line: 164. SHLAB C22 1 inside
+[09:38:20][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/assign.txt line: 167. SHLAB C22 1 available
+[09:38:20][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/assign.txt line: 170. SHLAB C22 1 liquid
+[09:38:20][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/assign.txt line: 171. SHLAB C22 1 needs
+[09:38:20][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/assign.txt line: 173. SHLAB C22 1 end
+[09:38:20][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/sihai_response.txt line: 13. SIHAI WATCH VISIBLE
+[09:38:20][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/assign.txt line: 147. SHLAB C22 4 begin
+[09:38:20][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/assign.txt line: 152. SHLAB C22 4 compare consumer_goods 21.21464 64.30464 43.09 0.49233
+[09:38:20][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/assign.txt line: 156. SHLAB C22 4 balance 1500 14.51228 210
+[09:38:20][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/assign.txt line: 157. SHLAB C22 4 consent
+[09:38:20][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/assign.txt line: 158. SHLAB C22 4 legal
+[09:38:20][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/assign.txt line: 160. SHLAB C22 4 cautious
+[09:38:20][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/assign.txt line: 164. SHLAB C22 4 inside
+[09:38:20][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/assign.txt line: 167. SHLAB C22 4 available
+[09:38:20][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/assign.txt line: 170. SHLAB C22 4 liquid
+[09:38:20][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/assign.txt line: 171. SHLAB C22 4 needs
+[09:38:20][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/assign.txt line: 173. SHLAB C22 4 end
+[09:38:20][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/assign.txt line: 147. SHLAB C22 3 begin
+[09:38:20][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/assign.txt line: 152. SHLAB C22 3 compare consumer_goods 13.57371 57.80371 44.23 0.30688
+[09:38:20][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/assign.txt line: 156. SHLAB C22 3 balance 1500 13.14028 210
+[09:38:20][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/assign.txt line: 157. SHLAB C22 3 consent
+[09:38:20][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/assign.txt line: 158. SHLAB C22 3 legal
+[09:38:20][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/assign.txt line: 160. SHLAB C22 3 cautious
+[09:38:20][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/assign.txt line: 164. SHLAB C22 3 inside
+[09:38:20][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/assign.txt line: 167. SHLAB C22 3 available
+[09:38:20][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/assign.txt line: 170. SHLAB C22 3 liquid
+[09:38:20][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/assign.txt line: 171. SHLAB C22 3 needs
+[09:38:20][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/assign.txt line: 173. SHLAB C22 3 end
+[09:38:20][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/assign.txt line: 147. SHLAB C22 2 begin
+[09:38:20][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/assign.txt line: 152. SHLAB C22 2 compare consumer_goods 28.961 57.966 29.005 0.99848
+[09:38:20][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/assign.txt line: 156. SHLAB C22 2 balance 1500 9.80164 210
+[09:38:20][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/assign.txt line: 157. SHLAB C22 2 consent
+[09:38:20][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/assign.txt line: 158. SHLAB C22 2 legal
+[09:38:20][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/assign.txt line: 164. SHLAB C22 2 inside
+[09:38:20][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/assign.txt line: 167. SHLAB C22 2 available
+[09:38:20][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/assign.txt line: 170. SHLAB C22 2 liquid
+[09:38:20][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/assign.txt line: 171. SHLAB C22 2 needs
+[09:38:20][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/assign.txt line: 173. SHLAB C22 2 end
+[09:38:20][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/assign.txt line: 180. SHLAB C22 3 military lost
+[09:38:20][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/sihai_external.txt line: 60. SIHAI CRISIS LOSS
+[09:38:20][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/sihai_response.txt line: 66. SIHAI FLEET REVIEW
+[09:38:20][effect_impl.cpp:22746]: [2200.1.11] Log effect, file: events/assign.txt line: 180. SHLAB C22 1 military lost
+[09:38:20][effect_impl.cpp:22746]: [2200.1.11] Log effect, file: events/sihai_external.txt line: 60. SIHAI CRISIS LOSS
+[09:38:20][effect_impl.cpp:22746]: [2200.1.11] Log effect, file: events/sihai_response.txt line: 66. SIHAI FLEET REVIEW
+[09:38:21][effect_impl.cpp:22746]: [2200.1.13] Log effect, file: events/sihai_external.txt line: 60. SIHAI CRISIS LOSS
+[09:38:21][effect_impl.cpp:22746]: [2200.1.13] Log effect, file: events/assign.txt line: 180. SHLAB C22 2 military lost
+[09:38:21][effect_impl.cpp:22746]: [2200.1.13] Log effect, file: events/sihai_response.txt line: 66. SIHAI FLEET REVIEW
+[09:38:22][effect_impl.cpp:22746]: [2200.1.13] Log effect, file: events/assign.txt line: 180. SHLAB C22 4 military lost
+[09:38:23][effect_impl.cpp:22746]: [2200.1.17] Log effect, file: events/assign.txt line: 147. SHLAB C22 1 begin
+[09:38:23][effect_impl.cpp:22746]: [2200.1.17] Log effect, file: events/assign.txt line: 152. SHLAB C22 1 compare consumer_goods 15.03251 59.75251 44.72 0.33614
+[09:38:23][effect_impl.cpp:22746]: [2200.1.17] Log effect, file: events/assign.txt line: 156. SHLAB C22 1 balance 1500 11.96382 210
+[09:38:23][effect_impl.cpp:22746]: [2200.1.17] Log effect, file: events/assign.txt line: 157. SHLAB C22 1 consent
+[09:38:23][effect_impl.cpp:22746]: [2200.1.17] Log effect, file: events/assign.txt line: 158. SHLAB C22 1 legal
+[09:38:23][effect_impl.cpp:22746]: [2200.1.17] Log effect, file: events/assign.txt line: 161. SHLAB C22 1 assess
+[09:38:23][effect_impl.cpp:22746]: [2200.1.17] Log effect, file: events/assign.txt line: 163. SHLAB C22 1 loss
+[09:38:23][effect_impl.cpp:22746]: [2200.1.17] Log effect, file: events/assign.txt line: 167. SHLAB C22 1 available
+[09:38:23][effect_impl.cpp:22746]: [2200.1.17] Log effect, file: events/assign.txt line: 170. SHLAB C22 1 liquid
+[09:38:23][effect_impl.cpp:22746]: [2200.1.17] Log effect, file: events/assign.txt line: 171. SHLAB C22 1 needs
+[09:38:23][effect_impl.cpp:22746]: [2200.1.17] Log effect, file: events/assign.txt line: 173. SHLAB C22 1 end
+[09:38:23][effect_impl.cpp:22746]: [2200.1.17] Log effect, file: events/assign.txt line: 147. SHLAB C22 4 begin
+[09:38:23][effect_impl.cpp:22746]: [2200.1.17] Log effect, file: events/assign.txt line: 152. SHLAB C22 4 compare consumer_goods 21.21464 64.30464 43.09 0.49233
+[09:38:23][effect_impl.cpp:22746]: [2200.1.17] Log effect, file: events/assign.txt line: 156. SHLAB C22 4 balance 1500 14.51228 210
+[09:38:23][effect_impl.cpp:22746]: [2200.1.17] Log effect, file: events/assign.txt line: 157. SHLAB C22 4 consent
+[09:38:23][effect_impl.cpp:22746]: [2200.1.17] Log effect, file: events/assign.txt line: 158. SHLAB C22 4 legal
+[09:38:23][effect_impl.cpp:22746]: [2200.1.17] Log effect, file: events/assign.txt line: 160. SHLAB C22 4 cautious
+[09:38:23][effect_impl.cpp:22746]: [2200.1.17] Log effect, file: events/assign.txt line: 161. SHLAB C22 4 assess
+[09:38:23][effect_impl.cpp:22746]: [2200.1.17] Log effect, file: events/assign.txt line: 163. SHLAB C22 4 loss
+[09:38:23][effect_impl.cpp:22746]: [2200.1.17] Log effect, file: events/assign.txt line: 167. SHLAB C22 4 available
+[09:38:23][effect_impl.cpp:22746]: [2200.1.17] Log effect, file: events/assign.txt line: 170. SHLAB C22 4 liquid
+[09:38:23][effect_impl.cpp:22746]: [2200.1.17] Log effect, file: events/assign.txt line: 171. SHLAB C22 4 needs
+[09:38:23][effect_impl.cpp:22746]: [2200.1.17] Log effect, file: events/assign.txt line: 173. SHLAB C22 4 end
+[09:38:23][effect_impl.cpp:22746]: [2200.1.17] Log effect, file: events/assign.txt line: 147. SHLAB C22 3 begin
+[09:38:23][effect_impl.cpp:22746]: [2200.1.17] Log effect, file: events/assign.txt line: 152. SHLAB C22 3 compare consumer_goods 13.57371 57.80371 44.23 0.30688
+[09:38:23][effect_impl.cpp:22746]: [2200.1.17] Log effect, file: events/assign.txt line: 156. SHLAB C22 3 balance 1500 13.14028 210
+[09:38:23][effect_impl.cpp:22746]: [2200.1.17] Log effect, file: events/assign.txt line: 157. SHLAB C22 3 consent
+[09:38:23][effect_impl.cpp:22746]: [2200.1.17] Log effect, file: events/assign.txt line: 158. SHLAB C22 3 legal
+[09:38:23][effect_impl.cpp:22746]: [2200.1.17] Log effect, file: events/assign.txt line: 160. SHLAB C22 3 cautious
+[09:38:23][effect_impl.cpp:22746]: [2200.1.17] Log effect, file: events/assign.txt line: 161. SHLAB C22 3 assess
+[09:38:23][effect_impl.cpp:22746]: [2200.1.17] Log effect, file: events/assign.txt line: 163. SHLAB C22 3 loss
+[09:38:23][effect_impl.cpp:22746]: [2200.1.17] Log effect, file: events/assign.txt line: 167. SHLAB C22 3 available
+[09:38:23][effect_impl.cpp:22746]: [2200.1.17] Log effect, file: events/assign.txt line: 170. SHLAB C22 3 liquid
+[09:38:23][effect_impl.cpp:22746]: [2200.1.17] Log effect, file: events/assign.txt line: 171. SHLAB C22 3 needs
+[09:38:23][effect_impl.cpp:22746]: [2200.1.17] Log effect, file: events/assign.txt line: 173. SHLAB C22 3 end
+[09:38:23][effect_impl.cpp:22746]: [2200.1.17] Log effect, file: events/assign.txt line: 147. SHLAB C22 2 begin
+[09:38:23][effect_impl.cpp:22746]: [2200.1.17] Log effect, file: events/assign.txt line: 152. SHLAB C22 2 compare consumer_goods 28.961 57.966 29.005 0.99848
+[09:38:23][effect_impl.cpp:22746]: [2200.1.17] Log effect, file: events/assign.txt line: 156. SHLAB C22 2 balance 1500 9.80164 210
+[09:38:23][effect_impl.cpp:22746]: [2200.1.17] Log effect, file: events/assign.txt line: 157. SHLAB C22 2 consent
+[09:38:23][effect_impl.cpp:22746]: [2200.1.17] Log effect, file: events/assign.txt line: 158. SHLAB C22 2 legal
+[09:38:23][effect_impl.cpp:22746]: [2200.1.17] Log effect, file: events/assign.txt line: 161. SHLAB C22 2 assess
+[09:38:23][effect_impl.cpp:22746]: [2200.1.17] Log effect, file: events/assign.txt line: 163. SHLAB C22 2 loss
+[09:38:23][effect_impl.cpp:22746]: [2200.1.17] Log effect, file: events/assign.txt line: 167. SHLAB C22 2 available
+[09:38:23][effect_impl.cpp:22746]: [2200.1.17] Log effect, file: events/assign.txt line: 170. SHLAB C22 2 liquid
+[09:38:23][effect_impl.cpp:22746]: [2200.1.17] Log effect, file: events/assign.txt line: 171. SHLAB C22 2 needs
+[09:38:23][effect_impl.cpp:22746]: [2200.1.17] Log effect, file: events/assign.txt line: 173. SHLAB C22 2 end
+[09:38:25][effect_impl.cpp:22746]: [2200.1.24] Log effect, file: events/sihai_shelter.txt line: 66. SIHAI SHELTER local
+[09:38:25][effect_impl.cpp:22746]: [2200.1.26] Log effect, file: events/sihai_shelter.txt line: 66. SIHAI SHELTER local
+[09:38:27][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/assign.txt line: 147. SHLAB C22 1 begin
+[09:38:27][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/assign.txt line: 152. SHLAB C22 1 compare consumer_goods 15.03251 59.75251 44.72 0.33614
+[09:38:27][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/assign.txt line: 156. SHLAB C22 1 balance 1250 11.96382 210
+[09:38:27][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/assign.txt line: 157. SHLAB C22 1 consent
+[09:38:27][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/assign.txt line: 158. SHLAB C22 1 legal
+[09:38:27][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/assign.txt line: 161. SHLAB C22 1 assess
+[09:38:27][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/assign.txt line: 163. SHLAB C22 1 loss
+[09:38:27][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/assign.txt line: 167. SHLAB C22 1 available
+[09:38:27][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/assign.txt line: 170. SHLAB C22 1 liquid
+[09:38:27][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/assign.txt line: 171. SHLAB C22 1 needs
+[09:38:27][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/assign.txt line: 173. SHLAB C22 1 end
+[09:38:27][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/assign.txt line: 147. SHLAB C22 4 begin
+[09:38:27][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/assign.txt line: 152. SHLAB C22 4 compare consumer_goods 21.21464 64.30464 43.09 0.49233
+[09:38:27][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/assign.txt line: 156. SHLAB C22 4 balance 1250 14.51228 210
+[09:38:27][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/assign.txt line: 157. SHLAB C22 4 consent
+[09:38:27][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/assign.txt line: 158. SHLAB C22 4 legal
+[09:38:27][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/assign.txt line: 160. SHLAB C22 4 cautious
+[09:38:27][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/assign.txt line: 161. SHLAB C22 4 assess
+[09:38:27][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/assign.txt line: 163. SHLAB C22 4 loss
+[09:38:27][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/assign.txt line: 167. SHLAB C22 4 available
+[09:38:27][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/assign.txt line: 170. SHLAB C22 4 liquid
+[09:38:27][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/assign.txt line: 171. SHLAB C22 4 needs
+[09:38:27][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/assign.txt line: 173. SHLAB C22 4 end
+[09:38:27][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/assign.txt line: 147. SHLAB C22 3 begin
+[09:38:27][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/assign.txt line: 152. SHLAB C22 3 compare consumer_goods 13.57371 57.80371 44.23 0.30688
+[09:38:27][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/assign.txt line: 156. SHLAB C22 3 balance 1250 13.14028 210
+[09:38:27][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/assign.txt line: 157. SHLAB C22 3 consent
+[09:38:27][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/assign.txt line: 158. SHLAB C22 3 legal
+[09:38:27][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/assign.txt line: 160. SHLAB C22 3 cautious
+[09:38:27][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/assign.txt line: 161. SHLAB C22 3 assess
+[09:38:27][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/assign.txt line: 163. SHLAB C22 3 loss
+[09:38:27][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/assign.txt line: 167. SHLAB C22 3 available
+[09:38:27][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/assign.txt line: 170. SHLAB C22 3 liquid
+[09:38:27][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/assign.txt line: 171. SHLAB C22 3 needs
+[09:38:27][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/assign.txt line: 173. SHLAB C22 3 end
+[09:38:27][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/assign.txt line: 147. SHLAB C22 2 begin
+[09:38:27][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/assign.txt line: 152. SHLAB C22 2 compare consumer_goods 28.961 57.966 29.005 0.99848
+[09:38:27][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/assign.txt line: 156. SHLAB C22 2 balance 1250 9.80164 210
+[09:38:27][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/assign.txt line: 157. SHLAB C22 2 consent
+[09:38:27][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/assign.txt line: 158. SHLAB C22 2 legal
+[09:38:27][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/assign.txt line: 161. SHLAB C22 2 assess
+[09:38:27][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/assign.txt line: 163. SHLAB C22 2 loss
+[09:38:27][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/assign.txt line: 167. SHLAB C22 2 available
+[09:38:27][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/assign.txt line: 170. SHLAB C22 2 liquid
+[09:38:27][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/assign.txt line: 171. SHLAB C22 2 needs
+[09:38:27][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/assign.txt line: 173. SHLAB C22 2 end
+[09:38:28][effect_impl.cpp:22746]: [2200.2.4] Log effect, file: events/sihai_response.txt line: 41. SIHAI WATCH LAPSED
+[09:38:29][effect_impl.cpp:22746]: [2200.2.8] Log effect, file: events/assign.txt line: 147. SHLAB C22 1 begin
+[09:38:29][effect_impl.cpp:22746]: [2200.2.8] Log effect, file: events/assign.txt line: 152. SHLAB C22 1 compare consumer_goods 35.97156 80.20644 44.23488 0.81319
+[09:38:29][effect_impl.cpp:22746]: [2200.2.8] Log effect, file: events/assign.txt line: 156. SHLAB C22 1 balance 1285.97156 14.68709 224.68709
+[09:38:29][effect_impl.cpp:22746]: [2200.2.8] Log effect, file: events/assign.txt line: 157. SHLAB C22 1 consent
+[09:38:29][effect_impl.cpp:22746]: [2200.2.8] Log effect, file: events/assign.txt line: 158. SHLAB C22 1 legal
+[09:38:29][effect_impl.cpp:22746]: [2200.2.8] Log effect, file: events/assign.txt line: 161. SHLAB C22 1 assess
+[09:38:29][effect_impl.cpp:22746]: [2200.2.8] Log effect, file: events/assign.txt line: 163. SHLAB C22 1 loss
+[09:38:29][effect_impl.cpp:22746]: [2200.2.8] Log effect, file: events/assign.txt line: 167. SHLAB C22 1 available
+[09:38:29][effect_impl.cpp:22746]: [2200.2.8] Log effect, file: events/assign.txt line: 170. SHLAB C22 1 liquid
+[09:38:29][effect_impl.cpp:22746]: [2200.2.8] Log effect, file: events/assign.txt line: 171. SHLAB C22 1 needs
+[09:38:29][effect_impl.cpp:22746]: [2200.2.8] Log effect, file: events/assign.txt line: 173. SHLAB C22 1 end
+[09:38:29][effect_impl.cpp:22746]: [2200.2.8] Log effect, file: events/assign.txt line: 147. SHLAB C22 4 begin
+[09:38:29][effect_impl.cpp:22746]: [2200.2.8] Log effect, file: events/assign.txt line: 152. SHLAB C22 4 compare consumer_goods 39.99237 82.60406 42.61169 0.93853
+[09:38:29][effect_impl.cpp:22746]: [2200.2.8] Log effect, file: events/assign.txt line: 156. SHLAB C22 4 balance 1289.99237 15.20087 225.20087
+[09:38:29][effect_impl.cpp:22746]: [2200.2.8] Log effect, file: events/assign.txt line: 157. SHLAB C22 4 consent
+[09:38:29][effect_impl.cpp:22746]: [2200.2.8] Log effect, file: events/assign.txt line: 158. SHLAB C22 4 legal
+[09:38:29][effect_impl.cpp:22746]: [2200.2.8] Log effect, file: events/assign.txt line: 160. SHLAB C22 4 cautious
+[09:38:29][effect_impl.cpp:22746]: [2200.2.8] Log effect, file: events/assign.txt line: 161. SHLAB C22 4 assess
+[09:38:29][effect_impl.cpp:22746]: [2200.2.8] Log effect, file: events/assign.txt line: 163. SHLAB C22 4 loss
+[09:38:29][effect_impl.cpp:22746]: [2200.2.8] Log effect, file: events/assign.txt line: 167. SHLAB C22 4 available
+[09:38:29][effect_impl.cpp:22746]: [2200.2.8] Log effect, file: events/assign.txt line: 170. SHLAB C22 4 liquid
+[09:38:29][effect_impl.cpp:22746]: [2200.2.8] Log effect, file: events/assign.txt line: 171. SHLAB C22 4 needs
+[09:38:29][effect_impl.cpp:22746]: [2200.2.8] Log effect, file: events/assign.txt line: 173. SHLAB C22 4 end
+[09:38:29][effect_impl.cpp:22746]: [2200.2.8] Log effect, file: events/assign.txt line: 147. SHLAB C22 3 begin
+[09:38:29][effect_impl.cpp:22746]: [2200.2.8] Log effect, file: events/assign.txt line: 152. SHLAB C22 3 compare consumer_goods 33.42064 77.64814 44.2275 0.75565
+[09:38:29][effect_impl.cpp:22746]: [2200.2.8] Log effect, file: events/assign.txt line: 156. SHLAB C22 3 balance 1283.42064 14.13888 224.13888
+[09:38:29][effect_impl.cpp:22746]: [2200.2.8] Log effect, file: events/assign.txt line: 157. SHLAB C22 3 consent
+[09:38:29][effect_impl.cpp:22746]: [2200.2.8] Log effect, file: events/assign.txt line: 158. SHLAB C22 3 legal
+[09:38:29][effect_impl.cpp:22746]: [2200.2.8] Log effect, file: events/assign.txt line: 160. SHLAB C22 3 cautious
+[09:38:29][effect_impl.cpp:22746]: [2200.2.8] Log effect, file: events/assign.txt line: 161. SHLAB C22 3 assess
+[09:38:29][effect_impl.cpp:22746]: [2200.2.8] Log effect, file: events/assign.txt line: 163. SHLAB C22 3 loss
+[09:38:29][effect_impl.cpp:22746]: [2200.2.8] Log effect, file: events/assign.txt line: 167. SHLAB C22 3 available
+[09:38:29][effect_impl.cpp:22746]: [2200.2.8] Log effect, file: events/assign.txt line: 170. SHLAB C22 3 liquid
+[09:38:29][effect_impl.cpp:22746]: [2200.2.8] Log effect, file: events/assign.txt line: 171. SHLAB C22 3 needs
+[09:38:29][effect_impl.cpp:22746]: [2200.2.8] Log effect, file: events/assign.txt line: 173. SHLAB C22 3 end
+[09:38:29][effect_impl.cpp:22746]: [2200.2.8] Log effect, file: events/assign.txt line: 147. SHLAB C22 2 begin
+[09:38:29][effect_impl.cpp:22746]: [2200.2.8] Log effect, file: events/assign.txt line: 152. SHLAB C22 2 compare consumer_goods 48.41443 77.1402 28.72577 1.6854
+[09:38:29][effect_impl.cpp:22746]: [2200.2.8] Log effect, file: events/assign.txt line: 156. SHLAB C22 2 balance 1298.41443 11.00869 221.00869
+[09:38:29][effect_impl.cpp:22746]: [2200.2.8] Log effect, file: events/assign.txt line: 157. SHLAB C22 2 consent
+[09:38:29][effect_impl.cpp:22746]: [2200.2.8] Log effect, file: events/assign.txt line: 158. SHLAB C22 2 legal
+[09:38:29][effect_impl.cpp:22746]: [2200.2.8] Log effect, file: events/assign.txt line: 161. SHLAB C22 2 assess
+[09:38:29][effect_impl.cpp:22746]: [2200.2.8] Log effect, file: events/assign.txt line: 163. SHLAB C22 2 loss
+[09:38:29][effect_impl.cpp:22746]: [2200.2.8] Log effect, file: events/assign.txt line: 165. SHLAB C22 2 room
+[09:38:29][effect_impl.cpp:22746]: [2200.2.8] Log effect, file: events/assign.txt line: 167. SHLAB C22 2 available
+[09:38:29][effect_impl.cpp:22746]: [2200.2.8] Log effect, file: events/assign.txt line: 170. SHLAB C22 2 liquid
+[09:38:29][effect_impl.cpp:22746]: [2200.2.8] Log effect, file: events/assign.txt line: 171. SHLAB C22 2 needs
+[09:38:29][effect_impl.cpp:22746]: [2200.2.8] Log effect, file: events/assign.txt line: 172. SHLAB C22 2 old ratio
+[09:38:29][effect_impl.cpp:22746]: [2200.2.8] Log effect, file: events/assign.txt line: 173. SHLAB C22 2 end
+[09:38:33][effect_impl.cpp:22746]: [2200.2.19] Log effect, file: events/assign.txt line: 147. SHLAB C22 1 begin
+[09:38:33][effect_impl.cpp:22746]: [2200.2.19] Log effect, file: events/assign.txt line: 152. SHLAB C22 1 compare consumer_goods 35.97156 80.20644 44.23488 0.81319
+[09:38:33][effect_impl.cpp:22746]: [2200.2.19] Log effect, file: events/assign.txt line: 156. SHLAB C22 1 balance 1285.97156 14.68709 224.68709
+[09:38:33][effect_impl.cpp:22746]: [2200.2.19] Log effect, file: events/assign.txt line: 157. SHLAB C22 1 consent
+[09:38:33][effect_impl.cpp:22746]: [2200.2.19] Log effect, file: events/assign.txt line: 158. SHLAB C22 1 legal
+[09:38:33][effect_impl.cpp:22746]: [2200.2.19] Log effect, file: events/assign.txt line: 161. SHLAB C22 1 assess
+[09:38:33][effect_impl.cpp:22746]: [2200.2.19] Log effect, file: events/assign.txt line: 163. SHLAB C22 1 loss
+[09:38:33][effect_impl.cpp:22746]: [2200.2.19] Log effect, file: events/assign.txt line: 167. SHLAB C22 1 available
+[09:38:33][effect_impl.cpp:22746]: [2200.2.19] Log effect, file: events/assign.txt line: 170. SHLAB C22 1 liquid
+[09:38:33][effect_impl.cpp:22746]: [2200.2.19] Log effect, file: events/assign.txt line: 171. SHLAB C22 1 needs
+[09:38:33][effect_impl.cpp:22746]: [2200.2.19] Log effect, file: events/assign.txt line: 173. SHLAB C22 1 end
+[09:38:33][effect_impl.cpp:22746]: [2200.2.19] Log effect, file: events/assign.txt line: 147. SHLAB C22 4 begin
+[09:38:33][effect_impl.cpp:22746]: [2200.2.19] Log effect, file: events/assign.txt line: 152. SHLAB C22 4 compare consumer_goods 39.99237 82.60406 42.61169 0.93853
+[09:38:33][effect_impl.cpp:22746]: [2200.2.19] Log effect, file: events/assign.txt line: 156. SHLAB C22 4 balance 1289.99237 15.20087 225.20087
+[09:38:33][effect_impl.cpp:22746]: [2200.2.19] Log effect, file: events/assign.txt line: 157. SHLAB C22 4 consent
+[09:38:33][effect_impl.cpp:22746]: [2200.2.19] Log effect, file: events/assign.txt line: 158. SHLAB C22 4 legal
+[09:38:33][effect_impl.cpp:22746]: [2200.2.19] Log effect, file: events/assign.txt line: 160. SHLAB C22 4 cautious
+[09:38:33][effect_impl.cpp:22746]: [2200.2.19] Log effect, file: events/assign.txt line: 161. SHLAB C22 4 assess
+[09:38:33][effect_impl.cpp:22746]: [2200.2.19] Log effect, file: events/assign.txt line: 163. SHLAB C22 4 loss
+[09:38:33][effect_impl.cpp:22746]: [2200.2.19] Log effect, file: events/assign.txt line: 167. SHLAB C22 4 available
+[09:38:33][effect_impl.cpp:22746]: [2200.2.19] Log effect, file: events/assign.txt line: 170. SHLAB C22 4 liquid
+[09:38:33][effect_impl.cpp:22746]: [2200.2.19] Log effect, file: events/assign.txt line: 171. SHLAB C22 4 needs
+[09:38:33][effect_impl.cpp:22746]: [2200.2.19] Log effect, file: events/assign.txt line: 173. SHLAB C22 4 end
+[09:38:33][effect_impl.cpp:22746]: [2200.2.19] Log effect, file: events/assign.txt line: 147. SHLAB C22 3 begin
+[09:38:33][effect_impl.cpp:22746]: [2200.2.19] Log effect, file: events/assign.txt line: 152. SHLAB C22 3 compare consumer_goods 33.42064 77.64814 44.2275 0.75565
+[09:38:33][effect_impl.cpp:22746]: [2200.2.19] Log effect, file: events/assign.txt line: 156. SHLAB C22 3 balance 1283.42064 14.13888 224.13888
+[09:38:33][effect_impl.cpp:22746]: [2200.2.19] Log effect, file: events/assign.txt line: 157. SHLAB C22 3 consent
+[09:38:33][effect_impl.cpp:22746]: [2200.2.19] Log effect, file: events/assign.txt line: 158. SHLAB C22 3 legal
+[09:38:33][effect_impl.cpp:22746]: [2200.2.19] Log effect, file: events/assign.txt line: 160. SHLAB C22 3 cautious
+[09:38:33][effect_impl.cpp:22746]: [2200.2.19] Log effect, file: events/assign.txt line: 161. SHLAB C22 3 assess
+[09:38:33][effect_impl.cpp:22746]: [2200.2.19] Log effect, file: events/assign.txt line: 163. SHLAB C22 3 loss
+[09:38:33][effect_impl.cpp:22746]: [2200.2.19] Log effect, file: events/assign.txt line: 167. SHLAB C22 3 available
+[09:38:33][effect_impl.cpp:22746]: [2200.2.19] Log effect, file: events/assign.txt line: 170. SHLAB C22 3 liquid
+[09:38:33][effect_impl.cpp:22746]: [2200.2.19] Log effect, file: events/assign.txt line: 171. SHLAB C22 3 needs
+[09:38:33][effect_impl.cpp:22746]: [2200.2.19] Log effect, file: events/assign.txt line: 173. SHLAB C22 3 end
+[09:38:33][effect_impl.cpp:22746]: [2200.2.19] Log effect, file: events/assign.txt line: 147. SHLAB C22 2 begin
+[09:38:33][effect_impl.cpp:22746]: [2200.2.19] Log effect, file: events/assign.txt line: 152. SHLAB C22 2 compare consumer_goods 48.41443 77.1402 28.72577 1.6854
+[09:38:33][effect_impl.cpp:22746]: [2200.2.19] Log effect, file: events/assign.txt line: 156. SHLAB C22 2 balance 1298.41443 11.00869 221.00869
+[09:38:33][effect_impl.cpp:22746]: [2200.2.19] Log effect, file: events/assign.txt line: 157. SHLAB C22 2 consent
+[09:38:33][effect_impl.cpp:22746]: [2200.2.19] Log effect, file: events/assign.txt line: 158. SHLAB C22 2 legal
+[09:38:33][effect_impl.cpp:22746]: [2200.2.19] Log effect, file: events/assign.txt line: 161. SHLAB C22 2 assess
+[09:38:33][effect_impl.cpp:22746]: [2200.2.19] Log effect, file: events/assign.txt line: 163. SHLAB C22 2 loss
+[09:38:33][effect_impl.cpp:22746]: [2200.2.19] Log effect, file: events/assign.txt line: 165. SHLAB C22 2 room
+[09:38:33][effect_impl.cpp:22746]: [2200.2.19] Log effect, file: events/assign.txt line: 167. SHLAB C22 2 available
+[09:38:33][effect_impl.cpp:22746]: [2200.2.19] Log effect, file: events/assign.txt line: 170. SHLAB C22 2 liquid
+[09:38:33][effect_impl.cpp:22746]: [2200.2.19] Log effect, file: events/assign.txt line: 171. SHLAB C22 2 needs
+[09:38:33][effect_impl.cpp:22746]: [2200.2.19] Log effect, file: events/assign.txt line: 172. SHLAB C22 2 old ratio
+[09:38:33][effect_impl.cpp:22746]: [2200.2.19] Log effect, file: events/assign.txt line: 173. SHLAB C22 2 end
+[09:38:34][effect_impl.cpp:22746]: [2200.2.23] Log effect, file: events/assign.txt line: 147. SHLAB C22 1 begin
+[09:38:34][effect_impl.cpp:22746]: [2200.2.23] Log effect, file: events/assign.txt line: 152. SHLAB C22 1 compare consumer_goods 35.97156 80.20644 44.23488 0.81319
+[09:38:34][effect_impl.cpp:22746]: [2200.2.23] Log effect, file: events/assign.txt line: 156. SHLAB C22 1 balance 1285.97156 14.68709 224.68709
+[09:38:34][effect_impl.cpp:22746]: [2200.2.23] Log effect, file: events/assign.txt line: 157. SHLAB C22 1 consent
+[09:38:34][effect_impl.cpp:22746]: [2200.2.23] Log effect, file: events/assign.txt line: 158. SHLAB C22 1 legal
+[09:38:34][effect_impl.cpp:22746]: [2200.2.23] Log effect, file: events/assign.txt line: 161. SHLAB C22 1 assess
+[09:38:34][effect_impl.cpp:22746]: [2200.2.23] Log effect, file: events/assign.txt line: 163. SHLAB C22 1 loss
+[09:38:34][effect_impl.cpp:22746]: [2200.2.23] Log effect, file: events/assign.txt line: 167. SHLAB C22 1 available
+[09:38:34][effect_impl.cpp:22746]: [2200.2.23] Log effect, file: events/assign.txt line: 170. SHLAB C22 1 liquid
+[09:38:34][effect_impl.cpp:22746]: [2200.2.23] Log effect, file: events/assign.txt line: 171. SHLAB C22 1 needs
+[09:38:34][effect_impl.cpp:22746]: [2200.2.23] Log effect, file: events/assign.txt line: 173. SHLAB C22 1 end
+[09:38:34][effect_impl.cpp:22746]: [2200.2.23] Log effect, file: events/assign.txt line: 147. SHLAB C22 4 begin
+[09:38:34][effect_impl.cpp:22746]: [2200.2.23] Log effect, file: events/assign.txt line: 152. SHLAB C22 4 compare consumer_goods 39.99237 82.60406 42.61169 0.93853
+[09:38:34][effect_impl.cpp:22746]: [2200.2.23] Log effect, file: events/assign.txt line: 156. SHLAB C22 4 balance 1289.99237 15.20087 225.20087
+[09:38:34][effect_impl.cpp:22746]: [2200.2.23] Log effect, file: events/assign.txt line: 157. SHLAB C22 4 consent
+[09:38:34][effect_impl.cpp:22746]: [2200.2.23] Log effect, file: events/assign.txt line: 158. SHLAB C22 4 legal
+[09:38:34][effect_impl.cpp:22746]: [2200.2.23] Log effect, file: events/assign.txt line: 160. SHLAB C22 4 cautious
+[09:38:34][effect_impl.cpp:22746]: [2200.2.23] Log effect, file: events/assign.txt line: 161. SHLAB C22 4 assess
+[09:38:34][effect_impl.cpp:22746]: [2200.2.23] Log effect, file: events/assign.txt line: 163. SHLAB C22 4 loss
+[09:38:34][effect_impl.cpp:22746]: [2200.2.23] Log effect, file: events/assign.txt line: 167. SHLAB C22 4 available
+[09:38:34][effect_impl.cpp:22746]: [2200.2.23] Log effect, file: events/assign.txt line: 170. SHLAB C22 4 liquid
+[09:38:34][effect_impl.cpp:22746]: [2200.2.23] Log effect, file: events/assign.txt line: 171. SHLAB C22 4 needs
+[09:38:34][effect_impl.cpp:22746]: [2200.2.23] Log effect, file: events/assign.txt line: 173. SHLAB C22 4 end
+[09:38:34][effect_impl.cpp:22746]: [2200.2.23] Log effect, file: events/assign.txt line: 147. SHLAB C22 3 begin
+[09:38:34][effect_impl.cpp:22746]: [2200.2.23] Log effect, file: events/assign.txt line: 152. SHLAB C22 3 compare consumer_goods 33.42064 77.64814 44.2275 0.75565
+[09:38:34][effect_impl.cpp:22746]: [2200.2.23] Log effect, file: events/assign.txt line: 156. SHLAB C22 3 balance 1283.42064 14.13888 224.13888
+[09:38:34][effect_impl.cpp:22746]: [2200.2.23] Log effect, file: events/assign.txt line: 157. SHLAB C22 3 consent
+[09:38:34][effect_impl.cpp:22746]: [2200.2.23] Log effect, file: events/assign.txt line: 158. SHLAB C22 3 legal
+[09:38:34][effect_impl.cpp:22746]: [2200.2.23] Log effect, file: events/assign.txt line: 160. SHLAB C22 3 cautious
+[09:38:34][effect_impl.cpp:22746]: [2200.2.23] Log effect, file: events/assign.txt line: 161. SHLAB C22 3 assess
+[09:38:34][effect_impl.cpp:22746]: [2200.2.23] Log effect, file: events/assign.txt line: 163. SHLAB C22 3 loss
+[09:38:34][effect_impl.cpp:22746]: [2200.2.23] Log effect, file: events/assign.txt line: 167. SHLAB C22 3 available
+[09:38:34][effect_impl.cpp:22746]: [2200.2.23] Log effect, file: events/assign.txt line: 170. SHLAB C22 3 liquid
+[09:38:34][effect_impl.cpp:22746]: [2200.2.23] Log effect, file: events/assign.txt line: 171. SHLAB C22 3 needs
+[09:38:34][effect_impl.cpp:22746]: [2200.2.23] Log effect, file: events/assign.txt line: 173. SHLAB C22 3 end
+[09:38:34][effect_impl.cpp:22746]: [2200.2.23] Log effect, file: events/assign.txt line: 224. SHLAB C22 3 fixture new outpost
+[09:38:34][effect_impl.cpp:22746]: [2200.2.23] Log effect, file: events/assign.txt line: 147. SHLAB C22 2 begin
+[09:38:34][effect_impl.cpp:22746]: [2200.2.23] Log effect, file: events/assign.txt line: 152. SHLAB C22 2 compare consumer_goods 48.41443 77.1402 28.72577 1.6854
+[09:38:34][effect_impl.cpp:22746]: [2200.2.23] Log effect, file: events/assign.txt line: 156. SHLAB C22 2 balance 1298.41443 11.00869 221.00869
+[09:38:34][effect_impl.cpp:22746]: [2200.2.23] Log effect, file: events/assign.txt line: 157. SHLAB C22 2 consent
+[09:38:34][effect_impl.cpp:22746]: [2200.2.23] Log effect, file: events/assign.txt line: 158. SHLAB C22 2 legal
+[09:38:34][effect_impl.cpp:22746]: [2200.2.23] Log effect, file: events/assign.txt line: 161. SHLAB C22 2 assess
+[09:38:34][effect_impl.cpp:22746]: [2200.2.23] Log effect, file: events/assign.txt line: 163. SHLAB C22 2 loss
+[09:38:34][effect_impl.cpp:22746]: [2200.2.23] Log effect, file: events/assign.txt line: 165. SHLAB C22 2 room
+[09:38:34][effect_impl.cpp:22746]: [2200.2.23] Log effect, file: events/assign.txt line: 167. SHLAB C22 2 available
+[09:38:34][effect_impl.cpp:22746]: [2200.2.23] Log effect, file: events/assign.txt line: 170. SHLAB C22 2 liquid
+[09:38:34][effect_impl.cpp:22746]: [2200.2.23] Log effect, file: events/assign.txt line: 171. SHLAB C22 2 needs
+[09:38:34][effect_impl.cpp:22746]: [2200.2.23] Log effect, file: events/assign.txt line: 172. SHLAB C22 2 old ratio
+[09:38:34][effect_impl.cpp:22746]: [2200.2.23] Log effect, file: events/assign.txt line: 173. SHLAB C22 2 end
+[09:38:34][effect_impl.cpp:22746]: [2200.2.24] Log effect, file: events/assign.txt line: 224. SHLAB C22 1 fixture new outpost
+[09:38:34][effect_impl.cpp:22746]: [2200.2.24] Log effect, file: events/assign.txt line: 147. SHLAB C22 3 begin
+[09:38:34][effect_impl.cpp:22746]: [2200.2.24] Log effect, file: events/assign.txt line: 152. SHLAB C22 3 compare consumer_goods 33.42064 77.64814 44.2275 0.75565
+[09:38:34][effect_impl.cpp:22746]: [2200.2.24] Log effect, file: events/assign.txt line: 156. SHLAB C22 3 balance 1283.42064 14.13888 224.13888
+[09:38:34][effect_impl.cpp:22746]: [2200.2.24] Log effect, file: events/assign.txt line: 157. SHLAB C22 3 consent
+[09:38:34][effect_impl.cpp:22746]: [2200.2.24] Log effect, file: events/assign.txt line: 158. SHLAB C22 3 legal
+[09:38:34][effect_impl.cpp:22746]: [2200.2.24] Log effect, file: events/assign.txt line: 160. SHLAB C22 3 cautious
+[09:38:34][effect_impl.cpp:22746]: [2200.2.24] Log effect, file: events/assign.txt line: 161. SHLAB C22 3 assess
+[09:38:34][effect_impl.cpp:22746]: [2200.2.24] Log effect, file: events/assign.txt line: 163. SHLAB C22 3 loss
+[09:38:34][effect_impl.cpp:22746]: [2200.2.24] Log effect, file: events/assign.txt line: 164. SHLAB C22 3 inside
+[09:38:34][effect_impl.cpp:22746]: [2200.2.24] Log effect, file: events/assign.txt line: 167. SHLAB C22 3 available
+[09:38:34][effect_impl.cpp:22746]: [2200.2.24] Log effect, file: events/assign.txt line: 170. SHLAB C22 3 liquid
+[09:38:34][effect_impl.cpp:22746]: [2200.2.24] Log effect, file: events/assign.txt line: 171. SHLAB C22 3 needs
+[09:38:34][effect_impl.cpp:22746]: [2200.2.24] Log effect, file: events/assign.txt line: 173. SHLAB C22 3 end
+[09:38:35][effect_impl.cpp:22746]: [2200.2.25] Log effect, file: events/assign.txt line: 147. SHLAB C22 1 begin
+[09:38:35][effect_impl.cpp:22746]: [2200.2.25] Log effect, file: events/assign.txt line: 152. SHLAB C22 1 compare consumer_goods 35.97156 80.20644 44.23488 0.81319
+[09:38:35][effect_impl.cpp:22746]: [2200.2.25] Log effect, file: events/assign.txt line: 156. SHLAB C22 1 balance 1285.97156 14.68709 224.68709
+[09:38:35][effect_impl.cpp:22746]: [2200.2.25] Log effect, file: events/assign.txt line: 157. SHLAB C22 1 consent
+[09:38:35][effect_impl.cpp:22746]: [2200.2.25] Log effect, file: events/assign.txt line: 158. SHLAB C22 1 legal
+[09:38:35][effect_impl.cpp:22746]: [2200.2.25] Log effect, file: events/assign.txt line: 161. SHLAB C22 1 assess
+[09:38:35][effect_impl.cpp:22746]: [2200.2.25] Log effect, file: events/assign.txt line: 163. SHLAB C22 1 loss
+[09:38:35][effect_impl.cpp:22746]: [2200.2.25] Log effect, file: events/assign.txt line: 164. SHLAB C22 1 inside
+[09:38:35][effect_impl.cpp:22746]: [2200.2.25] Log effect, file: events/assign.txt line: 167. SHLAB C22 1 available
+[09:38:35][effect_impl.cpp:22746]: [2200.2.25] Log effect, file: events/assign.txt line: 170. SHLAB C22 1 liquid
+[09:38:35][effect_impl.cpp:22746]: [2200.2.25] Log effect, file: events/assign.txt line: 171. SHLAB C22 1 needs
+[09:38:35][effect_impl.cpp:22746]: [2200.2.25] Log effect, file: events/assign.txt line: 173. SHLAB C22 1 end
+[09:38:35][effect_impl.cpp:22746]: [2200.2.25] Log effect, file: events/sihai_response.txt line: 82. SIHAI INDUSTRY HOLD
+[09:38:35][effect_impl.cpp:22746]: [2200.2.26] Log effect, file: events/sihai_response.txt line: 82. SIHAI INDUSTRY HOLD
+[09:38:35][effect_impl.cpp:22746]: [2200.2.26] Log effect, file: events/assign.txt line: 224. SHLAB C22 4 fixture new outpost
+[09:38:35][effect_impl.cpp:22746]: [2200.2.26] Log effect, file: events/assign.txt line: 224. SHLAB C22 2 fixture new outpost
+[09:38:35][effect_impl.cpp:22746]: [2200.2.27] Log effect, file: events/assign.txt line: 147. SHLAB C22 4 begin
+[09:38:35][effect_impl.cpp:22746]: [2200.2.27] Log effect, file: events/assign.txt line: 152. SHLAB C22 4 compare consumer_goods 39.99237 82.60406 42.61169 0.93853
+[09:38:35][effect_impl.cpp:22746]: [2200.2.27] Log effect, file: events/assign.txt line: 156. SHLAB C22 4 balance 1289.99237 15.20087 225.20087
+[09:38:35][effect_impl.cpp:22746]: [2200.2.27] Log effect, file: events/assign.txt line: 157. SHLAB C22 4 consent
+[09:38:35][effect_impl.cpp:22746]: [2200.2.27] Log effect, file: events/assign.txt line: 158. SHLAB C22 4 legal
+[09:38:35][effect_impl.cpp:22746]: [2200.2.27] Log effect, file: events/assign.txt line: 160. SHLAB C22 4 cautious
+[09:38:35][effect_impl.cpp:22746]: [2200.2.27] Log effect, file: events/assign.txt line: 161. SHLAB C22 4 assess
+[09:38:35][effect_impl.cpp:22746]: [2200.2.27] Log effect, file: events/assign.txt line: 163. SHLAB C22 4 loss
+[09:38:35][effect_impl.cpp:22746]: [2200.2.27] Log effect, file: events/assign.txt line: 164. SHLAB C22 4 inside
+[09:38:35][effect_impl.cpp:22746]: [2200.2.27] Log effect, file: events/assign.txt line: 167. SHLAB C22 4 available
+[09:38:35][effect_impl.cpp:22746]: [2200.2.27] Log effect, file: events/assign.txt line: 170. SHLAB C22 4 liquid
+[09:38:35][effect_impl.cpp:22746]: [2200.2.27] Log effect, file: events/assign.txt line: 171. SHLAB C22 4 needs
+[09:38:35][effect_impl.cpp:22746]: [2200.2.27] Log effect, file: events/assign.txt line: 173. SHLAB C22 4 end
+[09:38:35][effect_impl.cpp:22746]: [2200.2.27] Log effect, file: events/assign.txt line: 147. SHLAB C22 2 begin
+[09:38:35][effect_impl.cpp:22746]: [2200.2.27] Log effect, file: events/assign.txt line: 152. SHLAB C22 2 compare consumer_goods 48.41443 77.1402 28.72577 1.6854
+[09:38:35][effect_impl.cpp:22746]: [2200.2.27] Log effect, file: events/assign.txt line: 156. SHLAB C22 2 balance 1298.41443 11.00869 221.00869
+[09:38:35][effect_impl.cpp:22746]: [2200.2.27] Log effect, file: events/assign.txt line: 157. SHLAB C22 2 consent
+[09:38:35][effect_impl.cpp:22746]: [2200.2.27] Log effect, file: events/assign.txt line: 158. SHLAB C22 2 legal
+[09:38:35][effect_impl.cpp:22746]: [2200.2.27] Log effect, file: events/assign.txt line: 161. SHLAB C22 2 assess
+[09:38:35][effect_impl.cpp:22746]: [2200.2.27] Log effect, file: events/assign.txt line: 163. SHLAB C22 2 loss
+[09:38:35][effect_impl.cpp:22746]: [2200.2.27] Log effect, file: events/assign.txt line: 164. SHLAB C22 2 inside
+[09:38:35][effect_impl.cpp:22746]: [2200.2.27] Log effect, file: events/assign.txt line: 165. SHLAB C22 2 room
+[09:38:35][effect_impl.cpp:22746]: [2200.2.27] Log effect, file: events/assign.txt line: 166. SHLAB C22 2 case
+[09:38:35][effect_impl.cpp:22746]: [2200.2.27] Log effect, file: events/assign.txt line: 167. SHLAB C22 2 available
+[09:38:35][effect_impl.cpp:22746]: [2200.2.27] Log effect, file: events/assign.txt line: 170. SHLAB C22 2 liquid
+[09:38:35][effect_impl.cpp:22746]: [2200.2.27] Log effect, file: events/assign.txt line: 171. SHLAB C22 2 needs
+[09:38:35][effect_impl.cpp:22746]: [2200.2.27] Log effect, file: events/assign.txt line: 172. SHLAB C22 2 old ratio
+[09:38:35][effect_impl.cpp:22746]: [2200.2.27] Log effect, file: events/assign.txt line: 173. SHLAB C22 2 end
+[09:38:36][effect_impl.cpp:22746]: [2200.2.28] Log effect, file: events/sihai_response.txt line: 82. SIHAI INDUSTRY HOLD
+[09:38:36][effect_impl.cpp:22746]: [2200.2.28] Log effect, file: events/sihai_response.txt line: 80. SIHAI INDUSTRY CONSIDER
+[09:38:37][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 147. SHLAB C22 1 begin
+[09:38:37][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 152. SHLAB C22 1 compare consumer_goods 35.97156 80.20644 44.23488 0.81319
+[09:38:37][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 156. SHLAB C22 1 balance 1285.97156 14.68709 224.68709
+[09:38:37][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 157. SHLAB C22 1 consent
+[09:38:37][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 158. SHLAB C22 1 legal
+[09:38:37][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 163. SHLAB C22 1 loss
+[09:38:37][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 164. SHLAB C22 1 inside
+[09:38:37][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 167. SHLAB C22 1 available
+[09:38:37][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 170. SHLAB C22 1 liquid
+[09:38:37][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 171. SHLAB C22 1 needs
+[09:38:37][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 173. SHLAB C22 1 end
+[09:38:37][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 147. SHLAB C22 4 begin
+[09:38:37][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 152. SHLAB C22 4 compare consumer_goods 39.99237 82.60406 42.61169 0.93853
+[09:38:37][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 156. SHLAB C22 4 balance 1289.99237 15.20087 225.20087
+[09:38:37][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 157. SHLAB C22 4 consent
+[09:38:37][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 158. SHLAB C22 4 legal
+[09:38:37][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 160. SHLAB C22 4 cautious
+[09:38:37][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 163. SHLAB C22 4 loss
+[09:38:37][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 164. SHLAB C22 4 inside
+[09:38:37][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 167. SHLAB C22 4 available
+[09:38:37][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 170. SHLAB C22 4 liquid
+[09:38:37][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 171. SHLAB C22 4 needs
+[09:38:37][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 173. SHLAB C22 4 end
+[09:38:37][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 147. SHLAB C22 3 begin
+[09:38:37][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 152. SHLAB C22 3 compare consumer_goods 33.42064 77.64814 44.2275 0.75565
+[09:38:37][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 156. SHLAB C22 3 balance 1283.42064 14.13888 224.13888
+[09:38:37][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 157. SHLAB C22 3 consent
+[09:38:37][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 158. SHLAB C22 3 legal
+[09:38:37][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 160. SHLAB C22 3 cautious
+[09:38:37][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 163. SHLAB C22 3 loss
+[09:38:37][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 164. SHLAB C22 3 inside
+[09:38:37][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 167. SHLAB C22 3 available
+[09:38:37][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 170. SHLAB C22 3 liquid
+[09:38:37][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 171. SHLAB C22 3 needs
+[09:38:37][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 173. SHLAB C22 3 end
+[09:38:37][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 147. SHLAB C22 2 begin
+[09:38:37][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 152. SHLAB C22 2 compare consumer_goods 48.41443 77.1402 28.72577 1.6854
+[09:38:37][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 156. SHLAB C22 2 balance 1298.41443 11.00869 221.00869
+[09:38:37][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 157. SHLAB C22 2 consent
+[09:38:37][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 158. SHLAB C22 2 legal
+[09:38:37][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 162. SHLAB C22 2 repeat
+[09:38:37][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 163. SHLAB C22 2 loss
+[09:38:37][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 164. SHLAB C22 2 inside
+[09:38:37][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 165. SHLAB C22 2 room
+[09:38:37][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 166. SHLAB C22 2 case
+[09:38:37][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 167. SHLAB C22 2 available
+[09:38:37][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 170. SHLAB C22 2 liquid
+[09:38:37][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 171. SHLAB C22 2 needs
+[09:38:37][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 172. SHLAB C22 2 old ratio
+[09:38:37][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/assign.txt line: 173. SHLAB C22 2 end
+[09:38:38][effect_impl.cpp:22746]: [2200.3.4] Log effect, file: events/assign.txt line: 147. SHLAB C22 1 begin
+[09:38:38][effect_impl.cpp:22746]: [2200.3.4] Log effect, file: events/assign.txt line: 152. SHLAB C22 1 compare consumer_goods 35.08547 76.91499 41.82952 0.83877
+[09:38:38][effect_impl.cpp:22746]: [2200.3.4] Log effect, file: events/assign.txt line: 156. SHLAB C22 1 balance 1321.05703 13.98178 238.66887
+[09:38:38][effect_impl.cpp:22746]: [2200.3.4] Log effect, file: events/assign.txt line: 157. SHLAB C22 1 consent
+[09:38:38][effect_impl.cpp:22746]: [2200.3.4] Log effect, file: events/assign.txt line: 158. SHLAB C22 1 legal
+[09:38:38][effect_impl.cpp:22746]: [2200.3.4] Log effect, file: events/assign.txt line: 163. SHLAB C22 1 loss
+[09:38:38][effect_impl.cpp:22746]: [2200.3.4] Log effect, file: events/assign.txt line: 164. SHLAB C22 1 inside
+[09:38:38][effect_impl.cpp:22746]: [2200.3.4] Log effect, file: events/assign.txt line: 167. SHLAB C22 1 available
+[09:38:38][effect_impl.cpp:22746]: [2200.3.4] Log effect, file: events/assign.txt line: 170. SHLAB C22 1 liquid
+[09:38:38][effect_impl.cpp:22746]: [2200.3.4] Log effect, file: events/assign.txt line: 171. SHLAB C22 1 needs
+[09:38:38][effect_impl.cpp:22746]: [2200.3.4] Log effect, file: events/assign.txt line: 173. SHLAB C22 1 end
+[09:38:38][effect_impl.cpp:22746]: [2200.3.4] Log effect, file: events/assign.txt line: 147. SHLAB C22 4 begin
+[09:38:38][effect_impl.cpp:22746]: [2200.3.4] Log effect, file: events/assign.txt line: 152. SHLAB C22 4 compare consumer_goods 38.6124 78.85262 40.24022 0.95954
+[09:38:38][effect_impl.cpp:22746]: [2200.3.4] Log effect, file: events/assign.txt line: 156. SHLAB C22 4 balance 1328.60477 14.39699 239.59786
+[09:38:38][effect_impl.cpp:22746]: [2200.3.4] Log effect, file: events/assign.txt line: 157. SHLAB C22 4 consent
+[09:38:38][effect_impl.cpp:22746]: [2200.3.4] Log effect, file: events/assign.txt line: 158. SHLAB C22 4 legal
+[09:38:38][effect_impl.cpp:22746]: [2200.3.4] Log effect, file: events/assign.txt line: 160. SHLAB C22 4 cautious
+[09:38:38][effect_impl.cpp:22746]: [2200.3.4] Log effect, file: events/assign.txt line: 163. SHLAB C22 4 loss
+[09:38:38][effect_impl.cpp:22746]: [2200.3.4] Log effect, file: events/assign.txt line: 164. SHLAB C22 4 inside
+[09:38:38][effect_impl.cpp:22746]: [2200.3.4] Log effect, file: events/assign.txt line: 167. SHLAB C22 4 available
+[09:38:38][effect_impl.cpp:22746]: [2200.3.4] Log effect, file: events/assign.txt line: 170. SHLAB C22 4 liquid
+[09:38:38][effect_impl.cpp:22746]: [2200.3.4] Log effect, file: events/assign.txt line: 171. SHLAB C22 4 needs
+[09:38:38][effect_impl.cpp:22746]: [2200.3.4] Log effect, file: events/assign.txt line: 173. SHLAB C22 4 end
+[09:38:38][effect_impl.cpp:22746]: [2200.3.4] Log effect, file: events/assign.txt line: 147. SHLAB C22 3 begin
+[09:38:38][effect_impl.cpp:22746]: [2200.3.4] Log effect, file: events/assign.txt line: 152. SHLAB C22 3 compare consumer_goods 32.71702 74.64699 41.92997 0.78027
+[09:38:38][effect_impl.cpp:22746]: [2200.3.4] Log effect, file: events/assign.txt line: 156. SHLAB C22 3 balance 1316.13766 13.49578 237.63466
+[09:38:38][effect_impl.cpp:22746]: [2200.3.4] Log effect, file: events/assign.txt line: 157. SHLAB C22 3 consent
+[09:38:38][effect_impl.cpp:22746]: [2200.3.4] Log effect, file: events/assign.txt line: 158. SHLAB C22 3 legal
+[09:38:38][effect_impl.cpp:22746]: [2200.3.4] Log effect, file: events/assign.txt line: 160. SHLAB C22 3 cautious
+[09:38:38][effect_impl.cpp:22746]: [2200.3.4] Log effect, file: events/assign.txt line: 163. SHLAB C22 3 loss
+[09:38:38][effect_impl.cpp:22746]: [2200.3.4] Log effect, file: events/assign.txt line: 164. SHLAB C22 3 inside
+[09:38:38][effect_impl.cpp:22746]: [2200.3.4] Log effect, file: events/assign.txt line: 167. SHLAB C22 3 available
+[09:38:38][effect_impl.cpp:22746]: [2200.3.4] Log effect, file: events/assign.txt line: 170. SHLAB C22 3 liquid
+[09:38:38][effect_impl.cpp:22746]: [2200.3.4] Log effect, file: events/assign.txt line: 171. SHLAB C22 3 needs
+[09:38:38][effect_impl.cpp:22746]: [2200.3.4] Log effect, file: events/assign.txt line: 173. SHLAB C22 3 end
+[09:38:38][effect_impl.cpp:22746]: [2200.3.4] Log effect, file: events/assign.txt line: 147. SHLAB C22 2 begin
+[09:38:38][effect_impl.cpp:22746]: [2200.3.4] Log effect, file: events/assign.txt line: 152. SHLAB C22 2 compare consumer_goods 46.20214 73.89269 27.69055 1.66851
+[09:38:38][effect_impl.cpp:22746]: [2200.3.4] Log effect, file: events/assign.txt line: 156. SHLAB C22 2 balance 1344.61657 10.60779 231.61648
+[09:38:38][effect_impl.cpp:22746]: [2200.3.4] Log effect, file: events/assign.txt line: 157. SHLAB C22 2 consent
+[09:38:38][effect_impl.cpp:22746]: [2200.3.4] Log effect, file: events/assign.txt line: 158. SHLAB C22 2 legal
+[09:38:38][effect_impl.cpp:22746]: [2200.3.4] Log effect, file: events/assign.txt line: 162. SHLAB C22 2 repeat
+[09:38:38][effect_impl.cpp:22746]: [2200.3.4] Log effect, file: events/assign.txt line: 163. SHLAB C22 2 loss
+[09:38:38][effect_impl.cpp:22746]: [2200.3.4] Log effect, file: events/assign.txt line: 164. SHLAB C22 2 inside
+[09:38:38][effect_impl.cpp:22746]: [2200.3.4] Log effect, file: events/assign.txt line: 165. SHLAB C22 2 room
+[09:38:38][effect_impl.cpp:22746]: [2200.3.4] Log effect, file: events/assign.txt line: 166. SHLAB C22 2 case
+[09:38:38][effect_impl.cpp:22746]: [2200.3.4] Log effect, file: events/assign.txt line: 167. SHLAB C22 2 available
+[09:38:38][effect_impl.cpp:22746]: [2200.3.4] Log effect, file: events/assign.txt line: 170. SHLAB C22 2 liquid
+[09:38:38][effect_impl.cpp:22746]: [2200.3.4] Log effect, file: events/assign.txt line: 171. SHLAB C22 2 needs
+[09:38:38][effect_impl.cpp:22746]: [2200.3.4] Log effect, file: events/assign.txt line: 172. SHLAB C22 2 old ratio
+[09:38:38][effect_impl.cpp:22746]: [2200.3.4] Log effect, file: events/assign.txt line: 173. SHLAB C22 2 end
+[09:38:42][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/assign.txt line: 147. SHLAB C22 1 begin
+[09:38:42][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/assign.txt line: 152. SHLAB C22 1 compare consumer_goods 35.08547 76.91499 41.82952 0.83877
+[09:38:42][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/assign.txt line: 156. SHLAB C22 1 balance 1321.05703 13.98178 238.66887
+[09:38:42][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/assign.txt line: 157. SHLAB C22 1 consent
+[09:38:42][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/assign.txt line: 158. SHLAB C22 1 legal
+[09:38:42][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/assign.txt line: 163. SHLAB C22 1 loss
+[09:38:42][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/assign.txt line: 167. SHLAB C22 1 available
+[09:38:42][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/assign.txt line: 170. SHLAB C22 1 liquid
+[09:38:42][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/assign.txt line: 171. SHLAB C22 1 needs
+[09:38:42][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/assign.txt line: 173. SHLAB C22 1 end
+[09:38:42][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/assign.txt line: 147. SHLAB C22 4 begin
+[09:38:42][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/assign.txt line: 152. SHLAB C22 4 compare consumer_goods 38.6124 78.85262 40.24022 0.95954
+[09:38:42][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/assign.txt line: 156. SHLAB C22 4 balance 1328.60477 14.39699 239.59786
+[09:38:42][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/assign.txt line: 157. SHLAB C22 4 consent
+[09:38:42][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/assign.txt line: 158. SHLAB C22 4 legal
+[09:38:42][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/assign.txt line: 160. SHLAB C22 4 cautious
+[09:38:42][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/assign.txt line: 163. SHLAB C22 4 loss
+[09:38:42][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/assign.txt line: 167. SHLAB C22 4 available
+[09:38:42][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/assign.txt line: 170. SHLAB C22 4 liquid
+[09:38:42][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/assign.txt line: 171. SHLAB C22 4 needs
+[09:38:42][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/assign.txt line: 173. SHLAB C22 4 end
+[09:38:42][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/assign.txt line: 147. SHLAB C22 3 begin
+[09:38:42][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/assign.txt line: 152. SHLAB C22 3 compare consumer_goods 32.71702 74.64699 41.92997 0.78027
+[09:38:42][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/assign.txt line: 156. SHLAB C22 3 balance 1316.13766 13.49578 237.63466
+[09:38:42][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/assign.txt line: 157. SHLAB C22 3 consent
+[09:38:42][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/assign.txt line: 158. SHLAB C22 3 legal
+[09:38:42][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/assign.txt line: 160. SHLAB C22 3 cautious
+[09:38:42][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/assign.txt line: 163. SHLAB C22 3 loss
+[09:38:42][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/assign.txt line: 167. SHLAB C22 3 available
+[09:38:42][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/assign.txt line: 170. SHLAB C22 3 liquid
+[09:38:42][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/assign.txt line: 171. SHLAB C22 3 needs
+[09:38:42][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/assign.txt line: 173. SHLAB C22 3 end
+[09:38:42][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/assign.txt line: 147. SHLAB C22 2 begin
+[09:38:42][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/assign.txt line: 152. SHLAB C22 2 compare consumer_goods 46.20214 73.89269 27.69055 1.66851
+[09:38:42][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/assign.txt line: 156. SHLAB C22 2 balance 1344.61657 10.60779 231.61648
+[09:38:42][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/assign.txt line: 157. SHLAB C22 2 consent
+[09:38:42][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/assign.txt line: 158. SHLAB C22 2 legal
+[09:38:42][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/assign.txt line: 162. SHLAB C22 2 repeat
+[09:38:42][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/assign.txt line: 163. SHLAB C22 2 loss
+[09:38:42][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/assign.txt line: 165. SHLAB C22 2 room
+[09:38:42][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/assign.txt line: 167. SHLAB C22 2 available
+[09:38:42][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/assign.txt line: 170. SHLAB C22 2 liquid
+[09:38:42][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/assign.txt line: 171. SHLAB C22 2 needs
+[09:38:42][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/assign.txt line: 172. SHLAB C22 2 old ratio
+[09:38:42][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/assign.txt line: 173. SHLAB C22 2 end
+[09:38:45][effect_impl.cpp:22746]: [2200.3.28] Log effect, file: events/assign.txt line: 147. SHLAB C22 1 begin
+[09:38:45][effect_impl.cpp:22746]: [2200.3.28] Log effect, file: events/assign.txt line: 152. SHLAB C22 1 compare consumer_goods 35.08547 76.91499 41.82952 0.83877
+[09:38:45][effect_impl.cpp:22746]: [2200.3.28] Log effect, file: events/assign.txt line: 156. SHLAB C22 1 balance 1321.05703 13.98178 238.66887
+[09:38:45][effect_impl.cpp:22746]: [2200.3.28] Log effect, file: events/assign.txt line: 157. SHLAB C22 1 consent
+[09:38:45][effect_impl.cpp:22746]: [2200.3.28] Log effect, file: events/assign.txt line: 158. SHLAB C22 1 legal
+[09:38:45][effect_impl.cpp:22746]: [2200.3.28] Log effect, file: events/assign.txt line: 163. SHLAB C22 1 loss
+[09:38:45][effect_impl.cpp:22746]: [2200.3.28] Log effect, file: events/assign.txt line: 167. SHLAB C22 1 available
+[09:38:45][effect_impl.cpp:22746]: [2200.3.28] Log effect, file: events/assign.txt line: 170. SHLAB C22 1 liquid
+[09:38:45][effect_impl.cpp:22746]: [2200.3.28] Log effect, file: events/assign.txt line: 171. SHLAB C22 1 needs
+[09:38:45][effect_impl.cpp:22746]: [2200.3.28] Log effect, file: events/assign.txt line: 173. SHLAB C22 1 end
+[09:38:45][effect_impl.cpp:22746]: [2200.3.28] Log effect, file: events/assign.txt line: 147. SHLAB C22 4 begin
+[09:38:45][effect_impl.cpp:22746]: [2200.3.28] Log effect, file: events/assign.txt line: 152. SHLAB C22 4 compare consumer_goods 38.6124 78.85262 40.24022 0.95954
+[09:38:45][effect_impl.cpp:22746]: [2200.3.28] Log effect, file: events/assign.txt line: 156. SHLAB C22 4 balance 1328.60477 14.39699 239.59786
+[09:38:45][effect_impl.cpp:22746]: [2200.3.28] Log effect, file: events/assign.txt line: 157. SHLAB C22 4 consent
+[09:38:45][effect_impl.cpp:22746]: [2200.3.28] Log effect, file: events/assign.txt line: 158. SHLAB C22 4 legal
+[09:38:45][effect_impl.cpp:22746]: [2200.3.28] Log effect, file: events/assign.txt line: 160. SHLAB C22 4 cautious
+[09:38:45][effect_impl.cpp:22746]: [2200.3.28] Log effect, file: events/assign.txt line: 163. SHLAB C22 4 loss
+[09:38:45][effect_impl.cpp:22746]: [2200.3.28] Log effect, file: events/assign.txt line: 167. SHLAB C22 4 available
+[09:38:45][effect_impl.cpp:22746]: [2200.3.28] Log effect, file: events/assign.txt line: 170. SHLAB C22 4 liquid
+[09:38:45][effect_impl.cpp:22746]: [2200.3.28] Log effect, file: events/assign.txt line: 171. SHLAB C22 4 needs
+[09:38:45][effect_impl.cpp:22746]: [2200.3.28] Log effect, file: events/assign.txt line: 173. SHLAB C22 4 end
+[09:38:45][effect_impl.cpp:22746]: [2200.3.28] Log effect, file: events/assign.txt line: 147. SHLAB C22 3 begin
+[09:38:45][effect_impl.cpp:22746]: [2200.3.28] Log effect, file: events/assign.txt line: 152. SHLAB C22 3 compare consumer_goods 32.71702 74.64699 41.92997 0.78027
+[09:38:45][effect_impl.cpp:22746]: [2200.3.28] Log effect, file: events/assign.txt line: 156. SHLAB C22 3 balance 1316.13766 13.49578 237.63466
+[09:38:45][effect_impl.cpp:22746]: [2200.3.28] Log effect, file: events/assign.txt line: 157. SHLAB C22 3 consent
+[09:38:45][effect_impl.cpp:22746]: [2200.3.28] Log effect, file: events/assign.txt line: 158. SHLAB C22 3 legal
+[09:38:45][effect_impl.cpp:22746]: [2200.3.28] Log effect, file: events/assign.txt line: 160. SHLAB C22 3 cautious
+[09:38:45][effect_impl.cpp:22746]: [2200.3.28] Log effect, file: events/assign.txt line: 163. SHLAB C22 3 loss
+[09:38:45][effect_impl.cpp:22746]: [2200.3.28] Log effect, file: events/assign.txt line: 167. SHLAB C22 3 available
+[09:38:45][effect_impl.cpp:22746]: [2200.3.28] Log effect, file: events/assign.txt line: 170. SHLAB C22 3 liquid
+[09:38:45][effect_impl.cpp:22746]: [2200.3.28] Log effect, file: events/assign.txt line: 171. SHLAB C22 3 needs
+[09:38:45][effect_impl.cpp:22746]: [2200.3.28] Log effect, file: events/assign.txt line: 173. SHLAB C22 3 end
+[09:38:45][effect_impl.cpp:22746]: [2200.3.28] Log effect, file: events/assign.txt line: 147. SHLAB C22 2 begin
+[09:38:45][effect_impl.cpp:22746]: [2200.3.28] Log effect, file: events/assign.txt line: 152. SHLAB C22 2 compare consumer_goods 46.20214 73.89269 27.69055 1.66851
+[09:38:45][effect_impl.cpp:22746]: [2200.3.28] Log effect, file: events/assign.txt line: 156. SHLAB C22 2 balance 1344.61657 10.60779 231.61648
+[09:38:45][effect_impl.cpp:22746]: [2200.3.28] Log effect, file: events/assign.txt line: 157. SHLAB C22 2 consent
+[09:38:45][effect_impl.cpp:22746]: [2200.3.28] Log effect, file: events/assign.txt line: 158. SHLAB C22 2 legal
+[09:38:45][effect_impl.cpp:22746]: [2200.3.28] Log effect, file: events/assign.txt line: 162. SHLAB C22 2 repeat
+[09:38:45][effect_impl.cpp:22746]: [2200.3.28] Log effect, file: events/assign.txt line: 163. SHLAB C22 2 loss
+[09:38:45][effect_impl.cpp:22746]: [2200.3.28] Log effect, file: events/assign.txt line: 165. SHLAB C22 2 room
+[09:38:45][effect_impl.cpp:22746]: [2200.3.28] Log effect, file: events/assign.txt line: 167. SHLAB C22 2 available
+[09:38:45][effect_impl.cpp:22746]: [2200.3.28] Log effect, file: events/assign.txt line: 170. SHLAB C22 2 liquid
+[09:38:45][effect_impl.cpp:22746]: [2200.3.28] Log effect, file: events/assign.txt line: 171. SHLAB C22 2 needs
+[09:38:45][effect_impl.cpp:22746]: [2200.3.28] Log effect, file: events/assign.txt line: 172. SHLAB C22 2 old ratio
+[09:38:45][effect_impl.cpp:22746]: [2200.3.28] Log effect, file: events/assign.txt line: 173. SHLAB C22 2 end
+[09:38:51][effect_impl.cpp:22746]: [2200.4.15] Log effect, file: events/assign.txt line: 147. SHLAB C22 1 begin
+[09:38:51][effect_impl.cpp:22746]: [2200.4.15] Log effect, file: events/assign.txt line: 152. SHLAB C22 1 compare consumer_goods 33.70951 73.13364 39.42413 0.85504
+[09:38:51][effect_impl.cpp:22746]: [2200.4.15] Log effect, file: events/assign.txt line: 156. SHLAB C22 1 balance 1354.76654 13.17149 251.84036
+[09:38:51][effect_impl.cpp:22746]: [2200.4.15] Log effect, file: events/assign.txt line: 157. SHLAB C22 1 consent
+[09:38:51][effect_impl.cpp:22746]: [2200.4.15] Log effect, file: events/assign.txt line: 158. SHLAB C22 1 legal
+[09:38:51][effect_impl.cpp:22746]: [2200.4.15] Log effect, file: events/assign.txt line: 163. SHLAB C22 1 loss
+[09:38:51][effect_impl.cpp:22746]: [2200.4.15] Log effect, file: events/assign.txt line: 167. SHLAB C22 1 available
+[09:38:51][effect_impl.cpp:22746]: [2200.4.15] Log effect, file: events/assign.txt line: 170. SHLAB C22 1 liquid
+[09:38:51][effect_impl.cpp:22746]: [2200.4.15] Log effect, file: events/assign.txt line: 171. SHLAB C22 1 needs
+[09:38:51][effect_impl.cpp:22746]: [2200.4.15] Log effect, file: events/assign.txt line: 173. SHLAB C22 1 end
+[09:38:51][effect_impl.cpp:22746]: [2200.4.15] Log effect, file: events/assign.txt line: 147. SHLAB C22 4 begin
+[09:38:51][effect_impl.cpp:22746]: [2200.4.15] Log effect, file: events/assign.txt line: 152. SHLAB C22 4 compare consumer_goods 37.2349 75.10118 37.86628 0.98332
+[09:38:51][effect_impl.cpp:22746]: [2200.4.15] Log effect, file: events/assign.txt line: 156. SHLAB C22 4 balance 1365.83967 13.59311 253.19097
+[09:38:51][effect_impl.cpp:22746]: [2200.4.15] Log effect, file: events/assign.txt line: 157. SHLAB C22 4 consent
+[09:38:51][effect_impl.cpp:22746]: [2200.4.15] Log effect, file: events/assign.txt line: 158. SHLAB C22 4 legal
+[09:38:51][effect_impl.cpp:22746]: [2200.4.15] Log effect, file: events/assign.txt line: 160. SHLAB C22 4 cautious
+[09:38:51][effect_impl.cpp:22746]: [2200.4.15] Log effect, file: events/assign.txt line: 163. SHLAB C22 4 loss
+[09:38:51][effect_impl.cpp:22746]: [2200.4.15] Log effect, file: events/assign.txt line: 167. SHLAB C22 4 available
+[09:38:51][effect_impl.cpp:22746]: [2200.4.15] Log effect, file: events/assign.txt line: 170. SHLAB C22 4 liquid
+[09:38:51][effect_impl.cpp:22746]: [2200.4.15] Log effect, file: events/assign.txt line: 171. SHLAB C22 4 needs
+[09:38:51][effect_impl.cpp:22746]: [2200.4.15] Log effect, file: events/assign.txt line: 173. SHLAB C22 4 end
+[09:38:51][effect_impl.cpp:22746]: [2200.4.15] Log effect, file: events/assign.txt line: 147. SHLAB C22 3 begin
+[09:38:51][effect_impl.cpp:22746]: [2200.4.15] Log effect, file: events/assign.txt line: 152. SHLAB C22 3 compare consumer_goods 31.8047 71.43718 39.63248 0.80249
+[09:38:51][effect_impl.cpp:22746]: [2200.4.15] Log effect, file: events/assign.txt line: 156. SHLAB C22 3 balance 1347.94236 12.80796 250.44262
+[09:38:51][effect_impl.cpp:22746]: [2200.4.15] Log effect, file: events/assign.txt line: 157. SHLAB C22 3 consent
+[09:38:51][effect_impl.cpp:22746]: [2200.4.15] Log effect, file: events/assign.txt line: 158. SHLAB C22 3 legal
+[09:38:51][effect_impl.cpp:22746]: [2200.4.15] Log effect, file: events/assign.txt line: 160. SHLAB C22 3 cautious
+[09:38:51][effect_impl.cpp:22746]: [2200.4.15] Log effect, file: events/assign.txt line: 163. SHLAB C22 3 loss
+[09:38:51][effect_impl.cpp:22746]: [2200.4.15] Log effect, file: events/assign.txt line: 167. SHLAB C22 3 available
+[09:38:51][effect_impl.cpp:22746]: [2200.4.15] Log effect, file: events/assign.txt line: 170. SHLAB C22 3 liquid
+[09:38:51][effect_impl.cpp:22746]: [2200.4.15] Log effect, file: events/assign.txt line: 171. SHLAB C22 3 needs
+[09:38:51][effect_impl.cpp:22746]: [2200.4.15] Log effect, file: events/assign.txt line: 173. SHLAB C22 3 end
+[09:38:51][effect_impl.cpp:22746]: [2200.4.15] Log effect, file: events/assign.txt line: 147. SHLAB C22 2 begin
+[09:38:51][effect_impl.cpp:22746]: [2200.4.15] Log effect, file: events/assign.txt line: 152. SHLAB C22 2 compare consumer_goods 43.05498 69.6983 26.64332 1.61597
+[09:38:51][effect_impl.cpp:22746]: [2200.4.15] Log effect, file: events/assign.txt line: 156. SHLAB C22 2 balance 1387.67155 10.00399 241.62047
+[09:38:51][effect_impl.cpp:22746]: [2200.4.15] Log effect, file: events/assign.txt line: 157. SHLAB C22 2 consent
+[09:38:51][effect_impl.cpp:22746]: [2200.4.15] Log effect, file: events/assign.txt line: 158. SHLAB C22 2 legal
+[09:38:51][effect_impl.cpp:22746]: [2200.4.15] Log effect, file: events/assign.txt line: 162. SHLAB C22 2 repeat
+[09:38:51][effect_impl.cpp:22746]: [2200.4.15] Log effect, file: events/assign.txt line: 163. SHLAB C22 2 loss
+[09:38:51][effect_impl.cpp:22746]: [2200.4.15] Log effect, file: events/assign.txt line: 165. SHLAB C22 2 room
+[09:38:51][effect_impl.cpp:22746]: [2200.4.15] Log effect, file: events/assign.txt line: 167. SHLAB C22 2 available
+[09:38:51][effect_impl.cpp:22746]: [2200.4.15] Log effect, file: events/assign.txt line: 170. SHLAB C22 2 liquid
+[09:38:51][effect_impl.cpp:22746]: [2200.4.15] Log effect, file: events/assign.txt line: 171. SHLAB C22 2 needs
+[09:38:51][effect_impl.cpp:22746]: [2200.4.15] Log effect, file: events/assign.txt line: 172. SHLAB C22 2 old ratio
+[09:38:51][effect_impl.cpp:22746]: [2200.4.15] Log effect, file: events/assign.txt line: 173. SHLAB C22 2 end
+[09:38:52][effect_impl.cpp:22746]: [2200.4.18] Log effect, file: events/assign.txt line: 147. SHLAB C22 1 begin
+[09:38:52][effect_impl.cpp:22746]: [2200.4.18] Log effect, file: events/assign.txt line: 152. SHLAB C22 1 compare consumer_goods 33.70951 73.13364 39.42413 0.85504
+[09:38:52][effect_impl.cpp:22746]: [2200.4.18] Log effect, file: events/assign.txt line: 156. SHLAB C22 1 balance 1354.76654 13.17149 251.84036
+[09:38:52][effect_impl.cpp:22746]: [2200.4.18] Log effect, file: events/assign.txt line: 157. SHLAB C22 1 consent
+[09:38:52][effect_impl.cpp:22746]: [2200.4.18] Log effect, file: events/assign.txt line: 158. SHLAB C22 1 legal
+[09:38:52][effect_impl.cpp:22746]: [2200.4.18] Log effect, file: events/assign.txt line: 163. SHLAB C22 1 loss
+[09:38:52][effect_impl.cpp:22746]: [2200.4.18] Log effect, file: events/assign.txt line: 167. SHLAB C22 1 available
+[09:38:52][effect_impl.cpp:22746]: [2200.4.18] Log effect, file: events/assign.txt line: 170. SHLAB C22 1 liquid
+[09:38:52][effect_impl.cpp:22746]: [2200.4.18] Log effect, file: events/assign.txt line: 171. SHLAB C22 1 needs
+[09:38:52][effect_impl.cpp:22746]: [2200.4.18] Log effect, file: events/assign.txt line: 173. SHLAB C22 1 end
+[09:38:52][effect_impl.cpp:22746]: [2200.4.18] Log effect, file: events/assign.txt line: 147. SHLAB C22 4 begin
+[09:38:52][effect_impl.cpp:22746]: [2200.4.18] Log effect, file: events/assign.txt line: 152. SHLAB C22 4 compare consumer_goods 37.2349 75.10118 37.86628 0.98332
+[09:38:52][effect_impl.cpp:22746]: [2200.4.18] Log effect, file: events/assign.txt line: 156. SHLAB C22 4 balance 1365.83967 13.59311 253.19097
+[09:38:52][effect_impl.cpp:22746]: [2200.4.18] Log effect, file: events/assign.txt line: 157. SHLAB C22 4 consent
+[09:38:52][effect_impl.cpp:22746]: [2200.4.18] Log effect, file: events/assign.txt line: 158. SHLAB C22 4 legal
+[09:38:52][effect_impl.cpp:22746]: [2200.4.18] Log effect, file: events/assign.txt line: 160. SHLAB C22 4 cautious
+[09:38:52][effect_impl.cpp:22746]: [2200.4.18] Log effect, file: events/assign.txt line: 163. SHLAB C22 4 loss
+[09:38:52][effect_impl.cpp:22746]: [2200.4.18] Log effect, file: events/assign.txt line: 167. SHLAB C22 4 available
+[09:38:52][effect_impl.cpp:22746]: [2200.4.18] Log effect, file: events/assign.txt line: 170. SHLAB C22 4 liquid
+[09:38:52][effect_impl.cpp:22746]: [2200.4.18] Log effect, file: events/assign.txt line: 171. SHLAB C22 4 needs
+[09:38:52][effect_impl.cpp:22746]: [2200.4.18] Log effect, file: events/assign.txt line: 173. SHLAB C22 4 end
+[09:38:52][effect_impl.cpp:22746]: [2200.4.18] Log effect, file: events/assign.txt line: 147. SHLAB C22 3 begin
+[09:38:52][effect_impl.cpp:22746]: [2200.4.18] Log effect, file: events/assign.txt line: 152. SHLAB C22 3 compare consumer_goods 31.8047 71.43718 39.63248 0.80249
+[09:38:52][effect_impl.cpp:22746]: [2200.4.18] Log effect, file: events/assign.txt line: 156. SHLAB C22 3 balance 1347.94236 12.80796 250.44262
+[09:38:52][effect_impl.cpp:22746]: [2200.4.18] Log effect, file: events/assign.txt line: 157. SHLAB C22 3 consent
+[09:38:52][effect_impl.cpp:22746]: [2200.4.18] Log effect, file: events/assign.txt line: 158. SHLAB C22 3 legal
+[09:38:52][effect_impl.cpp:22746]: [2200.4.18] Log effect, file: events/assign.txt line: 160. SHLAB C22 3 cautious
+[09:38:52][effect_impl.cpp:22746]: [2200.4.18] Log effect, file: events/assign.txt line: 163. SHLAB C22 3 loss
+[09:38:52][effect_impl.cpp:22746]: [2200.4.18] Log effect, file: events/assign.txt line: 167. SHLAB C22 3 available
+[09:38:52][effect_impl.cpp:22746]: [2200.4.18] Log effect, file: events/assign.txt line: 170. SHLAB C22 3 liquid
+[09:38:52][effect_impl.cpp:22746]: [2200.4.18] Log effect, file: events/assign.txt line: 171. SHLAB C22 3 needs
+[09:38:52][effect_impl.cpp:22746]: [2200.4.18] Log effect, file: events/assign.txt line: 173. SHLAB C22 3 end
+[09:38:52][effect_impl.cpp:22746]: [2200.4.18] Log effect, file: events/assign.txt line: 147. SHLAB C22 2 begin
+[09:38:52][effect_impl.cpp:22746]: [2200.4.18] Log effect, file: events/assign.txt line: 152. SHLAB C22 2 compare consumer_goods 43.05498 69.6983 26.64332 1.61597
+[09:38:52][effect_impl.cpp:22746]: [2200.4.18] Log effect, file: events/assign.txt line: 156. SHLAB C22 2 balance 1387.67155 10.00399 241.62047
+[09:38:52][effect_impl.cpp:22746]: [2200.4.18] Log effect, file: events/assign.txt line: 157. SHLAB C22 2 consent
+[09:38:52][effect_impl.cpp:22746]: [2200.4.18] Log effect, file: events/assign.txt line: 158. SHLAB C22 2 legal
+[09:38:52][effect_impl.cpp:22746]: [2200.4.18] Log effect, file: events/assign.txt line: 162. SHLAB C22 2 repeat
+[09:38:52][effect_impl.cpp:22746]: [2200.4.18] Log effect, file: events/assign.txt line: 163. SHLAB C22 2 loss
+[09:38:52][effect_impl.cpp:22746]: [2200.4.18] Log effect, file: events/assign.txt line: 165. SHLAB C22 2 room
+[09:38:52][effect_impl.cpp:22746]: [2200.4.18] Log effect, file: events/assign.txt line: 167. SHLAB C22 2 available
+[09:38:52][effect_impl.cpp:22746]: [2200.4.18] Log effect, file: events/assign.txt line: 170. SHLAB C22 2 liquid
+[09:38:52][effect_impl.cpp:22746]: [2200.4.18] Log effect, file: events/assign.txt line: 171. SHLAB C22 2 needs
+[09:38:52][effect_impl.cpp:22746]: [2200.4.18] Log effect, file: events/assign.txt line: 172. SHLAB C22 2 old ratio
+[09:38:52][effect_impl.cpp:22746]: [2200.4.18] Log effect, file: events/assign.txt line: 173. SHLAB C22 2 end
+[09:38:52][effect_impl.cpp:22746]: [2200.4.20] Log effect, file: events/assign.txt line: 147. SHLAB C22 1 begin
+[09:38:52][effect_impl.cpp:22746]: [2200.4.20] Log effect, file: events/assign.txt line: 152. SHLAB C22 1 compare consumer_goods 33.70951 73.13364 39.42413 0.85504
+[09:38:52][effect_impl.cpp:22746]: [2200.4.20] Log effect, file: events/assign.txt line: 156. SHLAB C22 1 balance 1354.76654 13.17149 251.84036
+[09:38:52][effect_impl.cpp:22746]: [2200.4.20] Log effect, file: events/assign.txt line: 157. SHLAB C22 1 consent
+[09:38:52][effect_impl.cpp:22746]: [2200.4.20] Log effect, file: events/assign.txt line: 158. SHLAB C22 1 legal
+[09:38:52][effect_impl.cpp:22746]: [2200.4.20] Log effect, file: events/assign.txt line: 163. SHLAB C22 1 loss
+[09:38:52][effect_impl.cpp:22746]: [2200.4.20] Log effect, file: events/assign.txt line: 167. SHLAB C22 1 available
+[09:38:52][effect_impl.cpp:22746]: [2200.4.20] Log effect, file: events/assign.txt line: 170. SHLAB C22 1 liquid
+[09:38:52][effect_impl.cpp:22746]: [2200.4.20] Log effect, file: events/assign.txt line: 171. SHLAB C22 1 needs
+[09:38:52][effect_impl.cpp:22746]: [2200.4.20] Log effect, file: events/assign.txt line: 173. SHLAB C22 1 end
+[09:38:52][effect_impl.cpp:22746]: [2200.4.20] Log effect, file: events/assign.txt line: 147. SHLAB C22 4 begin
+[09:38:52][effect_impl.cpp:22746]: [2200.4.20] Log effect, file: events/assign.txt line: 152. SHLAB C22 4 compare consumer_goods 37.2349 75.10118 37.86628 0.98332
+[09:38:52][effect_impl.cpp:22746]: [2200.4.20] Log effect, file: events/assign.txt line: 156. SHLAB C22 4 balance 1365.83967 13.59311 253.19097
+[09:38:52][effect_impl.cpp:22746]: [2200.4.20] Log effect, file: events/assign.txt line: 157. SHLAB C22 4 consent
+[09:38:52][effect_impl.cpp:22746]: [2200.4.20] Log effect, file: events/assign.txt line: 158. SHLAB C22 4 legal
+[09:38:52][effect_impl.cpp:22746]: [2200.4.20] Log effect, file: events/assign.txt line: 160. SHLAB C22 4 cautious
+[09:38:52][effect_impl.cpp:22746]: [2200.4.20] Log effect, file: events/assign.txt line: 163. SHLAB C22 4 loss
+[09:38:52][effect_impl.cpp:22746]: [2200.4.20] Log effect, file: events/assign.txt line: 167. SHLAB C22 4 available
+[09:38:52][effect_impl.cpp:22746]: [2200.4.20] Log effect, file: events/assign.txt line: 170. SHLAB C22 4 liquid
+[09:38:52][effect_impl.cpp:22746]: [2200.4.20] Log effect, file: events/assign.txt line: 171. SHLAB C22 4 needs
+[09:38:52][effect_impl.cpp:22746]: [2200.4.20] Log effect, file: events/assign.txt line: 173. SHLAB C22 4 end
+[09:38:52][effect_impl.cpp:22746]: [2200.4.20] Log effect, file: events/assign.txt line: 147. SHLAB C22 3 begin
+[09:38:52][effect_impl.cpp:22746]: [2200.4.20] Log effect, file: events/assign.txt line: 152. SHLAB C22 3 compare consumer_goods 31.8047 71.43718 39.63248 0.80249
+[09:38:52][effect_impl.cpp:22746]: [2200.4.20] Log effect, file: events/assign.txt line: 156. SHLAB C22 3 balance 1347.94236 12.80796 250.44262
+[09:38:52][effect_impl.cpp:22746]: [2200.4.20] Log effect, file: events/assign.txt line: 157. SHLAB C22 3 consent
+[09:38:52][effect_impl.cpp:22746]: [2200.4.20] Log effect, file: events/assign.txt line: 158. SHLAB C22 3 legal
+[09:38:52][effect_impl.cpp:22746]: [2200.4.20] Log effect, file: events/assign.txt line: 160. SHLAB C22 3 cautious
+[09:38:52][effect_impl.cpp:22746]: [2200.4.20] Log effect, file: events/assign.txt line: 163. SHLAB C22 3 loss
+[09:38:52][effect_impl.cpp:22746]: [2200.4.20] Log effect, file: events/assign.txt line: 167. SHLAB C22 3 available
+[09:38:52][effect_impl.cpp:22746]: [2200.4.20] Log effect, file: events/assign.txt line: 170. SHLAB C22 3 liquid
+[09:38:52][effect_impl.cpp:22746]: [2200.4.20] Log effect, file: events/assign.txt line: 171. SHLAB C22 3 needs
+[09:38:52][effect_impl.cpp:22746]: [2200.4.20] Log effect, file: events/assign.txt line: 173. SHLAB C22 3 end
+[09:38:52][effect_impl.cpp:22746]: [2200.4.20] Log effect, file: events/assign.txt line: 147. SHLAB C22 2 begin
+[09:38:52][effect_impl.cpp:22746]: [2200.4.20] Log effect, file: events/assign.txt line: 152. SHLAB C22 2 compare consumer_goods 43.05498 69.6983 26.64332 1.61597
+[09:38:52][effect_impl.cpp:22746]: [2200.4.20] Log effect, file: events/assign.txt line: 156. SHLAB C22 2 balance 1387.67155 10.00399 241.62047
+[09:38:52][effect_impl.cpp:22746]: [2200.4.20] Log effect, file: events/assign.txt line: 157. SHLAB C22 2 consent
+[09:38:52][effect_impl.cpp:22746]: [2200.4.20] Log effect, file: events/assign.txt line: 158. SHLAB C22 2 legal
+[09:38:52][effect_impl.cpp:22746]: [2200.4.20] Log effect, file: events/assign.txt line: 162. SHLAB C22 2 repeat
+[09:38:52][effect_impl.cpp:22746]: [2200.4.20] Log effect, file: events/assign.txt line: 163. SHLAB C22 2 loss
+[09:38:52][effect_impl.cpp:22746]: [2200.4.20] Log effect, file: events/assign.txt line: 165. SHLAB C22 2 room
+[09:38:52][effect_impl.cpp:22746]: [2200.4.20] Log effect, file: events/assign.txt line: 167. SHLAB C22 2 available
+[09:38:52][effect_impl.cpp:22746]: [2200.4.20] Log effect, file: events/assign.txt line: 170. SHLAB C22 2 liquid
+[09:38:52][effect_impl.cpp:22746]: [2200.4.20] Log effect, file: events/assign.txt line: 171. SHLAB C22 2 needs
+[09:38:52][effect_impl.cpp:22746]: [2200.4.20] Log effect, file: events/assign.txt line: 172. SHLAB C22 2 old ratio
+[09:38:52][effect_impl.cpp:22746]: [2200.4.20] Log effect, file: events/assign.txt line: 173. SHLAB C22 2 end
+[09:38:53][effect_impl.cpp:22746]: [2200.4.23] Log effect, file: events/assign.txt line: 224. SHLAB C22 3 fixture new outpost
+[09:38:54][effect_impl.cpp:22746]: [2200.4.24] Log effect, file: events/assign.txt line: 224. SHLAB C22 1 fixture new outpost
+[09:38:54][effect_impl.cpp:22746]: [2200.4.24] Log effect, file: events/assign.txt line: 147. SHLAB C22 3 begin
+[09:38:54][effect_impl.cpp:22746]: [2200.4.24] Log effect, file: events/assign.txt line: 152. SHLAB C22 3 compare consumer_goods 31.8047 71.43718 39.63248 0.80249
+[09:38:54][effect_impl.cpp:22746]: [2200.4.24] Log effect, file: events/assign.txt line: 156. SHLAB C22 3 balance 1347.94236 12.80796 250.44262
+[09:38:54][effect_impl.cpp:22746]: [2200.4.24] Log effect, file: events/assign.txt line: 157. SHLAB C22 3 consent
+[09:38:54][effect_impl.cpp:22746]: [2200.4.24] Log effect, file: events/assign.txt line: 158. SHLAB C22 3 legal
+[09:38:54][effect_impl.cpp:22746]: [2200.4.24] Log effect, file: events/assign.txt line: 160. SHLAB C22 3 cautious
+[09:38:54][effect_impl.cpp:22746]: [2200.4.24] Log effect, file: events/assign.txt line: 163. SHLAB C22 3 loss
+[09:38:54][effect_impl.cpp:22746]: [2200.4.24] Log effect, file: events/assign.txt line: 164. SHLAB C22 3 inside
+[09:38:54][effect_impl.cpp:22746]: [2200.4.24] Log effect, file: events/assign.txt line: 167. SHLAB C22 3 available
+[09:38:54][effect_impl.cpp:22746]: [2200.4.24] Log effect, file: events/assign.txt line: 170. SHLAB C22 3 liquid
+[09:38:54][effect_impl.cpp:22746]: [2200.4.24] Log effect, file: events/assign.txt line: 171. SHLAB C22 3 needs
+[09:38:54][effect_impl.cpp:22746]: [2200.4.24] Log effect, file: events/assign.txt line: 173. SHLAB C22 3 end
+[09:38:54][effect_impl.cpp:22746]: [2200.4.24] Log effect, file: events/sihai_response.txt line: 13. SIHAI WATCH VISIBLE
+[09:38:54][effect_impl.cpp:22746]: [2200.4.25] Log effect, file: events/assign.txt line: 147. SHLAB C22 1 begin
+[09:38:54][effect_impl.cpp:22746]: [2200.4.25] Log effect, file: events/assign.txt line: 152. SHLAB C22 1 compare consumer_goods 33.70951 73.13364 39.42413 0.85504
+[09:38:54][effect_impl.cpp:22746]: [2200.4.25] Log effect, file: events/assign.txt line: 156. SHLAB C22 1 balance 1354.76654 13.17149 251.84036
+[09:38:54][effect_impl.cpp:22746]: [2200.4.25] Log effect, file: events/assign.txt line: 157. SHLAB C22 1 consent
+[09:38:54][effect_impl.cpp:22746]: [2200.4.25] Log effect, file: events/assign.txt line: 158. SHLAB C22 1 legal
+[09:38:54][effect_impl.cpp:22746]: [2200.4.25] Log effect, file: events/assign.txt line: 163. SHLAB C22 1 loss
+[09:38:54][effect_impl.cpp:22746]: [2200.4.25] Log effect, file: events/assign.txt line: 164. SHLAB C22 1 inside
+[09:38:54][effect_impl.cpp:22746]: [2200.4.25] Log effect, file: events/assign.txt line: 167. SHLAB C22 1 available
+[09:38:54][effect_impl.cpp:22746]: [2200.4.25] Log effect, file: events/assign.txt line: 170. SHLAB C22 1 liquid
+[09:38:54][effect_impl.cpp:22746]: [2200.4.25] Log effect, file: events/assign.txt line: 171. SHLAB C22 1 needs
+[09:38:54][effect_impl.cpp:22746]: [2200.4.25] Log effect, file: events/assign.txt line: 173. SHLAB C22 1 end
+[09:38:54][effect_impl.cpp:22746]: [2200.4.25] Log effect, file: events/sihai_response.txt line: 13. SIHAI WATCH VISIBLE
+[09:38:54][effect_impl.cpp:22746]: [2200.4.26] Log effect, file: events/assign.txt line: 147. SHLAB C22 1 begin
+[09:38:54][effect_impl.cpp:22746]: [2200.4.26] Log effect, file: events/assign.txt line: 152. SHLAB C22 1 compare consumer_goods 33.70951 73.13364 39.42413 0.85504
+[09:38:54][effect_impl.cpp:22746]: [2200.4.26] Log effect, file: events/assign.txt line: 156. SHLAB C22 1 balance 1354.76654 13.17149 251.84036
+[09:38:54][effect_impl.cpp:22746]: [2200.4.26] Log effect, file: events/assign.txt line: 157. SHLAB C22 1 consent
+[09:38:54][effect_impl.cpp:22746]: [2200.4.26] Log effect, file: events/assign.txt line: 158. SHLAB C22 1 legal
+[09:38:54][effect_impl.cpp:22746]: [2200.4.26] Log effect, file: events/assign.txt line: 163. SHLAB C22 1 loss
+[09:38:54][effect_impl.cpp:22746]: [2200.4.26] Log effect, file: events/assign.txt line: 164. SHLAB C22 1 inside
+[09:38:54][effect_impl.cpp:22746]: [2200.4.26] Log effect, file: events/assign.txt line: 167. SHLAB C22 1 available
+[09:38:54][effect_impl.cpp:22746]: [2200.4.26] Log effect, file: events/assign.txt line: 170. SHLAB C22 1 liquid
+[09:38:54][effect_impl.cpp:22746]: [2200.4.26] Log effect, file: events/assign.txt line: 171. SHLAB C22 1 needs
+[09:38:54][effect_impl.cpp:22746]: [2200.4.26] Log effect, file: events/assign.txt line: 173. SHLAB C22 1 end
+[09:38:54][effect_impl.cpp:22746]: [2200.4.26] Log effect, file: events/assign.txt line: 147. SHLAB C22 4 begin
+[09:38:54][effect_impl.cpp:22746]: [2200.4.26] Log effect, file: events/assign.txt line: 152. SHLAB C22 4 compare consumer_goods 37.2349 75.10118 37.86628 0.98332
+[09:38:54][effect_impl.cpp:22746]: [2200.4.26] Log effect, file: events/assign.txt line: 156. SHLAB C22 4 balance 1365.83967 13.59311 253.19097
+[09:38:54][effect_impl.cpp:22746]: [2200.4.26] Log effect, file: events/assign.txt line: 157. SHLAB C22 4 consent
+[09:38:54][effect_impl.cpp:22746]: [2200.4.26] Log effect, file: events/assign.txt line: 158. SHLAB C22 4 legal
+[09:38:54][effect_impl.cpp:22746]: [2200.4.26] Log effect, file: events/assign.txt line: 160. SHLAB C22 4 cautious
+[09:38:54][effect_impl.cpp:22746]: [2200.4.26] Log effect, file: events/assign.txt line: 163. SHLAB C22 4 loss
+[09:38:54][effect_impl.cpp:22746]: [2200.4.26] Log effect, file: events/assign.txt line: 167. SHLAB C22 4 available
+[09:38:54][effect_impl.cpp:22746]: [2200.4.26] Log effect, file: events/assign.txt line: 170. SHLAB C22 4 liquid
+[09:38:54][effect_impl.cpp:22746]: [2200.4.26] Log effect, file: events/assign.txt line: 171. SHLAB C22 4 needs
+[09:38:54][effect_impl.cpp:22746]: [2200.4.26] Log effect, file: events/assign.txt line: 173. SHLAB C22 4 end
+[09:38:54][effect_impl.cpp:22746]: [2200.4.26] Log effect, file: events/assign.txt line: 224. SHLAB C22 4 fixture new outpost
+[09:38:54][effect_impl.cpp:22746]: [2200.4.26] Log effect, file: events/assign.txt line: 147. SHLAB C22 3 begin
+[09:38:54][effect_impl.cpp:22746]: [2200.4.26] Log effect, file: events/assign.txt line: 152. SHLAB C22 3 compare consumer_goods 31.8047 71.43718 39.63248 0.80249
+[09:38:54][effect_impl.cpp:22746]: [2200.4.26] Log effect, file: events/assign.txt line: 156. SHLAB C22 3 balance 1347.94236 12.80796 250.44262
+[09:38:54][effect_impl.cpp:22746]: [2200.4.26] Log effect, file: events/assign.txt line: 157. SHLAB C22 3 consent
+[09:38:54][effect_impl.cpp:22746]: [2200.4.26] Log effect, file: events/assign.txt line: 158. SHLAB C22 3 legal
+[09:38:54][effect_impl.cpp:22746]: [2200.4.26] Log effect, file: events/assign.txt line: 160. SHLAB C22 3 cautious
+[09:38:54][effect_impl.cpp:22746]: [2200.4.26] Log effect, file: events/assign.txt line: 163. SHLAB C22 3 loss
+[09:38:54][effect_impl.cpp:22746]: [2200.4.26] Log effect, file: events/assign.txt line: 164. SHLAB C22 3 inside
+[09:38:54][effect_impl.cpp:22746]: [2200.4.26] Log effect, file: events/assign.txt line: 167. SHLAB C22 3 available
+[09:38:54][effect_impl.cpp:22746]: [2200.4.26] Log effect, file: events/assign.txt line: 170. SHLAB C22 3 liquid
+[09:38:54][effect_impl.cpp:22746]: [2200.4.26] Log effect, file: events/assign.txt line: 171. SHLAB C22 3 needs
+[09:38:54][effect_impl.cpp:22746]: [2200.4.26] Log effect, file: events/assign.txt line: 173. SHLAB C22 3 end
+[09:38:54][effect_impl.cpp:22746]: [2200.4.26] Log effect, file: events/assign.txt line: 147. SHLAB C22 2 begin
+[09:38:54][effect_impl.cpp:22746]: [2200.4.26] Log effect, file: events/assign.txt line: 152. SHLAB C22 2 compare consumer_goods 43.05498 69.6983 26.64332 1.61597
+[09:38:54][effect_impl.cpp:22746]: [2200.4.26] Log effect, file: events/assign.txt line: 156. SHLAB C22 2 balance 1387.67155 10.00399 241.62047
+[09:38:54][effect_impl.cpp:22746]: [2200.4.26] Log effect, file: events/assign.txt line: 157. SHLAB C22 2 consent
+[09:38:54][effect_impl.cpp:22746]: [2200.4.26] Log effect, file: events/assign.txt line: 158. SHLAB C22 2 legal
+[09:38:54][effect_impl.cpp:22746]: [2200.4.26] Log effect, file: events/assign.txt line: 162. SHLAB C22 2 repeat
+[09:38:54][effect_impl.cpp:22746]: [2200.4.26] Log effect, file: events/assign.txt line: 163. SHLAB C22 2 loss
+[09:38:54][effect_impl.cpp:22746]: [2200.4.26] Log effect, file: events/assign.txt line: 165. SHLAB C22 2 room
+[09:38:54][effect_impl.cpp:22746]: [2200.4.26] Log effect, file: events/assign.txt line: 167. SHLAB C22 2 available
+[09:38:54][effect_impl.cpp:22746]: [2200.4.26] Log effect, file: events/assign.txt line: 170. SHLAB C22 2 liquid
+[09:38:54][effect_impl.cpp:22746]: [2200.4.26] Log effect, file: events/assign.txt line: 171. SHLAB C22 2 needs
+[09:38:54][effect_impl.cpp:22746]: [2200.4.26] Log effect, file: events/assign.txt line: 172. SHLAB C22 2 old ratio
+[09:38:54][effect_impl.cpp:22746]: [2200.4.26] Log effect, file: events/assign.txt line: 173. SHLAB C22 2 end
+[09:38:54][effect_impl.cpp:22746]: [2200.4.26] Log effect, file: events/assign.txt line: 224. SHLAB C22 2 fixture new outpost
+[09:38:55][effect_impl.cpp:22746]: [2200.4.27] Log effect, file: events/assign.txt line: 147. SHLAB C22 4 begin
+[09:38:55][effect_impl.cpp:22746]: [2200.4.27] Log effect, file: events/assign.txt line: 152. SHLAB C22 4 compare consumer_goods 37.2349 75.10118 37.86628 0.98332
+[09:38:55][effect_impl.cpp:22746]: [2200.4.27] Log effect, file: events/assign.txt line: 156. SHLAB C22 4 balance 1365.83967 13.59311 253.19097
+[09:38:55][effect_impl.cpp:22746]: [2200.4.27] Log effect, file: events/assign.txt line: 157. SHLAB C22 4 consent
+[09:38:55][effect_impl.cpp:22746]: [2200.4.27] Log effect, file: events/assign.txt line: 158. SHLAB C22 4 legal
+[09:38:55][effect_impl.cpp:22746]: [2200.4.27] Log effect, file: events/assign.txt line: 160. SHLAB C22 4 cautious
+[09:38:55][effect_impl.cpp:22746]: [2200.4.27] Log effect, file: events/assign.txt line: 163. SHLAB C22 4 loss
+[09:38:55][effect_impl.cpp:22746]: [2200.4.27] Log effect, file: events/assign.txt line: 164. SHLAB C22 4 inside
+[09:38:55][effect_impl.cpp:22746]: [2200.4.27] Log effect, file: events/assign.txt line: 167. SHLAB C22 4 available
+[09:38:55][effect_impl.cpp:22746]: [2200.4.27] Log effect, file: events/assign.txt line: 170. SHLAB C22 4 liquid
+[09:38:55][effect_impl.cpp:22746]: [2200.4.27] Log effect, file: events/assign.txt line: 171. SHLAB C22 4 needs
+[09:38:55][effect_impl.cpp:22746]: [2200.4.27] Log effect, file: events/assign.txt line: 173. SHLAB C22 4 end
+[09:38:55][effect_impl.cpp:22746]: [2200.4.27] Log effect, file: events/sihai_response.txt line: 13. SIHAI WATCH VISIBLE
+[09:38:55][effect_impl.cpp:22746]: [2200.4.27] Log effect, file: events/assign.txt line: 147. SHLAB C22 2 begin
+[09:38:55][effect_impl.cpp:22746]: [2200.4.27] Log effect, file: events/assign.txt line: 152. SHLAB C22 2 compare consumer_goods 43.05498 69.6983 26.64332 1.61597
+[09:38:55][effect_impl.cpp:22746]: [2200.4.27] Log effect, file: events/assign.txt line: 156. SHLAB C22 2 balance 1387.67155 10.00399 241.62047
+[09:38:55][effect_impl.cpp:22746]: [2200.4.27] Log effect, file: events/assign.txt line: 157. SHLAB C22 2 consent
+[09:38:55][effect_impl.cpp:22746]: [2200.4.27] Log effect, file: events/assign.txt line: 158. SHLAB C22 2 legal
+[09:38:55][effect_impl.cpp:22746]: [2200.4.27] Log effect, file: events/assign.txt line: 162. SHLAB C22 2 repeat
+[09:38:55][effect_impl.cpp:22746]: [2200.4.27] Log effect, file: events/assign.txt line: 163. SHLAB C22 2 loss
+[09:38:55][effect_impl.cpp:22746]: [2200.4.27] Log effect, file: events/assign.txt line: 164. SHLAB C22 2 inside
+[09:38:55][effect_impl.cpp:22746]: [2200.4.27] Log effect, file: events/assign.txt line: 165. SHLAB C22 2 room
+[09:38:55][effect_impl.cpp:22746]: [2200.4.27] Log effect, file: events/assign.txt line: 166. SHLAB C22 2 case
+[09:38:55][effect_impl.cpp:22746]: [2200.4.27] Log effect, file: events/assign.txt line: 167. SHLAB C22 2 available
+[09:38:55][effect_impl.cpp:22746]: [2200.4.27] Log effect, file: events/assign.txt line: 170. SHLAB C22 2 liquid
+[09:38:55][effect_impl.cpp:22746]: [2200.4.27] Log effect, file: events/assign.txt line: 171. SHLAB C22 2 needs
+[09:38:55][effect_impl.cpp:22746]: [2200.4.27] Log effect, file: events/assign.txt line: 172. SHLAB C22 2 old ratio
+[09:38:55][effect_impl.cpp:22746]: [2200.4.27] Log effect, file: events/assign.txt line: 173. SHLAB C22 2 end
+[09:38:55][effect_impl.cpp:22746]: [2200.4.28] Log effect, file: events/assign.txt line: 195. SHLAB C22 2 native change
+[09:38:55][effect_impl.cpp:22746]: [2200.4.28] Log effect, file: events/assign.txt line: 196. SHLAB C22 2 native military
+[09:38:55][effect_impl.cpp:22746]: [2200.4.28] Log effect, file: events/sihai_response.txt line: 102. SIHAI INDUSTRY SHIFT
+[09:38:55][effect_impl.cpp:22746]: [2200.4.29] Log effect, file: events/assign.txt line: 147. SHLAB C22 1 begin
+[09:38:55][effect_impl.cpp:22746]: [2200.4.29] Log effect, file: events/assign.txt line: 152. SHLAB C22 1 compare consumer_goods 33.70951 73.13364 39.42413 0.85504
+[09:38:55][effect_impl.cpp:22746]: [2200.4.29] Log effect, file: events/assign.txt line: 156. SHLAB C22 1 balance 1354.76654 13.17149 251.84036
+[09:38:55][effect_impl.cpp:22746]: [2200.4.29] Log effect, file: events/assign.txt line: 157. SHLAB C22 1 consent
+[09:38:55][effect_impl.cpp:22746]: [2200.4.29] Log effect, file: events/assign.txt line: 158. SHLAB C22 1 legal
+[09:38:55][effect_impl.cpp:22746]: [2200.4.29] Log effect, file: events/assign.txt line: 163. SHLAB C22 1 loss
+[09:38:55][effect_impl.cpp:22746]: [2200.4.29] Log effect, file: events/assign.txt line: 164. SHLAB C22 1 inside
+[09:38:55][effect_impl.cpp:22746]: [2200.4.29] Log effect, file: events/assign.txt line: 167. SHLAB C22 1 available
+[09:38:55][effect_impl.cpp:22746]: [2200.4.29] Log effect, file: events/assign.txt line: 170. SHLAB C22 1 liquid
+[09:38:55][effect_impl.cpp:22746]: [2200.4.29] Log effect, file: events/assign.txt line: 171. SHLAB C22 1 needs
+[09:38:55][effect_impl.cpp:22746]: [2200.4.29] Log effect, file: events/assign.txt line: 173. SHLAB C22 1 end
+[09:38:55][effect_impl.cpp:22746]: [2200.4.29] Log effect, file: events/assign.txt line: 147. SHLAB C22 4 begin
+[09:38:55][effect_impl.cpp:22746]: [2200.4.29] Log effect, file: events/assign.txt line: 152. SHLAB C22 4 compare consumer_goods 37.2349 75.10118 37.86628 0.98332
+[09:38:55][effect_impl.cpp:22746]: [2200.4.29] Log effect, file: events/assign.txt line: 156. SHLAB C22 4 balance 1365.83967 13.59311 253.19097
+[09:38:55][effect_impl.cpp:22746]: [2200.4.29] Log effect, file: events/assign.txt line: 157. SHLAB C22 4 consent
+[09:38:55][effect_impl.cpp:22746]: [2200.4.29] Log effect, file: events/assign.txt line: 158. SHLAB C22 4 legal
+[09:38:55][effect_impl.cpp:22746]: [2200.4.29] Log effect, file: events/assign.txt line: 160. SHLAB C22 4 cautious
+[09:38:55][effect_impl.cpp:22746]: [2200.4.29] Log effect, file: events/assign.txt line: 163. SHLAB C22 4 loss
+[09:38:55][effect_impl.cpp:22746]: [2200.4.29] Log effect, file: events/assign.txt line: 164. SHLAB C22 4 inside
+[09:38:55][effect_impl.cpp:22746]: [2200.4.29] Log effect, file: events/assign.txt line: 167. SHLAB C22 4 available
+[09:38:55][effect_impl.cpp:22746]: [2200.4.29] Log effect, file: events/assign.txt line: 170. SHLAB C22 4 liquid
+[09:38:55][effect_impl.cpp:22746]: [2200.4.29] Log effect, file: events/assign.txt line: 171. SHLAB C22 4 needs
+[09:38:55][effect_impl.cpp:22746]: [2200.4.29] Log effect, file: events/assign.txt line: 173. SHLAB C22 4 end
+[09:38:55][effect_impl.cpp:22746]: [2200.4.29] Log effect, file: events/assign.txt line: 147. SHLAB C22 3 begin
+[09:38:55][effect_impl.cpp:22746]: [2200.4.29] Log effect, file: events/assign.txt line: 152. SHLAB C22 3 compare consumer_goods 31.8047 71.43718 39.63248 0.80249
+[09:38:55][effect_impl.cpp:22746]: [2200.4.29] Log effect, file: events/assign.txt line: 156. SHLAB C22 3 balance 1347.94236 12.80796 250.44262
+[09:38:55][effect_impl.cpp:22746]: [2200.4.29] Log effect, file: events/assign.txt line: 157. SHLAB C22 3 consent
+[09:38:55][effect_impl.cpp:22746]: [2200.4.29] Log effect, file: events/assign.txt line: 158. SHLAB C22 3 legal
+[09:38:55][effect_impl.cpp:22746]: [2200.4.29] Log effect, file: events/assign.txt line: 160. SHLAB C22 3 cautious
+[09:38:55][effect_impl.cpp:22746]: [2200.4.29] Log effect, file: events/assign.txt line: 163. SHLAB C22 3 loss
+[09:38:55][effect_impl.cpp:22746]: [2200.4.29] Log effect, file: events/assign.txt line: 164. SHLAB C22 3 inside
+[09:38:55][effect_impl.cpp:22746]: [2200.4.29] Log effect, file: events/assign.txt line: 167. SHLAB C22 3 available
+[09:38:55][effect_impl.cpp:22746]: [2200.4.29] Log effect, file: events/assign.txt line: 170. SHLAB C22 3 liquid
+[09:38:55][effect_impl.cpp:22746]: [2200.4.29] Log effect, file: events/assign.txt line: 171. SHLAB C22 3 needs
+[09:38:55][effect_impl.cpp:22746]: [2200.4.29] Log effect, file: events/assign.txt line: 173. SHLAB C22 3 end
+[09:38:55][effect_impl.cpp:22746]: [2200.4.29] Log effect, file: events/assign.txt line: 147. SHLAB C22 2 begin
+[09:38:55][effect_impl.cpp:22746]: [2200.4.29] Log effect, file: events/assign.txt line: 152. SHLAB C22 2 compare consumer_goods 43.05498 69.6983 26.64332 1.61597
+[09:38:55][effect_impl.cpp:22746]: [2200.4.29] Log effect, file: events/assign.txt line: 156. SHLAB C22 2 balance 1387.67155 10.00399 241.62047
+[09:38:55][effect_impl.cpp:22746]: [2200.4.29] Log effect, file: events/assign.txt line: 158. SHLAB C22 2 legal
+[09:38:55][effect_impl.cpp:22746]: [2200.4.29] Log effect, file: events/assign.txt line: 159. SHLAB C22 2 military
+[09:38:55][effect_impl.cpp:22746]: [2200.4.29] Log effect, file: events/assign.txt line: 163. SHLAB C22 2 loss
+[09:38:55][effect_impl.cpp:22746]: [2200.4.29] Log effect, file: events/assign.txt line: 164. SHLAB C22 2 inside
+[09:38:55][effect_impl.cpp:22746]: [2200.4.29] Log effect, file: events/assign.txt line: 168. SHLAB C22 2 switched
+[09:38:55][effect_impl.cpp:22746]: [2200.4.29] Log effect, file: events/assign.txt line: 169. SHLAB C22 2 cooldown
+[09:38:55][effect_impl.cpp:22746]: [2200.4.29] Log effect, file: events/assign.txt line: 170. SHLAB C22 2 liquid
+[09:38:55][effect_impl.cpp:22746]: [2200.4.29] Log effect, file: events/assign.txt line: 171. SHLAB C22 2 needs
+[09:38:55][effect_impl.cpp:22746]: [2200.4.29] Log effect, file: events/assign.txt line: 172. SHLAB C22 2 old ratio
+[09:38:55][effect_impl.cpp:22746]: [2200.4.29] Log effect, file: events/assign.txt line: 173. SHLAB C22 2 end
+[09:38:56][effect_impl.cpp:22746]: [2200.5.1] Log effect, file: events/assign.txt line: 147. SHLAB C22 1 begin
+[09:38:56][effect_impl.cpp:22746]: [2200.5.1] Log effect, file: events/assign.txt line: 152. SHLAB C22 1 compare consumer_goods 33.70951 73.13364 39.42413 0.85504
+[09:38:56][effect_impl.cpp:22746]: [2200.5.1] Log effect, file: events/assign.txt line: 156. SHLAB C22 1 balance 1354.76654 13.17149 251.84036
+[09:38:56][effect_impl.cpp:22746]: [2200.5.1] Log effect, file: events/assign.txt line: 157. SHLAB C22 1 consent
+[09:38:56][effect_impl.cpp:22746]: [2200.5.1] Log effect, file: events/assign.txt line: 158. SHLAB C22 1 legal
+[09:38:56][effect_impl.cpp:22746]: [2200.5.1] Log effect, file: events/assign.txt line: 163. SHLAB C22 1 loss
+[09:38:56][effect_impl.cpp:22746]: [2200.5.1] Log effect, file: events/assign.txt line: 164. SHLAB C22 1 inside
+[09:38:56][effect_impl.cpp:22746]: [2200.5.1] Log effect, file: events/assign.txt line: 167. SHLAB C22 1 available
+[09:38:56][effect_impl.cpp:22746]: [2200.5.1] Log effect, file: events/assign.txt line: 170. SHLAB C22 1 liquid
+[09:38:56][effect_impl.cpp:22746]: [2200.5.1] Log effect, file: events/assign.txt line: 171. SHLAB C22 1 needs
+[09:38:56][effect_impl.cpp:22746]: [2200.5.1] Log effect, file: events/assign.txt line: 173. SHLAB C22 1 end
+[09:38:56][effect_impl.cpp:22746]: [2200.5.1] Log effect, file: events/assign.txt line: 147. SHLAB C22 4 begin
+[09:38:56][effect_impl.cpp:22746]: [2200.5.1] Log effect, file: events/assign.txt line: 152. SHLAB C22 4 compare consumer_goods 37.2349 75.10118 37.86628 0.98332
+[09:38:56][effect_impl.cpp:22746]: [2200.5.1] Log effect, file: events/assign.txt line: 156. SHLAB C22 4 balance 1365.83967 13.59311 253.19097
+[09:38:56][effect_impl.cpp:22746]: [2200.5.1] Log effect, file: events/assign.txt line: 157. SHLAB C22 4 consent
+[09:38:56][effect_impl.cpp:22746]: [2200.5.1] Log effect, file: events/assign.txt line: 158. SHLAB C22 4 legal
+[09:38:56][effect_impl.cpp:22746]: [2200.5.1] Log effect, file: events/assign.txt line: 160. SHLAB C22 4 cautious
+[09:38:56][effect_impl.cpp:22746]: [2200.5.1] Log effect, file: events/assign.txt line: 163. SHLAB C22 4 loss
+[09:38:56][effect_impl.cpp:22746]: [2200.5.1] Log effect, file: events/assign.txt line: 164. SHLAB C22 4 inside
+[09:38:56][effect_impl.cpp:22746]: [2200.5.1] Log effect, file: events/assign.txt line: 167. SHLAB C22 4 available
+[09:38:56][effect_impl.cpp:22746]: [2200.5.1] Log effect, file: events/assign.txt line: 170. SHLAB C22 4 liquid
+[09:38:56][effect_impl.cpp:22746]: [2200.5.1] Log effect, file: events/assign.txt line: 171. SHLAB C22 4 needs
+[09:38:56][effect_impl.cpp:22746]: [2200.5.1] Log effect, file: events/assign.txt line: 173. SHLAB C22 4 end
+[09:38:56][effect_impl.cpp:22746]: [2200.5.1] Log effect, file: events/assign.txt line: 147. SHLAB C22 3 begin
+[09:38:56][effect_impl.cpp:22746]: [2200.5.1] Log effect, file: events/assign.txt line: 152. SHLAB C22 3 compare consumer_goods 31.8047 71.43718 39.63248 0.80249
+[09:38:56][effect_impl.cpp:22746]: [2200.5.1] Log effect, file: events/assign.txt line: 156. SHLAB C22 3 balance 1347.94236 12.80796 250.44262
+[09:38:56][effect_impl.cpp:22746]: [2200.5.1] Log effect, file: events/assign.txt line: 157. SHLAB C22 3 consent
+[09:38:56][effect_impl.cpp:22746]: [2200.5.1] Log effect, file: events/assign.txt line: 158. SHLAB C22 3 legal
+[09:38:56][effect_impl.cpp:22746]: [2200.5.1] Log effect, file: events/assign.txt line: 160. SHLAB C22 3 cautious
+[09:38:56][effect_impl.cpp:22746]: [2200.5.1] Log effect, file: events/assign.txt line: 163. SHLAB C22 3 loss
+[09:38:56][effect_impl.cpp:22746]: [2200.5.1] Log effect, file: events/assign.txt line: 164. SHLAB C22 3 inside
+[09:38:56][effect_impl.cpp:22746]: [2200.5.1] Log effect, file: events/assign.txt line: 167. SHLAB C22 3 available
+[09:38:56][effect_impl.cpp:22746]: [2200.5.1] Log effect, file: events/assign.txt line: 170. SHLAB C22 3 liquid
+[09:38:56][effect_impl.cpp:22746]: [2200.5.1] Log effect, file: events/assign.txt line: 171. SHLAB C22 3 needs
+[09:38:56][effect_impl.cpp:22746]: [2200.5.1] Log effect, file: events/assign.txt line: 173. SHLAB C22 3 end
+[09:38:56][effect_impl.cpp:22746]: [2200.5.1] Log effect, file: events/assign.txt line: 147. SHLAB C22 2 begin
+[09:38:56][effect_impl.cpp:22746]: [2200.5.1] Log effect, file: events/assign.txt line: 152. SHLAB C22 2 compare consumer_goods 43.05498 69.6983 26.64332 1.61597
+[09:38:56][effect_impl.cpp:22746]: [2200.5.1] Log effect, file: events/assign.txt line: 156. SHLAB C22 2 balance 1387.67155 10.00399 241.62047
+[09:38:56][effect_impl.cpp:22746]: [2200.5.1] Log effect, file: events/assign.txt line: 158. SHLAB C22 2 legal
+[09:38:56][effect_impl.cpp:22746]: [2200.5.1] Log effect, file: events/assign.txt line: 159. SHLAB C22 2 military
+[09:38:56][effect_impl.cpp:22746]: [2200.5.1] Log effect, file: events/assign.txt line: 163. SHLAB C22 2 loss
+[09:38:56][effect_impl.cpp:22746]: [2200.5.1] Log effect, file: events/assign.txt line: 164. SHLAB C22 2 inside
+[09:38:56][effect_impl.cpp:22746]: [2200.5.1] Log effect, file: events/assign.txt line: 168. SHLAB C22 2 switched
+[09:38:56][effect_impl.cpp:22746]: [2200.5.1] Log effect, file: events/assign.txt line: 169. SHLAB C22 2 cooldown
+[09:38:56][effect_impl.cpp:22746]: [2200.5.1] Log effect, file: events/assign.txt line: 170. SHLAB C22 2 liquid
+[09:38:56][effect_impl.cpp:22746]: [2200.5.1] Log effect, file: events/assign.txt line: 171. SHLAB C22 2 needs
+[09:38:56][effect_impl.cpp:22746]: [2200.5.1] Log effect, file: events/assign.txt line: 172. SHLAB C22 2 old ratio
+[09:38:56][effect_impl.cpp:22746]: [2200.5.1] Log effect, file: events/assign.txt line: 173. SHLAB C22 2 end
+[09:38:57][effect_impl.cpp:22746]: [2200.5.5] Log effect, file: events/assign.txt line: 147. SHLAB C22 1 begin
+[09:38:57][effect_impl.cpp:22746]: [2200.5.5] Log effect, file: events/assign.txt line: 152. SHLAB C22 1 compare consumer_goods 33.01702 69.52299 36.50597 0.90442
+[09:38:57][effect_impl.cpp:22746]: [2200.5.5] Log effect, file: events/assign.txt line: 156. SHLAB C22 1 balance 1387.78356 12.39778 264.23814
+[09:38:57][effect_impl.cpp:22746]: [2200.5.5] Log effect, file: events/assign.txt line: 157. SHLAB C22 1 consent
+[09:38:57][effect_impl.cpp:22746]: [2200.5.5] Log effect, file: events/assign.txt line: 158. SHLAB C22 1 legal
+[09:38:57][effect_impl.cpp:22746]: [2200.5.5] Log effect, file: events/assign.txt line: 163. SHLAB C22 1 loss
+[09:38:57][effect_impl.cpp:22746]: [2200.5.5] Log effect, file: events/assign.txt line: 164. SHLAB C22 1 inside
+[09:38:57][effect_impl.cpp:22746]: [2200.5.5] Log effect, file: events/assign.txt line: 167. SHLAB C22 1 available
+[09:38:57][effect_impl.cpp:22746]: [2200.5.5] Log effect, file: events/assign.txt line: 170. SHLAB C22 1 liquid
+[09:38:57][effect_impl.cpp:22746]: [2200.5.5] Log effect, file: events/assign.txt line: 171. SHLAB C22 1 needs
+[09:38:57][effect_impl.cpp:22746]: [2200.5.5] Log effect, file: events/assign.txt line: 173. SHLAB C22 1 end
+[09:38:57][effect_impl.cpp:22746]: [2200.5.5] Log effect, file: events/assign.txt line: 147. SHLAB C22 4 begin
+[09:38:57][effect_impl.cpp:22746]: [2200.5.5] Log effect, file: events/assign.txt line: 152. SHLAB C22 4 compare consumer_goods 36.2742 70.96376 34.68956 1.04568
+[09:38:57][effect_impl.cpp:22746]: [2200.5.5] Log effect, file: events/assign.txt line: 156. SHLAB C22 4 balance 1402.11387 12.70652 265.89749
+[09:38:57][effect_impl.cpp:22746]: [2200.5.5] Log effect, file: events/assign.txt line: 157. SHLAB C22 4 consent
+[09:38:57][effect_impl.cpp:22746]: [2200.5.5] Log effect, file: events/assign.txt line: 158. SHLAB C22 4 legal
+[09:38:57][effect_impl.cpp:22746]: [2200.5.5] Log effect, file: events/assign.txt line: 160. SHLAB C22 4 cautious
+[09:38:57][effect_impl.cpp:22746]: [2200.5.5] Log effect, file: events/assign.txt line: 163. SHLAB C22 4 loss
+[09:38:57][effect_impl.cpp:22746]: [2200.5.5] Log effect, file: events/assign.txt line: 164. SHLAB C22 4 inside
+[09:38:57][effect_impl.cpp:22746]: [2200.5.5] Log effect, file: events/assign.txt line: 167. SHLAB C22 4 available
+[09:38:57][effect_impl.cpp:22746]: [2200.5.5] Log effect, file: events/assign.txt line: 170. SHLAB C22 4 liquid
+[09:38:57][effect_impl.cpp:22746]: [2200.5.5] Log effect, file: events/assign.txt line: 171. SHLAB C22 4 needs
+[09:38:57][effect_impl.cpp:22746]: [2200.5.5] Log effect, file: events/assign.txt line: 173. SHLAB C22 4 end
+[09:38:57][effect_impl.cpp:22746]: [2200.5.5] Log effect, file: events/assign.txt line: 147. SHLAB C22 3 begin
+[09:38:57][effect_impl.cpp:22746]: [2200.5.5] Log effect, file: events/assign.txt line: 152. SHLAB C22 3 compare consumer_goods 34.57757 67.83963 33.26206 1.03954
+[09:38:57][effect_impl.cpp:22746]: [2200.5.5] Log effect, file: events/assign.txt line: 156. SHLAB C22 3 balance 1382.51993 12.03706 262.47968
+[09:38:57][effect_impl.cpp:22746]: [2200.5.5] Log effect, file: events/assign.txt line: 157. SHLAB C22 3 consent
+[09:38:57][effect_impl.cpp:22746]: [2200.5.5] Log effect, file: events/assign.txt line: 158. SHLAB C22 3 legal
+[09:38:57][effect_impl.cpp:22746]: [2200.5.5] Log effect, file: events/assign.txt line: 160. SHLAB C22 3 cautious
+[09:38:57][effect_impl.cpp:22746]: [2200.5.5] Log effect, file: events/assign.txt line: 163. SHLAB C22 3 loss
+[09:38:57][effect_impl.cpp:22746]: [2200.5.5] Log effect, file: events/assign.txt line: 164. SHLAB C22 3 inside
+[09:38:57][effect_impl.cpp:22746]: [2200.5.5] Log effect, file: events/assign.txt line: 167. SHLAB C22 3 available
+[09:38:57][effect_impl.cpp:22746]: [2200.5.5] Log effect, file: events/assign.txt line: 170. SHLAB C22 3 liquid
+[09:38:57][effect_impl.cpp:22746]: [2200.5.5] Log effect, file: events/assign.txt line: 171. SHLAB C22 3 needs
+[09:38:57][effect_impl.cpp:22746]: [2200.5.5] Log effect, file: events/assign.txt line: 173. SHLAB C22 3 end
+[09:38:57][effect_impl.cpp:22746]: [2200.5.5] Log effect, file: events/assign.txt line: 147. SHLAB C22 2 begin
+[09:38:57][effect_impl.cpp:22746]: [2200.5.5] Log effect, file: events/assign.txt line: 152. SHLAB C22 2 compare consumer_goods 32.42388 57.50995 25.08607 1.2925
+[09:38:57][effect_impl.cpp:22746]: [2200.5.5] Log effect, file: events/assign.txt line: 156. SHLAB C22 2 balance 1420.09543 11.1747 252.79517
+[09:38:57][effect_impl.cpp:22746]: [2200.5.5] Log effect, file: events/assign.txt line: 158. SHLAB C22 2 legal
+[09:38:57][effect_impl.cpp:22746]: [2200.5.5] Log effect, file: events/assign.txt line: 159. SHLAB C22 2 military
+[09:38:57][effect_impl.cpp:22746]: [2200.5.5] Log effect, file: events/assign.txt line: 163. SHLAB C22 2 loss
+[09:38:57][effect_impl.cpp:22746]: [2200.5.5] Log effect, file: events/assign.txt line: 164. SHLAB C22 2 inside
+[09:38:57][effect_impl.cpp:22746]: [2200.5.5] Log effect, file: events/assign.txt line: 168. SHLAB C22 2 switched
+[09:38:57][effect_impl.cpp:22746]: [2200.5.5] Log effect, file: events/assign.txt line: 169. SHLAB C22 2 cooldown
+[09:38:57][effect_impl.cpp:22746]: [2200.5.5] Log effect, file: events/assign.txt line: 170. SHLAB C22 2 liquid
+[09:38:57][effect_impl.cpp:22746]: [2200.5.5] Log effect, file: events/assign.txt line: 171. SHLAB C22 2 needs
+[09:38:57][effect_impl.cpp:22746]: [2200.5.5] Log effect, file: events/assign.txt line: 173. SHLAB C22 2 end
+[09:39:00][effect_impl.cpp:22746]: [2200.5.14] Log effect, file: events/assign.txt line: 147. SHLAB C22 1 begin
+[09:39:00][effect_impl.cpp:22746]: [2200.5.14] Log effect, file: events/assign.txt line: 152. SHLAB C22 1 compare consumer_goods 33.01702 69.52299 36.50597 0.90442
+[09:39:00][effect_impl.cpp:22746]: [2200.5.14] Log effect, file: events/assign.txt line: 156. SHLAB C22 1 balance 1387.78356 12.39778 264.23814
+[09:39:00][effect_impl.cpp:22746]: [2200.5.14] Log effect, file: events/assign.txt line: 157. SHLAB C22 1 consent
+[09:39:00][effect_impl.cpp:22746]: [2200.5.14] Log effect, file: events/assign.txt line: 158. SHLAB C22 1 legal
+[09:39:00][effect_impl.cpp:22746]: [2200.5.14] Log effect, file: events/assign.txt line: 163. SHLAB C22 1 loss
+[09:39:00][effect_impl.cpp:22746]: [2200.5.14] Log effect, file: events/assign.txt line: 167. SHLAB C22 1 available
+[09:39:00][effect_impl.cpp:22746]: [2200.5.14] Log effect, file: events/assign.txt line: 170. SHLAB C22 1 liquid
+[09:39:00][effect_impl.cpp:22746]: [2200.5.14] Log effect, file: events/assign.txt line: 171. SHLAB C22 1 needs
+[09:39:00][effect_impl.cpp:22746]: [2200.5.14] Log effect, file: events/assign.txt line: 173. SHLAB C22 1 end
+[09:39:00][effect_impl.cpp:22746]: [2200.5.14] Log effect, file: events/assign.txt line: 147. SHLAB C22 4 begin
+[09:39:00][effect_impl.cpp:22746]: [2200.5.14] Log effect, file: events/assign.txt line: 152. SHLAB C22 4 compare consumer_goods 36.2742 70.96376 34.68956 1.04568
+[09:39:00][effect_impl.cpp:22746]: [2200.5.14] Log effect, file: events/assign.txt line: 156. SHLAB C22 4 balance 1402.11387 12.70652 265.89749
+[09:39:00][effect_impl.cpp:22746]: [2200.5.14] Log effect, file: events/assign.txt line: 157. SHLAB C22 4 consent
+[09:39:00][effect_impl.cpp:22746]: [2200.5.14] Log effect, file: events/assign.txt line: 158. SHLAB C22 4 legal
+[09:39:00][effect_impl.cpp:22746]: [2200.5.14] Log effect, file: events/assign.txt line: 160. SHLAB C22 4 cautious
+[09:39:00][effect_impl.cpp:22746]: [2200.5.14] Log effect, file: events/assign.txt line: 163. SHLAB C22 4 loss
+[09:39:00][effect_impl.cpp:22746]: [2200.5.14] Log effect, file: events/assign.txt line: 167. SHLAB C22 4 available
+[09:39:00][effect_impl.cpp:22746]: [2200.5.14] Log effect, file: events/assign.txt line: 170. SHLAB C22 4 liquid
+[09:39:00][effect_impl.cpp:22746]: [2200.5.14] Log effect, file: events/assign.txt line: 171. SHLAB C22 4 needs
+[09:39:00][effect_impl.cpp:22746]: [2200.5.14] Log effect, file: events/assign.txt line: 173. SHLAB C22 4 end
+[09:39:00][effect_impl.cpp:22746]: [2200.5.14] Log effect, file: events/assign.txt line: 147. SHLAB C22 3 begin
+[09:39:00][effect_impl.cpp:22746]: [2200.5.14] Log effect, file: events/assign.txt line: 152. SHLAB C22 3 compare consumer_goods 34.57757 67.83963 33.26206 1.03954
+[09:39:00][effect_impl.cpp:22746]: [2200.5.14] Log effect, file: events/assign.txt line: 156. SHLAB C22 3 balance 1382.51993 12.03706 262.47968
+[09:39:00][effect_impl.cpp:22746]: [2200.5.14] Log effect, file: events/assign.txt line: 157. SHLAB C22 3 consent
+[09:39:00][effect_impl.cpp:22746]: [2200.5.14] Log effect, file: events/assign.txt line: 158. SHLAB C22 3 legal
+[09:39:00][effect_impl.cpp:22746]: [2200.5.14] Log effect, file: events/assign.txt line: 160. SHLAB C22 3 cautious
+[09:39:00][effect_impl.cpp:22746]: [2200.5.14] Log effect, file: events/assign.txt line: 163. SHLAB C22 3 loss
+[09:39:00][effect_impl.cpp:22746]: [2200.5.14] Log effect, file: events/assign.txt line: 167. SHLAB C22 3 available
+[09:39:00][effect_impl.cpp:22746]: [2200.5.14] Log effect, file: events/assign.txt line: 170. SHLAB C22 3 liquid
+[09:39:00][effect_impl.cpp:22746]: [2200.5.14] Log effect, file: events/assign.txt line: 171. SHLAB C22 3 needs
+[09:39:00][effect_impl.cpp:22746]: [2200.5.14] Log effect, file: events/assign.txt line: 173. SHLAB C22 3 end
+[09:39:00][effect_impl.cpp:22746]: [2200.5.14] Log effect, file: events/assign.txt line: 147. SHLAB C22 2 begin
+[09:39:00][effect_impl.cpp:22746]: [2200.5.14] Log effect, file: events/assign.txt line: 152. SHLAB C22 2 compare consumer_goods 32.42388 57.50995 25.08607 1.2925
+[09:39:00][effect_impl.cpp:22746]: [2200.5.14] Log effect, file: events/assign.txt line: 156. SHLAB C22 2 balance 1420.09543 11.1747 252.79517
+[09:39:00][effect_impl.cpp:22746]: [2200.5.14] Log effect, file: events/assign.txt line: 158. SHLAB C22 2 legal
+[09:39:00][effect_impl.cpp:22746]: [2200.5.14] Log effect, file: events/assign.txt line: 159. SHLAB C22 2 military
+[09:39:00][effect_impl.cpp:22746]: [2200.5.14] Log effect, file: events/assign.txt line: 163. SHLAB C22 2 loss
+[09:39:00][effect_impl.cpp:22746]: [2200.5.14] Log effect, file: events/assign.txt line: 164. SHLAB C22 2 inside
+[09:39:00][effect_impl.cpp:22746]: [2200.5.14] Log effect, file: events/assign.txt line: 168. SHLAB C22 2 switched
+[09:39:00][effect_impl.cpp:22746]: [2200.5.14] Log effect, file: events/assign.txt line: 169. SHLAB C22 2 cooldown
+[09:39:00][effect_impl.cpp:22746]: [2200.5.14] Log effect, file: events/assign.txt line: 170. SHLAB C22 2 liquid
+[09:39:00][effect_impl.cpp:22746]: [2200.5.14] Log effect, file: events/assign.txt line: 171. SHLAB C22 2 needs
+[09:39:00][effect_impl.cpp:22746]: [2200.5.14] Log effect, file: events/assign.txt line: 173. SHLAB C22 2 end
+[09:39:01][effect_impl.cpp:22746]: [2200.5.18] Log effect, file: events/sihai_response.txt line: 41. SIHAI WATCH LAPSED
+[09:39:02][effect_impl.cpp:22746]: [2200.5.19] Log effect, file: events/sihai_response.txt line: 41. SIHAI WATCH LAPSED
+[09:39:02][effect_impl.cpp:22746]: [2200.5.21] Log effect, file: events/sihai_response.txt line: 41. SIHAI WATCH LAPSED
+[09:39:08][effect_impl.cpp:22746]: [2200.6.9] Log effect, file: events/assign.txt line: 147. SHLAB C22 1 begin
+[09:39:08][effect_impl.cpp:22746]: [2200.6.9] Log effect, file: events/assign.txt line: 152. SHLAB C22 1 compare consumer_goods 31.70042 65.3035 33.60308 0.94337
+[09:39:08][effect_impl.cpp:22746]: [2200.6.9] Log effect, file: events/assign.txt line: 156. SHLAB C22 1 balance 1419.48398 11.4936 275.73174
+[09:39:08][effect_impl.cpp:22746]: [2200.6.9] Log effect, file: events/assign.txt line: 157. SHLAB C22 1 consent
+[09:39:08][effect_impl.cpp:22746]: [2200.6.9] Log effect, file: events/assign.txt line: 158. SHLAB C22 1 legal
+[09:39:08][effect_impl.cpp:22746]: [2200.6.9] Log effect, file: events/assign.txt line: 163. SHLAB C22 1 loss
+[09:39:08][effect_impl.cpp:22746]: [2200.6.9] Log effect, file: events/assign.txt line: 167. SHLAB C22 1 available
+[09:39:08][effect_impl.cpp:22746]: [2200.6.9] Log effect, file: events/assign.txt line: 170. SHLAB C22 1 liquid
+[09:39:08][effect_impl.cpp:22746]: [2200.6.9] Log effect, file: events/assign.txt line: 171. SHLAB C22 1 needs
+[09:39:08][effect_impl.cpp:22746]: [2200.6.9] Log effect, file: events/assign.txt line: 173. SHLAB C22 1 end
+[09:39:08][effect_impl.cpp:22746]: [2200.6.9] Log effect, file: events/assign.txt line: 147. SHLAB C22 4 begin
+[09:39:08][effect_impl.cpp:22746]: [2200.6.9] Log effect, file: events/assign.txt line: 152. SHLAB C22 4 compare consumer_goods 34.57131 65.7419 31.17059 1.1091
+[09:39:08][effect_impl.cpp:22746]: [2200.6.9] Log effect, file: events/assign.txt line: 156. SHLAB C22 4 balance 1436.68518 11.58755 277.48504
+[09:39:08][effect_impl.cpp:22746]: [2200.6.9] Log effect, file: events/assign.txt line: 157. SHLAB C22 4 consent
+[09:39:08][effect_impl.cpp:22746]: [2200.6.9] Log effect, file: events/assign.txt line: 158. SHLAB C22 4 legal
+[09:39:08][effect_impl.cpp:22746]: [2200.6.9] Log effect, file: events/assign.txt line: 160. SHLAB C22 4 cautious
+[09:39:08][effect_impl.cpp:22746]: [2200.6.9] Log effect, file: events/assign.txt line: 163. SHLAB C22 4 loss
+[09:39:08][effect_impl.cpp:22746]: [2200.6.9] Log effect, file: events/assign.txt line: 167. SHLAB C22 4 available
+[09:39:08][effect_impl.cpp:22746]: [2200.6.9] Log effect, file: events/assign.txt line: 170. SHLAB C22 4 liquid
+[09:39:08][effect_impl.cpp:22746]: [2200.6.9] Log effect, file: events/assign.txt line: 171. SHLAB C22 4 needs
+[09:39:08][effect_impl.cpp:22746]: [2200.6.9] Log effect, file: events/assign.txt line: 173. SHLAB C22 4 end
+[09:39:08][effect_impl.cpp:22746]: [2200.6.9] Log effect, file: events/assign.txt line: 147. SHLAB C22 3 begin
+[09:39:08][effect_impl.cpp:22746]: [2200.6.9] Log effect, file: events/assign.txt line: 152. SHLAB C22 3 compare consumer_goods 33.46252 64.02536 30.56284 1.09487
+[09:39:08][effect_impl.cpp:22746]: [2200.6.9] Log effect, file: events/assign.txt line: 156. SHLAB C22 3 balance 1415.98245 11.21972 273.6994
+[09:39:08][effect_impl.cpp:22746]: [2200.6.9] Log effect, file: events/assign.txt line: 157. SHLAB C22 3 consent
+[09:39:08][effect_impl.cpp:22746]: [2200.6.9] Log effect, file: events/assign.txt line: 158. SHLAB C22 3 legal
+[09:39:08][effect_impl.cpp:22746]: [2200.6.9] Log effect, file: events/assign.txt line: 160. SHLAB C22 3 cautious
+[09:39:08][effect_impl.cpp:22746]: [2200.6.9] Log effect, file: events/assign.txt line: 163. SHLAB C22 3 loss
+[09:39:08][effect_impl.cpp:22746]: [2200.6.9] Log effect, file: events/assign.txt line: 167. SHLAB C22 3 available
+[09:39:08][effect_impl.cpp:22746]: [2200.6.9] Log effect, file: events/assign.txt line: 170. SHLAB C22 3 liquid
+[09:39:08][effect_impl.cpp:22746]: [2200.6.9] Log effect, file: events/assign.txt line: 171. SHLAB C22 3 needs
+[09:39:08][effect_impl.cpp:22746]: [2200.6.9] Log effect, file: events/assign.txt line: 173. SHLAB C22 3 end
+[09:39:08][effect_impl.cpp:22746]: [2200.6.9] Log effect, file: events/assign.txt line: 147. SHLAB C22 2 begin
+[09:39:08][effect_impl.cpp:22746]: [2200.6.9] Log effect, file: events/assign.txt line: 152. SHLAB C22 2 compare consumer_goods 30.97503 53.57986 22.60483 1.37028
+[09:39:08][effect_impl.cpp:22746]: [2200.6.9] Log effect, file: events/assign.txt line: 156. SHLAB C22 2 balance 1451.07046 10.62753 263.4227
+[09:39:08][effect_impl.cpp:22746]: [2200.6.9] Log effect, file: events/assign.txt line: 158. SHLAB C22 2 legal
+[09:39:08][effect_impl.cpp:22746]: [2200.6.9] Log effect, file: events/assign.txt line: 159. SHLAB C22 2 military
+[09:39:08][effect_impl.cpp:22746]: [2200.6.9] Log effect, file: events/assign.txt line: 163. SHLAB C22 2 loss
+[09:39:08][effect_impl.cpp:22746]: [2200.6.9] Log effect, file: events/assign.txt line: 168. SHLAB C22 2 switched
+[09:39:08][effect_impl.cpp:22746]: [2200.6.9] Log effect, file: events/assign.txt line: 169. SHLAB C22 2 cooldown
+[09:39:08][effect_impl.cpp:22746]: [2200.6.9] Log effect, file: events/assign.txt line: 170. SHLAB C22 2 liquid
+[09:39:08][effect_impl.cpp:22746]: [2200.6.9] Log effect, file: events/assign.txt line: 171. SHLAB C22 2 needs
+[09:39:08][effect_impl.cpp:22746]: [2200.6.9] Log effect, file: events/assign.txt line: 173. SHLAB C22 2 end
+[09:39:16][effect_impl.cpp:22746]: [2200.7.3] Log effect, file: events/assign.txt line: 147. SHLAB C22 1 begin
+[09:39:16][effect_impl.cpp:22746]: [2200.7.3] Log effect, file: events/assign.txt line: 152. SHLAB C22 1 compare consumer_goods 31.74252 61.70494 29.96242 1.05941
+[09:39:16][effect_impl.cpp:22746]: [2200.7.3] Log effect, file: events/assign.txt line: 156. SHLAB C22 1 balance 1451.2265 10.72248 286.45422
+[09:39:16][effect_impl.cpp:22746]: [2200.7.3] Log effect, file: events/assign.txt line: 157. SHLAB C22 1 consent
+[09:39:16][effect_impl.cpp:22746]: [2200.7.3] Log effect, file: events/assign.txt line: 158. SHLAB C22 1 legal
+[09:39:16][effect_impl.cpp:22746]: [2200.7.3] Log effect, file: events/assign.txt line: 163. SHLAB C22 1 loss
+[09:39:16][effect_impl.cpp:22746]: [2200.7.3] Log effect, file: events/assign.txt line: 167. SHLAB C22 1 available
+[09:39:16][effect_impl.cpp:22746]: [2200.7.3] Log effect, file: events/assign.txt line: 170. SHLAB C22 1 liquid
+[09:39:16][effect_impl.cpp:22746]: [2200.7.3] Log effect, file: events/assign.txt line: 171. SHLAB C22 1 needs
+[09:39:16][effect_impl.cpp:22746]: [2200.7.3] Log effect, file: events/assign.txt line: 173. SHLAB C22 1 end
+[09:39:16][effect_impl.cpp:22746]: [2200.7.3] Log effect, file: events/assign.txt line: 147. SHLAB C22 4 begin
+[09:39:16][effect_impl.cpp:22746]: [2200.7.3] Log effect, file: events/assign.txt line: 152. SHLAB C22 4 compare consumer_goods 31.88507 59.91146 28.02639 1.13768
+[09:39:16][effect_impl.cpp:22746]: [2200.7.3] Log effect, file: events/assign.txt line: 156. SHLAB C22 4 balance 1468.57025 10.33817 287.82321
+[09:39:16][effect_impl.cpp:22746]: [2200.7.3] Log effect, file: events/assign.txt line: 157. SHLAB C22 4 consent
+[09:39:16][effect_impl.cpp:22746]: [2200.7.3] Log effect, file: events/assign.txt line: 158. SHLAB C22 4 legal
+[09:39:16][effect_impl.cpp:22746]: [2200.7.3] Log effect, file: events/assign.txt line: 160. SHLAB C22 4 cautious
+[09:39:16][effect_impl.cpp:22746]: [2200.7.3] Log effect, file: events/assign.txt line: 163. SHLAB C22 4 loss
+[09:39:16][effect_impl.cpp:22746]: [2200.7.3] Log effect, file: events/assign.txt line: 167. SHLAB C22 4 available
+[09:39:16][effect_impl.cpp:22746]: [2200.7.3] Log effect, file: events/assign.txt line: 170. SHLAB C22 4 liquid
+[09:39:16][effect_impl.cpp:22746]: [2200.7.3] Log effect, file: events/assign.txt line: 171. SHLAB C22 4 needs
+[09:39:16][effect_impl.cpp:22746]: [2200.7.3] Log effect, file: events/assign.txt line: 173. SHLAB C22 4 end
+[09:39:16][effect_impl.cpp:22746]: [2200.7.3] Log effect, file: events/assign.txt line: 147. SHLAB C22 3 begin
+[09:39:16][effect_impl.cpp:22746]: [2200.7.3] Log effect, file: events/assign.txt line: 152. SHLAB C22 3 compare consumer_goods 31.80794 59.74136 27.93342 1.1387
+[09:39:16][effect_impl.cpp:22746]: [2200.7.3] Log effect, file: events/assign.txt line: 156. SHLAB C22 3 balance 1447.79039 10.30172 284.00112
+[09:39:16][effect_impl.cpp:22746]: [2200.7.3] Log effect, file: events/assign.txt line: 157. SHLAB C22 3 consent
+[09:39:16][effect_impl.cpp:22746]: [2200.7.3] Log effect, file: events/assign.txt line: 158. SHLAB C22 3 legal
+[09:39:16][effect_impl.cpp:22746]: [2200.7.3] Log effect, file: events/assign.txt line: 160. SHLAB C22 3 cautious
+[09:39:16][effect_impl.cpp:22746]: [2200.7.3] Log effect, file: events/assign.txt line: 163. SHLAB C22 3 loss
+[09:39:16][effect_impl.cpp:22746]: [2200.7.3] Log effect, file: events/assign.txt line: 167. SHLAB C22 3 available
+[09:39:16][effect_impl.cpp:22746]: [2200.7.3] Log effect, file: events/assign.txt line: 170. SHLAB C22 3 liquid
+[09:39:16][effect_impl.cpp:22746]: [2200.7.3] Log effect, file: events/assign.txt line: 171. SHLAB C22 3 needs
+[09:39:16][effect_impl.cpp:22746]: [2200.7.3] Log effect, file: events/assign.txt line: 173. SHLAB C22 3 end
+[09:39:16][effect_impl.cpp:22746]: [2200.7.3] Log effect, file: events/assign.txt line: 147. SHLAB C22 2 begin
+[09:39:16][effect_impl.cpp:22746]: [2200.7.3] Log effect, file: events/assign.txt line: 152. SHLAB C22 2 compare consumer_goods 29.77918 50.68877 20.90959 1.42418
+[09:39:16][effect_impl.cpp:22746]: [2200.7.3] Log effect, file: events/assign.txt line: 156. SHLAB C22 2 balance 1080.84964 10.30301 273.72571
+[09:39:16][effect_impl.cpp:22746]: [2200.7.3] Log effect, file: events/assign.txt line: 158. SHLAB C22 2 legal
+[09:39:16][effect_impl.cpp:22746]: [2200.7.3] Log effect, file: events/assign.txt line: 159. SHLAB C22 2 military
+[09:39:16][effect_impl.cpp:22746]: [2200.7.3] Log effect, file: events/assign.txt line: 163. SHLAB C22 2 loss
+[09:39:16][effect_impl.cpp:22746]: [2200.7.3] Log effect, file: events/assign.txt line: 168. SHLAB C22 2 switched
+[09:39:16][effect_impl.cpp:22746]: [2200.7.3] Log effect, file: events/assign.txt line: 169. SHLAB C22 2 cooldown
+[09:39:16][effect_impl.cpp:22746]: [2200.7.3] Log effect, file: events/assign.txt line: 170. SHLAB C22 2 liquid
+[09:39:16][effect_impl.cpp:22746]: [2200.7.3] Log effect, file: events/assign.txt line: 171. SHLAB C22 2 needs
+[09:39:16][effect_impl.cpp:22746]: [2200.7.3] Log effect, file: events/assign.txt line: 173. SHLAB C22 2 end
+[09:40:41][effect_impl.cpp:22746]: [2200.7.21] Log effect, file:  line: 1. SHLIVE P9 finished

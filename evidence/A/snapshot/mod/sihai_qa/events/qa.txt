@@ -1,0 +1,155 @@
+namespace = shlab
+country_event = {
+    id = shlab.1
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { is_ai = no is_multiplayer = no is_country_type = default }
+    immediate = { country_event = { id = shlab.2 days = 3 } }
+}
+country_event = {
+    id = shlab.2
+    hide_window = yes
+    is_triggered_only = yes
+    immediate = {
+        if = { limit = { NOT = { has_country_flag = sh_start } } log = "SHLAB PLAYER excluded" }
+        if = { limit = { NOT = { any_country = { is_country_type = fallen_empire has_country_flag = sh_start } } } log = "SHLAB no fallen flags" }
+        random_country = {
+            limit = {
+                sh_speaker = yes is_unfriendly = no
+                can_set_policy = { policy = diplomatic_stance option = diplo_stance_cooperative }
+            }
+            save_event_target_as = sh_actor
+            set_country_flag = qa_a
+            log = "SHLAB actor [This.GetName]"
+        }
+        random_country = {
+            limit = { sh_speaker = yes NOT = { has_country_flag = qa_a } }
+            save_event_target_as = sh_peer
+            set_country_flag = qa_b
+            log = "SHLAB peer [This.GetName]"
+            add_modifier = { modifier = shlab_heavy days = 300 }
+        }
+        random_country = {
+            limit = { sh_active = yes NOR = { has_country_flag = qa_a has_country_flag = qa_b } }
+            save_event_target_as = sh_old
+            log = "SHLAB former [This.GetName]"
+        }
+        if = {
+            limit = { exists = event_target:sh_actor exists = event_target:sh_peer exists = event_target:sh_old }
+            event_target:sh_actor = {
+                establish_communications_no_message = event_target:sh_peer
+                establish_communications_no_message = event_target:sh_old
+                add_modifier = { modifier = shlab_shortage days = 150 }
+                if = {
+                    limit = { NOT = { has_policy_flag = diplo_stance_expansionist } }
+                    set_policy = { policy = diplomatic_stance option = diplo_stance_expansionist cooldown = no }
+                }
+                shlab_stock = yes
+                set_timed_country_flag = { flag = sh_helped@event_target:sh_peer days = 360 }
+                country_event = { id = shlab.3 days = 32 }
+                country_event = { id = shlab.6 days = 37 }
+                country_event = { id = shlab.7 days = 75 }
+                country_event = { id = shlab.8 days = 171 }
+            }
+        }
+        else = { log = "SHLAB MISSING ROLES" }
+    }
+}
+country_event = {
+    id = shlab.3
+    hide_window = yes
+    is_triggered_only = yes
+    immediate = {
+        log = "SHLAB pre"
+        shlab_stock = yes
+        remove_country_flag = sh_reset
+        set_timed_country_flag = { flag = sh_loss days = 180 }
+        shlab_status = yes
+        shlab_power = yes
+        event_target:sh_peer = { shlab_status = yes }
+        shlab_fake_wait = yes
+        event_target:sh_peer = { country_event = { id = shlab.4 scopes = { from = root } } }
+    }
+}
+country_event = {
+    id = shlab.4
+    hide_window = yes
+    is_triggered_only = yes
+    immediate = {
+        log = "SHLAB paired [Root.GetName] to [From.GetName]"
+        if = {
+            limit = { sh_ready = yes }
+            sh_accept = { KIND = sh_tight }
+            from = {
+                log = "SHLAB after TIGHT"
+                shlab_status = yes
+                if = { limit = { has_country_flag = sh_tight has_country_flag = sh_source@root } log = "SHLAB TIGHT linked" }
+                sh_forget = yes
+                remove_country_flag = sh_source@root
+                shlab_fake_wait = yes
+            }
+            if = {
+                limit = { sh_ready = yes }
+                sh_accept = { KIND = sh_spare }
+                from = {
+                    log = "SHLAB after SPARE"
+                    shlab_status = yes
+                    if = { limit = { has_country_flag = sh_spare has_country_flag = sh_source@root } log = "SHLAB SPARE linked" }
+                    sh_forget = yes
+                    remove_country_flag = sh_source@root
+                    remove_country_flag = sh_loss
+                }
+            }
+        }
+        else = { log = "SHLAB precondition FAILED" }
+    }
+}
+country_event = {
+    id = shlab.6
+    hide_window = yes
+    is_triggered_only = yes
+    immediate = {
+        log = "SHLAB dispatch"
+        shlab_stock = yes
+        shlab_status = yes
+        fire_on_action = { on_action = on_commercial_pact_broken scopes = { from = event_target:sh_old } }
+        fire_on_action = { on_action = on_commercial_pact_broken scopes = { from = event_target:sh_old } }
+    }
+}
+country_event = {
+    id = shlab.7
+    hide_window = yes
+    is_triggered_only = yes
+    immediate = {
+        log = "SHLAB post"
+        shlab_status = yes
+        shlab_power = yes
+        if = { limit = { has_country_flag = sh_out has_country_flag = sh_pace } log = "SHLAB ASK paced" }
+        if = { limit = { has_country_flag = sh_asking } log = "SHLAB pending" }
+        if = { limit = { has_country_flag = sh_report } log = "SHLAB answer stored" }
+        if = { limit = { has_country_flag = sh_decline@event_target:sh_peer } log = "SHLAB decline stored" }
+        add_intel_report = { category = economy level = 5 days = 12 who = event_target:sh_peer }
+        country_event = { id = shlab.10 days = 3 }
+        country_event = { id = shlab.10 days = 28 }
+    }
+}
+country_event = {
+    id = shlab.10
+    hide_window = yes
+    is_triggered_only = yes
+    immediate = {
+        shlab_power = yes
+        if = { limit = { event_target:sh_peer = { sh_contact = yes } } log = "SHLAB contact OPEN" }
+        else = { log = "SHLAB contact CLOSED" }
+    }
+}
+country_event = {
+    id = shlab.8
+    hide_window = yes
+    is_triggered_only = yes
+    immediate = {
+        shlab_status = yes
+        if = { limit = { NOR = { has_country_flag = sh_asking has_country_flag = sh_report } } log = "SHLAB clear" }
+        log = "SHLAB END"
+    }
+}

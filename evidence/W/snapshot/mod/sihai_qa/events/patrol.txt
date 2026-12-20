@@ -1,0 +1,185 @@
+namespace = shlab
+# W. Controlled positions in a throwaway new galaxy only. Each pair consists
+# exclusively of two registered, independent ordinary AI. No war or fleet grants.
+country_event = {
+    id = shlab.1
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { is_ai = no is_country_type = default is_multiplayer = no }
+    immediate = {
+        country_event = { id = shlab.2 days = 4 }
+    }
+}
+
+country_event = {
+    id = shlab.2
+    hide_window = yes
+    is_triggered_only = yes
+    immediate = {
+        if = { limit = { is_difficulty = 4 } log = "SHLAB W difficulty 4" }
+        if = { limit = { host_has_dlc = "BioGenesis" } log = "SHLAB DLC BioGenesis" }
+        if = { limit = { host_has_dlc = "Nemesis" } log = "SHLAB DLC Nemesis" }
+        random_country = {
+            limit = { qa_actor = yes }
+            set_country_flag = qa_taken
+            set_variable = { which = qa_id value = 1 }
+            country_event = { id = shlab.3 }
+        }
+        random_country = {
+            limit = { qa_actor = yes }
+            set_country_flag = qa_taken
+            set_variable = { which = qa_id value = 2 }
+            country_event = { id = shlab.3 }
+        }
+        random_country = {
+            limit = { qa_actor = yes }
+            set_country_flag = qa_taken
+            set_variable = { which = qa_id value = 3 }
+            country_event = { id = shlab.3 }
+        }
+    }
+}
+
+country_event = {
+    id = shlab.3
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { any_country = { qa_actor = yes } }
+    immediate = {
+        random_country = {
+            limit = { qa_actor = yes }
+            save_event_target_as = qa_other
+            set_country_flag = qa_taken
+        }
+        capital_scope.solar_system = {
+            random_neighbor_system = {
+                limit = { NOT = { exists = starbase } NOT = { exists = space_owner } }
+                set_star_flag = qa_edge@root
+                create_starbase = { size = starbase_outpost owner = event_target:qa_other }
+            }
+        }
+        establish_communications_no_message = event_target:qa_other
+        set_visited = event_target:qa_other.capital_scope.solar_system
+        add_opinion_modifier = { who = event_target:qa_other modifier = opinion_caught_spying }
+        country_event = { id = shlab.4 days = 66 scopes = { from = event_target:qa_other } }
+    }
+}
+
+country_event = {
+    id = shlab.4
+    hide_window = yes
+    is_triggered_only = yes
+    immediate = {
+        if = { limit = { sh_live_front = yes } log = "SHLAB W [Root.qa_id] legal pair" }
+        if = { limit = { sh_live_front = no } log = "SHLAB W [Root.qa_id] unavailable" }
+        set_variable = { which = qa_store value = 1000 }
+        set_resource = { resource = alloys value = qa_store }
+        set_resource = { resource = food value = qa_store }
+        set_resource = { resource = minerals value = qa_store }
+        if = { limit = { country_uses_bio_ships = yes } log = "SHLAB W [Root.qa_id] bio" }
+        else = { log = "SHLAB W [Root.qa_id] alloy" }
+        capital_scope.solar_system = {
+            random_neighbor_system = {
+                limit = { has_star_flag = qa_edge@root }
+                star = { save_event_target_as = qa_slot }
+            }
+        }
+        if = {
+            limit = { exists = event_target:qa_slot sh_live_front = yes }
+            if = { limit = { NOT = { from = { any_controlled_fleet = { sh_local_contact = yes } } } } log = "SHLAB W [Root.qa_id] no close contact" }
+            sh_sample_edge = yes
+            if = { limit = { NOR = { has_country_flag = sh_edge_gap has_country_flag = sh_edge_patrol } } log = "SHLAB W [Root.qa_id] no inference" }
+            every_controlled_fleet = {
+                limit = { is_ship_class = shipclass_military is_owned_by = root }
+                clear_orders = yes
+                set_location = root.capital_scope.star
+            }
+            from = {
+                random_controlled_fleet = {
+                    limit = { is_ship_class = shipclass_military is_owned_by = from }
+                    set_fleet_flag = qa_sampled
+                    clear_orders = yes
+                    set_location = event_target:qa_slot
+                }
+            }
+            country_event = { id = shlab.5 days = 1 scopes = { from = from } }
+        }
+    }
+}
+
+country_event = {
+    id = shlab.5
+    hide_window = yes
+    is_triggered_only = yes
+    immediate = {
+        qa_readiness = yes
+        sh_sample_edge = yes
+        if = { limit = { has_country_flag = sh_edge_patrol } log = "SHLAB W [Root.qa_id] local cover" }
+        if = { limit = { has_country_flag = sh_edge_gap } log = "SHLAB W [Root.qa_id] no idle cover" }
+        if = { limit = { sh_defence_need = no } log = "SHLAB W [Root.qa_id] baseline no extra" }
+        # Change only the local position of our patrol. Keep both countries' power unchanged.
+        every_controlled_fleet = {
+            limit = { is_ship_class = shipclass_military is_owned_by = root }
+            clear_orders = yes
+            set_location = from.capital_scope.star
+        }
+        country_event = { id = shlab.6 days = 1 scopes = { from = from } }
+    }
+}
+
+country_event = {
+    id = shlab.6
+    hide_window = yes
+    is_triggered_only = yes
+    immediate = {
+        qa_readiness = yes
+        set_timed_country_flag = { flag = sh_observe@from days = 80 }
+        set_timed_country_flag = { flag = sh_observing days = 80 }
+        country_event = { id = sihaiwater.11 scopes = { from = from } }
+        country_event = { id = shlab.7 days = 2 scopes = { from = from } }
+        country_event = { id = shlab.8 days = 33 scopes = { from = from } }
+    }
+}
+
+country_event = {
+    id = shlab.7
+    hide_window = yes
+    is_triggered_only = yes
+    immediate = {
+        if = {
+            limit = { has_country_flag = sh_edge_gap sh_watch_budget = no sh_frontier = no }
+            log = "SHLAB W [Root.qa_id] patrol away exposed"
+            if = { limit = { sh_security_window = yes sh_bio_window = no } log = "SHLAB W [Root.qa_id] alloys only" }
+            if = { limit = { sh_security_window = no sh_bio_window = yes } log = "SHLAB W [Root.qa_id] food only" }
+            if = { limit = { sh_defence_need = no } log = "SHLAB W [Root.qa_id] costs block" }
+        }
+        from = {
+            every_controlled_fleet = {
+                limit = { has_fleet_flag = qa_sampled is_owned_by = from }
+                clear_orders = yes
+                set_location = from.capital_scope.star
+            }
+        }
+        every_controlled_fleet = {
+            limit = { is_ship_class = shipclass_military is_owned_by = root }
+            clear_orders = yes
+            set_location = root.capital_scope.star
+        }
+    }
+}
+
+country_event = {
+    id = shlab.8
+    hide_window = yes
+    is_triggered_only = yes
+    immediate = {
+        if = {
+            limit = {
+                NOR = { has_country_flag = sh_edge_check@from has_country_flag = sh_edge_gap has_country_flag = sh_edge_patrol }
+                from = { NOT = { any_controlled_fleet = { sh_local_contact = yes } } }
+            }
+            log = "SHLAB W [Root.qa_id] recheck cleared"
+        }
+        if = { limit = { sh_defence_need = no } log = "SHLAB W [Root.qa_id] extra closed" }
+    }
+}

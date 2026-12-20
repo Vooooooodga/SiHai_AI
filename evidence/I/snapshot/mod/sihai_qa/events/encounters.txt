@@ -1,0 +1,86 @@
+namespace = shlab
+# QA on a real clan as an identity only. No raid, battle, tribute or diplomacy is ordered.
+country_event = {
+    id = shlab.60
+    is_triggered_only = yes
+    hide_window = yes
+    immediate = {
+        random_country = {
+            limit = { is_country_type = dormant_marauders }
+            save_event_target_as = qa_clan
+        }
+        if = {
+            limit = { exists = event_target:qa_clan }
+            random_country = {
+                limit = { has_country_flag = qa_c sh_active = yes sh_special_danger = no }
+                establish_communications_no_message = event_target:qa_clan
+                country_event = { id = shlab.61 days = 2 }
+            }
+        }
+        else = { log = "SHLAB no clan" }
+    }
+}
+country_event = {
+    id = shlab.61
+    is_triggered_only = yes
+    hide_window = yes
+    immediate = {
+        if = {
+            limit = {
+                has_communications = event_target:qa_clan sh_special_danger = no
+                event_target:qa_clan = { sh_active = no sh_raider = yes sh_speaker = no }
+            }
+            log = "SHLAB CLAN quiet contact"
+            set_timed_country_flag = { flag = sh_watch days = 10 }
+            set_timed_country_flag = { flag = sh_report days = 10 }
+            country_event = { id = sihaiwater.32 scopes = { from = event_target:qa_clan } }
+            country_event = { id = sihaiwater.32 scopes = { from = event_target:qa_clan } }
+            country_event = { id = shlab.62 days = 1 }
+            country_event = { id = shlab.63 days = 64 }
+        }
+    }
+}
+country_event = {
+    id = shlab.62
+    is_triggered_only = yes
+    hide_window = yes
+    immediate = {
+        if = {
+            limit = {
+                sh_special_danger = yes sh_crisis_severe = no
+                has_country_flag = sh_fire_raid
+                sh_frontier = no sh_discretionary = no sh_wait_possible = no
+                NOR = { has_country_flag = sh_report has_country_flag = sh_watch has_country_flag = sh_hit_raid }
+            }
+            log = "SHLAB CLAN direct single pause"
+        }
+        if = { limit = { sh_security_window = yes } log = "SHLAB CLAN ship budget eligible" }
+    }
+}
+country_event = {
+    id = shlab.63
+    is_triggered_only = yes
+    hide_window = yes
+    immediate = {
+        if = { limit = { sh_special_danger = no } log = "SHLAB CLAN quiet again" }
+        country_event = { id = sihaiwater.31 scopes = { from = event_target:qa_clan } }
+        country_event = { id = shlab.64 days = 62 }
+        country_event = { id = shlab.65 days = 183 }
+    }
+}
+country_event = {
+    id = shlab.64
+    is_triggered_only = yes
+    hide_window = yes
+    immediate = {
+        if = { limit = { has_country_flag = sh_hit_raid sh_special_danger = yes sh_crisis_severe = no } log = "SHLAB CLAN loss persists" }
+    }
+}
+country_event = {
+    id = shlab.65
+    is_triggered_only = yes
+    hide_window = yes
+    immediate = {
+        if = { limit = { sh_special_danger = no } log = "SHLAB CLAN loss expired" }
+    }
+}

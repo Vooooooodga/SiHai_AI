@@ -1,0 +1,546 @@
+{
+  "scope": "Static expansion inventory, plus isolated lock model. Not engine timing or maximum AI load. Each gate processes every input.",
+  "gateDays": {
+    "sh_out": 360,
+    "sh_spent": 720,
+    "sh_inbox": 30,
+    "sh_project_lock": 360,
+    "sh_scan_lock": 60,
+    "sh_assess_lock": 360,
+    "sh_sos_lock": 360,
+    "sh_ward_lock": 3600
+  },
+  "plans": [
+    {
+      "id": 34,
+      "gate": "sh_scan_lock",
+      "chain": [
+        35
+      ],
+      "steps": [
+        24
+      ]
+    },
+    {
+      "id": 36,
+      "gate": "sh_assess_lock",
+      "chain": [
+        37,
+        38
+      ],
+      "steps": [
+        45,
+        105
+      ]
+    }
+  ],
+  "pressure": [
+    {
+      "size": 6,
+      "one": [
+        {
+          "id": 34,
+          "inputs": 2160,
+          "admitted": 36,
+          "perActor": 6,
+          "scheduled": 36
+        },
+        {
+          "id": 36,
+          "inputs": 2160,
+          "admitted": 6,
+          "perActor": 1,
+          "scheduled": 12
+        }
+      ],
+      "burst": [
+        {
+          "id": 34,
+          "inputs": 216000,
+          "admitted": 36,
+          "perActor": 6,
+          "scheduled": 36
+        },
+        {
+          "id": 36,
+          "inputs": 216000,
+          "admitted": 6,
+          "perActor": 1,
+          "scheduled": 12
+        }
+      ],
+      "early": [
+        {
+          "id": 34,
+          "inputs": 216600,
+          "admitted": 42,
+          "perActor": 7,
+          "scheduled": 42
+        },
+        {
+          "id": 36,
+          "inputs": 216600,
+          "admitted": 12,
+          "perActor": 2,
+          "scheduled": 24
+        }
+      ]
+    },
+    {
+      "size": 30,
+      "one": [
+        {
+          "id": 34,
+          "inputs": 10800,
+          "admitted": 180,
+          "perActor": 6,
+          "scheduled": 180
+        },
+        {
+          "id": 36,
+          "inputs": 10800,
+          "admitted": 30,
+          "perActor": 1,
+          "scheduled": 60
+        }
+      ],
+      "burst": [
+        {
+          "id": 34,
+          "inputs": 1080000,
+          "admitted": 180,
+          "perActor": 6,
+          "scheduled": 180
+        },
+        {
+          "id": 36,
+          "inputs": 1080000,
+          "admitted": 30,
+          "perActor": 1,
+          "scheduled": 60
+        }
+      ],
+      "early": [
+        {
+          "id": 34,
+          "inputs": 1083000,
+          "admitted": 210,
+          "perActor": 7,
+          "scheduled": 210
+        },
+        {
+          "id": 36,
+          "inputs": 1083000,
+          "admitted": 60,
+          "perActor": 2,
+          "scheduled": 120
+        }
+      ]
+    },
+    {
+      "size": 100,
+      "one": [
+        {
+          "id": 34,
+          "inputs": 36000,
+          "admitted": 600,
+          "perActor": 6,
+          "scheduled": 600
+        },
+        {
+          "id": 36,
+          "inputs": 36000,
+          "admitted": 100,
+          "perActor": 1,
+          "scheduled": 200
+        }
+      ],
+      "burst": [
+        {
+          "id": 34,
+          "inputs": 3600000,
+          "admitted": 600,
+          "perActor": 6,
+          "scheduled": 600
+        },
+        {
+          "id": 36,
+          "inputs": 3600000,
+          "admitted": 100,
+          "perActor": 1,
+          "scheduled": 200
+        }
+      ],
+      "early": [
+        {
+          "id": 34,
+          "inputs": 3610000,
+          "admitted": 700,
+          "perActor": 7,
+          "scheduled": 700
+        },
+        {
+          "id": 36,
+          "inputs": 3610000,
+          "admitted": 200,
+          "perActor": 2,
+          "scheduled": 400
+        }
+      ]
+    }
+  ],
+  "calls": [
+    {
+      "source": "on_planet_bombarded",
+      "id": "sihaiwater.80",
+      "iterations": [],
+      "deferred": [
+        "sihaiwater.82"
+      ],
+      "nodes": 122
+    },
+    {
+      "source": "on_colony_attackers_win",
+      "id": "sihaiwater.81",
+      "iterations": [],
+      "deferred": [
+        "sihaiwater.82"
+      ],
+      "nodes": 43
+    },
+    {
+      "source": "on_ship_built",
+      "id": "sihaiwater.111",
+      "iterations": [],
+      "deferred": [],
+      "nodes": 50
+    },
+    {
+      "source": "on_ship_destroyed_victim",
+      "id": "sihaiwater.112",
+      "iterations": [],
+      "deferred": [],
+      "nodes": 70
+    },
+    {
+      "source": "on_starbase_disabled",
+      "id": "sihaiwater.100",
+      "iterations": [],
+      "deferred": [
+        "sihaiwater.101"
+      ],
+      "nodes": 49
+    },
+    {
+      "source": "on_starbase_disabled",
+      "id": "sihaiwater.108",
+      "iterations": [],
+      "deferred": [
+        "sihaiwater.109"
+      ],
+      "nodes": 69
+    },
+    {
+      "source": "on_fleet_detected",
+      "id": "sihaiwater.34",
+      "iterations": [
+        "any_neighbor_system"
+      ],
+      "deferred": [
+        "sihaiwater.35"
+      ],
+      "nodes": 62
+    },
+    {
+      "source": "on_country_attacked",
+      "id": "sihaiwater.32",
+      "iterations": [],
+      "deferred": [],
+      "nodes": 186
+    },
+    {
+      "source": "on_fleet_destroyed_victim",
+      "id": "sihaiwater.31",
+      "iterations": [
+        "random_relation",
+        "any_owned_megastructure",
+        "any_controlled_fleet",
+        "any_fleet_in_system"
+      ],
+      "deferred": [
+        "sihaiwater.33"
+      ],
+      "nodes": 396
+    },
+    {
+      "source": "on_fleet_destroyed_victim",
+      "id": "sihaiwater.36",
+      "iterations": [],
+      "deferred": [
+        "sihaiwater.37"
+      ],
+      "nodes": 43
+    },
+    {
+      "source": "on_fleet_destroyed_victim",
+      "id": "sihaiwater.107",
+      "iterations": [
+        "any_owned_ship"
+      ],
+      "deferred": [],
+      "nodes": 73
+    },
+    {
+      "source": "on_yearly_pulse_country",
+      "id": "sihaiwater.30",
+      "iterations": [
+        "any_neighbor_country"
+      ],
+      "deferred": [],
+      "nodes": 52
+    },
+    {
+      "source": "on_yearly_pulse_country",
+      "id": "sihaiwater.20",
+      "iterations": [
+        "any_owned_colony",
+        "any_owned_fleet",
+        "count_war",
+        "any_neighbor_country",
+        "any_owned_colony",
+        "any_fleet_in_orbit",
+        "any_relation",
+        "any_relation",
+        "any_relation"
+      ],
+      "deferred": [],
+      "nodes": 633
+    },
+    {
+      "source": "on_yearly_pulse_country",
+      "id": "sihaiwater.10",
+      "iterations": [
+        "random_relation"
+      ],
+      "deferred": [
+        "sihaiwater.11"
+      ],
+      "nodes": 119
+    },
+    {
+      "source": "on_spynetwork_formed",
+      "id": "sihaiwater.17",
+      "iterations": [],
+      "deferred": [],
+      "nodes": 33
+    },
+    {
+      "source": "on_operation_finished",
+      "id": "sihaiwater.12",
+      "iterations": [],
+      "deferred": [
+        "sihaiwater.18"
+      ],
+      "nodes": 116
+    },
+    {
+      "source": "on_operation_cancelled",
+      "id": "sihaiwater.13",
+      "iterations": [],
+      "deferred": [],
+      "nodes": 107
+    },
+    {
+      "source": "on_game_start_country",
+      "id": "sihaiwater.1",
+      "iterations": [],
+      "deferred": [],
+      "nodes": 14
+    },
+    {
+      "source": "on_commercial_pact_broken",
+      "id": "sihaiwater.2",
+      "iterations": [],
+      "deferred": [
+        "sihaiwater.3"
+      ],
+      "nodes": 87
+    },
+    {
+      "source": "on_monthly_pulse_country",
+      "id": "sihaiwater.6",
+      "iterations": [
+        "any_relation",
+        "any_relation",
+        "any_relation",
+        "any_relation",
+        "any_active_first_contact",
+        "any_envoy",
+        "any_relation",
+        "any_relation",
+        "random_relation",
+        "any_relation",
+        "random_relation"
+      ],
+      "deferred": [
+        "sihaiwater.4"
+      ],
+      "nodes": 1564
+    },
+    {
+      "source": "on_monthly_pulse_country",
+      "id": "sihaiwater.70",
+      "iterations": [],
+      "deferred": [],
+      "nodes": 82
+    },
+    {
+      "source": "on_monthly_pulse_country",
+      "id": "sihaiwater.14",
+      "iterations": [],
+      "deferred": [],
+      "nodes": 165
+    },
+    {
+      "source": "on_policy_changed",
+      "id": "sihaiwater.71",
+      "iterations": [],
+      "deferred": [],
+      "nodes": 28
+    },
+    {
+      "source": "on_policy_changed",
+      "id": "sihaiwater.72",
+      "iterations": [],
+      "deferred": [],
+      "nodes": 23
+    },
+    {
+      "source": "on_policy_changed",
+      "id": "sihaiwater.87",
+      "iterations": [],
+      "deferred": [],
+      "nodes": 23
+    },
+    {
+      "source": "on_policy_changed",
+      "id": "sihaiwater.106",
+      "iterations": [],
+      "deferred": [],
+      "nodes": 23
+    },
+    {
+      "source": "on_post_government_changed",
+      "id": "sihaiwater.8",
+      "iterations": [],
+      "deferred": [],
+      "nodes": 101
+    },
+    {
+      "source": "on_war_entered",
+      "id": "sihaiwater.8",
+      "iterations": [],
+      "deferred": [],
+      "nodes": 101
+    },
+    {
+      "source": "on_country_ethos_changed",
+      "id": "sihaiwater.8",
+      "iterations": [],
+      "deferred": [],
+      "nodes": 101
+    },
+    {
+      "source": "on_sign_commercial_pact",
+      "id": "sihaiwater.9",
+      "iterations": [],
+      "deferred": [],
+      "nodes": 50
+    },
+    {
+      "source": "on_district_queued",
+      "id": "sihaiwater.60",
+      "iterations": [],
+      "deferred": [],
+      "nodes": 412
+    },
+    {
+      "source": "on_building_queued",
+      "id": "sihaiwater.61",
+      "iterations": [],
+      "deferred": [],
+      "nodes": 602
+    },
+    {
+      "source": "on_district_unqueued",
+      "id": "sihaiwater.62",
+      "iterations": [],
+      "deferred": [],
+      "nodes": 69
+    },
+    {
+      "source": "on_building_unqueued",
+      "id": "sihaiwater.62",
+      "iterations": [],
+      "deferred": [],
+      "nodes": 69
+    },
+    {
+      "source": "on_colony_transfer",
+      "id": "sihaiwater.63",
+      "iterations": [],
+      "deferred": [],
+      "nodes": 69
+    },
+    {
+      "source": "on_colony_ownerless",
+      "id": "sihaiwater.63",
+      "iterations": [],
+      "deferred": [],
+      "nodes": 69
+    },
+    {
+      "source": "on_colony_destroyed",
+      "id": "sihaiwater.64",
+      "iterations": [],
+      "deferred": [],
+      "nodes": 69
+    },
+    {
+      "source": "on_building_mining_station",
+      "id": "sihaiwater.40",
+      "iterations": [],
+      "deferred": [
+        "sihaiwater.42"
+      ],
+      "nodes": 47
+    },
+    {
+      "source": "on_building_research_station",
+      "id": "sihaiwater.41",
+      "iterations": [],
+      "deferred": [
+        "sihaiwater.43"
+      ],
+      "nodes": 47
+    },
+    {
+      "source": "on_building_complete",
+      "id": "sihaiwater.46",
+      "iterations": [],
+      "deferred": [
+        "sihaiwater.44"
+      ],
+      "nodes": 128
+    },
+    {
+      "source": "on_district_complete",
+      "id": "sihaiwater.47",
+      "iterations": [],
+      "deferred": [
+        "sihaiwater.44"
+      ],
+      "nodes": 128
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+[01:03:34][eventmanager.cpp:303]: >=== NAMESPACE > 'shlab' is set to #6400000
+[01:03:35][eventmanager.cpp:303]: >=== NAMESPACE > 'sihaiwater' is set to #10400000
+Workshop missing-file messages (IDs omitted) = 26
+Other nonempty lines = 2
+[01:04:11][effect_impl_spawn_system.cpp:284]: spawn_system/move_system: Failed to find position at minimum distance SPAWN_SYSTEM_BUFFER_DISTANCE = 10 from other systems at  common/scripted_effects/01_start_of_game_effects.txt:4067 @ scripted effect origin_spawn_system_effect at common/scripted_effects/federations_event_effects.txt:573 @ scripted effect spawn_random_home_system at file: events/origin_events_1.txt line: 1477; retrying without checking SPAWN_SYSTEM_BUFFER_DISTANCE
+[01:04:11][effect_impl_spawn_system.cpp:284]: spawn_system/move_system: Failed to find position at minimum distance SPAWN_SYSTEM_BUFFER_DISTANCE = 10 from other systems at  common/scripted_effects/01_start_of_game_effects.txt:4067 @ scripted effect origin_spawn_system_effect at common/scripted_effects/federations_event_effects.txt:573 @ scripted effect spawn_random_home_system at file: events/origin_events_1.txt line: 1497; retrying without checking SPAWN_SYSTEM_BUFFER_DISTANCE

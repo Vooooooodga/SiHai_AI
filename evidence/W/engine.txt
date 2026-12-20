@@ -1,0 +1,10 @@
+[01:31:23][eventmanager.cpp:303]: >=== NAMESPACE > 'shlab' is set to #9400000
+[01:31:23][eventmanager.cpp:303]: >=== NAMESPACE > 'sihaiwater' is set to #10400000
+Workshop missing-file messages (IDs omitted) = 26
+Other nonempty lines = 6
+[01:32:27][trigger_impl.cpp:1713]: Scripted Trigger has_variable is invalid at  file:  line: 1
+[01:32:27][trigger_impl.cpp:1684]: [ file:  line: 1]: Error in scripted trigger, cannot find: has_variable
+[01:32:43][game_text.cpp:1315]: Unknown property `qa_id` in text: qa_id] active
+[01:32:44][game_text.cpp:1315]: Unknown property `qa_id` in text: qa_id] near
+[01:32:49][game_text.cpp:1315]: Unknown property `qa_id` in text: qa_id] link
+[01:32:50][game_text.cpp:1315]: Unknown property `qa_id` in text: qa_id] calm

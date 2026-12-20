@@ -1,0 +1,76 @@
+namespace = shlab
+# Test I only. Empty test identity, no ships, L-gates, stations, global story flags or factory.
+country_event = {
+    id = shlab.80
+    is_triggered_only = yes
+    hide_window = yes
+    immediate = {
+        create_country = {
+            name = "NAME_Gray_Goo"
+            type = gray_goo
+            name_list = graygoo
+            flag = random
+            default_ships = no
+            auto_delete = no
+            effect = { save_event_target_as = qa_nano }
+        }
+        if = {
+            limit = { exists = event_target:qa_nano }
+            random_country = {
+                limit = { sh_active = yes sh_special_danger = no NOT = { has_communications = event_target:qa_nano } }
+                country_event = { id = sihaiwater.32 scopes = { from = event_target:qa_nano } }
+                country_event = { id = shlab.81 days = 1 }
+            }
+        }
+    }
+}
+country_event = {
+    id = shlab.81
+    is_triggered_only = yes
+    hide_window = yes
+    immediate = {
+        if = { limit = { has_country_flag = sh_alert_unknown sh_special_danger = no } log = "SHLAB NANO anonymous first" }
+        establish_communications_no_message = event_target:qa_nano
+        country_event = { id = shlab.82 days = 1 }
+    }
+}
+country_event = {
+    id = shlab.82
+    is_triggered_only = yes
+    hide_window = yes
+    immediate = {
+        if = {
+            limit = {
+                has_communications = event_target:qa_nano sh_special_danger = no
+                event_target:qa_nano = { is_country_type = gray_goo is_crisis_faction = yes sh_raider = no sh_active = no }
+            }
+            log = "SHLAB NANO contact alone quiet"
+            country_event = { id = sihaiwater.32 scopes = { from = event_target:qa_nano } }
+            country_event = { id = shlab.83 days = 1 }
+        }
+    }
+}
+country_event = {
+    id = shlab.83
+    is_triggered_only = yes
+    hide_window = yes
+    immediate = {
+        if = {
+            limit = { has_country_flag = sh_fire_crisis sh_crisis_severe = yes sh_discretionary = no sh_frontier = no NOT = { has_country_flag = sh_hit_crisis } }
+            log = "SHLAB NANO pre-loss alert"
+        }
+        country_event = { id = sihaiwater.31 scopes = { from = event_target:qa_nano } }
+        country_event = { id = shlab.84 days = 1 }
+    }
+}
+country_event = {
+    id = shlab.84
+    is_triggered_only = yes
+    hide_window = yes
+    immediate = {
+        if = {
+            limit = { has_country_flag = sh_hit_crisis sh_special_danger = yes sh_crisis_severe = yes NOR = { has_country_flag = sh_hit_raid has_country_flag = sh_fire_raid } }
+            log = "SHLAB NANO loss classified"
+        }
+    }
+}

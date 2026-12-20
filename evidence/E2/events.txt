@@ -1,0 +1,383 @@
+[03:46:02][game_application.cpp:264]: Game Version: Corona Borealis v4.6.2
+[03:46:48][gamestate.cpp:7017]: Generating Galaxy! Random seed for the launch option: random=1641007422
+[03:46:48][galaxy_generator.cpp:4569]: Generating World! Specified Seed: 1668883251
+[03:47:06][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/assign.txt line: 15. SHLAB E2 DLC Nemesis
+[03:47:06][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/assign.txt line: 16. SHLAB E2 difficulty 4
+[03:47:06][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/assign.txt line: 62. SHLAB E2 1 pair
+[03:47:06][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/assign.txt line: 96. SHLAB E2 11 synthetic inquiry
+[03:47:06][effect_impl.cpp:22746]: [2200.1.5] Log effect, common/scripted_effects/sihai_field.txt:10 @ scripted effect sh_begin_inquiry at file: events/assign.txt line: 97. SIHAI WATCH requested
+[03:47:06][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/assign.txt line: 96. SHLAB E2 12 synthetic inquiry
+[03:47:06][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/assign.txt line: 70. SHLAB E2 pair B
+[03:47:06][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/assign.txt line: 96. SHLAB E2 21 synthetic inquiry
+[03:47:06][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/assign.txt line: 96. SHLAB E2 22 synthetic inquiry
+[03:47:06][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/assign.txt line: 76. SHLAB E2 pair C
+[03:47:06][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/assign.txt line: 96. SHLAB E2 31 synthetic inquiry
+[03:47:06][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/assign.txt line: 96. SHLAB E2 32 synthetic inquiry
+[03:47:06][effect_impl.cpp:22746]: [2200.1.6] Log effect, file: events/assign.txt line: 123. SHLAB E2 21 input opinion_caught_spying
+[03:47:06][effect_impl.cpp:22746]: [2200.1.6] Log effect, file: events/assign.txt line: 175. SHLAB E2 31 injected known marauder_raiders
+[03:47:06][effect_impl.cpp:22746]: [2200.1.6] Log effect, common/scripted_effects/sihai_incident.txt:47 @ scripted effect sh_record_raids at file: events/sihai_external.txt line: 72. SIHAI RAID recorded
+[03:47:06][effect_impl.cpp:22746]: [2200.1.6] Log effect, file: events/sihai_external.txt line: 73. SIHAI RAID LOSS
+[03:47:06][effect_impl.cpp:22746]: [2200.1.6] Log effect, file: events/assign.txt line: 193. SHLAB E2 32 injected anonymous marauder_raiders
+[03:47:06][effect_impl.cpp:22746]: [2200.1.6] Log effect, file: events/assign.txt line: 121. SHLAB E2 11 input opinion_exposed_espionage
+[03:47:06][effect_impl.cpp:22746]: [2200.1.6] Log effect, file: events/assign.txt line: 137. SHLAB E2 22 injected known gray_goo
+[03:47:06][effect_impl.cpp:22746]: [2200.1.6] Log effect, file: events/sihai_external.txt line: 60. SIHAI CRISIS LOSS
+[03:47:06][effect_impl.cpp:22746]: [2200.1.6] Log effect, common/scripted_effects/sihai_warning.txt:30 @ scripted effect sh_offer_warning at file: events/sihai_external.txt line: 61. SIHAI WARNING HELD
+[03:47:06][effect_impl.cpp:22746]: [2200.1.6] Log effect, file: events/assign.txt line: 122. SHLAB E2 12 input opinion_smear_campaign_espionage
+[03:47:07][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 206. SHLAB E2 21 snapshot
+[03:47:07][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 207. SHLAB E2 21 watching
+[03:47:07][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 209. SHLAB E2 21 caught
+[03:47:07][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 213. SHLAB E2 21 sensitive
+[03:47:07][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 225. SHLAB E2 21 spent
+[03:47:07][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 226. SHLAB E2 21 end
+[03:47:07][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 206. SHLAB E2 31 snapshot
+[03:47:07][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 214. SHLAB E2 31 link
+[03:47:07][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 215. SHLAB E2 31 raid
+[03:47:07][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 216. SHLAB E2 31 first
+[03:47:07][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 220. SHLAB E2 31 danger
+[03:47:07][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 225. SHLAB E2 31 spent
+[03:47:07][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 226. SHLAB E2 31 end
+[03:47:07][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 206. SHLAB E2 32 snapshot
+[03:47:07][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 207. SHLAB E2 32 watching
+[03:47:07][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 214. SHLAB E2 32 link
+[03:47:07][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 219. SHLAB E2 32 unknown
+[03:47:07][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 225. SHLAB E2 32 spent
+[03:47:07][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 226. SHLAB E2 32 end
+[03:47:07][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 206. SHLAB E2 11 snapshot
+[03:47:07][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 207. SHLAB E2 11 watching
+[03:47:07][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 208. SHLAB E2 11 exposed
+[03:47:07][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 211. SHLAB E2 11 blocked
+[03:47:07][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 213. SHLAB E2 11 sensitive
+[03:47:07][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 225. SHLAB E2 11 spent
+[03:47:07][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 226. SHLAB E2 11 end
+[03:47:07][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 206. SHLAB E2 22 snapshot
+[03:47:07][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 214. SHLAB E2 22 link
+[03:47:07][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 218. SHLAB E2 22 crisis
+[03:47:07][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 220. SHLAB E2 22 danger
+[03:47:07][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 221. SHLAB E2 22 severe
+[03:47:07][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 225. SHLAB E2 22 spent
+[03:47:07][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 226. SHLAB E2 22 end
+[03:47:07][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 206. SHLAB E2 12 snapshot
+[03:47:07][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 207. SHLAB E2 12 watching
+[03:47:07][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 210. SHLAB E2 12 disputed
+[03:47:07][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 214. SHLAB E2 12 link
+[03:47:07][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 225. SHLAB E2 12 spent
+[03:47:07][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/assign.txt line: 226. SHLAB E2 12 end
+[03:47:11][effect_impl.cpp:22746]: [2200.2.5] Log effect, file: events/sihai_field.txt line: 40. SIHAI CLOSED changed costs
+[03:47:11][effect_impl.cpp:22746]: [2200.2.5] Log effect, file: events/sihai_field.txt line: 13. SIHAI CLOSED new circumstances
+[03:47:11][effect_impl.cpp:22746]: [2200.2.5] Log effect, common/scripted_effects/sihai_incident.txt:21 @ scripted effect sh_record_exposure at file: events/sihai_field.txt line: 11. SIHAI EXPOSED bilateral pause
+[03:47:12][effect_impl.cpp:22746]: [2200.2.9] Log effect, file: events/assign.txt line: 206. SHLAB E2 21 snapshot
+[03:47:12][effect_impl.cpp:22746]: [2200.2.9] Log effect, file: events/assign.txt line: 209. SHLAB E2 21 caught
+[03:47:12][effect_impl.cpp:22746]: [2200.2.9] Log effect, file: events/assign.txt line: 213. SHLAB E2 21 sensitive
+[03:47:12][effect_impl.cpp:22746]: [2200.2.9] Log effect, file: events/assign.txt line: 225. SHLAB E2 21 spent
+[03:47:12][effect_impl.cpp:22746]: [2200.2.9] Log effect, file: events/assign.txt line: 226. SHLAB E2 21 end
+[03:47:12][effect_impl.cpp:22746]: [2200.2.9] Log effect, file: events/assign.txt line: 206. SHLAB E2 31 snapshot
+[03:47:12][effect_impl.cpp:22746]: [2200.2.9] Log effect, file: events/assign.txt line: 214. SHLAB E2 31 link
+[03:47:12][effect_impl.cpp:22746]: [2200.2.9] Log effect, file: events/assign.txt line: 215. SHLAB E2 31 raid
+[03:47:12][effect_impl.cpp:22746]: [2200.2.9] Log effect, file: events/assign.txt line: 216. SHLAB E2 31 first
+[03:47:12][effect_impl.cpp:22746]: [2200.2.9] Log effect, file: events/assign.txt line: 220. SHLAB E2 31 danger
+[03:47:12][effect_impl.cpp:22746]: [2200.2.9] Log effect, file: events/assign.txt line: 225. SHLAB E2 31 spent
+[03:47:12][effect_impl.cpp:22746]: [2200.2.9] Log effect, file: events/assign.txt line: 226. SHLAB E2 31 end
+[03:47:12][effect_impl.cpp:22746]: [2200.2.9] Log effect, file: events/assign.txt line: 206. SHLAB E2 32 snapshot
+[03:47:12][effect_impl.cpp:22746]: [2200.2.9] Log effect, file: events/assign.txt line: 214. SHLAB E2 32 link
+[03:47:12][effect_impl.cpp:22746]: [2200.2.9] Log effect, file: events/assign.txt line: 219. SHLAB E2 32 unknown
+[03:47:12][effect_impl.cpp:22746]: [2200.2.9] Log effect, file: events/assign.txt line: 225. SHLAB E2 32 spent
+[03:47:12][effect_impl.cpp:22746]: [2200.2.9] Log effect, file: events/assign.txt line: 226. SHLAB E2 32 end
+[03:47:12][effect_impl.cpp:22746]: [2200.2.9] Log effect, file: events/assign.txt line: 206. SHLAB E2 11 snapshot
+[03:47:12][effect_impl.cpp:22746]: [2200.2.9] Log effect, file: events/assign.txt line: 208. SHLAB E2 11 exposed
+[03:47:12][effect_impl.cpp:22746]: [2200.2.9] Log effect, file: events/assign.txt line: 211. SHLAB E2 11 blocked
+[03:47:12][effect_impl.cpp:22746]: [2200.2.9] Log effect, file: events/assign.txt line: 212. SHLAB E2 11 pause
+[03:47:12][effect_impl.cpp:22746]: [2200.2.9] Log effect, file: events/assign.txt line: 213. SHLAB E2 11 sensitive
+[03:47:12][effect_impl.cpp:22746]: [2200.2.9] Log effect, file: events/assign.txt line: 225. SHLAB E2 11 spent
+[03:47:12][effect_impl.cpp:22746]: [2200.2.9] Log effect, file: events/assign.txt line: 226. SHLAB E2 11 end
+[03:47:12][effect_impl.cpp:22746]: [2200.2.9] Log effect, file: events/assign.txt line: 206. SHLAB E2 22 snapshot
+[03:47:12][effect_impl.cpp:22746]: [2200.2.9] Log effect, file: events/assign.txt line: 214. SHLAB E2 22 link
+[03:47:12][effect_impl.cpp:22746]: [2200.2.9] Log effect, file: events/assign.txt line: 218. SHLAB E2 22 crisis
+[03:47:12][effect_impl.cpp:22746]: [2200.2.9] Log effect, file: events/assign.txt line: 220. SHLAB E2 22 danger
+[03:47:12][effect_impl.cpp:22746]: [2200.2.9] Log effect, file: events/assign.txt line: 221. SHLAB E2 22 severe
+[03:47:12][effect_impl.cpp:22746]: [2200.2.9] Log effect, file: events/assign.txt line: 225. SHLAB E2 22 spent
+[03:47:12][effect_impl.cpp:22746]: [2200.2.9] Log effect, file: events/assign.txt line: 226. SHLAB E2 22 end
+[03:47:12][effect_impl.cpp:22746]: [2200.2.9] Log effect, file: events/assign.txt line: 206. SHLAB E2 12 snapshot
+[03:47:12][effect_impl.cpp:22746]: [2200.2.9] Log effect, file: events/assign.txt line: 210. SHLAB E2 12 disputed
+[03:47:12][effect_impl.cpp:22746]: [2200.2.9] Log effect, file: events/assign.txt line: 214. SHLAB E2 12 link
+[03:47:12][effect_impl.cpp:22746]: [2200.2.9] Log effect, file: events/assign.txt line: 225. SHLAB E2 12 spent
+[03:47:12][effect_impl.cpp:22746]: [2200.2.9] Log effect, file: events/assign.txt line: 226. SHLAB E2 12 end
+[03:47:13][effect_impl.cpp:22746]: [2200.2.16] Log effect, file: events/assign.txt line: 153. SHLAB E2 21 remove opinion_caught_spying
+[03:47:13][effect_impl.cpp:22746]: [2200.2.16] Log effect, file: events/assign.txt line: 151. SHLAB E2 11 remove opinion_exposed_espionage
+[03:47:13][effect_impl.cpp:22746]: [2200.2.16] Log effect, file: events/assign.txt line: 152. SHLAB E2 12 remove opinion_smear_campaign_espionage
+[03:47:13][effect_impl.cpp:22746]: [2200.2.20] Log effect, file: events/assign.txt line: 206. SHLAB E2 21 snapshot
+[03:47:13][effect_impl.cpp:22746]: [2200.2.20] Log effect, file: events/assign.txt line: 214. SHLAB E2 21 link
+[03:47:13][effect_impl.cpp:22746]: [2200.2.20] Log effect, file: events/assign.txt line: 225. SHLAB E2 21 spent
+[03:47:13][effect_impl.cpp:22746]: [2200.2.20] Log effect, file: events/assign.txt line: 226. SHLAB E2 21 end
+[03:47:13][effect_impl.cpp:22746]: [2200.2.20] Log effect, file: events/assign.txt line: 206. SHLAB E2 31 snapshot
+[03:47:13][effect_impl.cpp:22746]: [2200.2.20] Log effect, file: events/assign.txt line: 214. SHLAB E2 31 link
+[03:47:13][effect_impl.cpp:22746]: [2200.2.20] Log effect, file: events/assign.txt line: 215. SHLAB E2 31 raid
+[03:47:13][effect_impl.cpp:22746]: [2200.2.20] Log effect, file: events/assign.txt line: 216. SHLAB E2 31 first
+[03:47:13][effect_impl.cpp:22746]: [2200.2.20] Log effect, file: events/assign.txt line: 220. SHLAB E2 31 danger
+[03:47:13][effect_impl.cpp:22746]: [2200.2.20] Log effect, file: events/assign.txt line: 225. SHLAB E2 31 spent
+[03:47:13][effect_impl.cpp:22746]: [2200.2.20] Log effect, file: events/assign.txt line: 226. SHLAB E2 31 end
+[03:47:13][effect_impl.cpp:22746]: [2200.2.20] Log effect, file: events/assign.txt line: 206. SHLAB E2 32 snapshot
+[03:47:13][effect_impl.cpp:22746]: [2200.2.20] Log effect, file: events/assign.txt line: 214. SHLAB E2 32 link
+[03:47:13][effect_impl.cpp:22746]: [2200.2.20] Log effect, file: events/assign.txt line: 219. SHLAB E2 32 unknown
+[03:47:13][effect_impl.cpp:22746]: [2200.2.20] Log effect, file: events/assign.txt line: 225. SHLAB E2 32 spent
+[03:47:13][effect_impl.cpp:22746]: [2200.2.20] Log effect, file: events/assign.txt line: 226. SHLAB E2 32 end
+[03:47:13][effect_impl.cpp:22746]: [2200.2.20] Log effect, file: events/assign.txt line: 206. SHLAB E2 11 snapshot
+[03:47:13][effect_impl.cpp:22746]: [2200.2.20] Log effect, file: events/assign.txt line: 211. SHLAB E2 11 blocked
+[03:47:13][effect_impl.cpp:22746]: [2200.2.20] Log effect, file: events/assign.txt line: 212. SHLAB E2 11 pause
+[03:47:13][effect_impl.cpp:22746]: [2200.2.20] Log effect, file: events/assign.txt line: 213. SHLAB E2 11 sensitive
+[03:47:13][effect_impl.cpp:22746]: [2200.2.20] Log effect, file: events/assign.txt line: 225. SHLAB E2 11 spent
+[03:47:13][effect_impl.cpp:22746]: [2200.2.20] Log effect, file: events/assign.txt line: 226. SHLAB E2 11 end
+[03:47:13][effect_impl.cpp:22746]: [2200.2.20] Log effect, file: events/assign.txt line: 206. SHLAB E2 22 snapshot
+[03:47:13][effect_impl.cpp:22746]: [2200.2.20] Log effect, file: events/assign.txt line: 214. SHLAB E2 22 link
+[03:47:13][effect_impl.cpp:22746]: [2200.2.20] Log effect, file: events/assign.txt line: 218. SHLAB E2 22 crisis
+[03:47:13][effect_impl.cpp:22746]: [2200.2.20] Log effect, file: events/assign.txt line: 220. SHLAB E2 22 danger
+[03:47:13][effect_impl.cpp:22746]: [2200.2.20] Log effect, file: events/assign.txt line: 221. SHLAB E2 22 severe
+[03:47:13][effect_impl.cpp:22746]: [2200.2.20] Log effect, file: events/assign.txt line: 225. SHLAB E2 22 spent
+[03:47:13][effect_impl.cpp:22746]: [2200.2.20] Log effect, file: events/assign.txt line: 226. SHLAB E2 22 end
+[03:47:13][effect_impl.cpp:22746]: [2200.2.20] Log effect, file: events/assign.txt line: 206. SHLAB E2 12 snapshot
+[03:47:13][effect_impl.cpp:22746]: [2200.2.20] Log effect, file: events/assign.txt line: 214. SHLAB E2 12 link
+[03:47:13][effect_impl.cpp:22746]: [2200.2.20] Log effect, file: events/assign.txt line: 225. SHLAB E2 12 spent
+[03:47:13][effect_impl.cpp:22746]: [2200.2.20] Log effect, file: events/assign.txt line: 226. SHLAB E2 12 end
+[03:47:16][effect_impl.cpp:22746]: [2200.3.6] Log effect, file: events/assign.txt line: 175. SHLAB E2 31 injected known marauder_raiders
+[03:47:17][effect_impl.cpp:22746]: [2200.3.6] Log effect, file: events/assign.txt line: 193. SHLAB E2 32 injected anonymous marauder_raiders
+[03:47:17][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/assign.txt line: 206. SHLAB E2 21 snapshot
+[03:47:17][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/assign.txt line: 214. SHLAB E2 21 link
+[03:47:17][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/assign.txt line: 225. SHLAB E2 21 spent
+[03:47:17][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/assign.txt line: 226. SHLAB E2 21 end
+[03:47:17][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/assign.txt line: 206. SHLAB E2 31 snapshot
+[03:47:17][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/assign.txt line: 214. SHLAB E2 31 link
+[03:47:17][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/assign.txt line: 215. SHLAB E2 31 raid
+[03:47:17][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/assign.txt line: 216. SHLAB E2 31 first
+[03:47:17][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/assign.txt line: 220. SHLAB E2 31 danger
+[03:47:17][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/assign.txt line: 225. SHLAB E2 31 spent
+[03:47:17][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/assign.txt line: 226. SHLAB E2 31 end
+[03:47:17][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/assign.txt line: 206. SHLAB E2 32 snapshot
+[03:47:17][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/assign.txt line: 214. SHLAB E2 32 link
+[03:47:17][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/assign.txt line: 219. SHLAB E2 32 unknown
+[03:47:17][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/assign.txt line: 225. SHLAB E2 32 spent
+[03:47:17][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/assign.txt line: 226. SHLAB E2 32 end
+[03:47:17][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/assign.txt line: 206. SHLAB E2 11 snapshot
+[03:47:17][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/assign.txt line: 211. SHLAB E2 11 blocked
+[03:47:17][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/assign.txt line: 212. SHLAB E2 11 pause
+[03:47:17][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/assign.txt line: 213. SHLAB E2 11 sensitive
+[03:47:17][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/assign.txt line: 225. SHLAB E2 11 spent
+[03:47:17][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/assign.txt line: 226. SHLAB E2 11 end
+[03:47:17][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/assign.txt line: 206. SHLAB E2 22 snapshot
+[03:47:17][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/assign.txt line: 214. SHLAB E2 22 link
+[03:47:17][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/assign.txt line: 218. SHLAB E2 22 crisis
+[03:47:17][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/assign.txt line: 220. SHLAB E2 22 danger
+[03:47:17][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/assign.txt line: 221. SHLAB E2 22 severe
+[03:47:17][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/assign.txt line: 225. SHLAB E2 22 spent
+[03:47:17][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/assign.txt line: 226. SHLAB E2 22 end
+[03:47:17][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/assign.txt line: 206. SHLAB E2 12 snapshot
+[03:47:17][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/assign.txt line: 214. SHLAB E2 12 link
+[03:47:17][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/assign.txt line: 225. SHLAB E2 12 spent
+[03:47:17][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/assign.txt line: 226. SHLAB E2 12 end
+[03:47:39][effect_impl.cpp:22746]: [2200.7.15] Log effect, file: events/assign.txt line: 206. SHLAB E2 21 snapshot
+[03:47:39][effect_impl.cpp:22746]: [2200.7.15] Log effect, file: events/assign.txt line: 214. SHLAB E2 21 link
+[03:47:39][effect_impl.cpp:22746]: [2200.7.15] Log effect, file: events/assign.txt line: 225. SHLAB E2 21 spent
+[03:47:39][effect_impl.cpp:22746]: [2200.7.15] Log effect, file: events/assign.txt line: 226. SHLAB E2 21 end
+[03:47:39][effect_impl.cpp:22746]: [2200.7.15] Log effect, file: events/assign.txt line: 206. SHLAB E2 31 snapshot
+[03:47:39][effect_impl.cpp:22746]: [2200.7.15] Log effect, file: events/assign.txt line: 214. SHLAB E2 31 link
+[03:47:39][effect_impl.cpp:22746]: [2200.7.15] Log effect, file: events/assign.txt line: 216. SHLAB E2 31 first
+[03:47:39][effect_impl.cpp:22746]: [2200.7.15] Log effect, file: events/assign.txt line: 225. SHLAB E2 31 spent
+[03:47:39][effect_impl.cpp:22746]: [2200.7.15] Log effect, file: events/assign.txt line: 226. SHLAB E2 31 end
+[03:47:39][effect_impl.cpp:22746]: [2200.7.15] Log effect, file: events/assign.txt line: 206. SHLAB E2 32 snapshot
+[03:47:39][effect_impl.cpp:22746]: [2200.7.15] Log effect, file: events/assign.txt line: 214. SHLAB E2 32 link
+[03:47:39][effect_impl.cpp:22746]: [2200.7.15] Log effect, file: events/assign.txt line: 225. SHLAB E2 32 spent
+[03:47:39][effect_impl.cpp:22746]: [2200.7.15] Log effect, file: events/assign.txt line: 226. SHLAB E2 32 end
+[03:47:39][effect_impl.cpp:22746]: [2200.7.15] Log effect, file: events/assign.txt line: 206. SHLAB E2 11 snapshot
+[03:47:39][effect_impl.cpp:22746]: [2200.7.15] Log effect, file: events/assign.txt line: 211. SHLAB E2 11 blocked
+[03:47:39][effect_impl.cpp:22746]: [2200.7.15] Log effect, file: events/assign.txt line: 212. SHLAB E2 11 pause
+[03:47:39][effect_impl.cpp:22746]: [2200.7.15] Log effect, file: events/assign.txt line: 213. SHLAB E2 11 sensitive
+[03:47:39][effect_impl.cpp:22746]: [2200.7.15] Log effect, file: events/assign.txt line: 225. SHLAB E2 11 spent
+[03:47:39][effect_impl.cpp:22746]: [2200.7.15] Log effect, file: events/assign.txt line: 226. SHLAB E2 11 end
+[03:47:39][effect_impl.cpp:22746]: [2200.7.15] Log effect, file: events/assign.txt line: 206. SHLAB E2 22 snapshot
+[03:47:39][effect_impl.cpp:22746]: [2200.7.15] Log effect, file: events/assign.txt line: 214. SHLAB E2 22 link
+[03:47:39][effect_impl.cpp:22746]: [2200.7.15] Log effect, file: events/assign.txt line: 218. SHLAB E2 22 crisis
+[03:47:39][effect_impl.cpp:22746]: [2200.7.15] Log effect, file: events/assign.txt line: 220. SHLAB E2 22 danger
+[03:47:39][effect_impl.cpp:22746]: [2200.7.15] Log effect, file: events/assign.txt line: 221. SHLAB E2 22 severe
+[03:47:39][effect_impl.cpp:22746]: [2200.7.15] Log effect, file: events/assign.txt line: 225. SHLAB E2 22 spent
+[03:47:39][effect_impl.cpp:22746]: [2200.7.15] Log effect, file: events/assign.txt line: 226. SHLAB E2 22 end
+[03:47:39][effect_impl.cpp:22746]: [2200.7.15] Log effect, file: events/assign.txt line: 206. SHLAB E2 12 snapshot
+[03:47:39][effect_impl.cpp:22746]: [2200.7.15] Log effect, file: events/assign.txt line: 214. SHLAB E2 12 link
+[03:47:39][effect_impl.cpp:22746]: [2200.7.15] Log effect, file: events/assign.txt line: 225. SHLAB E2 12 spent
+[03:47:39][effect_impl.cpp:22746]: [2200.7.15] Log effect, file: events/assign.txt line: 226. SHLAB E2 12 end
+[03:47:42][effect_impl.cpp:22746]: [2200.7.30] Log effect, file: events/assign.txt line: 175. SHLAB E2 31 injected known marauder_raiders
+[03:47:42][effect_impl.cpp:22746]: [2200.7.30] Log effect, common/scripted_effects/sihai_incident.txt:43 @ scripted effect sh_record_raids at file: events/sihai_external.txt line: 72. SIHAI RAID pattern
+[03:47:42][effect_impl.cpp:22746]: [2200.7.30] Log effect, file: events/sihai_external.txt line: 73. SIHAI RAID LOSS
+[03:47:42][effect_impl.cpp:22746]: [2200.7.30] Log effect, file: events/assign.txt line: 193. SHLAB E2 32 injected anonymous marauder_raiders
+[03:47:42][effect_impl.cpp:22746]: [2200.8.5] Log effect, file: events/assign.txt line: 206. SHLAB E2 21 snapshot
+[03:47:42][effect_impl.cpp:22746]: [2200.8.5] Log effect, file: events/assign.txt line: 214. SHLAB E2 21 link
+[03:47:42][effect_impl.cpp:22746]: [2200.8.5] Log effect, file: events/assign.txt line: 225. SHLAB E2 21 spent
+[03:47:42][effect_impl.cpp:22746]: [2200.8.5] Log effect, file: events/assign.txt line: 226. SHLAB E2 21 end
+[03:47:42][effect_impl.cpp:22746]: [2200.8.5] Log effect, file: events/assign.txt line: 206. SHLAB E2 31 snapshot
+[03:47:42][effect_impl.cpp:22746]: [2200.8.5] Log effect, file: events/assign.txt line: 214. SHLAB E2 31 link
+[03:47:42][effect_impl.cpp:22746]: [2200.8.5] Log effect, file: events/assign.txt line: 215. SHLAB E2 31 raid
+[03:47:42][effect_impl.cpp:22746]: [2200.8.5] Log effect, file: events/assign.txt line: 217. SHLAB E2 31 repeat
+[03:47:42][effect_impl.cpp:22746]: [2200.8.5] Log effect, file: events/assign.txt line: 220. SHLAB E2 31 danger
+[03:47:42][effect_impl.cpp:22746]: [2200.8.5] Log effect, file: events/assign.txt line: 225. SHLAB E2 31 spent
+[03:47:42][effect_impl.cpp:22746]: [2200.8.5] Log effect, file: events/assign.txt line: 226. SHLAB E2 31 end
+[03:47:42][effect_impl.cpp:22746]: [2200.8.5] Log effect, file: events/assign.txt line: 206. SHLAB E2 32 snapshot
+[03:47:42][effect_impl.cpp:22746]: [2200.8.5] Log effect, file: events/assign.txt line: 214. SHLAB E2 32 link
+[03:47:42][effect_impl.cpp:22746]: [2200.8.5] Log effect, file: events/assign.txt line: 219. SHLAB E2 32 unknown
+[03:47:42][effect_impl.cpp:22746]: [2200.8.5] Log effect, file: events/assign.txt line: 225. SHLAB E2 32 spent
+[03:47:42][effect_impl.cpp:22746]: [2200.8.5] Log effect, file: events/assign.txt line: 226. SHLAB E2 32 end
+[03:47:42][effect_impl.cpp:22746]: [2200.8.5] Log effect, file: events/assign.txt line: 206. SHLAB E2 11 snapshot
+[03:47:42][effect_impl.cpp:22746]: [2200.8.5] Log effect, file: events/assign.txt line: 211. SHLAB E2 11 blocked
+[03:47:42][effect_impl.cpp:22746]: [2200.8.5] Log effect, file: events/assign.txt line: 212. SHLAB E2 11 pause
+[03:47:42][effect_impl.cpp:22746]: [2200.8.5] Log effect, file: events/assign.txt line: 213. SHLAB E2 11 sensitive
+[03:47:42][effect_impl.cpp:22746]: [2200.8.5] Log effect, file: events/assign.txt line: 225. SHLAB E2 11 spent
+[03:47:42][effect_impl.cpp:22746]: [2200.8.5] Log effect, file: events/assign.txt line: 226. SHLAB E2 11 end
+[03:47:42][effect_impl.cpp:22746]: [2200.8.5] Log effect, file: events/assign.txt line: 206. SHLAB E2 22 snapshot
+[03:47:42][effect_impl.cpp:22746]: [2200.8.5] Log effect, file: events/assign.txt line: 214. SHLAB E2 22 link
+[03:47:42][effect_impl.cpp:22746]: [2200.8.5] Log effect, file: events/assign.txt line: 218. SHLAB E2 22 crisis
+[03:47:42][effect_impl.cpp:22746]: [2200.8.5] Log effect, file: events/assign.txt line: 220. SHLAB E2 22 danger
+[03:47:42][effect_impl.cpp:22746]: [2200.8.5] Log effect, file: events/assign.txt line: 221. SHLAB E2 22 severe
+[03:47:42][effect_impl.cpp:22746]: [2200.8.5] Log effect, file: events/assign.txt line: 225. SHLAB E2 22 spent
+[03:47:42][effect_impl.cpp:22746]: [2200.8.5] Log effect, file: events/assign.txt line: 226. SHLAB E2 22 end
+[03:47:42][effect_impl.cpp:22746]: [2200.8.5] Log effect, file: events/assign.txt line: 206. SHLAB E2 12 snapshot
+[03:47:42][effect_impl.cpp:22746]: [2200.8.5] Log effect, file: events/assign.txt line: 214. SHLAB E2 12 link
+[03:47:42][effect_impl.cpp:22746]: [2200.8.5] Log effect, file: events/assign.txt line: 225. SHLAB E2 12 spent
+[03:47:42][effect_impl.cpp:22746]: [2200.8.5] Log effect, file: events/assign.txt line: 226. SHLAB E2 12 end
+[03:48:15][effect_impl.cpp:22746]: [2201.2.20] Log effect, file: events/assign.txt line: 206. SHLAB E2 21 snapshot
+[03:48:15][effect_impl.cpp:22746]: [2201.2.20] Log effect, file: events/assign.txt line: 214. SHLAB E2 21 link
+[03:48:15][effect_impl.cpp:22746]: [2201.2.20] Log effect, file: events/assign.txt line: 222. SHLAB E2 21 home
+[03:48:15][effect_impl.cpp:22746]: [2201.2.20] Log effect, file: events/assign.txt line: 225. SHLAB E2 21 spent
+[03:48:15][effect_impl.cpp:22746]: [2201.2.20] Log effect, file: events/assign.txt line: 226. SHLAB E2 21 end
+[03:48:15][effect_impl.cpp:22746]: [2201.2.20] Log effect, file: events/assign.txt line: 206. SHLAB E2 31 snapshot
+[03:48:15][effect_impl.cpp:22746]: [2201.2.20] Log effect, file: events/assign.txt line: 214. SHLAB E2 31 link
+[03:48:15][effect_impl.cpp:22746]: [2201.2.20] Log effect, file: events/assign.txt line: 217. SHLAB E2 31 repeat
+[03:48:15][effect_impl.cpp:22746]: [2201.2.20] Log effect, file: events/assign.txt line: 224. SHLAB E2 31 guard
+[03:48:15][effect_impl.cpp:22746]: [2201.2.20] Log effect, file: events/assign.txt line: 225. SHLAB E2 31 spent
+[03:48:15][effect_impl.cpp:22746]: [2201.2.20] Log effect, file: events/assign.txt line: 226. SHLAB E2 31 end
+[03:48:15][effect_impl.cpp:22746]: [2201.2.20] Log effect, file: events/assign.txt line: 206. SHLAB E2 32 snapshot
+[03:48:15][effect_impl.cpp:22746]: [2201.2.20] Log effect, file: events/assign.txt line: 214. SHLAB E2 32 link
+[03:48:15][effect_impl.cpp:22746]: [2201.2.20] Log effect, file: events/assign.txt line: 225. SHLAB E2 32 spent
+[03:48:15][effect_impl.cpp:22746]: [2201.2.20] Log effect, file: events/assign.txt line: 226. SHLAB E2 32 end
+[03:48:15][effect_impl.cpp:22746]: [2201.2.20] Log effect, file: events/assign.txt line: 206. SHLAB E2 11 snapshot
+[03:48:15][effect_impl.cpp:22746]: [2201.2.20] Log effect, file: events/assign.txt line: 211. SHLAB E2 11 blocked
+[03:48:15][effect_impl.cpp:22746]: [2201.2.20] Log effect, file: events/assign.txt line: 212. SHLAB E2 11 pause
+[03:48:15][effect_impl.cpp:22746]: [2201.2.20] Log effect, file: events/assign.txt line: 213. SHLAB E2 11 sensitive
+[03:48:15][effect_impl.cpp:22746]: [2201.2.20] Log effect, file: events/assign.txt line: 222. SHLAB E2 11 home
+[03:48:15][effect_impl.cpp:22746]: [2201.2.20] Log effect, file: events/assign.txt line: 225. SHLAB E2 11 spent
+[03:48:15][effect_impl.cpp:22746]: [2201.2.20] Log effect, file: events/assign.txt line: 226. SHLAB E2 11 end
+[03:48:15][effect_impl.cpp:22746]: [2201.2.20] Log effect, file: events/assign.txt line: 206. SHLAB E2 22 snapshot
+[03:48:15][effect_impl.cpp:22746]: [2201.2.20] Log effect, file: events/assign.txt line: 214. SHLAB E2 22 link
+[03:48:15][effect_impl.cpp:22746]: [2201.2.20] Log effect, file: events/assign.txt line: 224. SHLAB E2 22 guard
+[03:48:15][effect_impl.cpp:22746]: [2201.2.20] Log effect, file: events/assign.txt line: 225. SHLAB E2 22 spent
+[03:48:15][effect_impl.cpp:22746]: [2201.2.20] Log effect, file: events/assign.txt line: 226. SHLAB E2 22 end
+[03:48:15][effect_impl.cpp:22746]: [2201.2.20] Log effect, file: events/assign.txt line: 206. SHLAB E2 12 snapshot
+[03:48:15][effect_impl.cpp:22746]: [2201.2.20] Log effect, file: events/assign.txt line: 214. SHLAB E2 12 link
+[03:48:15][effect_impl.cpp:22746]: [2201.2.20] Log effect, file: events/assign.txt line: 222. SHLAB E2 12 home
+[03:48:15][effect_impl.cpp:22746]: [2201.2.20] Log effect, file: events/assign.txt line: 225. SHLAB E2 12 spent
+[03:48:15][effect_impl.cpp:22746]: [2201.2.20] Log effect, file: events/assign.txt line: 226. SHLAB E2 12 end
+[03:48:18][effect_impl.cpp:22746]: [2201.3.5] Log effect, common/scripted_effects/sihai_orders.txt:10 @ scripted effect sh_note_kind at common/scripted_effects/sihai_orders.txt:13 @ scripted effect sh_note_district at file: events/sihai_orders.txt line: 16. SIHAI ORDER ACCEPT
+[03:48:31][effect_impl.cpp:22746]: [2201.5.20] Log effect, common/scripted_effects/sihai_orders.txt:10 @ scripted effect sh_note_kind at common/scripted_effects/sihai_orders.txt:15 @ scripted effect sh_note_district at file: events/sihai_orders.txt line: 16. SIHAI ORDER ACCEPT
+[03:48:57][effect_impl.cpp:22746]: [2201.10.17] Log effect, file: events/sihai_projects.txt line: 23. SIHAI PROJECT MINING VERIFIED
+[03:49:10][effect_impl.cpp:22746]: [2202.1.2] Log effect, common/scripted_effects/sihai_orders.txt:10 @ scripted effect sh_note_kind at common/scripted_effects/sihai_orders.txt:13 @ scripted effect sh_note_district at file: events/sihai_orders.txt line: 16. SIHAI ORDER ACCEPT
+[03:49:11][effect_impl.cpp:22746]: [2202.1.5] Log effect, common/scripted_effects/sihai_orders.txt:10 @ scripted effect sh_note_kind at common/scripted_effects/sihai_orders.txt:13 @ scripted effect sh_note_district at file: events/sihai_orders.txt line: 16. SIHAI ORDER ACCEPT
+[03:49:15][effect_impl.cpp:22746]: [2202.2.2] Log effect, file: events/sihai_projects.txt line: 73. SIHAI PROJECT ORBITAL STABLE
+[03:49:16][effect_impl.cpp:22746]: [2202.2.5] Log effect, file: events/assign.txt line: 206. SHLAB E2 21 snapshot
+[03:49:16][effect_impl.cpp:22746]: [2202.2.5] Log effect, file: events/assign.txt line: 214. SHLAB E2 21 link
+[03:49:16][effect_impl.cpp:22746]: [2202.2.5] Log effect, file: events/assign.txt line: 222. SHLAB E2 21 home
+[03:49:16][effect_impl.cpp:22746]: [2202.2.5] Log effect, file: events/assign.txt line: 226. SHLAB E2 21 end
+[03:49:16][effect_impl.cpp:22746]: [2202.2.5] Log effect, file: events/assign.txt line: 206. SHLAB E2 31 snapshot
+[03:49:16][effect_impl.cpp:22746]: [2202.2.5] Log effect, file: events/assign.txt line: 214. SHLAB E2 31 link
+[03:49:16][effect_impl.cpp:22746]: [2202.2.5] Log effect, file: events/assign.txt line: 222. SHLAB E2 31 home
+[03:49:16][effect_impl.cpp:22746]: [2202.2.5] Log effect, file: events/assign.txt line: 226. SHLAB E2 31 end
+[03:49:16][effect_impl.cpp:22746]: [2202.2.5] Log effect, file: events/assign.txt line: 206. SHLAB E2 32 snapshot
+[03:49:16][effect_impl.cpp:22746]: [2202.2.5] Log effect, file: events/assign.txt line: 214. SHLAB E2 32 link
+[03:49:16][effect_impl.cpp:22746]: [2202.2.5] Log effect, file: events/assign.txt line: 226. SHLAB E2 32 end
+[03:49:16][effect_impl.cpp:22746]: [2202.2.5] Log effect, file: events/assign.txt line: 206. SHLAB E2 11 snapshot
+[03:49:16][effect_impl.cpp:22746]: [2202.2.5] Log effect, file: events/assign.txt line: 211. SHLAB E2 11 blocked
+[03:49:16][effect_impl.cpp:22746]: [2202.2.5] Log effect, file: events/assign.txt line: 212. SHLAB E2 11 pause
+[03:49:16][effect_impl.cpp:22746]: [2202.2.5] Log effect, file: events/assign.txt line: 213. SHLAB E2 11 sensitive
+[03:49:16][effect_impl.cpp:22746]: [2202.2.5] Log effect, file: events/assign.txt line: 226. SHLAB E2 11 end
+[03:49:16][effect_impl.cpp:22746]: [2202.2.5] Log effect, file: events/assign.txt line: 206. SHLAB E2 22 snapshot
+[03:49:16][effect_impl.cpp:22746]: [2202.2.5] Log effect, file: events/assign.txt line: 214. SHLAB E2 22 link
+[03:49:16][effect_impl.cpp:22746]: [2202.2.5] Log effect, file: events/assign.txt line: 222. SHLAB E2 22 home
+[03:49:16][effect_impl.cpp:22746]: [2202.2.5] Log effect, file: events/assign.txt line: 226. SHLAB E2 22 end
+[03:49:16][effect_impl.cpp:22746]: [2202.2.5] Log effect, file: events/assign.txt line: 206. SHLAB E2 12 snapshot
+[03:49:16][effect_impl.cpp:22746]: [2202.2.5] Log effect, file: events/assign.txt line: 224. SHLAB E2 12 guard
+[03:49:16][effect_impl.cpp:22746]: [2202.2.5] Log effect, file: events/assign.txt line: 226. SHLAB E2 12 end
+[03:49:20][effect_impl.cpp:22746]: [2202.2.25] Log effect, file: events/assign.txt line: 206. SHLAB E2 21 snapshot
+[03:49:20][effect_impl.cpp:22746]: [2202.2.25] Log effect, file: events/assign.txt line: 214. SHLAB E2 21 link
+[03:49:20][effect_impl.cpp:22746]: [2202.2.25] Log effect, file: events/assign.txt line: 222. SHLAB E2 21 home
+[03:49:20][effect_impl.cpp:22746]: [2202.2.25] Log effect, file: events/assign.txt line: 226. SHLAB E2 21 end
+[03:49:20][effect_impl.cpp:22746]: [2202.2.25] Log effect, file: events/assign.txt line: 206. SHLAB E2 31 snapshot
+[03:49:20][effect_impl.cpp:22746]: [2202.2.25] Log effect, file: events/assign.txt line: 214. SHLAB E2 31 link
+[03:49:20][effect_impl.cpp:22746]: [2202.2.25] Log effect, file: events/assign.txt line: 222. SHLAB E2 31 home
+[03:49:20][effect_impl.cpp:22746]: [2202.2.25] Log effect, file: events/assign.txt line: 226. SHLAB E2 31 end
+[03:49:20][effect_impl.cpp:22746]: [2202.2.25] Log effect, file: events/assign.txt line: 206. SHLAB E2 32 snapshot
+[03:49:20][effect_impl.cpp:22746]: [2202.2.25] Log effect, file: events/assign.txt line: 214. SHLAB E2 32 link
+[03:49:20][effect_impl.cpp:22746]: [2202.2.25] Log effect, file: events/assign.txt line: 226. SHLAB E2 32 end
+[03:49:20][effect_impl.cpp:22746]: [2202.2.25] Log effect, file: events/assign.txt line: 206. SHLAB E2 11 snapshot
+[03:49:20][effect_impl.cpp:22746]: [2202.2.25] Log effect, file: events/assign.txt line: 211. SHLAB E2 11 blocked
+[03:49:20][effect_impl.cpp:22746]: [2202.2.25] Log effect, file: events/assign.txt line: 212. SHLAB E2 11 pause
+[03:49:20][effect_impl.cpp:22746]: [2202.2.25] Log effect, file: events/assign.txt line: 213. SHLAB E2 11 sensitive
+[03:49:20][effect_impl.cpp:22746]: [2202.2.25] Log effect, file: events/assign.txt line: 226. SHLAB E2 11 end
+[03:49:20][effect_impl.cpp:22746]: [2202.2.25] Log effect, file: events/assign.txt line: 206. SHLAB E2 22 snapshot
+[03:49:20][effect_impl.cpp:22746]: [2202.2.25] Log effect, file: events/assign.txt line: 214. SHLAB E2 22 link
+[03:49:20][effect_impl.cpp:22746]: [2202.2.25] Log effect, file: events/assign.txt line: 222. SHLAB E2 22 home
+[03:49:20][effect_impl.cpp:22746]: [2202.2.25] Log effect, file: events/assign.txt line: 226. SHLAB E2 22 end
+[03:49:20][effect_impl.cpp:22746]: [2202.2.25] Log effect, file: events/assign.txt line: 206. SHLAB E2 12 snapshot
+[03:49:20][effect_impl.cpp:22746]: [2202.2.25] Log effect, file: events/assign.txt line: 224. SHLAB E2 12 guard
+[03:49:20][effect_impl.cpp:22746]: [2202.2.25] Log effect, file: events/assign.txt line: 226. SHLAB E2 12 end
+[03:49:21][effect_impl.cpp:22746]: [2202.3.1] Log effect, common/scripted_effects/sihai_local.txt:23 @ scripted effect sh_sample_edge at common/scripted_effects/sihai_local.txt:31 @ scripted effect sh_border_review at file: events/sihai_security.txt line: 41. SIHAI BORDER GAP
+[03:49:21][effect_impl.cpp:22746]: [2202.3.1] Log effect, file: events/sihai_security.txt line: 49. SIHAI BORDER PRIORITY
+[03:49:21][effect_impl.cpp:22746]: [2202.3.1] Log effect, file: events/sihai_security.txt line: 81. SIHAI WAIT uncertain
+[03:49:22][effect_impl.cpp:22746]: [2202.3.9] Log effect, common/scripted_effects/sihai_orders.txt:118 @ scripted effect sh_order_close at file: events/sihai_projects.txt line: 112. SIHAI PROJECT DOMESTIC COMPLETED
+[03:49:26][effect_impl.cpp:22746]: [2202.4.1] Log effect, common/scripted_effects/sihai_local.txt:23 @ scripted effect sh_sample_edge at file: events/sihai_local.txt line: 14. SIHAI BORDER GAP
+[03:49:41][effect_impl.cpp:22746]: [2202.6.23] Log effect, file: events/sihai_projects.txt line: 77. SIHAI PROJECT DOMESTIC STABLE
+[03:49:56][effect_impl.cpp:22746]: [2202.9.20] Log effect, common/scripted_effects/sihai_orders.txt:118 @ scripted effect sh_order_close at file: events/sihai_projects.txt line: 112. SIHAI PROJECT DOMESTIC COMPLETED
+[03:50:15][effect_impl.cpp:22746]: [2203.1.4] Log effect, file: events/sihai_projects.txt line: 77. SIHAI PROJECT DOMESTIC STABLE
+[03:50:17][effect_impl.cpp:22746]: [2203.1.20] Log effect, file: events/assign.txt line: 206. SHLAB E2 21 snapshot
+[03:50:17][effect_impl.cpp:22746]: [2203.1.20] Log effect, file: events/assign.txt line: 214. SHLAB E2 21 link
+[03:50:17][effect_impl.cpp:22746]: [2203.1.20] Log effect, file: events/assign.txt line: 226. SHLAB E2 21 end
+[03:50:17][effect_impl.cpp:22746]: [2203.1.20] Log effect, file: events/assign.txt line: 206. SHLAB E2 31 snapshot
+[03:50:17][effect_impl.cpp:22746]: [2203.1.20] Log effect, file: events/assign.txt line: 214. SHLAB E2 31 link
+[03:50:17][effect_impl.cpp:22746]: [2203.1.20] Log effect, file: events/assign.txt line: 226. SHLAB E2 31 end
+[03:50:17][effect_impl.cpp:22746]: [2203.1.20] Log effect, file: events/assign.txt line: 206. SHLAB E2 32 snapshot
+[03:50:17][effect_impl.cpp:22746]: [2203.1.20] Log effect, file: events/assign.txt line: 214. SHLAB E2 32 link
+[03:50:17][effect_impl.cpp:22746]: [2203.1.20] Log effect, file: events/assign.txt line: 222. SHLAB E2 32 home
+[03:50:17][effect_impl.cpp:22746]: [2203.1.20] Log effect, file: events/assign.txt line: 226. SHLAB E2 32 end
+[03:50:17][effect_impl.cpp:22746]: [2203.1.20] Log effect, file: events/assign.txt line: 206. SHLAB E2 11 snapshot
+[03:50:17][effect_impl.cpp:22746]: [2203.1.20] Log effect, file: events/assign.txt line: 211. SHLAB E2 11 blocked
+[03:50:17][effect_impl.cpp:22746]: [2203.1.20] Log effect, file: events/assign.txt line: 212. SHLAB E2 11 pause
+[03:50:17][effect_impl.cpp:22746]: [2203.1.20] Log effect, file: events/assign.txt line: 213. SHLAB E2 11 sensitive
+[03:50:17][effect_impl.cpp:22746]: [2203.1.20] Log effect, file: events/assign.txt line: 223. SHLAB E2 11 scout
+[03:50:17][effect_impl.cpp:22746]: [2203.1.20] Log effect, file: events/assign.txt line: 226. SHLAB E2 11 end
+[03:50:17][effect_impl.cpp:22746]: [2203.1.20] Log effect, file: events/assign.txt line: 206. SHLAB E2 22 snapshot
+[03:50:17][effect_impl.cpp:22746]: [2203.1.20] Log effect, file: events/assign.txt line: 214. SHLAB E2 22 link
+[03:50:17][effect_impl.cpp:22746]: [2203.1.20] Log effect, file: events/assign.txt line: 226. SHLAB E2 22 end
+[03:50:17][effect_impl.cpp:22746]: [2203.1.20] Log effect, file: events/assign.txt line: 206. SHLAB E2 12 snapshot
+[03:50:17][effect_impl.cpp:22746]: [2203.1.20] Log effect, file: events/assign.txt line: 222. SHLAB E2 12 home
+[03:50:17][effect_impl.cpp:22746]: [2203.1.20] Log effect, file: events/assign.txt line: 226. SHLAB E2 12 end
+[03:50:19][effect_impl.cpp:22746]: [2203.1.28] Log effect, file: events/sihai_projects.txt line: 23. SIHAI PROJECT MINING VERIFIED
+[03:50:22][effect_impl.cpp:22746]: [2203.2.15] Log effect, file: events/assign.txt line: 206. SHLAB E2 21 snapshot
+[03:50:22][effect_impl.cpp:22746]: [2203.2.15] Log effect, file: events/assign.txt line: 214. SHLAB E2 21 link
+[03:50:22][effect_impl.cpp:22746]: [2203.2.15] Log effect, file: events/assign.txt line: 226. SHLAB E2 21 end
+[03:50:22][effect_impl.cpp:22746]: [2203.2.15] Log effect, file: events/assign.txt line: 206. SHLAB E2 31 snapshot
+[03:50:22][effect_impl.cpp:22746]: [2203.2.15] Log effect, file: events/assign.txt line: 214. SHLAB E2 31 link
+[03:50:22][effect_impl.cpp:22746]: [2203.2.15] Log effect, file: events/assign.txt line: 226. SHLAB E2 31 end
+[03:50:22][effect_impl.cpp:22746]: [2203.2.15] Log effect, file: events/assign.txt line: 206. SHLAB E2 32 snapshot
+[03:50:22][effect_impl.cpp:22746]: [2203.2.15] Log effect, file: events/assign.txt line: 214. SHLAB E2 32 link
+[03:50:22][effect_impl.cpp:22746]: [2203.2.15] Log effect, file: events/assign.txt line: 222. SHLAB E2 32 home
+[03:50:22][effect_impl.cpp:22746]: [2203.2.15] Log effect, file: events/assign.txt line: 226. SHLAB E2 32 end
+[03:50:22][effect_impl.cpp:22746]: [2203.2.15] Log effect, file: events/assign.txt line: 206. SHLAB E2 11 snapshot
+[03:50:22][effect_impl.cpp:22746]: [2203.2.15] Log effect, file: events/assign.txt line: 223. SHLAB E2 11 scout
+[03:50:22][effect_impl.cpp:22746]: [2203.2.15] Log effect, file: events/assign.txt line: 226. SHLAB E2 11 end
+[03:50:22][effect_impl.cpp:22746]: [2203.2.15] Log effect, file: events/assign.txt line: 206. SHLAB E2 22 snapshot
+[03:50:22][effect_impl.cpp:22746]: [2203.2.15] Log effect, file: events/assign.txt line: 214. SHLAB E2 22 link
+[03:50:22][effect_impl.cpp:22746]: [2203.2.15] Log effect, file: events/assign.txt line: 226. SHLAB E2 22 end
+[03:50:22][effect_impl.cpp:22746]: [2203.2.15] Log effect, file: events/assign.txt line: 206. SHLAB E2 12 snapshot
+[03:50:22][effect_impl.cpp:22746]: [2203.2.15] Log effect, file: events/assign.txt line: 222. SHLAB E2 12 home
+[03:50:22][effect_impl.cpp:22746]: [2203.2.15] Log effect, file: events/assign.txt line: 226. SHLAB E2 12 end
+[03:50:24][effect_impl.cpp:22746]: [2203.3.1] Log effect, common/scripted_effects/sihai_local.txt:23 @ scripted effect sh_sample_edge at common/scripted_effects/sihai_local.txt:31 @ scripted effect sh_border_review at file: events/sihai_security.txt line: 41. SIHAI BORDER GAP
+[03:50:24][effect_impl.cpp:22746]: [2203.3.1] Log effect, file: events/sihai_security.txt line: 49. SIHAI BORDER PRIORITY
+[03:50:24][effect_impl.cpp:22746]: [2203.3.1] Log effect, file: events/sihai_security.txt line: 81. SIHAI WAIT uncertain
+[03:52:24][effect_impl.cpp:22746]: [2203.3.11] Log effect, file:  line: 1. SHLIVE E2 player_out ai_in specials_out
+[03:52:26][effect_impl.cpp:22746]: [2203.3.11] Log effect, file:  line: 1. SHLIVE E2 end
+[03:52:39][effect_impl.cpp:22746]: [2203.3.11] Log effect, file:  line: 1. SHLIVE E2 political barrier
+[03:52:51][effect_impl.cpp:22746]: [2203.3.11] Log effect, file:  line: 1. SHLIVE E2 11 rival
+[03:52:53][effect_impl.cpp:22746]: [2203.3.11] Log effect, file:  line: 1. SHLIVE E2 12 rival

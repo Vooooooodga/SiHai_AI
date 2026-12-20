@@ -1,0 +1,120 @@
+# Per observer and correspondent. The only scheduled attempt is .15 on day 65.
+# A direct reply, refusal, shortage, recommendation or repeated rumour earns no step.
+# One observed check-in (including a correction) offsets one missed check-in and vice versa.
+sh_credit = {
+    if = {
+        limit = { is_difficulty > 1 NOT = { has_country_flag = sh_scored@$PEER$ } }
+        set_timed_country_flag = { flag = sh_scored@$PEER$ days = 180 }
+        if = {
+            limit = { has_country_flag = sh_two_late@$PEER$ }
+            remove_country_flag = sh_two_late@$PEER$
+        }
+        else_if = {
+            limit = { has_country_flag = sh_late_peer@$PEER$ }
+            remove_country_flag = sh_late_peer@$PEER$
+        }
+        else = {
+            if = {
+                limit = { is_difficulty > 3 has_country_flag = sh_prompt@$PEER$ }
+                remove_country_flag = sh_two_prompt@$PEER$
+                set_timed_country_flag = { flag = sh_two_prompt@$PEER$ days = 630 }
+            }
+            remove_country_flag = sh_prompt@$PEER$
+            set_timed_country_flag = { flag = sh_prompt@$PEER$ days = 1080 }
+        }
+    }
+}
+sh_debit = {
+    if = {
+        limit = { is_difficulty > 1 NOT = { has_country_flag = sh_scored@$PEER$ } }
+        set_timed_country_flag = { flag = sh_scored@$PEER$ days = 180 }
+        if = {
+            limit = { has_country_flag = sh_two_prompt@$PEER$ }
+            remove_country_flag = sh_two_prompt@$PEER$
+        }
+        else_if = {
+            limit = { has_country_flag = sh_prompt@$PEER$ }
+            remove_country_flag = sh_prompt@$PEER$
+        }
+        else = {
+            if = {
+                limit = { is_difficulty > 3 has_country_flag = sh_late_peer@$PEER$ }
+                remove_country_flag = sh_two_late@$PEER$
+                set_timed_country_flag = { flag = sh_two_late@$PEER$ days = 630 }
+            }
+            remove_country_flag = sh_late_peer@$PEER$
+            set_timed_country_flag = { flag = sh_late_peer@$PEER$ days = 1080 }
+        }
+    }
+}
+
+# Supplier ROOT adds a single personal introduction to a candid TIGHT reply.
+# THIS = recommended peer. Never examine its stock, intentions or any forwarded hint.
+# Check recipient's contact locally. No new contact or action on the peer.
+sh_introduce = {
+    if = {
+        limit = {
+            is_difficulty > 2
+            NOT = { has_country_flag = sh_late_peer@from }
+        }
+        random_relation = {
+            limit = {
+                sh_link = yes
+                NOT = { is_same_value = from }
+                root = {
+                    has_country_flag = sh_prompt@prev
+                    NOT = { sh_disputed = { PEER = prev } }
+                    OR = { has_country_flag = sh_corrected@prev has_country_flag = sh_followed@prev }
+                }
+            }
+            from = {
+                if = {
+                    limit = {
+                        has_communications = prev
+                        NOR = {
+                            has_country_flag = sh_tip_lock
+                            has_country_flag = sh_late_peer@root
+                            has_country_flag = sh_missed@root
+                            sh_disputed = { PEER = root }
+                            is_hostile = prev
+                            has_rival = prev
+                            is_at_war_with = prev
+                            has_country_flag = sh_former@prev
+                            has_country_flag = sh_decline@prev
+                            has_country_flag = sh_late_peer@prev
+                            has_country_flag = sh_missed@prev
+                            has_country_flag = sh_unmet@prev
+                            sh_sensitive_link = { PEER = prev }
+                            sh_disputed = { PEER = prev }
+                            has_intel = { who = prev intel = resource_production }
+                        }
+                    }
+                    set_timed_country_flag = { flag = sh_tip_lock days = 745 }
+                    set_timed_country_flag = { flag = sh_hint days = 720 }
+                    set_timed_country_flag = { flag = sh_via@root days = 720 }
+                    set_timed_country_flag = { flag = sh_pick@prev days = 720 }
+                    log = "SIHAI LEAD \\[Root.GetName] -> \\[This.GetName] about \\[Prev.GetName]"
+                }
+            }
+        }
+    }
+}
+
+# Once per actual search, outside the weighted loop. Revalidate both endpoints.
+# Consume even when the weighted draw selects someone else. Tombstones cannot
+# be recycled because the lock outlives both names.
+sh_screen_tip = {
+    remove_country_flag = sh_tip_valid
+    if = {
+        limit = { has_country_flag = sh_hint }
+        if = {
+            limit = {
+                is_difficulty > 2
+                any_relation = { sh_valid_referrer = yes }
+                any_relation = { sh_valid_pick = yes }
+            }
+            set_timed_country_flag = { flag = sh_tip_valid days = 1 }
+        }
+        remove_country_flag = sh_hint
+    }
+}

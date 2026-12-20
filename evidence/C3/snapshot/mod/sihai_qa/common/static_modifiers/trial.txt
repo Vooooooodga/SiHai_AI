@@ -1,0 +1,1 @@
+qa_room = { country_base_consumer_goods_produces_add = 85 country_base_energy_produces_add = 65 country_base_minerals_produces_add = 60 }

@@ -1,0 +1,78 @@
+# ROOT = recipient of the first warning. FROM = its direct source.
+# The other party's only inputs here are legal status and public relations.
+sh_gate_actor = {
+    sh_speaker = yes
+    has_borders_trigger = yes
+    is_genocidal_infernal = no
+    NOR = {
+        has_valid_civic = civic_fanatic_purifiers
+        has_valid_civic = civic_hive_devouring_swarm
+        has_civic = civic_machine_terminator
+        has_country_flag = sh_reset
+    }
+}
+sh_gate_link = {
+    sh_gate_actor = yes
+    exists = from
+    from = { sh_gate_actor = yes sh_warning_link = yes }
+    is_neighbor_of = from
+    is_at_war = no
+    sh_special_danger = no
+    NOR = {
+        is_harming_relations_with = from
+        has_truce = from
+        is_in_federation_with = from
+        has_country_flag = sh_former@from
+        has_country_flag = sh_defend
+        has_country_flag = sh_hit_unknown
+        has_country_flag = sh_alert_unknown
+        has_country_flag = sh_edge_gap
+        has_country_flag = sh_hazard
+        opinion = { who = from value < -50 }
+    }
+}
+sh_gate_option = {
+    is_difficulty > 2
+    sh_gate_link = yes
+    sh_free = yes
+    has_country_flag = sh_notice
+    has_country_flag = sh_first@from
+    has_closed_borders = from
+    can_control_access_for = from
+    sh_deficit = no
+    has_resource = { type = energy amount > 100 }
+    OR = {
+        resource_income_compare = { resource = energy value > 0 }
+        has_resource = { type = energy amount > 400 }
+    }
+    NOR = {
+        has_country_flag = sh_gate_rest
+        has_country_flag = sh_recent_gate@from
+        has_country_flag = sh_listening
+        has_country_flag = sh_observing
+        has_country_flag = sh_ward_pending
+        has_country_flag = sh_commit
+        has_country_flag = sh_diplomatic_review
+    }
+    # Tiers 0-2 don't make this extra decision. Tier 3 can reciprocate.
+    # At 4+, consider taking the first risk while both borders are shut.
+    OR = {
+        is_difficulty > 3
+        from = { NOT = { has_closed_borders = root } }
+    }
+}
+sh_gate_follow = {
+    sh_gate_link = yes
+    has_country_flag = sh_gate_review
+    has_country_flag = sh_recent_gate@from
+    can_control_access_for = from
+    NOT = { has_closed_borders = from }
+}
+# THIS is a candidate warning recipient, ROOT is the sender.
+sh_gate_history = {
+    NOT = { has_closed_borders = root }
+    root = {
+        has_country_flag = sh_mutual@prev
+        NOT = { has_closed_borders = prev }
+    }
+}

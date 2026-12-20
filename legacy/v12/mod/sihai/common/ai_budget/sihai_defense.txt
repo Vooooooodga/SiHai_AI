@@ -1,0 +1,41 @@
+sihai_ready = {
+    resource = alloys
+    type = expenditure
+    category = ships
+    potential = { sh_security_window = yes }
+    weight = {
+        weight = 0.08
+        modifier = { factor = 0.45 has_country_flag = sh_screen sh_special_danger = no sh_joint_alert = no is_at_war = no NOR = { has_country_flag = sh_defend has_country_flag = sh_edge_gap has_country_flag = sh_hit_unknown } }
+        modifier = { factor = 1.3 has_country_flag = sh_edge_gap }
+        modifier = { factor = 1.4 is_militarist = yes }
+        modifier = { factor = 1.4 sh_crisis_severe = yes }
+        modifier = { factor = 0.55 sh_joint_alert = yes sh_special_danger = no is_at_war = no NOR = { has_country_flag = sh_defend has_country_flag = sh_hit_unknown } }
+        modifier = { factor = 0.6 has_country_flag = sh_hit_unknown sh_special_danger = no is_at_war = no NOT = { has_country_flag = sh_defend } }
+        modifier = { factor = 1.2 has_country_flag = sh_many_fronts }
+        modifier = { factor = 0.75 is_pacifist = yes }
+        modifier = { factor = 1.5 has_country_flag = sh_worsening }
+        modifier = { factor = 0.5 sh_need = yes }
+        modifier = { factor = 0.7 has_ai_expansion_plan = yes }
+    }
+}
+
+sihai_bio_ready = {
+    resource = food
+    type = expenditure
+    category = ships
+    potential = { sh_bio_window = yes }
+    weight = {
+        weight = 0.06
+        modifier = { factor = 0.45 has_country_flag = sh_screen sh_special_danger = no sh_joint_alert = no is_at_war = no NOR = { has_country_flag = sh_defend has_country_flag = sh_edge_gap has_country_flag = sh_hit_unknown } }
+        modifier = { factor = 1.3 has_country_flag = sh_edge_gap }
+        modifier = { factor = 1.4 is_militarist = yes }
+        modifier = { factor = 1.4 sh_crisis_severe = yes }
+        modifier = { factor = 0.55 sh_joint_alert = yes sh_special_danger = no is_at_war = no NOR = { has_country_flag = sh_defend has_country_flag = sh_hit_unknown } }
+        modifier = { factor = 0.6 has_country_flag = sh_hit_unknown sh_special_danger = no is_at_war = no NOT = { has_country_flag = sh_defend } }
+        modifier = { factor = 1.2 has_country_flag = sh_many_fronts }
+        modifier = { factor = 0.75 is_pacifist = yes }
+        modifier = { factor = 1.5 has_country_flag = sh_worsening }
+        modifier = { factor = 0.5 sh_need = yes }
+        modifier = { factor = 0.7 has_ai_expansion_plan = yes }
+    }
+}

@@ -1,0 +1,25 @@
+# Inactive except during an enrolled owner's selected case. Engine chooses strategy and may decline.
+sihai_border_inquiry = {
+    strategy_weight = {
+        base = 0
+        modifier = {
+            sh_watch_budget = yes
+            has_country_flag = sh_watch
+            weight = 12
+        }
+    }
+    network_weight = {
+        base = 0
+        modifier = {
+            sh_network_case = yes
+            weight = 20
+        }
+    }
+    operation_selector = weighted_random_available
+    operations = {
+        operation_gather_information = {
+            operation_policy = sihai_collect
+            target_value = { min = 1 }
+        }
+    }
+}

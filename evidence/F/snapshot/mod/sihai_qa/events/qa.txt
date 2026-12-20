@@ -1,0 +1,450 @@
+namespace = shlab
+country_event = {
+    id = shlab.1
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { is_ai = no is_multiplayer = no is_country_type = default }
+    immediate = { country_event = { id = shlab.2 days = 3 } }
+}
+country_event = {
+    id = shlab.2
+    hide_window = yes
+    is_triggered_only = yes
+    immediate = {
+        if = { limit = { NOT = { has_country_flag = sh_start } } log = "SHLAB PLAYER excluded" }
+        country_event = { id = shlab.30 days = 5 }
+        country_event = { id = shlab.40 days = 12 }
+        if = { limit = { sh_early = yes sh_middle = no sh_late = no } log = "SHLAB EARLY exclusive" }
+        if = { limit = { sh_middle = yes sh_early = no sh_late = no } log = "SHLAB MIDDLE exclusive" }
+        if = { limit = { sh_late = yes sh_early = no sh_middle = no } log = "SHLAB LATE exclusive" }
+        if = { limit = { is_difficulty = 0 } log = "SHLAB difficulty 0" }
+        if = { limit = { is_difficulty = 1 } log = "SHLAB difficulty 1" }
+        if = { limit = { is_difficulty = 2 } log = "SHLAB difficulty 2" }
+        if = { limit = { is_difficulty = 3 } log = "SHLAB difficulty 3" }
+        if = { limit = { is_difficulty = 4 } log = "SHLAB difficulty 4" }
+        if = { limit = { is_difficulty = 5 } log = "SHLAB difficulty 5" }
+        if = { limit = { is_difficulty = 6 } log = "SHLAB difficulty 6" }
+        if = { limit = { host_has_dlc = "Nemesis" } log = "SHLAB DLC Nemesis" }
+        if = { limit = { host_has_dlc = "Overlord" } log = "SHLAB DLC Overlord" }
+        if = { limit = { host_has_dlc = "Federations" } log = "SHLAB DLC Federations" }
+        if = { limit = { host_has_dlc = "Megacorp" } log = "SHLAB DLC Megacorp" }
+        if = { limit = { host_has_dlc = "The Machine Age" } log = "SHLAB DLC The Machine Age" }
+        if = { limit = { host_has_dlc = "BioGenesis" } log = "SHLAB DLC BioGenesis" }
+        if = { limit = { host_has_dlc = "Willpower" } log = "SHLAB DLC Willpower" }
+        if = { limit = { host_has_dlc = "Galactic Paragons" } log = "SHLAB DLC Galactic Paragons" }
+        if = { limit = { host_has_dlc = "Shadows of the Shroud" } log = "SHLAB DLC Shadows of the Shroud" }
+        if = { limit = { host_has_dlc = "First Contact Story Pack" } log = "SHLAB DLC First Contact Story Pack" }
+        if = { limit = { host_has_dlc = "Apocalypse" } log = "SHLAB DLC Apocalypse" }
+        country_event = { id = shlab.20 days = 375 }
+        country_event = { id = shlab.20 days = 735 }
+        country_event = { id = shlab.20 days = 1095 }
+        if = { limit = { NOT = { any_country = { is_country_type = fallen_empire has_country_flag = sh_start } } } log = "SHLAB no fallen flags" }
+        random_country = {
+            limit = {
+                sh_speaker = yes is_unfriendly = no is_wilderness_empire = no
+                can_set_policy = { policy = diplomatic_stance option = diplo_stance_cooperative }
+            }
+            save_event_target_as = sh_actor
+            set_country_flag = qa_a
+            log = "SHLAB actor [This.GetName]"
+        }
+        random_country = {
+            limit = { sh_speaker = yes NOT = { has_country_flag = qa_a } }
+            save_event_target_as = sh_peer
+            set_country_flag = qa_b
+            log = "SHLAB peer [This.GetName]"
+            add_modifier = { modifier = shlab_heavy days = 300 }
+        }
+        random_country = {
+            limit = { sh_active = yes NOR = { has_country_flag = qa_a has_country_flag = qa_b } }
+            set_country_flag = qa_c
+            save_event_target_as = sh_old
+            log = "SHLAB former [This.GetName]"
+        }
+        if = {
+            limit = { exists = event_target:sh_actor exists = event_target:sh_peer exists = event_target:sh_old }
+            random_country = {
+                limit = {
+                    sh_speaker = yes
+                    NOR = { has_country_flag = qa_a has_country_flag = qa_b has_country_flag = qa_c }
+                }
+                set_country_flag = qa_d
+                set_timed_country_flag = { flag = qa_steady days = 265 }
+                save_event_target_as = sh_second
+                add_modifier = { modifier = shlab_shortage days = 280 }
+                establish_communications_no_message = event_target:sh_peer
+                shlab_stock = yes
+                country_event = { id = shlab.22 days = 83 }
+                country_event = { id = shlab.22 days = 184 }
+                country_event = { id = shlab.22 days = 230 }
+                country_event = { id = shlab.22 days = 305 }
+                country_event = { id = shlab.22 days = 115 }
+                country_event = { id = shlab.22 days = 149 }
+                country_event = { id = shlab.22 days = 260 }
+            }
+            event_target:sh_actor = {
+                establish_communications_no_message = event_target:sh_peer
+                establish_communications_no_message = event_target:sh_old
+                add_modifier = { modifier = shlab_shortage days = 250 }
+                if = {
+                    limit = { NOT = { has_policy_flag = diplo_stance_expansionist } }
+                    set_policy = { policy = diplomatic_stance option = diplo_stance_expansionist cooldown = no }
+                }
+                shlab_stock = yes
+                set_timed_country_flag = { flag = sh_probe days = 110 }
+                set_timed_country_flag = { flag = sh_helped@event_target:sh_peer days = 360 }
+                country_event = { id = shlab.3 days = 67 }
+                country_event = { id = shlab.21 days = 69 }
+                country_event = { id = shlab.6 days = 72 }
+                country_event = { id = shlab.7 days = 110 }
+                country_event = { id = shlab.8 days = 219 }
+            }
+        }
+        else = { log = "SHLAB MISSING ROLES" }
+    }
+}
+country_event = {
+    id = shlab.3
+    hide_window = yes
+    is_triggered_only = yes
+    immediate = {
+        log = "SHLAB pre"
+        # Isolate the initial policy, restore legal readiness in the fixture only.
+        reset_policy_cooldowns = yes
+        set_policy = { policy = diplomatic_stance option = diplo_stance_expansionist cooldown = no }
+        if = {
+            limit = { opinion = { who = event_target:sh_peer value < -25 } }
+            add_opinion_modifier = { who = event_target:sh_peer modifier = opinion_liberated_us }
+            log = "SHLAB controlled prior contact"
+        }
+        reset_policy_cooldowns = yes
+        shlab_stock = yes
+        remove_country_flag = sh_reset
+        set_timed_country_flag = { flag = sh_loss days = 180 }
+        shlab_status = yes
+        shlab_power = yes
+        event_target:sh_peer = {
+            if = { limit = { relative_power = { who = root category = fleet value > equivalent } } log = "SHLAB peer compare actor ABOVE" }
+            if = { limit = { sh_contact = yes } log = "SHLAB chosen contact legal" }
+        }
+        event_target:sh_peer = { shlab_status = yes }
+        add_intel_report = { category = military level = 2 days = 40 who = event_target:sh_peer }
+        if = { limit = { has_intel = { who = event_target:sh_peer intel = relative_fleet } } log = "SHLAB military visible" }
+        shlab_fake_wait = yes
+        event_target:sh_peer = { country_event = { id = shlab.4 scopes = { from = root } } }
+    }
+}
+country_event = {
+    id = shlab.4
+    hide_window = yes
+    is_triggered_only = yes
+    immediate = {
+        log = "SHLAB paired [Root.GetName] to [From.GetName]"
+        if = {
+            limit = { sh_ready = yes }
+            sh_accept = { KIND = sh_tight }
+            from = {
+                log = "SHLAB after TIGHT"
+                shlab_status = yes
+                if = { limit = { has_country_flag = sh_tight has_country_flag = sh_source@root } log = "SHLAB TIGHT linked" }
+                sh_forget = yes
+                remove_country_flag = sh_source@root
+                set_timed_country_flag = { flag = sh_asking days = 45 }
+                set_timed_country_flag = { flag = sh_wait@root days = 45 }
+            }
+            if = {
+                limit = { sh_ready = yes }
+                log = "SHLAB SPARE preconditions OK"
+                sh_accept = { KIND = sh_spare }
+                from = {
+                    log = "SHLAB after SPARE"
+                    shlab_status = yes
+                    if = { limit = { has_country_flag = sh_spare has_country_flag = sh_source@root } log = "SHLAB SPARE linked" }
+                    if = { limit = { has_policy_flag = diplo_stance_cooperative NOT = { can_change_policy = diplomatic_stance } } log = "SHLAB paired switched and locked" }
+                    sh_forget = yes
+                    remove_country_flag = sh_source@root
+                    remove_country_flag = sh_loss
+                }
+            }
+        }
+        else = {
+            log = "SHLAB precondition FAILED"
+            if = { limit = { from = { has_country_flag = sh_wait@root } } log = "SHLAB matched" }
+            if = { limit = { from = { is_hostile = root } } log = "SHLAB hostile" }
+            if = { limit = { from = { has_communications = root } } log = "SHLAB connected" }
+        }
+    }
+}
+country_event = {
+    id = shlab.6
+    hide_window = yes
+    is_triggered_only = yes
+    immediate = {
+        log = "SHLAB dispatch"
+        sh_forget = yes
+        remove_country_flag = sh_wait@event_target:sh_peer
+        shlab_stock = yes
+        shlab_status = yes
+        event_target:sh_peer = {
+            shlab_stock = yes
+            if = { limit = { has_country_flag = sh_pace } log = "SHLAB addressee occupied" }
+            if = { limit = { sh_surplus = yes } log = "SHLAB sender surplus at dispatch" }
+        }
+        fire_on_action = { on_action = on_commercial_pact_broken scopes = { from = event_target:sh_old } }
+        fire_on_action = { on_action = on_commercial_pact_broken scopes = { from = event_target:sh_old } }
+    }
+}
+country_event = {
+    id = shlab.7
+    hide_window = yes
+    is_triggered_only = yes
+    immediate = {
+        log = "SHLAB post"
+        shlab_status = yes
+        shlab_power = yes
+        if = { limit = { has_country_flag = sh_out has_country_flag = sh_pace } log = "SHLAB ASK paced" }
+        if = { limit = { has_country_flag = sh_source@event_target:sh_peer } log = "SHLAB delivery original peer" }
+        if = { limit = { has_country_flag = sh_asking } log = "SHLAB pending" }
+        if = { limit = { has_country_flag = sh_report } log = "SHLAB answer stored" }
+        if = { limit = { has_country_flag = sh_decline@event_target:sh_peer } log = "SHLAB decline stored" }
+        add_intel_report = { category = economy level = 4 days = 12 who = event_target:sh_peer }
+        country_event = { id = shlab.10 days = 3 }
+        country_event = { id = shlab.10 days = 28 }
+    }
+}
+country_event = {
+    id = shlab.10
+    hide_window = yes
+    is_triggered_only = yes
+    immediate = {
+        shlab_power = yes
+        if = { limit = { event_target:sh_peer = { sh_contact = yes } } log = "SHLAB contact OPEN" }
+        else = { log = "SHLAB contact CLOSED" }
+    }
+}
+country_event = {
+    id = shlab.8
+    hide_window = yes
+    is_triggered_only = yes
+    immediate = {
+        shlab_status = yes
+        if = { limit = { NOR = { has_country_flag = sh_asking has_country_flag = sh_report } } log = "SHLAB clear" }
+        if = { limit = { has_country_flag = sh_out } log = "SHLAB outbound still locked" }
+        if = { limit = { has_country_flag = sh_retry_local } log = "SHLAB local fallback" }
+        if = { limit = { has_country_flag = sh_decline@event_target:sh_peer } log = "SHLAB retreat" }
+        if = { limit = { event_target:sh_peer = { sh_link = yes } } log = "SHLAB open before exposure" }
+        add_opinion_modifier = { who = event_target:sh_peer modifier = opinion_exposed_espionage }
+        if = { limit = { sh_attribution = { PEER = event_target:sh_peer } event_target:sh_peer = { sh_link = no } } log = "SHLAB attributed closed" }
+        remove_opinion_modifier = { who = event_target:sh_peer modifier = opinion_exposed_espionage }
+        if = { limit = { event_target:sh_peer = { sh_link = yes } } log = "SHLAB open after removal" }
+        if = { limit = { has_communications = event_target:sh_peer } log = "SHLAB observed contact" }
+        if = { limit = { event_target:sh_old = { sh_link = no } } log = "SHLAB former excluded" }
+        country_event = { id = shlab.11 days = 20 }
+        log = "SHLAB END"
+    }
+}
+country_event = {
+    id = shlab.11
+    is_triggered_only = yes
+    hide_window = yes
+    immediate = {
+        if = { limit = { NOT = { has_intel = { who = event_target:sh_peer intel = relative_fleet } } } log = "SHLAB no current military" }
+        if = { limit = { has_country_flag = sh_out } log = "SHLAB still throttled" }
+        if = { limit = { sh_active = yes } log = "SHLAB before retirement" }
+        set_country_flag = sh_retired
+        if = { limit = { sh_active = no sh_need = no sh_free = yes sh_speaker = no } log = "SHLAB retired inactive" }
+        country_event = { id = shlab.12 days = 60 }
+    }
+}
+country_event = {
+    id = shlab.12
+    is_triggered_only = yes
+    hide_window = yes
+    immediate = {
+        if = { limit = { NOT = { has_country_flag = sh_start } } log = "SHLAB retirement persisted" }
+    }
+}
+country_event = {
+    id = shlab.20
+    hide_window = yes
+    is_triggered_only = yes
+    immediate = {
+        log = "SHLAB year checkpoint"
+        every_country = {
+            limit = { sh_active = yes }
+            if = { limit = { has_country_flag = sh_scout } log = "SHLAB route scout" }
+            if = { limit = { has_country_flag = sh_home } log = "SHLAB route home" }
+            if = { limit = { has_country_flag = sh_bridge } log = "SHLAB route bridge" }
+            if = { limit = { has_country_flag = sh_guard } log = "SHLAB route guard" }
+            if = { limit = { has_country_flag = sh_hold } log = "SHLAB route hold" }
+            if = { limit = { NOR = { has_country_flag = sh_scout has_country_flag = sh_home has_country_flag = sh_bridge has_country_flag = sh_guard has_country_flag = sh_hold } } log = "SHLAB route none" }
+        }
+        if = { limit = { any_country = { is_ai = no sh_active = yes } } log = "SHLAB ERROR player" }
+        if = { limit = { any_country = { NOT = { is_country_type = default } sh_active = yes } } log = "SHLAB ERROR special" }
+    }
+}
+country_event = {
+    id = shlab.21
+    hide_window = yes
+    is_triggered_only = yes
+    immediate = {
+        if = { limit = { event_target:sh_peer = { sh_link = yes } } log = "SHLAB clean link" }
+        add_opinion_modifier = { who = event_target:sh_peer modifier = opinion_caught_spying }
+        if = { limit = { sh_attribution = { PEER = event_target:sh_peer } event_target:sh_peer = { sh_link = no } } log = "SHLAB caught blocked" }
+        remove_opinion_modifier = { who = event_target:sh_peer modifier = opinion_caught_spying }
+        if = { limit = { event_target:sh_peer = { sh_link = yes } } log = "SHLAB clean again" }
+    }
+}
+country_event = {
+    id = shlab.22
+    hide_window = yes
+    is_triggered_only = yes
+    immediate = {
+        log = "SHLAB independent domestic"
+        if = { limit = { sh_can_ask = yes } log = "SHLAB ready second" }
+        if = { limit = { has_country_flag = sh_probe } log = "SHLAB second evaluated" }
+        if = { limit = { any_active_first_contact = { always = yes } } log = "SHLAB other contact busy" }
+        if = { limit = { has_country_flag = sh_unmet@event_target:sh_peer } log = "SHLAB unmet observation" }
+        if = { limit = { sh_deficit = yes } log = "SHLAB second deficit" }
+        if = { limit = { has_country_flag = sh_confirmed_short } log = "SHLAB second confirmed" }
+        if = { limit = { NOT = { has_country_flag = sh_loss } has_country_flag = sh_out } log = "SHLAB demand only asked" }
+        if = { limit = { has_country_flag = sh_asking } log = "SHLAB second waiting" }
+        if = { limit = { has_country_flag = sh_report } log = "SHLAB second report" }
+        if = { limit = { has_country_flag = sh_retry_local } log = "SHLAB second domestic fallback" }
+        if = { limit = { has_country_flag = sh_decline@event_target:sh_peer } log = "SHLAB second decline" }
+        if = { limit = { NOT = { has_country_flag = sh_asking } } log = "SHLAB second not waiting" }
+        shlab_low_stock = yes
+    }
+}
+country_event = {
+    id = shlab.23
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { has_country_flag = qa_steady sh_active = yes }
+    immediate = { shlab_low_stock = yes }
+}
+country_event = {
+    id = shlab.30
+    hide_window = yes
+    is_triggered_only = yes
+    immediate = {
+        random_country = {
+            limit = {
+                sh_speaker = yes
+                is_gestalt = no
+                can_set_policy = { policy = economic_policy option = economic_policy_military }
+                NOR = { has_country_flag = qa_a has_country_flag = qa_b has_country_flag = qa_d }
+            }
+            log = "SHLAB industrial actor"
+            set_policy = { policy = economic_policy option = economic_policy_military cooldown = no }
+            add_modifier = { modifier = shlab_civil days = 200 }
+            country_event = { id = shlab.31 days = 68 }
+            country_event = { id = shlab.31 days = 98 }
+            country_event = { id = shlab.31 days = 128 }
+            country_event = { id = shlab.32 days = 164 }
+        }
+    }
+}
+country_event = {
+    id = shlab.31
+    hide_window = yes
+    is_triggered_only = yes
+    immediate = {
+        if = {
+            limit = { NOT = { has_country_flag = sh_commit_econ } }
+            if = {
+                limit = { NOT = { has_country_flag = qa_first } }
+                set_country_flag = qa_first
+                set_policy = { policy = economic_policy option = economic_policy_military cooldown = no }
+                reset_policy_cooldowns = yes
+            }
+            set_variable = { which = qa_alloy value = 1600 }
+            set_variable = { which = qa_goods value = 240 }
+            set_resource = { resource = alloys value = qa_alloy }
+            set_resource = { resource = consumer_goods value = qa_goods }
+            if = { limit = { sh_demobilize = yes } log = "SHLAB eligible industrial" }
+            if = { limit = { has_policy_flag = economic_policy_military } log = "SHLAB military policy" }
+            if = { limit = { NOT = { can_change_policy = economic_policy } } log = "SHLAB industrial locked" }
+            if = { limit = { NOT = { has_country_flag = qa_industrial_started } sh_demobilize = yes } 
+                set_country_flag = qa_industrial_started
+                country_event = { id = sihaiwater.14 }
+            }
+            if = { limit = { has_country_flag = sh_verify_civilian } log = "SHLAB industrial review" }
+        }
+    }
+}
+country_event = {
+    id = shlab.32
+    hide_window = yes
+    is_triggered_only = yes
+    immediate = {
+        if = {
+            limit = { has_country_flag = sh_commit_econ NOR = { has_policy_flag = economic_policy_military can_change_policy = economic_policy } }
+            log = "SHLAB balanced and locked"
+        }
+        else = { log = "SHLAB no confirmed rebalance" }
+    }
+}
+country_event = {
+    id = shlab.40
+    hide_window = yes
+    is_triggered_only = yes
+    immediate = {
+        if = { limit = { any_country = { is_enclave_country = yes sh_active = no } } log = "SHLAB real enclave excluded" }
+        if = { limit = { any_country = { is_guardian_country = yes sh_active = no } } log = "SHLAB real guardian excluded" }
+        if = { limit = { any_country = { is_marauder_empire = yes sh_active = no } } log = "SHLAB real clans excluded" }
+        if = { limit = { any_country = { is_country_type = primitive sh_active = no } } log = "SHLAB real preFTL excluded" }
+        random_country = {
+            limit = {
+                OR = {
+                    is_guardian_country = yes is_country_type = amoeba is_country_type = crystal
+                    is_country_type = drone is_country_type = voidworms
+                }
+            }
+            save_event_target_as = qa_external
+        }
+        if = {
+            limit = { exists = event_target:qa_external }
+            random_country = {
+                limit = {
+                    sh_active = yes
+                    NOT = { has_communications = event_target:qa_external }
+                    has_country_flag = qa_c
+                }
+                # Simulate the single loss callback, never the vanilla chain or actual battle.
+                country_event = { id = sihaiwater.31 scopes = { from = event_target:qa_external } }
+                country_event = { id = shlab.41 days = 3 }
+            }
+        }
+    }
+}
+country_event = {
+    id = shlab.41
+    hide_window = yes
+    is_triggered_only = yes
+    immediate = {
+        if = {
+            limit = { has_country_flag = sh_hit_unknown NOR = { has_country_flag = sh_hazard has_country_flag = sh_hit_raid has_country_flag = sh_hit_crisis } }
+            log = "SHLAB anonymous only"
+        }
+        establish_communications_no_message = event_target:qa_external
+        country_event = { id = sihaiwater.31 scopes = { from = event_target:qa_external } }
+        country_event = { id = shlab.42 days = 2 }
+    }
+}
+country_event = {
+    id = shlab.42
+    hide_window = yes
+    is_triggered_only = yes
+    immediate = {
+        if = {
+            limit = {
+                has_communications = event_target:qa_external
+                has_country_flag = sh_hazard
+                event_target:qa_external = { sh_speaker = no }
+                NOR = { has_country_flag = sh_hit_raid has_country_flag = sh_hit_crisis }
+            }
+            log = "SHLAB known hazard excluded from diplomacy"
+        }
+    }
+}

@@ -1,0 +1,23 @@
+# ROOT observer, FROM counterpart. Never read a foreign fleet outside current intel.
+sh_assess_visible = {
+    if = {
+        limit = { exists = from has_intel = { who = from intel = relative_fleet } }
+        # In the fixture a 210-power ROOT facing 5113 returned below equivalent.
+        if = {
+            limit = { relative_power = { who = from category = fleet value < equivalent } }
+            if = {
+                limit = { is_difficulty > 4 has_country_flag = sh_parity@from }
+                set_timed_country_flag = { flag = sh_worsening days = 400 }
+            }
+            remove_country_flag = sh_parity@from
+            remove_country_flag = sh_defend
+            set_timed_country_flag = { flag = sh_defend days = 359 }
+            log = "SIHAI DEFEND"
+        }
+        else = {
+            remove_country_flag = sh_parity@from
+            set_timed_country_flag = { flag = sh_parity@from days = 730 }
+            log = "SIHAI HOLD"
+        }
+    }
+}

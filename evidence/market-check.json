@@ -1,0 +1,10 @@
+{
+  "scope": "Offline interpretation of quote, difficulty and feasibility checks; synthetic combinations, no price or spending forecast.",
+  "cases": 43008,
+  "choose": 96,
+  "times": {
+    "sh_quote_wait": 55,
+    "sh_quote_case": 100,
+    "sh_quote_lock": 360
+  }
+}

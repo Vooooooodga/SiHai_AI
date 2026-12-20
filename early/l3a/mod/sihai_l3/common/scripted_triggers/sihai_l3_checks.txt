@@ -1,0 +1,20 @@
+# For a fresh single-player game without controller changes.
+sihai_l3_ai = {
+    is_multiplayer = no
+    is_ai = yes
+    is_country_type = default
+}
+
+sihai_l3_enrolled_ai = {
+    sihai_l3_ai = yes
+    has_country_flag = sihai_l3_initial_ai
+}
+
+# The incident is a loss of a commercial link, never evidence of culpability.
+sihai_l3_trade_need = {
+    sihai_l3_enrolled_ai = yes
+    has_country_flag = sihai_l3_link_loss
+    has_resource = { type = trade amount > 100 }
+    has_resource = { type = minerals amount < 1000 }
+    has_monthly_income = { resource = minerals value < -1 }
+}

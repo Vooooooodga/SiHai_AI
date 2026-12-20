@@ -1,0 +1,10 @@
+{
+  "mode": "Offline parsed predicate fixtures only",
+  "timers": {
+    "sh_yard_loss": 110,
+    "sh_yard_wait": 26,
+    "sh_yard_new@root.owner": 12
+  },
+  "rejected": 62,
+  "pairs": 2560
+}

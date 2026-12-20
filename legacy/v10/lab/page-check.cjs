@@ -1,0 +1,70 @@
+'use strict';
+// Evaluate only the bundled local report scripts with a minimal DOM. No graphical rendering.
+const assert=require("node:assert/strict"), fs=require("node:fs"),vm=require("node:vm"),path=require("node:path");
+const page=fs.readFileSync(path.resolve(__dirname,'../annual.html'),'utf8');
+const ids=Array.from(page.matchAll(/ id="([^"]+)"/g),m=>m[1]);
+assert.equal(new Set(ids).size,ids.length);
+const fields=Object.fromEntries(ids.map(k=>[k,{selectedIndex:0,value:'2',addEventListener(e,fn){this[e]=fn}}]));
+const context=vm.createContext({document:{getElementById(id){assert(fields[id],id);return fields[id]}}});
+for(const [,script] of page.matchAll(/<script>([\s\S]*?)<\/script>/g))vm.runInContext(script,context,{timeout:2000});
+let variants=0;
+for(let g=0;g<7;g++)for(let e=0;e<7;e++)for(let s=0;s<8;s++)for(let level of ['0','2','4','6']){
+ if(g>4&&e!==6)continue;
+ fields.gov.selectedIndex=g;fields.eth.selectedIndex=e;fields.env.selectedIndex=s;fields.lvl.value=level;
+ fields.gov.onchange();
+ assert(!/undefined|NaN/.test(fields.plot.innerHTML+fields.readout.textContent));
+ assert.equal(fields.eth.disabled,g>4);variants++;
+}
+const settings=[[120,360],[60,180],[120,360],[60,180],[45,90]];
+for(const [i,[a,b]] of settings.entries()){
+ fields.encounter.selectedIndex=i;fields.encounter.change();
+ assert.equal(parseInt(fields.attacked.textContent),a);
+ assert.equal(parseInt(fields.destroyed.textContent),b);
+ assert(fields.scope.textContent.length>10);
+}
+for(let i=0;i<3;i++){
+ fields.brief.selectedIndex=i;fields.brief.change();
+ assert.equal(fields.briefRows.innerHTML.match(/<tr>/g).length,4);
+ assert(fields.briefNote.textContent.length>12);
+}
+let memoryCases=0;
+for(let i=0;i<3;i++)for(let j=0;j<4;j++)for(let k=0;k<3;k++)for(let l=0;l<3;l++){
+ fields.prior.selectedIndex=i;fields.news.selectedIndex=j;fields.depth.selectedIndex=k;fields.elapsed.selectedIndex=l;
+ fields.news.change();
+ assert(!/undefined|NaN/.test(fields.past.textContent+fields.truth.textContent+fields.others.textContent));
+ if(k===0||l===2)assert.equal(fields.balance.textContent,'持中性看法');
+ if(i===0&&j===0&&k===2&&!l)assert.equal(fields.balance.textContent,'仍有顾虑');
+ const vs=(fields.truth.textContent+fields.others.textContent).match(/[0-9]+\.[0-9]/g).map(Number);
+ assert.equal(vs.length,3);assert(Math.abs(vs.reduce((x,y)=>x+y)-100)<0.2);
+ memoryCases++;
+}
+const projectRows=[18,3,2,1,1,3,1,4,1,2];
+for(let i=0;i<10;i++){
+ fields.actor.selectedIndex=i;fields.actor.change();
+ assert.equal(fields.history.innerHTML.match(/<tr>/g).length,projectRows[i]);
+ assert(!/NaN|undefined/.test(fields.history.innerHTML));
+}
+for(let i=0;i<3;i++)for(let j=0;j<4;j++){
+ fields.observer.selectedIndex=i;fields.moment.selectedIndex=j;fields.moment.change();
+ assert(!/undefined|NaN/.test(fields.sight.textContent+fields.power.textContent));
+ assert.equal(fields.response.textContent.includes('合金造舰预算条件成立'),j===2&&i!==1);
+}
+for(let n=0;n<8;n++){
+ fields.a1step.selectedIndex=n;fields.a1step.change();
+ assert(!/undefined|NaN/.test(fields.raidView.textContent+fields.crisisLine.textContent));
+ assert.equal(fields.raidView.textContent.includes('已解除'),n>=6);
+ assert.equal(fields.crisisView.textContent.includes('已解除'),n===7);
+ if(n===6){assert(fields.raidLine.textContent.includes('2200.7.14'));assert(fields.crisisLine.textContent.includes('2200.7.16'))}
+}
+for(let i=0;i<10;i++){
+ fields.orderPick.selectedIndex=i;fields.orderPick.change();
+ assert.equal(fields.orderOutcome.textContent.includes('正向'),i===2);
+ assert(!/NaN|undefined/.test(fields.orderInfo.textContent+fields.orderCost.textContent));
+}
+for(let i=0;i<6;i++)for(let j=0;j<11;j++){
+ fields.bn.selectedIndex=i; fields.bt.selectedIndex=j;fields.bt.change();
+ assert(!/NaN|undefined/.test(fields.priceInfo.textContent+fields.priceStock.textContent+fields.priceLine.textContent));
+ if(j<3)assert.equal(fields.priceInfo.textContent.includes('符合市场条件'),j===0||(j===2&&i!==1));
+ if(j===3)assert.equal(fields.priceAct.textContent.includes('先观察市场'),[2,4,5].includes(i));
+}
+console.log(JSON.stringify({orders:10,marketReadings:66,alertPairs:8,projectRows,patrol:12,memoryCases,briefs:3,scope:"DOM stub, not screenshot validation",variants,settings},null,2));

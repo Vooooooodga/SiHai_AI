@@ -1,0 +1,45 @@
+[01:03:11][game_application.cpp:264]: Game Version: Corona Borealis v4.6.2
+[01:04:09][gamestate.cpp:7017]: Generating Galaxy! Random seed for the launch option: random=460241292
+[01:04:09][galaxy_generator.cpp:4569]: Generating World! Specified Seed: 41265556
+[01:04:17][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/learning.txt line: 28. SHLAB R difficulty 4
+[01:04:17][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/learning.txt line: 29. SHLAB DLC Distant Stars
+[01:04:17][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/learning.txt line: 30. SHLAB DLC Apocalypse
+[01:04:17][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/learning.txt line: 60. SHLAB R A 不明帝国 B 不明帝国 C 不明帝国 D 不明帝国
+[01:04:23][effect_impl.cpp:22746]: [2200.3.10] Log effect, common/scripted_effects/sihai.txt:97 @ scripted effect sh_accept at file: events/learning.txt line: 138. SIHAI RESERVE
+[01:04:23][effect_impl.cpp:22746]: [2200.3.10] Log effect, common/scripted_effects/sihai.txt:104 @ scripted effect sh_accept at file: events/learning.txt line: 138. SIHAI SPARE
+[01:04:23][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/learning.txt line: 141. SHLAB R A withhold first update
+[01:04:23][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/learning.txt line: 145. SHLAB R C schedule B update
+[01:04:29][effect_impl.cpp:22746]: [2200.5.15] Log effect, common/scripted_effects/sihai_source.txt:19 @ scripted effect sh_echo at file: events/sihai.txt line: 300. SIHAI FOLLOW UP
+[01:04:31][effect_impl.cpp:22746]: [2200.6.10] Log effect, file: events/sihai.txt line: 135. SIHAI NO UPDATE
+[01:04:31][effect_impl.cpp:22746]: [2200.6.10] Log effect, file: events/sihai.txt line: 143. SIHAI UNRESOLVED 不明帝国
+[01:04:32][effect_impl.cpp:22746]: [2200.6.15] Log effect, file: events/learning.txt line: 166. SHLAB R A two missed B
+[01:04:32][effect_impl.cpp:22746]: [2200.6.15] Log effect, file: events/learning.txt line: 168. SHLAB R A duplicate ignored
+[01:04:34][effect_impl.cpp:22746]: [2200.7.6] Log effect, file: events/learning.txt line: 247. SHLAB R C prompt but unmet B
+[01:04:34][effect_impl.cpp:22746]: [2200.7.6] Log effect, file: events/learning.txt line: 253. SHLAB R D unknown B no hint
+[01:04:36][effect_impl.cpp:22746]: [2200.7.26] Log effect, file: events/learning.txt line: 283. SHLAB R D no prior comms B
+[01:04:37][effect_impl.cpp:22746]: [2200.8.15] Log effect, file: events/learning.txt line: 247. SHLAB R C prompt but unmet B
+[01:04:37][effect_impl.cpp:22746]: [2200.8.15] Log effect, common/scripted_effects/sihai.txt:105 @ scripted effect sh_accept at file: events/learning.txt line: 266. SIHAI TIGHT
+[01:04:37][effect_impl.cpp:22746]: [2200.8.15] Log effect, common/scripted_effects/sihai_memory.txt:96 @ scripted effect sh_introduce at file: events/learning.txt line: 267. SIHAI LEAD 不明帝国 -> 不明帝国 about 不明帝国
+[01:04:37][effect_impl.cpp:22746]: [2200.8.15] Log effect, file: events/learning.txt line: 268. SHLAB R C controlled tight and lead
+[01:04:38][effect_impl.cpp:22746]: [2200.8.23] Log effect, file: events/learning.txt line: 312. SHLAB R D C suggested B only
+[01:04:38][effect_impl.cpp:22746]: [2200.8.23] Log effect, file: events/learning.txt line: 313. SHLAB R D both valid
+[01:04:38][effect_impl.cpp:22746]: [2200.8.23] Log effect, file: events/learning.txt line: 315. SHLAB R D direct conflict wins
+[01:04:38][effect_impl.cpp:22746]: [2200.8.23] Log effect, file: events/learning.txt line: 318. SHLAB R D referrer conflict wins
+[01:04:38][effect_impl.cpp:22746]: [2200.8.23] Log effect, file: events/learning.txt line: 320. SHLAB R D revalidated
+[01:04:46][effect_impl.cpp:22746]: [2200.11.15] Log effect, file: events/sihai.txt line: 143. SIHAI UNRESOLVED 不明帝国
+[01:05:11][effect_impl.cpp:22746]: [2201.8.17] Log effect, file: events/learning.txt line: 345. SHLAB R D no inquiry
+[01:05:23][effect_impl.cpp:22746]: [2201.12.20] Log effect, file: events/learning.txt line: 149. SHLAB R offer gate closed 不明帝国
+[01:05:29][effect_impl.cpp:22746]: [2202.2.28] Log effect, common/scripted_effects/qa.txt:11 @ scripted effect shlab_status at file: events/learning.txt line: 179. SHLAB 不明帝国 minerals 480 income -104.49137 trade 179.61101 fleet 392.90625
+[01:05:29][effect_impl.cpp:22746]: [2202.2.28] Log effect, common/scripted_effects/qa.txt:15 @ scripted effect shlab_status at file: events/learning.txt line: 179. SHLAB can_change no
+[01:05:29][effect_impl.cpp:22746]: [2202.2.28] Log effect, common/scripted_effects/qa.txt:16 @ scripted effect shlab_status at file: events/learning.txt line: 179. SHLAB can_set yes
+[01:05:29][effect_impl.cpp:22746]: [2202.2.28] Log effect, common/scripted_effects/qa.txt:17 @ scripted effect shlab_status at file: events/learning.txt line: 179. SHLAB deficit
+[01:05:29][effect_impl.cpp:22746]: [2202.2.28] Log effect, common/scripted_effects/qa.txt:18 @ scripted effect shlab_status at file: events/learning.txt line: 179. SHLAB viable
+[01:05:29][effect_impl.cpp:22746]: [2202.2.28] Log effect, common/scripted_effects/qa.txt:20 @ scripted effect shlab_status at file: events/learning.txt line: 179. SHLAB active
+[01:05:32][effect_impl.cpp:22746]: [2202.3.30] Log effect, file: events/learning.txt line: 360. SHLAB R C two prompt B
+[01:05:40][effect_impl.cpp:22746]: [2202.4.13] Log effect, file:  line: 1. SHLIVE R D hint retained
+[01:05:41][effect_impl.cpp:22746]: [2202.4.13] Log effect, file:  line: 1. SHLIVE R D ready
+[01:05:51][effect_impl.cpp:22746]: [2202.4.13] Log effect, common/scripted_effects/sihai.txt:66 @ scripted effect sh_approach at file: events/sihai.txt line: 49. SIHAI LEAD CHOSEN
+[01:05:51][effect_impl.cpp:22746]: [2202.4.13] Log effect, common/scripted_effects/sihai.txt:73 @ scripted effect sh_approach at file: events/sihai.txt line: 49. SIHAI ASK 费尔瑟尔格尔星际同盟 -> 星海甘维乌斯联盟
+[01:05:55][effect_impl.cpp:22746]: [2202.4.13] Log effect, file:  line: 1. SHLIVE R D consumed
+[01:05:58][effect_impl.cpp:22746]: [2202.5.13] Log effect, file: events/sihai.txt line: 95. SIHAI DECLINED 不明帝国 -> 不明帝国
+[01:06:05][effect_impl.cpp:22746]: [2202.5.26] Log effect, file:  line: 1. SHLIVE R D throttled

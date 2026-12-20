@@ -1,0 +1,416 @@
+[02:39:39][game_application.cpp:264]: Game Version: Corona Borealis v4.6.2
+[02:40:23][gamestate.cpp:7017]: Generating Galaxy! Random seed for the launch option: random=1952432156
+[02:40:24][galaxy_generator.cpp:4569]: Generating World! Specified Seed: 911184274
+[02:40:40][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/combat.txt line: 13. SHLAB C5 difficulty 4
+[02:40:40][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/combat.txt line: 14. SHLAB DLC Distant Stars
+[02:40:40][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/combat.txt line: 15. SHLAB DLC Apocalypse
+[02:40:40][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/combat.txt line: 92. SHLAB C5 1 assigned gray_goo
+[02:40:41][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/combat.txt line: 99. SHLAB C5 1 linked
+[02:40:41][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/combat.txt line: 100. SHLAB C5 1 hostile
+[02:40:41][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/combat.txt line: 120. SHLAB C5 1 deployed
+[02:40:41][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/combat.txt line: 138. SHLAB C5 2 assigned gray_goo
+[02:40:41][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/combat.txt line: 145. SHLAB C5 2 linked
+[02:40:41][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/combat.txt line: 146. SHLAB C5 2 hostile
+[02:40:41][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/combat.txt line: 166. SHLAB C5 2 deployed
+[02:40:41][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/combat.txt line: 625. SHLAB C5 2 native attack
+[02:40:41][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/sihai_attack.txt line: 27. SIHAI DIRECT CRISIS
+[02:40:41][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/combat.txt line: 650. SHLAB C5 2 native defender
+[02:40:41][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/combat.txt line: 655. SHLAB C5 2 native attacker
+[02:40:41][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/combat.txt line: 625. SHLAB C5 1 native attack
+[02:40:41][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/combat.txt line: 650. SHLAB C5 1 native defender
+[02:40:41][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/combat.txt line: 655. SHLAB C5 1 native attacker
+[02:40:41][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/combat.txt line: 276. SHLAB C5 2 day 1
+[02:40:41][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/combat.txt line: 282. SHLAB C5 2 unlocked
+[02:40:41][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/combat.txt line: 286. SHLAB C5 2 alloy 210 cg 1500
+[02:40:41][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/combat.txt line: 289. SHLAB C5 2 persistent
+[02:40:41][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/combat.txt line: 291. SHLAB C5 2 local force
+[02:40:41][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/combat.txt line: 292. SHLAB C5 2 hostile now
+[02:40:41][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/combat.txt line: 295. SHLAB C5 2 known
+[02:40:41][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/combat.txt line: 296. SHLAB C5 2 inside visible
+[02:40:41][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/combat.txt line: 297. SHLAB C5 2 engaged
+[02:40:41][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/combat.txt line: 298. SHLAB C5 2 still controlled
+[02:40:41][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/combat.txt line: 299. SHLAB C5 2 recognized
+[02:40:41][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/combat.txt line: 306. SHLAB C5 2 crisis fire
+[02:40:41][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/combat.txt line: 618. SHLAB C5 2 native detected
+[02:40:41][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/combat.txt line: 619. SHLAB C5 2 visible at detection
+[02:40:41][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/sihai_response.txt line: 13. SIHAI WATCH VISIBLE
+[02:40:41][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/combat.txt line: 276. SHLAB C5 1 day 1
+[02:40:41][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/combat.txt line: 282. SHLAB C5 1 unlocked
+[02:40:41][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/combat.txt line: 286. SHLAB C5 1 alloy 210 cg 1500
+[02:40:41][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/combat.txt line: 289. SHLAB C5 1 persistent
+[02:40:41][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/combat.txt line: 291. SHLAB C5 1 local force
+[02:40:41][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/combat.txt line: 292. SHLAB C5 1 hostile now
+[02:40:41][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/combat.txt line: 295. SHLAB C5 1 known
+[02:40:41][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/combat.txt line: 296. SHLAB C5 1 inside visible
+[02:40:41][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/combat.txt line: 297. SHLAB C5 1 engaged
+[02:40:41][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/combat.txt line: 298. SHLAB C5 1 still controlled
+[02:40:41][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/combat.txt line: 299. SHLAB C5 1 recognized
+[02:40:41][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/combat.txt line: 306. SHLAB C5 1 crisis fire
+[02:40:41][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/combat.txt line: 618. SHLAB C5 1 native detected
+[02:40:41][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/combat.txt line: 619. SHLAB C5 1 visible at detection
+[02:40:41][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/combat.txt line: 631. SHLAB C5 2 native destruction
+[02:40:41][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/combat.txt line: 644. SHLAB C5 2 inside loss
+[02:40:41][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/sihai_external.txt line: 60. SIHAI CRISIS LOSS
+[02:40:41][effect_impl.cpp:22746]: [2200.1.11] Log effect, file: events/combat.txt line: 631. SHLAB C5 1 native destruction
+[02:40:41][effect_impl.cpp:22746]: [2200.1.11] Log effect, file: events/combat.txt line: 642. SHLAB C5 1 home lost
+[02:40:41][effect_impl.cpp:22746]: [2200.1.11] Log effect, file: events/combat.txt line: 643. SHLAB C5 1 military lost
+[02:40:41][effect_impl.cpp:22746]: [2200.1.11] Log effect, file: events/combat.txt line: 644. SHLAB C5 1 inside loss
+[02:40:41][effect_impl.cpp:22746]: [2200.1.11] Log effect, file: events/sihai_external.txt line: 60. SIHAI CRISIS LOSS
+[02:40:41][effect_impl.cpp:22746]: [2200.1.11] Log effect, file: events/sihai_response.txt line: 66. SIHAI FLEET REVIEW
+[02:40:41][effect_impl.cpp:22746]: [2200.1.12] Log effect, file: events/combat.txt line: 631. SHLAB C5 1 native destruction
+[02:40:41][effect_impl.cpp:22746]: [2200.1.12] Log effect, file: events/combat.txt line: 644. SHLAB C5 1 inside loss
+[02:40:41][effect_impl.cpp:22746]: [2200.1.13] Log effect, file: events/combat.txt line: 631. SHLAB C5 2 native destruction
+[02:40:41][effect_impl.cpp:22746]: [2200.1.13] Log effect, file: events/combat.txt line: 644. SHLAB C5 2 inside loss
+[02:40:41][effect_impl.cpp:22746]: [2200.1.13] Log effect, file: events/combat.txt line: 642. SHLAB C5 2 home lost
+[02:40:41][effect_impl.cpp:22746]: [2200.1.13] Log effect, file: events/combat.txt line: 643. SHLAB C5 2 military lost
+[02:40:41][effect_impl.cpp:22746]: [2200.1.13] Log effect, file: events/sihai_response.txt line: 66. SIHAI FLEET REVIEW
+[02:40:41][effect_impl.cpp:22746]: [2200.1.14] Log effect, file: events/combat.txt line: 631. SHLAB C5 2 native destruction
+[02:40:42][effect_impl.cpp:22746]: [2200.1.15] Log effect, file: events/combat.txt line: 631. SHLAB C5 1 native destruction
+[02:40:42][effect_impl.cpp:22746]: [2200.1.15] Log effect, file: events/combat.txt line: 644. SHLAB C5 1 inside loss
+[02:40:42][effect_impl.cpp:22746]: [2200.1.16] Log effect, file: events/combat.txt line: 631. SHLAB C5 1 native destruction
+[02:40:42][effect_impl.cpp:22746]: [2200.1.16] Log effect, file: events/combat.txt line: 644. SHLAB C5 1 inside loss
+[02:40:42][effect_impl.cpp:22746]: [2200.1.18] Log effect, file: events/combat.txt line: 314. SHLAB C5 2 day 9
+[02:40:42][effect_impl.cpp:22746]: [2200.1.18] Log effect, file: events/combat.txt line: 315. SHLAB C5 2 watch
+[02:40:42][effect_impl.cpp:22746]: [2200.1.18] Log effect, file: events/combat.txt line: 316. SHLAB C5 2 review
+[02:40:42][effect_impl.cpp:22746]: [2200.1.18] Log effect, file: events/combat.txt line: 320. SHLAB C5 2 unlocked
+[02:40:42][effect_impl.cpp:22746]: [2200.1.18] Log effect, file: events/combat.txt line: 324. SHLAB C5 2 alloy 210 cg 1500
+[02:40:42][effect_impl.cpp:22746]: [2200.1.18] Log effect, file: events/combat.txt line: 330. SHLAB C5 2 hostile now
+[02:40:42][effect_impl.cpp:22746]: [2200.1.18] Log effect, file: events/combat.txt line: 333. SHLAB C5 2 known
+[02:40:42][effect_impl.cpp:22746]: [2200.1.18] Log effect, file: events/combat.txt line: 337. SHLAB C5 2 recognized
+[02:40:42][effect_impl.cpp:22746]: [2200.1.18] Log effect, file: events/combat.txt line: 342. SHLAB C5 2 crisis loss
+[02:40:42][effect_impl.cpp:22746]: [2200.1.18] Log effect, file: events/combat.txt line: 344. SHLAB C5 2 crisis fire
+[02:40:42][effect_impl.cpp:22746]: [2200.1.18] Log effect, file: events/combat.txt line: 314. SHLAB C5 1 day 9
+[02:40:42][effect_impl.cpp:22746]: [2200.1.18] Log effect, file: events/combat.txt line: 315. SHLAB C5 1 watch
+[02:40:42][effect_impl.cpp:22746]: [2200.1.18] Log effect, file: events/combat.txt line: 316. SHLAB C5 1 review
+[02:40:42][effect_impl.cpp:22746]: [2200.1.18] Log effect, file: events/combat.txt line: 320. SHLAB C5 1 unlocked
+[02:40:42][effect_impl.cpp:22746]: [2200.1.18] Log effect, file: events/combat.txt line: 324. SHLAB C5 1 alloy 210 cg 1500
+[02:40:42][effect_impl.cpp:22746]: [2200.1.18] Log effect, file: events/combat.txt line: 330. SHLAB C5 1 hostile now
+[02:40:42][effect_impl.cpp:22746]: [2200.1.18] Log effect, file: events/combat.txt line: 333. SHLAB C5 1 known
+[02:40:42][effect_impl.cpp:22746]: [2200.1.18] Log effect, file: events/combat.txt line: 337. SHLAB C5 1 recognized
+[02:40:42][effect_impl.cpp:22746]: [2200.1.18] Log effect, file: events/combat.txt line: 342. SHLAB C5 1 crisis loss
+[02:40:42][effect_impl.cpp:22746]: [2200.1.18] Log effect, file: events/combat.txt line: 344. SHLAB C5 1 crisis fire
+[02:40:45][effect_impl.cpp:22746]: [2200.2.4] Log effect, file: events/sihai_response.txt line: 41. SIHAI WATCH LAPSED
+[02:40:45][effect_impl.cpp:22746]: [2200.2.7] Log effect, file: events/combat.txt line: 352. SHLAB C5 2 day 28
+[02:40:45][effect_impl.cpp:22746]: [2200.2.7] Log effect, file: events/combat.txt line: 354. SHLAB C5 2 review
+[02:40:45][effect_impl.cpp:22746]: [2200.2.7] Log effect, file: events/combat.txt line: 358. SHLAB C5 2 unlocked
+[02:40:45][effect_impl.cpp:22746]: [2200.2.7] Log effect, file: events/combat.txt line: 362. SHLAB C5 2 alloy 218.49817 cg 1567.89365
+[02:40:45][effect_impl.cpp:22746]: [2200.2.7] Log effect, file: events/combat.txt line: 364. SHLAB C5 2 margin
+[02:40:45][effect_impl.cpp:22746]: [2200.2.7] Log effect, file: events/combat.txt line: 368. SHLAB C5 2 hostile now
+[02:40:45][effect_impl.cpp:22746]: [2200.2.7] Log effect, file: events/combat.txt line: 371. SHLAB C5 2 known
+[02:40:45][effect_impl.cpp:22746]: [2200.2.7] Log effect, file: events/combat.txt line: 375. SHLAB C5 2 recognized
+[02:40:45][effect_impl.cpp:22746]: [2200.2.7] Log effect, file: events/combat.txt line: 378. SHLAB C5 2 metal ready
+[02:40:45][effect_impl.cpp:22746]: [2200.2.7] Log effect, file: events/combat.txt line: 380. SHLAB C5 2 crisis loss
+[02:40:45][effect_impl.cpp:22746]: [2200.2.7] Log effect, file: events/combat.txt line: 382. SHLAB C5 2 crisis fire
+[02:40:45][effect_impl.cpp:22746]: [2200.2.7] Log effect, file: events/combat.txt line: 352. SHLAB C5 1 day 28
+[02:40:45][effect_impl.cpp:22746]: [2200.2.7] Log effect, file: events/combat.txt line: 354. SHLAB C5 1 review
+[02:40:45][effect_impl.cpp:22746]: [2200.2.7] Log effect, file: events/combat.txt line: 358. SHLAB C5 1 unlocked
+[02:40:45][effect_impl.cpp:22746]: [2200.2.7] Log effect, file: events/combat.txt line: 362. SHLAB C5 1 alloy 221.05786 cg 1578.68781
+[02:40:45][effect_impl.cpp:22746]: [2200.2.7] Log effect, file: events/combat.txt line: 364. SHLAB C5 1 margin
+[02:40:45][effect_impl.cpp:22746]: [2200.2.7] Log effect, file: events/combat.txt line: 368. SHLAB C5 1 hostile now
+[02:40:45][effect_impl.cpp:22746]: [2200.2.7] Log effect, file: events/combat.txt line: 371. SHLAB C5 1 known
+[02:40:45][effect_impl.cpp:22746]: [2200.2.7] Log effect, file: events/combat.txt line: 375. SHLAB C5 1 recognized
+[02:40:45][effect_impl.cpp:22746]: [2200.2.7] Log effect, file: events/combat.txt line: 378. SHLAB C5 1 metal ready
+[02:40:45][effect_impl.cpp:22746]: [2200.2.7] Log effect, file: events/combat.txt line: 380. SHLAB C5 1 crisis loss
+[02:40:45][effect_impl.cpp:22746]: [2200.2.7] Log effect, file: events/combat.txt line: 382. SHLAB C5 1 crisis fire
+[02:40:48][effect_impl.cpp:22746]: [2200.2.23] Log effect, file: events/combat.txt line: 390. SHLAB C5 2 day 44
+[02:40:48][effect_impl.cpp:22746]: [2200.2.23] Log effect, file: events/combat.txt line: 392. SHLAB C5 2 review
+[02:40:48][effect_impl.cpp:22746]: [2200.2.23] Log effect, file: events/combat.txt line: 396. SHLAB C5 2 unlocked
+[02:40:48][effect_impl.cpp:22746]: [2200.2.23] Log effect, file: events/combat.txt line: 400. SHLAB C5 2 alloy 218.49817 cg 1567.89365
+[02:40:48][effect_impl.cpp:22746]: [2200.2.23] Log effect, file: events/combat.txt line: 402. SHLAB C5 2 margin
+[02:40:48][effect_impl.cpp:22746]: [2200.2.23] Log effect, file: events/combat.txt line: 406. SHLAB C5 2 hostile now
+[02:40:48][effect_impl.cpp:22746]: [2200.2.23] Log effect, file: events/combat.txt line: 409. SHLAB C5 2 known
+[02:40:48][effect_impl.cpp:22746]: [2200.2.23] Log effect, file: events/combat.txt line: 413. SHLAB C5 2 recognized
+[02:40:48][effect_impl.cpp:22746]: [2200.2.23] Log effect, file: events/combat.txt line: 416. SHLAB C5 2 metal ready
+[02:40:48][effect_impl.cpp:22746]: [2200.2.23] Log effect, file: events/combat.txt line: 418. SHLAB C5 2 crisis loss
+[02:40:48][effect_impl.cpp:22746]: [2200.2.23] Log effect, file: events/combat.txt line: 420. SHLAB C5 2 crisis fire
+[02:40:48][effect_impl.cpp:22746]: [2200.2.23] Log effect, file: events/combat.txt line: 390. SHLAB C5 1 day 44
+[02:40:48][effect_impl.cpp:22746]: [2200.2.23] Log effect, file: events/combat.txt line: 392. SHLAB C5 1 review
+[02:40:48][effect_impl.cpp:22746]: [2200.2.23] Log effect, file: events/combat.txt line: 396. SHLAB C5 1 unlocked
+[02:40:48][effect_impl.cpp:22746]: [2200.2.23] Log effect, file: events/combat.txt line: 400. SHLAB C5 1 alloy 221.05786 cg 1578.68781
+[02:40:48][effect_impl.cpp:22746]: [2200.2.23] Log effect, file: events/combat.txt line: 402. SHLAB C5 1 margin
+[02:40:48][effect_impl.cpp:22746]: [2200.2.23] Log effect, file: events/combat.txt line: 406. SHLAB C5 1 hostile now
+[02:40:48][effect_impl.cpp:22746]: [2200.2.23] Log effect, file: events/combat.txt line: 409. SHLAB C5 1 known
+[02:40:48][effect_impl.cpp:22746]: [2200.2.23] Log effect, file: events/combat.txt line: 413. SHLAB C5 1 recognized
+[02:40:48][effect_impl.cpp:22746]: [2200.2.23] Log effect, file: events/combat.txt line: 416. SHLAB C5 1 metal ready
+[02:40:48][effect_impl.cpp:22746]: [2200.2.23] Log effect, file: events/combat.txt line: 418. SHLAB C5 1 crisis loss
+[02:40:48][effect_impl.cpp:22746]: [2200.2.23] Log effect, file: events/combat.txt line: 420. SHLAB C5 1 crisis fire
+[02:40:48][effect_impl.cpp:22746]: [2200.2.24] Log effect, file: events/combat.txt line: 693. SHLAB C5 1 fixture new outpost
+[02:40:48][effect_impl.cpp:22746]: [2200.2.25] Log effect, file: events/combat.txt line: 618. SHLAB C5 1 native detected
+[02:40:48][effect_impl.cpp:22746]: [2200.2.25] Log effect, file: events/combat.txt line: 619. SHLAB C5 1 visible at detection
+[02:40:49][effect_impl.cpp:22746]: [2200.2.26] Log effect, file: events/combat.txt line: 693. SHLAB C5 2 fixture new outpost
+[02:40:49][effect_impl.cpp:22746]: [2200.2.26] Log effect, file: events/combat.txt line: 701. SHLAB C5 1 lossday 45
+[02:40:49][effect_impl.cpp:22746]: [2200.2.26] Log effect, file: events/combat.txt line: 704. SHLAB C5 1 legal
+[02:40:49][effect_impl.cpp:22746]: [2200.2.26] Log effect, file: events/combat.txt line: 707. SHLAB C5 1 net alloy 11.05786 cg 328.68781
+[02:40:49][effect_impl.cpp:22746]: [2200.2.26] Log effect, file: events/combat.txt line: 708. SHLAB C5 1 free
+[02:40:49][effect_impl.cpp:22746]: [2200.2.26] Log effect, file: events/combat.txt line: 711. SHLAB C5 1 solvent
+[02:40:49][effect_impl.cpp:22746]: [2200.2.26] Log effect, file: events/combat.txt line: 713. SHLAB C5 1 review
+[02:40:49][effect_impl.cpp:22746]: [2200.2.26] Log effect, file: events/combat.txt line: 717. SHLAB C5 1 unlocked
+[02:40:49][effect_impl.cpp:22746]: [2200.2.26] Log effect, file: events/combat.txt line: 721. SHLAB C5 1 alloy 210 cg 1500
+[02:40:49][effect_impl.cpp:22746]: [2200.2.26] Log effect, file: events/combat.txt line: 723. SHLAB C5 1 margin
+[02:40:49][effect_impl.cpp:22746]: [2200.2.26] Log effect, file: events/combat.txt line: 724. SHLAB C5 1 persistent
+[02:40:49][effect_impl.cpp:22746]: [2200.2.26] Log effect, file: events/combat.txt line: 725. SHLAB C5 1 test
+[02:40:49][effect_impl.cpp:22746]: [2200.2.26] Log effect, file: events/combat.txt line: 726. SHLAB C5 1 local force
+[02:40:49][effect_impl.cpp:22746]: [2200.2.26] Log effect, file: events/combat.txt line: 727. SHLAB C5 1 hostile now
+[02:40:49][effect_impl.cpp:22746]: [2200.2.26] Log effect, file: events/combat.txt line: 730. SHLAB C5 1 known
+[02:40:49][effect_impl.cpp:22746]: [2200.2.26] Log effect, file: events/combat.txt line: 731. SHLAB C5 1 inside visible
+[02:40:49][effect_impl.cpp:22746]: [2200.2.26] Log effect, file: events/combat.txt line: 734. SHLAB C5 1 recognized
+[02:40:49][effect_impl.cpp:22746]: [2200.2.26] Log effect, file: events/combat.txt line: 737. SHLAB C5 1 metal ready
+[02:40:49][effect_impl.cpp:22746]: [2200.2.26] Log effect, file: events/combat.txt line: 739. SHLAB C5 1 crisis loss
+[02:40:49][effect_impl.cpp:22746]: [2200.2.26] Log effect, file: events/combat.txt line: 741. SHLAB C5 1 crisis fire
+[02:40:49][effect_impl.cpp:22746]: [2200.2.26] Log effect, file: events/sihai_response.txt line: 80. SIHAI INDUSTRY CONSIDER
+[02:40:49][effect_impl.cpp:22746]: [2200.2.27] Log effect, file: events/combat.txt line: 618. SHLAB C5 2 native detected
+[02:40:49][effect_impl.cpp:22746]: [2200.2.27] Log effect, file: events/combat.txt line: 619. SHLAB C5 2 visible at detection
+[02:40:49][effect_impl.cpp:22746]: [2200.2.28] Log effect, file: events/combat.txt line: 701. SHLAB C5 2 lossday 45
+[02:40:49][effect_impl.cpp:22746]: [2200.2.28] Log effect, file: events/combat.txt line: 704. SHLAB C5 2 legal
+[02:40:49][effect_impl.cpp:22746]: [2200.2.28] Log effect, file: events/combat.txt line: 707. SHLAB C5 2 net alloy 8.49817 cg 317.89365
+[02:40:49][effect_impl.cpp:22746]: [2200.2.28] Log effect, file: events/combat.txt line: 708. SHLAB C5 2 free
+[02:40:49][effect_impl.cpp:22746]: [2200.2.28] Log effect, file: events/combat.txt line: 711. SHLAB C5 2 solvent
+[02:40:49][effect_impl.cpp:22746]: [2200.2.28] Log effect, file: events/combat.txt line: 713. SHLAB C5 2 review
+[02:40:49][effect_impl.cpp:22746]: [2200.2.28] Log effect, file: events/combat.txt line: 717. SHLAB C5 2 unlocked
+[02:40:49][effect_impl.cpp:22746]: [2200.2.28] Log effect, file: events/combat.txt line: 721. SHLAB C5 2 alloy 210 cg 1500
+[02:40:49][effect_impl.cpp:22746]: [2200.2.28] Log effect, file: events/combat.txt line: 723. SHLAB C5 2 margin
+[02:40:49][effect_impl.cpp:22746]: [2200.2.28] Log effect, file: events/combat.txt line: 724. SHLAB C5 2 persistent
+[02:40:49][effect_impl.cpp:22746]: [2200.2.28] Log effect, file: events/combat.txt line: 725. SHLAB C5 2 test
+[02:40:49][effect_impl.cpp:22746]: [2200.2.28] Log effect, file: events/combat.txt line: 726. SHLAB C5 2 local force
+[02:40:49][effect_impl.cpp:22746]: [2200.2.28] Log effect, file: events/combat.txt line: 727. SHLAB C5 2 hostile now
+[02:40:49][effect_impl.cpp:22746]: [2200.2.28] Log effect, file: events/combat.txt line: 730. SHLAB C5 2 known
+[02:40:49][effect_impl.cpp:22746]: [2200.2.28] Log effect, file: events/combat.txt line: 731. SHLAB C5 2 inside visible
+[02:40:49][effect_impl.cpp:22746]: [2200.2.28] Log effect, file: events/combat.txt line: 734. SHLAB C5 2 recognized
+[02:40:49][effect_impl.cpp:22746]: [2200.2.28] Log effect, file: events/combat.txt line: 737. SHLAB C5 2 metal ready
+[02:40:49][effect_impl.cpp:22746]: [2200.2.28] Log effect, file: events/combat.txt line: 739. SHLAB C5 2 crisis loss
+[02:40:49][effect_impl.cpp:22746]: [2200.2.28] Log effect, file: events/combat.txt line: 741. SHLAB C5 2 crisis fire
+[02:40:49][effect_impl.cpp:22746]: [2200.2.28] Log effect, file: events/sihai_response.txt line: 80. SIHAI INDUSTRY CONSIDER
+[02:40:49][effect_impl.cpp:22746]: [2200.2.29] Log effect, file: events/combat.txt line: 625. SHLAB C5 1 native attack
+[02:40:49][effect_impl.cpp:22746]: [2200.2.29] Log effect, file: events/combat.txt line: 625. SHLAB C5 2 native attack
+[02:40:49][effect_impl.cpp:22746]: [2200.2.30] Log effect, file: events/combat.txt line: 428. SHLAB C5 2 day 51
+[02:40:49][effect_impl.cpp:22746]: [2200.2.30] Log effect, file: events/combat.txt line: 431. SHLAB C5 2 consider
+[02:40:49][effect_impl.cpp:22746]: [2200.2.30] Log effect, file: events/combat.txt line: 434. SHLAB C5 2 unlocked
+[02:40:49][effect_impl.cpp:22746]: [2200.2.30] Log effect, file: events/combat.txt line: 438. SHLAB C5 2 alloy 210 cg 1500
+[02:40:49][effect_impl.cpp:22746]: [2200.2.30] Log effect, file: events/combat.txt line: 440. SHLAB C5 2 margin
+[02:40:49][effect_impl.cpp:22746]: [2200.2.30] Log effect, file: events/combat.txt line: 441. SHLAB C5 2 persistent
+[02:40:49][effect_impl.cpp:22746]: [2200.2.30] Log effect, file: events/combat.txt line: 442. SHLAB C5 2 test
+[02:40:49][effect_impl.cpp:22746]: [2200.2.30] Log effect, file: events/combat.txt line: 443. SHLAB C5 2 local force
+[02:40:49][effect_impl.cpp:22746]: [2200.2.30] Log effect, file: events/combat.txt line: 444. SHLAB C5 2 hostile now
+[02:40:49][effect_impl.cpp:22746]: [2200.2.30] Log effect, file: events/combat.txt line: 447. SHLAB C5 2 known
+[02:40:49][effect_impl.cpp:22746]: [2200.2.30] Log effect, file: events/combat.txt line: 448. SHLAB C5 2 inside visible
+[02:40:49][effect_impl.cpp:22746]: [2200.2.30] Log effect, file: events/combat.txt line: 451. SHLAB C5 2 recognized
+[02:40:49][effect_impl.cpp:22746]: [2200.2.30] Log effect, file: events/combat.txt line: 454. SHLAB C5 2 metal ready
+[02:40:49][effect_impl.cpp:22746]: [2200.2.30] Log effect, file: events/combat.txt line: 456. SHLAB C5 2 crisis loss
+[02:40:49][effect_impl.cpp:22746]: [2200.2.30] Log effect, file: events/combat.txt line: 458. SHLAB C5 2 crisis fire
+[02:40:49][effect_impl.cpp:22746]: [2200.2.30] Log effect, file: events/combat.txt line: 428. SHLAB C5 1 day 51
+[02:40:49][effect_impl.cpp:22746]: [2200.2.30] Log effect, file: events/combat.txt line: 431. SHLAB C5 1 consider
+[02:40:49][effect_impl.cpp:22746]: [2200.2.30] Log effect, file: events/combat.txt line: 434. SHLAB C5 1 unlocked
+[02:40:49][effect_impl.cpp:22746]: [2200.2.30] Log effect, file: events/combat.txt line: 438. SHLAB C5 1 alloy 210 cg 1500
+[02:40:49][effect_impl.cpp:22746]: [2200.2.30] Log effect, file: events/combat.txt line: 440. SHLAB C5 1 margin
+[02:40:49][effect_impl.cpp:22746]: [2200.2.30] Log effect, file: events/combat.txt line: 441. SHLAB C5 1 persistent
+[02:40:49][effect_impl.cpp:22746]: [2200.2.30] Log effect, file: events/combat.txt line: 442. SHLAB C5 1 test
+[02:40:49][effect_impl.cpp:22746]: [2200.2.30] Log effect, file: events/combat.txt line: 443. SHLAB C5 1 local force
+[02:40:49][effect_impl.cpp:22746]: [2200.2.30] Log effect, file: events/combat.txt line: 444. SHLAB C5 1 hostile now
+[02:40:49][effect_impl.cpp:22746]: [2200.2.30] Log effect, file: events/combat.txt line: 447. SHLAB C5 1 known
+[02:40:49][effect_impl.cpp:22746]: [2200.2.30] Log effect, file: events/combat.txt line: 448. SHLAB C5 1 inside visible
+[02:40:49][effect_impl.cpp:22746]: [2200.2.30] Log effect, file: events/combat.txt line: 451. SHLAB C5 1 recognized
+[02:40:49][effect_impl.cpp:22746]: [2200.2.30] Log effect, file: events/combat.txt line: 454. SHLAB C5 1 metal ready
+[02:40:49][effect_impl.cpp:22746]: [2200.2.30] Log effect, file: events/combat.txt line: 456. SHLAB C5 1 crisis loss
+[02:40:49][effect_impl.cpp:22746]: [2200.2.30] Log effect, file: events/combat.txt line: 458. SHLAB C5 1 crisis fire
+[02:40:51][effect_impl.cpp:22746]: [2200.3.8] Log effect, file: events/combat.txt line: 631. SHLAB C5 2 native destruction
+[02:40:51][effect_impl.cpp:22746]: [2200.3.8] Log effect, file: events/combat.txt line: 644. SHLAB C5 2 inside loss
+[02:40:51][effect_impl.cpp:22746]: [2200.3.8] Log effect, file: events/combat.txt line: 631. SHLAB C5 1 native destruction
+[02:40:51][effect_impl.cpp:22746]: [2200.3.8] Log effect, file: events/combat.txt line: 644. SHLAB C5 1 inside loss
+[02:40:51][effect_impl.cpp:22746]: [2200.3.9] Log effect, file: events/combat.txt line: 631. SHLAB C5 1 native destruction
+[02:40:51][effect_impl.cpp:22746]: [2200.3.9] Log effect, file: events/combat.txt line: 644. SHLAB C5 1 inside loss
+[02:40:51][effect_impl.cpp:22746]: [2200.3.9] Log effect, file: events/combat.txt line: 631. SHLAB C5 2 native destruction
+[02:40:51][effect_impl.cpp:22746]: [2200.3.9] Log effect, file: events/combat.txt line: 644. SHLAB C5 2 inside loss
+[02:40:53][effect_impl.cpp:22746]: [2200.3.21] Log effect, file: events/combat.txt line: 466. SHLAB C5 2 day 72
+[02:40:53][effect_impl.cpp:22746]: [2200.3.21] Log effect, file: events/combat.txt line: 469. SHLAB C5 2 consider
+[02:40:53][effect_impl.cpp:22746]: [2200.3.21] Log effect, file: events/combat.txt line: 472. SHLAB C5 2 unlocked
+[02:40:53][effect_impl.cpp:22746]: [2200.3.21] Log effect, file: events/combat.txt line: 476. SHLAB C5 2 alloy 218.43322 cg 1816.95165
+[02:40:53][effect_impl.cpp:22746]: [2200.3.21] Log effect, file: events/combat.txt line: 478. SHLAB C5 2 margin
+[02:40:53][effect_impl.cpp:22746]: [2200.3.21] Log effect, file: events/combat.txt line: 482. SHLAB C5 2 hostile now
+[02:40:53][effect_impl.cpp:22746]: [2200.3.21] Log effect, file: events/combat.txt line: 485. SHLAB C5 2 known
+[02:40:53][effect_impl.cpp:22746]: [2200.3.21] Log effect, file: events/combat.txt line: 489. SHLAB C5 2 recognized
+[02:40:53][effect_impl.cpp:22746]: [2200.3.21] Log effect, file: events/combat.txt line: 492. SHLAB C5 2 metal ready
+[02:40:53][effect_impl.cpp:22746]: [2200.3.21] Log effect, file: events/combat.txt line: 494. SHLAB C5 2 crisis loss
+[02:40:53][effect_impl.cpp:22746]: [2200.3.21] Log effect, file: events/combat.txt line: 496. SHLAB C5 2 crisis fire
+[02:40:53][effect_impl.cpp:22746]: [2200.3.21] Log effect, file: events/combat.txt line: 466. SHLAB C5 1 day 72
+[02:40:53][effect_impl.cpp:22746]: [2200.3.21] Log effect, file: events/combat.txt line: 469. SHLAB C5 1 consider
+[02:40:53][effect_impl.cpp:22746]: [2200.3.21] Log effect, file: events/combat.txt line: 472. SHLAB C5 1 unlocked
+[02:40:53][effect_impl.cpp:22746]: [2200.3.21] Log effect, file: events/combat.txt line: 476. SHLAB C5 1 alloy 220.68912 cg 1826.6226
+[02:40:53][effect_impl.cpp:22746]: [2200.3.21] Log effect, file: events/combat.txt line: 478. SHLAB C5 1 margin
+[02:40:53][effect_impl.cpp:22746]: [2200.3.21] Log effect, file: events/combat.txt line: 482. SHLAB C5 1 hostile now
+[02:40:53][effect_impl.cpp:22746]: [2200.3.21] Log effect, file: events/combat.txt line: 485. SHLAB C5 1 known
+[02:40:53][effect_impl.cpp:22746]: [2200.3.21] Log effect, file: events/combat.txt line: 489. SHLAB C5 1 recognized
+[02:40:53][effect_impl.cpp:22746]: [2200.3.21] Log effect, file: events/combat.txt line: 492. SHLAB C5 1 metal ready
+[02:40:53][effect_impl.cpp:22746]: [2200.3.21] Log effect, file: events/combat.txt line: 494. SHLAB C5 1 crisis loss
+[02:40:53][effect_impl.cpp:22746]: [2200.3.21] Log effect, file: events/combat.txt line: 496. SHLAB C5 1 crisis fire
+[02:40:58][effect_impl.cpp:22746]: [2200.4.21] Log effect, file: events/combat.txt line: 504. SHLAB C5 2 day 102
+[02:40:58][effect_impl.cpp:22746]: [2200.4.21] Log effect, file: events/combat.txt line: 507. SHLAB C5 2 consider
+[02:40:58][effect_impl.cpp:22746]: [2200.4.21] Log effect, file: events/combat.txt line: 510. SHLAB C5 2 unlocked
+[02:40:58][effect_impl.cpp:22746]: [2200.4.21] Log effect, file: events/combat.txt line: 514. SHLAB C5 2 alloy 226.68656 cg 2124.86632
+[02:40:58][effect_impl.cpp:22746]: [2200.4.21] Log effect, file: events/combat.txt line: 516. SHLAB C5 2 margin
+[02:40:58][effect_impl.cpp:22746]: [2200.4.21] Log effect, file: events/combat.txt line: 520. SHLAB C5 2 hostile now
+[02:40:58][effect_impl.cpp:22746]: [2200.4.21] Log effect, file: events/combat.txt line: 523. SHLAB C5 2 known
+[02:40:58][effect_impl.cpp:22746]: [2200.4.21] Log effect, file: events/combat.txt line: 527. SHLAB C5 2 recognized
+[02:40:58][effect_impl.cpp:22746]: [2200.4.21] Log effect, file: events/combat.txt line: 530. SHLAB C5 2 metal ready
+[02:40:58][effect_impl.cpp:22746]: [2200.4.21] Log effect, file: events/combat.txt line: 532. SHLAB C5 2 crisis loss
+[02:40:58][effect_impl.cpp:22746]: [2200.4.21] Log effect, file: events/combat.txt line: 534. SHLAB C5 2 crisis fire
+[02:40:58][effect_impl.cpp:22746]: [2200.4.21] Log effect, file: events/combat.txt line: 504. SHLAB C5 1 day 102
+[02:40:58][effect_impl.cpp:22746]: [2200.4.21] Log effect, file: events/combat.txt line: 507. SHLAB C5 1 consider
+[02:40:58][effect_impl.cpp:22746]: [2200.4.21] Log effect, file: events/combat.txt line: 510. SHLAB C5 1 unlocked
+[02:40:58][effect_impl.cpp:22746]: [2200.4.21] Log effect, file: events/combat.txt line: 514. SHLAB C5 1 alloy 230.87048 cg 2130.74075
+[02:40:58][effect_impl.cpp:22746]: [2200.4.21] Log effect, file: events/combat.txt line: 516. SHLAB C5 1 margin
+[02:40:58][effect_impl.cpp:22746]: [2200.4.21] Log effect, file: events/combat.txt line: 520. SHLAB C5 1 hostile now
+[02:40:58][effect_impl.cpp:22746]: [2200.4.21] Log effect, file: events/combat.txt line: 523. SHLAB C5 1 known
+[02:40:58][effect_impl.cpp:22746]: [2200.4.21] Log effect, file: events/combat.txt line: 527. SHLAB C5 1 recognized
+[02:40:58][effect_impl.cpp:22746]: [2200.4.21] Log effect, file: events/combat.txt line: 530. SHLAB C5 1 metal ready
+[02:40:58][effect_impl.cpp:22746]: [2200.4.21] Log effect, file: events/combat.txt line: 532. SHLAB C5 1 crisis loss
+[02:40:58][effect_impl.cpp:22746]: [2200.4.21] Log effect, file: events/combat.txt line: 534. SHLAB C5 1 crisis fire
+[02:40:58][effect_impl.cpp:22746]: [2200.4.24] Log effect, file: events/combat.txt line: 693. SHLAB C5 1 fixture new outpost
+[02:40:58][effect_impl.cpp:22746]: [2200.4.25] Log effect, file: events/combat.txt line: 618. SHLAB C5 1 native detected
+[02:40:58][effect_impl.cpp:22746]: [2200.4.25] Log effect, file: events/combat.txt line: 619. SHLAB C5 1 visible at detection
+[02:40:58][effect_impl.cpp:22746]: [2200.4.25] Log effect, file: events/sihai_response.txt line: 13. SIHAI WATCH VISIBLE
+[02:40:59][effect_impl.cpp:22746]: [2200.4.26] Log effect, file: events/combat.txt line: 749. SHLAB C5 1 lossday 105
+[02:40:59][effect_impl.cpp:22746]: [2200.4.26] Log effect, file: events/combat.txt line: 752. SHLAB C5 1 legal
+[02:40:59][effect_impl.cpp:22746]: [2200.4.26] Log effect, file: events/combat.txt line: 755. SHLAB C5 1 net alloy 10.18136 cg 304.11815
+[02:40:59][effect_impl.cpp:22746]: [2200.4.26] Log effect, file: events/combat.txt line: 756. SHLAB C5 1 free
+[02:40:59][effect_impl.cpp:22746]: [2200.4.26] Log effect, file: events/combat.txt line: 759. SHLAB C5 1 solvent
+[02:40:59][effect_impl.cpp:22746]: [2200.4.26] Log effect, file: events/combat.txt line: 760. SHLAB C5 1 watch
+[02:40:59][effect_impl.cpp:22746]: [2200.4.26] Log effect, file: events/combat.txt line: 762. SHLAB C5 1 consider
+[02:40:59][effect_impl.cpp:22746]: [2200.4.26] Log effect, file: events/combat.txt line: 765. SHLAB C5 1 unlocked
+[02:40:59][effect_impl.cpp:22746]: [2200.4.26] Log effect, file: events/combat.txt line: 769. SHLAB C5 1 alloy 210 cg 1500
+[02:40:59][effect_impl.cpp:22746]: [2200.4.26] Log effect, file: events/combat.txt line: 771. SHLAB C5 1 margin
+[02:40:59][effect_impl.cpp:22746]: [2200.4.26] Log effect, file: events/combat.txt line: 772. SHLAB C5 1 persistent
+[02:40:59][effect_impl.cpp:22746]: [2200.4.26] Log effect, file: events/combat.txt line: 773. SHLAB C5 1 test
+[02:40:59][effect_impl.cpp:22746]: [2200.4.26] Log effect, file: events/combat.txt line: 774. SHLAB C5 1 local force
+[02:40:59][effect_impl.cpp:22746]: [2200.4.26] Log effect, file: events/combat.txt line: 775. SHLAB C5 1 hostile now
+[02:40:59][effect_impl.cpp:22746]: [2200.4.26] Log effect, file: events/combat.txt line: 778. SHLAB C5 1 known
+[02:40:59][effect_impl.cpp:22746]: [2200.4.26] Log effect, file: events/combat.txt line: 779. SHLAB C5 1 inside visible
+[02:40:59][effect_impl.cpp:22746]: [2200.4.26] Log effect, file: events/combat.txt line: 782. SHLAB C5 1 recognized
+[02:40:59][effect_impl.cpp:22746]: [2200.4.26] Log effect, file: events/combat.txt line: 785. SHLAB C5 1 metal ready
+[02:40:59][effect_impl.cpp:22746]: [2200.4.26] Log effect, file: events/combat.txt line: 787. SHLAB C5 1 crisis loss
+[02:40:59][effect_impl.cpp:22746]: [2200.4.26] Log effect, file: events/combat.txt line: 789. SHLAB C5 1 crisis fire
+[02:40:59][effect_impl.cpp:22746]: [2200.4.26] Log effect, file: events/sihai_response.txt line: 101. SIHAI INDUSTRY SHIFT
+[02:40:59][effect_impl.cpp:22746]: [2200.4.28] Log effect, file: events/sihai_response.txt line: 104. SIHAI INDUSTRY RELEASE
+[02:40:59][effect_impl.cpp:22746]: [2200.4.28] Log effect, file: events/combat.txt line: 749. SHLAB C5 2 lossday 105
+[02:40:59][effect_impl.cpp:22746]: [2200.4.28] Log effect, file: events/combat.txt line: 752. SHLAB C5 2 legal
+[02:40:59][effect_impl.cpp:22746]: [2200.4.28] Log effect, file: events/combat.txt line: 755. SHLAB C5 2 net alloy 8.25334 cg 307.91467
+[02:40:59][effect_impl.cpp:22746]: [2200.4.28] Log effect, file: events/combat.txt line: 756. SHLAB C5 2 free
+[02:40:59][effect_impl.cpp:22746]: [2200.4.28] Log effect, file: events/combat.txt line: 759. SHLAB C5 2 solvent
+[02:40:59][effect_impl.cpp:22746]: [2200.4.28] Log effect, file: events/combat.txt line: 765. SHLAB C5 2 unlocked
+[02:40:59][effect_impl.cpp:22746]: [2200.4.28] Log effect, file: events/combat.txt line: 769. SHLAB C5 2 alloy 226.68656 cg 2124.86632
+[02:40:59][effect_impl.cpp:22746]: [2200.4.28] Log effect, file: events/combat.txt line: 771. SHLAB C5 2 margin
+[02:40:59][effect_impl.cpp:22746]: [2200.4.28] Log effect, file: events/combat.txt line: 775. SHLAB C5 2 hostile now
+[02:40:59][effect_impl.cpp:22746]: [2200.4.28] Log effect, file: events/combat.txt line: 778. SHLAB C5 2 known
+[02:40:59][effect_impl.cpp:22746]: [2200.4.28] Log effect, file: events/combat.txt line: 782. SHLAB C5 2 recognized
+[02:40:59][effect_impl.cpp:22746]: [2200.4.28] Log effect, file: events/combat.txt line: 785. SHLAB C5 2 metal ready
+[02:40:59][effect_impl.cpp:22746]: [2200.4.28] Log effect, file: events/combat.txt line: 787. SHLAB C5 2 crisis loss
+[02:40:59][effect_impl.cpp:22746]: [2200.4.28] Log effect, file: events/combat.txt line: 789. SHLAB C5 2 crisis fire
+[02:40:59][effect_impl.cpp:22746]: [2200.4.28] Log effect, file: events/combat.txt line: 797. SHLAB C5 1 lossday 107
+[02:40:59][effect_impl.cpp:22746]: [2200.4.28] Log effect, file: events/combat.txt line: 800. SHLAB C5 1 legal
+[02:40:59][effect_impl.cpp:22746]: [2200.4.28] Log effect, file: events/combat.txt line: 803. SHLAB C5 1 net alloy 10.18136 cg 304.11815
+[02:40:59][effect_impl.cpp:22746]: [2200.4.28] Log effect, file: events/combat.txt line: 805. SHLAB C5 1 committed
+[02:40:59][effect_impl.cpp:22746]: [2200.4.28] Log effect, file: events/combat.txt line: 806. SHLAB C5 1 locked
+[02:40:59][effect_impl.cpp:22746]: [2200.4.28] Log effect, file: events/combat.txt line: 807. SHLAB C5 1 solvent
+[02:40:59][effect_impl.cpp:22746]: [2200.4.28] Log effect, file: events/combat.txt line: 808. SHLAB C5 1 watch
+[02:40:59][effect_impl.cpp:22746]: [2200.4.28] Log effect, file: events/combat.txt line: 811. SHLAB C5 1 shift
+[02:40:59][effect_impl.cpp:22746]: [2200.4.28] Log effect, file: events/combat.txt line: 812. SHLAB C5 1 military
+[02:40:59][effect_impl.cpp:22746]: [2200.4.28] Log effect, file: events/combat.txt line: 817. SHLAB C5 1 alloy 210 cg 1500
+[02:40:59][effect_impl.cpp:22746]: [2200.4.28] Log effect, file: events/combat.txt line: 820. SHLAB C5 1 persistent
+[02:40:59][effect_impl.cpp:22746]: [2200.4.28] Log effect, file: events/combat.txt line: 822. SHLAB C5 1 local force
+[02:40:59][effect_impl.cpp:22746]: [2200.4.28] Log effect, file: events/combat.txt line: 823. SHLAB C5 1 hostile now
+[02:40:59][effect_impl.cpp:22746]: [2200.4.28] Log effect, file: events/combat.txt line: 826. SHLAB C5 1 known
+[02:40:59][effect_impl.cpp:22746]: [2200.4.28] Log effect, file: events/combat.txt line: 827. SHLAB C5 1 inside visible
+[02:40:59][effect_impl.cpp:22746]: [2200.4.28] Log effect, file: events/combat.txt line: 830. SHLAB C5 1 recognized
+[02:40:59][effect_impl.cpp:22746]: [2200.4.28] Log effect, file: events/combat.txt line: 833. SHLAB C5 1 metal ready
+[02:40:59][effect_impl.cpp:22746]: [2200.4.28] Log effect, file: events/combat.txt line: 835. SHLAB C5 1 crisis loss
+[02:40:59][effect_impl.cpp:22746]: [2200.4.28] Log effect, file: events/combat.txt line: 837. SHLAB C5 1 crisis fire
+[02:40:59][effect_impl.cpp:22746]: [2200.4.30] Log effect, file: events/combat.txt line: 797. SHLAB C5 2 lossday 107
+[02:40:59][effect_impl.cpp:22746]: [2200.4.30] Log effect, file: events/combat.txt line: 800. SHLAB C5 2 legal
+[02:40:59][effect_impl.cpp:22746]: [2200.4.30] Log effect, file: events/combat.txt line: 803. SHLAB C5 2 net alloy 8.25334 cg 307.91467
+[02:40:59][effect_impl.cpp:22746]: [2200.4.30] Log effect, file: events/combat.txt line: 804. SHLAB C5 2 free
+[02:40:59][effect_impl.cpp:22746]: [2200.4.30] Log effect, file: events/combat.txt line: 807. SHLAB C5 2 solvent
+[02:40:59][effect_impl.cpp:22746]: [2200.4.30] Log effect, file: events/combat.txt line: 813. SHLAB C5 2 unlocked
+[02:40:59][effect_impl.cpp:22746]: [2200.4.30] Log effect, file: events/combat.txt line: 817. SHLAB C5 2 alloy 226.68656 cg 2124.86632
+[02:40:59][effect_impl.cpp:22746]: [2200.4.30] Log effect, file: events/combat.txt line: 819. SHLAB C5 2 margin
+[02:40:59][effect_impl.cpp:22746]: [2200.4.30] Log effect, file: events/combat.txt line: 823. SHLAB C5 2 hostile now
+[02:40:59][effect_impl.cpp:22746]: [2200.4.30] Log effect, file: events/combat.txt line: 826. SHLAB C5 2 known
+[02:40:59][effect_impl.cpp:22746]: [2200.4.30] Log effect, file: events/combat.txt line: 830. SHLAB C5 2 recognized
+[02:40:59][effect_impl.cpp:22746]: [2200.4.30] Log effect, file: events/combat.txt line: 833. SHLAB C5 2 metal ready
+[02:40:59][effect_impl.cpp:22746]: [2200.4.30] Log effect, file: events/combat.txt line: 835. SHLAB C5 2 crisis loss
+[02:40:59][effect_impl.cpp:22746]: [2200.4.30] Log effect, file: events/combat.txt line: 837. SHLAB C5 2 crisis fire
+[02:41:00][effect_impl.cpp:22746]: [2200.5.2] Log effect, file: events/combat.txt line: 625. SHLAB C5 1 native attack
+[02:41:00][effect_impl.cpp:22746]: [2200.5.5] Log effect, file: events/combat.txt line: 542. SHLAB C5 2 day 116
+[02:41:00][effect_impl.cpp:22746]: [2200.5.5] Log effect, file: events/combat.txt line: 548. SHLAB C5 2 unlocked
+[02:41:00][effect_impl.cpp:22746]: [2200.5.5] Log effect, file: events/combat.txt line: 552. SHLAB C5 2 alloy 234.76863 cg 2432.27238
+[02:41:00][effect_impl.cpp:22746]: [2200.5.5] Log effect, file: events/combat.txt line: 554. SHLAB C5 2 margin
+[02:41:00][effect_impl.cpp:22746]: [2200.5.5] Log effect, file: events/combat.txt line: 558. SHLAB C5 2 hostile now
+[02:41:00][effect_impl.cpp:22746]: [2200.5.5] Log effect, file: events/combat.txt line: 561. SHLAB C5 2 known
+[02:41:00][effect_impl.cpp:22746]: [2200.5.5] Log effect, file: events/combat.txt line: 565. SHLAB C5 2 recognized
+[02:41:00][effect_impl.cpp:22746]: [2200.5.5] Log effect, file: events/combat.txt line: 568. SHLAB C5 2 metal ready
+[02:41:00][effect_impl.cpp:22746]: [2200.5.5] Log effect, file: events/combat.txt line: 570. SHLAB C5 2 crisis loss
+[02:41:00][effect_impl.cpp:22746]: [2200.5.5] Log effect, file: events/combat.txt line: 572. SHLAB C5 2 crisis fire
+[02:41:00][effect_impl.cpp:22746]: [2200.5.5] Log effect, file: events/combat.txt line: 542. SHLAB C5 1 day 116
+[02:41:00][effect_impl.cpp:22746]: [2200.5.5] Log effect, file: events/combat.txt line: 543. SHLAB C5 1 watch
+[02:41:00][effect_impl.cpp:22746]: [2200.5.5] Log effect, file: events/combat.txt line: 546. SHLAB C5 1 shift
+[02:41:00][effect_impl.cpp:22746]: [2200.5.5] Log effect, file: events/combat.txt line: 547. SHLAB C5 1 military
+[02:41:00][effect_impl.cpp:22746]: [2200.5.5] Log effect, file: events/combat.txt line: 552. SHLAB C5 1 alloy 221.3317 cg 1800.31209
+[02:41:00][effect_impl.cpp:22746]: [2200.5.5] Log effect, file: events/combat.txt line: 555. SHLAB C5 1 persistent
+[02:41:00][effect_impl.cpp:22746]: [2200.5.5] Log effect, file: events/combat.txt line: 557. SHLAB C5 1 local force
+[02:41:00][effect_impl.cpp:22746]: [2200.5.5] Log effect, file: events/combat.txt line: 558. SHLAB C5 1 hostile now
+[02:41:00][effect_impl.cpp:22746]: [2200.5.5] Log effect, file: events/combat.txt line: 561. SHLAB C5 1 known
+[02:41:00][effect_impl.cpp:22746]: [2200.5.5] Log effect, file: events/combat.txt line: 562. SHLAB C5 1 inside visible
+[02:41:00][effect_impl.cpp:22746]: [2200.5.5] Log effect, file: events/combat.txt line: 565. SHLAB C5 1 recognized
+[02:41:00][effect_impl.cpp:22746]: [2200.5.5] Log effect, file: events/combat.txt line: 568. SHLAB C5 1 metal ready
+[02:41:00][effect_impl.cpp:22746]: [2200.5.5] Log effect, file: events/combat.txt line: 570. SHLAB C5 1 crisis loss
+[02:41:00][effect_impl.cpp:22746]: [2200.5.5] Log effect, file: events/combat.txt line: 572. SHLAB C5 1 crisis fire
+[02:41:01][effect_impl.cpp:22746]: [2200.5.11] Log effect, file: events/combat.txt line: 631. SHLAB C5 1 native destruction
+[02:41:01][effect_impl.cpp:22746]: [2200.5.11] Log effect, file: events/combat.txt line: 644. SHLAB C5 1 inside loss
+[02:41:01][effect_impl.cpp:22746]: [2200.5.12] Log effect, file: events/combat.txt line: 631. SHLAB C5 1 native destruction
+[02:41:01][effect_impl.cpp:22746]: [2200.5.12] Log effect, file: events/combat.txt line: 644. SHLAB C5 1 inside loss
+[02:41:03][effect_impl.cpp:22746]: [2200.5.19] Log effect, file: events/sihai_response.txt line: 41. SIHAI WATCH LAPSED
+[02:41:06][effect_impl.cpp:22746]: [2200.6.7] Log effect, file: events/combat.txt line: 846. SHLAB C5 1 lossday 146
+[02:41:06][effect_impl.cpp:22746]: [2200.6.7] Log effect, file: events/combat.txt line: 849. SHLAB C5 1 legal
+[02:41:06][effect_impl.cpp:22746]: [2200.6.7] Log effect, file: events/combat.txt line: 852. SHLAB C5 1 net alloy 10.78273 cg 301.20439
+[02:41:06][effect_impl.cpp:22746]: [2200.6.7] Log effect, file: events/combat.txt line: 854. SHLAB C5 1 committed
+[02:41:06][effect_impl.cpp:22746]: [2200.6.7] Log effect, file: events/combat.txt line: 855. SHLAB C5 1 locked
+[02:41:06][effect_impl.cpp:22746]: [2200.6.7] Log effect, file: events/combat.txt line: 856. SHLAB C5 1 solvent
+[02:41:06][effect_impl.cpp:22746]: [2200.6.7] Log effect, file: events/combat.txt line: 860. SHLAB C5 1 shift
+[02:41:06][effect_impl.cpp:22746]: [2200.6.7] Log effect, file: events/combat.txt line: 861. SHLAB C5 1 military
+[02:41:06][effect_impl.cpp:22746]: [2200.6.7] Log effect, file: events/combat.txt line: 866. SHLAB C5 1 alloy 232.11443 cg 2101.51648
+[02:41:06][effect_impl.cpp:22746]: [2200.6.7] Log effect, file: events/combat.txt line: 872. SHLAB C5 1 hostile now
+[02:41:06][effect_impl.cpp:22746]: [2200.6.7] Log effect, file: events/combat.txt line: 875. SHLAB C5 1 known
+[02:41:06][effect_impl.cpp:22746]: [2200.6.7] Log effect, file: events/combat.txt line: 879. SHLAB C5 1 recognized
+[02:41:06][effect_impl.cpp:22746]: [2200.6.7] Log effect, file: events/combat.txt line: 882. SHLAB C5 1 metal ready
+[02:41:06][effect_impl.cpp:22746]: [2200.6.7] Log effect, file: events/combat.txt line: 884. SHLAB C5 1 crisis loss
+[02:41:06][effect_impl.cpp:22746]: [2200.6.9] Log effect, file: events/combat.txt line: 846. SHLAB C5 2 lossday 146
+[02:41:06][effect_impl.cpp:22746]: [2200.6.9] Log effect, file: events/combat.txt line: 849. SHLAB C5 2 legal
+[02:41:06][effect_impl.cpp:22746]: [2200.6.9] Log effect, file: events/combat.txt line: 852. SHLAB C5 2 net alloy 7.93505 cg 307.71583
+[02:41:06][effect_impl.cpp:22746]: [2200.6.9] Log effect, file: events/combat.txt line: 853. SHLAB C5 2 free
+[02:41:06][effect_impl.cpp:22746]: [2200.6.9] Log effect, file: events/combat.txt line: 856. SHLAB C5 2 solvent
+[02:41:06][effect_impl.cpp:22746]: [2200.6.9] Log effect, file: events/combat.txt line: 862. SHLAB C5 2 unlocked
+[02:41:06][effect_impl.cpp:22746]: [2200.6.9] Log effect, file: events/combat.txt line: 866. SHLAB C5 2 alloy 242.70368 cg 2739.98821
+[02:41:06][effect_impl.cpp:22746]: [2200.6.9] Log effect, file: events/combat.txt line: 868. SHLAB C5 2 margin
+[02:41:06][effect_impl.cpp:22746]: [2200.6.9] Log effect, file: events/combat.txt line: 872. SHLAB C5 2 hostile now
+[02:41:06][effect_impl.cpp:22746]: [2200.6.9] Log effect, file: events/combat.txt line: 875. SHLAB C5 2 known
+[02:41:06][effect_impl.cpp:22746]: [2200.6.9] Log effect, file: events/combat.txt line: 879. SHLAB C5 2 recognized
+[02:41:06][effect_impl.cpp:22746]: [2200.6.9] Log effect, file: events/combat.txt line: 882. SHLAB C5 2 metal ready
+[02:41:06][effect_impl.cpp:22746]: [2200.6.9] Log effect, file: events/combat.txt line: 884. SHLAB C5 2 crisis loss
+[02:41:07][effect_impl.cpp:22746]: [2200.6.14] Log effect, file: events/combat.txt line: 580. SHLAB C5 2 day 155
+[02:41:07][effect_impl.cpp:22746]: [2200.6.14] Log effect, file: events/combat.txt line: 586. SHLAB C5 2 unlocked
+[02:41:07][effect_impl.cpp:22746]: [2200.6.14] Log effect, file: events/combat.txt line: 590. SHLAB C5 2 alloy 242.70368 cg 2739.98821
+[02:41:07][effect_impl.cpp:22746]: [2200.6.14] Log effect, file: events/combat.txt line: 592. SHLAB C5 2 margin
+[02:41:07][effect_impl.cpp:22746]: [2200.6.14] Log effect, file: events/combat.txt line: 596. SHLAB C5 2 hostile now
+[02:41:07][effect_impl.cpp:22746]: [2200.6.14] Log effect, file: events/combat.txt line: 599. SHLAB C5 2 known
+[02:41:07][effect_impl.cpp:22746]: [2200.6.14] Log effect, file: events/combat.txt line: 603. SHLAB C5 2 recognized
+[02:41:07][effect_impl.cpp:22746]: [2200.6.14] Log effect, file: events/combat.txt line: 606. SHLAB C5 2 metal ready
+[02:41:07][effect_impl.cpp:22746]: [2200.6.14] Log effect, file: events/combat.txt line: 608. SHLAB C5 2 crisis loss
+[02:41:07][effect_impl.cpp:22746]: [2200.6.14] Log effect, file: events/combat.txt line: 580. SHLAB C5 1 day 155
+[02:41:07][effect_impl.cpp:22746]: [2200.6.14] Log effect, file: events/combat.txt line: 584. SHLAB C5 1 shift
+[02:41:07][effect_impl.cpp:22746]: [2200.6.14] Log effect, file: events/combat.txt line: 585. SHLAB C5 1 military
+[02:41:07][effect_impl.cpp:22746]: [2200.6.14] Log effect, file: events/combat.txt line: 590. SHLAB C5 1 alloy 232.11443 cg 2101.51648
+[02:41:07][effect_impl.cpp:22746]: [2200.6.14] Log effect, file: events/combat.txt line: 596. SHLAB C5 1 hostile now
+[02:41:07][effect_impl.cpp:22746]: [2200.6.14] Log effect, file: events/combat.txt line: 599. SHLAB C5 1 known
+[02:41:07][effect_impl.cpp:22746]: [2200.6.14] Log effect, file: events/combat.txt line: 603. SHLAB C5 1 recognized
+[02:41:07][effect_impl.cpp:22746]: [2200.6.14] Log effect, file: events/combat.txt line: 606. SHLAB C5 1 metal ready
+[02:41:07][effect_impl.cpp:22746]: [2200.6.14] Log effect, file: events/combat.txt line: 608. SHLAB C5 1 crisis loss
+[02:41:14][effect_impl.cpp:22746]: [2200.7.13] Log effect, file:  line: 1. SHLIVE C5 player_out ai_in specials_out
+[02:41:15][effect_impl.cpp:22746]: [2200.7.13] Log effect, file:  line: 1. SHLIVE C5 active

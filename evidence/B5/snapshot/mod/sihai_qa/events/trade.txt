@@ -1,0 +1,161 @@
+namespace = shlab
+# Controlled test only. No orders or forced replies. Re-check fees after two days.
+country_event = {
+ id = shlab.1 hide_window = yes is_triggered_only = yes
+ trigger = { is_country_type = default is_ai = no is_multiplayer = no }
+ immediate = { country_event = { id = shlab.2 days = 4 } }
+}
+country_event = {
+ id = shlab.2 hide_window = yes is_triggered_only = yes
+ immediate = {
+  if = { limit = { is_difficulty = 4 } log = "SHLAB B5 difficulty 4" }
+  if = { limit = { host_has_dlc = "BioGenesis" } log = "SHLAB DLC BioGenesis" }
+  set_variable = { which = qa_n value = 0 }
+  random_country = {
+   limit = { sh_speaker = yes }
+   set_country_flag = qa_supplier
+   add_modifier = { modifier = qa_offer days = 260 }
+   save_event_target_as = qa_shop
+  }
+  if = {
+   limit = { exists = event_target:qa_shop }
+   every_country = {
+    limit = { sh_speaker = yes NOT = { has_country_flag = qa_supplier } }
+    root = { change_variable = { which = qa_n value = 1 } }
+    set_variable = { which = qa_id value = root.qa_n }
+    set_country_flag = qa_customer
+    add_modifier = { modifier = qa_demand days = 185 }
+    set_timed_country_flag = { flag = sh_probe days = 115 }
+    establish_communications_no_message = event_target:qa_shop
+    country_event = { id = shlab.210 days = 65 scopes = { from = event_target:qa_shop } }
+   }
+  }
+ }
+}
+country_event = {
+ id = shlab.3 hide_window = yes is_triggered_only = yes
+ immediate = {
+  remove_country_flag = sh_probe
+  qa_stock = yes
+  from = { qa_stock = yes }
+  if = { limit = { from = { sh_contact = yes } } log = "SHLAB B5 [Root.qa_id] supplier eligible" }
+  log = "SHLAB B5 [Root.qa_id] selected"
+  qa_status = yes
+  set_timed_country_flag = { flag = qa_meter days = 94 }
+  export_resource_stockpile_to_variable = { resource = minerals variable = qa_prev_m }
+  export_resource_stockpile_to_variable = { resource = trade variable = qa_prev_t }
+  country_event = { id = shlab.212 days = 1 }
+  country_event = { id = sihaiwater.6 }
+  country_event = { id = shlab.22 days = 2 }
+  country_event = { id = shlab.35 days = 15 }
+  country_event = { id = shlab.46 days = 26 }
+  country_event = { id = shlab.75 days = 55 }
+  country_event = { id = shlab.77 days = 57 }
+  country_event = { id = shlab.108 days = 88 }
+  country_event = { id = shlab.140 days = 120 }
+  country_event = { id = shlab.171 days = 151 }
+ }
+}
+country_event = {
+ id = shlab.22 hide_window = yes is_triggered_only = yes
+ immediate = {
+  log = "SHLAB B5 [Root.qa_id] day 2"
+  
+  qa_status = yes
+ }
+}
+country_event = {
+ id = shlab.35 hide_window = yes is_triggered_only = yes
+ immediate = {
+  log = "SHLAB B5 [Root.qa_id] day 15"
+  if = { limit = { check_variable = { which = qa_id value = 1 } } add_modifier = { modifier = qa_fee days = 45 } }
+  qa_status = yes
+ }
+}
+country_event = {
+ id = shlab.46 hide_window = yes is_triggered_only = yes
+ immediate = {
+  log = "SHLAB B5 [Root.qa_id] day 26"
+  
+  qa_status = yes
+ }
+}
+country_event = {
+ id = shlab.75 hide_window = yes is_triggered_only = yes
+ immediate = {
+  log = "SHLAB B5 [Root.qa_id] day 55"
+  
+  qa_status = yes
+ }
+}
+country_event = {
+ id = shlab.77 hide_window = yes is_triggered_only = yes
+ immediate = {
+  log = "SHLAB B5 [Root.qa_id] day 57"
+  
+  qa_status = yes
+ }
+}
+country_event = {
+ id = shlab.108 hide_window = yes is_triggered_only = yes
+ immediate = {
+  log = "SHLAB B5 [Root.qa_id] day 88"
+  
+  qa_status = yes
+ }
+}
+country_event = {
+ id = shlab.140 hide_window = yes is_triggered_only = yes
+ immediate = {
+  log = "SHLAB B5 [Root.qa_id] day 120"
+  
+  qa_status = yes
+ }
+}
+country_event = {
+ id = shlab.171 hide_window = yes is_triggered_only = yes
+ immediate = {
+  log = "SHLAB B5 [Root.qa_id] day 151"
+  
+  qa_status = yes
+ }
+}
+country_event = {
+ id = shlab.210 hide_window = yes is_triggered_only = yes
+ immediate = {
+  qa_stock = yes
+  log = "SHLAB B5 [Root.qa_id] reference"
+  qa_status = yes
+  add_modifier = { modifier = qa_fee days = 100 }
+  country_event = { id = shlab.211 days = 2 scopes = { from = from } }
+ }
+}
+country_event = {
+ id = shlab.211 hide_window = yes is_triggered_only = yes
+ immediate = {
+  qa_stock = yes
+  log = "SHLAB B5 [Root.qa_id] repriced"
+  qa_status = yes
+  if = { limit = { NOT = { check_variable = { which = qa_id value = 2 } } } remove_modifier = qa_fee }
+  country_event = { id = shlab.3 days = 2 scopes = { from = from } }
+ }
+}
+country_event = {
+ id = shlab.212 hide_window = yes is_triggered_only = yes
+ trigger = { has_country_flag = qa_meter sh_active = yes }
+ immediate = {
+  export_resource_stockpile_to_variable = { resource = minerals variable = qa_m }
+  export_resource_stockpile_to_variable = { resource = trade variable = qa_t }
+  set_variable = { which = qa_dm value = qa_m }
+  set_variable = { which = qa_dt value = qa_t }
+  subtract_variable = { which = qa_dm value = qa_prev_m }
+  subtract_variable = { which = qa_dt value = qa_prev_t }
+  if = {
+   limit = { OR = { check_variable = { which = qa_dm value > 0 } check_variable = { which = qa_dt value < 0 } } }
+   log = "SHLAB B5 [Root.qa_id] balance [Root.qa_m] [Root.qa_t] change [Root.qa_dm] [Root.qa_dt]"
+  }
+  set_variable = { which = qa_prev_m value = qa_m }
+  set_variable = { which = qa_prev_t value = qa_t }
+  country_event = { id = shlab.212 days = 1 }
+ }
+}

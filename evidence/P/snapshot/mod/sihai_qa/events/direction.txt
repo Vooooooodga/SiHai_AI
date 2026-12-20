@@ -1,0 +1,46 @@
+namespace = shlab
+# Same observer and peer, temporary QA-only local opinion inputs, no diplomacy between checks.
+country_event = {
+    id = shlab.20
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_active = yes exists = from from = { sh_active = yes } has_country_flag = qa_peer@from }
+    immediate = {
+        if = {
+            limit = {
+                sh_attribution = { PEER = from }
+                sh_sensitive_link = { PEER = from }
+                from = { sh_pressure = yes }
+                NOR = { sh_disputed = { PEER = from } sh_own_exposure = { PEER = from } }
+            }
+            remove_opinion_modifier = { who = from modifier = opinion_caught_spying }
+            if = {
+                limit = { from = { sh_pressure = no } NOT = { sh_sensitive_link = { PEER = from } } }
+                log = "SHLAB [Root.qa_id] DIR caught baseline clears"
+                add_opinion_modifier = { who = from modifier = opinion_exposed_espionage }
+                if = {
+                    limit = {
+                        sh_sensitive_link = { PEER = from }
+                        sh_own_exposure = { PEER = from }
+                        NOT = { sh_attribution = { PEER = from } }
+                        from = { sh_pressure = no }
+                    }
+                    log = "SHLAB [Root.qa_id] DIR own exposure no blame"
+                }
+                remove_opinion_modifier = { who = from modifier = opinion_exposed_espionage }
+                add_opinion_modifier = { who = from modifier = opinion_smear_campaign_espionage }
+                if = {
+                    limit = {
+                        sh_disputed = { PEER = from }
+                        NOR = { sh_sensitive_link = { PEER = from } sh_attribution = { PEER = from } }
+                        from = { sh_pressure = no }
+                    }
+                    log = "SHLAB [Root.qa_id] DIR allegation not proof"
+                }
+                remove_opinion_modifier = { who = from modifier = opinion_smear_campaign_espionage }
+            }
+            add_opinion_modifier = { who = from modifier = opinion_caught_spying }
+            if = { limit = { from = { sh_pressure = yes } sh_attribution = { PEER = from } } log = "SHLAB [Root.qa_id] DIR restored pressure" }
+        }
+    }
+}

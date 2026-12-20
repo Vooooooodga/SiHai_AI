@@ -1,0 +1,62 @@
+# Which resource would vanilla allocate to the orbital project?
+sh_orbital_margin = {
+    is_nomadic = no
+    OR = {
+        AND = {
+            country_uses_bio_ships = no
+            has_resource = { type = minerals amount > 300 }
+            has_monthly_income = { resource = minerals value > 0 }
+        }
+        AND = {
+            country_uses_bio_ships = yes
+            has_resource = { type = food amount > 300 }
+            has_monthly_income = { resource = food value > 0 }
+        }
+    }
+}
+sh_project_safe = {
+    sh_active = yes
+    is_difficulty > 0
+    is_at_war = no
+    is_nomadic = no
+    sh_special_danger = no
+    NOR = { has_country_flag = sh_reset has_country_flag = sh_defend has_country_flag = sh_edge_gap }
+}
+sh_project_open = {
+    sh_project_safe = yes
+    NOT = { has_country_flag = sh_project_lock }
+}
+# Either two good samples or two cost warnings, never extrapolate from silence.
+sh_project_solvent = {
+    has_monthly_income = { resource = energy value > 0 }
+    has_resource = { type = energy amount > 100 }
+    OR = {
+        AND = { has_country_flag = sh_site_test sh_orbital_margin = yes }
+        AND = {
+            has_country_flag = sh_home_test
+            has_resource = { type = minerals amount > 200 }
+            has_monthly_income = { resource = minerals value > 0 }
+        }
+    }
+}
+sh_project_stress = {
+    OR = {
+        AND = { has_resource = { type = energy amount < 250 } has_monthly_income = { resource = energy value < -1 } }
+        AND = {
+            OR = { has_country_flag = sh_home_test country_uses_bio_ships = no }
+            has_resource = { type = minerals amount < 400 }
+            has_monthly_income = { resource = minerals value < -1 }
+        }
+        AND = {
+            country_uses_bio_ships = yes
+            has_country_flag = sh_site_test
+            has_resource = { type = food amount < 400 }
+            has_monthly_income = { resource = food value < -1 }
+        }
+    }
+}
+sh_project_pending = {
+    sh_project_safe = yes
+    has_country_flag = sh_project_lock
+    OR = { has_country_flag = sh_site_test has_country_flag = sh_home_test }
+}

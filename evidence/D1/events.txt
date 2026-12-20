@@ -1,0 +1,530 @@
+[03:15:29][game_application.cpp:264]: Game Version: Corona Borealis v4.6.2
+[03:16:22][gamestate.cpp:7017]: Generating Galaxy! Random seed for the launch option: random=1955732438
+[03:16:22][galaxy_generator.cpp:4569]: Generating World! Specified Seed: 433204126
+[03:16:40][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/combat.txt line: 13. SHLAB D1 difficulty 4
+[03:16:40][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/combat.txt line: 14. SHLAB DLC Distant Stars
+[03:16:40][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/combat.txt line: 15. SHLAB DLC Apocalypse
+[03:16:40][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/combat.txt line: 107. SHLAB D1 1 assigned gray_goo
+[03:16:40][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/combat.txt line: 120. SHLAB D1 1 linked
+[03:16:40][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/combat.txt line: 121. SHLAB D1 1 hostile
+[03:16:40][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/combat.txt line: 141. SHLAB D1 1 deployed
+[03:16:40][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/combat.txt line: 159. SHLAB D1 2 assigned gray_goo
+[03:16:40][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/combat.txt line: 172. SHLAB D1 2 linked
+[03:16:40][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/combat.txt line: 173. SHLAB D1 2 hostile
+[03:16:40][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/combat.txt line: 193. SHLAB D1 2 deployed
+[03:16:40][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/combat.txt line: 211. SHLAB D1 3 assigned gray_goo
+[03:16:40][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/combat.txt line: 224. SHLAB D1 3 linked
+[03:16:40][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/combat.txt line: 225. SHLAB D1 3 hostile
+[03:16:40][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/combat.txt line: 245. SHLAB D1 3 deployed
+[03:16:40][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/combat.txt line: 263. SHLAB D1 4 assigned gray_goo
+[03:16:40][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/combat.txt line: 276. SHLAB D1 4 linked
+[03:16:40][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/combat.txt line: 277. SHLAB D1 4 hostile
+[03:16:40][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/combat.txt line: 297. SHLAB D1 4 deployed
+[03:16:40][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/combat.txt line: 664. SHLAB D1 3 native attack
+[03:16:40][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/sihai_attack.txt line: 27. SIHAI DIRECT CRISIS
+[03:16:40][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/combat.txt line: 689. SHLAB D1 3 native defender
+[03:16:40][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/combat.txt line: 694. SHLAB D1 3 native attacker
+[03:16:40][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/combat.txt line: 664. SHLAB D1 4 native attack
+[03:16:40][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/combat.txt line: 689. SHLAB D1 4 native defender
+[03:16:40][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/combat.txt line: 694. SHLAB D1 4 native attacker
+[03:16:40][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/combat.txt line: 664. SHLAB D1 1 native attack
+[03:16:40][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/combat.txt line: 689. SHLAB D1 1 native defender
+[03:16:40][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/combat.txt line: 694. SHLAB D1 1 native attacker
+[03:16:40][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/combat.txt line: 664. SHLAB D1 2 native attack
+[03:16:40][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/combat.txt line: 689. SHLAB D1 2 native defender
+[03:16:40][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/combat.txt line: 694. SHLAB D1 2 native attacker
+[03:16:40][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/combat.txt line: 315. SHLAB D1 3 day 1
+[03:16:40][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/combat.txt line: 321. SHLAB D1 3 unlocked
+[03:16:40][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/combat.txt line: 325. SHLAB D1 3 alloy 210 cg 1500
+[03:16:40][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/combat.txt line: 328. SHLAB D1 3 persistent
+[03:16:40][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/combat.txt line: 330. SHLAB D1 3 local force
+[03:16:40][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/combat.txt line: 331. SHLAB D1 3 hostile now
+[03:16:40][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/combat.txt line: 334. SHLAB D1 3 known
+[03:16:40][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/combat.txt line: 335. SHLAB D1 3 inside visible
+[03:16:40][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/combat.txt line: 336. SHLAB D1 3 engaged
+[03:16:40][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/combat.txt line: 337. SHLAB D1 3 still controlled
+[03:16:40][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/combat.txt line: 338. SHLAB D1 3 recognized
+[03:16:40][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/combat.txt line: 345. SHLAB D1 3 crisis fire
+[03:16:40][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/combat.txt line: 657. SHLAB D1 3 native detected
+[03:16:40][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/combat.txt line: 658. SHLAB D1 3 visible at detection
+[03:16:40][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/sihai_response.txt line: 13. SIHAI WATCH VISIBLE
+[03:16:40][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/combat.txt line: 315. SHLAB D1 4 day 1
+[03:16:40][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/combat.txt line: 321. SHLAB D1 4 unlocked
+[03:16:40][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/combat.txt line: 325. SHLAB D1 4 alloy 210 cg 1500
+[03:16:40][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/combat.txt line: 328. SHLAB D1 4 persistent
+[03:16:40][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/combat.txt line: 330. SHLAB D1 4 local force
+[03:16:40][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/combat.txt line: 331. SHLAB D1 4 hostile now
+[03:16:40][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/combat.txt line: 334. SHLAB D1 4 known
+[03:16:40][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/combat.txt line: 335. SHLAB D1 4 inside visible
+[03:16:40][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/combat.txt line: 336. SHLAB D1 4 engaged
+[03:16:40][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/combat.txt line: 337. SHLAB D1 4 still controlled
+[03:16:40][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/combat.txt line: 338. SHLAB D1 4 recognized
+[03:16:40][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/combat.txt line: 345. SHLAB D1 4 crisis fire
+[03:16:40][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/combat.txt line: 657. SHLAB D1 4 native detected
+[03:16:40][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/combat.txt line: 658. SHLAB D1 4 visible at detection
+[03:16:40][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/combat.txt line: 315. SHLAB D1 1 day 1
+[03:16:40][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/combat.txt line: 321. SHLAB D1 1 unlocked
+[03:16:40][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/combat.txt line: 325. SHLAB D1 1 alloy 210 cg 1500
+[03:16:40][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/combat.txt line: 328. SHLAB D1 1 persistent
+[03:16:40][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/combat.txt line: 330. SHLAB D1 1 local force
+[03:16:40][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/combat.txt line: 331. SHLAB D1 1 hostile now
+[03:16:40][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/combat.txt line: 334. SHLAB D1 1 known
+[03:16:40][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/combat.txt line: 335. SHLAB D1 1 inside visible
+[03:16:40][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/combat.txt line: 336. SHLAB D1 1 engaged
+[03:16:40][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/combat.txt line: 337. SHLAB D1 1 still controlled
+[03:16:40][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/combat.txt line: 338. SHLAB D1 1 recognized
+[03:16:40][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/combat.txt line: 345. SHLAB D1 1 crisis fire
+[03:16:40][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/combat.txt line: 657. SHLAB D1 1 native detected
+[03:16:40][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/combat.txt line: 658. SHLAB D1 1 visible at detection
+[03:16:40][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/combat.txt line: 315. SHLAB D1 2 day 1
+[03:16:40][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/combat.txt line: 321. SHLAB D1 2 unlocked
+[03:16:40][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/combat.txt line: 325. SHLAB D1 2 alloy 210 cg 1500
+[03:16:40][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/combat.txt line: 328. SHLAB D1 2 persistent
+[03:16:40][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/combat.txt line: 330. SHLAB D1 2 local force
+[03:16:40][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/combat.txt line: 331. SHLAB D1 2 hostile now
+[03:16:40][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/combat.txt line: 334. SHLAB D1 2 known
+[03:16:40][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/combat.txt line: 335. SHLAB D1 2 inside visible
+[03:16:40][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/combat.txt line: 336. SHLAB D1 2 engaged
+[03:16:40][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/combat.txt line: 337. SHLAB D1 2 still controlled
+[03:16:40][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/combat.txt line: 338. SHLAB D1 2 recognized
+[03:16:40][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/combat.txt line: 345. SHLAB D1 2 crisis fire
+[03:16:40][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/combat.txt line: 657. SHLAB D1 2 native detected
+[03:16:40][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/combat.txt line: 658. SHLAB D1 2 visible at detection
+[03:16:40][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/combat.txt line: 670. SHLAB D1 3 native destruction
+[03:16:40][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/combat.txt line: 681. SHLAB D1 3 home lost
+[03:16:40][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/combat.txt line: 682. SHLAB D1 3 military lost
+[03:16:40][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/combat.txt line: 683. SHLAB D1 3 inside loss
+[03:16:40][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/sihai_external.txt line: 60. SIHAI CRISIS LOSS
+[03:16:40][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/sihai_response.txt line: 66. SIHAI FLEET REVIEW
+[03:16:40][effect_impl.cpp:22746]: [2200.1.11] Log effect, file: events/combat.txt line: 670. SHLAB D1 4 native destruction
+[03:16:40][effect_impl.cpp:22746]: [2200.1.11] Log effect, file: events/combat.txt line: 683. SHLAB D1 4 inside loss
+[03:16:40][effect_impl.cpp:22746]: [2200.1.11] Log effect, file: events/sihai_external.txt line: 60. SIHAI CRISIS LOSS
+[03:16:40][effect_impl.cpp:22746]: [2200.1.11] Log effect, file: events/combat.txt line: 670. SHLAB D1 2 native destruction
+[03:16:40][effect_impl.cpp:22746]: [2200.1.11] Log effect, file: events/combat.txt line: 681. SHLAB D1 2 home lost
+[03:16:40][effect_impl.cpp:22746]: [2200.1.11] Log effect, file: events/combat.txt line: 682. SHLAB D1 2 military lost
+[03:16:40][effect_impl.cpp:22746]: [2200.1.11] Log effect, file: events/combat.txt line: 683. SHLAB D1 2 inside loss
+[03:16:40][effect_impl.cpp:22746]: [2200.1.11] Log effect, file: events/sihai_response.txt line: 66. SIHAI FLEET REVIEW
+[03:16:41][effect_impl.cpp:22746]: [2200.1.11] Log effect, file: events/combat.txt line: 670. SHLAB D1 3 native destruction
+[03:16:41][effect_impl.cpp:22746]: [2200.1.11] Log effect, file: events/combat.txt line: 683. SHLAB D1 3 inside loss
+[03:16:41][effect_impl.cpp:22746]: [2200.1.11] Log effect, file: events/combat.txt line: 681. SHLAB D1 4 home lost
+[03:16:41][effect_impl.cpp:22746]: [2200.1.11] Log effect, file: events/combat.txt line: 682. SHLAB D1 4 military lost
+[03:16:41][effect_impl.cpp:22746]: [2200.1.13] Log effect, file: events/combat.txt line: 670. SHLAB D1 1 native destruction
+[03:16:41][effect_impl.cpp:22746]: [2200.1.13] Log effect, file: events/combat.txt line: 683. SHLAB D1 1 inside loss
+[03:16:41][effect_impl.cpp:22746]: [2200.1.13] Log effect, file: events/sihai_external.txt line: 60. SIHAI CRISIS LOSS
+[03:16:41][effect_impl.cpp:22746]: [2200.1.14] Log effect, file: events/combat.txt line: 670. SHLAB D1 1 native destruction
+[03:16:41][effect_impl.cpp:22746]: [2200.1.14] Log effect, file: events/combat.txt line: 681. SHLAB D1 1 home lost
+[03:16:41][effect_impl.cpp:22746]: [2200.1.14] Log effect, file: events/combat.txt line: 682. SHLAB D1 1 military lost
+[03:16:41][effect_impl.cpp:22746]: [2200.1.14] Log effect, file: events/combat.txt line: 683. SHLAB D1 1 inside loss
+[03:16:41][effect_impl.cpp:22746]: [2200.1.14] Log effect, file: events/sihai_response.txt line: 66. SIHAI FLEET REVIEW
+[03:16:41][effect_impl.cpp:22746]: [2200.1.14] Log effect, file: events/combat.txt line: 670. SHLAB D1 3 native destruction
+[03:16:41][effect_impl.cpp:22746]: [2200.1.14] Log effect, file: events/combat.txt line: 683. SHLAB D1 3 inside loss
+[03:16:41][effect_impl.cpp:22746]: [2200.1.14] Log effect, file: events/combat.txt line: 670. SHLAB D1 4 native destruction
+[03:16:41][effect_impl.cpp:22746]: [2200.1.14] Log effect, file: events/combat.txt line: 683. SHLAB D1 4 inside loss
+[03:16:41][effect_impl.cpp:22746]: [2200.1.15] Log effect, file: events/combat.txt line: 670. SHLAB D1 3 native destruction
+[03:16:41][effect_impl.cpp:22746]: [2200.1.15] Log effect, file: events/combat.txt line: 683. SHLAB D1 3 inside loss
+[03:16:41][effect_impl.cpp:22746]: [2200.1.15] Log effect, file: events/combat.txt line: 670. SHLAB D1 4 native destruction
+[03:16:41][effect_impl.cpp:22746]: [2200.1.15] Log effect, file: events/combat.txt line: 683. SHLAB D1 4 inside loss
+[03:16:41][effect_impl.cpp:22746]: [2200.1.15] Log effect, file: events/combat.txt line: 670. SHLAB D1 2 native destruction
+[03:16:41][effect_impl.cpp:22746]: [2200.1.15] Log effect, file: events/combat.txt line: 683. SHLAB D1 2 inside loss
+[03:16:42][effect_impl.cpp:22746]: [2200.1.16] Log effect, file: events/combat.txt line: 670. SHLAB D1 2 native destruction
+[03:16:42][effect_impl.cpp:22746]: [2200.1.16] Log effect, file: events/combat.txt line: 683. SHLAB D1 2 inside loss
+[03:16:42][effect_impl.cpp:22746]: [2200.1.18] Log effect, file: events/combat.txt line: 353. SHLAB D1 3 day 9
+[03:16:42][effect_impl.cpp:22746]: [2200.1.18] Log effect, file: events/combat.txt line: 354. SHLAB D1 3 watch
+[03:16:42][effect_impl.cpp:22746]: [2200.1.18] Log effect, file: events/combat.txt line: 355. SHLAB D1 3 review
+[03:16:42][effect_impl.cpp:22746]: [2200.1.18] Log effect, file: events/combat.txt line: 359. SHLAB D1 3 unlocked
+[03:16:42][effect_impl.cpp:22746]: [2200.1.18] Log effect, file: events/combat.txt line: 363. SHLAB D1 3 alloy 210 cg 1500
+[03:16:42][effect_impl.cpp:22746]: [2200.1.18] Log effect, file: events/combat.txt line: 369. SHLAB D1 3 hostile now
+[03:16:42][effect_impl.cpp:22746]: [2200.1.18] Log effect, file: events/combat.txt line: 372. SHLAB D1 3 known
+[03:16:42][effect_impl.cpp:22746]: [2200.1.18] Log effect, file: events/combat.txt line: 376. SHLAB D1 3 recognized
+[03:16:42][effect_impl.cpp:22746]: [2200.1.18] Log effect, file: events/combat.txt line: 381. SHLAB D1 3 crisis loss
+[03:16:42][effect_impl.cpp:22746]: [2200.1.18] Log effect, file: events/combat.txt line: 383. SHLAB D1 3 crisis fire
+[03:16:42][effect_impl.cpp:22746]: [2200.1.18] Log effect, file: events/combat.txt line: 353. SHLAB D1 4 day 9
+[03:16:42][effect_impl.cpp:22746]: [2200.1.18] Log effect, file: events/combat.txt line: 354. SHLAB D1 4 watch
+[03:16:42][effect_impl.cpp:22746]: [2200.1.18] Log effect, file: events/combat.txt line: 355. SHLAB D1 4 review
+[03:16:42][effect_impl.cpp:22746]: [2200.1.18] Log effect, file: events/combat.txt line: 359. SHLAB D1 4 unlocked
+[03:16:42][effect_impl.cpp:22746]: [2200.1.18] Log effect, file: events/combat.txt line: 363. SHLAB D1 4 alloy 210 cg 1500
+[03:16:42][effect_impl.cpp:22746]: [2200.1.18] Log effect, file: events/combat.txt line: 369. SHLAB D1 4 hostile now
+[03:16:42][effect_impl.cpp:22746]: [2200.1.18] Log effect, file: events/combat.txt line: 372. SHLAB D1 4 known
+[03:16:42][effect_impl.cpp:22746]: [2200.1.18] Log effect, file: events/combat.txt line: 376. SHLAB D1 4 recognized
+[03:16:42][effect_impl.cpp:22746]: [2200.1.18] Log effect, file: events/combat.txt line: 381. SHLAB D1 4 crisis loss
+[03:16:42][effect_impl.cpp:22746]: [2200.1.18] Log effect, file: events/combat.txt line: 383. SHLAB D1 4 crisis fire
+[03:16:42][effect_impl.cpp:22746]: [2200.1.18] Log effect, file: events/combat.txt line: 353. SHLAB D1 1 day 9
+[03:16:42][effect_impl.cpp:22746]: [2200.1.18] Log effect, file: events/combat.txt line: 354. SHLAB D1 1 watch
+[03:16:42][effect_impl.cpp:22746]: [2200.1.18] Log effect, file: events/combat.txt line: 355. SHLAB D1 1 review
+[03:16:42][effect_impl.cpp:22746]: [2200.1.18] Log effect, file: events/combat.txt line: 359. SHLAB D1 1 unlocked
+[03:16:42][effect_impl.cpp:22746]: [2200.1.18] Log effect, file: events/combat.txt line: 363. SHLAB D1 1 alloy 210 cg 1500
+[03:16:42][effect_impl.cpp:22746]: [2200.1.18] Log effect, file: events/combat.txt line: 369. SHLAB D1 1 hostile now
+[03:16:42][effect_impl.cpp:22746]: [2200.1.18] Log effect, file: events/combat.txt line: 372. SHLAB D1 1 known
+[03:16:42][effect_impl.cpp:22746]: [2200.1.18] Log effect, file: events/combat.txt line: 376. SHLAB D1 1 recognized
+[03:16:42][effect_impl.cpp:22746]: [2200.1.18] Log effect, file: events/combat.txt line: 381. SHLAB D1 1 crisis loss
+[03:16:42][effect_impl.cpp:22746]: [2200.1.18] Log effect, file: events/combat.txt line: 383. SHLAB D1 1 crisis fire
+[03:16:42][effect_impl.cpp:22746]: [2200.1.18] Log effect, file: events/combat.txt line: 353. SHLAB D1 2 day 9
+[03:16:42][effect_impl.cpp:22746]: [2200.1.18] Log effect, file: events/combat.txt line: 354. SHLAB D1 2 watch
+[03:16:42][effect_impl.cpp:22746]: [2200.1.18] Log effect, file: events/combat.txt line: 355. SHLAB D1 2 review
+[03:16:42][effect_impl.cpp:22746]: [2200.1.18] Log effect, file: events/combat.txt line: 359. SHLAB D1 2 unlocked
+[03:16:42][effect_impl.cpp:22746]: [2200.1.18] Log effect, file: events/combat.txt line: 363. SHLAB D1 2 alloy 210 cg 1500
+[03:16:42][effect_impl.cpp:22746]: [2200.1.18] Log effect, file: events/combat.txt line: 369. SHLAB D1 2 hostile now
+[03:16:42][effect_impl.cpp:22746]: [2200.1.18] Log effect, file: events/combat.txt line: 372. SHLAB D1 2 known
+[03:16:42][effect_impl.cpp:22746]: [2200.1.18] Log effect, file: events/combat.txt line: 376. SHLAB D1 2 recognized
+[03:16:42][effect_impl.cpp:22746]: [2200.1.18] Log effect, file: events/combat.txt line: 381. SHLAB D1 2 crisis loss
+[03:16:42][effect_impl.cpp:22746]: [2200.1.18] Log effect, file: events/combat.txt line: 383. SHLAB D1 2 crisis fire
+[03:16:44][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/combat.txt line: 1010. SHLAB D1 3 pulse cg 1567.23751 net 317.23751 alloy 225.18562 net 15.18562
+[03:16:44][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/combat.txt line: 1012. SHLAB D1 3 registered
+[03:16:44][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/combat.txt line: 1021. SHLAB D1 3 changeable
+[03:16:44][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/combat.txt line: 1028. SHLAB D1 3 danger
+[03:16:44][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/combat.txt line: 1029. SHLAB D1 3 end pulse
+[03:16:44][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/combat.txt line: 1010. SHLAB D1 4 pulse cg 1560.17572 net 310.17572 alloy 222.17549 net 12.17549
+[03:16:44][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/combat.txt line: 1012. SHLAB D1 4 registered
+[03:16:44][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/combat.txt line: 1021. SHLAB D1 4 changeable
+[03:16:44][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/combat.txt line: 1028. SHLAB D1 4 danger
+[03:16:44][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/combat.txt line: 1029. SHLAB D1 4 end pulse
+[03:16:44][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/combat.txt line: 1010. SHLAB D1 1 pulse cg 1571.98455 net 321.98455 alloy 222.08459 net 12.08459
+[03:16:44][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/combat.txt line: 1012. SHLAB D1 1 registered
+[03:16:44][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/combat.txt line: 1021. SHLAB D1 1 changeable
+[03:16:44][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/combat.txt line: 1028. SHLAB D1 1 danger
+[03:16:44][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/combat.txt line: 1029. SHLAB D1 1 end pulse
+[03:16:44][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/combat.txt line: 1010. SHLAB D1 2 pulse cg 1328.89273 net 328.89273 alloy 221.09471 net 11.09471
+[03:16:44][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/combat.txt line: 1012. SHLAB D1 2 registered
+[03:16:44][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/combat.txt line: 1021. SHLAB D1 2 changeable
+[03:16:44][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/combat.txt line: 1028. SHLAB D1 2 danger
+[03:16:44][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/combat.txt line: 1029. SHLAB D1 2 end pulse
+[03:16:44][effect_impl.cpp:22746]: [2200.2.4] Log effect, file: events/sihai_response.txt line: 41. SIHAI WATCH LAPSED
+[03:16:45][effect_impl.cpp:22746]: [2200.2.5] Log effect, file: events/combat.txt line: 970. SHLAB D1 1 first withdrawal
+[03:16:45][effect_impl.cpp:22746]: [2200.2.5] Log effect, file: events/combat.txt line: 973. SHLAB D1 1 first withdrawn
+[03:16:45][effect_impl.cpp:22746]: [2200.2.5] Log effect, file: events/combat.txt line: 970. SHLAB D1 2 first withdrawal
+[03:16:45][effect_impl.cpp:22746]: [2200.2.5] Log effect, file: events/combat.txt line: 973. SHLAB D1 2 first withdrawn
+[03:16:45][effect_impl.cpp:22746]: [2200.2.5] Log effect, file: events/combat.txt line: 970. SHLAB D1 3 first withdrawal
+[03:16:45][effect_impl.cpp:22746]: [2200.2.5] Log effect, file: events/combat.txt line: 973. SHLAB D1 3 first withdrawn
+[03:16:45][effect_impl.cpp:22746]: [2200.2.5] Log effect, file: events/combat.txt line: 970. SHLAB D1 4 first withdrawal
+[03:16:45][effect_impl.cpp:22746]: [2200.2.5] Log effect, file: events/combat.txt line: 973. SHLAB D1 4 first withdrawn
+[03:16:47][effect_impl.cpp:22746]: [2200.2.25] Log effect, file: events/sihai_response.txt line: 82. SIHAI INDUSTRY HOLD
+[03:16:48][effect_impl.cpp:22746]: [2200.2.26] Log effect, file: events/sihai_response.txt line: 82. SIHAI INDUSTRY HOLD
+[03:16:48][effect_impl.cpp:22746]: [2200.2.28] Log effect, file: events/sihai_response.txt line: 82. SIHAI INDUSTRY HOLD
+[03:16:48][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/combat.txt line: 1010. SHLAB D1 3 pulse cg 1884.3777 net 317.14019 alloy 240.29859 net 15.11297
+[03:16:48][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/combat.txt line: 1012. SHLAB D1 3 registered
+[03:16:48][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/combat.txt line: 1021. SHLAB D1 3 changeable
+[03:16:48][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/combat.txt line: 1028. SHLAB D1 3 danger
+[03:16:48][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/combat.txt line: 1029. SHLAB D1 3 end pulse
+[03:16:48][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/combat.txt line: 1010. SHLAB D1 4 pulse cg 1870.32617 net 310.15045 alloy 234.3146 net 12.13911
+[03:16:48][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/combat.txt line: 1012. SHLAB D1 4 registered
+[03:16:48][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/combat.txt line: 1021. SHLAB D1 4 changeable
+[03:16:48][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/combat.txt line: 1028. SHLAB D1 4 danger
+[03:16:48][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/combat.txt line: 1029. SHLAB D1 4 end pulse
+[03:16:48][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/combat.txt line: 1010. SHLAB D1 1 pulse cg 1893.59477 net 321.61022 alloy 234.12048 net 12.03589
+[03:16:48][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/combat.txt line: 1012. SHLAB D1 1 registered
+[03:16:48][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/combat.txt line: 1021. SHLAB D1 1 changeable
+[03:16:48][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/combat.txt line: 1028. SHLAB D1 1 danger
+[03:16:48][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/combat.txt line: 1029. SHLAB D1 1 end pulse
+[03:16:48][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/combat.txt line: 1010. SHLAB D1 2 pulse cg 1657.56554 net 328.67281 alloy 232.15257 net 11.05786
+[03:16:48][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/combat.txt line: 1012. SHLAB D1 2 registered
+[03:16:48][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/combat.txt line: 1021. SHLAB D1 2 changeable
+[03:16:48][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/combat.txt line: 1028. SHLAB D1 2 danger
+[03:16:48][effect_impl.cpp:22746]: [2200.3.1] Log effect, file: events/combat.txt line: 1029. SHLAB D1 2 end pulse
+[03:16:54][effect_impl.cpp:22746]: [2200.4.1] Log effect, file: events/combat.txt line: 1010. SHLAB D1 3 pulse cg 2201.51726 net 317.13956 alloy 255.4125 net 15.11391
+[03:16:54][effect_impl.cpp:22746]: [2200.4.1] Log effect, file: events/combat.txt line: 1012. SHLAB D1 3 registered
+[03:16:54][effect_impl.cpp:22746]: [2200.4.1] Log effect, file: events/combat.txt line: 1021. SHLAB D1 3 changeable
+[03:16:54][effect_impl.cpp:22746]: [2200.4.1] Log effect, file: events/combat.txt line: 1028. SHLAB D1 3 danger
+[03:16:54][effect_impl.cpp:22746]: [2200.4.1] Log effect, file: events/combat.txt line: 1029. SHLAB D1 3 end pulse
+[03:16:54][effect_impl.cpp:22746]: [2200.4.1] Log effect, file: events/combat.txt line: 1010. SHLAB D1 4 pulse cg 2180.46837 net 310.1422 alloy 246.45371 net 12.13911
+[03:16:54][effect_impl.cpp:22746]: [2200.4.1] Log effect, file: events/combat.txt line: 1012. SHLAB D1 4 registered
+[03:16:54][effect_impl.cpp:22746]: [2200.4.1] Log effect, file: events/combat.txt line: 1021. SHLAB D1 4 changeable
+[03:16:54][effect_impl.cpp:22746]: [2200.4.1] Log effect, file: events/combat.txt line: 1028. SHLAB D1 4 danger
+[03:16:54][effect_impl.cpp:22746]: [2200.4.1] Log effect, file: events/combat.txt line: 1029. SHLAB D1 4 end pulse
+[03:16:54][effect_impl.cpp:22746]: [2200.4.1] Log effect, file: events/combat.txt line: 1010. SHLAB D1 1 pulse cg 2215.12213 net 321.52736 alloy 246.15592 net 12.03544
+[03:16:54][effect_impl.cpp:22746]: [2200.4.1] Log effect, file: events/combat.txt line: 1012. SHLAB D1 1 registered
+[03:16:54][effect_impl.cpp:22746]: [2200.4.1] Log effect, file: events/combat.txt line: 1021. SHLAB D1 1 changeable
+[03:16:54][effect_impl.cpp:22746]: [2200.4.1] Log effect, file: events/combat.txt line: 1028. SHLAB D1 1 danger
+[03:16:54][effect_impl.cpp:22746]: [2200.4.1] Log effect, file: events/combat.txt line: 1029. SHLAB D1 1 end pulse
+[03:16:54][effect_impl.cpp:22746]: [2200.4.1] Log effect, file: events/combat.txt line: 1010. SHLAB D1 2 pulse cg 1986.22635 net 328.66081 alloy 243.21043 net 11.05786
+[03:16:54][effect_impl.cpp:22746]: [2200.4.1] Log effect, file: events/combat.txt line: 1012. SHLAB D1 2 registered
+[03:16:54][effect_impl.cpp:22746]: [2200.4.1] Log effect, file: events/combat.txt line: 1021. SHLAB D1 2 changeable
+[03:16:54][effect_impl.cpp:22746]: [2200.4.1] Log effect, file: events/combat.txt line: 1028. SHLAB D1 2 danger
+[03:16:54][effect_impl.cpp:22746]: [2200.4.1] Log effect, file: events/combat.txt line: 1029. SHLAB D1 2 end pulse
+[03:16:58][effect_impl.cpp:22746]: [2200.5.1] Log effect, file: events/combat.txt line: 1010. SHLAB D1 3 pulse cg 2518.7025 net 317.18524 alloy 270.56853 net 15.15603
+[03:16:58][effect_impl.cpp:22746]: [2200.5.1] Log effect, file: events/combat.txt line: 1012. SHLAB D1 3 registered
+[03:16:58][effect_impl.cpp:22746]: [2200.5.1] Log effect, file: events/combat.txt line: 1021. SHLAB D1 3 changeable
+[03:16:58][effect_impl.cpp:22746]: [2200.5.1] Log effect, file: events/combat.txt line: 1028. SHLAB D1 3 danger
+[03:16:58][effect_impl.cpp:22746]: [2200.5.1] Log effect, file: events/combat.txt line: 1029. SHLAB D1 3 end pulse
+[03:16:58][effect_impl.cpp:22746]: [2200.5.1] Log effect, file: events/combat.txt line: 1010. SHLAB D1 4 pulse cg 2490.61062 net 310.14225 alloy 258.61399 net 12.16028
+[03:16:58][effect_impl.cpp:22746]: [2200.5.1] Log effect, file: events/combat.txt line: 1012. SHLAB D1 4 registered
+[03:16:58][effect_impl.cpp:22746]: [2200.5.1] Log effect, file: events/combat.txt line: 1021. SHLAB D1 4 changeable
+[03:16:58][effect_impl.cpp:22746]: [2200.5.1] Log effect, file: events/combat.txt line: 1028. SHLAB D1 4 danger
+[03:16:58][effect_impl.cpp:22746]: [2200.5.1] Log effect, file: events/combat.txt line: 1029. SHLAB D1 4 end pulse
+[03:16:58][effect_impl.cpp:22746]: [2200.5.1] Log effect, file: events/combat.txt line: 1010. SHLAB D1 1 pulse cg 2536.71774 net 321.59561 alloy 258.21652 net 12.0606
+[03:16:58][effect_impl.cpp:22746]: [2200.5.1] Log effect, file: events/combat.txt line: 1012. SHLAB D1 1 registered
+[03:16:58][effect_impl.cpp:22746]: [2200.5.1] Log effect, file: events/combat.txt line: 1021. SHLAB D1 1 changeable
+[03:16:58][effect_impl.cpp:22746]: [2200.5.1] Log effect, file: events/combat.txt line: 1028. SHLAB D1 1 danger
+[03:16:58][effect_impl.cpp:22746]: [2200.5.1] Log effect, file: events/combat.txt line: 1029. SHLAB D1 1 end pulse
+[03:16:58][effect_impl.cpp:22746]: [2200.5.1] Log effect, file: events/combat.txt line: 1010. SHLAB D1 2 pulse cg 2314.99132 net 328.76497 alloy 254.28972 net 11.07929
+[03:16:58][effect_impl.cpp:22746]: [2200.5.1] Log effect, file: events/combat.txt line: 1012. SHLAB D1 2 registered
+[03:16:58][effect_impl.cpp:22746]: [2200.5.1] Log effect, file: events/combat.txt line: 1021. SHLAB D1 2 changeable
+[03:16:58][effect_impl.cpp:22746]: [2200.5.1] Log effect, file: events/combat.txt line: 1028. SHLAB D1 2 danger
+[03:16:58][effect_impl.cpp:22746]: [2200.5.1] Log effect, file: events/combat.txt line: 1029. SHLAB D1 2 end pulse
+[03:17:02][effect_impl.cpp:22746]: [2200.6.1] Log effect, file: events/combat.txt line: 1010. SHLAB D1 3 pulse cg 2835.94237 net 317.23987 alloy 285.7715 net 15.20297
+[03:17:02][effect_impl.cpp:22746]: [2200.6.1] Log effect, file: events/combat.txt line: 1012. SHLAB D1 3 registered
+[03:17:02][effect_impl.cpp:22746]: [2200.6.1] Log effect, file: events/combat.txt line: 1021. SHLAB D1 3 changeable
+[03:17:02][effect_impl.cpp:22746]: [2200.6.1] Log effect, file: events/combat.txt line: 1028. SHLAB D1 3 danger
+[03:17:02][effect_impl.cpp:22746]: [2200.6.1] Log effect, file: events/combat.txt line: 1029. SHLAB D1 3 end pulse
+[03:17:02][effect_impl.cpp:22746]: [2200.6.1] Log effect, file: events/combat.txt line: 1010. SHLAB D1 4 pulse cg 2800.75385 net 310.14323 alloy 270.79775 net 12.18376
+[03:17:02][effect_impl.cpp:22746]: [2200.6.1] Log effect, file: events/combat.txt line: 1012. SHLAB D1 4 registered
+[03:17:02][effect_impl.cpp:22746]: [2200.6.1] Log effect, file: events/combat.txt line: 1021. SHLAB D1 4 changeable
+[03:17:02][effect_impl.cpp:22746]: [2200.6.1] Log effect, file: events/combat.txt line: 1028. SHLAB D1 4 danger
+[03:17:02][effect_impl.cpp:22746]: [2200.6.1] Log effect, file: events/combat.txt line: 1029. SHLAB D1 4 end pulse
+[03:17:02][effect_impl.cpp:22746]: [2200.6.1] Log effect, file: events/combat.txt line: 1010. SHLAB D1 1 pulse cg 2858.40044 net 321.6827 alloy 270.30542 net 12.0889
+[03:17:02][effect_impl.cpp:22746]: [2200.6.1] Log effect, file: events/combat.txt line: 1012. SHLAB D1 1 registered
+[03:17:02][effect_impl.cpp:22746]: [2200.6.1] Log effect, file: events/combat.txt line: 1021. SHLAB D1 1 changeable
+[03:17:02][effect_impl.cpp:22746]: [2200.6.1] Log effect, file: events/combat.txt line: 1028. SHLAB D1 1 danger
+[03:17:02][effect_impl.cpp:22746]: [2200.6.1] Log effect, file: events/combat.txt line: 1029. SHLAB D1 1 end pulse
+[03:17:02][effect_impl.cpp:22746]: [2200.6.1] Log effect, file: events/combat.txt line: 1010. SHLAB D1 2 pulse cg 2643.87679 net 328.88547 alloy 265.39284 net 11.10312
+[03:17:02][effect_impl.cpp:22746]: [2200.6.1] Log effect, file: events/combat.txt line: 1012. SHLAB D1 2 registered
+[03:17:02][effect_impl.cpp:22746]: [2200.6.1] Log effect, file: events/combat.txt line: 1021. SHLAB D1 2 changeable
+[03:17:02][effect_impl.cpp:22746]: [2200.6.1] Log effect, file: events/combat.txt line: 1028. SHLAB D1 2 danger
+[03:17:02][effect_impl.cpp:22746]: [2200.6.1] Log effect, file: events/combat.txt line: 1029. SHLAB D1 2 end pulse
+[03:17:07][effect_impl.cpp:22746]: [2200.7.1] Log effect, file: events/combat.txt line: 1010. SHLAB D1 3 pulse cg 3153.19258 net 317.25021 alloy 300.98333 net 15.21183
+[03:17:07][effect_impl.cpp:22746]: [2200.7.1] Log effect, file: events/combat.txt line: 1012. SHLAB D1 3 registered
+[03:17:07][effect_impl.cpp:22746]: [2200.7.1] Log effect, file: events/combat.txt line: 1021. SHLAB D1 3 changeable
+[03:17:07][effect_impl.cpp:22746]: [2200.7.1] Log effect, file: events/combat.txt line: 1028. SHLAB D1 3 danger
+[03:17:07][effect_impl.cpp:22746]: [2200.7.1] Log effect, file: events/combat.txt line: 1029. SHLAB D1 3 end pulse
+[03:17:07][effect_impl.cpp:22746]: [2200.7.1] Log effect, file: events/combat.txt line: 1010. SHLAB D1 4 pulse cg 3110.89807 net 310.14422 alloy 283.00503 net 12.20728
+[03:17:07][effect_impl.cpp:22746]: [2200.7.1] Log effect, file: events/combat.txt line: 1012. SHLAB D1 4 registered
+[03:17:07][effect_impl.cpp:22746]: [2200.7.1] Log effect, file: events/combat.txt line: 1021. SHLAB D1 4 changeable
+[03:17:07][effect_impl.cpp:22746]: [2200.7.1] Log effect, file: events/combat.txt line: 1028. SHLAB D1 4 danger
+[03:17:07][effect_impl.cpp:22746]: [2200.7.1] Log effect, file: events/combat.txt line: 1029. SHLAB D1 4 end pulse
+[03:17:07][effect_impl.cpp:22746]: [2200.7.1] Log effect, file: events/combat.txt line: 1010. SHLAB D1 1 pulse cg 3180.11825 net 321.71781 alloy 282.41378 net 12.10836
+[03:17:07][effect_impl.cpp:22746]: [2200.7.1] Log effect, file: events/combat.txt line: 1012. SHLAB D1 1 registered
+[03:17:07][effect_impl.cpp:22746]: [2200.7.1] Log effect, file: events/combat.txt line: 1021. SHLAB D1 1 changeable
+[03:17:07][effect_impl.cpp:22746]: [2200.7.1] Log effect, file: events/combat.txt line: 1028. SHLAB D1 1 danger
+[03:17:07][effect_impl.cpp:22746]: [2200.7.1] Log effect, file: events/combat.txt line: 1029. SHLAB D1 1 end pulse
+[03:17:07][effect_impl.cpp:22746]: [2200.7.1] Log effect, file: events/combat.txt line: 1010. SHLAB D1 2 pulse cg 2972.76879 net 328.892 alloy 276.49984 net 11.107
+[03:17:07][effect_impl.cpp:22746]: [2200.7.1] Log effect, file: events/combat.txt line: 1012. SHLAB D1 2 registered
+[03:17:07][effect_impl.cpp:22746]: [2200.7.1] Log effect, file: events/combat.txt line: 1021. SHLAB D1 2 changeable
+[03:17:07][effect_impl.cpp:22746]: [2200.7.1] Log effect, file: events/combat.txt line: 1028. SHLAB D1 2 danger
+[03:17:07][effect_impl.cpp:22746]: [2200.7.1] Log effect, file: events/combat.txt line: 1029. SHLAB D1 2 end pulse
+[03:17:12][effect_impl.cpp:22746]: [2200.8.1] Log effect, file: events/combat.txt line: 1010. SHLAB D1 3 pulse cg 3170.44216 net 17.24958 alloy 316.19609 net 15.21276
+[03:17:12][effect_impl.cpp:22746]: [2200.8.1] Log effect, file: events/combat.txt line: 1012. SHLAB D1 3 registered
+[03:17:12][effect_impl.cpp:22746]: [2200.8.1] Log effect, file: events/combat.txt line: 1021. SHLAB D1 3 changeable
+[03:17:12][effect_impl.cpp:22746]: [2200.8.1] Log effect, file: events/combat.txt line: 1028. SHLAB D1 3 danger
+[03:17:12][effect_impl.cpp:22746]: [2200.8.1] Log effect, file: events/combat.txt line: 1029. SHLAB D1 3 end pulse
+[03:17:12][effect_impl.cpp:22746]: [2200.8.1] Log effect, file: events/combat.txt line: 1010. SHLAB D1 4 pulse cg 3121.04057 net 10.1425 alloy 295.22903 net 12.224
+[03:17:12][effect_impl.cpp:22746]: [2200.8.1] Log effect, file: events/combat.txt line: 1012. SHLAB D1 4 registered
+[03:17:12][effect_impl.cpp:22746]: [2200.8.1] Log effect, file: events/combat.txt line: 1021. SHLAB D1 4 changeable
+[03:17:12][effect_impl.cpp:22746]: [2200.8.1] Log effect, file: events/combat.txt line: 1028. SHLAB D1 4 danger
+[03:17:12][effect_impl.cpp:22746]: [2200.8.1] Log effect, file: events/combat.txt line: 1029. SHLAB D1 4 end pulse
+[03:17:12][effect_impl.cpp:22746]: [2200.8.1] Log effect, file: events/combat.txt line: 1010. SHLAB D1 1 pulse cg 3201.7345 net 21.61625 alloy 294.52155 net 12.10777
+[03:17:12][effect_impl.cpp:22746]: [2200.8.1] Log effect, file: events/combat.txt line: 1012. SHLAB D1 1 registered
+[03:17:12][effect_impl.cpp:22746]: [2200.8.1] Log effect, file: events/combat.txt line: 1021. SHLAB D1 1 changeable
+[03:17:12][effect_impl.cpp:22746]: [2200.8.1] Log effect, file: events/combat.txt line: 1028. SHLAB D1 1 danger
+[03:17:12][effect_impl.cpp:22746]: [2200.8.1] Log effect, file: events/combat.txt line: 1029. SHLAB D1 1 end pulse
+[03:17:12][effect_impl.cpp:22746]: [2200.8.1] Log effect, file: events/combat.txt line: 1010. SHLAB D1 2 pulse cg 3001.64579 net 28.877 alloy 287.60684 net 11.107
+[03:17:12][effect_impl.cpp:22746]: [2200.8.1] Log effect, file: events/combat.txt line: 1012. SHLAB D1 2 registered
+[03:17:12][effect_impl.cpp:22746]: [2200.8.1] Log effect, file: events/combat.txt line: 1021. SHLAB D1 2 changeable
+[03:17:12][effect_impl.cpp:22746]: [2200.8.1] Log effect, file: events/combat.txt line: 1028. SHLAB D1 2 danger
+[03:17:12][effect_impl.cpp:22746]: [2200.8.1] Log effect, file: events/combat.txt line: 1029. SHLAB D1 2 end pulse
+[03:17:17][effect_impl.cpp:22746]: [2200.9.1] Log effect, file: events/combat.txt line: 1010. SHLAB D1 3 pulse cg 3187.69111 net 17.24895 alloy 331.40979 net 15.2137
+[03:17:17][effect_impl.cpp:22746]: [2200.9.1] Log effect, file: events/combat.txt line: 1012. SHLAB D1 3 registered
+[03:17:17][effect_impl.cpp:22746]: [2200.9.1] Log effect, file: events/combat.txt line: 1021. SHLAB D1 3 changeable
+[03:17:17][effect_impl.cpp:22746]: [2200.9.1] Log effect, file: events/combat.txt line: 1028. SHLAB D1 3 danger
+[03:17:17][effect_impl.cpp:22746]: [2200.9.1] Log effect, file: events/combat.txt line: 1029. SHLAB D1 3 end pulse
+[03:17:17][effect_impl.cpp:22746]: [2200.9.1] Log effect, file: events/combat.txt line: 1010. SHLAB D1 4 pulse cg 3131.17207 net 10.1315 alloy 307.45303 net 12.224
+[03:17:17][effect_impl.cpp:22746]: [2200.9.1] Log effect, file: events/combat.txt line: 1012. SHLAB D1 4 registered
+[03:17:17][effect_impl.cpp:22746]: [2200.9.1] Log effect, file: events/combat.txt line: 1021. SHLAB D1 4 changeable
+[03:17:17][effect_impl.cpp:22746]: [2200.9.1] Log effect, file: events/combat.txt line: 1028. SHLAB D1 4 danger
+[03:17:17][effect_impl.cpp:22746]: [2200.9.1] Log effect, file: events/combat.txt line: 1029. SHLAB D1 4 end pulse
+[03:17:17][effect_impl.cpp:22746]: [2200.9.1] Log effect, file: events/combat.txt line: 1010. SHLAB D1 1 pulse cg 3223.24974 net 21.51524 alloy 306.6288 net 12.10725
+[03:17:17][effect_impl.cpp:22746]: [2200.9.1] Log effect, file: events/combat.txt line: 1012. SHLAB D1 1 registered
+[03:17:17][effect_impl.cpp:22746]: [2200.9.1] Log effect, file: events/combat.txt line: 1021. SHLAB D1 1 changeable
+[03:17:17][effect_impl.cpp:22746]: [2200.9.1] Log effect, file: events/combat.txt line: 1028. SHLAB D1 1 danger
+[03:17:17][effect_impl.cpp:22746]: [2200.9.1] Log effect, file: events/combat.txt line: 1029. SHLAB D1 1 end pulse
+[03:17:17][effect_impl.cpp:22746]: [2200.9.1] Log effect, file: events/combat.txt line: 1010. SHLAB D1 2 pulse cg 3030.50779 net 28.862 alloy 298.71384 net 11.107
+[03:17:17][effect_impl.cpp:22746]: [2200.9.1] Log effect, file: events/combat.txt line: 1012. SHLAB D1 2 registered
+[03:17:17][effect_impl.cpp:22746]: [2200.9.1] Log effect, file: events/combat.txt line: 1021. SHLAB D1 2 changeable
+[03:17:17][effect_impl.cpp:22746]: [2200.9.1] Log effect, file: events/combat.txt line: 1028. SHLAB D1 2 danger
+[03:17:17][effect_impl.cpp:22746]: [2200.9.1] Log effect, file: events/combat.txt line: 1029. SHLAB D1 2 end pulse
+[03:17:22][effect_impl.cpp:22746]: [2200.10.1] Log effect, file: events/combat.txt line: 1010. SHLAB D1 3 pulse cg 3204.93943 net 17.24832 alloy 346.62443 net 15.21464
+[03:17:22][effect_impl.cpp:22746]: [2200.10.1] Log effect, file: events/combat.txt line: 1012. SHLAB D1 3 registered
+[03:17:22][effect_impl.cpp:22746]: [2200.10.1] Log effect, file: events/combat.txt line: 1021. SHLAB D1 3 changeable
+[03:17:22][effect_impl.cpp:22746]: [2200.10.1] Log effect, file: events/combat.txt line: 1028. SHLAB D1 3 danger
+[03:17:22][effect_impl.cpp:22746]: [2200.10.1] Log effect, file: events/combat.txt line: 1029. SHLAB D1 3 end pulse
+[03:17:22][effect_impl.cpp:22746]: [2200.10.1] Log effect, file: events/combat.txt line: 1010. SHLAB D1 4 pulse cg 3141.29532 net 10.12325 alloy 319.67703 net 12.224
+[03:17:22][effect_impl.cpp:22746]: [2200.10.1] Log effect, file: events/combat.txt line: 1012. SHLAB D1 4 registered
+[03:17:22][effect_impl.cpp:22746]: [2200.10.1] Log effect, file: events/combat.txt line: 1021. SHLAB D1 4 changeable
+[03:17:22][effect_impl.cpp:22746]: [2200.10.1] Log effect, file: events/combat.txt line: 1028. SHLAB D1 4 danger
+[03:17:22][effect_impl.cpp:22746]: [2200.10.1] Log effect, file: events/combat.txt line: 1029. SHLAB D1 4 end pulse
+[03:17:22][effect_impl.cpp:22746]: [2200.10.1] Log effect, file: events/combat.txt line: 1010. SHLAB D1 1 pulse cg 3247.46342 net 24.21368 alloy 318.73545 net 12.10665
+[03:17:22][effect_impl.cpp:22746]: [2200.10.1] Log effect, file: events/combat.txt line: 1012. SHLAB D1 1 registered
+[03:17:22][effect_impl.cpp:22746]: [2200.10.1] Log effect, file: events/combat.txt line: 1021. SHLAB D1 1 changeable
+[03:17:22][effect_impl.cpp:22746]: [2200.10.1] Log effect, file: events/combat.txt line: 1028. SHLAB D1 1 danger
+[03:17:22][effect_impl.cpp:22746]: [2200.10.1] Log effect, file: events/combat.txt line: 1029. SHLAB D1 1 end pulse
+[03:17:22][effect_impl.cpp:22746]: [2200.10.1] Log effect, file: events/combat.txt line: 1010. SHLAB D1 2 pulse cg 3059.35779 net 28.85 alloy 309.82084 net 11.107
+[03:17:22][effect_impl.cpp:22746]: [2200.10.1] Log effect, file: events/combat.txt line: 1012. SHLAB D1 2 registered
+[03:17:22][effect_impl.cpp:22746]: [2200.10.1] Log effect, file: events/combat.txt line: 1021. SHLAB D1 2 changeable
+[03:17:22][effect_impl.cpp:22746]: [2200.10.1] Log effect, file: events/combat.txt line: 1028. SHLAB D1 2 danger
+[03:17:22][effect_impl.cpp:22746]: [2200.10.1] Log effect, file: events/combat.txt line: 1029. SHLAB D1 2 end pulse
+[03:17:28][effect_impl.cpp:22746]: [2200.11.1] Log effect, file: events/combat.txt line: 1010. SHLAB D1 3 pulse cg 3222.18562 net 17.24619 alloy 361.84022 net 15.21579
+[03:17:28][effect_impl.cpp:22746]: [2200.11.1] Log effect, file: events/combat.txt line: 1012. SHLAB D1 3 registered
+[03:17:28][effect_impl.cpp:22746]: [2200.11.1] Log effect, file: events/combat.txt line: 1021. SHLAB D1 3 changeable
+[03:17:28][effect_impl.cpp:22746]: [2200.11.1] Log effect, file: events/combat.txt line: 1028. SHLAB D1 3 danger
+[03:17:28][effect_impl.cpp:22746]: [2200.11.1] Log effect, file: events/combat.txt line: 1029. SHLAB D1 3 end pulse
+[03:17:28][effect_impl.cpp:22746]: [2200.11.1] Log effect, file: events/combat.txt line: 1010. SHLAB D1 4 pulse cg 3151.41032 net 10.115 alloy 331.90103 net 12.224
+[03:17:28][effect_impl.cpp:22746]: [2200.11.1] Log effect, file: events/combat.txt line: 1012. SHLAB D1 4 registered
+[03:17:28][effect_impl.cpp:22746]: [2200.11.1] Log effect, file: events/combat.txt line: 1021. SHLAB D1 4 changeable
+[03:17:28][effect_impl.cpp:22746]: [2200.11.1] Log effect, file: events/combat.txt line: 1028. SHLAB D1 4 danger
+[03:17:28][effect_impl.cpp:22746]: [2200.11.1] Log effect, file: events/combat.txt line: 1029. SHLAB D1 4 end pulse
+[03:17:28][effect_impl.cpp:22746]: [2200.11.1] Log effect, file: events/combat.txt line: 1010. SHLAB D1 1 pulse cg 3271.52751 net 24.06409 alloy 330.8326 net 12.09715
+[03:17:28][effect_impl.cpp:22746]: [2200.11.1] Log effect, file: events/combat.txt line: 1012. SHLAB D1 1 registered
+[03:17:28][effect_impl.cpp:22746]: [2200.11.1] Log effect, file: events/combat.txt line: 1021. SHLAB D1 1 changeable
+[03:17:28][effect_impl.cpp:22746]: [2200.11.1] Log effect, file: events/combat.txt line: 1028. SHLAB D1 1 danger
+[03:17:28][effect_impl.cpp:22746]: [2200.11.1] Log effect, file: events/combat.txt line: 1029. SHLAB D1 1 end pulse
+[03:17:28][effect_impl.cpp:22746]: [2200.11.1] Log effect, file: events/combat.txt line: 1010. SHLAB D1 2 pulse cg 3088.19279 net 28.835 alloy 320.92784 net 11.107
+[03:17:28][effect_impl.cpp:22746]: [2200.11.1] Log effect, file: events/combat.txt line: 1012. SHLAB D1 2 registered
+[03:17:28][effect_impl.cpp:22746]: [2200.11.1] Log effect, file: events/combat.txt line: 1021. SHLAB D1 2 changeable
+[03:17:28][effect_impl.cpp:22746]: [2200.11.1] Log effect, file: events/combat.txt line: 1028. SHLAB D1 2 danger
+[03:17:28][effect_impl.cpp:22746]: [2200.11.1] Log effect, file: events/combat.txt line: 1029. SHLAB D1 2 end pulse
+[03:17:33][effect_impl.cpp:22746]: [2200.12.1] Log effect, file: events/combat.txt line: 1010. SHLAB D1 3 pulse cg 3239.43118 net 17.24556 alloy 377.05694 net 15.21672
+[03:17:33][effect_impl.cpp:22746]: [2200.12.1] Log effect, file: events/combat.txt line: 1012. SHLAB D1 3 registered
+[03:17:33][effect_impl.cpp:22746]: [2200.12.1] Log effect, file: events/combat.txt line: 1021. SHLAB D1 3 changeable
+[03:17:33][effect_impl.cpp:22746]: [2200.12.1] Log effect, file: events/combat.txt line: 1028. SHLAB D1 3 danger
+[03:17:33][effect_impl.cpp:22746]: [2200.12.1] Log effect, file: events/combat.txt line: 1029. SHLAB D1 3 end pulse
+[03:17:33][effect_impl.cpp:22746]: [2200.12.1] Log effect, file: events/combat.txt line: 1010. SHLAB D1 4 pulse cg 3161.51707 net 10.10675 alloy 344.12503 net 12.224
+[03:17:33][effect_impl.cpp:22746]: [2200.12.1] Log effect, file: events/combat.txt line: 1012. SHLAB D1 4 registered
+[03:17:33][effect_impl.cpp:22746]: [2200.12.1] Log effect, file: events/combat.txt line: 1021. SHLAB D1 4 changeable
+[03:17:33][effect_impl.cpp:22746]: [2200.12.1] Log effect, file: events/combat.txt line: 1028. SHLAB D1 4 danger
+[03:17:33][effect_impl.cpp:22746]: [2200.12.1] Log effect, file: events/combat.txt line: 1029. SHLAB D1 4 end pulse
+[03:17:33][effect_impl.cpp:22746]: [2200.12.1] Log effect, file: events/combat.txt line: 1010. SHLAB D1 1 pulse cg 3295.49058 net 23.96307 alloy 342.92923 net 12.09663
+[03:17:33][effect_impl.cpp:22746]: [2200.12.1] Log effect, file: events/combat.txt line: 1012. SHLAB D1 1 registered
+[03:17:33][effect_impl.cpp:22746]: [2200.12.1] Log effect, file: events/combat.txt line: 1021. SHLAB D1 1 changeable
+[03:17:33][effect_impl.cpp:22746]: [2200.12.1] Log effect, file: events/combat.txt line: 1028. SHLAB D1 1 danger
+[03:17:33][effect_impl.cpp:22746]: [2200.12.1] Log effect, file: events/combat.txt line: 1029. SHLAB D1 1 end pulse
+[03:17:33][effect_impl.cpp:22746]: [2200.12.1] Log effect, file: events/combat.txt line: 1010. SHLAB D1 2 pulse cg 3117.01279 net 28.82 alloy 332.03484 net 11.107
+[03:17:33][effect_impl.cpp:22746]: [2200.12.1] Log effect, file: events/combat.txt line: 1012. SHLAB D1 2 registered
+[03:17:33][effect_impl.cpp:22746]: [2200.12.1] Log effect, file: events/combat.txt line: 1021. SHLAB D1 2 changeable
+[03:17:33][effect_impl.cpp:22746]: [2200.12.1] Log effect, file: events/combat.txt line: 1028. SHLAB D1 2 danger
+[03:17:33][effect_impl.cpp:22746]: [2200.12.1] Log effect, file: events/combat.txt line: 1029. SHLAB D1 2 end pulse
+[03:17:38][effect_impl.cpp:22746]: [2201.1.1] Log effect, file: events/combat.txt line: 1010. SHLAB D1 3 pulse cg 3256.67611 net 17.24493 alloy 392.2746 net 15.21766
+[03:17:38][effect_impl.cpp:22746]: [2201.1.1] Log effect, file: events/combat.txt line: 1012. SHLAB D1 3 registered
+[03:17:38][effect_impl.cpp:22746]: [2201.1.1] Log effect, file: events/combat.txt line: 1021. SHLAB D1 3 changeable
+[03:17:38][effect_impl.cpp:22746]: [2201.1.1] Log effect, file: events/combat.txt line: 1028. SHLAB D1 3 danger
+[03:17:38][effect_impl.cpp:22746]: [2201.1.1] Log effect, file: events/combat.txt line: 1029. SHLAB D1 3 end pulse
+[03:17:38][effect_impl.cpp:22746]: [2201.1.1] Log effect, file: events/combat.txt line: 1010. SHLAB D1 4 pulse cg 3171.61557 net 10.0985 alloy 356.34903 net 12.224
+[03:17:38][effect_impl.cpp:22746]: [2201.1.1] Log effect, file: events/combat.txt line: 1012. SHLAB D1 4 registered
+[03:17:38][effect_impl.cpp:22746]: [2201.1.1] Log effect, file: events/combat.txt line: 1021. SHLAB D1 4 changeable
+[03:17:38][effect_impl.cpp:22746]: [2201.1.1] Log effect, file: events/combat.txt line: 1028. SHLAB D1 4 danger
+[03:17:38][effect_impl.cpp:22746]: [2201.1.1] Log effect, file: events/combat.txt line: 1029. SHLAB D1 4 end pulse
+[03:17:38][effect_impl.cpp:22746]: [2201.1.1] Log effect, file: events/combat.txt line: 1010. SHLAB D1 1 pulse cg 3319.37049 net 23.87991 alloy 355.02541 net 12.09618
+[03:17:38][effect_impl.cpp:22746]: [2201.1.1] Log effect, file: events/combat.txt line: 1012. SHLAB D1 1 registered
+[03:17:38][effect_impl.cpp:22746]: [2201.1.1] Log effect, file: events/combat.txt line: 1021. SHLAB D1 1 changeable
+[03:17:38][effect_impl.cpp:22746]: [2201.1.1] Log effect, file: events/combat.txt line: 1028. SHLAB D1 1 danger
+[03:17:38][effect_impl.cpp:22746]: [2201.1.1] Log effect, file: events/combat.txt line: 1029. SHLAB D1 1 end pulse
+[03:17:38][effect_impl.cpp:22746]: [2201.1.1] Log effect, file: events/combat.txt line: 1010. SHLAB D1 2 pulse cg 3145.82079 net 28.808 alloy 343.14184 net 11.107
+[03:17:38][effect_impl.cpp:22746]: [2201.1.1] Log effect, file: events/combat.txt line: 1012. SHLAB D1 2 registered
+[03:17:38][effect_impl.cpp:22746]: [2201.1.1] Log effect, file: events/combat.txt line: 1021. SHLAB D1 2 changeable
+[03:17:38][effect_impl.cpp:22746]: [2201.1.1] Log effect, file: events/combat.txt line: 1028. SHLAB D1 2 danger
+[03:17:38][effect_impl.cpp:22746]: [2201.1.1] Log effect, file: events/combat.txt line: 1029. SHLAB D1 2 end pulse
+[03:17:38][effect_impl.cpp:22746]: [2201.1.1] Log effect, file: events/combat.txt line: 1036. SHLAB D1 3 annual survival
+[03:17:38][effect_impl.cpp:22746]: [2201.1.1] Log effect, file: events/combat.txt line: 1036. SHLAB D1 4 annual survival
+[03:17:38][effect_impl.cpp:22746]: [2201.1.1] Log effect, file: events/combat.txt line: 1036. SHLAB D1 1 annual survival
+[03:17:38][effect_impl.cpp:22746]: [2201.1.1] Log effect, file: events/combat.txt line: 1036. SHLAB D1 2 annual survival
+[03:17:39][effect_impl.cpp:22746]: [2201.1.5] Log effect, common/scripted_effects/sihai_orders.txt:10 @ scripted effect sh_note_kind at common/scripted_effects/sihai_orders.txt:13 @ scripted effect sh_note_district at file: events/sihai_orders.txt line: 16. SIHAI ORDER ACCEPT
+[03:17:40][effect_impl.cpp:22746]: [2201.1.12] Log effect, common/scripted_effects/sihai_orders.txt:97 @ scripted effect sh_abandon_site at file: events/sihai_orders.txt line: 49. SIHAI ORDER RELEASED
+[03:17:43][effect_impl.cpp:22746]: [2201.2.1] Log effect, file: events/combat.txt line: 1010. SHLAB D1 3 pulse cg 3273.92041 net 17.2443 alloy 407.4932 net 15.2186
+[03:17:43][effect_impl.cpp:22746]: [2201.2.1] Log effect, file: events/combat.txt line: 1012. SHLAB D1 3 registered
+[03:17:43][effect_impl.cpp:22746]: [2201.2.1] Log effect, file: events/combat.txt line: 1021. SHLAB D1 3 changeable
+[03:17:43][effect_impl.cpp:22746]: [2201.2.1] Log effect, file: events/combat.txt line: 1029. SHLAB D1 3 end pulse
+[03:17:43][effect_impl.cpp:22746]: [2201.2.1] Log effect, file: events/combat.txt line: 1010. SHLAB D1 4 pulse cg 3181.70582 net 10.09025 alloy 368.57303 net 12.224
+[03:17:43][effect_impl.cpp:22746]: [2201.2.1] Log effect, file: events/combat.txt line: 1012. SHLAB D1 4 registered
+[03:17:43][effect_impl.cpp:22746]: [2201.2.1] Log effect, file: events/combat.txt line: 1021. SHLAB D1 4 changeable
+[03:17:43][effect_impl.cpp:22746]: [2201.2.1] Log effect, file: events/combat.txt line: 1029. SHLAB D1 4 end pulse
+[03:17:43][effect_impl.cpp:22746]: [2201.2.1] Log effect, file: events/combat.txt line: 1010. SHLAB D1 1 pulse cg 3341.43669 net 22.0662 alloy 367.12107 net 12.09566
+[03:17:43][effect_impl.cpp:22746]: [2201.2.1] Log effect, file: events/combat.txt line: 1012. SHLAB D1 1 registered
+[03:17:43][effect_impl.cpp:22746]: [2201.2.1] Log effect, file: events/combat.txt line: 1021. SHLAB D1 1 changeable
+[03:17:43][effect_impl.cpp:22746]: [2201.2.1] Log effect, file: events/combat.txt line: 1029. SHLAB D1 1 end pulse
+[03:17:43][effect_impl.cpp:22746]: [2201.2.1] Log effect, file: events/combat.txt line: 1010. SHLAB D1 2 pulse cg 3160.21365 net 14.39286 alloy 353.60595 net 10.46411
+[03:17:43][effect_impl.cpp:22746]: [2201.2.1] Log effect, file: events/combat.txt line: 1012. SHLAB D1 2 registered
+[03:17:43][effect_impl.cpp:22746]: [2201.2.1] Log effect, file: events/combat.txt line: 1021. SHLAB D1 2 changeable
+[03:17:43][effect_impl.cpp:22746]: [2201.2.1] Log effect, file: events/combat.txt line: 1029. SHLAB D1 2 end pulse
+[03:17:44][effect_impl.cpp:22746]: [2201.2.3] Log effect, common/scripted_effects/sihai_orders.txt:10 @ scripted effect sh_note_kind at common/scripted_effects/sihai_orders.txt:13 @ scripted effect sh_note_district at file: events/sihai_orders.txt line: 16. SIHAI ORDER ACCEPT
+[03:17:45][effect_impl.cpp:22746]: [2201.2.10] Log effect, common/scripted_effects/sihai_orders.txt:97 @ scripted effect sh_abandon_site at file: events/sihai_orders.txt line: 49. SIHAI ORDER RELEASED
+[03:17:48][effect_impl.cpp:22746]: [2201.3.1] Log effect, file: events/combat.txt line: 1010. SHLAB D1 3 pulse cg 3291.16374 net 17.24333 alloy 422.71266 net 15.21946
+[03:17:48][effect_impl.cpp:22746]: [2201.3.1] Log effect, file: events/combat.txt line: 1012. SHLAB D1 3 registered
+[03:17:48][effect_impl.cpp:22746]: [2201.3.1] Log effect, file: events/combat.txt line: 1021. SHLAB D1 3 changeable
+[03:17:48][effect_impl.cpp:22746]: [2201.3.1] Log effect, file: events/combat.txt line: 1029. SHLAB D1 3 end pulse
+[03:17:48][effect_impl.cpp:22746]: [2201.3.1] Log effect, file: events/combat.txt line: 1010. SHLAB D1 4 pulse cg 3191.78782 net 10.082 alloy 380.79703 net 12.224
+[03:17:48][effect_impl.cpp:22746]: [2201.3.1] Log effect, file: events/combat.txt line: 1012. SHLAB D1 4 registered
+[03:17:48][effect_impl.cpp:22746]: [2201.3.1] Log effect, file: events/combat.txt line: 1021. SHLAB D1 4 changeable
+[03:17:48][effect_impl.cpp:22746]: [2201.3.1] Log effect, file: events/combat.txt line: 1029. SHLAB D1 4 end pulse
+[03:17:48][effect_impl.cpp:22746]: [2201.3.1] Log effect, file: events/combat.txt line: 1010. SHLAB D1 1 pulse cg 3363.33762 net 21.90093 alloy 379.20745 net 12.08638
+[03:17:48][effect_impl.cpp:22746]: [2201.3.1] Log effect, file: events/combat.txt line: 1012. SHLAB D1 1 registered
+[03:17:48][effect_impl.cpp:22746]: [2201.3.1] Log effect, file: events/combat.txt line: 1021. SHLAB D1 1 changeable
+[03:17:48][effect_impl.cpp:22746]: [2201.3.1] Log effect, file: events/combat.txt line: 1029. SHLAB D1 1 end pulse
+[03:17:48][effect_impl.cpp:22746]: [2201.3.1] Log effect, file: events/combat.txt line: 1010. SHLAB D1 2 pulse cg 3174.59842 net 14.38477 alloy 364.0709 net 10.46495
+[03:17:48][effect_impl.cpp:22746]: [2201.3.1] Log effect, file: events/combat.txt line: 1012. SHLAB D1 2 registered
+[03:17:48][effect_impl.cpp:22746]: [2201.3.1] Log effect, file: events/combat.txt line: 1021. SHLAB D1 2 changeable
+[03:17:48][effect_impl.cpp:22746]: [2201.3.1] Log effect, file: events/combat.txt line: 1029. SHLAB D1 2 end pulse
+[03:17:50][effect_impl.cpp:22746]: [2201.3.8] Log effect, common/scripted_effects/sihai_orders.txt:10 @ scripted effect sh_note_kind at common/scripted_effects/sihai_orders.txt:13 @ scripted effect sh_note_district at file: events/sihai_orders.txt line: 16. SIHAI ORDER ACCEPT
+[03:17:53][effect_impl.cpp:22746]: [2201.4.1] Log effect, file: events/combat.txt line: 1010. SHLAB D1 3 pulse cg 3308.40644 net 17.2427 alloy 437.93306 net 15.2204
+[03:17:53][effect_impl.cpp:22746]: [2201.4.1] Log effect, file: events/combat.txt line: 1012. SHLAB D1 3 registered
+[03:17:53][effect_impl.cpp:22746]: [2201.4.1] Log effect, file: events/combat.txt line: 1021. SHLAB D1 3 changeable
+[03:17:53][effect_impl.cpp:22746]: [2201.4.1] Log effect, file: events/combat.txt line: 1029. SHLAB D1 3 end pulse
+[03:17:53][effect_impl.cpp:22746]: [2201.4.1] Log effect, file: events/combat.txt line: 1010. SHLAB D1 4 pulse cg 3201.86157 net 10.07375 alloy 393.02103 net 12.224
+[03:17:53][effect_impl.cpp:22746]: [2201.4.1] Log effect, file: events/combat.txt line: 1012. SHLAB D1 4 registered
+[03:17:53][effect_impl.cpp:22746]: [2201.4.1] Log effect, file: events/combat.txt line: 1021. SHLAB D1 4 changeable
+[03:17:53][effect_impl.cpp:22746]: [2201.4.1] Log effect, file: events/combat.txt line: 1029. SHLAB D1 4 end pulse
+[03:17:53][effect_impl.cpp:22746]: [2201.4.1] Log effect, file: events/combat.txt line: 1010. SHLAB D1 1 pulse cg 3385.13754 net 21.79992 alloy 391.29331 net 12.08586
+[03:17:53][effect_impl.cpp:22746]: [2201.4.1] Log effect, file: events/combat.txt line: 1012. SHLAB D1 1 registered
+[03:17:53][effect_impl.cpp:22746]: [2201.4.1] Log effect, file: events/combat.txt line: 1021. SHLAB D1 1 changeable
+[03:17:53][effect_impl.cpp:22746]: [2201.4.1] Log effect, file: events/combat.txt line: 1029. SHLAB D1 1 end pulse
+[03:17:53][effect_impl.cpp:22746]: [2201.4.1] Log effect, file: events/combat.txt line: 1010. SHLAB D1 2 pulse cg 3188.97477 net 14.37635 alloy 374.53661 net 10.46571
+[03:17:53][effect_impl.cpp:22746]: [2201.4.1] Log effect, file: events/combat.txt line: 1012. SHLAB D1 2 registered
+[03:17:53][effect_impl.cpp:22746]: [2201.4.1] Log effect, file: events/combat.txt line: 1021. SHLAB D1 2 changeable
+[03:17:53][effect_impl.cpp:22746]: [2201.4.1] Log effect, file: events/combat.txt line: 1029. SHLAB D1 2 end pulse
+[03:17:58][effect_impl.cpp:22746]: [2201.5.1] Log effect, file: events/combat.txt line: 1010. SHLAB D1 3 pulse cg 3325.64668 net 17.24024 alloy 453.15454 net 15.22148
+[03:17:58][effect_impl.cpp:22746]: [2201.5.1] Log effect, file: events/combat.txt line: 1012. SHLAB D1 3 registered
+[03:17:58][effect_impl.cpp:22746]: [2201.5.1] Log effect, file: events/combat.txt line: 1021. SHLAB D1 3 changeable
+[03:17:58][effect_impl.cpp:22746]: [2201.5.1] Log effect, file: events/combat.txt line: 1029. SHLAB D1 3 end pulse
+[03:17:58][effect_impl.cpp:22746]: [2201.5.1] Log effect, file: events/combat.txt line: 1010. SHLAB D1 4 pulse cg 3211.92707 net 10.0655 alloy 405.24503 net 12.224
+[03:17:58][effect_impl.cpp:22746]: [2201.5.1] Log effect, file: events/combat.txt line: 1012. SHLAB D1 4 registered
+[03:17:58][effect_impl.cpp:22746]: [2201.5.1] Log effect, file: events/combat.txt line: 1021. SHLAB D1 4 changeable
+[03:17:58][effect_impl.cpp:22746]: [2201.5.1] Log effect, file: events/combat.txt line: 1029. SHLAB D1 4 end pulse
+[03:17:58][effect_impl.cpp:22746]: [2201.5.1] Log effect, file: events/combat.txt line: 1010. SHLAB D1 1 pulse cg 3406.85429 net 21.71675 alloy 403.37873 net 12.08542
+[03:17:58][effect_impl.cpp:22746]: [2201.5.1] Log effect, file: events/combat.txt line: 1012. SHLAB D1 1 registered
+[03:17:58][effect_impl.cpp:22746]: [2201.5.1] Log effect, file: events/combat.txt line: 1021. SHLAB D1 1 changeable
+[03:17:58][effect_impl.cpp:22746]: [2201.5.1] Log effect, file: events/combat.txt line: 1029. SHLAB D1 1 end pulse
+[03:17:58][effect_impl.cpp:22746]: [2201.5.1] Log effect, file: events/combat.txt line: 1010. SHLAB D1 2 pulse cg 3203.3427 net 14.36793 alloy 385.00309 net 10.46648
+[03:17:58][effect_impl.cpp:22746]: [2201.5.1] Log effect, file: events/combat.txt line: 1012. SHLAB D1 2 registered
+[03:17:58][effect_impl.cpp:22746]: [2201.5.1] Log effect, file: events/combat.txt line: 1021. SHLAB D1 2 changeable
+[03:17:58][effect_impl.cpp:22746]: [2201.5.1] Log effect, file: events/combat.txt line: 1029. SHLAB D1 2 end pulse
+[03:18:03][effect_impl.cpp:22746]: [2201.6.1] Log effect, file: events/combat.txt line: 1010. SHLAB D1 3 pulse cg 3346.03718 net 20.3905 alloy 471.78654 net 18.632
+[03:18:03][effect_impl.cpp:22746]: [2201.6.1] Log effect, file: events/combat.txt line: 1012. SHLAB D1 3 registered
+[03:18:03][effect_impl.cpp:22746]: [2201.6.1] Log effect, file: events/combat.txt line: 1021. SHLAB D1 3 changeable
+[03:18:03][effect_impl.cpp:22746]: [2201.6.1] Log effect, file: events/combat.txt line: 1029. SHLAB D1 3 end pulse
+[03:18:03][effect_impl.cpp:22746]: [2201.6.1] Log effect, file: events/combat.txt line: 1010. SHLAB D1 4 pulse cg 3225.48532 net 13.55825 alloy 420.87703 net 15.632
+[03:18:03][effect_impl.cpp:22746]: [2201.6.1] Log effect, file: events/combat.txt line: 1012. SHLAB D1 4 registered
+[03:18:03][effect_impl.cpp:22746]: [2201.6.1] Log effect, file: events/combat.txt line: 1021. SHLAB D1 4 changeable
+[03:18:03][effect_impl.cpp:22746]: [2201.6.1] Log effect, file: events/combat.txt line: 1029. SHLAB D1 4 end pulse
+[03:18:03][effect_impl.cpp:22746]: [2201.6.1] Log effect, file: events/combat.txt line: 1010. SHLAB D1 1 pulse cg 3428.46949 net 21.6152 alloy 415.46355 net 12.08482
+[03:18:03][effect_impl.cpp:22746]: [2201.6.1] Log effect, file: events/combat.txt line: 1012. SHLAB D1 1 registered
+[03:18:03][effect_impl.cpp:22746]: [2201.6.1] Log effect, file: events/combat.txt line: 1021. SHLAB D1 1 changeable
+[03:18:03][effect_impl.cpp:22746]: [2201.6.1] Log effect, file: events/combat.txt line: 1029. SHLAB D1 1 end pulse
+[03:18:03][effect_impl.cpp:22746]: [2201.6.1] Log effect, file: events/combat.txt line: 1010. SHLAB D1 2 pulse cg 3217.70253 net 14.35983 alloy 395.47041 net 10.46732
+[03:18:03][effect_impl.cpp:22746]: [2201.6.1] Log effect, file: events/combat.txt line: 1012. SHLAB D1 2 registered
+[03:18:03][effect_impl.cpp:22746]: [2201.6.1] Log effect, file: events/combat.txt line: 1021. SHLAB D1 2 changeable
+[03:18:03][effect_impl.cpp:22746]: [2201.6.1] Log effect, file: events/combat.txt line: 1029. SHLAB D1 2 end pulse
+[03:18:09][effect_impl.cpp:22746]: [2201.7.1] Log effect, file: events/combat.txt line: 1010. SHLAB D1 3 pulse cg 3366.15829 net 20.12111 alloy 490.35306 net 18.56652
+[03:18:09][effect_impl.cpp:22746]: [2201.7.1] Log effect, file: events/combat.txt line: 1012. SHLAB D1 3 registered
+[03:18:09][effect_impl.cpp:22746]: [2201.7.1] Log effect, file: events/combat.txt line: 1021. SHLAB D1 3 changeable
+[03:18:09][effect_impl.cpp:22746]: [2201.7.1] Log effect, file: events/combat.txt line: 1029. SHLAB D1 3 end pulse
+[03:18:09][effect_impl.cpp:22746]: [2201.7.1] Log effect, file: events/combat.txt line: 1010. SHLAB D1 4 pulse cg 3239.03257 net 13.54725 alloy 436.50903 net 15.632
+[03:18:09][effect_impl.cpp:22746]: [2201.7.1] Log effect, file: events/combat.txt line: 1012. SHLAB D1 4 registered
+[03:18:09][effect_impl.cpp:22746]: [2201.7.1] Log effect, file: events/combat.txt line: 1021. SHLAB D1 4 changeable
+[03:18:09][effect_impl.cpp:22746]: [2201.7.1] Log effect, file: events/combat.txt line: 1029. SHLAB D1 4 end pulse
+[03:18:09][effect_impl.cpp:22746]: [2201.7.1] Log effect, file: events/combat.txt line: 1010. SHLAB D1 1 pulse cg 3450.00152 net 21.53203 alloy 427.54793 net 12.08438
+[03:18:09][effect_impl.cpp:22746]: [2201.7.1] Log effect, file: events/combat.txt line: 1012. SHLAB D1 1 registered
+[03:18:09][effect_impl.cpp:22746]: [2201.7.1] Log effect, file: events/combat.txt line: 1021. SHLAB D1 1 changeable
+[03:18:09][effect_impl.cpp:22746]: [2201.7.1] Log effect, file: events/combat.txt line: 1029. SHLAB D1 1 end pulse
+[03:18:09][effect_impl.cpp:22746]: [2201.7.1] Log effect, file: events/combat.txt line: 1010. SHLAB D1 2 pulse cg 3232.05427 net 14.35174 alloy 405.93856 net 10.46815
+[03:18:09][effect_impl.cpp:22746]: [2201.7.1] Log effect, file: events/combat.txt line: 1012. SHLAB D1 2 registered
+[03:18:09][effect_impl.cpp:22746]: [2201.7.1] Log effect, file: events/combat.txt line: 1021. SHLAB D1 2 changeable
+[03:18:09][effect_impl.cpp:22746]: [2201.7.1] Log effect, file: events/combat.txt line: 1029. SHLAB D1 2 end pulse
+[03:18:13][effect_impl.cpp:22746]: [2201.7.22] Log effect, file:  line: 1. SHLIVE D1 no foes or visitors
+[03:18:18][effect_impl.cpp:22746]: [2201.7.22] Log effect, file:  line: 1. SHLIVE D1 player_out ai_in specials_out
+[03:18:20][effect_impl.cpp:22746]: [2201.7.22] Log effect, file:  line: 1. SHLIVE D1 alive no shift

@@ -1,0 +1,13 @@
+[00:19:10][eventmanager.cpp:303]: >=== NAMESPACE > 'shlab' is set to #3100000
+[00:19:10][eventmanager.cpp:303]: >=== NAMESPACE > 'sihaiwater' is set to #10400000
+Workshop missing-file messages (IDs omitted) = 26
+Other nonempty lines = 9
+[00:19:06][static_modifier.cpp:128]: Missing modifier localization: shlab_margin
+[00:19:44][component.cpp:574]: Country 欧诺塔奇公司 cannot build any component in the component set power_core for design Temp 运输舰 and size transport
+[00:19:44][country.cpp:11947]: invalid component template for ship design "Temp 运输舰", Growth Stage 0 on set "能源核心"
+[00:19:44][component.cpp:574]: Country 欧诺塔奇公司 cannot build any component in the component set thruster_components for design Temp 运输舰 and size transport
+[00:19:44][country.cpp:11947]: invalid component template for ship design "Temp 运输舰", Growth Stage 0 on set "推进器"
+[00:19:44][component.cpp:574]: Country 欧诺塔奇公司 cannot build any component in the component set power_core for design Temp 防御站 and size military_station_medium
+[00:19:44][country.cpp:11947]: invalid component template for ship design "Temp 防御站", Growth Stage 0 on set "能源核心"
+[00:19:44][component.cpp:574]: Country 欧诺塔奇公司 cannot build any component in the component set power_core for design Temp 堡垒 and size military_station_large
+[00:19:44][country.cpp:11947]: invalid component template for ship design "Temp 堡垒", Growth Stage 0 on set "能源核心"

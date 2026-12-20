@@ -1,0 +1,202 @@
+[04:40:44][eventmanager.cpp:303]: >=== NAMESPACE > 'shlab' is set to #10200000
+[04:40:44][eventmanager.cpp:303]: >=== NAMESPACE > 'sihaiwater' is set to #10400000
+Workshop missing-file messages (IDs omitted) = 26
+Other nonempty lines = 198
+[04:40:39][static_modifier.cpp:128]: Missing modifier localization: qa_room
+[04:40:39][static_modifier.cpp:128]: Missing modifier localization: qa_drain
+[04:41:42][game_text.cpp:1315]: Unknown property `qa_house` in text: qa_house] \[Root.capital_scope.qa_jobs] \[Root.capital_scope.qa_stable]
+[04:41:42][game_text.cpp:1315]: Unknown property `qa_jobs` in text: qa_jobs] \[Root.capital_scope.qa_stable]
+[04:41:42][game_text.cpp:1315]: Unknown property `qa_stable` in text: qa_stable]
+[04:41:42][government_restrictions_solver.cpp:1448]: create_country/create_rebels at  file: events/shelter.txt line: 93: Failed to randomize ethics
+=== Debug Data ===
+Country Type: awakened_marauders
+Origin: origin_default
+Authority: auth_oligarchic
+Civics: civic_shadow_council civic_cutthroat_politics
+Species Class: HUM
+[04:41:42][government_restrictions_solver.cpp:1448]: create_country/create_rebels at  file: events/shelter.txt line: 93: Failed to randomize ethics
+=== Debug Data ===
+Country Type: awakened_marauders
+Origin: origin_default
+Authority: auth_hive_mind
+Civics: civic_hive_natural_neural_network civic_selective_kinship
+Species Class: HUM
+[04:41:42][government_restrictions_solver.cpp:1448]: create_country/create_rebels at  file: events/shelter.txt line: 93: Failed to randomize ethics
+=== Debug Data ===
+Country Type: awakened_marauders
+Origin: origin_default
+Authority: auth_corporate
+Civics: civic_private_prospectors civic_media_conglomerate
+Species Class: HUM
+[04:41:42][government_restrictions_solver.cpp:1448]: create_country/create_rebels at  file: events/shelter.txt line: 93: Failed to randomize ethics
+=== Debug Data ===
+Country Type: awakened_marauders
+Origin: origin_default
+Authority: auth_imperial
+Civics: civic_philosopher_king civic_scavengers
+Species Class: HUM
+[04:41:42][government_restrictions_solver.cpp:1448]: create_country/create_rebels at  file: events/shelter.txt line: 93: Failed to randomize ethics
+=== Debug Data ===
+Country Type: awakened_marauders
+Origin: origin_default
+Authority: auth_democratic
+Civics: civic_environmental_architects civic_pleasure_seekers
+Species Class: HUM
+[04:41:42][government_restrictions_solver.cpp:1448]: create_country/create_rebels at  file: events/shelter.txt line: 93: Failed to randomize ethics
+=== Debug Data ===
+Country Type: awakened_marauders
+Origin: origin_default
+Authority: auth_dictatorial
+Civics: civic_beastmasters civic_police_state
+Species Class: HUM
+[04:41:42][effect_impl.cpp:8048]: create_country/create_rebels: Failed to find ethics/government configuration with given constraints at  file: events/shelter.txt line: 93
+[04:41:42][government_restrictions_solver.cpp:1448]: create_country/create_rebels at  file: events/shelter.txt line: 93: Failed to randomize ethics
+=== Debug Data ===
+Country Type: awakened_marauders
+Origin: origin_default
+Authority: auth_dictatorial
+Civics: civic_diplomatic_corps civic_selective_kinship
+Species Class: HUM
+Species Traits: trait_organic trait_pc_tundra_preference trait_nonadaptive trait_nascent_stage trait_humanoid_existential_iteroparity trait_communal trait_very_strong
+Ship Categories: default_ship space_amoeba tiyanki voidworm cutholoid crystalline_entity
+[04:41:42][government_restrictions_solver.cpp:1448]: create_country/create_rebels at  file: events/shelter.txt line: 93: Failed to randomize ethics
+=== Debug Data ===
+Country Type: awakened_marauders
+Origin: origin_default
+Authority: auth_hive_mind
+Civics: civic_astrometeorology_hive civic_catalytic_processing
+Species Class: HUM
+Species Traits: trait_organic trait_pc_tundra_preference trait_nonadaptive trait_nascent_stage trait_humanoid_existential_iteroparity trait_communal trait_very_strong
+Ship Categories: default_ship space_amoeba tiyanki voidworm cutholoid crystalline_entity
+[04:41:42][government_restrictions_solver.cpp:1448]: create_country/create_rebels at  file: events/shelter.txt line: 93: Failed to randomize ethics
+=== Debug Data ===
+Country Type: awakened_marauders
+Origin: origin_default
+Authority: auth_oligarchic
+Civics: civic_cutthroat_politics civic_corvee_system
+Species Class: HUM
+Species Traits: trait_organic trait_pc_tundra_preference trait_nonadaptive trait_nascent_stage trait_humanoid_existential_iteroparity trait_communal trait_very_strong
+Ship Categories: default_ship space_amoeba tiyanki voidworm cutholoid crystalline_entity
+[04:41:42][government_restrictions_solver.cpp:1448]: create_country/create_rebels at  file: events/shelter.txt line: 93: Failed to randomize ethics
+=== Debug Data ===
+Country Type: awakened_marauders
+Origin: origin_default
+Authority: auth_imperial
+Civics: civic_environmental_architects civic_environmentalist
+Species Class: HUM
+Species Traits: trait_organic trait_pc_tundra_preference trait_nonadaptive trait_nascent_stage trait_humanoid_existential_iteroparity trait_communal trait_very_strong
+Ship Categories: default_ship space_amoeba tiyanki voidworm cutholoid crystalline_entity
+[04:41:42][government_restrictions_solver.cpp:1448]: create_country/create_rebels at  file: events/shelter.txt line: 93: Failed to randomize ethics
+=== Debug Data ===
+Country Type: awakened_marauders
+Origin: origin_default
+Authority: auth_corporate
+Civics: civic_corporate_hyperspace_specialty civic_corporate_catalytic_processing
+Species Class: HUM
+Species Traits: trait_organic trait_pc_tundra_preference trait_nonadaptive trait_nascent_stage trait_humanoid_existential_iteroparity trait_communal trait_very_strong
+Ship Categories: default_ship space_amoeba tiyanki voidworm cutholoid crystalline_entity
+[04:41:42][government_restrictions_solver.cpp:1448]: create_country/create_rebels at  file: events/shelter.txt line: 93: Failed to randomize ethics
+=== Debug Data ===
+Country Type: awakened_marauders
+Origin: origin_default
+Authority: auth_democratic
+Civics: civic_environmental_architects civic_secret_societies
+Species Class: HUM
+Species Traits: trait_organic trait_pc_tundra_preference trait_nonadaptive trait_nascent_stage trait_humanoid_existential_iteroparity trait_communal trait_very_strong
+Ship Categories: default_ship space_amoeba tiyanki voidworm cutholoid crystalline_entity
+[04:41:42][government_restrictions_solver.cpp:1448]: create_country/create_rebels at  file: events/shelter.txt line: 93: Failed to randomize ethics
+=== Debug Data ===
+Country Type: awakened_marauders
+Origin: origin_default
+Authority: auth_democratic
+Civics: civic_efficient_bureaucracy civic_heroic_tales
+Species Class: MAM
+[04:41:42][government_restrictions_solver.cpp:1448]: create_country/create_rebels at  file: events/shelter.txt line: 93: Failed to randomize ethics
+=== Debug Data ===
+Country Type: awakened_marauders
+Origin: origin_default
+Authority: auth_imperial
+Civics: civic_beastmasters civic_pleasure_seekers
+Species Class: MAM
+[04:41:42][government_restrictions_solver.cpp:1448]: create_country/create_rebels at  file: events/shelter.txt line: 93: Failed to randomize ethics
+=== Debug Data ===
+Country Type: awakened_marauders
+Origin: origin_default
+Authority: auth_dictatorial
+Civics: civic_catalytic_processing civic_merchant_guilds
+Species Class: MAM
+[04:41:42][government_restrictions_solver.cpp:1448]: create_country/create_rebels at  file: events/shelter.txt line: 93: Failed to randomize ethics
+=== Debug Data ===
+Country Type: awakened_marauders
+Origin: origin_default
+Authority: auth_hive_mind
+Civics: civic_void_hive civic_hive_catalytic_processing
+Species Class: MAM
+[04:41:42][government_restrictions_solver.cpp:1448]: create_country/create_rebels at  file: events/shelter.txt line: 93: Failed to randomize ethics
+=== Debug Data ===
+Country Type: awakened_marauders
+Origin: origin_default
+Authority: auth_oligarchic
+Civics: civic_beastmasters civic_pleasure_seekers
+Species Class: MAM
+[04:41:42][government_restrictions_solver.cpp:1448]: create_country/create_rebels at  file: events/shelter.txt line: 93: Failed to randomize ethics
+=== Debug Data ===
+Country Type: awakened_marauders
+Origin: origin_default
+Authority: auth_corporate
+Civics: civic_private_prospectors civic_corporate_scavengers
+Species Class: MAM
+[04:41:42][government_restrictions_solver.cpp:1448]: create_country/create_rebels at  file: events/shelter.txt line: 93: Failed to randomize ethics
+=== Debug Data ===
+Country Type: awakened_marauders
+Origin: origin_default
+Authority: auth_hive_mind
+Civics: civic_hive_galactic_curators civic_diplomatic_corps
+Species Class: MAM
+Species Traits: trait_organic trait_pc_alpine_preference trait_solitary trait_humanoid_existential_iteroparity trait_natural_engineers trait_slow_learners trait_conservational
+Ship Categories: default_ship space_amoeba tiyanki voidworm cutholoid crystalline_entity
+[04:41:42][government_restrictions_solver.cpp:1448]: create_country/create_rebels at  file: events/shelter.txt line: 93: Failed to randomize ethics
+=== Debug Data ===
+Country Type: awakened_marauders
+Origin: origin_default
+Authority: auth_dictatorial
+Civics: civic_corvee_system civic_entropy_drinkers
+Species Class: MAM
+Species Traits: trait_organic trait_pc_alpine_preference trait_solitary trait_humanoid_existential_iteroparity trait_natural_engineers trait_slow_learners trait_conservational
+Ship Categories: default_ship space_amoeba tiyanki voidworm cutholoid crystalline_entity
+[04:41:42][government_restrictions_solver.cpp:1448]: create_country/create_rebels at  file: events/shelter.txt line: 93: Failed to randomize ethics
+=== Debug Data ===
+Country Type: awakened_marauders
+Origin: origin_default
+Authority: auth_imperial
+Civics: civic_feudal_realm civic_functional_architecture
+Species Class: MAM
+Species Traits: trait_organic trait_pc_alpine_preference trait_solitary trait_humanoid_existential_iteroparity trait_natural_engineers trait_slow_learners trait_conservational
+Ship Categories: default_ship space_amoeba tiyanki voidworm cutholoid crystalline_entity
+[04:41:42][government_restrictions_solver.cpp:1448]: create_country/create_rebels at  file: events/shelter.txt line: 93: Failed to randomize ethics
+=== Debug Data ===
+Country Type: awakened_marauders
+Origin: origin_default
+Authority: auth_oligarchic
+Civics: civic_functional_architecture civic_beastmasters
+Species Class: MAM
+Species Traits: trait_organic trait_pc_alpine_preference trait_solitary trait_humanoid_existential_iteroparity trait_natural_engineers trait_slow_learners trait_conservational
+Ship Categories: default_ship space_amoeba tiyanki voidworm cutholoid crystalline_entity
+[04:41:42][government_restrictions_solver.cpp:1448]: create_country/create_rebels at  file: events/shelter.txt line: 93: Failed to randomize ethics
+=== Debug Data ===
+Country Type: awakened_marauders
+Origin: origin_default
+Authority: auth_corporate
+Civics: civic_secret_societies_corporate civic_public_relations_specialists
+Species Class: MAM
+Species Traits: trait_organic trait_pc_alpine_preference trait_solitary trait_humanoid_existential_iteroparity trait_natural_engineers trait_slow_learners trait_conservational
+Ship Categories: default_ship space_amoeba tiyanki voidworm cutholoid crystalline_entity
+[04:41:42][government_restrictions_solver.cpp:1448]: create_country/create_rebels at  file: events/shelter.txt line: 93: Failed to randomize ethics
+=== Debug Data ===
+Country Type: awakened_marauders
+Origin: origin_default
+Authority: auth_democratic
+Civics: civic_shadow_council civic_environmentalist
+Species Class: MAM
+Species Traits: trait_organic trait_pc_alpine_preference trait_solitary trait_humanoid_existential_iteroparity trait_natural_engineers trait_slow_learners trait_conservational
+Ship Categories: default_ship space_amoeba tiyanki voidworm cutholoid crystalline_entity

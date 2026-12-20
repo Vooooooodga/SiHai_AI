@@ -1,0 +1,49 @@
+# ROOT = observer, FROM = currently considered counterpart
+sh_assigned = {
+    any_envoy = { has_envoy_task = { task = spy_network target = from } }
+}
+sh_last_envoy = {
+    sh_assigned = no
+    count_envoy = { count < 2 limit = { has_envoy_task = { task = none } has_envoy_cooldown = no } }
+}
+sh_staff_case = {
+    OR = {
+        sh_assigned = yes
+        AND = {
+            any_envoy = { has_envoy_task = { task = none } has_envoy_cooldown = no }
+            OR = {
+                is_difficulty < 3
+                sh_last_envoy = no
+                NOT = { any_active_first_contact = { always = yes } }
+            }
+        }
+    }
+}
+sh_valid_case = {
+    sh_active = yes
+    exists = from
+    has_country_flag = sh_case@from
+    from = { sh_pressure = yes }
+    is_at_war = no
+    sh_deficit = no
+    sh_special_danger = no
+    NOR = { has_country_flag = sh_reset has_research_agreement = from sh_no_reentry = { PEER = from } }
+}
+# Never consult a target country's networks as its opponent.
+sh_own_operation = {
+    any_spynetwork = {
+        owner = { is_same_value = root }
+        exists = target
+        target = { is_same_value = from }
+        any_espionage_operation = { has_espionage_type = operation_gather_information }
+    }
+}
+sh_own_network_ready = {
+    any_spynetwork = {
+        owner = { is_same_value = root }
+        exists = target
+        target = { is_same_value = from }
+        exists = leader
+        has_available_spy_power >= 10
+    }
+}

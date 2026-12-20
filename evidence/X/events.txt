@@ -1,0 +1,79 @@
+[01:33:54][game_application.cpp:264]: Game Version: Corona Borealis v4.6.2
+[01:34:57][gamestate.cpp:7017]: Generating Galaxy! Random seed for the launch option: random=154762116
+[01:34:57][galaxy_generator.cpp:4569]: Generating World! Specified Seed: 758265704
+[01:35:07][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/patrol.txt line: 19. SHLAB X difficulty 4
+[01:35:07][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/patrol.txt line: 20. SHLAB DLC BioGenesis
+[01:35:07][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/patrol.txt line: 21. SHLAB DLC Nemesis
+[01:35:13][effect_impl.cpp:22746]: [2200.3.11] Log effect, file: events/patrol.txt line: 80. SHLAB X 2 neighbor
+[01:35:13][effect_impl.cpp:22746]: [2200.3.11] Log effect, file: events/patrol.txt line: 81. SHLAB X 2 pressure
+[01:35:13][effect_impl.cpp:22746]: [2200.3.11] Log effect, file: events/patrol.txt line: 82. SHLAB X 2 legal pair
+[01:35:13][effect_impl.cpp:22746]: [2200.3.11] Log effect, file: events/patrol.txt line: 80. SHLAB X 1 neighbor
+[01:35:13][effect_impl.cpp:22746]: [2200.3.11] Log effect, file: events/patrol.txt line: 81. SHLAB X 1 pressure
+[01:35:13][effect_impl.cpp:22746]: [2200.3.11] Log effect, file: events/patrol.txt line: 82. SHLAB X 1 legal pair
+[01:35:13][effect_impl.cpp:22746]: [2200.3.11] Log effect, file: events/patrol.txt line: 80. SHLAB X 3 neighbor
+[01:35:13][effect_impl.cpp:22746]: [2200.3.11] Log effect, file: events/patrol.txt line: 81. SHLAB X 3 pressure
+[01:35:13][effect_impl.cpp:22746]: [2200.3.11] Log effect, file: events/patrol.txt line: 82. SHLAB X 3 legal pair
+[01:35:13][effect_impl.cpp:22746]: [2200.3.13] Log effect, file: events/patrol.txt line: 95. SHLAB X 2 outside sensor
+[01:35:13][effect_impl.cpp:22746]: [2200.3.13] Log effect, common/scripted_effects/qa.txt:27 @ scripted effect qa_readiness at file: events/patrol.txt line: 96. SHLAB X 2 power 219.23438 other 193.75781
+[01:35:13][effect_impl.cpp:22746]: [2200.3.13] Log effect, common/scripted_effects/qa.txt:30 @ scripted effect qa_readiness at file: events/patrol.txt line: 96. SHLAB X 2 home idle
+[01:35:13][effect_impl.cpp:22746]: [2200.3.13] Log effect, common/scripted_effects/qa.txt:31 @ scripted effect qa_readiness at file: events/patrol.txt line: 96. SHLAB X 2 relative unknown
+[01:35:13][effect_impl.cpp:22746]: [2200.3.13] Log effect, file: events/patrol.txt line: 103. SHLAB X 2 alloy
+[01:35:13][effect_impl.cpp:22746]: [2200.3.13] Log effect, file: events/patrol.txt line: 112. SHLAB X 2 no close contact
+[01:35:13][effect_impl.cpp:22746]: [2200.3.13] Log effect, file: events/patrol.txt line: 114. SHLAB X 2 no inference
+[01:35:13][effect_impl.cpp:22746]: [2200.3.13] Log effect, file: events/patrol.txt line: 95. SHLAB X 1 outside sensor
+[01:35:13][effect_impl.cpp:22746]: [2200.3.13] Log effect, common/scripted_effects/qa.txt:27 @ scripted effect qa_readiness at file: events/patrol.txt line: 96. SHLAB X 1 power 201.5625 other 233.32813
+[01:35:13][effect_impl.cpp:22746]: [2200.3.13] Log effect, common/scripted_effects/qa.txt:30 @ scripted effect qa_readiness at file: events/patrol.txt line: 96. SHLAB X 1 home idle
+[01:35:13][effect_impl.cpp:22746]: [2200.3.13] Log effect, common/scripted_effects/qa.txt:31 @ scripted effect qa_readiness at file: events/patrol.txt line: 96. SHLAB X 1 relative unknown
+[01:35:13][effect_impl.cpp:22746]: [2200.3.13] Log effect, file: events/patrol.txt line: 103. SHLAB X 1 alloy
+[01:35:13][effect_impl.cpp:22746]: [2200.3.13] Log effect, file: events/patrol.txt line: 112. SHLAB X 1 no close contact
+[01:35:13][effect_impl.cpp:22746]: [2200.3.13] Log effect, file: events/patrol.txt line: 114. SHLAB X 1 no inference
+[01:35:13][effect_impl.cpp:22746]: [2200.3.13] Log effect, file: events/patrol.txt line: 95. SHLAB X 3 outside sensor
+[01:35:13][effect_impl.cpp:22746]: [2200.3.13] Log effect, common/scripted_effects/qa.txt:27 @ scripted effect qa_readiness at file: events/patrol.txt line: 96. SHLAB X 3 power 184.89844 other 231.07031
+[01:35:13][effect_impl.cpp:22746]: [2200.3.13] Log effect, common/scripted_effects/qa.txt:30 @ scripted effect qa_readiness at file: events/patrol.txt line: 96. SHLAB X 3 home idle
+[01:35:13][effect_impl.cpp:22746]: [2200.3.13] Log effect, common/scripted_effects/qa.txt:31 @ scripted effect qa_readiness at file: events/patrol.txt line: 96. SHLAB X 3 relative unknown
+[01:35:13][effect_impl.cpp:22746]: [2200.3.13] Log effect, file: events/patrol.txt line: 103. SHLAB X 3 alloy
+[01:35:13][effect_impl.cpp:22746]: [2200.3.13] Log effect, file: events/patrol.txt line: 112. SHLAB X 3 no close contact
+[01:35:13][effect_impl.cpp:22746]: [2200.3.13] Log effect, file: events/patrol.txt line: 114. SHLAB X 3 no inference
+[01:35:13][effect_impl.cpp:22746]: [2200.3.14] Log effect, common/scripted_effects/qa.txt:27 @ scripted effect qa_readiness at file: events/patrol.txt line: 138. SHLAB X 2 power 219.23438 other 193.75781
+[01:35:13][effect_impl.cpp:22746]: [2200.3.14] Log effect, common/scripted_effects/qa.txt:30 @ scripted effect qa_readiness at file: events/patrol.txt line: 138. SHLAB X 2 home idle
+[01:35:13][effect_impl.cpp:22746]: [2200.3.14] Log effect, common/scripted_effects/qa.txt:31 @ scripted effect qa_readiness at file: events/patrol.txt line: 138. SHLAB X 2 relative unknown
+[01:35:13][effect_impl.cpp:22746]: [2200.3.14] Log effect, file: events/patrol.txt line: 142. SHLAB X 2 baseline no extra
+[01:35:13][effect_impl.cpp:22746]: [2200.3.14] Log effect, common/scripted_effects/qa.txt:27 @ scripted effect qa_readiness at file: events/patrol.txt line: 138. SHLAB X 1 power 201.5625 other 233.32813
+[01:35:13][effect_impl.cpp:22746]: [2200.3.14] Log effect, common/scripted_effects/qa.txt:28 @ scripted effect qa_readiness at file: events/patrol.txt line: 138. SHLAB X 1 close visible
+[01:35:13][effect_impl.cpp:22746]: [2200.3.14] Log effect, common/scripted_effects/qa.txt:29 @ scripted effect qa_readiness at file: events/patrol.txt line: 138. SHLAB X 1 sensor
+[01:35:13][effect_impl.cpp:22746]: [2200.3.14] Log effect, common/scripted_effects/qa.txt:30 @ scripted effect qa_readiness at file: events/patrol.txt line: 138. SHLAB X 1 home idle
+[01:35:13][effect_impl.cpp:22746]: [2200.3.14] Log effect, common/scripted_effects/qa.txt:31 @ scripted effect qa_readiness at file: events/patrol.txt line: 138. SHLAB X 1 relative unknown
+[01:35:13][effect_impl.cpp:22746]: [2200.3.14] Log effect, common/scripted_effects/sihai_local.txt:19 @ scripted effect sh_sample_edge at file: events/patrol.txt line: 139. SIHAI BORDER PATROL
+[01:35:13][effect_impl.cpp:22746]: [2200.3.14] Log effect, file: events/patrol.txt line: 140. SHLAB X 1 local cover
+[01:35:13][effect_impl.cpp:22746]: [2200.3.14] Log effect, file: events/patrol.txt line: 142. SHLAB X 1 baseline no extra
+[01:35:13][effect_impl.cpp:22746]: [2200.3.14] Log effect, common/scripted_effects/qa.txt:27 @ scripted effect qa_readiness at file: events/patrol.txt line: 138. SHLAB X 3 power 184.89844 other 231.07031
+[01:35:13][effect_impl.cpp:22746]: [2200.3.14] Log effect, common/scripted_effects/qa.txt:28 @ scripted effect qa_readiness at file: events/patrol.txt line: 138. SHLAB X 3 close visible
+[01:35:13][effect_impl.cpp:22746]: [2200.3.14] Log effect, common/scripted_effects/qa.txt:29 @ scripted effect qa_readiness at file: events/patrol.txt line: 138. SHLAB X 3 sensor
+[01:35:13][effect_impl.cpp:22746]: [2200.3.14] Log effect, common/scripted_effects/qa.txt:30 @ scripted effect qa_readiness at file: events/patrol.txt line: 138. SHLAB X 3 home idle
+[01:35:13][effect_impl.cpp:22746]: [2200.3.14] Log effect, common/scripted_effects/qa.txt:31 @ scripted effect qa_readiness at file: events/patrol.txt line: 138. SHLAB X 3 relative unknown
+[01:35:13][effect_impl.cpp:22746]: [2200.3.14] Log effect, file: events/patrol.txt line: 140. SHLAB X 3 local cover
+[01:35:13][effect_impl.cpp:22746]: [2200.3.14] Log effect, file: events/patrol.txt line: 142. SHLAB X 3 baseline no extra
+[01:35:13][effect_impl.cpp:22746]: [2200.3.15] Log effect, common/scripted_effects/qa.txt:27 @ scripted effect qa_readiness at file: events/patrol.txt line: 158. SHLAB X 2 power 219.23438 other 193.75781
+[01:35:13][effect_impl.cpp:22746]: [2200.3.15] Log effect, common/scripted_effects/qa.txt:31 @ scripted effect qa_readiness at file: events/patrol.txt line: 158. SHLAB X 2 relative unknown
+[01:35:13][effect_impl.cpp:22746]: [2200.3.15] Log effect, file: events/sihai_security.txt line: 81. SIHAI WAIT uncertain
+[01:35:13][effect_impl.cpp:22746]: [2200.3.15] Log effect, common/scripted_effects/qa.txt:27 @ scripted effect qa_readiness at file: events/patrol.txt line: 158. SHLAB X 1 power 201.5625 other 233.32813
+[01:35:13][effect_impl.cpp:22746]: [2200.3.15] Log effect, common/scripted_effects/qa.txt:28 @ scripted effect qa_readiness at file: events/patrol.txt line: 158. SHLAB X 1 close visible
+[01:35:13][effect_impl.cpp:22746]: [2200.3.15] Log effect, common/scripted_effects/qa.txt:29 @ scripted effect qa_readiness at file: events/patrol.txt line: 158. SHLAB X 1 sensor
+[01:35:13][effect_impl.cpp:22746]: [2200.3.15] Log effect, common/scripted_effects/qa.txt:31 @ scripted effect qa_readiness at file: events/patrol.txt line: 158. SHLAB X 1 relative unknown
+[01:35:13][effect_impl.cpp:22746]: [2200.3.15] Log effect, common/scripted_effects/sihai_local.txt:23 @ scripted effect sh_sample_edge at common/scripted_effects/sihai_local.txt:31 @ scripted effect sh_border_review at file: events/sihai_security.txt line: 41. SIHAI BORDER GAP
+[01:35:13][effect_impl.cpp:22746]: [2200.3.15] Log effect, file: events/sihai_security.txt line: 49. SIHAI BORDER PRIORITY
+[01:35:13][effect_impl.cpp:22746]: [2200.3.15] Log effect, common/scripted_effects/qa.txt:27 @ scripted effect qa_readiness at file: events/patrol.txt line: 158. SHLAB X 3 power 184.89844 other 231.07031
+[01:35:13][effect_impl.cpp:22746]: [2200.3.15] Log effect, common/scripted_effects/qa.txt:28 @ scripted effect qa_readiness at file: events/patrol.txt line: 158. SHLAB X 3 close visible
+[01:35:13][effect_impl.cpp:22746]: [2200.3.15] Log effect, common/scripted_effects/qa.txt:29 @ scripted effect qa_readiness at file: events/patrol.txt line: 158. SHLAB X 3 sensor
+[01:35:13][effect_impl.cpp:22746]: [2200.3.15] Log effect, common/scripted_effects/qa.txt:31 @ scripted effect qa_readiness at file: events/patrol.txt line: 158. SHLAB X 3 relative unknown
+[01:35:13][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/patrol.txt line: 174. SHLAB X 1 patrol away exposed
+[01:35:13][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/patrol.txt line: 175. SHLAB X 1 alloys only
+[01:35:13][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/patrol.txt line: 174. SHLAB X 3 patrol away exposed
+[01:35:13][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/patrol.txt line: 175. SHLAB X 3 alloys only
+[01:35:16][effect_impl.cpp:22746]: [2200.4.15] Log effect, file: events/sihai_local.txt line: 17. SIHAI BORDER NO CURRENT CONTACT
+[01:35:17][effect_impl.cpp:22746]: [2200.4.18] Log effect, file: events/patrol.txt line: 198. SHLAB X 2 recheck cleared
+[01:35:17][effect_impl.cpp:22746]: [2200.4.18] Log effect, file: events/patrol.txt line: 200. SHLAB X 2 extra closed
+[01:35:17][effect_impl.cpp:22746]: [2200.4.18] Log effect, file: events/patrol.txt line: 198. SHLAB X 1 recheck cleared
+[01:35:17][effect_impl.cpp:22746]: [2200.4.18] Log effect, file: events/patrol.txt line: 200. SHLAB X 1 extra closed
+[01:35:17][effect_impl.cpp:22746]: [2200.4.18] Log effect, file: events/patrol.txt line: 198. SHLAB X 3 recheck cleared
+[01:35:17][effect_impl.cpp:22746]: [2200.4.18] Log effect, file: events/patrol.txt line: 200. SHLAB X 3 extra closed

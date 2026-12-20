@@ -1,0 +1,66 @@
+[01:36:41][game_application.cpp:264]: Game Version: Corona Borealis v4.6.2
+[01:37:41][gamestate.cpp:7017]: Generating Galaxy! Random seed for the launch option: random=322266947
+[01:37:41][galaxy_generator.cpp:4569]: Generating World! Specified Seed: 694800203
+[01:37:51][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/outcomes.txt line: 19. SHLAB Y difficulty 6
+[01:37:51][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/outcomes.txt line: 20. SHLAB DLC BioGenesis
+[01:37:57][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/outcomes.txt line: 59. SHLAB Y 2 synthetic receipt
+[01:37:57][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/outcomes.txt line: 61. SHLAB Y 2 single lock
+[01:37:57][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/outcomes.txt line: 59. SHLAB Y 3 synthetic receipt
+[01:37:57][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/outcomes.txt line: 61. SHLAB Y 3 single lock
+[01:37:57][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/outcomes.txt line: 59. SHLAB Y 4 synthetic receipt
+[01:37:57][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/outcomes.txt line: 61. SHLAB Y 4 single lock
+[01:37:57][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/outcomes.txt line: 59. SHLAB Y 5 synthetic receipt
+[01:37:57][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/outcomes.txt line: 61. SHLAB Y 5 single lock
+[01:37:57][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/outcomes.txt line: 59. SHLAB Y 6 synthetic receipt
+[01:37:57][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/outcomes.txt line: 61. SHLAB Y 6 single lock
+[01:37:57][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/outcomes.txt line: 59. SHLAB Y 7 synthetic receipt
+[01:37:57][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/outcomes.txt line: 61. SHLAB Y 7 single lock
+[01:37:57][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/outcomes.txt line: 59. SHLAB Y 8 synthetic receipt
+[01:37:57][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/outcomes.txt line: 61. SHLAB Y 8 single lock
+[01:37:57][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/outcomes.txt line: 59. SHLAB Y 1 synthetic receipt
+[01:37:57][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/outcomes.txt line: 61. SHLAB Y 1 single lock
+[01:38:03][effect_impl.cpp:22746]: [2200.4.24] Log effect, file: events/outcomes.txt line: 86. SHLAB Y 2 stress input
+[01:38:03][effect_impl.cpp:22746]: [2200.4.24] Log effect, file: events/outcomes.txt line: 87. SHLAB Y 3 solvent input
+[01:38:03][effect_impl.cpp:22746]: [2200.4.24] Log effect, file: events/outcomes.txt line: 87. SHLAB Y 4 solvent input
+[01:38:03][effect_impl.cpp:22746]: [2200.4.24] Log effect, file: events/outcomes.txt line: 87. SHLAB Y 5 solvent input
+[01:38:03][effect_impl.cpp:22746]: [2200.4.24] Log effect, file: events/outcomes.txt line: 87. SHLAB Y 6 solvent input
+[01:38:03][effect_impl.cpp:22746]: [2200.4.24] Log effect, file: events/outcomes.txt line: 87. SHLAB Y 7 solvent input
+[01:38:03][effect_impl.cpp:22746]: [2200.4.24] Log effect, file: events/outcomes.txt line: 87. SHLAB Y 8 solvent input
+[01:38:03][effect_impl.cpp:22746]: [2200.4.24] Log effect, file: events/outcomes.txt line: 86. SHLAB Y 1 stress input
+[01:38:03][effect_impl.cpp:22746]: [2200.4.27] Log effect, file: events/outcomes.txt line: 96. SHLAB Y 2 red first
+[01:38:03][effect_impl.cpp:22746]: [2200.4.27] Log effect, file: events/outcomes.txt line: 97. SHLAB Y 3 green first
+[01:38:03][effect_impl.cpp:22746]: [2200.4.27] Log effect, file: events/outcomes.txt line: 97. SHLAB Y 4 green first
+[01:38:03][effect_impl.cpp:22746]: [2200.4.27] Log effect, file: events/outcomes.txt line: 97. SHLAB Y 5 green first
+[01:38:03][effect_impl.cpp:22746]: [2200.4.27] Log effect, file: events/outcomes.txt line: 101. SHLAB Y 5 simulated interruption
+[01:38:03][effect_impl.cpp:22746]: [2200.4.27] Log effect, file: events/outcomes.txt line: 97. SHLAB Y 6 green first
+[01:38:03][effect_impl.cpp:22746]: [2200.4.27] Log effect, file: events/outcomes.txt line: 97. SHLAB Y 7 green first
+[01:38:03][effect_impl.cpp:22746]: [2200.4.27] Log effect, file: events/outcomes.txt line: 97. SHLAB Y 8 green first
+[01:38:03][effect_impl.cpp:22746]: [2200.4.27] Log effect, file: events/outcomes.txt line: 96. SHLAB Y 1 red first
+[01:38:09][effect_impl.cpp:22746]: [2200.6.24] Log effect, file: events/outcomes.txt line: 86. SHLAB Y 2 stress input
+[01:38:09][effect_impl.cpp:22746]: [2200.6.24] Log effect, file: events/outcomes.txt line: 87. SHLAB Y 3 solvent input
+[01:38:09][effect_impl.cpp:22746]: [2200.6.24] Log effect, file: events/outcomes.txt line: 87. SHLAB Y 4 solvent input
+[01:38:09][effect_impl.cpp:22746]: [2200.6.24] Log effect, file: events/outcomes.txt line: 87. SHLAB Y 6 solvent input
+[01:38:09][effect_impl.cpp:22746]: [2200.6.24] Log effect, file: events/outcomes.txt line: 87. SHLAB Y 7 solvent input
+[01:38:09][effect_impl.cpp:22746]: [2200.6.24] Log effect, file: events/outcomes.txt line: 87. SHLAB Y 8 solvent input
+[01:38:09][effect_impl.cpp:22746]: [2200.6.24] Log effect, file: events/outcomes.txt line: 86. SHLAB Y 1 stress input
+[01:38:09][effect_impl.cpp:22746]: [2200.6.25] Log effect, file: events/sihai_projects.txt line: 89. SIHAI PROJECT DOMESTIC STRAIN
+[01:38:09][effect_impl.cpp:22746]: [2200.6.25] Log effect, file: events/sihai_projects.txt line: 77. SIHAI PROJECT DOMESTIC STABLE
+[01:38:09][effect_impl.cpp:22746]: [2200.6.29] Log effect, file: events/outcomes.txt line: 114. SHLAB Y 2 closed still locked
+[01:38:09][effect_impl.cpp:22746]: [2200.6.29] Log effect, file: events/outcomes.txt line: 118. SHLAB Y 2 neutral
+[01:38:09][effect_impl.cpp:22746]: [2200.6.29] Log effect, file: events/outcomes.txt line: 114. SHLAB Y 3 closed still locked
+[01:38:09][effect_impl.cpp:22746]: [2200.6.29] Log effect, file: events/outcomes.txt line: 115. SHLAB Y 3 strong preference
+[01:38:09][effect_impl.cpp:22746]: [2200.6.29] Log effect, file: events/outcomes.txt line: 114. SHLAB Y 4 closed still locked
+[01:38:09][effect_impl.cpp:22746]: [2200.6.29] Log effect, file: events/outcomes.txt line: 118. SHLAB Y 4 neutral
+[01:38:09][effect_impl.cpp:22746]: [2200.6.29] Log effect, file: events/outcomes.txt line: 122. SHLAB Y 4 bio
+[01:38:09][effect_impl.cpp:22746]: [2200.6.29] Log effect, file: events/outcomes.txt line: 124. SHLAB Y 4 food only
+[01:38:09][effect_impl.cpp:22746]: [2200.6.29] Log effect, file: events/outcomes.txt line: 126. SHLAB Y 4 low food blocked
+[01:38:09][effect_impl.cpp:22746]: [2200.6.29] Log effect, file: events/outcomes.txt line: 114. SHLAB Y 5 closed still locked
+[01:38:09][effect_impl.cpp:22746]: [2200.6.29] Log effect, file: events/outcomes.txt line: 118. SHLAB Y 5 neutral
+[01:38:09][effect_impl.cpp:22746]: [2200.6.29] Log effect, file: events/outcomes.txt line: 114. SHLAB Y 6 closed still locked
+[01:38:09][effect_impl.cpp:22746]: [2200.6.29] Log effect, file: events/outcomes.txt line: 116. SHLAB Y 6 preference
+[01:38:09][effect_impl.cpp:22746]: [2200.6.29] Log effect, file: events/outcomes.txt line: 114. SHLAB Y 7 closed still locked
+[01:38:09][effect_impl.cpp:22746]: [2200.6.29] Log effect, file: events/outcomes.txt line: 116. SHLAB Y 7 preference
+[01:38:09][effect_impl.cpp:22746]: [2200.6.29] Log effect, file: events/outcomes.txt line: 114. SHLAB Y 8 closed still locked
+[01:38:09][effect_impl.cpp:22746]: [2200.6.29] Log effect, file: events/outcomes.txt line: 116. SHLAB Y 8 preference
+[01:38:09][effect_impl.cpp:22746]: [2200.6.29] Log effect, file: events/outcomes.txt line: 114. SHLAB Y 1 closed still locked
+[01:38:09][effect_impl.cpp:22746]: [2200.6.29] Log effect, file: events/outcomes.txt line: 117. SHLAB Y 1 cautious

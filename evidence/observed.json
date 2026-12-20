@@ -1,0 +1,1068 @@
+{
+  "mode": "receipt assertions, not a new live run",
+  "results": [
+    {
+      "trial": "A",
+      "gameSeed": "871073353",
+      "worldSeed": "118338170",
+      "nonWorkshopLines": 6,
+      "exit": 0
+    },
+    {
+      "trial": "B",
+      "gameSeed": "1179435427",
+      "worldSeed": "875314354",
+      "nonWorkshopLines": 2,
+      "exit": 0
+    },
+    {
+      "trial": "C",
+      "gameSeed": "1361651578",
+      "worldSeed": "59224302",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "D",
+      "gameSeed": "1774891125",
+      "worldSeed": "1463489991",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "E",
+      "gameSeed": "245786453",
+      "worldSeed": "191388269",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "F",
+      "gameSeed": "486873947",
+      "worldSeed": "1276155283",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "G",
+      "gameSeed": "618069040",
+      "worldSeed": "412430082",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "H",
+      "gameSeed": "1828648706",
+      "worldSeed": "63811057",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "I",
+      "gameSeed": "2090600346",
+      "worldSeed": "814509118",
+      "nonWorkshopLines": 9,
+      "exit": 0
+    },
+    {
+      "trial": "J",
+      "gameSeed": "112457036",
+      "worldSeed": "303380577",
+      "nonWorkshopLines": 3,
+      "exit": 0
+    },
+    {
+      "trial": "K",
+      "gameSeed": "379815775",
+      "worldSeed": "261417139",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "L",
+      "gameSeed": "258698637",
+      "worldSeed": "1090399286",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "M",
+      "gameSeed": "1002499529",
+      "worldSeed": "75532466",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "N",
+      "gameSeed": "1202151578",
+      "worldSeed": "684490956",
+      "nonWorkshopLines": 8,
+      "exit": 0
+    },
+    {
+      "trial": "O",
+      "gameSeed": "1487396282",
+      "worldSeed": "1675354814",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "P",
+      "gameSeed": "1715123731",
+      "worldSeed": "1657380144",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "Q",
+      "gameSeed": "1993071056",
+      "worldSeed": "1051156828",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "R",
+      "gameSeed": "460241292",
+      "worldSeed": "41265556",
+      "nonWorkshopLines": 2,
+      "exit": 0
+    },
+    {
+      "trial": "S",
+      "gameSeed": "816262398",
+      "worldSeed": "1665751760",
+      "nonWorkshopLines": 1,
+      "exit": 0
+    },
+    {
+      "trial": "T",
+      "gameSeed": "1037694825",
+      "worldSeed": "244807389",
+      "nonWorkshopLines": 8,
+      "exit": 0
+    },
+    {
+      "trial": "U",
+      "gameSeed": "1186641455",
+      "worldSeed": "545585702",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "V",
+      "gameSeed": "1752660085",
+      "worldSeed": "1197092142",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "W",
+      "gameSeed": "2128839036",
+      "worldSeed": "1061791260",
+      "nonWorkshopLines": 6,
+      "exit": 0
+    },
+    {
+      "trial": "X",
+      "gameSeed": "154762116",
+      "worldSeed": "758265704",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "Y",
+      "gameSeed": "322266947",
+      "worldSeed": "694800203",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "Z",
+      "gameSeed": "442485434",
+      "worldSeed": "935812077",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "A1",
+      "gameSeed": "990451596",
+      "worldSeed": "521824562",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "B1",
+      "gameSeed": "1432038396",
+      "worldSeed": "16514514",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "B2",
+      "gameSeed": "1926727206",
+      "worldSeed": "564149238",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "B3",
+      "stage": "main menu only, QA rejected",
+      "nonWorkshopLines": 4,
+      "exit": 0
+    },
+    {
+      "trial": "B4",
+      "gameSeed": "191000036",
+      "worldSeed": "425698743",
+      "nonWorkshopLines": 12,
+      "exit": 0
+    },
+    {
+      "trial": "B5",
+      "gameSeed": "353981233",
+      "worldSeed": "958854687",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "B6",
+      "gameSeed": "497171980",
+      "worldSeed": "2107702477",
+      "nonWorkshopLines": 3,
+      "exit": 0
+    },
+    {
+      "trial": "C1",
+      "gameSeed": "1221653098",
+      "worldSeed": "1138289568",
+      "nonWorkshopLines": 12,
+      "exit": 0
+    },
+    {
+      "trial": "C2",
+      "gameSeed": "1554310901",
+      "worldSeed": "1413221404",
+      "nonWorkshopLines": 9,
+      "exit": 0
+    },
+    {
+      "trial": "C3",
+      "gameSeed": "1701576495",
+      "worldSeed": "1282453634",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "C4",
+      "gameSeed": "1821197171",
+      "worldSeed": "1402594249",
+      "nonWorkshopLines": 4,
+      "exit": 0
+    },
+    {
+      "trial": "C5",
+      "gameSeed": "1952432156",
+      "worldSeed": "911184274",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "C6",
+      "gameSeed": "2087942040",
+      "worldSeed": "1439643316",
+      "nonWorkshopLines": 195,
+      "exit": 0
+    },
+    {
+      "trial": "C7",
+      "gameSeed": "711649846",
+      "worldSeed": "659181065",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "D1",
+      "gameSeed": "1955732438",
+      "worldSeed": "433204126",
+      "nonWorkshopLines": 2,
+      "exit": 0
+    },
+    {
+      "trial": "D2",
+      "gameSeed": "7621635",
+      "worldSeed": "2095488182",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "D3",
+      "gameSeed": "818570374",
+      "worldSeed": "235037940",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "E1",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 1,
+      "exit": 0
+    },
+    {
+      "trial": "E2",
+      "gameSeed": "1641007422",
+      "worldSeed": "1668883251",
+      "nonWorkshopLines": 3,
+      "exit": 0
+    },
+    {
+      "trial": "E3",
+      "gameSeed": "2082777960",
+      "worldSeed": "1250369703",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "F1",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 1,
+      "exit": 0
+    },
+    {
+      "trial": "F2",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "F3",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "F4",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "F5",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "F6",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "F7",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "F8",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "G1",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 198,
+      "exit": 0
+    },
+    {
+      "trial": "G2",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 1,
+      "exit": 0
+    },
+    {
+      "trial": "G3",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 1,
+      "exit": 0
+    },
+    {
+      "trial": "G4",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "G5",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "G6",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "G7",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "G8",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "G9",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "H1",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 6,
+      "exit": 0
+    },
+    {
+      "trial": "H2",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 18,
+      "exit": 0
+    },
+    {
+      "trial": "H3",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "H4",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "H5",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "H6",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "H7",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "H8",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "H9",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "H10",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "J1",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "J2",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "J3",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "J4",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "J5",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "K1",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "K2",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "K3",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "K4",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "K5",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "K6",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "K7",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "L1",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "L2",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "L3",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "L4",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "L5",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "L6",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "L7",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "L8",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "L9",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "M1",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "M2",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 2,
+      "exit": 0
+    },
+    {
+      "trial": "M3",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "M4",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 108,
+      "exit": 0
+    },
+    {
+      "trial": "M5",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "M6",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "M7",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "M8",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "M9",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 14,
+      "exit": 0
+    },
+    {
+      "trial": "M10",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "M11",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "M12",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "M13",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "N1",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "N2",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "N3",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "N4",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "N5",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "N6",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "N7",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "N8",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "N9",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "P1",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "P2",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "P3",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "P4",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "P5",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 1,
+      "exit": 0
+    },
+    {
+      "trial": "P6",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 1,
+      "exit": 0
+    },
+    {
+      "trial": "P7",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "P8",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "P9",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "P10",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "P11",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 228,
+      "exit": 0
+    },
+    {
+      "trial": "P12",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 14,
+      "exit": 0
+    },
+    {
+      "trial": "P13",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 1,
+      "exit": 0
+    },
+    {
+      "trial": "P14",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "Q1",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "Q2",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "Q3",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "Q4",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "Q5",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "Q6",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 15,
+      "exit": 0
+    },
+    {
+      "trial": "Q7",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "Q8",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "Q9",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "Q10",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "Q11",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "Q12",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "R1",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "R2",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "R3",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "R4",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "R5",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "R6",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "R7",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "R8",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "R9",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    },
+    {
+      "trial": "R10",
+      "gameSeed": "1212325994",
+      "worldSeed": "1411448905",
+      "nonWorkshopLines": 0,
+      "exit": 0
+    }
+  ]
+}

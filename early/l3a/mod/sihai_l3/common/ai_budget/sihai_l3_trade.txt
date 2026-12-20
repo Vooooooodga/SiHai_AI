@@ -1,0 +1,26 @@
+# One additive entry. Relative preference only. It neither grants Trade
+# nor orders a specific purchase or negotiation. Suitability is rechecked.
+sihai_l3_trade_contingency = {
+    resource = trade
+    type = expenditure
+    category = trade
+    potential = {
+        sihai_l3_trade_need = yes
+    }
+    weight = {
+        weight = 0.04
+        modifier = {
+            factor = 2
+            has_country_flag = sihai_l3_acute
+        }
+        # Small, provisional culture effects on response, not on observed facts.
+        modifier = {
+            factor = 1.15
+            is_xenophile = yes
+        }
+        modifier = {
+            factor = 0.85
+            is_xenophobe = yes
+        }
+    }
+}

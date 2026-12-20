@@ -1,0 +1,28 @@
+namespace = sihaiwater
+# Two sources may report separate battles. Only infer regional pressure.
+# The second source never extends the first report's lifetime.
+country_event = {
+    id = sihaiwater.33
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_warnable = yes }
+    immediate = {
+        set_timed_country_flag = { flag = sh_inbox days = 30 }
+        remove_country_flag = sh_warned@from
+        set_timed_country_flag = { flag = sh_warned@from days = 720 }
+        if = {
+            limit = { has_country_flag = sh_notice }
+            set_timed_country_flag = { flag = sh_extra days = 150 }
+            set_timed_country_flag = { flag = sh_second_lock days = 155 }
+            set_timed_country_flag = { flag = sh_second@from days = 150 }
+            log = "SIHAI REGIONAL TWO"
+        }
+        else = {
+            set_timed_country_flag = { flag = sh_first@from days = 150 }
+            set_timed_country_flag = { flag = sh_notice days = 150 }
+            set_timed_country_flag = { flag = sh_window days = 360 }
+            log = "SIHAI REGIONAL ONE"
+            # Control arm: no border review after the same signal.
+        }
+    }
+}

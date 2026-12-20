@@ -1,0 +1,13 @@
+# Always in the scoped spy network. Stay inside this owner's selected bilateral case.
+sh_network_case = {
+    exists = owner
+    exists = target
+    target = { sh_active = yes }
+    owner = { sh_watch_target = yes }
+}
+sh_ready_operation = {
+    sh_network_case = yes
+    exists = leader
+    has_available_spy_power >= 10
+    is_running_espionage_operation = no
+}

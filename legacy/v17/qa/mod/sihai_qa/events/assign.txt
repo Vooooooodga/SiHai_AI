@@ -1,0 +1,287 @@
+namespace = shlab
+# Only for a disposable new galaxy. Never point at a real playset.
+country_event = {
+    id = shlab.1
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { is_ai = no is_multiplayer = no is_country_type = default }
+    immediate = { country_event = { id = shlab.2 days = 4 } }
+}
+country_event = {
+    id = shlab.2
+    hide_window = yes
+    is_triggered_only = yes
+    immediate = {
+        if = { limit = { host_has_dlc = "Nemesis" } log = "SHLAB J DLC Nemesis" }
+        if = { limit = { is_difficulty = 4 } log = "SHLAB J difficulty 4" }
+        if = { limit = { is_difficulty = 6 } log = "SHLAB J difficulty 6" }
+        while = {
+            count = 3
+            random_country = {
+                limit = { sh_active = yes is_subject = no has_federation = no exists = capital_scope.solar_system NOT = { has_country_flag = qa_pair } }
+                set_country_flag = qa_pair
+                country_event = { id = shlab.3 }
+            }
+        }
+    }
+}
+country_event = {
+    id = shlab.3
+    hide_window = yes
+    is_triggered_only = yes
+    immediate = {
+        random_country = {
+            limit = { sh_active = yes is_subject = no has_federation = no exists = capital_scope.solar_system NOT = { has_country_flag = qa_pair } }
+            set_country_flag = qa_pair
+            save_event_target_as = qa_third
+        }
+        if = {
+            limit = { exists = event_target:qa_third }
+            # Synthetic shared border made from empty non-owned systems. No vanilla data edits.
+            capital_scope.solar_system = {
+                random_neighbor_system = {
+                    limit = { NOT = { exists = starbase } NOT = { exists = space_owner } }
+                    create_starbase = { size = starbase_outpost owner = event_target:qa_third }
+                }
+            }
+            event_target:qa_third.capital_scope.solar_system = {
+                random_neighbor_system = {
+                    limit = { NOT = { exists = starbase } NOT = { exists = space_owner } }
+                    create_starbase = { size = starbase_outpost owner = root }
+                }
+            }
+            set_visited = event_target:qa_third.capital_scope.solar_system
+            event_target:qa_third = { set_visited = root.capital_scope.solar_system }
+            establish_communications_no_message = event_target:qa_third
+            if = {
+                limit = { NOT = { any_country = { has_country_flag = qa_public } } }
+                set_country_flag = qa_public
+                set_variable = { which = qa_id value = 11 }
+                event_target:qa_third = { set_variable = { which = qa_id value = 12 }  }
+
+                log = "SHLAB J 1 pair"
+            }
+            else_if = {
+                limit = { NOT = { any_country = { has_country_flag = qa_next } } }
+                set_country_flag = qa_next
+                
+                set_variable = { which = qa_id value = 21 }
+                event_target:qa_third = { set_variable = { which = qa_id value = 22 } }
+                log = "SHLAB J pair B"
+            }
+            else = {
+                
+                set_variable = { which = qa_id value = 31 }
+                event_target:qa_third = { set_variable = { which = qa_id value = 32 } }
+                log = "SHLAB J pair C"
+            }
+            country_event = { id = shlab.4 scopes = { from = event_target:qa_third } }
+            event_target:qa_third = {
+                
+                country_event = { id = shlab.4 scopes = { from = root } }
+            }
+        }
+        else = { log = "SHLAB J NO PARTNER" }
+    }
+}
+country_event = {
+    id = shlab.4
+    hide_window = yes
+    is_triggered_only = yes
+    immediate = {
+
+        set_country_flag = qa_peer@from
+        add_modifier = { modifier = shlab_margin days = 1050 }
+        add_opinion_modifier = { who = from modifier = opinion_caught_spying }
+        log = "SHLAB J [Root.qa_id] pair [Root.GetRealName] / [From.GetRealName]"
+        country_event = { id = shlab.5 days = 42 scopes = { from = from } }
+    }
+}
+country_event = {
+    id = shlab.5 is_triggered_only = yes hide_window = yes
+    trigger = { sh_active = yes exists = from has_country_flag = qa_peer@from }
+    immediate = {
+        # Isolate the allocation stage: the same intervention in both groups.
+        set_variable = { which = qa_balance value = 970 }
+        set_resource = { resource = energy value = qa_balance }
+        set_resource = { resource = minerals value = qa_balance }
+        set_variable = { which = qa_balance value = 210 }
+        set_resource = { resource = influence value = qa_balance }
+        set_resource = { resource = alloys value = qa_balance }
+        log = "SHLAB J [Root.qa_id] initial"
+        export_resource_stockpile_to_variable = { resource = influence variable = qa_inf }
+        export_resource_stockpile_to_variable = { resource = energy variable = qa_en }
+        export_resource_income_to_variable = { resource = energy variable = qa_flow }
+        export_resource_stockpile_to_variable = { resource = alloys variable = qa_alloy }
+        log = "SHLAB J [Root.qa_id] ledger [Root.qa_inf] [Root.qa_en] [Root.qa_flow] [Root.qa_alloy]"
+        if = { limit = { any_envoy = { has_envoy_task = { task = none } has_envoy_cooldown = no } } log = "SHLAB J [Root.qa_id] idle" }
+        if = { limit = { count_envoy = { count >= 2 limit = { has_envoy_task = { task = none } has_envoy_cooldown = no } } } log = "SHLAB J [Root.qa_id] spare" }
+        if = { limit = { any_envoy = { has_envoy_task = { task = spy_network target = from } has_envoy_cooldown = yes } } log = "SHLAB J [Root.qa_id] envoy locked" }
+        if = { limit = { any_envoy = { OR = { has_envoy_task = { task = improve_relations } has_envoy_task = { task = harm_relations } } } } log = "SHLAB J [Root.qa_id] diplomatic" }
+        if = { limit = { any_envoy = { has_envoy_task = { task = first_contact } } } log = "SHLAB J [Root.qa_id] discover" }
+        if = { limit = { any_active_first_contact = { always = yes } } log = "SHLAB J [Root.qa_id] pending contact" }
+        if = { limit = { has_ai_expansion_plan = yes } log = "SHLAB J [Root.qa_id] expansion" }
+        if = { limit = { sh_staff_case = yes } log = "SHLAB J [Root.qa_id] staff" }
+        if = { limit = { resource_income_compare = { resource = energy value > 5 } } log = "SHLAB J [Root.qa_id] energy margin" }
+        if = { limit = { sh_attribution = { PEER = from } } log = "SHLAB J [Root.qa_id] known attribution" }
+        if = { limit = { any_spynetwork = { owner = { is_same_value = root } exists = target NOT = { target = { is_same_value = from } } exists = leader } } log = "SHLAB J [Root.qa_id] other network" }
+        if = { limit = { any_spynetwork = { owner = { is_same_value = root } exists = target target = { is_same_value = from } exists = leader } } log = "SHLAB J [Root.qa_id] paired network" }
+        if = { limit = { any_spynetwork = { owner = { is_same_value = root } exists = target target = { is_same_value = from } any_espionage_operation = { NOT = { has_espionage_type = operation_gather_information } } } } log = "SHLAB J [Root.qa_id] paired other" }
+        if = { limit = { has_country_flag = sh_watch sh_watch_budget = yes } log = "SHLAB J [Root.qa_id] case gate" }
+        if = { limit = { has_country_flag = sh_spent NOT = { has_country_flag = sh_watch } } log = "SHLAB J [Root.qa_id] inactive spent" }
+        if = { limit = { has_country_flag = sh_field } log = "SHLAB J [Root.qa_id] awaiting intel" }
+        if = { limit = { sh_assigned = yes } log = "SHLAB J [Root.qa_id] PRE envoy" }
+        if = { limit = { sh_own_operation = yes } log = "SHLAB J [Root.qa_id] PRE gather" }
+        if = { limit = { sh_staff_case = yes } log = "SHLAB J [Root.qa_id] PRE staff" }
+        if = { limit = { sh_watch_budget = yes } log = "SHLAB J [Root.qa_id] PRE budget" }
+        if = { limit = { from = { sh_pressure = yes } } log = "SHLAB J [Root.qa_id] PRE pressure" }
+        if = { limit = { has_intel = { who = from intel = relative_fleet } } log = "SHLAB J [Root.qa_id] PRE fresh" }
+        if = {
+            limit = {
+                sh_staff_case = yes sh_watch_budget = yes from = { sh_pressure = yes }
+                NOR = { has_country_flag = sh_watch has_intel = { who = from intel = relative_fleet } }
+            }
+            log = "SHLAB J [Root.qa_id] controlled intent"
+            sh_begin_inquiry = yes
+            # Keep the underlying country and the timing identical in the sham arm.
+            if = {
+                limit = { check_variable = { which = qa_id value = 22 } }
+                create_country = {
+                    type = marauder_raiders name_list = HUM1 name = "NAME_Test"
+                    effect = { save_event_target_as = qa_signal }
+                }
+            }
+            else = {
+                create_country = {
+                    type = gray_goo name_list = HUM1 name = "NAME_Gray_Goo"
+                    effect = { save_event_target_as = qa_signal }
+                }
+            }
+            if = {
+                limit = {
+                    exists = event_target:qa_signal
+                    event_target:qa_signal = { sh_active = no OR = { is_country_type = gray_goo is_country_type = marauder_raiders } }
+                    NOT = { has_communications = event_target:qa_signal }
+                }
+                if = { limit = { event_target:qa_signal = { is_country_type = gray_goo } } log = "SHLAB J [Root.qa_id] unseen gray" }
+                else = { log = "SHLAB J [Root.qa_id] unseen raid" }
+                if = {
+                    limit = { always = yes } # only experimental switch
+                    country_event = { id = sihaiwater.31 scopes = { from = event_target:qa_signal } }
+                    log = "SHLAB J [Root.qa_id] simulated loss"
+                }
+            }
+            else = { log = "SHLAB J mismatch" }
+        }
+        else = { log = "SHLAB J [Root.qa_id] skipped" }
+        if = { limit = { has_country_flag = sh_hit_unknown } log = "SHLAB J [Root.qa_id] unknown" }
+        if = { limit = { sh_special_danger = yes } log = "SHLAB J [Root.qa_id] identified" }
+        if = { limit = { sh_dispatch_room = no } log = "SHLAB J [Root.qa_id] reserve" }
+        if = { limit = { has_country_flag = sh_watch sh_watch_budget = yes sh_mission_priority = yes } log = "SHLAB J [Root.qa_id] push" }
+        log = "SHLAB J [Root.qa_id] initial end"
+        set_variable = { which = qa_round value = 0 }
+        country_event = { id = shlab.8 days = 1 scopes = { from = from } }
+    }
+}
+country_event = {
+    id = shlab.8 is_triggered_only = yes hide_window = yes
+    trigger = { has_country_flag = qa_pair exists = from has_country_flag = qa_peer@from }
+    immediate = {
+        change_variable = { which = qa_round value = 1 }
+        log = "SHLAB J [Root.qa_id] round [Root.qa_round]"
+        export_resource_stockpile_to_variable = { resource = influence variable = qa_inf }
+        export_resource_stockpile_to_variable = { resource = energy variable = qa_en }
+        export_resource_income_to_variable = { resource = energy variable = qa_flow }
+        export_resource_stockpile_to_variable = { resource = alloys variable = qa_alloy }
+        log = "SHLAB J [Root.qa_id] ledger [Root.qa_inf] [Root.qa_en] [Root.qa_flow] [Root.qa_alloy]"
+        if = { limit = { any_envoy = { has_envoy_task = { task = none } has_envoy_cooldown = no } } log = "SHLAB J [Root.qa_id] idle" }
+        if = { limit = { count_envoy = { count >= 2 limit = { has_envoy_task = { task = none } has_envoy_cooldown = no } } } log = "SHLAB J [Root.qa_id] spare" }
+        if = { limit = { any_envoy = { has_envoy_task = { task = spy_network target = from } has_envoy_cooldown = yes } } log = "SHLAB J [Root.qa_id] envoy locked" }
+        if = { limit = { any_envoy = { OR = { has_envoy_task = { task = improve_relations } has_envoy_task = { task = harm_relations } } } } log = "SHLAB J [Root.qa_id] diplomatic" }
+        if = { limit = { any_envoy = { has_envoy_task = { task = first_contact } } } log = "SHLAB J [Root.qa_id] discover" }
+        if = { limit = { any_active_first_contact = { always = yes } } log = "SHLAB J [Root.qa_id] pending contact" }
+        if = { limit = { has_ai_expansion_plan = yes } log = "SHLAB J [Root.qa_id] expansion" }
+        if = { limit = { sh_staff_case = yes } log = "SHLAB J [Root.qa_id] staff" }
+        if = { limit = { resource_income_compare = { resource = energy value > 5 } } log = "SHLAB J [Root.qa_id] energy margin" }
+        if = { limit = { sh_attribution = { PEER = from } } log = "SHLAB J [Root.qa_id] known attribution" }
+        if = { limit = { any_spynetwork = { owner = { is_same_value = root } exists = target NOT = { target = { is_same_value = from } } exists = leader } } log = "SHLAB J [Root.qa_id] other network" }
+        if = { limit = { any_spynetwork = { owner = { is_same_value = root } exists = target target = { is_same_value = from } exists = leader } } log = "SHLAB J [Root.qa_id] paired network" }
+        if = { limit = { any_spynetwork = { owner = { is_same_value = root } exists = target target = { is_same_value = from } any_espionage_operation = { NOT = { has_espionage_type = operation_gather_information } } } } log = "SHLAB J [Root.qa_id] paired other" }
+        if = { limit = { has_country_flag = sh_watch sh_watch_budget = yes } log = "SHLAB J [Root.qa_id] case gate" }
+        if = { limit = { has_country_flag = sh_spent NOT = { has_country_flag = sh_watch } } log = "SHLAB J [Root.qa_id] inactive spent" }
+        if = { limit = { has_country_flag = sh_field } log = "SHLAB J [Root.qa_id] awaiting intel" }
+        if = { limit = { sh_active = yes } log = "SHLAB J [Root.qa_id] active" }
+        if = { limit = { has_country_flag = sh_watch has_country_flag = sh_case@from } log = "SHLAB J [Root.qa_id] watching" }
+        if = { limit = { sh_valid_case = yes sh_watch_budget = yes } log = "SHLAB J [Root.qa_id] valid" }
+        if = { limit = { sh_assigned = yes } log = "SHLAB J [Root.qa_id] tasked" }
+        if = { limit = { sh_own_network_ready = yes } log = "SHLAB J [Root.qa_id] ready" }
+        if = { limit = { any_spynetwork = { owner = { is_same_value = root } target = { is_same_value = from } sh_ready_operation = yes } } log = "SHLAB J [Root.qa_id] eligible" }
+        if = { limit = { sh_own_operation = yes } log = "SHLAB J [Root.qa_id] gather" }
+        if = { limit = { is_running_espionage_operation = yes } log = "SHLAB J [Root.qa_id] operation" }
+        if = { limit = { has_intel = { who = from intel = relative_fleet } } log = "SHLAB J [Root.qa_id] fresh" }
+        if = { limit = { has_country_flag = sh_defend } log = "SHLAB J [Root.qa_id] defend" }
+        if = { limit = { has_country_flag = sh_parity@from } log = "SHLAB J [Root.qa_id] parity" }
+        if = { limit = { has_country_flag = sh_empty@from } log = "SHLAB J [Root.qa_id] empty" }
+        if = { limit = { has_country_flag = sh_spent } log = "SHLAB J [Root.qa_id] spent" }
+        if = { limit = { has_country_flag = sh_hit_unknown } log = "SHLAB J [Root.qa_id] unknown" }
+        if = { limit = { sh_special_danger = yes } log = "SHLAB J [Root.qa_id] identified" }
+        if = { limit = { sh_dispatch_room = no } log = "SHLAB J [Root.qa_id] reserve" }
+        if = { limit = { has_country_flag = sh_watch sh_watch_budget = yes sh_mission_priority = yes } log = "SHLAB J [Root.qa_id] push" }
+        log = "SHLAB J [Root.qa_id] end"
+        if = {
+            limit = { check_variable = { which = qa_round value < 17 } }
+            country_event = { id = shlab.8 days = 10 scopes = { from = from } }
+        }
+        else_if = {
+            limit = { check_variable = { which = qa_round value < 43 } }
+            country_event = { id = shlab.8 days = 20 scopes = { from = from } }
+        }
+    }
+}
+country_event = {
+    id = shlab.14 is_triggered_only = yes hide_window = yes
+    trigger = { has_country_flag = qa_pair exists = from.owner from.owner = { is_same_value = root } exists = from.target has_country_flag = qa_peer@from.target }
+    immediate = { log = "SHLAB J [Root.qa_id] engine network" }
+}
+espionage_operation_event = {
+    id = shlab.15 is_triggered_only = yes hide_window = yes
+    trigger = {
+        exists = owner exists = spynetwork.target
+        owner = { has_country_flag = qa_pair has_country_flag = qa_peer@root.spynetwork.target }
+    }
+    immediate = {
+        owner = { log = "SHLAB J [This.qa_id] engine chapter" }
+        if = {
+            limit = { has_espionage_type = operation_gather_information }
+            owner = { log = "SHLAB J [This.qa_id] engine gather chapter" }
+        }
+    }
+}
+espionage_operation_event = {
+    id = shlab.16 is_triggered_only = yes hide_window = yes
+    trigger = {
+        exists = owner exists = spynetwork.target
+        owner = { has_country_flag = qa_pair has_country_flag = qa_peer@root.spynetwork.target }
+    }
+    immediate = {
+        owner = { log = "SHLAB J [This.qa_id] engine finished" }
+        if = {
+            limit = { has_espionage_type = operation_gather_information }
+            owner = { log = "SHLAB J [This.qa_id] engine gather finished" }
+        }
+    }
+}
+espionage_operation_event = {
+    id = shlab.17 is_triggered_only = yes hide_window = yes
+    trigger = {
+        exists = owner exists = spynetwork.target
+        owner = { has_country_flag = qa_pair has_country_flag = qa_peer@root.spynetwork.target }
+    }
+    immediate = {
+        owner = { log = "SHLAB J [This.qa_id] engine cancelled" }
+        if = {
+            limit = { has_espionage_type = operation_gather_information }
+            owner = { log = "SHLAB J [This.qa_id] engine gather cancelled" }
+        }
+    }
+}

@@ -1,0 +1,10 @@
+[23:23:03][eventmanager.cpp:303]: >=== NAMESPACE > 'shlab' is set to #10100000
+[23:23:03][eventmanager.cpp:303]: >=== NAMESPACE > 'sihaiwater' is set to #10400000
+Workshop missing-file messages (IDs omitted) = 26
+Other nonempty lines = 6
+[23:22:59][static_modifier.cpp:128]: Missing modifier localization: shlab_shortage
+[23:22:59][static_modifier.cpp:128]: Missing modifier localization: shlab_heavy
+[23:22:59][metascript.cpp:218]: Invalid macro entry in shlab_status: his.fv
+[23:22:59][metascript.cpp:218]: Invalid macro entry in sh_approach: his.GetName
+[23:22:59][metascript.cpp:218]: Invalid macro entry in sh_accept: rom.GetName
+[23:23:08][effect_impl_intel.cpp:112]: "economy" intel does not have level "5" at  file: events/qa.txt line: 131

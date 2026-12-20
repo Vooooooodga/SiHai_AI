@@ -1,0 +1,2 @@
+on_game_start_country = { events = { sihaifour.1 } }
+on_commercial_pact_broken = { events = { sihaifour.2 } }

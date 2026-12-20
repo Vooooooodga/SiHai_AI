@@ -1,0 +1,18 @@
+[07:52:25][eventmanager.cpp:303]: >=== NAMESPACE > 'shlab' is set to #1100000
+[07:52:26][eventmanager.cpp:303]: >=== NAMESPACE > 'sihaiwater' is set to #10400000
+Workshop missing-file messages (IDs omitted) = 26
+Other nonempty lines = 14
+[07:53:13][effect_utils.cpp:99]: Unable to add trait for [reason] rules_leader_cannot_get_normal_trait [at]  file: events/on_action_events_2.txt line: 2794
+[07:53:18][effect_utils.cpp:99]: Unable to add trait for [reason] rules_leader_cannot_get_normal_trait [at]  file: events/leader_events_2.txt line: 733
+[07:53:18][effect_utils.cpp:99]: Unable to add trait for [reason] no_possible_random_trait [at]  file: events/leader_events_2.txt line: 737
+[07:53:21][game_text.cpp:1568]: Unknown promotion `raider_khanate` in text: raider_khanate.GetSpeciesNamePlural]!大大小小的部落第一次停下狂热内战，空前团结在一位H万汗之汗!下。这位统帅以超世之才与坚忍不拔之志，在战士阶级中崭露头角，并最终完成难以置信的统一大业。尽管这些部落不过是由一群狡诈、迷信又好战的物种组成，这位新近加冕的伟大可汗还是赢得了所有[raider_khanate.GetSpeciesName]部落的忠诚与爱戴。
+既然他们已经熄灭内斗的烽火，那[raider_khanate.GetSpeciesNamePlural]便会将目光转向这片星河的其他地方。所有舰队聚集起来，载运着无数狂热战士。尽管他们数个月之前还是刀兵相见的敌人，但现在，他们是渴望一同对外战争扩张的同志了。
+[07:53:21][game_text.cpp:1315]: Unknown property `GetSpeciesNamePlural` in text: GetSpeciesNamePlural]!大大小小的部落第一次停下狂热内战，空前团结在一位H万汗之汗!下。这位统帅以超世之才与坚忍不拔之志，在战士阶级中崭露头角，并最终完成难以置信的统一大业。尽管这些部落不过是由一群狡诈、迷信又好战的物种组成，这位新近加冕的伟大可汗还是赢得了所有[raider_khanate.GetSpeciesName]部落的忠诚与爱戴。
+既然他们已经熄灭内斗的烽火，那[raider_khanate.GetSpeciesNamePlural]便会将目光转向这片星河的其他地方。所有舰队聚集起来，载运着无数狂热战士。尽管他们数个月之前还是刀兵相见的敌人，但现在，他们是渴望一同对外战争扩张的同志了。
+[07:53:21][game_text.cpp:1568]: Unknown promotion `raider_khanate` in text: raider_khanate.GetSpeciesName]部落的忠诚与爱戴。
+既然他们已经熄灭内斗的烽火，那[raider_khanate.GetSpeciesNamePlural]便会将目光转向这片星河的其他地方。所有舰队聚集起来，载运着无数狂热战士。尽管他们数个月之前还是刀兵相见的敌人，但现在，他们是渴望一同对外战争扩张的同志了。
+[07:53:21][game_text.cpp:1315]: Unknown property `GetSpeciesName` in text: GetSpeciesName]部落的忠诚与爱戴。
+既然他们已经熄灭内斗的烽火，那[raider_khanate.GetSpeciesNamePlural]便会将目光转向这片星河的其他地方。所有舰队聚集起来，载运着无数狂热战士。尽管他们数个月之前还是刀兵相见的敌人，但现在，他们是渴望一同对外战争扩张的同志了。
+[07:53:21][game_text.cpp:1568]: Unknown promotion `raider_khanate` in text: raider_khanate.GetSpeciesNamePlural]便会将目光转向这片星河的其他地方。所有舰队聚集起来，载运着无数狂热战士。尽管他们数个月之前还是刀兵相见的敌人，但现在，他们是渴望一同对外战争扩张的同志了。
+[07:53:21][game_text.cpp:1315]: Unknown property `GetSpeciesNamePlural` in text: GetSpeciesNamePlural]便会将目光转向这片星河的其他地方。所有舰队聚集起来，载运着无数狂热战士。尽管他们数个月之前还是刀兵相见的敌人，但现在，他们是渴望一同对外战争扩张的同志了。
+[07:53:21][event.cpp:1616]: Failed to deduce location for event marauder.501 from 'event_target:marauder_rally_point'

@@ -1,0 +1,119 @@
+# ROOT is the defending country except at the starbase callback.
+# Do not infer the sponsor of a raid or the strategic intent of a clan.
+sh_relief_owner = {
+    sh_line_country = yes
+    is_difficulty > 3
+    is_at_war = no
+    has_country_flag = sh_line_duty
+    has_policy_flag = defense_platform_reinforced_plating
+}
+
+# A mobile fleet was destroyed defending an already reinforced port.
+# FROMFROMFROM must actually be visible. A missing combatant leaves no case.
+sh_relief_loss = {
+    sh_relief_owner = yes
+    NOT = { has_country_flag = sh_relief_lock }
+    exists = from
+    exists = fromfrom
+    exists = fromfromfrom
+    has_communications = from
+    fromfrom = { is_ship_class = shipclass_military }
+    exists = fromfrom.solar_system.starbase.fleet
+    fromfrom.solar_system.starbase = {
+        is_owned_by = root
+        is_controlled_by = root
+        has_starbase_size >= starbase_starport
+        fleet = {
+            is_disabled = no
+            has_modifier = defense_platform_reinforced_field
+            any_owned_ship = { is_defense_platform_ship = yes }
+        }
+    }
+    fromfromfrom = {
+        is_in_sensor_range_of_country = root
+        is_cloaked = no
+        is_ship_class = shipclass_military
+        is_owned_by = from
+        exists = solar_system
+        solar_system = { is_same_value = fromfrom.solar_system }
+    }
+    from = { sh_line_enemy = yes is_hostile = root }
+}
+
+# ROOT is the disabled port. Exclude other places, other attackers and
+# unobserved losses even if an unrelated port recently suffered a defeat.
+sh_relief_breach = {
+    exists = owner
+    exists = from
+    exists = from.owner
+    exists = fleet
+    owner = {
+        has_country_flag = sh_relief_open
+        sh_relief_owner = yes
+        has_country_flag = sh_relief_actor@from.owner
+        has_communications = from.owner
+    }
+    is_controlled_by = owner
+    has_starbase_size >= starbase_starport
+    fleet = {
+        has_fleet_flag = sh_relief_site@root.owner
+        has_modifier = defense_platform_reinforced_field
+        is_disabled = yes
+    }
+    from = {
+        is_in_sensor_range_of_country = root.owner
+        is_cloaked = no
+        is_ship_class = shipclass_military
+        exists = solar_system
+        solar_system = { is_same_value = root.solar_system }
+    }
+    from.owner = { sh_line_enemy = yes is_hostile = root.owner }
+}
+
+# Re-use the existing fiscal and civic vetoes. A remaining hostile in a
+# different system or a recovered port does not establish continuing danger.
+sh_relief_need = {
+    sh_relief_owner = yes
+    sh_free = yes
+    sh_industry_room = yes
+    sh_crisis_severe = no
+    has_country_flag = sh_relief_loss_seen
+    has_country_flag = sh_relief_lock
+    NOR = {
+        has_country_flag = sh_assess
+        has_country_flag = sh_repeat
+        has_country_flag = sh_gate_due
+        has_country_flag = sh_diplomatic_review
+        has_country_flag = sh_cg_cost
+    }
+    has_resource = { type = alloys amount < 300 }
+    OR = {
+        AND = { sh_early = yes resource_income_compare = { resource = alloys value < 15 } }
+        AND = { sh_middle = yes resource_income_compare = { resource = alloys value < 20 } }
+        AND = { sh_late = yes resource_income_compare = { resource = alloys value < 25 } }
+    }
+    exists = from
+    has_country_flag = sh_relief_actor@from
+    has_communications = from
+    from = {
+        sh_line_enemy = yes
+        is_hostile = root
+        any_controlled_fleet = {
+            sh_inside = yes
+            is_owned_by = prev
+            is_disabled = no
+            fleet_power > 500
+            exists = solar_system.starbase.fleet
+            solar_system.starbase = {
+                is_owned_by = root
+                is_controlled_by = root
+                has_starbase_size >= starbase_starport
+                fleet = {
+                    has_fleet_flag = sh_relief_site@root
+                    is_disabled = yes
+                    has_modifier = defense_platform_reinforced_field
+                }
+            }
+        }
+    }
+}

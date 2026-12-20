@@ -1,0 +1,7 @@
+qa_hidden = { set_variable = { which = qa_override value = 3600 }
+    set_resource = { resource = minerals value = qa_override }
+    log = "SHLAB F masked supplier" }
+qa_answer = {
+    sh_accept = { KIND = sh_spare }
+    country_event = { id = sihaiwater.15 days = 65 scopes = { from = from } }
+}

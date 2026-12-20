@@ -1,0 +1,34 @@
+# One 30-day observation chain, abandoned after 150 days without staffing.
+# Watch and case markers outlive the final check by 15 days, not the spacing lock.
+sh_begin_inquiry = {
+    set_timed_country_flag = { flag = sh_watch days = 555 }
+    set_timed_country_flag = { flag = sh_case@from days = 555 }
+    set_timed_country_flag = { flag = sh_dispatch days = 145 }
+    set_timed_country_flag = { flag = sh_horizon days = 535 }
+    set_timed_country_flag = { flag = sh_spent days = 720 }
+    country_event = { id = sihaiwater.16 days = 30 scopes = { from = from } }
+    log = "SIHAI WATCH requested"
+}
+sh_end_inquiry = {
+    remove_country_flag = sh_watch
+    remove_country_flag = sh_dispatch
+    remove_country_flag = sh_horizon
+    remove_country_flag = sh_field
+    remove_country_flag = sh_gathering
+    remove_country_flag = sh_capacity
+}
+# Only the owner's attention and the extra operation preference end here.
+sh_inconclusive = {
+    if = {
+        limit = { is_difficulty > 1 }
+        remove_country_flag = sh_empty@from
+        set_timed_country_flag = { flag = sh_empty@from days = 1080 }
+    }
+    sh_end_inquiry = yes
+}
+sh_closed_with_intel = {
+    remove_country_flag = sh_empty@from
+    sh_assess_visible = yes
+    sh_end_inquiry = yes
+    log = "SIHAI CURRENT fleet assessment"
+}

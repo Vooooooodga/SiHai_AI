@@ -1,0 +1,159 @@
+namespace = sihaiwater
+# As in native on_planet_bombarded: carrier ROOT, FROM the bombarder.
+# A second notification can update one existing appeal, never create a second one.
+carrier_event = {
+    id = sihaiwater.80
+    hide_window = yes
+    is_triggered_only = yes
+    pre_triggers = { has_owner = yes }
+    trigger = {
+        exists = owner
+        exists = from
+        OR = {
+            owner = { sh_may_call = yes }
+            sh_sos_repeat_hit = yes
+        }
+        is_controlled_by = owner
+        owner = { has_communications = from }
+        from = { is_crisis_faction = yes }
+    }
+    immediate = {
+        if = {
+            limit = { sh_sos_repeat_hit = yes }
+            owner = {
+                remove_country_flag = sh_sos_attacker@from
+                set_timed_country_flag = { flag = sh_sos_echo days = 22 }
+                log = "SIHAI SHELTER repeat hit"
+            }
+        }
+        else = {
+            if = {
+                limit = { owner = { is_difficulty > 3 } }
+                set_timed_carrier_flag = { flag = sh_sos_site@owner days = 26 }
+                owner = {
+                    set_timed_country_flag = { flag = sh_sos_orbit days = 55 }
+                    set_timed_country_flag = { flag = sh_sos_early days = 16 }
+                    set_timed_country_flag = { flag = sh_sos_attacker@from days = 26 }
+                }
+            }
+            owner = { country_event = { id = sihaiwater.82 scopes = { from = from } } }
+        }
+    }
+}
+# on_colony_attackers_win: ROOT lead attacker, FROM previous colony owner.
+# This event never writes to the special country or the colony.
+country_event = {
+    id = sihaiwater.81
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        is_multiplayer = no
+        is_ai = yes
+        exists = from
+        from = { sh_may_call = yes has_communications = root }
+        is_crisis_faction = yes
+    }
+    immediate = {
+        from = { country_event = { id = sihaiwater.82 scopes = { from = root } } }
+    }
+}
+country_event = {
+    id = sihaiwater.82
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_known_assault = yes }
+    immediate = {
+        log = "SIHAI SHELTER local"
+        sh_send_sos = yes
+    }
+}
+country_event = {
+    id = sihaiwater.83
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        sh_free = yes
+        NOT = { has_country_flag = sh_inbox }
+        sh_sos_live = yes
+    }
+    immediate = {
+        set_timed_country_flag = { flag = sh_inbox days = 30 }
+        if = {
+            limit = { sh_asylum_possible = yes }
+            set_timed_country_flag = { flag = sh_ward_pending days = 35 }
+            set_timed_country_flag = { flag = sh_ward_from@from days = 35 }
+            set_timed_country_flag = { flag = sh_pace days = 90 }
+            country_event = { id = sihaiwater.84 days = 20 scopes = { from = from } }
+            log = "SIHAI SHELTER considering"
+        }
+        else_if = {
+            limit = { sh_sos_relevant = no }
+            log = "SIHAI SHELTER no new access"
+        }
+        else = { log = "SIHAI SHELTER unavailable" }
+    }
+}
+country_event = {
+    id = sihaiwater.84
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_active = yes has_country_flag = sh_ward_pending exists = from has_country_flag = sh_ward_from@from }
+    immediate = {
+        remove_country_flag = sh_ward_pending
+        if = {
+            limit = { sh_asylum_possible = yes }
+            if = {
+                limit = { sh_sos_corroborated = yes }
+                sh_choose_asylum = yes
+            }
+            else = { log = "SIHAI SHELTER stale report" }
+        }
+        else = { log = "SIHAI SHELTER reconsidered" }
+    }
+}
+# Check our own capacity, never attribute pressure to specific people.
+country_event = {
+    id = sihaiwater.85
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_asylum_track = yes }
+    immediate = {
+        if = {
+            limit = { sh_asylum_stress = yes }
+            set_timed_country_flag = { flag = sh_ward_first days = 135 }
+            country_event = { id = sihaiwater.86 days = 120 }
+            log = "SIHAI SHELTER first pressure"
+        }
+        else = {
+            remove_country_flag = sh_ward_track
+            log = "SIHAI SHELTER room remains"
+        }
+    }
+}
+country_event = {
+    id = sihaiwater.86
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_asylum_track = yes has_country_flag = sh_ward_first }
+    immediate = {
+        if = {
+            limit = { sh_asylum_stress = yes }
+            set_timed_country_flag = { flag = sh_ward_load days = 720 }
+            log = "SIHAI SHELTER lasting pressure"
+        }
+        else = { log = "SIHAI SHELTER recovered" }
+        remove_country_flag = sh_ward_first
+        remove_country_flag = sh_ward_track
+    }
+}
+country_event = {
+    id = sihaiwater.87
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        sh_active = yes
+        last_changed_policy = refugees
+        OR = { has_country_flag = sh_ward_pending has_country_flag = sh_ward_track }
+    }
+    immediate = { sh_clear_shelter_review = yes }
+}

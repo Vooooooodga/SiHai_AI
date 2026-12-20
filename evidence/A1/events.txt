@@ -1,0 +1,30 @@
+[01:47:48][game_application.cpp:264]: Game Version: Corona Borealis v4.6.2
+[01:48:41][gamestate.cpp:7017]: Generating Galaxy! Random seed for the launch option: random=990451596
+[01:48:41][galaxy_generator.cpp:4569]: Generating World! Specified Seed: 521824562
+[01:48:59][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/contact.txt line: 11. SHLAB A1 difficulty 2
+[01:48:59][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/contact.txt line: 12. SHLAB DLC Distant Stars
+[01:48:59][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/contact.txt line: 13. SHLAB DLC Apocalypse
+[01:48:59][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/contact.txt line: 14. SHLAB A1 original clan excluded
+[01:48:59][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/contact.txt line: 29. SHLAB A1 raid identity
+[01:48:59][effect_impl.cpp:22746]: [2200.1.6] Log effect, file: events/contact.txt line: 42. SHLAB A1 raid unknown only
+[01:48:59][effect_impl.cpp:22746]: [2200.1.7] Log effect, file: events/contact.txt line: 107. SHLAB A1 crisis identity
+[01:48:59][effect_impl.cpp:22746]: [2200.1.7] Log effect, file: events/contact.txt line: 50. SHLAB A1 raid link quiet
+[01:48:59][effect_impl.cpp:22746]: [2200.1.7] Log effect, file: events/sihai_attack.txt line: 36. SIHAI DIRECT INCURSION
+[01:48:59][effect_impl.cpp:22746]: [2200.1.8] Log effect, file: events/contact.txt line: 58. SHLAB A1 raid under fire
+[01:48:59][effect_impl.cpp:22746]: [2200.1.8] Log effect, file: events/sihai_external.txt line: 72. SIHAI RAID LOSS
+[01:48:59][effect_impl.cpp:22746]: [2200.1.8] Log effect, file: events/contact.txt line: 120. SHLAB A1 crisis unknown only
+[01:49:00][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/contact.txt line: 66. SHLAB A1 raid loss classified
+[01:49:00][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/contact.txt line: 128. SHLAB A1 crisis link quiet
+[01:49:00][effect_impl.cpp:22746]: [2200.1.9] Log effect, file: events/sihai_attack.txt line: 27. SIHAI DIRECT CRISIS
+[01:49:00][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/contact.txt line: 136. SHLAB A1 crisis under fire
+[01:49:00][effect_impl.cpp:22746]: [2200.1.10] Log effect, file: events/sihai_external.txt line: 60. SIHAI CRISIS LOSS
+[01:49:00][effect_impl.cpp:22746]: [2200.1.11] Log effect, file: events/contact.txt line: 144. SHLAB A1 crisis loss classified
+[01:49:06][effect_impl.cpp:22746]: [2200.3.12] Log effect, file: events/contact.txt line: 76. SHLAB A1 raid checked 63
+[01:49:06][effect_impl.cpp:22746]: [2200.3.14] Log effect, file: events/contact.txt line: 154. SHLAB A1 crisis checked 63
+[01:49:12][effect_impl.cpp:22746]: [2200.5.13] Log effect, file: events/contact.txt line: 82. SHLAB A1 raid checked 124
+[01:49:12][effect_impl.cpp:22746]: [2200.5.15] Log effect, file: events/contact.txt line: 160. SHLAB A1 crisis checked 124
+[01:49:18][effect_impl.cpp:22746]: [2200.7.14] Log effect, file: events/contact.txt line: 88. SHLAB A1 raid checked 185
+[01:49:19][effect_impl.cpp:22746]: [2200.7.16] Log effect, file: events/contact.txt line: 166. SHLAB A1 crisis checked 185
+[01:49:39][effect_impl.cpp:22746]: [2201.1.14] Log effect, file: events/contact.txt line: 94. SHLAB A1 raid checked 365
+[01:49:39][effect_impl.cpp:22746]: [2201.1.16] Log effect, file: events/contact.txt line: 172. SHLAB A1 crisis checked 365
+[01:49:47][effect_impl.cpp:22746]: [2201.1.29] Log effect, file:  line: 1. SHLIVE A1 two_clear

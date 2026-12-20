@@ -1,0 +1,482 @@
+<!doctype html><html lang="zh-Hans"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>矿藏与承诺 · 四海 05</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f3ec;color:#1b332f;font:16px/1.68 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft Yahei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1140px;margin:auto;padding:36px 28px}header,.line,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{border-top:3px solid #163f38;padding:19px 0 10px}h1,h2,h3,p{margin:0}h1{font-size:clamp(29px,4vw,42px);line-height:1.42;font-weight:630;letter-spacing:.6px}h2{font-size:18px}h3{font-size:15px}p+p{margin-top:9px}.sub,.hint,small,footer,.key{color:#53665f;font-size:13px}.sub{letter-spacing:2px;color:#346059;font-weight:600}.key{font-size:14px}.intro{max-width:850px;color:#314a45;margin-bottom:16px}nav{justify-content:flex-start;gap:8px;margin-bottom:14px}button{font:inherit;cursor:pointer;background:#fffdf9;color:#19443d;font-size:14px;border:1px solid #b6c8bf;padding:7px 13px;border-radius:7px}button:hover{background:#e1f0e8}button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #ecae64;outline-offset:3px}
+.grid{display:grid;grid-template-columns:minmax(285px, .86fr) minmax(0,1.55fr);gap:16px}.card{background:#fffefa;border:1px solid #d8ded5;padding:21px;border-radius:13px}.in label{display:block;font-size:14px;margin-top:12px}output{float:right;color:#0e7163;font-weight:620}input{accent-color:#127c68;vertical-align:middle}input[type=range]{width:100%;display:block;margin:6px 0 0;height:16px}hr{border:0;border-bottom:1px solid #dfe4dc;margin:19px 0}
+.rec{background:#123f39;color:#f9faf5;border-radius:12px;padding:19px 22px;margin:0 0 14px}.rec h2{font-size:26px;font-weight:600;color:#b3efcc;margin:2px 0 6px}.rec p{font-size:14px}.rec .sub{color:#b1cfbf}.legend{display:flex;gap:15px;flex-wrap:wrap;font-size:12px;margin:9px 0 4px;color:#405b55}.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px}.own{background:#718bb0}.press{background:#cc7949}.agree{background:#278973}.bar{display:flex;overflow:hidden;height:11px;border-radius:5px;margin:6px 0 2px}.bar div{min-width:0}.row{padding:10px 0 8px;border-bottom:1px solid #e0e6df}.row .line{font-size:14px}.muted{color:#72827c}.pos{color:#097260}.neg{color:#a1432d}.branches{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.branches div{background:#edf3ed;padding:11px 13px;border-radius:8px}.branches strong{font-size:17px;display:block}.branches small{display:block}.notice{color:#6c522b;background:#f8f1dd;padding:10px 13px;border-radius:7px;font-size:14px;margin-top:12px}details{margin-top:14px}summary{cursor:pointer;font-weight:600}details p{font-size:14px;margin-top:10px}footer{margin-top:14px}#gut{padding-top:9px}.tiny{font-size:12px}.choices{margin-top:15px}#metric{color:#0b7160;font-size:15px}.frame{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+@media(max-width:770px){main{padding:16px 13px}.grid{grid-template-columns:1fr}.card,.rec{padding:16px}.branches div{padding:10px}.legend{gap:9px}button{font-size:13px;padding:7px 8px}header .key{display:none}}
+
+main{max-width:1210px}.grid{grid-template-columns:minmax(274px,.76fr) minmax(0,1.7fr);align-items:start}.stack{display:grid;gap:14px;min-width:0}.rec{margin:0}.rec h2{font-size:25px}.rec small{color:#c5ddce}select{display:block;max-width:100%;width:100%;padding:6px 4px;background:#f7f6ee;border:1px solid #ccd4ca;color:#143e36;font:inherit;border-radius:6px;margin-top:3px}
+.scores{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:13px}.scores div{background:#ffffff10;border-top:1px solid #ffffff32;padding:7px 10px;border-radius:5px}.scores b{font-size:21px;color:#fff;display:block}.tile{display:block;font-size:13px;font-weight:400}.chart{width:100%;margin:10px 0 5px;display:block;overflow:visible}svg text{font:13px -apple-system,"PingFang SC",sans-serif;fill:#5b6e66}.memo{border-left:3px solid #ba683a;padding-left:12px;font-size:14px;margin:8px 0}
+table{width:100%;border-collapse:collapse;font-size:14px;white-space:nowrap}th,td{text-align:right;border-bottom:1px solid #e0e5db;padding:7px 10px}th:first-child,td:first-child{text-align:left}th{font-weight:500;color:#4e675e}tbody tr.active{background:#e9f3ed}td button{border:none;font-weight:550;text-align:left;padding:2px 4px;color:#185a49;background:transparent;text-decoration:underline;text-decoration-color:#819788;text-underline-offset:3px}.scroll{overflow-x:auto;margin-top:10px}#view{max-width:255px;font-size:14px}.sideby{display:grid;grid-template-columns:1fr 1fr;gap:9px}.sideby label{margin-top:3px}.legend i{border-radius:2px}.smallink{font-size:13px;color:#826039}.route{font-weight:600;color:#085f4f}.mini{padding:6px 0;color:#4b655b;font-size:14px}#notes>p{font-size:14px;margin-top:8px}.tag{color:#166b5c;font-size:14px}.warn{color:#af512a}button:disabled{opacity:.6}label:has(input:disabled){opacity:.62}#cost{padding:12px;background:#f1f4ed;border-radius:7px;margin-top:9px;font-size:13px}summary{font-size:15px}
+@media(max-width:800px){.grid{grid-template-columns:1fr}.scores div{padding:6px}.scores b{font-size:18px}.scores small{font-size:12px}.line h2{font-size:17px}.stack{gap:12px}#view{max-width:100%}svg text{font-size:15px}td,th{padding:6px}table{font-size:13px}}
+</style></head><body><main>
+<header><div><div class="sub">四海　/　文明决策实验 05</div><h1>矿不够了，先做哪件事？</h1></div><span class="key">L2　·　未来 24 个月</span></header>
+<p class="intro">开采新矿也得先花矿。甲国可以求购、进口、开矿、科研、勘探，或先弄清邻国能否供货。每次只建议一个动作，后续步骤用来估算风险。</p>
+<nav><span class="key">载入对照</span><button id="pre0">没有新情报</button><button id="pre1">可靠履约</button><button id="pre2">近期断供</button><button id="pre3">特使在任</button><button id="pre4">矿工充足</button><button id="pre5">资源勘探</button><button id="pre6">新矿已在建</button></nav>
+<div class="grid">
+<div class="card in"><h2>甲国的条件</h2>
+<label>可动用矿石 <output id="stockN"></output><input type="range" id="stock" min="0" max="960" step="30"></label>
+<label>每月矿石净缺口 <output id="burnN"></output><input type="range" id="burn" min="0" max="60" step="5"></label>
+<label>可动用贸易储备 <output id="tradeN"></output><input type="range" id="trade" min="0" max="900" step="10"></label>
+<label>现有矿工基础月产量 <output id="minerBaseN"></output><input type="range" id="minerBase" min="0" max="900" step="20"></label>
+<p class="hint">净缺口保持独立。改变现有矿工产量，只影响本次研究能带来多少额外产出。</p>
+<label><input type="checkbox" id="committed"> 已有另一个矿区，3 个月后月产 +36</label>
+<hr><h2>甲国对乙国的判断</h2>
+<label>最近收到的供货报告<select id="evidence"><option value="none">暂无新消息</option><option value="clear">按约交货</option><option value="break">供货中断</option><option value="hidden">未接收到该消息</option></select></label>
+<label>报告距今 <output id="ageN"></output><input type="range" id="age" min="0" max="1440" step="30"></label>
+<label>特使当前岗位<select id="envoy"><option value="free">空闲</option><option value="active">已在乙国建网</option><option value="posted">正在丙国改善关系</option><option value="locked">现职不可撤回</option><option value="other">另有其他任务</option></select></label>
+<label>新报告的预计准确率 <output id="trustN"></output><input type="range" id="trust" min="50" max="100" step="1"></label>
+<hr><h2>偏好与行动约束</h2>
+<label>每单位缺矿的损失 <output id="fragilityN"></output><input type="range" id="fragility" min="0.5" max="6" step=".5"></label>
+<label>每单位进口的依赖代价 <output id="independenceN"></output><input type="range" id="independence" min="0" max=".5" step=".025"></label>
+<label>发现可用矿藏的概率 <output id="discoveryN"></output><input type="range" id="discovery" min="0" max="100" step="5"></label>
+<div class="sideby"><label><input type="checkbox" id="market"> 可进市场</label><label><input type="checkbox" id="treaty"> 可向乙国进口</label><label><input type="checkbox" id="science"> 可研究采矿</label><label><input type="checkbox" id="workers"> 可增开矿区</label><label><input type="checkbox" id="survey"> 可勘探建站</label></div>
+<p class="hint">这里模拟普通非玩家帝国。原版内政和政体不变。开关只代表本次快照是否有资格行动。</p></div>
+<div class="stack">
+<div class="rec" aria-live="polite"><div class="sub">本次只建议</div><h2 id="action"></h2><p id="because"></p>
+<div class="scores"><div><small>原库存可撑</small><b id="months"></b></div><div><small>估计供货失败率</small><b id="risk"></b></div><div><small>较维持现状减损</small><b id="saved"></b></div></div></div>
+<div class="card">
+<div class="line"><h2>逐月库存</h2><select id="view" aria-label="选择需要对比的即时路线"></select></div>
+<div class="legend"><span><i class="agree"></i>所选路线的期望库存</span><span><i class="own"></i>维持现状</span><span><i class="press"></i>有分支出现缺口的月份</span></div>
+<div id="graph"></div><p class="memo" id="watch"></p><p class="hint" id="branch"></p>
+<div id="cost"></div></div>
+<div class="card"><div class="line"><h2>要不要等一份新情报？</h2><span id="verdict" class="tag"></span></div><div id="intel"></div></div>
+</div></div>
+<div class="card choices">
+<div class="line"><h2>立即开始的可行路线</h2><span class="hint">点选路线查看上方曲线　·　总损失越小越好</span></div><div class="scroll"><table><thead><tr><th>先后顺序</th><th>出现缺口概率</th><th>预计缺矿量</th><th>贸易支出</th><th>建设耗矿</th><th>总损失</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p class="hint" id="excluded"></p></div>
+<details id="notes" class="card"><summary>模型怎样算，哪些来自原版？</summary>
+<p>每次调整都重新计算同一观察日。3 种短期补充方式（无、市场、向乙国进口）和 4 种长期方案（无、矿区、科研、勘探）组成 12 条路线。两步路线至少相隔一个月。不会预先执行第二步。</p>
+<p>市场用 390 贸易换 300 矿。进口等待一个月，若成功，接下来的 18 个月每月用 18 贸易换 30 矿，失败则无交付且不付款。简化为整份协议成功或失败。近期履约与断供都是有噪声的证据，不能说明对方故意背约。</p>
+<p>普通矿区支付 300 矿，工期 8 个月，假设有工人后每月净增 48 矿。科研 6 个月后让已有矿工基础产量提高 5%。勘探 4 个月后才知道是否发现矿藏，成功后投入 100 矿并再等 3 个月，假定每月增产 30。假设空间和人力均满足对应开关。矿区与采矿站月维护为 1 能量，模拟中能量可支配总量为 60。任何可能分支中付不起必要成本的路线均排除。</p>
+<p>缺矿量按各月无法满足的需求相加，库存下限为 0。后来补货不能抹掉既有损失。损失还包括月末平均储备缺口、期末可持续性缺口、贸易支出、项目机会成本及进口依赖代价。维护费在可行性上逐月核算，评分按整年维护承诺估价，避免因为少计末期维护而偏爱拖延。所有细项见源码和说明。</p>
+<p>甲国对这一份协议的初始失败估计为 12%。旧报告假设双向准确率 96%，相对先验的偏差每 360 天减半。情报实验假设新报告能协助判断履约风险，60 天取得，调离现职另需 360 天。对两种报告分别选后续路线，按报告概率加权。等待成本、任务成本和离职成本均单列。假设考察期间风险源不变，分析期内没有第二轮情报。</p>
+<p>取自本机原版静态定义的只有部分基础数值，例如普通矿区造价、工期、维护、矿工科研加成、常规采矿站造价及特使冷却。其余产量、工期、价格、概率、决策窗口和偏好是实验设置。没有模拟真实市场撮合、对手谈判、连续重规划或真实赤字局势。</p></details>
+<footer><span>四海　·　文明决策内核 0.2</span><span>与游戏隔离　不联网　不读取存档　刷新恢复默认</span></footer>
+</main><script>
+"use strict";
+// Observer-only model. It returns advice and an immutable-by-convention successor state.
+// It has no game, disk, clock, random-number or network dependencies.
+const EnvoyPolicy = (() => {
+  const EPS = 1e-9;
+  const id = x => typeof x === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(x);
+  const day = x => Number.isSafeInteger(x) && x >= 0;
+  const nonnegative = x => Number.isFinite(x) && x >= 0;
+  const probability = x => nonnegative(x) && x <= 1;
+  const quality = x => probability(x) && x >= 0.5;
+  const kinds = new Set(["spy_network", "improve_relations"]);
+  const key = m => m.kind + "/" + m.target;
+  function requireThat(condition, field) {
+    if (!condition) throw new Error("invalid " + field);
+  }
+  // Symmetric two-state model, with the observer's prior as stationary probability.
+  function predict(cell, now, prior, halfLife) {
+    if (!cell) return prior;
+    return prior + (cell.p - prior) * Math.pow(0.5,(now - cell.day)/halfLife);
+  }
+  function observe(p, report) {
+    const r = report.accuracy;
+    const positive = report.alert ? r : 1-r;
+    const w = p*positive + (1-p)*(1-positive);
+    requireThat(w > 0, "impossible evidence");
+    return p*positive/w;
+  }
+  // Reduction in expected loss for a hypothetical binary precaution.
+  // A positive or negative report is observable only if it actually arrives.
+  function informationValue(p, loss, precaution, r) {
+    requireThat(probability(p) && nonnegative(loss) && nonnegative(precaution) && quality(r), "belief parameters");
+    const pos = p*r+(1-p)*(1-r);
+    const before = Math.min(p*loss, precaution);
+    const after = Math.min(p*r*loss,pos*precaution)
+                + Math.min(p*(1-r)*loss,(1-pos)*precaution);
+    return Math.max(0,before-after);
+  }
+  // Shared feasibility calculation for both kinds of decision.
+  function timetable(m,dayNow,envoy,incumbent) {
+    const active = m.id === incumbent;
+    if (!active && m.allowed !== true) return {id:m.id, feasible:false, reason:"not_allowed"};
+    if (!active && incumbent && !envoy.canWithdraw)
+      return {id:m.id, feasible:false, reason:"locked"};
+    const delay = active ? 0 : incumbent ? envoy.cooldown : Math.max(0,envoy.readyDay-dayNow);
+    const time = delay + m.lead;
+    if (!active && time > m.window)
+      return {id:m.id, feasible:false, reason:"too_late", time};
+    return {active,feasible:true,time};
+  }
+  function assess(m,p,dayNow,envoy,incumbent) {
+    const timing=timetable(m,dayNow,envoy,incumbent);
+    if(!timing.feasible) return timing;
+    const {active,time}=timing;
+    const value = m.kind==="spy_network"
+      ? informationValue(p,m.loss,m.precaution,m.accuracy)
+      : (1-p)*m.calmValue + p*m.alertValue;
+    const delivered = time <= m.window ? m.delivery : 0;
+    const exitCost = !active && incumbent ? envoy.lossOnWithdrawal : 0;
+    return {id:m.id, active, feasible:true, p, time, value, delivered,
+      score:delivered*value-m.cost-exitCost, cost:m.cost, exitCost};
+  }
+  // Input is a projection of ONE observer's legitimately visible data.
+  // One fused, time-ordered, independent evidence packet per target per observation day.
+  function evaluate(previous, f, observeOnly) {
+    const skip = (status,state=null,detail="") => ({status,state,detail,advice:null,rows:[]});
+    if (!f || f.controller!=="ai" || f.playerOwned!==false) return skip("excluded");
+    if (!id(f.owner) || (previous && previous.owner!==f.owner)) return skip("wrong_owner");
+    try {
+      requireThat(day(f.day) && day(f.reviewEvery) && f.reviewEvery>0 &&
+                  nonnegative(f.halfLife) && f.halfLife>0, "clock");
+      const prev = previous || {owner:f.owner, day:-1, lastReview:null, cells:[]};
+      requireThat(Number.isSafeInteger(prev.day) && prev.day>=-1 &&
+        (prev.lastReview===null || (day(prev.lastReview) && prev.lastReview<=prev.day)), "state");
+      if (prev.day>=f.day) return skip("old_frame", previous);
+      const cells=new Map();
+      for (const c of prev.cells) {
+        requireThat(id(c.target) && c.target!==f.owner && day(c.day) && c.day<=prev.day &&
+                    probability(c.p) && !cells.has(c.target),"stored evidence");
+        cells.set(c.target,c);
+      }
+      const beliefs=new Map(), ignored=[];
+      for (const c of f.contacts) {
+        requireThat(id(c.id) && c.id!==f.owner && !beliefs.has(c.id) &&
+                    probability(c.prior) && c.prior>0 && c.prior<1,"contact");
+        let old=cells.get(c.id);
+        const report=c.report;
+        if(report && report.visible===true){
+          requireThat(day(report.day) && report.day<=f.day &&
+                     typeof report.alert==="boolean" && quality(report.accuracy),"report");
+          if(!old || report.day>old.day){
+            const p=observe(predict(old,report.day,c.prior,f.halfLife),report);
+            old={target:c.id,day:report.day,p};
+            cells.set(c.id,old);
+          } else ignored.push(c.id);
+        }
+        beliefs.set(c.id,predict(old,f.day,c.prior,f.halfLife));
+      }
+      const state={owner:f.owner,day:f.day,lastReview:prev.lastReview,cells:[...cells.values()]};
+      const view={beliefs:Object.fromEntries(beliefs),ignored};
+      if(prev.lastReview!==null && f.day-prev.lastReview<f.reviewEvery)
+        return {...skip("waiting",state),...view};
+      if(observeOnly) return {status:"ready",state,...view};
+      const e=f.envoy;
+      if(!e || e.availableForReview!==true)
+        return {...skip("unavailable",state),...view};
+      requireThat((e.current===null || typeof e.current==="string") &&
+                  typeof e.canWithdraw==="boolean" && day(e.readyDay) && day(e.cooldown) &&
+                  nonnegative(e.lossOnWithdrawal),"envoy");
+      const seen=new Set(), rows=[];
+      for(const m of f.missions){
+        requireThat(kinds.has(m.kind) && beliefs.has(m.target) && !seen.has(key(m)), "mission");
+        seen.add(key(m));
+        requireThat(day(m.lead) && day(m.window) && probability(m.delivery) && nonnegative(m.cost),"estimate");
+        if(m.kind==="spy_network"){
+          requireThat(nonnegative(m.loss) && nonnegative(m.precaution) && quality(m.accuracy),"network");
+        } else {
+          requireThat(Number.isFinite(m.calmValue) && Number.isFinite(m.alertValue),"diplomacy");
+        }
+        rows.push(assess({...m,id:key(m)},beliefs.get(m.target),f.day,e,e.current));
+      }
+      // Do not withdraw from an assignment not represented by this model.
+      if(e.current!==null && !seen.has(e.current)) return {...skip("unsupported_assignment",state),...view};
+      const fixed = e.current!==null && !e.canWithdraw;
+      const idle={id:null,score:e.current===null?0:-e.lossOnWithdrawal,feasible:!fixed};
+      const eligible=rows.filter(r=>r.feasible);
+      let winner=e.current===null?idle:eligible.find(r=>r.active);
+      // Ties preserve the status quo, then prefer no new order, then stable ids.
+      eligible.sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);
+      for(const option of [idle,...eligible]){
+        if(option.feasible && option.score>winner.score+EPS) winner=option;
+      }
+      const action=winner.id===e.current?(e.current?"keep":"idle"):
+        e.current?"recall":e.readyDay>f.day?"wait":"assign";
+      // A recall never assigns a second mission. The next review needs a fresh snapshot.
+      const advice={action,goal:winner.id,score:winner.score,
+        earliest:action==="recall"?f.day+e.cooldown:action==="wait"?e.readyDay:f.day};
+      state.lastReview=f.day;
+      return {status:"ok",state,...view,rows,idle,advice};
+    } catch(err) {
+      return skip("invalid",previous,err.message);
+    }
+  }
+  const step=(prev,f)=>evaluate(prev,f,false);
+  const observer=(prev,f)=>evaluate(prev,f,true);
+  return Object.freeze({step,informationValue,observer,timetable});
+})();
+if(typeof module!=="undefined" && module.exports) module.exports=EnvoyPolicy;
+"use strict";
+// Fictional observer snapshot. One visible, dated signal at most per contact per day.
+function economy(edit={}) {
+  const x={day:1440,stock:360,burn:30,trade:520,energy:60,minerBase:300,
+    evidence:"none",age:0,prior:0.12,accuracy:0.96,discovery:0.65,
+    offer:18,fragility:3,independence:0,horizon:24,
+    mineGain:48,science:true,workers:true,market:true,treaty:true,survey:true,
+    envoy:"free",delay:60,trust:0.92,terms:18,lead:6,...edit};
+  const B={id:"B",prior:x.prior};
+  if(x.evidence!=="none")B.report={day:x.day-x.age,alert:x.evidence==="break",
+     accuracy:x.accuracy,visible:x.evidence!=="hidden"};
+  return {owner:"A",day:x.day,controller:"ai",playerOwned:false,contacts:[B],
+    halfLife:360,reviewEvery:30,partner:"B",horizon:x.horizon,
+    domestic:{stock:x.stock,burn:x.burn,trade:x.trade,energy:x.energy},
+    values:{unmet:x.fragility,dependence:x.independence,trade:0.32,energy:0.6,buffer:0.25,runway:6},
+    market:{allowed:x.market,price:390,amount:300},
+    imports:{allowed:x.treaty,fee:x.offer,amount:30,months:x.terms,lead:1},
+    mine:{allowed:x.workers,lead:8,cost:300,gain:x.mineGain,upkeep:1,opportunity:24},
+    study:{allowed:x.science,lead:x.lead,gain:x.minerBase*0.05,opportunity:45},
+    explore:{allowed:x.survey,lead:4,build:3,chance:x.discovery,cost:100,gain:30,upkeep:1,opportunity:30},
+    network:{allowed:x.envoy!=="other",accuracy:x.trust,lead:x.delay,opportunity:10},
+    envoy:{availableForReview:x.envoy!=="other",canWithdraw:x.envoy!=="locked",
+      current:({free:null,active:"spy_network/B",posted:"improve_relations/C",locked:"improve_relations/C",other:"first_contact/D"})[x.envoy],
+      cooldown:360,readyDay:x.day,lossOnWithdrawal:12}};
+}
+if(typeof module!=="undefined" && module.exports) module.exports=economy;
+"use strict";
+const Needs = ((L1) => {
+  // A candidate consists of at most one supply action and one structural project.
+  // It proposes only the first action. Follow-ups are estimates, not queued orders.
+  const eps=1e-8;
+  const ok=(v,s)=>{if(!v) throw Error(s)};
+  const finite=v=>Number.isFinite(v)&&v>=0&&v<=1e7;
+  const integer=v=>Number.isSafeInteger(v)&&v>=0;
+  const share=v=>finite(v)&&v<=1;
+  const bridges=["hold","market","imports"],projects=["hold","mine","study","explore"];
+  function validate(f) {
+    ok(integer(f.horizon)&&f.horizon>=2&&f.horizon<=120,"horizon");
+    ok(integer(f.reviewEvery)&&f.reviewEvery>=30,"review clock");
+    ok(Array.isArray(f.contacts),"contacts");
+    ok(f.partner===null || f.contacts.some(x=>x.id===f.partner),"unobserved target");
+    const fields={domestic:["stock","burn","trade","energy"],
+      values:["unmet","dependence","trade","energy","buffer","runway"],
+      market:["price","amount"],imports:["fee","amount"],
+      mine:["cost","gain","upkeep","opportunity"],study:["gain","opportunity"],
+      explore:["cost","gain","upkeep","opportunity"],network:["opportunity"]};
+    for(const [name,keys] of Object.entries(fields))
+      ok(keys.every(k=>finite(f[name][k])),name);
+    for(const v of [f.imports.lead,f.imports.months,f.mine.lead,f.study.lead,f.explore.lead,f.explore.build,f.network.lead])
+      ok(integer(v)&&v>=1&&v<=36000,"timing");
+    ok(share(f.explore.chance)&&share(f.network.accuracy)&&f.network.accuracy>=.5,"probability");
+    ok(f.domestic.committed===undefined||
+       (integer(f.domestic.committed.after)&&finite(f.domestic.committed.gain)),"existing project");
+  }
+  function timeline(f,b,k,offset,broken,found){
+    const d=f.domestic,v=f.values,h=f.horizon;
+    const B=f[b],P=f[k];
+    const start=offset+(b==="hold"?0:1);
+    let stock=d.stock,spent=0,energy=0,foreign=0,missing=0,first=0,invested=0;
+    let continued=0,exposure=0;
+    const levels=[stock],gaps=[];
+    // Payment, work and production are ordered explicitly. No retroactive repairs.
+    for(let m=0;m<h;m++){
+      let gain=0;
+      if(d.committed&&m>=d.committed.after)gain+=d.committed.gain;
+      if(b==="market"&&m===offset){spent+=B.price;stock+=B.amount}
+      if(b==="imports"&&!broken&&m>=offset+B.lead&&m<offset+B.lead+B.months){
+        foreign+=B.amount;stock+=B.amount;spent+=B.fee;
+      }
+      if(k!=="hold"){
+        const site=k==="explore";
+        const due=start+(site?P.lead:0);
+        if(!site||found){
+          if(k!=="study"&&m===due){
+            if(stock+eps<P.cost)return {blocked:"minerals"};
+            stock-=P.cost;invested+=P.cost;
+          }
+          if(m>=due+(site?P.build:P.lead)){gain+=P.gain;energy+=P.upkeep||0}
+        }
+      }
+      if(spent>d.trade+eps)return {blocked:"trade"};
+      if(energy>d.energy+eps)return {blocked:"energy"};
+      stock+=gain-d.burn;
+      const gap=Math.max(0,-stock);
+      if(gap>eps&&!first)first=m+1;
+      gaps.push(gap);missing+=gap;stock=Math.max(0,stock);levels.push(stock);
+      continued=gain;
+      exposure+=Math.max(0,3*d.burn-stock)/h;
+    }
+    const drain=Math.max(0,d.burn-continued);
+    const parts={
+      unmet:v.unmet*missing,
+      reserve:exposure*v.buffer,
+      residual:Math.max(0,v.runway*drain-stock)*v.buffer,
+      cost:spent*v.trade+(energy>0?12*P.upkeep*v.energy:0)+(k==="hold"?0:P.opportunity),
+      reliance:foreign*v.dependence
+    };
+
+    const loss=Object.values(parts).reduce((x,y)=>x+y,0);
+    return {loss,levels,gaps,missing,first,foreign,spent,energy,invested,drain,parts};
+  }
+  function evaluate(f,b,k,offset=0){
+    const id=[b,k].filter(k=>k!=="hold").join("+")||"hold";
+    const actions=id==="hold"?[]:id.split("+");
+    const base={id,actions};
+    const block=reason=>({...base,blocked:reason});
+    if((b==="imports"&&f.partner===null)||actions.some(name=>f[name].allowed!==true))return block("unavailable");
+    if(b==="imports"&&offset+f.imports.lead>=f.horizon)return block("late");
+    if(k!=="hold"&&offset+Number(b!=="hold")+f[k].lead+(k==="explore"?f[k].build:0)>=f.horizon)return block("late");
+    const branches=[];
+    // The same branch outcomes are evaluated before observing either hidden state.
+    for(const broken of (b==="imports"?[false,true]:[false])){
+      const prob=k==="explore"?f.explore.chance:0;
+      for(const [found,weight] of [[true,prob],[false,1-prob]]){
+        if(!weight)continue;
+        const t=timeline(f,b,k,offset,broken,found);
+        // An upfront action must be affordable in every possible outcome.
+        if(t.blocked)return block(t.blocked);
+        branches.push({...t,broken,found,weight});
+      }
+    }
+    return {...base,branches};
+  }
+  function rank(f,p,offset=0){
+    const plans=[],excluded=[];
+    for(const b of bridges)for(const k of projects){
+      const r=evaluate(f,b,k,offset);
+      if(r.blocked){excluded.push(r);continue}
+      let loss=0,risk=0,missing=0,trade=0,energy=0,invested=0;
+      const mean=Array(f.horizon+1).fill(0),parts={};
+      for(const t of r.branches){
+        const w=t.weight*(b==="imports"?(t.broken?p:1-p):1);
+        t.prob=w;
+        loss+=w*t.loss;missing+=w*t.missing;risk+=w*Number(t.first!==0);
+        trade+=w*t.spent;energy+=w*t.energy;invested+=w*t.invested;
+        t.levels.forEach((n,i)=>mean[i]+=w*n);
+        for(const [key,n] of Object.entries(t.parts))parts[key]=(parts[key]||0)+w*n;
+      }
+      plans.push({...r,loss,missing,risk,trade,energy,invested,mean,parts});
+    }
+    plans.sort((a,b)=>Math.abs(a.loss-b.loss)>eps?a.loss-b.loss:
+      a.actions.length-b.actions.length||(a.id<b.id?-1:a.id>b.id?1:0));
+    return {plans,excluded,best:plans[0]};
+  }
+  // A costly, dated signal about delivery. Optimise only after seeing the report,
+  // not after seeing whether the agreement actually succeeded.
+  function enquiry(f,p,now){
+    const e=f.envoy, n=f.network;
+    if(f.partner===null || f.imports.allowed!==true)return {blocked:"no_trade"};
+    if(!e||e.availableForReview!==true||!(e.current===null || e.current==="spy_network/"+f.partner ||
+       (typeof e.current==="string" && /^improve_relations\/[A-Za-z0-9_-]+$/.test(e.current))))return {blocked:"other"};
+    ok(integer(e.cooldown)&&integer(e.readyDay)&&finite(e.lossOnWithdrawal)&&typeof e.canWithdraw==="boolean","envoy");
+    const mission={id:"spy_network/"+f.partner,allowed:n.allowed,lead:n.lead,window:(f.horizon-1)*30};
+    const timing=L1.timetable(mission,f.day,e,e.current);
+    if(!timing.feasible)return {blocked:timing.reason};
+    const offset=Math.ceil(timing.time/30);
+    if(offset>=f.horizon)return {blocked:"too_late"};
+    const exit=e.current&&!timing.active?e.lossOnWithdrawal:0;
+    const wait=rank(f,p,offset).best.loss;
+    let expected=0;
+    const branches=[];
+    for(const alert of [false,true]){
+      const q=alert?n.accuracy:1-n.accuracy;
+      const weight=p*q+(1-p)*(1-q);
+      if(!weight)continue;
+      const post=p*q/weight;
+      const best=rank(f,post,offset).best;
+      expected+=weight*best.loss;
+      branches.push({alert,weight,post,id:best.id,loss:best.loss,risk:best.risk});
+    }
+    const loss=expected+n.opportunity+exit;
+    const first=timing.active?"await_report":e.current?"recall":e.readyDay>f.day?"cooldown":"network";
+    return {first,offset,branches,wait,expected,exit,loss,net:now-loss,
+      value:Math.max(0,wait-expected),delayCost:wait-now,cost:n.opportunity};
+  }
+  function step(prev,f){
+    const obs=L1.observer(prev,f);
+    if(obs.status!=="ready") return obs;
+    try{
+      validate(f);
+      const p=f.partner===null?null:obs.beliefs[f.partner];
+      const direct=rank(f,p);
+      const report=enquiry(f,p,direct.best.loss);
+      // A delay alone must never justify spending an envoy.
+      const ask=!report.blocked && report.net>eps && report.value>report.cost+report.exit+eps;
+      const best=direct.best;
+      const first=ask?report.first:(best.actions[0]||"hold");
+      const d=f.domestic,base=direct.plans.find(x=>x.id==="hold");
+      return {status:"ok",state:{...obs.state,lastReview:f.day},ignored:obs.ignored,p,
+        runway:d.burn>0?d.stock/d.burn:null,direct,report,
+        advice:{first,plan:ask?"information":best.id,loss:ask?report.loss:best.loss,
+          saved:base.loss-(ask?report.loss:best.loss)}};
+    }catch(e){return {status:"invalid",detail:e.message,advice:null,state:prev||null}}
+  }
+  return Object.freeze({step});
+})(typeof module!=="undefined" && module.exports ? require("./policy.cjs") : EnvoyPolicy);
+if(typeof module!=="undefined" && module.exports)module.exports=Needs;
+const $=id=>document.getElementById(id);
+const fmt=x=>x.toFixed(1), pct=x=>(100*x).toFixed(1)+'%';
+const words={hold:'维持现状',imports:'向乙国进口',market:'市场购矿',study:'研究采矿技术',mine:'增开矿区',explore:'勘探后视情况建站',network:'派特使在乙国建网',recall:'先召回特使',cooldown:'等待特使冷却',await_report:'等候已有网络的报告'};
+const nameOf=id=>id.split('+').map(x=>words[x]).join(' → ');
+const ranges=['stock','burn','trade','minerBase','age','trust','fragility','independence','discovery'];
+const flags=['market','science','workers','treaty','survey','committed'];
+const presets=[{},{evidence:'clear'},{evidence:'break'},{envoy:'posted'},{stock:480},{trade:0,minerBase:200,stock:450,discovery:95},{committed:true}];
+const defaults={stock:360,burn:30,trade:520,minerBase:300,evidence:'none',age:0,envoy:'free',trust:92,fragility:3,independence:0,discovery:65,market:true,treaty:true,science:true,workers:true,survey:true,committed:false};
+let result,frame;
+function preset(i){
+ const x={...defaults,...presets[i]};
+ for(const key of Object.keys(x)) $(key)[flags.includes(key)?'checked':'value']=x[key];
+ return update()
+}
+function chart(a,base){
+ const W=660,H=226,xx=i=>55+i*24.2;
+ const max=Math.max(100,Math.ceil(Math.max(...a.mean,...base.mean)/100)*100);
+ const yy=v=>190-v/max*163;
+ let s='<svg viewBox="0 0 '+W+' '+H+'" role="img" class="chart" aria-label="未来24个月所选路线与维持现状的平均矿石库存">';
+ for(let m=1;m<=24;m++)if(a.branches.some(b=>b.prob>0&&b.gaps[m-1]>1e-8)){
+ s+='<rect x="'+(xx(m)-12.1)+'" width="24.2" y="25" height="165" fill="#f9e9db"/><rect x="'+(xx(m)-10)+'" y="189" width="20" height="4" fill="#cc7949"/>'}
+ for(let k=0;k<=4;k++){
+ let y=yy(max*k/4);
+ s+='<path d="M55 '+y+'H648" stroke="#d2dcd5"/><text text-anchor="end" x="46" y="'+(y+4)+'">'+(max*k/4)+'</text>'}
+ for(let k=0;k<=24;k+=3)s+='<text text-anchor="middle" x="'+xx(k)+'" y="213">'+k+(k===24?'月':'')+'</text>';
+ const line=(v,color,dash)=>'<polyline fill="none" stroke="'+color+'" stroke-width="3.3" style="stroke-linejoin:round" stroke-dasharray="'+dash+'" points="'+v.map((n,i)=>xx(i)+','+yy(n)).join(' ')+'"/>';
+ s+=line(base.mean,'#7287a7','5 5')+line(a.mean,'#157f6e','none');
+ a.mean.forEach((n,i)=>s+='<circle cx="'+xx(i)+'" cy="'+yy(n)+'" r="3" fill="#157f6e"><title>第 '+i+' 月　'+fmt(n)+' 矿</title></circle>');
+ $('graph').innerHTML=s+'</svg>';
+ const b=a.branches.filter(t=>t.prob>0&&t.first>0).sort((x,y)=>x.first-y.first)[0];
+ $('watch').textContent=nameOf(a.id)+'。'+(b?'最早第 '+b.first+' 个月可能缺矿。出现过缺口的概率为 '+pct(a.risk)+'，累计预计缺 '+fmt(a.missing)+' 矿。':'在列出的所有有效分支中都能满足这 24 个月的用量。');
+ $('branch').textContent=a.branches.filter(t=>t.prob>0).map(t=>{let p=[a.actions.includes('imports')?(t.broken?'未交付':'按约交付'):'',a.actions.includes('explore')?(t.found?'发现矿藏':'未发现'):''].filter(Boolean).join('、');return (p?p+' '+pct(t.prob)+'，':'')+'期末 '+fmt(t.levels.at(-1))+' 矿'+(t.first?'，累计缺 '+fmt(t.missing)+' 矿':'')}).join('　/　');
+ const p=a.parts;
+ $('cost').textContent='总损失 '+fmt(a.loss)+' 分　·　缺矿 '+fmt(p.unmet)+'　储备 '+fmt(p.reserve)+'　持续缺口 '+fmt(p.residual)+'　资源与机会成本 '+fmt(p.cost)+'　进口依赖 '+fmt(p.reliance);
+}
+function focusRoute(id){
+ const a=result.direct.plans.find(x=>x.id===id)||result.direct.best;
+ $('view').value=a.id;
+ chart(a,result.direct.plans.find(x=>x.id==='hold'));
+ $('rows').innerHTML=result.direct.plans.map(z=>'<tr class="'+(a.id===z.id?'active':'')+'"><td><button data-id="'+z.id+'">'+nameOf(z.id)+'</button></td><td class="'+(z.risk>.25?'warn':'')+'">'+pct(z.risk)+'</td><td>'+fmt(z.missing)+'</td><td>'+fmt(z.trade)+'</td><td>'+fmt(z.invested)+'</td><td><strong>'+fmt(z.loss)+'</strong></td></tr>').join('');
+}
+function update(){
+ const x={};
+ for(const k of ranges){
+ x[k]=+$(k).value;
+ const isPct=['trust','discovery'].includes(k);
+ $(k+'N').textContent=x[k]+(isPct?'%':k==='age'?' 天':'');
+ if(isPct)x[k]/=100
+ }
+ for(const k of flags)x[k]=$(k).checked;
+ for(const k of ['evidence','envoy'])x[k]=$(k).value;
+ $('age').disabled=['none','hidden'].includes(x.evidence);
+ frame=economy(x);
+ if(x.committed)frame.domestic.committed={after:3,gain:36};
+ result=Needs.step(null,frame);
+ if(result.status!=='ok')throw Error(result.detail||result.status);
+ const r=result,info=r.report,a=r.advice,b=r.direct.best;
+ $('action').textContent=words[a.first];$('months').textContent=r.runway===null?'无净缺口':fmt(r.runway)+' 月';
+ $('risk').textContent=x.treaty?pct(r.p):'不可交易';$('saved').textContent=fmt(a.saved)+' 分';
+ $('because').textContent=a.plan==='information'?'立即行动的首选是「'+nameOf(b.id)+'」。等 '+info.offset+' 个月取得报告后再选，预计还能减损 '+fmt(info.net)+' 分。下图先比较立即可做的路线。':
+ a.plan==='hold'?'现有库存和已知在建产能足以让新增投入暂时不划算。':
+ '优先路线为「'+nameOf(b.id)+'」。'+(b.actions.length>1?'后续步骤至少隔一个月再核对，当前只建议第一步。':'本次不另行购买情报。')+(b.risk>0?'仍有 '+pct(b.risk)+' 的概率至少缺矿一次。':'');
+ $('view').innerHTML=r.direct.plans.map(z=>'<option value="'+z.id+'">'+nameOf(z.id)+'</option>').join('');
+ focusRoute(b.id);
+ const reasons={minerals:'开工时矿石不足',trade:'贸易预算不足',energy:'维护能源不足',late:'来不及投产',unavailable:'未获准'};
+ $('excluded').textContent=r.direct.excluded.length?'排除的路线包括 '+r.direct.excluded.map(z=>nameOf(z.id)+'（'+reasons[z.blocked]+'）').join('、')+'。':'所有 12 条即时路线均可支付。表中支出为各分支加权后的预测值。';
+ $('verdict').textContent=info.blocked?'无法调查':a.plan==='information'?'建议先调查':'直接行动或维持现状';
+ const locks={other:'特使已有其他任务。',locked:'现职不可撤回。',too_late:'预计报告来得太晚。',no_trade:'当前不能向乙国进口，这份情报对本次决定没有帮助。',not_allowed:'本次不能新建谍报网。'};
+ $('intel').innerHTML=info.blocked?'<p class="mini">'+locks[info.blocked]+'</p>':
+ '<p class="mini">'+info.offset+' 个月后可能收到的两种报告，按各自的后验判断再次选一次路线。</p><div class="branches">'+info.branches.map(v=>'<div><small>'+(v.alert?'不利':'有利')+'报告　'+pct(v.weight)+'</small><strong>'+nameOf(v.id)+'</strong><small>供货失败率 '+pct(v.post)+'<br>出现缺口概率 '+pct(v.risk)+'</small></div>').join('')+'</div><p class="notice">同样等待 '+info.offset+' 个月，情报价值为 '+fmt(info.value)+' 分。等待代价 '+fmt(info.delayCost)+'，任务与撤回代价 '+fmt(info.cost+info.exit)+'。比立即行动净减损 '+fmt(info.net)+' 分。</p><p class="hint">负数表示有额外损失。情报只影响对这份订单的估计，无法提前得知实际交付结果。</p>';
+ return r;
+}
+for(const k of [...ranges,...flags,'envoy','evidence'])$(k).oninput=update;
+for(let i=0;i<presets.length;i++)$('pre'+i).onclick=()=>preset(i);
+$('view').onchange=e=>focusRoute(e.target.value);
+$('rows').onclick=e=>{let b=e.target.closest('[data-id]');if(b) {focusRoute(b.dataset.id);$('view').scrollIntoView({block:'center',behavior:'smooth'})}};
+preset(0);
+</script></body></html>

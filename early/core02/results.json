@@ -1,0 +1,102 @@
+{
+  "passed": 43,
+  "checks": [
+    "base signal is worth buying",
+    "no fictitious confirmation of future trade",
+    "delivery preconditions change route",
+    "one action, never two orders",
+    "no new order during 30 day interval",
+    "duplicate frame skipped",
+    "duplicate report never counted twice",
+    "time decay",
+    "unseen signal ignored",
+    "invisible fields have no impact",
+    "owner isolation",
+    "no state or action for human ownership true",
+    "no state or action for ai ownership true",
+    "no state or action for ai ownership null",
+    "no state or action for unknown ownership false",
+    "a recently occupied envoy changes the first step",
+    "locked role protected",
+    "another assignment protected",
+    "existing network is not reassigned",
+    "uninformative report not purchased",
+    "no free access to future events",
+    "unknown target",
+    "no neighbor permits domestic choices only in addition to local market",
+    "forbidden trade ruled out",
+    "mining requires jobs",
+    "no hypothetical workers for science",
+    "cash threshold 300",
+    "spot funds threshold",
+    "upkeep affordable",
+    "do not spend hoped-for imports",
+    "domestic start consumes minerals before workers produce",
+    "bridge before investment",
+    "early gaps count even if later recovered",
+    "no future deficit",
+    "previously ordered investment respected",
+    "survey contingent on discovery",
+    "research pays when appropriate",
+    "survey may win",
+    "mining may win",
+    "preference can change a decision without new resources",
+    "bounded horizon",
+    "snapshot immutable",
+    "rollout results repeatable"
+  ],
+  "cases": 2592,
+  "paths": 18090,
+  "branches": 29322,
+  "frequencies": {
+    "hold": 1134,
+    "study": 471,
+    "imports+study": 279,
+    "imports": 42,
+    "market+study": 46,
+    "information": 14,
+    "market+mine": 149,
+    "explore": 36,
+    "imports+explore": 16,
+    "mine": 357,
+    "imports+mine": 48
+  },
+  "base": {
+    "advice": {
+      "first": "network",
+      "plan": "information",
+      "loss": 133.375228,
+      "saved": 1004.749772
+    },
+    "report": {
+      "first": "network",
+      "offset": 2,
+      "branches": [
+        {
+          "alert": false,
+          "weight": 0.8191999999999999,
+          "post": 0.011718749999999997,
+          "id": "imports",
+          "loss": 115.80240234375,
+          "risk": 0.011718749999999997
+        },
+        {
+          "alert": true,
+          "weight": 0.18079999999999996,
+          "post": 0.6106194690265488,
+          "id": "market+mine",
+          "loss": 157.6875,
+          "risk": 0
+        }
+      ],
+      "wait": 157.6875,
+      "expected": 123.37522799999999,
+      "exit": 0,
+      "loss": 133.375228,
+      "net": 22.624772000000007,
+      "value": 34.31227200000001,
+      "delayCost": 1.6875,
+      "cost": 10
+    }
+  }
+}

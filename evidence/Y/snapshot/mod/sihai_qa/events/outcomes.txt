@@ -1,0 +1,129 @@
+namespace = shlab
+# Y. Directly insert a synthetic domestic receipt in the absence of a natural
+# first-year route. No artificial payment to test the effect of a trade or order.
+country_event = {
+    id = shlab.1
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { is_country_type = default is_ai = no is_multiplayer = no }
+    immediate = {
+        country_event = { id = shlab.2 days = 4 }
+    }
+}
+
+country_event = {
+    id = shlab.2
+    hide_window = yes
+    is_triggered_only = yes
+    immediate = {
+        if = { limit = { is_difficulty = 6 } log = "SHLAB Y difficulty 6" }
+        if = { limit = { host_has_dlc = "BioGenesis" } log = "SHLAB DLC BioGenesis" }
+        set_variable = { which = qa_n value = 0 }
+        every_country = {
+            limit = { sh_active = yes is_nomadic = no }
+            root = { change_variable = { which = qa_n value = 1 } }
+            set_variable = { which = qa_id value = root.qa_n }
+            country_event = { id = shlab.3 }
+        }
+    }
+}
+
+country_event = {
+    id = shlab.3
+    hide_window = yes
+    is_triggered_only = yes
+    immediate = {
+        if = {
+            limit = { OR = { check_variable = { which = qa_id value = 1 } check_variable = { which = qa_id value = 2 } } }
+            add_modifier = { modifier = shlab_shortage days = 215 }
+            set_timed_country_flag = { flag = sh_probe days = 215 }
+            set_country_flag = qa_strain
+        }
+        else = {
+            add_modifier = { modifier = shlab_margin days = 215 }
+        }
+        country_event = { id = shlab.4 days = 65 }
+    }
+}
+
+country_event = {
+    id = shlab.4
+    hide_window = yes
+    is_triggered_only = yes
+    immediate = {
+        if = {
+            limit = { sh_project_open = yes }
+            if = { limit = { check_variable = { which = qa_id value = 2 } } set_timed_country_flag = { flag = sh_home_fit days = 500 } }
+            if = { limit = { check_variable = { which = qa_id value = 3 } } set_timed_country_flag = { flag = sh_home_fit days = 500 } }
+            if = { limit = { check_variable = { which = qa_id value = 4 } } set_timed_country_flag = { flag = sh_home_poor days = 500 } }
+            log = "SHLAB Y [Root.qa_id] synthetic receipt"
+            sh_start_project = { CASE = sh_home_test }
+            if = { limit = { sh_project_pending = yes sh_project_open = no } log = "SHLAB Y [Root.qa_id] single lock" }
+            country_event = { id = shlab.5 days = 44 }
+            country_event = { id = shlab.6 days = 47 }
+            country_event = { id = shlab.5 days = 104 }
+            country_event = { id = shlab.7 days = 109 }
+        }
+        else = { log = "SHLAB Y [Root.qa_id] unavailable" }
+    }
+}
+
+country_event = {
+    id = shlab.5
+    hide_window = yes
+    is_triggered_only = yes
+    immediate = {
+        set_variable = { which = qa_bank value = 900 }
+        set_variable = { which = qa_low value = 170 }
+        set_resource = { resource = energy value = qa_bank }
+        set_resource = { resource = alloys value = qa_bank }
+        set_resource = { resource = food value = qa_bank }
+        if = {
+            limit = { has_country_flag = qa_strain }
+            set_resource = { resource = minerals value = qa_low }
+        }
+        else = { set_resource = { resource = minerals value = qa_bank } }
+        if = { limit = { sh_project_stress = yes } log = "SHLAB Y [Root.qa_id] stress input" }
+        if = { limit = { sh_project_solvent = yes } log = "SHLAB Y [Root.qa_id] solvent input" }
+    }
+}
+
+country_event = {
+    id = shlab.6
+    hide_window = yes
+    is_triggered_only = yes
+    immediate = {
+        if = { limit = { has_country_flag = sh_red } log = "SHLAB Y [Root.qa_id] red first" }
+        if = { limit = { has_country_flag = sh_green } log = "SHLAB Y [Root.qa_id] green first" }
+        if = {
+            limit = { check_variable = { which = qa_id value = 5 } }
+            country_event = { id = sihaiwater.8 }
+            log = "SHLAB Y [Root.qa_id] simulated interruption"
+        }
+    }
+}
+
+country_event = {
+    id = shlab.7
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_active = yes }
+    immediate = {
+        if = {
+            limit = { has_country_flag = sh_project_lock sh_project_pending = no sh_project_open = no }
+            log = "SHLAB Y [Root.qa_id] closed still locked"
+            if = { limit = { has_country_flag = sh_home_again has_country_flag = sh_home_fit } log = "SHLAB Y [Root.qa_id] strong preference" }
+            else_if = { limit = { has_country_flag = sh_home_fit } log = "SHLAB Y [Root.qa_id] preference" }
+            else_if = { limit = { has_country_flag = sh_home_poor } log = "SHLAB Y [Root.qa_id] cautious" }
+            else = { log = "SHLAB Y [Root.qa_id] neutral" }
+        }
+        if = {
+            limit = { country_uses_bio_ships = yes }
+            log = "SHLAB Y [Root.qa_id] bio"
+            set_timed_country_flag = { flag = sh_edge_gap days = 5 }
+            if = { limit = { sh_bio_window = yes sh_security_window = no } log = "SHLAB Y [Root.qa_id] food only" }
+            set_resource = { resource = food value = qa_low }
+            if = { limit = { sh_bio_window = no sh_security_window = no } log = "SHLAB Y [Root.qa_id] low food blocked" }
+        }
+    }
+}

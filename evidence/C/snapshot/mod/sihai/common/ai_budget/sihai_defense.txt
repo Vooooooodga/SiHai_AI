@@ -1,0 +1,14 @@
+sihai_ready = {
+    resource = alloys
+    type = expenditure
+    category = ships
+    potential = { sh_security_window = yes }
+    weight = {
+        weight = 0.08
+        modifier = { factor = 1.4 is_militarist = yes }
+        modifier = { factor = 0.75 is_pacifist = yes }
+        modifier = { factor = 1.5 has_country_flag = sh_worsening }
+        modifier = { factor = 0.5 sh_need = yes }
+        modifier = { factor = 0.7 has_ai_expansion_plan = yes }
+    }
+}

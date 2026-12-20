@@ -1,0 +1,158 @@
+{
+  "scope": "Callback truth table and synthetic flag lifetimes. No game execution.",
+  "combinations": 1024,
+  "direct": 8,
+  "delayed": 2,
+  "tests": [
+    {
+      "delay": 1,
+      "interruption": null,
+      "ok": true
+    },
+    {
+      "delay": 1,
+      "interruption": "new operation",
+      "ok": false
+    },
+    {
+      "delay": 1,
+      "interruption": "lost contact binding",
+      "ok": false
+    },
+    {
+      "delay": 1,
+      "interruption": "emergency",
+      "ok": false
+    },
+    {
+      "delay": 1,
+      "interruption": "player",
+      "ok": false
+    },
+    {
+      "delay": 1,
+      "interruption": "invalid target",
+      "ok": false
+    },
+    {
+      "delay": 90,
+      "interruption": null,
+      "ok": true
+    },
+    {
+      "delay": 90,
+      "interruption": "new operation",
+      "ok": false
+    },
+    {
+      "delay": 90,
+      "interruption": "lost contact binding",
+      "ok": false
+    },
+    {
+      "delay": 90,
+      "interruption": "emergency",
+      "ok": false
+    },
+    {
+      "delay": 90,
+      "interruption": "player",
+      "ok": false
+    },
+    {
+      "delay": 90,
+      "interruption": "invalid target",
+      "ok": false
+    },
+    {
+      "delay": 359,
+      "interruption": null,
+      "ok": true
+    },
+    {
+      "delay": 359,
+      "interruption": "new operation",
+      "ok": false
+    },
+    {
+      "delay": 359,
+      "interruption": "lost contact binding",
+      "ok": false
+    },
+    {
+      "delay": 359,
+      "interruption": "emergency",
+      "ok": false
+    },
+    {
+      "delay": 359,
+      "interruption": "player",
+      "ok": false
+    },
+    {
+      "delay": 359,
+      "interruption": "invalid target",
+      "ok": false
+    },
+    {
+      "delay": 360,
+      "interruption": null,
+      "ok": false
+    },
+    {
+      "delay": 360,
+      "interruption": "new operation",
+      "ok": false
+    },
+    {
+      "delay": 360,
+      "interruption": "lost contact binding",
+      "ok": false
+    },
+    {
+      "delay": 360,
+      "interruption": "emergency",
+      "ok": false
+    },
+    {
+      "delay": 360,
+      "interruption": "player",
+      "ok": false
+    },
+    {
+      "delay": 360,
+      "interruption": "invalid target",
+      "ok": false
+    },
+    {
+      "delay": 361,
+      "interruption": null,
+      "ok": false
+    },
+    {
+      "delay": 361,
+      "interruption": "new operation",
+      "ok": false
+    },
+    {
+      "delay": 361,
+      "interruption": "lost contact binding",
+      "ok": false
+    },
+    {
+      "delay": 361,
+      "interruption": "emergency",
+      "ok": false
+    },
+    {
+      "delay": 361,
+      "interruption": "player",
+      "ok": false
+    },
+    {
+      "delay": 361,
+      "interruption": "invalid target",
+      "ok": false
+    }
+  ]
+}

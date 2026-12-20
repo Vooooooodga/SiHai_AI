@@ -1,0 +1,192 @@
+[01:55:10][game_application.cpp:264]: Game Version: Corona Borealis v4.6.2
+[01:56:08][gamestate.cpp:7017]: Generating Galaxy! Random seed for the launch option: random=1432038396
+[01:56:08][galaxy_generator.cpp:4569]: Generating World! Specified Seed: 16514514
+[01:56:27][effect_impl.cpp:22746]: [2200.1.3] Log effect, file: events/orders.txt line: 11. SHLAB B1 difficulty 2
+[01:56:27][effect_impl.cpp:22746]: [2200.1.3] Log effect, file: events/orders.txt line: 13. SHLAB DLC BioGenesis
+[01:56:27][effect_impl.cpp:22746]: [2200.1.3] Log effect, file: events/orders.txt line: 22. SHLAB B1 1 start 1400
+[01:56:27][effect_impl.cpp:22746]: [2200.1.3] Log effect, file: events/orders.txt line: 22. SHLAB B1 2 start 200
+[01:56:27][effect_impl.cpp:22746]: [2200.1.3] Log effect, file: events/orders.txt line: 22. SHLAB B1 3 start 200
+[01:56:27][effect_impl.cpp:22746]: [2200.1.3] Log effect, file: events/orders.txt line: 22. SHLAB B1 4 start 200
+[01:56:27][effect_impl.cpp:22746]: [2200.1.3] Log effect, file: events/orders.txt line: 22. SHLAB B1 5 start 200
+[01:56:27][effect_impl.cpp:22746]: [2200.1.3] Log effect, file: events/orders.txt line: 22. SHLAB B1 6 start 200
+[01:56:27][effect_impl.cpp:22746]: [2200.1.3] Log effect, file: events/orders.txt line: 22. SHLAB B1 7 start 250
+[01:56:27][effect_impl.cpp:22746]: [2200.1.3] Log effect, file: events/orders.txt line: 22. SHLAB B1 8 start 1000
+[01:56:27][effect_impl.cpp:22746]: [2200.1.4] Log effect, file: events/orders.txt line: 37. SHLAB B1 1 tick 1400 1300 -100
+[01:56:28][effect_impl.cpp:22746]: [2200.1.11] Log effect, file: events/orders.txt line: 37. SHLAB B1 1 tick 1300 1200 -100
+[01:56:29][effect_impl.cpp:22746]: [2200.1.18] Log effect, file: events/orders.txt line: 37. SHLAB B1 1 tick 1200 1100 -100
+[01:56:30][effect_impl.cpp:22746]: [2200.1.25] Log effect, file: events/orders.txt line: 37. SHLAB B1 1 tick 1100 1000 -100
+[01:56:31][effect_impl.cpp:22746]: [2200.1.29] Log effect, file: events/orders.txt line: 124. SHLAB B1 8 building_queued 1000 400
+[01:56:31][effect_impl.cpp:22746]: [2200.1.30] Log effect, file: events/orders.txt line: 37. SHLAB B1 8 tick 1000 400 -600
+[01:56:31][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/orders.txt line: 37. SHLAB B1 8 tick 400 400 0
+[01:56:31][effect_impl.cpp:22746]: [2200.2.2] Log effect, file: events/orders.txt line: 37. SHLAB B1 3 tick 200 141.3982 -58.6018
+[01:56:32][effect_impl.cpp:22746]: [2200.2.3] Log effect, file: events/orders.txt line: 37. SHLAB B1 4 tick 215.03871 115.03871 -100
+[01:56:32][effect_impl.cpp:22746]: [2200.2.4] Log effect, file: events/orders.txt line: 37. SHLAB B1 5 tick 219.40644 119.40644 -100
+[01:56:32][effect_impl.cpp:22746]: [2200.2.5] Log effect, file: events/orders.txt line: 37. SHLAB B1 6 tick 222.0544 122.0544 -100
+[01:56:32][effect_impl.cpp:22746]: [2200.2.7] Log effect, file: events/orders.txt line: 37. SHLAB B1 2 tick 247.05088 147.05088 -100
+[01:56:32][effect_impl.cpp:22746]: [2200.2.7] Log effect, file: events/orders.txt line: 37. SHLAB B1 7 tick 280.57059 180.57059 -100
+[01:56:32][effect_impl.cpp:22746]: [2200.2.7] Log effect, file: events/orders.txt line: 37. SHLAB B1 8 tick 418.5224 318.5224 -100
+[01:56:37][effect_impl.cpp:22746]: [2200.3.7] Log effect, file: events/orders.txt line: 37. SHLAB B1 1 tick 1086.82763 986.82763 -100
+[01:56:49][effect_impl.cpp:22746]: [2200.5.25] Log effect, file: events/orders.txt line: 37. SHLAB B1 4 tick 160.15328 60.15328 -100
+[01:56:50][effect_impl.cpp:22746]: [2200.5.27] Log effect, file: events/orders.txt line: 37. SHLAB B1 6 tick 188.2176 88.2176 -100
+[01:56:50][effect_impl.cpp:22746]: [2200.6.3] Log effect, file: events/orders.txt line: 37. SHLAB B1 5 tick 197.02995 97.02995 -100
+[01:56:51][effect_impl.cpp:22746]: [2200.6.6] Log effect, file: events/orders.txt line: 37. SHLAB B1 2 tick 337.38833 237.38833 -100
+[01:56:51][effect_impl.cpp:22746]: [2200.6.6] Log effect, file: events/orders.txt line: 37. SHLAB B1 8 tick 394.03732 294.03732 -100
+[01:56:51][effect_impl.cpp:22746]: [2200.6.8] Log effect, file: events/orders.txt line: 37. SHLAB B1 3 tick 306.99362 206.99362 -100
+[01:56:52][effect_impl.cpp:22746]: [2200.6.13] Log effect, file: events/orders.txt line: 37. SHLAB B1 7 tick 302.82902 202.82902 -100
+[01:56:55][effect_impl.cpp:22746]: [2200.6.29] Log effect, file: events/orders.txt line: 37. SHLAB B1 1 tick 1117.88026 1017.88026 -100
+[01:57:08][effect_impl.cpp:22746]: [2200.9.26] Log effect, file: events/orders.txt line: 37. SHLAB B1 6 tick 176.4352 76.4352 -100
+[01:57:09][effect_impl.cpp:22746]: [2200.10.1] Log effect, file: events/orders.txt line: 37. SHLAB B1 4 tick 132.30261 32.30261 -100
+[01:57:09][effect_impl.cpp:22746]: [2200.10.2] Log effect, file: events/orders.txt line: 37. SHLAB B1 5 tick 155.24513 77.64967 -77.59546
+[01:57:10][effect_impl.cpp:22746]: [2200.10.7] Log effect, file: events/orders.txt line: 37. SHLAB B1 3 tick 375.61809 275.61809 -100
+[01:57:11][effect_impl.cpp:22746]: [2200.10.12] Log effect, file: events/orders.txt line: 37. SHLAB B1 8 tick 369.50806 269.50806 -100
+[01:57:11][effect_impl.cpp:22746]: [2200.10.14] Log effect, file: events/orders.txt line: 37. SHLAB B1 1 tick 1189.68177 1089.68177 -100
+[01:57:12][effect_impl.cpp:22746]: [2200.10.19] Log effect, file: events/orders.txt line: 37. SHLAB B1 2 tick 432.55874 332.55874 -100
+[01:57:14][effect_impl.cpp:22746]: [2200.11.3] Log effect, file: events/orders.txt line: 37. SHLAB B1 7 tick 358.39344 258.39344 -100
+[01:57:24][effect_impl.cpp:22746]: [2201.1.5] Log effect, file: events/orders.txt line: 49. SHLAB B1 2 district_queued 478.70426 228.70426
+[01:57:24][effect_impl.cpp:22746]: [2201.1.5] Log effect, file: events/orders.txt line: 55. SHLAB B1 2 type farming
+[01:57:24][effect_impl.cpp:22746]: [2201.1.6] Log effect, file: events/orders.txt line: 37. SHLAB B1 2 tick 478.70426 228.70426 -250
+[01:57:24][effect_impl.cpp:22746]: [2201.1.7] Log effect, file: events/orders.txt line: 37. SHLAB B1 2 tick 228.70426 228.70426 0
+[01:57:31][effect_impl.cpp:22746]: [2201.2.20] Log effect, file: events/orders.txt line: 37. SHLAB B1 1 tick 1260.8415 1160.8415 -100
+[01:57:33][effect_impl.cpp:22746]: [2201.3.3] Log effect, file: events/orders.txt line: 124. SHLAB B1 3 building_queued 497.66513 157.66513
+[01:57:33][effect_impl.cpp:22746]: [2201.3.4] Log effect, file: events/orders.txt line: 37. SHLAB B1 3 tick 497.66513 157.66513 -340
+[01:57:33][effect_impl.cpp:22746]: [2201.3.5] Log effect, file: events/orders.txt line: 37. SHLAB B1 3 tick 157.66513 157.66513 0
+[01:58:08][effect_impl.cpp:22746]: [2201.6.19] Log effect, file:  line: 1. SHLIVE B1 checkpoint
+[01:58:20][effect_impl.cpp:22746]: [2201.8.24] Log effect, file: events/orders.txt line: 37. SHLAB B1 7 tick 1473.27391 1373.27391 -100
+[01:58:20][effect_impl.cpp:22746]: [2201.8.26] Log effect, file: events/orders.txt line: 49. SHLAB B1 7 district_queued 1373.27391 873.27391
+[01:58:20][effect_impl.cpp:22746]: [2201.8.26] Log effect, file: events/orders.txt line: 50. SHLAB B1 7 type city
+[01:58:20][effect_impl.cpp:22746]: [2201.8.26] Log effect, file: events/orders.txt line: 64. SHLAB B1 7 eligible
+[01:58:20][effect_impl.cpp:22746]: [2201.8.27] Log effect, file: events/orders.txt line: 37. SHLAB B1 7 tick 1373.27391 873.27391 -500
+[01:58:21][effect_impl.cpp:22746]: [2201.8.28] Log effect, file: events/orders.txt line: 37. SHLAB B1 7 tick 873.27391 873.27391 0
+[01:58:22][effect_impl.cpp:22746]: [2201.9.5] Log effect, file: events/orders.txt line: 99. SHLAB B1 2 district_complete 618.89903 618.89903
+[01:58:22][effect_impl.cpp:22746]: [2201.9.5] Log effect, file: events/orders.txt line: 105. SHLAB B1 2 type farming
+[01:58:22][effect_impl.cpp:22746]: [2201.9.5] Log effect, file: events/orders.txt line: 115. SHLAB B1 2 same_site
+[01:58:22][effect_impl.cpp:22746]: [2201.9.5] Log effect, file: events/orders.txt line: 37. SHLAB B1 2 tick 618.89903 618.89903 0
+[01:58:22][effect_impl.cpp:22746]: [2201.9.6] Log effect, file: events/orders.txt line: 37. SHLAB B1 2 tick 618.89903 618.89903 0
+[01:58:22][effect_impl.cpp:22746]: [2201.9.7] Log effect, file: events/orders.txt line: 37. SHLAB B1 2 tick 618.89903 618.89903 0
+[01:58:27][effect_impl.cpp:22746]: [2201.10.8] Log effect, file: events/orders.txt line: 124. SHLAB B1 2 building_queued 664.92335 264.92335
+[01:58:27][effect_impl.cpp:22746]: [2201.10.9] Log effect, file: events/orders.txt line: 37. SHLAB B1 2 tick 664.92335 264.92335 -400
+[01:58:27][effect_impl.cpp:22746]: [2201.10.10] Log effect, file: events/orders.txt line: 37. SHLAB B1 2 tick 264.92335 264.92335 0
+[01:58:31][effect_impl.cpp:22746]: [2201.11.1] Log effect, file: events/orders.txt line: 49. SHLAB B1 1 district_queued 1501.14342 1043.49548
+[01:58:31][effect_impl.cpp:22746]: [2201.11.1] Log effect, file: events/orders.txt line: 50. SHLAB B1 1 type city
+[01:58:31][effect_impl.cpp:22746]: [2201.11.1] Log effect, file: events/orders.txt line: 64. SHLAB B1 1 eligible
+[01:58:31][effect_impl.cpp:22746]: [2201.11.2] Log effect, file: events/orders.txt line: 37. SHLAB B1 1 tick 1501.14342 1043.49548 -457.64794
+[01:58:31][effect_impl.cpp:22746]: [2201.11.3] Log effect, file: events/orders.txt line: 37. SHLAB B1 1 tick 1043.49548 1043.49548 0
+[01:58:36][effect_impl.cpp:22746]: [2201.12.3] Log effect, file: events/orders.txt line: 37. SHLAB B1 6 tick 452.2512 352.2512 -100
+[01:58:39][effect_impl.cpp:22746]: [2201.12.23] Log effect, file: events/orders.txt line: 37. SHLAB B1 5 tick 415.37024 315.37024 -100
+[01:58:43][effect_impl.cpp:22746]: [2202.1.17] Log effect, file: events/orders.txt line: 148. SHLAB B1 3 building_complete 601.84615 601.84615
+[01:58:43][effect_impl.cpp:22746]: [2202.1.17] Log effect, file: events/orders.txt line: 150. SHLAB B1 3 eligible
+[01:58:43][effect_impl.cpp:22746]: [2202.1.17] Log effect, file: events/orders.txt line: 151. SHLAB B1 3 same_site
+[01:58:43][effect_impl.cpp:22746]: [2202.1.17] Log effect, file: events/sihai_projects.txt line: 105. SIHAI PROJECT BUILDING COMPLETED
+[01:58:43][effect_impl.cpp:22746]: [2202.1.17] Log effect, file: events/orders.txt line: 37. SHLAB B1 3 tick 601.84615 601.84615 0
+[01:58:43][effect_impl.cpp:22746]: [2202.1.18] Log effect, file: events/orders.txt line: 37. SHLAB B1 3 tick 601.84615 601.84615 0
+[01:58:44][effect_impl.cpp:22746]: [2202.1.19] Log effect, file: events/orders.txt line: 37. SHLAB B1 3 tick 601.84615 601.84615 0
+[01:58:46][effect_impl.cpp:22746]: [2202.2.4] Log effect, file: events/orders.txt line: 37. SHLAB B1 4 tick 656.64195 556.64195 -100
+[01:58:47][effect_impl.cpp:22746]: [2202.2.8] Log effect, file: events/orders.txt line: 37. SHLAB B1 7 tick 1058.90066 958.90066 -100
+[01:58:47][effect_impl.cpp:22746]: [2202.2.8] Log effect, file: events/orders.txt line: 37. SHLAB B1 8 tick 589.24963 489.24963 -100
+[01:58:47][effect_impl.cpp:22746]: [2202.2.9] Log effect, file: events/orders.txt line: 49. SHLAB B1 3 district_queued 646.64862 221.64862
+[01:58:47][effect_impl.cpp:22746]: [2202.2.9] Log effect, file: events/orders.txt line: 50. SHLAB B1 3 type city
+[01:58:47][effect_impl.cpp:22746]: [2202.2.9] Log effect, file: events/orders.txt line: 64. SHLAB B1 3 eligible
+[01:58:47][effect_impl.cpp:22746]: [2202.2.10] Log effect, file: events/orders.txt line: 37. SHLAB B1 3 tick 646.64862 221.64862 -425
+[01:58:47][effect_impl.cpp:22746]: [2202.2.11] Log effect, file: events/orders.txt line: 37. SHLAB B1 3 tick 221.64862 221.64862 0
+[01:58:54][effect_impl.cpp:22746]: [2202.3.25] Log effect, file: events/orders.txt line: 37. SHLAB B1 6 tick 427.4144 327.4144 -100
+[01:58:57][effect_impl.cpp:22746]: [2202.4.15] Log effect, file: events/orders.txt line: 37. SHLAB B1 5 tick 412.49364 312.49364 -100
+[01:58:59][effect_impl.cpp:22746]: [2202.5.1] Log effect, file: events/sihai_projects.txt line: 77. SIHAI PROJECT DOMESTIC STABLE
+[01:59:00][effect_impl.cpp:22746]: [2202.5.2] Log effect, file: events/orders.txt line: 37. SHLAB B1 2 tick 545.37363 493.51161 -51.86202
+[01:59:00][effect_impl.cpp:22746]: [2202.5.2] Log effect, file: events/orders.txt line: 37. SHLAB B1 8 tick 528.43653 448.06081 -80.37572
+[01:59:03][effect_impl.cpp:22746]: [2202.5.24] Log effect, file: events/orders.txt line: 37. SHLAB B1 7 tick 1054.5263 954.5263 -100
+[01:59:05][effect_impl.cpp:22746]: [2202.6.3] Log effect, file: events/orders.txt line: 37. SHLAB B1 4 tick 630.2605 530.2605 -100
+[01:59:05][effect_impl.cpp:22746]: [2202.6.7] Log effect, file: events/orders.txt line: 37. SHLAB B1 8 tick 467.68593 367.68593 -100
+[01:59:15][effect_impl.cpp:22746]: [2202.8.7] Log effect, file: events/orders.txt line: 37. SHLAB B1 5 tick 427.41326 327.41326 -100
+[01:59:18][effect_impl.cpp:22746]: [2202.8.24] Log effect, file: events/orders.txt line: 37. SHLAB B1 2 tick 639.74174 539.74174 -100
+[01:59:18][effect_impl.cpp:22746]: [2202.8.24] Log effect, file: events/orders.txt line: 37. SHLAB B1 8 tick 410.93901 310.93901 -100
+[01:59:19][effect_impl.cpp:22746]: [2202.9.5] Log effect, file: events/orders.txt line: 37. SHLAB B1 5 tick 356.57256 256.57256 -100
+[01:59:22][effect_impl.cpp:22746]: [2202.9.24] Log effect, file: events/orders.txt line: 37. SHLAB B1 7 tick 1081.35002 981.35002 -100
+[01:59:24][effect_impl.cpp:22746]: [2202.10.6] Log effect, file: events/orders.txt line: 37. SHLAB B1 8 tick 354.19562 254.19562 -100
+[01:59:24][effect_impl.cpp:22746]: [2202.10.8] Log effect, file: events/orders.txt line: 148. SHLAB B1 2 building_complete 647.60215 647.60215
+[01:59:24][effect_impl.cpp:22746]: [2202.10.8] Log effect, file: events/orders.txt line: 151. SHLAB B1 2 same_site
+[01:59:24][effect_impl.cpp:22746]: [2202.10.8] Log effect, file: events/orders.txt line: 37. SHLAB B1 2 tick 647.60215 647.60215 0
+[01:59:25][effect_impl.cpp:22746]: [2202.10.9] Log effect, file: events/orders.txt line: 37. SHLAB B1 2 tick 647.60215 647.60215 0
+[01:59:25][effect_impl.cpp:22746]: [2202.10.9] Log effect, file: events/orders.txt line: 37. SHLAB B1 4 tick 603.88931 503.88931 -100
+[01:59:25][effect_impl.cpp:22746]: [2202.10.10] Log effect, file: events/orders.txt line: 37. SHLAB B1 2 tick 647.60215 647.60215 0
+[01:59:30][effect_impl.cpp:22746]: [2202.10.27] Log effect, file:  line: 1. SHLIVE B1 1 extended
+[01:59:30][effect_impl.cpp:22746]: [2202.10.27] Log effect, file:  line: 1. SHLIVE B1 2 extended
+[01:59:30][effect_impl.cpp:22746]: [2202.10.27] Log effect, file:  line: 1. SHLIVE B1 3 extended
+[01:59:30][effect_impl.cpp:22746]: [2202.10.27] Log effect, file:  line: 1. SHLIVE B1 4 extended
+[01:59:30][effect_impl.cpp:22746]: [2202.10.27] Log effect, file:  line: 1. SHLIVE B1 5 extended
+[01:59:30][effect_impl.cpp:22746]: [2202.10.27] Log effect, file:  line: 1. SHLIVE B1 6 extended
+[01:59:30][effect_impl.cpp:22746]: [2202.10.27] Log effect, file:  line: 1. SHLIVE B1 7 extended
+[01:59:30][effect_impl.cpp:22746]: [2202.10.27] Log effect, file:  line: 1. SHLIVE B1 8 extended
+[01:59:31][effect_impl.cpp:22746]: [2202.10.27] Log effect, file:  line: 1. SHLIVE B1 2 angler
+[01:59:39][effect_impl.cpp:22746]: [2202.10.27] Log effect, file:  line: 1. SHLIVE B1 1 quote below 180
+[01:59:39][effect_impl.cpp:22746]: [2202.10.27] Log effect, file:  line: 1. SHLIVE B1 2 quote below 180
+[01:59:39][effect_impl.cpp:22746]: [2202.10.27] Log effect, file:  line: 1. SHLIVE B1 3 quote below 180
+[01:59:39][effect_impl.cpp:22746]: [2202.10.27] Log effect, file:  line: 1. SHLIVE B1 4 quote below 180
+[01:59:39][effect_impl.cpp:22746]: [2202.10.27] Log effect, file:  line: 1. SHLIVE B1 5 quote below 180
+[01:59:39][effect_impl.cpp:22746]: [2202.10.27] Log effect, file:  line: 1. SHLIVE B1 6 quote below 180
+[01:59:39][effect_impl.cpp:22746]: [2202.10.27] Log effect, file:  line: 1. SHLIVE B1 7 quote below 180
+[01:59:39][effect_impl.cpp:22746]: [2202.10.27] Log effect, file:  line: 1. SHLIVE B1 8 quote below 180
+[01:59:40][effect_impl.cpp:22746]: [2202.10.27] Log effect, file:  line: 1. SHLIVE B1 1 quote above 90
+[01:59:40][effect_impl.cpp:22746]: [2202.10.27] Log effect, file:  line: 1. SHLIVE B1 2 quote above 90
+[01:59:40][effect_impl.cpp:22746]: [2202.10.27] Log effect, file:  line: 1. SHLIVE B1 3 quote above 90
+[01:59:40][effect_impl.cpp:22746]: [2202.10.27] Log effect, file:  line: 1. SHLIVE B1 4 quote above 90
+[01:59:40][effect_impl.cpp:22746]: [2202.10.27] Log effect, file:  line: 1. SHLIVE B1 5 quote above 90
+[01:59:40][effect_impl.cpp:22746]: [2202.10.27] Log effect, file:  line: 1. SHLIVE B1 6 quote above 90
+[01:59:40][effect_impl.cpp:22746]: [2202.10.27] Log effect, file:  line: 1. SHLIVE B1 7 quote above 90
+[01:59:40][effect_impl.cpp:22746]: [2202.10.27] Log effect, file:  line: 1. SHLIVE B1 8 quote above 90
+[01:59:50][effect_impl.cpp:22746]: [2202.10.27] Log effect, file:  line: 1. SHLIVE B1 2 wet capital
+[01:59:51][effect_impl.cpp:22746]: [2202.11.3] Log effect, file: events/orders.txt line: 49. SHLAB B1 2 district_queued 706.31498 206.31498
+[01:59:51][effect_impl.cpp:22746]: [2202.11.3] Log effect, file: events/orders.txt line: 50. SHLAB B1 2 type city
+[01:59:51][effect_impl.cpp:22746]: [2202.11.4] Log effect, file: events/orders.txt line: 37. SHLAB B1 2 tick 706.31498 206.31498 -500
+[01:59:51][effect_impl.cpp:22746]: [2202.11.5] Log effect, file: events/orders.txt line: 37. SHLAB B1 2 tick 206.31498 206.31498 0
+[01:59:56][effect_impl.cpp:22746]: [2202.12.5] Log effect, file: events/orders.txt line: 99. SHLAB B1 1 district_complete 1590.30651 1590.30651
+[01:59:56][effect_impl.cpp:22746]: [2202.12.5] Log effect, file: events/orders.txt line: 100. SHLAB B1 1 type city
+[01:59:56][effect_impl.cpp:22746]: [2202.12.5] Log effect, file: events/orders.txt line: 114. SHLAB B1 1 eligible
+[01:59:56][effect_impl.cpp:22746]: [2202.12.5] Log effect, file: events/orders.txt line: 115. SHLAB B1 1 same_site
+[01:59:56][effect_impl.cpp:22746]: [2202.12.5] Log effect, file: events/sihai_projects.txt line: 117. SIHAI PROJECT DISTRICT COMPLETED
+[01:59:56][effect_impl.cpp:22746]: [2202.12.5] Log effect, file: events/orders.txt line: 37. SHLAB B1 1 tick 1590.30651 1590.30651 0
+[01:59:57][effect_impl.cpp:22746]: [2202.12.6] Log effect, file: events/orders.txt line: 37. SHLAB B1 5 tick 346.0491 246.0491 -100
+[01:59:57][effect_impl.cpp:22746]: [2202.12.6] Log effect, file: events/orders.txt line: 37. SHLAB B1 1 tick 1590.30651 1590.30651 0
+[01:59:57][effect_impl.cpp:22746]: [2202.12.7] Log effect, file: events/orders.txt line: 37. SHLAB B1 1 tick 1590.30651 1590.30651 0
+[01:59:59][effect_impl.cpp:22746]: [2202.12.23] Log effect, file: events/orders.txt line: 37. SHLAB B1 8 tick 301.4561 201.4561 -100
+[02:00:00][effect_impl.cpp:22746]: [2202.12.26] Log effect, file: events/orders.txt line: 99. SHLAB B1 7 district_complete 1076.29228 1076.29228
+[02:00:00][effect_impl.cpp:22746]: [2202.12.26] Log effect, file: events/orders.txt line: 100. SHLAB B1 7 type city
+[02:00:00][effect_impl.cpp:22746]: [2202.12.26] Log effect, file: events/orders.txt line: 115. SHLAB B1 7 same_site
+[02:00:00][effect_impl.cpp:22746]: [2202.12.26] Log effect, file: events/orders.txt line: 37. SHLAB B1 7 tick 1076.29228 1076.29228 0
+[02:00:00][effect_impl.cpp:22746]: [2202.12.27] Log effect, file: events/orders.txt line: 37. SHLAB B1 5 tick 246.0491 146.0491 -100
+[02:00:00][effect_impl.cpp:22746]: [2202.12.27] Log effect, file: events/orders.txt line: 37. SHLAB B1 7 tick 1076.29228 1076.29228 0
+[02:00:00][effect_impl.cpp:22746]: [2202.12.28] Log effect, file: events/orders.txt line: 37. SHLAB B1 7 tick 1076.29228 1076.29228 0
+[02:00:01][effect_impl.cpp:22746]: [2203.1.1] Log effect, file: events/orders.txt line: 49. SHLAB B1 1 district_queued 1590.30651 1128.01657
+[02:00:01][effect_impl.cpp:22746]: [2203.1.1] Log effect, file: events/orders.txt line: 50. SHLAB B1 1 type city
+[02:00:01][effect_impl.cpp:22746]: [2203.1.2] Log effect, file: events/orders.txt line: 37. SHLAB B1 1 tick 1590.30651 1128.01657 -462.28994
+[02:00:01][effect_impl.cpp:22746]: [2203.1.3] Log effect, file: events/orders.txt line: 37. SHLAB B1 1 tick 1128.01657 1128.01657 0
+[02:00:05][effect_impl.cpp:22746]: [2203.1.27] Log effect, file: events/orders.txt line: 49. SHLAB B1 7 district_queued 1101.43354 601.43354
+[02:00:05][effect_impl.cpp:22746]: [2203.1.27] Log effect, file: events/orders.txt line: 50. SHLAB B1 7 type city
+[02:00:05][effect_impl.cpp:22746]: [2203.1.28] Log effect, file: events/orders.txt line: 37. SHLAB B1 7 tick 1101.43354 601.43354 -500
+[02:00:05][effect_impl.cpp:22746]: [2203.1.28] Log effect, file: events/orders.txt line: 37. SHLAB B1 8 tick 225.0876 125.0876 -100
+[02:00:05][effect_impl.cpp:22746]: [2203.1.29] Log effect, file: events/orders.txt line: 37. SHLAB B1 7 tick 601.43354 601.43354 0
+[02:00:06][effect_impl.cpp:22746]: [2203.2.8] Log effect, file: events/orders.txt line: 37. SHLAB B1 4 tick 578.20684 478.20684 -100
+[02:00:13][effect_impl.cpp:22746]: [2203.3.19] Log effect, file: events/sihai_projects.txt line: 77. SIHAI PROJECT DOMESTIC STABLE
+[02:00:15][effect_impl.cpp:22746]: [2203.4.3] Log effect, file: events/orders.txt line: 37. SHLAB B1 3 tick 851.55441 751.55441 -100
+[02:00:16][effect_impl.cpp:22746]: [2203.4.7] Log effect, file: events/orders.txt line: 99. SHLAB B1 3 district_complete 751.55441 751.55441
+[02:00:16][effect_impl.cpp:22746]: [2203.4.7] Log effect, file: events/orders.txt line: 100. SHLAB B1 3 type city
+[02:00:16][effect_impl.cpp:22746]: [2203.4.7] Log effect, file: events/orders.txt line: 114. SHLAB B1 3 eligible
+[02:00:16][effect_impl.cpp:22746]: [2203.4.7] Log effect, file: events/orders.txt line: 115. SHLAB B1 3 same_site
+[02:00:16][effect_impl.cpp:22746]: [2203.4.7] Log effect, file: events/sihai_projects.txt line: 117. SIHAI PROJECT DISTRICT COMPLETED
+[02:00:16][effect_impl.cpp:22746]: [2203.4.7] Log effect, file: events/orders.txt line: 37. SHLAB B1 3 tick 751.55441 751.55441 0
+[02:00:16][effect_impl.cpp:22746]: [2203.4.8] Log effect, file: events/orders.txt line: 37. SHLAB B1 3 tick 751.55441 751.55441 0
+[02:00:16][effect_impl.cpp:22746]: [2203.4.9] Log effect, file: events/orders.txt line: 37. SHLAB B1 3 tick 751.55441 751.55441 0
+[02:00:19][effect_impl.cpp:22746]: [2203.4.26] Log effect, file: events/orders.txt line: 37. SHLAB B1 5 tick 270.68133 170.68133 -100
+[02:00:20][effect_impl.cpp:22746]: [2203.5.7] Log effect, file: events/orders.txt line: 49. SHLAB B1 3 district_queued 796.72419 371.72419
+[02:00:20][effect_impl.cpp:22746]: [2203.5.7] Log effect, file: events/orders.txt line: 50. SHLAB B1 3 type city
+[02:00:20][effect_impl.cpp:22746]: [2203.5.7] Log effect, file: events/orders.txt line: 64. SHLAB B1 3 eligible
+[02:00:21][effect_impl.cpp:22746]: [2203.5.8] Log effect, file: events/orders.txt line: 37. SHLAB B1 3 tick 796.72419 371.72419 -425
+[02:00:21][effect_impl.cpp:22746]: [2203.5.9] Log effect, file: events/orders.txt line: 37. SHLAB B1 3 tick 371.72419 371.72419 0
+[02:00:23][effect_impl.cpp:22746]: [2203.5.23] Log effect, file: events/orders.txt line: 37. SHLAB B1 4 tick 534.45862 434.45862 -100
+[02:00:28][effect_impl.cpp:22746]: [2203.6.22] Log effect, file: events/orders.txt line: 49. SHLAB B1 6 district_queued 737.8768 237.8768
+[02:00:28][effect_impl.cpp:22746]: [2203.6.22] Log effect, file: events/orders.txt line: 52. SHLAB B1 6 type hive
+[02:00:28][effect_impl.cpp:22746]: [2203.6.23] Log effect, file: events/orders.txt line: 37. SHLAB B1 6 tick 737.8768 237.8768 -500
+[02:00:28][effect_impl.cpp:22746]: [2203.6.24] Log effect, file: events/orders.txt line: 37. SHLAB B1 6 tick 237.8768 237.8768 0
+[02:00:32][effect_impl.cpp:22746]: [2203.7.21] Log effect, file: events/sihai_projects.txt line: 77. SIHAI PROJECT DOMESTIC STABLE
+[02:00:34][effect_impl.cpp:22746]: [2203.8.2] Log effect, file: events/orders.txt line: 37. SHLAB B1 3 tick 462.06419 407.23432 -54.82987
+[02:00:35][effect_impl.cpp:22746]: [2203.8.9] Log effect, file: events/orders.txt line: 37. SHLAB B1 3 tick 407.23432 307.23432 -100
+[02:00:39][effect_impl.cpp:22746]: [2203.9.3] Log effect, file: events/orders.txt line: 37. SHLAB B1 6 tick 320.3072 220.3072 -100

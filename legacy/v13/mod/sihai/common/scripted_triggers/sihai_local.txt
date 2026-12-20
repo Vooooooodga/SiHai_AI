@@ -1,0 +1,64 @@
+# ROOT = observer. FROM = previously selected known neighbour. THIS = one
+# of that country's fleets. Do not examine its strength, orders or destination.
+sh_local_contact = {
+    is_in_sensor_range_of_country = root
+    is_cloaked = no
+    is_ship_class = shipclass_military
+    exists = solar_system
+    solar_system = {
+        OR = {
+            is_within_borders_of = root
+            any_neighbor_system = { is_within_borders_of = root }
+        }
+    }
+}
+# A proxy for an immediately available patrol. Test only our own controlled
+# idle ships at home, at most one ordinary hyperlane from the visible system.
+# The patrol need not be strong enough to win or willing to fight.
+sh_ready_patrol = {
+    is_owned_by = root
+    is_ship_class = shipclass_military
+    exists = solar_system
+    is_disabled = no
+    is_in_combat = no
+    is_fleet_idle = yes
+    fleet_power > 50
+    exists = event_target:sh_edge
+    solar_system = {
+        is_within_borders_of = root
+        OR = {
+            is_same_value = event_target:sh_edge
+            has_hyperlane_to = event_target:sh_edge
+        }
+    }
+}
+sh_live_front = {
+    sh_active = yes
+    is_difficulty > 1
+    is_at_war = no
+    sh_special_danger = no
+    NOT = { has_country_flag = sh_reset }
+    exists = from
+    from = { sh_pressure = yes }
+}
+sh_defence_need = {
+    sh_active = yes
+    OR = {
+        is_at_war = yes
+        has_country_flag = sh_defend
+        has_country_flag = sh_edge_gap
+        sh_special_danger = yes
+        sh_joint_alert = yes
+        has_country_flag = sh_screen
+        has_country_flag = sh_hit_unknown
+    }
+    has_monthly_income = { resource = energy value > 0 }
+    used_naval_capacity_percent < 1
+}
+sh_bio_window = {
+    sh_defence_need = yes
+    country_uses_bio_ships = yes
+    is_nomadic = no
+    has_resource = { type = food amount > 400 }
+    has_monthly_income = { resource = food value > 0 }
+}

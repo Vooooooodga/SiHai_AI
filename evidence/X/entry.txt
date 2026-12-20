@@ -1,0 +1,6 @@
+arch=arm64
+mode=six matrix=6 ai=1 scheduler=1 threads_from_parent=0
+exit=0
+verified=arm64-six-distance6-hooks57-clean-exit
+READY  modules_installed=6/6 detours=57 patches=0 slabs=1 pages_remapped=57
+SHUTDOWN complete.

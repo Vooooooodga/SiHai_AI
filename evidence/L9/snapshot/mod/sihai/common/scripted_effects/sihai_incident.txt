@@ -1,0 +1,52 @@
+# ROOT country or THIS = operation owner. Only a known counterparty of our live inquiry.
+# This is political exposure, not evidence of a hostile act by the accuser.
+sh_record_exposure = {
+    if = {
+        limit = {
+            sh_active = yes
+            exists = $PEER$
+            $PEER$ = { sh_active = yes }
+            has_communications = $PEER$
+            OR = {
+                AND = { has_country_flag = sh_watch has_country_flag = sh_case@$PEER$ }
+                AND = { has_country_flag = sh_listening has_country_flag = sh_listener@$PEER$ }
+            }
+            sh_own_exposure = { PEER = $PEER$ }
+            NOT = { has_country_flag = sh_burned@$PEER$ }
+        }
+        set_timed_country_flag = { flag = sh_burned@$PEER$ days = 1080 }
+        # Prior voluntary cooperation is no longer a reason to prefer this source.
+        remove_country_flag = sh_helped@$PEER$
+        remove_country_flag = sh_useful@$PEER$
+        remove_country_flag = sh_two_prompt@$PEER$
+        remove_country_flag = sh_warned@$PEER$
+        log = "SIHAI EXPOSED bilateral pause"
+    }
+}
+
+# A remembered exposure to raiding, never an inference about a sponsor, lane or clan.
+# The caller already required a known source and no active 180-day loss window.
+sh_record_raids = {
+    if = {
+        limit = {
+            is_difficulty > 1
+            from = {
+                OR = {
+                    is_country_type = dormant_marauders
+                    is_country_type = marauder_raiders
+                }
+            }
+            NOT = { has_country_flag = sh_raided_again }
+        }
+        if = {
+            limit = { has_country_flag = sh_raid_first }
+            remove_country_flag = sh_raid_first
+            set_timed_country_flag = { flag = sh_raided_again days = 540 }
+            log = "SIHAI RAID pattern"
+        }
+        else = {
+            set_timed_country_flag = { flag = sh_raid_first days = 720 }
+            log = "SIHAI RAID recorded"
+        }
+    }
+}

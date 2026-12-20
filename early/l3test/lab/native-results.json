@@ -1,0 +1,20 @@
+{
+  "mode": "subset parser + independent flag-clock simulation, no engine",
+  "events": [
+    "sihailab.1",
+    "sihailab.2"
+  ],
+  "cases": 1152,
+  "checks": [
+    "descriptor pair",
+    "hook references",
+    "trigger order",
+    "thresholds",
+    "expiry",
+    "dedupe",
+    "non-stacking refresh",
+    "non-AI handover",
+    "no enrolment",
+    "missing other party"
+  ]
+}

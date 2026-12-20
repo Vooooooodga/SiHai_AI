@@ -1,0 +1,11 @@
+# Supplemental entry, never replaces the native expenditure table.
+# desired values are requests in a shared category, not a hard spending cap.
+sihai_inquiry_reserve = {
+    resource = influence
+    type = expenditure
+    category = operations
+    potential = { sh_inquiry_envelope = yes }
+    weight = { weight = 0.05 }
+    desired_min = { base = 20 }
+    desired_max = { base = 20 }
+}

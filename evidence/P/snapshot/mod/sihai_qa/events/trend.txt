@@ -1,0 +1,39 @@
+namespace = shlab
+# A second report on the same neighbour after a controlled change in his accessible power.
+country_event = {
+    id = shlab.12
+    hide_window = yes
+    is_triggered_only = yes
+    immediate = {
+        if = { limit = { has_country_flag = sh_parity@from } log = "SHLAB [Root.qa_id] TREND earlier parity" }
+        if = {
+            limit = { NOT = { has_modifier = shlab_heavy } from = { NOT = { has_modifier = shlab_heavy } } }
+            log = "SHLAB [Root.qa_id] TREND both unmodified"
+        }
+        from = { add_modifier = { modifier = shlab_heavy days = 215 } }
+        add_intel_report = { category = military level = 2 days = 165 who = from }
+        if = { limit = { has_intel = { who = from intel = relative_fleet } } log = "SHLAB [Root.qa_id] TREND fresh" }
+    }
+}
+country_event = {
+    id = shlab.13
+    hide_window = yes
+    is_triggered_only = yes
+    immediate = {
+        if = {
+            limit = {
+                has_intel = { who = from intel = relative_fleet }
+                relative_power = { who = from category = fleet value < equivalent }
+            }
+            log = "SHLAB [Root.qa_id] TREND now weaker"
+        }
+        if = {
+            limit = {
+                has_country_flag = sh_defend has_country_flag = sh_worsening
+                NOT = { has_country_flag = sh_parity@from }
+            }
+            log = "SHLAB [Root.qa_id] TREND reinforced"
+        }
+        if = { limit = { sh_security_window = yes } log = "SHLAB [Root.qa_id] TREND ship budget eligible" }
+    }
+}

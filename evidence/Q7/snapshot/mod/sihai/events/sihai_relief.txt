@@ -1,0 +1,70 @@
+namespace = sihaiwater
+# The first authenticated loss opens ONE place for 90 days. Site and actor
+# both expire before the country lock. No scanning or polling on idle days.
+country_event = {
+    id = sihaiwater.107
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = { sh_relief_loss = yes }
+    immediate = {
+        set_timed_country_flag = { flag = sh_relief_lock days = 360 }
+        set_timed_country_flag = { flag = sh_relief_open days = 90 }
+        set_timed_country_flag = { flag = sh_relief_actor@from days = 200 }
+        fromfrom.solar_system.starbase.fleet = {
+            set_timed_fleet_flag = { flag = sh_relief_site@root days = 200 }
+        }
+        log = "SIHAI RELIEF screen lost"
+    }
+}
+starbase_event = {
+    id = sihaiwater.108
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = { sh_relief_breach = yes }
+    immediate = {
+        owner = {
+            remove_country_flag = sh_relief_open
+            # Remember the local failure, not an alleged employer. Never stack.
+            remove_country_flag = sh_relief_loss_seen
+            set_timed_country_flag = { flag = sh_relief_loss_seen days = 720 }
+            set_timed_country_flag = { flag = sh_relief_first days = 42 }
+            country_event = { id = sihaiwater.109 days = 35 scopes = { from = from.owner } }
+            log = "SIHAI RELIEF port down"
+        }
+    }
+}
+country_event = {
+    id = sihaiwater.109
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = { sh_active = yes has_country_flag = sh_relief_first }
+    immediate = {
+        remove_country_flag = sh_relief_first
+        if = {
+            limit = { sh_relief_need = yes }
+            set_timed_country_flag = { flag = sh_relief_second days = 52 }
+            country_event = { id = sihaiwater.110 days = 45 scopes = { from = from } }
+            log = "SIHAI RELIEF consider"
+        }
+        else = { log = "SIHAI RELIEF defer" }
+    }
+}
+country_event = {
+    id = sihaiwater.110
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = { sh_active = yes has_country_flag = sh_relief_second }
+    immediate = {
+        remove_country_flag = sh_relief_second
+        if = {
+            limit = { sh_relief_need = yes }
+            sh_shift_industry = yes
+            if = {
+                limit = { has_policy_flag = economic_policy_military has_country_flag = sh_conversion }
+                log = "SIHAI RELIEF converted"
+            }
+            else = { log = "SIHAI RELIEF unconfirmed" }
+        }
+        else = { log = "SIHAI RELIEF release" }
+    }
+}

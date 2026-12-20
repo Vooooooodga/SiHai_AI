@@ -1,0 +1,9 @@
+# Additive hooks. No scheduled polling or replacement of vanilla on_actions.
+on_game_start_country = {
+    events = { sihailab.1 }
+}
+
+# Vanilla fires this hook for each participant. Never mirror it to FROM.
+on_commercial_pact_broken = {
+    events = { sihailab.2 }
+}

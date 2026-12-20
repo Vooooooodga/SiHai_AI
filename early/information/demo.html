@@ -1,0 +1,548 @@
+<!doctype html><html lang="zh-Hans"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>情报的代价 · 四海 06</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f3ec;color:#1b332f;font:16px/1.68 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft Yahei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1140px;margin:auto;padding:36px 28px}header,.line,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{border-top:3px solid #163f38;padding:19px 0 10px}h1,h2,h3,p{margin:0}h1{font-size:clamp(29px,4vw,42px);line-height:1.42;font-weight:630;letter-spacing:.6px}h2{font-size:18px}h3{font-size:15px}p+p{margin-top:9px}.sub,.hint,small,footer,.key{color:#53665f;font-size:13px}.sub{letter-spacing:2px;color:#346059;font-weight:600}.key{font-size:14px}.intro{max-width:850px;color:#314a45;margin-bottom:16px}nav{justify-content:flex-start;gap:8px;margin-bottom:14px}button{font:inherit;cursor:pointer;background:#fffdf9;color:#19443d;font-size:14px;border:1px solid #b6c8bf;padding:7px 13px;border-radius:7px}button:hover{background:#e1f0e8}button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #ecae64;outline-offset:3px}
+.grid{display:grid;grid-template-columns:minmax(285px, .86fr) minmax(0,1.55fr);gap:16px}.card{background:#fffefa;border:1px solid #d8ded5;padding:21px;border-radius:13px}.in label{display:block;font-size:14px;margin-top:12px}output{float:right;color:#0e7163;font-weight:620}input{accent-color:#127c68;vertical-align:middle}input[type=range]{width:100%;display:block;margin:6px 0 0;height:16px}hr{border:0;border-bottom:1px solid #dfe4dc;margin:19px 0}
+.rec{background:#123f39;color:#f9faf5;border-radius:12px;padding:19px 22px;margin:0 0 14px}.rec h2{font-size:26px;font-weight:600;color:#b3efcc;margin:2px 0 6px}.rec p{font-size:14px}.rec .sub{color:#b1cfbf}.legend{display:flex;gap:15px;flex-wrap:wrap;font-size:12px;margin:9px 0 4px;color:#405b55}.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px}.own{background:#718bb0}.press{background:#cc7949}.agree{background:#278973}.bar{display:flex;overflow:hidden;height:11px;border-radius:5px;margin:6px 0 2px}.bar div{min-width:0}.row{padding:10px 0 8px;border-bottom:1px solid #e0e6df}.row .line{font-size:14px}.muted{color:#72827c}.pos{color:#097260}.neg{color:#a1432d}.branches{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.branches div{background:#edf3ed;padding:11px 13px;border-radius:8px}.branches strong{font-size:17px;display:block}.branches small{display:block}.notice{color:#6c522b;background:#f8f1dd;padding:10px 13px;border-radius:7px;font-size:14px;margin-top:12px}details{margin-top:14px}summary{cursor:pointer;font-weight:600}details p{font-size:14px;margin-top:10px}footer{margin-top:14px}#gut{padding-top:9px}.tiny{font-size:12px}.choices{margin-top:15px}#metric{color:#0b7160;font-size:15px}.frame{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+@media(max-width:770px){main{padding:16px 13px}.grid{grid-template-columns:1fr}.card,.rec{padding:16px}.branches div{padding:10px}.legend{gap:9px}button{font-size:13px;padding:7px 8px}header .key{display:none}}
+
+main{max-width:1160px}.grid{align-items:start;grid-template-columns:minmax(285px, .85fr) minmax(0,1.6fr)}.card{margin-bottom:14px}.in .hint{margin-top:8px}.in select{width:100%;display:block;margin:4px 0 0;padding:7px;border:1px solid #ced7ce;border-radius:6px;background:#fafaf5;color:#143e36;font:inherit}.scroll{overflow:auto}table{font-size:14px;border-collapse:collapse;width:100%;white-space:nowrap;margin-top:12px}th,td{padding:9px 7px;text-align:right;border-bottom:1px solid #dae2dc}th:first-child,td:first-child{text-align:left}th{font-weight:500;color:#4d675e}tr.win{background:#e7f4ed;color:#175843}summary{font-size:15px}.rec .small{color:#b3d5c9;font-size:14px}.math{margin-top:10px;color:#304f43;font-size:14px}.case{padding:10px 0;border-bottom:1px solid #e0e6df}.case strong{font-size:14px}.case .line{gap:6px}.track{display:flex;align-items:center;gap:10px;font-size:14px;margin-top:10px}.track span{min-width:6em}.strip{flex:1;border-radius:3px;background:#eef2ef;overflow:hidden}.strip i{display:block;height:9px;background:#228c77}.strip i.negbar{background:#c97d53}.track b{font-weight:500;min-width:48px;text-align:right}.rec h2{font-size:24px}h3{padding-top:7px}
+@media(max-width:790px){.grid{grid-template-columns:1fr;gap:0}.card{padding:15px}td,th{padding:7px 5px}.rec h2{font-size:20px}table{font-size:13px}}
+</style></head><body><main>
+<header><div><div class="sub">四海　/　信息实验 06</div><h1>为了这一单，值得冒险吗？</h1></div><span class="key">沿用 0.2 矿荒模型　·　离线对照</span></header>
+<p class="intro">甲国有 360 矿，每月缺 30 矿。乙国能以低价供货。甲可以直接做决定，问第三方丙，或秘密调查乙。只改变一个条件，观察哪条路更划算。</p>
+<nav><button id="p0">基准局面</button><button id="p1">丙只在转述</button><button id="p2">低暴露风险</button><button id="p3">低风险，强禁忌</button><button id="p4">上次问过丙</button><button id="p5">乙已可靠履约</button></nav>
+<div class="grid"><section class="card in">
+<h2>第三方的消息</h2><label><input type="checkbox" id="independent"> 丙有独立来源</label>
+<label>丙照搬乐观说法的概率 <output id="disguiseN"></output><input id="disguise" type="range" min="0" max="100" step="5"></label>
+<label>上次就此事联系丙<select id="last"><option value="none">从未询问</option><option value="pending">等待答复</option><option value="seen">120 天前询问过</option><option value="refused">120 天前第二次遭拒</option><option value="native">原版限制仍有 400 天</option></select></label>
+<label><input type="checkbox" id="changed"> 议题有实质变化</label>
+<hr><h2>秘密调查的代价</h2>
+<label>行动被察觉的概率 <output id="detectN"></output><input id="detect" type="range" min="0" max="100" step="5"></label>
+<label>被察觉后确认甲国责任的概率 <output id="attributeN"></output><input id="attribute" type="range" min="0" max="100" step="5"></label>
+<label>坐实后的额外关系损失 <output id="breachN"></output><input id="breach" type="range" min="0" max="120" step="5"></label>
+<label>违反本国规范的代价 <output id="normN"></output><input id="norm" type="range" min="0" max="30" step="1"></label>
+<label><input id="authorised" type="checkbox"> 政体和现行政策允许本次调查</label>
+<p class="hint">即使没有暴露，规范代价也会发生。未经授权则直接排除。模型不假设某种政体必然采取某种行为。</p>
+<hr><h2>甲国自身的选择</h2>
+<label>每单位进口依赖的代价 <output id="independenceN"></output><input type="range" min="0" max="0.3" step="0.025" id="independence"></label>
+<label>观察到的供货历史<select id="evidence"><option value="none">没有新报告</option><option value="clear">收到履约报告</option><option value="break">收到断供报告</option></select></label>
+<label>特使现职<select id="envoy"><option value="free">空闲</option><option value="posted">正在改善与丙国的关系</option><option value="locked">现职不可撤回</option></select></label>
+</section>
+<div>
+<div class="rec" aria-live="polite"><div class="sub">甲国的下一步</div><h2 id="decision"></h2><p id="verdict"></p></div>
+<section class="card"><h2>多问一句，能少损失多少？</h2><div class="scroll"><table><thead><tr><th>选择</th><th>信息价值</th><th>等候</th><th>行动</th><th>后果</th><th>净减损</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p class="hint" style="margin-top:9px">分数越高越好。以立刻决策为基准。信息价值只比较同样等待时间下有无报告的差别。</p>
+<div id="cases"></div></section>
+<section class="card"><h2>如果乙国发现了异常</h2><div id="damage"></div></section>
+</div></div>
+<details class="card"><summary>时间限制与实验假设</summary>
+<p>三个选项都沿用上版的 24 个月库存和成本比较。供应中断先验为 12%，一份新履约记录或断供记录的准确率设为 96%。在不同文化偏好下，证据计算保持相同。此处没有改变其他国家真实状态。</p>
+<p>通过第三方核实需要 1 个月和 2 分，收到答复的概率为 90%。正常情况下丙的判断有 82% 的对称准确率。若照搬乐观说法，则不论实际情况都说可靠。完全同源的消息没有新证据。沉默的概率与供货情况独立，不作负面证据。</p>
+<p>秘密调查只模拟一个可获取信号的任务。需要 2 个月、10 分和一名特使，按需另计离任与冷却。得到报告的概率为 95%，准确率为 92%。发现异常造成 8 分代价，若坐实则另加关系损失，并假设乙国暂停供货。届时甲国必须在无此进口的条件下重选路线。两种惩罚都不代表游戏好感度数值。此处假定察觉、报告可用性和供货状态相互独立，未模拟对方主动反制。</p>
+<p>原型把资格、待回复和原版冷却当作强约束。主动联系同一目标间隔 90 天，相同议题一般 360 天，出现实质变化可缩到 90 天。被拒后间隔为 360、720、1440 天，之后保持 1440 天。秘密行动对同一目标、同类任务各设 360 和 720 天的最小间隔。各限制取最晚到期日。这里只模拟新增主动行动，不拖延被动回复、条约义务或紧急防御。</p><p>这是固定单次快照，时间历史由输入提供。网页不连入游戏，不会自动联系其他玩家或改变关系。经济约束、来源可靠性和行动后果均为待验证的设计。切换预设会重置当前参数。</p></details>
+<footer><span>四海　·　情报与责任</span><span>本地实验　无网络和存档访问</span></footer></main><script>
+"use strict";
+// Observer-only model. It returns advice and an immutable-by-convention successor state.
+// It has no game, disk, clock, random-number or network dependencies.
+const EnvoyPolicy = (() => {
+  const EPS = 1e-9;
+  const id = x => typeof x === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(x);
+  const day = x => Number.isSafeInteger(x) && x >= 0;
+  const nonnegative = x => Number.isFinite(x) && x >= 0;
+  const probability = x => nonnegative(x) && x <= 1;
+  const quality = x => probability(x) && x >= 0.5;
+  const kinds = new Set(["spy_network", "improve_relations"]);
+  const key = m => m.kind + "/" + m.target;
+  function requireThat(condition, field) {
+    if (!condition) throw new Error("invalid " + field);
+  }
+  // Symmetric two-state model, with the observer's prior as stationary probability.
+  function predict(cell, now, prior, halfLife) {
+    if (!cell) return prior;
+    return prior + (cell.p - prior) * Math.pow(0.5,(now - cell.day)/halfLife);
+  }
+  function observe(p, report) {
+    const r = report.accuracy;
+    const positive = report.alert ? r : 1-r;
+    const w = p*positive + (1-p)*(1-positive);
+    requireThat(w > 0, "impossible evidence");
+    return p*positive/w;
+  }
+  // Reduction in expected loss for a hypothetical binary precaution.
+  // A positive or negative report is observable only if it actually arrives.
+  function informationValue(p, loss, precaution, r) {
+    requireThat(probability(p) && nonnegative(loss) && nonnegative(precaution) && quality(r), "belief parameters");
+    const pos = p*r+(1-p)*(1-r);
+    const before = Math.min(p*loss, precaution);
+    const after = Math.min(p*r*loss,pos*precaution)
+                + Math.min(p*(1-r)*loss,(1-pos)*precaution);
+    return Math.max(0,before-after);
+  }
+  // Shared feasibility calculation for both kinds of decision.
+  function timetable(m,dayNow,envoy,incumbent) {
+    const active = m.id === incumbent;
+    if (!active && m.allowed !== true) return {id:m.id, feasible:false, reason:"not_allowed"};
+    if (!active && incumbent && !envoy.canWithdraw)
+      return {id:m.id, feasible:false, reason:"locked"};
+    const delay = active ? 0 : incumbent ? envoy.cooldown : Math.max(0,envoy.readyDay-dayNow);
+    const time = delay + m.lead;
+    if (!active && time > m.window)
+      return {id:m.id, feasible:false, reason:"too_late", time};
+    return {active,feasible:true,time};
+  }
+  function assess(m,p,dayNow,envoy,incumbent) {
+    const timing=timetable(m,dayNow,envoy,incumbent);
+    if(!timing.feasible) return timing;
+    const {active,time}=timing;
+    const value = m.kind==="spy_network"
+      ? informationValue(p,m.loss,m.precaution,m.accuracy)
+      : (1-p)*m.calmValue + p*m.alertValue;
+    const delivered = time <= m.window ? m.delivery : 0;
+    const exitCost = !active && incumbent ? envoy.lossOnWithdrawal : 0;
+    return {id:m.id, active, feasible:true, p, time, value, delivered,
+      score:delivered*value-m.cost-exitCost, cost:m.cost, exitCost};
+  }
+  // Input is a projection of ONE observer's legitimately visible data.
+  // One fused, time-ordered, independent evidence packet per target per observation day.
+  function evaluate(previous, f, observeOnly) {
+    const skip = (status,state=null,detail="") => ({status,state,detail,advice:null,rows:[]});
+    if (!f || f.controller!=="ai" || f.playerOwned!==false) return skip("excluded");
+    if (!id(f.owner) || (previous && previous.owner!==f.owner)) return skip("wrong_owner");
+    try {
+      requireThat(day(f.day) && day(f.reviewEvery) && f.reviewEvery>0 &&
+                  nonnegative(f.halfLife) && f.halfLife>0, "clock");
+      const prev = previous || {owner:f.owner, day:-1, lastReview:null, cells:[]};
+      requireThat(Number.isSafeInteger(prev.day) && prev.day>=-1 &&
+        (prev.lastReview===null || (day(prev.lastReview) && prev.lastReview<=prev.day)), "state");
+      if (prev.day>=f.day) return skip("old_frame", previous);
+      const cells=new Map();
+      for (const c of prev.cells) {
+        requireThat(id(c.target) && c.target!==f.owner && day(c.day) && c.day<=prev.day &&
+                    probability(c.p) && !cells.has(c.target),"stored evidence");
+        cells.set(c.target,c);
+      }
+      const beliefs=new Map(), ignored=[];
+      for (const c of f.contacts) {
+        requireThat(id(c.id) && c.id!==f.owner && !beliefs.has(c.id) &&
+                    probability(c.prior) && c.prior>0 && c.prior<1,"contact");
+        let old=cells.get(c.id);
+        const report=c.report;
+        if(report && report.visible===true){
+          requireThat(day(report.day) && report.day<=f.day &&
+                     typeof report.alert==="boolean" && quality(report.accuracy),"report");
+          if(!old || report.day>old.day){
+            const p=observe(predict(old,report.day,c.prior,f.halfLife),report);
+            old={target:c.id,day:report.day,p};
+            cells.set(c.id,old);
+          } else ignored.push(c.id);
+        }
+        beliefs.set(c.id,predict(old,f.day,c.prior,f.halfLife));
+      }
+      const state={owner:f.owner,day:f.day,lastReview:prev.lastReview,cells:[...cells.values()]};
+      const view={beliefs:Object.fromEntries(beliefs),ignored};
+      if(prev.lastReview!==null && f.day-prev.lastReview<f.reviewEvery)
+        return {...skip("waiting",state),...view};
+      if(observeOnly) return {status:"ready",state,...view};
+      const e=f.envoy;
+      if(!e || e.availableForReview!==true)
+        return {...skip("unavailable",state),...view};
+      requireThat((e.current===null || typeof e.current==="string") &&
+                  typeof e.canWithdraw==="boolean" && day(e.readyDay) && day(e.cooldown) &&
+                  nonnegative(e.lossOnWithdrawal),"envoy");
+      const seen=new Set(), rows=[];
+      for(const m of f.missions){
+        requireThat(kinds.has(m.kind) && beliefs.has(m.target) && !seen.has(key(m)), "mission");
+        seen.add(key(m));
+        requireThat(day(m.lead) && day(m.window) && probability(m.delivery) && nonnegative(m.cost),"estimate");
+        if(m.kind==="spy_network"){
+          requireThat(nonnegative(m.loss) && nonnegative(m.precaution) && quality(m.accuracy),"network");
+        } else {
+          requireThat(Number.isFinite(m.calmValue) && Number.isFinite(m.alertValue),"diplomacy");
+        }
+        rows.push(assess({...m,id:key(m)},beliefs.get(m.target),f.day,e,e.current));
+      }
+      // Do not withdraw from an assignment not represented by this model.
+      if(e.current!==null && !seen.has(e.current)) return {...skip("unsupported_assignment",state),...view};
+      const fixed = e.current!==null && !e.canWithdraw;
+      const idle={id:null,score:e.current===null?0:-e.lossOnWithdrawal,feasible:!fixed};
+      const eligible=rows.filter(r=>r.feasible);
+      let winner=e.current===null?idle:eligible.find(r=>r.active);
+      // Ties preserve the status quo, then prefer no new order, then stable ids.
+      eligible.sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);
+      for(const option of [idle,...eligible]){
+        if(option.feasible && option.score>winner.score+EPS) winner=option;
+      }
+      const action=winner.id===e.current?(e.current?"keep":"idle"):
+        e.current?"recall":e.readyDay>f.day?"wait":"assign";
+      // A recall never assigns a second mission. The next review needs a fresh snapshot.
+      const advice={action,goal:winner.id,score:winner.score,
+        earliest:action==="recall"?f.day+e.cooldown:action==="wait"?e.readyDay:f.day};
+      state.lastReview=f.day;
+      return {status:"ok",state,...view,rows,idle,advice};
+    } catch(err) {
+      return skip("invalid",previous,err.message);
+    }
+  }
+  const step=(prev,f)=>evaluate(prev,f,false);
+  const observer=(prev,f)=>evaluate(prev,f,true);
+  return Object.freeze({step,informationValue,observer,timetable});
+})();
+if(typeof module!=="undefined" && module.exports) module.exports=EnvoyPolicy;
+"use strict";
+// Fictional observer snapshot. One visible, dated signal at most per contact per day.
+function economy(edit={}) {
+  const x={day:1440,stock:360,burn:30,trade:520,energy:60,minerBase:300,
+    evidence:"none",age:0,prior:0.12,accuracy:0.96,discovery:0.65,
+    offer:18,fragility:3,independence:0,horizon:24,
+    mineGain:48,science:true,workers:true,market:true,treaty:true,survey:true,
+    envoy:"free",delay:60,trust:0.92,terms:18,lead:6,...edit};
+  const B={id:"B",prior:x.prior};
+  if(x.evidence!=="none")B.report={day:x.day-x.age,alert:x.evidence==="break",
+     accuracy:x.accuracy,visible:x.evidence!=="hidden"};
+  return {owner:"A",day:x.day,controller:"ai",playerOwned:false,contacts:[B],
+    halfLife:360,reviewEvery:30,partner:"B",horizon:x.horizon,
+    domestic:{stock:x.stock,burn:x.burn,trade:x.trade,energy:x.energy},
+    values:{unmet:x.fragility,dependence:x.independence,trade:0.32,energy:0.6,buffer:0.25,runway:6},
+    market:{allowed:x.market,price:390,amount:300},
+    imports:{allowed:x.treaty,fee:x.offer,amount:30,months:x.terms,lead:1},
+    mine:{allowed:x.workers,lead:8,cost:300,gain:x.mineGain,upkeep:1,opportunity:24},
+    study:{allowed:x.science,lead:x.lead,gain:x.minerBase*0.05,opportunity:45},
+    explore:{allowed:x.survey,lead:4,build:3,chance:x.discovery,cost:100,gain:30,upkeep:1,opportunity:30},
+    network:{allowed:x.envoy!=="other",accuracy:x.trust,lead:x.delay,opportunity:10},
+    envoy:{availableForReview:x.envoy!=="other",canWithdraw:x.envoy!=="locked",
+      current:({free:null,active:"spy_network/B",posted:"improve_relations/C",locked:"improve_relations/C",other:"first_contact/D"})[x.envoy],
+      cooldown:360,readyDay:x.day,lossOnWithdrawal:12}};
+}
+if(typeof module!=="undefined" && module.exports) module.exports=economy;
+"use strict";
+const Needs = ((L1) => {
+  // A candidate consists of at most one supply action and one structural project.
+  // It proposes only the first action. Follow-ups are estimates, not queued orders.
+  const eps=1e-8;
+  const ok=(v,s)=>{if(!v) throw Error(s)};
+  const finite=v=>Number.isFinite(v)&&v>=0&&v<=1e7;
+  const integer=v=>Number.isSafeInteger(v)&&v>=0;
+  const share=v=>finite(v)&&v<=1;
+  const bridges=["hold","market","imports"],projects=["hold","mine","study","explore"];
+  function validate(f) {
+    ok(integer(f.horizon)&&f.horizon>=2&&f.horizon<=120,"horizon");
+    ok(integer(f.reviewEvery)&&f.reviewEvery>=30,"review clock");
+    ok(Array.isArray(f.contacts),"contacts");
+    ok(f.partner===null || f.contacts.some(x=>x.id===f.partner),"unobserved target");
+    const fields={domestic:["stock","burn","trade","energy"],
+      values:["unmet","dependence","trade","energy","buffer","runway"],
+      market:["price","amount"],imports:["fee","amount"],
+      mine:["cost","gain","upkeep","opportunity"],study:["gain","opportunity"],
+      explore:["cost","gain","upkeep","opportunity"],network:["opportunity"]};
+    for(const [name,keys] of Object.entries(fields))
+      ok(keys.every(k=>finite(f[name][k])),name);
+    for(const v of [f.imports.lead,f.imports.months,f.mine.lead,f.study.lead,f.explore.lead,f.explore.build,f.network.lead])
+      ok(integer(v)&&v>=1&&v<=36000,"timing");
+    ok(share(f.explore.chance)&&share(f.network.accuracy)&&f.network.accuracy>=.5,"probability");
+    ok(f.domestic.committed===undefined||
+       (integer(f.domestic.committed.after)&&finite(f.domestic.committed.gain)),"existing project");
+  }
+  function timeline(f,b,k,offset,broken,found){
+    const d=f.domestic,v=f.values,h=f.horizon;
+    const B=f[b],P=f[k];
+    const start=offset+(b==="hold"?0:1);
+    let stock=d.stock,spent=0,energy=0,foreign=0,missing=0,first=0,invested=0;
+    let continued=0,exposure=0;
+    const levels=[stock],gaps=[];
+    // Payment, work and production are ordered explicitly. No retroactive repairs.
+    for(let m=0;m<h;m++){
+      let gain=0;
+      if(d.committed&&m>=d.committed.after)gain+=d.committed.gain;
+      if(b==="market"&&m===offset){spent+=B.price;stock+=B.amount}
+      if(b==="imports"&&!broken&&m>=offset+B.lead&&m<offset+B.lead+B.months){
+        foreign+=B.amount;stock+=B.amount;spent+=B.fee;
+      }
+      if(k!=="hold"){
+        const site=k==="explore";
+        const due=start+(site?P.lead:0);
+        if(!site||found){
+          if(k!=="study"&&m===due){
+            if(stock+eps<P.cost)return {blocked:"minerals"};
+            stock-=P.cost;invested+=P.cost;
+          }
+          if(m>=due+(site?P.build:P.lead)){gain+=P.gain;energy+=P.upkeep||0}
+        }
+      }
+      if(spent>d.trade+eps)return {blocked:"trade"};
+      if(energy>d.energy+eps)return {blocked:"energy"};
+      stock+=gain-d.burn;
+      const gap=Math.max(0,-stock);
+      if(gap>eps&&!first)first=m+1;
+      gaps.push(gap);missing+=gap;stock=Math.max(0,stock);levels.push(stock);
+      continued=gain;
+      exposure+=Math.max(0,3*d.burn-stock)/h;
+    }
+    const drain=Math.max(0,d.burn-continued);
+    const parts={
+      unmet:v.unmet*missing,
+      reserve:exposure*v.buffer,
+      residual:Math.max(0,v.runway*drain-stock)*v.buffer,
+      cost:spent*v.trade+(energy>0?12*P.upkeep*v.energy:0)+(k==="hold"?0:P.opportunity),
+      reliance:foreign*v.dependence
+    };
+
+    const loss=Object.values(parts).reduce((x,y)=>x+y,0);
+    return {loss,levels,gaps,missing,first,foreign,spent,energy,invested,drain,parts};
+  }
+  function evaluate(f,b,k,offset=0){
+    const id=[b,k].filter(k=>k!=="hold").join("+")||"hold";
+    const actions=id==="hold"?[]:id.split("+");
+    const base={id,actions};
+    const block=reason=>({...base,blocked:reason});
+    if((b==="imports"&&f.partner===null)||actions.some(name=>f[name].allowed!==true))return block("unavailable");
+    if(b==="imports"&&offset+f.imports.lead>=f.horizon)return block("late");
+    if(k!=="hold"&&offset+Number(b!=="hold")+f[k].lead+(k==="explore"?f[k].build:0)>=f.horizon)return block("late");
+    const branches=[];
+    // The same branch outcomes are evaluated before observing either hidden state.
+    for(const broken of (b==="imports"?[false,true]:[false])){
+      const prob=k==="explore"?f.explore.chance:0;
+      for(const [found,weight] of [[true,prob],[false,1-prob]]){
+        if(!weight)continue;
+        const t=timeline(f,b,k,offset,broken,found);
+        // An upfront action must be affordable in every possible outcome.
+        if(t.blocked)return block(t.blocked);
+        branches.push({...t,broken,found,weight});
+      }
+    }
+    return {...base,branches};
+  }
+  function rank(f,p,offset=0){
+    const plans=[],excluded=[];
+    for(const b of bridges)for(const k of projects){
+      const r=evaluate(f,b,k,offset);
+      if(r.blocked){excluded.push(r);continue}
+      let loss=0,risk=0,missing=0,trade=0,energy=0,invested=0;
+      const mean=Array(f.horizon+1).fill(0),parts={};
+      for(const t of r.branches){
+        const w=t.weight*(b==="imports"?(t.broken?p:1-p):1);
+        t.prob=w;
+        loss+=w*t.loss;missing+=w*t.missing;risk+=w*Number(t.first!==0);
+        trade+=w*t.spent;energy+=w*t.energy;invested+=w*t.invested;
+        t.levels.forEach((n,i)=>mean[i]+=w*n);
+        for(const [key,n] of Object.entries(t.parts))parts[key]=(parts[key]||0)+w*n;
+      }
+      plans.push({...r,loss,missing,risk,trade,energy,invested,mean,parts});
+    }
+    plans.sort((a,b)=>Math.abs(a.loss-b.loss)>eps?a.loss-b.loss:
+      a.actions.length-b.actions.length||(a.id<b.id?-1:a.id>b.id?1:0));
+    return {plans,excluded,best:plans[0]};
+  }
+  // A costly, dated signal about delivery. Optimise only after seeing the report,
+  // not after seeing whether the agreement actually succeeded.
+  function enquiry(f,p,now){
+    const e=f.envoy, n=f.network;
+    if(f.partner===null || f.imports.allowed!==true)return {blocked:"no_trade"};
+    if(!e||e.availableForReview!==true||!(e.current===null || e.current==="spy_network/"+f.partner ||
+       (typeof e.current==="string" && /^improve_relations\/[A-Za-z0-9_-]+$/.test(e.current))))return {blocked:"other"};
+    ok(integer(e.cooldown)&&integer(e.readyDay)&&finite(e.lossOnWithdrawal)&&typeof e.canWithdraw==="boolean","envoy");
+    const mission={id:"spy_network/"+f.partner,allowed:n.allowed,lead:n.lead,window:(f.horizon-1)*30};
+    const timing=L1.timetable(mission,f.day,e,e.current);
+    if(!timing.feasible)return {blocked:timing.reason};
+    const offset=Math.ceil(timing.time/30);
+    if(offset>=f.horizon)return {blocked:"too_late"};
+    const exit=e.current&&!timing.active?e.lossOnWithdrawal:0;
+    const wait=rank(f,p,offset).best.loss;
+    let expected=0;
+    const branches=[];
+    for(const alert of [false,true]){
+      const q=alert?n.accuracy:1-n.accuracy;
+      const weight=p*q+(1-p)*(1-q);
+      if(!weight)continue;
+      const post=p*q/weight;
+      const best=rank(f,post,offset).best;
+      expected+=weight*best.loss;
+      branches.push({alert,weight,post,id:best.id,loss:best.loss,risk:best.risk});
+    }
+    const loss=expected+n.opportunity+exit;
+    const first=timing.active?"await_report":e.current?"recall":e.readyDay>f.day?"cooldown":"network";
+    return {first,offset,branches,wait,expected,exit,loss,net:now-loss,
+      value:Math.max(0,wait-expected),delayCost:wait-now,cost:n.opportunity};
+  }
+  function step(prev,f){
+    const obs=L1.observer(prev,f);
+    if(obs.status!=="ready") return obs;
+    try{
+      validate(f);
+      const p=f.partner===null?null:obs.beliefs[f.partner];
+      const direct=rank(f,p);
+      const report=enquiry(f,p,direct.best.loss);
+      // A delay alone must never justify spending an envoy.
+      const ask=!report.blocked && report.net>eps && report.value>report.cost+report.exit+eps;
+      const best=direct.best;
+      const first=ask?report.first:(best.actions[0]||"hold");
+      const d=f.domestic,base=direct.plans.find(x=>x.id==="hold");
+      return {status:"ok",state:{...obs.state,lastReview:f.day},ignored:obs.ignored,p,
+        runway:d.burn>0?d.stock/d.burn:null,direct,report,
+        advice:{first,plan:ask?"information":best.id,loss:ask?report.loss:best.loss,
+          saved:base.loss-(ask?report.loss:best.loss)}};
+    }catch(e){return {status:"invalid",detail:e.message,advice:null,state:prev||null}}
+  }
+  return Object.freeze({step,rank});
+})(typeof module!=="undefined" && module.exports ? require("./policy.cjs") : EnvoyPolicy);
+if(typeof module!=="undefined" && module.exports)module.exports=Needs;
+"use strict";
+// Supply enquiry. A separate offline comparison built on the 0.2 loss function.
+// The historical entries are observed outcomes, never a log of recommendations.
+const Information=((Plan)=>{
+  const eps=1e-8;
+  const date=x=>Number.isSafeInteger(x)&&x>=0;
+  const prob=x=>Number.isFinite(x)&&x>=0&&x<=1;
+  const cost=x=>Number.isFinite(x)&&x>=0&&x<=1e5;
+  function check(b){if(!b)throw Error("incomplete or invalid input")}
+  function gate(today,log,kind,changed=false){
+    if(!log||log.eligible!==true)return {reason:"not_eligible"};
+    if(log.pending!==false)return {reason:"pending"};
+    check(date(log.nativeUntil)&&date(log.rejections));
+    const covert=kind==="covert";
+    let until=log.nativeUntil;
+    if(log.lastTarget!==null){
+      check(date(log.lastTarget)&&log.lastTarget<=today);
+      until=Math.max(until,log.lastTarget+(covert?360:90));
+    }
+    if(log.lastSame!==null){
+      check(date(log.lastSame)&&log.lastSame<=today);
+      const gap=covert?720:changed?90:360;
+      until=Math.max(until,log.lastSame+gap);
+    }
+    if(log.rejections>0){
+      check(date(log.rejectedAt)&&log.rejectedAt<=today);
+      until=Math.max(until,log.rejectedAt+360*2**Math.min(2,log.rejections-1));
+    }
+    return until>today?{reason:"cooldown",remaining:until-today}:null
+  }
+  function value(f,p,answer,delay,tpr,fpr){
+    const no=Plan.rank(f,p,delay).best;
+    const cases=[];
+    let expected=0;
+    // Warning, reassurance and no new evidence are distinct observations.
+    for(const [event,ifBreak,ifSafe] of [
+       ["bad",tpr*answer,fpr*answer],
+       ["good",(1-tpr)*answer,(1-fpr)*answer],
+       ["silence",1-answer,1-answer]]){
+      const w=p*ifBreak+(1-p)*ifSafe;
+      if(w<=0)continue;
+      const post=event==="silence"?p:p*ifBreak/w;
+      const best=Plan.rank(f,post,delay).best;
+      cases.push({event,w,post,plan:best.id,loss:best.loss});
+      expected+=best.loss*w
+    }
+    return {no:no.loss,expected,cases,gross:no.loss-expected}
+  }
+  function compare(prev,frame,c){
+    const stop=(status,state=null)=>({status,state,choice:null});
+    if(frame?.controller!=="ai"||frame?.playerOwned!==false)return stop("excluded");
+    try{
+      const now=frame.day;
+      check(date(now)&&date(c.nextActionDay)&&typeof c.changed==="boolean");
+      const offer=gate(now,c.offer,"trade",false);
+      const f={...frame,imports:{...frame.imports,allowed:frame.imports.allowed===true&&!offer}};
+      const base=Plan.step(prev,f);
+      if(base.status!=="ok")return stop(base.status,base.state);
+      if(now<c.nextActionDay)return stop("busy",{...base.state,lastReview:prev?.lastReview??null});
+      const p=base.p,best=base.direct.best;
+      const direct={id:"act",first:best.actions[0]||"hold",plan:best.id,loss:best.loss,net:0};
+      const rows=[direct];
+      if(f.partner!==null&&f.imports.allowed){
+        check([c.publicQuality,c.disguise,c.reply,c.detect,c.attribute,c.delivery].every(prob));
+        check([c.breach,c.norm,c.requestCost,c.suspicion].every(cost));
+        check(c.publicQuality>=0.5&&typeof c.independent==="boolean"&&typeof c.authorised==="boolean");
+        let blocked=gate(now,c.inquiry,"inquiry",c.changed);
+        if(!c.independent)blocked={reason:"echo"};
+        if(blocked)rows.push({id:"ask",...blocked});
+        else{
+          // A source may repeat a favourable claim regardless of the real outcome.
+          const v=value(f,p,c.reply,1,(1-c.disguise)*c.publicQuality,(1-c.disguise)*(1-c.publicQuality));
+          const loss=v.expected+c.requestCost;
+          rows.push({id:"ask",first:"ask",...v,loss,net:best.loss-loss,delay:1,
+            timeCost:v.no-best.loss,mission:c.requestCost,consequence:0});
+        }
+        const report=base.report;
+        blocked=!c.authorised?{reason:"policy"}:gate(now,c.covert,"covert");
+        if(!blocked&&report.blocked)blocked={reason:report.blocked};
+        if(blocked)rows.push({id:"covert",...blocked});
+        else{
+          const v=value(f,p,c.delivery,report.offset,f.network.accuracy,1-f.network.accuracy);
+          const blamed=c.detect*c.attribute;
+          // In this illustrative crisis, proven involvement closes just this supplier.
+          // Never double count the closed route as both lost supply and a flat fine.
+          const closed=Plan.rank({...f,imports:{...f.imports,allowed:false}},p,report.offset).best;
+          const lostOption=blamed*(closed.loss-v.expected);
+          const fallout=c.detect*c.suspicion+blamed*c.breach;
+          const mission=report.cost+report.exit+c.norm;
+          const loss=v.expected+lostOption+fallout+mission;
+          rows.push({id:"covert",first:report.first,...v,loss,net:best.loss-loss,
+            delay:report.offset,timeCost:v.no-best.loss,mission,blamed,lostOption,fallout,
+            closePlan:closed.id,consequence:lostOption+fallout});
+        }
+      }
+      let choice=direct;
+      for(const r of rows.slice(1)){
+        if(!r.reason&&r.net>choice.net+eps&&r.gross>r.mission+r.consequence+eps)choice=r;
+      }
+      return {status:"ok",p,rows,choice,state:base.state,offer,skipped:!f.imports.allowed||f.partner===null};
+    }catch(_){return stop("invalid",prev||null)}
+  }
+  return Object.freeze({compare,gate});
+})(typeof module!=="undefined"&&module.exports?require("./needs.cjs"):Needs);
+if(typeof module!=="undefined"&&module.exports)module.exports=Information;
+"use strict";
+function settings(edit={}) {
+ const fresh=()=>({eligible:true,pending:false,nativeUntil:0,lastTarget:null,lastSame:null,rejections:0,rejectedAt:null});
+ return {nextActionDay:0,offer:fresh(),inquiry:fresh(),covert:fresh(),changed:false,
+   publicQuality:0.82,reply:0.90,disguise:0.05,independent:true,requestCost:2,
+   detect:0.25,attribute:0.75,breach:60,suspicion:8,delivery:0.95,norm:2,authorised:true,...edit};
+}
+if(typeof module!=="undefined"&&module.exports)module.exports=settings;
+const $=it=>document.getElementById(it), f=x=>x.toFixed(2),pc=x=>(100*x).toFixed(1)+'%';
+const terms={hold:'维持现状',market:'市场购矿',mine:'增开矿区',imports:'向乙国进口',explore:'勘探',study:'研究采矿技术'};
+const plan=id=>id.split('+').map(x=>terms[x]).join(' → ');
+const titles={ask:'向丙国核实',act:'立即决定',covert:'秘密调查'};
+const blocked={not_eligible:'不符合条件',pending:'等候前次回复',echo:'同一来源，不重复计入',policy:'不获本国授权',locked:'现职不可撤回',other:'特使不可用',too_late:'情报来得太晚'};
+const display=(a)=>!a.reason?'':a.reason==='cooldown'?'还需等 '+a.remaining+' 天':blocked[a.reason]||'当前不可用';
+const percent=['disguise','detect','attribute'],numbers=[...percent,'norm','breach','independence'];
+function show(){
+ const c=settings();
+ for(const k of numbers){
+ let v=+$(k).value;if(percent.includes(k))v/=100;
+ $(k+'N').textContent=percent.includes(k)?pc(v):v;
+ if(k!=="independence")c[k]=v;
+ }
+ for(const k of ['changed','authorised','independent']) c[k]=$(k).checked;
+ $('disguise').disabled=!c.independent;
+ const frame=economy({evidence:$('evidence').value,envoy:$('envoy').value,independence:+$('independence').value});
+ const log=c.inquiry,last=$('last').value;
+ if(last==='pending')log.pending=true;
+ if(last==='native')log.nativeUntil=frame.day+400;
+ if(last==='seen'||last==='refused')log.lastSame=log.lastTarget=frame.day-120;
+ if(last==='refused'){log.rejections=2;log.rejectedAt=frame.day-120}
+ const a=Information.compare(null,frame,c);
+ if(a.status!=="ok")throw Error(a.status);
+ const [now,ask,spy]=a.rows;
+ $('decision').textContent=a.choice.id==='act'?plan(now.plan):a.choice.first==='recall'?'先召回特使':titles[a.choice.id];
+ $('verdict').textContent='甲国目前估计乙国供货失败的概率为 '+pc(a.p)+'。'+(a.choice.id==='act'?'可用渠道均未带来足以抵偿成本的新增信息。':'与现在就选择「'+plan(now.plan)+'」相比，预计减损 '+f(a.choice.net)+' 分。');
+ $('rows').innerHTML=a.rows.map(x=>'<tr class="'+(x===a.choice?'win':'')+'"><td>'+titles[x.id]+'</td>'+(x.reason?'<td colspan="5">'+display(x)+'</td>':[x.gross||0,x.timeCost||0,x.mission||0,x.consequence||0,x.net].map((v,i)=>'<td class="'+(i===4?(v>=0?'pos':'neg'):'')+'">'+f(v)+'</td>').join(''))+'</tr>').join('');
+ $('cases').innerHTML=[ask,spy].filter(z=>!z.reason).map(z=>'<h3>'+titles[z.id]+'后会怎么做？</h3><div class="hint">'+(z.id==='ask'?'一个月后，丙的回复有三种可能。':'若未坐实甲国责任，'+z.delay+' 个月后按报告更新判断。')+'</div>'+z.cases.map(v=>'<div class="case"><div class="line"><small>'+({good:'有利',bad:'不利',silence:'无消息'})[v.event]+'　·　供货失败率 '+pc(v.post)+'</small><strong>'+plan(v.plan)+'</strong></div></div>').join('')).join('');
+ function bar(t,n,k){return '<div class="track"><span>'+t+'</span><div class="strip"><i class="'+k+'" style="width:'+n*100+'%"></i></div><b>'+pc(n)+'</b></div>'}
+ $('damage').innerHTML=spy.reason?'<p class="hint">'+display(spy)+'</p>':bar('察觉异常',c.detect,'')+bar('坐实来源',spy.blamed,'negbar')+
+ '<p class="notice">若坐实，假设乙国撤回报价。此时改选「'+plan(spy.closePlan)+'」。</p><p class="math">按概率折算，外交损失为 '+f(spy.fallout)+' 分，失去供货选项再损失 '+f(spy.lostOption)+' 分。内部规范代价 '+f(c.norm)+' 分已计入行动成本，即使没暴露也要承担。</p>';
+ return a;
+}
+function preset(i){
+ const c=settings([{}, {independent:false},{detect:.05},{detect:.05,norm:15},{},{}][i]);
+ for(const k of numbers)$(k).value=k==='independence'?0:percent.includes(k)?Math.round(100*c[k]):c[k];
+ for(const k of ['changed','authorised','independent']) $(k).checked=c[k];
+ $('envoy').value='free';$('last').value=i===4?'seen':'none';$('evidence').value=i===5?'clear':'none';return show()
+}
+for(let i=0;i<6;i++)$('p'+i).onclick=()=>preset(i);
+for(const k of numbers.concat('evidence','envoy','independent','changed','authorised','last'))$(k).oninput=show;
+preset(0);
+</script></body></html>

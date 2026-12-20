@@ -1,0 +1,191 @@
+namespace = shlab
+# Only for a disposable new galaxy. Never point at a real playset.
+country_event = {
+    id = shlab.1
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { is_ai = no is_multiplayer = no is_country_type = default }
+    immediate = { country_event = { id = shlab.2 days = 4 } }
+}
+country_event = {
+    id = shlab.2
+    hide_window = yes
+    is_triggered_only = yes
+    immediate = {
+        if = { limit = { host_has_dlc = "Nemesis" } log = "SHLAB DLC Nemesis" }
+        if = { limit = { is_difficulty = 2 } log = "SHLAB difficulty 2" }
+        if = { limit = { is_difficulty = 6 } log = "SHLAB difficulty 6" }
+        while = {
+            count = 3
+            random_country = {
+                limit = { sh_active = yes is_subject = no has_federation = no exists = capital_scope.solar_system NOT = { has_country_flag = qa_pair } }
+                set_country_flag = qa_pair
+                country_event = { id = shlab.3 }
+            }
+        }
+    }
+}
+country_event = {
+    id = shlab.3
+    hide_window = yes
+    is_triggered_only = yes
+    immediate = {
+        random_country = {
+            limit = { sh_active = yes is_subject = no has_federation = no exists = capital_scope.solar_system NOT = { has_country_flag = qa_pair } }
+            set_country_flag = qa_pair
+            save_event_target_as = qa_third
+        }
+        if = {
+            limit = { exists = event_target:qa_third }
+            if = {
+                limit = { capital_scope.solar_system = { NOT = { has_hyperlane_to = event_target:qa_third.capital_scope.solar_system } } }
+                add_hyperlane = { from = root.capital_scope.solar_system to = event_target:qa_third.capital_scope.solar_system }
+            }
+            establish_communications_no_message = event_target:qa_third
+            if = {
+                limit = { NOT = { any_country = { has_country_flag = qa_public } } }
+                set_country_flag = qa_public
+                event_target:qa_third = { add_modifier = { modifier = shlab_heavy days = 600 } }
+                log = "SHLAB PUBLIC pair"
+            }
+            else = { set_country_flag = qa_test log = "SHLAB TEST pair" }
+            country_event = { id = shlab.4 scopes = { from = event_target:qa_third } }
+            event_target:qa_third = {
+                set_country_flag = qa_test
+                country_event = { id = shlab.4 scopes = { from = root } }
+            }
+        }
+        else = { log = "SHLAB NO PARTNER" }
+    }
+}
+country_event = {
+    id = shlab.4
+    hide_window = yes
+    is_triggered_only = yes
+    immediate = {
+        set_country_flag = qa_peer@from
+        add_modifier = { modifier = shlab_margin days = 850 }
+        add_opinion_modifier = { who = from modifier = opinion_caught_spying }
+        country_event = { id = shlab.5 days = 72 scopes = { from = from } }
+        country_event = { id = shlab.6 days = 120 scopes = { from = from } }
+        country_event = { id = shlab.7 days = 136 scopes = { from = from } }
+        country_event = { id = shlab.8 days = 169 scopes = { from = from } }
+        country_event = { id = shlab.8 days = 287 scopes = { from = from } }
+        country_event = { id = shlab.8 days = 432 scopes = { from = from } }
+        country_event = { id = shlab.8 days = 592 scopes = { from = from } }
+        country_event = { id = shlab.8 days = 680 scopes = { from = from } }
+        country_event = { id = shlab.9 days = 712 scopes = { from = from } }
+    }
+}
+country_event = {
+    id = shlab.5
+    hide_window = yes
+    is_triggered_only = yes
+    immediate = {
+        set_variable = { which = qa_bank value = 1800 }
+        set_variable = { which = qa_politics value = 305 }
+        set_resource = { resource = energy value = qa_bank }
+        set_resource = { resource = minerals value = qa_bank }
+        set_resource = { resource = alloys value = qa_bank }
+        set_resource = { resource = influence value = qa_politics }
+        if = { limit = { has_country_flag = qa_peer@from from = { sh_pressure = yes } } log = "SHLAB peer pressure" }
+        if = { limit = { is_neighbor_of = from has_communications = from } log = "SHLAB local border" }
+        if = { limit = { sh_attribution = { PEER = from } } log = "SHLAB known origin" }
+        if = { limit = { sh_discretionary = yes } log = "SHLAB discretionary" }
+        if = { limit = { sh_assigned = yes } log = "SHLAB PRE existing task" }
+        if = { limit = { sh_staff_case = yes } log = "SHLAB staffed or available" }
+        if = { limit = { sh_watch_budget = yes } log = "SHLAB costs covered" }
+        if = { limit = { has_intel = { who = from intel = relative_fleet } } log = "SHLAB FRESH automatic" }
+        else = { log = "SHLAB UNKNOWN" }
+        # Exercise the production annual review directly with the same triggers.
+        country_event = { id = sihaiwater.10 }
+    }
+}
+country_event = {
+    id = shlab.6
+    hide_window = yes
+    is_triggered_only = yes
+    immediate = {
+        if = { limit = { has_country_flag = sh_observing has_country_flag = sh_observe@from } log = "SHLAB named observation" }
+        if = {
+            limit = { has_country_flag = qa_public }
+            add_intel_report = { category = military level = 2 days = 45 who = from }
+            if = { limit = { has_intel = { who = from intel = relative_fleet } } log = "SHLAB PUBLIC now fresh" }
+        }
+        if = { limit = { sh_assigned = yes } log = "SHLAB before choice envoy assigned" }
+    }
+}
+country_event = {
+    id = shlab.7
+    hide_window = yes
+    is_triggered_only = yes
+    immediate = {
+        if = {
+            limit = { has_country_flag = qa_public }
+            if = {
+                limit = { has_country_flag = sh_defend NOR = { has_country_flag = sh_watch has_country_flag = sh_observing } }
+                log = "SHLAB PUBLIC observed defense instead"
+            }
+            if = { limit = { sh_security_window = yes } log = "SHLAB PUBLIC ship budget eligible" }
+        }
+        else = {
+            if = {
+                limit = { has_country_flag = sh_watch has_country_flag = sh_case@from }
+                log = "SHLAB NATURAL watch"
+            }
+            else_if = {
+                limit = { sh_watch_budget = yes from = { sh_pressure = yes } sh_staff_case = yes NOT = { has_intel = { who = from intel = relative_fleet } } }
+                log = "SHLAB WAIT left alone"
+            }
+        }
+    }
+}
+country_event = {
+    id = shlab.8
+    hide_window = yes
+    is_triggered_only = yes
+    immediate = {
+        log = "SHLAB CHECK"
+        if = { limit = { sh_assigned = yes } log = "SHLAB CHECK envoy" }
+        if = { limit = { sh_own_network_ready = yes } log = "SHLAB CHECK ready" }
+        if = { limit = { sh_own_operation = yes } log = "SHLAB CHECK actual gather" }
+        if = { limit = { is_running_espionage_operation = yes } log = "SHLAB CHECK some operation" }
+        if = { limit = { has_country_flag = sh_watch has_country_flag = sh_case@from } log = "SHLAB CHECK watching" }
+        if = { limit = { has_country_flag = sh_field has_country_flag = sh_case@from } log = "SHLAB CHECK matching task" }
+        if = { limit = { has_intel = { who = from intel = relative_fleet } } log = "SHLAB CHECK visible" }
+        if = { limit = { has_country_flag = sh_empty@from NOT = { has_country_flag = sh_watch } } log = "SHLAB CHECK inconclusive" }
+    }
+}
+country_event = {
+    id = shlab.9
+    hide_window = yes
+    is_triggered_only = yes
+    immediate = {
+        if = { limit = { has_country_flag = sh_spent NOT = { has_country_flag = sh_watch } } log = "SHLAB complete lock retained" }
+        if = { limit = { has_country_flag = sh_watch } log = "SHLAB still watching" }
+    }
+}
+country_event = {
+    id = shlab.14
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { has_country_flag = qa_pair exists = from.target has_country_flag = qa_peer@from.target }
+    immediate = { log = "SHLAB engine formed pair network" }
+}
+espionage_operation_event = {
+    id = shlab.15
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { exists = owner owner = { has_country_flag = qa_pair } }
+    immediate = {
+        log = "SHLAB engine operation finished"
+        if = { limit = { has_espionage_type = operation_gather_information } log = "SHLAB engine gather finished" }
+    }
+}
+espionage_operation_event = {
+    id = shlab.16
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { exists = owner owner = { has_country_flag = qa_pair } }
+    immediate = { log = "SHLAB engine operation cancelled" }
+}

@@ -1,0 +1,33 @@
+[00:36:27][game_application.cpp:264]: Game Version: Corona Borealis v4.6.2
+[00:37:22][gamestate.cpp:7017]: Generating Galaxy! Random seed for the launch option: random=1002499529
+[00:37:23][galaxy_generator.cpp:4569]: Generating World! Specified Seed: 75532466
+[00:37:32][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/security.txt line: 15. SHLAB DLC Nemesis
+[00:37:32][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/security.txt line: 16. SHLAB difficulty 2
+[00:37:32][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/security.txt line: 49. SHLAB PUBLIC pair
+[00:37:32][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/security.txt line: 51. SHLAB TEST pair
+[00:37:35][effect_impl.cpp:22746]: [2200.2.15] Log effect, file: events/security.txt line: 173. SHLAB engine formed pair network
+[00:37:38][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/security.txt line: 93. SHLAB known origin
+[00:37:38][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/security.txt line: 94. SHLAB discretionary
+[00:37:38][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/security.txt line: 96. SHLAB staffed or available
+[00:37:38][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/security.txt line: 97. SHLAB costs covered
+[00:37:38][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/security.txt line: 99. SHLAB UNKNOWN
+[00:37:38][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/security.txt line: 95. SHLAB PRE existing task
+[00:37:38][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/security.txt line: 91. SHLAB peer pressure
+[00:37:38][effect_impl.cpp:22746]: [2200.3.17] Log effect, file: events/security.txt line: 92. SHLAB local border
+[00:37:42][effect_impl.cpp:22746]: [2200.5.5] Log effect, file: events/security.txt line: 115. SHLAB before choice envoy assigned
+[00:37:42][effect_impl.cpp:22746]: [2200.5.5] Log effect, file: events/security.txt line: 113. SHLAB PUBLIC now fresh
+[00:37:42][effect_impl.cpp:22746]: [2200.5.5] Log effect, file: events/security.txt line: 109. SHLAB named observation
+[00:37:43][effect_impl.cpp:22746]: [2200.5.17] Log effect, file: events/sihai_security.txt line: 75. SIHAI WAIT uncertain
+[00:37:46][effect_impl.cpp:22746]: [2200.6.24] Log effect, file: events/security.txt line: 148. SHLAB CHECK
+[00:37:46][effect_impl.cpp:22746]: [2200.6.24] Log effect, file: events/security.txt line: 149. SHLAB CHECK envoy
+[00:37:57][effect_impl.cpp:22746]: [2200.10.22] Log effect, file: events/security.txt line: 148. SHLAB CHECK
+[00:37:57][effect_impl.cpp:22746]: [2200.10.22] Log effect, file: events/security.txt line: 149. SHLAB CHECK envoy
+[00:37:57][effect_impl.cpp:22746]: [2200.10.22] Log effect, file: events/security.txt line: 150. SHLAB CHECK ready
+[00:38:08][effect_impl.cpp:22746]: [2201.3.1] Log effect, file: events/sihai_security.txt line: 75. SIHAI WAIT uncertain
+[00:38:09][effect_impl.cpp:22746]: [2201.3.17] Log effect, file: events/security.txt line: 148. SHLAB CHECK
+[00:38:16][effect_impl.cpp:22746]: [2201.6.2] Log effect, file: events/security.txt line: 173. SHLAB engine formed pair network
+[00:38:23][effect_impl.cpp:22746]: [2201.8.27] Log effect, file: events/security.txt line: 148. SHLAB CHECK
+[00:38:23][effect_impl.cpp:22746]: [2201.8.27] Log effect, file: events/security.txt line: 149. SHLAB CHECK envoy
+[00:38:31][effect_impl.cpp:22746]: [2201.11.25] Log effect, file: events/security.txt line: 148. SHLAB CHECK
+[00:38:31][effect_impl.cpp:22746]: [2201.11.25] Log effect, file: events/security.txt line: 149. SHLAB CHECK envoy
+[00:38:38][effect_impl.cpp:22746]: [2202.1.16] Log effect, file:  line: 1. SHLIVE after_M

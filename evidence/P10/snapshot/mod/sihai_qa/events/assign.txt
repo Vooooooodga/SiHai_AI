@@ -1,0 +1,242 @@
+namespace = shlab
+# Disposable QA only. Spawn real hostile fleets beside ordinary AI home fleets.
+# No calls to Sihai events, no manual attack or loss messages, no Khan story.
+country_event = {
+ id = shlab.1 is_triggered_only = yes hide_window = yes
+ trigger = { is_ai = no is_multiplayer = no is_country_type = default }
+ immediate = { country_event = { id = shlab.2 days = 8 } }
+}
+country_event = {
+ id = shlab.2 is_triggered_only = yes hide_window = yes
+ immediate = {
+  if = { limit = { is_difficulty = 2 } log = "SHLAB C22 difficulty 2" }
+  if = { limit = { is_difficulty = 4 } log = "SHLAB C22 difficulty 4" }
+  if = { limit = { host_has_dlc = "Distant Stars Story Pack" } log = "SHLAB DLC Distant Stars" }
+  if = { limit = { host_has_dlc = "Apocalypse" } log = "SHLAB DLC Apocalypse" }
+  
+  random_country = {
+   limit = { is_gestalt = no is_homicidal = no country_uses_bio_ships = no NOT = { has_policy_flag = economic_policy_military }  sh_active = yes is_subject = no is_nomadic = no NOT = { has_country_flag = qa_taken } exists = capital_scope any_controlled_fleet = { is_ship_class = shipclass_military exists = solar_system exists = solar_system.star is_in_combat = no is_owned_by = prev } }
+   set_country_flag = qa_taken
+   set_variable = { which = qa_id value = 1 }
+   
+   add_modifier = { modifier = shlab_margin days = 180 }
+   set_variable = { which = qa_high value = 1500 }
+   set_resource = { resource = energy value = qa_high }
+   set_resource = { resource = minerals value = qa_high }
+   set_resource = { resource = consumer_goods value = qa_high }
+   set_variable = { which = qa_goal value = 210 }
+   set_resource = { resource = alloys value = qa_goal }
+   set_country_flag = qa_probe
+   
+   country_event = { id = shlab.10 }
+  }
+  random_country = {
+   limit = { is_gestalt = no is_homicidal = no country_uses_bio_ships = no NOT = { has_policy_flag = economic_policy_military }  sh_active = yes is_subject = no is_nomadic = no NOT = { has_country_flag = qa_taken } exists = capital_scope any_controlled_fleet = { is_ship_class = shipclass_military exists = solar_system exists = solar_system.star is_in_combat = no is_owned_by = prev } }
+   set_country_flag = qa_taken
+   set_variable = { which = qa_id value = 2 }
+   
+   add_modifier = { modifier = shlab_margin days = 180 }
+   set_variable = { which = qa_high value = 1500 }
+   set_resource = { resource = energy value = qa_high }
+   set_resource = { resource = minerals value = qa_high }
+   set_resource = { resource = consumer_goods value = qa_high }
+   set_variable = { which = qa_goal value = 210 }
+   set_resource = { resource = alloys value = qa_goal }
+   set_country_flag = qa_probe
+   
+   country_event = { id = shlab.10 }
+  }
+  random_country = {
+   limit = { is_gestalt = no is_homicidal = no country_uses_bio_ships = no NOT = { has_policy_flag = economic_policy_military }  sh_active = yes is_subject = no is_nomadic = no NOT = { has_country_flag = qa_taken } exists = capital_scope any_controlled_fleet = { is_ship_class = shipclass_military exists = solar_system exists = solar_system.star is_in_combat = no is_owned_by = prev } }
+   set_country_flag = qa_taken
+   set_variable = { which = qa_id value = 3 }
+   
+   add_modifier = { modifier = shlab_margin days = 180 }
+   set_variable = { which = qa_high value = 1500 }
+   set_resource = { resource = energy value = qa_high }
+   set_resource = { resource = minerals value = qa_high }
+   set_resource = { resource = consumer_goods value = qa_high }
+   set_variable = { which = qa_goal value = 210 }
+   set_resource = { resource = alloys value = qa_goal }
+   set_country_flag = qa_probe
+   
+   country_event = { id = shlab.10 }
+  }
+  random_country = {
+   limit = { is_gestalt = no is_homicidal = no country_uses_bio_ships = no NOT = { has_policy_flag = economic_policy_military }  sh_active = yes is_subject = no is_nomadic = no NOT = { has_country_flag = qa_taken } exists = capital_scope any_controlled_fleet = { is_ship_class = shipclass_military exists = solar_system exists = solar_system.star is_in_combat = no is_owned_by = prev } }
+   set_country_flag = qa_taken
+   set_variable = { which = qa_id value = 4 }
+   
+   add_modifier = { modifier = shlab_margin days = 180 }
+   set_variable = { which = qa_high value = 1500 }
+   set_resource = { resource = energy value = qa_high }
+   set_resource = { resource = minerals value = qa_high }
+   set_resource = { resource = consumer_goods value = qa_high }
+   set_variable = { which = qa_goal value = 210 }
+   set_resource = { resource = alloys value = qa_goal }
+   set_country_flag = qa_probe
+   
+   country_event = { id = shlab.10 }
+  }
+ }
+}
+country_event = {
+ id = shlab.10 is_triggered_only = yes hide_window = yes
+ trigger = { sh_active = yes }
+ immediate = {
+  log = "SHLAB C22 [Root.qa_id] host [Root.GetRealName]"
+  random_country = {
+   limit = { is_country_type = dormant_marauders exists = owner_species }
+   save_event_target_as = qa_clan
+  }
+  create_country = {
+   name = event_target:qa_clan type = marauder_raiders
+   species = event_target:qa_clan.owner_species
+   flag = event_target:qa_clan
+   effect = {
+    save_event_target_as = qa_intruder
+    set_country_flag = qa_foe
+    set_variable = { which = qa_id value = root.qa_id }
+   }
+  }
+  establish_communications_no_message = event_target:qa_intruder
+  
+  event_target:qa_intruder = {
+   set_faction_hostility = { target = root set_hostile = yes set_neutral = no set_friendly = no }
+  }
+  if = { limit = { event_target:qa_intruder = { is_crisis_faction = yes sh_active = no sh_raider = no } } log = "SHLAB C22 [Root.qa_id] crisis identity" }
+  if = { limit = { event_target:qa_intruder = { is_crisis_faction = no sh_active = no sh_raider = yes } } log = "SHLAB C22 [Root.qa_id] local identity" }
+  if = { limit = { has_communications = event_target:qa_intruder } log = "SHLAB C22 [Root.qa_id] linked" }
+  if = { limit = { event_target:qa_intruder = { is_hostile = root } } log = "SHLAB C22 [Root.qa_id] hostile" }
+  random_controlled_fleet = {
+   limit = { is_ship_class = shipclass_military exists = solar_system exists = solar_system.star is_in_combat = no is_owned_by = root }
+   set_fleet_flag = qa_home
+   save_event_target_as = qa_home
+  }
+  if = {
+   limit = { exists = event_target:qa_home }
+   create_fleet = {
+    name = "NAME_Raiders"
+    effect = {
+     set_owner = event_target:qa_clan
+     create_marauder_raiders = yes
+     set_owner = event_target:qa_intruder
+     set_fleet_flag = qa_visitor
+     set_fleet_stance = aggressive
+     set_aggro_range_measure_from = self
+     set_aggro_range = 150
+     set_location = { target = event_target:qa_home.solar_system.star distance = 30 angle = 0 }
+    }
+   }
+   log = "SHLAB C22 [Root.qa_id] deployed"
+   country_event = { id = shlab.11 days = 1 scopes = { from = event_target:qa_intruder } }
+   country_event = { id = shlab.11 days = 8 scopes = { from = event_target:qa_intruder } }
+   country_event = { id = shlab.11 days = 22 scopes = { from = event_target:qa_intruder } }
+   country_event = { id = shlab.11 days = 29 scopes = { from = event_target:qa_intruder } }
+   country_event = { id = shlab.11 days = 40 scopes = { from = event_target:qa_intruder } }
+   country_event = { id = shlab.11 days = 44 scopes = { from = event_target:qa_intruder } }
+   country_event = { id = shlab.11 days = 52 scopes = { from = event_target:qa_intruder } }
+   country_event = { id = shlab.11 days = 55 scopes = { from = event_target:qa_intruder } }
+   country_event = { id = shlab.11 days = 68 scopes = { from = event_target:qa_intruder } }
+   country_event = { id = shlab.11 days = 79 scopes = { from = event_target:qa_intruder } }
+   country_event = { id = shlab.11 days = 96 scopes = { from = event_target:qa_intruder } }
+   country_event = { id = shlab.11 days = 101 scopes = { from = event_target:qa_intruder } }
+   country_event = { id = shlab.11 days = 99 scopes = { from = event_target:qa_intruder } }
+   country_event = { id = shlab.11 days = 107 scopes = { from = event_target:qa_intruder } }
+   country_event = { id = shlab.11 days = 110 scopes = { from = event_target:qa_intruder } }
+   country_event = { id = shlab.11 days = 112 scopes = { from = event_target:qa_intruder } }
+   country_event = { id = shlab.11 days = 116 scopes = { from = event_target:qa_intruder } }
+   country_event = { id = shlab.11 days = 125 scopes = { from = event_target:qa_intruder } }
+   country_event = { id = shlab.11 days = 150 scopes = { from = event_target:qa_intruder } }
+   country_event = { id = shlab.11 days = 174 scopes = { from = event_target:qa_intruder } }
+  }
+ }
+}
+country_event = {
+ id = shlab.11 is_triggered_only = yes hide_window = yes
+ trigger = { sh_active = yes has_country_flag = qa_probe }
+ immediate = {
+  log = "SHLAB C22 [Root.qa_id] begin"
+  export_trigger_value_to_variable = { trigger = resource_income_compare parameters = { resource = consumer_goods } variable = q_net }
+        export_trigger_value_to_variable = { trigger = resource_revenue_compare parameters = { resource = consumer_goods } variable = q_gross }
+        export_trigger_value_to_variable = { trigger = resource_expenses_compare parameters = { resource = consumer_goods } variable = q_spend }
+        export_trigger_value_to_variable = { trigger = resource_income_to_expenditure_balance_ratio parameters = { resource = consumer_goods } variable = q_ratio }
+        log = "SHLAB C22 [Root.qa_id] compare consumer_goods [Root.q_net] [Root.q_gross] [Root.q_spend] [Root.q_ratio]"
+  export_resource_stockpile_to_variable = { resource = consumer_goods variable = q_stock }
+  export_trigger_value_to_variable = { trigger = resource_income_compare parameters = { resource = alloys } variable = q_alloy }
+  export_resource_stockpile_to_variable = { resource = alloys variable = q_res }
+  log = "SHLAB C22 [Root.qa_id] balance [Root.q_stock] [Root.q_alloy] [Root.q_res]"
+  if = { limit = { can_change_policy = economic_policy } log = "SHLAB C22 [Root.qa_id] consent" }
+  if = { limit = { can_set_policy = { policy = economic_policy option = economic_policy_military } } log = "SHLAB C22 [Root.qa_id] legal" }
+  if = { limit = { has_policy_flag = economic_policy_military } log = "SHLAB C22 [Root.qa_id] military" }
+  if = { limit = { OR = { is_democratic_authority = yes is_pacifist = yes } } log = "SHLAB C22 [Root.qa_id] cautious" }
+  if = { limit = { has_country_flag = sh_assess } log = "SHLAB C22 [Root.qa_id] assess" }
+  if = { limit = { has_country_flag = sh_repeat } log = "SHLAB C22 [Root.qa_id] repeat" }
+  if = { limit = { has_country_flag = sh_hit_crisis } log = "SHLAB C22 [Root.qa_id] loss" }
+  if = { limit = { has_country_flag = sh_hit_raid } log = "SHLAB C22 [Root.qa_id] raid" }
+  if = { limit = { has_country_flag = sh_raid_first } log = "SHLAB C22 [Root.qa_id] raid memory" }
+  if = { limit = { exists = from has_communications = from from = { is_hostile = root any_controlled_fleet = { sh_inside = yes is_owned_by = prev } } } log = "SHLAB C22 [Root.qa_id] visible combatant" }
+  if = { limit = { sh_present = yes } log = "SHLAB C22 [Root.qa_id] inside" }
+  if = { limit = { sh_industry_room = yes } log = "SHLAB C22 [Root.qa_id] room" }
+  if = { limit = { sh_war_test = yes } log = "SHLAB C22 [Root.qa_id] case" }
+  if = { limit = { sh_free = yes } log = "SHLAB C22 [Root.qa_id] available" }
+  if = { limit = { has_country_flag = sh_conversion } log = "SHLAB C22 [Root.qa_id] switched" }
+  if = { limit = { has_country_flag = sh_commit_econ } log = "SHLAB C22 [Root.qa_id] cooldown" }
+  if = { limit = { has_resource = { type = consumer_goods amount > 900 } } log = "SHLAB C22 [Root.qa_id] liquid" }
+  if = { limit = { has_resource = { type = alloys amount < 600 } } log = "SHLAB C22 [Root.qa_id] needs" }
+  if = { limit = { resource_income_to_expenditure_balance_ratio = { resource = consumer_goods value > 1.6 } OR = { AND = { is_pacifist = no is_democratic_authority = no } resource_income_to_expenditure_balance_ratio = { resource = consumer_goods value > 2 } } } log = "SHLAB C22 [Root.qa_id] old ratio" }
+  log = "SHLAB C22 [Root.qa_id] end"
+ }
+}
+country_event = {
+ id = shlab.12 is_triggered_only = yes hide_window = yes
+ trigger = { has_country_flag = qa_probe exists = from from = { has_country_flag = qa_foe } exists = fromfrom fromfrom = { is_ship_class = shipclass_military } }
+ immediate = {
+  log = "SHLAB C22 [Root.qa_id] military lost"
+  if = {
+   limit = { NOT = { has_country_flag = qa_repeat_request } }
+   set_country_flag = qa_repeat_request
+   country_event = { id = shlab.52 days = 43 scopes = { from = from } }
+   country_event = { id = shlab.52 days = 103 scopes = { from = from } }
+   country_event = { id = shlab.11 days = 44 scopes = { from = from } }
+   country_event = { id = shlab.11 days = 104 scopes = { from = from } }
+  }
+ }
+}
+country_event = {
+ id = shlab.13 is_triggered_only = yes hide_window = yes
+ trigger = { has_country_flag = qa_probe last_changed_policy = economic_policy }
+ immediate = {
+  log = "SHLAB C22 [Root.qa_id] native change"
+  if = { limit = { has_policy_flag = economic_policy_military } log = "SHLAB C22 [Root.qa_id] native military" }
+ }
+}
+country_event = {
+ id = shlab.52 is_triggered_only = yes hide_window = yes
+ trigger = { sh_active = yes has_country_flag = qa_probe exists = from from = { has_country_flag = qa_foe } }
+ immediate = {
+  random_system = {
+   limit = { exists = star NOT = { exists = starbase } NOT = { exists = space_owner } NOT = { any_fleet_in_system = { always = yes } } }
+   save_event_target_as = qa_temp
+  }
+  if = {
+   limit = { exists = event_target:qa_temp }
+   set_visited = event_target:qa_temp
+   event_target:qa_temp = { create_starbase = { size = starbase_outpost owner = root } }
+   event_target:qa_temp.star = { save_event_target_as = qa_focus }
+   create_fleet = {
+    name = "NAME_Raiders"
+    effect = {
+     set_owner = from
+     create_ship = { name = random design = "NAME_Outrider" prefix = no graphical_culture = "pirate_01" }
+     set_fleet_flag = qa_visitor
+     set_fleet_flag = qa_repeat_visitor
+     set_fleet_stance = passive
+     set_location = { target = event_target:qa_focus distance = 135 angle = 0 }
+    }
+    settings = { garrison = yes }
+   }
+   log = "SHLAB C22 [Root.qa_id] fixture new outpost"
+  }
+ }
+}

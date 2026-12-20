@@ -1,0 +1,106 @@
+namespace = sihaiwater
+# A local sighting can precede or follow an attack. Only screen, never
+# label it a loss, trigger a warning, or end a diplomatic commitment.
+country_event = {
+    id = sihaiwater.34
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_intrusion = yes }
+    immediate = {
+        set_timed_country_flag = { flag = sh_scan_lock days = 60 }
+        set_timed_country_flag = { flag = sh_screen days = 32 }
+        set_timed_country_flag = { flag = sh_scan@from.owner days = 35 }
+        log = "SIHAI WATCH VISIBLE"
+        country_event = { id = sihaiwater.35 days = 24 scopes = { from = from.owner } }
+    }
+}
+country_event = {
+    id = sihaiwater.35
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        sh_active = yes
+        has_country_flag = sh_screen
+        exists = from
+        has_country_flag = sh_scan@from
+    }
+    immediate = {
+        remove_country_flag = sh_screen
+        if = {
+            limit = {
+                has_communications = from
+                from = {
+                    is_hostile = root
+                    OR = { is_crisis_faction = yes sh_raider = yes }
+                    any_controlled_fleet = { sh_local_contact = yes is_owned_by = prev }
+                }
+            }
+            set_timed_country_flag = { flag = sh_screen days = 35 }
+            log = "SIHAI WATCH CONFIRMED"
+        }
+        else = { log = "SIHAI WATCH LAPSED" }
+    }
+}
+# Independent of the broad loss lock. A civilian fleet or a station can
+# disappear before the military fleet. Do not infer the foe retroactively.
+country_event = {
+    id = sihaiwater.36
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        sh_active = yes
+        is_difficulty > 2
+        NOR = { has_country_flag = sh_assess_lock has_country_flag = sh_reset }
+        exists = from
+        NOT = { is_same_value = from }
+        has_communications = from
+        exists = fromfrom
+        fromfrom = { is_ship_class = shipclass_military }
+        from = { is_crisis_faction = yes }
+    }
+    immediate = {
+        set_timed_country_flag = { flag = sh_assess_lock days = 360 }
+        set_timed_country_flag = { flag = sh_assess@from days = 125 }
+        set_timed_country_flag = { flag = sh_assess days = 125 }
+        country_event = { id = sihaiwater.37 days = 45 scopes = { from = from } }
+        log = "SIHAI FLEET REVIEW"
+    }
+}
+country_event = {
+    id = sihaiwater.37
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_active = yes has_country_flag = sh_assess }
+    immediate = {
+        remove_country_flag = sh_assess
+        if = {
+            limit = { sh_war_test = yes }
+            set_timed_country_flag = { flag = sh_repeat days = 75 }
+            country_event = { id = sihaiwater.38 days = 60 scopes = { from = from } }
+            log = "SIHAI INDUSTRY CONSIDER"
+        }
+        else = { log = "SIHAI INDUSTRY HOLD" }
+    }
+}
+country_event = {
+    id = sihaiwater.38
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_active = yes has_country_flag = sh_repeat }
+    immediate = {
+        remove_country_flag = sh_repeat
+        if = {
+            limit = { sh_free = yes sh_war_test = yes }
+            set_policy = { policy = economic_policy option = economic_policy_military cooldown = yes }
+            if = {
+                limit = { has_policy_flag = economic_policy_military }
+                set_timed_country_flag = { flag = sh_conversion days = 4680 }
+                set_timed_country_flag = { flag = sh_commit_econ days = 3600 }
+                set_timed_country_flag = { flag = sh_pace days = 90 }
+                remove_country_flag = sh_verify_civilian
+                log = "SIHAI INDUSTRY SHIFT"
+            }
+        }
+        else = { log = "SIHAI INDUSTRY RELEASE" }
+    }
+}

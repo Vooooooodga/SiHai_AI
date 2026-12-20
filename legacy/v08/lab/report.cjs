@@ -1,0 +1,33 @@
+'use strict';
+// Offline HTML builder. Precompute a small grid from the same annual script parser as the tests.
+const fs=require('node:fs'),path=require('node:path'),{weights}=require('./phase.cjs');
+const put=path.resolve(process.argv[2]||'sihai.html');
+const rows={};
+for(const [i,a] of ['democratic_authority','oligarchic_authority','dictatorial_authority','imperial_authority','megacorp','hive_empire','machine_empire'].entries())
+ for(const [j,t] of ['xenophile','xenophobe','pacifist','militarist','materialist','spiritualist','neutral'].entries())
+ for(const [k,changes] of [{},{room:false},{rivals:0,treaties:false},{rivals:3,cover:true},{history:['sh_hazard']},{history:['sh_knowledge']},{history:['sh_supply_shift']},{history:['sh_border_risk'],rivals:0}].entries())
+ for(const level of [0,2,4,6]){
+   if(i>4&&j!==6)continue;
+   const probs=[2220,2315,2420].map(year=>weights({year,mid:2300,end:2400,level,room:true,energy:true,minerals:true,rivals:1,
+     nomad:false,treaties:true,cover:false,open:true,civics:[],character:['is_'+a,'is_'+t],history:['sh_frontier_fit'],...changes}));
+   rows[[i,j,k,level]]=probs.map(r=>Object.values(r).map(x=>Math.round(1000*x)/10));
+ }
+const template=fs.readFileSync(path.join(__dirname,'report.html'),'utf8');
+const {parse,get}=require('./syntax.cjs');
+function collect(tree){
+ return tree.flatMap(([k,,v])=>k==='set_timed_country_flag'?[[get(v,'flag'),Number(get(v,'days'))]]:Array.isArray(v)?collect(v):[]);
+}
+const timers=Object.fromEntries(collect(parse('events/sihai_external.txt').concat(parse('events/sihai_attack.txt'))));
+const {step,state,offer}=require('./learning.cjs');
+const learning={};
+for(const [p,h] of [[-1,-1],[1,-1],[1,1]].entries())
+ for(const [n,delta] of [1,1,-1,0].entries())
+ for(const [d,level] of [0,2,4].entries())
+ for(const [e,wait] of [0,630,1080].entries()){
+   const a=step(step({},0,level,'P',h[0]),360,level,'P',h[1]);
+   const b=step(a,720,level,'P',delta);
+   const now=state(step(b,720+wait,level,'P',0),'P');
+   learning[[p,n,d,e]]=[state(a,'P'),state(b,'P'),now,...offer(now).map(v=>(100*v).toFixed(1))];
+ }
+fs.writeFileSync(put,template.replace('/*LEARNING*/{}',JSON.stringify(learning)).replace('/*DATA*/{}',JSON.stringify(rows)).replace('/*DURATIONS*/{}',JSON.stringify(timers)));
+console.log('Published offline annual samples: '+Object.keys(rows).length);

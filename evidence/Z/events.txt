@@ -1,0 +1,21 @@
+[01:38:41][game_application.cpp:264]: Game Version: Corona Borealis v4.6.2
+[01:39:29][gamestate.cpp:7017]: Generating Galaxy! Random seed for the launch option: random=442485434
+[01:39:29][galaxy_generator.cpp:4569]: Generating World! Specified Seed: 935812077
+[01:40:17][effect_impl.cpp:22746]: [2201.2.6] Log effect, file: events/sihai_projects.txt line: 117. SIHAI PROJECT DISTRICT COMPLETED
+[01:40:27][effect_impl.cpp:22746]: [2201.5.20] Log effect, file: events/sihai_projects.txt line: 77. SIHAI PROJECT DOMESTIC STABLE
+[01:41:13][effect_impl.cpp:22746]: [2202.6.24] Log effect, file: events/sihai_projects.txt line: 117. SIHAI PROJECT DISTRICT COMPLETED
+[01:41:26][effect_impl.cpp:22746]: [2202.10.8] Log effect, file: events/sihai_projects.txt line: 92. SIHAI PROJECT INCONCLUSIVE
+[01:41:46][effect_impl.cpp:22746]: [2203.3.11] Log effect, file: events/sihai_projects.txt line: 23. SIHAI PROJECT MINING VERIFIED
+[01:41:48][effect_impl.cpp:22746]: [2203.3.27] Log effect, file: events/sihai_projects.txt line: 46. SIHAI PROJECT RESEARCH VERIFIED
+[01:41:56][effect_impl.cpp:22746]: [2203.5.30] Log effect, file: events/sihai_projects.txt line: 117. SIHAI PROJECT DISTRICT COMPLETED
+[01:41:59][effect_impl.cpp:22746]: [2203.6.26] Log effect, file: events/sihai_projects.txt line: 73. SIHAI PROJECT ORBITAL STABLE
+[01:42:01][effect_impl.cpp:22746]: [2203.7.12] Log effect, file: events/sihai_projects.txt line: 73. SIHAI PROJECT ORBITAL STABLE
+[01:42:09][effect_impl.cpp:22746]: [2203.9.14] Log effect, file: events/sihai_projects.txt line: 77. SIHAI PROJECT DOMESTIC STABLE
+[01:42:18][effect_impl.cpp:22746]: [2203.11.18] Log effect, file: events/sihai_projects.txt line: 23. SIHAI PROJECT MINING VERIFIED
+[01:42:31][effect_impl.cpp:22746]: [2204.3.3] Log effect, file: events/sihai_projects.txt line: 73. SIHAI PROJECT ORBITAL STABLE
+[01:43:02][effect_impl.cpp:22746]: [2204.4.6] Log effect, file:  line: 1. SHLIVE Z player_out
+[01:43:03][effect_impl.cpp:22746]: [2204.4.6] Log effect, file:  line: 1. SHLIVE Z ai_in
+[01:43:07][effect_impl.cpp:22746]: [2204.4.6] Log effect, file:  line: 1. SHLIVE Z specials_out
+[01:43:08][effect_impl.cpp:22746]: [2204.4.6] Log effect, file:  line: 1. SHLIVE Z difficulty_2
+[01:43:13][effect_impl.cpp:22746]: [2204.4.6] Log effect, file:  line: 1. SHLIVE Z home_fit
+[01:43:14][effect_impl.cpp:22746]: [2204.4.6] Log effect, file:  line: 1. SHLIVE Z orbital_fit

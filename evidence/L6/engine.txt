@@ -1,0 +1,4 @@
+[07:08:53][eventmanager.cpp:303]: >=== NAMESPACE > 'shlab' is set to #1100000
+[07:08:54][eventmanager.cpp:303]: >=== NAMESPACE > 'sihaiwater' is set to #10400000
+Workshop missing-file messages (IDs omitted) = 26
+Other nonempty lines = 0

@@ -1,0 +1,251 @@
+[04:49:28][game_application.cpp:264]: Game Version: Corona Borealis v4.6.2
+[04:50:18][gamestate.cpp:7017]: Generating Galaxy! Random seed for the launch option: random=1212325994
+[04:50:18][galaxy_generator.cpp:4569]: Generating World! Specified Seed: 1411448905
+[04:50:39][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/shelter.txt line: 14. SHLAB G level4
+[04:50:39][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/shelter.txt line: 15. SHLAB G Apocalypse
+[04:50:39][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/shelter.txt line: 16. SHLAB G Distant Stars
+[04:50:39][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/shelter.txt line: 44. SHLAB G 1 host 联合贾克雷政权 极权主义
+[04:50:39][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/shelter.txt line: 49. SHLAB G 1 sender 卡札姆星海国度 极权主义
+[04:50:39][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/shelter.txt line: 44. SHLAB G 2 host 星海德萨坎联合 极权主义
+[04:50:39][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/shelter.txt line: 49. SHLAB G 2 sender 人类联邦 军事独裁制
+[04:50:54][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/shelter.txt line: 94. SHLAB G 2 past
+[04:50:54][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/shelter.txt line: 95. SHLAB G 2 before
+[04:50:54][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/shelter.txt line: 131. SHLAB G 2 ledger 1500 84.89355 1500 1500
+[04:50:54][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/shelter.txt line: 133. SHLAB G 2 housing
+[04:50:54][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/shelter.txt line: 134. SHLAB G 2 jobs
+[04:50:54][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/shelter.txt line: 135. SHLAB G 2 stable
+[04:50:54][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/shelter.txt line: 137. SHLAB G 2 neighbor
+[04:50:54][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/shelter.txt line: 139. SHLAB G 2 citizens
+[04:50:54][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/shelter.txt line: 141. SHLAB G 2 unlocked
+[04:50:54][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/shelter.txt line: 142. SHLAB G 2 permitted
+[04:50:54][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/shelter.txt line: 143. SHLAB G 2 funded
+[04:50:54][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/shelter.txt line: 144. SHLAB G 2 space
+[04:50:54][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/shelter.txt line: 145. SHLAB G 2 free
+[04:50:54][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/shelter.txt line: 158. SHLAB G 2 end
+[04:50:54][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/shelter.txt line: 103. SHLAB G 2 recognized
+[04:50:54][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/shelter.txt line: 104. SHLAB G 2 sender free
+[04:50:54][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/shelter.txt line: 107. SHLAB G 2 input gray_goo
+[04:50:54][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/sihai_shelter.txt line: 44. SIHAI SHELTER local
+[04:50:54][effect_impl.cpp:22746]: [2200.3.10] Log effect, common/scripted_effects/sihai_shelter.txt:31 @ scripted effect sh_send_sos at file: events/sihai_shelter.txt line: 45. SIHAI SHELTER sent
+[04:50:54][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/shelter.txt line: 110. SHLAB G 2 attempt
+[04:50:54][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/shelter.txt line: 111. SHLAB G 2 addressed
+[04:50:54][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/shelter.txt line: 94. SHLAB G 1 past
+[04:50:54][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/shelter.txt line: 95. SHLAB G 1 before
+[04:50:54][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/shelter.txt line: 131. SHLAB G 1 ledger 1500 104.49841 1500 1500
+[04:50:54][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/shelter.txt line: 133. SHLAB G 1 housing
+[04:50:54][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/shelter.txt line: 134. SHLAB G 1 jobs
+[04:50:54][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/shelter.txt line: 135. SHLAB G 1 stable
+[04:50:54][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/shelter.txt line: 137. SHLAB G 1 neighbor
+[04:50:54][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/shelter.txt line: 139. SHLAB G 1 citizens
+[04:50:54][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/shelter.txt line: 141. SHLAB G 1 unlocked
+[04:50:54][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/shelter.txt line: 142. SHLAB G 1 permitted
+[04:50:54][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/shelter.txt line: 143. SHLAB G 1 funded
+[04:50:54][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/shelter.txt line: 144. SHLAB G 1 space
+[04:50:54][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/shelter.txt line: 145. SHLAB G 1 free
+[04:50:54][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/shelter.txt line: 158. SHLAB G 1 end
+[04:50:54][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/shelter.txt line: 103. SHLAB G 1 recognized
+[04:50:54][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/shelter.txt line: 104. SHLAB G 1 sender free
+[04:50:54][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/shelter.txt line: 107. SHLAB G 1 input gray_goo
+[04:50:54][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/shelter.txt line: 110. SHLAB G 1 attempt
+[04:50:54][effect_impl.cpp:22746]: [2200.3.10] Log effect, file: events/shelter.txt line: 111. SHLAB G 1 addressed
+[04:50:54][effect_impl.cpp:22746]: [2200.3.11] Log effect, file: events/shelter.txt line: 131. SHLAB G 2 ledger 1500 84.89355 1500 1500
+[04:50:54][effect_impl.cpp:22746]: [2200.3.11] Log effect, file: events/shelter.txt line: 133. SHLAB G 2 housing
+[04:50:54][effect_impl.cpp:22746]: [2200.3.11] Log effect, file: events/shelter.txt line: 134. SHLAB G 2 jobs
+[04:50:54][effect_impl.cpp:22746]: [2200.3.11] Log effect, file: events/shelter.txt line: 135. SHLAB G 2 stable
+[04:50:54][effect_impl.cpp:22746]: [2200.3.11] Log effect, file: events/shelter.txt line: 137. SHLAB G 2 neighbor
+[04:50:54][effect_impl.cpp:22746]: [2200.3.11] Log effect, file: events/shelter.txt line: 138. SHLAB G 2 ticket
+[04:50:54][effect_impl.cpp:22746]: [2200.3.11] Log effect, file: events/shelter.txt line: 139. SHLAB G 2 citizens
+[04:50:54][effect_impl.cpp:22746]: [2200.3.11] Log effect, file: events/shelter.txt line: 141. SHLAB G 2 unlocked
+[04:50:54][effect_impl.cpp:22746]: [2200.3.11] Log effect, file: events/shelter.txt line: 142. SHLAB G 2 permitted
+[04:50:54][effect_impl.cpp:22746]: [2200.3.11] Log effect, file: events/shelter.txt line: 143. SHLAB G 2 funded
+[04:50:54][effect_impl.cpp:22746]: [2200.3.11] Log effect, file: events/shelter.txt line: 144. SHLAB G 2 space
+[04:50:54][effect_impl.cpp:22746]: [2200.3.11] Log effect, file: events/shelter.txt line: 145. SHLAB G 2 free
+[04:50:54][effect_impl.cpp:22746]: [2200.3.11] Log effect, file: events/shelter.txt line: 146. SHLAB G 2 valid
+[04:50:54][effect_impl.cpp:22746]: [2200.3.11] Log effect, file: events/shelter.txt line: 147. SHLAB G 2 possible
+[04:50:54][effect_impl.cpp:22746]: [2200.3.11] Log effect, file: events/shelter.txt line: 158. SHLAB G 2 end
+[04:50:54][effect_impl.cpp:22746]: [2200.3.11] Log effect, file: events/shelter.txt line: 131. SHLAB G 1 ledger 1500 104.49841 1500 1500
+[04:50:54][effect_impl.cpp:22746]: [2200.3.11] Log effect, file: events/shelter.txt line: 133. SHLAB G 1 housing
+[04:50:54][effect_impl.cpp:22746]: [2200.3.11] Log effect, file: events/shelter.txt line: 134. SHLAB G 1 jobs
+[04:50:54][effect_impl.cpp:22746]: [2200.3.11] Log effect, file: events/shelter.txt line: 135. SHLAB G 1 stable
+[04:50:54][effect_impl.cpp:22746]: [2200.3.11] Log effect, file: events/shelter.txt line: 137. SHLAB G 1 neighbor
+[04:50:54][effect_impl.cpp:22746]: [2200.3.11] Log effect, file: events/shelter.txt line: 138. SHLAB G 1 ticket
+[04:50:54][effect_impl.cpp:22746]: [2200.3.11] Log effect, file: events/shelter.txt line: 139. SHLAB G 1 citizens
+[04:50:54][effect_impl.cpp:22746]: [2200.3.11] Log effect, file: events/shelter.txt line: 141. SHLAB G 1 unlocked
+[04:50:54][effect_impl.cpp:22746]: [2200.3.11] Log effect, file: events/shelter.txt line: 142. SHLAB G 1 permitted
+[04:50:54][effect_impl.cpp:22746]: [2200.3.11] Log effect, file: events/shelter.txt line: 143. SHLAB G 1 funded
+[04:50:54][effect_impl.cpp:22746]: [2200.3.11] Log effect, file: events/shelter.txt line: 144. SHLAB G 1 space
+[04:50:54][effect_impl.cpp:22746]: [2200.3.11] Log effect, file: events/shelter.txt line: 145. SHLAB G 1 free
+[04:50:54][effect_impl.cpp:22746]: [2200.3.11] Log effect, file: events/shelter.txt line: 146. SHLAB G 1 valid
+[04:50:54][effect_impl.cpp:22746]: [2200.3.11] Log effect, file: events/shelter.txt line: 147. SHLAB G 1 possible
+[04:50:54][effect_impl.cpp:22746]: [2200.3.11] Log effect, file: events/shelter.txt line: 158. SHLAB G 1 end
+[04:50:57][effect_impl.cpp:22746]: [2200.3.22] Log effect, file: events/sihai_shelter.txt line: 65. SIHAI SHELTER considering
+[04:50:57][effect_impl.cpp:22746]: [2200.3.24] Log effect, file: events/shelter.txt line: 131. SHLAB G 2 ledger 1400 84.89355 1500 1500
+[04:50:57][effect_impl.cpp:22746]: [2200.3.24] Log effect, file: events/shelter.txt line: 133. SHLAB G 2 housing
+[04:50:57][effect_impl.cpp:22746]: [2200.3.24] Log effect, file: events/shelter.txt line: 134. SHLAB G 2 jobs
+[04:50:57][effect_impl.cpp:22746]: [2200.3.24] Log effect, file: events/shelter.txt line: 135. SHLAB G 2 stable
+[04:50:57][effect_impl.cpp:22746]: [2200.3.24] Log effect, file: events/shelter.txt line: 137. SHLAB G 2 neighbor
+[04:50:57][effect_impl.cpp:22746]: [2200.3.24] Log effect, file: events/shelter.txt line: 138. SHLAB G 2 ticket
+[04:50:57][effect_impl.cpp:22746]: [2200.3.24] Log effect, file: events/shelter.txt line: 139. SHLAB G 2 citizens
+[04:50:57][effect_impl.cpp:22746]: [2200.3.24] Log effect, file: events/shelter.txt line: 141. SHLAB G 2 unlocked
+[04:50:57][effect_impl.cpp:22746]: [2200.3.24] Log effect, file: events/shelter.txt line: 142. SHLAB G 2 permitted
+[04:50:57][effect_impl.cpp:22746]: [2200.3.24] Log effect, file: events/shelter.txt line: 143. SHLAB G 2 funded
+[04:50:57][effect_impl.cpp:22746]: [2200.3.24] Log effect, file: events/shelter.txt line: 144. SHLAB G 2 space
+[04:50:57][effect_impl.cpp:22746]: [2200.3.24] Log effect, file: events/shelter.txt line: 146. SHLAB G 2 valid
+[04:50:57][effect_impl.cpp:22746]: [2200.3.24] Log effect, file: events/shelter.txt line: 147. SHLAB G 2 possible
+[04:50:57][effect_impl.cpp:22746]: [2200.3.24] Log effect, file: events/shelter.txt line: 149. SHLAB G 2 sh_ward_pending
+[04:50:57][effect_impl.cpp:22746]: [2200.3.24] Log effect, file: events/shelter.txt line: 154. SHLAB G 2 sh_pace
+[04:50:57][effect_impl.cpp:22746]: [2200.3.24] Log effect, file: events/shelter.txt line: 155. SHLAB G 2 sh_inbox
+[04:50:57][effect_impl.cpp:22746]: [2200.3.24] Log effect, file: events/shelter.txt line: 158. SHLAB G 2 end
+[04:50:57][effect_impl.cpp:22746]: [2200.3.24] Log effect, file: events/shelter.txt line: 131. SHLAB G 1 ledger 1400 104.49841 1500 1500
+[04:50:57][effect_impl.cpp:22746]: [2200.3.24] Log effect, file: events/shelter.txt line: 133. SHLAB G 1 housing
+[04:50:57][effect_impl.cpp:22746]: [2200.3.24] Log effect, file: events/shelter.txt line: 134. SHLAB G 1 jobs
+[04:50:57][effect_impl.cpp:22746]: [2200.3.24] Log effect, file: events/shelter.txt line: 135. SHLAB G 1 stable
+[04:50:57][effect_impl.cpp:22746]: [2200.3.24] Log effect, file: events/shelter.txt line: 137. SHLAB G 1 neighbor
+[04:50:57][effect_impl.cpp:22746]: [2200.3.24] Log effect, file: events/shelter.txt line: 138. SHLAB G 1 ticket
+[04:50:57][effect_impl.cpp:22746]: [2200.3.24] Log effect, file: events/shelter.txt line: 139. SHLAB G 1 citizens
+[04:50:57][effect_impl.cpp:22746]: [2200.3.24] Log effect, file: events/shelter.txt line: 141. SHLAB G 1 unlocked
+[04:50:57][effect_impl.cpp:22746]: [2200.3.24] Log effect, file: events/shelter.txt line: 142. SHLAB G 1 permitted
+[04:50:57][effect_impl.cpp:22746]: [2200.3.24] Log effect, file: events/shelter.txt line: 143. SHLAB G 1 funded
+[04:50:57][effect_impl.cpp:22746]: [2200.3.24] Log effect, file: events/shelter.txt line: 144. SHLAB G 1 space
+[04:50:57][effect_impl.cpp:22746]: [2200.3.24] Log effect, file: events/shelter.txt line: 146. SHLAB G 1 valid
+[04:50:57][effect_impl.cpp:22746]: [2200.3.24] Log effect, file: events/shelter.txt line: 147. SHLAB G 1 possible
+[04:50:57][effect_impl.cpp:22746]: [2200.3.24] Log effect, file: events/shelter.txt line: 149. SHLAB G 1 sh_ward_pending
+[04:50:57][effect_impl.cpp:22746]: [2200.3.24] Log effect, file: events/shelter.txt line: 154. SHLAB G 1 sh_pace
+[04:50:57][effect_impl.cpp:22746]: [2200.3.24] Log effect, file: events/shelter.txt line: 155. SHLAB G 1 sh_inbox
+[04:50:57][effect_impl.cpp:22746]: [2200.3.24] Log effect, file: events/shelter.txt line: 158. SHLAB G 1 end
+[04:51:02][effect_impl.cpp:22746]: [2200.4.12] Log effect, file: events/shelter.txt line: 165. SHLAB G 2 native policy
+[04:51:02][effect_impl.cpp:22746]: [2200.4.12] Log effect, file: events/shelter.txt line: 166. SHLAB G 2 native open
+[04:51:02][effect_impl.cpp:22746]: [2200.4.12] Log effect, common/scripted_effects/sihai_shelter.txt:62 @ scripted effect sh_choose_asylum at file: events/sihai_shelter.txt line: 79. SIHAI SHELTER opened
+[04:51:02][effect_impl.cpp:22746]: [2200.4.12] Log effect, common/scripted_effects/sihai_shelter.txt:66 @ scripted effect sh_choose_asylum at file: events/sihai_shelter.txt line: 79. SIHAI SHELTER reserve
+[04:51:02][effect_impl.cpp:22746]: [2200.4.14] Log effect, file: events/shelter.txt line: 131. SHLAB G 2 ledger 1384.84365 84.84365 1337.7717 1813.29845
+[04:51:02][effect_impl.cpp:22746]: [2200.4.14] Log effect, file: events/shelter.txt line: 133. SHLAB G 2 housing
+[04:51:02][effect_impl.cpp:22746]: [2200.4.14] Log effect, file: events/shelter.txt line: 134. SHLAB G 2 jobs
+[04:51:02][effect_impl.cpp:22746]: [2200.4.14] Log effect, file: events/shelter.txt line: 135. SHLAB G 2 stable
+[04:51:02][effect_impl.cpp:22746]: [2200.4.14] Log effect, file: events/shelter.txt line: 137. SHLAB G 2 neighbor
+[04:51:02][effect_impl.cpp:22746]: [2200.4.14] Log effect, file: events/shelter.txt line: 138. SHLAB G 2 ticket
+[04:51:02][effect_impl.cpp:22746]: [2200.4.14] Log effect, file: events/shelter.txt line: 140. SHLAB G 2 open
+[04:51:02][effect_impl.cpp:22746]: [2200.4.14] Log effect, file: events/shelter.txt line: 142. SHLAB G 2 permitted
+[04:51:02][effect_impl.cpp:22746]: [2200.4.14] Log effect, file: events/shelter.txt line: 143. SHLAB G 2 funded
+[04:51:02][effect_impl.cpp:22746]: [2200.4.14] Log effect, file: events/shelter.txt line: 144. SHLAB G 2 space
+[04:51:02][effect_impl.cpp:22746]: [2200.4.14] Log effect, file: events/shelter.txt line: 146. SHLAB G 2 valid
+[04:51:02][effect_impl.cpp:22746]: [2200.4.14] Log effect, file: events/shelter.txt line: 150. SHLAB G 2 sh_ward_lock
+[04:51:02][effect_impl.cpp:22746]: [2200.4.14] Log effect, file: events/shelter.txt line: 152. SHLAB G 2 sh_ward_track
+[04:51:02][effect_impl.cpp:22746]: [2200.4.14] Log effect, file: events/shelter.txt line: 154. SHLAB G 2 sh_pace
+[04:51:02][effect_impl.cpp:22746]: [2200.4.14] Log effect, file: events/shelter.txt line: 155. SHLAB G 2 sh_inbox
+[04:51:02][effect_impl.cpp:22746]: [2200.4.14] Log effect, file: events/shelter.txt line: 158. SHLAB G 2 end
+[04:51:02][effect_impl.cpp:22746]: [2200.4.14] Log effect, file: events/shelter.txt line: 131. SHLAB G 1 ledger 1304.43333 104.43333 1325.39794 1833.62485
+[04:51:02][effect_impl.cpp:22746]: [2200.4.14] Log effect, file: events/shelter.txt line: 133. SHLAB G 1 housing
+[04:51:02][effect_impl.cpp:22746]: [2200.4.14] Log effect, file: events/shelter.txt line: 134. SHLAB G 1 jobs
+[04:51:02][effect_impl.cpp:22746]: [2200.4.14] Log effect, file: events/shelter.txt line: 135. SHLAB G 1 stable
+[04:51:02][effect_impl.cpp:22746]: [2200.4.14] Log effect, file: events/shelter.txt line: 137. SHLAB G 1 neighbor
+[04:51:02][effect_impl.cpp:22746]: [2200.4.14] Log effect, file: events/shelter.txt line: 138. SHLAB G 1 ticket
+[04:51:02][effect_impl.cpp:22746]: [2200.4.14] Log effect, file: events/shelter.txt line: 139. SHLAB G 1 citizens
+[04:51:02][effect_impl.cpp:22746]: [2200.4.14] Log effect, file: events/shelter.txt line: 141. SHLAB G 1 unlocked
+[04:51:02][effect_impl.cpp:22746]: [2200.4.14] Log effect, file: events/shelter.txt line: 142. SHLAB G 1 permitted
+[04:51:02][effect_impl.cpp:22746]: [2200.4.14] Log effect, file: events/shelter.txt line: 143. SHLAB G 1 funded
+[04:51:02][effect_impl.cpp:22746]: [2200.4.14] Log effect, file: events/shelter.txt line: 144. SHLAB G 1 space
+[04:51:02][effect_impl.cpp:22746]: [2200.4.14] Log effect, file: events/shelter.txt line: 146. SHLAB G 1 valid
+[04:51:02][effect_impl.cpp:22746]: [2200.4.14] Log effect, file: events/shelter.txt line: 147. SHLAB G 1 possible
+[04:51:02][effect_impl.cpp:22746]: [2200.4.14] Log effect, file: events/shelter.txt line: 154. SHLAB G 1 sh_pace
+[04:51:02][effect_impl.cpp:22746]: [2200.4.14] Log effect, file: events/shelter.txt line: 155. SHLAB G 1 sh_inbox
+[04:51:02][effect_impl.cpp:22746]: [2200.4.14] Log effect, file: events/shelter.txt line: 158. SHLAB G 1 end
+[04:51:07][effect_impl.cpp:22746]: [2200.5.6] Log effect, file: events/shelter.txt line: 131. SHLAB G 2 ledger 1369.64136 84.79771 1175.53088 2127.26352
+[04:51:07][effect_impl.cpp:22746]: [2200.5.6] Log effect, file: events/shelter.txt line: 133. SHLAB G 2 housing
+[04:51:07][effect_impl.cpp:22746]: [2200.5.6] Log effect, file: events/shelter.txt line: 134. SHLAB G 2 jobs
+[04:51:07][effect_impl.cpp:22746]: [2200.5.6] Log effect, file: events/shelter.txt line: 135. SHLAB G 2 stable
+[04:51:07][effect_impl.cpp:22746]: [2200.5.6] Log effect, file: events/shelter.txt line: 137. SHLAB G 2 neighbor
+[04:51:07][effect_impl.cpp:22746]: [2200.5.6] Log effect, file: events/shelter.txt line: 140. SHLAB G 2 open
+[04:51:07][effect_impl.cpp:22746]: [2200.5.6] Log effect, file: events/shelter.txt line: 142. SHLAB G 2 permitted
+[04:51:07][effect_impl.cpp:22746]: [2200.5.6] Log effect, file: events/shelter.txt line: 143. SHLAB G 2 funded
+[04:51:07][effect_impl.cpp:22746]: [2200.5.6] Log effect, file: events/shelter.txt line: 144. SHLAB G 2 space
+[04:51:07][effect_impl.cpp:22746]: [2200.5.6] Log effect, file: events/shelter.txt line: 150. SHLAB G 2 sh_ward_lock
+[04:51:07][effect_impl.cpp:22746]: [2200.5.6] Log effect, file: events/shelter.txt line: 152. SHLAB G 2 sh_ward_track
+[04:51:07][effect_impl.cpp:22746]: [2200.5.6] Log effect, file: events/shelter.txt line: 154. SHLAB G 2 sh_pace
+[04:51:07][effect_impl.cpp:22746]: [2200.5.6] Log effect, file: events/shelter.txt line: 158. SHLAB G 2 end
+[04:51:07][effect_impl.cpp:22746]: [2200.5.6] Log effect, file: events/shelter.txt line: 131. SHLAB G 1 ledger 1408.8146 104.38127 1150.78916 2167.96129
+[04:51:07][effect_impl.cpp:22746]: [2200.5.6] Log effect, file: events/shelter.txt line: 133. SHLAB G 1 housing
+[04:51:07][effect_impl.cpp:22746]: [2200.5.6] Log effect, file: events/shelter.txt line: 134. SHLAB G 1 jobs
+[04:51:07][effect_impl.cpp:22746]: [2200.5.6] Log effect, file: events/shelter.txt line: 135. SHLAB G 1 stable
+[04:51:07][effect_impl.cpp:22746]: [2200.5.6] Log effect, file: events/shelter.txt line: 137. SHLAB G 1 neighbor
+[04:51:07][effect_impl.cpp:22746]: [2200.5.6] Log effect, file: events/shelter.txt line: 139. SHLAB G 1 citizens
+[04:51:07][effect_impl.cpp:22746]: [2200.5.6] Log effect, file: events/shelter.txt line: 141. SHLAB G 1 unlocked
+[04:51:07][effect_impl.cpp:22746]: [2200.5.6] Log effect, file: events/shelter.txt line: 142. SHLAB G 1 permitted
+[04:51:07][effect_impl.cpp:22746]: [2200.5.6] Log effect, file: events/shelter.txt line: 143. SHLAB G 1 funded
+[04:51:07][effect_impl.cpp:22746]: [2200.5.6] Log effect, file: events/shelter.txt line: 144. SHLAB G 1 space
+[04:51:07][effect_impl.cpp:22746]: [2200.5.6] Log effect, file: events/shelter.txt line: 154. SHLAB G 1 sh_pace
+[04:51:07][effect_impl.cpp:22746]: [2200.5.6] Log effect, file: events/shelter.txt line: 158. SHLAB G 1 end
+[04:51:29][effect_impl.cpp:22746]: [2200.8.12] Log effect, file: events/sihai_shelter.txt line: 99. SIHAI SHELTER room remains
+[04:51:30][effect_impl.cpp:22746]: [2200.8.15] Log effect, file: events/shelter.txt line: 131. SHLAB G 2 ledger 1621.46878 83.51535 1438.11024 3099.58659
+[04:51:30][effect_impl.cpp:22746]: [2200.8.15] Log effect, file: events/shelter.txt line: 133. SHLAB G 2 housing
+[04:51:30][effect_impl.cpp:22746]: [2200.8.15] Log effect, file: events/shelter.txt line: 134. SHLAB G 2 jobs
+[04:51:30][effect_impl.cpp:22746]: [2200.8.15] Log effect, file: events/shelter.txt line: 135. SHLAB G 2 stable
+[04:51:30][effect_impl.cpp:22746]: [2200.8.15] Log effect, file: events/shelter.txt line: 137. SHLAB G 2 neighbor
+[04:51:30][effect_impl.cpp:22746]: [2200.8.15] Log effect, file: events/shelter.txt line: 140. SHLAB G 2 open
+[04:51:30][effect_impl.cpp:22746]: [2200.8.15] Log effect, file: events/shelter.txt line: 142. SHLAB G 2 permitted
+[04:51:30][effect_impl.cpp:22746]: [2200.8.15] Log effect, file: events/shelter.txt line: 143. SHLAB G 2 funded
+[04:51:30][effect_impl.cpp:22746]: [2200.8.15] Log effect, file: events/shelter.txt line: 144. SHLAB G 2 space
+[04:51:30][effect_impl.cpp:22746]: [2200.8.15] Log effect, file: events/shelter.txt line: 145. SHLAB G 2 free
+[04:51:30][effect_impl.cpp:22746]: [2200.8.15] Log effect, file: events/shelter.txt line: 150. SHLAB G 2 sh_ward_lock
+[04:51:30][effect_impl.cpp:22746]: [2200.8.15] Log effect, file: events/shelter.txt line: 158. SHLAB G 2 end
+[04:51:30][effect_impl.cpp:22746]: [2200.8.15] Log effect, file: events/shelter.txt line: 131. SHLAB G 1 ledger 1719.32868 102.93193 1384.46276 3188.66572
+[04:51:30][effect_impl.cpp:22746]: [2200.8.15] Log effect, file: events/shelter.txt line: 133. SHLAB G 1 housing
+[04:51:30][effect_impl.cpp:22746]: [2200.8.15] Log effect, file: events/shelter.txt line: 134. SHLAB G 1 jobs
+[04:51:30][effect_impl.cpp:22746]: [2200.8.15] Log effect, file: events/shelter.txt line: 135. SHLAB G 1 stable
+[04:51:30][effect_impl.cpp:22746]: [2200.8.15] Log effect, file: events/shelter.txt line: 137. SHLAB G 1 neighbor
+[04:51:30][effect_impl.cpp:22746]: [2200.8.15] Log effect, file: events/shelter.txt line: 139. SHLAB G 1 citizens
+[04:51:30][effect_impl.cpp:22746]: [2200.8.15] Log effect, file: events/shelter.txt line: 141. SHLAB G 1 unlocked
+[04:51:30][effect_impl.cpp:22746]: [2200.8.15] Log effect, file: events/shelter.txt line: 142. SHLAB G 1 permitted
+[04:51:30][effect_impl.cpp:22746]: [2200.8.15] Log effect, file: events/shelter.txt line: 143. SHLAB G 1 funded
+[04:51:30][effect_impl.cpp:22746]: [2200.8.15] Log effect, file: events/shelter.txt line: 144. SHLAB G 1 space
+[04:51:30][effect_impl.cpp:22746]: [2200.8.15] Log effect, file: events/shelter.txt line: 145. SHLAB G 1 free
+[04:51:30][effect_impl.cpp:22746]: [2200.8.15] Log effect, file: events/shelter.txt line: 158. SHLAB G 1 end
+[04:51:57][effect_impl.cpp:22746]: [2200.12.15] Log effect, file: events/shelter.txt line: 131. SHLAB G 2 ledger 1955.07177 83.33258 1787.62666 4409.31346
+[04:51:57][effect_impl.cpp:22746]: [2200.12.15] Log effect, file: events/shelter.txt line: 133. SHLAB G 2 housing
+[04:51:57][effect_impl.cpp:22746]: [2200.12.15] Log effect, file: events/shelter.txt line: 134. SHLAB G 2 jobs
+[04:51:57][effect_impl.cpp:22746]: [2200.12.15] Log effect, file: events/shelter.txt line: 135. SHLAB G 2 stable
+[04:51:57][effect_impl.cpp:22746]: [2200.12.15] Log effect, file: events/shelter.txt line: 137. SHLAB G 2 neighbor
+[04:51:57][effect_impl.cpp:22746]: [2200.12.15] Log effect, file: events/shelter.txt line: 140. SHLAB G 2 open
+[04:51:57][effect_impl.cpp:22746]: [2200.12.15] Log effect, file: events/shelter.txt line: 142. SHLAB G 2 permitted
+[04:51:57][effect_impl.cpp:22746]: [2200.12.15] Log effect, file: events/shelter.txt line: 143. SHLAB G 2 funded
+[04:51:57][effect_impl.cpp:22746]: [2200.12.15] Log effect, file: events/shelter.txt line: 144. SHLAB G 2 space
+[04:51:57][effect_impl.cpp:22746]: [2200.12.15] Log effect, file: events/shelter.txt line: 145. SHLAB G 2 free
+[04:51:57][effect_impl.cpp:22746]: [2200.12.15] Log effect, file: events/shelter.txt line: 150. SHLAB G 2 sh_ward_lock
+[04:51:57][effect_impl.cpp:22746]: [2200.12.15] Log effect, file: events/shelter.txt line: 158. SHLAB G 2 end
+[04:51:57][effect_impl.cpp:22746]: [2200.12.15] Log effect, file: events/shelter.txt line: 131. SHLAB G 1 ledger 2137.63568 106.27863 1221.544 4565.32611
+[04:51:57][effect_impl.cpp:22746]: [2200.12.15] Log effect, file: events/shelter.txt line: 133. SHLAB G 1 housing
+[04:51:57][effect_impl.cpp:22746]: [2200.12.15] Log effect, file: events/shelter.txt line: 134. SHLAB G 1 jobs
+[04:51:57][effect_impl.cpp:22746]: [2200.12.15] Log effect, file: events/shelter.txt line: 135. SHLAB G 1 stable
+[04:51:57][effect_impl.cpp:22746]: [2200.12.15] Log effect, file: events/shelter.txt line: 137. SHLAB G 1 neighbor
+[04:51:57][effect_impl.cpp:22746]: [2200.12.15] Log effect, file: events/shelter.txt line: 139. SHLAB G 1 citizens
+[04:51:57][effect_impl.cpp:22746]: [2200.12.15] Log effect, file: events/shelter.txt line: 141. SHLAB G 1 unlocked
+[04:51:57][effect_impl.cpp:22746]: [2200.12.15] Log effect, file: events/shelter.txt line: 142. SHLAB G 1 permitted
+[04:51:57][effect_impl.cpp:22746]: [2200.12.15] Log effect, file: events/shelter.txt line: 143. SHLAB G 1 funded
+[04:51:57][effect_impl.cpp:22746]: [2200.12.15] Log effect, file: events/shelter.txt line: 144. SHLAB G 1 space
+[04:51:57][effect_impl.cpp:22746]: [2200.12.15] Log effect, file: events/shelter.txt line: 145. SHLAB G 1 free
+[04:51:57][effect_impl.cpp:22746]: [2200.12.15] Log effect, file: events/shelter.txt line: 158. SHLAB G 1 end
+[04:52:13][effect_impl.cpp:22746]: [2201.2.26] Log effect, file: events/shelter.txt line: 131. SHLAB G 2 ledger 2121.59911 83.2407 1962.31038 5062.36817
+[04:52:13][effect_impl.cpp:22746]: [2201.2.26] Log effect, file: events/shelter.txt line: 133. SHLAB G 2 housing
+[04:52:13][effect_impl.cpp:22746]: [2201.2.26] Log effect, file: events/shelter.txt line: 134. SHLAB G 2 jobs
+[04:52:13][effect_impl.cpp:22746]: [2201.2.26] Log effect, file: events/shelter.txt line: 135. SHLAB G 2 stable
+[04:52:13][effect_impl.cpp:22746]: [2201.2.26] Log effect, file: events/shelter.txt line: 137. SHLAB G 2 neighbor
+[04:52:13][effect_impl.cpp:22746]: [2201.2.26] Log effect, file: events/shelter.txt line: 140. SHLAB G 2 open
+[04:52:13][effect_impl.cpp:22746]: [2201.2.26] Log effect, file: events/shelter.txt line: 142. SHLAB G 2 permitted
+[04:52:13][effect_impl.cpp:22746]: [2201.2.26] Log effect, file: events/shelter.txt line: 143. SHLAB G 2 funded
+[04:52:13][effect_impl.cpp:22746]: [2201.2.26] Log effect, file: events/shelter.txt line: 144. SHLAB G 2 space
+[04:52:13][effect_impl.cpp:22746]: [2201.2.26] Log effect, file: events/shelter.txt line: 145. SHLAB G 2 free
+[04:52:13][effect_impl.cpp:22746]: [2201.2.26] Log effect, file: events/shelter.txt line: 150. SHLAB G 2 sh_ward_lock
+[04:52:13][effect_impl.cpp:22746]: [2201.2.26] Log effect, file: events/shelter.txt line: 157. SHLAB G 2 sh_home
+[04:52:13][effect_impl.cpp:22746]: [2201.2.26] Log effect, file: events/shelter.txt line: 158. SHLAB G 2 end
+[04:52:13][effect_impl.cpp:22746]: [2201.2.26] Log effect, file: events/shelter.txt line: 131. SHLAB G 1 ledger 2350.01711 106.15667 1392.57836 5267.54391
+[04:52:13][effect_impl.cpp:22746]: [2201.2.26] Log effect, file: events/shelter.txt line: 133. SHLAB G 1 housing
+[04:52:13][effect_impl.cpp:22746]: [2201.2.26] Log effect, file: events/shelter.txt line: 134. SHLAB G 1 jobs
+[04:52:13][effect_impl.cpp:22746]: [2201.2.26] Log effect, file: events/shelter.txt line: 135. SHLAB G 1 stable
+[04:52:13][effect_impl.cpp:22746]: [2201.2.26] Log effect, file: events/shelter.txt line: 137. SHLAB G 1 neighbor
+[04:52:13][effect_impl.cpp:22746]: [2201.2.26] Log effect, file: events/shelter.txt line: 139. SHLAB G 1 citizens
+[04:52:13][effect_impl.cpp:22746]: [2201.2.26] Log effect, file: events/shelter.txt line: 141. SHLAB G 1 unlocked
+[04:52:13][effect_impl.cpp:22746]: [2201.2.26] Log effect, file: events/shelter.txt line: 142. SHLAB G 1 permitted
+[04:52:13][effect_impl.cpp:22746]: [2201.2.26] Log effect, file: events/shelter.txt line: 143. SHLAB G 1 funded
+[04:52:13][effect_impl.cpp:22746]: [2201.2.26] Log effect, file: events/shelter.txt line: 144. SHLAB G 1 space
+[04:52:13][effect_impl.cpp:22746]: [2201.2.26] Log effect, file: events/shelter.txt line: 145. SHLAB G 1 free
+[04:52:13][effect_impl.cpp:22746]: [2201.2.26] Log effect, file: events/shelter.txt line: 158. SHLAB G 1 end
+[04:52:17][effect_impl.cpp:22746]: [2201.3.6] Log effect, file:  line: 1. SHLIVE G4 player_out ai_in specials_out end

@@ -1,0 +1,25 @@
+[01:31:00][game_application.cpp:264]: Game Version: Corona Borealis v4.6.2
+[01:31:54][gamestate.cpp:7017]: Generating Galaxy! Random seed for the launch option: random=2128839036
+[01:31:54][galaxy_generator.cpp:4569]: Generating World! Specified Seed: 1061791260
+[01:32:03][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/patrol.txt line: 19. SHLAB W difficulty 4
+[01:32:03][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/patrol.txt line: 20. SHLAB DLC BioGenesis
+[01:32:03][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/patrol.txt line: 21. SHLAB DLC Nemesis
+[01:32:12][effect_impl.cpp:22746]: [2200.3.11] Log effect, file: events/patrol.txt line: 74. SHLAB W 1 unavailable
+[01:32:12][effect_impl.cpp:22746]: [2200.3.11] Log effect, file: events/patrol.txt line: 80. SHLAB W 1 alloy
+[01:32:12][effect_impl.cpp:22746]: [2200.3.11] Log effect, file: events/patrol.txt line: 74. SHLAB W 3 unavailable
+[01:32:12][effect_impl.cpp:22746]: [2200.3.11] Log effect, file: events/patrol.txt line: 80. SHLAB W 3 alloy
+[01:32:12][effect_impl.cpp:22746]: [2200.3.11] Log effect, file: events/patrol.txt line: 74. SHLAB W 2 unavailable
+[01:32:12][effect_impl.cpp:22746]: [2200.3.11] Log effect, file: events/patrol.txt line: 79. SHLAB W 2 bio
+[01:32:43][effect_impl.cpp:22746]: [2200.5.14] Log effect, file:  line: 1. SHLIVE W  active
+[01:32:43][effect_impl.cpp:22746]: [2200.5.14] Log effect, file:  line: 1. SHLIVE W 1 active
+[01:32:43][effect_impl.cpp:22746]: [2200.5.14] Log effect, file:  line: 1. SHLIVE W 3 active
+[01:32:43][effect_impl.cpp:22746]: [2200.5.14] Log effect, file:  line: 1. SHLIVE W 2 active
+[01:32:44][effect_impl.cpp:22746]: [2200.5.14] Log effect, file:  line: 1. SHLIVE W  near
+[01:32:49][effect_impl.cpp:22746]: [2200.5.14] Log effect, file:  line: 1. SHLIVE W  link
+[01:32:49][effect_impl.cpp:22746]: [2200.5.14] Log effect, file:  line: 1. SHLIVE W 1 link
+[01:32:49][effect_impl.cpp:22746]: [2200.5.14] Log effect, file:  line: 1. SHLIVE W 3 link
+[01:32:49][effect_impl.cpp:22746]: [2200.5.14] Log effect, file:  line: 1. SHLIVE W 2 link
+[01:32:50][effect_impl.cpp:22746]: [2200.5.14] Log effect, file:  line: 1. SHLIVE W  calm
+[01:32:50][effect_impl.cpp:22746]: [2200.5.14] Log effect, file:  line: 1. SHLIVE W 1 calm
+[01:32:50][effect_impl.cpp:22746]: [2200.5.14] Log effect, file:  line: 1. SHLIVE W 3 calm
+[01:32:50][effect_impl.cpp:22746]: [2200.5.14] Log effect, file:  line: 1. SHLIVE W 2 calm

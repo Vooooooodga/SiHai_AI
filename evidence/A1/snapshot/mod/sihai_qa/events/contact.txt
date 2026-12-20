@@ -1,0 +1,174 @@
+namespace = shlab
+# Controlled, no fleets, no weapons, no L-cluster state or actual Great Khan.
+country_event = {
+ id = shlab.1 hide_window = yes is_triggered_only = yes
+ trigger = { is_country_type = default is_ai = no is_multiplayer = no }
+ immediate = { country_event = { id = shlab.2 days = 4 } }
+}
+country_event = {
+ id = shlab.2 hide_window = yes is_triggered_only = yes
+ immediate = {
+  if = { limit = { is_difficulty = 2 } log = "SHLAB A1 difficulty 2" }
+  if = { limit = { host_has_dlc = "Distant Stars Story Pack" } log = "SHLAB DLC Distant Stars" }
+  if = { limit = { host_has_dlc = "Apocalypse" } log = "SHLAB DLC Apocalypse" }
+  if = { limit = { any_country = { is_country_type = dormant_marauders sh_active = no is_marauder_empire = yes sh_raider = yes is_crisis_faction = no } } log = "SHLAB A1 original clan excluded" }
+  country_event = { id = shlab.10 }
+  country_event = { id = shlab.20 days = 2 }
+ }
+}
+country_event = {
+ id = shlab.10 hide_window = yes is_triggered_only = yes
+ immediate = {
+  create_country = {
+   name = "NAME_Gray_Goo" type = marauder_raiders name_list = graygoo
+   flag = random default_ships = no auto_delete = no
+   effect = { save_event_target_as = qa_raid }
+  }
+  if = {
+   limit = { exists = event_target:qa_raid }
+   if = { limit = { event_target:qa_raid = { is_country_type = marauder_raiders sh_active = no is_crisis_faction = no sh_raider = yes } } log = "SHLAB A1 raid identity" }
+   random_country = {
+    limit = { sh_active = yes sh_special_danger = no NOR = { has_country_flag = qa_a1 has_communications = event_target:qa_raid has_country_flag = sh_alert_unknown } }
+    set_country_flag = qa_a1
+    fire_on_action = { on_action = on_country_attacked scopes = { from = event_target:qa_raid } }
+    country_event = { id = shlab.11 days = 1 }
+   }
+  }
+ }
+}
+country_event = {
+ id = shlab.11 hide_window = yes is_triggered_only = yes
+ immediate = {
+  if = { limit = { sh_active = yes has_country_flag = sh_alert_unknown sh_special_danger = no NOT = { has_communications = event_target:qa_raid } } log = "SHLAB A1 raid unknown only" }
+  establish_communications_no_message = event_target:qa_raid
+  country_event = { id = shlab.12 days = 1 }
+ }
+}
+country_event = {
+ id = shlab.12 hide_window = yes is_triggered_only = yes
+ immediate = {
+  if = { limit = { sh_active = yes has_communications = event_target:qa_raid sh_special_danger = no } log = "SHLAB A1 raid link quiet" }
+  fire_on_action = { on_action = on_country_attacked scopes = { from = event_target:qa_raid } }
+  country_event = { id = shlab.13 days = 1 }
+ }
+}
+country_event = {
+ id = shlab.13 hide_window = yes is_triggered_only = yes
+ immediate = {
+  if = { limit = { sh_active = yes has_country_flag = sh_fire_raid NOR = { has_country_flag = sh_hit_crisis has_country_flag = sh_fire_crisis } NOT = { has_country_flag = sh_hit_raid } sh_special_danger = yes sh_crisis_severe = no sh_frontier = no } log = "SHLAB A1 raid under fire" }
+  country_event = { id = sihaiwater.31 scopes = { from = event_target:qa_raid } }
+  country_event = { id = shlab.14 days = 1 }
+ }
+}
+country_event = {
+ id = shlab.14 hide_window = yes is_triggered_only = yes
+ immediate = {
+  if = { limit = { sh_active = yes has_country_flag = sh_hit_raid NOR = { has_country_flag = sh_hit_crisis has_country_flag = sh_fire_crisis } sh_special_danger = yes sh_crisis_severe = no sh_frontier = no } log = "SHLAB A1 raid loss classified" }
+  country_event = { id = shlab.15 days = 63 }
+  country_event = { id = shlab.16 days = 124 }
+  country_event = { id = shlab.17 days = 185 }
+  country_event = { id = shlab.18 days = 365 }
+ }
+}
+country_event = {
+ id = shlab.15 hide_window = yes is_triggered_only = yes
+ immediate = {
+  if = { limit = { sh_active = yes NOR = { has_country_flag = sh_hit_crisis has_country_flag = sh_fire_crisis } NOT = { has_country_flag = sh_fire_raid } has_country_flag = sh_hit_raid sh_special_danger = yes } log = "SHLAB A1 raid checked 63" }
+ }
+}
+country_event = {
+ id = shlab.16 hide_window = yes is_triggered_only = yes
+ immediate = {
+  if = { limit = { sh_active = yes NOR = { has_country_flag = sh_hit_crisis has_country_flag = sh_fire_crisis } NOT = { has_country_flag = sh_fire_raid } has_country_flag = sh_hit_raid sh_special_danger = yes } log = "SHLAB A1 raid checked 124" }
+ }
+}
+country_event = {
+ id = shlab.17 hide_window = yes is_triggered_only = yes
+ immediate = {
+  if = { limit = { sh_active = yes NOR = { has_country_flag = sh_hit_crisis has_country_flag = sh_fire_crisis } NOT = { has_country_flag = sh_fire_raid } NOT = { has_country_flag = sh_hit_raid } sh_special_danger = no } log = "SHLAB A1 raid checked 185" }
+ }
+}
+country_event = {
+ id = shlab.18 hide_window = yes is_triggered_only = yes
+ immediate = {
+  if = { limit = { sh_active = yes NOR = { has_country_flag = sh_hit_crisis has_country_flag = sh_fire_crisis } NOT = { has_country_flag = sh_fire_raid } NOT = { has_country_flag = sh_hit_raid } sh_special_danger = no } log = "SHLAB A1 raid checked 365" }
+ }
+}
+country_event = {
+ id = shlab.20 hide_window = yes is_triggered_only = yes
+ immediate = {
+  create_country = {
+   name = "NAME_Gray_Goo" type = gray_goo name_list = graygoo
+   flag = random default_ships = no auto_delete = no
+   effect = { save_event_target_as = qa_crisis }
+  }
+  if = {
+   limit = { exists = event_target:qa_crisis }
+   if = { limit = { event_target:qa_crisis = { is_country_type = gray_goo sh_active = no is_crisis_faction = yes sh_raider = no } } log = "SHLAB A1 crisis identity" }
+   random_country = {
+    limit = { sh_active = yes sh_special_danger = no NOR = { has_country_flag = qa_a1 has_communications = event_target:qa_crisis has_country_flag = sh_alert_unknown } }
+    set_country_flag = qa_a1
+    fire_on_action = { on_action = on_country_attacked scopes = { from = event_target:qa_crisis } }
+    country_event = { id = shlab.21 days = 1 }
+   }
+  }
+ }
+}
+country_event = {
+ id = shlab.21 hide_window = yes is_triggered_only = yes
+ immediate = {
+  if = { limit = { sh_active = yes has_country_flag = sh_alert_unknown sh_special_danger = no NOT = { has_communications = event_target:qa_crisis } } log = "SHLAB A1 crisis unknown only" }
+  establish_communications_no_message = event_target:qa_crisis
+  country_event = { id = shlab.22 days = 1 }
+ }
+}
+country_event = {
+ id = shlab.22 hide_window = yes is_triggered_only = yes
+ immediate = {
+  if = { limit = { sh_active = yes has_communications = event_target:qa_crisis sh_special_danger = no } log = "SHLAB A1 crisis link quiet" }
+  fire_on_action = { on_action = on_country_attacked scopes = { from = event_target:qa_crisis } }
+  country_event = { id = shlab.23 days = 1 }
+ }
+}
+country_event = {
+ id = shlab.23 hide_window = yes is_triggered_only = yes
+ immediate = {
+  if = { limit = { sh_active = yes has_country_flag = sh_fire_crisis NOR = { has_country_flag = sh_hit_raid has_country_flag = sh_fire_raid } NOT = { has_country_flag = sh_hit_crisis } sh_special_danger = yes sh_crisis_severe = yes sh_frontier = no } log = "SHLAB A1 crisis under fire" }
+  country_event = { id = sihaiwater.31 scopes = { from = event_target:qa_crisis } }
+  country_event = { id = shlab.24 days = 1 }
+ }
+}
+country_event = {
+ id = shlab.24 hide_window = yes is_triggered_only = yes
+ immediate = {
+  if = { limit = { sh_active = yes has_country_flag = sh_hit_crisis NOR = { has_country_flag = sh_hit_raid has_country_flag = sh_fire_raid } sh_special_danger = yes sh_crisis_severe = yes sh_frontier = no } log = "SHLAB A1 crisis loss classified" }
+  country_event = { id = shlab.25 days = 63 }
+  country_event = { id = shlab.26 days = 124 }
+  country_event = { id = shlab.27 days = 185 }
+  country_event = { id = shlab.28 days = 365 }
+ }
+}
+country_event = {
+ id = shlab.25 hide_window = yes is_triggered_only = yes
+ immediate = {
+  if = { limit = { sh_active = yes NOR = { has_country_flag = sh_hit_raid has_country_flag = sh_fire_raid } has_country_flag = sh_fire_crisis has_country_flag = sh_hit_crisis sh_special_danger = yes } log = "SHLAB A1 crisis checked 63" }
+ }
+}
+country_event = {
+ id = shlab.26 hide_window = yes is_triggered_only = yes
+ immediate = {
+  if = { limit = { sh_active = yes NOR = { has_country_flag = sh_hit_raid has_country_flag = sh_fire_raid } NOT = { has_country_flag = sh_fire_crisis } has_country_flag = sh_hit_crisis sh_special_danger = yes } log = "SHLAB A1 crisis checked 124" }
+ }
+}
+country_event = {
+ id = shlab.27 hide_window = yes is_triggered_only = yes
+ immediate = {
+  if = { limit = { sh_active = yes NOR = { has_country_flag = sh_hit_raid has_country_flag = sh_fire_raid } NOT = { has_country_flag = sh_fire_crisis } has_country_flag = sh_hit_crisis sh_special_danger = yes } log = "SHLAB A1 crisis checked 185" }
+ }
+}
+country_event = {
+ id = shlab.28 hide_window = yes is_triggered_only = yes
+ immediate = {
+  if = { limit = { sh_active = yes NOR = { has_country_flag = sh_hit_raid has_country_flag = sh_fire_raid } NOT = { has_country_flag = sh_fire_crisis } NOT = { has_country_flag = sh_hit_crisis } sh_special_danger = no } log = "SHLAB A1 crisis checked 365" }
+ }
+}

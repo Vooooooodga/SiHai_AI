@@ -1,0 +1,216 @@
+{
+  "passed": 30,
+  "count": 3240,
+  "checks": [
+    "independent confirmation",
+    "separate detection and attribution",
+    "expected deterioration and lost option",
+    "attribution cannot exceed exposure",
+    "no attribution, no lost supplier",
+    "low diplomatic risk",
+    "value constraint varies with no change to facts",
+    "culture affects imports without changing the source",
+    "echo is not a second observation",
+    "unreliable guarantee",
+    "silence unrelated to risk in this scenario",
+    "public inquiry can change plans",
+    "ban outranks payoff",
+    "a locked envoy stays",
+    "no permitted trade",
+    "do not act for player",
+    "no unknown target authorisation",
+    "no rapid repeats",
+    "budget clock",
+    "native timer wins",
+    "pending never duplicated",
+    "ordinary contact 89/90 days",
+    "rephrase insufficient",
+    "change can shorten soft interval only",
+    "rejection backoff",
+    "covert operations rest separately",
+    "independent retargeting",
+    "no risky research for unavailable deal",
+    "unknown contact history fails closed",
+    "no invented hostile intent"
+  ],
+  "base": {
+    "status": "ok",
+    "p": 0.12,
+    "rows": [
+      {
+        "id": "act",
+        "first": "market",
+        "plan": "market+mine",
+        "loss": 156,
+        "net": 0
+      },
+      {
+        "id": "ask",
+        "first": "ask",
+        "no": 156.4375,
+        "expected": 145.22953099,
+        "cases": [
+          {
+            "event": "bad",
+            "w": 0.219564,
+            "post": 0.3831775700934579,
+            "plan": "market+mine",
+            "loss": 156.4375
+          },
+          {
+            "event": "good",
+            "w": 0.680436,
+            "post": 0.035077509126501254,
+            "plan": "imports",
+            "loss": 139.9657539283636
+          },
+          {
+            "event": "silence",
+            "w": 0.09999999999999998,
+            "post": 0.12,
+            "plan": "market+mine",
+            "loss": 156.4375
+          }
+        ],
+        "gross": 11.20796901,
+        "loss": 147.22953099,
+        "net": 8.77046901,
+        "delay": 1,
+        "timeCost": 0.4375,
+        "mission": 2,
+        "consequence": 0
+      },
+      {
+        "id": "covert",
+        "first": "network",
+        "no": 157.6875,
+        "expected": 125.0908416,
+        "cases": [
+          {
+            "event": "bad",
+            "w": 0.17175999999999997,
+            "post": 0.6106194690265488,
+            "plan": "market+mine",
+            "loss": 157.6875
+          },
+          {
+            "event": "good",
+            "w": 0.77824,
+            "post": 0.011718749999999993,
+            "plan": "imports",
+            "loss": 115.80240234375
+          },
+          {
+            "event": "silence",
+            "w": 0.050000000000000044,
+            "post": 0.12,
+            "plan": "market+mine",
+            "loss": 157.6875
+          }
+        ],
+        "gross": 32.596658399999995,
+        "loss": 156.45271505,
+        "net": -0.4527150499999948,
+        "delay": 2,
+        "timeCost": 1.6875,
+        "mission": 12,
+        "blamed": 0.1875,
+        "lostOption": 6.111873449999999,
+        "fallout": 13.25,
+        "closePlan": "market+mine",
+        "consequence": 19.361873449999997
+      }
+    ],
+    "choice": {
+      "id": "ask",
+      "first": "ask",
+      "no": 156.4375,
+      "expected": 145.22953099,
+      "cases": [
+        {
+          "event": "bad",
+          "w": 0.219564,
+          "post": 0.3831775700934579,
+          "plan": "market+mine",
+          "loss": 156.4375
+        },
+        {
+          "event": "good",
+          "w": 0.680436,
+          "post": 0.035077509126501254,
+          "plan": "imports",
+          "loss": 139.9657539283636
+        },
+        {
+          "event": "silence",
+          "w": 0.09999999999999998,
+          "post": 0.12,
+          "plan": "market+mine",
+          "loss": 156.4375
+        }
+      ],
+      "gross": 11.20796901,
+      "loss": 147.22953099,
+      "net": 8.77046901,
+      "delay": 1,
+      "timeCost": 0.4375,
+      "mission": 2,
+      "consequence": 0
+    },
+    "state": {
+      "owner": "A",
+      "day": 1440,
+      "lastReview": 1440,
+      "cells": []
+    },
+    "offer": null,
+    "skipped": false
+  },
+  "lowRisk": {
+    "id": "covert",
+    "first": "network",
+    "no": 157.6875,
+    "expected": 125.0908416,
+    "cases": [
+      {
+        "event": "bad",
+        "w": 0.17175999999999997,
+        "post": 0.6106194690265488,
+        "plan": "market+mine",
+        "loss": 157.6875
+      },
+      {
+        "event": "good",
+        "w": 0.77824,
+        "post": 0.011718749999999993,
+        "plan": "imports",
+        "loss": 115.80240234375
+      },
+      {
+        "event": "silence",
+        "w": 0.050000000000000044,
+        "post": 0.12,
+        "plan": "market+mine",
+        "loss": 157.6875
+      }
+    ],
+    "gross": 32.596658399999995,
+    "loss": 140.96321629,
+    "net": 15.036783710000009,
+    "delay": 2,
+    "timeCost": 1.6875,
+    "mission": 12,
+    "blamed": 0.037500000000000006,
+    "lostOption": 1.22237469,
+    "fallout": 2.6500000000000004,
+    "closePlan": "market+mine",
+    "consequence": 3.8723746900000005
+  },
+  "noIndependentSource": {
+    "id": "act",
+    "first": "market",
+    "plan": "market+mine",
+    "loss": 156,
+    "net": 0
+  }
+}

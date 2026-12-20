@@ -1,0 +1,22 @@
+[05:20:28][eventmanager.cpp:303]: >=== NAMESPACE > 'shlab' is set to #10200000
+[05:20:28][eventmanager.cpp:303]: >=== NAMESPACE > 'sihaiwater' is set to #10400000
+Workshop missing-file messages (IDs omitted) = 26
+Other nonempty lines = 18
+[05:22:44][trigger_impl.cpp:1225]: Script Error: Invalid context switch [controller] from 联合 [planet], file: events/origin_events_grand_archive.txt line: 1811, Scope: 
+type=planet
+id=381
+opener_id=4294967295
+random={ 0 2809826656 }
+random_allowed=yes
+from=
+{
+	type=country
+	id=38
+	opener_id=4294967295
+	random={ 0 4050519502 }
+	random_allowed=yes
+	variables=
+	{
+		local_devastation=0.3172
+	}
+}

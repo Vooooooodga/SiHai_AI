@@ -1,0 +1,433 @@
+[01:24:44][game_application.cpp:264]: Game Version: Corona Borealis v4.6.2
+[01:25:37][gamestate.cpp:7017]: Generating Galaxy! Random seed for the launch option: random=1752660085
+[01:25:37][galaxy_generator.cpp:4569]: Generating World! Specified Seed: 1197092142
+[01:25:46][effect_impl.cpp:22746]: [2200.1.3] Log effect, file: events/passive.txt line: 18. SHLAB V difficulty 4
+[01:25:46][effect_impl.cpp:22746]: [2200.1.3] Log effect, file: events/passive.txt line: 19. SHLAB DLC BioGenesis
+[01:25:46][effect_impl.cpp:22746]: [2200.1.3] Log effect, file: events/passive.txt line: 20. SHLAB DLC Distant Stars
+[01:25:46][effect_impl.cpp:22746]: [2200.1.3] Log effect, file: events/passive.txt line: 37. SHLAB V 1 participant
+[01:25:46][effect_impl.cpp:22746]: [2200.1.3] Log effect, file: events/passive.txt line: 40. SHLAB V 1 dictatorial_authority
+[01:25:46][effect_impl.cpp:22746]: [2200.1.3] Log effect, file: events/passive.txt line: 46. SHLAB V 1 xenophobe
+[01:25:46][effect_impl.cpp:22746]: [2200.1.3] Log effect, file: events/passive.txt line: 50. SHLAB V 1 spiritualist
+[01:25:46][effect_impl.cpp:22746]: [2200.1.3] Log effect, file: events/passive.txt line: 37. SHLAB V 2 participant
+[01:25:46][effect_impl.cpp:22746]: [2200.1.3] Log effect, file: events/passive.txt line: 39. SHLAB V 2 oligarchic_authority
+[01:25:46][effect_impl.cpp:22746]: [2200.1.3] Log effect, file: events/passive.txt line: 47. SHLAB V 2 militarist
+[01:25:46][effect_impl.cpp:22746]: [2200.1.3] Log effect, file: events/passive.txt line: 37. SHLAB V 3 participant
+[01:25:46][effect_impl.cpp:22746]: [2200.1.3] Log effect, file: events/passive.txt line: 43. SHLAB V 3 hive_empire
+[01:25:46][effect_impl.cpp:22746]: [2200.1.3] Log effect, file: events/passive.txt line: 37. SHLAB V 4 participant
+[01:25:46][effect_impl.cpp:22746]: [2200.1.3] Log effect, file: events/passive.txt line: 43. SHLAB V 4 hive_empire
+[01:25:46][effect_impl.cpp:22746]: [2200.1.3] Log effect, file: events/passive.txt line: 37. SHLAB V 5 participant
+[01:25:46][effect_impl.cpp:22746]: [2200.1.3] Log effect, file: events/passive.txt line: 39. SHLAB V 5 oligarchic_authority
+[01:25:46][effect_impl.cpp:22746]: [2200.1.3] Log effect, file: events/passive.txt line: 46. SHLAB V 5 xenophobe
+[01:25:46][effect_impl.cpp:22746]: [2200.1.3] Log effect, file: events/passive.txt line: 47. SHLAB V 5 militarist
+[01:25:46][effect_impl.cpp:22746]: [2200.1.3] Log effect, file: events/passive.txt line: 50. SHLAB V 5 spiritualist
+[01:25:46][effect_impl.cpp:22746]: [2200.1.3] Log effect, file: events/passive.txt line: 37. SHLAB V 6 participant
+[01:25:46][effect_impl.cpp:22746]: [2200.1.3] Log effect, file: events/passive.txt line: 44. SHLAB V 6 machine_empire
+[01:25:46][effect_impl.cpp:22746]: [2200.1.3] Log effect, file: events/passive.txt line: 37. SHLAB V 7 participant
+[01:25:46][effect_impl.cpp:22746]: [2200.1.3] Log effect, file: events/passive.txt line: 39. SHLAB V 7 oligarchic_authority
+[01:25:46][effect_impl.cpp:22746]: [2200.1.3] Log effect, file: events/passive.txt line: 45. SHLAB V 7 xenophile
+[01:25:46][effect_impl.cpp:22746]: [2200.1.3] Log effect, file: events/passive.txt line: 50. SHLAB V 7 spiritualist
+[01:25:46][effect_impl.cpp:22746]: [2200.1.3] Log effect, file: events/passive.txt line: 37. SHLAB V 8 participant
+[01:25:46][effect_impl.cpp:22746]: [2200.1.3] Log effect, file: events/passive.txt line: 40. SHLAB V 8 dictatorial_authority
+[01:25:46][effect_impl.cpp:22746]: [2200.1.3] Log effect, file: events/passive.txt line: 46. SHLAB V 8 xenophobe
+[01:25:46][effect_impl.cpp:22746]: [2200.1.3] Log effect, file: events/passive.txt line: 47. SHLAB V 8 militarist
+[01:25:46][effect_impl.cpp:22746]: [2200.1.3] Log effect, file: events/passive.txt line: 37. SHLAB V 9 participant
+[01:25:46][effect_impl.cpp:22746]: [2200.1.3] Log effect, file: events/passive.txt line: 39. SHLAB V 9 oligarchic_authority
+[01:25:46][effect_impl.cpp:22746]: [2200.1.3] Log effect, file: events/passive.txt line: 48. SHLAB V 9 pacifist
+[01:25:46][effect_impl.cpp:22746]: [2200.1.3] Log effect, file: events/passive.txt line: 49. SHLAB V 9 materialist
+[01:25:59][effect_impl.cpp:22746]: [2200.5.24] Log effect, file: events/passive.txt line: 144. SHLAB V 3 callback mining
+[01:25:59][effect_impl.cpp:22746]: [2200.5.26] Log effect, file: events/passive.txt line: 154. SHLAB V 7 callback research
+[01:26:00][effect_impl.cpp:22746]: [2200.5.28] Log effect, file: events/passive.txt line: 144. SHLAB V 6 callback mining
+[01:26:00][effect_impl.cpp:22746]: [2200.5.28] Log effect, file: events/passive.txt line: 144. SHLAB V 8 callback mining
+[01:26:00][effect_impl.cpp:22746]: [2200.5.29] Log effect, file: events/passive.txt line: 144. SHLAB V 2 callback mining
+[01:26:00][effect_impl.cpp:22746]: [2200.5.29] Log effect, file: events/passive.txt line: 154. SHLAB V 4 callback research
+[01:26:00][effect_impl.cpp:22746]: [2200.5.30] Log effect, file: events/passive.txt line: 144. SHLAB V 5 callback mining
+[01:26:02][effect_impl.cpp:22746]: [2200.6.21] Log effect, file: events/passive.txt line: 154. SHLAB V 9 callback research
+[01:26:11][effect_impl.cpp:22746]: [2200.9.11] Log effect, file: events/passive.txt line: 154. SHLAB V 3 callback research
+[01:26:13][effect_impl.cpp:22746]: [2200.9.25] Log effect, file: events/passive.txt line: 144. SHLAB V 7 callback mining
+[01:26:13][effect_impl.cpp:22746]: [2200.9.26] Log effect, file: events/passive.txt line: 154. SHLAB V 2 callback research
+[01:26:13][effect_impl.cpp:22746]: [2200.9.27] Log effect, file: events/passive.txt line: 154. SHLAB V 5 callback research
+[01:26:14][effect_impl.cpp:22746]: [2200.10.2] Log effect, file: events/passive.txt line: 144. SHLAB V 1 callback mining
+[01:26:14][effect_impl.cpp:22746]: [2200.10.3] Log effect, file: events/passive.txt line: 144. SHLAB V 6 callback mining
+[01:26:14][effect_impl.cpp:22746]: [2200.10.4] Log effect, file: events/passive.txt line: 134. SHLAB V 1 callback district
+[01:26:14][effect_impl.cpp:22746]: [2200.10.5] Log effect, file: events/passive.txt line: 154. SHLAB V 8 callback research
+[01:26:14][effect_impl.cpp:22746]: [2200.10.9] Log effect, file: events/passive.txt line: 144. SHLAB V 4 callback mining
+[01:26:15][effect_impl.cpp:22746]: [2200.10.12] Log effect, file: events/passive.txt line: 154. SHLAB V 9 callback research
+[01:26:25][effect_impl.cpp:22746]: [2201.1.3] Log effect, file: events/passive.txt line: 72. SHLAB V 2 year home
+[01:26:25][effect_impl.cpp:22746]: [2201.1.3] Log effect, file: events/passive.txt line: 78. SHLAB V 2 year site_queue
+[01:26:25][effect_impl.cpp:22746]: [2201.1.3] Log effect, file: events/passive.txt line: 80. SHLAB V 2 year local_window
+[01:26:25][effect_impl.cpp:22746]: [2201.1.3] Log effect, file: events/passive.txt line: 72. SHLAB V 3 year home
+[01:26:25][effect_impl.cpp:22746]: [2201.1.3] Log effect, file: events/passive.txt line: 78. SHLAB V 3 year site_queue
+[01:26:25][effect_impl.cpp:22746]: [2201.1.3] Log effect, file: events/passive.txt line: 76. SHLAB V 4 year hold
+[01:26:25][effect_impl.cpp:22746]: [2201.1.3] Log effect, file: events/passive.txt line: 72. SHLAB V 5 year home
+[01:26:25][effect_impl.cpp:22746]: [2201.1.3] Log effect, file: events/passive.txt line: 78. SHLAB V 5 year site_queue
+[01:26:25][effect_impl.cpp:22746]: [2201.1.3] Log effect, file: events/passive.txt line: 72. SHLAB V 6 year home
+[01:26:25][effect_impl.cpp:22746]: [2201.1.3] Log effect, file: events/passive.txt line: 78. SHLAB V 6 year site_queue
+[01:26:25][effect_impl.cpp:22746]: [2201.1.3] Log effect, file: events/passive.txt line: 72. SHLAB V 7 year home
+[01:26:25][effect_impl.cpp:22746]: [2201.1.3] Log effect, file: events/passive.txt line: 77. SHLAB V 7 year home_queue
+[01:26:25][effect_impl.cpp:22746]: [2201.1.3] Log effect, file: events/passive.txt line: 78. SHLAB V 7 year site_queue
+[01:26:25][effect_impl.cpp:22746]: [2201.1.3] Log effect, file: events/passive.txt line: 80. SHLAB V 7 year local_window
+[01:26:25][effect_impl.cpp:22746]: [2201.1.3] Log effect, file: events/passive.txt line: 72. SHLAB V 8 year home
+[01:26:25][effect_impl.cpp:22746]: [2201.1.3] Log effect, file: events/passive.txt line: 77. SHLAB V 8 year home_queue
+[01:26:25][effect_impl.cpp:22746]: [2201.1.3] Log effect, file: events/passive.txt line: 78. SHLAB V 8 year site_queue
+[01:26:25][effect_impl.cpp:22746]: [2201.1.3] Log effect, file: events/passive.txt line: 80. SHLAB V 8 year local_window
+[01:26:25][effect_impl.cpp:22746]: [2201.1.3] Log effect, file: events/passive.txt line: 76. SHLAB V 9 year hold
+[01:26:25][effect_impl.cpp:22746]: [2201.1.3] Log effect, file: events/passive.txt line: 72. SHLAB V 1 year home
+[01:26:25][effect_impl.cpp:22746]: [2201.1.3] Log effect, file: events/passive.txt line: 77. SHLAB V 1 year home_queue
+[01:26:25][effect_impl.cpp:22746]: [2201.1.3] Log effect, file: events/passive.txt line: 78. SHLAB V 1 year site_queue
+[01:26:25][effect_impl.cpp:22746]: [2201.1.3] Log effect, file: events/passive.txt line: 80. SHLAB V 1 year local_window
+[01:26:25][effect_impl.cpp:22746]: [2201.1.4] Log effect, file: events/passive.txt line: 144. SHLAB V 3 callback mining
+[01:26:26][effect_impl.cpp:22746]: [2201.1.8] Log effect, file: events/passive.txt line: 134. SHLAB V 7 callback district
+[01:26:26][effect_impl.cpp:22746]: [2201.1.8] Log effect, file: events/sihai_projects.txt line: 117. SIHAI PROJECT DISTRICT COMPLETED
+[01:26:27][effect_impl.cpp:22746]: [2201.1.18] Log effect, file: events/passive.txt line: 144. SHLAB V 7 callback mining
+[01:26:28][effect_impl.cpp:22746]: [2201.1.21] Log effect, file: events/passive.txt line: 144. SHLAB V 1 callback mining
+[01:26:28][effect_impl.cpp:22746]: [2201.1.23] Log effect, file: events/passive.txt line: 144. SHLAB V 5 callback mining
+[01:26:28][effect_impl.cpp:22746]: [2201.1.24] Log effect, file: events/passive.txt line: 144. SHLAB V 2 callback mining
+[01:26:28][effect_impl.cpp:22746]: [2201.1.24] Log effect, file: events/passive.txt line: 154. SHLAB V 6 callback research
+[01:26:29][effect_impl.cpp:22746]: [2201.2.1] Log effect, file: events/passive.txt line: 96. SHLAB V 7 track domestic
+[01:26:30][effect_impl.cpp:22746]: [2201.2.8] Log effect, file: events/passive.txt line: 144. SHLAB V 8 callback mining
+[01:26:33][effect_impl.cpp:22746]: [2201.3.3] Log effect, file: events/passive.txt line: 134. SHLAB V 1 callback district
+[01:26:33][effect_impl.cpp:22746]: [2201.3.3] Log effect, file: events/sihai_projects.txt line: 117. SIHAI PROJECT DISTRICT COMPLETED
+[01:26:36][effect_impl.cpp:22746]: [2201.4.1] Log effect, file: events/passive.txt line: 96. SHLAB V 1 track domestic
+[01:26:39][effect_impl.cpp:22746]: [2201.4.22] Log effect, file: events/sihai_projects.txt line: 77. SIHAI PROJECT DOMESTIC STABLE
+[01:26:40][effect_impl.cpp:22746]: [2201.5.3] Log effect, file: events/passive.txt line: 144. SHLAB V 4 callback mining
+[01:26:40][effect_impl.cpp:22746]: [2201.5.4] Log effect, file: events/passive.txt line: 144. SHLAB V 7 callback mining
+[01:26:43][effect_impl.cpp:22746]: [2201.5.21] Log effect, file: events/passive.txt line: 107. SHLAB V 7 review closed
+[01:26:43][effect_impl.cpp:22746]: [2201.5.21] Log effect, file: events/passive.txt line: 108. SHLAB V 7 after home_fit
+[01:26:43][effect_impl.cpp:22746]: [2201.5.21] Log effect, file: events/passive.txt line: 114. SHLAB V 7 after project_lock
+[01:26:46][effect_impl.cpp:22746]: [2201.6.17] Log effect, file: events/sihai_projects.txt line: 77. SIHAI PROJECT DOMESTIC STABLE
+[01:26:48][effect_impl.cpp:22746]: [2201.6.30] Log effect, file: events/passive.txt line: 134. SHLAB V 1 callback district
+[01:26:51][effect_impl.cpp:22746]: [2201.7.21] Log effect, file: events/passive.txt line: 107. SHLAB V 1 review closed
+[01:26:51][effect_impl.cpp:22746]: [2201.7.21] Log effect, file: events/passive.txt line: 108. SHLAB V 1 after home_fit
+[01:26:51][effect_impl.cpp:22746]: [2201.7.21] Log effect, file: events/passive.txt line: 114. SHLAB V 1 after project_lock
+[01:27:11][effect_impl.cpp:22746]: [2202.1.3] Log effect, file: events/passive.txt line: 72. SHLAB V 2 year home
+[01:27:11][effect_impl.cpp:22746]: [2202.1.3] Log effect, file: events/passive.txt line: 77. SHLAB V 2 year home_queue
+[01:27:11][effect_impl.cpp:22746]: [2202.1.3] Log effect, file: events/passive.txt line: 80. SHLAB V 2 year local_window
+[01:27:11][effect_impl.cpp:22746]: [2202.1.3] Log effect, file: events/passive.txt line: 76. SHLAB V 3 year hold
+[01:27:11][effect_impl.cpp:22746]: [2202.1.3] Log effect, file: events/passive.txt line: 78. SHLAB V 3 year site_queue
+[01:27:11][effect_impl.cpp:22746]: [2202.1.3] Log effect, file: events/passive.txt line: 72. SHLAB V 4 year home
+[01:27:11][effect_impl.cpp:22746]: [2202.1.3] Log effect, file: events/passive.txt line: 73. SHLAB V 5 year scout
+[01:27:11][effect_impl.cpp:22746]: [2202.1.3] Log effect, file: events/passive.txt line: 79. SHLAB V 5 year orbital_window
+[01:27:11][effect_impl.cpp:22746]: [2202.1.3] Log effect, file: events/passive.txt line: 72. SHLAB V 6 year home
+[01:27:11][effect_impl.cpp:22746]: [2202.1.3] Log effect, file: events/passive.txt line: 80. SHLAB V 6 year local_window
+[01:27:11][effect_impl.cpp:22746]: [2202.1.3] Log effect, file: events/passive.txt line: 72. SHLAB V 7 year home
+[01:27:11][effect_impl.cpp:22746]: [2202.1.3] Log effect, file: events/passive.txt line: 77. SHLAB V 7 year home_queue
+[01:27:11][effect_impl.cpp:22746]: [2202.1.3] Log effect, file: events/passive.txt line: 81. SHLAB V 7 year home_fit
+[01:27:11][effect_impl.cpp:22746]: [2202.1.3] Log effect, file: events/passive.txt line: 72. SHLAB V 8 year home
+[01:27:11][effect_impl.cpp:22746]: [2202.1.3] Log effect, file: events/passive.txt line: 77. SHLAB V 8 year home_queue
+[01:27:11][effect_impl.cpp:22746]: [2202.1.3] Log effect, file: events/passive.txt line: 80. SHLAB V 8 year local_window
+[01:27:11][effect_impl.cpp:22746]: [2202.1.3] Log effect, file: events/passive.txt line: 72. SHLAB V 9 year home
+[01:27:11][effect_impl.cpp:22746]: [2202.1.3] Log effect, file: events/passive.txt line: 77. SHLAB V 9 year home_queue
+[01:27:11][effect_impl.cpp:22746]: [2202.1.3] Log effect, file: events/passive.txt line: 80. SHLAB V 9 year local_window
+[01:27:11][effect_impl.cpp:22746]: [2202.1.3] Log effect, file: events/passive.txt line: 73. SHLAB V 1 year scout
+[01:27:11][effect_impl.cpp:22746]: [2202.1.3] Log effect, file: events/passive.txt line: 77. SHLAB V 1 year home_queue
+[01:27:11][effect_impl.cpp:22746]: [2202.1.3] Log effect, file: events/passive.txt line: 81. SHLAB V 1 year home_fit
+[01:27:14][effect_impl.cpp:22746]: [2202.1.23] Log effect, file: events/passive.txt line: 134. SHLAB V 9 callback district
+[01:27:14][effect_impl.cpp:22746]: [2202.1.23] Log effect, file: events/sihai_projects.txt line: 117. SIHAI PROJECT DISTRICT COMPLETED
+[01:27:14][effect_impl.cpp:22746]: [2202.1.23] Log effect, file: events/passive.txt line: 144. SHLAB V 3 callback mining
+[01:27:15][effect_impl.cpp:22746]: [2202.1.30] Log effect, file: events/passive.txt line: 134. SHLAB V 1 callback district
+[01:27:15][effect_impl.cpp:22746]: [2202.2.1] Log effect, file: events/passive.txt line: 96. SHLAB V 9 track domestic
+[01:27:16][effect_impl.cpp:22746]: [2202.2.10] Log effect, file: events/passive.txt line: 134. SHLAB V 7 callback district
+[01:27:16][effect_impl.cpp:22746]: [2202.2.10] Log effect, file: events/sihai_projects.txt line: 117. SIHAI PROJECT DISTRICT COMPLETED
+[01:27:19][effect_impl.cpp:22746]: [2202.3.1] Log effect, file: events/passive.txt line: 96. SHLAB V 7 track domestic
+[01:27:23][effect_impl.cpp:22746]: [2202.4.5] Log effect, file: events/passive.txt line: 134. SHLAB V 1 callback district
+[01:27:27][effect_impl.cpp:22746]: [2202.5.7] Log effect, file: events/sihai_projects.txt line: 77. SIHAI PROJECT DOMESTIC STABLE
+[01:27:28][effect_impl.cpp:22746]: [2202.5.13] Log effect, file: events/passive.txt line: 154. SHLAB V 3 callback research
+[01:27:29][effect_impl.cpp:22746]: [2202.5.21] Log effect, file: events/passive.txt line: 107. SHLAB V 9 review closed
+[01:27:29][effect_impl.cpp:22746]: [2202.5.21] Log effect, file: events/passive.txt line: 108. SHLAB V 9 after home_fit
+[01:27:29][effect_impl.cpp:22746]: [2202.5.21] Log effect, file: events/passive.txt line: 114. SHLAB V 9 after project_lock
+[01:27:29][effect_impl.cpp:22746]: [2202.5.24] Log effect, file: events/sihai_projects.txt line: 77. SIHAI PROJECT DOMESTIC STABLE
+[01:27:32][effect_impl.cpp:22746]: [2202.6.14] Log effect, file: events/passive.txt line: 144. SHLAB V 5 callback mining
+[01:27:32][effect_impl.cpp:22746]: [2202.6.15] Log effect, file: events/sihai_projects.txt line: 23. SIHAI PROJECT MINING VERIFIED
+[01:27:32][effect_impl.cpp:22746]: [2202.6.15] Log effect, file: events/passive.txt line: 154. SHLAB V 4 callback research
+[01:27:33][effect_impl.cpp:22746]: [2202.6.21] Log effect, file: events/passive.txt line: 107. SHLAB V 7 review closed
+[01:27:33][effect_impl.cpp:22746]: [2202.6.21] Log effect, file: events/passive.txt line: 108. SHLAB V 7 after home_fit
+[01:27:33][effect_impl.cpp:22746]: [2202.6.21] Log effect, file: events/passive.txt line: 114. SHLAB V 7 after project_lock
+[01:27:34][effect_impl.cpp:22746]: [2202.6.26] Log effect, file: events/passive.txt line: 144. SHLAB V 6 callback mining
+[01:27:35][effect_impl.cpp:22746]: [2202.7.1] Log effect, file: events/passive.txt line: 95. SHLAB V 5 track orbital
+[01:27:38][effect_impl.cpp:22746]: [2202.7.25] Log effect, file: events/passive.txt line: 144. SHLAB V 2 callback mining
+[01:27:43][effect_impl.cpp:22746]: [2202.9.2] Log effect, file: events/passive.txt line: 144. SHLAB V 1 callback mining
+[01:27:46][effect_impl.cpp:22746]: [2202.9.30] Log effect, file: events/sihai_projects.txt line: 73. SIHAI PROJECT ORBITAL STABLE
+[01:27:46][effect_impl.cpp:22746]: [2202.9.30] Log effect, file: events/passive.txt line: 144. SHLAB V 4 callback mining
+[01:27:47][effect_impl.cpp:22746]: [2202.10.2] Log effect, file: events/passive.txt line: 134. SHLAB V 2 callback district
+[01:27:47][effect_impl.cpp:22746]: [2202.10.2] Log effect, file: events/sihai_projects.txt line: 117. SIHAI PROJECT DISTRICT COMPLETED
+[01:27:48][effect_impl.cpp:22746]: [2202.10.9] Log effect, file: events/passive.txt line: 154. SHLAB V 5 callback research
+[01:27:49][effect_impl.cpp:22746]: [2202.10.21] Log effect, file: events/passive.txt line: 107. SHLAB V 5 review closed
+[01:27:49][effect_impl.cpp:22746]: [2202.10.21] Log effect, file: events/passive.txt line: 109. SHLAB V 5 after frontier_fit
+[01:27:49][effect_impl.cpp:22746]: [2202.10.21] Log effect, file: events/passive.txt line: 114. SHLAB V 5 after project_lock
+[01:27:50][effect_impl.cpp:22746]: [2202.11.1] Log effect, file: events/passive.txt line: 96. SHLAB V 2 track domestic
+[01:27:50][effect_impl.cpp:22746]: [2202.11.2] Log effect, file: events/passive.txt line: 144. SHLAB V 6 callback mining
+[01:27:52][effect_impl.cpp:22746]: [2202.11.16] Log effect, file: events/passive.txt line: 144. SHLAB V 2 callback mining
+[01:27:53][effect_impl.cpp:22746]: [2202.11.20] Log effect, file: events/passive.txt line: 144. SHLAB V 8 callback mining
+[01:27:58][effect_impl.cpp:22746]: [2203.1.3] Log effect, file: events/passive.txt line: 73. SHLAB V 2 year scout
+[01:27:58][effect_impl.cpp:22746]: [2203.1.3] Log effect, file: events/passive.txt line: 77. SHLAB V 2 year home_queue
+[01:27:58][effect_impl.cpp:22746]: [2203.1.3] Log effect, file: events/passive.txt line: 73. SHLAB V 3 year scout
+[01:27:58][effect_impl.cpp:22746]: [2203.1.3] Log effect, file: events/passive.txt line: 77. SHLAB V 3 year home_queue
+[01:27:58][effect_impl.cpp:22746]: [2203.1.3] Log effect, file: events/passive.txt line: 79. SHLAB V 3 year orbital_window
+[01:27:58][effect_impl.cpp:22746]: [2203.1.3] Log effect, file: events/passive.txt line: 72. SHLAB V 4 year home
+[01:27:58][effect_impl.cpp:22746]: [2203.1.3] Log effect, file: events/passive.txt line: 77. SHLAB V 4 year home_queue
+[01:27:58][effect_impl.cpp:22746]: [2203.1.3] Log effect, file: events/passive.txt line: 80. SHLAB V 4 year local_window
+[01:27:58][effect_impl.cpp:22746]: [2203.1.3] Log effect, file: events/passive.txt line: 73. SHLAB V 5 year scout
+[01:27:58][effect_impl.cpp:22746]: [2203.1.3] Log effect, file: events/passive.txt line: 78. SHLAB V 5 year site_queue
+[01:27:58][effect_impl.cpp:22746]: [2203.1.3] Log effect, file: events/passive.txt line: 82. SHLAB V 5 year frontier_fit
+[01:27:58][effect_impl.cpp:22746]: [2203.1.3] Log effect, file: events/passive.txt line: 72. SHLAB V 6 year home
+[01:27:58][effect_impl.cpp:22746]: [2203.1.3] Log effect, file: events/passive.txt line: 78. SHLAB V 6 year site_queue
+[01:27:58][effect_impl.cpp:22746]: [2203.1.3] Log effect, file: events/passive.txt line: 72. SHLAB V 7 year home
+[01:27:58][effect_impl.cpp:22746]: [2203.1.3] Log effect, file: events/passive.txt line: 77. SHLAB V 7 year home_queue
+[01:27:58][effect_impl.cpp:22746]: [2203.1.3] Log effect, file: events/passive.txt line: 81. SHLAB V 7 year home_fit
+[01:27:58][effect_impl.cpp:22746]: [2203.1.3] Log effect, file: events/passive.txt line: 76. SHLAB V 8 year hold
+[01:27:58][effect_impl.cpp:22746]: [2203.1.3] Log effect, file: events/passive.txt line: 77. SHLAB V 8 year home_queue
+[01:27:58][effect_impl.cpp:22746]: [2203.1.3] Log effect, file: events/passive.txt line: 78. SHLAB V 8 year site_queue
+[01:27:58][effect_impl.cpp:22746]: [2203.1.3] Log effect, file: events/passive.txt line: 73. SHLAB V 9 year scout
+[01:27:58][effect_impl.cpp:22746]: [2203.1.3] Log effect, file: events/passive.txt line: 77. SHLAB V 9 year home_queue
+[01:27:58][effect_impl.cpp:22746]: [2203.1.3] Log effect, file: events/passive.txt line: 81. SHLAB V 9 year home_fit
+[01:27:58][effect_impl.cpp:22746]: [2203.1.3] Log effect, file: events/passive.txt line: 76. SHLAB V 1 year hold
+[01:27:58][effect_impl.cpp:22746]: [2203.1.3] Log effect, file: events/passive.txt line: 77. SHLAB V 1 year home_queue
+[01:27:58][effect_impl.cpp:22746]: [2203.1.3] Log effect, file: events/passive.txt line: 78. SHLAB V 1 year site_queue
+[01:27:58][effect_impl.cpp:22746]: [2203.1.3] Log effect, file: events/passive.txt line: 81. SHLAB V 1 year home_fit
+[01:27:58][effect_impl.cpp:22746]: [2203.1.3] Log effect, file: events/passive.txt line: 144. SHLAB V 1 callback mining
+[01:28:00][effect_impl.cpp:22746]: [2203.1.16] Log effect, file: events/sihai_projects.txt line: 77. SIHAI PROJECT DOMESTIC STABLE
+[01:28:01][effect_impl.cpp:22746]: [2203.1.23] Log effect, file: events/passive.txt line: 144. SHLAB V 5 callback mining
+[01:28:04][effect_impl.cpp:22746]: [2203.2.18] Log effect, file: events/passive.txt line: 134. SHLAB V 9 callback district
+[01:28:05][effect_impl.cpp:22746]: [2203.2.21] Log effect, file: events/passive.txt line: 107. SHLAB V 2 review closed
+[01:28:05][effect_impl.cpp:22746]: [2203.2.21] Log effect, file: events/passive.txt line: 108. SHLAB V 2 after home_fit
+[01:28:05][effect_impl.cpp:22746]: [2203.2.21] Log effect, file: events/passive.txt line: 114. SHLAB V 2 after project_lock
+[01:28:06][effect_impl.cpp:22746]: [2203.3.3] Log effect, file: events/passive.txt line: 144. SHLAB V 6 callback mining
+[01:28:07][effect_impl.cpp:22746]: [2203.3.9] Log effect, file: events/passive.txt line: 144. SHLAB V 8 callback mining
+[01:28:08][effect_impl.cpp:22746]: [2203.3.12] Log effect, file: events/passive.txt line: 134. SHLAB V 7 callback district
+[01:28:08][effect_impl.cpp:22746]: [2203.3.12] Log effect, file: events/sihai_projects.txt line: 117. SIHAI PROJECT DISTRICT COMPLETED
+[01:28:10][effect_impl.cpp:22746]: [2203.3.27] Log effect, file: events/passive.txt line: 134. SHLAB V 8 callback district
+[01:28:10][effect_impl.cpp:22746]: [2203.4.1] Log effect, file: events/passive.txt line: 96. SHLAB V 7 track domestic
+[01:28:16][effect_impl.cpp:22746]: [2203.5.12] Log effect, file: events/passive.txt line: 144. SHLAB V 5 callback mining
+[01:28:16][effect_impl.cpp:22746]: [2203.5.16] Log effect, file: events/passive.txt line: 144. SHLAB V 1 callback mining
+[01:28:21][effect_impl.cpp:22746]: [2203.6.26] Log effect, file: events/sihai_projects.txt line: 77. SIHAI PROJECT DOMESTIC STABLE
+[01:28:21][effect_impl.cpp:22746]: [2203.6.26] Log effect, file: events/passive.txt line: 154. SHLAB V 6 callback research
+[01:28:23][effect_impl.cpp:22746]: [2203.7.14] Log effect, file: events/passive.txt line: 144. SHLAB V 3 callback mining
+[01:28:24][effect_impl.cpp:22746]: [2203.7.15] Log effect, file: events/sihai_projects.txt line: 23. SIHAI PROJECT MINING VERIFIED
+[01:28:24][effect_impl.cpp:22746]: [2203.7.21] Log effect, file: events/passive.txt line: 107. SHLAB V 7 review closed
+[01:28:24][effect_impl.cpp:22746]: [2203.7.21] Log effect, file: events/passive.txt line: 108. SHLAB V 7 after home_fit
+[01:28:24][effect_impl.cpp:22746]: [2203.7.21] Log effect, file: events/passive.txt line: 114. SHLAB V 7 after project_lock
+[01:28:26][effect_impl.cpp:22746]: [2203.8.1] Log effect, file: events/passive.txt line: 95. SHLAB V 3 track orbital
+[01:28:29][effect_impl.cpp:22746]: [2203.8.22] Log effect, file: events/passive.txt line: 154. SHLAB V 8 callback research
+[01:28:30][effect_impl.cpp:22746]: [2203.8.30] Log effect, file: events/passive.txt line: 144. SHLAB V 5 callback mining
+[01:28:30][effect_impl.cpp:22746]: [2203.9.1] Log effect, file: events/sihai_projects.txt line: 23. SIHAI PROJECT MINING VERIFIED
+[01:28:30][effect_impl.cpp:22746]: [2203.9.1] Log effect, file: events/passive.txt line: 95. SHLAB V 5 track orbital
+[01:28:30][effect_impl.cpp:22746]: [2203.9.2] Log effect, file: events/passive.txt line: 144. SHLAB V 9 callback mining
+[01:28:32][effect_impl.cpp:22746]: [2203.9.18] Log effect, file: events/passive.txt line: 144. SHLAB V 1 callback mining
+[01:28:35][effect_impl.cpp:22746]: [2203.10.13] Log effect, file: events/passive.txt line: 134. SHLAB V 3 callback district
+[01:28:36][effect_impl.cpp:22746]: [2203.10.23] Log effect, file: events/passive.txt line: 134. SHLAB V 4 callback district
+[01:28:36][effect_impl.cpp:22746]: [2203.10.23] Log effect, file: events/sihai_projects.txt line: 117. SIHAI PROJECT DISTRICT COMPLETED
+[01:28:37][effect_impl.cpp:22746]: [2203.10.30] Log effect, file: events/sihai_projects.txt line: 73. SIHAI PROJECT ORBITAL STABLE
+[01:28:37][effect_impl.cpp:22746]: [2203.11.1] Log effect, file: events/passive.txt line: 96. SHLAB V 4 track domestic
+[01:28:39][effect_impl.cpp:22746]: [2203.11.21] Log effect, file: events/passive.txt line: 107. SHLAB V 3 review closed
+[01:28:39][effect_impl.cpp:22746]: [2203.11.21] Log effect, file: events/passive.txt line: 109. SHLAB V 3 after frontier_fit
+[01:28:39][effect_impl.cpp:22746]: [2203.11.21] Log effect, file: events/passive.txt line: 114. SHLAB V 3 after project_lock
+[01:28:40][effect_impl.cpp:22746]: [2203.11.28] Log effect, file: events/passive.txt line: 144. SHLAB V 3 callback mining
+[01:28:42][effect_impl.cpp:22746]: [2203.12.14] Log effect, file: events/passive.txt line: 144. SHLAB V 8 callback mining
+[01:28:43][effect_impl.cpp:22746]: [2203.12.16] Log effect, file: events/sihai_projects.txt line: 73. SIHAI PROJECT ORBITAL STABLE
+[01:28:43][effect_impl.cpp:22746]: [2203.12.16] Log effect, file: events/passive.txt line: 144. SHLAB V 1 callback mining
+[01:28:43][effect_impl.cpp:22746]: [2203.12.20] Log effect, file: events/passive.txt line: 144. SHLAB V 3 callback mining
+[01:28:43][effect_impl.cpp:22746]: [2203.12.21] Log effect, file: events/passive.txt line: 107. SHLAB V 5 review closed
+[01:28:43][effect_impl.cpp:22746]: [2203.12.21] Log effect, file: events/passive.txt line: 109. SHLAB V 5 after frontier_fit
+[01:28:43][effect_impl.cpp:22746]: [2203.12.21] Log effect, file: events/passive.txt line: 114. SHLAB V 5 after project_lock
+[01:28:45][effect_impl.cpp:22746]: [2204.1.2] Log effect, file: events/passive.txt line: 144. SHLAB V 9 callback mining
+[01:28:45][effect_impl.cpp:22746]: [2204.1.3] Log effect, file: events/passive.txt line: 73. SHLAB V 2 year scout
+[01:28:45][effect_impl.cpp:22746]: [2204.1.3] Log effect, file: events/passive.txt line: 77. SHLAB V 2 year home_queue
+[01:28:45][effect_impl.cpp:22746]: [2204.1.3] Log effect, file: events/passive.txt line: 79. SHLAB V 2 year orbital_window
+[01:28:45][effect_impl.cpp:22746]: [2204.1.3] Log effect, file: events/passive.txt line: 81. SHLAB V 2 year home_fit
+[01:28:45][effect_impl.cpp:22746]: [2204.1.3] Log effect, file: events/passive.txt line: 72. SHLAB V 3 year home
+[01:28:45][effect_impl.cpp:22746]: [2204.1.3] Log effect, file: events/passive.txt line: 77. SHLAB V 3 year home_queue
+[01:28:45][effect_impl.cpp:22746]: [2204.1.3] Log effect, file: events/passive.txt line: 78. SHLAB V 3 year site_queue
+[01:28:45][effect_impl.cpp:22746]: [2204.1.3] Log effect, file: events/passive.txt line: 82. SHLAB V 3 year frontier_fit
+[01:28:45][effect_impl.cpp:22746]: [2204.1.3] Log effect, file: events/passive.txt line: 72. SHLAB V 4 year home
+[01:28:45][effect_impl.cpp:22746]: [2204.1.3] Log effect, file: events/passive.txt line: 77. SHLAB V 4 year home_queue
+[01:28:45][effect_impl.cpp:22746]: [2204.1.3] Log effect, file: events/passive.txt line: 76. SHLAB V 5 year hold
+[01:28:45][effect_impl.cpp:22746]: [2204.1.3] Log effect, file: events/passive.txt line: 77. SHLAB V 5 year home_queue
+[01:28:45][effect_impl.cpp:22746]: [2204.1.3] Log effect, file: events/passive.txt line: 82. SHLAB V 5 year frontier_fit
+[01:28:45][effect_impl.cpp:22746]: [2204.1.3] Log effect, file: events/passive.txt line: 73. SHLAB V 6 year scout
+[01:28:45][effect_impl.cpp:22746]: [2204.1.3] Log effect, file: events/passive.txt line: 79. SHLAB V 6 year orbital_window
+[01:28:45][effect_impl.cpp:22746]: [2204.1.3] Log effect, file: events/passive.txt line: 72. SHLAB V 7 year home
+[01:28:45][effect_impl.cpp:22746]: [2204.1.3] Log effect, file: events/passive.txt line: 81. SHLAB V 7 year home_fit
+[01:28:45][effect_impl.cpp:22746]: [2204.1.3] Log effect, file: events/passive.txt line: 72. SHLAB V 8 year home
+[01:28:45][effect_impl.cpp:22746]: [2204.1.3] Log effect, file: events/passive.txt line: 77. SHLAB V 8 year home_queue
+[01:28:45][effect_impl.cpp:22746]: [2204.1.3] Log effect, file: events/passive.txt line: 80. SHLAB V 8 year local_window
+[01:28:45][effect_impl.cpp:22746]: [2204.1.3] Log effect, file: events/passive.txt line: 73. SHLAB V 9 year scout
+[01:28:45][effect_impl.cpp:22746]: [2204.1.3] Log effect, file: events/passive.txt line: 77. SHLAB V 9 year home_queue
+[01:28:45][effect_impl.cpp:22746]: [2204.1.3] Log effect, file: events/passive.txt line: 78. SHLAB V 9 year site_queue
+[01:28:45][effect_impl.cpp:22746]: [2204.1.3] Log effect, file: events/passive.txt line: 79. SHLAB V 9 year orbital_window
+[01:28:45][effect_impl.cpp:22746]: [2204.1.3] Log effect, file: events/passive.txt line: 81. SHLAB V 9 year home_fit
+[01:28:45][effect_impl.cpp:22746]: [2204.1.3] Log effect, file: events/passive.txt line: 72. SHLAB V 1 year home
+[01:28:45][effect_impl.cpp:22746]: [2204.1.3] Log effect, file: events/passive.txt line: 77. SHLAB V 1 year home_queue
+[01:28:45][effect_impl.cpp:22746]: [2204.1.3] Log effect, file: events/passive.txt line: 78. SHLAB V 1 year site_queue
+[01:28:45][effect_impl.cpp:22746]: [2204.1.3] Log effect, file: events/passive.txt line: 81. SHLAB V 1 year home_fit
+[01:28:45][effect_impl.cpp:22746]: [2204.1.3] Log effect, file: events/sihai_projects.txt line: 23. SIHAI PROJECT MINING VERIFIED
+[01:28:47][effect_impl.cpp:22746]: [2204.1.18] Log effect, file: events/passive.txt line: 144. SHLAB V 1 callback mining
+[01:28:49][effect_impl.cpp:22746]: [2204.2.1] Log effect, file: events/passive.txt line: 95. SHLAB V 9 track orbital
+[01:28:50][effect_impl.cpp:22746]: [2204.2.7] Log effect, file: events/sihai_projects.txt line: 92. SIHAI PROJECT INCONCLUSIVE
+[01:28:52][effect_impl.cpp:22746]: [2204.2.21] Log effect, file: events/passive.txt line: 107. SHLAB V 4 review closed
+[01:28:52][effect_impl.cpp:22746]: [2204.2.21] Log effect, file: events/passive.txt line: 114. SHLAB V 4 after project_lock
+[01:28:52][effect_impl.cpp:22746]: [2204.2.21] Log effect, file: events/passive.txt line: 144. SHLAB V 1 callback mining
+[01:28:53][effect_impl.cpp:22746]: [2204.3.3] Log effect, file: events/passive.txt line: 134. SHLAB V 2 callback district
+[01:28:55][effect_impl.cpp:22746]: [2204.3.20] Log effect, file: events/passive.txt line: 134. SHLAB V 9 callback district
+[01:28:57][effect_impl.cpp:22746]: [2204.4.2] Log effect, file: events/passive.txt line: 154. SHLAB V 3 callback research
+[01:28:57][effect_impl.cpp:22746]: [2204.4.2] Log effect, file: events/passive.txt line: 144. SHLAB V 1 callback mining
+[01:28:59][effect_impl.cpp:22746]: [2204.4.18] Log effect, file: events/sihai_projects.txt line: 73. SIHAI PROJECT ORBITAL STABLE
+[01:29:00][effect_impl.cpp:22746]: [2204.4.22] Log effect, file: events/passive.txt line: 144. SHLAB V 9 callback mining
+[01:29:02][effect_impl.cpp:22746]: [2204.5.11] Log effect, file: events/passive.txt line: 144. SHLAB V 3 callback mining
+[01:29:03][effect_impl.cpp:22746]: [2204.5.14] Log effect, file: events/passive.txt line: 144. SHLAB V 7 callback mining
+[01:29:04][effect_impl.cpp:22746]: [2204.5.21] Log effect, file: events/passive.txt line: 107. SHLAB V 9 review closed
+[01:29:04][effect_impl.cpp:22746]: [2204.5.21] Log effect, file: events/passive.txt line: 108. SHLAB V 9 after home_fit
+[01:29:04][effect_impl.cpp:22746]: [2204.5.21] Log effect, file: events/passive.txt line: 109. SHLAB V 9 after frontier_fit
+[01:29:04][effect_impl.cpp:22746]: [2204.5.21] Log effect, file: events/passive.txt line: 114. SHLAB V 9 after project_lock
+[01:29:04][effect_impl.cpp:22746]: [2204.5.24] Log effect, file: events/passive.txt line: 154. SHLAB V 1 callback research
+[01:29:08][effect_impl.cpp:22746]: [2204.6.19] Log effect, file: events/passive.txt line: 144. SHLAB V 1 callback mining
+[01:29:12][effect_impl.cpp:22746]: [2204.7.24] Log effect, file: events/passive.txt line: 134. SHLAB V 4 callback district
+[01:29:15][effect_impl.cpp:22746]: [2204.8.11] Log effect, file: events/passive.txt line: 154. SHLAB V 9 callback research
+[01:29:16][effect_impl.cpp:22746]: [2204.8.18] Log effect, file: events/passive.txt line: 144. SHLAB V 3 callback mining
+[01:29:16][effect_impl.cpp:22746]: [2204.8.20] Log effect, file: events/passive.txt line: 134. SHLAB V 3 callback district
+[01:29:20][effect_impl.cpp:22746]: [2204.9.21] Log effect, file: events/passive.txt line: 144. SHLAB V 4 callback mining
+[01:29:20][effect_impl.cpp:22746]: [2204.9.24] Log effect, file: events/passive.txt line: 144. SHLAB V 7 callback mining
+[01:29:21][effect_impl.cpp:22746]: [2204.10.1] Log effect, file: events/passive.txt line: 134. SHLAB V 1 callback district
+[01:29:21][effect_impl.cpp:22746]: [2204.10.1] Log effect, file: events/sihai_projects.txt line: 117. SIHAI PROJECT DISTRICT COMPLETED
+[01:29:21][effect_impl.cpp:22746]: [2204.10.1] Log effect, file: events/passive.txt line: 96. SHLAB V 1 track domestic
+[01:29:22][effect_impl.cpp:22746]: [2204.10.9] Log effect, file: events/passive.txt line: 144. SHLAB V 5 callback mining
+[01:29:22][effect_impl.cpp:22746]: [2204.10.14] Log effect, file: events/passive.txt line: 154. SHLAB V 1 callback research
+[01:29:23][effect_impl.cpp:22746]: [2204.10.15] Log effect, file: events/passive.txt line: 144. SHLAB V 5 callback mining
+[01:29:24][effect_impl.cpp:22746]: [2204.10.27] Log effect, file: events/passive.txt line: 144. SHLAB V 9 callback mining
+[01:29:24][effect_impl.cpp:22746]: [2204.10.29] Log effect, file: events/passive.txt line: 144. SHLAB V 3 callback mining
+[01:29:28][effect_impl.cpp:22746]: [2204.11.29] Log effect, file: events/passive.txt line: 134. SHLAB V 8 callback district
+[01:29:28][effect_impl.cpp:22746]: [2204.11.29] Log effect, file: events/sihai_projects.txt line: 117. SIHAI PROJECT DISTRICT COMPLETED
+[01:29:28][effect_impl.cpp:22746]: [2204.12.1] Log effect, file: events/passive.txt line: 96. SHLAB V 8 track domestic
+[01:29:31][effect_impl.cpp:22746]: [2204.12.23] Log effect, file: events/passive.txt line: 144. SHLAB V 3 callback mining
+[01:29:32][effect_impl.cpp:22746]: [2205.1.3] Log effect, file: events/passive.txt line: 72. SHLAB V 2 year home
+[01:29:32][effect_impl.cpp:22746]: [2205.1.3] Log effect, file: events/passive.txt line: 77. SHLAB V 2 year home_queue
+[01:29:32][effect_impl.cpp:22746]: [2205.1.3] Log effect, file: events/passive.txt line: 80. SHLAB V 2 year local_window
+[01:29:32][effect_impl.cpp:22746]: [2205.1.3] Log effect, file: events/passive.txt line: 81. SHLAB V 2 year home_fit
+[01:29:32][effect_impl.cpp:22746]: [2205.1.3] Log effect, file: events/passive.txt line: 72. SHLAB V 3 year home
+[01:29:32][effect_impl.cpp:22746]: [2205.1.3] Log effect, file: events/passive.txt line: 78. SHLAB V 3 year site_queue
+[01:29:32][effect_impl.cpp:22746]: [2205.1.3] Log effect, file: events/passive.txt line: 82. SHLAB V 3 year frontier_fit
+[01:29:32][effect_impl.cpp:22746]: [2205.1.3] Log effect, file: events/passive.txt line: 76. SHLAB V 4 year hold
+[01:29:32][effect_impl.cpp:22746]: [2205.1.3] Log effect, file: events/passive.txt line: 77. SHLAB V 4 year home_queue
+[01:29:32][effect_impl.cpp:22746]: [2205.1.3] Log effect, file: events/passive.txt line: 78. SHLAB V 4 year site_queue
+[01:29:32][effect_impl.cpp:22746]: [2205.1.3] Log effect, file: events/passive.txt line: 73. SHLAB V 5 year scout
+[01:29:32][effect_impl.cpp:22746]: [2205.1.3] Log effect, file: events/passive.txt line: 77. SHLAB V 5 year home_queue
+[01:29:32][effect_impl.cpp:22746]: [2205.1.3] Log effect, file: events/passive.txt line: 78. SHLAB V 5 year site_queue
+[01:29:32][effect_impl.cpp:22746]: [2205.1.3] Log effect, file: events/passive.txt line: 79. SHLAB V 5 year orbital_window
+[01:29:32][effect_impl.cpp:22746]: [2205.1.3] Log effect, file: events/passive.txt line: 82. SHLAB V 5 year frontier_fit
+[01:29:32][effect_impl.cpp:22746]: [2205.1.3] Log effect, file: events/passive.txt line: 72. SHLAB V 6 year home
+[01:29:32][effect_impl.cpp:22746]: [2205.1.3] Log effect, file: events/passive.txt line: 77. SHLAB V 6 year home_queue
+[01:29:32][effect_impl.cpp:22746]: [2205.1.3] Log effect, file: events/passive.txt line: 78. SHLAB V 6 year site_queue
+[01:29:32][effect_impl.cpp:22746]: [2205.1.3] Log effect, file: events/passive.txt line: 80. SHLAB V 6 year local_window
+[01:29:32][effect_impl.cpp:22746]: [2205.1.3] Log effect, file: events/passive.txt line: 72. SHLAB V 7 year home
+[01:29:32][effect_impl.cpp:22746]: [2205.1.3] Log effect, file: events/passive.txt line: 77. SHLAB V 7 year home_queue
+[01:29:32][effect_impl.cpp:22746]: [2205.1.3] Log effect, file: events/passive.txt line: 78. SHLAB V 7 year site_queue
+[01:29:32][effect_impl.cpp:22746]: [2205.1.3] Log effect, file: events/passive.txt line: 80. SHLAB V 7 year local_window
+[01:29:32][effect_impl.cpp:22746]: [2205.1.3] Log effect, file: events/passive.txt line: 81. SHLAB V 7 year home_fit
+[01:29:32][effect_impl.cpp:22746]: [2205.1.3] Log effect, file: events/passive.txt line: 73. SHLAB V 8 year scout
+[01:29:32][effect_impl.cpp:22746]: [2205.1.3] Log effect, file: events/passive.txt line: 76. SHLAB V 9 year hold
+[01:29:32][effect_impl.cpp:22746]: [2205.1.3] Log effect, file: events/passive.txt line: 77. SHLAB V 9 year home_queue
+[01:29:32][effect_impl.cpp:22746]: [2205.1.3] Log effect, file: events/passive.txt line: 78. SHLAB V 9 year site_queue
+[01:29:32][effect_impl.cpp:22746]: [2205.1.3] Log effect, file: events/passive.txt line: 81. SHLAB V 9 year home_fit
+[01:29:32][effect_impl.cpp:22746]: [2205.1.3] Log effect, file: events/passive.txt line: 82. SHLAB V 9 year frontier_fit
+[01:29:32][effect_impl.cpp:22746]: [2205.1.3] Log effect, file: events/passive.txt line: 72. SHLAB V 1 year home
+[01:29:32][effect_impl.cpp:22746]: [2205.1.3] Log effect, file: events/passive.txt line: 77. SHLAB V 1 year home_queue
+[01:29:32][effect_impl.cpp:22746]: [2205.1.3] Log effect, file: events/passive.txt line: 78. SHLAB V 1 year site_queue
+[01:29:34][effect_impl.cpp:22746]: [2205.1.13] Log effect, file: events/passive.txt line: 154. SHLAB V 7 callback research
+[01:29:34][effect_impl.cpp:22746]: [2205.1.15] Log effect, file: events/sihai_projects.txt line: 92. SIHAI PROJECT INCONCLUSIVE
+[01:29:35][effect_impl.cpp:22746]: [2205.1.21] Log effect, file: events/passive.txt line: 107. SHLAB V 1 review closed
+[01:29:35][effect_impl.cpp:22746]: [2205.1.21] Log effect, file: events/passive.txt line: 114. SHLAB V 1 after project_lock
+[01:29:35][effect_impl.cpp:22746]: [2205.1.25] Log effect, file: events/passive.txt line: 144. SHLAB V 4 callback mining
+[01:29:38][effect_impl.cpp:22746]: [2205.2.13] Log effect, file: events/passive.txt line: 144. SHLAB V 5 callback mining
+[01:29:38][effect_impl.cpp:22746]: [2205.2.14] Log effect, file: events/sihai_projects.txt line: 23. SIHAI PROJECT MINING VERIFIED
+[01:29:39][effect_impl.cpp:22746]: [2205.2.26] Log effect, file: events/passive.txt line: 154. SHLAB V 3 callback research
+[01:29:40][effect_impl.cpp:22746]: [2205.3.1] Log effect, file: events/passive.txt line: 95. SHLAB V 5 track orbital
+[01:29:40][effect_impl.cpp:22746]: [2205.3.3] Log effect, file: events/passive.txt line: 144. SHLAB V 1 callback mining
+[01:29:41][effect_impl.cpp:22746]: [2205.3.13] Log effect, file: events/sihai_projects.txt line: 77. SIHAI PROJECT DOMESTIC STABLE
+[01:29:42][effect_impl.cpp:22746]: [2205.3.21] Log effect, file: events/passive.txt line: 107. SHLAB V 8 review closed
+[01:29:42][effect_impl.cpp:22746]: [2205.3.21] Log effect, file: events/passive.txt line: 108. SHLAB V 8 after home_fit
+[01:29:42][effect_impl.cpp:22746]: [2205.3.21] Log effect, file: events/passive.txt line: 114. SHLAB V 8 after project_lock
+[01:29:42][effect_impl.cpp:22746]: [2205.3.23] Log effect, file: events/passive.txt line: 154. SHLAB V 9 callback research
+[01:29:45][effect_impl.cpp:22746]: [2205.4.11] Log effect, file: events/passive.txt line: 134. SHLAB V 7 callback district
+[01:29:45][effect_impl.cpp:22746]: [2205.4.11] Log effect, file: events/sihai_projects.txt line: 117. SIHAI PROJECT DISTRICT COMPLETED
+[01:29:45][effect_impl.cpp:22746]: [2205.4.15] Log effect, file: events/passive.txt line: 144. SHLAB V 3 callback mining
+[01:29:46][effect_impl.cpp:22746]: [2205.4.22] Log effect, file: events/passive.txt line: 134. SHLAB V 9 callback district
+[01:29:46][effect_impl.cpp:22746]: [2205.4.23] Log effect, file: events/passive.txt line: 134. SHLAB V 5 callback district
+[01:29:47][effect_impl.cpp:22746]: [2205.4.29] Log effect, file: events/passive.txt line: 144. SHLAB V 7 callback mining
+[01:29:47][effect_impl.cpp:22746]: [2205.5.1] Log effect, file: events/passive.txt line: 96. SHLAB V 7 track domestic
+[01:29:50][effect_impl.cpp:22746]: [2205.5.19] Log effect, file: events/passive.txt line: 144. SHLAB V 4 callback mining
+[01:29:51][effect_impl.cpp:22746]: [2205.5.29] Log effect, file: events/sihai_projects.txt line: 73. SIHAI PROJECT ORBITAL STABLE
+[01:29:52][effect_impl.cpp:22746]: [2205.6.4] Log effect, file: events/passive.txt line: 134. SHLAB V 1 callback district
+[01:29:52][effect_impl.cpp:22746]: [2205.6.8] Log effect, file: events/passive.txt line: 144. SHLAB V 5 callback mining
+[01:29:53][effect_impl.cpp:22746]: [2205.6.11] Log effect, file: events/passive.txt line: 154. SHLAB V 3 callback research
+[01:29:54][effect_impl.cpp:22746]: [2205.6.21] Log effect, file: events/passive.txt line: 107. SHLAB V 5 review closed
+[01:29:54][effect_impl.cpp:22746]: [2205.6.21] Log effect, file: events/passive.txt line: 109. SHLAB V 5 after frontier_fit
+[01:29:54][effect_impl.cpp:22746]: [2205.6.21] Log effect, file: events/passive.txt line: 114. SHLAB V 5 after project_lock
+[01:29:54][effect_impl.cpp:22746]: [2205.6.24] Log effect, file: events/passive.txt line: 144. SHLAB V 1 callback mining
+[01:29:56][effect_impl.cpp:22746]: [2205.7.8] Log effect, file: events/passive.txt line: 134. SHLAB V 6 callback district
+[01:29:56][effect_impl.cpp:22746]: [2205.7.8] Log effect, file: events/sihai_projects.txt line: 117. SIHAI PROJECT DISTRICT COMPLETED
+[01:29:57][effect_impl.cpp:22746]: [2205.7.18] Log effect, file: events/passive.txt line: 154. SHLAB V 6 callback research
+[01:29:58][effect_impl.cpp:22746]: [2205.7.25] Log effect, file: events/sihai_projects.txt line: 77. SIHAI PROJECT DOMESTIC STABLE
+[01:29:58][effect_impl.cpp:22746]: [2205.8.1] Log effect, file: events/passive.txt line: 96. SHLAB V 6 track domestic
+[01:29:59][effect_impl.cpp:22746]: [2205.8.4] Log effect, file: events/passive.txt line: 134. SHLAB V 2 callback district
+[01:29:59][effect_impl.cpp:22746]: [2205.8.4] Log effect, file: events/sihai_projects.txt line: 117. SIHAI PROJECT DISTRICT COMPLETED
+[01:29:59][effect_impl.cpp:22746]: [2205.8.9] Log effect, file: events/passive.txt line: 144. SHLAB V 4 callback mining
+[01:30:01][effect_impl.cpp:22746]: [2205.8.21] Log effect, file: events/passive.txt line: 107. SHLAB V 7 review closed
+[01:30:01][effect_impl.cpp:22746]: [2205.8.21] Log effect, file: events/passive.txt line: 108. SHLAB V 7 after home_fit
+[01:30:01][effect_impl.cpp:22746]: [2205.8.21] Log effect, file: events/passive.txt line: 114. SHLAB V 7 after project_lock
+[01:30:02][effect_impl.cpp:22746]: [2205.9.1] Log effect, file: events/passive.txt line: 96. SHLAB V 2 track domestic
+[01:30:03][effect_impl.cpp:22746]: [2205.9.9] Log effect, file: events/passive.txt line: 154. SHLAB V 7 callback research
+[01:30:03][effect_impl.cpp:22746]: [2205.9.10] Log effect, file: events/passive.txt line: 144. SHLAB V 3 callback mining
+[01:30:05][effect_impl.cpp:22746]: [2205.9.20] Log effect, file: events/passive.txt line: 144. SHLAB V 6 callback mining
+[01:30:05][effect_impl.cpp:22746]: [2205.9.20] Log effect, file: events/passive.txt line: 144. SHLAB V 4 callback mining
+[01:30:05][effect_impl.cpp:22746]: [2205.9.22] Log effect, file: events/passive.txt line: 144. SHLAB V 5 callback mining
+[01:30:09][effect_impl.cpp:22746]: [2205.10.22] Log effect, file: events/sihai_projects.txt line: 77. SIHAI PROJECT DOMESTIC STABLE
+[01:30:13][effect_impl.cpp:22746]: [2205.11.18] Log effect, file: events/sihai_projects.txt line: 77. SIHAI PROJECT DOMESTIC STABLE
+[01:30:13][effect_impl.cpp:22746]: [2205.11.21] Log effect, file: events/passive.txt line: 107. SHLAB V 6 review closed
+[01:30:13][effect_impl.cpp:22746]: [2205.11.21] Log effect, file: events/passive.txt line: 108. SHLAB V 6 after home_fit
+[01:30:13][effect_impl.cpp:22746]: [2205.11.21] Log effect, file: events/passive.txt line: 114. SHLAB V 6 after project_lock
+[01:30:16][effect_impl.cpp:22746]: [2205.12.8] Log effect, file: events/passive.txt line: 144. SHLAB V 4 callback mining
+[01:30:17][effect_impl.cpp:22746]: [2205.12.20] Log effect, file: events/passive.txt line: 134. SHLAB V 4 callback district
+[01:30:17][effect_impl.cpp:22746]: [2205.12.21] Log effect, file: events/passive.txt line: 107. SHLAB V 2 review closed
+[01:30:17][effect_impl.cpp:22746]: [2205.12.21] Log effect, file: events/passive.txt line: 108. SHLAB V 2 after home_fit
+[01:30:17][effect_impl.cpp:22746]: [2205.12.21] Log effect, file: events/passive.txt line: 114. SHLAB V 2 after project_lock
+[01:30:18][effect_impl.cpp:22746]: [2205.12.23] Log effect, file: events/passive.txt line: 144. SHLAB V 3 callback mining
+[01:30:18][effect_impl.cpp:22746]: [2205.12.26] Log effect, file: events/passive.txt line: 154. SHLAB V 4 callback research
+[01:30:18][effect_impl.cpp:22746]: [2205.12.29] Log effect, file: events/passive.txt line: 134. SHLAB V 1 callback district
+[01:30:18][effect_impl.cpp:22746]: [2205.12.29] Log effect, file: events/sihai_projects.txt line: 117. SIHAI PROJECT DISTRICT COMPLETED
+[01:30:19][effect_impl.cpp:22746]: [2206.1.1] Log effect, file: events/passive.txt line: 96. SHLAB V 1 track domestic
+[01:30:19][effect_impl.cpp:22746]: [2206.1.3] Log effect, file: events/passive.txt line: 72. SHLAB V 2 year home
+[01:30:19][effect_impl.cpp:22746]: [2206.1.3] Log effect, file: events/passive.txt line: 77. SHLAB V 2 year home_queue
+[01:30:19][effect_impl.cpp:22746]: [2206.1.3] Log effect, file: events/passive.txt line: 81. SHLAB V 2 year home_fit
+[01:30:19][effect_impl.cpp:22746]: [2206.1.3] Log effect, file: events/passive.txt line: 76. SHLAB V 3 year hold
+[01:30:19][effect_impl.cpp:22746]: [2206.1.3] Log effect, file: events/passive.txt line: 78. SHLAB V 3 year site_queue
+[01:30:19][effect_impl.cpp:22746]: [2206.1.3] Log effect, file: events/passive.txt line: 82. SHLAB V 3 year frontier_fit
+[01:30:19][effect_impl.cpp:22746]: [2206.1.3] Log effect, file: events/passive.txt line: 72. SHLAB V 4 year home
+[01:30:19][effect_impl.cpp:22746]: [2206.1.3] Log effect, file: events/passive.txt line: 77. SHLAB V 4 year home_queue
+[01:30:19][effect_impl.cpp:22746]: [2206.1.3] Log effect, file: events/passive.txt line: 78. SHLAB V 4 year site_queue
+[01:30:19][effect_impl.cpp:22746]: [2206.1.3] Log effect, file: events/passive.txt line: 72. SHLAB V 5 year home
+[01:30:19][effect_impl.cpp:22746]: [2206.1.3] Log effect, file: events/passive.txt line: 78. SHLAB V 5 year site_queue
+[01:30:19][effect_impl.cpp:22746]: [2206.1.3] Log effect, file: events/passive.txt line: 82. SHLAB V 5 year frontier_fit
+[01:30:19][effect_impl.cpp:22746]: [2206.1.3] Log effect, file: events/passive.txt line: 73. SHLAB V 6 year scout
+[01:30:19][effect_impl.cpp:22746]: [2206.1.3] Log effect, file: events/passive.txt line: 78. SHLAB V 6 year site_queue
+[01:30:19][effect_impl.cpp:22746]: [2206.1.3] Log effect, file: events/passive.txt line: 81. SHLAB V 6 year home_fit
+[01:30:19][effect_impl.cpp:22746]: [2206.1.3] Log effect, file: events/passive.txt line: 72. SHLAB V 7 year home
+[01:30:19][effect_impl.cpp:22746]: [2206.1.3] Log effect, file: events/passive.txt line: 77. SHLAB V 7 year home_queue
+[01:30:19][effect_impl.cpp:22746]: [2206.1.3] Log effect, file: events/passive.txt line: 78. SHLAB V 7 year site_queue
+[01:30:19][effect_impl.cpp:22746]: [2206.1.3] Log effect, file: events/passive.txt line: 81. SHLAB V 7 year home_fit
+[01:30:19][effect_impl.cpp:22746]: [2206.1.3] Log effect, file: events/passive.txt line: 76. SHLAB V 8 year hold
+[01:30:19][effect_impl.cpp:22746]: [2206.1.3] Log effect, file: events/passive.txt line: 77. SHLAB V 8 year home_queue
+[01:30:19][effect_impl.cpp:22746]: [2206.1.3] Log effect, file: events/passive.txt line: 78. SHLAB V 8 year site_queue
+[01:30:19][effect_impl.cpp:22746]: [2206.1.3] Log effect, file: events/passive.txt line: 81. SHLAB V 8 year home_fit
+[01:30:19][effect_impl.cpp:22746]: [2206.1.3] Log effect, file: events/passive.txt line: 72. SHLAB V 9 year home
+[01:30:19][effect_impl.cpp:22746]: [2206.1.3] Log effect, file: events/passive.txt line: 77. SHLAB V 9 year home_queue
+[01:30:19][effect_impl.cpp:22746]: [2206.1.3] Log effect, file: events/passive.txt line: 78. SHLAB V 9 year site_queue
+[01:30:19][effect_impl.cpp:22746]: [2206.1.3] Log effect, file: events/passive.txt line: 80. SHLAB V 9 year local_window
+[01:30:19][effect_impl.cpp:22746]: [2206.1.3] Log effect, file: events/passive.txt line: 82. SHLAB V 9 year frontier_fit
+[01:30:19][effect_impl.cpp:22746]: [2206.1.3] Log effect, file: events/passive.txt line: 76. SHLAB V 1 year hold
+[01:30:19][effect_impl.cpp:22746]: [2206.1.3] Log effect, file: events/passive.txt line: 77. SHLAB V 1 year home_queue
+[01:30:19][effect_impl.cpp:22746]: [2206.1.4] Log effect, file: events/passive.txt line: 144. SHLAB V 7 callback mining
+[01:30:20][effect_impl.cpp:22746]: [2206.1.8] Log effect, file: events/passive.txt line: 144. SHLAB V 6 callback mining
+[01:30:20][effect_impl.cpp:22746]: [2206.1.10] Log effect, file: events/passive.txt line: 154. SHLAB V 4 callback research
+[01:30:27][effect_impl.cpp:22746]: [2206.3.3] Log effect, file: events/passive.txt line: 144. SHLAB V 5 callback mining
+[01:30:29][effect_impl.cpp:22746]: [2206.3.15] Log effect, file: events/passive.txt line: 144. SHLAB V 3 callback mining
+[01:30:31][effect_impl.cpp:22746]: [2206.3.29] Log effect, file: events/passive.txt line: 154. SHLAB V 9 callback research
+[01:30:38][effect_impl.cpp:22746]: [2206.4.1] Log effect, file:  line: 1. SHLIVE V player_out

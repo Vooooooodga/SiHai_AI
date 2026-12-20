@@ -1,0 +1,199 @@
+[02:42:17][eventmanager.cpp:303]: >=== NAMESPACE > 'shlab' is set to #2400000
+[02:42:17][eventmanager.cpp:303]: >=== NAMESPACE > 'sihaiwater' is set to #10400000
+Workshop missing-file messages (IDs omitted) = 26
+Other nonempty lines = 195
+[02:44:19][trigger_impl.cpp:1225]: Script Error: Invalid context switch [controller] from 拉库尔 [planet], file: events/origin_events_grand_archive.txt line: 1811, Scope: 
+type=planet
+id=48
+opener_id=4294967295
+random={ 0 2608991957 }
+random_allowed=yes
+from=
+{
+	type=country
+	id=39
+	opener_id=4294967295
+	random={ 0 1308188822 }
+	random_allowed=yes
+	variables=
+	{
+		local_devastation=0.3172
+	}
+}
+[02:44:19][trigger_impl.cpp:1225]: Script Error: Invalid context switch [controller] from 联合 [planet], file: events/origin_events_grand_archive.txt line: 1811, Scope: 
+type=planet
+id=372
+opener_id=4294967295
+random={ 0 6710223 }
+random_allowed=yes
+from=
+{
+	type=country
+	id=41
+	opener_id=4294967295
+	random={ 0 3951469884 }
+	random_allowed=yes
+	variables=
+	{
+		local_devastation=0.3172
+	}
+}
+[02:44:23][trigger_impl.cpp:1225]: Script Error: Invalid context switch [controller] from 黑尔之家 [planet], file: events/origin_events_grand_archive.txt line: 1811, Scope: 
+type=planet
+id=76
+opener_id=4294967295
+random={ 0 3452710545 }
+random_allowed=yes
+from=
+{
+	type=country
+	id=40
+	opener_id=4294967295
+	random={ 0 538771283 }
+	random_allowed=yes
+	variables=
+	{
+		local_devastation=0.28879
+	}
+}
+[02:45:48][trigger_impl.cpp:1225]: Script Error: Invalid context switch [controller] from 勒斯托拉 [planet], file: events/origin_events_grand_archive.txt line: 1811, Scope: 
+type=planet
+id=119
+opener_id=4294967295
+random={ 0 1543865332 }
+random_allowed=yes
+from=
+{
+	type=country
+	id=41
+	opener_id=4294967295
+	random={ 0 3883334277 }
+	random_allowed=yes
+	variables=
+	{
+		local_devastation=0.30713
+	}
+}
+[02:45:53][trigger_impl.cpp:1225]: Script Error: Invalid context switch [controller] from 松德里萨 [planet], file: events/origin_events_grand_archive.txt line: 1811, Scope: 
+type=planet
+id=28
+opener_id=4294967295
+random={ 0 3837071848 }
+random_allowed=yes
+from=
+{
+	type=country
+	id=40
+	opener_id=4294967295
+	random={ 0 3713252779 }
+	random_allowed=yes
+	variables=
+	{
+		local_devastation=0.3172
+	}
+}
+[02:47:12][trigger_impl.cpp:1225]: Script Error: Invalid context switch [owner] from 松德里萨 [planet], file: events/clone_army_events.txt line: 226, Scope: 
+type=planet
+id=28
+opener_id=4294967295
+random={ 0 1437086570 }
+random_allowed=yes
+from=
+{
+	type=colony
+	id=1
+	opener_id=4294967295
+	random={ 0 427192202 }
+	random_allowed=yes
+	from=
+	{
+		type=species
+		id=486539266
+		opener_id=4294967295
+		random={ 0 1532989849 }
+		random_allowed=yes
+	}
+}
+[02:47:12][effect_impl.cpp:245]: Script Error: Invalid context switch [owner] from 松德里萨 [planet], file: events/clone_army_events.txt line: 242, Scope: 
+type=planet
+id=28
+opener_id=4294967295
+random={ 0 1437086570 }
+random_allowed=yes
+from=
+{
+	type=colony
+	id=1
+	opener_id=4294967295
+	random={ 0 427192202 }
+	random_allowed=yes
+	from=
+	{
+		type=species
+		id=486539266
+		opener_id=4294967295
+		random={ 0 1532989849 }
+		random_allowed=yes
+		saved_event_target=
+		{
+			type=planet
+			id=28
+			opener_id=4294967295
+			name="clone_digsite_planet"
+		}
+	}
+}
+[02:47:12][effect_impl.cpp:245]: Script Error: Invalid context switch [owner] from 松德里萨 [planet], file: events/clone_army_events.txt line: 244, Scope: 
+type=planet
+id=28
+opener_id=4294967295
+random={ 0 1437086570 }
+random_allowed=yes
+from=
+{
+	type=colony
+	id=1
+	opener_id=4294967295
+	random={ 0 427192202 }
+	random_allowed=yes
+	from=
+	{
+		type=species
+		id=486539266
+		opener_id=4294967295
+		random={ 0 1532989849 }
+		random_allowed=yes
+		saved_event_target=
+		{
+			type=planet
+			id=28
+			opener_id=4294967295
+			name="clone_digsite_planet"
+		}
+	}
+}
+[02:47:19][trigger_impl.cpp:1225]: Script Error: Invalid context switch [controller] from 地球 [planet], file: events/origin_events_grand_archive.txt line: 1811, Scope: 
+type=planet
+id=3
+opener_id=4294967295
+random={ 0 3106439564 }
+random_allowed=yes
+from=
+{
+	type=country
+	id=41
+	opener_id=4294967295
+	random={ 0 3926547427 }
+	random_allowed=yes
+	variables=
+	{
+		local_devastation=0.3172
+	}
+}
+[02:47:20][trigger_impl.cpp:1225]: Script Error: Invalid context switch [from] from 地球联合国 [country], file: events/on_action_events_2.txt line: 2925, Scope: 
+type=country
+id=0
+opener_id=4294967295
+random={ 0 76570935 }
+random_allowed=yes
+[02:47:36][gamestate.cpp:10192]: Trying to remove undefined event target: mindwarden_enclave_system

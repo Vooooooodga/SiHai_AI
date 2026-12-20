@@ -1,0 +1,5 @@
+qa_hidden = { log = "SHLAB F original supplier" }
+qa_answer = {
+    sh_accept = { KIND = sh_tight }
+    country_event = { id = sihaiwater.15 days = 65 scopes = { from = from } }
+}

@@ -1,0 +1,37 @@
+# Domestic quote for 100 minerals including fees. Never infer that an order was filled.
+sh_spot_terms = {
+    sh_speaker = yes
+    is_difficulty > 2
+    is_at_war = no
+    sh_special_danger = no
+    NOR = {
+        has_country_flag = sh_loss
+        has_country_flag = sh_report
+        has_country_flag = sh_asking
+        has_country_flag = sh_watch
+        has_country_flag = sh_reset
+        has_country_flag = sh_defend
+        has_country_flag = sh_edge_gap
+    }
+    has_resource = { type = minerals amount > 250 }
+    has_monthly_income = { resource = minerals value > -35 }
+    has_resource = { type = trade amount > 260 }
+    can_buy_on_market = minerals
+    market_resource_price = { resource = minerals amount = 100 trade_type = market_buy value > 0 }
+    market_resource_price = { resource = minerals amount = 100 trade_type = market_buy value < 160 }
+    OR = {
+        is_difficulty < 5
+        AND = {
+            has_monthly_income = { resource = trade value > 0 }
+            OR = { sh_committed_build = no has_resource = { type = trade amount > 450 } }
+        }
+    }
+}
+sh_spot_open = { has_country_flag = sh_quote_case has_country_flag = sh_quote_wait sh_need = yes sh_spot_terms = yes }
+sh_spot_first = {
+    NOT = { has_country_flag = sh_quote_lock }
+    sh_spot_terms = yes
+    sh_need = yes
+    # Give a recent referral a chance first.
+    NOT = { has_country_flag = sh_hint }
+}

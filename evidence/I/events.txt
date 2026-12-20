@@ -1,0 +1,31 @@
+[00:18:47][game_application.cpp:264]: Game Version: Corona Borealis v4.6.2
+[00:19:42][gamestate.cpp:7017]: Generating Galaxy! Random seed for the launch option: random=2090600346
+[00:19:42][galaxy_generator.cpp:4569]: Generating World! Specified Seed: 814509118
+[00:19:51][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/delayed.txt line: 15. SHLAB trial I level6
+[00:19:51][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/delayed.txt line: 16. SHLAB DLC Distant Stars
+[00:19:51][effect_impl.cpp:22746]: [2200.1.5] Log effect, file: events/delayed.txt line: 17. SHLAB DLC Apocalypse
+[00:19:58][effect_impl.cpp:22746]: [2200.3.11] Log effect, common/scripted_effects/sihai.txt:86 @ scripted effect sh_accept at file: events/delayed.txt line: 88. SIHAI RESERVE
+[00:19:58][effect_impl.cpp:22746]: [2200.3.11] Log effect, common/scripted_effects/sihai.txt:93 @ scripted effect sh_accept at file: events/delayed.txt line: 88. SIHAI SPARE
+[00:19:58][effect_impl.cpp:22746]: [2200.3.11] Log effect, file: events/delayed.txt line: 100. SHLAB C no prior miss
+[00:19:58][effect_impl.cpp:22746]: [2200.3.11] Log effect, file: events/delayed.txt line: 101. SHLAB C suppress update
+[00:19:58][effect_impl.cpp:22746]: [2200.3.11] Log effect, file: events/delayed.txt line: 92. SHLAB A reserved
+[00:19:58][effect_impl.cpp:22746]: [2200.3.11] Log effect, file: events/delayed.txt line: 97. SHLAB A scheduled duplicate
+[00:20:05][effect_impl.cpp:22746]: [2200.5.16] Log effect, common/scripted_effects/sihai_source.txt:18 @ scripted effect sh_echo at file: events/sihai.txt line: 280. SIHAI FOLLOW UP
+[00:20:05][effect_impl.cpp:22746]: [2200.5.19] Log effect, file: events/delayed.txt line: 127. SHLAB C still pending
+[00:20:05][effect_impl.cpp:22746]: [2200.5.19] Log effect, common/scripted_effects/qa.txt:11 @ scripted effect shlab_status at file: events/delayed.txt line: 114. SHLAB 不明帝国 minerals 680 income -117.93652 trade 380 fleet 273.46875
+[00:20:05][effect_impl.cpp:22746]: [2200.5.19] Log effect, common/scripted_effects/qa.txt:15 @ scripted effect shlab_status at file: events/delayed.txt line: 114. SHLAB can_change no
+[00:20:05][effect_impl.cpp:22746]: [2200.5.19] Log effect, common/scripted_effects/qa.txt:16 @ scripted effect shlab_status at file: events/delayed.txt line: 114. SHLAB can_set yes
+[00:20:05][effect_impl.cpp:22746]: [2200.5.19] Log effect, common/scripted_effects/qa.txt:17 @ scripted effect shlab_status at file: events/delayed.txt line: 114. SHLAB deficit
+[00:20:05][effect_impl.cpp:22746]: [2200.5.19] Log effect, common/scripted_effects/qa.txt:18 @ scripted effect shlab_status at file: events/delayed.txt line: 114. SHLAB viable
+[00:20:05][effect_impl.cpp:22746]: [2200.5.19] Log effect, common/scripted_effects/qa.txt:20 @ scripted effect shlab_status at file: events/delayed.txt line: 114. SHLAB active
+[00:20:05][effect_impl.cpp:22746]: [2200.5.19] Log effect, file: events/delayed.txt line: 121. SHLAB A delayed receipt restored
+[00:20:08][effect_impl.cpp:22746]: [2200.6.11] Log effect, file: events/sihai.txt line: 122. SIHAI NO UPDATE
+[00:20:08][effect_impl.cpp:22746]: [2200.6.11] Log effect, file: events/sihai.txt line: 130. SIHAI UNRESOLVED 不明帝国
+[00:20:08][effect_impl.cpp:22746]: [2200.6.16] Log effect, file: events/delayed.txt line: 142. SHLAB C late lower reliance fallback
+[00:20:08][effect_impl.cpp:22746]: [2200.6.16] Log effect, file: events/delayed.txt line: 150. SHLAB A prompt but unhelpful
+[00:20:11][effect_impl.cpp:22746]: [2200.7.13] Log effect, file: events/nanites.txt line: 32. SHLAB NANO anonymous first
+[00:20:11][effect_impl.cpp:22746]: [2200.7.14] Log effect, file: events/nanites.txt line: 47. SHLAB NANO contact alone quiet
+[00:20:11][effect_impl.cpp:22746]: [2200.7.14] Log effect, file: events/sihai_attack.txt line: 27. SIHAI DIRECT CRISIS
+[00:20:11][effect_impl.cpp:22746]: [2200.7.15] Log effect, file: events/nanites.txt line: 60. SHLAB NANO pre-loss alert
+[00:20:11][effect_impl.cpp:22746]: [2200.7.15] Log effect, file: events/sihai_external.txt line: 60. SIHAI CRISIS LOSS
+[00:20:12][effect_impl.cpp:22746]: [2200.7.16] Log effect, file: events/nanites.txt line: 73. SHLAB NANO loss classified

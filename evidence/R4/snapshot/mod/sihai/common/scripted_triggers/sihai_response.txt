@@ -1,0 +1,102 @@
+# Detection callback: ROOT is the observer, FROM one detected fleet.
+# Confirm visibility, proximity and permissions before inspecting identity.
+sh_intrusion = {
+    sh_active = yes
+    is_difficulty > 1
+    NOR = { has_country_flag = sh_scan_lock has_country_flag = sh_reset }
+    exists = from
+    from = { sh_local_contact = yes exists = owner }
+    has_communications = from.owner
+    from.owner = {
+        NOT = { is_same_value = root }
+        is_hostile = root
+        OR = { is_crisis_faction = yes sh_raider = yes }
+    }
+}
+# Fleet ROOT observer, THIS one visible ship group. Only military assets in
+# the observer's own space count for industrial commitments.
+sh_inside = {
+    is_in_sensor_range_of_country = root
+    is_cloaked = no
+    is_ship_class = shipclass_military
+    is_within_borders_of = root
+}
+# Country ROOT observer, FROM the same recognized belligerent.
+sh_present = {
+    exists = from
+    has_communications = from
+    from = {
+        is_hostile = root
+        is_crisis_faction = yes
+        any_controlled_fleet = { sh_inside = yes is_owned_by = prev }
+    }
+}
+# Military inputs must be affordable and scarce on both dates. Avoid
+# open-ended spending or shifting a biological fleet onto an alloy budget.
+sh_industry_room = {
+    sh_active = yes
+    is_difficulty > 2
+    is_subject = no
+    is_gestalt = no
+    is_nomadic = no
+    country_uses_bio_ships = no
+    is_homicidal = no
+    NOR = {
+        has_country_flag = sh_reset
+        has_country_flag = sh_commit_econ
+        has_policy_flag = economic_policy_military
+        has_country_flag = sh_observing
+        has_country_flag = sh_watch
+        has_country_flag = sh_asking
+        has_country_flag = sh_loss
+        is_active_resolution = "resolution_rulesofwar_demobilization_initiative"
+    }
+    used_naval_capacity_percent < 0.85
+    has_resource = { type = alloys amount < 600 }
+    has_resource = { type = energy amount > 300 }
+    has_resource = { type = minerals amount > 400 }
+    has_resource = { type = consumer_goods amount > 500 }
+    resource_income_compare = { resource = energy value > 0 }
+    resource_income_compare = { resource = minerals value > 0 }
+    resource_income_compare = { resource = consumer_goods value > 5 }
+    # In 4.6.2 this native ratio uses NET / expense. Zero expenses produce a sentinel.
+    resource_expenses_compare = { resource = consumer_goods value > 0 }
+    resource_income_to_expenditure_balance_ratio = { resource = consumer_goods value > 0.6 }
+    OR = {
+        AND = { is_pacifist = no is_democratic_authority = no }
+        AND = {
+            has_resource = { type = consumer_goods amount > 900 }
+            resource_income_to_expenditure_balance_ratio = { resource = consumer_goods value > 1 }
+        }
+    }
+    OR = {
+        is_difficulty < 5
+        AND = {
+            sh_committed_build = no
+            resource_income_compare = { resource = alloys value < 30 }
+        }
+    }
+    can_change_policy = economic_policy
+    can_set_policy = { policy = economic_policy option = economic_policy_military }
+}
+sh_war_test = {
+    sh_industry_room = yes
+    has_country_flag = sh_hit_crisis
+    exists = from
+    has_country_flag = sh_assess@from
+    sh_present = yes
+}
+# End a four-seas mobilisation only after the normal policy cooldown.
+# Require quiet and replenishment. A civilian shortfall is handled separately.
+sh_return_ready = {
+    has_country_flag = sh_conversion
+    has_resource = { type = alloys amount > 500 }
+    has_monthly_income = { resource = alloys value > 0 }
+    NOR = {
+        has_country_flag = sh_many_fronts
+        has_country_flag = sh_hit_unknown
+        has_country_flag = sh_notice
+        has_country_flag = sh_border_risk
+        has_country_flag = sh_screen
+    }
+}

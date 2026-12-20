@@ -1,0 +1,5 @@
+[04:07:16][eventmanager.cpp:303]: >=== NAMESPACE > 'shlab' is set to #2500000
+[04:07:16][eventmanager.cpp:303]: >=== NAMESPACE > 'sihaiwater' is set to #10400000
+Workshop missing-file messages (IDs omitted) = 26
+Other nonempty lines = 1
+[04:07:12][lexer.cpp:476]: Location: common/scripted_effects/qa.txt(7): Backslash followed by neither quote nor backslash, if you meant to write a single backslash, write two backslashes.

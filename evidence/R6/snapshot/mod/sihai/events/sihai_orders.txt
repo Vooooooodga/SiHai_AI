@@ -1,0 +1,72 @@
+namespace = sihaiwater
+carrier_event = {
+    id = sihaiwater.60
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = { exists = owner owner = { sh_active = yes is_nomadic = no is_difficulty > 0 } }
+    immediate = {
+        if = {
+            limit = { OR = { has_carrier_flag = sh_site_busy has_carrier_flag = sh_site_unclear has_carrier_flag = sh_booking@owner } }
+            sh_conflict = yes
+        }
+        else = {
+            set_timed_carrier_flag = { flag = sh_site_busy days = 900 }
+            if = {
+                limit = { owner = { sh_order_candidate = yes } }
+                sh_note_district = yes
+            }
+        }
+    }
+}
+carrier_event = {
+    id = sihaiwater.61
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = { exists = owner owner = { sh_active = yes is_nomadic = no is_difficulty > 0 } }
+    immediate = {
+        if = {
+            limit = { OR = { has_carrier_flag = sh_site_busy has_carrier_flag = sh_site_unclear has_carrier_flag = sh_booking@owner } }
+            sh_conflict = yes
+        }
+        else = {
+            set_timed_carrier_flag = { flag = sh_site_busy days = 900 }
+            if = {
+                limit = { owner = { sh_order_candidate = yes } }
+                sh_note_building = yes
+            }
+        }
+    }
+}
+carrier_event = {
+    id = sihaiwater.62
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = {
+        exists = owner
+        owner = { sh_active = yes }
+        OR = { has_carrier_flag = sh_site_busy has_carrier_flag = sh_booking@owner }
+    }
+    immediate = { sh_abandon_site = { WHO = owner } }
+}
+carrier_event = {
+    id = sihaiwater.63
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = {
+        exists = fromfrom
+        fromfrom = { sh_active = yes }
+        OR = { has_carrier_flag = sh_site_busy has_carrier_flag = sh_booking@fromfrom }
+    }
+    immediate = { sh_abandon_site = { WHO = fromfrom } }
+}
+carrier_event = {
+    id = sihaiwater.64
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = {
+        exists = owner
+        owner = { sh_active = yes }
+        OR = { has_carrier_flag = sh_site_busy has_carrier_flag = sh_booking@owner }
+    }
+    immediate = { sh_abandon_site = { WHO = owner } }
+}

@@ -1,0 +1,22 @@
+# A repeat is an observable check-in. It is not a second independent source.
+# Caller .15 validates both parties, this exact report, current need and opportunity.
+sh_echo = {
+    if = {
+        limit = { from = { has_country_flag = sh_due has_country_flag = sh_source@root has_country_flag = sh_report has_country_flag = sh_spare } }
+        set_timed_country_flag = { flag = sh_pace days = 90 }
+        from = {
+            remove_country_flag = sh_due
+            remove_country_flag = sh_caution
+            set_timed_country_flag = { flag = sh_pace days = 90 }
+            if = {
+                limit = { is_difficulty > 1 }
+                remove_country_flag = sh_missed@root
+                remove_country_flag = sh_corrected@root
+                remove_country_flag = sh_followed@root
+                set_timed_country_flag = { flag = sh_followed@root days = 720 }
+            }
+            log = "SIHAI FOLLOW UP"
+            sh_consider = yes
+        }
+    }
+}

@@ -1,0 +1,6 @@
+{
+  "scope": "Boolean inputs and per-guard checks only",
+  "cases": 7168,
+  "held": 864,
+  "checks": 28672
+}

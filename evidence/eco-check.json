@@ -1,0 +1,458 @@
+{
+  "offline": true,
+  "checks": 35,
+  "checkNames": [
+    "human, non-default, multiplayer excluded",
+    "absolute affordability",
+    "capability not intent",
+    "front commitment limits projection",
+    "route blocked limits projection",
+    "credible local ally",
+    "unreachable, hidden or inapplicable ally carries no credit",
+    "economic reliance",
+    "tech is separate",
+    "dated trend",
+    "no trend from one report",
+    "expired treated as unknown",
+    "strong fulfiller more trusted than weak defector",
+    "silence, failure, detection and rejection never imply blame",
+    "attribution needs confirmation",
+    "fallout and recovery",
+    "forgiveness by decay",
+    "same receipt not double counted",
+    "scope and monotonic time",
+    "country action limit",
+    "small visible update",
+    "no credit for a foreign or invented receipt",
+    "risk cannot outweigh all safeguards",
+    "nonempty covert alternative",
+    "covert opportunity and hard limits",
+    "fixed draw, hidden world invariance",
+    "voluntary contributions only when relevant",
+    "misdirection and conditional exit are reachable",
+    "advanced deliberation can still err",
+    "path dependence",
+    "unusable confidence cannot affect choices or accusations",
+    "unconfirmed outcomes earn no credit or blame",
+    "quarantined duplicate cannot bias by order or immediate replay",
+    "capacity fail-closed and resumption after expiry",
+    "age cutoff and hidden conflicts ignored"
+  ],
+  "comparisons": 3500,
+  "seed": 51017,
+  "outcomes": {
+    "mutual": {
+      "hold": 13,
+      "bargain": 293,
+      "repair": 88,
+      "fortify": 113,
+      "study": 52,
+      "survey": 31,
+      "pledge": 96,
+      "feint": 3,
+      "verify": 11
+    },
+    "distribution": {
+      "hold": 9,
+      "feint": 165,
+      "bargain": 203,
+      "repair": 91,
+      "fortify": 139,
+      "survey": 21,
+      "study": 56,
+      "pledge": 14,
+      "verify": 2
+    },
+    "dilemma": {
+      "hold": 11,
+      "fortify": 468,
+      "repair": 82,
+      "survey": 19,
+      "study": 52,
+      "bargain": 46,
+      "feint": 8,
+      "verify": 7,
+      "pledge": 7
+    },
+    "commons": {
+      "repair": 24,
+      "fortify": 532,
+      "contribute": 124,
+      "pledge": 6,
+      "bargain": 10,
+      "feint": 1,
+      "hold": 1,
+      "survey": 1,
+      "study": 1
+    },
+    "zero": {
+      "hold": 5,
+      "feint": 238,
+      "fortify": 358,
+      "repair": 42,
+      "study": 28,
+      "survey": 11,
+      "bargain": 17,
+      "pledge": 1
+    }
+  },
+  "emergency": [
+    {
+      "action": "hold",
+      "score": 0.08,
+      "p": 0.0022844214009477308
+    },
+    {
+      "action": "repair",
+      "score": 1.4846936,
+      "p": 0.6246901408540178
+    },
+    {
+      "action": "survey",
+      "score": 0.517345,
+      "p": 0.003316858982519764
+    },
+    {
+      "action": "study",
+      "score": -0.007799999999999918,
+      "p": 0.0022571961929377525
+    },
+    {
+      "action": "fortify",
+      "score": -0.06608899999999995,
+      "p": 0.002246086463081307
+    },
+    {
+      "action": "bargain",
+      "score": 1.1665776,
+      "p": 0.0795215711816323
+    },
+    {
+      "action": "verify",
+      "score": 0.027175640985600047,
+      "p": 0.002266211792050017
+    },
+    {
+      "action": "feint",
+      "score": 1.2014799999999999,
+      "p": 0.09940113391366134
+    },
+    {
+      "action": "renege",
+      "score": 1.296994,
+      "p": 0.18401637921915212
+    }
+  ],
+  "mistake": "hold",
+  "repeats": [
+    {
+      "behavior": "kept",
+      "steps": [
+        {
+          "day": 0,
+          "action": "survey",
+          "trust": 0.464,
+          "threat": 0.43600000000000005,
+          "stage": "sh_early"
+        },
+        {
+          "day": 120,
+          "action": "survey",
+          "trust": 0.6295934710103426,
+          "threat": 0.295827173803187,
+          "stage": "sh_early"
+        },
+        {
+          "day": 240,
+          "action": "hold",
+          "trust": 0.7256511187129936,
+          "threat": 0.2508422666239793,
+          "stage": "sh_middle"
+        },
+        {
+          "day": 360,
+          "action": "survey",
+          "trust": 0.7915687644647652,
+          "threat": 0.22540896427637636,
+          "stage": "sh_middle"
+        },
+        {
+          "day": 480,
+          "action": "fortify",
+          "trust": 0.8425496915611698,
+          "threat": 0.20570349055497195,
+          "stage": "sh_middle"
+        },
+        {
+          "day": 600,
+          "action": "pledge",
+          "trust": 0.8843452326139879,
+          "threat": 0.18925955978248032,
+          "stage": "sh_middle"
+        },
+        {
+          "day": 720,
+          "action": "pledge",
+          "trust": 0.8243384213793163,
+          "threat": 0.22448324229701289,
+          "stage": "sh_middle"
+        },
+        {
+          "day": 840,
+          "action": "pledge",
+          "trust": 0.772897943518194,
+          "threat": 0.25467853218652303,
+          "stage": "sh_middle"
+        },
+        {
+          "day": 960,
+          "action": "pledge",
+          "trust": 0.7288009033966601,
+          "threat": 0.2805632627548097,
+          "stage": "sh_middle"
+        },
+        {
+          "day": 1080,
+          "action": "pledge",
+          "trust": 0.6909989810908447,
+          "threat": 0.3027527922822465,
+          "stage": "sh_late"
+        },
+        {
+          "day": 1200,
+          "action": "repair",
+          "trust": 0.6585935106539051,
+          "threat": 0.32177463295198233,
+          "stage": "sh_late"
+        },
+        {
+          "day": 1320,
+          "action": "pledge",
+          "trust": 0.6308141161103153,
+          "threat": 0.33808099140890313,
+          "stage": "sh_late"
+        },
+        {
+          "day": 1440,
+          "action": "bargain",
+          "trust": 0.6070003972905217,
+          "threat": 0.35205951907834393,
+          "stage": "sh_late"
+        },
+        {
+          "day": 1560,
+          "action": "fortify",
+          "trust": 0.5865862301228987,
+          "threat": 0.36404252781211716,
+          "stage": "sh_late"
+        }
+      ]
+    },
+    {
+      "behavior": "broke",
+      "steps": [
+        {
+          "day": 0,
+          "action": "survey",
+          "trust": 0.464,
+          "threat": 0.43600000000000005,
+          "stage": "sh_early"
+        },
+        {
+          "day": 120,
+          "action": "study",
+          "trust": 0.25871042708734127,
+          "threat": 0.6614279338207003,
+          "stage": "sh_early"
+        },
+        {
+          "day": 240,
+          "action": "repair",
+          "trust": 0.13649198033696353,
+          "threat": 0.78883825483986,
+          "stage": "sh_middle"
+        },
+        {
+          "day": 360,
+          "action": "repair",
+          "trust": 0.05256612854192533,
+          "threat": 0.8537341927258023,
+          "stage": "sh_middle"
+        },
+        {
+          "day": 480,
+          "action": "fortify",
+          "trust": 0,
+          "threat": 0.8874980810676356,
+          "stage": "sh_middle"
+        },
+        {
+          "day": 600,
+          "action": "fortify",
+          "trust": 0,
+          "threat": 0.8922062269799008,
+          "stage": "sh_middle"
+        },
+        {
+          "day": 720,
+          "action": "fortify",
+          "trust": 0.062101577245441186,
+          "threat": 0.8270800430186233,
+          "stage": "sh_middle"
+        },
+        {
+          "day": 840,
+          "action": "fortify",
+          "trust": 0.11947499537551395,
+          "threat": 0.7712510136916356,
+          "stage": "sh_middle"
+        },
+        {
+          "day": 960,
+          "action": "fortify",
+          "trust": 0.16865801284323223,
+          "threat": 0.7233919142325477,
+          "stage": "sh_middle"
+        },
+        {
+          "day": 1080,
+          "action": "fortify",
+          "trust": 0.21081985862599134,
+          "threat": 0.6823649891964779,
+          "stage": "sh_late"
+        },
+        {
+          "day": 1200,
+          "action": "fortify",
+          "trust": 0.24696284722924078,
+          "threat": 0.647194904574343,
+          "stage": "sh_late"
+        },
+        {
+          "day": 1320,
+          "action": "fortify",
+          "trust": 0.2779462067317035,
+          "threat": 0.6170455611555844,
+          "stage": "sh_late"
+        },
+        {
+          "day": 1440,
+          "action": "fortify",
+          "trust": 0.3045065052337633,
+          "threat": 0.5912002179228827,
+          "stage": "sh_late"
+        },
+        {
+          "day": 1560,
+          "action": "fortify",
+          "trust": 0.32727516130743556,
+          "threat": 0.5690444529518769,
+          "stage": "sh_late"
+        }
+      ]
+    },
+    {
+      "behavior": "attributed",
+      "steps": [
+        {
+          "day": 0,
+          "action": "survey",
+          "trust": 0.464,
+          "threat": 0.43600000000000005,
+          "stage": "sh_early"
+        },
+        {
+          "day": 120,
+          "action": "study",
+          "trust": 0.20448295550907344,
+          "threat": 0.7114826540034297,
+          "stage": "sh_early"
+        },
+        {
+          "day": 240,
+          "action": "repair",
+          "trust": 0.05070568879634854,
+          "threat": 0.8534698219219232,
+          "stage": "sh_middle"
+        },
+        {
+          "day": 360,
+          "action": "repair",
+          "trust": 0,
+          "threat": 0.9033574351473777,
+          "stage": "sh_middle"
+        },
+        {
+          "day": 480,
+          "action": "fortify",
+          "trust": 0,
+          "threat": 0.9122009411863617,
+          "stage": "sh_middle"
+        },
+        {
+          "day": 600,
+          "action": "fortify",
+          "trust": 0,
+          "threat": 0.9147328962146375,
+          "stage": "sh_middle"
+        },
+        {
+          "day": 720,
+          "action": "fortify",
+          "trust": 0.05511003961302105,
+          "threat": 0.8463908946738227,
+          "stage": "sh_middle"
+        },
+        {
+          "day": 840,
+          "action": "fortify",
+          "trust": 0.11348154180923098,
+          "threat": 0.7878051250768237,
+          "stage": "sh_middle"
+        },
+        {
+          "day": 960,
+          "action": "fortify",
+          "trust": 0.16352016083702686,
+          "threat": 0.7375828266089797,
+          "stage": "sh_middle"
+        },
+        {
+          "day": 1080,
+          "action": "fortify",
+          "trust": 0.20641546590888218,
+          "threat": 0.6945300634423696,
+          "stage": "sh_late"
+        },
+        {
+          "day": 1200,
+          "action": "study",
+          "trust": 0.24318720807437708,
+          "threat": 0.6576233412725945,
+          "stage": "sh_late"
+        },
+        {
+          "day": 1320,
+          "action": "fortify",
+          "trust": 0.2747095627847721,
+          "threat": 0.6259852757657247,
+          "stage": "sh_late"
+        },
+        {
+          "day": 1440,
+          "action": "fortify",
+          "trust": 0.3017319116856186,
+          "threat": 0.5988637344808492,
+          "stage": "sh_late"
+        },
+        {
+          "day": 1560,
+          "action": "fortify",
+          "trust": 0.32489665768342546,
+          "threat": 0.5756139564086885,
+          "stage": "sh_late"
+        }
+      ]
+    }
+  ]
+}

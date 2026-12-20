@@ -1,0 +1,187 @@
+'use strict';
+// Evaluate only the bundled local report scripts with a minimal DOM. No graphical rendering.
+const assert=require("node:assert/strict"), fs=require("node:fs"),vm=require("node:vm"),path=require("node:path");
+const page=fs.readFileSync(path.resolve(__dirname,'../annual.html'),'utf8');
+const ids=Array.from(page.matchAll(/ id="([^"]+)"/g),m=>m[1]);
+assert.equal(new Set(ids).size,ids.length);
+for(const [,target] of page.matchAll(/href="#([^"]+)"/g))assert(ids.includes(target));
+assert.equal(page.match(/id="outsider-kind">([\s\S]+?)<\/select>/)[1].match(/<option>/g).length,101);
+const fields=Object.fromEntries(ids.map(k=>[k,{selectedIndex:0,value:'2',addEventListener(e,fn){this[e]=fn}}]));
+const context=vm.createContext({document:{getElementById(id){assert(fields[id],id);return fields[id]}}});
+for(const [,script] of page.matchAll(/<script>([\s\S]*?)<\/script>/g))vm.runInContext(script,context,{timeout:2000});
+for(let i=0;i<11;i++){
+ const el=fields['inc-day'];el.selectedIndex=i;el.onchange();
+ const rows=fields['inc-rows'].innerHTML;
+ assert.equal(rows.match(/<tr>/g).length,6);
+ assert.equal(rows.includes('反复遭劫'),i===5||i===6);
+ assert.equal(rows.includes('双边暂缓'),i>=1&&i<=9);
+ assert(!rows.includes('undefined'));
+}
+assert.equal(fields['net-rows'].innerHTML.match(/<tr>/g).length,6);
+for(let i=0;i<8;i++){
+ fields['fork-time'].selectedIndex=i;fields['fork-time'].onchange();
+ const rows=fields['fork-rows'].innerHTML;assert.equal(rows.match(/<tr>/g).length,2);
+ assert.equal(rows.includes('冷却中'),i>0);assert.equal(rows.includes('自给压力'),i>=5);
+ assert(!/NaN|undefined/.test(rows));
+}
+for(let i=0;i<101;i++){
+  fields['outsider-kind'].selectedIndex=i;
+  const read=()=>['fire','loss','summary','memory'].map(k=>fields['outsider-'+k].textContent).join('|');
+  fields['outsider-info'].selectedIndex=0;fields['outsider-kind'].onchange();
+  assert(!/undefined|NaN/.test(read()));
+  if([0,3].includes(i))assert(read().includes('危机 · 120 天|危机 · 360 天'));
+  if([1,2].includes(i))assert(read().includes('袭扰 · 60 天|袭扰 · 180 天')&&read().includes('雇主仍然未知'));
+  fields['outsider-info'].selectedIndex=1;fields['outsider-info'].onchange();
+  assert(read().startsWith('匿名危险 · 45 天|匿名危险 · 90 天'));
+  if(i===0)fields.anonymous=read();else assert.equal(read(),fields.anonymous);
+}
+const reportShelter=require('./shelter-evidence.cjs').compare().records;
+for(let j=0;j<2;j++)for(let i=0;i<8;i++){
+ fields['haven-actor'].selectedIndex=j;fields['haven-day'].selectedIndex=i;fields['haven-day'].onchange();
+ const r=fields['haven-table'].innerHTML.split('<tr>').slice(1);
+ assert.equal(r.length,4);assert(!/undefined|NaN/.test(r.join('')+fields['haven-note'].textContent));
+ for(const [m,rec] of reportShelter.entries()){
+   const f=rec.pairs[j===0?2:1].frames[i];
+   assert(r[m].includes(f.ledger[0].toFixed(1))&&r[m].includes(f.ledger[1].toFixed(1))&&r[m].includes('L'+f.line));
+   assert(r[m].includes(f.flags.includes('open')?'放宽接收':'只接收公民'));
+   assert.equal(r[m].includes('冷却中'),!f.flags.includes('unlocked'));
+   assert.equal(r[m].includes('记住持续压力'),f.flags.includes('sh_ward_load'));
+ }
+}
+let variants=0;
+for(let g=0;g<7;g++)for(let e=0;e<7;e++)for(let s=0;s<11;s++)for(let level of ['0','2','4','6']){
+ if(g>4&&e!==6)continue;
+ fields.gov.selectedIndex=g;fields.eth.selectedIndex=e;fields.env.selectedIndex=s;fields.lvl.value=level;
+ fields.gov.onchange();
+ assert(!/undefined|NaN/.test(fields.plot.innerHTML+fields.readout.textContent));
+ assert.equal(fields.eth.disabled,g>4);variants++;
+}
+const settings=[[120,360],[60,180],[120,360],[60,180],[45,90]];
+for(const [i,[a,b]] of settings.entries()){
+ fields.encounter.selectedIndex=i;fields.encounter.change();
+ assert.equal(parseInt(fields.attacked.textContent),a);
+ assert.equal(parseInt(fields.destroyed.textContent),b);
+ assert(fields.scope.textContent.length>10);
+}
+for(let i=0;i<3;i++){
+ fields.brief.selectedIndex=i;fields.brief.change();
+ assert.equal(fields.briefRows.innerHTML.match(/<tr>/g).length,4);
+ assert(fields.briefNote.textContent.length>12);
+}
+let memoryCases=0;
+for(let i=0;i<3;i++)for(let j=0;j<4;j++)for(let k=0;k<3;k++)for(let l=0;l<3;l++){
+ fields.prior.selectedIndex=i;fields.news.selectedIndex=j;fields.depth.selectedIndex=k;fields.elapsed.selectedIndex=l;
+ fields.news.change();
+ assert(!/undefined|NaN/.test(fields.past.textContent+fields.truth.textContent+fields.others.textContent));
+ if(k===0||l===2)assert.equal(fields.balance.textContent,'持中性看法');
+ if(i===0&&j===0&&k===2&&!l)assert.equal(fields.balance.textContent,'仍有顾虑');
+ const vs=(fields.truth.textContent+fields.others.textContent).match(/[0-9]+\.[0-9]/g).map(Number);
+ assert.equal(vs.length,3);assert(Math.abs(vs.reduce((x,y)=>x+y)-100)<0.2);
+ memoryCases++;
+}
+const projectRows=[18,3,2,1,1,3,1,4,1,2];
+for(let i=0;i<10;i++){
+ fields.actor.selectedIndex=i;fields.actor.change();
+ assert.equal(fields.history.innerHTML.match(/<tr>/g).length,projectRows[i]);
+ assert(!/NaN|undefined/.test(fields.history.innerHTML));
+}
+for(let i=0;i<3;i++)for(let j=0;j<4;j++){
+ fields.observer.selectedIndex=i;fields.moment.selectedIndex=j;fields.moment.change();
+ assert(!/undefined|NaN/.test(fields.sight.textContent+fields.power.textContent));
+ assert.equal(fields.response.textContent.includes('合金造舰预算条件成立'),j===2&&i!==1);
+}
+for(let n=0;n<8;n++){
+ fields.a1step.selectedIndex=n;fields.a1step.change();
+ assert(!/undefined|NaN/.test(fields.raidView.textContent+fields.crisisLine.textContent));
+ assert.equal(fields.raidView.textContent.includes('已解除'),n>=6);
+ assert.equal(fields.crisisView.textContent.includes('已解除'),n===7);
+ if(n===6){assert(fields.raidLine.textContent.includes('2200.7.14'));assert(fields.crisisLine.textContent.includes('2200.7.16'))}
+}
+for(let i=0;i<10;i++){
+ fields.orderPick.selectedIndex=i;fields.orderPick.change();
+ assert.equal(fields.orderOutcome.textContent.includes('正向'),i===2);
+ assert(!/NaN|undefined/.test(fields.orderInfo.textContent+fields.orderCost.textContent));
+}
+for(let i=0;i<6;i++)for(let j=0;j<11;j++){
+ fields.bn.selectedIndex=i; fields.bt.selectedIndex=j;fields.bt.change();
+ assert(!/NaN|undefined/.test(fields.priceInfo.textContent+fields.priceStock.textContent+fields.priceLine.textContent));
+ if(j<3)assert.equal(fields.priceInfo.textContent.includes('符合市场条件'),j===0||(j===2&&i!==1));
+ if(j===3)assert.equal(fields.priceAct.textContent.includes('先观察市场'),[2,4,5].includes(i));
+}
+for(let i=0;i<2;i++)for(let j=0;j<4;j++){
+ fields.wave.selectedIndex=i;fields.lossDay.selectedIndex=j;fields.lossDay.change();
+ const rows=fields.trialRows.innerHTML;
+ assert.equal((rows.match(/<tr>/g)||[]).length,3-i);
+ assert(!/NaN|undefined/.test(rows));
+ assert.equal((rows.match(/已转军工/g)||[]).length,j===0||i===1&&j===1?0:1);
+ if(i===0&&j<3)assert(rows.includes('210 / 150<'));
+ if(j===2)assert(rows.includes('锁定')&&rows.includes('可改'));
+}
+for(let i=0;i<6;i++){
+ fields.contactDay.selectedIndex=i;fields.contactDay.change();
+ const rows=fields.contactRows.innerHTML;
+ assert.equal((rows.match(/<tr>/g)||[]).length,4);
+ if(i===1)for(const w of ['危机','袭扰','匿名'])assert(rows.includes(w));
+ if(i===4)assert(!rows.includes('匿名'));
+}
+for(let i=0;i<4;i++)for(let j=0;j<2;j++){
+ fields.publicLvl.selectedIndex=i;fields.publicPrice.selectedIndex=j;fields.publicLvl.change();
+ const rows=fields.commonsRows.innerHTML;
+ assert.equal(rows.match(/<tr>/g).length,2);
+ assert(!/NaN|undefined/.test(rows+fields.publicSummary.textContent));
+ const stats=[...rows.matchAll(/<td>([0-9]+)<\/td>/g)].map(m=>+m[1]);
+ assert.equal(stats.length,8);
+ assert(stats[0]>stats[4]&&stats[1]>0&&stats[5]===0&&stats[2]<stats[6]&&stats[3]>stats[7]);
+}
+const records=require('./recovery.cjs').timeline('D2');
+const first=records.actors[1],nMonths=first.pulses.length;
+assert(nMonths>=17&&nMonths===records.actors[2].pulses.length);
+for(let i=0;i<nMonths;i++){
+ fields.afterDate.selectedIndex=i;fields.afterDate.change();
+ const html=fields.afterRows.innerHTML;assert.equal(html.match(/<tr>/g).length,2);
+ for(const a of Object.values(records.actors)){
+  const p=a.pulses[i];assert.equal(p.date,first.pulses[i].date);
+  assert(html.includes('L'+p.line)&&html.includes(p.cg.toFixed(1))&&html.includes(p.net.toFixed(1)));
+ }
+ assert(!/undefined|NaN|缺少/.test(html+fields.afterInfo.textContent));
+}
+for(let g=0;g<5;g++)for(let e=0;e<3;e++)for(let l=0;l<4;l++){
+ fields.afterGov.selectedIndex=g;fields.afterEra.selectedIndex=e;fields.afterLevel.selectedIndex=l;
+ fields.afterLevel.change();const text=fields.afterChances.innerHTML;
+ assert(!/undefined|NaN/.test(text+fields.afterOdds.textContent));
+ const nums=[...text.matchAll(/<b>([0-9.]+)%<\/b>/g)].map(s=>Number(s[1]));
+ assert.equal(nums.length,10);assert.equal(l===1,nums[2]===nums[3]);assert.equal(l!==1,nums[3]>nums[2]&&nums[1]<nums[0]);
+ for(let i=0;i<2;i++)assert(Math.abs(nums.reduce((n,x,j)=>n+(j%2===i?x:0),0)-100)<0.31);
+}
+assert(!page.includes('@@MONTHS@@'));
+assert(!/undefined|NaN/.test(fields.afterPolicies.innerHTML));
+let orbitFrames=0;
+for(let scenario=0;scenario<5;scenario++)for(let step=0;step<7;step++){
+ fields['orbit-phase'].selectedIndex=step;fields['orbit-scenario'].selectedIndex=scenario;
+ fields['orbit-scenario'].onchange();
+ const cards=fields['orbit-cards'].innerHTML,table=fields['orbit-table'].innerHTML;
+ assert.equal(cards.split('<article>').length,3);assert.equal(table.split('<tr>').length,3);
+ assert(!/undefined|NaN/.test(cards+table+fields['orbit-note'].textContent));
+ if(step===6&&scenario===0)assert.equal(cards.split('本局已结束').length-1,2);
+ if(step===6&&scenario===4)assert.equal(table.split('<td>有</td>').length-1,6);
+ if(step===0&&scenario===0){assert(cards.includes('开放接收'));assert(cards.includes('没有等到受袭更新'));assert(cards.includes('只接收公民'))}
+ if(step===0&&scenario===1)assert(cards.includes('已足够'));
+ if(step===4&&scenario===0)assert(cards.includes('已收到后续受袭消息')&&cards.includes('未收到第二次报告'));
+ orbitFrames++;
+}
+fields['orbit-phase'].selectedIndex=fields['orbit-scenario'].selectedIndex=0;fields['orbit-phase'].onchange();
+let dispatchViews=0;
+for(let j=0;j<2;j++)for(let i=0;i<3;i++){
+ fields['dispatch-pair'].selectedIndex=j;fields['dispatch-actor'].selectedIndex=i;
+ fields['dispatch-pair'].onchange();
+ const cards=fields['dispatch-cards'].innerHTML;
+ assert.equal((cards.match(/<article>/g)||[]).length,2);
+ assert(cards.includes(j===0?'J4':'J2'));
+ assert(!/undefined|NaN/.test(cards));
+ assert(cards.includes(['第 6 天建网','第 3 天建网','当天建网'][i]));
+ assert.equal(cards.includes('暂缓额外派遣偏好'),j===0&&i<2);
+ assert.equal(cards.includes('第 234 天建网'),i===1);
+ assert.equal(cards.includes('观察期内未见建网'),i===2&&j===1);
+ dispatchViews++;
+}
+console.log(JSON.stringify({dispatchViews,orbitFrames,shelterFrames:16,outsiderViews:202,choiceViews:8,incidentViews:11,networkRows:6,months:nMonths,policyContrasts:60,collective:8,policyChecks:8,encounters:6,orders:10,marketReadings:66,alertPairs:8,projectRows,patrol:12,memoryCases,briefs:3,scope:"DOM stub, not screenshot validation",variants,settings},null,2));

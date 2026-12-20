@@ -1,0 +1,51 @@
+# Normal path keeps the native stock threshold. At tier 4+, a staffed
+# inquiry may also use a confirmed opportunity and a five-month payback
+# estimate. Reserve >180 after the base cost. This is not a guarantee about
+# future income or the engine's actual price after modifiers.
+sh_inquiry_finance = {
+    OR = {
+        has_resource = { type = influence amount > 250 }
+        AND = {
+            is_difficulty > 3
+            has_country_flag = sh_capacity
+            has_resource = { type = influence amount > 200 }
+            resource_income_compare = { resource = influence value >= 4 }
+            resource_income_compare = { resource = energy value > 9 }
+            NOT = { has_country_flag = sh_hazard }
+        }
+    }
+}
+# One conditional request for a share of our own influence. Native AI
+# ultimately chooses the expenditure. Never fund an unstaffed proposal.
+sh_inquiry_envelope = {
+    sh_active = yes
+    has_country_flag = sh_watch
+    has_country_flag = sh_field
+    has_country_flag = sh_horizon
+    sh_watch_budget = yes
+    has_resource = { type = influence amount > 250 }
+    has_monthly_income = { resource = influence value > 0 }
+    NOR = {
+        sh_joint_alert = yes
+        has_country_flag = sh_hit_unknown
+        has_country_flag = sh_observing
+        has_country_flag = sh_gathering
+        has_country_flag = sh_defend
+    }
+    # Only fund an eligible network before any of ours reaches level 20.
+    # Do not pool with another staffed network, even for a different target.
+    NOT = {
+        any_spynetwork = {
+            owner = { is_same_value = root }
+            OR = {
+                is_spynetwork_level >= 20
+                AND = { exists = leader NOT = { sh_network_case = yes } }
+            }
+        }
+    }
+    any_spynetwork = {
+        owner = { is_same_value = root }
+        is_spynetwork_level >= 10
+        sh_ready_operation = yes
+    }
+}

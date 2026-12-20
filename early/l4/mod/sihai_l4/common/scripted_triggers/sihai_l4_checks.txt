@@ -1,0 +1,40 @@
+sihai_l4_ai = {
+    is_multiplayer = no
+    is_ai = yes
+    is_country_type = default
+}
+sihai_l4_enrolled = {
+    sihai_l4_ai = yes
+    has_country_flag = sihai_l4_initial
+    NOT = { has_country_flag = sihai_l3_initial_ai }
+}
+sihai_l4_trade_need = {
+    sihai_l4_enrolled = yes
+    has_country_flag = sihai_l4_loss
+    has_resource = { type = trade amount > 100 }
+    has_resource = { type = minerals amount < 1000 }
+    has_monthly_income = { resource = minerals value < -1 }
+}
+sihai_l4_window = {
+    sihai_l4_trade_need = yes
+    has_resource = { type = minerals amount > 100 }
+}
+# ROOT is the requester. No lookup of a candidate's private economy.
+sihai_l4_contact = {
+    sihai_l4_enrolled = yes
+    has_communications = root
+    NOR = {
+        is_same_value = root
+        is_at_war_with = root
+        is_hostile = root
+    }
+    root = {
+        has_communications = prev
+        NOR = {
+            is_hostile = prev
+            has_country_flag = sihai_l4_former@prev
+            has_country_flag = sihai_l4_declined@prev
+            has_intel = { who = prev intel = resource_production }
+        }
+    }
+}

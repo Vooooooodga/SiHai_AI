@@ -1,0 +1,64 @@
+"use strict";
+const S=require("./signals.cjs"), {issue,echo,ack,replay}=require("./scenario.cjs");
+const eco=require("./economy.cjs"),cfg=require("./settings.cjs"),assert=require("node:assert/strict");
+const checks=[];const check=(label,b)=>{assert.ok(b,label);checks.push(label)};
+const near=(x,y)=>Math.abs(x-y)<1e-9;
+const step=(state,day,packets=[],receipts=[],opt={})=>S.step(state,eco({day}),cfg(opt),{packets,receipts});
+const base=replay(),without=replay({echo:false}),linked=replay({linked:true});
+check("same source equals no additional report",base.every((r,i)=>near(r.p,without[i].p)));
+check("unseen relay cannot strengthen",base[3].packets[0]==="echo"&&base[3].kept.length===1);
+check("stateful route change",base[3].choice.first==="imports"&&base[4].choice.first==="market");
+check("cross source warning",base[4].kept.length===2&&base[4].p>base[3].p);
+check("known common basis in conflict suspended",linked[4].kept.length===0&&near(linked[4].p,.12));
+check("retraction works",base[5].p>base[4].p&&base[5].kept.length===1);
+check("replay does not undo correction",base[6].packets[0]==="stale"&&base[6].kept.length===1);
+check("forget expired roots",base.at(-1).stored===0&&near(base.at(-1).p,.12));
+check("stale signal cannot be revived",step(null,1470,[issue()]).packets[0]==="expired");
+const first=step(null,30,[issue()]),p=first.belief.p;
+check("observed date not transmission",near(step(null,390,[echo]).belief.p,step(step(null,30,[echo]).state,390).belief.p));
+check("path discounts evidence",step(null,30,[echo]).belief.p>p);
+check("shorter route supersedes relay",near(step(step(null,30,[echo]).state,60,[issue()]).belief.p,base[3].p));
+check("cycle rejected",step(null,30,[issue({path:["C","D","C","A"]})]).packets[0]==="path");
+check("unknown source rejected",step(null,30,[issue({lineage:false})]).packets[0]==="unverified");
+check("owner filter",step(null,30,[issue({path:["C","D"]})]).packets[0]==="path");
+check("no leaks",near(step(null,30,[issue({visible:false})]).belief.p,.12));
+check("foreign subject",near(step(null,30,[issue({about:"T"})]).belief.p,.12));
+check("foreign topic",near(step(null,30,[issue({topic:"invasion"})]).belief.p,.12));
+check("future packet refused",near(step(null,30,[issue({issued:100})]).belief.p,.12));
+check("editing in place suspended",near(step(first.state,31,[issue({claim:"bad"})]).belief.p,.12));
+check("cannot impersonate a correction",step(first.state,60,[issue({source:"X",path:["X","A"],revision:1,issued:60})]).packets[0]==="identity_conflict");
+check("new version updates",step(first.state,60,[issue({revision:1,claim:"bad",issued:60})]).belief.p>.12);
+check("same source aliases do not stack",near(step(null,30,[issue(),issue({root:"r2",basis:"other"})]).belief.p,p));
+const marked=step(null,30,[],[ack("sent")]);
+check("recommendation is not an action",!first.state.logs.inquiry.pendingID&&marked.state.logs.inquiry.pendingID==="q1");
+check("unconfirmed report of action",step(null,30,[],[{...ack("sent"),confirmed:false}]).events[0]==="unconfirmed");
+check("foreign receipt",step(null,30,[],[{...ack("sent"),target:"B"}]).events[0]==="wrong_party");
+check("unmatched reply",step(marked.state,31,[],[ack("answered","wrong")]).contactGate.reason==="pending");
+check("reply while waiting",near(base[2].p,p)&&base[2].status==="busy");
+const deny=step(marked.state,90,[],[ack("refused")]);
+check("refusal timer",deny.contactGate.remaining===360&&near(deny.belief.p,.12));
+const more=step(deny.state,450,[],[ack("sent","q2")]);
+check("refusal backoff",step(more.state,480,[],[ack("refused","q2")]).contactGate.remaining===720);
+check("player exclusion",S.step(first.state,{...eco(),playerOwned:true},cfg()).state===null);
+check("different campaign",S.step(first.state,{...eco(),owner:"Z"},cfg()).status==="wrong_scope");
+check("duplicate date",step(first.state,30).status==="old_frame");
+check("avoid duplicate legacy input",S.step(null,eco({evidence:"break"}),cfg()).status==="invalid");
+const many=Array.from({length:40},(_,i)=>issue({root:"r"+i}));
+const full=step(null,30,many);
+check("memory ceiling",full.state.book.length===32&&full.packets.filter(x=>x==="capacity").length===8);
+check("observer memory unchanged",JSON.stringify(first)===JSON.stringify(step(null,30,[issue()])));
+check("serializable state",near(step(JSON.parse(JSON.stringify(first.state)),60).belief.p,base[3].p));
+check("unchanged evidence across values",replay({norm:20,autonomy:.2}).every((x,i)=>near(x.p,base[i].p)));
+let cases=0;
+for(const echo of [true,false])for(const linked of [true,false])for(const withdraw of [true,false])for(const other of [true,false])
+for(const norm of [0,15])for(const detect of [0,.25,1])for(const authorised of [true,false]){
+ const history=replay({echo,linked,withdraw,other,norm,detect,authorised});
+ for(const x of history){
+   assert.ok(x.p>0&&x.p<1&&x.stored<=32);
+   if(!authorised)assert.notEqual(x.choice?.id,"covert");
+   if(x.gate)assert.notEqual(x.choice?.id,"ask");
+   if(x.status!=="ok")assert.equal(x.choice,null);
+   cases++;
+ }
+}
+console.log(JSON.stringify({passed:checks.length,checks,cases,base},null,2));

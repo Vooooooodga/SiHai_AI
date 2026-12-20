@@ -1,0 +1,77 @@
+{
+  "yardViews": 24,
+  "makeViews": 18,
+  "siegeViews": 96,
+  "reliefViews": 14,
+  "encounterViews": 10,
+  "ledgerViews": 21,
+  "portFrames": 36,
+  "portConditions": 6048,
+  "waveViews": 10,
+  "horizons": 14,
+  "counts": [
+    4320,
+    1278,
+    400,
+    50
+  ],
+  "reachViews": 8,
+  "gateViews": 126,
+  "autonomousViews": 11,
+  "costViews": 9,
+  "dispatchViews": 6,
+  "orbitFrames": 35,
+  "shelterFrames": 16,
+  "relayViews": 8,
+  "outsiderViews": 202,
+  "choiceViews": 8,
+  "incidentViews": 11,
+  "networkRows": 6,
+  "months": 36,
+  "policyContrasts": 60,
+  "collective": 8,
+  "policyChecks": 8,
+  "encounters": 6,
+  "orders": 10,
+  "marketReadings": 66,
+  "alertPairs": 8,
+  "projectRows": [
+    18,
+    3,
+    2,
+    1,
+    1,
+    3,
+    1,
+    4,
+    1,
+    2
+  ],
+  "patrol": 12,
+  "memoryCases": 108,
+  "briefs": 3,
+  "scope": "DOM stub, not screenshot validation",
+  "variants": 1628,
+  "settings": [
+    [
+      120,
+      360
+    ],
+    [
+      60,
+      180
+    ],
+    [
+      120,
+      360
+    ],
+    [
+      60,
+      180
+    ],
+    [
+      45,
+      90
+    ]
+  ]
+}

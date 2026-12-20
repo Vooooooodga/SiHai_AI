@@ -1,0 +1,146 @@
+namespace = sihaiwater
+# Actual installation damage. The scope chain ends at the observable belligerent.
+starbase_event = {
+    id = sihaiwater.100
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_line_breach = yes }
+    immediate = {
+        owner = { country_event = { id = sihaiwater.101 scopes = { from = from.owner } } }
+    }
+}
+country_event = {
+    id = sihaiwater.101
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        sh_line_country = yes
+        exists = from
+        has_communications = from
+        from = { sh_line_enemy = yes is_hostile = root }
+        NOT = { has_country_flag = sh_line_lock }
+    }
+    immediate = {
+        set_timed_country_flag = { flag = sh_line_lock days = 180 }
+        if = {
+            limit = { has_country_flag = sh_line_lesson }
+            set_timed_country_flag = { flag = sh_line_pattern days = 150 }
+            log = "SIHAI PORT recurrence"
+        }
+        else = { log = "SIHAI PORT first" }
+        remove_country_flag = sh_line_lesson
+        if = {
+            limit = { is_difficulty > 3 }
+            set_timed_country_flag = { flag = sh_line_lesson days = 2520 }
+        }
+        else = { set_timed_country_flag = { flag = sh_line_lesson days = 1080 } }
+        if = {
+            limit = { sh_line_standard = yes NOR = { has_country_flag = sh_line_duty has_country_flag = sh_line_archive } }
+            set_timed_country_flag = { flag = sh_line_case@from days = 85 }
+            set_timed_country_flag = { flag = sh_line_window days = 85 }
+            country_event = { id = sihaiwater.102 days = 32 scopes = { from = from } }
+        }
+    }
+}
+country_event = {
+    id = sihaiwater.102
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_active = yes has_country_flag = sh_line_window }
+    immediate = {
+        if = {
+            limit = { sh_line_case = yes }
+            set_timed_country_flag = { flag = sh_line_sample days = 42 }
+            country_event = { id = sihaiwater.103 days = 32 scopes = { from = from } }
+            log = "SIHAI PORT consider"
+        }
+        else = {
+            remove_country_flag = sh_line_window
+            log = "SIHAI PORT decline"
+        }
+    }
+}
+country_event = {
+    id = sihaiwater.103
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_active = yes has_country_flag = sh_line_sample has_country_flag = sh_line_window }
+    immediate = {
+        remove_country_flag = sh_line_sample
+        if = {
+            limit = { sh_line_case = yes }
+            set_policy = { policy = defense_platform_protocols option = defense_platform_reinforced_plating cooldown = yes }
+            if = {
+                limit = { has_policy_flag = defense_platform_reinforced_plating NOT = { can_change_policy = defense_platform_protocols } }
+                set_timed_country_flag = { flag = sh_line_archive days = 4230 }
+                set_timed_country_flag = { flag = sh_line_duty days = 4230 }
+                set_timed_country_flag = { flag = sh_pace days = 90 }
+                country_event = { id = sihaiwater.104 days = 3640 }
+                log = "SIHAI PORT reinforced"
+            }
+            else = { log = "SIHAI PORT unconfirmed" }
+        }
+        else = { log = "SIHAI PORT stand down" }
+        remove_country_flag = sh_line_window
+    }
+}
+# Two opportunities after the normal policy lock. Recheck twice before retiring.
+country_event = {
+    id = sihaiwater.104
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_active = yes has_country_flag = sh_line_duty }
+    immediate = {
+        if = {
+            limit = { sh_line_rest = yes }
+            set_timed_country_flag = { flag = sh_line_calm days = 80 }
+            country_event = { id = sihaiwater.105 days = 60 }
+            log = "SIHAI PORT review"
+        }
+        else_if = {
+            limit = { NOT = { has_country_flag = sh_line_retry } }
+            set_timed_country_flag = { flag = sh_line_retry days = 480 }
+            country_event = { id = sihaiwater.104 days = 360 }
+            log = "SIHAI PORT postpone"
+        }
+        else = { log = "SIHAI PORT retain" }
+    }
+}
+country_event = {
+    id = sihaiwater.105
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_active = yes has_country_flag = sh_line_duty has_country_flag = sh_line_calm }
+    immediate = {
+        remove_country_flag = sh_line_calm
+        if = {
+            limit = { sh_line_rest = yes }
+            remove_country_flag = sh_line_duty
+            set_policy = { policy = defense_platform_protocols option = defense_platform_standard cooldown = yes }
+            if = {
+                limit = { sh_line_standard = yes NOT = { can_change_policy = defense_platform_protocols } }
+                set_timed_country_flag = { flag = sh_pace days = 90 }
+                log = "SIHAI PORT standard"
+            }
+            else = { log = "SIHAI PORT return unconfirmed" }
+        }
+        else = { log = "SIHAI PORT retain" }
+    }
+}
+country_event = {
+    id = sihaiwater.106
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        sh_active = yes
+        has_country_flag = sh_line_duty
+        last_changed_policy = defense_platform_protocols
+        NOT = { has_policy_flag = defense_platform_reinforced_plating }
+    }
+    immediate = {
+        remove_country_flag = sh_line_duty
+        remove_country_flag = sh_line_calm
+        remove_country_flag = sh_line_retry
+        log = "SIHAI PORT external"
+    }
+}

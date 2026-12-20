@@ -1,0 +1,256 @@
+<!doctype html><html lang="zh-Hans"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>特使要留下吗？ · 文明决策实验 04</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f3ec;color:#1b332f;font:16px/1.68 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft Yahei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1140px;margin:auto;padding:36px 28px}header,.line,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{border-top:3px solid #163f38;padding:19px 0 10px}h1,h2,h3,p{margin:0}h1{font-size:clamp(29px,4vw,42px);line-height:1.42;font-weight:630;letter-spacing:.6px}h2{font-size:18px}h3{font-size:15px}p+p{margin-top:9px}.sub,.hint,small,footer,.key{color:#53665f;font-size:13px}.sub{letter-spacing:2px;color:#346059;font-weight:600}.key{font-size:14px}.intro{max-width:850px;color:#314a45;margin-bottom:16px}nav{justify-content:flex-start;gap:8px;margin-bottom:14px}button{font:inherit;cursor:pointer;background:#fffdf9;color:#19443d;font-size:14px;border:1px solid #b6c8bf;padding:7px 13px;border-radius:7px}button:hover{background:#e1f0e8}button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #ecae64;outline-offset:3px}
+.grid{display:grid;grid-template-columns:minmax(285px, .86fr) minmax(0,1.55fr);gap:16px}.card{background:#fffefa;border:1px solid #d8ded5;padding:21px;border-radius:13px}.in label{display:block;font-size:14px;margin-top:12px}output{float:right;color:#0e7163;font-weight:620}input{accent-color:#127c68;vertical-align:middle}input[type=range]{width:100%;display:block;margin:6px 0 0;height:16px}hr{border:0;border-bottom:1px solid #dfe4dc;margin:19px 0}
+.rec{background:#123f39;color:#f9faf5;border-radius:12px;padding:19px 22px;margin:0 0 14px}.rec h2{font-size:26px;font-weight:600;color:#b3efcc;margin:2px 0 6px}.rec p{font-size:14px}.rec .sub{color:#b1cfbf}.legend{display:flex;gap:15px;flex-wrap:wrap;font-size:12px;margin:9px 0 4px;color:#405b55}.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px}.own{background:#718bb0}.press{background:#cc7949}.agree{background:#278973}.bar{display:flex;overflow:hidden;height:11px;border-radius:5px;margin:6px 0 2px}.bar div{min-width:0}.row{padding:10px 0 8px;border-bottom:1px solid #e0e6df}.row .line{font-size:14px}.muted{color:#72827c}.pos{color:#097260}.neg{color:#a1432d}.branches{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.branches div{background:#edf3ed;padding:11px 13px;border-radius:8px}.branches strong{font-size:17px;display:block}.branches small{display:block}.notice{color:#6c522b;background:#f8f1dd;padding:10px 13px;border-radius:7px;font-size:14px;margin-top:12px}details{margin-top:14px}summary{cursor:pointer;font-weight:600}details p{font-size:14px;margin-top:10px}footer{margin-top:14px}#gut{padding-top:9px}.tiny{font-size:12px}.choices{margin-top:15px}#metric{color:#0b7160;font-size:15px}.frame{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+@media(max-width:770px){main{padding:16px 13px}.grid{grid-template-columns:1fr}.card,.rec{padding:16px}.branches div{padding:10px}.legend{gap:9px}button{font-size:13px;padding:7px 8px}header .key{display:none}}
+
+select{font:inherit;max-width:100%;padding:6px;border-radius:6px;background:#f4f5ef;color:#254238;border:1px solid #c6d1cc;display:block;width:100%;margin-top:4px}
+.row{padding-top:14px}.row .hint{margin:4px 0 7px}button{border-radius:16px}.meter{height:7px;background:#e7edea;border-radius:6px;overflow:hidden;margin-top:7px}.meter i{display:block;height:100%;background:#328575;border-radius:6px}#plans .row:nth-child(2) i{background:#7384a3}#plans .row:last-child i{background:#8d9a93}#mainresult{min-height:146px}.branch{margin:10px 0 0;padding:10px 12px;border-left:3px solid #37866f;background:#eef5f2;font-size:14px}
+</style></head><body><main>
+<header><div><div class="sub">四海　/　独立实验 04</div><h1>这名特使，要留下吗？</h1></div><span class="key">原版内政保留　·　单次人事决策</span></header>
+<p class="intro">甲国要在乙国建立谍报网，或与丙国改善关系。你在调整甲国自己知道的信息和当前的任职状况。每次比较一名特使，实际游戏不会收到任何指令。</p>
+<nav><span class="key">载入对照</span><button id="case0">空闲特使</button><button id="case1">关系已有进展</button><button id="case2">没有撤回损失</button><button id="case3">调任来不及</button><button id="case4">已有强烈预警</button><button id="case5">玩家帝国</button></nav>
+<div class="grid">
+<div class="card in">
+<h2>谁能行动</h2>
+<label>甲国控制权<select id="mode"><option value="ai">已确认的非玩家 AI</option><option value="human">玩家控制</option><option value="sub">玩家帝国由 AI 代管</option><option value="unknown">归属未核实</option></select></label>
+<label>特使目前的任务<select id="job"><option value="free">空闲</option><option value="relations">改善与丙国的关系</option><option value="network">在乙国建设谍报网</option><option value="other">正在首次接触，暂不处理</option></select></label>
+<label>撤回会额外损失的未来价值 <output id="lossOut"></output><input type="range" id="loss" min="0" max="8" step="0.5"></label>
+<label>距本次机会结束 <output id="daysOut"></output><input type="range" id="days" min="90" max="900" step="30"></label>
+<label><input id="lock" type="checkbox"> 当前任务不可撤回</label>
+<hr><h2>甲国收到的情报</h2>
+<label>关于乙国威胁的最近一份独立报告<select id="sig"><option value="none">没有报告</option><option value="alert">风险升高</option><option value="clear">风险降低</option></select></label>
+<label>报告距今 <output id="ageOut"></output><input type="range" id="age" min="0" max="1440" step="30"></label>
+<label>预计新情报的准确率 <output id="qualOut"></output><input type="range" id="qual" min="50" max="100" step="5"></label>
+<label><input id="permit" type="checkbox"> 允许新建这张谍报网</label>
+<p class="hint">旧报告准确率固定为 90%。调节新情报的质量不会改写旧情报。所有估值都是实验假设。</p>
+</div>
+<div>
+<div class="rec" id="mainresult" aria-live="polite"><div class="sub">甲国本次建议</div><h2 id="act"></h2><p id="why"></p></div>
+<div class="card"><div class="line"><h2>按未来净收益比较</h2><span class="key">分数仅用于本次取舍</span></div><div id="plans"></div><p class="hint">仅显示正收益的色条。撤回损失只在离开现职时扣一次，已花掉的资源不参与评分。</p></div>
+<div class="card choices"><h2>情报能否改变选择</h2><div id="belief"></div><p class="hint" id="logic"></p></div>
+</div></div>
+<details class="card"><summary>这组数字是怎么算的？</summary>
+<p>甲国对乙国造成损失的先验概率为 50%。先用已收到的可见报告做贝叶斯更新。随时间过去，偏离先验的部分每 360 天减半。没有新情报只会让估计回归先验。调节控件会重新构造一次相同时间的快照，不会反复积累同一条报告。</p>
+<p>假定一次预防措施成本为 20，可避免 40 的损失。若威胁概率为 p，不追加情报时的最小预期损失为 min(40p, 20)。分别模拟收到正面与反面报告后的选择，再按两种报告的概率加权。新情报能减少的预期损失就是这项任务的价值。模型只评价这一项用途，不模拟建造、战争或谍报行动的实际结果。</p>
+<p>改善关系的未来价值在此例固定为 4 分。两个任务都假设再投入 90 天后可产生一次有效收益。召回特使后须等 360 天，最早要到第 450 天新任务才能产生收益。窗口不足的候选会被排除。正在进行的任务还可继续。若要离任，还要考虑独立于等待时间的关系衰退或重建代价。</p>
+<p>这里把任务设为可按时成功、无额外维护费，内核也能接受成功概率和成本。若目标不再合法、特使有其他工作或控制权不清楚，适配层必须据实提供限制。该示例没有与游戏通信，也没有核验实际游戏能暴露哪些接口。</p></details>
+<details class="card"><summary>同一份记忆随时间的变化</summary><p>以下为内核回归测试中的固定序列。每次都假设有一名空闲特使，沿用同一个国家的观察记录。只对比建议，未执行前次指令。</p><div id="series"></div></details>
+<footer><span>四海　·　决策内核 0.1</span><span>纯本地演示　无网络、存档或设置读写</span></footer></main><script>
+"use strict";
+// Observer-only model. It returns advice and an immutable-by-convention successor state.
+// It has no game, disk, clock, random-number or network dependencies.
+const EnvoyPolicy = (() => {
+  const EPS = 1e-9;
+  const id = x => typeof x === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(x);
+  const day = x => Number.isSafeInteger(x) && x >= 0;
+  const nonnegative = x => Number.isFinite(x) && x >= 0;
+  const probability = x => nonnegative(x) && x <= 1;
+  const quality = x => probability(x) && x >= 0.5;
+  const kinds = new Set(["spy_network", "improve_relations"]);
+  const key = m => m.kind + "/" + m.target;
+  function requireThat(condition, field) {
+    if (!condition) throw new Error("invalid " + field);
+  }
+  // Symmetric two-state model, with the observer's prior as stationary probability.
+  function predict(cell, now, prior, halfLife) {
+    if (!cell) return prior;
+    return prior + (cell.p - prior) * Math.pow(0.5,(now - cell.day)/halfLife);
+  }
+  function observe(p, report) {
+    const r = report.accuracy;
+    const positive = report.alert ? r : 1-r;
+    const w = p*positive + (1-p)*(1-positive);
+    requireThat(w > 0, "impossible evidence");
+    return p*positive/w;
+  }
+  // Reduction in expected loss for a hypothetical binary precaution.
+  // A positive or negative report is observable only if it actually arrives.
+  function informationValue(p, loss, precaution, r) {
+    requireThat(probability(p) && nonnegative(loss) && nonnegative(precaution) && quality(r), "belief parameters");
+    const pos = p*r+(1-p)*(1-r);
+    const before = Math.min(p*loss, precaution);
+    const after = Math.min(p*r*loss,pos*precaution)
+                + Math.min(p*(1-r)*loss,(1-pos)*precaution);
+    return Math.max(0,before-after);
+  }
+  function assess(m,p,dayNow,envoy,incumbent) {
+    const active = m.id === incumbent;
+    if (!active && m.allowed !== true) return {id:m.id, feasible:false, reason:"not_allowed"};
+    if (!active && incumbent && !envoy.canWithdraw)
+      return {id:m.id, feasible:false, reason:"locked"};
+    const delay = active ? 0 : incumbent ? envoy.cooldown : Math.max(0,envoy.readyDay-dayNow);
+    const time = delay + m.lead;
+    if (!active && time > m.window)
+      return {id:m.id, feasible:false, reason:"too_late", time};
+    const value = m.kind==="spy_network"
+      ? informationValue(p,m.loss,m.precaution,m.accuracy)
+      : (1-p)*m.calmValue + p*m.alertValue;
+    const delivered = time <= m.window ? m.delivery : 0;
+    const exitCost = !active && incumbent ? envoy.lossOnWithdrawal : 0;
+    return {id:m.id, active, feasible:true, p, time, value, delivered,
+      score:delivered*value-m.cost-exitCost, cost:m.cost, exitCost};
+  }
+  // Input is a projection of ONE observer's legitimately visible data.
+  // One fused, time-ordered, independent evidence packet per target per observation day.
+  function step(previous, f) {
+    const skip = (status,state=null,detail="") => ({status,state,detail,advice:null,rows:[]});
+    if (!f || f.controller!=="ai" || f.playerOwned!==false) return skip("excluded");
+    if (!id(f.owner) || (previous && previous.owner!==f.owner)) return skip("wrong_owner");
+    try {
+      requireThat(day(f.day) && day(f.reviewEvery) && f.reviewEvery>0 &&
+                  nonnegative(f.halfLife) && f.halfLife>0, "clock");
+      const prev = previous || {owner:f.owner, day:-1, lastReview:null, cells:[]};
+      requireThat(Number.isSafeInteger(prev.day) && prev.day>=-1 &&
+        (prev.lastReview===null || (day(prev.lastReview) && prev.lastReview<=prev.day)), "state");
+      if (prev.day>=f.day) return skip("old_frame", previous);
+      const cells=new Map();
+      for (const c of prev.cells) {
+        requireThat(id(c.target) && c.target!==f.owner && day(c.day) && c.day<=prev.day &&
+                    probability(c.p) && !cells.has(c.target),"stored evidence");
+        cells.set(c.target,c);
+      }
+      const beliefs=new Map(), ignored=[];
+      for (const c of f.contacts) {
+        requireThat(id(c.id) && c.id!==f.owner && !beliefs.has(c.id) &&
+                    probability(c.prior) && c.prior>0 && c.prior<1,"contact");
+        let old=cells.get(c.id);
+        const report=c.report;
+        if(report && report.visible===true){
+          requireThat(day(report.day) && report.day<=f.day &&
+                     typeof report.alert==="boolean" && quality(report.accuracy),"report");
+          if(!old || report.day>old.day){
+            const p=observe(predict(old,report.day,c.prior,f.halfLife),report);
+            old={target:c.id,day:report.day,p};
+            cells.set(c.id,old);
+          } else ignored.push(c.id);
+        }
+        beliefs.set(c.id,predict(old,f.day,c.prior,f.halfLife));
+      }
+      const state={owner:f.owner,day:f.day,lastReview:prev.lastReview,cells:[...cells.values()]};
+      const view={beliefs:Object.fromEntries(beliefs),ignored};
+      if(prev.lastReview!==null && f.day-prev.lastReview<f.reviewEvery)
+        return {...skip("waiting",state),...view};
+      const e=f.envoy;
+      if(!e || e.availableForReview!==true)
+        return {...skip("unavailable",state),...view};
+      requireThat((e.current===null || typeof e.current==="string") &&
+                  typeof e.canWithdraw==="boolean" && day(e.readyDay) && day(e.cooldown) &&
+                  nonnegative(e.lossOnWithdrawal),"envoy");
+      const seen=new Set(), rows=[];
+      for(const m of f.missions){
+        requireThat(kinds.has(m.kind) && beliefs.has(m.target) && !seen.has(key(m)), "mission");
+        seen.add(key(m));
+        requireThat(day(m.lead) && day(m.window) && probability(m.delivery) && nonnegative(m.cost),"estimate");
+        if(m.kind==="spy_network"){
+          requireThat(nonnegative(m.loss) && nonnegative(m.precaution) && quality(m.accuracy),"network");
+        } else {
+          requireThat(Number.isFinite(m.calmValue) && Number.isFinite(m.alertValue),"diplomacy");
+        }
+        rows.push(assess({...m,id:key(m)},beliefs.get(m.target),f.day,e,e.current));
+      }
+      // Do not withdraw from an assignment not represented by this model.
+      if(e.current!==null && !seen.has(e.current)) return {...skip("unsupported_assignment",state),...view};
+      const fixed = e.current!==null && !e.canWithdraw;
+      const idle={id:null,score:e.current===null?0:-e.lossOnWithdrawal,feasible:!fixed};
+      const eligible=rows.filter(r=>r.feasible);
+      let winner=e.current===null?idle:eligible.find(r=>r.active);
+      // Ties preserve the status quo, then prefer no new order, then stable ids.
+      eligible.sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);
+      for(const option of [idle,...eligible]){
+        if(option.feasible && option.score>winner.score+EPS) winner=option;
+      }
+      const action=winner.id===e.current?(e.current?"keep":"idle"):
+        e.current?"recall":e.readyDay>f.day?"wait":"assign";
+      // A recall never assigns a second mission. The next review needs a fresh snapshot.
+      const advice={action,goal:winner.id,score:winner.score,
+        earliest:action==="recall"?f.day+e.cooldown:action==="wait"?e.readyDay:f.day};
+      state.lastReview=f.day;
+      return {status:"ok",state,...view,rows,idle,advice};
+    } catch(err) {
+      return skip("invalid",previous,err.message);
+    }
+  }
+  return Object.freeze({step, informationValue});
+})();
+if(typeof module!=="undefined" && module.exports) module.exports=EnvoyPolicy;
+"use strict";
+// Fictional, observer-local inputs. No real save or installation is consulted.
+function example(overrides={}) {
+  const c={day:1440,controller:"ai",playerOwned:false,prior:0.5,signal:"none",
+    age:0,current:"free",futureLoss:2.5,window:720,quality:0.8,
+    allowed:true,canWithdraw:true,readyIn:0,relation:4,...overrides};
+  const target={id:"B",prior:c.prior};
+  if(c.signal!=="none") target.report={visible:true,day:c.day-c.age,alert:c.signal==="alert",accuracy:0.9};
+  return {
+    owner:"A",controller:c.controller,playerOwned:c.playerOwned,day:c.day,halfLife:360,reviewEvery:30,
+    contacts:[target,{id:"C",prior:0.5}],
+    envoy:{availableForReview:true,current:({free:null,relations:"improve_relations/C",network:"spy_network/B",other:"first_contact/D"})[c.current],
+      canWithdraw:c.canWithdraw,readyDay:c.day+c.readyIn,cooldown:360,lossOnWithdrawal:c.futureLoss},
+    missions:[
+      {kind:"spy_network",target:"B",allowed:c.allowed,lead:90,window:c.window,delivery:1,cost:0,
+       loss:40,precaution:20,accuracy:c.quality},
+      {kind:"improve_relations",target:"C",allowed:true,lead:90,window:c.window,delivery:1,cost:0,
+       calmValue:c.relation,alertValue:c.relation}
+    ]
+  };
+}
+if(typeof module!=="undefined" && module.exports) module.exports=example;
+const el=k=>document.getElementById(k);
+const f=x=>x.toFixed(2),pct=x=>(x*100).toFixed(1)+'%';
+const missionName=k=>k==='spy_network/B'?'在乙国建立谍报网':k==='improve_relations/C'?'改善与丙国的关系':'保留空闲名额';
+const blocked={locked:'现职不可撤回',not_allowed:'不允许新建',too_late:'赶不上决策窗口'};
+function show(){
+ const mode=el('mode').value,job=el('job').value;
+ const c={controller:mode==='sub'?'ai':mode,playerOwned:mode==='ai'?false:mode==='unknown'?undefined:true,
+ current:job,futureLoss:+el('loss').value,window:+el('days').value,canWithdraw:!el('lock').checked,
+ signal:el('sig').value,age:+el('age').value,quality:+el('qual').value/100,allowed:el('permit').checked};
+ el('age').disabled=c.signal==='none';el('loss').disabled=el('lock').disabled=job==='free';
+ el('permit').disabled=job==='network';
+ el('ageOut').textContent=c.signal==='none'?'无报告':c.age+' 天';
+ el('lossOut').textContent=job==='free'?'无现职':f(c.futureLoss);
+ el('daysOut').textContent=c.window+' 天';el('qualOut').textContent=pct(c.quality);
+ const r=EnvoyPolicy.step(null,example(c));
+ if(r.status!=='ok'){
+ el('act').textContent=r.status==='excluded'?'跳过该文明':'保留原版任务';
+ el('why').textContent=r.status==='excluded'?'玩家控制、由 AI 代管的玩家帝国和控制权未核实的文明，均不写入这套记忆，也不生成建议。':'这项任务未纳入原型。不能自行撤回或覆盖它。';
+ el('plans').textContent='本次没有候选排序。';el('belief').textContent='未进入任务比较。';el('logic').textContent='';return r;
+ }
+ const a=r.advice;
+ el('act').textContent=({assign:missionName(a.goal),idle:'暂时留空',keep:'继续'+missionName(a.goal),recall:'先召回特使',wait:'等待冷却'})[a.action];
+ el('why').textContent=a.action==='recall'?'此刻只建议召回。冷却结束后重新评估'+(a.goal?'，当下较有利的下一项是'+missionName(a.goal):'')+'。不会自动连发调任指令。':
+ a.action==='keep'?'继续现有任务更有利，或替代方案不可行。得分相同也保留现职。':'按本方可见信息比较收益和代价，暂时选择这一项。';
+ el('plans').innerHTML=[...r.rows,r.idle].map(row=>{
+ const name=row.id===null?(job==='free'?'保持空闲':'撤回后留空'):missionName(row.id)+(row.active?' · 现职':'');
+ const msg=!row.feasible?(blocked[row.reason]||'现职不可撤回')+(row.time?'，需 '+row.time+' 天':''):
+ row.id===null?(job==='free'?'不新增投入':'仅承担离任损失'):
+ '预计 '+row.time+' 天见效，收益 '+f(row.value*row.delivered)+'，撤回损失 '+f(row.exitCost);
+ return '<div class="row"><div class="line"><strong>'+name+'</strong><b>'+(row.feasible?f(row.score)+' 分':'不可选')+'</b></div>'+
+ (row.feasible?'<div class="meter"><i style="width:'+Math.min(100,Math.max(0,row.score*10))+'%"></i></div>':'')+'<div class="hint">'+msg+'</div></div>'
+ }).join('');
+ const p=r.beliefs.B,v=EnvoyPolicy.informationValue(p,40,20,c.quality);
+ el('belief').innerHTML='<div class="branch">甲国判断乙国构成威胁的概率为 <b>'+pct(p)+'</b>。多一份及时报告，预计最多可减损 <b>'+f(v)+'</b> 分。</div>';
+ el('logic').textContent=v<1e-8?'即使拿到不同方向的新报告，当前这个预防决定也不会改善。其他情报用途没有计入。':'估计有些新报告会改变是否采取预防措施的决定。只有报告来得及送达，这项价值才算数。';
+ return r;
+}
+function preset(i){
+ el('mode').value=i===5?'human':'ai';el('job').value=i>0&&i<4?'relations':'free';
+ el('sig').value=i===4?'alert':'none';el('loss').value=i===2||i===3?0:2.5;
+ el('days').value=i===3?270:720;el('age').value=0;el('qual').value=80;
+ el('permit').checked=true;el('lock').checked=false;
+ return show()
+}
+for(let i=0;i<6;i++)el('case'+i).onclick=()=>preset(i);
+for(const k of ['mode','job','sig','loss','days','age','qual','permit','lock'])el(k).oninput=show;
+let memory=null;
+el('series').innerHTML=[0,30,390,1110].map(day=>{
+ const rec=EnvoyPolicy.step(memory,example({day,signal:day===30?'alert':'none'}));memory=rec.state;
+ return '<div class="row"><div class="line"><span>第 '+day+' 天 · '+(day===30?'收到警报':'无新报告')+'</span><strong>'+pct(rec.beliefs.B)+'　'+missionName(rec.advice.goal)+'</strong></div></div>';
+}).join('');
+preset(1);
+</script></body></html>

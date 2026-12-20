@@ -1,0 +1,812 @@
+{
+  "scope": "E1 instrumented v12, E2 induced notices. Line numbers refer to the filtered evidence extracts.",
+  "data": [
+    {
+      "id": 11,
+      "open": false,
+      "armed": false,
+      "rounds": 42,
+      "strategy": 40,
+      "networkChecks": 0,
+      "policyChecks": 0,
+      "qualified": 0,
+      "gather": 0,
+      "intel": 0
+    },
+    {
+      "id": 12,
+      "open": true,
+      "armed": false,
+      "rounds": 42,
+      "strategy": 40,
+      "networkChecks": 0,
+      "policyChecks": 0,
+      "qualified": 0,
+      "gather": 0,
+      "intel": 0
+    },
+    {
+      "id": 21,
+      "open": true,
+      "armed": true,
+      "rounds": 42,
+      "network": {
+        "label": "engine network",
+        "date": "2200.2.23",
+        "line": 118
+      },
+      "tasked": {
+        "label": "tasked",
+        "date": "2200.3.11",
+        "line": 238
+      },
+      "ready": {
+        "label": "ready",
+        "date": "2200.11.11",
+        "line": 2194
+      },
+      "eligible": {
+        "label": "eligible",
+        "date": "2200.11.11",
+        "line": 2195
+      },
+      "strategy": 40,
+      "networkChecks": 462,
+      "policyChecks": 462,
+      "qualified": 195,
+      "gather": 0,
+      "intel": 0
+    },
+    {
+      "id": 22,
+      "open": false,
+      "armed": true,
+      "rounds": 42,
+      "network": {
+        "label": "engine network",
+        "date": "2200.10.11",
+        "line": 1947
+      },
+      "tasked": {
+        "label": "tasked",
+        "date": "2200.10.21",
+        "line": 2036
+      },
+      "ready": {
+        "label": "ready",
+        "date": "2201.6.21",
+        "line": 4320
+      },
+      "strategy": 40,
+      "networkChecks": 0,
+      "policyChecks": 0,
+      "qualified": 0,
+      "gather": 0,
+      "intel": 0
+    },
+    {
+      "id": 31,
+      "open": false,
+      "armed": false,
+      "rounds": 42,
+      "strategy": 40,
+      "networkChecks": 0,
+      "policyChecks": 0,
+      "qualified": 0,
+      "gather": 0,
+      "intel": 0
+    },
+    {
+      "id": 32,
+      "open": true,
+      "armed": true,
+      "rounds": 42,
+      "network": {
+        "label": "engine network",
+        "date": "2200.2.17",
+        "line": 52
+      },
+      "tasked": {
+        "label": "tasked",
+        "date": "2200.2.21",
+        "line": 85
+      },
+      "ready": {
+        "label": "ready",
+        "date": "2200.12.21",
+        "line": 2581
+      },
+      "eligible": {
+        "label": "eligible",
+        "date": "2200.12.21",
+        "line": 2582
+      },
+      "strategy": 40,
+      "networkChecks": 546,
+      "policyChecks": 546,
+      "qualified": 244,
+      "gather": 0,
+      "intel": 0
+    }
+  ],
+  "days": [
+    4,
+    34,
+    45,
+    65,
+    190,
+    210,
+    405,
+    750,
+    770,
+    1095,
+    1120
+  ],
+  "snaps": {
+    "11": [
+      {
+        "line": 45,
+        "date": "2200.1.9",
+        "day": 4,
+        "flags": [
+          "watching",
+          "exposed",
+          "blocked",
+          "sensitive",
+          "spent"
+        ]
+      },
+      {
+        "line": 85,
+        "date": "2200.2.9",
+        "day": 34,
+        "flags": [
+          "exposed",
+          "blocked",
+          "pause",
+          "sensitive",
+          "spent"
+        ]
+      },
+      {
+        "line": 123,
+        "date": "2200.2.20",
+        "day": 45,
+        "flags": [
+          "blocked",
+          "pause",
+          "sensitive",
+          "spent"
+        ]
+      },
+      {
+        "line": 158,
+        "date": "2200.3.10",
+        "day": 65,
+        "flags": [
+          "blocked",
+          "pause",
+          "sensitive",
+          "spent"
+        ]
+      },
+      {
+        "line": 188,
+        "date": "2200.7.15",
+        "day": 190,
+        "flags": [
+          "blocked",
+          "pause",
+          "sensitive",
+          "spent"
+        ]
+      },
+      {
+        "line": 225,
+        "date": "2200.8.5",
+        "day": 210,
+        "flags": [
+          "blocked",
+          "pause",
+          "sensitive",
+          "spent"
+        ]
+      },
+      {
+        "line": 257,
+        "date": "2201.2.20",
+        "day": 405,
+        "flags": [
+          "blocked",
+          "pause",
+          "sensitive",
+          "home",
+          "spent"
+        ]
+      },
+      {
+        "line": 291,
+        "date": "2202.2.5",
+        "day": 750,
+        "flags": [
+          "blocked",
+          "pause",
+          "sensitive"
+        ]
+      },
+      {
+        "line": 314,
+        "date": "2202.2.25",
+        "day": 770,
+        "flags": [
+          "blocked",
+          "pause",
+          "sensitive"
+        ]
+      },
+      {
+        "line": 344,
+        "date": "2203.1.20",
+        "day": 1095,
+        "flags": [
+          "blocked",
+          "pause",
+          "sensitive",
+          "scout"
+        ]
+      },
+      {
+        "line": 367,
+        "date": "2203.2.15",
+        "day": 1120,
+        "flags": [
+          "scout"
+        ]
+      }
+    ],
+    "12": [
+      {
+        "line": 59,
+        "date": "2200.1.9",
+        "day": 4,
+        "flags": [
+          "watching",
+          "disputed",
+          "link",
+          "spent"
+        ]
+      },
+      {
+        "line": 99,
+        "date": "2200.2.9",
+        "day": 34,
+        "flags": [
+          "disputed",
+          "link",
+          "spent"
+        ]
+      },
+      {
+        "line": 136,
+        "date": "2200.2.20",
+        "day": 45,
+        "flags": [
+          "link",
+          "spent"
+        ]
+      },
+      {
+        "line": 171,
+        "date": "2200.3.10",
+        "day": 65,
+        "flags": [
+          "link",
+          "spent"
+        ]
+      },
+      {
+        "line": 201,
+        "date": "2200.7.15",
+        "day": 190,
+        "flags": [
+          "link",
+          "spent"
+        ]
+      },
+      {
+        "line": 238,
+        "date": "2200.8.5",
+        "day": 210,
+        "flags": [
+          "link",
+          "spent"
+        ]
+      },
+      {
+        "line": 269,
+        "date": "2201.2.20",
+        "day": 405,
+        "flags": [
+          "link",
+          "home",
+          "spent"
+        ]
+      },
+      {
+        "line": 300,
+        "date": "2202.2.5",
+        "day": 750,
+        "flags": [
+          "guard"
+        ]
+      },
+      {
+        "line": 323,
+        "date": "2202.2.25",
+        "day": 770,
+        "flags": [
+          "guard"
+        ]
+      },
+      {
+        "line": 353,
+        "date": "2203.1.20",
+        "day": 1095,
+        "flags": [
+          "home"
+        ]
+      },
+      {
+        "line": 373,
+        "date": "2203.2.15",
+        "day": 1120,
+        "flags": [
+          "home"
+        ]
+      }
+    ],
+    "21": [
+      {
+        "line": 26,
+        "date": "2200.1.9",
+        "day": 4,
+        "flags": [
+          "watching",
+          "caught",
+          "sensitive",
+          "spent"
+        ]
+      },
+      {
+        "line": 68,
+        "date": "2200.2.9",
+        "day": 34,
+        "flags": [
+          "caught",
+          "sensitive",
+          "spent"
+        ]
+      },
+      {
+        "line": 107,
+        "date": "2200.2.20",
+        "day": 45,
+        "flags": [
+          "link",
+          "spent"
+        ]
+      },
+      {
+        "line": 142,
+        "date": "2200.3.10",
+        "day": 65,
+        "flags": [
+          "link",
+          "spent"
+        ]
+      },
+      {
+        "line": 175,
+        "date": "2200.7.15",
+        "day": 190,
+        "flags": [
+          "link",
+          "spent"
+        ]
+      },
+      {
+        "line": 209,
+        "date": "2200.8.5",
+        "day": 210,
+        "flags": [
+          "link",
+          "spent"
+        ]
+      },
+      {
+        "line": 242,
+        "date": "2201.2.20",
+        "day": 405,
+        "flags": [
+          "link",
+          "home",
+          "spent"
+        ]
+      },
+      {
+        "line": 280,
+        "date": "2202.2.5",
+        "day": 750,
+        "flags": [
+          "link",
+          "home"
+        ]
+      },
+      {
+        "line": 303,
+        "date": "2202.2.25",
+        "day": 770,
+        "flags": [
+          "link",
+          "home"
+        ]
+      },
+      {
+        "line": 334,
+        "date": "2203.1.20",
+        "day": 1095,
+        "flags": [
+          "link"
+        ]
+      },
+      {
+        "line": 357,
+        "date": "2203.2.15",
+        "day": 1120,
+        "flags": [
+          "link"
+        ]
+      }
+    ],
+    "22": [
+      {
+        "line": 52,
+        "date": "2200.1.9",
+        "day": 4,
+        "flags": [
+          "link",
+          "crisis",
+          "danger",
+          "severe",
+          "spent"
+        ]
+      },
+      {
+        "line": 92,
+        "date": "2200.2.9",
+        "day": 34,
+        "flags": [
+          "link",
+          "crisis",
+          "danger",
+          "severe",
+          "spent"
+        ]
+      },
+      {
+        "line": 129,
+        "date": "2200.2.20",
+        "day": 45,
+        "flags": [
+          "link",
+          "crisis",
+          "danger",
+          "severe",
+          "spent"
+        ]
+      },
+      {
+        "line": 164,
+        "date": "2200.3.10",
+        "day": 65,
+        "flags": [
+          "link",
+          "crisis",
+          "danger",
+          "severe",
+          "spent"
+        ]
+      },
+      {
+        "line": 194,
+        "date": "2200.7.15",
+        "day": 190,
+        "flags": [
+          "link",
+          "crisis",
+          "danger",
+          "severe",
+          "spent"
+        ]
+      },
+      {
+        "line": 231,
+        "date": "2200.8.5",
+        "day": 210,
+        "flags": [
+          "link",
+          "crisis",
+          "danger",
+          "severe",
+          "spent"
+        ]
+      },
+      {
+        "line": 264,
+        "date": "2201.2.20",
+        "day": 405,
+        "flags": [
+          "link",
+          "guard",
+          "spent"
+        ]
+      },
+      {
+        "line": 296,
+        "date": "2202.2.5",
+        "day": 750,
+        "flags": [
+          "link",
+          "home"
+        ]
+      },
+      {
+        "line": 319,
+        "date": "2202.2.25",
+        "day": 770,
+        "flags": [
+          "link",
+          "home"
+        ]
+      },
+      {
+        "line": 350,
+        "date": "2203.1.20",
+        "day": 1095,
+        "flags": [
+          "link"
+        ]
+      },
+      {
+        "line": 370,
+        "date": "2203.2.15",
+        "day": 1120,
+        "flags": [
+          "link"
+        ]
+      }
+    ],
+    "31": [
+      {
+        "line": 32,
+        "date": "2200.1.9",
+        "day": 4,
+        "flags": [
+          "link",
+          "raid",
+          "first",
+          "danger",
+          "spent"
+        ]
+      },
+      {
+        "line": 73,
+        "date": "2200.2.9",
+        "day": 34,
+        "flags": [
+          "link",
+          "raid",
+          "first",
+          "danger",
+          "spent"
+        ]
+      },
+      {
+        "line": 111,
+        "date": "2200.2.20",
+        "day": 45,
+        "flags": [
+          "link",
+          "raid",
+          "first",
+          "danger",
+          "spent"
+        ]
+      },
+      {
+        "line": 146,
+        "date": "2200.3.10",
+        "day": 65,
+        "flags": [
+          "link",
+          "raid",
+          "first",
+          "danger",
+          "spent"
+        ]
+      },
+      {
+        "line": 179,
+        "date": "2200.7.15",
+        "day": 190,
+        "flags": [
+          "link",
+          "first",
+          "spent"
+        ]
+      },
+      {
+        "line": 213,
+        "date": "2200.8.5",
+        "day": 210,
+        "flags": [
+          "link",
+          "raid",
+          "repeat",
+          "danger",
+          "spent"
+        ]
+      },
+      {
+        "line": 247,
+        "date": "2201.2.20",
+        "day": 405,
+        "flags": [
+          "link",
+          "repeat",
+          "guard",
+          "spent"
+        ]
+      },
+      {
+        "line": 284,
+        "date": "2202.2.5",
+        "day": 750,
+        "flags": [
+          "link",
+          "home"
+        ]
+      },
+      {
+        "line": 307,
+        "date": "2202.2.25",
+        "day": 770,
+        "flags": [
+          "link",
+          "home"
+        ]
+      },
+      {
+        "line": 337,
+        "date": "2203.1.20",
+        "day": 1095,
+        "flags": [
+          "link"
+        ]
+      },
+      {
+        "line": 360,
+        "date": "2203.2.15",
+        "day": 1120,
+        "flags": [
+          "link"
+        ]
+      }
+    ],
+    "32": [
+      {
+        "line": 39,
+        "date": "2200.1.9",
+        "day": 4,
+        "flags": [
+          "watching",
+          "link",
+          "unknown",
+          "spent"
+        ]
+      },
+      {
+        "line": 80,
+        "date": "2200.2.9",
+        "day": 34,
+        "flags": [
+          "link",
+          "unknown",
+          "spent"
+        ]
+      },
+      {
+        "line": 118,
+        "date": "2200.2.20",
+        "day": 45,
+        "flags": [
+          "link",
+          "unknown",
+          "spent"
+        ]
+      },
+      {
+        "line": 153,
+        "date": "2200.3.10",
+        "day": 65,
+        "flags": [
+          "link",
+          "unknown",
+          "spent"
+        ]
+      },
+      {
+        "line": 184,
+        "date": "2200.7.15",
+        "day": 190,
+        "flags": [
+          "link",
+          "spent"
+        ]
+      },
+      {
+        "line": 220,
+        "date": "2200.8.5",
+        "day": 210,
+        "flags": [
+          "link",
+          "unknown",
+          "spent"
+        ]
+      },
+      {
+        "line": 253,
+        "date": "2201.2.20",
+        "day": 405,
+        "flags": [
+          "link",
+          "spent"
+        ]
+      },
+      {
+        "line": 288,
+        "date": "2202.2.5",
+        "day": 750,
+        "flags": [
+          "link"
+        ]
+      },
+      {
+        "line": 311,
+        "date": "2202.2.25",
+        "day": 770,
+        "flags": [
+          "link"
+        ]
+      },
+      {
+        "line": 340,
+        "date": "2203.1.20",
+        "day": 1095,
+        "flags": [
+          "link",
+          "home"
+        ]
+      },
+      {
+        "line": 363,
+        "date": "2203.2.15",
+        "day": 1120,
+        "flags": [
+          "link",
+          "home"
+        ]
+      }
+    ]
+  }
+}

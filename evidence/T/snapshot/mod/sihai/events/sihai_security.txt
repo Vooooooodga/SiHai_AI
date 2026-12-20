@@ -1,0 +1,142 @@
+namespace = sihaiwater
+# One frontier at most per year. No omniscient scan of fleets.
+country_event = {
+    id = sihaiwater.10
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = { sh_discretionary = yes }
+    immediate = {
+        random_relation = {
+            limit = { sh_pressure = yes }
+            weights = {
+                base = 1
+                modifier = { factor = 2 root = { has_rival = prev } }
+                modifier = { factor = 2 root = { sh_attribution = { PEER = prev } } }
+            }
+            root = {
+                set_timed_country_flag = { flag = sh_observing days = 80 }
+                set_timed_country_flag = { flag = sh_observe@prev days = 80 }
+                country_event = { id = sihaiwater.11 days = 60 scopes = { from = prev } }
+            }
+        }
+    }
+}
+country_event = {
+    id = sihaiwater.11
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = {
+        sh_active = yes
+        sh_free = yes
+        sh_special_danger = no
+        exists = from
+        has_country_flag = sh_observing
+        has_country_flag = sh_observe@from
+        from = { sh_pressure = yes }
+        sh_deficit = no
+        is_at_war = no
+    }
+    immediate = {
+        remove_country_flag = sh_observing
+        set_timed_country_flag = { flag = sh_pace days = 90 }
+        if = {
+            limit = { has_intel = { who = from intel = relative_fleet } }
+            sh_assess_visible = yes
+        }
+        else_if = {
+            limit = {
+                sh_watch_budget = yes
+                NOT = { has_country_flag = sh_spent }
+                NOT = { has_research_agreement = from }
+                NOT = { sh_own_exposure = { PEER = from } }
+                OR = { has_rival = from is_hostile = from sh_attribution = { PEER = from } }
+                sh_staff_case = yes
+            }
+            random_list = {
+                45 = {
+                    modifier = { factor = 1.5 is_militarist = yes }
+                    modifier = { factor = 0.5 is_pacifist = yes }
+                    modifier = { factor = 0.6 is_xenophile = yes }
+                    modifier = { factor = 1.4 is_dictatorial_authority = yes }
+                    modifier = { factor = 0.65 is_democratic_authority = yes }
+                    modifier = { factor = 0.7 has_stale_intel = { who = from intel = relative_fleet } }
+                    modifier = { factor = 0.5 sh_cover = yes }
+                    modifier = { factor = 0.35 has_country_flag = sh_cancel@from }
+                    modifier = { factor = 1.5 sh_assigned = yes }
+                    modifier = { factor = 0.4 sh_last_envoy = yes }
+                    modifier = { factor = 0.5 is_difficulty > 1 has_country_flag = sh_empty@from }
+                    modifier = { factor = 0.5 is_difficulty > 2 has_resource = { type = influence amount < 100 } }
+                    modifier = { factor = 0.65 is_difficulty > 2 has_ai_expansion_plan = yes }
+                    modifier = { factor = 1.4 is_difficulty > 3 has_country_flag = sh_parity@from has_country_flag = sh_guard }
+                    sh_begin_inquiry = yes
+                }
+                55 = { log = "SIHAI WAIT exposure cost" }
+            }
+        }
+        else = { log = "SIHAI WAIT uncertain" }
+    }
+}
+# The operation may have been selected by vanilla. Completion alone is not knowledge.
+espionage_operation_event = {
+    id = sihaiwater.12
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = {
+        has_espionage_type = operation_gather_information
+        exists = owner
+        owner = { sh_active = yes has_country_flag = sh_watch }
+        exists = spynetwork.target
+        spynetwork.target = { sh_active = yes }
+        owner = { has_country_flag = sh_case@root.spynetwork.target }
+    }
+    immediate = {
+        owner = {
+            sh_end_inquiry = yes
+            set_timed_country_flag = { flag = sh_recall days = 360 }
+            # Completion is not proof of new usable intel. Recheck once, with original case.
+            country_event = { id = sihaiwater.18 days = 1 scopes = { from = root.spynetwork.target } }
+            log = "SIHAI FINISHED matching inquiry"
+        }
+    }
+}
+espionage_operation_event = {
+    id = sihaiwater.13
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = {
+        has_espionage_type = operation_gather_information
+        exists = owner
+        owner = { sh_active = yes has_country_flag = sh_watch }
+        exists = spynetwork.target
+        spynetwork.target = { sh_active = yes }
+        owner = { has_country_flag = sh_case@root.spynetwork.target }
+    }
+    immediate = {
+        owner = {
+            sh_end_inquiry = yes
+            set_timed_country_flag = { flag = sh_cancel@root.spynetwork.target days = 1080 }
+            set_timed_country_flag = { flag = sh_recall days = 720 }
+            log = "SIHAI CANCELLED no attribution"
+        }
+    }
+}
+# Real expenditure constraints. Respond to prolonged domestic stress only after a second sample.
+country_event = {
+    id = sihaiwater.14
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = { sh_demobilize = yes }
+    immediate = {
+        if = {
+            limit = { has_country_flag = sh_verify_civilian }
+            set_policy = { policy = economic_policy option = economic_policy_balanced cooldown = yes }
+            if = {
+                limit = { NOT = { has_policy_flag = economic_policy_military } }
+                set_timed_country_flag = { flag = sh_commit_econ days = 3600 }
+                set_timed_country_flag = { flag = sh_pace days = 90 }
+                log = "SIHAI REBALANCE"
+            }
+        }
+        else = { set_timed_country_flag = { flag = sh_verify_civilian days = 45 } }
+    }
+}

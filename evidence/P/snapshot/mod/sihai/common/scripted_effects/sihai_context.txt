@@ -1,0 +1,7 @@
+sh_clear_route = {
+    remove_country_flag = sh_home
+    remove_country_flag = sh_scout
+    remove_country_flag = sh_bridge
+    remove_country_flag = sh_guard
+    remove_country_flag = sh_hold
+}

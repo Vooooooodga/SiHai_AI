@@ -1,0 +1,11 @@
+[01:15:18][game_application.cpp:264]: Game Version: Corona Borealis v4.6.2
+[01:16:06][gamestate.cpp:7017]: Generating Galaxy! Random seed for the launch option: random=1186641455
+[01:16:07][galaxy_generator.cpp:4569]: Generating World! Specified Seed: 545585702
+[01:17:45][effect_impl.cpp:22746]: [2202.4.1] Log effect, file:  line: 1. SHLIVE U clan_out
+[01:17:49][effect_impl.cpp:22746]: [2202.4.1] Log effect, file:  line: 1. SHLIVE U home
+[01:17:51][effect_impl.cpp:22746]: [2202.4.1] Log effect, file:  line: 1. SHLIVE U scout
+[01:17:54][effect_impl.cpp:22746]: [2202.4.1] Log effect, file:  line: 1. SHLIVE U hold
+[01:18:09][effect_impl.cpp:22746]: [2202.4.1] Log effect, file:  line: 1. SHLIVE U player_out
+[01:18:10][effect_impl.cpp:22746]: [2202.4.1] Log effect, file:  line: 1. SHLIVE U ai_in
+[01:18:15][effect_impl.cpp:22746]: [2202.4.1] Log effect, file:  line: 1. SHLIVE U specials_out
+[01:18:16][effect_impl.cpp:22746]: [2202.4.1] Log effect, file:  line: 1. SHLIVE U difficulty_2
