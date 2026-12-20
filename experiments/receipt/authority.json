@@ -1,0 +1,518 @@
+{
+  "scope": "Offline actor predicates with separate favorable contexts. Not a legal empire generator, full event or orders.",
+  "count": 234,
+  "probes": [
+    [
+      "sh_can_ask",
+      {
+        "add": [
+          "sh_pace"
+        ]
+      },
+      false
+    ],
+    [
+      "sh_can_ask",
+      {
+        "add": [
+          "sh_out"
+        ]
+      },
+      false
+    ],
+    [
+      "sh_update_channel",
+      {
+        "add": [
+          "sh_pace"
+        ]
+      },
+      true
+    ],
+    [
+      "sh_update_channel",
+      {
+        "add": [
+          "sh_watch"
+        ]
+      },
+      true
+    ],
+    [
+      "sh_update_channel",
+      {
+        "add": [
+          "sh_asking"
+        ]
+      },
+      false
+    ],
+    [
+      "sh_update_channel",
+      {
+        "add": [
+          "sh_reset"
+        ]
+      },
+      false
+    ],
+    [
+      "sh_update_channel",
+      {
+        "remove": [
+          "sh_source@root"
+        ]
+      },
+      false
+    ],
+    [
+      "sh_update_channel",
+      {
+        "comm": false
+      },
+      false
+    ],
+    [
+      "sh_update_channel",
+      {
+        "intel": true
+      },
+      false
+    ],
+    [
+      "sh_update_channel",
+      {
+        "burned": true
+      },
+      false
+    ],
+    [
+      "sh_update_channel",
+      {
+        "rival": true
+      },
+      false
+    ],
+    [
+      "sh_update_channel",
+      {
+        "state": {
+          "is_at_war": true
+        }
+      },
+      false
+    ],
+    [
+      "sh_cooperate",
+      {
+        "allowed": false
+      },
+      false
+    ],
+    [
+      "sh_cooperate",
+      {
+        "unlocked": false
+      },
+      false
+    ],
+    [
+      "sh_cooperate",
+      {
+        "disputed": true
+      },
+      false
+    ],
+    [
+      "sh_cooperate",
+      {
+        "add": [
+          "sh_commit"
+        ]
+      },
+      false
+    ],
+    [
+      "sh_cooperate",
+      {
+        "add": [
+          "sh_caution"
+        ]
+      },
+      false
+    ],
+    [
+      "sh_cooperate",
+      {
+        "add": [
+          "sh_edge_gap"
+        ]
+      },
+      false
+    ],
+    [
+      "sh_cooperate",
+      {
+        "state": {
+          "sh_runway_short": true
+        }
+      },
+      false
+    ],
+    [
+      "sh_watch_budget",
+      {
+        "stock": {
+          "alloys": 99
+        }
+      },
+      false
+    ],
+    [
+      "sh_watch_budget",
+      {
+        "stock": {
+          "alloys": 99
+        },
+        "state": {
+          "country_uses_bio_ships": true
+        }
+      },
+      true
+    ],
+    [
+      "sh_watch_budget",
+      {
+        "stock": {
+          "food": 300
+        },
+        "state": {
+          "country_uses_bio_ships": true
+        }
+      },
+      false
+    ],
+    [
+      "sh_local_work",
+      {
+        "stock": {
+          "minerals": 150
+        }
+      },
+      false
+    ],
+    [
+      "sh_line_country",
+      {
+        "level": 1
+      },
+      false
+    ],
+    [
+      "sh_gate_actor",
+      {
+        "state": {
+          "has_borders_trigger": false
+        }
+      },
+      false
+    ],
+    [
+      "sh_may_call",
+      {
+        "add": [
+          "sh_pace"
+        ]
+      },
+      false
+    ]
+  ],
+  "table": {
+    "default": {
+      "sh_active": true,
+      "sh_can_ask": true,
+      "sh_update_channel": true,
+      "sh_cooperate": true,
+      "sh_gate_actor": true,
+      "sh_may_call": true,
+      "sh_watch_budget": true,
+      "sh_local_work": true,
+      "sh_line_country": true
+    },
+    "player": {
+      "sh_active": false,
+      "sh_can_ask": false,
+      "sh_update_channel": false,
+      "sh_cooperate": false,
+      "sh_gate_actor": false,
+      "sh_may_call": false,
+      "sh_watch_budget": false,
+      "sh_local_work": false,
+      "sh_line_country": false
+    },
+    "multiplayer": {
+      "sh_active": false,
+      "sh_can_ask": false,
+      "sh_update_channel": false,
+      "sh_cooperate": false,
+      "sh_gate_actor": false,
+      "sh_may_call": false,
+      "sh_watch_budget": false,
+      "sh_local_work": false,
+      "sh_line_country": false
+    },
+    "unregistered": {
+      "sh_active": false,
+      "sh_can_ask": false,
+      "sh_update_channel": false,
+      "sh_cooperate": false,
+      "sh_gate_actor": false,
+      "sh_may_call": false,
+      "sh_watch_budget": false,
+      "sh_local_work": false,
+      "sh_line_country": false
+    },
+    "retired": {
+      "sh_active": false,
+      "sh_can_ask": false,
+      "sh_update_channel": false,
+      "sh_cooperate": false,
+      "sh_gate_actor": false,
+      "sh_may_call": false,
+      "sh_watch_budget": false,
+      "sh_local_work": false,
+      "sh_line_country": false
+    },
+    "marauder_raiders": {
+      "sh_active": false,
+      "sh_can_ask": false,
+      "sh_update_channel": false,
+      "sh_cooperate": false,
+      "sh_gate_actor": false,
+      "sh_may_call": false,
+      "sh_watch_budget": false,
+      "sh_local_work": false,
+      "sh_line_country": false
+    },
+    "dormant_marauders": {
+      "sh_active": false,
+      "sh_can_ask": false,
+      "sh_update_channel": false,
+      "sh_cooperate": false,
+      "sh_gate_actor": false,
+      "sh_may_call": false,
+      "sh_watch_budget": false,
+      "sh_local_work": false,
+      "sh_line_country": false
+    },
+    "gray_goo": {
+      "sh_active": false,
+      "sh_can_ask": false,
+      "sh_update_channel": false,
+      "sh_cooperate": false,
+      "sh_gate_actor": false,
+      "sh_may_call": false,
+      "sh_watch_budget": false,
+      "sh_local_work": false,
+      "sh_line_country": false
+    },
+    "fallen_empire": {
+      "sh_active": false,
+      "sh_can_ask": false,
+      "sh_update_channel": false,
+      "sh_cooperate": false,
+      "sh_gate_actor": false,
+      "sh_may_call": false,
+      "sh_watch_budget": false,
+      "sh_local_work": false,
+      "sh_line_country": false
+    },
+    "gate_builders": {
+      "sh_active": false,
+      "sh_can_ask": false,
+      "sh_update_channel": false,
+      "sh_cooperate": false,
+      "sh_gate_actor": false,
+      "sh_may_call": false,
+      "sh_watch_budget": false,
+      "sh_local_work": false,
+      "sh_line_country": false
+    },
+    "swarm": {
+      "sh_active": false,
+      "sh_can_ask": false,
+      "sh_update_channel": false,
+      "sh_cooperate": false,
+      "sh_gate_actor": false,
+      "sh_may_call": false,
+      "sh_watch_budget": false,
+      "sh_local_work": false,
+      "sh_line_country": false
+    },
+    "extradimensional": {
+      "sh_active": false,
+      "sh_can_ask": false,
+      "sh_update_channel": false,
+      "sh_cooperate": false,
+      "sh_gate_actor": false,
+      "sh_may_call": false,
+      "sh_watch_budget": false,
+      "sh_local_work": false,
+      "sh_line_country": false
+    },
+    "subject": {
+      "sh_active": true,
+      "sh_can_ask": false,
+      "sh_update_channel": false,
+      "sh_cooperate": false,
+      "sh_gate_actor": false,
+      "sh_may_call": false,
+      "sh_watch_budget": false,
+      "sh_local_work": true,
+      "sh_line_country": false
+    },
+    "nomad": {
+      "sh_active": true,
+      "sh_can_ask": false,
+      "sh_update_channel": false,
+      "sh_cooperate": false,
+      "sh_gate_actor": false,
+      "sh_may_call": false,
+      "sh_watch_budget": true,
+      "sh_local_work": false,
+      "sh_line_country": false
+    },
+    "inward": {
+      "sh_active": true,
+      "sh_can_ask": false,
+      "sh_update_channel": false,
+      "sh_cooperate": false,
+      "sh_gate_actor": false,
+      "sh_may_call": false,
+      "sh_watch_budget": true,
+      "sh_local_work": true,
+      "sh_line_country": true
+    },
+    "purifier": {
+      "sh_active": true,
+      "sh_can_ask": false,
+      "sh_update_channel": false,
+      "sh_cooperate": false,
+      "sh_gate_actor": false,
+      "sh_may_call": false,
+      "sh_watch_budget": true,
+      "sh_local_work": true,
+      "sh_line_country": true
+    },
+    "devourer": {
+      "sh_active": true,
+      "sh_can_ask": false,
+      "sh_update_channel": false,
+      "sh_cooperate": false,
+      "sh_gate_actor": false,
+      "sh_may_call": false,
+      "sh_watch_budget": true,
+      "sh_local_work": true,
+      "sh_line_country": true
+    },
+    "terminator": {
+      "sh_active": true,
+      "sh_can_ask": false,
+      "sh_update_channel": false,
+      "sh_cooperate": false,
+      "sh_gate_actor": false,
+      "sh_may_call": false,
+      "sh_watch_budget": true,
+      "sh_local_work": true,
+      "sh_line_country": true
+    },
+    "scorched": {
+      "sh_active": true,
+      "sh_can_ask": false,
+      "sh_update_channel": false,
+      "sh_cooperate": false,
+      "sh_gate_actor": false,
+      "sh_may_call": false,
+      "sh_watch_budget": true,
+      "sh_local_work": true,
+      "sh_line_country": true
+    },
+    "hive_scorched": {
+      "sh_active": true,
+      "sh_can_ask": false,
+      "sh_update_channel": false,
+      "sh_cooperate": false,
+      "sh_gate_actor": false,
+      "sh_may_call": false,
+      "sh_watch_budget": true,
+      "sh_local_work": true,
+      "sh_line_country": true
+    },
+    "perpetual_hunger": {
+      "sh_active": true,
+      "sh_can_ask": false,
+      "sh_update_channel": false,
+      "sh_cooperate": false,
+      "sh_gate_actor": false,
+      "sh_may_call": false,
+      "sh_watch_budget": true,
+      "sh_local_work": true,
+      "sh_line_country": true
+    },
+    "despoiler": {
+      "sh_active": true,
+      "sh_can_ask": true,
+      "sh_update_channel": true,
+      "sh_cooperate": false,
+      "sh_gate_actor": true,
+      "sh_may_call": true,
+      "sh_watch_budget": true,
+      "sh_local_work": true,
+      "sh_line_country": true
+    },
+    "hive": {
+      "sh_active": true,
+      "sh_can_ask": true,
+      "sh_update_channel": true,
+      "sh_cooperate": true,
+      "sh_gate_actor": true,
+      "sh_may_call": false,
+      "sh_watch_budget": true,
+      "sh_local_work": true,
+      "sh_line_country": true
+    },
+    "machine": {
+      "sh_active": true,
+      "sh_can_ask": true,
+      "sh_update_channel": true,
+      "sh_cooperate": true,
+      "sh_gate_actor": true,
+      "sh_may_call": false,
+      "sh_watch_budget": true,
+      "sh_local_work": true,
+      "sh_line_country": true
+    },
+    "ineligible_terminator": {
+      "sh_active": true,
+      "sh_can_ask": true,
+      "sh_update_channel": true,
+      "sh_cooperate": true,
+      "sh_gate_actor": false,
+      "sh_may_call": true,
+      "sh_watch_budget": true,
+      "sh_local_work": true,
+      "sh_line_country": true
+    },
+    "worker_coop": {
+      "sh_active": true,
+      "sh_can_ask": true,
+      "sh_update_channel": true,
+      "sh_cooperate": true,
+      "sh_gate_actor": true,
+      "sh_may_call": true,
+      "sh_watch_budget": true,
+      "sh_local_work": true,
+      "sh_line_country": true
+    }
+  }
+}

@@ -7,7 +7,6 @@ sh_echo = {
         from = {
             remove_country_flag = sh_due
             remove_country_flag = sh_caution
-            set_timed_country_flag = { flag = sh_pace days = 90 }
             if = {
                 limit = { is_difficulty > 1 }
                 remove_country_flag = sh_missed@root
@@ -17,7 +16,32 @@ sh_echo = {
                 sh_credit = { PEER = root }
             }
             log = "SIHAI FOLLOW UP"
-            sh_consider = yes
+            if = {
+                limit = { sh_free = yes }
+                sh_update_action = yes
+            }
+            else_if = {
+                limit = { NOT = { has_country_flag = sh_commit } }
+                set_timed_country_flag = { flag = sh_deferred days = 24 }
+                set_timed_country_flag = { flag = sh_deferred@root days = 24 }
+                log = "SIHAI UPDATE HELD"
+            }
+        }
+        if = {
+            limit = { from = { has_country_flag = sh_deferred has_country_flag = sh_deferred@root } }
+            country_event = { id = sihaiwater.120 days = 20 scopes = { from = from } }
+        }
+    }
+}
+# A read alone does not reserve a new action. Charge only a new commitment,
+# which sh_consider writes after confirming the actual native policy change.
+sh_update_action = {
+    if = {
+        limit = { sh_free = yes NOT = { has_country_flag = sh_commit } }
+        sh_consider = yes
+        if = {
+            limit = { has_country_flag = sh_commit }
+            set_timed_country_flag = { flag = sh_pace days = 90 }
         }
     }
 }

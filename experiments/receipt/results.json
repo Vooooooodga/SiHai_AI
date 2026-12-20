@@ -1,0 +1,244 @@
+{
+  "scope": "Script subsets with proxy predicates and supplied policy outcome. No game execution.",
+  "cases": 840,
+  "previous": {
+    "open": false,
+    "missed": false,
+    "unmet": false,
+    "useful": false,
+    "retry": true,
+    "score": 0,
+    "other": 1,
+    "flags": {
+      "sh_source@S": 180,
+      "sh_prompt@Q": 900,
+      "sh_retry_local": 450
+    },
+    "trace": [
+      "\"SIHAI UNRESOLVED [Root.GetName]\""
+    ]
+  },
+  "short": {
+    "open": false,
+    "missed": false,
+    "unmet": false,
+    "useful": false,
+    "retry": true,
+    "score": 1,
+    "other": 1,
+    "flags": {
+      "sh_source@S": 180,
+      "sh_prompt@Q": 900,
+      "sh_followed@S": 785,
+      "sh_scored@S": 245,
+      "sh_prompt@S": 1145,
+      "sh_commit": 3685,
+      "sh_pace": 175,
+      "sh_retry_local": 450
+    },
+    "trace": [
+      "\"SIHAI FOLLOW UP\"",
+      "\"SIHAI UPDATE HELD\"",
+      "\"SIHAI UPDATE REVIEW\"",
+      "sh_consider",
+      "\"SIHAI UNRESOLVED [Root.GetName]\""
+    ],
+    "timeline": [
+      {
+        "day": 65,
+        "flags": {
+          "sh_report": 180,
+          "sh_recent": 80,
+          "sh_spare": 180,
+          "sh_source@S": 180,
+          "sh_prompt@Q": 900,
+          "sh_pace": 78,
+          "sh_rx_attempt": 125,
+          "sh_followed@S": 785,
+          "sh_scored@S": 245,
+          "sh_prompt@S": 1145,
+          "sh_deferred": 89,
+          "sh_deferred@S": 89
+        },
+        "supplier": {
+          "sh_pace": 155
+        },
+        "trace": [
+          "\"SIHAI FOLLOW UP\"",
+          "\"SIHAI UPDATE HELD\""
+        ]
+      },
+      {
+        "day": 85,
+        "flags": {
+          "sh_report": 180,
+          "sh_spare": 180,
+          "sh_source@S": 180,
+          "sh_prompt@Q": 900,
+          "sh_rx_attempt": 125,
+          "sh_followed@S": 785,
+          "sh_scored@S": 245,
+          "sh_prompt@S": 1145,
+          "sh_commit": 3685,
+          "sh_pace": 175
+        },
+        "supplier": {
+          "sh_pace": 155
+        },
+        "trace": [
+          "\"SIHAI FOLLOW UP\"",
+          "\"SIHAI UPDATE HELD\"",
+          "\"SIHAI UPDATE REVIEW\"",
+          "sh_consider"
+        ]
+      }
+    ],
+    "pending": [
+      85
+    ]
+  },
+  "long": {
+    "open": false,
+    "missed": false,
+    "unmet": false,
+    "useful": false,
+    "retry": true,
+    "score": 1,
+    "other": 1,
+    "flags": {
+      "sh_source@S": 180,
+      "sh_prompt@Q": 900,
+      "sh_pace": 112,
+      "sh_followed@S": 785,
+      "sh_scored@S": 245,
+      "sh_prompt@S": 1145,
+      "sh_retry_local": 450
+    },
+    "trace": [
+      "\"SIHAI FOLLOW UP\"",
+      "\"SIHAI UPDATE HELD\"",
+      "\"SIHAI UNRESOLVED [Root.GetName]\""
+    ],
+    "timeline": [
+      {
+        "day": 65,
+        "flags": {
+          "sh_report": 180,
+          "sh_recent": 80,
+          "sh_spare": 180,
+          "sh_source@S": 180,
+          "sh_prompt@Q": 900,
+          "sh_pace": 112,
+          "sh_rx_attempt": 125,
+          "sh_followed@S": 785,
+          "sh_scored@S": 245,
+          "sh_prompt@S": 1145,
+          "sh_deferred": 89,
+          "sh_deferred@S": 89
+        },
+        "supplier": {
+          "sh_pace": 155
+        },
+        "trace": [
+          "\"SIHAI FOLLOW UP\"",
+          "\"SIHAI UPDATE HELD\""
+        ]
+      },
+      {
+        "day": 85,
+        "flags": {
+          "sh_report": 180,
+          "sh_spare": 180,
+          "sh_source@S": 180,
+          "sh_prompt@Q": 900,
+          "sh_pace": 112,
+          "sh_rx_attempt": 125,
+          "sh_followed@S": 785,
+          "sh_scored@S": 245,
+          "sh_prompt@S": 1145
+        },
+        "supplier": {
+          "sh_pace": 155
+        },
+        "trace": [
+          "\"SIHAI FOLLOW UP\"",
+          "\"SIHAI UPDATE HELD\""
+        ]
+      }
+    ],
+    "pending": [
+      85
+    ]
+  },
+  "interrupted": {
+    "open": false,
+    "missed": false,
+    "unmet": false,
+    "useful": false,
+    "retry": true,
+    "score": 1,
+    "other": 1,
+    "flags": {
+      "sh_source@S": 180,
+      "sh_prompt@Q": 900,
+      "sh_followed@S": 785,
+      "sh_scored@S": 245,
+      "sh_prompt@S": 1145,
+      "sh_retry_local": 450
+    },
+    "trace": [
+      "\"SIHAI FOLLOW UP\"",
+      "\"SIHAI UPDATE HELD\"",
+      "\"SIHAI UNRESOLVED [Root.GetName]\""
+    ],
+    "timeline": [
+      {
+        "day": 65,
+        "flags": {
+          "sh_report": 180,
+          "sh_recent": 80,
+          "sh_spare": 180,
+          "sh_source@S": 180,
+          "sh_prompt@Q": 900,
+          "sh_pace": 78,
+          "sh_rx_attempt": 125,
+          "sh_followed@S": 785,
+          "sh_scored@S": 245,
+          "sh_prompt@S": 1145,
+          "sh_deferred": 89,
+          "sh_deferred@S": 89
+        },
+        "supplier": {
+          "sh_pace": 155
+        },
+        "trace": [
+          "\"SIHAI FOLLOW UP\"",
+          "\"SIHAI UPDATE HELD\""
+        ]
+      },
+      {
+        "day": 85,
+        "flags": {
+          "sh_report": 180,
+          "sh_spare": 180,
+          "sh_source@S": 180,
+          "sh_prompt@Q": 900,
+          "sh_rx_attempt": 125,
+          "sh_followed@S": 785,
+          "sh_scored@S": 245,
+          "sh_prompt@S": 1145
+        },
+        "supplier": {
+          "sh_pace": 155
+        },
+        "trace": [
+          "\"SIHAI FOLLOW UP\"",
+          "\"SIHAI UPDATE HELD\""
+        ]
+      }
+    ],
+    "pending": [
+      85
+    ]
+  }
+}

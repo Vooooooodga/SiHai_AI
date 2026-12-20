@@ -1,0 +1,10 @@
+Inspection of the isolated run only. No dump, telemetry payload or full crash log is distributed.
+game_arch=arm64
+hooks=57
+game_signal=5
+worker=libPDXSDK TelemetryQueue::ProcessTelemetry
+observed_stack=TelemetryV3::AddEvent, TelemetryHelper::AddEvents, RapidJSON allocator
+shutdown_complete=absent
+guard_after_exit=pending
+secondary_loader_message=different process, x86_64 requested, arm64 library
+cause=undetermined

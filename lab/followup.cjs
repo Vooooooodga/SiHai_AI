@@ -3,15 +3,19 @@
 const a=require('node:assert/strict');
 const {get,parse}=require('./syntax.cjs');
 const {step,state}=require('./learning.cjs');
-const events=parse('events/sihai.txt');
+const live=parse('events/sihai.txt');
+const rc5=parse('../../experiments/receipt/rc5.fixture');
+const source=parse('common/scripted_effects/sihai_source.txt');
+const receive=get(parse('common/scripted_triggers/sihai_source.txt'),'sh_update_channel');
 const rc4=parse('../../experiments/attribution/rc4.fixture');
 const effects=parse('common/scripted_effects/sihai.txt');
-const echo=get(parse('common/scripted_effects/sihai_source.txt'),'sh_echo');
+const echo=get(rc5,'sh_echo');
 const free=get(parse('common/scripted_triggers/sihai.txt'),'sh_free');
 const event=(tree,n)=>tree.find(([k,,v])=>k==='country_event'&&get(v,'id')==='sihaiwater.'+n)[2];
 const rows=(tree,k)=>tree.flatMap(([key,,v])=>[...(key===k?[v]:[]),...(Array.isArray(v)?rows(v,k):[])]);
-// .15 remains guarded by the rc.3 comparison in followup-check.cjs.
-// Use the archived .5 with those shared definitions for historical replay.
+// Reconstruct the pre-receipt rules for historical tests. The new event
+// is not scheduled by those rules. Use archived .5 for rc.4 and .15 for rc.5.
+const events=live.map(t=>t[2]===event(live,15)?[t[0],t[1],event(rc5,15)]:t);
 const prior5=event(events,5);
 const historical=events.map(t=>t[2]===prior5?[t[0],t[1],event(rc4,5)]:t);
 const accept=get(get(effects,'sh_accept'),'from');
@@ -23,11 +27,13 @@ const defaults={active:true,speaker:true,busy:false,war:false,danger:false,alarm
   need:true,comm:true,rival:false,hostile:false,burned:false,intel:false,eligible:true};
 // R receives the advisory and S sends it. R can know the state of its own channel.
 // Keep the sender's own alarm, budget, exposure and willingness off the receiver.
-function simulate(tree,{level=4,receiver={},sender={},reply='silent',end={},extra={},drop=false,late=0,priorRelief=false}={}){
+function simulate(tree,{level=4,receiver={},sender={},reply='silent',end={},extra={},drop=false,late=0,priorRelief=false,duplicate=false,canCommit=false,reviewChange={},sourceChange={},lag=0}={}){
  const r={id:'R',...defaults,...receiver,flags:{sh_report:180,sh_due:110,sh_recent:80,
    sh_spare:180,'sh_source@S':180,...(priorRelief?{'sh_useful@S':550}:{}),'sh_prompt@Q':900,...extra}};
  const s={id:'S',...defaults,...sender,flags:{}};
- const trace=[];
+ const trace=[],timeline=[],pending=[];
+ const current=tree===live;
+ const snap=()=>timeline.push({day,flags:{...r.flags},supplier:{...s.flags},trace:[...trace]});
  let day,root,from;
  const key=v=>v.replace('@root','@'+root.id).replace('@from','@'+from.id);
  const flag=(who,f)=>who.flags[key(f)]>day;
@@ -50,12 +56,14 @@ function simulate(tree,{level=4,receiver={},sender={},reply='silent',end={},extr
       return {has_communications:who.comm,is_at_war_with:who.war,is_hostile:who.hostile,has_rival:who.rival}[k];
     case 'sh_sensitive_link':a.notEqual(resolve(who,get(v,'PEER')),who);return who.burned;
     case 'has_intel':a.equal(get(v,'intel'),'resource_production');a.equal(resolve(who,get(v,'who')),s);return who.intel;
+    case 'is_same_value':return resolve(who,v)===who;
+    case 'sh_update_channel':a.equal(who,r);return receive.every(t=>cond(who,t));
     case 'sh_free':a.equal(v,'yes');return free.every(t=>cond(who,t));
     case 'sh_surplus':a.equal(who,s);a.equal(v,'yes');return reply==='echo';
     case 'sh_contact':a.equal(who,s);a.equal(v,'yes');return who.active&&who.speaker&&who.eligible;
     case 'sh_active':return who.active;
     case 'sh_speaker':return who.active&&who.speaker;
-    case 'sh_wait_possible':a.equal(who,r);return who.active&&who.speaker&&who.need&&!who.war&&!who.danger;
+    case 'sh_wait_possible':a.equal(who,r);return who.active&&who.speaker&&who.need&&!who.war&&!who.danger&&!flag(who,'sh_reset');
     case 'sh_special_danger':return who.danger===(v==='yes');
     case 'is_at_war':return who.war===(v==='yes');
     default:throw Error('unknown guard '+k);
@@ -65,7 +73,7 @@ function simulate(tree,{level=4,receiver={},sender={},reply='silent',end={},extr
   let taken=false;
   for(const [k,op,v] of actions){
    a.equal(op,'=');
-   if(k==='if'||k==='else'){
+   if(k==='if'||k==='else'||k==='else_if'){
      if(k==='if')taken=false;
      if(!taken&&(k==='else'||get(v,'limit').every(t=>cond(who,t)))){
        taken=true;run(who,v.filter(([name])=>name!=='limit'));
@@ -81,7 +89,19 @@ function simulate(tree,{level=4,receiver={},sender={},reply='silent',end={},extr
      a.equal(who,r);a.equal(resolve(who,get(v,'PEER')),s);
      who.flags=step(who.flags,day,level,'S',k==='sh_credit'?1:-1);
    }else if(k==='sh_forget')run(who,get(effects,k));
-   else if(k==='sh_echo')run(who,echo);
+   else if(k==='sh_echo')run(who,current?get(source,k):echo);
+   else if(k==='sh_update_action')run(who,get(source,k));
+   else if(k==='country_event'){
+     a.equal(who,s);a.equal(root,s);a.equal(from,r);
+     a.equal(get(v,'id'),'sihaiwater.120');a.equal(get(get(v,'scopes'),'from'),'from');
+     pending.push(day+Number(get(v,'days')));
+   }else if(current&&k==='sh_consider'){
+     a.equal(who,r);a.equal(root,s);
+     trace.push(k);
+     // Explicit boundary: the native policy and its other eligibility tests are
+     // a supplied outcome here. Only the in-game paired tests can confirm them.
+     if(canCommit)who.flags.sh_commit=day+3600;
+   }
    else if(k==='log')trace.push(v);
    else if(['sh_consider','sh_close_partnership'].includes(k))trace.push(k);
    else throw Error('unknown action '+k);
@@ -98,13 +118,24 @@ function simulate(tree,{level=4,receiver={},sender={},reply='silent',end={},extr
    if(w.alarm)w.flags.sh_alarm=180;
  }
  deliver(15,revisit,s,r);
+ if(duplicate)deliver(15,revisit+1,s,r);
  const open=flag(r,'sh_rx_open@S');
+ if(current)snap();
  if(drop)run(r,get(effects,'sh_forget'));
+ if(current){
+   const apply=(who,{set={},...props})=>{Object.assign(who,props);Object.assign(who.flags,set)};
+   apply(r,reviewChange);apply(s,sourceChange);
+   a(pending.length<=1);
+   for(const t of pending){
+     deliver(120,t+lag,s,r);snap();
+     if(duplicate){deliver(120,t+lag+1,s,r);snap()}
+   }
+ }
  Object.assign(r,defaults,end);
  Object.assign(s,defaults);
  deliver(5,review+late,r,s);
  return {open,missed:flag(r,'sh_missed@S'),unmet:flag(r,'sh_unmet@S'),useful:flag(r,'sh_useful@S'),
-   retry:flag(r,'sh_retry_local'),score:state(r.flags,'S'),other:state(r.flags,'Q'),flags:r.flags,trace};
+   retry:flag(r,'sh_retry_local'),score:state(r.flags,'S'),other:state(r.flags,'Q'),flags:r.flags,trace,...(current?{timeline,pending}:{})};
 }
 const sample=v=>Object.fromEntries(Object.entries(v).filter(([k])=>!['flags','trace'].includes(k)));
 // Replay the next evaluation of the same supplier, assuming another legal SPARE
@@ -155,4 +186,4 @@ function nextReport(result,{day=480,level=4,allowed=true,loss=true,late=false,
  if(reserve)flags.sh_caution=day+110;
  return {reserve,eligible:stance.every(check)};
 }
-module.exports={simulate,nextReport,events,historical,rc4,event,rows,sample,revisit,review};
+module.exports={live,simulate,nextReport,events,historical,rc4,event,rows,sample,revisit,review};

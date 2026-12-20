@@ -81,6 +81,6 @@ for(const year of [2220,2315,2420]){
  comparisons.push({year,fanatic_materialist_xenophile:x,materialist_fanatic_xenophile:y,fanatic_materialist_xenophobe:other,
    pacifist_xenophobe_no_pacts:baseline,inward_no_pacts:inward,homicidal_hive_gate_probe:blocked});
 }
-console.log(JSON.stringify({scope:'rc.5 static direct references and offline proxy cases only',
+console.log(JSON.stringify({scope:'Static direct references and offline proxy cases only',
  files:inputs.length,authority,ethics,absent,speaker_default:speaker(),speaker_exclusions:eligibility,
  comparisons,refs},null,2));

@@ -261,26 +261,21 @@ country_event = {
         sh_active = yes
         exists = from
         from = {
-            sh_wait_possible = yes
-            sh_free = yes
-            has_country_flag = sh_report
+            sh_update_channel = yes
             has_country_flag = sh_due
-            has_country_flag = sh_source@root
-            has_country_flag = sh_spare
-            has_communications = root
-            NOR = {
-                has_country_flag = sh_former@root
-                is_hostile = root
-                has_rival = root
-                sh_sensitive_link = { PEER = root }
-                has_intel = { who = root intel = resource_production }
-            }
+            NOT = { has_country_flag = sh_rx_attempt }
         }
     }
     immediate = {
-        # The recipient could listen on the appointed day. Do this before any
-        # private sender check. It says nothing about why a reply might be absent.
-        from = { set_timed_country_flag = { flag = sh_rx_open@root days = 40 } }
+        # One observation per report. At reduced attention remember an actual
+        # update, but do not infer a missed message from silence.
+        from = {
+            set_timed_country_flag = { flag = sh_rx_attempt days = 60 }
+            if = {
+                limit = { sh_free = yes }
+                set_timed_country_flag = { flag = sh_rx_open@root days = 40 }
+            }
+        }
         if = {
             limit = {
                 sh_speaker = yes
@@ -312,7 +307,6 @@ country_event = {
                         from = {
                             sh_close_partnership = yes
                             sh_forget = yes
-                            set_timed_country_flag = { flag = sh_pace days = 90 }
                             remove_country_flag = sh_missed@root
                             remove_country_flag = sh_followed@root
                             remove_country_flag = sh_corrected@root
@@ -329,6 +323,53 @@ country_event = {
                         set_timed_country_flag = { flag = sh_reneged@from days = 720 }
                     }
                 }
+            }
+        }
+    }
+}
+
+# Day 85, before the regular outcome check on day 90. Keep the original
+# supplier as ROOT for the existing policy and partnership scopes. No new
+# message or access to its private stock, workload or current willingness.
+country_event = {
+    id = sihaiwater.120
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        sh_active = yes
+        exists = from
+        from = {
+            sh_active = yes
+            has_country_flag = sh_deferred
+            has_country_flag = sh_deferred@root
+            has_country_flag = sh_source@root
+        }
+    }
+    immediate = {
+        from = {
+            remove_country_flag = sh_deferred
+            remove_country_flag = sh_deferred@root
+        }
+        if = {
+            limit = {
+                sh_speaker = yes
+                has_communications = from
+                NOR = {
+                    is_at_war_with = from
+                    is_hostile = from
+                    has_rival = from
+                    has_country_flag = sh_reset
+                }
+                from = {
+                    sh_update_channel = yes
+                    sh_free = yes
+                    has_country_flag = sh_rx_attempt
+                    NOT = { has_country_flag = sh_due }
+                }
+            }
+            from = {
+                log = "SIHAI UPDATE REVIEW"
+                sh_update_action = yes
             }
         }
     }

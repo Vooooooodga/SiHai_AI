@@ -1,0 +1,105 @@
+# Archived receipt behavior from v0.26.0-rc.5 for comparison only.
+country_event = {
+    id = sihaiwater.15
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        sh_active = yes
+        exists = from
+        from = {
+            sh_wait_possible = yes
+            sh_free = yes
+            has_country_flag = sh_report
+            has_country_flag = sh_due
+            has_country_flag = sh_source@root
+            has_country_flag = sh_spare
+            has_communications = root
+            NOR = {
+                has_country_flag = sh_former@root
+                is_hostile = root
+                has_rival = root
+                sh_sensitive_link = { PEER = root }
+                has_intel = { who = root intel = resource_production }
+            }
+        }
+    }
+    immediate = {
+        # The recipient could listen on the appointed day. Do this before any
+        # private sender check. It says nothing about why a reply might be absent.
+        from = { set_timed_country_flag = { flag = sh_rx_open@root days = 40 } }
+        if = {
+            limit = {
+                sh_speaker = yes
+                sh_free = yes
+                is_at_war = no
+                sh_special_danger = no
+                has_communications = from
+                NOR = {
+                    is_at_war_with = from
+                    is_hostile = from
+                    has_rival = from
+                    has_country_flag = sh_alarm
+                    sh_sensitive_link = { PEER = from }
+                }
+            }
+            if = {
+                limit = { sh_surplus = yes }
+                sh_echo = yes
+            }
+            else = {
+                random_list = {
+                    80 = {
+                        modifier = { factor = 1.5 has_commercial_pact = from }
+                        modifier = { factor = 1.3 has_country_flag = sh_prompt@from }
+                        modifier = { factor = 0.8 has_country_flag = sh_late_peer@from }
+                        modifier = { factor = 1.25 is_egalitarian = yes }
+                        modifier = { factor = 0.5 has_country_flag = sh_guard }
+                        set_timed_country_flag = { flag = sh_pace days = 90 }
+                        from = {
+                            sh_close_partnership = yes
+                            sh_forget = yes
+                            set_timed_country_flag = { flag = sh_pace days = 90 }
+                            remove_country_flag = sh_missed@root
+                            remove_country_flag = sh_followed@root
+                            remove_country_flag = sh_corrected@root
+                            set_timed_country_flag = { flag = sh_corrected@root days = 720 }
+                            sh_credit = { PEER = root }
+                            set_timed_country_flag = { flag = sh_retry_local days = 180 }
+                        }
+                        log = "SIHAI RETRACT"
+                    }
+                    20 = {
+                        modifier = { factor = 0 OR = { has_defensive_pact = from has_commercial_pact = from } }
+                        modifier = { factor = 1.7 opinion = { who = from value < -20 } }
+                        modifier = { factor = 1.25 is_authoritarian = yes }
+                        set_timed_country_flag = { flag = sh_reneged@from days = 720 }
+                    }
+                }
+            }
+        }
+    }
+}
+
+# A repeat is an observable check-in. It is not a second independent source.
+# Caller .15 validates both parties, this exact report, current need and opportunity.
+sh_echo = {
+    if = {
+        limit = { from = { has_country_flag = sh_due has_country_flag = sh_source@root has_country_flag = sh_report has_country_flag = sh_spare } }
+        set_timed_country_flag = { flag = sh_pace days = 90 }
+        from = {
+            remove_country_flag = sh_due
+            remove_country_flag = sh_caution
+            set_timed_country_flag = { flag = sh_pace days = 90 }
+            if = {
+                limit = { is_difficulty > 1 }
+                remove_country_flag = sh_missed@root
+                remove_country_flag = sh_corrected@root
+                remove_country_flag = sh_followed@root
+                set_timed_country_flag = { flag = sh_followed@root days = 720 }
+                sh_credit = { PEER = root }
+            }
+            log = "SIHAI FOLLOW UP"
+            sh_consider = yes
+        }
+    }
+}

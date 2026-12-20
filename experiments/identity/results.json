@@ -1,5 +1,5 @@
 {
-  "scope": "rc.5 static direct references and offline proxy cases only",
+  "scope": "Static direct references and offline proxy cases only",
   "files": 71,
   "authority": [
     "is_democratic_authority",
@@ -443,7 +443,7 @@
     "is_materialist": [
       {
         "file": "common/scripted_effects/sihai.txt",
-        "line": 87,
+        "line": 89,
         "value": "yes"
       },
       {
@@ -526,7 +526,7 @@
       },
       {
         "file": "events/sihai.txt",
-        "line": 309,
+        "line": 304,
         "value": "yes"
       }
     ],
@@ -543,7 +543,7 @@
       },
       {
         "file": "events/sihai.txt",
-        "line": 328,
+        "line": 322,
         "value": "yes"
       }
     ],

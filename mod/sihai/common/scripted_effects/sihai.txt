@@ -1,4 +1,6 @@
 sh_forget = {
+    remove_country_flag = sh_rx_attempt
+    remove_country_flag = sh_deferred
     remove_country_flag = sh_due
     remove_country_flag = sh_caution
     remove_country_flag = sh_asking
@@ -116,6 +118,9 @@ sh_accept = {
     from = {
         remove_country_flag = sh_asking
         remove_country_flag = sh_wait@root
+        remove_country_flag = sh_rx_attempt
+        remove_country_flag = sh_deferred
+        remove_country_flag = sh_deferred@root
         remove_country_flag = sh_rx_open@root
         set_timed_country_flag = { flag = sh_report days = 180 }
         set_timed_country_flag = { flag = sh_source@root days = 180 }

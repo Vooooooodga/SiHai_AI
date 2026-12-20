@@ -1,0 +1,3 @@
+mode=six matrix=6 ai=1 scheduler=1 threads_from_parent=0
+exit=133
+verified=no

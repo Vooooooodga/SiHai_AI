@@ -1,5 +1,7 @@
 # 四海 AI 0.25.0 · 单机实验版
 
+> **研究分支，退出验收失败，暂不试用。** [收信与行动实测](experiments/receipt/README.md)中，AI 在冷却中记录更新，20 天后才转为合作。菜单退出异常，已停止追加启动。下文的试用包及预览说明属于早期版本。
+
 > 本分支最新试用包为 **0.26.0-rc.5**。见[本版安装与回退](experiments/attribution/preview/README.txt)、[供给归因实测](experiments/attribution/LIVE.zh.md)与[年度选择离线对照](experiments/diversity/README.md)。下文保留 0.25.0 朋友试用包说明。各版请勿混装。
 
 **先安装**　退出游戏与启动器，解压「SihaiAI-0.25.0-playtest.zip」。只把解压后 mod 目录里的 sihai.mod 和 sihai 文件夹放到《群星》用户数据目录的 mod 中。已有同名文件时先移出备份。单独建立测试播放集，启用并开单人新局。回退时停用并恢复启用前的存档或另开新局。不要安装源码包和 QA 模块。更多细节见本页「安装与回退」。
