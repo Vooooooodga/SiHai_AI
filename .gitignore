@@ -2,6 +2,7 @@
 *.sav
 *.dylib
 *.zip
+!playtest/SihaiAI-playtest.zip
 *.exe
 *.dll
 *.so

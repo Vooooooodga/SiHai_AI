@@ -28,10 +28,7 @@ sh_forget_fleet_views = {
                     OR = { has_country_flag = sh_parity@prev has_country_flag = sh_outmatched@prev has_country_flag = sh_economy_even@prev has_country_flag = sh_science_even@prev }
                 }
             }
-            root = { sh_erase_assessment = {
-    remove_country_flag = sh_economy_even@$PARTY$
-    remove_country_flag = sh_science_even@$PARTY$
-    remove_country_flag = sh_verify_position@$PARTY$ PARTY = prev } }
+            root = { sh_erase_assessment = { PARTY = prev } }
         }
         remove_country_flag = sh_any_assessment
     }
