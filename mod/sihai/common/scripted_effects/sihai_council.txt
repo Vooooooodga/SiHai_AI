@@ -16,8 +16,8 @@ sh_council28_select = {
             limit = { has_agenda_selected = agenda_$TOPIC$ }
             sh_strategy_spend = yes
             set_timed_country_flag = { flag = sh_council28_lock_$TOPIC$ days = 10830 }
-            log = "SIHAI COUNCIL [Root.GetName] selected agenda_$TOPIC$"
+            log = "SIHAI COUNCIL selected agenda_$TOPIC$"
         }
-        else = { log = "SIHAI COUNCIL [Root.GetName] selection unconfirmed agenda_$TOPIC$" }
+        else = { log = "SIHAI COUNCIL selection unconfirmed agenda_$TOPIC$" }
     }
 }

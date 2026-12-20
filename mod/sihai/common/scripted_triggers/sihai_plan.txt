@@ -112,7 +112,13 @@ sh_rationing = {
 }
 
 sh_urgent_front = {
-    OR = { is_at_war = yes sh_special_danger = yes sh_joint_alert = yes OR = { has_country_flag = sh_worsening has_country_flag = sh_defend } }
+    OR = {
+        is_at_war = yes
+        sh_special_danger = yes
+        # Inline sh_joint_alert for the world program's trigger depth.
+        AND = { has_country_flag = sh_notice has_country_flag = sh_extra sh_speaker = yes }
+        OR = { has_country_flag = sh_worsening has_country_flag = sh_defend }
+    }
 }
 
 sh_free_plan = {

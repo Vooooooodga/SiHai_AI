@@ -18,7 +18,7 @@ sh_war28_record = {
         if = {
             limit = { has_country_flag = sh_war28_$RESULT$@$PEER$ }
             sh_hurt28_remember = { PEER = $PEER$ ATTACKER = $ATTACKER$ DEFENDER = $DEFENDER$ }
-            log = "SIHAI PEACE [This.GetName] $RESULT$ recorded"
+            log = "SIHAI PEACE $RESULT$ recorded"
             # Address only the human principal, never an uninvolved observer.
             # This message discloses no private plans or third-party intelligence.
             if = {

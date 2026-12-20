@@ -44,25 +44,25 @@ sh_probe_review = {
         set_timed_country_flag = { flag = sh_probe_pending days = 100 }
         set_timed_country_flag = { flag = sh_probe_spacing days = 300 }
         country_event = { id = sihaiwater.229 days = 95 scopes = { from = from } }
-        log = "SIHAI PROBE review scheduled [Root.GetName] / [From.GetName]"
+        log = "SIHAI PROBE review scheduled \\[Root.GetName] / \\[From.GetName]"
     }
-    else = { log = "SIHAI PROBE baseline only [Root.GetName] / [From.GetName]" }
+    else = { log = "SIHAI PROBE baseline only \\[Root.GetName] / \\[From.GetName]" }
 }
 sh_probe_invest = {
     set_timed_country_flag = { flag = sh_probe_bid days = 185 }
     set_timed_country_flag = { flag = sh_probe_continue days = 150 }
     country_event = { id = sihaiwater.231 days = 60 scopes = { from = from } }
-    log = "SIHAI PROBE ship preference opened [Root.GetName] / [From.GetName]"
+    log = "SIHAI PROBE ship preference opened \\[Root.GetName] / \\[From.GetName]"
     if = {
         limit = { sh_probe_conversion = yes }
         sh_shift_industry = yes
         if = {
             limit = { has_policy_flag = economic_policy_military has_country_flag = sh_conversion }
-            log = "SIHAI PROBE policy confirmed [Root.GetName] / [From.GetName]"
+            log = "SIHAI PROBE policy confirmed \\[Root.GetName] / \\[From.GetName]"
         }
-        else = { log = "SIHAI PROBE policy unconfirmed [Root.GetName] / [From.GetName]" }
+        else = { log = "SIHAI PROBE policy unconfirmed \\[Root.GetName] / \\[From.GetName]" }
     }
-    else = { log = "SIHAI PROBE no policy request [Root.GetName] / [From.GetName]" }
+    else = { log = "SIHAI PROBE no policy request \\[Root.GetName] / \\[From.GetName]" }
     if = {
         limit = { NOT = { has_country_flag = sh_pace } }
         set_timed_country_flag = { flag = sh_pace days = 90 }

@@ -14,5 +14,5 @@ sh_sol_record = {
     }
     set_timed_country_flag = { flag = sh_sol_pending days = 45 }
     country_event = { id = sihaiwater.218 days = 30 scopes = { from = $ALLY$ fromfrom = fromfrom.solar_system } }
-    log = "SIHAI SOLIDARITY observed local engagement [This.GetName]"
+    log = "SIHAI SOLIDARITY observed local engagement"
 }

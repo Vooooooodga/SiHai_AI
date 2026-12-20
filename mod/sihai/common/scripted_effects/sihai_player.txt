@@ -38,7 +38,7 @@ sh_route28_record = {
             limit = { NOT = { has_opinion_modifier = { who = from modifier = sihai_opinion_route_$NEW$ } } }
             add_opinion_modifier = { who = from modifier = sihai_opinion_route_$NEW$ }
         }
-        log = "SIHAI ROUTE [Root.GetName] $NEW$ after two observations"
+        log = "SIHAI ROUTE $NEW$ after two observations"
     }
 }
 # Same single offer, lock, first move, acknowledgement and checks as .142.

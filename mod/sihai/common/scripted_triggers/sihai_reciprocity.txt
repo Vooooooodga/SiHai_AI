@@ -1,6 +1,11 @@
 # The responder considers the advantage of unilateral transit. No foreign intent checks.
 sh_uses_one_way_route = {
-    sh_access_recipient = yes
+    # Inline sh_access_recipient to shorten the transit decision chain.
+    has_country_flag = sh_access_in
+    exists = from
+    has_country_flag = sh_access_by@from
+    sh_access_live = yes
+    has_closed_borders = from
     has_ai_expansion_plan = yes
     is_difficulty > 2
     NOR = {

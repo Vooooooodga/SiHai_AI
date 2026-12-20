@@ -74,7 +74,7 @@ sh_dev_begin = {
         set_timed_country_flag = { flag = sh_dev_$PRODUCT$ days = 570 }
     }
     planet_event = { id = sihaiwater.232 days = 540 scopes = { from = root } }
-    log = "SIHAI DEVELOPMENT $PRODUCT$ start [Root.GetName] / [This.GetName]"
+    log = "SIHAI DEVELOPMENT $PRODUCT$ start"
 }
 # The intermediate check already read the designation and occupied jobs.
 sh_dev_midpoint = {
@@ -85,7 +85,7 @@ sh_dev_midpoint = {
             set_timed_country_flag = { flag = sh_dev_grant days = 150 }
             if = {
                 limit = { sh_dev_funding = yes }
-                log = "SIHAI DEVELOPMENT planet budget eligible [This.GetName] / [Root.GetName]"
+                log = "SIHAI DEVELOPMENT planet budget eligible \\[This.GetName] / \\[Root.GetName]"
             }
         }
     }
@@ -114,23 +114,23 @@ sh_dev_compare = {
         }
         if = {
             limit = { check_variable = { which = sh_dev_jobs_after value > sh_dev_jobs_before } }
-            log = "SIHAI DEVELOPMENT $PRODUCT$ workforce rose [From.GetName] / [Root.GetName]"
+            log = "SIHAI DEVELOPMENT $PRODUCT$ workforce rose"
         }
         else_if = {
             limit = { check_variable = { which = sh_dev_jobs_after value < sh_dev_jobs_before } }
-            log = "SIHAI DEVELOPMENT $PRODUCT$ workforce fell [From.GetName] / [Root.GetName]"
+            log = "SIHAI DEVELOPMENT $PRODUCT$ workforce fell"
         }
-        else = { log = "SIHAI DEVELOPMENT $PRODUCT$ workforce flat [From.GetName] / [Root.GetName]" }
+        else = { log = "SIHAI DEVELOPMENT $PRODUCT$ workforce flat" }
         from = {
             if = {
                 limit = { check_variable = { which = sh_dev_net_after value > sh_dev_net_before } }
-                log = "SIHAI DEVELOPMENT $ACCOUNT$ net improved [This.GetName] / [Root.GetName]"
+                log = "SIHAI DEVELOPMENT $ACCOUNT$ net improved"
             }
             else_if = {
                 limit = { check_variable = { which = sh_dev_net_after value < sh_dev_net_before } }
-                log = "SIHAI DEVELOPMENT $ACCOUNT$ net fell [This.GetName] / [Root.GetName]"
+                log = "SIHAI DEVELOPMENT $ACCOUNT$ net fell"
             }
-            else = { log = "SIHAI DEVELOPMENT $ACCOUNT$ net flat [This.GetName] / [Root.GetName]" }
+            else = { log = "SIHAI DEVELOPMENT $ACCOUNT$ net flat" }
             if = {
                 limit = { is_difficulty > 2 }
                 # One short-lived lesson per product. Mixed evidence is neutral.
@@ -152,7 +152,7 @@ sh_dev_compare = {
                         sh_runway_short = no
                     }
                     set_timed_country_flag = { flag = sh_gain_$PRODUCT$ days = 1440 }
-                    log = "SIHAI DEVELOPMENT $PRODUCT$ encourage [This.GetName]"
+                    log = "SIHAI DEVELOPMENT $PRODUCT$ encourage"
                 }
                 else_if = {
                     limit = {
@@ -161,22 +161,22 @@ sh_dev_compare = {
                         check_variable = { which = sh_dev_net_after value < 0 }
                     }
                     set_timed_country_flag = { flag = sh_cost_$PRODUCT$ days = 1440 }
-                    log = "SIHAI DEVELOPMENT $PRODUCT$ caution [This.GetName]"
+                    log = "SIHAI DEVELOPMENT $PRODUCT$ caution"
                 }
-                else = { log = "SIHAI DEVELOPMENT $PRODUCT$ mixed [This.GetName]" }
+                else = { log = "SIHAI DEVELOPMENT $PRODUCT$ mixed" }
             }
         }
     }
-    else = { log = "SIHAI DEVELOPMENT $PRODUCT$ insufficient readings [From.GetName] / [Root.GetName]" }
+    else = { log = "SIHAI DEVELOPMENT $PRODUCT$ insufficient readings" }
 }
 sh_dev_area = {
     if = {
         limit = { is_variable_set = sh_dev_districts }
         if = {
             limit = { num_districts = { type = $DISTRICT$ value > sh_dev_districts } }
-            log = "SIHAI DEVELOPMENT $DISTRICT$ grew [From.GetName] / [Root.GetName]"
+            log = "SIHAI DEVELOPMENT $DISTRICT$ grew"
         }
-        else = { log = "SIHAI DEVELOPMENT $DISTRICT$ no net growth [From.GetName] / [Root.GetName]" }
+        else = { log = "SIHAI DEVELOPMENT $DISTRICT$ no net growth" }
     }
 }
 sh_dev_clear_site = {

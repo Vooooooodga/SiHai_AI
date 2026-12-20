@@ -26,7 +26,7 @@ sh_hurt28_remember = {
         }
         remove_country_flag = sh_hurt28_invaded@$PEER$
         set_timed_country_flag = { flag = sh_hurt28_invaded@$PEER$ years = 20 }
-        log = "SIHAI MEMORY [This.GetName] defended against primary attacker"
+        log = "SIHAI MEMORY defended against primary attacker"
     }
     else_if = {
         limit = {
@@ -34,27 +34,35 @@ sh_hurt28_remember = {
             exists = $ATTACKER$
             exists = $DEFENDER$
             is_same_value = $ATTACKER$
-            $DEFENDER$ = { is_same_value = $PEER$ }
+            exists = from
+            $DEFENDER$ = { is_same_value = $PEER$ is_same_value = from }
         }
         # A failed offensive is not an invasion by the opponent. A defeat
         # can be a prestige grievance even if this country began the war.
-        random_list = {
-            25 = {
-                modifier = { factor = 2 is_militarist = yes }
-                modifier = { factor = 2 sh_hurt28_proud = yes }
-                modifier = { factor = 1.5 sh_hurt28_rigid = yes }
-                modifier = { factor = 1.3 OR = { is_imperial_authority = yes is_dictatorial_authority = yes } }
-                modifier = { factor = 0.4 sh_hurt28_conciliatory = yes }
-                modifier = { factor = 0.35 is_pacifist = yes }
-                modifier = { factor = 0 is_gestalt = yes }
-                remove_country_flag = sh_hurt28_humiliated@$PEER$
-                set_timed_country_flag = { flag = sh_hurt28_humiliated@$PEER$ years = 15 }
-                log = "SIHAI MEMORY [This.GetName] prestige loss"
-            }
-            75 = { log = "SIHAI MEMORY [This.GetName] military setback without new prestige grievance" }
-        }
+        sh_hurt28_prestige = yes
     }
 }
+
+# Only sihaiwater.175 records a loss. Its counterpart is FROM. Stay on the attacker.
+# Keep numeric weights outside the parameterized war record.
+sh_hurt28_prestige = {
+    random_list = {
+        25 = {
+            modifier = { factor = 2 is_militarist = yes }
+            modifier = { factor = 2 sh_hurt28_proud = yes }
+            modifier = { factor = 1.5 sh_hurt28_rigid = yes }
+            modifier = { factor = 1.3 OR = { is_imperial_authority = yes is_dictatorial_authority = yes } }
+            modifier = { factor = 0.4 sh_hurt28_conciliatory = yes }
+            modifier = { factor = 0.35 is_pacifist = yes }
+            modifier = { factor = 0 is_gestalt = yes }
+            remove_country_flag = sh_hurt28_humiliated@from
+            set_timed_country_flag = { flag = sh_hurt28_humiliated@from years = 15 }
+            log = "SIHAI MEMORY prestige loss"
+        }
+        75 = { log = "SIHAI MEMORY military setback without new prestige grievance" }
+    }
+}
+
 # Cooperation grants a cooling-off period. It does not clear the history.
 # A promise, supply quote or single treaty signature never suffices.
 sh_hurt28_ease = {
@@ -122,7 +130,7 @@ sh_kin28_note = {
     }
     remove_country_flag = sh_kin28_$CAUSE$@$PEER$
     set_timed_country_flag = { flag = sh_kin28_$CAUSE$@$PEER$ years = $YEARS$ }
-    log = "SIHAI KIN [This.GetName] $CAUSE$ recorded"
+    log = "SIHAI KIN $CAUSE$ recorded"
 }
 # Planet scope in both the initial observation and the one-year follow-up.
 sh_kin28_record_site = {

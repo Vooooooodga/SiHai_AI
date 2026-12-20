@@ -95,7 +95,9 @@ sh_kin28_abuse = {
 }
 
 sh_hurt28_remembers = {
-    sh_028_active = yes
+    # Inline sh_028_active to shorten the mandate review chain.
+    has_country_flag = sh_campaign_028
+    sh_active = yes
     has_communications = $PEER$
     OR = {
         sh_kin28_archive = { PEER = $PEER$ }

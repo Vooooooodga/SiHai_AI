@@ -7,7 +7,7 @@ sh_mandate28_defer = {
     set_timed_country_flag = { flag = sh_debate days = 65 }
     set_timed_country_flag = { flag = sh_sponsor@ruler days = 68 }
     country_event = { id = sihaiwater.126 days = 45 }
-    log = "SIHAI MANDATE [Root.GetName] faction review"
+    log = "SIHAI MANDATE faction review"
 }
 
 # Capture last year's forecast before replacing it. Either a new attack
@@ -50,7 +50,7 @@ sh_surprise28_check = {
             change_variable = { which = sh_outlook_belief value = 0.50 }
             remove_country_flag = sh_surprise28_revised
             set_timed_country_flag = { flag = sh_surprise28_revised days = 365 }
-            log = "SIHAI FORECAST [Root.GetName] reduced reliance on last year"
+            log = "SIHAI FORECAST reduced reliance on last year"
         }
         remove_country_flag = sh_surprise28_first
         set_timed_country_flag = { flag = sh_surprise28_first days = 1100 }

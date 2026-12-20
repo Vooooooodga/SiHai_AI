@@ -1,5 +1,5 @@
 ﻿l_spanish:
- SIHAI_START_TITLE:0 "Sihai AI 0.28.0"
+ SIHAI_START_TITLE:0 "Sihai AI 0.28.1"
  SIHAI_START_TEXT:0 "Sihai AI cargado. Los imperios controlados por la IA ajustarán sus estrategias automáticamente."
  SIHAI_AFTER_WAR_TITLE:0 "Sihai AI · Registro de guerra"
  SIHAI_AFTER_WAR_TEXT:0 "$SIHAI_PEER$ recordará este resultado durante 12 años. La información de flota caduca. Consulta la fecha de la tregua en la pantalla de diplomacia."
@@ -37,4 +37,4 @@
  SIHAI_WARNING_TITLE:0 "Sihai AI · Alerta de crisis"
  SIHAI_WARNING_TEXT:0 "$SIHAI_PEER$ informa de que su flota se ha encontrado con fuerzas de la crisis. Este informe por sí solo no permite determinar su ubicación ni sus movimientos."
  SIHAI_UPGRADE_TITLE:0 "Sihai AI · Actualización de versión"
- SIHAI_UPGRADE_TEXT:0 "La partida se reanuda con Sihai AI 0.28.0. Los imperios de la IA ya registrados participarán en las nuevas interacciones. No se reevaluarán las decisiones anteriores."
+ SIHAI_UPGRADE_TEXT:0 "La partida se reanuda con Sihai AI 0.28.1. Los imperios de la IA ya registrados participarán en las nuevas interacciones. No se reevaluarán las decisiones anteriores."

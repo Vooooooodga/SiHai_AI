@@ -9,7 +9,18 @@ sh_machine = {
         has_country_flag = sh_retired
     }
 }
-sh_active = { has_country_flag = sh_start sh_machine = yes }
+# Inline sh_machine to stay within the engine's trigger nesting limit.
+sh_active = {
+    has_country_flag = sh_start
+    is_multiplayer = no
+    is_ai = yes
+    is_country_type = default
+    NOR = {
+        has_country_flag = sihai_l3_initial_ai
+        has_country_flag = sihai_l4_initial
+        has_country_flag = sh_retired
+    }
+}
 # Keep the original sh_active for legacy callbacks already pending in a save.
 sh_028_active = {
     has_country_flag = sh_campaign_028

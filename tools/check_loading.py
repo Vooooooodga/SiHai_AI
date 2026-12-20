@@ -1,0 +1,67 @@
+"""Check two script patterns seen at main-menu load. Does not model the engine."""
+import argparse
+import re
+from functools import lru_cache
+from pathlib import Path
+
+# Match comments without treating a '#' in a quoted string as a comment.
+TEXT = re.compile(r'"(?:[^"\\]|\\.)*"|#[^\n]*')
+HEADER = re.compile(r'(?m)^([a-zA-Z_]\w*)\s*=\s*\{')
+LOG_SCOPE = re.compile(r'\blog\s*=\s*"[^"\n]*(?<!\\)\[\w+\.\w+\]')
+# Project margin for vanilla/external triggers that this check cannot count.
+MAX_DEPTH = 8
+
+
+def definitions(folder):
+    result = {}
+    for path in sorted(folder.glob("*.txt")):
+        text = path.read_text(encoding="utf-8-sig")
+        code = TEXT.sub(lambda m: ' ' * len(m[0]), text)
+        headers = list(HEADER.finditer(code))
+        for i, match in enumerate(headers):
+            start = match.end()
+            end = headers[i+1].start() if i+1 < len(headers) else len(code)
+            key = match[1]
+            if key in result:
+                raise ValueError(f"Duplicate definition {key} in {path}")
+            body = text[start:end]
+            body = TEXT.sub(lambda m: '' if m[0].startswith('#') else m[0], body)
+            result[key] = (code[start:end], body)
+    if not result:
+        raise ValueError(f"No definitions in {folder}")
+    return result
+
+
+def check(root):
+    triggers = definitions(root / "common/scripted_triggers")
+    effects = definitions(root / "common/scripted_effects")
+    risks = [name for name, (_, body) in effects.items()
+             if LOG_SCOPE.search(body)]
+    calls = {name: sorted(set(re.findall(r'\b(\w+)\s*=\s*(?:yes\b|no\b|\{)', code))
+                          & triggers.keys()) for name, (code, _) in triggers.items()}
+    visiting = set()
+
+    @lru_cache(None)
+    def longest(key):
+        if key in visiting:
+            raise ValueError(f"Recursive trigger at {key}")
+        visiting.add(key)
+        tail = max((longest(x) for x in calls[key]), key=len, default=())
+        visiting.remove(key)
+        return (key,) + tail
+
+    chain = max(map(longest, calls), key=len)
+    print(f"{len(effects)} effects, {len(triggers)} triggers")
+    print("Effects with unescaped scope text in logs:", len(risks), *risks)
+    print("Longest local trigger chain:", len(chain), " -> ".join(chain))
+    for name in ("sh_world_program", "sh_office28_market"):
+        if name in calls:
+            print(name, len(longest(name)))
+    return 1 if risks or len(chain) > MAX_DEPTH else 0
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("root", nargs="?", type=Path,
+                        default=Path(__file__).resolve().parents[1] / "mod/sihai")
+    raise SystemExit(check(parser.parse_args().root))

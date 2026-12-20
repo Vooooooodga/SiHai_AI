@@ -1,5 +1,5 @@
 ﻿l_english:
- SIHAI_START_TITLE:0 "Sihai AI 0.28.0"
+ SIHAI_START_TITLE:0 "Sihai AI 0.28.1"
  SIHAI_START_TEXT:0 "Sihai AI loaded. Computer empires will adjust their strategies automatically."
  SIHAI_AFTER_WAR_TITLE:0 "Sihai AI · War record"
  SIHAI_AFTER_WAR_TEXT:0 "$SIHAI_PEER$ has recorded the outcome of this war for 12 years. Fleet intelligence still expires. Check diplomacy for the actual truce date."
@@ -37,4 +37,4 @@
  SIHAI_WARNING_TITLE:0 "Sihai AI · Crisis alert"
  SIHAI_WARNING_TEXT:0 "$SIHAI_PEER$ reports that its fleet encountered crisis forces. This report alone cannot establish their location or movements."
  SIHAI_UPGRADE_TITLE:0 "Sihai AI · Version update"
- SIHAI_UPGRADE_TEXT:0 "Your campaign has resumed with Sihai AI 0.28.0. Previously registered computer empires will take part in the new interactions. Past decisions will not be reassessed."
+ SIHAI_UPGRADE_TEXT:0 "Your campaign has resumed with Sihai AI 0.28.1. Previously registered computer empires will take part in the new interactions. Past decisions will not be reassessed."
