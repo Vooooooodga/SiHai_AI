@@ -1,0 +1,695 @@
+{
+  "end": 1205,
+  "differences": [
+    [
+      1810,
+      [
+        1175,
+        "4 labor 0 0 941 6 districts 2 4 2 4 3 5 4 5 jobs 400 400 750 200 550"
+      ],
+      [
+        1175,
+        "4 labor 0 0 940 6 districts 2 4 2 4 3 5 4 5 jobs 400 400 750 200 550"
+      ]
+    ],
+    [
+      1825,
+      [
+        1190,
+        "4 labor 0 0 941 6 districts 2 4 2 4 3 5 4 5 jobs 400 400 750 200 550"
+      ],
+      [
+        1190,
+        "4 labor 0 0 940 6 districts 2 4 2 4 3 5 4 5 jobs 400 400 750 200 550"
+      ]
+    ],
+    [
+      1832,
+      [
+        1205,
+        "1 labor 0 0 564 7 districts 2 4 2 6 3 4 4 6 jobs 400 400 600 200 400"
+      ],
+      [
+        1205,
+        "1 labor 0 0 563 7 districts 2 4 2 6 3 4 4 6 jobs 400 400 600 200 400"
+      ]
+    ],
+    [
+      1838,
+      [
+        1205,
+        "4 finances 20.08528 436.13679 90.41972 1397.80995 42.23485 1167.95161 32.01548 860.8673 10.46743 172.79337"
+      ],
+      [
+        1205,
+        "4 finances 20.08556 436.13707 90.43099 1397.82122 42.22566 1167.94242 32.0151 860.86692 10.46752 172.79346"
+      ]
+    ]
+  ],
+  "readings": [
+    1845,
+    1845
+  ],
+  "sameReadings": false,
+  "sameOrders": true,
+  "case": {
+    "pairs": 405,
+    "capitalCallbacks": 68,
+    "priority": {
+      "2": 70,
+      "4": 55,
+      "3": 24
+    },
+    "orders": [
+      [
+        23,
+        "3 queued district_city"
+      ],
+      [
+        24,
+        "4 queued district_city"
+      ],
+      [
+        25,
+        "5 queued district_city"
+      ],
+      [
+        28,
+        "2 queued district_city"
+      ],
+      [
+        28,
+        "1 queued building_capital"
+      ],
+      [
+        503,
+        "3 complete district_city"
+      ],
+      [
+        504,
+        "4 complete district_city"
+      ],
+      [
+        505,
+        "5 complete district_city"
+      ],
+      [
+        508,
+        "2 complete district_city"
+      ],
+      [
+        532,
+        "2 queued district_city"
+      ],
+      [
+        534,
+        "3 queued district_city"
+      ],
+      [
+        536,
+        "5 queued district_farming"
+      ],
+      [
+        539,
+        "2 unqueued district_city"
+      ],
+      [
+        541,
+        "3 unqueued district_city"
+      ],
+      [
+        543,
+        "5 unqueued district_farming"
+      ],
+      [
+        562,
+        "3 queued district_city"
+      ],
+      [
+        563,
+        "4 queued district_city"
+      ],
+      [
+        564,
+        "5 queued district_farming"
+      ],
+      [
+        567,
+        "2 queued district_city"
+      ],
+      [
+        569,
+        "3 unqueued district_city"
+      ],
+      [
+        570,
+        "4 unqueued district_city"
+      ],
+      [
+        571,
+        "5 unqueued district_farming"
+      ],
+      [
+        574,
+        "2 unqueued district_city"
+      ],
+      [
+        590,
+        "3 queued district_city"
+      ],
+      [
+        591,
+        "4 queued district_city"
+      ],
+      [
+        592,
+        "5 queued district_farming"
+      ],
+      [
+        595,
+        "2 queued district_city"
+      ],
+      [
+        597,
+        "3 unqueued district_city"
+      ],
+      [
+        598,
+        "4 unqueued district_city"
+      ],
+      [
+        599,
+        "5 unqueued district_farming"
+      ],
+      [
+        602,
+        "2 unqueued district_city"
+      ],
+      [
+        618,
+        "3 queued district_city"
+      ],
+      [
+        619,
+        "4 queued district_city"
+      ],
+      [
+        620,
+        "5 queued district_farming"
+      ],
+      [
+        623,
+        "2 queued district_city"
+      ],
+      [
+        623,
+        "1 queued district_city"
+      ],
+      [
+        626,
+        "4 unqueued district_city"
+      ],
+      [
+        654,
+        "4 queued district_city"
+      ],
+      [
+        661,
+        "4 unqueued district_city"
+      ],
+      [
+        682,
+        "4 queued district_city"
+      ],
+      [
+        689,
+        "4 unqueued district_city"
+      ],
+      [
+        710,
+        "4 queued district_city"
+      ],
+      [
+        717,
+        "4 unqueued district_city"
+      ],
+      [
+        745,
+        "4 queued district_city"
+      ],
+      [
+        752,
+        "4 unqueued district_city"
+      ],
+      [
+        773,
+        "4 queued district_city"
+      ],
+      [
+        780,
+        "4 unqueued district_city"
+      ],
+      [
+        801,
+        "4 queued district_city"
+      ],
+      [
+        808,
+        "4 unqueued district_city"
+      ],
+      [
+        829,
+        "4 queued district_city"
+      ],
+      [
+        836,
+        "4 unqueued district_city"
+      ],
+      [
+        864,
+        "4 queued district_city"
+      ],
+      [
+        865,
+        "5 complete district_farming"
+      ],
+      [
+        871,
+        "4 unqueued district_city"
+      ],
+      [
+        892,
+        "4 queued district_city"
+      ],
+      [
+        893,
+        "5 queued district_city"
+      ],
+      [
+        899,
+        "4 unqueued district_city"
+      ],
+      [
+        920,
+        "4 queued district_city"
+      ],
+      [
+        927,
+        "4 unqueued district_city"
+      ],
+      [
+        955,
+        "4 queued district_city"
+      ],
+      [
+        962,
+        "4 unqueued district_city"
+      ],
+      [
+        983,
+        "4 queued district_city"
+      ],
+      [
+        990,
+        "4 unqueued district_city"
+      ],
+      [
+        1011,
+        "4 queued district_city"
+      ],
+      [
+        1103,
+        "3 complete district_city"
+      ],
+      [
+        1103,
+        "1 complete district_city"
+      ],
+      [
+        1108,
+        "2 complete district_city"
+      ],
+      [
+        1134,
+        "1 queued district_city"
+      ]
+    ],
+    "mining": {
+      "1": [
+        [
+          5,
+          2,
+          400.0
+        ]
+      ],
+      "2": [
+        [
+          5,
+          2,
+          400.0
+        ]
+      ],
+      "3": [
+        [
+          5,
+          2,
+          400.0
+        ]
+      ],
+      "4": [
+        [
+          5,
+          2,
+          400.0
+        ]
+      ],
+      "5": [
+        [
+          5,
+          1,
+          200.0
+        ]
+      ]
+    }
+  },
+  "base": {
+    "pairs": 405,
+    "capitalCallbacks": 68,
+    "priority": {
+      "2": 70,
+      "4": 55,
+      "3": 24
+    },
+    "orders": [
+      [
+        23,
+        "3 queued district_city"
+      ],
+      [
+        24,
+        "4 queued district_city"
+      ],
+      [
+        25,
+        "5 queued district_city"
+      ],
+      [
+        28,
+        "2 queued district_city"
+      ],
+      [
+        28,
+        "1 queued building_capital"
+      ],
+      [
+        503,
+        "3 complete district_city"
+      ],
+      [
+        504,
+        "4 complete district_city"
+      ],
+      [
+        505,
+        "5 complete district_city"
+      ],
+      [
+        508,
+        "2 complete district_city"
+      ],
+      [
+        532,
+        "2 queued district_city"
+      ],
+      [
+        534,
+        "3 queued district_city"
+      ],
+      [
+        536,
+        "5 queued district_farming"
+      ],
+      [
+        539,
+        "2 unqueued district_city"
+      ],
+      [
+        541,
+        "3 unqueued district_city"
+      ],
+      [
+        543,
+        "5 unqueued district_farming"
+      ],
+      [
+        562,
+        "3 queued district_city"
+      ],
+      [
+        563,
+        "4 queued district_city"
+      ],
+      [
+        564,
+        "5 queued district_farming"
+      ],
+      [
+        567,
+        "2 queued district_city"
+      ],
+      [
+        569,
+        "3 unqueued district_city"
+      ],
+      [
+        570,
+        "4 unqueued district_city"
+      ],
+      [
+        571,
+        "5 unqueued district_farming"
+      ],
+      [
+        574,
+        "2 unqueued district_city"
+      ],
+      [
+        590,
+        "3 queued district_city"
+      ],
+      [
+        591,
+        "4 queued district_city"
+      ],
+      [
+        592,
+        "5 queued district_farming"
+      ],
+      [
+        595,
+        "2 queued district_city"
+      ],
+      [
+        597,
+        "3 unqueued district_city"
+      ],
+      [
+        598,
+        "4 unqueued district_city"
+      ],
+      [
+        599,
+        "5 unqueued district_farming"
+      ],
+      [
+        602,
+        "2 unqueued district_city"
+      ],
+      [
+        618,
+        "3 queued district_city"
+      ],
+      [
+        619,
+        "4 queued district_city"
+      ],
+      [
+        620,
+        "5 queued district_farming"
+      ],
+      [
+        623,
+        "2 queued district_city"
+      ],
+      [
+        623,
+        "1 queued district_city"
+      ],
+      [
+        626,
+        "4 unqueued district_city"
+      ],
+      [
+        654,
+        "4 queued district_city"
+      ],
+      [
+        661,
+        "4 unqueued district_city"
+      ],
+      [
+        682,
+        "4 queued district_city"
+      ],
+      [
+        689,
+        "4 unqueued district_city"
+      ],
+      [
+        710,
+        "4 queued district_city"
+      ],
+      [
+        717,
+        "4 unqueued district_city"
+      ],
+      [
+        745,
+        "4 queued district_city"
+      ],
+      [
+        752,
+        "4 unqueued district_city"
+      ],
+      [
+        773,
+        "4 queued district_city"
+      ],
+      [
+        780,
+        "4 unqueued district_city"
+      ],
+      [
+        801,
+        "4 queued district_city"
+      ],
+      [
+        808,
+        "4 unqueued district_city"
+      ],
+      [
+        829,
+        "4 queued district_city"
+      ],
+      [
+        836,
+        "4 unqueued district_city"
+      ],
+      [
+        864,
+        "4 queued district_city"
+      ],
+      [
+        865,
+        "5 complete district_farming"
+      ],
+      [
+        871,
+        "4 unqueued district_city"
+      ],
+      [
+        892,
+        "4 queued district_city"
+      ],
+      [
+        893,
+        "5 queued district_city"
+      ],
+      [
+        899,
+        "4 unqueued district_city"
+      ],
+      [
+        920,
+        "4 queued district_city"
+      ],
+      [
+        927,
+        "4 unqueued district_city"
+      ],
+      [
+        955,
+        "4 queued district_city"
+      ],
+      [
+        962,
+        "4 unqueued district_city"
+      ],
+      [
+        983,
+        "4 queued district_city"
+      ],
+      [
+        990,
+        "4 unqueued district_city"
+      ],
+      [
+        1011,
+        "4 queued district_city"
+      ],
+      [
+        1103,
+        "3 complete district_city"
+      ],
+      [
+        1103,
+        "1 complete district_city"
+      ],
+      [
+        1108,
+        "2 complete district_city"
+      ],
+      [
+        1134,
+        "1 queued district_city"
+      ]
+    ],
+    "mining": {
+      "1": [
+        [
+          5,
+          2,
+          400.0
+        ]
+      ],
+      "2": [
+        [
+          5,
+          2,
+          400.0
+        ]
+      ],
+      "3": [
+        [
+          5,
+          2,
+          400.0
+        ]
+      ],
+      "4": [
+        [
+          5,
+          2,
+          400.0
+        ]
+      ],
+      "5": [
+        [
+          5,
+          1,
+          200.0
+        ]
+      ]
+    }
+  }
+}
