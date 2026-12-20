@@ -1,6 +1,6 @@
 # 四海 AI · Sihai
 
-> **回访观察条件 · 仅离线**　[谁错过了这次回访？](experiments/followup/README.md) 接收方自己无法听取更新时，候选不再据此调低供应方的可靠性。本分支的代码尚未在引擎运行。下方的 0.26.0-rc.3 安装包没有这项修改。
+> **实验分支 0.26.0-rc.4**　[回访实测](experiments/followup/LIVE.zh.md)中，人类联邦自己忙碌时不再把错过回访记到供应方头上。再次收到相同答复，旧版维持扩张，新版改为合作。双方矿物账目仍然相同。[试用说明](experiments/followup/preview/README.txt) · [回访机制](experiments/followup/README.md) · [离线交互图](experiments/followup/timeline.html)
 
 > **实验分支 0.26.0-rc.3**　[传统与供给实测](experiments/horizon/README.md)中，一次暂缓改策让原版有机会选择凝聚力。该国后两次选传统的时间分别提前 90 和 330 个游戏日，突发减产时则只剩 38.15 民用品。长期收益未知。[试用说明](experiments/horizon/preview/README.txt) · [算法](experiments/supply/RUNWAY.zh.md)
 

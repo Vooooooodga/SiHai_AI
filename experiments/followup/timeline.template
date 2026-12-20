@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>四海 AI · 错过一次回访</title>
+<style>
+*{box-sizing:border-box}
+:root{--paper:#f6f4ec;--ink:#163035;--muted:#4b676a;--a:#065d56;--b:#904925;--line:#c3d0c7}
+body{background:var(--paper);color:var(--ink);font:16px/1.65 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;margin:0}
+main{max-width:1060px;margin:auto;padding:34px clamp(14px,5vw,48px) 24px}
+header{border-top:4px solid var(--ink);padding-top:12px}
+.small,footer{color:var(--muted);font-size:.9rem}strong,th{font-weight:650}
+h1{font:700 clamp(1.65rem,4vw,2.65rem)/1.35 Georgia,"Songti SC",serif;margin:15px 0 8px}
+h2{font-size:1.15rem;margin:0}p{margin:8px 0 12px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 10px}
+button{font:inherit;font-size:.94rem;cursor:pointer;border:1px solid var(--muted);background:transparent;color:var(--ink);border-radius:6px;padding:8px 14px}
+button[aria-pressed="true"]{background:var(--ink);color:#fff}
+button:focus-visible,input:focus-visible{outline:3px solid #bd6320;outline-offset:3px}
+#date{font-weight:650;color:var(--a)}
+#phase{font-size:1.07rem}
+#compare{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:12px}
+section{background:#fffefa;border:1px solid var(--line);border-top:4px solid var(--a);padding:15px clamp(10px,2vw,21px)}
+section+section{border-top-color:var(--b)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.94rem}
+td,th{padding:7px 0;border-bottom:1px solid var(--line);text-align:left}
+td{text-align:right}th{font-weight:400;color:var(--muted)}tr:last-child td,tr:last-child th{border:0}
+tr.changed td{font-weight:700;color:var(--a)}section+section tr.changed td{color:var(--b)}
+#track{display:flex;flex-wrap:wrap;gap:6px;padding-bottom:10px}
+#track button{font-size:.86rem;border-radius:4px;padding:6px 9px}
+#caption{background:#e6ede7;border-left:4px solid var(--a);padding:14px}
+#note{min-height:3em}.guide{display:flex;align-items:center;gap:14px;margin-top:12px}
+input{flex:1;min-width:0;accent-color:var(--a)}
+footer{border-top:1px solid var(--line);margin-top:26px;padding-top:12px}a{color:var(--a)}
+@media(max-width:680px){#compare{grid-template-columns:1fr}th,td{padding:4px 0}main{padding-top:18px}}
+</style></head>
+<body><main>
+<header><div class="small">四海 AI　·　外交记忆　/　Stellaris 4.6.2　/　受控实机</div>
+<h1>没有收到回信，谁该负责？</h1>
+<p>人类联邦缺矿，联合贾克雷政权答复有余量。65 天后该回访了。切换谁在忙，看看这段经历如何影响下一次合作。</p></header>
+<nav aria-label="选择对照"><button id="own">接收方忙 · 新旧版</button><button id="who">换成发送方忙</button><button id="normal">双方都有空 · 新旧版</button></nav>
+<p class="small" id="note"></p>
+<div id="track" aria-label="选择时点"></div>
+<div class="guide"><label id="date" for="index"></label><input type="range" min="0" step="1" id="index"></div>
+<div id="caption" aria-live="polite"><h2 id="phase"></h2><div id="insight"></div></div>
+<div id="compare"><section><h2 id="left"></h2><table id="t0"></table></section><section><h2 id="right"></h2><table id="t1"></table></section></div>
+<p class="small">读数来自指定日期。短期标记会过期，“未见”只表示该次采样中没有这一标记。净额为当前矿物收入，问询还要查看月报。游戏内日期按每年 360 天计算。</p>
+<footer>开局通讯、经济压力和第三方断约通知由测试脚本安排。首次问询和答复由四海选择，第二次受控消息仅在前提成立时送达。实验统一过初始姿态和冷却，未替 AI 设定合作政策。没有验证具体交易、收入增益或长期胜率。<br><a href="https://github.com/Vooooooodga/SiHai_AI/tree/v0.26.0-rc.4/experiments/followup">查看代码、日志和实验条件</a></footer>
+</main><script>
+'use strict';
+const data=__RECORDS__;
+const $=k=>document.getElementById(k);
+const names={X1:'候选 · 双方空闲',X2:'旧版 · 双方空闲',X3:'候选 · 接收方忙',X4:'旧版 · 接收方忙',X5:'候选 · 发送方忙'};
+const choices={
+ own:['X3','X4','接收方在约定回访时无法接收消息。两个版本的试验输入相同，只有四海处理回访的脚本有差异。'],
+ who:['X3','X5','两边使用同一候选版本。交换谁在忙，接收方看见的都是没有回信，但它知道自己当时有没有空。'],
+ normal:['X1','X2','两版都收到了第一次回访。此组的第二次压力开始较晚，不能直接把它和其他组比较。']
+};
+const fields=[['矿物库存',r=>Number(r.ledger.minerals).toFixed(2)],['每月净额',r=>Number(r.ledger.net).toFixed(2)],
+ ['缺矿月报',r=>r.observations.includes('monthly')?'是':'否'],
+ ['记得按时回访','sh_followed'],['记得缺报','sh_missed'],['对该来源记未解决','sh_unmet'],['转回本地','sh_retry_local'],['暂缓采信新答复','sh_caution'],
+ ['外交姿态',r=>r.observations.includes('cooperation')?'合作':r.observations.includes('expansion')?'扩张':'其他'],
+ ['政策冷却',r=>r.observations.includes('locked')?'锁定':'可更改'],
+ ['回访评价',r=>r.observations.includes('sh_late_peer')?'有迟报记录':r.observations.includes('sh_prompt')?'有守时记录':'暂无倾向']];
+let group='own';
+const days=[72,100,103,162,165,167,190,192,207,209,281,545,551,552,553,616,618,643,650];
+const jumps={103:'初次答复',165:'回访前',167:'回访后',192:'复查',552:'新答复前',553:'外交选择',618:'再次回访',650:'末次读数'};
+function draw(){
+ const [a,b,info]=choices[group],d=days[Number($('index').value)],normal=group==='normal';
+ $('left').textContent=names[a]+'  ·  '+a;$('right').textContent=names[b]+'  ·  '+b;
+ $('note').textContent=info;
+ $('date').textContent='第 '+d+' 天';
+ for(const k of Object.keys(choices))$(k).setAttribute('aria-pressed',String(k===group));
+ $('track').replaceChildren();
+ for(const [k,v] of Object.entries(jumps)){
+  const btn=document.createElement('button');btn.textContent=v;
+  btn.setAttribute('aria-pressed',String(Number(k)===d));
+  btn.onclick=()=>{$('index').value=days.indexOf(Number(k));draw()};$('track').appendChild(btn)
+ }
+ const list=[a,b].map(k=>data[k][d]);
+ for(const i of [0,1])$('t'+i).replaceChildren();
+ for(const [label,query] of fields){
+   const vals=list.map(r=>typeof query==='function'?query(r):r.observations.includes(query)?'有':'未见');
+   vals.forEach((v,i)=>{
+     const tr=document.createElement('tr'),th=document.createElement('th'),td=document.createElement('td');
+     th.scope='row';th.textContent=label;td.textContent=v;
+     if(vals[0]!==vals[1])tr.className='changed';
+     tr.appendChild(th);tr.appendChild(td);$('t'+i).appendChild(tr);
+   });
+ }
+ let infoRow;
+ if(d<103)infoRow=['人类联邦已经发问','第三国的模拟断约通知触发了问询。此时没有供应方答复，不能当作拒绝。'];
+ else if(d<165)infoRow=['第 101 天收到余量答复','第一次姿态处于测试安排的冷却期。这封消息只提供了信息，没有锁定一笔交易。'];
+ else if(d===165)infoRow=['回访前一天',normal?'两边都可以接收回访。':'测试在第 164 天占用了其中一方的行动时间。此时还没有等待超时。'];
+ else if(d<192)infoRow=normal?['第 166 天更新按时到达','同一来源的更新可以算作守时，不能再当成第二个独立来源。']:['回访没有到达','接收方还在等。能不能合理记录缺报，要等到第 191 天复查。'];
+ else if(d<545)infoRow=normal?['对方守时，短缺依旧','两版都记得对方按时回访，也记得这一轮没有解决问题。']:['第 191 天复查','两边都转回本地应对。左侧知道自己当时没空，没有降低供应方的评价。右侧记了一次缺报。'];
+ else if(d<552)infoRow=['第二轮短缺开始',normal?'本轮压力开始较晚。本期净额已转负，月报条件还不满足。':'两次压力之间保留了回访记忆。即使当前账目相同，过去的经历仍可能影响选择。'];
+ else if(d===552)infoRow=['第 552 天，再次决策之前',normal?'许可未通过，没有发出受控答复。':'显示统一起点后、收到受控答复前的读数。再前进一天可查看结果。'];
+ else if(normal)infoRow=['两版第二次走势相同',d===553?'受控答复没有送达。请看后续自主问询。':'第 570 天再次发问，第 600 天对方拒绝。双方都维持扩张。'];
+ else if(d<618)infoRow=['相同新答复，不同选择','第 552 天，左侧进入合作并触发原版冷却。右侧保留扩张，暂缓采信。是否成交、对方是否真的想合作仍然未知。'];
+ else infoRow=['回访可以修复部分记忆','第 617 天更新到达，右侧不再挂着缺报标记，但上次供应未解决的记录仍在。两边的外交姿态继续不同。'];
+ $('phase').textContent=infoRow[0];$('insight').textContent=infoRow[1];
+}
+for(const k of Object.keys(choices))$(k).onclick=()=>{group=k;draw()};
+$('index').max=days.length-1;$('index').value=days.indexOf(553);
+$('index').oninput=draw;
+draw();
+</script></body></html>

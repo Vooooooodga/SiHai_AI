@@ -1,0 +1,2 @@
+version=v0.26.0-rc.3
+condition=receiver

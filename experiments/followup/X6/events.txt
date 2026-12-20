@@ -1,0 +1,26 @@
+[14:52:08][game_application.cpp:264]: Game Version: Corona Borealis v4.6.2
+[14:53:02][gamestate.cpp:7017]: Generating Galaxy! Random seed for the launch option: random=1212326041
+[14:53:02][galaxy_generator.cpp:4569]: Generating World! Specified Seed: 68639441
+[14:53:15][effect_impl.cpp:22746]: [2200.1.1] Log effect, file:  line: 1. SHLIVE X6 isolated
+[14:54:44][effect_impl.cpp:22746]: [2201.3.8] Log effect, common/scripted_effects/sihai_orders.txt:10 @ scripted effect sh_note_kind at common/scripted_effects/sihai_orders.txt:17 @ scripted effect sh_note_district at file: events/sihai_orders.txt line: 16. SIHAI ORDER ACCEPT
+[14:55:03][effect_impl.cpp:22746]: [2201.6.23] Log effect, common/scripted_effects/sihai_orders.txt:10 @ scripted effect sh_note_kind at common/scripted_effects/sihai_orders.txt:15 @ scripted effect sh_note_district at file: events/sihai_orders.txt line: 16. SIHAI ORDER ACCEPT
+[14:55:27][effect_impl.cpp:22746]: [2201.11.8] Log effect, common/scripted_effects/sihai_orders.txt:118 @ scripted effect sh_order_close at file: events/sihai_projects.txt line: 112. SIHAI PROJECT DOMESTIC COMPLETED
+[14:55:47][effect_impl.cpp:22746]: [2202.2.22] Log effect, file: events/sihai_projects.txt line: 77. SIHAI PROJECT DOMESTIC STABLE
+[14:56:07][effect_impl.cpp:22746]: [2202.6.22] Log effect, file: events/sihai_projects.txt line: 23. SIHAI PROJECT MINING VERIFIED
+[14:56:27][effect_impl.cpp:22746]: [2202.10.7] Log effect, file: events/sihai_projects.txt line: 73. SIHAI PROJECT ORBITAL STABLE
+[14:56:30][effect_impl.cpp:22746]: [2202.10.23] Log effect, common/scripted_effects/sihai_orders.txt:118 @ scripted effect sh_order_close at file: events/sihai_projects.txt line: 112. SIHAI PROJECT DOMESTIC COMPLETED
+[14:58:07][effect_impl.cpp:22746]: [2203.1.1] Log effect, file:  line: 1. SHLIVE X6 isolated
+[14:58:14][effect_impl.cpp:22746]: [2203.1.1] Log effect, file:  line: 1. SHLIVE X6 active 人类联邦
+[14:58:14][effect_impl.cpp:22746]: [2203.1.1] Log effect, file:  line: 1. SHLIVE X6 speaker 人类联邦
+[14:58:14][effect_impl.cpp:22746]: [2203.1.1] Log effect, file:  line: 1. SHLIVE X6 active 希尔达鲁斯邦联国
+[14:58:14][effect_impl.cpp:22746]: [2203.1.1] Log effect, file:  line: 1. SHLIVE X6 speaker 希尔达鲁斯邦联国
+[14:58:14][effect_impl.cpp:22746]: [2203.1.1] Log effect, file:  line: 1. SHLIVE X6 active 戈尔夫星际实业公司
+[14:58:14][effect_impl.cpp:22746]: [2203.1.1] Log effect, file:  line: 1. SHLIVE X6 speaker 戈尔夫星际实业公司
+[14:58:14][effect_impl.cpp:22746]: [2203.1.1] Log effect, file:  line: 1. SHLIVE X6 active 圣洁索朗议会
+[14:58:14][effect_impl.cpp:22746]: [2203.1.1] Log effect, file:  line: 1. SHLIVE X6 speaker 圣洁索朗议会
+[14:58:14][effect_impl.cpp:22746]: [2203.1.1] Log effect, file:  line: 1. SHLIVE X6 active 凶猛希辛虫族
+[14:58:14][effect_impl.cpp:22746]: [2203.1.1] Log effect, file:  line: 1. SHLIVE X6 active 迪马禅尼天佑皇权国
+[14:58:14][effect_impl.cpp:22746]: [2203.1.1] Log effect, file:  line: 1. SHLIVE X6 speaker 迪马禅尼天佑皇权国
+[14:58:14][effect_impl.cpp:22746]: [2203.1.1] Log effect, file:  line: 1. SHLIVE X6 active 科麦西尼统一体
+[14:58:14][effect_impl.cpp:22746]: [2203.1.1] Log effect, file:  line: 1. SHLIVE X6 speaker 科麦西尼统一体
+[14:58:21][effect_impl.cpp:22746]: [2203.1.1] Log effect, file:  line: 1. SHLIVE X6 end

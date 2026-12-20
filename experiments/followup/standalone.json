@@ -1,0 +1,87 @@
+{
+  "days": 1080,
+  "galaxy": 68639441,
+  "qa": false,
+  "at_end": {
+    "active": [
+      "人类联邦",
+      "希尔达鲁斯邦联国",
+      "戈尔夫星际实业公司",
+      "圣洁索朗议会",
+      "凶猛希辛虫族",
+      "迪马禅尼天佑皇权国",
+      "科麦西尼统一体"
+    ],
+    "speaker": [
+      "人类联邦",
+      "希尔达鲁斯邦联国",
+      "戈尔夫星际实业公司",
+      "圣洁索朗议会",
+      "迪马禅尼天佑皇权国",
+      "科麦西尼统一体"
+    ],
+    "deficit": [],
+    "contact": []
+  },
+  "receipts": [
+    [
+      "2201.3.8",
+      "SIHAI ORDER ACCEPT"
+    ],
+    [
+      "2201.6.23",
+      "SIHAI ORDER ACCEPT"
+    ],
+    [
+      "2201.11.8",
+      "SIHAI PROJECT DOMESTIC COMPLETED"
+    ],
+    [
+      "2202.2.22",
+      "SIHAI PROJECT DOMESTIC STABLE"
+    ],
+    [
+      "2202.6.22",
+      "SIHAI PROJECT MINING VERIFIED"
+    ],
+    [
+      "2202.10.7",
+      "SIHAI PROJECT ORBITAL STABLE"
+    ],
+    [
+      "2202.10.23",
+      "SIHAI PROJECT DOMESTIC COMPLETED"
+    ]
+  ],
+  "previous_W6": [
+    [
+      "2201.3.8",
+      "SIHAI ORDER ACCEPT"
+    ],
+    [
+      "2201.6.23",
+      "SIHAI ORDER ACCEPT"
+    ],
+    [
+      "2201.11.8",
+      "SIHAI PROJECT DOMESTIC COMPLETED"
+    ],
+    [
+      "2202.2.22",
+      "SIHAI PROJECT DOMESTIC STABLE"
+    ],
+    [
+      "2202.6.22",
+      "SIHAI PROJECT MINING VERIFIED"
+    ],
+    [
+      "2202.10.7",
+      "SIHAI PROJECT ORBITAL STABLE"
+    ],
+    [
+      "2202.10.23",
+      "SIHAI PROJECT DOMESTIC COMPLETED"
+    ]
+  ],
+  "same_as_previous": true
+}

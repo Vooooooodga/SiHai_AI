@@ -1,0 +1,5 @@
+effect if = { limit = { is_ai = no sh_active = no any_country = { sh_active = yes } NOT = { any_country = { NOT = { is_country_type = default } sh_active = yes } } } log = "SHLIVE X6 isolated" }
+fast_forward 1080
+effect if = { limit = { is_ai = no sh_active = no any_country = { sh_active = yes } NOT = { any_country = { NOT = { is_country_type = default } sh_active = yes } } } log = "SHLIVE X6 isolated" }
+effect every_country = { limit = { sh_active = yes } log = "SHLIVE X6 active [This.GetName]" if = { limit = { sh_speaker = yes } log = "SHLIVE X6 speaker [This.GetName]" } }
+effect every_country = { limit = { sh_speaker = yes } if = { limit = { sh_deficit = yes } log = "SHLIVE X6 deficit [This.GetName]" } if = { limit = { any_relation = { sh_speaker = yes has_communications = prev } } log = "SHLIVE X6 contact [This.GetName]" } } log = "SHLIVE X6 end"

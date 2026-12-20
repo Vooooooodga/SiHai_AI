@@ -1,0 +1,72 @@
+qa_read = {
+    export_resource_income_to_variable = { resource = minerals variable = qa_net }
+    export_resource_stockpile_to_variable = { resource = minerals variable = qa_m }
+    export_resource_stockpile_to_variable = { resource = trade variable = qa_trade }
+    export_resource_stockpile_to_variable = { resource = energy variable = qa_e }
+    export_trigger_value_to_variable = { trigger = fleet_power variable = qa_fleet }
+    log = "SHLAB X ledger \\[This.qa_m] \\[This.qa_net] \\[This.qa_trade] \\[This.qa_e] \\[This.qa_fleet]"
+    if = { limit = { has_policy_flag = diplo_stance_expansionist } log = "SHLAB X expansion" }
+    if = { limit = { has_policy_flag = diplo_stance_cooperative } log = "SHLAB X cooperation" }
+    if = { limit = { can_change_policy = diplomatic_stance } log = "SHLAB X unlocked" }
+    else = { log = "SHLAB X locked" }
+    if = { limit = { can_set_policy = { policy = diplomatic_stance option = diplo_stance_cooperative } } log = "SHLAB X permitted" }
+    if = { limit = { has_country_flag = sh_spare } log = "SHLAB X sh_spare" }
+    if = { limit = { has_country_flag = sh_tight } log = "SHLAB X sh_tight" }
+    if = { limit = { has_country_flag = sh_commit } log = "SHLAB X sh_commit" }
+    if = { limit = { has_country_flag = sh_diplomatic_review } log = "SHLAB X sh_diplomatic_review" }
+    if = { limit = { has_country_flag = sh_strain_sample } log = "SHLAB X sh_strain_sample" }
+    if = { limit = { has_country_flag = sh_calm_sample } log = "SHLAB X sh_calm_sample" }
+    if = { limit = { has_country_flag = sh_self_supply } log = "SHLAB X sh_self_supply" }
+    if = { limit = { has_country_flag = sh_open_trade } log = "SHLAB X sh_open_trade" }
+    if = { limit = { has_country_flag = sh_reset } log = "SHLAB X sh_reset" }
+    if = { limit = { has_country_flag = sh_home } log = "SHLAB X sh_home" }
+    if = { limit = { has_country_flag = sh_scout } log = "SHLAB X sh_scout" }
+    if = { limit = { has_country_flag = sh_hold } log = "SHLAB X sh_hold" }
+    if = { limit = { has_country_flag = sh_bridge } log = "SHLAB X sh_bridge" }
+    if = { limit = { has_country_flag = sh_guard } log = "SHLAB X sh_guard" }
+    if = { limit = { has_country_flag = sh_retry_local } log = "SHLAB X sh_retry_local" }
+    if = { limit = { sh_deficit = yes } log = "SHLAB X deficit" }
+    if = { limit = { sh_local_work = yes } log = "SHLAB X domestic" }
+    if = { limit = { sh_active = yes } log = "SHLAB X active" }
+    if = { limit = { has_resource = { type = minerals amount < 1000 } } log = "SHLAB X below" }
+    if = { limit = { has_monthly_income = { resource = minerals value < -1 } } log = "SHLAB X monthly" }
+    if = { limit = { resource_income_compare = { resource = minerals value < -1 } } log = "SHLAB X balance" }
+    if = { limit = { sh_trade_strain = yes } log = "SHLAB X stress" }
+    if = { limit = { sh_trade_calm = yes } log = "SHLAB X secure" }
+    log = "SHLAB X end"
+}
+qa_link = {
+    if = { limit = { has_country_flag = sh_loss } log = "SHLAB X sh_loss" }
+    if = { limit = { has_country_flag = sh_due } log = "SHLAB X sh_due" }
+    if = { limit = { has_country_flag = sh_report } log = "SHLAB X sh_report" }
+    if = { limit = { has_country_flag = sh_caution } log = "SHLAB X sh_caution" }
+    if = { limit = { has_country_flag = sh_pace } log = "SHLAB X sh_pace" }
+    if = { limit = { has_country_flag = sh_retry_local } log = "SHLAB X sh_retry_local" }
+    if = { limit = { has_country_flag = sh_defend } log = "SHLAB X sh_defend" }
+    if = { limit = { has_country_flag = sh_asking } log = "SHLAB X sh_asking" }
+    if = { limit = { has_country_flag = sh_out } log = "SHLAB X sh_out" }
+    if = { limit = { has_country_flag = sh_wait@from } log = "SHLAB X sh_wait" }
+    if = { limit = { has_country_flag = sh_source@from } log = "SHLAB X sh_source" }
+    if = { limit = { has_country_flag = sh_followed@from } log = "SHLAB X sh_followed" }
+    if = { limit = { has_country_flag = sh_corrected@from } log = "SHLAB X sh_corrected" }
+    if = { limit = { has_country_flag = sh_helped@from } log = "SHLAB X sh_helped" }
+    if = { limit = { has_country_flag = sh_useful@from } log = "SHLAB X sh_useful" }
+    if = { limit = { has_country_flag = sh_missed@from } log = "SHLAB X sh_missed" }
+    if = { limit = { has_country_flag = sh_unmet@from } log = "SHLAB X sh_unmet" }
+    if = { limit = { has_country_flag = sh_late_peer@from } log = "SHLAB X sh_late_peer" }
+    if = { limit = { has_country_flag = sh_prompt@from } log = "SHLAB X sh_prompt" }
+    if = { limit = { has_country_flag = sh_scored@from } log = "SHLAB X sh_scored" }
+    if = { limit = { has_country_flag = sh_rx_open@from } log = "SHLAB X sh_rx_open" }
+    if = { limit = { sh_wait_possible = yes } log = "SHLAB X waitPossible" }
+    if = { limit = { sh_free = yes } log = "SHLAB X free" }
+    if = { limit = { sh_can_ask = yes } log = "SHLAB X canAsk" }
+    if = { limit = { has_intel = { who = from intel = resource_production } } log = "SHLAB X known" }
+    if = { limit = { from = { sh_contact = yes } } log = "SHLAB X contact" }
+    if = { limit = { from = { sh_free = yes } } log = "SHLAB X senderFree" }
+    if = { limit = { from = { sh_surplus = yes } } log = "SHLAB X surplus" }
+    if = { limit = { from = { has_country_flag = sh_pace } } log = "SHLAB X senderBusy" }
+    if = { limit = { from = { has_country_flag = sh_reneged@root } } log = "SHLAB X senderReneged" }
+    if = { limit = { opinion = { who = from value < -25 } } log = "SHLAB X lowOpinion" }
+    if = { limit = { sh_runway_short = yes } log = "SHLAB X short" }
+    log = "SHLAB X done"
+}

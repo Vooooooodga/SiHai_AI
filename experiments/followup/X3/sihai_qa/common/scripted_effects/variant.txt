@@ -1,0 +1,1 @@
+qa_interrupt = { set_timed_country_flag = { flag = sh_pace days = 90 } log = "SHLAB X receiver busy" }

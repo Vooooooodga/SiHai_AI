@@ -1,0 +1,2 @@
+version=study-observed-followup-1
+condition=normal
