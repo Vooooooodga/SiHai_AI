@@ -118,6 +118,7 @@ sh_accept = {
     from = {
         remove_country_flag = sh_asking
         remove_country_flag = sh_wait@root
+        remove_country_flag = sh_rx_open@root
         set_timed_country_flag = { flag = sh_report days = 180 }
         set_timed_country_flag = { flag = sh_source@root days = 180 }
         set_timed_country_flag = { flag = $KIND$ days = 180 }

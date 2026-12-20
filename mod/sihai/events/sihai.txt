@@ -126,7 +126,13 @@ country_event = {
         if = {
             limit = { sh_wait_possible = yes from = { sh_contact = yes } }
             if = {
-                limit = { has_country_flag = sh_spare is_difficulty > 0 }
+                # Still short at day 90 can trigger a local retry in either case.
+                # Only associate the outcome with this source if we could listen.
+                limit = {
+                    has_country_flag = sh_spare
+                    has_country_flag = sh_rx_open@from
+                    is_difficulty > 0
+                }
                 if = {
                     limit = { is_difficulty > 1 has_country_flag = sh_due }
                     # Lost opportunity to observe a follow-up. No inference of intent.
@@ -269,19 +275,8 @@ country_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
-        sh_speaker = yes
-        sh_free = yes
-        is_at_war = no
-        sh_special_danger = no
+        sh_active = yes
         exists = from
-        has_communications = from
-        NOR = {
-            is_at_war_with = from
-            is_hostile = from
-            has_rival = from
-            has_country_flag = sh_alarm
-            sh_sensitive_link = { PEER = from }
-        }
         from = {
             sh_wait_possible = yes
             sh_free = yes
@@ -300,37 +295,56 @@ country_event = {
         }
     }
     immediate = {
+        # The recipient could listen on the appointed day. Do this before any
+        # private sender check. It says nothing about why a reply might be absent.
+        from = { set_timed_country_flag = { flag = sh_rx_open@root days = 40 } }
         if = {
-            limit = { sh_surplus = yes }
-            sh_echo = yes
-        }
-        else = {
-            random_list = {
-                80 = {
-                    modifier = { factor = 1.5 has_commercial_pact = from }
-                    modifier = { factor = 1.3 has_country_flag = sh_prompt@from }
-                    modifier = { factor = 0.8 has_country_flag = sh_late_peer@from }
-                    modifier = { factor = 1.25 is_egalitarian = yes }
-                    modifier = { factor = 0.5 has_country_flag = sh_guard }
-                    set_timed_country_flag = { flag = sh_pace days = 90 }
-                    from = {
-                        sh_close_partnership = yes
-                        sh_forget = yes
-                        set_timed_country_flag = { flag = sh_pace days = 90 }
-                        remove_country_flag = sh_missed@root
-                        remove_country_flag = sh_followed@root
-                        remove_country_flag = sh_corrected@root
-                        set_timed_country_flag = { flag = sh_corrected@root days = 720 }
-                        sh_credit = { PEER = root }
-                        set_timed_country_flag = { flag = sh_retry_local days = 180 }
-                    }
-                    log = "SIHAI RETRACT"
+            limit = {
+                sh_speaker = yes
+                sh_free = yes
+                is_at_war = no
+                sh_special_danger = no
+                has_communications = from
+                NOR = {
+                    is_at_war_with = from
+                    is_hostile = from
+                    has_rival = from
+                    has_country_flag = sh_alarm
+                    sh_sensitive_link = { PEER = from }
                 }
-                20 = {
-                    modifier = { factor = 0 OR = { has_defensive_pact = from has_commercial_pact = from } }
-                    modifier = { factor = 1.7 opinion = { who = from value < -20 } }
-                    modifier = { factor = 1.25 is_authoritarian = yes }
-                    set_timed_country_flag = { flag = sh_reneged@from days = 720 }
+            }
+            if = {
+                limit = { sh_surplus = yes }
+                sh_echo = yes
+            }
+            else = {
+                random_list = {
+                    80 = {
+                        modifier = { factor = 1.5 has_commercial_pact = from }
+                        modifier = { factor = 1.3 has_country_flag = sh_prompt@from }
+                        modifier = { factor = 0.8 has_country_flag = sh_late_peer@from }
+                        modifier = { factor = 1.25 is_egalitarian = yes }
+                        modifier = { factor = 0.5 has_country_flag = sh_guard }
+                        set_timed_country_flag = { flag = sh_pace days = 90 }
+                        from = {
+                            sh_close_partnership = yes
+                            sh_forget = yes
+                            set_timed_country_flag = { flag = sh_pace days = 90 }
+                            remove_country_flag = sh_missed@root
+                            remove_country_flag = sh_followed@root
+                            remove_country_flag = sh_corrected@root
+                            set_timed_country_flag = { flag = sh_corrected@root days = 720 }
+                            sh_credit = { PEER = root }
+                            set_timed_country_flag = { flag = sh_retry_local days = 180 }
+                        }
+                        log = "SIHAI RETRACT"
+                    }
+                    20 = {
+                        modifier = { factor = 0 OR = { has_defensive_pact = from has_commercial_pact = from } }
+                        modifier = { factor = 1.7 opinion = { who = from value < -20 } }
+                        modifier = { factor = 1.25 is_authoritarian = yes }
+                        set_timed_country_flag = { flag = sh_reneged@from days = 720 }
+                    }
                 }
             }
         }

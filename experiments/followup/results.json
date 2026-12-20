@@ -1,0 +1,65 @@
+{
+  "mode": "Script subset, synthetic inputs and reply branches. No engine execution.",
+  "cases": 364,
+  "days": [
+    65,
+    90
+  ],
+  "nextReportDay480": {
+    "rc3": {
+      "reserve": true,
+      "eligible": false
+    },
+    "candidate": {
+      "reserve": false,
+      "eligible": true
+    }
+  },
+  "couldNotListen": {
+    "rc3": {
+      "open": false,
+      "missed": true,
+      "unmet": true,
+      "useful": false,
+      "retry": true,
+      "score": -1,
+      "other": 1
+    },
+    "candidate": {
+      "open": false,
+      "missed": false,
+      "unmet": false,
+      "useful": true,
+      "retry": true,
+      "score": 0,
+      "other": 1
+    }
+  },
+  "openButSilent": {
+    "open": true,
+    "missed": true,
+    "unmet": true,
+    "useful": false,
+    "retry": true,
+    "score": -1,
+    "other": 1
+  },
+  "echo": {
+    "open": true,
+    "missed": false,
+    "unmet": true,
+    "useful": false,
+    "retry": true,
+    "score": 1,
+    "other": 1
+  },
+  "retracted": {
+    "open": true,
+    "missed": false,
+    "unmet": false,
+    "useful": true,
+    "retry": true,
+    "score": 1,
+    "other": 1
+  }
+}

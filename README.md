@@ -1,5 +1,7 @@
 # 四海 AI · Sihai
 
+> **回访观察条件 · 仅离线**　[谁错过了这次回访？](experiments/followup/README.md) 接收方自己无法听取更新时，候选不再据此调低供应方的可靠性。本分支的代码尚未在引擎运行。下方的 0.26.0-rc.3 安装包没有这项修改。
+
 > **实验分支 0.26.0-rc.3**　[传统与供给实测](experiments/horizon/README.md)中，一次暂缓改策让原版有机会选择凝聚力。该国后两次选传统的时间分别提前 90 和 330 个游戏日，突发减产时则只剩 38.15 民用品。长期收益未知。[试用说明](experiments/horizon/preview/README.txt) · [算法](experiments/supply/RUNWAY.zh.md)
 
 > **实验分支 0.26.0-rc.2**　[民用供给实测](experiments/supply/README.md)中，一个 AI 提前改变贸易政策，累计多存 100.38 民用品，也放弃了部分凝聚力。无测试干预的五年局没有触发。这个候选尚未并入下方的 0.25.0 朋友试用包。
