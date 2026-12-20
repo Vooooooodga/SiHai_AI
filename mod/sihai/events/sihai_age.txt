@@ -1,0 +1,28 @@
+namespace = sihaiwater
+
+# Re-establishing communications cannot revive an earlier impression, even
+# if this relation was absent during a change in government or a war.
+country_event = {
+    id = sihaiwater.121
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = {
+        exists = from
+        OR = {
+            AND = { sh_active = yes has_country_flag = sh_any_assessment }
+            from = { sh_active = yes has_country_flag = sh_any_assessment }
+        }
+    }
+    immediate = {
+        if = {
+            limit = { sh_active = yes }
+            sh_erase_assessment = { PARTY = from }
+        }
+        from = {
+            if = {
+                limit = { sh_active = yes }
+                sh_erase_assessment = { PARTY = root }
+            }
+        }
+    }
+}

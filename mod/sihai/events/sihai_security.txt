@@ -64,7 +64,14 @@ country_event = {
                     modifier = { factor = 0.6 is_xenophile = yes }
                     modifier = { factor = 1.4 is_dictatorial_authority = yes }
                     modifier = { factor = 0.65 is_democratic_authority = yes }
-                    modifier = { factor = 0.7 has_stale_intel = { who = from intel = relative_fleet } }
+                    # Low tiers react to staleness only. At depth 2+, use at most
+                    # one mutually exclusive interpretation of a prior reading.
+                    modifier = { factor = 0.7 is_difficulty < 2 has_stale_intel = { who = from intel = relative_fleet } }
+                    modifier = { factor = 1.4 sh_check_instead = yes }
+                    modifier = { factor = 0.55 sh_use_fleet_prior = yes has_country_flag = sh_parity@from has_country_flag = sh_read_short@from }
+                    modifier = { factor = 0.8 sh_use_fleet_prior = yes has_country_flag = sh_parity@from NOT = { has_country_flag = sh_read_short@from } }
+                    modifier = { factor = 1.55 sh_use_fleet_prior = yes has_country_flag = sh_outmatched@from has_country_flag = sh_read_short@from }
+                    modifier = { factor = 1.25 sh_use_fleet_prior = yes has_country_flag = sh_outmatched@from NOT = { has_country_flag = sh_read_short@from } }
                     modifier = { factor = 0.5 sh_cover = yes }
                     modifier = { factor = 0.35 has_country_flag = sh_cancel@from }
                     modifier = { factor = 1.5 sh_assigned = yes }
@@ -72,7 +79,6 @@ country_event = {
                     modifier = { factor = 0.5 is_difficulty > 1 has_country_flag = sh_empty@from }
                     modifier = { factor = 0.5 is_difficulty > 2 has_resource = { type = influence amount < 100 } }
                     modifier = { factor = 0.65 is_difficulty > 2 has_ai_expansion_plan = yes }
-                    modifier = { factor = 1.4 is_difficulty > 3 has_country_flag = sh_parity@from has_country_flag = sh_guard }
                     sh_begin_inquiry = yes
                 }
                 55 = { log = "SIHAI WAIT exposure cost" }

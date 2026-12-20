@@ -1,0 +1,45 @@
+# ROOT observer, FROM a single already eligible neighbour. These flags timestamp
+# our own assessment of available intel. They do not date its underlying sources.
+sh_fleet_prior = {
+    is_difficulty > 1
+    exists = from
+    has_stale_intel = { who = from intel = relative_fleet }
+    OR = { has_country_flag = sh_parity@from has_country_flag = sh_outmatched@from }
+    NOT = { AND = { has_country_flag = sh_parity@from has_country_flag = sh_outmatched@from } }
+}
+# Do not trust either old direction after an observed reversal. A locally
+# observed patrol is a reason to check reassuring news, not proof of aggression.
+sh_check_instead = {
+    sh_fleet_prior = yes
+    is_difficulty > 3
+    OR = {
+        has_country_flag = sh_fleet_flip@from
+        AND = {
+            has_country_flag = sh_parity@from
+            OR = { has_country_flag = sh_edge_patrol has_country_flag = sh_guard }
+        }
+    }
+}
+sh_use_fleet_prior = {
+    sh_fleet_prior = yes
+    sh_check_instead = no
+    OR = {
+        has_country_flag = sh_read_short@from
+        AND = {
+            has_country_flag = sh_parity@from
+            is_militarist = no
+            OR = {
+                has_country_flag = sh_read_mid@from
+                is_pacifist = yes
+            }
+        }
+        AND = {
+            has_country_flag = sh_outmatched@from
+            is_pacifist = no
+            OR = {
+                has_country_flag = sh_read_mid@from
+                is_militarist = yes
+            }
+        }
+    }
+}

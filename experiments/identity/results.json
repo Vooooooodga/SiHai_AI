@@ -1,6 +1,6 @@
 {
   "scope": "Static direct references and offline proxy cases only",
-  "files": 73,
+  "files": 77,
   "authority": [
     "is_democratic_authority",
     "is_oligarchic_authority",
@@ -372,6 +372,16 @@
         "value": "no"
       },
       {
+        "file": "common/scripted_triggers/sihai_age.txt",
+        "line": 30,
+        "value": "no"
+      },
+      {
+        "file": "common/scripted_triggers/sihai_age.txt",
+        "line": 41,
+        "value": "yes"
+      },
+      {
         "file": "common/scripted_triggers/sihai_line.txt",
         "line": 132,
         "value": "yes"
@@ -414,6 +424,16 @@
         "value": "yes"
       },
       {
+        "file": "common/scripted_triggers/sihai_age.txt",
+        "line": 33,
+        "value": "yes"
+      },
+      {
+        "file": "common/scripted_triggers/sihai_age.txt",
+        "line": 38,
+        "value": "no"
+      },
+      {
         "file": "common/scripted_triggers/sihai_response.txt",
         "line": 66,
         "value": "no"
@@ -453,7 +473,7 @@
     "is_materialist": [
       {
         "file": "common/scripted_effects/sihai.txt",
-        "line": 90,
+        "line": 91,
         "value": "yes"
       },
       {

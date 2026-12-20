@@ -1,0 +1,395 @@
+{
+  "scope": "Offline conditional inquiry weights with supplied legal gates. Hypothetical hidden state, no measured AI error rate or completed operation.",
+  "hiddenPairs": 2688,
+  "example": {
+    "even": {
+      "prob": 0.2465753424657534,
+      "applied": 0.8,
+      "decision": "wait",
+      "reads": 0,
+      "timer": null
+    },
+    "unknown": {
+      "prob": 0.2903225806451613,
+      "applied": null,
+      "decision": "investigate",
+      "reads": 0,
+      "timer": 390
+    },
+    "behind": {
+      "prob": 0.2903225806451613,
+      "applied": null,
+      "decision": "investigate",
+      "reads": 0,
+      "timer": 390
+    },
+    "flip": {
+      "prob": 0.36416184971098264,
+      "applied": 1.4,
+      "decision": "investigate",
+      "reads": 0,
+      "timer": 480
+    }
+  },
+  "story": {
+    "stale": {
+      "prob": 0.2465753424657534,
+      "applied": 0.8,
+      "decision": "wait",
+      "reads": 0,
+      "timer": null
+    },
+    "corrected": {
+      "prob": null,
+      "applied": null,
+      "decision": "defend",
+      "reads": 1,
+      "timer": null
+    },
+    "verify": {
+      "prob": 0.36416184971098264,
+      "applied": 1.4,
+      "decision": "wait",
+      "reads": 0,
+      "timer": null
+    }
+  },
+  "grid": [
+    {
+      "age": 90,
+      "ethic": "none",
+      "prior": "even",
+      "factor": 0.55,
+      "pInvestigate": 0.31034482758620696
+    },
+    {
+      "age": 90,
+      "ethic": "none",
+      "prior": "behind",
+      "factor": 1.55,
+      "pInvestigate": 0.5591182364729459
+    },
+    {
+      "age": 90,
+      "ethic": "none",
+      "prior": "unknown",
+      "factor": 1,
+      "pInvestigate": 0.45
+    },
+    {
+      "age": 90,
+      "ethic": "none",
+      "prior": "flip",
+      "factor": 1.4,
+      "pInvestigate": 0.5338983050847457
+    },
+    {
+      "age": 90,
+      "ethic": "militarist",
+      "prior": "even",
+      "factor": 0.55,
+      "pInvestigate": 0.40298507462686567
+    },
+    {
+      "age": 90,
+      "ethic": "militarist",
+      "prior": "behind",
+      "factor": 1.55,
+      "pInvestigate": 0.6554424432263116
+    },
+    {
+      "age": 90,
+      "ethic": "militarist",
+      "prior": "unknown",
+      "factor": 1,
+      "pInvestigate": 0.5510204081632653
+    },
+    {
+      "age": 90,
+      "ethic": "militarist",
+      "prior": "flip",
+      "factor": 1.4,
+      "pInvestigate": 0.6321070234113713
+    },
+    {
+      "age": 90,
+      "ethic": "pacifist",
+      "prior": "even",
+      "factor": 0.55,
+      "pInvestigate": 0.18367346938775514
+    },
+    {
+      "age": 90,
+      "ethic": "pacifist",
+      "prior": "behind",
+      "factor": 1.55,
+      "pInvestigate": 0.38803894297635605
+    },
+    {
+      "age": 90,
+      "ethic": "pacifist",
+      "prior": "unknown",
+      "factor": 1,
+      "pInvestigate": 0.2903225806451613
+    },
+    {
+      "age": 90,
+      "ethic": "pacifist",
+      "prior": "flip",
+      "factor": 1.4,
+      "pInvestigate": 0.36416184971098264
+    },
+    {
+      "age": 360,
+      "ethic": "none",
+      "prior": "even",
+      "factor": 0.8,
+      "pInvestigate": 0.3956043956043956
+    },
+    {
+      "age": 360,
+      "ethic": "none",
+      "prior": "behind",
+      "factor": 1.25,
+      "pInvestigate": 0.5056179775280899
+    },
+    {
+      "age": 360,
+      "ethic": "none",
+      "prior": "unknown",
+      "factor": 1,
+      "pInvestigate": 0.45
+    },
+    {
+      "age": 360,
+      "ethic": "none",
+      "prior": "flip",
+      "factor": 1.4,
+      "pInvestigate": 0.5338983050847457
+    },
+    {
+      "age": 360,
+      "ethic": "militarist",
+      "prior": "even",
+      "factor": 1,
+      "pInvestigate": 0.5510204081632653
+    },
+    {
+      "age": 360,
+      "ethic": "militarist",
+      "prior": "behind",
+      "factor": 1.25,
+      "pInvestigate": 0.6053811659192825
+    },
+    {
+      "age": 360,
+      "ethic": "militarist",
+      "prior": "unknown",
+      "factor": 1,
+      "pInvestigate": 0.5510204081632653
+    },
+    {
+      "age": 360,
+      "ethic": "militarist",
+      "prior": "flip",
+      "factor": 1.4,
+      "pInvestigate": 0.6321070234113713
+    },
+    {
+      "age": 360,
+      "ethic": "pacifist",
+      "prior": "even",
+      "factor": 0.8,
+      "pInvestigate": 0.2465753424657534
+    },
+    {
+      "age": 360,
+      "ethic": "pacifist",
+      "prior": "behind",
+      "factor": 1,
+      "pInvestigate": 0.2903225806451613
+    },
+    {
+      "age": 360,
+      "ethic": "pacifist",
+      "prior": "unknown",
+      "factor": 1,
+      "pInvestigate": 0.2903225806451613
+    },
+    {
+      "age": 360,
+      "ethic": "pacifist",
+      "prior": "flip",
+      "factor": 1.4,
+      "pInvestigate": 0.36416184971098264
+    },
+    {
+      "age": 540,
+      "ethic": "none",
+      "prior": "even",
+      "factor": 1,
+      "pInvestigate": 0.45
+    },
+    {
+      "age": 540,
+      "ethic": "none",
+      "prior": "behind",
+      "factor": 1,
+      "pInvestigate": 0.45
+    },
+    {
+      "age": 540,
+      "ethic": "none",
+      "prior": "unknown",
+      "factor": 1,
+      "pInvestigate": 0.45
+    },
+    {
+      "age": 540,
+      "ethic": "none",
+      "prior": "flip",
+      "factor": 1.4,
+      "pInvestigate": 0.5338983050847457
+    },
+    {
+      "age": 540,
+      "ethic": "militarist",
+      "prior": "even",
+      "factor": 1,
+      "pInvestigate": 0.5510204081632653
+    },
+    {
+      "age": 540,
+      "ethic": "militarist",
+      "prior": "behind",
+      "factor": 1.25,
+      "pInvestigate": 0.6053811659192825
+    },
+    {
+      "age": 540,
+      "ethic": "militarist",
+      "prior": "unknown",
+      "factor": 1,
+      "pInvestigate": 0.5510204081632653
+    },
+    {
+      "age": 540,
+      "ethic": "militarist",
+      "prior": "flip",
+      "factor": 1.4,
+      "pInvestigate": 0.6321070234113713
+    },
+    {
+      "age": 540,
+      "ethic": "pacifist",
+      "prior": "even",
+      "factor": 0.8,
+      "pInvestigate": 0.2465753424657534
+    },
+    {
+      "age": 540,
+      "ethic": "pacifist",
+      "prior": "behind",
+      "factor": 1,
+      "pInvestigate": 0.2903225806451613
+    },
+    {
+      "age": 540,
+      "ethic": "pacifist",
+      "prior": "unknown",
+      "factor": 1,
+      "pInvestigate": 0.2903225806451613
+    },
+    {
+      "age": 540,
+      "ethic": "pacifist",
+      "prior": "flip",
+      "factor": 1.4,
+      "pInvestigate": 0.36416184971098264
+    },
+    {
+      "age": 730,
+      "ethic": "none",
+      "prior": "even",
+      "factor": 1,
+      "pInvestigate": 0.45
+    },
+    {
+      "age": 730,
+      "ethic": "none",
+      "prior": "behind",
+      "factor": 1,
+      "pInvestigate": 0.45
+    },
+    {
+      "age": 730,
+      "ethic": "none",
+      "prior": "unknown",
+      "factor": 1,
+      "pInvestigate": 0.45
+    },
+    {
+      "age": 730,
+      "ethic": "none",
+      "prior": "flip",
+      "factor": 1,
+      "pInvestigate": 0.45
+    },
+    {
+      "age": 730,
+      "ethic": "militarist",
+      "prior": "even",
+      "factor": 1,
+      "pInvestigate": 0.5510204081632653
+    },
+    {
+      "age": 730,
+      "ethic": "militarist",
+      "prior": "behind",
+      "factor": 1,
+      "pInvestigate": 0.5510204081632653
+    },
+    {
+      "age": 730,
+      "ethic": "militarist",
+      "prior": "unknown",
+      "factor": 1,
+      "pInvestigate": 0.5510204081632653
+    },
+    {
+      "age": 730,
+      "ethic": "militarist",
+      "prior": "flip",
+      "factor": 1,
+      "pInvestigate": 0.5510204081632653
+    },
+    {
+      "age": 730,
+      "ethic": "pacifist",
+      "prior": "even",
+      "factor": 1,
+      "pInvestigate": 0.2903225806451613
+    },
+    {
+      "age": 730,
+      "ethic": "pacifist",
+      "prior": "behind",
+      "factor": 1,
+      "pInvestigate": 0.2903225806451613
+    },
+    {
+      "age": 730,
+      "ethic": "pacifist",
+      "prior": "unknown",
+      "factor": 1,
+      "pInvestigate": 0.2903225806451613
+    },
+    {
+      "age": 730,
+      "ethic": "pacifist",
+      "prior": "flip",
+      "factor": 1,
+      "pInvestigate": 0.2903225806451613
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+# Only the observer writes its own pair-indexed flags.
+sh_erase_assessment = {
+    remove_country_flag = sh_read_short@$PARTY$
+    remove_country_flag = sh_read_mid@$PARTY$
+    remove_country_flag = sh_parity@$PARTY$
+    remove_country_flag = sh_outmatched@$PARTY$
+    remove_country_flag = sh_fleet_flip@$PARTY$
+}
+# Called only inside the fresh branch, after comparing the previous direction.
+sh_date_assessment = {
+    remove_country_flag = sh_read_short@from
+    remove_country_flag = sh_read_mid@from
+    remove_country_flag = sh_any_assessment
+    set_timed_country_flag = { flag = sh_read_short@from days = 240 }
+    set_timed_country_flag = { flag = sh_read_mid@from days = 450 }
+    set_timed_country_flag = { flag = sh_any_assessment days = 735 }
+}
+# Existing interruption hooks only. No per-day, monthly or all-country traversal.
+sh_forget_fleet_views = {
+    if = {
+        limit = { has_country_flag = sh_any_assessment }
+        every_relation = {
+            limit = {
+                root = {
+                    OR = { has_country_flag = sh_parity@prev has_country_flag = sh_outmatched@prev }
+                }
+            }
+            root = { sh_erase_assessment = { PARTY = prev } }
+        }
+        remove_country_flag = sh_any_assessment
+    }
+    remove_country_flag = sh_worsening
+}
