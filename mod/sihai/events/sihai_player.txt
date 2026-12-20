@@ -53,6 +53,10 @@ country_event = {
     is_triggered_only = yes
     trigger = {
         sh_player28_letter = yes
+        # Only the initial delivery needs a closed side. An answer to a
+        # displayed letter remains valid if the player opened early.
+        sh_access_needs_opening = yes
+        NOT = { has_truce = from }
         NOR = {
             has_country_flag = sh_route28_quiet
             has_country_flag = sh_route28_mail

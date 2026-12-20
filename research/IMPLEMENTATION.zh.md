@@ -2,6 +2,17 @@
 
 按 [需求原表](requirements.psv) 编号。[M4](LIVE-M4.zh.md)只测了修订前的 `f40001b`。0.26.0 朋友包修正一处旧情报调用，[0.27.0](INTEGRATION-027.zh.md)、[0.27.1](INTELLIGENCE-0271.zh.md) 和 [0.27.2](DEVELOPMENT-0272.zh.md) 的变化尚未进游戏。“实测片段”只代表已观察到的局部现象。参见[改动清单](../CURRENT.zh.md)和[任务书](../GOAL.zh.md)。
 
+## 0.28.25 增补　[仅静态检查]
+
+| 需求 | 本次改动 | 尚未核实 |
+|---|---|---|
+| 05、07、09、11、46 | [主攻战败](../mod/sihai/events/sihai_strategy.txt)核实战役双方、四类目标及进攻方整体厌战度。[后续宣称预算](../mod/sihai/common/scripted_triggers/sihai_mandate.txt)受政策、已知政体、当前经济和船用物资约束 | 战败时可用的战争信息、原版宣称执行、停战后实际选择 |
+| 15、18、27、34、49 | [审议资格](../mod/sihai/common/scripted_triggers/sihai_peace.txt)、[本届和后续复议](../mod/sihai/events/sihai_peace.txt)、[政策变更](../mod/sihai/common/scripted_effects/sihai_peace.txt)区分企业与派系授权、近期压力和远期实力 | 政策读回时机、原版自行改变政策、与战后军工安排冲突 |
+| 09、31、32、54 | [直接受害](../mod/sihai/common/scripted_effects/sihai_grievance.txt)可认出非主战国。[发信](../mod/sihai/common/scripted_triggers/sihai_player.txt)和[送达](../mod/sihai/events/sihai_player.txt)检查是否仍需开境。[AI 新承诺](../mod/sihai/events/sihai_accord.txt)也要考虑自身积怨 | 连续受害无法逐次区分，玩家提前开境、已承诺及取消时机需实测 |
+| 60 | 与 28 份历史输入对照，保留上一版 282 个事件及旧的延迟入口 | 玩家旧局接续、读写、回退及退出未测 |
+
+[原版依据、复议条件及验收办法](INTEGRATION-02825.zh.md)
+
 ## 0.28.24 增补　[仅静态检查]
 
 | 需求 | 实现 | 尚未核实 |
@@ -439,7 +450,7 @@
 | `sihai_orders.txt` | [O](../mod/sihai/common/on_actions/sihai_orders.txt) · [F](../mod/sihai/common/scripted_effects/sihai_orders.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_orders.txt) · [E](../mod/sihai/events/sihai_orders.txt) | 60、61、62、63、64 |
 | `sihai_outlook.txt` | [F](../mod/sihai/common/scripted_effects/sihai_outlook.txt) | — |
 | `sihai_passage.txt` | [F](../mod/sihai/common/scripted_effects/sihai_passage.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_passage.txt) · [E](../mod/sihai/events/sihai_passage.txt) | 90、91、92 |
-| `sihai_peace.txt` | [M](../mod/sihai/common/message_types/sihai_peace.txt) · [O](../mod/sihai/common/on_actions/sihai_peace.txt) · [F](../mod/sihai/common/scripted_effects/sihai_peace.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_peace.txt) · [E](../mod/sihai/events/sihai_peace.txt) | 235、236 |
+| `sihai_peace.txt` | [M](../mod/sihai/common/message_types/sihai_peace.txt) · [O](../mod/sihai/common/on_actions/sihai_peace.txt) · [F](../mod/sihai/common/scripted_effects/sihai_peace.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_peace.txt) · [E](../mod/sihai/events/sihai_peace.txt) | 235、236、434、435、436、437 |
 | `sihai_plan.txt` | [B](../mod/sihai/common/ai_budget/sihai_plan.txt) · [O](../mod/sihai/common/on_actions/sihai_plan.txt) · [F](../mod/sihai/common/scripted_effects/sihai_plan.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_plan.txt) · [E](../mod/sihai/events/sihai_plan.txt) | 122、123、124、128、129、130、131、132、133、134、139、140、126、127、135、136、399、137、138、141、125、414、415 |
 | `sihai_player.txt` | [M](../mod/sihai/common/message_types/sihai_player.txt) · [O](../mod/sihai/common/on_actions/sihai_player.txt) · [R](../mod/sihai/common/opinion_modifiers/sihai_player.txt) · [F](../mod/sihai/common/scripted_effects/sihai_player.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_player.txt) · [E](../mod/sihai/events/sihai_player.txt) | 301、302、303、304、305 |
 | `sihai_projects.txt` | [O](../mod/sihai/common/on_actions/sihai_projects.txt) · [F](../mod/sihai/common/scripted_effects/sihai_projects.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_projects.txt) · [E](../mod/sihai/events/sihai_projects.txt) | 40、42、41、43、44、45、46、47 |

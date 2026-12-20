@@ -637,6 +637,96 @@ def check_reports(base, local, events, links, ids, docs):
     pieces(effects['sh_reopen'],'limit = { has_country_flag = sh_retired } sh_bond28_retire = yes')
     pieces(effects['sh_bond28_retire'],'sh_bond28_forget =')
     print('Four bilateral agreements: clean readings, own stock opinions, annual review, credit, repair, envoy and access declarations checked')
+
+    # Loss as attacker is distinct from a grievance, a truce or an ally's loss.
+    goals = {'wg_conquest', 'wg_subjugation', 'wg_tribute', 'wg_megacorp_subjugate'}
+    expect(goals <= set(HEADER.findall(folder(base/'war_goals'))), 'Missing stock war goals')
+    philosophy = next(compact(b) for k,b,d in blocks(folder(base/'policies'))
+                      if not d and k == 'war_philosophy')
+    pieces(philosophy, 'allow = { is_at_war = no }', 'policy_flags = { unrestricted_wars }',
+           'policy_flags = { liberation_wars }', 'type = cb_ideology')
+    defines = read(base/'defines'/'00_defines.txt')
+    for key in ('POLICY_YEARS','TRUCE_YEARS'):
+        expect(re.search(r'(?m)^\s*'+key+r'\s*=\s*10\s*(?:#|$)',defines), 'Review '+key)
+    pieces(compact(read(base/'game_rules'/'00_rules.txt')), 'can_add_claim = {',
+           'root = { has_policy_flag = unrestricted_wars }', 'owner = { is_gestalt = yes }')
+    expect('ethics' in compact(read(base/'intel_categories'/'00_intel_government.txt')).split(),
+           'Review visible ethics')
+    expect({('on_war_lost','sihaiwater.175'),('on_war_exited','sihaiwater.128'),
+            ('on_policy_changed','sihaiwater.437'),('on_new_country_selected','sihaiwater.389')}
+           <= set(links), 'Review war and handover callbacks')
+    pieces(bodies[175], 'RESULT = lost ATTACKER = fromfrom.attacker DEFENDER = fromfrom.defender',
+           'if = { limit = { sh_writ28_campaign = yes } log = sh_writ28_loss = yes }')
+    expect([n for n,s in bodies.items() if 'sh_writ28_loss = yes' in s] == [175],
+           'Campaign cost must be recorded only on loss')
+    campaign = triggers['sh_writ28_campaign']
+    pieces(campaign,'sh_028_active = yes','is_difficulty > 2','is_same_value = fromfrom.attacker',
+           'from = { is_same_value = fromfrom.defender','has_country_flag = sh_war28_receipt@from',
+           'fromfrom = { is_total_war = no attacker_war_exhaustion > 0.65')
+    expect(set(re.findall(r'using_war_goal = \{ owner = root type = (\w+) \}',campaign)) == goals
+           and campaign.count('using_war_goal =') == len(goals), 'Review role-specific war goals')
+    pieces(effects['sh_writ28_loss'],'flag = sh_writ28_costly@from years = 15',
+           'flag = sh_writ28_lock days = 280','flag = sh_writ28_sponsor@ruler days = 255',
+           'id = sihaiwater.434 days = 140 scopes = { from = from }')
+    pieces(triggers['sh_mandate28_peer_affordable'],'NOT = { has_truce = $PEER$ }',
+           'has_policy_flag = unrestricted_wars','has_intel = { who = $PEER$ intel = ethics }',
+           'NOT = { has_country_flag = sh_writ28_costly@$PEER$ }',
+           'has_intel = { who = $PEER$ intel = intel_economy_relative_power }')
+    pieces(triggers['sh_writ28_actor'],'sh_028_active = yes','sh_speaker = yes',
+           'is_gestalt = no','has_federation = no','is_crisis_faction = no')
+    pieces(triggers['sh_writ28_room'],'sh_writ28_actor = yes','is_at_war = no',
+           'sh_policy_room = yes','can_change_policy = war_philosophy')
+    pieces(triggers['sh_writ28_motion'],'sh_writ28_room = yes','sh_writ28_peer@from',
+           'sh_writ28_sponsor@ruler','has_truce = from','has_policy_flag = unrestricted_wars',
+           'can_set_policy = { policy = war_philosophy option = liberation_wars }',
+           'sh_writ28_burden = yes')
+    pieces(bodies[434],'sh_writ28_motion = yes','sh_writ28_hearing = yes',
+           'id = sihaiwater.435 days = 95 scopes = { from = from }')
+    pieces(bodies[435],'sh_writ28_motion = yes','sh_writ28_support = yes',
+           'sh_writ28_bloc@ruler.pop_faction','sh_writ28_decide = yes')
+    for fx,after,before in [('decide','liberation_wars','unrestricted_wars'),
+                            ('reconsider','unrestricted_wars','liberation_wars')]:
+        change = effects['sh_writ28_'+fx]
+        pieces(change, 'set_policy = { policy = war_philosophy option = '+after+' cooldown = yes }',
+               'has_policy_flag = '+after, 'NOT = { has_policy_flag = '+before+' }',
+               'NOT = { can_change_policy = war_philosophy }','flag = sh_pace days = 90')
+    pieces(effects['sh_writ28_decide'],'flag = sh_writ28_origin@from days = 3680',
+           'flag = sh_writ28_long_lock days = 3700','id = sihaiwater.436 days = 3660 scopes = { from = from }')
+    pieces(bodies[436],'sh_writ28_monitor','sh_writ28_return = yes','sh_writ28_reconsider = yes')
+    pieces(triggers['sh_writ28_return'],'sh_writ28_room = yes','sh_writ28_origin@from',
+           'can_set_policy = { policy = war_philosophy option = unrestricted_wars }',
+           'sh_incoming_claim@from','has_rival = from','NOR = { has_truce = from',
+           'intel = relative_fleet','intel = intel_economy_relative_power','sh_treasury = yes',
+           'resolution_rulesofwar_last_resort_doctrine','resolution_rulesofwar_demobilization_initiative')
+    pieces(bodies[437], 'last_changed_policy = war_philosophy',
+           'NOT = { has_country_flag = sh_writ28_order }','sh_writ28_cancel = yes')
+    for fx in ('sh_reopen','sh_break_contact','sh_displace'):
+        pieces(effects[fx], 'sh_writ28_cancel = yes')
+    delayed = ' '.join([bodies[n] for n in range(434,438)] +
+                       [v for m in (effects,triggers) for k,v in m.items()
+                        if k.startswith('sh_writ28_') and k != 'sh_writ28_campaign'])
+    expect(not re.search(r'\b(fromfrom|declare_war|add_claim|set_truce|remove_truce)\b',delayed),
+           'Policy must not read expired war or order claim, truce or war')
+    for harm in ('cracked','swept','toxified','shielded'):
+        opinion = 'opinion_'+harm+'_my_world'
+        expect(opinion in stock_opinions, 'Review own victim opinion '+opinion)
+        pieces(triggers['sh_hurt28_world'],'who = $PEER$ modifier = '+opinion)
+    pieces(triggers['sh_hurt28_unrecorded_world'],'NOR = { has_country_flag = sh_hurt28_scar@$PEER$',
+           'has_country_flag = sh_hurt28_prior_world@$PEER$', 'sh_hurt28_world = { PEER = $PEER$ }')
+    pieces(effects['sh_hurt28_note_world'],'sh_hurt28_unrecorded_world =',
+           'set_country_flag = sh_hurt28_scar@$PEER$', 'sh_hurt28_recent_world@$PEER$ years = 20')
+    pieces(bodies[237],'sh_hurt28_note_world = { PEER = from }',
+           'has_intel = { who = from intel = intel_economy_colonies_full }')
+    pieces(effects['sh_hurt28_prestige'],'remove_country_flag = sh_hurt28_relief@from',
+           'flag = sh_hurt28_humiliated@from years = 15')
+    pieces(triggers['sh_access_needs_opening'],'OR = { has_closed_borders = from from = { has_closed_borders = root } }')
+    pieces(bodies[144].split('random_list =',1)[0], 'sh_access_recipient = yes',
+           'NOT = { sh_hurt28_hard_line = { PEER = from } }')
+    pieces(triggers['sh_access_recipient'],'sh_access_live = yes','has_closed_borders = from')
+    pieces(triggers['sh_player28_invite'],'sh_access_needs_opening = yes','has_truce = from')
+    pieces(bodies[303],'sh_access_needs_opening = yes','NOT = { has_truce = from }')
+    expect('set_closed_borders' not in bodies[303],'Player retains control of access')
+    print('War policy: 4 attacker goals, 140/95/3660 day reviews, two cooldowns, 4 victim opinions and access checks validated statically')
     for hook, start, finish, station in (
             ('on_building_mining_station',40,42,'mining'),
             ('on_building_research_station',41,43,'research'),

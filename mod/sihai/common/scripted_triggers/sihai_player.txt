@@ -43,6 +43,7 @@ sh_player28_invite = {
     sh_access_ready = yes
     exists = from
     from = { sh_player28_link = yes }
+    sh_access_needs_opening = yes
     can_control_access_for = from
     opinion = { who = from value >= 0 }
     OR = { has_research_agreement = from has_commercial_pact = from }

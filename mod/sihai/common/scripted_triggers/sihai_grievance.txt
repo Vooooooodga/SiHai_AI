@@ -8,6 +8,14 @@ sh_hurt28_world = {
         has_opinion_modifier = { who = $PEER$ modifier = opinion_shielded_my_world }
     }
 }
+# Share the same one-time gate for annual observations and war outcomes.
+sh_hurt28_unrecorded_world = {
+    NOR = {
+        has_country_flag = sh_hurt28_scar@$PEER$
+        has_country_flag = sh_hurt28_prior_world@$PEER$
+    }
+    sh_hurt28_world = { PEER = $PEER$ }
+}
 sh_hurt28_proud = {
     OR = {
         has_valid_civic = civic_warrior_culture

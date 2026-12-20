@@ -13,6 +13,8 @@ country_event = {
         NOT = { is_same_value = from }
     }
     immediate = {
+        # A direct victim opinion needs no colony intel or war leader role.
+        sh_hurt28_note_world = { PEER = from }
         if = {
             limit = { sh_kin28_report = { PEER = from } }
             set_country_flag = sh_kin28_reported@from

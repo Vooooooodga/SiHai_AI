@@ -36,6 +36,16 @@ sh_access_public = {
     NOT = { has_civic = civic_machine_terminator }
 }
 
+# Either participant may already allow transit. Use only before a new
+# invitation or action, never to invalidate an early reciprocal opening.
+sh_access_needs_opening = {
+    exists = from
+    OR = {
+        has_closed_borders = from
+        from = { has_closed_borders = root }
+    }
+}
+
 # No access to the other side's hidden capacity, goals or beliefs.
 # THIS candidate, ROOT proposer. Use only public qualifications and our own assessment.
 sh_access_candidate = {

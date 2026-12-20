@@ -1,10 +1,17 @@
 # 四海 AI · main 单机开发包
 
-面向《群星》4.6.2。**当前源码为 0.28.24 修订候选，仅完成静态复核。** [0.28.0 的 Steam 实测](research/STEAM-028.zh.md)确认本机能从启动器进入主菜单并正常退出，但有脚本报错。请暂停旧局升级，继续使用原播放集和原存档。请勿用于联机、铁人或唯一的长期战役。
+面向《群星》4.6.2。**当前源码为 0.28.25 修订候选，仅完成静态复核。** [0.28.0 的 Steam 实测](research/STEAM-028.zh.md)确认本机能从启动器进入主菜单并正常退出，但有脚本报错。请暂停旧局升级，继续使用原播放集和原存档。请勿用于联机、铁人或唯一的长期战役。
 
 [65 项需求与 245 份 TXT 对照](https://github.com/Vooooooodga/SiHai_AI/blob/main/research/IMPLEMENTATION.zh.md) · [Windows 模组库排查](https://github.com/Vooooooodga/SiHai_AI/blob/main/playtest/WINDOWS.zh.md)
 
 0.26.0 朋友包仍保留在 `b0fe3b6` 的 123 个游戏文件。[600 星测试](research/LIVE-M4.zh.md)使用修订前的 f40001b。0.26.0 修正过清理旧情报的调用，改后未复测。Windows 用户曾反馈 0.25.0 在模组库未显示，仍待独立复核。
+
+## 0.28.25 主动扩张失败后如何决策　[仅静态检查]
+
+- 第 3 档起，主要进攻国在征服、附庸或征贡等非全面战争中输给主要防守国，且进攻方整体厌战度超过 65% 时，记住这次代价 15 年。它可以同时觉得受辱或接受失败。两种记忆分开判断。
+- 部分独立帝国在战后第 140 天遇到民生紧张、战损待处理或已知对手舰队更强，才考虑从“无限制战争”改为“解放战争”。部分制度要多等 95 天，确认执政者及所属派系未换、支持足够。企业还要有民生压力。可以维持原政策。
+- 只有确认新政策和冷却后才安排一次远期复议。到时即使原对手仍是宿敌，也要核实停战已结束、对方近期宣称、本国财政及双方实力。中途改过战争哲学会取消复议。四海不下令宣战，不改已有宣称。
+- 受害国可能从自己的行星受害记录认出非主战国。双方已开放边境或仍在停战时，不再给玩家新送达互开邀请。AI 答复新邀请时也会考虑本国积怨。[设计依据、限制与复核](research/INTEGRATION-02825.zh.md)
 
 ## 0.28.24 先观察还是派特使　[仅静态检查]
 
@@ -174,7 +181,7 @@
 
 [玩家对照表](CHANGES_FOR_PLAYERS.md) · [本版改动和限制](research/INTEGRATION-028.zh.md) · [静态检查及后续实机验收](research/ACCEPTANCE-028.zh.md)
 
-0.28.24 打包后的路径为 `mod/sihai_0_28_24.mod` 和 `mod/sihai_0_28_24/`。下文的 `mod/sihai/` 指仓库源码路径。设计目标是让 0.26.0 旧局中已登记的电脑帝国在月度检查时接续，信用从新交往开始计算。尚无合适的隔离测试档，未验证读档、保存和回退。[后续验收步骤](UPDATING.zh.md)
+0.28.25 打包后的路径为 `mod/sihai_0_28_25.mod` 和 `mod/sihai_0_28_25/`。下文的 `mod/sihai/` 指仓库源码路径。设计目标是让 0.26.0 旧局中已登记的电脑帝国在月度检查时接续，信用从新交往开始计算。尚无合适的隔离测试档，未验证读档、保存和回退。[后续验收步骤](UPDATING.zh.md)
 
 ### 计划在局内出现的互动
 
@@ -186,7 +193,7 @@
 
 旧局试升看“四海 AI · 版本更新”和 `SIHAI UPGRADE`。这只说明至少一个旧帝国接续，不能证明全局兼容。
 
-后续验收通过 Steam 启动时，先确认模组库和当前播放集。使用启动器创建目录时保留它生成的两个描述文件，把候选包中 `mod/sihai_0_28_24/` 里的 `common`、`events`、`localisation` 三个目录放在 `descriptor.mod` 旁。普通单机新局推进一天后应显示一次版本通知。在游戏用户目录的 `logs/game.log` 搜索 `SIHAI START`、`SIHAI REGISTER` 和 `SIHAI NOTICE`，分别核对开局入口、至少一个 AI 登记和通知请求。看到通知不能证明所有行为都生效。候选包版本号应为 `0.28.24`。本版另有“四海 AI · 战后记录”通知，限玩家作为主要对手且 AI 记下战果时，实际显示未核验。详见[星球分工与建设反馈](https://github.com/Vooooooodga/SiHai_AI/blob/main/research/DEVELOPMENT-0272.zh.md)、[调查与造舰](https://github.com/Vooooooodga/SiHai_AI/blob/main/research/INTELLIGENCE-0271.zh.md)及[0.27.0 证据与玩法](https://github.com/Vooooooodga/SiHai_AI/blob/main/research/INTEGRATION-027.zh.md)。
+后续验收通过 Steam 启动时，先确认模组库和当前播放集。使用启动器创建目录时保留它生成的两个描述文件，把候选包中 `mod/sihai_0_28_25/` 里的 `common`、`events`、`localisation` 三个目录放在 `descriptor.mod` 旁。普通单机新局推进一天后应显示一次版本通知。在游戏用户目录的 `logs/game.log` 搜索 `SIHAI START`、`SIHAI REGISTER` 和 `SIHAI NOTICE`，分别核对开局入口、至少一个 AI 登记和通知请求。看到通知不能证明所有行为都生效。候选包版本号应为 `0.28.25`。本版另有“四海 AI · 战后记录”通知，限玩家作为主要对手且 AI 记下战果时，实际显示未核验。详见[星球分工与建设反馈](https://github.com/Vooooooodga/SiHai_AI/blob/main/research/DEVELOPMENT-0272.zh.md)、[调查与造舰](https://github.com/Vooooooodga/SiHai_AI/blob/main/research/INTELLIGENCE-0271.zh.md)及[0.27.0 证据与玩法](https://github.com/Vooooooodga/SiHai_AI/blob/main/research/INTEGRATION-027.zh.md)。
 
 ## 实际会交给游戏的内容
 
@@ -228,6 +235,7 @@
 | `sihai_solidarity.txt` 216–220 | 3 档起，防守国在本土损失舰队，120 天内观察到联邦盟友在同一星系与相同进攻国作战。30 天后再核实战况、资源与船厂，可暂时启用联合造舰预算并追踪本国新舰 | 不会指挥盟军或免费造舰。目击不证明援救意图，军舰下水不证明预算导致建造 |
 | `sihai_upgrade.txt` 307–308 | 原有有效参与者在月度更新接续一次，首个参与者请求通知 | 不读取或转换磁盘上的存档文件，无法从旧标记识别精确版本 |
 | `sihai_player.txt` 301–305、`sihai_warning.txt` 306 | 协定、通行、物资答复与危机提醒 | 没有共享地图，原版视野与开境权仍独立 |
+| `sihai_peace.txt` 235、236、434–437 | 议和、复议及撤销。战败从 `sihai_strategy.txt` 175 进入。查 `SIHAI WAR` | 看见战后通知不能证明国家更改政策。冷却和对外宣称仍按原版处理 |
 | `sihai_grievance.txt` 237–239 | 同族遭遇、交涉、同一地点再观察 | 无法确认是否是原来那批人。看不到就不判断 |
 | `sihai_start.txt` 221–222 | 新局第一个游戏日后显示一次版本，单独记录 AI 登记 | 通知不打开面板，不更改玩家政策，未验证真实显示 |
 | `sihai_campaign.txt` 223–227 | 同一对手两次战斗失利，75 天后依据补员能力、本土压力、多线负担和制度，复议三种战争学说 | 失利包括撤退，不直接指挥战斗。类别回调和冷却不能证明选项或战果 |

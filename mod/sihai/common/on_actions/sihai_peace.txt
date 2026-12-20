@@ -2,3 +2,4 @@
 on_status_quo = { events = { sihaiwater.235 } }
 on_status_quo_forced = { events = { sihaiwater.235 } }
 on_war_end_trade_deal = { events = { sihaiwater.236 } }
+on_policy_changed = { events = { sihaiwater.437 } }

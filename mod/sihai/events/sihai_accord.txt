@@ -179,6 +179,9 @@ country_event = {
             limit = {
                 sh_access_ready = yes
                 sh_access_recipient = yes
+                # B's own record applies to both kinds of new promise.
+                # An existing pledge still follows the normal .147 review.
+                NOT = { sh_hurt28_hard_line = { PEER = from } }
                 OR = {
                     from = { NOT = { has_closed_borders = root } }
                     AND = { is_difficulty > 2 NOT = { has_country_flag = sh_unreturned@from } }
@@ -270,7 +273,12 @@ country_event = {
                     set_timed_country_flag = { flag = sh_first_move days = 165 }
                 }
             }
-            else = { set_timed_country_flag = { flag = sh_pace days = 90 } }
+            else_if = {
+                # Keep the normal action cost when waiting for the other side.
+                # If both already opened, just confirm and observe the pledge.
+                limit = { sh_access_needs_opening = yes }
+                set_timed_country_flag = { flag = sh_pace days = 90 }
+            }
             if = {
                 limit = { NOT = { has_closed_borders = from } }
                 sh_access_monitor = yes

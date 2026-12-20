@@ -85,9 +85,19 @@ sh_mandate28_peer_affordable = {
     # Exclude a truce-bound rival as grounds for this extra claims budget.
     # Vanilla can still make its own legal claims. A prior victory is not intel.
     OR = { sh_028_active = no NOT = { has_truce = $PEER$ } }
+    # At peace a claim on an ordinary neighbour needs unrestricted wars.
+    # The gestalt exception must be visible to the claimant.
+    OR = {
+        has_policy_flag = unrestricted_wars
+        AND = {
+            has_intel = { who = $PEER$ intel = ethics }
+            $PEER$ = { is_gestalt = yes }
+        }
+    }
     OR = {
         AND = {
             sh_mandate28_needs_comparison = no
+            NOT = { has_country_flag = sh_writ28_costly@$PEER$ }
             NOT = { sh_war28_needs_economy = { PEER = $PEER$ } }
             NOT = { sh_hurt28_unresolved = { PEER = $PEER$ } }
         }

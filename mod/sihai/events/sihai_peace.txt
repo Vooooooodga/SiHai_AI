@@ -33,3 +33,112 @@ country_event = {
         from = { sh_war28_record = { PEER = root RESULT = settled ATTACKER = root DEFENDER = from } }
     }
 }
+
+# Leave the war callback before considering peace-time legal tests. Never
+# look up a war object after the war. One proposal, no retries if busy.
+country_event = {
+    id = sihaiwater.434
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_028_active = yes has_country_flag = sh_writ28_agenda }
+    immediate = {
+        remove_country_flag = sh_writ28_agenda
+        if = {
+            limit = { exists = from }
+            log = "SIHAI WAR review [Root.GetName] / [From.GetName]"
+        }
+        else = { log = "SIHAI WAR missing counterpart [Root.GetName]" }
+        if = {
+            limit = { sh_writ28_motion = yes }
+            if = {
+                limit = { sh_writ28_hearing = yes }
+                if = {
+                    limit = { exists = ruler.pop_faction }
+                    set_timed_country_flag = { flag = sh_writ28_bloc@ruler.pop_faction days = 110 }
+                    set_timed_country_flag = { flag = sh_writ28_vote days = 110 }
+                    set_timed_country_flag = { flag = sh_pace days = 90 }
+                    country_event = { id = sihaiwater.435 days = 95 scopes = { from = from } }
+                    log = "SIHAI WAR war philosophy hearing"
+                }
+                else = { log = "SIHAI WAR proposal lacks sponsor faction" }
+            }
+            else_if = {
+                # A commercial cabinet also needs an actual civilian shortfall.
+                limit = { is_megacorp = yes sh_rationing = no }
+                log = "SIHAI WAR commercial objection"
+            }
+            else = { sh_writ28_decide = yes }
+        }
+        else = { log = "SIHAI WAR proposal not available" }
+    }
+}
+country_event = {
+    id = sihaiwater.435
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_028_active = yes has_country_flag = sh_writ28_vote }
+    immediate = {
+        remove_country_flag = sh_writ28_vote
+        if = {
+            limit = { exists = from }
+            log = "SIHAI WAR hearing review [Root.GetName] / [From.GetName]"
+        }
+        else = { log = "SIHAI WAR missing counterpart [Root.GetName]" }
+        if = {
+            limit = {
+                sh_writ28_motion = yes
+                sh_writ28_hearing = yes
+                sh_writ28_support = yes
+                has_country_flag = sh_writ28_bloc@ruler.pop_faction
+                OR = { is_megacorp = no sh_rationing = yes }
+            }
+            sh_writ28_decide = yes
+        }
+        else = { log = "SIHAI WAR hearing lapsed" }
+    }
+}
+
+# This is a new decision by the current government. The original ruler
+# need not remain in office for ten years. No follow-up or forced rollback.
+country_event = {
+    id = sihaiwater.436
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_028_active = yes has_country_flag = sh_writ28_monitor }
+    immediate = {
+        remove_country_flag = sh_writ28_monitor
+        if = {
+            limit = { exists = from }
+            log = "SIHAI WAR later review [Root.GetName] / [From.GetName]"
+        }
+        else = { log = "SIHAI WAR missing counterpart [Root.GetName]" }
+        if = {
+            limit = { sh_writ28_return = yes }
+            sh_writ28_reconsider = yes
+        }
+        else = { log = "SIHAI WAR later change not justified" }
+        if = { limit = { exists = from } remove_country_flag = sh_writ28_origin@from }
+    }
+}
+
+# An external policy change voids any remaining authority, including a
+# change away and back. Never countermand the game or another later choice.
+country_event = {
+    id = sihaiwater.437
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        sh_028_active = yes
+        last_changed_policy = war_philosophy
+        NOT = { has_country_flag = sh_writ28_order }
+        OR = {
+            has_country_flag = sh_writ28_agenda
+            has_country_flag = sh_writ28_vote
+            has_country_flag = sh_writ28_monitor
+        }
+    }
+    immediate = {
+        sh_writ28_cancel = yes
+        log = "SIHAI WAR intervening policy change [Root.GetName]"
+    }
+}

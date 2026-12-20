@@ -1,4 +1,5 @@
 sh_displace = {
+    sh_writ28_cancel = yes
     sh_cancel_session = yes
     sh_drop_review = yes
     sh_gate_cancel = yes

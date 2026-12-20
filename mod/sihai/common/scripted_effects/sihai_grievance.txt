@@ -1,19 +1,18 @@
-# Called once per principal result. Use the war's actual roles, not whether
-# this side won. Only the owner's own records are consulted.
-sh_hurt28_remember = {
-    # Only a newly recorded harm overrides reconciliation. Losing an
-    # offensive can generate resentment without reviving an old invasion.
+# The victim's own opinion names the perpetrator, including a non-leader.
+# Count 20 years from first observation. Neither date nor planet is known.
+sh_hurt28_note_world = {
     if = {
-        limit = { sh_hurt28_world = { PEER = $PEER$ } }
-        # At most one permanent record per observed counterpart. Native
-        # opinion alone cannot identify a homeworld or the date of its loss.
-        if = {
-            limit = { NOR = { has_country_flag = sh_hurt28_scar@$PEER$ has_country_flag = sh_hurt28_prior_world@$PEER$ } }
-            remove_country_flag = sh_hurt28_relief@$PEER$
-            set_country_flag = sh_hurt28_scar@$PEER$
-            set_timed_country_flag = { flag = sh_hurt28_recent_world@$PEER$ years = 20 }
-        }
+        limit = { sh_hurt28_unrecorded_world = { PEER = $PEER$ } }
+        remove_country_flag = sh_hurt28_relief@$PEER$
+        set_country_flag = sh_hurt28_scar@$PEER$
+        set_timed_country_flag = { flag = sh_hurt28_recent_world@$PEER$ years = 20 }
+        log = "SIHAI MEMORY first observation of harm to own world"
     }
+}
+
+# Only principal results determine war roles and prestige.
+sh_hurt28_remember = {
+    sh_hurt28_note_world = { PEER = $PEER$ }
     if = {
         limit = {
             exists = $DEFENDER$
@@ -58,6 +57,7 @@ sh_hurt28_prestige = {
             modifier = { factor = 0.4 sh_hurt28_conciliatory = yes }
             modifier = { factor = 0.35 is_pacifist = yes }
             modifier = { factor = 0 is_gestalt = yes }
+            remove_country_flag = sh_hurt28_relief@from
             remove_country_flag = sh_hurt28_humiliated@from
             set_timed_country_flag = { flag = sh_hurt28_humiliated@from years = 15 }
             log = "SIHAI MEMORY prestige loss"
@@ -108,6 +108,7 @@ sh_kin28_watch = {
                 root = {
                     has_communications = prev
                     OR = {
+                        sh_hurt28_unrecorded_world = { PEER = prev }
                         sh_kin28_report = { PEER = prev }
                         AND = {
                             has_country_flag = sh_kin28_reported@prev
@@ -119,7 +120,15 @@ sh_kin28_watch = {
             }
             weights = {
                 base = 1
-                modifier = { factor = 8 root = { sh_kin28_report = { PEER = prev } } }
+                modifier = {
+                    factor = 8
+                    root = {
+                        OR = {
+                            sh_kin28_report = { PEER = prev }
+                            sh_hurt28_unrecorded_world = { PEER = prev }
+                        }
+                    }
+                }
                 modifier = { factor = 2 root = { has_country_flag = sh_kin28_broken@prev } }
             }
             root = { country_event = { id = sihaiwater.237 scopes = { from = prev } } }

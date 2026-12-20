@@ -21,6 +21,7 @@ sh_end_conversion = {
 }
 
 sh_reopen = {
+    sh_writ28_cancel = yes
     # Callers handle campaign identity before clearing national plans.
     if = { limit = { has_country_flag = sh_retired } sh_bond28_retire = yes }
     remove_country_flag = sh_envoy28_open

@@ -375,6 +375,11 @@ country_event = {
     trigger = { sh_active = yes }
     immediate = {
         sh_war28_record = { PEER = from RESULT = lost ATTACKER = fromfrom.attacker DEFENDER = fromfrom.defender }
+        if = {
+            limit = { sh_writ28_campaign = yes }
+            log = "SIHAI WAR attacker / defender [Root.GetName] / [From.GetName]"
+            sh_writ28_loss = yes
+        }
         remove_country_flag = sh_recent_win
         set_timed_country_flag = { flag = sh_recent_defeat days = 1080 }
         if = {
