@@ -56,12 +56,16 @@ country_event = {
     immediate = {
         if = {
             limit = { sh_speaker = yes }
+            sh_view28_deescalate = { PEER = from }
+            sh_probe_disconnect = { PEER = from }
             sh_register_assurance = { PEER = from }
             sh_fc28_pact = { PEER = from VIEW = root }
         }
         if = {
             limit = { from = { sh_speaker = yes } }
             from = {
+                sh_view28_deescalate = { PEER = root }
+                sh_probe_disconnect = { PEER = root }
                 sh_register_assurance = { PEER = root }
                 sh_fc28_pact = { PEER = root VIEW = from }
             }

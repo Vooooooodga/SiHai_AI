@@ -1,0 +1,119 @@
+# Called only at the selected frontier, before the existing 90-day pace
+# lock is set. Never opens an operation or changes a policy on stale intel.
+sh_hedge28_choice = {
+    random_list = {
+        40 = {
+            modifier = { factor = 1.45 is_militarist = yes }
+            modifier = { factor = 1.25 has_country_flag = sh_outlook_risk }
+            modifier = { factor = 0.8 has_country_flag = sh_outlook_open }
+            modifier = { factor = 1.35 has_country_flag = sh_repeated_claim@from }
+            modifier = { factor = 0.65 NOT = { has_country_flag = sh_read_mid@from } }
+            modifier = { factor = 0.6 has_ai_expansion_plan = yes }
+            modifier = { factor = 0.55 sh_cover = yes }
+            sh_note_prior_choice = { DIRECTION = outmatched }
+            set_timed_country_flag = { flag = sh_hedge28_live days = 60 }
+            set_timed_country_flag = { flag = sh_hedge28_peer@from days = 60 }
+            set_timed_country_flag = { flag = sh_strategy_rest days = 320 }
+            log = "SIHAI OUTLOOK precaution \\[Root.GetName] / \\[From.GetName]"
+        }
+        60 = { log = "SIHAI OUTLOOK keep reserves \\[Root.GetName] / \\[From.GetName]" }
+    }
+}
+
+sh_hedge28_drop = {
+    if = {
+        limit = { has_country_flag = sh_hedge28_peer@$PEER$ }
+        remove_country_flag = sh_hedge28_peer@$PEER$
+        remove_country_flag = sh_hedge28_live
+    }
+}
+
+# Day 30. A live reading replaces the prior, independent of whether the
+# patrol can still see a contact. No new scan, order, or timer extension.
+sh_hedge28_review = {
+    if = {
+        limit = {
+            sh_live_front = yes
+            NOT = { has_truce = from }
+            has_intel = { who = from intel = relative_fleet }
+        }
+        sh_hedge28_drop = { PEER = from }
+        sh_assess_visible = yes
+        log = "SIHAI OUTLOOK replaced by current assessment"
+    }
+    else_if = {
+        limit = {
+            sh_live_front = yes
+            NOT = { has_truce = from }
+            sh_hedge28_spending = yes
+            has_country_flag = sh_outmatched@from
+            sh_use_fleet_prior = yes
+            sh_probe_option = yes
+        }
+        log = "SIHAI OUTLOOK still uncertain, original deadline"
+    }
+    else = {
+        sh_hedge28_drop = { PEER = from }
+        log = "SIHAI OUTLOOK precaution withdrawn"
+    }
+}
+
+# One source of the temporary national preference, chosen at the annual
+# decision. Another neighbour's warning cannot maintain that choice.
+sh_view28_posture_end = {
+    if = {
+        limit = { has_country_flag = sh_trend_posture@$PARTY$ }
+        remove_country_flag = sh_trend_ports
+        remove_country_flag = sh_trend_patrol
+        remove_country_flag = sh_trend_posture@$PARTY$
+    }
+}
+
+# Reconcile only on replacement, channel changes or an expiry check.
+# PREV allows the observer to be either country in a two-way pact hook.
+# Clearing one source never gives another source a new lifetime.
+sh_view28_trim = {
+    if = {
+        limit = {
+            has_country_flag = $KIND$
+            NOT = {
+                any_neighbor_country = {
+                    prev = {
+                        has_country_flag = $KIND$@prev
+                        has_communications = prev
+                        NOR = {
+                            has_non_aggression_pact = prev
+                            has_defensive_pact = prev
+                            has_commercial_pact = prev
+                            is_in_federation_with = prev
+                        }
+                    }
+                }
+            }
+        }
+        remove_country_flag = $KIND$
+    }
+}
+sh_view28_withdraw = {
+    if = {
+        limit = { has_country_flag = $KIND$@$PEER$ }
+        remove_country_flag = $KIND$@$PEER$
+        sh_view28_trim = { KIND = $KIND$ }
+    }
+}
+sh_view28_fleet_end = {
+    sh_hedge28_drop = { PEER = $PEER$ }
+    sh_view28_posture_end = { PARTY = $PEER$ }
+    sh_view28_withdraw = { KIND = sh_worsening PEER = $PEER$ }
+    sh_view28_withdraw = { KIND = sh_defend PEER = $PEER$ }
+}
+sh_view28_deescalate = {
+    sh_view28_fleet_end = { PEER = $PEER$ }
+    sh_view28_withdraw = { KIND = sh_production_review PEER = $PEER$ }
+    sh_view28_withdraw = { KIND = sh_science_review PEER = $PEER$ }
+    if = {
+        limit = { has_country_flag = sh_edge_check@$PEER$ }
+        remove_country_flag = sh_edge_check@$PEER$
+        sh_clear_edge = yes
+    }
+}

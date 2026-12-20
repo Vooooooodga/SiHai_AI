@@ -66,6 +66,12 @@ country_event = {
         remove_country_flag = sh_observe@from
         sh_border_review = yes
         sh_read_position = yes
+        if = {
+            limit = { NOT = { has_intel = { who = from intel = relative_fleet } } }
+            # Retain the old impression, withdraw current claims on the budget.
+            sh_view28_fleet_end = { PEER = from }
+            if = { limit = { sh_hedge28_case = yes } sh_hedge28_choice = yes }
+        }
         set_timed_country_flag = { flag = sh_pace days = 90 }
         if = {
             limit = { has_intel = { who = from intel = relative_fleet } }
@@ -106,7 +112,7 @@ country_event = {
                     modifier = { factor = 1.4 sh_check_instead = yes sh_prior_caution = no }
                     modifier = { factor = 1.65 sh_prior_caution = yes }
                     modifier = { factor = 1.35 has_country_flag = sh_verify_position@from }
-                    modifier = { factor = 0.55 is_difficulty > 4 has_country_flag = sh_production_review has_resource = { type = energy amount < 1200 } }
+                    modifier = { factor = 0.55 is_difficulty > 4 has_country_flag = sh_production_review@from has_resource = { type = energy amount < 1200 } }
                     modifier = { factor = 0.45 sh_focus28_unfinished = yes }
                     modifier = { factor = 0.55 sh_use_fleet_prior = yes has_country_flag = sh_parity@from has_country_flag = sh_read_short@from }
                     modifier = { factor = 0.8 sh_use_fleet_prior = yes has_country_flag = sh_parity@from NOT = { has_country_flag = sh_read_short@from } }

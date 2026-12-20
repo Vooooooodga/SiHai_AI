@@ -1,0 +1,70 @@
+# Only the buyer owns these records. A single disconnect leaves the
+# country-wide cleanup gate intact for other suppliers.
+sh_est28_clear = {
+    remove_country_flag = sh_est28_seen@$PEER$
+    remove_country_flag = sh_est28_stronger@$PEER$
+    remove_country_flag = sh_est28_weaker@$PEER$
+    remove_country_flag = sh_est28_revised@$PEER$
+}
+
+# Called only when scheduling a mineral inquiry. Compare from the buyer's
+# perspective, name the stored direction from the supplier's perspective.
+sh_est28_record = {
+    if = {
+        limit = {
+            is_difficulty > 2
+            sh_028_active = yes
+            has_communications = $PEER$
+            has_intel = { who = $PEER$ intel = intel_economy_relative_power }
+            NOT = { has_stale_intel = { who = $PEER$ intel = intel_economy_relative_power } }
+        }
+        remove_country_flag = sh_est28_revised@$PEER$
+        if = {
+            limit = {
+                OR = {
+                    AND = {
+                        has_country_flag = sh_est28_stronger@$PEER$
+                        relative_power = { who = $PEER$ category = economy value >= equivalent }
+                    }
+                    AND = {
+                        has_country_flag = sh_est28_weaker@$PEER$
+                        relative_power = { who = $PEER$ category = economy value <= equivalent }
+                    }
+                }
+            }
+            set_timed_country_flag = { flag = sh_est28_revised@$PEER$ days = 900 }
+            log = "SIHAI ESTIMATE revised \\[Root.GetName] / \\[Prev.GetName]"
+        }
+        remove_country_flag = sh_est28_stronger@$PEER$
+        remove_country_flag = sh_est28_weaker@$PEER$
+        remove_country_flag = sh_est28_seen@$PEER$
+        remove_country_flag = sh_est28_history
+        set_timed_country_flag = { flag = sh_est28_history days = 905 }
+        set_timed_country_flag = { flag = sh_est28_seen@$PEER$ days = 900 }
+        if = {
+            limit = { relative_power = { who = $PEER$ category = economy value < equivalent } }
+            set_timed_country_flag = { flag = sh_est28_stronger@$PEER$ days = 900 }
+        }
+        else_if = {
+            limit = { relative_power = { who = $PEER$ category = economy value > equivalent } }
+            set_timed_country_flag = { flag = sh_est28_weaker@$PEER$ days = 900 }
+        }
+    }
+}
+
+# Record which old comparison was eligible on the selected dispatch.
+# The weight need not have determined the draw. Never extend a stale timer.
+sh_est28_dispatch = {
+    if = {
+        limit = { sh_est28_prior = { PEER = prev } }
+        if = {
+            limit = { has_country_flag = sh_est28_stronger@prev }
+            log = "SIHAI ESTIMATE old stronger supplier \\[Root.GetName] / \\[Prev.GetName]"
+        }
+        else_if = {
+            limit = { has_country_flag = sh_est28_weaker@prev }
+            log = "SIHAI ESTIMATE old weaker supplier \\[Root.GetName] / \\[Prev.GetName]"
+        }
+    }
+    else = { sh_est28_record = { PEER = prev } }
+}

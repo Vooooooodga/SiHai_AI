@@ -18,7 +18,7 @@ country_event = {
         if = {
             limit = { NOT = { has_global_flag = sh_boot_registered } }
             set_timed_global_flag = { flag = sh_boot_registered days = 3 }
-            log = "SIHAI REGISTER 0.28.19 first eligible AI"
+            log = "SIHAI REGISTER 0.28.20 first eligible AI"
         }
     }
 }
@@ -41,12 +41,19 @@ country_event = {
         # exact inquiry even on a rapid re-sign/break inside the shock lock.
         if = {
             limit = { sh_player28 = yes }
-            from = { sh_mineral28_cancel = { PEER = root } }
+            from = {
+                sh_est28_clear = { PEER = root }
+                sh_mineral28_cancel = { PEER = root }
+            }
         }
         else = {
             if = {
                 limit = { from = { sh_player28 = yes } }
                 sh_mineral28_cancel = { PEER = from }
+            }
+            if = {
+                limit = { from = { sh_active = yes } }
+                from = { sh_est28_clear = { PEER = root } }
             }
             # Every break invalidates that partner's messages. Only the
             # economic shock and rescheduling share the 90-day rate limit.
@@ -341,6 +348,8 @@ country_event = {
     immediate = {
         if = {
             limit = { sh_active = yes }
+            sh_view28_deescalate = { PEER = from }
+            sh_probe_disconnect = { PEER = from }
             remove_country_flag = sh_former@from
             remove_country_flag = sh_helped@from
             set_timed_country_flag = { flag = sh_helped@from days = 1080 }
@@ -348,6 +357,8 @@ country_event = {
         from = {
             if = {
                 limit = { sh_active = yes }
+                sh_view28_deescalate = { PEER = root }
+                sh_probe_disconnect = { PEER = root }
                 remove_country_flag = sh_former@root
                 remove_country_flag = sh_helped@root
                 set_timed_country_flag = { flag = sh_helped@root days = 1080 }

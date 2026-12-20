@@ -1,0 +1,71 @@
+namespace = sihaiwater
+
+# One day after each source window. If another, newer observation is
+# still in force, do nothing. No order, renewal or counterpart selection.
+country_event = {
+    id = sihaiwater.425
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = {
+        sh_active = yes
+        OR = {
+            has_country_flag = sh_defend
+            has_country_flag = sh_worsening
+            has_country_flag = sh_production_review
+            has_country_flag = sh_science_review
+        }
+    }
+    immediate = {
+        sh_view28_trim = { KIND = sh_defend }
+        sh_view28_trim = { KIND = sh_worsening }
+        sh_view28_trim = { KIND = sh_production_review }
+        sh_view28_trim = { KIND = sh_science_review }
+    }
+}
+
+# Once during the 55-day budget. Each decision is at least 320 days
+# apart. A missing counterpart must not leave an active preference.
+country_event = {
+    id = sihaiwater.426
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = {
+        sh_028_active = yes
+        OR = { has_country_flag = sh_trend_ports has_country_flag = sh_trend_patrol }
+    }
+    immediate = {
+        if = {
+            limit = { NOT = { exists = from } }
+            remove_country_flag = sh_trend_ports
+            remove_country_flag = sh_trend_patrol
+            sh_view28_trim = { KIND = sh_defend }
+            sh_view28_trim = { KIND = sh_worsening }
+            log = "SIHAI OUTLOOK lost funding counterpart"
+        }
+        else_if = {
+            limit = { has_country_flag = sh_trend_posture@from }
+            if = {
+                limit = {
+                    from = { sh_pressure = yes }
+                    has_country_flag = sh_defend@from
+                    NOT = { has_truce = from }
+                    has_intel = { who = from intel = relative_fleet }
+                }
+                if = {
+                    limit = { relative_power = { who = from category = fleet value >= equivalent } }
+                    sh_assess_visible = yes
+                    log = "SIHAI OUTLOOK fresh reversal ends preference"
+                }
+                else_if = {
+                    limit = { sh_trend_means = no }
+                    sh_view28_posture_end = { PARTY = from }
+                    log = "SIHAI OUTLOOK means changed"
+                }
+            }
+            else = {
+                sh_view28_fleet_end = { PEER = from }
+                log = "SIHAI OUTLOOK current support withdrawn"
+            }
+        }
+    }
+}

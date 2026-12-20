@@ -1,0 +1,34 @@
+# THIS is the buyer. The age is that of its own reading at dispatch.
+sh_est28_prior = {
+    has_country_flag = sh_est28_history
+    has_country_flag = sh_est28_seen@$PEER$
+    is_difficulty > 2
+    sh_028_active = yes
+    has_communications = $PEER$
+    NOT = { has_intel = { who = $PEER$ intel = intel_economy_relative_power } }
+    has_stale_intel = { who = $PEER$ intel = intel_economy_relative_power }
+    OR = {
+        timed_flag_days_left = { flag = sh_est28_seen@$PEER$ value > 360 }
+        is_megacorp = yes
+        is_xenophile = yes
+    }
+    # A reliable channel can justify asking. It cannot verify production.
+    OR = {
+        is_difficulty < 5
+        AND = {
+            NOR = {
+                has_country_flag = sh_est28_revised@$PEER$
+                has_country_flag = sh_missed@$PEER$
+                has_country_flag = sh_rep28_gap@$PEER$
+                has_country_flag = sh_uncertain_access@$PEER$
+            }
+            OR = {
+                # A current commercial pact supplies current economic intel
+                # in stock 4.6.2. Check actual cooperation, not that pact.
+                has_country_flag = sh_rep28_cooperation@$PEER$
+                has_country_flag = sh_followed@$PEER$
+                has_country_flag = sh_corrected@$PEER$
+            }
+        }
+    }
+}

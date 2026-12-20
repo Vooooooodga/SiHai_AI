@@ -302,7 +302,14 @@ country_event = {
         random_list = {
             50 = {
                 modifier = { factor = 1.4 is_militarist = yes }
-                modifier = { factor = 1.4 has_country_flag = sh_worsening }
+                # This is a wartime opponent. Peacetime alerts are cleared on
+                # war entry. Compare only the observed attacker if visible now.
+                modifier = {
+                    factor = 1.4
+                    is_difficulty > 4
+                    has_intel = { who = from intel = relative_fleet }
+                    relative_power = { who = from category = fleet value < equivalent }
+                }
                 modifier = { factor = 1.3 sh_late = yes }
                 modifier = { factor = 0.5 has_country_flag = sh_many_fronts }
                 sh_strategy_spend = yes

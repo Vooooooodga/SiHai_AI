@@ -16,6 +16,7 @@ country_event = {
     immediate = {
         if = {
             limit = { sh_active = yes }
+            sh_view28_deescalate = { PEER = from }
             sh_erase_assessment = { PARTY = from }
             sh_break_contact = { PEER = from }
             sh_forget_stakes = { PEER = from }
@@ -23,6 +24,7 @@ country_event = {
         from = {
             if = {
                 limit = { sh_active = yes }
+                sh_view28_deescalate = { PEER = root }
                 sh_erase_assessment = { PARTY = root }
                 sh_break_contact = { PEER = root }
                 sh_forget_stakes = { PEER = root }

@@ -392,6 +392,112 @@ def check_decision_evidence(base, docs, links, events, effects, triggers):
     print('Annual review at 150 days, vote timers',timers,'five domestic output types, prior choices and joint defence checked')
 
 
+def check_vigilance(base, events, effects, triggers, budget):
+    """Source and timer invariants only. No event execution or simulated games."""
+    def require(body,*terms):
+        for term in terms:
+            expect(term in body, 'Review country observations: '+term)
+
+    def ordered(body,*terms):
+        pos=0
+        for term in terms:
+            place=body.find(term,pos)
+            expect(place>=pos,'Review observation order: '+term)
+            pos=place+len(term)
+
+    stock={k:' '.join(v.split()) for k,v,d in blocks(read(base/'intel_categories'/'05_intel_diplo_pacts.txt')) if not d}
+    require(stock['commercial_pact'],'intel_economy_relative_power')
+    require(stock['defensive_pact'],'relative_fleet')
+    estimate=effects['sh_est28_record']
+    stale=triggers['sh_est28_prior']
+    require(stale,'sh_028_active = yes','is_difficulty > 2','has_country_flag = sh_est28_history',
+            'has_country_flag = sh_est28_seen@$PEER$','has_communications = $PEER$',
+            'NOT = { has_intel = { who = $PEER$ intel = intel_economy_relative_power } }',
+            'has_stale_intel = { who = $PEER$ intel = intel_economy_relative_power }',
+            'is_difficulty < 5','sh_est28_revised@$PEER$','sh_rep28_cooperation@$PEER$',
+            'sh_missed@$PEER$','sh_rep28_gap@$PEER$','is_xenophile = yes','is_megacorp = yes')
+    expect(not re.search(r'\b(relative_power|has_resource|has_monthly_income|set_timed_country_flag)\b',stale)
+           and 'has_resource' not in estimate,'Review estimates for foreign resource queries')
+    ordered(estimate,'has_intel = { who = $PEER$ intel = intel_economy_relative_power }',
+            'NOT = { has_stale_intel','relative_power','flag = sh_est28_revised@$PEER$ days = 900',
+            'flag = sh_est28_history days = 905','flag = sh_est28_seen@$PEER$ days = 900',
+            'category = economy value < equivalent','flag = sh_est28_stronger@$PEER$ days = 900',
+            'category = economy value > equivalent','flag = sh_est28_weaker@$PEER$ days = 900')
+    ask=effects['sh_approach']
+    record='root = { sh_est28_dispatch = yes }'
+    require(effects['sh_est28_dispatch'],'sh_est28_prior = { PEER = prev }',
+            'else = { sh_est28_record = { PEER = prev } }')
+    expect('set_timed_country_flag' not in effects['sh_est28_dispatch'], 'Review stale timer refresh')
+    expect(ask.count(record)==2 and ask.count('sh_est28_prior = { PEER = prev }')==4,
+           'Review target selection, player and AI dispatch')
+    ordered(ask,'flag = sh_wait@prev days = 45',record,'id = sihaiwater.311 days = 30',
+            record,'id = sihaiwater.4 days = 30')
+    for direction,early,late in [('stronger','1.16','1.08'),('weaker','0.90','0.95')]:
+        for factor,compare in ((early,'>'),(late,'<=')):
+            require(ask,'factor = '+factor+' root = { has_country_flag = sh_est28_'+direction+
+                    '@prev timed_flag_days_left = { flag = sh_est28_seen@prev value '+compare+
+                    ' 360 } sh_est28_prior = { PEER = prev }')
+    require(effects['sh_forget_fleet_views'],'has_country_flag = sh_est28_seen@prev',
+            'remove_country_flag = sh_est28_history','sh_erase_assessment = { PARTY = prev }')
+    require(effects['sh_erase_assessment'],'sh_est28_clear = { PEER = $PARTY$ }')
+    require(effects['sh_break_contact'],'sh_est28_clear = { PEER = $PEER$ }')
+    require(triggers['sh_contact_memory'],'has_country_flag = sh_est28_seen@$PEER$')
+    for name in ('stronger','weaker','seen','revised'):
+        require(effects['sh_est28_clear'],'remove_country_flag = sh_est28_'+name+'@$PEER$')
+
+    ordered(events[11],'remove_country_flag = sh_observing','sh_border_review = yes',
+            'NOT = { has_intel = { who = from intel = relative_fleet } }',
+            'sh_hedge28_case = yes','sh_hedge28_choice = yes','flag = sh_pace days = 90')
+    require(triggers['sh_hedge28_case'],'has_country_flag = sh_edge_check@from','has_country_flag = sh_edge_gap',
+            'has_country_flag = sh_outmatched@from','sh_policy_room = yes','sh_use_fleet_prior = yes',
+            'sh_probe_option = yes','has_country_flag = sh_incoming_claim@from')
+    require(effects['sh_hedge28_choice'],'sh_note_prior_choice = { DIRECTION = outmatched }',
+            'flag = sh_hedge28_live days = 60','flag = sh_hedge28_peer@from days = 60',
+            'flag = sh_strategy_rest days = 320','has_country_flag = sh_outlook_risk')
+    require(effects['sh_border_review'],'flag = sh_edge_check@from days = 40',
+            'id = sihaiwater.50 days = 30 scopes = { from = from }')
+    ordered(events[50],'has_country_flag = sh_edge_check@from','sh_sample_edge = yes',
+            'flag = sh_edge_check@from days = 35',
+            'has_country_flag = sh_hedge28_peer@from','sh_hedge28_review = yes')
+    ordered(effects['sh_hedge28_review'],'sh_live_front = yes','has_intel = { who = from intel = relative_fleet }',
+            'sh_hedge28_drop = { PEER = from }','sh_assess_visible = yes','sh_hedge28_spending = yes',
+            'sh_use_fleet_prior = yes','sh_hedge28_drop = { PEER = from }')
+    expect('set_timed_country_flag' not in effects['sh_hedge28_review']
+           and not re.search(r'\b(set_policy|add_resource|sh_begin_inquiry|relative_power)\b',
+                             effects['sh_hedge28_choice']+effects['sh_hedge28_review']),
+           'Review stale evidence spending boundary')
+    for key in ('sihai_ready','sihai_bio_ready'):
+        require(budget[key],'factor = 1.3 has_country_flag = sh_edge_gap sh_hedge28_spending = no',
+                'factor = 1.5 sh_hedge28_spending = yes')
+    require(triggers['sh_hedge28_spending'],'has_country_flag = sh_hedge28_live','has_country_flag = sh_edge_gap',
+            'sh_hedge28_means = yes')
+    expect('any_' not in triggers['sh_hedge28_means'] and 'has_intel' not in triggers['sh_hedge28_means'],
+           'Review budget traversal')
+    for number in (9,121,199):
+        for peer in ('from','root'):
+            require(events[number],'sh_view28_deescalate = { PEER = '+peer+' }')
+    require(events[11],'has_country_flag = sh_production_review@from')
+    for number in (172,229,231,426):
+        ordered(events[number],'has_intel = { who = from intel = relative_fleet }',
+                'relative_power = { who = from category = fleet')
+    expect('sh_worsening' not in events[172],'Review unrelated wartime alert')
+    for number in (229,231,426):
+        require(events[number],'has_country_flag = sh_defend@from','sh_view28_fleet_end = { PEER = from }')
+    ordered(events[426],'sh_assess_visible = yes','sh_trend_means = no','sh_view28_posture_end = { PARTY = from }')
+    for key,days in [('sh_worsening',400),('sh_defend',359),('$ATTENTION$',390)]:
+        body=effects['sh_compare_position'] if key.startswith('$') else effects['sh_assess_visible']
+        require(body,'flag = '+key+'@from days = '+str(days),'flag = '+key+' days = '+str(days))
+        require(body+effects['sh_read_position'],'id = sihaiwater.425 days = '+str(days+1))
+    for key in ('sh_worsening','sh_defend','sh_production_review','sh_science_review'):
+        require(events[425],'sh_view28_trim = { KIND = '+key+' }')
+    require(effects['sh_view28_trim'],'any_neighbor_country = { prev = { has_country_flag = $KIND$@prev',
+            'has_communications = prev','remove_country_flag = $KIND$')
+    expect('set_timed_country_flag' not in effects['sh_view28_trim']+events[425]+events[426]
+           and effects['sh_trend_defence'].count('id = sihaiwater.426 days = 25 scopes = { from = prev }')==2,
+           'Review expiry checks or 55-day preference')
+    print('Bilateral estimates, border checks, two ship budgets and source-specific withdrawals checked')
+
+
 def check_reports(base, local, events, links, ids, docs):
     """Selected scope, route, time-window and privacy declarations, not runtime tests."""
     def compact(value):
@@ -433,6 +539,7 @@ def check_reports(base, local, events, links, ids, docs):
     print('Three station callbacks: ship to planet, owner and controller, visibility and one-day delay checked.')
     check_inquiry(bodies,effects,triggers,budget)
     check_decision_evidence(base,docs,links,bodies,effects,triggers)
+    check_vigilance(base,bodies,effects,triggers,budget)
     crisis = {k:b for k,b,d in blocks(folder(base/'scripted_triggers')) if not d and k=='is_crisis_faction'}
     examples = set(re.findall(r'is_country_type\s*=\s*(\w+)',crisis['is_crisis_faction']))
     expect({'gray_goo','awakened_marauders','swarm'} <= examples,'Review named crisis examples')

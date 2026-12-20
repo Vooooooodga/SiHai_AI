@@ -2,13 +2,18 @@
 sh_assess_visible = {
     if = {
         limit = { exists = from has_intel = { who = from intel = relative_fleet } }
+        sh_hedge28_drop = { PEER = from }
         remove_country_flag = sh_fleet_flip@from
         # In the fixture a 210-power ROOT facing 5113 returned below equivalent.
         if = {
             limit = { relative_power = { who = from category = fleet value < equivalent } }
             if = {
                 limit = { is_difficulty > 4 has_country_flag = sh_parity@from }
+                remove_country_flag = sh_worsening@from
+                remove_country_flag = sh_worsening
+                set_timed_country_flag = { flag = sh_worsening@from days = 400 }
                 set_timed_country_flag = { flag = sh_worsening days = 400 }
+                country_event = { id = sihaiwater.425 days = 401 }
             }
             if = {
                 limit = { is_difficulty > 3 has_country_flag = sh_parity@from }
@@ -17,8 +22,11 @@ sh_assess_visible = {
             remove_country_flag = sh_parity@from
             remove_country_flag = sh_outmatched@from
             set_timed_country_flag = { flag = sh_outmatched@from days = 730 }
+            remove_country_flag = sh_defend@from
             remove_country_flag = sh_defend
+            set_timed_country_flag = { flag = sh_defend@from days = 359 }
             set_timed_country_flag = { flag = sh_defend days = 359 }
+            country_event = { id = sihaiwater.425 days = 360 }
             log = "SIHAI DEFEND"
         }
         else = {
@@ -26,33 +34,7 @@ sh_assess_visible = {
                 limit = { is_difficulty > 3 has_country_flag = sh_outmatched@from }
                 set_timed_country_flag = { flag = sh_fleet_flip@from days = 730 }
             }
-            # Both timers start together. Only the first 359 days of a
-            # 730-day assessment back defense (730 - 359 = 371).
-            # Check our other records only on a fresh, live reversal.
-            if = {
-                limit = {
-                    sh_active = yes
-                    is_at_war = no
-                    sh_special_danger = no
-                    has_country_flag = sh_defend
-                    has_country_flag = sh_outmatched@from
-                    timed_flag_days_left = { flag = sh_outmatched@from value > 371 }
-                }
-                if = {
-                    limit = {
-                        NOT = {
-                            any_relation = {
-                                NOT = { is_same_value = from }
-                                root = {
-                                    has_country_flag = sh_outmatched@prev
-                                    timed_flag_days_left = { flag = sh_outmatched@prev value > 371 }
-                                }
-                            }
-                        }
-                    }
-                    remove_country_flag = sh_defend
-                }
-            }
+            sh_view28_fleet_end = { PEER = from }
             remove_country_flag = sh_outmatched@from
             remove_country_flag = sh_parity@from
             set_timed_country_flag = { flag = sh_parity@from days = 730 }

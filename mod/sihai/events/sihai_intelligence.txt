@@ -16,14 +16,16 @@ country_event = {
         remove_country_flag = sh_probe_pending
         if = {
             limit = {
-                sh_probe_link = yes
+                from = { sh_pressure = yes }
                 has_country_flag = sh_outmatched@from
+                has_country_flag = sh_defend@from
                 has_intel = { who = from intel = relative_fleet }
             }
             if = {
                 limit = { relative_power = { who = from category = fleet value < equivalent } }
                 if = {
                     limit = {
+                        sh_probe_link = yes
                         sh_policy_room = yes
                         sh_probe_option = yes
                         resource_income_compare = { resource = energy value > 0 }
@@ -38,7 +40,10 @@ country_event = {
                 log = "SIHAI PROBE revised [Root.GetName] / [From.GetName]"
             }
         }
-        else = { log = "SIHAI PROBE lapsed [Root.GetName] / [From.GetName]" }
+        else = {
+            sh_view28_fleet_end = { PEER = from }
+            log = "SIHAI PROBE lapsed [Root.GetName] / [From.GetName]"
+        }
         if = {
             limit = { NOT = { has_country_flag = sh_probe_bid } }
             remove_country_flag = sh_probe_key@from
@@ -95,8 +100,9 @@ country_event = {
         else_if = {
             limit = {
                 has_country_flag = sh_probe_key@from
-                sh_probe_link = yes
+                from = { sh_pressure = yes }
                 has_country_flag = sh_outmatched@from
+                has_country_flag = sh_defend@from
                 has_intel = { who = from intel = relative_fleet }
             }
             # Only compare inside the fresh, paired branch. Losing the
@@ -108,12 +114,19 @@ country_event = {
                 log = "SIHAI PROBE reversal [Root.GetName] / [From.GetName]"
             }
         }
-        else = { remove_country_flag = sh_probe_continue }
+        else = {
+            if = {
+                limit = { has_country_flag = sh_probe_key@from }
+                sh_view28_fleet_end = { PEER = from }
+            }
+            remove_country_flag = sh_probe_continue
+        }
         if = {
             limit = {
                 exists = from
                 has_country_flag = sh_probe_bid
                 has_country_flag = sh_probe_continue
+                sh_probe_link = yes
                 sh_probe_spending = yes
                 sh_probe_option = yes
             }

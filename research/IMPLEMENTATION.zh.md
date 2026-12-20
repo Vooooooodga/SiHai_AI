@@ -2,6 +2,16 @@
 
 按 [需求原表](requirements.psv) 编号。[M4](LIVE-M4.zh.md)只测了修订前的 `f40001b`。0.26.0 朋友包修正一处旧情报调用，[0.27.0](INTEGRATION-027.zh.md)、[0.27.1](INTELLIGENCE-0271.zh.md) 和 [0.27.2](DEVELOPMENT-0272.zh.md) 的变化尚未进游戏。“实测片段”只代表已观察到的局部现象。参见[改动清单](../CURRENT.zh.md)和[任务书](../GOAL.zh.md)。
 
+## 0.28.20 增补　[仅静态检查]
+
+| 需求 | 实现 | 尚未核实 |
+|---|---|---|
+| 05、07–09、11、14、24、25、49 | [询问选择](../mod/sihai/common/scripted_effects/sihai.txt)按[过期印象](../mod/sihai/common/scripted_triggers/sihai_estimate.txt)微调合法对象的权重。只在安排询问且经济实力可见时[记录新方向](../mod/sihai/common/scripted_effects/sihai_estimate.txt) | 原版过期状态、询问选择改变、旧印象被推翻、企业和亲外帝国的延续 |
+| 06、10、12、13、29、42、55 | [边境复查](../mod/sihai/events/sihai_local.txt)核对可见军舰、附近巡逻舰和旧记录，影响[造舰优先级](../mod/sihai/common/ai_budget/sihai_defense.txt)。[425、426](../mod/sihai/events/sihai_vigilance.txt)收回失去依据的偏好 | 不同邻国、跨国签约、实际资源分配、政策冷却、已付订单和复查耗时 |
+| 43、45、54、60 | [编队选择](../mod/sihai/events/sihai_strategy.txt)比较同一交战方当前可见的相对舰力。[接管与复联](../mod/sihai/common/scripted_effects/sihai_age.txt)清理双边观察 | 传入对象、编队选择、旧局和接管 |
+
+[证据和验收条件](INTEGRATION-02820.zh.md)
+
 ## 0.28.19 增补　[仅静态检查]
 
 | 需求 | 实现 | 尚未核实 |
@@ -332,7 +342,7 @@
 
 ## 逐文件索引
 
-下表按文件名分组，列出当前开发包的全部 236 个 TXT。前缀含义见上表。数字只列在该文件定义的事件，不含调用。
+下表按文件名分组，列出当前开发包的全部 241 个 TXT。前缀含义见上表。数字只列在该文件定义的事件，不含调用。
 
 |文件名|原生文件|事件编号|
 |---|---|---|
@@ -359,6 +369,7 @@
 | `sihai_difficulty.txt` | [V](../mod/sihai/common/script_values/sihai_difficulty.txt) · [D](../mod/sihai/common/static_modifiers/sihai_difficulty.txt) | — |
 | `sihai_employment.txt` | [F](../mod/sihai/common/scripted_effects/sihai_employment.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_employment.txt) | — |
 | `sihai_encounters.txt` | [O](../mod/sihai/common/on_actions/sihai_encounters.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_encounters.txt) · [F](../mod/sihai/common/scripted_effects/sihai_encounters.txt) · [E](../mod/sihai/events/sihai_encounters.txt) | 421、422、423、424 |
+| `sihai_estimate.txt` | [F](../mod/sihai/common/scripted_effects/sihai_estimate.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_estimate.txt) | — |
 | `sihai_external.txt` | [T](../mod/sihai/common/scripted_triggers/sihai_external.txt) · [E](../mod/sihai/events/sihai_external.txt) | 30、31 |
 | `sihai_field.txt` | [F](../mod/sihai/common/scripted_effects/sihai_field.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_field.txt) · [E](../mod/sihai/events/sihai_field.txt) | 16、17、18 |
 | `sihai_envoy.txt` | [M](../mod/sihai/common/message_types/sihai_envoy.txt) · [F](../mod/sihai/common/scripted_effects/sihai_envoy.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_envoy.txt) · [E](../mod/sihai/events/sihai_envoy.txt) | 396、397、398 |
@@ -413,6 +424,7 @@
 | `sihai_survey.txt` | [O](../mod/sihai/common/on_actions/sihai_survey.txt) · [F](../mod/sihai/common/scripted_effects/sihai_survey.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_survey.txt) · [E](../mod/sihai/events/sihai_survey.txt) | 380、381、382、383、384、385、386 |
 | `sihai_trend.txt` | [F](../mod/sihai/common/scripted_effects/sihai_trend.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_trend.txt) | — |
 | `sihai_upgrade.txt` | [M](../mod/sihai/common/message_types/sihai_upgrade.txt) · [E](../mod/sihai/events/sihai_upgrade.txt) | 307、308、389 |
+| `sihai_vigilance.txt` | [F](../mod/sihai/common/scripted_effects/sihai_vigilance.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_vigilance.txt) · [E](../mod/sihai/events/sihai_vigilance.txt) | 425、426 |
 | `sihai_warning.txt` | [M](../mod/sihai/common/message_types/sihai_warning.txt) · [F](../mod/sihai/common/scripted_effects/sihai_warning.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_warning.txt) · [E](../mod/sihai/events/sihai_warning.txt) | 33、306 |
 | `sihai_workforce.txt` | [F](../mod/sihai/common/scripted_effects/sihai_workforce.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_workforce.txt) · [E](../mod/sihai/events/sihai_workforce.txt) | 194 |
 | `sihai_yard.txt` | [T](../mod/sihai/common/scripted_triggers/sihai_yard.txt) · [E](../mod/sihai/events/sihai_yard.txt) | 111、112、113 |

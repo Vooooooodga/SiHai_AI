@@ -1,5 +1,11 @@
 # Only the observer writes its own pair-indexed flags.
 sh_erase_assessment = {
+    sh_est28_clear = { PEER = $PARTY$ }
+    sh_hedge28_drop = { PEER = $PARTY$ }
+    remove_country_flag = sh_defend@$PARTY$
+    remove_country_flag = sh_worsening@$PARTY$
+    remove_country_flag = sh_production_review@$PARTY$
+    remove_country_flag = sh_science_review@$PARTY$
     remove_country_flag = sh_economy_even@$PARTY$
     remove_country_flag = sh_science_even@$PARTY$
     remove_country_flag = sh_verify_position@$PARTY$
@@ -10,12 +16,7 @@ sh_erase_assessment = {
     remove_country_flag = sh_fleet_flip@$PARTY$
     remove_country_flag = sh_prior_choice@$PARTY$
     remove_country_flag = sh_prior_recheck@$PARTY$
-    if = {
-        limit = { has_country_flag = sh_trend_posture@$PARTY$ }
-        remove_country_flag = sh_trend_ports
-        remove_country_flag = sh_trend_patrol
-        remove_country_flag = sh_trend_posture@$PARTY$
-    }
+    sh_view28_posture_end = { PARTY = $PARTY$ }
     remove_country_flag = sh_trend_rest@$PARTY$
     sh_trend_clear_axis = { AXIS = fleet PEER = $PARTY$ }
     sh_trend_clear_axis = { AXIS = economy PEER = $PARTY$ }
@@ -33,7 +34,7 @@ sh_date_assessment = {
 # Existing interruption hooks only. No per-day, monthly or all-country traversal.
 sh_forget_fleet_views = {
     if = {
-        limit = { OR = { has_country_flag = sh_any_assessment has_country_flag = sh_position_history has_country_flag = sh_prior_outstanding } }
+        limit = { OR = { has_country_flag = sh_any_assessment has_country_flag = sh_position_history has_country_flag = sh_prior_outstanding has_country_flag = sh_est28_history } }
         every_relation = {
             limit = {
                 root = {
@@ -44,6 +45,10 @@ sh_forget_fleet_views = {
                         has_country_flag = sh_science_even@prev
                         has_country_flag = sh_prior_choice@prev
                         has_country_flag = sh_prior_recheck@prev
+                        has_country_flag = sh_verify_position@prev
+                        has_country_flag = sh_production_review@prev
+                        has_country_flag = sh_science_review@prev
+                        has_country_flag = sh_est28_seen@prev
                     }
                 }
             }
@@ -52,6 +57,10 @@ sh_forget_fleet_views = {
         remove_country_flag = sh_any_assessment
         remove_country_flag = sh_prior_outstanding
     }
+    remove_country_flag = sh_est28_history
+    remove_country_flag = sh_hedge28_live
+    remove_country_flag = sh_trend_ports
+    remove_country_flag = sh_trend_patrol
     remove_country_flag = sh_position_history
     remove_country_flag = sh_science_review
     remove_country_flag = sh_production_review

@@ -107,6 +107,40 @@ sh_approach = {
                     relative_power = { who = prev category = economy value < equivalent }
                 }
             }
+            # Stale economic comparisons affect only the choice of whom to ask.
+            modifier = {
+                factor = 1.16
+                root = {
+                    has_country_flag = sh_est28_stronger@prev
+                    timed_flag_days_left = { flag = sh_est28_seen@prev value > 360 }
+                    sh_est28_prior = { PEER = prev }
+                }
+            }
+            modifier = {
+                factor = 0.90
+                root = {
+                    has_country_flag = sh_est28_weaker@prev
+                    timed_flag_days_left = { flag = sh_est28_seen@prev value > 360 }
+                    sh_est28_prior = { PEER = prev }
+                }
+            }
+            # Fade both directions toward neutral after day 540.
+            modifier = {
+                factor = 1.08
+                root = {
+                    has_country_flag = sh_est28_stronger@prev
+                    timed_flag_days_left = { flag = sh_est28_seen@prev value <= 360 }
+                    sh_est28_prior = { PEER = prev }
+                }
+            }
+            modifier = {
+                factor = 0.95
+                root = {
+                    has_country_flag = sh_est28_weaker@prev
+                    timed_flag_days_left = { flag = sh_est28_seen@prev value <= 360 }
+                    sh_est28_prior = { PEER = prev }
+                }
+            }
             modifier = {
                 factor = 1.15
                 root = {
@@ -132,10 +166,12 @@ sh_approach = {
         # Mail preferences are local to the player and checked only at delivery.
         if = {
             limit = { sh_player28_peer = yes }
+            root = { sh_est28_dispatch = yes }
             country_event = { id = sihaiwater.311 days = 30 scopes = { from = root } }
         }
         else_if = {
             limit = { sh_free = yes is_at_war = no sh_special_danger = no NOT = { sh_sensitive_link = { PEER = root } } }
+            root = { sh_est28_dispatch = yes }
             set_timed_country_flag = { flag = sh_pace days = 90 }
             country_event = { id = sihaiwater.4 days = 30 scopes = { from = root } }
         }

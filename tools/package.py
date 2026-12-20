@@ -116,6 +116,8 @@ def package(target):
         'survey': ('events', 'common/on_actions', 'common/scripted_triggers', 'common/scripted_effects'),
         'hazard': ('common/scripted_triggers',),
         'attention': ('common/scripted_triggers', 'common/scripted_effects'),
+        'estimate': ('common/scripted_triggers', 'common/scripted_effects'),
+        'vigilance': ('events', 'common/scripted_triggers', 'common/scripted_effects'),
         'employment': ('common/scripted_triggers', 'common/scripted_effects'),
         'extraction': ('events', 'common/scripted_triggers', 'common/scripted_effects'),
         'minerals': ('events', 'common/scripted_triggers', 'common/scripted_effects'),

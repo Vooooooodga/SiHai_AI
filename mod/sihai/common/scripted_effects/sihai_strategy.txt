@@ -15,9 +15,15 @@ sh_read_position = {
             limit = { has_intel = { who = from intel = intel_economy_relative_power } }
             sh_compare_position = { AXIS = economy MARK = sh_economy_even ATTENTION = sh_production_review }
         }
+        else = { sh_view28_withdraw = { KIND = sh_production_review PEER = from } }
         if = {
             limit = { has_intel = { who = from intel = intel_tech_relative_power } }
             sh_compare_position = { AXIS = technology MARK = sh_science_even ATTENTION = sh_science_review }
+        }
+        else = { sh_view28_withdraw = { KIND = sh_science_review PEER = from } }
+        if = {
+            limit = { OR = { has_country_flag = sh_production_review@from has_country_flag = sh_science_review@from } }
+            country_event = { id = sihaiwater.425 days = 391 }
         }
     }
 }
@@ -29,13 +35,21 @@ sh_compare_position = {
             set_timed_country_flag = { flag = sh_verify_position@from days = 75 }
         }
         remove_country_flag = $MARK$@from
+        remove_country_flag = $ATTENTION$@from
+        remove_country_flag = $ATTENTION$
+        set_timed_country_flag = { flag = $ATTENTION$@from days = 390 }
         set_timed_country_flag = { flag = $ATTENTION$ days = 390 }
     }
-    else_if = {
-        limit = { is_difficulty > 4 }
-        set_timed_country_flag = { flag = $MARK$@from days = 465 }
-        set_timed_country_flag = { flag = sh_position_history days = 470 }
+    else = {
+        sh_view28_withdraw = { KIND = $ATTENTION$ PEER = from }
+        if = {
+            limit = { is_difficulty > 4 }
+            remove_country_flag = $MARK$@from
+            set_timed_country_flag = { flag = $MARK$@from days = 465 }
+        }
     }
+    remove_country_flag = sh_position_history
+    set_timed_country_flag = { flag = sh_position_history days = 470 }
 }
 sh_watch_shortfall = {
     if = {
@@ -305,6 +319,7 @@ sh_vendor_reply = {
     from = { country_event = { id = $REPLY$ days = 12 scopes = { from = root } } }
 }
 sh_break_contact = {
+    sh_est28_clear = { PEER = $PEER$ }
     remove_country_flag = sh_pledge28_sent@$PEER$
     remove_country_flag = sh_pledge28_retry@$PEER$
     remove_country_flag = sh_pledge28_received@$PEER$

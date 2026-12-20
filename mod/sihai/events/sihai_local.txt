@@ -12,6 +12,19 @@ country_event = {
     immediate = {
         remove_country_flag = sh_edge_check@from
         sh_sample_edge = yes
+        # Keep the source until this second sighting expires. No third check.
+        if = {
+            limit = { OR = { has_country_flag = sh_edge_gap has_country_flag = sh_edge_patrol } }
+            set_timed_country_flag = { flag = sh_edge_check@from days = 35 }
+        }
+        if = {
+            limit = {
+                sh_028_active = yes
+                has_country_flag = sh_hedge28_peer@from
+                has_country_flag = sh_hedge28_live
+            }
+            sh_hedge28_review = yes
+        }
         if = {
             limit = { NOR = { has_country_flag = sh_edge_gap has_country_flag = sh_edge_patrol } }
             log = "SIHAI BORDER NO CURRENT CONTACT"
