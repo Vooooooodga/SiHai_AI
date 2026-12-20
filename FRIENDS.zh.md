@@ -2,11 +2,13 @@
 
 **[下载试用包 ZIP](https://github.com/Vooooooodga/SiHai_AI/raw/refs/heads/main/playtest/SihaiAI-playtest.zip)** · [实机记录](research/LIVE-M4.zh.md) · [反馈](playtest/FEEDBACK.txt)
 
+**[Windows 安装后模组库里没有四海](playtest/WINDOWS.zh.md)**。先确认本地条目可见，再选播放集。原版 0.25.0 和本页 0.26.0 请分开安装。
+
 适用《群星》4.6.2。单人、非铁人、新开局。无需其他 Mod、脚本环境或多线程插件。
 
 1. 退出游戏和启动器，解压 ZIP，打开解压出来的 `mod` 文件夹。
 2. 将 `sihai.mod` 文件和 `sihai` 文件夹一起复制到下表中的目录。已有同名旧版时，先移到别处备份。
-3. 从 Steam 打开 Paradox 启动器。新建播放集，添加并只启用 **四海 AI • Sihai (单机)**，用这个播放集开始新游戏。
+3. 从 Steam 打开 Paradox 启动器，在「模组库」清除筛选后搜索 `Sihai`。新建播放集，添加并只启用 **四海 AI • Sihai (单机)**，用这个播放集开始新游戏。
 
 | 系统 | 常见安装目录 |
 |---|---|

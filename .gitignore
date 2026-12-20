@@ -3,6 +3,7 @@
 *.dylib
 *.zip
 !playtest/SihaiAI-playtest.zip
+!playtest/SihaiAI-0.25.0-content.zip
 *.exe
 *.dll
 *.so
