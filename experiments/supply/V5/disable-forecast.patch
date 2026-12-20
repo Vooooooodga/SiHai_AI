@@ -1,0 +1,10 @@
+--- a/mod/sihai/common/scripted_triggers/sihai_supply.txt
++++ b/mod/sihai/common/scripted_triggers/sihai_supply.txt
+@@ -83,6 +83,7 @@
+         resource_income_compare = { resource = consumer_goods value < -1 }
+         AND = {
+             is_difficulty > 3
++            always = no
+             # Less than six months of current expenses, and exposed to a ten percent increase.
+             check_variable = { which = sh_sup_stock_gap value < 0 }
+             check_variable = { which = sh_sup_stress_now value < 0 }

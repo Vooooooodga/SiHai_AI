@@ -1,0 +1,659 @@
+{
+  "environment": "4.6.2, controlled single-player, one galaxy seed, 5 observed AI",
+  "dates": [
+    5,
+    20,
+    35,
+    50,
+    65,
+    80,
+    95,
+    96,
+    97,
+    98,
+    99,
+    100,
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110,
+    111,
+    112,
+    113,
+    114,
+    115,
+    116,
+    117,
+    118,
+    119,
+    120,
+    121,
+    122,
+    123,
+    124,
+    125,
+    126,
+    127,
+    128,
+    129,
+    130,
+    131,
+    132,
+    133,
+    134,
+    149,
+    164,
+    179,
+    194,
+    209,
+    224,
+    239,
+    254
+  ],
+  "unforced_V7": {
+    "days": 1800,
+    "qa": false,
+    "active_at_end": [
+      "人类联邦",
+      "科械族框架",
+      "卡札姆星海国度",
+      "尤斯联合体",
+      "星海德萨坎联合",
+      "加尔克弗奇邦联",
+      "联合贾克雷政权"
+    ],
+    "unlocked_at_end": 0,
+    "need_at_end": false,
+    "lock_at_end": false,
+    "supply_log_lines": 0,
+    "order_accept_lines": 5,
+    "project_lines": 13
+  },
+  "matched_inputs": 8,
+  "matched_other_countries": [
+    1,
+    2,
+    3,
+    5
+  ],
+  "observed": {
+    "1": "人类联邦",
+    "2": "联合贾克雷政权",
+    "3": "卡札姆星海国度",
+    "4": "尤斯联合体",
+    "5": "星海德萨坎联合"
+  },
+  "cases": {
+    "V4": {
+      "trade": [
+        [
+          98,
+          2,
+          "trade changed"
+        ],
+        [
+          98,
+          2,
+          "trade goods"
+        ],
+        [
+          98,
+          1,
+          "trade changed"
+        ],
+        [
+          99,
+          3,
+          "trade changed"
+        ],
+        [
+          99,
+          3,
+          "trade goods"
+        ],
+        [
+          99,
+          4,
+          "trade changed"
+        ],
+        [
+          99,
+          4,
+          "trade goods"
+        ],
+        [
+          102,
+          5,
+          "trade changed"
+        ]
+      ],
+      "supply": [
+        [
+          99,
+          3,
+          "switched"
+        ],
+        [
+          99,
+          4,
+          "switched"
+        ],
+        [
+          174,
+          3,
+          "covered"
+        ],
+        [
+          174,
+          4,
+          "covered"
+        ]
+      ],
+      "forecast_day99": {
+        "net_goods": "0.82955",
+        "net_energy": "73.3689",
+        "goods_in_store": "92.48058",
+        "spending": "34.81685",
+        "six_months": "208.90110",
+        "policy_energy": "40.01328",
+        "after_energy": "33.35562",
+        "gain": "20.00664",
+        "stress_before": "-2.652135",
+        "stress_after": "17.354505"
+      },
+      "country4": {
+        "99": {
+          "civil": "0.82955",
+          "energy": "73.3689",
+          "unity": "25.43116",
+          "goods_stock": "92.48058",
+          "energy_stock": "420.18538",
+          "from_goods": "0",
+          "from_energy": "40.01328",
+          "from_unity": "0"
+        },
+        "100": {
+          "civil": "0.82955",
+          "energy": "73.3689",
+          "unity": "25.43116",
+          "goods_stock": "92.48058",
+          "energy_stock": "420.18538",
+          "from_goods": "0",
+          "from_energy": "40.01328",
+          "from_unity": "0"
+        },
+        "102": {
+          "civil": "0.82955",
+          "energy": "73.3689",
+          "unity": "25.43116",
+          "goods_stock": "92.48058",
+          "energy_stock": "420.18538",
+          "from_goods": "0",
+          "from_energy": "40.01328",
+          "from_unity": "0"
+        },
+        "109": {
+          "civil": "0.82955",
+          "energy": "73.3689",
+          "unity": "25.43116",
+          "goods_stock": "92.48058",
+          "energy_stock": "20.18538",
+          "from_goods": "0",
+          "from_energy": "40.01328",
+          "from_unity": "0"
+        },
+        "120": {
+          "civil": "0.82955",
+          "energy": "73.3689",
+          "unity": "25.43116",
+          "goods_stock": "92.48058",
+          "energy_stock": "20.18538",
+          "from_goods": "0",
+          "from_energy": "40.01328",
+          "from_unity": "0"
+        },
+        "121": {
+          "civil": "20.86201",
+          "energy": "33.35821",
+          "unity": "25.43247",
+          "goods_stock": "113.34259",
+          "energy_stock": "53.54359",
+          "from_goods": "20.02958",
+          "from_energy": "0",
+          "from_unity": "0"
+        },
+        "164": {
+          "civil": "20.88784",
+          "energy": "33.3608",
+          "unity": "25.43377",
+          "goods_stock": "134.23043",
+          "energy_stock": "86.90439",
+          "from_goods": "20.05253",
+          "from_energy": "0",
+          "from_unity": "0"
+        },
+        "179": {
+          "civil": "20.88784",
+          "energy": "33.3608",
+          "unity": "25.43377",
+          "goods_stock": "134.23043",
+          "energy_stock": "86.90439",
+          "from_goods": "20.05253",
+          "from_energy": "0",
+          "from_unity": "0"
+        },
+        "209": {
+          "civil": "20.91367",
+          "energy": "32.36339",
+          "unity": "25.43508",
+          "goods_stock": "155.1441",
+          "energy_stock": "119.26778",
+          "from_goods": "20.07548",
+          "from_energy": "0",
+          "from_unity": "0"
+        },
+        "254": {
+          "civil": "40.96534",
+          "energy": "32.36858",
+          "unity": "25.43769",
+          "goods_stock": "217.04895",
+          "energy_stock": "184.00234",
+          "from_goods": "20.12139",
+          "from_energy": "0",
+          "from_unity": "0"
+        }
+      },
+      "country5_day99": {
+        "civil": "0.25",
+        "energy": "66.0878",
+        "unity": "43.79687",
+        "goods_stock": "90.77502",
+        "energy_stock": "100.30084",
+        "from_goods": "0",
+        "from_energy": "20.6336",
+        "from_unity": "0"
+      }
+    },
+    "V5": {
+      "trade": [
+        [
+          98,
+          2,
+          "trade changed"
+        ],
+        [
+          98,
+          2,
+          "trade goods"
+        ],
+        [
+          98,
+          1,
+          "trade changed"
+        ],
+        [
+          99,
+          3,
+          "trade changed"
+        ],
+        [
+          99,
+          3,
+          "trade goods"
+        ],
+        [
+          101,
+          4,
+          "trade changed"
+        ],
+        [
+          102,
+          5,
+          "trade changed"
+        ]
+      ],
+      "supply": [
+        [
+          99,
+          3,
+          "switched"
+        ],
+        [
+          99,
+          4,
+          "reserve"
+        ],
+        [
+          174,
+          3,
+          "covered"
+        ]
+      ],
+      "forecast_day99": {
+        "net_goods": "0.82955",
+        "net_energy": "73.3689",
+        "goods_in_store": "92.48058",
+        "spending": "34.81685",
+        "six_months": "208.90110",
+        "policy_energy": "40.01328",
+        "after_energy": "33.35562",
+        "gain": "20.00664",
+        "stress_before": "-2.652135",
+        "stress_after": "17.354505"
+      },
+      "country4": {
+        "99": {
+          "civil": "0.82955",
+          "energy": "73.3689",
+          "unity": "25.43116",
+          "goods_stock": "92.48058",
+          "energy_stock": "420.18538",
+          "from_goods": "0",
+          "from_energy": "40.01328",
+          "from_unity": "0"
+        },
+        "100": {
+          "civil": "0.82955",
+          "energy": "73.3689",
+          "unity": "25.43116",
+          "goods_stock": "92.48058",
+          "energy_stock": "420.18538",
+          "from_goods": "0",
+          "from_energy": "40.01328",
+          "from_unity": "0"
+        },
+        "102": {
+          "civil": "0.82955",
+          "energy": "73.3689",
+          "unity": "25.43116",
+          "goods_stock": "92.48058",
+          "energy_stock": "420.18538",
+          "from_goods": "0",
+          "from_energy": "40.01328",
+          "from_unity": "0"
+        },
+        "109": {
+          "civil": "0.82955",
+          "energy": "73.3689",
+          "unity": "25.43116",
+          "goods_stock": "92.48058",
+          "energy_stock": "20.18538",
+          "from_goods": "0",
+          "from_energy": "40.01328",
+          "from_unity": "0"
+        },
+        "120": {
+          "civil": "0.82955",
+          "energy": "73.3689",
+          "unity": "25.43116",
+          "goods_stock": "92.48058",
+          "energy_stock": "20.18538",
+          "from_goods": "0",
+          "from_energy": "40.01328",
+          "from_unity": "0"
+        },
+        "121": {
+          "civil": "0.83243",
+          "energy": "33.35821",
+          "unity": "35.44726",
+          "goods_stock": "93.31301",
+          "energy_stock": "53.54359",
+          "from_goods": "0",
+          "from_energy": "0",
+          "from_unity": "10.01479"
+        },
+        "164": {
+          "civil": "0.83531",
+          "energy": "33.3608",
+          "unity": "35.46003",
+          "goods_stock": "94.14832",
+          "energy_stock": "86.90439",
+          "from_goods": "0",
+          "from_energy": "0",
+          "from_unity": "10.02626"
+        },
+        "179": {
+          "civil": "0.83531",
+          "energy": "33.3608",
+          "unity": "35.46003",
+          "goods_stock": "94.14832",
+          "energy_stock": "86.90439",
+          "from_goods": "0",
+          "from_energy": "0",
+          "from_unity": "10.02626"
+        },
+        "209": {
+          "civil": "0.83819",
+          "energy": "32.36339",
+          "unity": "35.47282",
+          "goods_stock": "94.98651",
+          "energy_stock": "119.26778",
+          "from_goods": "0",
+          "from_energy": "0",
+          "from_unity": "10.03774"
+        },
+        "254": {
+          "civil": "20.84395",
+          "energy": "32.36858",
+          "unity": "35.49838",
+          "goods_stock": "116.67153",
+          "energy_stock": "184.00234",
+          "from_goods": "0",
+          "from_energy": "0",
+          "from_unity": "10.06069"
+        }
+      },
+      "country5_day99": {
+        "civil": "0.25",
+        "energy": "66.0878",
+        "unity": "43.79687",
+        "goods_stock": "90.77502",
+        "energy_stock": "100.30084",
+        "from_goods": "0",
+        "from_energy": "20.6336",
+        "from_unity": "0"
+      }
+    },
+    "V6": {
+      "trade": [
+        [
+          98,
+          2,
+          "trade changed"
+        ],
+        [
+          98,
+          2,
+          "trade goods"
+        ],
+        [
+          98,
+          1,
+          "trade changed"
+        ],
+        [
+          99,
+          3,
+          "trade changed"
+        ],
+        [
+          99,
+          3,
+          "trade goods"
+        ],
+        [
+          99,
+          5,
+          "trade changed"
+        ],
+        [
+          99,
+          5,
+          "trade goods"
+        ],
+        [
+          101,
+          4,
+          "trade changed"
+        ]
+      ],
+      "supply": [
+        [
+          99,
+          3,
+          "switched"
+        ],
+        [
+          99,
+          4,
+          "reserve"
+        ],
+        [
+          99,
+          5,
+          "switched"
+        ],
+        [
+          174,
+          3,
+          "covered"
+        ],
+        [
+          174,
+          5,
+          "covered"
+        ]
+      ],
+      "forecast_day99": {
+        "net_goods": "0.82955",
+        "net_energy": "55.3689",
+        "goods_in_store": "92.48058",
+        "spending": "34.81685",
+        "six_months": "208.90110",
+        "policy_energy": "40.01328",
+        "after_energy": "15.35562",
+        "gain": "20.00664",
+        "stress_before": "-2.652135",
+        "stress_after": "17.354505"
+      },
+      "country4": {
+        "99": {
+          "civil": "0.82955",
+          "energy": "55.3689",
+          "unity": "25.43116",
+          "goods_stock": "92.48058",
+          "energy_stock": "366.18538",
+          "from_goods": "0",
+          "from_energy": "40.01328",
+          "from_unity": "0"
+        },
+        "100": {
+          "civil": "0.82955",
+          "energy": "55.3689",
+          "unity": "25.43116",
+          "goods_stock": "92.48058",
+          "energy_stock": "366.18538",
+          "from_goods": "0",
+          "from_energy": "40.01328",
+          "from_unity": "0"
+        },
+        "102": {
+          "civil": "0.82955",
+          "energy": "55.3689",
+          "unity": "25.43116",
+          "goods_stock": "92.48058",
+          "energy_stock": "366.18538",
+          "from_goods": "0",
+          "from_energy": "40.01328",
+          "from_unity": "0"
+        },
+        "109": {
+          "civil": "0.82955",
+          "energy": "55.3689",
+          "unity": "25.43116",
+          "goods_stock": "92.48058",
+          "energy_stock": "366.18538",
+          "from_goods": "0",
+          "from_energy": "40.01328",
+          "from_unity": "0"
+        },
+        "120": {
+          "civil": "0.82955",
+          "energy": "55.3689",
+          "unity": "25.43116",
+          "goods_stock": "92.48058",
+          "energy_stock": "366.18538",
+          "from_goods": "0",
+          "from_energy": "40.01328",
+          "from_unity": "0"
+        },
+        "121": {
+          "civil": "0.83243",
+          "energy": "15.35821",
+          "unity": "35.44726",
+          "goods_stock": "93.31301",
+          "energy_stock": "381.54359",
+          "from_goods": "0",
+          "from_energy": "0",
+          "from_unity": "10.01479"
+        },
+        "164": {
+          "civil": "0.83531",
+          "energy": "15.3608",
+          "unity": "35.46003",
+          "goods_stock": "94.14832",
+          "energy_stock": "396.90439",
+          "from_goods": "0",
+          "from_energy": "0",
+          "from_unity": "10.02626"
+        },
+        "179": {
+          "civil": "0.83531",
+          "energy": "15.3608",
+          "unity": "35.46003",
+          "goods_stock": "94.14832",
+          "energy_stock": "396.90439",
+          "from_goods": "0",
+          "from_energy": "0",
+          "from_unity": "10.02626"
+        },
+        "209": {
+          "civil": "0.83819",
+          "energy": "14.36339",
+          "unity": "35.47282",
+          "goods_stock": "94.98651",
+          "energy_stock": "11.26778",
+          "from_goods": "0",
+          "from_energy": "0",
+          "from_unity": "10.03774"
+        },
+        "254": {
+          "civil": "20.84395",
+          "energy": "32.36858",
+          "unity": "35.49838",
+          "goods_stock": "116.67153",
+          "energy_stock": "58.00234",
+          "from_goods": "0",
+          "from_energy": "0",
+          "from_unity": "10.06069"
+        }
+      },
+      "country5_day99": {
+        "civil": "0.25",
+        "energy": "48.0878",
+        "unity": "43.79687",
+        "goods_stock": "90.77502",
+        "energy_stock": "346.30084",
+        "from_goods": "0",
+        "from_energy": "20.6336",
+        "from_unity": "0"
+      }
+    }
+  }
+}

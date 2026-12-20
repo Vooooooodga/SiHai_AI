@@ -8,7 +8,7 @@ sh_sup_schedule = {
     if = {
         limit = { NOT = { has_country_flag = sh_sup_queued } sh_sup_opportunity = yes }
         set_timed_country_flag = { flag = sh_sup_queued days = 15 }
-        country_event = { id = sihaiwater.118 days = 6 }
+        country_event = { id = sihaiwater.118 days = 2 }
     }
 }
 # The two native options convert 0.50 energy vs 0.25 goods. Estimate with our actual policy line.
@@ -25,9 +25,24 @@ sh_sup_assess = {
         trigger = resource_income_compare parameters = { resource = consumer_goods }
         variable = sh_sup_goods_net
     }
+    # Compare the stock to six months of gross spending. Test a hypothetical
+    # 10 percent rise in upkeep without changing upkeep, jobs or production.
+    export_trigger_value_to_variable = {
+        trigger = resource_expenses_compare parameters = { resource = consumer_goods }
+        variable = sh_sup_spend
+    }
+    export_resource_stockpile_to_variable = { resource = consumer_goods variable = sh_sup_stock_gap }
+    set_variable = { which = sh_sup_runway value = sh_sup_spend }
+    multiply_variable = { which = sh_sup_runway value = 6 }
+    subtract_variable = { which = sh_sup_stock_gap value = sh_sup_runway }
+    multiply_variable = { which = sh_sup_spend value = 0.10 }
+    set_variable = { which = sh_sup_stress_now value = sh_sup_goods_net }
+    subtract_variable = { which = sh_sup_stress_now value = sh_sup_spend }
     subtract_variable = { which = sh_sup_energy_net value = sh_sup_gain }
     multiply_variable = { which = sh_sup_gain value = 0.5 }
     change_variable = { which = sh_sup_goods_net value = sh_sup_gain }
+    set_variable = { which = sh_sup_stress_next value = sh_sup_goods_net }
+    subtract_variable = { which = sh_sup_stress_next value = sh_sup_spend }
     if = {
         limit = { sh_sup_budget = yes }
         set_policy = { policy = trade_policy option = trade_policy_consumer_goods cooldown = yes }
@@ -45,6 +60,11 @@ sh_sup_assess = {
     clear_variable = sh_sup_energy_net
     clear_variable = sh_sup_goods_net
     clear_variable = sh_sup_gain
+    clear_variable = sh_sup_stock_gap
+    clear_variable = sh_sup_runway
+    clear_variable = sh_sup_spend
+    clear_variable = sh_sup_stress_now
+    clear_variable = sh_sup_stress_next
     sh_sup_forget = yes
     set_timed_country_flag = { flag = sh_sup_backoff days = 150 }
 }

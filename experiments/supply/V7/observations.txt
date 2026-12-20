@@ -1,0 +1,5 @@
+effect if = { limit = { is_ai = no sh_active = no any_country = { sh_active = yes } NOT = { any_country = { NOT = { is_country_type = default } sh_active = yes } } } log = "SHLIVE V7 isolated" }
+fast_forward 1800
+effect if = { limit = { is_ai = no sh_active = no any_country = { sh_active = yes } NOT = { any_country = { NOT = { is_country_type = default } sh_active = yes } } } log = "SHLIVE V7 isolated" }
+effect every_country = { limit = { sh_active = yes } log = "SHLIVE V7 active [This.GetName]" if = { limit = { has_tradition = tr_mercantile_adaptive_economic_policies } log = "SHLIVE V7 option [This.GetName]" } }
+effect if = { limit = { any_country = { sh_sup_need = yes } } log = "SHLIVE V7 needs" } if = { limit = { any_country = { has_country_flag = sh_sup_lock } } log = "SHLIVE V7 locked" } log = "SHLIVE V7 end" }

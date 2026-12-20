@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>四海 AI · 一份贸易，两种用途</title>
+<style>
+*{box-sizing:border-box}body{--ink:#192e39;--a:#006559;--b:#965110;--bg:#f9f8f2;margin:0;color:var(--ink);background:var(--bg);font:16px/1.72 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1024px;margin:auto;padding:38px min(5vw,48px) 52px}header{border-top:4px solid var(--ink);padding-top:14px}
+nav,.meta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:.83rem;letter-spacing:.06em;color:#495e62}
+h1,h2{font-family:ui-serif,Georgia,"Songti SC",serif;line-height:1.28;margin:0}h1{font-size:clamp(30px,5vw,52px);margin:28px 0 12px}
+header p{max-width:760px;font-size:1.1rem;margin:0 0 26px}h2{font-size:1.5rem}a{color:var(--a)}
+section{border-top:1px solid #9da9a6;padding:24px 0}section>p{margin:10px 0}
+.lede{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}.lede small{color:#576c71}
+.grid{display:grid;grid-template-columns:1.2fr 1fr;gap:24px;align-items:center;margin-top:12px}
+svg{width:100%;display:block;overflow:visible}.chart{padding:5px 0}
+.results{font-size:.96rem}.keys{display:flex;gap:22px;font-size:.87rem;margin-bottom:4px;flex-wrap:wrap}.a{color:var(--a)}.b{color:var(--b)}
+table{border-collapse:collapse;width:100%;font-size:.92rem}td,th{text-align:right;padding:6px 2px 6px 9px;border-bottom:1px solid #dce1db;white-space:nowrap}td:first-child,th:first-child{text-align:left;padding-left:0}
+.controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}button{font:inherit;font-size:.88rem;padding:5px 10px;border:1px solid #9aa9a7;background:transparent;color:var(--ink);border-radius:5px;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}button:focus-visible,input:focus-visible{outline:3px solid #b3580f;outline-offset:3px}
+.note,footer{font-size:.86rem;color:#506167}.outcome{border-left:3px solid var(--a);padding:6px 14px;background:#edf1eb;margin-top:18px}
+.sliders{display:grid;grid-template-columns:1fr 1fr;gap:25px;margin:12px 0 0}label{display:block;font-weight:600}output{float:right;font-weight:700}input{width:100%;accent-color:var(--a);cursor:pointer}
+#decision{font-size:1.1rem;font-weight:bold;color:var(--a)}.sim{padding:20px 24px;background:#e9eeeb;border:none;border-radius:8px}.sim p{margin:7px 0}
+footer{padding-top:22px}strong{font-weight:680}@media(max-width:760px){.grid,.sliders{grid-template-columns:1fr;gap:12px}.sim{padding:16px}td,th{padding-left:5px}.controls{gap:5px}button{padding:5px 9px}main{padding-top:20px}}
+</style>
+<main>
+<header>
+<nav><span>四海 AI　 /　民用供给实验　 02</span><span>4.6.2　·　0.26.0-rc.2</span></nav>
+<h1>一份贸易，两种用途</h1>
+<p>尤斯联合体还没出现赤字。它要提前储备民用品，还是把更多贸易转为凝聚力？在两局同种子对照中，只关掉四海的预判分支，原版选了另一条路。</p>
+</header>
+<section>
+<div class="lede"><h2>实际库存走向</h2><small>游戏内记录　·　人为设置初始压力</small></div>
+<div class="grid">
+<div class="chart">
+<div class="keys"><b class="a">●　V4 预判开启</b><b class="b">◆　V5 预判关闭</b></div>
+<svg id="plot" viewBox="0 0 475 261" role="img" aria-label="第99天两局民用品库存均为92.48。第254天开启预判为217.05，关闭预判为116.67。"></svg>
+<div class="controls" id="dates" role="group" aria-label="选择观测日"><span>游戏日</span></div>
+</div>
+<div class="results">
+<table><thead><tr><th id="day"></th><th class="a">V4</th><th class="b">V5</th></tr></thead><tbody id="rows"></tbody></table>
+<div class="note">净收入按月显示。可支撑月数按库存除以当期总开支计算，假定生产完全停止。</div>
+</div>
+</div>
+<div class="outcome" id="outcome" aria-live="polite"></div>
+<p class="note">第 99 天是当天改策前的读数。V4 随后转向民用品，V5 第 101 天转向凝聚力。直到第 121 天才观测到账目变化。图中选取六个时点，虚线和实线仅连接观测值。两组第 224 天都已没有测试压力标记。</p>
+</section>
+<section class="sim">
+<div class="lede"><h2>第 99 天的判断会变吗？</h2><small>离线推算　·　仅检验库存预判条件</small></div>
+<p>开支每月 34.82，库存 92.48，净收入 +0.83。保持当时的情报、就业、传统与政策权限，调整两项假设。</p>
+<div class="sliders">
+<label>民用品开支假设增幅<output id="riseVal"></output><input id="rise" type="range" min="0" max="75" value="10" step="1"></label>
+<label>每月额外能源负担<output id="drainVal"></output><input id="drain" type="range" min="0" max="45" value="0" step="1"></label>
+</div>
+<p id="numbers"></p><div id="decision" role="status"></div>
+<div class="controls"><button id="base">还原原始推算</button><button id="low">能源负担增加 18</button><button id="none">不考虑支出冲击</button></div>
+<p class="note">实际脚本固定按开支增加 10% 做压力测试。其余数值仅供探索。预判要求风险出现、转换后能补足且能源月净收入仍高于 25。放弃干预后，原版仍可自行改策。上方实机曲线始终不变。</p>
+</section>
+<footer>另一局仅加载候选包，五年后 7 个活跃 AI 还没有解锁对应传统，期间未见四海调整贸易的记录。<br>本页读取随附的脱敏结果，无需联网。初始传统与供给冲击来自专用测试模块。没有测量完整冷却期、传统解锁延误或长期国力收益。<br><a href="https://github.com/Vooooooodga/SiHai_AI/tree/v0.26.0-rc.2/experiments/supply">查看测试输入、回调与回放源码</a></footer>
+</main>
+<script>
+const data=DATA_POINTS;
+const by=id=>document.getElementById(id),num=v=>v.toFixed(2),signed=v=>(v>0?'+':'')+num(v);
+const x=p=>41+(p.day-99)*2.62,y=v=>226-v*.87;
+const cols={A:'#006559',B:'#965110'};
+function draw(i){
+ const selected=data[i],a=selected.A,b=selected.B;
+ let parts=[];
+ for(const g of [0,50,100,150,200,250]){
+  parts.push('<path d="M41 '+y(g)+'H448" stroke="#d3dad5"/><text x="33" text-anchor="end" y="'+(y(g)+4)+'" font-size="12" fill="#455963">'+g+'</text>');
+ }
+ parts.push('<path d="M'+x(selected)+' 7 V226" stroke="#788688" stroke-width="1.5"/>');
+ for(const p of data)parts.push('<text text-anchor="middle" fill="#31434a" font-size="13" y="248" x="'+x(p)+'">'+p.day+'</text>');
+ for(const k of ['B','A']){
+   parts.push('<polyline stroke="'+cols[k]+'" fill="none" stroke-width="3" stroke-dasharray="'+(k==='A'?'none':'7 5')+'" points="'+data.map(p=>x(p)+','+y(p[k].goods_stock)).join(' ')+'"/>');
+   for(const p of data){
+    const r=p===selected?7:4;
+    parts.push('<g transform="translate('+x(p)+' '+y(p[k].goods_stock)+')" fill="'+cols[k]+'" stroke="#f9f8f2" stroke-width="1.5">'+(k==='A'?'<circle r="'+r+'"/>':'<rect x="-'+r+'" y="-'+r+'" width="'+2*r+'" height="'+2*r+'" transform="rotate(45)"/>')+'</g>');
+   }
+ }
+ by('plot').innerHTML=parts.join('');
+ by('day').textContent='第 '+selected.day+' 天';
+ by('rows').innerHTML=[['民用品库存',p=>num(p.goods_stock)],['可支撑月数',p=>num(p.goods_stock/selected.spend)],['民用品净收入',p=>signed(p.civil)],['凝聚力净收入',p=>signed(p.unity)],['能源净收入',p=>signed(p.energy)],['能源库存',p=>num(p.energy_stock)]].map(([txt,f])=>'<tr><td>'+txt+'</td><td>'+f(a)+'</td><td>'+f(b)+'</td></tr>').join('');
+ by('outcome').textContent=i===0?'在此之前，两局的五国观测值逐项相同。当前库存只能支撑约 2.66 个月的总开支。':'开启预判时，民用品库存多 '+num(a.goods_stock-b.goods_stock)+'，每月凝聚力净收入少 '+num(b.unity-a.unity)+'。两组当月能源净收入相同。';
+ Array.from(by('dates').querySelectorAll('button')).forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+}
+function whatIf(){
+ const p=data[0],a=p.A,h=+by('rise').value,d=+by('drain').value,pre=a.civil-p.spend*h/100,post=pre+a.from_energy/2,e=a.energy-d-a.from_energy;
+ by('riseVal').textContent=h+'%';by('drainVal').textContent=String(d);
+ by('numbers').textContent='压力下民用品月结余 '+signed(pre)+'，转换后预计 '+signed(post)+'。失去贸易能源后，能源月结余 '+signed(e)+'。';
+ by('decision').textContent=pre>=0?'保留原版选择，当前供给可承受冲击。':post<=0?'放弃这次转换，仍不足以补齐缺口。':e<=25?'放弃这次转换，能源余量不足。':'考虑转向民用品，预期能补缺并留足能源。';
+}
+data.forEach((p,i)=>{const el=document.createElement('button');el.textContent=p.day;el.onclick=()=>draw(i);by('dates').appendChild(el)});
+by('rise').oninput=by('drain').oninput=whatIf;
+for(const [id,h,d] of [['base',10,0],['low',10,18],['none',0,0]])by(id).onclick=()=>{by('rise').value=h;by('drain').value=d;whatIf()};
+draw(5);whatIf();
+</script>
+</html>
