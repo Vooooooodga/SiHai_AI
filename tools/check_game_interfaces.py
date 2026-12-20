@@ -1698,6 +1698,19 @@ def check_extraction(base, local, docs):
             'sh_inspect_industry = { WATCH = sh_watch_ore','FIT = sh_local_ore } }',
             'factor = 0 NOT = { has_country_flag = sh_local_ore }')
     expect(choose.count('FIT = sh_local_ore')==1,'Legacy mine survey must be outside the new mine path')
+    # Pair the queue and physical completion checks by type and reservation key.
+    orders35=defs(read(area/'sihai_orders.txt'))
+    queued=orders35['sh_note_building']
+    finished=defs(read(path/'sihai_orders.txt'))['sh_kind_building']
+    require(finished,'has_carrier_flag = sh_zero35@owner')
+    require(orders35['sh_clear_site'],'remove_carrier_flag = sh_zero35@$WHO$')
+    kinds=re.findall(r'last_building_changed = (building_\w+)',queued)
+    expect(len(kinds)==len(set(kinds))==23, 'Review tracked building types')
+    for i,typ in enumerate(kinds):
+        test='num_buildings = { type = '+typ+' in_construction = no value '
+        require(queued,'last_building_changed = '+typ+' } if = { limit = { '+test+
+               '= 0 } } set_timed_carrier_flag = { flag = sh_zero35@owner days = 900 } } sh_note_kind = { KEY = b'+str(i)+' }')
+        require(finished,'has_carrier_flag = sh_k_b'+str(i)+'@owner last_building_changed = '+typ+' '+test+'> 0 }')
     order=compact(defs(read(area/'sihai_orders.txt'))['sh_order_close'])
     ordered(order,'has_carrier_flag = sh_booking@owner','remove_country_flag = sh_invested',
             'is_controlled_by = owner','NOT = { has_carrier_flag = sh_site_unclear }',

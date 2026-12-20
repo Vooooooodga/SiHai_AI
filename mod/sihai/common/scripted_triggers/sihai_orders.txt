@@ -16,31 +16,33 @@ sh_kind_district = {
         AND = { has_carrier_flag = sh_k_d12@owner last_district_changed = district_hab_science }
     }
 }
+# A completion callback alone cannot establish a physical building.
 sh_kind_building = {
+    has_carrier_flag = sh_zero35@owner
     OR = {
-        AND = { has_carrier_flag = sh_k_b0@owner last_building_changed = building_foundry_1 }
-        AND = { has_carrier_flag = sh_k_b1@owner last_building_changed = building_factory_1 }
-        AND = { has_carrier_flag = sh_k_b2@owner last_building_changed = building_refinery }
-        AND = { has_carrier_flag = sh_k_b3@owner last_building_changed = building_chemical_plant }
-        AND = { has_carrier_flag = sh_k_b4@owner last_building_changed = building_crystal_plant }
-        AND = { has_carrier_flag = sh_k_b5@owner last_building_changed = building_luxury_residence }
-        AND = { has_carrier_flag = sh_k_b6@owner last_building_changed = building_drone_storage }
-        AND = { has_carrier_flag = sh_k_b7@owner last_building_changed = building_hive_warren }
-        AND = { has_carrier_flag = sh_k_b8@owner last_building_changed = building_holo_theatres }
-        AND = { has_carrier_flag = sh_k_b9@owner last_building_changed = building_medical_1 }
-        AND = { has_carrier_flag = sh_k_b10@owner last_building_changed = building_hydroponics_farm }
-        AND = { has_carrier_flag = sh_k_b11@owner last_building_changed = building_food_processing_facility }
-        AND = { has_carrier_flag = sh_k_b12@owner last_building_changed = building_mineral_purification_plant }
-        AND = { has_carrier_flag = sh_k_b13@owner last_building_changed = building_energy_grid }
-        AND = { has_carrier_flag = sh_k_b14@owner last_building_changed = building_robot_assembly_plant }
-        AND = { has_carrier_flag = sh_k_b15@owner last_building_changed = building_machine_assembly_plant }
-        AND = { has_carrier_flag = sh_k_b16@owner last_building_changed = building_clone_vats }
-        AND = { has_carrier_flag = sh_k_b17@owner last_building_changed = building_precinct_house }
-        AND = { has_carrier_flag = sh_k_b18@owner last_building_changed = building_commercial_zone }
-        AND = { has_carrier_flag = sh_k_b19@owner last_building_changed = building_research_lab_1 }
-        AND = { has_carrier_flag = sh_k_b20@owner last_building_changed = building_capital }
-        AND = { has_carrier_flag = sh_k_b21@owner last_building_changed = building_bureaucratic_1 }
-        AND = { has_carrier_flag = sh_k_b22@owner last_building_changed = building_temple }
+        AND = { has_carrier_flag = sh_k_b0@owner last_building_changed = building_foundry_1 num_buildings = { type = building_foundry_1 in_construction = no value > 0 } }
+        AND = { has_carrier_flag = sh_k_b1@owner last_building_changed = building_factory_1 num_buildings = { type = building_factory_1 in_construction = no value > 0 } }
+        AND = { has_carrier_flag = sh_k_b2@owner last_building_changed = building_refinery num_buildings = { type = building_refinery in_construction = no value > 0 } }
+        AND = { has_carrier_flag = sh_k_b3@owner last_building_changed = building_chemical_plant num_buildings = { type = building_chemical_plant in_construction = no value > 0 } }
+        AND = { has_carrier_flag = sh_k_b4@owner last_building_changed = building_crystal_plant num_buildings = { type = building_crystal_plant in_construction = no value > 0 } }
+        AND = { has_carrier_flag = sh_k_b5@owner last_building_changed = building_luxury_residence num_buildings = { type = building_luxury_residence in_construction = no value > 0 } }
+        AND = { has_carrier_flag = sh_k_b6@owner last_building_changed = building_drone_storage num_buildings = { type = building_drone_storage in_construction = no value > 0 } }
+        AND = { has_carrier_flag = sh_k_b7@owner last_building_changed = building_hive_warren num_buildings = { type = building_hive_warren in_construction = no value > 0 } }
+        AND = { has_carrier_flag = sh_k_b8@owner last_building_changed = building_holo_theatres num_buildings = { type = building_holo_theatres in_construction = no value > 0 } }
+        AND = { has_carrier_flag = sh_k_b9@owner last_building_changed = building_medical_1 num_buildings = { type = building_medical_1 in_construction = no value > 0 } }
+        AND = { has_carrier_flag = sh_k_b10@owner last_building_changed = building_hydroponics_farm num_buildings = { type = building_hydroponics_farm in_construction = no value > 0 } }
+        AND = { has_carrier_flag = sh_k_b11@owner last_building_changed = building_food_processing_facility num_buildings = { type = building_food_processing_facility in_construction = no value > 0 } }
+        AND = { has_carrier_flag = sh_k_b12@owner last_building_changed = building_mineral_purification_plant num_buildings = { type = building_mineral_purification_plant in_construction = no value > 0 } }
+        AND = { has_carrier_flag = sh_k_b13@owner last_building_changed = building_energy_grid num_buildings = { type = building_energy_grid in_construction = no value > 0 } }
+        AND = { has_carrier_flag = sh_k_b14@owner last_building_changed = building_robot_assembly_plant num_buildings = { type = building_robot_assembly_plant in_construction = no value > 0 } }
+        AND = { has_carrier_flag = sh_k_b15@owner last_building_changed = building_machine_assembly_plant num_buildings = { type = building_machine_assembly_plant in_construction = no value > 0 } }
+        AND = { has_carrier_flag = sh_k_b16@owner last_building_changed = building_clone_vats num_buildings = { type = building_clone_vats in_construction = no value > 0 } }
+        AND = { has_carrier_flag = sh_k_b17@owner last_building_changed = building_precinct_house num_buildings = { type = building_precinct_house in_construction = no value > 0 } }
+        AND = { has_carrier_flag = sh_k_b18@owner last_building_changed = building_commercial_zone num_buildings = { type = building_commercial_zone in_construction = no value > 0 } }
+        AND = { has_carrier_flag = sh_k_b19@owner last_building_changed = building_research_lab_1 num_buildings = { type = building_research_lab_1 in_construction = no value > 0 } }
+        AND = { has_carrier_flag = sh_k_b20@owner last_building_changed = building_capital num_buildings = { type = building_capital in_construction = no value > 0 } }
+        AND = { has_carrier_flag = sh_k_b21@owner last_building_changed = building_bureaucratic_1 num_buildings = { type = building_bureaucratic_1 in_construction = no value > 0 } }
+        AND = { has_carrier_flag = sh_k_b22@owner last_building_changed = building_temple num_buildings = { type = building_temple in_construction = no value > 0 } }
     }
 }
 sh_order_candidate = {

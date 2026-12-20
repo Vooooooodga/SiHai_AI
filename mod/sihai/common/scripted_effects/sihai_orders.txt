@@ -24,33 +24,175 @@ sh_note_district = {
     else_if = { limit = { last_district_changed = district_hab_mining } sh_note_kind = { KEY = d11 } }
     else_if = { limit = { last_district_changed = district_hab_science } sh_note_kind = { KEY = d12 } }
 }
+# Only the first completed instance is unambiguous without an order ID.
+# Still reserve and release the budget for duplicates and legacy orders.
 sh_note_building = {
-    if = { limit = { last_building_changed = building_foundry_1 } sh_note_kind = { KEY = b0 } }
-    else_if = { limit = { last_building_changed = building_factory_1 } sh_note_kind = { KEY = b1 } }
-    else_if = { limit = { last_building_changed = building_refinery } sh_note_kind = { KEY = b2 } }
-    else_if = { limit = { last_building_changed = building_chemical_plant } sh_note_kind = { KEY = b3 } }
-    else_if = { limit = { last_building_changed = building_crystal_plant } sh_note_kind = { KEY = b4 } }
-    else_if = { limit = { last_building_changed = building_luxury_residence } sh_note_kind = { KEY = b5 } }
-    else_if = { limit = { last_building_changed = building_drone_storage } sh_note_kind = { KEY = b6 } }
-    else_if = { limit = { last_building_changed = building_hive_warren } sh_note_kind = { KEY = b7 } }
-    else_if = { limit = { last_building_changed = building_holo_theatres } sh_note_kind = { KEY = b8 } }
-    else_if = { limit = { last_building_changed = building_medical_1 } sh_note_kind = { KEY = b9 } }
-    else_if = { limit = { last_building_changed = building_hydroponics_farm } sh_note_kind = { KEY = b10 } }
-    else_if = { limit = { last_building_changed = building_food_processing_facility } sh_note_kind = { KEY = b11 } }
-    else_if = { limit = { last_building_changed = building_mineral_purification_plant } sh_note_kind = { KEY = b12 } }
-    else_if = { limit = { last_building_changed = building_energy_grid } sh_note_kind = { KEY = b13 } }
-    else_if = { limit = { last_building_changed = building_robot_assembly_plant } sh_note_kind = { KEY = b14 } }
-    else_if = { limit = { last_building_changed = building_machine_assembly_plant } sh_note_kind = { KEY = b15 } }
-    else_if = { limit = { last_building_changed = building_clone_vats } sh_note_kind = { KEY = b16 } }
-    else_if = { limit = { last_building_changed = building_precinct_house } sh_note_kind = { KEY = b17 } }
-    else_if = { limit = { last_building_changed = building_commercial_zone } sh_note_kind = { KEY = b18 } }
-    else_if = { limit = { last_building_changed = building_research_lab_1 } sh_note_kind = { KEY = b19 } }
-    else_if = { limit = { last_building_changed = building_capital } sh_note_kind = { KEY = b20 } }
-    else_if = { limit = { last_building_changed = building_bureaucratic_1 } sh_note_kind = { KEY = b21 } }
-    else_if = { limit = { last_building_changed = building_temple } sh_note_kind = { KEY = b22 } }
+    remove_carrier_flag = sh_zero35@owner
+    if = { limit = { last_building_changed = building_foundry_1 }
+        if = {
+            limit = { num_buildings = { type = building_foundry_1 in_construction = no value = 0 } }
+            set_timed_carrier_flag = { flag = sh_zero35@owner days = 900 }
+        }
+        sh_note_kind = { KEY = b0 }
+    }
+    else_if = { limit = { last_building_changed = building_factory_1 }
+        if = {
+            limit = { num_buildings = { type = building_factory_1 in_construction = no value = 0 } }
+            set_timed_carrier_flag = { flag = sh_zero35@owner days = 900 }
+        }
+        sh_note_kind = { KEY = b1 }
+    }
+    else_if = { limit = { last_building_changed = building_refinery }
+        if = {
+            limit = { num_buildings = { type = building_refinery in_construction = no value = 0 } }
+            set_timed_carrier_flag = { flag = sh_zero35@owner days = 900 }
+        }
+        sh_note_kind = { KEY = b2 }
+    }
+    else_if = { limit = { last_building_changed = building_chemical_plant }
+        if = {
+            limit = { num_buildings = { type = building_chemical_plant in_construction = no value = 0 } }
+            set_timed_carrier_flag = { flag = sh_zero35@owner days = 900 }
+        }
+        sh_note_kind = { KEY = b3 }
+    }
+    else_if = { limit = { last_building_changed = building_crystal_plant }
+        if = {
+            limit = { num_buildings = { type = building_crystal_plant in_construction = no value = 0 } }
+            set_timed_carrier_flag = { flag = sh_zero35@owner days = 900 }
+        }
+        sh_note_kind = { KEY = b4 }
+    }
+    else_if = { limit = { last_building_changed = building_luxury_residence }
+        if = {
+            limit = { num_buildings = { type = building_luxury_residence in_construction = no value = 0 } }
+            set_timed_carrier_flag = { flag = sh_zero35@owner days = 900 }
+        }
+        sh_note_kind = { KEY = b5 }
+    }
+    else_if = { limit = { last_building_changed = building_drone_storage }
+        if = {
+            limit = { num_buildings = { type = building_drone_storage in_construction = no value = 0 } }
+            set_timed_carrier_flag = { flag = sh_zero35@owner days = 900 }
+        }
+        sh_note_kind = { KEY = b6 }
+    }
+    else_if = { limit = { last_building_changed = building_hive_warren }
+        if = {
+            limit = { num_buildings = { type = building_hive_warren in_construction = no value = 0 } }
+            set_timed_carrier_flag = { flag = sh_zero35@owner days = 900 }
+        }
+        sh_note_kind = { KEY = b7 }
+    }
+    else_if = { limit = { last_building_changed = building_holo_theatres }
+        if = {
+            limit = { num_buildings = { type = building_holo_theatres in_construction = no value = 0 } }
+            set_timed_carrier_flag = { flag = sh_zero35@owner days = 900 }
+        }
+        sh_note_kind = { KEY = b8 }
+    }
+    else_if = { limit = { last_building_changed = building_medical_1 }
+        if = {
+            limit = { num_buildings = { type = building_medical_1 in_construction = no value = 0 } }
+            set_timed_carrier_flag = { flag = sh_zero35@owner days = 900 }
+        }
+        sh_note_kind = { KEY = b9 }
+    }
+    else_if = { limit = { last_building_changed = building_hydroponics_farm }
+        if = {
+            limit = { num_buildings = { type = building_hydroponics_farm in_construction = no value = 0 } }
+            set_timed_carrier_flag = { flag = sh_zero35@owner days = 900 }
+        }
+        sh_note_kind = { KEY = b10 }
+    }
+    else_if = { limit = { last_building_changed = building_food_processing_facility }
+        if = {
+            limit = { num_buildings = { type = building_food_processing_facility in_construction = no value = 0 } }
+            set_timed_carrier_flag = { flag = sh_zero35@owner days = 900 }
+        }
+        sh_note_kind = { KEY = b11 }
+    }
+    else_if = { limit = { last_building_changed = building_mineral_purification_plant }
+        if = {
+            limit = { num_buildings = { type = building_mineral_purification_plant in_construction = no value = 0 } }
+            set_timed_carrier_flag = { flag = sh_zero35@owner days = 900 }
+        }
+        sh_note_kind = { KEY = b12 }
+    }
+    else_if = { limit = { last_building_changed = building_energy_grid }
+        if = {
+            limit = { num_buildings = { type = building_energy_grid in_construction = no value = 0 } }
+            set_timed_carrier_flag = { flag = sh_zero35@owner days = 900 }
+        }
+        sh_note_kind = { KEY = b13 }
+    }
+    else_if = { limit = { last_building_changed = building_robot_assembly_plant }
+        if = {
+            limit = { num_buildings = { type = building_robot_assembly_plant in_construction = no value = 0 } }
+            set_timed_carrier_flag = { flag = sh_zero35@owner days = 900 }
+        }
+        sh_note_kind = { KEY = b14 }
+    }
+    else_if = { limit = { last_building_changed = building_machine_assembly_plant }
+        if = {
+            limit = { num_buildings = { type = building_machine_assembly_plant in_construction = no value = 0 } }
+            set_timed_carrier_flag = { flag = sh_zero35@owner days = 900 }
+        }
+        sh_note_kind = { KEY = b15 }
+    }
+    else_if = { limit = { last_building_changed = building_clone_vats }
+        if = {
+            limit = { num_buildings = { type = building_clone_vats in_construction = no value = 0 } }
+            set_timed_carrier_flag = { flag = sh_zero35@owner days = 900 }
+        }
+        sh_note_kind = { KEY = b16 }
+    }
+    else_if = { limit = { last_building_changed = building_precinct_house }
+        if = {
+            limit = { num_buildings = { type = building_precinct_house in_construction = no value = 0 } }
+            set_timed_carrier_flag = { flag = sh_zero35@owner days = 900 }
+        }
+        sh_note_kind = { KEY = b17 }
+    }
+    else_if = { limit = { last_building_changed = building_commercial_zone }
+        if = {
+            limit = { num_buildings = { type = building_commercial_zone in_construction = no value = 0 } }
+            set_timed_carrier_flag = { flag = sh_zero35@owner days = 900 }
+        }
+        sh_note_kind = { KEY = b18 }
+    }
+    else_if = { limit = { last_building_changed = building_research_lab_1 }
+        if = {
+            limit = { num_buildings = { type = building_research_lab_1 in_construction = no value = 0 } }
+            set_timed_carrier_flag = { flag = sh_zero35@owner days = 900 }
+        }
+        sh_note_kind = { KEY = b19 }
+    }
+    else_if = { limit = { last_building_changed = building_capital }
+        if = {
+            limit = { num_buildings = { type = building_capital in_construction = no value = 0 } }
+            set_timed_carrier_flag = { flag = sh_zero35@owner days = 900 }
+        }
+        sh_note_kind = { KEY = b20 }
+    }
+    else_if = { limit = { last_building_changed = building_bureaucratic_1 }
+        if = {
+            limit = { num_buildings = { type = building_bureaucratic_1 in_construction = no value = 0 } }
+            set_timed_carrier_flag = { flag = sh_zero35@owner days = 900 }
+        }
+        sh_note_kind = { KEY = b21 }
+    }
+    else_if = { limit = { last_building_changed = building_temple }
+        if = {
+            limit = { num_buildings = { type = building_temple in_construction = no value = 0 } }
+            set_timed_carrier_flag = { flag = sh_zero35@owner days = 900 }
+        }
+        sh_note_kind = { KEY = b22 }
+    }
 }
 # Flags for old types must not be allowed to outlive an early release.
 sh_clear_site = {
+    remove_carrier_flag = sh_zero35@$WHO$
     remove_carrier_flag = sh_booking@$WHO$
     remove_carrier_flag = sh_k_d0@$WHO$
     remove_carrier_flag = sh_k_d1@$WHO$
@@ -127,9 +269,13 @@ sh_order_close = {
                 owner = { has_country_flag = sh_build_valid sh_project_open = yes }
             }
             owner = { sh_start_project = { CASE = sh_home_test } }
+            if = {
+                limit = { has_carrier_flag = sh_zero35@owner }
+                log = "SIHAI ORDER first building present \\[Owner.GetName] / \\[This.GetName]"
+            }
             log = "SIHAI PROJECT DOMESTIC COMPLETED"
         }
-        else = { log = "SIHAI ORDER NOT CREDITED" }
+        else = { log = "SIHAI ORDER NOT CREDITED \\[Owner.GetName] / \\[This.GetName]" }
         owner = { remove_country_flag = sh_build_valid }
         sh_clear_site = { WHO = owner }
     }

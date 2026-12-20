@@ -2,7 +2,7 @@
 
 适用于《群星》4.6.2 单机、非铁人模式，无需前置 Mod、后台程序或多线程插件。四海让电脑帝国根据本国收支、邻国的行动和战损，调整部分政策、星球分工和军备。
 
-**正在玩 0.26.0 的朋友请留在原播放集。** [0.28.34](research/INTEGRATION-02834.zh.md) 已测单机新局，出现一次奢侈住所添加失败，旧局升级和回退尚未实测。以下改动均不包含在 0.26.0 中，除非另有说明。
+**正在玩 0.26.0 的朋友请留在原播放集。** [0.28.35](research/INTEGRATION-02835.zh.md) 已测单机新局，旧局升级和回退尚未实测。以下改动均不包含在 0.26.0 中，除非另有说明。
 
 | 局势 | 原版 | 开启四海后，你可能看到什么 |
 |---|---|---|
@@ -23,7 +23,7 @@
 
 ### 误关了来信，怎么恢复　[仅静态检查]
 
-原版的星球决议里没有四海通信设置。从 0.28.17 起，普通单机帝国可在自己控制的**首都星球 → 决议**里查看「四海 AI 0.28.34 · 通信设置」。若有四海的限时询问开着，先处理或关闭它。
+原版的星球决议里没有四海通信设置。从 0.28.17 起，普通单机帝国可在自己控制的**首都星球 → 决议**里查看「四海 AI 0.28.35 · 通信设置」。若有四海的限时询问开着，先处理或关闭它。
 
 - **只列出已关闭的类别。** 你可以恢复互开边境邀请、物资问询、同胞交涉、向盟友预警或收发求援。一次选一类。只看到关闭按钮，表示五类都没有静音。
 - **恢复后仍要等合适的局势。** 例如，恢复物资问询后，商业伙伴仍须满足提问条件。不会补发旧信，也不会替你答应对方。恢复边境邀请还可能重新收到相关的边境审查和特使召回提示。
@@ -202,6 +202,12 @@ AI 还要等政策冷却结束、没有正在进行的接触，并与其他外�
 | 30 天后边境情况变化，或双方签署互不侵犯、共同防御或商业协定 | 原版按协定规则处理双方关系。 | 这次额外的造舰倾向可能提前结束，最长维持 60 天。另一位强邻带来的警戒可以保留。已排队的军舰不会因此取消。 |
 
 仍然有误判的可能。边境没看到巡逻舰，只说明这次观察没找到符合条件的本国舰队。观察到对方舰力变化也无法说明它是否准备开战。
+
+### 0.28.35 同样选择内政的帝国，有哪些不同
+
+**[已实机验证]** 原版决定电脑帝国拥有哪些思潮、国民理念与权力制度。四海把这三类条件分别用于选择发展方向。人类联邦和托奎尔企业都优先内政。前者的选择符合思潮和制度，后者符合思潮与国民理念。人类联邦第二轮继续优先内政，托奎尔企业转向了符合自身权力制度的对外交流。到第三轮，两国都转向科研。详见[12 国三轮选择](research/INTEGRATION-02835.zh.md)。
+
+**[仅静态检查]** 原版负责添加实际建筑。四海根据建设结果复查计划。首次新建某类建筑时，只有排队时一座都没有、完成后当地确实有了成品，四海才把它计入这项建设经验。重复建设、记录缺失或订单冲突会少记一次。不会替玩家取消项目，也没有改奢侈住所的建造条件。
 
 ### 0.28.34 帝国会坚持自己的方向吗
 
@@ -538,6 +544,7 @@ AI 还要等政策冷却结束、没有正在进行的接触，并与其他外�
 | 科研与备战 | [研究方向](mod/sihai/common/scripted_effects/sihai_strategy.txt) · [间谍网](mod/sihai/common/ai_espionage/spynetworks/sihai.txt) · [行动偏好](mod/sihai/common/ai_espionage/operations/sihai.txt) · [军力复查](mod/sihai/events/sihai_intelligence.txt) · [造舰预算](mod/sihai/common/ai_budget/sihai_defense.txt) |
 | 战争与防务 | [屏卫舰](mod/sihai/events/sihai_screen.txt) · [配装](mod/sihai/common/scripted_effects/sihai_arsenal.txt) · [战争学说](mod/sihai/events/sihai_campaign.txt) · [联邦协防](mod/sihai/events/sihai_solidarity.txt) · [平台防御](mod/sihai/events/sihai_line.txt) |
 | 难度 | [常规修正](mod/sihai/common/static_modifiers/sihai_difficulty.txt) · [玩家意识形态](mod/sihai/common/script_values/sihai_difficulty.txt) · [跨年判断](mod/sihai/common/scripted_effects/sihai_outlook.txt) · [与原版对照](experiments/difficulty/README.md) |
+| 0.28.35 建筑存量复核 | [排队与释放](mod/sihai/common/scripted_effects/sihai_orders.txt) · [成品判定](mod/sihai/common/scripted_triggers/sihai_orders.txt) · [完成通知](mod/sihai/events/sihai_projects.txt) |
 | 0.28.34 文明取向与路线延续 | [国情判定](mod/sihai/common/scripted_triggers/sihai_plan.txt) · [国家方向与提案](mod/sihai/common/scripted_effects/sihai_plan.txt) · [合作条件](mod/sihai/common/scripted_triggers/sihai_accord.txt) · [通行答复](mod/sihai/events/sihai_accord.txt) · [预警放行](mod/sihai/common/scripted_effects/sihai_passage.txt) |
 | 0.28.33 科研船勘测 | [勘测归属](mod/sihai/events/sihai_survey.txt) · [原科研队伍](mod/sihai/common/scripted_triggers/sihai_survey.txt) |
 | 0.28.32 国民理念与掠夺 | [社会条件](mod/sihai/common/scripted_triggers/sihai_context.txt) · [就业与选址](mod/sihai/common/scripted_triggers/sihai_workforce.txt) · [掠夺](mod/sihai/events/sihai_external.txt) |

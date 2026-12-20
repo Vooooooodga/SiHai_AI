@@ -76,6 +76,9 @@ country_event = {
         if = {
             limit = { NOT = { has_global_flag = sh_survey34_input } }
             set_timed_global_flag = { flag = sh_survey34_input days = 3600 }
+            if = { limit = { from = { is_scope_type = galactic_object } } log = "SIHAI SURVEY target system" }
+            else_if = { limit = { from = { is_scope_type = planet } } log = "SIHAI SURVEY target planet" }
+            else = { log = "SIHAI SURVEY target other" }
             if = {
                 limit = { fromfrom = { is_scope_type = ship } }
                 log = "SIHAI SURVEY source ship"
@@ -91,7 +94,9 @@ country_event = {
                     fleet = {
                         if = { limit = { is_ship_class = shipclass_science_ship } log = "SIHAI SURVEY science class" }
                         if = { limit = { is_owned_by = root is_controlled_by = root is_leased = no } log = "SIHAI SURVEY own fleet" }
+                        if = { limit = { exists = solar_system } log = "SIHAI SURVEY fleet location known" }
                         if = { limit = { exists = solar_system solar_system = { is_same_value = from } } log = "SIHAI SURVEY same system" }
+                        if = { limit = { exists = solar_system from = { exists = solar_system } solar_system = { is_same_value = from.solar_system } } log = "SIHAI SURVEY both locations match" }
                     }
                 }
             }
