@@ -129,3 +129,25 @@ sh_staff28_mine_owner = {
         sh_tight_consumer_goods = yes
     }
 }
+
+# The last possible renewal ends at day 270. A 240-day mining district
+# queued near that deadline can miss the day-504 reading. Only a recorded
+# queue, still busy, can qualify for one more look. Never treat it as built.
+sh_staff28_late_queue = {
+    sh_dev_same = yes
+    from = { sh_028_active = yes has_country_flag = sh_dev_minerals }
+    has_carrier_flag = sh_dev_mid@from
+    has_carrier_flag = sh_ore28_review@from
+    has_carrier_flag = sh_ore28_tracked@from
+    has_carrier_flag = sh_ore28_order@from
+    has_carrier_flag = sh_ore28_queued@from
+    has_carrier_flag = sh_site_busy
+    is_variable_set = sh_dev_districts
+    num_districts = { type = district_mining value = sh_dev_districts }
+    NOR = {
+        has_carrier_flag = sh_ore28_built@from
+        has_carrier_flag = sh_ore28_mixed@from
+        has_carrier_flag = sh_site_unclear
+        has_planet_flag = sh_staff28_late@from
+    }
+}

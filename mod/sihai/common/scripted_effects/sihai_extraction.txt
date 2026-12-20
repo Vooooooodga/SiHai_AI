@@ -57,9 +57,12 @@ sh_ore28_start = {
         else_if = {
             limit = { has_designation = col_city }
             sh_dev_begin = { TYPE = col_city PRODUCT = minerals }
-            log = "SIHAI EXTRACTION first district candidate"
         }
         else = { sh_dev_begin = { TYPE = col_mining PRODUCT = minerals } }
+        if = {
+            limit = { num_districts = { type = district_mining value < 1 } }
+            log = "SIHAI EXTRACTION first district candidate"
+        }
         set_timed_carrier_flag = { flag = sh_ore28_tracked@root days = 570 }
         set_timed_carrier_flag = { flag = sh_ore28_review@root days = 570 }
         log = "SIHAI EXTRACTION review opened \\[Root.GetName] / \\[This.GetName]"
@@ -73,7 +76,7 @@ sh_ore28_start = {
         }
         planet_event = { id = sihaiwater.332 days = 180 scopes = { from = root } }
         # Separate check near the end of the project. The original action
-        # lock lasts 320 days. No catch-up for late orders or older saves.
+        # lock lasts 320 days. One late reading only for a pending queue.
         planet_event = { id = sihaiwater.431 days = 504 scopes = { from = root } }
     }
     else = {
@@ -83,51 +86,67 @@ sh_ore28_start = {
 }
 sh_ore28_choose = {
     remove_country_flag = sh_ore28_watch
-    sh_staff28_try = { JOB = miner MIN = 1 }
+    # Even an unchanged native employment review spends this decision.
+    sh_staff28_try = { JOB = miner MIN = 50 }
     if = {
         limit = { sh_free = yes NOT = { has_country_flag = sh_local_lock } }
         sh_ore28_develop = yes
     }
 }
 sh_ore28_develop = {
-    random_owned_colony = {
-        limit = { exists = planet planet = { sh_ore28_urban = yes } }
-        weights = {
-            base = 1
-            modifier = { factor = 2 planet = { num_assigned_jobs = { job = miner value >= 300 } } }
-            modifier = { factor = 1.4 planet = { sh_ore28_fit = yes } }
-            modifier = { factor = 1.5 planet = { sh_ore28_expand = yes } }
-            modifier = { factor = 1.4 planet = { has_any_mining_zone = yes } }
-        }
-        planet = { sh_ore28_start = yes }
-    }
+    # Only compare sites that can use a new district now. A capital
+    # eligible for a designation alone must pass expansion checks here too.
     if = {
-        limit = { NOT = { has_country_flag = sh_dev_live } sh_ore28_funds = yes }
+        limit = { sh_ore28_funds = yes }
         random_owned_colony = {
-            limit = { exists = planet planet = { is_capital = no sh_ore28_existing = yes } }
+            limit = {
+                exists = planet
+                planet = {
+                    OR = {
+                        sh_ore28_first = yes
+                        AND = {
+                            OR = { sh_ore28_urban = yes sh_ore28_existing = yes }
+                            sh_ore28_expand = yes
+                        }
+                    }
+                }
+            }
             weights = {
                 base = 1
+                modifier = { factor = 2 planet = { num_assigned_jobs = { job = miner value >= 300 } } }
                 modifier = { factor = 1.4 planet = { sh_ore28_fit = yes } }
+                modifier = { factor = 1.4 planet = { has_any_mining_zone = yes } }
             }
             planet = { sh_ore28_start = yes }
         }
     }
     if = {
-        limit = { NOT = { has_country_flag = sh_dev_live } }
+        limit = { sh_free = yes NOR = { has_country_flag = sh_dev_live has_country_flag = sh_local_lock } }
+        sh_staff28_try = { JOB = miner MIN = 1 }
+    }
+    # Last resort: improve an already staffed site without a build request.
+    if = {
+        limit = { sh_free = yes NOR = { has_country_flag = sh_dev_live has_country_flag = sh_local_lock } }
         random_owned_colony = {
-            limit = { exists = planet planet = { is_capital = yes sh_ore28_existing = yes } }
+            limit = { exists = planet planet = { sh_ore28_urban = yes } }
+            weights = {
+                base = 1
+                modifier = { factor = 2 planet = { num_assigned_jobs = { job = miner value >= 300 } } }
+                modifier = { factor = 1.4 planet = { sh_ore28_fit = yes } }
+                modifier = { factor = 1.4 planet = { has_any_mining_zone = yes } }
+            }
             planet = { sh_ore28_start = yes }
+        }
+        if = {
+            limit = { NOT = { has_country_flag = sh_dev_live } }
+            random_owned_colony = {
+                limit = { exists = planet planet = { is_capital = yes sh_ore28_existing = yes sh_ore28_capital = yes } }
+                planet = { sh_ore28_start = yes }
+            }
         }
     }
     if = {
-        limit = { NOT = { has_country_flag = sh_dev_live } sh_ore28_funds = yes }
-        random_owned_colony = {
-            limit = { exists = planet planet = { sh_ore28_first = yes } }
-            planet = { sh_ore28_start = yes }
-        }
-    }
-    if = {
-        limit = { NOT = { has_country_flag = sh_dev_live } }
+        limit = { sh_free = yes NOT = { has_country_flag = sh_dev_live } }
         if = {
             limit = { sh_ore28_funds = yes }
             log = "SIHAI EXTRACTION no project opened \\[Root.GetName]"

@@ -29,22 +29,29 @@ sh_mineral28_retract = {
     log = "SIHAI RETRACT"
 }
 
-# THIS AI, PEER human. A rapid re-sign cannot revive the prior message.
+# THIS is the AI on the other side of a broken pact. Only the named
+# counterpart loses its pending messages, even on a single callback.
 sh_mineral28_cancel = {
+    sh_pivot28_cancel = { PEER = $PEER$ }
     sh_quote28_cancel = { PEER = $PEER$ }
     remove_country_flag = sh_helped@$PEER$
+    remove_country_flag = sh_pledge28_sent@$PEER$
+    remove_country_flag = sh_pledge28_retry@$PEER$
+    remove_country_flag = sh_pledge28_received@$PEER$
+    remove_country_flag = sh_rx_open@$PEER$
+    remove_country_flag = sh_rx28_window@$PEER$
+    remove_country_flag = sh_deferred@$PEER$
+    remove_country_flag = sh_first_review@$PEER$
     if = {
         limit = { has_country_flag = sh_wait@$PEER$ }
         remove_country_flag = sh_wait@$PEER$
         remove_country_flag = sh_asking
     }
     if = {
-        limit = { has_country_flag = sh_mineral28_report has_country_flag = sh_source@$PEER$ }
+        limit = { has_country_flag = sh_report has_country_flag = sh_source@$PEER$ }
         sh_forget = yes
-        remove_country_flag = sh_first_review@$PEER$
-        remove_country_flag = sh_source@$PEER$
-        remove_country_flag = sh_deferred@$PEER$
     }
+    remove_country_flag = sh_source@$PEER$
     if = {
         limit = { has_country_flag = sh_partner@$PEER$ }
         sh_close_partnership = yes
@@ -54,6 +61,19 @@ sh_mineral28_cancel = {
 
 # Stopping a domestic response never shortens the outbound cooldown.
 sh_funds28_end = {
+    remove_country_flag = sh_pivot28_due
+    remove_country_flag = sh_pivot28_human
     remove_country_flag = sh_funds28_local
     remove_country_flag = sh_ore28_retry
+}
+
+# A broken channel cannot be reused after a rapid renewal. The inquiry's
+# cooldown remains, even if the one-day review did not run.
+sh_pivot28_cancel = {
+    if = {
+        limit = { has_country_flag = sh_pivot28_peer@$PEER$ }
+        remove_country_flag = sh_pivot28_peer@$PEER$
+        remove_country_flag = sh_pivot28_due
+        remove_country_flag = sh_pivot28_human
+    }
 }

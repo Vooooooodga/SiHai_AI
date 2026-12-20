@@ -2,6 +2,15 @@
 
 按 [需求原表](requirements.psv) 编号。[M4](LIVE-M4.zh.md)只测了修订前的 `f40001b`。0.26.0 朋友包修正一处旧情报调用，[0.27.0](INTEGRATION-027.zh.md)、[0.27.1](INTELLIGENCE-0271.zh.md) 和 [0.27.2](DEVELOPMENT-0272.zh.md) 的变化尚未进游戏。“实测片段”只代表已观察到的局部现象。参见[改动清单](../CURRENT.zh.md)和[任务书](../GOAL.zh.md)。
 
+## 0.28.27 增补　[仅静态检查]
+
+[从商业伙伴回答到国内用工](INTEGRATION-02827.zh.md)保留第 37、60 项未通过状态。
+
+| 需求 | 可核对的行为 | 仍需验证 |
+|---|---|---|
+| 5、13、24–27、54 | [玩家的矿物答复](../mod/sihai/events/sihai_minerals.txt)可进入第 91 天复核。[电脑帝国回信](../mod/sihai/common/scripted_effects/sihai_source.txt)同时核对双方履约机会。最低两档允许依据本轮确认考虑合作 | 旧信、十种语言下的选项、实际信用变化、断约重签 |
+| 14、20、35、37、40、49 | [国内处理](../mod/sihai/common/scripted_effects/sihai_extraction.txt)按空岗和扩建可行性筛选。[延后复查](../mod/sihai/events/sihai_extraction.txt)确认同一矿区建成后才考虑安排人手 | 订单、岗位流动、矿物净收入和以后的选择 |
+
 ## 0.28.26 增补　[仅静态检查]
 
 | 需求 | 实现 | 尚未核实 |
@@ -436,7 +445,7 @@
 | `sihai_external.txt` | [T](../mod/sihai/common/scripted_triggers/sihai_external.txt) · [E](../mod/sihai/events/sihai_external.txt) | 30、31 |
 | `sihai_field.txt` | [F](../mod/sihai/common/scripted_effects/sihai_field.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_field.txt) · [E](../mod/sihai/events/sihai_field.txt) | 16、17、18 |
 | `sihai_envoy.txt` | [M](../mod/sihai/common/message_types/sihai_envoy.txt) · [F](../mod/sihai/common/scripted_effects/sihai_envoy.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_envoy.txt) · [E](../mod/sihai/events/sihai_envoy.txt) | 396、397、398 |
-| `sihai_extraction.txt` | [F](../mod/sihai/common/scripted_effects/sihai_extraction.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_extraction.txt) · [E](../mod/sihai/events/sihai_extraction.txt) | 330、331、332、394、395、431 |
+| `sihai_extraction.txt` | [F](../mod/sihai/common/scripted_effects/sihai_extraction.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_extraction.txt) · [E](../mod/sihai/events/sihai_extraction.txt) | 330、331、332、394、395、431、439 |
 | `sihai_frontier.txt` | [B](../mod/sihai/common/ai_budget/sihai_frontier.txt) · [F](../mod/sihai/common/scripted_effects/sihai_frontier.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_frontier.txt) · [E](../mod/sihai/events/sihai_frontier.txt) | 160、161、162、163、164 |
 | `sihai_funding.txt` | [B](../mod/sihai/common/ai_budget/sihai_funding.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_funding.txt) | — |
 | `sihai_grievance.txt` | [M](../mod/sihai/common/message_types/sihai_grievance.txt) · [F](../mod/sihai/common/scripted_effects/sihai_grievance.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_grievance.txt) · [E](../mod/sihai/events/sihai_grievance.txt) | 237、238、239 |
@@ -455,7 +464,7 @@
 | `sihai_materials.txt` | [B](../mod/sihai/common/ai_budget/sihai_materials.txt) · [P](../mod/sihai/common/economic_plans/sihai_materials.txt) · [O](../mod/sihai/common/on_actions/sihai_materials.txt) · [F](../mod/sihai/common/scripted_effects/sihai_materials.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_materials.txt) · [E](../mod/sihai/events/sihai_materials.txt) | 208、209、210 |
 | `sihai_memory.txt` | [F](../mod/sihai/common/scripted_effects/sihai_memory.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_memory.txt) | — |
 | `sihai_military.txt` | [F](../mod/sihai/common/scripted_effects/sihai_military.txt) | — |
-| `sihai_minerals.txt` | [F](../mod/sihai/common/scripted_effects/sihai_minerals.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_minerals.txt) · [E](../mod/sihai/events/sihai_minerals.txt) | 311、312、313 |
+| `sihai_minerals.txt` | [F](../mod/sihai/common/scripted_effects/sihai_minerals.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_minerals.txt) · [E](../mod/sihai/events/sihai_minerals.txt) | 311、312、313、440 |
 | `sihai_network.txt` | [T](../mod/sihai/common/scripted_triggers/sihai_network.txt) | — |
 | `sihai_observer.txt` | [T](../mod/sihai/common/scripted_triggers/sihai_observer.txt) | — |
 | `sihai_orders.txt` | [O](../mod/sihai/common/on_actions/sihai_orders.txt) · [F](../mod/sihai/common/scripted_effects/sihai_orders.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_orders.txt) · [E](../mod/sihai/events/sihai_orders.txt) | 60、61、62、63、64 |

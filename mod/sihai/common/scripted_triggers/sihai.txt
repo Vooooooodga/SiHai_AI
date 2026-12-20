@@ -36,7 +36,7 @@ sh_speaker = {
 sh_deficit = {
     sh_active = yes
     has_resource = { type = minerals amount < 1000 }
-    has_monthly_income = { resource = minerals value < -1 }
+    resource_income_compare = { resource = minerals value < -1 }
 }
 sh_need = {
     sh_deficit = yes
@@ -108,7 +108,7 @@ sh_can_ask = {
         has_country_flag = sh_loss
         NOT = { any_active_first_contact = { always = yes } }
         any_envoy = { has_envoy_task = { task = none } has_envoy_cooldown = no }
-        AND = { has_resource = { type = minerals amount < 400 } has_monthly_income = { resource = minerals value < -30 } }
+        AND = { has_resource = { type = minerals amount < 400 } resource_income_compare = { resource = minerals value < -30 } }
     }
     # Enrolled observers now check their actual stocks and net drain
     # before sending. Legacy callers retain their older coarse limits.
@@ -116,7 +116,7 @@ sh_can_ask = {
         sh_028_active = yes
         is_difficulty < 3
         has_resource = { type = minerals amount > 300 }
-        has_monthly_income = { resource = minerals value > -50 }
+        resource_income_compare = { resource = minerals value > -50 }
     }
 }
 # ROOT respondent. Final preconditions must hold even for decisions delivered out of order.
@@ -195,7 +195,8 @@ sh_cooperate = {
             NOT = { has_country_flag = sh_due }
             has_country_flag = sh_helped@root
             has_commercial_pact = root
-            has_country_flag = sh_followed@root
+            # The first two levels do not store correspondence history.
+            OR = { is_difficulty < 2 has_country_flag = sh_followed@root }
         }
     }
     has_policy_flag = diplo_stance_expansionist

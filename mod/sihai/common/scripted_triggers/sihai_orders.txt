@@ -58,7 +58,7 @@ sh_committed_build = {
 sh_runway_short = {
     sh_committed_build = yes
     OR = {
-        AND = { has_resource = { type = minerals amount < 300 } has_monthly_income = { resource = minerals value < 1 } }
+        AND = { has_resource = { type = minerals amount < 300 } resource_income_compare = { resource = minerals value < 1 } }
         AND = { has_resource = { type = energy amount < 200 } has_monthly_income = { resource = energy value < 1 } }
     }
 }

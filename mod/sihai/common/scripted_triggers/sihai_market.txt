@@ -14,7 +14,7 @@ sh_spot_terms = {
         has_country_flag = sh_edge_gap
     }
     has_resource = { type = minerals amount > 250 }
-    has_monthly_income = { resource = minerals value > -35 }
+    resource_income_compare = { resource = minerals value > -35 }
     has_resource = { type = trade amount > 260 }
     can_buy_on_market = minerals
     market_resource_price = { resource = minerals amount = 100 trade_type = market_buy value > 0 }

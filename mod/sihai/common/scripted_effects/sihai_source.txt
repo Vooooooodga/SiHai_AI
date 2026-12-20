@@ -99,6 +99,25 @@ sh_pledge28_offer = {
 # Same check for on-time and late replies. Re-read the supplier's own
 # position now. A deliberate decision to withhold does not get another draw.
 sh_pledge28_reply = {
+    # Both callers have validated a live channel and a free supplier.
+    # Record only a joint opportunity before the decision, never its cause
+    # or result. Legacy sh_rx_open alone only recorded buyer availability.
+    if = {
+        limit = {
+            sh_028_active = yes
+            has_country_flag = sh_pledge28_sent@from
+            from = {
+                sh_028_active = yes
+                sh_free = yes
+                has_country_flag = sh_pledge28_received@root
+            }
+        }
+        from = {
+            # Retain the legacy receipt for this narrower case only.
+            set_timed_country_flag = { flag = sh_rx_open@root days = 40 }
+            set_timed_country_flag = { flag = sh_rx28_window@root days = 40 }
+        }
+    }
     if = {
         limit = { sh_surplus = yes }
         sh_echo = yes

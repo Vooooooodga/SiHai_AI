@@ -18,7 +18,7 @@ country_event = {
         if = {
             limit = { NOT = { has_global_flag = sh_boot_registered } }
             set_timed_global_flag = { flag = sh_boot_registered days = 3 }
-            log = "SIHAI REGISTER 0.28.26 first eligible AI"
+            log = "SIHAI REGISTER 0.28.27 first eligible AI"
         }
     }
 }
@@ -53,25 +53,19 @@ country_event = {
         }
         # The native callback may name either signatory first. Invalidate the
         # exact inquiry even on a rapid re-sign/break inside the shock lock.
-        if = {
-            limit = { sh_player28 = yes }
-            from = {
+        from = {
+            if = {
+                limit = { sh_active = yes }
                 sh_est28_clear = { PEER = root }
                 sh_mineral28_cancel = { PEER = root }
             }
         }
-        else = {
-            if = {
-                limit = { from = { sh_player28 = yes } }
-                sh_mineral28_cancel = { PEER = from }
-            }
-            if = {
-                limit = { from = { sh_active = yes } }
-                from = { sh_est28_clear = { PEER = root } }
-            }
+        if = {
+            limit = { sh_active = yes }
             # Every break invalidates that partner's messages. Only the
             # economic shock and rescheduling share the 90-day rate limit.
             sh_break_contact = { PEER = from }
+            remove_country_flag = sh_deferred@from
             remove_country_flag = sh_helped@from
             remove_country_flag = sh_former@from
             set_timed_country_flag = { flag = sh_former@from days = 720 }
@@ -82,12 +76,11 @@ country_event = {
             if = {
                 limit = { NOT = { has_country_flag = sh_repeat@from } }
                 set_timed_country_flag = { flag = sh_repeat@from days = 90 }
-                sh_close_partnership = yes
+                # A different supplier's report and stance review stay live.
                 sh_inquiry28_end = yes
                 sh_funds28_end = yes
                 sh_end_quote = yes
                 sh_drop_project = yes
-                sh_forget = yes
                 remove_country_flag = sh_loss
                 remove_country_flag = sh_acute
                 set_timed_country_flag = { flag = sh_loss days = 720 }
@@ -199,10 +192,16 @@ country_event = {
                 # Never infer intent, delivery, or the supplier's private workload.
                 limit = {
                     has_country_flag = sh_spare
-                    from = { sh_speaker = yes }
+                    from = {
+                        sh_028_active = yes
+                        sh_speaker = yes
+                        is_at_war = no
+                        NOT = { has_country_flag = sh_reset }
+                    }
                     has_country_flag = sh_pledge28_received@from
                     has_country_flag = sh_rx_attempt
                     has_country_flag = sh_rx_open@from
+                    has_country_flag = sh_rx28_window@from
                     NOT = { has_country_flag = sh_mineral28_report }
                     is_difficulty > 1
                     has_country_flag = sh_due
@@ -221,9 +220,35 @@ country_event = {
             remove_country_flag = sh_retry_local
             set_timed_country_flag = { flag = sh_retry_local days = 360 }
             set_timed_country_flag = { flag = sh_funds28_local days = 360 }
+            # Preserve an addressed TIGHT reply across normal report cleanup.
+            # A retraction, refusal, silence or an unconfirmed SPARE cannot qualify.
+            if = {
+                limit = {
+                    sh_028_active = yes
+                    is_difficulty > 2
+                    has_country_flag = sh_tight
+                    has_country_flag = sh_confirmed_short
+                    NOR = {
+                        has_country_flag = sh_spare
+                        has_country_flag = sh_pivot28_due
+                        has_country_flag = sh_pivot28_lock
+                    }
+                }
+                set_timed_country_flag = { flag = sh_pivot28_lock days = 360 }
+                set_timed_country_flag = { flag = sh_pivot28_due days = 5 }
+                set_timed_country_flag = { flag = sh_pivot28_peer@from days = 5 }
+                if = {
+                    limit = { has_country_flag = sh_mineral28_report }
+                    set_timed_country_flag = { flag = sh_pivot28_human days = 5 }
+                }
+                country_event = { id = sihaiwater.440 days = 1 scopes = { from = from } }
+                log = "SIHAI TIGHT review pending [Root.GetName] / [From.GetName]"
+            }
             log = "SIHAI UNRESOLVED [Root.GetName]"
         }
         remove_country_flag = sh_pledge28_received@from
+        remove_country_flag = sh_rx28_window@from
+        remove_country_flag = sh_rx_open@from
         sh_forget = yes
     }
 }
@@ -338,7 +363,7 @@ country_event = {
                 OR = { has_country_flag = sh_short has_country_flag = sh_confirmed_short has_country_flag = sh_report has_country_flag = sh_asking }
             }
             if = {
-                limit = { has_country_flag = sh_report has_monthly_income = { resource = minerals value > -1 } }
+                limit = { has_country_flag = sh_report resource_income_compare = { resource = minerals value >= 0 } }
                 # Own income can recover through production or the market. No counterparty receipt.
                 log = "SIHAI RECOVERED [Root.GetName]"
             }
@@ -423,14 +448,10 @@ country_event = {
         }
     }
     immediate = {
-        # One observation per report. At reduced attention remember an actual
-        # update, but do not infer a missed message from silence.
+        # Consume this callback once. Only an eligible reply decision can
+        # open a scoring window, including on the single delayed attempt.
         from = {
             set_timed_country_flag = { flag = sh_rx_attempt days = 60 }
-            if = {
-                limit = { sh_free = yes }
-                set_timed_country_flag = { flag = sh_rx_open@root days = 40 }
-            }
         }
         if = {
             limit = { sh_pledge28_channel = yes sh_free = yes }
@@ -471,6 +492,7 @@ country_event = {
             has_country_flag = sh_rx_attempt
         }
     }
+    # Recheck the buyer's attention in the shared reply effect at day 77.
     immediate = { sh_pledge28_reply = yes }
 }
 

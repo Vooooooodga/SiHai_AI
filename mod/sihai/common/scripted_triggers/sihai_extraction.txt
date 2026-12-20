@@ -211,23 +211,66 @@ sh_ore28_observed = {
     }
 }
 
-# PLANET, ROOT country. A budget-only last choice for a city without a mine.
-# Do not change the designation in anticipation of a district or a job.
-sh_ore28_first = {
-    has_designation = col_city
-    sh_changeable_world = yes
+# Planet only, also valid at the midpoint with a planet ROOT. Only a city
+# competes with an urban trade focus. No first mine changes a designation.
+sh_ore28_empty = {
+    OR = {
+        AND = { is_capital = yes has_designation = col_capital }
+        AND = { is_capital = no has_designation = col_mining }
+        AND = {
+            is_capital = no
+            has_designation = col_city
+            NOR = {
+                has_any_trade_zone = yes
+                total_workforce_with_job_tag = { tags = { trade } value >= 100 }
+            }
+        }
+    }
+    has_planetary_ascension_tier < 1
+    is_special_colony_type = no
+    NOT = { is_planet_class = pc_nanotech }
     has_current_purge = no
     num_districts = { type = district_mining value < 1 }
     num_assigned_jobs = { job = miner value < 1 }
     total_workforce_with_job_tag = { tags = { minerals } value < 1 }
     free_housing > 0
+    NOT = { has_forbidden_jobs = miner }
+}
+# PLANET, ROOT country. Unlike a designation change this can include a
+# general capital. Do not touch an extraction capital or a resting world.
+sh_ore28_first = {
+    is_colony = yes
+    is_owned_by = root
+    is_controlled_by = root
+    is_under_colonization = no
+    is_occupied_flag = no
+    has_orbital_bombardment = no
+    planet_devastation < 10
+    sh_open_site = yes
     NOR = {
-        has_forbidden_jobs = miner
-        has_any_trade_zone = yes
-        total_workforce_with_job_tag = { tags = { trade } value >= 100 }
+        has_planet_flag = sh_local_rest
+        has_planet_flag = sh_local_rest@root
         has_carrier_flag = sh_ore28_stalled@root
     }
+    sh_ore28_empty = yes
     sh_ore28_expand = yes
+}
+
+# ROOT planet, FROM observer. Reuse the three recorded baselines, including
+# their existing transfer cleanup. Missing observations never count as zero.
+sh_ore28_zero = {
+    has_carrier_flag = sh_ore28_review@from
+    OR = {
+        has_carrier_flag = sh_eval_col_city
+        has_carrier_flag = sh_eval_col_mining
+        has_carrier_flag = sh_eval_col_capital
+    }
+    is_variable_set = sh_dev_districts
+    is_variable_set = sh_ore28_miners
+    is_variable_set = sh_dev_jobs_before
+    check_variable = { which = sh_dev_districts value = 0 }
+    check_variable = { which = sh_ore28_miners value = 0 }
+    check_variable = { which = sh_dev_jobs_before value = 0 }
 }
 
 # ROOT planet, FROM observer. A switch without orders or one observed

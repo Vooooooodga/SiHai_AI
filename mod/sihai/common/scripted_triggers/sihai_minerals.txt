@@ -68,3 +68,31 @@ sh_funds28_need = {
     sh_deficit = yes
     resource_income_compare = { resource = minerals value < 0 }
 }
+
+# Buyer ROOT, original respondent FROM. The address survives the previous
+# day's normal cleanup. Do not infer local need from a foreign statement.
+sh_pivot28_ready = {
+    sh_staff28_room = yes
+    sh_wait_possible = yes
+    has_country_flag = sh_funds28_local
+    has_country_flag = sh_confirmed_short
+    has_country_flag = sh_source@from
+    NOR = {
+        sh_tight_energy = yes
+        sh_tight_food = yes
+        sh_tight_consumer_goods = yes
+        has_country_flag = sh_quote_case
+        has_country_flag = sh_inquiry28_urgent
+        has_country_flag = sh_report
+    }
+    OR = {
+        AND = {
+            has_country_flag = sh_pivot28_human
+            from = { sh_player28_supplier = yes }
+        }
+        AND = {
+            NOT = { has_country_flag = sh_pivot28_human }
+            from = { sh_contact = yes }
+        }
+    }
+}

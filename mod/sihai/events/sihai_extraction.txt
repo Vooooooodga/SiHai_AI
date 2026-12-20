@@ -59,17 +59,14 @@ planet_event = {
                 has_current_purge = no
                 planet_devastation < 10
                 OR = {
-                    num_assigned_jobs = { job = miner value > 0 }
                     AND = {
-                        has_carrier_flag = sh_eval_col_city
-                        num_districts = { type = district_mining value < 1 }
-                        free_housing > 0
-                        has_planetary_ascension_tier < 1
-                        is_special_colony_type = no
-                        NOR = {
-                            has_any_trade_zone = yes
-                            total_workforce_with_job_tag = { tags = { trade } value >= 100 }
-                        }
+                        num_districts = { type = district_mining value > 0 }
+                        num_assigned_jobs = { job = miner value > 0 }
+                    }
+                    AND = {
+                        sh_ore28_zero = yes
+                        sh_ore28_empty = yes
+                        is_under_colonization = no
                     }
                 }
                 has_building_construction = no
@@ -82,7 +79,7 @@ planet_event = {
                 }
                 sh_ore28_expand = yes
             }
-            # Leave 270 days before the final review (base build time 240).
+            # Leave 270 days after expiry before final review (base time 240).
             from = { set_timed_country_flag = { flag = sh_dev_grant days = 90 } }
             log = "SIHAI EXTRACTION day 180 budget requested [From.GetName] / [Root.GetName]"
         }
@@ -123,7 +120,7 @@ carrier_event = {
     }
 }
 
-# One appointment on day 504, after the normal 320-day strategy cooldown
+# Review on day 504, after the normal 320-day strategy cooldown
 # and 36 days before .232. Confirm the district AND a current vacancy.
 # Do not interpret a completed construction notification as a hire.
 planet_event = {
@@ -146,17 +143,42 @@ planet_event = {
                 sh_staff28_mine_site = yes
             }
             log = "SIHAI EXTRACTION day 504 completed mine staffing [From.GetName] / [Root.GetName]"
-            sh_staff28_evaluate = { JOB = miner }
-            if = {
-                limit = { is_variable_set = sh_staff28_before }
-                # The original project's 730-day lock is still in effect.
-                if = {
-                    limit = { num_assigned_jobs = { job = miner value <= sh_staff28_before } }
-                    set_timed_planet_flag = { flag = sh_staff28_wait@from days = 1440 }
-                }
-                clear_variable = sh_staff28_before
-            }
+            sh_staff28_finish = yes
+        }
+        else_if = {
+            limit = { sh_staff28_late_queue = yes }
+            set_timed_planet_flag = { flag = sh_staff28_late@from days = 22 }
+            planet_event = { id = sihaiwater.439 days = 16 scopes = { from = from } }
         }
         else = { log = "SIHAI EXTRACTION day 504 no staffing request [From.GetName] / [Root.GetName]" }
+    }
+}
+
+# Day 520. The one-shot receipt cannot survive to another project.
+planet_event = {
+    id = sihaiwater.439
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        exists = from
+        from = { sh_028_active = yes has_country_flag = sh_dev_live }
+        is_owned_by = from
+        is_controlled_by = from
+        has_carrier_flag = sh_dev_site@from
+        has_carrier_flag = sh_ore28_review@from
+        has_carrier_flag = sh_ore28_tracked@from
+        has_planet_flag = sh_staff28_late@from
+    }
+    immediate = {
+        remove_planet_flag = sh_staff28_late@from
+        if = {
+            limit = {
+                from = { sh_staff28_mine_owner = yes }
+                sh_staff28_mine_site = yes
+            }
+            log = "SIHAI EXTRACTION day 520 completed mine staffing [From.GetName] / [Root.GetName]"
+            sh_staff28_finish = yes
+        }
+        else = { log = "SIHAI EXTRACTION day 520 no staffing request [From.GetName] / [Root.GetName]" }
     }
 }

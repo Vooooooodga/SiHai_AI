@@ -192,6 +192,7 @@ sh_accept = {
         remove_country_flag = sh_deferred
         remove_country_flag = sh_deferred@root
         remove_country_flag = sh_rx_open@root
+        remove_country_flag = sh_rx28_window@root
         remove_country_flag = sh_pledge28_received@root
         set_timed_country_flag = { flag = sh_report days = 180 }
         set_timed_country_flag = { flag = sh_source@root days = 180 }

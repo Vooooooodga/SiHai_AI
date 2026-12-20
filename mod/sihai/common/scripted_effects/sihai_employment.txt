@@ -88,3 +88,17 @@ sh_staff28_civil = {
         sh_staff28_try = { JOB = artisan MIN = 50 }
     }
 }
+
+# A completed, observed project has its own 730-day lock. Never extend it.
+sh_staff28_finish = {
+    sh_staff28_evaluate = { JOB = miner }
+    if = {
+        limit = { is_variable_set = sh_staff28_before }
+        # The original project's 730-day lock is still in effect.
+        if = {
+            limit = { num_assigned_jobs = { job = miner value <= sh_staff28_before } }
+            set_timed_planet_flag = { flag = sh_staff28_wait@from days = 1440 }
+        }
+        clear_variable = sh_staff28_before
+    }
+}

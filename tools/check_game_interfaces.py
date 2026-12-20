@@ -282,7 +282,7 @@ def check_inquiry(events, effects, triggers, budget):
            < monthly.index('sh_consider_supply = yes'), 'Review continuous mineral readings')
     expect('has_country_flag = sh_confirmed_short has_country_flag = sh_rx_attempt '
            'NOT = { has_country_flag = sh_due } has_country_flag = sh_helped@root '
-           'has_commercial_pact = root has_country_flag = sh_followed@root' in stance
+           'has_commercial_pact = root OR = { is_difficulty < 2 has_country_flag = sh_followed@root }' in stance
            and has(accept,'remove_country_flag = sh_rx_attempt','flag = sh_due days = 110')
            and echo.index('remove_country_flag = sh_due') < echo.index('sh_update_action = yes')
            and 'has_country_flag = sh_rx_attempt NOT = { has_country_flag = sh_due }' in budget['sihai_buffer'],
@@ -309,8 +309,55 @@ def check_inquiry(events, effects, triggers, budget):
            and duration(offer,'sh_pledge28_sent@from')>65+12
            and duration(events[15],'sh_pledge28_retry@from')>12
            and duration(offer,'sh_pledge28_received@root')>90
-           and duration(events[15],'sh_rx_open@root')>90-65,
+           and duration(effects['sh_pledge28_reply'],'sh_rx_open@root')>90-65
+           and duration(effects['sh_pledge28_reply'],'sh_rx28_window@root')>90-65,
            'Review promised retry, expiry or repeat scheduling')
+    promise=effects['sh_pledge28_reply']
+    expect(all(has(events[n], 'sh_pledge28_channel = yes sh_free = yes } sh_pledge28_reply = yes')
+               if n==15 else has(events[n],'sh_pledge28_channel = yes sh_free = yes',
+                                  'immediate = { sh_pledge28_reply = yes }') for n in (15,416))
+           and has(promise,'sh_pledge28_sent@from from = { sh_028_active = yes sh_free = yes has_country_flag = sh_pledge28_received@root',
+                   'flag = sh_rx28_window@root days = 40')
+           and promise.index('flag = sh_rx28_window@root')<promise.index('sh_surplus = yes')
+           and all('flag = sh_rx28_window@root days' not in ev for ev in events.values())
+           and has(events[5],'has_country_flag = sh_rx28_window@from','sh_speaker = yes is_at_war = no NOT = { has_country_flag = sh_reset }')
+           and 'sh_reneged' not in events[5], 'Review shared opportunity for promised follow-up')
+    expect(has(events[2],'sh_mineral28_cancel = { PEER = root }','sh_break_contact = { PEER = from }')
+           and 'sh_forget = yes' not in events[2] and 'sh_close_partnership = yes' not in events[2]
+           and all(has(effects[name], 'sh_pivot28_cancel = { PEER = $PEER$ }',
+                       'remove_country_flag = sh_rx28_window@$PEER$', 'has_country_flag = sh_wait@$PEER$',
+                       'has_country_flag = sh_source@$PEER$', 'has_country_flag = sh_partner@$PEER$')
+                   for name in ('sh_mineral28_cancel','sh_break_contact')), 'Review bilateral cancellation')
+    expect(has(triggers['sh_deficit'],'resource_income_compare = { resource = minerals value < -1 }')
+           and 'resource_income_compare = { resource = minerals value >= 0 }' in monthly,
+           'Use a net mineral balance for both shortage and recovery')
+    expect(re.findall(r'name = SIHAI_TRADE_(\w+)',events[311])==['SILENT','PRIVATE','YES','MUTE','TIGHT'],
+           'Check neutral timeout and retained mineral letter option order')
+    short=events[311].split('name = SIHAI_TRADE_TIGHT')[-1]
+    expect(has(short,'sh_mineral28_pending = yes has_country_flag = sh_mineral28_letter@from',
+               'flag = sh_mineral28_report days = 180','sh_accept = { KIND = sh_tight }',
+               'STATUS = ACK','STATUS = LAPSED') and 'country_event =' not in short
+           and 'sh_mineral28_decline' not in short and 'has_resource =' not in short,
+           'Tight reply must remain voluntary, without a follow-up or inventory query')
+    expect(delays(events[5],440)==[1] and duration(events[5],'sh_pivot28_lock')==360
+           and duration(events[5],'sh_pivot28_due')==duration(events[5],'sh_pivot28_peer@from')
+           ==duration(events[5],'sh_pivot28_human')==5
+           and has(events[5],'has_country_flag = sh_tight has_country_flag = sh_confirmed_short NOR = { has_country_flag = sh_spare',
+                   'from = { has_source_for_sihai = yes }','id = sihaiwater.440 days = 1 scopes = { from = from }')
+           and events[5].index('sihaiwater.440') < events[5].index('sh_forget = yes')
+           and has(events[440],'sh_028_active = yes exists = from has_country_flag = sh_pivot28_due has_country_flag = sh_pivot28_peer@from',
+                   'sh_pivot28_ready = yes','sh_ore28_choose = yes','sh_staff28_try = { JOB = miner MIN = 50 }',
+                   'factor = 0 sh_inquiry28_liquid = no','factor = 0 has_country_flag = sh_quote_lock',
+                   'flag = sh_quote_lock days = 360','flag = sh_inquiry28_urgent days = 28',
+                   'flag = sh_pace days = 90','sh_pivot28_cancel = { PEER = from }')
+           and not delays(events[440],440) and 'sh_debit' not in events[440]
+           and has(triggers['sh_pivot28_ready'],'sh_staff28_room = yes','sh_wait_possible = yes',
+                   'has_country_flag = sh_funds28_local','has_country_flag = sh_source@from',
+                   'has_country_flag = sh_pivot28_human from = { sh_player28_supplier = yes }',
+                   'NOT = { has_country_flag = sh_pivot28_human } from = { sh_contact = yes }')
+           and 'remove_country_flag = sh_pivot28_due' in effects['sh_funds28_end'],
+           'Review tight reply, domestic decision, identity and interruption')
+    print('Mineral replies: player choices, joint opportunity, net need and day 91 alternatives checked statically')
     remaining=duration(accept,'sh_source@root')-delays(accept,5)[0]
     waits=delays(echo,120)
     bounds=[int(v) for v in re.findall(r'timed_flag_days_left = { flag = sh_source@root value > (\d+)',echo)]
@@ -1112,11 +1159,21 @@ def check_extraction(base, local, docs):
             'has_designation = col_city is_capital = no num_districts = { type = district_mining value > 0 }',
             'sh_dev_begin = { TYPE = col_city PRODUCT = minerals }',
             'flag = sh_ore28_tracked@root days = 570','sh_ore28_expand = yes root = { sh_ore28_funds = yes }')
+    require(read(base/'defines'/'00_defines.txt'),'AI_FREE_JOBS_DISTRICT_BUILD_CAP = 200')
+    require(mine['sh_ore28_expand'],'free_jobs <= 200','num_free_districts = { type = district_mining value > 0 }')
     require(action['sh_ore28_develop'],
-            'limit = { NOT = { has_country_flag = sh_dev_live } } random_owned_colony = { limit = { exists = planet planet = { is_capital = yes sh_ore28_existing = yes } }',
-            'sh_ore28_funds = yes } random_owned_colony = { limit = { exists = planet planet = { sh_ore28_first = yes } }')
-    require(mine['sh_ore28_first'],'sh_changeable_world = yes','has_designation = col_city',
-            'num_districts = { type = district_mining value < 1 }','sh_ore28_expand = yes')
+            'is_capital = yes sh_ore28_existing = yes sh_ore28_capital = yes',
+            'sh_ore28_funds = yes } random_owned_colony = { limit = { exists = planet planet = { OR = { sh_ore28_first = yes',
+            'OR = { sh_ore28_urban = yes sh_ore28_existing = yes } sh_ore28_expand = yes')
+    require(mine['sh_ore28_first'],'is_owned_by = root is_controlled_by = root','sh_open_site = yes',
+            'sh_ore28_empty = yes sh_ore28_expand = yes')
+    require(mine['sh_ore28_empty'],'is_capital = yes has_designation = col_capital',
+            'is_capital = no has_designation = col_city','is_capital = no has_designation = col_mining',
+            'num_districts = { type = district_mining value < 1 }','num_assigned_jobs = { job = miner value < 1 }',
+            'total_workforce_with_job_tag = { tags = { minerals } value < 1 }','has_current_purge = no')
+    for v in ['sh_dev_districts','sh_ore28_miners','sh_dev_jobs_before']:
+        require(mine['sh_ore28_zero'],'is_variable_set = '+v, 'check_variable = { which = '+v+' value = 0 }')
+    require(read(local.parent/'events'/'sihai_extraction.txt'),'sh_ore28_zero = yes sh_ore28_empty = yes')
     require(action['sh_ore28_reconsider'],'has_carrier_flag = sh_ore28_switched@from')
     require(action['sh_ore28_result'],'has_carrier_flag = sh_ore28_order@from')
     area=local/'scripted_effects'
@@ -1156,12 +1213,12 @@ def check_extraction(base, local, docs):
     sources=TEXT.sub(' ',folder(area)+'\n'+folder(evt))
     calls=re.findall(r'\bsh_staff28_try\s*=\s*\{\s*JOB\s*=\s*(\w+)\s+MIN\s*=\s*(\d+)\s*\}',sources)
     expected={'miner':'1','technician':'50','farmer':'50','artisan':'50'}
-    expect(len(calls)==4 and dict(calls)==expected and set(expected)<=jobs,
+    expect(sorted(calls)==sorted(list(expected.items())+[('miner','50')]*2) and set(expected)<=jobs,
            'Review vacancy thresholds and stock job names')
     expect(len(re.findall(r'\bcheck_planet_employment\s*=',sources))==1
            and len(re.findall(r'\bsh_staff28_evaluate\s*=',sources))==3,
            'Review extra job evaluation or caller')
-    require(action['sh_ore28_choose'],'sh_staff28_try = { JOB = miner MIN = 1 } if = { limit = { sh_free = yes NOT = { has_country_flag = sh_local_lock } } sh_ore28_develop = yes }')
+    require(action['sh_ore28_choose'],'sh_staff28_try = { JOB = miner MIN = 50 } if = { limit = { sh_free = yes NOT = { has_country_flag = sh_local_lock } } sh_ore28_develop = yes }')
     require(defs(read(path/'sihai_market.txt'))['sh_inquiry28_local'],'sh_staff28_site = { JOB = miner MIN = 1 }')
     require(read(evt/'sihai_strategy.txt'),'sh_staff28_room = yes } sh_staff28_civil = yes',
             'sh_free = yes NOT = { has_country_flag = sh_local_lock } } sh_choose_industry = yes')
@@ -1175,6 +1232,9 @@ def check_extraction(base, local, docs):
         cursor=0
         for term in terms:
             cursor=body.index(term,cursor)+len(term)
+    ordered(compact(action['sh_ore28_develop']),'sh_ore28_funds = yes','sh_ore28_first = yes',
+            'sh_ore28_start = yes','sh_free = yes','sh_staff28_try = { JOB = miner MIN = 1 }',
+            'sh_free = yes','sh_ore28_urban = yes','sh_ore28_capital = yes')
     job=compact(employ['sh_staff28_try'])
     ordered(job,'random_owned_colony','planet = { sh_staff28_site = { JOB = $JOB$ MIN = $MIN$ } }',
             'factor = 0.25','sh_staff28_evaluate = { JOB = $JOB$ }',
@@ -1189,15 +1249,25 @@ def check_extraction(base, local, docs):
     require(action['sh_ore28_start'],'sihaiwater.431 days = 504 scopes = { from = root }')
     require(review['sh_dev_begin'],'sihaiwater.232 days = 540 scopes = { from = root }')
     record=compact(TEXT.sub(' ',read(evt/'sihai_extraction.txt')))
-    follow=record.split('planet_event = { id = sihaiwater.431',1)[1].split('planet_event =',1)[0]
-    ordered(follow,'exists = from','sh_028_active = yes has_country_flag = sh_dev_live',
-            'is_owned_by = from','is_controlled_by = from','sh_dev_site@from','sh_ore28_review@from',
-            'sh_ore28_tracked@from','from = { sh_staff28_mine_owner = yes }','sh_staff28_mine_site = yes',
+    follow,late=record.split('planet_event = { id = sihaiwater.431',1)[1].split('planet_event = { id = sihaiwater.439 hide_window')
+    ordered(follow,'sh_staff28_finish = yes','else_if = { limit = { sh_staff28_late_queue = yes }',
+            'flag = sh_staff28_late@from days = 22','id = sihaiwater.439 days = 16 scopes = { from = from }')
+    require(people['sh_staff28_late_queue'],'sh_dev_same = yes','sh_dev_mid@from','sh_ore28_queued@from',
+            'has_carrier_flag = sh_site_busy','value = sh_dev_districts','NOR = { has_carrier_flag = sh_ore28_built@from',
+            'has_carrier_flag = sh_ore28_mixed@from','has_carrier_flag = sh_site_unclear')
+    ordered(late,'has_planet_flag = sh_staff28_late@from','remove_planet_flag = sh_staff28_late@from','sh_staff28_mine_site = yes')
+    for n,body in [(431,follow),(439,late)]:
+        ordered(body,'exists = from','sh_028_active = yes has_country_flag = sh_dev_live',
+                'is_owned_by = from','is_controlled_by = from','sh_dev_site@from','sh_ore28_review@from',
+                'sh_ore28_tracked@from','from = { sh_staff28_mine_owner = yes }','sh_staff28_mine_site = yes',
+                'sh_staff28_finish = yes')
+        expect(sources.count('id = sihaiwater.'+str(n))==2 and 'sh_dev_compare' not in body
+               and 'sh_local_lock' not in body and 'sh_local_lock' not in evaluate
+               and 'sh_local_lock' not in employ['sh_staff28_finish'],
+               'Unexpected extra appointment, project judgement or renewed lock')
+    ordered(compact(employ['sh_staff28_finish']),
             'sh_staff28_evaluate = { JOB = miner }','is_variable_set = sh_staff28_before',
             'value <= sh_staff28_before','flag = sh_staff28_wait@from days = 1440','clear_variable = sh_staff28_before')
-    expect(sources.count('id = sihaiwater.431')==2 and 'sh_dev_compare' not in follow
-           and 'sh_local_lock' not in follow and 'sh_local_lock' not in evaluate,
-           'Unexpected extra appointment, project judgement or renewed lock')
     require(people['sh_staff28_mine_owner'],'sh_028_active = yes','is_difficulty > 2',
             'has_country_flag = sh_dev_minerals','has_country_flag = sh_make_minerals',
             'sh_deficit = yes','resource_income_compare = { resource = minerals value < 0 }',
@@ -1226,7 +1296,7 @@ def check_extraction(base, local, docs):
             'has_carrier_flag = sh_k_d4@owner last_district_changed = district_mining')
     require(defs(read(area/'sihai_orders.txt'))['sh_note_district'],
             'last_district_changed = district_mining } sh_note_kind = { KEY = d4 }')
-    print('Four jobs, pre/post employment, day 504 mine evidence, legacy selection and control checks validated statically')
+    print('Four jobs, pre/post employment, day 504/520 mine evidence, legacy selection and control checks validated statically')
     refs=defs(folder(base/'traits'))
     fields={'trait_natural_engineers':'engineer','trait_natural_physicists':'physicist',
             'trait_natural_sociologists':'biologist'}
