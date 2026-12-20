@@ -32,19 +32,51 @@ sh_sup_assess = {
         variable = sh_sup_spend
     }
     export_resource_stockpile_to_variable = { resource = consumer_goods variable = sh_sup_stock_gap }
+    set_variable = { which = sh_sup_remaining value = sh_sup_stock_gap }
     set_variable = { which = sh_sup_runway value = sh_sup_spend }
     multiply_variable = { which = sh_sup_runway value = 6 }
     subtract_variable = { which = sh_sup_stock_gap value = sh_sup_runway }
     multiply_variable = { which = sh_sup_spend value = 0.10 }
     set_variable = { which = sh_sup_stress_now value = sh_sup_goods_net }
     subtract_variable = { which = sh_sup_stress_now value = sh_sup_spend }
+    # Forecast only. A real monthly deficit below -1 uses the original branch.
+    # With unchanged production, would the stock run out during the next three years?
+    set_variable = { which = sh_sup_window value = 36 }
+    if = {
+        limit = { check_variable = { which = sh_sup_goods_net value >= -1 } }
+        if = {
+            limit = { can_set_policy = { policy = trade_policy option = trade_policy_unity } }
+            # A legal unity option could accelerate a fixed-cost tradition. Approximate
+            # relative time by U/(U+trade_energy/4). Do not read actual future unlocks.
+            export_trigger_value_to_variable = {
+                trigger = resource_income_compare parameters = { resource = unity }
+                variable = sh_sup_unity
+            }
+            if = {
+                limit = { check_variable = { which = sh_sup_unity value > 0 } }
+                set_variable = { which = sh_sup_alternative value = sh_sup_gain }
+                multiply_variable = { which = sh_sup_alternative value = 0.25 }
+                change_variable = { which = sh_sup_alternative value = sh_sup_unity }
+                divide_variable = { which = sh_sup_unity value = sh_sup_alternative }
+                multiply_variable = { which = sh_sup_window value = sh_sup_unity }
+                clear_variable = sh_sup_alternative
+            }
+            else = { set_variable = { which = sh_sup_window value = 0 } }
+            clear_variable = sh_sup_unity
+        }
+        set_variable = { which = sh_sup_flow value = sh_sup_stress_now }
+        multiply_variable = { which = sh_sup_flow value = sh_sup_window }
+        change_variable = { which = sh_sup_remaining value = sh_sup_flow }
+        clear_variable = sh_sup_flow
+    }
+    else = { remove_country_flag = sh_sup_forecast_pause }
     subtract_variable = { which = sh_sup_energy_net value = sh_sup_gain }
     multiply_variable = { which = sh_sup_gain value = 0.5 }
     change_variable = { which = sh_sup_goods_net value = sh_sup_gain }
     set_variable = { which = sh_sup_stress_next value = sh_sup_goods_net }
     subtract_variable = { which = sh_sup_stress_next value = sh_sup_spend }
     if = {
-        limit = { sh_sup_budget = yes }
+        limit = { sh_sup_budget = yes sh_sup_due = yes }
         set_policy = { policy = trade_policy option = trade_policy_consumer_goods cooldown = yes }
         if = {
             limit = { has_policy_flag = trade_conversion_consumer_goods NOT = { can_change_policy = trade_policy } }
@@ -56,15 +88,28 @@ sh_sup_assess = {
         }
         else = { log = "SIHAI SUPPLY \\[Root.GetName] unconfirmed" }
     }
-    else = { log = "SIHAI SUPPLY \\[Root.GetName] reserve" }
+    else = {
+        if = {
+            limit = { sh_sup_budget = yes }
+            # Do not suppress a new real deficit if only the horizon vetoed the forecast.
+            set_timed_country_flag = { flag = sh_sup_forecast_pause days = 150 }
+            log = "SIHAI SUPPLY \\[Root.GetName] horizon"
+        }
+        else = { log = "SIHAI SUPPLY \\[Root.GetName] reserve" }
+    }
     clear_variable = sh_sup_energy_net
     clear_variable = sh_sup_goods_net
     clear_variable = sh_sup_gain
     clear_variable = sh_sup_stock_gap
     clear_variable = sh_sup_runway
+    clear_variable = sh_sup_remaining
+    clear_variable = sh_sup_window
     clear_variable = sh_sup_spend
     clear_variable = sh_sup_stress_now
     clear_variable = sh_sup_stress_next
     sh_sup_forget = yes
-    set_timed_country_flag = { flag = sh_sup_backoff days = 150 }
+    if = {
+        limit = { NOT = { has_country_flag = sh_sup_forecast_pause } }
+        set_timed_country_flag = { flag = sh_sup_backoff days = 150 }
+    }
 }

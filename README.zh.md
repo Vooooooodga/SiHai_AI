@@ -1,6 +1,6 @@
 # 四海 AI 0.25.0 · 单机实验版
 
-> 本页说明朋友试用包。当前分支的 [0.26.0-rc.2 实机实验](experiments/supply/README.md)另有[独立安装说明](experiments/supply/preview/README.txt)。两版勿混装。
+> 当前分支为 [H1 离线研究](experiments/supply/RUNWAY.zh.md)，未提供 H1 安装包。本页说明朋友试用包。此前的 [0.26.0-rc.2 实机实验](experiments/supply/README.md)另有[独立安装说明](experiments/supply/preview/README.txt)。两版勿混装。
 
 **先安装**　退出游戏与启动器，解压「SihaiAI-0.25.0-playtest.zip」。只把解压后 mod 目录里的 sihai.mod 和 sihai 文件夹放到《群星》用户数据目录的 mod 中。已有同名文件时先移出备份。单独建立测试播放集，启用并开单人新局。回退时停用并恢复启用前的存档或另开新局。不要安装源码包和 QA 模块。更多细节见本页「安装与回退」。
 

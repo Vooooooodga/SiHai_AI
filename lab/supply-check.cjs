@@ -14,7 +14,7 @@ const native='trade_conversion_default', consumer='trade_conversion_consumer_goo
 const opts={sh_active:true,is_gestalt:false,is_nomadic:false,is_at_war:false,is_subject:false,
  is_homicidal:false,is_worker_coop_empire:false,is_militarist:false,is_difficulty:4,
  sh_special_danger:false,sh_joint_alert:false,sh_committed_build:false,sh_late:false,sh_middle:false,
- adopt:true,unlocked:false,legal:true,free:true,policy:native,energy:74,trade:40,consumer_goods:.8,minerals:20,
+ adopt:true,unlocked:false,legal:true,canUnity:false,unity:25,free:true,policy:native,energy:74,trade:40,consumer_goods:.8,minerals:20,
  stocks:{energy:420,minerals:400,consumer_goods:92},converted:40,cost:35,newGoods:0,planets:[]};
 function compare(x,op,y){
  a(Number.isFinite(x)&&Number.isFinite(+y),String(x)+' '+op+' '+y);
@@ -52,7 +52,11 @@ function country(delta={}){
    return v==='tr_mercantile_adopt'?c.adopt:c.unlocked
   }
   if(k==='can_change_policy'){a.equal(v,'trade_policy');return c.free}
-  if(k==='can_set_policy'){a.equal(get(v,'policy'),'trade_policy');a.equal(get(v,'option'),'trade_policy_consumer_goods');return c.legal}
+  if(k==='can_set_policy'){
+   a.equal(get(v,'policy'),'trade_policy');
+   if(get(v,'option')==='trade_policy_unity')return c.canUnity;
+   a.equal(get(v,'option'),'trade_policy_consumer_goods');return c.legal
+  }
   if(k==='any_owned_colony')return c.planets.some(p=>ok(v,{planet:p}));
   if(k==='planet')return ok(v,s.planet);
   if(k==='exists'){a.equal(v,'planet');return !!s.planet}
@@ -77,10 +81,11 @@ function country(delta={}){
    else if(k==='export_trigger_value_to_variable')vars[get(v,'variable')]=raw(get(v,'trigger'),get(v,'parameters'));
    else if(k==='export_resource_stockpile_to_variable')vars[get(v,'variable')]=c.stocks[get(v,'resource')];
    else if(k==='clear_variable')delete vars[v];
-   else if(['set_variable','subtract_variable','multiply_variable','change_variable'].includes(k)){
+   else if(['set_variable','subtract_variable','multiply_variable','divide_variable','change_variable'].includes(k)){
     const n=get(v,'which'),x=value(get(v,'value'));
     if(k==='set_variable')vars[n]=x;
     if(k==='multiply_variable')vars[n]*=x;
+    if(k==='divide_variable'){a(x>0);vars[n]/=x}
     if(k==='change_variable')vars[n]+=x;
     if(k==='subtract_variable')vars[n]-=x;
     a(Number.isFinite(vars[n]),n);
@@ -163,8 +168,55 @@ restored.c.consumer_goods=-4;restored.c.unlocked=true;restored.step(90,116);a(!r
 for(const level of [2,3,4,5,6])for(const cash of [85,150,290,300,340])for(const net of [-24,-7,-1,0,1])for(const energy of [44,50,52,65,66,80])for(const cost of [0,25,50]){
  const margin=net+20, spare=energy-40;
  const deficit=net<-1&&cash<300;
- const fragile=level>=4&&net<1&&cash<150&&cash<cost*6&&net<cost/10&&margin>cost/10&&spare>25;
+ const fragile=level>=4&&net<1&&cash<150&&cash<cost*6&&net<cost/10&&margin>cost/10&&spare>25&&cash<=36*(cost/10-net);
  const allowed=level>=3&&(deficit||fragile)&&spare>10&&margin>(level>=5?2:0);
  trial({is_difficulty:level,stocks:{consumer_goods:cash},consumer_goods:net,energy,cost},{},[],allowed)
 }
+// Compare parsed script execution to the Decimal model using observed day-99
+// flows. Other eligibility inputs are synthetic, including both unity choices.
+const profiles=require('../experiments/supply/runway.json').profiles;
+for (const p of Object.values(profiles)){
+ const x=p.accounts, row={consumer_goods:+x.net,stocks:{consumer_goods:+x.stock},cost:+x.spending,
+  converted:+x.trade_energy,unity:+x.unity,energy:100};
+ for (const canUnity of [false,true]){
+  const expect=p.emergency_branch||p.sensitivity['10']['36'][Number(canUnity)]==='retain';
+  trial({...row,canUnity},{},[],expect);
+ }
+}
+trial({consumer_goods:-3,canUnity:true,unity:-1});
+for (const unity of [-1,0]) trial({stocks:{consumer_goods:0},unity,canUnity:true},{},[],false);
+trial({canUnity:true,unity:20,cost:30,consumer_goods:0,stocks:{consumer_goods:72}});
+trial({canUnity:true,unity:20,cost:30,consumer_goods:0,stocks:{consumer_goods:72.01}},{},[],false);
+trial({canUnity:false,unity:0,cost:30,consumer_goods:0,stocks:{consumer_goods:108}});
+trial({canUnity:false,unity:0,cost:30,consumer_goods:0,stocks:{consumer_goods:108.01}},{},[],false);
+for(const u of [-1,0,5,20,40,100])for(const cash of [0,15,35,50,65,85,110,135,149])
+ for(const net of [-2,-1,0,.5])for(const cost of [10,25,50])for(const canUnity of [false,true]){
+  const burn=cost/10-net;
+  const within=canUnity?u>0 && cash*(u+10)<=36*u*burn:cash<=36*burn;
+  const expected=net < -1 || (cash<cost*6 && burn>0 && within);
+  trial({canUnity,unity:u,consumer_goods:net,stocks:{consumer_goods:cash},cost},{},[],expected)
+ }
+// A forecast veto cannot prevent a later emergency, or count as its first month.
+for(const deficit of [false,true]){
+ const x=trial({canUnity:true},{},[],false);
+ a.deepEqual(x.events,[[99,'horizon']]);a(x.flag('sh_sup_forecast_pause')&&!x.flag('sh_sup_backoff'));
+ x.c.canUnity=false;
+ if(deficit)x.c.consumer_goods=-4;
+ x.step(120,116);a(!x.pending.length);
+ x.step(150,116);x.step(152);
+ a.deepEqual(x.requests,deficit?[152]:[]);
+ if(deficit)a(!x.flag('sh_sup_forecast_pause')&&x.flag('sh_sup_backoff'));
+ if(!deficit){
+  x.step(248);a(x.flag('sh_sup_forecast_pause'));
+  x.step(249);a(!x.flag('sh_sup_forecast_pause'));
+  x.step(270,116);x.step(300,116);x.step(302);a.deepEqual(x.requests,[302])
+ }
+}
+const limited=trial({canUnity:true,energy:55},{},[],false);
+a.deepEqual(limited.events,[[99,'reserve']]);a(limited.flag('sh_sup_backoff')&&!limited.flag('sh_sup_forecast_pause'));
+const rejected=trial({canUnity:true},{},[],false);
+rejected.c.consumer_goods=-8;rejected.c.energy=49;
+rejected.step(120,116);rejected.step(150,116);rejected.step(152);
+a.deepEqual(rejected.events,[[99,'horizon'],[152,'reserve']]);
+a(rejected.flag('sh_sup_backoff')&&!rejected.flag('sh_sup_forecast_pause'));
 console.log(JSON.stringify({mode:'offline supply script subset, synthetic countries, not engine observations',samples}));

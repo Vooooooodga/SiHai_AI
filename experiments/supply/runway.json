@@ -1,0 +1,400 @@
+{
+  "scope": "offline only, logged pre-switch accounts, no causal outcome claim",
+  "order": [
+    "unity option unavailable",
+    "unity option available at base conversion"
+  ],
+  "profiles": {
+    "3": {
+      "country": "卡札姆星海国度",
+      "run": "V4",
+      "accounts": {
+        "stock": "178.23511",
+        "net": "-3.9323",
+        "spending": "44.7375",
+        "trade_energy": "27.11206",
+        "unity": "33.91562"
+      },
+      "emergency_branch": true,
+      "no_production_months": "3.984020340877340039117071808",
+      "current_months": "45.32591867354983088777560206",
+      "stress_months": "21.20319412803873400705444293",
+      "stress_net": "-8.40605",
+      "unity_if_legal_increment": "6.778015",
+      "horizon_fraction_if_legal": "0.8334379565747812895063318870",
+      "sensitivity": null
+    },
+    "4": {
+      "country": "尤斯联合体",
+      "run": "V4",
+      "accounts": {
+        "stock": "92.48058",
+        "net": "0.82955",
+        "spending": "34.81685",
+        "trade_energy": "40.01328",
+        "unity": "25.43116"
+      },
+      "emergency_branch": false,
+      "no_production_months": "2.656201810330342923038701089",
+      "current_months": null,
+      "stress_months": "34.87023850595840709466147085",
+      "stress_net": "-2.652135",
+      "unity_if_legal_increment": "10.00332",
+      "horizon_fraction_if_legal": "0.7176953069439709571016704633",
+      "sensitivity": {
+        "0": {
+          "6": [
+            "wait",
+            "wait"
+          ],
+          "12": [
+            "wait",
+            "wait"
+          ],
+          "24": [
+            "wait",
+            "wait"
+          ],
+          "36": [
+            "wait",
+            "wait"
+          ],
+          "48": [
+            "wait",
+            "wait"
+          ]
+        },
+        "5": {
+          "6": [
+            "wait",
+            "wait"
+          ],
+          "12": [
+            "wait",
+            "wait"
+          ],
+          "24": [
+            "wait",
+            "wait"
+          ],
+          "36": [
+            "wait",
+            "wait"
+          ],
+          "48": [
+            "wait",
+            "wait"
+          ]
+        },
+        "10": {
+          "6": [
+            "wait",
+            "wait"
+          ],
+          "12": [
+            "wait",
+            "wait"
+          ],
+          "24": [
+            "wait",
+            "wait"
+          ],
+          "36": [
+            "retain",
+            "wait"
+          ],
+          "48": [
+            "retain",
+            "wait"
+          ]
+        },
+        "15": {
+          "6": [
+            "wait",
+            "wait"
+          ],
+          "12": [
+            "wait",
+            "wait"
+          ],
+          "24": [
+            "retain",
+            "wait"
+          ],
+          "36": [
+            "retain",
+            "retain"
+          ],
+          "48": [
+            "retain",
+            "retain"
+          ]
+        },
+        "20": {
+          "6": [
+            "wait",
+            "wait"
+          ],
+          "12": [
+            "wait",
+            "wait"
+          ],
+          "24": [
+            "retain",
+            "retain"
+          ],
+          "36": [
+            "retain",
+            "retain"
+          ],
+          "48": [
+            "retain",
+            "retain"
+          ]
+        }
+      }
+    },
+    "5": {
+      "country": "星海德萨坎联合",
+      "run": "V6",
+      "accounts": {
+        "stock": "90.77502",
+        "net": "0.25",
+        "spending": "43.1025",
+        "trade_energy": "20.6336",
+        "unity": "43.79687"
+      },
+      "emergency_branch": false,
+      "no_production_months": "2.106026796589524969549330085",
+      "current_months": null,
+      "stress_months": "22.35700264762022042977649160",
+      "stress_net": "-4.06025",
+      "unity_if_legal_increment": "5.1584",
+      "horizon_fraction_if_legal": "0.8946303431683657346798414144",
+      "sensitivity": {
+        "0": {
+          "6": [
+            "wait",
+            "wait"
+          ],
+          "12": [
+            "wait",
+            "wait"
+          ],
+          "24": [
+            "wait",
+            "wait"
+          ],
+          "36": [
+            "wait",
+            "wait"
+          ],
+          "48": [
+            "wait",
+            "wait"
+          ]
+        },
+        "5": {
+          "6": [
+            "wait",
+            "wait"
+          ],
+          "12": [
+            "wait",
+            "wait"
+          ],
+          "24": [
+            "wait",
+            "wait"
+          ],
+          "36": [
+            "wait",
+            "wait"
+          ],
+          "48": [
+            "retain",
+            "wait"
+          ]
+        },
+        "10": {
+          "6": [
+            "wait",
+            "wait"
+          ],
+          "12": [
+            "wait",
+            "wait"
+          ],
+          "24": [
+            "retain",
+            "wait"
+          ],
+          "36": [
+            "retain",
+            "retain"
+          ],
+          "48": [
+            "retain",
+            "retain"
+          ]
+        },
+        "15": {
+          "6": [
+            "wait",
+            "wait"
+          ],
+          "12": [
+            "wait",
+            "wait"
+          ],
+          "24": [
+            "retain",
+            "retain"
+          ],
+          "36": [
+            "retain",
+            "retain"
+          ],
+          "48": [
+            "retain",
+            "retain"
+          ]
+        },
+        "20": {
+          "6": [
+            "wait",
+            "wait"
+          ],
+          "12": [
+            "retain",
+            "wait"
+          ],
+          "24": [
+            "retain",
+            "retain"
+          ],
+          "36": [
+            "retain",
+            "retain"
+          ],
+          "48": [
+            "retain",
+            "retain"
+          ]
+        }
+      }
+    }
+  },
+  "fixed_path_V5_country4": {
+    "0": [
+      [
+        121,
+        "93.31301"
+      ],
+      [
+        164,
+        "94.14832"
+      ],
+      [
+        194,
+        "94.98651"
+      ],
+      [
+        224,
+        "95.82758"
+      ],
+      [
+        254,
+        "116.67153"
+      ]
+    ],
+    "5": [
+      [
+        121,
+        "91.5721675"
+      ],
+      [
+        164,
+        "90.6666350"
+      ],
+      [
+        194,
+        "89.7639825"
+      ],
+      [
+        224,
+        "88.8642100"
+      ],
+      [
+        254,
+        "107.9673175"
+      ]
+    ],
+    "10": [
+      [
+        121,
+        "89.831325"
+      ],
+      [
+        164,
+        "87.184950"
+      ],
+      [
+        194,
+        "84.541455"
+      ],
+      [
+        224,
+        "81.900840"
+      ],
+      [
+        254,
+        "99.263105"
+      ]
+    ],
+    "15": [
+      [
+        121,
+        "88.0904825"
+      ],
+      [
+        164,
+        "83.7032650"
+      ],
+      [
+        194,
+        "79.3189275"
+      ],
+      [
+        224,
+        "74.9374700"
+      ],
+      [
+        254,
+        "90.5588925"
+      ]
+    ],
+    "20": [
+      [
+        121,
+        "86.34964"
+      ],
+      [
+        164,
+        "80.22158"
+      ],
+      [
+        194,
+        "74.09640"
+      ],
+      [
+        224,
+        "67.97410"
+      ],
+      [
+        254,
+        "81.85468"
+      ]
+    ]
+  }
+}
