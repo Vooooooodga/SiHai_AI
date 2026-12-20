@@ -3,8 +3,31 @@ country_event = {
     id = sihaiwater.186
     hide_window = yes
     is_triggered_only = yes
-    trigger = { sh_arsenal_observable = yes }
+    trigger = {
+        sh_028_active = yes
+        sh_arsenal_observable = yes
+        fromfrom = { sh_refit28_own = { COUNTRY = root } }
+        fromfromfrom = { is_controlled_by = from }
+        sh_service28_pair = yes
+    }
     immediate = {
+        # Require new evidence on this war before using a saved reading.
+        if = {
+            limit = {
+                OR = {
+                    NOT = { has_country_flag = sh_service28_read_peer@from }
+                    NOT = { any_war = { has_war_flag = sh_service28_read@root sh_campaign_opposed = yes } }
+                }
+            }
+            sh_erase_armament = { PEER = from }
+        }
+        random_war = {
+            limit = { sh_campaign_opposed = yes }
+            remove_war_flag = sh_service28_read@root
+            set_timed_war_flag = { flag = sh_service28_read@root days = 245 }
+        }
+        remove_country_flag = sh_service28_read_peer@from
+        set_timed_country_flag = { flag = sh_service28_read_peer@from days = 245 }
         sh_read_ship = yes
         if = {
             limit = {
@@ -31,7 +54,15 @@ country_event = {
     trigger = { sh_active = yes has_country_flag = sh_arsenal_due }
     immediate = {
         if = {
-            limit = { exists = from has_country_flag = sh_arsenal_peer@from sh_refit_means = yes }
+            limit = {
+                sh_028_active = yes
+                exists = from
+                has_country_flag = sh_arsenal_peer@from
+                has_country_flag = sh_service28_read_peer@from
+                sh_service28_pair = yes
+                any_war = { has_war_flag = sh_service28_read@root sh_campaign_opposed = yes }
+                sh_refit_means = yes
+            }
             sh_choose_adaptation = yes
         }
         else = { log = "SIHAI ARSENAL decision lapsed" }
@@ -72,6 +103,8 @@ country_event = {
         remove_country_flag = sh_refit_watch
         remove_country_flag = sh_refit_first
         remove_country_flag = sh_refit_observed
+        remove_country_flag = sh_check_explosive
+        remove_country_flag = sh_check_craft
         remove_country_flag = sh_check_laser
         remove_country_flag = sh_check_driver
         remove_country_flag = sh_check_armor

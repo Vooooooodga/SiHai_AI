@@ -7,6 +7,7 @@ sh_register_assurance = {
     }
 }
 sh_forget_stakes = {
+    sh_service28_forget = { PEER = $PEER$ }
     if = {
         limit = { has_country_flag = sh_counter28_peer@$PEER$ }
         remove_country_flag = sh_counter28_peer@$PEER$

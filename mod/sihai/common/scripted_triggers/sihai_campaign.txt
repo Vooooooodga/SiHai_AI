@@ -35,6 +35,29 @@ sh_campaign_opposed = {
         }
     }
 }
+# On war entry / exit FROM is not the recorded battle opponent.
+# Recover that peer only on the marked war and on the opposing side.
+sh_campaign_marked_peer = {
+    is_country_type = default
+    has_communications = root
+    root = { has_country_flag = $PEER$@prev has_communications = prev }
+    OR = { sh_active = yes sh_player28 = yes }
+}
+sh_campaign_stage_live = {
+    any_war = {
+        has_war_flag = $MARK$@root
+        OR = {
+            AND = {
+                is_war_participant = { who = root side = defenders }
+                any_attacker = { sh_campaign_marked_peer = { PEER = $PEER$ } }
+            }
+            AND = {
+                is_war_participant = { who = root side = attackers }
+                any_defender = { sh_campaign_marked_peer = { PEER = $PEER$ } }
+            }
+        }
+    }
+}
 # FromFrom may no longer exist after combat. Do not invent a location.
 sh_campaign_battle = {
     sh_campaign_country = yes
@@ -43,6 +66,7 @@ sh_campaign_battle = {
     exists = fromfrom.solar_system
     fromfrom = {
         is_owned_by = root
+        is_controlled_by = root
         is_ship_class = shipclass_military
     }
 }

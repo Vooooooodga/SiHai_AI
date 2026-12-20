@@ -33,6 +33,14 @@ LITERAL = {
 # Declared root types reviewed against common/on_actions/00_on_actions.txt
 # and the matching stock events. This table does not test the engine callback.
 ENTRY = {
+    'on_ship_order': (401,'ship'),
+    'on_ship_destroyed_perp': (404,'country'),
+    'on_ship_destroyed_victim': (405,'country'),
+    'on_ship_upgraded': (284,'ship'),
+    'on_war_entered': (285,'country'),
+    'on_war_exited': (281,'country'),
+    'on_space_battle_lost': (223,'country'),
+    'on_space_battle_won': (226,'country'),
     'on_resolution_failed': (177, 'country'),
     'on_resolution_passed': (178, 'country'),
     'on_resolution_vetoed': (399, 'country'),
@@ -188,6 +196,60 @@ def check_security(base,local,source):
     print('Stock physics specialization and three computing technologies located.')
 
 
+def check_naval(base, local, events, links, ids, docs):
+    """Check actual component keys including size templates and the trip from ship to country."""
+    for hook, num, scope in [
+            ('on_ship_built',188,'ship'), ('on_ship_built',283,'ship'),
+            ('on_ship_upgraded',189,'ship'), ('on_ship_destroyed_victim',186,'country'),
+            ('on_ship_destroyed_victim',280,'country'), ('on_war_exited',128,'country'),
+            ('on_war_entered',8,'country'), ('on_space_battle_lost',227,'country')]:
+        name = 'sihaiwater.' + str(num)
+        expect((hook,name) in links and ids[name] == scope + '_event','Review ' + name)
+    def compact(text):
+        return ' '.join(TEXT.sub(' ', text).split())
+    def data(category,domain):
+        return compact(read(local/category/('sihai_'+domain+'.txt')))
+    arsenal = data('scripted_triggers','arsenal')
+    sizes = set(re.findall(r'has_component = ([A-Z]+)_\$PART\$', arsenal))
+    expect(sizes == {'SMALL','MEDIUM','LARGE'}, 'Review component template')
+    families = set(re.findall(r'sh_has_sizes = \{ PART = (\w+) \}', arsenal))
+    used = {size+'_'+part for part in families for size in sizes}
+    used |= set(re.findall(r'has_component = ([A-Z_0-9]+)(?![\w$])',arsenal))
+    keys = set()
+    for file in sorted((base/'component_templates').glob('*.txt')):
+        raw = re.sub(r'(?m)#.*$', '', read(file))
+        keys.update(re.findall(r'\bkey\s*=\s*"?(\w+)"?', raw))
+    expect(families and used <= keys, 'Review component keys ' + str(sorted(used-keys)))
+    preferences = set(re.findall(r'set_country_flag\s*=\s*(preferred_(?:weapon|defense)_\w+)',folder(base/'policies')))
+    actions = data('scripted_effects','arsenal')
+    checks = data('scripted_triggers','service')
+    service = data('scripted_effects','service')
+    adopted = set(re.findall(r'sh_adapt_ship = \{ [^{}]*? CURRENT = (\w+) ',actions))
+    expect(len(adopted)==6 and adopted <= preferences, 'Review ship policies')
+    for policy in adopted:
+        expect('has_country_flag = sh_service28_'+policy+' has_country_flag = '+policy in checks
+               and 'sh_service28_review = { CURRENT = '+policy+' }' in compact(events)
+               and 'remove_country_flag = sh_service28_for_'+policy+'@$PEER$' in service
+               and actions.count('has_country_flag = sh_service28_for_'+policy+'@from') == 2,
+               'Review ship evidence for '+policy)
+    expect('fromfrom = { has_ship_flag = sh_service28_sample@root }' in checks
+           and 'has_war_flag = sh_service28_war@root sh_campaign_opposed = yes' in checks
+           and 'has_country_flag = sh_service28_peer@from' in checks
+           and 'has_country_flag = sh_service28_hit@from has_country_flag = sh_service28_lost@from' in service
+           and service.count('country_event =') == 1
+           and 'id = sihaiwater.406 days = 30 scopes = { from = from }' in service, 'Review combat attribution')
+    refit = data('scripted_triggers','refit')
+    orders = set(re.findall(r'has_fleet_order = (\w+)',refit))
+    details = re.search(r'(?m)^has_fleet_order - (.+)$',read(docs/'triggers.log'))
+    expect(details and orders and orders <= set(details[1].split()),'Review fleet orders')
+    records = compact(read(ROOT/'events'/'sihai_refit.txt'))
+    expect('flag = sh_refit28_target@root.owner days = 160' in records
+           and 'has_ship_flag = sh_refit28_target@root.owner' in records
+           and 'is_leased = no is_alliance_fleet = no' in refit
+           and 'flag = sh_refit28_watch days = 160' in records, 'Review postwar ship selection')
+    print('Naval references:',len(used),'component keys,',len(adopted),'preferences,',len(orders),'fleet orders, 8 extra callback links')
+
+
 def check(game, docs):
     base = game / 'common'
     local = ROOT / 'common'
@@ -254,6 +316,7 @@ def check(game, docs):
                and not re.search(r'\b(?:JOB|job|can_work_specific_job)\s*=\s*'+display+r'\b',source),
                'Review display-only job '+display)
     print('District vacancy cap:',ceiling[1],'capital age/size, mining affinity and two display-only jobs checked')
+    check_naval(base,local,events,links,ids,docs)
     check_diplomacy(game,local,source,events,docs)
     check_security(base,local,source)
     agendas = set(HEADER.findall(folder(base / 'council_agendas')))

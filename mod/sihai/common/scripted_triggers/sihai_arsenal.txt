@@ -10,6 +10,13 @@ sh_known_laser = {
         sh_has_sizes = { PART = PLASMA_1 }
         sh_has_sizes = { PART = PLASMA_2 }
         sh_has_sizes = { PART = PLASMA_3 }
+        sh_has_sizes = { PART = ARCHAEO_LASER }
+        has_component = ENERGY_LANCE_1
+        has_component = ENERGY_LANCE_2
+        has_component = ENERGY_TORPEDO_1
+        has_component = ENERGY_TORPEDO_2
+        has_component = PERDITION_BEAM_TITAN
+        has_component = ARCHAEO_TITAN
     }
 }
 sh_known_driver = {
@@ -23,6 +30,12 @@ sh_known_driver = {
         sh_has_sizes = { PART = AUTOCANNON_2 }
         sh_has_sizes = { PART = AUTOCANNON_3 }
         sh_has_sizes = { PART = AUTOCANNON_4 }
+        sh_has_sizes = { PART = ARCHAEO_KINETIC }
+        has_component = KINETIC_ARTILLERY_1
+        has_component = KINETIC_ARTILLERY_2
+        has_component = MASS_ACCELERATOR_1
+        has_component = MASS_ACCELERATOR_2
+        has_component = ARCHAEO_X
     }
 }
 sh_known_armor = {
@@ -33,6 +46,13 @@ sh_known_armor = {
         sh_has_sizes = { PART = ARMOR_4 }
         sh_has_sizes = { PART = ARMOR_5 }
         sh_has_sizes = { PART = DRAGON_ARMOR }
+        sh_has_sizes = { PART = TIYANKI_ARMOR }
+        sh_has_sizes = { PART = LM_ARMOR_1 }
+        sh_has_sizes = { PART = LM_ARMOR_2 }
+        sh_has_sizes = { PART = LM_ARMOR_3 }
+        sh_has_sizes = { PART = LM_ARMOR_4 }
+        sh_has_sizes = { PART = LM_ARMOR_5 }
+        sh_has_sizes = { PART = ARCHAEO_ARMOR }
     }
 }
 sh_known_shield = {
@@ -45,6 +65,9 @@ sh_known_shield = {
         sh_has_sizes = { PART = DARK_MATTER_DEFLECTOR }
         sh_has_sizes = { PART = PSI_SHIELD }
         sh_has_sizes = { PART = PSI_BARRIER }
+        sh_has_sizes = { PART = ARCHAEO_SHIELD }
+        # Ancient armor provides both layers. Record a mixed sample.
+        sh_has_sizes = { PART = ARCHAEO_ARMOR }
     }
 }
 sh_has_sizes = {
@@ -53,6 +76,65 @@ sh_has_sizes = {
         has_component = MEDIUM_$PART$
         has_component = LARGE_$PART$
     }
+}
+sh_known_pd = {
+    OR = {
+        has_component = POINT_DEFENCE_1
+        has_component = POINT_DEFENCE_2
+        has_component = POINT_DEFENCE_3
+        has_component = ARCHAEO_POINTDEFENCE
+    }
+}
+sh_known_flak = {
+    OR = {
+        has_component = FLAK_BATTERY_1
+        has_component = FLAK_BATTERY_2
+        has_component = FLAK_BATTERY_3
+        has_component = FLAK_BATTERY_4
+    }
+}
+# Require a long-range missile. A short-range torpedo alone cannot confirm this choice.
+sh_known_explosive = {
+    OR = {
+        has_component = MISSILE_2
+        has_component = MISSILE_3
+        has_component = MISSILE_4
+        has_component = MISSILE_5
+        has_component = SWARMER_MISSILE_1
+        has_component = SWARMER_MISSILE_2
+        has_component = ARCHAEO_MISSILE
+    }
+}
+sh_known_craft = {
+    OR = {
+        has_component = STRIKE_CRAFT_HANGAR_1
+        has_component = STRIKE_CRAFT_HANGAR_2
+        has_component = STRIKE_CRAFT_HANGAR_3
+        has_component = STRIKE_CRAFT_SKRAND
+    }
+}
+# Design scope. Vanilla artillery corvettes use S slots (range 100 missiles).
+# Artillery destroyers use an M stern, requiring swarmers (range 120).
+sh_missile_design = {
+    has_role = artillery
+    OR = {
+        is_ship_size = corvette
+        AND = { is_ship_size = destroyer $COUNTRY$ = { has_technology = tech_swarmer_missiles_1 } }
+    }
+}
+sh_carrier_design = {
+    has_role = carrier
+    OR = { is_ship_size = cruiser is_ship_size = battleship }
+}
+sh_missile_choice = {
+    sh_arsenal_permitted = { MATCH = sh_choose_kinetic TECH = tech_missiles_2 CURRENT = preferred_weapon_explosive POLICY = weapon_preference PICK = weapon_preference_explosive }
+    NOT = { has_country_flag = sh_saw_pd@from }
+    any_owned_design = { sh_missile_design = { COUNTRY = root } }
+}
+sh_craft_choice = {
+    sh_arsenal_permitted = { MATCH = $MATCH$ TECH = tech_strike_craft_1 CURRENT = preferred_weapon_strike_craft POLICY = weapon_preference PICK = weapon_preference_strike_craft }
+    NOT = { has_country_flag = sh_saw_flak@from }
+    any_owned_design = { sh_carrier_design = yes }
 }
 sh_warship = {
     is_ship_class = shipclass_military
@@ -126,4 +208,22 @@ sh_refit_output = {
     sh_warship = yes
     is_controlled_by = owner
     NOT = { has_ship_flag = sh_inspected@owner }
+    OR = {
+        owner = { NOT = { has_country_flag = sh_check_craft } }
+        AND = { exists = design design = { sh_carrier_design = yes } }
+    }
+    OR = {
+        owner = { NOT = { has_country_flag = sh_check_explosive } }
+        AND = { exists = design design = { sh_missile_design = { COUNTRY = root.owner } } }
+    }
+}
+sh_refit_component_matches = {
+    OR = {
+        AND = { owner = { has_country_flag = sh_check_laser has_country_flag = preferred_weapon_energy } sh_known_laser = yes }
+        AND = { owner = { has_country_flag = sh_check_driver has_country_flag = preferred_weapon_kinetic } sh_known_driver = yes }
+        AND = { owner = { has_country_flag = sh_check_explosive has_country_flag = preferred_weapon_explosive } sh_known_explosive = yes }
+        AND = { owner = { has_country_flag = sh_check_craft has_country_flag = preferred_weapon_strike_craft } sh_known_craft = yes }
+        AND = { owner = { has_country_flag = sh_check_armor has_country_flag = preferred_defense_armor } sh_known_armor = yes }
+        AND = { owner = { has_country_flag = sh_check_shields has_country_flag = preferred_defense_shields } sh_known_shield = yes }
+    }
 }

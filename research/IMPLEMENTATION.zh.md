@@ -2,6 +2,16 @@
 
 按 [需求原表](requirements.psv) 编号。[M4](LIVE-M4.zh.md)只测了修订前的 `f40001b`。0.26.0 朋友包修正一处旧情报调用，[0.27.0](INTEGRATION-027.zh.md)、[0.27.1](INTELLIGENCE-0271.zh.md) 和 [0.27.2](DEVELOPMENT-0272.zh.md) 的变化尚未进游戏。“实测片段”只代表已观察到的局部现象。参见[改动清单](../CURRENT.zh.md)和[任务书](../GOAL.zh.md)。
 
+## 0.28.9 增补　[仅静态检查]
+
+| 对应需求 | 进入游戏脚本的改动 | 仍待验证 |
+|---|---|---|
+| 07、43、44、49 | 186、187 核对交战双方与战争，188、189 看部件。404、405 在交战时确认同一艘船，406 汇总一次双方损失。 | 舰船被击毁后能否读取所有权、舰队、传感器和部件，预算是否改变实际订单 |
+| 45、46 | 401 检查改装命令，284 区分同舰完工与其他舰完工。283 在战后补舰预算结束后仍可记录下水。 | 旧设计与目标报价、不同船厂和慢速大舰，转入新战争后的取消时机 |
+| 46、60 | 8 和 128 重查原战争的敌方身份，225 出现另一项学说变更时停止归因。保留旧事件入口。 | 多线战争顺序、旧局续跑与回退 |
+
+[文件、依据和限制](INTEGRATION-0289.zh.md)
+
 ## 0.28.8 增补　[仅静态检查]
 
 | 对应需求 | 进入游戏脚本的改动 | 仍待验证 |
@@ -226,7 +236,7 @@
 
 ## 逐文件索引
 
-下表按文件名分组，列出当前开发包的全部 214 个 TXT。前缀含义见上表。数字只列在该文件定义的事件，不含调用。
+下表按文件名分组，列出当前开发包的全部 218 个 TXT。前缀含义见上表。数字只列在该文件定义的事件，不含调用。
 
 |文件名|原生文件|事件编号|
 |---|---|---|
@@ -281,7 +291,7 @@
 | `sihai_projects.txt` | [O](../mod/sihai/common/on_actions/sihai_projects.txt) · [F](../mod/sihai/common/scripted_effects/sihai_projects.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_projects.txt) · [E](../mod/sihai/events/sihai_projects.txt) | 40、42、41、43、44、45、46、47 |
 | `sihai_quotes.txt` | [F](../mod/sihai/common/scripted_effects/sihai_quotes.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_quotes.txt) · [E](../mod/sihai/events/sihai_quotes.txt) | 195、196、197、316、317 |
 | `sihai_reciprocity.txt` | [F](../mod/sihai/common/scripted_effects/sihai_reciprocity.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_reciprocity.txt) · [E](../mod/sihai/events/sihai_reciprocity.txt) | 191、192、193 |
-| `sihai_refit.txt` | [B](../mod/sihai/common/ai_budget/sihai_refit.txt) · [O](../mod/sihai/common/on_actions/sihai_refit.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_refit.txt) · [E](../mod/sihai/events/sihai_refit.txt) | 280、281、282、283、284、285、286 |
+| `sihai_refit.txt` | [B](../mod/sihai/common/ai_budget/sihai_refit.txt) · [O](../mod/sihai/common/on_actions/sihai_refit.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_refit.txt) · [E](../mod/sihai/events/sihai_refit.txt) | 280、281、282、283、284、285、286、401 |
 | `sihai_relief.txt` | [T](../mod/sihai/common/scripted_triggers/sihai_relief.txt) · [E](../mod/sihai/events/sihai_relief.txt) | 107、108、109、110 |
 | `sihai_reply.txt` | [E](../mod/sihai/events/sihai_reply.txt) | 390 |
 | `sihai_reputation.txt` | [F](../mod/sihai/common/scripted_effects/sihai_reputation.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_reputation.txt) | — |
@@ -289,6 +299,7 @@
 | `sihai_safeguard.txt` | [F](../mod/sihai/common/scripted_effects/sihai_safeguard.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_safeguard.txt) · [E](../mod/sihai/events/sihai_safeguard.txt) | 391、392、393 |
 | `sihai_screen.txt` | [F](../mod/sihai/common/scripted_effects/sihai_screen.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_screen.txt) · [E](../mod/sihai/events/sihai_screen.txt) | 114、115 |
 | `sihai_security.txt` | [T](../mod/sihai/common/scripted_triggers/sihai_security.txt) · [E](../mod/sihai/events/sihai_security.txt) | 10、11、12、13、14 |
+| `sihai_service.txt` | [O](../mod/sihai/common/on_actions/sihai_service.txt) · [F](../mod/sihai/common/scripted_effects/sihai_service.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_service.txt) · [E](../mod/sihai/events/sihai_service.txt) | 404、405、406 |
 | `sihai_settlement.txt` | [B](../mod/sihai/common/ai_budget/sihai_settlement.txt) · [O](../mod/sihai/common/on_actions/sihai_settlement.txt) · [F](../mod/sihai/common/scripted_effects/sihai_settlement.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_settlement.txt) · [E](../mod/sihai/events/sihai_settlement.txt) | 240、241、242、243、350、351、352、353、354 |
 | `sihai_shelter.txt` | [F](../mod/sihai/common/scripted_effects/sihai_shelter.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_shelter.txt) · [E](../mod/sihai/events/sihai_shelter.txt) | 80、81、82、83、84、85、86、87 |
 | `sihai_solidarity.txt` | [O](../mod/sihai/common/on_actions/sihai_solidarity.txt) · [F](../mod/sihai/common/scripted_effects/sihai_solidarity.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_solidarity.txt) · [E](../mod/sihai/events/sihai_solidarity.txt) | 216、217、218、219、220、340 |

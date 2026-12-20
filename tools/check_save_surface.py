@@ -147,7 +147,7 @@ def check_owners(bodies, actions, text):
             'Lost monthly fallback')
     retire = [' '.join(b.split()) for k,b,d in blocks(text) if not d and k == 'sh_retire28']
     require(retire == ['remove_country_flag = sh_start remove_country_flag = sh_campaign_028 '
-                       'set_country_flag = sh_retired sh_reopen = yes'],
+                       'set_country_flag = sh_retired sh_cancel_campaign = yes sh_reopen = yes'],
             'Review retirement cleanup')
     # Traverse literal local cleanup calls. Any additional operation needs review.
     local = {k:b for k,b,d in blocks(text) if not d and k.startswith('sh_')}
@@ -165,7 +165,7 @@ def check_owners(bodies, actions, text):
                 continue
             require(op in local,'Review operation during control change: ' + op)
             pending.append(op)
-    require({'sh_recall_access','sh_cap28_close','sh_cancel_session'} <= seen, 'Missing handoff cleanup')
+    require({'sh_recall_access','sh_cap28_close','sh_cancel_session','sh_cancel_campaign','sh_service28_stop'} <= seen, 'Missing handoff cleanup')
     print('Country selection and monthly fallback both revoke AI registration. Local cleanup blocks:',len(seen))
     print('Player letter declarations (no live option or timeout test):')
     for number, stamp, days, check, neutral in (
@@ -264,7 +264,8 @@ def check(require_upgrade=False, candidate=None):
                            ('0.28.4 candidate', baseline('6d22b00')),
                            ('0.28.5 candidate', baseline('02fcc4d')),
                            ('0.28.6 candidate', baseline('c79b349')),
-                           ('0.28.7 candidate', baseline('ac153de'))]:
+                           ('0.28.7 candidate', baseline('ac153de')),
+                           ('0.28.8 candidate', baseline('08ba999'))]:
         past, names, markers, legacy_reads, values, args, queued = index(scripts)
         changed = {k: (past[k], events.get(k)) for k in sorted(past) if events.get(k) != past[k]}
         print(label, len(past), 'event IDs, missing or changed event types', changed,
@@ -326,7 +327,7 @@ def check(require_upgrade=False, candidate=None):
                 print('  writer moved from',key,target,'to',dest,'peer now FROM:',flag,ttl)
         if label.startswith('0.28'):
             require(queued <= pending and args <= bindings, label + ' lost delay or argument')
-            if label.startswith(('0.28.1', '0.28.2', '0.28.3', '0.28.4', '0.28.5', '0.28.6', '0.28.7')):
+            if label.startswith(('0.28.1', '0.28.2', '0.28.3', '0.28.4', '0.28.5', '0.28.6', '0.28.7', '0.28.8')):
                 require(legacy_reads <= reads, label + ' lost flag use')
         require(names <= defs and markers-flags <= retired and values <= variables,
                 label + ' unexpected symbol loss')

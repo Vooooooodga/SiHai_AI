@@ -1,14 +1,17 @@
 # Clear contact-specific observations without changing any foreign country or ship.
 sh_erase_armament = {
+    remove_country_flag = sh_service28_read_peer@$PEER$
     remove_country_flag = sh_saw_driver@$PEER$
     remove_country_flag = sh_saw_laser@$PEER$
     remove_country_flag = sh_saw_shield@$PEER$
     remove_country_flag = sh_saw_armor@$PEER$
+    remove_country_flag = sh_saw_pd@$PEER$
+    remove_country_flag = sh_saw_flak@$PEER$
     remove_country_flag = sh_arsenal_peer@$PEER$
 }
 # Allow every prior per-opponent observation to expire without scanning contacts.
 sh_discard_armament = {
-    sh_cancel_campaign = yes
+    sh_service28_stop = yes
     if = {
         limit = { has_country_flag = sh_arsenal_history }
         remove_country_flag = sh_arsenal_quiet
@@ -19,6 +22,17 @@ sh_discard_armament = {
 sh_read_ship = {
     remove_country_flag = sh_arsenal_history
     set_timed_country_flag = { flag = sh_arsenal_history days = 190 }
+    # Record positive interception evidence independently of defense composition.
+    if = {
+        limit = { fromfromfrom = { sh_known_pd = yes } }
+        remove_country_flag = sh_saw_pd@from
+        set_timed_country_flag = { flag = sh_saw_pd@from days = 180 }
+    }
+    if = {
+        limit = { fromfromfrom = { sh_known_flak = yes } }
+        remove_country_flag = sh_saw_flak@from
+        set_timed_country_flag = { flag = sh_saw_flak@from days = 180 }
+    }
     if = { limit = { fromfromfrom = { sh_known_laser = yes } } set_timed_country_flag = { flag = sh_now_laser days = 1 } }
     if = { limit = { fromfromfrom = { sh_known_driver = yes } } set_timed_country_flag = { flag = sh_now_driver days = 1 } }
     if = { limit = { fromfromfrom = { sh_known_shield = yes } } set_timed_country_flag = { flag = sh_now_shield days = 1 } }
@@ -27,6 +41,21 @@ sh_read_ship = {
     sh_compare_ship = { OBS = sh_now_laser OTHER = sh_now_driver PREVIOUS = sh_saw_laser MATCH = sh_choose_shields }
     sh_compare_ship = { OBS = sh_now_armor OTHER = sh_now_shield PREVIOUS = sh_saw_armor MATCH = sh_choose_energy }
     sh_compare_ship = { OBS = sh_now_shield OTHER = sh_now_armor PREVIOUS = sh_saw_shield MATCH = sh_choose_kinetic }
+    # Freeze the pair's countermeasures for the delayed decision. The next
+    # observation is gated for 195 days, longer than either record.
+    if = {
+        limit = { OR = { has_country_flag = sh_choose_kinetic has_country_flag = sh_choose_energy } }
+        if = {
+            limit = { has_country_flag = sh_saw_pd@from }
+            remove_country_flag = sh_saw_pd@from
+            set_timed_country_flag = { flag = sh_saw_pd@from days = 65 }
+        }
+        if = {
+            limit = { has_country_flag = sh_saw_flak@from }
+            remove_country_flag = sh_saw_flak@from
+            set_timed_country_flag = { flag = sh_saw_flak@from days = 65 }
+        }
+    }
     remove_country_flag = sh_now_driver
     remove_country_flag = sh_now_laser
     remove_country_flag = sh_now_shield
@@ -62,6 +91,10 @@ sh_adapt_ship = {
             set_timed_country_flag = { flag = sh_refit_watch days = 550 }
             set_timed_country_flag = { flag = $WATCH$ days = 550 }
             set_timed_country_flag = { flag = sh_line_refit days = 420 }
+            if = {
+                limit = { is_difficulty > 3 sh_028_active = yes }
+                sh_service28_open = { CURRENT = $CURRENT$ }
+            }
             country_event = { id = sihaiwater.190 days = 540 }
             log = "SIHAI ARSENAL policy $PICK$ locked"
         }
@@ -72,24 +105,60 @@ sh_choose_adaptation = {
     random_list = {
         32 = {
             modifier = { factor = 0 NOT = { sh_arsenal_permitted = { MATCH = sh_choose_energy TECH = tech_lasers_2 CURRENT = preferred_weapon_energy POLICY = weapon_preference PICK = weapon_preference_energy } } }
+            modifier = { factor = 1.12 is_difficulty > 4 has_country_flag = sh_service28_good@from has_country_flag = sh_service28_for_preferred_weapon_energy@from }
+            modifier = { factor = 0.82 is_difficulty > 4 has_country_flag = sh_service28_bad@from has_country_flag = sh_service28_for_preferred_weapon_energy@from }
             modifier = { factor = 1.35 is_militarist = yes }
             modifier = { factor = 0.6 has_country_flag = sh_recent_defeat }
             sh_adapt_ship = { MATCH = sh_choose_energy TECH = tech_lasers_2 CURRENT = preferred_weapon_energy POLICY = weapon_preference PICK = weapon_preference_energy WATCH = sh_check_laser }
         }
         32 = {
             modifier = { factor = 0 NOT = { sh_arsenal_permitted = { MATCH = sh_choose_kinetic TECH = tech_mass_drivers_2 CURRENT = preferred_weapon_kinetic POLICY = weapon_preference PICK = weapon_preference_kinetic } } }
+            modifier = { factor = 1.12 is_difficulty > 4 has_country_flag = sh_service28_good@from has_country_flag = sh_service28_for_preferred_weapon_kinetic@from }
+            modifier = { factor = 0.82 is_difficulty > 4 has_country_flag = sh_service28_bad@from has_country_flag = sh_service28_for_preferred_weapon_kinetic@from }
             modifier = { factor = 1.35 is_militarist = yes }
             modifier = { factor = 0.6 has_country_flag = sh_recent_defeat }
             sh_adapt_ship = { MATCH = sh_choose_kinetic TECH = tech_mass_drivers_2 CURRENT = preferred_weapon_kinetic POLICY = weapon_preference PICK = weapon_preference_kinetic WATCH = sh_check_driver }
         }
+        # Two shield observations allow long-range shield bypass. Flak still
+        # intercepts missiles, though its high tracking is better against craft.
+        24 = {
+            modifier = { factor = 0 sh_missile_choice = no }
+            modifier = { factor = 1.12 is_difficulty > 4 has_country_flag = sh_service28_good@from has_country_flag = sh_service28_for_preferred_weapon_explosive@from }
+            modifier = { factor = 0.82 is_difficulty > 4 has_country_flag = sh_service28_bad@from has_country_flag = sh_service28_for_preferred_weapon_explosive@from }
+            modifier = { factor = 0.5 has_country_flag = sh_saw_flak@from }
+            if = {
+                limit = { sh_missile_choice = yes }
+                sh_adapt_ship = { MATCH = sh_choose_kinetic TECH = tech_missiles_2 CURRENT = preferred_weapon_explosive POLICY = weapon_preference PICK = weapon_preference_explosive WATCH = sh_check_explosive }
+            }
+        }
+        # Standard fighters engage at 125, bypass shields and deal 1.5x to armor.
+        # Either repeat signal qualifies. Mixed and unknown samples produce neither.
+        26 = {
+            modifier = { factor = 0 NOR = { sh_craft_choice = { MATCH = sh_choose_kinetic } sh_craft_choice = { MATCH = sh_choose_energy } } }
+            modifier = { factor = 1.12 is_difficulty > 4 has_country_flag = sh_service28_good@from has_country_flag = sh_service28_for_preferred_weapon_strike_craft@from }
+            modifier = { factor = 0.82 is_difficulty > 4 has_country_flag = sh_service28_bad@from has_country_flag = sh_service28_for_preferred_weapon_strike_craft@from }
+            modifier = { factor = 0.65 has_country_flag = sh_saw_pd@from }
+            if = {
+                limit = { sh_craft_choice = { MATCH = sh_choose_kinetic } }
+                sh_adapt_ship = { MATCH = sh_choose_kinetic TECH = tech_strike_craft_1 CURRENT = preferred_weapon_strike_craft POLICY = weapon_preference PICK = weapon_preference_strike_craft WATCH = sh_check_craft }
+            }
+            else_if = {
+                limit = { sh_craft_choice = { MATCH = sh_choose_energy } }
+                sh_adapt_ship = { MATCH = sh_choose_energy TECH = tech_strike_craft_1 CURRENT = preferred_weapon_strike_craft POLICY = weapon_preference PICK = weapon_preference_strike_craft WATCH = sh_check_craft }
+            }
+        }
         36 = {
             modifier = { factor = 0 NOT = { sh_arsenal_permitted = { MATCH = sh_choose_armor TECH = tech_ship_armor_2 CURRENT = preferred_defense_armor POLICY = defense_preference PICK = armor_preference } } }
+            modifier = { factor = 1.12 is_difficulty > 4 has_country_flag = sh_service28_good@from has_country_flag = sh_service28_for_preferred_defense_armor@from }
+            modifier = { factor = 0.82 is_difficulty > 4 has_country_flag = sh_service28_bad@from has_country_flag = sh_service28_for_preferred_defense_armor@from }
             modifier = { factor = 1.35 has_country_flag = sh_home_breached }
             modifier = { factor = 1.3 is_pacifist = yes }
             sh_adapt_ship = { MATCH = sh_choose_armor TECH = tech_ship_armor_2 CURRENT = preferred_defense_armor POLICY = defense_preference PICK = armor_preference WATCH = sh_check_armor }
         }
         36 = {
             modifier = { factor = 0 NOT = { sh_arsenal_permitted = { MATCH = sh_choose_shields TECH = tech_shields_2 CURRENT = preferred_defense_shields POLICY = defense_preference PICK = shields_preference } } }
+            modifier = { factor = 1.12 is_difficulty > 4 has_country_flag = sh_service28_good@from has_country_flag = sh_service28_for_preferred_defense_shields@from }
+            modifier = { factor = 0.82 is_difficulty > 4 has_country_flag = sh_service28_bad@from has_country_flag = sh_service28_for_preferred_defense_shields@from }
             modifier = { factor = 0.5 has_monthly_income = { resource = energy value < 8 } }
             modifier = { factor = 1.35 has_country_flag = sh_home_breached }
             modifier = { factor = 1.3 is_pacifist = yes }
@@ -107,13 +176,14 @@ sh_choose_adaptation = {
 sh_inspect_ship = {
     set_timed_ship_flag = { flag = sh_inspected@owner days = 560 }
     if = {
-        limit = {
-            OR = {
-                AND = { owner = { has_country_flag = sh_check_laser has_country_flag = preferred_weapon_energy } sh_known_laser = yes }
-                AND = { owner = { has_country_flag = sh_check_driver has_country_flag = preferred_weapon_kinetic } sh_known_driver = yes }
-                AND = { owner = { has_country_flag = sh_check_armor has_country_flag = preferred_defense_armor } sh_known_armor = yes }
-                AND = { owner = { has_country_flag = sh_check_shields has_country_flag = preferred_defense_shields } sh_known_shield = yes }
+        limit = { sh_refit_component_matches = yes }
+        if = {
+            limit = {
+                owner = { has_country_flag = sh_service28_live sh_028_active = yes }
+                sh_refit28_own = { COUNTRY = root.owner }
             }
+            # Even the latest delivery expires before the 720-day policy review lock.
+            set_timed_ship_flag = { flag = sh_service28_sample@root.owner days = 160 }
         }
         owner = { set_timed_country_flag = { flag = sh_refit_observed days = 550 } }
         log = "SIHAI ARSENAL $SOURCE$ recognized component"

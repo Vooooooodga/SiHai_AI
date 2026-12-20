@@ -67,6 +67,22 @@ country_event = {
     is_triggered_only = yes
     trigger = { sh_active = yes }
     immediate = {
+        # FROM is the exiting war, possibly still in ROOT's war list.
+        if = {
+            limit = {
+                sh_028_active = yes
+                exists = from
+                from = {
+                    NOR = {
+                        has_war_flag = sh_cp_first_war@root
+                        has_war_flag = sh_cp_review_war@root
+                        has_war_flag = sh_cp_follow_war@root
+                    }
+                }
+            }
+            sh_campaign_recheck = yes
+        }
+        else = { sh_cancel_campaign = yes }
         sh_discard_armament = yes
         remove_country_flag = sh_sol_open
         remove_country_flag = sh_sol_pending

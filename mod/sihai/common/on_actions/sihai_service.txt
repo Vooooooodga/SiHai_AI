@@ -1,0 +1,2 @@
+on_ship_destroyed_perp = { events = { sihaiwater.404 } }
+on_ship_destroyed_victim = { events = { sihaiwater.405 } }

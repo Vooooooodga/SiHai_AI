@@ -85,11 +85,29 @@ country_event = {
     id = sihaiwater.225
     hide_window = yes
     is_triggered_only = yes
-    trigger = { has_country_flag = sh_cp_request sh_campaign_country = yes last_changed_policy = war_doctrine }
+    trigger = {
+        sh_active = yes
+        OR = { has_country_flag = sh_cp_request has_country_flag = sh_cp_follow }
+        last_changed_policy = war_doctrine
+    }
     immediate = {
-        remove_country_flag = sh_cp_request
-        set_timed_country_flag = { flag = sh_cp_follow days = 720 }
-        log = "SIHAI CAMPAIGN policy family observed"
+        # The policy callback supplies no opponent. Consume a request once.
+        # A later change to this family invalidates the pending observation.
+        if = {
+            limit = {
+                has_country_flag = sh_cp_request
+                NOT = { has_country_flag = sh_cp_follow }
+                sh_campaign_country = yes
+                sh_campaign_stage_live = { MARK = sh_cp_follow_war PEER = sh_cp_test }
+            }
+            remove_country_flag = sh_cp_request
+            set_timed_country_flag = { flag = sh_cp_follow days = 720 }
+            log = "SIHAI CAMPAIGN policy family observed"
+        }
+        else = {
+            sh_cancel_campaign = yes
+            log = "SIHAI CAMPAIGN observation cancelled"
+        }
     }
 }
 

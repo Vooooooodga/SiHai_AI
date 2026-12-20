@@ -1,5 +1,5 @@
 ﻿l_simp_chinese:
- SIHAI_START_TITLE:0 "四海 AI 0.28.8"
+ SIHAI_START_TITLE:0 "四海 AI 0.28.9"
  SIHAI_START_TEXT:0 "已加载四海 AI。电脑帝国将自行调整战略，无需额外操作。"
  SIHAI_AFTER_WAR_TITLE:0 "四海 AI · 战后记录"
  SIHAI_AFTER_WAR_TEXT:0 "$SIHAI_PEER$已记下这场战争的结果。这段记录保留 12 年，军力情报仍会过期。停战期限以外交界面为准。"
@@ -48,4 +48,4 @@
  SIHAI_WARNING_TITLE:0 "四海 AI · 危机预警"
  SIHAI_WARNING_TEXT:0 "$SIHAI_PEER$报告其舰队遭遇危机势力。尚不能据此判断威胁位置或动向。"
  SIHAI_UPGRADE_TITLE:0 "四海 AI · 版本更新"
- SIHAI_UPGRADE_TEXT:0 "已接续四海 AI 0.28.8。旧局已登记的电脑帝国将参与新版互动，不追溯以往的决定。"
+ SIHAI_UPGRADE_TEXT:0 "已接续四海 AI 0.28.9。旧局已登记的电脑帝国将参与新版互动，不追溯以往的决定。"

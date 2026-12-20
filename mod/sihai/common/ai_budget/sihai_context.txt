@@ -66,6 +66,8 @@ sihai_retrofit = {
         weight = 0.04
         modifier = { factor = 1.5 sh_late = yes }
         modifier = { factor = 1.4 has_country_flag = sh_line_refit is_at_war = no }
+        modifier = { factor = 1.2 has_country_flag = sh_service28_keep is_at_war = yes }
+        modifier = { factor = 0.8 has_country_flag = sh_service28_replace is_at_war = yes }
         modifier = { factor = 0.5 has_country_flag = sh_many_fronts }
     }
 }

@@ -21,6 +21,7 @@ sh_end_conversion = {
 }
 
 sh_reopen = {
+    # Callers handle campaign identity before clearing national plans.
     remove_country_flag = sh_envoy28_open
     sh_discard_armament = yes
     sh_cancel_session = yes
@@ -188,5 +189,6 @@ sh_retire28 = {
     remove_country_flag = sh_start
     remove_country_flag = sh_campaign_028
     set_country_flag = sh_retired
+    sh_cancel_campaign = yes
     sh_reopen = yes
 }

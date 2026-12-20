@@ -8,6 +8,7 @@ sihai_ready = {
         modifier = { factor = 0.45 has_country_flag = sh_screen sh_special_danger = no sh_joint_alert = no is_at_war = no NOR = { has_country_flag = sh_defend has_country_flag = sh_edge_gap has_country_flag = sh_hit_unknown } }
         modifier = { factor = 1.3 has_country_flag = sh_edge_gap }
         modifier = { factor = 1.25 sh_probe_spending = yes }
+        modifier = { factor = 1.2 has_country_flag = sh_service28_replace is_at_war = yes used_naval_capacity_percent < 0.85 }
         modifier = { factor = 1.4 is_militarist = yes }
         modifier = { factor = 1.4 sh_crisis_severe = yes sh_hazard_crisis = no }
         modifier = { factor = 1.5 has_country_flag = sh_tempest_gate sh_hazard_crisis = yes }

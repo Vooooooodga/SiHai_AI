@@ -18,23 +18,81 @@ sh_refit28_hull = {
         is_ship_size = bio_titan
     }
 }
+# Fleet scope. A controller can have borrowed or alliance ships.
+sh_refit28_national = {
+    is_ship_class = shipclass_military
+    has_ship_owner_type = country
+    is_leased = no
+    is_alliance_fleet = no
+    is_owned_by = $COUNTRY$
+    is_controlled_by = $COUNTRY$
+}
+# Ship scope. Check the enclosing fleet at loss, delivery and order callbacks.
+sh_refit28_own = {
+    sh_refit28_hull = yes
+    has_ship_owner_type = country
+    is_owned_by = $COUNTRY$
+    is_controlled_by = $COUNTRY$
+    exists = fleet
+    fleet = { sh_refit28_national = { COUNTRY = $COUNTRY$ } }
+}
+sh_refit28_command = {
+    OR = {
+        has_fleet_order = upgrade_design_at_starbase_fleet_order
+        has_fleet_order = upgrade_design_at_orbitable_fleet_order
+    }
+}
 # Country ROOT. A pending refit already has a destination. Let vanilla finish it.
 sh_refit28_ordered = {
     any_owned_fleet = {
-        is_ship_class = shipclass_military
-        is_controlled_by = root
+        sh_refit28_national = { COUNTRY = root }
         OR = {
             is_upgrading = yes
-            has_fleet_order = upgrade_design_at_starbase_fleet_order
-            has_fleet_order = upgrade_design_at_orbitable_fleet_order
+            sh_refit28_command = yes
         }
+    }
+}
+# Check size before looking up designs. A matching size is not an upgrade quote.
+sh_refit28_pair = {
+    is_ship_size = $SIZE$
+    owner = {
+        any_owned_design = {
+            has_ship_owner_type = country
+            is_designable = yes
+            is_ship_size = $SIZE$
+        }
+    }
+}
+sh_refit28_matching = {
+    OR = {
+        sh_refit28_pair = { SIZE = corvette }
+        sh_refit28_pair = { SIZE = frigate }
+        sh_refit28_pair = { SIZE = destroyer }
+        sh_refit28_pair = { SIZE = cruiser }
+        sh_refit28_pair = { SIZE = battleship }
+        sh_refit28_pair = { SIZE = titan }
+        sh_refit28_pair = { SIZE = mauler_stage_1 }
+        sh_refit28_pair = { SIZE = mauler_stage_2 }
+        sh_refit28_pair = { SIZE = mauler_stage_3 }
+        sh_refit28_pair = { SIZE = weaver_stage_1 }
+        sh_refit28_pair = { SIZE = weaver_stage_2 }
+        sh_refit28_pair = { SIZE = weaver_stage_3 }
+        sh_refit28_pair = { SIZE = harbinger_stage_1 }
+        sh_refit28_pair = { SIZE = harbinger_stage_2 }
+        sh_refit28_pair = { SIZE = harbinger_stage_3 }
+        sh_refit28_pair = { SIZE = stinger_stage_1 }
+        sh_refit28_pair = { SIZE = stinger_stage_2 }
+        sh_refit28_pair = { SIZE = stinger_stage_3 }
+        sh_refit28_pair = { SIZE = bio_titan }
     }
 }
 sh_refit28_available = {
     any_owned_fleet = {
-        is_ship_class = shipclass_military
-        is_controlled_by = root
+        sh_refit28_national = { COUNTRY = root }
         is_mobile = yes
+        is_fleet_idle = yes
+        is_upgrading = no
+        is_being_repaired = no
         is_in_combat = no
         is_disabled = no
         exists = solar_system
@@ -46,6 +104,15 @@ sh_refit28_available = {
             has_fleet_order = evade_hostiles_order
         }
         can_be_upgraded = yes
+        any_owned_ship = {
+            is_owned_by = root
+            is_controlled_by = root
+            has_ship_owner_type = country
+            is_ship_class = shipclass_military
+            is_designable = yes
+            can_be_upgraded = yes
+            sh_refit28_matching = yes
+        }
     }
 }
 # Do not stack with sihai_ready, sihai_bio_ready, joint aid or sihai_retrofit.
@@ -92,4 +159,31 @@ sh_refit28_room = {
 sh_refit28_replace = {
     used_naval_capacity_percent < 0.85
     NOT = { has_country_flag = sh_refit28_launch }
+    # A regular yard alone cannot establish titan eligibility. Require a
+    # standard production design, independent of any surviving warships.
+    any_owned_design = {
+        is_designable = yes
+        has_ship_owner_type = country
+        OR = {
+            AND = {
+                root = { country_uses_bio_ships = no }
+                OR = {
+                    is_ship_size = corvette
+                    is_ship_size = frigate
+                    is_ship_size = destroyer
+                    is_ship_size = cruiser
+                    is_ship_size = battleship
+                }
+            }
+            AND = {
+                root = { country_uses_bio_ships = yes }
+                OR = {
+                    is_ship_size = mauler_stage_1
+                    is_ship_size = weaver_stage_1
+                    is_ship_size = harbinger_stage_1
+                    is_ship_size = stinger_stage_1
+                }
+            }
+        }
+    }
 }

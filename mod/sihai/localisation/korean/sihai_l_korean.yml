@@ -1,5 +1,5 @@
 ﻿l_korean:
- SIHAI_START_TITLE:0 "사해 AI 0.28.8"
+ SIHAI_START_TITLE:0 "사해 AI 0.28.9"
  SIHAI_START_TEXT:0 "사해 AI를 불러왔습니다. AI 제국이 전략을 자동으로 조정합니다."
  SIHAI_AFTER_WAR_TITLE:0 "사해 AI · 전쟁 기록"
  SIHAI_AFTER_WAR_TEXT:0 "$SIHAI_PEER$ 측이 이번 전쟁의 결과를 12년간 기억합니다. 함대 정보는 여전히 만료됩니다. 휴전 기한은 외교 화면에서 확인하세요."
@@ -48,4 +48,4 @@
  SIHAI_WARNING_TITLE:0 "Sihai AI · 위기 경보"
  SIHAI_WARNING_TEXT:0 "$SIHAI_PEER$ 측은 자국 함대가 위기 세력과 조우했다고 보고했습니다. 이 보고만으로는 위협의 위치나 동향을 판단할 수 없습니다."
  SIHAI_UPGRADE_TITLE:0 "Sihai AI · 버전 업데이트"
- SIHAI_UPGRADE_TEXT:0 "Sihai AI 0.28.8으로 게임을 재개했습니다. 이전 버전에서 등록한 AI 제국은 새로운 상호작용에 참여합니다. 과거의 결정은 재평가하지 않습니다."
+ SIHAI_UPGRADE_TEXT:0 "Sihai AI 0.28.9으로 게임을 재개했습니다. 이전 버전에서 등록한 AI 제국은 새로운 상호작용에 참여합니다. 과거의 결정은 재평가하지 않습니다."

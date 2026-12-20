@@ -1,4 +1,4 @@
-# Brief, mutually exclusive expenditure increments. No minimum or hull orders.
+# Brief build or upgrade priority. No minimum or forced orders.
 sh_refit28_upgrade_alloys = {
     resource = alloys
     type = expenditure
@@ -6,13 +6,16 @@ sh_refit28_upgrade_alloys = {
     potential = {
         has_country_flag = sh_refit28_upgrade
         sh_028_active = yes
-        country_uses_bio_ships = no
         sh_refit28_room = yes
         sh_refit28_ordered = no
         sh_refit28_available = yes
         sh_yard_alternative = yes
     }
-    weight = { weight = 0.06 }
+    # Bio hulls also have alloy min_upgrade_cost. Match vanilla's alloy factor.
+    weight = {
+        weight = 0.06
+        modifier = { factor = 0.33 country_uses_bio_ships = yes }
+    }
 }
 sh_refit28_upgrade_food = {
     resource = food

@@ -1,0 +1,54 @@
+# ROOT is our country and FROM the same known opponent throughout.
+sh_service28_pair = {
+    sh_campaign_peer = yes
+    count_war = { count = 1 limit = { sh_campaign_opposed = yes } }
+}
+sh_service28_current = {
+    sh_028_active = yes
+    is_difficulty > 3
+    is_subject = no
+    is_nomadic = no
+    country_uses_bio_ships = no
+    exists = from
+    has_country_flag = sh_service28_peer@from
+    sh_service28_pair = yes
+    any_war = { has_war_flag = sh_service28_war@root sh_campaign_opposed = yes }
+}
+# Ship scope. The hull may have been upgraded again after it entered service.
+sh_service28_match = {
+    OR = {
+        AND = { owner = { has_country_flag = sh_service28_preferred_weapon_energy has_country_flag = preferred_weapon_energy } sh_known_laser = yes }
+        AND = { owner = { has_country_flag = sh_service28_preferred_weapon_kinetic has_country_flag = preferred_weapon_kinetic } sh_known_driver = yes }
+        AND = { owner = { has_country_flag = sh_service28_preferred_weapon_explosive has_country_flag = preferred_weapon_explosive } sh_known_explosive = yes }
+        AND = { owner = { has_country_flag = sh_service28_preferred_weapon_strike_craft has_country_flag = preferred_weapon_strike_craft } sh_known_craft = yes }
+        AND = { owner = { has_country_flag = sh_service28_preferred_defense_armor has_country_flag = preferred_defense_armor } sh_known_armor = yes }
+        AND = { owner = { has_country_flag = sh_service28_preferred_defense_shields has_country_flag = preferred_defense_shields } sh_known_shield = yes }
+    }
+}
+# Both destruction callbacks supply our ship as FROMFROM. Never examine
+# opposing loadouts here. Missing, cloaked or off-system sources are ignored.
+sh_service28_report = {
+    has_country_flag = sh_service28_live
+    exists = fromfrom
+    fromfrom = { has_ship_flag = sh_service28_sample@root }
+    exists = from
+    exists = fromfromfrom
+    exists = fromfrom.solar_system
+    OR = { has_country_flag = sh_service28_window has_country_flag = sh_service28_pending@from }
+    NOT = { has_country_flag = $SIGNAL$@from }
+    sh_service28_current = yes
+    fromfrom = {
+        sh_refit28_own = { COUNTRY = root }
+        sh_warship = yes
+        sh_service28_match = yes
+    }
+    fromfromfrom = {
+        is_owned_by = from
+        is_controlled_by = from
+        is_in_sensor_range_of_country = root
+        is_cloaked = no
+        exists = solar_system
+        solar_system = { is_same_value = fromfrom.solar_system }
+        sh_warship = yes
+    }
+}

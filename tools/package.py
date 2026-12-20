@@ -115,6 +115,8 @@ def package(target):
         'upgrade': ('events', 'common/message_types'),
         'warning': ('events', 'common/message_types', 'common/scripted_triggers', 'common/scripted_effects'),
         'peace': ('events', 'common/on_actions', 'common/message_types', 'common/scripted_effects', 'common/scripted_triggers'),
+        'service': ('events', 'common/on_actions', 'common/scripted_triggers', 'common/scripted_effects'),
+        'arsenal': ('events', 'common/scripted_triggers', 'common/scripted_effects'),
         'refit': ('events', 'common/on_actions', 'common/scripted_triggers', 'common/ai_budget'),
         'council': ('events', 'common/on_actions', 'common/scripted_triggers', 'common/scripted_effects'),
         'capital': ('common/scripted_triggers', 'common/scripted_effects', 'common/ai_budget'),

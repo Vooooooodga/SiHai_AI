@@ -12,6 +12,32 @@ sh_cancel_campaign = {
     remove_country_flag = sh_cp_request
     remove_country_flag = sh_cp_locked
     remove_country_flag = sh_cp_follow
+    remove_country_flag = sh_cp_pick_hold
+    remove_country_flag = sh_cp_pick_save
+    remove_country_flag = sh_cp_pick_move
+}
+# Missing identity (including old saves) never transfers to another war.
+# Pair and test flags expire inside their existing national rest periods.
+sh_campaign_recheck = {
+    if = {
+        limit = {
+            OR = {
+                AND = {
+                    has_country_flag = sh_cp_first
+                    NOT = { sh_campaign_stage_live = { MARK = sh_cp_first_war PEER = sh_cp_enemy } }
+                }
+                AND = {
+                    has_country_flag = sh_cp_review
+                    NOT = { sh_campaign_stage_live = { MARK = sh_cp_review_war PEER = sh_cp_pair } }
+                }
+                AND = {
+                    OR = { has_country_flag = sh_cp_request has_country_flag = sh_cp_follow has_country_flag = sh_cp_locked }
+                    NOT = { sh_campaign_stage_live = { MARK = sh_cp_follow_war PEER = sh_cp_test } }
+                }
+            }
+        }
+        sh_cancel_campaign = yes
+    }
 }
 sh_campaign_clear_peer = {
     sh_sol_clear_peer = { PEER = $PEER$ }
@@ -62,7 +88,10 @@ sh_campaign_attempt = {
             set_timed_country_flag = { flag = sh_cp_locked days = 720 }
             log = "SIHAI CAMPAIGN category locked"
         }
-        else = { log = "SIHAI CAMPAIGN no lock confirmed" }
+        else = {
+            sh_cancel_campaign = yes
+            log = "SIHAI CAMPAIGN no lock confirmed"
+        }
     }
 }
 sh_campaign_choose = {

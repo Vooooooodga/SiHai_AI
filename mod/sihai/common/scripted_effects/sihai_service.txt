@@ -1,0 +1,82 @@
+# All session flags expire before the next 720-day adoption opportunity.
+sh_service28_stop = {
+    remove_country_flag = sh_service28_live
+    remove_country_flag = sh_service28_window
+    remove_country_flag = sh_service28_replace
+    remove_country_flag = sh_service28_keep
+}
+sh_service28_open = {
+    sh_service28_stop = yes
+    random_war = {
+        limit = { sh_campaign_opposed = yes }
+        set_timed_war_flag = { flag = sh_service28_war@root days = 690 }
+    }
+    set_timed_country_flag = { flag = sh_service28_live days = 690 }
+    set_timed_country_flag = { flag = sh_service28_peer@from days = 690 }
+    set_timed_country_flag = { flag = sh_service28_window days = 635 }
+    set_timed_country_flag = { flag = sh_service28_$CURRENT$ days = 690 }
+}
+# Only one remembered family per opponent. A mixed observation clears it.
+sh_service28_clear = {
+    remove_country_flag = sh_service28_good@$PEER$
+    remove_country_flag = sh_service28_bad@$PEER$
+    remove_country_flag = sh_service28_for_preferred_weapon_energy@$PEER$
+    remove_country_flag = sh_service28_for_preferred_weapon_kinetic@$PEER$
+    remove_country_flag = sh_service28_for_preferred_weapon_explosive@$PEER$
+    remove_country_flag = sh_service28_for_preferred_weapon_strike_craft@$PEER$
+    remove_country_flag = sh_service28_for_preferred_defense_armor@$PEER$
+    remove_country_flag = sh_service28_for_preferred_defense_shields@$PEER$
+}
+sh_service28_forget = {
+    if = {
+        limit = { has_country_flag = sh_service28_peer@$PEER$ }
+        sh_service28_stop = yes
+        remove_country_flag = sh_service28_peer@$PEER$
+        remove_country_flag = sh_service28_pending@$PEER$
+        remove_country_flag = sh_service28_hit@$PEER$
+        remove_country_flag = sh_service28_lost@$PEER$
+    }
+    if = {
+        limit = { has_country_flag = sh_service28_recent@$PEER$ }
+        remove_country_flag = sh_service28_keep
+        remove_country_flag = sh_service28_replace
+        remove_country_flag = sh_service28_recent@$PEER$
+    }
+    sh_service28_clear = { PEER = $PEER$ }
+}
+# At most one report of each kind across at most two hulls. No second review.
+sh_service28_record = {
+    if = {
+        limit = { NOT = { has_country_flag = sh_service28_pending@from } }
+        set_timed_country_flag = { flag = sh_service28_pending@from days = 40 }
+        country_event = { id = sihaiwater.406 days = 30 scopes = { from = from } }
+    }
+    set_timed_country_flag = { flag = $SIGNAL$@from days = 40 }
+    log = "SIHAI SERVICE $SIGNAL$ reported"
+}
+sh_service28_review = {
+    if = {
+        limit = { has_country_flag = sh_service28_$CURRENT$ has_country_flag = $CURRENT$ }
+        sh_service28_clear = { PEER = from }
+        if = {
+            limit = { has_country_flag = sh_service28_hit@from has_country_flag = sh_service28_lost@from }
+            log = "SIHAI SERVICE $CURRENT$ mixed"
+        }
+        else_if = {
+            limit = { has_country_flag = sh_service28_hit@from }
+            set_timed_country_flag = { flag = sh_service28_good@from days = 4320 }
+            set_timed_country_flag = { flag = sh_service28_for_$CURRENT$@from days = 4320 }
+            set_timed_country_flag = { flag = sh_service28_recent@from days = 180 }
+            set_timed_country_flag = { flag = sh_service28_keep days = 180 }
+            log = "SIHAI SERVICE $CURRENT$ enemy loss only"
+        }
+        else_if = {
+            limit = { has_country_flag = sh_service28_lost@from }
+            set_timed_country_flag = { flag = sh_service28_bad@from days = 4320 }
+            set_timed_country_flag = { flag = sh_service28_for_$CURRENT$@from days = 4320 }
+            set_timed_country_flag = { flag = sh_service28_recent@from days = 180 }
+            set_timed_country_flag = { flag = sh_service28_replace days = 180 }
+            log = "SIHAI SERVICE $CURRENT$ own loss only"
+        }
+    }
+}

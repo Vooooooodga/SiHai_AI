@@ -39,6 +39,9 @@ sh_contact_memory = {
         has_country_flag = sh_alarm_origin@$PEER$
         has_country_flag = sh_position_history
         has_country_flag = sh_arsenal_history
+        has_country_flag = sh_service28_peer@$PEER$
+        has_country_flag = sh_service28_good@$PEER$
+        has_country_flag = sh_service28_bad@$PEER$
         has_country_flag = sh_market_review@$PEER$
         has_country_flag = sh_quote_to@$PEER$
         sh_has_quote_memory = { PEER = $PEER$ }

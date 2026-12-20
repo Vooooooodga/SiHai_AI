@@ -18,7 +18,7 @@ country_event = {
         if = {
             limit = { NOT = { has_global_flag = sh_boot_registered } }
             set_timed_global_flag = { flag = sh_boot_registered days = 3 }
-            log = "SIHAI REGISTER 0.28.8 first eligible AI"
+            log = "SIHAI REGISTER 0.28.9 first eligible AI"
         }
     }
 }
@@ -268,7 +268,17 @@ country_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = { sh_active = yes }
-    immediate = { sh_reopen = yes sh_clear_route = yes }
+    immediate = {
+        # Only war entry supplies FROM (the opposing war leader).
+        # Government and ethos changes still end every pending case.
+        if = {
+            limit = { sh_028_active = yes exists = from is_at_war_with = from }
+            sh_campaign_recheck = yes
+        }
+        else = { sh_cancel_campaign = yes }
+        sh_reopen = yes
+        sh_clear_route = yes
+    }
 }
 country_event = {
     id = sihaiwater.9

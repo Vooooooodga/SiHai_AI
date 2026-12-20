@@ -1,0 +1,40 @@
+namespace = sihaiwater
+country_event = {
+    id = sihaiwater.404
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_service28_report = { SIGNAL = sh_service28_hit } }
+    immediate = { sh_service28_record = { SIGNAL = sh_service28_hit } }
+}
+country_event = {
+    id = sihaiwater.405
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_service28_report = { SIGNAL = sh_service28_lost } }
+    immediate = { sh_service28_record = { SIGNAL = sh_service28_lost } }
+}
+country_event = {
+    id = sihaiwater.406
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { has_country_flag = sh_service28_live sh_028_active = yes }
+    immediate = {
+        remove_country_flag = sh_service28_live
+        remove_country_flag = sh_service28_window
+        if = {
+            limit = {
+                exists = from
+                has_country_flag = sh_service28_pending@from
+                sh_service28_current = yes
+            }
+            remove_country_flag = sh_service28_pending@from
+            sh_service28_review = { CURRENT = preferred_weapon_energy }
+            sh_service28_review = { CURRENT = preferred_weapon_kinetic }
+            sh_service28_review = { CURRENT = preferred_weapon_explosive }
+            sh_service28_review = { CURRENT = preferred_weapon_strike_craft }
+            sh_service28_review = { CURRENT = preferred_defense_armor }
+            sh_service28_review = { CURRENT = preferred_defense_shields }
+        }
+        else = { log = "SIHAI SERVICE review lapsed" }
+    }
+}
