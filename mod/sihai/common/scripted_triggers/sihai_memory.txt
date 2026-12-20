@@ -17,7 +17,6 @@ sh_valid_pick = {
         NOR = {
             has_country_flag = sh_late_peer@prev
             has_country_flag = sh_missed@prev
-            has_country_flag = sh_unmet@prev
             sh_disputed = { PEER = prev }
         }
     }

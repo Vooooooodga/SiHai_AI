@@ -3,6 +3,7 @@ const {parse,get}=require('./syntax.cjs'), a=require('node:assert/strict');
 const source=get(parse('common/scripted_triggers/sihai_source.txt'),'sh_double_check');
 let n=0;
 for(let d=0;d<=6;d++)for(let mask=0;mask<32;mask++){
+ // Bit 8 is a former local recovery association. It must be inert.
  const flag=['sh_missed@root','sh_followed@root','sh_corrected@root','sh_useful@root'].filter((v,i)=>mask&(1<<i));
  function test([k,op,v]){
    switch(k){
@@ -16,7 +17,7 @@ for(let d=0;d<=6;d++)for(let mask=0;mask<32;mask++){
    }
  }
  const cautious=source.every(test);
- a.equal(cautious,d>=2 && Boolean(mask&1)||d>=5 && !(mask&30));
+ a.equal(cautious,d>=2 && Boolean(mask&1)||d>=5 && !(mask&22));
  n++;
 }
 const topics=parse('common/scripted_triggers/sihai_external.txt');

@@ -17,7 +17,6 @@ sh_record_exposure = {
         set_timed_country_flag = { flag = sh_burned@$PEER$ days = 1080 }
         # Prior voluntary cooperation is no longer a reason to prefer this source.
         remove_country_flag = sh_helped@$PEER$
-        remove_country_flag = sh_useful@$PEER$
         remove_country_flag = sh_two_prompt@$PEER$
         remove_country_flag = sh_warned@$PEER$
         log = "SIHAI EXPOSED bilateral pause"

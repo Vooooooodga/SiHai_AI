@@ -68,10 +68,8 @@ sh_approach = {
             modifier = { factor = 2 root = { has_country_flag = sh_helped@prev } }
             modifier = { factor = 1.25 root = { has_stale_intel = { who = prev intel = resource_production } } }
             modifier = { factor = 1.5 root = { is_neighbor_of = prev } }
-            modifier = { factor = 0.7 root = { has_country_flag = sh_unmet@prev } }
             modifier = { factor = 0.45 root = { is_difficulty > 1 has_country_flag = sh_missed@prev } }
             modifier = { factor = 1.15 root = { is_difficulty > 1 has_country_flag = sh_followed@prev } }
-            modifier = { factor = 1.25 root = { has_country_flag = sh_useful@prev } }
             modifier = { factor = 1.2 root = { is_difficulty > 1 has_country_flag = sh_corrected@prev } }
             # Relative production capacity is NOT a report of current stock or willingness.
             modifier = {

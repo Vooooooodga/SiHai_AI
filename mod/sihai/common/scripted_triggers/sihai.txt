@@ -141,12 +141,19 @@ sh_cooperate = {
         has_commercial_pact = root
         has_defensive_pact = root
     }
-    NOT = { has_country_flag = sh_unmet@root }
+    NOT = { has_country_flag = sh_retry_local }
     NOR = { has_country_flag = sh_defend has_country_flag = sh_edge_gap }
     NOT = { has_country_flag = sh_observing }
     OR = {
         has_country_flag = sh_loss
-        AND = { has_country_flag = sh_confirmed_short has_country_flag = sh_useful@root has_country_flag = sh_helped@root }
+        # Without a recent shock require a current pact, its remembered signing
+        # and an actual check-in. None of these establishes a mineral delivery.
+        AND = {
+            has_country_flag = sh_confirmed_short
+            has_country_flag = sh_helped@root
+            has_commercial_pact = root
+            has_country_flag = sh_followed@root
+        }
     }
     has_policy_flag = diplo_stance_expansionist
     can_change_policy = diplomatic_stance
@@ -159,16 +166,17 @@ sh_cooperate = {
         has_country_flag = sh_helped@root
         has_ai_expansion_plan = no
     }
+    # Consider repeated timely communication without assuming independent sources.
     OR = {
         sh_late = no
-        has_country_flag = sh_useful@root
+        AND = { has_country_flag = sh_two_prompt@root has_country_flag = sh_followed@root }
         has_commercial_pact = root
         has_defensive_pact = root
     }
     OR = {
         is_difficulty < 6
         has_commercial_pact = root
-        has_country_flag = sh_useful@root
+        AND = { has_country_flag = sh_two_prompt@root has_country_flag = sh_followed@root }
         AND = { has_country_flag = sh_helped@root has_resource = { type = minerals amount > 300 } }
     }
     OR = {

@@ -60,23 +60,23 @@ a.equal(get(get(get(chain[0][2],'limit'),'NOT'),'has_communications'),'from');
 const keys=['active','peer','known','seen','exposed','watching','paired','already'];
 for(let i=0;i<256;i++){
  const state=Object.fromEntries(keys.map((k,j)=>[k,!!(i&(1<<j))]));
- const flags={'sh_case@Q':22,'sh_helped@Q':44,'sh_helped@P':33,'sh_useful@P':77};
+ const flags={'sh_case@Q':22,'sh_helped@Q':44,'sh_helped@P':33,'sh_two_prompt@P':77};
  if(state.watching)flags.sh_watch=555;
  if(state.paired)flags['sh_case@P']=555;
  if(state.already)flags['sh_burned@P']=42;
  const r=perform('sh_record_exposure',{...state,flags});
  const want={...flags};
- if(i===127){want['sh_burned@P']=1080;delete want['sh_helped@P'];delete want['sh_useful@P']}
+ if(i===127){want['sh_burned@P']=1080;delete want['sh_helped@P'];delete want['sh_two_prompt@P']}
  a.deepEqual(r.flags,want);
 }
 for(let i=0;i<256;i++){
  const state=Object.fromEntries(keys.map((k,j)=>[k,!!(i&(1<<j))]));
- const flags={'sh_listener@Q':360,'sh_helped@Q':44,'sh_helped@P':33,'sh_useful@P':77,'sh_case@P':2};
+ const flags={'sh_listener@Q':360,'sh_helped@Q':44,'sh_helped@P':33,'sh_two_prompt@P':77,'sh_case@P':2};
  if(state.watching)flags.sh_listening=356;
  if(state.paired)flags['sh_listener@P']=350;
  if(state.already)flags['sh_burned@P']=42;
  const r=perform('sh_record_exposure',{...state,flags}),want={...flags};
- if(i===127){want['sh_burned@P']=1080;delete want['sh_helped@P'];delete want['sh_useful@P'];}
+ if(i===127){want['sh_burned@P']=1080;delete want['sh_helped@P'];delete want['sh_two_prompt@P'];}
  a.deepEqual(r.flags,want);
 }
 a.equal(get(get(trig,'sh_no_reentry'),'OR').length,2);

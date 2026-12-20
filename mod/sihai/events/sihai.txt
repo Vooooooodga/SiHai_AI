@@ -21,7 +21,6 @@ country_event = {
     immediate = {
         set_timed_country_flag = { flag = sh_repeat@from days = 90 }
         remove_country_flag = sh_helped@from
-        remove_country_flag = sh_useful@from
         remove_country_flag = sh_former@from
         set_timed_country_flag = { flag = sh_former@from days = 720 }
         if = {
@@ -126,26 +125,20 @@ country_event = {
         if = {
             limit = { sh_wait_possible = yes from = { sh_contact = yes } }
             if = {
-                # Still short at day 90 can trigger a local retry in either case.
-                # Only associate the outcome with this source if we could listen.
+                # Only the unobserved update is peer-specific. A surplus report
+                # contains no promise to deliver. Keep the local retry independent.
                 limit = {
                     has_country_flag = sh_spare
                     has_country_flag = sh_rx_open@from
-                    is_difficulty > 0
+                    is_difficulty > 1
+                    has_country_flag = sh_due
                 }
-                if = {
-                    limit = { is_difficulty > 1 has_country_flag = sh_due }
-                    # Lost opportunity to observe a follow-up. No inference of intent.
-                    remove_country_flag = sh_followed@from
-                    remove_country_flag = sh_corrected@from
-                    remove_country_flag = sh_missed@from
-                    set_timed_country_flag = { flag = sh_missed@from days = 900 }
-                    sh_debit = { PEER = from }
-                    log = "SIHAI NO UPDATE"
-                }
-                remove_country_flag = sh_useful@from
-                remove_country_flag = sh_unmet@from
-                set_timed_country_flag = { flag = sh_unmet@from days = 540 }
+                remove_country_flag = sh_followed@from
+                remove_country_flag = sh_corrected@from
+                remove_country_flag = sh_missed@from
+                set_timed_country_flag = { flag = sh_missed@from days = 900 }
+                sh_debit = { PEER = from }
+                log = "SIHAI NO UPDATE"
             }
             remove_country_flag = sh_retry_local
             set_timed_country_flag = { flag = sh_retry_local days = 360 }
@@ -224,17 +217,7 @@ country_event = {
             }
             if = {
                 limit = { has_country_flag = sh_report has_monthly_income = { resource = minerals value > -1 } }
-                if = {
-                    limit = { is_difficulty > 0 has_country_flag = sh_spare }
-                    random_relation = {
-                        limit = { has_source_for_sihai = yes }
-                        root = {
-                            remove_country_flag = sh_unmet@prev
-                            remove_country_flag = sh_useful@prev
-                            set_timed_country_flag = { flag = sh_useful@prev days = 720 }
-                        }
-                    }
-                }
+                # Own income can recover through production or the market. No counterparty receipt.
                 log = "SIHAI RECOVERED [Root.GetName]"
             }
             sh_forget = yes

@@ -1,0 +1,274 @@
+# Selected Sihai rules from v0.26.0-rc.4 for offline comparison only.
+country_event = {
+    id = sihaiwater.5
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        sh_active = yes
+        exists = from
+        has_country_flag = sh_report
+        has_country_flag = sh_source@from
+        NOT = { has_country_flag = sh_recent }
+    }
+    immediate = {
+        if = {
+            limit = { sh_wait_possible = yes from = { sh_contact = yes } }
+            if = {
+                # Still short at day 90 can trigger a local retry in either case.
+                # Only associate the outcome with this source if we could listen.
+                limit = {
+                    has_country_flag = sh_spare
+                    has_country_flag = sh_rx_open@from
+                    is_difficulty > 0
+                }
+                if = {
+                    limit = { is_difficulty > 1 has_country_flag = sh_due }
+                    # Lost opportunity to observe a follow-up. No inference of intent.
+                    remove_country_flag = sh_followed@from
+                    remove_country_flag = sh_corrected@from
+                    remove_country_flag = sh_missed@from
+                    set_timed_country_flag = { flag = sh_missed@from days = 900 }
+                    sh_debit = { PEER = from }
+                    log = "SIHAI NO UPDATE"
+                }
+                remove_country_flag = sh_useful@from
+                remove_country_flag = sh_unmet@from
+                set_timed_country_flag = { flag = sh_unmet@from days = 540 }
+            }
+            remove_country_flag = sh_retry_local
+            set_timed_country_flag = { flag = sh_retry_local days = 360 }
+            log = "SIHAI UNRESOLVED [Root.GetName]"
+        }
+        sh_forget = yes
+    }
+}
+country_event = {
+    id = sihaiwater.6
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { has_country_flag = sh_start is_multiplayer = no }
+    immediate = {
+        if = { limit = { OR = { has_country_flag = sh_home has_country_flag = sh_scout } } sh_project_window = yes }
+        if = { limit = { has_country_flag = sh_notice } sh_check_warning = yes }
+        sh_review_quote = yes
+        if = {
+            limit = { has_country_flag = sh_watch sh_deficit = yes }
+            sh_end_inquiry = yes
+        }
+        if = {
+            limit = { sh_machine = no }
+            remove_country_flag = sh_start
+            set_country_flag = sh_retired
+            sh_reopen = yes
+        }
+        if = {
+            limit = {
+                sh_active = yes
+                has_country_flag = sh_hint
+                OR = {
+                    sh_speaker = no
+                    NOT = { any_relation = { sh_valid_referrer = yes } }
+                    NOT = { any_relation = { sh_valid_pick = yes } }
+                }
+            }
+            remove_country_flag = sh_hint
+        }
+        if = {
+            limit = { sh_active = yes sh_deficit = yes }
+            if = {
+                limit = { has_country_flag = sh_short NOT = { has_country_flag = sh_confirmed_short } }
+                set_timed_country_flag = { flag = sh_confirmed_short days = 95 }
+            }
+            if = {
+                limit = { NOT = { has_country_flag = sh_short } }
+                set_timed_country_flag = { flag = sh_short days = 95 }
+            }
+            if = {
+                limit = {
+                    sh_can_ask = yes
+                    NOR = { has_country_flag = sh_queue has_country_flag = sh_probe has_country_flag = sh_retry_local has_country_flag = sh_quote_case }
+                }
+                sh_consider_supply = yes
+            }
+            if = {
+                limit = {
+                    OR = { has_country_flag = sh_report has_country_flag = sh_asking }
+                    OR = {
+                        sh_wait_possible = no
+                        AND = {
+                            has_country_flag = sh_report
+                            NOT = { any_relation = { has_source_for_sihai = yes } }
+                        }
+                    }
+                }
+                sh_forget = yes
+            }
+        }
+        else_if = {
+            limit = {
+                sh_active = yes
+                OR = { has_country_flag = sh_short has_country_flag = sh_report has_country_flag = sh_asking }
+            }
+            if = {
+                limit = { has_country_flag = sh_report has_monthly_income = { resource = minerals value > -1 } }
+                if = {
+                    limit = { is_difficulty > 0 has_country_flag = sh_spare }
+                    random_relation = {
+                        limit = { has_source_for_sihai = yes }
+                        root = {
+                            remove_country_flag = sh_unmet@prev
+                            remove_country_flag = sh_useful@prev
+                            set_timed_country_flag = { flag = sh_useful@prev days = 720 }
+                        }
+                    }
+                }
+                log = "SIHAI RECOVERED [Root.GetName]"
+            }
+            sh_forget = yes
+            remove_country_flag = sh_short
+            remove_country_flag = sh_confirmed_short
+        }
+    }
+}
+sh_cooperate = {
+    sh_runway_short = no
+    sh_wait_possible = yes
+    has_country_flag = sh_spare
+    has_country_flag = sh_source@root
+    NOT = { has_country_flag = sh_caution }
+    # Two missed updates take two timely updates to repair. No economic sanction.
+    OR = {
+        is_difficulty < 4
+        NOT = { has_country_flag = sh_late_peer@root }
+        has_commercial_pact = root
+    }
+    OR = {
+        is_difficulty < 2
+        NOT = { sh_disputed = { PEER = root } }
+        has_commercial_pact = root
+        has_defensive_pact = root
+    }
+    NOT = { has_country_flag = sh_unmet@root }
+    NOR = { has_country_flag = sh_defend has_country_flag = sh_edge_gap }
+    NOT = { has_country_flag = sh_observing }
+    OR = {
+        has_country_flag = sh_loss
+        AND = { has_country_flag = sh_confirmed_short has_country_flag = sh_useful@root has_country_flag = sh_helped@root }
+    }
+    has_policy_flag = diplo_stance_expansionist
+    can_change_policy = diplomatic_stance
+    can_set_policy = { policy = diplomatic_stance option = diplo_stance_cooperative }
+    is_unfriendly = no
+    NOT = { has_country_flag = sh_commit }
+    NOT = { opinion = { who = root value < -25 } }
+    OR = {
+        sh_early = no
+        has_country_flag = sh_helped@root
+        has_ai_expansion_plan = no
+    }
+    OR = {
+        sh_late = no
+        has_country_flag = sh_useful@root
+        has_commercial_pact = root
+        has_defensive_pact = root
+    }
+    OR = {
+        is_difficulty < 6
+        has_commercial_pact = root
+        has_country_flag = sh_useful@root
+        AND = { has_country_flag = sh_helped@root has_resource = { type = minerals amount > 300 } }
+    }
+    OR = {
+        has_commercial_pact = root
+        has_country_flag = sh_helped@root
+        is_xenophile = yes
+        is_pacifist = yes
+        is_megacorp = yes
+        AND = { is_xenophobe = no is_militarist = no }
+    }
+    OR = {
+        is_difficulty < 3
+        has_country_flag = sh_helped@root
+        AND = {
+            is_neighbor_of = root
+            has_ai_expansion_plan = no
+            has_resource = { type = alloys amount > 100 }
+        }
+    }
+}
+sh_double_check = {
+    OR = {
+        AND = { is_difficulty > 1 has_country_flag = sh_missed@root }
+        AND = {
+            is_difficulty > 4
+            NOR = {
+                has_commercial_pact = root
+                has_country_flag = sh_followed@root
+                has_country_flag = sh_corrected@root
+                has_country_flag = sh_useful@root
+            }
+        }
+    }
+}
+sh_approach = {
+    sh_screen_tip = yes
+    random_relation = {
+        limit = { sh_contact = yes }
+        weights = {
+            base = 1
+            modifier = { factor = 2 has_commercial_pact = root }
+            modifier = { factor = 1.45 root = { has_country_flag = sh_tip_valid has_country_flag = sh_pick@prev } }
+            modifier = { factor = 1.20 root = { has_country_flag = sh_two_prompt@prev } }
+            modifier = { factor = 0.65 root = { has_country_flag = sh_two_late@prev } }
+            modifier = { factor = 0.7 root = { is_difficulty > 1 sh_disputed = { PEER = prev } } }
+            modifier = { factor = 1.5 has_research_agreement = root root = { sh_middle = yes } }
+            modifier = { factor = 1.5 has_defensive_pact = root root = { sh_late = yes } }
+            modifier = { factor = 1.5 root = { opinion = { who = prev value > 50 } } }
+            modifier = { factor = 2 root = { has_country_flag = sh_helped@prev } }
+            modifier = { factor = 1.25 root = { has_stale_intel = { who = prev intel = resource_production } } }
+            modifier = { factor = 1.5 root = { is_neighbor_of = prev } }
+            modifier = { factor = 0.7 root = { has_country_flag = sh_unmet@prev } }
+            modifier = { factor = 0.45 root = { is_difficulty > 1 has_country_flag = sh_missed@prev } }
+            modifier = { factor = 1.15 root = { is_difficulty > 1 has_country_flag = sh_followed@prev } }
+            modifier = { factor = 1.25 root = { has_country_flag = sh_useful@prev } }
+            modifier = { factor = 1.2 root = { is_difficulty > 1 has_country_flag = sh_corrected@prev } }
+            # Relative production capacity is NOT a report of current stock or willingness.
+            modifier = {
+                factor = 1.35
+                root = {
+                    is_difficulty > 1
+                    has_intel = { who = prev intel = intel_economy_relative_power }
+                    relative_power = { who = prev category = economy value < equivalent }
+                }
+            }
+            modifier = {
+                factor = 1.15
+                root = {
+                    is_difficulty > 3
+                    is_materialist = yes
+                    has_research_agreement = prev
+                    has_intel = { who = prev intel = intel_tech_relative_power }
+                    relative_power = { who = prev category = technology value < equivalent }
+                }
+            }
+        }
+        root = {
+            if = {
+                limit = { has_country_flag = sh_tip_valid has_country_flag = sh_pick@prev }
+                log = "SIHAI LEAD CHOSEN"
+            }
+            set_timed_country_flag = { flag = sh_out days = 360 }
+            set_timed_country_flag = { flag = sh_pace days = 90 }
+            set_timed_country_flag = { flag = sh_asking days = 45 }
+            set_timed_country_flag = { flag = sh_wait@prev days = 45 }
+        }
+        log = "SIHAI ASK \\[Root.GetName] -> \\[This.GetName]"
+        if = {
+            limit = { sh_free = yes is_at_war = no sh_special_danger = no NOT = { sh_sensitive_link = { PEER = root } } }
+            set_timed_country_flag = { flag = sh_pace days = 90 }
+            country_event = { id = sihaiwater.4 days = 30 scopes = { from = root } }
+        }
+        else = { log = "SIHAI SILENT \\[This.GetName]" }
+    }
+    remove_country_flag = sh_tip_valid
+}

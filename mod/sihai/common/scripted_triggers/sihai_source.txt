@@ -8,7 +8,6 @@ sh_double_check = {
                 has_commercial_pact = root
                 has_country_flag = sh_followed@root
                 has_country_flag = sh_corrected@root
-                has_country_flag = sh_useful@root
             }
         }
     }

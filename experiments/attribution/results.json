@@ -1,0 +1,63 @@
+{
+  "scope": "Offline subset, fixed schedule and outcomes. No actual transactions or policy changes.",
+  "trials": 574,
+  "pairedEligibilityChecks": 11776,
+  "lateBaseCases": 1472,
+  "decisionsAt480": {
+    "timely": {
+      "rc4": {
+        "reserve": false,
+        "eligible": false
+      },
+      "study": {
+        "reserve": false,
+        "eligible": true
+      }
+    },
+    "noResponse": {
+      "rc4": {
+        "reserve": true,
+        "eligible": false
+      },
+      "study": {
+        "reserve": true,
+        "eligible": false
+      }
+    },
+    "unavailable": {
+      "rc4": {
+        "reserve": false,
+        "eligible": true
+      },
+      "study": {
+        "reserve": false,
+        "eligible": true
+      }
+    },
+    "correction": {
+      "rc4": {
+        "reserve": false,
+        "eligible": true
+      },
+      "study": {
+        "reserve": false,
+        "eligible": true
+      }
+    },
+    "recoveryBy30": {
+      "rc4": {
+        "reserve": false,
+        "eligible": true
+      },
+      "study": {
+        "reserve": true,
+        "eligible": false
+      }
+    }
+  },
+  "lateUnallied": {
+    "afterOne": false,
+    "afterTwo": true,
+    "afterExpiry": false
+  }
+}

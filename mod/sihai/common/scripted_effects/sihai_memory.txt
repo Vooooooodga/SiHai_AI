@@ -83,7 +83,6 @@ sh_introduce = {
                             has_country_flag = sh_decline@prev
                             has_country_flag = sh_late_peer@prev
                             has_country_flag = sh_missed@prev
-                            has_country_flag = sh_unmet@prev
                             sh_sensitive_link = { PEER = prev }
                             sh_disputed = { PEER = prev }
                             has_intel = { who = prev intel = resource_production }
