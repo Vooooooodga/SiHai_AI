@@ -12,7 +12,25 @@ sh_sol_record = {
         remove_country_flag = sh_sol_history@$ALLY$
         set_timed_country_flag = { flag = sh_sol_history@$ALLY$ days = 1440 }
     }
+    set_timed_country_flag = { flag = sh_sol_partner@$ALLY$ days = 45 }
     set_timed_country_flag = { flag = sh_sol_pending days = 45 }
     country_event = { id = sihaiwater.218 days = 30 scopes = { from = $ALLY$ fromfrom = fromfrom.solar_system } }
     log = "SIHAI SOLIDARITY observed local engagement"
+}
+
+# Recontact cannot revive a pending observation or a past contribution.
+# Leave the case lock in place and do not touch other allies' histories.
+sh_sol_clear_peer = {
+    if = {
+        limit = { OR = { has_country_flag = sh_sol_partner@$PEER$ has_country_flag = sh_sol_attacker@$PEER$ } }
+        remove_country_flag = sh_sol_open
+        remove_country_flag = sh_sol_pending
+        remove_country_flag = sh_sol_window
+    }
+    remove_country_flag = sh_sol_attacker@$PEER$
+    remove_country_flag = sh_sol_partner@$PEER$
+    remove_country_flag = sh_sol_paid@$PEER$
+    remove_country_flag = sh_sol_repeat@$PEER$
+    remove_country_flag = sh_sol_cost@$PEER$
+    remove_country_flag = sh_sol_history@$PEER$
 }

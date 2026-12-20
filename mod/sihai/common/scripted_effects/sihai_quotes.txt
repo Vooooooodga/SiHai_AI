@@ -57,7 +57,6 @@ sh_store_question = {
         set_timed_country_flag = { flag = sh_offer_goods days = 115 }
     }
     set_timed_country_flag = { flag = sh_vendor_follow@from days = 115 }
-    country_event = { id = sihaiwater.195 days = 96 scopes = { from = from } }
 }
 sh_send_quote_update = {
     set_timed_country_flag = { flag = sh_pace days = 90 }

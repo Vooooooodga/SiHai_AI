@@ -14,6 +14,11 @@ country_event = {
         }
         sh_campaign_battle = yes
         OR = { NOT = { has_country_flag = sh_cp_first } has_country_flag = sh_cp_enemy@from }
+        OR = {
+            sh_028_active = no
+            NOT = { has_country_flag = sh_cp_first }
+            any_war = { has_war_flag = sh_cp_first_war@root sh_campaign_opposed = yes }
+        }
     }
     immediate = {
         set_timed_country_flag = { flag = sh_cp_gap days = 60 }
@@ -31,6 +36,13 @@ country_event = {
             remove_country_flag = sh_cp_first
             remove_country_flag = sh_cp_enemy@from
             remove_country_flag = sh_cp_previous_home
+            if = {
+                limit = { sh_028_active = yes }
+                random_war = {
+                    limit = { has_war_flag = sh_cp_first_war@root sh_campaign_opposed = yes }
+                    set_timed_war_flag = { flag = sh_cp_review_war@root days = 120 }
+                }
+            }
             set_timed_country_flag = { flag = sh_cp_pair@from days = 120 }
             set_timed_country_flag = { flag = sh_cp_review days = 120 }
             set_timed_country_flag = { flag = sh_cp_rest days = 450 }
@@ -38,6 +50,13 @@ country_event = {
             log = "SIHAI CAMPAIGN two spaced losses"
         }
         else = {
+            if = {
+                limit = { sh_028_active = yes }
+                random_war = {
+                    limit = { sh_campaign_opposed = yes }
+                    set_timed_war_flag = { flag = sh_cp_first_war@root days = 420 }
+                }
+            }
             set_timed_country_flag = { flag = sh_cp_first days = 420 }
             set_timed_country_flag = { flag = sh_cp_enemy@from days = 420 }
             if = {

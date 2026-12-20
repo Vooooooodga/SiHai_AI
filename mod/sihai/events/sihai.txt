@@ -12,7 +12,7 @@ country_event = {
         if = {
             limit = { NOT = { has_global_flag = sh_boot_registered } }
             set_timed_global_flag = { flag = sh_boot_registered days = 3 }
-            log = "SIHAI REGISTER 0.28.2 first eligible AI"
+            log = "SIHAI REGISTER 0.28.3 first eligible AI"
         }
     }
 }
@@ -150,7 +150,7 @@ country_event = {
     }
     immediate = {
         if = {
-            limit = { sh_wait_possible = yes from = { has_source_for_sihai = yes } }
+            limit = { sh_wait_possible = yes NOT = { has_country_flag = sh_decline@from } from = { has_source_for_sihai = yes } }
             if = {
                 # Only the unobserved update is peer-specific. A surplus report
                 # contains no promise to deliver. Keep the local retry independent.

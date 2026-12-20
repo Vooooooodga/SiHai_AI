@@ -1,0 +1,88 @@
+# Estimate eligibility at the day-65 review. No flag is cleared early.
+# E.g. a day-65 order's 320-day rest still has 25 days left next January.
+sh_focus28_opens = {
+    OR = {
+        NOT = { has_country_flag = $LOCK$ }
+        AND = {
+            has_country_flag = $LOCK$
+            timed_flag_days_left = { flag = $LOCK$ value < 65 }
+        }
+    }
+}
+# Called only from the existing discretionary frontier selection.
+# The actual decision still requires a fresh domestic window on day 65.
+sh_focus28_competes = {
+    sh_028_active = yes
+    is_difficulty > 1
+    is_nomadic = no
+    sh_urgent_front = no
+    NOR = {
+        has_country_flag = sh_after_war
+        has_country_flag = sh_retry_local
+        has_country_flag = sh_hazard
+        has_country_flag = sh_caution
+        has_country_flag = sh_hold
+        has_country_flag = sh_field
+        has_country_flag = sh_ward_pending
+        has_country_flag = sh_joint_reserve
+    }
+    sh_focus28_opens = { LOCK = sh_strategy_rest }
+    OR = {
+        AND = {
+            is_gestalt = no
+            is_wilderness_empire = no
+            sh_rationing = yes
+            OR = {
+                sh_focus28_opens = { LOCK = sh_local_lock }
+                AND = {
+                    sh_focus28_opens = { LOCK = sh_supplier_rest }
+                    has_resource = { type = trade amount > 350 }
+                    OR = {
+                        AND = { sh_tight_energy = yes sh_public_price = { GOOD = energy CEILING = 165 } }
+                        AND = { sh_tight_food = yes sh_public_price = { GOOD = food CEILING = 165 } }
+                        AND = { sh_tight_consumer_goods = yes sh_public_price = { GOOD = consumer_goods CEILING = 285 } }
+                        AND = { is_difficulty > 2 sh_diplomatic_capacity = yes any_relation = { sh_vendor = yes } }
+                    }
+                }
+            }
+        }
+        AND = { sh_collective_need = yes sh_focus28_opens = { LOCK = sh_local_lock } }
+    }
+}
+sh_focus28_crucial = {
+    OR = {
+        AND = { sh_tight_energy = yes has_resource = { type = energy amount < 150 } }
+        AND = { sh_tight_food = yes has_resource = { type = food amount < 75 } }
+        AND = { sh_tight_consumer_goods = yes has_resource = { type = consumer_goods amount < 75 } }
+    }
+}
+sh_focus28_unfinished = {
+    OR = {
+        AND = { sh_tight_energy = yes has_country_flag = sh_focus28_power }
+        AND = { sh_tight_food = yes has_country_flag = sh_focus28_food }
+        AND = { sh_tight_consumer_goods = yes has_country_flag = sh_focus28_goods }
+    }
+}
+# Compare delivery delays with available reserves. At the highest levels
+# avoid spending the sole enquiry on a reply that cannot arrive in time.
+sh_focus28_can_wait = {
+    OR = {
+        is_difficulty < 5
+        sh_can_wait_for_supply = yes
+        AND = {
+            has_country_flag = sh_seek_power
+            has_resource = { type = energy amount > 100 }
+            has_monthly_income = { resource = energy value > -25 }
+        }
+        AND = {
+            has_country_flag = sh_seek_food
+            has_resource = { type = food amount > 50 }
+            has_monthly_income = { resource = food value > -15 }
+        }
+        AND = {
+            has_country_flag = sh_seek_goods
+            has_resource = { type = consumer_goods amount > 50 }
+            has_monthly_income = { resource = consumer_goods value > -15 }
+        }
+    }
+}

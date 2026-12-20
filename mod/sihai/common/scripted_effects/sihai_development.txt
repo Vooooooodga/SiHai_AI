@@ -183,6 +183,10 @@ sh_dev_clear_site = {
     if = { limit = { is_variable_set = sh_dev_districts } clear_variable = sh_dev_districts }
     remove_carrier_flag = sh_dev_site@$WHO$
     remove_carrier_flag = sh_dev_mid@$WHO$
+    if = { limit = { is_variable_set = sh_ore28_miners } clear_variable = sh_ore28_miners }
+    remove_carrier_flag = sh_ore28_switched@$WHO$
+    remove_carrier_flag = sh_ore28_review@$WHO$
+    remove_carrier_flag = sh_eval_col_capital
     remove_carrier_flag = sh_eval_col_generator
     remove_carrier_flag = sh_eval_col_mining
     remove_carrier_flag = sh_eval_col_farming

@@ -27,6 +27,13 @@ planet_event = {
                 limit = { has_carrier_flag = sh_eval_col_mining has_designation = col_mining from = { has_country_flag = sh_dev_minerals } }
                 sh_dev_area = { DISTRICT = district_mining }
                 sh_dev_compare = { PRODUCT = minerals ACCOUNT = minerals }
+                if = { limit = { has_carrier_flag = sh_ore28_review@from } sh_ore28_result = yes }
+            }
+            else_if = {
+                limit = { has_carrier_flag = sh_eval_col_capital has_designation = col_capital has_carrier_flag = sh_ore28_review@from }
+                sh_dev_area = { DISTRICT = district_mining }
+                sh_dev_compare = { PRODUCT = minerals ACCOUNT = minerals }
+                sh_ore28_result = yes
             }
             else_if = {
                 limit = { has_carrier_flag = sh_eval_col_farming has_designation = col_farming from = { has_country_flag = sh_dev_food } }

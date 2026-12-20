@@ -49,6 +49,11 @@ sh_watch_shortfall = {
     if = {
         limit = { sh_tight_minerals = yes }
         set_timed_country_flag = { flag = sh_watch_ore days = 85 }
+        if = {
+            limit = { sh_028_active = yes is_difficulty > 2 is_gestalt = no }
+            set_timed_country_flag = { flag = sh_ore28_watch days = 170 }
+            country_event = { id = sihaiwater.330 days = 64 }
+        }
     }
     if = {
         limit = { sh_tight_consumer_goods = yes }
@@ -227,23 +232,21 @@ sh_supplier_choice = {
             sh_deficit = no
         }
         if = {
-            limit = { has_country_flag = sh_watch_power sh_tight_energy = yes }
-            set_timed_country_flag = { flag = sh_seek_power days = 185 }
-        }
-        else_if = {
-            limit = { has_country_flag = sh_watch_food sh_tight_food = yes }
-            set_timed_country_flag = { flag = sh_seek_food days = 185 }
-        }
-        else_if = {
-            limit = { has_country_flag = sh_watch_goods sh_tight_consumer_goods = yes }
-            set_timed_country_flag = { flag = sh_seek_goods days = 185 }
+            limit = {
+                OR = {
+                    AND = { has_country_flag = sh_watch_power sh_tight_energy = yes }
+                    AND = { has_country_flag = sh_watch_food sh_tight_food = yes }
+                    AND = { has_country_flag = sh_watch_goods sh_tight_consumer_goods = yes }
+                }
+            }
+            sh_focus28_topic = yes
         }
         if = {
             limit = { sh_supplier_ready = yes }
-            set_timed_country_flag = { flag = sh_supplier_rest days = 365 }
             if = {
                 limit = { sh_supplier_quote = yes }
                 sh_strategy_spend = yes
+                set_timed_country_flag = { flag = sh_supplier_rest days = 330 }
                 set_timed_country_flag = { flag = sh_supplier_spot days = 75 }
                 log = "SIHAI SUPPLY domestic quote feasible"
             }
@@ -252,6 +255,7 @@ sh_supplier_choice = {
                     is_difficulty > 2
                     sh_speaker = yes
                     sh_diplomatic_capacity = yes
+                    sh_focus28_can_wait = yes
                     any_relation = { sh_vendor = yes }
                 }
                 random_relation = {
@@ -269,6 +273,7 @@ sh_supplier_choice = {
                     }
                     root = {
                         sh_strategy_spend = yes
+                        set_timed_country_flag = { flag = sh_supplier_rest days = 330 }
                         # The sender's role cannot change between dispatch and review.
                         if = {
                             limit = { prev = { sh_player28 = yes } }
@@ -286,6 +291,12 @@ sh_supplier_choice = {
                 }
             }
         }
+        if = {
+            limit = { NOT = { has_country_flag = sh_supplier_rest } }
+            remove_country_flag = sh_seek_power
+            remove_country_flag = sh_seek_food
+            remove_country_flag = sh_seek_goods
+        }
     }
 }
 sh_vendor_reply = {
@@ -294,6 +305,7 @@ sh_vendor_reply = {
     from = { country_event = { id = $REPLY$ days = 12 scopes = { from = root } } }
 }
 sh_break_contact = {
+    remove_country_flag = sh_focus28_later@$PEER$
     if = {
         limit = { sh_028_active = yes }
         sh_rep28_clear_credit = { PEER = $PEER$ }
@@ -340,7 +352,6 @@ sh_quote28_cancel = {
     }
 }
 sh_clear_supply_review = {
-    remove_country_flag = sh_watch_goods
     remove_country_flag = sh_seek_power
     remove_country_flag = sh_seek_food
     remove_country_flag = sh_seek_goods

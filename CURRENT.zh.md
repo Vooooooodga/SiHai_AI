@@ -1,10 +1,19 @@
 # 四海 AI · main 单机开发包
 
-面向《群星》4.6.2。**当前源码为 0.28.2 修订候选，仅完成静态复核。** [0.28.0 的 Steam 实测](research/STEAM-028.zh.md)确认本机能从启动器进入主菜单并正常退出，但有脚本报错。请暂停旧局升级，继续使用原播放集和原存档。请勿用于联机、铁人或唯一的长期战役。
+面向《群星》4.6.2。**当前源码为 0.28.3 修订候选，仅完成静态复核。** [0.28.0 的 Steam 实测](research/STEAM-028.zh.md)确认本机能从启动器进入主菜单并正常退出，但有脚本报错。请暂停旧局升级，继续使用原播放集和原存档。请勿用于联机、铁人或唯一的长期战役。
 
-[65 项需求与 196 份 TXT 对照](https://github.com/Vooooooodga/SiHai_AI/blob/main/research/IMPLEMENTATION.zh.md) · [Windows 模组库排查](https://github.com/Vooooooodga/SiHai_AI/blob/main/playtest/WINDOWS.zh.md)
+[65 项需求与 201 份 TXT 对照](https://github.com/Vooooooodga/SiHai_AI/blob/main/research/IMPLEMENTATION.zh.md) · [Windows 模组库排查](https://github.com/Vooooooodga/SiHai_AI/blob/main/playtest/WINDOWS.zh.md)
 
 0.26.0 朋友包仍保留在 `b0fe3b6` 的 123 个游戏文件。[600 星测试](research/LIVE-M4.zh.md)使用修订前的 f40001b。0.26.0 修正过清理旧情报的调用，改后未复测。Windows 用户曾反馈 0.25.0 在模组库未显示，仍待独立复核。
+
+## 0.28.3 新增内容　[仅静态检查]
+
+[玩家说明](CHANGES_FOR_PLAYERS.md) · [技术说明、难度范围及核对记录](research/INTEGRATION-0283.zh.md)
+
+- 边境观察与物资复查发生冲突时，AI 会比较威胁、库存和上年推迟的任务。多种物资同时紧缺时只选一项询问。拒绝披露矿物余量不会单独阻止其他物资或通行权往来。
+- 持续缺矿时，AI 会考虑当地矿工、人口和扩建条件，随后复核岗位、区划及净收入。首都只影响本国行星预算，保留首都定位。
+- 联邦盟友在本土同一防御战中的可见舰队损失会影响联合备战和后续提案。战争学说复议会排除其他战争的战报。
+- 保留 0.26.0 至今的两份难度文件。13 项原版非空修正有对应空定义。局势进度、失落帝国初始舰队等仍有原版难度差异。最终数值、施工结果和存档接续尚待实测。
 
 ## 0.28.2 新增内容　[仅静态检查]
 

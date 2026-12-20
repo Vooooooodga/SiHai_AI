@@ -42,11 +42,7 @@ country_event = {
                 }
                 modifier = { factor = 2 root = { sh_attribution = { PEER = prev } } }
             }
-            root = {
-                set_timed_country_flag = { flag = sh_observing days = 80 }
-                set_timed_country_flag = { flag = sh_observe@prev days = 80 }
-                country_event = { id = sihaiwater.11 days = 60 scopes = { from = prev } }
-            }
+            root = { sh_focus28_select = yes }
         }
     }
 }
@@ -109,7 +105,7 @@ country_event = {
                     modifier = { factor = 1.4 sh_check_instead = yes }
                     modifier = { factor = 1.35 has_country_flag = sh_verify_position@from }
                     modifier = { factor = 0.55 is_difficulty > 4 has_country_flag = sh_production_review has_resource = { type = energy amount < 1200 } }
-                    modifier = { factor = 0.45 has_country_flag = sh_market_review }
+                    modifier = { factor = 0.45 sh_focus28_unfinished = yes }
                     modifier = { factor = 0.55 sh_use_fleet_prior = yes has_country_flag = sh_parity@from has_country_flag = sh_read_short@from }
                     modifier = { factor = 0.8 sh_use_fleet_prior = yes has_country_flag = sh_parity@from NOT = { has_country_flag = sh_read_short@from } }
                     modifier = { factor = 1.55 sh_use_fleet_prior = yes has_country_flag = sh_outmatched@from has_country_flag = sh_read_short@from }

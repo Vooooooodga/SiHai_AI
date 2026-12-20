@@ -1,0 +1,59 @@
+namespace = sihaiwater
+
+# Day 64. Day 65's ordinary decision still handles competing shortages.
+country_event = {
+    id = sihaiwater.330
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_ore28_case = yes }
+    immediate = {
+        if = { limit = { sh_ore28_room = yes } sh_ore28_choose = yes }
+        else = { country_event = { id = sihaiwater.331 days = 96 } }
+    }
+}
+# Only one retry, inside the original observation. No new spending while busy.
+country_event = {
+    id = sihaiwater.331
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_ore28_case = yes sh_ore28_room = yes }
+    immediate = { sh_ore28_choose = yes }
+}
+
+# Renew only while the same site could take another district. Occupied
+# miner jobs and a live income reading are distinct from a completed order.
+planet_event = {
+    id = sihaiwater.332
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        exists = from
+        from = { sh_028_active = yes has_country_flag = sh_dev_minerals }
+        sh_dev_same = yes
+        has_carrier_flag = sh_ore28_review@from
+        OR = {
+            AND = { has_carrier_flag = sh_eval_col_capital has_designation = col_capital }
+            AND = { has_carrier_flag = sh_eval_col_mining has_designation = col_mining }
+        }
+    }
+    immediate = {
+        set_timed_carrier_flag = { flag = sh_dev_mid@from days = 380 }
+        if = {
+            limit = {
+                from = { sh_ore28_funds = yes }
+                has_current_purge = no
+                planet_devastation < 10
+                num_assigned_jobs = { job = miner value > 0 }
+                has_building_construction = no
+                NOR = {
+                    has_forbidden_jobs = miner
+                    has_carrier_flag = sh_site_busy
+                    has_carrier_flag = sh_site_unclear
+                    has_carrier_flag = sh_booking@from
+                }
+                sh_ore28_expand = yes
+            }
+            from = { set_timed_country_flag = { flag = sh_dev_grant days = 150 } }
+        }
+    }
+}

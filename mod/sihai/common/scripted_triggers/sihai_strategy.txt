@@ -338,9 +338,10 @@ sh_supplier_ready = {
 }
 sh_vendor = {
     has_communications = root
-    OR = { sh_contact = yes sh_player28_supplier = yes }
+    OR = { sh_link = yes sh_player28_supplier = yes }
     has_commercial_pact = root
     root = {
+        NOT = { has_intel = { who = prev intel = resource_production } }
         has_commercial_pact = prev
         NOT = { has_country_flag = sh_vendor_rest@prev }
         NOT = { sh_disputed = { PEER = prev } }

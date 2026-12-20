@@ -9,6 +9,10 @@ country_event = {
     immediate = {
         set_timed_country_flag = { flag = sh_sol_lock days = 540 }
         set_timed_country_flag = { flag = sh_sol_open days = 120 }
+        if = {
+            limit = { sh_028_active = yes }
+            set_timed_country_flag = { flag = sh_sol_window days = 120 }
+        }
         set_timed_country_flag = { flag = sh_sol_attacker@from days = 160 }
         fromfrom.solar_system = { set_timed_star_flag = { flag = sh_sol_site@root days = 160 } }
         random_war = {
@@ -26,28 +30,8 @@ country_event = {
     hide_window = yes
     trigger = {
         exists = fromfrom.solar_system.owner
-        fromfrom.solar_system.owner = {
-            has_country_flag = sh_sol_open
-            sh_speaker = yes
-            has_federation = yes
-            is_in_sensor_range = fromfrom.solar_system
-        }
-        fromfrom.solar_system = { has_star_flag = sh_sol_site@owner }
-        exists = from
-        exists = fromfromfrom.solar_system
-        fromfrom = {
-            is_in_sensor_range_of_country = fromfrom.solar_system.owner
-            is_cloaked = no
-            is_ship_class = shipclass_military
-            is_owned_by = root
-        }
-        fromfromfrom = {
-            is_in_sensor_range_of_country = fromfrom.solar_system.owner
-            is_cloaked = no
-            is_ship_class = shipclass_military
-            is_owned_by = from
-            solar_system = { is_same_value = fromfrom.solar_system }
-        }
+        fromfrom.solar_system.owner = { has_country_flag = sh_sol_open }
+        sh_sol_visible_pair = yes
     }
     immediate = {
         fromfrom.solar_system.owner = {
@@ -80,6 +64,7 @@ country_event = {
                     modifier = { factor = 0.65 has_country_flag = sh_sol_unconfirmed }
                     modifier = { factor = 1.3 has_country_flag = sh_warned@from }
                     modifier = { factor = 1.2 has_country_flag = sh_sol_repeat@from }
+                    modifier = { factor = 1.45 has_country_flag = sh_sol_paid@from }
                     sh_strategy_spend = yes
                     set_timed_country_flag = { flag = sh_joint_reserve days = 150 }
                     set_timed_country_flag = { flag = sh_sol_watch days = 150 }
@@ -138,6 +123,40 @@ country_event = {
             }
             set_timed_country_flag = { flag = sh_sol_unconfirmed days = 1080 }
             log = "SIHAI SOLIDARITY local output unconfirmed [Root.GetName]"
+        }
+    }
+}
+
+# ROOT lost a fleet to FROM. Only their visible engagement at the original
+# home site counts. The ally could already have been fighting at case opening.
+country_event = {
+    id = sihaiwater.340
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = {
+        exists = fromfrom.solar_system.owner
+        fromfrom.solar_system.owner = {
+            has_country_flag = sh_sol_window
+            sh_028_active = yes
+            OR = {
+                has_country_flag = sh_sol_open
+                AND = { has_country_flag = sh_sol_pending has_country_flag = sh_sol_partner@root }
+            }
+        }
+        sh_sol_visible_pair = yes
+        fromfrom.solar_system.owner = { sh_sol_engagement = { ALLY = root ENEMY = from } }
+    }
+    immediate = {
+        fromfrom.solar_system.owner = {
+            if = {
+                limit = { has_country_flag = sh_sol_open }
+                sh_sol_record = { ALLY = root }
+            }
+            remove_country_flag = sh_sol_window
+            set_timed_country_flag = { flag = sh_sol_paid@root days = 45 }
+            remove_country_flag = sh_sol_cost@root
+            set_timed_country_flag = { flag = sh_sol_cost@root days = 1080 }
+            log = "SIHAI SOLIDARITY allied fleet lost at defended site"
         }
     }
 }

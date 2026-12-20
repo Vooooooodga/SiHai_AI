@@ -72,14 +72,15 @@ sh_link = {
             is_hostile = prev
             has_rival = prev
             has_country_flag = sh_former@prev
-            has_country_flag = sh_decline@prev
             sh_sensitive_link = { PEER = prev }
         }
     }
 }
 sh_contact = {
     sh_link = yes
-    root = { NOT = { has_intel = { who = prev intel = resource_production } } }
+    root = {
+        NOR = { has_country_flag = sh_decline@prev has_intel = { who = prev intel = resource_production } }
+    }
 }
 sh_can_ask = {
     sh_wait_possible = yes

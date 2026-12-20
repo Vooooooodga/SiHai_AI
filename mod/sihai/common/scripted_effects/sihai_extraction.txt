@@ -1,0 +1,154 @@
+# PLANET, ROOT AI. Reuse one national account and its normal transfer hooks.
+sh_ore28_start = {
+    sh_dev_baseline = { PRODUCT = minerals ACCOUNT = minerals }
+    export_trigger_value_to_variable = {
+        trigger = num_assigned_jobs
+        parameters = { job = miner }
+        variable = sh_ore28_miners
+    }
+    export_trigger_value_to_variable = {
+        trigger = num_districts
+        parameters = { type = district_mining }
+        variable = sh_dev_districts
+    }
+    if = {
+        limit = { has_designation = col_city is_capital = no }
+        set_colony_type = col_mining
+        if = {
+            limit = { has_designation = col_mining }
+            set_timed_carrier_flag = { flag = sh_ore28_switched@root days = 570 }
+            set_timed_planet_flag = { flag = sh_local_rest@root days = 3600 }
+        }
+    }
+    if = {
+        limit = {
+            OR = {
+                AND = { has_designation = col_mining is_capital = no }
+                AND = { has_designation = col_capital is_capital = yes }
+            }
+        }
+        root = {
+            sh_strategy_spend = yes
+            set_timed_country_flag = { flag = sh_local_lock days = 730 }
+        }
+        if = {
+            limit = { is_capital = yes }
+            sh_dev_begin = { TYPE = col_capital PRODUCT = minerals }
+        }
+        else = { sh_dev_begin = { TYPE = col_mining PRODUCT = minerals } }
+        set_timed_carrier_flag = { flag = sh_ore28_review@root days = 570 }
+        if = {
+            limit = { sh_ore28_expand = yes root = { sh_ore28_funds = yes } }
+            root = { set_timed_country_flag = { flag = sh_dev_grant days = 150 } }
+        }
+        planet_event = { id = sihaiwater.332 days = 180 scopes = { from = root } }
+    }
+    else = {
+        sh_dev_clear_site = { WHO = root }
+        owner = { sh_dev_stop = yes }
+    }
+}
+sh_ore28_choose = {
+    remove_country_flag = sh_ore28_watch
+    random_owned_colony = {
+        limit = { exists = planet planet = { sh_ore28_urban = yes } }
+        weights = {
+            base = 1
+            modifier = { factor = 2 planet = { num_assigned_jobs = { job = miner value >= 300 } } }
+            modifier = { factor = 1.4 planet = { sh_ore28_fit = yes } }
+            modifier = { factor = 1.5 planet = { sh_ore28_expand = yes } }
+        }
+        planet = { sh_ore28_start = yes }
+    }
+    if = {
+        limit = { NOT = { has_country_flag = sh_dev_live } sh_ore28_funds = yes }
+        random_owned_colony = {
+            limit = { exists = planet planet = { is_capital = no sh_ore28_existing = yes } }
+            weights = {
+                base = 1
+                modifier = { factor = 1.4 planet = { sh_ore28_fit = yes } }
+            }
+            planet = { sh_ore28_start = yes }
+        }
+        if = {
+            limit = { NOT = { has_country_flag = sh_dev_live } }
+            random_owned_colony = {
+                limit = { exists = planet planet = { is_capital = yes sh_ore28_existing = yes } }
+                planet = { sh_ore28_start = yes }
+            }
+        }
+    }
+}
+
+# ROOT planet, FROM original owner. Workforce can increase from the
+# designation alone. Compare actual employment separately before adapting.
+sh_ore28_result = {
+    if = {
+        limit = {
+            from = { sh_028_active = yes is_difficulty > 2 }
+            is_variable_set = sh_ore28_miners
+            is_variable_set = sh_dev_districts
+        }
+        if = {
+            limit = { num_assigned_jobs = { job = miner value > sh_ore28_miners } }
+            log = "SIHAI EXTRACTION more employed miners"
+        }
+        else_if = {
+            limit = {
+                num_districts = { type = district_mining value <= sh_dev_districts }
+                has_building_construction = no
+                NOR = {
+                    has_carrier_flag = sh_site_busy
+                    has_carrier_flag = sh_site_unclear
+                    has_carrier_flag = sh_booking@from
+                }
+                from = {
+                    sh_deficit = yes
+                    is_variable_set = sh_dev_net_before
+                    is_variable_set = sh_dev_net_after
+                    check_variable = { which = sh_dev_net_after value <= sh_dev_net_before }
+                    check_variable = { which = sh_dev_net_after value < 0 }
+                }
+            }
+            # No evidence of more miners, districts or net income. Try a
+            # different site next time; never undo a prior capital choice.
+            set_timed_carrier_flag = { flag = sh_ore28_stalled@from days = 1440 }
+            if = {
+                limit = {
+                    has_carrier_flag = sh_ore28_switched@from
+                    has_designation = col_mining
+                    is_capital = no
+                    is_special_colony_type = no
+                    is_under_colonization = no
+                    has_current_purge = no
+                    has_planetary_ascension_tier < 1
+                    planet_devastation < 10
+                    num_assigned_jobs = { job = miner value < 1 }
+                    total_workforce_with_job_tag = { tags = { minerals } value < 1 }
+                    total_workforce_with_job_tag = { tags = { trade } value >= 100 }
+                    NOR = {
+                        uses_district_set = city_world
+                        uses_district_set = ring_world
+                        uses_district_set = habitat
+                        uses_district_set = cosmogenesis_world
+                        is_planet_class = pc_nanotech
+                    }
+                    from = {
+                        is_regular_empire = yes
+                        is_gestalt = no
+                        is_wilderness_empire = no
+                        sh_ore28_room = yes
+                        sh_project_safe = yes
+                        sh_urgent_front = no
+                    }
+                }
+                set_colony_type = col_city
+                if = {
+                    limit = { has_designation = col_city }
+                    from = { sh_strategy_spend = yes }
+                    log = "SIHAI EXTRACTION empty mines, urban designation restored"
+                }
+            }
+        }
+    }
+}

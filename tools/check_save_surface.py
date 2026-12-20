@@ -177,7 +177,8 @@ def check(require_upgrade=False, candidate=None):
                            ('0.26.0 friends', prior_package('SihaiAI-playtest.zip', PREFIX)),
                            ('0.27.2 main', old),
                            ('0.28.0 preview', prior_package('SihaiAI-0.28.0-preview.zip', None)),
-                           ('0.28.1 candidate', baseline('7888e96'))]:
+                           ('0.28.1 candidate', baseline('7888e96')),
+                           ('0.28.2 candidate', baseline('781cb28'))]:
         past, names, markers, legacy_reads, values, args, queued = index(scripts)
         changed = {k: (past[k], events.get(k)) for k in sorted(past) if events.get(k) != past[k]}
         print(label, len(past), 'event IDs, missing or changed event types', changed,
@@ -208,7 +209,7 @@ def check(require_upgrade=False, candidate=None):
             print('  defeat memory now uses explicit FROM from .175')
         if label.startswith('0.28'):
             require(queued <= pending and args <= bindings, label + ' lost delay or argument')
-            if label.startswith('0.28.1'):
+            if label.startswith(('0.28.1','0.28.2')):
                 require(legacy_reads <= reads, label + ' lost flag use')
         require(names <= defs and markers-flags <= retired and values <= variables,
                 label + ' unexpected symbol loss')

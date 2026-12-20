@@ -1,3 +1,3 @@
-on_fleet_destroyed_victim = { events = { sihaiwater.216 } }
+on_fleet_destroyed_victim = { events = { sihaiwater.216 sihaiwater.340 } }
 on_entering_battle = { events = { sihaiwater.217 } }
 on_ship_built = { events = { sihaiwater.219 } }

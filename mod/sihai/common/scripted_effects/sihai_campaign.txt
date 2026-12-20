@@ -14,6 +14,7 @@ sh_cancel_campaign = {
     remove_country_flag = sh_cp_follow
 }
 sh_campaign_clear_peer = {
+    sh_sol_clear_peer = { PEER = $PEER$ }
     if = {
         limit = {
             OR = {
@@ -45,6 +46,13 @@ sh_campaign_attempt = {
         set_timed_country_flag = { flag = sh_cp_rest days = 1080 }
         set_timed_country_flag = { flag = sh_cp_request days = 2 }
         set_timed_country_flag = { flag = sh_cp_gap days = 90 }
+        if = {
+            limit = { sh_028_active = yes }
+            random_war = {
+                limit = { has_war_flag = sh_cp_review_war@root sh_campaign_opposed = yes }
+                set_timed_war_flag = { flag = sh_cp_follow_war@root days = 720 }
+            }
+        }
         set_timed_country_flag = { flag = sh_cp_test@from days = 720 }
         set_timed_country_flag = { flag = sh_cp_pick_$NAME$ days = 720 }
         set_policy = { policy = war_doctrine option = $OPTION$ cooldown = yes }

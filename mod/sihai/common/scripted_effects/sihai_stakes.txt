@@ -47,6 +47,7 @@ sh_weigh_stakes = {
                 modifier = { factor = 2 root = { has_country_flag = sh_incoming_claim@prev } }
                 modifier = { factor = 1.45 root = { has_country_flag = sh_uncertain_access@prev } }
                 modifier = { factor = 1.35 root = { has_country_flag = sh_helped@prev } }
+                modifier = { factor = 1.3 root = { sh_sol_reliable = { ALLY = prev } } }
                 modifier = { factor = 1.5 root = { has_country_flag = sh_ally_fighting is_in_federation_with = prev } }
             }
             root = {
@@ -87,7 +88,7 @@ sh_weigh_stakes = {
                     limit = {
                         is_difficulty > 3
                         OR = { has_defensive_pact = prev is_in_federation_with = prev }
-                        OR = { has_country_flag = sh_ally_fighting has_country_flag = sh_warned@prev has_country_flag = sh_recent_defeat }
+                        OR = { has_country_flag = sh_ally_fighting has_country_flag = sh_warned@prev has_country_flag = sh_recent_defeat sh_sol_reliable = { ALLY = prev } }
                     }
                     set_timed_country_flag = { flag = sh_commons days = 2 }
                 }

@@ -67,7 +67,6 @@ sh_access_candidate = {
             sh_disputed = { PEER = prev }
             has_country_flag = sh_suspension@prev
             has_country_flag = sh_former@prev
-            has_country_flag = sh_decline@prev
             has_country_flag = sh_access_backoff@prev
             has_country_flag = sh_recent_gate@prev
             has_country_flag = sh_access_one@prev
@@ -118,7 +117,6 @@ sh_access_live = {
     opinion = { who = from value >= 0 }
     NOR = {
         has_country_flag = sh_suspension@from
-        has_country_flag = sh_decline@from
         has_country_flag = sh_access_one@from
         sh_unsafe_opening = { PEER = from }
         has_country_flag = sh_recent_gate@from
@@ -196,7 +194,6 @@ sh_open_science_peer = {
             sh_disputed = { PEER = prev }
             has_country_flag = sh_suspension@prev
             has_country_flag = sh_former@prev
-            has_country_flag = sh_decline@prev
             has_country_flag = sh_access_one@prev
             sh_unsafe_opening = { PEER = prev }
             has_country_flag = sh_recent_gate@prev

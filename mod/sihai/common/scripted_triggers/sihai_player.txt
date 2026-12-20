@@ -54,7 +54,6 @@ sh_player28_invite = {
         has_country_flag = sh_plan_live
         has_country_flag = sh_recent_gate@from
         has_country_flag = sh_former@from
-        has_country_flag = sh_decline@from
         sh_unsafe_opening = { PEER = from }
         is_harming_relations_with = from
         is_in_federation_with = from
@@ -110,7 +109,6 @@ sh_player28_supplier = {
             is_hostile = prev
             has_rival = prev
             has_country_flag = sh_former@prev
-            has_country_flag = sh_decline@prev
             sh_sensitive_link = { PEER = prev }
             sh_disputed = { PEER = prev }
             sh_kin28_severe = { PEER = prev }

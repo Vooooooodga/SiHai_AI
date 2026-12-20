@@ -1,0 +1,81 @@
+# ROOT owns both potential decisions. PREV is a single known pressure neighbour.
+# No second selection and no access to their ships, intentions or resources.
+sh_focus28_border = {
+    set_timed_country_flag = { flag = sh_observing days = 80 }
+    set_timed_country_flag = { flag = sh_observe@prev days = 80 }
+    remove_country_flag = sh_focus28_later@prev
+    country_event = { id = sihaiwater.11 days = 60 scopes = { from = prev } }
+}
+sh_focus28_select = {
+    if = {
+        limit = { sh_focus28_competes = yes }
+        random_list = {
+            45 = {
+                modifier = { factor = 0 sh_focus28_crucial = yes NOT = { has_country_flag = sh_edge_gap } }
+                modifier = { factor = 1.6 has_country_flag = sh_repeated_claim@prev }
+                modifier = { factor = 1.4 has_country_flag = sh_lost_to@prev }
+                modifier = { factor = 1.3 is_militarist = yes }
+                modifier = { factor = 1.25 has_country_flag = sh_outlook_risk }
+                modifier = { factor = 1.5 is_difficulty > 2 has_country_flag = sh_focus28_later@prev }
+                modifier = {
+                    factor = 0.55
+                    is_difficulty > 3
+                    has_country_flag = sh_read_short@prev
+                    has_country_flag = sh_parity@prev
+                    NOT = { has_country_flag = sh_incoming_claim@prev }
+                }
+                if = { limit = { sh_tight_energy = yes } remove_country_flag = sh_focus28_power set_timed_country_flag = { flag = sh_focus28_power days = 470 } }
+                if = { limit = { sh_tight_food = yes } remove_country_flag = sh_focus28_food set_timed_country_flag = { flag = sh_focus28_food days = 470 } }
+                if = { limit = { sh_tight_consumer_goods = yes } remove_country_flag = sh_focus28_goods set_timed_country_flag = { flag = sh_focus28_goods days = 470 } }
+                log = "SIHAI ATTENTION frontier before supply"
+                sh_focus28_border = yes
+            }
+            55 = {
+                modifier = { factor = 1.3 is_pacifist = yes }
+                modifier = { factor = 1.25 is_megacorp = yes }
+                modifier = { factor = 1.75 is_difficulty > 2 sh_focus28_unfinished = yes }
+                modifier = { factor = 1.45 has_country_flag = sh_previous_shortfall }
+                modifier = { factor = 0.5 has_country_flag = sh_edge_gap }
+                modifier = { factor = 1.3 is_difficulty > 3 sh_committed_build = yes }
+                remove_country_flag = sh_focus28_later@prev
+                set_timed_country_flag = { flag = sh_focus28_later@prev days = 420 }
+                # Reserve no extra action. The regular .166 must still requalify.
+                log = "SIHAI ATTENTION protect supply review"
+            }
+        }
+    }
+    else = { sh_focus28_border = yes }
+}
+
+# A single topic survives. Only recurring shortages qualify. The annual
+# domestic plan, current runway, market access and the empire's own past
+# experience compete instead of a fixed energy > food > goods order.
+sh_focus28_topic = {
+    random_list = {
+        36 = {
+            modifier = { factor = 0 NOT = { AND = { has_country_flag = sh_watch_power sh_tight_energy = yes } } }
+            modifier = { factor = 2 has_resource = { type = energy amount < 150 } }
+            modifier = { factor = 1.6 has_country_flag = sh_make_energy }
+            modifier = { factor = 1.5 is_difficulty > 3 sh_public_price = { GOOD = energy CEILING = 165 } }
+            modifier = { factor = 1.4 is_difficulty > 2 has_country_flag = sh_focus28_power }
+            set_timed_country_flag = { flag = sh_seek_power days = 185 }
+        }
+        36 = {
+            modifier = { factor = 0 NOT = { AND = { has_country_flag = sh_watch_food sh_tight_food = yes } } }
+            modifier = { factor = 2 has_resource = { type = food amount < 75 } }
+            modifier = { factor = 1.6 has_country_flag = sh_make_food }
+            modifier = { factor = 1.5 is_difficulty > 3 sh_public_price = { GOOD = food CEILING = 165 } }
+            modifier = { factor = 1.4 is_difficulty > 2 has_country_flag = sh_focus28_food }
+            modifier = { factor = 1.25 country_uses_bio_ships = yes }
+            set_timed_country_flag = { flag = sh_seek_food days = 185 }
+        }
+        32 = {
+            modifier = { factor = 0 NOT = { AND = { has_country_flag = sh_watch_goods sh_tight_consumer_goods = yes } } }
+            modifier = { factor = 2 has_resource = { type = consumer_goods amount < 75 } }
+            modifier = { factor = 1.6 has_country_flag = sh_make_consumer_goods }
+            modifier = { factor = 1.5 is_difficulty > 3 sh_public_price = { GOOD = consumer_goods CEILING = 285 } }
+            modifier = { factor = 1.4 is_difficulty > 2 has_country_flag = sh_focus28_goods }
+            set_timed_country_flag = { flag = sh_seek_goods days = 185 }
+        }
+    }
+}

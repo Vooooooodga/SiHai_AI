@@ -34,10 +34,23 @@ sh_dev_same = {
     is_colony = yes
     is_owned_by = from
     is_controlled_by = from
-    is_capital = no
+    OR = {
+        AND = { is_capital = no NOT = { has_carrier_flag = sh_eval_col_capital } }
+        AND = {
+            is_capital = yes
+            has_designation = col_capital
+            has_carrier_flag = sh_eval_col_capital
+            has_carrier_flag = sh_ore28_review@from
+            from = { sh_028_active = yes has_country_flag = sh_dev_minerals }
+        }
+    }
     is_occupied_flag = no
     has_orbital_bombardment = no
     has_carrier_flag = sh_dev_site@from
+    OR = {
+        NOT = { has_carrier_flag = sh_ore28_review@from }
+        from = { sh_028_active = yes has_country_flag = sh_dev_minerals }
+    }
 }
 # Country only, rechecked in the existing budget. A temporary request for
 # minerals already held by this country, not a reservation for a given site.

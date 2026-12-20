@@ -62,7 +62,12 @@ sh_reopen = {
 sh_approach = {
     sh_screen_tip = yes
     random_relation = {
-        limit = { OR = { sh_contact = yes sh_player28_supplier = yes } }
+        limit = {
+            OR = {
+                sh_contact = yes
+                AND = { sh_player28_supplier = yes root = { NOT = { has_country_flag = sh_decline@prev } } }
+            }
+        }
         weights = {
             base = 1
             modifier = { factor = 2 has_commercial_pact = root }

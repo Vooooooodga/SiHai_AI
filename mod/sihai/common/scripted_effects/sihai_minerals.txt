@@ -4,7 +4,10 @@ sh_mineral28_decline = {
         remove_country_flag = sh_asking
         remove_country_flag = sh_wait@root
         set_timed_country_flag = { flag = sh_decline@root days = 720 }
-        set_timed_country_flag = { flag = sh_retry_local days = 180 }
+        if = {
+            limit = { sh_deficit = yes }
+            set_timed_country_flag = { flag = sh_ore28_retry days = 180 }
+        }
     }
     log = "SIHAI DECLINED"
 }
