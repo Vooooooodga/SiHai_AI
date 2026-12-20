@@ -46,8 +46,8 @@
 
 只维护 `main`。游戏读取 [mod/](mod/) 下的[事件](mod/sihai/events/)、[触发条件](mod/sihai/common/scripted_triggers/)、[执行效果](mod/sihai/common/scripted_effects/)及经济和预算定义。`lab/` 和 `experiments/` 保留历史记录和旧工具，游戏不会加载。
 
-[65 项需求与 143 份脚本对照](research/IMPLEMENTATION.zh.md) · [本次改动清单](CURRENT.zh.md) · [600 星实机记录](research/LIVE-M4.zh.md) · [400 星实机记录](experiments/exchange/README.md) · [需求与未完成项](research/REQUIREMENTS.zh.md) · [开发目标](GOAL.zh.md) · [提交历史](https://github.com/Vooooooodga/SiHai_AI/commits/main/)
+[65 项需求与 147 份脚本对照](research/IMPLEMENTATION.zh.md) · [本次改动清单](CURRENT.zh.md) · [600 星实机记录](research/LIVE-M4.zh.md) · [400 星实机记录](experiments/exchange/README.md) · [需求与未完成项](research/REQUIREMENTS.zh.md) · [开发目标](GOAL.zh.md) · [提交历史](https://github.com/Vooooooodga/SiHai_AI/commits/main/)
 
-[0.27.1 开发版](research/INTELLIGENCE-0271.zh.md)让 AI 在调查后复查邻国军力，据此调整短期造舰优先级，必要时复议军工政策。它也包含 [0.27.0](research/INTEGRATION-027.zh.md) 的新局加载通知、局势判断、报价记忆、战争学说、蜂巢与机械的星球分工、稀有资源和联邦协防。开发版尚未进游戏验证，未加入上方 0.26.0 试玩包。
+[开发版 0.27.2](research/DEVELOPMENT-0272.zh.md) 会在改变星球定位后复查当地岗位和全国收支，让结果影响下一次选择。另含[情报调查与造舰](research/INTELLIGENCE-0271.zh.md)、[开局通知、局势判断、战争学说和联邦协防](research/INTEGRATION-027.zh.md)。这些改动还没有经过实机验证，未加入上方的朋友试玩包。
 
 </details>

@@ -1,0 +1,3 @@
+on_colony_transfer = { events = { sihaiwater.233 } }
+on_colony_ownerless = { events = { sihaiwater.233 } }
+on_colony_destroyed = { events = { sihaiwater.234 } }

@@ -36,6 +36,8 @@ sh_collective_industry = {
     random_list = {
         35 = {
             modifier = { factor = 0 NOT = { has_country_flag = sh_local_energy } }
+            modifier = { factor = 1.25 has_country_flag = sh_gain_energy }
+            modifier = { factor = 0.6 has_country_flag = sh_cost_energy }
             modifier = { factor = 1.8 has_resource = { type = energy amount < 220 } }
             modifier = { factor = 1.45 is_machine_empire = yes }
             if = {
@@ -52,6 +54,8 @@ sh_collective_industry = {
         }
         34 = {
             modifier = { factor = 0 NOT = { has_country_flag = sh_local_ore } }
+            modifier = { factor = 1.25 has_country_flag = sh_gain_minerals }
+            modifier = { factor = 0.6 has_country_flag = sh_cost_minerals }
             modifier = { factor = 1.8 has_resource = { type = minerals amount < 260 } }
             modifier = { factor = 1.35 is_catalytic_empire = no }
             if = {
@@ -68,6 +72,8 @@ sh_collective_industry = {
         }
         36 = {
             modifier = { factor = 0 NOT = { has_country_flag = sh_local_food } }
+            modifier = { factor = 1.25 has_country_flag = sh_gain_food }
+            modifier = { factor = 0.6 has_country_flag = sh_cost_food }
             modifier = { factor = 1.8 has_resource = { type = food amount < 130 } }
             modifier = { factor = 1.45 country_uses_bio_ships = yes }
             modifier = { factor = 1.35 has_valid_civic = civic_machine_servitor }

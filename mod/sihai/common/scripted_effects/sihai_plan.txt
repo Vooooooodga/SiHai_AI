@@ -1,4 +1,5 @@
 sh_cancel_session = {
+    sh_dev_stop = yes
     sh_mat_forget = yes
     remove_country_flag = sh_sol_open
     remove_country_flag = sh_sol_pending

@@ -11,6 +11,7 @@ planet_event = {
         is_owned_by = from
         is_controlled_by = from
         has_planet_flag = sh_process@from
+        sh_dev_same = yes
     }
     immediate = {
         if = {
@@ -21,6 +22,7 @@ planet_event = {
                     AND = { has_planet_flag = sh_industry_lab has_designation = col_research total_workforce_with_job_tag = { tags = { research } value > 0 } }
                 }
             }
+            sh_dev_midpoint = yes
             from = {
                 if = {
                     limit = {

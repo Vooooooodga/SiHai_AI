@@ -1,6 +1,6 @@
 # 四海 AI 的 65 项需求如何落到《群星》脚本
 
-按 [需求原表](requirements.psv) 编号。[M4](LIVE-M4.zh.md)只测了修订前的 `f40001b`。0.26.0 朋友包修正一处旧情报调用，[0.27.0](INTEGRATION-027.zh.md) 和 [0.27.1](INTELLIGENCE-0271.zh.md) 的变化尚未进游戏。“实测片段”只代表已观察到的局部现象。参见[改动清单](../CURRENT.zh.md)和[任务书](../GOAL.zh.md)。
+按 [需求原表](requirements.psv) 编号。[M4](LIVE-M4.zh.md)只测了修订前的 `f40001b`。0.26.0 朋友包修正一处旧情报调用，[0.27.0](INTEGRATION-027.zh.md)、[0.27.1](INTELLIGENCE-0271.zh.md) 和 [0.27.2](DEVELOPMENT-0272.zh.md) 的变化尚未进游戏。“实测片段”只代表已观察到的局部现象。参见[改动清单](../CURRENT.zh.md)和[任务书](../GOAL.zh.md)。
 
 ## 怎样从需求追到代码
 
@@ -77,10 +77,10 @@
 |34 年度战略和机会成本|部分|[O](../mod/sihai/common/on_actions/sihai.txt) [E.plan](../mod/sihai/events/sihai_plan.txt) [F.plan](../mod/sihai/common/scripted_effects/sihai_plan.txt) [E.accord](../mod/sihai/events/sihai_accord.txt)|`on_yearly_pulse_country` 派发 125，`sh_propose` 竞争一个追加方向，可观望。通过后 12 天由 142 再查|比较转向成本、持续性、订单与长期收益|
 |35 矿物、能源、食物、民需、合金与市场|部分|[T.plan](../mod/sihai/common/scripted_triggers/sihai_plan.txt) [P](../mod/sihai/common/economic_plans/sihai.txt) [F.market](../mod/sihai/common/scripted_effects/sihai_market.txt) [B.strategy](../mod/sihai/common/ai_budget/sihai_strategy.txt) [E.materials](../mod/sihai/events/sihai_materials.txt) [P.materials](../mod/sihai/common/economic_plans/sihai_materials.txt) [B.materials](../mod/sihai/common/ai_budget/sihai_materials.txt)|`sh_target_energy` 等激活六档 `subplan` 的 `focus`，`sh_review_quote` 复核报价，另设科研气体及中继器水晶支出。208–210 两次确认稀有资源短缺后调整采购或生产重点|补稀有资源交易和净收益归因|
 |36 民需、贸易、军工和战后恢复|实测片段|[F.industry](../mod/sihai/common/scripted_effects/sihai_industry.txt) [E.choice](../mod/sihai/events/sihai_choice.txt) [F.plan](../mod/sihai/common/scripted_effects/sihai_plan.txt) [F.workforce](../mod/sihai/common/scripted_effects/sihai_workforce.txt)|`sh_shift_industry` 以 `set_policy` 转军工，72–74 跟踪政策和经营，战后可重选铸造定位。M4 见消费品短缺方向|检查民需成本、复产周期和科研损失|
-|37 行星专业化、区划、建筑和工人配置|未通过|[P](../mod/sihai/common/economic_plans/sihai.txt) [F.strategy](../mod/sihai/common/scripted_effects/sihai_strategy.txt) [F.workforce](../mod/sihai/common/scripted_effects/sihai_workforce.txt) [E.workforce](../mod/sihai/events/sihai_workforce.txt) [F.collective](../mod/sihai/common/scripted_effects/sihai_collective.txt) [T.collective](../mod/sihai/common/scripted_triggers/sihai_collective.txt)|`sh_specialise_world` 与 `sh_redirect_world` 直接 `set_colony_type`，涵盖矿、电、农、工厂、铸造、科研。194 复核后三类。M4 仅见保留原定位。蜂巢、机械和荒野增加三类资源定位与在岗人口回读。|旧对照未见新增矿区或矿工差异，重做首都与非首都对照。无直接建筑或岗位命令|
+|37 行星专业化、区划、建筑和工人配置|未通过|[P](../mod/sihai/common/economic_plans/sihai.txt) [F.strategy](../mod/sihai/common/scripted_effects/sihai_strategy.txt) [F.workforce](../mod/sihai/common/scripted_effects/sihai_workforce.txt) [E.workforce](../mod/sihai/events/sihai_workforce.txt) [F.collective](../mod/sihai/common/scripted_effects/sihai_collective.txt) [T.collective](../mod/sihai/common/scripted_triggers/sihai_collective.txt) [T.development](../mod/sihai/common/scripted_triggers/sihai_development.txt) [E.projects](../mod/sihai/events/sihai_projects.txt)|`sh_specialise_world` 与 `sh_redirect_world` 直接 `set_colony_type`，涵盖矿、电、农、工厂、铸造、科研。194 复核后三类。M4 仅见保留原定位。蜂巢、机械和荒野增加三类资源定位与在岗人口回读。0.27.2 排除施工未清和多笔订单重叠的地点，按阶段允许近期建成首个资源区的非首都星球在满足劳力和扩建要求后提前参与选择。|旧对照未见新增矿区或矿工差异，重做首都与非首都对照。无直接建筑或岗位命令|
 |38 探索、勘测、扩张、殖民和巨构|部分|[T.frontier](../mod/sihai/common/scripted_triggers/sihai_frontier.txt) [F.frontier](../mod/sihai/common/scripted_effects/sihai_frontier.txt) [E.frontier](../mod/sihai/events/sihai_frontier.txt) [B.frontier](../mod/sihai/common/ai_budget/sihai_frontier.txt)|`sh_orbit_possible` 筛本土已勘测地点，`sh_back_station` 临时调站点预算，`sh_observe_orbit` 回看地点|原版决定航线、异常、前哨、殖民与巨构顺序|
 |39 科研、传统、领袖和议程的主动选择|部分|[F.strategy](../mod/sihai/common/scripted_effects/sihai_strategy.txt) [O.plan](../mod/sihai/common/on_actions/sihai_plan.txt) [E.plan](../mod/sihai/events/sihai_plan.txt) [B.strategy](../mod/sihai/common/ai_budget/sihai_strategy.txt)|`sh_research_direction` 用带冷却的 `set_policy` 改研究方向，131–134 记录议程、科技、招募、传统|未指定科技卡、领袖、议程或传统节点|
-|40 复核建设结果与政策反馈|实测片段|[E.projects](../mod/sihai/events/sihai_projects.txt) [E.orders](../mod/sihai/events/sihai_orders.txt) [E.strategy](../mod/sihai/events/sihai_strategy.txt) [E.workforce](../mod/sihai/events/sihai_workforce.txt)|40–47 与 60–64 核对工程和订单，基础定位 180 天后、产业与科研定位 240 天后回看|查历史轨道记录和 769 能源差异，不能用标记推算收益|
+|40 复核建设结果与政策反馈|实测片段|[E.projects](../mod/sihai/events/sihai_projects.txt) [E.orders](../mod/sihai/events/sihai_orders.txt) [E.strategy](../mod/sihai/events/sihai_strategy.txt) [E.workforce](../mod/sihai/events/sihai_workforce.txt) [F.development](../mod/sihai/common/scripted_effects/sihai_development.txt) [E.development](../mod/sihai/events/sihai_development.txt) [B.context](../mod/sihai/common/ai_budget/sihai_context.txt)|40–47 与 60–64 核对工程和订单，基础定位 180 天后、产业与科研定位 240 天后回看。改定位后仅追踪原星球。中期复核通过可短期调整行星预算。第 540 天分开比较劳动力、全国净收支和适用的区划数，控制权变化等会中断。新增部分待实测。|查历史轨道记录和 769 能源差异，不能用标记推算收益|
 |41 多线经营和商业投资|部分|[O.plan](../mod/sihai/common/on_actions/sihai_plan.txt) [E.plan](../mod/sihai/events/sihai_plan.txt) [T.choice](../mod/sihai/common/scripted_triggers/sihai_choice.txt) [B.plan](../mod/sihai/common/ai_budget/sihai_plan.txt)|129、130 观察分部开闭，`sh_partnership_live` 复核协约，`sihai_plan_commercial` 与 `sihai_plan_sponsor` 调支出|未选外国星球、开分部或比较全周期回报|
 
 ## 军事与安全
@@ -99,7 +99,7 @@
 |编号与需求|原表状态|脚本入口|机制与可观察结果|缺口或边界|
 |---|---|---|---|---|
 |48 不同环境产生互利、竞争、安全困境和零和博弈|部分|[F.stakes](../mod/sihai/common/scripted_effects/sihai_stakes.txt) [T.stakes](../mod/sihai/common/scripted_triggers/sihai_stakes.txt) [E.stakes](../mod/sihai/events/sihai_stakes.txt) [F.plan](../mod/sihai/common/scripted_effects/sihai_plan.txt)|198、199 接收宣称与安全协定，`sh_weigh_stakes` 抽查一个已知邻国，互利、分配、未知军力、协防和争夺可并存|无完整收益矩阵，待观察分工、竞争和误判|
-|49 自组织学习、试探、互惠与修正|部分|[F.plan](../mod/sihai/common/scripted_effects/sihai_plan.txt) [E.plan](../mod/sihai/events/sihai_plan.txt) [F.reciprocity](../mod/sihai/common/scripted_effects/sihai_reciprocity.txt) [E.quotes](../mod/sihai/events/sihai_quotes.txt) [F.campaign](../mod/sihai/common/scripted_effects/sihai_campaign.txt) [F.outlook](../mod/sihai/common/scripted_effects/sihai_outlook.txt)|`sh_learn_plan` 在较高档复查授权后 150 天的进展与压力，`sh_late_return` 允许纠正失约判断，补报可修正信用。增加同一对手后续战报、供应稳定性和环境判断的有限学习。|同步变化不能证明因果，待查反馈幅度和长期效果|
+|49 自组织学习、试探、互惠与修正|部分|[F.plan](../mod/sihai/common/scripted_effects/sihai_plan.txt) [E.plan](../mod/sihai/events/sihai_plan.txt) [F.reciprocity](../mod/sihai/common/scripted_effects/sihai_reciprocity.txt) [E.quotes](../mod/sihai/events/sihai_quotes.txt) [F.campaign](../mod/sihai/common/scripted_effects/sihai_campaign.txt) [F.outlook](../mod/sihai/common/scripted_effects/sihai_outlook.txt) [F.development](../mod/sihai/common/scripted_effects/sihai_development.txt) [F.workforce](../mod/sihai/common/scripted_effects/sihai_workforce.txt)|`sh_learn_plan` 在较高档复查授权后 150 天的进展与压力，`sh_late_return` 允许纠正失约判断，补报可修正信用。增加同一对手后续战报、供应稳定性和环境判断的有限学习。按产品分别保留近期复核经验，影响下一次合法选项的相对权重。研究定位额外考虑消费品负担。|同步变化不能证明因果，待查反馈幅度和长期效果|
 |50 随机性、多样性与长期连贯|部分|[F.plan](../mod/sihai/common/scripted_effects/sihai_plan.txt) [E.context](../mod/sihai/events/sihai_context.txt) [T.cabinet](../mod/sihai/common/scripted_triggers/sihai_cabinet.txt)|`random_list` 按合法项权重抽选，`sh_retain_project` 可延续既有方向，换届可能复议|比较长局切换率、同局差异、应变和成本|
 |51 参考学术研究和其他 AI Mod|已整理|无独立脚本|研究资料与七个社区项目对照，未作为运行依赖|待复核文献、方案取舍和可复现实验|
 
@@ -134,7 +134,7 @@
 
 ## 逐文件索引
 
-下表按文件名分组，列出当前开发包的全部 143 个 TXT。前缀含义见上表。数字只列在该文件定义的事件，不含调用。
+下表按文件名分组，列出当前开发包的全部 147 个 TXT。前缀含义见上表。数字只列在该文件定义的事件，不含调用。
 
 |文件名|原生文件|事件编号|
 |---|---|---|
@@ -150,6 +150,7 @@
 | `sihai_collective.txt` | [F](../mod/sihai/common/scripted_effects/sihai_collective.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_collective.txt) | — |
 | `sihai_context.txt` | [B](../mod/sihai/common/ai_budget/sihai_context.txt) · [F](../mod/sihai/common/scripted_effects/sihai_context.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_context.txt) · [E](../mod/sihai/events/sihai_context.txt) | 20 |
 | `sihai_defense.txt` | [B](../mod/sihai/common/ai_budget/sihai_defense.txt) | — |
+| `sihai_development.txt` | [O](../mod/sihai/common/on_actions/sihai_development.txt) · [F](../mod/sihai/common/scripted_effects/sihai_development.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_development.txt) · [E](../mod/sihai/events/sihai_development.txt) | 232、233、234 |
 | `sihai_difficulty.txt` | [V](../mod/sihai/common/script_values/sihai_difficulty.txt) · [D](../mod/sihai/common/static_modifiers/sihai_difficulty.txt) | — |
 | `sihai_external.txt` | [T](../mod/sihai/common/scripted_triggers/sihai_external.txt) · [E](../mod/sihai/events/sihai_external.txt) | 30、31 |
 | `sihai_field.txt` | [F](../mod/sihai/common/scripted_effects/sihai_field.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_field.txt) · [E](../mod/sihai/events/sihai_field.txt) | 16、17、18 |

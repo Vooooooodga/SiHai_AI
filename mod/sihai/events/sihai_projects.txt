@@ -114,5 +114,8 @@ carrier_event = {
     is_triggered_only = yes
     trigger = { exists = owner owner = { sh_active = yes }
         OR = { has_carrier_flag = sh_site_busy has_carrier_flag = sh_booking@owner } }
-    immediate = { sh_order_close = { CHECK = sh_kind_district } }
+    immediate = {
+        sh_dev_district = yes
+        sh_order_close = { CHECK = sh_kind_district }
+    }
 }

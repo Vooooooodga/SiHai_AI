@@ -1,0 +1,110 @@
+namespace = sihaiwater
+# After the 180- or 240-day intermediate review, revisit only this world.
+# The national lock keeps other planets from replacing this account.
+planet_event = {
+    id = sihaiwater.232
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = {
+        exists = from
+        from = { sh_active = yes }
+        has_carrier_flag = sh_dev_site@from
+        is_owned_by = from
+    }
+    immediate = {
+        if = {
+            limit = {
+                sh_dev_same = yes
+                has_carrier_flag = sh_dev_mid@from
+                from = { is_at_war = no NOT = { has_country_flag = sh_reset } }
+            }
+            if = {
+                limit = { has_carrier_flag = sh_eval_col_generator has_designation = col_generator from = { has_country_flag = sh_dev_energy } }
+                sh_dev_area = { DISTRICT = district_generator }
+                sh_dev_compare = { PRODUCT = energy ACCOUNT = energy }
+            }
+            else_if = {
+                limit = { has_carrier_flag = sh_eval_col_mining has_designation = col_mining from = { has_country_flag = sh_dev_minerals } }
+                sh_dev_area = { DISTRICT = district_mining }
+                sh_dev_compare = { PRODUCT = minerals ACCOUNT = minerals }
+            }
+            else_if = {
+                limit = { has_carrier_flag = sh_eval_col_farming has_designation = col_farming from = { has_country_flag = sh_dev_food } }
+                sh_dev_area = { DISTRICT = district_farming }
+                sh_dev_compare = { PRODUCT = food ACCOUNT = food }
+            }
+            else_if = {
+                limit = { has_carrier_flag = sh_eval_col_wilderness_generator has_designation = col_wilderness_generator from = { has_country_flag = sh_dev_energy } }
+                sh_dev_area = { DISTRICT = district_photosynthesis_fields }
+                sh_dev_compare = { PRODUCT = energy ACCOUNT = energy }
+            }
+            else_if = {
+                limit = { has_carrier_flag = sh_eval_col_wilderness_mining has_designation = col_wilderness_mining from = { has_country_flag = sh_dev_minerals } }
+                sh_dev_area = { DISTRICT = district_hollow_mountains }
+                sh_dev_compare = { PRODUCT = minerals ACCOUNT = minerals }
+            }
+            else_if = {
+                limit = { has_carrier_flag = sh_eval_col_wilderness_farming has_designation = col_wilderness_farming from = { has_country_flag = sh_dev_food } }
+                sh_dev_area = { DISTRICT = district_orchard_forests }
+                sh_dev_compare = { PRODUCT = food ACCOUNT = food }
+            }
+            else_if = {
+                limit = { has_carrier_flag = sh_eval_col_foundry has_designation = col_foundry from = { has_country_flag = sh_dev_alloys } }
+                sh_dev_compare = { PRODUCT = alloys ACCOUNT = alloys }
+            }
+            else_if = {
+                limit = { has_carrier_flag = sh_eval_col_factory has_designation = col_factory from = { has_country_flag = sh_dev_consumer_goods } }
+                sh_dev_compare = { PRODUCT = consumer_goods ACCOUNT = consumer_goods }
+            }
+            else_if = {
+                limit = { has_carrier_flag = sh_eval_col_research has_designation = col_research from = { has_country_flag = sh_dev_research } }
+                sh_dev_compare = { PRODUCT = research ACCOUNT = consumer_goods }
+            }
+            else = { log = "SIHAI DEVELOPMENT changed designation [From.GetName] / [Root.GetName]" }
+        }
+        else = { log = "SIHAI DEVELOPMENT discontinuous [From.GetName] / [Root.GetName]" }
+        sh_dev_clear_site = { WHO = from }
+        from = { sh_dev_stop = yes }
+    }
+}
+# FROMFROM is the previous owner. An interruption cannot be repaired by
+# handing the planet back just before the review.
+carrier_event = {
+    id = sihaiwater.233
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = {
+        exists = fromfrom
+        fromfrom = { sh_active = yes }
+        OR = {
+            has_carrier_flag = sh_dev_site@fromfrom
+            has_carrier_flag = sh_new_district_generator@fromfrom
+            has_carrier_flag = sh_new_district_mining@fromfrom
+            has_carrier_flag = sh_new_district_farming@fromfrom
+            has_carrier_flag = sh_new_district_photosynthesis_fields@fromfrom
+            has_carrier_flag = sh_new_district_hollow_mountains@fromfrom
+            has_carrier_flag = sh_new_district_orchard_forests@fromfrom
+        }
+    }
+    immediate = { sh_dev_transfer = { WHO = fromfrom } }
+}
+# The destruction hook fires while the old owner still exists.
+carrier_event = {
+    id = sihaiwater.234
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = {
+        exists = owner
+        owner = { sh_active = yes }
+        OR = {
+            has_carrier_flag = sh_dev_site@owner
+            has_carrier_flag = sh_new_district_generator@owner
+            has_carrier_flag = sh_new_district_mining@owner
+            has_carrier_flag = sh_new_district_farming@owner
+            has_carrier_flag = sh_new_district_photosynthesis_fields@owner
+            has_carrier_flag = sh_new_district_hollow_mountains@owner
+            has_carrier_flag = sh_new_district_orchard_forests@owner
+        }
+    }
+    immediate = { sh_dev_transfer = { WHO = owner } }
+}

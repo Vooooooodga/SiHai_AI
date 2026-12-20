@@ -52,13 +52,12 @@ sh_changeable_world = {
     is_occupied_flag = no
     is_under_colonization = no
     has_orbital_bombardment = no
-    has_building_construction = no
+    sh_open_site = yes
     planet_devastation < 10
     has_planetary_ascension_tier < 1
-    NOT = { has_carrier_flag = sh_booking@root }
     free_housing >= 0
     NOR = {
-        has_planet_flag = sh_local_rest
+        has_planet_flag = sh_local_rest@root
         uses_district_set = city_world
         uses_district_set = ring_world
         uses_district_set = habitat
@@ -69,7 +68,10 @@ sh_changeable_world = {
 }
 sh_local_capacity = {
     sh_general_world = yes
-    num_districts = { type = $DISTRICT$ value >= 2 }
+    OR = {
+        num_districts = { type = $DISTRICT$ value >= 2 }
+        sh_first_district = { DISTRICT = $DISTRICT$ }
+    }
     total_workforce_with_job_tag = { tags = { $RESOURCE$ } value > 0 }
 }
 sh_shortage_again = {

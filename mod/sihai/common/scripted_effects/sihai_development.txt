@@ -1,0 +1,210 @@
+# A completed district can inform the next annual review. Record only
+# a queue we saw on the same carrier. A credit for a project is separate.
+sh_dev_district = {
+    if = {
+        limit = {
+            has_carrier_flag = sh_site_busy
+            NOT = { has_carrier_flag = sh_site_unclear }
+            owner = { is_difficulty > 2 is_nomadic = no }
+            is_controlled_by = owner
+            is_capital = no
+        }
+        if = {
+            limit = { last_district_changed = district_generator num_districts = { type = district_generator value = 1 } }
+            set_timed_carrier_flag = { flag = sh_new_district_generator@owner days = 430 }
+        }
+        else_if = {
+            limit = { last_district_changed = district_mining num_districts = { type = district_mining value = 1 } }
+            set_timed_carrier_flag = { flag = sh_new_district_mining@owner days = 430 }
+        }
+        else_if = {
+            limit = { last_district_changed = district_farming num_districts = { type = district_farming value = 1 } }
+            set_timed_carrier_flag = { flag = sh_new_district_farming@owner days = 430 }
+        }
+        else_if = {
+            limit = { last_district_changed = district_photosynthesis_fields num_districts = { type = district_photosynthesis_fields value = 1 } }
+            set_timed_carrier_flag = { flag = sh_new_district_photosynthesis_fields@owner days = 430 }
+        }
+        else_if = {
+            limit = { last_district_changed = district_hollow_mountains num_districts = { type = district_hollow_mountains value = 1 } }
+            set_timed_carrier_flag = { flag = sh_new_district_hollow_mountains@owner days = 430 }
+        }
+        else_if = {
+            limit = { last_district_changed = district_orchard_forests num_districts = { type = district_orchard_forests value = 1 } }
+            set_timed_carrier_flag = { flag = sh_new_district_orchard_forests@owner days = 430 }
+        }
+    }
+}
+# Always in country scope, including changes of government or war.
+sh_dev_stop = {
+    remove_country_flag = sh_dev_live
+    remove_country_flag = sh_dev_grant
+    remove_country_flag = sh_dev_energy
+    remove_country_flag = sh_dev_minerals
+    remove_country_flag = sh_dev_food
+    remove_country_flag = sh_dev_alloys
+    remove_country_flag = sh_dev_consumer_goods
+    remove_country_flag = sh_dev_research
+    if = { limit = { is_variable_set = sh_dev_net_before } clear_variable = sh_dev_net_before }
+    if = { limit = { is_variable_set = sh_dev_net_after } clear_variable = sh_dev_net_after }
+}
+# Only store before/after values on our own planet and in its owner's accounts.
+# For a research site, the resource being tested is the civilian input.
+sh_dev_baseline = {
+    sh_dev_clear_site = { WHO = root }
+    export_trigger_value_to_variable = {
+        trigger = total_workforce_with_job_tag
+        parameters = { tags = { $PRODUCT$ } }
+        variable = sh_dev_jobs_before
+    }
+    owner = {
+        sh_dev_stop = yes
+        export_trigger_value_to_variable = {
+            trigger = resource_income_compare
+            parameters = { resource = $ACCOUNT$ }
+            variable = sh_dev_net_before
+        }
+    }
+}
+sh_dev_begin = {
+    set_timed_carrier_flag = { flag = sh_dev_site@root days = 570 }
+    set_timed_carrier_flag = { flag = sh_eval_$TYPE$ days = 570 }
+    owner = {
+        set_timed_country_flag = { flag = sh_dev_live days = 570 }
+        set_timed_country_flag = { flag = sh_dev_$PRODUCT$ days = 570 }
+    }
+    planet_event = { id = sihaiwater.232 days = 540 scopes = { from = root } }
+    log = "SIHAI DEVELOPMENT $PRODUCT$ start [Root.GetName] / [This.GetName]"
+}
+# The intermediate check already read the designation and occupied jobs.
+sh_dev_midpoint = {
+    if = {
+        limit = { sh_dev_same = yes }
+        set_timed_carrier_flag = { flag = sh_dev_mid@from days = 380 }
+        from = {
+            set_timed_country_flag = { flag = sh_dev_grant days = 150 }
+            if = {
+                limit = { sh_dev_funding = yes }
+                log = "SIHAI DEVELOPMENT planet budget eligible [This.GetName] / [Root.GetName]"
+            }
+        }
+    }
+}
+# Planet ROOT. Compare the same tag with its pre-change value. Report the
+# national account separately, since unrelated events can change the balance.
+sh_dev_compare = {
+    export_trigger_value_to_variable = {
+        trigger = total_workforce_with_job_tag
+        parameters = { tags = { $PRODUCT$ } }
+        variable = sh_dev_jobs_after
+    }
+    from = {
+        export_trigger_value_to_variable = {
+            trigger = resource_income_compare
+            parameters = { resource = $ACCOUNT$ }
+            variable = sh_dev_net_after
+        }
+    }
+    if = {
+        limit = {
+            is_variable_set = sh_dev_jobs_before
+            is_variable_set = sh_dev_jobs_after
+            check_variable = { which = sh_dev_jobs_before value > 0 }
+            from = { is_variable_set = sh_dev_net_before is_variable_set = sh_dev_net_after }
+        }
+        if = {
+            limit = { check_variable = { which = sh_dev_jobs_after value > sh_dev_jobs_before } }
+            log = "SIHAI DEVELOPMENT $PRODUCT$ workforce rose [From.GetName] / [Root.GetName]"
+        }
+        else_if = {
+            limit = { check_variable = { which = sh_dev_jobs_after value < sh_dev_jobs_before } }
+            log = "SIHAI DEVELOPMENT $PRODUCT$ workforce fell [From.GetName] / [Root.GetName]"
+        }
+        else = { log = "SIHAI DEVELOPMENT $PRODUCT$ workforce flat [From.GetName] / [Root.GetName]" }
+        from = {
+            if = {
+                limit = { check_variable = { which = sh_dev_net_after value > sh_dev_net_before } }
+                log = "SIHAI DEVELOPMENT $ACCOUNT$ net improved [This.GetName] / [Root.GetName]"
+            }
+            else_if = {
+                limit = { check_variable = { which = sh_dev_net_after value < sh_dev_net_before } }
+                log = "SIHAI DEVELOPMENT $ACCOUNT$ net fell [This.GetName] / [Root.GetName]"
+            }
+            else = { log = "SIHAI DEVELOPMENT $ACCOUNT$ net flat [This.GetName] / [Root.GetName]" }
+            if = {
+                limit = { is_difficulty > 2 }
+                # One short-lived lesson per product. Mixed evidence is neutral.
+                remove_country_flag = sh_gain_$PRODUCT$
+                remove_country_flag = sh_cost_$PRODUCT$
+                if = {
+                    limit = {
+                        root = { check_variable = { which = sh_dev_jobs_after value > sh_dev_jobs_before } }
+                        OR = {
+                            AND = {
+                                has_country_flag = sh_dev_research
+                                check_variable = { which = sh_dev_net_after value >= 0 }
+                            }
+                            AND = {
+                                NOT = { has_country_flag = sh_dev_research }
+                                check_variable = { which = sh_dev_net_after value > sh_dev_net_before }
+                            }
+                        }
+                        sh_runway_short = no
+                    }
+                    set_timed_country_flag = { flag = sh_gain_$PRODUCT$ days = 1440 }
+                    log = "SIHAI DEVELOPMENT $PRODUCT$ encourage [This.GetName]"
+                }
+                else_if = {
+                    limit = {
+                        root = { check_variable = { which = sh_dev_jobs_after value <= sh_dev_jobs_before } }
+                        check_variable = { which = sh_dev_net_after value < sh_dev_net_before }
+                        check_variable = { which = sh_dev_net_after value < 0 }
+                    }
+                    set_timed_country_flag = { flag = sh_cost_$PRODUCT$ days = 1440 }
+                    log = "SIHAI DEVELOPMENT $PRODUCT$ caution [This.GetName]"
+                }
+                else = { log = "SIHAI DEVELOPMENT $PRODUCT$ mixed [This.GetName]" }
+            }
+        }
+    }
+    else = { log = "SIHAI DEVELOPMENT $PRODUCT$ insufficient readings [From.GetName] / [Root.GetName]" }
+}
+sh_dev_area = {
+    if = {
+        limit = { is_variable_set = sh_dev_districts }
+        if = {
+            limit = { num_districts = { type = $DISTRICT$ value > sh_dev_districts } }
+            log = "SIHAI DEVELOPMENT $DISTRICT$ grew [From.GetName] / [Root.GetName]"
+        }
+        else = { log = "SIHAI DEVELOPMENT $DISTRICT$ no net growth [From.GetName] / [Root.GetName]" }
+    }
+}
+sh_dev_clear_site = {
+    if = { limit = { is_variable_set = sh_dev_districts } clear_variable = sh_dev_districts }
+    remove_carrier_flag = sh_dev_site@$WHO$
+    remove_carrier_flag = sh_dev_mid@$WHO$
+    remove_carrier_flag = sh_eval_col_generator
+    remove_carrier_flag = sh_eval_col_mining
+    remove_carrier_flag = sh_eval_col_farming
+    remove_carrier_flag = sh_eval_col_wilderness_generator
+    remove_carrier_flag = sh_eval_col_wilderness_mining
+    remove_carrier_flag = sh_eval_col_wilderness_farming
+    remove_carrier_flag = sh_eval_col_foundry
+    remove_carrier_flag = sh_eval_col_factory
+    remove_carrier_flag = sh_eval_col_research
+    if = { limit = { is_variable_set = sh_dev_jobs_before } clear_variable = sh_dev_jobs_before }
+    if = { limit = { is_variable_set = sh_dev_jobs_after } clear_variable = sh_dev_jobs_after }
+}
+sh_dev_transfer = {
+    if = {
+        limit = { has_carrier_flag = sh_dev_site@$WHO$ }
+        $WHO$ = { sh_dev_stop = yes }
+        sh_dev_clear_site = { WHO = $WHO$ }
+    }
+    remove_carrier_flag = sh_new_district_generator@$WHO$
+    remove_carrier_flag = sh_new_district_mining@$WHO$
+    remove_carrier_flag = sh_new_district_farming@$WHO$
+    remove_carrier_flag = sh_new_district_photosynthesis_fields@$WHO$
+    remove_carrier_flag = sh_new_district_hollow_mountains@$WHO$
+    remove_carrier_flag = sh_new_district_orchard_forests@$WHO$
+}

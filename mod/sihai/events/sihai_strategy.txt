@@ -55,6 +55,7 @@ planet_event = {
         is_owned_by = from
         is_controlled_by = from
         has_planet_flag = sh_specialist@from
+        sh_dev_same = yes
     }
     immediate = {
         if = {
@@ -77,6 +78,7 @@ planet_event = {
                     }
                 }
             }
+            sh_dev_midpoint = yes
             if = {
                 limit = {
                     OR = {

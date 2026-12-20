@@ -1,0 +1,69 @@
+# Planet, ROOT owning country. Even a queue outside our discretionary
+# project is a real commitment. Overlapping orders make the site uncertain.
+sh_open_site = {
+    has_building_construction = no
+    NOR = {
+        has_carrier_flag = sh_site_busy
+        has_carrier_flag = sh_site_unclear
+        has_carrier_flag = sh_booking@root
+    }
+}
+# An alternative to the two-district threshold. The caller still checks the
+# existing workforce, designation, owner and all normal site exclusions.
+sh_first_district = {
+    root = {
+        is_difficulty > 2
+        sh_runway_short = no
+        OR = {
+            sh_early = yes
+            AND = { sh_middle = yes has_resource = { type = minerals amount > 250 } }
+            AND = { sh_late = yes has_resource = { type = minerals amount > 450 } sh_committed_build = no }
+        }
+    }
+    has_carrier_flag = sh_new_$DISTRICT$@root
+    num_districts = { type = $DISTRICT$ value = 1 }
+    num_free_districts = { type = $DISTRICT$ value > 0 }
+    free_district_slots > 0
+    free_housing > 0
+}
+# Planet, FROM is the original observer. Flags survive both intermediate
+# reviews but never authorize two sites inside the 730-day national lock.
+sh_dev_same = {
+    exists = from
+    from = { sh_active = yes has_country_flag = sh_dev_live }
+    is_colony = yes
+    is_owned_by = from
+    is_controlled_by = from
+    is_capital = no
+    is_occupied_flag = no
+    has_orbital_bombardment = no
+    has_carrier_flag = sh_dev_site@from
+}
+# Country only, rechecked in the existing budget. A temporary request for
+# minerals already held by this country, not a reservation for a given site.
+sh_dev_funding = {
+    has_country_flag = sh_dev_grant
+    has_country_flag = sh_dev_live
+    sh_project_safe = yes
+    is_difficulty > 2
+    sh_committed_build = no
+    sh_urgent_front = no
+    has_resource = { type = minerals amount > 450 }
+    has_resource = { type = energy amount > 250 }
+    OR = {
+        resource_income_compare = { resource = energy value > 0 }
+        AND = {
+            has_country_flag = sh_dev_energy
+            has_resource = { type = energy amount > 400 }
+            resource_income_compare = { resource = energy value > -6 }
+        }
+    }
+    OR = {
+        AND = { has_country_flag = sh_dev_energy sh_tight_energy = yes }
+        AND = { has_country_flag = sh_dev_minerals sh_tight_minerals = yes }
+        AND = { has_country_flag = sh_dev_food sh_tight_food = yes }
+        AND = { has_country_flag = sh_dev_consumer_goods sh_tight_consumer_goods = yes }
+        AND = { has_country_flag = sh_dev_alloys sh_metals_safe = yes has_resource = { type = alloys amount < 700 } }
+        AND = { has_country_flag = sh_dev_research sh_rationing = no has_country_flag = sh_bill_lab has_country_flag = sh_plan_live }
+    }
+}

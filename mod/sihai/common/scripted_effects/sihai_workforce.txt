@@ -14,16 +14,22 @@ sh_redirect_world = {
                 sh_strategy_spend = yes
                 set_timed_country_flag = { flag = sh_local_lock days = 730 }
             }
+            sh_dev_baseline = { PRODUCT = $PRODUCT$ ACCOUNT = $ACCOUNT$ }
             set_colony_type = $TYPE$
             if = {
                 limit = { has_designation = $TYPE$ }
-                set_timed_planet_flag = { flag = sh_local_rest days = 3600 }
+                sh_dev_begin = { TYPE = $TYPE$ PRODUCT = $PRODUCT$ }
+                set_timed_planet_flag = { flag = sh_local_rest@root days = 3600 }
                 set_timed_planet_flag = { flag = sh_process@root days = 260 }
                 set_timed_planet_flag = { flag = $FIELD$ days = 260 }
                 planet_event = { id = sihaiwater.194 days = 240 scopes = { from = root } }
                 log = "SIHAI WORKFORCE designation $TYPE$ read back"
             }
-            else = { log = "SIHAI WORKFORCE designation $TYPE$ unconfirmed" }
+            else = {
+                sh_dev_clear_site = { WHO = root }
+                owner = { sh_dev_stop = yes }
+                log = "SIHAI WORKFORCE designation $TYPE$ unconfirmed"
+            }
         }
     }
 }
@@ -31,17 +37,21 @@ sh_sector_choice = {
     random_list = {
         40 = {
             modifier = { factor = 0 sh_forge_ready = no }
+            modifier = { factor = 1.25 has_country_flag = sh_gain_alloys }
+            modifier = { factor = 0.6 has_country_flag = sh_cost_alloys }
             modifier = { factor = 1.35 is_militarist = yes }
             modifier = { factor = 1.5 has_country_flag = sh_recent_defeat }
             modifier = { factor = 0.45 has_country_flag = sh_process_strain }
-            sh_redirect_world = { SITE = sh_forge_site PEOPLE = sh_foundry_people PRODUCT = alloys TYPE = col_foundry FIELD = sh_industry_steel }
+            sh_redirect_world = { SITE = sh_forge_site PEOPLE = sh_foundry_people PRODUCT = alloys ACCOUNT = alloys TYPE = col_foundry FIELD = sh_industry_steel }
         }
         38 = {
             modifier = { factor = 0 sh_research_site_ready = no }
+            modifier = { factor = 1.25 has_country_flag = sh_gain_research }
+            modifier = { factor = 0.6 has_country_flag = sh_cost_research }
             modifier = { factor = 1.45 is_materialist = yes }
             modifier = { factor = 1.25 has_country_flag = sh_science_review }
             modifier = { factor = 0.45 has_country_flag = sh_process_strain }
-            sh_redirect_world = { SITE = sh_science_site PEOPLE = sh_science_people PRODUCT = research TYPE = col_research FIELD = sh_industry_lab }
+            sh_redirect_world = { SITE = sh_science_site PEOPLE = sh_science_people PRODUCT = research ACCOUNT = consumer_goods TYPE = col_research FIELD = sh_industry_lab }
         }
         30 = {
             modifier = { factor = 0 sh_academic_room = no }
