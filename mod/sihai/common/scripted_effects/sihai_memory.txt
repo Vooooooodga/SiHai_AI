@@ -1,4 +1,4 @@
-# Per observer and correspondent. The only scheduled attempt is .15 on day 65.
+# Per observer and correspondent. A promised update may arrive after day 65.
 # A direct reply, refusal, shortage, recommendation or repeated rumour earns no step.
 # One observed check-in (including a correction) offsets one missed check-in and vice versa.
 sh_credit = {

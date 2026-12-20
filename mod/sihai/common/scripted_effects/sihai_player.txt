@@ -98,3 +98,23 @@ sh_trade28_receipt = {
         }
     }
 }
+
+# Only an explicit reply gets a notice. Never expose the buyer's private
+# economy or political reason. A withdrawn dialog is otherwise silent.
+sh_trade28_status = {
+    if = {
+        limit = {
+            sh_player28 = yes
+            exists = $PARTNER$
+            has_communications = $PARTNER$
+            $PARTNER$ = { sh_028_active = yes }
+        }
+        create_message = {
+            type = SIHAI_TRADE_RECEIVED
+            localization = SIHAI_TRADE_$STATUS$_TEXT
+            target = $PARTNER$
+            days = 30
+            variable = { type = name localization = SIHAI_PEER scope = $PARTNER$ }
+        }
+    }
+}

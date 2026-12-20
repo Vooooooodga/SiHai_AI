@@ -30,6 +30,7 @@ country_event = {
     immediate = {
         if = {
             limit = { sh_supplier_need = no }
+            from = { sh_trade28_status = { PARTNER = root STATUS = LAPSED } }
             sh_quote28_cancel = { PEER = from }
         }
         else = {
@@ -48,6 +49,7 @@ country_event = {
     immediate = {
         if = {
             limit = { sh_supplier_need = no }
+            from = { sh_trade28_status = { PARTNER = root STATUS = LAPSED } }
             sh_quote28_cancel = { PEER = from }
         }
         else = {

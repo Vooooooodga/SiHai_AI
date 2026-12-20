@@ -45,6 +45,7 @@ sh_reopen = {
     remove_country_flag = sh_verify_calm
     remove_country_flag = sh_cg_down
     remove_country_flag = sh_cg_up
+    sh_inquiry28_end = yes
     sh_end_quote = yes
     sh_clear_edge = yes
     sh_forget_projects = yes
@@ -151,6 +152,7 @@ sh_accept = {
         remove_country_flag = sh_deferred
         remove_country_flag = sh_deferred@root
         remove_country_flag = sh_rx_open@root
+        remove_country_flag = sh_pledge28_received@root
         set_timed_country_flag = { flag = sh_report days = 180 }
         set_timed_country_flag = { flag = sh_source@root days = 180 }
         set_timed_country_flag = { flag = $KIND$ days = 180 }
@@ -164,7 +166,7 @@ sh_accept = {
             }
             # Receiving an answer never authorizes another order during cooldown.
             if = {
-                limit = { sh_free = yes sh_first_review_allowed = yes }
+                limit = { sh_executive_room = yes sh_first_review_allowed = yes }
                 sh_update_action = yes
             }
             else = {

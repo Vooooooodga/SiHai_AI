@@ -254,6 +254,81 @@ def check_naval(base, local, events, links, ids, docs):
     print('Naval references:',len(used),'component keys,',len(adopted),'preferences,',len(orders),'fleet orders, 8 extra callback links')
 
 
+def check_inquiry(events, effects, triggers, budget):
+    """Read the actual owner, reply and timer declarations. No game simulation."""
+    def duration(body, name):
+        values=re.findall(r'\bflag = '+re.escape(name)+r' days = (\d+) }',body)
+        expect(len(values)==1,'Ambiguous flag duration '+name)
+        return int(values[0])
+
+    def delays(body, number):
+        return [int(v) for v in re.findall(r'\bid = sihaiwater\.'+str(number)+r' days = (\d+)\b',body)]
+
+    def has(body,*parts):
+        return all(s in body for s in parts)
+
+    accept=effects['sh_accept']
+    echo=effects['sh_echo']
+    offer=effects['sh_pledge28_offer']
+    stance=triggers['sh_cooperate']
+    monthly=events[6]
+    expect(duration(monthly,'sh_short')==duration(monthly,'sh_confirmed_short')==44
+           and monthly.index('remove_country_flag = sh_confirmed_short')
+           < monthly.index('flag = sh_confirmed_short days')
+           < monthly.index('remove_country_flag = sh_short')
+           < monthly.index('flag = sh_short days')
+           < monthly.index('sh_consider_supply = yes'), 'Review continuous mineral readings')
+    expect('has_country_flag = sh_confirmed_short has_country_flag = sh_rx_attempt '
+           'NOT = { has_country_flag = sh_due } has_country_flag = sh_helped@root '
+           'has_commercial_pact = root has_country_flag = sh_followed@root' in stance
+           and has(accept,'remove_country_flag = sh_rx_attempt','flag = sh_due days = 110')
+           and echo.index('remove_country_flag = sh_due') < echo.index('sh_update_action = yes')
+           and 'has_country_flag = sh_rx_attempt NOT = { has_country_flag = sh_due }' in budget['sihai_buffer'],
+           'Current confirmation required independently of old correspondence')
+    expect(events[4].count('sh_pledge28_offer = yes')==1
+           and events[4].index('sh_accept = { KIND = sh_spare }') < events[4].index('sh_pledge28_offer = yes')
+           and all('sh_pledge28_offer' not in events[n] for n in (311,312,313))
+           and all('sh_debit' not in events[n] for n in (311,312,313,15,416))
+           and has(events[5],'has_country_flag = sh_pledge28_received@from',
+                   'has_country_flag = sh_rx_open@from','has_country_flag = sh_due',
+                   'NOT = { has_country_flag = sh_mineral28_report }','sh_debit = { PEER = from }')
+           and 'sh_pledge28_sent@from' not in events[5],
+           'Only an explicit AI undertaking can count as a missed check-in')
+    for key in ('sent','received','retry'):
+        stamp='sh_pledge28_'+key+'@$PEER$'
+        expect('remove_country_flag = '+stamp in effects['sh_break_contact']
+               and 'has_country_flag = '+stamp in triggers['sh_contact_memory'],
+               'Review contact interruption '+key)
+    expect(delays(accept,5)==[90] and delays(events[4],15)==[65] and delays(events[15],416)==[12]
+           and not delays(events[416],416)
+           and has(events[416],'sh_pledge28_sent@from','sh_pledge28_retry@from',
+                   'sh_pledge28_channel = yes','sh_free = yes','sh_update_channel = yes',
+                   'sh_pledge28_received@root','sh_rx_attempt','sh_due')
+           and duration(offer,'sh_pledge28_sent@from')>65+12
+           and duration(events[15],'sh_pledge28_retry@from')>12
+           and duration(offer,'sh_pledge28_received@root')>90
+           and duration(events[15],'sh_rx_open@root')>90-65,
+           'Review promised retry, expiry or repeat scheduling')
+    remaining=duration(accept,'sh_source@root')-delays(accept,5)[0]
+    waits=delays(echo,120)
+    bounds=[int(v) for v in re.findall(r'timed_flag_days_left = { flag = sh_source@root value > (\d+)',echo)]
+    expect(waits==[20,10,1] and bounds==[remaining+n for n in [1,20,10]]
+           and duration(echo,'sh_deferred@root')>max(waits)
+           and 'flag = sh_source@root value > '+str(remaining)+' }' in events[120]
+           and has(events[120],'sh_executive_room = yes','sh_rx_attempt','sh_update_channel = yes'),
+           'Review last possible deferred action')
+    expect(has(effects['sh_inquiry28_screen'],'export_resource_stockpile_to_variable',
+               'trigger = resource_income_compare','sh_inquiry28_liquid = yes',
+               'clear_variable = sh_inquiry28_stock','clear_variable = sh_inquiry28_flow')
+           and has(triggers['sh_inquiry28_local'],'sh_ore28_room = yes','sh_ore28_case = yes',
+                   'sh_ore28_urban = yes','sh_ore28_existing = yes')
+           and has(budget['sihai_buffer'],'sh_inquiry28_urgent','sh_inquiry28_liquid = yes')
+           and 'sh_inquiry28_end = yes' in effects['sh_reopen'],
+           'Review home evaluation or market budget guards')
+    print('Mineral reply declarations: explicit AI commitments, one +12 retry, source deadline',remaining,
+          'days left, delayed reviews',waits)
+
+
 def check_decision_evidence(base, docs, links, events, effects, triggers):
     """Review connections in source, without scoring countries or simulating choices."""
     def contains(body,*terms):
@@ -331,6 +406,7 @@ def check_reports(base, local, events, links, ids, docs):
         ref = re.search(r'\bid\s*=\s*sihaiwater\.(\d+)\b', body)
         if ref:
             bodies[int(ref[1])] = compact(body)
+    check_inquiry(bodies,effects,triggers,budget)
     check_decision_evidence(base,docs,links,bodies,effects,triggers)
     crisis = {k:b for k,b,d in blocks(folder(base/'scripted_triggers')) if not d and k=='is_crisis_faction'}
     examples = set(re.findall(r'is_country_type\s*=\s*(\w+)',crisis['is_crisis_faction']))

@@ -88,7 +88,7 @@ sh_can_ask = {
     NOT = { has_country_flag = sh_retry_local }
     NOT = { has_country_flag = sh_market_review }
     NOT = { has_country_flag = sh_observing }
-    NOR = { has_country_flag = sh_out has_country_flag = sh_report }
+    NOR = { has_country_flag = sh_out has_country_flag = sh_report has_country_flag = sh_inquiry28_pause }
     OR = {
         has_country_flag = sh_loss
         has_country_flag = sh_confirmed_short
@@ -100,8 +100,10 @@ sh_can_ask = {
         any_envoy = { has_envoy_task = { task = none } has_envoy_cooldown = no }
         AND = { has_resource = { type = minerals amount < 400 } has_monthly_income = { resource = minerals value < -30 } }
     }
-    # If supplies cannot last even the reply delay, use the local route.
+    # Enrolled observers now check their actual stocks and net drain
+    # before sending. Legacy callers retain their older coarse limits.
     OR = {
+        sh_028_active = yes
         is_difficulty < 3
         has_resource = { type = minerals amount > 300 }
         has_monthly_income = { resource = minerals value > -50 }
@@ -149,6 +151,12 @@ sh_cooperate = {
     has_country_flag = sh_spare
     has_country_flag = sh_source@root
     NOT = { has_country_flag = sh_caution }
+    # A more deliberative recipient waits for an offered check-in even
+    # after a shock. Waiting never guarantees a cooperative stance.
+    OR = {
+        is_difficulty < 4
+        NOT = { has_country_flag = sh_pledge28_received@root }
+    }
     # Two missed updates take two timely updates to repair. No economic sanction.
     OR = {
         is_difficulty < 4
@@ -171,6 +179,10 @@ sh_cooperate = {
         # and an actual check-in. None of these establishes a mineral delivery.
         AND = {
             has_country_flag = sh_confirmed_short
+            # A previous follow-up can live for two inquiry cycles. Require
+            # this report's actual answer, including deferred consideration.
+            has_country_flag = sh_rx_attempt
+            NOT = { has_country_flag = sh_due }
             has_country_flag = sh_helped@root
             has_commercial_pact = root
             has_country_flag = sh_followed@root

@@ -29,6 +29,15 @@ country_event = {
                 has_country_flag = sh_trade28_mail
                 NOT = { has_country_flag = sh_mineral28_letter@from }
             }
+            # The buyer has withdrawn this addressed case. Avoid exposing
+            # economic readings or the reason in the player-facing window.
+            AND = {
+                has_country_flag = sh_mineral28_letter@from
+                exists = from
+                from = {
+                    NOT = { AND = { has_country_flag = sh_asking has_country_flag = sh_wait@root } }
+                }
+            }
             NOT = { has_communications = from }
             from = { is_ai = no }
             is_at_war_with = from
@@ -52,6 +61,11 @@ country_event = {
                 remove_country_flag = sh_mineral28_letter@from
                 sh_mineral28_decline = yes
             }
+            else_if = {
+                limit = { exists = from has_country_flag = sh_mineral28_letter@from }
+                remove_country_flag = sh_mineral28_letter@from
+                sh_trade28_status = { PARTNER = from STATUS = LAPSED }
+            }
         }
     }
     option = {
@@ -62,12 +76,18 @@ country_event = {
                 remove_country_flag = sh_mineral28_letter@from
                 from = { set_timed_country_flag = { flag = sh_mineral28_report days = 180 } }
                 sh_accept = { KIND = sh_spare }
+                sh_trade28_status = { PARTNER = from STATUS = ACK }
                 country_event = { id = sihaiwater.313 days = 65 scopes = { from = from } }
                 # No automated supplier check-in (.15) or receipt obligation.
                 if = {
                     limit = { from = { has_country_flag = sh_first_review@root } }
                     country_event = { id = sihaiwater.312 days = 62 scopes = { from = from } }
                 }
+            }
+            else_if = {
+                limit = { exists = from has_country_flag = sh_mineral28_letter@from }
+                remove_country_flag = sh_mineral28_letter@from
+                sh_trade28_status = { PARTNER = from STATUS = LAPSED }
             }
         }
     }
@@ -78,6 +98,11 @@ country_event = {
                 limit = { sh_mineral28_pending = yes has_country_flag = sh_mineral28_letter@from }
                 remove_country_flag = sh_mineral28_letter@from
                 set_country_flag = sh_trade28_quiet
+            }
+            else_if = {
+                limit = { exists = from has_country_flag = sh_mineral28_letter@from }
+                remove_country_flag = sh_mineral28_letter@from
+                sh_trade28_status = { PARTNER = from STATUS = LAPSED }
             }
         }
     }
@@ -101,7 +126,7 @@ country_event = {
         from = {
             remove_country_flag = sh_first_review@root
             if = {
-                limit = { sh_free = yes sh_first_review_allowed = yes }
+                limit = { sh_executive_room = yes sh_first_review_allowed = yes }
                 sh_update_action = yes
             }
         }
@@ -132,6 +157,15 @@ country_event = {
                 has_country_flag = sh_review28_shown@from
                 NOT = { has_country_flag = sh_mineral28_check@from }
             }
+            # The buyer has withdrawn this addressed case. Avoid exposing
+            # economic readings or the reason in the player-facing window.
+            AND = {
+                has_country_flag = sh_mineral28_check@from
+                exists = from
+                from = {
+                    NOT = { AND = { has_country_flag = sh_mineral28_report has_country_flag = sh_report has_country_flag = sh_due has_country_flag = sh_source@root } }
+                }
+            }
             NOT = { has_communications = from }
             from = { is_ai = no }
             is_at_war_with = from
@@ -156,6 +190,11 @@ country_event = {
                 sh_echo = yes
                 sh_trade28_receipt = { PARTNER = from }
             }
+            else_if = {
+                limit = { exists = from has_country_flag = sh_mineral28_check@from }
+                remove_country_flag = sh_mineral28_check@from
+                sh_trade28_status = { PARTNER = from STATUS = LAPSED }
+            }
         }
     }
     option = {
@@ -166,6 +205,11 @@ country_event = {
                 remove_country_flag = sh_mineral28_check@from
                 sh_mineral28_retract = yes
                 sh_trade28_receipt = { PARTNER = from }
+            }
+            else_if = {
+                limit = { exists = from has_country_flag = sh_mineral28_check@from }
+                remove_country_flag = sh_mineral28_check@from
+                sh_trade28_status = { PARTNER = from STATUS = LAPSED }
             }
         }
     }

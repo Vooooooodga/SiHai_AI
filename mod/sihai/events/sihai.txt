@@ -18,7 +18,7 @@ country_event = {
         if = {
             limit = { NOT = { has_global_flag = sh_boot_registered } }
             set_timed_global_flag = { flag = sh_boot_registered days = 3 }
-            log = "SIHAI REGISTER 0.28.13 first eligible AI"
+            log = "SIHAI REGISTER 0.28.14 first eligible AI"
         }
     }
 }
@@ -62,6 +62,7 @@ country_event = {
                 limit = { NOT = { has_country_flag = sh_repeat@from } }
                 set_timed_country_flag = { flag = sh_repeat@from days = 90 }
                 sh_close_partnership = yes
+                sh_inquiry28_end = yes
                 sh_end_quote = yes
                 sh_drop_project = yes
                 sh_forget = yes
@@ -84,7 +85,7 @@ country_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = { sh_can_ask = yes has_country_flag = sh_queue }
-    immediate = { sh_approach = yes }
+    immediate = { sh_consider_supply = yes }
 }
 country_event = {
     id = sihaiwater.4
@@ -121,7 +122,10 @@ country_event = {
                         limit = { from = { has_country_flag = sh_first_review@root } }
                         country_event = { id = sihaiwater.228 days = 62 scopes = { from = from } }
                     }
-                    # A single scheduled check-in for this report.
+                    # The initial message may include a promise to update.
+                    # The player reply in .311 is always voluntary.
+                    sh_pledge28_offer = yes
+                    # One scheduled check-in for this report.
                     country_event = { id = sihaiwater.15 days = 65 scopes = { from = from } }
                 }
                 else = {
@@ -169,12 +173,15 @@ country_event = {
         if = {
             limit = { sh_wait_possible = yes NOT = { has_country_flag = sh_decline@from } from = { has_source_for_sihai = yes } }
             if = {
-                # Only the unobserved update is peer-specific. A surplus report
-                # contains no promise to deliver. Keep the local retry independent.
+                # A missed explicit check-in can affect communication reliability.
+                # Never infer intent, delivery, or the supplier's private workload.
                 limit = {
                     has_country_flag = sh_spare
                     from = { sh_speaker = yes }
+                    has_country_flag = sh_pledge28_received@from
+                    has_country_flag = sh_rx_attempt
                     has_country_flag = sh_rx_open@from
+                    NOT = { has_country_flag = sh_mineral28_report }
                     is_difficulty > 1
                     has_country_flag = sh_due
                 }
@@ -183,12 +190,17 @@ country_event = {
                 remove_country_flag = sh_missed@from
                 set_timed_country_flag = { flag = sh_missed@from days = 900 }
                 sh_debit = { PEER = from }
-                log = "SIHAI NO UPDATE"
+                log = "SIHAI NO UPDATE promised check-in missing"
+            }
+            else_if = {
+                limit = { has_country_flag = sh_spare has_country_flag = sh_due }
+                log = "SIHAI REPORT no scored update"
             }
             remove_country_flag = sh_retry_local
             set_timed_country_flag = { flag = sh_retry_local days = 360 }
             log = "SIHAI UNRESOLVED [Root.GetName]"
         }
+        remove_country_flag = sh_pledge28_received@from
         sh_forget = yes
     }
 }
@@ -245,14 +257,15 @@ country_event = {
         }
         if = {
             limit = { sh_active = yes sh_deficit = yes }
+            # Renew on each monthly reading. The original two offset 95-day
+            # windows could lose confirmation in the middle of a long deficit.
+            remove_country_flag = sh_confirmed_short
             if = {
-                limit = { has_country_flag = sh_short NOT = { has_country_flag = sh_confirmed_short } }
-                set_timed_country_flag = { flag = sh_confirmed_short days = 95 }
+                limit = { has_country_flag = sh_short }
+                set_timed_country_flag = { flag = sh_confirmed_short days = 44 }
             }
-            if = {
-                limit = { NOT = { has_country_flag = sh_short } }
-                set_timed_country_flag = { flag = sh_short days = 95 }
-            }
+            remove_country_flag = sh_short
+            set_timed_country_flag = { flag = sh_short days = 44 }
             if = {
                 limit = {
                     sh_can_ask = yes
@@ -277,13 +290,14 @@ country_event = {
         else_if = {
             limit = {
                 sh_active = yes
-                OR = { has_country_flag = sh_short has_country_flag = sh_report has_country_flag = sh_asking }
+                OR = { has_country_flag = sh_short has_country_flag = sh_confirmed_short has_country_flag = sh_report has_country_flag = sh_asking }
             }
             if = {
                 limit = { has_country_flag = sh_report has_monthly_income = { resource = minerals value > -1 } }
                 # Own income can recover through production or the market. No counterparty receipt.
                 log = "SIHAI RECOVERED [Root.GetName]"
             }
+            sh_inquiry28_end = yes
             sh_forget = yes
             remove_country_flag = sh_short
             remove_country_flag = sh_confirmed_short
@@ -364,48 +378,48 @@ country_event = {
             }
         }
         if = {
+            limit = { sh_pledge28_channel = yes sh_free = yes }
+            sh_pledge28_reply = yes
+        }
+        else_if = {
+            # Only a competing activity can postpone an otherwise valid
+            # promise, once. The original assessment still closes at day 90.
             limit = {
-                sh_speaker = yes
-                sh_free = yes
-                is_at_war = no
-                sh_special_danger = no
-                has_communications = from
-                NOR = {
-                    is_at_war_with = from
-                    is_hostile = from
-                    has_rival = from
-                    has_country_flag = sh_alarm
-                    sh_sensitive_link = { PEER = from }
-                }
+                sh_028_active = yes
+                has_country_flag = sh_pledge28_sent@from
+                sh_pledge28_channel = yes
+                sh_free = no
             }
-            if = {
-                limit = { sh_surplus = yes }
-                sh_echo = yes
-            }
-            else = {
-                random_list = {
-                    80 = {
-                        modifier = { factor = 1.5 has_commercial_pact = from }
-                        modifier = { factor = 1.3 has_country_flag = sh_prompt@from }
-                        modifier = { factor = 0.8 has_country_flag = sh_late_peer@from }
-                        modifier = { factor = 1.25 is_egalitarian = yes }
-                        modifier = { factor = 0.5 has_country_flag = sh_guard }
-                        set_timed_country_flag = { flag = sh_pace days = 90 }
-                        sh_mineral28_retract = yes
-                    }
-                    20 = {
-                        modifier = { factor = 0 OR = { has_defensive_pact = from has_commercial_pact = from } }
-                        modifier = { factor = 1.7 opinion = { who = from value < -20 } }
-                        modifier = { factor = 1.25 is_authoritarian = yes }
-                        set_timed_country_flag = { flag = sh_reneged@from days = 720 }
-                    }
-                }
-            }
+            set_timed_country_flag = { flag = sh_pledge28_retry@from days = 15 }
+            country_event = { id = sihaiwater.416 days = 12 scopes = { from = from } }
         }
     }
 }
 
-# Normally day 85. A late human click cannot extend the day-90 report. Keep the original
+# Day 77 from the original answer. No substitute source or new promise.
+country_event = {
+    id = sihaiwater.416
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        sh_028_active = yes
+        exists = from
+        has_country_flag = sh_pledge28_sent@from
+        has_country_flag = sh_pledge28_retry@from
+        sh_pledge28_channel = yes
+        sh_free = yes
+        from = {
+            sh_028_active = yes
+            sh_update_channel = yes
+            has_country_flag = sh_pledge28_received@root
+            has_country_flag = sh_due
+            has_country_flag = sh_rx_attempt
+        }
+    }
+    immediate = { sh_pledge28_reply = yes }
+}
+
+# Normally day 85. A late reply can shorten the delay. Keep the original
 # supplier as ROOT for the existing policy and partnership scopes. No new
 # message or access to its private stock, workload or current willingness.
 country_event = {
@@ -447,7 +461,8 @@ country_event = {
                 }
                 from = {
                     sh_update_channel = yes
-                    sh_free = yes
+                    sh_executive_room = yes
+                    timed_flag_days_left = { flag = sh_source@root value > 90 }
                     has_country_flag = sh_rx_attempt
                     NOT = { has_country_flag = sh_due }
                 }

@@ -7,6 +7,7 @@ sihai_buffer = {
     weight = {
         weight = 0.04
         modifier = { factor = 2.5 sh_spot_open = yes }
+        modifier = { factor = 1.6 has_country_flag = sh_inquiry28_urgent sh_inquiry28_liquid = yes }
         modifier = { factor = 1.25 sh_runway_short = yes }
         modifier = { factor = 2 has_country_flag = sh_acute }
         modifier = { factor = 1.2 has_country_flag = sh_bridge }
@@ -14,7 +15,18 @@ sihai_buffer = {
         modifier = { factor = 1.15 is_xenophile = yes }
         modifier = { factor = 0.85 is_xenophobe = yes }
         modifier = { factor = 1.25 has_country_flag = sh_tight }
-        modifier = { factor = 0.90 has_country_flag = sh_spare NOT = { has_country_flag = sh_caution } }
+        # A favourable rumour cannot reduce the advanced buyer's buffer
+        # before an actual current follow-up. This is not a delivery.
+        modifier = {
+            factor = 0.90
+            has_country_flag = sh_spare
+            has_country_flag = sh_report
+            NOT = { has_country_flag = sh_caution }
+            OR = {
+                is_difficulty < 4
+                AND = { has_country_flag = sh_rx_attempt NOT = { has_country_flag = sh_due } }
+            }
+        }
         modifier = { factor = 1.5 has_resource = { type = minerals amount < 100 } }
         modifier = { factor = 1.2 is_at_war = yes }
     }

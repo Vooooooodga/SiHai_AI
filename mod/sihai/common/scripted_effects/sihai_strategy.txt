@@ -305,6 +305,9 @@ sh_vendor_reply = {
     from = { country_event = { id = $REPLY$ days = 12 scopes = { from = root } } }
 }
 sh_break_contact = {
+    remove_country_flag = sh_pledge28_sent@$PEER$
+    remove_country_flag = sh_pledge28_retry@$PEER$
+    remove_country_flag = sh_pledge28_received@$PEER$
     remove_country_flag = sh_withheld@$PEER$
     remove_country_flag = sh_reneged@$PEER$
     remove_country_flag = sh_focus28_later@$PEER$

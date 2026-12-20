@@ -158,6 +158,15 @@ country_event = {
                 has_country_flag = sh_trade28_mail
                 NOT = { has_country_flag = sh_trade28_letter@from }
             }
+            # The buyer has withdrawn this addressed case. Avoid exposing
+            # economic readings or the reason in the player-facing window.
+            AND = {
+                has_country_flag = sh_trade28_letter@from
+                exists = from
+                from = {
+                    NOT = { AND = { has_country_flag = sh_quote28_human@root has_country_flag = sh_quote_to@root OR = { has_country_flag = sh_seek_goods has_country_flag = sh_seek_power has_country_flag = sh_seek_food } } }
+                }
+            }
             NOT = { has_communications = from }
             from = { is_ai = no }
             is_at_war_with = from
@@ -181,6 +190,11 @@ country_event = {
                 remove_country_flag = sh_trade28_letter@from
                 from = { country_event = { id = sihaiwater.184 scopes = { from = root } } }
             }
+            else_if = {
+                limit = { exists = from has_country_flag = sh_trade28_letter@from }
+                remove_country_flag = sh_trade28_letter@from
+                sh_trade28_status = { PARTNER = from STATUS = LAPSED }
+            }
         }
     }
     option = {
@@ -191,6 +205,11 @@ country_event = {
                 remove_country_flag = sh_trade28_letter@from
                 from = { country_event = { id = sihaiwater.183 scopes = { from = root } } }
             }
+            else_if = {
+                limit = { exists = from has_country_flag = sh_trade28_letter@from }
+                remove_country_flag = sh_trade28_letter@from
+                sh_trade28_status = { PARTNER = from STATUS = LAPSED }
+            }
         }
     }
     option = {
@@ -200,6 +219,11 @@ country_event = {
                 limit = { sh_trade28_inquiry = yes has_country_flag = sh_trade28_letter@from }
                 remove_country_flag = sh_trade28_letter@from
                 set_country_flag = sh_trade28_quiet
+            }
+            else_if = {
+                limit = { exists = from has_country_flag = sh_trade28_letter@from }
+                remove_country_flag = sh_trade28_letter@from
+                sh_trade28_status = { PARTNER = from STATUS = LAPSED }
             }
         }
     }
@@ -234,6 +258,15 @@ country_event = {
                 has_country_flag = sh_review28_shown@from
                 NOT = { has_country_flag = sh_trade28_check@from }
             }
+            # The buyer has withdrawn this addressed case. Avoid exposing
+            # economic readings or the reason in the player-facing window.
+            AND = {
+                has_country_flag = sh_trade28_check@from
+                exists = from
+                from = {
+                    NOT = { AND = { has_country_flag = sh_quote28_human@root has_country_flag = sh_market_review has_country_flag = sh_market_review@root } }
+                }
+            }
             NOT = { has_communications = from }
             from = { is_ai = no }
             is_at_war_with = from
@@ -256,6 +289,11 @@ country_event = {
                 remove_country_flag = sh_trade28_check@from
                 from = { country_event = { id = sihaiwater.196 scopes = { from = root } } }
             }
+            else_if = {
+                limit = { exists = from has_country_flag = sh_trade28_check@from }
+                remove_country_flag = sh_trade28_check@from
+                sh_trade28_status = { PARTNER = from STATUS = LAPSED }
+            }
         }
     }
     option = {
@@ -265,6 +303,11 @@ country_event = {
                 limit = { sh_trade28_review = yes has_country_flag = sh_trade28_check@from }
                 remove_country_flag = sh_trade28_check@from
                 from = { country_event = { id = sihaiwater.197 scopes = { from = root } } }
+            }
+            else_if = {
+                limit = { exists = from has_country_flag = sh_trade28_check@from }
+                remove_country_flag = sh_trade28_check@from
+                sh_trade28_status = { PARTNER = from STATUS = LAPSED }
             }
         }
     }

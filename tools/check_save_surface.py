@@ -194,6 +194,14 @@ def check_owners(bodies, actions, text):
         gone = 'AND = { has_country_flag = sh_' + shown + ' NOT = { has_country_flag = ' + token + ' } }'
         require(len(guards)==1 and gone in guards[0] and 'NOT = { exists = from }' in guards[0]
                 and 'NOT = { has_communications = from }' in guards[0], 'Review abort conditions '+stamp)
+        if number in (304,305,311,313):
+            address={304:'sh_quote_to',305:'sh_market_review',311:'sh_wait',313:'sh_source'}[number]
+            require('has_country_flag = '+address+'@root' in guards[0]
+                    and 'has_resource =' not in guards[0] and 'has_monthly_income =' not in guards[0],
+                    'Review withdrawal address '+stamp)
+            require('sh_trade28_status' not in options[0] and all(
+                    'sh_trade28_status = { PARTNER = from STATUS = LAPSED }' in opt for opt in options[1:]),
+                    'Review invalid player choices '+stamp)
         if number in (305,313):
             require('flag = sh_review28_shown@from days = 280' in initial[0], 'Review follow-up')
         require(cancels == ['if = { limit = { exists = from } remove_country_flag = ' + token + ' } log ='],
@@ -285,7 +293,8 @@ def check(require_upgrade=False, candidate=None):
                            ('0.28.9 candidate', baseline('9623239')),
                            ('0.28.10 candidate', baseline('53ee6f7')),
                            ('0.28.11 candidate', baseline('24ffadc')),
-                           ('0.28.12 candidate', baseline('4c46aa3'))]:
+                           ('0.28.12 candidate', baseline('4c46aa3')),
+                           ('0.28.13 candidate', baseline('7591928'))]:
         version = label.split()[0]
         past, names, markers, legacy_reads, values, args, queued = index(scripts)
         changed = {k: (past[k], events.get(k)) for k in sorted(past) if events.get(k) != past[k]}

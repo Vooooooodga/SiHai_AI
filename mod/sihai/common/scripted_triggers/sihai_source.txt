@@ -47,3 +47,20 @@ sh_update_channel = {
         has_intel = { who = root intel = resource_production }
     }
 }
+
+# ROOT supplier, FROM requester. No inquiry into the requester's reserves.
+sh_pledge28_channel = {
+    sh_speaker = yes
+    is_at_war = no
+    sh_special_danger = no
+    exists = from
+    has_communications = from
+    NOR = {
+        is_at_war_with = from
+        is_hostile = from
+        has_rival = from
+        has_country_flag = sh_alarm
+        has_country_flag = sh_reset
+        sh_sensitive_link = { PEER = from }
+    }
+}

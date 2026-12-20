@@ -1,5 +1,5 @@
 # A repeat is an observable check-in. It is not a second independent source.
-# Callers .15 and .313 validate both parties, this exact report, current need and opportunity.
+# Callers .15, .416 and .313 validate both parties, this exact report, current need and opportunity.
 sh_echo = {
     if = {
         limit = { from = { has_country_flag = sh_due has_country_flag = sh_source@root has_country_flag = sh_report has_country_flag = sh_spare } }
@@ -9,6 +9,7 @@ sh_echo = {
         }
         from = {
             remove_country_flag = sh_due
+            remove_country_flag = sh_pledge28_received@root
             remove_country_flag = sh_caution
             if = {
                 limit = { is_difficulty > 1 }
@@ -20,11 +21,14 @@ sh_echo = {
             }
             log = "SIHAI FOLLOW UP"
             if = {
-                limit = { sh_free = yes }
+                limit = { sh_executive_room = yes }
                 sh_update_action = yes
             }
             else_if = {
-                limit = { NOT = { has_country_flag = sh_commit } }
+                limit = {
+                    NOT = { has_country_flag = sh_commit }
+                    timed_flag_days_left = { flag = sh_source@root value > 91 }
+                }
                 set_timed_country_flag = { flag = sh_deferred days = 24 }
                 set_timed_country_flag = { flag = sh_deferred@root days = 24 }
                 log = "SIHAI UPDATE HELD"
@@ -32,7 +36,17 @@ sh_echo = {
         }
         if = {
             limit = { from = { has_country_flag = sh_deferred has_country_flag = sh_deferred@root } }
-            country_event = { id = sihaiwater.120 days = 20 scopes = { from = from } }
+            # The source address lasts 180 days. .5 closes the case when
+            # 90 days remain. Pick one delay strictly inside that deadline.
+            if = {
+                limit = { from = { timed_flag_days_left = { flag = sh_source@root value > 110 } } }
+                country_event = { id = sihaiwater.120 days = 20 scopes = { from = from } }
+            }
+            else_if = {
+                limit = { from = { timed_flag_days_left = { flag = sh_source@root value > 100 } } }
+                country_event = { id = sihaiwater.120 days = 10 scopes = { from = from } }
+            }
+            else = { country_event = { id = sihaiwater.120 days = 1 scopes = { from = from } } }
         }
     }
 }
@@ -47,4 +61,72 @@ sh_update_action = {
             sh_strategy_spend = yes
         }
     }
+}
+
+# AI to AI only. A promise concerns a single follow-up, never an order
+# or a delivery. The recipient learns only the explicit public commitment.
+sh_pledge28_offer = {
+    if = {
+        limit = {
+            sh_028_active = yes
+            is_difficulty > 1
+            NOT = { has_country_flag = sh_alarm }
+            from = {
+                sh_028_active = yes
+                has_country_flag = sh_due
+                has_country_flag = sh_source@root
+                has_country_flag = sh_spare
+            }
+        }
+        random_list = {
+            45 = {
+                modifier = { factor = 1.5 has_commercial_pact = from }
+                modifier = { factor = 1.4 has_defensive_pact = from }
+                modifier = { factor = 1.35 has_country_flag = sh_prompt@from }
+                modifier = { factor = 0.6 has_country_flag = sh_late_peer@from }
+                modifier = { factor = 1.25 is_xenophile = yes }
+                modifier = { factor = 0.65 is_xenophobe = yes }
+                modifier = { factor = 0.4 is_difficulty > 3 sh_rationing = yes }
+                modifier = { factor = 0.5 is_difficulty > 4 has_country_flag = sh_joint_reserve }
+                set_timed_country_flag = { flag = sh_pledge28_sent@from days = 85 }
+                from = { set_timed_country_flag = { flag = sh_pledge28_received@root days = 100 } }
+                log = "SIHAI REPORT update promised"
+            }
+            55 = { log = "SIHAI REPORT no undertaking" }
+        }
+    }
+}
+# Same check for on-time and late replies. Re-read the supplier's own
+# position now. A deliberate decision to withhold does not get another draw.
+sh_pledge28_reply = {
+    if = {
+        limit = { sh_surplus = yes }
+        sh_echo = yes
+    }
+    else = {
+        random_list = {
+            80 = {
+                modifier = { factor = 1.5 has_commercial_pact = from }
+                modifier = { factor = 1.3 has_country_flag = sh_prompt@from }
+                modifier = { factor = 0.8 has_country_flag = sh_late_peer@from }
+                modifier = { factor = 1.25 is_egalitarian = yes }
+                modifier = { factor = 0.5 has_country_flag = sh_guard }
+                modifier = { factor = 1.5 has_country_flag = sh_pledge28_sent@from }
+                set_timed_country_flag = { flag = sh_pace days = 90 }
+                sh_mineral28_retract = yes
+            }
+            20 = {
+                modifier = { factor = 0 OR = { has_defensive_pact = from has_commercial_pact = from } }
+                modifier = { factor = 1.7 opinion = { who = from value < -20 } }
+                modifier = { factor = 1.25 is_authoritarian = yes }
+                # This private memory is never evidence for the correspondent.
+                if = {
+                    limit = { has_country_flag = sh_pledge28_sent@from }
+                    set_timed_country_flag = { flag = sh_reneged@from days = 720 }
+                }
+            }
+        }
+    }
+    remove_country_flag = sh_pledge28_sent@from
+    remove_country_flag = sh_pledge28_retry@from
 }

@@ -35,3 +35,55 @@ sh_spot_first = {
     # Give a recent referral a chance first.
     NOT = { has_country_flag = sh_hint }
 }
+
+# Buyer country. The urgency test never substitutes for stock market access.
+sh_inquiry28_liquid = {
+    sh_028_active = yes
+    sh_speaker = yes
+    sh_deficit = yes
+    resource_income_compare = { resource = minerals value < 0 }
+    is_at_war = no
+    sh_special_danger = no
+    is_difficulty > 2
+    can_buy_on_market = minerals
+    has_resource = { type = trade amount > 260 }
+    market_resource_price = { resource = minerals amount = 100 trade_type = market_buy value > 0 }
+    market_resource_price = { resource = minerals amount = 100 trade_type = market_buy value < 160 }
+    NOR = {
+        has_country_flag = sh_quote_case
+        has_country_flag = sh_market_review
+        has_country_flag = sh_report
+        has_country_flag = sh_asking
+        has_country_flag = sh_watch
+        has_country_flag = sh_defend
+        has_country_flag = sh_edge_gap
+        has_country_flag = sh_reset
+    }
+    OR = {
+        is_difficulty < 5
+        AND = {
+            has_monthly_income = { resource = trade value > 0 }
+            OR = { sh_committed_build = no has_resource = { type = trade amount > 450 } }
+        }
+    }
+}
+
+# Only before the first day-64 decision. Never scan planets from a budget.
+# This is a reason to leave the regular decision window open, not consent
+# to act. The actual choice will re-evaluate everything on the scheduled day.
+sh_inquiry28_local = {
+    is_difficulty > 3
+    sh_ore28_case = yes
+    timed_flag_days_left = { flag = sh_ore28_watch value > 106 }
+    sh_ore28_room = yes
+    NOT = { has_country_flag = sh_loss }
+    any_owned_colony = {
+        exists = planet
+        planet = {
+            OR = {
+                sh_ore28_urban = yes
+                AND = { root = { sh_ore28_funds = yes } sh_ore28_existing = yes }
+            }
+        }
+    }
+}

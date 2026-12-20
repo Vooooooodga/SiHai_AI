@@ -28,7 +28,7 @@ country_event = {
         from = {
             remove_country_flag = sh_first_review@root
             if = {
-                limit = { sh_free = yes sh_first_review_allowed = yes }
+                limit = { sh_executive_room = yes sh_first_review_allowed = yes }
                 sh_update_action = yes
             }
             else = { log = "SIHAI REPORT wait for update or let lapse" }

@@ -2,6 +2,16 @@
 
 按 [需求原表](requirements.psv) 编号。[M4](LIVE-M4.zh.md)只测了修订前的 `f40001b`。0.26.0 朋友包修正一处旧情报调用，[0.27.0](INTEGRATION-027.zh.md)、[0.27.1](INTELLIGENCE-0271.zh.md) 和 [0.27.2](DEVELOPMENT-0272.zh.md) 的变化尚未进游戏。“实测片段”只代表已观察到的局部现象。参见[改动清单](../CURRENT.zh.md)和[任务书](../GOAL.zh.md)。
 
+## 0.28.14 增补　[仅静态检查]
+
+| 对应需求 | 实际脚本 | 仍需验证 |
+|---|---|---|
+| 05、07、09、13、35、37 | 3、6 和 market 按本国收支、等待期限与矿区候选分流。预算重新检查合法性和报价 | 实际预算分配、市场订单、矿区选址 |
+| 24–27、31、49 | 4、5、15、120、228、416 与 source 分开历史信誉、本次确认和明确约定。接收方忙时按剩余时间选择一次复查 | 失约的真实发生率、长期信用修复、超时和中断 |
+| 54、56、60 | 183、196、197、304、305、311、313 的回执与失效保护。旧记录独立复核 | 游戏内窗口、旧档与退出 |
+
+[计时依据、旧实测和复核步骤](INTEGRATION-02814.zh.md)
+
 ## 0.28.13 增补　[仅静态检查]
 
 | 对应需求 | 实际脚本 | 仍需验证 |
@@ -203,7 +213,7 @@
 |---|---|---|---|---|
 |24 矿物短缺时主动问询、拒绝、隐瞒及纠正|实测片段|[T](../mod/sihai/common/scripted_triggers/sihai.txt) [E](../mod/sihai/events/sihai.txt) [F](../mod/sihai/common/scripted_effects/sihai.txt) [F.market](../mod/sihai/common/scripted_effects/sihai_market.txt) [E.quotes](../mod/sihai/events/sihai_quotes.txt)|`sh_need` 要求矿物少于 1000、月收入低于 −1 且有损失或短缺记录，`sh_can_ask` 再筛选，`sh_consider` 可调整姿态。其他三类商品可补报|核对自然问询率、拒答、真实成交与交付|
 |25 来源信誉、误报、失联、违约与宽恕|实测片段|[F.memory](../mod/sihai/common/scripted_effects/sihai_memory.txt) [F.source](../mod/sihai/common/scripted_effects/sihai_source.txt) [F.quotes](../mod/sihai/common/scripted_effects/sihai_quotes.txt) [E.quotes](../mod/sihai/events/sihai_quotes.txt) [T.quotes](../mod/sihai/common/scripted_triggers/sihai_quotes.txt)|`sh_credit`、`sh_debit` 按对象记回应，`sh_send_quote_update` 可更新或撤回，195–197 复核同一来源。同一供应方按能源、食物和消费品分别学习波动。主动更正可提高回应信用，消息时效单独计算。|脱困无法证明来信真实，仍缺故意误导归因和长期修复|
-|26 冷却时收信，稍后才行动|实测片段|[F.source](../mod/sihai/common/scripted_effects/sihai_source.txt) [E](../mod/sihai/events/sihai.txt) [E.choice](../mod/sihai/events/sihai_choice.txt) [T.source](../mod/sihai/common/scripted_triggers/sihai_source.txt)|`sh_echo` 收信时若受限则保留 `sh_deferred` 24 天，120 在 20 天后复查，`sh_update_action` 再决定是否行动。0.27.0 在矿物初次回信与外交承诺之间重新核实 90 天冷却，收到后第 62 天复核。|补战争、过期、重复和中断对照|
+|26 冷却时收信，稍后才行动|实测片段|[F.source](../mod/sihai/common/scripted_effects/sihai_source.txt) [E](../mod/sihai/events/sihai.txt) [E.choice](../mod/sihai/events/sihai_choice.txt) [T.source](../mod/sihai/common/scripted_triggers/sihai_source.txt)|`sh_echo` 收信时若受限则保留 `sh_deferred` 24 天，120 通常在 20 天后复查，0.28.14 按原期限可缩为 10 或 1 天，`sh_update_action` 再决定是否行动。0.27.0 在矿物初次回信与外交承诺之间重新核实 90 天冷却，收到后第 62 天复核。|补战争、过期、重复和中断对照|
 |27 限制外交通信频率与并行任务|部分|[T](../mod/sihai/common/scripted_triggers/sihai.txt) [T.accord](../mod/sihai/common/scripted_triggers/sihai_accord.txt) [F.accord](../mod/sihai/common/scripted_effects/sihai_accord.txt) [F.frontier](../mod/sihai/common/scripted_effects/sihai_frontier.txt) [T.quotes](../mod/sihai/common/scripted_triggers/sihai_quotes.txt) [T.strategy](../mod/sihai/common/scripted_triggers/sihai_strategy.txt) [T.campaign](../mod/sihai/common/scripted_triggers/sihai_campaign.txt)|`sh_free`、`sh_access_ready` 和 `sh_wait_for_quote` 限制并行，`sh_start_study` 只调查一国，站点与接触共享节奏。初次收信和战时学说共用决策排他条件。|查抢占、积压和长期等不到行动的议题|
 |28 第三国转介、双来源与主动预警|部分|[F.memory](../mod/sihai/common/scripted_effects/sihai_memory.txt) [F.warning](../mod/sihai/common/scripted_effects/sihai_warning.txt) [F.bulletin](../mod/sihai/common/scripted_effects/sihai_bulletin.txt) [E.bulletin](../mod/sihai/events/sihai_bulletin.txt) [T.bulletin](../mod/sihai/common/scripted_triggers/sihai_bulletin.txt)|`sh_introduce` 可转介，202–207 经一国转述再以 `sh_ask_origin` 求证，`sh_verified_front` 检查直接更新|转述不增加独立来源，须验三国作用域、失联和拒答|
 |29 比较公开信息和间谍建网|实测片段|[T.network](../mod/sihai/common/scripted_triggers/sihai_network.txt) [T.field](../mod/sihai/common/scripted_triggers/sihai_field.txt) [N](../mod/sihai/common/ai_espionage/spynetworks/sihai.txt) [A](../mod/sihai/common/ai_espionage/operations/sihai.txt) [E.field](../mod/sihai/events/sihai_field.txt) [E.intelligence](../mod/sihai/events/sihai_intelligence.txt) [T.intelligence](../mod/sihai/common/scripted_triggers/sihai_intelligence.txt) [F.intelligence](../mod/sihai/common/scripted_effects/sihai_intelligence.txt) [B.defense](../mod/sihai/common/ai_budget/sihai_defense.txt)|`sh_network_case`、`sh_ready_operation` 影响 `sihai_border_inquiry` 和 `sihai_collect`，16–18 跟踪调查。新增调查期间和行动完成后一日的独立判断。对同一邻国复核新鲜军力，再考虑临时造舰预算及在严格条件下改变经济政策。新增分支未实测。|验证调查收益、实际费用、政策、完工和中断，排除已有排队订单及被动情报的影响。|
@@ -280,7 +290,7 @@
 
 |文件名|原生文件|事件编号|
 |---|---|---|
-| `sihai.txt` | [B](../mod/sihai/common/ai_budget/sihai.txt) · [A](../mod/sihai/common/ai_espionage/operations/sihai.txt) · [N](../mod/sihai/common/ai_espionage/spynetworks/sihai.txt) · [P](../mod/sihai/common/economic_plans/sihai.txt) · [O](../mod/sihai/common/on_actions/sihai.txt) · [F](../mod/sihai/common/scripted_effects/sihai.txt) · [T](../mod/sihai/common/scripted_triggers/sihai.txt) · [E](../mod/sihai/events/sihai.txt) | 1、2、3、4、5、6、8、9、15、120 |
+| `sihai.txt` | [B](../mod/sihai/common/ai_budget/sihai.txt) · [A](../mod/sihai/common/ai_espionage/operations/sihai.txt) · [N](../mod/sihai/common/ai_espionage/spynetworks/sihai.txt) · [P](../mod/sihai/common/economic_plans/sihai.txt) · [O](../mod/sihai/common/on_actions/sihai.txt) · [F](../mod/sihai/common/scripted_effects/sihai.txt) · [T](../mod/sihai/common/scripted_triggers/sihai.txt) · [E](../mod/sihai/events/sihai.txt) | 1、2、3、4、5、6、8、9、15、120、416 |
 | `sihai_accord.txt` | [O](../mod/sihai/common/on_actions/sihai_accord.txt) · [F](../mod/sihai/common/scripted_effects/sihai_accord.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_accord.txt) · [E](../mod/sihai/events/sihai_accord.txt) | 142、143、144、145、153、146、152、147、148、149、150、151、154、155、158、159 |
 | `sihai_account.txt` | [F](../mod/sihai/common/scripted_effects/sihai_account.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_account.txt) | — |
 | `sihai_age.txt` | [O](../mod/sihai/common/on_actions/sihai_age.txt) · [F](../mod/sihai/common/scripted_effects/sihai_age.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_age.txt) · [E](../mod/sihai/events/sihai_age.txt) | 121 |

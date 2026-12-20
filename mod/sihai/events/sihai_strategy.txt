@@ -481,7 +481,10 @@ country_event = {
         country_event = { id = sihaiwater.185 days = 126 scopes = { from = from } }
         if = {
             limit = { sh_028_active = yes from = { sh_player28 = yes } }
-            from = { country_event = { id = sihaiwater.305 days = 80 scopes = { from = root } } }
+            from = {
+                sh_trade28_status = { PARTNER = root STATUS = ACK }
+                country_event = { id = sihaiwater.305 days = 80 scopes = { from = root } }
+            }
         }
         # No follow-up to an expired or undelivered AI response.
         else_if = {

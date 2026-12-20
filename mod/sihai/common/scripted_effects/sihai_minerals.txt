@@ -16,6 +16,7 @@ sh_mineral28_decline = {
 sh_mineral28_retract = {
     from = {
         sh_close_partnership = yes
+        remove_country_flag = sh_pledge28_received@root
         sh_forget = yes
         remove_country_flag = sh_missed@root
         remove_country_flag = sh_followed@root

@@ -21,7 +21,96 @@ sh_review_quote = {
         }
     }
 }
+sh_inquiry28_end = {
+    remove_country_flag = sh_inquiry28_pause
+    remove_country_flag = sh_inquiry28_urgent
+}
+# No passive flag can open a second transaction. A short hold is released
+# on a new pact shock, a government/war interruption or a recovered balance.
 sh_consider_supply = {
+    if = {
+        limit = { sh_028_active = yes is_difficulty > 2 }
+        sh_inquiry28_screen = yes
+    }
+    else = { sh_inquiry28_compare = yes }
+}
+# A first answer takes 30 to 45 days. A regular second assessment can take
+# over four months including a human's reply windows. Use only our current
+# net flow. The stock projection is neither a supply pledge nor real income.
+sh_inquiry28_screen = {
+    if = {
+        limit = { resource_income_compare = { resource = minerals value >= 0 } }
+        set_timed_country_flag = { flag = sh_inquiry28_pause days = 28 }
+        log = "SIHAI REPORT wait for next balance"
+    }
+    else = {
+        export_resource_stockpile_to_variable = { resource = minerals variable = sh_inquiry28_stock }
+        export_trigger_value_to_variable = {
+            trigger = resource_income_compare
+            parameters = { resource = minerals }
+            variable = sh_inquiry28_flow
+        }
+        if = {
+            limit = {
+                is_variable_set = sh_inquiry28_stock
+                is_variable_set = sh_inquiry28_flow
+                check_variable = { which = sh_inquiry28_flow value < 0 }
+            }
+            if = {
+                limit = { is_difficulty > 4 NOT = { has_country_flag = sh_loss } }
+                multiply_variable = { which = sh_inquiry28_flow value = 5 }
+            }
+            else = { multiply_variable = { which = sh_inquiry28_flow value = 2 } }
+            change_variable = { which = sh_inquiry28_stock value = sh_inquiry28_flow }
+            if = {
+                limit = { check_variable = { which = sh_inquiry28_stock value <= 0 } }
+                # Do not send a question that cannot be used before depletion.
+                set_timed_country_flag = { flag = sh_inquiry28_pause days = 28 }
+                if = {
+                    limit = { sh_inquiry28_liquid = yes NOT = { has_country_flag = sh_quote_lock } }
+                    set_timed_country_flag = { flag = sh_inquiry28_urgent days = 28 }
+                    set_timed_country_flag = { flag = sh_quote_lock days = 360 }
+                    log = "SIHAI REPORT near depletion, market budget"
+                }
+                else = { log = "SIHAI REPORT near depletion, no new order" }
+            }
+            else = { sh_inquiry28_compare = yes }
+        }
+        else = {
+            # An unreadable projection is not evidence of a safe wait.
+            set_timed_country_flag = { flag = sh_inquiry28_pause days = 28 }
+            log = "SIHAI REPORT projection unavailable"
+        }
+        if = { limit = { is_variable_set = sh_inquiry28_stock } clear_variable = sh_inquiry28_stock }
+        if = { limit = { is_variable_set = sh_inquiry28_flow } clear_variable = sh_inquiry28_flow }
+    }
+}
+# Compare three real alternatives when available. A near-term local
+# review cannot consume the opportunity to ask again indefinitely.
+sh_inquiry28_compare = {
+    if = {
+        limit = { sh_028_active = yes sh_inquiry28_local = yes }
+        random_list = {
+            45 = {
+                modifier = { factor = 1.5 has_country_flag = sh_self_supply }
+                modifier = { factor = 1.3 has_country_flag = sh_gain_minerals }
+                modifier = { factor = 0.6 has_country_flag = sh_cost_minerals }
+                modifier = { factor = 0.75 is_xenophile = yes }
+                modifier = { factor = 1.35 is_xenophobe = yes }
+                modifier = { factor = 0.8 has_country_flag = sh_hint }
+                set_timed_country_flag = { flag = sh_inquiry28_pause days = 70 }
+                log = "SIHAI REPORT leave room for local mining"
+            }
+            55 = {
+                modifier = { factor = 1.4 has_country_flag = sh_open_trade }
+                modifier = { factor = 1.25 is_megacorp = yes }
+                sh_inquiry28_external = yes
+            }
+        }
+    }
+    else = { sh_inquiry28_external = yes }
+}
+sh_inquiry28_external = {
     if = {
         limit = { sh_spot_first = yes }
         set_timed_country_flag = { flag = sh_quote_wait days = 55 }
