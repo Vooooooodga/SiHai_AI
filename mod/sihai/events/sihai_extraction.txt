@@ -11,7 +11,14 @@ country_event = {
             limit = { sh_ore28_case = no }
             log = "SIHAI EXTRACTION day 64 case closed [Root.GetName]"
         }
-        else_if = { limit = { sh_ore28_room = yes } sh_ore28_choose = yes }
+        else_if = {
+            limit = { sh_ore28_room = yes }
+            sh_ore28_choose = yes
+            if = {
+                limit = { sh_free = yes NOT = { has_country_flag = sh_local_lock } }
+                sh_ore28_develop = yes
+            }
+        }
         else = {
             log = "SIHAI EXTRACTION deferred to day 160 [Root.GetName]"
             country_event = { id = sihaiwater.331 days = 96 }
@@ -28,6 +35,10 @@ country_event = {
         if = {
             limit = { sh_ore28_case = yes sh_ore28_room = yes }
             sh_ore28_choose = yes
+            if = {
+                limit = { sh_free = yes NOT = { has_country_flag = sh_local_lock } }
+                sh_ore28_develop = yes
+            }
         }
         else = { log = "SIHAI EXTRACTION day 160 case closed [Root.GetName]" }
     }

@@ -72,7 +72,12 @@ def depth_check(mod, base, kind):
         if unsafe:
             print('Above the project margin:',', '.join(sorted(p[0] for p in unsafe)))
         return bool(unsafe)
-    return False
+    # 4.6.2 reported uninitialised calls and event dispatch inside the
+    # fifth scripted effect. Keep every literal path strictly below five.
+    unsafe = [p for p in paths.values() if len(p) > 4]
+    for path in sorted(unsafe):
+        print('Effect initialization risk:', ' -> '.join(path))
+    return bool(unsafe)
 
 
 def metadata(path):
@@ -147,6 +152,7 @@ for kinds, names in {
       post_communications_established post_communications_established_always_fire
       resolution_vetoed ship_order sign_commercial_pact sign_defensive_pact
       sign_non_aggression_pact sign_research_pact starbase_transfer war_entered''',
+    'colony':'pop_group_abducted',
     'country colony':'colony_attackers_win', 'country country':'colony_transfer system_controller_changed',
     '? country':'colony_ownerless', 'fleet':'fleet_detected starbase_disabled',
     'country fleet fleet':'entering_battle fleet_destroyed_victim space_battle_lost space_battle_won',
@@ -479,7 +485,7 @@ def main():
     p.add_argument('--mod',type=Path,default=DEFAULT)
     opt=p.parse_args()
     failed=depth_check(opt.mod,opt.game/'common','scripted_triggers')
-    depth_check(opt.mod,opt.game/'common','scripted_effects')
+    failed=depth_check(opt.mod,opt.game/'common','scripted_effects') or failed
     failed=check_scopes(opt.mod,opt.docs,opt.game/'common') or failed
     print('Literal source checks only. No engine execution or guarantee of live object validity.')
     return int(failed)

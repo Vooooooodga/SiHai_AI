@@ -39,7 +39,7 @@ country_event = {
                 }
             }
         }
-        log = "SIHAI UPGRADE 0.28.31 [Root.GetName] resumed"
+        log = "SIHAI UPGRADE 0.28.32 [Root.GetName] resumed"
         if = {
             limit = { NOT = { has_global_flag = sh_upgrade28_notice } }
             set_global_flag = sh_upgrade28_notice
@@ -77,5 +77,5 @@ country_event = {
         is_ai = no
         has_country_flag = sh_start
     }
-    immediate = { sh_retire28 = yes }
+    immediate = { sh_retire28 = yes sh_reopen = yes }
 }

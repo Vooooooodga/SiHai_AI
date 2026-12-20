@@ -5,7 +5,11 @@ sh_redirect_world = {
         weights = {
             base = 1
             modifier = { factor = 1.5 planet = { total_workforce_with_job_tag = { tags = { $PRODUCT$ } value > 300 } } }
-            modifier = { factor = 0.6 planet = { total_workforce_with_job_tag = { tags = { trade } value > 300 } } }
+            modifier = {
+                factor = 0.6
+                planet = { total_workforce_with_job_tag = { tags = { trade } value > 300 } }
+                NOT = { planet = { sh_craft32_shop = yes has_any_factory_zone = yes } }
+            }
             modifier = { factor = 1.3 root = { is_difficulty > 2 } planet = { $PEOPLE$ = yes } }
             modifier = { factor = 0.6 root = { is_megacorp = yes } planet = { sh_fitted_group = { JOB = trader APTITUDE = trait_thrifty } } }
         }

@@ -48,6 +48,7 @@ sh_gate_option = {
     }
     NOR = {
         has_country_flag = sh_gate_rest
+        has_country_flag = sh_raid32_harm@from
         has_country_flag = sh_recent_gate@from
         has_country_flag = sh_listening
         has_country_flag = sh_observing

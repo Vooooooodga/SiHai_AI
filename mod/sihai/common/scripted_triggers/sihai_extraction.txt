@@ -215,6 +215,8 @@ sh_ore28_observed = {
 # Planet only, also valid at the midpoint with a planet ROOT. Only a city
 # competes with an urban trade focus. No first mine changes a designation.
 sh_ore28_empty = {
+    sh_guild32_city = no
+    sh_rite32_site = no
     OR = {
         AND = { is_capital = yes has_designation = col_capital }
         AND = { is_capital = no has_designation = col_mining }

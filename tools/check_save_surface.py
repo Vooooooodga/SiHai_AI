@@ -141,9 +141,9 @@ def check_owners(bodies, actions, text):
     require(re.search(r'\bon_new_country_selected\s*=\s*\{\s*events\s*=\s*\{\s*sihaiwater\.389\s*\}',actions),
             'Missing country selection hook')
     require(' '.join(bodies[callback].split()).endswith(
-        'trigger = { is_multiplayer = no is_ai = no has_country_flag = sh_start } immediate = { sh_retire28 = yes }'),
+        'trigger = { is_multiplayer = no is_ai = no has_country_flag = sh_start } immediate = { sh_retire28 = yes sh_reopen = yes }'),
         'Review control change guard')
-    require('limit = { sh_machine = no } sh_retire28 = yes' in ' '.join(bodies['sihaiwater.6'].split()),
+    require('limit = { sh_machine = no } sh_retire28 = yes sh_reopen = yes' in ' '.join(bodies['sihaiwater.6'].split()),
             'Lost monthly fallback')
     retire = [' '.join(b.split()) for k,b,d in blocks(text) if not d and k == 'sh_retire28']
     require(retire == ['remove_country_flag = sh_start remove_country_flag = sh_campaign_028 '
@@ -151,11 +151,11 @@ def check_owners(bodies, actions, text):
                        'remove_country_flag = sh_temper31_set remove_country_flag = sh_temper31_careful '
                        'remove_country_flag = sh_temper31_measured remove_country_flag = sh_temper31_enterprising '
                        'remove_country_flag = sh_temper31_local remove_country_flag = sh_temper31_balanced '
-                       'remove_country_flag = sh_temper31_outward sh_cancel_campaign = yes sh_reopen = yes'],
+                       'remove_country_flag = sh_temper31_outward sh_cancel_campaign = yes'],
             'Review retirement cleanup')
     # Traverse literal local cleanup calls. Any additional operation needs review.
     local = {k:b for k,b,d in blocks(text) if not d and k.startswith('sh_')}
-    seen, pending = set(), ['sh_retire28']
+    seen, pending = set(), ['sh_retire28','sh_reopen']
     allowed = set(('if limit OR NOT root every_relation log is_variable_set clear_variable '
                    'remove_country_flag set_country_flag set_timed_country_flag has_country_flag '
                    'days flag AXIS PARTY PEER sh_028_active').split())
@@ -317,7 +317,8 @@ def check(require_upgrade=False, candidate=None):
                            ('0.28.27 candidate', baseline('44ce083')),
                            ('0.28.28 candidate', baseline('fbc7089')),
                            ('0.28.29 candidate', baseline('235c07d')),
-                           ('0.28.30 candidate', baseline('92f3031'))]:
+                           ('0.28.30 candidate', baseline('92f3031')),
+                           ('0.28.31 candidate', baseline('6ce2d4b'))]:
         version = label.split()[0]
         past, names, markers, legacy_reads, values, args, queued = index(scripts)
         changed = {k: (past[k], events.get(k)) for k in sorted(past) if events.get(k) != past[k]}

@@ -46,6 +46,12 @@ sh_gate_decide = {
                     sh_joint_alert = yes
                 }
             }
+            modifier = {
+                factor = 0
+                has_valid_civic = civic_barbaric_despoilers
+                from = { has_closed_borders = root }
+                NOT = { has_defensive_pact = from }
+            }
             modifier = { factor = 1.5 is_xenophile = yes }
             modifier = { factor = 0.5 is_xenophobe = yes }
             modifier = { factor = 1.25 is_megacorp = yes }

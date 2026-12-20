@@ -10,6 +10,7 @@ sh_staff28_try = {
             modifier = { factor = 2 planet = { free_jobs_of_type = { job = $JOB$ include_deprioritized_jobs = no value >= 100 } } }
         }
         planet = {
+            sh_staff28_evaluate = { JOB = $JOB$ }
             sh_staff31_apply = { JOB = $JOB$ }
         }
     }
@@ -22,12 +23,19 @@ sh_staff31_industry = {
             base = 1
             modifier = { factor = 2 planet = { free_jobs_of_type = { job = $JOB$ include_deprioritized_jobs = no value >= 100 } } }
             modifier = { factor = 1.35 planet = { has_designation = $TYPE$ } }
+            modifier = {
+                factor = 1.55
+                root = { has_country_flag = sh_make_consumer_goods }
+                planet = { sh_craft32_shop = yes has_any_factory_zone = yes }
+            }
         }
-        planet = { sh_staff31_apply = { JOB = $JOB$ } }
+        planet = {
+            sh_staff28_evaluate = { JOB = $JOB$ }
+            sh_staff31_apply = { JOB = $JOB$ }
+        }
     }
 }
 sh_staff31_apply = {
-    sh_staff28_evaluate = { JOB = $JOB$ }
     if = {
         limit = { is_variable_set = sh_staff28_before }
         if = {

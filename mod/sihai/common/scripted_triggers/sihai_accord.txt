@@ -59,6 +59,7 @@ sh_access_candidate = {
         is_neighbor_of = prev
         can_control_access_for = prev
         opinion = { who = prev value >= 0 }
+        NOT = { has_country_flag = sh_raid32_harm@prev }
         OR = {
             AND = { has_country_flag = sh_bill_firm has_commercial_pact = prev }
             AND = { has_country_flag = sh_bill_lab has_research_agreement = prev }

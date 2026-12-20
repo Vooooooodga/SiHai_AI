@@ -22,3 +22,5 @@ on_post_government_changed = { events = { sihaiwater.8 } }
 on_war_entered = { events = { sihaiwater.8 } }
 on_country_ethos_changed = { events = { sihaiwater.8 } }
 on_sign_commercial_pact = { events = { sihaiwater.9 } }
+
+on_pop_group_abducted = { events = { sihaiwater.480 } }

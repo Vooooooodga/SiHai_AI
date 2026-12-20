@@ -91,7 +91,7 @@ sh_collective_industry = {
         }
         27 = {
             modifier = { factor = 1.4 has_country_flag = sh_previous_shortfall }
-            modifier = { factor = 1.3 has_valid_civic = civic_machine_assimilator }
+            modifier = { factor = 1.3 has_valid_civic = civic_machine_assimilator sh_assim32_housing = yes }
             log = "SIHAI INDUSTRY collective retain current designations"
         }
     }

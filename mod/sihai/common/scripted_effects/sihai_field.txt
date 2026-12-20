@@ -69,9 +69,8 @@ sh_inconclusive = {
     }
     sh_end_inquiry = yes
 }
+# Run only after the caller has updated the live fleet reading.
 sh_closed_with_intel = {
-    remove_country_flag = sh_empty@from
-    sh_assess_visible = yes
     sh_end_inquiry = yes
     sh_probe_review = yes
     log = "SIHAI CURRENT fleet assessment"

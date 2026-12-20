@@ -265,6 +265,10 @@ country_event = {
                         }
                         # Consume any pending annual mine decision only here.
                         sh_ore28_choose = yes
+                        if = {
+                            limit = { sh_free = yes NOT = { has_country_flag = sh_local_lock } }
+                            sh_ore28_develop = yes
+                        }
                     }
                     else = { sh_staff28_try = { JOB = miner MIN = 50 } }
                     if = {

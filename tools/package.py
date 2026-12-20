@@ -71,7 +71,7 @@ def package(target):
                      'WARNING_TITLE WARNING_TEXT UPGRADE_TITLE UPGRADE_TEXT').split()
             expected_keys = {'SIHAI_' + part for part in parts}
             expected_keys.update(('sihai_opinion_route_kept', 'sihai_opinion_route_gap','sihai_opinion_aid_seen'))
-            expected_keys.update(('decision_sihai_inbox', 'decision_sihai_inbox_desc'))
+            expected_keys.update(('decision_sihai_inbox', 'decision_sihai_inbox_desc', 'any_job_pop_group_trigger'))
             messages_by_name = {}
             for row in lines[1:]:
                 match = re.fullmatch(r' (\w+):0 "([^"]+)"', row)

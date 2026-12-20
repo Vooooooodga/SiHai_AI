@@ -134,6 +134,8 @@ sh_factory_site = {
 }
 sh_forge_site = {
     sh_processing_site = yes
+    # Preserve staffed craft shops in peacetime if still running short.
+    OR = { sh_craft32_shop = no owner = { resource_income_compare = { resource = consumer_goods value >= 6 } } }
     sh_crew31_work = { JOB = foundry }
     NOT = { has_carrier_flag = has_material_requisitorium }
     OR = {
@@ -151,6 +153,11 @@ sh_science_site = {
     sh_processing_site = yes
     has_designation = col_city
     has_any_research_zone = yes
+    OR = {
+        num_assigned_jobs = { job = engineer value > 0 }
+        num_assigned_jobs = { job = biologist value > 0 }
+        num_assigned_jobs = { job = physicist value > 0 }
+    }
     total_workforce_with_job_tag = { tags = { research } value > 0 }
 }
 sh_processing_country = {
@@ -206,6 +213,12 @@ sh_steel31_need = {
     resource_income_compare = { resource = alloys value < 15 }
     OR = {
         has_country_flag = sh_home_breached
+        AND = {
+            has_valid_civic = civic_fanatic_purifiers
+            used_naval_capacity_percent < 0.65
+            has_resource = { type = alloys amount < 400 }
+            has_resource = { type = consumer_goods amount > 650 }
+        }
         has_country_flag = sh_recent_defeat
         has_country_flag = sh_line_refit
         has_country_flag = sh_outlook_bad
@@ -233,4 +246,31 @@ sh_world_program = {
         sh_forge_ready = yes
         sh_research_site_ready = yes
     }
+}
+
+# Planet scope. Use occupied jobs here. Extra research on initiates and
+# trade on artisans do not establish research institutes or trader jobs.
+sh_guild32_city = {
+    has_designation = col_city
+    owner = { has_valid_civic = civic_merchant_guilds }
+    num_assigned_jobs = { job = politician value > 0 }
+    OR = {
+        has_any_trade_zone = yes
+        num_assigned_jobs = { job = trader value > 0 }
+        total_workforce_with_job_tag = { tags = { trade } value >= 150 }
+    }
+}
+sh_rite32_site = {
+    owner = {
+        OR = { has_valid_civic = civic_death_cult has_valid_civic = civic_death_cult_corporate }
+        is_superstitious_beliefs_empire = no
+    }
+    num_assigned_jobs = { job = mortal_initiate value > 0 }
+    num_assigned_jobs = { job = bureaucrat value > 0 }
+}
+sh_craft32_shop = {
+    owner = { OR = { has_valid_civic = civic_crafters has_valid_civic = civic_corporate_crafters } }
+    num_assigned_jobs = { job = artisan value >= 100 }
+    num_assigned_jobs = { job = trader value < 1 }
+    NOT = { has_any_trade_zone = yes }
 }

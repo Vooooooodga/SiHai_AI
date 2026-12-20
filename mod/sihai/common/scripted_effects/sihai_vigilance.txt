@@ -31,17 +31,8 @@ sh_hedge28_drop = {
 # Day 30. A live reading replaces the prior, independent of whether the
 # patrol can still see a contact. No new scan, order, or timer extension.
 sh_hedge28_review = {
+    # Reached only when the event has no new qualifying fleet reading.
     if = {
-        limit = {
-            sh_live_front = yes
-            NOT = { has_truce = from }
-            has_intel = { who = from intel = relative_fleet }
-        }
-        sh_hedge28_drop = { PEER = from }
-        sh_assess_visible = yes
-        log = "SIHAI OUTLOOK replaced by current assessment"
-    }
-    else_if = {
         limit = {
             sh_live_front = yes
             NOT = { has_truce = from }

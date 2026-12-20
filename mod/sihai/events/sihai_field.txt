@@ -21,6 +21,8 @@ country_event = {
             log = "SIHAI PROBE visible during watch [Root.GetName] / [From.GetName]"
             # Close the evidence decision now. Preserve only a receipt for
             # this same live gather, even before the normal horizon.
+            remove_country_flag = sh_empty@from
+            sh_assess_visible = yes
             sh_closed_with_intel = yes
             if = {
                 limit = { sh_own_operation = yes }
@@ -191,6 +193,8 @@ country_event = {
         else_if = {
             limit = { has_intel = { who = from intel = relative_fleet } }
             log = "SIHAI PROBE visible after receipt [Root.GetName] / [From.GetName]"
+            remove_country_flag = sh_empty@from
+            sh_assess_visible = yes
             sh_closed_with_intel = yes
         }
         else_if = {

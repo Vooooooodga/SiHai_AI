@@ -124,3 +124,52 @@ country_event = {
         }
     }
 }
+
+# Same participants as stock action.121. ROOT is the transferred group,
+# FROM the colony it left. No new message, relationship score or pop order.
+pop_group_event = {
+    id = sihaiwater.480
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        is_multiplayer = no
+        exists = from
+        exists = from.owner
+        exists = root.planet
+        exists = root.planet.owner
+        root.planet.owner = { NOT = { is_same_value = from.owner } }
+    }
+    immediate = {
+        root.planet.owner = {
+            if = {
+                limit = {
+                    sh_active = yes
+                    has_valid_civic = civic_barbaric_despoilers
+                    root.planet = { free_housing < 0 }
+                    NOT = { has_country_flag = sh_raid32_arrivals }
+                }
+                set_timed_country_flag = { flag = sh_raid32_arrivals days = 720 }
+                log = "SIHAI RAID housing pressure at destination"
+            }
+            from.owner = {
+                if = {
+                    limit = { sh_active = yes }
+                    if = {
+                        limit = { NOT = { has_country_flag = sh_raid32_loss } }
+                        set_timed_country_flag = { flag = sh_raid32_loss days = 720 }
+                        log = "SIHAI RAID local protection after abduction"
+                    }
+                    # Credit no unidentified perpetrator. One memory per peer
+                    # with a fixed deadline even after repeated strikes.
+                    if = {
+                        limit = {
+                            has_communications = prev
+                            NOT = { has_country_flag = sh_raid32_harm@prev }
+                        }
+                        set_timed_country_flag = { flag = sh_raid32_harm@prev days = 4320 }
+                    }
+                }
+            }
+        }
+    }
+}

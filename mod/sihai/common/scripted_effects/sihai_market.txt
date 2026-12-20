@@ -32,7 +32,10 @@ sh_consider_supply = {
         limit = { sh_028_active = yes is_difficulty > 2 }
         sh_inquiry28_screen = yes
     }
-    else = { sh_inquiry28_compare = yes }
+    if = {
+        limit = { NOT = { has_country_flag = sh_inquiry28_pause } }
+        sh_inquiry28_compare = yes
+    }
 }
 # A first answer takes 30 to 45 days. A regular second assessment can take
 # over four months including a human's reply windows. Use only our current
@@ -69,7 +72,6 @@ sh_inquiry28_screen = {
             }
             else = { log = "SIHAI REPORT near depletion, no new order" }
         }
-        else = { sh_inquiry28_compare = yes }
     }
     else = {
         # An unreadable projection is not evidence of a safe wait.
@@ -98,11 +100,10 @@ sh_inquiry28_compare = {
             55 = {
                 modifier = { factor = 1.4 has_country_flag = sh_open_trade }
                 modifier = { factor = 1.25 is_megacorp = yes }
-                sh_inquiry28_external = yes
+                log = "SIHAI REPORT no local hold"
             }
         }
     }
-    else = { sh_inquiry28_external = yes }
 }
 sh_inquiry28_external = {
     if = {

@@ -18,7 +18,7 @@ country_event = {
         if = {
             limit = { NOT = { has_global_flag = sh_boot_registered } }
             set_timed_global_flag = { flag = sh_boot_registered days = 3 }
-            log = "SIHAI REGISTER 0.28.31 first eligible AI"
+            log = "SIHAI REGISTER 0.28.32 first eligible AI"
         }
     }
 }
@@ -100,7 +100,13 @@ country_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = { sh_can_ask = yes has_country_flag = sh_queue }
-    immediate = { sh_consider_supply = yes }
+    immediate = {
+        sh_consider_supply = yes
+        if = {
+            limit = { NOT = { has_country_flag = sh_inquiry28_pause } }
+            sh_inquiry28_external = yes
+        }
+    }
 }
 country_event = {
     id = sihaiwater.4
@@ -274,6 +280,7 @@ country_event = {
         if = {
             limit = { sh_machine = no }
             sh_retire28 = yes
+            sh_reopen = yes
         }
         else = {
             if = {
@@ -353,6 +360,10 @@ country_event = {
                     NOR = { has_country_flag = sh_queue has_country_flag = sh_probe has_country_flag = sh_retry_local has_country_flag = sh_quote_case }
                 }
                 sh_consider_supply = yes
+                if = {
+                    limit = { NOT = { has_country_flag = sh_inquiry28_pause } }
+                    sh_inquiry28_external = yes
+                }
             }
             if = {
                 limit = {

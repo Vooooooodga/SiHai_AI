@@ -59,6 +59,7 @@ sh_update_action = {
         sh_consider = yes
         if = {
             limit = { has_country_flag = sh_commit }
+            sh_open_partnership = yes
             sh_strategy_spend = yes
         }
     }

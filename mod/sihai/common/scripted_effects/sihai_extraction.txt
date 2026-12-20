@@ -88,10 +88,6 @@ sh_ore28_choose = {
     remove_country_flag = sh_ore28_watch
     # Even an unchanged native employment review spends this decision.
     sh_staff28_try = { JOB = miner MIN = 50 }
-    if = {
-        limit = { sh_free = yes NOT = { has_country_flag = sh_local_lock } }
-        sh_ore28_develop = yes
-    }
 }
 sh_ore28_develop = {
     # Only compare sites that can use a new district now. A capital

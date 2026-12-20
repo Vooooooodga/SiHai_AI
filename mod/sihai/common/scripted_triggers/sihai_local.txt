@@ -43,6 +43,7 @@ sh_live_front = {
 }
 sh_standard_defence = {
     OR = {
+        has_country_flag = sh_raid32_loss
         is_at_war = yes
         has_country_flag = sh_defend
         has_country_flag = sh_edge_gap

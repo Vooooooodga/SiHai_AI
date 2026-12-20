@@ -23,7 +23,17 @@ country_event = {
                 has_country_flag = sh_hedge28_peer@from
                 has_country_flag = sh_hedge28_live
             }
-            sh_hedge28_review = yes
+            if = {
+                limit = {
+                    sh_live_front = yes
+                    NOT = { has_truce = from }
+                    has_intel = { who = from intel = relative_fleet }
+                }
+                sh_hedge28_drop = { PEER = from }
+                sh_assess_visible = yes
+                log = "SIHAI OUTLOOK replaced by current assessment"
+            }
+            else = { sh_hedge28_review = yes }
         }
         if = {
             limit = { NOR = { has_country_flag = sh_edge_gap has_country_flag = sh_edge_patrol } }

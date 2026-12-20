@@ -1,5 +1,7 @@
 # 四海 AI 的 65 项需求如何落到《群星》脚本
 
+[0.28.32 实测](INTEGRATION-02832.zh.md)记录四种自主方向和勘测报错。[文明差异和开发顺序](CIVILIZATIONS.zh.md)列出验收要求。
+
 [0.28.31 加载未通过](INTEGRATION-02831.zh.md)。涉及国家优先事项、通行权、星球就业与复核。主菜单正常退出，未验收局内表现。
 
 按 [需求原表](requirements.psv) 编号。[M4](LIVE-M4.zh.md)只测了修订前的 `f40001b`。0.26.0 朋友包修正一处旧情报调用，[0.27.0](INTEGRATION-027.zh.md)、[0.27.1](INTELLIGENCE-0271.zh.md) 和 [0.27.2](DEVELOPMENT-0272.zh.md) 的变化尚未进游戏。“实测片段”只代表已观察到的局部现象。参见[改动清单](../CURRENT.zh.md)和[任务书](../GOAL.zh.md)。
@@ -473,7 +475,7 @@
 | `sihai_employment.txt` | [F](../mod/sihai/common/scripted_effects/sihai_employment.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_employment.txt) | — |
 | `sihai_encounters.txt` | [O](../mod/sihai/common/on_actions/sihai_encounters.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_encounters.txt) · [F](../mod/sihai/common/scripted_effects/sihai_encounters.txt) · [E](../mod/sihai/events/sihai_encounters.txt) | 421、422、423、424 |
 | `sihai_estimate.txt` | [F](../mod/sihai/common/scripted_effects/sihai_estimate.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_estimate.txt) | — |
-| `sihai_external.txt` | [T](../mod/sihai/common/scripted_triggers/sihai_external.txt) · [E](../mod/sihai/events/sihai_external.txt) | 30、31 |
+| `sihai_external.txt` | [T](../mod/sihai/common/scripted_triggers/sihai_external.txt) · [E](../mod/sihai/events/sihai_external.txt) | 30、31、480 |
 | `sihai_field.txt` | [F](../mod/sihai/common/scripted_effects/sihai_field.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_field.txt) · [E](../mod/sihai/events/sihai_field.txt) | 16、17、18 |
 | `sihai_envoy.txt` | [M](../mod/sihai/common/message_types/sihai_envoy.txt) · [F](../mod/sihai/common/scripted_effects/sihai_envoy.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_envoy.txt) · [E](../mod/sihai/events/sihai_envoy.txt) | 396、397、398 |
 | `sihai_extraction.txt` | [F](../mod/sihai/common/scripted_effects/sihai_extraction.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_extraction.txt) · [E](../mod/sihai/events/sihai_extraction.txt) | 330、331、332、394、395、431、439 |

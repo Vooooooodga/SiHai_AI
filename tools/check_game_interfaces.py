@@ -33,6 +33,7 @@ LITERAL = {
 # Declared root types reviewed against common/on_actions/00_on_actions.txt
 # and the matching stock events. This table does not test the engine callback.
 ENTRY = {
+    'on_pop_group_abducted': (480,'pop_group'),
     'on_leaving_system_fleet': (444,'fleet'),
     'on_system_controller_changed': (453,'system'),
     'on_system_lost': (452,'country'),
@@ -390,6 +391,10 @@ def check_inquiry(events, effects, triggers, budget):
     accept=effects['sh_accept']
     echo=effects['sh_echo']
     offer=effects['sh_pledge28_offer']
+    for n in (3,6):
+        expect('sh_consider_supply = yes if = { limit = { NOT = { has_country_flag = sh_inquiry28_pause } } sh_inquiry28_external = yes }' in events[n], 'Supply pause lost')
+    expect('sh_inquiry28_screen = yes } if = { limit = { NOT = { has_country_flag = sh_inquiry28_pause } } sh_inquiry28_compare = yes }' in effects['sh_consider_supply'], 'Shortfall before comparison')
+    expect('sh_consider = yes if = { limit = { has_country_flag = sh_commit } sh_open_partnership = yes sh_strategy_spend = yes }' in effects['sh_update_action'], 'Commit before scheduling and spending')
     stance=triggers['sh_cooperate']
     monthly=events[6]
     expect(duration(monthly,'sh_short')==duration(monthly,'sh_confirmed_short')==44
@@ -698,8 +703,9 @@ def check_vigilance(base, events, effects, triggers, budget):
     ordered(events[50],'has_country_flag = sh_edge_check@from','sh_sample_edge = yes',
             'flag = sh_edge_check@from days = 35',
             'has_country_flag = sh_hedge28_peer@from','sh_hedge28_review = yes')
-    ordered(effects['sh_hedge28_review'],'sh_live_front = yes','has_intel = { who = from intel = relative_fleet }',
-            'sh_hedge28_drop = { PEER = from }','sh_assess_visible = yes','sh_hedge28_spending = yes',
+    ordered(events[50],'sh_live_front = yes','has_intel = { who = from intel = relative_fleet }',
+            'sh_hedge28_drop = { PEER = from }','sh_assess_visible = yes','sh_hedge28_review = yes')
+    ordered(effects['sh_hedge28_review'],'sh_live_front = yes','sh_hedge28_spending = yes',
             'sh_use_fleet_prior = yes','sh_hedge28_drop = { PEER = from }')
     expect('set_timed_country_flag' not in effects['sh_hedge28_review']
            and not re.search(r'\b(set_policy|add_resource|sh_begin_inquiry|relative_power)\b',
@@ -1019,6 +1025,34 @@ def check_reports(base, local, events, links, ids, docs):
     expect('sh_two_prompt@from' not in triggers['sh_uses_one_way_route'], 'Correspondence vetoes self-interest')
     for name in set(re.findall(r'has_ai_personality = (\w+)',own)):
         expect(name in set(HEADER.findall(folder(base/'personalities'))),'Unknown personality '+name)
+    # Empire-specific choices, the raid callback and its restricted memory.
+    for k in ('sh_approach','sh_request_access','sh_supplier_choice'):
+        expect('sh_helped@prev' not in effects[k], 'Commercial signature counted again by '+k)
+    pieces(effects['sh_request_access'],'has_country_flag = sh_aim31_lab has_research_agreement = prev',
+           'has_valid_civic = civic_merchant_guilds has_commercial_pact = prev')
+    pieces(effects['sh_research_choice'],'civic_hive_devouring_swarm has_country_flag = sh_bill_lab',
+           'civic_technocracy has_country_flag = sh_aim31_lab')
+    pieces(triggers['sh_changeable_world'],'sh_guild32_city = no','sh_rite32_site = no')
+    pieces(triggers['sh_ore28_empty'],'sh_guild32_city = no','sh_rite32_site = no')
+    pieces(triggers['sh_rite32_site'],'job = bureaucrat value > 0','job = mortal_initiate value > 0')
+    pieces(triggers['sh_guild32_city'],'job = politician value > 0','civic_merchant_guilds')
+    pieces(triggers['sh_craft32_shop'],'civic_crafters','civic_corporate_crafters','job = artisan value >= 100')
+    pieces(triggers['sh_steel31_need'],'civic_fanatic_purifiers','used_naval_capacity_percent < 0.65')
+    pieces(triggers['sh_assim32_housing'],'free_housing < 0','is_being_assimilated = yes')
+    pieces(triggers['sh_ward32_placement'],'bio_trophy_unemployment','is_hospitality_servitor_empire = no')
+    pieces(bodies[480],'exists = from.owner','exists = root.planet.owner','is_same_value = from.owner',
+           'has_valid_civic = civic_barbaric_despoilers','root.planet = { free_housing < 0 }',
+           'sh_active = yes','has_communications = prev','sh_raid32_harm@prev days = 4320')
+    expect(bodies[480].count('sh_active = yes')==2 and not re.search(
+        r'\b(?:add_opinion_modifier|set_closed_borders|set_policy|country_event|add_resource|declare_war)\b',bodies[480]),
+        'Raid callback must only record the incident on eligible sides')
+    for k in ('sh_gate_option','sh_player28_invite'):
+        pieces(triggers[k],'sh_raid32_harm@from')
+    pieces(triggers['sh_access_candidate'],'sh_raid32_harm@prev')
+    pieces(bodies[144],'sh_raid32_harm@from')
+    expect('sh_raid32_harm' not in bodies[147], 'Do not retroactively cancel an outstanding promise')
+    vanilla=compact(read(base.parent/'events'/'on_action_events_2.txt'))
+    pieces(vanilla,'pop_group_event = { id = action.121','scope = root.planet.owner','scope = from')
     pieces(triggers['sh_envoy28_same'],'sh_envoy28_bond@from sh_envoy28_bond_reason = { PEER = from }')
     pieces(triggers['sh_envoy28_peer'],'sh_envoy28_bond_reason = { PEER = prev }','has_truce = prev')
     pieces(effects['sh_forget_stakes'],'sh_bond28_forget =','remove_country_flag = sh_envoy28_bond@$PEER$')
@@ -1567,9 +1601,13 @@ def check_extraction(base, local, docs):
     expect(sorted(calls)==sorted(list(expected.items())+[('miner','50')]*2) and set(expected)<=jobs,
            'Review vacancy thresholds and stock job names')
     expect(len(re.findall(r'\bcheck_planet_employment\s*=',sources))==1
-           and len(re.findall(r'\bsh_staff28_evaluate\s*=',sources))==3,
+           and len(re.findall(r'\bsh_staff28_evaluate\s*=',sources))==4,
            'Review extra job evaluation or caller')
-    require(action['sh_ore28_choose'],'sh_staff28_try = { JOB = miner MIN = 50 } if = { limit = { sh_free = yes NOT = { has_country_flag = sh_local_lock } } sh_ore28_develop = yes }')
+    require(action['sh_ore28_choose'],'sh_staff28_try = { JOB = miner MIN = 50 }')
+    step='sh_ore28_choose = yes if = { limit = { sh_free = yes NOT = { has_country_flag = sh_local_lock } } sh_ore28_develop = yes }'
+    for fn,n in [('sihai_extraction.txt',2),('sihai_minerals.txt',1)]:
+        text=compact(TEXT.sub(' ',read(evt/fn)))
+        expect(text.count(step)==n==text.count('sh_ore28_develop = yes'), 'Mining budget must be rechecked')
     require(defs(read(path/'sihai_market.txt'))['sh_inquiry28_local'],'sh_staff28_site = { JOB = miner MIN = 1 }')
     require(read(evt/'sihai_strategy.txt'),'sh_staff28_room = yes } sh_staff28_civil = yes',
             'sh_free = yes NOT = { has_country_flag = sh_local_lock } } sh_choose_industry = yes')
@@ -1589,8 +1627,10 @@ def check_extraction(base, local, docs):
     job=compact(employ['sh_staff28_try'])
     ordered(job,'random_owned_colony','planet = { sh_staff28_site = { JOB = $JOB$ MIN = $MIN$ } }',
             'factor = 0.25','sh_staff31_apply = { JOB = $JOB$ }')
+    for k in ['sh_staff28_try','sh_staff31_industry']:
+        require(employ[k],'planet = { sh_staff28_evaluate = { JOB = $JOB$ } sh_staff31_apply = { JOB = $JOB$ } }')
     job=compact(employ['sh_staff31_apply'])
-    ordered(job,'sh_staff28_evaluate = { JOB = $JOB$ }',
+    ordered(job,
             'limit = { is_variable_set = sh_staff28_before }','value > sh_staff28_before',
             'flag = sh_local_lock days = 730','flag = sh_staff28_wait@root days = 1440',
             'clear_variable = sh_staff28_before')

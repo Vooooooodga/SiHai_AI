@@ -152,6 +152,7 @@ sh_surplus = {
 # Explicit choice with the vanilla policy tradeoff and cooldown. ROOT supplier, THIS consumer.
 sh_cooperate = {
     sh_aim31_national = yes
+    NOT = { has_country_flag = sh_raid32_harm@root }
     OR = { has_commercial_pact = root has_defensive_pact = root }
     sh_executive_room = yes
     sh_update_channel = yes
@@ -200,7 +201,7 @@ sh_cooperate = {
     can_set_policy = { policy = diplomatic_stance option = diplo_stance_cooperative }
     is_unfriendly = no
     NOT = { has_country_flag = sh_commit }
-    NOT = { opinion = { who = root value < -25 } }
+    opinion = { who = root value >= 0 }
     # Consider repeated timely communication without assuming independent sources.
     OR = {
         sh_late = no

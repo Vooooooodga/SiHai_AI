@@ -2,7 +2,7 @@
 
 适用于《群星》4.6.2 单机、非铁人模式，无需前置 Mod、后台程序或多线程插件。四海让电脑帝国根据本国收支、邻国的行动和战损，调整部分政策、星球分工和军备。
 
-**正在玩 0.26.0 的朋友请留在原播放集。** [0.28.31](research/INTEGRATION-02831.zh.md) 加载报错，不要用于战役。下文 0.28 系列新增行为均为 [仅静态检查]。
+**正在玩 0.26.0 的朋友请留在原播放集。** [0.28.32](research/INTEGRATION-02832.zh.md) 已进入新局，勘测时出现错误。以下改动均不包含在 0.26.0 中，除非另有说明。
 
 | 局势 | 原版 | 开启四海后，你可能看到什么 |
 |---|---|---|
@@ -23,7 +23,7 @@
 
 ### 误关了来信，怎么恢复　[仅静态检查]
 
-原版的星球决议里没有四海通信设置。从 0.28.17 起，普通单机帝国可在自己控制的**首都星球 → 决议**里查看「四海 AI 0.28.31 · 通信设置」。若有四海的限时询问开着，先处理或关闭它。
+原版的星球决议里没有四海通信设置。从 0.28.17 起，普通单机帝国可在自己控制的**首都星球 → 决议**里查看「四海 AI 0.28.32 · 通信设置」。若有四海的限时询问开着，先处理或关闭它。
 
 - **只列出已关闭的类别。** 你可以恢复互开边境邀请、物资问询、同胞交涉、向盟友预警或收发求援。一次选一类。只看到关闭按钮，表示五类都没有静音。
 - **恢复后仍要等合适的局势。** 例如，恢复物资问询后，商业伙伴仍须满足提问条件。不会补发旧信，也不会替你答应对方。恢复边境邀请还可能重新收到相关的边境审查和特使召回提示。
@@ -203,6 +203,14 @@ AI 还要等政策冷却结束、没有正在进行的接触，并与其他外�
 
 仍然有误判的可能。边境没看到巡逻舰，只说明这次观察没找到符合条件的本国舰队。观察到对方舰力变化也无法说明它是否准备开战。
 
+### 0.28.32 同一份提议，不同的答复
+
+**[已实机验证]** 在 600 星的一局中，四海记录到了内政、科研、边疆、交流四种方向，也记录到了通过内政与科研计划。尚不能判断哪种文明更常作出这些选择。
+
+**[仅静态检查]** 原版性格和思潮本来就影响外交。四海保留原版对立，不会因为意识形态不同再扣一次好感。向两个邻国开放边境时，有科研计划的国家更愿意考虑科研伙伴，商人公会更看重商业伙伴。多次按时答复和既往协议不再连乘放大。
+
+原版发生人口掠夺时会发出通知。四海让能确认去向的受害电脑国在 12 年内避开与该对象发起新的四海互开边境邀请。既有承诺仍要复查。不会强行关境或发动战争。详见[十一类文明的选择](research/INTEGRATION-02832.zh.md)。
+
 ### 0.28.31 电脑帝国的长期选择　[仅静态检查]
 
 | 什么时候 | 原版 | 四海增加的选择 |
@@ -316,7 +324,7 @@ AI 还要等政策冷却结束、没有正在进行的接触，并与其他外�
 
 | 什么时候 | 原版 | 四海会多做什么，你可能看到什么 |
 |---|---|---|
-| 能量币、矿物、食物或消费品持续短缺，星球上有相应空岗，也有能任职的失业人口或平民 | 游戏按自己的规则安排工作。 | 电脑帝国可选一颗星球，请原版立即重评全星岗位。你可能看到技工、矿工、农夫或工匠换岗。其他岗位也可能减少。若想补工匠，还得先有足够的矿物库存和净收入。 |
+| 能量币、矿物、食物或消费品持续短缺，星球上有相应空岗，也有能任职的失业人口或平民 | 游戏按自己的规则安排工作。 | 电脑帝国可选一颗星球，请原版立即重评全星岗位。你可能看到技工、矿工、农夫或工匠换岗。其他岗位也可能减少。若想补工匠，还得根据当地工匠的原料检查矿物或食物的库存和净收入。 |
 | 重评后，目标岗位人数持平或下降 | 原版仍会继续安排工作。 | 这次不再同时推进四海的产业调整。该帝国接下来 1,440 天不再选这颗星球做这类重评，之后有机会先考虑别处。 |
 | 一直缺矿，一颗非贸易导向的普通城市星球有空地、合适人口和建设条件 | 原版决定是否花钱，在哪里建矿区。 | 资金充足时，四海会提高行星建设在预算中的优先级。你可能看到当地出现首个矿区，城市定位先保持不变。预算也可能用在其他地方。 |
 | 复查时只见到申请、工程没完，或同一地点先后排了多项工程 | 原版继续处理建设和收支。 | 电脑帝国不会仅凭全国矿物收入下降就记下这次采掘计划失败。以后它仍可能考虑采矿。 |
@@ -514,6 +522,7 @@ AI 还要等政策冷却结束、没有正在进行的接触，并与其他外�
 | 科研与备战 | [研究方向](mod/sihai/common/scripted_effects/sihai_strategy.txt) · [间谍网](mod/sihai/common/ai_espionage/spynetworks/sihai.txt) · [行动偏好](mod/sihai/common/ai_espionage/operations/sihai.txt) · [军力复查](mod/sihai/events/sihai_intelligence.txt) · [造舰预算](mod/sihai/common/ai_budget/sihai_defense.txt) |
 | 战争与防务 | [屏卫舰](mod/sihai/events/sihai_screen.txt) · [配装](mod/sihai/common/scripted_effects/sihai_arsenal.txt) · [战争学说](mod/sihai/events/sihai_campaign.txt) · [联邦协防](mod/sihai/events/sihai_solidarity.txt) · [平台防御](mod/sihai/events/sihai_line.txt) |
 | 难度 | [常规修正](mod/sihai/common/static_modifiers/sihai_difficulty.txt) · [玩家意识形态](mod/sihai/common/script_values/sihai_difficulty.txt) · [跨年判断](mod/sihai/common/scripted_effects/sihai_outlook.txt) · [与原版对照](experiments/difficulty/README.md) |
+| 0.28.32 国民理念与掠夺 | [社会条件](mod/sihai/common/scripted_triggers/sihai_context.txt) · [就业与选址](mod/sihai/common/scripted_triggers/sihai_workforce.txt) · [掠夺](mod/sihai/events/sihai_external.txt) |
 | 0.28.31 国家方向、通行和就业 | [年度选择](mod/sihai/common/scripted_effects/sihai_plan.txt) · [合作限制](mod/sihai/common/scripted_triggers/sihai_accord.txt) · [就业](mod/sihai/common/scripted_effects/sihai_employment.txt) |
 | 0.28.30 调查和通行权 | [拨款条件](mod/sihai/common/scripted_triggers/sihai_funding.txt) · [行动选择](mod/sihai/common/ai_espionage/operations/sihai.txt) · [观察与回执](mod/sihai/events/sihai_field.txt) · [暴露和勒索](mod/sihai/common/scripted_effects/sihai_incident.txt) · [防范和通行](mod/sihai/events/sihai_strategy.txt) · [条件与限制](research/INTEGRATION-02830.zh.md) |
 | 0.28.29 回信、贸易政策与工厂选择 | [问询](mod/sihai/events/sihai.txt) · [回信](mod/sihai/common/scripted_effects/sihai_source.txt) · [贸易复核](mod/sihai/events/sihai_supply.txt) · [收支](mod/sihai/common/scripted_effects/sihai_supply.txt) · [星球分工](mod/sihai/common/scripted_triggers/sihai_workforce.txt) · [工厂升级预算](mod/sihai/common/ai_budget/sihai_capacity.txt) |

@@ -85,7 +85,7 @@ sh_society_needs_home = {
             has_building_construction = no
             OR = {
                 AND = {
-                    root = { has_valid_civic = civic_machine_servitor }
+                    root = { has_valid_civic = civic_machine_servitor is_hospitality_servitor_empire = no }
                     free_building_slots > 0
                     any_owned_pop_group = { is_pop_category = bio_trophy_unemployment }
                 }
@@ -115,6 +115,37 @@ sh_society_needs_home = {
                     }
                 }
             }
+        }
+    }
+}
+
+sh_assim32_housing = {
+    has_valid_civic = civic_machine_assimilator
+    any_owned_colony = {
+        exists = planet
+        planet = {
+            is_owned_by = root
+            is_controlled_by = root
+            is_under_colonization = no
+            has_orbital_bombardment = no
+            free_housing < 0
+            free_district_slots > 0
+            any_owned_pop_group = { is_being_assimilated = yes }
+        }
+    }
+}
+sh_ward32_placement = {
+    has_valid_civic = civic_machine_servitor
+    is_hospitality_servitor_empire = no
+    any_owned_colony = {
+        exists = planet
+        planet = {
+            is_owned_by = root
+            is_controlled_by = root
+            is_under_colonization = no
+            has_orbital_bombardment = no
+            free_building_slots > 0
+            any_owned_pop_group = { is_pop_category = bio_trophy_unemployment }
         }
     }
 }
