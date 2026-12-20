@@ -17,7 +17,8 @@ LITERAL = {
     'country_types': ('is_country_type',),
     'pop_jobs': ('job',),
     'traditions': ('has_tradition',),
-    'technology': ('has_technology',),
+    'technology': ('has_technology','has_tech_option','is_researching_technology','last_increased_tech'),
+    'espionage_operation_types': ('has_espionage_type',),
     'ethics': ('has_ethic',),
     'leader_tiers': ('is_leader_tier',),
     'megastructures': ('is_megastructure_type',),
@@ -32,6 +33,11 @@ LITERAL = {
 # Declared root types reviewed against common/on_actions/00_on_actions.txt
 # and the matching stock events. This table does not test the engine callback.
 ENTRY = {
+    'on_tech_increased': (392, 'country'),
+    'on_policy_changed': (170, 'country'),
+    'on_spynetwork_formed': (17, 'country'),
+    'on_operation_finished': (12, 'espionage_operation'),
+    'on_operation_cancelled': (13, 'espionage_operation'),
     'on_new_country_selected': (389, 'country'),
     'on_yearly_pulse_country': (380, 'country'),
     'on_leader_hired': (381, 'leader'),
@@ -72,6 +78,51 @@ def folder(path):
 def expect(condition, detail):
     if not condition:
         raise ValueError(detail)
+
+
+def check_security(base,local,source):
+    """Review literal declarations. No test of AI selection, execution, or timing."""
+    triggers = {k:b for k,b,d in blocks(folder(local/'scripted_triggers')) if d == 0}
+    attribution = {'opinion_caught_spying','opinion_smear_campaign_caught'}
+    for name in ('sh_attribution','sh_sensitive_link'):
+        records = set(re.findall(r'\bmodifier\s*=\s*(\w+)',triggers[name]))
+        expect(records == attribution, 'Review attribution in ' + name)
+    opinions = set(HEADER.findall(folder(base/'opinion_modifiers')))
+    used = set(re.findall(r'\bmodifier\s*=\s*(opinion_\w+)\b',source))
+    expect(attribution <= used <= opinions,'Review opinion modifiers ' + str(sorted(used-opinions)))
+    expect('espionage_operation_targeted_by' not in source, 'Private target marker used')
+    print('Stock opinions referenced:',len(used),'direct sources:',', '.join(sorted(attribution)))
+
+    network = folder(local/'ai_espionage'/'spynetworks')
+    policy = folder(local/'ai_espionage'/'operations')
+    policies = set(HEADER.findall(policy))
+    references = set(re.findall(r'\boperation_policy\s*=\s*(\w+)',network))
+    expect(references == policies == {'sihai_collect'},'Review operation selection')
+    expect(re.search(r'\bsh_ready_operation\s*=\s*yes\b',policy) and
+           re.search(r'\bsh_network_case\s*=\s*yes\b',network) and
+           'sh_listen28_close' in triggers['sh_ready_operation'], 'Review investigation links')
+    stock = {k:b for k,b,d in blocks(folder(base/'espionage_operation_types')) if not d}
+    gather = stock['operation_gather_information']
+    for field,number in [('spy_power_cost',10),('influence',20),('energy',4)]:
+        expect(re.search(r'\b' + field + r'\s*=\s*' + str(number) + r'\b',gather),'Review action price ' + field)
+    level = {k:b for k,b,d in blocks(folder(base/'intel_levels')) if not d}['level_3']
+    military = {k:b for k,b,d in blocks(folder(base/'intel_categories')) if not d}['military']
+    levels = [b for k,b,d in blocks(military) if not d and k=='intel_level']
+    expect('intel = { 30 39 }' in ' '.join(level.split()) and re.search(r'military\s*=\s*1\b',level)
+           and 'relative_fleet' in levels[1],'Review military observation threshold')
+    print('Gather base influence 20, energy upkeep 4, infiltration 10. Military tier 1 at intel 30.')
+
+    techs = {k:b for k,b,d in blocks(folder(base/'technology')) if not d}
+    for tech in ('tech_encryption_1','tech_encryption_2','tech_encryption_3'):
+        body = ' '.join(techs[tech].split())
+        expect('category = { computing }' in body and 'intel_encryption_add' in body,
+               'Review computing category ' + tech)
+    stock_policies = read(base/'policies'/'00_policies.txt')
+    physics = stock_policies.split('physics_research_policy = {',1)[1].split('society_research_policy = {',1)[0]
+    expect('ap_technological_ascendancy' in physics and 'name = "research_policy_computing"' in physics and
+           'category_computing_draw_chance_mult' in physics and
+           'category_computing_research_speed_mult' in physics, 'Review physics specialization')
+    print('Stock physics specialization and three computing technologies located.')
 
 
 def check(game, docs):
@@ -119,6 +170,7 @@ def check(game, docs):
         total += len(keys)
     print('Literal names across',len(LITERAL),'rule folders:',total)
 
+    check_security(base,local,source)
     agendas = set(HEADER.findall(folder(base / 'council_agendas')))
     finish = set(HEADER.findall(folder(base / 'static_modifiers')))
     picks, records = (set(re.findall(r'\bsh_council28_'+verb+r'\s*=\s*\{\s*TOPIC\s*=\s*(\w+)\s*\}',source))

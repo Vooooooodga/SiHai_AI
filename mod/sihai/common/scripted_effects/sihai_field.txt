@@ -6,10 +6,13 @@ sh_begin_inquiry = {
     set_timed_country_flag = { flag = sh_dispatch days = 145 }
     set_timed_country_flag = { flag = sh_horizon days = 535 }
     set_timed_country_flag = { flag = sh_spent days = 720 }
+    # One decision, only for a pre-existing staffed network.
+    sh_listen28_compare = yes
     country_event = { id = sihaiwater.16 days = 30 scopes = { from = from } }
     log = "SIHAI WATCH requested"
 }
 sh_end_inquiry = {
+    remove_country_flag = sh_passive28
     remove_country_flag = sh_listening
     remove_country_flag = sh_watch
     remove_country_flag = sh_dispatch
@@ -31,6 +34,10 @@ sh_wait_for_result = {
         every_espionage_operation = {
             limit = { has_espionage_type = operation_gather_information }
             set_timed_espionage_operation_flag = { flag = sh_inflight days = 360 }
+            if = {
+                limit = { root = { has_intel = { who = from intel = relative_fleet } } }
+                set_timed_espionage_operation_flag = { flag = sh_inflight_visible days = 360 }
+            }
             root = {
                 set_timed_country_flag = { flag = sh_listening days = 360 }
                 set_timed_country_flag = { flag = sh_listener@from days = 360 }
@@ -38,6 +45,14 @@ sh_wait_for_result = {
             }
         }
     }
+}
+# Owner country, ROOT = the exact tagged operation. Leave time for the
+# native exposure response. Never use a cancellation as an intel source.
+sh_late_exposure_check = {
+    set_timed_country_flag = { flag = sh_probe_receipt days = 4 }
+    set_timed_country_flag = { flag = sh_returned@root.spynetwork.target days = 4 }
+    set_timed_country_flag = { flag = sh_receipt_only@root.spynetwork.target days = 4 }
+    country_event = { id = sihaiwater.18 days = 3 scopes = { from = root.spynetwork.target } }
 }
 # Only the owner's attention and the extra operation preference end here.
 sh_inconclusive = {
@@ -54,4 +69,61 @@ sh_closed_with_intel = {
     sh_end_inquiry = yes
     sh_probe_review = yes
     log = "SIHAI CURRENT fleet assessment"
+}
+
+# Country ROOT has chosen a single live inquiry about FROM. Reuse its
+# 30-day checks. No new envoy, free intel, or cancellation of a vanilla job.
+sh_listen28_compare = {
+    if = {
+        limit = {
+            sh_028_active = yes
+            is_difficulty > 2
+            sh_assigned = yes
+            any_spynetwork = {
+                owner = { is_same_value = root }
+                exists = target
+                target = { is_same_value = from }
+                sh_listen28_close = yes
+                OR = {
+                    is_spynetwork_level >= 29
+                    AND = {
+                        owner = {
+                            is_difficulty > 4
+                            OR = { is_pacifist = yes has_resource = { type = influence amount < 280 } }
+                        }
+                    }
+                }
+            }
+        }
+        random_list = {
+            60 = {
+                modifier = { factor = 1.5 is_pacifist = yes }
+                modifier = { factor = 1.4 has_resource = { type = influence amount < 280 } }
+                modifier = { factor = 0.45 has_country_flag = sh_empty@from }
+                modifier = { factor = 0.5 has_country_flag = sh_outmatched@from }
+                if = {
+                    limit = {
+                        any_spynetwork = {
+                            owner = { is_same_value = root }
+                            exists = target
+                            target = { is_same_value = from }
+                            sh_listen28_close = yes
+                            is_spynetwork_level < 29
+                        }
+                    }
+                    set_timed_country_flag = { flag = sh_passive28 days = 300 }
+                    log = "SIHAI INQUIRY wait up to 300 days"
+                }
+                else = {
+                    set_timed_country_flag = { flag = sh_passive28 days = 180 }
+                    log = "SIHAI INQUIRY wait up to 180 days"
+                }
+            }
+            40 = {
+                modifier = { factor = 1.5 is_militarist = yes }
+                modifier = { factor = 1.6 has_country_flag = sh_verify_position@from }
+                log = "SIHAI INQUIRY keep active option"
+            }
+        }
+    }
 }

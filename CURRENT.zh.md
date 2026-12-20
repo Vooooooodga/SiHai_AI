@@ -1,10 +1,19 @@
 # 四海 AI · main 单机开发包
 
-面向《群星》4.6.2。**当前源码为 0.28.5 修订候选，仅完成静态复核。** [0.28.0 的 Steam 实测](research/STEAM-028.zh.md)确认本机能从启动器进入主菜单并正常退出，但有脚本报错。请暂停旧局升级，继续使用原播放集和原存档。请勿用于联机、铁人或唯一的长期战役。
+面向《群星》4.6.2。**当前源码为 0.28.6 修订候选，仅完成静态复核。** [0.28.0 的 Steam 实测](research/STEAM-028.zh.md)确认本机能从启动器进入主菜单并正常退出，但有脚本报错。请暂停旧局升级，继续使用原播放集和原存档。请勿用于联机、铁人或唯一的长期战役。
 
-[65 项需求与 207 份 TXT 对照](https://github.com/Vooooooodga/SiHai_AI/blob/main/research/IMPLEMENTATION.zh.md) · [Windows 模组库排查](https://github.com/Vooooooodga/SiHai_AI/blob/main/playtest/WINDOWS.zh.md)
+[65 项需求与 210 份 TXT 对照](https://github.com/Vooooooodga/SiHai_AI/blob/main/research/IMPLEMENTATION.zh.md) · [Windows 模组库排查](https://github.com/Vooooooodga/SiHai_AI/blob/main/playtest/WINDOWS.zh.md)
 
 0.26.0 朋友包仍保留在 `b0fe3b6` 的 123 个游戏文件。[600 星测试](research/LIVE-M4.zh.md)使用修订前的 f40001b。0.26.0 修正过清理旧情报的调用，改后未复测。Windows 用户曾反馈 0.25.0 在模组库未显示，仍待独立复核。
+
+## 0.28.6 谍报与安全　[仅静态检查]
+
+[玩家说明](CHANGES_FOR_PLAYERS.md) · [原版事件方向、决策条件与待测场景](research/INTEGRATION-0286.zh.md)
+
+- 电脑帝国可比较等待现有情报网和付费调查。看清对方舰力后仍可跟踪原行动的迟到回执。盟约和经费要求不放宽。
+- 识破挑拨可以影响边境和物理学研究方向。只有实际撤回对玩家的通行许可后才请求显示安全审查通知。
+- 新的舰力对比可以提前解除短期防守倾向。长期战争之后，仍有四海军工记录的帝国可以继续考虑复员。
+- 已核对 4.6.2 规则名称和九份旧版本的事件声明，未验证实机加载或实际效果。
 
 ## 0.28.5 玩家接管与旧约　[仅静态检查]
 

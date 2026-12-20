@@ -19,7 +19,13 @@ country_event = {
         else_if = {
             limit = { has_intel = { who = from intel = relative_fleet } }
             log = "SIHAI PROBE visible during watch [Root.GetName] / [From.GetName]"
+            # Close the evidence decision now. Preserve only a receipt for
+            # this same live gather, even before the normal horizon.
             sh_closed_with_intel = yes
+            if = {
+                limit = { sh_own_operation = yes }
+                sh_wait_for_result = yes
+            }
         }
         else_if = {
             limit = { NOT = { has_country_flag = sh_horizon } sh_own_operation = yes }
@@ -110,6 +116,12 @@ country_event = {
     }
     immediate = {
         if = {
+            limit = { has_country_flag = sh_receipt_only@from }
+            remove_country_flag = sh_receipt_only@from
+            sh_record_exposure = { PEER = from }
+            log = "SIHAI LATE exposure check only [Root.GetName] / [From.GetName]"
+        }
+        else_if = {
             limit = { sh_valid_case = no }
             # The native response to exposure may arrive after completion.
             sh_record_exposure = { PEER = from }

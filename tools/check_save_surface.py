@@ -261,7 +261,8 @@ def check(require_upgrade=False, candidate=None):
                            ('0.28.1 candidate', baseline('7888e96')),
                            ('0.28.2 candidate', baseline('781cb28')),
                            ('0.28.3 candidate', baseline('4aab121')),
-                           ('0.28.4 candidate', baseline('6d22b00'))]:
+                           ('0.28.4 candidate', baseline('6d22b00')),
+                           ('0.28.5 candidate', baseline('02fcc4d'))]:
         past, names, markers, legacy_reads, values, args, queued = index(scripts)
         changed = {k: (past[k], events.get(k)) for k in sorted(past) if events.get(k) != past[k]}
         print(label, len(past), 'event IDs, missing or changed event types', changed,
@@ -303,7 +304,7 @@ def check(require_upgrade=False, candidate=None):
             require(legacy_reads-reads <= {('remove', 'country', 'sh_hurt28_humiliated@$PEER$')},
                     label + ' unexpected change in old reads')
             print('  defeat memory now uses explicit FROM from .175')
-        if label.startswith('0.28'):
+        if label.startswith(('0.28.0','0.28.1','0.28.2','0.28.3','0.28.4')):
             # Calls on the planet owner (kin) and the original sponsor (route)
             # now write in the receiving country's event. Preserve the peer.
             previous = event_bodies(scripts)
@@ -321,8 +322,9 @@ def check(require_upgrade=False, candidate=None):
                         'Review change in event scope: ' + flag)
                 retired.add(('country',flag + '@root'))
                 print('  writer moved from',key,target,'to',dest,'peer now FROM:',flag,ttl)
+        if label.startswith('0.28'):
             require(queued <= pending and args <= bindings, label + ' lost delay or argument')
-            if label.startswith(('0.28.1', '0.28.2', '0.28.3', '0.28.4')):
+            if label.startswith(('0.28.1', '0.28.2', '0.28.3', '0.28.4', '0.28.5')):
                 require(legacy_reads <= reads, label + ' lost flag use')
         require(names <= defs and markers-flags <= retired and values <= variables,
                 label + ' unexpected symbol loss')

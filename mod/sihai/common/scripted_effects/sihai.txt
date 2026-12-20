@@ -53,6 +53,7 @@ sh_reopen = {
     remove_country_flag = sh_short
     remove_country_flag = sh_confirmed_short
     sh_end_inquiry = yes
+    remove_country_flag = sh_probe_receipt
     sh_probe_drop = yes
     remove_country_flag = sh_observing
     remove_country_flag = sh_defend

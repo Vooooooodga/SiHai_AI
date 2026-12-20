@@ -57,7 +57,7 @@ def package(target):
                      'KIN_TITLE KIN_TEXT KIN_PROMISE KIN_DECLINE KIN_MUTE '
                      'KIN_REVIEW_TITLE KIN_BROKEN KIN_CLEAR KIN_UNKNOWN '
                      'ROUTE_TITLE ROUTE_TEXT ROUTE_DECLINE ROUTE_AGREE ROUTE_MUTE '
-                     'ROUTE_OPEN ROUTE_KEPT ROUTE_GAP ROUTE_LAPSED '
+                     'ROUTE_OPEN ROUTE_KEPT ROUTE_GAP ROUTE_LAPSED ROUTE_REVOKED SECURITY_TITLE '
                      'TRADE_TITLE TRADE_POWER TRADE_FOOD TRADE_GOODS TRADE_PRIVATE '
                      'TRADE_RECEIVED_TEXT TRADE_MINERALS TRADE_SILENT TRADE_MINERALS_REVIEW '
                      'TRADE_POWER_REVIEW TRADE_FOOD_REVIEW TRADE_GOODS_REVIEW '
@@ -80,7 +80,7 @@ def package(target):
             for name, value in messages_by_name.items():
                 if name in ('SIHAI_AFTER_WAR_TEXT', 'SIHAI_KIN_BROKEN', 'SIHAI_KIN_CLEAR',
                             'SIHAI_KIN_UNKNOWN', 'SIHAI_ROUTE_OPEN', 'SIHAI_ROUTE_KEPT',
-                            'SIHAI_ROUTE_GAP', 'SIHAI_ROUTE_LAPSED', 'SIHAI_TRADE_RECEIVED_TEXT', 'SIHAI_WARNING_TEXT'):
+                            'SIHAI_ROUTE_GAP', 'SIHAI_ROUTE_LAPSED', 'SIHAI_ROUTE_REVOKED', 'SIHAI_TRADE_RECEIVED_TEXT', 'SIHAI_WARNING_TEXT'):
                     if value.count('$SIHAI_PEER$') != 1:
                         raise ValueError('Missing peer name in ' + key + ' ' + name)
                 if name in ('SIHAI_KIN_TEXT', 'SIHAI_ROUTE_TEXT', 'SIHAI_TRADE_POWER',
@@ -102,6 +102,7 @@ def package(target):
     for feature, folders in {
         'player': ('events', 'common/on_actions', 'common/opinion_modifiers', 'common/message_types',
                    'common/scripted_triggers', 'common/scripted_effects'),
+        'safeguard': ('events', 'common/scripted_triggers', 'common/scripted_effects'),
         'reply': ('events',),
         'survey': ('events', 'common/on_actions', 'common/scripted_triggers', 'common/scripted_effects'),
         'hazard': ('common/scripted_triggers',),

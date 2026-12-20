@@ -1,5 +1,5 @@
 ﻿l_braz_por:
- SIHAI_START_TITLE:0 "Sihai AI 0.28.5"
+ SIHAI_START_TITLE:0 "Sihai AI 0.28.6"
  SIHAI_START_TEXT:0 "Sihai AI carregado. Os impérios controlados pela IA ajustarão suas estratégias automaticamente."
  SIHAI_AFTER_WAR_TITLE:0 "Sihai AI · Registro de guerra"
  SIHAI_AFTER_WAR_TEXT:0 "$SIHAI_PEER$ registrou o resultado desta guerra por 12 anos. Os dados militares ainda expiram. Consulte a data da trégua na diplomacia."
@@ -20,6 +20,8 @@
  SIHAI_ROUTE_OPEN:0 "$SIHAI_PEER$ abriu as fronteiras para você. Abra as suas manualmente na tela de diplomacia ou mantenha-as abertas."
  SIHAI_ROUTE_KEPT:0 "$SIHAI_PEER$ constatou nas duas verificações que a passagem estava livre nos dois sentidos."
  SIHAI_ROUTE_GAP:0 "$SIHAI_PEER$ constatou nas duas verificações que só suas próprias fronteiras estavam abertas."
+ SIHAI_SECURITY_TITLE:0 "Sihai AI · Revisão de fronteiras"
+ SIHAI_ROUTE_REVOKED:0 "$SIHAI_PEER$ revogou sua autorização de passagem após uma análise de segurança. Sua política de fronteiras não mudou."
  SIHAI_ROUTE_LAPSED:0 "$SIHAI_PEER$ não conseguiu verificar a passagem e não tirou conclusões."
  sihai_opinion_route_kept:0 "Sihai · Passagem nos dois sentidos"
  sihai_opinion_route_gap:0 "Sihai · Passagem recíproca não observada"
@@ -44,4 +46,4 @@
  SIHAI_WARNING_TITLE:0 "Sihai AI · Alerta de crise"
  SIHAI_WARNING_TEXT:0 "$SIHAI_PEER$ informa que sua frota encontrou forças da crise. Esse relato por si só não permite determinar a localização nem os movimentos da ameaça."
  SIHAI_UPGRADE_TITLE:0 "Sihai AI · Atualização de versão"
- SIHAI_UPGRADE_TEXT:0 "A campanha foi retomada com Sihai AI 0.28.5. Os impérios da IA já registrados participarão das novas interações. As decisões anteriores não serão reavaliadas."
+ SIHAI_UPGRADE_TEXT:0 "A campanha foi retomada com Sihai AI 0.28.6. Os impérios da IA já registrados participarão das novas interações. As decisões anteriores não serão reavaliadas."

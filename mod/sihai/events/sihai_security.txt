@@ -140,11 +140,17 @@ espionage_operation_event = {
                 log = "SIHAI LATE matching receipt"
             }
             sh_end_inquiry = yes
-            set_timed_country_flag = { flag = sh_probe_receipt days = 4 }
-            set_timed_country_flag = { flag = sh_returned@root.spynetwork.target days = 4 }
             set_timed_country_flag = { flag = sh_recall days = 360 }
-            # Completion is not proof of new usable intel. Recheck once, with original case.
-            country_event = { id = sihaiwater.18 days = 1 scopes = { from = root.spynetwork.target } }
+            if = {
+                limit = { root = { has_espionage_operation_flag = sh_inflight_visible } }
+                sh_late_exposure_check = yes
+            }
+            else = {
+                # Completion is not proof of new usable intel. Recheck once, with original case.
+                set_timed_country_flag = { flag = sh_probe_receipt days = 4 }
+                set_timed_country_flag = { flag = sh_returned@root.spynetwork.target days = 4 }
+                country_event = { id = sihaiwater.18 days = 1 scopes = { from = root.spynetwork.target } }
+            }
             log = "SIHAI FINISHED matching inquiry"
         }
     }
@@ -158,6 +164,10 @@ espionage_operation_event = {
         owner = {
             sh_record_exposure = { PEER = root.spynetwork.target }
             sh_end_inquiry = yes
+            if = {
+                limit = { root = { has_espionage_operation_flag = sh_inflight_visible } }
+                sh_late_exposure_check = yes
+            }
             set_timed_country_flag = { flag = sh_cancel@root.spynetwork.target days = 1080 }
             set_timed_country_flag = { flag = sh_recall days = 720 }
             log = "SIHAI CANCELLED no attribution"

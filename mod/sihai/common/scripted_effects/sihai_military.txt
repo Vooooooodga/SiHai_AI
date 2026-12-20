@@ -26,6 +26,33 @@ sh_assess_visible = {
                 limit = { is_difficulty > 3 has_country_flag = sh_outmatched@from }
                 set_timed_country_flag = { flag = sh_fleet_flip@from days = 730 }
             }
+            # Both timers start together. Only the first 359 days of a
+            # 730-day assessment back defense (730 - 359 = 371).
+            # Check our other records only on a fresh, live reversal.
+            if = {
+                limit = {
+                    sh_active = yes
+                    is_at_war = no
+                    sh_special_danger = no
+                    has_country_flag = sh_defend
+                    has_country_flag = sh_outmatched@from
+                    timed_flag_days_left = { flag = sh_outmatched@from value > 371 }
+                }
+                if = {
+                    limit = {
+                        NOT = {
+                            any_relation = {
+                                NOT = { is_same_value = from }
+                                root = {
+                                    has_country_flag = sh_outmatched@prev
+                                    timed_flag_days_left = { flag = sh_outmatched@prev value > 371 }
+                                }
+                            }
+                        }
+                    }
+                    remove_country_flag = sh_defend
+                }
+            }
             remove_country_flag = sh_outmatched@from
             remove_country_flag = sh_parity@from
             set_timed_country_flag = { flag = sh_parity@from days = 730 }

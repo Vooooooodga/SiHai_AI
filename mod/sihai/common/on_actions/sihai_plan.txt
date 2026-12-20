@@ -4,7 +4,7 @@ on_war_exited = { events = { sihaiwater.128 } }
 on_branch_office_established = { events = { sihaiwater.129 } }
 on_branch_office_closed = { events = { sihaiwater.130 } }
 on_agenda_finished = { events = { sihaiwater.131 } }
-on_tech_increased = { events = { sihaiwater.132 } }
+on_tech_increased = { events = { sihaiwater.132 sihaiwater.392 } }
 on_leader_hired = { events = { sihaiwater.133 } }
 on_tradition_picked = { events = { sihaiwater.134 } }
 on_fleet_detected = { events = { sihaiwater.139 } }

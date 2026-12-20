@@ -109,6 +109,18 @@ country_event = {
         sh_active = yes
     }
     immediate = {
+        # After the commitment, keep an existing source through long wars
+        # and other delays. Never infer it from military policy alone.
+        # This also covers unexpired legacy conversions before .14 runs.
+        if = {
+            limit = {
+                has_policy_flag = economic_policy_military
+                NOT = { has_country_flag = sh_commit_econ }
+                timed_flag_days_left = { flag = sh_conversion value < 65 }
+            }
+            remove_country_flag = sh_conversion
+            set_timed_country_flag = { flag = sh_conversion days = 120 }
+        }
         if = {
             limit = { NOT = { has_policy_flag = economic_policy_military } }
             sh_end_conversion = yes

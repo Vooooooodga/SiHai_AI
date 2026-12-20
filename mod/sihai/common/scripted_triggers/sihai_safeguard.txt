@@ -1,0 +1,72 @@
+# A standing opinion can justify a review but never counts as another incident.
+# THIS is a known counterpart. Only ROOT's own evidence is considered.
+sh_safeguard_peer = {
+    is_country_type = default
+    has_communications = root
+    NOT = { is_same_value = root }
+    OR = { sh_active = yes sh_player28 = yes }
+    root = {
+        has_communications = prev
+        sh_attribution = { PEER = prev }
+        NOT = { has_country_flag = sh_counter28_rest@prev }
+    }
+}
+
+# Technology choices belong to the evaluating country. An available card
+# does not mean a scientist will take it.
+sh_safeguard_card = {
+    OR = {
+        has_tech_option = tech_encryption_1
+        has_tech_option = tech_encryption_2
+        has_tech_option = tech_encryption_3
+        is_researching_technology = tech_encryption_1
+        is_researching_technology = tech_encryption_2
+        is_researching_technology = tech_encryption_3
+    }
+}
+
+sh_safeguard_room = {
+    sh_028_active = yes
+    is_difficulty > 2
+    sh_civil_room = yes
+    sh_treasury = yes
+    sh_rationing = no
+    sh_special_danger = no
+    is_subject = no
+    has_ascension_perk = ap_technological_ascendancy
+    is_researching_any_technology = yes
+    has_technology = tech_colonial_bureaucracy
+    can_change_policy = physics_research_policy
+    can_set_policy = { policy = physics_research_policy option = research_policy_computing }
+    NOR = {
+        has_technology = tech_encryption_3
+        has_country_flag = sh_new_mandate
+        has_country_flag = sh_commit
+        has_country_flag = sh_academic_rest
+        has_country_flag = sh_counter28_monitor
+        has_country_flag = sh_counter28_wait
+        has_country_flag = sh_listening
+        has_country_flag = sh_invested
+    }
+    # A live civilian mandate must genuinely allow research.
+    OR = {
+        NOT = { has_country_flag = sh_plan_live }
+        AND = {
+            sh_bill_safe = yes
+            OR = { has_country_flag = sh_bill_lab has_country_flag = sh_bill_site has_country_flag = sh_bill_pact }
+        }
+    }
+    # Lower tiers and representative governments require a concrete
+    # opportunity. Others may plan ahead, unless the last window was empty.
+    OR = {
+        sh_safeguard_card = yes
+        AND = {
+            is_difficulty > 4
+            NOR = {
+                is_democratic_authority = yes
+                has_valid_civic = civic_parliamentary_system
+                has_country_flag = sh_counter28_uncertain
+            }
+        }
+    }
+}

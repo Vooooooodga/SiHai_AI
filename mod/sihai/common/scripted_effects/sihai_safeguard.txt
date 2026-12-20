@@ -1,0 +1,56 @@
+# Use the annual secondary review, never an extra monthly contact search.
+sh_safeguard_consider = {
+    random_relation = {
+        limit = { sh_safeguard_peer = yes }
+        weights = {
+            base = 1
+            modifier = { factor = 1.4 root = { has_rival = prev } }
+            modifier = { factor = 1.5 root = { has_country_flag = sh_repeated_claim@prev } }
+        }
+        root = {
+            set_timed_country_flag = { flag = sh_counter28_open days = 85 }
+            set_timed_country_flag = { flag = sh_counter28_peer@prev days = 85 }
+            if = {
+                limit = { OR = { is_democratic_authority = yes has_valid_civic = civic_parliamentary_system } }
+                country_event = { id = sihaiwater.391 days = 70 scopes = { from = prev } }
+            }
+            else = { country_event = { id = sihaiwater.391 days = 30 scopes = { from = prev } } }
+            log = "SIHAI SECURITY domestic review"
+        }
+    }
+}
+
+# The engine still chooses technology cards. Only the legal physics
+# focus is requested, using its normal cooldown and shared action budget.
+sh_safeguard_focus = {
+    sh_strategy_spend = yes
+    set_timed_country_flag = { flag = sh_academic_rest days = 3600 }
+    set_timed_country_flag = { flag = sh_counter28_request days = 3 }
+    set_timed_country_flag = { flag = sh_phy_request days = 3 }
+    set_policy = { policy = physics_research_policy option = research_policy_computing cooldown = yes }
+    log = "SIHAI SECURITY computing requested"
+}
+
+# A statement of an actual closure. Do not name hidden operations,
+# intelligence levels, random options, plans, or any third party.
+sh_safeguard_notify = {
+    if = {
+        limit = {
+            sh_028_active = yes
+            exists = from
+            has_communications = from
+            has_closed_borders = from
+            from = { sh_player28 = yes has_communications = root NOT = { has_country_flag = sh_route28_quiet } }
+        }
+        from = {
+            create_message = {
+                type = SIHAI_SECURITY
+                localization = SIHAI_ROUTE_REVOKED
+                target = root
+                days = 60
+                variable = { type = name localization = SIHAI_PEER scope = root }
+            }
+        }
+        log = "SIHAI SECURITY withdrawal notice requested"
+    }
+}

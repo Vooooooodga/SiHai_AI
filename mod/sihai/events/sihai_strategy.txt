@@ -129,6 +129,19 @@ country_event = {
                 }
             }
         }
+        # A confirmed diplomatic incident can also prompt a domestic
+        # response. The standing opinion is not dated as a fresh attack.
+        else_if = {
+            limit = {
+                OR = {
+                    has_opinion_modifier = { modifier = opinion_caught_spying }
+                    has_opinion_modifier = { modifier = opinion_smear_campaign_caught }
+                }
+                sh_safeguard_room = yes
+                any_relation = { sh_safeguard_peer = yes }
+            }
+            sh_safeguard_consider = yes
+        }
         else_if = {
             limit = { sh_civil_room = yes sh_relay_gap = yes }
             random_list = {
@@ -192,6 +205,7 @@ country_event = {
                     remove_country_flag = sh_access_used@from
                     remove_country_flag = sh_helped@from
                     set_timed_country_flag = { flag = sh_suspension@from days = 1080 }
+                    sh_safeguard_notify = yes
                     log = "SIHAI TRUST own access withdrawn"
                 }
                 else = { log = "SIHAI TRUST withdrawal unconfirmed" }
@@ -217,12 +231,28 @@ country_event = {
             AND = { has_country_flag = sh_eng_request last_changed_policy = engineering_research_policy }
             AND = { has_country_flag = sh_soc_request last_changed_policy = society_research_policy }
             AND = { has_country_flag = sh_phy_request last_changed_policy = physics_research_policy }
+            AND = { has_country_flag = sh_counter28_monitor last_changed_policy = physics_research_policy }
         }
     }
     immediate = {
-        remove_country_flag = sh_eng_request
-        remove_country_flag = sh_soc_request
-        remove_country_flag = sh_phy_request
+        if = {
+            limit = { last_changed_policy = physics_research_policy }
+            remove_country_flag = sh_counter28_monitor
+            if = {
+                limit = {
+                    sh_028_active = yes
+                    has_country_flag = sh_counter28_request
+                    has_country_flag = sh_phy_request
+                }
+                set_timed_country_flag = { flag = sh_counter28_monitor days = 1450 }
+                country_event = { id = sihaiwater.393 days = 1440 }
+                log = "SIHAI SECURITY physics category changed"
+            }
+            remove_country_flag = sh_counter28_request
+            remove_country_flag = sh_phy_request
+        }
+        if = { limit = { last_changed_policy = engineering_research_policy } remove_country_flag = sh_eng_request }
+        if = { limit = { last_changed_policy = society_research_policy } remove_country_flag = sh_soc_request }
         log = "SIHAI RESEARCH category change observed"
     }
 }

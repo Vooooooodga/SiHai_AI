@@ -1,5 +1,5 @@
 ﻿l_korean:
- SIHAI_START_TITLE:0 "사해 AI 0.28.5"
+ SIHAI_START_TITLE:0 "사해 AI 0.28.6"
  SIHAI_START_TEXT:0 "사해 AI를 불러왔습니다. AI 제국이 전략을 자동으로 조정합니다."
  SIHAI_AFTER_WAR_TITLE:0 "사해 AI · 전쟁 기록"
  SIHAI_AFTER_WAR_TEXT:0 "$SIHAI_PEER$ 측이 이번 전쟁의 결과를 12년간 기억합니다. 함대 정보는 여전히 만료됩니다. 휴전 기한은 외교 화면에서 확인하세요."
@@ -20,6 +20,8 @@
  SIHAI_ROUTE_OPEN:0 "$SIHAI_PEER$ 측이 우리에게 국경을 열었습니다. 외교 화면에서 직접 국경을 열거나 개방 상태를 유지하세요."
  SIHAI_ROUTE_KEPT:0 "$SIHAI_PEER$ 측이 두 차례 확인한 결과 두 번 모두 양국 국경이 열려 있었습니다."
  SIHAI_ROUTE_GAP:0 "$SIHAI_PEER$ 측이 두 차례 확인한 결과 두 번 모두 상대국만 우리에게 국경을 열어 두었습니다."
+ SIHAI_SECURITY_TITLE:0 "사해 AI · 국경 심사"
+ SIHAI_ROUTE_REVOKED:0 "$SIHAI_PEER$ 측이 안보 심사 후 우리 제국의 통행 허가를 철회했습니다. 우리 제국의 국경 정책은 그대로입니다."
  SIHAI_ROUTE_LAPSED:0 "$SIHAI_PEER$ 측이 통행 여부를 확인하지 못해 판단을 보류했습니다."
  sihai_opinion_route_kept:0 "Sihai · 양방향 통행"
  sihai_opinion_route_gap:0 "Sihai · 상호 통행 미확인"
@@ -44,4 +46,4 @@
  SIHAI_WARNING_TITLE:0 "Sihai AI · 위기 경보"
  SIHAI_WARNING_TEXT:0 "$SIHAI_PEER$ 측은 자국 함대가 위기 세력과 조우했다고 보고했습니다. 이 보고만으로는 위협의 위치나 동향을 판단할 수 없습니다."
  SIHAI_UPGRADE_TITLE:0 "Sihai AI · 버전 업데이트"
- SIHAI_UPGRADE_TEXT:0 "Sihai AI 0.28.5으로 게임을 재개했습니다. 이전 버전에서 등록한 AI 제국은 새로운 상호작용에 참여합니다. 과거의 결정은 재평가하지 않습니다."
+ SIHAI_UPGRADE_TEXT:0 "Sihai AI 0.28.6으로 게임을 재개했습니다. 이전 버전에서 등록한 AI 제국은 새로운 상호작용에 참여합니다. 과거의 결정은 재평가하지 않습니다."

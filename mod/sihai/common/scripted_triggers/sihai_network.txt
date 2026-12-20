@@ -27,5 +27,33 @@ sh_ready_operation = {
     sh_network_case = yes
     exists = leader
     has_available_spy_power >= 10
+    # Do not promote a paid operation while a current alternative is plausible.
+    # The engine remains free to choose a different strategy.
+    NOT = {
+        AND = { owner = { has_country_flag = sh_passive28 } sh_listen28_close = yes }
+    }
     is_running_espionage_operation = no
+}
+
+# THIS is our network, not the target's. Level 30 is a planning threshold,
+# never proof of a fleet reading. Urgency or a falling cap ends the pause.
+sh_listen28_close = {
+    exists = owner
+    exists = leader
+    exists = target
+    is_spynetwork_level >= 28
+    is_spynetwork_level < 30
+    is_spynetwork_max_level >= 30
+    owner = {
+        sh_028_active = yes
+        is_difficulty > 2
+        has_country_flag = sh_case@prev.target
+        NOR = {
+            has_country_flag = sh_repeated_claim@prev.target
+            has_country_flag = sh_lost_to@prev.target
+            has_country_flag = sh_hit_unknown
+            has_country_flag = sh_edge_gap
+            sh_attribution = { PEER = prev.target }
+        }
+    }
 }

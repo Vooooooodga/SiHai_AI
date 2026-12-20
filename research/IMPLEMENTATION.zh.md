@@ -2,6 +2,16 @@
 
 按 [需求原表](requirements.psv) 编号。[M4](LIVE-M4.zh.md)只测了修订前的 `f40001b`。0.26.0 朋友包修正一处旧情报调用，[0.27.0](INTEGRATION-027.zh.md)、[0.27.1](INTELLIGENCE-0271.zh.md) 和 [0.27.2](DEVELOPMENT-0272.zh.md) 的变化尚未进游戏。“实测片段”只代表已观察到的局部现象。参见[改动清单](../CURRENT.zh.md)和[任务书](../GOAL.zh.md)。
 
+## 0.28.6 增补　[仅静态检查]
+
+| 对应需求 | 进入游戏脚本的改动 | 仍待验证 |
+|---|---|---|
+| 05、07、29、30 | 比较等待与主动行动，区分抓获、栽赃和本方要挟风险。观察到舰力后仍可接收同一行动的后续回执。 | 渗透时效、实际成本、取消、迟到回执及是否调整决策 |
+| 15、32、39、40 | 169 边境撤权后通知相关玩家。391–393 考虑“计算技术”研究，按制度复议，核对后续加密进展。 | 挑拨事件选项、政策方向、实际科技和玩家通知 |
+| 36、42 | 军工决策来源维持至政策中断。舰力反转时区分其他仍有效的防务来源。 | 长期战后复员、多个对象及实际造舰 |
+
+[事件、原版依据和复核命令](INTEGRATION-0286.zh.md)
+
 ## 0.28.5 增补　[仅静态检查]
 
 | 对应需求 | 进入游戏脚本的改动 | 仍待验证 |
@@ -196,7 +206,7 @@
 
 ## 逐文件索引
 
-下表按文件名分组，列出当前开发包的全部 207 个 TXT。前缀含义见上表。数字只列在该文件定义的事件，不含调用。
+下表按文件名分组，列出当前开发包的全部 210 个 TXT。前缀含义见上表。数字只列在该文件定义的事件，不含调用。
 
 |文件名|原生文件|事件编号|
 |---|---|---|
@@ -255,6 +265,7 @@
 | `sihai_reply.txt` | [E](../mod/sihai/events/sihai_reply.txt) | 390 |
 | `sihai_reputation.txt` | [F](../mod/sihai/common/scripted_effects/sihai_reputation.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_reputation.txt) | — |
 | `sihai_response.txt` | [T](../mod/sihai/common/scripted_triggers/sihai_response.txt) · [E](../mod/sihai/events/sihai_response.txt) | 34、35、36、37、38、70、71 |
+| `sihai_safeguard.txt` | [F](../mod/sihai/common/scripted_effects/sihai_safeguard.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_safeguard.txt) · [E](../mod/sihai/events/sihai_safeguard.txt) | 391、392、393 |
 | `sihai_screen.txt` | [F](../mod/sihai/common/scripted_effects/sihai_screen.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_screen.txt) · [E](../mod/sihai/events/sihai_screen.txt) | 114、115 |
 | `sihai_security.txt` | [T](../mod/sihai/common/scripted_triggers/sihai_security.txt) · [E](../mod/sihai/events/sihai_security.txt) | 10、11、12、13、14 |
 | `sihai_settlement.txt` | [B](../mod/sihai/common/ai_budget/sihai_settlement.txt) · [O](../mod/sihai/common/on_actions/sihai_settlement.txt) · [F](../mod/sihai/common/scripted_effects/sihai_settlement.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_settlement.txt) · [E](../mod/sihai/events/sihai_settlement.txt) | 240、241、242、243、350、351、352、353、354 |

@@ -8,6 +8,11 @@ sh_register_assurance = {
 }
 sh_forget_stakes = {
     if = {
+        limit = { has_country_flag = sh_counter28_peer@$PEER$ }
+        remove_country_flag = sh_counter28_peer@$PEER$
+        remove_country_flag = sh_counter28_open
+    }
+    if = {
         limit = { sh_028_active = yes }
         remove_country_flag = sh_review28_peer@$PEER$
         remove_country_flag = sh_route28_pact@$PEER$

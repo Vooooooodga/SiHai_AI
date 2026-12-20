@@ -1,6 +1,13 @@
 # Evidence known by the evaluating country. No use of the hidden operation-targeted flag.
 # first_contact.1140 records the OTHER country's espionage against us.
-sh_attribution = { has_opinion_modifier = { who = $PEER$ modifier = opinion_caught_spying } }
+# operation.3010/3011/3012 option B names the instigator, not the framed country.
+# A standing modifier records a prior incident, not a new or current operation.
+sh_attribution = {
+    OR = {
+        has_opinion_modifier = { who = $PEER$ modifier = opinion_caught_spying }
+        has_opinion_modifier = { who = $PEER$ modifier = opinion_smear_campaign_caught }
+    }
+}
 # espionage.1071.b is an optional response by the EXPOSED operator, toward the accuser.
 # It cannot be used as evidence that the accuser spied on us.
 sh_own_exposure = { has_opinion_modifier = { who = $PEER$ modifier = opinion_exposed_espionage } }
@@ -9,13 +16,17 @@ sh_disputed = { has_opinion_modifier = { who = $PEER$ modifier = opinion_smear_c
 sh_no_reentry = {
     OR = {
         sh_own_exposure = { PEER = $PEER$ }
+        # Being blackmailed warrants caution but never identifies a spy.
+        has_opinion_modifier = { who = $PEER$ modifier = opinion_blackmailed_espionage }
         has_country_flag = sh_burned@$PEER$
     }
 }
 sh_sensitive_link = {
     OR = {
         has_country_flag = sh_suspension@$PEER$
+        # Inline sh_attribution at this depth.
         has_opinion_modifier = { who = $PEER$ modifier = opinion_caught_spying }
+        has_opinion_modifier = { who = $PEER$ modifier = opinion_smear_campaign_caught }
         sh_no_reentry = { PEER = $PEER$ }
     }
 }

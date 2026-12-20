@@ -1,7 +1,6 @@
 # Only one new case can be funded per observer. A 300-day spacing lock
 # outlives the pair key and both delayed events, even if a reset interrupts them.
 sh_probe_drop = {
-    remove_country_flag = sh_probe_receipt
     remove_country_flag = sh_probe_pending
     remove_country_flag = sh_probe_bid
     remove_country_flag = sh_probe_continue
@@ -37,6 +36,11 @@ sh_probe_disconnect = {
     remove_country_flag = sh_observe@$PEER$
     remove_country_flag = sh_case@$PEER$
     remove_country_flag = sh_listener@$PEER$
+    if = {
+        limit = { has_country_flag = sh_returned@$PEER$ }
+        remove_country_flag = sh_probe_receipt
+        remove_country_flag = sh_receipt_only@$PEER$
+    }
     remove_country_flag = sh_returned@$PEER$
     remove_country_flag = sh_probe_key@$PEER$
 }
