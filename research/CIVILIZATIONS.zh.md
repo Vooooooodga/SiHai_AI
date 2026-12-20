@@ -20,4 +20,4 @@
 
 按玩家能观察到的行为验收。在这些关键选择接通前，不把反复调小数点或增加日志条数当作完成新需求。跨平台、星系规模、资源丰富度、难度和前中后期仍需覆盖。
 
-[实现与实测进度](INTEGRATION-02832.zh.md) · [原有 65 项](REQUIREMENTS.zh.md)
+[实机选择与勘测](INTEGRATION-02833.zh.md) · [十一类文明](INTEGRATION-02832.zh.md) · [原有 65 项](REQUIREMENTS.zh.md)

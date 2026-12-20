@@ -163,7 +163,7 @@ sh_aim31_choose = {
                 modifier = { factor = 1.15 has_country_flag = sh_temper31_careful }
                 modifier = { factor = 0.6 is_difficulty > 2 has_country_flag = sh_strain_civic }
                 set_timed_country_flag = { flag = sh_aim31_home days = 900 }
-                log = "SIHAI PRIORITY domestic"
+                log = "SIHAI PRIORITY domestic \\[This.GetName]"
             }
             25 = {
                 modifier = { factor = 0 is_researching_any_technology = no }
@@ -173,7 +173,7 @@ sh_aim31_choose = {
                 modifier = { factor = 1.15 has_country_flag = sh_temper31_measured }
                 modifier = { factor = 0.6 is_difficulty > 2 has_country_flag = sh_strain_lab }
                 set_timed_country_flag = { flag = sh_aim31_lab days = 900 }
-                log = "SIHAI PRIORITY research"
+                log = "SIHAI PRIORITY research \\[This.GetName]"
             }
             25 = {
                 modifier = {
@@ -186,7 +186,7 @@ sh_aim31_choose = {
                 modifier = { factor = 1.2 has_country_flag = sh_temper31_enterprising }
                 modifier = { factor = 0.6 is_difficulty > 2 has_country_flag = sh_strain_site }
                 set_timed_country_flag = { flag = sh_aim31_edge days = 900 }
-                log = "SIHAI PRIORITY frontier"
+                log = "SIHAI PRIORITY frontier \\[This.GetName]"
             }
             18 = {
                 modifier = { factor = 0 OR = { sh_speaker = no is_fanatic_xenophobe = yes has_valid_civic = civic_inwards_perfection } }
@@ -197,7 +197,7 @@ sh_aim31_choose = {
                 modifier = { factor = 1.2 has_country_flag = sh_temper31_outward }
                 modifier = { factor = 0.6 is_difficulty > 2 has_country_flag = sh_strain_pact }
                 set_timed_country_flag = { flag = sh_aim31_exchange days = 900 }
-                log = "SIHAI PRIORITY exchange"
+                log = "SIHAI PRIORITY exchange \\[This.GetName]"
             }
         }
     }
@@ -387,12 +387,12 @@ sh_enact = {
         sh_account28_start = yes
     }
     country_event = { id = sihaiwater.127 days = 150 }
-    if = { limit = { has_country_flag = sh_bill_lab } log = "SIHAI PLAN ENACT LAB" }
-    if = { limit = { has_country_flag = sh_bill_civic } log = "SIHAI PLAN ENACT CIVIC" }
-    if = { limit = { has_country_flag = sh_bill_firm } log = "SIHAI PLAN ENACT FIRM" }
-    if = { limit = { has_country_flag = sh_bill_pact } log = "SIHAI PLAN ENACT PACT" }
-    if = { limit = { has_country_flag = sh_bill_site } log = "SIHAI PLAN ENACT SITE" }
-    if = { limit = { has_country_flag = sh_bill_claim } log = "SIHAI PLAN ENACT CLAIM" }
+    if = { limit = { has_country_flag = sh_bill_lab } log = "SIHAI PLAN ENACT LAB \\[This.GetName]" }
+    if = { limit = { has_country_flag = sh_bill_civic } log = "SIHAI PLAN ENACT CIVIC \\[This.GetName]" }
+    if = { limit = { has_country_flag = sh_bill_firm } log = "SIHAI PLAN ENACT FIRM \\[This.GetName]" }
+    if = { limit = { has_country_flag = sh_bill_pact } log = "SIHAI PLAN ENACT PACT \\[This.GetName]" }
+    if = { limit = { has_country_flag = sh_bill_site } log = "SIHAI PLAN ENACT SITE \\[This.GetName]" }
+    if = { limit = { has_country_flag = sh_bill_claim } log = "SIHAI PLAN ENACT CLAIM \\[This.GetName]" }
 }
 
 sh_review_bill = {

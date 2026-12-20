@@ -1004,6 +1004,10 @@ def check_reports(base, local, events, links, ids, docs):
         pieces(effects[k],'sh_bond28_wary = { PEER = prev }')
     for k,peer in [('sh_access_candidate','prev'),('sh_player28_invite','from')]:
         pieces(triggers[k],'NOT = { sh_bond28_wary = { PEER = '+peer+' } }')
+    pieces(bodies[384], 'exists = fromfrom', 'OR = { is_scope_type = ship is_scope_type = fleet }',
+           'exists = fleet fleet = { is_ship_class = shipclass_science_ship is_owned_by = root is_controlled_by = root is_leased = no',
+           'solar_system = { is_same_value = from }', 'is_in_sensor_range_of_country = root',
+           'fromfrom = { fleet = { sh_chart28_pair = yes } }')
     # Own priorities cannot be selected by a foreign reply. The same
     # national-interest filter applies to all cooperative stance changes.
     own=effects['sh_aim31_choose']

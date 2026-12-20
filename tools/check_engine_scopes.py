@@ -285,6 +285,11 @@ def check_scopes(mod, docs, base):
         for hook,b,d in blocks(source(file)):
             if not d:
                 for name in re.findall(r'\b(?:sihaiwater|sihaiobs)\.\d+',b):
+                    # 4.6.2 actually delivered a ship in the 0.28.32 live run.
+                    # Check that contract as well as the fleet in the vanilla comment.
+                    if hook == 'on_system_survey':
+                        work.append((name, ('galactic_object','ship')))
+                        print(hook,name,'FROMFROM ship + fleet')
                     if hook not in STATION_HOOKS:
                         work.append((name,HOOKS.get(hook,())))
                         continue

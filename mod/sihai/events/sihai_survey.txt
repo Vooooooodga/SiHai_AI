@@ -54,7 +54,7 @@ country_event = {
         }
     }
 }
-# on_system_survey: ROOT country, FROM system, optional FROMFROM survey fleet.
+# on_system_survey: ROOT country, FROM system, optional FROMFROM surveying ship (4.6.2) or fleet (stock comment).
 # Never credit a technology/intel-only map update or a different fleet.
 country_event = {
     id = sihaiwater.384
@@ -71,18 +71,31 @@ country_event = {
         }
         exists = from
         fromfrom = {
-            is_ship_class = shipclass_science_ship
-            is_owned_by = root
-            is_controlled_by = root
-            is_leased = no
-            exists = solar_system
-            solar_system = { is_same_value = from }
+            OR = { is_scope_type = ship is_scope_type = fleet }
+            exists = fleet
+            fleet = {
+                is_ship_class = shipclass_science_ship
+                is_owned_by = root
+                is_controlled_by = root
+                is_leased = no
+                exists = solar_system
+                solar_system = { is_same_value = from }
+            }
         }
         from = { is_in_sensor_range_of_country = root is_surveyed = { who = root status = yes } }
     }
     immediate = {
+        # Bounded diagnostic only. A valid survey alone is not proof of a crew match.
         if = {
-            limit = { has_country_flag = sh_chart28_observe fromfrom = { sh_chart28_pair = yes } }
+            limit = {
+                fromfrom = { is_scope_type = ship }
+                NOT = { has_global_flag = sh_survey33_ship }
+            }
+            set_timed_global_flag = { flag = sh_survey33_ship days = 3600 }
+            log = "SIHAI SURVEY ship fleet confirmed"
+        }
+        if = {
+            limit = { has_country_flag = sh_chart28_observe fromfrom = { fleet = { sh_chart28_pair = yes } } }
             remove_country_flag = sh_chart28_observe
             remove_country_flag = sh_chart28_idle
             remove_country_flag = sh_chart28_completed
