@@ -11,9 +11,10 @@ sihai_local = {
         modifier = { factor = 0.85 has_country_flag = sh_home_poor sh_deficit = no }
         modifier = {
             factor = 1.3
+            sh_deficit = yes
             OR = {
                 has_country_flag = sh_retry_local
-                AND = { has_country_flag = sh_ore28_retry sh_deficit = yes }
+                has_country_flag = sh_ore28_retry
             }
         }
         modifier = { factor = 1.15 has_country_flag = sh_self_supply is_at_war = no sh_special_danger = no sh_deficit = no }

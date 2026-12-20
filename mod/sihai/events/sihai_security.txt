@@ -164,8 +164,11 @@ espionage_operation_event = {
         owner = {
             sh_record_exposure = { PEER = root.spynetwork.target }
             sh_end_inquiry = yes
+            # A cancellation never opens a fleet check. Keep the same short
+            # receipt even if visibility was absent when the operation ended.
+            # An already recorded exposure must not restart its pause.
             if = {
-                limit = { root = { has_espionage_operation_flag = sh_inflight_visible } }
+                limit = { NOT = { has_country_flag = sh_burned@root.spynetwork.target } }
                 sh_late_exposure_check = yes
             }
             set_timed_country_flag = { flag = sh_cancel@root.spynetwork.target days = 1080 }

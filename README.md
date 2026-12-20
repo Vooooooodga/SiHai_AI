@@ -6,7 +6,7 @@
 
 **[30 秒看懂原版和四海的区别](CHANGES_FOR_PLAYERS.md)**　·　包含各版本差别、未修改的内容和实测范围。
 
-**正在玩 0.26.0 的朋友请继续使用原播放集，暂缓升级。** 0.28.0 在 Mac 上能从 Steam 启动并正常退出，但加载时有脚本错误。[0.28.9 开发候选](research/INTEGRATION-0289.zh.md)让部分电脑帝国在连续吃亏后考虑导弹或舰载机，再根据新舰参战时的损失调整军费。尚未实机复测。[查看实测结果](research/STEAM-028.zh.md)
+**正在玩 0.26.0 的朋友请继续使用原播放集，暂缓升级。** 0.28.0 在 Mac 上能从 Steam 启动并正常退出，但加载时有脚本错误。[0.28.10 开发候选](research/INTEGRATION-02810.zh.md)加入玩家主动预警。与危机势力交战损失舰队后，你可以通知一位盟友。对方可能暂时优先造舰，也可能只确认收悉。尚未实机复测。[查看实测结果](research/STEAM-028.zh.md)
 
 ## 这个 Mod 改了什么？
 
@@ -50,7 +50,7 @@
 
 只维护 `main`。游戏读取 [mod/](mod/) 下的[事件](mod/sihai/events/)、[触发条件](mod/sihai/common/scripted_triggers/)、[执行效果](mod/sihai/common/scripted_effects/)及经济和预算定义。`lab/` 和 `experiments/` 保留历史记录和旧工具，游戏不会加载。
 
-[65 项需求与 218 份脚本对照](research/IMPLEMENTATION.zh.md) · [本次改动清单](CURRENT.zh.md) · [600 星实机记录](research/LIVE-M4.zh.md) · [400 星实机记录](experiments/exchange/README.md) · [需求与未完成项](research/REQUIREMENTS.zh.md) · [开发目标](GOAL.zh.md) · [提交历史](https://github.com/Vooooooodga/SiHai_AI/commits/main/)
+[65 项需求与 224 份脚本对照](research/IMPLEMENTATION.zh.md) · [本次改动清单](CURRENT.zh.md) · [600 星实机记录](research/LIVE-M4.zh.md) · [400 星实机记录](experiments/exchange/README.md) · [需求与未完成项](research/REQUIREMENTS.zh.md) · [开发目标](GOAL.zh.md) · [提交历史](https://github.com/Vooooooodga/SiHai_AI/commits/main/)
 
 [0.28.0 的设计](research/INTEGRATION-028.zh.md) 追加派系复议、议程、信用、企业投入、扩张、设施升级、战后改装取舍、按对手区分的 12 年战争记录、不同原因的积怨和玩家外交。旧版 [0.27.2](research/DEVELOPMENT-0272.zh.md) 会在改变星球定位后复查当地岗位和全国收支，让结果影响下一次选择。另含[情报调查与造舰](research/INTELLIGENCE-0271.zh.md)、[开局通知、局势判断、战争学说和联邦协防](research/INTEGRATION-027.zh.md)。这些改动还没有经过实机验证，未加入上方的朋友试玩包。
 

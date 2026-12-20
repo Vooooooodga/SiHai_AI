@@ -95,3 +95,38 @@ sh_quote28_partner = {
         AND = { sh_player28_supplier = yes root = { has_country_flag = sh_quote28_human@prev } }
     }
 }
+
+# ROOT buyer. Both domestic alternatives and competing budgets use this
+# live test. The already authorized spot purchase owns its own pace slot.
+sh_quote28_budget = {
+    OR = { has_country_flag = sh_supplier_spot has_country_flag = sh_supplier_signal }
+    sh_supplier_ready = yes
+    # The market review lasts 145 days but spending ends on day 126.
+    # A former source may no longer exist when the closing event would fire.
+    # Local purchases authorized without an inquiry retain their own window.
+    OR = {
+        NOR = { has_country_flag = sh_market_review has_country_flag = sh_quote28_fallback }
+        AND = {
+            has_country_flag = sh_market_review
+            timed_flag_days_left = { flag = sh_market_review value > 19 }
+        }
+    }
+    OR = {
+        AND = { has_country_flag = sh_supplier_spot sh_supplier_quote = yes }
+        AND = {
+            has_country_flag = sh_supplier_signal
+            has_country_flag = sh_market_review
+            sh_speaker = yes
+            any_relation = {
+                has_communications = root
+                has_commercial_pact = root
+                root = {
+                    has_country_flag = sh_market_review@prev
+                    NOT = { has_intel = { who = prev intel = resource_production } }
+                    NOT = { sh_disputed = { PEER = prev } }
+                }
+                sh_quote28_partner = yes
+            }
+        }
+    }
+}

@@ -36,6 +36,13 @@ country_event = {
     hide_window = yes
     trigger = {
         sh_bulletin_chain = yes
+        # B may withdraw the packet, or lose its original A channel en route.
+        from = {
+            has_country_flag = sh_relay_live
+            has_country_flag = sh_relay_packet@root
+            has_country_flag = sh_first@fromfrom
+        }
+        fromfrom = { has_country_flag = sh_first_dispatch@from }
         NOR = {
             has_country_flag = sh_heard_origin@fromfrom
             has_country_flag = sh_bulletin_inbox
@@ -43,6 +50,10 @@ country_event = {
         }
     }
     immediate = {
+        from = {
+            remove_country_flag = sh_relay_packet@root
+            remove_country_flag = sh_relay_live
+        }
         set_timed_country_flag = { flag = sh_bulletin_inbox days = 155 }
         set_timed_country_flag = { flag = sh_heard_origin@fromfrom days = 360 }
         set_timed_country_flag = { flag = sh_via_bulletin@from days = 90 }
@@ -100,7 +111,13 @@ country_event = {
         has_country_flag = sh_may_confirm
         has_country_flag = sh_first_dispatch@fromfrom
         has_country_flag = sh_hit_crisis
-        from = { sh_warning_link = yes }
+        # Validate C's outstanding question for A via B before using A's only reply.
+        from = {
+            sh_warning_link = yes
+            has_country_flag = sh_confirming
+            has_country_flag = sh_asked_origin@root
+            has_country_flag = sh_via_bulletin@fromfrom
+        }
         fromfrom = { sh_warning_link = yes NOT = { is_same_value = from } }
     }
     immediate = {

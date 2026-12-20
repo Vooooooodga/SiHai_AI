@@ -95,6 +95,7 @@ sh_quote28_apply = {
         }
         else_if = {
             limit = { has_country_flag = sh_quote28_withdrawn@from sh_supplier_quote = yes }
+            set_timed_country_flag = { flag = sh_quote28_fallback days = 42 }
             set_timed_country_flag = { flag = sh_supplier_spot days = $LEFT$ }
             set_timed_country_flag = { flag = sh_pace days = 90 }
             log = "SIHAI SUPPLY correction local quote"

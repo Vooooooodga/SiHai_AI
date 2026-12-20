@@ -16,6 +16,7 @@ def package(target):
     guide = (ROOT / 'UPDATING.zh.md').read_bytes()
     windows = {}
     for script, stamp, names in (
+        ('dispatch','dispatch28_letter',['DISPATCH_TEXT']),
         ('grievance','kin28_letter',['KIN_TEXT']),
         ('player','route28_letter',['ROUTE_TEXT']),
         ('player','trade28_letter',['TRADE_POWER','TRADE_FOOD','TRADE_GOODS']),
@@ -62,6 +63,8 @@ def package(target):
                      'TRADE_RECEIVED_TEXT TRADE_MINERALS TRADE_SILENT TRADE_MINERALS_REVIEW '
                      'TRADE_POWER_REVIEW TRADE_FOOD_REVIEW TRADE_GOODS_REVIEW '
                      'TRADE_YES TRADE_MUTE TRADE_UPDATE TRADE_SKIP TRADE_KEEP TRADE_CHANGE '
+                     'DISPATCH_TITLE DISPATCH_TEXT DISPATCH_SKIP DISPATCH_SEND DISPATCH_MUTE '
+                     'DISPATCH_READY DISPATCH_NOTED '
                      'WARNING_TITLE WARNING_TEXT UPGRADE_TITLE UPGRADE_TEXT').split()
             expected_keys = {'SIHAI_' + part for part in parts}
             expected_keys.update(('sihai_opinion_route_kept', 'sihai_opinion_route_gap'))
@@ -78,12 +81,12 @@ def package(target):
                 if re.findall(r'[0-9]+',suffix) != [days]:
                     raise ValueError('Review reply deadline ' + name + ' in ' + key)
             for name, value in messages_by_name.items():
-                if name in ('SIHAI_AFTER_WAR_TEXT', 'SIHAI_KIN_BROKEN', 'SIHAI_KIN_CLEAR',
+                if name in ('SIHAI_DISPATCH_READY','SIHAI_DISPATCH_NOTED','SIHAI_AFTER_WAR_TEXT', 'SIHAI_KIN_BROKEN', 'SIHAI_KIN_CLEAR',
                             'SIHAI_KIN_UNKNOWN', 'SIHAI_ROUTE_OPEN', 'SIHAI_ROUTE_KEPT',
                             'SIHAI_ROUTE_GAP', 'SIHAI_ROUTE_LAPSED', 'SIHAI_ROUTE_REVOKED', 'SIHAI_ENVOY_TEXT', 'SIHAI_TRADE_RECEIVED_TEXT', 'SIHAI_WARNING_TEXT'):
                     if value.count('$SIHAI_PEER$') != 1:
                         raise ValueError('Missing peer name in ' + key + ' ' + name)
-                if name in ('SIHAI_KIN_TEXT', 'SIHAI_ROUTE_TEXT', 'SIHAI_TRADE_POWER',
+                if name in ('SIHAI_DISPATCH_TEXT','SIHAI_KIN_TEXT', 'SIHAI_ROUTE_TEXT', 'SIHAI_TRADE_POWER',
                             'SIHAI_TRADE_FOOD', 'SIHAI_TRADE_GOODS') and value.count('[From.GetName]') != 1:
                     raise ValueError('Missing sender name in ' + key + ' ' + name)
             if messages_by_name['SIHAI_KIN_TEXT'].count('[FromFrom.GetName]') != 1:
@@ -115,6 +118,8 @@ def package(target):
         'upgrade': ('events', 'common/message_types'),
         'warning': ('events', 'common/message_types', 'common/scripted_triggers', 'common/scripted_effects'),
         'peace': ('events', 'common/on_actions', 'common/message_types', 'common/scripted_effects', 'common/scripted_triggers'),
+        'dispatch': ('events', 'common/on_actions', 'common/scripted_triggers', 'common/scripted_effects',
+                     'common/ai_budget', 'common/message_types'),
         'service': ('events', 'common/on_actions', 'common/scripted_triggers', 'common/scripted_effects'),
         'arsenal': ('events', 'common/scripted_triggers', 'common/scripted_effects'),
         'refit': ('events', 'common/on_actions', 'common/scripted_triggers', 'common/ai_budget'),

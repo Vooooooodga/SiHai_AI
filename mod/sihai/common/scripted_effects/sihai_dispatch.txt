@@ -1,0 +1,76 @@
+# Clear only temporary authorization. Never rearm a lost offer or erase cooldowns.
+sh_dispatch28_cancel = {
+    remove_country_flag = sh_dispatch28_slot
+    remove_country_flag = sh_dispatch28_active
+    remove_country_flag = sh_dispatch28_due
+    remove_country_flag = sh_dispatch28_aged
+    remove_country_flag = sh_dispatch28_fund
+    remove_country_flag = sh_dispatch28_reviewed
+    remove_country_flag = sh_dispatch28_unseen
+}
+sh_dispatch28_forget = {
+    if = {
+        limit = {
+            OR = {
+                has_country_flag = sh_dispatch28_ticket@$PEER$
+                has_country_flag = sh_dispatch28_peer@$PEER$
+            }
+        }
+        sh_dispatch28_cancel = yes
+        remove_country_flag = sh_dispatch28_ticket@$PEER$
+        remove_country_flag = sh_dispatch28_peer@$PEER$
+    }
+    remove_country_flag = sh_dispatch28_backed@$PEER$
+}
+# Inform the original player of an explicit decision. No ship counts, hidden
+# intel, individual votes or private reasons are shared.
+sh_dispatch28_ack = {
+    from = {
+        create_message = {
+            type = SIHAI_DISPATCH
+            localization = $TEXT$
+            days = 60
+            target = root
+            variable = { type = name localization = SIHAI_PEER scope = root }
+        }
+    }
+}
+# We did not send orders to a fleet. Only commit a fraction of the ordinary
+# ship budget. Both the early and late path end on receipt day +90.
+sh_dispatch28_decide = {
+    remove_country_flag = sh_dispatch28_due
+    set_timed_country_flag = { flag = sh_dispatch28_reviewed days = 82 }
+    if = {
+        limit = {
+            sh_executive_room = yes
+            sh_dispatch28_authorized = yes
+            sh_dispatch28_means = yes
+            sh_yard_alternative = yes
+            NOT = { sh_sensitive_link = { PEER = from } }
+            NOT = { sh_disputed = { PEER = from } }
+        }
+        random_list = {
+            46 = {
+                modifier = { factor = 1.5 sh_dispatch28_second = yes }
+                modifier = { factor = 1.35 has_country_flag = sh_dispatch28_backed@from }
+                modifier = { factor = 1.15 is_militarist = yes }
+                modifier = { factor = 1.2 is_xenophile = yes }
+                modifier = { factor = 0.75 is_xenophobe = yes }
+                modifier = { factor = 0.65 sh_hurt28_unresolved = { PEER = from } }
+                modifier = { factor = 0.6 has_country_flag = sh_dispatch28_aged }
+                set_timed_country_flag = { flag = sh_dispatch28_fund days = $LEFT$ }
+                set_timed_country_flag = { flag = sh_pace days = 90 }
+                sh_dispatch28_ack = { TEXT = SIHAI_DISPATCH_READY }
+                log = "SIHAI DISPATCH temporary ship priority"
+            }
+            54 = {
+                sh_dispatch28_ack = { TEXT = SIHAI_DISPATCH_NOTED }
+                log = "SIHAI DISPATCH noted"
+            }
+        }
+    }
+    else = {
+        sh_dispatch28_ack = { TEXT = SIHAI_DISPATCH_NOTED }
+        log = "SIHAI DISPATCH no commitment"
+    }
+}

@@ -5,6 +5,7 @@ sh_cancel_session = {
         # A handoff has already revoked AI authority. Permit cleanup only.
         limit = { OR = { sh_028_active = yes has_country_flag = sh_retired } }
         sh_cap28_close = yes
+        sh_dispatch28_cancel = yes
         remove_country_flag = sh_chart28_pending
         remove_country_flag = sh_chart28_observe
         remove_country_flag = sh_chart28_route

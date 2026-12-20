@@ -2,6 +2,16 @@
 
 按 [需求原表](requirements.psv) 编号。[M4](LIVE-M4.zh.md)只测了修订前的 `f40001b`。0.26.0 朋友包修正一处旧情报调用，[0.27.0](INTEGRATION-027.zh.md)、[0.27.1](INTELLIGENCE-0271.zh.md) 和 [0.27.2](DEVELOPMENT-0272.zh.md) 的变化尚未进游戏。“实测片段”只代表已观察到的局部现象。参见[改动清单](../CURRENT.zh.md)和[任务书](../GOAL.zh.md)。
 
+## 0.28.10 增补　[仅静态检查]
+
+| 对应需求 | 游戏脚本 | 仍待验证 |
+|---|---|---|
+| 07、15、23、25–28、32 | 舰队损毁 407，玩家选择 408，单一盟友接收 409，短期决定 410–411，亲历后更新 412，玩家重选失效 413。 | 舰队被摧毁时的有效对象、通信条件、选择窗口、回复、实际造舰与战时开销 |
+| 24–28、35 | 33、203、205、206–207 检查投递链。184–185、196–197、316–317 结束失效报价，材料和民需复用同一预算条件。 | 短时断约又续约、失联、冷却和需求变化 |
+| 07–09、29–30 | 取消调查后短期只查曝光。被动等待使用旧军力估计时恢复原有时效判断。 | 外交修正出现时点、延迟事件顺序、军事情报是否自然刷新 |
+
+[证据与实测计划](INTEGRATION-02810.zh.md)
+
 ## 0.28.9 增补　[仅静态检查]
 
 | 对应需求 | 进入游戏脚本的改动 | 仍待验证 |
@@ -236,7 +246,7 @@
 
 ## 逐文件索引
 
-下表按文件名分组，列出当前开发包的全部 218 个 TXT。前缀含义见上表。数字只列在该文件定义的事件，不含调用。
+下表按文件名分组，列出当前开发包的全部 224 个 TXT。前缀含义见上表。数字只列在该文件定义的事件，不含调用。
 
 |文件名|原生文件|事件编号|
 |---|---|---|
@@ -257,6 +267,7 @@
 | `sihai_council.txt` | [O](../mod/sihai/common/on_actions/sihai_council.txt) · [F](../mod/sihai/common/scripted_effects/sihai_council.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_council.txt) · [E](../mod/sihai/events/sihai_council.txt) | 290、291、292 |
 | `sihai_defense.txt` | [B](../mod/sihai/common/ai_budget/sihai_defense.txt) | — |
 | `sihai_development.txt` | [O](../mod/sihai/common/on_actions/sihai_development.txt) · [F](../mod/sihai/common/scripted_effects/sihai_development.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_development.txt) · [E](../mod/sihai/events/sihai_development.txt) | 232、233、234 |
+| `sihai_dispatch.txt` | [B](../mod/sihai/common/ai_budget/sihai_dispatch.txt) · [M](../mod/sihai/common/message_types/sihai_dispatch.txt) · [O](../mod/sihai/common/on_actions/sihai_dispatch.txt) · [F](../mod/sihai/common/scripted_effects/sihai_dispatch.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_dispatch.txt) · [E](../mod/sihai/events/sihai_dispatch.txt) | 407、408、409、410、411、412、413 |
 | `sihai_difficulty.txt` | [V](../mod/sihai/common/script_values/sihai_difficulty.txt) · [D](../mod/sihai/common/static_modifiers/sihai_difficulty.txt) | — |
 | `sihai_external.txt` | [T](../mod/sihai/common/scripted_triggers/sihai_external.txt) · [E](../mod/sihai/events/sihai_external.txt) | 30、31 |
 | `sihai_field.txt` | [F](../mod/sihai/common/scripted_effects/sihai_field.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_field.txt) · [E](../mod/sihai/events/sihai_field.txt) | 16、17、18 |

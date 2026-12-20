@@ -511,7 +511,7 @@ country_event = {
     hide_window = yes
     trigger = { sh_waiting_on_vendor = yes }
     immediate = {
-        remove_country_flag = sh_quote_to@from
+        sh_quote28_cancel = { PEER = from }
         log = "SIHAI SUPPLY no disclosure"
     }
 }
@@ -526,16 +526,18 @@ country_event = {
         has_country_flag = sh_market_review@from
     }
     immediate = {
-        remove_country_flag = sh_supplier_signal
-        remove_country_flag = sh_vendor_fresh
-        remove_country_flag = sh_market_review
-        remove_country_flag = sh_market_review@from
+        # Check the original topic before closing all spending, including
+        # any local fallback chosen on a late correction.
         if = {
             limit = { sh_supplier_need = yes }
             set_timed_country_flag = { flag = sh_previous_shortfall days = 1080 }
             log = "SIHAI SUPPLY still short after report"
         }
         else = { log = "SIHAI SUPPLY shortage ended cause unknown" }
+        # The terminal callback already matched this particular review.
+        sh_clear_supply_review = yes
+        sh_quote28_release = { PEER = from }
+        remove_country_flag = sh_market_review@from
     }
 }
 

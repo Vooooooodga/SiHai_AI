@@ -14,8 +14,7 @@ sh_mat_safe = {
         has_country_flag = sh_report
         has_country_flag = sh_asking
         has_country_flag = sh_watch
-        has_country_flag = sh_supplier_spot
-        has_country_flag = sh_supplier_signal
+        sh_quote28_budget = yes
         has_country_flag = sh_hazard
         has_country_flag = sh_caution
     }

@@ -46,7 +46,7 @@ sh_wait_for_result = {
         }
     }
 }
-# Owner country, ROOT = the exact tagged operation. Leave time for the
+# Owner country, ROOT = the matching operation. Leave time for the
 # native exposure response. Never use a cancellation as an intel source.
 sh_late_exposure_check = {
     set_timed_country_flag = { flag = sh_probe_receipt days = 4 }
@@ -100,7 +100,7 @@ sh_listen28_compare = {
                 modifier = { factor = 1.5 is_pacifist = yes }
                 modifier = { factor = 1.4 has_resource = { type = influence amount < 280 } }
                 modifier = { factor = 0.45 has_country_flag = sh_empty@from }
-                modifier = { factor = 0.5 has_country_flag = sh_outmatched@from }
+                modifier = { factor = 0.5 sh_use_fleet_prior = yes has_country_flag = sh_outmatched@from }
                 if = {
                     limit = {
                         any_spynetwork = {

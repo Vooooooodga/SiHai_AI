@@ -15,6 +15,9 @@ sh_pass_bulletin = {
         root = {
             set_timed_country_flag = { flag = sh_pace days = 90 }
             set_timed_country_flag = { flag = sh_bulletin_rest days = 360 }
+            # A short delivery token is independent of the per-neighbour cooldown.
+            set_timed_country_flag = { flag = sh_relay_packet@prev days = 16 }
+            set_timed_country_flag = { flag = sh_relay_live days = 16 }
             set_timed_country_flag = { flag = sh_bulletin_to@prev days = 540 }
         }
         country_event = { id = sihaiwater.203 days = 8 scopes = { from = root fromfrom = from } }
@@ -42,6 +45,8 @@ sh_forget_bulletin = {
         remove_country_flag = sh_second@$PEER$
         remove_country_flag = sh_extra
     }
+    remove_country_flag = sh_sent@$PEER$
+    remove_country_flag = sh_relay_packet@$PEER$
     remove_country_flag = sh_first_dispatch@$PEER$
     remove_country_flag = sh_via_bulletin@$PEER$
     remove_country_flag = sh_heard_origin@$PEER$
@@ -49,6 +54,7 @@ sh_forget_bulletin = {
     remove_country_flag = sh_alarm_origin@$PEER$
 }
 sh_cancel_bulletin = {
+    remove_country_flag = sh_relay_live
     remove_country_flag = sh_may_confirm
     remove_country_flag = sh_consider_relay
     remove_country_flag = sh_consider_inquiry

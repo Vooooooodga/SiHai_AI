@@ -10,6 +10,7 @@ country_event = {
         sh_mineral28_pending = yes
         NOR = {
             has_country_flag = sh_trade28_mail
+            has_country_flag = sh_dispatch28_mail
             has_country_flag = sh_route28_mail
             has_country_flag = sh_kin28_mail_recent
         }

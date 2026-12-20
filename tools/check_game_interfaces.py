@@ -33,6 +33,8 @@ LITERAL = {
 # Declared root types reviewed against common/on_actions/00_on_actions.txt
 # and the matching stock events. This table does not test the engine callback.
 ENTRY = {
+    'on_fleet_destroyed_victim': (407,'country'),
+    'on_post_communications_established_always_fire': (121,'country'),
     'on_ship_order': (401,'ship'),
     'on_ship_destroyed_perp': (404,'country'),
     'on_ship_destroyed_victim': (405,'country'),
@@ -250,6 +252,95 @@ def check_naval(base, local, events, links, ids, docs):
     print('Naval references:',len(used),'component keys,',len(adopted),'preferences,',len(orders),'fleet orders, 8 extra callback links')
 
 
+def check_reports(base, local, events, links, ids, docs):
+    """Selected scope, route, time-window and privacy declarations, not runtime tests."""
+    def compact(value):
+        return ' '.join(TEXT.sub(' ',value).split())
+    def rules(group):
+        return {k:compact(b) for k,b,d in blocks(folder(local/group)) if not d}
+    triggers = rules('scripted_triggers')
+    effects = rules('scripted_effects')
+    budget = rules('ai_budget')
+    bodies = {}
+    for kind,body,depth in blocks(events):
+        if depth or not kind.endswith('_event'):
+            continue
+        ref = re.search(r'\bid\s*=\s*sihaiwater\.(\d+)\b', body)
+        if ref:
+            bodies[int(ref[1])] = compact(body)
+    crisis = {k:b for k,b,d in blocks(folder(base/'scripted_triggers')) if not d and k=='is_crisis_faction'}
+    examples = set(re.findall(r'is_country_type\s*=\s*(\w+)',crisis['is_crisis_faction']))
+    expect({'gray_goo','awakened_marauders','swarm'} <= examples,'Review named crisis examples')
+    intel = read(docs/'triggers.log')
+    expect('stale intel will not return true' in intel and 'available intel will not return true' in intel,
+           'Review freshness semantics')
+    expect(('on_new_country_selected','sihaiwater.413') in links
+           and all(ids.get('sihaiwater.'+str(n)) == 'country_event' for n in range(407,414)),
+           'Review player dispatch callbacks')
+    expect('is_ai = no' in bodies[407] and 'has_communications = from' in bodies[407]
+           and 'from = { is_crisis_faction = yes }' in bodies[407]
+           and 'fromfrom = { is_ship_class = shipclass_military is_owned_by = root' in bodies[407]
+           and 'sh_dispatch28_ally = { HUMAN = root }' in bodies[407], 'Review eligible fleet loss')
+    expect('is_difficulty > 1' in triggers['sh_dispatch28_ally']
+           and 'sh_player28_peer = yes' in triggers['sh_dispatch28_ally']
+           and 'has_defensive_pact = $HUMAN$ is_in_federation_with = $HUMAN$' in triggers['sh_dispatch28_ally']
+           and 'remove_country_flag = sh_dispatch28_owner' in bodies[413], 'Review alliance or ownership')
+    options = [b for k,b,d in blocks(bodies[408]) if k=='option' and d==0]
+    expect(len(options) == 3 and options[0].strip() == 'name = SIHAI_DISPATCH_SKIP default_hide_option = yes'
+           and 'sh_dispatch28_send@from' in options[1] and 'sihaiwater.409' in options[1]
+           and 'sh_dispatch28_quiet' in options[2] and 'sihaiwater.409' not in options[2],
+           'Review player consent')
+    expect('sh_dispatch28_envelope = yes' in bodies[409]
+           and 'sh_dispatch28_send@root' in triggers['sh_dispatch28_envelope']
+           and 'sh_dispatch28_ticket@from' in triggers['sh_dispatch28_envelope']
+           and 'sh_dispatch28_forget = { PEER = $PEER$ }' in effects['sh_forget_stakes'],
+           'Review dispatch addressing')
+    text = ' '.join(bodies[i] for i in range(407,414))
+    keys = [s for k,s in triggers.items() if k.startswith('sh_dispatch28_')]
+    expect(not re.search(r'\b(?:has_resource|has_monthly_income|relative_power|has_intel|set_policy|add_resource|solar_system|every_country)\b',
+                         text+' '+triggers['sh_dispatch28_ally']+' '+triggers['sh_dispatch28_offer']),
+           'Review player data boundary')
+    expect('sh_dispatch28_mail' in bodies[303] and 'sh_dispatch28_mail' in bodies[304]
+           and 'sh_dispatch28_mail' in bodies[311] and 'sh_dispatch28_mail' in bodies[238],
+           'Review shared letter interval')
+    # Compare explicit scheduling and authority windows in source.
+    for start,end,days,scope in ((407,408,2,'prev'),(409,410,18,'from'),(409,412,95,'from'),(410,411,30,'from')):
+        expect('id = sihaiwater.%d days = %d scopes = { from = %s }'%(end,days,scope) in bodies[start],
+               'Review dispatch scheduling '+str(end))
+    expect('sh_dispatch28_decide = { LEFT = 72 }' in bodies[410]
+           and 'sh_dispatch28_decide = { LEFT = 42 }' in bodies[411]
+           and 'sh_dispatch28_fund days = $LEFT$' in effects['sh_dispatch28_decide']
+           and 'sh_dispatch28_aged' in effects['sh_dispatch28_decide']
+           and 'sh_dispatch28_unseen' in bodies[412] and 'sh_hit_crisis' in bodies[412]
+           and 'sh_dispatch28_reviewed' in bodies[412], 'Review report expiry and local observation')
+    for label,bio in [('alloys','no'),('food','yes')]:
+        b = budget['sihai_dispatch_'+label]
+        expect('resource = '+label in b and 'category = ships' in b
+               and 'country_uses_bio_ships = '+bio+' sh_dispatch28_budget = yes' in b,
+               'Review ship priority '+label)
+    expect('sh_relay_packet@root' in bodies[203] and 'sh_first@fromfrom' in bodies[203]
+           and 'sh_asked_origin@root' in bodies[205] and 'sh_via_bulletin@fromfrom' in bodies[205]
+           and 'sh_first_dispatch@fromfrom' in triggers['sh_bulletin_reply']
+           and 'remove_country_flag = sh_sent@$PEER$' in effects['sh_forget_bulletin'],
+           'Review direct delivery and inquiry cancellation')
+    expect('sh_quote28_budget = yes' in budget['sihai_nonmineral_trade']
+           and 'sh_quote28_budget = yes' in triggers['sh_sup_wait_local']
+           and 'sh_quote28_budget = yes' in triggers['sh_mat_safe']
+           and 'flag = sh_market_review days = 145' in bodies[183]
+           and 'id = sihaiwater.185 days = 126' in bodies[183]
+           and 'flag = sh_market_review value > 19' in triggers['sh_quote28_budget']
+           and 'sh_clear_supply_review = yes' in bodies[185]
+           and 'remove_country_flag = sh_supplier_spot' in effects['sh_clear_supply_review'],
+           'Review quote expiry and competing uses')
+    expect('sh_use_fleet_prior = yes has_country_flag = sh_outmatched@from' in effects['sh_listen28_compare']
+           and 'sh_late_exposure_check = yes' in bodies[13]
+           and 'sh_receipt_only@from' in bodies[18] and 'id = sihaiwater.18 days = 2' in bodies[18]
+           and 'sh_receipt_only@root.spynetwork.target days = 4' in effects['sh_late_exposure_check'],
+           'Review espionage receipts')
+    print('Reports: 7 dispatch events,',len(keys),'conditions, 2 budgets,',len(examples),
+          'stock crisis classes. Checked relay, quote and exposure declarations.')
+
+
 def check(game, docs):
     base = game / 'common'
     local = ROOT / 'common'
@@ -316,6 +407,7 @@ def check(game, docs):
                and not re.search(r'\b(?:JOB|job|can_work_specific_job)\s*=\s*'+display+r'\b',source),
                'Review display-only job '+display)
     print('District vacancy cap:',ceiling[1],'capital age/size, mining affinity and two display-only jobs checked')
+    check_reports(base,local,events,links,ids,docs)
     check_naval(base,local,events,links,ids,docs)
     check_diplomacy(game,local,source,events,docs)
     check_security(base,local,source)

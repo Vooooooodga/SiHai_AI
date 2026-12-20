@@ -117,7 +117,6 @@ country_event = {
     immediate = {
         if = {
             limit = { has_country_flag = sh_receipt_only@from }
-            remove_country_flag = sh_receipt_only@from
             sh_record_exposure = { PEER = from }
             log = "SIHAI LATE exposure check only [Root.GetName] / [From.GetName]"
         }
@@ -136,7 +135,20 @@ country_event = {
             sh_inconclusive = yes
             log = "SIHAI FINISHED fleet still unknown"
         }
-        remove_country_flag = sh_probe_receipt
-        remove_country_flag = sh_returned@from
+        # Day one has already settled the fleet decision. Keep only the
+        # original four-day keys for a delayed native response on day three.
+        if = {
+            limit = {
+                NOR = { has_country_flag = sh_receipt_only@from has_country_flag = sh_burned@from }
+                sh_observer28_pair = { PEER = from }
+            }
+            set_timed_country_flag = { flag = sh_receipt_only@from days = 3 }
+            country_event = { id = sihaiwater.18 days = 2 scopes = { from = from } }
+        }
+        else = {
+            remove_country_flag = sh_receipt_only@from
+            remove_country_flag = sh_probe_receipt
+            remove_country_flag = sh_returned@from
+        }
     }
 }

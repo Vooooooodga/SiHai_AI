@@ -1,0 +1,2 @@
+on_fleet_destroyed_victim = { events = { sihaiwater.407 } }
+on_new_country_selected = { events = { sihaiwater.413 } }

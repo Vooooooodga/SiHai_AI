@@ -165,10 +165,11 @@ def check_owners(bodies, actions, text):
                 continue
             require(op in local,'Review operation during control change: ' + op)
             pending.append(op)
-    require({'sh_recall_access','sh_cap28_close','sh_cancel_session','sh_cancel_campaign','sh_service28_stop'} <= seen, 'Missing handoff cleanup')
+    require({'sh_recall_access','sh_cap28_close','sh_cancel_session','sh_cancel_campaign','sh_service28_stop','sh_dispatch28_cancel'} <= seen, 'Missing handoff cleanup')
     print('Country selection and monthly fallback both revoke AI registration. Local cleanup blocks:',len(seen))
     print('Player letter declarations (no live option or timeout test):')
     for number, stamp, days, check, neutral in (
+        (408,'dispatch28_letter',24,'dispatch28_offer','DISPATCH_SKIP'),
         (238,'kin28_letter',90,'kin28_letter','KIN_DECLINE'),
         (303,'route28_letter',105,'player28_letter','ROUTE_DECLINE'),
         (304,'trade28_letter',36,'trade28_inquiry','TRADE_SILENT'),
@@ -265,7 +266,8 @@ def check(require_upgrade=False, candidate=None):
                            ('0.28.5 candidate', baseline('02fcc4d')),
                            ('0.28.6 candidate', baseline('c79b349')),
                            ('0.28.7 candidate', baseline('ac153de')),
-                           ('0.28.8 candidate', baseline('08ba999'))]:
+                           ('0.28.8 candidate', baseline('08ba999')),
+                           ('0.28.9 candidate', baseline('9623239'))]:
         past, names, markers, legacy_reads, values, args, queued = index(scripts)
         changed = {k: (past[k], events.get(k)) for k in sorted(past) if events.get(k) != past[k]}
         print(label, len(past), 'event IDs, missing or changed event types', changed,
@@ -327,7 +329,7 @@ def check(require_upgrade=False, candidate=None):
                 print('  writer moved from',key,target,'to',dest,'peer now FROM:',flag,ttl)
         if label.startswith('0.28'):
             require(queued <= pending and args <= bindings, label + ' lost delay or argument')
-            if label.startswith(('0.28.1', '0.28.2', '0.28.3', '0.28.4', '0.28.5', '0.28.6', '0.28.7', '0.28.8')):
+            if label.startswith(('0.28.1', '0.28.2', '0.28.3', '0.28.4', '0.28.5', '0.28.6', '0.28.7', '0.28.8', '0.28.9')):
                 require(legacy_reads <= reads, label + ' lost flag use')
         require(names <= defs and markers-flags <= retired and values <= variables,
                 label + ' unexpected symbol loss')

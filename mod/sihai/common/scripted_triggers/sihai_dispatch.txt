@@ -1,0 +1,140 @@
+# THIS is the computer ally that could receive the human player’s warning.
+# Never test its private readiness while picking the addressee shown in the UI.
+sh_dispatch28_ally = {
+    sh_028_active = yes
+    is_difficulty > 1
+    sh_speaker = yes
+    has_communications = $HUMAN$
+    OR = { has_defensive_pact = $HUMAN$ is_in_federation_with = $HUMAN$ }
+    NOR = { is_at_war_with = $HUMAN$ is_hostile = $HUMAN$ has_rival = $HUMAN$ }
+    $HUMAN$ = {
+        sh_player28_peer = yes
+        has_communications = prev
+        NOR = { is_at_war_with = prev is_hostile = prev has_rival = prev }
+    }
+}
+# Triggered at loss and again at presentation. No new letter while other
+# diplomatic letters are within their shared annual quiet period.
+sh_dispatch28_available = {
+    sh_player28_peer = yes
+    NOR = {
+        has_country_flag = sh_dispatch28_quiet
+        has_country_flag = sh_dispatch28_mail
+        has_country_flag = sh_kin28_mail_recent
+        has_country_flag = sh_route28_mail
+        has_country_flag = sh_trade28_mail
+    }
+}
+# This is a player prompt, not an AI observation of the player's losses.
+sh_dispatch28_offer = {
+    sh_player28_peer = yes
+    exists = from
+    NOT = { has_country_flag = sh_dispatch28_quiet }
+    has_country_flag = sh_dispatch28_owner
+    has_country_flag = sh_dispatch28_out@from
+    from = {
+        has_country_flag = sh_dispatch28_slot
+        has_country_flag = sh_dispatch28_ticket@root
+        sh_dispatch28_ally = { HUMAN = root }
+    }
+}
+# ROOT is now the recipient. Only a selected option supplies the send token.
+sh_dispatch28_envelope = {
+    exists = from
+    has_country_flag = sh_dispatch28_ticket@from
+    has_country_flag = sh_dispatch28_slot
+    from = { has_country_flag = sh_dispatch28_owner has_country_flag = sh_dispatch28_send@root }
+    sh_dispatch28_ally = { HUMAN = from }
+}
+sh_dispatch28_open = {
+    has_country_flag = sh_dispatch28_active
+    exists = from
+    from = { has_country_flag = sh_dispatch28_owner }
+    has_country_flag = sh_dispatch28_peer@from
+    sh_dispatch28_ally = { HUMAN = from }
+}
+# Require a distinct direct AI report that is still on file. No forwarding
+# of a player's warning and no attribution of both reports to one battle.
+sh_dispatch28_second = {
+    has_country_flag = sh_notice
+    any_relation = {
+        is_ai = yes
+        root = { has_country_flag = sh_first@prev }
+        sh_warning_link = yes
+    }
+}
+# Different decision rules, not just larger weights at high difficulty.
+# A public assembly asks for prior evidence or another direct report.
+# A previous unreturned opening requires independent support.
+sh_dispatch28_authorized = {
+    OR = {
+        sh_dispatch28_second = yes
+        AND = {
+            NOT = { sh_rep28_cautious = { PEER = from } }
+            OR = {
+                NOR = { is_democratic_authority = yes has_valid_civic = civic_parliamentary_system }
+                sh_rep28_reliable = { PEER = from }
+                has_country_flag = sh_dispatch28_backed@from
+            }
+        }
+    }
+}
+# Re-evaluate our own finances and avoid overlapping standing readiness,
+# the postwar budget and urgent civil projects. No direct ship orders.
+sh_dispatch28_means = {
+    is_at_war = no
+    used_naval_capacity_percent < 0.9
+    sh_rationing = no
+    sh_deficit = no
+    sh_standard_defence = no
+    sh_hazard_guardian = no
+    has_resource = { type = energy amount > 500 }
+    has_monthly_income = { resource = energy value > 3 }
+    NOR = {
+        has_country_flag = sh_reset
+        has_country_flag = sh_after_war
+        has_country_flag = sh_joint_reserve
+        has_country_flag = sh_invested
+        has_country_flag = sh_refit28_build
+        has_country_flag = sh_refit28_upgrade
+    }
+    OR = {
+        AND = {
+            country_uses_bio_ships = no
+            has_resource = { type = alloys amount > 450 }
+            has_monthly_income = { resource = alloys value > 6 }
+        }
+        AND = {
+            country_uses_bio_ships = yes
+            has_resource = { type = food amount > 650 }
+            has_monthly_income = { resource = food value > 10 }
+        }
+    }
+}
+# Monthly interruption check. A lost mandate cannot be reused after the
+# same countries re-enter a treaty.
+sh_dispatch28_link = {
+    any_relation = {
+        is_ai = no
+        has_country_flag = sh_dispatch28_owner
+        root = { has_country_flag = sh_dispatch28_peer@prev sh_dispatch28_ally = { HUMAN = prev } }
+    }
+}
+# Recheck the channel at the point of spending. The observer has at most
+# one peer in flight. Route selection never searches other empires' budgets.
+sh_dispatch28_budget = {
+    has_country_flag = sh_dispatch28_fund
+    has_country_flag = sh_dispatch28_active
+    sh_028_active = yes
+    sh_dispatch28_means = yes
+    any_relation = {
+        is_ai = no
+        has_country_flag = sh_dispatch28_owner
+        root = {
+            has_country_flag = sh_dispatch28_peer@prev
+            sh_dispatch28_ally = { HUMAN = prev }
+            NOT = { sh_sensitive_link = { PEER = prev } }
+            NOT = { sh_disputed = { PEER = prev } }
+        }
+    }
+}

@@ -52,8 +52,11 @@ sh_bulletin_reply = {
     has_country_flag = sh_confirming
     has_country_flag = sh_asked_origin@from
     has_country_flag = sh_via_bulletin@fromfrom
-    from = { sh_warning_link = yes }
-    fromfrom = { sh_warning_link = yes }
+    from = {
+        sh_warning_link = yes
+        has_country_flag = sh_first_dispatch@fromfrom
+    }
+    fromfrom = { sh_warning_link = yes NOT = { is_same_value = from } }
     NOR = {
         has_country_flag = sh_reset
         has_country_flag = sh_notice

@@ -58,6 +58,7 @@ country_event = {
             has_country_flag = sh_route28_mail
             has_country_flag = sh_kin28_mail_recent
             has_country_flag = sh_trade28_mail
+            has_country_flag = sh_dispatch28_mail
         }
     }
     immediate = {
@@ -115,6 +116,7 @@ country_event = {
             has_country_flag = sh_route28_mail
             has_country_flag = sh_kin28_mail_recent
             has_country_flag = sh_trade28_mail
+            has_country_flag = sh_dispatch28_mail
         }
     }
     immediate = {
@@ -167,6 +169,9 @@ country_event = {
     is_triggered_only = yes
     trigger = {
         sh_trade28_review = yes
+        # Only the buyer decides whether to open a check-in. An answer
+        # already on screen returns to the buyer for final validation.
+        from = { sh_supplier_need = yes }
         NOT = { has_country_flag = sh_trade28_check@from }
     }
     immediate = {

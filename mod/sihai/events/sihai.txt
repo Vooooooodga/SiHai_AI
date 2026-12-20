@@ -18,7 +18,7 @@ country_event = {
         if = {
             limit = { NOT = { has_global_flag = sh_boot_registered } }
             set_timed_global_flag = { flag = sh_boot_registered days = 3 }
-            log = "SIHAI REGISTER 0.28.9 first eligible AI"
+            log = "SIHAI REGISTER 0.28.10 first eligible AI"
         }
     }
 }
@@ -198,7 +198,25 @@ country_event = {
         else = {
             if = { limit = { OR = { has_country_flag = sh_home has_country_flag = sh_scout } } sh_project_window = yes }
             if = { limit = { has_country_flag = sh_notice } sh_check_warning = yes }
+            if = {
+                limit = { has_country_flag = sh_dispatch28_active sh_dispatch28_link = no }
+                sh_dispatch28_cancel = yes
+            }
             sh_review_quote = yes
+            # A recovered topic cannot be reused for a later shortage.
+            # Address tags expire on their original timers. Neither the
+            # inquiry cooldown nor the partner's history is reset.
+            if = {
+                limit = {
+                    OR = {
+                        has_country_flag = sh_seek_power
+                        has_country_flag = sh_seek_food
+                        has_country_flag = sh_seek_goods
+                    }
+                    sh_supplier_need = no
+                }
+                sh_clear_supply_review = yes
+            }
             if = {
                 limit = { has_country_flag = sh_watch sh_deficit = yes }
                 sh_end_inquiry = yes

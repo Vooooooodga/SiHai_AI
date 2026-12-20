@@ -385,6 +385,11 @@ sh_clear_to_answer = {
     from = {
         sh_speaker = yes
         has_country_flag = sh_quote_to@root
+        OR = {
+            has_country_flag = sh_seek_power
+            has_country_flag = sh_seek_food
+            has_country_flag = sh_seek_goods
+        }
         has_communications = root
         has_commercial_pact = root
     }

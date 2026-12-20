@@ -28,10 +28,16 @@ country_event = {
     is_triggered_only = yes
     trigger = { sh_receive_quote_update = yes }
     immediate = {
-        sh_credit = { PEER = from }
-        sh_note_quote = { NEW = stable OLD = changing }
-        sh_quote28_receive = { STATE = verified }
-        from = { sh_trade28_receipt = { PARTNER = root } }
+        if = {
+            limit = { sh_supplier_need = no }
+            sh_quote28_cancel = { PEER = from }
+        }
+        else = {
+            sh_credit = { PEER = from }
+            sh_note_quote = { NEW = stable OLD = changing }
+            sh_quote28_receive = { STATE = verified }
+            from = { sh_trade28_receipt = { PARTNER = root } }
+        }
     }
 }
 country_event = {
@@ -40,10 +46,16 @@ country_event = {
     is_triggered_only = yes
     trigger = { sh_receive_quote_update = yes }
     immediate = {
-        sh_credit = { PEER = from }
-        sh_note_quote = { NEW = changing OLD = stable }
-        sh_quote28_receive = { STATE = withdrawn }
-        from = { sh_trade28_receipt = { PARTNER = root } }
+        if = {
+            limit = { sh_supplier_need = no }
+            sh_quote28_cancel = { PEER = from }
+        }
+        else = {
+            sh_credit = { PEER = from }
+            sh_note_quote = { NEW = changing OLD = stable }
+            sh_quote28_receive = { STATE = withdrawn }
+            from = { sh_trade28_receipt = { PARTNER = root } }
+        }
     }
 }
 
@@ -78,7 +90,13 @@ country_event = {
             else = { set_timed_country_flag = { flag = sh_supplier_signal days = 34 } }
             log = "SIHAI SUPPLY first reply budget eligible"
         }
-        else = { log = "SIHAI SUPPLY first reply lapsed" }
+        else = {
+            if = {
+                limit = { sh_supplier_need = no }
+                sh_quote28_cancel = { PEER = from }
+            }
+            log = "SIHAI SUPPLY first reply lapsed"
+        }
     }
 }
 
@@ -96,5 +114,11 @@ country_event = {
             has_country_flag = sh_quote28_withdrawn@from
         }
     }
-    immediate = { sh_quote28_apply = { LEFT = 16 } }
+    immediate = {
+        if = {
+            limit = { sh_supplier_need = no }
+            sh_quote28_cancel = { PEER = from }
+        }
+        else = { sh_quote28_apply = { LEFT = 16 } }
+    }
 }

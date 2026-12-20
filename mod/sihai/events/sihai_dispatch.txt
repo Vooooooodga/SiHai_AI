@@ -1,0 +1,157 @@
+namespace = sihaiwater
+# ROOT = fleet owner, FROM = opponent country, FROMFROM = own lost fleet.
+# Only invite a human after a confirmed loss to a known crisis faction.
+country_event = {
+    id = sihaiwater.407
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        is_ai = no
+        NOT = { has_country_flag = sh_dispatch28_rest }
+        sh_dispatch28_available = yes
+        exists = from
+        has_communications = from
+        from = { is_crisis_faction = yes }
+        exists = fromfrom
+        fromfrom = {
+            is_ship_class = shipclass_military
+            is_owned_by = root
+            is_controlled_by = root
+            is_leased = no
+            is_alliance_fleet = no
+        }
+    }
+    immediate = {
+        # One public ally. No secondary draw if the mandate expires.
+        set_timed_country_flag = { flag = sh_dispatch28_rest days = 720 }
+        random_relation = {
+            limit = { sh_dispatch28_ally = { HUMAN = root } }
+            weights = {
+                base = 1
+                modifier = { factor = 1.5 is_neighbor_of = root }
+                modifier = { factor = 1.5 has_defensive_pact = root }
+            }
+            set_timed_country_flag = { flag = sh_dispatch28_ticket@root days = 30 }
+            set_timed_country_flag = { flag = sh_dispatch28_slot days = 30 }
+            root = {
+                set_timed_country_flag = { flag = sh_dispatch28_owner days = 140 }
+                set_timed_country_flag = { flag = sh_dispatch28_out@prev days = 30 }
+                country_event = { id = sihaiwater.408 days = 2 scopes = { from = prev } }
+            }
+        }
+    }
+}
+country_event = {
+    id = sihaiwater.408
+    title = SIHAI_DISPATCH_TITLE
+    desc = SIHAI_DISPATCH_TEXT
+    picture = GFX_evt_diplomatic_visit
+    is_triggered_only = yes
+    trigger = { sh_dispatch28_available = yes sh_dispatch28_offer = yes }
+    immediate = {
+        set_timed_country_flag = { flag = sh_dispatch28_mail days = 360 }
+        set_timed_country_flag = { flag = sh_dispatch28_letter@from days = 24 }
+        log = "SIHAI DISPATCH player choice offered"
+    }
+    option = { name = SIHAI_DISPATCH_SKIP default_hide_option = yes }
+    option = {
+        name = SIHAI_DISPATCH_SEND
+        hidden_effect = {
+            if = {
+                limit = { sh_dispatch28_offer = yes has_country_flag = sh_dispatch28_letter@from }
+                remove_country_flag = sh_dispatch28_letter@from
+                remove_country_flag = sh_dispatch28_out@from
+                set_timed_country_flag = { flag = sh_dispatch28_send@from days = 3 }
+                from = { country_event = { id = sihaiwater.409 scopes = { from = root } } }
+            }
+        }
+    }
+    option = {
+        name = SIHAI_DISPATCH_MUTE
+        hidden_effect = {
+            if = {
+                limit = { sh_dispatch28_offer = yes has_country_flag = sh_dispatch28_letter@from }
+                remove_country_flag = sh_dispatch28_letter@from
+                remove_country_flag = sh_dispatch28_out@from
+                set_country_flag = sh_dispatch28_quiet
+            }
+        }
+    }
+}
+# Receipt does not require an available action slot and conveys no coordinates.
+country_event = {
+    id = sihaiwater.409
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_dispatch28_envelope = yes NOT = { has_country_flag = sh_dispatch28_active } }
+    immediate = {
+        remove_country_flag = sh_dispatch28_ticket@from
+        remove_country_flag = sh_dispatch28_slot
+        from = { remove_country_flag = sh_dispatch28_send@root }
+        set_timed_country_flag = { flag = sh_dispatch28_peer@from days = 100 }
+        set_timed_country_flag = { flag = sh_dispatch28_active days = 100 }
+        set_timed_country_flag = { flag = sh_dispatch28_due days = 52 }
+        if = {
+            limit = { is_difficulty > 3 NOT = { has_country_flag = sh_hit_crisis } }
+            set_timed_country_flag = { flag = sh_dispatch28_unseen days = 100 }
+        }
+        country_event = { id = sihaiwater.410 days = 18 scopes = { from = from } }
+        country_event = { id = sihaiwater.412 days = 95 scopes = { from = from } }
+        log = "SIHAI DISPATCH received"
+    }
+}
+# Wait once if busy or if this government needs corroboration.
+country_event = {
+    id = sihaiwater.410
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { has_country_flag = sh_dispatch28_due sh_dispatch28_open = yes }
+    immediate = {
+        if = {
+            limit = { OR = { sh_executive_room = no sh_dispatch28_authorized = no } }
+            set_timed_country_flag = { flag = sh_dispatch28_aged days = 35 }
+            country_event = { id = sihaiwater.411 days = 30 scopes = { from = from } }
+            log = "SIHAI DISPATCH waiting"
+        }
+        else = { sh_dispatch28_decide = { LEFT = 72 } }
+    }
+}
+country_event = {
+    id = sihaiwater.411
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { has_country_flag = sh_dispatch28_due has_country_flag = sh_dispatch28_aged sh_dispatch28_open = yes }
+    immediate = { sh_dispatch28_decide = { LEFT = 42 } }
+}
+# Learn only from a new personal loss. A quiet period gives no contrary
+# evidence. This does not claim that the battles or attackers were identical.
+country_event = {
+    id = sihaiwater.412
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { has_country_flag = sh_dispatch28_active sh_028_active = yes }
+    immediate = {
+        if = {
+            limit = {
+                sh_dispatch28_open = yes
+                has_country_flag = sh_dispatch28_reviewed
+                has_country_flag = sh_dispatch28_unseen
+                has_country_flag = sh_hit_crisis
+                is_difficulty > 3
+            }
+            remove_country_flag = sh_dispatch28_backed@from
+            set_timed_country_flag = { flag = sh_dispatch28_backed@from days = 1800 }
+            log = "SIHAI DISPATCH later local encounter"
+        }
+        sh_dispatch28_cancel = yes
+    }
+}
+
+# A country put back under human control cannot revive its old proposal.
+country_event = {
+    id = sihaiwater.413
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_player28 = yes has_country_flag = sh_dispatch28_owner }
+    immediate = { remove_country_flag = sh_dispatch28_owner }
+}

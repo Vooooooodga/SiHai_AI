@@ -7,6 +7,7 @@ country_event = {
     is_triggered_only = yes
     trigger = { sh_warnable = yes }
     immediate = {
+        from = { remove_country_flag = sh_sent@root }
         set_timed_country_flag = { flag = sh_inbox days = 30 }
         remove_country_flag = sh_warned@from
         set_timed_country_flag = { flag = sh_warned@from days = 720 }
