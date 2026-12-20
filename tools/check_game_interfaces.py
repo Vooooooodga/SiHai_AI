@@ -1015,7 +1015,21 @@ def check_reports(base, local, events, links, ids, docs):
     expect(own.count('days = 900')==4 and 'sh_temper31_init = yes' in own, 'Priority duration')
     pieces(effects['sh_temper31_init'],'NOT = { has_country_flag = sh_temper31_set }',
            'set_country_flag = sh_temper31_set')
+    expect('sh_temper31_' not in triggers['sh_aim31_national'], 'Random temperament cannot veto cooperation')
+    expect(own.count('factor = 1.06 OR = { has_country_flag = sh_temper31_')==4 and
+           own.count('sh_temper31_')==6,'Review random contribution to direct priority weights')
+    pieces(triggers['sh_direction34_review'],'sh_new_mandate','sh_bloc_changed','is_democratic_authority')
     for key in ['edge','home','exchange','lab']:
+        direction='sh_direction34_'+key
+        for part,value in [('ethic','1.9'),('civic','1.85'),('authority','1.45')]:
+            source=direction+'_'+part
+            pieces(own,'factor = '+value+' '+source+' = yes')
+            pieces(triggers[direction+'_support'],source+' = yes')
+            expect(not re.search(r'\b(from|root|prev|any_relation|has_country_flag)\b|@',triggers[source]), 'Peer or random input in '+source)
+        pieces(own,'has_country_flag = sh_path34_'+key+' '+direction+'_support = yes sh_direction34_review = no',
+               'set_timed_country_flag = { flag = sh_path34_'+key+' days = 1440 }')
+        pieces(effects['sh_aim31_clear'],'remove_country_flag = sh_path34_'+key)
+        pieces(effects['sh_propose'],direction+'_support = yes')
         pieces(effects['sh_propose'],'has_country_flag = sh_aim31_'+key)
         pieces(effects['sh_aim31_clear'],'remove_country_flag = sh_aim31_'+key)
     pieces(bodies[125],'sh_aim31_choose = yes','sh_propose = yes')

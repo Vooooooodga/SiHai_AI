@@ -136,6 +136,10 @@ sh_temper31_init = {
     }
 }
 sh_aim31_clear = {
+    remove_country_flag = sh_path34_home
+    remove_country_flag = sh_path34_lab
+    remove_country_flag = sh_path34_edge
+    remove_country_flag = sh_path34_exchange
     remove_country_flag = sh_aim31_home
     remove_country_flag = sh_aim31_lab
     remove_country_flag = sh_aim31_edge
@@ -156,21 +160,38 @@ sh_aim31_choose = {
         }
         random_list = {
             28 = {
-                modifier = { factor = 1.6 OR = { is_xenophobe = yes is_spiritualist = yes } }
-                modifier = { factor = 1.65 OR = { has_ai_personality = xenophobic_isolationists has_valid_civic = civic_inwards_perfection } }
-                modifier = { factor = 1.25 OR = { is_dictatorial_authority = yes is_gestalt = yes has_valid_civic = civic_parliamentary_system } }
-                modifier = { factor = 1.2 has_country_flag = sh_temper31_local }
-                modifier = { factor = 1.15 has_country_flag = sh_temper31_careful }
+                modifier = { factor = 1.9 sh_direction34_home_ethic = yes }
+                modifier = { factor = 1.2 OR = { is_fanatic_xenophobe = yes is_fanatic_spiritualist = yes } }
+                modifier = { factor = 1.85 sh_direction34_home_civic = yes }
+                modifier = { factor = 1.45 sh_direction34_home_authority = yes }
+                modifier = { factor = 1.1 sh_direction34_home_civic = no has_ai_personality = xenophobic_isolationists }
+                modifier = { factor = 1.06 OR = { has_country_flag = sh_temper31_local has_country_flag = sh_temper31_careful } }
+                modifier = {
+                    factor = 1.65
+                    has_country_flag = sh_path34_home
+                    sh_direction34_home_support = yes
+                    sh_direction34_review = no
+                    NOT = { AND = { is_difficulty > 2 has_country_flag = sh_strain_civic } }
+                }
                 modifier = { factor = 0.6 is_difficulty > 2 has_country_flag = sh_strain_civic }
                 set_timed_country_flag = { flag = sh_aim31_home days = 900 }
                 log = "SIHAI PRIORITY domestic \\[This.GetName]"
             }
             25 = {
                 modifier = { factor = 0 is_researching_any_technology = no }
-                modifier = { factor = 1.6 is_materialist = yes }
-                modifier = { factor = 1.65 OR = { has_ai_personality = erudite_explorers has_valid_civic = civic_technocracy has_valid_civic = civic_hive_natural_neural_network } }
-                modifier = { factor = 1.2 is_oligarchic_authority = yes }
-                modifier = { factor = 1.15 has_country_flag = sh_temper31_measured }
+                modifier = { factor = 1.9 sh_direction34_lab_ethic = yes }
+                modifier = { factor = 1.2 OR = { is_fanatic_materialist = yes } }
+                modifier = { factor = 1.85 sh_direction34_lab_civic = yes }
+                modifier = { factor = 1.45 sh_direction34_lab_authority = yes }
+                modifier = { factor = 1.1 sh_direction34_lab_civic = no has_ai_personality = erudite_explorers }
+                modifier = { factor = 1.06 OR = { has_country_flag = sh_temper31_measured } }
+                modifier = {
+                    factor = 1.65
+                    has_country_flag = sh_path34_lab
+                    sh_direction34_lab_support = yes
+                    sh_direction34_review = no
+                    NOT = { AND = { is_difficulty > 2 has_country_flag = sh_strain_lab } }
+                }
                 modifier = { factor = 0.6 is_difficulty > 2 has_country_flag = sh_strain_lab }
                 set_timed_country_flag = { flag = sh_aim31_lab days = 900 }
                 log = "SIHAI PRIORITY research \\[This.GetName]"
@@ -180,10 +201,19 @@ sh_aim31_choose = {
                     factor = 0
                     NOR = { has_ai_expansion_plan = yes ai_colonize_plans > 0 has_country_flag = sh_scout has_country_flag = sh_frontier_fit }
                 }
-                modifier = { factor = 1.5 is_militarist = yes }
-                modifier = { factor = 1.6 OR = { has_ai_personality_behaviour = conqueror has_valid_civic = civic_private_prospectors has_valid_civic = civic_nationalistic_zeal } }
-                modifier = { factor = 1.25 OR = { is_imperial_authority = yes is_authoritarian = yes } }
-                modifier = { factor = 1.2 has_country_flag = sh_temper31_enterprising }
+                modifier = { factor = 1.9 sh_direction34_edge_ethic = yes }
+                modifier = { factor = 1.2 OR = { is_fanatic_militarist = yes is_fanatic_authoritarian = yes } }
+                modifier = { factor = 1.85 sh_direction34_edge_civic = yes }
+                modifier = { factor = 1.45 sh_direction34_edge_authority = yes }
+                modifier = { factor = 1.1 sh_direction34_edge_civic = no has_ai_personality_behaviour = conqueror }
+                modifier = { factor = 1.06 OR = { has_country_flag = sh_temper31_enterprising } }
+                modifier = {
+                    factor = 1.65
+                    has_country_flag = sh_path34_edge
+                    sh_direction34_edge_support = yes
+                    sh_direction34_review = no
+                    NOT = { AND = { is_difficulty > 2 has_country_flag = sh_strain_site } }
+                }
                 modifier = { factor = 0.6 is_difficulty > 2 has_country_flag = sh_strain_site }
                 set_timed_country_flag = { flag = sh_aim31_edge days = 900 }
                 log = "SIHAI PRIORITY frontier \\[This.GetName]"
@@ -191,13 +221,71 @@ sh_aim31_choose = {
             18 = {
                 modifier = { factor = 0 OR = { sh_speaker = no is_fanatic_xenophobe = yes has_valid_civic = civic_inwards_perfection } }
                 modifier = { factor = 0.35 is_xenophobe = yes }
-                modifier = { factor = 1.5 OR = { is_xenophile = yes is_pacifist = yes } }
-                modifier = { factor = 1.6 OR = { has_ai_personality = federation_builders has_ai_personality = peaceful_traders has_ai_personality = hive_mind_friend } }
-                modifier = { factor = 1.25 OR = { is_democratic_authority = yes is_megacorp = yes is_egalitarian = yes } }
-                modifier = { factor = 1.2 has_country_flag = sh_temper31_outward }
+                modifier = { factor = 1.9 sh_direction34_exchange_ethic = yes }
+                modifier = { factor = 1.2 OR = { is_fanatic_xenophile = yes is_fanatic_pacifist = yes is_fanatic_egalitarian = yes } }
+                modifier = { factor = 1.85 sh_direction34_exchange_civic = yes }
+                modifier = { factor = 1.45 sh_direction34_exchange_authority = yes }
+                modifier = { factor = 1.1 sh_direction34_exchange_civic = no OR = { has_ai_personality = federation_builders has_ai_personality = peaceful_traders has_ai_personality = hive_mind_friend } }
+                modifier = { factor = 1.06 OR = { has_country_flag = sh_temper31_outward } }
+                modifier = {
+                    factor = 1.65
+                    has_country_flag = sh_path34_exchange
+                    sh_direction34_exchange_support = yes
+                    sh_direction34_review = no
+                    NOT = { AND = { is_difficulty > 2 has_country_flag = sh_strain_pact } }
+                }
                 modifier = { factor = 0.6 is_difficulty > 2 has_country_flag = sh_strain_pact }
                 set_timed_country_flag = { flag = sh_aim31_exchange days = 900 }
                 log = "SIHAI PRIORITY exchange \\[This.GetName]"
+            }
+        }
+        # Retain exactly one expiring reason for the next review. Never grants a bill.
+        remove_country_flag = sh_path34_home
+        remove_country_flag = sh_path34_lab
+        remove_country_flag = sh_path34_edge
+        remove_country_flag = sh_path34_exchange
+        if = {
+            limit = { has_country_flag = sh_aim31_home }
+            set_timed_country_flag = { flag = sh_path34_home days = 1440 }
+            # Opening observations only, no new state or AI input.
+            if = {
+                limit = { years_passed < 8 }
+                if = { limit = { sh_direction34_home_ethic = yes } log = "SIHAI BASIS ethic \\[This.GetName]" }
+                if = { limit = { sh_direction34_home_civic = yes } log = "SIHAI BASIS civic \\[This.GetName]" }
+                if = { limit = { sh_direction34_home_authority = yes } log = "SIHAI BASIS authority \\[This.GetName]" }
+            }
+        }
+        if = {
+            limit = { has_country_flag = sh_aim31_lab }
+            set_timed_country_flag = { flag = sh_path34_lab days = 1440 }
+            # Opening observations only, no new state or AI input.
+            if = {
+                limit = { years_passed < 8 }
+                if = { limit = { sh_direction34_lab_ethic = yes } log = "SIHAI BASIS ethic \\[This.GetName]" }
+                if = { limit = { sh_direction34_lab_civic = yes } log = "SIHAI BASIS civic \\[This.GetName]" }
+                if = { limit = { sh_direction34_lab_authority = yes } log = "SIHAI BASIS authority \\[This.GetName]" }
+            }
+        }
+        if = {
+            limit = { has_country_flag = sh_aim31_edge }
+            set_timed_country_flag = { flag = sh_path34_edge days = 1440 }
+            # Opening observations only, no new state or AI input.
+            if = {
+                limit = { years_passed < 8 }
+                if = { limit = { sh_direction34_edge_ethic = yes } log = "SIHAI BASIS ethic \\[This.GetName]" }
+                if = { limit = { sh_direction34_edge_civic = yes } log = "SIHAI BASIS civic \\[This.GetName]" }
+                if = { limit = { sh_direction34_edge_authority = yes } log = "SIHAI BASIS authority \\[This.GetName]" }
+            }
+        }
+        if = {
+            limit = { has_country_flag = sh_aim31_exchange }
+            set_timed_country_flag = { flag = sh_path34_exchange days = 1440 }
+            # Opening observations only, no new state or AI input.
+            if = {
+                limit = { years_passed < 8 }
+                if = { limit = { sh_direction34_exchange_ethic = yes } log = "SIHAI BASIS ethic \\[This.GetName]" }
+                if = { limit = { sh_direction34_exchange_civic = yes } log = "SIHAI BASIS civic \\[This.GetName]" }
+                if = { limit = { sh_direction34_exchange_authority = yes } log = "SIHAI BASIS authority \\[This.GetName]" }
             }
         }
     }
@@ -208,8 +296,9 @@ sh_propose = {
     random_list = {
         24 = {
             modifier = { factor = 0 sh_knowledge_economy = no }
-            modifier = { factor = 1.8 has_country_flag = sh_aim31_lab }
-            modifier = { factor = 1.12 has_country_flag = sh_temper31_measured }
+            modifier = { factor = 1.5 has_country_flag = sh_aim31_lab }
+            modifier = { factor = 1.3 sh_direction34_lab_support = yes }
+            modifier = { factor = 1.05 has_country_flag = sh_temper31_measured }
             modifier = { factor = 1.45 is_materialist = yes }
             modifier = { factor = 1.4 num_research_agreements > 0 }
             modifier = { factor = 1.25 has_country_flag = sh_knowledge }
@@ -237,8 +326,9 @@ sh_propose = {
         }
         17 = {
             modifier = { factor = 0 sh_domestic_offer = no }
-            modifier = { factor = 1.8 has_country_flag = sh_aim31_home }
-            modifier = { factor = 1.12 has_country_flag = sh_temper31_local }
+            modifier = { factor = 1.5 has_country_flag = sh_aim31_home }
+            modifier = { factor = 1.3 sh_direction34_home_support = yes }
+            modifier = { factor = 1.05 has_country_flag = sh_temper31_local }
             modifier = { factor = 1.4 is_spiritualist = yes }
             modifier = {
                 factor = 1.6
@@ -263,8 +353,9 @@ sh_propose = {
         }
         19 = {
             modifier = { factor = 0 sh_new_capital = no }
-            modifier = { factor = 1.8 has_country_flag = sh_aim31_exchange }
-            modifier = { factor = 1.12 has_country_flag = sh_temper31_enterprising }
+            modifier = { factor = 1.5 has_country_flag = sh_aim31_exchange }
+            modifier = { factor = 1.3 sh_direction34_exchange_support = yes }
+            modifier = { factor = 1.05 has_country_flag = sh_temper31_enterprising }
             modifier = { factor = 1.35 is_megacorp = yes sh_trend_current = { AXIS = economy INTEL = intel_economy_relative_power } }
             modifier = { factor = 1.5 has_country_flag = sh_open_trade }
             modifier = { factor = 1.25 has_country_flag = sh_office_added }
@@ -286,8 +377,9 @@ sh_propose = {
         }
         20 = {
             modifier = { factor = 0 sh_coalition = no }
-            modifier = { factor = 1.8 has_country_flag = sh_aim31_exchange }
-            modifier = { factor = 1.12 has_country_flag = sh_temper31_outward }
+            modifier = { factor = 1.5 has_country_flag = sh_aim31_exchange }
+            modifier = { factor = 1.3 sh_direction34_exchange_support = yes }
+            modifier = { factor = 1.05 has_country_flag = sh_temper31_outward }
             modifier = {
                 factor = 1.35
                 OR = { is_democratic_authority = yes is_pacifist = yes }
@@ -321,8 +413,9 @@ sh_propose = {
         }
         28 = {
             modifier = { factor = 0 sh_asset_plan = no }
-            modifier = { factor = 1.8 has_country_flag = sh_aim31_edge }
-            modifier = { factor = 1.12 has_country_flag = sh_temper31_balanced }
+            modifier = { factor = 1.5 has_country_flag = sh_aim31_edge }
+            modifier = { factor = 1.3 sh_direction34_edge_support = yes }
+            modifier = { factor = 1.05 has_country_flag = sh_temper31_balanced }
             modifier = {
                 factor = 1.25
                 is_megacorp = no
@@ -345,7 +438,8 @@ sh_propose = {
         12 = {
             modifier = { factor = 0 sh_counterclaim = no }
             modifier = { factor = 1.35 has_country_flag = sh_aim31_edge }
-            modifier = { factor = 1.12 has_country_flag = sh_temper31_enterprising }
+            modifier = { factor = 1.3 sh_direction34_edge_support = yes }
+            modifier = { factor = 1.05 has_country_flag = sh_temper31_enterprising }
             # The national claim envelope cannot be aimed at a selected rival.
             modifier = { factor = 0.55 sh_trend_current = { AXIS = fleet INTEL = relative_fleet } }
             modifier = { factor = 0.5 has_country_flag = sh_recent_defeat }

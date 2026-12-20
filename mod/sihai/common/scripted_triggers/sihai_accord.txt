@@ -352,7 +352,7 @@ sh_aim31_national = {
         AND = { has_country_flag = sh_bill_pact has_federation = yes has_country_flag = sh_ally_fighting }
     }
     OR = {
-        NOR = { is_xenophobe = yes has_ai_personality_behaviour = subjugator has_country_flag = sh_temper31_careful }
+        NOR = { is_xenophobe = yes has_ai_personality_behaviour = subjugator has_valid_civic = civic_nationalistic_zeal }
         AND = { has_federation = yes has_country_flag = sh_bill_pact }
     }
 }

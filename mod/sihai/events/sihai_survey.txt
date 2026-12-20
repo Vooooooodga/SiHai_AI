@@ -70,50 +70,80 @@ country_event = {
             AND = { is_difficulty > 2 NOT = { has_country_flag = sh_chart28_lead } }
         }
         exists = from
-        fromfrom = {
-            OR = { is_scope_type = ship is_scope_type = fleet }
-            exists = fleet
-            fleet = {
-                is_ship_class = shipclass_science_ship
-                is_owned_by = root
-                is_controlled_by = root
-                is_leased = no
-                exists = solar_system
-                solar_system = { is_same_value = from }
-            }
-        }
-        from = { is_in_sensor_range_of_country = root is_surveyed = { who = root status = yes } }
     }
     immediate = {
-        # Bounded diagnostic only. A valid survey alone is not proof of a crew match.
+        # Only one sample per decade across all AI. Never relax the original checks.
         if = {
-            limit = {
-                fromfrom = { is_scope_type = ship }
-                NOT = { has_global_flag = sh_survey33_ship }
+            limit = { NOT = { has_global_flag = sh_survey34_input } }
+            set_timed_global_flag = { flag = sh_survey34_input days = 3600 }
+            if = {
+                limit = { fromfrom = { is_scope_type = ship } }
+                log = "SIHAI SURVEY source ship"
             }
-            set_timed_global_flag = { flag = sh_survey33_ship days = 3600 }
-            log = "SIHAI SURVEY ship fleet confirmed"
-        }
-        if = {
-            limit = { has_country_flag = sh_chart28_observe fromfrom = { fleet = { sh_chart28_pair = yes } } }
-            remove_country_flag = sh_chart28_observe
-            remove_country_flag = sh_chart28_idle
-            remove_country_flag = sh_chart28_completed
-            set_timed_country_flag = { flag = sh_chart28_completed days = 1440 }
-            log = "SIHAI SURVEY matched crew completed system"
-        }
-        if = {
-            limit = {
-                is_difficulty > 2
-                NOR = { has_country_flag = sh_chart28_lead has_country_flag = sh_chart28_follow has_country_flag = sh_chart28_route }
-                from = {
-                    sh_chart28_mine = yes
-                    any_neighbor_system = { is_owned_by = root }
+            else_if = {
+                limit = { fromfrom = { is_scope_type = fleet } }
+                log = "SIHAI SURVEY source fleet"
+            }
+            else = { log = "SIHAI SURVEY source other" }
+            if = {
+                limit = { fromfrom = { OR = { is_scope_type = ship is_scope_type = fleet } exists = fleet } }
+                fromfrom = {
+                    fleet = {
+                        if = { limit = { is_ship_class = shipclass_science_ship } log = "SIHAI SURVEY science class" }
+                        if = { limit = { is_owned_by = root is_controlled_by = root is_leased = no } log = "SIHAI SURVEY own fleet" }
+                        if = { limit = { exists = solar_system solar_system = { is_same_value = from } } log = "SIHAI SURVEY same system" }
+                    }
                 }
             }
-            from = { set_timed_star_flag = { flag = sh_chart28_mine@root days = 510 } }
-            set_timed_country_flag = { flag = sh_chart28_lead days = 510 }
-            log = "SIHAI SURVEY nearby mineral opening"
+            if = { limit = { from = { is_in_sensor_range_of_country = root } } log = "SIHAI SURVEY in range" }
+            if = { limit = { from = { is_surveyed = { who = root status = yes } } } log = "SIHAI SURVEY charted" }
+        }
+        if = {
+            limit = {
+                fromfrom = {
+                    OR = { is_scope_type = ship is_scope_type = fleet }
+                    exists = fleet
+                    fleet = {
+                        is_ship_class = shipclass_science_ship
+                        is_owned_by = root
+                        is_controlled_by = root
+                        is_leased = no
+                        exists = solar_system
+                        solar_system = { is_same_value = from }
+                    }
+                }
+                from = { is_in_sensor_range_of_country = root is_surveyed = { who = root status = yes } }
+            }
+            # Bounded diagnostic only. A valid survey alone is not proof of a crew match.
+            if = {
+                limit = {
+                    fromfrom = { is_scope_type = ship }
+                    NOT = { has_global_flag = sh_survey33_ship }
+                }
+                set_timed_global_flag = { flag = sh_survey33_ship days = 3600 }
+                log = "SIHAI SURVEY ship fleet confirmed"
+            }
+            if = {
+                limit = { has_country_flag = sh_chart28_observe fromfrom = { fleet = { sh_chart28_pair = yes } } }
+                remove_country_flag = sh_chart28_observe
+                remove_country_flag = sh_chart28_idle
+                remove_country_flag = sh_chart28_completed
+                set_timed_country_flag = { flag = sh_chart28_completed days = 1440 }
+                log = "SIHAI SURVEY matched crew completed system"
+            }
+            if = {
+                limit = {
+                    is_difficulty > 2
+                    NOR = { has_country_flag = sh_chart28_lead has_country_flag = sh_chart28_follow has_country_flag = sh_chart28_route }
+                    from = {
+                        sh_chart28_mine = yes
+                        any_neighbor_system = { is_owned_by = root }
+                    }
+                }
+                from = { set_timed_star_flag = { flag = sh_chart28_mine@root days = 510 } }
+                set_timed_country_flag = { flag = sh_chart28_lead days = 510 }
+                log = "SIHAI SURVEY nearby mineral opening"
+            }
         }
     }
 }

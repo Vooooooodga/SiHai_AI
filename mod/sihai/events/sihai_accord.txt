@@ -191,13 +191,13 @@ country_event = {
             }
             random_list = {
                 48 = {
-                    modifier = { factor = 1.45 OR = { has_ai_personality = federation_builders has_ai_personality = peaceful_traders } }
+                    modifier = { factor = 1.25 OR = { has_ai_personality = federation_builders has_ai_personality = peaceful_traders sh_direction34_exchange_civic = yes } }
                     modifier = { factor = 0.6 OR = { has_ai_personality = xenophobic_isolationists has_valid_civic = civic_nationalistic_zeal } }
                     modifier = { factor = 1.35 has_country_flag = sh_aim31_exchange }
                     modifier = { factor = 0.55 OR = { has_country_flag = sh_aim31_home has_country_flag = sh_aim31_edge } }
-                    modifier = { factor = 0.8 has_country_flag = sh_temper31_careful }
-                    modifier = { factor = 1.15 has_country_flag = sh_temper31_outward }
-                    modifier = { factor = 0.85 has_country_flag = sh_temper31_local }
+                    modifier = { factor = 0.95 has_country_flag = sh_temper31_careful }
+                    modifier = { factor = 1.05 has_country_flag = sh_temper31_outward }
+                    modifier = { factor = 0.95 has_country_flag = sh_temper31_local }
                     modifier = { factor = 1.4 is_xenophile = yes }
                     modifier = { factor = 0.5 is_xenophobe = yes }
                     modifier = { factor = 1.2 is_democratic_authority = yes }
@@ -217,7 +217,7 @@ country_event = {
                     modifier = { factor = 0 sh_tempted_by_access = no }
                     modifier = { factor = 0.8 OR = { sh_rep28_reliable = { PEER = from } has_country_flag = sh_two_prompt@from } }
                     modifier = { factor = 1.35 has_country_flag = sh_aim31_edge }
-                    modifier = { factor = 1.2 has_country_flag = sh_temper31_enterprising }
+                    modifier = { factor = 1.05 has_country_flag = sh_temper31_enterprising }
                     modifier = { factor = 1.45 sh_known_crowd = yes }
                     modifier = { factor = 1.4 is_xenophobe = yes }
                     modifier = { factor = 1.3 is_authoritarian = yes }
