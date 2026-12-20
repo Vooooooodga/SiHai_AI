@@ -1,5 +1,7 @@
 # 四海 AI · Sihai
 
+[朋友试用指南](FRIENDS.zh.md)　｜　[开发排期与当前缺口](ROADMAP.zh.md)　｜　[目标任务书](GOAL.zh.md)　｜　[文明身份核查](https://github.com/Vooooooodga/SiHai_AI/blob/study-identity-1/experiments/identity/README.md)
+
 > **0.26.0-rc.5 单机预览**　当供应方如实回访，缺矿仍是本国自己的问题。两组受控实验里，新版分别更早合作和多等 65 天。另有七国五年观察与同种子差异。[实机证据](experiments/attribution/LIVE.zh.md) · [安装与回退](experiments/attribution/preview/README.txt) · [随机性与文明差异](experiments/diversity/README.md)
 
 > **实验分支 0.26.0-rc.4**　[回访实测](experiments/followup/LIVE.zh.md)中，人类联邦因测试设置的接收限制错过回访时，不再给供应方记缺报。再次收到相同答复，旧版维持扩张，新版改为合作。双方矿物账目仍然相同。[试用说明](experiments/followup/preview/README.txt) · [回访机制](experiments/followup/README.md) · [离线交互图](experiments/followup/timeline.html)
