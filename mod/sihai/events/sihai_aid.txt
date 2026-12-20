@@ -128,15 +128,14 @@ country_event = {
         random_owned_fleet = {
             limit = { sh_sortie28_fleet = yes }
             if = {
-                limit = { sh_sortie28_reserve = yes can_access_system = fromfrom }
+                limit = { sh_sortie28_reserve = yes can_access_system = fromfrom sh_sortie39_flank = yes }
                 random_list = {
                     45 = {
                         modifier = { factor = 1.5 root = { has_country_flag = sh_joint_reserve } }
                         modifier = { factor = 1.4 root = { is_militarist = yes } }
                         modifier = { factor = 0.7 root = { is_pacifist = yes } }
                         modifier = { factor = 1.35 root = { is_xenophile = yes } }
-                        modifier = { factor = 1.8 root = { has_country_flag = sh_aid28_proven@from } }
-                        modifier = { factor = 1.35 root = { sh_sol_reliable = { ALLY = from } } }
+                        modifier = { factor = 1.2 root = { OR = { has_country_flag = sh_aid28_proven@from sh_sol_reliable = { ALLY = from } } } }
                         modifier = { factor = 0.6 root = { is_difficulty > 4 def_war_exhaustion_sum > 0.35 } }
                         sh_sortie28_send = yes
                     }

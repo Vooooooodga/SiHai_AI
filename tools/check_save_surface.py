@@ -233,10 +233,22 @@ def check(require_upgrade=False, candidate=None):
     require(calls <= defs, 'Unknown SiHai calls ' + str(calls-defs))
     actions = '\n'.join(code(v) for k, v in current.items() if k.startswith('common/on_actions/'))
     require(not re.search(r'\bon_\w*save_game_load\b', actions), 'Review any new load-time behavior')
-    require(len(re.findall(r'\bsihaiwater\.1\b', text)) == 2 and
-            re.search(r'on_game_start_country\s*=\s*\{\s*events\s*=\s*\{\s*sihaiwater\.1\b', actions),
-            'Registration must only be wired to game start')
     bodies = event_bodies(current)
+    late = 'sihaiwater.483' in bodies
+    if late:
+        for number, hook in [(481, 'on_country_created'), (482, 'on_country_type_changed')]:
+            key = f'sihaiwater.{number}'
+            require(hook + ' = { events = { ' + key + ' } }' in actions and
+                    'id = sihaiwater.483 days = 14' in bodies[key], 'Unexpected entry hook '+key)
+        for guard in ('sh_machine = yes', 'NOT = { has_country_flag = sh_start }',
+                      'exists = capital_scope', 'any_country = { sh_028_active = yes }',
+                      'has_origin = origin_separatists', 'is_subject = yes',
+                      'has_country_flag = sh_orbit39_transition', 'country_event = { id = sihaiwater.1 }'):
+            require(guard in bodies['sihaiwater.483'], 'Missing late guard '+guard)
+        require(len(re.findall(r'\bsihaiwater\.483\b',text)) == 3, 'Unexpected late registration call')
+    require(len(re.findall(r'\bsihaiwater\.1\b', text)) == 2 + int(late) and
+            re.search(r'on_game_start_country\s*=\s*\{\s*events\s*=\s*\{\s*sihaiwater\.1\b', actions),
+            'Unexpected registration caller')
     registration = r'\bset_(?:timed_)?country_flag\s*=\s*(?:\{\s*flag\s*=\s*)?sh_start\b'
     campaign = registration.replace('sh_start', 'sh_campaign_028')
     require(len(re.findall(registration, text)) == 1 and re.search(registration, bodies['sihaiwater.1']),
@@ -275,7 +287,7 @@ def check(require_upgrade=False, candidate=None):
                     for name, body in children), 'Only the player loop in .307 may send .308')
         print('Monthly upgrade notification .308 limited to sh_player28')
     require(len(re.findall(campaign, text)) == 1 + int(upgrade is not None), 'Unexpected campaign gate writer')
-    print('Registration only at game start. Monthly upgrade present:', upgrade is not None)
+    print('Registration at start or guarded creation/transition. Monthly upgrade present:', upgrade is not None)
     gate = code(current['common/scripted_triggers/sihai.txt'])
     require(re.search(r'sh_028_active\s*=\s*\{\s*has_country_flag\s*=\s*sh_campaign_028\s+sh_active\s*=\s*yes\s*\}',gate),
             'Missing active AI requirement')
@@ -324,7 +336,8 @@ def check(require_upgrade=False, candidate=None):
                            ('0.28.34 candidate', baseline('65c9893')),
                            ('0.28.35 candidate', baseline('e167eaa')),
                            ('0.28.36 candidate', baseline('2327b13')),
-                           ('0.28.37 candidate', baseline('d92c3ff'))]:
+                           ('0.28.37 candidate', baseline('d92c3ff')),
+                           ('0.28.38 candidate', baseline('2b4afe0'))]:
         version = label.split()[0]
         past, names, markers, legacy_reads, values, args, queued = index(scripts)
         changed = {k: (past[k], events.get(k)) for k in sorted(past) if events.get(k) != past[k]}

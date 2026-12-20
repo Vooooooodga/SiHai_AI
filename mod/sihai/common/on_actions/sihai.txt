@@ -24,3 +24,6 @@ on_country_ethos_changed = { events = { sihaiwater.8 } }
 on_sign_commercial_pact = { events = { sihaiwater.9 } }
 
 on_pop_group_abducted = { events = { sihaiwater.480 } }
+
+on_country_created = { events = { sihaiwater.481 } }
+on_country_type_changed = { events = { sihaiwater.482 } }

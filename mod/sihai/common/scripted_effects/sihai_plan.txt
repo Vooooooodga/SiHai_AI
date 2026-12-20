@@ -186,6 +186,7 @@ sh_aim31_choose = {
                 modifier = { factor = 1.2 OR = { is_fanatic_xenophobe = yes is_fanatic_spiritualist = yes } }
                 modifier = { factor = 1.85 sh_direction34_home_civic = yes }
                 modifier = { factor = 1.45 sh_direction34_home_authority = yes }
+                modifier = { factor = 1.35 sh_context39_home = yes }
                 modifier = { factor = 1.1 sh_direction34_home_civic = no has_ai_personality = xenophobic_isolationists }
                 modifier = { factor = 1.06 OR = { has_country_flag = sh_temper31_local has_country_flag = sh_temper31_careful } }
                 modifier = {
@@ -205,6 +206,7 @@ sh_aim31_choose = {
                 modifier = { factor = 1.2 OR = { is_fanatic_materialist = yes } }
                 modifier = { factor = 1.85 sh_direction34_lab_civic = yes }
                 modifier = { factor = 1.45 sh_direction34_lab_authority = yes }
+                modifier = { factor = 1.35 sh_context39_lab = yes }
                 modifier = { factor = 1.1 sh_direction34_lab_civic = no has_ai_personality = erudite_explorers }
                 modifier = { factor = 1.06 OR = { has_country_flag = sh_temper31_measured } }
                 modifier = {
@@ -227,6 +229,7 @@ sh_aim31_choose = {
                 modifier = { factor = 1.2 OR = { is_fanatic_militarist = yes is_fanatic_authoritarian = yes } }
                 modifier = { factor = 1.85 sh_direction34_edge_civic = yes }
                 modifier = { factor = 1.45 sh_direction34_edge_authority = yes }
+                modifier = { factor = 1.35 sh_context39_edge = yes }
                 modifier = { factor = 1.1 sh_direction34_edge_civic = no has_ai_personality_behaviour = conqueror }
                 modifier = { factor = 1.06 OR = { has_country_flag = sh_temper31_enterprising } }
                 modifier = {
@@ -247,6 +250,7 @@ sh_aim31_choose = {
                 modifier = { factor = 1.2 OR = { is_fanatic_xenophile = yes is_fanatic_pacifist = yes is_fanatic_egalitarian = yes } }
                 modifier = { factor = 1.85 sh_direction34_exchange_civic = yes }
                 modifier = { factor = 1.45 sh_direction34_exchange_authority = yes }
+                modifier = { factor = 1.35 sh_context39_exchange = yes }
                 modifier = { factor = 1.1 sh_direction34_exchange_civic = no OR = { has_ai_personality = federation_builders has_ai_personality = peaceful_traders has_ai_personality = hive_mind_friend } }
                 modifier = { factor = 1.06 OR = { has_country_flag = sh_temper31_outward } }
                 modifier = {

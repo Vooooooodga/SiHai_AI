@@ -352,7 +352,7 @@ def check_aid(base,local,docs,events,effects,triggers,links,ids):
          'fleet_power > 750','fleet_power >= prevprev.trigger:fleet_power','is_owned_by = root')
     sequence(events[443],'sh_028_active = yes','sh_aid28_channel = yes','sh_sortie28_ready = yes',
              'fromfrom = { sh_sortie28_target = yes }','random_owned_fleet','sh_sortie28_fleet = yes',
-             'sh_sortie28_reserve = yes','can_access_system = fromfrom','random_list','sh_sortie28_send = yes')
+             'sh_sortie28_reserve = yes','can_access_system = fromfrom','sh_sortie39_flank = yes','random_list','sh_sortie28_send = yes')
     sequence(effects['sh_sortie28_send'],'sh_aid28_accept = yes','sh_strategy_spend = yes',
              'sh_sortie28_rest days = 720','sh_sortie28_live days = 100','sh_sortie28_sent@owner days = 100',
              'sh_sortie28_origin@prev','sh_sortie28_dest@prev','queue_actions = { move_to = fromfrom }')

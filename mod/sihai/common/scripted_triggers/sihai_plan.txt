@@ -545,3 +545,44 @@ sh_direction36_edge_open = {
 sh_direction36_exchange_open = {
     NOR = { sh_speaker = no is_fanatic_xenophobe = yes has_valid_civic = civic_inwards_perfection }
 }
+
+# Independent of other empires' opinions. Each contextual boost applies once.
+sh_context39_home = {
+    OR = {
+        AND = {
+            is_subject = yes
+            OR = { has_loyalty < 0 sh_direction34_home_support = yes is_megacorp = yes }
+        }
+        AND = {
+            has_country_flag = sh_revolt39_young
+            OR = { is_at_war = yes is_egalitarian = yes sh_direction34_home_support = yes }
+        }
+        AND = { has_country_flag = sh_orbit39_young sh_direction34_home_support = yes }
+    }
+}
+sh_context39_lab = {
+    OR = {
+        AND = { is_subject = yes has_loyalty >= 0 sh_direction34_lab_support = yes }
+        AND = {
+            has_country_flag = sh_orbit39_young
+            OR = { sh_direction34_lab_support = yes has_country_flag = was_enlightened }
+        }
+        AND = { has_country_flag = sh_revolt39_young is_at_war = no sh_direction34_lab_support = yes }
+    }
+}
+sh_context39_edge = {
+    sh_direction34_edge_support = yes
+    OR = {
+        AND = { is_subject = yes has_loyalty < 0 }
+        AND = { has_country_flag = sh_revolt39_young is_at_war = no }
+        AND = { has_country_flag = sh_orbit39_young NOT = { has_country_flag = was_enlightened } }
+    }
+}
+sh_context39_exchange = {
+    is_subject = no
+    sh_direction34_exchange_support = yes
+    OR = {
+        AND = { has_country_flag = sh_revolt39_young is_at_war = no }
+        has_country_flag = sh_orbit39_young
+    }
+}

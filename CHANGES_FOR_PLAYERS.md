@@ -2,7 +2,7 @@
 
 适用于《群星》4.6.2 单机、非铁人模式，无需前置 Mod、后台程序或多线程插件。四海让电脑帝国根据本国收支、邻国的行动和战损，调整部分政策、星球分工和军备。
 
-**正在玩 0.26.0 的朋友请留在原播放集。** [0.28.38](research/INTEGRATION-02838.zh.md) 已测单机新局，旧局升级和回退尚未实测。以下改动均不包含在 0.26.0 中，除非另有说明。
+**正在玩 0.26.0 的朋友请留在原播放集。** [0.28.39](research/INTEGRATION-02839.zh.md) 已读取上一版 0.28.38 的隔离测试档并继续游戏。未验证 0.26.0 升级和回退。以下改动均不包含在 0.26.0 中，除非另有说明。
 
 | 局势 | 原版 | 开启四海后，你可能看到什么 |
 |---|---|---|
@@ -23,7 +23,7 @@
 
 ### 误关了来信，怎么恢复　[仅静态检查]
 
-原版的星球决议里没有四海通信设置。从 0.28.17 起，普通单机帝国可在自己控制的**首都星球 → 决议**里查看「四海 AI 0.28.38 · 通信设置」。若有四海的限时询问开着，先处理或关闭它。
+原版的星球决议里没有四海通信设置。从 0.28.17 起，普通单机帝国可在自己控制的**首都星球 → 决议**里查看「四海 AI 0.28.39 · 通信设置」。若有四海的限时询问开着，先处理或关闭它。
 
 - **只列出已关闭的类别。** 你可以恢复互开边境邀请、物资问询、同胞交涉、向盟友预警或收发求援。一次选一类。只看到关闭按钮，表示五类都没有静音。
 - **恢复后仍要等合适的局势。** 例如，恢复物资问询后，商业伙伴仍须满足提问条件。不会补发旧信，也不会替你答应对方。恢复边境邀请还可能重新收到相关的边境审查和特使召回提示。
@@ -202,6 +202,17 @@ AI 还要等政策冷却结束、没有正在进行的接触，并与其他外�
 | 30 天后边境情况变化，或双方签署互不侵犯、共同防御或商业协定 | 原版按协定规则处理双方关系。 | 这次额外的造舰倾向可能提前结束，最长维持 60 天。另一位强邻带来的警戒可以保留。已排队的军舰不会因此取消。 |
 
 仍然有误判的可能。边境没看到巡逻舰，只说明这次观察没找到符合条件的本国舰队。观察到对方舰力变化也无法说明它是否准备开战。
+
+### 0.28.39 附庸、分离建国和刚进入太空的文明
+
+**[尚未自然触发]** 原版决定谁独立、谁成为附庸、哪个文明进入太空。四海让这些经历影响电脑下一次选择发展重点。以下是可能的走向，实际提案还要看资源、战况和可用目标。
+
+- **附庸**。忠诚度降到负值时，电脑更愿意整顿内政。有边疆倾向的军国附庸若仍有扩张机会，也可能转向开发边境。忠诚度非负的唯物附庸更愿意投入科研。独立后下次选择不再使用附庸条件。四海不会替它撕毁附庸协议。
+- **分离建国**。叛乱形成独立国家后约十年内，战争中更倾向先安顿国内。和平后，亲外政权更可能尝试对外合作，军国政权更可能开发边境。不会自动把原宗主或母国设成宿敌。
+- **刚掌握超光速航行**。最初约十年内，受过技术启蒙的文明更倾向科研。自行突破的军国文明在有机会时更可能向外发展。排外文明更愿意建设本土。成为附庸后，四海仍会限制它自行发起外交。
+- **盟军增援**。原版继续指挥进攻。四海派闲置舰队支援盟友星堡前，会再看目标相邻星系。如果某一处可见敌军计入安全余量后已能匹敌援军，就不派这支舰队。和平主义或行事谨慎的援军还要求能看清周围星系。你可能等不到这次支援。
+
+只对已经加入四海的电脑及符合条件的新国家生效。不会在读档时接管从前漏掉的国家，也不控制地面叛军、尚未进入太空的文明或玩家的政策。
 
 ### 0.28.38 谁先开边境，谁承担风险
 
@@ -571,6 +582,7 @@ AI 还要等政策冷却结束、没有正在进行的接触，并与其他外�
 | 科研与备战 | [研究方向](mod/sihai/common/scripted_effects/sihai_strategy.txt) · [间谍网](mod/sihai/common/ai_espionage/spynetworks/sihai.txt) · [行动偏好](mod/sihai/common/ai_espionage/operations/sihai.txt) · [军力复查](mod/sihai/events/sihai_intelligence.txt) · [造舰预算](mod/sihai/common/ai_budget/sihai_defense.txt) |
 | 战争与防务 | [屏卫舰](mod/sihai/events/sihai_screen.txt) · [配装](mod/sihai/common/scripted_effects/sihai_arsenal.txt) · [战争学说](mod/sihai/events/sihai_campaign.txt) · [联邦协防](mod/sihai/events/sihai_solidarity.txt) · [平台防御](mod/sihai/events/sihai_line.txt) |
 | 难度 | [常规修正](mod/sihai/common/static_modifiers/sihai_difficulty.txt) · [玩家意识形态](mod/sihai/common/script_values/sihai_difficulty.txt) · [跨年判断](mod/sihai/common/scripted_effects/sihai_outlook.txt) · [与原版对照](experiments/difficulty/README.md) |
+| 0.28.39 新国家与协防 | [登记](mod/sihai/events/sihai_plan.txt) · [条件](mod/sihai/common/scripted_triggers/sihai_plan.txt) · [选择](mod/sihai/common/scripted_effects/sihai_plan.txt) · [援军](mod/sihai/common/scripted_triggers/sihai_sortie.txt) |
 | 0.28.38 借道与失约 | [机会与代价](mod/sihai/common/scripted_triggers/sihai_reciprocity.txt) · [承诺和执行](mod/sihai/events/sihai_accord.txt) · [复查](mod/sihai/events/sihai_reciprocity.txt) |
 | 0.28.37 通行与接触 | [条件](mod/sihai/common/scripted_triggers/sihai_accord.txt) · [接触](mod/sihai/common/scripted_triggers/sihai_frontier.txt) · [邀请](mod/sihai/events/sihai_player.txt) · [回应](mod/sihai/events/sihai_accord.txt) |
 | 0.28.36 理念与勘测 | [方向依据](mod/sihai/common/scripted_triggers/sihai_plan.txt) · [选择](mod/sihai/common/scripted_effects/sihai_plan.txt) · [勘测确认](mod/sihai/events/sihai_survey.txt) |

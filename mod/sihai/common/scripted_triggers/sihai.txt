@@ -1,4 +1,4 @@
-# No retroactive enrolment, including released sectors and a player temporarily under AI control.
+# No retroactive sweep. New subjects, separatists and FTL transitions use .483.
 sh_machine = {
     is_multiplayer = no
     is_ai = yes

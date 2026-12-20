@@ -426,3 +426,59 @@ country_event = {
         sh_account28_close = yes
     }
 }
+
+# Origin, subject agreement and capital can be assigned after create_country.
+# Do not inspect FROM. It need not be a country or a former overlord.
+country_event = {
+    id = sihaiwater.481
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { years_passed >= 1 sh_machine = yes NOT = { has_country_flag = sh_start } }
+    immediate = { country_event = { id = sihaiwater.483 days = 14 } }
+}
+# Vanilla sets this marker immediately before changing type to default.
+country_event = {
+    id = sihaiwater.482
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        sh_machine = yes
+        has_country_flag = primitives_can_into_space
+        NOT = { has_country_flag = sh_start }
+    }
+    immediate = {
+        set_timed_country_flag = { flag = sh_orbit39_transition days = 30 }
+        country_event = { id = sihaiwater.483 days = 14 }
+    }
+}
+country_event = {
+    id = sihaiwater.483
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        sh_machine = yes
+        NOT = { has_country_flag = sh_start }
+        is_nomadic = no
+        exists = capital_scope
+        OR = {
+            has_origin = origin_separatists
+            is_subject = yes
+            AND = { has_country_flag = sh_orbit39_transition has_country_flag = primitives_can_into_space }
+        }
+        any_country = { sh_028_active = yes }
+    }
+    immediate = {
+        if = {
+            limit = { has_country_flag = sh_orbit39_transition }
+            set_timed_country_flag = { flag = sh_orbit39_young days = 3600 }
+            log = "SIHAI ENTRY space [Root.GetName]"
+        }
+        else_if = {
+            limit = { has_origin = origin_separatists }
+            set_timed_country_flag = { flag = sh_revolt39_young days = 3600 }
+            log = "SIHAI ENTRY separatist [Root.GetName]"
+        }
+        else = { log = "SIHAI ENTRY subject [Root.GetName]" }
+        country_event = { id = sihaiwater.1 }
+    }
+}

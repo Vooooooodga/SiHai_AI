@@ -178,3 +178,19 @@ sh_sortie28_slot = {
         has_country_flag = sh_strategy_rest
     }
 }
+
+# Fleet -> allied destination -> adjacent system. No enemy orders.
+sh_sortie39_flank = {
+    fromfrom = {
+        NOT = {
+            any_neighbor_system = {
+                is_in_sensor_range_of_country = root
+                hostile_military_power = { who = root safety_buffer = yes value >= prevprev.trigger:fleet_power }
+            }
+        }
+        OR = {
+            root = { NOR = { is_pacifist = yes has_country_flag = sh_temper31_careful } }
+            NOT = { any_neighbor_system = { NOT = { is_in_sensor_range_of_country = root } } }
+        }
+    }
+}
