@@ -30,6 +30,16 @@ planet_event = {
                 if = { limit = { has_carrier_flag = sh_ore28_review@from } sh_ore28_result = yes }
             }
             else_if = {
+                limit = {
+                    has_carrier_flag = sh_eval_col_city
+                    has_carrier_flag = sh_ore28_review@from
+                    has_designation = col_city
+                }
+                sh_dev_area = { DISTRICT = district_mining }
+                sh_dev_compare = { PRODUCT = minerals ACCOUNT = minerals }
+                sh_ore28_result = yes
+            }
+            else_if = {
                 # sh_dev_same has already matched the capital designation.
                 limit = { is_capital = yes has_carrier_flag = sh_ore28_review@from }
                 sh_dev_area = { DISTRICT = district_mining }

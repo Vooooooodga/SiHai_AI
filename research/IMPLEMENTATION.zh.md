@@ -2,6 +2,15 @@
 
 按 [需求原表](requirements.psv) 编号。[M4](LIVE-M4.zh.md)只测了修订前的 `f40001b`。0.26.0 朋友包修正一处旧情报调用，[0.27.0](INTEGRATION-027.zh.md)、[0.27.1](INTELLIGENCE-0271.zh.md) 和 [0.27.2](DEVELOPMENT-0272.zh.md) 的变化尚未进游戏。“实测片段”只代表已观察到的局部现象。参见[改动清单](../CURRENT.zh.md)和[任务书](../GOAL.zh.md)。
 
+## 0.28.19 增补　[仅静态检查]
+
+| 需求 | 实现 | 尚未核实 |
+|---|---|---|
+| 06、20、35、52、54、55 | [短缺复查](../mod/sihai/events/sihai_strategy.txt)与[采矿复查](../mod/sihai/events/sihai_extraction.txt)共用[一次本地重评](../mod/sihai/common/scripted_effects/sihai_employment.txt)。只在同一颗自有星球有目标空岗和合适人手时让原版重算就业 | 是否增员、损失其他岗位、满员时开销及接管 |
+| 37、40、49、60 | [首个矿区条件](../mod/sihai/common/scripted_triggers/sihai_extraction.txt)、[选址](../mod/sihai/common/scripted_effects/sihai_extraction.txt)、[排队](../mod/sihai/events/sihai_orders.txt)与[完工后的经验](../mod/sihai/common/scripted_effects/sihai_development.txt)分别核对 | 付费订单、净增长、经验是否改变下一次选择、旧局和退出 |
+
+[条件和验收反例](INTEGRATION-02819.zh.md)
+
 ## 0.28.18 增补　[仅静态检查]
 
 | 需求 | 实现 | 尚未核实 |
@@ -323,7 +332,7 @@
 
 ## 逐文件索引
 
-下表按文件名分组，列出当前开发包的全部 234 个 TXT。前缀含义见上表。数字只列在该文件定义的事件，不含调用。
+下表按文件名分组，列出当前开发包的全部 236 个 TXT。前缀含义见上表。数字只列在该文件定义的事件，不含调用。
 
 |文件名|原生文件|事件编号|
 |---|---|---|
@@ -348,6 +357,7 @@
 | `sihai_development.txt` | [O](../mod/sihai/common/on_actions/sihai_development.txt) · [F](../mod/sihai/common/scripted_effects/sihai_development.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_development.txt) · [E](../mod/sihai/events/sihai_development.txt) | 232、233、234 |
 | `sihai_dispatch.txt` | [B](../mod/sihai/common/ai_budget/sihai_dispatch.txt) · [M](../mod/sihai/common/message_types/sihai_dispatch.txt) · [O](../mod/sihai/common/on_actions/sihai_dispatch.txt) · [F](../mod/sihai/common/scripted_effects/sihai_dispatch.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_dispatch.txt) · [E](../mod/sihai/events/sihai_dispatch.txt) | 407、408、409、410、411、412、413、417、418 |
 | `sihai_difficulty.txt` | [V](../mod/sihai/common/script_values/sihai_difficulty.txt) · [D](../mod/sihai/common/static_modifiers/sihai_difficulty.txt) | — |
+| `sihai_employment.txt` | [F](../mod/sihai/common/scripted_effects/sihai_employment.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_employment.txt) | — |
 | `sihai_encounters.txt` | [O](../mod/sihai/common/on_actions/sihai_encounters.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_encounters.txt) · [F](../mod/sihai/common/scripted_effects/sihai_encounters.txt) · [E](../mod/sihai/events/sihai_encounters.txt) | 421、422、423、424 |
 | `sihai_external.txt` | [T](../mod/sihai/common/scripted_triggers/sihai_external.txt) · [E](../mod/sihai/events/sihai_external.txt) | 30、31 |
 | `sihai_field.txt` | [F](../mod/sihai/common/scripted_effects/sihai_field.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_field.txt) · [E](../mod/sihai/events/sihai_field.txt) | 16、17、18 |

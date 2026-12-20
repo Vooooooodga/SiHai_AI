@@ -48,6 +48,7 @@ planet_event = {
             AND = { has_carrier_flag = sh_eval_col_capital has_designation = col_capital }
             AND = { has_carrier_flag = sh_eval_col_capital_extraction has_designation = col_capital_extraction }
             AND = { has_carrier_flag = sh_eval_col_mining has_designation = col_mining }
+            AND = { has_carrier_flag = sh_eval_col_city has_designation = col_city }
         }
     }
     immediate = {
@@ -57,7 +58,20 @@ planet_event = {
                 from = { sh_ore28_funds = yes }
                 has_current_purge = no
                 planet_devastation < 10
-                num_assigned_jobs = { job = miner value > 0 }
+                OR = {
+                    num_assigned_jobs = { job = miner value > 0 }
+                    AND = {
+                        has_carrier_flag = sh_eval_col_city
+                        num_districts = { type = district_mining value < 1 }
+                        free_housing > 0
+                        has_planetary_ascension_tier < 1
+                        is_special_colony_type = no
+                        NOR = {
+                            has_any_trade_zone = yes
+                            total_workforce_with_job_tag = { tags = { trade } value >= 100 }
+                        }
+                    }
+                }
                 has_building_construction = no
                 NOR = {
                     has_forbidden_jobs = miner
@@ -68,7 +82,8 @@ planet_event = {
                 }
                 sh_ore28_expand = yes
             }
-            from = { set_timed_country_flag = { flag = sh_dev_grant days = 150 } }
+            # Leave 270 days before the final review (base build time 240).
+            from = { set_timed_country_flag = { flag = sh_dev_grant days = 90 } }
             log = "SIHAI EXTRACTION day 180 budget requested [From.GetName] / [Root.GetName]"
         }
         else = { log = "SIHAI EXTRACTION day 180 no new request [From.GetName] / [Root.GetName]" }
@@ -96,7 +111,13 @@ carrier_event = {
         sh_ore28_committed = yes
         log = "SIHAI EXTRACTION district completed [Owner.GetName] / [Root.GetName]"
         if = {
-            limit = { has_carrier_flag = sh_ore28_queued@owner }
+            limit = {
+                has_carrier_flag = sh_ore28_queued@owner
+                NOR = {
+                    has_carrier_flag = sh_ore28_mixed@owner
+                    has_carrier_flag = sh_site_unclear
+                }
+            }
             set_timed_carrier_flag = { flag = sh_ore28_built@owner days = 570 }
         }
     }

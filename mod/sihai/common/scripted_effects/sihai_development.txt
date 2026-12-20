@@ -109,7 +109,14 @@ sh_dev_compare = {
         limit = {
             is_variable_set = sh_dev_jobs_before
             is_variable_set = sh_dev_jobs_after
-            check_variable = { which = sh_dev_jobs_before value > 0 }
+            OR = {
+                check_variable = { which = sh_dev_jobs_before value > 0 }
+                AND = {
+                    has_carrier_flag = sh_eval_col_city
+                    has_carrier_flag = sh_ore28_review@from
+                    check_variable = { which = sh_dev_jobs_before value = 0 }
+                }
+            }
             from = { is_variable_set = sh_dev_net_before is_variable_set = sh_dev_net_after }
         }
         if = {
@@ -132,6 +139,12 @@ sh_dev_compare = {
             }
             else = { log = "SIHAI DEVELOPMENT $ACCOUNT$ net flat" }
             if = {
+                limit = {
+                    root = { has_carrier_flag = sh_ore28_review@from sh_ore28_evidence = no }
+                }
+                log = "SIHAI EXTRACTION insufficient local evidence, prior lesson retained"
+            }
+            else_if = {
                 limit = { is_difficulty > 2 }
                 # One short-lived lesson per product. Mixed evidence is neutral.
                 remove_country_flag = sh_gain_$PRODUCT$
@@ -144,20 +157,7 @@ sh_dev_compare = {
                             # Only this review records a baseline of employed miners.
                             OR = {
                                 NOT = { has_carrier_flag = sh_ore28_review@from }
-                                AND = {
-                                    is_variable_set = sh_ore28_miners
-                                    num_assigned_jobs = { job = miner value > sh_ore28_miners }
-                                    # A budget alone is not an order. Require a local
-                                    # switch or both callbacks and a net new district.
-                                    OR = {
-                                        has_carrier_flag = sh_ore28_switched@from
-                                        AND = {
-                                            has_carrier_flag = sh_ore28_built@from
-                                            is_variable_set = sh_dev_districts
-                                            num_districts = { type = district_mining value > sh_dev_districts }
-                                        }
-                                    }
-                                }
+                                num_assigned_jobs = { job = miner value > sh_ore28_miners }
                             }
                         }
                         OR = {
@@ -177,7 +177,13 @@ sh_dev_compare = {
                 }
                 else_if = {
                     limit = {
-                        root = { check_variable = { which = sh_dev_jobs_after value <= sh_dev_jobs_before } }
+                        root = {
+                            check_variable = { which = sh_dev_jobs_after value <= sh_dev_jobs_before }
+                            OR = {
+                                NOT = { has_carrier_flag = sh_ore28_review@from }
+                                num_assigned_jobs = { job = miner value <= sh_ore28_miners }
+                            }
+                        }
                         check_variable = { which = sh_dev_net_after value < sh_dev_net_before }
                         check_variable = { which = sh_dev_net_after value < 0 }
                     }
@@ -207,6 +213,9 @@ sh_dev_clear_site = {
     if = { limit = { is_variable_set = sh_ore28_miners } clear_variable = sh_ore28_miners }
     remove_carrier_flag = sh_ore28_switched@$WHO$
     remove_carrier_flag = sh_ore28_review@$WHO$
+    remove_carrier_flag = sh_eval_col_city
+    remove_carrier_flag = sh_ore28_tracked@$WHO$
+    remove_carrier_flag = sh_ore28_mixed@$WHO$
     remove_carrier_flag = sh_eval_col_capital
     remove_carrier_flag = sh_eval_col_capital_extraction
     remove_carrier_flag = sh_ore28_order@$WHO$

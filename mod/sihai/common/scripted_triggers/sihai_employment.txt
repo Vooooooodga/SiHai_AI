@@ -1,0 +1,51 @@
+# ROOT country. The mineral branch already checks the equivalent conditions
+# at its own day-64 / day-160 decision. Do not create another pulse.
+sh_staff28_room = {
+    sh_028_active = yes
+    is_difficulty > 2
+    is_regular_empire = yes
+    is_gestalt = no
+    is_wilderness_empire = no
+    sh_project_safe = yes
+    sh_urgent_front = no
+    sh_ore28_room = yes
+    NOR = {
+        has_country_flag = sh_dev_live
+        has_country_flag = sh_local_lock
+        has_country_flag = sh_after_war
+        has_country_flag = sh_hazard
+        has_country_flag = sh_ground_alert
+        has_country_flag = sh_military_call
+    }
+}
+# PLANET, ROOT country. Vacancy, eligibility and residence must coincide.
+# Size is the size of a candidate group, not a promise of hires.
+sh_staff28_site = {
+    is_colony = yes
+    is_owned_by = root
+    is_controlled_by = root
+    is_occupied_flag = no
+    is_under_colonization = no
+    is_special_colony_type = no
+    has_orbital_bombardment = no
+    has_current_purge = no
+    planet_devastation < 10
+    free_housing >= 0
+    sh_open_site = yes
+    NOR = {
+        has_planet_flag = sh_local_rest
+        has_planet_flag = sh_local_rest@root
+        has_planet_flag = sh_staff28_wait@root
+        has_carrier_flag = sh_ore28_stalled@root
+        has_carrier_flag = arcology_project_construction
+        has_forbidden_jobs = $JOB$
+    }
+    free_jobs_of_type = { job = $JOB$ include_deprioritized_jobs = no value >= 50 }
+    any_owned_pop_group = {
+        pop_group_size >= 50
+        OR = { is_unemployed = yes has_civilian_job_category = yes }
+        is_being_assimilated = no
+        can_work_specific_job = $JOB$
+        prev = { habitability = { who = prev value >= 0.65 } }
+    }
+}

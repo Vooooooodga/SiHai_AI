@@ -12,7 +12,7 @@ sh_ore28_start = {
         variable = sh_dev_districts
     }
     if = {
-        limit = { has_designation = col_city is_capital = no }
+        limit = { has_designation = col_city is_capital = no num_districts = { type = district_mining value > 0 } }
         set_colony_type = col_mining
         if = {
             limit = { has_designation = col_mining }
@@ -33,15 +33,13 @@ sh_ore28_start = {
     if = {
         limit = {
             OR = {
-                AND = { has_designation = col_mining is_capital = no }
-                # A pre-existing extraction capital never gets the switched flag.
-                AND = {
-                    has_designation = col_capital_extraction
-                    is_capital = yes
-                    OR = { has_carrier_flag = sh_ore28_switched@root sh_ore28_expand = yes }
-                }
-                # A failed switch without expansion cannot spend an action.
-                AND = { has_designation = col_capital is_capital = yes sh_ore28_expand = yes }
+                AND = { is_capital = no has_designation = col_mining }
+                AND = { is_capital = no has_designation = col_city sh_ore28_first = yes }
+                AND = { is_capital = yes OR = { has_designation = col_capital_extraction has_designation = col_capital } }
+            }
+            OR = {
+                has_carrier_flag = sh_ore28_switched@root
+                AND = { root = { sh_ore28_funds = yes } sh_ore28_expand = yes }
             }
         }
         root = {
@@ -56,7 +54,13 @@ sh_ore28_start = {
             limit = { is_capital = yes }
             sh_dev_begin = { TYPE = col_capital PRODUCT = minerals }
         }
+        else_if = {
+            limit = { has_designation = col_city }
+            sh_dev_begin = { TYPE = col_city PRODUCT = minerals }
+            log = "SIHAI EXTRACTION first district candidate"
+        }
         else = { sh_dev_begin = { TYPE = col_mining PRODUCT = minerals } }
+        set_timed_carrier_flag = { flag = sh_ore28_tracked@root days = 570 }
         set_timed_carrier_flag = { flag = sh_ore28_review@root days = 570 }
         log = "SIHAI EXTRACTION review opened \\[Root.GetName] / \\[This.GetName]"
         if = {
@@ -76,6 +80,13 @@ sh_ore28_start = {
 }
 sh_ore28_choose = {
     remove_country_flag = sh_ore28_watch
+    sh_staff28_try = { JOB = miner }
+    if = {
+        limit = { sh_free = yes NOT = { has_country_flag = sh_local_lock } }
+        sh_ore28_develop = yes
+    }
+}
+sh_ore28_develop = {
     random_owned_colony = {
         limit = { exists = planet planet = { sh_ore28_urban = yes } }
         weights = {
@@ -97,12 +108,19 @@ sh_ore28_choose = {
             }
             planet = { sh_ore28_start = yes }
         }
-        if = {
-            limit = { NOT = { has_country_flag = sh_dev_live } }
-            random_owned_colony = {
-                limit = { exists = planet planet = { is_capital = yes sh_ore28_existing = yes } }
-                planet = { sh_ore28_start = yes }
-            }
+    }
+    if = {
+        limit = { NOT = { has_country_flag = sh_dev_live } }
+        random_owned_colony = {
+            limit = { exists = planet planet = { is_capital = yes sh_ore28_existing = yes } }
+            planet = { sh_ore28_start = yes }
+        }
+    }
+    if = {
+        limit = { NOT = { has_country_flag = sh_dev_live } sh_ore28_funds = yes }
+        random_owned_colony = {
+            limit = { exists = planet planet = { sh_ore28_first = yes } }
+            planet = { sh_ore28_start = yes }
         }
     }
     if = {
@@ -111,7 +129,7 @@ sh_ore28_choose = {
             limit = { sh_ore28_funds = yes }
             log = "SIHAI EXTRACTION no project opened \\[Root.GetName]"
         }
-        else = { log = "SIHAI EXTRACTION no urban change, budget unavailable \\[Root.GetName]" }
+        else = { log = "SIHAI EXTRACTION no designation change, budget unavailable \\[Root.GetName]" }
     }
 }
 
@@ -192,6 +210,21 @@ sh_ore28_result = {
 
 # Any local order consumes this site's one request. The country's other
 # budget rules and the game's actual construction order remain untouched.
+sh_ore28_queue = {
+    if = {
+        limit = {
+            OR = {
+                has_carrier_flag = sh_ore28_order@owner
+                has_carrier_flag = sh_site_busy
+                has_carrier_flag = sh_site_unclear
+                has_carrier_flag = sh_booking@owner
+            }
+        }
+        set_timed_carrier_flag = { flag = sh_ore28_mixed@owner days = 570 }
+        log = "SIHAI EXTRACTION overlapping or repeated queue"
+    }
+    sh_ore28_committed = yes
+}
 sh_ore28_committed = {
     set_timed_carrier_flag = { flag = sh_ore28_order@owner days = 570 }
     owner = { remove_country_flag = sh_dev_grant }

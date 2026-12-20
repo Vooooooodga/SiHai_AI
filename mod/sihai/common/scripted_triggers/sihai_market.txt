@@ -81,8 +81,10 @@ sh_inquiry28_local = {
         exists = planet
         planet = {
             OR = {
+                sh_staff28_site = { JOB = miner }
                 sh_ore28_urban = yes
-                AND = { root = { sh_ore28_funds = yes } sh_ore28_existing = yes }
+                sh_ore28_existing = yes
+                AND = { root = { sh_ore28_funds = yes } sh_ore28_first = yes }
             }
         }
     }

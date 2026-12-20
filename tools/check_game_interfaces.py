@@ -563,7 +563,7 @@ def check_reports(base, local, events, links, ids, docs):
           'stock crisis classes. Checked relay, quote and exposure declarations.')
 
 
-def check_extraction(base, local):
+def check_extraction(base, local, docs):
     """Compare declarations only. A trait key does not imply its modifier is active."""
     def defs(text):
         return {k:b for k,b,d in blocks(TEXT.sub(' ',text)) if not d}
@@ -585,15 +585,87 @@ def check_extraction(base, local):
                'Review mining district requirement '+stock+' '+pattern)
     expect(re.search(r'planet_housing_add\s*=\s*200\b',sections['planet_modifier']),
            'Review mining district housing assumption')
-    expect('sh_ore28_land = yes' in mine['sh_ore28_expand'] and
-           'has_designation = col_capital_extraction' in mine['sh_ore28_existing'] and
-           'OR = { sh_ore28_expand = yes sh_ore28_capital = yes }' in mine['sh_ore28_existing'] and
-           'OR = { has_carrier_flag = sh_ore28_switched@root sh_ore28_expand = yes }' in action['sh_ore28_start']
-           and 'AND = { has_designation = col_capital is_capital = yes sh_ore28_expand = yes }' in action['sh_ore28_start'],
-           'Review capital designation vs expansion paths')
-    expect('has_carrier_flag = sh_ore28_switched@from' in action['sh_ore28_reconsider']
-           and 'has_carrier_flag = sh_ore28_order@from' in action['sh_ore28_result'],
-           'Review prior designation and local order safeguards')
+    def compact(body):
+        return ' '.join(body.split())
+
+    def require(body,*terms):
+        for term in terms:
+            expect(term in compact(body),'Review local production: '+term)
+
+    require(district, 'base_buildtime = 240')
+    require(mine['sh_ore28_expand'],'sh_ore28_land = yes','free_district_slots > 0',
+            'can_work_specific_job = miner','include_deprioritized_jobs = yes value < 1')
+    funded='AND = { root = { sh_ore28_funds = yes } sh_ore28_expand = yes }'
+    require(mine['sh_ore28_existing'],'has_designation = col_capital_extraction',
+            'OR = { sh_ore28_capital = yes '+funded+' }')
+    require(mine['sh_ore28_capital'],'resource_income_compare = { resource = consumer_goods value >= 5 }',
+            'resource_income_compare = { resource = alloys value >= 8 }')
+    require(action['sh_ore28_start'],'OR = { has_carrier_flag = sh_ore28_switched@root '+funded+' }',
+            'has_designation = col_city is_capital = no num_districts = { type = district_mining value > 0 }',
+            'sh_dev_begin = { TYPE = col_city PRODUCT = minerals }',
+            'flag = sh_ore28_tracked@root days = 570','sh_ore28_expand = yes root = { sh_ore28_funds = yes }')
+    require(action['sh_ore28_develop'],
+            'limit = { NOT = { has_country_flag = sh_dev_live } } random_owned_colony = { limit = { exists = planet planet = { is_capital = yes sh_ore28_existing = yes } }',
+            'sh_ore28_funds = yes } random_owned_colony = { limit = { exists = planet planet = { sh_ore28_first = yes } }')
+    require(mine['sh_ore28_first'],'sh_changeable_world = yes','has_designation = col_city',
+            'num_districts = { type = district_mining value < 1 }','sh_ore28_expand = yes')
+    require(action['sh_ore28_reconsider'],'has_carrier_flag = sh_ore28_switched@from')
+    require(action['sh_ore28_result'],'has_carrier_flag = sh_ore28_order@from')
+    area=local/'scripted_effects'
+    review=defs(read(area/'sihai_development.txt'))
+    require(mine['sh_ore28_evidence'],'has_carrier_flag = sh_ore28_tracked@from',
+            'has_carrier_flag = sh_ore28_mixed@from','has_carrier_flag = sh_ore28_queued@from',
+            'has_carrier_flag = sh_ore28_built@from','num_districts = { type = district_mining value > sh_dev_districts }',
+            'has_carrier_flag = sh_ore28_switched@from NOT = { has_carrier_flag = sh_ore28_order@from }')
+    require(action['sh_ore28_queue'],'has_carrier_flag = sh_ore28_order@owner','flag = sh_ore28_mixed@owner')
+    require(review['sh_dev_clear_site'],*[f'remove_carrier_flag = sh_ore28_{m}@$WHO$'
+            for m in ('mixed','tracked','queued','built','order','review')])
+    compare=review['sh_dev_compare']
+    expect(compare.index('sh_ore28_evidence = no')<compare.index('remove_country_flag = sh_gain_'),
+           'A review without evidence must not erase the last observation')
+    require(compare,'num_assigned_jobs = { job = miner value > sh_ore28_miners }',
+            'num_assigned_jobs = { job = miner value <= sh_ore28_miners }')
+    evt=local.parent/'events'
+    expect(read(evt/'sihai_orders.txt').count('sh_ore28_queue = yes')==2,'Review both local queues')
+    require(read(evt/'sihai_extraction.txt'),'flag = sh_dev_grant days = 90',
+            'has_carrier_flag = sh_eval_col_city has_designation = col_city',
+            'has_carrier_flag = sh_ore28_queued@owner NOR = { has_carrier_flag = sh_ore28_mixed@owner')
+    employ=defs(read(area/'sihai_employment.txt'))
+    people=defs(read(path/'sihai_employment.txt'))
+    require(people['sh_staff28_room'],'sh_028_active = yes','is_regular_empire = yes','sh_ore28_room = yes',
+            'sh_project_safe = yes','has_country_flag = sh_local_lock','has_country_flag = sh_dev_live')
+    require(people['sh_staff28_site'],'is_owned_by = root','is_controlled_by = root','sh_open_site = yes',
+            'has_forbidden_jobs = $JOB$','has_planet_flag = sh_staff28_wait@root',
+            'free_jobs_of_type = { job = $JOB$ include_deprioritized_jobs = no value >= 50 }',
+            'is_unemployed = yes has_civilian_job_category = yes','can_work_specific_job = $JOB$',
+            'habitability = { who = prev value >= 0.65 }')
+    require(read(docs/'effects.log'),'check_planet_employment = yes Supported Scopes: planet ship colony')
+    require(read(docs/'triggers.log'),'include_deprioritized_jobs = <yes/no>',
+            'num_assigned_jobs = { job = <key> value > 201 }')
+    jobs=set(HEADER.findall(folder(base/'pop_jobs')))
+    sources=TEXT.sub(' ',folder(area)+'\n'+folder(evt))
+    calls=re.findall(r'\bsh_staff28_try\s*=\s*\{\s*JOB\s*=\s*(\w+)\s*\}',sources)
+    expect(len(calls)==4 and set(calls)=={'technician','farmer','miner','artisan'}<=jobs,
+           'Review vacancy targets and stock job names')
+    expect(len(re.findall(r'\bcheck_planet_employment\s*=',sources))==1,'Review extra job evaluation')
+    require(action['sh_ore28_choose'],'sh_staff28_try = { JOB = miner } if = { limit = { sh_free = yes NOT = { has_country_flag = sh_local_lock } } sh_ore28_develop = yes }')
+    require(read(evt/'sihai_strategy.txt'),'sh_staff28_room = yes } sh_staff28_civil = yes',
+            'sh_free = yes NOT = { has_country_flag = sh_local_lock } } sh_choose_industry = yes')
+    for resource,watch in [('energy','power'),('food','food'),('consumer_goods','goods')]:
+        require(employ['sh_staff28_civil'],'has_country_flag = sh_make_'+resource,
+                'has_country_flag = sh_watch_'+watch,'sh_tight_'+resource+' = yes',
+                'resource_income_compare = { resource = '+resource+' value < 0 }')
+    job=employ['sh_staff28_try']
+    require(job,'random_owned_colony','planet = { sh_staff28_site = { JOB = $JOB$ } }',
+            'flag = sh_local_lock days = 730','flag = sh_staff28_wait@root days = 1440')
+    expect(job.count('flag = sh_local_lock')==1,'Only an observed increase earns a long lock')
+    sequence=['trigger = num_assigned_jobs','limit = { is_variable_set = sh_staff28_before }',
+              'sh_strategy_spend = yes','check_planet_employment = yes',
+              'value > sh_staff28_before','flag = sh_local_lock days = 730','value < sh_staff28_before','clear_variable = sh_staff28_before']
+    cursor=0
+    for term in sequence:
+        cursor=job.index(term,cursor)+len(term)
+    print('Four job names, native employment evaluation, action locks, first mine and lesson guards checked')
     refs=defs(folder(base/'traits'))
     fields={'trait_natural_engineers':'engineer','trait_natural_physicists':'physicist',
             'trait_natural_sociologists':'biologist'}
@@ -842,7 +914,7 @@ def check(game, docs):
     print('District vacancy cap:',ceiling[1],'capital age/size, mining affinity and two display-only jobs checked')
     check_encounters(game,local,events,links,docs)
     check_inbox(game,local,events,callbacks)
-    check_extraction(base,local)
+    check_extraction(base,local,docs)
     check_reports(base,local,events,links,ids,docs)
     check_naval(base,local,events,links,ids,docs)
     check_diplomacy(game,local,source,events,docs)

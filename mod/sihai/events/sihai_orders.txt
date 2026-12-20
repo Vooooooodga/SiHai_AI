@@ -7,7 +7,7 @@ carrier_event = {
     immediate = {
         if = {
             limit = { sh_ore28_observed = yes }
-            sh_ore28_committed = yes
+            sh_ore28_queue = yes
             if = {
                 limit = { last_district_changed = district_mining }
                 set_timed_carrier_flag = { flag = sh_ore28_queued@owner days = 570 }
@@ -36,7 +36,7 @@ carrier_event = {
     immediate = {
         if = {
             limit = { sh_ore28_observed = yes }
-            sh_ore28_committed = yes
+            sh_ore28_queue = yes
             log = "SIHAI EXTRACTION building queued [Owner.GetName] / [Root.GetName]"
         }
         if = {

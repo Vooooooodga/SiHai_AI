@@ -40,7 +40,8 @@ country_event = {
     immediate = {
         if = { limit = { is_gestalt = yes } sh_collective_industry = yes }
         else = {
-            if = { limit = { NOT = { has_country_flag = sh_local_lock } } sh_choose_industry = yes }
+            if = { limit = { sh_staff28_room = yes } sh_staff28_civil = yes }
+            if = { limit = { sh_free = yes NOT = { has_country_flag = sh_local_lock } } sh_choose_industry = yes }
             if = { limit = { sh_free = yes } sh_supplier_choice = yes }
         }
         remove_country_flag = sh_focus28_goods
