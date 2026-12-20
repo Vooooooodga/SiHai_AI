@@ -2,7 +2,19 @@
 sh_contact_memory = {
     sh_active = yes
     OR = {
+        has_country_flag = sh_source@$PEER$
+        has_country_flag = sh_first_review@$PEER$
+        has_country_flag = sh_partner@$PEER$
         has_country_flag = sh_any_assessment
+        has_country_flag = sh_cp_enemy@$PEER$
+        has_country_flag = sh_cp_pair@$PEER$
+        has_country_flag = sh_cp_test@$PEER$
+        has_country_flag = sh_cp_hold_loss@$PEER$
+        has_country_flag = sh_cp_hold_win@$PEER$
+        has_country_flag = sh_cp_save_loss@$PEER$
+        has_country_flag = sh_cp_save_win@$PEER$
+        has_country_flag = sh_cp_move_loss@$PEER$
+        has_country_flag = sh_cp_move_win@$PEER$
         has_country_flag = sh_first@$PEER$
         has_country_flag = sh_second@$PEER$
         has_country_flag = sh_first_dispatch@$PEER$
@@ -14,6 +26,7 @@ sh_contact_memory = {
         has_country_flag = sh_arsenal_history
         has_country_flag = sh_market_review@$PEER$
         has_country_flag = sh_quote_to@$PEER$
+        sh_has_quote_memory = { PEER = $PEER$ }
         has_country_flag = sh_vendor_follow@$PEER$
         has_country_flag = sh_granted@$PEER$
         has_country_flag = sh_route_trial@$PEER$

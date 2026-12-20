@@ -1,0 +1,28 @@
+namespace = sihaiwater
+
+# These two events only display a local receipt. They must never enroll a human.
+country_event = {
+    id = sihaiwater.221
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { is_multiplayer = no is_ai = no is_country_type = default }
+    immediate = {
+        log = "SIHAI START 0.27.0 single player"
+        country_event = { id = sihaiwater.222 days = 1 }
+    }
+}
+country_event = {
+    id = sihaiwater.222
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { is_multiplayer = no is_ai = no is_country_type = default }
+    immediate = {
+        create_message = {
+            type = SIHAI_START
+            localization = SIHAI_START_TEXT
+            days = 60
+            target = root
+        }
+        log = "SIHAI NOTICE 0.27.0 requested"
+    }
+}

@@ -1,0 +1,156 @@
+# One per-country estimate, no country-pair scan. Observations are direct,
+# local experiences. No ground truth, sender intent or unobserved fleet data.
+sh_notice_environment = {
+    remove_country_flag = sh_sign_$KIND$
+    remove_country_flag = sh_fresh_$KIND$
+    set_timed_country_flag = { flag = sh_sign_$KIND$ days = 390 }
+    set_timed_country_flag = { flag = sh_fresh_$KIND$ days = 120 }
+}
+
+# A two-state belief about local danger, not a probability that a peer lies.
+# One-step prediction b + persistence * (p - b). Re-read current ethics.
+sh_predict_outlook = {
+    set_variable = { which = sh_outlook_base value = 0.50 }
+    if = {
+        limit = { has_ethic = ethic_absolute_xenophobe }
+        set_variable = { which = sh_outlook_base value = 0.60 }
+    }
+    else_if = {
+        limit = { has_ethic = ethic_absolute_xenophile }
+        set_variable = { which = sh_outlook_base value = 0.40 }
+    }
+    else_if = {
+        limit = { has_ethic = ethic_fanatic_xenophobe }
+        set_variable = { which = sh_outlook_base value = 0.58 }
+    }
+    else_if = {
+        limit = { has_ethic = ethic_fanatic_xenophile }
+        set_variable = { which = sh_outlook_base value = 0.42 }
+    }
+    else_if = {
+        limit = { is_xenophobe = yes }
+        set_variable = { which = sh_outlook_base value = 0.54 }
+    }
+    else_if = {
+        limit = { is_xenophile = yes }
+        set_variable = { which = sh_outlook_base value = 0.46 }
+    }
+    if = {
+        limit = {
+            is_difficulty > 2
+            is_variable_set = sh_outlook_belief
+            has_country_flag = sh_outlook_live
+        }
+        subtract_variable = { which = sh_outlook_belief value = sh_outlook_base }
+        if = {
+            limit = { is_difficulty > 4 }
+            multiply_variable = { which = sh_outlook_belief value = 0.72 }
+        }
+        else = { multiply_variable = { which = sh_outlook_belief value = 0.52 } }
+        change_variable = { which = sh_outlook_belief value = sh_outlook_base }
+    }
+    else = { set_variable = { which = sh_outlook_belief value = sh_outlook_base } }
+    clear_variable = sh_outlook_base
+    remove_country_flag = sh_outlook_live
+    set_timed_country_flag = { flag = sh_outlook_live days = 410 }
+}
+
+# Posterior = LR * p / (1 - p + LR * p). Factors are design parameters.
+# All supported LR values are positive. Scratch variables die in this scope.
+sh_update_outlook = {
+    set_variable = { which = sh_outlook_total value = 1 }
+    subtract_variable = { which = sh_outlook_total value = sh_outlook_belief }
+    if = {
+        limit = { has_country_flag = sh_fresh_$KIND$ }
+        multiply_variable = { which = sh_outlook_belief value = $FRESH$ }
+    }
+    else = { multiply_variable = { which = sh_outlook_belief value = $OLD$ } }
+    change_variable = { which = sh_outlook_total value = sh_outlook_belief }
+    if = {
+        limit = { check_variable = { which = sh_outlook_total value > 0 } }
+        divide_variable = { which = sh_outlook_belief value = sh_outlook_total }
+    }
+    else = { set_variable = { which = sh_outlook_belief value = 0.50 } }
+    clear_variable = sh_outlook_total
+}
+sh_refresh_outlook = {
+    sh_predict_outlook = yes
+    remove_country_flag = sh_outlook_open
+    remove_country_flag = sh_outlook_risk
+    remove_country_flag = sh_outlook_bad
+    remove_country_flag = sh_outlook_good
+    remove_country_flag = sh_outlook_mixed
+    # Collapse correlated reports into one observation per annual pulse.
+    # A combat and an ally helping in it are not two independent samples.
+    if = {
+        limit = {
+            OR = { has_country_flag = sh_sign_attack has_country_flag = sh_sign_claim }
+            OR = { has_country_flag = sh_sign_aid has_country_flag = sh_sign_assurance }
+        }
+        set_timed_country_flag = { flag = sh_outlook_mixed days = 370 }
+        if = {
+            limit = { has_country_flag = sh_sign_attack NOT = { has_country_flag = sh_sign_aid } }
+            sh_update_outlook = { KIND = attack FRESH = 1.75 OLD = 1.30 }
+        }
+        else_if = {
+            limit = { has_country_flag = sh_sign_aid NOT = { has_country_flag = sh_sign_attack } }
+            sh_update_outlook = { KIND = aid FRESH = 0.65 OLD = 0.85 }
+        }
+        log = "SIHAI OUTLOOK mixed evidence"
+    }
+    else_if = {
+        limit = { has_country_flag = sh_sign_attack }
+        sh_update_outlook = { KIND = attack FRESH = 3.20 OLD = 2.00 }
+        log = "SIHAI OUTLOOK attack"
+    }
+    else_if = {
+        limit = { has_country_flag = sh_sign_claim }
+        sh_update_outlook = { KIND = claim FRESH = 1.75 OLD = 1.30 }
+        log = "SIHAI OUTLOOK territorial claim"
+    }
+    else_if = {
+        limit = { has_country_flag = sh_sign_aid }
+        sh_update_outlook = { KIND = aid FRESH = 0.32 OLD = 0.50 }
+        log = "SIHAI OUTLOOK cooperation observed"
+    }
+    else_if = {
+        limit = { has_country_flag = sh_sign_assurance }
+        sh_update_outlook = { KIND = assurance FRESH = 0.60 OLD = 0.78 }
+        log = "SIHAI OUTLOOK agreement"
+    }
+    # Neither silence nor repeated reading of an old report is fresh evidence.
+    remove_country_flag = sh_sign_attack
+    remove_country_flag = sh_fresh_attack
+    remove_country_flag = sh_sign_claim
+    remove_country_flag = sh_fresh_claim
+    remove_country_flag = sh_sign_aid
+    remove_country_flag = sh_fresh_aid
+    remove_country_flag = sh_sign_assurance
+    remove_country_flag = sh_fresh_assurance
+    if = {
+        limit = {
+            OR = {
+                sh_special_danger = yes
+                has_country_flag = sh_border_risk
+                check_variable = { which = sh_outlook_belief value > 0.62 }
+            }
+        }
+        set_timed_country_flag = { flag = sh_outlook_risk days = 370 }
+        if = {
+            limit = { is_difficulty > 2 check_variable = { which = sh_outlook_belief value > 0.74 } }
+            set_timed_country_flag = { flag = sh_outlook_bad days = 370 }
+        }
+    }
+    else_if = {
+        limit = {
+            is_at_war = no
+            NOT = { has_country_flag = sh_outlook_mixed }
+            check_variable = { which = sh_outlook_belief value < 0.38 }
+        }
+        set_timed_country_flag = { flag = sh_outlook_open days = 370 }
+        if = {
+            limit = { is_difficulty > 2 check_variable = { which = sh_outlook_belief value < 0.26 } }
+            set_timed_country_flag = { flag = sh_outlook_good days = 370 }
+        }
+    }
+}

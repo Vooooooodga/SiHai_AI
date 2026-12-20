@@ -1,7 +1,7 @@
 # ROOT is the decision maker. Delayed reviews never assume it still qualifies.
-sh_policy_room = {
+sh_policy_room = { is_difficulty > 1 sh_executive_room = yes }
+sh_executive_room = {
     sh_active = yes
-    is_difficulty > 1
     is_nomadic = no
     sh_free = yes
     NOR = {
@@ -21,10 +21,10 @@ sh_policy_room = {
         has_country_flag = sh_strategy_rest
     }
 }
-sh_civil_room = {
+sh_civil_room = { sh_domestic_window = yes is_wilderness_empire = no }
+sh_domestic_window = {
     sh_policy_room = yes
     is_at_war = no
-    is_wilderness_empire = no
     sh_urgent_front = no
     NOR = {
         has_country_flag = sh_after_war
@@ -35,8 +35,14 @@ sh_civil_room = {
 }
 
 # Follow the shared 4.6.2 potential of the three rural designations.
-# The rural choices use only city worlds. Workforce rules can also use mixed industry.
-sh_general_world = { sh_changeable_world = yes has_designation = col_city }
+# Only an empire's own general-purpose worlds enter the rural pool.
+sh_general_world = {
+    sh_changeable_world = yes
+    OR = {
+        AND = { root = { is_gestalt = no } has_designation = col_city }
+        AND = { root = { is_gestalt = yes } sh_collective_site = yes }
+    }
+}
 sh_changeable_world = {
     is_colony = yes
     is_owned_by = root

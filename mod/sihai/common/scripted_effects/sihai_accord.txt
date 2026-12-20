@@ -113,6 +113,7 @@ sh_access_result = {
         set_timed_country_flag = { flag = sh_access_both@from days = 1440 }
         if = {
             limit = { has_country_flag = sh_access_seen }
+            sh_notice_environment = { KIND = aid }
             set_timed_country_flag = { flag = sh_access_used@from days = 840 }
             set_timed_country_flag = { flag = sh_access_used days = 840 }
             log = "SIHAI ACCORD mutual and civilian present"

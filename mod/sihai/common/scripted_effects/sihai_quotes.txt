@@ -1,3 +1,44 @@
+# Each genuine update gives at most one step. A reversal returns to unknown.
+# Only the same peer's later report on the same topic can move it further.
+sh_note_quote = {
+    set_timed_country_flag = { flag = sh_quote_counted@from days = 160 }
+    if = {
+        limit = { is_difficulty > 3 }
+        if = {
+            limit = { has_country_flag = sh_seek_power }
+            sh_shift_quote = { GOOD = power NEW = $NEW$ OLD = $OLD$ }
+        }
+        else_if = {
+            limit = { has_country_flag = sh_seek_food }
+            sh_shift_quote = { GOOD = food NEW = $NEW$ OLD = $OLD$ }
+        }
+        else_if = {
+            limit = { has_country_flag = sh_seek_goods }
+            sh_shift_quote = { GOOD = goods NEW = $NEW$ OLD = $OLD$ }
+        }
+    }
+}
+sh_shift_quote = {
+    if = {
+        limit = { has_country_flag = sh_quote_$OLD$_$GOOD$@from }
+        remove_country_flag = sh_quote_$OLD$_$GOOD$@from
+        log = "SIHAI SUPPLY $GOOD$ stability uncertain"
+    }
+    else = {
+        remove_country_flag = sh_quote_$NEW$_$GOOD$@from
+        set_timed_country_flag = { flag = sh_quote_$NEW$_$GOOD$@from days = 1800 }
+        log = "SIHAI SUPPLY $GOOD$ $NEW$"
+    }
+}
+sh_clear_quote_memory = {
+    remove_country_flag = sh_quote_stable_power@$PEER$
+    remove_country_flag = sh_quote_changing_power@$PEER$
+    remove_country_flag = sh_quote_stable_food@$PEER$
+    remove_country_flag = sh_quote_changing_food@$PEER$
+    remove_country_flag = sh_quote_stable_goods@$PEER$
+    remove_country_flag = sh_quote_changing_goods@$PEER$
+}
+
 # One voluntary check per positive reply. The busy period exceeds the schedule,
 # so another partner or a changed need cannot take over the old question.
 sh_store_question = {

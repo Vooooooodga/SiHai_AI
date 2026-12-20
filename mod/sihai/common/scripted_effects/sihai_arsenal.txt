@@ -8,6 +8,7 @@ sh_erase_armament = {
 }
 # Allow every prior per-opponent observation to expire without scanning contacts.
 sh_discard_armament = {
+    sh_cancel_campaign = yes
     if = {
         limit = { has_country_flag = sh_arsenal_history }
         remove_country_flag = sh_arsenal_quiet

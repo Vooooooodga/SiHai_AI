@@ -1,0 +1,3 @@
+on_space_battle_lost = { events = { sihaiwater.223 sihaiwater.227 } }
+on_space_battle_won = { events = { sihaiwater.226 } }
+on_policy_changed = { events = { sihaiwater.225 } }

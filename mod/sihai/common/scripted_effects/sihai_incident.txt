@@ -40,6 +40,7 @@ sh_record_raids = {
         if = {
             limit = { has_country_flag = sh_raid_first }
             remove_country_flag = sh_raid_first
+            sh_notice_environment = { KIND = attack }
             set_timed_country_flag = { flag = sh_raided_again days = 540 }
             log = "SIHAI RAID pattern"
         }

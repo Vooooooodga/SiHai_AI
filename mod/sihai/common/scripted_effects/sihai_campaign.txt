@@ -1,0 +1,119 @@
+# All country flags below belong to the observer. Never touch the target.
+sh_cancel_campaign = {
+    # A cancelled first report must expire before a new peer can be paired.
+    if = {
+        limit = { has_country_flag = sh_cp_first }
+        set_timed_country_flag = { flag = sh_cp_rest days = 425 }
+    }
+    remove_country_flag = sh_cp_first
+    remove_country_flag = sh_cp_previous_home
+    remove_country_flag = sh_cp_review
+    remove_country_flag = sh_cp_home
+    remove_country_flag = sh_cp_request
+    remove_country_flag = sh_cp_locked
+    remove_country_flag = sh_cp_follow
+}
+sh_campaign_clear_peer = {
+    if = {
+        limit = {
+            OR = {
+                has_country_flag = sh_cp_enemy@$PEER$
+                has_country_flag = sh_cp_pair@$PEER$
+                has_country_flag = sh_cp_test@$PEER$
+            }
+        }
+        sh_cancel_campaign = yes
+    }
+    remove_country_flag = sh_cp_enemy@$PEER$
+    remove_country_flag = sh_cp_pair@$PEER$
+    remove_country_flag = sh_cp_test@$PEER$
+    remove_country_flag = sh_cp_hold_win@$PEER$
+    remove_country_flag = sh_cp_hold_loss@$PEER$
+    remove_country_flag = sh_cp_save_win@$PEER$
+    remove_country_flag = sh_cp_save_loss@$PEER$
+    remove_country_flag = sh_cp_move_win@$PEER$
+    remove_country_flag = sh_cp_move_loss@$PEER$
+}
+sh_campaign_attempt = {
+    if = {
+        limit = {
+            sh_campaign_options = yes
+            can_set_policy = { policy = war_doctrine option = $OPTION$ }
+        }
+        sh_strategy_spend = yes
+        remove_country_flag = sh_cp_rest
+        set_timed_country_flag = { flag = sh_cp_rest days = 1080 }
+        set_timed_country_flag = { flag = sh_cp_request days = 2 }
+        set_timed_country_flag = { flag = sh_cp_gap days = 90 }
+        set_timed_country_flag = { flag = sh_cp_test@from days = 720 }
+        set_timed_country_flag = { flag = sh_cp_pick_$NAME$ days = 720 }
+        set_policy = { policy = war_doctrine option = $OPTION$ cooldown = yes }
+        log = "SIHAI CAMPAIGN requested $OPTION$"
+        if = {
+            limit = { NOT = { can_change_policy = war_doctrine } }
+            set_timed_country_flag = { flag = sh_cp_locked days = 720 }
+            log = "SIHAI CAMPAIGN category locked"
+        }
+        else = { log = "SIHAI CAMPAIGN no lock confirmed" }
+    }
+}
+sh_campaign_choose = {
+    random_list = {
+        38 = {
+            modifier = { factor = 0 NOT = { sh_campaign_hold = yes } }
+            modifier = { factor = 1.55 has_country_flag = sh_cp_home }
+            modifier = { factor = 1.2 is_xenophobe = yes }
+            modifier = { factor = 0.8 is_difficulty > 4 has_country_flag = sh_cp_hold_loss@from }
+            modifier = { factor = 1.12 is_difficulty > 4 has_country_flag = sh_cp_hold_win@from }
+            sh_campaign_attempt = { OPTION = defense_in_depth_doctrine NAME = hold }
+        }
+        32 = {
+            modifier = { factor = 0 NOT = { sh_campaign_save = yes } }
+            modifier = { factor = 1.45 is_pacifist = yes }
+            modifier = { factor = 1.25 sh_exhausted = yes }
+            modifier = { factor = 0.8 is_difficulty > 4 has_country_flag = sh_cp_save_loss@from }
+            modifier = { factor = 1.12 is_difficulty > 4 has_country_flag = sh_cp_save_win@from }
+            sh_campaign_attempt = { OPTION = hit_and_run_doctrine NAME = save }
+        }
+        28 = {
+            modifier = { factor = 0 NOT = { sh_campaign_move = yes } }
+            modifier = { factor = 1.4 is_militarist = yes }
+            modifier = { factor = 1.25 sh_war_load = yes }
+            modifier = { factor = 0.8 is_difficulty > 4 has_country_flag = sh_cp_move_loss@from }
+            modifier = { factor = 1.12 is_difficulty > 4 has_country_flag = sh_cp_move_win@from }
+            sh_campaign_attempt = { OPTION = rapid_deployment_doctrine NAME = move }
+        }
+        25 = {
+            modifier = { factor = 1.4 NOT = { has_intel = { who = from intel = relative_fleet } } }
+            modifier = { factor = 1.25 has_country_flag = sh_recent_win }
+            log = "SIHAI CAMPAIGN keep doctrine"
+        }
+    }
+}
+# Remember a single, ambiguous outcome per approach and opponent. A retreat
+# counts as a loss report, not proof that an attempt or its doctrine failed.
+sh_campaign_observe = {
+    remove_country_flag = sh_cp_follow
+    log = "SIHAI CAMPAIGN further battle $RESULT$"
+    if = {
+        limit = { is_difficulty > 4 }
+        if = {
+            limit = { has_country_flag = sh_cp_pick_hold }
+            remove_country_flag = sh_cp_hold_win@from
+            remove_country_flag = sh_cp_hold_loss@from
+            set_timed_country_flag = { flag = sh_cp_hold_$RESULT$@from days = 3960 }
+        }
+        if = {
+            limit = { has_country_flag = sh_cp_pick_save }
+            remove_country_flag = sh_cp_save_win@from
+            remove_country_flag = sh_cp_save_loss@from
+            set_timed_country_flag = { flag = sh_cp_save_$RESULT$@from days = 3960 }
+        }
+        if = {
+            limit = { has_country_flag = sh_cp_pick_move }
+            remove_country_flag = sh_cp_move_win@from
+            remove_country_flag = sh_cp_move_loss@from
+            set_timed_country_flag = { flag = sh_cp_move_$RESULT$@from days = 3960 }
+        }
+    }
+}

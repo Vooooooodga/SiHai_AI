@@ -17,8 +17,10 @@ country_event = {
             }
             if = {
                 limit = {
-                    is_gestalt = no
-                    sh_rationing = yes
+                    OR = {
+                        AND = { is_gestalt = no sh_rationing = yes }
+                        sh_collective_need = yes
+                    }
                 }
                 sh_watch_shortfall = yes
             }
@@ -33,13 +35,13 @@ country_event = {
     id = sihaiwater.166
     is_triggered_only = yes
     hide_window = yes
-    trigger = { sh_shortage_again = yes }
+    trigger = { OR = { sh_shortage_again = yes sh_collective_again = yes } }
     immediate = {
-        if = {
-            limit = { NOT = { has_country_flag = sh_local_lock } }
-            sh_choose_industry = yes
+        if = { limit = { is_gestalt = yes } sh_collective_industry = yes }
+        else = {
+            if = { limit = { NOT = { has_country_flag = sh_local_lock } } sh_choose_industry = yes }
+            if = { limit = { sh_free = yes } sh_supplier_choice = yes }
         }
-        if = { limit = { sh_free = yes } sh_supplier_choice = yes }
     }
 }
 planet_event = {
@@ -58,9 +60,21 @@ planet_event = {
         if = {
             limit = {
                 OR = {
-                    AND = { has_planet_flag = sh_field_power has_designation = col_generator }
-                    AND = { has_planet_flag = sh_field_ore has_designation = col_mining }
-                    AND = { has_planet_flag = sh_field_food has_designation = col_farming }
+                    AND = {
+                        has_planet_flag = sh_field_power
+                        OR = { has_designation = col_generator has_designation = col_wilderness_generator }
+                        total_workforce_with_job_tag = { tags = { energy } value > 0 }
+                    }
+                    AND = {
+                        has_planet_flag = sh_field_ore
+                        OR = { has_designation = col_mining has_designation = col_wilderness_mining }
+                        total_workforce_with_job_tag = { tags = { minerals } value > 0 }
+                    }
+                    AND = {
+                        has_planet_flag = sh_field_food
+                        OR = { has_designation = col_farming has_designation = col_wilderness_farming }
+                        total_workforce_with_job_tag = { tags = { food } value > 0 }
+                    }
                 }
             }
             if = {
@@ -81,7 +95,7 @@ planet_event = {
             }
             else = { log = "SIHAI INDUSTRY designation held shortage absent" }
         }
-        else = { log = "SIHAI INDUSTRY designation changed" }
+        else = { log = "SIHAI INDUSTRY designation or workforce not confirmed" }
     }
 }
 
@@ -411,6 +425,14 @@ country_event = {
         }
         else = {
             if = {
+                limit = { sh_quote_memory = { STATE = changing PEER = from } }
+                set_timed_country_flag = { flag = sh_supplier_signal days = 24 }
+            }
+            else_if = {
+                limit = { sh_quote_memory = { STATE = stable PEER = from } }
+                set_timed_country_flag = { flag = sh_supplier_signal days = 80 }
+            }
+            else_if = {
                 limit = { is_difficulty > 3 }
                 set_timed_country_flag = { flag = sh_supplier_signal days = 60 }
             }

@@ -1,4 +1,41 @@
 namespace = sihaiwater
+
+# The supplier owns the delayed event, as in .15. No message is sent, and
+# the recipient sees only the original answer until an actual update arrives.
+country_event = {
+    id = sihaiwater.228
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        sh_speaker = yes
+        exists = from
+        has_communications = from
+        NOR = {
+            is_at_war_with = from
+            is_hostile = from
+            has_rival = from
+            has_country_flag = sh_reset
+            sh_sensitive_link = { PEER = from }
+        }
+        from = {
+            sh_active = yes
+            has_country_flag = sh_first_review@root
+            has_country_flag = sh_due
+            sh_update_channel = yes
+        }
+    }
+    immediate = {
+        from = {
+            remove_country_flag = sh_first_review@root
+            if = {
+                limit = { sh_free = yes sh_first_review_allowed = yes }
+                sh_update_action = yes
+            }
+            else = { log = "SIHAI REPORT wait for update or let lapse" }
+        }
+    }
+}
+
 # A native change away from cooperation interrupts the pending assessment.
 country_event = {
     id = sihaiwater.72

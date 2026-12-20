@@ -37,56 +37,6 @@ sh_compare_position = {
         set_timed_country_flag = { flag = sh_position_history days = 470 }
     }
 }
-# Past local conditions shape expectations. No inference about a specific peer.
-sh_refresh_outlook = {
-    if = {
-        limit = {
-            OR = {
-                sh_special_danger = yes
-                has_country_flag = sh_worsening
-                has_country_flag = sh_encounter_attack
-                has_country_flag = sh_raided_again
-                has_country_flag = sh_border_risk
-                has_country_flag = sh_supply_shift
-            }
-        }
-        if = {
-            limit = {
-                is_difficulty > 2
-                has_country_flag = sh_outlook_risk
-                NOT = { has_country_flag = sh_outlook_open }
-                NOT = { has_country_flag = sh_outlook_bad }
-            }
-            set_timed_country_flag = { flag = sh_outlook_bad days = 720 }
-        }
-        remove_country_flag = sh_outlook_good
-        remove_country_flag = sh_outlook_open
-        set_timed_country_flag = { flag = sh_outlook_risk days = 485 }
-    }
-    else_if = {
-        limit = {
-            is_at_war = no
-            NOT = { has_country_flag = sh_outlook_risk }
-            OR = {
-                has_country_flag = sh_ally_seen
-                has_country_flag = sh_open_trade
-                has_country_flag = sh_orbit_proven
-                has_country_flag = sh_contact_seen
-            }
-        }
-        if = {
-            limit = {
-                has_country_flag = sh_outlook_open
-                is_difficulty > 2
-                NOT = { has_country_flag = sh_outlook_good }
-            }
-            set_timed_country_flag = { flag = sh_outlook_good days = 720 }
-        }
-        remove_country_flag = sh_outlook_bad
-        set_timed_country_flag = { flag = sh_outlook_open days = 485 }
-    }
-}
-
 sh_watch_shortfall = {
     if = {
         limit = { sh_tight_energy = yes }
@@ -292,6 +242,8 @@ sh_supplier_choice = {
                         modifier = { factor = 1.4 root = { has_country_flag = sh_helped@prev } }
                         modifier = { factor = 0.5 root = { has_country_flag = sh_two_late@prev } }
                         modifier = { factor = 1.3 root = { has_country_flag = sh_two_prompt@prev } }
+                        modifier = { factor = 1.16 root = { sh_quote_memory = { STATE = stable PEER = prev } } }
+                        modifier = { factor = 0.78 root = { sh_quote_memory = { STATE = changing PEER = prev } } }
                     }
                     root = {
                         sh_strategy_spend = yes
@@ -311,6 +263,15 @@ sh_vendor_reply = {
     from = { country_event = { id = $REPLY$ days = 12 scopes = { from = root } } }
 }
 sh_break_contact = {
+    sh_clear_quote_memory = { PEER = $PEER$ }
+    remove_country_flag = sh_first_review@$PEER$
+    if = {
+        limit = { has_country_flag = sh_source@$PEER$ has_country_flag = sh_report }
+        sh_forget = yes
+    }
+    if = { limit = { has_country_flag = sh_partner@$PEER$ } sh_close_partnership = yes }
+    remove_country_flag = sh_source@$PEER$
+    remove_country_flag = sh_partner@$PEER$
     sh_erase_armament = { PEER = $PEER$ }
     remove_country_flag = sh_late_science@$PEER$
     remove_country_flag = sh_late_commerce@$PEER$

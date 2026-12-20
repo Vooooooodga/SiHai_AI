@@ -1,0 +1,91 @@
+namespace = sihaiwater
+
+# Battle reports can include retreats. Require two spaced reports against
+# the same known belligerent. No fleet order or inference about kill counts.
+country_event = {
+    id = sihaiwater.223
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        NOR = {
+            has_country_flag = sh_cp_gap
+            has_country_flag = sh_cp_rest
+            has_country_flag = sh_cp_review
+        }
+        sh_campaign_battle = yes
+        OR = { NOT = { has_country_flag = sh_cp_first } has_country_flag = sh_cp_enemy@from }
+    }
+    immediate = {
+        set_timed_country_flag = { flag = sh_cp_gap days = 60 }
+        if = {
+            limit = { has_country_flag = sh_cp_first }
+            if = {
+                limit = {
+                    OR = {
+                        has_country_flag = sh_cp_previous_home
+                        fromfrom.solar_system = { is_within_borders_of = root }
+                    }
+                }
+                set_timed_country_flag = { flag = sh_cp_home days = 120 }
+            }
+            remove_country_flag = sh_cp_first
+            remove_country_flag = sh_cp_enemy@from
+            remove_country_flag = sh_cp_previous_home
+            set_timed_country_flag = { flag = sh_cp_pair@from days = 120 }
+            set_timed_country_flag = { flag = sh_cp_review days = 120 }
+            set_timed_country_flag = { flag = sh_cp_rest days = 450 }
+            country_event = { id = sihaiwater.224 days = 75 scopes = { from = from } }
+            log = "SIHAI CAMPAIGN two spaced losses"
+        }
+        else = {
+            set_timed_country_flag = { flag = sh_cp_first days = 420 }
+            set_timed_country_flag = { flag = sh_cp_enemy@from days = 420 }
+            if = {
+                limit = { fromfrom.solar_system = { is_within_borders_of = root } }
+                set_timed_country_flag = { flag = sh_cp_previous_home days = 420 }
+            }
+        }
+    }
+}
+
+country_event = {
+    id = sihaiwater.224
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_active = yes has_country_flag = sh_cp_review }
+    immediate = {
+        if = { limit = { sh_campaign_options = yes } sh_campaign_choose = yes }
+        else = { log = "SIHAI CAMPAIGN prerequisites changed" }
+        remove_country_flag = sh_cp_review
+        remove_country_flag = sh_cp_home
+    }
+}
+
+# Vanilla has empty policy_flags for these options. Only the policy family
+# and cooldown can be corroborated. Never log an exact adopted doctrine.
+country_event = {
+    id = sihaiwater.225
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { has_country_flag = sh_cp_request sh_campaign_country = yes last_changed_policy = war_doctrine }
+    immediate = {
+        remove_country_flag = sh_cp_request
+        set_timed_country_flag = { flag = sh_cp_follow days = 720 }
+        log = "SIHAI CAMPAIGN policy family observed"
+    }
+}
+
+country_event = {
+    id = sihaiwater.226
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_campaign_result = yes }
+    immediate = { sh_campaign_observe = { RESULT = win } }
+}
+country_event = {
+    id = sihaiwater.227
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_campaign_result = yes }
+    immediate = { sh_campaign_observe = { RESULT = loss } }
+}

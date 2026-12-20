@@ -22,6 +22,7 @@ country_event = {
                 }
                 set_timed_country_flag = { flag = sh_repeated_claim@root days = 720 }
             }
+            sh_notice_environment = { KIND = claim }
             remove_country_flag = sh_assurance@root
             remove_country_flag = sh_incoming_claim@root
             set_timed_country_flag = { flag = sh_claim_batch@root days = 90 }

@@ -28,6 +28,7 @@ country_event = {
     trigger = { sh_receive_quote_update = yes }
     immediate = {
         sh_credit = { PEER = from }
+        sh_note_quote = { NEW = stable OLD = changing }
         remove_country_flag = sh_supplier_signal
         if = {
             limit = {
@@ -49,6 +50,7 @@ country_event = {
     trigger = { sh_receive_quote_update = yes }
     immediate = {
         sh_credit = { PEER = from }
+        sh_note_quote = { NEW = changing OLD = stable }
         remove_country_flag = sh_vendor_fresh
         remove_country_flag = sh_supplier_signal
         if = {

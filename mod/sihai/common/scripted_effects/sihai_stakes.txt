@@ -1,11 +1,13 @@
 sh_register_assurance = {
     if = {
         limit = { is_difficulty > 2 }
+        sh_notice_environment = { KIND = assurance }
         remove_country_flag = sh_assurance@$PEER$
         set_timed_country_flag = { flag = sh_assurance@$PEER$ days = 1080 }
     }
 }
 sh_forget_stakes = {
+    sh_campaign_clear_peer = { PEER = $PEER$ }
     sh_forget_bulletin = { PEER = $PEER$ }
     if = {
         limit = {

@@ -5,7 +5,14 @@ country_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = { sh_machine = yes }
-    immediate = { set_country_flag = sh_start }
+    immediate = {
+        set_country_flag = sh_start
+        if = {
+            limit = { NOT = { has_global_flag = sh_boot_registered } }
+            set_timed_global_flag = { flag = sh_boot_registered days = 3 }
+            log = "SIHAI REGISTER 0.27.0 first eligible AI"
+        }
+    }
 }
 # The broken pact is a shock, not proof of malice. Do not involve human partners.
 country_event = {
@@ -78,6 +85,11 @@ country_event = {
                 if = {
                     limit = { sh_surplus = yes }
                     sh_accept = { KIND = sh_spare }
+                    # Day 30 + 62. Review locally before the day 65 follow-up.
+                    if = {
+                        limit = { from = { has_country_flag = sh_first_review@root } }
+                        country_event = { id = sihaiwater.228 days = 62 scopes = { from = from } }
+                    }
                     # A single scheduled check-in for this report.
                     country_event = { id = sihaiwater.15 days = 65 scopes = { from = from } }
                 }
@@ -155,18 +167,21 @@ country_event = {
     is_triggered_only = yes
     trigger = { has_country_flag = sh_start is_multiplayer = no }
     immediate = {
-        if = { limit = { OR = { has_country_flag = sh_home has_country_flag = sh_scout } } sh_project_window = yes }
-        if = { limit = { has_country_flag = sh_notice } sh_check_warning = yes }
-        sh_review_quote = yes
-        if = {
-            limit = { has_country_flag = sh_watch sh_deficit = yes }
-            sh_end_inquiry = yes
-        }
+        # Retire before any pending project or warning handler can run.
         if = {
             limit = { sh_machine = no }
             remove_country_flag = sh_start
             set_country_flag = sh_retired
             sh_reopen = yes
+        }
+        else = {
+            if = { limit = { OR = { has_country_flag = sh_home has_country_flag = sh_scout } } sh_project_window = yes }
+            if = { limit = { has_country_flag = sh_notice } sh_check_warning = yes }
+            sh_review_quote = yes
+            if = {
+                limit = { has_country_flag = sh_watch sh_deficit = yes }
+                sh_end_inquiry = yes
+            }
         }
         if = {
             limit = {

@@ -138,7 +138,15 @@ sh_accept = {
                 set_timed_country_flag = { flag = sh_caution days = 110 }
                 log = "SIHAI RESERVE"
             }
-            sh_consider = yes
+            # Receiving an answer never authorizes another order during cooldown.
+            if = {
+                limit = { sh_free = yes sh_first_review_allowed = yes }
+                sh_update_action = yes
+            }
+            else = {
+                set_timed_country_flag = { flag = sh_first_review@root days = 64 }
+                log = "SIHAI REPORT receipt without commitment"
+            }
         }
         set_timed_country_flag = { flag = sh_recent days = 80 }
         country_event = { id = sihaiwater.5 days = 90 scopes = { from = root } }

@@ -30,6 +30,7 @@ country_event = {
             set_timed_country_flag = { flag = sh_encounter_repeat days = 1620 }
         }
         set_timed_country_flag = { flag = sh_contact_shock_lock days = 180 }
+        sh_notice_environment = { KIND = attack }
         set_timed_country_flag = { flag = sh_encounter_attack days = 1620 }
         # Apparent association can be mistaken. Never penalise a specific peer for it.
         if = {

@@ -125,6 +125,8 @@ sh_surplus = {
 }
 # Explicit choice with the vanilla policy tradeoff and cooldown. ROOT supplier, THIS consumer.
 sh_cooperate = {
+    sh_executive_room = yes
+    sh_update_channel = yes
     sh_runway_short = no
     sh_wait_possible = yes
     has_country_flag = sh_spare

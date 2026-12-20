@@ -41,7 +41,7 @@ sh_update_action = {
         sh_consider = yes
         if = {
             limit = { has_country_flag = sh_commit }
-            set_timed_country_flag = { flag = sh_pace days = 90 }
+            sh_strategy_spend = yes
         }
     }
 }

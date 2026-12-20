@@ -1,5 +1,6 @@
 # Scoped to system owner. Both participants were observed at the site.
 sh_sol_record = {
+    sh_notice_environment = { KIND = aid }
     remove_country_flag = sh_sol_open
     if = {
         limit = { is_difficulty > 3 }
