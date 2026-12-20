@@ -35,6 +35,7 @@ sh_dispatch28_offer = {
     from = {
         has_country_flag = sh_dispatch28_slot
         has_country_flag = sh_dispatch28_ticket@root
+        NOR = { has_country_flag = sh_dispatch28_active has_country_flag = sh_dispatch28_receipt_lock }
         sh_dispatch28_ally = { HUMAN = root }
     }
 }
@@ -43,6 +44,7 @@ sh_dispatch28_envelope = {
     exists = from
     has_country_flag = sh_dispatch28_ticket@from
     has_country_flag = sh_dispatch28_slot
+    NOT = { has_country_flag = sh_dispatch28_receipt_lock }
     from = { has_country_flag = sh_dispatch28_owner has_country_flag = sh_dispatch28_send@root }
     sh_dispatch28_ally = { HUMAN = from }
 }
@@ -113,6 +115,16 @@ sh_dispatch28_can_ask = {
     sh_dispatch28_means = yes
     sh_yard_alternative = yes
 }
+# The supply of a second opinion ends if we observe that the original
+# witness is no longer an eligible ally. Never search for a replacement.
+sh_dispatch28_witness_link = {
+    any_relation = {
+        root = { has_country_flag = sh_dispatch28_asked@prev }
+        sh_028_active = yes
+        OR = { has_defensive_pact = root is_in_federation_with = root }
+        sh_warning_link = yes
+    }
+}
 # ROOT is the prospective witness, FROM the AI requester. Only here may
 # the witness consult its own history. No statement about the player.
 sh_dispatch28_may_answer = {
@@ -151,9 +163,22 @@ sh_dispatch28_accept = {
         sh_warning_link = yes
     }
 }
+# Only after observing our own production. One hull need not be enough for a
+# large navy. Current capacity and net flows decide whether to hold spending.
+sh_dispatch28_enough = {
+    has_country_flag = sh_dispatch28_arrival
+    OR = {
+        used_naval_capacity_percent >= 0.8
+        resource_income_compare = { resource = energy value <= 0 }
+        AND = { country_uses_bio_ships = no resource_income_compare = { resource = alloys value <= 0 } }
+        AND = { country_uses_bio_ships = yes resource_income_compare = { resource = food value <= 0 } }
+    }
+}
 # Re-evaluate our own finances and avoid overlapping standing readiness,
 # the postwar budget and urgent civil projects. No direct ship orders.
 sh_dispatch28_means = {
+    NOT = { has_country_flag = sh_dispatch28_covered }
+    sh_dispatch28_enough = no
     is_at_war = no
     used_naval_capacity_percent < 0.9
     sh_rationing = no

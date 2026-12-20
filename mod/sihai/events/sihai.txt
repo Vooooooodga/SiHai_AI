@@ -18,7 +18,7 @@ country_event = {
         if = {
             limit = { NOT = { has_global_flag = sh_boot_registered } }
             set_timed_global_flag = { flag = sh_boot_registered days = 3 }
-            log = "SIHAI REGISTER 0.28.25 first eligible AI"
+            log = "SIHAI REGISTER 0.28.26 first eligible AI"
         }
     }
 }
@@ -250,8 +250,23 @@ country_event = {
             if = { limit = { OR = { has_country_flag = sh_home has_country_flag = sh_scout } } sh_project_window = yes }
             if = { limit = { has_country_flag = sh_notice } sh_check_warning = yes }
             if = {
-                limit = { has_country_flag = sh_dispatch28_active sh_dispatch28_link = no }
+                limit = {
+                    OR = { has_country_flag = sh_dispatch28_active has_country_flag = sh_dispatch28_post_fire }
+                    sh_dispatch28_link = no
+                }
                 sh_dispatch28_cancel = yes
+            }
+            else_if = {
+                limit = {
+                    has_country_flag = sh_dispatch28_consult
+                    has_country_flag = sh_dispatch28_due
+                    sh_dispatch28_witness_link = no
+                }
+                # Removing the mandate makes both an in-flight and a cached
+                # reply unusable even after a quick reconciliation. The old
+                # address and receipt expire before the 360-day inquiry lock.
+                remove_country_flag = sh_dispatch28_consult
+                log = "SIHAI DISPATCH witness no longer eligible"
             }
             sh_review_quote = yes
             # A recovered topic cannot be reused for a later shortage.

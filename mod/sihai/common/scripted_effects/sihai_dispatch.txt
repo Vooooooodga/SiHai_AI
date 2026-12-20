@@ -8,6 +8,9 @@ sh_dispatch28_cancel = {
     remove_country_flag = sh_dispatch28_fund
     remove_country_flag = sh_dispatch28_reviewed
     remove_country_flag = sh_dispatch28_unseen
+    remove_country_flag = sh_dispatch28_post_fire
+    remove_country_flag = sh_dispatch28_arrival
+    remove_country_flag = sh_dispatch28_covered
 }
 sh_dispatch28_forget = {
     if = {
@@ -53,29 +56,43 @@ sh_dispatch28_decide = {
             NOT = { sh_sensitive_link = { PEER = from } }
             NOT = { sh_disputed = { PEER = from } }
         }
-        random_list = {
-            46 = {
-                modifier = { factor = 1.5 sh_dispatch28_second = yes }
-                modifier = { factor = 1.35 has_country_flag = sh_dispatch28_backed@from }
-                modifier = { factor = 1.15 is_militarist = yes }
-                modifier = { factor = 1.2 is_xenophile = yes }
-                modifier = { factor = 0.75 is_xenophobe = yes }
-                modifier = { factor = 0.65 sh_hurt28_unresolved = { PEER = from } }
-                modifier = { factor = 0.6 has_country_flag = sh_dispatch28_aged }
-                set_timed_country_flag = { flag = sh_dispatch28_fund days = $LEFT$ }
-                set_timed_country_flag = { flag = sh_pace days = 90 }
-                sh_dispatch28_ack = { TEXT = SIHAI_DISPATCH_READY }
-                log = "SIHAI DISPATCH temporary ship priority"
-            }
-            54 = {
-                sh_dispatch28_ack = { TEXT = SIHAI_DISPATCH_NOTED }
-                log = "SIHAI DISPATCH noted"
-            }
+        # Consume the result inside this same event. The numeric weights
+        # sit outside the parameterized effect, as in the prestige decision.
+        remove_country_flag = sh_dispatch28_granted
+        sh_dispatch28_weigh = yes
+        if = {
+            limit = { has_country_flag = sh_dispatch28_granted }
+            remove_country_flag = sh_dispatch28_granted
+            set_timed_country_flag = { flag = sh_dispatch28_fund days = $LEFT$ }
+            set_timed_country_flag = { flag = sh_pace days = 90 }
+            sh_dispatch28_ack = { TEXT = SIHAI_DISPATCH_READY }
+            log = "SIHAI DISPATCH temporary ship priority"
+        }
+        else = {
+            sh_dispatch28_ack = { TEXT = SIHAI_DISPATCH_NOTED }
+            log = "SIHAI DISPATCH noted"
         }
     }
     else = {
         sh_dispatch28_ack = { TEXT = SIHAI_DISPATCH_NOTED }
         log = "SIHAI DISPATCH no commitment"
+    }
+}
+
+sh_dispatch28_weigh = {
+    random_list = {
+        46 = {
+            modifier = { factor = 1.5 sh_dispatch28_second = yes }
+            modifier = { factor = 1.35 has_country_flag = sh_dispatch28_backed@from }
+            modifier = { factor = 1.15 is_militarist = yes }
+            modifier = { factor = 1.2 is_xenophile = yes }
+            modifier = { factor = 0.75 is_xenophobe = yes }
+            modifier = { factor = 0.65 sh_hurt28_unresolved = { PEER = from } }
+            modifier = { factor = 0.6 has_country_flag = sh_dispatch28_aged }
+            modifier = { factor = 0.7 has_country_flag = sh_dispatch28_arrival }
+            set_timed_country_flag = { flag = sh_dispatch28_granted days = 1 }
+        }
+        54 = { log = "SIHAI DISPATCH reserve retained" }
     }
 }
 
@@ -89,10 +106,18 @@ sh_dispatch28_local_loss = {
     }
     if = {
         limit = {
-            has_country_flag = sh_dispatch28_active
-            has_country_flag = sh_dispatch28_reviewed
-            has_country_flag = sh_dispatch28_unseen
+            # Only the named country in the voluntarily sent warning qualifies.
+            # A later strike by some other crisis is never credit for the sender.
+            has_country_flag = sh_dispatch28_match@from
             NOT = { has_country_flag = sh_hit_crisis }
+            OR = {
+                AND = {
+                    has_country_flag = sh_dispatch28_active
+                    has_country_flag = sh_dispatch28_reviewed
+                    has_country_flag = sh_dispatch28_unseen
+                }
+                has_country_flag = sh_dispatch28_post_fire
+            }
         }
         random_relation = {
             limit = {
@@ -107,6 +132,8 @@ sh_dispatch28_local_loss = {
             }
             root = {
                 remove_country_flag = sh_dispatch28_unseen
+                remove_country_flag = sh_dispatch28_post_fire
+                remove_country_flag = sh_dispatch28_match@from
                 remove_country_flag = sh_dispatch28_backed@prev
                 set_timed_country_flag = { flag = sh_dispatch28_backed@prev days = 1800 }
                 log = "SIHAI DISPATCH local military loss after review"

@@ -46,25 +46,6 @@ country_event = {
         NOT = { is_same_value = from }
     }
     immediate = {
-        # A first crisis loss below calls sh_displace, which cancels the
-        # current warning. Learn from this observation before that cleanup.
-        if = {
-            limit = {
-                is_difficulty > 3
-                sh_028_active = yes
-                has_communications = from
-                from = { is_crisis_faction = yes }
-                exists = fromfrom
-                fromfrom = {
-                    is_ship_class = shipclass_military
-                    is_owned_by = root
-                    is_controlled_by = root
-                    is_leased = no
-                    is_alliance_fleet = no
-                }
-            }
-            sh_dispatch28_local_loss = yes
-        }
         if = {
             limit = { NOT = { has_communications = from } }
             if = {
@@ -73,11 +54,51 @@ country_event = {
             }
         }
         else_if = {
-            limit = { from = { is_crisis_faction = yes } NOT = { has_country_flag = sh_hit_crisis } }
-            set_timed_country_flag = { flag = sh_hit_crisis days = 360 }
-            sh_displace = yes
-            log = "SIHAI CRISIS LOSS"
-            sh_offer_warning = yes
+            limit = { from = { is_crisis_faction = yes } }
+            # A civilian loss is evidence of danger at home. Only the loss
+            # of a national military fleet warrants an outbound fleet report.
+            # Read the destroyed fleet before cancelling outstanding requests.
+            if = {
+                limit = {
+                    exists = fromfrom
+                    fromfrom = {
+                        is_ship_class = shipclass_military
+                        is_owned_by = root
+                        is_controlled_by = root
+                        is_leased = no
+                        is_alliance_fleet = no
+                        has_ship_owner_type = country
+                    }
+                }
+                if = {
+                    limit = { sh_028_active = yes is_difficulty > 3 }
+                    sh_dispatch28_local_loss = yes
+                }
+                if = {
+                    limit = {
+                        is_difficulty > 1
+                        NOT = { has_country_flag = sh_dispatch28_alert_rest }
+                    }
+                    set_timed_country_flag = { flag = sh_dispatch28_alert_rest days = 360 }
+                    # An earlier civilian loss may have started the general
+                    # timer. Ensure a valid military record for delayed receipts.
+                    remove_country_flag = sh_dispatch28_military
+                    set_timed_country_flag = { flag = sh_dispatch28_military days = 148 }
+                    set_timed_country_flag = { flag = sh_dispatch28_outgoing days = 1 }
+                }
+            }
+            if = {
+                limit = { NOT = { has_country_flag = sh_hit_crisis } }
+                set_timed_country_flag = { flag = sh_hit_crisis days = 360 }
+                sh_displace = yes
+                log = "SIHAI CRISIS LOSS"
+            }
+            # sh_displace cancels earlier replies. Start this report afterwards.
+            if = {
+                limit = { has_country_flag = sh_dispatch28_outgoing }
+                remove_country_flag = sh_dispatch28_outgoing
+                sh_offer_warning = yes
+            }
         }
         else_if = {
             limit = {

@@ -795,7 +795,8 @@ def check_reports(base, local, events, links, ids, docs):
     expect('sh_dispatch28_decide = { LEFT = 72 }' in bodies[410]
            and 'sh_dispatch28_decide = { LEFT = 42 }' in bodies[411]
            and 'sh_dispatch28_fund days = $LEFT$' in effects['sh_dispatch28_decide']
-           and 'sh_dispatch28_aged' in effects['sh_dispatch28_decide']
+           and 'sh_dispatch28_weigh = yes' in effects['sh_dispatch28_decide']
+           and 'sh_dispatch28_aged' in effects['sh_dispatch28_weigh']
            and 'sh_dispatch28_cancel = yes' in bodies[412], 'Review report expiry')
     # .31 invokes sh_displace on a first loss. The later cleanup callback
     # cannot learn from a packet already canceled on the victim's side.
@@ -865,6 +866,75 @@ def check_reports(base, local, events, links, ids, docs):
            and 'sh_first_dispatch@fromfrom' in triggers['sh_bulletin_reply']
            and 'remove_country_flag = sh_sent@$PEER$' in effects['sh_forget_bulletin'],
            'Review direct delivery and inquiry cancellation')
+    # Require the same national loss filters for both directions. The
+    # attack callback may preserve an observation, never a spending mandate.
+    for n in (31,407):
+        pieces(bodies[n],'from = { is_crisis_faction = yes }','exists = fromfrom',
+               'fromfrom = { is_ship_class = shipclass_military is_owned_by = root '
+               'is_controlled_by = root is_leased = no is_alliance_fleet = no has_ship_owner_type = country }')
+    pieces(bodies[31],'flag = sh_dispatch28_alert_rest days = 360',
+           'flag = sh_dispatch28_military days = 148','flag = sh_dispatch28_outgoing days = 1',
+           'remove_country_flag = sh_dispatch28_outgoing sh_offer_warning = yes')
+    expect(bodies[31].index('sh_dispatch28_local_loss = yes') < bodies[31].index('sh_displace = yes')
+           < bodies[31].index('sh_offer_warning = yes'), 'Review send vs interruption order')
+    for gate in (effects['sh_offer_warning'],triggers['sh_warnable'],
+                 triggers['sh_warning28_player_link'],bodies[205]):
+        pieces(gate,'has_country_flag = sh_dispatch28_military')
+    pieces(bodies[407],'root = { set_timed_country_flag = { flag = sh_dispatch28_rest days = 720 }',
+           'flag = sh_dispatch28_case@from days = 30')
+    expect(bodies[407].index('random_relation =') < bodies[407].index('flag = sh_dispatch28_rest days'),
+           'No eligible addressee must consume no warning cooldown')
+    pieces(bodies[409],'flag = sh_dispatch28_receipt_lock days = 105',
+           'NOR = { has_country_flag = sh_hit_crisis has_country_flag = sh_fire_crisis }',
+           'random_relation = { limit = { has_communications = root root = { has_communications = prev } '
+           'is_crisis_faction = yes from = { has_country_flag = sh_dispatch28_case@prev } }',
+           'flag = sh_dispatch28_match@prev days = 95')
+    expect('from = { random_relation' not in bodies[409] and 'every_relation' not in bodies[409],
+           'Do not scan player contacts')
+    for k in ('sh_dispatch28_offer','sh_dispatch28_envelope'):
+        pieces(triggers[k],'has_country_flag = sh_dispatch28_receipt_lock')
+    pieces(bodies[32],'has_country_flag = sh_dispatch28_reviewed',
+           'has_country_flag = sh_dispatch28_match@from','sh_dispatch28_link = yes',
+           'sh_displace = yes set_timed_country_flag = { flag = sh_dispatch28_post_fire days = 30 }')
+    expect('sh_dispatch28_backed' not in bodies[32] and 'sh_dispatch28_fund' not in bodies[32],
+           'An attack alone must not grant credit or funds')
+    pieces(loss,'has_country_flag = sh_dispatch28_match@from','has_country_flag = sh_dispatch28_post_fire',
+           'remove_country_flag = sh_dispatch28_match@from','flag = sh_dispatch28_backed@prev days = 1800')
+    pieces(bodies[6],'has_country_flag = sh_dispatch28_post_fire } sh_dispatch28_link = no',
+           'has_country_flag = sh_dispatch28_consult has_country_flag = sh_dispatch28_due '
+           'sh_dispatch28_witness_link = no } remove_country_flag = sh_dispatch28_consult')
+    pieces(triggers['sh_dispatch28_witness_link'],'sh_dispatch28_asked@prev',
+           'OR = { has_defensive_pact = root is_in_federation_with = root }','sh_warning_link = yes')
+    pieces(triggers['sh_bulletin_mandate'],'sh_first@$ORIGIN$','sh_first_dispatch@prev',
+           'has_communications = $ORIGIN$','has_communications = $DEST$',
+           'is_neighbor_of = $DEST$','sh_sensitive_link = { PEER = $ORIGIN$ }',
+           'sh_sensitive_link = { PEER = $DEST$ }')
+    for site,origin,dest in ((triggers['sh_bulletin_chain'],'fromfrom','root'),
+                              (bodies[205],'root','from'),(triggers['sh_bulletin_reply'],'from','root')):
+        pieces(site,'sh_bulletin_mandate = { ORIGIN = '+origin+' DEST = '+dest+' }')
+    pieces(triggers['sh_verified_front'],'sh_notice','sh_warned@prev','sh_alarm_origin@prev')
+    roll = effects['sh_dispatch28_weigh']
+    pieces(roll,'random_list = { 46 = {','flag = sh_dispatch28_granted days = 1',
+           '54 = {','factor = 0.7 has_country_flag = sh_dispatch28_arrival')
+    expect('random_list' not in effects['sh_dispatch28_decide'] and '$' not in roll and
+           effects['sh_dispatch28_decide'].count('remove_country_flag = sh_dispatch28_granted')==2,
+           'Review numeric weights outside the parameterized effect')
+    expect(('on_ship_built','sihaiwater.438') in links and ids['sihaiwater.438']=='ship_event',
+           'Review domestic launch event')
+    pieces(bodies[438],'has_country_flag = sh_dispatch28_active','is_difficulty > 3',
+           'sh_refit28_own = { COUNTRY = root.owner }','flag = sh_dispatch28_arrival days = 95',
+           'sh_dispatch28_enough = yes','remove_country_flag = sh_dispatch28_fund')
+    expect('sh_dispatch28_backed' not in bodies[438] and 'sh_dispatch28_ack' not in bodies[438],
+           'A local ship delivery cannot verify any external claim')
+    pieces(triggers['sh_dispatch28_means'],'NOT = { has_country_flag = sh_dispatch28_covered }',
+           'sh_dispatch28_enough = no')
+    for commodity in ('energy','food','alloys'):
+        pieces(triggers['sh_dispatch28_enough'],'resource_income_compare = { resource = '+commodity+' value <= 0 }')
+    pieces(triggers['sh_dispatch28_enough'],'used_naval_capacity_percent >= 0.8')
+    for case in ('arrival','covered','post_fire'):
+        pieces(effects['sh_dispatch28_cancel'],'remove_country_flag = sh_dispatch28_'+case)
+    print('Dispatch: national fleet, named opponent, attack interruption, witness, relay and ship delivery checks passed')
+
     # A cooldown must not act as a continuing deficit. Only the buyer's
     # still-addressed report can alter either of the two spending routes.
     pieces(triggers['sh_funds28_report'],'flag = sh_report value > 90',

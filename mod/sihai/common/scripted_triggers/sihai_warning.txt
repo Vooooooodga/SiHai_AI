@@ -26,7 +26,7 @@ sh_warnable = {
     exists = from
     from = {
         sh_warning_link = yes
-        has_country_flag = sh_hit_crisis
+        has_country_flag = sh_dispatch28_military
         has_country_flag = sh_sent@root
     }
     NOR = {
@@ -96,7 +96,7 @@ sh_warning28_player_link = {
         sh_028_active = yes
         sh_speaker = yes
         is_difficulty > 1
-        has_country_flag = sh_hit_crisis
+        has_country_flag = sh_dispatch28_military
         has_communications = prev
         OR = { has_defensive_pact = prev is_in_federation_with = prev }
         NOR = { is_at_war_with = prev is_hostile = prev has_rival = prev }

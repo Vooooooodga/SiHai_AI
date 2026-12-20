@@ -2,7 +2,7 @@
 # One direct recipient or silence. The optional single relay has a separate event chain.
 sh_offer_warning = {
     if = {
-        limit = { sh_speaker = yes is_difficulty > 1 sh_free = yes has_country_flag = sh_hit_crisis }
+        limit = { sh_speaker = yes is_difficulty > 1 sh_free = yes has_country_flag = sh_dispatch28_military }
         random_relation = {
             limit = {
                 OR = {

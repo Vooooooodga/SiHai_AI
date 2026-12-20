@@ -23,7 +23,24 @@ country_event = {
             if = {
                 limit = { NOR = { has_country_flag = sh_fire_crisis has_country_flag = sh_hit_crisis } }
                 set_timed_country_flag = { flag = sh_fire_crisis days = 120 }
-                sh_displace = yes
+                # A country attack can arrive before the fleet-loss callback.
+                # Revoke the entire mandate immediately in either branch.
+                # Only a reviewed, previously unknown *matching* danger can
+                # leave a short observation. An attack alone earns no credit.
+                if = {
+                    limit = {
+                        sh_028_active = yes
+                        has_country_flag = sh_dispatch28_active
+                        has_country_flag = sh_dispatch28_reviewed
+                        has_country_flag = sh_dispatch28_unseen
+                        has_country_flag = sh_dispatch28_match@from
+                        sh_dispatch28_link = yes
+                    }
+                    sh_displace = yes
+                    set_timed_country_flag = { flag = sh_dispatch28_post_fire days = 30 }
+                    log = "SIHAI DISPATCH observation only after attack"
+                }
+                else = { sh_displace = yes }
                 log = "SIHAI DIRECT CRISIS"
                 if = {
                     limit = { sh_hazard_observer = yes }

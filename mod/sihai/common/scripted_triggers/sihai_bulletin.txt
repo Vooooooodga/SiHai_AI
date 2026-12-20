@@ -21,6 +21,37 @@ sh_bulletin_room = {
         has_country_flag = sh_bulletin_rest
     }
 }
+# THIS is relay B, even when the event ROOT is A or C. B can withdraw
+# its own report. Check its original A notice and its mandate to relay
+# to C here, never while choosing a target using another country's records.
+sh_bulletin_mandate = {
+    has_country_flag = sh_notice
+    has_country_flag = sh_first@$ORIGIN$
+    has_communications = $ORIGIN$
+    OR = { is_neighbor_of = $ORIGIN$ has_defensive_pact = $ORIGIN$ is_in_federation_with = $ORIGIN$ }
+    $ORIGIN$ = {
+        has_communications = prev
+        has_country_flag = sh_first_dispatch@prev
+    }
+    has_communications = $DEST$
+    is_neighbor_of = $DEST$
+    OR = { is_in_federation_with = $DEST$ has_defensive_pact = $DEST$ has_research_agreement = $DEST$ }
+    $DEST$ = { has_communications = prev }
+    NOR = {
+        is_same_value = $ORIGIN$
+        is_same_value = $DEST$
+        is_at_war_with = $ORIGIN$
+        is_hostile = $ORIGIN$
+        has_rival = $ORIGIN$
+        sh_sensitive_link = { PEER = $ORIGIN$ }
+        sh_disputed = { PEER = $ORIGIN$ }
+        is_at_war_with = $DEST$
+        is_hostile = $DEST$
+        has_rival = $DEST$
+        sh_sensitive_link = { PEER = $DEST$ }
+        sh_disputed = { PEER = $DEST$ }
+    }
+}
 # In both receipt and deliberation ROOT is C, FROM is B, FROMFROM is A.
 sh_bulletin_chain = {
     sh_speaker = yes
@@ -29,7 +60,10 @@ sh_bulletin_chain = {
     sh_special_danger = no
     exists = from
     exists = fromfrom
-    from = { sh_warning_link = yes NOT = { is_same_value = fromfrom } }
+    from = {
+        sh_warning_link = yes
+        sh_bulletin_mandate = { ORIGIN = fromfrom DEST = root }
+    }
     fromfrom = { sh_warning_link = yes }
     NOR = {
         has_country_flag = sh_reset
@@ -42,7 +76,7 @@ sh_bulletin_chain = {
         has_country_flag = sh_former@fromfrom
     }
 }
-# C receives A's direct reply. B is only used for matching the question.
+# C accepts the direct reply only while the original referral is valid.
 sh_bulletin_reply = {
     sh_speaker = yes
     is_at_war = no
@@ -51,12 +85,16 @@ sh_bulletin_reply = {
     exists = fromfrom
     has_country_flag = sh_confirming
     has_country_flag = sh_asked_origin@from
+    has_country_flag = sh_heard_origin@from
     has_country_flag = sh_via_bulletin@fromfrom
     from = {
         sh_warning_link = yes
         has_country_flag = sh_first_dispatch@fromfrom
     }
-    fromfrom = { sh_warning_link = yes NOT = { is_same_value = from } }
+    fromfrom = {
+        sh_warning_link = yes
+        sh_bulletin_mandate = { ORIGIN = from DEST = root }
+    }
     NOR = {
         has_country_flag = sh_reset
         has_country_flag = sh_notice
@@ -70,12 +108,12 @@ sh_verified_front = {
     has_country_flag = sh_brief_alarm
     is_at_war = no
     sh_speaker = yes
-    NOT = { has_country_flag = sh_notice }
+    NOR = { has_country_flag = sh_notice has_country_flag = sh_inbox }
     any_relation = {
         sh_warning_link = yes
         root = {
             has_country_flag = sh_alarm_origin@prev
-            NOT = { has_country_flag = sh_former@prev }
+            NOR = { has_country_flag = sh_former@prev has_country_flag = sh_warned@prev }
         }
     }
 }

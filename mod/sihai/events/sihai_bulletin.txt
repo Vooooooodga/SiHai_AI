@@ -13,7 +13,7 @@ country_event = {
         has_country_flag = sh_first@from
         has_country_flag = sh_notice
         NOT = { has_country_flag = sh_extra }
-        from = { sh_warning_link = yes }
+        from = { sh_warning_link = yes has_country_flag = sh_first_dispatch@root }
     }
     immediate = {
         remove_country_flag = sh_consider_relay
@@ -110,15 +110,19 @@ country_event = {
         exists = fromfrom
         has_country_flag = sh_may_confirm
         has_country_flag = sh_first_dispatch@fromfrom
-        has_country_flag = sh_hit_crisis
+        has_country_flag = sh_dispatch28_military
         # Validate C's outstanding question for A via B before using A's only reply.
         from = {
             sh_warning_link = yes
             has_country_flag = sh_confirming
             has_country_flag = sh_asked_origin@root
+            has_country_flag = sh_heard_origin@root
             has_country_flag = sh_via_bulletin@fromfrom
         }
-        fromfrom = { sh_warning_link = yes NOT = { is_same_value = from } }
+        fromfrom = {
+            sh_warning_link = yes
+            sh_bulletin_mandate = { ORIGIN = root DEST = from }
+        }
     }
     immediate = {
         remove_country_flag = sh_may_confirm

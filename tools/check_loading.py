@@ -1,4 +1,4 @@
-"""Check two script patterns seen at main-menu load. Does not model the engine."""
+"""Check source patterns near past menu-load errors. Does not model the engine."""
 import argparse
 import re
 from functools import lru_cache
@@ -76,6 +76,11 @@ def check(root):
     check_calls(root, {**triggers, **effects})
     risks = [name for name, (_, body) in effects.items()
              if LOG_SCOPE.search(body)]
+    # Project precaution following 0.28.0. Parameter expansion inside
+    # a numeric block coincided with an "Invalid scripted effect: 75"
+    # report. This is not a claim about which syntax vanilla permits.
+    mixed = [name for name, (code, body) in effects.items()
+             if re.search(r'\$[A-Z_0-9]+\$', body) and re.search(r'\brandom_list\s*=\s*\{', code)]
     calls = {name: sorted(set(re.findall(r'\b(\w+)\s*=\s*(?:yes\b|no\b|\{)', code))
                           & triggers.keys()) for name, (code, _) in triggers.items()}
     visiting = set()
@@ -92,11 +97,12 @@ def check(root):
     chain = max(map(longest, calls), key=len)
     print(f"{len(effects)} effects, {len(triggers)} triggers")
     print("Effects with unescaped scope text in logs:", len(risks), *risks)
+    print("Parameterized effects containing random_list (precaution):", len(mixed), *mixed)
     print("Longest local trigger chain:", len(chain), " -> ".join(chain))
     for name in ("sh_world_program", "sh_office28_market"):
         if name in calls:
             print(name, len(longest(name)))
-    return 1 if risks or len(chain) > MAX_DEPTH else 0
+    return 1 if risks or mixed or len(chain) > MAX_DEPTH else 0
 
 
 if __name__ == "__main__":

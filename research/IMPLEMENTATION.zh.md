@@ -2,6 +2,17 @@
 
 按 [需求原表](requirements.psv) 编号。[M4](LIVE-M4.zh.md)只测了修订前的 `f40001b`。0.26.0 朋友包修正一处旧情报调用，[0.27.0](INTEGRATION-027.zh.md)、[0.27.1](INTELLIGENCE-0271.zh.md) 和 [0.27.2](DEVELOPMENT-0272.zh.md) 的变化尚未进游戏。“实测片段”只代表已观察到的局部现象。参见[改动清单](../CURRENT.zh.md)和[任务书](../GOAL.zh.md)。
 
+## 0.28.26 增补　[仅静态检查]
+
+| 需求 | 实现 | 尚未核实 |
+|---|---|---|
+| 07、09、23、25、49 | [玩家通报](../mod/sihai/events/sihai_dispatch.txt)由接收者在自己的已知关系中比对交战国。[先遭袭](../mod/sihai/events/sihai_attack.txt)时只保留最多 30 天的核对机会。[本国舰队被毁](../mod/sihai/events/sihai_external.txt)才能更新历史 | 危机方是否出现在收件人的关系列表，舰队销毁时能否读取所有权与控制权 |
+| 27、28、31、47、54 | 选出盟友才开始玩家预警冷却。月度检查受询国。转述[送达和回复](../mod/sihai/events/sihai_bulletin.txt)重新检查[原始通道](../mod/sihai/common/scripted_triggers/sihai_bulletin.txt) | 两次检查间短暂断盟又恢复可能漏过。没有传送坐标、舰队编成或玩家视野 |
+| 05、11、34、36、43 | 准将起，[战舰完工](../mod/sihai/events/sihai_dispatch.txt)与舰容、净收入决定是否缩减[额外造舰偏好](../mod/sihai/common/scripted_triggers/sihai_dispatch.txt) | 无法判断订单与简报的因果关系，未测实际预算份额 |
+| 60 | 对照 29 份历史输入，新增[参数与权重混用检查](../tools/check_loading.py) | 启动、自然事件、不同地图和回退须分项实测 |
+
+[原版依据与验收步骤](INTEGRATION-02826.zh.md)
+
 ## 0.28.25 增补　[仅静态检查]
 
 | 需求 | 本次改动 | 尚未核实 |
@@ -417,7 +428,7 @@
 | `sihai_council.txt` | [O](../mod/sihai/common/on_actions/sihai_council.txt) · [F](../mod/sihai/common/scripted_effects/sihai_council.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_council.txt) · [E](../mod/sihai/events/sihai_council.txt) | 290、291、292 |
 | `sihai_defense.txt` | [B](../mod/sihai/common/ai_budget/sihai_defense.txt) | — |
 | `sihai_development.txt` | [O](../mod/sihai/common/on_actions/sihai_development.txt) · [F](../mod/sihai/common/scripted_effects/sihai_development.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_development.txt) · [E](../mod/sihai/events/sihai_development.txt) | 232、233、234 |
-| `sihai_dispatch.txt` | [B](../mod/sihai/common/ai_budget/sihai_dispatch.txt) · [M](../mod/sihai/common/message_types/sihai_dispatch.txt) · [O](../mod/sihai/common/on_actions/sihai_dispatch.txt) · [F](../mod/sihai/common/scripted_effects/sihai_dispatch.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_dispatch.txt) · [E](../mod/sihai/events/sihai_dispatch.txt) | 407、408、409、410、411、412、413、417、418 |
+| `sihai_dispatch.txt` | [B](../mod/sihai/common/ai_budget/sihai_dispatch.txt) · [M](../mod/sihai/common/message_types/sihai_dispatch.txt) · [O](../mod/sihai/common/on_actions/sihai_dispatch.txt) · [F](../mod/sihai/common/scripted_effects/sihai_dispatch.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_dispatch.txt) · [E](../mod/sihai/events/sihai_dispatch.txt) | 407、408、409、410、411、412、413、417、418、438 |
 | `sihai_difficulty.txt` | [V](../mod/sihai/common/script_values/sihai_difficulty.txt) · [D](../mod/sihai/common/static_modifiers/sihai_difficulty.txt) | — |
 | `sihai_employment.txt` | [F](../mod/sihai/common/scripted_effects/sihai_employment.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_employment.txt) | — |
 | `sihai_encounters.txt` | [O](../mod/sihai/common/on_actions/sihai_encounters.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_encounters.txt) · [F](../mod/sihai/common/scripted_effects/sihai_encounters.txt) · [E](../mod/sihai/events/sihai_encounters.txt) | 421、422、423、424 |

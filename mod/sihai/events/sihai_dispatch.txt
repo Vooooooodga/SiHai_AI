@@ -19,11 +19,11 @@ country_event = {
             is_controlled_by = root
             is_leased = no
             is_alliance_fleet = no
+            has_ship_owner_type = country
         }
     }
     immediate = {
         # One public ally. No secondary draw if the mandate expires.
-        set_timed_country_flag = { flag = sh_dispatch28_rest days = 720 }
         random_relation = {
             limit = { sh_dispatch28_ally = { HUMAN = root } }
             weights = {
@@ -34,6 +34,10 @@ country_event = {
             set_timed_country_flag = { flag = sh_dispatch28_ticket@root days = 30 }
             set_timed_country_flag = { flag = sh_dispatch28_slot days = 30 }
             root = {
+                # No offer, no two-year cooldown. The opponent remains
+                # private until the player opts to send this specific report.
+                set_timed_country_flag = { flag = sh_dispatch28_rest days = 720 }
+                set_timed_country_flag = { flag = sh_dispatch28_case@from days = 30 }
                 set_timed_country_flag = { flag = sh_dispatch28_owner days = 140 }
                 set_timed_country_flag = { flag = sh_dispatch28_out@prev days = 30 }
                 country_event = { id = sihaiwater.408 days = 2 scopes = { from = prev } }
@@ -112,12 +116,37 @@ country_event = {
         remove_country_flag = sh_dispatch28_ticket@from
         remove_country_flag = sh_dispatch28_slot
         from = { remove_country_flag = sh_dispatch28_send@root }
+        remove_country_flag = sh_dispatch28_arrival
+        remove_country_flag = sh_dispatch28_covered
         set_timed_country_flag = { flag = sh_dispatch28_peer@from days = 100 }
         set_timed_country_flag = { flag = sh_dispatch28_active days = 100 }
+        # No other packet may reuse this recipient's observations, including
+        # after a handoff. This timer survives cancellation and the day-95 call.
+        set_timed_country_flag = { flag = sh_dispatch28_receipt_lock days = 105 }
         set_timed_country_flag = { flag = sh_dispatch28_due days = 52 }
         if = {
-            limit = { is_difficulty > 3 NOT = { has_country_flag = sh_hit_crisis } }
-            set_timed_country_flag = { flag = sh_dispatch28_unseen days = 100 }
+            limit = {
+                is_difficulty > 3
+                NOR = { has_country_flag = sh_hit_crisis has_country_flag = sh_fire_crisis }
+            }
+            # The letter has been sent. Match only its named crisis opponent,
+            # already known to both parties. A missing match never creates
+            # evidence, including when an older save supplied the letter.
+            # Look only among OUR OWN contacts. The sole sender field is
+            # the opponent named on this letter, never the sender's contacts.
+            random_relation = {
+                limit = {
+                    has_communications = root
+                    root = { has_communications = prev }
+                    is_crisis_faction = yes
+                    from = { has_country_flag = sh_dispatch28_case@prev }
+                }
+                root = {
+                    set_timed_country_flag = { flag = sh_dispatch28_match@prev days = 95 }
+                    set_timed_country_flag = { flag = sh_dispatch28_unseen days = 95 }
+                    log = "SIHAI DISPATCH known counterpart recorded"
+                }
+            }
         }
         country_event = { id = sihaiwater.410 days = 18 scopes = { from = from } }
         country_event = { id = sihaiwater.412 days = 95 scopes = { from = from } }
@@ -157,7 +186,11 @@ country_event = {
     id = sihaiwater.412
     hide_window = yes
     is_triggered_only = yes
-    trigger = { has_country_flag = sh_dispatch28_active sh_028_active = yes }
+    trigger = {
+        sh_028_active = yes
+        OR = { has_country_flag = sh_dispatch28_active has_country_flag = sh_dispatch28_post_fire }
+        OR = { NOT = { exists = from } has_country_flag = sh_dispatch28_peer@from }
+    }
     immediate = { sh_dispatch28_cancel = yes }
 }
 
@@ -244,6 +277,46 @@ country_event = {
                     remove_country_flag = sh_mineral28_check@prev
                     remove_country_flag = sh_kin28_letter@prev
                 }
+            }
+        }
+    }
+}
+
+# Newly completed national military ship. This may be a pre-existing order.
+# Observe only our production, never attribute this delivery to the warning.
+ship_event = {
+    id = sihaiwater.438
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = {
+        exists = owner
+        owner = {
+            has_country_flag = sh_dispatch28_active
+            OR = { has_country_flag = sh_dispatch28_due has_country_flag = sh_dispatch28_fund }
+            is_difficulty > 3
+            is_at_war = no
+            sh_028_active = yes
+            NOT = { has_country_flag = sh_dispatch28_covered }
+        }
+        sh_refit28_own = { COUNTRY = root.owner }
+    }
+    immediate = {
+        owner = {
+            if = {
+                limit = { NOT = { has_country_flag = sh_dispatch28_arrival } }
+                set_timed_country_flag = { flag = sh_dispatch28_arrival days = 95 }
+                log = "SIHAI DISPATCH domestic hull observed [This.GetName]"
+            }
+            if = {
+                limit = { sh_dispatch28_enough = yes }
+                # Do not reopen this proposal if naval capacity grows again.
+                set_timed_country_flag = { flag = sh_dispatch28_covered days = 95 }
+                if = {
+                    limit = { has_country_flag = sh_dispatch28_fund }
+                    remove_country_flag = sh_dispatch28_fund
+                    log = "SIHAI DISPATCH ship priority ended after delivery [This.GetName]"
+                }
+                else = { log = "SIHAI DISPATCH delivery before decision [This.GetName]" }
             }
         }
     }
