@@ -246,7 +246,17 @@ sh_exhausted = {
 sh_asset_plan = {
     sh_frontier = yes
     has_country_flag = sh_scout
-    OR = { ai_colonize_plans > 0 sh_large_project = yes }
+    OR = {
+        ai_colonize_plans > 0
+        sh_large_project = yes
+        AND = {
+            has_country_flag = sh_chart28_route
+            NOT = { has_country_flag = sh_settle_consolidate }
+            is_difficulty > 2
+            country_uses_bio_ships = no
+            sh_settle_outpost_cost = yes
+        }
+    }
 }
 
 sh_large_project = {

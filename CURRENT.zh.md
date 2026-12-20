@@ -1,10 +1,19 @@
 # 四海 AI · main 单机开发包
 
-面向《群星》4.6.2。**当前源码为 0.28.3 修订候选，仅完成静态复核。** [0.28.0 的 Steam 实测](research/STEAM-028.zh.md)确认本机能从启动器进入主菜单并正常退出，但有脚本报错。请暂停旧局升级，继续使用原播放集和原存档。请勿用于联机、铁人或唯一的长期战役。
+面向《群星》4.6.2。**当前源码为 0.28.4 修订候选，仅完成静态复核。** [0.28.0 的 Steam 实测](research/STEAM-028.zh.md)确认本机能从启动器进入主菜单并正常退出，但有脚本报错。请暂停旧局升级，继续使用原播放集和原存档。请勿用于联机、铁人或唯一的长期战役。
 
-[65 项需求与 201 份 TXT 对照](https://github.com/Vooooooodga/SiHai_AI/blob/main/research/IMPLEMENTATION.zh.md) · [Windows 模组库排查](https://github.com/Vooooooodga/SiHai_AI/blob/main/playtest/WINDOWS.zh.md)
+[65 项需求与 206 份 TXT 对照](https://github.com/Vooooooodga/SiHai_AI/blob/main/research/IMPLEMENTATION.zh.md) · [Windows 模组库排查](https://github.com/Vooooooodga/SiHai_AI/blob/main/playtest/WINDOWS.zh.md)
 
 0.26.0 朋友包仍保留在 `b0fe3b6` 的 123 个游戏文件。[600 星测试](research/LIVE-M4.zh.md)使用修订前的 f40001b。0.26.0 修正过清理旧情报的调用，改后未复测。Windows 用户曾反馈 0.25.0 在模组库未显示，仍待独立复核。
+
+## 0.28.4 新增内容　[仅静态检查]
+
+[玩家说明](CHANGES_FOR_PLAYERS.md) · [原版依据、实测要求与脚本索引](research/INTEGRATION-0284.zh.md)
+
+- 出口可见且没有已知敌军时，可把一名闲置科学家派往本国缺少领袖的空闲科研船。按实际配对观察后续勘测。没有合适人选时可短期考虑把凝聚力用于领袖。
+- 已勘测矿藏会影响前哨预算。观察新前哨的殖民机会，以及同一新殖民地建成后的住房、就业和稳定度。原版仍控制航线、雇人、施工和岗位分配。
+- 个体机械与机械智能按各自岗位、预算和生效传统，考虑虚拟化、模块化和纳米科技议程。已知特殊势力的攻击会影响本国补舰意愿。
+- 增加本机规则名和事件入口核对。未验证这些动作的运行频率、对局影响、存档接续或跨平台安装。
 
 ## 0.28.3 新增内容　[仅静态检查]
 

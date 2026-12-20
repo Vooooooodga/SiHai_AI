@@ -4,8 +4,10 @@ sh_council28_room = {
     sh_028_active = yes
     is_difficulty > 2
     has_paragon_dlc = yes
-    is_regular_empire = yes
-    is_gestalt = no
+    OR = {
+        AND = { is_regular_empire = yes is_gestalt = no }
+        AND = { is_machine_empire = yes has_machine_age_dlc = yes }
+    }
     is_nomadic = no
     has_agenda_selected = no
     exists = ruler
@@ -23,8 +25,9 @@ sh_council28_room = {
     }
 }
 # 01_council_agendas_traditions.txt potential and allow, plus local
-# reasons to choose each. The common gate above excludes gestalt/nomads.
+# reasons to choose each. These four agendas exclude gestalts and nomads.
 sh_council28_training = {
+    is_gestalt = no
     has_tradition = tr_statecraft_adopt
     NOR = {
         has_country_flag = sh_council28_lock_departmental_efficiency
@@ -33,6 +36,7 @@ sh_council28_training = {
     any_owned_leader = { is_councilor = yes is_ruler = no has_base_skill < 5 }
 }
 sh_council28_peace = {
+    is_gestalt = no
     has_tradition = tr_harmony_adopt
     NOR = {
         has_country_flag = sh_council28_lock_inner_stability
@@ -44,6 +48,7 @@ sh_council28_peace = {
     }
 }
 sh_council28_refit = {
+    is_gestalt = no
     has_tradition = tr_supremacy_adopt
     NOR = {
         has_country_flag = sh_council28_lock_military_buildup
@@ -56,6 +61,7 @@ sh_council28_refit = {
     OR = { has_country_flag = sh_recent_defeat has_country_flag = sh_line_refit has_country_flag = sh_home_breached }
 }
 sh_council28_relations = {
+    is_gestalt = no
     has_tradition = tr_diplomacy_adopt
     NOR = {
         has_valid_civic = civic_inwards_perfection
@@ -65,4 +71,118 @@ sh_council28_relations = {
     }
     sh_speaker = yes
     OR = { num_research_agreements > 0 has_federation = yes }
+}
+
+# The three Machine Age agendas use the default launch cooldown. On upgrade
+# we have no history of their launches. Require a full observation interval.
+# Standard agenda options above remain restricted to non-gestalts.
+sh_council_machine_path = {
+    has_machine_age_dlc = yes
+    OR = { is_individual_machine = yes is_machine_empire = yes }
+    has_country_flag = sh_council_machine_observed
+    NOR = {
+        has_country_flag = sh_council_machine_warmup
+        has_cybernetic_ascension = yes
+    }
+}
+
+# Virtuality adoption depresses metallurgist and artisan output. Require
+# a staffed line, low stock AND thin net output of the corresponding good.
+# Extra workforce is not a substitute for missing industrial inputs.
+sh_council_network = {
+    sh_council_machine_path = yes
+    has_tradition = tr_virtuality_adopt
+    has_active_tradition = tr_virtuality_adopt
+    NOR = {
+        has_country_flag = nanotech_traditions_unlocked
+        has_country_flag = modularity_traditions_unlocked
+        has_country_flag = sh_council28_lock_virtuality_optimized_network
+        has_modifier = agenda_virtuality_optimized_network_finish
+    }
+    OR = {
+        AND = {
+            is_catalytic_empire = no
+            has_monthly_income = { resource = minerals value >= 10 }
+        }
+        AND = {
+            is_catalytic_empire = yes
+            has_monthly_income = { resource = food value >= 10 }
+        }
+    }
+    OR = {
+        AND = {
+            has_resource = { type = alloys amount < 600 }
+            has_monthly_income = { resource = alloys value < 10 }
+            OR = {
+                AND = { is_individual_machine = yes num_assigned_jobs = { job = foundry value >= 100 } }
+                AND = { is_machine_empire = yes num_assigned_jobs = { job = fabricator value >= 100 } }
+            }
+        }
+        AND = {
+            country_uses_consumer_goods = yes
+            has_resource = { type = consumer_goods amount < 450 }
+            has_monthly_income = { resource = consumer_goods value < 4 }
+            OR = {
+                AND = { is_individual_machine = yes num_assigned_jobs = { job = artisan value >= 100 } }
+                AND = { is_machine_empire = yes num_assigned_jobs = { job = artisan_drone value >= 100 } }
+            }
+        }
+    }
+}
+
+# Modularity adoption adds living metal to metallurgists. The second
+# tradition makes assemblers consume it. Boost production only if both
+# sides are staffed and the reserve is thin. Leave deficits to vanilla
+# when no jobs can benefit from the production modifier.
+sh_council_reshape = {
+    sh_council_machine_path = yes
+    has_tradition = tr_modularity_adopt
+    has_active_tradition = tr_modularity_adopt
+    NOR = {
+        has_country_flag = nanotech_traditions_unlocked
+        has_country_flag = virtuality_traditions_unlocked
+        has_country_flag = sh_council28_lock_modularity_reshape_form
+        has_modifier = agenda_modularity_reshape_form_finish
+    }
+    has_resource = { type = sr_living_metal amount < 50 }
+    has_monthly_income = { resource = sr_living_metal value < 1 }
+    OR = {
+        AND = {
+            is_individual_machine = yes
+            has_active_tradition = tr_modularity_2
+            num_assigned_jobs = { job = roboticist value >= 100 }
+            num_assigned_jobs = { job = foundry value >= 100 }
+        }
+        AND = {
+            is_machine_empire = yes
+            has_active_tradition = tr_modularity_2_gestalt
+            num_assigned_jobs = { job = replicator value >= 100 }
+            num_assigned_jobs = { job = fabricator value >= 100 }
+        }
+    }
+}
+
+# The ship is unlocked at tr_nanotech_4, not on adopting the tree.
+# 500 nanites per swarmer, 1 upkeep. Require room and a live yard.
+sh_council_swarm = {
+    sh_council_machine_path = yes
+    has_tradition = tr_nanotech_adopt
+    has_active_tradition = tr_nanotech_adopt
+    has_tradition = tr_nanotech_4
+    NOR = {
+        has_country_flag = modularity_traditions_unlocked
+        has_country_flag = virtuality_traditions_unlocked
+        has_country_flag = sh_council28_lock_nanotech_unstoppable_swarm
+        has_modifier = agenda_nanotech_unstoppable_swarm_finish
+    }
+    OR = {
+        has_country_flag = sh_recent_defeat
+        has_country_flag = sh_home_breached
+        has_country_flag = sh_line_refit
+        has_country_flag = sh_many_fronts
+    }
+    used_naval_capacity_percent < 0.85
+    has_resource = { type = nanites amount >= 1000 }
+    has_monthly_income = { resource = nanites value > 2 }
+    sh_yard_alternative = yes
 }

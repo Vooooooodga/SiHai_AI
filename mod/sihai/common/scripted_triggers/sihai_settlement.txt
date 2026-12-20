@@ -101,10 +101,54 @@ sh_settle_opening = {
         solar_system = {
             is_within_borders_of = root
             any_neighbor_system = {
+                sh_chart28_open = yes
+                is_surveyed = { who = root status = yes }
+            }
+        }
+    }
+}
+
+# Planet under any_owned_colony. Only current conditions on the original site
+# count. A pending local build makes the economic outcome inconclusive.
+sh_settle_recent_world = {
+    has_planet_flag = sh_settle_established@root
+    is_owned_by = root
+    is_controlled_by = root
+    is_colony = yes
+    is_under_colonization = no
+    is_occupied_flag = no
+    is_special_colony_type = no
+    has_orbital_bombardment = no
+    sh_open_site = yes
+}
+# Country ROOT. Recheck the same outpost's station ship before looking at
+# surveyed worlds. The AI's colonization plan can still target another world.
+sh_settle_post_world = {
+    any_owned_starbase = {
+        exists = ship
+        ship = {
+            has_ship_flag = sh_settle_post@root
+            is_owned_by = root
+            is_disabled = no
+            is_in_combat = no
+        }
+        is_controlled_by = root
+        has_starbase_size >= starbase_outpost
+        exists = fleet
+        fleet = { is_upgrading = no }
+        exists = solar_system
+        solar_system = {
+            is_in_sensor_range_of_country = root
+            is_surveyed = { who = root status = yes }
+            is_owned_by = root
+            is_within_borders_of = root
+            has_access_fleet = root
+            any_system_planet = {
                 is_in_sensor_range_of_country = root
                 is_surveyed = { who = root status = yes }
                 has_owner = no
-                has_access_fleet = root
+                is_under_colonization = no
+                can_colonize = { who = root status = yes }
             }
         }
     }

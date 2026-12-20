@@ -4,6 +4,12 @@ sh_cancel_session = {
     if = {
         limit = { sh_028_active = yes }
         sh_cap28_close = yes
+        remove_country_flag = sh_chart28_pending
+        remove_country_flag = sh_chart28_observe
+        remove_country_flag = sh_chart28_route
+        remove_country_flag = sh_chart28_staff_budget
+        remove_country_flag = sh_chart28_follow
+        remove_country_flag = sh_settle_consolidate
         remove_country_flag = sh_settle_colony
         remove_country_flag = sh_settle_outpost
         remove_country_flag = sh_settle_habitat
@@ -192,6 +198,7 @@ sh_propose = {
             modifier = { factor = 1.5 sh_early = yes }
             modifier = { factor = 1.5 sh_large_project = yes }
             modifier = { factor = 1.3 has_country_flag = sh_frontier_fit }
+            modifier = { factor = 1.35 has_country_flag = sh_chart28_route NOT = { has_country_flag = sh_settle_consolidate } sh_settle_outpost_cost = yes }
             modifier = { factor = 1.35 is_difficulty > 2 has_country_flag = sh_learned_site }
             modifier = { factor = 0.5 is_difficulty > 2 has_country_flag = sh_strain_site }
             modifier = { factor = 0.55 has_country_flag = sh_uneasy }

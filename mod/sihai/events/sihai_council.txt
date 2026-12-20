@@ -12,6 +12,22 @@ country_event = {
         sh_council28_remember = { TOPIC = inner_stability }
         sh_council28_remember = { TOPIC = military_buildup }
         sh_council28_remember = { TOPIC = build_relations }
+        if = {
+            limit = {
+                has_machine_age_dlc = yes
+                OR = { is_individual_machine = yes is_machine_empire = yes has_country_flag = sh_council_machine_observed }
+            }
+            # A pre-upgrade launch may have lost its modifier before our
+            # first callback. Observe for one full cooldown before acting.
+            if = {
+                limit = { NOT = { has_country_flag = sh_council_machine_observed } }
+                set_country_flag = sh_council_machine_observed
+                set_timed_country_flag = { flag = sh_council_machine_warmup days = 10830 }
+            }
+            sh_council28_remember = { TOPIC = virtuality_optimized_network }
+            sh_council28_remember = { TOPIC = modularity_reshape_form }
+            sh_council28_remember = { TOPIC = nanotech_unstoppable_swarm }
+        }
         # Give vanilla time to clear the launched agenda. Never replace
         # an agenda already selected by the AI in the meantime.
         country_event = { id = sihaiwater.291 days = 1 }
@@ -28,6 +44,9 @@ country_event = {
             sh_council28_relations = yes
             sh_council28_refit = yes
             sh_council28_peace = yes
+            sh_council_network = yes
+            sh_council_reshape = yes
+            sh_council_swarm = yes
         }
     }
     immediate = {
@@ -51,6 +70,18 @@ country_event = {
                 modifier = { factor = 0 sh_council28_relations = no }
                 modifier = { factor = 1.5 is_ethic_represented_on_council = ethic_xenophile }
                 sh_council28_select = { TOPIC = build_relations }
+            }
+            35 = {
+                modifier = { factor = 0 sh_council_network = no }
+                sh_council28_select = { TOPIC = virtuality_optimized_network }
+            }
+            35 = {
+                modifier = { factor = 0 sh_council_reshape = no }
+                sh_council28_select = { TOPIC = modularity_reshape_form }
+            }
+            35 = {
+                modifier = { factor = 0 sh_council_swarm = no }
+                sh_council28_select = { TOPIC = nanotech_unstoppable_swarm }
             }
             15 = { log = "SIHAI COUNCIL [Root.GetName] deferred to vanilla" }
         }

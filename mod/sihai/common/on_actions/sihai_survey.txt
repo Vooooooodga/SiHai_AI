@@ -1,0 +1,5 @@
+on_yearly_pulse_country = { events = { sihaiwater.380 } }
+on_leader_hired = { events = { sihaiwater.381 } }
+on_ship_built = { events = { sihaiwater.382 } }
+on_system_survey = { events = { sihaiwater.384 } }
+on_leader_unassigned = { events = { sihaiwater.385 } }

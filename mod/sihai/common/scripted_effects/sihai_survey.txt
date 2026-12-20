@@ -1,0 +1,125 @@
+# Country-only wakeups. Let vanilla fill the vacancy first. Coalesce
+# new-ship, hiring and annual callbacks into one opportunity.
+sh_chart28_queue = {
+    if = {
+        limit = {
+            sh_028_active = yes
+            is_difficulty > 1
+            years_passed > 0
+            is_nomadic = no
+            is_at_war = no
+            NOR = {
+                has_country_flag = sh_reset
+                has_country_flag = sh_chart28_check
+                has_country_flag = sh_chart28_rest
+                has_country_flag = sh_chart28_pending
+            }
+        }
+        set_timed_country_flag = { flag = sh_chart28_pending days = 55 }
+        set_timed_country_flag = { flag = sh_chart28_check days = 180 }
+        country_event = { id = sihaiwater.383 days = 42 }
+    }
+}
+# ROOT country. Only one selected leader, then one currently idle,
+# uncommanded vessel. The engine still chooses the orders and route.
+sh_chart28_assign = {
+    random_owned_leader = {
+        limit = { sh_chart28_staff = yes }
+        weights = {
+            base = 1
+            modifier = { factor = 2 sh_chart28_explorer = yes }
+            modifier = {
+                factor = 1.4
+                root = { is_difficulty > 2 has_tradition = tr_discovery_adopt }
+                OR = { has_trait = leader_trait_meticulous has_trait = leader_trait_meticulous_2 }
+            }
+        }
+        set_timed_leader_flag = { flag = sh_chart28_nominee@root days = 2 }
+        owner = {
+            random_owned_fleet = {
+                limit = { sh_chart28_boat = yes }
+                # ROOT -> scientist -> owner -> fleet
+                assign_leader = prevprev
+                if = {
+                    limit = {
+                        exists = leader
+                        leader = { has_leader_flag = sh_chart28_nominee@root is_owned_by = root }
+                    }
+                    set_timed_fleet_flag = { flag = sh_chart28_boat@root days = 390 }
+                    leader = { set_timed_leader_flag = { flag = sh_chart28_team@root days = 390 } }
+                    root = {
+                        set_timed_country_flag = { flag = sh_chart28_observe days = 375 }
+                        country_event = { id = sihaiwater.386 days = 360 scopes = { from = prev } }
+                        log = "SIHAI SURVEY scientist and vessel matched"
+                    }
+                }
+                else = { log = "SIHAI SURVEY assignment not confirmed" }
+                root = {
+                    sh_strategy_spend = yes
+                    set_timed_country_flag = { flag = sh_chart28_rest days = 730 }
+                }
+            }
+        }
+        remove_leader_flag = sh_chart28_nominee@root
+    }
+}
+sh_chart28_choose = {
+    if = {
+        limit = { any_owned_leader = { sh_chart28_staff = yes } }
+        random_list = {
+            58 = {
+                modifier = { factor = 1.5 sh_early = yes }
+                modifier = { factor = 1.4 is_materialist = yes }
+                modifier = { factor = 1.2 is_xenophile = yes }
+                modifier = { factor = 1.4 has_country_flag = sh_scout }
+                modifier = { factor = 1.3 has_tradition = tr_discovery_adopt }
+                modifier = { factor = 1.45 is_difficulty > 2 has_country_flag = sh_chart28_completed }
+                modifier = { factor = 0.45 is_difficulty > 3 has_country_flag = sh_chart28_idle }
+                modifier = { factor = 0.5 has_country_flag = sh_encounter_attack }
+                modifier = { factor = 0.6 sh_late = yes }
+                sh_chart28_assign = yes
+            }
+            32 = {
+                modifier = { factor = 1.45 has_country_flag = sh_outlook_risk }
+                modifier = { factor = 1.25 has_country_flag = sh_home }
+                log = "SIHAI SURVEY hold scientist in reserve"
+            }
+        }
+    }
+    else_if = {
+        limit = {
+            sh_chart28_can_fund = yes
+            NOT = { has_country_flag = sh_plan_live }
+            any_pool_leader = { leader_class = scientist is_leader_tier = leader_tier_default }
+        }
+        random_list = {
+            30 = {
+                modifier = { factor = 1.5 sh_early = yes }
+                modifier = { factor = 1.5 has_country_flag = sh_scout }
+                modifier = { factor = 1.3 has_tradition = tr_discovery_adopt }
+                modifier = { factor = 0.4 is_difficulty > 3 has_country_flag = sh_chart28_idle }
+                sh_strategy_spend = yes
+                set_timed_country_flag = { flag = sh_chart28_staff_budget days = 120 }
+                set_timed_country_flag = { flag = sh_chart28_rest days = 330 }
+                log = "SIHAI SURVEY consider leader spending"
+            }
+            40 = { log = "SIHAI SURVEY keep unity available" }
+        }
+    }
+}
+# On the annual review retain a short, provisional planning window.
+# A selected outpost will be checked again before a spending preference.
+sh_chart28_reconsider = {
+    remove_country_flag = sh_chart28_route
+    if = {
+        limit = {
+            has_country_flag = sh_chart28_lead
+            timed_flag_days_left = { flag = sh_chart28_lead value > 140 }
+            sh_028_active = yes
+            is_difficulty > 2
+            sh_project_safe = yes
+            sh_chart28_witness = yes
+        }
+        set_timed_country_flag = { flag = sh_chart28_route days = 200 }
+    }
+}

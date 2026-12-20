@@ -25,6 +25,19 @@ country_event = {
                 set_timed_country_flag = { flag = sh_fire_crisis days = 120 }
                 sh_displace = yes
                 log = "SIHAI DIRECT CRISIS"
+                if = {
+                    limit = { sh_hazard_observer = yes }
+                    if = {
+                        limit = { from = { is_country_type = gray_goo } sh_hazard_gate = yes }
+                        set_timed_country_flag = { flag = sh_tempest_gate days = 90 }
+                        log = "SIHAI DIRECT tempest with local gate"
+                    }
+                    else_if = {
+                        limit = { from = { is_country_type = awakened_marauders } sh_hazard_inside = yes }
+                        set_timed_country_flag = { flag = sh_horde_inside days = 75 }
+                        log = "SIHAI DIRECT horde inside"
+                    }
+                }
             }
         }
         else_if = {
@@ -34,12 +47,41 @@ country_event = {
                 set_timed_country_flag = { flag = sh_fire_raid days = 60 }
                 sh_displace = yes
                 log = "SIHAI DIRECT INCURSION"
+                if = {
+                    limit = { sh_hazard_observer = yes }
+                    if = {
+                        limit = { from = { is_country_type = awakened_fallen_empire } is_at_war_with = from }
+                        set_timed_country_flag = { flag = sh_awakened_war days = 60 }
+                        set_timed_country_flag = { flag = sh_hazard_belligerent@from days = 60 }
+                        log = "SIHAI DIRECT awakened belligerent"
+                    }
+                    else_if = {
+                        limit = { from = { is_country_type = fallen_empire } is_at_war_with = from }
+                        set_timed_country_flag = { flag = sh_fallen_war days = 45 }
+                        set_timed_country_flag = { flag = sh_hazard_belligerent@from days = 45 }
+                        log = "SIHAI DIRECT fallen belligerent"
+                    }
+                    else_if = {
+                        limit = { from = { sh_line_enemy = yes } sh_hazard_inside = yes }
+                        set_timed_country_flag = { flag = sh_raiders_inside days = 35 }
+                        log = "SIHAI DIRECT raiders inside"
+                    }
+                }
             }
         }
         else_if = {
             limit = { from = { sh_wild = yes } NOT = { has_country_flag = sh_hazard_contact } }
             set_timed_country_flag = { flag = sh_hazard_contact days = 60 }
             log = "SIHAI DIRECT HAZARD"
+            if = {
+                limit = {
+                    sh_hazard_observer = yes
+                    from = { is_guardian_country = yes }
+                    sh_hazard_inside = yes
+                }
+                set_timed_country_flag = { flag = sh_guardian_inside days = 35 }
+                log = "SIHAI DIRECT guardian inside"
+            }
         }
     }
 }

@@ -1,0 +1,54 @@
+# .32 records only the first known attack in an existing window. Recheck
+# victim eligibility when spending. No retrospective loss attribution.
+sh_hazard_observer = {
+    sh_028_active = yes
+    is_difficulty > 1
+    NOR = { has_country_flag = sh_reset has_country_flag = sh_joint_reserve }
+}
+sh_hazard_inside = {
+    from = {
+        is_hostile = root
+        any_controlled_fleet = { sh_inside = yes is_owned_by = prev }
+    }
+}
+# Own gate only. Neither a global opening flag nor an inferred route.
+sh_hazard_gate = {
+    any_owned_megastructure = {
+        is_megastructure_type = lgate_base
+        exists = solar_system
+        solar_system = {
+            is_in_sensor_range_of_country = root
+            is_within_borders_of = root
+        }
+    }
+}
+
+# At most one profile per old attack window. Crisis takes precedence over
+# raids, which in turn take precedence over an isolated guardian encounter.
+sh_hazard_crisis = {
+    has_country_flag = sh_fire_crisis
+    OR = { has_country_flag = sh_tempest_gate has_country_flag = sh_horde_inside }
+    sh_hazard_observer = yes
+}
+sh_hazard_incursion = {
+    has_country_flag = sh_fire_raid
+    sh_crisis_severe = no
+    sh_hazard_observer = yes
+}
+sh_hazard_guardian = {
+    has_country_flag = sh_guardian_inside
+    has_country_flag = sh_hazard_contact
+    sh_hazard_observer = yes
+}
+
+# A different simultaneous war is not a continuation of this threat.
+sh_hazard_belligerent = {
+    is_at_war = yes
+    sh_hazard_incursion = yes
+    any_relation = {
+        is_country_type = $TYPE$
+        has_communications = root
+        is_at_war_with = root
+        root = { has_country_flag = sh_hazard_belligerent@prev has_communications = prev }
+    }
+}

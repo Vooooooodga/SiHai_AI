@@ -15,6 +15,7 @@ country_event = {
                     sh_settle_room = no
                     AND = { has_country_flag = sh_settle_habitat ai_should_build_habitats = no }
                     AND = { has_country_flag = sh_settle_outpost sh_settle_opening = no }
+                    AND = { has_country_flag = sh_settle_outpost has_country_flag = sh_chart28_follow sh_chart28_witness = no }
                 }
             }
             remove_country_flag = sh_settle_funding
@@ -52,7 +53,117 @@ ship_event = {
     is_triggered_only = yes
     trigger = {
         exists = owner
-        owner = { has_country_flag = sh_settle_outpost sh_028_active = yes }
+        owner = {
+            sh_028_active = yes
+            OR = {
+                has_country_flag = sh_settle_outpost
+                AND = { is_nomadic = no is_difficulty > 1 }
+            }
+        }
     }
-    immediate = { owner = { sh_settle_seen = { ROUTE = outpost } } }
+    immediate = {
+        if = {
+            limit = {
+                exists = solar_system
+                solar_system = { has_star_flag = sh_chart28_mine@root.owner }
+                owner = { has_country_flag = sh_chart28_lead }
+            }
+            solar_system = { remove_star_flag = sh_chart28_mine@root.owner }
+            owner = {
+                remove_country_flag = sh_chart28_lead
+                remove_country_flag = sh_chart28_route
+                log = "SIHAI SURVEY outpost observed in recorded system"
+            }
+        }
+        # Track the actual ship. A construction snapshot can already have closed .240.
+        set_timed_ship_flag = { flag = sh_settle_post@owner days = 1080 }
+        owner = {
+            set_timed_country_flag = { flag = sh_settle_check_posts days = 1080 }
+            if = {
+                limit = { has_country_flag = sh_settle_outpost }
+                sh_settle_seen = { ROUTE = outpost }
+            }
+        }
+    }
+}
+
+# Landings are independent of .242. No assumption that our share bought the ship.
+planet_event = {
+    id = sihaiwater.350
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        exists = owner
+        owner = { sh_028_active = yes is_nomadic = no is_difficulty > 1 }
+        is_under_colonization = yes
+    }
+    immediate = {
+        remove_planet_flag = sh_settle_established@owner
+        set_timed_planet_flag = { flag = sh_settle_landing@owner days = 1800 }
+        owner = {
+            if = {
+                limit = { has_country_flag = sh_settle_colony }
+                sh_settle_seen = { ROUTE = colony }
+            }
+        }
+    }
+}
+
+carrier_event = {
+    id = sihaiwater.351
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        exists = owner
+        has_planet_flag = sh_settle_landing@owner
+        owner = { sh_028_active = yes is_nomadic = no is_difficulty > 1 }
+    }
+    immediate = {
+        remove_planet_flag = sh_settle_landing@owner
+        set_timed_planet_flag = { flag = sh_settle_established@owner days = 1080 }
+        owner = { set_timed_country_flag = { flag = sh_settle_check_colonies days = 1080 } }
+    }
+}
+
+# Clear object evidence even when the previous owner is no longer AI-controlled.
+carrier_event = {
+    id = sihaiwater.352
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        exists = fromfrom
+        OR = {
+            has_planet_flag = sh_settle_landing@fromfrom
+            has_planet_flag = sh_settle_established@fromfrom
+        }
+    }
+    immediate = {
+        remove_planet_flag = sh_settle_landing@fromfrom
+        remove_planet_flag = sh_settle_established@fromfrom
+        fromfrom = { remove_country_flag = sh_settle_consolidate }
+    }
+}
+carrier_event = {
+    id = sihaiwater.353
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        exists = owner
+        OR = {
+            has_planet_flag = sh_settle_landing@owner
+            has_planet_flag = sh_settle_established@owner
+        }
+    }
+    immediate = {
+        remove_planet_flag = sh_settle_landing@owner
+        remove_planet_flag = sh_settle_established@owner
+        owner = { remove_country_flag = sh_settle_consolidate }
+    }
+}
+ship_event = {
+    id = sihaiwater.354
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { exists = from has_ship_flag = sh_settle_post@from }
+    immediate = { remove_ship_flag = sh_settle_post@from }
 }

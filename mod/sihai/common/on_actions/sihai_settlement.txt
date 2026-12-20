@@ -1,2 +1,8 @@
 on_ship_built = { events = { sihaiwater.242 } }
 on_building_starbase_outpost = { events = { sihaiwater.243 } }
+on_colonization_started = { events = { sihaiwater.350 } }
+on_colonized = { events = { sihaiwater.351 } }
+on_colony_transfer = { events = { sihaiwater.352 } }
+on_colony_ownerless = { events = { sihaiwater.352 } }
+on_colony_destroyed = { events = { sihaiwater.353 } }
+on_starbase_transfer = { events = { sihaiwater.354 } }

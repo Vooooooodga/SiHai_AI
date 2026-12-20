@@ -8,8 +8,10 @@ sh_settle_consider = {
             sh_follow_plan = yes
             sh_settle_room = yes
         }
+        sh_settle_review_worlds = yes
         if = {
             limit = {
+                NOT = { has_country_flag = sh_settle_consolidate }
                 sh_settle_colony_cost = yes
                 NOT = { any_owned_fleet = { is_ship_class = shipclass_colonizer } }
                 any_owned_starbase = {
@@ -20,18 +22,50 @@ sh_settle_consider = {
                 }
             }
             set_timed_country_flag = { flag = sh_settle_can_colony days = 1 }
+            if = {
+                limit = {
+                    has_country_flag = sh_settle_check_posts
+                    sh_settle_post_world = yes
+                }
+                set_timed_country_flag = { flag = sh_settle_use_post days = 1 }
+                log = "SIHAI SETTLE new outpost has surveyed colony option"
+            }
         }
         if = {
             limit = {
+                NOT = { has_country_flag = sh_settle_consolidate }
                 sh_settle_outpost_cost = yes
                 sh_settle_builder = yes
                 NOT = { any_owned_fleet = { is_constructing = starbase } }
                 sh_settle_opening = yes
             }
-            set_timed_country_flag = { flag = sh_settle_can_outpost days = 1 }
+            if = {
+                limit = {
+                    has_country_flag = sh_chart28_route
+                    has_country_flag = sh_chart28_lead
+                    timed_flag_days_left = { flag = sh_chart28_lead value > 110 }
+                    sh_chart28_witness = yes
+                }
+                set_timed_country_flag = { flag = sh_chart28_valid days = 1 }
+            }
+            # If the mineral report was the only reason for this site
+            # proposal, its disappearance cannot authorize another outpost.
+            if = {
+                limit = {
+                    OR = {
+                        NOT = { has_country_flag = sh_chart28_route }
+                        has_country_flag = sh_bill_lab
+                        has_country_flag = sh_chart28_valid
+                        ai_colonize_plans > 0
+                        sh_large_project = yes
+                    }
+                }
+                set_timed_country_flag = { flag = sh_settle_can_outpost days = 1 }
+            }
         }
         if = {
             limit = {
+                NOT = { has_country_flag = sh_settle_consolidate }
                 sh_settle_habitat_cost = yes
                 sh_settle_builder = yes
                 NOT = { any_owned_fleet = { is_constructing = habitat_central_complex } }
@@ -63,6 +97,8 @@ sh_settle_consider = {
                 45 = {
                     modifier = { factor = 0 NOT = { has_country_flag = sh_settle_can_colony } }
                     modifier = { factor = 1.6 num_owned_colonies < 4 }
+                    modifier = { factor = 1.55 has_country_flag = sh_settle_use_post }
+                    modifier = { factor = 1.2 has_country_flag = sh_settle_thriving }
                     modifier = { factor = 1.3 ai_colonize_plans > 1 }
                     modifier = { factor = 0.5 has_country_flag = sh_settle_unclear_colony }
                     sh_settle_back = { ROUTE = colony }
@@ -71,7 +107,15 @@ sh_settle_consider = {
                     modifier = { factor = 0 NOT = { has_country_flag = sh_settle_can_outpost } }
                     modifier = { factor = 1.5 sh_early = yes has_country_flag = sh_bill_site }
                     modifier = { factor = 0.6 sh_late = yes }
+                    modifier = { factor = 0.6 has_country_flag = sh_settle_use_post }
+                    modifier = { factor = 1.25 has_country_flag = sh_settle_thriving ai_colonize_plans <= 0 }
                     modifier = { factor = 0.5 has_country_flag = sh_settle_unclear_outpost }
+                    modifier = { factor = 1.55 has_country_flag = sh_chart28_valid }
+                    if = {
+                        limit = { has_country_flag = sh_chart28_valid }
+                        set_timed_country_flag = { flag = sh_chart28_follow days = 115 }
+                        log = "SIHAI SURVEY confirmed opening before outpost budget"
+                    }
                     sh_settle_back = { ROUTE = outpost }
                 }
                 34 = {
@@ -91,8 +135,10 @@ sh_settle_consider = {
                 55 = { log = "SIHAI SETTLE defer to frontier" }
             }
         }
+        remove_country_flag = sh_settle_use_post
         remove_country_flag = sh_settle_can_colony
         remove_country_flag = sh_settle_can_outpost
+        remove_country_flag = sh_chart28_valid
         remove_country_flag = sh_settle_can_habitat
         remove_country_flag = sh_settle_can_nexus
     }
@@ -143,5 +189,54 @@ sh_settle_readback = {
             any_owned_megastructure = { sh_settle_nexus = yes is_upgrading = yes }
         }
         sh_settle_seen = { ROUTE = nexus }
+    }
+}
+
+
+# Check conditions before planning and again at the actual choice. Suppress
+# the ordinary discretionary colony share as well, so it cannot immediately
+# undo the pause. Never cancel a project or take over colony management.
+sh_settle_review_worlds = {
+    remove_country_flag = sh_settle_consolidate
+    remove_country_flag = sh_settle_thriving
+    if = {
+        limit = { sh_028_active = yes is_difficulty > 1 is_nomadic = no is_at_war = no }
+        if = {
+            limit = {
+                has_country_flag = sh_settle_check_colonies
+                any_owned_colony = {
+                    exists = planet
+                    planet = {
+                        sh_settle_recent_world = yes
+                        OR = {
+                            free_housing < 0
+                            planet_stability < 40
+                            AND = { num_unemployed >= 50 free_jobs < 1 }
+                        }
+                    }
+                }
+            }
+            # No new settlement or territorial commitment this review.
+            # The existing nexus and the ordinary frontier choices stay open.
+            set_timed_country_flag = { flag = sh_settle_consolidate days = 180 }
+            log = "SIHAI SETTLE recent colony under strain, consolidate"
+        }
+        else_if = {
+            limit = {
+                has_country_flag = sh_settle_check_colonies
+                any_owned_colony = {
+                    exists = planet
+                    planet = {
+                        sh_settle_recent_world = yes
+                        planet_stability >= 55
+                        free_housing > 0
+                        num_unemployed < 1
+                        free_jobs > 0
+                    }
+                }
+            }
+            set_timed_country_flag = { flag = sh_settle_thriving days = 1 }
+            log = "SIHAI SETTLE recent colony stable with vacancies"
+        }
     }
 }

@@ -10,7 +10,7 @@ sihai_plan_sponsor = {
     resource = trade
     type = expenditure
     category = colonies
-    potential = { sh_active = yes is_nomadic = no has_country_flag = sh_plan_live has_country_flag = sh_bill_firm sh_bill_safe = yes has_valid_civic = civic_private_prospectors ai_colonize_plans > 0 is_guided_sapience_empire = no has_resource = { type = trade amount > 500 } sh_office28_invest = no }
+    potential = { NOT = { has_country_flag = sh_settle_consolidate } sh_active = yes is_nomadic = no has_country_flag = sh_plan_live has_country_flag = sh_bill_firm sh_bill_safe = yes has_valid_civic = civic_private_prospectors ai_colonize_plans > 0 is_guided_sapience_empire = no has_resource = { type = trade amount > 500 } sh_office28_invest = no }
     weight = { weight = 0.12 }
 }
 sihai_plan_council = {
@@ -49,7 +49,18 @@ sihai_plan_staff = {
     resource = unity
     type = expenditure
     category = leaders
-    potential = { sh_active = yes is_nomadic = no has_country_flag = sh_plan_live has_country_flag = sh_bill_civic sh_bill_safe = yes has_agenda_selected = no has_resource = { type = unity amount > 500 } }
+    potential = {
+        OR = {
+            AND = { sh_active = yes is_nomadic = no has_country_flag = sh_plan_live has_country_flag = sh_bill_civic sh_bill_safe = yes has_agenda_selected = no has_resource = { type = unity amount > 500 } }
+            AND = {
+                has_country_flag = sh_chart28_staff_budget
+                sh_chart28_can_fund = yes
+                NOT = { any_owned_leader = { sh_chart28_staff = yes } }
+                any_owned_fleet = { sh_chart28_boat = yes }
+                any_pool_leader = { leader_class = scientist is_leader_tier = leader_tier_default }
+            }
+        }
+    }
     weight = { weight = 0.07 }
 }
 sihai_plan_mega = {
@@ -63,7 +74,7 @@ sihai_plan_settle = {
     resource = alloys
     type = expenditure
     category = colonies
-    potential = { sh_active = yes is_nomadic = no has_country_flag = sh_plan_live has_country_flag = sh_bill_site sh_bill_safe = yes NOT = { has_country_flag = sh_settle_funding } ai_colonize_plans > 0 country_uses_bio_ships = no is_lithoid_empire = no is_infernal_empire = no has_resource = { type = food amount > 400 } has_monthly_income = { resource = food value > 0 } has_resource = { type = alloys amount > 500 } }
+    potential = { NOT = { has_country_flag = sh_settle_consolidate } sh_active = yes is_nomadic = no has_country_flag = sh_plan_live has_country_flag = sh_bill_site sh_bill_safe = yes NOT = { has_country_flag = sh_settle_funding } ai_colonize_plans > 0 country_uses_bio_ships = no is_lithoid_empire = no is_infernal_empire = no has_resource = { type = food amount > 400 } has_monthly_income = { resource = food value > 0 } has_resource = { type = alloys amount > 500 } }
     weight = { weight = 0.05 }
 }
 sihai_plan_restore = {

@@ -1,0 +1,149 @@
+# A possible destination, not a path or an order. Never check the contents
+# of an unsurveyed system. The power query is the observer's estimate.
+sh_chart28_open = {
+    is_in_sensor_range_of_country = root
+    has_access_fleet = root
+    has_owner = no
+    NOT = { hostile_military_power = { who = root safety_buffer = yes value > 0 } }
+}
+# ROOT country, THIS fleet. Ignore special vessels, borrowed or moving ships,
+# and explorers already under orders. Only consider an idle home ship.
+sh_chart28_boat = {
+    is_ship_class = shipclass_science_ship
+    OR = { is_ship_size = science is_ship_size = explorer_vessel }
+    num_ships = 1
+    is_owned_by = root
+    is_controlled_by = root
+    is_leased = no
+    is_alliance_fleet = no
+    is_in_combat = no
+    is_disabled = no
+    is_cloaked = no
+    is_fleet_idle = yes
+    is_upgrading = no
+    NOR = {
+        exists = leader
+        has_fleet_order = auto_explore_order
+        has_fleet_order = survey_planet_order
+        has_fleet_order = research_anomaly_order
+        has_fleet_order = excavate_archaeological_site_fleet_order
+        has_fleet_order = repair_fleet_order
+        has_fleet_order = return_fleet_order
+    }
+    exists = solar_system
+    solar_system = {
+        is_owned_by = root
+        is_in_sensor_range_of_country = root
+        NOT = { hostile_military_power = { who = root safety_buffer = yes value > 0 } }
+        any_neighbor_system = {
+            sh_chart28_open = yes
+            is_surveyed = { who = root status = no }
+        }
+    }
+}
+# An already employed, unposted scientist. Never take someone off a council,
+# an excavation or a command. The candidate pool is used only for the budget.
+sh_chart28_staff = {
+    leader_class = scientist
+    is_leader_tier = leader_tier_default
+    is_owned_by = root
+    is_idle = yes
+    is_ruler = no
+    is_councilor = no
+    is_event_leader = no
+    is_gestalt_node = no
+    NOT = { exists = fleet }
+}
+sh_chart28_explorer = {
+    OR = {
+        has_trait = leader_trait_roamer
+        has_trait = leader_trait_roamer_2
+        has_trait = subclass_scientist_explorer
+    }
+}
+sh_chart28_window = {
+    sh_028_active = yes
+    is_difficulty > 1
+    is_nomadic = no
+    is_at_war = no
+    sh_policy_room = yes
+    sh_urgent_front = no
+    sh_rationing = no
+    has_monthly_income = { resource = energy value > 0 }
+    has_resource = { type = energy amount > 300 }
+    NOR = {
+        has_country_flag = sh_chart28_rest
+        has_country_flag = sh_settle_funding
+        has_country_flag = sh_military_call
+        has_country_flag = sh_edge_gap
+        has_country_flag = sh_hazard
+        has_country_flag = sh_border_risk
+        has_country_flag = sh_alert_unknown
+        has_country_flag = sh_after_war
+        has_country_flag = sh_invested
+        has_country_flag = sh_orbit_funding
+        has_country_flag = sh_retry_local
+        any_active_first_contact = { always = yes }
+    }
+}
+sh_chart28_can_fund = {
+    sh_028_active = yes
+    is_difficulty > 2
+    is_nomadic = no
+    is_at_war = no
+    sh_urgent_front = no
+    sh_rationing = no
+    has_resource = { type = unity amount > 600 }
+    has_monthly_income = { resource = unity value > 8 }
+    has_resource = { type = energy amount > 300 }
+    has_monthly_income = { resource = energy value > 0 }
+    NOR = {
+        has_country_flag = sh_reset
+        has_country_flag = sh_hazard
+        has_country_flag = sh_edge_gap
+        has_country_flag = sh_after_war
+        has_country_flag = sh_military_call
+        has_country_flag = sh_border_risk
+    }
+}
+# Matching leader and fleet must still be together and under the same owner.
+sh_chart28_pair = {
+    has_fleet_flag = sh_chart28_boat@root
+    is_ship_class = shipclass_science_ship
+    is_owned_by = root
+    is_controlled_by = root
+    is_leased = no
+    exists = leader
+    leader = {
+        has_leader_flag = sh_chart28_team@root
+        is_owned_by = root
+        leader_class = scientist
+    }
+}
+# Only a fully surveyed, currently observable opening with an actual
+# mining opportunity can affect expansion. Never sum all galaxy deposits.
+sh_chart28_mine = {
+    sh_chart28_open = yes
+    is_surveyed = { who = root status = yes }
+    any_system_planet = {
+        is_in_sensor_range_of_country = root
+        is_surveyed = { who = root status = yes }
+        has_orbital_station = no
+        has_deposit_for = shipclass_mining_station
+        num_minerals > 0
+    }
+}
+sh_chart28_witness = {
+    has_country_flag = sh_chart28_lead
+    any_owned_starbase = {
+        is_controlled_by = root
+        exists = solar_system
+        solar_system = {
+            is_owned_by = root
+            any_neighbor_system = {
+                has_star_flag = sh_chart28_mine@root
+                sh_chart28_mine = yes
+            }
+        }
+    }
+}

@@ -2,6 +2,17 @@
 
 按 [需求原表](requirements.psv) 编号。[M4](LIVE-M4.zh.md)只测了修订前的 `f40001b`。0.26.0 朋友包修正一处旧情报调用，[0.27.0](INTEGRATION-027.zh.md)、[0.27.1](INTELLIGENCE-0271.zh.md) 和 [0.27.2](DEVELOPMENT-0272.zh.md) 的变化尚未进游戏。“实测片段”只代表已观察到的局部现象。参见[改动清单](../CURRENT.zh.md)和[任务书](../GOAL.zh.md)。
 
+## 0.28.4 增补　[仅静态检查]
+
+| 对应需求 | 进入游戏脚本的改动 | 仍待验证 |
+|---|---|---|
+| 07、21、38、39、49 | 380–386 派任已有闲置科学家，按同一舰队和科学家复核，已勘测矿藏影响扩张。290–292 增加三项机械飞升议程 | 实际空缺、回调、换人、预算、冷却与议程进度 |
+| 22、38、40 | 243、350–354 核对原前哨与原殖民地，用当前民生状态决定是否追加投入 | 建成时机、所有权变化和实际施工 |
+| 23、42、43 | 32 区分已知受袭来源，按本土可见性、星门或交战资格决定舰船预算 | 通信可达性、多线战争及补舰结果 |
+| 54、55、58、60 | 增加原版接口名称检查，核对 0.28.3 事件与延迟入口 | 游戏加载、实际开销、跨版本读档和回退 |
+
+[本次依据与验收步骤](INTEGRATION-0284.zh.md)
+
 ## 0.28.3 增补　[仅静态检查]
 
 | 对应需求 | 进入游戏脚本的改动 | 仍待验证 |
@@ -94,7 +105,7 @@
 |20 物种特质、多物种与岗位适配|部分|[T.plan](../mod/sihai/common/scripted_triggers/sihai_plan.txt) [T.workforce](../mod/sihai/common/scripted_triggers/sihai_workforce.txt) [F.workforce](../mod/sihai/common/scripted_effects/sihai_workforce.txt) [F.collective](../mod/sihai/common/scripted_effects/sihai_collective.txt)|`sh_fit_minerals`、`sh_fitted_group` 按本地人口、岗位和宜居性筛选，`sh_sector_choice` 选择产业方向。区分三种子个体岗位与六项机械或有机特质，人口保护门槛独立于选址权重。|未调动工人，待比较迁移成本和实际就业|
 |21 飞升转型和长期路线|部分|[T.plan](../mod/sihai/common/scripted_triggers/sihai_plan.txt) [T.context](../mod/sihai/common/scripted_triggers/sihai_context.txt) [F.strategy](../mod/sihai/common/scripted_effects/sihai_strategy.txt)|`sh_transition_engineering` 和 `sh_transition_society` 检查 12 组进行中的转型，`sh_research_choice` 可调科研方向|未选天赋或科技卡，补 DLC 和替换传统验证|
 |22 前中后期、地图、邻居和资源环境|部分|[T.context](../mod/sihai/common/scripted_triggers/sihai_context.txt) [T.landscape](../mod/sihai/common/scripted_triggers/sihai_landscape.txt) [B.strategy](../mod/sihai/common/ai_budget/sihai_strategy.txt)|`sh_early`、`sh_middle`、`sh_late` 区分阶段，结合可见矿点与出口，中后期可提高 `sihai_relay_reserve`|补五种尺寸与六档资源组合、中后期订单和吞吐|
-|23 特殊势力和事件威胁|部分|[T.external](../mod/sihai/common/scripted_triggers/sihai_external.txt) [E.external](../mod/sihai/events/sihai_external.txt) [E.attack](../mod/sihai/events/sihai_attack.txt) [F.incident](../mod/sihai/common/scripted_effects/sihai_incident.txt)|30–32 区分大汗、掠夺者与危机等，`sh_record_raids` 记重复袭扰|合并记录难辨具体势力，补觉醒帝国、守护者和 L 星团|
+|23 特殊势力和事件威胁|部分|[T.external](../mod/sihai/common/scripted_triggers/sihai_external.txt) [E.external](../mod/sihai/events/sihai_external.txt) [E.attack](../mod/sihai/events/sihai_attack.txt) [F.incident](../mod/sihai/common/scripted_effects/sihai_incident.txt)|30–32 区分大汗、掠夺者与危机等，`sh_record_raids` 记重复袭扰|历史合并记录难辨具体势力。新增觉醒帝国、守护者和灰蛊等已知袭击分支待实测|
 
 ## 信息与外交
 
@@ -120,7 +131,7 @@
 |36 民需、贸易、军工和战后恢复|实测片段|[F.industry](../mod/sihai/common/scripted_effects/sihai_industry.txt) [E.choice](../mod/sihai/events/sihai_choice.txt) [F.plan](../mod/sihai/common/scripted_effects/sihai_plan.txt) [F.workforce](../mod/sihai/common/scripted_effects/sihai_workforce.txt)|`sh_shift_industry` 以 `set_policy` 转军工，72–74 跟踪政策和经营，战后可重选铸造定位。M4 见消费品短缺方向|检查民需成本、复产周期和科研损失|
 |37 行星专业化、区划、建筑和工人配置|未通过|[P](../mod/sihai/common/economic_plans/sihai.txt) [F.strategy](../mod/sihai/common/scripted_effects/sihai_strategy.txt) [F.workforce](../mod/sihai/common/scripted_effects/sihai_workforce.txt) [E.workforce](../mod/sihai/events/sihai_workforce.txt) [F.collective](../mod/sihai/common/scripted_effects/sihai_collective.txt) [T.collective](../mod/sihai/common/scripted_triggers/sihai_collective.txt) [T.development](../mod/sihai/common/scripted_triggers/sihai_development.txt) [E.projects](../mod/sihai/events/sihai_projects.txt)|`sh_specialise_world` 与 `sh_redirect_world` 直接 `set_colony_type`，涵盖矿、电、农、工厂、铸造、科研。194 复核后三类。M4 仅见保留原定位。蜂巢、机械和荒野增加三类资源定位与在岗人口回读。0.27.2 排除施工未清和多笔订单重叠的地点，按阶段允许近期建成首个资源区的非首都星球在满足劳力和扩建要求后提前参与选择。|旧对照未见新增矿区或矿工差异，重做首都与非首都对照。无直接建筑或岗位命令|
 |38 探索、勘测、扩张、殖民和巨构|部分|[T.frontier](../mod/sihai/common/scripted_triggers/sihai_frontier.txt) [F.frontier](../mod/sihai/common/scripted_effects/sihai_frontier.txt) [E.frontier](../mod/sihai/events/sihai_frontier.txt) [B.frontier](../mod/sihai/common/ai_budget/sihai_frontier.txt)|`sh_orbit_possible` 筛本土已勘测地点，`sh_back_station` 临时调站点预算，`sh_observe_orbit` 回看地点|原版决定航线、异常、前哨、殖民与巨构顺序|
-|39 科研、传统、领袖和议程的主动选择|部分|[F.strategy](../mod/sihai/common/scripted_effects/sihai_strategy.txt) [O.plan](../mod/sihai/common/on_actions/sihai_plan.txt) [E.plan](../mod/sihai/events/sihai_plan.txt) [B.strategy](../mod/sihai/common/ai_budget/sihai_strategy.txt)|`sh_research_direction` 用带冷却的 `set_policy` 改研究方向，131–134 记录议程、科技、招募、传统|未指定科技卡、领袖、议程或传统节点|
+|39 科研、传统、领袖和议程的主动选择|部分|[F.strategy](../mod/sihai/common/scripted_effects/sihai_strategy.txt) [O.plan](../mod/sihai/common/on_actions/sihai_plan.txt) [E.plan](../mod/sihai/events/sihai_plan.txt) [B.strategy](../mod/sihai/common/ai_budget/sihai_strategy.txt)|`sh_research_direction` 用带冷却的 `set_policy` 改研究方向，131–134 记录议程、科技、招募、传统|已加入闲置科学家派任及部分原版议程选择。具体招募、科技卡和传统节点仍由原版决定|
 |40 复核建设结果与政策反馈|实测片段|[E.projects](../mod/sihai/events/sihai_projects.txt) [E.orders](../mod/sihai/events/sihai_orders.txt) [E.strategy](../mod/sihai/events/sihai_strategy.txt) [E.workforce](../mod/sihai/events/sihai_workforce.txt) [F.development](../mod/sihai/common/scripted_effects/sihai_development.txt) [E.development](../mod/sihai/events/sihai_development.txt) [B.context](../mod/sihai/common/ai_budget/sihai_context.txt)|40–47 与 60–64 核对工程和订单，基础定位 180 天后、产业与科研定位 240 天后回看。改定位后仅追踪原星球。中期复核通过可短期调整行星预算。第 540 天分开比较劳动力、全国净收支和适用的区划数，控制权变化等会中断。新增部分待实测。|查历史轨道记录和 769 能源差异，不能用标记推算收益|
 |41 多线经营和商业投资|部分|[O.plan](../mod/sihai/common/on_actions/sihai_plan.txt) [E.plan](../mod/sihai/events/sihai_plan.txt) [T.choice](../mod/sihai/common/scripted_triggers/sihai_choice.txt) [B.plan](../mod/sihai/common/ai_budget/sihai_plan.txt)|129、130 观察分部开闭，`sh_partnership_live` 复核协约，`sihai_plan_commercial` 与 `sihai_plan_sponsor` 调支出|未选外国星球、开分部或比较全周期回报|
 
@@ -175,7 +186,7 @@
 
 ## 逐文件索引
 
-下表按文件名分组，列出当前开发包的全部 201 个 TXT。前缀含义见上表。数字只列在该文件定义的事件，不含调用。
+下表按文件名分组，列出当前开发包的全部 206 个 TXT。前缀含义见上表。数字只列在该文件定义的事件，不含调用。
 
 |文件名|原生文件|事件编号|
 |---|---|---|
@@ -205,6 +216,7 @@
 | `sihai_grievance.txt` | [M](../mod/sihai/common/message_types/sihai_grievance.txt) · [F](../mod/sihai/common/scripted_effects/sihai_grievance.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_grievance.txt) · [E](../mod/sihai/events/sihai_grievance.txt) | 237、238、239 |
 | `sihai_incident.txt` | [F](../mod/sihai/common/scripted_effects/sihai_incident.txt) | — |
 | `sihai_industry.txt` | [F](../mod/sihai/common/scripted_effects/sihai_industry.txt) | — |
+| `sihai_hazard.txt` | [T](../mod/sihai/common/scripted_triggers/sihai_hazard.txt) | — |
 | `sihai_intelligence.txt` | [F](../mod/sihai/common/scripted_effects/sihai_intelligence.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_intelligence.txt) · [E](../mod/sihai/events/sihai_intelligence.txt) | 229、230、231 |
 | `sihai_interrupt.txt` | [F](../mod/sihai/common/scripted_effects/sihai_interrupt.txt) | — |
 | `sihai_landscape.txt` | [B](../mod/sihai/common/ai_budget/sihai_landscape.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_landscape.txt) · [E](../mod/sihai/events/sihai_landscape.txt) | 156、157 |
@@ -234,7 +246,7 @@
 | `sihai_response.txt` | [T](../mod/sihai/common/scripted_triggers/sihai_response.txt) · [E](../mod/sihai/events/sihai_response.txt) | 34、35、36、37、38、70、71 |
 | `sihai_screen.txt` | [F](../mod/sihai/common/scripted_effects/sihai_screen.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_screen.txt) · [E](../mod/sihai/events/sihai_screen.txt) | 114、115 |
 | `sihai_security.txt` | [T](../mod/sihai/common/scripted_triggers/sihai_security.txt) · [E](../mod/sihai/events/sihai_security.txt) | 10、11、12、13、14 |
-| `sihai_settlement.txt` | [B](../mod/sihai/common/ai_budget/sihai_settlement.txt) · [O](../mod/sihai/common/on_actions/sihai_settlement.txt) · [F](../mod/sihai/common/scripted_effects/sihai_settlement.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_settlement.txt) · [E](../mod/sihai/events/sihai_settlement.txt) | 240、241、242、243 |
+| `sihai_settlement.txt` | [B](../mod/sihai/common/ai_budget/sihai_settlement.txt) · [O](../mod/sihai/common/on_actions/sihai_settlement.txt) · [F](../mod/sihai/common/scripted_effects/sihai_settlement.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_settlement.txt) · [E](../mod/sihai/events/sihai_settlement.txt) | 240、241、242、243、350、351、352、353、354 |
 | `sihai_shelter.txt` | [F](../mod/sihai/common/scripted_effects/sihai_shelter.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_shelter.txt) · [E](../mod/sihai/events/sihai_shelter.txt) | 80、81、82、83、84、85、86、87 |
 | `sihai_solidarity.txt` | [O](../mod/sihai/common/on_actions/sihai_solidarity.txt) · [F](../mod/sihai/common/scripted_effects/sihai_solidarity.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_solidarity.txt) · [E](../mod/sihai/events/sihai_solidarity.txt) | 216、217、218、219、220、340 |
 | `sihai_source.txt` | [F](../mod/sihai/common/scripted_effects/sihai_source.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_source.txt) | — |
@@ -242,6 +254,7 @@
 | `sihai_start.txt` | [M](../mod/sihai/common/message_types/sihai_start.txt) · [E](../mod/sihai/events/sihai_start.txt) | 221、222 |
 | `sihai_strategy.txt` | [B](../mod/sihai/common/ai_budget/sihai_strategy.txt) · [O](../mod/sihai/common/on_actions/sihai_strategy.txt) · [F](../mod/sihai/common/scripted_effects/sihai_strategy.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_strategy.txt) · [E](../mod/sihai/events/sihai_strategy.txt) | 165、166、167、168、169、170、171、172、173、174、175、176、177、178、179、180、181、182、183、184、185 |
 | `sihai_supply.txt` | [F](../mod/sihai/common/scripted_effects/sihai_supply.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_supply.txt) · [E](../mod/sihai/events/sihai_supply.txt) | 116、117、118、119 |
+| `sihai_survey.txt` | [O](../mod/sihai/common/on_actions/sihai_survey.txt) · [F](../mod/sihai/common/scripted_effects/sihai_survey.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_survey.txt) · [E](../mod/sihai/events/sihai_survey.txt) | 380、381、382、383、384、385、386 |
 | `sihai_trend.txt` | [F](../mod/sihai/common/scripted_effects/sihai_trend.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_trend.txt) | — |
 | `sihai_upgrade.txt` | [M](../mod/sihai/common/message_types/sihai_upgrade.txt) · [E](../mod/sihai/events/sihai_upgrade.txt) | 307、308 |
 | `sihai_warning.txt` | [M](../mod/sihai/common/message_types/sihai_warning.txt) · [F](../mod/sihai/common/scripted_effects/sihai_warning.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_warning.txt) · [E](../mod/sihai/events/sihai_warning.txt) | 33、306 |

@@ -83,6 +83,8 @@ def package(target):
     for feature, folders in {
         'player': ('events', 'common/on_actions', 'common/opinion_modifiers', 'common/message_types',
                    'common/scripted_triggers', 'common/scripted_effects'),
+        'survey': ('events', 'common/on_actions', 'common/scripted_triggers', 'common/scripted_effects'),
+        'hazard': ('common/scripted_triggers',),
         'attention': ('common/scripted_triggers', 'common/scripted_effects'),
         'extraction': ('events', 'common/scripted_triggers', 'common/scripted_effects'),
         'minerals': ('events', 'common/scripted_triggers', 'common/scripted_effects'),

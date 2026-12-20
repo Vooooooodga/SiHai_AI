@@ -1,0 +1,159 @@
+namespace = sihaiwater
+
+country_event = {
+    id = sihaiwater.380
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_028_active = yes is_difficulty > 1 }
+    immediate = { sh_chart28_queue = yes }
+}
+leader_event = {
+    id = sihaiwater.381
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        leader_class = scientist
+        exists = owner
+        owner = { sh_028_active = yes }
+    }
+    immediate = {
+        owner = {
+            if = {
+                limit = { has_country_flag = sh_chart28_staff_budget }
+                remove_country_flag = sh_chart28_staff_budget
+                log = "SIHAI SURVEY scientist hired during budget window"
+            }
+            sh_chart28_queue = yes
+        }
+    }
+}
+ship_event = {
+    id = sihaiwater.382
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        is_ship_class = shipclass_science_ship
+        exists = owner
+        owner = { sh_028_active = yes }
+    }
+    immediate = { owner = { sh_chart28_queue = yes } }
+}
+country_event = {
+    id = sihaiwater.383
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { has_country_flag = sh_chart28_pending sh_028_active = yes }
+    immediate = {
+        remove_country_flag = sh_chart28_pending
+        if = {
+            limit = {
+                sh_chart28_window = yes
+                any_owned_fleet = { sh_chart28_boat = yes }
+            }
+            sh_chart28_choose = yes
+        }
+    }
+}
+# on_system_survey: ROOT country, FROM system, optional FROMFROM survey fleet.
+# Never credit a technology/intel-only map update or a different fleet.
+country_event = {
+    id = sihaiwater.384
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        exists = fromfrom
+        sh_028_active = yes
+        is_difficulty > 1
+        is_nomadic = no
+        OR = {
+            has_country_flag = sh_chart28_observe
+            AND = { is_difficulty > 2 NOT = { has_country_flag = sh_chart28_lead } }
+        }
+        exists = from
+        fromfrom = {
+            is_ship_class = shipclass_science_ship
+            is_owned_by = root
+            is_controlled_by = root
+            is_leased = no
+            exists = solar_system
+            solar_system = { is_same_value = from }
+        }
+        from = { is_in_sensor_range_of_country = root is_surveyed = { who = root status = yes } }
+    }
+    immediate = {
+        if = {
+            limit = { has_country_flag = sh_chart28_observe fromfrom = { sh_chart28_pair = yes } }
+            remove_country_flag = sh_chart28_observe
+            remove_country_flag = sh_chart28_idle
+            remove_country_flag = sh_chart28_completed
+            set_timed_country_flag = { flag = sh_chart28_completed days = 1440 }
+            log = "SIHAI SURVEY matched crew completed system"
+        }
+        if = {
+            limit = {
+                is_difficulty > 2
+                NOR = { has_country_flag = sh_chart28_lead has_country_flag = sh_chart28_follow has_country_flag = sh_chart28_route }
+                from = {
+                    sh_chart28_mine = yes
+                    any_neighbor_system = { is_owned_by = root }
+                }
+            }
+            from = { set_timed_star_flag = { flag = sh_chart28_mine@root days = 510 } }
+            set_timed_country_flag = { flag = sh_chart28_lead days = 510 }
+            log = "SIHAI SURVEY nearby mineral opening"
+        }
+    }
+}
+# The original pair stops being evidence on reassignment, even if the
+# same scientist returns later. Never unassign or replace anyone here.
+leader_event = {
+    id = sihaiwater.385
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        leader_class = scientist
+        exists = owner
+        has_leader_flag = sh_chart28_team@owner
+        owner = { sh_028_active = yes }
+    }
+    immediate = {
+        remove_leader_flag = sh_chart28_team@owner
+        owner = { remove_country_flag = sh_chart28_observe }
+    }
+}
+# One later snapshot, not a claim that the fleet was idle all year.
+country_event = {
+    id = sihaiwater.386
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_028_active = yes has_country_flag = sh_chart28_observe }
+    immediate = {
+        remove_country_flag = sh_chart28_observe
+        if = {
+            limit = {
+                is_difficulty > 3
+                is_at_war = no
+                sh_special_danger = no
+                exists = from
+                from = {
+                    sh_chart28_pair = yes
+                    is_fleet_idle = yes
+                    is_in_combat = no
+                    is_disabled = no
+                    exists = solar_system
+                    solar_system = {
+                        is_owned_by = root
+                        any_neighbor_system = {
+                            sh_chart28_open = yes
+                            is_surveyed = { who = root status = no }
+                        }
+                    }
+                }
+            }
+            remove_country_flag = sh_chart28_completed
+            remove_country_flag = sh_chart28_idle
+            set_timed_country_flag = { flag = sh_chart28_idle days = 1080 }
+            log = "SIHAI SURVEY matching team idle at review"
+        }
+    }
+}

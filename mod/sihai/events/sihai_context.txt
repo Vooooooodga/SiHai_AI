@@ -30,6 +30,8 @@ country_event = {
         remove_country_flag = sh_home_opportunity
         sh_reconsider_project = yes
         sh_clear_route = yes
+        sh_chart28_reconsider = yes
+        sh_settle_review_worlds = yes
         remove_country_flag = sh_alarm
         remove_country_flag = sh_many_fronts
         if = {
@@ -52,7 +54,7 @@ country_event = {
         else = {
             # New local evidence displaces a past preference, never a live queue.
             if = {
-                limit = { sh_society_needs_home = yes }
+                limit = { OR = { sh_society_needs_home = yes has_country_flag = sh_settle_consolidate } }
                 remove_country_flag = sh_carry_scout
                 set_timed_country_flag = { flag = sh_home_opportunity days = 1 }
             }
@@ -67,6 +69,7 @@ country_event = {
                     modifier = { factor = 0.7 has_country_flag = sh_outlook_bad }
                     modifier = { factor = 1.2 has_country_flag = sh_outlook_open }
                     modifier = { factor = 1.32 has_country_flag = sh_near_ore }
+                    modifier = { factor = 1.35 has_country_flag = sh_chart28_route NOT = { has_country_flag = sh_settle_consolidate } }
                     modifier = { factor = 1.23 has_country_flag = sh_many_exits }
                     modifier = { factor = 2 sh_early = yes }
                     modifier = { factor = 0.60 is_difficulty > 3 has_country_flag = sh_cg_cost has_country_flag = sh_conversion has_policy_flag = economic_policy_military }

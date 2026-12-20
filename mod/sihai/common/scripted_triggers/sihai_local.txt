@@ -41,8 +41,7 @@ sh_live_front = {
     exists = from
     from = { sh_pressure = yes }
 }
-sh_defence_need = {
-    sh_active = yes
+sh_standard_defence = {
     OR = {
         is_at_war = yes
         has_country_flag = sh_defend
@@ -52,6 +51,10 @@ sh_defence_need = {
         has_country_flag = sh_screen
         has_country_flag = sh_hit_unknown
     }
+}
+sh_defence_need = {
+    sh_active = yes
+    OR = { sh_standard_defence = yes sh_hazard_guardian = yes }
     has_monthly_income = { resource = energy value > 0 }
     used_naval_capacity_percent < 1
 }
