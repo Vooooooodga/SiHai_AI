@@ -33,15 +33,26 @@ country_event = {
         }
         else_if = {
             limit = { NOT = { has_country_flag = sh_horizon } }
+            # No matching completion. Even a staffed or apparently
+            # fundable case says nothing about the result of a mission.
             if = {
-                limit = { sh_assigned = yes }
-                sh_inconclusive = yes
-                log = "SIHAI CLOSED horizon"
+                limit = { has_country_flag = sh_gathering }
+                log = "SIHAI CLOSED gather receipt unknown at horizon"
             }
-            else = {
-                sh_end_inquiry = yes
+            else_if = {
+                limit = { sh_assigned = no }
                 log = "SIHAI CLOSED horizon without envoy"
             }
+            else_if = {
+                limit = { NOT = { has_country_flag = sh_capacity } }
+                log = "SIHAI CLOSED horizon no capacity observed"
+            }
+            else_if = {
+                limit = { NOT = { has_country_flag = sh_grant28_seen } }
+                log = "SIHAI CLOSED horizon no eligible funded option observed"
+            }
+            else = { log = "SIHAI CLOSED horizon eligible option, no gather observed" }
+            sh_end_inquiry = yes
         }
         else_if = {
             limit = { sh_own_operation = yes }
@@ -53,8 +64,8 @@ country_event = {
         }
         else_if = {
             limit = { has_country_flag = sh_gathering }
-            sh_inconclusive = yes
-            log = "SIHAI CLOSED operation no longer observed"
+            sh_end_inquiry = yes
+            log = "SIHAI CLOSED operation no longer observed, receipt unknown"
         }
         else_if = {
             limit = { sh_watch_budget = no }
@@ -62,7 +73,17 @@ country_event = {
             log = "SIHAI CLOSED changed costs"
         }
         else_if = {
+            limit = { sh_assigned = yes has_country_flag = sh_probe28_low_cap sh_field28_capped = yes }
+            sh_end_inquiry = yes
+            log = "SIHAI CLOSED low infiltration limit observed twice"
+        }
+        else_if = {
             limit = { sh_assigned = yes }
+            if = {
+                limit = { sh_field28_capped = yes }
+                set_timed_country_flag = { flag = sh_probe28_low_cap days = 45 }
+            }
+            else = { remove_country_flag = sh_probe28_low_cap }
             if = {
                 limit = { NOT = { has_country_flag = sh_field } }
                 set_timed_country_flag = { flag = sh_field days = 540 }
@@ -72,6 +93,38 @@ country_event = {
                 limit = { sh_own_network_ready = yes NOT = { has_country_flag = sh_capacity } }
                 set_timed_country_flag = { flag = sh_capacity days = 540 }
                 log = "SIHAI CAPACITY matching active network"
+            }
+            # If the observed reading falls away or urgency changes, the
+            # old pause cannot resume in this case. Do not extend its timer.
+            if = {
+                limit = {
+                    has_country_flag = sh_passive28
+                    NOT = {
+                        any_spynetwork = {
+                            owner = { is_same_value = root }
+                            exists = target
+                            target = { is_same_value = from }
+                            sh_listen28_close = yes
+                        }
+                    }
+                }
+                remove_country_flag = sh_passive28
+                log = "SIHAI INQUIRY passive window closed"
+            }
+            if = {
+                limit = {
+                    has_country_flag = sh_capacity
+                    NOT = { has_country_flag = sh_grant28_seen }
+                    any_spynetwork = {
+                        owner = { is_same_value = root }
+                        exists = target
+                        target = { is_same_value = from }
+                        sh_ready_operation = yes
+                        sh_grant28_route = { SELF = root }
+                    }
+                }
+                set_timed_country_flag = { flag = sh_grant28_seen days = 540 }
+                log = "SIHAI INQUIRY allocation conditions observed, spending unknown"
             }
         }
         else_if = {
@@ -140,10 +193,13 @@ country_event = {
             log = "SIHAI PROBE visible after receipt [Root.GetName] / [From.GetName]"
             sh_closed_with_intel = yes
         }
-        else = {
+        else_if = {
+            limit = { has_country_flag = sh_probe28_complete@from }
             sh_inconclusive = yes
             log = "SIHAI FINISHED fleet still unknown"
         }
+        else = { log = "SIHAI CLOSED completion not attested, no rating" }
+        remove_country_flag = sh_probe28_complete@from
         # Day one has already settled the fleet decision. Keep only the
         # original four-day keys for a delayed native response on day three.
         if = {

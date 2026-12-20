@@ -20,7 +20,7 @@ sh_network_case = {
 }
 sh_ready_operation = {
     sh_network_case = yes
-    exists = leader
+    sh_probe28_station = yes
     has_available_spy_power >= 10
     # Do not promote a paid operation while a current alternative is plausible.
     # The engine remains free to choose a different strategy.
@@ -30,19 +30,19 @@ sh_ready_operation = {
     is_running_espionage_operation = no
 }
 
-# THIS is our network, not the target's. Level 30 is a planning threshold,
-# never proof of a fleet reading. Urgency or a falling cap ends the pause.
+# A network can run ahead of the owner's actual intel. Keep the
+# existing time limit even if the network reaches 30 first. Only a
+# separate has_intel check can authorize a fleet comparison.
 sh_listen28_close = {
-    exists = owner
-    exists = leader
-    exists = target
+    sh_probe28_station = yes
     is_spynetwork_level >= 28
-    is_spynetwork_level < 30
     is_spynetwork_max_level >= 30
     owner = {
         sh_028_active = yes
         is_difficulty > 2
         has_country_flag = sh_case@prev.target
+        intel = { who = prev.target value >= 28 }
+        intel = { who = prev.target value < 30 }
         NOR = {
             has_country_flag = sh_repeated_claim@prev.target
             has_country_flag = sh_lost_to@prev.target
@@ -50,5 +50,17 @@ sh_listen28_close = {
             has_country_flag = sh_edge_gap
             sh_attribution = { PEER = prev.target }
         }
+    }
+}
+
+# THIS is a spy network. Both the budget and the operation strategy
+# require the owner's envoy to be assigned to this exact counterpart.
+sh_probe28_station = {
+    exists = owner
+    exists = target
+    exists = leader
+    leader = {
+        is_owned_by = prev.owner
+        has_envoy_task = { task = spy_network target = prev.target }
     }
 }

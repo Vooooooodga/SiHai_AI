@@ -97,7 +97,22 @@ sh_own_network_ready = {
         owner = { is_same_value = root }
         exists = target
         target = { is_same_value = from }
-        exists = leader
+        sh_probe28_station = yes
         has_available_spy_power >= 10
+    }
+}
+
+# Observer country with the named target in FROM. No inference from an
+# absent or unstaffed network. A low cap alone cannot rule out power
+# already available. No access to the foreign country's network.
+sh_field28_capped = {
+    any_spynetwork = {
+        owner = { is_same_value = root }
+        exists = target
+        target = { is_same_value = from }
+        sh_probe28_station = yes
+        is_spynetwork_max_level < 10
+        is_spynetwork_level < 10
+        has_available_spy_power < 10
     }
 }

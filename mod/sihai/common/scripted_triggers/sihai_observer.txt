@@ -28,6 +28,8 @@ sh_inquest28_can_ask = {
     NOT = { sh_no_reentry = { PEER = from } }
     sh_observer28_reason = yes
     sh_staff_case = yes
+    sh_grant28_prospect = yes
+    sh_field28_capped = no
     # At higher tiers avoid spending a last envoy on a decision
     # we cannot act on unless it could change expansion or policy.
     OR = {

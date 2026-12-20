@@ -1,6 +1,9 @@
 # One 30-day observation chain, abandoned after 150 days without staffing.
 # Watch and case markers outlive the final check by 15 days, not the spacing lock.
 sh_begin_inquiry = {
+    # The admission gates exclude both a live case and a late listener.
+    # Do not inherit any transient observations from an interrupted watch.
+    sh_end_inquiry = yes
     set_timed_country_flag = { flag = sh_watch days = 555 }
     set_timed_country_flag = { flag = sh_case@from days = 555 }
     set_timed_country_flag = { flag = sh_dispatch days = 145 }
@@ -13,6 +16,8 @@ sh_begin_inquiry = {
 }
 sh_end_inquiry = {
     remove_country_flag = sh_passive28
+    remove_country_flag = sh_probe28_low_cap
+    remove_country_flag = sh_grant28_seen
     remove_country_flag = sh_listening
     remove_country_flag = sh_watch
     remove_country_flag = sh_dispatch
@@ -54,7 +59,8 @@ sh_late_exposure_check = {
     set_timed_country_flag = { flag = sh_receipt_only@root.spynetwork.target days = 4 }
     country_event = { id = sihaiwater.18 days = 3 scopes = { from = root.spynetwork.target } }
 }
-# Only the owner's attention and the extra operation preference end here.
+# Only the one-day fleet recheck after matching completion may write
+# an empty reading. Never rate deployment, a timeout or disappearance.
 sh_inconclusive = {
     if = {
         limit = { is_difficulty > 1 }
@@ -85,7 +91,7 @@ sh_listen28_compare = {
                 target = { is_same_value = from }
                 sh_listen28_close = yes
                 OR = {
-                    is_spynetwork_level >= 29
+                    owner = { intel = { who = prev.target value >= 29 } }
                     AND = {
                         owner = {
                             is_difficulty > 4
@@ -111,7 +117,7 @@ sh_listen28_compare = {
                             exists = target
                             target = { is_same_value = from }
                             sh_listen28_close = yes
-                            is_spynetwork_level < 29
+                            owner = { intel = { who = prev.target value < 29 } }
                         }
                     }
                     set_timed_country_flag = { flag = sh_passive28 days = 300 }

@@ -7,7 +7,13 @@ sh_safeguard_peer = {
     OR = { sh_active = yes sh_player28 = yes }
     root = {
         has_communications = prev
-        sh_attribution = { PEER = prev }
+        # Earlier intrusions and disavowed agents may justify domestic
+        # precautions. Do not add them to external retaliation evidence.
+        OR = {
+            sh_attribution = { PEER = prev }
+            has_opinion_modifier = { who = prev modifier = opinion_caught_hacking }
+            has_opinion_modifier = { who = prev modifier = opinion_disavowed_agent_caught }
+        }
         NOT = { has_country_flag = sh_counter28_rest@prev }
     }
 }

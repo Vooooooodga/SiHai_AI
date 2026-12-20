@@ -15,14 +15,20 @@ sh_inquiry_finance = {
         }
     }
 }
-# One conditional request for a share of our own influence. Native AI
-# ultimately chooses the expenditure. Never fund an unstaffed proposal.
-sh_inquiry_envelope = {
-    sh_active = yes
-    has_country_flag = sh_watch
+# Owner scope. SELF is ROOT in the country budget and ROOT.OWNER in
+# operation policy. Test new allocation eligibility, never a hidden balance.
+sh_grant28_native = {
+    has_resource = { type = influence amount > 250 }
+    any_spynetwork = {
+        owner = { is_same_value = $SELF$ }
+        is_spynetwork_level >= 20
+    }
+}
+# Both callers separately require sh_ready_operation on the current network.
+# The country budget separately excludes the native route. Reject
+# pooling with any unrelated staffed network.
+sh_grant28_extra = {
     has_country_flag = sh_field
-    has_country_flag = sh_horizon
-    sh_watch_budget = yes
     sh_inquiry_finance = yes
     has_monthly_income = { resource = influence value > 0 }
     NOR = {
@@ -31,25 +37,69 @@ sh_inquiry_envelope = {
         has_country_flag = sh_observing
         has_country_flag = sh_gathering
         has_country_flag = sh_defend
-    }
-    # Yield to influence_expenditure_operations when both native gates pass.
-    # At 200 < influence <= 250 the stricter finance checks still apply at level 20+.
-    # Do not pool with another staffed network, even for a different target.
-    NOT = {
         any_spynetwork = {
-            owner = { is_same_value = root }
-            OR = {
+            owner = { is_same_value = $SELF$ }
+            exists = leader
+            # Only the current bilateral case may have a leader.
+            # Its 555-day key expires before the 720-day spacing lock.
+            NOT = {
                 AND = {
-                    is_spynetwork_level >= 20
-                    owner = { has_resource = { type = influence amount > 250 } }
+                    exists = target
+                    owner = { has_country_flag = sh_case@prev.target }
                 }
-                AND = { exists = leader NOT = { sh_network_case = yes } }
             }
         }
     }
+}
+# Keep the country budget entry separate from operation preference.
+sh_inquiry_envelope = {
+    sh_active = yes
+    has_country_flag = sh_watch
+    has_country_flag = sh_horizon
+    NOT = { sh_grant28_native = { SELF = root } }
+    sh_grant28_extra = { SELF = root }
     any_spynetwork = {
         owner = { is_same_value = root }
         is_spynetwork_level >= 10
         sh_ready_operation = yes
+    }
+}
+# Before dispatch, tiers 3+ look five months ahead in coarse income
+# bands. This cannot authorize expenditure. A staffed network may
+# still provide passive information even without a spending route.
+sh_grant28_prospect = {
+    OR = {
+        is_difficulty < 3
+        sh_assigned = yes
+        has_resource = { type = influence amount > 250 }
+        AND = {
+            has_resource = { type = influence amount > 240 }
+            resource_income_compare = { resource = influence value >= 2 }
+        }
+        AND = {
+            has_resource = { type = influence amount > 230 }
+            resource_income_compare = { resource = influence value >= 4 }
+        }
+        AND = {
+            is_difficulty > 3
+            has_resource = { type = influence amount > 180 }
+            resource_income_compare = { resource = influence value >= 4 }
+            resource_income_compare = { resource = energy value > 9 }
+            NOT = { has_country_flag = sh_hazard }
+        }
+    }
+}
+
+# Network scope, after sh_ready_operation. Reused by the policy and
+# the owner's observation. Neither caller can read actual spending.
+sh_grant28_route = {
+    owner = {
+        OR = {
+            sh_grant28_native = { SELF = $SELF$ }
+            AND = {
+                prev = { is_spynetwork_level >= 10 }
+                sh_grant28_extra = { SELF = $SELF$ }
+            }
+        }
     }
 }

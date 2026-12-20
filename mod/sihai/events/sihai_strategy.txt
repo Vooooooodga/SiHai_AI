@@ -146,6 +146,8 @@ country_event = {
                 OR = {
                     has_opinion_modifier = { modifier = opinion_caught_spying }
                     has_opinion_modifier = { modifier = opinion_smear_campaign_caught }
+                    has_opinion_modifier = { modifier = opinion_caught_hacking }
+                    has_opinion_modifier = { modifier = opinion_disavowed_agent_caught }
                 }
                 sh_safeguard_room = yes
                 any_relation = { sh_safeguard_peer = yes }
@@ -187,16 +189,8 @@ country_event = {
     }
     immediate = {
         remove_country_flag = sh_sanction_pending@from
-        # .169 rechecks sh_withdrawal_case (direct attribution plus hostility).
-        # Do not carry cooperation credit past a confirmed security review,
-        # even if this country chooses to leave the border open.
-        if = {
-            limit = { sh_028_active = yes sh_attribution = { PEER = from } }
-            sh_rep28_clear_credit = { PEER = from }
-            remove_country_flag = sh_hurt28_relief@from
-            remove_country_flag = sh_bond28_step@from
-            remove_country_flag = sh_helped@from
-        }
+        # .169 already rechecked attribution and the withdrawal conditions.
+        # Let previous help affect this one choice before retiring the credit.
         set_timed_country_flag = { flag = sh_sanction_rest days = 360 }
         set_timed_country_flag = { flag = sh_reconsider@from days = 1080 }
         random_list = {
@@ -229,6 +223,13 @@ country_event = {
                 modifier = { factor = 1.4 has_country_flag = sh_outlook_good }
                 log = "SIHAI TRUST retain access"
             }
+        }
+        if = {
+            limit = { sh_028_active = yes }
+            sh_rep28_clear_credit = { PEER = from }
+            remove_country_flag = sh_hurt28_relief@from
+            remove_country_flag = sh_bond28_step@from
+            remove_country_flag = sh_helped@from
         }
     }
 }

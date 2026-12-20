@@ -2,6 +2,15 @@
 
 按 [需求原表](requirements.psv) 编号。[M4](LIVE-M4.zh.md)只测了修订前的 `f40001b`。0.26.0 朋友包修正一处旧情报调用，[0.27.0](INTEGRATION-027.zh.md)、[0.27.1](INTELLIGENCE-0271.zh.md) 和 [0.27.2](DEVELOPMENT-0272.zh.md) 的变化尚未进游戏。“实测片段”只代表已观察到的局部现象。参见[改动清单](../CURRENT.zh.md)和[任务书](../GOAL.zh.md)。
 
+## 0.28.30 增补　[仅静态检查]
+
+[调查、保密与通行权](INTEGRATION-02830.zh.md)列出经费条件、观察窗口和限制。下表只记录本版变化。
+
+| 需求 | 可核对的行为 | 仍需验证 |
+|---|---|---|
+| 05、07、09、13、29、49 | [评估影响力](../mod/sihai/common/scripted_triggers/sihai_funding.txt)，[核对情报和特使](../mod/sihai/common/scripted_triggers/sihai_network.txt)。仅在[行动完成](../mod/sihai/events/sihai_security.txt)且[复查仍看不清](../mod/sihai/events/sihai_field.txt)时新增无果记录 | 区分预算资格、实际行动和报告。比较低渗透上限、未拨款、取消和完成 |
+| 25、30、31、32、39、54 | [国内防范](../mod/sihai/common/scripted_triggers/sihai_safeguard.txt)接纳两类旧案。[本方遇到勒索](../mod/sihai/common/scripted_effects/sihai_incident.txt)暂停同一方向调查。[撤回通行权](../mod/sihai/events/sihai_strategy.txt)先考虑商约记录 | 核对双方观点方向、反制、财政和政策，排除错把被勒索当成对方派间谍的证据 |
+
 ## 0.28.29 增补　[仅静态检查]
 
 [矿物回信与消费品政策](INTEGRATION-02829.zh.md)区分原版文件依据、四海的决策与后续观察。

@@ -126,6 +126,7 @@ espionage_operation_event = {
                 # Completion is not proof of new usable intel. Recheck once, with original case.
                 set_timed_country_flag = { flag = sh_probe_receipt days = 4 }
                 set_timed_country_flag = { flag = sh_returned@root.spynetwork.target days = 4 }
+                set_timed_country_flag = { flag = sh_probe28_complete@root.spynetwork.target days = 4 }
                 country_event = { id = sihaiwater.18 days = 1 scopes = { from = root.spynetwork.target } }
             }
             log = "SIHAI FINISHED matching inquiry"

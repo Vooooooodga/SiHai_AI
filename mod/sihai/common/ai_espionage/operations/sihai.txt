@@ -3,6 +3,8 @@ sihai_collect = {
         base = 0
         modifier = {
             sh_ready_operation = yes
+            # The stock selector can use its own policy independently.
+            sh_grant28_route = { SELF = root.owner }
             weight = 10
         }
     }

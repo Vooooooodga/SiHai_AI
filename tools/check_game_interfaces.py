@@ -181,6 +181,7 @@ def check_security(base,local,source):
     expect(references == policies == {'sihai_collect'},'Review operation selection')
     expect(re.search(r'\bsh_ready_operation\s*=\s*yes\b',policy) and
            re.search(r'\bsh_network_case\s*=\s*yes\b',network) and
+           'sh_ready_operation = yes sh_grant28_route = { SELF = root.owner } weight = 10' in ' '.join(policy.split()) and
            'sh_listen28_close' in triggers['sh_ready_operation'], 'Review investigation links')
     stock = {k:b for k,b,d in blocks(folder(base/'espionage_operation_types')) if not d}
     gather = stock['operation_gather_information']
@@ -768,7 +769,46 @@ def check_vigilance(base, events, effects, triggers, budget):
     ordered(effects['sh_record_exposure'],'sh_own_exposure =','sh_burned@$PEER$ days = 1080',
             'has_country_flag = sh_probe_key@$PEER$','sh_probe_drop = yes','remove_country_flag = sh_probe_key@$PEER$')
     require(effects['sh_listen28_compare'],'has_country_flag = sh_cancel@from')
-    print('Inquiry: two intel observations, government consent, single follow-up, envoy and exposure guards checked')
+    require(triggers['sh_inquest28_can_ask'],'sh_grant28_prospect = yes','sh_field28_capped = no')
+    require(triggers['sh_grant28_prospect'],'is_difficulty < 3','sh_assigned = yes','amount > 250',
+            'amount > 240','amount > 230','amount > 180','resource = influence value >= 4')
+    require(triggers['sh_probe28_station'],'exists = leader','is_owned_by = prev.owner',
+            'has_envoy_task = { task = spy_network target = prev.target }')
+    for key in ('sh_ready_operation','sh_own_network_ready','sh_listen28_close','sh_field28_capped'):
+        require(triggers[key],'sh_probe28_station = yes')
+    require(triggers['sh_field28_capped'],'owner = { is_same_value = root }','target = { is_same_value = from }',
+            'is_spynetwork_max_level < 10','is_spynetwork_level < 10','has_available_spy_power < 10')
+    require(triggers['sh_listen28_close'],'is_spynetwork_level >= 28','is_spynetwork_max_level >= 30',
+            'intel = { who = prev.target value >= 28 }','intel = { who = prev.target value < 30 }')
+    expect('is_spynetwork_level < 30' not in triggers['sh_listen28_close'],'Review passive wait with lagging intel')
+    require(effects['sh_listen28_compare'],'who = prev.target value >= 29','who = prev.target value < 29',
+            'sh_passive28 days = 180','sh_passive28 days = 300')
+    ordered(effects['sh_begin_inquiry'],'sh_end_inquiry = yes','sh_case@from days = 555','sh_spent days = 720')
+    ordered(events[16],'sh_probe28_low_cap sh_field28_capped = yes','sh_end_inquiry = yes',
+            'sh_probe28_low_cap days = 45','sh_listen28_close = yes','remove_country_flag = sh_passive28',
+            'sh_ready_operation = yes','sh_grant28_route = { SELF = root }','sh_grant28_seen days = 540')
+    require(effects['sh_end_inquiry'],'remove_country_flag = sh_probe28_low_cap','remove_country_flag = sh_grant28_seen')
+    ordered(events[12],'sh_matched_finish = yes','sh_inflight_visible','sh_late_exposure_check = yes',
+            'sh_probe28_complete@root.spynetwork.target days = 4','id = sihaiwater.18 days = 1')
+    ordered(events[18],'sh_receipt_only@from','sh_valid_case = no','intel = relative_fleet',
+            'sh_probe28_complete@from','sh_inconclusive = yes','remove_country_flag = sh_probe28_complete@from')
+    code = ' '.join((*events.values(),*effects.values()))
+    expect(code.count('sh_inconclusive = yes')==1 and code.count('flag = sh_empty@from days')==1
+           and code.count('flag = sh_probe28_complete@root.spynetwork.target days')==1
+           and 'sh_probe28_complete' not in events[13]+effects['sh_late_exposure_check'],
+           'Cannot rate unknown, cancelled or unconfirmed results')
+    require(effects['sh_record_exposure'],'who = $PEER$ modifier = opinion_blackmailed_espionage')
+    for record in ('opinion_caught_hacking','opinion_disavowed_agent_caught'):
+        require(events[168],'has_opinion_modifier = { modifier = '+record+' }')
+        require(triggers['sh_safeguard_peer'],'has_opinion_modifier = { who = prev modifier = '+record+' }')
+        expect(code.count(record)==1 and sum(t.count(record) for t in triggers.values())==1,
+               'Review domestic use of security history')
+    ordered(events[169],'sh_withdrawal_case = yes','random_list = {',
+            'factor = 0.55 is_difficulty > 3 has_country_flag = sh_helped@from',
+            'set_closed_borders =','sh_rep28_clear_credit = { PEER = from }','remove_country_flag = sh_helped@from')
+    expect('remove_country_flag = sh_helped@from' not in events[169].split('random_list')[0],
+           'Help must survive until the choice')
+    print('Inquiry: funding gates, cap, own readings, completed receipts, exposure, domestic evidence and access checked')
     for number in (172,229,231,426):
         ordered(events[number],'has_intel = { who = from intel = relative_fleet }',
                 'relative_power = { who = from category = fleet')
@@ -1796,11 +1836,19 @@ def check(game, docs):
         expect('resource = influence type = expenditure category = operations' in budget,
                'Review operation category')
     envelope = finance['sh_inquiry_envelope']
-    expect('NOT = { any_spynetwork = { owner = { is_same_value = root } OR = { AND = { '
-           'is_spynetwork_level >= 20 owner = { has_resource = { type = influence amount > 250 } } } '
-           'AND = { exists = leader NOT = { sh_network_case = yes } } } } }' in envelope
-           and 'sh_inquiry_finance = yes' in envelope and 'sh_ready_operation = yes' in envelope,
-           'Review mod operation budget')
+    gate_local = finance['sh_grant28_native'].replace('$SELF$', 'root')
+    expect('potential = { '+gate_local+' }' in gate, 'Review stock eligibility copy')
+    extra = finance['sh_grant28_extra']
+    route = finance['sh_grant28_route']
+    expect('NOT = { sh_grant28_native = { SELF = root } } sh_grant28_extra = { SELF = root }' in envelope
+           and 'owner = { is_same_value = root } is_spynetwork_level >= 10 sh_ready_operation = yes' in envelope
+           and 'has_country_flag = sh_field sh_inquiry_finance = yes' in extra
+           and 'NOR = { sh_joint_alert = yes' in extra
+           and 'any_spynetwork = { owner = { is_same_value = $SELF$ } exists = leader NOT = { AND = { '
+               'exists = target owner = { has_country_flag = sh_case@prev.target } } } }' in extra
+           and 'owner = { OR = { sh_grant28_native = { SELF = $SELF$ } AND = { prev = { '
+               'is_spynetwork_level >= 10 } sh_grant28_extra = { SELF = $SELF$ } } } }' in route,
+           'Review investigation allocation and other staffed network veto')
     print('Stock country event withdrawal, auto-selection and operation budget gates checked')
     for name in ('effects', 'triggers', 'scopes'):
         known.update(re.findall(r'(?m)^(\w+) - ', read(docs / (name + '.log'))))

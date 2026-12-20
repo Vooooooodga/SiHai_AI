@@ -9,7 +9,10 @@ sh_record_exposure = {
                 AND = { has_country_flag = sh_listening has_country_flag = sh_listener@$PEER$ }
                 AND = { has_country_flag = sh_probe_receipt has_country_flag = sh_returned@$PEER$ }
             }
-            sh_own_exposure = { PEER = $PEER$ }
+            OR = {
+                sh_own_exposure = { PEER = $PEER$ }
+                has_opinion_modifier = { who = $PEER$ modifier = opinion_blackmailed_espionage }
+            }
             NOT = { has_country_flag = sh_burned@$PEER$ }
         }
         set_timed_country_flag = { flag = sh_burned@$PEER$ days = 1080 }
@@ -32,7 +35,11 @@ sh_record_exposure = {
         remove_country_flag = sh_helped@$PEER$
         remove_country_flag = sh_two_prompt@$PEER$
         remove_country_flag = sh_warned@$PEER$
-        log = "SIHAI EXPOSED bilateral pause, operation unknown"
+        if = {
+            limit = { sh_own_exposure = { PEER = $PEER$ } }
+            log = "SIHAI EXPOSED bilateral pause, operation unknown"
+        }
+        else = { log = "SIHAI BLACKMAIL bilateral pause, operation unknown" }
     }
 }
 
