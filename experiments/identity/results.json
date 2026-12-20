@@ -1,6 +1,6 @@
 {
   "scope": "Static direct references and offline proxy cases only",
-  "files": 77,
+  "files": 83,
   "authority": [
     "is_democratic_authority",
     "is_oligarchic_authority",
@@ -186,6 +186,11 @@
         "value": "yes"
       },
       {
+        "file": "common/scripted_effects/sihai_plan.txt",
+        "line": 79,
+        "value": "yes"
+      },
+      {
         "file": "common/scripted_effects/sihai_shelter.txt",
         "line": 23,
         "value": "yes"
@@ -230,6 +235,11 @@
       {
         "file": "common/scripted_effects/sihai_passage.txt",
         "line": 37,
+        "value": "yes"
+      },
+      {
+        "file": "common/scripted_effects/sihai_plan.txt",
+        "line": 81,
         "value": "yes"
       },
       {
@@ -290,6 +300,21 @@
         "value": "no"
       },
       {
+        "file": "common/ai_budget/sihai_plan.txt",
+        "line": 62,
+        "value": "no"
+      },
+      {
+        "file": "common/ai_budget/sihai_plan.txt",
+        "line": 76,
+        "value": "yes"
+      },
+      {
+        "file": "common/ai_budget/sihai_plan.txt",
+        "line": 83,
+        "value": "no"
+      },
+      {
         "file": "common/scripted_effects/sihai_context.txt",
         "line": 60,
         "value": "no"
@@ -302,6 +327,26 @@
       {
         "file": "common/scripted_triggers/sihai_local.txt",
         "line": 60,
+        "value": "yes"
+      },
+      {
+        "file": "common/scripted_triggers/sihai_plan.txt",
+        "line": 338,
+        "value": "no"
+      },
+      {
+        "file": "common/scripted_triggers/sihai_plan.txt",
+        "line": 342,
+        "value": "yes"
+      },
+      {
+        "file": "common/scripted_triggers/sihai_plan.txt",
+        "line": 358,
+        "value": "no"
+      },
+      {
+        "file": "common/scripted_triggers/sihai_plan.txt",
+        "line": 362,
         "value": "yes"
       },
       {
@@ -367,6 +412,11 @@
         "value": "yes"
       },
       {
+        "file": "common/scripted_effects/sihai_plan.txt",
+        "line": 101,
+        "value": "yes"
+      },
+      {
         "file": "common/scripted_triggers/sihai.txt",
         "line": 188,
         "value": "no"
@@ -384,6 +434,11 @@
       {
         "file": "common/scripted_triggers/sihai_line.txt",
         "line": 132,
+        "value": "yes"
+      },
+      {
+        "file": "common/scripted_triggers/sihai_plan.txt",
+        "line": 309,
         "value": "yes"
       },
       {
@@ -434,6 +489,11 @@
         "value": "no"
       },
       {
+        "file": "common/scripted_triggers/sihai_plan.txt",
+        "line": 197,
+        "value": "no"
+      },
+      {
         "file": "common/scripted_triggers/sihai_response.txt",
         "line": 66,
         "value": "no"
@@ -449,166 +509,67 @@
         "value": "yes"
       }
     ],
-    "on_tradition_picked": [
-      {
-        "file": "common/on_actions/sihai.txt",
-        "line": 16,
-        "value": "{"
-      }
-    ],
-    "on_post_government_changed": [
-      {
-        "file": "common/on_actions/sihai.txt",
-        "line": 18,
-        "value": "{"
-      }
-    ],
-    "on_country_ethos_changed": [
-      {
-        "file": "common/on_actions/sihai.txt",
-        "line": 20,
-        "value": "{"
-      }
-    ],
-    "is_materialist": [
-      {
-        "file": "common/scripted_effects/sihai.txt",
-        "line": 91,
-        "value": "yes"
-      },
-      {
-        "file": "events/sihai_context.txt",
-        "line": 75,
-        "value": "yes"
-      }
-    ],
-    "is_megacorp": [
-      {
-        "file": "common/scripted_effects/sihai_passage.txt",
-        "line": 38,
-        "value": "yes"
-      },
-      {
-        "file": "common/scripted_triggers/sihai.txt",
-        "line": 187,
-        "value": "yes"
-      },
-      {
-        "file": "events/sihai.txt",
-        "line": 63,
-        "value": "yes"
-      },
-      {
-        "file": "events/sihai_context.txt",
-        "line": 112,
-        "value": "yes"
-      }
-    ],
-    "is_democratic_authority": [
-      {
-        "file": "common/scripted_effects/sihai_passage.txt",
-        "line": 39,
-        "value": "yes"
-      },
-      {
-        "file": "common/scripted_effects/sihai_shelter.txt",
-        "line": 54,
-        "value": "yes"
-      },
-      {
-        "file": "common/scripted_triggers/sihai_response.txt",
-        "line": 66,
-        "value": "no"
-      },
-      {
-        "file": "events/sihai.txt",
-        "line": 90,
-        "value": "yes"
-      },
-      {
-        "file": "events/sihai_context.txt",
-        "line": 99,
-        "value": "yes"
-      },
-      {
-        "file": "events/sihai_security.txt",
-        "line": 66,
-        "value": "yes"
-      }
-    ],
-    "is_imperial_authority": [
-      {
-        "file": "common/scripted_effects/sihai_passage.txt",
-        "line": 40,
-        "value": "yes"
-      },
-      {
-        "file": "events/sihai_context.txt",
-        "line": 74,
-        "value": "yes"
-      }
-    ],
-    "is_egalitarian": [
-      {
-        "file": "common/scripted_effects/sihai_shelter.txt",
-        "line": 49,
-        "value": "yes"
-      },
-      {
-        "file": "events/sihai.txt",
-        "line": 304,
-        "value": "yes"
-      }
-    ],
-    "is_authoritarian": [
-      {
-        "file": "common/scripted_effects/sihai_shelter.txt",
-        "line": 50,
-        "value": "yes"
-      },
-      {
-        "file": "events/sihai.txt",
-        "line": 89,
-        "value": "yes"
-      },
-      {
-        "file": "events/sihai.txt",
-        "line": 322,
-        "value": "yes"
-      }
-    ],
-    "is_fanatic_egalitarian": [
-      {
-        "file": "common/scripted_effects/sihai_shelter.txt",
-        "line": 52,
-        "value": "yes"
-      }
-    ],
-    "is_fanatic_authoritarian": [
-      {
-        "file": "common/scripted_effects/sihai_shelter.txt",
-        "line": 53,
-        "value": "yes"
-      }
-    ],
-    "is_homicidal": [
-      {
-        "file": "common/scripted_triggers/sihai.txt",
-        "line": 16,
-        "value": "no"
-      },
-      {
-        "file": "common/scripted_triggers/sihai_response.txt",
-        "line": 43,
-        "value": "no"
-      },
-      {
-        "file": "common/scripted_triggers/sihai_supply.txt",
-        "line": 9,
-        "value": "no"
-      }
-    ],
     "is_nomadic": [
+      {
+        "file": "common/ai_budget/sihai_plan.txt",
+        "line": 6,
+        "value": "no"
+      },
+      {
+        "file": "common/ai_budget/sihai_plan.txt",
+        "line": 13,
+        "value": "no"
+      },
+      {
+        "file": "common/ai_budget/sihai_plan.txt",
+        "line": 20,
+        "value": "no"
+      },
+      {
+        "file": "common/ai_budget/sihai_plan.txt",
+        "line": 27,
+        "value": "no"
+      },
+      {
+        "file": "common/ai_budget/sihai_plan.txt",
+        "line": 34,
+        "value": "no"
+      },
+      {
+        "file": "common/ai_budget/sihai_plan.txt",
+        "line": 41,
+        "value": "no"
+      },
+      {
+        "file": "common/ai_budget/sihai_plan.txt",
+        "line": 48,
+        "value": "no"
+      },
+      {
+        "file": "common/ai_budget/sihai_plan.txt",
+        "line": 55,
+        "value": "no"
+      },
+      {
+        "file": "common/ai_budget/sihai_plan.txt",
+        "line": 62,
+        "value": "no"
+      },
+      {
+        "file": "common/ai_budget/sihai_plan.txt",
+        "line": 69,
+        "value": "no"
+      },
+      {
+        "file": "common/ai_budget/sihai_plan.txt",
+        "line": 76,
+        "value": "no"
+      },
+      {
+        "file": "common/ai_budget/sihai_plan.txt",
+        "line": 83,
+        "value": "no"
+      },
       {
         "file": "common/scripted_triggers/sihai.txt",
         "line": 17,
@@ -632,6 +593,101 @@
       {
         "file": "common/scripted_triggers/sihai_local.txt",
         "line": 61,
+        "value": "no"
+      },
+      {
+        "file": "common/scripted_triggers/sihai_plan.txt",
+        "line": 3,
+        "value": "no"
+      },
+      {
+        "file": "common/scripted_triggers/sihai_plan.txt",
+        "line": 280,
+        "value": "no"
+      },
+      {
+        "file": "common/scripted_triggers/sihai_plan.txt",
+        "line": 288,
+        "value": "no"
+      },
+      {
+        "file": "common/scripted_triggers/sihai_plan.txt",
+        "line": 314,
+        "value": "no"
+      },
+      {
+        "file": "common/scripted_triggers/sihai_plan.txt",
+        "line": 318,
+        "value": "no"
+      },
+      {
+        "file": "common/scripted_triggers/sihai_plan.txt",
+        "line": 322,
+        "value": "no"
+      },
+      {
+        "file": "common/scripted_triggers/sihai_plan.txt",
+        "line": 326,
+        "value": "no"
+      },
+      {
+        "file": "common/scripted_triggers/sihai_plan.txt",
+        "line": 330,
+        "value": "no"
+      },
+      {
+        "file": "common/scripted_triggers/sihai_plan.txt",
+        "line": 334,
+        "value": "no"
+      },
+      {
+        "file": "common/scripted_triggers/sihai_plan.txt",
+        "line": 338,
+        "value": "no"
+      },
+      {
+        "file": "common/scripted_triggers/sihai_plan.txt",
+        "line": 342,
+        "value": "no"
+      },
+      {
+        "file": "common/scripted_triggers/sihai_plan.txt",
+        "line": 346,
+        "value": "no"
+      },
+      {
+        "file": "common/scripted_triggers/sihai_plan.txt",
+        "line": 350,
+        "value": "no"
+      },
+      {
+        "file": "common/scripted_triggers/sihai_plan.txt",
+        "line": 354,
+        "value": "no"
+      },
+      {
+        "file": "common/scripted_triggers/sihai_plan.txt",
+        "line": 358,
+        "value": "no"
+      },
+      {
+        "file": "common/scripted_triggers/sihai_plan.txt",
+        "line": 362,
+        "value": "no"
+      },
+      {
+        "file": "common/scripted_triggers/sihai_plan.txt",
+        "line": 366,
+        "value": "no"
+      },
+      {
+        "file": "common/scripted_triggers/sihai_plan.txt",
+        "line": 370,
+        "value": "no"
+      },
+      {
+        "file": "common/scripted_triggers/sihai_plan.txt",
+        "line": 374,
         "value": "no"
       },
       {
@@ -678,9 +734,29 @@
         "file": "events/sihai_orders.txt",
         "line": 25,
         "value": "no"
+      },
+      {
+        "file": "events/sihai_plan.txt",
+        "line": 255,
+        "value": "no"
       }
     ],
     "has_valid_civic": [
+      {
+        "file": "common/ai_budget/sihai_plan.txt",
+        "line": 13,
+        "value": "civic_private_prospectors"
+      },
+      {
+        "file": "common/scripted_effects/sihai_plan.txt",
+        "line": 131,
+        "value": "civic_shadow_council"
+      },
+      {
+        "file": "common/scripted_effects/sihai_plan.txt",
+        "line": 136,
+        "value": "civic_parliamentary_system"
+      },
       {
         "file": "common/scripted_triggers/sihai.txt",
         "line": 18,
@@ -722,40 +798,248 @@
         "value": "civic_inwards_perfection"
       }
     ],
-    "is_unfriendly": [
+    "on_tradition_picked": [
       {
-        "file": "common/scripted_triggers/sihai.txt",
-        "line": 161,
-        "value": "no"
+        "file": "common/on_actions/sihai.txt",
+        "line": 16,
+        "value": "{"
+      },
+      {
+        "file": "common/on_actions/sihai_plan.txt",
+        "line": 9,
+        "value": "{"
       }
     ],
-    "has_active_tradition": [
+    "on_post_government_changed": [
       {
-        "file": "common/scripted_triggers/sihai_context.txt",
-        "line": 73,
-        "value": "tr_virtuality_finish"
+        "file": "common/on_actions/sihai.txt",
+        "line": 18,
+        "value": "{"
+      }
+    ],
+    "on_country_ethos_changed": [
+      {
+        "file": "common/on_actions/sihai.txt",
+        "line": 20,
+        "value": "{"
+      }
+    ],
+    "on_election_started": [
+      {
+        "file": "common/on_actions/sihai_plan.txt",
+        "line": 1,
+        "value": "{"
+      }
+    ],
+    "on_election_ended": [
+      {
+        "file": "common/on_actions/sihai_plan.txt",
+        "line": 2,
+        "value": "{"
+      }
+    ],
+    "is_materialist": [
+      {
+        "file": "common/scripted_effects/sihai.txt",
+        "line": 92,
+        "value": "yes"
       },
       {
-        "file": "common/scripted_triggers/sihai_context.txt",
+        "file": "common/scripted_effects/sihai_plan.txt",
+        "line": 43,
+        "value": "yes"
+      },
+      {
+        "file": "events/sihai_context.txt",
         "line": 75,
-        "value": "tr_nanotech_1"
+        "value": "yes"
+      }
+    ],
+    "is_megacorp": [
+      {
+        "file": "common/scripted_effects/sihai_passage.txt",
+        "line": 38,
+        "value": "yes"
       },
       {
-        "file": "common/scripted_triggers/sihai_context.txt",
-        "line": 100,
-        "value": "tr_virtuality_finish"
+        "file": "common/scripted_triggers/sihai.txt",
+        "line": 187,
+        "value": "yes"
       },
       {
-        "file": "common/scripted_triggers/sihai_context.txt",
-        "line": 107,
-        "value": "tr_nanotech_1"
+        "file": "common/scripted_triggers/sihai_plan.txt",
+        "line": 10,
+        "value": "yes"
+      },
+      {
+        "file": "common/scripted_triggers/sihai_plan.txt",
+        "line": 174,
+        "value": "yes"
+      },
+      {
+        "file": "events/sihai.txt",
+        "line": 63,
+        "value": "yes"
+      },
+      {
+        "file": "events/sihai_context.txt",
+        "line": 112,
+        "value": "yes"
+      },
+      {
+        "file": "events/sihai_plan.txt",
+        "line": 79,
+        "value": "yes"
+      },
+      {
+        "file": "events/sihai_plan.txt",
+        "line": 89,
+        "value": "yes"
+      }
+    ],
+    "is_democratic_authority": [
+      {
+        "file": "common/scripted_effects/sihai_passage.txt",
+        "line": 39,
+        "value": "yes"
+      },
+      {
+        "file": "common/scripted_effects/sihai_plan.txt",
+        "line": 135,
+        "value": "yes"
+      },
+      {
+        "file": "common/scripted_effects/sihai_plan.txt",
+        "line": 149,
+        "value": "yes"
+      },
+      {
+        "file": "common/scripted_effects/sihai_shelter.txt",
+        "line": 54,
+        "value": "yes"
+      },
+      {
+        "file": "common/scripted_triggers/sihai_plan.txt",
+        "line": 9,
+        "value": "yes"
+      },
+      {
+        "file": "common/scripted_triggers/sihai_response.txt",
+        "line": 66,
+        "value": "no"
+      },
+      {
+        "file": "events/sihai.txt",
+        "line": 90,
+        "value": "yes"
+      },
+      {
+        "file": "events/sihai_context.txt",
+        "line": 99,
+        "value": "yes"
+      },
+      {
+        "file": "events/sihai_plan.txt",
+        "line": 16,
+        "value": "yes"
+      },
+      {
+        "file": "events/sihai_plan.txt",
+        "line": 44,
+        "value": "yes"
+      },
+      {
+        "file": "events/sihai_plan.txt",
+        "line": 45,
+        "value": "no"
+      },
+      {
+        "file": "events/sihai_plan.txt",
+        "line": 171,
+        "value": "yes"
+      },
+      {
+        "file": "events/sihai_security.txt",
+        "line": 66,
+        "value": "yes"
+      }
+    ],
+    "is_imperial_authority": [
+      {
+        "file": "common/scripted_effects/sihai_passage.txt",
+        "line": 40,
+        "value": "yes"
+      },
+      {
+        "file": "events/sihai_context.txt",
+        "line": 74,
+        "value": "yes"
+      }
+    ],
+    "is_spiritualist": [
+      {
+        "file": "common/scripted_effects/sihai_plan.txt",
+        "line": 54,
+        "value": "yes"
+      },
+      {
+        "file": "events/sihai_context.txt",
+        "line": 97,
+        "value": "yes"
+      }
+    ],
+    "is_egalitarian": [
+      {
+        "file": "common/scripted_effects/sihai_plan.txt",
+        "line": 55,
+        "value": "yes"
+      },
+      {
+        "file": "common/scripted_effects/sihai_plan.txt",
+        "line": 136,
+        "value": "yes"
+      },
+      {
+        "file": "common/scripted_effects/sihai_shelter.txt",
+        "line": 49,
+        "value": "yes"
+      },
+      {
+        "file": "events/sihai.txt",
+        "line": 304,
+        "value": "yes"
       }
     ],
     "is_gestalt": [
       {
+        "file": "common/scripted_effects/sihai_plan.txt",
+        "line": 57,
+        "value": "yes"
+      },
+      {
         "file": "common/scripted_triggers/sihai_line.txt",
         "line": 133,
         "value": "yes"
+      },
+      {
+        "file": "common/scripted_triggers/sihai_plan.txt",
+        "line": 4,
+        "value": "no"
+      },
+      {
+        "file": "common/scripted_triggers/sihai_plan.txt",
+        "line": 20,
+        "value": "no"
+      },
+      {
+        "file": "common/scripted_triggers/sihai_plan.txt",
+        "line": 49,
+        "value": "no"
+      },
+      {
+        "file": "common/scripted_triggers/sihai_plan.txt",
+        "line": 76,
+        "value": "no"
       },
       {
         "file": "common/scripted_triggers/sihai_response.txt",
@@ -808,6 +1092,208 @@
         "value": "no"
       }
     ],
+    "is_authoritarian": [
+      {
+        "file": "common/scripted_effects/sihai_plan.txt",
+        "line": 102,
+        "value": "yes"
+      },
+      {
+        "file": "common/scripted_effects/sihai_shelter.txt",
+        "line": 50,
+        "value": "yes"
+      },
+      {
+        "file": "events/sihai.txt",
+        "line": 89,
+        "value": "yes"
+      },
+      {
+        "file": "events/sihai.txt",
+        "line": 322,
+        "value": "yes"
+      }
+    ],
+    "is_fanatic_egalitarian": [
+      {
+        "file": "common/scripted_effects/sihai_shelter.txt",
+        "line": 52,
+        "value": "yes"
+      }
+    ],
+    "is_fanatic_authoritarian": [
+      {
+        "file": "common/scripted_effects/sihai_shelter.txt",
+        "line": 53,
+        "value": "yes"
+      }
+    ],
+    "is_homicidal": [
+      {
+        "file": "common/scripted_triggers/sihai.txt",
+        "line": 16,
+        "value": "no"
+      },
+      {
+        "file": "common/scripted_triggers/sihai_response.txt",
+        "line": 43,
+        "value": "no"
+      },
+      {
+        "file": "common/scripted_triggers/sihai_supply.txt",
+        "line": 9,
+        "value": "no"
+      }
+    ],
+    "is_unfriendly": [
+      {
+        "file": "common/scripted_triggers/sihai.txt",
+        "line": 161,
+        "value": "no"
+      }
+    ],
+    "has_active_tradition": [
+      {
+        "file": "common/scripted_triggers/sihai_context.txt",
+        "line": 73,
+        "value": "tr_virtuality_finish"
+      },
+      {
+        "file": "common/scripted_triggers/sihai_context.txt",
+        "line": 75,
+        "value": "tr_nanotech_1"
+      },
+      {
+        "file": "common/scripted_triggers/sihai_context.txt",
+        "line": 100,
+        "value": "tr_virtuality_finish"
+      },
+      {
+        "file": "common/scripted_triggers/sihai_context.txt",
+        "line": 107,
+        "value": "tr_nanotech_1"
+      },
+      {
+        "file": "common/scripted_triggers/sihai_plan.txt",
+        "line": 247,
+        "value": "tr_cybernetics_adopt"
+      },
+      {
+        "file": "common/scripted_triggers/sihai_plan.txt",
+        "line": 247,
+        "value": "tr_cybernetics_finish"
+      },
+      {
+        "file": "common/scripted_triggers/sihai_plan.txt",
+        "line": 248,
+        "value": "tr_cybernetics_assimilator_adopt"
+      },
+      {
+        "file": "common/scripted_triggers/sihai_plan.txt",
+        "line": 248,
+        "value": "tr_cybernetics_assimilator_finish"
+      },
+      {
+        "file": "common/scripted_triggers/sihai_plan.txt",
+        "line": 249,
+        "value": "tr_synthetics_adopt"
+      },
+      {
+        "file": "common/scripted_triggers/sihai_plan.txt",
+        "line": 249,
+        "value": "tr_synthetics_finish"
+      },
+      {
+        "file": "common/scripted_triggers/sihai_plan.txt",
+        "line": 250,
+        "value": "tr_modularity_adopt"
+      },
+      {
+        "file": "common/scripted_triggers/sihai_plan.txt",
+        "line": 250,
+        "value": "tr_modularity_finish"
+      },
+      {
+        "file": "common/scripted_triggers/sihai_plan.txt",
+        "line": 251,
+        "value": "tr_virtuality_adopt"
+      },
+      {
+        "file": "common/scripted_triggers/sihai_plan.txt",
+        "line": 251,
+        "value": "tr_virtuality_finish"
+      },
+      {
+        "file": "common/scripted_triggers/sihai_plan.txt",
+        "line": 252,
+        "value": "tr_nanotech_adopt"
+      },
+      {
+        "file": "common/scripted_triggers/sihai_plan.txt",
+        "line": 252,
+        "value": "tr_nanotech_finish"
+      },
+      {
+        "file": "common/scripted_triggers/sihai_plan.txt",
+        "line": 258,
+        "value": "tr_genetics_adopt"
+      },
+      {
+        "file": "common/scripted_triggers/sihai_plan.txt",
+        "line": 258,
+        "value": "tr_genetics_finish"
+      },
+      {
+        "file": "common/scripted_triggers/sihai_plan.txt",
+        "line": 259,
+        "value": "tr_cloning_adopt"
+      },
+      {
+        "file": "common/scripted_triggers/sihai_plan.txt",
+        "line": 259,
+        "value": "tr_cloning_finish"
+      },
+      {
+        "file": "common/scripted_triggers/sihai_plan.txt",
+        "line": 260,
+        "value": "tr_purity_adopt"
+      },
+      {
+        "file": "common/scripted_triggers/sihai_plan.txt",
+        "line": 260,
+        "value": "tr_purity_finish"
+      },
+      {
+        "file": "common/scripted_triggers/sihai_plan.txt",
+        "line": 261,
+        "value": "tr_mutation_adopt"
+      },
+      {
+        "file": "common/scripted_triggers/sihai_plan.txt",
+        "line": 261,
+        "value": "tr_mutation_finish"
+      },
+      {
+        "file": "common/scripted_triggers/sihai_plan.txt",
+        "line": 262,
+        "value": "tr_psionics_adopt"
+      },
+      {
+        "file": "common/scripted_triggers/sihai_plan.txt",
+        "line": 262,
+        "value": "tr_psionics_finish"
+      },
+      {
+        "file": "common/scripted_triggers/sihai_plan.txt",
+        "line": 263,
+        "value": "tr_psionics_shroud_adopt"
+      },
+      {
+        "file": "common/scripted_triggers/sihai_plan.txt",
+        "line": 263,
+        "value": "tr_psionics_shroud_finish"
+      }
+    ],
     "is_genocidal_infernal": [
       {
         "file": "common/scripted_triggers/sihai_passage.txt",
@@ -822,18 +1308,57 @@
         "value": "civic_machine_terminator"
       }
     ],
+    "has_election_type": [
+      {
+        "file": "common/scripted_triggers/sihai_plan.txt",
+        "line": 9,
+        "value": "democratic"
+      },
+      {
+        "file": "common/scripted_triggers/sihai_plan.txt",
+        "line": 10,
+        "value": "oligarchic"
+      }
+    ],
+    "is_oligarchic_authority": [
+      {
+        "file": "common/scripted_triggers/sihai_plan.txt",
+        "line": 10,
+        "value": "yes"
+      },
+      {
+        "file": "events/sihai_context.txt",
+        "line": 113,
+        "value": "yes"
+      }
+    ],
+    "has_trait": [
+      {
+        "file": "common/scripted_triggers/sihai_plan.txt",
+        "line": 36,
+        "value": "trait_ingenious"
+      },
+      {
+        "file": "common/scripted_triggers/sihai_plan.txt",
+        "line": 65,
+        "value": "trait_agrarian"
+      },
+      {
+        "file": "common/scripted_triggers/sihai_plan.txt",
+        "line": 92,
+        "value": "trait_industrious"
+      },
+      {
+        "file": "common/scripted_triggers/sihai_shelter.txt",
+        "line": 38,
+        "value": "trait_hive_mind"
+      }
+    ],
     "has_citizenship_type": [
       {
         "file": "common/scripted_triggers/sihai_shelter.txt",
         "line": 37,
         "value": "{"
-      }
-    ],
-    "has_trait": [
-      {
-        "file": "common/scripted_triggers/sihai_shelter.txt",
-        "line": 38,
-        "value": "trait_hive_mind"
       }
     ],
     "is_robotic": [
@@ -897,24 +1422,10 @@
         "value": "yes"
       }
     ],
-    "is_spiritualist": [
-      {
-        "file": "events/sihai_context.txt",
-        "line": 97,
-        "value": "yes"
-      }
-    ],
     "is_fanatic_spiritualist": [
       {
         "file": "events/sihai_context.txt",
         "line": 98,
-        "value": "yes"
-      }
-    ],
-    "is_oligarchic_authority": [
-      {
-        "file": "events/sihai_context.txt",
-        "line": 113,
         "value": "yes"
       }
     ],

@@ -1,0 +1,493 @@
+# Add only uniquely named focus subplans. No income goals, scaling or tier changes.
+basic_economy_plan = {
+    subplan = {
+        set_name = "sihai_basic_energy"
+        potential = { sh_target_energy = yes }
+        focus = { energy = 6 }
+    }
+    subplan = {
+        set_name = "sihai_basic_food"
+        potential = { sh_target_food = yes }
+        focus = { food = 6 }
+    }
+    subplan = {
+        set_name = "sihai_basic_minerals"
+        potential = { sh_target_minerals = yes }
+        focus = { minerals = 12 }
+    }
+    subplan = {
+        set_name = "sihai_basic_consumer_goods"
+        potential = { sh_target_consumer_goods = yes }
+        focus = { consumer_goods = 6 }
+    }
+    subplan = {
+        set_name = "sihai_basic_resupply"
+        potential = { sh_target_resupply = yes }
+        focus = { energy = 8 }
+    }
+    subplan = {
+        set_name = "sihai_basic_home"
+        potential = { sh_target_home = yes }
+        focus = { energy = 6 minerals = 8 }
+    }
+    subplan = {
+        set_name = "sihai_basic_hulls"
+        potential = { sh_target_hulls = yes }
+        focus = { alloys = 8 }
+    }
+    subplan = {
+        set_name = "sihai_basic_organics"
+        potential = { sh_target_organics = yes }
+        focus = { food = 10 }
+    }
+    subplan = {
+        set_name = "sihai_basic_commerce"
+        potential = { sh_target_commerce = yes }
+        focus = { trade = 12 }
+    }
+    subplan = {
+        set_name = "sihai_basic_debate"
+        potential = { sh_target_debate = yes }
+        focus = { unity = 12 }
+    }
+    subplan = {
+        set_name = "sihai_basic_coalition"
+        potential = { sh_target_coalition = yes }
+        focus = { unity = 7 }
+    }
+    subplan = {
+        set_name = "sihai_basic_land"
+        potential = { sh_target_land = yes }
+        focus = { alloys = 10 }
+    }
+    subplan = {
+        set_name = "sihai_basic_habitat"
+        potential = { sh_target_habitat = yes }
+        focus = { food = 12 }
+    }
+    subplan = {
+        set_name = "sihai_basic_engineering"
+        potential = { sh_target_engineering = yes }
+        focus = { engineering_research = 45 }
+    }
+    subplan = {
+        set_name = "sihai_basic_society"
+        potential = { sh_target_society = yes }
+        focus = { society_research = 45 }
+    }
+    subplan = {
+        set_name = "sihai_basic_general"
+        potential = { sh_target_general = yes }
+        focus = { physics_research = 26 society_research = 26 engineering_research = 26 }
+    }
+}
+intermediate_economy_plan = {
+    subplan = {
+        set_name = "sihai_intermediate_energy"
+        potential = { sh_target_energy = yes }
+        focus = { energy = 12 }
+    }
+    subplan = {
+        set_name = "sihai_intermediate_food"
+        potential = { sh_target_food = yes }
+        focus = { food = 12 }
+    }
+    subplan = {
+        set_name = "sihai_intermediate_minerals"
+        potential = { sh_target_minerals = yes }
+        focus = { minerals = 24 }
+    }
+    subplan = {
+        set_name = "sihai_intermediate_consumer_goods"
+        potential = { sh_target_consumer_goods = yes }
+        focus = { consumer_goods = 12 }
+    }
+    subplan = {
+        set_name = "sihai_intermediate_resupply"
+        potential = { sh_target_resupply = yes }
+        focus = { energy = 16 }
+    }
+    subplan = {
+        set_name = "sihai_intermediate_home"
+        potential = { sh_target_home = yes }
+        focus = { energy = 12 minerals = 16 }
+    }
+    subplan = {
+        set_name = "sihai_intermediate_hulls"
+        potential = { sh_target_hulls = yes }
+        focus = { alloys = 16 }
+    }
+    subplan = {
+        set_name = "sihai_intermediate_organics"
+        potential = { sh_target_organics = yes }
+        focus = { food = 20 }
+    }
+    subplan = {
+        set_name = "sihai_intermediate_commerce"
+        potential = { sh_target_commerce = yes }
+        focus = { trade = 24 }
+    }
+    subplan = {
+        set_name = "sihai_intermediate_debate"
+        potential = { sh_target_debate = yes }
+        focus = { unity = 24 }
+    }
+    subplan = {
+        set_name = "sihai_intermediate_coalition"
+        potential = { sh_target_coalition = yes }
+        focus = { unity = 14 }
+    }
+    subplan = {
+        set_name = "sihai_intermediate_land"
+        potential = { sh_target_land = yes }
+        focus = { alloys = 20 }
+    }
+    subplan = {
+        set_name = "sihai_intermediate_habitat"
+        potential = { sh_target_habitat = yes }
+        focus = { food = 24 }
+    }
+    subplan = {
+        set_name = "sihai_intermediate_engineering"
+        potential = { sh_target_engineering = yes }
+        focus = { engineering_research = 90 }
+    }
+    subplan = {
+        set_name = "sihai_intermediate_society"
+        potential = { sh_target_society = yes }
+        focus = { society_research = 90 }
+    }
+    subplan = {
+        set_name = "sihai_intermediate_general"
+        potential = { sh_target_general = yes }
+        focus = { physics_research = 52 society_research = 52 engineering_research = 52 }
+    }
+}
+advanced_economy_plan = {
+    subplan = {
+        set_name = "sihai_advanced_energy"
+        potential = { sh_target_energy = yes }
+        focus = { energy = 18 }
+    }
+    subplan = {
+        set_name = "sihai_advanced_food"
+        potential = { sh_target_food = yes }
+        focus = { food = 18 }
+    }
+    subplan = {
+        set_name = "sihai_advanced_minerals"
+        potential = { sh_target_minerals = yes }
+        focus = { minerals = 36 }
+    }
+    subplan = {
+        set_name = "sihai_advanced_consumer_goods"
+        potential = { sh_target_consumer_goods = yes }
+        focus = { consumer_goods = 18 }
+    }
+    subplan = {
+        set_name = "sihai_advanced_resupply"
+        potential = { sh_target_resupply = yes }
+        focus = { energy = 24 }
+    }
+    subplan = {
+        set_name = "sihai_advanced_home"
+        potential = { sh_target_home = yes }
+        focus = { energy = 18 minerals = 24 }
+    }
+    subplan = {
+        set_name = "sihai_advanced_hulls"
+        potential = { sh_target_hulls = yes }
+        focus = { alloys = 24 }
+    }
+    subplan = {
+        set_name = "sihai_advanced_organics"
+        potential = { sh_target_organics = yes }
+        focus = { food = 30 }
+    }
+    subplan = {
+        set_name = "sihai_advanced_commerce"
+        potential = { sh_target_commerce = yes }
+        focus = { trade = 36 }
+    }
+    subplan = {
+        set_name = "sihai_advanced_debate"
+        potential = { sh_target_debate = yes }
+        focus = { unity = 36 }
+    }
+    subplan = {
+        set_name = "sihai_advanced_coalition"
+        potential = { sh_target_coalition = yes }
+        focus = { unity = 21 }
+    }
+    subplan = {
+        set_name = "sihai_advanced_land"
+        potential = { sh_target_land = yes }
+        focus = { alloys = 30 }
+    }
+    subplan = {
+        set_name = "sihai_advanced_habitat"
+        potential = { sh_target_habitat = yes }
+        focus = { food = 36 }
+    }
+    subplan = {
+        set_name = "sihai_advanced_engineering"
+        potential = { sh_target_engineering = yes }
+        focus = { engineering_research = 135 }
+    }
+    subplan = {
+        set_name = "sihai_advanced_society"
+        potential = { sh_target_society = yes }
+        focus = { society_research = 135 }
+    }
+    subplan = {
+        set_name = "sihai_advanced_general"
+        potential = { sh_target_general = yes }
+        focus = { physics_research = 78 society_research = 78 engineering_research = 78 }
+    }
+}
+mature_economy_plan = {
+    subplan = {
+        set_name = "sihai_mature_energy"
+        potential = { sh_target_energy = yes }
+        focus = { energy = 24 }
+    }
+    subplan = {
+        set_name = "sihai_mature_food"
+        potential = { sh_target_food = yes }
+        focus = { food = 24 }
+    }
+    subplan = {
+        set_name = "sihai_mature_minerals"
+        potential = { sh_target_minerals = yes }
+        focus = { minerals = 48 }
+    }
+    subplan = {
+        set_name = "sihai_mature_consumer_goods"
+        potential = { sh_target_consumer_goods = yes }
+        focus = { consumer_goods = 24 }
+    }
+    subplan = {
+        set_name = "sihai_mature_resupply"
+        potential = { sh_target_resupply = yes }
+        focus = { energy = 32 }
+    }
+    subplan = {
+        set_name = "sihai_mature_home"
+        potential = { sh_target_home = yes }
+        focus = { energy = 24 minerals = 32 }
+    }
+    subplan = {
+        set_name = "sihai_mature_hulls"
+        potential = { sh_target_hulls = yes }
+        focus = { alloys = 32 }
+    }
+    subplan = {
+        set_name = "sihai_mature_organics"
+        potential = { sh_target_organics = yes }
+        focus = { food = 40 }
+    }
+    subplan = {
+        set_name = "sihai_mature_commerce"
+        potential = { sh_target_commerce = yes }
+        focus = { trade = 48 }
+    }
+    subplan = {
+        set_name = "sihai_mature_debate"
+        potential = { sh_target_debate = yes }
+        focus = { unity = 48 }
+    }
+    subplan = {
+        set_name = "sihai_mature_coalition"
+        potential = { sh_target_coalition = yes }
+        focus = { unity = 28 }
+    }
+    subplan = {
+        set_name = "sihai_mature_land"
+        potential = { sh_target_land = yes }
+        focus = { alloys = 40 }
+    }
+    subplan = {
+        set_name = "sihai_mature_habitat"
+        potential = { sh_target_habitat = yes }
+        focus = { food = 48 }
+    }
+    subplan = {
+        set_name = "sihai_mature_engineering"
+        potential = { sh_target_engineering = yes }
+        focus = { engineering_research = 180 }
+    }
+    subplan = {
+        set_name = "sihai_mature_society"
+        potential = { sh_target_society = yes }
+        focus = { society_research = 180 }
+    }
+    subplan = {
+        set_name = "sihai_mature_general"
+        potential = { sh_target_general = yes }
+        focus = { physics_research = 104 society_research = 104 engineering_research = 104 }
+    }
+}
+endgame_economy_plan = {
+    subplan = {
+        set_name = "sihai_endgame_energy"
+        potential = { sh_target_energy = yes }
+        focus = { energy = 30 }
+    }
+    subplan = {
+        set_name = "sihai_endgame_food"
+        potential = { sh_target_food = yes }
+        focus = { food = 30 }
+    }
+    subplan = {
+        set_name = "sihai_endgame_minerals"
+        potential = { sh_target_minerals = yes }
+        focus = { minerals = 60 }
+    }
+    subplan = {
+        set_name = "sihai_endgame_consumer_goods"
+        potential = { sh_target_consumer_goods = yes }
+        focus = { consumer_goods = 30 }
+    }
+    subplan = {
+        set_name = "sihai_endgame_resupply"
+        potential = { sh_target_resupply = yes }
+        focus = { energy = 40 }
+    }
+    subplan = {
+        set_name = "sihai_endgame_home"
+        potential = { sh_target_home = yes }
+        focus = { energy = 30 minerals = 40 }
+    }
+    subplan = {
+        set_name = "sihai_endgame_hulls"
+        potential = { sh_target_hulls = yes }
+        focus = { alloys = 40 }
+    }
+    subplan = {
+        set_name = "sihai_endgame_organics"
+        potential = { sh_target_organics = yes }
+        focus = { food = 50 }
+    }
+    subplan = {
+        set_name = "sihai_endgame_commerce"
+        potential = { sh_target_commerce = yes }
+        focus = { trade = 60 }
+    }
+    subplan = {
+        set_name = "sihai_endgame_debate"
+        potential = { sh_target_debate = yes }
+        focus = { unity = 60 }
+    }
+    subplan = {
+        set_name = "sihai_endgame_coalition"
+        potential = { sh_target_coalition = yes }
+        focus = { unity = 35 }
+    }
+    subplan = {
+        set_name = "sihai_endgame_land"
+        potential = { sh_target_land = yes }
+        focus = { alloys = 50 }
+    }
+    subplan = {
+        set_name = "sihai_endgame_habitat"
+        potential = { sh_target_habitat = yes }
+        focus = { food = 60 }
+    }
+    subplan = {
+        set_name = "sihai_endgame_engineering"
+        potential = { sh_target_engineering = yes }
+        focus = { engineering_research = 225 }
+    }
+    subplan = {
+        set_name = "sihai_endgame_society"
+        potential = { sh_target_society = yes }
+        focus = { society_research = 225 }
+    }
+    subplan = {
+        set_name = "sihai_endgame_general"
+        potential = { sh_target_general = yes }
+        focus = { physics_research = 130 society_research = 130 engineering_research = 130 }
+    }
+}
+beyond_endgame_economy_plan = {
+    subplan = {
+        set_name = "sihai_beyond_endgame_energy"
+        potential = { sh_target_energy = yes }
+        focus = { energy = 36 }
+    }
+    subplan = {
+        set_name = "sihai_beyond_endgame_food"
+        potential = { sh_target_food = yes }
+        focus = { food = 36 }
+    }
+    subplan = {
+        set_name = "sihai_beyond_endgame_minerals"
+        potential = { sh_target_minerals = yes }
+        focus = { minerals = 72 }
+    }
+    subplan = {
+        set_name = "sihai_beyond_endgame_consumer_goods"
+        potential = { sh_target_consumer_goods = yes }
+        focus = { consumer_goods = 36 }
+    }
+    subplan = {
+        set_name = "sihai_beyond_endgame_resupply"
+        potential = { sh_target_resupply = yes }
+        focus = { energy = 48 }
+    }
+    subplan = {
+        set_name = "sihai_beyond_endgame_home"
+        potential = { sh_target_home = yes }
+        focus = { energy = 36 minerals = 48 }
+    }
+    subplan = {
+        set_name = "sihai_beyond_endgame_hulls"
+        potential = { sh_target_hulls = yes }
+        focus = { alloys = 48 }
+    }
+    subplan = {
+        set_name = "sihai_beyond_endgame_organics"
+        potential = { sh_target_organics = yes }
+        focus = { food = 60 }
+    }
+    subplan = {
+        set_name = "sihai_beyond_endgame_commerce"
+        potential = { sh_target_commerce = yes }
+        focus = { trade = 72 }
+    }
+    subplan = {
+        set_name = "sihai_beyond_endgame_debate"
+        potential = { sh_target_debate = yes }
+        focus = { unity = 72 }
+    }
+    subplan = {
+        set_name = "sihai_beyond_endgame_coalition"
+        potential = { sh_target_coalition = yes }
+        focus = { unity = 42 }
+    }
+    subplan = {
+        set_name = "sihai_beyond_endgame_land"
+        potential = { sh_target_land = yes }
+        focus = { alloys = 60 }
+    }
+    subplan = {
+        set_name = "sihai_beyond_endgame_habitat"
+        potential = { sh_target_habitat = yes }
+        focus = { food = 72 }
+    }
+    subplan = {
+        set_name = "sihai_beyond_endgame_engineering"
+        potential = { sh_target_engineering = yes }
+        focus = { engineering_research = 270 }
+    }
+    subplan = {
+        set_name = "sihai_beyond_endgame_society"
+        potential = { sh_target_society = yes }
+        focus = { society_research = 270 }
+    }
+    subplan = {
+        set_name = "sihai_beyond_endgame_general"
+        potential = { sh_target_general = yes }
+        focus = { physics_research = 156 society_research = 156 engineering_research = 156 }
+    }
+}

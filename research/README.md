@@ -1,5 +1,7 @@
 # 《群星》4.6.2 的 AI 操作与四海 0.24.0
 
+> 最新[需求与缺口](REQUIREMENTS.zh.md)和[整合验证](../experiments/mandate/README.md)提供当前状态。生成的离线交互表通过 action-links.json 将每类历史操作关联到一条现行需求。关联仅按主题，不表明全面接管该操作。
+
 > 下文按 0.24.0 归档。0.25.0 增加了有限条件下的舰队学说变更，见[战损与造舰实测](../experiments/combat/README.md)。
 
 **四海目前改变的是部分战略选择。** 单机实验已观测到原生政策变化、开放边境和谍报活动。预算和情报策略的改变只提供偏好，具体选址、派船、出价、投票与大部分内政仍由原版决定。[实机证据范围](../COVERAGE.zh.md)　·　[七个社区项目](PEERS.zh.md)　·　[建设对照](../experiments/colony/README.md)

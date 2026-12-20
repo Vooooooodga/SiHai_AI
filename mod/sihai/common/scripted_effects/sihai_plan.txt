@@ -1,0 +1,314 @@
+sh_cancel_session = {
+    remove_country_flag = sh_vote_open
+    remove_country_flag = sh_counting
+    remove_country_flag = sh_new_mandate
+    remove_country_flag = sh_bloc_changed
+    remove_country_flag = sh_uneasy
+    remove_country_flag = sh_mutual
+    sh_end_plan = yes
+}
+
+sh_end_plan = {
+    remove_country_flag = sh_progress_lab
+    remove_country_flag = sh_progress_civic
+    remove_country_flag = sh_progress_firm
+    remove_country_flag = sh_progress_pact
+    remove_country_flag = sh_progress_site
+    remove_country_flag = sh_progress_claim
+    remove_country_flag = sh_bill_lab
+    remove_country_flag = sh_bill_civic
+    remove_country_flag = sh_bill_firm
+    remove_country_flag = sh_bill_pact
+    remove_country_flag = sh_bill_site
+    remove_country_flag = sh_bill_claim
+    remove_country_flag = sh_debate
+    remove_country_flag = sh_strict_debate
+    remove_country_flag = sh_plan_live
+    remove_country_flag = sh_plan_midpoint
+    remove_country_flag = sh_civilian_rebuild
+    remove_country_flag = sh_joint_reserve
+    remove_country_flag = sh_wear_limit
+    remove_country_flag = sh_military_call
+    remove_country_flag = sh_supply_call
+    remove_country_flag = sh_make_energy
+    remove_country_flag = sh_make_food
+    remove_country_flag = sh_make_minerals
+    remove_country_flag = sh_make_consumer_goods
+}
+
+sh_propose = {
+    random_list = {
+        24 = {
+            modifier = { factor = 0 sh_knowledge_economy = no }
+            modifier = { factor = 1.45 is_materialist = yes }
+            modifier = { factor = 1.4 num_research_agreements > 0 }
+            modifier = { factor = 1.25 has_country_flag = sh_knowledge }
+            modifier = { factor = 1.35 OR = { sh_transition_society = yes sh_transition_engineering = yes } }
+            modifier = { factor = 1.35 is_difficulty > 2 has_country_flag = sh_learned_lab }
+            modifier = { factor = 0.5 is_difficulty > 2 has_country_flag = sh_strain_lab }
+            modifier = { factor = 1.18 has_country_flag = sh_uneasy }
+            set_timed_country_flag = { flag = sh_bill_lab days = 375 }
+        }
+        17 = {
+            modifier = { factor = 0 sh_domestic_offer = no }
+            modifier = { factor = 1.4 is_spiritualist = yes }
+            modifier = { factor = 1.25 is_egalitarian = yes }
+            modifier = { factor = 1.2 has_agenda_selected = no }
+            modifier = { factor = 1.3 is_gestalt = yes }
+            modifier = { factor = 1.35 is_difficulty > 2 has_country_flag = sh_learned_civic }
+            modifier = { factor = 0.5 is_difficulty > 2 has_country_flag = sh_strain_civic }
+            modifier = { factor = 1.18 has_country_flag = sh_uneasy }
+            set_timed_country_flag = { flag = sh_bill_civic days = 375 }
+        }
+        19 = {
+            modifier = { factor = 0 sh_new_capital = no }
+            modifier = { factor = 1.5 has_country_flag = sh_open_trade }
+            modifier = { factor = 1.25 has_country_flag = sh_office_added }
+            modifier = { factor = 1.25 has_country_flag = sh_bridge }
+            modifier = { factor = 1.35 is_difficulty > 2 has_country_flag = sh_learned_firm }
+            modifier = { factor = 0.5 is_difficulty > 2 has_country_flag = sh_strain_firm }
+            modifier = { factor = 0.55 has_country_flag = sh_uneasy }
+            modifier = { factor = 1.2 has_country_flag = sh_mutual }
+            set_timed_country_flag = { flag = sh_bill_firm days = 375 }
+        }
+        20 = {
+            modifier = { factor = 0 sh_coalition = no }
+            modifier = { factor = 1.4 has_federation = yes }
+            modifier = { factor = 1.3 has_country_flag = sh_ally_fighting }
+            modifier = { factor = 1.65 has_country_flag = sh_bridge }
+            modifier = { factor = 1.35 is_xenophile = yes }
+            modifier = { factor = 1.3 sh_contract = yes }
+            modifier = { factor = 0.65 is_xenophobe = yes }
+            modifier = { factor = 1.35 is_difficulty > 2 has_country_flag = sh_learned_pact }
+            modifier = { factor = 0.5 is_difficulty > 2 has_country_flag = sh_strain_pact }
+            modifier = { factor = 0.55 has_country_flag = sh_uneasy }
+            modifier = { factor = 1.2 has_country_flag = sh_mutual }
+            set_timed_country_flag = { flag = sh_bill_pact days = 375 }
+        }
+        28 = {
+            modifier = { factor = 0 sh_asset_plan = no }
+            modifier = { factor = 1.5 sh_early = yes }
+            modifier = { factor = 1.5 sh_large_project = yes }
+            modifier = { factor = 1.3 has_country_flag = sh_frontier_fit }
+            modifier = { factor = 1.35 is_difficulty > 2 has_country_flag = sh_learned_site }
+            modifier = { factor = 0.5 is_difficulty > 2 has_country_flag = sh_strain_site }
+            modifier = { factor = 0.55 has_country_flag = sh_uneasy }
+            modifier = { factor = 1.2 has_country_flag = sh_mutual }
+            set_timed_country_flag = { flag = sh_bill_site days = 375 }
+        }
+        12 = {
+            modifier = { factor = 0 sh_counterclaim = no }
+            modifier = { factor = 1.5 is_militarist = yes }
+            modifier = { factor = 1.1 is_authoritarian = yes }
+            modifier = { factor = 0.55 has_federation = yes }
+            modifier = { factor = 1.35 is_difficulty > 2 has_country_flag = sh_learned_claim }
+            modifier = { factor = 0.5 is_difficulty > 2 has_country_flag = sh_strain_claim }
+            modifier = { factor = 1.18 has_country_flag = sh_uneasy }
+            set_timed_country_flag = { flag = sh_bill_claim days = 375 }
+        }
+        16 = { log = "SIHAI PLAN RESERVE" }
+    }
+}
+
+sh_enact = {
+    set_timed_country_flag = { flag = sh_plan_live days = 365 }
+    set_timed_country_flag = { flag = sh_plan_midpoint days = 210 }
+    country_event = { id = sihaiwater.127 days = 150 }
+    if = { limit = { has_country_flag = sh_bill_lab } log = "SIHAI PLAN ENACT LAB" }
+    if = { limit = { has_country_flag = sh_bill_civic } log = "SIHAI PLAN ENACT CIVIC" }
+    if = { limit = { has_country_flag = sh_bill_firm } log = "SIHAI PLAN ENACT FIRM" }
+    if = { limit = { has_country_flag = sh_bill_pact } log = "SIHAI PLAN ENACT PACT" }
+    if = { limit = { has_country_flag = sh_bill_site } log = "SIHAI PLAN ENACT SITE" }
+    if = { limit = { has_country_flag = sh_bill_claim } log = "SIHAI PLAN ENACT CLAIM" }
+}
+
+sh_review_bill = {
+    if = {
+        limit = {
+            has_country_flag = sh_new_mandate
+            exists = ruler
+            sh_electorate = yes
+            NOT = { has_valid_civic = civic_shadow_council }
+        }
+        if = {
+            limit = {
+                is_democratic_authority = yes
+                OR = { has_valid_civic = civic_parliamentary_system AND = { is_egalitarian = yes has_country_flag = sh_bloc_changed } }
+            }
+            # Parliamentary sponsors need a second observation, not a second roll.
+            if = {
+                limit = { sh_quorum = yes }
+                set_timed_country_flag = { flag = sh_strict_debate days = 65 }
+                set_timed_country_flag = { flag = sh_debate days = 65 } set_timed_country_flag = { flag = sh_sponsor@ruler days = 68 }
+                country_event = { id = sihaiwater.126 days = 45 }
+                log = "SIHAI PLAN DEBATE"
+            }
+            else = { sh_end_plan = yes log = "SIHAI PLAN VETO" }
+        }
+        else_if = {
+            limit = { is_democratic_authority = yes }
+            random_list = {
+                60 = { sh_enact = yes }
+                40 = {
+                    modifier = { factor = 1.8 has_country_flag = sh_bloc_changed }
+                    modifier = { factor = 0.5 sh_quorum = yes }
+                    set_timed_country_flag = { flag = sh_debate days = 65 } set_timed_country_flag = { flag = sh_sponsor@ruler days = 68 }
+                    country_event = { id = sihaiwater.126 days = 45 }
+                    log = "SIHAI PLAN DEBATE"
+                }
+            }
+        }
+        else_if = {
+            limit = { has_resource = { type = energy amount > 750 } has_monthly_income = { resource = energy value > 4 } }
+            sh_enact = yes
+        }
+        else = { sh_end_plan = yes log = "SIHAI PLAN FINANCE VETO" }
+    }
+    else = { sh_enact = yes }
+}
+
+sh_learn_plan = {
+    if = {
+        limit = { has_country_flag = sh_bill_lab }
+        remove_country_flag = sh_learned_lab
+        remove_country_flag = sh_strain_lab
+        if = {
+            limit = { sh_rationing = yes }
+            set_timed_country_flag = { flag = sh_strain_lab days = 460 }
+            log = "SIHAI PLAN STRAIN LAB"
+        }
+        else_if = {
+            limit = { sh_bill_safe = yes has_country_flag = sh_progress_lab }
+            set_timed_country_flag = { flag = sh_learned_lab days = 460 }
+            log = "SIHAI PLAN OBSERVED LAB"
+        }
+    }
+    if = {
+        limit = { has_country_flag = sh_bill_civic }
+        remove_country_flag = sh_learned_civic
+        remove_country_flag = sh_strain_civic
+        if = {
+            limit = { sh_rationing = yes }
+            set_timed_country_flag = { flag = sh_strain_civic days = 460 }
+            log = "SIHAI PLAN STRAIN CIVIC"
+        }
+        else_if = {
+            limit = { sh_bill_safe = yes has_country_flag = sh_progress_civic }
+            set_timed_country_flag = { flag = sh_learned_civic days = 460 }
+            log = "SIHAI PLAN OBSERVED CIVIC"
+        }
+    }
+    if = {
+        limit = { has_country_flag = sh_bill_firm }
+        remove_country_flag = sh_learned_firm
+        remove_country_flag = sh_strain_firm
+        if = {
+            limit = { sh_rationing = yes }
+            set_timed_country_flag = { flag = sh_strain_firm days = 460 }
+            log = "SIHAI PLAN STRAIN FIRM"
+        }
+        else_if = {
+            limit = { sh_bill_safe = yes has_country_flag = sh_progress_firm }
+            set_timed_country_flag = { flag = sh_learned_firm days = 460 }
+            log = "SIHAI PLAN OBSERVED FIRM"
+        }
+    }
+    if = {
+        limit = { has_country_flag = sh_bill_pact }
+        remove_country_flag = sh_learned_pact
+        remove_country_flag = sh_strain_pact
+        if = {
+            limit = { sh_rationing = yes }
+            set_timed_country_flag = { flag = sh_strain_pact days = 460 }
+            log = "SIHAI PLAN STRAIN PACT"
+        }
+        else_if = {
+            limit = { sh_bill_safe = yes has_country_flag = sh_progress_pact }
+            set_timed_country_flag = { flag = sh_learned_pact days = 460 }
+            log = "SIHAI PLAN OBSERVED PACT"
+        }
+    }
+    if = {
+        limit = { has_country_flag = sh_bill_site }
+        remove_country_flag = sh_learned_site
+        remove_country_flag = sh_strain_site
+        if = {
+            limit = { sh_rationing = yes }
+            set_timed_country_flag = { flag = sh_strain_site days = 460 }
+            log = "SIHAI PLAN STRAIN SITE"
+        }
+        else_if = {
+            limit = { sh_bill_safe = yes has_country_flag = sh_progress_site }
+            set_timed_country_flag = { flag = sh_learned_site days = 460 }
+            log = "SIHAI PLAN OBSERVED SITE"
+        }
+    }
+    if = {
+        limit = { has_country_flag = sh_bill_claim }
+        remove_country_flag = sh_learned_claim
+        remove_country_flag = sh_strain_claim
+        if = {
+            limit = { sh_rationing = yes }
+            set_timed_country_flag = { flag = sh_strain_claim days = 460 }
+            log = "SIHAI PLAN STRAIN CLAIM"
+        }
+        else_if = {
+            limit = { sh_bill_safe = yes has_country_flag = sh_progress_claim }
+            set_timed_country_flag = { flag = sh_learned_claim days = 460 }
+            log = "SIHAI PLAN OBSERVED CLAIM"
+        }
+    }
+}
+
+sh_interpret = {
+    # A previous evidence state can persist through silence, but silence does not refresh it.
+    if = {
+        limit = { OR = { sh_urgent_front = yes OR = { has_country_flag = sh_alert_unknown has_country_flag = sh_notice has_country_flag = sh_loss has_country_flag = sh_office_lost has_country_flag = sh_caution has_country_flag = sh_pact_shock } } }
+        remove_country_flag = sh_mutual
+        set_timed_country_flag = { flag = sh_uneasy days = 530 }
+    }
+    else_if = {
+        limit = { sh_speaker = yes sh_interdependent = yes OR = { has_country_flag = sh_open_trade has_country_flag = sh_commit has_country_flag = sh_office_added } }
+        remove_country_flag = sh_uneasy
+        set_timed_country_flag = { flag = sh_mutual days = 530 }
+    }
+}
+
+sh_relieve = {
+    set_timed_country_flag = { flag = sh_supply_call days = 375 }
+    random_list = {
+        33 = {
+            modifier = { factor = 0 sh_tight_energy = no }
+            modifier = { factor = 1.8 has_resource = { type = energy amount < 100 } }
+            modifier = { factor = 1.25 sh_tight_energy = yes sh_fit_energy = yes }
+            set_timed_country_flag = { flag = sh_make_energy days = 375 }
+            log = "SIHAI PLAN SHORTAGE ENERGY"
+        }
+        32 = {
+            modifier = { factor = 0 sh_tight_food = no }
+            modifier = { factor = 1.8 has_resource = { type = food amount < 100 } }
+            modifier = { factor = 1.25 sh_tight_food = yes sh_fit_food = yes }
+            set_timed_country_flag = { flag = sh_make_food days = 375 }
+            log = "SIHAI PLAN SHORTAGE FOOD"
+        }
+        31 = {
+            modifier = { factor = 0 sh_tight_minerals = no }
+            modifier = { factor = 1.8 has_resource = { type = minerals amount < 100 } }
+            modifier = { factor = 1.25 sh_tight_minerals = yes sh_fit_minerals = yes }
+            set_timed_country_flag = { flag = sh_make_minerals days = 375 }
+            log = "SIHAI PLAN SHORTAGE MINERALS"
+        }
+        27 = {
+            modifier = { factor = 0 sh_tight_consumer_goods = no }
+            modifier = { factor = 1.8 has_resource = { type = consumer_goods amount < 100 } }
+            set_timed_country_flag = { flag = sh_make_consumer_goods days = 375 }
+            log = "SIHAI PLAN SHORTAGE CONSUMER_GOODS"
+        }
+    }
+}
+
+sh_mobilize = {
+    if = { limit = { sh_exhausted = yes } set_timed_country_flag = { flag = sh_wear_limit days = 375 } log = "SIHAI PLAN ENDURANCE" }
+    else_if = { limit = { sh_joint_capacity = yes } set_timed_country_flag = { flag = sh_joint_reserve days = 375 } log = "SIHAI PLAN FEDERATION RESERVE" }
+    else = { set_timed_country_flag = { flag = sh_military_call days = 375 } log = "SIHAI PLAN DEFENCE" }
+}

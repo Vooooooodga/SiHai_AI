@@ -4,25 +4,31 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f3f5f3;color:#172c37;font:15px/1.65 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}header{background:#13343c;color:#f6faf9;border-bottom:4px solid #61c2a9}main,.head{max-width:1290px;margin:auto;padding:24px 4%}.head{padding-block:32px}.logo{color:#a8e8d6;letter-spacing:2px;font:600 13px/1.4 system-ui}h1{font-size:clamp(26px,4vw,38px);line-height:1.3;margin:12px 0}p{margin:6px 0}.head p{color:#d6e5e5;max-width:875px}.notice{border-left:4px solid #ae522b;padding:12px 17px;background:#fff5e8;margin-bottom:22px;color:#633818}nav,.tools{display:flex;gap:9px;flex-wrap:wrap}button,input,select{background:white;border:1px solid #cdd8d7;color:inherit;border-radius:7px;font:inherit;padding:8px 14px;min-width:0}button,select{cursor:pointer}button[aria-pressed=true]{background:#146958;border-color:#146958;color:white}#find{flex:1;min-width:180px}nav button{font-weight:650}.tools{margin-top:12px}#hint{color:#506571;margin:16px 0 10px;font-size:14px}.top{display:flex;justify-content:space-between;flex-wrap:wrap;align-items:baseline;gap:8px;padding:16px 0 9px}#count{font-size:18px;font-weight:700}#counter{font-size:13px;color:#506571}.rows{background:white;border:1px solid #dae2e0;border-radius:10px;overflow:hidden}.r{display:grid;grid-template-columns:23% 12% 1fr 1fr;gap:14px;align-items:start;padding:16px 20px;border-top:1px solid #e1e7e5;overflow-wrap:anywhere}.r:first-child{border:0}.r:hover{background:#f7fbfa}.r.cols{background:#e3ece9;font-size:13px;font-weight:650;color:#445e62;padding-block:10px}.name small{display:block;font-size:12px;color:#577075;margin-bottom:3px}.name{font-weight:650}.tag{border-radius:6px;background:#eef1f6;color:#445464;width:fit-content;padding:3px 9px;font-size:13px;font-weight:650}.planned{background:#ffedd7;color:#864500}.fail{background:#ffdfdb;color:#903529}.seen{background:#d9f1eb;color:#095a47}.partial{background:#e1edfc;color:#244f85}a{color:#076555;text-underline-offset:3px;font-size:13px}footer{color:#536770;font-size:13px;padding:26px 0}button:hover{border-color:#13735d}small.ref{display:block;color:#506571}.r b.m{display:none}#empty{padding:22px}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #d18613}
 @media(max-width:780px){.r{grid-template-columns:1fr auto;gap:9px}.r div:nth-child(n+3){grid-column:1/-1}.r b.m{display:block;font-size:12px;color:#54716b}.r.cols{display:none}.tools>*{flex:1}.tools #find{flex-basis:100%}main,.head{padding-inline:14px}.r{padding:16px}button,select,input{padding:8px 10px}}
+.m1{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin:4px 0 28px}.m1 article{border-top:2px solid #b3ccc4;padding-top:12px}.m1 h2{font-size:18px;margin:3px 0 7px}.m1 .id{font:600 12px system-ui;color:#246351;letter-spacing:1px}.m1 p{color:#344f58;font-size:14px}.m1 a{font-weight:600}.m1 a:hover{text-decoration:underline}@media(max-width:780px){.m1{grid-template-columns:1fr;gap:11px;margin-bottom:18px}}
 </style>
-<header><div class="head"><div class="logo">四海 AI　/　STELLARIS 4.6.2　·　单机研究分支</div><h1>哪些决策已经进了游戏？</h1>
-<p>按领域查看已观察到的变化、反例和下一步。实测片段只覆盖指定条件。条目粒度不同，数量不能换算成开发完成率。</p></div></header>
-<main><div class="notice"><strong>暂不试用研究分支</strong>　朋友版 0.25.0 保留原版加成。后续 rc.5 有短局记录。再下一次 Z1 收信实验退出码为 133，原因未定。移除难度加成的改动在此之后，仅完成静态和离线检查。</div>
+<header><div class="head"><div class="logo">四海 AI　/　STELLARIS 4.6.2　·　单机研究分支</div><h1>四海 AI 还缺哪些能力？</h1>
+<p>整合预览　·　65 项需求中，59 项仍需开发或验证。另页把 59 类原版操作关联到当前需求。两组数字来自不同清单。</p></div></header>
+<main><div class="notice"><strong>暂不试用研究分支</strong>　朋友版 0.25.0 保留原版加成。后续 rc.5 有短局记录。再下一次 Z1 收信实验退出码为 133，原因未定。此后的难度、情报时效、换届和跨领域计划只做过静态与离线检查。</div>
+<section class="m1" aria-label="整合预览 M1">
+<article><div class="id">01　同一提案，谁能通过</div><h2>换届可改变程序</h2><p>普通民主可延续或复议。议会制换人后要求第二项依据。复议期间如果领袖离任、资格消失或财政恶化，就撤回提案。</p><a target="_blank" rel="noopener noreferrer" href="https://github.com/Vooooooodga/SiHai_AI/blob/study-mandate-1/experiments/mandate/README.md">查看程序和规则 ↗</a></article>
+<article><div class="id">02　不同领域如何配合</div><h2>追加预算只能选一个方向</h2><p>先看短缺、威胁与恢复，再考虑科研、内政、商业、政治、扩张、宣称或观望。生产重点可影响原版规划，仍需验证实际订单。</p><a target="_blank" rel="noopener noreferrer" href="https://github.com/Vooooooodga/SiHai_AI/blob/study-mandate-1/experiments/mandate/results.json">离线对照记录 ↗</a></article>
+<article><div class="id">03　仍待解决的两项反例</div><h2>建设效果和退出安全</h2><p>旧测试未见矿区与矿工差异。另一次实机测试退出异常，责任未定。新方案在 147 条十年脚本序列中检查过，未在游戏中运行。</p><button id="failures">只看未通过项</button></article>
+</section>
 <nav><button id="rq">项目需求 · 65</button><button id="op">原版操作 · 59</button></nav>
 <p id="hint"></p>
 <div class="tools"><input id="find" type="search" placeholder="搜索关键词，如飞升、舰船、加成" aria-label="搜索关键词"><select id="group" aria-label="领域"></select><select id="state" aria-label="状态"></select><button id="reset">清除筛选</button></div>
 <div class="top"><span role="status" id="count"></span><span id="counter"></span></div>
 <div id="table" class="rows"></div>
-<footer>2026-12-20　·　study-uncertainty-1　·　本页数据均内嵌，可离线使用。只有点击依据链接才会打开 GitHub。原版操作按公开脚本可见范围归类，未穷举引擎内部调度。</footer></main>
+<footer>2026-12-20　·　study-mandate-1　·　本页数据均内嵌，可离线使用。只有点击依据链接才会打开 GitHub。原版操作按公开脚本可见范围归类，未穷举引擎内部调度。</footer></main>
 <script>
-const {req,ops,links,base}=/*DATA*/;
+const {req,ops,links,base,related}=/*DATA*/;
 const el=id=>document.getElementById(id),make=(tag,txt,cl='')=>{const n=document.createElement(tag);n.textContent=txt;n.className=cl;return n};
 const tone=s=>['待开发','待实测','仅离线'].includes(s)?'planned':s==='未通过'?'fail':['实测片段','已整理','行动'].includes(s)?'seen':['部分','权重'].includes(s)?'partial':'';
 let active;
 function choose(rows){
  active=rows;
  el('rq').setAttribute('aria-pressed',String(rows===req));el('op').setAttribute('aria-pressed',String(rows===ops));
- el('hint').textContent=rows===req?'优先看缺口可选“未通过”“待开发”“待实测”或“仅离线”。“部分”和“实测片段”也有未验收范围。':'这里保留 0.24 的历史分工，方便逐项核对。后续舰船、贸易、回信和难度变更请看“项目需求”。';
+ el('hint').textContent=rows===req?'选“集中看缺口”可查看全部待办，包括部分实现和实测片段。状态仅代表现有证据，不能据此推算完成百分比。':'左侧保留 0.24 历史记录。右侧链接到本版关联需求，列出当前范围。相关需求不能视为整项原版操作已替换。';
  for(const [i,k,label] of [[0,'group','全部领域'],[2,'state','全部状态']]){
   const target=el(k);target.replaceChildren();const vals=[...new Set(rows.map(r=>r[i]))];if(k==='state'&&rows===req)vals.unshift('集中看缺口');
   for(const v of ['',...vals]){const opt=make('option',v||label);opt.value=v;target.append(opt)}
@@ -32,23 +38,30 @@ function choose(rows){
 }
 function render(){
  const q=el('find').value.trim().toLowerCase(),s=el('state').value,g=el('group').value;
- const table=el('table'),cols=make('div','','r cols'),titles=active===req?['需求','状态','已有依据','仍需验证或开发']:['原版操作','0.24 分工','当时的实现与原版索引','可做的对照'];
+ const table=el('table'),cols=make('div','','r cols'),titles=active===req?['需求','状态','已有依据','仍需验证或开发']:['原版操作','0.24 分工','当时的实现与原版索引','当前关联需求与缺口'];
  for(const h of titles)cols.append(make('div',h));table.replaceChildren(cols);
  const counts=new Map();let n=0;
  active.forEach((item,i)=>{
   const [group,name,status,done,gap,src]=item;
-  if((q&&!item.join(' ').toLowerCase().includes(q))||(g&&group!==g)||(s==='集中看缺口'?!['未通过','待开发','待实测','仅离线'].includes(status):s&&status!==s))return;
+  const ref=active===ops?req[related[i]-1]:null;
+  if((q&&!item.concat(ref||[]).join(' ').toLowerCase().includes(q))||(g&&group!==g)||(s==='集中看缺口'?['另案','保留原版','已整理'].includes(status):s&&status!==s))return;
   n++;counts.set(status,1+(counts.get(status)||0));
   const row=make('div','','r'),title=make('div','','name');title.append(make('small',String(i+1).padStart(2,'0')+' · '+group),make('span',name));
   const result=make('div','');result.append(make('b',titles[2],'m'),make('span',done+' '));
   if(active===req){const a=make('a','查看依据 ↗');a.href=base+links[src];a.target='_blank';a.rel='noopener noreferrer';result.append(a)}
   else result.append(make('small',src,'ref'));
-  const next=make('div','');next.append(make('b',titles[3],'m'),make('span',gap));
+  const next=make('div','');next.append(make('b',titles[3],'m'));
+  if(ref){
+   const a=make('a','需求 '+String(related[i]).padStart(2,'0')+' · '+ref[1]+' ↗');a.href=base+links[ref[5]];a.target='_blank';a.rel='noopener noreferrer';
+   next.append(a,make('div',ref[3]),make('small',ref[4],'ref'));
+   result.append(make('small','历史对照建议　'+gap,'ref'));
+  }else next.append(make('span',gap));
   row.append(title,make('div',status,'tag '+tone(status)),result,next);table.append(row);
  });
  el('count').textContent='显示 '+n+' / '+active.length+' 条';
  el('counter').textContent=Array.from(counts,([k,v])=>k+' '+v).join('　');
  if(!n){const e=make('div','未找到匹配内容。请更换关键词或清除筛选。');e.id='empty';table.append(e)}
 }
+el('failures').onclick=()=>{choose(req);el('state').value='未通过';render()};
 el('find').oninput=render;el('group').onchange=el('state').onchange=render;el('reset').onclick=()=>choose(active);el('rq').onclick=()=>choose(req);el('op').onclick=()=>choose(ops);choose(req);
 </script></html>

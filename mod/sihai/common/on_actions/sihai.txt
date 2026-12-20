@@ -6,7 +6,7 @@ on_starbase_disabled = { events = { sihaiwater.100 sihaiwater.108 } }
 on_fleet_detected = { events = { sihaiwater.34 } }
 on_country_attacked = { events = { sihaiwater.32 } }
 on_fleet_destroyed_victim = { events = { sihaiwater.31 sihaiwater.36 sihaiwater.107 } }
-on_yearly_pulse_country = { events = { sihaiwater.30 sihaiwater.20 sihaiwater.10 } }
+on_yearly_pulse_country = { events = { sihaiwater.30 sihaiwater.20 sihaiwater.125 sihaiwater.10 } }
 on_spynetwork_formed = { events = { sihaiwater.17 } }
 on_operation_finished = { events = { sihaiwater.12 } }
 on_operation_cancelled = { events = { sihaiwater.13 } }

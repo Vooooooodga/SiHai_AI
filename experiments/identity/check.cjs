@@ -6,7 +6,7 @@ const {base,read,parse,get}=require('../../lab/syntax.cjs');
 const {weights}=require('../../lab/phase.cjs');
 const authority='is_democratic_authority is_oligarchic_authority is_dictatorial_authority is_imperial_authority is_megacorp is_hive_empire is_machine_empire'.split(' ');
 const ethics='is_pacifist is_militarist is_xenophile is_xenophobe is_authoritarian is_egalitarian is_materialist is_spiritualist'.split(' ');
-const selected=new Set([...authority,...ethics,...'is_gestalt is_homicidal is_unfriendly is_genocidal_infernal is_worker_coop_empire is_nomadic country_uses_bio_ships is_robotic has_encountered_other_species has_citizenship_type has_trait has_civic has_valid_civic has_active_tradition has_tradition has_ethic has_authority has_origin has_ascension_perk has_menace_perk has_advanced_authority on_post_government_changed on_country_ethos_changed on_tradition_picked'.split(' ')]);
+const selected=new Set([...authority,...ethics,...'is_gestalt is_homicidal is_unfriendly is_genocidal_infernal is_worker_coop_empire is_nomadic country_uses_bio_ships is_robotic has_encountered_other_species has_citizenship_type has_trait has_civic has_valid_civic has_active_tradition has_tradition has_ethic has_authority has_origin has_ascension_perk has_menace_perk has_advanced_authority on_post_government_changed on_country_ethos_changed on_tradition_picked on_election_started on_election_ended has_election_type'.split(' ')]);
 function files(d){
  return fs.readdirSync(path.join(base,d),{withFileTypes:true}).flatMap(e=>{
    const p=d+'/'+e.name;
@@ -27,11 +27,11 @@ for (const file of inputs){
 }
 assert(authority.concat(ethics).every(k=>refs[k]?.length));
 const distinct=k=>[...new Set((refs[k]||[]).map(v=>v.value))].sort();
-assert.deepEqual(distinct('has_trait'),['trait_hive_mind']);
-assert.deepEqual(distinct('has_valid_civic'),['civic_fanatic_purifiers','civic_hive_devouring_swarm','civic_inwards_perfection','civic_machine_assimilator','civic_machine_servitor']);
+assert.deepEqual(distinct('has_trait'),['trait_agrarian','trait_hive_mind','trait_industrious','trait_ingenious']);
+assert.deepEqual(distinct('has_valid_civic'),['civic_fanatic_purifiers','civic_hive_devouring_swarm','civic_inwards_perfection','civic_machine_assimilator','civic_machine_servitor','civic_parliamentary_system','civic_private_prospectors','civic_shadow_council']);
 assert.deepEqual(distinct('has_civic'),['civic_machine_terminator']);
 assert.deepEqual(distinct('has_tradition'),['tr_mercantile_adaptive_economic_policies','tr_mercantile_adopt']);
-assert.deepEqual(distinct('has_active_tradition'),['tr_nanotech_1','tr_virtuality_finish']);
+assert.deepEqual(distinct('has_active_tradition'),['tr_cloning_adopt','tr_cloning_finish','tr_cybernetics_adopt','tr_cybernetics_assimilator_adopt','tr_cybernetics_assimilator_finish','tr_cybernetics_finish','tr_genetics_adopt','tr_genetics_finish','tr_modularity_adopt','tr_modularity_finish','tr_mutation_adopt','tr_mutation_finish','tr_nanotech_1','tr_nanotech_adopt','tr_nanotech_finish','tr_psionics_adopt','tr_psionics_finish','tr_psionics_shroud_adopt','tr_psionics_shroud_finish','tr_purity_adopt','tr_purity_finish','tr_synthetics_adopt','tr_synthetics_finish','tr_virtuality_adopt','tr_virtuality_finish']);
 assert(ethics.every(k=>refs[k.replace(/^is_/,'is_fanatic_')]?.length));
 assert(!Object.keys(refs).some(k=>/^is_absolute_/.test(k)));
 const absent=['has_ascension_perk','has_menace_perk','has_advanced_authority','has_origin','has_authority','has_ethic'];

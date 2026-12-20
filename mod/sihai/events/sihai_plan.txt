@@ -1,0 +1,267 @@
+namespace = sihaiwater
+
+country_event = {
+    id = sihaiwater.122
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_electorate = yes exists = ruler ruler = { is_ruler = yes } NOT = { has_country_flag = sh_vote_lock } }
+    immediate = {
+        # A country-local key expires before the next snapshot can be taken.
+        remove_country_flag = sh_new_mandate
+        remove_country_flag = sh_bloc_changed
+        if = { limit = { has_country_flag = sh_debate } sh_end_plan = yes }
+        set_timed_country_flag = { flag = sh_vote_lock days = 330 }
+        set_timed_country_flag = { flag = sh_vote_open days = 300 }
+        set_timed_country_flag = { flag = sh_incumbent@ruler days = 318 }
+        if = { limit = { is_democratic_authority = yes } set_timed_country_flag = { flag = sh_popular_vote days = 318 } }
+        if = { limit = { exists = ruler.pop_faction } set_timed_country_flag = { flag = sh_named_bloc days = 318 } set_timed_country_flag = { flag = sh_bloc@ruler.pop_faction days = 318 } }
+    }
+}
+
+country_event = {
+    id = sihaiwater.123
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { has_country_flag = sh_vote_open sh_electorate = yes }
+    immediate = {
+        remove_country_flag = sh_vote_open
+        set_timed_country_flag = { flag = sh_counting days = 14 }
+        country_event = { id = sihaiwater.124 days = 2 }
+    }
+}
+
+country_event = {
+    id = sihaiwater.124
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { has_country_flag = sh_counting sh_active = yes }
+    immediate = {
+        remove_country_flag = sh_counting
+        if = {
+            limit = {
+                sh_electorate = yes
+                OR = {
+                    AND = { has_country_flag = sh_popular_vote is_democratic_authority = yes }
+                    AND = { NOT = { has_country_flag = sh_popular_vote } is_democratic_authority = no }
+                }
+                exists = ruler
+                ruler = { is_ruler = yes }
+                NOT = { has_country_flag = sh_incumbent@ruler }
+            }
+            # Replace only a pending proposal. Never cancel a live order or rewrite a pact.
+            if = { limit = { has_country_flag = sh_debate } sh_end_plan = yes }
+            set_timed_country_flag = { flag = sh_new_mandate days = 390 }
+            if = {
+                limit = { has_country_flag = sh_named_bloc exists = ruler.pop_faction NOT = { has_country_flag = sh_bloc@ruler.pop_faction } }
+                set_timed_country_flag = { flag = sh_bloc_changed days = 390 }
+                log = "SIHAI PLAN LEADER AND AFFILIATION CHANGED"
+            }
+            else = { log = "SIHAI PLAN LEADER CHANGED" }
+        }
+    }
+}
+
+country_event = {
+    id = sihaiwater.128
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_active = yes }
+    immediate = {
+        set_timed_country_flag = { flag = sh_after_war days = 540 }
+        sh_end_plan = yes
+    }
+}
+
+carrier_event = {
+    id = sihaiwater.129
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { exists = from from = { sh_active = yes is_megacorp = yes } }
+    immediate = {
+        from = { remove_country_flag = sh_office_lost set_timed_country_flag = { flag = sh_office_added days = 540 } if = { limit = { has_country_flag = sh_plan_midpoint has_country_flag = sh_bill_firm } set_timed_country_flag = { flag = sh_progress_firm days = 165 } } }
+    }
+}
+
+carrier_event = {
+    id = sihaiwater.130
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { exists = from from = { sh_active = yes is_megacorp = yes } }
+    immediate = {
+        from = { remove_country_flag = sh_office_added set_timed_country_flag = { flag = sh_office_lost days = 540 } }
+    }
+}
+
+country_event = {
+    id = sihaiwater.131
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_active = yes }
+    immediate = {
+        set_timed_country_flag = { flag = sh_agenda_done days = 380 }
+        if = { limit = { has_country_flag = sh_plan_midpoint has_country_flag = sh_bill_civic } set_timed_country_flag = { flag = sh_progress_civic days = 165 } }
+    }
+}
+
+country_event = {
+    id = sihaiwater.132
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_active = yes has_country_flag = sh_plan_midpoint }
+    immediate = {
+        if = { limit = { has_country_flag = sh_plan_midpoint has_country_flag = sh_bill_lab } set_timed_country_flag = { flag = sh_progress_lab days = 165 } }
+    }
+}
+
+leader_event = {
+    id = sihaiwater.133
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { exists = owner owner = { sh_active = yes has_country_flag = sh_plan_midpoint } }
+    immediate = {
+        owner = { if = { limit = { has_country_flag = sh_plan_midpoint has_country_flag = sh_bill_civic } set_timed_country_flag = { flag = sh_progress_civic days = 165 } } }
+    }
+}
+
+country_event = {
+    id = sihaiwater.134
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_active = yes }
+    immediate = {
+        set_timed_country_flag = { flag = sh_tradition_seen days = 380 }
+        if = { limit = { has_country_flag = sh_plan_midpoint has_country_flag = sh_bill_civic } set_timed_country_flag = { flag = sh_progress_civic days = 165 } }
+    }
+}
+
+country_event = {
+    id = sihaiwater.139
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_coalition_signal = yes }
+    immediate = {
+        set_timed_country_flag = { flag = sh_ally_seen days = 180 }
+        if = { limit = { from = { is_in_combat = yes } } set_timed_country_flag = { flag = sh_ally_fighting days = 1040 } log = "SIHAI PLAN FEDERATION FLEET IN COMBAT" }
+    }
+}
+
+country_event = {
+    id = sihaiwater.140
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_speaker = yes exists = from from = { has_communications = root } }
+    immediate = {
+        # Both signatories receive this notice. The game hook does not identify blame.
+        set_timed_country_flag = { flag = sh_pact_shock days = 410 }
+        if = { limit = { has_country_flag = sh_bill_firm } sh_end_plan = yes log = "SIHAI PLAN COMMERCIAL REVIEW" }
+    }
+}
+
+country_event = {
+    id = sihaiwater.126
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_active = yes has_country_flag = sh_debate }
+    immediate = {
+        remove_country_flag = sh_debate
+        if = {
+            limit = {
+                sh_bill_safe = yes
+                sh_electorate = yes
+                is_democratic_authority = yes
+                exists = ruler
+                has_country_flag = sh_sponsor@ruler
+                NOR = { has_country_flag = sh_counting has_country_flag = sh_vote_open }
+                OR = {
+                    sh_quorum = yes
+                    NOT = { has_country_flag = sh_strict_debate }
+                }
+            }
+            sh_enact = yes
+        }
+        else = { sh_end_plan = yes log = "SIHAI PLAN WITHDRAW" }
+    }
+}
+
+country_event = {
+    id = sihaiwater.127
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_active = yes has_country_flag = sh_plan_midpoint has_country_flag = sh_plan_live }
+    immediate = {
+        remove_country_flag = sh_plan_midpoint
+        if = { limit = { is_difficulty > 2 is_at_war = no sh_urgent_front = no } sh_learn_plan = yes }
+        if = { limit = { sh_bill_safe = no } sh_end_plan = yes log = "SIHAI PLAN STOP" }
+    }
+}
+
+country_event = {
+    id = sihaiwater.135
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_active = yes has_country_flag = sh_plan_midpoint has_country_flag = sh_bill_claim }
+    immediate = {
+        set_timed_country_flag = { flag = sh_progress_claim days = 165 }
+    }
+}
+
+country_event = {
+    id = sihaiwater.136
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_active = yes has_country_flag = sh_plan_midpoint has_country_flag = sh_bill_pact }
+    immediate = {
+        set_timed_country_flag = { flag = sh_progress_pact days = 165 }
+    }
+}
+
+carrier_event = {
+    id = sihaiwater.137
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { exists = owner owner = { sh_active = yes has_country_flag = sh_plan_midpoint has_country_flag = sh_bill_site } }
+    immediate = {
+        owner = { set_timed_country_flag = { flag = sh_progress_site days = 165 } }
+    }
+}
+
+agreement_event = {
+    id = sihaiwater.138
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { exists = owner owner = { sh_active = yes has_country_flag = sh_plan_midpoint has_country_flag = sh_bill_pact } }
+    immediate = {
+        owner = { set_timed_country_flag = { flag = sh_progress_pact days = 165 } }
+    }
+}
+
+country_event = {
+    id = sihaiwater.141
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_active = yes OR = { has_country_flag = sh_new_mandate has_country_flag = sh_debate } }
+    immediate = {
+        # A successor cannot inherit an unspent vote or a pending bill.
+        remove_country_flag = sh_new_mandate
+        remove_country_flag = sh_bloc_changed
+        if = { limit = { has_country_flag = sh_debate } sh_end_plan = yes log = "SIHAI PLAN SPONSOR LEFT" }
+    }
+}
+
+country_event = {
+    id = sihaiwater.125
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_active = yes is_nomadic = no NOT = { has_country_flag = sh_cycle_lock } }
+    immediate = {
+        set_timed_country_flag = { flag = sh_cycle_lock days = 320 }
+        sh_end_plan = yes
+        sh_interpret = yes
+        if = { limit = { sh_rationing = yes } sh_relieve = yes }
+        else_if = { limit = { sh_urgent_front = yes } sh_mobilize = yes }
+        else_if = { limit = { OR = { has_country_flag = sh_after_war has_country_flag = sh_retry_local } } set_timed_country_flag = { flag = sh_civilian_rebuild days = 375 } log = "SIHAI PLAN REBUILD" }
+        else_if = { limit = { sh_bill_ready = yes } sh_propose = yes if = { limit = { OR = { has_country_flag = sh_bill_lab has_country_flag = sh_bill_civic has_country_flag = sh_bill_firm has_country_flag = sh_bill_pact has_country_flag = sh_bill_site has_country_flag = sh_bill_claim } } sh_review_bill = yes } }
+        remove_country_flag = sh_new_mandate
+        remove_country_flag = sh_bloc_changed
+    }
+}

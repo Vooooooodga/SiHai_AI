@@ -20,6 +20,7 @@ sh_end_conversion = {
 }
 
 sh_reopen = {
+    sh_cancel_session = yes
     sh_forget_fleet_views = yes
     sh_sup_forget = yes
     # Clear pending authorization but retain the rate limit and the

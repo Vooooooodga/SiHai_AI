@@ -1,0 +1,16 @@
+on_election_started = { events = { sihaiwater.122 } }
+on_election_ended = { events = { sihaiwater.123 } }
+on_war_exited = { events = { sihaiwater.128 } }
+on_branch_office_established = { events = { sihaiwater.129 } }
+on_branch_office_closed = { events = { sihaiwater.130 } }
+on_agenda_finished = { events = { sihaiwater.131 } }
+on_tech_increased = { events = { sihaiwater.132 } }
+on_leader_hired = { events = { sihaiwater.133 } }
+on_tradition_picked = { events = { sihaiwater.134 } }
+on_fleet_detected = { events = { sihaiwater.139 } }
+on_commercial_pact_broken = { events = { sihaiwater.140 } }
+on_claim_system = { events = { sihaiwater.135 } }
+on_resolution_passed = { events = { sihaiwater.136 } }
+on_colonized = { events = { sihaiwater.137 } }
+on_agreement_change_accepted = { events = { sihaiwater.138 } }
+on_ruler_removed = { events = { sihaiwater.141 } }

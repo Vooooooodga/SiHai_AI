@@ -1,0 +1,804 @@
+{
+  "serial": {
+    "years": 1470,
+    "paths": 147,
+    "states": {
+      "lab": 343,
+      "site": 63,
+      "none": 245,
+      "energy": 294,
+      "alloys": 147,
+      "energy+minerals": 294,
+      "pact": 77,
+      "firm": 7
+    },
+    "one": [
+      {
+        "year": 0,
+        "route": "scout",
+        "program": null,
+        "focus": null,
+        "budgets": [],
+        "fixtureObservation": false
+      },
+      {
+        "year": 1,
+        "route": "scout",
+        "program": "lab",
+        "focus": "physics_research+society_research+engineering_research",
+        "budgets": [],
+        "fixtureObservation": false
+      },
+      {
+        "year": 2,
+        "route": "scout",
+        "program": "pact",
+        "focus": "unity",
+        "budgets": [
+          "council"
+        ],
+        "fixtureObservation": false
+      },
+      {
+        "year": 3,
+        "route": "scout",
+        "program": null,
+        "focus": "energy",
+        "budgets": [],
+        "fixtureObservation": false
+      },
+      {
+        "year": 4,
+        "route": "guard",
+        "program": null,
+        "focus": "alloys",
+        "budgets": [
+          "aid_alloys"
+        ],
+        "fixtureObservation": false
+      },
+      {
+        "year": 5,
+        "route": "guard",
+        "program": null,
+        "focus": "energy",
+        "budgets": [],
+        "fixtureObservation": false
+      },
+      {
+        "year": 6,
+        "route": "guard",
+        "program": null,
+        "focus": "energy+minerals",
+        "budgets": [
+          "restore"
+        ],
+        "fixtureObservation": false
+      },
+      {
+        "year": 7,
+        "route": "scout",
+        "program": null,
+        "focus": "energy+minerals",
+        "budgets": [
+          "restore"
+        ],
+        "fixtureObservation": false
+      },
+      {
+        "year": 8,
+        "route": "home",
+        "program": "pact",
+        "focus": "unity",
+        "budgets": [
+          "council"
+        ],
+        "fixtureObservation": true
+      },
+      {
+        "year": 9,
+        "route": "bridge",
+        "program": "lab",
+        "focus": "physics_research+society_research+engineering_research",
+        "budgets": [],
+        "fixtureObservation": true
+      }
+    ]
+  },
+  "joint": {
+    "count": 735,
+    "byYear": {
+      "2225": 245,
+      "2325": 245,
+      "2450": 245
+    },
+    "paths": {
+      "scout / ENACT LAB": 52,
+      "scout / ENACT SITE": 68,
+      "home / RESERVE": 24,
+      "bridge / ENACT PACT": 121,
+      "hold / NONE": 147,
+      "home / ENACT LAB": 48,
+      "scout / ENACT PACT": 42,
+      "scout / RESERVE": 28,
+      "home / ENACT CIVIC": 32,
+      "bridge / RESERVE": 46,
+      "home / ENACT PACT": 61,
+      "scout / ENACT FIRM": 6,
+      "home / ENACT FIRM": 3,
+      "bridge / ENACT FIRM": 8,
+      "guard / ENACT PACT": 27,
+      "guard / RESERVE": 20,
+      "guard / ENACT FIRM": 2
+    }
+  },
+  "scope": "Offline. Script subset with synthetic observations and fixed draws. No game or measured effects.",
+  "tiers": 6,
+  "subplans": 96,
+  "budgets": 12,
+  "total": 6720,
+  "matrix": {
+    "ENACT LAB": 168,
+    "ENACT CIVIC": 357,
+    "RESERVE": 1449,
+    "INACTIVE": 3360,
+    "DEFENCE": 840,
+    "ENACT FIRM": 84,
+    "ENACT PACT": 105,
+    "ENACT SITE": 294,
+    "ENACT CLAIM": 63
+  },
+  "examples": {
+    "lab": {
+      "focus": "physics_research+society_research+engineering_research",
+      "budgets": [],
+      "logs": [
+        [
+          0,
+          "ENACT LAB"
+        ],
+        [
+          150,
+          "OBSERVED LAB"
+        ]
+      ]
+    },
+    "civic": {
+      "focus": "unity",
+      "budgets": [
+        "customs",
+        "staff"
+      ],
+      "logs": [
+        [
+          0,
+          "ENACT CIVIC"
+        ],
+        [
+          150,
+          "OBSERVED CIVIC"
+        ]
+      ]
+    },
+    "firm": {
+      "focus": "trade",
+      "budgets": [
+        "commercial",
+        "sponsor"
+      ],
+      "logs": [
+        [
+          0,
+          "ENACT FIRM"
+        ],
+        [
+          150,
+          "OBSERVED FIRM"
+        ]
+      ]
+    },
+    "pact": {
+      "focus": "unity",
+      "budgets": [
+        "council",
+        "negotiation"
+      ],
+      "logs": [
+        [
+          0,
+          "ENACT PACT"
+        ],
+        [
+          150,
+          "OBSERVED PACT"
+        ]
+      ]
+    },
+    "site": {
+      "focus": "alloys",
+      "budgets": [
+        "mega",
+        "settle"
+      ],
+      "logs": [
+        [
+          0,
+          "ENACT SITE"
+        ],
+        [
+          150,
+          "OBSERVED SITE"
+        ]
+      ]
+    },
+    "claim": {
+      "focus": null,
+      "budgets": [
+        "claims"
+      ],
+      "logs": [
+        [
+          0,
+          "ENACT CLAIM"
+        ],
+        [
+          150,
+          "OBSERVED CLAIM"
+        ]
+      ]
+    },
+    "tired": {
+      "focus": "energy",
+      "budgets": [],
+      "logs": [
+        [
+          0,
+          "ENDURANCE"
+        ]
+      ]
+    },
+    "defensive": {
+      "focus": "energy",
+      "budgets": [],
+      "logs": [
+        [
+          0,
+          "ENDURANCE"
+        ]
+      ]
+    },
+    "federal": {
+      "focus": "alloys",
+      "budgets": [
+        "aid_alloys"
+      ],
+      "logs": [
+        [
+          0,
+          "FEDERATION RESERVE"
+        ]
+      ]
+    },
+    "organic": {
+      "focus": "food",
+      "budgets": [
+        "aid_food"
+      ],
+      "logs": [
+        [
+          0,
+          "FEDERATION RESERVE"
+        ]
+      ]
+    },
+    "crisis": {
+      "focus": "alloys",
+      "budgets": [],
+      "logs": [
+        [
+          0,
+          "DEFENCE"
+        ]
+      ]
+    },
+    "rebuild": {
+      "focus": "energy+minerals",
+      "budgets": [
+        "restore"
+      ],
+      "logs": [
+        [
+          0,
+          "REBUILD"
+        ]
+      ]
+    },
+    "construction": {
+      "focus": null,
+      "budgets": [],
+      "logs": []
+    },
+    "warning": {
+      "focus": "alloys",
+      "budgets": [],
+      "logs": [
+        [
+          0,
+          "DEFENCE"
+        ]
+      ]
+    }
+  },
+  "elect": [
+    {
+      "leader": "A",
+      "bloc": "b",
+      "system": "democratic",
+      "civics": [
+        "civic_parliamentary_system"
+      ],
+      "ticket": 0.5,
+      "signals": [
+        [
+          42,
+          "ENACT LAB"
+        ]
+      ],
+      "focus": "physics_research+society_research+engineering_research"
+    },
+    {
+      "leader": "B",
+      "bloc": "a",
+      "system": "democratic",
+      "civics": [],
+      "ticket": 0.5,
+      "signals": [
+        [
+          42,
+          "LEADER CHANGED"
+        ],
+        [
+          42,
+          "ENACT LAB"
+        ]
+      ],
+      "focus": "physics_research+society_research+engineering_research"
+    },
+    {
+      "leader": "B",
+      "bloc": null,
+      "system": "democratic",
+      "civics": [],
+      "ticket": 0.5,
+      "signals": [
+        [
+          42,
+          "LEADER CHANGED"
+        ],
+        [
+          42,
+          "ENACT LAB"
+        ]
+      ],
+      "focus": "physics_research+society_research+engineering_research"
+    },
+    {
+      "leader": "B",
+      "bloc": "b",
+      "system": "democratic",
+      "civics": [],
+      "ticket": 0.5,
+      "signals": [
+        [
+          42,
+          "LEADER AND AFFILIATION CHANGED"
+        ],
+        [
+          42,
+          "DEBATE"
+        ]
+      ],
+      "focus": null
+    },
+    {
+      "leader": "B",
+      "bloc": "b",
+      "system": "democratic",
+      "civics": [],
+      "ticket": 0.1,
+      "signals": [
+        [
+          42,
+          "LEADER AND AFFILIATION CHANGED"
+        ],
+        [
+          42,
+          "ENACT LAB"
+        ]
+      ],
+      "focus": "physics_research+society_research+engineering_research"
+    },
+    {
+      "leader": "B",
+      "bloc": "b",
+      "system": "democratic",
+      "civics": [],
+      "ticket": 0.5,
+      "signals": [
+        [
+          42,
+          "LEADER AND AFFILIATION CHANGED"
+        ],
+        [
+          42,
+          "VETO"
+        ]
+      ],
+      "focus": null
+    },
+    {
+      "leader": "B",
+      "bloc": "b",
+      "system": "democratic",
+      "civics": [
+        "civic_parliamentary_system"
+      ],
+      "ticket": 0.5,
+      "signals": [
+        [
+          42,
+          "LEADER AND AFFILIATION CHANGED"
+        ],
+        [
+          42,
+          "VETO"
+        ]
+      ],
+      "focus": null
+    },
+    {
+      "leader": "B",
+      "bloc": "b",
+      "system": "oligarchic",
+      "civics": [],
+      "ticket": 0.5,
+      "signals": [
+        [
+          42,
+          "LEADER AND AFFILIATION CHANGED"
+        ],
+        [
+          42,
+          "FINANCE VETO"
+        ]
+      ],
+      "focus": null
+    },
+    {
+      "leader": "B",
+      "bloc": "b",
+      "system": "oligarchic",
+      "civics": [],
+      "ticket": 0.5,
+      "signals": [
+        [
+          42,
+          "LEADER AND AFFILIATION CHANGED"
+        ],
+        [
+          42,
+          "ENACT LAB"
+        ]
+      ],
+      "focus": "physics_research+society_research+engineering_research"
+    },
+    {
+      "leader": "B",
+      "bloc": "b",
+      "system": "democratic",
+      "civics": [
+        "civic_shadow_council"
+      ],
+      "ticket": 0.99,
+      "signals": [
+        [
+          42,
+          "LEADER AND AFFILIATION CHANGED"
+        ],
+        [
+          42,
+          "ENACT LAB"
+        ]
+      ],
+      "focus": "physics_research+society_research+engineering_research"
+    }
+  ],
+  "outcomes": [
+    {
+      "reason": "clear",
+      "logs": [
+        [
+          42,
+          "LEADER AND AFFILIATION CHANGED"
+        ],
+        [
+          42,
+          "DEBATE"
+        ],
+        [
+          87,
+          "ENACT LAB"
+        ]
+      ],
+      "focus": "physics_research+society_research+engineering_research"
+    },
+    {
+      "reason": "deficit",
+      "logs": [
+        [
+          42,
+          "LEADER AND AFFILIATION CHANGED"
+        ],
+        [
+          42,
+          "DEBATE"
+        ],
+        [
+          87,
+          "WITHDRAW"
+        ]
+      ],
+      "focus": null
+    },
+    {
+      "reason": "war",
+      "logs": [
+        [
+          42,
+          "LEADER AND AFFILIATION CHANGED"
+        ],
+        [
+          42,
+          "DEBATE"
+        ],
+        [
+          87,
+          "WITHDRAW"
+        ]
+      ],
+      "focus": null
+    },
+    {
+      "reason": "no_quorum",
+      "logs": [
+        [
+          42,
+          "LEADER AND AFFILIATION CHANGED"
+        ],
+        [
+          42,
+          "DEBATE"
+        ],
+        [
+          87,
+          "WITHDRAW"
+        ]
+      ],
+      "focus": null
+    },
+    {
+      "reason": "reform",
+      "logs": [
+        [
+          42,
+          "LEADER AND AFFILIATION CHANGED"
+        ],
+        [
+          42,
+          "DEBATE"
+        ]
+      ],
+      "focus": null
+    },
+    {
+      "reason": "player",
+      "logs": [
+        [
+          42,
+          "LEADER AND AFFILIATION CHANGED"
+        ],
+        [
+          42,
+          "DEBATE"
+        ]
+      ],
+      "focus": null
+    },
+    {
+      "reason": "no_leader",
+      "logs": [
+        [
+          42,
+          "LEADER AND AFFILIATION CHANGED"
+        ],
+        [
+          42,
+          "DEBATE"
+        ],
+        [
+          87,
+          "WITHDRAW"
+        ]
+      ],
+      "focus": null
+    },
+    {
+      "reason": "replaced",
+      "logs": [
+        [
+          42,
+          "LEADER AND AFFILIATION CHANGED"
+        ],
+        [
+          42,
+          "DEBATE"
+        ],
+        [
+          87,
+          "WITHDRAW"
+        ]
+      ],
+      "focus": null
+    }
+  ],
+  "labor": [
+    {
+      "weights": [
+        33,
+        0,
+        31,
+        0
+      ],
+      "focus": "energy"
+    },
+    {
+      "weights": [
+        33,
+        0,
+        38.75,
+        0
+      ],
+      "focus": "minerals"
+    },
+    {
+      "weights": [
+        33,
+        0,
+        31,
+        0
+      ],
+      "focus": "energy"
+    },
+    {
+      "weights": [
+        33,
+        0,
+        31,
+        0
+      ],
+      "focus": "energy"
+    },
+    {
+      "weights": [
+        33,
+        0,
+        31,
+        0
+      ],
+      "focus": "energy"
+    }
+  ],
+  "env": [
+    {
+      "evidence": [],
+      "draw": {
+        "weights": [
+          0,
+          0,
+          23.75,
+          33,
+          0,
+          0,
+          16
+        ],
+        "idx": 6
+      },
+      "choice": "RESERVE"
+    },
+    {
+      "evidence": [
+        "open_trade"
+      ],
+      "draw": {
+        "weights": [
+          0,
+          0,
+          42.75,
+          39.6,
+          0,
+          0,
+          16
+        ],
+        "idx": 3
+      },
+      "choice": "ENACT PACT"
+    },
+    {
+      "evidence": [
+        "open_trade",
+        "notice"
+      ],
+      "draw": {
+        "weights": [
+          0,
+          0,
+          19.59375,
+          18.150000000000002,
+          0,
+          0,
+          16
+        ],
+        "idx": 6
+      },
+      "choice": "RESERVE"
+    }
+  ],
+  "battle": [
+    {
+      "is_in_combat": true,
+      "draw": {
+        "weights": [
+          0,
+          0,
+          0,
+          60.059999999999995,
+          0,
+          0,
+          16
+        ],
+        "idx": 3
+      },
+      "logs": [
+        [
+          0,
+          "FEDERATION FLEET IN COMBAT"
+        ],
+        [
+          720,
+          "ENACT PACT"
+        ]
+      ]
+    },
+    {
+      "is_in_combat": false,
+      "draw": {
+        "weights": [
+          0,
+          0,
+          0,
+          46.199999999999996,
+          0,
+          0,
+          16
+        ],
+        "idx": 3
+      },
+      "logs": [
+        [
+          720,
+          "ENACT PACT"
+        ]
+      ]
+    }
+  ]
+}
