@@ -23,7 +23,7 @@ for(const id of rows(tree,'id'))assert(ids.has(id));
 for (const lst of rows(tree,'events')) for(const [id] of lst)assert(ids.has(id));
 const policies=rows(tree,'set_policy');
 for (const change of policies)assert.equal(get(change,'cooldown'),'yes');
-assert.deepEqual(policies.map(x=>get(x,'option')).sort(),['defense_platform_reinforced_plating','defense_platform_standard','diplo_stance_cooperative','economic_policy_balanced','economic_policy_military','refugees_allowed','strike_wing_fleet_doctrine']);
+assert.deepEqual(policies.map(x=>get(x,'option')).sort(),['defense_platform_reinforced_plating','defense_platform_standard','diplo_stance_cooperative','economic_policy_balanced','economic_policy_military','refugees_allowed','strike_wing_fleet_doctrine','trade_policy_consumer_goods']);
 assert.equal(get(get(tree,'sh_machine'),'is_ai'),'yes');
 assert.equal(get(get(tree,'sh_machine'),'is_multiplayer'),'no');
 assert.equal(get(get(tree,'sh_machine'),'is_country_type'),'default');

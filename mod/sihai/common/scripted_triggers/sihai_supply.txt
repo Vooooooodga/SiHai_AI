@@ -1,0 +1,89 @@
+# Only our own accounts. Two poor monthly reports are needed.
+sh_sup_need = {
+    sh_active = yes
+    is_difficulty > 2
+    is_at_war = no
+    is_gestalt = no
+    is_nomadic = no
+    is_subject = no
+    is_homicidal = no
+    is_worker_coop_empire = no
+    has_policy_flag = trade_conversion_default
+    has_tradition = tr_mercantile_adopt
+    NOR = {
+        has_country_flag = sh_reset
+        has_country_flag = sh_sup_lock
+        has_country_flag = sh_sup_backoff
+    }
+    resource_income_compare = { resource = consumer_goods value < -1 }
+    OR = {
+        has_resource = { type = consumer_goods amount < 300 }
+        AND = { sh_middle = yes has_resource = { type = consumer_goods amount < 650 } }
+        AND = { sh_late = yes has_resource = { type = consumer_goods amount < 1000 } }
+    }
+}
+# Both unemployed people and empty jobs on the same world, with inputs to spare.
+sh_sup_local = {
+    has_resource = { type = minerals amount > 250 }
+    resource_income_compare = { resource = minerals value > 0 }
+    any_owned_colony = {
+        exists = planet
+        planet = {
+            is_controlled_by = root
+            num_unemployed > 0
+            OR = {
+                free_jobs_of_type = { job = artisan value > 0 }
+                free_jobs_of_type = { job = artificer value > 0 }
+            }
+        }
+    }
+}
+sh_sup_opportunity = {
+    sh_sup_need = yes
+    has_country_flag = sh_sup_confirm
+    has_tradition = tr_mercantile_adaptive_economic_policies
+    can_change_policy = trade_policy
+    can_set_policy = { policy = trade_policy option = trade_policy_consumer_goods }
+    sh_special_danger = no
+    sh_joint_alert = no
+    NOR = {
+        has_country_flag = sh_sup_cooling
+        has_country_flag = sh_commit_econ
+        has_country_flag = sh_pace
+        has_country_flag = sh_edge_gap
+        has_country_flag = sh_defend
+        has_country_flag = sh_observing
+        has_country_flag = sh_watch
+        has_country_flag = sh_asking
+    }
+    has_resource = { type = energy amount > 180 }
+    resource_income_compare = { resource = energy value > 10 }
+    resource_revenue_compare = { resource = energy category = trade_policy value > 0 }
+}
+# A vacancy need not be fillable. Grant at most one extra review per episode.
+sh_sup_wait_local = {
+    NOT = { has_country_flag = sh_sup_patient }
+    OR = {
+        sh_sup_local = yes
+        AND = { is_difficulty > 4 sh_committed_build = yes }
+    }
+}
+sh_sup_budget = {
+    check_variable = { which = sh_sup_energy_net value > 10 }
+    check_variable = { which = sh_sup_gain value > 0 }
+    check_variable = { which = sh_sup_goods_net value > 0 }
+    OR = {
+        AND = { is_militarist = no sh_late = no NOT = { has_country_flag = sh_sup_costly } }
+        AND = {
+            check_variable = { which = sh_sup_energy_net value > 25 }
+            has_resource = { type = energy amount > 300 }
+        }
+    }
+    OR = {
+        is_difficulty < 5
+        AND = {
+            check_variable = { which = sh_sup_goods_net value > 2 }
+            resource_income_compare = { resource = trade value > 0 }
+        }
+    }
+}

@@ -1,0 +1,115 @@
+namespace = shlab
+# Controlled domestic shock in an isolated new galaxy. No policy command or project action.
+country_event = {
+ id = shlab.1 hide_window = yes is_triggered_only = yes
+ trigger = { is_country_type = default is_ai = no is_multiplayer = no }
+ immediate = { country_event = { id = shlab.2 days = 3 } }
+}
+country_event = {
+ id = shlab.2 hide_window = yes is_triggered_only = yes
+ immediate = {
+  if = { limit = { is_difficulty = 4 } log = "SHLAB V level4" }
+  set_variable = { which = vq_n value = 0 }
+  every_country = {
+   limit = {
+    sh_active = yes is_nomadic = no is_gestalt = no exists = owner_species exists = capital_scope.planet
+    NOT = { has_origin = origin_synthetic_fertility }
+   }
+   root = { change_variable = { which = vq_n value = 1 } }
+   set_variable = { which = vq_id value = root.vq_n }
+   set_country_flag = vq_test
+   log = "SHLAB V [This.vq_id] host [This.GetName]"
+   if = { limit = { NOT = { has_tradition = tr_mercantile_adopt } } add_tradition = tr_mercantile_adopt }
+   country_event = { id = shlab.5 days = 94 }
+   add_modifier = { modifier = shlab_civil days = 210 }
+   set_variable = { which = vq_initial value = 160 }
+   set_resource = { resource = consumer_goods value = vq_initial }
+  }
+  country_event = { id = shlab.7 days = 89 }
+  log = "SHLAB V subjects [Root.vq_n]"
+  country_event = { id = shlab.3 days = 2 }
+ }
+}
+country_event = {
+ id = shlab.3 hide_window = yes is_triggered_only = yes
+ immediate = {
+  every_country = {
+   limit = { has_country_flag = vq_test exists = capital_scope.planet }
+   log = "SHLAB V [This.vq_id] read"
+   if = { limit = { has_tradition = tr_mercantile_adopt } log = "SHLAB V [This.vq_id] adopt" }
+   if = { limit = { sh_sup_opportunity = yes } log = "SHLAB V [This.vq_id] ready" }
+   if = { limit = { sh_sup_local = yes } log = "SHLAB V [This.vq_id] local" }
+   if = { limit = { sh_sup_need = yes } log = "SHLAB V [This.vq_id] need" }
+   if = { limit = { is_militarist = yes } log = "SHLAB V [This.vq_id] soldier" }
+   if = { limit = { has_country_flag = sh_sup_seen } log = "SHLAB V [This.vq_id] seen" }
+   if = { limit = { has_country_flag = sh_sup_confirm } log = "SHLAB V [This.vq_id] confirm" }
+   if = { limit = { has_country_flag = sh_sup_queued } log = "SHLAB V [This.vq_id] queued" }
+   if = { limit = { has_country_flag = sh_sup_lock } log = "SHLAB V [This.vq_id] lock" }
+   if = { limit = { has_country_flag = sh_sup_follow } log = "SHLAB V [This.vq_id] follow" }
+   if = { limit = { has_country_flag = sh_sup_patient } log = "SHLAB V [This.vq_id] patient" }
+   if = { limit = { has_country_flag = sh_sup_costly } log = "SHLAB V [This.vq_id] costly" }
+   if = { limit = { has_country_flag = sh_sup_backoff } log = "SHLAB V [This.vq_id] backoff" }
+   export_trigger_value_to_variable = { trigger = resource_income_compare parameters = { resource = consumer_goods } variable = vq_c }
+   export_resource_stockpile_to_variable = { resource = consumer_goods variable = vq_sc }
+   export_trigger_value_to_variable = { trigger = resource_income_compare parameters = { resource = energy } variable = vq_e }
+   export_resource_stockpile_to_variable = { resource = energy variable = vq_se }
+   export_trigger_value_to_variable = { trigger = resource_income_compare parameters = { resource = trade } variable = vq_t }
+   export_resource_stockpile_to_variable = { resource = trade variable = vq_st }
+   export_trigger_value_to_variable = { trigger = resource_income_compare parameters = { resource = minerals } variable = vq_m }
+   export_resource_stockpile_to_variable = { resource = minerals variable = vq_sm }
+   export_trigger_value_to_variable = { trigger = resource_income_compare parameters = { resource = alloys } variable = vq_a }
+   export_resource_stockpile_to_variable = { resource = alloys variable = vq_sa }
+   export_trigger_value_to_variable = { trigger = resource_revenue_compare parameters = { resource = consumer_goods category = trade_policy } variable = vq_pc }
+   export_trigger_value_to_variable = { trigger = resource_revenue_compare parameters = { resource = energy category = trade_policy } variable = vq_pe }
+   export_trigger_value_to_variable = { trigger = resource_revenue_compare parameters = { resource = trade category = trade_policy } variable = vq_pt }
+   export_trigger_value_to_variable = { trigger = resource_revenue_compare parameters = { resource = trade } variable = vq_rt }
+   log = "SHLAB V [This.vq_id] net [This.vq_c] [This.vq_e] [This.vq_t] [This.vq_m] [This.vq_a]"
+   log = "SHLAB V [This.vq_id] stocks [This.vq_sc] [This.vq_se] [This.vq_st] [This.vq_sm] [This.vq_sa]"
+   log = "SHLAB V [This.vq_id] policy [This.vq_pc] [This.vq_pe] [This.vq_pt] [This.vq_rt]"
+   if = { limit = { has_policy_flag = trade_conversion_default } log = "SHLAB V [This.vq_id] default" }
+   if = { limit = { has_policy_flag = trade_conversion_consumer_goods } log = "SHLAB V [This.vq_id] goods" }
+   if = { limit = { has_policy_flag = trade_conversion_unity } log = "SHLAB V [This.vq_id] unity" }
+   if = { limit = { has_tradition = tr_mercantile_adaptive_economic_policies } log = "SHLAB V [This.vq_id] tradition" }
+   if = { limit = { can_change_policy = trade_policy } log = "SHLAB V [This.vq_id] free" }
+   if = { limit = { can_set_policy = { policy = trade_policy option = trade_policy_consumer_goods } } log = "SHLAB V [This.vq_id] legal" }
+   if = { limit = { has_modifier = shlab_civil } log = "SHLAB V [This.vq_id] pressure" }
+   capital_scope.planet = {
+    export_trigger_value_to_variable = { trigger = num_unemployed variable = vq_jobless }
+    export_trigger_value_to_variable = { trigger = free_jobs variable = vq_open }
+    export_trigger_value_to_variable = { trigger = free_jobs_of_type parameters = { job = artisan } variable = vq_space }
+    export_trigger_value_to_variable = { trigger = num_assigned_jobs parameters = { job = artisan } variable = vq_work }
+    export_trigger_value_to_variable = { trigger = free_housing variable = vq_units }
+    log = "SHLAB V [Owner.vq_id] work [This.vq_jobless] [This.vq_open] [This.vq_space] [This.vq_work] [This.vq_units]"
+   }
+   log = "SHLAB V [This.vq_id] done"
+  }
+  log = "SHLAB V end"
+  if = { limit = { has_country_flag = vq_daily } country_event = { id = shlab.3 days = 1 } }
+  else = { country_event = { id = shlab.3 days = 15 } }
+ }
+}
+country_event = {
+ id = shlab.4 hide_window = yes is_triggered_only = yes
+ trigger = { has_country_flag = vq_test last_changed_policy = trade_policy }
+ immediate = {
+  log = "SHLAB V [Root.vq_id] trade changed"
+  if = { limit = { has_policy_flag = trade_conversion_consumer_goods } log = "SHLAB V [Root.vq_id] trade goods" }
+ }
+}
+country_event = {
+ id = shlab.5 hide_window = yes is_triggered_only = yes
+ trigger = { has_country_flag = vq_test }
+ immediate = {
+  log = "SHLAB V [Root.vq_id] unlock"
+   if = { limit = { NOT = { has_tradition = tr_mercantile_adaptive_economic_policies } } add_tradition = tr_mercantile_adaptive_economic_policies }
+ }
+}
+country_event = {
+ id = shlab.6 hide_window = yes is_triggered_only = yes
+ trigger = { has_country_flag = vq_test }
+ immediate = { log = "SHLAB V [Root.vq_id] picked" }
+}
+country_event = {
+ id = shlab.7 hide_window = yes is_triggered_only = yes
+ immediate = { set_timed_country_flag = { flag = vq_daily days = 42 } }
+}

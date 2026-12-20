@@ -1,0 +1,79 @@
+namespace = sihaiwater
+# Only the monthly callback creates evidence. Unlocks cannot count as another month.
+country_event = {
+    id = sihaiwater.116
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_active = yes OR = { has_country_flag = sh_sup_seen sh_sup_need = yes } }
+    immediate = {
+        if = {
+            limit = { sh_sup_need = yes }
+            if = {
+                limit = { has_country_flag = sh_sup_seen }
+                remove_country_flag = sh_sup_confirm
+                set_timed_country_flag = { flag = sh_sup_confirm days = 44 }
+            }
+            remove_country_flag = sh_sup_seen
+            set_timed_country_flag = { flag = sh_sup_seen days = 44 }
+            sh_sup_schedule = yes
+        }
+        else = { sh_sup_forget = yes }
+    }
+}
+country_event = {
+    id = sihaiwater.117
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_active = yes has_country_flag = sh_sup_confirm }
+    immediate = { sh_sup_schedule = yes }
+}
+country_event = {
+    id = sihaiwater.118
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_active = yes has_country_flag = sh_sup_queued }
+    immediate = {
+        remove_country_flag = sh_sup_queued
+        if = {
+            limit = { sh_sup_opportunity = yes }
+            if = {
+                limit = { sh_sup_wait_local = yes }
+                set_timed_country_flag = { flag = sh_sup_patient days = 55 }
+                set_timed_country_flag = { flag = sh_sup_cooling days = 21 }
+                log = "SIHAI SUPPLY [Root.GetName] wait"
+            }
+            else = { sh_sup_assess = yes }
+        }
+        else = { sh_sup_forget = yes }
+    }
+}
+# Record a later balance without assuming any single cause for a shortfall.
+country_event = {
+    id = sihaiwater.119
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_active = yes has_country_flag = sh_sup_follow }
+    immediate = {
+        remove_country_flag = sh_sup_follow
+        if = {
+            limit = {
+                has_policy_flag = trade_conversion_consumer_goods
+                resource_revenue_compare = { resource = consumer_goods category = trade_policy value > 0 }
+                is_at_war = no
+                NOT = { has_country_flag = sh_reset }
+            }
+            if = {
+                limit = {
+                    resource_income_compare = { resource = energy value > 0 }
+                    resource_income_compare = { resource = consumer_goods value >= 0 }
+                }
+                log = "SIHAI SUPPLY [Root.GetName] covered"
+            }
+            else = {
+                set_timed_country_flag = { flag = sh_sup_costly days = 5400 }
+                log = "SIHAI SUPPLY [Root.GetName] exposed"
+            }
+        }
+        else = { log = "SIHAI SUPPLY [Root.GetName] unknown" }
+    }
+}

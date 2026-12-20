@@ -18,6 +18,7 @@ sh_end_conversion = {
 }
 
 sh_reopen = {
+    sh_sup_forget = yes
     # Clear pending authorization but retain the rate limit and the
     # history of a real loss. The site and actor expire before the lock.
     remove_country_flag = sh_relief_open

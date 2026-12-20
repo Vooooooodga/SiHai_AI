@@ -1,5 +1,7 @@
 # 四海 AI · Sihai
 
+> **实验分支 0.26.0-rc.1**　[民用供给试验](experiments/supply/README.md)中的四海复查落在原版政策变更之后，未见新增政策效果。下方是已单独发布的 0.25.0 试用包。
+
 《群星》4.6.2 单机实验 Mod。文明会根据自己知道什么、能承受什么和过去经历了什么，调整部分外交、经济与防卫决策。原版继续处理内政、战术和大多数具体订单。无需外部服务或多线程插件。
 
 **[下载 0.25.0 朋友试用包](https://github.com/Vooooooodga/SiHai_AI/releases/download/v0.25.0/SihaiAI-0.25.0-playtest.zip)**　｜　[安装与回退](playtest/README.txt)　｜　[反馈模板](playtest/FEEDBACK.txt)

@@ -1,0 +1,809 @@
+[12:54:58][game_application.cpp:264]: Game Version: Corona Borealis v4.6.2
+[12:57:19][gamestate.cpp:7017]: Generating Galaxy! Random seed for the launch option: random=1212325994
+[12:57:19][galaxy_generator.cpp:4569]: Generating World! Specified Seed: 1411448905
+[12:57:47][effect_impl.cpp:22746]: [2200.1.4] Log effect, file: events/assign.txt line: 11. SHLAB V level4
+[12:57:47][effect_impl.cpp:22746]: [2200.1.4] Log effect, file: events/assign.txt line: 21. SHLAB V 1 host 人类联邦
+[12:57:47][effect_impl.cpp:22746]: [2200.1.4] Log effect, file: events/assign.txt line: 21. SHLAB V 2 host 联合贾克雷政权
+[12:57:47][effect_impl.cpp:22746]: [2200.1.4] Log effect, file: events/assign.txt line: 21. SHLAB V 3 host 卡札姆星海国度
+[12:57:47][effect_impl.cpp:22746]: [2200.1.4] Log effect, file: events/assign.txt line: 21. SHLAB V 4 host 尤斯联合体
+[12:57:47][effect_impl.cpp:22746]: [2200.1.4] Log effect, file: events/assign.txt line: 21. SHLAB V 5 host 星海德萨坎联合
+[12:57:47][effect_impl.cpp:22746]: [2200.1.4] Log effect, file: events/assign.txt line: 28. SHLAB V subjects 5
+[12:57:47][effect_impl.cpp:22746]: [2200.1.6] Log effect, file: events/assign.txt line: 37. SHLAB V 1 read
+[12:57:47][effect_impl.cpp:22746]: [2200.1.6] Log effect, file: events/assign.txt line: 52. SHLAB V net 28.961 78.4474 28.98 21.236 9.80164
+[12:57:47][effect_impl.cpp:22746]: [2200.1.6] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 160 1000 270 1000 600
+[12:57:47][effect_impl.cpp:22746]: [2200.1.6] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 28.98 28.98 88.44
+[12:57:47][effect_impl.cpp:22746]: [2200.1.6] Log effect, file: events/assign.txt line: 55. SHLAB V default
+[12:57:47][effect_impl.cpp:22746]: [2200.1.6] Log effect, file: events/assign.txt line: 58. SHLAB V tradition
+[12:57:47][effect_impl.cpp:22746]: [2200.1.6] Log effect, file: events/assign.txt line: 59. SHLAB V free
+[12:57:47][effect_impl.cpp:22746]: [2200.1.6] Log effect, file: events/assign.txt line: 60. SHLAB V legal
+[12:57:47][effect_impl.cpp:22746]: [2200.1.6] Log effect, file: events/assign.txt line: 61. SHLAB V pressure
+[12:57:47][effect_impl.cpp:22746]: [2200.1.6] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 350 -300
+[12:57:47][effect_impl.cpp:22746]: [2200.1.6] Log effect, file: events/assign.txt line: 70. SHLAB V 1 done
+[12:57:47][effect_impl.cpp:22746]: [2200.1.6] Log effect, file: events/assign.txt line: 37. SHLAB V 2 read
+[12:57:47][effect_impl.cpp:22746]: [2200.1.6] Log effect, file: events/assign.txt line: 52. SHLAB V net 14.29153 76.80847 22.94607 29.23546 12.96553
+[12:57:47][effect_impl.cpp:22746]: [2200.1.6] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 160 200 200 200 200
+[12:57:47][effect_impl.cpp:22746]: [2200.1.6] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 22.94607 22.94607 68.83821
+[12:57:47][effect_impl.cpp:22746]: [2200.1.6] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 350 1840
+[12:57:47][effect_impl.cpp:22746]: [2200.1.6] Log effect, file: events/assign.txt line: 70. SHLAB V 2 done
+[12:57:47][effect_impl.cpp:22746]: [2200.1.6] Log effect, file: events/assign.txt line: 37. SHLAB V 3 read
+[12:57:47][effect_impl.cpp:22746]: [2200.1.6] Log effect, file: events/assign.txt line: 52. SHLAB V net 15.03251 111.25118 26.48309 23.65715 11.96382
+[12:57:47][effect_impl.cpp:22746]: [2200.1.6] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 26.48309 26.48309 79.44927
+[12:57:47][effect_impl.cpp:22746]: [2200.1.6] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 350 400
+[12:57:47][effect_impl.cpp:22746]: [2200.1.6] Log effect, file: events/assign.txt line: 70. SHLAB V 3 done
+[12:57:47][effect_impl.cpp:22746]: [2200.1.6] Log effect, file: events/assign.txt line: 37. SHLAB V 4 read
+[12:57:47][effect_impl.cpp:22746]: [2200.1.6] Log effect, file: events/assign.txt line: 52. SHLAB V net 23.75632 78.3654 41.90486 21.94579 4.37332
+[12:57:47][effect_impl.cpp:22746]: [2200.1.6] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 41.90486 41.90486 125.71459
+[12:57:47][effect_impl.cpp:22746]: [2200.1.6] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 500 880
+[12:57:47][effect_impl.cpp:22746]: [2200.1.6] Log effect, file: events/assign.txt line: 70. SHLAB V 4 done
+[12:57:47][effect_impl.cpp:22746]: [2200.1.6] Log effect, file: events/assign.txt line: 37. SHLAB V 5 read
+[12:57:47][effect_impl.cpp:22746]: [2200.1.6] Log effect, file: events/assign.txt line: 52. SHLAB V net 21.21464 68.45878 20.8218 50.49574 14.51228
+[12:57:47][effect_impl.cpp:22746]: [2200.1.6] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 20.8218 20.8218 62.4654
+[12:57:47][effect_impl.cpp:22746]: [2200.1.6] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 350 1620
+[12:57:47][effect_impl.cpp:22746]: [2200.1.6] Log effect, file: events/assign.txt line: 70. SHLAB V 5 done
+[12:57:47][effect_impl.cpp:22746]: [2200.1.6] Log effect, file: events/assign.txt line: 72. SHLAB V end
+[12:57:49][effect_impl.cpp:22746]: [2200.1.21] Log effect, file: events/assign.txt line: 37. SHLAB V 1 read
+[12:57:49][effect_impl.cpp:22746]: [2200.1.21] Log effect, file: events/assign.txt line: 52. SHLAB V net 28.961 78.4474 28.98 21.236 9.80164
+[12:57:49][effect_impl.cpp:22746]: [2200.1.21] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 160 900 409 1000 600
+[12:57:49][effect_impl.cpp:22746]: [2200.1.21] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 28.98 28.98 88.44
+[12:57:49][effect_impl.cpp:22746]: [2200.1.21] Log effect, file: events/assign.txt line: 55. SHLAB V default
+[12:57:49][effect_impl.cpp:22746]: [2200.1.21] Log effect, file: events/assign.txt line: 58. SHLAB V tradition
+[12:57:49][effect_impl.cpp:22746]: [2200.1.21] Log effect, file: events/assign.txt line: 59. SHLAB V free
+[12:57:49][effect_impl.cpp:22746]: [2200.1.21] Log effect, file: events/assign.txt line: 60. SHLAB V legal
+[12:57:49][effect_impl.cpp:22746]: [2200.1.21] Log effect, file: events/assign.txt line: 61. SHLAB V pressure
+[12:57:49][effect_impl.cpp:22746]: [2200.1.21] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 350 -300
+[12:57:49][effect_impl.cpp:22746]: [2200.1.21] Log effect, file: events/assign.txt line: 70. SHLAB V 1 done
+[12:57:49][effect_impl.cpp:22746]: [2200.1.21] Log effect, file: events/assign.txt line: 37. SHLAB V 2 read
+[12:57:49][effect_impl.cpp:22746]: [2200.1.21] Log effect, file: events/assign.txt line: 52. SHLAB V net 14.29153 76.80847 22.94607 29.23546 12.96553
+[12:57:49][effect_impl.cpp:22746]: [2200.1.21] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 160 200 200 200 200
+[12:57:49][effect_impl.cpp:22746]: [2200.1.21] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 22.94607 22.94607 68.83821
+[12:57:49][effect_impl.cpp:22746]: [2200.1.21] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 350 1840
+[12:57:49][effect_impl.cpp:22746]: [2200.1.21] Log effect, file: events/assign.txt line: 70. SHLAB V 2 done
+[12:57:49][effect_impl.cpp:22746]: [2200.1.21] Log effect, file: events/assign.txt line: 37. SHLAB V 3 read
+[12:57:49][effect_impl.cpp:22746]: [2200.1.21] Log effect, file: events/assign.txt line: 52. SHLAB V net 15.03251 111.25118 26.48309 23.65715 11.96382
+[12:57:49][effect_impl.cpp:22746]: [2200.1.21] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 26.48309 26.48309 79.44927
+[12:57:49][effect_impl.cpp:22746]: [2200.1.21] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 350 400
+[12:57:49][effect_impl.cpp:22746]: [2200.1.21] Log effect, file: events/assign.txt line: 70. SHLAB V 3 done
+[12:57:49][effect_impl.cpp:22746]: [2200.1.21] Log effect, file: events/assign.txt line: 37. SHLAB V 4 read
+[12:57:49][effect_impl.cpp:22746]: [2200.1.21] Log effect, file: events/assign.txt line: 52. SHLAB V net 23.75632 78.3654 41.90486 21.94579 4.37332
+[12:57:49][effect_impl.cpp:22746]: [2200.1.21] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 41.90486 41.90486 125.71459
+[12:57:49][effect_impl.cpp:22746]: [2200.1.21] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 500 880
+[12:57:49][effect_impl.cpp:22746]: [2200.1.21] Log effect, file: events/assign.txt line: 70. SHLAB V 4 done
+[12:57:49][effect_impl.cpp:22746]: [2200.1.21] Log effect, file: events/assign.txt line: 37. SHLAB V 5 read
+[12:57:49][effect_impl.cpp:22746]: [2200.1.21] Log effect, file: events/assign.txt line: 52. SHLAB V net 21.21464 68.45878 20.8218 50.49574 14.51228
+[12:57:49][effect_impl.cpp:22746]: [2200.1.21] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 20.8218 20.8218 62.4654
+[12:57:49][effect_impl.cpp:22746]: [2200.1.21] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 350 1620
+[12:57:49][effect_impl.cpp:22746]: [2200.1.21] Log effect, file: events/assign.txt line: 70. SHLAB V 5 done
+[12:57:49][effect_impl.cpp:22746]: [2200.1.21] Log effect, file: events/assign.txt line: 72. SHLAB V end
+[12:57:50][effect_impl.cpp:22746]: [2200.2.1] Log effect, file: events/assign.txt line: 80. SHLAB V 3 trade changed
+[12:57:50][effect_impl.cpp:22746]: [2200.2.2] Log effect, file: events/assign.txt line: 80. SHLAB V 4 trade changed
+[12:57:50][effect_impl.cpp:22746]: [2200.2.3] Log effect, file: events/assign.txt line: 80. SHLAB V 5 trade changed
+[12:57:50][effect_impl.cpp:22746]: [2200.2.6] Log effect, file: events/assign.txt line: 37. SHLAB V 1 read
+[12:57:50][effect_impl.cpp:22746]: [2200.2.6] Log effect, file: events/assign.txt line: 52. SHLAB V net 7.961 100.43838 29.73 21.236 10.19326
+[12:57:50][effect_impl.cpp:22746]: [2200.2.6] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 167.961 900.43838 576.73 421.236 522.19326
+[12:57:50][effect_impl.cpp:22746]: [2200.2.6] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 29.73 29.73 89.19
+[12:57:50][effect_impl.cpp:22746]: [2200.2.6] Log effect, file: events/assign.txt line: 55. SHLAB V default
+[12:57:50][effect_impl.cpp:22746]: [2200.2.6] Log effect, file: events/assign.txt line: 58. SHLAB V tradition
+[12:57:50][effect_impl.cpp:22746]: [2200.2.6] Log effect, file: events/assign.txt line: 59. SHLAB V free
+[12:57:50][effect_impl.cpp:22746]: [2200.2.6] Log effect, file: events/assign.txt line: 60. SHLAB V legal
+[12:57:50][effect_impl.cpp:22746]: [2200.2.6] Log effect, file: events/assign.txt line: 61. SHLAB V pressure
+[12:57:50][effect_impl.cpp:22746]: [2200.2.6] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 350 -305
+[12:57:50][effect_impl.cpp:22746]: [2200.2.6] Log effect, file: events/assign.txt line: 70. SHLAB V 1 done
+[12:57:50][effect_impl.cpp:22746]: [2200.2.6] Log effect, file: events/assign.txt line: 37. SHLAB V 2 read
+[12:57:50][effect_impl.cpp:22746]: [2200.2.6] Log effect, file: events/assign.txt line: 52. SHLAB V net -9.01917 92.98896 21.89594 26.92764 14.16952
+[12:57:50][effect_impl.cpp:22746]: [2200.2.6] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 150.98083 292.98896 221.89594 226.92764 126.16952
+[12:57:50][effect_impl.cpp:22746]: [2200.2.6] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 21.89594 21.89594 65.68783
+[12:57:50][effect_impl.cpp:22746]: [2200.2.6] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 350 1836
+[12:57:50][effect_impl.cpp:22746]: [2200.2.6] Log effect, file: events/assign.txt line: 70. SHLAB V 2 done
+[12:57:50][effect_impl.cpp:22746]: [2200.2.6] Log effect, file: events/assign.txt line: 37. SHLAB V 3 read
+[12:57:50][effect_impl.cpp:22746]: [2200.2.6] Log effect, file: events/assign.txt line: 52. SHLAB V net -4.91096 133.55003 26.97503 24.46022 13.78968
+[12:57:50][effect_impl.cpp:22746]: [2200.2.6] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 155.08904 333.55003 226.97503 124.46022 125.78968
+[12:57:50][effect_impl.cpp:22746]: [2200.2.6] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 26.97503 26.97503 80.92509
+[12:57:50][effect_impl.cpp:22746]: [2200.2.6] Log effect, file: events/assign.txt line: 57. SHLAB V unity
+[12:57:50][effect_impl.cpp:22746]: [2200.2.6] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 350 395
+[12:57:50][effect_impl.cpp:22746]: [2200.2.6] Log effect, file: events/assign.txt line: 70. SHLAB V 3 done
+[12:57:50][effect_impl.cpp:22746]: [2200.2.6] Log effect, file: events/assign.txt line: 37. SHLAB V 4 read
+[12:57:50][effect_impl.cpp:22746]: [2200.2.6] Log effect, file: events/assign.txt line: 52. SHLAB V net -0.17564 93.49607 39.91207 20.18409 5.5329
+[12:57:50][effect_impl.cpp:22746]: [2200.2.6] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 159.82436 293.49607 239.91207 120.18409 205.5329
+[12:57:50][effect_impl.cpp:22746]: [2200.2.6] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 39.91207 39.91207 119.73621
+[12:57:50][effect_impl.cpp:22746]: [2200.2.6] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 500 876
+[12:57:50][effect_impl.cpp:22746]: [2200.2.6] Log effect, file: events/assign.txt line: 70. SHLAB V 4 done
+[12:57:50][effect_impl.cpp:22746]: [2200.2.6] Log effect, file: events/assign.txt line: 37. SHLAB V 5 read
+[12:57:50][effect_impl.cpp:22746]: [2200.2.6] Log effect, file: events/assign.txt line: 52. SHLAB V net -0.73332 87.27774 20.53691 50.19702 14.30861
+[12:57:50][effect_impl.cpp:22746]: [2200.2.6] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 159.26668 287.27774 220.53691 150.19702 127.90861
+[12:57:50][effect_impl.cpp:22746]: [2200.2.6] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 20.53691 20.53691 61.61074
+[12:57:50][effect_impl.cpp:22746]: [2200.2.6] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 350 1615
+[12:57:50][effect_impl.cpp:22746]: [2200.2.6] Log effect, file: events/assign.txt line: 70. SHLAB V 5 done
+[12:57:50][effect_impl.cpp:22746]: [2200.2.6] Log effect, file: events/assign.txt line: 72. SHLAB V end
+[12:57:50][effect_impl.cpp:22746]: [2200.2.6] Log effect, file: events/assign.txt line: 80. SHLAB V 2 trade changed
+[12:57:50][effect_impl.cpp:22746]: [2200.2.6] Log effect, file: events/assign.txt line: 80. SHLAB V 1 trade changed
+[12:57:51][effect_impl.cpp:22746]: [2200.2.21] Log effect, file: events/assign.txt line: 37. SHLAB V 1 read
+[12:57:51][effect_impl.cpp:22746]: [2200.2.21] Log effect, file: events/assign.txt line: 52. SHLAB V net 7.961 100.43838 29.73 21.236 10.19326
+[12:57:51][effect_impl.cpp:22746]: [2200.2.21] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 167.961 900.43838 576.73 321.236 522.19326
+[12:57:51][effect_impl.cpp:22746]: [2200.2.21] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 29.73 29.73 89.19
+[12:57:51][effect_impl.cpp:22746]: [2200.2.21] Log effect, file: events/assign.txt line: 57. SHLAB V unity
+[12:57:51][effect_impl.cpp:22746]: [2200.2.21] Log effect, file: events/assign.txt line: 58. SHLAB V tradition
+[12:57:51][effect_impl.cpp:22746]: [2200.2.21] Log effect, file: events/assign.txt line: 60. SHLAB V legal
+[12:57:51][effect_impl.cpp:22746]: [2200.2.21] Log effect, file: events/assign.txt line: 61. SHLAB V pressure
+[12:57:51][effect_impl.cpp:22746]: [2200.2.21] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 350 -305
+[12:57:51][effect_impl.cpp:22746]: [2200.2.21] Log effect, file: events/assign.txt line: 70. SHLAB V 1 done
+[12:57:51][effect_impl.cpp:22746]: [2200.2.21] Log effect, file: events/assign.txt line: 37. SHLAB V 2 read
+[12:57:51][effect_impl.cpp:22746]: [2200.2.21] Log effect, file: events/assign.txt line: 52. SHLAB V net -9.01917 92.98896 21.89594 26.92764 14.16952
+[12:57:51][effect_impl.cpp:22746]: [2200.2.21] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 150.98083 292.98896 221.89594 126.92764 126.16952
+[12:57:51][effect_impl.cpp:22746]: [2200.2.21] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 21.89594 21.89594 65.68783
+[12:57:51][effect_impl.cpp:22746]: [2200.2.21] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 350 1836
+[12:57:51][effect_impl.cpp:22746]: [2200.2.21] Log effect, file: events/assign.txt line: 70. SHLAB V 2 done
+[12:57:51][effect_impl.cpp:22746]: [2200.2.21] Log effect, file: events/assign.txt line: 37. SHLAB V 3 read
+[12:57:51][effect_impl.cpp:22746]: [2200.2.21] Log effect, file: events/assign.txt line: 52. SHLAB V net -4.91096 133.55003 26.97503 24.46022 13.78968
+[12:57:51][effect_impl.cpp:22746]: [2200.2.21] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 155.08904 33.55003 226.97503 124.46022 125.78968
+[12:57:51][effect_impl.cpp:22746]: [2200.2.21] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 26.97503 26.97503 80.92509
+[12:57:51][effect_impl.cpp:22746]: [2200.2.21] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 350 395
+[12:57:51][effect_impl.cpp:22746]: [2200.2.21] Log effect, file: events/assign.txt line: 70. SHLAB V 3 done
+[12:57:51][effect_impl.cpp:22746]: [2200.2.21] Log effect, file: events/assign.txt line: 37. SHLAB V 4 read
+[12:57:51][effect_impl.cpp:22746]: [2200.2.21] Log effect, file: events/assign.txt line: 52. SHLAB V net -0.17564 93.49607 39.91207 20.18409 5.5329
+[12:57:51][effect_impl.cpp:22746]: [2200.2.21] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 159.82436 293.49607 239.91207 120.18409 205.5329
+[12:57:51][effect_impl.cpp:22746]: [2200.2.21] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 39.91207 39.91207 119.73621
+[12:57:51][effect_impl.cpp:22746]: [2200.2.21] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 500 876
+[12:57:51][effect_impl.cpp:22746]: [2200.2.21] Log effect, file: events/assign.txt line: 70. SHLAB V 4 done
+[12:57:51][effect_impl.cpp:22746]: [2200.2.21] Log effect, file: events/assign.txt line: 37. SHLAB V 5 read
+[12:57:51][effect_impl.cpp:22746]: [2200.2.21] Log effect, file: events/assign.txt line: 52. SHLAB V net -0.73332 87.27774 20.53691 50.19702 14.30861
+[12:57:51][effect_impl.cpp:22746]: [2200.2.21] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 159.26668 287.27774 220.53691 150.19702 127.90861
+[12:57:51][effect_impl.cpp:22746]: [2200.2.21] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 20.53691 20.53691 61.61074
+[12:57:51][effect_impl.cpp:22746]: [2200.2.21] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 350 1615
+[12:57:51][effect_impl.cpp:22746]: [2200.2.21] Log effect, file: events/assign.txt line: 70. SHLAB V 5 done
+[12:57:51][effect_impl.cpp:22746]: [2200.2.21] Log effect, file: events/assign.txt line: 72. SHLAB V end
+[12:57:52][effect_impl.cpp:22746]: [2200.3.6] Log effect, file: events/assign.txt line: 37. SHLAB V 1 read
+[12:57:52][effect_impl.cpp:22746]: [2200.3.6] Log effect, file: events/assign.txt line: 52. SHLAB V net 7.946 70.48638 29.78537 21.236 10.19326
+[12:57:52][effect_impl.cpp:22746]: [2200.3.6] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 175.907 970.92476 606.51537 342.472 532.38652
+[12:57:52][effect_impl.cpp:22746]: [2200.3.6] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 0 29.78537 89.35612
+[12:57:52][effect_impl.cpp:22746]: [2200.3.6] Log effect, file: events/assign.txt line: 57. SHLAB V unity
+[12:57:52][effect_impl.cpp:22746]: [2200.3.6] Log effect, file: events/assign.txt line: 58. SHLAB V tradition
+[12:57:52][effect_impl.cpp:22746]: [2200.3.6] Log effect, file: events/assign.txt line: 60. SHLAB V legal
+[12:57:52][effect_impl.cpp:22746]: [2200.3.6] Log effect, file: events/assign.txt line: 61. SHLAB V pressure
+[12:57:52][effect_impl.cpp:22746]: [2200.3.6] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 350 -310
+[12:57:52][effect_impl.cpp:22746]: [2200.3.6] Log effect, file: events/assign.txt line: 70. SHLAB V 1 done
+[12:57:52][effect_impl.cpp:22746]: [2200.3.6] Log effect, file: events/assign.txt line: 37. SHLAB V 2 read
+[12:57:52][effect_impl.cpp:22746]: [2200.3.6] Log effect, file: events/assign.txt line: 52. SHLAB V net -9.01748 70.70624 21.95358 26.93032 14.1701
+[12:57:52][effect_impl.cpp:22746]: [2200.3.6] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 141.96335 363.6952 243.84952 153.85796 140.33962
+[12:57:52][effect_impl.cpp:22746]: [2200.3.6] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 0 21.95358 65.86074
+[12:57:52][effect_impl.cpp:22746]: [2200.3.6] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 350 1833
+[12:57:52][effect_impl.cpp:22746]: [2200.3.6] Log effect, file: events/assign.txt line: 70. SHLAB V 2 done
+[12:57:52][effect_impl.cpp:22746]: [2200.3.6] Log effect, file: events/assign.txt line: 37. SHLAB V 3 read
+[12:57:52][effect_impl.cpp:22746]: [2200.3.6] Log effect, file: events/assign.txt line: 52. SHLAB V net -4.92163 106.19385 27.04355 24.45971 13.78954
+[12:57:52][effect_impl.cpp:22746]: [2200.3.6] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 150.16741 139.74388 254.01858 148.91993 139.57922
+[12:57:52][effect_impl.cpp:22746]: [2200.3.6] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 0 27.04355 81.13065
+[12:57:52][effect_impl.cpp:22746]: [2200.3.6] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 350 390
+[12:57:52][effect_impl.cpp:22746]: [2200.3.6] Log effect, file: events/assign.txt line: 70. SHLAB V 3 done
+[12:57:52][effect_impl.cpp:22746]: [2200.3.6] Log effect, file: events/assign.txt line: 37. SHLAB V 4 read
+[12:57:52][effect_impl.cpp:22746]: [2200.3.6] Log effect, file: events/assign.txt line: 52. SHLAB V net -0.17276 53.35259 39.95795 20.18582 5.53333
+[12:57:52][effect_impl.cpp:22746]: [2200.3.6] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 159.6516 346.84866 279.87002 140.36991 211.06623
+[12:57:52][effect_impl.cpp:22746]: [2200.3.6] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 0 39.95795 119.87385
+[12:57:52][effect_impl.cpp:22746]: [2200.3.6] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 500 872
+[12:57:52][effect_impl.cpp:22746]: [2200.3.6] Log effect, file: events/assign.txt line: 70. SHLAB V 4 done
+[12:57:52][effect_impl.cpp:22746]: [2200.3.6] Log effect, file: events/assign.txt line: 37. SHLAB V 5 read
+[12:57:52][effect_impl.cpp:22746]: [2200.3.6] Log effect, file: events/assign.txt line: 52. SHLAB V net -0.74166 66.35004 20.58526 50.19676 14.30843
+[12:57:52][effect_impl.cpp:22746]: [2200.3.6] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 158.52502 353.62778 241.12217 200.39378 142.21704
+[12:57:52][effect_impl.cpp:22746]: [2200.3.6] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 0 20.58526 61.75578
+[12:57:52][effect_impl.cpp:22746]: [2200.3.6] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 350 1611
+[12:57:52][effect_impl.cpp:22746]: [2200.3.6] Log effect, file: events/assign.txt line: 70. SHLAB V 5 done
+[12:57:52][effect_impl.cpp:22746]: [2200.3.6] Log effect, file: events/assign.txt line: 72. SHLAB V end
+[12:57:53][effect_impl.cpp:22746]: [2200.3.21] Log effect, file: events/assign.txt line: 37. SHLAB V 1 read
+[12:57:53][effect_impl.cpp:22746]: [2200.3.21] Log effect, file: events/assign.txt line: 52. SHLAB V net 7.946 70.48638 29.78537 21.236 10.19326
+[12:57:53][effect_impl.cpp:22746]: [2200.3.21] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 175.907 970.92476 606.51537 342.472 532.38652
+[12:57:53][effect_impl.cpp:22746]: [2200.3.21] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 0 29.78537 89.35612
+[12:57:53][effect_impl.cpp:22746]: [2200.3.21] Log effect, file: events/assign.txt line: 57. SHLAB V unity
+[12:57:53][effect_impl.cpp:22746]: [2200.3.21] Log effect, file: events/assign.txt line: 58. SHLAB V tradition
+[12:57:53][effect_impl.cpp:22746]: [2200.3.21] Log effect, file: events/assign.txt line: 60. SHLAB V legal
+[12:57:53][effect_impl.cpp:22746]: [2200.3.21] Log effect, file: events/assign.txt line: 61. SHLAB V pressure
+[12:57:53][effect_impl.cpp:22746]: [2200.3.21] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 350 -310
+[12:57:53][effect_impl.cpp:22746]: [2200.3.21] Log effect, file: events/assign.txt line: 70. SHLAB V 1 done
+[12:57:53][effect_impl.cpp:22746]: [2200.3.21] Log effect, file: events/assign.txt line: 37. SHLAB V 2 read
+[12:57:53][effect_impl.cpp:22746]: [2200.3.21] Log effect, file: events/assign.txt line: 52. SHLAB V net -9.01748 70.70624 21.95358 26.93032 14.1701
+[12:57:53][effect_impl.cpp:22746]: [2200.3.21] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 141.96335 363.6952 243.84952 153.85796 140.33962
+[12:57:53][effect_impl.cpp:22746]: [2200.3.21] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 0 21.95358 65.86074
+[12:57:53][effect_impl.cpp:22746]: [2200.3.21] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 350 1833
+[12:57:53][effect_impl.cpp:22746]: [2200.3.21] Log effect, file: events/assign.txt line: 70. SHLAB V 2 done
+[12:57:53][effect_impl.cpp:22746]: [2200.3.21] Log effect, file: events/assign.txt line: 37. SHLAB V 3 read
+[12:57:53][effect_impl.cpp:22746]: [2200.3.21] Log effect, file: events/assign.txt line: 52. SHLAB V net -4.92163 106.19385 27.04355 24.45971 13.78954
+[12:57:53][effect_impl.cpp:22746]: [2200.3.21] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 200.16741 139.74388 124.01858 148.91993 139.57922
+[12:57:53][effect_impl.cpp:22746]: [2200.3.21] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 0 27.04355 81.13065
+[12:57:53][effect_impl.cpp:22746]: [2200.3.21] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 350 390
+[12:57:53][effect_impl.cpp:22746]: [2200.3.21] Log effect, file: events/assign.txt line: 70. SHLAB V 3 done
+[12:57:53][effect_impl.cpp:22746]: [2200.3.21] Log effect, file: events/assign.txt line: 37. SHLAB V 4 read
+[12:57:53][effect_impl.cpp:22746]: [2200.3.21] Log effect, file: events/assign.txt line: 52. SHLAB V net -0.17276 53.35259 39.95795 20.18582 5.53333
+[12:57:53][effect_impl.cpp:22746]: [2200.3.21] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 159.6516 346.84866 279.87002 140.36991 211.06623
+[12:57:53][effect_impl.cpp:22746]: [2200.3.21] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 0 39.95795 119.87385
+[12:57:53][effect_impl.cpp:22746]: [2200.3.21] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 500 872
+[12:57:53][effect_impl.cpp:22746]: [2200.3.21] Log effect, file: events/assign.txt line: 70. SHLAB V 4 done
+[12:57:53][effect_impl.cpp:22746]: [2200.3.21] Log effect, file: events/assign.txt line: 37. SHLAB V 5 read
+[12:57:53][effect_impl.cpp:22746]: [2200.3.21] Log effect, file: events/assign.txt line: 52. SHLAB V net -0.74166 66.35004 20.58526 50.19676 14.30843
+[12:57:53][effect_impl.cpp:22746]: [2200.3.21] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 158.52502 53.62778 241.12217 200.39378 142.21704
+[12:57:53][effect_impl.cpp:22746]: [2200.3.21] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 0 20.58526 61.75578
+[12:57:53][effect_impl.cpp:22746]: [2200.3.21] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 350 1611
+[12:57:53][effect_impl.cpp:22746]: [2200.3.21] Log effect, file: events/assign.txt line: 70. SHLAB V 5 done
+[12:57:53][effect_impl.cpp:22746]: [2200.3.21] Log effect, file: events/assign.txt line: 72. SHLAB V end
+[12:57:54][effect_impl.cpp:22746]: [2200.4.6] Log effect, file: events/assign.txt line: 37. SHLAB V 1 read
+[12:57:54][effect_impl.cpp:22746]: [2200.4.6] Log effect, file: events/assign.txt line: 52. SHLAB V net 7.931 69.68348 29.84075 21.236 9.88246
+[12:57:54][effect_impl.cpp:22746]: [2200.4.6] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 183.838 1040.60824 636.35612 363.708 454.26898
+[12:57:54][effect_impl.cpp:22746]: [2200.4.6] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 0 29.84075 89.52225
+[12:57:54][effect_impl.cpp:22746]: [2200.4.6] Log effect, file: events/assign.txt line: 57. SHLAB V unity
+[12:57:54][effect_impl.cpp:22746]: [2200.4.6] Log effect, file: events/assign.txt line: 58. SHLAB V tradition
+[12:57:54][effect_impl.cpp:22746]: [2200.4.6] Log effect, file: events/assign.txt line: 60. SHLAB V legal
+[12:57:54][effect_impl.cpp:22746]: [2200.4.6] Log effect, file: events/assign.txt line: 61. SHLAB V pressure
+[12:57:54][effect_impl.cpp:22746]: [2200.4.6] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 350 -315
+[12:57:54][effect_impl.cpp:22746]: [2200.4.6] Log effect, file: events/assign.txt line: 70. SHLAB V 1 done
+[12:57:54][effect_impl.cpp:22746]: [2200.4.6] Log effect, file: events/assign.txt line: 37. SHLAB V 2 read
+[12:57:54][effect_impl.cpp:22746]: [2200.4.6] Log effect, file: events/assign.txt line: 52. SHLAB V net -9.01546 69.8031 22.01137 26.93334 13.81974
+[12:57:54][effect_impl.cpp:22746]: [2200.4.6] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 232.94789 133.4983 3.43429 180.7913 154.15936
+[12:57:54][effect_impl.cpp:22746]: [2200.4.6] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 0 22.01137 66.03412
+[12:57:54][effect_impl.cpp:22746]: [2200.4.6] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 350 1830
+[12:57:54][effect_impl.cpp:22746]: [2200.4.6] Log effect, file: events/assign.txt line: 70. SHLAB V 2 done
+[12:57:54][effect_impl.cpp:22746]: [2200.4.6] Log effect, file: events/assign.txt line: 37. SHLAB V 3 read
+[12:57:54][effect_impl.cpp:22746]: [2200.4.6] Log effect, file: events/assign.txt line: 52. SHLAB V net -4.9323 105.3092 27.11206 24.4592 13.4474
+[12:57:54][effect_impl.cpp:22746]: [2200.4.6] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 245.23511 245.05308 18.87709 173.37913 153.02662
+[12:57:54][effect_impl.cpp:22746]: [2200.4.6] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 0 27.11206 81.33619
+[12:57:54][effect_impl.cpp:22746]: [2200.4.6] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 350 385
+[12:57:54][effect_impl.cpp:22746]: [2200.4.6] Log effect, file: events/assign.txt line: 70. SHLAB V 3 done
+[12:57:54][effect_impl.cpp:22746]: [2200.4.6] Log effect, file: events/assign.txt line: 37. SHLAB V 4 read
+[12:57:54][effect_impl.cpp:22746]: [2200.4.6] Log effect, file: events/assign.txt line: 52. SHLAB V net -0.16988 53.35518 40.00384 20.18755 5.53376
+[12:57:54][effect_impl.cpp:22746]: [2200.4.6] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 159.48172 400.20384 319.87386 160.55746 216.59999
+[12:57:54][effect_impl.cpp:22746]: [2200.4.6] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 0 40.00384 120.01152
+[12:57:54][effect_impl.cpp:22746]: [2200.4.6] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 500 869
+[12:57:54][effect_impl.cpp:22746]: [2200.4.6] Log effect, file: events/assign.txt line: 70. SHLAB V 4 done
+[12:57:54][effect_impl.cpp:22746]: [2200.4.6] Log effect, file: events/assign.txt line: 37. SHLAB V 5 read
+[12:57:54][effect_impl.cpp:22746]: [2200.4.6] Log effect, file: events/assign.txt line: 52. SHLAB V net -0.75 65.4542 20.6336 50.1965 13.96427
+[12:57:54][effect_impl.cpp:22746]: [2200.4.6] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 157.77502 119.08198 261.75577 250.59028 156.18131
+[12:57:54][effect_impl.cpp:22746]: [2200.4.6] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 0 20.6336 61.9008
+[12:57:54][effect_impl.cpp:22746]: [2200.4.6] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 350 1606
+[12:57:54][effect_impl.cpp:22746]: [2200.4.6] Log effect, file: events/assign.txt line: 70. SHLAB V 5 done
+[12:57:54][effect_impl.cpp:22746]: [2200.4.6] Log effect, file: events/assign.txt line: 72. SHLAB V end
+[12:57:56][effect_impl.cpp:22746]: [2200.4.21] Log effect, file: events/assign.txt line: 37. SHLAB V 1 read
+[12:57:56][effect_impl.cpp:22746]: [2200.4.21] Log effect, file: events/assign.txt line: 52. SHLAB V net 7.931 69.68348 29.84075 21.236 9.88246
+[12:57:56][effect_impl.cpp:22746]: [2200.4.21] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 183.838 1040.60824 636.35612 363.708 454.26898
+[12:57:56][effect_impl.cpp:22746]: [2200.4.21] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 0 29.84075 89.52225
+[12:57:56][effect_impl.cpp:22746]: [2200.4.21] Log effect, file: events/assign.txt line: 57. SHLAB V unity
+[12:57:56][effect_impl.cpp:22746]: [2200.4.21] Log effect, file: events/assign.txt line: 58. SHLAB V tradition
+[12:57:56][effect_impl.cpp:22746]: [2200.4.21] Log effect, file: events/assign.txt line: 60. SHLAB V legal
+[12:57:56][effect_impl.cpp:22746]: [2200.4.21] Log effect, file: events/assign.txt line: 61. SHLAB V pressure
+[12:57:56][effect_impl.cpp:22746]: [2200.4.21] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 350 -315
+[12:57:56][effect_impl.cpp:22746]: [2200.4.21] Log effect, file: events/assign.txt line: 70. SHLAB V 1 done
+[12:57:56][effect_impl.cpp:22746]: [2200.4.21] Log effect, file: events/assign.txt line: 37. SHLAB V 2 read
+[12:57:56][effect_impl.cpp:22746]: [2200.4.21] Log effect, file: events/assign.txt line: 52. SHLAB V net -9.01546 69.8031 22.01137 26.93334 13.81974
+[12:57:56][effect_impl.cpp:22746]: [2200.4.21] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 232.94789 133.4983 3.43429 180.7913 154.15936
+[12:57:56][effect_impl.cpp:22746]: [2200.4.21] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 0 22.01137 66.03412
+[12:57:56][effect_impl.cpp:22746]: [2200.4.21] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 350 1830
+[12:57:56][effect_impl.cpp:22746]: [2200.4.21] Log effect, file: events/assign.txt line: 70. SHLAB V 2 done
+[12:57:56][effect_impl.cpp:22746]: [2200.4.21] Log effect, file: events/assign.txt line: 37. SHLAB V 3 read
+[12:57:56][effect_impl.cpp:22746]: [2200.4.21] Log effect, file: events/assign.txt line: 52. SHLAB V net -4.9323 105.3092 27.11206 24.4592 13.4474
+[12:57:56][effect_impl.cpp:22746]: [2200.4.21] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 245.23511 245.05308 18.87709 173.37913 153.02662
+[12:57:56][effect_impl.cpp:22746]: [2200.4.21] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 0 27.11206 81.33619
+[12:57:56][effect_impl.cpp:22746]: [2200.4.21] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 350 385
+[12:57:56][effect_impl.cpp:22746]: [2200.4.21] Log effect, file: events/assign.txt line: 70. SHLAB V 3 done
+[12:57:56][effect_impl.cpp:22746]: [2200.4.21] Log effect, file: events/assign.txt line: 37. SHLAB V 4 read
+[12:57:56][effect_impl.cpp:22746]: [2200.4.21] Log effect, file: events/assign.txt line: 52. SHLAB V net -0.16988 53.35518 40.00384 20.18755 5.53376
+[12:57:56][effect_impl.cpp:22746]: [2200.4.21] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 159.48172 0.20384 319.87386 160.55746 216.59999
+[12:57:56][effect_impl.cpp:22746]: [2200.4.21] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 0 40.00384 120.01152
+[12:57:56][effect_impl.cpp:22746]: [2200.4.21] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 500 869
+[12:57:56][effect_impl.cpp:22746]: [2200.4.21] Log effect, file: events/assign.txt line: 70. SHLAB V 4 done
+[12:57:56][effect_impl.cpp:22746]: [2200.4.21] Log effect, file: events/assign.txt line: 37. SHLAB V 5 read
+[12:57:56][effect_impl.cpp:22746]: [2200.4.21] Log effect, file: events/assign.txt line: 52. SHLAB V net -0.75 65.4542 20.6336 50.1965 13.96427
+[12:57:56][effect_impl.cpp:22746]: [2200.4.21] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 157.77502 119.08198 261.75577 250.59028 156.18131
+[12:57:56][effect_impl.cpp:22746]: [2200.4.21] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 0 20.6336 61.9008
+[12:57:56][effect_impl.cpp:22746]: [2200.4.21] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 350 1606
+[12:57:56][effect_impl.cpp:22746]: [2200.4.21] Log effect, file: events/assign.txt line: 70. SHLAB V 5 done
+[12:57:56][effect_impl.cpp:22746]: [2200.4.21] Log effect, file: events/assign.txt line: 72. SHLAB V end
+[12:57:57][effect_impl.cpp:22746]: [2200.5.6] Log effect, file: events/assign.txt line: 37. SHLAB V 1 read
+[12:57:57][effect_impl.cpp:22746]: [2200.5.6] Log effect, file: events/assign.txt line: 52. SHLAB V net 7.916 69.68348 29.89612 21.236 9.88246
+[12:57:57][effect_impl.cpp:22746]: [2200.5.6] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 191.754 1110.29172 666.25224 384.944 464.15144
+[12:57:57][effect_impl.cpp:22746]: [2200.5.6] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 0 29.89612 89.68837
+[12:57:57][effect_impl.cpp:22746]: [2200.5.6] Log effect, file: events/assign.txt line: 57. SHLAB V unity
+[12:57:57][effect_impl.cpp:22746]: [2200.5.6] Log effect, file: events/assign.txt line: 58. SHLAB V tradition
+[12:57:57][effect_impl.cpp:22746]: [2200.5.6] Log effect, file: events/assign.txt line: 60. SHLAB V legal
+[12:57:57][effect_impl.cpp:22746]: [2200.5.6] Log effect, file: events/assign.txt line: 61. SHLAB V pressure
+[12:57:57][effect_impl.cpp:22746]: [2200.5.6] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 350 -320
+[12:57:57][effect_impl.cpp:22746]: [2200.5.6] Log effect, file: events/assign.txt line: 70. SHLAB V 1 done
+[12:57:57][effect_impl.cpp:22746]: [2200.5.6] Log effect, file: events/assign.txt line: 37. SHLAB V 2 read
+[12:57:57][effect_impl.cpp:22746]: [2200.5.6] Log effect, file: events/assign.txt line: 52. SHLAB V net -9.01311 69.80592 22.05919 26.93568 13.82025
+[12:57:57][effect_impl.cpp:22746]: [2200.5.6] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 223.93478 203.30422 25.49348 207.72698 167.97961
+[12:57:57][effect_impl.cpp:22746]: [2200.5.6] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 0 22.05919 66.17757
+[12:57:57][effect_impl.cpp:22746]: [2200.5.6] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 350 1827
+[12:57:57][effect_impl.cpp:22746]: [2200.5.6] Log effect, file: events/assign.txt line: 70. SHLAB V 2 done
+[12:57:57][effect_impl.cpp:22746]: [2200.5.6] Log effect, file: events/assign.txt line: 37. SHLAB V 3 read
+[12:57:57][effect_impl.cpp:22746]: [2200.5.6] Log effect, file: events/assign.txt line: 52. SHLAB V net -4.94264 105.30862 27.18073 24.45894 13.44732
+[12:57:57][effect_impl.cpp:22746]: [2200.5.6] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 240.29247 350.3617 46.05782 197.83807 166.47394
+[12:57:57][effect_impl.cpp:22746]: [2200.5.6] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 0 27.18073 81.5422
+[12:57:57][effect_impl.cpp:22746]: [2200.5.6] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 350 380
+[12:57:57][effect_impl.cpp:22746]: [2200.5.6] Log effect, file: events/assign.txt line: 70. SHLAB V 3 done
+[12:57:57][effect_impl.cpp:22746]: [2200.5.6] Log effect, file: events/assign.txt line: 37. SHLAB V 4 read
+[12:57:57][effect_impl.cpp:22746]: [2200.5.6] Log effect, file: events/assign.txt line: 52. SHLAB V net -0.167 53.35778 40.04973 20.18928 5.5342
+[12:57:57][effect_impl.cpp:22746]: [2200.5.6] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 159.31472 53.56162 359.92359 180.74674 222.13419
+[12:57:57][effect_impl.cpp:22746]: [2200.5.6] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 0 40.04973 120.14919
+[12:57:57][effect_impl.cpp:22746]: [2200.5.6] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 500 865
+[12:57:57][effect_impl.cpp:22746]: [2200.5.6] Log effect, file: events/assign.txt line: 70. SHLAB V 4 done
+[12:57:57][effect_impl.cpp:22746]: [2200.5.6] Log effect, file: events/assign.txt line: 37. SHLAB V 5 read
+[12:57:57][effect_impl.cpp:22746]: [2200.5.6] Log effect, file: events/assign.txt line: 52. SHLAB V net -0.75792 65.4538 20.68206 50.19636 13.96418
+[12:57:57][effect_impl.cpp:22746]: [2200.5.6] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 157.0171 184.53578 282.43783 300.78664 170.14549
+[12:57:57][effect_impl.cpp:22746]: [2200.5.6] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 0 20.68206 62.04619
+[12:57:57][effect_impl.cpp:22746]: [2200.5.6] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 350 1602
+[12:57:57][effect_impl.cpp:22746]: [2200.5.6] Log effect, file: events/assign.txt line: 70. SHLAB V 5 done
+[12:57:57][effect_impl.cpp:22746]: [2200.5.6] Log effect, file: events/assign.txt line: 72. SHLAB V end
+[12:57:58][effect_impl.cpp:22746]: [2200.5.21] Log effect, file: events/assign.txt line: 37. SHLAB V 1 read
+[12:57:58][effect_impl.cpp:22746]: [2200.5.21] Log effect, file: events/assign.txt line: 52. SHLAB V net 7.916 69.68348 29.89612 21.236 9.88246
+[12:57:58][effect_impl.cpp:22746]: [2200.5.21] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 191.754 1110.29172 666.25224 384.944 464.15144
+[12:57:58][effect_impl.cpp:22746]: [2200.5.21] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 0 29.89612 89.68837
+[12:57:58][effect_impl.cpp:22746]: [2200.5.21] Log effect, file: events/assign.txt line: 57. SHLAB V unity
+[12:57:58][effect_impl.cpp:22746]: [2200.5.21] Log effect, file: events/assign.txt line: 58. SHLAB V tradition
+[12:57:58][effect_impl.cpp:22746]: [2200.5.21] Log effect, file: events/assign.txt line: 60. SHLAB V legal
+[12:57:58][effect_impl.cpp:22746]: [2200.5.21] Log effect, file: events/assign.txt line: 61. SHLAB V pressure
+[12:57:58][effect_impl.cpp:22746]: [2200.5.21] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 350 -320
+[12:57:58][effect_impl.cpp:22746]: [2200.5.21] Log effect, file: events/assign.txt line: 70. SHLAB V 1 done
+[12:57:58][effect_impl.cpp:22746]: [2200.5.21] Log effect, file: events/assign.txt line: 37. SHLAB V 2 read
+[12:57:58][effect_impl.cpp:22746]: [2200.5.21] Log effect, file: events/assign.txt line: 52. SHLAB V net -9.01311 69.80592 22.05919 26.93568 13.82025
+[12:57:58][effect_impl.cpp:22746]: [2200.5.21] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 223.93478 203.30422 25.49348 207.72698 167.97961
+[12:57:58][effect_impl.cpp:22746]: [2200.5.21] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 0 22.05919 66.17757
+[12:57:58][effect_impl.cpp:22746]: [2200.5.21] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 350 1827
+[12:57:58][effect_impl.cpp:22746]: [2200.5.21] Log effect, file: events/assign.txt line: 70. SHLAB V 2 done
+[12:57:58][effect_impl.cpp:22746]: [2200.5.21] Log effect, file: events/assign.txt line: 37. SHLAB V 3 read
+[12:57:58][effect_impl.cpp:22746]: [2200.5.21] Log effect, file: events/assign.txt line: 52. SHLAB V net -4.94264 105.30862 27.18073 24.45894 13.44732
+[12:57:58][effect_impl.cpp:22746]: [2200.5.21] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 240.29247 350.3617 46.05782 197.83807 166.47394
+[12:57:58][effect_impl.cpp:22746]: [2200.5.21] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 0 27.18073 81.5422
+[12:57:58][effect_impl.cpp:22746]: [2200.5.21] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 350 380
+[12:57:58][effect_impl.cpp:22746]: [2200.5.21] Log effect, file: events/assign.txt line: 70. SHLAB V 3 done
+[12:57:58][effect_impl.cpp:22746]: [2200.5.21] Log effect, file: events/assign.txt line: 37. SHLAB V 4 read
+[12:57:58][effect_impl.cpp:22746]: [2200.5.21] Log effect, file: events/assign.txt line: 52. SHLAB V net -0.167 53.35778 40.04973 20.18928 5.5342
+[12:57:58][effect_impl.cpp:22746]: [2200.5.21] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 159.31472 53.56162 359.92359 180.74674 222.13419
+[12:57:58][effect_impl.cpp:22746]: [2200.5.21] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 0 40.04973 120.14919
+[12:57:58][effect_impl.cpp:22746]: [2200.5.21] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 500 865
+[12:57:58][effect_impl.cpp:22746]: [2200.5.21] Log effect, file: events/assign.txt line: 70. SHLAB V 4 done
+[12:57:58][effect_impl.cpp:22746]: [2200.5.21] Log effect, file: events/assign.txt line: 37. SHLAB V 5 read
+[12:57:58][effect_impl.cpp:22746]: [2200.5.21] Log effect, file: events/assign.txt line: 52. SHLAB V net -0.75792 65.4538 20.68206 50.19636 13.96418
+[12:57:58][effect_impl.cpp:22746]: [2200.5.21] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 157.0171 184.53578 282.43783 300.78664 170.14549
+[12:57:58][effect_impl.cpp:22746]: [2200.5.21] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 0 20.68206 62.04619
+[12:57:58][effect_impl.cpp:22746]: [2200.5.21] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 350 1602
+[12:57:58][effect_impl.cpp:22746]: [2200.5.21] Log effect, file: events/assign.txt line: 70. SHLAB V 5 done
+[12:57:58][effect_impl.cpp:22746]: [2200.5.21] Log effect, file: events/assign.txt line: 72. SHLAB V end
+[12:57:59][effect_impl.cpp:22746]: [2200.6.6] Log effect, file: events/assign.txt line: 37. SHLAB V 1 read
+[12:57:59][effect_impl.cpp:22746]: [2200.6.6] Log effect, file: events/assign.txt line: 52. SHLAB V net 7.901 68.88058 29.9515 21.236 9.57166
+[12:57:59][effect_impl.cpp:22746]: [2200.6.6] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 199.655 1179.1723 696.20374 306.18 385.7231
+[12:57:59][effect_impl.cpp:22746]: [2200.6.6] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 0 29.9515 89.8545
+[12:57:59][effect_impl.cpp:22746]: [2200.6.6] Log effect, file: events/assign.txt line: 57. SHLAB V unity
+[12:57:59][effect_impl.cpp:22746]: [2200.6.6] Log effect, file: events/assign.txt line: 58. SHLAB V tradition
+[12:57:59][effect_impl.cpp:22746]: [2200.6.6] Log effect, file: events/assign.txt line: 60. SHLAB V legal
+[12:57:59][effect_impl.cpp:22746]: [2200.6.6] Log effect, file: events/assign.txt line: 61. SHLAB V pressure
+[12:57:59][effect_impl.cpp:22746]: [2200.6.6] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 350 -324
+[12:57:59][effect_impl.cpp:22746]: [2200.6.6] Log effect, file: events/assign.txt line: 70. SHLAB V 1 done
+[12:57:59][effect_impl.cpp:22746]: [2200.6.6] Log effect, file: events/assign.txt line: 37. SHLAB V 2 read
+[12:57:59][effect_impl.cpp:22746]: [2200.6.6] Log effect, file: events/assign.txt line: 52. SHLAB V net -9.01076 69.80873 22.10701 26.93803 13.82075
+[12:57:59][effect_impl.cpp:22746]: [2200.6.6] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 214.92402 273.11295 47.60049 234.66501 181.80036
+[12:57:59][effect_impl.cpp:22746]: [2200.6.6] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 0 22.10701 66.32104
+[12:57:59][effect_impl.cpp:22746]: [2200.6.6] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 350 1824
+[12:57:59][effect_impl.cpp:22746]: [2200.6.6] Log effect, file: events/assign.txt line: 70. SHLAB V 2 done
+[12:57:59][effect_impl.cpp:22746]: [2200.6.6] Log effect, file: events/assign.txt line: 37. SHLAB V 3 read
+[12:57:59][effect_impl.cpp:22746]: [2200.6.6] Log effect, file: events/assign.txt line: 52. SHLAB V net -4.95331 105.30747 27.24925 24.45843 13.44718
+[12:57:59][effect_impl.cpp:22746]: [2200.6.6] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 235.33916 455.66917 73.30707 222.2965 179.92112
+[12:57:59][effect_impl.cpp:22746]: [2200.6.6] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 0 27.24925 81.74775
+[12:57:59][effect_impl.cpp:22746]: [2200.6.6] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 350 375
+[12:57:59][effect_impl.cpp:22746]: [2200.6.6] Log effect, file: events/assign.txt line: 70. SHLAB V 3 done
+[12:57:59][effect_impl.cpp:22746]: [2200.6.6] Log effect, file: events/assign.txt line: 37. SHLAB V 4 read
+[12:57:59][effect_impl.cpp:22746]: [2200.6.6] Log effect, file: events/assign.txt line: 52. SHLAB V net -0.16412 53.36037 40.09562 20.191 5.53463
+[12:57:59][effect_impl.cpp:22746]: [2200.6.6] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 159.1506 106.92199 400.01921 200.93774 227.66882
+[12:57:59][effect_impl.cpp:22746]: [2200.6.6] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 0 40.09562 120.28687
+[12:57:59][effect_impl.cpp:22746]: [2200.6.6] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 500 862
+[12:57:59][effect_impl.cpp:22746]: [2200.6.6] Log effect, file: events/assign.txt line: 70. SHLAB V 4 done
+[12:57:59][effect_impl.cpp:22746]: [2200.6.6] Log effect, file: events/assign.txt line: 37. SHLAB V 5 read
+[12:57:59][effect_impl.cpp:22746]: [2200.6.6] Log effect, file: events/assign.txt line: 52. SHLAB V net -0.76626 65.45301 20.7304 50.1961 13.964
+[12:57:59][effect_impl.cpp:22746]: [2200.6.6] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 156.25084 249.98879 303.16823 250.98274 184.10949
+[12:57:59][effect_impl.cpp:22746]: [2200.6.6] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 0 20.7304 62.19121
+[12:57:59][effect_impl.cpp:22746]: [2200.6.6] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 350 1598
+[12:57:59][effect_impl.cpp:22746]: [2200.6.6] Log effect, file: events/assign.txt line: 70. SHLAB V 5 done
+[12:57:59][effect_impl.cpp:22746]: [2200.6.6] Log effect, file: events/assign.txt line: 72. SHLAB V end
+[12:58:01][effect_impl.cpp:22746]: [2200.6.21] Log effect, file: events/assign.txt line: 37. SHLAB V 1 read
+[12:58:01][effect_impl.cpp:22746]: [2200.6.21] Log effect, file: events/assign.txt line: 52. SHLAB V net 7.901 68.88058 29.9515 21.236 9.57166
+[12:58:01][effect_impl.cpp:22746]: [2200.6.21] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 199.655 1179.1723 696.20374 306.18 385.7231
+[12:58:01][effect_impl.cpp:22746]: [2200.6.21] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 0 29.9515 89.8545
+[12:58:01][effect_impl.cpp:22746]: [2200.6.21] Log effect, file: events/assign.txt line: 57. SHLAB V unity
+[12:58:01][effect_impl.cpp:22746]: [2200.6.21] Log effect, file: events/assign.txt line: 58. SHLAB V tradition
+[12:58:01][effect_impl.cpp:22746]: [2200.6.21] Log effect, file: events/assign.txt line: 60. SHLAB V legal
+[12:58:01][effect_impl.cpp:22746]: [2200.6.21] Log effect, file: events/assign.txt line: 61. SHLAB V pressure
+[12:58:01][effect_impl.cpp:22746]: [2200.6.21] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 350 -324
+[12:58:01][effect_impl.cpp:22746]: [2200.6.21] Log effect, file: events/assign.txt line: 70. SHLAB V 1 done
+[12:58:01][effect_impl.cpp:22746]: [2200.6.21] Log effect, file: events/assign.txt line: 37. SHLAB V 2 read
+[12:58:01][effect_impl.cpp:22746]: [2200.6.21] Log effect, file: events/assign.txt line: 52. SHLAB V net -9.01076 69.80873 22.10701 26.93803 13.82075
+[12:58:01][effect_impl.cpp:22746]: [2200.6.21] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 214.92402 273.11295 47.60049 134.66501 181.80036
+[12:58:01][effect_impl.cpp:22746]: [2200.6.21] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 0 22.10701 66.32104
+[12:58:01][effect_impl.cpp:22746]: [2200.6.21] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 350 1824
+[12:58:01][effect_impl.cpp:22746]: [2200.6.21] Log effect, file: events/assign.txt line: 70. SHLAB V 2 done
+[12:58:01][effect_impl.cpp:22746]: [2200.6.21] Log effect, file: events/assign.txt line: 37. SHLAB V 3 read
+[12:58:01][effect_impl.cpp:22746]: [2200.6.21] Log effect, file: events/assign.txt line: 52. SHLAB V net -4.95331 105.30747 27.24925 24.45843 13.44718
+[12:58:01][effect_impl.cpp:22746]: [2200.6.21] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 235.33916 155.66917 73.30707 222.2965 99.92112
+[12:58:01][effect_impl.cpp:22746]: [2200.6.21] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 0 27.24925 81.74775
+[12:58:01][effect_impl.cpp:22746]: [2200.6.21] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 350 275
+[12:58:01][effect_impl.cpp:22746]: [2200.6.21] Log effect, file: events/assign.txt line: 70. SHLAB V 3 done
+[12:58:01][effect_impl.cpp:22746]: [2200.6.21] Log effect, file: events/assign.txt line: 37. SHLAB V 4 read
+[12:58:01][effect_impl.cpp:22746]: [2200.6.21] Log effect, file: events/assign.txt line: 52. SHLAB V net -0.16412 53.36037 40.09562 20.191 5.53463
+[12:58:01][effect_impl.cpp:22746]: [2200.6.21] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 159.1506 106.92199 400.01921 100.93774 227.66882
+[12:58:01][effect_impl.cpp:22746]: [2200.6.21] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 0 40.09562 120.28687
+[12:58:01][effect_impl.cpp:22746]: [2200.6.21] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 500 862
+[12:58:01][effect_impl.cpp:22746]: [2200.6.21] Log effect, file: events/assign.txt line: 70. SHLAB V 4 done
+[12:58:01][effect_impl.cpp:22746]: [2200.6.21] Log effect, file: events/assign.txt line: 37. SHLAB V 5 read
+[12:58:01][effect_impl.cpp:22746]: [2200.6.21] Log effect, file: events/assign.txt line: 52. SHLAB V net -0.76626 65.45301 20.7304 50.1961 13.964
+[12:58:01][effect_impl.cpp:22746]: [2200.6.21] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 156.25084 249.98879 303.16823 250.98274 184.10949
+[12:58:01][effect_impl.cpp:22746]: [2200.6.21] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 0 20.7304 62.19121
+[12:58:01][effect_impl.cpp:22746]: [2200.6.21] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 350 1598
+[12:58:01][effect_impl.cpp:22746]: [2200.6.21] Log effect, file: events/assign.txt line: 70. SHLAB V 5 done
+[12:58:01][effect_impl.cpp:22746]: [2200.6.21] Log effect, file: events/assign.txt line: 72. SHLAB V end
+[12:58:02][effect_impl.cpp:22746]: [2200.7.6] Log effect, file: events/assign.txt line: 37. SHLAB V 1 read
+[12:58:02][effect_impl.cpp:22746]: [2200.7.6] Log effect, file: events/assign.txt line: 52. SHLAB V net 7.889 67.88058 29.9958 25.736 9.57166
+[12:58:02][effect_impl.cpp:22746]: [2200.7.6] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 207.544 1247.05288 726.19954 331.916 395.29476
+[12:58:02][effect_impl.cpp:22746]: [2200.7.6] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 0 29.9958 89.9874
+[12:58:02][effect_impl.cpp:22746]: [2200.7.6] Log effect, file: events/assign.txt line: 57. SHLAB V unity
+[12:58:02][effect_impl.cpp:22746]: [2200.7.6] Log effect, file: events/assign.txt line: 58. SHLAB V tradition
+[12:58:02][effect_impl.cpp:22746]: [2200.7.6] Log effect, file: events/assign.txt line: 60. SHLAB V legal
+[12:58:02][effect_impl.cpp:22746]: [2200.7.6] Log effect, file: events/assign.txt line: 61. SHLAB V pressure
+[12:58:02][effect_impl.cpp:22746]: [2200.7.6] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 350 -329
+[12:58:02][effect_impl.cpp:22746]: [2200.7.6] Log effect, file: events/assign.txt line: 70. SHLAB V 1 done
+[12:58:02][effect_impl.cpp:22746]: [2200.7.6] Log effect, file: events/assign.txt line: 37. SHLAB V 2 read
+[12:58:02][effect_impl.cpp:22746]: [2200.7.6] Log effect, file: events/assign.txt line: 52. SHLAB V net -9.0084 73.31155 22.15484 26.94037 13.82126
+[12:58:02][effect_impl.cpp:22746]: [2200.7.6] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 205.91562 346.4245 69.75533 161.60538 115.62162
+[12:58:02][effect_impl.cpp:22746]: [2200.7.6] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 0 22.15484 66.46452
+[12:58:02][effect_impl.cpp:22746]: [2200.7.6] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 350 1821
+[12:58:02][effect_impl.cpp:22746]: [2200.7.6] Log effect, file: events/assign.txt line: 70. SHLAB V 2 done
+[12:58:02][effect_impl.cpp:22746]: [2200.7.6] Log effect, file: events/assign.txt line: 37. SHLAB V 3 read
+[12:58:02][effect_impl.cpp:22746]: [2200.7.6] Log effect, file: events/assign.txt line: 52. SHLAB V net -5.21398 104.30632 28.49232 24.45792 13.44704
+[12:58:02][effect_impl.cpp:22746]: [2200.7.6] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 230.12518 259.97549 101.79939 146.75442 113.36816
+[12:58:02][effect_impl.cpp:22746]: [2200.7.6] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 0 28.49232 85.47697
+[12:58:02][effect_impl.cpp:22746]: [2200.7.6] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 350 269
+[12:58:02][effect_impl.cpp:22746]: [2200.7.6] Log effect, file: events/assign.txt line: 70. SHLAB V 3 done
+[12:58:02][effect_impl.cpp:22746]: [2200.7.6] Log effect, file: events/assign.txt line: 37. SHLAB V 4 read
+[12:58:02][effect_impl.cpp:22746]: [2200.7.6] Log effect, file: events/assign.txt line: 52. SHLAB V net -0.16124 52.36296 40.14152 20.19273 5.53506
+[12:58:02][effect_impl.cpp:22746]: [2200.7.6] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 158.98936 159.28495 440.16073 121.13047 233.20388
+[12:58:02][effect_impl.cpp:22746]: [2200.7.6] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 0 40.14152 120.42457
+[12:58:02][effect_impl.cpp:22746]: [2200.7.6] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 500 858
+[12:58:02][effect_impl.cpp:22746]: [2200.7.6] Log effect, file: events/assign.txt line: 70. SHLAB V 4 done
+[12:58:02][effect_impl.cpp:22746]: [2200.7.6] Log effect, file: events/assign.txt line: 37. SHLAB V 5 read
+[12:58:02][effect_impl.cpp:22746]: [2200.7.6] Log effect, file: events/assign.txt line: 52. SHLAB V net -0.7746 67.45222 20.77874 50.19584 13.96382
+[12:58:02][effect_impl.cpp:22746]: [2200.7.6] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 155.47624 317.44101 323.94697 301.17858 118.07331
+[12:58:02][effect_impl.cpp:22746]: [2200.7.6] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 0 20.77874 62.33622
+[12:58:02][effect_impl.cpp:22746]: [2200.7.6] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 350 1593
+[12:58:02][effect_impl.cpp:22746]: [2200.7.6] Log effect, file: events/assign.txt line: 70. SHLAB V 5 done
+[12:58:02][effect_impl.cpp:22746]: [2200.7.6] Log effect, file: events/assign.txt line: 72. SHLAB V end
+[12:58:03][effect_impl.cpp:22746]: [2200.7.21] Log effect, file: events/assign.txt line: 37. SHLAB V 1 read
+[12:58:03][effect_impl.cpp:22746]: [2200.7.21] Log effect, file: events/assign.txt line: 52. SHLAB V net 7.889 67.88058 29.9958 25.736 9.57166
+[12:58:03][effect_impl.cpp:22746]: [2200.7.21] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 207.544 1247.05288 726.19954 331.916 395.29476
+[12:58:03][effect_impl.cpp:22746]: [2200.7.21] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 0 29.9958 89.9874
+[12:58:03][effect_impl.cpp:22746]: [2200.7.21] Log effect, file: events/assign.txt line: 57. SHLAB V unity
+[12:58:03][effect_impl.cpp:22746]: [2200.7.21] Log effect, file: events/assign.txt line: 58. SHLAB V tradition
+[12:58:03][effect_impl.cpp:22746]: [2200.7.21] Log effect, file: events/assign.txt line: 60. SHLAB V legal
+[12:58:03][effect_impl.cpp:22746]: [2200.7.21] Log effect, file: events/assign.txt line: 61. SHLAB V pressure
+[12:58:03][effect_impl.cpp:22746]: [2200.7.21] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 350 -329
+[12:58:03][effect_impl.cpp:22746]: [2200.7.21] Log effect, file: events/assign.txt line: 70. SHLAB V 1 done
+[12:58:03][effect_impl.cpp:22746]: [2200.7.21] Log effect, file: events/assign.txt line: 37. SHLAB V 2 read
+[12:58:03][effect_impl.cpp:22746]: [2200.7.21] Log effect, file: events/assign.txt line: 52. SHLAB V net -9.0084 73.31155 22.15484 26.94037 13.82126
+[12:58:03][effect_impl.cpp:22746]: [2200.7.21] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 205.91562 346.4245 69.75533 161.60538 115.62162
+[12:58:03][effect_impl.cpp:22746]: [2200.7.21] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 0 22.15484 66.46452
+[12:58:03][effect_impl.cpp:22746]: [2200.7.21] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 350 1821
+[12:58:03][effect_impl.cpp:22746]: [2200.7.21] Log effect, file: events/assign.txt line: 70. SHLAB V 2 done
+[12:58:03][effect_impl.cpp:22746]: [2200.7.21] Log effect, file: events/assign.txt line: 37. SHLAB V 3 read
+[12:58:03][effect_impl.cpp:22746]: [2200.7.21] Log effect, file: events/assign.txt line: 52. SHLAB V net -5.21398 104.30632 28.49232 24.45792 13.44704
+[12:58:03][effect_impl.cpp:22746]: [2200.7.21] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 230.12518 259.97549 101.79939 146.75442 113.36816
+[12:58:03][effect_impl.cpp:22746]: [2200.7.21] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 0 28.49232 85.47697
+[12:58:03][effect_impl.cpp:22746]: [2200.7.21] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 350 269
+[12:58:03][effect_impl.cpp:22746]: [2200.7.21] Log effect, file: events/assign.txt line: 70. SHLAB V 3 done
+[12:58:03][effect_impl.cpp:22746]: [2200.7.21] Log effect, file: events/assign.txt line: 37. SHLAB V 4 read
+[12:58:03][effect_impl.cpp:22746]: [2200.7.21] Log effect, file: events/assign.txt line: 52. SHLAB V net -0.16124 52.36296 40.14152 20.19273 5.53506
+[12:58:03][effect_impl.cpp:22746]: [2200.7.21] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 158.98936 159.28495 440.16073 121.13047 233.20388
+[12:58:03][effect_impl.cpp:22746]: [2200.7.21] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 0 40.14152 120.42457
+[12:58:03][effect_impl.cpp:22746]: [2200.7.21] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 500 858
+[12:58:03][effect_impl.cpp:22746]: [2200.7.21] Log effect, file: events/assign.txt line: 70. SHLAB V 4 done
+[12:58:03][effect_impl.cpp:22746]: [2200.7.21] Log effect, file: events/assign.txt line: 37. SHLAB V 5 read
+[12:58:03][effect_impl.cpp:22746]: [2200.7.21] Log effect, file: events/assign.txt line: 52. SHLAB V net -0.7746 67.45222 20.77874 50.19584 13.96382
+[12:58:03][effect_impl.cpp:22746]: [2200.7.21] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 155.47624 317.44101 323.94697 301.17858 118.07331
+[12:58:03][effect_impl.cpp:22746]: [2200.7.21] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 0 20.77874 62.33622
+[12:58:03][effect_impl.cpp:22746]: [2200.7.21] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 350 1483
+[12:58:03][effect_impl.cpp:22746]: [2200.7.21] Log effect, file: events/assign.txt line: 70. SHLAB V 5 done
+[12:58:03][effect_impl.cpp:22746]: [2200.7.21] Log effect, file: events/assign.txt line: 72. SHLAB V end
+[12:58:05][effect_impl.cpp:22746]: [2200.8.6] Log effect, file: events/assign.txt line: 37. SHLAB V 1 read
+[12:58:05][effect_impl.cpp:22746]: [2200.8.6] Log effect, file: events/assign.txt line: 52. SHLAB V net 7.874 67.07768 30.05117 25.736 9.26086
+[12:58:05][effect_impl.cpp:22746]: [2200.8.6] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 215.418 1314.13056 756.25071 357.652 324.55562
+[12:58:05][effect_impl.cpp:22746]: [2200.8.6] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 0 30.05117 90.15352
+[12:58:05][effect_impl.cpp:22746]: [2200.8.6] Log effect, file: events/assign.txt line: 57. SHLAB V unity
+[12:58:05][effect_impl.cpp:22746]: [2200.8.6] Log effect, file: events/assign.txt line: 58. SHLAB V tradition
+[12:58:05][effect_impl.cpp:22746]: [2200.8.6] Log effect, file: events/assign.txt line: 60. SHLAB V legal
+[12:58:05][effect_impl.cpp:22746]: [2200.8.6] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 350 -334
+[12:58:05][effect_impl.cpp:22746]: [2200.8.6] Log effect, file: events/assign.txt line: 70. SHLAB V 1 done
+[12:58:05][effect_impl.cpp:22746]: [2200.8.6] Log effect, file: events/assign.txt line: 37. SHLAB V 2 read
+[12:58:05][effect_impl.cpp:22746]: [2200.8.6] Log effect, file: events/assign.txt line: 52. SHLAB V net -9.06439 73.36421 23.19089 26.98426 13.83069
+[12:58:05][effect_impl.cpp:22746]: [2200.8.6] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 196.85123 419.78871 92.94622 188.58964 129.45231
+[12:58:05][effect_impl.cpp:22746]: [2200.8.6] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 0 23.19089 69.57268
+[12:58:05][effect_impl.cpp:22746]: [2200.8.6] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 350 1749
+[12:58:05][effect_impl.cpp:22746]: [2200.8.6] Log effect, file: events/assign.txt line: 70. SHLAB V 2 done
+[12:58:05][effect_impl.cpp:22746]: [2200.8.6] Log effect, file: events/assign.txt line: 37. SHLAB V 3 read
+[12:58:05][effect_impl.cpp:22746]: [2200.8.6] Log effect, file: events/assign.txt line: 52. SHLAB V net -5.22716 104.30516 28.57256 24.4574 13.44689
+[12:58:05][effect_impl.cpp:22746]: [2200.8.6] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 224.89802 364.28065 130.37195 171.21182 126.81505
+[12:58:05][effect_impl.cpp:22746]: [2200.8.6] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 0 28.57256 85.71769
+[12:58:05][effect_impl.cpp:22746]: [2200.8.6] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 350 264
+[12:58:05][effect_impl.cpp:22746]: [2200.8.6] Log effect, file: events/assign.txt line: 70. SHLAB V 3 done
+[12:58:05][effect_impl.cpp:22746]: [2200.8.6] Log effect, file: events/assign.txt line: 37. SHLAB V 4 read
+[12:58:05][effect_impl.cpp:22746]: [2200.8.6] Log effect, file: events/assign.txt line: 52. SHLAB V net -0.15836 52.36555 40.18743 20.19446 5.53549
+[12:58:05][effect_impl.cpp:22746]: [2200.8.6] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 158.831 211.6505 480.34816 141.32493 238.73937
+[12:58:05][effect_impl.cpp:22746]: [2200.8.6] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 0 40.18743 120.56229
+[12:58:05][effect_impl.cpp:22746]: [2200.8.6] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 500 854
+[12:58:05][effect_impl.cpp:22746]: [2200.8.6] Log effect, file: events/assign.txt line: 70. SHLAB V 4 done
+[12:58:05][effect_impl.cpp:22746]: [2200.8.6] Log effect, file: events/assign.txt line: 37. SHLAB V 5 read
+[12:58:05][effect_impl.cpp:22746]: [2200.8.6] Log effect, file: events/assign.txt line: 52. SHLAB V net -0.27694 68.16422 22.08416 50.43317 14.12564
+[12:58:05][effect_impl.cpp:22746]: [2200.8.6] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 155.1993 385.60523 346.03113 351.61175 132.19895
+[12:58:05][effect_impl.cpp:22746]: [2200.8.6] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 0 22.08416 66.25248
+[12:58:05][effect_impl.cpp:22746]: [2200.8.6] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 350 1479
+[12:58:05][effect_impl.cpp:22746]: [2200.8.6] Log effect, file: events/assign.txt line: 70. SHLAB V 5 done
+[12:58:05][effect_impl.cpp:22746]: [2200.8.6] Log effect, file: events/assign.txt line: 72. SHLAB V end
+[12:58:06][effect_impl.cpp:22746]: [2200.8.21] Log effect, file: events/assign.txt line: 37. SHLAB V 1 read
+[12:58:06][effect_impl.cpp:22746]: [2200.8.21] Log effect, file: events/assign.txt line: 52. SHLAB V net 7.874 67.07768 30.05117 25.736 9.26086
+[12:58:06][effect_impl.cpp:22746]: [2200.8.21] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 215.418 1314.13056 756.25071 357.652 324.55562
+[12:58:06][effect_impl.cpp:22746]: [2200.8.21] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 0 30.05117 90.15352
+[12:58:06][effect_impl.cpp:22746]: [2200.8.21] Log effect, file: events/assign.txt line: 57. SHLAB V unity
+[12:58:06][effect_impl.cpp:22746]: [2200.8.21] Log effect, file: events/assign.txt line: 58. SHLAB V tradition
+[12:58:06][effect_impl.cpp:22746]: [2200.8.21] Log effect, file: events/assign.txt line: 60. SHLAB V legal
+[12:58:06][effect_impl.cpp:22746]: [2200.8.21] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 350 -334
+[12:58:06][effect_impl.cpp:22746]: [2200.8.21] Log effect, file: events/assign.txt line: 70. SHLAB V 1 done
+[12:58:06][effect_impl.cpp:22746]: [2200.8.21] Log effect, file: events/assign.txt line: 37. SHLAB V 2 read
+[12:58:06][effect_impl.cpp:22746]: [2200.8.21] Log effect, file: events/assign.txt line: 52. SHLAB V net -9.06439 73.36421 23.19089 26.98426 13.83069
+[12:58:06][effect_impl.cpp:22746]: [2200.8.21] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 196.85123 419.78871 92.94622 188.58964 129.45231
+[12:58:06][effect_impl.cpp:22746]: [2200.8.21] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 0 23.19089 69.57268
+[12:58:06][effect_impl.cpp:22746]: [2200.8.21] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 350 1749
+[12:58:06][effect_impl.cpp:22746]: [2200.8.21] Log effect, file: events/assign.txt line: 70. SHLAB V 2 done
+[12:58:06][effect_impl.cpp:22746]: [2200.8.21] Log effect, file: events/assign.txt line: 37. SHLAB V 3 read
+[12:58:06][effect_impl.cpp:22746]: [2200.8.21] Log effect, file: events/assign.txt line: 52. SHLAB V net -5.22716 104.30516 28.57256 24.4574 13.44689
+[12:58:06][effect_impl.cpp:22746]: [2200.8.21] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 224.89802 364.28065 130.37195 171.21182 126.81505
+[12:58:06][effect_impl.cpp:22746]: [2200.8.21] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 0 28.57256 85.71769
+[12:58:06][effect_impl.cpp:22746]: [2200.8.21] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 350 264
+[12:58:06][effect_impl.cpp:22746]: [2200.8.21] Log effect, file: events/assign.txt line: 70. SHLAB V 3 done
+[12:58:06][effect_impl.cpp:22746]: [2200.8.21] Log effect, file: events/assign.txt line: 37. SHLAB V 4 read
+[12:58:06][effect_impl.cpp:22746]: [2200.8.21] Log effect, file: events/assign.txt line: 52. SHLAB V net -0.15836 52.36555 40.18743 20.19446 5.53549
+[12:58:06][effect_impl.cpp:22746]: [2200.8.21] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 158.831 211.6505 480.34816 141.32493 238.73937
+[12:58:06][effect_impl.cpp:22746]: [2200.8.21] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 0 40.18743 120.56229
+[12:58:06][effect_impl.cpp:22746]: [2200.8.21] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 500 854
+[12:58:06][effect_impl.cpp:22746]: [2200.8.21] Log effect, file: events/assign.txt line: 70. SHLAB V 4 done
+[12:58:06][effect_impl.cpp:22746]: [2200.8.21] Log effect, file: events/assign.txt line: 37. SHLAB V 5 read
+[12:58:06][effect_impl.cpp:22746]: [2200.8.21] Log effect, file: events/assign.txt line: 52. SHLAB V net -0.27694 68.16422 22.08416 50.43317 14.12564
+[12:58:06][effect_impl.cpp:22746]: [2200.8.21] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 155.1993 385.60523 346.03113 351.61175 132.19895
+[12:58:06][effect_impl.cpp:22746]: [2200.8.21] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 0 22.08416 66.25248
+[12:58:06][effect_impl.cpp:22746]: [2200.8.21] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 350 1479
+[12:58:06][effect_impl.cpp:22746]: [2200.8.21] Log effect, file: events/assign.txt line: 70. SHLAB V 5 done
+[12:58:06][effect_impl.cpp:22746]: [2200.8.21] Log effect, file: events/assign.txt line: 72. SHLAB V end
+[12:58:07][effect_impl.cpp:22746]: [2200.9.6] Log effect, file: events/assign.txt line: 37. SHLAB V 1 read
+[12:58:07][effect_impl.cpp:22746]: [2200.9.6] Log effect, file: events/assign.txt line: 52. SHLAB V net 28.859 47.07768 30.10655 25.736 9.26086
+[12:58:07][effect_impl.cpp:22746]: [2200.9.6] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 244.277 1361.20824 786.35726 383.388 333.81648
+[12:58:07][effect_impl.cpp:22746]: [2200.9.6] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 0 30.10655 90.31965
+[12:58:07][effect_impl.cpp:22746]: [2200.9.6] Log effect, file: events/assign.txt line: 57. SHLAB V unity
+[12:58:07][effect_impl.cpp:22746]: [2200.9.6] Log effect, file: events/assign.txt line: 58. SHLAB V tradition
+[12:58:07][effect_impl.cpp:22746]: [2200.9.6] Log effect, file: events/assign.txt line: 60. SHLAB V legal
+[12:58:07][effect_impl.cpp:22746]: [2200.9.6] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 350 -339
+[12:58:07][effect_impl.cpp:22746]: [2200.9.6] Log effect, file: events/assign.txt line: 70. SHLAB V 1 done
+[12:58:07][effect_impl.cpp:22746]: [2200.9.6] Log effect, file: events/assign.txt line: 37. SHLAB V 2 read
+[12:58:07][effect_impl.cpp:22746]: [2200.9.6] Log effect, file: events/assign.txt line: 52. SHLAB V net 11.93796 52.78202 23.23884 26.9866 13.83119
+[12:58:07][effect_impl.cpp:22746]: [2200.9.6] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 208.78919 472.57073 116.18506 215.57624 143.2835
+[12:58:07][effect_impl.cpp:22746]: [2200.9.6] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 0 23.23884 69.71652
+[12:58:07][effect_impl.cpp:22746]: [2200.9.6] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 350 1745
+[12:58:07][effect_impl.cpp:22746]: [2200.9.6] Log effect, file: events/assign.txt line: 70. SHLAB V 2 done
+[12:58:07][effect_impl.cpp:22746]: [2200.9.6] Log effect, file: events/assign.txt line: 37. SHLAB V 3 read
+[12:58:07][effect_impl.cpp:22746]: [2200.9.6] Log effect, file: events/assign.txt line: 52. SHLAB V net 15.76217 83.73401 28.64105 24.45689 13.44675
+[12:58:07][effect_impl.cpp:22746]: [2200.9.6] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 240.66019 448.01466 159.013 195.66871 140.2618
+[12:58:07][effect_impl.cpp:22746]: [2200.9.6] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 0 28.64105 85.92316
+[12:58:07][effect_impl.cpp:22746]: [2200.9.6] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 350 258
+[12:58:07][effect_impl.cpp:22746]: [2200.9.6] Log effect, file: events/assign.txt line: 70. SHLAB V 3 done
+[12:58:07][effect_impl.cpp:22746]: [2200.9.6] Log effect, file: events/assign.txt line: 37. SHLAB V 4 read
+[12:58:07][effect_impl.cpp:22746]: [2200.9.6] Log effect, file: events/assign.txt line: 52. SHLAB V net 20.84452 32.36814 40.23334 20.19619 5.53592
+[12:58:07][effect_impl.cpp:22746]: [2200.9.6] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 179.67552 244.01864 520.5815 161.52112 244.27529
+[12:58:07][effect_impl.cpp:22746]: [2200.9.6] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 0 40.23334 120.70002
+[12:58:07][effect_impl.cpp:22746]: [2200.9.6] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 500 851
+[12:58:07][effect_impl.cpp:22746]: [2200.9.6] Log effect, file: events/assign.txt line: 70. SHLAB V 4 done
+[12:58:07][effect_impl.cpp:22746]: [2200.9.6] Log effect, file: events/assign.txt line: 37. SHLAB V 5 read
+[12:58:07][effect_impl.cpp:22746]: [2200.9.6] Log effect, file: events/assign.txt line: 52. SHLAB V net 20.71472 47.57843 22.13319 50.43291 14.12546
+[12:58:07][effect_impl.cpp:22746]: [2200.9.6] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 175.91402 433.18366 368.16432 402.04466 146.32441
+[12:58:07][effect_impl.cpp:22746]: [2200.9.6] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 0 22.13319 66.39958
+[12:58:07][effect_impl.cpp:22746]: [2200.9.6] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 350 1474
+[12:58:07][effect_impl.cpp:22746]: [2200.9.6] Log effect, file: events/assign.txt line: 70. SHLAB V 5 done
+[12:58:07][effect_impl.cpp:22746]: [2200.9.6] Log effect, file: events/assign.txt line: 72. SHLAB V end
+[12:58:08][effect_impl.cpp:22746]: [2200.9.21] Log effect, file: events/assign.txt line: 37. SHLAB V 1 read
+[12:58:08][effect_impl.cpp:22746]: [2200.9.21] Log effect, file: events/assign.txt line: 52. SHLAB V net 28.859 47.07768 30.10655 25.736 9.26086
+[12:58:08][effect_impl.cpp:22746]: [2200.9.21] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 244.277 1361.20824 786.35726 383.388 333.81648
+[12:58:08][effect_impl.cpp:22746]: [2200.9.21] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 0 30.10655 90.31965
+[12:58:08][effect_impl.cpp:22746]: [2200.9.21] Log effect, file: events/assign.txt line: 57. SHLAB V unity
+[12:58:08][effect_impl.cpp:22746]: [2200.9.21] Log effect, file: events/assign.txt line: 58. SHLAB V tradition
+[12:58:08][effect_impl.cpp:22746]: [2200.9.21] Log effect, file: events/assign.txt line: 60. SHLAB V legal
+[12:58:08][effect_impl.cpp:22746]: [2200.9.21] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 350 -339
+[12:58:08][effect_impl.cpp:22746]: [2200.9.21] Log effect, file: events/assign.txt line: 70. SHLAB V 1 done
+[12:58:08][effect_impl.cpp:22746]: [2200.9.21] Log effect, file: events/assign.txt line: 37. SHLAB V 2 read
+[12:58:08][effect_impl.cpp:22746]: [2200.9.21] Log effect, file: events/assign.txt line: 52. SHLAB V net 11.93796 52.78202 23.23884 26.9866 13.83119
+[12:58:08][effect_impl.cpp:22746]: [2200.9.21] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 208.78919 472.57073 116.18506 215.57624 143.2835
+[12:58:08][effect_impl.cpp:22746]: [2200.9.21] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 0 23.23884 69.71652
+[12:58:08][effect_impl.cpp:22746]: [2200.9.21] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 350 1745
+[12:58:08][effect_impl.cpp:22746]: [2200.9.21] Log effect, file: events/assign.txt line: 70. SHLAB V 2 done
+[12:58:08][effect_impl.cpp:22746]: [2200.9.21] Log effect, file: events/assign.txt line: 37. SHLAB V 3 read
+[12:58:08][effect_impl.cpp:22746]: [2200.9.21] Log effect, file: events/assign.txt line: 52. SHLAB V net 15.76217 83.73401 28.64105 24.45689 13.44675
+[12:58:08][effect_impl.cpp:22746]: [2200.9.21] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 240.66019 448.01466 159.013 195.66871 140.2618
+[12:58:08][effect_impl.cpp:22746]: [2200.9.21] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 0 28.64105 85.92316
+[12:58:08][effect_impl.cpp:22746]: [2200.9.21] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 350 258
+[12:58:08][effect_impl.cpp:22746]: [2200.9.21] Log effect, file: events/assign.txt line: 70. SHLAB V 3 done
+[12:58:08][effect_impl.cpp:22746]: [2200.9.21] Log effect, file: events/assign.txt line: 37. SHLAB V 4 read
+[12:58:08][effect_impl.cpp:22746]: [2200.9.21] Log effect, file: events/assign.txt line: 52. SHLAB V net 20.84452 32.36814 40.23334 20.19619 5.53592
+[12:58:08][effect_impl.cpp:22746]: [2200.9.21] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 179.67552 244.01864 520.5815 161.52112 244.27529
+[12:58:08][effect_impl.cpp:22746]: [2200.9.21] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 0 40.23334 120.70002
+[12:58:08][effect_impl.cpp:22746]: [2200.9.21] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 500 851
+[12:58:08][effect_impl.cpp:22746]: [2200.9.21] Log effect, file: events/assign.txt line: 70. SHLAB V 4 done
+[12:58:08][effect_impl.cpp:22746]: [2200.9.21] Log effect, file: events/assign.txt line: 37. SHLAB V 5 read
+[12:58:08][effect_impl.cpp:22746]: [2200.9.21] Log effect, file: events/assign.txt line: 52. SHLAB V net 20.71472 47.57843 22.13319 50.43291 14.12546
+[12:58:08][effect_impl.cpp:22746]: [2200.9.21] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 175.91402 433.18366 368.16432 402.04466 146.32441
+[12:58:08][effect_impl.cpp:22746]: [2200.9.21] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 0 22.13319 66.39958
+[12:58:08][effect_impl.cpp:22746]: [2200.9.21] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 350 1474
+[12:58:08][effect_impl.cpp:22746]: [2200.9.21] Log effect, file: events/assign.txt line: 70. SHLAB V 5 done
+[12:58:08][effect_impl.cpp:22746]: [2200.9.21] Log effect, file: events/assign.txt line: 72. SHLAB V end
+[12:58:09][effect_impl.cpp:22746]: [2200.10.6] Log effect, file: events/assign.txt line: 37. SHLAB V 1 read
+[12:58:09][effect_impl.cpp:22746]: [2200.10.6] Log effect, file: events/assign.txt line: 52. SHLAB V net 28.844 45.33768 30.16192 25.736 9.26086
+[12:58:09][effect_impl.cpp:22746]: [2200.10.6] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 273.121 1406.54592 816.51918 309.124 255.07734
+[12:58:09][effect_impl.cpp:22746]: [2200.10.6] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 0 30.16192 90.48577
+[12:58:09][effect_impl.cpp:22746]: [2200.10.6] Log effect, file: events/assign.txt line: 57. SHLAB V unity
+[12:58:09][effect_impl.cpp:22746]: [2200.10.6] Log effect, file: events/assign.txt line: 58. SHLAB V tradition
+[12:58:09][effect_impl.cpp:22746]: [2200.10.6] Log effect, file: events/assign.txt line: 60. SHLAB V legal
+[12:58:09][effect_impl.cpp:22746]: [2200.10.6] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 350 -343
+[12:58:09][effect_impl.cpp:22746]: [2200.10.6] Log effect, file: events/assign.txt line: 70. SHLAB V 1 done
+[12:58:09][effect_impl.cpp:22746]: [2200.10.6] Log effect, file: events/assign.txt line: 37. SHLAB V 2 read
+[12:58:09][effect_impl.cpp:22746]: [2200.10.6] Log effect, file: events/assign.txt line: 52. SHLAB V net 11.93999 52.78564 23.29681 26.98962 13.83184
+[12:58:09][effect_impl.cpp:22746]: [2200.10.6] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 220.72918 525.35637 139.48187 242.56586 157.11534
+[12:58:09][effect_impl.cpp:22746]: [2200.10.6] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 0 23.29681 69.89043
+[12:58:09][effect_impl.cpp:22746]: [2200.10.6] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 350 1742
+[12:58:09][effect_impl.cpp:22746]: [2200.10.6] Log effect, file: events/assign.txt line: 70. SHLAB V 2 done
+[12:58:09][effect_impl.cpp:22746]: [2200.10.6] Log effect, file: events/assign.txt line: 37. SHLAB V 3 read
+[12:58:09][effect_impl.cpp:22746]: [2200.10.6] Log effect, file: events/assign.txt line: 52. SHLAB V net 15.749 83.73286 28.72129 24.45638 13.4466
+[12:58:09][effect_impl.cpp:22746]: [2200.10.6] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 306.40919 531.74752 57.05367 220.12509 153.7084
+[12:58:09][effect_impl.cpp:22746]: [2200.10.6] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 0 28.72129 86.16387
+[12:58:09][effect_impl.cpp:22746]: [2200.10.6] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 350 252
+[12:58:09][effect_impl.cpp:22746]: [2200.10.6] Log effect, file: events/assign.txt line: 70. SHLAB V 3 done
+[12:58:09][effect_impl.cpp:22746]: [2200.10.6] Log effect, file: events/assign.txt line: 37. SHLAB V 4 read
+[12:58:09][effect_impl.cpp:22746]: [2200.10.6] Log effect, file: events/assign.txt line: 52. SHLAB V net 20.8474 34.37074 40.27926 20.19792 5.53636
+[12:58:09][effect_impl.cpp:22746]: [2200.10.6] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 200.52292 278.38938 560.86076 81.71904 249.81165
+[12:58:09][effect_impl.cpp:22746]: [2200.10.6] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 0 40.27926 120.83778
+[12:58:09][effect_impl.cpp:22746]: [2200.10.6] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 500 847
+[12:58:09][effect_impl.cpp:22746]: [2200.10.6] Log effect, file: events/assign.txt line: 70. SHLAB V 4 done
+[12:58:09][effect_impl.cpp:22746]: [2200.10.6] Log effect, file: events/assign.txt line: 37. SHLAB V 5 read
+[12:58:09][effect_impl.cpp:22746]: [2200.10.6] Log effect, file: events/assign.txt line: 52. SHLAB V net 20.70638 47.57764 22.18223 50.43264 14.12528
+[12:58:09][effect_impl.cpp:22746]: [2200.10.6] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 196.6204 480.7613 390.34655 452.4773 160.44969
+[12:58:09][effect_impl.cpp:22746]: [2200.10.6] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 0 22.18223 66.54669
+[12:58:09][effect_impl.cpp:22746]: [2200.10.6] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 350 1470
+[12:58:09][effect_impl.cpp:22746]: [2200.10.6] Log effect, file: events/assign.txt line: 70. SHLAB V 5 done
+[12:58:09][effect_impl.cpp:22746]: [2200.10.6] Log effect, file: events/assign.txt line: 72. SHLAB V end
+[12:58:10][effect_impl.cpp:22746]: [2200.10.21] Log effect, file: events/assign.txt line: 37. SHLAB V 1 read
+[12:58:10][effect_impl.cpp:22746]: [2200.10.21] Log effect, file: events/assign.txt line: 52. SHLAB V net 28.844 45.33768 30.16192 25.736 9.26086
+[12:58:10][effect_impl.cpp:22746]: [2200.10.21] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 273.121 1406.54592 816.51918 309.124 255.07734
+[12:58:10][effect_impl.cpp:22746]: [2200.10.21] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 0 30.16192 90.48577
+[12:58:10][effect_impl.cpp:22746]: [2200.10.21] Log effect, file: events/assign.txt line: 57. SHLAB V unity
+[12:58:10][effect_impl.cpp:22746]: [2200.10.21] Log effect, file: events/assign.txt line: 58. SHLAB V tradition
+[12:58:10][effect_impl.cpp:22746]: [2200.10.21] Log effect, file: events/assign.txt line: 60. SHLAB V legal
+[12:58:10][effect_impl.cpp:22746]: [2200.10.21] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 350 -343
+[12:58:10][effect_impl.cpp:22746]: [2200.10.21] Log effect, file: events/assign.txt line: 70. SHLAB V 1 done
+[12:58:10][effect_impl.cpp:22746]: [2200.10.21] Log effect, file: events/assign.txt line: 37. SHLAB V 2 read
+[12:58:10][effect_impl.cpp:22746]: [2200.10.21] Log effect, file: events/assign.txt line: 52. SHLAB V net 11.93999 52.78564 23.29681 26.98962 13.83184
+[12:58:10][effect_impl.cpp:22746]: [2200.10.21] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 220.72918 525.35637 139.48187 242.56586 157.11534
+[12:58:10][effect_impl.cpp:22746]: [2200.10.21] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 0 23.29681 69.89043
+[12:58:10][effect_impl.cpp:22746]: [2200.10.21] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 350 1742
+[12:58:10][effect_impl.cpp:22746]: [2200.10.21] Log effect, file: events/assign.txt line: 70. SHLAB V 2 done
+[12:58:10][effect_impl.cpp:22746]: [2200.10.21] Log effect, file: events/assign.txt line: 37. SHLAB V 3 read
+[12:58:10][effect_impl.cpp:22746]: [2200.10.21] Log effect, file: events/assign.txt line: 52. SHLAB V net 15.749 83.73286 28.72129 24.45638 13.4466
+[12:58:10][effect_impl.cpp:22746]: [2200.10.21] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 306.40919 231.74752 57.05367 220.12509 153.7084
+[12:58:10][effect_impl.cpp:22746]: [2200.10.21] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 0 28.72129 86.16387
+[12:58:10][effect_impl.cpp:22746]: [2200.10.21] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 350 252
+[12:58:10][effect_impl.cpp:22746]: [2200.10.21] Log effect, file: events/assign.txt line: 70. SHLAB V 3 done
+[12:58:10][effect_impl.cpp:22746]: [2200.10.21] Log effect, file: events/assign.txt line: 37. SHLAB V 4 read
+[12:58:10][effect_impl.cpp:22746]: [2200.10.21] Log effect, file: events/assign.txt line: 52. SHLAB V net 20.8474 34.37074 40.27926 20.19792 5.53636
+[12:58:10][effect_impl.cpp:22746]: [2200.10.21] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 200.52292 278.38938 560.86076 81.71904 249.81165
+[12:58:10][effect_impl.cpp:22746]: [2200.10.21] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 0 40.27926 120.83778
+[12:58:10][effect_impl.cpp:22746]: [2200.10.21] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 500 847
+[12:58:10][effect_impl.cpp:22746]: [2200.10.21] Log effect, file: events/assign.txt line: 70. SHLAB V 4 done
+[12:58:10][effect_impl.cpp:22746]: [2200.10.21] Log effect, file: events/assign.txt line: 37. SHLAB V 5 read
+[12:58:10][effect_impl.cpp:22746]: [2200.10.21] Log effect, file: events/assign.txt line: 52. SHLAB V net 20.70638 47.57764 22.18223 50.43264 14.12528
+[12:58:10][effect_impl.cpp:22746]: [2200.10.21] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 196.6204 480.7613 390.34655 352.4773 160.44969
+[12:58:10][effect_impl.cpp:22746]: [2200.10.21] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 0 22.18223 66.54669
+[12:58:10][effect_impl.cpp:22746]: [2200.10.21] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 350 1470
+[12:58:10][effect_impl.cpp:22746]: [2200.10.21] Log effect, file: events/assign.txt line: 70. SHLAB V 5 done
+[12:58:10][effect_impl.cpp:22746]: [2200.10.21] Log effect, file: events/assign.txt line: 72. SHLAB V end
+[12:58:12][effect_impl.cpp:22746]: [2200.11.6] Log effect, file: events/assign.txt line: 37. SHLAB V 1 read
+[12:58:12][effect_impl.cpp:22746]: [2200.11.6] Log effect, file: events/assign.txt line: 52. SHLAB V net 28.832 45.33768 30.20622 25.736 9.26086
+[12:58:12][effect_impl.cpp:22746]: [2200.11.6] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 301.953 1451.8836 846.7254 334.86 264.3382
+[12:58:12][effect_impl.cpp:22746]: [2200.11.6] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 0 30.20622 90.61867
+[12:58:12][effect_impl.cpp:22746]: [2200.11.6] Log effect, file: events/assign.txt line: 57. SHLAB V unity
+[12:58:12][effect_impl.cpp:22746]: [2200.11.6] Log effect, file: events/assign.txt line: 58. SHLAB V tradition
+[12:58:12][effect_impl.cpp:22746]: [2200.11.6] Log effect, file: events/assign.txt line: 60. SHLAB V legal
+[12:58:12][effect_impl.cpp:22746]: [2200.11.6] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 350 -347
+[12:58:12][effect_impl.cpp:22746]: [2200.11.6] Log effect, file: events/assign.txt line: 70. SHLAB V 1 done
+[12:58:12][effect_impl.cpp:22746]: [2200.11.6] Log effect, file: events/assign.txt line: 37. SHLAB V 2 read
+[12:58:12][effect_impl.cpp:22746]: [2200.11.6] Log effect, file: events/assign.txt line: 52. SHLAB V net 12.95068 52.99486 23.84149 27.9973 14.04842
+[12:58:12][effect_impl.cpp:22746]: [2200.11.6] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 233.67986 578.35123 163.32336 270.56316 171.16376
+[12:58:12][effect_impl.cpp:22746]: [2200.11.6] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 0 23.84149 71.52448
+[12:58:12][effect_impl.cpp:22746]: [2200.11.6] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 350 1739
+[12:58:12][effect_impl.cpp:22746]: [2200.11.6] Log effect, file: events/assign.txt line: 70. SHLAB V 2 done
+[12:58:12][effect_impl.cpp:22746]: [2200.11.6] Log effect, file: events/assign.txt line: 37. SHLAB V 3 read
+[12:58:12][effect_impl.cpp:22746]: [2200.11.6] Log effect, file: events/assign.txt line: 52. SHLAB V net 15.73583 83.73171 28.80152 24.45587 13.44646
+[12:58:12][effect_impl.cpp:22746]: [2200.11.6] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 322.14502 315.47923 85.85519 244.58096 77.15486
+[12:58:12][effect_impl.cpp:22746]: [2200.11.6] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 0 28.80152 86.40457
+[12:58:12][effect_impl.cpp:22746]: [2200.11.6] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 350 246
+[12:58:12][effect_impl.cpp:22746]: [2200.11.6] Log effect, file: events/assign.txt line: 70. SHLAB V 3 done
+[12:58:12][effect_impl.cpp:22746]: [2200.11.6] Log effect, file: events/assign.txt line: 37. SHLAB V 4 read
+[12:58:12][effect_impl.cpp:22746]: [2200.11.6] Log effect, file: events/assign.txt line: 52. SHLAB V net 22.29028 35.66933 41.31722 21.06364 5.75279
+[12:58:12][effect_impl.cpp:22746]: [2200.11.6] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 222.8132 314.05871 602.17798 102.78268 255.56444
+[12:58:12][effect_impl.cpp:22746]: [2200.11.6] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 0 41.31722 123.95166
+[12:58:12][effect_impl.cpp:22746]: [2200.11.6] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 500 844
+[12:58:12][effect_impl.cpp:22746]: [2200.11.6] Log effect, file: events/assign.txt line: 70. SHLAB V 4 done
+[12:58:12][effect_impl.cpp:22746]: [2200.11.6] Log effect, file: events/assign.txt line: 37. SHLAB V 5 read
+[12:58:12][effect_impl.cpp:22746]: [2200.11.6] Log effect, file: events/assign.txt line: 52. SHLAB V net 20.69804 46.57685 23.64406 50.43238 14.1251
+[12:58:12][effect_impl.cpp:22746]: [2200.11.6] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 217.31844 527.33815 413.99061 402.90968 174.57479
+[12:58:12][effect_impl.cpp:22746]: [2200.11.6] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 0 23.64406 70.93219
+[12:58:12][effect_impl.cpp:22746]: [2200.11.6] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 350 1466
+[12:58:12][effect_impl.cpp:22746]: [2200.11.6] Log effect, file: events/assign.txt line: 70. SHLAB V 5 done
+[12:58:12][effect_impl.cpp:22746]: [2200.11.6] Log effect, file: events/assign.txt line: 72. SHLAB V end
+[12:58:13][effect_impl.cpp:22746]: [2200.11.21] Log effect, file: events/assign.txt line: 37. SHLAB V 1 read
+[12:58:13][effect_impl.cpp:22746]: [2200.11.21] Log effect, file: events/assign.txt line: 52. SHLAB V net 28.832 45.33768 30.20622 25.736 9.26086
+[12:58:13][effect_impl.cpp:22746]: [2200.11.21] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 301.953 1451.8836 846.7254 334.86 264.3382
+[12:58:13][effect_impl.cpp:22746]: [2200.11.21] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 0 30.20622 90.61867
+[12:58:13][effect_impl.cpp:22746]: [2200.11.21] Log effect, file: events/assign.txt line: 57. SHLAB V unity
+[12:58:13][effect_impl.cpp:22746]: [2200.11.21] Log effect, file: events/assign.txt line: 58. SHLAB V tradition
+[12:58:13][effect_impl.cpp:22746]: [2200.11.21] Log effect, file: events/assign.txt line: 60. SHLAB V legal
+[12:58:13][effect_impl.cpp:22746]: [2200.11.21] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 350 -347
+[12:58:13][effect_impl.cpp:22746]: [2200.11.21] Log effect, file: events/assign.txt line: 70. SHLAB V 1 done
+[12:58:13][effect_impl.cpp:22746]: [2200.11.21] Log effect, file: events/assign.txt line: 37. SHLAB V 2 read
+[12:58:13][effect_impl.cpp:22746]: [2200.11.21] Log effect, file: events/assign.txt line: 52. SHLAB V net 12.95068 52.99486 23.84149 27.9973 14.04842
+[12:58:13][effect_impl.cpp:22746]: [2200.11.21] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 233.67986 578.35123 163.32336 270.56316 171.16376
+[12:58:13][effect_impl.cpp:22746]: [2200.11.21] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 0 23.84149 71.52448
+[12:58:13][effect_impl.cpp:22746]: [2200.11.21] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 350 1739
+[12:58:13][effect_impl.cpp:22746]: [2200.11.21] Log effect, file: events/assign.txt line: 70. SHLAB V 2 done
+[12:58:13][effect_impl.cpp:22746]: [2200.11.21] Log effect, file: events/assign.txt line: 37. SHLAB V 3 read
+[12:58:13][effect_impl.cpp:22746]: [2200.11.21] Log effect, file: events/assign.txt line: 52. SHLAB V net 15.73583 83.73171 28.80152 24.45587 13.44646
+[12:58:13][effect_impl.cpp:22746]: [2200.11.21] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 322.14502 315.47923 85.85519 144.58096 77.15486
+[12:58:13][effect_impl.cpp:22746]: [2200.11.21] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 0 28.80152 86.40457
+[12:58:13][effect_impl.cpp:22746]: [2200.11.21] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 350 246
+[12:58:13][effect_impl.cpp:22746]: [2200.11.21] Log effect, file: events/assign.txt line: 70. SHLAB V 3 done
+[12:58:13][effect_impl.cpp:22746]: [2200.11.21] Log effect, file: events/assign.txt line: 37. SHLAB V 4 read
+[12:58:13][effect_impl.cpp:22746]: [2200.11.21] Log effect, file: events/assign.txt line: 52. SHLAB V net 22.29028 35.66933 41.31722 21.06364 5.75279
+[12:58:13][effect_impl.cpp:22746]: [2200.11.21] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 222.8132 314.05871 602.17798 102.78268 175.56444
+[12:58:13][effect_impl.cpp:22746]: [2200.11.21] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 0 41.31722 123.95166
+[12:58:13][effect_impl.cpp:22746]: [2200.11.21] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 500 844
+[12:58:13][effect_impl.cpp:22746]: [2200.11.21] Log effect, file: events/assign.txt line: 70. SHLAB V 4 done
+[12:58:13][effect_impl.cpp:22746]: [2200.11.21] Log effect, file: events/assign.txt line: 37. SHLAB V 5 read
+[12:58:13][effect_impl.cpp:22746]: [2200.11.21] Log effect, file: events/assign.txt line: 52. SHLAB V net 20.69804 46.57685 23.64406 50.43238 14.1251
+[12:58:13][effect_impl.cpp:22746]: [2200.11.21] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 217.31844 527.33815 413.99061 402.90968 174.57479
+[12:58:13][effect_impl.cpp:22746]: [2200.11.21] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 0 23.64406 70.93219
+[12:58:13][effect_impl.cpp:22746]: [2200.11.21] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 350 1466
+[12:58:13][effect_impl.cpp:22746]: [2200.11.21] Log effect, file: events/assign.txt line: 70. SHLAB V 5 done
+[12:58:13][effect_impl.cpp:22746]: [2200.11.21] Log effect, file: events/assign.txt line: 72. SHLAB V end
+[12:58:14][effect_impl.cpp:22746]: [2200.12.6] Log effect, file: events/assign.txt line: 37. SHLAB V 1 read
+[12:58:14][effect_impl.cpp:22746]: [2200.12.6] Log effect, file: events/assign.txt line: 52. SHLAB V net 28.82 44.53478 30.25052 25.736 8.95006
+[12:58:14][effect_impl.cpp:22746]: [2200.12.6] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 330.773 1496.41838 876.97592 360.596 185.28826
+[12:58:14][effect_impl.cpp:22746]: [2200.12.6] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 0 30.25052 90.75157
+[12:58:14][effect_impl.cpp:22746]: [2200.12.6] Log effect, file: events/assign.txt line: 57. SHLAB V unity
+[12:58:14][effect_impl.cpp:22746]: [2200.12.6] Log effect, file: events/assign.txt line: 58. SHLAB V tradition
+[12:58:14][effect_impl.cpp:22746]: [2200.12.6] Log effect, file: events/assign.txt line: 60. SHLAB V legal
+[12:58:14][effect_impl.cpp:22746]: [2200.12.6] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 350 -352
+[12:58:14][effect_impl.cpp:22746]: [2200.12.6] Log effect, file: events/assign.txt line: 70. SHLAB V 1 done
+[12:58:14][effect_impl.cpp:22746]: [2200.12.6] Log effect, file: events/assign.txt line: 37. SHLAB V 2 read
+[12:58:14][effect_impl.cpp:22746]: [2200.12.6] Log effect, file: events/assign.txt line: 52. SHLAB V net 12.95303 52.99767 23.89066 27.99964 14.04892
+[12:58:14][effect_impl.cpp:22746]: [2200.12.6] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 246.63289 631.3489 187.21402 298.5628 185.21268
+[12:58:14][effect_impl.cpp:22746]: [2200.12.6] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 0 23.89066 71.67198
+[12:58:14][effect_impl.cpp:22746]: [2200.12.6] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 350 1736
+[12:58:14][effect_impl.cpp:22746]: [2200.12.6] Log effect, file: events/assign.txt line: 70. SHLAB V 2 done
+[12:58:14][effect_impl.cpp:22746]: [2200.12.6] Log effect, file: events/assign.txt line: 37. SHLAB V 3 read
+[12:58:14][effect_impl.cpp:22746]: [2200.12.6] Log effect, file: events/assign.txt line: 52. SHLAB V net 15.72266 82.54056 29.85358 28.95536 13.44632
+[12:58:14][effect_impl.cpp:22746]: [2200.12.6] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 337.86768 398.01979 115.70877 173.53632 90.60118
+[12:58:14][effect_impl.cpp:22746]: [2200.12.6] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 0 29.85358 89.56074
+[12:58:14][effect_impl.cpp:22746]: [2200.12.6] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 350 240
+[12:58:14][effect_impl.cpp:22746]: [2200.12.6] Log effect, file: events/assign.txt line: 70. SHLAB V 3 done
+[12:58:14][effect_impl.cpp:22746]: [2200.12.6] Log effect, file: events/assign.txt line: 37. SHLAB V 4 read
+[12:58:14][effect_impl.cpp:22746]: [2200.12.6] Log effect, file: events/assign.txt line: 52. SHLAB V net 22.29364 35.67235 41.36467 21.06566 5.75329
+[12:58:14][effect_impl.cpp:22746]: [2200.12.6] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 245.10684 349.73106 643.54265 123.84834 181.31773
+[12:58:14][effect_impl.cpp:22746]: [2200.12.6] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 0 41.36467 124.09402
+[12:58:14][effect_impl.cpp:22746]: [2200.12.6] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 500 839
+[12:58:14][effect_impl.cpp:22746]: [2200.12.6] Log effect, file: events/assign.txt line: 70. SHLAB V 4 done
+[12:58:14][effect_impl.cpp:22746]: [2200.12.6] Log effect, file: events/assign.txt line: 37. SHLAB V 5 read
+[12:58:14][effect_impl.cpp:22746]: [2200.12.6] Log effect, file: events/assign.txt line: 52. SHLAB V net 20.6897 46.57606 23.69709 50.43212 14.12492
+[12:58:14][effect_impl.cpp:22746]: [2200.12.6] Log effect, file: events/assign.txt line: 53. SHLAB V stocks 238.00814 573.91421 437.6877 453.3418 108.69971
+[12:58:14][effect_impl.cpp:22746]: [2200.12.6] Log effect, file: events/assign.txt line: 54. SHLAB V policy 0 0 23.69709 71.09128
+[12:58:14][effect_impl.cpp:22746]: [2200.12.6] Log effect, file: events/assign.txt line: 68. SHLAB V work 0 0 0 350 1461
+[12:58:14][effect_impl.cpp:22746]: [2200.12.6] Log effect, file: events/assign.txt line: 70. SHLAB V 5 done
+[12:58:14][effect_impl.cpp:22746]: [2200.12.6] Log effect, file: events/assign.txt line: 72. SHLAB V end

@@ -1,0 +1,17 @@
+--- a/mod/sihai/common/scripted_effects/sihai_supply.txt
++++ b/mod/sihai/common/scripted_effects/sihai_supply.txt
+@@ -37,11 +37,11 @@
+             set_timed_country_flag = { flag = sh_sup_lock days = 3600 }
+             set_timed_country_flag = { flag = sh_sup_follow days = 105 }
+             country_event = { id = sihaiwater.119 days = 75 }
+-            log = "SIHAI SUPPLY \\[Root.GetName] switched"
++            log = "SIHAI SUPPLY [Root.GetName] switched"
+         }
+-        else = { log = "SIHAI SUPPLY \\[Root.GetName] unconfirmed" }
++        else = { log = "SIHAI SUPPLY [Root.GetName] unconfirmed" }
+     }
+-    else = { log = "SIHAI SUPPLY \\[Root.GetName] reserve" }
++    else = { log = "SIHAI SUPPLY [Root.GetName] reserve" }
+     clear_variable = sh_sup_energy_net
+     clear_variable = sh_sup_goods_net
+     clear_variable = sh_sup_gain
