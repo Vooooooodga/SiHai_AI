@@ -1,6 +1,6 @@
 # 启用四海后默认移除难度加成 ｜ study-difficulty-1
 
-**研究候选，未实机验证，暂不试用。** 朋友包 0.25.0、rc.5 和 Z1 沿用原版加成。Z1 的退出故障发生在本改动之前，详见[收信与退出记录](../receipt/README.md)。本轮只读原版定义、修改独立源码、做静态与离线检查。
+**研究候选，数值结果待核，暂不试用。** 朋友包 0.25.0、rc.5 和 Z1 沿用原版加成。Z1 的退出故障发生在本改动之前，详见[收信与退出记录](../receipt/README.md)。初次研究只做静态与离线检查。后续 [M2 上将难度新局](../accord/README.md) 的 error.log 出现一次 ideological_strength_difficulty_bonus 同名提示，引擎指明采用 sihai_difficulty.txt 第 2 行。此证据只涉及该脚本值。13 组静态修正的合并规则、各国最终数值与低难度实值仍缺对照。
 
 ## 玩家会遇到什么变化
 
@@ -26,7 +26,7 @@
 ## 已完成的检查
 
 - 在仓库根用 `node lab/equality-check.cjs` 复算[目标范围](results.json)，逐个检查允许的键、空值及遗漏。用 `python3 -B experiments/difficulty/inspect.py "$GAME"` 指向本人已有的 4.6.2 安装根目录，可复算[本地比对摘要](input.json)。只读取三份原版定义与两份候选，统计覆盖的数值项。
-- `node lab/depth-check.cjs` 复算[离线对照](depth.json)。本次历史版本为 36 份脚本、92 条难度判断。study-priorities-1 增加项目延续后为 37 份脚本、94 条判断。study-uncertainty-1 加入情报复核后为 38 份脚本、98 条判断。study-mandate-1 将计划反馈纳入后为 40 份脚本、111 条判断。仅在内存中固定四海各档用于核查，检查正向与反向门槛、七档组合和 588 个年度权重对照。实际包沿用开局难度，未提供第二个档位开关。未模拟原版经济、游戏调度、视觉效果或胜率。
+- `node lab/depth-check.cjs` 复算[离线对照](depth.json)。本次历史版本为 36 份脚本、92 条难度判断。study-priorities-1 增加项目延续后为 37 份脚本、94 条判断。study-uncertainty-1 加入情报复核后为 38 份脚本、98 条判断。study-mandate-1 将计划反馈纳入后为 40 份脚本、111 条判断。study-accord-1 纳入邻国通行与姿态后为 42 份脚本、115 条判断。仅在内存中固定四海各档用于核查，检查正向与反向门槛、七档组合和 588 个年度权重对照。实际包沿用开局难度，未提供第二个档位开关。未模拟原版经济、游戏调度、视觉效果或胜率。
 - `node lab/review.cjs`、`node lab/portable.cjs` 和 lab 下 39 份 *-check.cjs 通过，另复核此前多组回放。无本轮游戏记录。
 
 ## 下一步与回退

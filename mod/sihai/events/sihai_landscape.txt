@@ -1,0 +1,43 @@
+namespace = sihaiwater
+
+# One observation before the annual proposal. Never run graph queries in a monthly budget.
+country_event = {
+    id = sihaiwater.156
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        sh_project_safe = yes
+        sh_urgent_front = no
+        NOT = { has_country_flag = sh_map_lock }
+    }
+    immediate = {
+        set_timed_country_flag = { flag = sh_map_lock days = 310 }
+        if = {
+            limit = { sh_deficit = yes }
+            if = {
+                limit = { sh_known_ore = yes }
+                set_timed_country_flag = { flag = sh_near_ore days = 65 }
+            }
+        }
+        else = {
+            if = {
+                limit = { sh_frontier = yes }
+                if = { limit = { sh_known_ore = yes } set_timed_country_flag = { flag = sh_near_ore days = 65 } }
+                if = { limit = { sh_known_exits = yes } set_timed_country_flag = { flag = sh_many_exits days = 10 } }
+            }
+            if = {
+                limit = { sh_speaker = yes sh_known_crowd = yes }
+                set_timed_country_flag = { flag = sh_crowded days = 10 }
+            }
+        }
+    }
+}
+
+# Completion of a mining station consumes the extra bias. Never force or cancel an order.
+ship_event = {
+    id = sihaiwater.157
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { exists = owner owner = { sh_active = yes has_country_flag = sh_near_ore } }
+    immediate = { owner = { remove_country_flag = sh_near_ore } }
+}

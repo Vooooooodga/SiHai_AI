@@ -3,12 +3,12 @@
 // This checks conditional paths, not Stellaris execution, economic effects, or real probabilities.
 const {parse,get}=require('./syntax.cjs'),a=require('node:assert/strict');
 const read=p=>parse('common/'+p+'/sihai_plan.txt');
-const tr=read('scripted_triggers'),fx=read('scripted_effects'),events=parse('events/sihai_plan.txt');
+const tr=read('scripted_triggers'),fx=read('scripted_effects').concat(parse('common/scripted_effects/sihai_accord.txt')),events=parse('events/sihai_plan.txt');
 const budget=read('ai_budget'),tiers=parse('common/economic_plans/sihai.txt');
 const prior=parse('common/scripted_triggers/sihai.txt');
 for(const name of ['sh_machine','sh_active','sh_speaker','sh_deficit'])tr.push([name,'=',get(prior,name)]);
 const on=parse('common/on_actions/sihai.txt');
-a.deepEqual(get(get(on,'on_yearly_pulse_country'),'events').map(r=>r[0]),[30,20,125,10].map(n=>'sihaiwater.'+n));
+a.deepEqual(get(get(on,'on_yearly_pulse_country'),'events').map(r=>r[0]),[30,156,20,125,10].map(n=>'sihaiwater.'+n));
 for(const [f,k] of [['sihai','sh_reopen'],['sihai_interrupt','sh_displace']])a.equal(get(get(parse('common/scripted_effects/'+f+'.txt'),k),'sh_cancel_session'),'yes');
 const at=n=>{const r=events.filter(([k,,b])=>k.endsWith('_event')&&get(b,'id')==='sihaiwater.'+n);a.equal(r.length,1);return r[0]};
 for(const [h,,b] of read('on_actions')){const n=+get(b,'events')[0][0].split('.')[1];a.equal(at(n)[0],({129:'carrier_event',130:'carrier_event',133:'leader_event',137:'carrier_event',138:'agreement_event'})[n]||'country_event',h)}

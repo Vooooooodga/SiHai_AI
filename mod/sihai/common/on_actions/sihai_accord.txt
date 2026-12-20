@@ -1,0 +1,2 @@
+on_ruler_removed = { events = { sihaiwater.154 } }
+on_commercial_pact_broken = { events = { sihaiwater.155 } }

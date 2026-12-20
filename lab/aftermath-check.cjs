@@ -8,7 +8,7 @@ const effects=parse('common/scripted_effects/sihai.txt');
 const events=['sihai_response','sihai_security'].flatMap(f=>parse('events/'+f+'.txt'));
 const callbacks=parse('common/on_actions/sihai.txt');
 const triggers=name=>get(get(callbacks,name),'events').map(x=>x[0]);
-assert.deepEqual(triggers('on_monthly_pulse_country'),['sihaiwater.6','sihaiwater.70','sihaiwater.14','sihaiwater.116']);
+assert.deepEqual(triggers('on_monthly_pulse_country'),['sihaiwater.6','sihaiwater.70','sihaiwater.14','sihaiwater.116','sihaiwater.142']);
 assert.deepEqual(triggers('on_policy_changed'),['sihaiwater.71','sihaiwater.72','sihaiwater.87','sihaiwater.106']);
 function observer(initial={}){
   let now=0,v={military:true,ai:true,level:4,privileged:false,gestalt:false,war:false,subject:false,

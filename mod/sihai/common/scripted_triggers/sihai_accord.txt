@@ -1,0 +1,223 @@
+# Own capacity only. A reply is voluntary, and may compete with an earlier emergency.
+sh_access_ready = {
+    sh_gate_actor = yes
+    sh_free = yes
+    sh_free_plan = yes
+    sh_diplomatic_capacity = yes
+    sh_treasury = yes
+    is_unfriendly = no
+    NOR = {
+        has_country_flag = sh_gate_due
+        has_country_flag = sh_gate_review
+        has_country_flag = sh_gate_rest
+        has_country_flag = sh_diplomatic_review
+        has_country_flag = sh_commit
+        has_country_flag = sh_ward_pending
+        has_country_flag = sh_notice
+        has_country_flag = sh_observing
+        has_country_flag = sh_debate
+        has_country_flag = sh_vote_open
+        has_country_flag = sh_counting
+        has_country_flag = sh_caution
+        has_country_flag = sh_uneasy
+        has_country_flag = sh_edge_gap
+        has_country_flag = sh_hazard
+        has_country_flag = sh_pact_shock
+        has_country_flag = sh_after_war
+    }
+}
+
+sh_access_public = {
+    sh_speaker = yes
+    has_borders_trigger = yes
+    is_unfriendly = no
+    is_genocidal_infernal = no
+    NOT = { has_civic = civic_machine_terminator }
+}
+
+# No access to the other side's hidden capacity, goals or beliefs.
+# THIS candidate, ROOT proposer. Use only public qualifications and our own assessment.
+sh_access_candidate = {
+    sh_access_public = yes
+    has_communications = root
+    has_closed_borders = root
+    NOT = { is_same_value = root }
+    root = {
+        has_communications = prev
+        is_neighbor_of = prev
+        can_control_access_for = prev
+        opinion = { who = prev value >= 0 }
+        OR = {
+            AND = { has_country_flag = sh_bill_firm has_commercial_pact = prev }
+            AND = { has_country_flag = sh_bill_lab has_research_agreement = prev }
+            AND = {
+                OR = { has_country_flag = sh_bill_pact has_country_flag = sh_bill_site }
+                OR = { has_research_agreement = prev has_commercial_pact = prev }
+            }
+        }
+        NOR = {
+            is_hostile = prev
+            has_rival = prev
+            has_truce = prev
+            is_in_federation_with = prev
+            is_harming_relations_with = prev
+            sh_sensitive_link = { PEER = prev }
+            sh_disputed = { PEER = prev }
+            has_country_flag = sh_former@prev
+            has_country_flag = sh_decline@prev
+            has_country_flag = sh_access_backoff@prev
+            has_country_flag = sh_recent_gate@prev
+            has_country_flag = sh_access_one@prev
+        }
+        # Where our own border is still shut, require corroboration to assume first-mover risk.
+        OR = {
+            NOT = { has_closed_borders = prev }
+            AND = {
+                is_difficulty > 3
+                OR = {
+                    has_country_flag = sh_followed@prev
+                    has_country_flag = sh_helped@prev
+                    has_country_flag = sh_mutual@prev
+                    has_country_flag = sh_access_both@prev
+                    AND = { has_research_agreement = prev has_commercial_pact = prev }
+                }
+            }
+        }
+    }
+}
+
+# Check the treaty originally cited. A later unrelated treaty cannot rescue the offer.
+sh_access_terms = {
+    OR = {
+        AND = { has_country_flag = sh_access_trade has_commercial_pact = from }
+        AND = { has_country_flag = sh_access_science has_research_agreement = from }
+    }
+}
+
+sh_access_live = {
+    sh_gate_actor = yes
+    exists = from
+    from = { sh_access_public = yes sh_warning_link = yes }
+    is_neighbor_of = from
+    is_at_war = no
+    sh_special_danger = no
+    NOR = { is_harming_relations_with = from has_truce = from is_in_federation_with = from has_country_flag = sh_former@from }
+    is_unfriendly = no
+    can_control_access_for = from
+    sh_access_terms = yes
+    opinion = { who = from value >= 0 }
+    NOR = {
+        has_country_flag = sh_decline@from
+        has_country_flag = sh_access_one@from
+        has_country_flag = sh_recent_gate@from
+    }
+}
+
+sh_access_sponsor = {
+    has_country_flag = sh_access_out
+    exists = from
+    has_country_flag = sh_access_to@from
+    has_country_flag = sh_plan_live
+    sh_bill_safe = yes
+    sh_access_live = yes
+}
+
+sh_access_recipient = {
+    has_country_flag = sh_access_in
+    exists = from
+    has_country_flag = sh_access_by@from
+    sh_access_live = yes
+    has_closed_borders = from
+}
+
+sh_access_start = {
+    is_difficulty > 1
+    has_country_flag = sh_plan_live
+    OR = {
+        has_country_flag = sh_bill_firm
+        has_country_flag = sh_bill_lab
+        has_country_flag = sh_bill_site
+        has_country_flag = sh_bill_pact
+    }
+    NOT = { has_country_flag = sh_access_lock }
+    sh_access_ready = yes
+    sh_bill_safe = yes
+}
+
+# Only a single optional change of native stance. Never undo a supply commitment.
+sh_market_stance = {
+    has_country_flag = sh_bill_firm
+    is_megacorp = yes
+    is_gestalt = no
+    has_policy_flag = diplo_stance_expansionist
+    has_country_flag = sh_open_trade
+    has_monthly_income = { resource = trade value > 0 }
+    has_ai_expansion_plan = no
+    can_change_policy = diplomatic_stance
+    can_set_policy = { policy = diplomatic_stance option = diplo_stance_mercantile }
+}
+
+sh_joint_stance = {
+    OR = { has_country_flag = sh_bill_lab has_country_flag = sh_bill_pact }
+    has_policy_flag = diplo_stance_expansionist
+    has_ai_expansion_plan = no
+    OR = {
+        AND = { has_federation = yes has_country_flag = sh_ally_fighting }
+        any_relation = {
+            has_communications = root
+            has_research_agreement = root
+            root = {
+                has_country_flag = sh_access_used@prev
+                NOR = { has_closed_borders = prev has_rival = prev sh_sensitive_link = { PEER = prev } sh_disputed = { PEER = prev } }
+            }
+            NOT = { has_closed_borders = root }
+        }
+    }
+    can_change_policy = diplomatic_stance
+    can_set_policy = { policy = diplomatic_stance option = diplo_stance_cooperative }
+}
+
+sh_settler_stance = {
+    has_country_flag = sh_bill_site
+    has_country_flag = sh_frontier_fit
+    has_policy_flag = diplo_stance_cooperative
+    ai_colonize_plans > 0
+    is_wilderness_empire = no
+    num_rivals < 1
+    has_federation = no
+    NOR = {
+        has_country_flag = sh_mutual
+        has_country_flag = sh_access_used
+        has_country_flag = sh_border_risk
+        has_country_flag = sh_ally_fighting
+    }
+    can_change_policy = diplomatic_stance
+    can_set_policy = { policy = diplomatic_stance option = diplo_stance_expansionist }
+}
+
+# Detection inside the observer's border. Not a route trace or evidence of a delivery.
+sh_access_sighting = {
+    has_country_flag = sh_access_observe
+    sh_gate_actor = yes
+    exists = from
+    from = {
+        is_in_sensor_range_of_country = root
+        is_cloaked = no
+        is_disabled = no
+        OR = { is_ship_class = shipclass_science_ship is_ship_class = shipclass_constructor }
+        exists = solar_system
+        solar_system = { is_within_borders_of = root }
+        exists = owner
+        owner = {
+            sh_access_public = yes
+            has_communications = root
+            NOT = { is_same_value = root }
+            root = {
+                has_communications = prev
+                has_country_flag = sh_access_to@prev
+                NOT = { has_closed_borders = prev }
+                NOR = { is_hostile = prev has_rival = prev is_at_war_with = prev }
+            }
+        }
+    }
+}

@@ -1,0 +1,66 @@
+# No map size, setup slider, or global resource data. Test visibility before deposits.
+# This is an available-looking opportunity, not a guarantee that an order can complete.
+sh_known_ore = {
+    any_owned_starbase = {
+        exists = solar_system
+        solar_system = {
+            is_within_borders_of = root
+            is_in_sensor_range_of_country = root
+            any_system_planet = {
+                is_in_sensor_range_of_country = root
+                is_surveyed = { who = root status = yes }
+                has_orbital_station = no
+                has_deposit_for = shipclass_mining_station
+                num_minerals > 0
+            }
+        }
+    }
+}
+
+# Count only one-hop, presently visible, already surveyed options from a single home system.
+# A negative answer is not evidence that the empire is boxed in.
+sh_known_exits = {
+    any_owned_colony = {
+        exists = solar_system
+        solar_system = {
+            is_within_borders_of = root
+            count_neighbor_system = {
+                count > 1
+                limit = {
+                    is_in_sensor_range_of_country = root
+                    is_surveyed = { who = root status = yes }
+                    has_access_fleet = root
+                    has_owner = no
+                }
+            }
+        }
+    }
+}
+sh_known_crowd = {
+    count_neighbor_country = {
+        count > 2
+        limit = { has_communications = root is_country_type = default }
+    }
+}
+
+# Reserve a small, short-lived station share in a moderate minerals drawdown.
+# The same annual plan may still finance domestic construction.
+sh_drawdown_station = {
+    has_country_flag = sh_near_ore
+    has_country_flag = sh_home
+    has_country_flag = sh_make_minerals
+    sh_project_open = yes
+    sh_deficit = yes
+    sh_urgent_front = no
+    has_monthly_income = { resource = energy value > 0 }
+    has_resource = { type = energy amount > 300 }
+    has_monthly_income = { resource = minerals value > -12 }
+    NOR = {
+        has_country_flag = sh_retry_local
+        has_country_flag = sh_hazard
+        has_country_flag = sh_site_queue
+        has_country_flag = sh_home_queue
+        has_country_flag = sh_watch
+        has_country_flag = sh_asking
+    }
+}

@@ -1,16 +1,10 @@
-# 四海 AI 0.25.0 · 单机实验版
+# 四海 AI · 中文说明
 
-> **研究分支，退出验收失败，暂不试用。** [收信与行动实测](experiments/receipt/README.md)中，AI 在冷却中记录更新，20 天后才转为合作。菜单退出异常，已停止追加启动。下文的试用包及预览说明属于早期版本。
+> **M2 · study-accord-1 仅供隔离研究。** 原版与仅四海各开一局，菜单退出均为 0。四海局至 2210.01.04，实测年度计划、建设观察和防御分支。新通行流程仅观察到等待。难度脚本值有一条重复定义提示，旧版 Z1 异常原因未定。
+>
+> [实机证据、局限与复现](experiments/accord/README.md) · [安装和回退](experiments/accord/INSTALL.zh.md) · [65 项需求及缺口](research/REQUIREMENTS.zh.md) · [难度范围](experiments/difficulty/README.md) · [整合机制](experiments/mandate/README.md)
 
-> **整合预览 study-mandate-1**　[65 项需求的范围与缺口](research/REQUIREMENTS.zh.md)及[整合说明和复现实验](experiments/mandate/README.md)优先于下文的历史排期。选举程序、科研与经营、联合防御和经济计划已接入同一套脚本，新增功能只通过离线检查。暂不安装、试用或发布。
-
-> **军情时效研究**　[本国记忆、过期与纠错](experiments/age/README.md)已接入军力调查判断，2,688 组隐藏输入对照仅在离线执行。过期的生产情报仍用原规则。
-
-> **文明与项目研究**　[思潮强度、特殊社会与战略延续](experiments/priorities/README.md)已写入研究脚本，只有静态和离线证据。Z1 后未追加启动。朋友版保持不变。
-
-> **难度研究更新**　[65 条需求核对表](research/REQUIREMENTS.zh.md) · [取消原版难度加成的范围](experiments/difficulty/README.md)。当前源码默认尝试移除通用难度加成，保留四海 0–6 档决策差异。只通过静态和离线检查，实际效果与其他局势差异待查。
-
-> 本分支最新试用包为 **0.26.0-rc.5**。见[本版安装与回退](experiments/attribution/preview/README.txt)、[供给归因实测](experiments/attribution/LIVE.zh.md)与[年度选择离线对照](experiments/diversity/README.md)。下文保留 0.25.0 朋友试用包说明。各版请勿混装。
+## 早期版本记录（保留原测试条件）
 
 **先安装**　退出游戏与启动器，解压「SihaiAI-0.25.0-playtest.zip」。只把解压后 mod 目录里的 sihai.mod 和 sihai 文件夹放到《群星》用户数据目录的 mod 中。已有同名文件时先移出备份。单独建立测试播放集，启用并开单人新局。回退时停用并恢复启用前的存档或另开新局。不要安装源码包和 QA 模块。更多细节见本页「安装与回退」。
 

@@ -1,6 +1,8 @@
-# 四海 AI · M1 整合预览
+# 四海 AI · M2 隔离研究记录
 
-本研究分支未经实机验证，暂不安装或发送。请先读[整合说明](experiments/mandate/README.md)和[当前需求表](research/REQUIREMENTS.zh.md)。游戏内代码在 mod 下，历史证据保留原测试条件。
+> **M2 · study-accord-1 仅供隔离研究。** 原版与仅四海各开一局，菜单退出均为 0。四海局至 2210.01.04，实测年度计划、建设观察和防御分支。新通行流程仅观察到等待。难度脚本值有一条重复定义提示，旧版 Z1 异常原因未定。
+>
+> [实机证据、局限与复现](experiments/accord/README.md) · [安装和回退](experiments/accord/INSTALL.zh.md) · [65 项需求及缺口](research/REQUIREMENTS.zh.md) · [难度范围](experiments/difficulty/README.md) · [整合机制](experiments/mandate/README.md)
 
 ## 0.25.0 源码包导览（历史）
 

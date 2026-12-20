@@ -1,0 +1,179 @@
+{
+  "scope": "Local 4.6.2 declarations and documented scopes. Not runtime proof or a UI reading.",
+  "abundance": [
+    0,
+    2,
+    5
+  ],
+  "guaranteed": [
+    0,
+    2,
+    2
+  ],
+  "maps": [
+    {
+      "key": "tiny",
+      "stars": 200,
+      "normal": 3,
+      "ai": [
+        0,
+        6
+      ],
+      "lanes": [
+        0.5,
+        3
+      ],
+      "laneDefault": 1,
+      "worlds": 1,
+      "crisis": 0.5,
+      "shapes": [
+        "elliptical",
+        "spiral_2",
+        "ring",
+        "bar"
+      ]
+    },
+    {
+      "key": "small",
+      "stars": 400,
+      "normal": 6,
+      "ai": [
+        0,
+        12
+      ],
+      "lanes": [
+        0.5,
+        3
+      ],
+      "laneDefault": 1,
+      "worlds": 1,
+      "crisis": 0.75,
+      "shapes": [
+        "elliptical",
+        "spiral_2",
+        "spiral_3",
+        "ring",
+        "bar"
+      ]
+    },
+    {
+      "key": "medium",
+      "stars": 600,
+      "normal": 9,
+      "ai": [
+        0,
+        18
+      ],
+      "lanes": [
+        0.5,
+        3
+      ],
+      "laneDefault": 1,
+      "worlds": 1,
+      "crisis": 1,
+      "shapes": [
+        "elliptical",
+        "spiral_2",
+        "spiral_3",
+        "spiral_4",
+        "ring",
+        "bar",
+        "starburst",
+        "cartwheel",
+        "spoked"
+      ]
+    },
+    {
+      "key": "large",
+      "stars": 800,
+      "normal": 12,
+      "ai": [
+        0,
+        24
+      ],
+      "lanes": [
+        0.5,
+        3
+      ],
+      "laneDefault": 1,
+      "worlds": 1,
+      "crisis": 1.25,
+      "shapes": [
+        "elliptical",
+        "spiral_2",
+        "spiral_3",
+        "spiral_4",
+        "spiral_6",
+        "ring",
+        "bar",
+        "starburst",
+        "cartwheel",
+        "spoked"
+      ]
+    },
+    {
+      "key": "huge",
+      "stars": 1000,
+      "normal": 15,
+      "ai": [
+        0,
+        30
+      ],
+      "lanes": [
+        0.5,
+        3
+      ],
+      "laneDefault": 1,
+      "worlds": 1,
+      "crisis": 1.5,
+      "shapes": [
+        "elliptical",
+        "spiral_2",
+        "spiral_3",
+        "spiral_4",
+        "spiral_6",
+        "ring",
+        "bar",
+        "starburst",
+        "cartwheel",
+        "spoked"
+      ]
+    }
+  ],
+  "settings": [
+    "galaxy_size",
+    "galaxy_shape",
+    "num_hyperlanes",
+    "num_empires",
+    "num_guaranteed_colonies",
+    "colonizable_planet_odds",
+    "resource_abundance",
+    "num_advanced_empires",
+    "num_fallen_empires",
+    "num_marauder_empires",
+    "num_nomad_empires",
+    "difficulty",
+    "scaling",
+    "crises"
+  ],
+  "callbacks": {
+    "on_yearly_pulse_country": 424,
+    "on_monthly_pulse_country": 331,
+    "on_building_mining_station": 1930,
+    "on_ruler_removed": 2591,
+    "on_commercial_pact_broken": 5189,
+    "on_fleet_detected": 2099
+  },
+  "expects": {
+    "country": "has_communications has_closed_borders can_control_access_for has_research_agreement has_commercial_pact has_non_aggression_pact can_set_policy can_change_policy has_policy_flag any_owned_starbase any_owned_colony count_neighbor_country any_relation is_harming_relations_with",
+    "galactic_object": "count_neighbor_system has_access_fleet has_owner is_in_sensor_range_of_country is_surveyed is_within_borders_of any_system_planet",
+    "planet": "is_in_sensor_range_of_country is_surveyed has_orbital_station has_deposit_for num_minerals",
+    "fleet": "is_in_sensor_range_of_country is_cloaked is_disabled is_ship_class"
+  },
+  "stances": [
+    "diplo_stance_cooperative",
+    "diplo_stance_expansionist",
+    "diplo_stance_mercantile"
+  ],
+  "resourceSliderListedAsTrigger": false
+}

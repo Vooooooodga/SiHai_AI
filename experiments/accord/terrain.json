@@ -1,0 +1,211 @@
+{
+  "synthetic": [
+    {
+      "syntheticSystems": 200,
+      "emptyChecks": 5698,
+      "lastChecks": 5703
+    },
+    {
+      "syntheticSystems": 400,
+      "emptyChecks": 11298,
+      "lastChecks": 11303
+    },
+    {
+      "syntheticSystems": 600,
+      "emptyChecks": 16898,
+      "lastChecks": 16903
+    },
+    {
+      "syntheticSystems": 800,
+      "emptyChecks": 22498,
+      "lastChecks": 22503
+    },
+    {
+      "syntheticSystems": 1000,
+      "emptyChecks": 28098,
+      "lastChecks": 28103
+    }
+  ],
+  "scope": "Controlled local facts and hidden-input invariance only. No galaxy, slider effect, economy or game simulated.",
+  "hidden": 630,
+  "visible": 540,
+  "examples": {
+    "baseline": {
+      "flags": [],
+      "weights": {
+        "scout": 0.21551724137931033,
+        "home": 0.21551724137931033,
+        "bridge": 0.3103448275862069,
+        "guard": 0.12931034482758622,
+        "hold": 0.12931034482758622
+      },
+      "atStart": [],
+      "checks": 107
+    },
+    "rich": {
+      "flags": [
+        "sh_near_ore"
+      ],
+      "weights": {
+        "scout": 0.2661290322580645,
+        "home": 0.20161290322580644,
+        "bridge": 0.2903225806451613,
+        "guard": 0.12096774193548387,
+        "hold": 0.12096774193548387
+      },
+      "atStart": [],
+      "checks": 112
+    },
+    "exits": {
+      "flags": [
+        "sh_many_exits"
+      ],
+      "weights": {
+        "scout": 0.25256673511293637,
+        "home": 0.2053388090349076,
+        "bridge": 0.29568788501026694,
+        "guard": 0.12320328542094455,
+        "hold": 0.12320328542094455
+      },
+      "atStart": [],
+      "checks": 115
+    },
+    "known": {
+      "flags": [
+        "sh_crowded"
+      ],
+      "weights": {
+        "scout": 0.2,
+        "home": 0.2,
+        "bridge": 0.36,
+        "guard": 0.12,
+        "hold": 0.12
+      },
+      "atStart": [],
+      "checks": 113
+    },
+    "combined": {
+      "flags": [
+        "sh_near_ore",
+        "sh_many_exits",
+        "sh_crowded"
+      ],
+      "weights": {
+        "scout": 0.2887118571733409,
+        "home": 0.17782203570666477,
+        "bridge": 0.3200796642719966,
+        "guard": 0.10669322142399885,
+        "hold": 0.10669322142399885
+      },
+      "atStart": [],
+      "checks": 126
+    },
+    "drawdown": {
+      "flags": [
+        "sh_near_ore"
+      ],
+      "weights": null,
+      "atStart": [
+        "minerals"
+      ],
+      "checks": 54
+    },
+    "biological": {
+      "flags": [
+        "sh_near_ore"
+      ],
+      "weights": null,
+      "atStart": [
+        "food"
+      ],
+      "checks": 54
+    }
+  },
+  "local": [
+    {
+      "stars": 200,
+      "unknown": {
+        "scout": 0.21551724137931033,
+        "home": 0.21551724137931033,
+        "bridge": 0.3103448275862069,
+        "guard": 0.12931034482758622,
+        "hold": 0.12931034482758622
+      },
+      "known": {
+        "scout": 0.2887118571733409,
+        "home": 0.17782203570666477,
+        "bridge": 0.3200796642719966,
+        "guard": 0.10669322142399885,
+        "hold": 0.10669322142399885
+      }
+    },
+    {
+      "stars": 400,
+      "unknown": {
+        "scout": 0.21551724137931033,
+        "home": 0.21551724137931033,
+        "bridge": 0.3103448275862069,
+        "guard": 0.12931034482758622,
+        "hold": 0.12931034482758622
+      },
+      "known": {
+        "scout": 0.2887118571733409,
+        "home": 0.17782203570666477,
+        "bridge": 0.3200796642719966,
+        "guard": 0.10669322142399885,
+        "hold": 0.10669322142399885
+      }
+    },
+    {
+      "stars": 600,
+      "unknown": {
+        "scout": 0.21551724137931033,
+        "home": 0.21551724137931033,
+        "bridge": 0.3103448275862069,
+        "guard": 0.12931034482758622,
+        "hold": 0.12931034482758622
+      },
+      "known": {
+        "scout": 0.2887118571733409,
+        "home": 0.17782203570666477,
+        "bridge": 0.3200796642719966,
+        "guard": 0.10669322142399885,
+        "hold": 0.10669322142399885
+      }
+    },
+    {
+      "stars": 800,
+      "unknown": {
+        "scout": 0.21551724137931033,
+        "home": 0.21551724137931033,
+        "bridge": 0.3103448275862069,
+        "guard": 0.12931034482758622,
+        "hold": 0.12931034482758622
+      },
+      "known": {
+        "scout": 0.2887118571733409,
+        "home": 0.17782203570666477,
+        "bridge": 0.3200796642719966,
+        "guard": 0.10669322142399885,
+        "hold": 0.10669322142399885
+      }
+    },
+    {
+      "stars": 1000,
+      "unknown": {
+        "scout": 0.21551724137931033,
+        "home": 0.21551724137931033,
+        "bridge": 0.3103448275862069,
+        "guard": 0.12931034482758622,
+        "hold": 0.12931034482758622
+      },
+      "known": {
+        "scout": 0.2887118571733409,
+        "home": 0.17782203570666477,
+        "bridge": 0.3200796642719966,
+        "guard": 0.10669322142399885,
+        "hold": 0.10669322142399885
+      }
+    }
+  ]
+}

@@ -1,6 +1,10 @@
 # 四海 AI · 创意工坊发布准备
 
-> M1 研究候选暂不发布。尚缺同版运行、退出、存读档、难度覆盖、跨平台和兼容性验收。后文是 0.25.0 的历史准备说明。查看[整合预览的证据边界](experiments/mandate/README.md)。
+> **M2 · study-accord-1 仅供隔离研究。** 原版与仅四海各开一局，菜单退出均为 0。四海局至 2210.01.04，实测年度计划、建设观察和防御分支。新通行流程仅观察到等待。难度脚本值有一条重复定义提示，旧版 Z1 异常原因未定。
+>
+> [实机证据、局限与复现](experiments/accord/README.md) · [安装和回退](experiments/accord/INSTALL.zh.md) · [65 项需求及缺口](research/REQUIREMENTS.zh.md) · [难度范围](experiments/difficulty/README.md) · [整合机制](experiments/mandate/README.md)
+
+## 早期版本记录（保留原测试条件）
 
 **0.25.0 已在 GitHub 提供单机试用包，尚未上传创意工坊。** 面向订阅者只维护一个纯脚本主体。安装不要求原生线程插件、专用启动器、Python、Node、命令行或手动切换 CPU 架构。它不改线程数、不提供转译功能，也不承诺提高帧率或日速。
 

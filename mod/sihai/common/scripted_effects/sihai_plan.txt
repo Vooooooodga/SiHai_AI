@@ -1,4 +1,9 @@
 sh_cancel_session = {
+    remove_country_flag = sh_near_ore
+    remove_country_flag = sh_many_exits
+    remove_country_flag = sh_crowded
+    sh_recall_access = yes
+    remove_country_flag = sh_stance_review
     remove_country_flag = sh_vote_open
     remove_country_flag = sh_counting
     remove_country_flag = sh_new_mandate
@@ -9,6 +14,8 @@ sh_cancel_session = {
 }
 
 sh_end_plan = {
+    if = { limit = { has_country_flag = sh_access_out } sh_recall_access = yes }
+    remove_country_flag = sh_access_window
     remove_country_flag = sh_progress_lab
     remove_country_flag = sh_progress_civic
     remove_country_flag = sh_progress_firm
@@ -111,6 +118,7 @@ sh_propose = {
 }
 
 sh_enact = {
+    set_timed_country_flag = { flag = sh_access_window days = 40 }
     set_timed_country_flag = { flag = sh_plan_live days = 365 }
     set_timed_country_flag = { flag = sh_plan_midpoint days = 210 }
     country_event = { id = sihaiwater.127 days = 150 }

@@ -1,0 +1,338 @@
+{
+  "scope": "Single new game per arm. UI observations documented separately. No spend or performance inference.",
+  "arms": {
+    "base": {
+      "mods": [],
+      "exit": 0,
+      "crashEntries": 0,
+      "launch": 1212325994,
+      "world": 1411448905,
+      "starSeed": 2137390917,
+      "generatorStarCount": 193,
+      "missingFiles": 26,
+      "duplicateValue": 0,
+      "otherErrorLines": 0,
+      "mountMessages": 9,
+      "textureMessages": 1,
+      "telemetryWait": true,
+      "events": []
+    },
+    "mod": {
+      "mods": [
+        "mod/sihai.mod"
+      ],
+      "exit": 0,
+      "crashEntries": 0,
+      "launch": 1212325994,
+      "world": 1411448905,
+      "starSeed": 2137390917,
+      "generatorStarCount": 193,
+      "missingFiles": 26,
+      "duplicateValue": 1,
+      "otherErrorLines": 0,
+      "mountMessages": 9,
+      "textureMessages": 1,
+      "telemetryWait": true,
+      "events": [
+        [
+          "2201.1.1",
+          "PLAN RESERVE"
+        ],
+        [
+          "2201.12.4",
+          "ORDER ACCEPT"
+        ],
+        [
+          "2202.1.1",
+          "PLAN ENACT LAB"
+        ],
+        [
+          "2202.1.1",
+          "PLAN ENACT CIVIC"
+        ],
+        [
+          "2202.2.1",
+          "ACCORD wait"
+        ],
+        [
+          "2202.4.1",
+          "PROJECT MINING VERIFIED"
+        ],
+        [
+          "2202.6.1",
+          "PLAN OBSERVED CIVIC"
+        ],
+        [
+          "2202.6.24",
+          "ORDER ACCEPT"
+        ],
+        [
+          "2202.7.16",
+          "PROJECT ORBITAL STABLE"
+        ],
+        [
+          "2202.10.21",
+          "ORDER ACCEPT"
+        ],
+        [
+          "2203.1.1",
+          "PLAN ENACT SITE"
+        ],
+        [
+          "2203.1.14",
+          "PROJECT DOMESTIC COMPLETED"
+        ],
+        [
+          "2203.1.17",
+          "PROJECT MINING VERIFIED"
+        ],
+        [
+          "2203.2.1",
+          "ACCORD wait"
+        ],
+        [
+          "2203.4.28",
+          "PROJECT DOMESTIC STABLE"
+        ],
+        [
+          "2203.5.2",
+          "PROJECT ORBITAL STABLE"
+        ],
+        [
+          "2203.6.20",
+          "ORDER ACCEPT"
+        ],
+        [
+          "2203.10.24",
+          "PROJECT DOMESTIC COMPLETED"
+        ],
+        [
+          "2204.2.8",
+          "PROJECT DOMESTIC STABLE"
+        ],
+        [
+          "2204.2.21",
+          "PROJECT DOMESTIC COMPLETED"
+        ],
+        [
+          "2204.4.4",
+          "ORDER ACCEPT"
+        ],
+        [
+          "2204.6.5",
+          "PROJECT DOMESTIC STABLE"
+        ],
+        [
+          "2204.10.20",
+          "PROJECT DOMESTIC COMPLETED"
+        ],
+        [
+          "2205.1.1",
+          "PLAN ENACT SITE"
+        ],
+        [
+          "2205.1.12",
+          "PROJECT MINING VERIFIED"
+        ],
+        [
+          "2205.2.1",
+          "ACCORD wait"
+        ],
+        [
+          "2205.2.4",
+          "PROJECT DOMESTIC STABLE"
+        ],
+        [
+          "2205.2.22",
+          "PROJECT MINING VERIFIED"
+        ],
+        [
+          "2205.4.27",
+          "PROJECT ORBITAL STABLE"
+        ],
+        [
+          "2205.5.14",
+          "PROJECT DOMESTIC COMPLETED"
+        ],
+        [
+          "2205.6.7",
+          "PROJECT ORBITAL STABLE"
+        ],
+        [
+          "2205.8.28",
+          "PROJECT INCONCLUSIVE"
+        ],
+        [
+          "2206.1.1",
+          "PLAN ENACT LAB"
+        ],
+        [
+          "2206.1.1",
+          "PLAN SHORTAGE ENERGY"
+        ],
+        [
+          "2206.2.1",
+          "ACCORD wait"
+        ],
+        [
+          "2206.2.24",
+          "DIRECT INCURSION"
+        ],
+        [
+          "2206.4.19",
+          "RAID LOSS"
+        ],
+        [
+          "2206.6.1",
+          "PLAN STOP"
+        ],
+        [
+          "2206.10.24",
+          "ORDER ACCEPT"
+        ],
+        [
+          "2206.11.8",
+          "PROJECT MINING VERIFIED"
+        ],
+        [
+          "2206.11.21",
+          "DIRECT INCURSION"
+        ],
+        [
+          "2206.12.26",
+          "RAID LOSS"
+        ],
+        [
+          "2207.1.1",
+          "PLAN DEFENCE"
+        ],
+        [
+          "2207.1.1",
+          "PLAN SHORTAGE ENERGY"
+        ],
+        [
+          "2207.2.2",
+          "PROJECT RESEARCH VERIFIED"
+        ],
+        [
+          "2207.2.22",
+          "PROJECT MINING VERIFIED"
+        ],
+        [
+          "2207.2.23",
+          "PROJECT ORBITAL STABLE"
+        ],
+        [
+          "2207.5.17",
+          "PROJECT ORBITAL STABLE"
+        ],
+        [
+          "2207.6.7",
+          "PROJECT INCONCLUSIVE"
+        ],
+        [
+          "2207.9.26",
+          "DIRECT INCURSION"
+        ],
+        [
+          "2207.11.26",
+          "RAID LOSS"
+        ],
+        [
+          "2208.1.1",
+          "PROJECT MINING VERIFIED"
+        ],
+        [
+          "2208.1.1",
+          "PLAN DEFENCE"
+        ],
+        [
+          "2208.2.24",
+          "PROJECT DOMESTIC COMPLETED"
+        ],
+        [
+          "2208.4.4",
+          "PROJECT MINING VERIFIED"
+        ],
+        [
+          "2208.4.16",
+          "PROJECT ORBITAL STABLE"
+        ],
+        [
+          "2208.6.5",
+          "DIRECT INCURSION"
+        ],
+        [
+          "2208.6.8",
+          "PROJECT DOMESTIC STABLE"
+        ],
+        [
+          "2208.7.19",
+          "PROJECT INCONCLUSIVE"
+        ],
+        [
+          "2208.8.26",
+          "ORDER ACCEPT"
+        ],
+        [
+          "2208.9.22",
+          "ORDER ACCEPT"
+        ],
+        [
+          "2209.1.1",
+          "PLAN SHORTAGE ENERGY"
+        ],
+        [
+          "2209.2.23",
+          "ORDER ACCEPT"
+        ],
+        [
+          "2209.3.19",
+          "PROJECT DOMESTIC COMPLETED"
+        ],
+        [
+          "2209.5.22",
+          "PROJECT DOMESTIC COMPLETED"
+        ],
+        [
+          "2209.7.3",
+          "PROJECT INCONCLUSIVE"
+        ],
+        [
+          "2209.9.6",
+          "PROJECT DOMESTIC STABLE"
+        ],
+        [
+          "2209.12.25",
+          "ORDER ACCEPT"
+        ],
+        [
+          "2210.1.1",
+          "PLAN SHORTAGE ENERGY"
+        ]
+      ]
+    }
+  },
+  "sameMissingFileList": true,
+  "sameSeeds": true,
+  "counts": {
+    "ACCORD wait": 4,
+    "DIRECT INCURSION": 4,
+    "ORDER ACCEPT": 10,
+    "PLAN DEFENCE": 2,
+    "PLAN ENACT CIVIC": 1,
+    "PLAN ENACT LAB": 2,
+    "PLAN ENACT SITE": 2,
+    "PLAN OBSERVED CIVIC": 1,
+    "PLAN RESERVE": 1,
+    "PLAN SHORTAGE ENERGY": 4,
+    "PLAN STOP": 1,
+    "PROJECT DOMESTIC COMPLETED": 8,
+    "PROJECT DOMESTIC STABLE": 6,
+    "PROJECT INCONCLUSIVE": 4,
+    "PROJECT MINING VERIFIED": 8,
+    "PROJECT ORBITAL STABLE": 7,
+    "PROJECT RESEARCH VERIFIED": 1,
+    "RAID LOSS": 3
+  }
+}

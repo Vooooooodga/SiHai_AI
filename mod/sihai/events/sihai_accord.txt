@@ -1,0 +1,290 @@
+namespace = sihaiwater
+
+# First monthly review after an eligible .125 or .126 decision. At most one path.
+country_event = {
+    id = sihaiwater.142
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { has_country_flag = sh_access_window sh_active = yes }
+    immediate = {
+        remove_country_flag = sh_access_window
+        if = {
+            limit = { sh_access_start = yes }
+            random_list = {
+                36 = {
+                    modifier = { factor = 0 sh_market_stance = no }
+                    modifier = { factor = 1.5 has_country_flag = sh_office_added }
+                    sh_execute_stance = { STANCE = diplo_stance_mercantile }
+                }
+                32 = {
+                    modifier = { factor = 0 sh_joint_stance = no }
+                    modifier = { factor = 1.4 is_xenophile = yes }
+                    sh_execute_stance = { STANCE = diplo_stance_cooperative }
+                }
+                31 = {
+                    modifier = { factor = 0 sh_settler_stance = no }
+                    modifier = { factor = 1.5 sh_early = yes }
+                    sh_execute_stance = { STANCE = diplo_stance_expansionist }
+                }
+                40 = {
+                    modifier = { factor = 0 NOT = { any_relation = { sh_access_candidate = yes } } }
+                    modifier = { factor = 1.4 is_xenophile = yes }
+                    modifier = { factor = 0.60 is_xenophobe = yes }
+                    modifier = { factor = 1.25 has_country_flag = sh_bridge }
+                    sh_request_access = yes
+                }
+                35 = { log = "SIHAI ACCORD wait" }
+            }
+        }
+    }
+}
+
+# B receives, even if subject to its normal 90 day pace. One inbox only.
+country_event = {
+    id = sihaiwater.143
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        sh_gate_actor = yes
+        exists = from
+        from = {
+            sh_access_public = yes
+            has_country_flag = sh_access_out
+            has_country_flag = sh_access_to@root
+        }
+        has_communications = from
+        has_closed_borders = from
+        can_control_access_for = from
+        NOR = { has_country_flag = sh_access_lock has_country_flag = sh_access_backoff@from }
+    }
+    immediate = {
+        set_timed_country_flag = { flag = sh_access_lock days = 320 }
+        set_timed_country_flag = { flag = sh_access_backoff@from days = 1080 }
+        set_timed_country_flag = { flag = sh_access_in days = 230 }
+        set_timed_country_flag = { flag = sh_access_by@from days = 230 }
+        if = {
+            limit = { from = { has_country_flag = sh_access_trade } }
+            set_timed_country_flag = { flag = sh_access_trade days = 230 }
+        }
+        else_if = {
+            limit = { from = { has_country_flag = sh_access_science } }
+            set_timed_country_flag = { flag = sh_access_science days = 230 }
+        }
+        country_event = { id = sihaiwater.144 days = 92 scopes = { from = from } }
+        log = "SIHAI ACCORD recorded"
+    }
+}
+
+# B reviews the particular treaty. No active response if the case is ineligible.
+country_event = {
+    id = sihaiwater.144
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_active = yes has_country_flag = sh_access_in }
+    immediate = {
+        if = {
+            limit = {
+                sh_access_ready = yes
+                sh_access_recipient = yes
+                OR = {
+                    from = { NOT = { has_closed_borders = root } }
+                    AND = { is_difficulty > 2 NOT = { has_country_flag = sh_unreturned@from } }
+                }
+            }
+            random_list = {
+                48 = {
+                    modifier = { factor = 1.6 from = { NOT = { has_closed_borders = root } } }
+                    modifier = { factor = 1.4 is_xenophile = yes }
+                    modifier = { factor = 0.5 is_xenophobe = yes }
+                    modifier = { factor = 1.3 has_country_flag = sh_helped@from }
+                    modifier = { factor = 1.3 has_country_flag = sh_access_both@from }
+                    modifier = { factor = 0.45 is_difficulty > 3 has_country_flag = sh_two_late@from }
+                    modifier = { factor = 1.4 is_megacorp = yes has_commercial_pact = from }
+                    sh_offer_answer = yes
+                }
+                32 = {
+                    set_timed_country_flag = { flag = sh_pace days = 90 }
+                    from = { country_event = { id = sihaiwater.153 days = 2 scopes = { from = root } } }
+                    sh_recall_access = yes
+                    log = "SIHAI ACCORD decline"
+                }
+                20 = { sh_recall_access = yes log = "SIHAI ACCORD silent" }
+            }
+        }
+        else = { sh_recall_access = yes log = "SIHAI ACCORD unavailable" }
+    }
+}
+
+# A records the explicit answer. These are packet flags, not foreign state estimates.
+country_event = {
+    id = sihaiwater.145
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        sh_access_sponsor = yes
+        from = { has_country_flag = sh_access_promised has_country_flag = sh_access_by@root }
+        NOT = { has_country_flag = sh_access_reply }
+    }
+    immediate = { set_timed_country_flag = { flag = sh_access_reply days = 20 } }
+}
+country_event = {
+    id = sihaiwater.153
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_access_sponsor = yes NOT = { has_country_flag = sh_access_reply } }
+    immediate = { sh_recall_access = yes log = "SIHAI ACCORD declined no blame" }
+}
+
+# A takes the first risk. If the opening fails, no acknowledgement goes out.
+country_event = {
+    id = sihaiwater.146
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { has_country_flag = sh_access_out sh_active = yes }
+    immediate = {
+        if = {
+            limit = { has_country_flag = sh_access_reply sh_access_sponsor = yes sh_access_ready = yes }
+            if = { limit = { has_closed_borders = from } sh_open_own_side = yes }
+            else = { set_timed_country_flag = { flag = sh_pace days = 90 } }
+            if = {
+                limit = { NOT = { has_closed_borders = from } }
+                sh_access_monitor = yes
+                from = { country_event = { id = sihaiwater.152 days = 2 scopes = { from = root } } }
+            }
+            else = { sh_recall_access = yes }
+        }
+        else = { sh_recall_access = yes log = "SIHAI ACCORD proposal expired" }
+    }
+}
+country_event = {
+    id = sihaiwater.152
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        has_country_flag = sh_access_promised
+        sh_access_recipient = yes
+        from = { has_country_flag = sh_access_observe has_country_flag = sh_access_to@root NOT = { has_closed_borders = root } }
+    }
+    immediate = { set_timed_country_flag = { flag = sh_access_confirm days = 105 } }
+}
+
+# B acts only on its own borders. No automatic retaliation if B withholds.
+country_event = {
+    id = sihaiwater.147
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_active = yes has_country_flag = sh_access_promised }
+    immediate = {
+        if = {
+            limit = {
+                has_country_flag = sh_access_confirm
+                sh_access_recipient = yes
+                sh_access_ready = yes
+                from = { has_country_flag = sh_access_observe has_country_flag = sh_access_to@root NOT = { has_closed_borders = root } }
+            }
+            random_list = {
+                90 = {
+                    modifier = { factor = 1.4 has_country_flag = sh_access_both@from }
+                    modifier = { factor = 1.4 is_pacifist = yes }
+                    sh_open_own_side = yes
+                }
+                10 = {
+                    modifier = { factor = 2 is_xenophobe = yes }
+                    modifier = { factor = 2 has_country_flag = sh_two_late@from }
+                    log = "SIHAI ACCORD reconsidered"
+                }
+            }
+        }
+        else = { log = "SIHAI ACCORD cancelled or unavailable" }
+        sh_recall_access = yes
+    }
+}
+
+# Two separated checks. No peeking at the recipient's internal reason.
+country_event = {
+    id = sihaiwater.148
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_active = yes has_country_flag = sh_access_observe }
+    immediate = {
+        if = {
+            limit = { sh_access_sponsor = yes NOT = { has_closed_borders = from } }
+            if = {
+                limit = { from = { has_closed_borders = root } }
+                set_timed_country_flag = { flag = sh_access_alone days = 55 }
+            }
+            else = { set_timed_country_flag = { flag = sh_access_return days = 55 } }
+            country_event = { id = sihaiwater.149 days = 45 scopes = { from = from } }
+        }
+        else = { sh_recall_access = yes log = "SIHAI ACCORD unassessed" }
+    }
+}
+country_event = {
+    id = sihaiwater.149
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_active = yes has_country_flag = sh_access_observe }
+    immediate = {
+        if = {
+            limit = { sh_access_sponsor = yes NOT = { has_closed_borders = from } }
+            sh_access_result = yes
+        }
+        else = { log = "SIHAI ACCORD unassessed" }
+        sh_recall_access = yes
+    }
+}
+country_event = {
+    id = sihaiwater.150
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_access_sighting = yes NOT = { has_country_flag = sh_access_seen } }
+    immediate = {
+        set_timed_country_flag = { flag = sh_access_seen days = 165 }
+        log = "SIHAI ACCORD civilian sighting"
+    }
+}
+
+country_event = {
+    id = sihaiwater.151
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_active = yes has_country_flag = sh_stance_review }
+    immediate = {
+        if = {
+            limit = {
+                OR = {
+                    AND = { has_country_flag = sh_switched_diplo_stance_cooperative has_policy_flag = diplo_stance_cooperative }
+                    AND = { has_country_flag = sh_switched_diplo_stance_expansionist has_policy_flag = diplo_stance_expansionist }
+                    AND = { has_country_flag = sh_switched_diplo_stance_mercantile has_policy_flag = diplo_stance_mercantile }
+                }
+            }
+            log = "SIHAI ACCORD same stance at review"
+        }
+        else = { log = "SIHAI ACCORD stance changed" }
+        remove_country_flag = sh_stance_review
+    }
+}
+
+# Explicitly withdraw outstanding consent on personnel changes or interruption of the cited pact.
+country_event = {
+    id = sihaiwater.154
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        sh_active = yes
+        OR = { has_country_flag = sh_access_out has_country_flag = sh_access_in has_country_flag = sh_access_window }
+    }
+    immediate = { sh_recall_access = yes log = "SIHAI ACCORD mandate withdrawn" }
+}
+country_event = {
+    id = sihaiwater.155
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        has_country_flag = sh_access_trade
+        sh_active = yes
+        exists = from
+        OR = { has_country_flag = sh_access_to@from has_country_flag = sh_access_by@from }
+    }
+    immediate = { sh_recall_access = yes log = "SIHAI ACCORD pact ended" }
+}
