@@ -78,11 +78,32 @@ country_event = {
     }
     immediate = {
         remove_country_flag = sh_route_trial@from
+        # Preserve the old outcome only for a legacy pending review.
+        if = {
+            limit = {
+                NOT = { has_country_flag = sh_route38_case@from }
+                from = { has_closed_borders = root }
+            }
+            set_timed_country_flag = { flag = sh_route_backlash days = 1440 }
+        }
+        if = {
+            limit = {
+                has_country_flag = sh_route38_case@from
+                is_neighbor_of = from
+                has_closed_borders = from
+                from = { has_closed_borders = root can_control_access_for = root }
+                can_control_access_for = from
+                NOT = { is_in_federation_with = from }
+                OR = { has_research_agreement = from has_commercial_pact = from }
+            }
+            set_timed_country_flag = { flag = sh_route38_lost@from days = 3600 }
+            log = "SIHAI RECIPROCITY avoid repeat against this partner"
+        }
         if = {
             limit = { from = { has_closed_borders = root } }
-            set_timed_country_flag = { flag = sh_route_backlash days = 1440 }
             log = "SIHAI RECIPROCITY access no longer available"
         }
         else = { log = "SIHAI RECIPROCITY access still available" }
+        remove_country_flag = sh_route38_case@from
     }
 }

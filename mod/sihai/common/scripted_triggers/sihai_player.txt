@@ -70,6 +70,7 @@ sh_player28_invite = {
             NOT = { sh_bond28_wary = { PEER = from } }
             sh_aim31_risk = { PEER = from }
             sh_pass37_consent = { PEER = from }
+            sh_route38_first = { PEER = from }
             OR = {
                 sh_assured = { PEER = from }
                 has_country_flag = sh_access_both@from

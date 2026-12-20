@@ -91,6 +91,7 @@ sh_access_candidate = {
                 NOT = { sh_bond28_wary = { PEER = prev } }
                 sh_aim31_risk = { PEER = prev }
                 sh_pass37_consent = { PEER = prev }
+                sh_route38_first = { PEER = prev }
                 OR = {
                     has_defensive_pact = prev
                     has_non_aggression_pact = prev

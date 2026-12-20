@@ -9,6 +9,17 @@ sh_uses_one_way_route = {
     has_closed_borders = from
     has_ai_expansion_plan = yes
     is_difficulty > 2
+    NOT = { has_country_flag = sh_route38_lost@from }
+    OR = {
+        is_difficulty < 4
+        sh_route38_corridor = yes
+        AND = {
+            sh_route38_stake = no
+            has_country_flag = sh_aim31_edge
+            has_country_flag = sh_frontier_fit
+            sh_known_crowd = yes
+        }
+    }
     NOR = {
         has_country_flag = sh_route_rest
         has_country_flag = sh_new_mandate
@@ -64,5 +75,62 @@ sh_check_return = {
     OR = {
         AND = { has_country_flag = sh_late_human28@from from = { sh_player28_gate = yes } }
         AND = { has_country_flag = sh_late_ai28@from from = { sh_speaker = yes } }
+    }
+}
+
+# ROOT deciding AI, FROM proposer. A local opportunity, never a path
+# guarantee. No access check on the intermediate system before it opens.
+sh_route38_corridor = {
+    exists = from
+    has_ai_expansion_plan = yes
+    any_owned_starbase = {
+        is_controlled_by = root
+        exists = solar_system
+        solar_system = {
+            is_owned_by = root
+            any_neighbor_system = {
+                is_in_sensor_range_of_country = root
+                is_owned_by = from
+                NOT = { hostile_military_power = { who = root safety_buffer = yes value > 0 } }
+                OR = { from = { has_closed_borders = root } has_access_fleet = root }
+                any_neighbor_system = {
+                    is_in_sensor_range_of_country = root
+                    has_owner = no
+                    NOT = { any_neighbor_system = { is_owned_by = root } }
+                    sh_chart28_mine = yes
+                }
+            }
+        }
+    }
+}
+# Can we afford to lose this particular relationship? Never read a
+# counterparty's diplomatic options, future orders or private intention.
+sh_route38_stake = {
+    OR = {
+        AND = { has_commercial_pact = from sh_pass37_trade = yes }
+        AND = { has_research_agreement = from sh_pass37_science = yes }
+        AND = { has_country_flag = sh_aim31_exchange has_country_flag = sh_access_used@from }
+    }
+}
+# A limited exception to the security cabinet's sincere offer rule.
+# Only the recipient may entertain the bluff. Existing treaty exclusions,
+# constitutional oversight and the normal second decision still apply.
+sh_route38_exception = {
+    is_difficulty > 3
+    has_valid_civic = civic_shadow_council
+    has_country_flag = sh_aim31_edge
+    sh_route38_stake = no
+    is_fanatic_xenophobe = no
+    NOT = { has_ai_personality = xenophobic_isolationists }
+    sh_route38_corridor = yes
+}
+# A previous one-sided result changes who takes the first risk.
+# Reopening is still possible if the other party actually opens first.
+sh_route38_first = {
+    OR = {
+        is_difficulty < 4
+        NOT = { has_country_flag = sh_uncertain_access@$PEER$ }
+        $PEER$ = { NOT = { has_closed_borders = root } }
+        has_defensive_pact = $PEER$
     }
 }

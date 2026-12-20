@@ -112,6 +112,8 @@ sh_contact_memory = {
         AND = { has_country_flag = sh_gate_review has_country_flag = sh_recent_gate@$PEER$ }
         has_country_flag = sh_granted@$PEER$
         has_country_flag = sh_route_trial@$PEER$
+        has_country_flag = sh_route38_case@$PEER$
+        has_country_flag = sh_route38_lost@$PEER$
         has_country_flag = sh_uncertain_access@$PEER$
         has_country_flag = sh_access_to@$PEER$
         has_country_flag = sh_access_by@$PEER$

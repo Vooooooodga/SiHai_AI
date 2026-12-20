@@ -1054,7 +1054,29 @@ def check_reports(base, local, events, links, ids, docs):
     pieces(triggers['sh_pass37_consent'],'has_defensive_pact = $PEER$', 'has_non_aggression_pact = $PEER$')
     pieces(effects['sh_route28_send'],'sh_pass37_prefer_lab = { PEER = prev }')
     pieces(bodies[302],'factor = 1.15 OR = { sh_assured = { PEER = from } sh_rep28_reliable = { PEER = from } }','sh_pass37_interest = { PEER = from }')
-    expect(bodies[144].count('factor = 0 NOT = { sh_pass37_consent = { PEER = from } }')==2,'Check both kinds of access promise')
+    for n in [144,147]:
+        pieces(bodies[n],'factor = 0 NOT = { sh_pass37_consent = { PEER = from } }',
+               'factor = 0 NOR = { sh_pass37_consent = { PEER = from } sh_route38_exception = yes }',
+               'factor = 0.35 sh_route38_stake = yes')
+    pieces(bodies[144],'factor = 0 sh_tempted_by_access = no')
+    pieces(bodies[147],'factor = 0 sh_uses_one_way_route = no','factor = 0 NOT = { has_country_flag = sh_private_option }')
+    pieces(triggers['sh_route38_exception'],'has_valid_civic = civic_shadow_council','sh_route38_stake = no','sh_route38_corridor = yes')
+    pieces(triggers['sh_route38_corridor'],'any_neighbor_system = { is_in_sensor_range_of_country = root is_owned_by = from',
+           'any_neighbor_system = { is_in_sensor_range_of_country = root has_owner = no','sh_chart28_mine = yes')
+    pieces(triggers['sh_uses_one_way_route'],'NOT = { has_country_flag = sh_route38_lost@from }')
+    pieces(bodies[193],'has_country_flag = sh_route_trial@from','flag = sh_route38_lost@from days = 3600')
+    pieces(bodies[147],'flag = sh_route_trial@from days = 455','flag = sh_route38_case@from days = 455',
+           'id = sihaiwater.193 days = 395 scopes = { from = from }')
+    pieces(bodies[193],'NOT = { has_country_flag = sh_route38_case@from } from = { has_closed_borders = root } } set_timed_country_flag = { flag = sh_route_backlash days = 1440 }',
+           'has_country_flag = sh_route38_case@from is_neighbor_of = from has_closed_borders = from',
+           'remove_country_flag = sh_route38_case@from')
+    for flag in ['sh_route38_case','sh_route38_lost']:
+        pieces(triggers['sh_contact_memory'],'has_country_flag = '+flag+'@$PEER$')
+        pieces(effects['sh_break_contact'],'remove_country_flag = '+flag+'@$PEER$')
+    for k,peer in [('sh_access_candidate','prev'),('sh_player28_invite','from')]:
+        pieces(triggers[k],'sh_route38_first = { PEER = '+peer+' }')
+    pieces(bodies[146],'sh_route38_first = { PEER = from }')
+    expect('sh_private_option' not in bodies[146]+bodies[193]+triggers['sh_route38_first'],'Private intent leaked')
     pieces(triggers['sh_protocol_open'],'sh_pass37_security = no','sh_protocol_free = yes','sh_pass37_science = yes')
     for text in (effects['sh_gate_decide'],bodies[144]):
         expect('sh_helped@from' not in text and 'factor = 1.15 OR = { from =' in text, 'Stacked courtesy bonus')
