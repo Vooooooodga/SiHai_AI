@@ -2,6 +2,8 @@
 
 > **研究分支，退出验收失败，暂不试用。** [收信与行动实测](experiments/receipt/README.md)中，AI 在冷却中记录更新，20 天后才转为合作。菜单退出异常，已停止追加启动。下文的试用包及预览说明属于早期版本。
 
+> **难度研究更新**　[65 条需求核对表](research/REQUIREMENTS.zh.md) · [取消原版难度加成的范围](experiments/difficulty/README.md)。当前源码默认尝试移除通用难度加成，保留四海 0–6 档决策差异。只通过静态和离线检查，实际效果与其他局势差异待查。
+
 ## 0.26.0-rc.5 本轮证据
 
 [供给归因](experiments/attribution/README.md) · [两个版本四局受控对照和一局独立观察](experiments/attribution/LIVE.zh.md) · [年度选择的条件分布与论文](experiments/diversity/README.md)。下文的旧版本说明保留当时的证据。四海回访里的“忙”均指脚本检查的行动资格，X 系列对照人为控制了该状态。未测到原版因建造而耽误外交。沿用概率和偏好强度只在离线试算中可调。

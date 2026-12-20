@@ -1,6 +1,6 @@
 # 四海 AI 身份与决策核查 · 2026-12-20
 
-基准为《群星》4.6.2 和四海 v0.26.0-rc.5。原清单保存在 study-identity-1，当前分支已按回访实验的代码行号刷新。本次核对正式脚本、原版定义和离线条件对照，没有为此另开游戏。只统计四海的 common 与 events，排除 QA、离线模型和历史版本。不同模块各自检查能力，不能由一个分支推断整套 AI 都用了相同因素。
+基准为《群星》4.6.2 和四海 v0.26.0-rc.5。原清单保存在 study-identity-1，当前分支增加两份难度定义后重新扫描。本次核对正式脚本、原版定义和离线条件对照，没有为此另开游戏。只统计四海的 common 与 events，排除 QA、离线模型和历史版本。不同模块各自检查能力，不能由一个分支推断整套 AI 都用了相同因素。
 
 ## 哪些已经生效
 
@@ -31,7 +31,7 @@
 
 ## 可复核位置
 
-- [直接引用清单及行号](results.json)列出所查条件，按正式版 mod/sihai 下的相对路径定位。71 份脚本中按行匹配选定条件，不能穷举未列出的别名、原版间接调用、跨行写法或原生引擎决策。次数只代表语句出现次数。
+- [直接引用清单及行号](results.json)列出所查条件，按正式版 mod/sihai 下的相对路径定位。73 份脚本中按行匹配选定条件，不能穷举未列出的别名、原版间接调用、跨行写法或原生引擎决策。次数只代表语句出现次数。
 - 年度选择见 [sihai_context.txt](../../mod/sihai/events/sihai_context.txt)，基础资格、改策见 [sihai.txt](../../mod/sihai/common/scripted_triggers/sihai.txt)，另查同目录 sihai_passage、sihai_response、sihai_shelter、sihai_supply。政体重评见 [on_actions](../../mod/sihai/common/on_actions/sihai.txt) 及事件 .8 与 sh_reopen。没有按政体硬写盟友和敌人。
 - 本机原版 common/scripted_triggers/00_scripted_triggers.txt 的 1681–1792、1844–1869、1910–1925、2388–2409 和 4168 行附近。灭绝型判定按原版关联条件读取，离线探针只代入其判定结果。未分发原版文件。
 - [独立新局 Y5](../attribution/LIVE.zh.md) 中，两个神权共和制的年度方向不同，噬杀蜂群有年度选择却不在第三年的六个对话者中。该观察无法证明哪个变量造成分流。实际补强顺序见 [需求排期](https://github.com/Vooooooodga/SiHai_AI/blob/main/ROADMAP.zh.md)。

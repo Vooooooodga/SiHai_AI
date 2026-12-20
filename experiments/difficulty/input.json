@@ -1,0 +1,11 @@
+{
+  "nonzeroStaticEntries": {
+    "ai": 48,
+    "npc": 20,
+    "player": 11,
+    "voidworm": 6
+  },
+  "scope": "4.6.2 source comparison only. Not an engine result.",
+  "separatePlayerValue": 1,
+  "staticKeys": 13
+}

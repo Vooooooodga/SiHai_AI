@@ -1,0 +1,61 @@
+{
+  "scope": "Candidate mod definitions only. No runtime load order or effective stats verified.",
+  "rows": [
+    {
+      "level": 0,
+      "name": "civilian",
+      "targets": [
+        "difficulty_civilian_player",
+        "voidworm_scaling_difficulty_civilian"
+      ]
+    },
+    {
+      "level": 1,
+      "name": "cadet",
+      "targets": [
+        "difficulty_cadet_player",
+        "voidworm_scaling_difficulty_cadet"
+      ]
+    },
+    {
+      "level": 2,
+      "name": "ensign",
+      "targets": [
+        "difficulty_ensign_npc"
+      ]
+    },
+    {
+      "level": 3,
+      "name": "captain",
+      "targets": [
+        "difficulty_captain",
+        "difficulty_captain_npc"
+      ]
+    },
+    {
+      "level": 4,
+      "name": "commodore",
+      "targets": [
+        "difficulty_commodore",
+        "difficulty_commodore_npc"
+      ]
+    },
+    {
+      "level": 5,
+      "name": "admiral",
+      "targets": [
+        "difficulty_admiral",
+        "difficulty_admiral_npc"
+      ]
+    },
+    {
+      "level": 6,
+      "name": "grand_admiral",
+      "targets": [
+        "difficulty_grand_admiral",
+        "difficulty_grand_admiral_npc"
+      ]
+    }
+  ],
+  "ideologyPlayerBonusBase": 0
+}

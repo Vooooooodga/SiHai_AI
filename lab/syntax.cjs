@@ -5,8 +5,9 @@ const fs=require("node:fs"),path=require("node:path"),assert=require("node:asser
 const base=path.resolve(__dirname,"..","mod","sihai");
 const read=file=>fs.readFileSync(path.join(base,file),"utf8");
 const get=(a,k)=>{const r=a.filter(t=>t[0]===k);assert.equal(r.length,1,k);return r[0][2]};
-function parse(file){
- const ts=read(file).replace(/#.*/g,"").match(/"[^"]*"|>=|<=|[{}=<>]|[^\s{}=<>]+/g);
+function parse(file){return parseText(read(file))}
+function parseText(source){
+ const ts=source.replace(/#.*/g,"").match(/"[^"]*"|>=|<=|[{}=<>]|[^\s{}=<>]+/g);
  let n=0;
  function group(isBlock){
   const out=[];
@@ -23,4 +24,4 @@ function parse(file){
  const tree=group(false);assert.equal(n,ts.length);return tree;
 }
 
-module.exports={parse, base, get, read};
+module.exports={parse, parseText, base, get, read};

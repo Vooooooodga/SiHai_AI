@@ -1,0 +1,21 @@
+{
+  "难度": "experiments/difficulty/README.md",
+  "覆盖": "COVERAGE.zh.md",
+  "回访": "experiments/followup/LIVE.zh.md",
+  "身份": "experiments/identity/README.md",
+  "多样性": "experiments/diversity/README.md",
+  "排期": "ROADMAP.zh.md",
+  "归因": "experiments/attribution/LIVE.zh.md",
+  "收信": "experiments/receipt/README.md",
+  "操作": "research/README.md",
+  "民需": "experiments/supply/README.md",
+  "时间": "experiments/horizon/README.md",
+  "行星": "experiments/colony/MINING.zh.md",
+  "验证": "VALIDATION.zh.md",
+  "战斗": "experiments/combat/README.md",
+  "设计": "experiments/design/README.md",
+  "同行": "research/PEERS.zh.md",
+  "任务": "GOAL.zh.md",
+  "工坊": "WORKSHOP.zh.md",
+  "朋友": "FRIENDS.zh.md"
+}

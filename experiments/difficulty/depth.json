@@ -1,0 +1,411 @@
+{
+  "scope": "Offline script predicate equivalence and annual proxy weights. No game, production or difficulty modifiers simulated.",
+  "fileCount": 36,
+  "predicateCount": 92,
+  "checks": 588,
+  "ensign": {
+    "world": 2,
+    "depth": 6,
+    "fixedHome": 0.3157894736842105,
+    "linkedHome": 0.24793388429752067
+  },
+  "summary": [
+    {
+      "depth": 0,
+      "trackReply": false,
+      "weighCommittedBuild": false,
+      "distinguishRepeat": false,
+      "requireSpareCapacity": false,
+      "requirePriorLink": false,
+      "home": 0.21551724137931033
+    },
+    {
+      "depth": 1,
+      "trackReply": false,
+      "weighCommittedBuild": false,
+      "distinguishRepeat": false,
+      "requireSpareCapacity": false,
+      "requirePriorLink": false,
+      "home": 0.24793388429752067
+    },
+    {
+      "depth": 2,
+      "trackReply": true,
+      "weighCommittedBuild": false,
+      "distinguishRepeat": false,
+      "requireSpareCapacity": false,
+      "requirePriorLink": false,
+      "home": 0.24793388429752067
+    },
+    {
+      "depth": 3,
+      "trackReply": true,
+      "weighCommittedBuild": true,
+      "distinguishRepeat": false,
+      "requireSpareCapacity": false,
+      "requirePriorLink": false,
+      "home": 0.2918287937743191
+    },
+    {
+      "depth": 4,
+      "trackReply": true,
+      "weighCommittedBuild": true,
+      "distinguishRepeat": true,
+      "requireSpareCapacity": false,
+      "requirePriorLink": false,
+      "home": 0.2918287937743191
+    },
+    {
+      "depth": 5,
+      "trackReply": true,
+      "weighCommittedBuild": true,
+      "distinguishRepeat": true,
+      "requireSpareCapacity": true,
+      "requirePriorLink": false,
+      "home": 0.3157894736842105
+    },
+    {
+      "depth": 6,
+      "trackReply": true,
+      "weighCommittedBuild": true,
+      "distinguishRepeat": true,
+      "requireSpareCapacity": true,
+      "requirePriorLink": true,
+      "home": 0.3157894736842105
+    }
+  ],
+  "worlds": [
+    {
+      "world": 0,
+      "depth": 0,
+      "fixedHome": 0.21551724137931033,
+      "linkedHome": 0.21551724137931033
+    },
+    {
+      "world": 1,
+      "depth": 0,
+      "fixedHome": 0.21551724137931033,
+      "linkedHome": 0.24793388429752067
+    },
+    {
+      "world": 2,
+      "depth": 0,
+      "fixedHome": 0.21551724137931033,
+      "linkedHome": 0.24793388429752067
+    },
+    {
+      "world": 3,
+      "depth": 0,
+      "fixedHome": 0.21551724137931033,
+      "linkedHome": 0.2918287937743191
+    },
+    {
+      "world": 4,
+      "depth": 0,
+      "fixedHome": 0.21551724137931033,
+      "linkedHome": 0.2918287937743191
+    },
+    {
+      "world": 5,
+      "depth": 0,
+      "fixedHome": 0.21551724137931033,
+      "linkedHome": 0.3157894736842105
+    },
+    {
+      "world": 6,
+      "depth": 0,
+      "fixedHome": 0.21551724137931033,
+      "linkedHome": 0.3157894736842105
+    },
+    {
+      "world": 0,
+      "depth": 1,
+      "fixedHome": 0.24793388429752067,
+      "linkedHome": 0.21551724137931033
+    },
+    {
+      "world": 1,
+      "depth": 1,
+      "fixedHome": 0.24793388429752067,
+      "linkedHome": 0.24793388429752067
+    },
+    {
+      "world": 2,
+      "depth": 1,
+      "fixedHome": 0.24793388429752067,
+      "linkedHome": 0.24793388429752067
+    },
+    {
+      "world": 3,
+      "depth": 1,
+      "fixedHome": 0.24793388429752067,
+      "linkedHome": 0.2918287937743191
+    },
+    {
+      "world": 4,
+      "depth": 1,
+      "fixedHome": 0.24793388429752067,
+      "linkedHome": 0.2918287937743191
+    },
+    {
+      "world": 5,
+      "depth": 1,
+      "fixedHome": 0.24793388429752067,
+      "linkedHome": 0.3157894736842105
+    },
+    {
+      "world": 6,
+      "depth": 1,
+      "fixedHome": 0.24793388429752067,
+      "linkedHome": 0.3157894736842105
+    },
+    {
+      "world": 0,
+      "depth": 2,
+      "fixedHome": 0.24793388429752067,
+      "linkedHome": 0.21551724137931033
+    },
+    {
+      "world": 1,
+      "depth": 2,
+      "fixedHome": 0.24793388429752067,
+      "linkedHome": 0.24793388429752067
+    },
+    {
+      "world": 2,
+      "depth": 2,
+      "fixedHome": 0.24793388429752067,
+      "linkedHome": 0.24793388429752067
+    },
+    {
+      "world": 3,
+      "depth": 2,
+      "fixedHome": 0.24793388429752067,
+      "linkedHome": 0.2918287937743191
+    },
+    {
+      "world": 4,
+      "depth": 2,
+      "fixedHome": 0.24793388429752067,
+      "linkedHome": 0.2918287937743191
+    },
+    {
+      "world": 5,
+      "depth": 2,
+      "fixedHome": 0.24793388429752067,
+      "linkedHome": 0.3157894736842105
+    },
+    {
+      "world": 6,
+      "depth": 2,
+      "fixedHome": 0.24793388429752067,
+      "linkedHome": 0.3157894736842105
+    },
+    {
+      "world": 0,
+      "depth": 3,
+      "fixedHome": 0.2918287937743191,
+      "linkedHome": 0.21551724137931033
+    },
+    {
+      "world": 1,
+      "depth": 3,
+      "fixedHome": 0.2918287937743191,
+      "linkedHome": 0.24793388429752067
+    },
+    {
+      "world": 2,
+      "depth": 3,
+      "fixedHome": 0.2918287937743191,
+      "linkedHome": 0.24793388429752067
+    },
+    {
+      "world": 3,
+      "depth": 3,
+      "fixedHome": 0.2918287937743191,
+      "linkedHome": 0.2918287937743191
+    },
+    {
+      "world": 4,
+      "depth": 3,
+      "fixedHome": 0.2918287937743191,
+      "linkedHome": 0.2918287937743191
+    },
+    {
+      "world": 5,
+      "depth": 3,
+      "fixedHome": 0.2918287937743191,
+      "linkedHome": 0.3157894736842105
+    },
+    {
+      "world": 6,
+      "depth": 3,
+      "fixedHome": 0.2918287937743191,
+      "linkedHome": 0.3157894736842105
+    },
+    {
+      "world": 0,
+      "depth": 4,
+      "fixedHome": 0.2918287937743191,
+      "linkedHome": 0.21551724137931033
+    },
+    {
+      "world": 1,
+      "depth": 4,
+      "fixedHome": 0.2918287937743191,
+      "linkedHome": 0.24793388429752067
+    },
+    {
+      "world": 2,
+      "depth": 4,
+      "fixedHome": 0.2918287937743191,
+      "linkedHome": 0.24793388429752067
+    },
+    {
+      "world": 3,
+      "depth": 4,
+      "fixedHome": 0.2918287937743191,
+      "linkedHome": 0.2918287937743191
+    },
+    {
+      "world": 4,
+      "depth": 4,
+      "fixedHome": 0.2918287937743191,
+      "linkedHome": 0.2918287937743191
+    },
+    {
+      "world": 5,
+      "depth": 4,
+      "fixedHome": 0.2918287937743191,
+      "linkedHome": 0.3157894736842105
+    },
+    {
+      "world": 6,
+      "depth": 4,
+      "fixedHome": 0.2918287937743191,
+      "linkedHome": 0.3157894736842105
+    },
+    {
+      "world": 0,
+      "depth": 5,
+      "fixedHome": 0.3157894736842105,
+      "linkedHome": 0.21551724137931033
+    },
+    {
+      "world": 1,
+      "depth": 5,
+      "fixedHome": 0.3157894736842105,
+      "linkedHome": 0.24793388429752067
+    },
+    {
+      "world": 2,
+      "depth": 5,
+      "fixedHome": 0.3157894736842105,
+      "linkedHome": 0.24793388429752067
+    },
+    {
+      "world": 3,
+      "depth": 5,
+      "fixedHome": 0.3157894736842105,
+      "linkedHome": 0.2918287937743191
+    },
+    {
+      "world": 4,
+      "depth": 5,
+      "fixedHome": 0.3157894736842105,
+      "linkedHome": 0.2918287937743191
+    },
+    {
+      "world": 5,
+      "depth": 5,
+      "fixedHome": 0.3157894736842105,
+      "linkedHome": 0.3157894736842105
+    },
+    {
+      "world": 6,
+      "depth": 5,
+      "fixedHome": 0.3157894736842105,
+      "linkedHome": 0.3157894736842105
+    },
+    {
+      "world": 0,
+      "depth": 6,
+      "fixedHome": 0.3157894736842105,
+      "linkedHome": 0.21551724137931033
+    },
+    {
+      "world": 1,
+      "depth": 6,
+      "fixedHome": 0.3157894736842105,
+      "linkedHome": 0.24793388429752067
+    },
+    {
+      "world": 2,
+      "depth": 6,
+      "fixedHome": 0.3157894736842105,
+      "linkedHome": 0.24793388429752067
+    },
+    {
+      "world": 3,
+      "depth": 6,
+      "fixedHome": 0.3157894736842105,
+      "linkedHome": 0.2918287937743191
+    },
+    {
+      "world": 4,
+      "depth": 6,
+      "fixedHome": 0.3157894736842105,
+      "linkedHome": 0.2918287937743191
+    },
+    {
+      "world": 5,
+      "depth": 6,
+      "fixedHome": 0.3157894736842105,
+      "linkedHome": 0.3157894736842105
+    },
+    {
+      "world": 6,
+      "depth": 6,
+      "fixedHome": 0.3157894736842105,
+      "linkedHome": 0.3157894736842105
+    }
+  ],
+  "counts": {
+    "sihai/common/scripted_effects/sihai.txt": 6,
+    "sihai/common/scripted_effects/sihai_choice.txt": 1,
+    "sihai/common/scripted_effects/sihai_field.txt": 1,
+    "sihai/common/scripted_effects/sihai_incident.txt": 1,
+    "sihai/common/scripted_effects/sihai_memory.txt": 6,
+    "sihai/common/scripted_effects/sihai_military.txt": 1,
+    "sihai/common/scripted_effects/sihai_passage.txt": 3,
+    "sihai/common/scripted_effects/sihai_projects.txt": 1,
+    "sihai/common/scripted_effects/sihai_shelter.txt": 3,
+    "sihai/common/scripted_effects/sihai_source.txt": 1,
+    "sihai/common/scripted_effects/sihai_warning.txt": 4,
+    "sihai/common/scripted_triggers/sihai.txt": 5,
+    "sihai/common/scripted_triggers/sihai_field.txt": 2,
+    "sihai/common/scripted_triggers/sihai_funding.txt": 1,
+    "sihai/common/scripted_triggers/sihai_line.txt": 3,
+    "sihai/common/scripted_triggers/sihai_local.txt": 1,
+    "sihai/common/scripted_triggers/sihai_market.txt": 2,
+    "sihai/common/scripted_triggers/sihai_orders.txt": 1,
+    "sihai/common/scripted_triggers/sihai_passage.txt": 2,
+    "sihai/common/scripted_triggers/sihai_projects.txt": 1,
+    "sihai/common/scripted_triggers/sihai_relief.txt": 1,
+    "sihai/common/scripted_triggers/sihai_response.txt": 3,
+    "sihai/common/scripted_triggers/sihai_screen.txt": 1,
+    "sihai/common/scripted_triggers/sihai_security.txt": 3,
+    "sihai/common/scripted_triggers/sihai_shelter.txt": 5,
+    "sihai/common/scripted_triggers/sihai_source.txt": 2,
+    "sihai/common/scripted_triggers/sihai_supply.txt": 5,
+    "sihai/common/scripted_triggers/sihai_warning.txt": 2,
+    "sihai/events/sihai.txt": 1,
+    "sihai/events/sihai_context.txt": 12,
+    "sihai/events/sihai_line.txt": 1,
+    "sihai/events/sihai_orders.txt": 2,
+    "sihai/events/sihai_projects.txt": 1,
+    "sihai/events/sihai_response.txt": 2,
+    "sihai/events/sihai_security.txt": 4,
+    "sihai/events/sihai_shelter.txt": 1
+  }
+}

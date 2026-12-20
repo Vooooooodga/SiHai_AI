@@ -2,6 +2,8 @@
 
 > **研究分支，退出验收失败，暂不试用。** [收信与行动实测](experiments/receipt/README.md)中，AI 在冷却中记录更新，20 天后才转为合作。菜单退出异常，已停止追加启动。下文的试用包及预览说明属于早期版本。
 
+> **难度研究更新**　[65 条需求核对表](research/REQUIREMENTS.zh.md) · [取消原版难度加成的范围](experiments/difficulty/README.md)。当前源码默认尝试移除通用难度加成，保留四海 0–6 档决策差异。只通过静态和离线检查，实际效果与其他局势差异待查。
+
 [朋友试用指南](FRIENDS.zh.md)　｜　[开发排期与当前缺口](ROADMAP.zh.md)　｜　[目标任务书](GOAL.zh.md)　｜　[文明身份核查](https://github.com/Vooooooodga/SiHai_AI/blob/study-identity-1/experiments/identity/README.md)
 
 > **0.26.0-rc.5 单机预览**　当供应方如实回访，缺矿仍是本国自己的问题。两组受控实验里，新版分别更早合作和多等 65 天。另有七国五年观察与同种子差异。[实机证据](experiments/attribution/LIVE.zh.md) · [安装与回退](experiments/attribution/preview/README.txt) · [随机性与文明差异](experiments/diversity/README.md)

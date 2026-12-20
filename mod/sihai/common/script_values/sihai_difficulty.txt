@@ -1,0 +1,2 @@
+# Only the player difficulty component. Keep actual ideology and other sources.
+ideological_strength_difficulty_bonus = { base = 0 }

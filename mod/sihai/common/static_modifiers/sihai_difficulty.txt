@@ -1,0 +1,20 @@
+# Sihai single-player research. Load after the numbered 4.6.2 definitions.
+# Preserve engine lookup keys but give no difficulty-linked stats.
+# Ensign for ordinary empires is already empty. NPC Ensign is not.
+difficulty_civilian_player = { }
+difficulty_cadet_player = { }
+
+difficulty_captain = { }
+difficulty_commodore = { }
+difficulty_admiral = { }
+difficulty_grand_admiral = { }
+
+difficulty_ensign_npc = { }
+difficulty_captain_npc = { }
+difficulty_commodore_npc = { }
+difficulty_admiral_npc = { }
+difficulty_grand_admiral_npc = { }
+
+# Remove the two low-tier reductions only. Preserve independent crisis scaling.
+voidworm_scaling_difficulty_civilian = { }
+voidworm_scaling_difficulty_cadet = { }
