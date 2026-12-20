@@ -1,0 +1,54 @@
+namespace = sihaiwater
+
+# No pending mail is interpreted as a reply. Closing, hiding or losing
+# the active country never opts a player back in.
+country_event = {
+    id = sihaiwater.420
+    title = decision_sihai_inbox
+    desc = SIHAI_INBOX_TEXT
+    picture = GFX_evt_diplomatic_visit
+    is_triggered_only = yes
+    trigger = { sh_player28 = yes }
+    abort_trigger = { sh_player28 = no }
+    option = { name = SIHAI_INBOX_CLOSE default_hide_option = yes }
+    option = {
+        name = SIHAI_INBOX_ROUTE
+        trigger = { has_country_flag = sh_route28_quiet }
+        hidden_effect = {
+            if = {
+                limit = { sh_player28 = yes has_country_flag = sh_route28_quiet }
+                remove_country_flag = sh_route28_quiet
+            }
+        }
+    }
+    option = {
+        name = SIHAI_INBOX_TRADE
+        trigger = { has_country_flag = sh_trade28_quiet }
+        hidden_effect = {
+            if = {
+                limit = { sh_player28 = yes has_country_flag = sh_trade28_quiet }
+                remove_country_flag = sh_trade28_quiet
+            }
+        }
+    }
+    option = {
+        name = SIHAI_INBOX_KIN
+        trigger = { has_country_flag = sh_kin28_quiet }
+        hidden_effect = {
+            if = {
+                limit = { sh_player28 = yes has_country_flag = sh_kin28_quiet }
+                remove_country_flag = sh_kin28_quiet
+            }
+        }
+    }
+    option = {
+        name = SIHAI_INBOX_DISPATCH
+        trigger = { has_country_flag = sh_dispatch28_quiet }
+        hidden_effect = {
+            if = {
+                limit = { sh_player28 = yes has_country_flag = sh_dispatch28_quiet }
+                remove_country_flag = sh_dispatch28_quiet
+            }
+        }
+    }
+}

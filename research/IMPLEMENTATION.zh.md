@@ -2,6 +2,15 @@
 
 按 [需求原表](requirements.psv) 编号。[M4](LIVE-M4.zh.md)只测了修订前的 `f40001b`。0.26.0 朋友包修正一处旧情报调用，[0.27.0](INTEGRATION-027.zh.md)、[0.27.1](INTELLIGENCE-0271.zh.md) 和 [0.27.2](DEVELOPMENT-0272.zh.md) 的变化尚未进游戏。“实测片段”只代表已观察到的局部现象。参见[改动清单](../CURRENT.zh.md)和[任务书](../GOAL.zh.md)。
 
+## 0.28.17 增补　[仅静态检查]
+
+| 需求 | 实现 | 尚未核实 |
+|---|---|---|
+| 54、60、62 | [首都星球决议](../mod/sihai/common/decisions/sihai_inbox.txt)通过[身份和原版进度检查](../mod/sihai/common/scripted_triggers/sihai_player.txt)后，打开[通信设置](../mod/sihai/events/sihai_inbox.txt)。420 只解除玩家选择的一类静音 | 显示、点击、转手、旧档、原版时间线 |
+| 61、62、63 | [备用内容包与工坊草稿](../tools/package_workshop.py)从当前本地安装包导出。前者不带描述文件，后者只保留内层文件 | Windows 导入、工坊订阅和自动更新、回退、稳定性 |
+
+[实际检查与复测条件](INTEGRATION-02817.zh.md)
+
 ## 0.28.16 增补　[仅静态检查]
 
 | 对应需求 | 实际脚本 | 仍需验证 |
@@ -293,8 +302,8 @@
 |59 Windows、其他 Mac、Linux 与不同 CPU|待实测|无独立脚本|平台兼容由安装及运行验证。纯文本包已有 Apple Silicon 历史片段|补 Windows、Linux、其他 Mac 与不同 CPU 的安装、存读和退出|
 |60 无错误、存读档、退出与安全回退|未通过|[M4](LIVE-M4.zh.md)|历史 Z1 退出码 133。M2、M3、M4 各两次菜单退出均为 0。M4 四海有难度同名提示及一处脚本编译错误，后者改后未复测。|Z1 原因未定。需逐档核对、隔离存读和禁用回退，多次复查正常退出。|
 |61 完整源码、中文文档、版本和反馈|已整理|[改动说明](../CURRENT.zh.md)|维护 GitHub main、需求到原生脚本索引、实机记录、独立朋友包与回退说明。|持续区分开发代码、朋友包和实际进过游戏的版本。|
-|62 朋友方便安装与试玩|部分|[Windows 安装](../playtest/WINDOWS.zh.md) [M.start](../mod/sihai/common/message_types/sihai_start.txt) [E.start](../mod/sihai/events/sihai_start.txt)|用户反馈 Windows 版 0.25.0 在模组库不可见。提供了保留启动器自建描述文件的同版内容包。0.26.0 朋友包另发。0.27.0 增加十种语言的非弹窗通知与独立登记日志，尚未在真实新局验证。|尚需通过 Steam 正常启动，逐步验证模组库可见、播放集启用、游戏实际加载、正常退出和禁用回退。Mac 直启不验证启动器。|
-|63 正式稳定版及 Steam 创意工坊|待开发|无独立脚本|工坊发布仍在准备，未上线|补干净安装、订阅更新、内容冲突、跨平台和回退，发布需独立授权|
+|62 朋友方便安装与试玩|部分|[通信设置](../mod/sihai/events/sihai_inbox.txt) [备用安装](../UPDATING.zh.md) [Windows 安装](../playtest/WINDOWS.zh.md) [M.start](../mod/sihai/common/message_types/sihai_start.txt) [E.start](../mod/sihai/events/sihai_start.txt)|用户反馈 Windows 版 0.25.0 在模组库不可见。提供了保留启动器自建描述文件的同版内容包。0.26.0 朋友包另发。0.27.0 增加十种语言的非弹窗通知与独立登记日志，尚未在真实新局验证。|尚需通过 Steam 正常启动，逐步验证模组库可见、播放集启用、游戏实际加载、正常退出和禁用回退。Mac 直启不验证启动器。|
+|63 正式稳定版及 Steam 创意工坊|部分|[离线导出](../tools/package_workshop.py) [说明](../WORKSHOP.zh.md)|已生成并核对草稿内容，未上线|补干净安装、订阅更新、内容冲突、跨平台和回退，发布需独立授权|
 
 ## 其他讨论
 
@@ -305,7 +314,7 @@
 
 ## 逐文件索引
 
-下表按文件名分组，列出当前开发包的全部 228 个 TXT。前缀含义见上表。数字只列在该文件定义的事件，不含调用。
+下表按文件名分组，列出当前开发包的全部 230 个 TXT。前缀含义见上表。数字只列在该文件定义的事件，不含调用。
 
 |文件名|原生文件|事件编号|
 |---|---|---|
@@ -337,6 +346,7 @@
 | `sihai_frontier.txt` | [B](../mod/sihai/common/ai_budget/sihai_frontier.txt) · [F](../mod/sihai/common/scripted_effects/sihai_frontier.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_frontier.txt) · [E](../mod/sihai/events/sihai_frontier.txt) | 160、161、162、163、164 |
 | `sihai_funding.txt` | [B](../mod/sihai/common/ai_budget/sihai_funding.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_funding.txt) | — |
 | `sihai_grievance.txt` | [M](../mod/sihai/common/message_types/sihai_grievance.txt) · [F](../mod/sihai/common/scripted_effects/sihai_grievance.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_grievance.txt) · [E](../mod/sihai/events/sihai_grievance.txt) | 237、238、239 |
+| `sihai_inbox.txt` | [决议](../mod/sihai/common/decisions/sihai_inbox.txt) · [E](../mod/sihai/events/sihai_inbox.txt) | 420 |
 | `sihai_incident.txt` | [F](../mod/sihai/common/scripted_effects/sihai_incident.txt) | — |
 | `sihai_industry.txt` | [F](../mod/sihai/common/scripted_effects/sihai_industry.txt) | — |
 | `sihai_hazard.txt` | [T](../mod/sihai/common/scripted_triggers/sihai_hazard.txt) | — |

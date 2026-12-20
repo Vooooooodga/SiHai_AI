@@ -168,3 +168,44 @@ sh_trade28_review = {
         NOT = { has_country_flag = sh_quote_counted@root }
     }
 }
+
+# ROOT = capital planet. Check FROM even for an owner-only decision.
+# Avoid overlapping the seven timed requests or opening two settings windows.
+sh_inbox28_capital = {
+    is_scope_type = planet
+    exists = from
+    exists = owner
+    is_capital = yes
+    is_controlled_by = owner
+    owner = {
+        is_same_value = from
+        sh_player28 = yes
+        NOR = {
+            has_active_event = { sihaiwater.238 }
+            has_active_event = { sihaiwater.303 }
+            has_active_event = { sihaiwater.304 }
+            has_active_event = { sihaiwater.305 }
+            has_active_event = { sihaiwater.311 }
+            has_active_event = { sihaiwater.313 }
+            has_active_event = { sihaiwater.408 }
+            has_active_event = { sihaiwater.420 }
+        }
+    }
+}
+
+# Any decision can fire vanilla focus.110 and timeline.59.
+# Never advance the first-decision objective or create a ring repair entry.
+# Use only the player's own origin, current capital and existing flags.
+sh_inbox28_safe = {
+    exists = owner
+    owner = { has_country_flag = planetary_decision_enacted }
+    NOT = {
+        AND = {
+            is_planet_class = pc_shattered_ring_habitable
+            owner = {
+                has_origin = origin_shattered_ring
+                NOT = { has_country_flag = shattered_ring_repaired_ring }
+            }
+        }
+    }
+}

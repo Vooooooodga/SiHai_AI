@@ -229,7 +229,7 @@ def check_scopes(mod, docs, base):
             if key in ('trigger','abort_trigger','pre_triggers','limit','potential','allow',
                        'ai_chance','modifier','weight','network_weight','strategy_weight','fail_trigger'):
                 child='condition'
-            elif key in ('immediate','abort_effect','option','after','hidden_effect'):
+            elif key in ('immediate','abort_effect','option','after','hidden_effect','effect'):
                 child='effect'
             elif key in ('if','else_if','else','OR','AND','NOT','NAND','NOR','random_list'):
                 pass
@@ -246,7 +246,7 @@ def check_scopes(mod, docs, base):
                 check_role(rhs,child)
 
     for sub,role in [('scripted_triggers','condition'),('scripted_effects','effect'),
-                     ('ai_budget',None),('economic_plans',None),
+                     ('ai_budget',None),('economic_plans',None),('decisions',None),
                      ('ai_espionage/operations',None),('ai_espionage/spynetworks',None)]:
         for _,body,_ in statements(common/sub):
             if isinstance(body,list):
@@ -394,7 +394,7 @@ def check_scopes(mod, docs, base):
                        'limit','modifier','potential','abort_trigger','abort_effect','triggered_desc',
                        'immediate','option','hidden_effect','random_list','pre_triggers','desc',
                        'weights','weight','ai_chance','after','fail_trigger','subplan',
-                       'allow','strategy_weight','network_weight') or key.isdigit():
+                       'allow','strategy_weight','network_weight','effect','custom_tooltip','ai_weight') or key.isdigit():
                 walk(rhs,stack,roots,args,origin,key)
             elif key in ('desired_min','desired_max','focus') and all(
                     re.fullmatch(r'\d+(?:\.\d+)?',str(v)) for _,v,_ in rhs):
@@ -409,6 +409,12 @@ def check_scopes(mod, docs, base):
                     continue
                 typ='spy_network' if sub.endswith('operations') or row[0]=='network_weight' else 'country'
                 walk([row],(typ,),(typ,),{},key,key)
+    # This one manual decision is restricted to planets. FROM denotes the
+    # country enacting it. A different decision needs its own scope review.
+    for key,body,loc in statements(common/'decisions'):
+        if key != 'decision_sihai_inbox':
+            raise ValueError('Unknown decision scope at '+str(loc))
+        walk(body,('planet',),('planet','country'),{},key,key)
     # Follow explicitly typed event edges only. A callback missing FROM data
     # cannot establish what object will be present during gameplay.
     for pending in (work,deque((k,()) for k in events)):

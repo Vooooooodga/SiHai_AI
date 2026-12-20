@@ -616,6 +616,63 @@ def check_extraction(base, local):
     print('Mining district filters, capital designation guards and local order declarations checked')
 
 
+def check_inbox(game, local, events, callbacks):
+    """Review the one local UI entry and the two stock decision side effects."""
+    def top(text):
+        return [(k,' '.join(b.split())) for k,b,d in blocks(text) if not d]
+
+    decision = top(folder(local/'decisions'))
+    expect(len(decision) == 1 and decision[0][0] == 'decision_sihai_inbox',
+           'Review manual decision list')
+    body = decision[0][1]
+    expect(body == ('owned_planets_only = yes icon = decision_resources '
+                    'potential = { sh_inbox28_capital = yes } '
+                    'allow = { custom_tooltip = { fail_text = SIHAI_INBOX_BLOCKED sh_inbox28_safe = yes } } '
+                    'effect = { hidden_effect = { if = { limit = { sh_inbox28_capital = yes sh_inbox28_safe = yes } '
+                    'owner = { country_event = { id = sihaiwater.420 } } } } } ai_weight = { weight = 0 }'),
+           'Review manual decision cost, scope and effect')
+    expect((game/'gfx/interface/icons/decisions/decision_resources.dds').is_file(),
+           'Missing stock decision icon')
+    hooks = [v for k,v in top(folder(game/'common'/'on_actions')) if k == 'on_decision_enacted']
+    expect(hooks == ['events = { focus.110 timeline.59 }'], 'Review vanilla decision callbacks')
+    for file, event, marker in [('focus_events_1','focus.110','planetary_decision_enacted'),
+                                ('timeline_events','timeline.59','shattered_ring_repaired_ring')]:
+        stock = top(TEXT.sub(' ',read(game/'events'/(file+'.txt'))))
+        relevant = [v for k,v in stock if k=='carrier_event' and 'id = '+event+' ' in v]
+        expect(len(relevant)==1 and ('NOT = { has_country_flag = '+marker+' }') in relevant[0]
+               and ('set_country_flag = '+marker) in relevant[0], 'Review vanilla decision effect '+event)
+        if event == 'timeline.59':
+            expect('has_origin = origin_shattered_ring' in relevant[0] and
+                   'is_planet_class = pc_shattered_ring_habitable' in relevant[0],
+                   'Review vanilla ringworld timeline entry')
+    triggers = dict(top(folder(local/'scripted_triggers')))
+    expect(triggers['sh_player28']=='is_multiplayer = no is_country_type = default is_ai = no'
+           and triggers['sh_inbox28_capital'] == (
+               'is_scope_type = planet exists = from exists = owner is_capital = yes is_controlled_by = owner '
+               'owner = { is_same_value = from sh_player28 = yes NOR = { ' +
+               ' '.join('has_active_event = { sihaiwater.'+str(n)+' }'
+                        for n in (238,303,304,305,311,313,408,420)) + ' } }')
+           and triggers['sh_inbox28_safe'] == (
+               'exists = owner owner = { has_country_flag = planetary_decision_enacted } '
+               'NOT = { AND = { is_planet_class = pc_shattered_ring_habitable owner = { '
+               'has_origin = origin_shattered_ring NOT = { has_country_flag = shattered_ring_repaired_ring } } } }'),
+           'Review ownership, first decision, ringworld and active letters')
+    source = ' '.join((events,callbacks,folder(local/'scripted_effects')))
+    expect(source.count('sihaiwater.420') == 1, 'Review new entry to player settings')
+    panels = [b for k,b in top(events) if k=='country_event' and 'id = sihaiwater.420 ' in b]
+    prefix = ('id = sihaiwater.420 title = decision_sihai_inbox desc = SIHAI_INBOX_TEXT '
+              'picture = GFX_evt_diplomatic_visit is_triggered_only = yes trigger = { sh_player28 = yes } '
+              'abort_trigger = { sh_player28 = no } option = { name = SIHAI_INBOX_CLOSE default_hide_option = yes }')
+    for name in ('route','trade','kin','dispatch'):
+        flag = 'sh_'+name+'28_quiet'
+        expect('set_country_flag = '+flag in events, 'Review mute option '+name)
+        prefix += (' option = { name = SIHAI_INBOX_'+name.upper()+' trigger = { has_country_flag = '+flag+
+                   ' } hidden_effect = { if = { limit = { sh_player28 = yes has_country_flag = '+flag+
+                   ' } remove_country_flag = '+flag+' } } }')
+    expect(panels == [prefix], 'Review settings options and side effects')
+    print('Player inbox: owner, two stock decision callbacks, seven letters, neutral close, four opt-ins checked')
+
+
 def check(game, docs):
     base = game / 'common'
     local = ROOT / 'common'
@@ -705,6 +762,7 @@ def check(game, docs):
                and not re.search(r'\b(?:JOB|job|can_work_specific_job)\s*=\s*'+display+r'\b',source),
                'Review display-only job '+display)
     print('District vacancy cap:',ceiling[1],'capital age/size, mining affinity and two display-only jobs checked')
+    check_inbox(game,local,events,callbacks)
     check_extraction(base,local)
     check_reports(base,local,events,links,ids,docs)
     check_naval(base,local,events,links,ids,docs)

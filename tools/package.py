@@ -65,9 +65,11 @@ def package(target):
                      'TRADE_YES TRADE_MUTE TRADE_UPDATE TRADE_SKIP TRADE_KEEP TRADE_CHANGE '
                      'DISPATCH_TITLE DISPATCH_TEXT DISPATCH_SKIP DISPATCH_SEND DISPATCH_MUTE '
                      'DISPATCH_READY DISPATCH_NOTED '
+                     'INBOX_TEXT INBOX_CLOSE INBOX_ROUTE INBOX_TRADE INBOX_KIN INBOX_DISPATCH INBOX_BLOCKED '
                      'WARNING_TITLE WARNING_TEXT UPGRADE_TITLE UPGRADE_TEXT').split()
             expected_keys = {'SIHAI_' + part for part in parts}
             expected_keys.update(('sihai_opinion_route_kept', 'sihai_opinion_route_gap'))
+            expected_keys.update(('decision_sihai_inbox', 'decision_sihai_inbox_desc'))
             messages_by_name = {}
             for row in lines[1:]:
                 match = re.fullmatch(r' (\w+):0 "([^"]+)"', row)
@@ -108,6 +110,7 @@ def package(target):
                    'common/scripted_triggers', 'common/scripted_effects'),
         'envoy': ('events', 'common/message_types', 'common/scripted_triggers', 'common/scripted_effects'),
         'safeguard': ('events', 'common/scripted_triggers', 'common/scripted_effects'),
+        'inbox': ('events','common/decisions'),
         'reply': ('events',),
         'survey': ('events', 'common/on_actions', 'common/scripted_triggers', 'common/scripted_effects'),
         'hazard': ('common/scripted_triggers',),
@@ -157,7 +160,9 @@ def package(target):
     if slug.encode() not in guide or version.encode() not in guide:
         raise ValueError('Version mismatch in installation guide')
     for key in messages:
-        if version.encode() not in entries[key].splitlines()[1]:
+        titles = [line for line in entries[key].splitlines()
+                  if line.startswith((b' SIHAI_START_TITLE:', b' SIHAI_UPGRADE_TEXT:', b' decision_sihai_inbox:'))]
+        if len(titles) != 3 or any(version.encode() not in line for line in titles):
             raise ValueError('Notification title and release version differ')
     packaged = {'请先阅读.md': guide}
     for path, data in entries.items():

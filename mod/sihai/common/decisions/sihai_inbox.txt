@@ -1,0 +1,25 @@
+# A manual, instant decision. FROM is the country using it, not necessarily
+# the owner until the equality check passes. No queue, no cost, no AI action.
+decision_sihai_inbox = {
+    owned_planets_only = yes
+    icon = decision_resources
+    potential = { sh_inbox28_capital = yes }
+    allow = {
+        custom_tooltip = {
+            fail_text = SIHAI_INBOX_BLOCKED
+            sh_inbox28_safe = yes
+        }
+    }
+    effect = {
+        hidden_effect = {
+            if = {
+                limit = {
+                    sh_inbox28_capital = yes
+                    sh_inbox28_safe = yes
+                }
+                owner = { country_event = { id = sihaiwater.420 } }
+            }
+        }
+    }
+    ai_weight = { weight = 0 }
+}
