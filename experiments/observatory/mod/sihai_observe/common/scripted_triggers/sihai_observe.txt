@@ -1,0 +1,15 @@
+shobs_ready = {
+    is_multiplayer = no
+    exists = event_target:global_event_country
+    event_target:global_event_country = {
+        is_variable_set = shobs_size
+        is_variable_set = shobs_serial
+        NOT = { is_variable_set = shobs_stop }
+    }
+}
+shobs_mining = {
+    shobs_ready = yes
+    exists = owner
+    owner = { is_ai = yes is_country_type = default is_nomadic = no is_variable_set = shobs_id }
+    last_district_changed = district_mining
+}

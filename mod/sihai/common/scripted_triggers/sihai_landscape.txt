@@ -6,9 +6,12 @@ sh_known_ore = {
         solar_system = {
             is_within_borders_of = root
             is_in_sensor_range_of_country = root
+            is_surveyed = { who = root status = yes }
+            has_access_fleet = root
             any_system_planet = {
                 is_in_sensor_range_of_country = root
                 is_surveyed = { who = root status = yes }
+                has_owner = no
                 has_orbital_station = no
                 has_deposit_for = shipclass_mining_station
                 num_minerals > 0

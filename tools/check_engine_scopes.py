@@ -15,7 +15,7 @@ from check_save_surface import blocks
 from check_game_interfaces import read
 
 DEFAULT = Path(__file__).resolve().parents[1] / 'mod' / 'sihai'
-ASSIGN = re.compile(r'([^\s{}=<>!]+)\s*(?:>=|<=|!=|[=<>])\s*(\{|[^\s{}=<>!]+)|(\})')
+ASSIGN = re.compile(r'([^\s{}=<>!]+)\s*(>=|<=|!=|[=<>])\s*(\{|[^\s{}=<>!]+)|(\})')
 CALL = re.compile(r'\b(\w+)\s*=\s*(?:yes\b|no\b|\{)')
 SUB = re.compile(r'\$([A-Z_0-9]+)\$')
 DOC = re.compile(r'(?m)^(\w+) - .*?(?=^\w+ - |\Z)', re.S)
@@ -89,19 +89,27 @@ def metadata(path):
     return kinds,outputs
 
 
+class Statement(tuple):
+    """Keep the comparison operator as well as the existing (key, value, location)."""
+    def __new__(cls, key, op, value, location):
+        row = super().__new__(cls, (key, value, location))
+        row.operator = op
+        return row
+
+
 def statements(folder):
     """Parse the assignment syntax used by this mod. Quoted data stays opaque."""
     for path in sorted(folder.glob('*.txt')):
         data=source(path)
         groups=[[]]
         for m in ASSIGN.finditer(data):
-            if m[3]:
+            if m[4]:
                 if len(groups)==1:
                     raise ValueError('Unmatched close: '+path.name)
                 groups.pop()
                 continue
-            rhs = [] if m[2]=='{' else m[2]
-            groups[-1].append((m[1],rhs,(path.parent.name+'/'+path.name,data.count('\n',0,m.start())+1)))
+            rhs = [] if m[3]=='{' else m[3]
+            groups[-1].append(Statement(m[1],m[2],rhs,(path.parent.name+'/'+path.name,data.count('\n',0,m.start())+1)))
             if isinstance(rhs,list):
                 groups.append(rhs)
         if len(groups)!=1:
@@ -162,7 +170,41 @@ def subst(value, args):
     return SUB.sub(lambda m:args.get(m[1],m[0]),value)
 
 
-def check_scopes(mod, docs):
+STATION_HOOKS = ('on_building_mining_station', 'on_building_research_station')
+
+
+def station_sources(base):
+    """Recognize the complete adjacent 4.6.2 contract. Fail closed on drift."""
+    text = read(base/'on_actions'/'00_on_actions.txt')
+    sources = {}
+    for hook in STATION_HOOKS:
+        header = re.compile(r'(?m)^' + hook + r'[ \t]*=[ \t]*\{')
+        matches = list(header.finditer(text))
+        if len(matches) != 1:
+            continue
+        lines = text[:matches[0].start()].splitlines()
+        if [line.strip() for line in lines[-4:]] == [
+            '# This = construction ship',
+            '# From = planet OR Astral Rift it is built on',
+            '# Fires when construction is complete,',
+            '# immediately before station is created',
+        ]:
+            sources[hook] = ('planet', 'astral_rift')
+    return sources
+
+
+def requires_planet(body):
+    """Only direct positive conjuncts count, never OR, NOT or nested scopes."""
+    triggers = [row for row in body if row[0] == 'trigger']
+    if len(triggers) != 1 or triggers[0].operator != '=' or not isinstance(triggers[0][1], list):
+        return False
+    return any(row[0] == 'from' and row.operator == '=' and isinstance(row[1], list)
+               and any(test[0] == 'is_scope_type' and test.operator == '=' and test[1] == 'planet'
+                       for test in row[1])
+               for row in triggers[0][1])
+
+
+def check_scopes(mod, docs, base):
     common=mod/'common'
     triggers,_=metadata(docs/'triggers.log')
     effects,_=metadata(docs/'effects.log')
@@ -215,11 +257,33 @@ def check_scopes(mod, docs):
         print('Review command role:',file,line,key,'used as',role)
     print('Command roles examined:',roles,'conflicts:',len(side_issues))
     work=deque()
+    stations=station_sources(base)
+    # Verify the global observer's counter holder against its creation site.
+    targets = {}
+    if any(name.startswith('sihaiobs.') for name in events):
+        startup=source(base.parent/'events'/'game_start.txt')
+        candidates=[b for k,b,_ in blocks(startup) if k=='create_country' and
+                    re.search(r'\bsave_global_event_target_as\s*=\s*global_event_country\b',b)]
+        if len(candidates) != 1 or not re.search(r'\btype\s*=\s*global_event\b',candidates[0]):
+            raise ValueError('Review the observer counter holder')
+        targets['event_target:global_event_country']='country'
     for file in sorted((common/'on_actions').glob('*.txt')):
         for hook,b,d in blocks(source(file)):
             if not d:
-                for name in re.findall(r'\bsihaiwater\.\d+',b):
-                    work.append((name,HOOKS.get(hook,())))
+                for name in re.findall(r'\b(?:sihaiwater|sihaiobs)\.\d+',b):
+                    if hook not in STATION_HOOKS:
+                        work.append((name,HOOKS.get(hook,())))
+                        continue
+                    # Infer only simple direct event registrations, preserving
+                    # unknown inputs for other forms or undocumented contracts.
+                    direct = re.fullmatch(r'\s*events\s*=\s*\{(?:\s*sihaiwater\.\d+\s*)+\}\s*', b)
+                    if hook not in stations or not direct or events[name][0] != 'ship':
+                        print('Unknown station FROM contract or registration:',hook,name)
+                        work.append((name,()))
+                        continue
+                    print(hook,name,'FROM', ' or '.join(stations[hook]),
+                          'guarded effects: planet' if requires_planet(events[name][1]) else 'no narrowing')
+                    work.append((name,(stations[hook],)))
     checked=set()
     calls=set()
     problems={}
@@ -253,7 +317,9 @@ def check_scopes(mod, docs):
         def pointer(path,loc):
             typ=current
             for i,part in enumerate(path.split('.')):
-                if part=='root':
+                if part in targets:
+                    typ=targets[part]
+                elif part=='root':
                     typ=roots[0]
                 elif re.fullmatch(r'(from)+',part):
                     n=len(part)//4
@@ -314,7 +380,7 @@ def check_scopes(mod, docs):
                 inspect(key,current,triggers.get(key,effects.get(key)),loc,origin)
                 walk(rhs,(ITER[key],)+stack[:4],roots,args,origin,key)
                 continue
-            if group and (key.split('.')[0] in outputs or
+            if group and (key in targets or key.split('.')[0] in outputs or
                           re.fullmatch(r'(?:root|this|(?:from)+|(?:prev)+)(?:\.\w+)*',key)):
                 walk(rhs,(pointer(key,loc),)+stack[:4],roots,args,origin,key)
                 continue
@@ -354,7 +420,18 @@ def check_scopes(mod, docs):
                 continue
             checked.add((name,env))
             kind,body=events[name]
-            walk(body,(kind,),(kind,)+env,{},name,name)
+            # The trigger itself is checked for BOTH inputs. Only effects
+            # after a mandatory planet test are unreachable for a rift.
+            if env and isinstance(env[0],tuple):
+                guarded=requires_planet(body)
+                for row in body:
+                    inputs=env[0]
+                    if guarded and row[0] in ('immediate','option','after'):
+                        inputs=('planet',)
+                    for typ in inputs:
+                        walk([row],(kind,),(kind,typ),{},name,name)
+            else:
+                walk(body,(kind,),(kind,)+env,{},name,name)
     print('Event definitions:',len(events),'documented command/site/type combinations:',len(sites))
     print('Without a known input type:',len(untyped),'unclassified blocks:',sorted(unresolved))
     for key,(file,line) in sorted(untyped):
@@ -384,7 +461,7 @@ def main():
     opt=p.parse_args()
     failed=depth_check(opt.mod,opt.game/'common','scripted_triggers')
     depth_check(opt.mod,opt.game/'common','scripted_effects')
-    failed=check_scopes(opt.mod,opt.docs) or failed
+    failed=check_scopes(opt.mod,opt.docs,opt.game/'common') or failed
     print('Literal source checks only. No engine execution or guarantee of live object validity.')
     return int(failed)
 

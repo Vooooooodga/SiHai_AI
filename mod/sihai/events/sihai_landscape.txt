@@ -33,11 +33,57 @@ country_event = {
     }
 }
 
-# Completion of a mining station consumes the extra bias. Never force or cancel an order.
+# Delivery precedes construction of the station object. Ignore rifts, then
+# follow the exact body and original builder's country across one day.
 ship_event = {
     id = sihaiwater.157
     hide_window = yes
     is_triggered_only = yes
-    trigger = { exists = owner owner = { sh_active = yes has_country_flag = sh_near_ore } }
-    immediate = { owner = { remove_country_flag = sh_near_ore } }
+    trigger = {
+        exists = owner
+        owner = { sh_active = yes has_country_flag = sh_near_ore }
+        is_controlled_by = owner
+        exists = from
+        from = { is_scope_type = planet }
+    }
+    immediate = {
+        from = {
+            if = {
+                limit = {
+                    is_in_sensor_range_of_country = root.owner
+                    is_surveyed = { who = root.owner status = yes }
+                    is_within_borders_of = root.owner
+                    has_owner = no
+                    num_minerals > 0
+                }
+                planet_event = { id = sihaiwater.419 days = 1 scopes = { from = root.owner } }
+            }
+        }
+    }
+}
+# A positive observation closes the short category preference only. Do
+# not claim that this body was selected earlier or that income improved.
+planet_event = {
+    id = sihaiwater.419
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        exists = from
+        from = { sh_active = yes has_country_flag = sh_near_ore }
+    }
+    immediate = {
+        if = {
+            limit = {
+                sh_orbit_visible = yes
+                has_owner = no
+                num_minerals > 0
+                has_mining_station = yes
+                exists = orbital_station
+                orbital_station = { is_owned_by = from is_controlled_by = from }
+            }
+            from = { remove_country_flag = sh_near_ore }
+            log = "SIHAI ORE station verified preference ended"
+        }
+        else = { log = "SIHAI ORE site unconfirmed no renewal" }
+    }
 }

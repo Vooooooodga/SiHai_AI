@@ -1,0 +1,9 @@
+# Colony variables live on the carrier in 4.6.2. Keep each serial local
+# to this campaign, across queue, unqueue, completion and annual readings.
+shobs_site_id = {
+    if = {
+        limit = { NOT = { is_variable_set = shobs_site } }
+        event_target:global_event_country = { change_variable = { which = shobs_serial value = 1 } }
+        set_variable = { which = shobs_site value = event_target:global_event_country.shobs_serial }
+    }
+}

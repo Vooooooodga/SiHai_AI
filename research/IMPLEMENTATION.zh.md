@@ -2,6 +2,15 @@
 
 按 [需求原表](requirements.psv) 编号。[M4](LIVE-M4.zh.md)只测了修订前的 `f40001b`。0.26.0 朋友包修正一处旧情报调用，[0.27.0](INTEGRATION-027.zh.md)、[0.27.1](INTELLIGENCE-0271.zh.md) 和 [0.27.2](DEVELOPMENT-0272.zh.md) 的变化尚未进游戏。“实测片段”只代表已观察到的局部现象。参见[改动清单](../CURRENT.zh.md)和[任务书](../GOAL.zh.md)。
 
+## 0.28.16 增补　[仅静态检查]
+
+| 对应需求 | 实际脚本 | 仍需验证 |
+|---|---|---|
+| 07、35、38、40 | 156 观测已勘测且可到达的星系，157 排除裂隙，419 次日复查目标矿物与归属。40 至 43 同步核对控制权和视野 | 拨款、真实站点、不同资源、转手与失联 |
+| 37、56、57、58、60 | 独立观察工具区分初始成员、行星建设和岗位。重读三组既有隔离日志。复核行星和星界裂隙两种来源 | 观察工具尚未实机加载，多种子、晚期性能和旧档未验证 |
+
+[处理顺序和限制](INTEGRATION-02816.zh.md) · [六次旧实机对照](../experiments/observatory/README.md)
+
 ## 0.28.15 增补　[仅静态检查]
 
 | 对应需求 | 实际脚本 | 仍需验证 |
@@ -279,7 +288,7 @@
 |编号与需求|原表状态|脚本入口|机制与可观察结果|缺口或边界|
 |---|---|---|---|---|
 |56 同种子受控实测与证据分层|实测片段|[M4](LIVE-M4.zh.md)|M2、M3、M4 分别为 200、400、600 星。M4 同生成种子原版至 2205.05.21，四海至 2201.03.14，菜单退出均为 0。|只核对开局和触发。补相同时长、按国标记、实际订单差值和自然触发率。|
-|57 多种子、完整阶段、不同难度和平衡|待开发|无独立脚本|两组历史新局共用生成种子，离线序列不作实机证据|补多种子、阶段、难度、30 组地图资源及 45 组其他情形|
+|57 多种子、完整阶段、不同难度和平衡|部分|[独立观察工具](../experiments/observatory/README.md)|三组旧对照共用一个世界种子。已编写按阶段和难度的采集与比较工具，新脚本尚无实机读数|补多种子、阶段、难度、30 组地图资源及 45 组其他情形|
 |58 原版 4.6.2 和其他 Mod 兼容性|部分|[D.difficulty](../mod/sihai/common/static_modifiers/sihai_difficulty.txt) [V.difficulty](../mod/sihai/common/script_values/sihai_difficulty.txt) [P](../mod/sihai/common/economic_plans/sihai.txt)|重点查难度同名定义及 `basic_economy_plan` 等计划合并。历史 M2、M3 仅覆盖 4.6.2 单机部分条件|补 DLC、其他 Mod、日常播放集和跨版本回归|
 |59 Windows、其他 Mac、Linux 与不同 CPU|待实测|无独立脚本|平台兼容由安装及运行验证。纯文本包已有 Apple Silicon 历史片段|补 Windows、Linux、其他 Mac 与不同 CPU 的安装、存读和退出|
 |60 无错误、存读档、退出与安全回退|未通过|[M4](LIVE-M4.zh.md)|历史 Z1 退出码 133。M2、M3、M4 各两次菜单退出均为 0。M4 四海有难度同名提示及一处脚本编译错误，后者改后未复测。|Z1 原因未定。需逐档核对、隔离存读和禁用回退，多次复查正常退出。|
@@ -333,7 +342,7 @@
 | `sihai_hazard.txt` | [T](../mod/sihai/common/scripted_triggers/sihai_hazard.txt) | — |
 | `sihai_intelligence.txt` | [F](../mod/sihai/common/scripted_effects/sihai_intelligence.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_intelligence.txt) · [E](../mod/sihai/events/sihai_intelligence.txt) | 229、230、231 |
 | `sihai_interrupt.txt` | [F](../mod/sihai/common/scripted_effects/sihai_interrupt.txt) | — |
-| `sihai_landscape.txt` | [B](../mod/sihai/common/ai_budget/sihai_landscape.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_landscape.txt) · [E](../mod/sihai/events/sihai_landscape.txt) | 156、157 |
+| `sihai_landscape.txt` | [B](../mod/sihai/common/ai_budget/sihai_landscape.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_landscape.txt) · [E](../mod/sihai/events/sihai_landscape.txt) | 156、157、419 |
 | `sihai_ledger.txt` | [F](../mod/sihai/common/scripted_effects/sihai_ledger.txt) | — |
 | `sihai_line.txt` | [T](../mod/sihai/common/scripted_triggers/sihai_line.txt) · [E](../mod/sihai/events/sihai_line.txt) | 100、101、102、103、104、105、106 |
 | `sihai_local.txt` | [F](../mod/sihai/common/scripted_effects/sihai_local.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_local.txt) · [E](../mod/sihai/events/sihai_local.txt) | 50 |

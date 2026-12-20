@@ -1,0 +1,241 @@
+namespace = sihaiobs
+
+# In a disposable single-player QA galaxy only. Separate controller from the
+# cohort. No sampled data is ever consulted by a gameplay decision.
+country_event = {
+    id = sihaiobs.1
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { is_multiplayer = no is_ai = no is_country_type = default }
+    immediate = { country_event = { id = sihaiobs.2 days = 5 } }
+}
+country_event = {
+    id = sihaiobs.2
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        is_multiplayer = no
+        is_ai = no
+        is_country_type = default
+        exists = event_target:global_event_country
+        event_target:global_event_country = {
+            NOT = { is_variable_set = shobs_size }
+            NOT = { is_variable_set = shobs_stop }
+        }
+    }
+    immediate = {
+        event_target:global_event_country = {
+            set_variable = { which = shobs_size value = 0 }
+            set_variable = { which = shobs_serial value = 0 }
+        }
+        every_country = {
+            limit = { is_ai = yes is_country_type = default }
+            event_target:global_event_country = { change_variable = { which = shobs_size value = 1 } }
+            set_variable = { which = shobs_id value = event_target:global_event_country.shobs_size }
+        }
+        event_target:global_event_country = { log = "SHOBS1 START [This.shobs_size]" }
+        country_event = { id = sihaiobs.3 }
+    }
+}
+
+# One snapshot at registration, then one per annual pulse. No human
+# stockpiles, names, ships, leaders or locations in the observation output.
+country_event = {
+    id = sihaiobs.3
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = {
+        shobs_ready = yes
+        is_ai = no
+        is_country_type = default
+    }
+    immediate = {
+        event_target:global_event_country = { log = "SHOBS1 BEGIN [This.shobs_size]" }
+        if = { limit = { is_difficulty = 0 } log = "SHOBS1 TIER 0" }
+        else_if = { limit = { is_difficulty = 1 } log = "SHOBS1 TIER 1" }
+        else_if = { limit = { is_difficulty = 2 } log = "SHOBS1 TIER 2" }
+        else_if = { limit = { is_difficulty = 3 } log = "SHOBS1 TIER 3" }
+        else_if = { limit = { is_difficulty = 4 } log = "SHOBS1 TIER 4" }
+        else_if = { limit = { is_difficulty = 5 } log = "SHOBS1 TIER 5" }
+        else_if = { limit = { is_difficulty = 6 } log = "SHOBS1 TIER 6" }
+        if = { limit = { end_game_years_passed >= 0 } log = "SHOBS1 PHASE late" }
+        else_if = { limit = { mid_game_years_passed >= 0 } log = "SHOBS1 PHASE middle" }
+        else = { log = "SHOBS1 PHASE early" }
+        every_country = {
+            limit = { is_variable_set = shobs_id is_ai = yes is_country_type = default }
+            if = { limit = { has_authority = auth_democratic } log = "SHOBS1 AUTH [This.shobs_id] democratic" }
+            else_if = { limit = { has_authority = auth_oligarchic } log = "SHOBS1 AUTH [This.shobs_id] oligarchic" }
+            else_if = { limit = { has_authority = auth_dictatorial } log = "SHOBS1 AUTH [This.shobs_id] dictatorial" }
+            else_if = { limit = { has_authority = auth_imperial } log = "SHOBS1 AUTH [This.shobs_id] imperial" }
+            else_if = { limit = { has_authority = auth_corporate } log = "SHOBS1 AUTH [This.shobs_id] corporate" }
+            else_if = { limit = { has_authority = auth_hive_mind } log = "SHOBS1 AUTH [This.shobs_id] hive_mind" }
+            else_if = { limit = { has_authority = auth_machine_intelligence } log = "SHOBS1 AUTH [This.shobs_id] machine_intelligence" }
+            else_if = { limit = { has_authority = auth_ancient_machine_intelligence } log = "SHOBS1 AUTH [This.shobs_id] ancient_machine_intelligence" }
+            else = { log = "SHOBS1 AUTH [This.shobs_id] other" }
+            if = { limit = { has_ethic = ethic_authoritarian } log = "SHOBS1 ETHIC [This.shobs_id] authoritarian" }
+            if = { limit = { has_ethic = ethic_fanatic_authoritarian } log = "SHOBS1 ETHIC [This.shobs_id] fanatic_authoritarian" }
+            if = { limit = { has_ethic = ethic_absolute_authoritarian } log = "SHOBS1 ETHIC [This.shobs_id] absolute_authoritarian" }
+            if = { limit = { has_ethic = ethic_egalitarian } log = "SHOBS1 ETHIC [This.shobs_id] egalitarian" }
+            if = { limit = { has_ethic = ethic_fanatic_egalitarian } log = "SHOBS1 ETHIC [This.shobs_id] fanatic_egalitarian" }
+            if = { limit = { has_ethic = ethic_absolute_egalitarian } log = "SHOBS1 ETHIC [This.shobs_id] absolute_egalitarian" }
+            if = { limit = { has_ethic = ethic_xenophobe } log = "SHOBS1 ETHIC [This.shobs_id] xenophobe" }
+            if = { limit = { has_ethic = ethic_fanatic_xenophobe } log = "SHOBS1 ETHIC [This.shobs_id] fanatic_xenophobe" }
+            if = { limit = { has_ethic = ethic_absolute_xenophobe } log = "SHOBS1 ETHIC [This.shobs_id] absolute_xenophobe" }
+            if = { limit = { has_ethic = ethic_xenophile } log = "SHOBS1 ETHIC [This.shobs_id] xenophile" }
+            if = { limit = { has_ethic = ethic_fanatic_xenophile } log = "SHOBS1 ETHIC [This.shobs_id] fanatic_xenophile" }
+            if = { limit = { has_ethic = ethic_absolute_xenophile } log = "SHOBS1 ETHIC [This.shobs_id] absolute_xenophile" }
+            if = { limit = { has_ethic = ethic_militarist } log = "SHOBS1 ETHIC [This.shobs_id] militarist" }
+            if = { limit = { has_ethic = ethic_fanatic_militarist } log = "SHOBS1 ETHIC [This.shobs_id] fanatic_militarist" }
+            if = { limit = { has_ethic = ethic_absolute_militarist } log = "SHOBS1 ETHIC [This.shobs_id] absolute_militarist" }
+            if = { limit = { has_ethic = ethic_pacifist } log = "SHOBS1 ETHIC [This.shobs_id] pacifist" }
+            if = { limit = { has_ethic = ethic_fanatic_pacifist } log = "SHOBS1 ETHIC [This.shobs_id] fanatic_pacifist" }
+            if = { limit = { has_ethic = ethic_absolute_pacifist } log = "SHOBS1 ETHIC [This.shobs_id] absolute_pacifist" }
+            if = { limit = { has_ethic = ethic_spiritualist } log = "SHOBS1 ETHIC [This.shobs_id] spiritualist" }
+            if = { limit = { has_ethic = ethic_fanatic_spiritualist } log = "SHOBS1 ETHIC [This.shobs_id] fanatic_spiritualist" }
+            if = { limit = { has_ethic = ethic_absolute_spiritualist } log = "SHOBS1 ETHIC [This.shobs_id] absolute_spiritualist" }
+            if = { limit = { has_ethic = ethic_materialist } log = "SHOBS1 ETHIC [This.shobs_id] materialist" }
+            if = { limit = { has_ethic = ethic_fanatic_materialist } log = "SHOBS1 ETHIC [This.shobs_id] fanatic_materialist" }
+            if = { limit = { has_ethic = ethic_absolute_materialist } log = "SHOBS1 ETHIC [This.shobs_id] absolute_materialist" }
+            if = { limit = { has_ethic = ethic_gestalt_consciousness } log = "SHOBS1 ETHIC [This.shobs_id] gestalt_consciousness" }
+            if = { limit = { is_at_war = yes } log = "SHOBS1 WAR [This.shobs_id]" }
+            if = { limit = { is_subject = yes } log = "SHOBS1 SUBJECT [This.shobs_id]" }
+            export_trigger_value_to_variable = { trigger = num_owned_colonies variable = shobs_num_owned_colonies }
+            export_trigger_value_to_variable = { trigger = empire_size variable = shobs_empire_size }
+            export_trigger_value_to_variable = { trigger = fleet_power variable = shobs_fleet_power }
+            export_trigger_value_to_variable = { trigger = num_researched_techs variable = shobs_num_researched_techs }
+            log = "SHOBS1 POWER [This.shobs_id] [This.shobs_num_owned_colonies] [This.shobs_empire_size] [This.shobs_fleet_power] [This.shobs_num_researched_techs]"
+            clear_variable = shobs_num_owned_colonies
+            clear_variable = shobs_empire_size
+            clear_variable = shobs_fleet_power
+            clear_variable = shobs_num_researched_techs
+            export_trigger_value_to_variable = { trigger = resource_income_compare parameters = { resource = energy } variable = shobs_energy }
+            export_trigger_value_to_variable = { trigger = resource_income_compare parameters = { resource = minerals } variable = shobs_minerals }
+            export_trigger_value_to_variable = { trigger = resource_income_compare parameters = { resource = food } variable = shobs_food }
+            export_trigger_value_to_variable = { trigger = resource_income_compare parameters = { resource = consumer_goods } variable = shobs_consumer_goods }
+            export_trigger_value_to_variable = { trigger = resource_income_compare parameters = { resource = alloys } variable = shobs_alloys }
+            log = "SHOBS1 NET [This.shobs_id] [This.shobs_energy] [This.shobs_minerals] [This.shobs_food] [This.shobs_consumer_goods] [This.shobs_alloys]"
+            clear_variable = shobs_energy
+            clear_variable = shobs_minerals
+            clear_variable = shobs_food
+            clear_variable = shobs_consumer_goods
+            clear_variable = shobs_alloys
+            export_resource_income_to_variable = { resource = physics_research variable = shobs_physics_research }
+            export_resource_income_to_variable = { resource = society_research variable = shobs_society_research }
+            export_resource_income_to_variable = { resource = engineering_research variable = shobs_engineering_research }
+            log = "SHOBS1 RESEARCH [This.shobs_id] [This.shobs_physics_research] [This.shobs_society_research] [This.shobs_engineering_research]"
+            clear_variable = shobs_physics_research
+            clear_variable = shobs_society_research
+            clear_variable = shobs_engineering_research
+            export_modifier_to_variable = { modifier = country_naval_cap_mult variable = shobs_country_naval_cap_mult }
+            export_modifier_to_variable = { modifier = country_resource_max_add variable = shobs_country_resource_max_add }
+            export_modifier_to_variable = { modifier = difficulty_modifier_mult variable = shobs_difficulty_modifier_mult }
+            log = "SHOBS1 MODS [This.shobs_id] [This.shobs_country_naval_cap_mult] [This.shobs_country_resource_max_add] [This.shobs_difficulty_modifier_mult]"
+            clear_variable = shobs_country_naval_cap_mult
+            clear_variable = shobs_country_resource_max_add
+            clear_variable = shobs_difficulty_modifier_mult
+            # Only the capital, mineral producers and mining designations.
+            # Do not interpret an omitted site as a loss of territory.
+            if = {
+                limit = { is_nomadic = no }
+                every_owned_colony = {
+                    limit = {
+                        OR = {
+                            is_capital = yes
+                            has_designation = col_mining
+                            num_districts = { type = district_mining value > 0 }
+                        }
+                    }
+                    shobs_site_id = yes
+                    set_variable = { which = shobs_cap value = 0 }
+                    if = { limit = { is_capital = yes } set_variable = { which = shobs_cap value = 1 } }
+                    set_variable = { which = shobs_role value = 0 }
+                    if = { limit = { has_designation = col_mining } set_variable = { which = shobs_role value = 1 } }
+                    else_if = { limit = { has_designation = col_capital_extraction } set_variable = { which = shobs_role value = 2 } }
+                    else_if = { limit = { has_designation = col_capital } set_variable = { which = shobs_role value = 3 } }
+                    else_if = { limit = { has_designation = col_city } set_variable = { which = shobs_role value = 4 } }
+                    export_trigger_value_to_variable = { trigger = num_districts parameters = { type = district_mining } variable = shobs_mines }
+                    export_trigger_value_to_variable = { trigger = num_assigned_jobs parameters = { job = miner } variable = shobs_miners }
+                    log = "SHOBS1 SITE [Owner.shobs_id] [This.shobs_site] [This.shobs_cap] [This.shobs_role] [This.shobs_mines] [This.shobs_miners]"
+                    clear_variable = shobs_cap
+                    clear_variable = shobs_role
+                    clear_variable = shobs_mines
+                    clear_variable = shobs_miners
+                }
+            }
+        }
+        log = "SHOBS1 END"
+    }
+}
+country_event = {
+    id = sihaiobs.4
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { shobs_ready = yes is_ai = yes is_variable_set = shobs_id }
+    immediate = { log = "SHOBS1 DESTROYED [Root.shobs_id]" }
+}
+country_event = {
+    id = sihaiobs.5
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        is_multiplayer = no
+        exists = event_target:global_event_country
+        event_target:global_event_country = { is_variable_set = shobs_size }
+    }
+    immediate = {
+        event_target:global_event_country = { set_variable = { which = shobs_stop value = 1 } }
+        log = "SHOBS1 HANDOFF"
+    }
+}
+
+# These callbacks are separate observations. Leaving the queue need not mean
+# cancellation, and completion is not proof that more miners took the jobs.
+carrier_event = {
+    id = sihaiobs.10
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { shobs_mining = yes }
+    immediate = {
+        shobs_site_id = yes
+        log = "SHOBS1 QUEUED [Owner.shobs_id] [Root.shobs_site]"
+    }
+}
+carrier_event = {
+    id = sihaiobs.11
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { shobs_mining = yes }
+    immediate = {
+        shobs_site_id = yes
+        log = "SHOBS1 UNQUEUED [Owner.shobs_id] [Root.shobs_site]"
+    }
+}
+carrier_event = {
+    id = sihaiobs.12
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { shobs_mining = yes }
+    immediate = {
+        shobs_site_id = yes
+        log = "SHOBS1 COMPLETED [Owner.shobs_id] [Root.shobs_site]"
+    }
+}
+country_event = {
+    id = sihaiobs.13
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        is_multiplayer = no
+        is_ai = yes
+        is_country_type = default
+        is_variable_set = shobs_id
+        last_changed_policy = diplomatic_stance
+        exists = event_target:global_event_country
+        event_target:global_event_country = { NOT = { is_variable_set = shobs_stop } }
+    }
+    immediate = {
+        if = { limit = { has_policy_flag = diplo_stance_cooperative } log = "SHOBS1 STANCE [Root.shobs_id] cooperative" }
+        else_if = { limit = { has_policy_flag = diplo_stance_expansionist } log = "SHOBS1 STANCE [Root.shobs_id] expansionist" }
+        else = { log = "SHOBS1 STANCE [Root.shobs_id] other" }
+    }
+}

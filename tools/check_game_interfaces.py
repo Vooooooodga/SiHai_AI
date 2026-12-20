@@ -406,6 +406,29 @@ def check_reports(base, local, events, links, ids, docs):
         ref = re.search(r'\bid\s*=\s*sihaiwater\.(\d+)\b', body)
         if ref:
             bodies[int(ref[1])] = compact(body)
+    for hook, start, finish, station in (
+            ('on_building_mining_station',40,42,'mining'),
+            ('on_building_research_station',41,43,'research'),
+            ('on_building_mining_station',157,419,'mining')):
+        before, after = bodies[start], bodies[finish]
+        expect((hook,'sihaiwater.'+str(start)) in links
+               and ids['sihaiwater.'+str(start)] == 'ship_event'
+               and ids['sihaiwater.'+str(finish)] == 'planet_event'
+               and 'is_controlled_by = owner' in before
+               and 'from = { is_scope_type = planet }' in before
+               and ('planet_event = { id = sihaiwater.%d days = 1 scopes = { from = root.owner } }'%finish) in before
+               and 'sh_orbit_visible = yes' in after and 'has_'+station+'_station = yes' in after
+               and 'orbital_station = { is_owned_by = from is_controlled_by = from }' in after,
+               'Review builder, planet and observation of '+station+' station')
+    expect('has_access_fleet = root' in triggers['sh_known_ore']
+           and 'has_owner = no' in triggers['sh_known_ore']
+           and 'num_minerals > 0' in bodies[157] and 'num_minerals > 0' in bodies[419]
+           and 'remove_country_flag = sh_near_ore' not in bodies[157]
+           and 'from = { remove_country_flag = sh_near_ore }' in bodies[419]
+           and 'set_timed_country_flag' not in bodies[419]
+           and 'has_country_flag = sh_near_ore' in triggers['sh_drawdown_station'],
+           'Review one-day mineral-station receipt')
+    print('Three station callbacks: ship to planet, owner and controller, visibility and one-day delay checked.')
     check_inquiry(bodies,effects,triggers,budget)
     check_decision_evidence(base,docs,links,bodies,effects,triggers)
     crisis = {k:b for k,b,d in blocks(folder(base/'scripted_triggers')) if not d and k=='is_crisis_faction'}

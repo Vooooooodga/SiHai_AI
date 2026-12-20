@@ -5,7 +5,7 @@ ship_event = {
     id = sihaiwater.40
     hide_window = yes
     is_triggered_only = yes
-    trigger = { exists = owner exists = from from = { is_scope_type = planet }
+    trigger = { exists = owner is_controlled_by = owner exists = from from = { is_scope_type = planet }
         owner = { sh_project_open = yes has_country_flag = sh_scout has_country_flag = sh_orbital_window } }
     immediate = {
         from = { planet_event = { id = sihaiwater.42 days = 1 scopes = { from = root.owner } } }
@@ -15,9 +15,14 @@ planet_event = {
     id = sihaiwater.42
     hide_window = yes
     is_triggered_only = yes
-    trigger = { exists = from has_mining_station = yes exists = orbital_station
+    trigger = {
+        exists = from
+        from = { sh_project_open = yes has_country_flag = sh_scout has_country_flag = sh_orbital_window }
+        sh_orbit_visible = yes
+        has_mining_station = yes
+        exists = orbital_station
         orbital_station = { is_owned_by = from is_controlled_by = from }
-        from = { sh_project_open = yes has_country_flag = sh_scout has_country_flag = sh_orbital_window } }
+    }
     immediate = {
         from = { sh_start_project = { CASE = sh_site_test } }
         log = "SIHAI PROJECT MINING VERIFIED"
@@ -28,7 +33,7 @@ ship_event = {
     id = sihaiwater.41
     hide_window = yes
     is_triggered_only = yes
-    trigger = { exists = owner exists = from from = { is_scope_type = planet }
+    trigger = { exists = owner is_controlled_by = owner exists = from from = { is_scope_type = planet }
         owner = { sh_project_open = yes has_country_flag = sh_scout has_country_flag = sh_orbital_window } }
     immediate = {
         from = { planet_event = { id = sihaiwater.43 days = 1 scopes = { from = root.owner } } }
@@ -38,9 +43,14 @@ planet_event = {
     id = sihaiwater.43
     hide_window = yes
     is_triggered_only = yes
-    trigger = { exists = from has_research_station = yes exists = orbital_station
+    trigger = {
+        exists = from
+        from = { sh_project_open = yes has_country_flag = sh_scout has_country_flag = sh_orbital_window }
+        sh_orbit_visible = yes
+        has_research_station = yes
+        exists = orbital_station
         orbital_station = { is_owned_by = from is_controlled_by = from }
-        from = { sh_project_open = yes has_country_flag = sh_scout has_country_flag = sh_orbital_window } }
+    }
     immediate = {
         from = { sh_start_project = { CASE = sh_site_test } }
         log = "SIHAI PROJECT RESEARCH VERIFIED"

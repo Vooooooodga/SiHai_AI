@@ -1,5 +1,5 @@
 ﻿l_english:
- SIHAI_START_TITLE:0 "Sihai AI 0.28.15"
+ SIHAI_START_TITLE:0 "Sihai AI 0.28.16"
  SIHAI_START_TEXT:0 "Sihai AI loaded. Computer empires will adjust their strategies automatically."
  SIHAI_AFTER_WAR_TITLE:0 "Sihai AI · War record"
  SIHAI_AFTER_WAR_TEXT:0 "$SIHAI_PEER$ has recorded the outcome of this war for 12 years. Fleet intelligence still expires. Check diplomacy for the actual truce date."
@@ -50,7 +50,7 @@
  SIHAI_WARNING_TITLE:0 "Sihai AI · Crisis alert"
  SIHAI_WARNING_TEXT:0 "$SIHAI_PEER$ reports that its fleet encountered crisis forces. This report alone cannot establish their location or movements."
  SIHAI_UPGRADE_TITLE:0 "Sihai AI · Version update"
- SIHAI_UPGRADE_TEXT:0 "Your campaign has resumed with Sihai AI 0.28.15. Previously registered computer empires will take part in the new interactions. Past decisions will not be reassessed."
+ SIHAI_UPGRADE_TEXT:0 "Your campaign has resumed with Sihai AI 0.28.16. Previously registered computer empires will take part in the new interactions. Past decisions will not be reassessed."
  SIHAI_DISPATCH_TITLE:0 "Sihai AI · Warn an ally"
  SIHAI_DISPATCH_TEXT:0 "We lost a fleet in a clash with crisis forces. We can tell [From.GetName] about the encounter without disclosing the location or our fleet strength. This does not request reinforcements.\n\nRespond within 24 days. Silence sends no report."
  SIHAI_DISPATCH_SKIP:0 "Keep the report to ourselves."

@@ -1,0 +1,348 @@
+[
+  {
+    "input_number": 1,
+    "paired_seed_record": true,
+    "base": {
+      "configuration": {
+        "enabled_count": 0,
+        "observer_count": 0,
+        "sihai_count": 0,
+        "other_count": 0,
+        "disabled_dlc_count": 0,
+        "fullscreen": [
+          "no"
+        ],
+        "resolution": [
+          "1280x800"
+        ]
+      },
+      "start_time_recorded": true,
+      "exit": 0,
+      "versions": [
+        "4.6.2"
+      ],
+      "launch_random": [
+        "1212325994"
+      ],
+      "world_specified_seed": [
+        "1411448905"
+      ],
+      "star_generations": [
+        [
+          "2137390917",
+          "193"
+        ]
+      ],
+      "register_versions": [],
+      "start_versions": [],
+      "setup_observer": 0,
+      "setup_sihaiwater": 0,
+      "error_records": 26,
+      "error_categories": {
+        "missing_mod_files": 26
+      },
+      "sihai_log_effects": 0,
+      "effect_families": {},
+      "orbital_confirmation_logs": {
+        "MINING": 0,
+        "RESEARCH": 0
+      },
+      "effect_date_range_only": null,
+      "distinct_effect_dates": 0
+    },
+    "mod": {
+      "configuration": {
+        "enabled_count": 1,
+        "observer_count": 0,
+        "sihai_count": 1,
+        "other_count": 0,
+        "disabled_dlc_count": 0,
+        "fullscreen": [
+          "no"
+        ],
+        "resolution": [
+          "1280x800"
+        ]
+      },
+      "start_time_recorded": true,
+      "exit": 0,
+      "versions": [
+        "4.6.2"
+      ],
+      "launch_random": [
+        "1212325994"
+      ],
+      "world_specified_seed": [
+        "1411448905"
+      ],
+      "star_generations": [
+        [
+          "2137390917",
+          "193"
+        ]
+      ],
+      "register_versions": [],
+      "start_versions": [],
+      "setup_observer": 0,
+      "setup_sihaiwater": 1,
+      "error_records": 27,
+      "error_categories": {
+        "missing_mod_files": 26,
+        "duplicate_ideological_strength_difficulty_bonus": 1
+      },
+      "sihai_log_effects": 69,
+      "effect_families": {
+        "PLAN": 14,
+        "ORDER": 10,
+        "ACCORD": 4,
+        "PROJECT": 34,
+        "DIRECT": 4,
+        "RAID": 3
+      },
+      "orbital_confirmation_logs": {
+        "MINING": 8,
+        "RESEARCH": 1
+      },
+      "effect_date_range_only": [
+        "2201.1.1",
+        "2210.1.1"
+      ],
+      "distinct_effect_dates": 65
+    },
+    "common_error_records": 26,
+    "mod_extra": {
+      "duplicate_ideological_strength_difficulty_bonus": 1
+    },
+    "base_extra": {}
+  },
+  {
+    "input_number": 2,
+    "paired_seed_record": true,
+    "base": {
+      "configuration": {
+        "enabled_count": 0,
+        "observer_count": 0,
+        "sihai_count": 0,
+        "other_count": 0,
+        "disabled_dlc_count": 0,
+        "fullscreen": [
+          "no"
+        ],
+        "resolution": [
+          "1280x800"
+        ]
+      },
+      "start_time_recorded": true,
+      "exit": 0,
+      "versions": [
+        "4.6.2"
+      ],
+      "launch_random": [
+        "1212325994"
+      ],
+      "world_specified_seed": [
+        "1411448905"
+      ],
+      "star_generations": [
+        [
+          "2137390917",
+          "393"
+        ]
+      ],
+      "register_versions": [],
+      "start_versions": [],
+      "setup_observer": 0,
+      "setup_sihaiwater": 0,
+      "error_records": 26,
+      "error_categories": {
+        "missing_mod_files": 26
+      },
+      "sihai_log_effects": 0,
+      "effect_families": {},
+      "orbital_confirmation_logs": {
+        "MINING": 0,
+        "RESEARCH": 0
+      },
+      "effect_date_range_only": null,
+      "distinct_effect_dates": 0
+    },
+    "mod": {
+      "configuration": {
+        "enabled_count": 1,
+        "observer_count": 0,
+        "sihai_count": 1,
+        "other_count": 0,
+        "disabled_dlc_count": 0,
+        "fullscreen": [
+          "no"
+        ],
+        "resolution": [
+          "1280x800"
+        ]
+      },
+      "start_time_recorded": true,
+      "exit": 0,
+      "versions": [
+        "4.6.2"
+      ],
+      "launch_random": [
+        "1212325994"
+      ],
+      "world_specified_seed": [
+        "1411448905"
+      ],
+      "star_generations": [
+        [
+          "2137390917",
+          "393"
+        ]
+      ],
+      "register_versions": [],
+      "start_versions": [],
+      "setup_observer": 0,
+      "setup_sihaiwater": 1,
+      "error_records": 27,
+      "error_categories": {
+        "missing_mod_files": 26,
+        "duplicate_ideological_strength_difficulty_bonus": 1
+      },
+      "sihai_log_effects": 59,
+      "effect_families": {
+        "ORDER": 17,
+        "PLAN": 11,
+        "REVIEW": 1,
+        "ACCORD": 4,
+        "PROJECT": 26
+      },
+      "orbital_confirmation_logs": {
+        "MINING": 2,
+        "RESEARCH": 2
+      },
+      "effect_date_range_only": [
+        "2201.10.25",
+        "2210.3.28"
+      ],
+      "distinct_effect_dates": 55
+    },
+    "common_error_records": 26,
+    "mod_extra": {
+      "duplicate_ideological_strength_difficulty_bonus": 1
+    },
+    "base_extra": {}
+  },
+  {
+    "input_number": 3,
+    "paired_seed_record": true,
+    "base": {
+      "configuration": {
+        "enabled_count": 0,
+        "observer_count": 0,
+        "sihai_count": 0,
+        "other_count": 0,
+        "disabled_dlc_count": 0,
+        "fullscreen": [
+          "no"
+        ],
+        "resolution": [
+          "1280x800"
+        ]
+      },
+      "start_time_recorded": true,
+      "exit": 0,
+      "versions": [
+        "4.6.2"
+      ],
+      "launch_random": [
+        "1212325994"
+      ],
+      "world_specified_seed": [
+        "1411448905"
+      ],
+      "star_generations": [
+        [
+          "2137390917",
+          "590"
+        ]
+      ],
+      "register_versions": [],
+      "start_versions": [],
+      "setup_observer": 0,
+      "setup_sihaiwater": 0,
+      "error_records": 26,
+      "error_categories": {
+        "missing_mod_files": 26
+      },
+      "sihai_log_effects": 0,
+      "effect_families": {},
+      "orbital_confirmation_logs": {
+        "MINING": 0,
+        "RESEARCH": 0
+      },
+      "effect_date_range_only": null,
+      "distinct_effect_dates": 0
+    },
+    "mod": {
+      "configuration": {
+        "enabled_count": 1,
+        "observer_count": 0,
+        "sihai_count": 1,
+        "other_count": 0,
+        "disabled_dlc_count": 0,
+        "fullscreen": [
+          "no"
+        ],
+        "resolution": [
+          "1280x800"
+        ]
+      },
+      "start_time_recorded": true,
+      "exit": 0,
+      "versions": [
+        "4.6.2"
+      ],
+      "launch_random": [
+        "1212325994"
+      ],
+      "world_specified_seed": [
+        "1411448905"
+      ],
+      "star_generations": [
+        [
+          "2137390917",
+          "590"
+        ]
+      ],
+      "register_versions": [],
+      "start_versions": [],
+      "setup_observer": 0,
+      "setup_sihaiwater": 1,
+      "error_records": 28,
+      "error_categories": {
+        "missing_mod_files": 26,
+        "duplicate_ideological_strength_difficulty_bonus": 1,
+        "sh_erase_assessment_missing_remove_country_flag": 1
+      },
+      "sihai_log_effects": 4,
+      "effect_families": {
+        "PLAN": 2,
+        "REVIEW": 1,
+        "INDUSTRY": 1
+      },
+      "orbital_confirmation_logs": {
+        "MINING": 0,
+        "RESEARCH": 0
+      },
+      "effect_date_range_only": [
+        "2201.1.1",
+        "2201.3.6"
+      ],
+      "distinct_effect_dates": 3
+    },
+    "common_error_records": 26,
+    "mod_extra": {
+      "duplicate_ideological_strength_difficulty_bonus": 1,
+      "sh_erase_assessment_missing_remove_country_flag": 1
+    },
+    "base_extra": {}
+  }
+]

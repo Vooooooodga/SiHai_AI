@@ -26,6 +26,7 @@
   "复查": "experiments/exchange/README.md",
   "安装": "playtest/WINDOWS.zh.md",
   "实机四": "research/LIVE-M4.zh.md",
+  "观察": "experiments/observatory/README.md",
   "验收28": "research/ACCEPTANCE-028.zh.md",
   "整合28": "research/INTEGRATION-028.zh.md",
   "升级": "UPDATING.zh.md"
