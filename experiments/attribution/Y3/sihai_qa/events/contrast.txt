@@ -1,0 +1,192 @@
+namespace = shlab
+# Isolated test only. First reply left to the simulation. Second is a controlled SPARE.
+country_event = {
+    id = shlab.1 is_triggered_only = yes hide_window = yes
+    trigger = { is_ai = no is_multiplayer = no is_country_type = default }
+    immediate = { country_event = { id = shlab.2 days = 3 } }
+}
+country_event = {
+    id = shlab.2 is_triggered_only = yes hide_window = yes
+    immediate = {
+        if = { limit = { sh_active = no any_country = { sh_active = yes } NOT = { any_country = { NOT = { is_country_type = default } sh_active = yes } } } log = "SHLAB Y isolated" }
+        if = { limit = { is_difficulty = 5 } log = "SHLAB Y level5" }
+        if = { limit = { host_has_dlc = "Nemesis" } log = "SHLAB Y Nemesis" }
+        every_country = {
+            limit = { sh_active = yes }
+            log = "SHLAB Y register [This.GetRealName] [This.GetGovernmentName] [This.GetOriginName]"
+        }
+        random_country = {
+            limit = {
+                sh_speaker = yes is_unfriendly = no is_wilderness_empire = no
+                can_set_policy = { policy = diplomatic_stance option = diplo_stance_cooperative }
+            }
+            save_event_target_as = qa_actor
+            set_country_flag = qa_customer
+            log = "SHLAB Y customer [This.GetRealName] [This.GetGovernmentName] [This.GetOriginName]"
+        }
+        random_country = {
+            limit = { sh_speaker = yes NOT = { has_country_flag = qa_customer } }
+            save_event_target_as = qa_peer
+            log = "SHLAB Y partner [This.GetRealName] [This.GetGovernmentName] [This.GetOriginName]"
+        }
+        if = {
+            limit = { exists = event_target:qa_actor exists = event_target:qa_peer }
+            event_target:qa_actor = {
+                establish_communications_no_message = event_target:qa_peer
+                add_modifier = { modifier = shlab_shortage days = 101 }
+                country_event = { id = shlab.3 days = 67 scopes = { from = event_target:qa_peer } }
+            }
+            event_target:qa_peer = { add_modifier = { modifier = shlab_margin days = 240 } }
+        }
+        else = { log = "SHLAB Y missing" }
+    }
+}
+country_event = {
+    id = shlab.3 is_triggered_only = yes hide_window = yes
+    trigger = { sh_speaker = yes exists = from }
+    immediate = {
+        # Standardized pre-treatment actor state. All branches share this setup.
+        reset_policy_cooldowns = yes
+        set_policy = { policy = diplomatic_stance option = diplo_stance_expansionist cooldown = yes }
+        if = {
+            limit = { opinion = { who = from value < -25 } }
+            add_opinion_modifier = { who = from modifier = opinion_liberated_us }
+            log = "SHLAB Y controlled opinion"
+        }
+        set_variable = { which = qa_set value = 820 }
+        set_resource = { resource = minerals value = qa_set }
+        set_variable = { which = qa_set value = 180 }
+        set_resource = { resource = trade value = qa_set }
+        set_timed_country_flag = { flag = sh_helped@from days = 850 }
+        set_country_flag = qa_measure
+        log = "SHLAB Y initial"
+        from = {
+            set_variable = { which = qa_base value = 840 }
+            set_resource = { resource = minerals value = qa_base }
+            log = "SHLAB Y supplier"
+            qa_read = yes
+        }
+        log = "SHLAB Y before"
+        qa_read = yes
+        random_country = {
+            limit = { sh_active = yes NOR = { is_same_value = root is_same_value = from } }
+            save_event_target_as = qa_old
+            log = "SHLAB Y former [This.GetRealName]"
+        }
+        if = {
+            limit = { exists = event_target:qa_old }
+            establish_communications_no_message = event_target:qa_old
+            log = "SHLAB Y simulated break"
+            country_event = { id = sihaiwater.2 scopes = { from = event_target:qa_old } }
+        }
+        country_event = { id = shlab.8 days = 2 scopes = { from = from } }
+        country_event = { id = shlab.8 days = 30 scopes = { from = from } }
+        country_event = { id = shlab.8 days = 33 scopes = { from = from } }
+        country_event = { id = shlab.8 days = 35 scopes = { from = from } }
+        country_event = { id = shlab.8 days = 49 scopes = { from = from } }
+        country_event = { id = shlab.8 days = 51 scopes = { from = from } }
+        country_event = { id = shlab.8 days = 79 scopes = { from = from } }
+        country_event = { id = shlab.8 days = 81 scopes = { from = from } }
+        country_event = { id = shlab.8 days = 92 scopes = { from = from } }
+        country_event = { id = shlab.10 days = 94 scopes = { from = from } }
+        country_event = { id = shlab.8 days = 95 scopes = { from = from } }
+        country_event = { id = shlab.8 days = 97 scopes = { from = from } }
+        country_event = { id = shlab.8 days = 120 scopes = { from = from } }
+        country_event = { id = shlab.8 days = 122 scopes = { from = from } }
+        country_event = { id = shlab.8 days = 137 scopes = { from = from } }
+        country_event = { id = shlab.8 days = 139 scopes = { from = from } }
+        country_event = { id = shlab.8 days = 211 scopes = { from = from } }
+        country_event = { id = shlab.11 days = 405 scopes = { from = from } }
+        country_event = { id = shlab.8 days = 475 scopes = { from = from } }
+        country_event = { id = shlab.8 days = 481 scopes = { from = from } }
+        country_event = { id = shlab.12 days = 482 scopes = { from = from } }
+        country_event = { id = shlab.8 days = 483 scopes = { from = from } }
+        country_event = { id = shlab.8 days = 546 scopes = { from = from } }
+        country_event = { id = shlab.8 days = 548 scopes = { from = from } }
+        country_event = { id = shlab.8 days = 573 scopes = { from = from } }
+        country_event = { id = shlab.8 days = 580 scopes = { from = from } }
+    }
+}
+country_event = {
+    id = shlab.8 is_triggered_only = yes hide_window = yes
+    trigger = { has_country_flag = qa_measure }
+    immediate = {
+        log = "SHLAB Y follow"
+        qa_read = yes
+        qa_link = yes
+    }
+}
+country_event = {
+    id = shlab.9 is_triggered_only = yes hide_window = yes
+    trigger = { has_country_flag = qa_measure last_changed_policy = diplomatic_stance }
+    immediate = {
+        log = "SHLAB Y native stance changed"
+        if = { limit = { has_policy_flag = diplo_stance_cooperative } log = "SHLAB Y native cooperative" }
+    }
+}
+
+country_event = {
+    id = shlab.10 is_triggered_only = yes hide_window = yes
+    trigger = { sh_speaker = yes exists = from from = { sh_speaker = yes } }
+    immediate = {
+        if = {
+            limit = { has_country_flag = sh_due has_country_flag = sh_source@from sh_free = yes from = { sh_free = yes } }
+            qa_interrupt = yes
+        }
+        else = { log = "SHLAB Y no appointment" }
+    }
+}
+country_event = {
+    id = shlab.11 is_triggered_only = yes hide_window = yes
+    trigger = { sh_speaker = yes exists = from from = { sh_speaker = yes } }
+    immediate = {
+        log = "SHLAB Y second shock"
+        # Hold this recipient's next opportunity until the common second probe.
+        if = {
+            limit = { sh_free = yes }
+            set_timed_country_flag = { flag = sh_pace days = 75 }
+            log = "SHLAB Y hold to day 550"
+        }
+        add_modifier = { modifier = shlab_shortage days = 170 }
+        from = { add_modifier = { modifier = shlab_margin days = 170 } }
+    }
+}
+country_event = {
+    id = shlab.12 is_triggered_only = yes hide_window = yes
+    trigger = { sh_speaker = yes exists = from from = { sh_speaker = yes } }
+    immediate = {
+        log = "SHLAB Y reset preconditions"
+        reset_policy_cooldowns = yes
+        set_policy = { policy = diplomatic_stance option = diplo_stance_expansionist cooldown = no }
+        reset_policy_cooldowns = yes
+        set_variable = { which = qa_set value = 820 }
+        set_resource = { resource = minerals value = qa_set }
+        set_variable = { which = qa_set value = 180 }
+        set_resource = { resource = trade value = qa_set }
+        from = {
+            set_variable = { which = qa_base value = 840 }
+            set_resource = { resource = minerals value = qa_base }
+        }
+        log = "SHLAB Y pre"
+        qa_read = yes
+        qa_link = yes
+        if = {
+            limit = {
+                sh_can_ask = yes
+                from = { sh_contact = yes sh_free = yes sh_surplus = yes is_at_war = no sh_special_danger = no NOT = { sh_sensitive_link = { PEER = root } } }
+            }
+            log = "SHLAB Y standard answer"
+            from = { country_event = { id = shlab.13 scopes = { from = root } } }
+        }
+        else = { log = "SHLAB Y not eligible" }
+    }
+}
+country_event = {
+    id = shlab.13 is_triggered_only = yes hide_window = yes
+    trigger = { sh_speaker = yes exists = from from = { sh_wait_possible = yes } }
+    immediate = {
+        log = "SHLAB Y controlled SPARE"
+        sh_accept = { KIND = sh_spare }
+        country_event = { id = sihaiwater.15 days = 65 scopes = { from = from } }
+    }
+}

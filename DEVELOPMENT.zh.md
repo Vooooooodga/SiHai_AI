@@ -1,5 +1,9 @@
 # 四海 AI · 开发与验收索引
 
+## 0.26.0-rc.5 本轮证据
+
+[供给归因](experiments/attribution/README.md) · [两个版本四局受控对照和一局独立观察](experiments/attribution/LIVE.zh.md) · [年度选择的条件分布与论文](experiments/diversity/README.md)。下文的旧版本说明保留当时的证据。四海回访里的“忙”均指脚本检查的行动资格，X 系列对照人为控制了该状态。未测到原版因建造而耽误外交。沿用概率和偏好强度只在离线试算中可调。
+
 ## 文件怎么读
 
 - mod 是唯一正式游戏脚本。sihai.mod 采用相对路径，与 sihai/descriptor.mod 对应。

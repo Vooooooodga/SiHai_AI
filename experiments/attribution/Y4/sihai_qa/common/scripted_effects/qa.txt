@@ -1,0 +1,78 @@
+qa_read = {
+    export_resource_income_to_variable = { resource = minerals variable = qa_net }
+    export_resource_stockpile_to_variable = { resource = minerals variable = qa_m }
+    export_resource_stockpile_to_variable = { resource = trade variable = qa_trade }
+    export_resource_stockpile_to_variable = { resource = energy variable = qa_e }
+    export_trigger_value_to_variable = { trigger = fleet_power variable = qa_fleet }
+    log = "SHLAB Y ledger \\[This.qa_m] \\[This.qa_net] \\[This.qa_trade] \\[This.qa_e] \\[This.qa_fleet]"
+    if = { limit = { has_policy_flag = diplo_stance_expansionist } log = "SHLAB Y expansion" }
+    if = { limit = { has_policy_flag = diplo_stance_cooperative } log = "SHLAB Y cooperation" }
+    if = { limit = { can_change_policy = diplomatic_stance } log = "SHLAB Y unlocked" }
+    else = { log = "SHLAB Y locked" }
+    if = { limit = { can_set_policy = { policy = diplomatic_stance option = diplo_stance_cooperative } } log = "SHLAB Y permitted" }
+    if = { limit = { has_country_flag = sh_spare } log = "SHLAB Y sh_spare" }
+    if = { limit = { has_country_flag = sh_tight } log = "SHLAB Y sh_tight" }
+    if = { limit = { has_country_flag = sh_commit } log = "SHLAB Y sh_commit" }
+    if = { limit = { has_country_flag = sh_diplomatic_review } log = "SHLAB Y sh_diplomatic_review" }
+    if = { limit = { has_country_flag = sh_strain_sample } log = "SHLAB Y sh_strain_sample" }
+    if = { limit = { has_country_flag = sh_calm_sample } log = "SHLAB Y sh_calm_sample" }
+    if = { limit = { has_country_flag = sh_self_supply } log = "SHLAB Y sh_self_supply" }
+    if = { limit = { has_country_flag = sh_open_trade } log = "SHLAB Y sh_open_trade" }
+    if = { limit = { has_country_flag = sh_reset } log = "SHLAB Y sh_reset" }
+    if = { limit = { has_country_flag = sh_home } log = "SHLAB Y sh_home" }
+    if = { limit = { has_country_flag = sh_scout } log = "SHLAB Y sh_scout" }
+    if = { limit = { has_country_flag = sh_hold } log = "SHLAB Y sh_hold" }
+    if = { limit = { has_country_flag = sh_bridge } log = "SHLAB Y sh_bridge" }
+    if = { limit = { has_country_flag = sh_guard } log = "SHLAB Y sh_guard" }
+    if = { limit = { has_country_flag = sh_retry_local } log = "SHLAB Y sh_retry_local" }
+    if = { limit = { sh_deficit = yes } log = "SHLAB Y deficit" }
+    if = { limit = { sh_local_work = yes } log = "SHLAB Y domestic" }
+    if = { limit = { sh_active = yes } log = "SHLAB Y active" }
+    if = { limit = { has_resource = { type = minerals amount < 1000 } } log = "SHLAB Y below" }
+    if = { limit = { has_monthly_income = { resource = minerals value < -1 } } log = "SHLAB Y monthly" }
+    if = { limit = { resource_income_compare = { resource = minerals value < -1 } } log = "SHLAB Y balance" }
+    if = { limit = { sh_trade_strain = yes } log = "SHLAB Y stress" }
+    if = { limit = { sh_trade_calm = yes } log = "SHLAB Y secure" }
+    log = "SHLAB Y end"
+}
+qa_link = {
+    if = { limit = { has_country_flag = sh_loss } log = "SHLAB Y sh_loss" }
+    if = { limit = { has_country_flag = sh_due } log = "SHLAB Y sh_due" }
+    if = { limit = { has_country_flag = sh_report } log = "SHLAB Y sh_report" }
+    if = { limit = { has_country_flag = sh_caution } log = "SHLAB Y sh_caution" }
+    if = { limit = { has_country_flag = sh_pace } log = "SHLAB Y sh_pace" }
+    if = { limit = { has_country_flag = sh_retry_local } log = "SHLAB Y sh_retry_local" }
+    if = { limit = { has_country_flag = sh_defend } log = "SHLAB Y sh_defend" }
+    if = { limit = { has_country_flag = sh_asking } log = "SHLAB Y sh_asking" }
+    if = { limit = { has_country_flag = sh_out } log = "SHLAB Y sh_out" }
+    if = { limit = { has_country_flag = sh_wait@from } log = "SHLAB Y sh_wait" }
+    if = { limit = { has_country_flag = sh_source@from } log = "SHLAB Y sh_source" }
+    if = { limit = { has_country_flag = sh_followed@from } log = "SHLAB Y sh_followed" }
+    if = { limit = { has_country_flag = sh_corrected@from } log = "SHLAB Y sh_corrected" }
+    if = { limit = { has_country_flag = sh_helped@from } log = "SHLAB Y sh_helped" }
+    if = { limit = { has_country_flag = sh_useful@from } log = "SHLAB Y sh_useful" }
+    if = { limit = { has_country_flag = sh_missed@from } log = "SHLAB Y sh_missed" }
+    if = { limit = { has_country_flag = sh_unmet@from } log = "SHLAB Y sh_unmet" }
+    if = { limit = { has_country_flag = sh_late_peer@from } log = "SHLAB Y sh_late_peer" }
+    if = { limit = { has_country_flag = sh_prompt@from } log = "SHLAB Y sh_prompt" }
+    if = { limit = { has_country_flag = sh_scored@from } log = "SHLAB Y sh_scored" }
+    if = { limit = { has_country_flag = sh_rx_open@from } log = "SHLAB Y sh_rx_open" }
+    if = { limit = { sh_wait_possible = yes } log = "SHLAB Y waitPossible" }
+    if = { limit = { sh_free = yes } log = "SHLAB Y free" }
+    if = { limit = { sh_can_ask = yes } log = "SHLAB Y canAsk" }
+    if = { limit = { has_intel = { who = from intel = resource_production } } log = "SHLAB Y known" }
+    if = { limit = { from = { sh_contact = yes } } log = "SHLAB Y contact" }
+    if = { limit = { from = { sh_free = yes } } log = "SHLAB Y senderFree" }
+    if = { limit = { from = { sh_surplus = yes } } log = "SHLAB Y surplus" }
+    if = { limit = { from = { has_country_flag = sh_pace } } log = "SHLAB Y senderBusy" }
+    if = { limit = { from = { has_country_flag = sh_reneged@root } } log = "SHLAB Y senderReneged" }
+    if = { limit = { opinion = { who = from value < -25 } } log = "SHLAB Y lowOpinion" }
+    if = { limit = { sh_runway_short = yes } log = "SHLAB Y short" }
+    if = { limit = { has_country_flag = sh_two_prompt@from } log = "SHLAB Y sh_two_prompt" }
+    if = { limit = { has_country_flag = sh_two_late@from } log = "SHLAB Y sh_two_late" }
+    if = { limit = { has_commercial_pact = from } log = "SHLAB Y pact" }
+    if = { limit = { has_defensive_pact = from } log = "SHLAB Y defense" }
+    if = { limit = { has_modifier = shlab_shortage } log = "SHLAB Y artificial pressure" }
+    if = { limit = { has_monthly_income = { resource = minerals value > -1 } } log = "SHLAB Y above minus one" }
+    log = "SHLAB Y done"
+}

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>四海 AI · 随机性与文明差异</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#071a24;color:#edfaf6;font:15px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}main{max-width:1100px;margin:0 auto;padding:34px clamp(14px,4vw,46px)}header{border-bottom:1px solid #325362;margin-bottom:18px;padding-bottom:16px}h1,h2,p{margin:0}h1{font-size:clamp(25px,4vw,40px);font-weight:620;letter-spacing:.02em}p,small,summary{color:#b7cbd1}header small,b,a{color:#78e0d0}a{text-underline-offset:4px}small{font-size:13px}label{display:grid;gap:5px;font-size:14px;color:#b7cbd1}select,button{background:#0e2b39;color:#fff;border-radius:6px;border:1px solid #385a67;font:inherit;padding:7px 12px;cursor:pointer;min-width:0}button[aria-pressed=true]{color:#042027;background:#85e5d5;border-color:#85e5d5}select:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid #ffd183;outline-offset:3px}.fields,.metrics,.buttons,.legend{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.fields label{flex:1;min-width:min(195px,100%)}input{width:100%;accent-color:#74dbca}select{width:100%}.buttons{margin:16px 0;gap:6px}.buttons button{font-size:14px}.metrics{align-items:stretch;gap:8px}.metrics div{background:#102e3b;flex:1 1 180px;border-radius:8px;padding:12px 18px}.metrics strong{font-size:29px;font-weight:530;font-variant-numeric:tabular-nums;display:block}#note{min-height:2em;color:#ffe1a5;margin-top:10px}section{margin:18px 0 24px}h2{font-size:19px;font-weight:560;margin-bottom:4px}.legend{margin:12px 0;gap:7px 17px;font-size:14px}.legend i{display:inline-block;height:11px;width:11px;border-radius:3px;margin-right:6px}.row{display:grid;grid-template-columns:124px 1fr;align-items:center;gap:10px;margin:8px 0}.row:last-child{padding-top:12px;border-top:1px solid #365a67;font-weight:650}.bar{display:flex;border-radius:4px;overflow:hidden;height:30px;outline:1px solid #142e3b}.bar span{color:#061a22;text-align:center;font-size:13px;line-height:30px;overflow:hidden;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:620}details{border-top:1px solid #325362;padding-top:13px}summary{cursor:pointer}details p{font-size:14px;margin:10px 0}footer{margin:24px 0 8px;font-size:13px;color:#8bafb7}@media(max-width:560px){.row{display:block;font-size:13px}.bar span{font-size:12px}.metrics div{flex:1 1 120px;padding:8px}.metrics strong{font-size:23px}body{font-size:14px}.fields{gap:7px}main{padding-top:14px}}
+</style>
+<main>
+<header>
+<small>四海 AI　/　离线决策实验　·　4.6.2</small>
+<h1>大家都在变，文明就更不同吗？</h1>
+<p>让八种文明面对相同局势，比较年度预算方向。试试先选「只取最高」，再选「完全随机」。</p>
+</header>
+<div class="fields">
+<label>阶段<select id="era" aria-label="阶段"></select></label>
+<label>环境<select id="env" aria-label="环境"></select></label>
+<label>条件不变时沿用上次方向　<output id="value">0%</output><input id="carry" type="range" min="0" max="90" value="0" step="5" aria-label="沿用概率"></label>
+</div>
+<div class="buttons" id="choices" role="group" aria-label="选择规则"></div>
+<div class="metrics" aria-live="polite">
+<div><small>全体最常选</small><strong id="top"></strong></div>
+<div><small>相邻两年换方向的概率</small><strong id="changes"></strong></div>
+<div><small>文明类型对选择的解释量</small><strong id="bits"></strong></div>
+</div>
+<p id="note"></p>
+<section>
+<h2>每个色块代表选择概率</h2>
+<div class="legend" id="legend"></div>
+<div id="plot"></div>
+<small>各行合计为 100%，数字四舍五入。假设八种文明数量相同。分布来自脚本权重，尚未统计实局频率。</small>
+</section>
+<details open><summary>这些数字能说明什么？</summary>
+<p>「现行权重」且沿用率为 0% 时，应用四海 0.26.0-rc.5 的普通年度抽选规则。采用难度 4 的合成输入，令所有类型在同一环境下有相同的可选条件。危机、战争、短缺和本地应对会先走其他分支。图中比较预算方向，原版仍负责实际建造。</p>
+<p>其他模式用于推演。对正权重分别取平方根、平方，或仅保留最高项。并列最高时平分。完全随机也只能抽当前有资格的项目。沿用率只作用于条件不变的相邻两年，假设第一年已按本行分布取样。开关不会修改游戏。</p>
+<p>文明解释量是知道文明类型后，下一次选择的不确定性平均减少多少，用比特表示。各文明的概率完全相同就为零。单一最优路线和等概率乱选都可能得到零。数值高也不保证更聪明。</p>
+<p>换向概率等于各行的 1 减去各概率平方和，再取平均并乘以重新抽选率。实际游戏里环境变化、既有工程和历史反应会改变它。八行是用来对照的政体与文化输入，未对所有合法性及组合做全局模拟。</p>
+</details>
+<footer>脚本与复核　<a href="https://github.com/Vooooooodga/SiHai_AI/tree/v0.26.0-rc.5/experiments/diversity">四海 AI · 多样性研究</a>　/　全部计算均在本地完成</footer>
+</main>
+<script>
+"use strict";
+const data=__INPUT__;
+const actions=data.actions,sum=v=>v.reduce((a,b)=>a+b,0);
+__MATH__
+const by=id=>document.getElementById(id);
+const labels=['边疆','本土','对外合作','防务','暂缓'];
+const palette=['#7ad9ca','#ebc47e','#8ebdf5','#f49988','#b5b6cc'];
+const modes=[['完全随机',0],['减弱偏好',.5],['现行权重',1],['加强偏好',2],['只取最高',Infinity]];
+const pct=x=>(x*100).toFixed(1)+'%';
+let mode=2;
+function options(id,values){by(id).innerHTML=values.map((v,i)=>'<option value="'+i+'">'+v+'</option>').join('');by(id).onchange=paint}
+options('era',['早期 · 2220','中期 · 2315','后期 · 2420']);
+options('env',data.environments);
+by('legend').innerHTML=labels.map((v,i)=>'<span><i style="background:'+palette[i]+'"></i>'+v+'</span>').join('');
+modes.forEach(([name],i)=>{
+ const b=document.createElement('button');b.textContent=name;b.onclick=()=>{mode=i;paint()};by('choices').appendChild(b)
+});
+by('carry').oninput=paint;
+function paint(){
+ const year=data.eras[+by('era').value],env=+by('env').value,carry=+by('carry').value/100;
+ const rows=data.scenarios.find(s=>s.year===year&&s.env===env).input.map(p=>transform(p,modes[mode][1]));
+ const r=assess(rows,carry), more=Math.max(...r.mean);
+ const leaders=labels.filter((v,i)=>Math.abs(r.mean[i]-more)<1e-9);
+ by('value').textContent=by('carry').value+'%';
+ [...by('choices').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===mode)));
+ by('top').textContent=(leaders.length===1?leaders[0]:'并列 '+leaders.length+' 项')+' '+pct(more);
+ by('changes').textContent=pct(r.switches);
+ by('bits').textContent=r.between.toFixed(3)+' 比特';
+ by('note').textContent=mode===0?'各文明都对可选方向等概率抽取，文化差异消失。':
+  mode===4&&more>.999?'这一组条件下，所有文明把同一方向排在首位。':
+  carry>0?'保留计划可减少摇摆。在条件不变的假设下，每个文明的长期分布保持不变。':
+  mode===2?'实际权重下的单次选择。相邻两年假设独立抽取，没有计入后续反馈。':
+  '这是对权重的假设性调整。对比各行差异与全体偏向，两者不一定同步。';
+ by('plot').innerHTML=[...rows,r.mean].map((row,i)=>{
+  const label=data.types[i]||'八种文明均值';
+  const desc=row.map((x,j)=>labels[j]+' '+pct(x)).join('　');
+  return '<div class="row"><span>'+label+'</span><div class="bar" role="img" aria-label="'+label+' '+desc+'" title="'+desc+'">'+row.map((x,j)=>'<span style="width:'+(x*100)+'%;background:'+palette[j]+'">'+(x>=.074?Math.round(x*100)+'%':'')+'</span>').join('')+'</div></div>';
+ }).join('');
+}
+paint();
+</script>
+</html>

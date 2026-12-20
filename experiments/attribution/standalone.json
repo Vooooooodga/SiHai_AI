@@ -1,0 +1,281 @@
+{
+  "days": 1800,
+  "galaxy": 68639441,
+  "qa": false,
+  "at_day_1080": {
+    "active": [
+      "人类联邦",
+      "希尔达鲁斯邦联国",
+      "戈尔夫星际实业公司",
+      "圣洁索朗议会",
+      "凶猛希辛虫族",
+      "迪马禅尼天佑皇权国",
+      "科麦西尼统一体"
+    ],
+    "speaker": [
+      "人类联邦",
+      "希尔达鲁斯邦联国",
+      "戈尔夫星际实业公司",
+      "圣洁索朗议会",
+      "迪马禅尼天佑皇权国",
+      "科麦西尼统一体"
+    ],
+    "deficit": [],
+    "contact": []
+  },
+  "receipts": [
+    [
+      "2201.3.8",
+      "SIHAI ORDER ACCEPT"
+    ],
+    [
+      "2201.6.23",
+      "SIHAI ORDER ACCEPT"
+    ],
+    [
+      "2201.11.8",
+      "SIHAI PROJECT DOMESTIC COMPLETED"
+    ],
+    [
+      "2202.2.22",
+      "SIHAI PROJECT DOMESTIC STABLE"
+    ],
+    [
+      "2202.10.23",
+      "SIHAI PROJECT DOMESTIC COMPLETED"
+    ],
+    [
+      "2203.2.7",
+      "SIHAI PROJECT DOMESTIC STABLE"
+    ],
+    [
+      "2203.3.6",
+      "SIHAI PROJECT MINING VERIFIED"
+    ],
+    [
+      "2203.6.21",
+      "SIHAI PROJECT INCONCLUSIVE"
+    ],
+    [
+      "2203.12.5",
+      "SIHAI ORDER ACCEPT"
+    ],
+    [
+      "2203.12.12",
+      "SIHAI ORDER RELEASED"
+    ],
+    [
+      "2204.2.2",
+      "SIHAI PROJECT MINING VERIFIED"
+    ],
+    [
+      "2204.5.17",
+      "SIHAI PROJECT ORBITAL STABLE"
+    ],
+    [
+      "2204.7.2",
+      "SIHAI PROJECT MINING VERIFIED"
+    ],
+    [
+      "2204.9.25",
+      "SIHAI ORDER ACCEPT"
+    ],
+    [
+      "2204.10.17",
+      "SIHAI PROJECT ORBITAL STABLE"
+    ]
+  ],
+  "previous_X6": [
+    [
+      "2201.3.8",
+      "SIHAI ORDER ACCEPT"
+    ],
+    [
+      "2201.6.23",
+      "SIHAI ORDER ACCEPT"
+    ],
+    [
+      "2201.11.8",
+      "SIHAI PROJECT DOMESTIC COMPLETED"
+    ],
+    [
+      "2202.2.22",
+      "SIHAI PROJECT DOMESTIC STABLE"
+    ],
+    [
+      "2202.6.22",
+      "SIHAI PROJECT MINING VERIFIED"
+    ],
+    [
+      "2202.10.7",
+      "SIHAI PROJECT ORBITAL STABLE"
+    ],
+    [
+      "2202.10.23",
+      "SIHAI PROJECT DOMESTIC COMPLETED"
+    ]
+  ],
+  "first_1080_days": [
+    [
+      "2201.3.8",
+      "SIHAI ORDER ACCEPT"
+    ],
+    [
+      "2201.6.23",
+      "SIHAI ORDER ACCEPT"
+    ],
+    [
+      "2201.11.8",
+      "SIHAI PROJECT DOMESTIC COMPLETED"
+    ],
+    [
+      "2202.2.22",
+      "SIHAI PROJECT DOMESTIC STABLE"
+    ],
+    [
+      "2202.10.23",
+      "SIHAI PROJECT DOMESTIC COMPLETED"
+    ]
+  ],
+  "same_as_previous": false,
+  "only_in_X6": [
+    [
+      "2202.6.22",
+      "SIHAI PROJECT MINING VERIFIED"
+    ],
+    [
+      "2202.10.7",
+      "SIHAI PROJECT ORBITAL STABLE"
+    ]
+  ],
+  "snapshots": {
+    "2203": {
+      "人类联邦": {
+        "projects": [],
+        "government": "军事独裁制",
+        "priority": "home"
+      },
+      "希尔达鲁斯邦联国": {
+        "projects": [
+          "home_fit"
+        ],
+        "government": "神权共和制",
+        "priority": "home"
+      },
+      "戈尔夫星际实业公司": {
+        "projects": [],
+        "government": "寰宇企业",
+        "priority": "home"
+      },
+      "圣洁索朗议会": {
+        "projects": [],
+        "government": "神权共和制",
+        "priority": "scout"
+      },
+      "凶猛希辛虫族": {
+        "projects": [],
+        "government": "噬杀蜂群",
+        "priority": "home"
+      },
+      "迪马禅尼天佑皇权国": {
+        "projects": [],
+        "government": "天命帝国",
+        "priority": "hold"
+      },
+      "科麦西尼统一体": {
+        "projects": [],
+        "government": "集体意识",
+        "priority": "scout"
+      }
+    },
+    "2204": {
+      "人类联邦": {
+        "projects": [],
+        "government": "军事独裁制",
+        "priority": "scout"
+      },
+      "希尔达鲁斯邦联国": {
+        "projects": [
+          "home_fit"
+        ],
+        "government": "神权共和制",
+        "priority": "scout"
+      },
+      "戈尔夫星际实业公司": {
+        "projects": [],
+        "government": "寰宇企业",
+        "priority": "home"
+      },
+      "圣洁索朗议会": {
+        "projects": [],
+        "government": "神权共和制",
+        "priority": "home"
+      },
+      "凶猛希辛虫族": {
+        "projects": [],
+        "government": "噬杀蜂群",
+        "priority": "scout"
+      },
+      "迪马禅尼天佑皇权国": {
+        "projects": [],
+        "government": "天命帝国",
+        "priority": "scout"
+      },
+      "科麦西尼统一体": {
+        "projects": [
+          "home_fit"
+        ],
+        "government": "集体意识",
+        "priority": "scout"
+      }
+    },
+    "2205": {
+      "人类联邦": {
+        "projects": [],
+        "government": "军事独裁制",
+        "priority": "home"
+      },
+      "希尔达鲁斯邦联国": {
+        "projects": [
+          "frontier_fit",
+          "home_fit"
+        ],
+        "government": "神权共和制",
+        "priority": "scout"
+      },
+      "戈尔夫星际实业公司": {
+        "projects": [],
+        "government": "寰宇企业",
+        "priority": "scout"
+      },
+      "圣洁索朗议会": {
+        "projects": [],
+        "government": "神权共和制",
+        "priority": "hold"
+      },
+      "凶猛希辛虫族": {
+        "projects": [
+          "frontier_fit"
+        ],
+        "government": "噬杀蜂群",
+        "priority": "home"
+      },
+      "迪马禅尼天佑皇权国": {
+        "projects": [],
+        "government": "天命帝国",
+        "priority": "scout"
+      },
+      "科麦西尼统一体": {
+        "projects": [
+          "home_fit"
+        ],
+        "government": "集体意识",
+        "priority": "scout"
+      }
+    }
+  },
+  "changed_priorities": [
+    5,
+    4
+  ]
+}

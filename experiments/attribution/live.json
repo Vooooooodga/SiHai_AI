@@ -1,0 +1,2618 @@
+{
+  "timely": {
+    "ledger_delta_new_minus_old": {},
+    "rows": [
+      580,
+      572
+    ],
+    "through_day": 191,
+    "identical": 218,
+    "omit": "sh_unmet",
+    "matched_before_decision": 410,
+    "cooperative": [
+      552,
+      null
+    ],
+    "sampled": 19,
+    "ledger_differences": [],
+    "active_orders": [
+      [
+        473,
+        637
+      ],
+      [
+        473,
+        637
+      ]
+    ]
+  },
+  "recovered": {
+    "ledger_delta_new_minus_old": {
+      "616": {
+        "energy": "-769.00000"
+      },
+      "618": {
+        "energy": "-769.00000"
+      },
+      "643": {
+        "energy": "-769.00000"
+      },
+      "650": {
+        "energy": "-769.00000"
+      }
+    },
+    "rows": [
+      624,
+      648
+    ],
+    "through_day": 150,
+    "identical": 216,
+    "omit": "sh_useful",
+    "matched_before_decision": 464,
+    "cooperative": [
+      617,
+      552
+    ],
+    "sampled": 24,
+    "ledger_differences": [
+      616,
+      618,
+      643,
+      650
+    ],
+    "active_orders": [
+      [
+        445,
+        602
+      ],
+      [
+        445,
+        602
+      ]
+    ]
+  },
+  "records": {
+    "Y1": {
+      "72": {
+        "ledger": {
+          "minerals": "820",
+          "net": "-92.324",
+          "trade": "180",
+          "energy": "959.62738",
+          "fleet": "244.24219"
+        },
+        "observations": [
+          "expansion",
+          "locked",
+          "permitted",
+          "monthly",
+          "balance",
+          "sh_loss",
+          "sh_pace",
+          "sh_asking",
+          "sh_out",
+          "sh_wait",
+          "sh_helped",
+          "waitPossible",
+          "contact",
+          "surplus",
+          "senderBusy"
+        ],
+        "events": []
+      },
+      "100": {
+        "ledger": {
+          "minerals": "827.676",
+          "net": "-92.324",
+          "trade": "78.758",
+          "energy": "1038.06886",
+          "fleet": "311.42969"
+        },
+        "observations": [
+          "expansion",
+          "locked",
+          "permitted",
+          "monthly",
+          "balance",
+          "sh_loss",
+          "sh_pace",
+          "sh_asking",
+          "sh_out",
+          "sh_wait",
+          "sh_helped",
+          "waitPossible",
+          "contact",
+          "surplus",
+          "senderBusy"
+        ],
+        "events": []
+      },
+      "103": {
+        "ledger": {
+          "minerals": "827.676",
+          "net": "-92.324",
+          "trade": "78.758",
+          "energy": "1038.06886",
+          "fleet": "311.42969"
+        },
+        "observations": [
+          "expansion",
+          "locked",
+          "permitted",
+          "sh_spare",
+          "monthly",
+          "balance",
+          "sh_loss",
+          "sh_due",
+          "sh_report",
+          "sh_pace",
+          "sh_out",
+          "sh_source",
+          "sh_helped",
+          "waitPossible",
+          "contact",
+          "surplus",
+          "senderBusy"
+        ],
+        "events": []
+      },
+      "162": {
+        "ledger": {
+          "minerals": "547.528",
+          "net": "-87.824",
+          "trade": "136.44012",
+          "energy": "1193.31504",
+          "fleet": "378.61719"
+        },
+        "observations": [
+          "expansion",
+          "locked",
+          "permitted",
+          "sh_spare",
+          "monthly",
+          "balance",
+          "sh_loss",
+          "sh_due",
+          "sh_report",
+          "sh_out",
+          "sh_source",
+          "sh_helped",
+          "waitPossible",
+          "free",
+          "contact",
+          "senderFree",
+          "surplus"
+        ],
+        "events": []
+      },
+      "165": {
+        "ledger": {
+          "minerals": "547.528",
+          "net": "-87.824",
+          "trade": "136.44012",
+          "energy": "1193.31504",
+          "fleet": "378.61719"
+        },
+        "observations": [
+          "expansion",
+          "locked",
+          "permitted",
+          "sh_spare",
+          "monthly",
+          "balance",
+          "sh_loss",
+          "sh_due",
+          "sh_report",
+          "sh_out",
+          "sh_source",
+          "sh_helped",
+          "waitPossible",
+          "free",
+          "contact",
+          "senderFree",
+          "surplus"
+        ],
+        "events": []
+      },
+      "167": {
+        "ledger": {
+          "minerals": "547.528",
+          "net": "-87.824",
+          "trade": "136.44012",
+          "energy": "1193.31504",
+          "fleet": "378.61719"
+        },
+        "observations": [
+          "expansion",
+          "locked",
+          "permitted",
+          "sh_spare",
+          "monthly",
+          "balance",
+          "sh_loss",
+          "sh_report",
+          "sh_pace",
+          "sh_out",
+          "sh_source",
+          "sh_followed",
+          "sh_helped",
+          "sh_prompt",
+          "sh_scored",
+          "sh_rx_open",
+          "waitPossible",
+          "contact",
+          "surplus",
+          "senderBusy"
+        ],
+        "events": []
+      },
+      "190": {
+        "ledger": {
+          "minerals": "459.704",
+          "net": "-87.824",
+          "trade": "165.36424",
+          "energy": "1270.11974",
+          "fleet": "378.61719"
+        },
+        "observations": [
+          "expansion",
+          "locked",
+          "permitted",
+          "sh_spare",
+          "monthly",
+          "balance",
+          "sh_loss",
+          "sh_report",
+          "sh_pace",
+          "sh_out",
+          "sh_source",
+          "sh_followed",
+          "sh_helped",
+          "sh_prompt",
+          "sh_scored",
+          "sh_rx_open",
+          "waitPossible",
+          "contact",
+          "surplus",
+          "senderBusy"
+        ],
+        "events": []
+      },
+      "192": {
+        "ledger": {
+          "minerals": "459.704",
+          "net": "-87.824",
+          "trade": "165.36424",
+          "energy": "1270.11974",
+          "fleet": "378.61719"
+        },
+        "observations": [
+          "expansion",
+          "locked",
+          "permitted",
+          "sh_retry_local",
+          "monthly",
+          "balance",
+          "sh_loss",
+          "sh_pace",
+          "sh_out",
+          "sh_source",
+          "sh_followed",
+          "sh_helped",
+          "sh_prompt",
+          "sh_scored",
+          "sh_rx_open",
+          "waitPossible",
+          "contact",
+          "surplus",
+          "senderBusy"
+        ],
+        "events": []
+      },
+      "207": {
+        "ledger": {
+          "minerals": "559.704",
+          "net": "-87.824",
+          "trade": "35.36424",
+          "energy": "1270.11974",
+          "fleet": "378.61719"
+        },
+        "observations": [
+          "expansion",
+          "locked",
+          "permitted",
+          "sh_retry_local",
+          "monthly",
+          "balance",
+          "sh_loss",
+          "sh_pace",
+          "sh_out",
+          "sh_source",
+          "sh_followed",
+          "sh_helped",
+          "sh_prompt",
+          "sh_scored",
+          "waitPossible",
+          "contact",
+          "surplus",
+          "senderBusy"
+        ],
+        "events": []
+      },
+      "209": {
+        "ledger": {
+          "minerals": "559.704",
+          "net": "-87.824",
+          "trade": "35.36424",
+          "energy": "1270.11974",
+          "fleet": "378.61719"
+        },
+        "observations": [
+          "expansion",
+          "locked",
+          "permitted",
+          "sh_retry_local",
+          "monthly",
+          "balance",
+          "sh_loss",
+          "sh_pace",
+          "sh_out",
+          "sh_source",
+          "sh_followed",
+          "sh_helped",
+          "sh_prompt",
+          "sh_scored",
+          "waitPossible",
+          "contact",
+          "surplus",
+          "senderBusy"
+        ],
+        "events": []
+      },
+      "281": {
+        "ledger": {
+          "minerals": "309.792",
+          "net": "25.736",
+          "trade": "122.46886",
+          "energy": "1496.7174",
+          "fleet": "445.80469"
+        },
+        "observations": [
+          "expansion",
+          "locked",
+          "permitted",
+          "sh_retry_local",
+          "monthly",
+          "sh_loss",
+          "sh_out",
+          "sh_followed",
+          "sh_helped",
+          "sh_prompt",
+          "sh_scored",
+          "waitPossible",
+          "free",
+          "contact",
+          "senderFree",
+          "surplus"
+        ],
+        "events": []
+      },
+      "545": {
+        "ledger": {
+          "minerals": "289.35947",
+          "net": "-90.09296",
+          "trade": "254.02701",
+          "energy": "2139.2977",
+          "fleet": "647.36719"
+        },
+        "observations": [
+          "expansion",
+          "locked",
+          "permitted",
+          "sh_home",
+          "sh_retry_local",
+          "monthly",
+          "balance",
+          "sh_loss",
+          "sh_followed",
+          "sh_helped",
+          "sh_prompt",
+          "waitPossible",
+          "free",
+          "contact",
+          "senderFree",
+          "surplus"
+        ],
+        "events": []
+      },
+      "551": {
+        "ledger": {
+          "minerals": "389.35947",
+          "net": "-90.09296",
+          "trade": "121.60041",
+          "energy": "2139.2977",
+          "fleet": "647.36719"
+        },
+        "observations": [
+          "expansion",
+          "locked",
+          "permitted",
+          "sh_home",
+          "monthly",
+          "balance",
+          "sh_loss",
+          "sh_followed",
+          "sh_helped",
+          "sh_prompt",
+          "waitPossible",
+          "free",
+          "canAsk",
+          "contact",
+          "senderFree",
+          "surplus"
+        ],
+        "events": []
+      },
+      "552": {
+        "ledger": {
+          "minerals": "820",
+          "net": "-90.09296",
+          "trade": "180",
+          "energy": "2139.2977",
+          "fleet": "647.36719"
+        },
+        "observations": [
+          "expansion",
+          "unlocked",
+          "permitted",
+          "sh_home",
+          "monthly",
+          "balance",
+          "sh_loss",
+          "sh_followed",
+          "sh_helped",
+          "sh_prompt",
+          "waitPossible",
+          "free",
+          "canAsk",
+          "contact",
+          "senderFree",
+          "surplus"
+        ],
+        "events": [
+          "standard answer",
+          "controlled SPARE",
+          "native stance changed",
+          "native cooperative",
+          "*STANCE review opened",
+          "*COOPERATIVE 不明帝国",
+          "*SPARE"
+        ]
+      },
+      "553": {
+        "ledger": {
+          "minerals": "820",
+          "net": "-90.09296",
+          "trade": "180",
+          "energy": "2139.2977",
+          "fleet": "647.36719"
+        },
+        "observations": [
+          "cooperation",
+          "locked",
+          "permitted",
+          "sh_spare",
+          "sh_commit",
+          "sh_diplomatic_review",
+          "sh_home",
+          "monthly",
+          "balance",
+          "sh_loss",
+          "sh_due",
+          "sh_report",
+          "sh_source",
+          "sh_followed",
+          "sh_helped",
+          "sh_prompt",
+          "waitPossible",
+          "free",
+          "contact",
+          "senderFree",
+          "surplus"
+        ],
+        "events": []
+      },
+      "616": {
+        "ledger": {
+          "minerals": "439.82277",
+          "net": "-90.08725",
+          "trade": "100.28191",
+          "energy": "2272.49212",
+          "fleet": "647.36719"
+        },
+        "observations": [
+          "cooperation",
+          "locked",
+          "permitted",
+          "sh_spare",
+          "sh_commit",
+          "sh_diplomatic_review",
+          "sh_strain_sample",
+          "sh_home",
+          "monthly",
+          "balance",
+          "sh_loss",
+          "sh_due",
+          "sh_report",
+          "sh_source",
+          "sh_followed",
+          "sh_helped",
+          "sh_prompt",
+          "waitPossible",
+          "free",
+          "contact",
+          "senderFree",
+          "surplus"
+        ],
+        "events": []
+      },
+      "618": {
+        "ledger": {
+          "minerals": "439.82277",
+          "net": "-90.08725",
+          "trade": "100.28191",
+          "energy": "2272.49212",
+          "fleet": "647.36719"
+        },
+        "observations": [
+          "cooperation",
+          "locked",
+          "permitted",
+          "sh_spare",
+          "sh_commit",
+          "sh_diplomatic_review",
+          "sh_strain_sample",
+          "sh_home",
+          "monthly",
+          "balance",
+          "sh_loss",
+          "sh_report",
+          "sh_pace",
+          "sh_source",
+          "sh_followed",
+          "sh_helped",
+          "sh_prompt",
+          "sh_scored",
+          "sh_rx_open",
+          "waitPossible",
+          "contact",
+          "surplus",
+          "senderBusy",
+          "sh_two_prompt"
+        ],
+        "events": []
+      },
+      "643": {
+        "ledger": {
+          "minerals": "249.73849",
+          "net": "-90.08428",
+          "trade": "127.94089",
+          "energy": "2338.18967",
+          "fleet": "647.36719"
+        },
+        "observations": [
+          "cooperation",
+          "locked",
+          "permitted",
+          "sh_commit",
+          "sh_diplomatic_review",
+          "sh_strain_sample",
+          "sh_home",
+          "sh_retry_local",
+          "monthly",
+          "balance",
+          "sh_loss",
+          "sh_pace",
+          "sh_source",
+          "sh_followed",
+          "sh_helped",
+          "sh_prompt",
+          "sh_scored",
+          "sh_rx_open",
+          "waitPossible",
+          "contact",
+          "surplus",
+          "senderBusy",
+          "sh_two_prompt"
+        ],
+        "events": []
+      },
+      "650": {
+        "ledger": {
+          "minerals": "249.73849",
+          "net": "-90.08428",
+          "trade": "127.94089",
+          "energy": "2338.18967",
+          "fleet": "647.36719"
+        },
+        "observations": [
+          "cooperation",
+          "locked",
+          "permitted",
+          "sh_commit",
+          "sh_diplomatic_review",
+          "sh_strain_sample",
+          "sh_home",
+          "sh_retry_local",
+          "monthly",
+          "balance",
+          "sh_loss",
+          "sh_pace",
+          "sh_source",
+          "sh_followed",
+          "sh_helped",
+          "sh_prompt",
+          "sh_scored",
+          "sh_rx_open",
+          "waitPossible",
+          "contact",
+          "surplus",
+          "senderBusy",
+          "sh_two_prompt"
+        ],
+        "events": []
+      }
+    },
+    "Y2": {
+      "72": {
+        "ledger": {
+          "minerals": "820",
+          "net": "-92.324",
+          "trade": "180",
+          "energy": "959.62738",
+          "fleet": "244.24219"
+        },
+        "observations": [
+          "expansion",
+          "locked",
+          "permitted",
+          "monthly",
+          "balance",
+          "sh_loss",
+          "sh_pace",
+          "sh_asking",
+          "sh_out",
+          "sh_wait",
+          "sh_helped",
+          "waitPossible",
+          "contact",
+          "surplus",
+          "senderBusy"
+        ],
+        "events": []
+      },
+      "100": {
+        "ledger": {
+          "minerals": "827.676",
+          "net": "-92.324",
+          "trade": "78.758",
+          "energy": "1038.06886",
+          "fleet": "311.42969"
+        },
+        "observations": [
+          "expansion",
+          "locked",
+          "permitted",
+          "monthly",
+          "balance",
+          "sh_loss",
+          "sh_pace",
+          "sh_asking",
+          "sh_out",
+          "sh_wait",
+          "sh_helped",
+          "waitPossible",
+          "contact",
+          "surplus",
+          "senderBusy"
+        ],
+        "events": []
+      },
+      "103": {
+        "ledger": {
+          "minerals": "827.676",
+          "net": "-92.324",
+          "trade": "78.758",
+          "energy": "1038.06886",
+          "fleet": "311.42969"
+        },
+        "observations": [
+          "expansion",
+          "locked",
+          "permitted",
+          "sh_spare",
+          "monthly",
+          "balance",
+          "sh_loss",
+          "sh_due",
+          "sh_report",
+          "sh_pace",
+          "sh_out",
+          "sh_source",
+          "sh_helped",
+          "waitPossible",
+          "contact",
+          "surplus",
+          "senderBusy"
+        ],
+        "events": []
+      },
+      "162": {
+        "ledger": {
+          "minerals": "547.528",
+          "net": "-87.824",
+          "trade": "136.44012",
+          "energy": "1193.31504",
+          "fleet": "378.61719"
+        },
+        "observations": [
+          "expansion",
+          "locked",
+          "permitted",
+          "sh_spare",
+          "monthly",
+          "balance",
+          "sh_loss",
+          "sh_due",
+          "sh_report",
+          "sh_out",
+          "sh_source",
+          "sh_helped",
+          "waitPossible",
+          "free",
+          "contact",
+          "senderFree",
+          "surplus"
+        ],
+        "events": []
+      },
+      "165": {
+        "ledger": {
+          "minerals": "547.528",
+          "net": "-87.824",
+          "trade": "136.44012",
+          "energy": "1193.31504",
+          "fleet": "378.61719"
+        },
+        "observations": [
+          "expansion",
+          "locked",
+          "permitted",
+          "sh_spare",
+          "monthly",
+          "balance",
+          "sh_loss",
+          "sh_due",
+          "sh_report",
+          "sh_out",
+          "sh_source",
+          "sh_helped",
+          "waitPossible",
+          "free",
+          "contact",
+          "senderFree",
+          "surplus"
+        ],
+        "events": []
+      },
+      "167": {
+        "ledger": {
+          "minerals": "547.528",
+          "net": "-87.824",
+          "trade": "136.44012",
+          "energy": "1193.31504",
+          "fleet": "378.61719"
+        },
+        "observations": [
+          "expansion",
+          "locked",
+          "permitted",
+          "sh_spare",
+          "monthly",
+          "balance",
+          "sh_loss",
+          "sh_report",
+          "sh_pace",
+          "sh_out",
+          "sh_source",
+          "sh_followed",
+          "sh_helped",
+          "sh_prompt",
+          "sh_scored",
+          "sh_rx_open",
+          "waitPossible",
+          "contact",
+          "surplus",
+          "senderBusy"
+        ],
+        "events": []
+      },
+      "190": {
+        "ledger": {
+          "minerals": "459.704",
+          "net": "-87.824",
+          "trade": "165.36424",
+          "energy": "1270.11974",
+          "fleet": "378.61719"
+        },
+        "observations": [
+          "expansion",
+          "locked",
+          "permitted",
+          "sh_spare",
+          "monthly",
+          "balance",
+          "sh_loss",
+          "sh_report",
+          "sh_pace",
+          "sh_out",
+          "sh_source",
+          "sh_followed",
+          "sh_helped",
+          "sh_prompt",
+          "sh_scored",
+          "sh_rx_open",
+          "waitPossible",
+          "contact",
+          "surplus",
+          "senderBusy"
+        ],
+        "events": []
+      },
+      "192": {
+        "ledger": {
+          "minerals": "459.704",
+          "net": "-87.824",
+          "trade": "165.36424",
+          "energy": "1270.11974",
+          "fleet": "378.61719"
+        },
+        "observations": [
+          "expansion",
+          "locked",
+          "permitted",
+          "sh_retry_local",
+          "monthly",
+          "balance",
+          "sh_loss",
+          "sh_pace",
+          "sh_out",
+          "sh_source",
+          "sh_followed",
+          "sh_helped",
+          "sh_unmet",
+          "sh_prompt",
+          "sh_scored",
+          "sh_rx_open",
+          "waitPossible",
+          "contact",
+          "surplus",
+          "senderBusy"
+        ],
+        "events": []
+      },
+      "207": {
+        "ledger": {
+          "minerals": "559.704",
+          "net": "-87.824",
+          "trade": "35.36424",
+          "energy": "1270.11974",
+          "fleet": "378.61719"
+        },
+        "observations": [
+          "expansion",
+          "locked",
+          "permitted",
+          "sh_retry_local",
+          "monthly",
+          "balance",
+          "sh_loss",
+          "sh_pace",
+          "sh_out",
+          "sh_source",
+          "sh_followed",
+          "sh_helped",
+          "sh_unmet",
+          "sh_prompt",
+          "sh_scored",
+          "waitPossible",
+          "contact",
+          "surplus",
+          "senderBusy"
+        ],
+        "events": []
+      },
+      "209": {
+        "ledger": {
+          "minerals": "559.704",
+          "net": "-87.824",
+          "trade": "35.36424",
+          "energy": "1270.11974",
+          "fleet": "378.61719"
+        },
+        "observations": [
+          "expansion",
+          "locked",
+          "permitted",
+          "sh_retry_local",
+          "monthly",
+          "balance",
+          "sh_loss",
+          "sh_pace",
+          "sh_out",
+          "sh_source",
+          "sh_followed",
+          "sh_helped",
+          "sh_unmet",
+          "sh_prompt",
+          "sh_scored",
+          "waitPossible",
+          "contact",
+          "surplus",
+          "senderBusy"
+        ],
+        "events": []
+      },
+      "281": {
+        "ledger": {
+          "minerals": "309.792",
+          "net": "25.736",
+          "trade": "122.46886",
+          "energy": "1496.7174",
+          "fleet": "445.80469"
+        },
+        "observations": [
+          "expansion",
+          "locked",
+          "permitted",
+          "sh_retry_local",
+          "monthly",
+          "sh_loss",
+          "sh_out",
+          "sh_followed",
+          "sh_helped",
+          "sh_unmet",
+          "sh_prompt",
+          "sh_scored",
+          "waitPossible",
+          "free",
+          "contact",
+          "senderFree",
+          "surplus"
+        ],
+        "events": []
+      },
+      "545": {
+        "ledger": {
+          "minerals": "289.35947",
+          "net": "-90.09296",
+          "trade": "254.02701",
+          "energy": "2139.2977",
+          "fleet": "647.36719"
+        },
+        "observations": [
+          "expansion",
+          "locked",
+          "permitted",
+          "sh_home",
+          "sh_retry_local",
+          "monthly",
+          "balance",
+          "sh_loss",
+          "sh_followed",
+          "sh_helped",
+          "sh_unmet",
+          "sh_prompt",
+          "waitPossible",
+          "free",
+          "contact",
+          "senderFree",
+          "surplus"
+        ],
+        "events": []
+      },
+      "551": {
+        "ledger": {
+          "minerals": "389.35947",
+          "net": "-90.09296",
+          "trade": "121.60041",
+          "energy": "2139.2977",
+          "fleet": "647.36719"
+        },
+        "observations": [
+          "expansion",
+          "locked",
+          "permitted",
+          "sh_home",
+          "monthly",
+          "balance",
+          "sh_loss",
+          "sh_followed",
+          "sh_helped",
+          "sh_unmet",
+          "sh_prompt",
+          "waitPossible",
+          "free",
+          "canAsk",
+          "contact",
+          "senderFree",
+          "surplus"
+        ],
+        "events": []
+      },
+      "552": {
+        "ledger": {
+          "minerals": "820",
+          "net": "-90.09296",
+          "trade": "180",
+          "energy": "2139.2977",
+          "fleet": "647.36719"
+        },
+        "observations": [
+          "expansion",
+          "unlocked",
+          "permitted",
+          "sh_home",
+          "monthly",
+          "balance",
+          "sh_loss",
+          "sh_followed",
+          "sh_helped",
+          "sh_unmet",
+          "sh_prompt",
+          "waitPossible",
+          "free",
+          "canAsk",
+          "contact",
+          "senderFree",
+          "surplus"
+        ],
+        "events": [
+          "standard answer",
+          "controlled SPARE",
+          "*SPARE"
+        ]
+      },
+      "553": {
+        "ledger": {
+          "minerals": "820",
+          "net": "-90.09296",
+          "trade": "180",
+          "energy": "2139.2977",
+          "fleet": "647.36719"
+        },
+        "observations": [
+          "expansion",
+          "unlocked",
+          "permitted",
+          "sh_spare",
+          "sh_home",
+          "monthly",
+          "balance",
+          "sh_loss",
+          "sh_due",
+          "sh_report",
+          "sh_source",
+          "sh_followed",
+          "sh_helped",
+          "sh_unmet",
+          "sh_prompt",
+          "waitPossible",
+          "free",
+          "contact",
+          "senderFree",
+          "surplus"
+        ],
+        "events": []
+      },
+      "616": {
+        "ledger": {
+          "minerals": "439.82277",
+          "net": "-90.08725",
+          "trade": "100.28191",
+          "energy": "2272.49212",
+          "fleet": "647.36719"
+        },
+        "observations": [
+          "expansion",
+          "unlocked",
+          "permitted",
+          "sh_spare",
+          "sh_home",
+          "monthly",
+          "balance",
+          "sh_loss",
+          "sh_due",
+          "sh_report",
+          "sh_source",
+          "sh_followed",
+          "sh_helped",
+          "sh_unmet",
+          "sh_prompt",
+          "waitPossible",
+          "free",
+          "contact",
+          "senderFree",
+          "surplus"
+        ],
+        "events": []
+      },
+      "618": {
+        "ledger": {
+          "minerals": "439.82277",
+          "net": "-90.08725",
+          "trade": "100.28191",
+          "energy": "2272.49212",
+          "fleet": "647.36719"
+        },
+        "observations": [
+          "expansion",
+          "unlocked",
+          "permitted",
+          "sh_spare",
+          "sh_home",
+          "monthly",
+          "balance",
+          "sh_loss",
+          "sh_report",
+          "sh_pace",
+          "sh_source",
+          "sh_followed",
+          "sh_helped",
+          "sh_unmet",
+          "sh_prompt",
+          "sh_scored",
+          "sh_rx_open",
+          "waitPossible",
+          "contact",
+          "surplus",
+          "senderBusy",
+          "sh_two_prompt"
+        ],
+        "events": []
+      },
+      "643": {
+        "ledger": {
+          "minerals": "249.73849",
+          "net": "-90.08428",
+          "trade": "127.94089",
+          "energy": "2338.18967",
+          "fleet": "647.36719"
+        },
+        "observations": [
+          "expansion",
+          "unlocked",
+          "permitted",
+          "sh_home",
+          "sh_retry_local",
+          "monthly",
+          "balance",
+          "sh_loss",
+          "sh_pace",
+          "sh_source",
+          "sh_followed",
+          "sh_helped",
+          "sh_unmet",
+          "sh_prompt",
+          "sh_scored",
+          "sh_rx_open",
+          "waitPossible",
+          "contact",
+          "surplus",
+          "senderBusy",
+          "sh_two_prompt"
+        ],
+        "events": []
+      },
+      "650": {
+        "ledger": {
+          "minerals": "249.73849",
+          "net": "-90.08428",
+          "trade": "127.94089",
+          "energy": "2338.18967",
+          "fleet": "647.36719"
+        },
+        "observations": [
+          "expansion",
+          "unlocked",
+          "permitted",
+          "sh_home",
+          "sh_retry_local",
+          "monthly",
+          "balance",
+          "sh_loss",
+          "sh_pace",
+          "sh_source",
+          "sh_followed",
+          "sh_helped",
+          "sh_unmet",
+          "sh_prompt",
+          "sh_scored",
+          "sh_rx_open",
+          "waitPossible",
+          "contact",
+          "surplus",
+          "senderBusy",
+          "sh_two_prompt"
+        ],
+        "events": []
+      }
+    },
+    "Y3": {
+      "72": {
+        "ledger": {
+          "minerals": "820",
+          "net": "-95.844",
+          "trade": "180",
+          "energy": "987.61186",
+          "fleet": "244.24219"
+        },
+        "observations": [
+          "expansion",
+          "locked",
+          "permitted",
+          "monthly",
+          "balance",
+          "sh_loss",
+          "sh_pace",
+          "sh_asking",
+          "sh_out",
+          "sh_wait",
+          "sh_helped",
+          "waitPossible",
+          "contact",
+          "surplus",
+          "senderBusy",
+          "artificial pressure"
+        ],
+        "events": []
+      },
+      "100": {
+        "ledger": {
+          "minerals": "824.156",
+          "net": "-95.844",
+          "trade": "81.648",
+          "energy": "1079.99314",
+          "fleet": "311.42969"
+        },
+        "observations": [
+          "expansion",
+          "locked",
+          "permitted",
+          "monthly",
+          "balance",
+          "sh_loss",
+          "sh_pace",
+          "sh_asking",
+          "sh_out",
+          "sh_wait",
+          "sh_helped",
+          "waitPossible",
+          "contact",
+          "surplus",
+          "senderBusy",
+          "artificial pressure"
+        ],
+        "events": []
+      },
+      "103": {
+        "ledger": {
+          "minerals": "824.156",
+          "net": "-95.844",
+          "trade": "81.648",
+          "energy": "1079.99314",
+          "fleet": "311.42969"
+        },
+        "observations": [
+          "expansion",
+          "locked",
+          "permitted",
+          "sh_spare",
+          "monthly",
+          "balance",
+          "sh_loss",
+          "sh_due",
+          "sh_report",
+          "sh_caution",
+          "sh_pace",
+          "sh_out",
+          "sh_source",
+          "sh_helped",
+          "waitPossible",
+          "contact",
+          "surplus",
+          "senderBusy",
+          "artificial pressure"
+        ],
+        "events": []
+      },
+      "105": {
+        "ledger": {
+          "minerals": "824.156",
+          "net": "-95.844",
+          "trade": "81.648",
+          "energy": "1079.99314",
+          "fleet": "311.42969"
+        },
+        "observations": [
+          "expansion",
+          "locked",
+          "permitted",
+          "sh_spare",
+          "monthly",
+          "balance",
+          "sh_loss",
+          "sh_due",
+          "sh_report",
+          "sh_caution",
+          "sh_pace",
+          "sh_out",
+          "sh_source",
+          "sh_helped",
+          "waitPossible",
+          "contact",
+          "surplus",
+          "senderBusy"
+        ],
+        "events": []
+      },
+      "119": {
+        "ledger": {
+          "minerals": "824.156",
+          "net": "-95.844",
+          "trade": "81.648",
+          "energy": "1079.99314",
+          "fleet": "311.42969"
+        },
+        "observations": [
+          "expansion",
+          "locked",
+          "permitted",
+          "sh_spare",
+          "monthly",
+          "balance",
+          "sh_loss",
+          "sh_due",
+          "sh_report",
+          "sh_caution",
+          "sh_pace",
+          "sh_out",
+          "sh_source",
+          "sh_helped",
+          "waitPossible",
+          "contact",
+          "senderBusy"
+        ],
+        "events": []
+      },
+      "121": {
+        "ledger": {
+          "minerals": "845.672",
+          "net": "21.516",
+          "trade": "113.3595",
+          "energy": "1172.43792",
+          "fleet": "311.42969"
+        },
+        "observations": [
+          "expansion",
+          "locked",
+          "permitted",
+          "sh_spare",
+          "monthly",
+          "sh_loss",
+          "sh_due",
+          "sh_report",
+          "sh_caution",
+          "sh_pace",
+          "sh_out",
+          "sh_source",
+          "sh_helped",
+          "waitPossible",
+          "contact",
+          "surplus",
+          "senderBusy"
+        ],
+        "events": []
+      },
+      "149": {
+        "ledger": {
+          "minerals": "745.672",
+          "net": "21.516",
+          "trade": "113.3595",
+          "energy": "1172.43792",
+          "fleet": "311.42969"
+        },
+        "observations": [
+          "expansion",
+          "locked",
+          "permitted",
+          "sh_spare",
+          "monthly",
+          "sh_loss",
+          "sh_due",
+          "sh_report",
+          "sh_caution",
+          "sh_pace",
+          "sh_out",
+          "sh_source",
+          "sh_helped",
+          "waitPossible",
+          "contact",
+          "surplus",
+          "senderBusy"
+        ],
+        "events": []
+      },
+      "151": {
+        "ledger": {
+          "minerals": "772.438",
+          "net": "26.766",
+          "trade": "146.5935",
+          "energy": "1264.7108",
+          "fleet": "378.61719"
+        },
+        "observations": [
+          "expansion",
+          "locked",
+          "permitted",
+          "sh_loss",
+          "sh_pace",
+          "sh_out",
+          "sh_source",
+          "sh_helped",
+          "contact",
+          "surplus",
+          "senderBusy",
+          "above minus one"
+        ],
+        "events": []
+      },
+      "162": {
+        "ledger": {
+          "minerals": "772.438",
+          "net": "26.766",
+          "trade": "146.5935",
+          "energy": "1264.7108",
+          "fleet": "378.61719"
+        },
+        "observations": [
+          "expansion",
+          "locked",
+          "permitted",
+          "sh_loss",
+          "sh_out",
+          "sh_source",
+          "sh_helped",
+          "free",
+          "contact",
+          "senderFree",
+          "surplus",
+          "above minus one"
+        ],
+        "events": []
+      },
+      "165": {
+        "ledger": {
+          "minerals": "772.438",
+          "net": "26.766",
+          "trade": "146.5935",
+          "energy": "1264.7108",
+          "fleet": "378.61719"
+        },
+        "observations": [
+          "expansion",
+          "locked",
+          "permitted",
+          "sh_loss",
+          "sh_out",
+          "sh_source",
+          "sh_helped",
+          "free",
+          "contact",
+          "senderFree",
+          "surplus",
+          "above minus one"
+        ],
+        "events": []
+      },
+      "167": {
+        "ledger": {
+          "minerals": "772.438",
+          "net": "26.766",
+          "trade": "146.5935",
+          "energy": "1264.7108",
+          "fleet": "378.61719"
+        },
+        "observations": [
+          "expansion",
+          "locked",
+          "permitted",
+          "sh_loss",
+          "sh_out",
+          "sh_source",
+          "sh_helped",
+          "free",
+          "contact",
+          "senderFree",
+          "surplus",
+          "above minus one"
+        ],
+        "events": []
+      },
+      "190": {
+        "ledger": {
+          "minerals": "799.204",
+          "net": "26.766",
+          "trade": "179.891",
+          "energy": "1357.04718",
+          "fleet": "378.61719"
+        },
+        "observations": [
+          "expansion",
+          "locked",
+          "permitted",
+          "sh_loss",
+          "sh_out",
+          "sh_source",
+          "sh_helped",
+          "free",
+          "contact",
+          "senderFree",
+          "surplus",
+          "above minus one"
+        ],
+        "events": []
+      },
+      "192": {
+        "ledger": {
+          "minerals": "799.204",
+          "net": "26.766",
+          "trade": "179.891",
+          "energy": "1357.04718",
+          "fleet": "378.61719"
+        },
+        "observations": [
+          "expansion",
+          "locked",
+          "permitted",
+          "sh_loss",
+          "sh_out",
+          "sh_source",
+          "sh_helped",
+          "free",
+          "contact",
+          "senderFree",
+          "surplus",
+          "above minus one"
+        ],
+        "events": []
+      },
+      "207": {
+        "ledger": {
+          "minerals": "799.204",
+          "net": "26.766",
+          "trade": "179.891",
+          "energy": "1357.04718",
+          "fleet": "378.61719"
+        },
+        "observations": [
+          "expansion",
+          "locked",
+          "permitted",
+          "sh_loss",
+          "sh_out",
+          "sh_source",
+          "sh_helped",
+          "free",
+          "contact",
+          "senderFree",
+          "surplus",
+          "above minus one"
+        ],
+        "events": []
+      },
+      "209": {
+        "ledger": {
+          "minerals": "799.204",
+          "net": "26.766",
+          "trade": "179.891",
+          "energy": "1357.04718",
+          "fleet": "378.61719"
+        },
+        "observations": [
+          "expansion",
+          "locked",
+          "permitted",
+          "sh_loss",
+          "sh_out",
+          "sh_source",
+          "sh_helped",
+          "free",
+          "contact",
+          "senderFree",
+          "surplus",
+          "above minus one"
+        ],
+        "events": []
+      },
+      "281": {
+        "ledger": {
+          "minerals": "779.502",
+          "net": "26.766",
+          "trade": "280.1645",
+          "energy": "1630.65972",
+          "fleet": "512.99219"
+        },
+        "observations": [
+          "expansion",
+          "locked",
+          "permitted",
+          "sh_loss",
+          "sh_out",
+          "sh_helped",
+          "free",
+          "contact",
+          "senderFree",
+          "surplus",
+          "above minus one"
+        ],
+        "events": []
+      },
+      "545": {
+        "ledger": {
+          "minerals": "258.80593",
+          "net": "-92.09045",
+          "trade": "440.79106",
+          "energy": "2408.8983",
+          "fleet": "714.55469"
+        },
+        "observations": [
+          "expansion",
+          "locked",
+          "permitted",
+          "sh_home",
+          "monthly",
+          "balance",
+          "sh_loss",
+          "sh_pace",
+          "sh_helped",
+          "waitPossible",
+          "contact",
+          "senderFree",
+          "surplus",
+          "artificial pressure"
+        ],
+        "events": []
+      },
+      "551": {
+        "ledger": {
+          "minerals": "358.80593",
+          "net": "-92.09045",
+          "trade": "308.36446",
+          "energy": "2408.8983",
+          "fleet": "714.55469"
+        },
+        "observations": [
+          "expansion",
+          "locked",
+          "permitted",
+          "sh_home",
+          "monthly",
+          "balance",
+          "sh_loss",
+          "sh_helped",
+          "waitPossible",
+          "free",
+          "canAsk",
+          "contact",
+          "senderFree",
+          "surplus",
+          "artificial pressure"
+        ],
+        "events": []
+      },
+      "552": {
+        "ledger": {
+          "minerals": "820",
+          "net": "-92.09045",
+          "trade": "180",
+          "energy": "2408.8983",
+          "fleet": "714.55469"
+        },
+        "observations": [
+          "expansion",
+          "unlocked",
+          "permitted",
+          "sh_home",
+          "monthly",
+          "balance",
+          "sh_loss",
+          "sh_helped",
+          "waitPossible",
+          "free",
+          "canAsk",
+          "contact",
+          "senderFree",
+          "surplus",
+          "artificial pressure"
+        ],
+        "events": [
+          "standard answer",
+          "controlled SPARE",
+          "*RESERVE",
+          "*SPARE"
+        ]
+      },
+      "553": {
+        "ledger": {
+          "minerals": "820",
+          "net": "-92.09045",
+          "trade": "180",
+          "energy": "2408.8983",
+          "fleet": "714.55469"
+        },
+        "observations": [
+          "expansion",
+          "unlocked",
+          "permitted",
+          "sh_spare",
+          "sh_home",
+          "monthly",
+          "balance",
+          "sh_loss",
+          "sh_due",
+          "sh_report",
+          "sh_caution",
+          "sh_source",
+          "sh_helped",
+          "waitPossible",
+          "free",
+          "contact",
+          "senderFree",
+          "surplus",
+          "artificial pressure"
+        ],
+        "events": []
+      },
+      "616": {
+        "ledger": {
+          "minerals": "735.81679",
+          "net": "-92.09189",
+          "trade": "106.95353",
+          "energy": "3342.23718",
+          "fleet": "714.55469"
+        },
+        "observations": [
+          "expansion",
+          "unlocked",
+          "permitted",
+          "sh_spare",
+          "sh_home",
+          "monthly",
+          "balance",
+          "sh_loss",
+          "sh_due",
+          "sh_report",
+          "sh_caution",
+          "sh_source",
+          "sh_helped",
+          "waitPossible",
+          "free",
+          "contact",
+          "senderFree",
+          "surplus",
+          "artificial pressure"
+        ],
+        "events": []
+      },
+      "618": {
+        "ledger": {
+          "minerals": "735.81679",
+          "net": "-92.09189",
+          "trade": "106.95353",
+          "energy": "3342.23718",
+          "fleet": "714.55469"
+        },
+        "observations": [
+          "cooperation",
+          "locked",
+          "permitted",
+          "sh_spare",
+          "sh_commit",
+          "sh_diplomatic_review",
+          "sh_home",
+          "monthly",
+          "balance",
+          "sh_loss",
+          "sh_report",
+          "sh_pace",
+          "sh_source",
+          "sh_followed",
+          "sh_helped",
+          "sh_prompt",
+          "sh_scored",
+          "sh_rx_open",
+          "waitPossible",
+          "contact",
+          "surplus",
+          "senderBusy",
+          "artificial pressure"
+        ],
+        "events": []
+      },
+      "643": {
+        "ledger": {
+          "minerals": "543.83232",
+          "net": "-91.98447",
+          "trade": "137.98394",
+          "energy": "3424.03477",
+          "fleet": "714.55469"
+        },
+        "observations": [
+          "cooperation",
+          "locked",
+          "permitted",
+          "sh_commit",
+          "sh_diplomatic_review",
+          "sh_home",
+          "sh_retry_local",
+          "monthly",
+          "balance",
+          "sh_loss",
+          "sh_pace",
+          "sh_source",
+          "sh_followed",
+          "sh_helped",
+          "sh_prompt",
+          "sh_scored",
+          "sh_rx_open",
+          "waitPossible",
+          "contact",
+          "surplus",
+          "senderBusy",
+          "artificial pressure"
+        ],
+        "events": []
+      },
+      "650": {
+        "ledger": {
+          "minerals": "543.83232",
+          "net": "-91.98447",
+          "trade": "137.98394",
+          "energy": "3424.03477",
+          "fleet": "714.55469"
+        },
+        "observations": [
+          "cooperation",
+          "locked",
+          "permitted",
+          "sh_commit",
+          "sh_diplomatic_review",
+          "sh_home",
+          "sh_retry_local",
+          "monthly",
+          "balance",
+          "sh_loss",
+          "sh_pace",
+          "sh_source",
+          "sh_followed",
+          "sh_helped",
+          "sh_prompt",
+          "sh_scored",
+          "sh_rx_open",
+          "waitPossible",
+          "contact",
+          "surplus",
+          "senderBusy"
+        ],
+        "events": []
+      }
+    },
+    "Y4": {
+      "72": {
+        "ledger": {
+          "minerals": "820",
+          "net": "-95.844",
+          "trade": "180",
+          "energy": "987.61186",
+          "fleet": "244.24219"
+        },
+        "observations": [
+          "expansion",
+          "locked",
+          "permitted",
+          "monthly",
+          "balance",
+          "sh_loss",
+          "sh_pace",
+          "sh_asking",
+          "sh_out",
+          "sh_wait",
+          "sh_helped",
+          "waitPossible",
+          "contact",
+          "surplus",
+          "senderBusy",
+          "artificial pressure"
+        ],
+        "events": []
+      },
+      "100": {
+        "ledger": {
+          "minerals": "824.156",
+          "net": "-95.844",
+          "trade": "81.648",
+          "energy": "1079.99314",
+          "fleet": "311.42969"
+        },
+        "observations": [
+          "expansion",
+          "locked",
+          "permitted",
+          "monthly",
+          "balance",
+          "sh_loss",
+          "sh_pace",
+          "sh_asking",
+          "sh_out",
+          "sh_wait",
+          "sh_helped",
+          "waitPossible",
+          "contact",
+          "surplus",
+          "senderBusy",
+          "artificial pressure"
+        ],
+        "events": []
+      },
+      "103": {
+        "ledger": {
+          "minerals": "824.156",
+          "net": "-95.844",
+          "trade": "81.648",
+          "energy": "1079.99314",
+          "fleet": "311.42969"
+        },
+        "observations": [
+          "expansion",
+          "locked",
+          "permitted",
+          "sh_spare",
+          "monthly",
+          "balance",
+          "sh_loss",
+          "sh_due",
+          "sh_report",
+          "sh_caution",
+          "sh_pace",
+          "sh_out",
+          "sh_source",
+          "sh_helped",
+          "waitPossible",
+          "contact",
+          "surplus",
+          "senderBusy",
+          "artificial pressure"
+        ],
+        "events": []
+      },
+      "105": {
+        "ledger": {
+          "minerals": "824.156",
+          "net": "-95.844",
+          "trade": "81.648",
+          "energy": "1079.99314",
+          "fleet": "311.42969"
+        },
+        "observations": [
+          "expansion",
+          "locked",
+          "permitted",
+          "sh_spare",
+          "monthly",
+          "balance",
+          "sh_loss",
+          "sh_due",
+          "sh_report",
+          "sh_caution",
+          "sh_pace",
+          "sh_out",
+          "sh_source",
+          "sh_helped",
+          "waitPossible",
+          "contact",
+          "surplus",
+          "senderBusy"
+        ],
+        "events": []
+      },
+      "119": {
+        "ledger": {
+          "minerals": "824.156",
+          "net": "-95.844",
+          "trade": "81.648",
+          "energy": "1079.99314",
+          "fleet": "311.42969"
+        },
+        "observations": [
+          "expansion",
+          "locked",
+          "permitted",
+          "sh_spare",
+          "monthly",
+          "balance",
+          "sh_loss",
+          "sh_due",
+          "sh_report",
+          "sh_caution",
+          "sh_pace",
+          "sh_out",
+          "sh_source",
+          "sh_helped",
+          "waitPossible",
+          "contact",
+          "senderBusy"
+        ],
+        "events": []
+      },
+      "121": {
+        "ledger": {
+          "minerals": "845.672",
+          "net": "21.516",
+          "trade": "113.3595",
+          "energy": "1172.43792",
+          "fleet": "311.42969"
+        },
+        "observations": [
+          "expansion",
+          "locked",
+          "permitted",
+          "sh_spare",
+          "monthly",
+          "sh_loss",
+          "sh_due",
+          "sh_report",
+          "sh_caution",
+          "sh_pace",
+          "sh_out",
+          "sh_source",
+          "sh_helped",
+          "waitPossible",
+          "contact",
+          "surplus",
+          "senderBusy"
+        ],
+        "events": []
+      },
+      "149": {
+        "ledger": {
+          "minerals": "745.672",
+          "net": "21.516",
+          "trade": "113.3595",
+          "energy": "1172.43792",
+          "fleet": "311.42969"
+        },
+        "observations": [
+          "expansion",
+          "locked",
+          "permitted",
+          "sh_spare",
+          "monthly",
+          "sh_loss",
+          "sh_due",
+          "sh_report",
+          "sh_caution",
+          "sh_pace",
+          "sh_out",
+          "sh_source",
+          "sh_helped",
+          "waitPossible",
+          "contact",
+          "surplus",
+          "senderBusy"
+        ],
+        "events": []
+      },
+      "151": {
+        "ledger": {
+          "minerals": "772.438",
+          "net": "26.766",
+          "trade": "146.5935",
+          "energy": "1264.7108",
+          "fleet": "378.61719"
+        },
+        "observations": [
+          "expansion",
+          "locked",
+          "permitted",
+          "sh_loss",
+          "sh_pace",
+          "sh_out",
+          "sh_source",
+          "sh_helped",
+          "sh_useful",
+          "contact",
+          "surplus",
+          "senderBusy",
+          "above minus one"
+        ],
+        "events": []
+      },
+      "162": {
+        "ledger": {
+          "minerals": "772.438",
+          "net": "26.766",
+          "trade": "146.5935",
+          "energy": "1264.7108",
+          "fleet": "378.61719"
+        },
+        "observations": [
+          "expansion",
+          "locked",
+          "permitted",
+          "sh_loss",
+          "sh_out",
+          "sh_source",
+          "sh_helped",
+          "sh_useful",
+          "free",
+          "contact",
+          "senderFree",
+          "surplus",
+          "above minus one"
+        ],
+        "events": []
+      },
+      "165": {
+        "ledger": {
+          "minerals": "772.438",
+          "net": "26.766",
+          "trade": "146.5935",
+          "energy": "1264.7108",
+          "fleet": "378.61719"
+        },
+        "observations": [
+          "expansion",
+          "locked",
+          "permitted",
+          "sh_loss",
+          "sh_out",
+          "sh_source",
+          "sh_helped",
+          "sh_useful",
+          "free",
+          "contact",
+          "senderFree",
+          "surplus",
+          "above minus one"
+        ],
+        "events": []
+      },
+      "167": {
+        "ledger": {
+          "minerals": "772.438",
+          "net": "26.766",
+          "trade": "146.5935",
+          "energy": "1264.7108",
+          "fleet": "378.61719"
+        },
+        "observations": [
+          "expansion",
+          "locked",
+          "permitted",
+          "sh_loss",
+          "sh_out",
+          "sh_source",
+          "sh_helped",
+          "sh_useful",
+          "free",
+          "contact",
+          "senderFree",
+          "surplus",
+          "above minus one"
+        ],
+        "events": []
+      },
+      "190": {
+        "ledger": {
+          "minerals": "799.204",
+          "net": "26.766",
+          "trade": "179.891",
+          "energy": "1357.04718",
+          "fleet": "378.61719"
+        },
+        "observations": [
+          "expansion",
+          "locked",
+          "permitted",
+          "sh_loss",
+          "sh_out",
+          "sh_source",
+          "sh_helped",
+          "sh_useful",
+          "free",
+          "contact",
+          "senderFree",
+          "surplus",
+          "above minus one"
+        ],
+        "events": []
+      },
+      "192": {
+        "ledger": {
+          "minerals": "799.204",
+          "net": "26.766",
+          "trade": "179.891",
+          "energy": "1357.04718",
+          "fleet": "378.61719"
+        },
+        "observations": [
+          "expansion",
+          "locked",
+          "permitted",
+          "sh_loss",
+          "sh_out",
+          "sh_source",
+          "sh_helped",
+          "sh_useful",
+          "free",
+          "contact",
+          "senderFree",
+          "surplus",
+          "above minus one"
+        ],
+        "events": []
+      },
+      "207": {
+        "ledger": {
+          "minerals": "799.204",
+          "net": "26.766",
+          "trade": "179.891",
+          "energy": "1357.04718",
+          "fleet": "378.61719"
+        },
+        "observations": [
+          "expansion",
+          "locked",
+          "permitted",
+          "sh_loss",
+          "sh_out",
+          "sh_source",
+          "sh_helped",
+          "sh_useful",
+          "free",
+          "contact",
+          "senderFree",
+          "surplus",
+          "above minus one"
+        ],
+        "events": []
+      },
+      "209": {
+        "ledger": {
+          "minerals": "799.204",
+          "net": "26.766",
+          "trade": "179.891",
+          "energy": "1357.04718",
+          "fleet": "378.61719"
+        },
+        "observations": [
+          "expansion",
+          "locked",
+          "permitted",
+          "sh_loss",
+          "sh_out",
+          "sh_source",
+          "sh_helped",
+          "sh_useful",
+          "free",
+          "contact",
+          "senderFree",
+          "surplus",
+          "above minus one"
+        ],
+        "events": []
+      },
+      "281": {
+        "ledger": {
+          "minerals": "779.502",
+          "net": "26.766",
+          "trade": "280.1645",
+          "energy": "1630.65972",
+          "fleet": "512.99219"
+        },
+        "observations": [
+          "expansion",
+          "locked",
+          "permitted",
+          "sh_loss",
+          "sh_out",
+          "sh_helped",
+          "sh_useful",
+          "free",
+          "contact",
+          "senderFree",
+          "surplus",
+          "above minus one"
+        ],
+        "events": []
+      },
+      "545": {
+        "ledger": {
+          "minerals": "258.80593",
+          "net": "-92.09045",
+          "trade": "440.79106",
+          "energy": "2408.8983",
+          "fleet": "714.55469"
+        },
+        "observations": [
+          "expansion",
+          "locked",
+          "permitted",
+          "sh_home",
+          "monthly",
+          "balance",
+          "sh_loss",
+          "sh_pace",
+          "sh_helped",
+          "sh_useful",
+          "waitPossible",
+          "contact",
+          "senderFree",
+          "surplus",
+          "artificial pressure"
+        ],
+        "events": []
+      },
+      "551": {
+        "ledger": {
+          "minerals": "358.80593",
+          "net": "-92.09045",
+          "trade": "308.36446",
+          "energy": "2408.8983",
+          "fleet": "714.55469"
+        },
+        "observations": [
+          "expansion",
+          "locked",
+          "permitted",
+          "sh_home",
+          "monthly",
+          "balance",
+          "sh_loss",
+          "sh_helped",
+          "sh_useful",
+          "waitPossible",
+          "free",
+          "canAsk",
+          "contact",
+          "senderFree",
+          "surplus",
+          "artificial pressure"
+        ],
+        "events": []
+      },
+      "552": {
+        "ledger": {
+          "minerals": "820",
+          "net": "-92.09045",
+          "trade": "180",
+          "energy": "2408.8983",
+          "fleet": "714.55469"
+        },
+        "observations": [
+          "expansion",
+          "unlocked",
+          "permitted",
+          "sh_home",
+          "monthly",
+          "balance",
+          "sh_loss",
+          "sh_helped",
+          "sh_useful",
+          "waitPossible",
+          "free",
+          "canAsk",
+          "contact",
+          "senderFree",
+          "surplus",
+          "artificial pressure"
+        ],
+        "events": [
+          "standard answer",
+          "controlled SPARE",
+          "native stance changed",
+          "native cooperative",
+          "*STANCE review opened",
+          "*COOPERATIVE 不明帝国",
+          "*SPARE"
+        ]
+      },
+      "553": {
+        "ledger": {
+          "minerals": "820",
+          "net": "-92.09045",
+          "trade": "180",
+          "energy": "2408.8983",
+          "fleet": "714.55469"
+        },
+        "observations": [
+          "cooperation",
+          "locked",
+          "permitted",
+          "sh_spare",
+          "sh_commit",
+          "sh_diplomatic_review",
+          "sh_home",
+          "monthly",
+          "balance",
+          "sh_loss",
+          "sh_due",
+          "sh_report",
+          "sh_source",
+          "sh_helped",
+          "sh_useful",
+          "waitPossible",
+          "free",
+          "contact",
+          "senderFree",
+          "surplus",
+          "artificial pressure"
+        ],
+        "events": []
+      },
+      "616": {
+        "ledger": {
+          "minerals": "735.81679",
+          "net": "-92.09189",
+          "trade": "106.95353",
+          "energy": "4111.23718",
+          "fleet": "714.55469"
+        },
+        "observations": [
+          "cooperation",
+          "locked",
+          "permitted",
+          "sh_spare",
+          "sh_commit",
+          "sh_diplomatic_review",
+          "sh_strain_sample",
+          "sh_home",
+          "monthly",
+          "balance",
+          "sh_loss",
+          "sh_due",
+          "sh_report",
+          "sh_source",
+          "sh_helped",
+          "sh_useful",
+          "waitPossible",
+          "free",
+          "contact",
+          "senderFree",
+          "surplus",
+          "artificial pressure"
+        ],
+        "events": []
+      },
+      "618": {
+        "ledger": {
+          "minerals": "735.81679",
+          "net": "-92.09189",
+          "trade": "106.95353",
+          "energy": "4111.23718",
+          "fleet": "714.55469"
+        },
+        "observations": [
+          "cooperation",
+          "locked",
+          "permitted",
+          "sh_spare",
+          "sh_commit",
+          "sh_diplomatic_review",
+          "sh_strain_sample",
+          "sh_home",
+          "monthly",
+          "balance",
+          "sh_loss",
+          "sh_report",
+          "sh_pace",
+          "sh_source",
+          "sh_followed",
+          "sh_helped",
+          "sh_useful",
+          "sh_prompt",
+          "sh_scored",
+          "sh_rx_open",
+          "waitPossible",
+          "contact",
+          "surplus",
+          "senderBusy",
+          "artificial pressure"
+        ],
+        "events": []
+      },
+      "643": {
+        "ledger": {
+          "minerals": "543.83232",
+          "net": "-91.98447",
+          "trade": "137.98394",
+          "energy": "4193.03477",
+          "fleet": "714.55469"
+        },
+        "observations": [
+          "cooperation",
+          "locked",
+          "permitted",
+          "sh_commit",
+          "sh_diplomatic_review",
+          "sh_strain_sample",
+          "sh_home",
+          "sh_retry_local",
+          "monthly",
+          "balance",
+          "sh_loss",
+          "sh_pace",
+          "sh_source",
+          "sh_followed",
+          "sh_helped",
+          "sh_unmet",
+          "sh_prompt",
+          "sh_scored",
+          "sh_rx_open",
+          "waitPossible",
+          "contact",
+          "surplus",
+          "senderBusy",
+          "artificial pressure"
+        ],
+        "events": []
+      },
+      "650": {
+        "ledger": {
+          "minerals": "543.83232",
+          "net": "-91.98447",
+          "trade": "137.98394",
+          "energy": "4193.03477",
+          "fleet": "714.55469"
+        },
+        "observations": [
+          "cooperation",
+          "locked",
+          "permitted",
+          "sh_commit",
+          "sh_diplomatic_review",
+          "sh_strain_sample",
+          "sh_home",
+          "sh_retry_local",
+          "monthly",
+          "balance",
+          "sh_loss",
+          "sh_pace",
+          "sh_source",
+          "sh_followed",
+          "sh_helped",
+          "sh_unmet",
+          "sh_prompt",
+          "sh_scored",
+          "sh_rx_open",
+          "waitPossible",
+          "contact",
+          "surplus",
+          "senderBusy"
+        ],
+        "events": []
+      }
+    }
+  }
+}

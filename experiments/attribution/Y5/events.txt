@@ -1,0 +1,86 @@
+[15:24:24][game_application.cpp:264]: Game Version: Corona Borealis v4.6.2
+[15:25:24][gamestate.cpp:7017]: Generating Galaxy! Random seed for the launch option: random=1212326041
+[15:25:24][galaxy_generator.cpp:4569]: Generating World! Specified Seed: 68639441
+[15:25:39][effect_impl.cpp:22746]: [2200.1.1] Log effect, file:  line: 1. SHLIVE Y5 isolated
+[15:26:21][effect_impl.cpp:22746]: [2201.3.8] Log effect, common/scripted_effects/sihai_orders.txt:10 @ scripted effect sh_note_kind at common/scripted_effects/sihai_orders.txt:17 @ scripted effect sh_note_district at file: events/sihai_orders.txt line: 16. SIHAI ORDER ACCEPT
+[15:26:30][effect_impl.cpp:22746]: [2201.6.23] Log effect, common/scripted_effects/sihai_orders.txt:10 @ scripted effect sh_note_kind at common/scripted_effects/sihai_orders.txt:15 @ scripted effect sh_note_district at file: events/sihai_orders.txt line: 16. SIHAI ORDER ACCEPT
+[15:26:42][effect_impl.cpp:22746]: [2201.11.8] Log effect, common/scripted_effects/sihai_orders.txt:118 @ scripted effect sh_order_close at file: events/sihai_projects.txt line: 112. SIHAI PROJECT DOMESTIC COMPLETED
+[15:26:51][effect_impl.cpp:22746]: [2202.2.22] Log effect, file: events/sihai_projects.txt line: 77. SIHAI PROJECT DOMESTIC STABLE
+[15:27:12][effect_impl.cpp:22746]: [2202.10.23] Log effect, common/scripted_effects/sihai_orders.txt:118 @ scripted effect sh_order_close at file: events/sihai_projects.txt line: 112. SIHAI PROJECT DOMESTIC COMPLETED
+[15:27:36][effect_impl.cpp:22746]: [2203.1.1] Log effect, file:  line: 1. SHLIVE Y5 isolated
+[15:27:42][effect_impl.cpp:22746]: [2203.1.1] Log effect, file:  line: 1. SHLIVE Y5 active 人类联邦
+[15:27:42][effect_impl.cpp:22746]: [2203.1.1] Log effect, file:  line: 1. SHLIVE Y5 speaker 人类联邦
+[15:27:42][effect_impl.cpp:22746]: [2203.1.1] Log effect, file:  line: 1. SHLIVE Y5 active 希尔达鲁斯邦联国
+[15:27:42][effect_impl.cpp:22746]: [2203.1.1] Log effect, file:  line: 1. SHLIVE Y5 speaker 希尔达鲁斯邦联国
+[15:27:42][effect_impl.cpp:22746]: [2203.1.1] Log effect, file:  line: 1. SHLIVE Y5 active 戈尔夫星际实业公司
+[15:27:42][effect_impl.cpp:22746]: [2203.1.1] Log effect, file:  line: 1. SHLIVE Y5 speaker 戈尔夫星际实业公司
+[15:27:42][effect_impl.cpp:22746]: [2203.1.1] Log effect, file:  line: 1. SHLIVE Y5 active 圣洁索朗议会
+[15:27:42][effect_impl.cpp:22746]: [2203.1.1] Log effect, file:  line: 1. SHLIVE Y5 speaker 圣洁索朗议会
+[15:27:42][effect_impl.cpp:22746]: [2203.1.1] Log effect, file:  line: 1. SHLIVE Y5 active 凶猛希辛虫族
+[15:27:42][effect_impl.cpp:22746]: [2203.1.1] Log effect, file:  line: 1. SHLIVE Y5 active 迪马禅尼天佑皇权国
+[15:27:42][effect_impl.cpp:22746]: [2203.1.1] Log effect, file:  line: 1. SHLIVE Y5 speaker 迪马禅尼天佑皇权国
+[15:27:42][effect_impl.cpp:22746]: [2203.1.1] Log effect, file:  line: 1. SHLIVE Y5 active 科麦西尼统一体
+[15:27:42][effect_impl.cpp:22746]: [2203.1.1] Log effect, file:  line: 1. SHLIVE Y5 speaker 科麦西尼统一体
+[15:27:50][effect_impl.cpp:22746]: [2203.1.1] Log effect, file:  line: 1. SHLIVE Y5 end
+[15:28:17][effect_impl.cpp:22746]: [2203.1.1] Log effect, file:  line: 1. SHLIVE Y5 actor 人类联邦 军事独裁制
+[15:28:17][effect_impl.cpp:22746]: [2203.1.1] Log effect, file:  line: 1. SHLIVE Y5 actor 希尔达鲁斯邦联国 神权共和制
+[15:28:17][effect_impl.cpp:22746]: [2203.1.1] Log effect, file:  line: 1. SHLIVE Y5 actor 戈尔夫星际实业公司 寰宇企业
+[15:28:17][effect_impl.cpp:22746]: [2203.1.1] Log effect, file:  line: 1. SHLIVE Y5 actor 圣洁索朗议会 神权共和制
+[15:28:17][effect_impl.cpp:22746]: [2203.1.1] Log effect, file:  line: 1. SHLIVE Y5 actor 凶猛希辛虫族 噬杀蜂群
+[15:28:17][effect_impl.cpp:22746]: [2203.1.1] Log effect, file:  line: 1. SHLIVE Y5 actor 迪马禅尼天佑皇权国 天命帝国
+[15:28:17][effect_impl.cpp:22746]: [2203.1.1] Log effect, file:  line: 1. SHLIVE Y5 actor 科麦西尼统一体 集体意识
+[15:28:18][effect_impl.cpp:22746]: [2203.1.1] Log effect, file:  line: 1. SHLIVE Y5 home 人类联邦
+[15:28:18][effect_impl.cpp:22746]: [2203.1.1] Log effect, file:  line: 1. SHLIVE Y5 home 希尔达鲁斯邦联国
+[15:28:18][effect_impl.cpp:22746]: [2203.1.1] Log effect, file:  line: 1. SHLIVE Y5 home 戈尔夫星际实业公司
+[15:28:18][effect_impl.cpp:22746]: [2203.1.1] Log effect, file:  line: 1. SHLIVE Y5 scout 圣洁索朗议会
+[15:28:18][effect_impl.cpp:22746]: [2203.1.1] Log effect, file:  line: 1. SHLIVE Y5 home 凶猛希辛虫族
+[15:28:18][effect_impl.cpp:22746]: [2203.1.1] Log effect, file:  line: 1. SHLIVE Y5 hold 迪马禅尼天佑皇权国
+[15:28:18][effect_impl.cpp:22746]: [2203.1.1] Log effect, file:  line: 1. SHLIVE Y5 scout 科麦西尼统一体
+[15:30:35][effect_impl.cpp:22746]: [2203.1.1] Log effect, file:  line: 1. SHLIVE Y5 home_fit 希尔达鲁斯邦联国
+[15:30:36][effect_impl.cpp:22746]: [2203.1.1] Log effect, file:  line: 1. SHLIVE Y5 snapshot
+[15:30:50][effect_impl.cpp:22746]: [2203.2.7] Log effect, file: events/sihai_projects.txt line: 77. SIHAI PROJECT DOMESTIC STABLE
+[15:30:53][effect_impl.cpp:22746]: [2203.3.6] Log effect, file: events/sihai_projects.txt line: 23. SIHAI PROJECT MINING VERIFIED
+[15:31:02][effect_impl.cpp:22746]: [2203.6.21] Log effect, file: events/sihai_projects.txt line: 92. SIHAI PROJECT INCONCLUSIVE
+[15:31:18][effect_impl.cpp:22746]: [2203.12.5] Log effect, common/scripted_effects/sihai_orders.txt:10 @ scripted effect sh_note_kind at common/scripted_effects/sihai_orders.txt:13 @ scripted effect sh_note_district at file: events/sihai_orders.txt line: 16. SIHAI ORDER ACCEPT
+[15:31:18][effect_impl.cpp:22746]: [2203.12.12] Log effect, common/scripted_effects/sihai_orders.txt:97 @ scripted effect sh_abandon_site at file: events/sihai_orders.txt line: 49. SIHAI ORDER RELEASED
+[15:31:26][effect_impl.cpp:22746]: [2204.1.1] Log effect, file:  line: 1. SHLIVE Y5 actor 人类联邦 军事独裁制
+[15:31:26][effect_impl.cpp:22746]: [2204.1.1] Log effect, file:  line: 1. SHLIVE Y5 actor 希尔达鲁斯邦联国 神权共和制
+[15:31:26][effect_impl.cpp:22746]: [2204.1.1] Log effect, file:  line: 1. SHLIVE Y5 actor 戈尔夫星际实业公司 寰宇企业
+[15:31:26][effect_impl.cpp:22746]: [2204.1.1] Log effect, file:  line: 1. SHLIVE Y5 actor 圣洁索朗议会 神权共和制
+[15:31:26][effect_impl.cpp:22746]: [2204.1.1] Log effect, file:  line: 1. SHLIVE Y5 actor 凶猛希辛虫族 噬杀蜂群
+[15:31:26][effect_impl.cpp:22746]: [2204.1.1] Log effect, file:  line: 1. SHLIVE Y5 actor 迪马禅尼天佑皇权国 天命帝国
+[15:31:26][effect_impl.cpp:22746]: [2204.1.1] Log effect, file:  line: 1. SHLIVE Y5 actor 科麦西尼统一体 集体意识
+[15:31:27][effect_impl.cpp:22746]: [2204.1.1] Log effect, file:  line: 1. SHLIVE Y5 scout 人类联邦
+[15:31:27][effect_impl.cpp:22746]: [2204.1.1] Log effect, file:  line: 1. SHLIVE Y5 scout 希尔达鲁斯邦联国
+[15:31:27][effect_impl.cpp:22746]: [2204.1.1] Log effect, file:  line: 1. SHLIVE Y5 home 戈尔夫星际实业公司
+[15:31:27][effect_impl.cpp:22746]: [2204.1.1] Log effect, file:  line: 1. SHLIVE Y5 home 圣洁索朗议会
+[15:31:27][effect_impl.cpp:22746]: [2204.1.1] Log effect, file:  line: 1. SHLIVE Y5 scout 凶猛希辛虫族
+[15:31:27][effect_impl.cpp:22746]: [2204.1.1] Log effect, file:  line: 1. SHLIVE Y5 scout 迪马禅尼天佑皇权国
+[15:31:27][effect_impl.cpp:22746]: [2204.1.1] Log effect, file:  line: 1. SHLIVE Y5 scout 科麦西尼统一体
+[15:31:34][effect_impl.cpp:22746]: [2204.1.1] Log effect, file:  line: 1. SHLIVE Y5 home_fit 希尔达鲁斯邦联国
+[15:31:34][effect_impl.cpp:22746]: [2204.1.1] Log effect, file:  line: 1. SHLIVE Y5 home_fit 科麦西尼统一体
+[15:31:34][effect_impl.cpp:22746]: [2204.1.1] Log effect, file:  line: 1. SHLIVE Y5 snapshot
+[15:31:41][effect_impl.cpp:22746]: [2204.2.2] Log effect, file: events/sihai_projects.txt line: 23. SIHAI PROJECT MINING VERIFIED
+[15:31:50][effect_impl.cpp:22746]: [2204.5.17] Log effect, file: events/sihai_projects.txt line: 73. SIHAI PROJECT ORBITAL STABLE
+[15:31:54][effect_impl.cpp:22746]: [2204.7.2] Log effect, file: events/sihai_projects.txt line: 23. SIHAI PROJECT MINING VERIFIED
+[15:32:02][effect_impl.cpp:22746]: [2204.9.25] Log effect, common/scripted_effects/sihai_orders.txt:10 @ scripted effect sh_note_kind at common/scripted_effects/sihai_orders.txt:13 @ scripted effect sh_note_district at file: events/sihai_orders.txt line: 16. SIHAI ORDER ACCEPT
+[15:32:04][effect_impl.cpp:22746]: [2204.10.17] Log effect, file: events/sihai_projects.txt line: 73. SIHAI PROJECT ORBITAL STABLE
+[15:32:19][effect_impl.cpp:22746]: [2205.1.1] Log effect, file:  line: 1. SHLIVE Y5 actor 人类联邦 军事独裁制
+[15:32:19][effect_impl.cpp:22746]: [2205.1.1] Log effect, file:  line: 1. SHLIVE Y5 actor 希尔达鲁斯邦联国 神权共和制
+[15:32:19][effect_impl.cpp:22746]: [2205.1.1] Log effect, file:  line: 1. SHLIVE Y5 actor 戈尔夫星际实业公司 寰宇企业
+[15:32:19][effect_impl.cpp:22746]: [2205.1.1] Log effect, file:  line: 1. SHLIVE Y5 actor 圣洁索朗议会 神权共和制
+[15:32:19][effect_impl.cpp:22746]: [2205.1.1] Log effect, file:  line: 1. SHLIVE Y5 actor 凶猛希辛虫族 噬杀蜂群
+[15:32:19][effect_impl.cpp:22746]: [2205.1.1] Log effect, file:  line: 1. SHLIVE Y5 actor 迪马禅尼天佑皇权国 天命帝国
+[15:32:19][effect_impl.cpp:22746]: [2205.1.1] Log effect, file:  line: 1. SHLIVE Y5 actor 科麦西尼统一体 集体意识
+[15:32:20][effect_impl.cpp:22746]: [2205.1.1] Log effect, file:  line: 1. SHLIVE Y5 home 人类联邦
+[15:32:20][effect_impl.cpp:22746]: [2205.1.1] Log effect, file:  line: 1. SHLIVE Y5 scout 希尔达鲁斯邦联国
+[15:32:20][effect_impl.cpp:22746]: [2205.1.1] Log effect, file:  line: 1. SHLIVE Y5 scout 戈尔夫星际实业公司
+[15:32:20][effect_impl.cpp:22746]: [2205.1.1] Log effect, file:  line: 1. SHLIVE Y5 hold 圣洁索朗议会
+[15:32:20][effect_impl.cpp:22746]: [2205.1.1] Log effect, file:  line: 1. SHLIVE Y5 home 凶猛希辛虫族
+[15:32:20][effect_impl.cpp:22746]: [2205.1.1] Log effect, file:  line: 1. SHLIVE Y5 scout 迪马禅尼天佑皇权国
+[15:32:20][effect_impl.cpp:22746]: [2205.1.1] Log effect, file:  line: 1. SHLIVE Y5 scout 科麦西尼统一体
+[15:32:25][effect_impl.cpp:22746]: [2205.1.1] Log effect, file:  line: 1. SHLIVE Y5 frontier_fit 希尔达鲁斯邦联国
+[15:32:25][effect_impl.cpp:22746]: [2205.1.1] Log effect, file:  line: 1. SHLIVE Y5 home_fit 希尔达鲁斯邦联国
+[15:32:25][effect_impl.cpp:22746]: [2205.1.1] Log effect, file:  line: 1. SHLIVE Y5 frontier_fit 凶猛希辛虫族
+[15:32:25][effect_impl.cpp:22746]: [2205.1.1] Log effect, file:  line: 1. SHLIVE Y5 home_fit 科麦西尼统一体
+[15:32:25][effect_impl.cpp:22746]: [2205.1.1] Log effect, file:  line: 1. SHLIVE Y5 snapshot
