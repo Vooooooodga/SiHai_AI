@@ -1,0 +1,61 @@
+# Only the local signatory keeps an observation. Check both roles again
+# after the short delay and before every subsequent reading.
+sh_bond28_observer = {
+    sh_028_active = yes
+    sh_speaker = yes
+    is_difficulty > 2
+}
+sh_bond28_pair = {
+    sh_bond28_observer = yes
+    exists = from
+    NOT = { is_same_value = from }
+    has_communications = from
+    NOT = { is_at_war_with = from }
+    from = {
+        has_communications = root
+        OR = { sh_player28_peer = yes sh_bond28_observer = yes }
+    }
+}
+sh_bond28_same = {
+    OR = {
+        AND = { has_country_flag = sh_bond28_human@$PEER$ $PEER$ = { is_ai = no } }
+        AND = { has_country_flag = sh_bond28_ai@$PEER$ $PEER$ = { is_ai = yes } }
+    }
+}
+sh_bond28_wary = {
+    has_country_flag = sh_bond28_caution@$PEER$
+    is_difficulty > 2
+    sh_028_active = yes
+    sh_bond28_same = { PEER = $PEER$ }
+}
+# A diplomatic mission requires current evidence on the exact security
+# agreement that ended. Re-signing ends that reason for a recall.
+sh_bond28_severe = {
+    sh_bond28_wary = { PEER = $PEER$ }
+    OR = {
+        AND = {
+            has_country_flag = sh_bond28_lost_defence@$PEER$
+            NOT = { has_defensive_pact = $PEER$ }
+            has_opinion_modifier = { who = $PEER$ modifier = opinion_broke_defensive_pact }
+        }
+        AND = {
+            has_country_flag = sh_bond28_lost_peace@$PEER$
+            NOT = { has_non_aggression_pact = $PEER$ }
+            has_opinion_modifier = { who = $PEER$ modifier = opinion_broke_non_aggression_pact }
+        }
+    }
+}
+sh_bond28_open = {
+    OR = {
+        has_country_flag = sh_bond28_defence@from
+        has_country_flag = sh_bond28_peace@from
+        has_country_flag = sh_bond28_trade@from
+        has_country_flag = sh_bond28_science@from
+    }
+}
+
+sh_bond28_commerce = {
+    sh_028_active = yes
+    has_country_flag = sh_bond28_trade@$PEER$
+    NOT = { has_country_flag = sh_bond28_queued@$PEER$ }
+}

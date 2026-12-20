@@ -25,7 +25,13 @@ country_event = {
                 }
                 set_timed_country_flag = { flag = sh_repeated_claim@root days = 720 }
             }
-            if = { limit = { sh_028_active = yes } remove_country_flag = sh_hurt28_relief@root }
+            if = {
+                limit = { sh_028_active = yes }
+                remove_country_flag = sh_hurt28_relief@root
+                sh_rep28_clear_credit = { PEER = root }
+                remove_country_flag = sh_bond28_step@root
+                remove_country_flag = sh_helped@root
+            }
             remove_country_flag = sh_fc28_recent@root
             remove_country_flag = sh_fc28_counted@root
             remove_country_flag = sh_fc28_verify@root

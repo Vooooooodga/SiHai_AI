@@ -5,17 +5,30 @@ sh_rep28_cooperate = {
     if = {
         limit = {
             sh_028_active = yes
-            is_difficulty > 3
-            NOT = { has_country_flag = sh_rep28_gap@from }
+            is_difficulty > 2
+            NOR = {
+                has_country_flag = sh_rep28_gap@from
+                has_country_flag = sh_incoming_claim@from
+                sh_attribution = { PEER = from }
+                sh_disputed = { PEER = from }
+            }
         }
+        # A completed observation can repair the relationship or earn credit once.
         if = {
-            limit = { has_country_flag = sh_rep28_cooperation@from }
-            remove_country_flag = sh_rep28_repeat@from
-            set_timed_country_flag = { flag = sh_rep28_repeat@from days = 1800 }
-            log = "SIHAI REPUTATION repeated cooperation"
+            limit = { sh_bond28_wary = { PEER = from } }
+            sh_bond28_repair = yes
         }
-        remove_country_flag = sh_rep28_cooperation@from
-        set_timed_country_flag = { flag = sh_rep28_cooperation@from days = 2520 }
+        else_if = {
+            limit = { is_difficulty > 3 }
+            if = {
+                limit = { has_country_flag = sh_rep28_cooperation@from }
+                remove_country_flag = sh_rep28_repeat@from
+                set_timed_country_flag = { flag = sh_rep28_repeat@from days = 1800 }
+                log = "SIHAI REPUTATION repeated cooperation"
+            }
+            remove_country_flag = sh_rep28_cooperation@from
+            set_timed_country_flag = { flag = sh_rep28_cooperation@from days = 2520 }
+        }
     }
 }
 sh_rep28_clear_credit = {

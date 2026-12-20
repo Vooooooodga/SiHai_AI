@@ -77,6 +77,7 @@ sh_access_candidate = {
             NOT = { has_closed_borders = prev }
             AND = {
                 is_difficulty > 3
+                NOT = { sh_bond28_wary = { PEER = prev } }
                 OR = {
                     has_country_flag = sh_followed@prev
                     has_country_flag = sh_helped@prev

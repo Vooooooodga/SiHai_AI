@@ -2,6 +2,16 @@
 
 按 [需求原表](requirements.psv) 编号。[M4](LIVE-M4.zh.md)只测了修订前的 `f40001b`。0.26.0 朋友包修正一处旧情报调用，[0.27.0](INTEGRATION-027.zh.md)、[0.27.1](INTELLIGENCE-0271.zh.md) 和 [0.27.2](DEVELOPMENT-0272.zh.md) 的变化尚未进游戏。“实测片段”只代表已观察到的局部现象。参见[改动清单](../CURRENT.zh.md)和[任务书](../GOAL.zh.md)。
 
+## 0.28.21 增补　[仅静态检查]
+
+| 需求 | 实现 | 尚未核实 |
+|---|---|---|
+| 05、07、09、25、31、54 | [签约后双边观察](../mod/sihai/events/sihai_bonds.txt)按同一对象和协定类型核对本国的[原版评价变化](../mod/sihai/common/scripted_effects/sihai_bonds.txt)，影响询价、答复和通行。按两次分开的合作[重建信用](../mod/sihai/common/scripted_effects/sihai_reputation.txt) | 引擎实际记在哪一方、快速重签、玩家提供消息、跨年检查和时限 |
+| 15、24、30、32、33 | [安全协定中止](../mod/sihai/common/scripted_triggers/sihai_bonds.txt)配合额外理由触发[特使复议](../mod/sihai/common/scripted_triggers/sihai_envoy.txt)。沿用原有授权、停战保护和同人复核。受索地者失去对索地方的合作加权 | 议会否决、原版重新派遣、公开通知和实际通行邀请频率 |
+| 27、55、60 | 年度抽查只在有观察中的协议时遍历本国关系。商业复核去重。复联和接管清理来源。无旧证据时不推断历史 | 大图长期用时、同日顺序、跨版本读写和回退 |
+
+[实现依据和验收条件](INTEGRATION-02821.zh.md)
+
 ## 0.28.20 增补　[仅静态检查]
 
 | 需求 | 实现 | 尚未核实 |
@@ -342,7 +352,7 @@
 
 ## 逐文件索引
 
-下表按文件名分组，列出当前开发包的全部 241 个 TXT。前缀含义见上表。数字只列在该文件定义的事件，不含调用。
+下表按文件名分组，列出当前开发包的全部 245 个 TXT。前缀含义见上表。数字只列在该文件定义的事件，不含调用。
 
 |文件名|原生文件|事件编号|
 |---|---|---|
@@ -353,6 +363,7 @@
 | `sihai_arsenal.txt` | [F](../mod/sihai/common/scripted_effects/sihai_arsenal.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_arsenal.txt) · [E](../mod/sihai/events/sihai_arsenal.txt) | 186、187、188、189、190 |
 | `sihai_attention.txt` | [F](../mod/sihai/common/scripted_effects/sihai_attention.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_attention.txt) | — |
 | `sihai_attack.txt` | [E](../mod/sihai/events/sihai_attack.txt) | 32 |
+| `sihai_bonds.txt` | [O](../mod/sihai/common/on_actions/sihai_bonds.txt) · [F](../mod/sihai/common/scripted_effects/sihai_bonds.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_bonds.txt) · [E](../mod/sihai/events/sihai_bonds.txt) | 427、428、429、430 |
 | `sihai_bulletin.txt` | [F](../mod/sihai/common/scripted_effects/sihai_bulletin.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_bulletin.txt) · [E](../mod/sihai/events/sihai_bulletin.txt) | 202、203、204、205、206、207 |
 | `sihai_cabinet.txt` | [F](../mod/sihai/common/scripted_effects/sihai_cabinet.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_cabinet.txt) · [E](../mod/sihai/events/sihai_cabinet.txt) | 200、201 |
 | `sihai_calibration.txt` | [F](../mod/sihai/common/scripted_effects/sihai_calibration.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_calibration.txt) | — |

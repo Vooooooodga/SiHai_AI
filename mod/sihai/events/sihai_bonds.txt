@@ -1,0 +1,96 @@
+namespace = sihaiwater
+
+# ROOT accepted, FROM proposed. Only an eligible AI can keep its own notes.
+country_event = {
+    id = sihaiwater.427
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        exists = from
+        NOT = { is_same_value = from }
+        has_communications = from
+        from = { has_communications = root }
+        OR = { sh_bond28_observer = yes sh_player28_peer = yes }
+        from = { OR = { sh_bond28_observer = yes sh_player28_peer = yes } }
+    }
+    immediate = {
+        if = {
+            limit = { sh_bond28_observer = yes }
+            sh_bond28_prime = { PEER = from }
+            country_event = { id = sihaiwater.428 days = 2 scopes = { from = from } }
+        }
+        from = {
+            if = {
+                limit = { sh_bond28_observer = yes }
+                sh_bond28_prime = { PEER = root }
+                country_event = { id = sihaiwater.428 days = 2 scopes = { from = root } }
+            }
+        }
+    }
+}
+
+# Read each actual agreement after signing. An already missing agreement,
+# an old negative modifier or an unobserved former deal is not a baseline.
+country_event = {
+    id = sihaiwater.428
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        sh_bond28_pair = yes
+        sh_bond28_same = { PEER = from }
+        has_country_flag = sh_bond28_pending@from
+    }
+    immediate = {
+        remove_country_flag = sh_bond28_pending@from
+        if = {
+            limit = { has_country_flag = sh_bond28_watch@from }
+            sh_bond28_read = yes
+        }
+        sh_bond28_record = yes
+    }
+}
+
+# No daily loop or global country scan. Once a year visit only relations
+# marked by this observer. Close the national gate after the last case.
+country_event = {
+    id = sihaiwater.429
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_028_active = yes has_country_flag = sh_bond28_live }
+    immediate = {
+        every_relation = {
+            limit = {
+                root = {
+                    has_country_flag = sh_bond28_watch@prev
+                    NOT = { has_country_flag = sh_bond28_queued@prev }
+                }
+            }
+            root = { country_event = { id = sihaiwater.430 scopes = { from = prev } } }
+        }
+        if = {
+            limit = { NOT = { any_relation = { root = { has_country_flag = sh_bond28_watch@prev } } } }
+            remove_country_flag = sh_bond28_live
+        }
+    }
+}
+
+# Also called two days after the stock commercial break on each AI side.
+# Never use the order in which that callback names the signatories as
+# evidence of who withdrew.
+country_event = {
+    id = sihaiwater.430
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_028_active = yes exists = from has_country_flag = sh_bond28_watch@from }
+    immediate = {
+        if = {
+            limit = { sh_bond28_pair = yes sh_bond28_same = { PEER = from } }
+            sh_bond28_read = yes
+        }
+        else_if = {
+            limit = { is_at_war_with = from }
+            sh_bond28_stop = { PEER = from }
+        }
+        else = { sh_bond28_forget = { PEER = from } }
+    }
+}

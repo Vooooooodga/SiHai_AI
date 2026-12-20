@@ -13,11 +13,21 @@ sh_envoy28_consider = {
                     set_timed_country_flag = { flag = sh_envoy28_human@prev days = 300 }
                 }
                 else = { set_timed_country_flag = { flag = sh_envoy28_ai@prev days = 300 } }
+                remove_country_flag = sh_envoy28_spy@prev
+                remove_country_flag = sh_envoy28_pledge@prev
+                remove_country_flag = sh_envoy28_bond@prev
                 if = {
                     limit = { sh_envoy28_incident = { PEER = prev } }
                     set_timed_country_flag = { flag = sh_envoy28_spy@prev days = 95 }
                 }
-                else = { set_timed_country_flag = { flag = sh_envoy28_pledge@prev days = 95 } }
+                else_if = {
+                    limit = { sh_envoy28_kin = { PEER = prev } }
+                    set_timed_country_flag = { flag = sh_envoy28_pledge@prev days = 95 }
+                }
+                else_if = {
+                    limit = { sh_envoy28_bond_reason = { PEER = prev } }
+                    set_timed_country_flag = { flag = sh_envoy28_bond@prev days = 95 }
+                }
                 if = {
                     limit = { OR = { is_democratic_authority = yes has_valid_civic = civic_parliamentary_system } }
                     country_event = { id = sihaiwater.396 days = 75 scopes = { from = prev fromfrom = prevprev } }

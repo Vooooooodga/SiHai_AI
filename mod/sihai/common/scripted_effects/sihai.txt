@@ -22,6 +22,7 @@ sh_end_conversion = {
 
 sh_reopen = {
     # Callers handle campaign identity before clearing national plans.
+    if = { limit = { has_country_flag = sh_retired } sh_bond28_retire = yes }
     remove_country_flag = sh_envoy28_open
     sh_discard_armament = yes
     sh_cancel_session = yes
@@ -83,6 +84,7 @@ sh_approach = {
             modifier = { factor = 1.5 has_defensive_pact = root root = { sh_late = yes } }
             modifier = { factor = 1.5 root = { opinion = { who = prev value > 50 } } }
             modifier = { factor = 2 root = { has_country_flag = sh_helped@prev } }
+            modifier = { factor = 0.45 root = { sh_bond28_wary = { PEER = prev } } }
             # If I concealed supply or failed to send a correction, I am less
             # inclined to rely on this contact when my own situation reverses.
             modifier = {

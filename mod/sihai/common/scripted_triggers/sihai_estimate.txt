@@ -5,6 +5,12 @@ sh_est28_prior = {
     is_difficulty > 2
     sh_028_active = yes
     has_communications = $PEER$
+    NOR = {
+        has_country_flag = sh_incoming_claim@$PEER$
+        sh_bond28_wary = { PEER = $PEER$ }
+        sh_attribution = { PEER = $PEER$ }
+        sh_disputed = { PEER = $PEER$ }
+    }
     NOT = { has_intel = { who = $PEER$ intel = intel_economy_relative_power } }
     has_stale_intel = { who = $PEER$ intel = intel_economy_relative_power }
     OR = {

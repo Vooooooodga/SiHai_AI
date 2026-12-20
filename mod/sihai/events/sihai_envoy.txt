@@ -59,6 +59,9 @@ country_event = {
             }
         }
         else = { log = "SIHAI ENVOY review lapsed" }
+        remove_country_flag = sh_envoy28_spy@from
+        remove_country_flag = sh_envoy28_pledge@from
+        remove_country_flag = sh_envoy28_bond@from
     }
 }
 

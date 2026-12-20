@@ -282,6 +282,7 @@ sh_supplier_choice = {
                         modifier = { factor = 1.16 root = { sh_quote_memory = { STATE = stable PEER = prev } } }
                         modifier = { factor = 0.78 root = { sh_quote_memory = { STATE = changing PEER = prev } } }
                         modifier = { factor = 1.65 root = { sh_rep28_reliable = { PEER = prev } } }
+                        modifier = { factor = 0.45 root = { sh_bond28_wary = { PEER = prev } } }
                         modifier = { factor = 0.65 root = { sh_rep28_cautious = { PEER = prev } } }
                         modifier = { factor = 0.45 root = { sh_rep28_repeated_gap = { PEER = prev } } }
                     }

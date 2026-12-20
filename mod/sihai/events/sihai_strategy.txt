@@ -193,6 +193,9 @@ country_event = {
         if = {
             limit = { sh_028_active = yes sh_attribution = { PEER = from } }
             sh_rep28_clear_credit = { PEER = from }
+            remove_country_flag = sh_hurt28_relief@from
+            remove_country_flag = sh_bond28_step@from
+            remove_country_flag = sh_helped@from
         }
         set_timed_country_flag = { flag = sh_sanction_rest days = 360 }
         set_timed_country_flag = { flag = sh_reconsider@from days = 1080 }
@@ -460,6 +463,7 @@ country_event = {
             43 = {
                 modifier = { factor = 0 sh_vendor_surplus = no }
                 modifier = { factor = 1.6 sh_rep28_reliable = { PEER = from } }
+                modifier = { factor = 0.5 sh_bond28_wary = { PEER = from } }
                 modifier = { factor = 0.65 sh_rep28_cautious = { PEER = from } }
                 modifier = { factor = 0.45 sh_rep28_repeated_gap = { PEER = from } }
                 modifier = { factor = 1.45 is_xenophile = yes }

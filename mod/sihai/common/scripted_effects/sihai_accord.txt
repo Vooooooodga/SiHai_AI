@@ -51,6 +51,7 @@ sh_request_access = {
             modifier = { factor = 1.3 root = { has_country_flag = sh_two_prompt@prev } }
             modifier = { factor = 1.4 root = { has_country_flag = sh_access_both@prev } }
             modifier = { factor = 1.65 root = { sh_rep28_reliable = { PEER = prev } } }
+            modifier = { factor = 0.6 root = { sh_bond28_wary = { PEER = prev } } }
             modifier = { factor = 0.55 root = { sh_hurt28_unresolved = { PEER = prev } } }
             modifier = {
                 factor = 0.65

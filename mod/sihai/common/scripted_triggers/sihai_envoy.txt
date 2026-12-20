@@ -41,6 +41,17 @@ sh_envoy28_kin = {
         has_country_flag = sh_kin28_food@$PEER$
     }
 }
+# A severe breakdown alone does not warrant recalling a working envoy.
+# Check for a current grievance or competing assignment at both stages.
+sh_envoy28_bond_reason = {
+    sh_bond28_severe = { PEER = $PEER$ }
+    OR = {
+        opinion = { who = $PEER$ value < 0 }
+        has_country_flag = sh_incoming_claim@$PEER$
+        has_country_flag = sh_repeated_claim@$PEER$
+        sh_envoy28_demand = yes
+    }
+}
 # THIS is the location country. Never look at its own envoy roster,
 # finances, operations, or evaluation of ROOT.
 sh_envoy28_peer = {
@@ -69,6 +80,7 @@ sh_envoy28_peer = {
         OR = {
             sh_envoy28_incident = { PEER = prev }
             sh_envoy28_kin = { PEER = prev }
+            sh_envoy28_bond_reason = { PEER = prev }
         }
     }
 }
@@ -112,6 +124,7 @@ sh_envoy28_same = {
     OR = {
         AND = { has_country_flag = sh_envoy28_spy@from sh_envoy28_incident = { PEER = from } }
         AND = { has_country_flag = sh_envoy28_pledge@from sh_envoy28_kin = { PEER = from } }
+        AND = { has_country_flag = sh_envoy28_bond@from sh_envoy28_bond_reason = { PEER = from } }
     }
 }
 # Representative institutions require a second, concrete reason beyond

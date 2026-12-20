@@ -7,6 +7,9 @@ sh_rep28_reliable = {
     has_country_flag = sh_rep28_repeat@$PEER$
     NOR = {
         has_country_flag = sh_rep28_gap@$PEER$
+        has_country_flag = sh_incoming_claim@$PEER$
+        sh_bond28_wary = { PEER = $PEER$ }
+        sh_attribution = { PEER = $PEER$ }
         sh_sensitive_link = { PEER = $PEER$ }
         sh_disputed = { PEER = $PEER$ }
     }

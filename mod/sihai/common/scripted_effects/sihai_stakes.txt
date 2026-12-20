@@ -9,6 +9,7 @@ sh_register_assurance = {
 sh_forget_stakes = {
     remove_country_flag = sh_fc28_recent@$PEER$
     remove_country_flag = sh_fc28_counted@$PEER$
+    sh_bond28_forget = { PEER = $PEER$ }
     sh_dispatch28_forget = { PEER = $PEER$ }
     sh_service28_forget = { PEER = $PEER$ }
     if = {
@@ -37,6 +38,7 @@ sh_forget_stakes = {
         remove_country_flag = sh_envoy28_human@$PEER$
         remove_country_flag = sh_envoy28_spy@$PEER$
         remove_country_flag = sh_envoy28_pledge@$PEER$
+        remove_country_flag = sh_envoy28_bond@$PEER$
         remove_country_flag = sh_envoy28_verify@$PEER$
         remove_country_flag = sh_envoy28_follow@$PEER$
         remove_country_flag = sh_envoy28_need@$PEER$

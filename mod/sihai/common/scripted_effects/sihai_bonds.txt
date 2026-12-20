@@ -1,0 +1,226 @@
+# A signing opens a short observation window. The role flags cover
+# the longest possible observation (30 years) plus memory (20 years).
+sh_bond28_prime = {
+    if = {
+        limit = { NOT = { sh_bond28_same = { PEER = $PEER$ } } }
+        sh_bond28_forget = { PEER = $PEER$ }
+    }
+    remove_country_flag = sh_bond28_human@$PEER$
+    remove_country_flag = sh_bond28_ai@$PEER$
+    if = {
+        limit = { $PEER$ = { is_ai = no } }
+        set_timed_country_flag = { flag = sh_bond28_human@$PEER$ days = 18100 }
+    }
+    else = { set_timed_country_flag = { flag = sh_bond28_ai@$PEER$ days = 18100 } }
+    remove_country_flag = sh_bond28_history
+    set_timed_country_flag = { flag = sh_bond28_history days = 18100 }
+    set_timed_country_flag = { flag = sh_bond28_pending@$PEER$ days = 6 }
+}
+
+# The native modifiers can stack. Never treat an increase in an already
+# present modifier as a new incident. Arm each agreement separately.
+sh_bond28_record = {
+    if = {
+        limit = { has_defensive_pact = from }
+        remove_country_flag = sh_bond28_lost_defence@from
+        if = {
+            limit = { NOT = { has_opinion_modifier = { who = from modifier = opinion_broke_defensive_pact } } }
+            remove_country_flag = sh_bond28_defence@from
+            set_timed_country_flag = { flag = sh_bond28_defence@from days = 10800 }
+        }
+    }
+    if = {
+        limit = { has_non_aggression_pact = from }
+        remove_country_flag = sh_bond28_lost_peace@from
+        if = {
+            limit = { NOT = { has_opinion_modifier = { who = from modifier = opinion_broke_non_aggression_pact } } }
+            remove_country_flag = sh_bond28_peace@from
+            set_timed_country_flag = { flag = sh_bond28_peace@from days = 10800 }
+        }
+    }
+    if = {
+        limit = { has_commercial_pact = from }
+        if = {
+            limit = { NOT = { has_opinion_modifier = { who = from modifier = opinion_broke_commercial_pact } } }
+            remove_country_flag = sh_bond28_trade@from
+            set_timed_country_flag = { flag = sh_bond28_trade@from days = 10800 }
+        }
+    }
+    if = {
+        limit = { has_research_agreement = from }
+        if = {
+            limit = { NOT = { has_opinion_modifier = { who = from modifier = opinion_broke_research_agreement } } }
+            remove_country_flag = sh_bond28_science@from
+            set_timed_country_flag = { flag = sh_bond28_science@from days = 10800 }
+        }
+    }
+    if = {
+        limit = { sh_bond28_open = yes }
+        remove_country_flag = sh_bond28_watch@from
+        remove_country_flag = sh_bond28_live
+        set_timed_country_flag = { flag = sh_bond28_watch@from days = 10800 }
+        set_timed_country_flag = { flag = sh_bond28_live days = 10800 }
+        log = "SIHAI BOND observation opened \\[Root.GetName] / \\[From.GetName]"
+    }
+}
+
+# Consume an uncertain or lapsed observation without inferring intent.
+# The presence of a record while the agreement still exists invalidates
+# this baseline too (for example a quick renewal between checks).
+sh_bond28_read = {
+    if = {
+        limit = { has_country_flag = sh_bond28_defence@from }
+        if = {
+            limit = { has_opinion_modifier = { who = from modifier = opinion_broke_defensive_pact } }
+            remove_country_flag = sh_bond28_defence@from
+            if = {
+                limit = { NOT = { has_defensive_pact = from } }
+                remove_country_flag = sh_bond28_lost_defence@from
+                set_timed_country_flag = { flag = sh_bond28_lost_defence@from days = 7200 }
+                sh_bond28_note = { TERM = 7200 }
+                log = "SIHAI BOND defence ended with new opinion \\[Root.GetName] / \\[From.GetName]"
+            }
+        }
+        else_if = {
+            limit = { NOT = { has_defensive_pact = from } }
+            remove_country_flag = sh_bond28_defence@from
+            log = "SIHAI BOND defence ended without attribution"
+        }
+    }
+    if = {
+        limit = { has_country_flag = sh_bond28_peace@from }
+        if = {
+            limit = { has_opinion_modifier = { who = from modifier = opinion_broke_non_aggression_pact } }
+            remove_country_flag = sh_bond28_peace@from
+            if = {
+                limit = { NOT = { has_non_aggression_pact = from } }
+                remove_country_flag = sh_bond28_lost_peace@from
+                set_timed_country_flag = { flag = sh_bond28_lost_peace@from days = 7200 }
+                sh_bond28_note = { TERM = 7200 }
+                log = "SIHAI BOND peace ended with new opinion \\[Root.GetName] / \\[From.GetName]"
+            }
+        }
+        else_if = {
+            limit = { NOT = { has_non_aggression_pact = from } }
+            remove_country_flag = sh_bond28_peace@from
+            log = "SIHAI BOND peace ended without attribution"
+        }
+    }
+    if = {
+        limit = { has_country_flag = sh_bond28_trade@from }
+        if = {
+            limit = { has_opinion_modifier = { who = from modifier = opinion_broke_commercial_pact } }
+            remove_country_flag = sh_bond28_trade@from
+            if = {
+                limit = { NOT = { has_commercial_pact = from } }
+                sh_bond28_note = { TERM = 5400 }
+                log = "SIHAI BOND trade ended with new opinion \\[Root.GetName] / \\[From.GetName]"
+            }
+        }
+        else_if = {
+            limit = { NOT = { has_commercial_pact = from } }
+            remove_country_flag = sh_bond28_trade@from
+            log = "SIHAI BOND trade ended without attribution"
+        }
+    }
+    if = {
+        limit = { has_country_flag = sh_bond28_science@from }
+        if = {
+            limit = { has_opinion_modifier = { who = from modifier = opinion_broke_research_agreement } }
+            remove_country_flag = sh_bond28_science@from
+            if = {
+                limit = { NOT = { has_research_agreement = from } }
+                sh_bond28_note = { TERM = 5400 }
+                log = "SIHAI BOND science ended with new opinion \\[Root.GetName] / \\[From.GetName]"
+            }
+        }
+        else_if = {
+            limit = { NOT = { has_research_agreement = from } }
+            remove_country_flag = sh_bond28_science@from
+            log = "SIHAI BOND science ended without attribution"
+        }
+    }
+    if = {
+        limit = { sh_bond28_open = no }
+        remove_country_flag = sh_bond28_watch@from
+    }
+}
+
+# Multiple withdrawals during one review do not stack. A shorter
+# commercial or scientific concern cannot replace a longer security one.
+sh_bond28_note = {
+    sh_rep28_clear_credit = { PEER = from }
+    sh_est28_clear = { PEER = from }
+    remove_country_flag = sh_helped@from
+    remove_country_flag = sh_hurt28_relief@from
+    remove_country_flag = sh_bond28_step@from
+    remove_country_flag = sh_bond28_recent@from
+    set_timed_country_flag = { flag = sh_bond28_recent@from days = 360 }
+    if = {
+        limit = {
+            NOT = {
+                has_country_flag = sh_bond28_caution@from
+                timed_flag_days_left = { flag = sh_bond28_caution@from value > $TERM$ }
+            }
+        }
+        remove_country_flag = sh_bond28_caution@from
+        set_timed_country_flag = { flag = sh_bond28_caution@from days = $TERM$ }
+    }
+}
+
+# Direct cooperation only. Require two separate observations at least
+# a year apart. The second clears caution, never also granting credit.
+sh_bond28_repair = {
+    if = {
+        limit = { NOT = { has_country_flag = sh_bond28_recent@from } }
+        if = {
+            limit = { has_country_flag = sh_bond28_step@from }
+            sh_bond28_relax = { PEER = from }
+            log = "SIHAI BOND caution lifted after further cooperation"
+        }
+        else = {
+            set_timed_country_flag = { flag = sh_bond28_step@from days = 2160 }
+            set_timed_country_flag = { flag = sh_bond28_recent@from days = 360 }
+            log = "SIHAI BOND first later cooperation"
+        }
+    }
+}
+sh_bond28_relax = {
+    remove_country_flag = sh_bond28_caution@$PEER$
+    remove_country_flag = sh_bond28_lost_defence@$PEER$
+    remove_country_flag = sh_bond28_lost_peace@$PEER$
+    remove_country_flag = sh_bond28_recent@$PEER$
+    remove_country_flag = sh_bond28_step@$PEER$
+}
+sh_bond28_forget = {
+    sh_bond28_relax = { PEER = $PEER$ }
+    remove_country_flag = sh_bond28_human@$PEER$
+    remove_country_flag = sh_bond28_ai@$PEER$
+    sh_bond28_stop = { PEER = $PEER$ }
+}
+sh_bond28_stop = {
+    remove_country_flag = sh_bond28_queued@$PEER$
+    remove_country_flag = sh_bond28_pending@$PEER$
+    remove_country_flag = sh_bond28_watch@$PEER$
+    remove_country_flag = sh_bond28_defence@$PEER$
+    remove_country_flag = sh_bond28_peace@$PEER$
+    remove_country_flag = sh_bond28_science@$PEER$
+    remove_country_flag = sh_bond28_trade@$PEER$
+}
+
+# Only after the campaign markers were removed on retirement.
+sh_bond28_retire = {
+    remove_country_flag = sh_bond28_live
+    if = {
+        limit = { has_country_flag = sh_bond28_history }
+        every_relation = {
+            limit = {
+                root = {
+                    OR = { has_country_flag = sh_bond28_ai@prev has_country_flag = sh_bond28_human@prev }
+                }
+            }
+            root = { sh_bond28_forget = { PEER = prev } }
+        }
+        remove_country_flag = sh_bond28_history
+    }
+}

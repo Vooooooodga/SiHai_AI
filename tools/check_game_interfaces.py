@@ -514,6 +514,73 @@ def check_reports(base, local, events, links, ids, docs):
         ref = re.search(r'\bid\s*=\s*sihaiwater\.(\d+)\b', body)
         if ref:
             bodies[int(ref[1])] = compact(body)
+    # Compare each actual pact with its own stock opinion on the observer.
+    # A single on_commercial_pact_broken callback does not establish direction.
+    topics = (
+        ('defence','defensive_pact','defensive_pact',7200),
+        ('peace','non_aggression_pact','non_aggression_pact',7200),
+        ('science','research_agreement','research_pact',5400),
+        ('trade','commercial_pact','commercial_pact',5400),
+    )
+    expect({k for k,v in links if v=='sihaiwater.427'} == {'on_sign_'+t[2] for t in topics}
+           and ('on_yearly_pulse_country','sihaiwater.429') in links
+           and ('on_commercial_pact_broken','sihaiwater.2') in links
+           and all(ids['sihaiwater.'+str(n)]=='country_event' for n in range(427,431)),
+           'Review bilateral signing and annual observation hooks')
+    stock_opinions = set(HEADER.findall(folder(base/'opinion_modifiers')))
+    start = effects['sh_bond28_record']
+    watch = effects['sh_bond28_read']
+    def pieces(text, *need):
+        for s in need:
+            expect(s in text,'Review agreement observation: '+s)
+    for key,pact,_,term in topics:
+        flag = 'sh_bond28_'+key+'@from'
+        opinion = 'opinion_broke_'+pact
+        expect(opinion in stock_opinions, 'Stock opinion missing: '+opinion)
+        marker = 'has_opinion_modifier = { who = from modifier = '+opinion+' }'
+        check = 'has_'+pact+' = from'
+        arm = start.split('limit = { '+check+' }',1)[1].split('days = 10800',1)[0]
+        pieces(arm, 'NOT = { '+marker+' }','flag = '+flag)
+        case = watch.split('limit = { has_country_flag = '+flag+' }',1)[1].split('else_if = {',1)[0]
+        pieces(case, 'limit = { '+marker+' } remove_country_flag = '+flag,
+               'if = { limit = { NOT = { '+check+' } }','sh_bond28_note = { TERM = '+str(term)+' }')
+        pieces(effects['sh_bond28_stop'],'remove_country_flag = sh_bond28_'+key+'@$PEER$')
+        if term == 7200:
+            pieces(triggers['sh_bond28_severe'],'sh_bond28_lost_'+key+'@$PEER$',
+                   'NOT = { has_'+pact+' = $PEER$ }',marker.replace('from','$PEER$'))
+    expect(watch.count('sh_bond28_note =')==4 and watch.count('else_if =')==4,
+           'Unexpected extra bond notes or missing silent closure')
+    for peer in ('root','from'):
+        pieces(bodies[427],'sh_bond28_prime = { PEER = '+peer+' }',
+               'sihaiwater.428 days = 2 scopes = { from = '+peer+' }')
+        pieces(bodies[2],'sh_bond28_commerce = { PEER = '+peer+' }',
+               'sh_bond28_queued@'+peer+' days = 4','sihaiwater.430 days = 2 scopes = { from = '+peer+' }')
+    pieces(triggers['sh_bond28_commerce'],'sh_028_active = yes','sh_bond28_trade@$PEER$',
+           'NOT = { has_country_flag = sh_bond28_queued@$PEER$ }')
+    pieces(bodies[429],'has_country_flag = sh_bond28_live','sh_bond28_watch@prev',
+           'NOT = { has_country_flag = sh_bond28_queued@prev }','sihaiwater.430 scopes = { from = prev }')
+    for n in (428,430):
+        pieces(bodies[n],'sh_bond28_pair = yes','sh_bond28_same = { PEER = from }')
+    pieces(triggers['sh_bond28_pair'],'has_communications = from','has_communications = root',
+           'NOT = { is_at_war_with = from }','sh_player28_peer = yes')
+    pieces(effects['sh_bond28_note'],'sh_rep28_clear_credit = { PEER = from }',
+           'timed_flag_days_left = { flag = sh_bond28_caution@from value > $TERM$ }')
+    pieces(effects['sh_bond28_repair'],'NOT = { has_country_flag = sh_bond28_recent@from }',
+           'sh_bond28_step@from days = 2160','sh_bond28_recent@from days = 360','sh_bond28_relax =')
+    pieces(effects['sh_rep28_cooperate'],'sh_bond28_repair = yes','sh_incoming_claim@from',
+           'sh_disputed =','sh_attribution =','else_if = { limit = { is_difficulty > 3 }')
+    pieces(bodies[198],'sh_rep28_clear_credit = { PEER = root }')
+    pieces(bodies[169],'remove_country_flag = sh_hurt28_relief@from')
+    for k in ('sh_approach','sh_supplier_choice','sh_request_access'):
+        pieces(effects[k],'sh_bond28_wary = { PEER = prev }')
+    for k,peer in [('sh_access_candidate','prev'),('sh_player28_invite','from')]:
+        pieces(triggers[k],'NOT = { sh_bond28_wary = { PEER = '+peer+' } }')
+    pieces(triggers['sh_envoy28_same'],'sh_envoy28_bond@from sh_envoy28_bond_reason = { PEER = from }')
+    pieces(triggers['sh_envoy28_peer'],'sh_envoy28_bond_reason = { PEER = prev }','has_truce = prev')
+    pieces(effects['sh_forget_stakes'],'sh_bond28_forget =','remove_country_flag = sh_envoy28_bond@$PEER$')
+    pieces(effects['sh_reopen'],'limit = { has_country_flag = sh_retired } sh_bond28_retire = yes')
+    pieces(effects['sh_bond28_retire'],'sh_bond28_forget =')
+    print('Four bilateral agreements: clean readings, own stock opinions, annual review, credit, repair, envoy and access declarations checked')
     for hook, start, finish, station in (
             ('on_building_mining_station',40,42,'mining'),
             ('on_building_research_station',41,43,'research'),
