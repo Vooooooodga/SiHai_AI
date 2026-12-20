@@ -1,0 +1,42 @@
+namespace = sihaiwater
+# A launch, a loss and one last opportunity to revise. No daily scans.
+ship_event = {
+    id = sihaiwater.111
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = { sh_yard_launch = yes }
+    immediate = { set_timed_ship_flag = { flag = sh_yard_new@root.owner days = 12 } }
+}
+country_event = {
+    id = sihaiwater.112
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = { sh_yard_destroyed = yes }
+    immediate = {
+        set_timed_country_flag = { flag = sh_yard_loss days = 110 }
+        log = "SIHAI YARD recent loss"
+    }
+}
+country_event = {
+    id = sihaiwater.113
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = { sh_active = yes has_country_flag = sh_yard_wait }
+    immediate = {
+        remove_country_flag = sh_yard_wait
+        if = {
+            limit = { has_country_flag = sh_yard_loss sh_relief_need = yes }
+            if = {
+                limit = { sh_yard_alternative = yes }
+                sh_shift_industry = yes
+                if = {
+                    limit = { has_policy_flag = economic_policy_military has_country_flag = sh_conversion }
+                    log = "SIHAI YARD converted"
+                }
+                else = { log = "SIHAI YARD unconfirmed" }
+            }
+            else = { log = "SIHAI YARD no outlet" }
+        }
+        else = { log = "SIHAI YARD stand down" }
+    }
+}

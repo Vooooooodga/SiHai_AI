@@ -1,0 +1,25 @@
+# Early single-colony construction runway. Country scope, no external information.
+# Roughly 500 minerals over 16 months in the calibration fixture. A priority only.
+sh_mining_runway = {
+    sh_active = yes
+    is_difficulty > 2
+    sh_early = yes
+    is_gestalt = no
+    is_nomadic = no
+    num_owned_colonies = 1
+    is_at_war = no
+    sh_special_danger = no
+    NOR = { has_country_flag = sh_reset has_country_flag = sh_defend has_country_flag = sh_scout }
+    has_monthly_income = { resource = minerals value < 32 }
+    has_resource = { type = minerals amount < 1600 }
+    has_monthly_income = { resource = food value > 0 }
+    has_monthly_income = { resource = energy value > 0 }
+    has_monthly_income = { resource = consumer_goods value > 0 }
+    exists = capital_scope.planet
+    capital_scope.planet = {
+        free_housing > 400
+        free_jobs < 200
+        free_district_slots > 1
+        num_free_districts = { type = district_mining value > 0 }
+    }
+}

@@ -1,5 +1,7 @@
 # 四海 AI · Sihai
 
+> **实验分支 0.25.0-rc.2**　这里的 mod 对应矿物重点实验 S6，描述文件中版本为 0.25.0。S7 禁用两个子计划。五个首都均未观察到新增采矿建设，详见[配对记录](experiments/colony/MINING.zh.md)。本候选未纳入试用包。
+
 《群星》4.6.2 单机实验 Mod。文明会根据自己知道什么、能承受什么和过去经历了什么，调整部分外交、经济与防卫决策。原版继续处理内政、战术和大多数具体订单。无需外部服务或多线程插件。
 
 **[下载 0.24.0 朋友试用包](https://github.com/Vooooooodga/SiHai_AI/releases/download/v0.24.0/SihaiAI-0.24.0-playtest.zip)**　｜　[安装与回退](playtest/README.txt)　｜　[反馈模板](playtest/FEEDBACK.txt)

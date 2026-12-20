@@ -1,0 +1,88 @@
+# ROOT is the observer, THIS the partner. Use only communications, accessible
+# geography, public ties, our own evidence of interference and the legal actor filter.
+sh_warning_link = {
+    sh_speaker = yes
+    has_communications = root
+    NOT = { is_same_value = root }
+    root = {
+        has_communications = prev
+        OR = { is_neighbor_of = prev has_defensive_pact = prev is_in_federation_with = prev }
+        NOR = {
+            is_at_war_with = prev
+            is_hostile = prev
+            has_rival = prev
+            sh_sensitive_link = { PEER = prev }
+            sh_disputed = { PEER = prev }
+        }
+    }
+}
+# Incoming claims are about danger in the sender's region. Neither attacker
+# identity nor fleet data enters the packet. Delivery is direct only.
+sh_warnable = {
+    sh_speaker = yes
+    is_difficulty > 1
+    is_at_war = no
+    sh_special_danger = no
+    exists = from
+    from = {
+        sh_warning_link = yes
+        has_country_flag = sh_hit_crisis
+        has_country_flag = sh_sent@root
+    }
+    NOR = {
+        has_country_flag = sh_reset
+        has_country_flag = sh_inbox
+        has_country_flag = sh_first@from
+        has_country_flag = sh_extra
+        has_country_flag = sh_second_lock
+    }
+    OR = {
+        NOT = { has_country_flag = sh_window }
+        AND = {
+            is_difficulty > 3
+            has_country_flag = sh_notice
+            any_relation = { sh_warning_link = yes root = { has_country_flag = sh_first@prev } }
+        }
+    }
+}
+sh_joint_alert = {
+    has_country_flag = sh_notice
+    has_country_flag = sh_extra
+    sh_speaker = yes
+}
+# Evaluated only within sh_offer_warning. ROOT suffered a confirmed loss, FROM
+# is the identified crisis opponent, THIS a legal, contacted warning partner.
+# A visible local gate is a reason for caution, never proof of arrival or activation.
+sh_gate_at_risk = {
+    exists = from
+    from = { is_country_type = gray_goo }
+    any_owned_megastructure = {
+        exists = solar_system
+        solar_system = {
+            is_in_sensor_range_of_country = root
+            is_within_borders_of = prevprev
+        }
+        is_megastructure_type = lgate_base
+    }
+}
+# This is a witness to possible danger, not proof of intervention or loyalty.
+# Limit the second search to ships in one visible system inside our borders.
+sh_near_clash = {
+    exists = from
+    any_controlled_fleet = {
+        is_in_sensor_range_of_country = root
+        is_cloaked = no
+        is_within_borders_of = root
+        is_ship_class = shipclass_military
+        is_owned_by = prev
+        exists = solar_system
+        solar_system = {
+            any_fleet_in_system = {
+                is_in_sensor_range_of_country = root
+                is_cloaked = no
+                is_ship_class = shipclass_military
+                is_owned_by = from
+            }
+        }
+    }
+}

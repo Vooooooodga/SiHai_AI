@@ -1,0 +1,17 @@
+# Add a uniquely named optional subplan only. No base weights or income overrides.
+basic_economy_plan = {
+    subplan = {
+        set_name = "Sihai early mineral runway basic"
+        optional = yes
+        potential = { sh_mining_runway = yes }
+        focus = { minerals = 32 }
+    }
+}
+intermediate_economy_plan = {
+    subplan = {
+        set_name = "Sihai early mineral runway intermediate"
+        optional = yes
+        potential = { sh_mining_runway = yes }
+        focus = { minerals = 32 }
+    }
+}
