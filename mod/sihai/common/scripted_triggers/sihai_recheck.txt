@@ -1,0 +1,44 @@
+# A single developed site. Never use a capital's history to throttle other colonies.
+sh_recheck_country = {
+    sh_active = yes
+    is_difficulty > 2
+    is_nomadic = no
+    is_gestalt = no
+    num_owned_colonies = 1
+    is_at_war = no
+    sh_special_danger = no
+    NOT = { has_country_flag = sh_reset }
+}
+# This is an opt-out for our small discretionary budget only.
+sh_recheck_pause = {
+    sh_recheck_country = yes
+    sh_local_work = yes
+    has_country_flag = sh_home
+    exists = capital_scope
+    capital_scope = {
+        has_carrier_flag = sh_recheck_hold
+        exists = planet
+        planet = { free_housing > 0 num_unemployed < 1 }
+    }
+    has_monthly_income = { resource = minerals value > 0 }
+    has_monthly_income = { resource = food value > 0 }
+    has_monthly_income = { resource = consumer_goods value > 0 }
+    has_monthly_income = { resource = alloys value > 0 }
+    NOR = { has_country_flag = sh_retry_local has_country_flag = sh_tight }
+}
+sh_recheck_site = {
+    exists = owner
+    is_capital = yes
+    exists = planet
+    owner = { sh_recheck_country = yes }
+}
+sh_recheck_record = {
+    OR = {
+        has_carrier_flag = sh_recheck_city
+        has_carrier_flag = sh_recheck_farm
+        has_carrier_flag = sh_recheck_city_once
+        has_carrier_flag = sh_recheck_farm_once
+        has_carrier_flag = sh_recheck_hold
+        has_carrier_flag = sh_recheck_unclear
+    }
+}

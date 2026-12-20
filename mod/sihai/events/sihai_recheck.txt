@@ -1,0 +1,64 @@
+namespace = sihaiwater
+# Only two district families have paired observations. Coalesce without extending a hold.
+carrier_event = {
+    id = sihaiwater.114
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        OR = { sh_recheck_record = yes sh_recheck_site = yes }
+        NOT = { has_carrier_flag = sh_recheck_unclear }
+    }
+    immediate = {
+        if = { limit = { sh_recheck_site = no } sh_recheck_clear = yes }
+        else_if = {
+            limit = { OR = { has_carrier_flag = sh_recheck_city has_carrier_flag = sh_recheck_farm } }
+            sh_recheck_clear = yes
+            set_timed_carrier_flag = { flag = sh_recheck_unclear days = 60 }
+        }
+        else_if = {
+            limit = { has_carrier_flag = sh_recheck_hold }
+            # Do not allow orders during the hold to extend the hold.
+            if = {
+                limit = { NOR = {
+                    AND = { last_district_changed = district_city has_carrier_flag = sh_recheck_city_once }
+                    AND = { last_district_changed = district_farming has_carrier_flag = sh_recheck_farm_once }
+                } }
+                sh_recheck_clear = yes
+            }
+        }
+        else_if = {
+            limit = { last_district_changed = district_city }
+            sh_recheck_open = { KEY = sh_recheck_city OTHER = sh_recheck_farm_once }
+        }
+        else_if = {
+            limit = { last_district_changed = district_farming }
+            sh_recheck_open = { KEY = sh_recheck_farm OTHER = sh_recheck_city_once }
+        }
+        else = { sh_recheck_clear = yes }
+    }
+}
+carrier_event = {
+    id = sihaiwater.115
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { OR = { has_carrier_flag = sh_recheck_city has_carrier_flag = sh_recheck_farm } }
+    immediate = {
+        if = { limit = { sh_recheck_site = no } sh_recheck_clear = yes }
+        else_if = {
+            limit = { last_district_changed = district_city has_carrier_flag = sh_recheck_city }
+            sh_recheck_removed = { SEEN = sh_recheck_city_once }
+        }
+        else_if = {
+            limit = { last_district_changed = district_farming has_carrier_flag = sh_recheck_farm }
+            sh_recheck_removed = { SEEN = sh_recheck_farm_once }
+        }
+        else = { sh_recheck_clear = yes }
+    }
+}
+carrier_event = {
+    id = sihaiwater.116
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_recheck_record = yes }
+    immediate = { sh_recheck_clear = yes }
+}

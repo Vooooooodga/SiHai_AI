@@ -1,0 +1,9 @@
+on_district_queued = { events = { sihaiwater.114 } }
+on_district_unqueued = { events = { sihaiwater.115 } }
+on_district_complete = { events = { sihaiwater.116 } }
+on_building_queued = { events = { sihaiwater.116 } }
+on_building_unqueued = { events = { sihaiwater.116 } }
+on_building_complete = { events = { sihaiwater.116 } }
+on_colony_transfer = { events = { sihaiwater.116 } }
+on_colony_ownerless = { events = { sihaiwater.116 } }
+on_colony_destroyed = { events = { sihaiwater.116 } }

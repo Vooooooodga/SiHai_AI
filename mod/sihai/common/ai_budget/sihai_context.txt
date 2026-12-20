@@ -3,7 +3,7 @@ sihai_local = {
     resource = minerals
     type = expenditure
     category = planets
-    potential = { sh_local_work = yes }
+    potential = { sh_local_work = yes sh_recheck_pause = no }
     weight = {
         weight = 0.08
         modifier = { factor = 1.12 has_country_flag = sh_home_fit }

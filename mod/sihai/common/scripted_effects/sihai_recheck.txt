@@ -1,0 +1,25 @@
+sh_recheck_clear = {
+    remove_carrier_flag = sh_recheck_city
+    remove_carrier_flag = sh_recheck_farm
+    remove_carrier_flag = sh_recheck_city_once
+    remove_carrier_flag = sh_recheck_farm_once
+    remove_carrier_flag = sh_recheck_hold
+    remove_carrier_flag = sh_recheck_unclear
+}
+sh_recheck_open = {
+    remove_carrier_flag = $OTHER$
+    set_timed_carrier_flag = { flag = $KEY$ days = 14 }
+}
+sh_recheck_removed = {
+    if = {
+        limit = { has_carrier_flag = $SEEN$ }
+        sh_recheck_clear = yes
+        set_timed_carrier_flag = { flag = sh_recheck_hold days = 60 }
+        set_timed_carrier_flag = { flag = $SEEN$ days = 60 }
+        log = "SIHAI RECHECK repeated"
+    }
+    else = {
+        sh_recheck_clear = yes
+        set_timed_carrier_flag = { flag = $SEEN$ days = 60 }
+    }
+}

@@ -24,6 +24,6 @@ function walk(dir,key=''){
 walk(root);
 const inner=fs.readFileSync(p.join(root,'sihai/descriptor.mod'),'utf8');
 a(!/^\s*path\s*=/m.test(inner));
-a(inner.includes('version="0.24.0"')&&inner.includes('supported_version="v4.6.*"'));
+a(inner.includes('version="0.25.0"')&&inner.includes('supported_version="v4.6.*"'));
 a.equal(inner.trim()+'\npath="mod/sihai"',fs.readFileSync(p.join(root,'sihai.mod'),'utf8').trim());
 console.log(JSON.stringify({scope:'Static only. Desktop OS and CPU support not certified.',count:rows.length,bytes:rows.reduce((x,[,n])=>x+n,0),longest:Math.max(...rows.map(([f])=>f.length)),files:rows},null,2));
