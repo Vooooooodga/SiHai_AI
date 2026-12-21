@@ -306,14 +306,31 @@ country_event = {
     trigger = {
         has_global_flag = sh_runtime40_ready
         exists = fromfrom.solar_system.owner
-        fromfrom.solar_system.owner = { has_country_flag = sh_aid28_open sh_028_active = yes }
-        sh_sol_visible_pair = yes
+        fromfrom.solar_system.owner = { has_country_flag = sh_aid28_open }
+        OR = {
+            AND = {
+                fromfrom.solar_system.owner = { sh_028_active = yes }
+                sh_sol_visible_pair = yes
+            }
+            sh_aid46_player_pair = yes
+        }
         fromfrom = { is_controlled_by = root }
         fromfromfrom = { is_controlled_by = from }
     }
     immediate = {
         fromfrom.solar_system.owner = {
             if = {
+                limit = { sh_player28_peer = yes }
+                if = {
+                    limit = { sh_aid46_help_seen = { ALLY = root ENEMY = from FLEET = fromfrom } }
+                    sh_aid46_notify = { ALLY = root }
+                }
+                else_if = {
+                    limit = { sh_aid46_help_seen = { ALLY = from ENEMY = root FLEET = fromfromfrom } }
+                    sh_aid46_notify = { ALLY = from }
+                }
+            }
+            else_if = {
                 limit = { sh_aid28_evidence = { ALLY = root ENEMY = from FLEET = fromfrom } }
                 sh_aid28_recognise = { ALLY = root }
             }

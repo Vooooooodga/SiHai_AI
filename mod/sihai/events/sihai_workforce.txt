@@ -20,7 +20,7 @@ planet_event = {
                 OR = {
                     AND = { has_planet_flag = sh_industry_steel has_designation = col_foundry total_workforce_with_job_tag = { tags = { alloys } value > 0 } }
                     AND = { has_planet_flag = sh_industry_goods has_designation = col_factory total_workforce_with_job_tag = { tags = { consumer_goods } value > 0 } }
-                    AND = { has_planet_flag = sh_industry_lab has_designation = col_research total_workforce_with_job_tag = { tags = { research } value > 0 } }
+                    AND = { has_planet_flag = sh_industry_lab has_designation = col_research sh_lab46_occupied = yes }
                 }
             }
             sh_dev_midpoint = yes
@@ -43,6 +43,18 @@ planet_event = {
                 }
             }
             else = { log = "SIHAI DEVELOPMENT no matching occupation at midpoint" }
+        }
+        else_if = {
+            # Delay only new science designations. Do not change existing
+            # research, cancel construction or interfere with a new owner.
+            limit = {
+                has_planet_flag = sh_industry_lab
+                has_designation = col_research
+                sh_lab46_occupied = no
+                from = { has_country_flag = sh_dev_research }
+            }
+            from = { set_timed_country_flag = { flag = sh_lab46_staff_loss days = 900 } }
+            log = "SIHAI WORKFORCE research staffing unconfirmed, defer further conversions"
         }
         else = { log = "SIHAI WORKFORCE designation or workforce unconfirmed" }
         remove_planet_flag = sh_process@from

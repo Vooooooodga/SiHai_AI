@@ -5,6 +5,7 @@ sh_staff28_try = {
         limit = { exists = planet planet = { sh_staff28_site = { JOB = $JOB$ MIN = $MIN$ } } }
         weights = {
             base = 1
+            modifier = { factor = 2 planet = { sh_staff46_idle_group = { JOB = $JOB$ } } }
             modifier = {
                 factor = 1.7
                 planet = { has_planet_flag = sh_jobs42_need_$JOB$@root }
@@ -26,6 +27,7 @@ sh_staff31_industry = {
         limit = { exists = planet planet = { $SITE$ = yes } }
         weights = {
             base = 1
+            modifier = { factor = 2 planet = { sh_staff46_idle_group = { JOB = $JOB$ } } }
             modifier = {
                 factor = 1.7
                 planet = { has_planet_flag = sh_jobs42_need_$JOB$@root }
@@ -116,6 +118,11 @@ sh_staff28_evaluate = {
         # and outlasts the 105-day markers even if the callback is lost.
         owner = { set_timed_country_flag = { flag = sh_task290_jobs days = 100 } }
         set_timed_planet_flag = { flag = sh_staff29_hold days = 110 }
+        if = {
+            limit = { is_capital = yes }
+            log = "SIHAI STAFF capital baseline \\[This.sh_staff28_before]"
+        }
+        else = { log = "SIHAI STAFF noncapital baseline \\[This.sh_staff28_before]" }
         check_planet_employment = yes
         if = {
             limit = { num_assigned_jobs = { job = $JOB$ value > sh_staff28_before } }

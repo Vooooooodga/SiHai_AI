@@ -391,7 +391,7 @@ def check_aid(base,local,docs,events,effects,triggers,links,ids):
              'remove_fleet_flag = sh_sortie28_crossed','remove_fleet_flag = sh_sortie28_depart')
     need(triggers['sh_aid28_path'],'sh_sortie28_dest@root','sh_sol_site@owner','sh_sol_case@prev',
          'sh_aid28_try@root.owner','sh_aid28_watch@from.owner','is_in_sensor_range_of_country = from.owner')
-    need(events[446],'sh_sol_visible_pair = yes','ALLY = root ENEMY = from FLEET = fromfrom',
+    need(events[446],'sh_aid46_player_pair = yes','sh_aid46_notify = { ALLY = root }','sh_aid46_notify = { ALLY = from }','sh_sol_visible_pair = yes','ALLY = root ENEMY = from FLEET = fromfrom',
          'ALLY = from ENEMY = root FLEET = fromfromfrom')
     need(triggers['sh_aid28_evidence'],'sh_aid28_try@$ALLY$','sh_sol_engagement = { ALLY = $ALLY$ ENEMY = $ENEMY$ }',
          'sh_aid28_pledged','sh_aid28_watch@prev','sh_sortie28_arrived@owner','sh_aid28_human@$ALLY$')
@@ -1482,6 +1482,16 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
         if record not in ('BEGIN '+ticket_suffix.replace('ticket39','runtime40'), 'END '+ticket_suffix.replace('ticket39','runtime40')):
             expect(record.endswith(' '+ticket_suffix), 'Untagged bridge record: '+record)
     pieces(effects['sh_posture42_rows'], 'sh_ticket42_draw = { MIN = 550 MAX = 999 }')
+    # A civil/military nonce prefix must not itself favor any tied option.
+    expect(rust.count('let ticket = tie_draws(ticket);') == 2, 'Review independent tie scoring')
+    pieces(rust, 'has("front_clear")', 'has("front_advantage")', 'has("multiple_wars")')
+    pieces(effects['sh_posture42_observe'], 'sh_front46_clear = yes', 'sh_front46_advantage = yes')
+    pieces(triggers['sh_front46_clear'], 'any_war_participant', 'is_at_war_with = prev',
+           'sh_trend_fresh = { PEER = prev INTEL = relative_fleet }', 'sh_war_load = no')
+    for guard in ('sh_posture42_can_press','sh_posture42_press'):
+        pieces(triggers[guard], 'sh_front46_clear = yes', 'sh_posture42_front = yes')
+    pieces(triggers['sh_lab46_occupied'], 'has_any_research_zone = yes',
+           'num_assigned_jobs = { job = engineer value > 0 }', 'has_forbidden_jobs = engineer')
     pieces(effects['sh_ticket42_draw'], 'which = sh_ticket39_a min = $MIN$ max = $MAX$ rounded = yes')
     pieces(rust, '(id[0] < 550) != facts.contains("civil")')
     pieces(bridge, 'SIHAI39 ROW '+ticket_suffix, 'SIHAI39 DONE '+ticket_suffix)

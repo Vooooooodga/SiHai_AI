@@ -127,6 +127,12 @@ sh_route38_exception = {
 # A previous one-sided result changes who takes the first risk.
 # Reopening is still possible if the other party actually opens first.
 sh_route38_first = {
+    # A real reopening or a defensive pact may precede a fresh offer.
+    OR = {
+        NOT = { has_country_flag = sh_rep46_exposed@$PEER$ }
+        $PEER$ = { NOT = { has_closed_borders = root } }
+        has_defensive_pact = $PEER$
+    }
     OR = {
         NOT = { sh_route39_careful = { PEER = $PEER$ } }
         $PEER$ = { NOT = { has_closed_borders = root } }

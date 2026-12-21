@@ -36,6 +36,17 @@ country_event = {
                             NOT = { has_country_flag = sh_repeat_gap@from }
                         }
                         modifier = { factor = 1.35 has_country_flag = sh_outlook_bad }
+                        # Do not multiply the repeat penalty a second time.
+                        modifier = {
+                            factor = 1.5
+                            has_country_flag = sh_rep46_exposed@from
+                            OR = { sh_pass37_security = yes has_country_flag = sh_aim31_edge }
+                            NOR = {
+                                has_country_flag = sh_repeat_gap@from
+                                has_country_flag = sh_route39_repeat@from
+                                sh_rep28_repeated_gap = { PEER = from }
+                            }
+                        }
                         modifier = { factor = 1.25 is_xenophobe = yes }
                         modifier = { factor = 0.55 has_country_flag = sh_helped@from }
                         modifier = { factor = 0.5 is_megacorp = yes has_commercial_pact = from }

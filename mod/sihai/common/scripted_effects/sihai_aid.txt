@@ -128,3 +128,24 @@ sh_aid28_site_end = {
     remove_country_flag = sh_aid28_origin
     remove_country_flag = sh_aid28_outbox
 }
+
+# One notification to the requesting player. No automatic human opinion,
+# assessment of motive, change to fleet orders or reward for attendance.
+sh_aid46_notify = {
+    remove_country_flag = sh_aid28_open
+    remove_country_flag = sh_aid28_origin
+    remove_country_flag = sh_aid28_try@$ALLY$
+    $ALLY$ = {
+        remove_country_flag = sh_aid28_watch@prev
+        remove_country_flag = sh_aid28_pledged
+        remove_country_flag = sh_sortie28_live
+    }
+    create_message = {
+        type = SIHAI_AID_RECEIPT
+        localization = SIHAI_AID_REINFORCED
+        target = $ALLY$
+        days = 60
+        variable = { type = name localization = SIHAI_PEER scope = $ALLY$ }
+    }
+    log = "SIHAI AID player witnessed allied combat \\[Root.GetName] / \\[From.GetName]"
+}

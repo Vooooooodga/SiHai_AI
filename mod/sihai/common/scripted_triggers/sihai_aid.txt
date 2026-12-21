@@ -359,3 +359,69 @@ sh_aid35_reserve = {
     has_country_flag = sh_gap35@$PEER$
     NOT = { has_country_flag = sh_aid28_proven@$PEER$ }
 }
+
+# Human requester only. The solidarity trigger requires an AI observer.
+# Both fleets must be visible at the site while the request is still live.
+sh_aid46_player_pair = {
+    exists = from
+    exists = fromfromfrom.solar_system
+    fromfrom.solar_system.owner = {
+        sh_player28_peer = yes
+        has_country_flag = sh_aid28_origin
+        is_in_sensor_range = fromfrom.solar_system
+        NOT = { has_country_flag = sh_aid28_quiet }
+    }
+    fromfrom.solar_system = {
+        has_star_flag = sh_sol_site@owner
+        exists = starbase
+        starbase = { is_controlled_by = fromfrom.solar_system.owner }
+    }
+    fromfrom = {
+        is_in_sensor_range_of_country = fromfrom.solar_system.owner
+        is_cloaked = no
+        is_ship_class = shipclass_military
+        is_owned_by = root
+    }
+    fromfromfrom = {
+        is_in_sensor_range_of_country = fromfrom.solar_system.owner
+        is_cloaked = no
+        is_ship_class = shipclass_military
+        is_owned_by = from
+        solar_system = { is_same_value = fromfrom.solar_system }
+    }
+}
+
+# THIS the home player. Only the formation observed leaving and arriving
+# may close the request. Never report a third party's battle or a victory.
+sh_aid46_help_seen = {
+    has_country_flag = sh_aid28_invited@$ALLY$
+    has_country_flag = sh_aid28_try@$ALLY$
+    has_country_flag = sh_sol_attacker@$ENEMY$
+    has_communications = $ALLY$
+    has_communications = $ENEMY$
+    is_at_war_with = $ENEMY$
+    OR = { is_in_federation_with = $ALLY$ has_defensive_pact = $ALLY$ }
+    NOR = { is_hostile = $ALLY$ has_rival = $ALLY$ is_at_war_with = $ALLY$ }
+    $ALLY$ = {
+        sh_028_active = yes
+        has_country_flag = sh_aid28_sender@prev
+        has_country_flag = sh_aid28_pledged
+        has_country_flag = sh_aid28_watch@prev
+        has_country_flag = sh_sortie28_live
+        sh_sol_peer = { ALLY = prev }
+    }
+    $FLEET$ = {
+        has_fleet_flag = sh_sortie28_arrived@owner
+        has_fleet_flag = sh_sortie28_sent@owner
+        is_mobile = yes
+        has_ship_owner_type = country
+        is_alliance_fleet = no
+        is_leased = no
+    }
+    any_war = {
+        has_war_flag = sh_sol_case@prev
+        is_war_participant = { who = prev side = defenders }
+        is_war_participant = { who = $ALLY$ side = defenders }
+        is_war_participant = { who = $ENEMY$ side = attackers }
+    }
+}

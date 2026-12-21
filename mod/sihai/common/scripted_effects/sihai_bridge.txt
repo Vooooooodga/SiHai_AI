@@ -169,6 +169,18 @@ sh_bridge39_accept = {
 # is context for ranking, never evidence that a recipient is still eligible.
 sh_posture42_observe = {
     if = {
+        limit = { is_at_war = yes sh_war_load = yes }
+        log = "SIHAI39 multiple_wars \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
+    }
+    else_if = {
+        limit = { sh_front46_clear = yes }
+        log = "SIHAI39 front_clear \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
+        if = {
+            limit = { sh_front46_advantage = yes }
+            log = "SIHAI39 front_advantage \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
+        }
+    }
+    if = {
         limit = {
             is_at_war = yes
             OR = { has_country_flag = sh_ground_alert has_country_flag = sh_home_breached has_country_flag = sh_war39_rebuild }

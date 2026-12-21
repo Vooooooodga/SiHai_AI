@@ -11,6 +11,7 @@ type Proposals = std::collections::BTreeMap<Ticket, &'static str>;
 type Facts = BTreeSet<String>;
 const AXES: [&str; 4] = ["home", "lab", "edge", "exchange"];
 const INPUTS: &[&str] = &[
+    "front_clear", "front_advantage", "multiple_wars",
     "civil", "muster", "war", "recover", "exposed", "loss", "ally_call",
     "industry", "exhausted", "cautious", "bold", "solidarity", "prior_relief", "prior_press",
     "aim_home", "aim_exchange", "aim_lab", "aim_edge", "stalled", "committed", "extended",
@@ -93,6 +94,13 @@ fn decode(text: &str) -> Result<Vec<(Ticket, Facts)>, &'static str> {
     Ok(result)
 }
 
+// The first draw is partitioned by row type, with only 450 possible
+// values per population. Use the same 450 buckets on every axis.
+// All four original values remain intact for routing and receipts.
+fn tie_draws([a,b,c,d]: Ticket) -> Ticket {
+    [(a-100)%450, (b-100)/2, (c-100)/2, (d-100)/2]
+}
+
 // Non-civil reviews never pick a target or grant spending authority.
 // Countries report their own readiness. Only a current call permits relief.
 fn posture(f: &Facts, ticket: Ticket) -> &'static str {
@@ -109,14 +117,16 @@ fn posture(f: &Facts, ticket: Ticket) -> &'static str {
             "hold"
         } else { "prepare" };
     }
-    if strained { return "guard"; }
+    if strained || has("multiple_wars") { return "guard"; }
     let guard = 2 + 3*n("cautious") + 2*n("loss") + n("fragile") + n("thin");
     let relief = if has("ally_call") && !has("thin") {
         3 + 3*n("solidarity") + n("prior_relief") - 2*n("loss")
     } else { -1 };
-    let press = if !has("loss") && !has("fragile") && !has("thin") {
-        2 + 3*n("bold") + n("prior_press")
+    let press = if has("front_clear") && (has("front_advantage") || has("bold"))
+        && !has("loss") && !has("fragile") && !has("thin") {
+        2 + 3*n("bold") + n("prior_press") + n("front_advantage")
     } else { -1 };
+    let ticket = tie_draws(ticket);
     [(guard,ticket[0],"guard"),(relief,ticket[1],"relief"),(press,ticket[2],"press")]
         .into_iter().max().unwrap().2
 }
@@ -134,6 +144,7 @@ fn choose(f: &Facts, ticket: Ticket) -> Option<&'static str> {
     // ranking changes. A failed project is reconsidered by the game.
     if has("committed") && (has("stalled") || has("extended")) { return None; }
     let pressure = n("border") + n("gap_fleet") + n("risk") * (1 - n("mixed"));
+    let ticket = tie_draws(ticket);
     let mut best = (i32::MIN, 0u16, 0usize);
     let mut goal = None;
     for (index, axis) in AXES.into_iter().enumerate() {

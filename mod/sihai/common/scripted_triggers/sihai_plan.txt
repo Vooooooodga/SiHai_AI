@@ -1334,7 +1334,45 @@ sh_posture42_can_relief = {
     OR = { has_country_flag = sh_call42_recent has_country_flag = sh_aid28_pledged }
     sh_posture42_front = yes
 }
+# In the participant block PREV is the war, PREVPREV the observing AI.
+# Compare from the observer's scope only. Do not infer parity from old intel.
+sh_front46_clear = {
+    is_at_war = yes
+    sh_war_load = no
+    any_war = {
+        any_war_participant = { prevprev = { is_at_war_with = prev } }
+    }
+    NOT = {
+        any_war = {
+            any_war_participant = {
+                prevprev = {
+                    is_at_war_with = prev
+                    NOT = {
+                        AND = {
+                            has_communications = prev
+                            sh_trend_fresh = { PEER = prev INTEL = relative_fleet }
+                            relative_power = { who = prev category = fleet value >= equivalent }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+sh_front46_advantage = {
+    NOT = {
+        any_war = {
+            any_war_participant = {
+                prevprev = {
+                    is_at_war_with = prev
+                    NOT = { relative_power = { who = prev category = fleet value > equivalent } }
+                }
+            }
+        }
+    }
+}
 sh_posture42_can_press = {
+    sh_front46_clear = yes
     NOT = { has_country_flag = sh_front41_loss }
     sh_posture42_front = yes
     NOT = { sh_risk46 = { MONTHS = 24 } }
@@ -1366,6 +1404,7 @@ sh_posture42_press = {
     NOT = { has_country_flag = sh_front41_loss }
     sh_posture42_front = yes
     NOT = { sh_risk46 = { MONTHS = 24 } }
+    sh_front46_clear = yes
 }
 sh_posture42_relief = {
     has_country_flag = sh_posture42_relief

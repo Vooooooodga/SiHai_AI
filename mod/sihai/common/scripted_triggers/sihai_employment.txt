@@ -241,3 +241,15 @@ sh_staff39_industry = {
         prev = { habitability = { who = prev value >= 0.8 } }
     }
 }
+
+# Prefer an actual unemployed group over moving employed civilians.
+# Keep ordinary fallback choices for worlds with fragmented populations.
+sh_staff46_idle_group = {
+    any_owned_pop_group = {
+        is_unemployed = yes
+        is_being_assimilated = no
+        pop_group_size >= 50
+        can_work_specific_job = $JOB$
+        prev = { habitability = { who = prev value >= 0.65 } }
+    }
+}

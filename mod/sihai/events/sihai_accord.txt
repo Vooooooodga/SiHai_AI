@@ -372,6 +372,14 @@ country_event = {
                     modifier = { factor = 2 is_xenophobe = yes }
                     modifier = { factor = 2 has_country_flag = sh_two_late@from }
                     modifier = { factor = 0.5 has_country_flag = sh_private_option }
+                    # Losing this same route after a bluff makes the next
+                    # promise binding only if consent and a stake remain.
+                    modifier = {
+                        factor = 0
+                        has_country_flag = sh_route38_lost@from
+                        sh_pass37_consent = { PEER = from }
+                        sh_route38_stake = yes
+                    }
                     log = "SIHAI ACCORD reconsidered"
                 }
                 95 = {
