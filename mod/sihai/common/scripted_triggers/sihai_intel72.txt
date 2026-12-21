@@ -1,0 +1,106 @@
+# ROOT is the decision maker. THIS is the border selected at the ordinary
+# annual .10. Its one observation lasts 80 days with a hearing on day 60.
+# An old address on its own is never authority to start another action.
+sh_i72_observed = {
+    sh_pressure = yes
+    root = {
+        has_country_flag = sh_observe@prev
+        timed_flag_days_left = { flag = sh_observe@prev value > 20 }
+        sh_question62_case = { PEER = prev }
+    }
+}
+
+# The 80-day opportunity cost is only worth paying for a project exposed
+# to a worse reading. Recent failures lower willingness to wait on this
+# particular channel, without making the observed country more hostile.
+sh_i72_worth_waiting = {
+    exists = ruler
+    sh_free = yes
+    OR = {
+        has_country_flag = sh_advice39_lab
+        has_country_flag = sh_advice39_edge
+        has_country_flag = sh_advice39_exchange
+    }
+    NOR = {
+        has_country_flag = sh_course48_term
+        has_country_flag = sh_site63_guide_claim
+        has_country_flag = sh_aim31_lab
+        has_country_flag = sh_aim31_home
+        has_country_flag = sh_aim31_edge
+        has_country_flag = sh_aim31_exchange
+        has_country_flag = sh_new_mandate
+        has_country_flag = sh_inquest28_lock
+        has_country_flag = sh_i72_wait
+    }
+    NOT = { check_variable = { which = sh_c71_choice value = sh_c71_pick } }
+    OR = {
+        is_difficulty = 3
+        AND = {
+            NOR = {
+                has_country_flag = sh_i72_blank@prev
+                has_country_flag = sh_inquest28_dry@prev
+                has_country_flag = sh_empty@prev
+                has_country_flag = sh_cancel@prev
+            }
+            OR = {
+                has_country_flag = sh_i72_read@prev
+                has_country_flag = sh_inquest28_seen@prev
+                has_country_flag = sh_temper31_careful
+                sh_role44_verify = yes
+                is_difficulty > 4
+            }
+        }
+    }
+}
+
+# ROOT is the same AI, FROM the original border. The 83-day addresses
+# expire before another regular hearing. The actor, ruler, standing and
+# diplomatic eligibility must survive. Do not infer a loss from silence.
+sh_i72_current = {
+    sh_mode30_civil = yes
+    is_nomadic = no
+    exists = ruler
+    has_country_flag = sh_i72_sponsor@ruler
+    has_country_flag = sh_trace44_live
+    has_country_flag = sh_consult39_rest
+    has_country_flag = sh_outlook62_contested
+    has_country_flag = sh_outlook_mixed
+    sh_adopt65_changed = no
+    exists = from
+    from = { sh_pressure = yes }
+    OR = {
+        AND = { has_country_flag = sh_i72_human@from from = { sh_player28 = yes } }
+        AND = { has_country_flag = sh_i72_ai@from from = { sh_active = yes } }
+    }
+    OR = {
+        AND = { has_country_flag = sh_advice39_lab sh_admission39_lab = yes }
+        AND = { has_country_flag = sh_advice39_edge sh_admission39_edge = yes }
+        AND = { has_country_flag = sh_advice39_exchange sh_admission39_exchange = yes }
+    }
+    NOR = {
+        has_country_flag = sh_new_mandate
+        has_country_flag = sh_outlook62_revised
+        has_country_flag = sh_reset
+        has_truce = from
+        has_research_agreement = from
+    }
+}
+
+# Only a recent disadvantage actually sent by a trusted defence partner
+# about this exact frontier. A partner's parity cannot certify our safety.
+sh_i72_partner_caution = {
+    sh_consult70_pair = { PEER = from }
+    has_country_flag = sh_consult70_weaker
+    NOT = { has_country_flag = sh_consult70_parity }
+    any_relation = {
+        root = { has_country_flag = sh_consult70_witness@prev }
+        sh_consult70_witness = yes
+        root = {
+            sh_rep28_reliable = { PEER = prev }
+            NOR = {
+                has_country_flag = sh_late_peer@prev
+                has_country_flag = sh_two_late@prev
+            }
+        }
+    }
+}

@@ -44,7 +44,7 @@ sh_sortie28_ready = {
     sh_mode30_alarm = no
     # A live offensive commitment and a new optional allied watch cannot
     # both become active. Loss or an emergency may invalidate that posture.
-    sh_posture42_guard = no
+    OR = { sh_posture42_guard = no has_country_flag = sh_war72_waiver }
     sh_posture42_press = no
     NOR = { has_country_flag = sh_sortie28_live has_country_flag = sh_rally50_pending }
     sh_028_active = yes

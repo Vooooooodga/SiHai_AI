@@ -1376,7 +1376,18 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
            'fromfrom = { fleet = { sh_chart28_pair = yes } }')
     # Own priorities cannot be selected by a foreign reply. The same
     # national-interest filter applies to all cooperative stance changes.
-    pieces(bodies[125],'sh_course48_before = yes','sh_course48_stage = yes','has_country_flag = sh_stage48_defend','sh_rally48_try = yes')
+    pieces(bodies[125],'sh_course48_stage = yes','sh_mode30_muster = yes has_country_flag = sh_w30_muster','sh_rally48_try = yes')
+    pieces(bodies[7101],'sh_course48_before = yes','is_at_war = yes has_country_flag = sh_stage48_defend sh_posture42_guard = yes sh_aid28_outstanding = no } sh_rally48_try = yes')
+    expect('sh_stage48_defend' not in bodies[125] and 'sh_course48_before' not in bodies[125],
+           'A peaceful vote cannot be the sole place for wartime orders or discard fresh advice')
+    pieces(effects['sh_mode30_enter'],'sh_stage48_clear = yes','flag = sh_stage48_defend days = 75',
+           'is_at_war = no check_variable = { which = sh_mode30 value = 3 }','flag = sh_stage48_recover days = 75')
+    pieces(triggers['sh_national71_free'],'sh_mode30_inputs = yes sh_gap32_ready = yes sh_peace39_clear = yes',
+           'sh_direction41_single = yes','has_country_flag = sh_i72_wait')
+    expect(bodies[7101].index('sh_course48_before = yes') < bodies[7101].index('sh_input38_forecast = yes')
+           < bodies[7101].index('sh_gap32_record') < bodies[7101].index('flag = sh_n71_hearing days = 3')
+           < bodies[7101].index('id = sihaiwater.7110') < bodies[7101].index('id = sihaiwater.7102 days = 1'),
+           'Check mandate, productive history, proposal and hearing order')
     expect(effects['sh_aim31_choose'].count('sh_course48_term days = 2880') == 4
            and effects['sh_propose'].count('factor = 0 NOT = { has_country_flag = sh_aim31_') == 6,
            'Review multi-year priorities and allowed proposals')
@@ -1398,7 +1409,7 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
         expect(len(matches)==1 and 'modifier = { factor = 0 NOT = { has_country_flag = sh_aim31_'+axis+' } }' in matches[0],
                'Review directional veto '+topic)
     for good in ('energy','minerals','food','consumer_goods','alloys'):
-        pieces(bodies[125],'sh_gap32_record = { GOOD = '+good+' }')
+        pieces(bodies[7101],'sh_gap32_record = { GOOD = '+good+' }')
     pieces(effects['sh_enact'],'sh_task290_active days = 180','id = sihaiwater.127 days = 150')
     pieces(effects['sh_end_plan'],'sh_task290_release = yes')
     pieces(bodies[6],'sh_task290_live = yes','sh_task290_review = yes')
@@ -1561,7 +1572,8 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
     pieces(triggers['sh_front41_funded'],'sh_stage48_recover','sh_home_breached','sh_front41_defence')
     pieces(triggers['sh_jobs50_room'],'is_at_war = no', *('resource = '+x+' value >= 0' for x in ('energy','alloys','minerals','food','consumer_goods')))
     for stage in ('recover','prepare','execute','defend'):
-        pieces(effects['sh_course48_stage'],'flag = sh_stage48_'+stage+' days = 375')
+        if stage != 'defend':
+            pieces(effects['sh_course48_stage'],'flag = sh_stage48_'+stage+' days = 375')
         pieces(effects['sh_stage48_clear'],'remove_country_flag = sh_stage48_'+stage)
     pieces(effects['sh_rally48_try'],'id = sihaiwater.521 days = 1 scopes = { from = prev fromfrom = prevprev }')
     pieces(bodies[521],'sh_rally48_ready = yes','sh_rally48_wing = yes','sh_rally48_exit = yes','sh_rally48_send = yes')
@@ -1597,7 +1609,8 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
     for role in ('energy','minerals','food','consumer_goods','hulls','organics'):
         pieces(effects['sh_input38_review'],'sh_chain37_'+role+' = yes sh_target_'+role+' = yes')
         pieces(effects['sh_input38_clear'],'remove_country_flag = sh_input38_'+role)
-    pieces(bodies[125],'sh_input38_forecast = yes','remove_country_flag = sh_input38_on_track sh_aim31_choose = yes')
+    pieces(bodies[7101],'sh_input38_forecast = yes','remove_country_flag = sh_input38_on_track')
+    pieces(bodies[125],'sh_aim31_choose = yes','sh_cycle_lock days = 270')
     pieces(effects['sh_input38_forecast'],'NOT = { has_country_flag = sh_input38_extended }','sh_gap32_ready = yes','sh_treasury = yes')
     pieces(effects['sh_input38_outlook'],'sh_input38_annual value > sh_input38_stock','sh_input38_projection value > 0','sh_input38_projection value = 12')
     pieces(effects['sh_gap32_record'],'flag = sh_input38_extended days = 400')
@@ -1652,7 +1665,7 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
            'Review per-country scheduling')
     pieces(bodies[7101],'has_country_flag = sh_n71_pending','sh_028_active = yes is_nomadic = no',
            'remove_country_flag = sh_n71_pending sh_role65_review = yes sh_basic34_tick = yes',
-           'sh_posture42_eligible = yes } sh_war71_plan = yes } else_if = { limit = { sh_national71_free = yes }',
+           'sh_posture42_eligible = yes } sh_war71_plan = yes','else_if = { limit = { sh_national71_free = yes }',
            'id = sihaiwater.7110','id = sihaiwater.7102 days = 1')
     pieces(bodies[7102],'sh_mode30_civil = yes','has_country_flag = sh_n71_hearing','has_country_flag = sh_n71_committed',
            'sh_adopt65_changed = yes','id = sihaiwater.125')
@@ -1675,6 +1688,55 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
     for kind in purposes:
         exclusions = ' '.join('has_country_flag = sh_bill_'+other for other in purposes if other!=kind)
         pieces(triggers['sh_bill71_single'],'AND = { has_country_flag = sh_bill_'+kind+' NOR = { '+exclusions+' } }')
+    # Delayed evidence is bound to this actor, sponsor and neighbour.
+    pieces(bodies[7102],'NOT = { has_country_flag = sh_i72_wait }')
+    for f in ('sh_mode30_enter','sh_reopen','sh_retire28','sh_role65_review'):
+        pieces(effects[f],'remove_country_flag = sh_n71_hearing','remove_country_flag = sh_i72_wait')
+    pieces(bodies[122],'remove_country_flag = sh_i72_wait','sh_bridge42_withdraw = yes')
+    pieces(bodies[7102],'sh_bridge42_withdraw = yes')
+    pieces(bodies[7110],'has_country_flag = sh_n71_hearing','sh_i72_observed = yes','sh_i72_worth_waiting = yes',
+           'flag = sh_i72_wait days = 83','flag = sh_n71_hearing days = 83','flag = sh_i72_sponsor@ruler days = 83',
+           'id = sihaiwater.7112 days = 80 scopes = { from = prev }')
+    pieces(triggers['sh_i72_observed'],'sh_observe@prev value > 20','sh_question62_case = { PEER = prev }')
+    pieces(triggers['sh_i72_current'],'sh_i72_sponsor@ruler','sh_i72_human@from','sh_i72_ai@from','sh_adopt65_changed = no')
+    pieces(triggers['sh_i72_partner_caution'],'sh_consult70_pair = { PEER = from }','sh_rep28_reliable = { PEER = prev }')
+    pieces(bodies[7112],'has_country_flag = sh_n71_hearing','has_country_flag = sh_i72_wait',
+           'remove_country_flag = sh_i72_wait','sh_i72_current = no','sh_trend_fresh = { PEER = from INTEL = relative_fleet }',
+           'sh_i72_partner_caution = yes','sh_i72_blank@from days = 750','id = sihaiwater.7102')
+    expect(bodies[7112].index('sh_trend_fresh') < bodies[7112].index('relative_power') < bodies[7112].index('sh_i72_partner_caution'),
+           'Fresh direct reports take precedence')
+    expect(not any(x in bodies[7112] for x in ('sihaiwater.7110','sh_civil71_plan','sh_enact = yes','sh_propose = yes')),
+           'Information cannot roll another plan or authorize spending')
+    # A single follow-up is bound to the original staffing episode.
+    pieces(effects['sh_jobs66_shift'],'remove_planet_flag = sh_jobs72_fresh@from')
+    for n in (60,61):
+        pieces(bodies[n],'remove_planet_flag = sh_jobs72_fresh@owner')
+    pieces(effects['sh_jobs47_check'],'sh_jobs72_book = { JOB = $JOB$ GOOD = $GOOD$ }')
+    pieces(effects['sh_jobs72_book'],'NOT = { has_planet_flag = sh_jobs72_window }',
+           'flag = sh_jobs72_window days = 280','id = sihaiwater.7237 days = 270 scopes = { from = from }')
+    pieces(bodies[7237],'is_owned_by = from is_controlled_by = from','has_planet_flag = sh_jobs72_fresh@from',
+           'sh_jobs66_stable = yes','remove_planet_flag = sh_jobs72_window')
+    for job,good in (('technician','energy'),('farmer','food'),('miner','minerals'),('foundry','alloys'),('artisan','consumer_goods')):
+        pieces(bodies[7237],'sh_jobs72_'+job+'@from } sh_jobs72_revisit = { JOB = '+job+' GOOD = '+good+' }')
+    pieces(effects['sh_jobs72_revisit'],'which = sh_jobs72_open value = sh_jobs72_capacity',
+           'which = sh_jobs72_now value > sh_jobs72_workers','which = sh_jobs72_balance value > sh_jobs72_net',
+           'remove_planet_flag = sh_j31_retry_$JOB$@from','NOT = { sh_staff28_labour = { JOB = $JOB$ MIN = 50 } }')
+    expect('planet_event =' not in effects['sh_jobs72_revisit'] and 'planet_event =' not in bodies[7237],
+           'The day-360 reading must not reschedule')
+    # Guard may yield only once, on the original call and with verified relief.
+    pieces(triggers['sh_war72_petition'],'has_country_flag = sh_call44_wait','has_country_flag = sh_aid28_ticket@from',
+           'sh_posture42_guard = yes','sh_loss53 = no','count_war = { count = 1','has_country_flag = sh_war72_heard')
+    pieces(effects['sh_war72_petition_review'],'which = sh_war71_relief value > sh_war71_guard',
+           'flag = sh_war72_waiver days = 1')
+    pieces(effects['sh_war72_commit'],'sh_aid28_channel = yes','sh_posture42_can_relief = yes','sh_posture42_accept = { AXIS = relief }')
+    expect(bodies[443].count('remove_country_flag = sh_war72_waiver')==2 and
+           bodies[443].index('sh_war72_petition_review') < bodies[443].index('sh_sortie28_ready')
+           < bodies[443].index('sh_war72_commit') < bodies[443].rindex('sh_posture42_relief = yes')
+           < bodies[443].index('sh_sortie28_send') < bodies[443].rindex('remove_country_flag = sh_war72_waiver'),
+           'Guard exception needs reapproval before starting an aid observation')
+    pieces(triggers['sh_war72_continue'],'sh_aid58_bound = yes','sh_aid61_live = yes','sh_loss53 = no')
+    pieces(bodies[6101],'flag = sh_war72_gap days = 100')
+    pieces(bodies[6102],'flag = sh_war72_lost days = 100')
     civil, regular = effects['sh_civil71_plan'], effects['sh_c71_regular']
     identity, output = effects['sh_c71_identity'], effects['sh_c71_observe']
     war, compare, port = effects['sh_war71_plan'], effects['sh_war71_compare'], effects['sh_war71_check_port']

@@ -483,6 +483,7 @@ sh_jobs60_lost = {
             remove_planet_flag = sh_jobs60_due@$WHO$
             remove_planet_flag = sh_jobs66_divert@$WHO$
             remove_planet_flag = sh_jobs66_checked@$WHO$
+            remove_planet_flag = sh_jobs72_fresh@$WHO$
             remove_planet_flag = sh_jobs47_idle@$WHO$
             remove_planet_flag = sh_staff28_wait@$WHO$
             if = { limit = { is_variable_set = sh_staff68_before } clear_variable = sh_staff68_before }
@@ -741,6 +742,10 @@ sh_jobs42_read = {
 # paired, revocable marker identifies the affected colony and product.
 # A different colony of this empire may have its own valid observation.
 sh_jobs66_shift = {
+    # A new vacancy baseline supersedes the previous site's evidence,
+    # even if it came from a different order without a new building.
+    # Preserve the callback reservation until its original due date.
+    remove_planet_flag = sh_jobs72_fresh@from
     remove_planet_flag = sh_jobs66_shift_$RESOURCE$@from
     if = { limit = { is_variable_set = sh_jobs66_base_$RESOURCE$ } clear_variable = sh_jobs66_base_$RESOURCE$ }
     export_trigger_value_to_variable = {
@@ -857,6 +862,7 @@ sh_jobs47_check = {
             # Longer than the existing planet-wide rest, but job-specific.
             set_timed_planet_flag = { flag = sh_j31_retry_$JOB$@from days = 1800 }
             sh_jobs66_shift = { RESOURCE = $GOOD$ JOB = $JOB$ }
+            sh_jobs72_book = { JOB = $JOB$ GOOD = $GOOD$ }
             if = {
                 limit = { NOT = { sh_staff28_labour = { JOB = $JOB$ MIN = 50 } } }
                 set_timed_planet_flag = { flag = sh_j31_short_$GOOD$@from days = 720 }

@@ -43,14 +43,53 @@ country_event = {
         if = {
             limit = { sh_posture42_eligible = yes }
             sh_war71_plan = yes
+            # The annual civil meeting does not run at war. A confirmed
+            # guard posture can observe one capital pair, never move it.
+            if = {
+                limit = {
+                    is_at_war = yes has_country_flag = sh_stage48_defend
+                    sh_posture42_guard = yes sh_aid28_outstanding = no
+                }
+                sh_rally48_try = yes
+            }
         }
         else_if = {
             limit = { sh_national71_free = yes }
-            # The national hearing belongs to this form of government only.
-            country_event = { id = sihaiwater.7110 }
-            # Recheck the authority on the next day. Keep the old commitment
-            # if a vote or a crisis occupied the gap. No second draw.
+            # Review the incumbent before scoring a replacement. Otherwise
+            # an election or failed input chain can erase today's proposal.
+            if = { limit = { sh_028_active = yes is_difficulty > 2 } sh_course48_before = yes }
+            if = {
+                limit = {
+                    sh_028_active = yes is_difficulty > 2
+                    has_country_flag = sh_course48_term sh_gap32_ready = yes
+                }
+                sh_input38_forecast = yes
+                if = {
+                    limit = { sh_gap32_energy = yes }
+                    sh_gap32_record = { GOOD = energy }
+                }
+                else_if = {
+                    limit = { sh_gap32_minerals = yes }
+                    sh_gap32_record = { GOOD = minerals }
+                }
+                else_if = {
+                    limit = { sh_gap32_food = yes }
+                    sh_gap32_record = { GOOD = food }
+                }
+                else_if = {
+                    limit = { sh_gap32_alloys = yes }
+                    sh_gap32_record = { GOOD = alloys }
+                }
+                else_if = {
+                    limit = { sh_gap32_consumer_goods = yes }
+                    sh_gap32_record = { GOOD = consumer_goods }
+                }
+                else = { sh_gap32_reset = yes }
+            }
+            else = { sh_gap32_reset = yes }
+            remove_country_flag = sh_input38_on_track
             set_timed_country_flag = { flag = sh_n71_hearing days = 3 }
+            country_event = { id = sihaiwater.7110 }
             country_event = { id = sihaiwater.7102 days = 1 }
         }
     }
@@ -60,7 +99,10 @@ country_event = {
     id = sihaiwater.7102
     hide_window = yes
     is_triggered_only = yes
-    trigger = { sh_028_active = yes has_country_flag = sh_n71_hearing }
+    trigger = {
+        sh_028_active = yes has_country_flag = sh_n71_hearing
+        NOT = { has_country_flag = sh_i72_wait }
+    }
     immediate = {
         remove_country_flag = sh_n71_hearing
         if = {
@@ -74,8 +116,21 @@ country_event = {
                     sh_adopt65_changed = yes
                 }
             }
+            if = {
+                limit = { has_country_flag = sh_trace44_live }
+                log = "SIHAI72 HEARING permitted [This.sh_trace44_a] [This.sh_trace44_b] [This.sh_trace44_c] [This.sh_trace44_d]"
+            }
             country_event = { id = sihaiwater.125 }
         }
-        else = { log = "SIHAI71 HEARING deferred" }
+        else = {
+            # No execution permission left. In particular a delayed hearing
+            # cannot retain an unspent inquiry after its project was vetoed.
+            if = {
+                limit = { has_country_flag = sh_trace44_live }
+                log = "SIHAI72 HEARING stopped [This.sh_trace44_a] [This.sh_trace44_b] [This.sh_trace44_c] [This.sh_trace44_d]"
+                sh_bridge42_withdraw = yes
+            }
+            else = { log = "SIHAI71 HEARING deferred" }
+        }
     }
 }

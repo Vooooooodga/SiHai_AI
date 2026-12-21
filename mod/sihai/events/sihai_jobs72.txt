@@ -1,0 +1,37 @@
+namespace = sihaiwater
+
+# The reservation expires ten days after the callback even if the planet
+# changes hands. The evidence expires or is revoked independently.
+planet_event = {
+    id = sihaiwater.7237
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { has_global_flag = sh_runtime40_ready has_planet_flag = sh_jobs72_window }
+    immediate = {
+        if = {
+            limit = {
+                exists = from
+                is_owned_by = from is_controlled_by = from
+                from = { sh_028_active = yes is_nomadic = no is_regular_empire = yes is_gestalt = no is_wilderness_empire = no is_difficulty > 2 }
+                has_planet_flag = sh_jobs72_fresh@from
+                has_planet_flag = sh_jobs47_idle@from
+                has_planet_flag = sh_staff28_wait@from
+                NOR = { has_planet_flag = sh_jobs47_pending has_planet_flag = sh_staff29_hold has_planet_flag = sh_jobs42_busy }
+                sh_jobs66_stable = yes
+                is_variable_set = sh_jobs72_capacity
+                is_variable_set = sh_jobs72_workers
+                is_variable_set = sh_jobs72_net
+            }
+            if = { limit = { has_planet_flag = sh_jobs72_technician@from } sh_jobs72_revisit = { JOB = technician GOOD = energy } }
+            else_if = { limit = { has_planet_flag = sh_jobs72_miner@from } sh_jobs72_revisit = { JOB = miner GOOD = minerals } }
+            else_if = { limit = { has_planet_flag = sh_jobs72_farmer@from } sh_jobs72_revisit = { JOB = farmer GOOD = food } }
+            else_if = { limit = { has_planet_flag = sh_jobs72_foundry@from } sh_jobs72_revisit = { JOB = foundry GOOD = alloys } }
+            else_if = { limit = { has_planet_flag = sh_jobs72_artisan@from } sh_jobs72_revisit = { JOB = artisan GOOD = consumer_goods } }
+        }
+        else = { log = "SIHAI72 STAFF day 360 observation invalidated" }
+        remove_planet_flag = sh_jobs72_window
+        if = { limit = { is_variable_set = sh_jobs72_capacity } clear_variable = sh_jobs72_capacity }
+        if = { limit = { is_variable_set = sh_jobs72_workers } clear_variable = sh_jobs72_workers }
+        if = { limit = { is_variable_set = sh_jobs72_net } clear_variable = sh_jobs72_net }
+    }
+}

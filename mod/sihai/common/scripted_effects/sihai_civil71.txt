@@ -483,7 +483,10 @@ sh_c71_regular = {
     # Compare the two outlooks over the exact same eligible set and draws.
     if = {
         limit = {
+            # The annual summary survives for 370 days. Only a recent
+            # assessment can justify spending this year's attention on it.
             is_difficulty > 2 has_country_flag = sh_outlook62_contested has_country_flag = sh_outlook_mixed
+            timed_flag_days_left = { flag = sh_outlook62_contested value > 250 }
             check_variable = { which = sh_c71_choice value > 0 }
             NOR = {
                 has_country_flag = sh_course48_term has_country_flag = sh_c71_fragile
@@ -504,7 +507,9 @@ sh_c71_regular = {
         sh_c71_compare = yes
         if = {
             limit = {
-                check_variable = { which = sh_c71_pick value > 0 }
+                # A result of zero on the risk branch is actionable too:
+                # none of the open projects would pass the acceptance floor.
+                check_variable = { which = sh_c71_open_best value > 0 }
                 NOT = { check_variable = { which = sh_c71_open_best value = sh_c71_pick } }
             }
             set_country_flag = sh_c71_verify

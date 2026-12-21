@@ -123,6 +123,7 @@ sh_staff28_evaluate = {
     }
     if = {
         limit = { is_variable_set = sh_staff28_before }
+        remove_planet_flag = sh_jobs72_fresh@owner
         # Spend this decision even if the engine keeps all jobs unchanged.
         owner = { sh_strategy_spend = yes }
         log = "SIHAI STAFF evaluation \\[Owner.GetName] / \\[This.GetName]"

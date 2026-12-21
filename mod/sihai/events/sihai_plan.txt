@@ -10,6 +10,13 @@ country_event = {
         remove_country_flag = sh_new_mandate
         remove_country_flag = sh_bloc_changed
         if = { limit = { has_country_flag = sh_debate } sh_end_plan = yes }
+        if = {
+            limit = { has_country_flag = sh_n71_hearing }
+            remove_country_flag = sh_n71_hearing
+            remove_country_flag = sh_i72_wait
+            sh_bridge42_withdraw = yes
+            log = "SIHAI72 HEARING election"
+        }
         set_timed_country_flag = { flag = sh_vote_lock days = 330 }
         set_timed_country_flag = { flag = sh_vote_open days = 300 }
         set_timed_country_flag = { flag = sh_incumbent@ruler days = 318 }
@@ -438,40 +445,11 @@ country_event = {
         OR = { NOT = { has_country_flag = sh_n71_committed } sh_task290_crisis = yes }
     }
     immediate = {
-        set_timed_country_flag = { flag = sh_cycle_lock days = 320 }
+        # The consultation already has a 353-day clock, including inquiry.
+        # Even after an 80-day wait a fresh hearing can run one year later.
+        set_timed_country_flag = { flag = sh_cycle_lock days = 270 }
         sh_focus34_year = yes
         sh_end_plan = yes
-        if = { limit = { sh_028_active = yes is_difficulty > 2 } sh_course48_before = yes }
-        if = {
-            limit = {
-                sh_028_active = yes is_difficulty > 2
-                has_country_flag = sh_course48_term sh_gap32_ready = yes
-            }
-            sh_input38_forecast = yes
-            if = {
-                limit = { sh_gap32_energy = yes }
-                sh_gap32_record = { GOOD = energy }
-            }
-            else_if = {
-                limit = { sh_gap32_minerals = yes }
-                sh_gap32_record = { GOOD = minerals }
-            }
-            else_if = {
-                limit = { sh_gap32_food = yes }
-                sh_gap32_record = { GOOD = food }
-            }
-            else_if = {
-                limit = { sh_gap32_alloys = yes }
-                sh_gap32_record = { GOOD = alloys }
-            }
-            else_if = {
-                limit = { sh_gap32_consumer_goods = yes }
-                sh_gap32_record = { GOOD = consumer_goods }
-            }
-            else = { sh_gap32_reset = yes }
-        }
-        else = { sh_gap32_reset = yes }
-        remove_country_flag = sh_input38_on_track
         sh_aim31_choose = yes
         remove_country_flag = sh_skip32_edge
         remove_country_flag = sh_skip32_lab
@@ -578,8 +556,7 @@ country_event = {
                 log = "SIHAI44 STEP deferred [This.sh_trace44_a] [This.sh_trace44_b] [This.sh_trace44_c] [This.sh_trace44_d]"
             }
         }
-        if = { limit = { has_country_flag = sh_stage48_defend } sh_rally48_try = yes }
-        else_if = { limit = { sh_mode30_muster = yes has_country_flag = sh_w30_muster } sh_rally48_try = yes }
+        if = { limit = { sh_mode30_muster = yes has_country_flag = sh_w30_muster } sh_rally48_try = yes }
         remove_country_flag = sh_selected44_now
         # Observe only after arbitration; do not rescore or submit another bill.
         if = {

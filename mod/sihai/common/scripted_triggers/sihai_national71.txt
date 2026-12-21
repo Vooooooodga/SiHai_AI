@@ -14,9 +14,22 @@ sh_bill71_single = {
 # A civilian hearing can be postponed without abandoning the direction.
 # Domestic survival and wartime responses never wait for this hearing.
 sh_national71_free = {
-    sh_mode30_civil = yes
+    # An unmet input may block new spending but must not block the very
+    # review that checks whether the last repair succeeded. The 375-day
+    # prepare marker would otherwise skip the 360-day review, outliving
+    # the 400-day year-to-year evidence window at the next quarterly slot.
+    OR = {
+        sh_mode30_civil = yes
+        AND = {
+            is_difficulty > 2 has_country_flag = sh_course48_term
+            sh_mode30_inputs = yes sh_gap32_ready = yes sh_peace39_clear = yes
+            sh_direction41_single = yes
+        }
+    }
     NOR = {
         has_country_flag = sh_n71_committed
+        has_country_flag = sh_n71_hearing
+        has_country_flag = sh_i72_wait
         has_country_flag = sh_vote_open
         has_country_flag = sh_counting
         has_country_flag = sh_debate

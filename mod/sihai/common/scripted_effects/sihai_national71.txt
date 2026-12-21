@@ -21,6 +21,9 @@ sh_mode30_enter = {
         # Invalidate pending hearings on transitions, even if the country
         # returns to the same macro state before its next scheduled event.
         remove_country_flag = sh_n71_hearing
+        remove_country_flag = sh_i72_wait
+        # A transition releases the old stage, not the national goal.
+        sh_stage48_clear = yes
         sh_bridge42_withdraw = yes
         set_variable = { which = sh_mode30 value = $CODE$ }
         remove_country_flag = sh_mode30_calm
@@ -32,6 +35,34 @@ sh_mode30_enter = {
     }
     remove_country_flag = sh_mode30_valid
     set_timed_country_flag = { flag = sh_mode30_valid days = 75 }
+    # Stage follows confirmed mode. Expiry never creates a new order.
+    # No intervening civil meeting is required during a long war.
+    if = {
+        limit = { is_difficulty > 2 }
+        if = {
+            limit = {
+                is_at_war = yes check_variable = { which = sh_mode30 value >= 5 }
+                OR = {
+                    has_country_flag = sh_front41_defence has_country_flag = sh_home_breached
+                    has_country_flag = sh_ground_alert has_country_flag = sh_defend
+                    def_war_exhaustion_sum > 0
+                }
+            }
+            if = { limit = { NOT = { has_country_flag = sh_stage48_defend } } log = "SIHAI72 STAGE defend" }
+            sh_stage48_clear = yes
+            set_timed_country_flag = { flag = sh_stage48_defend days = 75 }
+        }
+        else_if = {
+            limit = { is_at_war = no check_variable = { which = sh_mode30 value = 3 } }
+            if = { limit = { NOT = { has_country_flag = sh_stage48_recover } } log = "SIHAI72 STAGE recover" }
+            sh_stage48_clear = yes
+            set_timed_country_flag = { flag = sh_stage48_recover days = 75 }
+        }
+        else_if = {
+            limit = { check_variable = { which = sh_mode30 value >= 4 } }
+            sh_stage48_clear = yes
+        }
+    }
 }
 sh_w30_cancel = {
     remove_country_flag = sh_w30_hold

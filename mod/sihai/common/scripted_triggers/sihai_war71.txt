@@ -55,3 +55,50 @@ sh_war71_arrival = {
         solar_system = { has_star_flag = sh_sortie28_dest@prev }
     }
 }
+
+# Keep the original caller and observation ID for the duration of an accepted
+# relief watch. Never extend the fleet, site, response or posture timer.
+# A new loss or a genuine second front always takes precedence.
+sh_war72_continue = {
+    sh_aid58_bound = yes
+    sh_aid61_live = yes
+    sh_front64_aid = yes
+    sh_posture42_front = yes
+    sh_adopt65_changed = no
+    sh_loss53 = no
+    sh_war71_review = no
+    count_war = { count = 1 limit = { always = yes } }
+    NOT = { has_country_flag = sh_war72_lost }
+}
+
+# .443 ROOT responding AI, FROM caller, FROMFROM location. Only the last
+# recheck of the same 24-day delivery may consider relaxing *routine* guard.
+# Other availability, route, reserve and random refusal checks still apply.
+sh_war72_petition = {
+    has_country_flag = sh_call44_wait
+    has_country_flag = sh_aid28_delivery
+    has_country_flag = sh_aid28_ticket@from
+    has_country_flag = sh_observe50
+    sh_posture42_guard = yes
+    sh_posture42_front = yes
+    sh_front64_free = yes
+    sh_loss53 = no
+    sh_war71_total = no
+    count_war = { count = 1 limit = { always = yes } }
+    NOR = {
+        has_country_flag = sh_war72_heard
+        has_country_flag = sh_call44_sampled
+        has_country_flag = sh_war72_lost
+        has_country_flag = sh_war72_split
+        has_country_flag = sh_contact50_seen
+        has_country_flag = sh_sortie28_rest
+        has_country_flag = sh_ticket39
+        has_country_flag = sh_posture42_pending
+        has_country_flag = sh_posture42_press
+        has_country_flag = sh_posture42_relief
+        has_country_flag = sh_many_fronts
+        has_country_flag = sh_defend
+        sh_special_danger = yes
+    }
+    fromfrom = { sh_sortie28_target = yes }
+}

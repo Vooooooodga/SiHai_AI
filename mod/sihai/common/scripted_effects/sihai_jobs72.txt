@@ -1,0 +1,113 @@
+# Planet. FROM is the original AI employer. Only an unresolved .513 with
+# both economic readings can book ONE passive observation. Never request
+# employment again, buy anything, or poll the other planets of the empire.
+sh_jobs72_book = {
+    if = {
+        limit = {
+            NOT = { has_planet_flag = sh_jobs72_window }
+            has_planet_flag = sh_jobs66_shift_$GOOD$@from
+            is_variable_set = sh_jobs66_base_$GOOD$
+            is_variable_set = sh_jobs47_before
+            is_variable_set = sh_staff68_before
+            is_variable_set = sh_staff68_after
+        }
+        if = { limit = { is_variable_set = sh_jobs72_capacity } clear_variable = sh_jobs72_capacity }
+        export_trigger_value_to_variable = {
+            trigger = free_jobs_of_type parameters = { job = $JOB$ include_deprioritized_jobs = no }
+            variable = sh_jobs72_capacity
+        }
+        if = {
+            limit = { is_variable_set = sh_jobs72_capacity check_variable = { which = sh_jobs72_capacity value >= 50 } }
+            change_variable = { which = sh_jobs72_capacity value = sh_jobs66_base_$GOOD$ }
+            set_variable = { which = sh_jobs72_workers value = sh_jobs47_before }
+            set_variable = { which = sh_jobs72_net value = sh_staff68_before }
+            if = {
+                limit = { check_variable = { which = sh_staff68_after value > sh_staff68_before } }
+                set_variable = { which = sh_jobs72_net value = sh_staff68_after }
+            }
+            # Reserve the callback separately from evidence. Revoking the
+            # evidence must never let an old callback assess a new episode.
+            set_timed_planet_flag = { flag = sh_jobs72_window days = 280 }
+            set_timed_planet_flag = { flag = sh_jobs72_fresh@from days = 280 }
+            set_timed_planet_flag = { flag = sh_jobs72_$JOB$@from days = 280 }
+            planet_event = { id = sihaiwater.7237 days = 270 scopes = { from = from } }
+            log = "SIHAI72 STAFF $JOB$ booked day 360"
+        }
+        else_if = { limit = { is_variable_set = sh_jobs72_capacity } clear_variable = sh_jobs72_capacity }
+    }
+}
+
+# An increase must exceed the pre-review workforce AND the better of the
+# original and day-90 balances. Check for the same active capacity. A job
+# disappearing, a new productive district, or a different employer cannot
+# release the earlier restraint. No attribution to a particular worker.
+sh_jobs72_revisit = {
+    if = {
+        limit = {
+            has_planet_flag = sh_j31_retry_$JOB$@from
+            has_planet_flag = sh_jobs66_shift_$GOOD$@from
+            is_variable_set = sh_jobs66_base_$GOOD$
+            NOT = { has_forbidden_jobs = $JOB$ }
+        }
+        if = { limit = { is_variable_set = sh_jobs72_now } clear_variable = sh_jobs72_now }
+        if = { limit = { is_variable_set = sh_jobs72_open } clear_variable = sh_jobs72_open }
+        export_trigger_value_to_variable = {
+            trigger = num_assigned_jobs parameters = { job = $JOB$ }
+            variable = sh_jobs72_now
+        }
+        export_trigger_value_to_variable = {
+            trigger = free_jobs_of_type parameters = { job = $JOB$ include_deprioritized_jobs = no }
+            variable = sh_jobs72_open
+        }
+        if = {
+            limit = { is_variable_set = sh_jobs72_now is_variable_set = sh_jobs72_open }
+            change_variable = { which = sh_jobs72_open value = sh_jobs72_now }
+            if = {
+                limit = { check_variable = { which = sh_jobs72_open value = sh_jobs72_capacity } }
+                if = {
+                    limit = { check_variable = { which = sh_jobs72_now value > sh_jobs72_workers } }
+                    if = { limit = { is_variable_set = sh_jobs72_balance } clear_variable = sh_jobs72_balance }
+                    export_trigger_value_to_variable = {
+                        trigger = planet_resource_compare parameters = { resource = $GOOD$ type = balance }
+                        variable = sh_jobs72_balance
+                    }
+                    if = {
+                        limit = {
+                            is_variable_set = sh_jobs72_balance
+                            check_variable = { which = sh_jobs72_balance value > sh_jobs72_net }
+                        }
+                        remove_planet_flag = sh_staff28_wait@from
+                        remove_planet_flag = sh_jobs47_idle@from
+                        remove_planet_flag = sh_j31_retry_$JOB$@from
+                        remove_planet_flag = sh_j31_short_$GOOD$@from
+                        remove_planet_flag = sh_jobs66_shift_$GOOD$@from
+                        clear_variable = sh_jobs66_base_$GOOD$
+                        log = "SIHAI72 STAFF $JOB$ day 360 recovery, release site"
+                    }
+                    else = { log = "SIHAI72 STAFF $JOB$ day 360 balance gain unconfirmed" }
+                    if = { limit = { is_variable_set = sh_jobs72_balance } clear_variable = sh_jobs72_balance }
+                }
+                else_if = {
+                    limit = {
+                        check_variable = { which = sh_jobs72_now value <= sh_jobs66_base_$GOOD$ }
+                        from = { resource_income_compare = { resource = $GOOD$ value < 0 } }
+                        free_jobs_of_type = { job = $JOB$ include_deprioritized_jobs = no value >= 50 }
+                        NOT = { sh_staff28_labour = { JOB = $JOB$ MIN = 50 } }
+                    }
+                    # sh_j31_fit now needs a real local pool while 50 or
+                    # more openings remain. Newly eligible arrivals can
+                    # satisfy it immediately. No new empire-wide cooldown.
+                    remove_planet_flag = sh_j31_short_$GOOD$@from
+                    set_timed_planet_flag = { flag = sh_j31_short_$GOOD$@from days = 1080 }
+                    log = "SIHAI72 STAFF $JOB$ day 360 labour still missing"
+                }
+                else = { log = "SIHAI72 STAFF $JOB$ day 360 no additional restraint" }
+            }
+            else = { log = "SIHAI72 STAFF $JOB$ day 360 changed capacity" }
+        }
+        else = { log = "SIHAI72 STAFF $JOB$ day 360 capacity unavailable" }
+        if = { limit = { is_variable_set = sh_jobs72_now } clear_variable = sh_jobs72_now }
+        if = { limit = { is_variable_set = sh_jobs72_open } clear_variable = sh_jobs72_open }
+    }
+    else = { log = "SIHAI72 STAFF $JOB$ day 360 prior episode unavailable" }
+}

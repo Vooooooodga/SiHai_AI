@@ -23,9 +23,10 @@ sh_end_conversion = {
 
 sh_reopen = {
     remove_country_flag = sh_n71_hearing
+    remove_country_flag = sh_i72_wait
     sh_adapt39_retire = yes
     sh_bridge39_forget = yes
-    remove_country_flag = sh_consult39_rest
+    if = { limit = { has_country_flag = sh_retired } remove_country_flag = sh_consult39_rest }
     remove_country_flag = sh_appeal48_live
     sh_mask45_clear = yes
     remove_country_flag = sh_arm43_ready
@@ -289,6 +290,8 @@ sh_role65_review = {
     if = {
         limit = { sh_adopt65_changed = yes }
         sh_bridge42_withdraw = yes
+        remove_country_flag = sh_n71_hearing
+        remove_country_flag = sh_i72_wait
         log = "SIHAI ROLE subject status changed"
     }
 }
@@ -307,6 +310,7 @@ sh_retire28 = {
     remove_country_flag = sh_n71_pending
     remove_country_flag = sh_n71_quarter
     remove_country_flag = sh_n71_hearing
+    remove_country_flag = sh_i72_wait
     remove_country_flag = sh_n71_committed
     remove_country_flag = sh_n71_callback
     clear_variable = sh_n71_slot

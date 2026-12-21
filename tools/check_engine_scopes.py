@@ -477,12 +477,14 @@ def check_scopes(mod, docs, base):
     # country pulse. Never bind this graph to the player's UI selection.
     pulses=[(hook,name) for file in (common/'on_actions').glob('*.txt')
             for hook,b,d in blocks(source(file)) if not d
-            for name in re.findall(r'\bsihaiwater\.(?:125|710[012]|7110)\b',b)]
+            for name in re.findall(r'\bsihaiwater\.(?:125|710[012]|711[02]|7237)\b',b)]
     if pulses != [('on_monthly_pulse_country','sihaiwater.7100')]:
         raise ValueError('Unexpected strategy entry points: '+repr(pulses))
-    for n in (125,7100,7101,7102,7110):
+    for n in (125,7100,7101,7102,7110,7112):
         if events['sihaiwater.'+str(n)][0]!='country':
             raise ValueError('Plan must run on a country: '+str(n))
+    if events['sihaiwater.7237'][0]!='planet':
+        raise ValueError('Employment recheck needs the original planet')
     # Follow explicitly typed event edges only. A callback missing FROM data
     # cannot establish what object will be present during gameplay.
     for pending in (work,deque((k,()) for k in events)):

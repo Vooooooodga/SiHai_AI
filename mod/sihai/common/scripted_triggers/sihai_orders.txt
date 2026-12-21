@@ -53,6 +53,7 @@ sh_jobs60_watched = {
             has_planet_flag = sh_jobs42_busy
             has_planet_flag = sh_jobs47_pending
             has_planet_flag = sh_staff28_wait@$WHO$
+            has_planet_flag = sh_jobs72_fresh@$WHO$
             has_planet_flag = sh_jobs47_idle@$WHO$
             has_planet_flag = sh_staff68_weak_technician@$WHO$
             has_planet_flag = sh_staff68_weak_miner@$WHO$

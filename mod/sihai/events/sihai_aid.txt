@@ -161,6 +161,8 @@ country_event = {
         from = { NOT = { has_country_flag = sh_aid28_human@root } }
     }
     immediate = {
+        remove_country_flag = sh_war72_waiver
+        if = { limit = { sh_war72_petition = yes } sh_war72_petition_review = yes }
         if = {
             limit = {
                 sh_sortie28_ready = yes
@@ -203,7 +205,29 @@ country_event = {
                             modifier = { factor = 0.6 root = { is_difficulty > 4 def_war_exhaustion_sum > 0.35 } }
                             modifier = { factor = 1.35 root = { sh_role44_stake = { PEER = from } } }
                             modifier = { factor = 1.2 root = { sh_role44_outreach = yes } }
-                            sh_sortie28_send = yes
+                            # Only a new exception requires a matching
+                            # posture receipt. Regular watches are unchanged.
+                            root = {
+                                if = { limit = { has_country_flag = sh_war72_waiver } sh_war72_commit = yes }
+                            }
+                            if = {
+                                limit = {
+                                    root = {
+                                        OR = {
+                                            NOT = { has_country_flag = sh_war72_waiver }
+                                            AND = {
+                                                has_country_flag = sh_call44_sampled
+                                                has_country_flag = sh_aid28_ticket@from
+                                                has_country_flag = sh_observe50
+                                                sh_aid28_channel = yes
+                                                sh_posture42_relief = yes
+                                            }
+                                        }
+                                    }
+                                }
+                                sh_sortie28_send = yes
+                            }
+                            else = { log = "SIHAI72 AID posture veto" }
                         }
                         35 = {
                             modifier = { factor = 1.4 root = { from = { is_ai = yes } sh_aid35_reserve = { PEER = from } } }
@@ -254,6 +278,7 @@ country_event = {
             }
             remove_country_flag = sh_aid28_delivery remove_country_flag = sh_call44_sampled
         }
+        remove_country_flag = sh_war72_waiver
     }
 }
 
@@ -269,6 +294,7 @@ country_event = {
         NOT = { any_owned_fleet = { sh_aid61_tracking = yes } }
     }
     immediate = {
+        set_timed_country_flag = { flag = sh_war72_gap days = 100 }
         sh_aid58_release = yes
         log = "SIHAI AID watch closed, no continuing observation [Root.GetName]"
     }
@@ -291,6 +317,7 @@ country_event = {
         }
     }
     immediate = {
+        set_timed_country_flag = { flag = sh_war72_lost days = 100 }
         sh_aid58_release = yes
         log = "SIHAI AID watched fleet lost [Root.GetName]"
     }

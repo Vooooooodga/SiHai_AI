@@ -98,6 +98,7 @@ sh_aid58_transit_lost = {
                 limit = { sh_aid58_bound = yes }
                 sh_outcome50 = { KIND = relief_unconfirmed }
             }
+            set_timed_country_flag = { flag = sh_war72_gap days = 100 }
             sh_aid58_release = yes
             log = "SIHAI AID transit unconfirmed, watch closed \\[This.GetName]"
         }
@@ -121,6 +122,10 @@ sh_aid28_recognise = {
         if = {
             limit = { sh_aid58_bound = yes }
             sh_outcome50 = { KIND = relief_battle }
+        }
+        if = {
+            limit = { sh_aid61_live = yes }
+            set_timed_country_flag = { flag = sh_war72_battle days = 100 }
         }
         remove_country_flag = sh_aid28_watch@prev
         sh_aid58_release = yes
@@ -242,6 +247,10 @@ sh_aid46_notify = {
         if = {
             limit = { sh_aid58_bound = yes }
             sh_outcome50 = { KIND = relief_battle }
+        }
+        if = {
+            limit = { sh_aid61_live = yes }
+            set_timed_country_flag = { flag = sh_war72_battle days = 100 }
         }
         remove_country_flag = sh_aid28_watch@prev
         sh_aid58_release = yes

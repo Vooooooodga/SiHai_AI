@@ -4,6 +4,11 @@
 # soon as another war, a domestic alarm or a loss makes a plan unsafe.
 sh_war71_plan = {
     if = {
+        limit = { sh_war72_continue = yes }
+        if = { limit = { sh_war71_arrival = yes } log = "SIHAI72 AID keep original site watch" }
+        else = { log = "SIHAI72 AID keep original pending watch" }
+    }
+    else_if = {
         limit = { sh_posture42_eligible = yes }
 
         # Finish the observation associated with the previous plan before
@@ -14,6 +19,15 @@ sh_war71_plan = {
         sh_temper31_init = yes
         set_timed_country_flag = { flag = sh_posture42_pending days = 1 }
         remove_country_flag = sh_call44_sampled
+        if = {
+            limit = { has_country_flag = sh_aid28_delivery has_country_flag = sh_call44_wait }
+            set_timed_country_flag = { flag = sh_war72_heard days = 20 }
+        }
+        if = {
+            limit = { sh_war_load = yes }
+            remove_country_flag = sh_war72_split
+            set_timed_country_flag = { flag = sh_war72_split days = 100 }
+        }
 
         if = {
             limit = { check_variable = { which = sh_mode30 value = 3 } }
@@ -37,6 +51,7 @@ sh_war71_plan = {
             limit = {
                 OR = {
                     sh_posture42_front = no
+                    has_country_flag = sh_war72_lost
                     NOT = { count_war = { count = 1 limit = { always = yes } } }
                     NOR = { sh_front64_free = yes sh_front64_aid = yes }
                     AND = { sh_front64_aid = yes sh_loss53 = yes }
@@ -189,6 +204,24 @@ sh_war71_compare = {
     if = { limit = { sh_loss53 = yes } change_variable = { which = sh_war71_guard value = 2 } }
     if = { limit = { sh_risk46 = { MONTHS = 24 } } change_variable = { which = sh_war71_guard value = 1 } }
 
+    # Recent strain raises the cost of a new offensive. Keep reports
+    # distinct: loss of observation is neither defeat nor allied betrayal.
+    if = {
+        limit = { has_country_flag = sh_war72_split }
+        change_variable = { which = sh_war71_guard value = 2 }
+        log = "SIHAI72 DEFENCE recent multiple fronts"
+    }
+    if = {
+        limit = { has_country_flag = sh_war72_gap }
+        change_variable = { which = sh_war71_guard value = 1 }
+        log = "SIHAI72 DEFENCE relief route uncertain"
+    }
+    else_if = {
+        limit = { has_country_flag = sh_war72_battle sh_war71_defender = yes }
+        change_variable = { which = sh_war71_guard value = 1 }
+        log = "SIHAI72 DEFENCE recent allied battle"
+    }
+
     # A promise blocks a fresh offensive even if the route is unavailable.
     if = {
         limit = { sh_war71_total = no sh_posture42_can_relief = yes }
@@ -301,5 +334,48 @@ sh_war71_compare = {
             limit = { has_country_flag = sh_posture42_relief check_variable = { which = sh_war71_relief value > 0 } }
             change_variable = { which = sh_war71_relief value = 0.25 }
         }
+    }
+}
+
+# An ordinary 90-day review can miss the 16-day recheck interval. Compare
+# defence with this one request on day 22 if the quarterly review did not
+# already consider it. No new roll or spending authorization here.
+sh_war72_petition_review = {
+    set_timed_country_flag = { flag = sh_war72_heard days = 20 }
+    set_timed_country_flag = { flag = sh_call44_sampled days = 1 }
+    sh_war71_compare = yes
+    if = {
+        limit = { check_variable = { which = sh_war71_relief value > sh_war71_guard } }
+        set_timed_country_flag = { flag = sh_war72_waiver days = 1 }
+        log = "SIHAI72 AID reserve review opened"
+    }
+    else = {
+        remove_country_flag = sh_call44_sampled
+        log = "SIHAI72 AID keep home guard"
+    }
+    clear_variable = sh_war71_guard
+    clear_variable = sh_war71_relief
+    clear_variable = sh_war71_press
+}
+
+# ROOT responder, FROM petitioner, FROMFROM target. No second random draw.
+# Unchanged guard, exact delivery and a valid front must all still agree.
+# Let the caller recheck acceptance before opening the watch.
+sh_war72_commit = {
+    if = {
+        limit = {
+            has_country_flag = sh_war72_waiver
+            has_country_flag = sh_call44_sampled
+            sh_aid28_channel = yes
+            fromfrom = { sh_sortie28_target = yes }
+            sh_posture42_guard = yes
+            sh_posture42_can_relief = yes
+            NOT = { has_country_flag = sh_ticket39 }
+        }
+        sh_war71_check_port = yes
+        sh_bridge39_clear = yes
+        sh_ticket42_draw = { MIN = 550 MAX = 999 }
+        set_timed_country_flag = { flag = sh_posture42_pending days = 1 }
+        sh_posture42_accept = { AXIS = relief }
     }
 }

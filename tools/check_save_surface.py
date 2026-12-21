@@ -168,7 +168,7 @@ def check_owners(bodies, actions, text):
             'Lost monthly fallback')
     retire = [' '.join(b.split()) for k,b,d in blocks(text) if not d and k == 'sh_retire28']
     require(retire == ['remove_country_flag = sh_n71_pending remove_country_flag = sh_n71_quarter '
-                       'remove_country_flag = sh_n71_hearing remove_country_flag = sh_n71_committed '
+                       'remove_country_flag = sh_n71_hearing remove_country_flag = sh_i72_wait remove_country_flag = sh_n71_committed '
                        'remove_country_flag = sh_n71_callback clear_variable = sh_n71_slot '
                        'remove_country_flag = sh_start remove_country_flag = sh_campaign_028 '
                        'set_country_flag = sh_retired '
@@ -757,6 +757,7 @@ def check(require_upgrade=False, candidate=None, baseline_version=None):
         ('0.68.0 candidate', '24ed827'),
         ('0.69.0 candidate', '179b6f2'),
         ('0.70.0 candidate', 'd4f6b8f'),
+        ('0.71.0 candidate', '0512968'),
     ]
     failed = []
     checked = 0

@@ -9,6 +9,7 @@ country_event = {
     is_triggered_only = yes
     trigger = {
         sh_028_active = yes
+        has_country_flag = sh_n71_hearing
         is_nomadic = no
         sh_mode30_civil = yes
         NOT = { has_country_flag = sh_consult39_rest }
@@ -107,6 +108,99 @@ country_event = {
             log = "SIHAI71 CIVIL missing purpose"
             sh_bridge39_clear = yes
         }
+        # .10 may have picked the frontier before this year's strategy.
+        # Bind the question to its pending review, never draw a new border.
+        if = {
+            limit = {
+                has_country_flag = sh_c71_verify
+                has_country_flag = sh_question62_due
+                has_country_flag = sh_n71_hearing
+                has_country_flag = sh_observing
+                has_country_flag = sh_trace44_live
+                timed_flag_days_left = { flag = sh_trace44_live value > 357 }
+            }
+            random_relation = {
+                limit = { sh_i72_observed = yes }
+                root = {
+                    set_timed_country_flag = { flag = sh_question62_seen@prev days = 165 }
+                    log = "SIHAI44 QUESTION observed [This.sh_trace44_a] [This.sh_trace44_b] [This.sh_trace44_c] [This.sh_trace44_d]"
+                    if = {
+                        limit = { sh_i72_worth_waiting = yes }
+                        remove_country_flag = sh_n71_hearing
+                        set_timed_country_flag = { flag = sh_n71_hearing days = 83 }
+                        set_timed_country_flag = { flag = sh_i72_wait days = 83 }
+                        set_timed_country_flag = { flag = sh_i72_sponsor@ruler days = 83 }
+                        if = {
+                            limit = { prev = { sh_player28 = yes } }
+                            set_timed_country_flag = { flag = sh_i72_human@prev days = 83 }
+                        }
+                        else = { set_timed_country_flag = { flag = sh_i72_ai@prev days = 83 } }
+                        country_event = { id = sihaiwater.7112 days = 80 scopes = { from = prev } }
+                        log = "SIHAI72 INQUIRY wait [This.sh_trace44_a] [This.sh_trace44_b] [This.sh_trace44_c] [This.sh_trace44_d]"
+                    }
+                    else = { log = "SIHAI72 INQUIRY concurrent" }
+                }
+            }
+        }
         sh_c71_release = yes
+    }
+}
+
+# No extra diplomatic or espionage operation. Resume only the original
+# national hearing. No reuse of a favourable but stale force comparison.
+country_event = {
+    id = sihaiwater.7112
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        sh_028_active = yes
+        has_country_flag = sh_n71_hearing
+        has_country_flag = sh_i72_wait
+    }
+    immediate = {
+        remove_country_flag = sh_i72_wait
+        if = {
+            limit = { sh_i72_current = no }
+            remove_country_flag = sh_n71_hearing
+            if = { limit = { has_country_flag = sh_trace44_live } sh_bridge42_withdraw = yes }
+            log = "SIHAI72 INQUIRY authority lost"
+        }
+        else_if = {
+            limit = {
+                sh_trend_fresh = { PEER = from INTEL = relative_fleet }
+                OR = {
+                    relative_power = { who = from category = fleet value < equivalent }
+                    relative_power = { who = from category = fleet value >= equivalent }
+                }
+            }
+            # We know the comparison became available, not who caused it.
+            remove_country_flag = sh_i72_blank@from
+            remove_country_flag = sh_i72_read@from
+            set_timed_country_flag = { flag = sh_i72_read@from days = 750 }
+            if = {
+                limit = { relative_power = { who = from category = fleet value < equivalent } }
+                log = "SIHAI72 INQUIRY direct caution [This.sh_trace44_a] [This.sh_trace44_b] [This.sh_trace44_c] [This.sh_trace44_d]"
+                remove_country_flag = sh_n71_hearing
+                sh_bridge42_withdraw = yes
+            }
+            else = {
+                log = "SIHAI72 INQUIRY direct resume [This.sh_trace44_a] [This.sh_trace44_b] [This.sh_trace44_c] [This.sh_trace44_d]"
+                country_event = { id = sihaiwater.7102 }
+            }
+        }
+        else_if = {
+            limit = { sh_i72_partner_caution = yes }
+            log = "SIHAI72 INQUIRY partner caution [This.sh_trace44_a] [This.sh_trace44_b] [This.sh_trace44_c] [This.sh_trace44_d]"
+            remove_country_flag = sh_n71_hearing
+            sh_bridge42_withdraw = yes
+        }
+        else = {
+            # An inconclusive wait changes only the next timing decision.
+            remove_country_flag = sh_i72_read@from
+            remove_country_flag = sh_i72_blank@from
+            set_timed_country_flag = { flag = sh_i72_blank@from days = 750 }
+            log = "SIHAI72 INQUIRY unknown resume [This.sh_trace44_a] [This.sh_trace44_b] [This.sh_trace44_c] [This.sh_trace44_d]"
+            country_event = { id = sihaiwater.7102 }
+        }
     }
 }

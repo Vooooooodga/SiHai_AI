@@ -5,6 +5,8 @@ carrier_event = {
     hide_window = yes
     trigger = { has_global_flag = sh_runtime40_ready exists = owner owner = { sh_active = yes is_nomadic = no is_difficulty > 0 } }
     immediate = {
+        # A second queue invalidates even a later same-capacity reading.
+        if = { limit = { exists = planet } planet = { remove_planet_flag = sh_jobs72_fresh@owner } }
         if = {
             limit = { sh_ore28_observed = yes }
             sh_ore28_queue = yes
@@ -34,6 +36,8 @@ carrier_event = {
     hide_window = yes
     trigger = { has_global_flag = sh_runtime40_ready exists = owner owner = { sh_active = yes is_nomadic = no is_difficulty > 0 } }
     immediate = {
+        # A second queue invalidates even a later same-capacity reading.
+        if = { limit = { exists = planet } planet = { remove_planet_flag = sh_jobs72_fresh@owner } }
         if = {
             limit = { sh_ore28_observed = yes }
             sh_ore28_queue = yes
