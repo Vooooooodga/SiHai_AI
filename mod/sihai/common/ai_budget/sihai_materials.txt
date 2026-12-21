@@ -3,12 +3,14 @@ sihai_mat_market = {
     resource = trade
     type = expenditure
     category = trade
-    potential = { sh_mode30_supply = yes
+    potential = {
+        sh_mode30_supply = yes
         OR = {
             sh_mat_market = { GOOD = volatile_motes }
             sh_mat_market = { GOOD = exotic_gases }
             sh_mat_market = { GOOD = rare_crystals }
         }
+        NOR = { sh_bid33_sihai_buffer = yes sh_bid33_sihai_nonmineral_trade = yes }
     }
     weight = { weight = 0.055 }
 }
@@ -16,12 +18,14 @@ sihai_mat_industry = {
     resource = minerals
     type = expenditure
     category = planets
-    potential = { sh_mode30_build = yes
+    potential = {
+        sh_mode30_build = yes
         OR = {
             sh_mat_focus = { GOOD = volatile_motes }
             sh_mat_focus = { GOOD = exotic_gases }
             sh_mat_focus = { GOOD = rare_crystals }
         }
+        NOR = { AND = { sh_mode30_supply = yes OR = { sh_local_work = yes sh_dev_funding = yes sh_funds28_home = yes } } }
     }
     weight = { weight = 0.08 }
 }

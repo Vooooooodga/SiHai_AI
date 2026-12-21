@@ -109,6 +109,16 @@ country_event = {
         sh_active = yes
     }
     immediate = {
+        # Require a later monthly read, even when .70 runs on the order date.
+        if = {
+            limit = {
+                has_policy_flag = economic_policy_military
+                has_country_flag = sh_ind33_check
+                timed_flag_days_left = { flag = sh_ind33_check value < 46 }
+            }
+            remove_country_flag = sh_ind33_check
+            log = "SIHAI INDUSTRY MILITARY RETAINED"
+        }
         # After the commitment, keep an existing source through long wars
         # and other delays. Never infer it from military policy alone.
         # This also covers unexpired legacy conversions before .14 runs.
@@ -124,6 +134,8 @@ country_event = {
         if = {
             limit = { NOT = { has_policy_flag = economic_policy_military } }
             sh_end_conversion = yes
+            remove_country_flag = sh_ind33_check
+            set_timed_country_flag = { flag = sh_ind33_pause days = 3600 }
             log = "SIHAI RETURN OBSERVED"
         }
         else_if = {
@@ -181,6 +193,8 @@ country_event = {
     }
     immediate = {
         sh_end_conversion = yes
+        remove_country_flag = sh_ind33_check
+        set_timed_country_flag = { flag = sh_ind33_pause days = 3600 }
         log = "SIHAI RETURN EXTERNAL"
     }
 }

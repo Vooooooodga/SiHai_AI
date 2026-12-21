@@ -1,6 +1,6 @@
 # 四海 AI 的 65 项需求如何落到《群星》脚本
 
-[65 项验收条件](ACCEPTANCE.zh.md) · [0.32.0 战略复议](INTEGRATION-0320.zh.md) · [0.31.0 执行反馈](INTEGRATION-0310.zh.md) · [0.30.0 五态仲裁](INTEGRATION-0300.zh.md) · [0.29.0 项目保护与复查](INTEGRATION-0290.zh.md) · [0.28.50 战略与行动](INTEGRATION-02850.zh.md) · [0.28.49 情报复核](INTEGRATION-02849.zh.md) · [0.28.48 长期方向与复议](INTEGRATION-02848.zh.md) · [0.28.47 就业、殖民与飞升](INTEGRATION-02847.zh.md) · [0.28.46 财政预警与主力留守](INTEGRATION-02846.zh.md) · [0.28.45 秘密备战与误判](INTEGRATION-02845.zh.md)仅静态检查。
+[65 项验收条件](ACCEPTANCE.zh.md) · [0.33.0 预算与执行](INTEGRATION-0330.zh.md) · [0.32.0 战略复议](INTEGRATION-0320.zh.md) · [0.31.0 执行反馈](INTEGRATION-0310.zh.md) · [0.30.0 五态仲裁](INTEGRATION-0300.zh.md) · [0.29.0 项目保护与复查](INTEGRATION-0290.zh.md) · [0.28.50 战略与行动](INTEGRATION-02850.zh.md) · [0.28.49 情报复核](INTEGRATION-02849.zh.md) · [0.28.48 长期方向与复议](INTEGRATION-02848.zh.md) · [0.28.47 就业、殖民与飞升](INTEGRATION-02847.zh.md) · [0.28.46 财政预警与主力留守](INTEGRATION-02846.zh.md) · [0.28.45 秘密备战与误判](INTEGRATION-02845.zh.md)仅静态检查。
 
 [0.28.44 决策角色](INTEGRATION-02844.zh.md)仅静态检查。
 

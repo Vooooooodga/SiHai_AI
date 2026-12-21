@@ -7,6 +7,8 @@ country_event = {
     trigger = {
         sh_active = yes
         OR = {
+            has_country_flag = sh_sup_follow
+            has_country_flag = sh_return29_follow
             has_country_flag = sh_sup_seen
             has_country_flag = sh_return29_owner
             has_country_flag = sh_goods29_goods
@@ -15,6 +17,8 @@ country_event = {
         }
     }
     immediate = {
+        # Poll as well, in case the change did not raise on_policy_changed.
+        sh_trade33_poll = yes
         if = {
             limit = { sh_sup_need = yes }
             if = {
@@ -71,6 +75,7 @@ country_event = {
     is_triggered_only = yes
     trigger = { sh_active = yes has_country_flag = sh_sup_follow }
     immediate = {
+        sh_trade33_poll = yes
         remove_country_flag = sh_sup_follow
         if = {
             limit = {
@@ -108,14 +113,10 @@ country_event = {
     trigger = {
         sh_028_active = yes
         last_changed_policy = trade_policy
-        OR = {
-            AND = { has_country_flag = sh_return29_owner NOT = { has_policy_flag = trade_conversion_consumer_goods } }
-            AND = { has_country_flag = sh_return29_follow NOT = { has_policy_flag = trade_conversion_default } }
-            AND = { has_country_flag = sh_goods29_energy NOT = { has_policy_flag = trade_conversion_default } }
-            AND = { has_country_flag = sh_goods29_goods NOT = { has_policy_flag = trade_conversion_consumer_goods } }
-        }
+        sh_trade33_changed = yes
     }
     immediate = {
+        sh_trade33_pause = yes
         sh_return29_close = yes
         sh_goods29_close = yes
         remove_country_flag = sh_sup_follow
@@ -128,6 +129,7 @@ country_event = {
     is_triggered_only = yes
     trigger = { sh_028_active = yes has_country_flag = sh_return29_follow }
     immediate = {
+        sh_trade33_poll = yes
         remove_country_flag = sh_return29_follow
         if = {
             limit = {

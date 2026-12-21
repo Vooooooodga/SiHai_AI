@@ -1063,6 +1063,52 @@ def check_reports(base, local, events, links, ids, docs):
         ref = re.search(r'\bid\s*=\s*sihaiwater\.(\d+)\b', body)
         if ref:
             bodies[int(ref[1])] = compact(body)
+    # Each additional bid must exclude every eligible predecessor, including
+    # when the immediately preceding one was itself excluded.
+    ranks = """sihai_muster30_alloys sihai_plan_aid_alloys sihai_ready sihai_dispatch_alloys sh_refit28_build_alloys sihai_mask_alloy_ships
+sihai_muster30_food sihai_plan_aid_food sihai_bio_ready sihai_dispatch_food sh_refit28_build_food sihai_mask_food_ships
+sihai_drawdown_mine sihai_frontier_minerals sihai_station
+sihai_drawdown_bio_mine sihai_frontier_food sihai_bio_station
+sihai_buffer sihai_nonmineral_trade sihai_mat_market sihai_plan_commercial
+sihai_local sihai_mat_industry sihai_plan_restore
+sh_refit28_upgrade_alloys sihai_retrofit
+sh_settle_colony_alloys sihai_plan_settle
+sh_settle_nexus_alloys sihai_plan_mega
+sihai_port_reserve sh_settle_outpost_alloys
+sh_cap28_gas sihai_science_reserve""".splitlines()
+    grouped = {}
+    for name, rule in budget.items():
+        group = tuple(re.search(r'\b'+field+r' = (\w+)',rule)[1]
+                      for field in ('resource','type','category'))
+        grouped.setdefault(group,set()).add(name)
+    expect({frozenset(v) for v in grouped.values() if len(v)>1} ==
+           {frozenset(line.split()) for line in ranks}, 'Review shared budget categories')
+    for line in ranks:
+        order = line.split()
+        prior = []
+        for key in order:
+            gate, = [compact(b) for k,b,d in blocks(budget[key]) if not d and k=='potential']
+            suffix = ' NOR = { '+' '.join(prior)+' }' if prior else ''
+            expect(gate.endswith(suffix) and gate.count('sh_bid33_') == sum(x.startswith('sh_bid33_') for x in prior),
+                   'Missing or extra spending veto '+key)
+            if key != order[-1]:
+                expect(not re.search(r'\b(?:weight|factor) = 0(?![\d.])',budget[key]),
+                       'Review zero bid '+key)
+                # Inline this deep guard to stay within eight nested triggers.
+                if key in ('sihai_mat_market','sihai_bio_ready','sihai_ready','sihai_port_reserve','sihai_mat_industry','sihai_local',):
+                    prior.append('AND = { '+gate[:len(gate)-len(suffix)]+' }')
+                    continue
+                name = 'sh_bid33_'+key
+                expect(triggers[name] == gate[:len(gate)-len(suffix)],
+                       'Eligibility mismatch '+key)
+                prior.append(name+' = yes')
+    expect('has_country_flag = sh_conversion' in triggers['sh_demobilize']
+           and 'sh_demobilize = yes' in bodies[14]
+           and all('sh_ind33_pause days = 3600' in bodies[i] for i in (70,71))
+           and 'sh_trade33_yield days = 3960' in effects['sh_trade33_pause']
+           and sum('NOT = { has_country_flag = sh_trade33_yield }' in t
+                   for t in triggers.values()) == 2, 'Check policy ownership and release')
+    print('Exclusive budget groups:',len(ranks),'bids:',sum(len(r.split()) for r in ranks))
     # Compare each actual pact with its own stock opinion on the observer.
     # A single on_commercial_pact_broken callback does not establish direction.
     topics = (

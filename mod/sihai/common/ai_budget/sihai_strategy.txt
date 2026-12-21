@@ -80,7 +80,8 @@ sihai_science_reserve = {
     resource = exotic_gases
     type = expenditure
     category = planets
-    potential = { sh_mode30_build = yes
+    potential = {
+        sh_mode30_build = yes
         has_country_flag = sh_bill_lab
         sh_route50_pause = no
         has_country_flag = sh_plan_live
@@ -90,6 +91,7 @@ sihai_science_reserve = {
         sh_treasury = yes
         has_resource = { type = exotic_gases amount > 90 }
         has_monthly_income = { resource = exotic_gases value > 1 }
+        NOR = { sh_bid33_sh_cap28_gas = yes }
     }
     weight = { weight = 0.04 }
 }
@@ -98,7 +100,10 @@ sihai_nonmineral_trade = {
     resource = trade
     type = expenditure
     category = trade
-    potential = { sh_mode30_supply = yes sh_quote28_budget = yes }
+    potential = {
+        sh_mode30_supply = yes sh_quote28_budget = yes
+        NOR = { sh_bid33_sihai_buffer = yes }
+    }
     weight = {
         weight = 0.045
         modifier = { factor = 1.4 has_country_flag = sh_supplier_spot }

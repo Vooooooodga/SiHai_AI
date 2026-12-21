@@ -1,6 +1,21 @@
+# Only a mismatch against an outstanding observation counts. Do not
+# guess who changed the policy. A new opportunity needs fresh evidence.
+sh_trade33_changed = {
+    OR = {
+        AND = { has_country_flag = sh_sup_seen NOT = { has_policy_flag = trade_conversion_default } }
+        AND = { has_country_flag = sh_sup_follow NOT = { has_policy_flag = trade_conversion_consumer_goods } }
+        AND = { has_country_flag = sh_return29_owner NOT = { has_policy_flag = trade_conversion_consumer_goods } }
+        AND = { has_country_flag = sh_return29_follow NOT = { has_policy_flag = trade_conversion_default } }
+        AND = { has_country_flag = sh_goods29_energy NOT = { has_policy_flag = trade_conversion_default } }
+        AND = { has_country_flag = sh_goods29_goods NOT = { has_policy_flag = trade_conversion_consumer_goods } }
+    }
+}
+
 # Only our own accounts. Two poor monthly reports are needed.
 sh_sup_need = {
     sh_active = yes
+    sh_mode30_supply = yes
+    NOT = { has_country_flag = sh_trade33_yield }
     is_difficulty > 2
     is_at_war = no
     is_gestalt = no
@@ -146,6 +161,8 @@ sh_return29_current = {
     }
 }
 sh_return29_open = {
+    sh_mode30_supply = yes
+    NOT = { has_country_flag = sh_trade33_yield }
     NOR = {
         has_country_flag = sh_sup_lock
         has_country_flag = sh_sup_follow

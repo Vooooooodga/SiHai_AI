@@ -27,7 +27,10 @@ sihai_station = {
     resource = minerals
     type = expenditure
     category = stations
-    potential = { OR = { sh_mode30_civil = yes sh_mode30_defence = yes } sh_active = yes country_uses_bio_ships = no has_country_flag = sh_scout sh_frontier = yes }
+    potential = {
+        OR = { sh_mode30_civil = yes sh_mode30_defence = yes } sh_active = yes country_uses_bio_ships = no has_country_flag = sh_scout sh_frontier = yes
+        NOR = { sh_bid33_sihai_drawdown_mine = yes sh_bid33_sihai_frontier_minerals = yes }
+    }
     weight = {
         weight = 0.06
         modifier = { factor = 1.12 has_country_flag = sh_frontier_fit }
@@ -41,7 +44,10 @@ sihai_bio_station = {
     resource = food
     type = expenditure
     category = stations
-    potential = { OR = { sh_mode30_civil = yes sh_mode30_defence = yes } sh_active = yes country_uses_bio_ships = yes has_country_flag = sh_scout sh_frontier = yes }
+    potential = {
+        OR = { sh_mode30_civil = yes sh_mode30_defence = yes } sh_active = yes country_uses_bio_ships = yes has_country_flag = sh_scout sh_frontier = yes
+        NOR = { sh_bid33_sihai_drawdown_bio_mine = yes sh_bid33_sihai_frontier_food = yes }
+    }
     weight = {
         weight = 0.06
         modifier = { factor = 1.12 has_country_flag = sh_frontier_fit }
@@ -55,7 +61,8 @@ sihai_retrofit = {
     resource = alloys
     type = expenditure
     category = ship_upgrades
-    potential = { OR = { sh_mode30_civil = yes sh_mode30_defence = yes }
+    potential = {
+        OR = { sh_mode30_civil = yes sh_mode30_defence = yes }
         sh_active = yes
         OR = { has_country_flag = sh_guard has_country_flag = sh_line_refit }
         country_uses_bio_ships = no
@@ -63,6 +70,7 @@ sihai_retrofit = {
         has_resource = { type = alloys amount > 250 }
         has_monthly_income = { resource = energy value > 0 }
         sh_deficit = no
+        NOR = { sh_bid33_sh_refit28_upgrade_alloys = yes }
     }
     weight = {
         weight = 0.04

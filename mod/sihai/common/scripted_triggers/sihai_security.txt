@@ -159,6 +159,9 @@ sh_civil_urgent = {
     has_resource = { type = alloys amount > 500 }
 }
 sh_demobilize = {
+    # Civilian distress alone never authorizes reversing an unowned policy.
+    has_country_flag = sh_conversion
+    NOT = { has_country_flag = sh_ind33_pause }
     sh_mode30_supply = yes
     sh_active = yes
     is_gestalt = no

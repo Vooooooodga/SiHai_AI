@@ -229,7 +229,13 @@ country_event = {
                 set_timed_country_flag = { flag = sh_commit_econ days = 3600 }
                 set_timed_country_flag = { flag = sh_pace days = 90 }
                 sh_end_conversion = yes
-                log = "SIHAI REBALANCE"
+                # Only military has a policy flag in 4.6.2. We can observe
+                # leaving it, not distinguish balanced from civilian here.
+                log = "SIHAI INDUSTRY MILITARY ENDED"
+            }
+            else = {
+                set_timed_country_flag = { flag = sh_ind33_pause days = 360 }
+                log = "SIHAI INDUSTRY RETURN UNCONFIRMED"
             }
         }
         else = {

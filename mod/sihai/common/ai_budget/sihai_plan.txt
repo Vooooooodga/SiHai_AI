@@ -3,7 +3,17 @@ sihai_plan_commercial = {
     resource = trade
     type = expenditure
     category = trade
-    potential = { sh_mode30_build = yes sh_active = yes is_nomadic = no has_country_flag = sh_plan_live has_country_flag = sh_bill_firm sh_bill_safe = yes has_resource = { type = trade amount > 2500 } sh_office28_invest = no }
+    potential = {
+        sh_mode30_build = yes sh_active = yes is_nomadic = no has_country_flag = sh_plan_live has_country_flag = sh_bill_firm sh_bill_safe = yes has_resource = { type = trade amount > 2500 } sh_office28_invest = no
+        NOR = { sh_bid33_sihai_buffer = yes sh_bid33_sihai_nonmineral_trade = yes AND = {
+                sh_mode30_supply = yes
+                OR = {
+                    sh_mat_market = { GOOD = volatile_motes }
+                    sh_mat_market = { GOOD = exotic_gases }
+                    sh_mat_market = { GOOD = rare_crystals }
+                }
+            } }
+    }
     weight = { weight = 0.1 }
 }
 sihai_plan_sponsor = {
@@ -67,34 +77,49 @@ sihai_plan_mega = {
     resource = alloys
     type = expenditure
     category = megastructures
-    potential = { sh_mode30_build = yes sh_active = yes is_nomadic = no has_country_flag = sh_plan_live has_country_flag = sh_bill_site sh_bill_safe = yes NOT = { has_country_flag = sh_settle_funding } sh_large_project = yes }
+    potential = {
+        sh_mode30_build = yes sh_active = yes is_nomadic = no has_country_flag = sh_plan_live has_country_flag = sh_bill_site sh_bill_safe = yes NOT = { has_country_flag = sh_settle_funding } sh_large_project = yes
+        NOR = { sh_bid33_sh_settle_nexus_alloys = yes }
+    }
     weight = { weight = 0.04 }
 }
 sihai_plan_settle = {
     resource = alloys
     type = expenditure
     category = colonies
-    potential = { sh_mode30_build = yes NOT = { has_country_flag = sh_settle_consolidate } sh_active = yes is_nomadic = no has_country_flag = sh_plan_live has_country_flag = sh_bill_site sh_bill_safe = yes NOT = { has_country_flag = sh_settle_funding } ai_colonize_plans > 0 country_uses_bio_ships = no is_lithoid_empire = no is_infernal_empire = no has_resource = { type = food amount > 400 } has_monthly_income = { resource = food value > 0 } has_resource = { type = alloys amount > 500 } }
+    potential = {
+        sh_mode30_build = yes NOT = { has_country_flag = sh_settle_consolidate } sh_active = yes is_nomadic = no has_country_flag = sh_plan_live has_country_flag = sh_bill_site sh_bill_safe = yes NOT = { has_country_flag = sh_settle_funding } ai_colonize_plans > 0 country_uses_bio_ships = no is_lithoid_empire = no is_infernal_empire = no has_resource = { type = food amount > 400 } has_monthly_income = { resource = food value > 0 } has_resource = { type = alloys amount > 500 }
+        NOR = { sh_bid33_sh_settle_colony_alloys = yes }
+    }
     weight = { weight = 0.05 }
 }
 sihai_plan_restore = {
     resource = minerals
     type = expenditure
     category = planets
-    potential = { sh_mode30_supply = yes sh_active = yes is_nomadic = no has_country_flag = sh_civilian_rebuild sh_urgent_front = no sh_rationing = no has_resource = { type = minerals amount > 300 } }
+    potential = {
+        sh_mode30_supply = yes sh_active = yes is_nomadic = no has_country_flag = sh_civilian_rebuild sh_urgent_front = no sh_rationing = no has_resource = { type = minerals amount > 300 }
+        NOR = { AND = { sh_mode30_supply = yes OR = { sh_local_work = yes sh_dev_funding = yes sh_funds28_home = yes } } AND = { sh_mode30_build = yes OR = { sh_mat_focus = { GOOD = volatile_motes } sh_mat_focus = { GOOD = exotic_gases } sh_mat_focus = { GOOD = rare_crystals } } } }
+    }
     weight = { weight = 0.08 }
 }
 sihai_plan_aid_food = {
     resource = food
     type = expenditure
     category = ships
-    potential = { sh_mode30_defence = yes sh_active = yes is_nomadic = no has_country_flag = sh_joint_reserve sh_joint_capacity = yes sh_rationing = no sh_exhausted = no country_uses_bio_ships = yes used_naval_capacity_percent < 0.9 has_resource = { type = food amount > 400 } has_monthly_income = { resource = food value > 0 } }
+    potential = {
+        sh_mode30_defence = yes sh_active = yes is_nomadic = no has_country_flag = sh_joint_reserve sh_joint_capacity = yes sh_rationing = no sh_exhausted = no country_uses_bio_ships = yes used_naval_capacity_percent < 0.9 has_resource = { type = food amount > 400 } has_monthly_income = { resource = food value > 0 }
+        NOR = { sh_bid33_sihai_muster30_food = yes }
+    }
     weight = { weight = 0.08 }
 }
 sihai_plan_aid_alloys = {
     resource = alloys
     type = expenditure
     category = ships
-    potential = { sh_mode30_defence = yes sh_active = yes is_nomadic = no has_country_flag = sh_joint_reserve sh_joint_capacity = yes sh_rationing = no sh_exhausted = no country_uses_bio_ships = no used_naval_capacity_percent < 0.9 has_resource = { type = alloys amount > 400 } has_monthly_income = { resource = alloys value > 0 } }
+    potential = {
+        sh_mode30_defence = yes sh_active = yes is_nomadic = no has_country_flag = sh_joint_reserve sh_joint_capacity = yes sh_rationing = no sh_exhausted = no country_uses_bio_ships = no used_naval_capacity_percent < 0.9 has_resource = { type = alloys amount > 400 } has_monthly_income = { resource = alloys value > 0 }
+        NOR = { sh_bid33_sihai_muster30_alloys = yes }
+    }
     weight = { weight = 0.08 }
 }

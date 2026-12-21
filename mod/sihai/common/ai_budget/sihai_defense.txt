@@ -2,7 +2,10 @@ sihai_ready = {
     resource = alloys
     type = expenditure
     category = ships
-    potential = { OR = { sh_mode30_civil = yes sh_mode30_defence = yes } sh_security_window = yes }
+    potential = {
+        OR = { sh_mode30_civil = yes sh_mode30_defence = yes } sh_security_window = yes
+        NOR = { sh_bid33_sihai_muster30_alloys = yes sh_bid33_sihai_plan_aid_alloys = yes }
+    }
     weight = {
         weight = 0.08
         modifier = {
@@ -43,7 +46,10 @@ sihai_bio_ready = {
     resource = food
     type = expenditure
     category = ships
-    potential = { OR = { sh_mode30_civil = yes sh_mode30_defence = yes } sh_bio_window = yes }
+    potential = {
+        OR = { sh_mode30_civil = yes sh_mode30_defence = yes } sh_bio_window = yes
+        NOR = { sh_bid33_sihai_muster30_food = yes sh_bid33_sihai_plan_aid_food = yes }
+    }
     weight = {
         weight = 0.06
         modifier = { factor = 0.45 has_country_flag = sh_screen sh_special_danger = no sh_joint_alert = no is_at_war = no NOR = { has_country_flag = sh_defend has_country_flag = sh_edge_gap has_country_flag = sh_hit_unknown } }
@@ -92,7 +98,10 @@ sihai_mask_alloy_ships = {
     resource = alloys
     type = expenditure
     category = ships
-    potential = { sh_mode30_civil = yes country_uses_bio_ships = no sh_mask45_build = yes }
+    potential = {
+        sh_mode30_civil = yes country_uses_bio_ships = no sh_mask45_build = yes
+        NOR = { sh_bid33_sihai_muster30_alloys = yes sh_bid33_sihai_plan_aid_alloys = yes AND = { OR = { sh_mode30_civil = yes sh_mode30_defence = yes } sh_security_window = yes } sh_bid33_sihai_dispatch_alloys = yes sh_bid33_sh_refit28_build_alloys = yes }
+    }
     weight = {
         weight = 0.09
         modifier = { factor = 1.65 has_country_flag = sh_mask45_surge }
@@ -102,7 +111,10 @@ sihai_mask_food_ships = {
     resource = food
     type = expenditure
     category = ships
-    potential = { sh_mode30_civil = yes country_uses_bio_ships = yes sh_mask45_build = yes }
+    potential = {
+        sh_mode30_civil = yes country_uses_bio_ships = yes sh_mask45_build = yes
+        NOR = { sh_bid33_sihai_muster30_food = yes sh_bid33_sihai_plan_aid_food = yes AND = { OR = { sh_mode30_civil = yes sh_mode30_defence = yes } sh_bio_window = yes } sh_bid33_sihai_dispatch_food = yes sh_bid33_sh_refit28_build_food = yes }
+    }
     weight = {
         weight = 0.1
         modifier = { factor = 1.65 has_country_flag = sh_mask45_surge }

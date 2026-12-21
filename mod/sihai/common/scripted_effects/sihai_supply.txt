@@ -1,3 +1,19 @@
+sh_trade33_poll = {
+    if = {
+        limit = { sh_trade33_changed = yes }
+        sh_trade33_pause = yes
+        sh_return29_close = yes
+        sh_goods29_close = yes
+        remove_country_flag = sh_sup_follow
+        remove_country_flag = sh_return29_follow
+    }
+}
+# Leave a full native policy cycle plus one year for an intervening choice.
+sh_trade33_pause = {
+    sh_sup_forget = yes
+    set_timed_country_flag = { flag = sh_trade33_yield days = 3960 }
+    log = "SIHAI TRADE33 \\[Root.GetName] changed"
+}
 sh_sup_forget = {
     remove_country_flag = sh_sup_seen
     remove_country_flag = sh_sup_confirm
@@ -77,13 +93,15 @@ sh_sup_assess = {
     subtract_variable = { which = sh_sup_stress_next value = sh_sup_spend }
     if = {
         limit = { sh_sup_budget = yes sh_sup_due = yes }
+        # Retire the previous observation before our own policy callback.
+        sh_sup_forget = yes
+        sh_goods29_close = yes
         set_policy = { policy = trade_policy option = trade_policy_consumer_goods cooldown = yes }
         if = {
             limit = { has_policy_flag = trade_conversion_consumer_goods NOT = { can_change_policy = trade_policy } }
             set_timed_country_flag = { flag = sh_pace days = 90 }
             set_timed_country_flag = { flag = sh_sup_lock days = 3600 }
             set_timed_country_flag = { flag = sh_sup_follow days = 105 }
-            sh_goods29_close = yes
             # Provenance starts here only. An old .119 callback cannot create it.
             if = {
                 limit = { sh_return29_country = yes }
@@ -92,7 +110,7 @@ sh_sup_assess = {
             country_event = { id = sihaiwater.119 days = 75 }
             log = "SIHAI SUPPLY \\[Root.GetName] switched"
         }
-        else = { log = "SIHAI SUPPLY \\[Root.GetName] unconfirmed" }
+        else = { set_timed_country_flag = { flag = sh_trade33_yield days = 360 } log = "SIHAI SUPPLY \\[Root.GetName] unconfirmed" }
     }
     else = {
         if = {
@@ -185,17 +203,19 @@ sh_return29_compare = {
         if = {
             limit = { has_country_flag = sh_return29_seen }
             sh_return29_close = yes
+            # Retire the previous observation before our own policy callback.
+            sh_sup_forget = yes
+            sh_goods29_close = yes
             set_policy = { policy = trade_policy option = trade_policy_default cooldown = yes }
             if = {
                 limit = { has_policy_flag = trade_conversion_default NOT = { can_change_policy = trade_policy } }
                 set_timed_country_flag = { flag = sh_sup_lock days = 3600 }
                 set_timed_country_flag = { flag = sh_pace days = 90 }
-                sh_goods29_close = yes
                 set_timed_country_flag = { flag = sh_return29_follow days = 105 }
                 country_event = { id = sihaiwater.455 days = 75 }
                 log = "SIHAI RETURN29 \\[Root.GetName] switched"
             }
-            else = { log = "SIHAI RETURN29 \\[Root.GetName] unconfirmed" }
+            else = { set_timed_country_flag = { flag = sh_trade33_yield days = 360 } log = "SIHAI RETURN29 \\[Root.GetName] unconfirmed" }
         }
         else = { set_timed_country_flag = { flag = sh_return29_seen days = 44 } }
     }
