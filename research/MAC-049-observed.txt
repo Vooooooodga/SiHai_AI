@@ -1,0 +1,61 @@
+1 epoch 1  2221.11.14 ROW | 2221.11.14 committed | 2221.11.28 ADVICE home | 2222.1.1 STEP annual | 2222.1.1 STEP invested | 2222.1.1 STEP deferred | 2222.1.1 REVIEW deferred | 2222.4.1 STEP investment_busy | CIVIL investment_busy
+2 epoch 1  2221.11.14 ROW | 2221.11.14 committed | 2221.11.28 ADVICE home | 2222.1.1 STEP annual | 2222.1.1 STEP feasible | 2222.1.1 STEP submitted | 2222.1.1 ENACT civic | 2222.1.1 REVIEW enacted | 2222.6.1 CHECKPOINT civic_progress | CIVIL enacted_progress_observed
+3 epoch 1  2222.11.14 ROW | 2222.11.14 committed | 2222.11.28 ADVICE home | 2223.1.1 STEP annual | 2223.1.1 STEP invested | 2223.1.1 STEP deferred | 2223.1.1 REVIEW deferred | 2223.2.9 STEP withdrawn | CIVIL withdrawn
+4 epoch 1 edge_short 2222.11.14 ROW | 2222.11.28 ADVICE edge | 2223.1.1 SELECT edge | 2223.1.1 STEP annual | 2223.1.1 STEP prerequisites | 2223.1.1 REVIEW inputs | CIVIL prerequisites
+5 epoch 1 front_clear,industry,war 2223.5.14 ROW | 2223.5.28 ADVICE guard
+6 epoch 1 front_clear,industry,war 2223.8.14 ROW | 2223.8.28 ADVICE guard
+CIVIL enacted_progress_observed 1
+CIVIL investment_busy 1
+CIVIL prerequisites 1
+CIVIL withdrawn 1
+unconfirmed months 0
+matched tagged imports 9
+tagged batches awaiting import 0
+accepted civil without observed enactment 3
+ACK 28
+ADVICE edge 1
+ADVICE guard 2
+ADVICE home 3
+BEGIN 9
+CARRY 1
+CHECKPOINT civic_progress 1
+ENACT civic 1
+END 9
+FRAME alert 1
+FRAME busy 3
+FRAME develop 14
+FRAME edge 1
+FRAME end34 14
+FRAME focus_free 14
+FRAME gap_food 1
+FRAME gap_minerals 5
+FRAME gap_none 8
+FRAME home 10
+FRAME inputs 6
+FRAME open 14
+FRAME open_slot 5
+FRAME restricted 5
+FRAME solvent 8
+FRAME undecided 3
+MASTER war 2
+PING 28
+PLAN ENACT CIVIC 3
+PRIORITY frontier 1
+REVIEW deferred 2
+REVIEW enacted 1
+REVIEW inputs 1
+ROW 6
+SELECT edge 1
+STEP annual 4
+STEP deferred 2
+STEP feasible 1
+STEP invested 2
+STEP investment_busy 1
+STEP prerequisites 1
+STEP submitted 1
+STEP withdrawn 1
+TASK begin 3
+TASK checkpoint 2
+TASK inputs 5
+committed 3
+Only observed records. Unlinked plans and missing follow-up remain unverified.
