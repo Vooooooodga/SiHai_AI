@@ -1,3 +1,8 @@
 on_space_battle_lost = { events = { sihaiwater.223 sihaiwater.227 } }
 on_space_battle_won = { events = { sihaiwater.226 } }
 on_policy_changed = { events = { sihaiwater.225 } }
+
+on_war_beginning = { events = { sihaiwater.487 sihaiwater.493 } }
+on_ship_destroyed_victim = { events = { sihaiwater.489 } }
+on_ship_built = { events = { sihaiwater.490 } }
+on_war_exited = { events = { sihaiwater.491 } }

@@ -44,6 +44,7 @@ ENTRY = {
     'on_ship_destroyed_perp': (404,'country'),
     'on_ship_destroyed_victim': (405,'country'),
     'on_ship_upgraded': (284,'ship'),
+    'on_war_beginning': (487,'country'),
     'on_war_entered': (285,'country'),
     'on_war_exited': (281,'country'),
     'on_space_battle_lost': (223,'country'),
@@ -723,7 +724,23 @@ def check_vigilance(base, events, effects, triggers, budget):
            and not re.search(r'\b(set_policy|add_resource|sh_begin_inquiry|relative_power)\b',
                              effects['sh_hedge28_choice']+effects['sh_hedge28_review']),
            'Review stale evidence spending boundary')
+    require(events[493], 'sh_player28 = yes', 'has_country_flag = sh_home41_seen',
+            'name = SIHAI_HOME_SKIP default_hide_option = yes', 'id = sihaiwater.494 days = 360')
+    require(events[494], 'sh_player28 = yes', 'has_planet_flag = sh_home41_site@root',
+            'is_owned_by = root', 'is_controlled_by = root', 'resource_income_compare = { resource = energy value >= 0 }')
+    expect(not any(key in events[i] for i in (493,494) for key in (
+        'add_resource =','add_modifier =','set_policy =','declare_war =','queue_actions =','set_closed_borders =',
+        'set_country_flag = sh_start','any_country =','any_relation =')), 'Civilian objective must be voluntary and local')
+    require(events[487],'sh_028_active = yes','is_war_participant = { who = root side = defenders }',
+            'is_war_participant = { who = root side = attackers }', 'sh_front41_war@root days = 540')
+    require(events[489], 'sh_refit28_own = { COUNTRY = root }', 'has_communications = from',
+            'has_war_flag = sh_front41_war@root sh_campaign_opposed = yes')
+    require(events[490], 'sh_refit28_own = { COUNTRY = root.owner }', 'remove_country_flag = sh_front41_build')
+    require(events[491], 'has_war_flag = sh_front41_war@root','sh_front41_clear = yes')
+    require(events[492], 'sh_front41_live = yes', 'sh_front41_funded = yes', 'sh_yard_alternative = yes')
+    require(triggers['sh_front41_funded'],'is_at_war = yes','sh_rationing = no','sh_exhausted = no')
     for key in ('sihai_ready','sihai_bio_ready'):
+        require(budget[key],'factor = 1.35 has_country_flag = sh_front41_build sh_front41_funded = yes')
         require(budget[key],'factor = 1.3 has_country_flag = sh_edge_gap sh_hedge28_spending = no',
                 'factor = 1.5 sh_hedge28_spending = yes')
     require(triggers['sh_hedge28_spending'],'has_country_flag = sh_hedge28_live','has_country_flag = sh_edge_gap',

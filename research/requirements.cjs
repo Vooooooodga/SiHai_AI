@@ -19,7 +19,7 @@ const id=i=>String(i+1).padStart(2,'0');
 const md=['# 四海 AI · 需求核对表','',
  "[0.28.0 旧局试升预览](INTEGRATION-028.zh.md)仅做静态核对。[M4 实测](LIVE-M4.zh.md)使用 [整合包](../CURRENT.zh.md) 修订前的脚本。原版和四海各一局，退出码均为 0。四海有一处脚本编译错误和一条同名提示。0.26.0 朋友包修正了调用，未复测。Z1 退出异常仍未定因。下表历史观察不代表当前脚本全部通过。",'',
  '实测片段只证实局部行为。部分表示覆盖有限。仅离线指模型或对照。待实测指已有实现或检查、尚未进游戏验证。未通过保留失败或未见预期效果的对照。编号和数量仅用于查找。','',
- '本版按全部需求并行推进，含 39 项部分实现、12 项实测片段、6 项待实测、2 项尚未通过。其余为已整理、保留原版或另案。参见 [M3 实机与离线证据](../experiments/exchange/README.md)。可另查 [59 类原版操作与历史分工](README.md) 及 [难度定义、边界和测试](../experiments/difficulty/README.md)。',''];
+ '本版按全部需求并行推进，含 40 项部分实现、12 项实测片段、6 项待实测、2 项尚未通过。其余为已整理、保留原版或独立验收。参见 [M3 实机与离线证据](../experiments/exchange/README.md)。可另查 [59 类原版操作与历史分工](README.md) 及 [难度定义、边界和测试](../experiments/difficulty/README.md)。',''];
 for(const group of new Set(req.map(r=>r[0]))){
  md.push('## '+group,'','|编号|需求|状态|已有依据|仍需验证或开发|','|---|---|---|---|---|');
  req.forEach(([g,n,s,done,left,ref],i)=>{if(group===g)md.push('|'+id(i)+'|'+n+'|'+s+'|'+done+' [依据](../'+links[ref]+')|'+left+'|')});

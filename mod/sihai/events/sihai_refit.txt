@@ -83,6 +83,13 @@ country_event = {
                 38 = {
                     modifier = { factor = 0 sh_refit28_replace = no }
                     modifier = { factor = 2 used_naval_capacity_percent < 0.5 }
+                    modifier = {
+                        factor = 1.35
+                        is_difficulty > 3
+                        has_country_flag = sh_front41_unfilled
+                        used_naval_capacity_percent < 0.65
+                        NOT = { has_country_flag = sh_refit28_launch }
+                    }
                     modifier = { factor = 1.3 is_militarist = yes }
                     modifier = { factor = 0.6 is_pacifist = yes }
                     set_timed_country_flag = { flag = sh_refit28_build days = 90 }

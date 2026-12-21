@@ -1,5 +1,7 @@
 # 四海 AI 的 65 项需求如何落到《群星》脚本
 
+[65 项验收条件](ACCEPTANCE.zh.md) · [0.28.41 战时开发记录](INTEGRATION-02841.zh.md)仅静态检查。
+
 [0.28.40 记录](INTEGRATION-02840.zh.md)区分方向选择和共同宿敌下的撤使试探。
 
 [0.28.39 实测](INTEGRATION-02839.zh.md)记录上版隔离续局，分离建国、附庸与进入太空的细分行为尚待观察。
@@ -456,8 +458,8 @@
 
 |编号与需求|原表状态|脚本入口|机制与可观察结果|缺口或边界|
 |---|---|---|---|---|
-|64 Apple Silicon 原生、多线程和 Steam 启动|另案|无独立脚本|Apple Silicon、Steam 入口及多线程插件另案，四海不替换可执行文件|退出归因另查，包内不附性能插件|
-|65 新手引导、叙事和地图扩张以外的玩法|另案|无独立脚本|新手引导、叙事和其他玩法另案|本次文明 AI 不纳入开发和稳定版验收|
+|64 Apple Silicon 原生、多线程和 Steam 启动|独立验收|无独立脚本|Apple Silicon、Steam 入口及多线程插件单独交付，四海不替换可执行文件|退出归因另查，包内不附性能插件|
+|65 新手引导、叙事和地图扩张以外的玩法|部分|[战时民生](../mod/sihai/events/sihai_campaign.txt)|战时民生提示、选目标和一年后复查。|需补和平期内容并验证玩家选择、跨年和跳过|
 
 ## 逐文件索引
 
@@ -477,7 +479,7 @@
 | `sihai_bulletin.txt` | [F](../mod/sihai/common/scripted_effects/sihai_bulletin.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_bulletin.txt) · [E](../mod/sihai/events/sihai_bulletin.txt) | 202、203、204、205、206、207 |
 | `sihai_cabinet.txt` | [F](../mod/sihai/common/scripted_effects/sihai_cabinet.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_cabinet.txt) · [E](../mod/sihai/events/sihai_cabinet.txt) | 200、201 |
 | `sihai_calibration.txt` | [F](../mod/sihai/common/scripted_effects/sihai_calibration.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_calibration.txt) | — |
-| `sihai_campaign.txt` | [O](../mod/sihai/common/on_actions/sihai_campaign.txt) · [F](../mod/sihai/common/scripted_effects/sihai_campaign.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_campaign.txt) · [E](../mod/sihai/events/sihai_campaign.txt) | 223、224、225、226、227 |
+| `sihai_campaign.txt` | [O](../mod/sihai/common/on_actions/sihai_campaign.txt) · [F](../mod/sihai/common/scripted_effects/sihai_campaign.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_campaign.txt) · [E](../mod/sihai/events/sihai_campaign.txt) | 223、224、225、226、227、487、488、489、490、491、492、493、494 |
 | `sihai_capacity.txt` | [B](../mod/sihai/common/ai_budget/sihai_capacity.txt) · [O](../mod/sihai/common/on_actions/sihai_capacity.txt) · [F](../mod/sihai/common/scripted_effects/sihai_capacity.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_capacity.txt) · [E](../mod/sihai/events/sihai_capacity.txt) | 260、261、262、263 |
 | `sihai_capital.txt` | [B](../mod/sihai/common/ai_budget/sihai_capital.txt) · [F](../mod/sihai/common/scripted_effects/sihai_capital.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_capital.txt) | — |
 | `sihai_choice.txt` | [F](../mod/sihai/common/scripted_effects/sihai_choice.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_choice.txt) · [E](../mod/sihai/events/sihai_choice.txt) | 228、72、73、74 |

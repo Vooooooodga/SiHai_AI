@@ -159,7 +159,7 @@ for kinds, names in {
     'country ship ship':'ship_destroyed_victim ship_destroyed_perp',
     'leader':'ruler_removed', 'spy_network':'spynetwork_formed',
     'country country country war':'status_quo status_quo_forced',
-    'country war':'war_end_trade_deal war_won war_lost', 'war':'war_exited',
+    'country war':'war_end_trade_deal war_won war_lost', 'war':'war_beginning war_exited',
     'planet':'ship_built',
     'galactic_object':'entering_system_fleet leaving_system_fleet',
     'galactic_object country':'system_lost',

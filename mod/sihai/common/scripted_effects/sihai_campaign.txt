@@ -154,3 +154,34 @@ sh_campaign_observe = {
         }
     }
 }
+
+sh_front41_clear = {
+    remove_country_flag = sh_front41_watch
+    remove_country_flag = sh_front41_defence
+    remove_country_flag = sh_front41_loss
+    remove_country_flag = sh_front41_build
+    remove_country_flag = sh_front41_delivered
+}
+sh_front41_choose = {
+    random_list = {
+        45 = {
+            modifier = { factor = 1.5 is_militarist = yes }
+            modifier = { factor = 1.4 has_country_flag = sh_front41_defence }
+            modifier = { factor = 1.35 has_valid_civic = civic_distinguished_admiralty }
+            modifier = { factor = 1.2 is_imperial_authority = yes }
+            modifier = { factor = 1.25 is_pacifist = yes has_country_flag = sh_front41_defence }
+            modifier = { factor = 0.6 is_subject = yes NOT = { has_country_flag = sh_front41_defence } }
+            modifier = { factor = 0.55 is_difficulty > 3 has_country_flag = sh_front41_unfilled }
+            sh_strategy_spend = yes
+            set_timed_country_flag = { flag = sh_front41_build days = 150 }
+            country_event = { id = sihaiwater.492 days = 145 }
+            log = "SIHAI FRONT ship priority \\[Root.GetName]"
+        }
+        55 = {
+            modifier = { factor = 1.45 is_megacorp = yes }
+            modifier = { factor = 1.4 is_pacifist = yes NOT = { has_country_flag = sh_front41_defence } }
+            modifier = { factor = 1.35 has_country_flag = sh_aim31_lab }
+            log = "SIHAI FRONT retain allocation \\[Root.GetName]"
+        }
+    }
+}

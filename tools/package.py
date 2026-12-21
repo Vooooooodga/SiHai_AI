@@ -68,6 +68,7 @@ def package(target):
                      'AID_TITLE AID_REQUEST AID_SKIP AID_TRY AID_RECEIPT_TITLE AID_ACK AID_FOUGHT AID_MUTE INBOX_AID '
                      'AID_ASK AID_SEND AID_PASS AID_OFF AID_ATTEMPT '
                      'INBOX_TEXT INBOX_CLOSE INBOX_ROUTE INBOX_TRADE INBOX_KIN INBOX_DISPATCH INBOX_BLOCKED '
+                     'HOME_TITLE HOME_BRIEF HOME_SKIP HOME_CITY HOME_POWER HOME_MET HOME_MISSED '
                      'FLANK_TEXT WARNING_TITLE WARNING_TEXT UPGRADE_TITLE UPGRADE_TEXT').split()
             expected_keys = {'SIHAI_' + part for part in parts}
             expected_keys.update(('sihai_opinion_route_kept', 'sihai_opinion_route_gap','sihai_opinion_aid_seen'))

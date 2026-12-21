@@ -125,3 +125,227 @@ country_event = {
     trigger = { sh_campaign_result = yes }
     immediate = { sh_campaign_observe = { RESULT = loss } }
 }
+
+# The opening callback supplies a war, not the opposing leader. Multiple
+# simultaneous wars do not stack budgets. Keep logging separate from action.
+country_event = {
+    id = sihaiwater.487
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_028_active = yes exists = from }
+    immediate = {
+        if = {
+            limit = { from = { is_war_participant = { who = root side = defenders } } }
+            log = "SIHAI FRONT entered defence [Root.GetName]"
+        }
+        else_if = {
+            limit = { from = { is_war_participant = { who = root side = attackers } } }
+            log = "SIHAI FRONT entered attack [Root.GetName]"
+        }
+        else = { log = "SIHAI FRONT unknown role [Root.GetName]" }
+        if = {
+            limit = {
+                is_difficulty > 2
+                is_nomadic = no
+                NOT = { has_country_flag = sh_front41_rest }
+                from = {
+                    OR = {
+                        is_war_participant = { who = root side = defenders }
+                        is_war_participant = { who = root side = attackers }
+                    }
+                }
+            }
+            sh_front41_clear = yes
+            from = { set_timed_war_flag = { flag = sh_front41_war@root days = 540 } }
+            set_timed_country_flag = { flag = sh_front41_watch days = 540 }
+            set_timed_country_flag = { flag = sh_front41_rest days = 720 }
+            if = {
+                limit = { from = { is_war_participant = { who = root side = defenders } } }
+                set_timed_country_flag = { flag = sh_front41_defence days = 540 }
+            }
+            if = {
+                limit = { OR = { is_democratic_authority = yes has_valid_civic = civic_parliamentary_system } }
+                country_event = { id = sihaiwater.488 days = 90 }
+            }
+            else = { country_event = { id = sihaiwater.488 days = 45 } }
+        }
+    }
+}
+country_event = {
+    id = sihaiwater.488
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_front41_live = yes }
+    immediate = {
+        if = { limit = { sh_front41_review = yes } sh_front41_choose = yes }
+        else_if = {
+            limit = {
+                NOT = { has_country_flag = sh_front41_retry }
+                NOT = { has_country_flag = sh_front41_delivered }
+                is_difficulty > 3
+            }
+            set_timed_country_flag = { flag = sh_front41_retry days = 500 }
+            country_event = { id = sihaiwater.488 days = 210 }
+            log = "SIHAI FRONT revisit once [Root.GetName]"
+        }
+        else = { log = "SIHAI FRONT no opening [Root.GetName]" }
+    }
+}
+country_event = {
+    id = sihaiwater.489
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        has_country_flag = sh_front41_watch
+        NOT = { has_country_flag = sh_front41_loss }
+        sh_028_active = yes
+        exists = fromfrom
+        fromfrom = { sh_refit28_own = { COUNTRY = root } }
+        exists = from
+        has_communications = from
+        is_at_war_with = from
+        any_war = { has_war_flag = sh_front41_war@root sh_campaign_opposed = yes }
+    }
+    immediate = {
+        set_timed_country_flag = { flag = sh_front41_loss days = 540 }
+        log = "SIHAI FRONT national hull lost [Root.GetName] / [From.GetName]"
+    }
+}
+ship_event = {
+    id = sihaiwater.490
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        exists = owner
+        owner = {
+            has_country_flag = sh_front41_watch
+            NOT = { has_country_flag = sh_front41_delivered }
+            sh_028_active = yes
+            is_at_war = yes
+            OR = { has_country_flag = sh_front41_loss has_country_flag = sh_front41_build }
+        }
+        sh_refit28_own = { COUNTRY = root.owner }
+    }
+    immediate = {
+        owner = {
+            set_timed_country_flag = { flag = sh_front41_delivered days = 540 }
+            if = {
+                limit = { has_country_flag = sh_front41_build }
+                remove_country_flag = sh_front41_build
+                remove_country_flag = sh_front41_unfilled
+                log = "SIHAI FRONT launch during priority [Root.Owner.GetName]"
+            }
+            else = { log = "SIHAI FRONT launch outside priority [Root.Owner.GetName]" }
+        }
+    }
+}
+country_event = {
+    id = sihaiwater.491
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_028_active = yes exists = from }
+    immediate = {
+        log = "SIHAI FRONT exit [Root.GetName]"
+        if = {
+            limit = { from = { has_war_flag = sh_front41_war@root } }
+            sh_front41_clear = yes
+        }
+    }
+}
+country_event = {
+    id = sihaiwater.492
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_front41_live = yes has_country_flag = sh_front41_build }
+    immediate = {
+        remove_country_flag = sh_front41_build
+        if = {
+            limit = { is_difficulty > 3 sh_front41_funded = yes sh_yard_alternative = yes }
+            set_timed_country_flag = { flag = sh_front41_unfilled days = 1800 }
+            log = "SIHAI FRONT no launch observed [Root.GetName]"
+        }
+        else = { log = "SIHAI FRONT review uncertain [Root.GetName]" }
+    }
+}
+
+# A single, optional civilian objective per human country. No target
+# intelligence, AI registration, transfers or automatic player orders.
+country_event = {
+    id = sihaiwater.493
+    title = SIHAI_HOME_TITLE
+    desc = SIHAI_HOME_BRIEF
+    picture = GFX_evt_diplomatic_visit
+    is_triggered_only = yes
+    trigger = {
+        sh_player28 = yes
+        is_nomadic = no
+        exists = capital_scope
+        NOT = { has_country_flag = sh_home41_seen }
+    }
+    immediate = { set_country_flag = sh_home41_seen }
+    abort_trigger = { OR = { sh_player28 = no is_at_war = no } }
+    option = { name = SIHAI_HOME_SKIP default_hide_option = yes }
+    option = {
+        name = SIHAI_HOME_CITY
+        hidden_effect = {
+            if = {
+                limit = { sh_player28 = yes is_at_war = yes exists = capital_scope }
+                set_timed_country_flag = { flag = sh_home41_city days = 390 }
+                capital_scope = { set_timed_planet_flag = { flag = sh_home41_site@root days = 390 } }
+                country_event = { id = sihaiwater.494 days = 360 }
+            }
+        }
+    }
+    option = {
+        name = SIHAI_HOME_POWER
+        hidden_effect = {
+            if = {
+                limit = { sh_player28 = yes is_at_war = yes }
+                set_timed_country_flag = { flag = sh_home41_power days = 390 }
+                country_event = { id = sihaiwater.494 days = 360 }
+            }
+        }
+    }
+}
+country_event = {
+    id = sihaiwater.494
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        sh_player28 = yes
+        OR = { has_country_flag = sh_home41_city has_country_flag = sh_home41_power }
+    }
+    immediate = {
+        if = {
+            limit = {
+                OR = {
+                    AND = {
+                        has_country_flag = sh_home41_power
+                        resource_income_compare = { resource = energy value >= 0 }
+                    }
+                    AND = {
+                        has_country_flag = sh_home41_city
+                        any_owned_colony = {
+                            exists = planet
+                            planet = {
+                                has_planet_flag = sh_home41_site@root
+                                is_owned_by = root
+                                is_controlled_by = root
+                                has_ground_combat = no
+                                has_orbital_bombardment = no
+                            }
+                        }
+                    }
+                }
+            }
+            create_message = { type = SIHAI_START localization = SIHAI_HOME_MET days = 90 target = root }
+            log = "SIHAI CIVIL goal met"
+        }
+        else = {
+            create_message = { type = SIHAI_START localization = SIHAI_HOME_MISSED days = 90 target = root }
+            log = "SIHAI CIVIL goal not met"
+        }
+        remove_country_flag = sh_home41_city
+        remove_country_flag = sh_home41_power
+    }
+}

@@ -4,6 +4,8 @@
 
 **[下载 0.26.0 朋友试玩包](https://github.com/Vooooooodga/SiHai_AI/raw/refs/heads/main/playtest/SihaiAI-playtest.zip)**　·　[安装与回退](FRIENDS.zh.md)　·　[问题反馈](playtest/FEEDBACK.txt)
 
+[全部 65 项的验收条件](research/ACCEPTANCE.zh.md) · [0.28.41 开发内容，尚未实机验收](research/INTEGRATION-02841.zh.md)
+
 **[30 秒看懂原版和四海的区别](CHANGES_FOR_PLAYERS.md)**　·　包含各版本差别、未修改的内容和实测范围。
 
 **正在玩 0.26.0 的朋友请继续使用原播放集，暂缓升级。** [0.28.40 实测](research/INTEGRATION-02840.zh.md)记录了 200 星的 0.28.38 续局。共同宿敌下的撤使试探尚待观察。[文明差异和开发顺序](research/CIVILIZATIONS.zh.md)
