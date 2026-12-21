@@ -44,7 +44,10 @@ if exist "!game!\" goto invalid
 set "profile=!src!\SihaiSession.!RANDOM!.!RANDOM!.!RANDOM!"
 if exist "!profile!" goto collision
 set "mode=--play"
-if not exist "!src!\import\continue.sav" goto launch
+rem An import location signals resume intent. Never silently start a new campaign.
+if not exist "!src!\import" goto launch
+if not exist "!src!\import\" goto invalidImport
+if not exist "!src!\import\continue.sav" goto invalidImport
 if exist "!src!\import\continue.sav\" goto invalidImport
 echo Found import\continue.sav. Use a backup of a single-player non-Ironman save only.
 echo Difficulty rules may change. Select the isolated copy in Load Game.
@@ -88,7 +91,9 @@ exit /b 0
 echo Cancelled. No game launched.
 exit /b 0
 :invalidImport
-echo Expected a file at import\continue.sav, not a directory.
+echo Resume cancelled. Expected a regular file at import\continue.sav.
+echo Show file extensions in Explorer and check for continue.sav.sav.
+echo To start a new game, use a fresh extraction without an import folder.
 goto failed
 :missing
 echo Missing SihaiAI.exe or mod\sihai.mod. Extract the complete Windows package first.

@@ -113,7 +113,7 @@ sh_staff28_evaluate = {
         limit = { is_variable_set = sh_staff28_before }
         # Spend this decision even if the engine keeps all jobs unchanged.
         owner = { sh_strategy_spend = yes }
-        log = "SIHAI STAFF $JOB$ evaluation \\[Owner.GetName] / \\[This.GetName]"
+        log = "SIHAI STAFF evaluation \\[Owner.GetName] / \\[This.GetName]"
         # Reserve before the engine call. Covers the 90-day observation
         # and outlasts the 105-day markers even if the callback is lost.
         owner = { set_timed_country_flag = { flag = sh_task290_jobs days = 100 } }
@@ -123,17 +123,18 @@ sh_staff28_evaluate = {
             log = "SIHAI STAFF capital baseline \\[This.sh_staff28_before]"
         }
         else = { log = "SIHAI STAFF noncapital baseline \\[This.sh_staff28_before]" }
+        sh_meter47_sample = { JOB = $JOB$ }
         check_planet_employment = yes
         if = {
             limit = { num_assigned_jobs = { job = $JOB$ value > sh_staff28_before } }
-            log = "SIHAI STAFF $JOB$ immediate increase \\[Owner.GetName] / \\[This.GetName]"
+            log = "SIHAI STAFF immediate increase \\[Owner.GetName] / \\[This.GetName]"
         }
         else = {
             if = {
                 limit = { num_assigned_jobs = { job = $JOB$ value < sh_staff28_before } }
-                log = "SIHAI STAFF $JOB$ immediate decrease \\[Owner.GetName] / \\[This.GetName]"
+                log = "SIHAI STAFF immediate decrease \\[Owner.GetName] / \\[This.GetName]"
             }
-            else = { log = "SIHAI STAFF $JOB$ unchanged \\[Owner.GetName] / \\[This.GetName]" }
+            else = { log = "SIHAI STAFF unchanged \\[Owner.GetName] / \\[This.GetName]" }
         }
     }
 }

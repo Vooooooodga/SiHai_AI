@@ -12,7 +12,7 @@ entry="$game/${relative#./}"
 mode=--play
 copy="$sourceRoot/import/continue.sav"
 [[ ! -L "$sourceRoot/import" && ! -L "$copy" ]] || fail '请使用普通目录与存档副本'
-if [[ -e "$copy" ]]; then
+if [[ -e "$sourceRoot/import" ]]; then
     [[ -f "$copy" ]] || fail 'import/continue.sav 必须是普通文件'
     print -r -- '已发现 import/continue.sav。仅限单机非铁人存档副本，难度规则可能变化。请在载入游戏菜单选择隔离副本。'
     print -n -- '确认使用新的隔离副本继续游戏吗？输入 Y 确认，其他输入取消。 '

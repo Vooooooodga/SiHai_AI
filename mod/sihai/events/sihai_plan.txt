@@ -452,8 +452,10 @@ country_event = {
         if = { limit = { sh_mode30_civil = yes } sh_mask45_review = yes }
         sh_w30_plan = yes
         sh_interpret = yes
+        if = { limit = { has_country_flag = sh_trace44_live } log = "SIHAI44 STEP annual [This.sh_trace44_a] [This.sh_trace44_b] [This.sh_trace44_c] [This.sh_trace44_d]" }
         if = {
             limit = { has_country_flag = sh_d35_ready sh_risk46 = { MONTHS = 2 } }
+            if = { limit = { has_country_flag = sh_trace44_live } log = "SIHAI44 STEP survival [This.sh_trace44_a] [This.sh_trace44_b] [This.sh_trace44_c] [This.sh_trace44_d]" }
             set_timed_country_flag = { flag = sh_supply_call days = 375 }
             if = { limit = { sh_balance31_covered = no } sh_cover46 = yes }
         }
@@ -466,6 +468,7 @@ country_event = {
                 }
             }
             set_timed_country_flag = { flag = sh_supply_call days = 375 }
+            if = { limit = { has_country_flag = sh_trace44_live } log = "SIHAI44 STEP forecast [This.sh_trace44_a] [This.sh_trace44_b] [This.sh_trace44_c] [This.sh_trace44_d]" }
             log = "SIHAI DECIDE wait for review [Root.GetName]"
         }
         else_if = {
@@ -481,21 +484,61 @@ country_event = {
             else = { set_timed_country_flag = { flag = sh_supply_call days = 375 } }
         }
         else_if = { limit = { sh_rationing = yes } sh_relieve = yes }
-        else_if = { limit = { sh_urgent_front = yes } sh_mobilize = yes }
+        else_if = { limit = { sh_urgent_front = yes } if = { limit = { has_country_flag = sh_trace44_live } log = "SIHAI44 STEP defence [This.sh_trace44_a] [This.sh_trace44_b] [This.sh_trace44_c] [This.sh_trace44_d]" } sh_mobilize = yes }
         else_if = { limit = { is_difficulty > 3 sh_risk46 = { MONTHS = 24 } } log = "SIHAI FORECAST BAND 24" sh_cover46 = yes }
         else_if = { limit = { has_country_flag = sh_after_war } set_timed_country_flag = { flag = sh_civilian_rebuild days = 375 } log = "SIHAI PLAN REBUILD" }
         else_if = {
             limit = { has_country_flag = sh_stage48_prepare sh_course48_short = yes }
+            if = { limit = { has_country_flag = sh_trace44_live } log = "SIHAI44 STEP prerequisites [This.sh_trace44_a] [This.sh_trace44_b] [This.sh_trace44_c] [This.sh_trace44_d]" }
             log = "SIHAI TASK inputs first [Root.GetName]"
         }
         else_if = {
             limit = { sh_route50_pause = yes }
+            if = { limit = { has_country_flag = sh_trace44_live } log = "SIHAI44 STEP reserve_lock [This.sh_trace44_a] [This.sh_trace44_b] [This.sh_trace44_c] [This.sh_trace44_d]" }
             log = "SIHAI TASK reserve [Root.GetName]"
         }
         else_if = {
             limit = { sh_bill_ready = yes }
             sh_review41_track = yes
             if = { limit = { OR = { has_country_flag = sh_bill_lab has_country_flag = sh_bill_site has_country_flag = sh_bill_claim has_country_flag = sh_bill_civic has_country_flag = sh_bill_firm has_country_flag = sh_bill_pact } } sh_review_bill = yes }
+        }
+        else_if = {
+            limit = { has_country_flag = sh_trace44_live }
+            if = { limit = { sh_direction41_single = no } log = "SIHAI44 STEP no_direction [This.sh_trace44_a] [This.sh_trace44_b] [This.sh_trace44_c] [This.sh_trace44_d]" }
+            else_if = { limit = { sh_d35_hold = yes } log = "SIHAI44 STEP unresolved [This.sh_trace44_a] [This.sh_trace44_b] [This.sh_trace44_c] [This.sh_trace44_d]" }
+            else_if = { limit = { sh_mode30_civil = no } log = "SIHAI44 STEP noncivil [This.sh_trace44_a] [This.sh_trace44_b] [This.sh_trace44_c] [This.sh_trace44_d]" }
+            else_if = { limit = { sh_route50_pause = yes } log = "SIHAI44 STEP reserved [This.sh_trace44_a] [This.sh_trace44_b] [This.sh_trace44_c] [This.sh_trace44_d]" }
+            else_if = { limit = { sh_free_plan = no } log = "SIHAI44 STEP prior_lock [This.sh_trace44_a] [This.sh_trace44_b] [This.sh_trace44_c] [This.sh_trace44_d]" }
+            else_if = { limit = { sh_treasury = no } log = "SIHAI44 STEP treasury [This.sh_trace44_a] [This.sh_trace44_b] [This.sh_trace44_c] [This.sh_trace44_d]" }
+            else_if = { limit = { has_country_flag = sh_hold } log = "SIHAI44 STEP hold [This.sh_trace44_a] [This.sh_trace44_b] [This.sh_trace44_c] [This.sh_trace44_d]" }
+            else_if = { limit = { has_country_flag = sh_invested } log = "SIHAI44 STEP invested [This.sh_trace44_a] [This.sh_trace44_b] [This.sh_trace44_c] [This.sh_trace44_d]" }
+            else_if = { limit = { has_country_flag = sh_vote_open } log = "SIHAI44 STEP vote [This.sh_trace44_a] [This.sh_trace44_b] [This.sh_trace44_c] [This.sh_trace44_d]" }
+            else_if = { limit = { has_country_flag = sh_counting } log = "SIHAI44 STEP counting [This.sh_trace44_a] [This.sh_trace44_b] [This.sh_trace44_c] [This.sh_trace44_d]" }
+            else_if = { limit = { sh_task290_busy = yes } log = "SIHAI44 STEP jobs [This.sh_trace44_a] [This.sh_trace44_b] [This.sh_trace44_c] [This.sh_trace44_d]" }
+            else = { log = "SIHAI44 STEP queue [This.sh_trace44_a] [This.sh_trace44_b] [This.sh_trace44_c] [This.sh_trace44_d]" }
+            # Only contention for a local slot merits a later first vote.
+            # A veto, deliberate reservation or infeasible project never rerolls.
+            if = {
+                limit = {
+                    sh_028_active = yes is_difficulty > 2
+                    sh_mode30_civil = yes sh_free_plan = yes sh_d35_hold = no
+                    sh_direction41_single = yes sh_treasury = yes
+                    NOR = { has_country_flag = sh_hold has_country_flag = sh_invested
+                            has_country_flag = sh_vote_open has_country_flag = sh_debate
+                            has_country_flag = sh_plan_live has_country_flag = sh_review47_pending }
+                    OR = { sh_task290_busy = yes has_country_flag = sh_counting
+                           has_country_flag = sh_site_queue has_country_flag = sh_home_queue }
+                    OR = {
+                    AND = { has_country_flag = sh_aim31_home has_country_flag = sh_advice39_home sh_admission39_home = yes }
+                    AND = { has_country_flag = sh_aim31_lab has_country_flag = sh_advice39_lab sh_admission39_lab = yes }
+                    AND = { has_country_flag = sh_aim31_edge has_country_flag = sh_advice39_edge sh_admission39_edge = yes }
+                    AND = { has_country_flag = sh_aim31_exchange has_country_flag = sh_advice39_exchange sh_admission39_exchange = yes }
+                    }
+                }
+                set_timed_country_flag = { flag = sh_review47_pending days = 95 }
+                country_event = { id = sihaiwater.554 days = 90 }
+                log = "SIHAI44 STEP deferred [This.sh_trace44_a] [This.sh_trace44_b] [This.sh_trace44_c] [This.sh_trace44_d]"
+            }
         }
         if = { limit = { has_country_flag = sh_stage48_defend } sh_rally48_try = yes }
         else_if = { limit = { sh_mode30_muster = yes has_country_flag = sh_w30_muster } sh_rally48_try = yes }
@@ -701,5 +744,48 @@ country_event = {
         }
         else = { log = "SIHAI ENTRY subject [Root.GetName]" }
         country_event = { id = sihaiwater.1 }
+    }
+}
+
+# One bounded recheck. Lost contact, changed direction and a replaced
+# request invalidate the pending flag. Never run the annual planner twice.
+country_event = {
+    id = sihaiwater.554
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        has_global_flag = sh_runtime40_ready
+        sh_028_active = yes is_nomadic = no
+        has_country_flag = sh_review47_pending
+        has_country_flag = sh_trace44_live
+    }
+    immediate = {
+        remove_country_flag = sh_review47_pending
+        if = {
+            limit = {
+                sh_bill_ready = yes
+                sh_task290_live = no sh_course48_short = no
+                sh_course48_feasible = yes
+                NOR = {
+                    has_country_flag = sh_plan_live has_country_flag = sh_debate
+                    has_country_flag = sh_bill_lab has_country_flag = sh_bill_civic
+                    has_country_flag = sh_bill_site has_country_flag = sh_bill_claim
+                    has_country_flag = sh_bill_pact has_country_flag = sh_bill_firm
+                    sh_mode30_alarm = yes sh_risk46 = { MONTHS = 12 }
+                    AND = { is_difficulty > 3 sh_risk46 = { MONTHS = 24 } }
+                }
+                OR = {
+                    AND = { has_country_flag = sh_aim31_home has_country_flag = sh_advice39_home sh_admission39_home = yes }
+                    AND = { has_country_flag = sh_aim31_lab has_country_flag = sh_advice39_lab sh_admission39_lab = yes }
+                    AND = { has_country_flag = sh_aim31_edge has_country_flag = sh_advice39_edge sh_admission39_edge = yes }
+                    AND = { has_country_flag = sh_aim31_exchange has_country_flag = sh_advice39_exchange sh_admission39_exchange = yes }
+                }
+            }
+            log = "SIHAI44 STEP reopened [This.sh_trace44_a] [This.sh_trace44_b] [This.sh_trace44_c] [This.sh_trace44_d]"
+            sh_track41_open_axis = yes
+            sh_propose = yes
+            if = { limit = { OR = { has_country_flag = sh_bill_lab has_country_flag = sh_bill_site has_country_flag = sh_bill_claim has_country_flag = sh_bill_civic has_country_flag = sh_bill_firm has_country_flag = sh_bill_pact } } sh_review_bill = yes }
+        }
+        else = { log = "SIHAI44 STEP expired [This.sh_trace44_a] [This.sh_trace44_b] [This.sh_trace44_c] [This.sh_trace44_d]" }
     }
 }

@@ -15,6 +15,7 @@ sh_bridge39_forget = {
 }
 # Preserve an outstanding ticket long enough to return an explicit veto.
 sh_bridge42_withdraw = {
+    if = { limit = { has_country_flag = sh_trace44_live } log = "SIHAI44 STEP withdrawn \\[This.sh_trace44_a] \\[This.sh_trace44_b] \\[This.sh_trace44_c] \\[This.sh_trace44_d]" }
     sh_trace44_clear = yes
     if = {
         limit = { has_country_flag = sh_ticket39 }
@@ -382,6 +383,7 @@ sh_receipt43_veto = {
 # Observational only. A civil receipt cannot count as a vote, an enacted
 # bill cannot count as economic output. Only use same-session tickets.
 sh_trace44_clear = {
+    remove_country_flag = sh_review47_pending
     remove_country_flag = sh_trace44_live
     clear_variable = sh_trace44_a
     clear_variable = sh_trace44_b

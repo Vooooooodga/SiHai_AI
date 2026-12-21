@@ -1517,6 +1517,15 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
         pieces(effects['sh_propose'],'has_country_flag = sh_aim31_'+key)
         pieces(effects['sh_aim31_clear'],'remove_country_flag = sh_aim31_'+key)
     pieces(bodies[125],'sh_aim31_choose = yes','sh_review41_track = yes')
+    expect('remove_country_flag = sh_advice39_' not in effects['sh_aim31_choose'],
+           'Same-day project selection lost the accepted direction')
+    pieces(bodies[125], 'sh_review47_pending days = 95', 'id = sihaiwater.554 days = 90')
+    pieces(effects['sh_trace44_clear'], 'remove_country_flag = sh_review47_pending')
+    pieces(bodies[554], 'has_global_flag = sh_runtime40_ready', 'has_country_flag = sh_review47_pending',
+           'has_country_flag = sh_trace44_live', 'sh_bill_ready = yes', 'sh_task290_live = no',
+           'sh_course48_feasible = yes', 'sh_propose = yes', 'sh_review_bill = yes')
+    expect('id = sihaiwater.125' not in bodies[554] and 'sh_enact = yes' not in bodies[554],
+           'Delayed consideration must not repeat the annual planner or skip signoff')
     pieces(effects['sh_review41_track'],'sh_course48_feasible = yes','sh_propose = yes')
     pieces(triggers['sh_cooperate'],'sh_aim31_national = yes','has_commercial_pact = root has_defensive_pact = root')
     pieces(triggers['sh_joint_permitted'],'sh_aim31_national = yes')

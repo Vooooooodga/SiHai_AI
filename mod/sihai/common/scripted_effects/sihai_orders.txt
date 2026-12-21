@@ -1,3 +1,109 @@
+# One local observation per real booking / completion / scheduled review.
+# Numbers are raw job units. Local balance includes upkeep; neither it nor a
+# change in staffing proves that this order caused the change.
+sh_meter47_sample = {
+    set_planet_flag = sh_meter47_$JOB$
+    export_trigger_value_to_variable = {
+        trigger = num_assigned_jobs parameters = { job = $JOB$ }
+        variable = sh_meter47_workers
+    }
+    export_trigger_value_to_variable = {
+        trigger = free_jobs_of_type parameters = { job = $JOB$ include_deprioritized_jobs = no }
+        variable = sh_meter47_open
+    }
+    if = {
+        limit = { has_planet_flag = sh_meter47_technician }
+        export_trigger_value_to_variable = {
+            trigger = planet_resource_compare parameters = { resource = energy type = balance }
+            variable = sh_meter47_net
+        }
+        log = "SIHAI JOBS technician energy \\[Owner.GetName] / \\[This.GetName]"
+    }
+    else_if = {
+        limit = { has_planet_flag = sh_meter47_miner }
+        export_trigger_value_to_variable = {
+            trigger = planet_resource_compare parameters = { resource = minerals type = balance }
+            variable = sh_meter47_net
+        }
+        log = "SIHAI JOBS miner minerals \\[Owner.GetName] / \\[This.GetName]"
+    }
+    else_if = {
+        limit = { has_planet_flag = sh_meter47_farmer }
+        export_trigger_value_to_variable = {
+            trigger = planet_resource_compare parameters = { resource = food type = balance }
+            variable = sh_meter47_net
+        }
+        log = "SIHAI JOBS farmer food \\[Owner.GetName] / \\[This.GetName]"
+    }
+    else_if = {
+        limit = { has_planet_flag = sh_meter47_foundry }
+        export_trigger_value_to_variable = {
+            trigger = planet_resource_compare parameters = { resource = alloys type = balance }
+            variable = sh_meter47_net
+        }
+        log = "SIHAI JOBS foundry alloys \\[Owner.GetName] / \\[This.GetName]"
+    }
+    else_if = {
+        limit = { has_planet_flag = sh_meter47_artisan }
+        export_trigger_value_to_variable = {
+            trigger = planet_resource_compare parameters = { resource = consumer_goods type = balance }
+            variable = sh_meter47_net
+        }
+        log = "SIHAI JOBS artisan consumer_goods \\[Owner.GetName] / \\[This.GetName]"
+    }
+    remove_planet_flag = sh_meter47_$JOB$
+    if = {
+        limit = {
+            is_variable_set = sh_meter47_workers
+            is_variable_set = sh_meter47_open
+            is_variable_set = sh_meter47_net
+        }
+        if = {
+            limit = { is_capital = yes }
+            log = "SIHAI JOBS capital assigned \\[This.sh_meter47_workers] free \\[This.sh_meter47_open] balance \\[This.sh_meter47_net] / \\[This.GetName]"
+        }
+        else = { log = "SIHAI JOBS colony assigned \\[This.sh_meter47_workers] free \\[This.sh_meter47_open] balance \\[This.sh_meter47_net] / \\[This.GetName]" }
+    }
+    else = { log = "SIHAI JOBS incomplete measurement" }
+    if = { limit = { is_variable_set = sh_meter47_workers } clear_variable = sh_meter47_workers }
+    if = { limit = { is_variable_set = sh_meter47_open } clear_variable = sh_meter47_open }
+    if = { limit = { is_variable_set = sh_meter47_net } clear_variable = sh_meter47_net }
+}
+
+sh_meter47_queue = {
+    if = {
+        limit = {
+            exists = planet
+            owner = { sh_028_active = yes is_regular_empire = yes is_gestalt = no is_wilderness_empire = no is_difficulty > 2 }
+        }
+        if = {
+            limit = { has_carrier_flag = sh_k_d3@owner }
+            log = "SIHAI JOBS booking technician"
+            planet = { sh_meter47_sample = { JOB = technician } }
+        }
+        else_if = {
+            limit = { has_carrier_flag = sh_k_d4@owner }
+            log = "SIHAI JOBS booking miner"
+            planet = { sh_meter47_sample = { JOB = miner } }
+        }
+        else_if = {
+            limit = { has_carrier_flag = sh_k_d5@owner }
+            log = "SIHAI JOBS booking farmer"
+            planet = { sh_meter47_sample = { JOB = farmer } }
+        }
+        else_if = {
+            limit = { has_carrier_flag = sh_k_b0@owner }
+            log = "SIHAI JOBS booking foundry"
+            planet = { sh_meter47_sample = { JOB = foundry } }
+        }
+        else_if = {
+            limit = { has_carrier_flag = sh_k_b1@owner }
+            log = "SIHAI JOBS booking artisan"
+            planet = { sh_meter47_sample = { JOB = artisan } }
+        }
+    }
+}
+
 # At most one outstanding tracked order per country. No assumption of an order id.
 # A second order at the same site makes attribution ambiguous even for different types.
 sh_note_kind = {
@@ -8,6 +114,7 @@ sh_note_kind = {
         set_timed_country_flag = { flag = sh_build_valid days = 900 }
     }
     log = "SIHAI ORDER ACCEPT"
+    sh_meter47_queue = yes
 }
 sh_note_district = {
     if = { limit = { last_district_changed = district_city } sh_note_kind = { KEY = d0 } }
@@ -313,6 +420,8 @@ sh_jobs42_book = {
     }
 }
 sh_jobs42_start = {
+    log = "SIHAI JOBS completion"
+    sh_meter47_sample = { JOB = $JOB$ }
     remove_planet_flag = sh_j31_first_$JOB$@owner
     set_timed_planet_flag = { flag = sh_jobs42_busy days = 330 }
     set_timed_planet_flag = { flag = sh_jobs42_$JOB$@owner days = 330 }
@@ -329,11 +438,7 @@ sh_jobs42_start = {
 sh_jobs42_read = {
     remove_planet_flag = sh_jobs42_need_$JOB$@from
     remove_planet_flag = sh_jobs50_stock_$JOB$@from
-    if = {
-        limit = { is_capital = yes }
-        log = "SIHAI JOBS capital $JOB$ \\[From.GetName] / \\[Root.GetName]"
-    }
-    else = { log = "SIHAI JOBS colony $JOB$ \\[From.GetName] / \\[Root.GetName]" }
+    sh_meter47_sample = { JOB = $JOB$ }
     if = {
         limit = { is_variable_set = sh_jobs42_base }
         if = {
@@ -348,14 +453,14 @@ sh_jobs42_read = {
     else = { log = "SIHAI JOBS baseline missing" }
     if = {
         limit = { from = { resource_income_compare = { resource = $RESOURCE$ value < 0 } } }
-        log = "SIHAI JOBS national $RESOURCE$ negative"
+        log = "SIHAI JOBS national negative"
         if = {
             limit = {
                 NOT = { has_forbidden_jobs = $JOB$ }
                 free_jobs_of_type = { job = $JOB$ include_deprioritized_jobs = no value >= 50 }
             }
             set_timed_planet_flag = { flag = sh_jobs42_need_$JOB$@from days = 245 }
-            log = "SIHAI JOBS vacancy $JOB$ priority"
+            log = "SIHAI JOBS vacancy priority"
         }
         else = { log = "SIHAI JOBS no eligible vacancy" }
     }
@@ -435,21 +540,23 @@ sh_jobs47_apply = {
         set_timed_planet_flag = { flag = sh_jobs47_$JOB$@root days = 105 }
         planet_event = { id = sihaiwater.513 days = 90 scopes = { from = root } }
         sh_staff31_apply = { JOB = $JOB$ }
-        log = "SIHAI STAFF review after two vacancies $JOB$"
+        log = "SIHAI STAFF review after two vacancies"
     }
 }
 
 # Expiry of the project flags is intentional. Only use the separate
 # planet + owner evidence. Output may also change for unrelated reasons.
 sh_jobs47_check = {
+    log = "SIHAI STAFF followup day 90"
+    sh_meter47_sample = { JOB = $JOB$ }
     if = {
         limit = { num_assigned_jobs = { job = $JOB$ value > sh_jobs47_before } }
         remove_planet_flag = sh_j31_retry_$JOB$@from
         remove_planet_flag = sh_j31_short_$GOOD$@from
-        log = "SIHAI STAFF 90 $JOB$ employment higher"
+        log = "SIHAI STAFF 90 employment higher"
     }
     else = {
-        log = "SIHAI STAFF 90 $JOB$ employment not higher"
+        log = "SIHAI STAFF 90 employment not higher"
         # A transient increase can disappear by day 90. Do not shorten
         # the longer wait already applied after an immediate failure.
         if = {
@@ -465,12 +572,16 @@ sh_jobs47_check = {
             set_timed_planet_flag = { flag = sh_jobs47_idle@from days = 360 }
             # Longer than the existing planet-wide rest, but job-specific.
             set_timed_planet_flag = { flag = sh_j31_retry_$JOB$@from days = 1800 }
+            if = {
+                limit = { NOT = { sh_staff28_labour = { JOB = $JOB$ MIN = 50 } } }
+                set_timed_planet_flag = { flag = sh_j31_short_$GOOD$@from days = 720 }
+            }
             log = "SIHAI STAFF unresolved vacancy and deficit"
         }
     }
     if = {
         limit = { from = { resource_income_compare = { resource = $GOOD$ value < 0 } } }
-        log = "SIHAI STAFF 90 $GOOD$ deficit"
+        log = "SIHAI STAFF 90 deficit"
     }
-    else = { log = "SIHAI STAFF 90 $GOOD$ nonnegative" }
+    else = { log = "SIHAI STAFF 90 nonnegative" }
 }

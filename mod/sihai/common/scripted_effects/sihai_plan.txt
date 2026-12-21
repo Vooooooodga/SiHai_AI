@@ -135,6 +135,7 @@ sh_temper31_init = {
     }
 }
 sh_aim31_clear = {
+    if = { limit = { has_country_flag = sh_trace44_live } log = "SIHAI44 STEP direction_ended \\[This.sh_trace44_a] \\[This.sh_trace44_b] \\[This.sh_trace44_c] \\[This.sh_trace44_d]" }
     sh_trace44_clear = yes
     # A revoked mandate cannot be reinstated by its cached advice.
     if = {
@@ -222,7 +223,6 @@ sh_aim31_choose = {
             else = { set_timed_country_flag = { flag = sh_aim31_home days = 900 } }
             log = "SIHAI PRIORITY domestic \\[This.GetName]"
             if = { limit = { has_country_flag = sh_trace44_live } set_country_flag = sh_selected44_now log = "SIHAI44 SELECT home \\[This.sh_trace44_a] \\[This.sh_trace44_b] \\[This.sh_trace44_c] \\[This.sh_trace44_d]" }
-            remove_country_flag = sh_advice39_home
         }
         else_if = {
             limit = {
@@ -239,7 +239,6 @@ sh_aim31_choose = {
             else = { set_timed_country_flag = { flag = sh_aim31_lab days = 900 } }
             log = "SIHAI PRIORITY research \\[This.GetName]"
             if = { limit = { has_country_flag = sh_trace44_live } set_country_flag = sh_selected44_now log = "SIHAI44 SELECT lab \\[This.sh_trace44_a] \\[This.sh_trace44_b] \\[This.sh_trace44_c] \\[This.sh_trace44_d]" }
-            remove_country_flag = sh_advice39_lab
         }
         else_if = {
             limit = {
@@ -256,7 +255,6 @@ sh_aim31_choose = {
             else = { set_timed_country_flag = { flag = sh_aim31_edge days = 900 } }
             log = "SIHAI PRIORITY frontier \\[This.GetName]"
             if = { limit = { has_country_flag = sh_trace44_live } set_country_flag = sh_selected44_now log = "SIHAI44 SELECT edge \\[This.sh_trace44_a] \\[This.sh_trace44_b] \\[This.sh_trace44_c] \\[This.sh_trace44_d]" }
-            remove_country_flag = sh_advice39_edge
         }
         else_if = {
             limit = {
@@ -273,7 +271,6 @@ sh_aim31_choose = {
             else = { set_timed_country_flag = { flag = sh_aim31_exchange days = 900 } }
             log = "SIHAI PRIORITY exchange \\[This.GetName]"
             if = { limit = { has_country_flag = sh_trace44_live } set_country_flag = sh_selected44_now log = "SIHAI44 SELECT exchange \\[This.sh_trace44_a] \\[This.sh_trace44_b] \\[This.sh_trace44_c] \\[This.sh_trace44_d]" }
-            remove_country_flag = sh_advice39_exchange
         }
         # Retain exactly one expiring reason for the next review. Never grants a bill.
         remove_country_flag = sh_path34_home
@@ -332,12 +329,14 @@ sh_aim31_choose = {
 sh_review41_track = {
     if = {
         limit = { sh_course48_feasible = yes }
+        if = { limit = { has_country_flag = sh_trace44_live } log = "SIHAI44 STEP feasible \\[This.sh_trace44_a] \\[This.sh_trace44_b] \\[This.sh_trace44_c] \\[This.sh_trace44_d]" }
         sh_track41_open_axis = yes
         sh_propose = yes
     }
     else = {
         if = {
             limit = { is_at_war = no sh_urgent_front = no sh_course48_short = no NOT = { has_country_flag = sh_after_war } }
+            if = { limit = { has_country_flag = sh_trace44_live } log = "SIHAI44 STEP no_project \\[This.sh_trace44_a] \\[This.sh_trace44_b] \\[This.sh_trace44_c] \\[This.sh_trace44_d]" }
             if = { limit = { has_country_flag = sh_aim31_lab } sh_track41_blocked = { AXIS = lab } }
             else_if = { limit = { has_country_flag = sh_aim31_home } sh_track41_blocked = { AXIS = home } }
             else_if = { limit = { has_country_flag = sh_aim31_exchange } sh_track41_blocked = { AXIS = exchange } }
@@ -575,6 +574,7 @@ sh_propose = {
                 factor = 1.8
                 OR = { has_country_flag = sh_home_queue has_country_flag = sh_site_queue }
             }
+            if = { limit = { has_country_flag = sh_trace44_live } log = "SIHAI44 STEP reserve_choice \\[This.sh_trace44_a] \\[This.sh_trace44_b] \\[This.sh_trace44_c] \\[This.sh_trace44_d]" }
             log = "SIHAI PLAN RESERVE"
         }
     }
@@ -685,6 +685,7 @@ sh_civic44_observe = {
 }
 
 sh_review_bill = {
+    if = { limit = { has_country_flag = sh_trace44_live } log = "SIHAI44 STEP submitted \\[This.sh_trace44_a] \\[This.sh_trace44_b] \\[This.sh_trace44_c] \\[This.sh_trace44_d]" }
     sh_bill44_bind = yes
     if = { limit = { sh_bill41_aligned = no } sh_end_plan = yes log = "SIHAI PLAN direction mismatch" }
     else_if = { limit = { sh_mandate28_scrutiny = yes } sh_mandate28_defer = yes }
