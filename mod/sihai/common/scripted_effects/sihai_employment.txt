@@ -12,6 +12,13 @@ sh_staff28_try = {
             }
             modifier = { factor = 1.45 planet = { sh_staff39_$JOB$ = yes } }
             modifier = { factor = 0.5 planet = { sh_staff68_marginal = { JOB = $JOB$ } } }
+            modifier = {
+                factor = 0.35
+                planet = {
+                    free_jobs_of_type = { job = $JOB$ include_deprioritized_jobs = no value >= 50 }
+                    sh_staff70_contested_$JOB$ = yes
+                }
+            }
             # Do not prefer a residual vacancy over a full opening.
             modifier = { factor = 0.25 planet = { free_jobs_of_type = { job = $JOB$ include_deprioritized_jobs = no value < 50 } } }
             modifier = { factor = 2 planet = { free_jobs_of_type = { job = $JOB$ include_deprioritized_jobs = no value >= 100 } } }
@@ -37,10 +44,13 @@ sh_staff31_industry = {
             modifier = { factor = 1.35 planet = { has_designation = $TYPE$ } }
             modifier = { factor = 1.45 planet = { sh_staff39_industry = { JOB = $JOB$ } } }
             modifier = { factor = 0.5 planet = { sh_staff68_marginal = { JOB = $JOB$ } } }
+            modifier = { factor = 0.35 planet = { sh_staff70_contested_$JOB$ = yes } }
             modifier = {
                 factor = 1.55
                 root = { has_country_flag = sh_make_consumer_goods }
-                planet = { sh_craft32_shop = yes has_any_factory_zone = yes }
+                # The artisan workshop bonus may support a factory review,
+                # never a foundry review on the same mixed colony.
+                planet = { sh_staff70_shop_$JOB$ = yes }
             }
         }
         planet = {
@@ -120,6 +130,20 @@ sh_staff28_evaluate = {
         # 110-day hold outlasts the 105-day markers if a callback is lost.
         owner = { set_timed_country_flag = { flag = sh_task290_jobs days = 100 } }
         set_timed_planet_flag = { flag = sh_staff29_hold days = 110 }
+        if = {
+            limit = {
+                has_planet_flag = sh_local_rest@owner
+                owner = { NOT = { has_country_flag = sh_dev_live } }
+            }
+            log = "SIHAI STAFF existing designation review $JOB$"
+        }
+        if = {
+            limit = {
+                free_jobs_of_type = { job = $JOB$ include_deprioritized_jobs = no value >= 50 }
+                sh_staff70_contested_$JOB$ = yes
+            }
+            log = "SIHAI STAFF shared labour at review $JOB$"
+        }
         # A pending callback from an old version has no such proof.
         # Clear abandoned capacity data before taking a new snapshot.
         if = { limit = { is_variable_set = sh_jobs66_count } clear_variable = sh_jobs66_count }

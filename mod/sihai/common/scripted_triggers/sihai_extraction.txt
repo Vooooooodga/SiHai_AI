@@ -109,6 +109,12 @@ sh_ore28_expand = {
         is_gestalt = no
         resource_income_compare = { resource = energy value >= 2 }
     }
+    # Volcanic miners consume energy on top of the district's own
+    # upkeep. Leave the same one-unit margin for a second staffed block.
+    if = {
+        limit = { miner_is_thermoforger_trigger = yes }
+        owner = { resource_income_compare = { resource = energy value >= 4 } }
+    }
     free_jobs <= 200
     free_district_slots > 0
     num_free_districts = { type = district_mining value > 0 }
@@ -121,6 +127,28 @@ sh_ore28_expand = {
         limit = {
             sh_labour66_available = yes
             can_work_specific_job = miner
+        }
+    }
+    # The same residents cannot cover both this district and a vacant
+    # generator. Recheck on renewal as well as before the first request.
+    if = {
+        limit = {
+            owner = { resource_income_compare = { resource = energy value < 5 } }
+            sh_staff70_other = { OTHER = technician }
+        }
+        sh_staff70_union = { JOB = miner OTHER = technician BOTH = 250 }
+        # 250 released civilians can cost 125 amenities. With the usual
+        # 100 margin, at least 50 must instead be eligible unemployed.
+        OR = {
+            free_amenities >= 125
+            count_owned_pop_amount = {
+                count >= 50
+                limit = {
+                    is_unemployed = yes
+                    sh_labour66_available = yes
+                    OR = { can_work_specific_job = miner can_work_specific_job = technician }
+                }
+            }
         }
     }
 }

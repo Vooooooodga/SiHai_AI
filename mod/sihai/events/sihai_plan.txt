@@ -262,6 +262,7 @@ country_event = {
             else_if = { limit = { has_country_flag = sh_bill_lab has_country_flag = sh_progress_lab } log = "SIHAI44 CHECKPOINT lab_progress [This.sh_bill44_a] [This.sh_bill44_b] [This.sh_bill44_c] [This.sh_bill44_d]" }
             else_if = { limit = { has_country_flag = sh_bill_firm has_country_flag = sh_progress_firm } log = "SIHAI44 CHECKPOINT firm_progress [This.sh_bill44_a] [This.sh_bill44_b] [This.sh_bill44_c] [This.sh_bill44_d]" }
             else_if = { limit = { has_country_flag = sh_bill_pact has_country_flag = sh_progress_pact } log = "SIHAI44 CHECKPOINT pact_progress [This.sh_bill44_a] [This.sh_bill44_b] [This.sh_bill44_c] [This.sh_bill44_d]" }
+            else_if = { limit = { has_country_flag = sh_claim70_bound has_country_flag = sh_bill_claim has_country_flag = sh_progress_claim } log = "SIHAI44 CHECKPOINT claim_progress [This.sh_bill44_a] [This.sh_bill44_b] [This.sh_bill44_c] [This.sh_bill44_d]" }
             else = { log = "SIHAI44 CHECKPOINT no_tracked_signal [This.sh_bill44_a] [This.sh_bill44_b] [This.sh_bill44_c] [This.sh_bill44_d]" }
             sh_bill44_clear = yes
         }
@@ -296,10 +297,29 @@ country_event = {
         sh_active = yes
         has_country_flag = sh_plan_midpoint
         has_country_flag = sh_bill_claim
-        OR = { NOT = { has_country_flag = sh_account28_terms } sh_account28_rival = yes }
+        NOT = { has_country_flag = sh_claim70_served }
+        OR = { has_country_flag = sh_claim70_bound NOT = { has_country_flag = sh_account28_terms } sh_account28_rival = yes }
     }
     immediate = {
-        set_timed_country_flag = { flag = sh_progress_claim days = 165 }
+        if = {
+            limit = { has_country_flag = sh_claim70_bound }
+            # The engine chooses its actual claim. Stop our additional
+            # spending even if the result had a different or unknown owner.
+            set_timed_country_flag = { flag = sh_claim70_served days = 375 }
+            if = {
+                limit = { sh_account28_rival = yes }
+                if = {
+                    limit = { has_country_flag = sh_bill44_bound has_country_flag = sh_bill44_enacted }
+                    log = "SIHAI44 CLAIM same_rival [This.sh_bill44_a] [This.sh_bill44_b] [This.sh_bill44_c] [This.sh_bill44_d]"
+                }
+                set_timed_country_flag = { flag = sh_progress_claim days = 165 }
+            }
+            else_if = {
+                limit = { has_country_flag = sh_bill44_bound has_country_flag = sh_bill44_enacted }
+                log = "SIHAI44 CLAIM unverified [This.sh_bill44_a] [This.sh_bill44_b] [This.sh_bill44_c] [This.sh_bill44_d]"
+            }
+        }
+        else = { set_timed_country_flag = { flag = sh_progress_claim days = 165 } }
     }
 }
 

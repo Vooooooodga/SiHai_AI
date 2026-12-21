@@ -149,6 +149,21 @@ sh_bond28_read = {
 # Multiple withdrawals during one review do not stack. A shorter
 # commercial or scientific concern cannot replace a longer security one.
 sh_bond28_note = {
+    # Four pact types can end together. One review, or a second one
+    # inside the existing 360-day lock, cannot establish repetition.
+    if = {
+        limit = {
+            has_country_flag = sh_mig70_watch@from
+            NOT = { has_country_flag = sh_bond28_recent@from }
+        }
+        if = {
+            limit = { has_country_flag = sh_mig70_breach@from }
+            remove_country_flag = sh_mig70_repeat@from
+            set_timed_country_flag = { flag = sh_mig70_repeat@from days = 5040 }
+        }
+        remove_country_flag = sh_mig70_breach@from
+        set_timed_country_flag = { flag = sh_mig70_breach@from days = 7200 }
+    }
     sh_rep28_clear_credit = { PEER = from }
     sh_est28_clear = { PEER = from }
     remove_country_flag = sh_helped@from
@@ -186,6 +201,8 @@ sh_bond28_repair = {
     }
 }
 sh_bond28_relax = {
+    remove_country_flag = sh_mig70_breach@$PEER$
+    remove_country_flag = sh_mig70_repeat@$PEER$
     remove_country_flag = sh_bond28_caution@$PEER$
     remove_country_flag = sh_bond28_lost_defence@$PEER$
     remove_country_flag = sh_bond28_lost_peace@$PEER$
@@ -199,6 +216,13 @@ sh_bond28_forget = {
     sh_bond28_stop = { PEER = $PEER$ }
 }
 sh_bond28_stop = {
+    # Also on loss of contact, war with this partner and retirement.
+    remove_country_flag = sh_mig70_signed@$PEER$
+    remove_country_flag = sh_mig70_watch@$PEER$
+    remove_country_flag = sh_mig70_breach@$PEER$
+    remove_country_flag = sh_mig70_repeat@$PEER$
+    remove_country_flag = sh_mig70_spy@$PEER$
+    remove_country_flag = sh_mig70_losses@$PEER$
     remove_country_flag = sh_bond28_queued@$PEER$
     remove_country_flag = sh_bond28_pending@$PEER$
     remove_country_flag = sh_bond28_watch@$PEER$
@@ -222,5 +246,85 @@ sh_bond28_retire = {
             root = { sh_bond28_forget = { PEER = prev } }
         }
         remove_country_flag = sh_bond28_history
+    }
+}
+
+# A signature invalidates any earlier authority on that relation, even
+# if a fresh observation is unavailable. Keep the national backoff.
+sh_mig70_drop = {
+    remove_country_flag = sh_mig70_signed@$PEER$
+    remove_country_flag = sh_mig70_watch@$PEER$
+    remove_country_flag = sh_mig70_breach@$PEER$
+    remove_country_flag = sh_mig70_repeat@$PEER$
+    remove_country_flag = sh_mig70_spy@$PEER$
+    remove_country_flag = sh_mig70_losses@$PEER$
+}
+
+# Called only during .430, on an already marked bilateral relationship.
+# Delay a single decision. Do not reserve a budget, block a reply, or
+# assume that the country will still have a free slot after deliberation.
+sh_mig70_consider = {
+    if = {
+        limit = { sh_mig70_pair = no }
+        sh_mig70_drop = { PEER = from }
+    }
+    else_if = {
+        limit = {
+            NOT = { has_country_flag = sh_mig70_rest }
+            OR = { sh_mig70_incident = yes sh_mig70_breaches = yes }
+            sh_mig70_room = yes
+        }
+        set_timed_country_flag = { flag = sh_mig70_rest days = 1080 }
+        # Consume on opening. Even a missed callback cannot trigger a
+        # second attempt on this signature. New signings clear the reason.
+        remove_country_flag = sh_mig70_watch@from
+        set_timed_country_flag = { flag = sh_mig70_authority days = 105 }
+        if = {
+            limit = { sh_mig70_incident = yes }
+            set_timed_country_flag = { flag = sh_mig70_spy@from days = 105 }
+            log = "SIHAI MIGRATION attributed incident under review"
+        }
+        else = {
+            set_timed_country_flag = { flag = sh_mig70_losses@from days = 105 }
+            log = "SIHAI MIGRATION multiple pact losses under review"
+        }
+        if = {
+            limit = { OR = { is_democratic_authority = yes has_valid_civic = civic_parliamentary_system sh_role44_verify = yes } }
+            country_event = { id = sihaiwater.7021 days = 90 scopes = { from = from } }
+        }
+        else = { country_event = { id = sihaiwater.7021 days = 45 scopes = { from = from } } }
+    }
+}
+
+# The native migration relationship is the only entry eligible for
+# removal. Never infer travel, resettle pops, remove another pact or
+# manufacture trust, opinion effects, sanctions, or a truce.
+sh_mig70_decide = {
+    random_list = {
+        35 = {
+            modifier = { factor = 1.6 sh_pass37_security = yes }
+            modifier = { factor = 1.3 sh_role44_restrict = yes }
+            modifier = { factor = 1.4 has_country_flag = sh_repeated_claim@from }
+            modifier = { factor = 1.3 sh_mig70_breaches = yes sh_mig70_incident = yes }
+            sh_strategy_spend = yes
+            clear_relations = { target = from relations = { migration_access } }
+            if = {
+                limit = {
+                    NOT = { has_diplo_migration_treaty = from }
+                    from = { NOT = { has_diplo_migration_treaty = root } }
+                }
+                log = "SIHAI MIGRATION bilateral treaty absent after withdrawal"
+            }
+            else = { log = "SIHAI MIGRATION withdrawal not confirmed" }
+        }
+        65 = {
+            modifier = { factor = 1.5 is_xenophile = yes }
+            modifier = { factor = 1.5 sh_role44_outreach = yes }
+            modifier = { factor = 1.4 has_non_aggression_pact = from }
+            modifier = { factor = 1.35 sh_pass37_interest = { PEER = from } }
+            modifier = { factor = 1.5 has_country_flag = sh_access_used@from }
+            modifier = { factor = 1.3 has_country_flag = sh_aim31_exchange }
+            log = "SIHAI MIGRATION retained"
+        }
     }
 }

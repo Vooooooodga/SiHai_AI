@@ -9,7 +9,7 @@ country_event = {
     immediate = {
         sh_runtime40_reset = yes
         set_country_flag = sh_runtime40_first
-        log = "SIHAI START 0.69.0 single player"
+        log = "SIHAI START 0.70.0 single player"
         country_event = { id = sihaiwater.222 days = 1 }
     }
 }

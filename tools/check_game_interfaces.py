@@ -1276,6 +1276,24 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
     pieces(triggers['sh_mask45_build'],'has_country_flag = sh_mask39_lock',
            'is_variable_set = sh_mask69_power','which = sh_mask69_power value <= trigger:fleet_power')
     pieces(effects['sh_campaign_recheck'],'sh_trend69_suspend = yes')
+    pieces(bodies[11],'sh_consult70_window = yes sh_inquest28_can_ask = yes',
+           'sh_consult70_offer = yes','sh_inquest28_wait = yes AND = { has_country_flag = sh_consult70_open NOT = { has_country_flag = sh_inquest28_lock } OR = { has_country_flag = sh_consult70_ai@from has_country_flag = sh_consult70_human@from }')
+    pieces(triggers['sh_consult70_window'],'has_country_flag = sh_edge_gap')
+    pieces(effects['sh_consult70_offer'],'id = sihaiwater.7010 days = 10 scopes = { from = root fromfrom = from }',
+           'flag = sh_consult70_rest days = 720')
+    pieces(triggers['sh_consult70_reply'],'has_defensive_pact = from','has_intel = { who = fromfrom intel = relative_fleet }',
+           'NOT = { has_stale_intel = { who = fromfrom intel = relative_fleet } }')
+    pieces(bodies[433],'sh_consult70_review = yes','sh_consult70_keep = yes')
+    pieces(triggers['sh_probe_cost'],'has_country_flag = sh_envoy28_open','has_country_flag = sh_market_review')
+    pieces(triggers['sh_ore28_expand'],'sh_staff70_other = { OTHER = technician }',
+           'sh_staff70_union = { JOB = miner OTHER = technician BOTH = 250 }',
+           'free_amenities >= 125','miner_is_thermoforger_trigger = yes')
+    pieces(triggers['sh_mig70_pair'],'sh_mig70_actor = yes','has_country_flag = sh_bond28_ai@from',
+           'has_diplo_migration_treaty = from','has_diplo_migration_treaty = root')
+    pieces(triggers['sh_mig70_room'],'sh_mode30_civil = yes','sh_executive_room = yes',
+           'has_defensive_pact = from','has_truce = from','opinion = { who = from value < 0 }')
+    pieces(bodies[7021],'has_global_flag = sh_runtime40_ready','sh_mig70_room = yes',
+           'sh_mig70_incident = yes','sh_mig70_breaches = yes','sh_mig70_decide = yes')
     # A correction survives repeat readings. Withdraw trends independently of memory.
     pieces(effects['sh_est28_record'],'has_country_flag = sh_est28_seen@$PEER$',
            'remove_country_flag = sh_est28_revised@$PEER$ set_timed_country_flag = { flag = sh_est28_revised@$PEER$ days = 900 }')
@@ -1589,6 +1607,8 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
         pieces(own,gate+' = yes')
         if key == 'edge':
             pieces(own,'sh_admission39_edge = no sh_direction36_edge_open = no } }')
+            pieces(triggers['sh_admission39_edge'],'OR = { ai_colonize_plans > 0 has_ai_expansion_plan = yes }')
+            pieces(effects['sh_bridge39_export'],'sh_skip32_edge sh_admission39_edge = no } }')
         else:
             pieces(triggers['sh_admission39_exchange'],gate+' = yes')
     pieces(triggers['sh_direction36_edge_open'],'sh_direction34_edge_support = yes has_country_flag = sh_chart28_lead sh_chart28_witness = yes')
@@ -1647,6 +1667,9 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
            'check_variable = { which = sh_return68_rows value = $ROWS$ }',
            *['check_variable = { which = sh_runtime40_'+c+' value = $'+c.upper()+'$ }' for c in 'abcd'])
     pieces(effects['sh_runtime68_expire'], 'sh_player28 = yes has_country_flag = sh_return68_open', 'sh_runtime40_clear = yes')
+    for effect in ('sh_runtime40_clear','sh_runtime68_expire'):
+        pieces(effects[effect], 'remove_country_flag = sh_probe70_check')
+    pieces(effects['sh_runtime65_check'], 'sh_runtime40_clear = yes set_timed_country_flag = { flag = sh_probe70_check days = 17 }')
     for name in ('sh_runtime69_wait','sh_runtime69_close'):
         pieces(effects[name],'is_multiplayer = no is_ai = no is_country_type = default has_country_flag = sh_runtime40_wait')
         expect(not re.search(r'(?<!\w)(?:set_\w+|every_country|country_event|sh_runtime40_ack|sh_bridge39_export)\s*=',effects[name]),
@@ -1665,6 +1688,25 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
            'f.contains(&format!("site_{kind}"))', 'n("site_inward")', 'n("site_minerals")')
     pieces(effects['sh_site63_accept'], 'sh_bridge39_accept = { AXIS = edge }',
            'remove_country_flag = sh_site63_offer_$PROJECT$', 'remove_country_flag = sh_question62_offer')
+    pieces(rust,'("claim", contest)','n("site_repeat")','n("site_costly")','!has("site_review") || frontier.is_some()')
+    pieces(effects['sh_bridge39_export'],'sh_claim70_response = yes','flag = sh_claim70_named@prev days = 18')
+    pieces(triggers['sh_site70_contest'],'has_country_flag = sh_site63_guide_claim NOT = { has_country_flag = sh_claim70_cooldown }')
+    pieces(bridge,'SIHAI39 site_claim '+ticket_suffix,'SIHAI39 site_review '+ticket_suffix,'SIHAI44 PROJECT claim')
+    pieces(effects['sh_bridge39_accept'],'sh_claim70_response = yes','has_country_flag = sh_claim70_named@prev',
+           'flag = sh_claim70_peer@prev days = 750','flag = sh_claim70_cooldown days = 751')
+    pieces(effects['sh_trace44_clear'],'remove_country_flag = sh_site63_guide_claim')
+    pieces(effects['sh_propose'],'factor = 0 sh_site70_build = no','factor = 0 sh_site70_contest = no',
+           'flag = sh_claim70_bound days = 376')
+    pieces(triggers['sh_site70_build'],'NOT = { has_country_flag = sh_site63_guide_claim }')
+    for typ in ('post','colony','mega'):
+        pieces(triggers['sh_site70_contest'],'has_country_flag = sh_site63_guide_'+typ)
+    pieces(triggers['sh_counterclaim'],triggers['sh_claim70_rival'].rstrip()[:-1].rstrip(),
+           'has_country_flag = sh_claim70_peer@prev','has_country_flag = sh_incoming_claim@prev')
+    pieces(triggers['sh_account28_rival'],'has_country_flag = sh_claim70_peer@from',
+           'NOT = { has_stale_intel = { who = from intel = relative_fleet } }')
+    pieces(bodies[135],'flag = sh_claim70_served days = 375','sh_account28_rival = yes')
+    pieces(read(local.parent/'events'/'sihai_plan.txt'),'SIHAI44 CLAIM same_rival','SIHAI44 CLAIM unverified')
+    pieces(budget['sihai_plan_claims'],'sh_bill_safe = yes','NOT = { has_country_flag = sh_claim70_served }')
     pieces(effects['sh_review_bill'], 'sh_site63_bind = yes','sh_site63_authorised = no')
     pieces(effects['sh_enact'], 'sh_bill_safe = yes sh_site63_authorised = yes')
     pieces(effects['sh_site63_observe'], 'has_country_flag = sh_bill44_bound',
@@ -3296,6 +3338,15 @@ def check(game, docs):
     expect(commands.count(goal_test)==1 and 'attacker_war_goal = <war goal>' in read(docs/'triggers.log')
            and 'wg_conquest' in HEADER.findall(folder(base/'war_goals')), 'Check claim war eligibility signature')
     commands = commands.replace(goal_test,'can_declare_war = { target = prev }')
+    # Only the narrowly scoped, vanilla single-treaty form is used.
+    migration = re.compile(r'clear_relations\s*=\s*\{\s*target\s*=\s*from\s+relations\s*=\s*\{\s*migration_access\s*\}\s*\}')
+    stock = read(base/'scripted_effects'/'first_contact_dlc_effects.txt')
+    expect(len(migration.findall(commands))==1 and len(re.findall(r'\bclear_relations\s*=',commands))==1
+           and migration.search(stock.replace('target = root','target = from'))
+           and 'clear_relations - Clears relations between scoped and target countries' in read(docs/'effects.log')
+           and ('on_sign_migration_pact','sihaiwater.7020') in links,
+           'Review treaty termination range and vanilla callback')
+    commands = migration.sub('clear_relations = { target = from }',commands)
     expect(ids.get('sihaiwater.550') == 'event' and ('on_single_player_save_game_load','sihaiwater.550') in links,
            'Single-player restore must have no country ROOT')
     commands = re.sub(r'(?m)^event\s*=\s*\{\s*id\s*=\s*sihaiwater\.550\b','{ id = sihaiwater.550',commands)

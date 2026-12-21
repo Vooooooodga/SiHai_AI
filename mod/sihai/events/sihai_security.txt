@@ -109,6 +109,15 @@ country_event = {
             if = { limit = { sh_hedge28_case = yes } sh_hedge28_choice = yes }
         }
         set_timed_country_flag = { flag = sh_pace days = 90 }
+        # Only an alternative to an otherwise feasible investigation.
+        # A cooperative signal never waives our own consent or cost tests.
+        if = {
+            limit = {
+                sh_consult70_window = yes
+                sh_inquest28_can_ask = yes
+            }
+            sh_consult70_offer = yes
+        }
         if = {
             limit = {
                 has_intel = { who = from intel = relative_fleet }
@@ -121,7 +130,16 @@ country_event = {
             log = "SIHAI BORDER PRIORITY"
         }
         else_if = {
-            limit = { sh_inquest28_wait = yes }
+            limit = {
+                OR = {
+                    sh_inquest28_wait = yes
+                    AND = {
+                        has_country_flag = sh_consult70_open
+                        NOT = { has_country_flag = sh_inquest28_lock }
+                        OR = { has_country_flag = sh_consult70_ai@from has_country_flag = sh_consult70_human@from }
+                    }
+                }
+            }
             sh_inquest28_book = yes
         }
         else_if = {
@@ -332,7 +350,12 @@ country_event = {
                         limit = { sh_inquest28_can_ask = yes }
                         sh_read_position = yes
                         set_timed_country_flag = { flag = sh_pace days = 90 }
+                        sh_consult70_review = yes
                         if = {
+                            limit = { sh_consult70_keep = yes }
+                            log = "SIHAI CONSULT retain last envoy"
+                        }
+                        else_if = {
                             limit = { sh_fog45_shortcut = yes }
                             random_list = {
                                 30 = {

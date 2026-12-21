@@ -24,11 +24,20 @@ sh_account28_spare = {
 # against a currently comparable, still legal neighbouring rival.
 sh_account28_rival = {
     exists = from
+    OR = {
+        NOT = { has_country_flag = sh_claim70_bound }
+        AND = {
+            has_country_flag = sh_claim70_peer@from
+            has_country_flag = sh_incoming_claim@from
+            NOR = { has_country_flag = sh_hurt28_relief@from has_truce = from }
+        }
+    }
     has_communications = from
     is_neighbor_of = from
     has_rival = from
     from = { is_country_type = default has_communications = root }
     has_intel = { who = from intel = relative_fleet }
+    NOT = { has_stale_intel = { who = from intel = relative_fleet } }
     relative_power = { who = from category = fleet value > equivalent }
     sh_mandate28_peer_affordable = { PEER = from }
     NOR = {

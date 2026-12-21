@@ -79,21 +79,23 @@ impl Lease {
                 calendar.retire()?;
                 if quarterly {
                     if !runtime.ready()? { return Err("plugin unavailable during return-path check"); }
-                    // The diagnostic path cannot deliver advice, even if the
-                    // engine later revisits this date without a load callback.
+                    // One diagnostic response across both reads, even when
+                    // the first receipt has not become visible to Rust yet.
+                    // The probe has cleared the lease, so test the solo player
+                    // directly. Keep the log on physical line 1.
                     let [a,b,c,d] = check.id;
                     calendar.send(format!("sihai39_{year}_{month}.txt"),
-                        format!("log = \"SIHAI65 RETURN {a} {b} {c} {d}\"\n"))?;
+                        format!("if = {{ limit = {{ is_multiplayer = no is_ai = no is_country_type = default has_country_flag = sh_probe70_check }} remove_country_flag = sh_probe70_check log = \"SIHAI65 RETURN {a} {b} {c} {d}\" }}\n"))?;
                 }
                 check.phase = Phase::Echoed;
                 calendar.counts.echoes += 1;
             }
-            "RETURN" if quarterly && day==28 && check.phase==Phase::Echoed
+            "RETURN" if quarterly && matches!(day,28|29) && check.phase==Phase::Echoed
                 && prefix.ends_with(&format!("] Log effect, file: sihai39_{year}_{month}.txt line: 1")) => {
                 if !closing { calendar.retire()?; }
                 check.phase = Phase::Returned;
                 calendar.counts.returns += 1;
-                eprintln!("{year}.{month:02} 已收到通道检查回执，等待下月重新确认。");
+                eprintln!("{year}.{month:02}.{day} 已收到通道检查回执，等待下月重新确认。");
             }
             _ => return Err("out-of-order or invalid diagnostic receipt"),
         }
@@ -121,7 +123,7 @@ impl Lease {
                     self.missed=true;
                     calendar.counts.missed_windows+=1;
                     eprintln!("{year}.{month:02}.21 本月未能确认，等待下月新请求。");
-                    // The 28th is still scheduled by the engine. Supply a
+                    // Both return reads are still scheduled. Supply a
                     // harmless placeholder, never a late strategy or probe.
                     if !closing && matches!(month,2|5|8|11) {
                         calendar.close_unconfirmed(year,month)?;
@@ -292,7 +294,7 @@ impl Lease {
         self.check.is_none() && self.confirmed == Some((year,month)) && self.issued.is_none()
     }
     pub(super) fn awaiting(&self,year:u32,month:u32,id:Ticket) -> bool {
-        self.check.is_none() && self.issued == Some((year,month,id))
+        !self.missed && self.check.is_none() && self.issued == Some((year,month,id))
     }
     pub(super) fn finish(&self) -> Result<()> {
         if self.initial.is_none() { return Err("no campaign anchor before exit"); }

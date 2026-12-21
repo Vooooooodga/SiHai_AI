@@ -13,10 +13,16 @@ relative=$(/usr/bin/plutil -extract exePath raw -o - "$game/launcher-settings.js
 [[ "$relative" == ./Stellaris-M2Pro.????????/launch ]] || fail '未找到受支持的多线程入口，停止'
 entry="$game/${relative#./}"
 [[ -x "$entry" ]] || fail '缺少已配置的入口'
-mode=--play
+mode=--local
+case "${1:-}" in
+    --play) mode=--play ;;
+    --installed|"") ;;
+    *) fail '请双击启动四海试玩。仅隔离测试使用 --play' ;;
+esac
+(( $# <= 1 )) || fail '请不要传入其他参数'
 copy="$sourceRoot/import/continue.sav"
 [[ ! -L "$sourceRoot/import" && ! -L "$copy" ]] || fail '请使用普通目录与存档副本'
-if [[ -e "$sourceRoot/import" ]]; then
+if [[ -e "$sourceRoot/import" && "$mode" != --play ]]; then
     [[ -f "$copy" ]] || fail 'import/continue.sav 必须是普通文件'
     print -r -- '已发现 import/continue.sav。仅限单机非铁人存档副本，难度规则可能变化。请在载入游戏菜单选择隔离副本。'
     print -n -- '确认使用新的隔离副本继续游戏吗？输入 Y 确认，其他输入取消。 '
@@ -24,6 +30,13 @@ if [[ -e "$sourceRoot/import" ]]; then
     [[ "$answer" == [Yy] ]] || exit 0
     mode=--resume
 fi
+if [[ "${1:-}" == --installed ]]; then
+    app="$sourceRoot/SihaiAI"
+    [[ -f "$app" && ! -L "$app" && -x "$app" ]] || fail '本机试玩程序不完整'
+    session=$(/usr/bin/mktemp -d "$sourceRoot/SihaiSession.XXXXXXXX")
+    exec "$app" "$mode" "$sourceRoot" "$session.user" "$entry" 2200 500 86400
+fi
+print -r -- '四海 AI 正在编译本地试玩程序，请保持窗口开启。'
 export RUSTUP_AUTO_INSTALL=0
 compiler="$(command -v rustc || true)"
 if [[ -z "$compiler" && -x "$HOME/.cargo/bin/rustc" ]]; then compiler="$HOME/.cargo/bin/rustc"; fi

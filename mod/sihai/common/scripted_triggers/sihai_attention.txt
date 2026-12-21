@@ -115,3 +115,139 @@ sh_focus28_can_wait = {
         }
     }
 }
+
+# ROOT is the observer, FROM the selected border. Compare a direct ally
+# consultation with opening a paid case only when that case is feasible.
+# The normal day-60 review already paid sh_pace. There is no second action.
+sh_consult70_window = {
+    sh_028_active = yes
+    is_difficulty > 3
+    sh_diplomatic_capacity = yes
+    sh_mode30_civil = yes
+    exists = ruler
+    exists = from
+    sh_inquest28_urgent = no
+    sh_inquest28_near = no
+    NOT = { has_intel = { who = from intel = relative_fleet } }
+    NOR = {
+        has_country_flag = sh_inquest28_lock
+        has_country_flag = sh_consult70_rest
+        has_country_flag = sh_edge_gap
+        has_country_flag = sh_new_mandate
+        has_country_flag = sh_strategy_rest
+        has_country_flag = sh_vote_open
+        has_country_flag = sh_debate
+        has_country_flag = sh_counting
+        has_country_flag = sh_hit_unknown
+        has_country_flag = sh_supply_call
+        has_country_flag = sh_after_war
+        has_country_flag = sh_ward_pending
+        has_country_flag = sh_coal35_alert
+        has_truce = from
+    }
+    OR = {
+        sh_last_envoy = yes
+        sh_inquest28_scrutiny = yes
+        sh_role44_verify = yes
+        sh_role44_outreach = yes
+        has_ai_expansion_plan = yes
+        has_country_flag = sh_cancel@from
+        has_country_flag = sh_empty@from
+        has_country_flag = sh_question62_seen@from
+    }
+}
+
+# THIS is one of ROOT's existing defence partners. Do not screen for an
+# available envoy, current knowledge or a willingness to answer abroad.
+sh_consult70_witness = {
+    sh_028_active = yes
+    has_defensive_pact = root
+    has_communications = root
+    NOR = { is_same_value = root is_same_value = from }
+    root = {
+        has_defensive_pact = prev
+        has_communications = prev
+        NOR = {
+            is_at_war_with = prev
+            has_rival = prev
+            is_hostile = prev
+            sh_sensitive_link = { PEER = prev }
+            sh_disputed = { PEER = prev }
+            has_country_flag = sh_conf39_private@prev
+            has_country_flag = sh_former@prev
+            has_country_flag = sh_incoming_claim@prev
+            sh_rep28_cautious = { PEER = prev }
+        }
+    }
+}
+
+# The hearing may survive a switch in control. Do not transfer a witness
+# report to a new actor. The national rest outlives all three addresses.
+sh_consult70_pair = {
+    has_country_flag = sh_consult70_open
+    has_country_flag = sh_inquest28_due
+    has_country_flag = sh_inquest28_peer@$PEER$
+    exists = ruler
+    has_country_flag = sh_inquest28_sponsor@ruler
+    NOT = { has_country_flag = sh_new_mandate }
+    has_communications = $PEER$
+    OR = {
+        AND = {
+            has_country_flag = sh_consult70_ai@$PEER$
+            NOT = { has_country_flag = sh_consult70_human@$PEER$ }
+            $PEER$ = { sh_active = yes }
+        }
+        AND = {
+            has_country_flag = sh_consult70_human@$PEER$
+            NOT = { has_country_flag = sh_consult70_ai@$PEER$ }
+            $PEER$ = { sh_player28 = yes }
+        }
+    }
+}
+
+# ROOT is the ally answering, FROM the requester, FROMFROM the subject.
+# Costs, knowledge, mandate and willingness belong to ROOT alone.
+sh_consult70_reply = {
+    sh_028_active = yes
+    is_difficulty > 3
+    sh_diplomatic_capacity = yes
+    sh_executive_room = yes
+    sh_mode30_civil = yes
+    is_at_war = no
+    is_running_espionage_operation = no
+    has_communications = from
+    has_defensive_pact = from
+    has_communications = fromfrom
+    sh_role44_disclose = { PEER = from }
+    NOR = {
+        is_same_value = from
+        is_same_value = fromfrom
+        has_country_flag = sh_envoy28_open
+        has_country_flag = sh_inquest28_due
+        has_country_flag = sh_consult70_answered@from
+        has_country_flag = sh_market_review
+        has_country_flag = sh_supply_call
+        has_country_flag = sh_incoming_claim@from
+        has_country_flag = sh_conf39_private@from
+        is_hostile = from
+        has_rival = from
+        sh_sensitive_link = { PEER = from }
+        sh_disputed = { PEER = from }
+        has_defensive_pact = fromfrom
+        is_in_federation_with = fromfrom
+    }
+    has_intel = { who = fromfrom intel = relative_fleet }
+    NOT = { has_stale_intel = { who = fromfrom intel = relative_fleet } }
+}
+
+# The envoy is scarce and a proven partner has not reported a shortfall.
+# This is a reason to save an assignment, never a promise of military aid.
+sh_consult70_keep = {
+    has_country_flag = sh_consult70_read
+    has_country_flag = sh_consult70_parity
+    sh_assigned = no
+    sh_last_envoy = yes
+    sh_inquest28_urgent = no
+    NOT = { has_country_flag = sh_incoming_claim@from }
+    OR = { sh_inquest28_scrutiny = yes has_ai_expansion_plan = yes }
+}

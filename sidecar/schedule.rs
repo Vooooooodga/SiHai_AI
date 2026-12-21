@@ -50,6 +50,7 @@ pub(super) struct SessionCounts {
     // Same OS read, not an estimate from the wall clock or game speed.
     wait_with_ping: usize,
     miss_with_ping: usize,
+    export_in_overdue_read: usize,
     pub(super) echoes: usize,
     pub(super) returns: usize,
     pub(super) reconnected: usize,
@@ -62,6 +63,7 @@ pub(super) struct SessionCounts {
     accepted: usize,
     vetoed: usize,
     imported: usize,
+    imported_on_29: usize,
     matched_frames: usize,
     unmatched_frames: usize,
     matched_plans: usize,
@@ -88,13 +90,15 @@ impl SessionCounts {
             "verified_row_counts={}\nunverified_row_counts={}\nmatched_plans={}\nexpired_returns={}\n",
             "first_ack={}\nlast_ack={}\n",
             "waiting_on_15={}\nconfirmed_on_20={}\nunconfirmed_on_21={}\n",
-            "wait_in_request_read={}\nmiss_in_request_read={}\n"),
+            "wait_in_request_read={}\nmiss_in_request_read={}\n",
+            "imported_on_29={}\nexport_in_overdue_read={}\n"),
             self.issued,self.ack,self.holds,self.echoes,self.returns,self.reconnected,
             self.withheld,self.partial,self.interrupted,self.superseded,
             self.proposed,self.accepted,self.vetoed,self.imported,
             self.matched_frames,self.unmatched_frames,self.matched_plans,self.overdue,
             self.first_ack.as_deref().unwrap_or("none"),self.last_ack.as_deref().unwrap_or("none"),
-            self.late_windows,self.late_acks,self.missed_windows,self.wait_with_ping,self.miss_with_ping)
+            self.late_windows,self.late_acks,self.missed_windows,self.wait_with_ping,self.miss_with_ping,
+            self.imported_on_29,self.export_in_overdue_read)
     }
 }
 
@@ -125,6 +129,9 @@ pub(super) struct Calendar<'a> {
     pending: super::Proposals,
     vetoed: usize,
     accepted: usize,
+    // All observed receipts for a batch must belong to a single execution.
+    // A missing PLAN does not allow a later read to supply the missing rows.
+    import_day: Option<u32>,
     import_started: bool,
     imported: bool,
 }
@@ -204,7 +211,7 @@ impl Calendar<'_> {
         Ok(())
     }
     // RESUME and an observed rewind supersede an older timeline. Neither
-    // supplies a missing import nor proves a failed delivery at day 28.
+    // supplies a missing import nor proves a failed delivery.
     pub(super) fn discard_timeline(&mut self, lease:&super::heartbeat::Lease) -> Result<()> {
         if self.current.is_some() { return Err("unfinished quarterly export before load"); }
         if let Some((y,m)) = self.due.filter(|&(y,m)| lease.authorized(y,m)) {
@@ -230,6 +237,7 @@ impl Calendar<'_> {
         self.due=None;
         self.manual=false;
         if !forward_gap { self.missed_batch=false; }
+        self.import_day=None;
         self.import_started=false;
         self.imported=false;
         self.pending.clear();
@@ -261,6 +269,7 @@ impl Calendar<'_> {
         self.expired = false;
         self.pending.clear();
         self.published = None;
+        self.import_day = None;
         self.import_started = false;
         self.imported = false;
         self.accepted = 0;
@@ -335,7 +344,7 @@ impl Calendar<'_> {
             if self.published != slot && self.drained_empty != slot {
                 return Err("missing quarterly export after activation receipt");
             }
-            // PLAN is written by the return file on day 28. Once seen,
+            // PLAN is written by the return file on day 28 or 29. Once seen,
             // even a zero-row batch still owes the matching import receipt.
             if !self.import_started && !self.imported && self.pending.is_empty() && self.accepted == 0 && self.vetoed == 0
                 && self.reported_rows == Some(0)
@@ -351,6 +360,18 @@ impl Calendar<'_> {
         if self.drained_empty.is_some() { return Err("inconsistent final export"); }
         self.finish()?;
         Ok(None)
+    }
+
+    fn record_delivery(&mut self, year:u32, month:u32, day:u32, lease:&super::heartbeat::Lease) -> Result<()> {
+        let slot = Some((year,month));
+        if !matches!(day,28|29) || self.due!=slot || self.published!=slot
+            || !lease.authorized(year,month) || self.expired || self.imported {
+            return Err("unexpected quarterly delivery");
+        }
+        if *self.import_day.get_or_insert(day)!=day {
+            return Err("receipts from different delivery days");
+        }
+        Ok(())
     }
 
     fn line(&mut self, line: &str, lease: &super::heartbeat::Lease, runtime: &mut super::runtime::Runtime, closing: bool) -> Result<()> {
@@ -373,7 +394,7 @@ impl Calendar<'_> {
                     let size=whole.parse::<usize>().ok().filter(|v| *v<=512).ok_or("sample count out of range")?;
                     (Some(size),fields)
                 }
-                "OVERDUE" if d==29 && self.current.is_none() && !self.import_started && !self.imported
+                "OVERDUE" if d==30 && self.current.is_none() && self.import_day.is_none()
                     && self.accepted+self.vetoed==0
                     && prefix.contains("] Log effect, common/scripted_effects/sihai_runtime.txt:")
                     && prefix.ends_with("file:  line: 1") => (None,fields),
@@ -388,7 +409,7 @@ impl Calendar<'_> {
             } else {
                 self.expired=true;
                 self.counts.overdue+=1;
-                eprintln!("{y}.{m:02}.29 游戏报告本季度的接收凭据已过期，本轮不补发。");
+                eprintln!("{y}.{m:02}.30 游戏未在 28 日或 29 日接收本批建议，本轮已过期，不重发。");
             }
             return Ok(());
         }
@@ -398,8 +419,7 @@ impl Calendar<'_> {
         }
         if let Some((prefix,fields)) = line.split_once(". SIHAI58 PLAN ") {
             let (year,month,day) = date(prefix)?;
-            if !lease.authorized(year,month) || self.published != Some((year,month)) || day!=28
-                || self.import_started || self.imported || self.accepted!=0 || self.vetoed!=0
+            if self.import_started || self.accepted!=0 || self.vetoed!=0
                 || !prefix.contains(&format!("] Log effect, file: sihai39_{year}_{month}.txt line: "))
                 || !from_order_file(prefix,year,month) {
                 return Err("unexpected import plan");
@@ -414,6 +434,7 @@ impl Calendar<'_> {
                 || skipped.and_then(|n| n.checked_add(self.pending.len()))!=self.reported_rows {
                 return Err("mismatched import plan");
             }
+            self.record_delivery(year,month,day,lease)?;
             self.import_started = true;
             self.counts.matched_plans += 1;
             return Ok(());
@@ -423,13 +444,17 @@ impl Calendar<'_> {
                 return Err("unmatched import challenge");
             }
             let (year,month,day) = date(prefix)?;
-            if !lease.authorized(year,month) || self.published != Some((year,month)) || day != 28 || self.imported
-                || !prefix.contains(&format!("] Log effect, file: sihai39_{year}_{month}.txt line: "))
+            if !prefix.contains(&format!("] Log effect, file: sihai39_{year}_{month}.txt line: "))
                 || !from_order_file(prefix,year,month) {
                 return Err("unexpected import receipt");
             }
+            self.record_delivery(year,month,day,lease)?;
             self.imported = true;
             self.counts.imported += 1;
+            if day==29 {
+                self.counts.imported_on_29+=1;
+                eprintln!("{year}.{month:02}.29 补读已收到导入标记，仍需核对各帝国的回执。");
+            }
             if !closing { self.retire()?; }
             if !self.pending.is_empty() {
                 eprintln!("{year}.{month:02} 有 {} 个帝国未确认，本轮不重发。",self.pending.len());
@@ -443,8 +468,7 @@ impl Calendar<'_> {
         }
         let (year,month,day) = date(prefix)?;
         if token.starts_with("ADVICE ") || token.starts_with("VETO ") {
-            if !lease.authorized(year,month) || self.published != Some((year,month)) || day != 28 || self.imported
-                || !from_order_file(prefix,year,month) {
+            if !from_order_file(prefix,year,month) {
                 return Err("unexpected advice receipt");
             }
             let mut parts = token.splitn(3,' ');
@@ -454,6 +478,7 @@ impl Calendar<'_> {
             if self.pending.get(&id).copied() != Some(axis) {
                 return Err("duplicate, unknown or mismatched receipt");
             }
+            self.record_delivery(year,month,day,lease)?;
             self.pending.remove(&id);
             if verdict == "VETO" { self.vetoed += 1; self.counts.vetoed += 1; }
             else { self.accepted += 1; self.counts.accepted += 1; }
@@ -570,6 +595,12 @@ pub(super) fn start(mut args: impl Iterator<Item=OsString>, mode: crate::LaunchM
         return Err("expected SOURCE NEW_PROFILE PROTECTED_ENTRY FIRST_YEAR YEARS TIMEOUT_SECONDS");
     }
     super::profile::preflight(&source,&root)?;
+    #[cfg(target_os="macos")]
+    if mode==crate::LaunchMode::Menu &&
+        (root.parent()!=Some(source.as_path()) || !root.file_name().and_then(|s|s.to_str())
+            .is_some_and(|s|s.starts_with("SihaiSession.") && s.ends_with(".user"))) {
+        return Err("expected a new Mac playtest session inside the package");
+    }
     fs::create_dir(&root).map_err(|_| "profile must be new")?;
     #[cfg(not(windows))]
     let root = root.canonicalize().map_err(|_| "profile path")?;
@@ -585,13 +616,16 @@ pub(super) fn start(mut args: impl Iterator<Item=OsString>, mode: crate::LaunchM
             commands.push_str(&format!("{year}.{month:02}.02 = \"effect sh_runtime40_ping = yes\"\n"));
             commands.push_str(&format!("{year}.{month:02}.14 = \"effect_file sihai40_{year}_{month}.txt\"\n"));
             // Re-read the SAME file. The game consumes its wait marker
-            // at most once. No second planner, order file or delivery day.
+            // at most once. No second planner or order file.
             commands.push_str(&format!("{year}.{month:02}.15 = \"effect sh_runtime69_wait = yes\"\n"));
             commands.push_str(&format!("{year}.{month:02}.20 = \"effect_file sihai40_{year}_{month}.txt\"\n"));
             commands.push_str(&format!("{year}.{month:02}.21 = \"effect sh_runtime69_close = yes\"\n"));
             if matches!(month,2|5|8|11) {
+                // Both reads use one publication. A successful read consumes
+                // the game's return permission before the first AI action.
                 commands.push_str(&format!("{year}.{month:02}.28 = \"effect_file sihai39_{year}_{month}.txt\"\n"));
-                commands.push_str(&format!("{year}.{month:02}.29 = \"effect sh_runtime68_expire = yes\"\n"));
+                commands.push_str(&format!("{year}.{month:02}.29 = \"effect_file sihai39_{year}_{month}.txt\"\n"));
+                commands.push_str(&format!("{year}.{month:02}.30 = \"effect sh_runtime68_expire = yes\"\n"));
             }
         }
     }
@@ -603,7 +637,10 @@ pub(super) fn start(mut args: impl Iterator<Item=OsString>, mode: crate::LaunchM
         eprintln!("游戏路径　{}",entry.display());
         eprintln!("本次配置　{}",root.display());
         eprintln!("请在主菜单选择“新游戏”或“载入游戏”。");
+        #[cfg(windows)]
         eprintln!("游戏使用本地原档，覆盖或删除会直接生效。请保持此窗口开启。");
+        #[cfg(target_os="macos")]
+        eprintln!("只使用本试玩目录的 SihaiCampaigns 存档。请手动保存并保持此窗口开启。");
     }
     let saves = if mode == crate::LaunchMode::Menu {
         Some(super::profile::menu_saves(&root)?)
@@ -642,7 +679,7 @@ pub(super) fn start(mut args: impl Iterator<Item=OsString>, mode: crate::LaunchM
         Err(reason) => format!("failed: {reason}"),
     };
     let entry = match mode {
-        crate::LaunchMode::Menu => "menu",
+        crate::LaunchMode::Menu => if cfg!(target_os="macos") { "mac-playtest" } else { "menu" },
         crate::LaunchMode::New => "isolated-new",
         crate::LaunchMode::Resume => "isolated-resume",
     };
@@ -654,6 +691,11 @@ pub(super) fn start(mut args: impl Iterator<Item=OsString>, mode: crate::LaunchM
     if counts.wait_with_ping+counts.miss_with_ping>0 {
         eprintln!("读到月初请求时，同一批日志已包含 15 日等待记录 {} 次、21 日未确认记录 {} 次。",
             counts.wait_with_ping,counts.miss_with_ping);
+    }
+    eprintln!("29 日收到季度导入标记 {} 次，30 日接收许可过期 {} 次。",
+        counts.imported_on_29,counts.overdue);
+    if counts.export_in_overdue_read>0 {
+        eprintln!("读到季度数据末尾时，同一次读取已包含该批过期记录 {} 次。",counts.export_in_overdue_read);
     }
     eprintln!("本次收到 {} 次连接确认，提交 {} 条建议，采纳 {}，否决 {}。",
         counts.ack,counts.proposed,counts.accepted,counts.vetoed);
@@ -694,7 +736,7 @@ fn watch(root: PathBuf,first:u32,last:u32,seconds:u32,mode:crate::LaunchMode,
     // itself is not evidence that the player chose a new campaign.
     if mode == crate::LaunchMode::New { lease.start((first,1))?; }
     let mut state = Calendar {root,first,last,active:Vec::new(),inert:Default::default(),requests:Default::default(),epoch:0,manual:false,due:None,missed_batch:false,counts,current:None,published:None,data:String::new(),
-        probe_needed:false,withheld:false,sample_day:None,reported_rows:None,expired:false,drained_empty:None,pending:super::Proposals::new(),vetoed:0,accepted:0,import_started:false,imported:false};
+        probe_needed:false,withheld:false,sample_day:None,reported_rows:None,expired:false,drained_empty:None,pending:super::Proposals::new(),vetoed:0,accepted:0,import_day:None,import_started:false,imported:false};
     let path = state.root.join("logs/game.log");
     let deadline = Instant::now()+Duration::from_secs(u64::from(seconds));
     let mut input: Option<File> = None;
@@ -772,6 +814,7 @@ fn watch(root: PathBuf,first:u32,last:u32,seconds:u32,mode:crate::LaunchMode,
         // means this process could not have answered that PING in time.
         // Count only validated protocol records. Do not infer the cause.
         let mut request_in_read=false;
+        let mut export_in_read=None;
         for &byte in &buf[..n] {
             if byte==b'\n' {
                 if let Ok(line) = std::str::from_utf8(&partial) {
@@ -822,7 +865,7 @@ fn watch(root: PathBuf,first:u32,last:u32,seconds:u32,mode:crate::LaunchMode,
                         if d>=2 && d<20 {
                             state.send(format!("sihai40_{y}_{m}.txt"),"log = SIHAI43_SKIP_OLD_PING\n".into())?;
                         }
-                        if d>=2 && d<28 && matches!(m,2|5|8|11) {
+                        if d>=2 && d<29 && matches!(m,2|5|8|11) {
                             state.send(format!("sihai39_{y}_{m}.txt"),"log = SIHAI43_SKIP_OLD_BATCH\n".into())?;
                         }
                         eprintln!("已读档至 {y}.{m}.{d}，下一次确认在 {} 年 {} 月。",next.0,next.1);
@@ -855,8 +898,23 @@ fn watch(root: PathBuf,first:u32,last:u32,seconds:u32,mode:crate::LaunchMode,
                         return Err("activation receipt after withheld export");
                     }
                     lease.line(record,&mut state,first,last,runtime,closing)?;
+                    let publication_before=state.published;
+                    let expired_before=state.expired;
                     state.line(record,&lease,runtime,closing)?;
-                    if timeline { request_in_read=false; }
+                    if timeline || record.contains(". SIHAI40 PING ") {
+                        request_in_read=false;
+                        export_in_read=None;
+                    }
+                    // Observe the validated state transitions, not arbitrary
+                    // log text. A withheld or drained END cannot count here.
+                    if !closing && publication_before.is_none() && state.published.is_some() {
+                        export_in_read=Some((state.epoch,state.published));
+                    }
+                    if !closing && !expired_before && state.expired
+                        && export_in_read==Some((state.epoch,state.published)) {
+                        state.counts.export_in_overdue_read+=1;
+                        eprintln!("读到本批数据末尾时已过接收日，无法从这次读取确定延迟原因。");
+                    }
                     if !closing && record.contains(". SIHAI40 PING ") {
                         request_in_read=true;
                     } else if request_in_read && !closing {

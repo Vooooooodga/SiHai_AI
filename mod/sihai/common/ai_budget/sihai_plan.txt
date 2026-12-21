@@ -67,7 +67,13 @@ sihai_plan_claims = {
     resource = influence
     type = expenditure
     category = claims
-    potential = { has_global_flag = sh_runtime40_ready sh_mode30_build = yes sh_active = yes is_nomadic = no has_country_flag = sh_plan_live has_country_flag = sh_bill_claim sh_bill_safe = yes }
+    potential = {
+        has_global_flag = sh_runtime40_ready sh_mode30_build = yes sh_active = yes is_nomadic = no
+        has_country_flag = sh_plan_live has_country_flag = sh_bill_claim sh_bill_safe = yes
+        # One observed response is enough. The engine still selects systems.
+        NOT = { has_country_flag = sh_claim70_served }
+        OR = { NOT = { has_country_flag = sh_claim70_bound } has_country_flag = sh_plan_midpoint }
+    }
     weight = { weight = 0.025 }
 }
 sihai_plan_customs = {

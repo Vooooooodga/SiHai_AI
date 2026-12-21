@@ -23,3 +23,34 @@ sh_rep28_repeated_gap = {
     sh_rep28_cautious = { PEER = $PEER$ }
     has_country_flag = sh_rep28_second_gap@$PEER$
 }
+
+# Extra consent for another discretionary opening or using this pair
+# to justify a cooperative national stance. Never blocks receipt,
+# evidence gathering, aid obligations or observation of an existing grant.
+# ROOT decides. Its counterpart may be human. An open border is a public
+# action, not an assurance of honesty or a reason to clear old records.
+sh_rep70_renew = {
+    OR = {
+        is_difficulty < 3
+        NOR = {
+            has_country_flag = sh_conf39_private@$PEER$
+            AND = { has_country_flag = sh_rep28_second_gap@$PEER$ has_country_flag = sh_rep28_gap@$PEER$ }
+        }
+        has_defensive_pact = $PEER$
+        AND = {
+            $PEER$ = { NOT = { has_closed_borders = root } }
+            OR = {
+                has_non_aggression_pact = $PEER$
+                AND = {
+                    sh_role44_restrict = no
+                    OR = {
+                        sh_role44_outreach = yes
+                        has_country_flag = sh_conf39_repair@$PEER$
+                        AND = { is_megacorp = yes has_commercial_pact = $PEER$ }
+                        AND = { is_materialist = yes has_research_agreement = $PEER$ }
+                    }
+                }
+            }
+        }
+    }
+}

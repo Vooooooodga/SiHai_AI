@@ -51,6 +51,7 @@ sh_bond28_open = {
         has_country_flag = sh_bond28_peace@from
         has_country_flag = sh_bond28_trade@from
         has_country_flag = sh_bond28_science@from
+        has_country_flag = sh_mig70_watch@from
     }
 }
 
@@ -58,4 +59,96 @@ sh_bond28_commerce = {
     sh_028_active = yes
     has_country_flag = sh_bond28_trade@$PEER$
     NOT = { has_country_flag = sh_bond28_queued@$PEER$ }
+}
+
+# A migration right from a federation, overlord, or special rule does
+# not give either party a discretionary bilateral treaty to withdraw.
+sh_mig70_actor = {
+    sh_bond28_observer = yes
+    is_difficulty > 3
+    is_regular_empire = yes
+    is_genocidal_infernal = no
+    has_federation = no
+    is_at_war = no
+}
+sh_mig70_pair = {
+    exists = from
+    NOT = { is_same_value = from }
+    sh_mig70_actor = yes
+    has_country_flag = sh_bond28_ai@from
+    has_communications = from
+    has_diplo_migration_treaty = from
+    has_migration_access = from
+    from = {
+        sh_mig70_actor = yes
+        has_communications = root
+        has_diplo_migration_treaty = root
+        has_migration_access = root
+    }
+}
+
+# Only the signatory's own incident reports count. An accusation from
+# a third party, our own exposed agent or a late reply is not evidence.
+# A current, attributed operation needs an independent adverse signal.
+sh_mig70_incident = {
+    sh_attribution = { PEER = from }
+    OR = {
+        has_country_flag = sh_incoming_claim@from
+        sh_rep28_repeated_gap = { PEER = from }
+        AND = { has_country_flag = sh_mig70_breach@from sh_bond28_wary = { PEER = from } }
+    }
+}
+# Two observed pact losses in distinct reviews after signing. At least
+# one treaty must still be absent with a live native attribution.
+sh_mig70_breaches = {
+    has_country_flag = sh_mig70_repeat@from
+    sh_bond28_wary = { PEER = from }
+    OR = {
+        sh_bond28_severe = { PEER = from }
+        AND = {
+            NOT = { has_commercial_pact = from }
+            has_opinion_modifier = { who = from modifier = opinion_broke_commercial_pact }
+        }
+        AND = {
+            NOT = { has_research_agreement = from }
+            has_opinion_modifier = { who = from modifier = opinion_broke_research_agreement }
+        }
+    }
+}
+
+# Check every authority at both readings. Avoid simultaneous missions
+# and claims on the same national decision slot. No forced peace or
+# defence obligations can be displaced by a political review.
+sh_mig70_room = {
+    sh_mig70_pair = yes
+    sh_mode30_civil = yes
+    sh_mode30_alarm = no
+    sh_special_danger = no
+    sh_executive_room = yes
+    sh_diplomatic_capacity = yes
+    opinion = { who = from value < 0 }
+    NOR = {
+        sh_disputed = { PEER = from }
+        has_defensive_pact = from
+        has_truce = from
+        is_guaranteeing = from
+        from = { is_guaranteeing = root }
+        has_country_flag = sh_commit
+        has_country_flag = sh_after_war
+        has_country_flag = sh_new_mandate
+        has_country_flag = sh_access_in
+        has_country_flag = sh_gate_review
+        has_country_flag = sh_envoy28_open
+        has_country_flag = sh_diplomatic_review
+        has_country_flag = sh_sanction_pending@from
+        has_country_flag = sh_notice
+        has_country_flag = sh_ally_fighting
+        has_country_flag = sh_former@from
+    }
+    # Councils with a public mandate require direct material stakes too.
+    OR = {
+        NOR = { is_democratic_authority = yes has_valid_civic = civic_parliamentary_system is_fanatic_xenophile = yes }
+        has_country_flag = sh_incoming_claim@from
+        sh_mig70_breaches = yes
+    }
 }

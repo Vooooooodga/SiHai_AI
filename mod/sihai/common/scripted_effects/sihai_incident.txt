@@ -54,6 +54,7 @@ sh_conf39_review = {
             exists = from
             has_communications = from
             sh_attribution = { PEER = from }
+            NOT = { sh_disputed = { PEER = from } }
             NOT = { has_country_flag = sh_conf39_reviewed@from }
         }
         set_timed_country_flag = { flag = sh_conf39_reviewed@from days = 3600 }

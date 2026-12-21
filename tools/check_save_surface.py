@@ -270,7 +270,7 @@ def check_reload_cleanup(local):
     transient = set(('sh_runtime45_session sh_runtime40_ready sh_runtime40_announced sh_runtime40_wait '
                      'sihai45_online sihai45_offline sh_trace44_live sh_review47_pending sh_consult39_rest '
                      'sh_outlook62_contested sh_outlook62_revised sh_question62_due '
-                     'sh_site63_guide_post sh_site63_guide_mega sh_site63_guide_colony '
+                     'sh_site63_guide_post sh_site63_guide_mega sh_site63_guide_colony sh_site63_guide_claim '
                      'sh_exchange67_guide_firm sh_exchange67_guide_pact '
                      'sh_bill44_bound sh_bill44_enacted sh_call44_sampled sh_port51_watch sh_port51_shipyard '
                      'sh_port51_anchorage sh_port61_track sh_port61_empty sh_revoke41_ticket sh_ticket39 sh_cover54_wait sh_cover54_good '
@@ -279,7 +279,7 @@ def check_reload_cleanup(local):
     transient.update('sh_posture42_' + x for x in 'pending guard relief press repair supply hold prepare'.split())
     transient.update(('sh_role65_subject','sh_role65_independent'))
     transient.update(('sh_adopt65_subject','sh_adopt65_independent'))
-    transient.update(('sh_return68_open','sh_return68_rows'))
+    transient.update(('sh_return68_open','sh_return68_rows','sh_probe70_check'))
     transient.update('sh_advice39_' + x for x in 'edge home lab exchange'.split())
     transient.update('sh_' + name + '_' + x for x in 'abcd'
                      for name in 'runtime40 ticket39 trace44 bill44 observe50 cover54'.split())
@@ -391,6 +391,8 @@ def check(require_upgrade=False, candidate=None, baseline_version=None):
             'is_multiplayer = no is_ai = yes is_country_type = default ') and
             'has_country_flag = sh_retired' in local['sh_active'], 'Review runtime AI eligibility')
     ack = local['sh_runtime40_ack']
+    for name in ('sh_runtime40_clear','sh_runtime68_expire'):
+        require('remove_country_flag = sh_probe70_check' in local[name], 'A diagnostic echo must not survive load or expiry')
     require('remove_country_flag = sh_return68_open clear_variable = sh_return68_rows' in local['sh_runtime40_clear']
             and 'sh_runtime40_clear = yes' in local['sh_runtime40_ping']
             and 'sh_runtime40_clear = yes' in local['sh_runtime40_reset']
@@ -410,7 +412,7 @@ def check(require_upgrade=False, candidate=None, baseline_version=None):
             'has_country_flag = sh_runtime40_wait ' + nonce + ' } remove_global_flag = sh_runtime40_ready '
             'if = { limit = { has_country_flag = sh_runtime40_announced } remove_country_flag = sh_runtime40_announced '
             'create_message = { type = SIHAI_START localization = SIHAI_RUNTIME_CHECKING days = 75 target = root } } '
-            'sh_status45_offline = yes log = sh_runtime40_clear = yes }',
+            'sh_status45_offline = yes log = sh_runtime40_clear = yes set_timed_country_flag = { flag = sh_probe70_check days = 17 } }',
             'A return-path check must revoke high-level authority without launching a real batch')
     require(ack.startswith('if = { limit = { is_multiplayer = no is_ai = no is_country_type = default '
                            'has_country_flag = sh_runtime40_wait ' + nonce + ' } ')
@@ -735,6 +737,7 @@ def check(require_upgrade=False, candidate=None, baseline_version=None):
         ('0.66.0 candidate', 'c9870d0'),
         ('0.67.0 candidate', 'ce34641'),
         ('0.68.0 candidate', '24ed827'),
+        ('0.69.0 candidate', '179b6f2'),
     ]
     failed = []
     checked = 0

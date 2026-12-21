@@ -84,6 +84,75 @@ sh_focus28_select = {
     else = { sh_focus28_border = yes }
 }
 
+# Invoked during .11 with ROOT the observer and FROM the border country.
+# One decision, one existing ally, no retries or separate review clock.
+# No eligible source means the ordinary comparison remains available.
+sh_consult70_offer = {
+    random_list = {
+        40 = {
+            modifier = { factor = 1.8 sh_inquest28_scrutiny = yes }
+            modifier = { factor = 1.4 sh_role44_outreach = yes }
+            modifier = { factor = 1.4 sh_last_envoy = yes }
+            modifier = { factor = 0.35 sh_role44_restrict = yes }
+            modifier = { factor = 0.45 sh_assigned = yes }
+            random_relation = {
+                limit = { sh_consult70_witness = yes }
+                weights = {
+                    base = 1
+                    modifier = { factor = 2 root = { sh_rep28_reliable = { PEER = prev } } }
+                    modifier = { factor = 1.3 root = { has_sensor_link_from = prev } }
+                }
+                root = {
+                    set_timed_country_flag = { flag = sh_consult70_rest days = 720 }
+                    set_timed_country_flag = { flag = sh_consult70_open days = 100 }
+                    set_timed_country_flag = { flag = sh_consult70_witness@prev days = 100 }
+                    if = {
+                        limit = { from = { sh_player28 = yes } }
+                        set_timed_country_flag = { flag = sh_consult70_human@from days = 100 }
+                    }
+                    else = { set_timed_country_flag = { flag = sh_consult70_ai@from days = 100 } }
+                    log = "SIHAI CONSULT partner asked about frontier"
+                }
+                country_event = { id = sihaiwater.7010 days = 10 scopes = { from = root fromfrom = from } }
+            }
+        }
+        60 = { log = "SIHAI CONSULT retain ordinary review" }
+    }
+}
+
+# Same national hearing, same ally, same border. Verify current ties at
+# the hearing; never inspect the ally's opinion or current information.
+sh_consult70_review = {
+    if = {
+        limit = {
+            sh_consult70_pair = { PEER = from }
+            sh_mode30_civil = yes
+            sh_inquest28_urgent = no
+            NOT = { has_truce = from }
+            OR = { has_country_flag = sh_consult70_weaker has_country_flag = sh_consult70_parity }
+            NAND = { has_country_flag = sh_consult70_weaker has_country_flag = sh_consult70_parity }
+            any_relation = {
+                root = { has_country_flag = sh_consult70_witness@prev }
+                sh_consult70_witness = yes
+                root = {
+                    # A claim of parity only warrants saving an envoy when
+                    # this reporter is already known to be reliable.
+                    OR = {
+                        sh_rep28_reliable = { PEER = prev }
+                        AND = {
+                            has_country_flag = sh_consult70_weaker
+                            NOT = { has_country_flag = sh_late_peer@prev }
+                            NOT = { has_country_flag = sh_two_late@prev }
+                        }
+                    }
+                }
+            }
+        }
+        set_timed_country_flag = { flag = sh_consult70_read days = 1 }
+        log = "SIHAI CONSULT allied report eligible"
+    }
+}
+
 # A single topic survives. Only recurring shortages qualify. The annual
 # domestic plan, current runway, market access and the empire's own past
 # experience compete instead of a fixed energy > food > goods order.

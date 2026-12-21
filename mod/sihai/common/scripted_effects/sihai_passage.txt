@@ -9,6 +9,8 @@ sh_gate_invite = {
     }
 }
 sh_gate_cancel = {
+    # Also called by the existing war, government and retirement resets.
+    remove_country_flag = sh_mig70_authority
     remove_country_flag = sh_gate_due
     remove_country_flag = sh_gate_review
     remove_country_flag = sh_gate_return

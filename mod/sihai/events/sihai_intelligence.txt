@@ -1,5 +1,58 @@
 namespace = sihaiwater
 
+# One previously selected AI defence partner. FROM asked about FROMFROM.
+# Eligibility is local to the responder. A silent or unavailable ally
+# supplies no evidence and incurs no credibility penalty.
+country_event = {
+    id = sihaiwater.7010
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        has_global_flag = sh_runtime40_ready
+        sh_028_active = yes
+        exists = from
+        exists = fromfrom
+        from = {
+            sh_028_active = yes
+            has_country_flag = sh_consult70_witness@root
+            sh_consult70_pair = { PEER = fromfrom }
+            has_defensive_pact = root
+            has_communications = root
+            NOT = { is_same_value = fromfrom }
+        }
+    }
+    immediate = {
+        if = {
+            limit = { sh_consult70_reply = yes }
+            set_timed_country_flag = { flag = sh_pace days = 90 }
+            set_timed_country_flag = { flag = sh_consult70_answered@from days = 720 }
+            random_list = {
+                55 = {
+                    modifier = { factor = 1.5 sh_role44_outreach = yes }
+                    modifier = { factor = 1.4 is_xenophile = yes }
+                    modifier = { factor = 1.3 sh_rep28_reliable = { PEER = from } }
+                    modifier = { factor = 0.35 sh_role44_restrict = yes }
+                    modifier = { factor = 0.5 sh_rep28_cautious = { PEER = from } }
+                    # The comparison belongs to this ally. Never transmit
+                    # raw forces or assert the requester's fleet balance.
+                    if = {
+                        limit = { relative_power = { who = fromfrom category = fleet value < equivalent } }
+                        from = { set_timed_country_flag = { flag = sh_consult70_weaker days = 90 } }
+                        log = "SIHAI CONSULT ally reports disadvantage"
+                    }
+                    else_if = {
+                        limit = { relative_power = { who = fromfrom category = fleet value >= equivalent } }
+                        from = { set_timed_country_flag = { flag = sh_consult70_parity days = 90 } }
+                        log = "SIHAI CONSULT ally reports no disadvantage"
+                    }
+                }
+                45 = { log = "SIHAI CONSULT ally withheld comparison" }
+            }
+        }
+        else = { log = "SIHAI CONSULT no comparison available" }
+    }
+}
+
 # A new decision after the original 90-day action delay. No retry on a busy
 # government. An earlier shortfall is never a substitute for current visibility.
 country_event = {

@@ -1,6 +1,7 @@
 # The load callback invalidates saved leases. No callbacks confer an
 # exemption for a foreign host, or any authority over the human country.
 sh_runtime40_clear = {
+    remove_country_flag = sh_probe70_check
     remove_country_flag = sh_runtime40_wait
     remove_country_flag = sh_return68_open
     clear_variable = sh_return68_rows
@@ -9,10 +10,11 @@ sh_runtime40_clear = {
     clear_variable = sh_runtime40_c
     clear_variable = sh_runtime40_d
 }
-# The 28th is the sole delivery slot. An outstanding marker on the 29th
-# proves the game reached the deadline without consuming this authorization.
+# The 28th and 29th share one grant. A marker on the 30th means
+# neither read consumed it. Diagnostic echoes cannot deliver proposals.
 # No scan, no new orders, and no message when there is no active quarter.
 sh_runtime68_expire = {
+    remove_country_flag = sh_probe70_check
     if = {
         limit = { sh_player28 = yes has_country_flag = sh_return68_open }
         log = "SIHAI68 OVERDUE \\[This.sh_runtime40_a] \\[This.sh_runtime40_b] \\[This.sh_runtime40_c] \\[This.sh_runtime40_d]"
@@ -62,7 +64,7 @@ sh_runtime69_close = {
     }
 }
 # This path never grants a lease, recruits a country or exports a batch.
-# Day 28 will contain a diagnostic log entry only, if the echo arrives.
+# A quarterly diagnostic can echo only once, even when read on both days.
 sh_runtime65_check = {
     if = {
         limit = {
@@ -82,6 +84,7 @@ sh_runtime65_check = {
         sh_status45_offline = yes
         log = "SIHAI65 PROBE \\[This.sh_runtime40_a] \\[This.sh_runtime40_b] \\[This.sh_runtime40_c] \\[This.sh_runtime40_d]"
         sh_runtime40_clear = yes
+        set_timed_country_flag = { flag = sh_probe70_check days = 17 }
     }
 }
 sh_runtime40_ack = {

@@ -6,6 +6,9 @@ import re
 
 LINE = re.compile(r'\[(\d+\.\d+\.\d+)\] Log effect, .*?\. SIHAI(39|44|40|43|50|58|65|68|69)? (.+)$')
 TICKET = re.compile(r'[1-9]\d{2}')
+RETURN_MARKER = re.compile(
+    r'\[(\d+)\.(\d+)\.(\d+)\] Log effect, file: sihai39_(\d+)_(\d+)\.txt line: 1\. '
+    r'(SIHAI65_HELD|SIHAI68_HELD|SIHAI69_IDLE|SIHAI43_SKIP_OLD_BATCH)$')
 AXIS = {'civic':'home','lab':'lab','site':'edge','claim':'edge','pact':'exchange','firm':'exchange'}
 
 POSTURES = {'guard','relief','press','repair','supply','hold','prepare'}
@@ -60,7 +63,7 @@ def civil_result(events):
             # A later withdrawal cannot undo an observed vote. Even a
             # positive checkpoint is not evidence of project completion.
             if tag == 'CHECKPOINT':
-                if value in ('civic_progress', 'lab_progress', 'site_progress', 'firm_progress', 'pact_progress'):
+                if value in ('civic_progress', 'lab_progress', 'site_progress', 'firm_progress', 'pact_progress','claim_progress'):
                     outcome = 'enacted_progress_observed'
                 elif outcome != 'enacted_progress_observed':
                     outcome = 'enacted_no_progress_signal'
@@ -86,7 +89,7 @@ def civil_result(events):
 EVIDENCE = ('civil_progress', 'supply_review', 'production_review', 'production_enacted',
             'staffing_review', 'staffing_enacted', 'question_review', 'question_inquiry',
             'exchange_firm', 'exchange_pact',
-            'site_colony', 'site_post', 'site_mega',
+            'site_colony', 'site_post', 'site_mega','claim_same_rival',
             'guard_battle', 'press_battle', 'guard_yard_queued', 'guard_yard_added',
             'relief_arrival', 'relief_battle', 'press_reassessment', 'relief_reassessment')
 
@@ -96,11 +99,12 @@ FORUM = {'trade_federation','trade_contract','trade_assembly'}
 TRADE = FORUM | {'trade_firm','trade_pact','trade_uncertain','trade_mutual'}
 SITES = {'colony','post','mega'}
 SITE_INPUTS = {'site_'+v for v in SITES} | {'site_'+v+'_unclear' for v in SITES} | {
-    'site_inward','site_small','site_minerals'}
+    'site_inward','site_small','site_minerals','site_review','site_claim','site_repeat','site_costly'}
 
 def site_record(tag, value, date, events, inputs, line):
     """Correlate one project. An accepted suggestion is not a vote or a build."""
-    if value not in SITES or [v for _,t,v in events if t=='ADVICE'] != ['edge']:
+    if (value not in SITES and not (tag=='PROJECT' and value=='claim' and 'site_review' in inputs)
+            or [v for _,t,v in events if t=='ADVICE'] != ['edge']):
         return False
     if any(t==tag for _,t,_ in events):
         return False
@@ -137,8 +141,7 @@ def supported_input(facts, axis):
                 and not (unavailable | {'vacant_energy'}) & facts)
     return False
 
-def check_summary(log, expected, windows):
-    """Compare one finished coordinator report to its sibling game log."""
+def read_summary(log):
     if log.name!='game.log' or log.parent.name!='logs':
         raise SystemExit('Expected logs/game.log inside a finished isolated session')
     path=log.parent.parent/'sihai-session.txt'
@@ -152,6 +155,10 @@ def check_summary(log, expected, windows):
         fields[key]=value
     if not re.fullmatch(r'\d+\.\d+\.\d+',fields.get('version','')):
         raise SystemExit('Missing version in session report')
+    return fields
+
+def check_summary(fields, expected, windows):
+    """Compare one finished coordinator report to its sibling game log."""
     if tuple(map(int,fields['version'].split('.'))) >= (0,69,0):
         expected.update(windows)
         # The log contains no OS read boundaries. Verify bounds only.
@@ -165,6 +172,11 @@ def check_summary(log, expected, windows):
         raise SystemExit('Unverified plugin or exit')
     if fields.get('entry')=='menu':
         expected.update(plugin='win64-mt',menu_saves='detached')
+    elif fields.get('entry')=='mac-playtest':
+        if (tuple(map(int,fields['version'].split('.'))) < (0,70,0)
+                or fields.get('plugin') not in ('arm64-six','arm64-distance-only')):
+            raise SystemExit('Unverified Mac playtest entry')
+        expected.update(menu_saves='detached')
     elif fields.get('entry') not in ('isolated-new','isolated-resume') or 'menu_saves' in fields:
         raise SystemExit('Unrecognized entry or save mode')
     expected.update(shutdown='game exit verified',planning='ended; check session log for earlier partial batches',
@@ -180,7 +192,17 @@ def review(log, require_planner=False, required=(), require_readiness=False, req
     require_readiness |= require_commitment
     require_planner |= require_readiness or check_session
     require_sizes = check_session
-    sizes,expired,bookends={},set(),[]
+    sizes,expired,bookends={},{},[]
+    summary = read_summary(log) if check_session else None
+    # One file is read on two dates from 0.70 onward. All decisions,
+    # annotations and the final import must still be from a single read.
+    delivery_days = {}
+    placeholders = {}
+    # A resumed campaign may lack a START. Use the paired report if
+    # present. Later version records must also agree on the protocol.
+    protocols = set()
+    if summary:
+        protocols.add(tuple(map(int,summary['version'].split('.'))) >= (0,70,0))
     ack_days, reset_days, wait_slots, missed_slots = {}, {}, set(), set()
     announced_version=None
     totals = Counter()
@@ -209,31 +231,59 @@ def review(log, require_planner=False, required=(), require_readiness=False, req
     completed_rows = set()
     last_observed = None
     issues = []
+
+    def in_delivery(slot, day):
+        if (day not in (28,29) or slot != last_request or slot in expired
+                or slot in placeholders or slot not in receipts):
+            return False
+        if day == 29:
+            protocols.add(True)
+            if slot not in sizes:
+                return False
+        return delivery_days.setdefault(slot,day)==day
+
     with log.open(encoding='utf-8', errors='replace') as stream:
         for line in stream:
             line = line.replace('common\\scripted_effects\\','common/scripted_effects/',1)
-            if line.rstrip().endswith('. SIHAI65_HELD'):
-                totals['activation unconfirmed, frame withheld'] += 1
-                continue
-            if line.rstrip().endswith('. SIHAI68_HELD'):
-                issues.append(('?', 'country count not verified, delivery withheld'))
+            marker = RETURN_MARKER.search(line.rstrip())
+            if marker:
+                y,m,d,fy,fm = map(int,marker.groups()[:5])
+                slot = (epoch,y,m)
+                label = marker[6]
+                if (d not in (28,29) or m not in (2,5,8,11) or (y,m)!=(fy,fm)
+                        or slot in delivery_days or slot in returns):
+                    issues.append((str(slot),'invalid return placeholder'))
+                    continue
+                if d==29:
+                    protocols.add(True)
+                if slot in placeholders:
+                    if placeholders[slot]!=(label,28) or d!=29:
+                        issues.append((str(slot),'inconsistent return placeholder'))
+                elif label=='SIHAI68_HELD':
+                    issues.append((str(slot),'country count not verified, delivery withheld'))
+                else:
+                    totals[{'SIHAI65_HELD':'activation unconfirmed, frame withheld',
+                            'SIHAI69_IDLE':'no activation, idle quarter',
+                            'SIHAI43_SKIP_OLD_BATCH':'load superseded a previous quarter'}[label]] += 1
+                placeholders[slot]=(label,d)
                 continue
             # Only final-format receipts include a nonce. Never count a
             # generic import line as an observed decision for a country.
-            finish = re.search(r'\[(\d+)\.(\d+)\.28\] Log effect, file: sihai39_(\d+)_(\d+)\.txt line: \d+\. SIHAI39_IMPORTED (.+)$',line.strip())
+            finish = re.search(r'\[(\d+)\.(\d+)\.(\d+)\] Log effect, file: sihai39_(\d+)_(\d+)\.txt line: \d+\. SIHAI39_IMPORTED (.+)$',line.strip())
             if finish:
                 slot = (epoch,int(finish[1]),int(finish[2]))
                 if (slot in imported or slot in expired or batches.get(slot) != 'END'
                         or (slot in sizes and slot not in plans)
-                        or slot[1:] != (int(finish[3]),int(finish[4]))
-                        or challenge.get(slot) != tuple(finish[5].split())):
+                        or slot[1:] != (int(finish[4]),int(finish[5]))
+                        or challenge.get(slot) != tuple(finish[6].split())
+                        or not in_delivery(slot,int(finish[3]))):
                     issues.append((str(slot),'ambiguous import receipt'))
                 else:
                     imported.add(slot)
                     last_observed = slot
             match = LINE.search(line.strip())
             if not match:
-                if not finish and re.search(r'\] Log effect, .*?\. SIHAI(?:50|58|65|68|69|39_IMPORTED|39 (?:ADVICE|VETO|trade_\w+)|44 (?:EXCHANGE|QUESTION|PROJECT|PURPOSE|WORK))(?:\s|$)', line):
+                if not finish and re.search(r'\] Log effect, .*?\. SIHAI(?:50|58|65|68|69|65_HELD|68_HELD|69_IDLE|43_SKIP_OLD_BATCH|39_IMPORTED|39 (?:ADVICE|VETO|trade_\w+|site_\w+)|44 (?:EXCHANGE|QUESTION|PROJECT|PURPOSE|WORK|CLAIM))(?:\s|$)', line):
                     issues.append(('?', 'incomplete observation or receipt'))
                 continue
             date, family, body = match.groups()
@@ -316,11 +366,13 @@ def review(log, require_planner=False, required=(), require_readiness=False, req
                         issues.append((date,'mismatched country count or source'))
                     else:
                         sizes[slot]=batch_rows[slot]
-                elif (tag=='OVERDUE' and len(cells)==5 and day==29 and slot not in imported
-                      and slot not in plans and not answered[slot]
+                elif (tag=='OVERDUE' and len(cells)==5 and day in (29,30) and slot not in imported
+                      and slot==last_request and slot not in probes and slot not in missed_slots
+                      and slot not in delivery_days and slot not in plans and not answered[slot]
                       and '] Log effect, common/scripted_effects/sihai_runtime.txt:' in line
                       and 'file:  line: 1. SIHAI68 OVERDUE ' in line):
-                    expired.add(slot)
+                    expired[slot]=day
+                    protocols.add(day==30)
                 else:
                     issues.append((date,'invalid return deadline or sequence'))
                 continue
@@ -338,15 +390,20 @@ def review(log, require_planner=False, required=(), require_readiness=False, req
                     probes.add(slot)
                     paused = True
                 else:
-                    if (day!=28 or month not in (2,5,8,11) or slot not in probes or slot in returns
+                    if (day not in (28,29) or month not in (2,5,8,11) or slot not in probes or slot in returns
+                            or slot in placeholders or slot in expired
                             or f'] Log effect, file: sihai39_{year}_{month}.txt line: 1. SIHAI65 RETURN ' not in line):
                         issues.append((date,'invalid or repeated diagnostic return'))
                         continue
                     returns.add(slot)
+                    if day==29:
+                        protocols.add(True)
                 totals['diagnostic '+tag] += 1
                 continue
             if not family:
                 start = re.match(r'^(?:START|REGISTER|UPGRADE) (\d+)\.(\d+)\.',body)
+                if start:
+                    protocols.add(tuple(map(int,start.groups())) >= (0,70))
                 if start and tuple(map(int,start.groups())) >= (0,58):
                     require_planner = True
                 if start and tuple(map(int,start.groups())) >= (0,61):
@@ -407,8 +464,8 @@ def review(log, require_planner=False, required=(), require_readiness=False, req
                 require_planner = True
                 if tag in ('PLAN','PASS','SUPPORT'):
                     source = rf'\[{re.escape(date)}\] Log effect, file: sihai39_{year}_{month}\.txt line: \d+\. SIHAI58 '
-                    if (not re.search(source, line) or slot in plans or slot in imported or day!=28
-                            or batches.get(slot)!='END' or answered[slot]):
+                    if (not re.search(source, line) or slot in plans or slot in imported
+                            or batches.get(slot)!='END' or answered[slot] or not in_delivery(slot,day)):
                         issues.append((date,'invalid planner report source, sequence or date'))
                         continue
                     if tag=='PLAN':
@@ -526,6 +583,10 @@ def review(log, require_planner=False, required=(), require_readiness=False, req
                 elif tag=='DONE':
                     del open_rows[slot]
                     facts = fronts[key]
+                    if (facts & {'site_repeat','site_costly'} and 'site_claim' not in facts
+                            or 'site_claim' in facts and 'site_review' not in facts
+                            or 'site_review' in facts and (modes.get(key) != 'civil' or 'settle' not in facts or 'bio_hulls' in facts)):
+                        issues.append((date,'inconsistent counterclaim opportunity'))
                     if facts & TRADE:
                         if ('connected' not in facts or not facts & {'trade_firm','trade_pact'}
                                 or ('trade_pact' in facts) != bool(facts & FORUM)
@@ -662,11 +723,12 @@ def review(log, require_planner=False, required=(), require_readiness=False, req
                 if not 0 <= game_day(date)-game_day(decisions[0][0]) < 100:
                     issues.append((date,'observation outside posture window'))
                     continue
-            if tag in ('ADVICE','VETO') and (len(cells)!=6 or day!=28 or batches.get(slot)!='END'
+            if tag in ('ADVICE','VETO') and (len(cells)!=6 or batches.get(slot)!='END'
                     or slot in expired or (slot in sizes and slot not in plans)
                     or key not in completed_rows or cells[1] not in DIRECTIONS[modes[key]]
                     or f'file: sihai39_{year}_{month}.txt line: ' not in line
-                    or slot in imported or events[0][0].split('.')[:2] != date.split('.')[:2]):
+                    or slot in imported or events[0][0].split('.')[:2] != date.split('.')[:2]
+                    or not in_delivery(slot,day)):
                 issues.append((date,'decision outside originating batch'))
                 continue
             if tag in ('ADVICE', 'VETO'):
@@ -729,6 +791,15 @@ def review(log, require_planner=False, required=(), require_readiness=False, req
                     if len(cells)!=6 or not site_record(tag,cells[1],date,events,fronts[key],line):
                         issues.append((date,'unlinked, inconsistent or repeated expansion record'))
                         continue
+                if tag=='CLAIM':
+                    enactments=[d for d,t,v in events if (t,v)==('ENACT','claim')]
+                    if (len(cells)!=6 or cells[1] not in ('same_rival','unverified')
+                            or '] Log effect, file: events/sihai_plan.txt line: ' not in line.replace('\\','/')
+                            or [v for _,t,v in events if t=='PROJECT']!=['claim']
+                            or len(enactments)!=1 or not 0<=game_day(date)-game_day(enactments[0])<=150
+                            or any(t in ('CLAIM','CHECKPOINT') for _,t,_ in events)):
+                        issues.append((date,'missing or inconsistent counterclaim record'))
+                        continue
                 if tag == 'QUESTION':
                     # A vote can be followed by no selection, and a
                     # selection by no hearing. Count only the actual draw.
@@ -781,6 +852,8 @@ def review(log, require_planner=False, required=(), require_readiness=False, req
                         issues.append((date, 'checkpoint does not match enacted bill'))
                     if (cells[1]=='site_progress') != any(t=='WORK' for _,t,v in events):
                         issues.append((date, 'expansion checkpoint without corresponding observation or vice versa'))
+                    if (cells[1]=='claim_progress') != any(t=='CLAIM' and v=='same_rival' for _,t,v in events):
+                        issues.append((date,'counterclaim checkpoint and owner observation disagree'))
             events.append((date, tag, ' '.join(cells[1:-4])))
             totals[' '.join(cells[:-4])] += 1
     for slot in sorted(open_rows):
@@ -807,6 +880,14 @@ def review(log, require_planner=False, required=(), require_readiness=False, req
                 issues.append((events[0][0],'missing or changed exchange purpose'))
             elif enacted and any(t=='CHECKPOINT' and v==purposes[0]+'_progress' for _,t,v in events):
                 evidence['exchange_'+purposes[0]] += 1
+        if 'site_review' in fronts[key] and any(t=='ADVICE' and v=='edge' for _,t,v in events):
+            projects=[v for _,t,v in events if t=='PROJECT']
+            enacted=[v for _,t,v in events if t=='ENACT']
+            if len(projects)!=1 or (enacted and enacted!=['claim' if projects==['claim'] else 'site']):
+                issues.append((events[0][0],'missing or changed frontier purpose'))
+            elif projects==['claim'] and [(t,v) for _,t,v in events if t in ('CLAIM','CHECKPOINT')]==[
+                    ('CLAIM','same_rival'),('CHECKPOINT','claim_progress')]:
+                evidence['claim_same_rival']+=1
         result = civil_result(events)
         if result:
             outcomes[result] += 1
@@ -864,6 +945,21 @@ def review(log, require_planner=False, required=(), require_readiness=False, req
     missing_exports = {slot for slot in receipts if slot[2] in (2,5,8,11)} - batches.keys()
     print('quarterly receipts missing export',len(missing_exports))
     print('matched tagged imports',len(imported))
+    late_imports = sum(delivery_days[slot]==29 for slot in imported)
+    if len(protocols)>1:
+        issues.append(('?', 'quarterly return date incompatible with package version or prior evidence'))
+    if True in protocols:
+        print('of which imported on day 29',late_imports)
+    if summary and tuple(map(int,summary['version'].split('.'))) >= (0,70,0):
+        # A bounded cross-check, even on a run with missing receipts.
+        # The game log cannot tell which bytes arrived in a single read.
+        upper = sum(d==30 and batches.get(s)=='END' and s in sizes and s in receipts
+                    and s not in placeholders for s,d in expired.items())
+        count = summary.get('export_in_overdue_read','')
+        if not re.fullmatch(r'[0-9]{1,10}',count) or int(count)>upper:
+            issues.append(('?', 'invalid export_in_overdue_read count'))
+        if summary.get('imported_on_29')!=str(late_imports):
+            issues.append(('?', 'imported_on_29 count mismatch'))
     if require_sizes:
         print('verified country counts',len(sizes),'empty',sum(n==0 for n in sizes.values()),
               'overdue returns',len(expired))
@@ -879,7 +975,7 @@ def review(log, require_planner=False, required=(), require_readiness=False, req
                   f'{slot[1]}.{slot[2]:02}', 'rows unknown')
             continue
         if slot in expired:
-            reason = 'return_expired_on_day_29'
+            reason = f'return_expired_on_day_{expired[slot]}'
         elif slot in plans:
             reason = 'plan_seen_without_import'
         elif batches[slot] != 'END':
@@ -913,7 +1009,7 @@ def review(log, require_planner=False, required=(), require_readiness=False, req
             expected['version']=announced_version
         else:
             print('No campaign START version in game.log. Package version from report only.')
-        check_summary(log,expected,dict(waiting_on_15=len(wait_slots),
+        check_summary(summary,expected,dict(waiting_on_15=len(wait_slots),
                       confirmed_on_20=sum(day==20 for day in ack_days.values()),unconfirmed_on_21=len(missed_slots)))
     if receipts_only:
         print('Delivery only. No conclusion about empire actions or outcomes.')

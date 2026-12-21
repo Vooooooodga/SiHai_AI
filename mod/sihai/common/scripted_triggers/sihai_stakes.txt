@@ -25,6 +25,7 @@ sh_contact_memory = {
         has_country_flag = sh_writ28_origin@$PEER$
         has_country_flag = sh_observe@$PEER$
         has_country_flag = sh_inquest28_peer@$PEER$
+        has_country_flag = sh_consult70_witness@$PEER$
         has_country_flag = sh_inquest28_seen@$PEER$
         has_country_flag = sh_inquest28_dry@$PEER$
         has_country_flag = sh_focus28_later@$PEER$
@@ -135,6 +136,8 @@ sh_contact_memory = {
         has_country_flag = sh_access_one@$PEER$
         has_country_flag = sh_access_used@$PEER$
         has_country_flag = sh_incoming_claim@$PEER$
+        has_country_flag = sh_claim70_named@$PEER$
+        has_country_flag = sh_claim70_peer@$PEER$
         has_country_flag = sh_assurance@$PEER$
     }
 }

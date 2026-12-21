@@ -6,7 +6,7 @@ use std::{
 };
 
 type ResultOf<T> = Result<T, &'static str>;
-pub(super) const VERSION: &str = "0.69.0";
+pub(super) const VERSION: &str = "0.70.0";
 
 // Each session is a new Stellaris userdir, independent of launcher language.
 const SETTINGS: &[u8] = b"language=\"l_simp_chinese\"\ngraphics=\n{\n\tsize=\n\t{\n\t\tx=1280\n\t\ty=800\n\t}\n\tgui_scale=1.000000\n\trefreshRate=120\n\tfullScreen=no\n\tborderless=no\n\tdisplay_index=0\n\tvsync=yes\n}\nautosave=0\n";
@@ -263,15 +263,63 @@ mod menu;
 #[cfg(windows)]
 pub(super) use self::menu::menu_saves;
 
-#[cfg(not(windows))]
+// This mode exposes only the campaigns in this copy of the Mac playtest.
+// Never look up a personal Documents folder, enumerate campaigns or copy
+// a save file. Only the userdir link created by this invocation is removed.
+#[cfg(all(target_os="macos",target_arch="aarch64"))]
+mod mac_menu {
+    use super::{fs, ordinary_dir, protected, Path, ResultOf};
+    use std::{os::unix::fs::{symlink, MetadataExt}, path::PathBuf};
+
+    pub(crate) struct Link {
+        path: PathBuf,
+        target: PathBuf,
+        identity: (u64,u64),
+    }
+    impl Link {
+        pub(crate) fn detach(self) -> ResultOf<()> {
+            ordinary_dir(self.path.parent().ok_or("missing playtest parent")?)?;
+            let m = self.path.symlink_metadata().map_err(|_| "playtest link missing")?;
+            if !m.is_symlink() || (m.dev(),m.ino()) != self.identity
+                || fs::read_link(&self.path).ok().as_deref()!=Some(self.target.as_path()) {
+                return Err("playtest link changed; left untouched");
+            }
+            fs::remove_file(&self.path).map_err(|_| "cannot disconnect playtest folder")
+        }
+    }
+    pub(crate) fn menu_saves(root:&Path) -> ResultOf<Link> {
+        let base=root.parent().ok_or("missing playtest package")?;
+        ordinary_dir(base)?;
+        ordinary_dir(root)?;
+        if protected(base) { return Err("unsafe campaign location"); }
+        let target=base.join("SihaiCampaigns");
+        match fs::create_dir(&target) {
+            Ok(()) => (),
+            Err(e) if e.kind()==std::io::ErrorKind::AlreadyExists => (),
+            Err(_) => return Err("cannot create local campaign folder"),
+        }
+        ordinary_dir(&target)?;
+        let path=root.join("save games");
+        symlink(&target,&path).map_err(|_| "cannot attach local playtest campaigns")?;
+        let m=path.symlink_metadata().map_err(|_| "cannot identify playtest link")?;
+        if !m.is_symlink() || path.canonicalize().ok().as_deref()!=Some(target.as_path()) {
+            return Err("cannot verify local campaign folder");
+        }
+        Ok(Link{path,target,identity:(m.dev(),m.ino())})
+    }
+}
+#[cfg(all(target_os="macos",target_arch="aarch64"))]
+pub(super) use self::mac_menu::menu_saves;
+
+#[cfg(not(any(windows,all(target_os="macos",target_arch="aarch64"))))]
 pub(super) struct MenuUnavailable;
-#[cfg(not(windows))]
+#[cfg(not(any(windows,all(target_os="macos",target_arch="aarch64"))))]
 impl MenuUnavailable {
     pub(super) fn detach(self) -> ResultOf<()> { Ok(()) }
 }
-#[cfg(not(windows))]
+#[cfg(not(any(windows,all(target_os="macos",target_arch="aarch64"))))]
 pub(super) fn menu_saves(_: &Path) -> ResultOf<MenuUnavailable> {
-    Err("menu mode requires Windows")
+    Err("unsupported menu platform")
 }
 
 // Only the package's fixed input names are accessed. Additional files (including

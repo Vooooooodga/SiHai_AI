@@ -19,6 +19,21 @@ sh_staff28_room = {
         has_country_flag = sh_military_call
     }
 }
+# The ten-year designation rest prevents a second conversion. Once the
+# national project lock has elapsed a shortage may justify reviewing the
+# existing occupation on this world, without changing its designation.
+# This exception never applies to an unscoped pre-0.28 rest.
+sh_staff70_designation_technician = { has_designation = col_generator }
+sh_staff70_designation_farmer = { has_designation = col_farming }
+sh_staff70_designation_miner = {
+    OR = {
+        has_designation = col_mining
+        AND = { is_capital = yes has_designation = col_capital_extraction }
+    }
+}
+sh_staff70_designation_artisan = { has_designation = col_factory }
+sh_staff70_designation_foundry = { has_designation = col_foundry }
+
 # PLANET, ROOT country. Vacancy, eligibility and residence must coincide.
 # Sum eligible residents on this planet only. Actual hires are read later.
 sh_staff28_site = {
@@ -33,9 +48,18 @@ sh_staff28_site = {
     planet_devastation < 10
     free_housing >= 0
     sh_open_site = yes
+    if = {
+        limit = { has_planet_flag = sh_local_rest@root }
+        timed_flag_days_left = { flag = sh_local_rest@root value <= 2870 }
+        sh_staff70_designation_$JOB$ = yes
+        free_jobs_of_type = { job = $JOB$ include_deprioritized_jobs = no value >= 50 }
+        root = {
+            sh_staff68_gap_$JOB$ = yes
+            NOR = { has_country_flag = sh_local_lock has_country_flag = sh_dev_live }
+        }
+    }
     NOR = {
         has_planet_flag = sh_local_rest
-        has_planet_flag = sh_local_rest@root
         has_planet_flag = sh_staff28_wait@root
         has_planet_flag = sh_staff29_hold
         has_planet_flag = sh_jobs47_pending
@@ -252,6 +276,100 @@ sh_staff46_idle_group = {
             is_being_assimilated = no
             can_work_specific_job = $JOB$
             prev = { habitability = { who = prev value >= 0.65 } }
+        }
+    }
+}
+
+# PLANET. A full review can also fill another local job. Compare two
+# eligible sets, counting a worker able to do either job only once.
+# Callers have already required 50 qualified residents for the requested
+# vacancy. Protect another real, enabled opening only if 50 local people
+# could actually fill it.
+sh_staff70_other = {
+    NOT = { has_forbidden_jobs = $OTHER$ }
+    free_jobs_of_type = { job = $OTHER$ include_deprioritized_jobs = no value >= 50 }
+    count_owned_pop_amount = {
+        count >= 50
+        limit = {
+            sh_labour66_available = yes
+            can_work_specific_job = $OTHER$
+        }
+    }
+}
+sh_staff70_union = {
+    count_owned_pop_amount = {
+        count >= $BOTH$
+        limit = {
+            sh_labour66_available = yes
+            OR = { can_work_specific_job = $JOB$ can_work_specific_job = $OTHER$ }
+        }
+    }
+}
+sh_staff70_competing = {
+    sh_staff70_other = { OTHER = $OTHER$ }
+    NOT = { sh_staff70_union = { JOB = $JOB$ OTHER = $OTHER$ BOTH = 100 } }
+}
+# Restrict the craft-shop preference to the occupation that benefits.
+sh_staff70_shop_artisan = { sh_craft32_shop = yes has_any_factory_zone = yes }
+sh_staff70_shop_foundry = { always = no }
+# Only a site preference. A re-evaluation cannot reserve a specific post.
+# Compare workers on this very planet, independently of founding species.
+sh_staff70_contested_technician = {
+    owner = { country_uses_food = yes resource_income_compare = { resource = food value < 0 } }
+    sh_staff70_competing = { JOB = technician OTHER = farmer }
+}
+sh_staff70_contested_farmer = {
+    owner = { resource_income_compare = { resource = energy value < 0 } }
+    sh_staff70_competing = { JOB = farmer OTHER = technician }
+}
+sh_staff70_contested_miner = {
+    owner = { resource_income_compare = { resource = energy value < 5 } }
+    sh_staff70_competing = { JOB = miner OTHER = technician }
+}
+sh_staff70_contested_foundry = {
+    OR = {
+        AND = {
+            owner = { is_catalytic_empire = yes }
+            sh_staff70_competing = { JOB = foundry OTHER = farmer }
+        }
+        AND = {
+            owner = { is_catalytic_empire = no }
+            sh_staff70_competing = { JOB = foundry OTHER = miner }
+        }
+    }
+}
+sh_staff70_contested_artisan = {
+    OR = {
+        AND = {
+            OR = { owner = { is_catalytic_empire = no } artisan_is_pearl_diver_trigger = yes }
+            sh_staff70_competing = { JOB = artisan OTHER = miner }
+        }
+        AND = {
+            OR = { owner = { is_catalytic_empire = yes } artisan_is_pearl_diver_trigger = yes }
+            sh_staff70_competing = { JOB = artisan OTHER = farmer }
+        }
+        # Pearl divers need both inputs. If each pair containing the
+        # artisan fits, still check the input pair and the three-way union.
+        AND = {
+            artisan_is_pearl_diver_trigger = yes
+            sh_staff70_other = { OTHER = miner }
+            sh_staff70_other = { OTHER = farmer }
+            OR = {
+                NOT = { sh_staff70_union = { JOB = miner OTHER = farmer BOTH = 100 } }
+                NOT = {
+                    count_owned_pop_amount = {
+                        count >= 150
+                        limit = {
+                            sh_labour66_available = yes
+                            OR = {
+                                can_work_specific_job = artisan
+                                can_work_specific_job = miner
+                                can_work_specific_job = farmer
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 }

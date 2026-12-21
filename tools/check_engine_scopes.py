@@ -481,7 +481,7 @@ def check_scopes(mod, docs, base):
     bridge=read(sidecar/'bridge.rs')
     for text,expected in (
             (schedule,{'sh_runtime40_ping','sh_runtime68_expire','sh_runtime69_wait','sh_runtime69_close'}),
-            (heartbeat,{'sh_runtime40_ack','sh_runtime65_check'}),
+            (heartbeat,{'sh_runtime40_ack','sh_runtime65_check','sh_probe70_check'}),
             (bridge,{'sh_player28','sh_runtime68_match','sh_runtime40_clear','sh_ticket39','sh_ticket39_','sh_bridge39_accept','sh_site63_accept','sh_exchange67_accept','sh_question62_accept','sh_cover54_accept','sh_posture42_accept'})):
         actual=set(re.findall(r'\bsh_\w+',text))
         if actual!=expected:
@@ -535,7 +535,9 @@ def check_scopes(mod, docs, base):
         if f'.{day} = \\"effect {effect} = yes\\"' not in schedule:
             raise ValueError('Missing connection deadline check')
     if (schedule.count('effect_file sihai40_{year}_{month}.txt')!=2
-            or schedule.count('effect_file sihai39_{year}_{month}.txt')!=1
+            or schedule.count('effect_file sihai39_{year}_{month}.txt')!=2
+            or not all(f'.{day} = \\"effect_file sihai39_{{year}}_{{month}}.txt\\"' in schedule for day in (28,29))
+            or 'if d>=2 && d<29' not in schedule
             or 'if d>=2 && d<20' not in schedule
             or 'self.sample_day!=Some(day)' not in schedule
             or 'if !lease.same_export_day(year,month,day)' not in schedule
@@ -547,7 +549,7 @@ def check_scopes(mod, docs, base):
     grant='sh_player28 = yes sh_runtime68_match = {{ A = {a} B = {b} C = {c} D = {d} ROWS = {size} }}'
     if ('sh_runtime68_match' not in conditions or grant not in bridge
             or not bridge.index(grant)<bridge.index('sh_runtime40_clear = yes')<bridge.index('SIHAI58 PLAN')
-            or '.29 = \\"effect sh_runtime68_expire = yes\\"' not in schedule
+            or '.30 = \\"effect sh_runtime68_expire = yes\\"' not in schedule
             or 'self.counts.matched_plans += 1' not in schedule
             or 'if !self.import_started || !self.imported || !self.pending.is_empty()' not in schedule):
         raise ValueError('Review one-use return authorization and count verification')
@@ -556,10 +558,14 @@ def check_scopes(mod, docs, base):
              'Rust / sh_runtime68_match','sh_runtime68_match')
     direct('sh_runtime65_check',('country',),dict.fromkeys('ABCD','100'))
     probe = heartbeat.split('fn probe(',1)[1].split('pub(super) fn line(',1)[0]
-    if (set(re.findall(r'\bsh_\w+',probe)) != {'sh_runtime65_check'}
+    if (set(re.findall(r'\bsh_\w+',probe)) != {'sh_runtime65_check','sh_probe70_check'}
+            or not probe.index('has_country_flag = sh_probe70_check') < probe.index('remove_country_flag = sh_probe70_check') < probe.index('SIHAI65 RETURN {a}')
             or 'check.phase==Phase::Returned && check.slot.0*12+check.slot.1+1==now' not in heartbeat
             or 'check.slot!=(year,month) || check.id!=ticket(fields)?' not in probe
-            or 'quarterly && day==28 && check.phase==Phase::Echoed' not in probe
+            or 'quarterly && matches!(day,28|29) && check.phase==Phase::Echoed' not in probe
+            or 'if !matches!(day,28|29) || self.due!=slot' not in schedule
+            or '*self.import_day.get_or_insert(day)!=day' not in schedule
+            or 'if d==30 && self.current.is_none() && self.import_day.is_none()' not in schedule
             or 'possible && check.phase==Phase::Sent' not in probe
             or 'sihai39_{year}_{month}.txt line: 1' not in probe
             or 'SIHAI65 RETURN {a} {b} {c} {d}' not in probe
@@ -604,7 +610,7 @@ def check_scopes(mod, docs, base):
     for purpose in ('firm','pact'):
         for verify in ('no','yes'):
             direct('sh_exchange67_accept',('country','country'),{'PURPOSE':purpose,'VERIFY':verify})
-    for project in ('colony','post','mega'):
+    for project in ('colony','post','mega','claim'):
         for verify in ('no','yes'):
             direct('sh_site63_accept',('country','country'),{'PROJECT':project,'VERIFY':verify})
     # Follow explicitly typed event edges only. A callback missing FROM data

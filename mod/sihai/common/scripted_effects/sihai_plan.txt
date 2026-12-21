@@ -71,6 +71,8 @@ sh_cancel_session = {
 }
 
 sh_end_plan = {
+    remove_country_flag = sh_claim70_bound
+    remove_country_flag = sh_claim70_served
     remove_country_flag = sh_site63_served
     remove_country_flag = sh_site63_colony
     remove_country_flag = sh_site63_post
@@ -165,8 +167,8 @@ sh_aim31_clear = {
     remove_country_flag = sh_aim31_edge
     remove_country_flag = sh_aim31_exchange
 }
-# No neighbour, report, trade signature or vote is used to pick a priority.
-# A priority is not a bill and cannot spend resources or authorize an action.
+# Revalidate the proposed instrument in the adopting country's scope.
+# A priority alone cannot spend resources or authorize an action.
 sh_aim31_choose = {
     remove_country_flag = sh_selected44_now
     sh_temper31_init = yes
@@ -254,6 +256,8 @@ sh_aim31_choose = {
                 sh_adopt65_changed = no
                 has_country_flag = sh_advice39_edge
                 NOT = { OR = { has_country_flag = sh_skip32_edge sh_admission39_edge = no sh_direction36_edge_open = no } }
+                OR = { NOT = { has_country_flag = sh_site63_guide_claim } sh_counterclaim = yes }
+                OR = { has_country_flag = sh_site63_guide_claim sh_site70_build = yes }
             }
             if = {
                 limit = { sh_028_active = yes is_difficulty > 2 }
@@ -528,6 +532,7 @@ sh_propose = {
         }
         28 = {
             modifier = { factor = 0 sh_asset_plan = no }
+            modifier = { factor = 0 sh_site70_build = no }
             modifier = { factor = 0 NOT = { has_country_flag = sh_aim31_edge } }
             modifier = { factor = 0 has_country_flag = sh_stage48_prepare }
             modifier = { factor = 1.5 has_country_flag = sh_aim31_edge }
@@ -558,6 +563,7 @@ sh_propose = {
         }
         12 = {
             modifier = { factor = 0 sh_counterclaim = no }
+            modifier = { factor = 0 sh_site70_contest = no }
             modifier = { factor = 0 NOT = { has_country_flag = sh_aim31_edge } }
             modifier = { factor = 0 has_country_flag = sh_stage48_prepare }
             modifier = { factor = 1.35 has_country_flag = sh_aim31_edge }
@@ -580,6 +586,10 @@ sh_propose = {
             modifier = { factor = 0.65 has_country_flag = sh_commons }
             modifier = { factor = 0 sh_costly_contest = yes }
             set_timed_country_flag = { flag = sh_bill_claim days = 375 }
+            if = {
+                limit = { has_country_flag = sh_site63_guide_claim }
+                set_timed_country_flag = { flag = sh_claim70_bound days = 376 }
+            }
         }
         16 = {
             modifier = { factor = 2 has_country_flag = sh_stage48_prepare }

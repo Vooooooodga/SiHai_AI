@@ -179,6 +179,10 @@ sh_inquest28_decide = {
             modifier = { factor = 0.75 sh_lesson39_wait = yes }
             modifier = { factor = 1.35 has_country_flag = sh_verify_position@from }
             modifier = { factor = 1.45 has_country_flag = sh_question62_draw }
+            # A partner reports its own balance only. It cannot change
+            # sh_outmatched, satisfy scrutiny or substitute for fresh intel.
+            modifier = { factor = 1.35 has_country_flag = sh_consult70_read has_country_flag = sh_consult70_weaker }
+            modifier = { factor = 0.55 has_country_flag = sh_consult70_read has_country_flag = sh_consult70_parity }
             modifier = { factor = 0.55 is_difficulty > 4 has_country_flag = sh_production_review@from has_resource = { type = energy amount < 1200 } }
             modifier = { factor = 0.45 sh_focus28_unfinished = yes }
             modifier = { factor = 0.55 sh_use_fleet_prior = yes has_country_flag = sh_parity@from has_country_flag = sh_read_short@from }
@@ -241,6 +245,10 @@ sh_inquest28_book = {
     log = "SIHAI OUTLOOK inquiry deferred"
 }
 sh_inquest28_stop = {
+    remove_country_flag = sh_consult70_open
+    remove_country_flag = sh_consult70_read
+    remove_country_flag = sh_consult70_weaker
+    remove_country_flag = sh_consult70_parity
     remove_country_flag = sh_inquest28_due
     remove_country_flag = sh_inquest28_timing
     remove_country_flag = sh_inquest28_hearing

@@ -38,6 +38,7 @@ const INPUTS: &[&str] = &[
     "early", "late", "low", "fragile", "risk", "open", "mixed", "contested", "revised", "dependent",
     "research", "settle", "pact", "thin", "reserve", "surplus", "connected",
     "site_colony", "site_post", "site_mega", "site_small", "site_inward",
+    "site_review", "site_claim", "site_repeat", "site_costly",
     "site_post_unclear", "site_colony_unclear", "site_mega_unclear", "site_minerals",
     "trade_firm", "trade_pact", "trade_mutual", "trade_uncertain",
     "trade_federation", "trade_contract", "trade_assembly",
@@ -233,15 +234,20 @@ fn productive_axis(f: &Facts) -> Option<&'static str> {
     }
 }
 
-// Choose only the purpose of an expansion bill, never its destination.
+// Choose one frontier instrument, never a destination or a claim target.
 // Inputs report the observing country's costs, plans and earlier attempts.
-// The legislature may choose a different bill, delay it or refuse it.
+// A live proposal may be delayed or refused but cannot change purpose.
 fn project(f: &Facts, ticket: Ticket) -> Option<&'static str> {
     let n = |k: &str| i32::from(f.contains(k));
     if !f.contains("settle") || f.contains("low") || f.contains("bio_hulls") {
         return None;
     }
     let caution = n("border") + n("fragile") + n("thin");
+    // A public claim against us makes a response possible. It supplies
+    // at most one extra point. Domestic doctrine and capacity dominate.
+    let contest = 1 + 2*n("edge_ethic") + n("edge_intense") + n("edge_authority")
+        + n("edge_civic") + n("site_repeat") - 2*n("site_costly")
+        - n("site_inward") - n("gap_fleet") - caution;
     let draws = tie_draws(ticket);
     let options = [
         ("colony", 2 + 2*n("site_small") + n("early") + n("site_inward")
@@ -250,9 +256,11 @@ fn project(f: &Facts, ticket: Ticket) -> Option<&'static str> {
             - 2*n("site_inward") - caution - 2*n("site_post_unclear")),
         ("mega", 1 + 2*n("late") + n("lab_civic") + n("lab_ethic") + n("site_inward")
             - caution - 2*n("site_mega_unclear")),
+        ("claim", contest),
     ];
     options.into_iter().enumerate()
-        .filter(|(_, (kind,_))| f.contains(&format!("site_{kind}")))
+        .filter(|(_, (kind,_))| f.contains(&format!("site_{kind}"))
+            && (*kind!="claim" || contest>0 && !f.contains("fragile") && !f.contains("thin")))
         .max_by_key(|(i,(kind,score))| {
             let delay = !f.contains("committed") && staffing_gap(f, kind);
             (*score - 2*i32::from(delay), draws[*i])
@@ -304,6 +312,7 @@ fn choose(f: &Facts, ticket: Ticket) -> Result<(&'static str, bool), &'static st
     }
     let pressure = n("border") + n("gap_fleet") + n("risk") * (1 - n("mixed"));
     let external = exchange(f, ticket);
+    let frontier = project(f,ticket);
     let ticket = tie_draws(ticket);
     // The game refuses every new civil bill inside the 12-month horizon.
     // Select only among the earliest viable deficits. Existing useful work
@@ -338,7 +347,7 @@ fn choose(f: &Facts, ticket: Ticket) -> Result<(&'static str, bool), &'static st
                       + n("dependent") + pressure*n("thin"),
             "lab" if has("research") && !has("low") =>
                 2*n("gap_technology") + n("surplus") + n("pact") + n("late") - pressure,
-            "edge" if has("settle") && !has("low") =>
+            "edge" if has("settle") && !has("low") && (!has("site_review") || frontier.is_some()) =>
                 2*n("early") + n("reserve") + n("surplus") - 2*n("fragile") - pressure*(1+n("thin")),
             "exchange" if has("connected") && !has("low") => {
                 let Some((_, value)) = external else { continue };
@@ -435,6 +444,8 @@ fn main() -> Result<(), &'static str> {
         Some("--resume") => LaunchMode::Resume,
         #[cfg(windows)]
         Some("--menu") => LaunchMode::Menu,
+        #[cfg(all(target_os="macos",target_arch="aarch64"))]
+        Some("--local") => LaunchMode::Menu,
         _ => return Err("expected a supported launch mode and package arguments"),
     };
     schedule::start(args,mode)
@@ -459,6 +470,12 @@ fn compile(rows: Vec<(Ticket,Facts)>, civil_window: bool, nonce: Ticket) -> Resu
             return Err("wrong request class for ticket");
         }
         let firm = facts.contains("trade_firm");
+        if (facts.contains("site_repeat") || facts.contains("site_costly")) && !facts.contains("site_claim")
+            || facts.contains("site_claim") && !facts.contains("site_review")
+            || facts.contains("site_review") && (!facts.contains("civil") || !facts.contains("settle")
+                || facts.contains("bio_hulls")) {
+            return Err("inconsistent counterclaim evidence");
+        }
         let forum = facts.contains("trade_pact");
         if facts.contains("connected") != (firm || forum)
             || (firm && !facts.contains("auth_corporate"))

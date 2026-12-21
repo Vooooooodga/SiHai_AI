@@ -11,6 +11,18 @@ sh_probe_drop = {
 # Leave historical diplomatic penalties, attention locks and vanilla tasks alone.
 sh_probe_disconnect = {
     if = {
+        limit = { has_country_flag = sh_consult70_witness@$PEER$ }
+        # This partner supplied no information about the observer's own
+        # strength. Drop its message, not the independent frontier review.
+        remove_country_flag = sh_consult70_open
+        remove_country_flag = sh_consult70_witness@$PEER$
+        remove_country_flag = sh_consult70_parity
+        remove_country_flag = sh_consult70_weaker
+        remove_country_flag = sh_consult70_read
+    }
+    remove_country_flag = sh_consult70_ai@$PEER$
+    remove_country_flag = sh_consult70_human@$PEER$
+    if = {
         limit = { has_country_flag = sh_inquest28_peer@$PEER$ }
         sh_inquest28_stop = yes
         remove_country_flag = sh_inquest28_peer@$PEER$

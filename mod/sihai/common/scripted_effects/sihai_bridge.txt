@@ -79,6 +79,40 @@ sh_bridge39_export = {
             # expansion plans, prior survey and records of its own attempts.
             if = {
                 limit = { is_difficulty > 2 has_ai_expansion_plan = yes country_uses_bio_ships = no }
+                log = "SIHAI39 site_review \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
+                # One observed rival may justify a counterclaim. Never export
+                # a country ID, destination, fleet total or private opponent data.
+                if = {
+                    limit = {
+                        sh_claim70_open = yes
+                        sh_costly_contest = no
+                        NOT = { sh_risk46 = { MONTHS = 24 } }
+                        NOR = {
+                            has_country_flag = sh_claim70_cooldown
+                            has_country_flag = sh_claim70_sample
+                            has_country_flag = sh_plan_live
+                            has_country_flag = sh_debate
+                            has_country_flag = sh_bill_claim
+                            has_country_flag = sh_bill_site
+                        }
+                    }
+                    random_neighbor_country = {
+                        limit = { sh_claim70_response = yes }
+                        prev = {
+                            set_timed_country_flag = { flag = sh_claim70_named@prev days = 18 }
+                            set_timed_country_flag = { flag = sh_claim70_sample days = 19 }
+                            log = "SIHAI39 site_claim \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
+                            if = {
+                                limit = { has_country_flag = sh_repeated_claim@prev }
+                                log = "SIHAI39 site_repeat \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
+                            }
+                            if = {
+                                limit = { OR = { has_country_flag = sh_strain_claim has_country_flag = sh_recent_defeat } }
+                                log = "SIHAI39 site_costly \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
+                            }
+                        }
+                    }
+                }
                 if = { limit = { sh_site63_colony_open = yes } log = "SIHAI39 site_colony \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
                 if = { limit = { sh_large_project = yes } log = "SIHAI39 site_mega \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
                 if = {
@@ -287,7 +321,9 @@ sh_bridge39_export = {
             if = { limit = { sh_adapt39_avoid = { KIND = site } } log = "SIHAI39 edge_avoid \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
             if = { limit = { is_difficulty > 2 has_country_flag = sh_strain_site } log = "SIHAI39 edge_strain \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
             if = { limit = { has_country_flag = sh_path34_edge sh_direction34_edge_support = yes sh_direction34_review = no } log = "SIHAI39 edge_path \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-            if = { limit = { OR = { has_country_flag = sh_skip32_edge sh_admission39_edge = no sh_direction36_edge_open = no } } log = "SIHAI39 edge_blocked \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+            # Admission already requires a project. ROOT here is the reporting
+            # player, so keep the AI's local chart witness out of this path.
+            if = { limit = { OR = { has_country_flag = sh_skip32_edge sh_admission39_edge = no } } log = "SIHAI39 edge_blocked \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
             if = { limit = { OR = { is_fanatic_xenophile = yes is_fanatic_pacifist = yes is_fanatic_egalitarian = yes } } log = "SIHAI39 exchange_intense \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
             if = { limit = { OR = { has_country_flag = sh_temper31_outward } } log = "SIHAI39 exchange_temper \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
             if = { limit = { sh_context39_exchange = yes } log = "SIHAI39 exchange_context \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
@@ -399,7 +435,25 @@ sh_bridge39_accept = {
             OR = {
                 AND = { has_country_flag = sh_offer39_home sh_admission39_home = yes }
                 AND = { has_country_flag = sh_offer39_lab sh_admission39_lab = yes }
-                AND = { has_country_flag = sh_offer39_edge sh_admission39_edge = yes }
+                AND = {
+                    has_country_flag = sh_offer39_edge sh_admission39_edge = yes
+                    OR = {
+                        NOT = { has_country_flag = sh_site63_offer_claim }
+                        AND = {
+                            has_country_flag = sh_claim70_sample
+                            sh_claim70_open = yes sh_costly_contest = no
+                            NOT = { sh_risk46 = { MONTHS = 24 } }
+                            NOR = {
+                                has_country_flag = sh_claim70_cooldown has_country_flag = sh_plan_live
+                                has_country_flag = sh_debate has_country_flag = sh_bill_claim has_country_flag = sh_bill_site
+                            }
+                            any_neighbor_country = {
+                                prev = { has_country_flag = sh_claim70_named@prev }
+                                sh_claim70_response = yes
+                            }
+                        }
+                    }
+                }
                 AND = {
                     has_country_flag = sh_offer39_exchange
                     sh_admission39_exchange = yes
@@ -446,6 +500,18 @@ sh_bridge39_accept = {
             limit = { has_country_flag = sh_site63_offer_mega }
             set_timed_country_flag = { flag = sh_site63_guide_mega days = 359 }
             log = "SIHAI44 PROJECT mega \\[This.sh_trace44_a] \\[This.sh_trace44_b] \\[This.sh_trace44_c] \\[This.sh_trace44_d]"
+        }
+        else_if = {
+            limit = { has_country_flag = sh_site63_offer_claim }
+            # Outlast the latest possible hearing (359) and bill (375).
+            # No re-use of the previous peer even if the plan ends early.
+            random_neighbor_country = {
+                limit = { prev = { has_country_flag = sh_claim70_named@prev } }
+                prev = { set_timed_country_flag = { flag = sh_claim70_peer@prev days = 750 } }
+            }
+            set_timed_country_flag = { flag = sh_claim70_cooldown days = 751 }
+            set_timed_country_flag = { flag = sh_site63_guide_claim days = 359 }
+            log = "SIHAI44 PROJECT claim \\[This.sh_trace44_a] \\[This.sh_trace44_b] \\[This.sh_trace44_c] \\[This.sh_trace44_d]"
         }
         if = {
             limit = {
@@ -939,6 +1005,7 @@ sh_trace44_clear = {
     remove_country_flag = sh_site63_guide_post
     remove_country_flag = sh_site63_guide_mega
     remove_country_flag = sh_site63_guide_colony
+    remove_country_flag = sh_site63_guide_claim
     remove_country_flag = sh_question62_due
     remove_country_flag = sh_review47_pending
     remove_country_flag = sh_trace44_live

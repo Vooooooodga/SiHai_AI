@@ -1,5 +1,51 @@
 namespace = sihaiwater
 
+# ROOT accepted the migration treaty, FROM proposed it. A later signing
+# closes the old observation, including during a lapse in confirmation.
+# Start no new observation unless both countries are eligible AIs.
+country_event = {
+    id = sihaiwater.7020
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        is_multiplayer = no
+        exists = from
+        NOT = { is_same_value = from }
+        OR = {
+            AND = { is_ai = yes is_country_type = default }
+            from = { is_ai = yes is_country_type = default }
+        }
+    }
+    immediate = {
+        if = {
+            limit = { is_ai = yes is_country_type = default }
+            sh_mig70_drop = { PEER = from }
+        }
+        from = {
+            if = {
+                limit = { is_ai = yes is_country_type = default }
+                sh_mig70_drop = { PEER = root }
+            }
+        }
+        if = {
+            limit = {
+                has_global_flag = sh_runtime40_ready
+                sh_mig70_actor = yes
+                has_communications = from
+                from = { sh_mig70_actor = yes has_communications = root }
+            }
+            sh_bond28_prime = { PEER = from }
+            set_timed_country_flag = { flag = sh_mig70_signed@from days = 6 }
+            country_event = { id = sihaiwater.428 days = 2 scopes = { from = from } }
+            from = {
+                sh_bond28_prime = { PEER = root }
+                set_timed_country_flag = { flag = sh_mig70_signed@root days = 6 }
+                country_event = { id = sihaiwater.428 days = 2 scopes = { from = root } }
+            }
+        }
+    }
+}
+
 # ROOT accepted, FROM proposed. Only an eligible AI can keep its own notes.
 country_event = {
     id = sihaiwater.427
@@ -48,6 +94,18 @@ country_event = {
             limit = { has_country_flag = sh_bond28_watch@from }
             sh_bond28_read = yes
         }
+        if = {
+            limit = { has_country_flag = sh_mig70_signed@from }
+            remove_country_flag = sh_mig70_signed@from
+            if = {
+                limit = {
+                    sh_mig70_pair = yes
+                    NOR = { sh_attribution = { PEER = from } sh_disputed = { PEER = from } }
+                }
+                set_timed_country_flag = { flag = sh_mig70_watch@from days = 10800 }
+                log = "SIHAI MIGRATION treaty observed without prior attribution"
+            }
+        }
         sh_bond28_record = yes
     }
 }
@@ -88,11 +146,45 @@ country_event = {
         if = {
             limit = { sh_bond28_pair = yes sh_bond28_same = { PEER = from } }
             sh_bond28_read = yes
+            if = {
+                limit = { has_country_flag = sh_mig70_watch@from }
+                sh_mig70_consider = yes
+            }
         }
         else_if = {
             limit = { is_at_war_with = from }
             sh_bond28_stop = { PEER = from }
         }
         else = { sh_bond28_forget = { PEER = from } }
+    }
+}
+
+# No second attempt on a retained pact. An interrupted or changed
+# decision cannot be inherited by a new treaty with the same party.
+country_event = {
+    id = sihaiwater.7021
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        has_global_flag = sh_runtime40_ready
+        sh_028_active = yes
+        exists = from
+        has_country_flag = sh_mig70_authority
+        OR = { has_country_flag = sh_mig70_spy@from has_country_flag = sh_mig70_losses@from }
+    }
+    immediate = {
+        remove_country_flag = sh_mig70_authority
+        if = {
+            limit = {
+                sh_mig70_room = yes
+                OR = {
+                    AND = { has_country_flag = sh_mig70_spy@from sh_mig70_incident = yes }
+                    AND = { has_country_flag = sh_mig70_losses@from sh_mig70_breaches = yes }
+                }
+            }
+            sh_mig70_decide = yes
+        }
+        else = { log = "SIHAI MIGRATION review lapsed" }
+        sh_mig70_drop = { PEER = from }
     }
 }

@@ -206,29 +206,85 @@ sh_coalition = {
     OR = { has_federation = yes sh_contract = yes sh_assembly = yes }
 }
 
-sh_counterclaim = {
+# Called in neighbour scope. PREV, not the human ROOT of the November
+# exporter, is the country weighing the cost of its own response.
+sh_claim70_rival = {
+    is_country_type = default
+    has_communications = prev
+    prev = {
+        has_communications = prev
+        has_rival = prev
+        NOT = { has_country_flag = sh_lost_to@prev }
+        has_intel = { who = prev intel = relative_fleet }
+        NOT = { has_stale_intel = { who = prev intel = relative_fleet } }
+        relative_power = { who = prev category = fleet value > equivalent }
+        sh_mandate28_peer_affordable = { PEER = prev }
+        NOR = { has_defensive_pact = prev has_non_aggression_pact = prev is_in_federation_with = prev has_commercial_pact = prev }
+    }
+}
+sh_claim70_response = {
+    # The rival actually made a claim on us. The observer knows this
+    # through on_claim_system. No access to claims against third parties.
+    prev = {
+        has_country_flag = sh_incoming_claim@prev
+        NOR = { has_country_flag = sh_hurt28_relief@prev has_truce = prev }
+    }
+    sh_claim70_rival = yes
+}
+sh_claim70_open = {
     sh_diplomatic_capacity = yes
     is_pacifist = no
     NOT = { has_crisis_level = crisis_level_2 }
     has_potential_claims = yes
     num_rivals > 0
-    any_neighbor_country = {
-        has_communications = root
-        is_country_type = default
-        root = {
-            has_communications = prev
-            has_rival = prev
-            NOT = { has_country_flag = sh_lost_to@prev }
-            has_intel = { who = prev intel = relative_fleet }
-            relative_power = { who = prev category = fleet value > equivalent }
-            sh_mandate28_peer_affordable = { PEER = prev }
-            NOR = { has_defensive_pact = prev has_non_aggression_pact = prev is_in_federation_with = prev has_commercial_pact = prev }
-        }
-    }
     has_country_flag = sh_guard
     used_naval_capacity_percent > 0.5
     has_resource = { type = alloys amount > 500 }
     NOR = { has_country_flag = sh_many_fronts has_country_flag = sh_loss has_country_flag = sh_notice has_country_flag = sh_edge_gap }
+}
+sh_counterclaim = {
+    sh_claim70_open = yes
+    # Inlined sh_claim70_rival: this also runs inside several nested budget
+    # predicates. The same neighbour must pass both political and intel checks.
+    any_neighbor_country = {
+        is_country_type = default
+        has_communications = prev
+        prev = {
+            has_communications = prev
+            has_rival = prev
+            NOT = { has_country_flag = sh_lost_to@prev }
+            has_intel = { who = prev intel = relative_fleet }
+            NOT = { has_stale_intel = { who = prev intel = relative_fleet } }
+            relative_power = { who = prev category = fleet value > equivalent }
+            sh_mandate28_peer_affordable = { PEER = prev }
+            NOR = { has_defensive_pact = prev has_non_aggression_pact = prev is_in_federation_with = prev has_commercial_pact = prev }
+            OR = {
+                NOR = { has_country_flag = sh_claim70_bound has_country_flag = sh_site63_guide_claim }
+                AND = {
+                    has_country_flag = sh_claim70_peer@prev
+                    has_country_flag = sh_incoming_claim@prev
+                    sh_costly_contest = no
+                    NOR = { has_country_flag = sh_hurt28_relief@prev has_truce = prev }
+                }
+            }
+        }
+    }
+}
+
+# The authorization for a different purpose can never unblock this
+# year's bill. Old campaigns with no active purpose keep the local vote.
+sh_site70_build = {
+    NOT = { has_country_flag = sh_site63_guide_claim }
+    OR = {
+        NOR = { has_country_flag = sh_site63_guide_colony has_country_flag = sh_site63_guide_post has_country_flag = sh_site63_guide_mega }
+        AND = { has_country_flag = sh_site63_guide_colony sh_site63_colony_open = yes }
+        AND = { has_country_flag = sh_site63_guide_post sh_site63_post_open = yes }
+        AND = { has_country_flag = sh_site63_guide_mega sh_large_project = yes }
+    }
+}
+sh_site70_contest = {
+    OR = { has_country_flag = sh_site63_guide_claim NOT = { has_country_flag = sh_claim70_cooldown } }
+    NOR = { has_country_flag = sh_site63_guide_colony has_country_flag = sh_site63_guide_post has_country_flag = sh_site63_guide_mega }
 }
 
 sh_joint_capacity = {
@@ -835,8 +891,8 @@ sh_course48_feasible = {
         AND = {
             has_country_flag = sh_aim31_edge
             OR = {
-                sh_asset_plan = yes
-                AND = { sh_counterclaim = yes sh_costly_contest = no }
+                AND = { sh_site70_build = yes sh_asset_plan = yes }
+                AND = { sh_site70_contest = yes sh_counterclaim = yes sh_costly_contest = no }
             }
         }
         AND = {

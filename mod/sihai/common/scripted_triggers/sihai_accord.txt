@@ -292,6 +292,7 @@ sh_joint_stance = {
         any_relation = {
             sh_open_science_peer = yes
             root = {
+                sh_rep70_renew = { PEER = prev }
                 OR = {
                     has_country_flag = sh_access_used@prev
                     AND = {
@@ -443,6 +444,7 @@ sh_pass37_security = {
 }
 # For new, sincere access only. No retroactive cancellation of pledges.
 sh_pass37_consent = {
+    sh_rep70_renew = { PEER = $PEER$ }
     OR = {
         sh_pass37_security = no
         has_defensive_pact = $PEER$

@@ -3,4 +3,5 @@ on_sign_commercial_pact = { events = { sihaiwater.427 } }
 on_sign_defensive_pact = { events = { sihaiwater.427 } }
 on_sign_non_aggression_pact = { events = { sihaiwater.427 } }
 on_sign_research_pact = { events = { sihaiwater.427 } }
+on_sign_migration_pact = { events = { sihaiwater.7020 } }
 on_yearly_pulse_country = { events = { sihaiwater.429 } }

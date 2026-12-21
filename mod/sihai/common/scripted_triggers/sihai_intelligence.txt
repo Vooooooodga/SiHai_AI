@@ -23,6 +23,22 @@ sh_probe_option = {
 # 4.6.2 Gather Information base price 20 influence and 4 energy upkeep.
 # Used before dispatch and in the native selector, never for a running operation.
 sh_probe_cost = {
+    # The hearing's own 90-day pace cost must not veto its selection.
+    # Apply the same outstanding work checks to the native network and
+    # operation selectors. A running vanilla mission is never cancelled.
+    NOR = {
+        has_country_flag = sh_envoy28_open
+        has_country_flag = sh_access_window
+        has_country_flag = sh_access_out
+        has_country_flag = sh_gate_due
+        has_country_flag = sh_gate_review
+        has_country_flag = sh_asking
+        has_country_flag = sh_report
+        has_country_flag = sh_deferred
+        has_country_flag = sh_market_review
+        has_country_flag = sh_ward_pending
+        has_country_flag = sh_joint_reserve
+    }
     resource_income_compare = { resource = energy value > 4 }
     OR = {
         is_difficulty < 3
