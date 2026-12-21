@@ -101,7 +101,7 @@ impl Calendar {
         }
         if token == "BEGIN" {
             let next = match self.published {
-                None => (self.first,2),
+                None => lease.first_quarter()?,
                 Some((y,11)) => (y+1,2),
                 Some((y,m)) => (y,m+3),
             };
@@ -133,7 +133,7 @@ impl Calendar {
     }
 }
 
-pub(super) fn start(mut args: impl Iterator<Item=OsString>) -> Result<()> {
+pub(super) fn start(mut args: impl Iterator<Item=OsString>, resume:bool) -> Result<()> {
     let source = PathBuf::from(args.next().ok_or("source required")?);
     let root = PathBuf::from(args.next().ok_or("new absolute profile path required")?);
     let entry = PathBuf::from(args.next().ok_or("protected entry required")?);
@@ -150,6 +150,11 @@ pub(super) fn start(mut args: impl Iterator<Item=OsString>) -> Result<()> {
     #[cfg(not(windows))]
     let root = root.canonicalize().map_err(|_| "profile path")?;
     super::profile::prepare(&source,&root)?;
+    if resume {
+        if root.parent()!=Some(source.as_path()) { return Err("expected profile directly under package"); }
+        super::profile::stage_save(&source.join("import/continue.sav"),&root)?;
+        eprintln!("Use Load Game and choose the isolated non-Ironman single-player copy.");
+    }
     let mut commands = String::new();
     for year in first..=last {
         for month in 1..=12 {
@@ -164,7 +169,7 @@ pub(super) fn start(mut args: impl Iterator<Item=OsString>) -> Result<()> {
     }
     publish(&root,"commands_at_date.txt",&commands)?;
     let mut runtime = super::runtime::Runtime::launch(&entry,&root)?;
-    let result = watch(root,first,last,seconds,&mut runtime);
+    let result = watch(root,first,last,seconds,resume,&mut runtime);
     if let Err(reason) = result {
         eprintln!("Sihai planning stopped: {reason}. Exit the game via its menu. No restart.");
     }
@@ -173,8 +178,9 @@ pub(super) fn start(mut args: impl Iterator<Item=OsString>) -> Result<()> {
     result.and(exit)
 }
 
-fn watch(root: PathBuf,first:u32,last:u32,seconds:u32,runtime:&mut super::runtime::Runtime) -> Result<()> {
+fn watch(root: PathBuf,first:u32,last:u32,seconds:u32,resume:bool,runtime:&mut super::runtime::Runtime) -> Result<()> {
     let mut lease = super::heartbeat::Lease::default();
+    if !resume { lease.start((first,1))?; }
     let mut state = Calendar {root,first,last,current:None,published:None,data:String::new(),
         pending:super::Proposals::new(),vetoed:0,accepted:0,imported:false};
     let path = state.root.join("logs/game.log");
@@ -253,6 +259,27 @@ fn watch(root: PathBuf,first:u32,last:u32,seconds:u32,runtime:&mut super::runtim
                         normalized = record.replacen("common\\scripted_effects\\","common/scripted_effects/",1);
                         normalized.as_str()
                     } else { record };
+                    let message=record;
+                    if message.ends_with(". SIHAI43 RESUME") && message.contains("sihai_start.txt line:") {
+                        let (y,m,d)=date(message)?;
+                        if !resume || !(first..=last).contains(&y) || !(1..=12).contains(&m)
+                            || !(1..=30).contains(&d) { return Err("unexpected load or invalid date"); }
+                        let next = if d<2 { (y,m) } else if m==12 { (y+1,1) } else { (y,m+1) };
+                        if next.0>last { return Err("no complete activation window remains"); }
+                        lease.start(next)?;
+                        // Scheduled imports from before the load have no matching export.
+                        // Pre-fill only those orphan reads with harmless log entries.
+                        if d>=2 && d<14 {
+                            publish(&state.root,&format!("sihai40_{y}_{m}.txt"),"log = SIHAI43_SKIP_OLD_PING\n")?;
+                        }
+                        if d>=2 && d<28 && matches!(m,2|5|8|11) {
+                            publish(&state.root,&format!("sihai39_{y}_{m}.txt"),"log = SIHAI43_SKIP_OLD_BATCH\n")?;
+                        }
+                        eprintln!("Loaded at {y}.{m}.{d}; first fresh cycle {}.{}",next.0,next.1);
+                    }
+                    if resume && message.contains("sihai_start.txt line:") && message.contains(". SIHAI START ") {
+                        return Err("expected a loaded campaign, not a new game");
+                    }
                     let complete = state.published.filter(|_| state.imported && state.pending.is_empty());
                     lease.line(record,&state.root,first,last,runtime,complete)?;
                     state.line(record,&lease,runtime)?;

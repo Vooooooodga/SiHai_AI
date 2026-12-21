@@ -68,7 +68,7 @@ sh_conf39_review = {
         sh_rep28_clear_credit = { PEER = from }
         remove_country_flag = sh_prompt@from
         remove_country_flag = sh_two_prompt@from
-        log = "SIHAI CONFIDENTIAL disclosure restricted [Root.GetName] / [From.GetName]"
+        log = "SIHAI CONFIDENTIAL disclosure restricted \\[Root.GetName] / \\[From.GetName]"
     }
 }
 

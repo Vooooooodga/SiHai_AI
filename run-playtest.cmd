@@ -1,5 +1,7 @@
 @echo off
 setlocal EnableExtensions DisableDelayedExpansion
+set "ERRORLEVEL="
+set "RANDOM="
 rem Keep the source path free of a trailing slash for Windows argument quoting.
 for %%D in ("%~dp0.") do set "src=%%~fD"
 if not exist "%src%\SihaiAI.exe" goto missing
@@ -32,6 +34,7 @@ if not defined game goto invalid
 
 :validate
 setlocal EnableDelayedExpansion
+if "!src:~-1!"=="\" set "src=!src:~0,-1!"
 set "game=!game:"=!"
 set "game=!game:/=\!"
 if not "!game:~1,2!"==":\" goto invalid
@@ -40,9 +43,19 @@ if not exist "!game!" goto invalid
 if exist "!game!\" goto invalid
 set "profile=!src!\SihaiSession.!RANDOM!.!RANDOM!.!RANDOM!"
 if exist "!profile!" goto collision
+set "mode=--play"
+if not exist "!src!\import\continue.sav" goto launch
+if exist "!src!\import\continue.sav\" goto invalidImport
+echo Found import\continue.sav. Use a backup of a single-player non-Ironman save only.
+echo Difficulty rules may change. Select the isolated copy in Load Game.
+"!SystemRoot!\System32\choice.exe" /C YN /N /M "Continue with a new isolated copy? [Y/N] "
+if not "!errorlevel!"=="1" goto cancelled
+set "mode=--resume"
+
+:launch
 echo Game: "!game!"
 echo New profile: "!profile!"
-"!src!\SihaiAI.exe" --play "!src!" "!profile!" "!game!" 2200 500 86400
+"!src!\SihaiAI.exe" !mode! "!src!" "!profile!" "!game!" 2200 500 86400
 set "rc=!errorlevel!"
 if "!rc!"=="0" exit /b 0
 echo SihaiAI exited with status !rc!. No retry.
@@ -71,6 +84,12 @@ if not "%library:~1,2%"==":\" exit /b 0
 if exist "%library%\steamapps\common\Stellaris\stellaris.exe" set "game=%library%\steamapps\common\Stellaris\stellaris.exe"
 exit /b 0
 
+:cancelled
+echo Cancelled. No game launched.
+exit /b 0
+:invalidImport
+echo Expected a file at import\continue.sav, not a directory.
+goto failed
 :missing
 echo Missing SihaiAI.exe or mod\sihai.mod. Extract the complete Windows package first.
 goto failed

@@ -3,7 +3,7 @@ namespace = sihaiwater
 # Record the first actual branch during this optional influence window.
 # ROOT is the colony. Its owner is a trading partner, not the investor.
 carrier_event = {
-    id = sihaiwater.6393
+    id = sihaiwater.6493
     hide_window = yes
     is_triggered_only = yes
     trigger = {

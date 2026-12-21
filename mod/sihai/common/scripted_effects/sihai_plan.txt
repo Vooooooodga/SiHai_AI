@@ -326,12 +326,14 @@ sh_review41_track = {
         limit = { sh_course48_feasible = yes }
         sh_track41_open_axis = yes
         sh_propose = yes
-        if = { limit = { OR = { has_country_flag = sh_bill_lab has_country_flag = sh_bill_site has_country_flag = sh_bill_claim has_country_flag = sh_bill_civic has_country_flag = sh_bill_firm has_country_flag = sh_bill_pact } } sh_review_bill = yes }
     }
     else = {
         if = {
             limit = { is_at_war = no sh_urgent_front = no sh_course48_short = no NOT = { has_country_flag = sh_after_war } }
-            sh_track41_blocked_axis = yes
+            if = { limit = { has_country_flag = sh_aim31_lab } sh_track41_blocked = { AXIS = lab } }
+            else_if = { limit = { has_country_flag = sh_aim31_home } sh_track41_blocked = { AXIS = home } }
+            else_if = { limit = { has_country_flag = sh_aim31_exchange } sh_track41_blocked = { AXIS = exchange } }
+            else_if = { limit = { has_country_flag = sh_aim31_edge } sh_track41_blocked = { AXIS = edge } }
             log = "SIHAI COURSE no eligible project"
         }
     }
@@ -341,12 +343,6 @@ sh_track41_open_axis = {
     else_if = { limit = { has_country_flag = sh_aim31_home } sh_track41_open = { AXIS = home } }
     else_if = { limit = { has_country_flag = sh_aim31_exchange } sh_track41_open = { AXIS = exchange } }
     else_if = { limit = { has_country_flag = sh_aim31_edge } sh_track41_open = { AXIS = edge } }
-}
-sh_track41_blocked_axis = {
-    if = { limit = { has_country_flag = sh_aim31_lab } sh_track41_blocked = { AXIS = lab } }
-    else_if = { limit = { has_country_flag = sh_aim31_home } sh_track41_blocked = { AXIS = home } }
-    else_if = { limit = { has_country_flag = sh_aim31_exchange } sh_track41_blocked = { AXIS = exchange } }
-    else_if = { limit = { has_country_flag = sh_aim31_edge } sh_track41_blocked = { AXIS = edge } }
 }
 sh_track41_open = {
     remove_country_flag = sh_miss41_$AXIS$
@@ -499,7 +495,7 @@ sh_propose = {
             modifier = { factor = 0.65 is_xenophobe = yes }
             modifier = { factor = 1.2 has_country_flag = sh_stakes39_share }
             modifier = { factor = 1.16 sh_adapt39_prefer = { KIND = pact } NOT = { has_country_flag = sh_learned_pact } }
-            modifier = { factor = 0.78 sh_adapt39_avoid = { KIND = pact } NOR = { has_country_flag = sh_strain_pact has_country_flag = sh_account28_soft_pact } }
+            modifier = { factor = 0.78 sh_adapt39_avoid = { KIND = pact } NOT = { has_country_flag = sh_strain_pact } }
             modifier = { factor = 1.25 has_country_flag = sh_advice39_exchange sh_mode30_civil = yes sh_admission39_exchange = yes }
             modifier = { factor = 1.35 is_difficulty > 2 has_country_flag = sh_learned_pact }
             modifier = { factor = 0.5 is_difficulty > 2 has_country_flag = sh_strain_pact }
@@ -526,7 +522,7 @@ sh_propose = {
             modifier = { factor = 1.35 has_country_flag = sh_chart28_route NOT = { has_country_flag = sh_settle_consolidate } sh_settle_outpost_cost = yes }
             modifier = { factor = 1.2 has_country_flag = sh_stakes39_local }
             modifier = { factor = 1.16 sh_adapt39_prefer = { KIND = site } NOT = { has_country_flag = sh_learned_site } }
-            modifier = { factor = 0.78 sh_adapt39_avoid = { KIND = site } NOR = { has_country_flag = sh_strain_site has_country_flag = sh_account28_soft_site } }
+            modifier = { factor = 0.78 sh_adapt39_avoid = { KIND = site } NOT = { has_country_flag = sh_strain_site } }
             modifier = { factor = 1.25 has_country_flag = sh_advice39_edge sh_mode30_civil = yes sh_admission39_edge = yes }
             modifier = { factor = 1.35 is_difficulty > 2 has_country_flag = sh_learned_site }
             modifier = { factor = 0.5 is_difficulty > 2 has_country_flag = sh_strain_site }
@@ -552,7 +548,7 @@ sh_propose = {
             modifier = { factor = 1.1 is_authoritarian = yes }
             modifier = { factor = 0.55 has_federation = yes }
             modifier = { factor = 1.16 sh_adapt39_prefer = { KIND = claim } NOT = { has_country_flag = sh_learned_claim } }
-            modifier = { factor = 0.78 sh_adapt39_avoid = { KIND = claim } NOR = { has_country_flag = sh_strain_claim has_country_flag = sh_account28_soft_claim } }
+            modifier = { factor = 0.78 sh_adapt39_avoid = { KIND = claim } NOT = { has_country_flag = sh_strain_claim } }
             modifier = { factor = 1.35 is_difficulty > 2 has_country_flag = sh_learned_claim }
             modifier = { factor = 0.5 is_difficulty > 2 has_country_flag = sh_strain_claim }
             modifier = { factor = 1.18 has_country_flag = sh_uneasy }
@@ -1016,7 +1012,13 @@ sh_basic34_tick = {
     if = {
         limit = { sh_mode30_alarm = yes }
         sh_mode30_enter = { CODE = 6 }
-        if = { limit = { has_country_flag = sh_d35_ready } sh_balance31_review = yes }
+        # Inline the urgent branch to stay below the engine effect depth.
+        if = {
+            limit = { has_country_flag = sh_d35_ready sh_risk46 = { MONTHS = 2 } sh_balance31_covered = no }
+            sh_focus34_clear = yes
+            sh_cover46 = yes
+            log = "SIHAI BALANCE urgent \\[This.GetName]"
+        }
     }
     else_if = { limit = { is_at_war = yes } sh_mode30_enter = { CODE = 5 } }
 }

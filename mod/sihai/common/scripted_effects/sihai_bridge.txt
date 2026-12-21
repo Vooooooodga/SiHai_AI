@@ -39,88 +39,88 @@ sh_bridge39_export = {
             # permits the next annual request without a second same-year one.
             set_timed_country_flag = { flag = sh_consult39_rest days = 359 }
             sh_ticket42_draw = yes
-            log = "SIHAI39 civil"
-            if = { limit = { sh_early = yes } log = "SIHAI39 early" }
-            if = { limit = { sh_late = yes } log = "SIHAI39 late" }
-            if = { limit = { sh_risk46 = { MONTHS = 12 } } log = "SIHAI39 low" }
-            if = { limit = { sh_risk46 = { MONTHS = 24 } } log = "SIHAI39 fragile" }
-            if = { limit = { has_country_flag = sh_outlook_risk } log = "SIHAI39 risk" }
-            if = { limit = { has_country_flag = sh_outlook_open } log = "SIHAI39 open" }
-            if = { limit = { has_country_flag = sh_outlook_mixed } log = "SIHAI39 mixed" }
-            if = { limit = { is_subject = yes } log = "SIHAI39 dependent" }
-            if = { limit = { is_researching_any_technology = yes } log = "SIHAI39 research" }
-            if = { limit = { OR = { ai_colonize_plans > 0 has_ai_expansion_plan = yes } } log = "SIHAI39 settle" }
-            if = { limit = { num_research_agreements > 0 } log = "SIHAI39 pact" }
-            if = { limit = { used_naval_capacity_percent < 0.45 } log = "SIHAI39 thin" }
-            if = { limit = { has_resource = { type = alloys amount > 500 } } log = "SIHAI39 reserve" }
-            if = { limit = { has_resource = { type = energy amount > 500 } resource_income_compare = { resource = energy value > 5 } } log = "SIHAI39 surplus" }
-            if = { limit = { sh_direction36_exchange_open = yes } log = "SIHAI39 connected" }
-            if = { limit = { has_country_flag = sh_uneasy } log = "SIHAI39 uneasy" }
-            if = { limit = { has_country_flag = sh_surplus_together } log = "SIHAI39 joint" }
-            if = { limit = { has_country_flag = sh_edge_gap } log = "SIHAI39 border" }
-            if = { limit = { sh_direction34_home_ethic = yes } log = "SIHAI39 home_ethic" }
-            if = { limit = { sh_direction34_home_civic = yes } log = "SIHAI39 home_civic" }
-            if = { limit = { sh_direction34_home_authority = yes } log = "SIHAI39 home_authority" }
-            if = { limit = { sh_direction34_lab_ethic = yes } log = "SIHAI39 lab_ethic" }
-            if = { limit = { sh_direction34_lab_civic = yes } log = "SIHAI39 lab_civic" }
-            if = { limit = { sh_direction34_lab_authority = yes } log = "SIHAI39 lab_authority" }
-            if = { limit = { sh_direction34_edge_ethic = yes } log = "SIHAI39 edge_ethic" }
-            if = { limit = { sh_direction34_edge_civic = yes } log = "SIHAI39 edge_civic" }
-            if = { limit = { sh_direction34_edge_authority = yes } log = "SIHAI39 edge_authority" }
-            if = { limit = { sh_direction34_exchange_ethic = yes } log = "SIHAI39 exchange_ethic" }
-            if = { limit = { sh_direction34_exchange_civic = yes } log = "SIHAI39 exchange_civic" }
-            if = { limit = { sh_direction34_exchange_authority = yes } log = "SIHAI39 exchange_authority" }
-            if = { limit = { sh_bridge39_gap = { AXIS = technology INTEL = intel_tech_relative_power } } log = "SIHAI39 gap_technology" }
-            if = { limit = { sh_bridge39_gap = { AXIS = fleet INTEL = relative_fleet } } log = "SIHAI39 gap_fleet" }
-            if = { limit = { sh_bridge39_gap = { AXIS = economy INTEL = intel_economy_relative_power } } log = "SIHAI39 gap_economy" }
-            if = { limit = { has_country_flag = sh_aim31_home } log = "SIHAI39 aim_home" }
-            if = { limit = { has_country_flag = sh_aim31_exchange } log = "SIHAI39 aim_exchange" }
-            if = { limit = { has_country_flag = sh_aim31_lab } log = "SIHAI39 aim_lab" }
-            if = { limit = { has_country_flag = sh_aim31_edge } log = "SIHAI39 aim_edge" }
-            if = { limit = { has_country_flag = sh_course48_stalled } log = "SIHAI39 stalled" }
-            if = { limit = { has_country_flag = sh_course48_term } log = "SIHAI39 committed" }
-            if = { limit = { has_country_flag = sh_input38_extended } log = "SIHAI39 extended" }
-            if = { limit = { OR = { is_fanatic_xenophobe = yes is_fanatic_spiritualist = yes } } log = "SIHAI39 home_intense" }
-            if = { limit = { OR = { has_country_flag = sh_temper31_local has_country_flag = sh_temper31_careful } } log = "SIHAI39 home_temper" }
-            if = { limit = { sh_context39_home = yes } log = "SIHAI39 home_context" }
-            if = { limit = { sh_adapt39_prefer = { KIND = civic } } log = "SIHAI39 home_prefer" }
-            if = { limit = { sh_adapt39_avoid = { KIND = civic } } log = "SIHAI39 home_avoid" }
-            if = { limit = { is_difficulty > 2 has_country_flag = sh_strain_civic } log = "SIHAI39 home_strain" }
-            if = { limit = { has_country_flag = sh_path34_home sh_direction34_home_support = yes sh_direction34_review = no } log = "SIHAI39 home_path" }
-            if = { limit = { OR = { has_country_flag = sh_skip32_home sh_admission39_home = no } } log = "SIHAI39 home_blocked" }
-            if = { limit = { OR = { is_fanatic_materialist = yes } } log = "SIHAI39 lab_intense" }
-            if = { limit = { OR = { has_country_flag = sh_temper31_measured } } log = "SIHAI39 lab_temper" }
-            if = { limit = { sh_context39_lab = yes } log = "SIHAI39 lab_context" }
-            if = { limit = { sh_adapt39_prefer = { KIND = lab } } log = "SIHAI39 lab_prefer" }
-            if = { limit = { sh_adapt39_avoid = { KIND = lab } } log = "SIHAI39 lab_avoid" }
-            if = { limit = { is_difficulty > 2 has_country_flag = sh_strain_lab } log = "SIHAI39 lab_strain" }
-            if = { limit = { has_country_flag = sh_path34_lab sh_direction34_lab_support = yes sh_direction34_review = no } log = "SIHAI39 lab_path" }
-            if = { limit = { OR = { has_country_flag = sh_skip32_lab sh_admission39_lab = no } } log = "SIHAI39 lab_blocked" }
-            if = { limit = { OR = { is_fanatic_militarist = yes is_fanatic_authoritarian = yes } } log = "SIHAI39 edge_intense" }
-            if = { limit = { OR = { has_country_flag = sh_temper31_enterprising } } log = "SIHAI39 edge_temper" }
-            if = { limit = { sh_context39_edge = yes } log = "SIHAI39 edge_context" }
-            if = { limit = { sh_adapt39_prefer = { KIND = site } } log = "SIHAI39 edge_prefer" }
-            if = { limit = { sh_adapt39_avoid = { KIND = site } } log = "SIHAI39 edge_avoid" }
-            if = { limit = { is_difficulty > 2 has_country_flag = sh_strain_site } log = "SIHAI39 edge_strain" }
-            if = { limit = { has_country_flag = sh_path34_edge sh_direction34_edge_support = yes sh_direction34_review = no } log = "SIHAI39 edge_path" }
-            if = { limit = { OR = { has_country_flag = sh_skip32_edge sh_admission39_edge = no sh_direction36_edge_open = no } } log = "SIHAI39 edge_blocked" }
-            if = { limit = { OR = { is_fanatic_xenophile = yes is_fanatic_pacifist = yes is_fanatic_egalitarian = yes } } log = "SIHAI39 exchange_intense" }
-            if = { limit = { OR = { has_country_flag = sh_temper31_outward } } log = "SIHAI39 exchange_temper" }
-            if = { limit = { sh_context39_exchange = yes } log = "SIHAI39 exchange_context" }
-            if = { limit = { sh_adapt39_prefer = { KIND = pact } } log = "SIHAI39 exchange_prefer" }
-            if = { limit = { sh_adapt39_avoid = { KIND = pact } } log = "SIHAI39 exchange_avoid" }
-            if = { limit = { is_difficulty > 2 OR = { has_country_flag = sh_strain_pact has_country_flag = sh_strain_firm } } log = "SIHAI39 exchange_strain" }
-            if = { limit = { has_country_flag = sh_path34_exchange sh_direction34_exchange_support = yes sh_direction34_review = no } log = "SIHAI39 exchange_path" }
-            if = { limit = { OR = { has_country_flag = sh_skip32_exchange sh_admission39_exchange = no } } log = "SIHAI39 exchange_blocked" }
-            if = { limit = { has_country_flag = sh_repeat41_lab } log = "SIHAI39 lab_repeat" }
-            else_if = { limit = { has_country_flag = sh_miss41_lab } log = "SIHAI39 lab_miss" }
-            if = { limit = { has_country_flag = sh_repeat41_home } log = "SIHAI39 home_repeat" }
-            else_if = { limit = { has_country_flag = sh_miss41_home } log = "SIHAI39 home_miss" }
-            if = { limit = { has_country_flag = sh_repeat41_edge } log = "SIHAI39 edge_repeat" }
-            else_if = { limit = { has_country_flag = sh_miss41_edge } log = "SIHAI39 edge_miss" }
-            if = { limit = { has_country_flag = sh_repeat41_exchange } log = "SIHAI39 exchange_repeat" }
-            else_if = { limit = { has_country_flag = sh_miss41_exchange } log = "SIHAI39 exchange_miss" }
-            log = "SIHAI39 DONE"
+            log = "SIHAI39 civil \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
+            if = { limit = { sh_early = yes } log = "SIHAI39 early \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+            if = { limit = { sh_late = yes } log = "SIHAI39 late \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+            if = { limit = { sh_risk46 = { MONTHS = 12 } } log = "SIHAI39 low \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+            if = { limit = { sh_risk46 = { MONTHS = 24 } } log = "SIHAI39 fragile \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+            if = { limit = { has_country_flag = sh_outlook_risk } log = "SIHAI39 risk \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+            if = { limit = { has_country_flag = sh_outlook_open } log = "SIHAI39 open \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+            if = { limit = { has_country_flag = sh_outlook_mixed } log = "SIHAI39 mixed \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+            if = { limit = { is_subject = yes } log = "SIHAI39 dependent \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+            if = { limit = { is_researching_any_technology = yes } log = "SIHAI39 research \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+            if = { limit = { OR = { ai_colonize_plans > 0 has_ai_expansion_plan = yes } } log = "SIHAI39 settle \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+            if = { limit = { num_research_agreements > 0 } log = "SIHAI39 pact \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+            if = { limit = { used_naval_capacity_percent < 0.45 } log = "SIHAI39 thin \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+            if = { limit = { has_resource = { type = alloys amount > 500 } } log = "SIHAI39 reserve \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+            if = { limit = { has_resource = { type = energy amount > 500 } resource_income_compare = { resource = energy value > 5 } } log = "SIHAI39 surplus \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+            if = { limit = { sh_direction36_exchange_open = yes } log = "SIHAI39 connected \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+            if = { limit = { has_country_flag = sh_uneasy } log = "SIHAI39 uneasy \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+            if = { limit = { has_country_flag = sh_surplus_together } log = "SIHAI39 joint \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+            if = { limit = { has_country_flag = sh_edge_gap } log = "SIHAI39 border \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+            if = { limit = { sh_direction34_home_ethic = yes } log = "SIHAI39 home_ethic \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+            if = { limit = { sh_direction34_home_civic = yes } log = "SIHAI39 home_civic \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+            if = { limit = { sh_direction34_home_authority = yes } log = "SIHAI39 home_authority \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+            if = { limit = { sh_direction34_lab_ethic = yes } log = "SIHAI39 lab_ethic \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+            if = { limit = { sh_direction34_lab_civic = yes } log = "SIHAI39 lab_civic \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+            if = { limit = { sh_direction34_lab_authority = yes } log = "SIHAI39 lab_authority \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+            if = { limit = { sh_direction34_edge_ethic = yes } log = "SIHAI39 edge_ethic \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+            if = { limit = { sh_direction34_edge_civic = yes } log = "SIHAI39 edge_civic \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+            if = { limit = { sh_direction34_edge_authority = yes } log = "SIHAI39 edge_authority \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+            if = { limit = { sh_direction34_exchange_ethic = yes } log = "SIHAI39 exchange_ethic \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+            if = { limit = { sh_direction34_exchange_civic = yes } log = "SIHAI39 exchange_civic \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+            if = { limit = { sh_direction34_exchange_authority = yes } log = "SIHAI39 exchange_authority \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+            if = { limit = { sh_bridge39_gap = { AXIS = technology INTEL = intel_tech_relative_power } } log = "SIHAI39 gap_technology \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+            if = { limit = { sh_bridge39_gap = { AXIS = fleet INTEL = relative_fleet } } log = "SIHAI39 gap_fleet \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+            if = { limit = { sh_bridge39_gap = { AXIS = economy INTEL = intel_economy_relative_power } } log = "SIHAI39 gap_economy \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+            if = { limit = { has_country_flag = sh_aim31_home } log = "SIHAI39 aim_home \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+            if = { limit = { has_country_flag = sh_aim31_exchange } log = "SIHAI39 aim_exchange \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+            if = { limit = { has_country_flag = sh_aim31_lab } log = "SIHAI39 aim_lab \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+            if = { limit = { has_country_flag = sh_aim31_edge } log = "SIHAI39 aim_edge \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+            if = { limit = { has_country_flag = sh_course48_stalled } log = "SIHAI39 stalled \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+            if = { limit = { has_country_flag = sh_course48_term } log = "SIHAI39 committed \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+            if = { limit = { has_country_flag = sh_input38_extended } log = "SIHAI39 extended \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+            if = { limit = { OR = { is_fanatic_xenophobe = yes is_fanatic_spiritualist = yes } } log = "SIHAI39 home_intense \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+            if = { limit = { OR = { has_country_flag = sh_temper31_local has_country_flag = sh_temper31_careful } } log = "SIHAI39 home_temper \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+            if = { limit = { sh_context39_home = yes } log = "SIHAI39 home_context \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+            if = { limit = { sh_adapt39_prefer = { KIND = civic } } log = "SIHAI39 home_prefer \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+            if = { limit = { sh_adapt39_avoid = { KIND = civic } } log = "SIHAI39 home_avoid \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+            if = { limit = { is_difficulty > 2 has_country_flag = sh_strain_civic } log = "SIHAI39 home_strain \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+            if = { limit = { has_country_flag = sh_path34_home sh_direction34_home_support = yes sh_direction34_review = no } log = "SIHAI39 home_path \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+            if = { limit = { OR = { has_country_flag = sh_skip32_home sh_admission39_home = no } } log = "SIHAI39 home_blocked \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+            if = { limit = { OR = { is_fanatic_materialist = yes } } log = "SIHAI39 lab_intense \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+            if = { limit = { OR = { has_country_flag = sh_temper31_measured } } log = "SIHAI39 lab_temper \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+            if = { limit = { sh_context39_lab = yes } log = "SIHAI39 lab_context \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+            if = { limit = { sh_adapt39_prefer = { KIND = lab } } log = "SIHAI39 lab_prefer \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+            if = { limit = { sh_adapt39_avoid = { KIND = lab } } log = "SIHAI39 lab_avoid \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+            if = { limit = { is_difficulty > 2 has_country_flag = sh_strain_lab } log = "SIHAI39 lab_strain \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+            if = { limit = { has_country_flag = sh_path34_lab sh_direction34_lab_support = yes sh_direction34_review = no } log = "SIHAI39 lab_path \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+            if = { limit = { OR = { has_country_flag = sh_skip32_lab sh_admission39_lab = no } } log = "SIHAI39 lab_blocked \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+            if = { limit = { OR = { is_fanatic_militarist = yes is_fanatic_authoritarian = yes } } log = "SIHAI39 edge_intense \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+            if = { limit = { OR = { has_country_flag = sh_temper31_enterprising } } log = "SIHAI39 edge_temper \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+            if = { limit = { sh_context39_edge = yes } log = "SIHAI39 edge_context \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+            if = { limit = { sh_adapt39_prefer = { KIND = site } } log = "SIHAI39 edge_prefer \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+            if = { limit = { sh_adapt39_avoid = { KIND = site } } log = "SIHAI39 edge_avoid \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+            if = { limit = { is_difficulty > 2 has_country_flag = sh_strain_site } log = "SIHAI39 edge_strain \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+            if = { limit = { has_country_flag = sh_path34_edge sh_direction34_edge_support = yes sh_direction34_review = no } log = "SIHAI39 edge_path \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+            if = { limit = { OR = { has_country_flag = sh_skip32_edge sh_admission39_edge = no sh_direction36_edge_open = no } } log = "SIHAI39 edge_blocked \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+            if = { limit = { OR = { is_fanatic_xenophile = yes is_fanatic_pacifist = yes is_fanatic_egalitarian = yes } } log = "SIHAI39 exchange_intense \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+            if = { limit = { OR = { has_country_flag = sh_temper31_outward } } log = "SIHAI39 exchange_temper \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+            if = { limit = { sh_context39_exchange = yes } log = "SIHAI39 exchange_context \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+            if = { limit = { sh_adapt39_prefer = { KIND = pact } } log = "SIHAI39 exchange_prefer \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+            if = { limit = { sh_adapt39_avoid = { KIND = pact } } log = "SIHAI39 exchange_avoid \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+            if = { limit = { is_difficulty > 2 OR = { has_country_flag = sh_strain_pact has_country_flag = sh_strain_firm } } log = "SIHAI39 exchange_strain \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+            if = { limit = { has_country_flag = sh_path34_exchange sh_direction34_exchange_support = yes sh_direction34_review = no } log = "SIHAI39 exchange_path \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+            if = { limit = { OR = { has_country_flag = sh_skip32_exchange sh_admission39_exchange = no } } log = "SIHAI39 exchange_blocked \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+            if = { limit = { has_country_flag = sh_repeat41_lab } log = "SIHAI39 lab_repeat \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+            else_if = { limit = { has_country_flag = sh_miss41_lab } log = "SIHAI39 lab_miss \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+            if = { limit = { has_country_flag = sh_repeat41_home } log = "SIHAI39 home_repeat \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+            else_if = { limit = { has_country_flag = sh_miss41_home } log = "SIHAI39 home_miss \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+            if = { limit = { has_country_flag = sh_repeat41_edge } log = "SIHAI39 edge_repeat \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+            else_if = { limit = { has_country_flag = sh_miss41_edge } log = "SIHAI39 edge_miss \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+            if = { limit = { has_country_flag = sh_repeat41_exchange } log = "SIHAI39 exchange_repeat \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+            else_if = { limit = { has_country_flag = sh_miss41_exchange } log = "SIHAI39 exchange_miss \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+            log = "SIHAI39 DONE \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
         }
         sh_posture42_rows = yes
         log = "SIHAI39 END"
@@ -143,13 +143,13 @@ sh_bridge39_accept = {
                 AND = { has_country_flag = sh_offer39_exchange sh_admission39_exchange = yes }
             }
         }
-        log = "SIHAI39 ADVICE $AXIS$ \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
+        sh_receipt43_advice = yes
         sh_bridge39_forget = yes
         set_timed_country_flag = { flag = sh_advice39_$AXIS$ days = 360 }
     }
     else_if = {
         limit = { has_country_flag = sh_ticket39 }
-        log = "SIHAI39 VETO $AXIS$ \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
+        sh_receipt43_veto = yes
         sh_bridge39_clear = yes
     }
     remove_country_flag = sh_offer39_$AXIS$
@@ -163,18 +163,18 @@ sh_posture42_observe = {
             is_at_war = yes
             OR = { has_country_flag = sh_ground_alert has_country_flag = sh_home_breached has_country_flag = sh_war39_rebuild }
         }
-        log = "SIHAI39 exposed"
+        log = "SIHAI39 exposed \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
     }
     if = {
         limit = { OR = { has_country_flag = sh_front41_loss has_country_flag = sh_war39_rebuild has_country_flag = sh_refit28_loss has_country_flag = sh_refit28_due has_country_flag = sh_refit28_upgrade has_country_flag = sh_refit28_build } }
-        log = "SIHAI39 loss"
+        log = "SIHAI39 loss \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
     }
     if = {
         limit = {
             is_at_war = yes
             OR = { has_country_flag = sh_call42_recent has_country_flag = sh_aid28_pledged }
         }
-        log = "SIHAI39 ally_call"
+        log = "SIHAI39 ally_call \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
     }
     # Read stock and net income, never infer shipyard availability.
     if = {
@@ -194,14 +194,14 @@ sh_posture42_observe = {
                 }
             }
         }
-        log = "SIHAI39 industry"
+        log = "SIHAI39 industry \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
     }
     if = {
         limit = {
             is_at_war = yes
             OR = { off_war_exhaustion_sum > 0.65 def_war_exhaustion_sum > 0.65 }
         }
-        log = "SIHAI39 exhausted"
+        log = "SIHAI39 exhausted \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
     }
     # Cultural signals may coexist. Do not turn one into a hard ban.
     if = {
@@ -212,7 +212,7 @@ sh_posture42_observe = {
                 AND = { is_democratic_authority = yes has_country_flag = sh_temper31_careful }
             }
         }
-        log = "SIHAI39 cautious"
+        log = "SIHAI39 cautious \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
     }
     if = {
         limit = {
@@ -225,7 +225,7 @@ sh_posture42_observe = {
                 has_valid_civic = civic_machine_terminator
             }
         }
-        log = "SIHAI39 bold"
+        log = "SIHAI39 bold \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
     }
     if = {
         limit = {
@@ -237,7 +237,7 @@ sh_posture42_observe = {
                 has_valid_civic = civic_machine_servitor
             }
         }
-        log = "SIHAI39 solidarity"
+        log = "SIHAI39 solidarity \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
     }
 }
 
@@ -278,16 +278,16 @@ sh_posture42_rows = {
         sh_bridge39_clear = yes
         sh_ticket42_draw = yes
         set_timed_country_flag = { flag = sh_posture42_pending days = 60 }
-        if = { limit = { check_variable = { which = sh_mode30 value = 3 } } log = "SIHAI39 recover" }
-        else_if = { limit = { check_variable = { which = sh_mode30 value = 4 } } log = "SIHAI39 muster" }
-        else = { log = "SIHAI39 war" }
-        if = { limit = { sh_risk46 = { MONTHS = 12 } } log = "SIHAI39 low" }
-        if = { limit = { sh_risk46 = { MONTHS = 24 } } log = "SIHAI39 fragile" }
-        if = { limit = { used_naval_capacity_percent < 0.45 } log = "SIHAI39 thin" }
-        if = { limit = { has_country_flag = sh_posture42_press } log = "SIHAI39 prior_press" }
-        if = { limit = { has_country_flag = sh_posture42_relief } log = "SIHAI39 prior_relief" }
+        if = { limit = { check_variable = { which = sh_mode30 value = 3 } } log = "SIHAI39 recover \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+        else_if = { limit = { check_variable = { which = sh_mode30 value = 4 } } log = "SIHAI39 muster \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+        else = { log = "SIHAI39 war \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+        if = { limit = { sh_risk46 = { MONTHS = 12 } } log = "SIHAI39 low \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+        if = { limit = { sh_risk46 = { MONTHS = 24 } } log = "SIHAI39 fragile \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+        if = { limit = { used_naval_capacity_percent < 0.45 } log = "SIHAI39 thin \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+        if = { limit = { has_country_flag = sh_posture42_press } log = "SIHAI39 prior_press \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+        if = { limit = { has_country_flag = sh_posture42_relief } log = "SIHAI39 prior_relief \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
         sh_posture42_observe = yes
-        log = "SIHAI39 DONE"
+        log = "SIHAI39 DONE \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
     }
 }
 sh_posture42_accept = {
@@ -309,9 +309,37 @@ sh_posture42_accept = {
         }
         sh_posture42_clear = yes
         set_timed_country_flag = { flag = sh_posture42_$AXIS$ days = 100 }
-        log = "SIHAI39 ADVICE $AXIS$ \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
+        sh_receipt43_advice = yes
     }
-    else = { log = "SIHAI39 VETO $AXIS$ \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+    else = { sh_receipt43_veto = yes }
     sh_bridge39_clear = yes
     remove_country_flag = sh_offer39_$AXIS$
+}
+
+sh_receipt43_advice = {
+    if = { limit = { has_country_flag = sh_offer39_home } log = "SIHAI39 ADVICE home \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+    else_if = { limit = { has_country_flag = sh_offer39_lab } log = "SIHAI39 ADVICE lab \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+    else_if = { limit = { has_country_flag = sh_offer39_edge } log = "SIHAI39 ADVICE edge \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+    else_if = { limit = { has_country_flag = sh_offer39_exchange } log = "SIHAI39 ADVICE exchange \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+    else_if = { limit = { has_country_flag = sh_offer39_guard } log = "SIHAI39 ADVICE guard \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+    else_if = { limit = { has_country_flag = sh_offer39_relief } log = "SIHAI39 ADVICE relief \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+    else_if = { limit = { has_country_flag = sh_offer39_press } log = "SIHAI39 ADVICE press \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+    else_if = { limit = { has_country_flag = sh_offer39_repair } log = "SIHAI39 ADVICE repair \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+    else_if = { limit = { has_country_flag = sh_offer39_hold } log = "SIHAI39 ADVICE hold \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+    else_if = { limit = { has_country_flag = sh_offer39_prepare } log = "SIHAI39 ADVICE prepare \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+    else_if = { limit = { has_country_flag = sh_offer39_supply } log = "SIHAI39 ADVICE supply \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+}
+
+sh_receipt43_veto = {
+    if = { limit = { has_country_flag = sh_offer39_home } log = "SIHAI39 VETO home \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+    else_if = { limit = { has_country_flag = sh_offer39_lab } log = "SIHAI39 VETO lab \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+    else_if = { limit = { has_country_flag = sh_offer39_edge } log = "SIHAI39 VETO edge \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+    else_if = { limit = { has_country_flag = sh_offer39_exchange } log = "SIHAI39 VETO exchange \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+    else_if = { limit = { has_country_flag = sh_offer39_guard } log = "SIHAI39 VETO guard \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+    else_if = { limit = { has_country_flag = sh_offer39_relief } log = "SIHAI39 VETO relief \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+    else_if = { limit = { has_country_flag = sh_offer39_press } log = "SIHAI39 VETO press \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+    else_if = { limit = { has_country_flag = sh_offer39_repair } log = "SIHAI39 VETO repair \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+    else_if = { limit = { has_country_flag = sh_offer39_hold } log = "SIHAI39 VETO hold \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+    else_if = { limit = { has_country_flag = sh_offer39_prepare } log = "SIHAI39 VETO prepare \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+    else_if = { limit = { has_country_flag = sh_offer39_supply } log = "SIHAI39 VETO supply \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
 }

@@ -42,19 +42,25 @@ sh_runtime40_ack = {
             check_variable = { which = sh_runtime40_c value = $C$ }
             check_variable = { which = sh_runtime40_d value = $D$ }
         }
+        log = "SIHAI40 ACK \\[This.sh_runtime40_a] \\[This.sh_runtime40_b] \\[This.sh_runtime40_c] \\[This.sh_runtime40_d]"
         sh_runtime40_clear = yes
         remove_global_flag = sh_runtime40_ready
         set_timed_global_flag = { flag = sh_runtime40_ready days = 40 }
         # The calendar itself can end. Do not rely on a later PING to
         # notify the player that the last confirmation has expired.
         country_event = { id = sihaiwater.552 days = 41 }
-        log = "SIHAI40 ACK $A$ $B$ $C$ $D$"
         if = {
             limit = { NOT = { has_country_flag = sh_runtime40_announced } }
             set_country_flag = sh_runtime40_announced
             every_country = {
-                limit = { sh_028_active = yes }
-                sh_d35_init = yes
+                # Dispatch into the AI's own ROOT. Never run the monthly
+                # pulse twice and never enroll an unmarked country on load.
+                limit = { sh_active = yes }
+                if = {
+                    limit = { has_country_flag = sh_campaign_028 }
+                    country_event = { id = sihaiwater.553 }
+                }
+                else = { country_event = { id = sihaiwater.307 } }
             }
             create_message = { type = SIHAI_START localization = SIHAI_RUNTIME_READY days = 60 target = root }
             if = {

@@ -1299,7 +1299,12 @@ sh_posture42_eligible = {
     sh_028_active = yes
     OR = {
         AND = { check_variable = { which = sh_mode30 value = 3 } is_at_war = no }
-        AND = { check_variable = { which = sh_mode30 value = 4 } is_at_war = no sh_mode30_muster = yes }
+        # Already managed and alarm-free; only these muster guards remain.
+        AND = {
+            check_variable = { which = sh_mode30 value = 4 } is_at_war = no
+            has_country_flag = sh_w30_window has_country_flag = sh_w30_committed
+            NOT = { has_country_flag = sh_mode30_rebuild }
+        }
         AND = { check_variable = { which = sh_mode30 value = 5 } is_at_war = yes }
     }
     sh_mode30_alarm = no
@@ -1319,7 +1324,8 @@ sh_posture42_can_guard = {
     check_variable = { which = sh_mode30 value = 5 }
 }
 sh_posture42_front = {
-    sh_posture42_can_guard = yes
+    check_variable = { which = sh_mode30 value = 5 }
+    sh_posture42_eligible = yes
     NOR = { has_country_flag = sh_war39_rebuild off_war_exhaustion_sum > 0.65 def_war_exhaustion_sum > 0.65 }
     used_naval_capacity_percent >= 0.45
     sh_posture42_reserve = yes
@@ -1357,7 +1363,9 @@ sh_posture42_guard = {
 }
 sh_posture42_press = {
     has_country_flag = sh_posture42_press
-    sh_posture42_can_press = yes
+    NOT = { has_country_flag = sh_front41_loss }
+    sh_posture42_front = yes
+    NOT = { sh_risk46 = { MONTHS = 24 } }
 }
 sh_posture42_relief = {
     has_country_flag = sh_posture42_relief

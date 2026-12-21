@@ -221,8 +221,15 @@ def check_scopes(mod, docs, base):
           for k,b,_ in statements(common/sub)}
     if effects.get('system_event') != {'galactic_object'}:
         raise ValueError('Review system event root type')
-    events={named(body,'id'):('galactic_object' if kind=='system_event' else 'none' if kind == 'event' else kind.removesuffix('_event'),body)
-            for kind,body,_ in statements(mod/'events') if kind.endswith('_event') or kind == 'event'}
+    events={}
+    for kind,body,loc in statements(mod/'events'):
+        if not kind.endswith('_event') and kind!='event':
+            continue
+        name=named(body,'id')
+        if not name or name in events:
+            raise ValueError('Missing or duplicate event ID '+name+' at '+str(loc))
+        typ='galactic_object' if kind=='system_event' else 'none' if kind=='event' else kind.removesuffix('_event')
+        events[name]=(typ,body)
     # A valid country scope does not make an effect a valid condition.
     # Check the role at the definition and use, before applying any scopes.
     side_issues=set()
@@ -433,12 +440,75 @@ def check_scopes(mod, docs, base):
                     continue
                 typ='spy_network' if sub.endswith('operations') or row[0]=='network_weight' else 'country'
                 walk([row],(typ,),(typ,),{},key,key)
-    # This one manual decision is restricted to planets. FROM denotes the
-    # country enacting it. A different decision needs its own scope review.
+    # Only these two manual capital decisions have this planet/FROM contract.
+    manual = {'decision_sihai_inbox':'sihaiwater.420', 'decision_sihai_journal':'sihaiwater.560'}
+    seen = set()
+    def decision_shape(rows):
+        return [(k,row.operator,decision_shape(v) if isinstance(v,list) else v)
+                for row in rows for k,v,_ in (row,)]
     for key,body,loc in statements(common/'decisions'):
-        if key != 'decision_sihai_inbox':
-            raise ValueError('Unknown decision scope at '+str(loc))
+        if key not in manual or key in seen:
+            raise ValueError('Unknown or duplicate decision scope at '+str(loc))
+        seen.add(key)
+        ready = ('has_global_flag','=','sh_runtime40_ready')
+        capital = ('sh_inbox28_capital','=','yes')
+        safe = ('sh_inbox28_safe','=','yes')
+        extra = [('owner','=',[('sh_journal39_available','=','yes')])] if key=='decision_sihai_journal' else []
+        dispatch = ('owner','=',[('country_event','=',[('id','=',manual[key])])])
+        branch = [('limit','=',[ready,capital,safe]+extra),dispatch]
+        expected = [('owned_planets_only','=','yes'), ('icon','=','decision_resources'),
+                    ('potential','=',[ready,capital]+extra),
+                    ('allow','=',[ready,('custom_tooltip','=',[('fail_text','=','SIHAI_INBOX_BLOCKED'),safe])]),
+                    ('effect','=',[('hidden_effect','=',[('if','=',branch)])]),
+                    ('ai_weight','=',[('weight','=','0')])]
+        if decision_shape(body)!=expected:
+            raise ValueError('Manual decision contract changed at '+str(loc))
         walk(body,('planet',),('planet','country'),{},key,key)
+    if seen != manual.keys():
+        raise ValueError('Missing manual decisions: '+str(sorted(manual.keys()-seen)))
+    # Date commands run on the human country. The receiver is THIS inside
+    # every_country, while ROOT remains the human. This is a static contract,
+    # not evidence that the game executed the generated files.
+    sidecar=Path(__file__).resolve().parents[1]/'sidecar'
+    schedule=read(sidecar/'schedule.rs')
+    heartbeat=read(sidecar/'heartbeat.rs')
+    bridge=read(sidecar/'bridge.rs')
+    for text,expected in (
+            (schedule,{'sh_runtime40_ping','sh_bridge39_export','sh_posture42_export'}),
+            (heartbeat,{'sh_runtime40_ack'}),
+            (bridge,{'sh_player28','sh_ticket39','sh_ticket39_','sh_bridge39_accept','sh_posture42_accept'})):
+        actual=set(re.findall(r'\bsh_\w+',text))
+        if actual!=expected:
+            raise ValueError('Review Rust entry points: '+str(sorted(expected^actual)))
+    if ('effect sh_runtime40_ping = yes' not in schedule or 'effect {effect} = yes' not in schedule
+            or 'sh_runtime40_ack = {{ A = {a} B = {b} C = {c} D = {d} }}' not in heartbeat
+            or 'every_country = { limit = { has_country_flag = sh_ticket39 is_ai = yes }' not in bridge
+            or '{effect} = {{ AXIS = {axis} }}' not in bridge):
+        raise ValueError('Review Rust command scopes and argument bindings')
+    civil=('home','lab','edge','exchange')
+    postures=('repair','supply','hold','prepare','guard','relief','press')
+    selector=bridge.split('fn posture(',1)[1].split('fn choose(',1)[0]
+    choices=set(re.findall(r'(?:\{\s*|return\s+|ticket\[\d\],\s*)"(\w+)"',selector))
+    if (tuple(re.findall(r'"(\w+)"',bridge.split('const AXES:',1)[1].split('];',1)[0]))!=civil
+            or choices!=set(postures)):
+        raise ValueError('Review Rust decision domains')
+    def direct(name,stack,args):
+        if name not in changes or name not in defs:
+            raise ValueError('Missing bridge effect: '+name)
+        walk(defs[name],stack,('country',),args,'Rust / '+name,name)
+    for name in ('sh_runtime40_ping','sh_bridge39_export','sh_posture42_export'):
+        direct(name,('country',),{})
+    direct('sh_runtime40_ack',('country',),dict.fromkeys('ABCD','100'))
+    if 'sh_player28' not in conditions:
+        raise ValueError('Missing human country guard')
+    walk(defs['sh_player28'],('country',),('country',),{},'Rust / sh_player28','sh_player28')
+    loc=('sidecar/bridge.rs',bridge.count('\n',0,bridge.index('every_country ='))+1)
+    gate=[Statement('has_country_flag','=','sh_ticket39',loc),Statement('is_ai','=','yes',loc)]
+    walk([Statement('every_country','=',[Statement('limit','=',gate,loc)],loc)],
+         ('country',),('country',),{},'Rust / delivery','effect')
+    for name,axes in [('sh_bridge39_accept',civil),('sh_posture42_accept',postures)]:
+        for axis in axes:
+            direct(name,('country','country'),{'AXIS':axis})
     # Follow explicitly typed event edges only. A callback missing FROM data
     # cannot establish what object will be present during gameplay.
     for pending in (work,deque((k,()) for k in events)):

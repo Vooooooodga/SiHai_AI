@@ -72,14 +72,21 @@ fn decode(text: &str) -> Result<Vec<(Ticket, Facts)>, &'static str> {
                 return Err("ambiguous request");
             }
             row = Some((id, Facts::new()));
-        } else if token == "DONE" {
-            result.push(row.take().ok_or("orphan end")?);
         } else if token == "END" {
             if row.is_some() { return Err("unfinished request"); }
             inside = false;
             finished = true;
-        } else if !known(token) || !row.as_mut().ok_or("missing row")?.1.insert(token.to_owned()) {
-            return Err("invalid observation");
+        } else {
+            // Repeated identical log messages can disappear within one tick.
+            // Every observation, including the terminator, identifies its row.
+            let (fact, fields) = token.split_once(' ').ok_or("untagged observation")?;
+            let (id, facts) = row.as_mut().ok_or("missing row")?;
+            if ticket(fields)? != *id { return Err("wrong observation ticket"); }
+            if fact == "DONE" {
+                result.push(row.take().ok_or("orphan end")?);
+            } else if !known(fact) || !facts.insert(fact.to_owned()) {
+                return Err("invalid observation");
+            }
         }
     }
     if !finished { return Err("no complete batch"); }
@@ -162,10 +169,12 @@ fn choose(f: &Facts, ticket: Ticket) -> Option<&'static str> {
 
 fn main() -> Result<(), &'static str> {
     let mut args = env::args_os().skip(1);
-    if args.next().as_deref() != Some(std::ffi::OsStr::new("--play")) {
-        return Err("expected --play SOURCE NEW_PROFILE PROTECTED_ENTRY FIRST_YEAR YEARS TIMEOUT_SECONDS");
-    }
-    schedule::start(args)
+    let resume = match args.next().as_deref().and_then(|mode| mode.to_str()) {
+        Some("--play") => false,
+        Some("--resume") => true,
+        _ => return Err("expected --play or --resume followed by SOURCE NEW_PROFILE ENTRY FIRST_YEAR YEARS TIMEOUT_SECONDS"),
+    };
+    schedule::start(args,resume)
 }
 
 fn compile(log: &str, civil_window: bool) -> Result<(String, Proposals), &'static str> {

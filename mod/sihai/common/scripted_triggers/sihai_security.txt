@@ -27,7 +27,10 @@ sh_sensitive_link = {
         # Inline sh_attribution at this depth.
         has_opinion_modifier = { who = $PEER$ modifier = opinion_caught_spying }
         has_opinion_modifier = { who = $PEER$ modifier = opinion_smear_campaign_caught }
-        sh_no_reentry = { PEER = $PEER$ }
+        # Inline sh_no_reentry for the materials and market call chains.
+        has_opinion_modifier = { who = $PEER$ modifier = opinion_exposed_espionage }
+        has_opinion_modifier = { who = $PEER$ modifier = opinion_blackmailed_espionage }
+        has_country_flag = sh_burned@$PEER$
     }
 }
 # ROOT = observer, THIS = possible neighbour. A supplier declining an inquiry is never a threat signal.

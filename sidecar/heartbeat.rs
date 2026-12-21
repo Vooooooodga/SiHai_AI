@@ -7,11 +7,24 @@ use super::{runtime::Runtime, schedule::{date,publish},ticket,Ticket};
 type Result<T> = std::result::Result<T,&'static str>;
 #[derive(Default)]
 pub(super) struct Lease {
+    initial: Option<(u32,u32)>,
     issued: Option<(u32,u32,Ticket)>,
     confirmed: Option<(u32,u32)>,
 }
 
 impl Lease {
+    pub(super) fn start(&mut self, first: (u32,u32)) -> Result<()> {
+        if self.initial.is_some() { return Err("second load requires a fresh session"); }
+        self.initial = Some(first);
+        Ok(())
+    }
+    pub(super) fn first_quarter(&self) -> Result<(u32,u32)> {
+        let (year,month)=self.initial.ok_or("missing load date")?;
+        Ok(match month {
+            1..=2 => (year,2), 3..=5 => (year,5), 6..=8 => (year,8),
+            9..=11 => (year,11), _ => (year+1,2),
+        })
+    }
     pub(super) fn line(&mut self, line: &str, root: &Path, first: u32, last: u32,
                        runtime: &mut Runtime, complete: Option<(u32,u32)>) -> Result<()> {
         let Some((prefix,token)) = line.split_once(". SIHAI40 ") else { return Ok(()) };
@@ -24,7 +37,7 @@ impl Lease {
         }
         if let Some(fields) = token.strip_prefix("PING ") {
             let expected = match self.confirmed {
-                None => (first,1),
+                None => self.initial.ok_or("expected single-player resume event before activation")?,
                 Some((y,12)) => (y+1,1),
                 Some((y,m)) => (y,m+1),
             };
@@ -32,7 +45,7 @@ impl Lease {
                 return Err("unconfirmed, missing or repeated game month");
             }
             // Never renew a session which stopped importing the quarterly plans.
-            if month % 3 == 0 && complete != Some((year,month-1)) {
+            if self.confirmed.is_some() && month % 3 == 0 && complete != Some((year,month-1)) {
                 return Err("quarterly batch incomplete before renewal");
             }
             let id = ticket(fields)?;

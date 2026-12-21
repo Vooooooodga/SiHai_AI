@@ -153,6 +153,99 @@ fn create(path: &Path, bytes: &[u8]) -> ResultOf<()> {
     output.write_all(bytes).and_then(|_| output.sync_all()).map_err(|_| "profile write failed")
 }
 
+// Use a handle query on stable Rust. Query failure is not evidence of a single link.
+#[cfg(windows)]
+fn single_link(file: &fs::File) -> ResultOf<()> {
+    use std::os::windows::io::{AsRawHandle, RawHandle};
+    #[repr(C)]
+    #[derive(Default)]
+    struct ByHandleInfo {
+        attributes: u32,
+        times: [u32; 6], // three FILETIMEs
+        volume: u32,
+        size: [u32; 2],
+        links: u32,
+        index: [u32; 2],
+    }
+    #[link(name = "kernel32")]
+    unsafe extern "system" {
+        fn GetFileInformationByHandle(handle: RawHandle, info: *mut ByHandleInfo) -> i32;
+    }
+    let mut info = ByHandleInfo::default();
+    // SAFETY: live borrowed handle, writable BY_HANDLE_FILE_INFORMATION for the call.
+    let ok = unsafe { GetFileInformationByHandle(file.as_raw_handle(), &mut info) };
+    if ok == 0 || info.links != 1 || info.attributes & 0x400 != 0 {
+        return Err("linked, redirected or unverifiable save copy");
+    }
+    Ok(())
+}
+
+fn save_info(file: &fs::File) -> ResultOf<fs::Metadata> {
+    let meta = file.metadata().map_err(|_| "cannot identify save copy")?;
+    if !meta.is_file() { return Err("expected a regular file"); }
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::MetadataExt;
+        if meta.nlink() != 1 { return Err("linked save copy"); }
+    }
+    #[cfg(windows)]
+    single_link(file)?;
+    Ok(meta)
+}
+
+// Explicit resume only, after prepare() in a new session directly under the
+// unpacked package. The player supplies a disposable non-Ironman solo copy.
+// Do not enumerate saves or interpret their contents as strategic observations.
+pub(super) fn stage_save(path: &Path, root: &Path) -> ResultOf<()> {
+    let source = root.parent().ok_or("missing package directory")?;
+    let import = source.join("import");
+    let expected = import.join("continue.sav");
+    if protected(root) || path != expected || root == import {
+        return Err("expected the package's import/continue.sav copy");
+    }
+    ordinary_dir(root)?;
+    ordinary_dir(&import)?;
+    ordinary_file(&expected)?;
+    let mut options = OpenOptions::new();
+    options.read(true);
+    #[cfg(target_os = "macos")]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        options.custom_flags(0x100); // O_NOFOLLOW
+    }
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::OpenOptionsExt;
+        options.custom_flags(0x00200000).share_mode(1);
+    }
+    let input = options.open(&expected).map_err(|_| "cannot open isolated save copy")?;
+    let before = save_info(&input)?;
+    let size = before.len();
+    if size == 0 || size > 2 * 1024 * 1024 * 1024 {
+        return Err("empty save or larger than 2 GiB");
+    }
+    let modified = before.modified().map_err(|_| "missing save timestamp")?;
+    let saves = root.join("save games");
+    let campaign = saves.join("Sihai");
+    for dir in [&saves, &campaign] {
+        fs::create_dir(dir).map_err(|_| "cannot reserve fresh campaign directory")?;
+        ordinary_dir(dir)?;
+    }
+    let target = campaign.join("continue.sav");
+    let mut out = OpenOptions::new().create_new(true).write(true).open(&target)
+        .map_err(|_| "cannot reserve new campaign copy")?;
+    let copied = std::io::copy(&mut (&input).take(size + 1), &mut out)
+        .map_err(|_| "save copy incomplete")?;
+    out.sync_all().map_err(|_| "save copy not flushed")?;
+    let after = save_info(&input)?;
+    if copied != size || after.len() != size || after.modified().ok() != Some(modified)
+        || save_info(&out)?.len() != size {
+        return Err("save changed or incomplete; discard this session");
+    }
+    drop(out);
+    ordinary_file(&target)
+}
+
 // Only the package's fixed input names are accessed. Additional files (including
 // Finder metadata, local settings, saves, logs and other mods) are never copied.
 pub(super) fn prepare(source: &Path, root: &Path) -> Result<(), &'static str> {
@@ -172,7 +265,7 @@ pub(super) fn prepare(source: &Path, root: &Path) -> Result<(), &'static str> {
     let outer = read_source(&source.join("mod/sihai.mod"))?;
     let inner = read_source(&source.join("mod/sihai/descriptor.mod"))?;
     let descriptor = std::str::from_utf8(&inner).map_err(|_| "invalid descriptor")?;
-    if !descriptor.starts_with("version=\"0.42.0\"\n")
+    if !descriptor.starts_with("version=\"0.43.0\"\n")
         || descriptor.lines().any(|s| s.trim_start().starts_with("path"))
         || outer != format!("{}\npath=\"mod/sihai\"\n", descriptor.trim_end()).as_bytes()
     {

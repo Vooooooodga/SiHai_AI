@@ -245,7 +245,11 @@ sh_dispatch28_budget = {
     has_country_flag = sh_dispatch28_active
     sh_028_active = yes
     # A grant is provisional. The superior bid can appear after the reply.
-    sh_dispatch39_room = yes
+    # Inline room; sh_arm43_budget uses the same civil condition.
+    sh_mode30_civil = yes
+    NOT = { has_country_flag = sh_arm43_ready sh_arm43_funds = yes }
+    sh_task290_busy = no
+    NOT = { has_country_flag = sh_supply_call }
     sh_dispatch28_means = yes
     any_relation = {
         is_ai = no

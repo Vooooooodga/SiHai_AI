@@ -1,2 +1,2 @@
-on_branch_office_established = { events = { sihaiwater.6393 } }
+on_branch_office_established = { events = { sihaiwater.6493 } }
 on_branch_office_closed = { events = { sihaiwater.6394 } }
