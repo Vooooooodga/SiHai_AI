@@ -480,7 +480,7 @@ def check_scopes(mod, docs, base):
     for text,expected in (
             (schedule,{'sh_runtime40_ping'}),
             (heartbeat,{'sh_runtime40_ack'}),
-            (bridge,{'sh_player28','sh_ticket39','sh_ticket39_','sh_bridge39_accept','sh_posture42_accept'})):
+            (bridge,{'sh_player28','sh_ticket39','sh_ticket39_','sh_bridge39_accept','sh_cover54_accept','sh_posture42_accept'})):
         actual=set(re.findall(r'\bsh_\w+',text))
         if actual!=expected:
             raise ValueError('Review Rust entry points: '+str(sorted(expected^actual)))
@@ -490,7 +490,11 @@ def check_scopes(mod, docs, base):
             or '{effect} = {{ AXIS = {axis} }}' not in bridge):
         raise ValueError('Review Rust command scopes and argument bindings')
     civil=('home','lab','edge','exchange')
-    postures=('repair','supply','hold','prepare','guard','relief','press')
+    covers=('cover_energy','cover_food','cover_minerals','cover_consumer_goods')
+    if (set(re.findall(r'"(cover_\w+)"',bridge)) != set(covers)
+            or 'if axis.starts_with("cover_") { "sh_cover54_accept" }' not in bridge):
+        raise ValueError('Review Rust cover decision domain')
+    postures=('repair' ,'supply','hold','prepare','guard','relief','press')
     selector=bridge.split('fn posture(',1)[1].split('fn choose(',1)[0]
     choices=set(re.findall(r'(?:\{\s*|return\s+|ticket\[\d\],\s*)"(\w+)"',selector))
     if (tuple(re.findall(r'"(\w+)"',bridge.split('const AXES:',1)[1].split('];',1)[0]))!=civil
@@ -511,7 +515,7 @@ def check_scopes(mod, docs, base):
     gate=[Statement('has_country_flag','=','sh_ticket39',loc),Statement('is_ai','=','yes',loc)]
     walk([Statement('every_country','=',[Statement('limit','=',gate,loc)],loc)],
          ('country',),('country',),{},'Rust / delivery','effect')
-    for name,axes in [('sh_bridge39_accept',civil),('sh_posture42_accept',postures)]:
+    for name,axes in [('sh_bridge39_accept',civil),('sh_cover54_accept',covers),('sh_posture42_accept',postures)]:
         for axis in axes:
             direct(name,('country','country'),{'AXIS':axis})
     # Follow explicitly typed event edges only. A callback missing FROM data

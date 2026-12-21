@@ -23,6 +23,8 @@ const INPUTS: &[&str] = &[
     "civic_assimilator", "civic_servitor", "civic_empath", "civic_introspective",
     "war_attacker", "war_defender", "war_leader", "war_partner",
     "war_subject",
+    "bio_hulls", "first_energy", "first_food", "first_minerals", "first_consumer_goods",
+    "keep_energy", "keep_food", "keep_minerals", "keep_consumer_goods",
     "lab_short", "edge_short", "repair_review",
     "front_clear", "front_advantage", "multiple_wars",
     "civil", "muster", "war", "recover", "exposed", "loss", "ally_call",
@@ -189,13 +191,28 @@ fn choose(f: &Facts, ticket: Ticket) -> Option<&'static str> {
     if has("committed") && (has("stalled") || has("extended") || has("repair_review")) { return None; }
     let pressure = n("border") + n("gap_fleet") + n("risk") * (1 - n("mixed"));
     let ticket = tie_draws(ticket);
+    // The game refuses every new civil bill inside the 12-month horizon.
+    // Select only among the earliest viable deficits. Existing useful work
+    // wins ties over a pivot to another supply chain.
+    if has("low") {
+        let options = [
+            ("energy", "cover_energy", n("dependent") + n("exchange_civic")),
+            ("food", "cover_food", n("bio_hulls") + n("settle")),
+            ("minerals", "cover_minerals", n("first_consumer_goods") + n("aim_edge")),
+            ("consumer_goods", "cover_consumer_goods", n("aim_lab") + n("lab_civic")),
+        ];
+        return options.into_iter().enumerate()
+            .filter(|(_, (good,_,_))| has(&format!("first_{good}")))
+            .max_by_key(|(i,(good,_,score))| (has(&format!("keep_{good}")), *score, ticket[*i]))
+            .map(|(_,(_,axis,_))| axis);
+    }
     let mut best = (i32::MIN, 0u16, 0usize);
     let mut goal = None;
     for (index, axis) in AXES.into_iter().enumerate() {
         if has(&format!("{axis}_blocked")) { continue; }
         if has("committed") && incumbent != Some(axis) { continue; }
         let cost = match axis {
-            "home" => 6*n("low") + 2*n("fragile") + 2*n("gap_economy")
+            "home" => 2*n("fragile") + 2*n("gap_economy")
                       + n("dependent") + pressure*n("thin"),
             "lab" if has("research") && !has("low") =>
                 2*n("gap_technology") + n("surplus") + n("pact") + n("late") - pressure,
@@ -292,7 +309,7 @@ fn route(out: &mut String, rows: &mut [(Ticket, &'static str)], depth: usize) {
         for (key,value) in keys.into_iter().zip(id) {
             out.push_str(&format!(" check_variable = {{ which = sh_ticket39_{key} value = {value} }}\n"));
         }
-        let effect = if AXES.contains(&axis) { "sh_bridge39_accept" } else { "sh_posture42_accept" };
+        let effect = if axis.starts_with("cover_") { "sh_cover54_accept" } else if AXES.contains(&axis) { "sh_bridge39_accept" } else { "sh_posture42_accept" };
         out.push_str(&format!("}} {effect} = {{ AXIS = {axis} }} }}\n"));
     }
 }

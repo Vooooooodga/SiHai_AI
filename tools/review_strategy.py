@@ -15,8 +15,9 @@ OBSERVATIONS = {
 }
 
 # Each completed row authorizes only one family of recommendations.
+COVERS = {'cover_energy','cover_minerals','cover_food','cover_consumer_goods'}
 DIRECTIONS = {
-    'civil': set(AXIS.values()), 'war': {'guard', 'press', 'relief'},
+    'civil': set(AXIS.values()) | COVERS, 'war': {'guard', 'press', 'relief'},
     'muster': {'hold', 'prepare'}, 'recover': {'supply', 'repair'},
 }
 
@@ -29,6 +30,8 @@ def game_day(stamp):
 def civil_result(events):
     """One verdict per civil advice ticket, preserving every raw step below."""
     advice = [value for _,tag,value in events if tag == 'ADVICE']
+    if len(advice) == 1 and advice[0] in COVERS:
+        return next((v for _,t,v in events if t=='COVER'),advice[0]+'_unobserved')
     if len(advice) != 1 or advice[0] not in AXIS.values():
         return None
     outcome = 'unobserved'
@@ -205,7 +208,7 @@ def review(log):
                         issues.append((date,'missing row class'))
                     else:
                         completed_rows.add(key)
-                if not tag.startswith(('auth_', 'ethic_', 'fanatic_', 'civic_')) and tag not in ('gestalt','turnover','ally_call','ROW','committed','repair_review','lab_short','edge_short','war_attacker','war_defender','war_leader','war_partner','war_subject','home_contact','front_clear','front_advantage','multiple_wars','war','thin','loss','bold','exposed','low','fragile','industry','exhausted'):
+                if not tag.startswith(('first_', 'keep_', 'auth_', 'ethic_', 'fanatic_', 'civic_')) and tag not in ('gestalt','turnover','ally_call','ROW','committed','repair_review','lab_short','edge_short','war_attacker','war_defender','war_leader','war_partner','war_subject','home_contact','front_clear','front_advantage','multiple_wars','war','thin','loss','bold','exposed','low','fragile','industry','exhausted'):
                     continue
             if tag == 'ROW':
                 fronts[key] = set()
@@ -250,6 +253,13 @@ def review(log):
                 issues.append((date,'proposal sent during outstanding input review'))
             if tag in ('ADVICE','VETO') and 'home_contact' in fronts[key] and 'war' in fronts[key] and cells[1] != 'guard':
                 issues.append((date,'non-guard war recommendation after verified home combat'))
+            if tag in ('ADVICE','VETO') and cells[1] in COVERS:
+                good = cells[1][6:]
+                facts = fronts[key]
+                if 'low' not in facts or 'first_'+good not in facts:
+                    issues.append((date,'supply focus outside earliest deficit band'))
+                if any(f.startswith('keep_') for f in facts) and 'keep_'+good not in facts:
+                    issues.append((date,'supply focus replaced within same urgency band'))
             if tag in ('ADVICE','VETO') and cells[1] in POSTURES:
                 facts = fronts[key]
                 action = cells[1]
@@ -275,6 +285,15 @@ def review(log):
                     issues.append((date, 'missing or duplicated advice'))
                 elif (tag=='SELECT' and cells[1]!=advice[0]) or (tag=='ENACT' and AXIS.get(cells[1])!=advice[0]):
                     issues.append((date, 'direction mismatch'))
+                if tag == 'COVER':
+                    start = next((d for d,t,_ in events if t=='ADVICE'),None)
+                    if (len(cells)!=6 or len(advice)!=1 or advice[0] not in COVERS
+                            or cells[1] not in {advice[0][6:]+'_'+x for x in ('balanced','short','buffered','redirected','unused')}
+                            or 'file: events/sihai_outcome.txt line:' not in line.replace('\\','/')
+                            or any(t=='COVER' for _,t,_ in events)
+                            or not start or game_day(date)-game_day(start)!=90):
+                        issues.append((date,'inconsistent supply checkpoint'))
+                        continue
                 if tag == 'CHECKPOINT':
                     bills = [x[2] for x in events if x[1] == 'ENACT']
                     if not bills:

@@ -947,35 +947,39 @@ sh_mobilize = {
 # Only rank goods in the earliest risk band. Keep the existing national
 # preferences and local staffing signals to break ties inside that band.
 sh_cover46 = {
-    random_list = {
-        33 = {
-            modifier = { factor = 0 NOT = { sh_first46 = { GOOD = energy } } }
-            modifier = { factor = 1.25 sh_fit_energy = yes }
-            modifier = { factor = 2 sh_due46 = { GOOD = energy MONTHS = 2 } }
-            sh_focus34_set_energy = yes
-            log = "SIHAI FORECAST CHOICE energy"
-        }
-        32 = {
-            modifier = { factor = 0 NOT = { country_uses_food = yes sh_first46 = { GOOD = food } } }
-            modifier = { factor = 1.25 sh_fit_food = yes }
-            modifier = { factor = 2 sh_due46 = { GOOD = food MONTHS = 2 } }
-            modifier = { factor = 1.5 country_uses_bio_ships = yes is_at_war = yes }
-            sh_focus34_set_food = yes
-            log = "SIHAI FORECAST CHOICE food"
-        }
-        31 = {
-            modifier = { factor = 0 NOT = { sh_first46 = { GOOD = minerals } } }
-            modifier = { factor = 1.25 sh_fit_minerals = yes }
-            modifier = { factor = 2 sh_due46 = { GOOD = minerals MONTHS = 2 } }
-            modifier = { factor = 1.5 country_uses_consumer_goods = yes sh_first46 = { GOOD = consumer_goods } }
-            sh_focus34_set_minerals = yes
-            log = "SIHAI FORECAST CHOICE minerals"
-        }
-        27 = {
-            modifier = { factor = 0 NOT = { country_uses_consumer_goods = yes sh_first46 = { GOOD = consumer_goods } } }
-            modifier = { factor = 2 sh_due46 = { GOOD = consumer_goods MONTHS = 2 } }
-            sh_focus34_set_consumer_goods = yes
-            log = "SIHAI FORECAST CHOICE consumer_goods"
+    # Do not redraw a valid focus inside the same urgency band.
+    if = {
+        limit = { sh_focus54_current = no }
+        random_list = {
+            33 = {
+                modifier = { factor = 0 NOT = { sh_first46 = { GOOD = energy } } }
+                modifier = { factor = 1.25 sh_fit_energy = yes }
+                modifier = { factor = 2 sh_due46 = { GOOD = energy MONTHS = 2 } }
+                sh_focus34_set_energy = yes
+                log = "SIHAI FORECAST CHOICE energy"
+            }
+            32 = {
+                modifier = { factor = 0 NOT = { country_uses_food = yes sh_first46 = { GOOD = food } } }
+                modifier = { factor = 1.25 sh_fit_food = yes }
+                modifier = { factor = 2 sh_due46 = { GOOD = food MONTHS = 2 } }
+                modifier = { factor = 1.5 country_uses_bio_ships = yes is_at_war = yes }
+                sh_focus34_set_food = yes
+                log = "SIHAI FORECAST CHOICE food"
+            }
+            31 = {
+                modifier = { factor = 0 NOT = { sh_first46 = { GOOD = minerals } } }
+                modifier = { factor = 1.25 sh_fit_minerals = yes }
+                modifier = { factor = 2 sh_due46 = { GOOD = minerals MONTHS = 2 } }
+                modifier = { factor = 1.5 country_uses_consumer_goods = yes sh_first46 = { GOOD = consumer_goods } }
+                sh_focus34_set_minerals = yes
+                log = "SIHAI FORECAST CHOICE minerals"
+            }
+            27 = {
+                modifier = { factor = 0 NOT = { country_uses_consumer_goods = yes sh_first46 = { GOOD = consumer_goods } } }
+                modifier = { factor = 2 sh_due46 = { GOOD = consumer_goods MONTHS = 2 } }
+                sh_focus34_set_consumer_goods = yes
+                log = "SIHAI FORECAST CHOICE consumer_goods"
+            }
         }
     }
 }

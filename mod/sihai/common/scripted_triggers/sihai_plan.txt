@@ -751,6 +751,14 @@ sh_risk46 = {
 
 # Re-evaluate against the same balances, without a saved priority or a
 # parameterized random list. Annual forecast and monthly emergency review.
+sh_focus54_current = {
+    OR = {
+        AND = { has_country_flag = sh_make_energy sh_first46 = { GOOD = energy } }
+        AND = { has_country_flag = sh_make_food country_uses_food = yes sh_first46 = { GOOD = food } }
+        AND = { has_country_flag = sh_make_minerals sh_first46 = { GOOD = minerals } }
+        AND = { has_country_flag = sh_make_consumer_goods country_uses_consumer_goods = yes sh_first46 = { GOOD = consumer_goods } }
+    }
+}
 sh_first46 = {
     OR = {
         sh_due46 = { GOOD = $GOOD$ MONTHS = 1 }

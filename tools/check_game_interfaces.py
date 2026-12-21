@@ -1491,6 +1491,31 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
         pieces(rust, '"'+signal+'"')
     for good in ('energy','minerals','food','alloys','consumer_goods'):
         pieces(bridge, 'has_country_flag = sh_gap32_'+good+' sh_gap32_'+good+' = yes')
+    pieces(effects['sh_cover54_accept'],'sh_focus54_current = no','sh_mode30_civil = yes','sh_mode30_supply = yes',
+           'sh_chain37_active = no','sh_risk46 = { MONTHS = 12 }','sh_revoke41_ticket',
+           'sh_receipt43_advice = yes','sh_receipt43_veto = yes','sh_bridge39_clear = yes')
+    pieces(effects['sh_cover46'],'sh_focus54_current = no')
+    pieces(effects['sh_cover54_accept'],'sh_cover54_wait days = 100','id = sihaiwater.569 days = 90')
+    pieces(effects['sh_bridge39_forget'],'sh_cover54_clear = yes')
+    pieces(bodies[569],'sh_028_active = yes','has_country_flag = sh_cover54_wait','sh_cover54_clear = yes')
+    for field in 'abcd':
+        pieces(effects['sh_cover54_accept'],'which = sh_cover54_'+field+' value = sh_ticket39_'+field)
+        pieces(effects['sh_cover54_clear'],'clear_variable = sh_cover54_'+field)
+    for good in ('energy','food','minerals','consumer_goods'):
+        for result in ('balanced','short','buffered','redirected'):
+            pieces(read(local.parent/'events'/'sihai_outcome.txt').split('id = sihaiwater.569',1)[1],
+                   'SIHAI44 COVER '+good+'_'+result+' '+' '.join('[This.sh_cover54_'+f+']' for f in 'abcd'))
+    pieces(chooser,'if has("low")','first_{good}','keep_{good}')
+    for good in ('energy','food','minerals','consumer_goods'):
+        for tag in ('first_','keep_','ADVICE cover_','VETO cover_'):
+            pieces(bridge,'SIHAI39 '+tag+good+' '+ticket_suffix)
+        for tag in ('first_', 'keep_', 'cover_'):
+            pieces(rust,'"'+tag+good+'"')
+        gate='sh_first46 = { GOOD = '+good+' }'
+        pieces(triggers['sh_focus54_current'],'has_country_flag = sh_make_'+good,gate)
+        pieces(effects['sh_cover54_accept'],gate,'has_country_flag = sh_offer39_cover_'+good+' } sh_focus34_set_'+good+' = yes')
+    for axis in ('home','lab','edge','exchange'):
+        pieces(triggers['sh_admission39_'+axis],'NOT = { sh_risk46 = { MONTHS = 12 } }')
     pieces(chooser, 'has("repair_review")','cost - input_cost + continuity')
     # Retire the ambiguous legacy signal even in campaigns imported mid-plan.
     expect('sh_progress_civic' not in state_text and state_text.count('flag = sh_reform49_seen days = 165') == 1,
@@ -1593,7 +1618,7 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
     expect('remove_country_flag = sh_advice39_' not in effects['sh_aim31_choose'],
            'Same-day project selection lost the accepted direction')
     pieces(bodies[125], 'sh_review47_pending days = 95', 'id = sihaiwater.554 days = 90')
-    pieces(effects['sh_epoch53_reset'], 'sh_trace44_clear = yes', 'remove_country_flag = sh_consult39_rest')
+    pieces(effects['sh_epoch53_reset'], 'sh_bill44_clear = yes', 'sh_trace44_clear = yes', 'remove_country_flag = sh_consult39_rest')
     for reset in (effects['sh_runtime40_ack'], bodies[550]):
         pieces(reset, 'sh_epoch53_reset = yes','sh_bridge39_forget = yes')
         expect(reset.index('sh_epoch53_reset') < reset.index('sh_bridge39_forget'),

@@ -16,9 +16,11 @@ sh_epoch53_reset = {
         log = "SIHAI43 DISCARD_TRACE"
     }
     sh_trace44_clear = yes
+    sh_bill44_clear = yes
     remove_country_flag = sh_consult39_rest
 }
 sh_bridge39_forget = {
+    sh_cover54_clear = yes
     remove_country_flag = sh_call44_sampled
     if = {
         limit = { has_country_flag = sh_port51_watch }
@@ -59,7 +61,31 @@ sh_bridge39_export = {
             log = "SIHAI39 civil \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
             if = { limit = { sh_early = yes } log = "SIHAI39 early \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
             if = { limit = { sh_late = yes } log = "SIHAI39 late \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-            if = { limit = { sh_risk46 = { MONTHS = 12 } } log = "SIHAI39 low \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+            if = {
+                limit = { sh_risk46 = { MONTHS = 12 } }
+                log = "SIHAI39 low \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
+                if = {
+                    limit = { sh_first46 = { GOOD = energy } }
+                    log = "SIHAI39 first_energy \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
+                    if = { limit = { has_country_flag = sh_make_energy } log = "SIHAI39 keep_energy \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+                }
+                if = {
+                    limit = { country_uses_food = yes sh_first46 = { GOOD = food } }
+                    log = "SIHAI39 first_food \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
+                    if = { limit = { country_uses_bio_ships = yes } log = "SIHAI39 bio_hulls \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+                    if = { limit = { has_country_flag = sh_make_food } log = "SIHAI39 keep_food \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+                }
+                if = {
+                    limit = { sh_first46 = { GOOD = minerals } }
+                    log = "SIHAI39 first_minerals \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
+                    if = { limit = { has_country_flag = sh_make_minerals } log = "SIHAI39 keep_minerals \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+                }
+                if = {
+                    limit = { country_uses_consumer_goods = yes sh_first46 = { GOOD = consumer_goods } }
+                    log = "SIHAI39 first_consumer_goods \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
+                    if = { limit = { has_country_flag = sh_make_consumer_goods } log = "SIHAI39 keep_consumer_goods \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+                }
+            }
             if = { limit = { sh_risk46 = { MONTHS = 24 } } log = "SIHAI39 fragile \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
             if = { limit = { has_country_flag = sh_outlook_risk } log = "SIHAI39 risk \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
             if = { limit = { has_country_flag = sh_outlook_open } log = "SIHAI39 open \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
@@ -161,6 +187,49 @@ sh_bridge39_export = {
 }
 # No receipt without the sampled country's still-valid request. Neither
 # path can change the master state. Re-read eligibility at delivery.
+# A shortfall response changes only the existing production focus.
+# It cannot cancel a project or write the long-term national direction.
+sh_cover54_accept = {
+    set_country_flag = sh_offer39_$AXIS$
+    if = {
+        limit = {
+            sh_028_active = yes is_nomadic = no
+            has_country_flag = sh_ticket39 has_country_flag = sh_consult39_rest
+            NOR = { has_country_flag = sh_revoke41_ticket has_country_flag = sh_posture42_pending }
+            sh_mode30_civil = yes sh_mode30_supply = yes
+            sh_chain37_active = no
+            NOT = { has_country_flag = sh_cover54_wait }
+            sh_risk46 = { MONTHS = 12 }
+            OR = {
+                sh_focus54_current = no
+                AND = { has_country_flag = sh_offer39_cover_energy has_country_flag = sh_make_energy }
+                AND = { has_country_flag = sh_offer39_cover_minerals has_country_flag = sh_make_minerals }
+                AND = { has_country_flag = sh_offer39_cover_food has_country_flag = sh_make_food }
+                AND = { has_country_flag = sh_offer39_cover_consumer_goods has_country_flag = sh_make_consumer_goods }
+            }
+            OR = {
+                AND = { has_country_flag = sh_offer39_cover_energy sh_first46 = { GOOD = energy } }
+                AND = { has_country_flag = sh_offer39_cover_food country_uses_food = yes sh_first46 = { GOOD = food } }
+                AND = { has_country_flag = sh_offer39_cover_minerals sh_first46 = { GOOD = minerals } }
+                AND = { has_country_flag = sh_offer39_cover_consumer_goods country_uses_consumer_goods = yes sh_first46 = { GOOD = consumer_goods } }
+            }
+        }
+        if = { limit = { has_country_flag = sh_offer39_cover_energy } sh_focus34_set_energy = yes set_variable = { which = sh_cover54_good value = 1 } }
+        else_if = { limit = { has_country_flag = sh_offer39_cover_food } sh_focus34_set_food = yes set_variable = { which = sh_cover54_good value = 2 } }
+        else_if = { limit = { has_country_flag = sh_offer39_cover_minerals } sh_focus34_set_minerals = yes set_variable = { which = sh_cover54_good value = 3 } }
+        else_if = { limit = { has_country_flag = sh_offer39_cover_consumer_goods } sh_focus34_set_consumer_goods = yes set_variable = { which = sh_cover54_good value = 4 } }
+        set_variable = { which = sh_cover54_a value = sh_ticket39_a }
+        set_variable = { which = sh_cover54_b value = sh_ticket39_b }
+        set_variable = { which = sh_cover54_c value = sh_ticket39_c }
+        set_variable = { which = sh_cover54_d value = sh_ticket39_d }
+        set_timed_country_flag = { flag = sh_cover54_wait days = 100 }
+        country_event = { id = sihaiwater.569 days = 90 }
+        sh_receipt43_advice = yes
+    }
+    else = { sh_receipt43_veto = yes }
+    sh_bridge39_clear = yes
+    remove_country_flag = sh_offer39_$AXIS$
+}
 sh_bridge39_accept = {
     set_country_flag = sh_offer39_$AXIS$
     if = {
@@ -498,6 +567,10 @@ sh_posture42_accept = {
 
 sh_receipt43_advice = {
     if = { limit = { has_country_flag = sh_offer39_home } log = "SIHAI39 ADVICE home \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+    else_if = { limit = { has_country_flag = sh_offer39_cover_energy } log = "SIHAI39 ADVICE cover_energy \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+    else_if = { limit = { has_country_flag = sh_offer39_cover_food } log = "SIHAI39 ADVICE cover_food \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+    else_if = { limit = { has_country_flag = sh_offer39_cover_minerals } log = "SIHAI39 ADVICE cover_minerals \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+    else_if = { limit = { has_country_flag = sh_offer39_cover_consumer_goods } log = "SIHAI39 ADVICE cover_consumer_goods \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
     else_if = { limit = { has_country_flag = sh_offer39_lab } log = "SIHAI39 ADVICE lab \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
     else_if = { limit = { has_country_flag = sh_offer39_edge } log = "SIHAI39 ADVICE edge \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
     else_if = { limit = { has_country_flag = sh_offer39_exchange } log = "SIHAI39 ADVICE exchange \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
@@ -512,6 +585,10 @@ sh_receipt43_advice = {
 
 sh_receipt43_veto = {
     if = { limit = { has_country_flag = sh_offer39_home } log = "SIHAI39 VETO home \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+    else_if = { limit = { has_country_flag = sh_offer39_cover_energy } log = "SIHAI39 VETO cover_energy \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+    else_if = { limit = { has_country_flag = sh_offer39_cover_food } log = "SIHAI39 VETO cover_food \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+    else_if = { limit = { has_country_flag = sh_offer39_cover_minerals } log = "SIHAI39 VETO cover_minerals \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+    else_if = { limit = { has_country_flag = sh_offer39_cover_consumer_goods } log = "SIHAI39 VETO cover_consumer_goods \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
     else_if = { limit = { has_country_flag = sh_offer39_lab } log = "SIHAI39 VETO lab \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
     else_if = { limit = { has_country_flag = sh_offer39_edge } log = "SIHAI39 VETO edge \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
     else_if = { limit = { has_country_flag = sh_offer39_exchange } log = "SIHAI39 VETO exchange \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
@@ -534,4 +611,13 @@ sh_trace44_clear = {
     clear_variable = sh_trace44_b
     clear_variable = sh_trace44_c
     clear_variable = sh_trace44_d
+}
+
+sh_cover54_clear = {
+    remove_country_flag = sh_cover54_wait
+    clear_variable = sh_cover54_good
+    clear_variable = sh_cover54_a
+    clear_variable = sh_cover54_b
+    clear_variable = sh_cover54_c
+    clear_variable = sh_cover54_d
 }
