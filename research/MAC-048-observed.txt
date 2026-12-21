@@ -1,0 +1,40 @@
+1 epoch 1  2221.11.14 ROW | 2221.11.14 committed | 2221.11.28 ADVICE home | 2222.1.1 STEP annual | 2222.1.1 STEP invested | 2222.1.1 REVIEW no_enactment
+2 epoch 1  2221.11.14 ROW | 2221.11.14 committed | 2221.11.28 ADVICE home | 2222.1.1 STEP annual | 2222.1.1 STEP feasible | 2222.1.1 STEP reserve_choice | 2222.1.1 REVIEW no_enactment
+3 epoch 1  2221.11.14 ROW | 2221.11.14 committed | 2221.11.28 ADVICE lab | 2222.1.1 STEP direction_ended
+unconfirmed months 0
+matched tagged imports 2
+tagged batches awaiting import 0
+accepted civil without observed enactment 3
+ACK 8
+ADVICE home 2
+ADVICE lab 1
+BEGIN 2
+CARRY 1
+END 2
+FRAME alert 1
+FRAME busy 1
+FRAME develop 7
+FRAME end34 7
+FRAME focus_free 7
+FRAME gap_minerals 2
+FRAME gap_none 5
+FRAME home 5
+FRAME inputs 2
+FRAME open 7
+FRAME open_slot 4
+FRAME restricted 1
+FRAME solvent 5
+FRAME undecided 2
+PING 8
+PLAN ENACT CIVIC 1
+REVIEW no_enactment 2
+ROW 3
+STEP annual 2
+STEP direction_ended 1
+STEP feasible 1
+STEP invested 1
+STEP reserve_choice 1
+TASK begin 1
+TASK inputs 1
+committed 3
+Only observed records. Unlinked plans and missing follow-up remain unverified.
