@@ -68,6 +68,7 @@ sh_offer_warning = {
 }
 sh_clear_warning = {
     # Losing the first report also recalls a relay still in flight.
+    remove_country_flag = sh_consider_relay
     remove_country_flag = sh_relay_live
     remove_country_flag = sh_dispatch28_recent
     remove_country_flag = sh_notice

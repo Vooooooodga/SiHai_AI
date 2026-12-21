@@ -24,6 +24,7 @@ sh_observer28_reason = {
 sh_inquest28_can_ask = {
     # Only a new intelligence commitment. Observation, outstanding orders,
     # reports and cancellation remain independent of the civilian agenda.
+    # Inline the outer mandate here to keep the hearing at depth eight.
     OR = {
         sh_mode30_civil = yes
         AND = { sh_mode30_muster = yes sh_inquest28_urgent = yes }
@@ -33,6 +34,7 @@ sh_inquest28_can_ask = {
     NOT = { has_country_flag = sh_spent }
     NOT = { has_research_agreement = from }
     NOT = { sh_no_reentry = { PEER = from } }
+    NOT = { sh_probe62_pause = { PEER = from } }
     sh_observer28_reason = yes
     sh_staff_case = yes
     sh_grant28_prospect = yes
@@ -50,11 +52,7 @@ sh_inquest28_can_ask = {
 # A claim or a parliamentary concern is not, on its own, a spy mandate.
 # These are the observer's own reasons to dispense with the waiting period.
 sh_inquest28_urgent = {
-    OR = {
-        has_country_flag = sh_lost_to@from
-        has_country_flag = sh_repeated_claim@from
-        sh_attribution = { PEER = from }
-    }
+    sh_probe62_urgent = { PEER = from }
 }
 
 # Institutional consent, separate from the eventual action weights. A
@@ -107,14 +105,21 @@ sh_inquest28_wait = {
         has_country_flag = sh_probe_receipt
         has_country_flag = sh_edge_gap
         has_country_flag = sh_hit_unknown
-        has_intel = { who = from intel = relative_fleet }
         is_running_espionage_operation = yes
         has_research_agreement = from
         sh_no_reentry = { PEER = from }
     }
+    OR = {
+        NOT = { has_intel = { who = from intel = relative_fleet } }
+        has_stale_intel = { who = from intel = relative_fleet }
+    }
     # A rising reading can justify a look even when a posting is impossible.
     OR = {
         sh_inquest28_near = yes
+        # Reuse the existing hearing to let passive information arrive.
+        # The same history and the current opportunity cost are checked
+        # again before dispatch. No envoy or influence is reserved here.
+        sh_probe62_pause = { PEER = from }
         AND = {
             sh_inquest28_can_ask = yes
             OR = {
@@ -133,6 +138,10 @@ sh_inquest28_support = {
         AND = {
             has_intel = { who = from intel = intel_economy_relative_power }
             has_intel = { who = from intel = intel_tech_relative_power }
+            NOR = {
+                has_stale_intel = { who = from intel = intel_economy_relative_power }
+                has_stale_intel = { who = from intel = intel_tech_relative_power }
+            }
             relative_power = { who = from category = economy value < equivalent }
             relative_power = { who = from category = technology value < equivalent }
         }

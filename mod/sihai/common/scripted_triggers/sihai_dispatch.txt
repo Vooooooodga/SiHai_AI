@@ -67,11 +67,7 @@ sh_dispatch28_second = {
             NOT = { AND = { is_difficulty > 4 has_country_flag = sh_dispatch28_unseen sh_role44_verify = yes } }
             has_country_flag = sh_notice
             OR = { is_difficulty < 5 has_country_flag = sh_dispatch28_recent }
-            any_relation = {
-                is_ai = yes
-                root = { has_country_flag = sh_first@prev }
-                sh_warning_link = yes
-            }
+            sh_warning62_current = { SOURCE = first OTHER = second }
         }
         AND = {
             is_difficulty > 4

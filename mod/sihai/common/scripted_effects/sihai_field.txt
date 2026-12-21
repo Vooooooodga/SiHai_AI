@@ -141,6 +141,19 @@ sh_listen28_compare = {
 
 # This draw can decline, both initially and after one timed assessment.
 sh_inquest28_decide = {
+    # Only the selected neighbour can use the review, once. A prior request
+    # to verify this position and a last envoy already carry their own costs.
+    if = {
+        limit = {
+            has_country_flag = sh_question62_seen@from
+            sh_question62_case = { PEER = from }
+            NOT = { has_country_flag = sh_verify_position@from }
+            sh_last_envoy = no
+        }
+        set_country_flag = sh_question62_draw
+        remove_country_flag = sh_question62_due
+        remove_country_flag = sh_question62_seen@from
+    }
     # Spend the same decision slot. Never promote an operation on an
     # allegation or on suspicion of a network that we cannot see.
     if = {
@@ -165,6 +178,7 @@ sh_inquest28_decide = {
             modifier = { factor = 1.95 sh_lesson39_recheck = yes }
             modifier = { factor = 0.75 sh_lesson39_wait = yes }
             modifier = { factor = 1.35 has_country_flag = sh_verify_position@from }
+            modifier = { factor = 1.45 has_country_flag = sh_question62_draw }
             modifier = { factor = 0.55 is_difficulty > 4 has_country_flag = sh_production_review@from has_resource = { type = energy amount < 1200 } }
             modifier = { factor = 0.45 sh_focus28_unfinished = yes }
             modifier = { factor = 0.55 sh_use_fleet_prior = yes has_country_flag = sh_parity@from has_country_flag = sh_read_short@from }
@@ -186,12 +200,21 @@ sh_inquest28_decide = {
                 log = "SIHAI COUNTER paid collection considered"
             }
             sh_begin_inquiry = yes
+            if = {
+                limit = { has_country_flag = sh_question62_draw }
+                log = "SIHAI44 QUESTION investigate \\[This.sh_trace44_a] \\[This.sh_trace44_b] \\[This.sh_trace44_c] \\[This.sh_trace44_d]"
+            }
         }
         55 = {
+            if = {
+                limit = { has_country_flag = sh_question62_draw }
+                log = "SIHAI44 QUESTION defer \\[This.sh_trace44_a] \\[This.sh_trace44_b] \\[This.sh_trace44_c] \\[This.sh_trace44_d]"
+            }
             sh_note_prior_choice = { DIRECTION = parity }
             log = "SIHAI WAIT exposure cost"
         }
     }
+    remove_country_flag = sh_question62_draw
 }
 
 # At most one pending review nationally. The lock outlives all keys and

@@ -1,6 +1,7 @@
 # Only the buyer owns these records. A single disconnect leaves the
 # country-wide cleanup gate intact for other suppliers.
 sh_est28_clear = {
+    remove_country_flag = sh_est62_available@$PEER$
     remove_country_flag = sh_est28_seen@$PEER$
     remove_country_flag = sh_est28_stronger@$PEER$
     remove_country_flag = sh_est28_weaker@$PEER$
@@ -40,6 +41,7 @@ sh_est28_record = {
         }
         remove_country_flag = sh_est28_stronger@$PEER$
         remove_country_flag = sh_est28_weaker@$PEER$
+        remove_country_flag = sh_est62_available@$PEER$
         remove_country_flag = sh_est28_seen@$PEER$
         remove_country_flag = sh_est28_history
         set_timed_country_flag = { flag = sh_est28_history days = 905 }
@@ -52,6 +54,14 @@ sh_est28_record = {
             limit = { relative_power = { who = $PEER$ category = economy value > equivalent } }
             set_timed_country_flag = { flag = sh_est28_weaker@$PEER$ days = 900 }
         }
+        # Only an observed difference supports a future stale dispatch.
+        # Parity cancels the previous direction and its remaining use.
+        if = {
+            limit = {
+                OR = { has_country_flag = sh_est28_stronger@$PEER$ has_country_flag = sh_est28_weaker@$PEER$ }
+            }
+            set_timed_country_flag = { flag = sh_est62_available@$PEER$ days = 900 }
+        }
     }
 }
 
@@ -60,6 +70,9 @@ sh_est28_record = {
 sh_est28_dispatch = {
     if = {
         limit = { sh_est28_prior = { PEER = prev } }
+        # Consume after selection, not while scoring alternatives. Keep
+        # the old direction so the next fresh comparison can correct it.
+        remove_country_flag = sh_est62_available@prev
         if = {
             limit = { has_country_flag = sh_est28_stronger@prev }
             log = "SIHAI ESTIMATE old stronger supplier \\[Root.GetName] / \\[Prev.GetName]"

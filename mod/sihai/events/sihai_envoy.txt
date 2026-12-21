@@ -45,9 +45,14 @@ country_event = {
                         }
                         modifier = { factor = 0.55 is_difficulty > 3 has_country_flag = sh_envoy28_idle }
                         modifier = { factor = 0.65 is_difficulty > 3 has_country_flag = sh_envoy28_return@from }
+                        if = {
+                            limit = { sh_envoy62_priority = yes }
+                            log = "SIHAI ENVOY attributed incident and repeated claims, first contact priority"
+                        }
                         sh_envoy28_request = yes
                     }
                     62 = {
+                        modifier = { factor = 0 sh_envoy62_priority = yes }
                         modifier = { factor = 1.5 sh_hurt28_conciliatory = yes }
                         modifier = { factor = 1.5 is_xenophile = yes }
                         modifier = { factor = 1.45 has_commercial_pact = from }

@@ -30,6 +30,8 @@ country_event = {
     is_triggered_only = yes
     trigger = { has_global_flag = sh_runtime40_ready sh_active = yes is_difficulty > 1 sh_personal_rule = yes is_nomadic = no }
     immediate = {
+        sh_outlook62_clear = yes
+        remove_country_flag = sh_question62_due
         remove_country_flag = sh_succession
         set_timed_country_flag = { flag = sh_succession days = 520 }
         if = {

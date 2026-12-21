@@ -6,6 +6,8 @@ sihai_border_inquiry = {
             has_global_flag = sh_runtime40_ready
             sh_watch_budget = yes
             has_country_flag = sh_watch
+            sh_mode30_alarm = no
+            OR = { sh_mode30_civil = yes sh_mode30_muster = yes }
             sh_mission_priority = yes
             weight = 12
         }
@@ -15,6 +17,7 @@ sihai_border_inquiry = {
         modifier = {
             has_global_flag = sh_runtime40_ready
             sh_network_case = yes
+            owner = { sh_probe62_mandate = { PEER = prev.target } }
             weight = 20
         }
     }

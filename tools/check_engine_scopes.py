@@ -482,7 +482,7 @@ def check_scopes(mod, docs, base):
     for text,expected in (
             (schedule,{'sh_runtime40_ping'}),
             (heartbeat,{'sh_runtime40_ack'}),
-            (bridge,{'sh_player28','sh_ticket39','sh_ticket39_','sh_bridge39_accept','sh_cover54_accept','sh_posture42_accept'})):
+            (bridge,{'sh_player28','sh_ticket39','sh_ticket39_','sh_bridge39_accept','sh_question62_accept','sh_cover54_accept','sh_posture42_accept'})):
         actual=set(re.findall(r'\bsh_\w+',text))
         if actual!=expected:
             raise ValueError('Review Rust entry points: '+str(sorted(expected^actual)))
@@ -532,7 +532,7 @@ def check_scopes(mod, docs, base):
     gate=[Statement('has_country_flag','=','sh_ticket39',loc),Statement('is_ai','=','yes',loc)]
     walk([Statement('every_country','=',[Statement('limit','=',gate,loc)],loc)],
          ('country',),('country',),{},'Rust / delivery','effect')
-    for name,axes in [('sh_bridge39_accept',civil),('sh_cover54_accept',covers),('sh_posture42_accept',postures)]:
+    for name,axes in [('sh_bridge39_accept',civil),('sh_question62_accept',civil),('sh_cover54_accept',covers),('sh_posture42_accept',postures)]:
         for axis in axes:
             direct(name,('country','country'),{'AXIS':axis})
     # Follow explicitly typed event edges only. A callback missing FROM data

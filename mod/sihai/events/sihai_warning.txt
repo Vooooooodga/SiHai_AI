@@ -12,6 +12,9 @@ country_event = {
         # report is withdrawn before its delayed inquiry or reply arrives.
         remove_country_flag = sh_consider_inquiry
         remove_country_flag = sh_confirming
+        # Do not reactivate the earlier referral if this report is later
+        # withdrawn. Keep its origin and cooldowns solely for deduplication.
+        remove_country_flag = sh_brief_alarm
         set_timed_country_flag = { flag = sh_inbox days = 30 }
         remove_country_flag = sh_warned@from
         set_timed_country_flag = { flag = sh_warned@from days = 720 }

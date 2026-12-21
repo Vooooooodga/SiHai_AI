@@ -1,6 +1,11 @@
 # ROOT owns both potential decisions. PREV is a single known pressure neighbour.
 # No second selection and no access to their ships, intentions or resources.
 sh_focus28_border = {
+    if = {
+        limit = { sh_question62_case = { PEER = prev } }
+        set_timed_country_flag = { flag = sh_question62_seen@prev days = 165 }
+        log = "SIHAI44 QUESTION observed \\[This.sh_trace44_a] \\[This.sh_trace44_b] \\[This.sh_trace44_c] \\[This.sh_trace44_d]"
+    }
     set_timed_country_flag = { flag = sh_observing days = 80 }
     set_timed_country_flag = { flag = sh_observe@prev days = 80 }
     remove_country_flag = sh_focus28_later@prev

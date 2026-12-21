@@ -2,6 +2,7 @@
 sh_est28_prior = {
     has_country_flag = sh_est28_history
     has_country_flag = sh_est28_seen@$PEER$
+    has_country_flag = sh_est62_available@$PEER$
     is_difficulty > 2
     sh_028_active = yes
     has_communications = $PEER$
@@ -13,6 +14,14 @@ sh_est28_prior = {
     }
     NOT = { has_intel = { who = $PEER$ intel = intel_economy_relative_power } }
     has_stale_intel = { who = $PEER$ intel = intel_economy_relative_power }
+    # Recent contradictory observations disqualify the oldest comparisons,
+    # not the supplier. An unweighted inquiry is still possible.
+    NOT = {
+        AND = {
+            has_country_flag = sh_outlook62_contested
+            timed_flag_days_left = { flag = sh_est28_seen@$PEER$ value <= 360 }
+        }
+    }
     OR = {
         timed_flag_days_left = { flag = sh_est28_seen@$PEER$ value > 360 }
         is_megacorp = yes

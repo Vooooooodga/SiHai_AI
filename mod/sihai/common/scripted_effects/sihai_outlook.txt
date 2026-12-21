@@ -1,10 +1,22 @@
 # One per-country estimate, no country-pair scan. Observations are direct,
 # local experiences. No ground truth, sender intent or unobserved fleet data.
 sh_notice_environment = {
-    remove_country_flag = sh_sign_$KIND$
-    remove_country_flag = sh_fresh_$KIND$
-    set_timed_country_flag = { flag = sh_sign_$KIND$ days = 390 }
-    set_timed_country_flag = { flag = sh_fresh_$KIND$ days = 120 }
+    # One pending signal per kind until annual consumption. Do not refresh
+    # its age for repeated reports while this recent observation is pending.
+    if = {
+        limit = { NOT = { AND = { has_country_flag = sh_fresh_$KIND$ has_country_flag = sh_sign_$KIND$ } } }
+        remove_country_flag = sh_sign_$KIND$
+        remove_country_flag = sh_fresh_$KIND$
+        set_timed_country_flag = { flag = sh_sign_$KIND$ days = 390 }
+        set_timed_country_flag = { flag = sh_fresh_$KIND$ days = 120 }
+    }
+}
+
+# Current recommendation context only. Retain the country's underlying
+# belief and observed experiences across a change of cabinet or a load.
+sh_outlook62_clear = {
+    remove_country_flag = sh_outlook62_contested
+    remove_country_flag = sh_outlook62_revised
 }
 
 # A two-state belief about local danger, not a probability that a peer lies.
@@ -35,6 +47,30 @@ sh_predict_outlook = {
         limit = { is_xenophile = yes }
         set_variable = { which = sh_outlook_base value = 0.46 }
     }
+    # One institutional adjustment, even if several civics qualify. At
+    # 0.38..0.62 the prior alone cannot imply a safe or hostile region.
+    if = {
+        limit = {
+            OR = {
+                has_valid_civic = civic_inwards_perfection
+                has_valid_civic = civic_fanatic_purifiers
+                has_valid_civic = civic_hive_devouring_swarm
+                has_valid_civic = civic_machine_terminator
+            }
+        }
+        change_variable = { which = sh_outlook_base value = 0.02 }
+    }
+    else_if = {
+        limit = {
+            OR = {
+                has_valid_civic = civic_diplomatic_corps
+                has_valid_civic = civic_machine_diplomatic_protocols
+                has_valid_civic = civic_hive_empath
+                has_valid_civic = civic_machine_servitor
+            }
+        }
+        subtract_variable = { which = sh_outlook_base value = 0.02 }
+    }
     if = {
         limit = {
             is_difficulty > 2
@@ -43,6 +79,27 @@ sh_predict_outlook = {
         }
         subtract_variable = { which = sh_outlook_belief value = sh_outlook_base }
         if = {
+            # A newly elected coalition can discount its predecessor's
+            # interpretation before weighing the same recent evidence.
+            limit = {
+                has_country_flag = sh_new_mandate
+                has_country_flag = sh_bloc_changed
+                OR = { is_democratic_authority = yes is_oligarchic_authority = yes }
+            }
+            multiply_variable = { which = sh_outlook_belief value = 0.28 }
+            log = "SIHAI OUTLOOK coalition review"
+        }
+        else_if = {
+            limit = {
+                OR = {
+                    AND = { has_country_flag = sh_new_mandate is_democratic_authority = yes }
+                    AND = { has_country_flag = sh_succession is_dictatorial_authority = yes }
+                }
+            }
+            multiply_variable = { which = sh_outlook_belief value = 0.40 }
+            log = "SIHAI OUTLOOK ruler review"
+        }
+        else_if = {
             limit = { is_difficulty > 4 }
             multiply_variable = { which = sh_outlook_belief value = 0.72 }
         }
@@ -74,6 +131,19 @@ sh_update_outlook = {
     clear_variable = sh_outlook_total
 }
 sh_refresh_outlook = {
+    # A revision needs two consecutive reviews and new direct evidence.
+    # Capture the old forecast before the current prediction can move it.
+    if = {
+        limit = {
+            has_country_flag = sh_outlook62_contested
+            has_country_flag = sh_outlook_live
+            is_variable_set = sh_outlook_belief
+            is_difficulty > 2
+            sh_028_active = yes
+        }
+        set_variable = { which = sh_outlook62_before value = sh_outlook_belief }
+    }
+    sh_outlook62_clear = yes
     sh_surprise28_check = yes
     sh_predict_outlook = yes
     remove_country_flag = sh_outlook_open
@@ -89,15 +159,51 @@ sh_refresh_outlook = {
             OR = { has_country_flag = sh_sign_aid has_country_flag = sh_sign_assurance }
         }
         set_timed_country_flag = { flag = sh_outlook_mixed days = 370 }
+        # Older evidence alone must not override a new observation.
+        # With two equally fresh, opposing actions retain the prediction.
+        # If one side has direct experience and the other has only a claim
+        # or an assurance, count the action once at a reduced likelihood.
         if = {
-            limit = { has_country_flag = sh_sign_attack NOT = { has_country_flag = sh_sign_aid } }
-            sh_update_outlook = { KIND = attack FRESH = 1.75 OLD = 1.30 }
+            limit = {
+                is_difficulty > 2
+                sh_028_active = yes
+                OR = {
+                    has_country_flag = sh_fresh_attack
+                    has_country_flag = sh_fresh_claim
+                    has_country_flag = sh_fresh_aid
+                    has_country_flag = sh_fresh_assurance
+                }
+            }
+            set_timed_country_flag = { flag = sh_outlook62_contested days = 370 }
+            log = "SIHAI OUTLOOK recent conflict"
+        }
+        if = {
+            limit = { has_country_flag = sh_fresh_attack NOT = { has_country_flag = sh_fresh_aid } }
+            sh_update_outlook = { KIND = attack FRESH = 1.75 OLD = 1 }
+            log = "SIHAI OUTLOOK mixed attack"
         }
         else_if = {
-            limit = { has_country_flag = sh_sign_aid NOT = { has_country_flag = sh_sign_attack } }
-            sh_update_outlook = { KIND = aid FRESH = 0.65 OLD = 0.85 }
+            limit = { has_country_flag = sh_fresh_aid NOT = { has_country_flag = sh_fresh_attack } }
+            sh_update_outlook = { KIND = aid FRESH = 0.65 OLD = 1 }
+            log = "SIHAI OUTLOOK mixed cooperation"
         }
-        log = "SIHAI OUTLOOK mixed evidence"
+        else_if = {
+            limit = {
+                has_country_flag = sh_fresh_claim
+                NOR = { has_country_flag = sh_fresh_aid has_country_flag = sh_fresh_assurance }
+            }
+            sh_update_outlook = { KIND = claim FRESH = 1.30 OLD = 1 }
+            log = "SIHAI OUTLOOK mixed claim"
+        }
+        else_if = {
+            limit = {
+                has_country_flag = sh_fresh_assurance
+                NOR = { has_country_flag = sh_fresh_attack has_country_flag = sh_fresh_claim }
+            }
+            sh_update_outlook = { KIND = assurance FRESH = 0.78 OLD = 1 }
+            log = "SIHAI OUTLOOK mixed assurance"
+        }
+        else = { log = "SIHAI OUTLOOK mixed evidence, no direction" }
     }
     else_if = {
         limit = { has_country_flag = sh_sign_attack }
@@ -119,15 +225,6 @@ sh_refresh_outlook = {
         sh_update_outlook = { KIND = assurance FRESH = 0.60 OLD = 0.78 }
         log = "SIHAI OUTLOOK agreement"
     }
-    # Neither silence nor repeated reading of an old report is fresh evidence.
-    remove_country_flag = sh_sign_attack
-    remove_country_flag = sh_fresh_attack
-    remove_country_flag = sh_sign_claim
-    remove_country_flag = sh_fresh_claim
-    remove_country_flag = sh_sign_aid
-    remove_country_flag = sh_fresh_aid
-    remove_country_flag = sh_sign_assurance
-    remove_country_flag = sh_fresh_assurance
     if = {
         limit = {
             OR = {
@@ -154,4 +251,40 @@ sh_refresh_outlook = {
             set_timed_country_flag = { flag = sh_outlook_good days = 370 }
         }
     }
+    # Neither a border alarm alone nor a new promise is a corrected forecast.
+    # Require the direct observation and a crossing into an actionable band.
+    if = {
+        limit = { is_variable_set = sh_outlook62_before }
+        if = {
+            limit = {
+                NOT = { has_country_flag = sh_outlook_mixed }
+                OR = {
+                    AND = {
+                        has_country_flag = sh_outlook_risk
+                        has_country_flag = sh_fresh_attack
+                        check_variable = { which = sh_outlook62_before value <= 0.50 }
+                        check_variable = { which = sh_outlook_belief value > 0.62 }
+                    }
+                    AND = {
+                        has_country_flag = sh_outlook_open
+                        has_country_flag = sh_fresh_aid
+                        check_variable = { which = sh_outlook62_before value >= 0.50 }
+                        check_variable = { which = sh_outlook_belief value < 0.38 }
+                    }
+                }
+            }
+            set_timed_country_flag = { flag = sh_outlook62_revised days = 370 }
+            log = "SIHAI OUTLOOK reversal after conflict"
+        }
+        clear_variable = sh_outlook62_before
+    }
+    # Neither silence nor repeated reading of an old report is fresh evidence.
+    remove_country_flag = sh_sign_attack
+    remove_country_flag = sh_fresh_attack
+    remove_country_flag = sh_sign_claim
+    remove_country_flag = sh_fresh_claim
+    remove_country_flag = sh_sign_aid
+    remove_country_flag = sh_fresh_aid
+    remove_country_flag = sh_sign_assurance
+    remove_country_flag = sh_fresh_assurance
 }

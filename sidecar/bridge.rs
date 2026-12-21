@@ -32,7 +32,7 @@ const INPUTS: &[&str] = &[
     "civil", "muster", "war", "recover", "exposed", "loss", "ally_call",
     "industry", "exhausted", "cautious", "bold", "solidarity", "prior_relief", "prior_press", "home_contact",
     "aim_home", "aim_exchange", "aim_lab", "aim_edge", "stalled", "committed", "extended",
-    "early", "late", "low", "fragile", "risk", "open", "mixed", "dependent",
+    "early", "late", "low", "fragile", "risk", "open", "mixed", "contested", "revised", "dependent",
     "research", "settle", "pact", "thin", "reserve", "surplus", "connected",
     "uneasy", "joint", "border", "gap_technology", "gap_fleet", "gap_economy",
 ];
@@ -206,10 +206,14 @@ fn productive_axis(f: &Facts) -> Option<&'static str> {
 // observation. Missing intelligence never implies safety or weakness.
 // Err is an intentional abstention, not a failed delivery. Only the fixed
 // labels below can be rendered in a planner receipt.
-fn choose(f: &Facts, ticket: Ticket) -> Result<&'static str, &'static str> {
+fn choose(f: &Facts, ticket: Ticket) -> Result<(&'static str, bool), &'static str> {
     let has = |s: &str| f.contains(s);
     let n = |s: &str| i32::from(has(s));
-    if has("early") && has("late") || has("open") && has("risk") { return Err("conflicting_context"); }
+    if has("early") && has("late") || has("open") && has("risk")
+        || has("contested") && !has("mixed")
+        || has("revised") && (has("mixed") || !(has("open") || has("risk"))) {
+        return Err("conflicting_context");
+    }
     let mut current = AXES.into_iter().filter(|a| has(&format!("aim_{a}")));
     let incumbent = current.next();
     if current.next().is_some() { return Err("conflicting_aims"); }
@@ -233,11 +237,17 @@ fn choose(f: &Facts, ticket: Ticket) -> Result<&'static str, &'static str> {
         return options.into_iter().enumerate()
             .filter(|(_, (good,_,_))| has(&format!("first_{good}")))
             .max_by_key(|(i,(good,_,score))| (has(&format!("keep_{good}")), *score, ticket[*i]))
-            .map(|(_,(_,axis,_))| axis)
+            .map(|(_,(_,axis,_))| (axis,false))
             .ok_or("unknown_deficit");
     }
     let mut best = (i32::MIN, 0u16, 0usize);
     let mut goal = None;
+    // Sensitivity of the current ranking to the unresolved outlook only.
+    // No opponent details are supplied. Keep identical feasibility, tastes
+    // and tie draws. Reconsider only when the winning direction changes.
+    let evaluate = has("contested") && !has("committed") && !has("fragile")
+        && !has("stalled") && !has("repair_review");
+    let mut limits: [Option<(i32, u16, usize)>; 2] = [None; 2];
     let supported = productive_axis(f);
     for (index, axis) in AXES.into_iter().enumerate() {
         if has(&format!("{axis}_blocked")) { continue; }
@@ -260,18 +270,38 @@ fn choose(f: &Facts, ticket: Ticket) -> Result<&'static str, &'static str> {
         // One missing prerequisite costs less than a strong cultural
         // preference. Existing commitments may still prepare their inputs.
         let input_cost = if !has("committed") && has(&format!("{axis}_short")) { 2 } else { 0 };
+        // On a documented reversal, suspend only the historical
+        // context preference. Active commitments and identity survive.
+        let experience = if has("revised") { 0 } else {
+            n(&format!("{axis}_prefer")) - n(&format!("{axis}_avoid"))
+        };
         let score = cost - input_cost + continuity - 3*n(&format!("{axis}_miss")) + 3*n(&format!("{axis}_ethic")) + 3*n(&format!("{axis}_civic"))
                          + 2*n(&format!("{axis}_authority"))
                          + n(&format!("{axis}_intense")) + n(&format!("{axis}_temper"))
-                         + 2*n(&format!("{axis}_context")) + n(&format!("{axis}_prefer"))
-                         - n(&format!("{axis}_avoid")) - 2*n(&format!("{axis}_strain"))
+                         + 2*n(&format!("{axis}_context")) + experience - 2*n(&format!("{axis}_strain"))
                          + 2*n(&format!("{axis}_path"))*(1-n(&format!("{axis}_strain")));
         // Only break exact ties with independent draws already on the request.
         // Do not let yesterday's production make an infeasible choice eligible.
         let rank = (score + i32::from(supported == Some(axis)), ticket[index], index);
+        if evaluate && score >= 0 {
+            // Marginal changes from the neutral mixed reading above.
+            let risk_change = match axis {
+                "home" => n("thin"),
+                "edge" => -1 - n("thin"),
+                _ => -1,
+            };
+            for (slot, delta) in limits.iter_mut().zip([risk_change, i32::from(axis == "exchange")]) {
+                if score + delta >= 0 {
+                    let entry = (rank.0 + delta, ticket[index], index);
+                    *slot = Some(slot.map_or(entry, |prev| prev.max(entry)));
+                }
+            }
+        }
         if score >= 0 && rank > best { goal = Some(axis); best = rank; }
     }
-    goal.ok_or("no_viable_direction")
+    let axis = goal.ok_or("no_viable_direction")?;
+    let disputed = matches!(limits, [Some((_,_,i)), Some((_,_,j))] if i != j);
+    Ok((axis, disputed))
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -313,6 +343,7 @@ fn main() -> Result<(), &'static str> {
 fn compile(log: &str, civil_window: bool, nonce: Ticket) -> Result<(String, Proposals), &'static str> {
     let mut orders = String::from("if = { limit = { sh_player28 = yes }\n");
     let mut plans = Proposals::new();
+    let mut questions = BTreeSet::new();
     let mut skipped = 0usize;
     for (id, facts) in decode(log)? {
         let modes = ["civil","war","muster","recover"].into_iter().filter(|m| facts.contains(*m)).count();
@@ -324,7 +355,10 @@ fn compile(log: &str, civil_window: bool, nonce: Ticket) -> Result<(String, Prop
         }
         let axis = if facts.contains("civil") {
             match choose(&facts,id) {
-                Ok(plan) => plan,
+                Ok((plan, verify)) => {
+                    if verify { questions.insert(id); }
+                    plan
+                }
                 Err(reason) => {
                     let [a,b,c,d] = id;
                     orders.push_str(&format!(" log = \"SIHAI58 PASS {reason} {a} {b} {c} {d}\"\n"));
@@ -349,7 +383,7 @@ fn compile(log: &str, civil_window: bool, nonce: Ticket) -> Result<(String, Prop
     if !plans.is_empty() {
         orders.push_str(" every_country = { limit = { has_country_flag = sh_ticket39 is_ai = yes }\n");
         let mut rows: Vec<_> = plans.iter().map(|(&ticket,&axis)| (ticket,axis)).collect();
-        route(&mut orders, &mut rows, 0);
+        route(&mut orders, &mut rows, &questions, 0);
         orders.push_str(" }\n");
     }
     orders.push_str(&format!(" log = \"SIHAI39_IMPORTED {a} {b} {c} {d}\"\n}}\n"));
@@ -358,7 +392,7 @@ fn compile(log: &str, civil_window: bool, nonce: Ticket) -> Result<(String, Prop
 
 // Split near the median on a coordinate with a real gap. Equal values
 // always go to the same child. Bound script nesting even on skewed data.
-fn route(out: &mut String, rows: &mut [(Ticket, &'static str)], depth: usize) {
+fn route(out: &mut String, rows: &mut [(Ticket, &'static str)], questions: &BTreeSet<Ticket>, depth: usize) {
     let keys = ['a','b','c','d'];
     if rows.len() > 6 && depth < 8 {
         let n = rows.len();
@@ -371,9 +405,9 @@ fn route(out: &mut String, rows: &mut [(Ticket, &'static str)], depth: usize) {
                 let split = rows[i].0[index];
                 out.push_str(&format!("if = {{ limit = {{ check_variable = {{ which = sh_ticket39_{key} value < {split} }} }}\n"));
                 let (left,right) = rows.split_at_mut(i);
-                route(out,left,depth+1);
+                route(out,left,questions,depth+1);
                 out.push_str("}\nelse = {\n");
-                route(out,right,depth+1);
+                route(out,right,questions,depth+1);
                 out.push_str("}\n");
                 return;
             }
@@ -387,6 +421,10 @@ fn route(out: &mut String, rows: &mut [(Ticket, &'static str)], depth: usize) {
             out.push_str(&format!(" check_variable = {{ which = sh_ticket39_{key} value = {value} }}\n"));
         }
         let effect = if axis.starts_with("cover_") { "sh_cover54_accept" } else if AXES.contains(&axis) { "sh_bridge39_accept" } else { "sh_posture42_accept" };
-        out.push_str(&format!("}} {effect} = {{ AXIS = {axis} }} }}\n"));
+        if questions.contains(&id) {
+            out.push_str(&format!("}} sh_question62_accept = {{ AXIS = {axis} }} }}\n"));
+        } else {
+            out.push_str(&format!("}} {effect} = {{ AXIS = {axis} }} }}\n"));
+        }
     }
 }

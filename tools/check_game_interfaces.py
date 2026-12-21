@@ -1594,6 +1594,32 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
     # A civil/military nonce prefix must not itself favor any tied option.
     expect(rust.count('let ticket = tie_draws(ticket);') == 2, 'Review independent tie scoring')
     pieces(rust, 'has("front_clear")', 'has("front_advantage")', 'has("multiple_wars")')
+    for signal in ('contested','revised'):
+        pieces(bridge, 'SIHAI39 '+signal+' '+ticket_suffix)
+        pieces(rust, 'has("'+signal+'")')
+    pieces(rust, 'questions.contains(&id)', 'sh_question62_accept', 'if i != j',
+           'if has("revised") { 0 }', 'has("contested") && !has("committed")')
+    pieces(effects['sh_question62_accept'], 'set_country_flag = sh_question62_offer',
+           'sh_bridge39_accept = { AXIS = $AXIS$ }','remove_country_flag = sh_question62_offer')
+    pieces(effects['sh_bridge39_accept'], 'has_country_flag = sh_question62_offer',
+           'has_country_flag = sh_outlook62_contested', 'flag = sh_question62_due days = 230')
+    pieces(effects['sh_trace44_clear'], 'remove_country_flag = sh_question62_due')
+    pieces(triggers['sh_question62_case'], 'sh_mode30_civil = yes', 'has_country_flag = sh_question62_due',
+           'has_country_flag = sh_trace44_live','has_truce = $PEER$','has_communications = $PEER$',
+           'has_stale_intel = { who = $PEER$ intel = relative_fleet }','sh_risk46 = { MONTHS = 24 }')
+    pieces(bodies[10], 'limit = { sh_pressure = yes }', 'sh_question62_case = { PEER = prev }')
+    pieces(effects['sh_focus28_border'], 'flag = sh_question62_seen@prev days = 165')
+    pieces(effects['sh_inquest28_decide'], 'has_country_flag = sh_question62_seen@from',
+           'sh_question62_case = { PEER = from }','sh_last_envoy = no','remove_country_flag = sh_question62_due',
+           'factor = 1.45 has_country_flag = sh_question62_draw','remove_country_flag = sh_question62_draw')
+    pieces(triggers['sh_est28_prior'],'has_country_flag = sh_est62_available@$PEER$',
+           'has_country_flag = sh_outlook62_contested')
+    pieces(triggers['sh_inquest28_can_ask'],'sh_probe62_pause = { PEER = from }')
+    for k in ('sh_joint_alert','sh_urgent_front'):
+        pieces(triggers[k],'sh_warning62_current = { SOURCE = first OTHER = second }',
+               'sh_warning62_current = { SOURCE = second OTHER = first }')
+    pieces(triggers['sh_warning62_current'],'has_country_flag = sh_warning59_live',
+           'has_country_flag = sh_$SOURCE$@prev', 'has_country_flag = sh_$OTHER$@prev')
     for signal in ('yard_open','line_ready'):
         pieces(bridge,'SIHAI39 '+signal+' '+ticket_suffix)
         pieces(rust,'has("'+signal+'")')

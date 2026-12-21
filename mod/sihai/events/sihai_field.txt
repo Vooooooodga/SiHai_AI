@@ -69,6 +69,18 @@ country_event = {
             sh_end_inquiry = yes
             log = "SIHAI CLOSED operation no longer observed, receipt unknown"
         }
+        # Do not disturb a gather already in flight. Its actual outcome
+        # still belongs to the matching operation and observer above.
+        else_if = {
+            limit = { NOT = { sh_probe62_mandate = { PEER = from } } }
+            sh_end_inquiry = yes
+            log = "SIHAI CLOSED strategy no longer permits extra collection"
+        }
+        else_if = {
+            limit = { sh_probe62_pause = { PEER = from } }
+            sh_end_inquiry = yes
+            log = "SIHAI CLOSED renewed inquiry no longer worth the cost"
+        }
         else_if = {
             limit = { sh_watch_budget = no }
             sh_end_inquiry = yes

@@ -20,6 +20,7 @@ sh_epoch53_reset = {
     remove_country_flag = sh_consult39_rest
 }
 sh_bridge39_forget = {
+    sh_outlook62_clear = yes
     sh_cover54_clear = yes
     remove_country_flag = sh_call44_sampled
     if = {
@@ -129,6 +130,18 @@ sh_bridge39_export = {
             if = { limit = { has_country_flag = sh_outlook_risk } log = "SIHAI39 risk \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
             if = { limit = { has_country_flag = sh_outlook_open } log = "SIHAI39 open \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
             if = { limit = { has_country_flag = sh_outlook_mixed } log = "SIHAI39 mixed \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+            if = {
+                limit = { has_country_flag = sh_outlook62_contested has_country_flag = sh_outlook_mixed }
+                log = "SIHAI39 contested \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
+            }
+            if = {
+                limit = {
+                    has_country_flag = sh_outlook62_revised
+                    NOT = { has_country_flag = sh_outlook_mixed }
+                    OR = { has_country_flag = sh_outlook_risk has_country_flag = sh_outlook_open }
+                }
+                log = "SIHAI39 revised \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
+            }
             if = { limit = { is_subject = yes } log = "SIHAI39 dependent \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
             if = { limit = { is_researching_any_technology = yes } log = "SIHAI39 research \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
             if = { limit = { OR = { ai_colonize_plans > 0 has_ai_expansion_plan = yes } } log = "SIHAI39 settle \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
@@ -275,6 +288,13 @@ sh_cover54_accept = {
     sh_bridge39_clear = yes
     remove_country_flag = sh_offer39_$AXIS$
 }
+# Same admission, veto and receipt as every civil recommendation. The
+# temporary offer is consumed synchronously, including on a rejected vote.
+sh_question62_accept = {
+    set_country_flag = sh_question62_offer
+    sh_bridge39_accept = { AXIS = $AXIS$ }
+    remove_country_flag = sh_question62_offer
+}
 sh_bridge39_accept = {
     set_country_flag = sh_offer39_$AXIS$
     if = {
@@ -301,6 +321,21 @@ sh_bridge39_accept = {
         sh_bridge39_clear = yes
         set_timed_country_flag = { flag = sh_trace44_live days = 359 }
         set_timed_country_flag = { flag = sh_advice39_$AXIS$ days = 360 }
+        if = {
+            limit = {
+                has_country_flag = sh_question62_offer
+                is_difficulty > 2
+                has_country_flag = sh_outlook62_contested
+                has_country_flag = sh_outlook_mixed
+                NOR = {
+                    has_country_flag = sh_course48_term
+                    has_country_flag = sh_spent
+                    sh_risk46 = { MONTHS = 24 }
+                }
+            }
+            set_timed_country_flag = { flag = sh_question62_due days = 230 }
+            log = "SIHAI44 QUESTION authorised \\[This.sh_trace44_a] \\[This.sh_trace44_b] \\[This.sh_trace44_c] \\[This.sh_trace44_d]"
+        }
     }
     else_if = {
         limit = { has_country_flag = sh_ticket39 }
@@ -735,6 +770,7 @@ sh_receipt43_veto = {
 # Observational only. A civil receipt cannot count as a vote, an enacted
 # bill cannot count as economic output. Only use same-session tickets.
 sh_trace44_clear = {
+    remove_country_flag = sh_question62_due
     remove_country_flag = sh_review47_pending
     remove_country_flag = sh_trace44_live
     clear_variable = sh_trace44_a

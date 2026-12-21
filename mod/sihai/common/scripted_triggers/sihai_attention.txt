@@ -1,3 +1,30 @@
+# A question can compete for a single normal frontier review. It is never
+# evidence against this neighbour. Recheck the observer at the hearing too.
+sh_question62_case = {
+    has_country_flag = sh_question62_due
+    has_country_flag = sh_trace44_live
+    is_difficulty > 2
+    is_at_war = no
+    is_nomadic = no
+    sh_mode30_civil = yes
+    has_communications = $PEER$
+    is_neighbor_of = $PEER$
+    NOR = {
+        has_country_flag = sh_spent
+        has_country_flag = sh_outlook62_revised
+        has_country_flag = sh_edge_gap
+        has_country_flag = sh_reset
+        has_truce = $PEER$
+        has_research_agreement = $PEER$
+        sh_risk46 = { MONTHS = 24 }
+    }
+    OR = {
+        NOT = { has_intel = { who = $PEER$ intel = relative_fleet } }
+        has_stale_intel = { who = $PEER$ intel = relative_fleet }
+    }
+    OR = { has_rival = $PEER$ is_hostile = $PEER$ }
+}
+
 # Estimate eligibility at the day-65 review. No flag is cleared early.
 # E.g. a day-65 order's 320-day rest still has 25 days left next January.
 sh_focus28_opens = {

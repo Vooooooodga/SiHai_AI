@@ -18,6 +18,19 @@ sh_probe_disconnect = {
     remove_country_flag = sh_inquest28_mid@$PEER$
     remove_country_flag = sh_inquest28_seen@$PEER$
     remove_country_flag = sh_inquest28_dry@$PEER$
+    # Both the one-day receipt and the 35/75-day political hearing
+    # belong to the old bilateral context. Leave unrelated hearings,
+    # prior exposure costs, actual missions and cooldowns untouched.
+    remove_country_flag = sh_probe28_complete@$PEER$
+    if = {
+        limit = {
+            has_country_flag = sh_envoy28_case@$PEER$
+            has_country_flag = sh_envoy28_spy@$PEER$
+        }
+        remove_country_flag = sh_envoy28_open
+        remove_country_flag = sh_envoy28_case@$PEER$
+        remove_country_flag = sh_envoy28_spy@$PEER$
+    }
     if = {
         limit = {
             OR = {

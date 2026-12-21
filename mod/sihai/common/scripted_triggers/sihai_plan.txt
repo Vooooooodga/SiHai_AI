@@ -117,7 +117,11 @@ sh_urgent_front = {
         is_at_war = yes
         sh_special_danger = yes
         # Inline sh_joint_alert for the world program's trigger depth.
-        AND = { has_country_flag = sh_notice has_country_flag = sh_extra sh_speaker = yes }
+        AND = {
+            has_country_flag = sh_notice has_country_flag = sh_extra sh_speaker = yes
+            sh_warning62_current = { SOURCE = first OTHER = second }
+            sh_warning62_current = { SOURCE = second OTHER = first }
+        }
         OR = { has_country_flag = sh_worsening has_country_flag = sh_defend }
     }
 }

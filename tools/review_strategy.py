@@ -83,6 +83,7 @@ def civil_result(events):
 # Evidence requests are scenario-specific. A missing battle is not itself
 # a parser error or a broken plan. Do not infer actions from aggregate logs.
 EVIDENCE = ('civil_progress', 'supply_review', 'production_review', 'production_enacted',
+            'question_review', 'question_inquiry',
             'guard_battle', 'press_battle', 'guard_yard_queued', 'guard_yard_added',
             'relief_arrival', 'relief_battle', 'press_reassessment', 'relief_reassessment')
 
@@ -143,7 +144,7 @@ def review(log, require_planner=False, required=(), require_readiness=False):
                     last_observed = slot
             match = LINE.search(line.strip())
             if not match:
-                if not finish and re.search(r'\] Log effect, .*?\. SIHAI(?:50|58|39_IMPORTED|39 (?:ADVICE|VETO))(?:\s|$)', line):
+                if not finish and re.search(r'\] Log effect, .*?\. SIHAI(?:50|58|39_IMPORTED|39 (?:ADVICE|VETO)|44 QUESTION)(?:\s|$)', line):
                     issues.append(('?', 'incomplete observation or receipt'))
                 continue
             date, family, body = match.groups()
@@ -319,6 +320,10 @@ def review(log, require_planner=False, required=(), require_readiness=False):
                     modes[key] = tag
                 elif tag=='DONE':
                     del open_rows[slot]
+                    facts = fronts[key]
+                    if (('contested' in facts and 'mixed' not in facts)
+                            or ('revised' in facts and ('mixed' in facts or len({'risk','open'} & facts)!=1))):
+                        issues.append((date,'conflicting outlook evidence'))
                     if key not in modes:
                         issues.append((date,'missing row class'))
                     else:
@@ -339,6 +344,11 @@ def review(log, require_planner=False, required=(), require_readiness=False):
                     if (tag in fronts[key] or modes.get(key) not in ('recover','war','muster')
                             or (tag=='line_ready' and modes.get(key)!='war')):
                         issues.append((date,'misplaced or duplicate readiness observation'))
+                    fronts[key].add(tag)
+                    continue
+                if tag in ('contested','revised','risk','open','mixed','stalled'):
+                    if modes.get(key)!='civil' or tag in fronts[key]:
+                        issues.append((date,'misplaced or repeated civil observation'))
                     fronts[key].add(tag)
                     continue
                 if tag in ('bio_hulls','research','settle','surplus'):
@@ -460,6 +470,27 @@ def review(log, require_planner=False, required=(), require_readiness=False):
                     issues.append((date,'pressure without verified readiness (requires 0.46+)'))
             if family == '44':
                 advice = [x[2] for x in events if x[1]=='ADVICE']
+                if tag == 'QUESTION':
+                    # A vote can be followed by no selection, and a
+                    # selection by no hearing. Count only the actual draw.
+                    steps = [(d,v) for d,t,v in events if t=='QUESTION']
+                    stage = cells[1] if len(cells)==6 else ''
+                    source = {'authorised':'bridge','observed':'attention',
+                              'investigate':'field','defer':'field'}.get(stage)
+                    start = next((d for d,t,_ in events if t=='ADVICE'),None)
+                    prior = [v for d,v in steps]
+                    if (not source or f'] Log effect, common/scripted_effects/sihai_{source}.txt:' not in line.replace('\\','/')
+                            or len(advice)!=1 or advice[0] not in AXIS.values()
+                            or not {'contested','mixed'} <= fronts[key]
+                            or {'fragile','low','repair_review','stalled','revised'} & fronts[key]
+                            or any(t=='committed' for _,t,_ in events)
+                            or not start or not 0 <= game_day(date)-game_day(start) < 230
+                            or (stage=='authorised' and (prior or start!=date))
+                            or (stage=='observed' and (prior!=['authorised'] or game_day(date)<=game_day(start)))
+                            or (stage in ('investigate','defer') and
+                                (prior!=['authorised','observed'] or not 60 <= game_day(date)-game_day(steps[-1][0]) < 165))):
+                        issues.append((date,'unlinked or mistimed frontier question'))
+                        continue
                 if tag in ('ENACT','CHECKPOINT'):
                     source = ('] Log effect, common/scripted_effects/sihai_plan.txt:' if tag=='ENACT'
                               else '] Log effect, file: events/sihai_plan.txt line: ')
@@ -521,6 +552,11 @@ def review(log, require_planner=False, required=(), require_readiness=False):
                for _,t,v in events):
             evidence['supply_review'] += 1
         observed = {v for _,t,v in events if t=='OBS'}
+        draw = {v for _,t,v in events if t=='QUESTION'}
+        if draw & {'investigate','defer'}:
+            evidence['question_review'] += 1
+        if 'investigate' in draw:
+            evidence['question_inquiry'] += 1
         for label in ('guard_battle','guard_yard_queued','guard_yard_added',
                       'press_battle','relief_arrival','relief_battle'):
             if label in observed:

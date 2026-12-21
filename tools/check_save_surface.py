@@ -253,6 +253,7 @@ def check_reload_cleanup(local):
                    'remove_country_flag remove_global_flag remove_starbase_flag clear_variable remove_modifier').split())
     transient = set(('sh_runtime45_session sh_runtime40_ready sh_runtime40_announced sh_runtime40_wait '
                      'sihai45_online sihai45_offline sh_trace44_live sh_review47_pending sh_consult39_rest '
+                     'sh_outlook62_contested sh_outlook62_revised sh_question62_due '
                      'sh_bill44_bound sh_bill44_enacted sh_call44_sampled sh_port51_watch sh_port51_shipyard '
                      'sh_port51_anchorage sh_port61_track sh_port61_empty sh_revoke41_ticket sh_ticket39 sh_cover54_wait sh_cover54_good '
                      'sh_cover55_before sh_cover55_after sh_cover55_interrupted sh_observe50 sh_contact50_seen '
@@ -273,7 +274,7 @@ def check_reload_cleanup(local):
             require(op in allowed, 'Unreviewed reload operation ' + key + ' ' + op)
             if op.startswith('remove_') or op in ('clear_variable', 'flag'):
                 require(value in transient, 'Unreviewed reload state ' + key + ' ' + value)
-    require({'sh_bridge39_clear', 'sh_bridge42_withdraw', 'sh_trace44_clear', 'sh_bill44_clear',
+    require({'sh_bridge39_clear', 'sh_bridge42_withdraw', 'sh_trace44_clear', 'sh_bill44_clear', 'sh_outlook62_clear',
              'sh_posture42_clear', 'sh_runtime40_clear', 'sh_status45_reset', 'sh_cover54_clear'} <= seen,
             'Missing session cleanup')
 
@@ -689,6 +690,7 @@ def check(require_upgrade=False, candidate=None, baseline_version=None):
         ('0.59.0 candidate', 'b075e3e'),
         ('0.60.0 candidate', '0ceba39'),
         ('0.61.0 candidate', '81baec2'),
+        ('0.61.1 candidate', '8a99a70'),
     ]
     failed = []
     checked = 0

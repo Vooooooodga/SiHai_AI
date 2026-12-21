@@ -12,12 +12,18 @@ sh_read_position = {
         limit = { is_difficulty > 2 has_communications = from }
         remove_country_flag = sh_verify_position@from
         if = {
-            limit = { has_intel = { who = from intel = intel_economy_relative_power } }
+            limit = {
+                has_intel = { who = from intel = intel_economy_relative_power }
+                NOT = { has_stale_intel = { who = from intel = intel_economy_relative_power } }
+            }
             sh_compare_position = { AXIS = economy MARK = sh_economy_even ATTENTION = sh_production_review }
         }
         else = { sh_view28_withdraw = { KIND = sh_production_review PEER = from } }
         if = {
-            limit = { has_intel = { who = from intel = intel_tech_relative_power } }
+            limit = {
+                has_intel = { who = from intel = intel_tech_relative_power }
+                NOT = { has_stale_intel = { who = from intel = intel_tech_relative_power } }
+            }
             sh_compare_position = { AXIS = technology MARK = sh_science_even ATTENTION = sh_science_review }
         }
         else = { sh_view28_withdraw = { KIND = sh_science_review PEER = from } }

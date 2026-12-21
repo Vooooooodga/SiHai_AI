@@ -3,6 +3,9 @@ sihai_collect = {
         base = 0
         modifier = {
             has_global_flag = sh_runtime40_ready
+            exists = owner
+            exists = target
+            owner = { sh_probe62_mandate = { PEER = prev.target } }
             sh_ready_operation = yes
             # The stock selector can use its own policy independently.
             sh_grant28_route = { SELF = root.owner }

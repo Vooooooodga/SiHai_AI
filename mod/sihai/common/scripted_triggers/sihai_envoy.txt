@@ -156,6 +156,26 @@ sh_envoy28_demand = {
     any_active_first_contact = { always = yes }
     NOT = { any_envoy = { has_envoy_task = { task = none } has_envoy_cooldown = no } }
 }
+# Called after the same envoy, explicit attribution and institutional
+# authority have all been rechecked. A competing first contact may take
+# priority over improving relations with a repeat claimant. An accusation,
+# our own exposure or a cancelled mission never warrants that decision.
+sh_envoy62_priority = {
+    is_difficulty > 3
+    has_country_flag = sh_envoy28_spy@from
+    sh_attribution = { PEER = from }
+    has_country_flag = sh_repeated_claim@from
+    sh_envoy28_demand = yes
+    OR = { sh_role44_restrict = yes has_valid_civic = civic_police_state }
+    NOR = {
+        sh_disputed = { PEER = from }
+        has_research_agreement = from
+        has_commercial_pact = from
+        has_country_flag = sh_helped@from
+        has_country_flag = sh_envoy28_idle
+        has_country_flag = sh_envoy28_return@from
+    }
+}
 # Only one current memory per sampled partner. Opposing a proposal
 # is never espionage, disloyalty or a breach of promise.
 sh_floor28_memory = {

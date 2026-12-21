@@ -22,7 +22,7 @@ sh_warning59_first = {
     any_relation = {
         root = {
             has_country_flag = sh_first@prev
-            NOT = { has_country_flag = sh_former@prev }
+            NOR = { has_country_flag = sh_former@prev has_country_flag = sh_second@prev }
         }
         has_country_flag = sh_warning59_live
         sh_warning_link = yes
@@ -54,18 +54,55 @@ sh_warnable = {
         has_country_flag = sh_second_lock
     }
     OR = {
-        NOT = { has_country_flag = sh_window }
+        NOR = { has_country_flag = sh_window has_country_flag = sh_notice }
         AND = {
             is_difficulty > 3
+            has_country_flag = sh_window
             has_country_flag = sh_notice
             sh_warning59_first = yes
         }
+    }
+}
+# Country THIS is the recipient. ROOT can be a different country during a
+# budget or project review. The two roles must be disjoint. A relay, an
+# answer to an inquiry or past reciprocity is never a direct report.
+# Check only marked peers. A sender has a single 163-day permit and cannot
+# issue another for 360 days, longer than either recipient's notice.
+sh_warning62_current = {
+    any_relation = {
+        prev = {
+            has_country_flag = sh_$SOURCE$@prev
+            NOR = {
+                has_country_flag = sh_$OTHER$@prev
+                has_country_flag = sh_former@prev
+                is_same_value = prev
+            }
+            has_communications = prev
+            OR = { is_neighbor_of = prev has_defensive_pact = prev is_in_federation_with = prev }
+            NOR = {
+                is_at_war_with = prev
+                is_hostile = prev
+                has_rival = prev
+                sh_sensitive_link = { PEER = prev }
+                sh_disputed = { PEER = prev }
+            }
+        }
+        has_country_flag = sh_warning59_live
+        has_communications = prev
+        # Inline sh_speaker here for the deepest office and world reviews.
+        sh_active = yes
+        is_subject = no
+        is_homicidal = no
+        is_nomadic = no
+        NOT = { has_valid_civic = civic_inwards_perfection }
     }
 }
 sh_joint_alert = {
     has_country_flag = sh_notice
     has_country_flag = sh_extra
     sh_speaker = yes
+    sh_warning62_current = { SOURCE = first OTHER = second }
+    sh_warning62_current = { SOURCE = second OTHER = first }
 }
 # Evaluated only within sh_offer_warning. ROOT suffered a confirmed loss, FROM
 # is the identified crisis opponent, THIS a legal, contacted warning partner.

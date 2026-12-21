@@ -30,6 +30,51 @@ sh_probe_cost = {
         has_resource = { type = influence amount > 200 }
     }
 }
+# The hearing, network selector and operation must apply this test to
+# the same observer's own evidence, even with different scope chains.
+sh_probe62_urgent = {
+    OR = {
+        has_country_flag = sh_repeated_claim@$PEER$
+        has_country_flag = sh_lost_to@$PEER$
+        sh_attribution = { PEER = $PEER$ }
+    }
+}
+
+# A cancelled effort or a completed gather that still lacked a usable
+# fleet estimate changes our willingness to spend, not the peer's credit.
+# Use only the original expiring records. A second hearing never renews
+# either one. Current defence evidence can defeat this economic objection,
+# never the separate no-reentry or staffing checks.
+sh_probe62_pause = {
+    is_difficulty > 3
+    OR = {
+        has_country_flag = sh_cancel@$PEER$
+        has_country_flag = sh_empty@$PEER$
+    }
+    NOT = { sh_probe62_urgent = { PEER = $PEER$ } }
+    OR = {
+        has_resource = { type = influence amount < 250 }
+        has_ai_expansion_plan = yes
+        any_active_first_contact = { always = yes }
+        is_pacifist = yes
+        has_valid_civic = civic_parliamentary_system
+    }
+}
+
+# A case can stay open for 535 days. Recheck the same country's authority
+# before favouring a network or paying for an operation, not only at day 0.
+# In a mobilization the independent reason must concern this exact target.
+sh_probe62_mandate = {
+    sh_mode30_alarm = no
+    OR = {
+        sh_mode30_civil = yes
+        AND = {
+            sh_mode30_muster = yes
+            sh_probe62_urgent = { PEER = $PEER$ }
+        }
+    }
+}
+
 # Same counterpart on the observer country's own delayed event.
 sh_probe_link = {
     sh_active = yes

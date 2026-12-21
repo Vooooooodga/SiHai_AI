@@ -61,6 +61,8 @@ country_event = {
                     20 = { log = "SIHAI SUCCESSION retain [Root.GetName]" }
                 }
             }
+            sh_outlook62_clear = yes
+            remove_country_flag = sh_question62_due
             set_timed_country_flag = { flag = sh_new_mandate days = 390 }
             if = {
                 limit = { has_country_flag = sh_named_bloc exists = ruler.pop_faction NOT = { has_country_flag = sh_bloc@ruler.pop_faction } }
