@@ -73,10 +73,6 @@ if not "!errorlevel!"=="1" goto cancelled
 :launch
 echo Game: "!game!"
 echo New profile: "!profile!"
-if "!mode!"=="--menu" (
-    echo The game will show your real local saves. Overwriting or deleting them affects the originals.
-    echo Choose New Game or Load Game from the main menu.
-)
 "!src!\SihaiAI.exe" !mode! "!src!" "!profile!" "!game!" 2200 500 86400
 set "rc=!errorlevel!"
 if "!rc!"=="0" exit /b 0

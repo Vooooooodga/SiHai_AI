@@ -343,6 +343,10 @@ pub(super) fn start(mut args: impl Iterator<Item=OsString>, mode: crate::LaunchM
     publish(&root,"commands_at_date.txt",&commands)?;
     // Attach only after the private profile is complete. The guard also
     // covers an early return from launch; keep it alive while the game runs.
+    if mode == crate::LaunchMode::Menu {
+        eprintln!("四海 AI · 简体中文。请在主菜单选择“新游戏”或“载入游戏”。");
+        eprintln!("游戏使用本地原档，覆盖或删除会直接生效。请保持此窗口开启。");
+    }
     let saves = if mode == crate::LaunchMode::Menu {
         Some(super::profile::menu_saves(&root)?)
     } else { None };
@@ -516,7 +520,7 @@ fn watch(root: PathBuf,first:u32,last:u32,seconds:u32,mode:crate::LaunchMode,run
                         if d>=2 && d<28 && matches!(m,2|5|8|11) {
                             state.send(format!("sihai39_{y}_{m}.txt"),"log = SIHAI43_SKIP_OLD_BATCH\n".into())?;
                         }
-                        eprintln!("Loaded at {y}.{m}.{d}; first fresh cycle {}.{}",next.0,next.1);
+                        eprintln!("已读档至 {y}.{m}.{d}，下一次确认在 {} 年 {} 月。",next.0,next.1);
                     }
                     if message.contains("sihai_start.txt line:") && message.contains(". SIHAI START ") {
                         match mode {
@@ -526,7 +530,7 @@ fn watch(root: PathBuf,first:u32,last:u32,seconds:u32,mode:crate::LaunchMode,run
                                 if date(message)? != (first,1,1) { return Err("unexpected new campaign date"); }
                                 // Unlike RESUME, a stale START cannot replace an active lease.
                                 lease.start((first,1))?;
-                                eprintln!("New campaign at {first}.1.1; waiting for activation");
+                                eprintln!("已进入新游戏 {first}.1.1，等待四海运行确认。");
                             }
                         }
                     }

@@ -1,12 +1,12 @@
-# 四海 AI 0.61.0 单机开发试玩
+# 四海 AI 0.61.1 单机开发试玩
 
-适用于 Steam《群星》4.6.2（9281）。本版尚未完成实机验收。
+适用于 Steam《群星》4.6.2（9281）。游戏默认简体中文，无需改启动器语言。本版尚未完成实机验收。
 
 ## Windows 10 / 11 x64
 
 **Windows 尚未实机验证。** 需已安装 [TrueMultiThreadingStellaris v1.2.0 Win64](https://github.com/tom63001/TrueMultiThreadingStellaris/releases/tag/v1.2.0) 并启用距离矩阵。包内不含该插件，无需另装 Rust。
 
-1. 退出《群星》，保持 Steam 在线。把 0.61.0 Windows 包完整解压到新的本地 NTFS 目录，如 `D:\Games\Sihai61`。不要放进游戏、模组或存档目录。
+1. 退出《群星》，保持 Steam 在线。把 0.61.1 Windows 包完整解压到新的本地 NTFS 目录，如 `D:\Games\Sihai611`。不要放进游戏、模组或存档目录。
 2. 双击 **`SihaiAI.exe`**，保持终端窗口开启。无需改 Paradox 播放集。
 3. 在游戏里选“新游戏”或“载入游戏”。续玩 0.26 时，直接选自己的单机非铁人本地档，无需预存、复制或改名。
 

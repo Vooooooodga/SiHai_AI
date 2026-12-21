@@ -89,7 +89,7 @@ impl Lease {
             if day!=14 || self.issued != Some((year,month,ticket(fields)?)) {
                 return Err("unknown activation receipt");
             }
-            if self.confirmed.is_none() { eprintln!("Rust + MT handshake confirmed on {year}.{month}.14"); }
+            if self.confirmed.is_none() { eprintln!("四海 AI 已连接（Rust + MT handshake confirmed on {year}.{month}.14）"); }
             if !closing { calendar.retire()?; }
             self.last_ack = self.issued.map(|(_,_,id)| id);
             self.issued = None;

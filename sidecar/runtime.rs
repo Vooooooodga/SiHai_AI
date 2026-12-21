@@ -459,7 +459,7 @@ mod win64 {
             let started=SystemTime::now();
             let game=Command::new(exe).current_dir(folder).arg(arg).arg("-windowed")
                 .stdin(Stdio::null()).spawn().map_err(|_| "Steam game launch failed")?;
-            eprintln!("Stellaris PID {}. Wait for isolated session confirmation.",game.id());
+            eprintln!("《群星》已启动，进程号 {}。请等待四海运行确认。",game.id());
             Ok(Self{game,log,started,confirmed:false})
         }
         pub(crate) fn exited(&mut self) -> Check<bool> {
@@ -480,7 +480,7 @@ mod win64 {
             if data.len()>2*1024*1024 { return Err("MT log exceeds verification limit"); }
             let end=data.iter().rposition(|b| *b==b'\n').map_or(0,|i|i+1);
             let valid=evidence(&String::from_utf8_lossy(&data[..end]),self.game.id())?;
-            if valid && !self.confirmed { eprintln!("Win64 MT startup confirmed for this PID."); }
+            if valid && !self.confirmed { eprintln!("已确认本次游戏加载了 Windows 多线程插件。"); }
             self.confirmed=valid;
             Ok(valid && !self.exited()?)
         }

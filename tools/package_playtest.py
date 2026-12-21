@@ -1,4 +1,4 @@
-"""Make a 0.61.0 source archive or a native Windows playtest. Never invoke the launcher."""
+"""Make a 0.61.1 source archive or a native Windows playtest. Never invoke the launcher."""
 import argparse
 import io
 import os
@@ -8,7 +8,7 @@ import stat
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = '0.61.0'
+VERSION = '0.61.1'
 LAUNCHER = 'run-playtest.command'
 WIN_LAUNCHER = 'run-playtest.cmd'
 GUIDE = 'PLAYTEST.zh.md'
@@ -73,6 +73,9 @@ def sources():
     runtime = (ROOT / 'sidecar/runtime.rs').read_text()
     if f'const VERSION: &str = "{VERSION}";' not in profile:
         raise ValueError('Coordinator and package versions disagree')
+    defaults = re.search(r'const SETTINGS: &\[u8\] = b"(.+)";',profile)
+    if not defaults or defaults[1].split(r'\n').count(r'language=\"l_simp_chinese\"') != 1 or defaults[1].count('language=') != 1:
+        raise ValueError('New session must explicitly select Simplified Chinese')
     windows = (ROOT / WIN_LAUNCHER).read_text()
     if ('set "mode=--menu"' not in windows or
             windows.index('if not "!mode!"=="--resume" goto launch') > windows.index('import\\continue.sav')):
@@ -131,6 +134,16 @@ def sources():
         raise ValueError('Descriptor version or install path mismatch')
     if VERSION.encode() not in entries[GUIDE] or not entries[LAUNCHER].startswith(b'#!'):
         raise ValueError('Guide version or launcher header missing')
+    def texts(lang):
+        content = entries[f'mod/sihai/localisation/{lang}/sihai_l_{lang}.yml']
+        if not content.startswith(b'\xef\xbb\xbf') or content.decode('utf-8-sig').splitlines()[0] != f'l_{lang}:':
+            raise ValueError('Invalid language header: '+lang)
+        keys = re.findall(r'(?m)^[ \t]+(\w+):\d*\s+"[^"\r\n]+', content.decode('utf-8-sig'))
+        if not keys or len(keys)!=len(set(keys)):
+            raise ValueError('Missing or repeated localisation keys: '+lang)
+        return set(keys)
+    if texts('english') != texts('simp_chinese'):
+        raise ValueError('Simplified Chinese and English localisation keys differ')
     return entries
 
 
