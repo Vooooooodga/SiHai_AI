@@ -85,6 +85,8 @@ sh_dispatch28_weigh = {
             modifier = { factor = 1.5 sh_dispatch28_second = yes }
             modifier = { factor = 1.35 has_country_flag = sh_dispatch28_backed@from }
             modifier = { factor = 1.15 is_militarist = yes }
+            modifier = { factor = 1.35 sh_role44_stake = { PEER = from } }
+            modifier = { factor = 0.75 sh_role44_hold = yes used_naval_capacity_percent > 0.65 }
             modifier = { factor = 1.2 is_xenophile = yes }
             modifier = { factor = 0.75 is_xenophobe = yes }
             modifier = { factor = 0.65 sh_hurt28_unresolved = { PEER = from } }
@@ -163,6 +165,7 @@ sh_dispatch28_ask = {
             base = 1
             modifier = { factor = 1.5 is_neighbor_of = root }
             modifier = { factor = 1.25 has_defensive_pact = root }
+            modifier = { factor = 1.4 root = { sh_role44_stake = { PEER = prev } } }
         }
         root = {
             set_timed_country_flag = { flag = sh_pace days = 28 }

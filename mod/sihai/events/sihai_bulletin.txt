@@ -23,6 +23,18 @@ country_event = {
                 modifier = { factor = 1.35 has_country_flag = sh_prompt@from }
                 modifier = { factor = 0.55 has_country_flag = sh_two_late@from }
                 modifier = { factor = 0.5 is_xenophobe = yes }
+                modifier = { factor = 1.35 sh_role44_outreach = yes }
+                # A meticulous relay needs an institutional tie to the original source.
+                modifier = {
+                    factor = 0
+                    sh_role44_verify = yes
+                    NOR = {
+                        has_defensive_pact = from
+                        is_in_federation_with = from
+                        has_research_agreement = from
+                        has_country_flag = sh_prompt@from
+                    }
+                }
                 sh_pass_bulletin = yes
             }
             52 = { log = "SIHAI BULLETIN no relay" }
@@ -85,6 +97,10 @@ country_event = {
         }
     }
     immediate = {
+        if = {
+            limit = { sh_role44_verify = yes }
+            log = "SIHAI ROLE verify [Root.GetName] via [From.GetName] origin [FromFrom.GetName]"
+        }
         remove_country_flag = sh_consider_inquiry
         random_list = {
             48 = {
@@ -93,6 +109,9 @@ country_event = {
                 modifier = { factor = 1.4 has_country_flag = sh_outlook_risk }
                 modifier = { factor = 0.6 has_country_flag = sh_two_late@fromfrom }
                 modifier = { factor = 0.45 has_country_flag = sh_previous_shortfall }
+                modifier = { factor = 1.65 sh_role44_verify = yes }
+                modifier = { factor = 1.25 sh_role44_stake = { PEER = fromfrom } }
+                modifier = { factor = 0.65 sh_role44_restrict = yes NOT = { has_defensive_pact = fromfrom } }
                 sh_ask_origin = yes
             }
             45 = { log = "SIHAI BULLETIN leave unconfirmed" }
@@ -130,6 +149,10 @@ country_event = {
             52 = {
                 modifier = { factor = 1.4 has_defensive_pact = from }
                 modifier = { factor = 0.6 sh_war_load = yes }
+                modifier = { factor = 0 NOT = { sh_role44_disclose = { PEER = from } }
+                }
+                modifier = { factor = 1.25 sh_role44_outreach = yes }
+                modifier = { factor = 1.35 sh_role44_stake = { PEER = from } }
                 set_timed_country_flag = { flag = sh_pace days = 90 }
                 set_timed_country_flag = { flag = sh_bulletin_rest days = 360 }
                 if = {

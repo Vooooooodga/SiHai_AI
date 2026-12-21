@@ -4,7 +4,7 @@
 
 **[下载 0.26.0 朋友试玩包](https://github.com/Vooooooodga/SiHai_AI/raw/refs/heads/main/playtest/SihaiAI-playtest.zip)**　·　[安装与回退](FRIENDS.zh.md)　·　[问题反馈](playtest/FEEDBACK.txt)
 
-[全部 65 项的验收条件](research/ACCEPTANCE.zh.md) · [0.28.43 开发内容，尚未实机验收](research/INTEGRATION-02843.zh.md)
+[全部 65 项的验收条件](research/ACCEPTANCE.zh.md) · [0.28.44 文明与角色，尚未实机验收](research/INTEGRATION-02844.zh.md)
 
 **[30 秒看懂原版和四海的区别](CHANGES_FOR_PLAYERS.md)**　·　包含各版本差别、未修改的内容和实测范围。
 

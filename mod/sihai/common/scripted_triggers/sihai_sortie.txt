@@ -140,10 +140,13 @@ sh_sortie28_reserve = {
             NOT = { is_same_value = prevprev }
             sh_sortie28_available = yes
             fleet_power > 750
-            # A non-federal ally mobilizing for its own defence requires
+            # Home-first governments and allies mobilizing for defence require
             # a second formation at least as strong as the one it may send.
             OR = {
-                root = { NOT = { has_country_flag = sh_military_call } }
+                root = {
+                    NOT = { has_country_flag = sh_military_call }
+                    sh_role44_hold = no
+                }
                 fleet_power >= prevprev.trigger:fleet_power
             }
             solar_system = {

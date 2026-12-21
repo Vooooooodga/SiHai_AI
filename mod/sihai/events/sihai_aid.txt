@@ -15,6 +15,8 @@ country_event = {
                 base = 1
                 modifier = { factor = 2 is_neighbor_of = root }
                 modifier = { factor = 1.4 root = { has_country_flag = sh_sol_history@prev } }
+                modifier = { factor = 1.6 root = { sh_role44_stake = { PEER = prev } } }
+                modifier = { factor = 1.4 is_neighbor_of = root root = { sh_role44_hold = yes } }
                 modifier = { factor = 1.5 root = { has_country_flag = sh_aid28_proven@prev } }
                 modifier = { factor = 0.75 root = { has_country_flag = sh_late_peer@prev } }
             }
@@ -125,6 +127,10 @@ country_event = {
     }
     immediate = {
         remove_country_flag = sh_aid28_delivery
+        if = {
+            limit = { sh_role44_hold = yes }
+            log = "SIHAI ROLE defender requires equal reserve [Root.GetName] / [From.GetName]"
+        }
         random_owned_fleet = {
             limit = { sh_sortie28_fleet = yes }
             if = {
@@ -137,6 +143,8 @@ country_event = {
                         modifier = { factor = 1.35 root = { is_xenophile = yes } }
                         modifier = { factor = 1.2 root = { OR = { has_country_flag = sh_aid28_proven@from sh_sol_reliable = { ALLY = from } } } }
                         modifier = { factor = 0.6 root = { is_difficulty > 4 def_war_exhaustion_sum > 0.35 } }
+                        modifier = { factor = 1.35 root = { sh_role44_stake = { PEER = from } } }
+                        modifier = { factor = 1.2 root = { sh_role44_outreach = yes } }
                         sh_sortie28_send = yes
                     }
                     35 = { log = "SIHAI AID held at home [Root.GetName]" }

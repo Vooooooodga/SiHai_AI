@@ -388,6 +388,41 @@ def check_aid(base,local,docs,events,effects,triggers,links,ids):
     print('Allied requests: two voluntary letters, one AI order, first transit and witnessed battle declarations checked')
 
 
+def check_actor_roles(events, effects, triggers):
+    """Direct role assignments and observed limits, not an AI simulation."""
+    selectors = ('sh_offer_warning', 'sh_pass_bulletin', 'sh_dispatch28_ask')
+    for key in selectors:
+        body = effects[key]
+        expect('root = { sh_role44_stake = { PEER = prev } }' in body,
+               'Recipient preferences must belong to sender in ' + key)
+        if key != 'sh_dispatch28_ask':
+            expect('root = { sh_role44_disclose = { PEER = prev } }' in body,
+                   'Missing source disclosure test in ' + key)
+    for role in ('restrict','verify','outreach','hold','stake'):
+        text = triggers['sh_role44_' + role]
+        expect('sh_028_active = yes' in text and 'has_valid_civic =' in text
+               and not re.search(r'\b(?:root|from|prev|fromfrom)\b', text),
+               'Review local identity test ' + role)
+    checks = [
+        (202, 'sh_role44_verify = yes', 'sh_pass_bulletin = yes'),
+        (204, 'sh_role44_stake = { PEER = fromfrom }', 'sh_ask_origin = yes'),
+        (205, 'NOT = { sh_role44_disclose = { PEER = from } }', 'sh_crisis_here = yes'),
+        (417, 'sh_role44_restrict = yes', 'sh_dispatch28_may_answer = yes'),
+        (441, 'root = { sh_role44_stake = { PEER = prev } }', 'sh_aid28_candidate = yes'),
+        (443, 'root = { sh_role44_stake = { PEER = from } }', 'sh_sortie28_send = yes'),
+    ]
+    for number, role, operation in checks:
+        expect(role in events[number] and operation in events[number],
+               'Review actor or counterpart in event ' + str(number))
+    expect('NOT = { AND = { is_difficulty > 4 sh_role44_verify = yes } }'
+           in triggers['sh_dispatch28_authorized'], 'Review higher-tier corroboration')
+    expect('root = { NOT = { has_country_flag = sh_military_call } sh_role44_hold = no }'
+           in triggers['sh_sortie28_reserve'] and 'fleet_power >= prevprev.trigger:fleet_power'
+           in triggers['sh_sortie28_reserve'], 'Review national reserve comparison')
+    expect('sh_role44_' not in events[408] + events[442], 'Human choice must stay voluntary')
+    print('Role checks: warning, relay, inquiry, witness, aid, reserve and human options.')
+
+
 def check_inquiry(events, effects, triggers, budget):
     """Read the actual owner, reply and timer declarations. No game simulation."""
     def duration(body, name):
@@ -1260,6 +1295,7 @@ def check_reports(base, local, events, links, ids, docs):
            'Review one-day mineral-station receipt')
     print('Three station callbacks: ship to planet, owner and controller, visibility and one-day delay checked.')
     check_aid(base,local,docs,bodies,effects,triggers,links,ids)
+    check_actor_roles(bodies,effects,triggers)
     check_inquiry(bodies,effects,triggers,budget)
     check_trade_review(base,links,bodies,effects,triggers,budget)
     check_decision_evidence(base,docs,links,bodies,effects,triggers)

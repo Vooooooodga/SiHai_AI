@@ -1,6 +1,8 @@
 # 四海 AI 的 65 项需求如何落到《群星》脚本
 
-[65 项验收条件](ACCEPTANCE.zh.md) · [0.28.43 战后邻国](INTEGRATION-02843.zh.md)仅静态检查。
+[65 项验收条件](ACCEPTANCE.zh.md) · [0.28.44 决策角色](INTEGRATION-02844.zh.md)仅静态检查。
+
+[0.28.43 战后邻国](INTEGRATION-02843.zh.md)仅静态检查。
 
 [0.28.42 岗位复查](INTEGRATION-02842.zh.md)仅静态检查。
 

@@ -87,12 +87,14 @@ sh_dispatch28_second = {
 }
 # At 5+ an assembly does not take trade or access credit as prior
 # crisis evidence. At 6 it requires another source even with a good
-# history. Other governments at 6 can use their own prior experience.
+# history. At 5+ evidence-oriented governments also need a second report.
 sh_dispatch28_authorized = {
     OR = {
         sh_dispatch28_second = yes
         AND = {
             NOT = { sh_rep28_cautious = { PEER = from } }
+            # At 5+ the witness path exists. Do not require it at lower tiers.
+            NOT = { AND = { is_difficulty > 4 sh_role44_verify = yes } }
             OR = {
                 AND = {
                     NOR = { is_democratic_authority = yes has_valid_civic = civic_parliamentary_system }
