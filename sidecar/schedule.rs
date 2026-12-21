@@ -18,7 +18,7 @@ fn number(arg: Option<OsString>, low: u32, high: u32) -> Result<u32> {
 
 // Publish complete files without ever clobbering existing paths. No fallback
 // to truncate on filesystems that cannot support this operation.
-fn publish(dir: &Path, name: &str, data: &str) -> Result<()> {
+pub(super) fn publish(dir: &Path, name: &str, data: &str) -> Result<()> {
     let temp = dir.join(format!(".{name}.pending"));
     let mut out = OpenOptions::new().write(true).create_new(true).open(&temp)
         .map_err(|_| "cannot reserve new staging file")?;
@@ -41,7 +41,7 @@ struct Calendar {
     imported: bool,
 }
 
-fn date(prefix: &str) -> Result<(u32,u32,u32)> {
+pub(super) fn date(prefix: &str) -> Result<(u32,u32,u32)> {
     let stamp = prefix.split_once("] Log effect,").ok_or("invalid log prefix")?.0
         .rsplit_once('[').ok_or("missing game date")?.1;
     let mut fields = stamp.split('.').map(|n| n.parse::<u32>().map_err(|_| "invalid date"));
@@ -63,10 +63,10 @@ impl Calendar {
         Ok(())
     }
 
-    fn line(&mut self, line: &str) -> Result<bool> {
+    fn line(&mut self, line: &str, lease: &super::heartbeat::Lease, runtime: &mut super::runtime::Runtime) -> Result<bool> {
         if line.ends_with(". SIHAI39_IMPORTED") && line.contains("] Log effect,") {
             let (year,month,day) = date(line)?;
-            if self.published != Some(year) || (month,day) != (11,25) || self.imported {
+            if self.published != Some(year) || (month,day) != (11,28) || self.imported {
                 return Err("unexpected import receipt");
             }
             self.imported = true;
@@ -79,7 +79,7 @@ impl Calendar {
         }
         let (year,month,day) = date(prefix)?;
         if token.starts_with("ADVICE ") || token.starts_with("VETO ") {
-            if self.published != Some(year) || (month,day) != (11,25) || self.imported {
+            if self.published != Some(year) || (month,day) != (11,28) || self.imported {
                 return Err("unexpected advice receipt");
             }
             let mut parts = token.splitn(3,' ');
@@ -92,11 +92,11 @@ impl Calendar {
             if verdict == "VETO" { self.vetoed += 1; } else { self.accepted += 1; }
             return Ok(false);
         }
-        if (month,day) != (11,1) || !(self.first..=self.last).contains(&year) {
+        if (month,day) != (11,16) || !(self.first..=self.last).contains(&year) {
             return Err("off-calendar batch");
         }
         if token == "BEGIN" {
-            if self.current.is_some() || self.published.is_some_and(|old| old+1 != year) {
+            if !lease.authorized(year) || self.current.is_some() || self.published.is_some_and(|old| old+1 != year) {
                 return Err("nested, repeated or skipped frame");
             }
             self.finish()?;
@@ -110,6 +110,7 @@ impl Calendar {
         if token == "END" {
             let (orders,plans) = super::compile(&self.data)?;
             let count = plans.len();
+            if !runtime.ready()? { return Err("plugin disappeared before annual delivery"); }
             publish(&self.root,&format!("sihai39_{year}.txt"),&orders)?;
             self.current = None;
             self.published = Some(year);
@@ -124,22 +125,41 @@ impl Calendar {
 }
 
 pub(super) fn start(mut args: impl Iterator<Item=OsString>) -> Result<()> {
+    let source = PathBuf::from(args.next().ok_or("source required")?);
     let root = PathBuf::from(args.next().ok_or("new absolute profile path required")?);
+    let entry = PathBuf::from(args.next().ok_or("protected entry required")?);
     let first = number(args.next(),1,99000)?;
     let years = number(args.next(),1,500)?;
     let last = first + years - 1;
     let seconds = number(args.next(),1,86400)?;
     if args.next().is_some() || !root.is_absolute() || root.file_name().is_none() {
-        return Err("use --schedule NEW_ABSOLUTE_USERDIR FIRST_YEAR YEARS TIMEOUT_SECONDS");
+        return Err("use --play SOURCE NEW_PROFILE PROTECTED_ENTRY FIRST_YEAR YEARS TIMEOUT_SECONDS");
     }
     fs::create_dir(&root).map_err(|_| "profile must be new")?;
     let root = root.canonicalize().map_err(|_| "profile path")?;
+    super::profile::prepare(&source,&root)?;
     let mut commands = String::new();
     for year in first..=last {
-        commands.push_str(&format!("{year}.11.01 = \"effect sh_bridge39_export = yes\"\n"));
-        commands.push_str(&format!("{year}.11.25 = \"effect_file sihai39_{year}.txt\"\n"));
+        for month in 1..=12 {
+            commands.push_str(&format!("{year}.{month:02}.02 = \"effect sh_runtime40_ping = yes\"\n"));
+            commands.push_str(&format!("{year}.{month:02}.14 = \"effect_file sihai40_{year}_{month}.txt\"\n"));
+        }
+        commands.push_str(&format!("{year}.11.16 = \"effect sh_bridge39_export = yes\"\n"));
+        commands.push_str(&format!("{year}.11.28 = \"effect_file sihai39_{year}.txt\"\n"));
     }
     publish(&root,"commands_at_date.txt",&commands)?;
+    let mut runtime = super::runtime::Runtime::launch(&entry,&root)?;
+    let result = watch(root,first,last,seconds,&mut runtime);
+    if let Err(reason) = result {
+        eprintln!("Sihai planning stopped: {reason}. Exit the game via its menu. No restart.");
+    }
+    let exit = runtime.wait();
+    if let Err(reason) = exit { eprintln!("MT shutdown: {reason}"); }
+    result.and(exit)
+}
+
+fn watch(root: PathBuf,first:u32,last:u32,seconds:u32,runtime:&mut super::runtime::Runtime) -> Result<()> {
+    let mut lease = super::heartbeat::Lease::default();
     let mut state = Calendar {root,first,last,current:None,published:None,data:String::new(),
         pending:super::Proposals::new(),vetoed:0,accepted:0,imported:false};
     let path = state.root.join("logs/game.log");
@@ -148,7 +168,18 @@ pub(super) fn start(mut args: impl Iterator<Item=OsString>) -> Result<()> {
     let mut offset = 0u64;
     let mut buf = [0u8;65536];
     let mut partial = Vec::new();
+    let mut checked = false;
+    let mut poll = Instant::now();
     while Instant::now() < deadline {
+        if Instant::now() >= poll {
+            if runtime.exited()? {
+                if state.current.is_some() { return Err("unfinished annual export"); }
+                state.finish()?;
+                return lease.finish();
+            }
+            if !checked { checked = runtime.ready()?; }
+            poll = Instant::now()+Duration::from_secs(1);
+        }
         if input.is_none() {
             match path.symlink_metadata() {
                 Ok(meta) if meta.is_file() && path.canonicalize().ok().as_ref()==Some(&path) => {
@@ -171,8 +202,10 @@ pub(super) fn start(mut args: impl Iterator<Item=OsString>) -> Result<()> {
         for &byte in &buf[..n] {
             if byte==b'\n' {
                 if let Ok(line) = std::str::from_utf8(&partial) {
-                    if state.line(line.trim_end_matches('\r'))? { return Ok(()); }
-                } else if partial.windows(7).any(|w| w==b"SIHAI39") { return Err("invalid record"); }
+                    let record = line.trim_end_matches('\r');
+                    lease.line(record,&state.root,first,last,runtime)?;
+                    if state.line(record,&lease,runtime)? { return lease.finish(); }
+                } else if partial.windows(5).any(|w| w==b"SIHAI") { return Err("invalid record"); }
                 partial.clear();
             } else {
                 if partial.len()>=1024*1024 { return Err("oversized line"); }

@@ -5,7 +5,7 @@ country_event = {
     id = sihaiwater.107
     is_triggered_only = yes
     hide_window = yes
-    trigger = { sh_relief_loss = yes }
+    trigger = { has_global_flag = sh_runtime40_ready sh_relief_loss = yes }
     immediate = {
         set_timed_country_flag = { flag = sh_relief_lock days = 360 }
         set_timed_country_flag = { flag = sh_relief_open days = 90 }
@@ -20,7 +20,7 @@ starbase_event = {
     id = sihaiwater.108
     is_triggered_only = yes
     hide_window = yes
-    trigger = { sh_relief_breach = yes }
+    trigger = { has_global_flag = sh_runtime40_ready sh_relief_breach = yes }
     immediate = {
         owner = {
             remove_country_flag = sh_relief_open
@@ -37,7 +37,7 @@ country_event = {
     id = sihaiwater.109
     is_triggered_only = yes
     hide_window = yes
-    trigger = { sh_active = yes has_country_flag = sh_relief_first }
+    trigger = { has_global_flag = sh_runtime40_ready sh_active = yes has_country_flag = sh_relief_first }
     immediate = {
         remove_country_flag = sh_relief_first
         if = {
@@ -53,7 +53,7 @@ country_event = {
     id = sihaiwater.110
     is_triggered_only = yes
     hide_window = yes
-    trigger = { sh_active = yes has_country_flag = sh_relief_second }
+    trigger = { has_global_flag = sh_runtime40_ready sh_active = yes has_country_flag = sh_relief_second }
     immediate = {
         remove_country_flag = sh_relief_second
         if = {

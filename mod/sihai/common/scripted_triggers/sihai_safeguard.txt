@@ -126,7 +126,11 @@ sh_fealty39_room = {
     exists = overlord
     overlord = { is_ai = yes is_country_type = default }
     sh_access39_free = yes
-    sh_security_review = yes
+    # A subject cannot use the independent diplomatic speaker gate.
+    sh_policy_room = yes
+    sh_special_danger = no
+    sh_rationing = no
+    NOT = { has_country_flag = sh_commit }
     OR = {
         NOT = { has_country_flag = sh_fealty39_case }
         overlord = { root = { has_country_flag = sh_fealty39_lord@prev } }

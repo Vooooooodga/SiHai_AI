@@ -4,7 +4,7 @@ country_event = {
     id = sihaiwater.380
     hide_window = yes
     is_triggered_only = yes
-    trigger = { sh_028_active = yes is_difficulty > 1 }
+    trigger = { has_global_flag = sh_runtime40_ready sh_028_active = yes is_difficulty > 1 }
     immediate = { sh_chart28_queue = yes }
 }
 leader_event = {
@@ -12,6 +12,7 @@ leader_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         leader_class = scientist
         exists = owner
         owner = { sh_028_active = yes }
@@ -32,6 +33,7 @@ ship_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         is_ship_class = shipclass_science_ship
         exists = owner
         owner = { sh_028_active = yes }
@@ -42,7 +44,7 @@ country_event = {
     id = sihaiwater.383
     hide_window = yes
     is_triggered_only = yes
-    trigger = { has_country_flag = sh_chart28_pending sh_028_active = yes }
+    trigger = { has_global_flag = sh_runtime40_ready has_country_flag = sh_chart28_pending sh_028_active = yes }
     immediate = {
         remove_country_flag = sh_chart28_pending
         if = {
@@ -61,6 +63,7 @@ country_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         exists = fromfrom
         sh_028_active = yes
         is_difficulty > 1
@@ -169,6 +172,7 @@ leader_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         leader_class = scientist
         exists = owner
         has_leader_flag = sh_chart28_team@owner
@@ -184,7 +188,7 @@ country_event = {
     id = sihaiwater.386
     hide_window = yes
     is_triggered_only = yes
-    trigger = { sh_028_active = yes has_country_flag = sh_chart28_observe }
+    trigger = { has_global_flag = sh_runtime40_ready sh_028_active = yes has_country_flag = sh_chart28_observe }
     immediate = {
         remove_country_flag = sh_chart28_observe
         if = {

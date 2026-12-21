@@ -6,6 +6,7 @@ country_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         exists = from
         has_communications = from
         from = { has_communications = root }
@@ -26,7 +27,7 @@ country_event = {
     id = sihaiwater.302
     hide_window = yes
     is_triggered_only = yes
-    trigger = { sh_player28_invite = yes }
+    trigger = { has_global_flag = sh_runtime40_ready sh_player28_invite = yes }
     immediate = {
         random_list = {
             60 = {
@@ -71,6 +72,7 @@ country_event = {
     picture = GFX_evt_diplomatic_visit
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         sh_player28_letter = yes
         # Only the initial delivery needs a closed side. An answer to a
         # displayed letter remains valid if the player opened early.
@@ -93,6 +95,7 @@ country_event = {
     }
     abort_trigger = {
         OR = {
+            NOT = { has_global_flag = sh_runtime40_ready }
             sh_player28 = no
             NOT = { exists = from }
             # Test expiry only after this letter has been presented.
@@ -121,9 +124,12 @@ country_event = {
         default_hide_option = yes
         hidden_effect = {
             if = {
-                limit = { sh_player28_letter = yes has_country_flag = sh_route28_letter@from }
-                remove_country_flag = sh_route28_letter@from
-                from = { country_event = { id = sihaiwater.153 scopes = { from = root } } }
+                limit = { has_global_flag = sh_runtime40_ready }
+                if = {
+                    limit = { sh_player28_letter = yes has_country_flag = sh_route28_letter@from }
+                    remove_country_flag = sh_route28_letter@from
+                    from = { country_event = { id = sihaiwater.153 scopes = { from = root } } }
+                }
             }
         }
     }
@@ -131,9 +137,12 @@ country_event = {
         name = SIHAI_ROUTE_AGREE
         hidden_effect = {
             if = {
-                limit = { sh_player28_letter = yes has_country_flag = sh_route28_letter@from }
-                remove_country_flag = sh_route28_letter@from
-                from = { country_event = { id = sihaiwater.390 scopes = { from = root } } }
+                limit = { has_global_flag = sh_runtime40_ready }
+                if = {
+                    limit = { sh_player28_letter = yes has_country_flag = sh_route28_letter@from }
+                    remove_country_flag = sh_route28_letter@from
+                    from = { country_event = { id = sihaiwater.390 scopes = { from = root } } }
+                }
             }
         }
     }
@@ -141,9 +150,12 @@ country_event = {
         name = SIHAI_ROUTE_MUTE
         hidden_effect = {
             if = {
-                limit = { sh_player28_letter = yes has_country_flag = sh_route28_letter@from }
-                remove_country_flag = sh_route28_letter@from
-                set_country_flag = sh_route28_quiet
+                limit = { has_global_flag = sh_runtime40_ready }
+                if = {
+                    limit = { sh_player28_letter = yes has_country_flag = sh_route28_letter@from }
+                    remove_country_flag = sh_route28_letter@from
+                    set_country_flag = sh_route28_quiet
+                }
             }
         }
     }
@@ -159,6 +171,7 @@ country_event = {
     picture = GFX_evt_diplomatic_visit
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         sh_trade28_inquiry = yes
         NOR = {
             has_country_flag = sh_route28_mail
@@ -176,6 +189,7 @@ country_event = {
     }
     abort_trigger = {
         OR = {
+            NOT = { has_global_flag = sh_runtime40_ready }
             sh_player28 = no
             NOT = { exists = from }
             # Test expiry only after this letter has been presented.
@@ -211,14 +225,17 @@ country_event = {
         name = SIHAI_TRADE_PRIVATE
         hidden_effect = {
             if = {
-                limit = { sh_trade28_inquiry = yes has_country_flag = sh_trade28_letter@from }
-                remove_country_flag = sh_trade28_letter@from
-                from = { country_event = { id = sihaiwater.184 scopes = { from = root } } }
-            }
-            else_if = {
-                limit = { exists = from has_country_flag = sh_trade28_letter@from }
-                remove_country_flag = sh_trade28_letter@from
-                sh_trade28_status = { PARTNER = from STATUS = LAPSED }
+                limit = { has_global_flag = sh_runtime40_ready }
+                if = {
+                    limit = { sh_trade28_inquiry = yes has_country_flag = sh_trade28_letter@from }
+                    remove_country_flag = sh_trade28_letter@from
+                    from = { country_event = { id = sihaiwater.184 scopes = { from = root } } }
+                }
+                else_if = {
+                    limit = { exists = from has_country_flag = sh_trade28_letter@from }
+                    remove_country_flag = sh_trade28_letter@from
+                    sh_trade28_status = { PARTNER = from STATUS = LAPSED }
+                }
             }
         }
     }
@@ -226,14 +243,17 @@ country_event = {
         name = SIHAI_TRADE_YES
         hidden_effect = {
             if = {
-                limit = { sh_trade28_inquiry = yes has_country_flag = sh_trade28_letter@from }
-                remove_country_flag = sh_trade28_letter@from
-                from = { country_event = { id = sihaiwater.183 scopes = { from = root } } }
-            }
-            else_if = {
-                limit = { exists = from has_country_flag = sh_trade28_letter@from }
-                remove_country_flag = sh_trade28_letter@from
-                sh_trade28_status = { PARTNER = from STATUS = LAPSED }
+                limit = { has_global_flag = sh_runtime40_ready }
+                if = {
+                    limit = { sh_trade28_inquiry = yes has_country_flag = sh_trade28_letter@from }
+                    remove_country_flag = sh_trade28_letter@from
+                    from = { country_event = { id = sihaiwater.183 scopes = { from = root } } }
+                }
+                else_if = {
+                    limit = { exists = from has_country_flag = sh_trade28_letter@from }
+                    remove_country_flag = sh_trade28_letter@from
+                    sh_trade28_status = { PARTNER = from STATUS = LAPSED }
+                }
             }
         }
     }
@@ -241,14 +261,17 @@ country_event = {
         name = SIHAI_TRADE_MUTE
         hidden_effect = {
             if = {
-                limit = { sh_trade28_inquiry = yes has_country_flag = sh_trade28_letter@from }
-                remove_country_flag = sh_trade28_letter@from
-                set_country_flag = sh_trade28_quiet
-            }
-            else_if = {
-                limit = { exists = from has_country_flag = sh_trade28_letter@from }
-                remove_country_flag = sh_trade28_letter@from
-                sh_trade28_status = { PARTNER = from STATUS = LAPSED }
+                limit = { has_global_flag = sh_runtime40_ready }
+                if = {
+                    limit = { sh_trade28_inquiry = yes has_country_flag = sh_trade28_letter@from }
+                    remove_country_flag = sh_trade28_letter@from
+                    set_country_flag = sh_trade28_quiet
+                }
+                else_if = {
+                    limit = { exists = from has_country_flag = sh_trade28_letter@from }
+                    remove_country_flag = sh_trade28_letter@from
+                    sh_trade28_status = { PARTNER = from STATUS = LAPSED }
+                }
             }
         }
     }
@@ -263,6 +286,7 @@ country_event = {
     picture = GFX_evt_diplomatic_visit
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         sh_trade28_review = yes
         # Only the buyer decides whether to open a check-in. An answer
         # already on screen returns to the buyer for final validation.
@@ -276,6 +300,7 @@ country_event = {
     }
     abort_trigger = {
         OR = {
+            NOT = { has_global_flag = sh_runtime40_ready }
             sh_player28 = no
             NOT = { exists = from }
             # Test expiry only after this letter has been presented.
@@ -310,14 +335,17 @@ country_event = {
         name = SIHAI_TRADE_KEEP
         hidden_effect = {
             if = {
-                limit = { sh_trade28_review = yes has_country_flag = sh_trade28_check@from }
-                remove_country_flag = sh_trade28_check@from
-                from = { country_event = { id = sihaiwater.196 scopes = { from = root } } }
-            }
-            else_if = {
-                limit = { exists = from has_country_flag = sh_trade28_check@from }
-                remove_country_flag = sh_trade28_check@from
-                sh_trade28_status = { PARTNER = from STATUS = LAPSED }
+                limit = { has_global_flag = sh_runtime40_ready }
+                if = {
+                    limit = { sh_trade28_review = yes has_country_flag = sh_trade28_check@from }
+                    remove_country_flag = sh_trade28_check@from
+                    from = { country_event = { id = sihaiwater.196 scopes = { from = root } } }
+                }
+                else_if = {
+                    limit = { exists = from has_country_flag = sh_trade28_check@from }
+                    remove_country_flag = sh_trade28_check@from
+                    sh_trade28_status = { PARTNER = from STATUS = LAPSED }
+                }
             }
         }
     }
@@ -325,14 +353,17 @@ country_event = {
         name = SIHAI_TRADE_CHANGE
         hidden_effect = {
             if = {
-                limit = { sh_trade28_review = yes has_country_flag = sh_trade28_check@from }
-                remove_country_flag = sh_trade28_check@from
-                from = { country_event = { id = sihaiwater.197 scopes = { from = root } } }
-            }
-            else_if = {
-                limit = { exists = from has_country_flag = sh_trade28_check@from }
-                remove_country_flag = sh_trade28_check@from
-                sh_trade28_status = { PARTNER = from STATUS = LAPSED }
+                limit = { has_global_flag = sh_runtime40_ready }
+                if = {
+                    limit = { sh_trade28_review = yes has_country_flag = sh_trade28_check@from }
+                    remove_country_flag = sh_trade28_check@from
+                    from = { country_event = { id = sihaiwater.197 scopes = { from = root } } }
+                }
+                else_if = {
+                    limit = { exists = from has_country_flag = sh_trade28_check@from }
+                    remove_country_flag = sh_trade28_check@from
+                    sh_trade28_status = { PARTNER = from STATUS = LAPSED }
+                }
             }
         }
     }
@@ -346,6 +377,7 @@ country_event = {
     picture = GFX_evt_diplomatic_visit
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         sh_appeal48_human = yes
         NOR = {
             has_country_flag = sh_route28_mail
@@ -362,6 +394,7 @@ country_event = {
     }
     abort_trigger = {
         OR = {
+            NOT = { has_global_flag = sh_runtime40_ready }
             sh_appeal48_human = no
             AND = { has_country_flag = sh_route28_mail NOT = { has_country_flag = sh_appeal48_letter@from } }
         }
@@ -373,16 +406,22 @@ country_event = {
         name = SIHAI_APPEAL_PASS
         default_hide_option = yes
         hidden_effect = {
-            if = { limit = { exists = from } remove_country_flag = sh_appeal48_letter@from }
+            if = {
+                limit = { has_global_flag = sh_runtime40_ready }
+                if = { limit = { exists = from } remove_country_flag = sh_appeal48_letter@from }
+            }
         }
     }
     option = {
         name = SIHAI_APPEAL_SIGNAL
         hidden_effect = {
             if = {
-                limit = { sh_appeal48_human = yes has_country_flag = sh_appeal48_letter@from }
-                remove_country_flag = sh_appeal48_letter@from
-                from = { set_timed_country_flag = { flag = sh_appeal48_signal@root days = 410 } }
+                limit = { has_global_flag = sh_runtime40_ready }
+                if = {
+                    limit = { sh_appeal48_human = yes has_country_flag = sh_appeal48_letter@from }
+                    remove_country_flag = sh_appeal48_letter@from
+                    from = { set_timed_country_flag = { flag = sh_appeal48_signal@root days = 410 } }
+                }
             }
         }
     }
@@ -390,9 +429,12 @@ country_event = {
         name = SIHAI_APPEAL_CHALLENGE
         hidden_effect = {
             if = {
-                limit = { sh_appeal48_human = yes has_country_flag = sh_appeal48_letter@from }
-                remove_country_flag = sh_appeal48_letter@from
-                from = { set_timed_country_flag = { flag = sh_appeal48_challenge@root days = 410 } }
+                limit = { has_global_flag = sh_runtime40_ready }
+                if = {
+                    limit = { sh_appeal48_human = yes has_country_flag = sh_appeal48_letter@from }
+                    remove_country_flag = sh_appeal48_letter@from
+                    from = { set_timed_country_flag = { flag = sh_appeal48_challenge@root days = 410 } }
+                }
             }
         }
     }
@@ -404,6 +446,7 @@ country_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         sh_028_active = yes
         sh_appeal48_incoming = yes
         from = { has_country_flag = sh_late_ai28@root has_closed_borders = root }
@@ -443,6 +486,7 @@ country_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         sh_appeal48_link = yes
         OR = { has_country_flag = sh_appeal48_signal@from has_country_flag = sh_appeal48_challenge@from }
     }
@@ -510,6 +554,7 @@ country_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         sh_appeal48_link = yes
         NOT = { has_closed_borders = from }
         from = { NOT = { has_closed_borders = root } }
@@ -524,6 +569,7 @@ country_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         sh_appeal48_link = yes
         has_country_flag = sh_appeal48_seen@from
         NOT = { has_closed_borders = from }
@@ -543,6 +589,7 @@ country_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         sh_028_active = yes
         sh_appeal48_incoming = yes
         from = {

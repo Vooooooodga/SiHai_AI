@@ -8,6 +8,7 @@ country_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         sh_028_active = yes
         has_country_flag = sh_envoy28_open
         exists = from
@@ -73,6 +74,7 @@ country_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         sh_028_active = yes
         exists = from
         has_country_flag = sh_envoy28_verify@from
@@ -110,6 +112,7 @@ country_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         sh_028_active = yes
         is_difficulty > 3
         sh_envoy28_pair = yes
@@ -156,6 +159,7 @@ country_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         sh_028_active = yes
         exists = from
         has_country_flag = sh_envoy28_open
@@ -194,7 +198,7 @@ country_event = {
     id = sihaiwater.485
     hide_window = yes
     is_triggered_only = yes
-    trigger = { sh_028_active = yes exists = from has_country_flag = sh_flank40_verify@from }
+    trigger = { has_global_flag = sh_runtime40_ready sh_028_active = yes exists = from has_country_flag = sh_flank40_verify@from }
     immediate = {
         remove_country_flag = sh_flank40_verify@from
         if = {
@@ -238,7 +242,7 @@ country_event = {
     id = sihaiwater.486
     hide_window = yes
     is_triggered_only = yes
-    trigger = { sh_028_active = yes exists = from has_country_flag = sh_flank40_follow@from }
+    trigger = { has_global_flag = sh_runtime40_ready sh_028_active = yes exists = from has_country_flag = sh_flank40_follow@from }
     immediate = {
         remove_country_flag = sh_flank40_follow@from
         if = {

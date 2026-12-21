@@ -4,7 +4,7 @@ sh_office28_planets = {
     resource = influence
     type = expenditure
     category = planets
-    potential = { sh_mode30_build = yes
+    potential = { has_global_flag = sh_runtime40_ready sh_mode30_build = yes
         sh_office28_invest = yes
         sh_office28_market = yes
     }

@@ -3,7 +3,7 @@ country_event = {
     id = sihaiwater.195
     hide_window = yes
     is_triggered_only = yes
-    trigger = { sh_update_allowed = yes }
+    trigger = { has_global_flag = sh_runtime40_ready sh_update_allowed = yes }
     immediate = {
         remove_country_flag = sh_vendor_follow@from
         remove_country_flag = sh_vendor_ack28@from
@@ -26,7 +26,7 @@ country_event = {
     id = sihaiwater.196
     hide_window = yes
     is_triggered_only = yes
-    trigger = { sh_receive_quote_update = yes }
+    trigger = { has_global_flag = sh_runtime40_ready sh_receive_quote_update = yes }
     immediate = {
         if = {
             limit = { sh_supplier_need = no }
@@ -45,7 +45,7 @@ country_event = {
     id = sihaiwater.197
     hide_window = yes
     is_triggered_only = yes
-    trigger = { sh_receive_quote_update = yes }
+    trigger = { has_global_flag = sh_runtime40_ready sh_receive_quote_update = yes }
     immediate = {
         if = {
             limit = { sh_supplier_need = no }
@@ -69,6 +69,7 @@ country_event = {
     is_triggered_only = yes
     hide_window = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         sh_028_active = yes
         exists = from
         has_country_flag = sh_quote28_pending@from
@@ -111,6 +112,7 @@ country_event = {
     is_triggered_only = yes
     hide_window = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         sh_028_active = yes
         exists = from
         has_country_flag = sh_quote_counted@from
@@ -134,7 +136,7 @@ country_event = {
     id = sihaiwater.432
     is_triggered_only = yes
     hide_window = yes
-    trigger = { sh_028_active = yes has_country_flag = sh_supply28_reprice }
+    trigger = { has_global_flag = sh_runtime40_ready sh_028_active = yes has_country_flag = sh_supply28_reprice }
     immediate = {
         remove_country_flag = sh_supply28_reprice
         if = {

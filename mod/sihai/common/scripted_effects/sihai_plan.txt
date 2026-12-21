@@ -186,126 +186,69 @@ sh_aim31_choose = {
                 else = { log = "SIHAI CIVIC blocked exchange \\[This.GetName]" }
             }
         }
-        random_list = {
-            28 = {
-                modifier = { factor = 0 has_country_flag = sh_skip32_home }
-                modifier = { factor = 1.9 sh_direction34_home_ethic = yes }
-                modifier = { factor = 1.2 OR = { is_fanatic_xenophobe = yes is_fanatic_spiritualist = yes } }
-                modifier = { factor = 1.85 sh_direction34_home_civic = yes }
-                modifier = { factor = 1.45 sh_direction34_home_authority = yes }
-                modifier = { factor = 1.35 sh_context39_home = yes }
-                modifier = { factor = 1.5 has_country_flag = sh_advice39_home sh_mode30_civil = yes sh_admission39_home = yes }
-                modifier = { factor = 1.12 sh_adapt39_prefer = { KIND = civic } }
-                modifier = { factor = 0.84 sh_adapt39_avoid = { KIND = civic } }
-                modifier = { factor = 1.1 sh_direction34_home_civic = no has_ai_personality = xenophobic_isolationists }
-                modifier = { factor = 1.06 OR = { has_country_flag = sh_temper31_local has_country_flag = sh_temper31_careful } }
-                modifier = {
-                    factor = 1.65
-                    has_country_flag = sh_path34_home
-                    sh_direction34_home_support = yes
-                    sh_direction34_review = no
-                    NOT = { AND = { is_difficulty > 2 has_country_flag = sh_strain_civic } }
-                }
-                modifier = { factor = 0.6 is_difficulty > 2 has_country_flag = sh_strain_civic }
-                if = {
-                    limit = { sh_028_active = yes is_difficulty > 2 }
-                    set_timed_country_flag = { flag = sh_course48_term days = 2880 }
-                    set_timed_country_flag = { flag = sh_aim31_home days = 2880 }
-                }
-                else = { set_timed_country_flag = { flag = sh_aim31_home days = 900 } }
-                log = "SIHAI PRIORITY domestic \\[This.GetName]"
+        if = {
+            limit = {
+                has_global_flag = sh_runtime40_ready
+                sh_mode30_civil = yes
+                has_country_flag = sh_advice39_home
+                NOT = { OR = { has_country_flag = sh_skip32_home sh_admission39_home = no } }
             }
-            25 = {
-                modifier = { factor = 0 is_researching_any_technology = no }
-                modifier = { factor = 0 has_country_flag = sh_skip32_lab }
-                modifier = { factor = 1.9 sh_direction34_lab_ethic = yes }
-                modifier = { factor = 1.2 OR = { is_fanatic_materialist = yes } }
-                modifier = { factor = 1.85 sh_direction34_lab_civic = yes }
-                modifier = { factor = 1.45 sh_direction34_lab_authority = yes }
-                modifier = { factor = 1.35 sh_context39_lab = yes }
-                modifier = { factor = 1.5 has_country_flag = sh_advice39_lab sh_mode30_civil = yes sh_admission39_lab = yes }
-                modifier = { factor = 1.12 sh_adapt39_prefer = { KIND = lab } }
-                modifier = { factor = 0.84 sh_adapt39_avoid = { KIND = lab } }
-                modifier = { factor = 1.1 sh_direction34_lab_civic = no has_ai_personality = erudite_explorers }
-                modifier = { factor = 1.06 OR = { has_country_flag = sh_temper31_measured } }
-                modifier = {
-                    factor = 1.65
-                    has_country_flag = sh_path34_lab
-                    sh_direction34_lab_support = yes
-                    sh_direction34_review = no
-                    NOT = { AND = { is_difficulty > 2 has_country_flag = sh_strain_lab } }
-                }
-                modifier = { factor = 0.6 is_difficulty > 2 has_country_flag = sh_strain_lab }
-                if = {
-                    limit = { sh_028_active = yes is_difficulty > 2 }
-                    set_timed_country_flag = { flag = sh_course48_term days = 2880 }
-                    set_timed_country_flag = { flag = sh_aim31_lab days = 2880 }
-                }
-                else = { set_timed_country_flag = { flag = sh_aim31_lab days = 900 } }
-                log = "SIHAI PRIORITY research \\[This.GetName]"
+            if = {
+                limit = { sh_028_active = yes is_difficulty > 2 }
+                set_timed_country_flag = { flag = sh_course48_term days = 2880 }
+                set_timed_country_flag = { flag = sh_aim31_home days = 2880 }
             }
-            25 = {
-                modifier = {
-                    factor = 0
-                    sh_direction36_edge_open = no
-                }
-                modifier = { factor = 0 has_country_flag = sh_skip32_edge }
-                modifier = { factor = 1.9 sh_direction34_edge_ethic = yes }
-                modifier = { factor = 1.2 OR = { is_fanatic_militarist = yes is_fanatic_authoritarian = yes } }
-                modifier = { factor = 1.85 sh_direction34_edge_civic = yes }
-                modifier = { factor = 1.45 sh_direction34_edge_authority = yes }
-                modifier = { factor = 1.35 sh_context39_edge = yes }
-                modifier = { factor = 1.5 has_country_flag = sh_advice39_edge sh_mode30_civil = yes sh_admission39_edge = yes }
-                modifier = { factor = 1.12 sh_adapt39_prefer = { KIND = site } }
-                modifier = { factor = 0.84 sh_adapt39_avoid = { KIND = site } }
-                modifier = { factor = 1.1 sh_direction34_edge_civic = no has_ai_personality_behaviour = conqueror }
-                modifier = { factor = 1.06 OR = { has_country_flag = sh_temper31_enterprising } }
-                modifier = {
-                    factor = 1.65
-                    has_country_flag = sh_path34_edge
-                    sh_direction34_edge_support = yes
-                    sh_direction34_review = no
-                    NOT = { AND = { is_difficulty > 2 has_country_flag = sh_strain_site } }
-                }
-                modifier = { factor = 0.6 is_difficulty > 2 has_country_flag = sh_strain_site }
-                if = {
-                    limit = { sh_028_active = yes is_difficulty > 2 }
-                    set_timed_country_flag = { flag = sh_course48_term days = 2880 }
-                    set_timed_country_flag = { flag = sh_aim31_edge days = 2880 }
-                }
-                else = { set_timed_country_flag = { flag = sh_aim31_edge days = 900 } }
-                log = "SIHAI PRIORITY frontier \\[This.GetName]"
+            else = { set_timed_country_flag = { flag = sh_aim31_home days = 900 } }
+            log = "SIHAI PRIORITY domestic \\[This.GetName]"
+            remove_country_flag = sh_advice39_home
+        }
+        else_if = {
+            limit = {
+                has_global_flag = sh_runtime40_ready
+                sh_mode30_civil = yes
+                has_country_flag = sh_advice39_lab
+                NOT = { OR = { has_country_flag = sh_skip32_lab sh_admission39_lab = no } }
             }
-            18 = {
-                modifier = { factor = 0 sh_direction36_exchange_open = no }
-                modifier = { factor = 0.35 is_xenophobe = yes }
-                modifier = { factor = 0 has_country_flag = sh_skip32_exchange }
-                modifier = { factor = 1.9 sh_direction34_exchange_ethic = yes }
-                modifier = { factor = 1.2 OR = { is_fanatic_xenophile = yes is_fanatic_pacifist = yes is_fanatic_egalitarian = yes } }
-                modifier = { factor = 1.85 sh_direction34_exchange_civic = yes }
-                modifier = { factor = 1.45 sh_direction34_exchange_authority = yes }
-                modifier = { factor = 1.35 sh_context39_exchange = yes }
-                modifier = { factor = 1.5 has_country_flag = sh_advice39_exchange sh_mode30_civil = yes sh_admission39_exchange = yes }
-                modifier = { factor = 1.12 sh_adapt39_prefer = { KIND = pact } }
-                modifier = { factor = 0.84 sh_adapt39_avoid = { KIND = pact } }
-                modifier = { factor = 1.1 sh_direction34_exchange_civic = no OR = { has_ai_personality = federation_builders has_ai_personality = peaceful_traders has_ai_personality = hive_mind_friend } }
-                modifier = { factor = 1.06 OR = { has_country_flag = sh_temper31_outward } }
-                modifier = {
-                    factor = 1.65
-                    has_country_flag = sh_path34_exchange
-                    sh_direction34_exchange_support = yes
-                    sh_direction34_review = no
-                    NOT = { AND = { is_difficulty > 2 has_country_flag = sh_strain_pact } }
-                }
-                modifier = { factor = 0.6 is_difficulty > 2 has_country_flag = sh_strain_pact }
-                if = {
-                    limit = { sh_028_active = yes is_difficulty > 2 }
-                    set_timed_country_flag = { flag = sh_course48_term days = 2880 }
-                    set_timed_country_flag = { flag = sh_aim31_exchange days = 2880 }
-                }
-                else = { set_timed_country_flag = { flag = sh_aim31_exchange days = 900 } }
-                log = "SIHAI PRIORITY exchange \\[This.GetName]"
+            if = {
+                limit = { sh_028_active = yes is_difficulty > 2 }
+                set_timed_country_flag = { flag = sh_course48_term days = 2880 }
+                set_timed_country_flag = { flag = sh_aim31_lab days = 2880 }
             }
+            else = { set_timed_country_flag = { flag = sh_aim31_lab days = 900 } }
+            log = "SIHAI PRIORITY research \\[This.GetName]"
+            remove_country_flag = sh_advice39_lab
+        }
+        else_if = {
+            limit = {
+                has_global_flag = sh_runtime40_ready
+                sh_mode30_civil = yes
+                has_country_flag = sh_advice39_edge
+                NOT = { OR = { has_country_flag = sh_skip32_edge sh_admission39_edge = no sh_direction36_edge_open = no } }
+            }
+            if = {
+                limit = { sh_028_active = yes is_difficulty > 2 }
+                set_timed_country_flag = { flag = sh_course48_term days = 2880 }
+                set_timed_country_flag = { flag = sh_aim31_edge days = 2880 }
+            }
+            else = { set_timed_country_flag = { flag = sh_aim31_edge days = 900 } }
+            log = "SIHAI PRIORITY frontier \\[This.GetName]"
+            remove_country_flag = sh_advice39_edge
+        }
+        else_if = {
+            limit = {
+                has_global_flag = sh_runtime40_ready
+                sh_mode30_civil = yes
+                has_country_flag = sh_advice39_exchange
+                NOT = { OR = { has_country_flag = sh_skip32_exchange sh_admission39_exchange = no } }
+            }
+            if = {
+                limit = { sh_028_active = yes is_difficulty > 2 }
+                set_timed_country_flag = { flag = sh_course48_term days = 2880 }
+                set_timed_country_flag = { flag = sh_aim31_exchange days = 2880 }
+            }
+            else = { set_timed_country_flag = { flag = sh_aim31_exchange days = 900 } }
+            log = "SIHAI PRIORITY exchange \\[This.GetName]"
+            remove_country_flag = sh_advice39_exchange
         }
         # Retain exactly one expiring reason for the next review. Never grants a bill.
         remove_country_flag = sh_path34_home

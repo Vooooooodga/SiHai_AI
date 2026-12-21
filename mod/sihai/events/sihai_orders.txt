@@ -3,7 +3,7 @@ carrier_event = {
     id = sihaiwater.60
     is_triggered_only = yes
     hide_window = yes
-    trigger = { exists = owner owner = { sh_active = yes is_nomadic = no is_difficulty > 0 } }
+    trigger = { has_global_flag = sh_runtime40_ready exists = owner owner = { sh_active = yes is_nomadic = no is_difficulty > 0 } }
     immediate = {
         if = {
             limit = { sh_ore28_observed = yes }
@@ -32,7 +32,7 @@ carrier_event = {
     id = sihaiwater.61
     is_triggered_only = yes
     hide_window = yes
-    trigger = { exists = owner owner = { sh_active = yes is_nomadic = no is_difficulty > 0 } }
+    trigger = { has_global_flag = sh_runtime40_ready exists = owner owner = { sh_active = yes is_nomadic = no is_difficulty > 0 } }
     immediate = {
         if = {
             limit = { sh_ore28_observed = yes }
@@ -57,6 +57,7 @@ carrier_event = {
     is_triggered_only = yes
     hide_window = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         exists = owner
         owner = { sh_active = yes }
         OR = { has_carrier_flag = sh_site_busy has_carrier_flag = sh_booking@owner }
@@ -68,6 +69,7 @@ carrier_event = {
     is_triggered_only = yes
     hide_window = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         exists = fromfrom
         fromfrom = { sh_active = yes }
         OR = { has_carrier_flag = sh_site_busy has_carrier_flag = sh_booking@fromfrom }
@@ -79,6 +81,7 @@ carrier_event = {
     is_triggered_only = yes
     hide_window = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         exists = owner
         owner = { sh_active = yes }
         OR = { has_carrier_flag = sh_site_busy has_carrier_flag = sh_booking@owner }
@@ -91,6 +94,7 @@ planet_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         exists = from
         exists = owner
         is_owned_by = from
@@ -110,6 +114,7 @@ planet_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         exists = from
         exists = owner
         is_owned_by = from
@@ -142,6 +147,7 @@ country_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         exists = from
         sh_staff28_room = yes
         from = {
@@ -262,7 +268,7 @@ planet_event = {
     id = sihaiwater.513
     hide_window = yes
     is_triggered_only = yes
-    trigger = { has_planet_flag = sh_jobs47_pending }
+    trigger = { has_global_flag = sh_runtime40_ready has_planet_flag = sh_jobs47_pending }
     immediate = {
         if = {
             limit = {

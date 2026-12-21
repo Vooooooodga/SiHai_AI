@@ -6,6 +6,7 @@ country_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         sh_028_active = yes
         exists = from
         has_communications = from
@@ -78,6 +79,7 @@ country_event = {
     picture = GFX_evt_diplomatic_visit
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         sh_kin28_letter = yes
         NOR = {
             has_country_flag = sh_trade28_mail
@@ -97,6 +99,7 @@ country_event = {
     }
     abort_trigger = {
         OR = {
+            NOT = { has_global_flag = sh_runtime40_ready }
             sh_player28 = no
             NOT = { exists = from }
             # Test expiry only after this letter has been presented.
@@ -127,17 +130,20 @@ country_event = {
     option = {
         name = SIHAI_KIN_DECLINE
         default_hide_option = yes
-        hidden_effect = { log = "SIHAI KIN no pledge" }
+        hidden_effect = { if = { limit = { has_global_flag = sh_runtime40_ready } log = "SIHAI KIN no pledge" } }
     }
     option = {
         name = SIHAI_KIN_PROMISE
         hidden_effect = {
             if = {
-                limit = { sh_kin28_letter = yes has_country_flag = sh_kin28_letter@from }
-                remove_country_flag = sh_kin28_letter@from
-                set_timed_country_flag = { flag = sh_kin28_pledge@from days = 361 }
-                country_event = { id = sihaiwater.239 days = 360 scopes = { from = from fromfrom = fromfrom } }
-                log = "SIHAI KIN review promised"
+                limit = { has_global_flag = sh_runtime40_ready }
+                if = {
+                    limit = { sh_kin28_letter = yes has_country_flag = sh_kin28_letter@from }
+                    remove_country_flag = sh_kin28_letter@from
+                    set_timed_country_flag = { flag = sh_kin28_pledge@from days = 361 }
+                    country_event = { id = sihaiwater.239 days = 360 scopes = { from = from fromfrom = fromfrom } }
+                    log = "SIHAI KIN review promised"
+                }
             }
         }
     }
@@ -145,10 +151,13 @@ country_event = {
         name = SIHAI_KIN_MUTE
         hidden_effect = {
             if = {
-                limit = { sh_kin28_letter = yes has_country_flag = sh_kin28_letter@from }
-                remove_country_flag = sh_kin28_letter@from
-                set_country_flag = sh_kin28_quiet
-                log = "SIHAI KIN letters muted"
+                limit = { has_global_flag = sh_runtime40_ready }
+                if = {
+                    limit = { sh_kin28_letter = yes has_country_flag = sh_kin28_letter@from }
+                    remove_country_flag = sh_kin28_letter@from
+                    set_country_flag = sh_kin28_quiet
+                    log = "SIHAI KIN letters muted"
+                }
             }
         }
     }
@@ -161,6 +170,7 @@ country_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         sh_player28 = yes
         exists = from
         has_country_flag = sh_kin28_pledge@from

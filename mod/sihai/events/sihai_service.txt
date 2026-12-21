@@ -3,21 +3,21 @@ country_event = {
     id = sihaiwater.404
     hide_window = yes
     is_triggered_only = yes
-    trigger = { sh_service28_report = { SIGNAL = sh_service28_hit } }
+    trigger = { has_global_flag = sh_runtime40_ready sh_service28_report = { SIGNAL = sh_service28_hit } }
     immediate = { sh_service28_record = { SIGNAL = sh_service28_hit } }
 }
 country_event = {
     id = sihaiwater.405
     hide_window = yes
     is_triggered_only = yes
-    trigger = { sh_service28_report = { SIGNAL = sh_service28_lost } }
+    trigger = { has_global_flag = sh_runtime40_ready sh_service28_report = { SIGNAL = sh_service28_lost } }
     immediate = { sh_service28_record = { SIGNAL = sh_service28_lost } }
 }
 country_event = {
     id = sihaiwater.406
     hide_window = yes
     is_triggered_only = yes
-    trigger = { has_country_flag = sh_service28_live sh_028_active = yes }
+    trigger = { has_global_flag = sh_runtime40_ready has_country_flag = sh_service28_live sh_028_active = yes }
     immediate = {
         remove_country_flag = sh_service28_live
         remove_country_flag = sh_service28_window

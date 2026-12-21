@@ -3,7 +3,7 @@ sihai_home_armies = {
     resource = minerals
     type = expenditure
     category = armies
-    potential = { OR = { sh_mode30_civil = yes sh_mode30_defence = yes }
+    potential = { has_global_flag = sh_runtime40_ready OR = { sh_mode30_civil = yes sh_mode30_defence = yes }
         sh_hold_ground = yes
         country_uses_bio_ships = no
         NOT = { has_valid_civic = civic_reanimated_armies }
@@ -16,7 +16,7 @@ sihai_bio_armies = {
     resource = food
     type = expenditure
     category = armies
-    potential = { OR = { sh_mode30_civil = yes sh_mode30_defence = yes }
+    potential = { has_global_flag = sh_runtime40_ready OR = { sh_mode30_civil = yes sh_mode30_defence = yes }
         sh_hold_ground = yes
         country_uses_bio_ships = yes
         NOT = { has_valid_civic = civic_reanimated_armies }
@@ -29,7 +29,7 @@ sihai_reanimated_armies = {
     resource = energy
     type = expenditure
     category = armies
-    potential = { OR = { sh_mode30_civil = yes sh_mode30_defence = yes }
+    potential = { has_global_flag = sh_runtime40_ready OR = { sh_mode30_civil = yes sh_mode30_defence = yes }
         sh_hold_ground = yes
         has_valid_civic = civic_reanimated_armies
         has_resource = { type = energy amount > 900 }
@@ -41,7 +41,7 @@ sihai_port_reserve = {
     resource = alloys
     type = expenditure
     category = starbases
-    potential = { OR = { sh_mode30_civil = yes sh_mode30_defence = yes }
+    potential = { has_global_flag = sh_runtime40_ready OR = { sh_mode30_civil = yes sh_mode30_defence = yes }
         sh_fortify = yes
         country_uses_bio_ships = no
         has_resource = { type = alloys amount > 550 }
@@ -57,7 +57,7 @@ sihai_bio_port_reserve = {
     resource = food
     type = expenditure
     category = starbases
-    potential = { OR = { sh_mode30_civil = yes sh_mode30_defence = yes }
+    potential = { has_global_flag = sh_runtime40_ready OR = { sh_mode30_civil = yes sh_mode30_defence = yes }
         sh_fortify = yes
         country_uses_bio_ships = yes
         has_resource = { type = food amount > 750 }
@@ -73,14 +73,14 @@ sihai_relay_reserve = {
     resource = rare_crystals
     type = expenditure
     category = megastructures_hyper_relay
-    potential = { sh_mode30_civil = yes has_country_flag = sh_relay_fund sh_relay_cost = yes }
+    potential = { has_global_flag = sh_runtime40_ready sh_mode30_civil = yes has_country_flag = sh_relay_fund sh_relay_cost = yes }
     weight = { weight = 0.07 }
 }
 sihai_science_reserve = {
     resource = exotic_gases
     type = expenditure
     category = planets
-    potential = {
+    potential = { has_global_flag = sh_runtime40_ready
         sh_mode30_build = yes
         has_country_flag = sh_bill_lab
         sh_route50_pause = no
@@ -100,7 +100,7 @@ sihai_nonmineral_trade = {
     resource = trade
     type = expenditure
     category = trade
-    potential = {
+    potential = { has_global_flag = sh_runtime40_ready
         sh_mode30_supply = yes sh_quote28_budget = yes
         NOR = { sh_bid33_sihai_buffer = yes }
     }

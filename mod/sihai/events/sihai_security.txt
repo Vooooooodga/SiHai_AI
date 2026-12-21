@@ -4,7 +4,7 @@ country_event = {
     id = sihaiwater.10
     is_triggered_only = yes
     hide_window = yes
-    trigger = { sh_discretionary = yes }
+    trigger = { has_global_flag = sh_runtime40_ready sh_discretionary = yes }
     immediate = {
         random_relation = {
             limit = { sh_pressure = yes }
@@ -76,6 +76,7 @@ country_event = {
     is_triggered_only = yes
     hide_window = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         sh_active = yes
         sh_free = yes
         sh_special_danger = no
@@ -158,7 +159,7 @@ espionage_operation_event = {
     id = sihaiwater.12
     is_triggered_only = yes
     hide_window = yes
-    trigger = { sh_matched_finish = yes }
+    trigger = { has_global_flag = sh_runtime40_ready sh_matched_finish = yes }
     immediate = {
         owner = {
             sh_record_exposure = { PEER = root.spynetwork.target }
@@ -187,7 +188,7 @@ espionage_operation_event = {
     id = sihaiwater.13
     is_triggered_only = yes
     hide_window = yes
-    trigger = { sh_matched_finish = yes }
+    trigger = { has_global_flag = sh_runtime40_ready sh_matched_finish = yes }
     immediate = {
         owner = {
             sh_record_exposure = { PEER = root.spynetwork.target }
@@ -210,7 +211,7 @@ country_event = {
     id = sihaiwater.14
     is_triggered_only = yes
     hide_window = yes
-    trigger = { sh_demobilize = yes }
+    trigger = { has_global_flag = sh_runtime40_ready sh_demobilize = yes }
     immediate = {
         if = {
             limit = {
@@ -260,7 +261,7 @@ country_event = {
     id = sihaiwater.433
     is_triggered_only = yes
     hide_window = yes
-    trigger = { sh_028_active = yes has_country_flag = sh_inquest28_due }
+    trigger = { has_global_flag = sh_runtime40_ready sh_028_active = yes has_country_flag = sh_inquest28_due }
     immediate = {
         if = {
             limit = {

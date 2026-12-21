@@ -5,7 +5,7 @@ country_event = {
     id = sihaiwater.240
     hide_window = yes
     is_triggered_only = yes
-    trigger = { has_country_flag = sh_settle_funding sh_028_active = yes }
+    trigger = { has_global_flag = sh_runtime40_ready has_country_flag = sh_settle_funding sh_028_active = yes }
     immediate = {
         sh_settle_readback = yes
         if = {
@@ -27,7 +27,7 @@ country_event = {
     id = sihaiwater.241
     hide_window = yes
     is_triggered_only = yes
-    trigger = { has_country_flag = sh_settle_lock sh_028_active = yes }
+    trigger = { has_global_flag = sh_runtime40_ready has_country_flag = sh_settle_lock sh_028_active = yes }
     immediate = {
         sh_settle_readback = yes
         if = { limit = { has_country_flag = sh_settle_colony } sh_settle_unresolved = { ROUTE = colony } }
@@ -41,6 +41,7 @@ ship_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         is_ship_class = shipclass_colonizer
         exists = owner
         owner = { has_country_flag = sh_settle_colony sh_028_active = yes }
@@ -52,6 +53,7 @@ ship_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         exists = owner
         owner = {
             sh_028_active = yes
@@ -102,6 +104,7 @@ planet_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         exists = owner
         owner = { sh_028_active = yes is_nomadic = no is_difficulty > 1 }
         is_under_colonization = yes
@@ -132,6 +135,7 @@ carrier_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         exists = owner
         has_planet_flag = sh_settle_landing@owner
         owner = { sh_028_active = yes is_nomadic = no is_difficulty > 1 }
@@ -149,6 +153,7 @@ carrier_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         exists = fromfrom
         OR = {
             has_planet_flag = sh_settle_landing@fromfrom
@@ -166,6 +171,7 @@ carrier_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         exists = owner
         OR = {
             has_planet_flag = sh_settle_landing@owner
@@ -182,6 +188,6 @@ ship_event = {
     id = sihaiwater.354
     hide_window = yes
     is_triggered_only = yes
-    trigger = { exists = from has_ship_flag = sh_settle_post@from }
+    trigger = { has_global_flag = sh_runtime40_ready exists = from has_ship_flag = sh_settle_post@from }
     immediate = { remove_ship_flag = sh_settle_post@from }
 }

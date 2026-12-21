@@ -5,6 +5,7 @@ country_event = {
     is_triggered_only = yes
     hide_window = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         sh_bulletin_room = yes
         is_at_war = no
         sh_special_danger = no
@@ -47,6 +48,7 @@ country_event = {
     is_triggered_only = yes
     hide_window = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         sh_bulletin_chain = yes
         # B may withdraw the packet, or lose its original A channel en route.
         from = {
@@ -80,6 +82,7 @@ country_event = {
     is_triggered_only = yes
     hide_window = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         sh_bulletin_chain = yes
         sh_bulletin_room = yes
         has_country_flag = sh_consider_inquiry
@@ -128,6 +131,7 @@ country_event = {
     is_triggered_only = yes
     hide_window = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         sh_bulletin_room = yes
         exists = from
         exists = fromfrom
@@ -175,7 +179,7 @@ country_event = {
     id = sihaiwater.206
     is_triggered_only = yes
     hide_window = yes
-    trigger = { sh_bulletin_reply = yes }
+    trigger = { has_global_flag = sh_runtime40_ready sh_bulletin_reply = yes }
     immediate = {
         remove_country_flag = sh_confirming
         sh_credit = { PEER = from }
@@ -189,7 +193,7 @@ country_event = {
     id = sihaiwater.207
     is_triggered_only = yes
     hide_window = yes
-    trigger = { sh_bulletin_reply = yes }
+    trigger = { has_global_flag = sh_runtime40_ready sh_bulletin_reply = yes }
     immediate = {
         remove_country_flag = sh_confirming
         sh_credit = { PEER = from }

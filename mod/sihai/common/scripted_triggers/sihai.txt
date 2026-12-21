@@ -11,6 +11,7 @@ sh_machine = {
 }
 # Inline sh_machine to stay within the engine's trigger nesting limit.
 sh_active = {
+    has_global_flag = sh_runtime40_ready
     has_country_flag = sh_start
     is_multiplayer = no
     is_ai = yes

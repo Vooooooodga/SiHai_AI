@@ -6,6 +6,7 @@ country_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         NOR = { has_country_flag = sh_refit28_loss has_country_flag = sh_refit28_lock }
         sh_028_active = yes
         is_difficulty > 2
@@ -25,6 +26,7 @@ country_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         has_country_flag = sh_refit28_loss
         sh_028_active = yes
         NOT = { has_country_flag = sh_refit28_lock }
@@ -37,6 +39,7 @@ country_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         has_country_flag = sh_refit28_loss
         sh_028_active = yes
         is_at_war = no
@@ -56,7 +59,7 @@ country_event = {
     id = sihaiwater.282
     hide_window = yes
     is_triggered_only = yes
-    trigger = { has_country_flag = sh_refit28_due sh_028_active = yes }
+    trigger = { has_global_flag = sh_runtime40_ready has_country_flag = sh_refit28_due sh_028_active = yes }
     immediate = {
         remove_country_flag = sh_refit28_due
         if = {
@@ -132,6 +135,7 @@ ship_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         exists = owner
         owner = {
             OR = {
@@ -175,6 +179,7 @@ ship_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         exists = from
         from = { has_country_flag = sh_refit28_upgrade is_at_war = no sh_028_active = yes }
         sh_refit28_command = yes
@@ -197,6 +202,7 @@ ship_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         exists = owner
         owner = {
             OR = { has_country_flag = sh_refit28_upgrade has_country_flag = sh_refit28_track }
@@ -235,6 +241,7 @@ country_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         OR = {
             has_country_flag = sh_refit28_lock
             has_country_flag = sh_refit28_track

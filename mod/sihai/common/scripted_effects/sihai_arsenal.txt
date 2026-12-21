@@ -247,3 +247,48 @@ sh_arms35_review = {
         }
     }
 }
+
+# ROOT observer, FROM exiting war. Match only local pending evidence
+# against the actual participants. No component or foreign plan reads.
+sh_arms39_retire_war = {
+    if = {
+        limit = {
+            OR = {
+                is_difficulty = 1
+                has_country_flag = sh_arsenal_history
+                has_country_flag = sh_line_quiet
+                has_country_flag = sh_screen_quiet
+            }
+        }
+        every_relation = {
+            limit = {
+                root = {
+                    OR = {
+                        has_country_flag = sh_cadet35_first@prev
+                        has_country_flag = sh_service28_read_peer@prev
+                        has_country_flag = sh_screen_seen@prev
+                        has_country_flag = sh_screen_decide@prev
+                        has_country_flag = sh_salvo@prev
+                        has_country_flag = sh_salvo_decision@prev
+                    }
+                }
+                from = {
+                    OR = {
+                        is_war_participant = { who = prev side = attackers }
+                        is_war_participant = { who = prev side = defenders }
+                    }
+                }
+            }
+            root = {
+                remove_country_flag = sh_cadet35_first@prev
+                remove_country_flag = sh_cadet35_two@prev
+                remove_country_flag = sh_cadet35_learning@prev
+                remove_country_flag = sh_screen_seen@prev
+                remove_country_flag = sh_screen_decide@prev
+                remove_country_flag = sh_salvo@prev
+                remove_country_flag = sh_salvo_decision@prev
+                sh_erase_armament = { PEER = prev }
+            }
+        }
+    }
+}

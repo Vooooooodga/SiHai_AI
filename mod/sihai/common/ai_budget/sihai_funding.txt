@@ -4,7 +4,7 @@ sihai_inquiry_reserve = {
     resource = influence
     type = expenditure
     category = operations
-    potential = { sh_mode30_civil = yes sh_inquiry_envelope = yes }
+    potential = { has_global_flag = sh_runtime40_ready sh_mode30_civil = yes sh_inquiry_envelope = yes }
     weight = { weight = 0.05 }
     desired_min = { base = 20 }
     desired_max = { base = 20 }

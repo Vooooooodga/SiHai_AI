@@ -6,6 +6,7 @@ country_event = {
     is_triggered_only = yes
     hide_window = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         exists = from
         OR = {
             sh_active = yes
@@ -49,6 +50,7 @@ country_event = {
     is_triggered_only = yes
     hide_window = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         exists = from
         NOT = { is_same_value = from }
         has_communications = from

@@ -6,6 +6,7 @@ country_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         is_multiplayer = no
         exists = fromfrom
         exists = fromfromfrom
@@ -24,6 +25,7 @@ country_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         is_multiplayer = no
         exists = from
         OR = { sh_028_active = yes from = { sh_028_active = yes } }
@@ -40,7 +42,7 @@ country_event = {
     id = sihaiwater.434
     hide_window = yes
     is_triggered_only = yes
-    trigger = { sh_028_active = yes has_country_flag = sh_writ28_agenda }
+    trigger = { has_global_flag = sh_runtime40_ready sh_028_active = yes has_country_flag = sh_writ28_agenda }
     immediate = {
         remove_country_flag = sh_writ28_agenda
         if = {
@@ -76,7 +78,7 @@ country_event = {
     id = sihaiwater.435
     hide_window = yes
     is_triggered_only = yes
-    trigger = { sh_028_active = yes has_country_flag = sh_writ28_vote }
+    trigger = { has_global_flag = sh_runtime40_ready sh_028_active = yes has_country_flag = sh_writ28_vote }
     immediate = {
         remove_country_flag = sh_writ28_vote
         if = {
@@ -104,7 +106,7 @@ country_event = {
     id = sihaiwater.436
     hide_window = yes
     is_triggered_only = yes
-    trigger = { sh_028_active = yes has_country_flag = sh_writ28_monitor }
+    trigger = { has_global_flag = sh_runtime40_ready sh_028_active = yes has_country_flag = sh_writ28_monitor }
     immediate = {
         remove_country_flag = sh_writ28_monitor
         if = {
@@ -128,6 +130,7 @@ country_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         sh_028_active = yes
         last_changed_policy = war_philosophy
         NOT = { has_country_flag = sh_writ28_order }
@@ -149,7 +152,7 @@ country_event = {
     id = sihaiwater.497
     hide_window = yes
     is_triggered_only = yes
-    trigger = { sh_arm43_pair = yes }
+    trigger = { has_global_flag = sh_runtime40_ready sh_arm43_pair = yes }
     immediate = {
         if = {
             limit = { from = { OR = { has_claim = root has_rival = root } } }
@@ -179,7 +182,7 @@ country_event = {
     id = sihaiwater.498
     hide_window = yes
     is_triggered_only = yes
-    trigger = { sh_arm43_pair = yes }
+    trigger = { has_global_flag = sh_runtime40_ready sh_arm43_pair = yes }
     immediate = {
         log = "SIHAI ARM review [Root.GetName] / [From.GetName]"
         if = { limit = { has_truce = from } log = "SIHAI ARM truce still active" }
@@ -205,6 +208,7 @@ ship_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         exists = owner
         owner = { sh_028_active = yes OR = { has_country_flag = sh_arm43_ready AND = { has_country_flag = sh_w30_ship sh_mode30_muster = yes } } }
         sh_refit28_own = { COUNTRY = root.owner }
@@ -228,7 +232,7 @@ country_event = {
     id = sihaiwater.500
     hide_window = yes
     is_triggered_only = yes
-    trigger = { sh_arm43_pair = yes has_country_flag = sh_arm43_chosen@from }
+    trigger = { has_global_flag = sh_runtime40_ready sh_arm43_pair = yes has_country_flag = sh_arm43_chosen@from }
     immediate = {
         remove_country_flag = sh_arm43_ready
         if = {
@@ -258,7 +262,7 @@ country_event = {
     id = sihaiwater.6391
     hide_window = yes
     is_triggered_only = yes
-    trigger = { has_country_flag = sh_restore39_due }
+    trigger = { has_global_flag = sh_runtime40_ready has_country_flag = sh_restore39_due }
     immediate = {
         remove_country_flag = sh_restore39_due
         if = {

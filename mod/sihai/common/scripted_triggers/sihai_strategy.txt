@@ -213,9 +213,12 @@ sh_line_adaptation = {
     NOT = { has_stale_intel = { who = from intel = intel_military_fleet_details } }
 }
 sh_line_evidence = {
+    NOT = { has_country_flag = sh_d35_refit_wait }
     NOT = { has_country_flag = sh_line_quiet }
     sh_line_adaptation = yes
+    sh_service28_pair = yes
     exists = fromfrom
+    fromfrom = { sh_refit28_own = { COUNTRY = root } }
     exists = fromfrom.solar_system
     fromfrom = {
         is_ship_class = shipclass_military
@@ -250,6 +253,8 @@ sh_line_evidence = {
     }
 }
 sh_can_reform_line = {
+    sh_service28_pair = yes
+    any_war = { has_war_flag = sh_arms39_line@root sh_campaign_opposed = yes }
     NOT = { has_country_flag = sh_d35_refit_wait }
     sh_mode30_war = yes
     sh_line_adaptation = yes

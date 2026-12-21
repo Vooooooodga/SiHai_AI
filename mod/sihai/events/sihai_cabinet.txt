@@ -5,6 +5,7 @@ country_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         sh_active = yes
         has_country_flag = sh_debate
         OR = { has_country_flag = sh_personal_review has_country_flag = sh_cost_review }
@@ -27,7 +28,7 @@ country_event = {
     id = sihaiwater.201
     hide_window = yes
     is_triggered_only = yes
-    trigger = { sh_active = yes is_difficulty > 1 sh_personal_rule = yes is_nomadic = no }
+    trigger = { has_global_flag = sh_runtime40_ready sh_active = yes is_difficulty > 1 sh_personal_rule = yes is_nomadic = no }
     immediate = {
         remove_country_flag = sh_succession
         set_timed_country_flag = { flag = sh_succession days = 520 }

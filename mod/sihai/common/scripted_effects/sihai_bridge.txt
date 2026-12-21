@@ -1,4 +1,4 @@
-# Optional single-player developer command. Never attached to a pulse.
+# Annual request following a verified runtime heartbeat.
 # Only local observations, no names, no scope IDs or private peer data.
 sh_bridge39_clear = {
     remove_country_flag = sh_ticket39
@@ -16,7 +16,7 @@ sh_bridge39_forget = {
 }
 sh_bridge39_export = {
     if = {
-        limit = { is_multiplayer = no is_ai = no }
+        limit = { sh_player28 = yes }
         log = "SIHAI39 BEGIN"
         every_country = {
             limit = {
@@ -24,7 +24,7 @@ sh_bridge39_export = {
                 NOT = { has_country_flag = sh_consult39_rest }
             }
             sh_bridge39_clear = yes
-            # Count from sampling, not from delivery 24 days later. This
+            # Count from sampling, not from delivery 12 days later. This
             # permits the next annual request without a second same-year one.
             set_timed_country_flag = { flag = sh_consult39_rest days = 359 }
             set_timed_country_flag = { flag = sh_ticket39 days = 60 }
@@ -32,6 +32,7 @@ sh_bridge39_export = {
             set_variable_to_random_value = { which = sh_ticket39_b min = 100 max = 999 rounded = yes }
             set_variable_to_random_value = { which = sh_ticket39_c min = 100 max = 999 rounded = yes }
             set_variable_to_random_value = { which = sh_ticket39_d min = 100 max = 999 rounded = yes }
+            sh_temper31_init = yes
             log = "SIHAI39 ROW \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
             if = { limit = { sh_early = yes } log = "SIHAI39 early" }
             if = { limit = { sh_late = yes } log = "SIHAI39 late" }
@@ -73,6 +74,38 @@ sh_bridge39_export = {
             if = { limit = { has_country_flag = sh_course48_stalled } log = "SIHAI39 stalled" }
             if = { limit = { has_country_flag = sh_course48_term } log = "SIHAI39 committed" }
             if = { limit = { has_country_flag = sh_input38_extended } log = "SIHAI39 extended" }
+            if = { limit = { OR = { is_fanatic_xenophobe = yes is_fanatic_spiritualist = yes } } log = "SIHAI39 home_intense" }
+            if = { limit = { OR = { has_country_flag = sh_temper31_local has_country_flag = sh_temper31_careful } } log = "SIHAI39 home_temper" }
+            if = { limit = { sh_context39_home = yes } log = "SIHAI39 home_context" }
+            if = { limit = { sh_adapt39_prefer = { KIND = civic } } log = "SIHAI39 home_prefer" }
+            if = { limit = { sh_adapt39_avoid = { KIND = civic } } log = "SIHAI39 home_avoid" }
+            if = { limit = { is_difficulty > 2 has_country_flag = sh_strain_civic } log = "SIHAI39 home_strain" }
+            if = { limit = { has_country_flag = sh_path34_home sh_direction34_home_support = yes sh_direction34_review = no } log = "SIHAI39 home_path" }
+            if = { limit = { OR = { has_country_flag = sh_skip32_home sh_admission39_home = no } } log = "SIHAI39 home_blocked" }
+            if = { limit = { OR = { is_fanatic_materialist = yes } } log = "SIHAI39 lab_intense" }
+            if = { limit = { OR = { has_country_flag = sh_temper31_measured } } log = "SIHAI39 lab_temper" }
+            if = { limit = { sh_context39_lab = yes } log = "SIHAI39 lab_context" }
+            if = { limit = { sh_adapt39_prefer = { KIND = lab } } log = "SIHAI39 lab_prefer" }
+            if = { limit = { sh_adapt39_avoid = { KIND = lab } } log = "SIHAI39 lab_avoid" }
+            if = { limit = { is_difficulty > 2 has_country_flag = sh_strain_lab } log = "SIHAI39 lab_strain" }
+            if = { limit = { has_country_flag = sh_path34_lab sh_direction34_lab_support = yes sh_direction34_review = no } log = "SIHAI39 lab_path" }
+            if = { limit = { OR = { has_country_flag = sh_skip32_lab sh_admission39_lab = no } } log = "SIHAI39 lab_blocked" }
+            if = { limit = { OR = { is_fanatic_militarist = yes is_fanatic_authoritarian = yes } } log = "SIHAI39 edge_intense" }
+            if = { limit = { OR = { has_country_flag = sh_temper31_enterprising } } log = "SIHAI39 edge_temper" }
+            if = { limit = { sh_context39_edge = yes } log = "SIHAI39 edge_context" }
+            if = { limit = { sh_adapt39_prefer = { KIND = site } } log = "SIHAI39 edge_prefer" }
+            if = { limit = { sh_adapt39_avoid = { KIND = site } } log = "SIHAI39 edge_avoid" }
+            if = { limit = { is_difficulty > 2 has_country_flag = sh_strain_site } log = "SIHAI39 edge_strain" }
+            if = { limit = { has_country_flag = sh_path34_edge sh_direction34_edge_support = yes sh_direction34_review = no } log = "SIHAI39 edge_path" }
+            if = { limit = { OR = { has_country_flag = sh_skip32_edge sh_admission39_edge = no sh_direction36_edge_open = no } } log = "SIHAI39 edge_blocked" }
+            if = { limit = { OR = { is_fanatic_xenophile = yes is_fanatic_pacifist = yes is_fanatic_egalitarian = yes } } log = "SIHAI39 exchange_intense" }
+            if = { limit = { OR = { has_country_flag = sh_temper31_outward } } log = "SIHAI39 exchange_temper" }
+            if = { limit = { sh_context39_exchange = yes } log = "SIHAI39 exchange_context" }
+            if = { limit = { sh_adapt39_prefer = { KIND = pact } } log = "SIHAI39 exchange_prefer" }
+            if = { limit = { sh_adapt39_avoid = { KIND = pact } } log = "SIHAI39 exchange_avoid" }
+            if = { limit = { is_difficulty > 2 has_country_flag = sh_strain_pact } log = "SIHAI39 exchange_strain" }
+            if = { limit = { has_country_flag = sh_path34_exchange sh_direction34_exchange_support = yes sh_direction34_review = no } log = "SIHAI39 exchange_path" }
+            if = { limit = { OR = { has_country_flag = sh_skip32_exchange sh_admission39_exchange = no } } log = "SIHAI39 exchange_blocked" }
             log = "SIHAI39 DONE"
         }
         log = "SIHAI39 END"

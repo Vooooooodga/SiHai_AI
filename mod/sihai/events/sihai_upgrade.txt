@@ -14,6 +14,21 @@ country_event = {
     immediate = {
         set_country_flag = sh_campaign_028
         sh_d35_init = yes
+        # 0.26 enrolled with sh_start alone. The preceding monthly .6 could
+        # not run the state controller for that country yet. Once the
+        # campaign marker is set the legacy admission fallback disappears,
+        # so initialize through the same arbiter before delayed callbacks
+        # recheck existing plans. Never redraw a plan or replay a decision.
+        if = {
+            limit = {
+                is_nomadic = no
+                NOT = { is_variable_set = sh_mode30 }
+                NOT = { has_country_flag = sh_mode30_valid }
+                NOT = { has_country_flag = sh_ticket39 }
+                NOT = { has_country_flag = sh_consult39_rest }
+            }
+            sh_mode30_tick = yes
+        }
         # Old native opinions carry no date. Do not turn the backlog into a
         # fresh grievance. Present-day, directly witnessed harm remains eligible.
         if = {
@@ -40,7 +55,7 @@ country_event = {
                 }
             }
         }
-        log = "SIHAI UPGRADE 0.39.0 [Root.GetName] resumed"
+        log = "SIHAI UPGRADE 0.40.0 [Root.GetName] resumed"
         if = {
             limit = { NOT = { has_global_flag = sh_upgrade28_notice } }
             set_global_flag = sh_upgrade28_notice
@@ -76,6 +91,7 @@ country_event = {
     trigger = {
         is_multiplayer = no
         is_ai = no
+        has_global_flag = sh_runtime40_ready
         has_country_flag = sh_start
     }
     immediate = { sh_retire28 = yes sh_reopen = yes }

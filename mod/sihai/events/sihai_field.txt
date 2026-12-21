@@ -4,7 +4,7 @@ country_event = {
     id = sihaiwater.16
     is_triggered_only = yes
     hide_window = yes
-    trigger = { sh_active = yes has_country_flag = sh_watch }
+    trigger = { has_global_flag = sh_runtime40_ready sh_active = yes has_country_flag = sh_watch }
     immediate = {
         if = {
             limit = { sh_valid_case = no }
@@ -158,6 +158,7 @@ country_event = {
     is_triggered_only = yes
     hide_window = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         sh_active = yes
         has_country_flag = sh_watch
         exists = from.owner
@@ -173,6 +174,7 @@ country_event = {
     is_triggered_only = yes
     hide_window = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         sh_active = yes
         has_country_flag = sh_probe_receipt
         exists = from

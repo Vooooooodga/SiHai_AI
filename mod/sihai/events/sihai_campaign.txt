@@ -7,6 +7,7 @@ country_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         NOR = {
             has_country_flag = sh_cp_gap
             has_country_flag = sh_cp_rest
@@ -70,7 +71,7 @@ country_event = {
     id = sihaiwater.224
     hide_window = yes
     is_triggered_only = yes
-    trigger = { sh_active = yes has_country_flag = sh_cp_review }
+    trigger = { has_global_flag = sh_runtime40_ready sh_active = yes has_country_flag = sh_cp_review }
     immediate = {
         if = { limit = { sh_campaign_options = yes } sh_campaign_choose = yes }
         else = { log = "SIHAI CAMPAIGN prerequisites changed" }
@@ -86,6 +87,7 @@ country_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         sh_active = yes
         OR = { has_country_flag = sh_cp_request has_country_flag = sh_cp_follow }
         last_changed_policy = war_doctrine
@@ -115,14 +117,14 @@ country_event = {
     id = sihaiwater.226
     hide_window = yes
     is_triggered_only = yes
-    trigger = { sh_campaign_result = yes }
+    trigger = { has_global_flag = sh_runtime40_ready sh_campaign_result = yes }
     immediate = { sh_campaign_observe = { RESULT = win } }
 }
 country_event = {
     id = sihaiwater.227
     hide_window = yes
     is_triggered_only = yes
-    trigger = { sh_campaign_result = yes }
+    trigger = { has_global_flag = sh_runtime40_ready sh_campaign_result = yes }
     immediate = { sh_campaign_observe = { RESULT = loss } }
 }
 
@@ -132,7 +134,7 @@ country_event = {
     id = sihaiwater.487
     hide_window = yes
     is_triggered_only = yes
-    trigger = { sh_028_active = yes exists = from }
+    trigger = { has_global_flag = sh_runtime40_ready sh_028_active = yes exists = from }
     immediate = {
         remove_country_flag = sh_restore39_due
         sh_w30_bind = yes
@@ -180,7 +182,7 @@ country_event = {
     id = sihaiwater.488
     hide_window = yes
     is_triggered_only = yes
-    trigger = { sh_front41_live = yes }
+    trigger = { has_global_flag = sh_runtime40_ready sh_front41_live = yes }
     immediate = {
         if = { limit = { sh_front41_review = yes } sh_front41_choose = yes }
         else_if = {
@@ -201,6 +203,7 @@ country_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         has_country_flag = sh_front41_watch
         NOT = { has_country_flag = sh_front41_loss }
         sh_028_active = yes
@@ -221,6 +224,7 @@ ship_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         exists = owner
         owner = {
             has_country_flag = sh_front41_watch
@@ -248,8 +252,9 @@ country_event = {
     id = sihaiwater.491
     hide_window = yes
     is_triggered_only = yes
-    trigger = { sh_028_active = yes exists = from }
+    trigger = { has_global_flag = sh_runtime40_ready sh_028_active = yes exists = from }
     immediate = {
+        sh_arms39_retire_war = yes
         log = "SIHAI FRONT exit [Root.GetName]"
         if = {
             limit = {
@@ -271,7 +276,7 @@ country_event = {
     id = sihaiwater.492
     hide_window = yes
     is_triggered_only = yes
-    trigger = { sh_front41_live = yes has_country_flag = sh_front41_build }
+    trigger = { has_global_flag = sh_runtime40_ready sh_front41_live = yes has_country_flag = sh_front41_build }
     immediate = {
         remove_country_flag = sh_front41_build
         if = {
@@ -292,22 +297,26 @@ country_event = {
     picture = GFX_evt_diplomatic_visit
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         sh_player28 = yes
         is_nomadic = no
         exists = capital_scope
         NOT = { has_country_flag = sh_home41_seen }
     }
     immediate = { set_country_flag = sh_home41_seen }
-    abort_trigger = { OR = { sh_player28 = no is_at_war = no } }
+    abort_trigger = { OR = { NOT = { has_global_flag = sh_runtime40_ready } sh_player28 = no is_at_war = no } }
     option = { name = SIHAI_HOME_SKIP default_hide_option = yes }
     option = {
         name = SIHAI_HOME_CITY
         hidden_effect = {
             if = {
-                limit = { sh_player28 = yes is_at_war = yes exists = capital_scope }
-                set_timed_country_flag = { flag = sh_home41_city days = 390 }
-                capital_scope = { set_timed_planet_flag = { flag = sh_home41_site@root days = 390 } }
-                country_event = { id = sihaiwater.494 days = 360 }
+                limit = { has_global_flag = sh_runtime40_ready }
+                if = {
+                    limit = { sh_player28 = yes is_at_war = yes exists = capital_scope }
+                    set_timed_country_flag = { flag = sh_home41_city days = 390 }
+                    capital_scope = { set_timed_planet_flag = { flag = sh_home41_site@root days = 390 } }
+                    country_event = { id = sihaiwater.494 days = 360 }
+                }
             }
         }
     }
@@ -315,9 +324,12 @@ country_event = {
         name = SIHAI_HOME_POWER
         hidden_effect = {
             if = {
-                limit = { sh_player28 = yes is_at_war = yes }
-                set_timed_country_flag = { flag = sh_home41_power days = 390 }
-                country_event = { id = sihaiwater.494 days = 360 }
+                limit = { has_global_flag = sh_runtime40_ready }
+                if = {
+                    limit = { sh_player28 = yes is_at_war = yes }
+                    set_timed_country_flag = { flag = sh_home41_power days = 390 }
+                    country_event = { id = sihaiwater.494 days = 360 }
+                }
             }
         }
     }
@@ -327,6 +339,7 @@ country_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         sh_player28 = yes
         OR = { has_country_flag = sh_home41_city has_country_flag = sh_home41_power }
     }
@@ -371,6 +384,7 @@ country_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         sh_rally48_ready = yes
         # A request can arrive between anchor selection and this callback.
         sh_aid28_outstanding = no
@@ -396,7 +410,7 @@ country_event = {
     hide_window = yes
     is_triggered_only = yes
     # Also accept a pending observation inherited from a pre-0.32 game.
-    trigger = { sh_028_active = yes has_country_flag = sh_rally50_pending }
+    trigger = { has_global_flag = sh_runtime40_ready sh_028_active = yes has_country_flag = sh_rally50_pending }
     immediate = {
         remove_country_flag = sh_rally50_pending
         if = {
@@ -434,7 +448,7 @@ country_event = {
     id = sihaiwater.6392
     hide_window = yes
     is_triggered_only = yes
-    trigger = { has_country_flag = sh_mask39_pending }
+    trigger = { has_global_flag = sh_runtime40_ready has_country_flag = sh_mask39_pending }
     immediate = {
         remove_country_flag = sh_mask39_pending
         if = {
@@ -475,6 +489,7 @@ ship_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         exists = owner
         owner = {
             has_country_flag = sh_mask39_yard

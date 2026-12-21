@@ -4,6 +4,7 @@ country_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         sh_028_active = yes
         sh_arsenal_observable = yes
         fromfrom = { sh_refit28_own = { COUNTRY = root } }
@@ -55,7 +56,7 @@ country_event = {
     id = sihaiwater.187
     hide_window = yes
     is_triggered_only = yes
-    trigger = { sh_active = yes has_country_flag = sh_arsenal_due }
+    trigger = { has_global_flag = sh_runtime40_ready sh_active = yes has_country_flag = sh_arsenal_due }
     immediate = {
         if = {
             limit = {
@@ -75,31 +76,74 @@ country_event = {
             # Actual policy changes retain the longer, non-overlapping
             # 540-day delivery and 690-day combat observation windows.
             sh_d35_refit_spent = yes
+            # A Cadet pays for a full new pair after an admitted decision,
+            # including a decision to retain the current design.
+            if = {
+                limit = { is_difficulty = 1 }
+                remove_country_flag = sh_cadet35_first@from
+                remove_country_flag = sh_cadet35_two@from
+                remove_country_flag = sh_cadet35_learning@from
+            }
             sh_choose_adaptation = yes
         }
+        else_if = {
+            # One late review for a temporarily occupied policy slot.
+            # Day 57 remains inside the 65-day evidence window and the
+            # 75-day observation lock. No extension or cross-war retry.
+            limit = {
+                sh_028_active = yes
+                is_difficulty > 4
+                exists = from
+                has_country_flag = sh_arsenal_peer@from
+                has_country_flag = sh_service28_read_peer@from
+                NOT = { has_country_flag = sh_arms39_retry }
+                sh_service28_pair = yes
+                any_war = { has_war_flag = sh_service28_read@root sh_campaign_opposed = yes }
+                sh_mode30_war = yes
+                sh_arsenal_owner = yes
+                OR = {
+                    has_country_flag = sh_pace
+                    has_country_flag = sh_policy36_forces_wait
+                    has_country_flag = sh_debate
+                }
+            }
+            set_timed_country_flag = { flag = sh_arms39_retry days = 20 }
+            country_event = { id = sihaiwater.187 days = 12 scopes = { from = from } }
+            log = "SIHAI ARSENAL one late review"
+        }
         else = { log = "SIHAI ARSENAL decision lapsed" }
-        sh_drop_arsenal = yes
+        # Retain the offer only on the scheduling visit. On the second
+        # visit at most eight days of the retry guard remain.
+        if = {
+            limit = {
+                OR = {
+                    NOT = { has_country_flag = sh_arms39_retry }
+                    timed_flag_days_left = { flag = sh_arms39_retry value < 15 }
+                }
+            }
+            sh_drop_arsenal = yes
+        }
     }
 }
 ship_event = {
     id = sihaiwater.188
     hide_window = yes
     is_triggered_only = yes
-    trigger = { sh_refit_output = yes }
+    trigger = { has_global_flag = sh_runtime40_ready sh_refit_output = yes }
     immediate = { sh_inspect_ship = { SOURCE = built } }
 }
 ship_event = {
     id = sihaiwater.189
     hide_window = yes
     is_triggered_only = yes
-    trigger = { sh_refit_output = yes }
+    trigger = { has_global_flag = sh_runtime40_ready sh_refit_output = yes }
     immediate = { sh_inspect_ship = { SOURCE = upgraded } }
 }
 country_event = {
     id = sihaiwater.190
     hide_window = yes
     is_triggered_only = yes
-    trigger = { sh_active = yes has_country_flag = sh_arsenal_rest }
+    trigger = { has_global_flag = sh_runtime40_ready sh_active = yes has_country_flag = sh_arsenal_rest }
     immediate = {
         sh_arms35_review = yes
         remove_country_flag = sh_arms35_track
@@ -137,6 +181,7 @@ country_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         sh_cadet35_result = yes
         NOT = { has_country_flag = sh_cadet35_gap@from }
     }
@@ -172,7 +217,7 @@ country_event = {
     id = sihaiwater.536
     hide_window = yes
     is_triggered_only = yes
-    trigger = { sh_cadet35_result = yes has_country_flag = sh_cadet35_first@from }
+    trigger = { has_global_flag = sh_runtime40_ready sh_cadet35_result = yes has_country_flag = sh_cadet35_first@from }
     immediate = {
         remove_country_flag = sh_cadet35_first@from
         remove_country_flag = sh_cadet35_two@from

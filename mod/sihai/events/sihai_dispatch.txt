@@ -6,6 +6,7 @@ country_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         is_ai = no
         NOT = { has_country_flag = sh_dispatch28_rest }
         sh_dispatch28_available = yes
@@ -51,7 +52,7 @@ country_event = {
     desc = SIHAI_DISPATCH_TEXT
     picture = GFX_evt_diplomatic_visit
     is_triggered_only = yes
-    trigger = { sh_dispatch28_available = yes sh_dispatch28_offer = yes }
+    trigger = { has_global_flag = sh_runtime40_ready sh_dispatch28_available = yes sh_dispatch28_offer = yes }
     immediate = {
         set_timed_country_flag = { flag = sh_dispatch28_mail days = 360 }
         set_timed_country_flag = { flag = sh_dispatch28_letter@from days = 24 }
@@ -59,6 +60,7 @@ country_event = {
     }
     abort_trigger = {
         OR = {
+            NOT = { has_global_flag = sh_runtime40_ready }
             sh_player28 = no
             NOT = { exists = from }
             # Test expiry only after this letter has been presented.
@@ -86,11 +88,14 @@ country_event = {
         name = SIHAI_DISPATCH_SEND
         hidden_effect = {
             if = {
-                limit = { sh_dispatch28_offer = yes has_country_flag = sh_dispatch28_letter@from }
-                remove_country_flag = sh_dispatch28_letter@from
-                remove_country_flag = sh_dispatch28_out@from
-                set_timed_country_flag = { flag = sh_dispatch28_send@from days = 3 }
-                from = { country_event = { id = sihaiwater.409 scopes = { from = root } } }
+                limit = { has_global_flag = sh_runtime40_ready }
+                if = {
+                    limit = { sh_dispatch28_offer = yes has_country_flag = sh_dispatch28_letter@from }
+                    remove_country_flag = sh_dispatch28_letter@from
+                    remove_country_flag = sh_dispatch28_out@from
+                    set_timed_country_flag = { flag = sh_dispatch28_send@from days = 3 }
+                    from = { country_event = { id = sihaiwater.409 scopes = { from = root } } }
+                }
             }
         }
     }
@@ -98,10 +103,13 @@ country_event = {
         name = SIHAI_DISPATCH_MUTE
         hidden_effect = {
             if = {
-                limit = { sh_dispatch28_offer = yes has_country_flag = sh_dispatch28_letter@from }
-                remove_country_flag = sh_dispatch28_letter@from
-                remove_country_flag = sh_dispatch28_out@from
-                set_country_flag = sh_dispatch28_quiet
+                limit = { has_global_flag = sh_runtime40_ready }
+                if = {
+                    limit = { sh_dispatch28_offer = yes has_country_flag = sh_dispatch28_letter@from }
+                    remove_country_flag = sh_dispatch28_letter@from
+                    remove_country_flag = sh_dispatch28_out@from
+                    set_country_flag = sh_dispatch28_quiet
+                }
             }
         }
     }
@@ -111,7 +119,7 @@ country_event = {
     id = sihaiwater.409
     hide_window = yes
     is_triggered_only = yes
-    trigger = { sh_dispatch28_envelope = yes NOT = { has_country_flag = sh_dispatch28_active } }
+    trigger = { has_global_flag = sh_runtime40_ready sh_dispatch28_envelope = yes NOT = { has_country_flag = sh_dispatch28_active } }
     immediate = {
         remove_country_flag = sh_dispatch28_ticket@from
         remove_country_flag = sh_dispatch28_slot
@@ -158,7 +166,7 @@ country_event = {
     id = sihaiwater.410
     hide_window = yes
     is_triggered_only = yes
-    trigger = { has_country_flag = sh_dispatch28_due sh_dispatch28_open = yes }
+    trigger = { has_global_flag = sh_runtime40_ready has_country_flag = sh_dispatch28_due sh_dispatch28_open = yes }
     immediate = {
         if = {
             # Share the existing single retry. Delaying never extends the
@@ -183,7 +191,7 @@ country_event = {
     id = sihaiwater.411
     hide_window = yes
     is_triggered_only = yes
-    trigger = { has_country_flag = sh_dispatch28_due has_country_flag = sh_dispatch28_aged sh_dispatch28_open = yes }
+    trigger = { has_global_flag = sh_runtime40_ready has_country_flag = sh_dispatch28_due has_country_flag = sh_dispatch28_aged sh_dispatch28_open = yes }
     immediate = { sh_dispatch28_decide = { LEFT = 42 } }
 }
 # The loss callback now records its own observation before interruption.
@@ -193,6 +201,7 @@ country_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         sh_028_active = yes
         OR = { has_country_flag = sh_dispatch28_active has_country_flag = sh_dispatch28_post_fire }
         OR = { NOT = { exists = from } has_country_flag = sh_dispatch28_peer@from }
@@ -206,7 +215,7 @@ country_event = {
     id = sihaiwater.417
     hide_window = yes
     is_triggered_only = yes
-    trigger = { sh_dispatch28_may_answer = yes }
+    trigger = { has_global_flag = sh_runtime40_ready sh_dispatch28_may_answer = yes }
     immediate = {
         random_list = {
             60 = {
@@ -232,7 +241,7 @@ country_event = {
     id = sihaiwater.418
     hide_window = yes
     is_triggered_only = yes
-    trigger = { sh_dispatch28_accept = yes }
+    trigger = { has_global_flag = sh_runtime40_ready sh_dispatch28_accept = yes }
     immediate = {
         from = { remove_country_flag = sh_dispatch28_answer@root }
         set_timed_country_flag = { flag = sh_dispatch28_confirm@from days = 20 }
@@ -247,6 +256,7 @@ country_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         sh_player28 = yes
         OR = {
             has_country_flag = sh_dispatch28_owner
@@ -304,6 +314,7 @@ ship_event = {
     is_triggered_only = yes
     hide_window = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         exists = owner
         owner = {
             has_country_flag = sh_dispatch28_active

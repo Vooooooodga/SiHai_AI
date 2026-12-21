@@ -18,6 +18,7 @@ sh_screen_owner = {
     }
 }
 sh_screen_war = {
+    sh_service28_pair = yes
     sh_observer28_pair = { PEER = from }
     is_at_war_with = from
     has_intel = { who = from intel = intel_military_fleet_details }
@@ -25,10 +26,11 @@ sh_screen_war = {
 }
 # This gate runs before the component test. Do not inspect invisible designs.
 sh_screen_witness = {
+    NOT = { has_country_flag = sh_d35_refit_wait }
     sh_screen_owner = yes
     NOT = { has_country_flag = sh_screen_quiet }
     exists = fromfrom
-    fromfrom = { is_ship_size = corvette is_ship_class = shipclass_military }
+    fromfrom = { is_ship_size = corvette is_ship_class = shipclass_military sh_refit28_own = { COUNTRY = root } }
     exists = fromfrom.solar_system
     exists = fromfromfrom
     sh_screen_war = yes

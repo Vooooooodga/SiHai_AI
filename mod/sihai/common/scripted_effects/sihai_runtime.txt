@@ -1,0 +1,64 @@
+# The load callback invalidates saved leases. No callbacks confer an
+# exemption for a foreign host, or any authority over the human country.
+sh_runtime40_clear = {
+    remove_country_flag = sh_runtime40_wait
+    clear_variable = sh_runtime40_a
+    clear_variable = sh_runtime40_b
+    clear_variable = sh_runtime40_c
+    clear_variable = sh_runtime40_d
+}
+sh_runtime40_reset = {
+    remove_global_flag = sh_runtime40_ready
+    remove_country_flag = sh_runtime40_announced
+    sh_runtime40_clear = yes
+}
+sh_runtime40_ping = {
+    if = {
+        limit = { is_multiplayer = no is_ai = no is_country_type = default }
+        if = {
+            limit = {
+                has_country_flag = sh_runtime40_announced
+                NOT = { has_global_flag = sh_runtime40_ready }
+            }
+            remove_country_flag = sh_runtime40_announced
+            create_message = { type = SIHAI_START localization = SIHAI_RUNTIME_REQUIRED days = 30 target = root }
+        }
+        sh_runtime40_clear = yes
+        set_timed_country_flag = { flag = sh_runtime40_wait days = 20 }
+        set_variable_to_random_value = { which = sh_runtime40_a min = 100 max = 999 rounded = yes }
+        set_variable_to_random_value = { which = sh_runtime40_b min = 100 max = 999 rounded = yes }
+        set_variable_to_random_value = { which = sh_runtime40_c min = 100 max = 999 rounded = yes }
+        set_variable_to_random_value = { which = sh_runtime40_d min = 100 max = 999 rounded = yes }
+        log = "SIHAI40 PING \\[This.sh_runtime40_a] \\[This.sh_runtime40_b] \\[This.sh_runtime40_c] \\[This.sh_runtime40_d]"
+    }
+}
+sh_runtime40_ack = {
+    if = {
+        limit = {
+            is_multiplayer = no is_ai = no is_country_type = default
+            has_country_flag = sh_runtime40_wait
+            check_variable = { which = sh_runtime40_a value = $A$ }
+            check_variable = { which = sh_runtime40_b value = $B$ }
+            check_variable = { which = sh_runtime40_c value = $C$ }
+            check_variable = { which = sh_runtime40_d value = $D$ }
+        }
+        sh_runtime40_clear = yes
+        remove_global_flag = sh_runtime40_ready
+        set_timed_global_flag = { flag = sh_runtime40_ready days = 40 }
+        log = "SIHAI40 ACK $A$ $B$ $C$ $D$"
+        if = {
+            limit = { NOT = { has_country_flag = sh_runtime40_announced } }
+            set_country_flag = sh_runtime40_announced
+            every_country = {
+                limit = { sh_028_active = yes }
+                sh_d35_init = yes
+            }
+            create_message = { type = SIHAI_START localization = SIHAI_RUNTIME_READY days = 60 target = root }
+            if = {
+                limit = { has_country_flag = sh_runtime40_first }
+                remove_country_flag = sh_runtime40_first
+                country_event = { id = sihaiwater.551 }
+            }
+        }
+    }
+}

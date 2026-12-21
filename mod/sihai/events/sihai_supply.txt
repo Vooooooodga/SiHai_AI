@@ -5,6 +5,7 @@ country_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         sh_active = yes
         OR = {
             has_country_flag = sh_sup_follow
@@ -45,14 +46,14 @@ country_event = {
     id = sihaiwater.117
     hide_window = yes
     is_triggered_only = yes
-    trigger = { sh_active = yes has_country_flag = sh_sup_confirm }
+    trigger = { has_global_flag = sh_runtime40_ready sh_active = yes has_country_flag = sh_sup_confirm }
     immediate = { sh_sup_schedule = yes }
 }
 country_event = {
     id = sihaiwater.118
     hide_window = yes
     is_triggered_only = yes
-    trigger = { sh_active = yes has_country_flag = sh_sup_queued }
+    trigger = { has_global_flag = sh_runtime40_ready sh_active = yes has_country_flag = sh_sup_queued }
     immediate = {
         remove_country_flag = sh_sup_queued
         if = {
@@ -73,7 +74,7 @@ country_event = {
     id = sihaiwater.119
     hide_window = yes
     is_triggered_only = yes
-    trigger = { sh_active = yes has_country_flag = sh_sup_follow }
+    trigger = { has_global_flag = sh_runtime40_ready sh_active = yes has_country_flag = sh_sup_follow }
     immediate = {
         sh_trade33_poll = yes
         remove_country_flag = sh_sup_follow
@@ -111,6 +112,7 @@ country_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         sh_028_active = yes
         last_changed_policy = trade_policy
         sh_trade33_changed = yes
@@ -127,7 +129,7 @@ country_event = {
     id = sihaiwater.455
     hide_window = yes
     is_triggered_only = yes
-    trigger = { sh_028_active = yes has_country_flag = sh_return29_follow }
+    trigger = { has_global_flag = sh_runtime40_ready sh_028_active = yes has_country_flag = sh_return29_follow }
     immediate = {
         sh_trade33_poll = yes
         remove_country_flag = sh_return29_follow

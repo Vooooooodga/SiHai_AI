@@ -4,7 +4,7 @@ country_event = {
     id = sihaiwater.122
     hide_window = yes
     is_triggered_only = yes
-    trigger = { sh_electorate = yes exists = ruler ruler = { is_ruler = yes } NOT = { has_country_flag = sh_vote_lock } }
+    trigger = { has_global_flag = sh_runtime40_ready sh_electorate = yes exists = ruler ruler = { is_ruler = yes } NOT = { has_country_flag = sh_vote_lock } }
     immediate = {
         # A country-local key expires before the next snapshot can be taken.
         remove_country_flag = sh_new_mandate
@@ -22,7 +22,7 @@ country_event = {
     id = sihaiwater.123
     hide_window = yes
     is_triggered_only = yes
-    trigger = { has_country_flag = sh_vote_open sh_electorate = yes }
+    trigger = { has_global_flag = sh_runtime40_ready has_country_flag = sh_vote_open sh_electorate = yes }
     immediate = {
         remove_country_flag = sh_vote_open
         set_timed_country_flag = { flag = sh_counting days = 14 }
@@ -34,7 +34,7 @@ country_event = {
     id = sihaiwater.124
     hide_window = yes
     is_triggered_only = yes
-    trigger = { has_country_flag = sh_counting sh_active = yes }
+    trigger = { has_global_flag = sh_runtime40_ready has_country_flag = sh_counting sh_active = yes }
     immediate = {
         remove_country_flag = sh_counting
         if = {
@@ -76,7 +76,7 @@ country_event = {
     id = sihaiwater.128
     hide_window = yes
     is_triggered_only = yes
-    trigger = { sh_active = yes }
+    trigger = { has_global_flag = sh_runtime40_ready sh_active = yes }
     immediate = {
         # FROM is the exiting war, possibly still in ROOT's war list.
         if = {
@@ -106,7 +106,7 @@ carrier_event = {
     id = sihaiwater.129
     hide_window = yes
     is_triggered_only = yes
-    trigger = { exists = from from = { sh_active = yes is_megacorp = yes } }
+    trigger = { has_global_flag = sh_runtime40_ready exists = from from = { sh_active = yes is_megacorp = yes } }
     immediate = {
         from = { remove_country_flag = sh_office_lost set_timed_country_flag = { flag = sh_office_added days = 540 } if = { limit = { has_country_flag = sh_plan_midpoint has_country_flag = sh_bill_firm } set_timed_country_flag = { flag = sh_progress_firm days = 165 } } }
     }
@@ -116,7 +116,7 @@ carrier_event = {
     id = sihaiwater.130
     hide_window = yes
     is_triggered_only = yes
-    trigger = { exists = from from = { sh_active = yes is_megacorp = yes } }
+    trigger = { has_global_flag = sh_runtime40_ready exists = from from = { sh_active = yes is_megacorp = yes } }
     immediate = {
         from = { remove_country_flag = sh_office_added set_timed_country_flag = { flag = sh_office_lost days = 540 } }
     }
@@ -126,7 +126,7 @@ country_event = {
     id = sihaiwater.131
     hide_window = yes
     is_triggered_only = yes
-    trigger = { sh_active = yes }
+    trigger = { has_global_flag = sh_runtime40_ready sh_active = yes }
     immediate = {
         set_timed_country_flag = { flag = sh_agenda_done days = 380 }
         if = { limit = { has_country_flag = sh_plan_midpoint has_country_flag = sh_bill_civic } set_timed_country_flag = { flag = sh_progress_civic days = 165 } }
@@ -139,6 +139,7 @@ country_event = {
     is_triggered_only = yes
     # On tiers 4+ a tech finishing is not proof that research production rose.
     trigger = {
+        has_global_flag = sh_runtime40_ready
         sh_active = yes
         has_country_flag = sh_plan_midpoint
         OR = { is_difficulty < 4 NOT = { has_country_flag = sh_account28_terms } }
@@ -152,7 +153,7 @@ leader_event = {
     id = sihaiwater.133
     hide_window = yes
     is_triggered_only = yes
-    trigger = { exists = owner owner = { sh_active = yes has_country_flag = sh_plan_midpoint } }
+    trigger = { has_global_flag = sh_runtime40_ready exists = owner owner = { sh_active = yes has_country_flag = sh_plan_midpoint } }
     immediate = {
         owner = { if = { limit = { has_country_flag = sh_plan_midpoint has_country_flag = sh_bill_civic } set_timed_country_flag = { flag = sh_progress_civic days = 165 } } }
     }
@@ -162,7 +163,7 @@ country_event = {
     id = sihaiwater.134
     hide_window = yes
     is_triggered_only = yes
-    trigger = { sh_active = yes }
+    trigger = { has_global_flag = sh_runtime40_ready sh_active = yes }
     immediate = {
         set_timed_country_flag = { flag = sh_tradition_seen days = 380 }
         if = { limit = { has_country_flag = sh_plan_midpoint has_country_flag = sh_bill_civic } set_timed_country_flag = { flag = sh_progress_civic days = 165 } }
@@ -173,7 +174,7 @@ country_event = {
     id = sihaiwater.139
     hide_window = yes
     is_triggered_only = yes
-    trigger = { sh_coalition_signal = yes }
+    trigger = { has_global_flag = sh_runtime40_ready sh_coalition_signal = yes }
     immediate = {
         set_timed_country_flag = { flag = sh_ally_seen days = 180 }
         if = { limit = { from = { is_in_combat = yes } } set_timed_country_flag = { flag = sh_ally_fighting days = 1040 } log = "SIHAI PLAN FEDERATION FLEET IN COMBAT" }
@@ -184,7 +185,7 @@ country_event = {
     id = sihaiwater.140
     hide_window = yes
     is_triggered_only = yes
-    trigger = { sh_speaker = yes exists = from from = { has_communications = root } }
+    trigger = { has_global_flag = sh_runtime40_ready sh_speaker = yes exists = from from = { has_communications = root } }
     immediate = {
         # Both signatories receive this notice. The game hook does not identify blame.
         set_timed_country_flag = { flag = sh_pact_shock days = 410 }
@@ -196,7 +197,7 @@ country_event = {
     id = sihaiwater.126
     hide_window = yes
     is_triggered_only = yes
-    trigger = { sh_active = yes has_country_flag = sh_debate NOR = { has_country_flag = sh_cost_review has_country_flag = sh_personal_review } }
+    trigger = { has_global_flag = sh_runtime40_ready sh_active = yes has_country_flag = sh_debate NOR = { has_country_flag = sh_cost_review has_country_flag = sh_personal_review } }
     immediate = {
         remove_country_flag = sh_debate
         if = {
@@ -226,7 +227,7 @@ country_event = {
     id = sihaiwater.127
     hide_window = yes
     is_triggered_only = yes
-    trigger = { sh_active = yes has_country_flag = sh_plan_midpoint has_country_flag = sh_plan_live }
+    trigger = { has_global_flag = sh_runtime40_ready sh_active = yes has_country_flag = sh_plan_midpoint has_country_flag = sh_plan_live }
     immediate = {
         if = {
             limit = { sh_task290_live = yes }
@@ -273,6 +274,7 @@ country_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         sh_active = yes
         has_country_flag = sh_plan_midpoint
         has_country_flag = sh_bill_claim
@@ -288,6 +290,7 @@ country_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         sh_active = yes
         has_country_flag = sh_plan_live
         has_country_flag = sh_plan_midpoint
@@ -310,6 +313,7 @@ country_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         exists = from
         NOT = { is_same_value = from }
         from = { sh_028_active = yes is_difficulty > 2 }
@@ -329,6 +333,7 @@ carrier_event = {
     # Existing plans keep completion credit. New plans use the start of
     # colonization (.350), not a landing ordered years before approval.
     trigger = {
+        has_global_flag = sh_runtime40_ready
         exists = owner
         owner = {
             sh_active = yes
@@ -347,6 +352,7 @@ agreement_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         exists = owner
         owner = {
             sh_active = yes
@@ -369,7 +375,7 @@ country_event = {
     id = sihaiwater.141
     hide_window = yes
     is_triggered_only = yes
-    trigger = { sh_active = yes OR = { has_country_flag = sh_new_mandate has_country_flag = sh_debate } }
+    trigger = { has_global_flag = sh_runtime40_ready sh_active = yes OR = { has_country_flag = sh_new_mandate has_country_flag = sh_debate } }
     immediate = {
         # A successor cannot inherit an unspent vote or a pending bill.
         remove_country_flag = sh_new_mandate
@@ -383,6 +389,7 @@ country_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         sh_active = yes is_nomadic = no NOT = { has_country_flag = sh_cycle_lock }
         # Preserve a late commitment across the annual boundary. The monthly
         # crisis handler still owns cancellation and the original review runs.
@@ -539,6 +546,7 @@ country_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         has_country_flag = sh_account28_mega
         has_country_flag = sh_plan_midpoint
         has_country_flag = sh_bill_site
@@ -558,6 +566,7 @@ country_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         sh_028_active = yes
         has_country_flag = sh_account28_terms
         OR = { has_country_flag = sh_account28_up has_country_flag = sh_account28_down }
@@ -589,7 +598,7 @@ country_event = {
     id = sihaiwater.481
     hide_window = yes
     is_triggered_only = yes
-    trigger = { years_passed >= 1 sh_machine = yes NOT = { has_country_flag = sh_start } }
+    trigger = { has_global_flag = sh_runtime40_ready years_passed >= 1 sh_machine = yes NOT = { has_country_flag = sh_start } }
     immediate = { country_event = { id = sihaiwater.483 days = 14 } }
 }
 # Vanilla sets this marker immediately before changing type to default.
@@ -598,6 +607,7 @@ country_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         sh_machine = yes
         has_country_flag = primitives_can_into_space
         NOT = { has_country_flag = sh_start }
@@ -612,6 +622,7 @@ country_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         sh_machine = yes
         NOT = { has_country_flag = sh_start }
         is_nomadic = no

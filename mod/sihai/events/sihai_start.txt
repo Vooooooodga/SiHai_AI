@@ -7,7 +7,9 @@ country_event = {
     is_triggered_only = yes
     trigger = { is_multiplayer = no is_ai = no is_country_type = default }
     immediate = {
-        log = "SIHAI START 0.39.0 single player"
+        sh_runtime40_reset = yes
+        set_country_flag = sh_runtime40_first
+        log = "SIHAI START 0.40.0 single player"
         country_event = { id = sihaiwater.222 days = 1 }
     }
 }
@@ -17,14 +19,10 @@ country_event = {
     is_triggered_only = yes
     trigger = { is_multiplayer = no is_ai = no is_country_type = default }
     immediate = {
-        country_event = { id = sihaiwater.551 }
-        create_message = {
-            type = SIHAI_START
-            localization = SIHAI_START_TEXT
-            days = 60
-            target = root
+        if = {
+            limit = { NOT = { has_global_flag = sh_runtime40_ready } }
+            create_message = { type = SIHAI_START localization = SIHAI_RUNTIME_REQUIRED days = 14 target = root }
         }
-        log = "SIHAI NOTICE 0.39.0 requested"
     }
 }
 
@@ -34,9 +32,19 @@ event = {
     hide_window = yes
     is_triggered_only = yes
     immediate = {
+        remove_global_flag = sh_runtime40_ready
         every_country = {
-            limit = { sh_028_active = yes }
-            sh_d35_init = yes
+            limit = { is_country_type = default }
+            if = {
+                limit = { is_ai = no }
+                sh_runtime40_reset = yes
+                country_event = { id = sihaiwater.222 days = 1 }
+            }
+            if = {
+                limit = { has_country_flag = sh_start }
+                sh_bridge39_forget = yes
+                remove_country_flag = sh_consult39_rest
+            }
         }
     }
 }
@@ -46,7 +54,8 @@ country_event = {
     title = SIHAI_START_TITLE
     picture = GFX_evt_diplomatic_visit
     is_triggered_only = yes
-    trigger = { is_multiplayer = no is_ai = no is_country_type = default }
+    trigger = { sh_player28 = yes }
+    abort_trigger = { NOT = { has_global_flag = sh_runtime40_ready } }
     desc = { trigger = { is_difficulty = 0 } text = SIHAI_RULES_0 }
     desc = { trigger = { is_difficulty = 1 } text = SIHAI_RULES_1 }
     desc = { trigger = { is_difficulty = 2 } text = SIHAI_RULES_2 }

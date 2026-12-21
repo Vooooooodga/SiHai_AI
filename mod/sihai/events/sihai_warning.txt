@@ -5,7 +5,7 @@ country_event = {
     id = sihaiwater.33
     hide_window = yes
     is_triggered_only = yes
-    trigger = { sh_warnable = yes }
+    trigger = { has_global_flag = sh_runtime40_ready sh_warnable = yes }
     immediate = {
         from = { remove_country_flag = sh_sent@root }
         set_timed_country_flag = { flag = sh_inbox days = 30 }
@@ -43,6 +43,7 @@ country_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         exists = from
         sh_warning28_player_link = { SENDER = from }
         from = { has_country_flag = sh_warning28_direct@root }

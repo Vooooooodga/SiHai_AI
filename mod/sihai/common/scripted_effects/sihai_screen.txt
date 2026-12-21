@@ -7,7 +7,10 @@ sh_screen_learn = {
             NOT = { has_country_flag = sh_screen_quiet }
         }
         if = {
-            limit = { has_country_flag = sh_screen_seen@from }
+            limit = {
+                has_country_flag = sh_screen_seen@from
+                any_war = { has_war_flag = sh_arms39_screen@root sh_campaign_opposed = yes }
+            }
             remove_country_flag = sh_screen_seen@from
             set_timed_country_flag = { flag = sh_screen_quiet days = 180 }
             set_timed_country_flag = { flag = sh_screen_decide@from days = 35 }
@@ -15,6 +18,12 @@ sh_screen_learn = {
             log = "SIHAI SCREEN review"
         }
         else = {
+            random_war = {
+                limit = { sh_campaign_opposed = yes }
+                remove_war_flag = sh_arms39_screen@root
+                set_timed_war_flag = { flag = sh_arms39_screen@root days = 190 }
+            }
+            remove_country_flag = sh_screen_seen@from
             set_timed_country_flag = { flag = sh_screen_seen@from days = 150 }
             set_timed_country_flag = { flag = sh_screen_quiet days = 15 }
             log = "SIHAI SCREEN first"

@@ -6,7 +6,7 @@ country_event = {
     id = sihaiwater.441
     hide_window = yes
     is_triggered_only = yes
-    trigger = { sh_aid28_home = yes }
+    trigger = { has_global_flag = sh_runtime40_ready sh_aid28_home = yes }
     immediate = {
         remove_country_flag = sh_aid28_seed
         random_relation = {
@@ -88,7 +88,7 @@ country_event = {
     desc = SIHAI_AID_REQUEST
     picture = GFX_evt_diplomatic_visit
     is_triggered_only = yes
-    trigger = { sh_aid28_available = yes sh_aid28_player = yes }
+    trigger = { has_global_flag = sh_runtime40_ready sh_aid28_available = yes sh_aid28_player = yes }
     immediate = {
         set_timed_country_flag = { flag = sh_aid28_mail days = 360 }
         set_timed_country_flag = { flag = sh_aid28_letter@from days = 15 }
@@ -96,6 +96,7 @@ country_event = {
     }
     abort_trigger = {
         OR = {
+            NOT = { has_global_flag = sh_runtime40_ready }
             sh_player28 = no
             NOT = { exists = from }
             NOT = { has_communications = from }
@@ -115,17 +116,20 @@ country_event = {
         name = SIHAI_AID_TRY
         hidden_effect = {
             if = {
-                limit = { sh_aid28_player = yes has_country_flag = sh_aid28_letter@from }
-                remove_country_flag = sh_aid28_letter@from
-                sh_aid28_accept = yes
-                create_message = {
-                    type = SIHAI_AID_RECEIPT
-                    localization = SIHAI_AID_ACK
-                    target = from
-                    days = 30
-                    variable = { type = name localization = SIHAI_PEER scope = from }
+                limit = { has_global_flag = sh_runtime40_ready }
+                if = {
+                    limit = { sh_aid28_player = yes has_country_flag = sh_aid28_letter@from }
+                    remove_country_flag = sh_aid28_letter@from
+                    sh_aid28_accept = yes
+                    create_message = {
+                        type = SIHAI_AID_RECEIPT
+                        localization = SIHAI_AID_ACK
+                        target = from
+                        days = 30
+                        variable = { type = name localization = SIHAI_PEER scope = from }
+                    }
+                    log = "SIHAI AID player will try"
                 }
-                log = "SIHAI AID player will try"
             }
         }
     }
@@ -133,9 +137,12 @@ country_event = {
         name = SIHAI_AID_MUTE
         hidden_effect = {
             if = {
-                limit = { sh_aid28_player = yes has_country_flag = sh_aid28_letter@from }
-                remove_country_flag = sh_aid28_letter@from
-                set_country_flag = sh_aid28_quiet
+                limit = { has_global_flag = sh_runtime40_ready }
+                if = {
+                    limit = { sh_aid28_player = yes has_country_flag = sh_aid28_letter@from }
+                    remove_country_flag = sh_aid28_letter@from
+                    set_country_flag = sh_aid28_quiet
+                }
             }
         }
     }
@@ -148,6 +155,7 @@ country_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         sh_028_active = yes
         sh_aid28_channel = yes
         from = { NOT = { has_country_flag = sh_aid28_human@root } }
@@ -217,7 +225,7 @@ fleet_event = {
     id = sihaiwater.444
     hide_window = yes
     is_triggered_only = yes
-    trigger = { has_fleet_flag = sh_sortie28_depart }
+    trigger = { has_global_flag = sh_runtime40_ready has_fleet_flag = sh_sortie28_depart }
     immediate = {
         remove_fleet_flag = sh_sortie28_depart
         if = {
@@ -240,7 +248,7 @@ fleet_event = {
     id = sihaiwater.445
     hide_window = yes
     is_triggered_only = yes
-    trigger = { OR = { has_fleet_flag = sh_sortie28_crossed has_fleet_flag = sh_sortie28_depart } }
+    trigger = { has_global_flag = sh_runtime40_ready OR = { has_fleet_flag = sh_sortie28_crossed has_fleet_flag = sh_sortie28_depart } }
     immediate = {
         if = {
             limit = {
@@ -266,6 +274,7 @@ country_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         exists = fromfrom.solar_system.owner
         fromfrom.solar_system.owner = { has_country_flag = sh_aid28_open sh_028_active = yes }
         sh_sol_visible_pair = yes
@@ -292,7 +301,7 @@ country_event = {
     id = sihaiwater.447
     hide_window = yes
     is_triggered_only = yes
-    trigger = { exists = from from = { sh_aid28_outstanding = yes } }
+    trigger = { has_global_flag = sh_runtime40_ready exists = from from = { sh_aid28_outstanding = yes } }
     immediate = { from = { sh_aid28_stop = yes } }
 }
 # Only the active country on selection and the belligerent on war exit.
@@ -300,7 +309,7 @@ country_event = {
     id = sihaiwater.448
     hide_window = yes
     is_triggered_only = yes
-    trigger = { sh_aid28_outstanding = yes }
+    trigger = { has_global_flag = sh_runtime40_ready sh_aid28_outstanding = yes }
     immediate = { sh_aid28_stop = yes }
 }
 
@@ -311,6 +320,7 @@ country_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         exists = from
         OR = { sh_aid28_outstanding = yes from = { sh_aid28_outstanding = yes } }
     }
@@ -326,7 +336,7 @@ country_event = {
     id = sihaiwater.450
     hide_window = yes
     is_triggered_only = yes
-    trigger = { sh_aid28_own_loss = yes }
+    trigger = { has_global_flag = sh_runtime40_ready sh_aid28_own_loss = yes }
     immediate = {
         random_relation = {
             limit = { sh_aid28_public = yes }
@@ -356,7 +366,7 @@ country_event = {
     desc = SIHAI_AID_ASK
     picture = GFX_evt_diplomatic_visit
     is_triggered_only = yes
-    trigger = { sh_aid28_available = yes sh_aid28_offer = yes }
+    trigger = { has_global_flag = sh_runtime40_ready sh_aid28_available = yes sh_aid28_offer = yes }
     immediate = {
         set_timed_country_flag = { flag = sh_aid28_mail days = 360 }
         set_timed_country_flag = { flag = sh_aid28_letter@from days = 15 }
@@ -364,6 +374,7 @@ country_event = {
     }
     abort_trigger = {
         OR = {
+            NOT = { has_global_flag = sh_runtime40_ready }
             sh_player28 = no
             NOT = { exists = from }
             NOT = { has_communications = from }
@@ -383,25 +394,28 @@ country_event = {
         name = SIHAI_AID_SEND
         hidden_effect = {
             if = {
-                limit = { sh_aid28_offer = yes has_country_flag = sh_aid28_letter@from }
-                remove_country_flag = sh_aid28_letter@from
-                remove_country_flag = sh_aid28_outbox
-                set_timed_country_flag = { flag = sh_aid28_asked@from days = 1080 }
-                set_timed_country_flag = { flag = sh_aid28_origin days = 114 }
-                set_timed_country_flag = { flag = sh_aid28_open days = 114 }
-                set_timed_country_flag = { flag = sh_aid28_invited@from days = 114 }
-                log = "SIHAI AID player sent to [From.GetName] at [FromFrom.GetName]"
-                from = {
-                    if = {
-                        limit = {
-                            NOT = { has_country_flag = sh_aid28_cool }
-                            sh_aid28_outstanding = no
+                limit = { has_global_flag = sh_runtime40_ready }
+                if = {
+                    limit = { sh_aid28_offer = yes has_country_flag = sh_aid28_letter@from }
+                    remove_country_flag = sh_aid28_letter@from
+                    remove_country_flag = sh_aid28_outbox
+                    set_timed_country_flag = { flag = sh_aid28_asked@from days = 1080 }
+                    set_timed_country_flag = { flag = sh_aid28_origin days = 114 }
+                    set_timed_country_flag = { flag = sh_aid28_open days = 114 }
+                    set_timed_country_flag = { flag = sh_aid28_invited@from days = 114 }
+                    log = "SIHAI AID player sent to [From.GetName] at [FromFrom.GetName]"
+                    from = {
+                        if = {
+                            limit = {
+                                NOT = { has_country_flag = sh_aid28_cool }
+                                sh_aid28_outstanding = no
+                            }
+                            set_timed_country_flag = { flag = sh_aid28_cool days = 125 }
+                            set_timed_country_flag = { flag = sh_aid28_delivery days = 24 }
+                            set_timed_country_flag = { flag = sh_aid28_ticket@root days = 24 }
+                            set_timed_country_flag = { flag = sh_aid28_sender@root days = 114 }
+                            country_event = { id = sihaiwater.443 days = 6 scopes = { from = root fromfrom = fromfrom fromfromfrom = fromfromfrom } }
                         }
-                        set_timed_country_flag = { flag = sh_aid28_cool days = 125 }
-                        set_timed_country_flag = { flag = sh_aid28_delivery days = 24 }
-                        set_timed_country_flag = { flag = sh_aid28_ticket@root days = 24 }
-                        set_timed_country_flag = { flag = sh_aid28_sender@root days = 114 }
-                        country_event = { id = sihaiwater.443 days = 6 scopes = { from = root fromfrom = fromfrom fromfromfrom = fromfromfrom } }
                     }
                 }
             }
@@ -411,9 +425,12 @@ country_event = {
         name = SIHAI_AID_OFF
         hidden_effect = {
             if = {
-                limit = { sh_aid28_offer = yes has_country_flag = sh_aid28_letter@from }
-                remove_country_flag = sh_aid28_letter@from
-                set_country_flag = sh_aid28_quiet
+                limit = { has_global_flag = sh_runtime40_ready }
+                if = {
+                    limit = { sh_aid28_offer = yes has_country_flag = sh_aid28_letter@from }
+                    remove_country_flag = sh_aid28_letter@from
+                    set_country_flag = sh_aid28_quiet
+                }
             }
         }
     }
@@ -426,6 +443,7 @@ country_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         sh_aid28_outstanding = yes
         exists = from
         from = { has_star_flag = sh_sol_site@root }
@@ -437,6 +455,7 @@ system_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         exists = fromfrom
         has_star_flag = sh_sol_site@fromfrom
         fromfrom = { sh_aid28_outstanding = yes }

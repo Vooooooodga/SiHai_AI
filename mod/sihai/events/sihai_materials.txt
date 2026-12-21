@@ -5,6 +5,7 @@ country_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         sh_active = yes
         is_difficulty > 1
         sh_task290_live = no
@@ -30,6 +31,7 @@ country_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         has_country_flag = sh_mat_rest
         OR = {
             has_country_flag = sh_mat_seen_volatile_motes
@@ -92,7 +94,7 @@ country_event = {
     id = sihaiwater.210
     hide_window = yes
     is_triggered_only = yes
-    trigger = { sh_active = yes }
+    trigger = { has_global_flag = sh_runtime40_ready sh_active = yes }
     immediate = {
         if = {
             limit = { sh_mat_safe = yes }

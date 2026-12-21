@@ -1,6 +1,7 @@
 # Only a direct participant can be human. No membership in sh_active, no
 # inspection of their map, economic situation, intel, queues, intentions or AI.
 sh_player28 = {
+    has_global_flag = sh_runtime40_ready
     is_multiplayer = no
     is_country_type = default
     is_ai = no

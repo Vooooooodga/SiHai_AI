@@ -6,6 +6,7 @@ country_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         sh_active = yes
         is_difficulty > 3
         exists = from
@@ -22,6 +23,7 @@ country_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         sh_active = yes
         is_difficulty > 1
         exists = from
@@ -60,7 +62,7 @@ country_event = {
     id = sihaiwater.162
     hide_window = yes
     is_triggered_only = yes
-    trigger = { sh_active = yes OR = { has_country_flag = sh_reach_check has_country_flag = sh_caution_check } }
+    trigger = { has_global_flag = sh_runtime40_ready sh_active = yes OR = { has_country_flag = sh_reach_check has_country_flag = sh_caution_check } }
     immediate = {
         if = {
             limit = {
@@ -83,6 +85,7 @@ planet_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         exists = from
         from = { has_country_flag = sh_orbit_ticket has_country_flag = sh_orbit_at@root sh_active = yes }
     }
@@ -104,6 +107,7 @@ planet_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         exists = from
         from = { has_country_flag = sh_orbit_ticket has_country_flag = sh_orbit_at@root sh_active = yes }
     }

@@ -5,7 +5,7 @@ country_event = {
     id = sihaiwater.330
     hide_window = yes
     is_triggered_only = yes
-    trigger = { sh_028_active = yes has_country_flag = sh_ore28_watch }
+    trigger = { has_global_flag = sh_runtime40_ready sh_028_active = yes has_country_flag = sh_ore28_watch }
     immediate = {
         if = {
             limit = { sh_ore28_case = no }
@@ -30,7 +30,7 @@ country_event = {
     id = sihaiwater.331
     hide_window = yes
     is_triggered_only = yes
-    trigger = { sh_028_active = yes has_country_flag = sh_ore28_watch }
+    trigger = { has_global_flag = sh_runtime40_ready sh_028_active = yes has_country_flag = sh_ore28_watch }
     immediate = {
         if = {
             limit = { sh_ore28_case = yes sh_mode30_supply = yes sh_ore28_room = yes }
@@ -51,6 +51,7 @@ planet_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         exists = from
         from = { sh_028_active = yes has_country_flag = sh_dev_minerals }
         sh_dev_same = yes
@@ -104,7 +105,7 @@ carrier_event = {
     id = sihaiwater.394
     is_triggered_only = yes
     hide_window = yes
-    trigger = { sh_ore28_observed = yes last_district_changed = district_mining }
+    trigger = { has_global_flag = sh_runtime40_ready sh_ore28_observed = yes last_district_changed = district_mining }
     immediate = {
         sh_ore28_committed = yes
         log = "SIHAI EXTRACTION district left queue [Owner.GetName] / [Root.GetName]"
@@ -114,7 +115,7 @@ carrier_event = {
     id = sihaiwater.395
     is_triggered_only = yes
     hide_window = yes
-    trigger = { sh_ore28_observed = yes last_district_changed = district_mining }
+    trigger = { has_global_flag = sh_runtime40_ready sh_ore28_observed = yes last_district_changed = district_mining }
     immediate = {
         sh_ore28_committed = yes
         log = "SIHAI EXTRACTION district completed [Owner.GetName] / [Root.GetName]"
@@ -139,6 +140,7 @@ planet_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         exists = from
         from = { sh_028_active = yes has_country_flag = sh_dev_live }
         is_owned_by = from
@@ -171,6 +173,7 @@ planet_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         exists = from
         from = { sh_028_active = yes has_country_flag = sh_dev_live }
         is_owned_by = from

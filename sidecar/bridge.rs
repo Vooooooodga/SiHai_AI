@@ -1,11 +1,10 @@
-//! Optional single-player, one-shot plan compiler. Paused isolated session:
-//! effect sh_bridge39_export = yes
-//! bridge /absolute/path/to/game.log > NEW_FILE (inspect before a manual run).
-//! Optional --schedule NEW_USERDIR FIRST_YEAR YEARS TIMEOUT_SECONDS runs
-//! before starting the isolated game. It never launches a process, sends keys,
-//! opens a save, reads a personal profile or overwrites an existing file.
+//! Mandatory Rust coordinator. Only the verified host may publish decisions.
+//! bridge --play SOURCE NEW_PROFILE PROTECTED_ENTRY FIRST_YEAR YEARS TIMEOUT_SECONDS
+mod runtime;
+mod heartbeat;
+mod profile;
 mod schedule;
-use std::{collections::BTreeSet, env, fs, path::PathBuf};
+use std::{collections::BTreeSet, env};
 
 type Ticket = [u16; 4];
 type Proposals = std::collections::BTreeMap<Ticket, &'static str>;
@@ -20,7 +19,7 @@ const INPUTS: &[&str] = &[
 
 fn known(s: &str) -> bool {
     INPUTS.contains(&s) || s.split_once('_').is_some_and(|(a,b)| {
-        AXES.contains(&a) && matches!(b, "ethic" | "civic" | "authority")
+        AXES.contains(&a) && matches!(b, "ethic" | "civic" | "authority" | "intense" | "temper" | "context" | "prefer" | "avoid" | "strain" | "path" | "blocked")
     })
 }
 
@@ -87,7 +86,7 @@ fn decode(text: &str) -> Result<Vec<(Ticket, Facts)>, &'static str> {
 
 // Local, additive opportunity costs. Distinct social axes outrank one
 // observation. Missing intelligence never implies safety or weakness.
-fn choose(f: &Facts) -> Option<&'static str> {
+fn choose(f: &Facts, ticket: Ticket) -> Option<&'static str> {
     let has = |s: &str| f.contains(s);
     let n = |s: &str| i32::from(has(s));
     if has("early") && has("late") || has("open") && has("risk") { return None; }
@@ -98,9 +97,10 @@ fn choose(f: &Facts) -> Option<&'static str> {
     // ranking changes. A failed project is reconsidered by the game.
     if has("committed") && (has("stalled") || has("extended")) { return None; }
     let pressure = n("border") + n("gap_fleet") + n("risk") * (1 - n("mixed"));
-    let mut best = 0;
+    let mut best = (i32::MIN, 0u16, 0usize);
     let mut goal = None;
-    for axis in AXES {
+    for (index, axis) in AXES.into_iter().enumerate() {
+        if has(&format!("{axis}_blocked")) { continue; }
         if has("committed") && incumbent != Some(axis) { continue; }
         let cost = match axis {
             "home" => 6*n("low") + 2*n("fragile") + 2*n("gap_economy")
@@ -115,35 +115,31 @@ fn choose(f: &Facts) -> Option<&'static str> {
         };
         let continuity = if Some(axis) == incumbent && !has("stalled") { 2 } else { 0 };
         let score = cost + continuity + 3*n(&format!("{axis}_ethic")) + 3*n(&format!("{axis}_civic"))
-                         + 2*n(&format!("{axis}_authority"));
-        if score > best { goal = Some(axis); best = score; }
-        else if score == best { goal = None; }
+                         + 2*n(&format!("{axis}_authority"))
+                         + n(&format!("{axis}_intense")) + n(&format!("{axis}_temper"))
+                         + 2*n(&format!("{axis}_context")) + n(&format!("{axis}_prefer"))
+                         - n(&format!("{axis}_avoid")) - 2*n(&format!("{axis}_strain"))
+                         + 2*n(&format!("{axis}_path"))*(1-n(&format!("{axis}_strain")));
+        // Only break exact ties with independent draws already on the request.
+        let rank = (score, ticket[index], index);
+        if score >= 0 && rank > best { goal = Some(axis); best = rank; }
     }
     goal
 }
 
 fn main() -> Result<(), &'static str> {
     let mut args = env::args_os().skip(1);
-    let path = PathBuf::from(args.next().ok_or("bridge /absolute/path/to/game.log")?);
-    if path.as_os_str() == "--schedule" { return schedule::start(args); }
-    if args.next().is_some() || !path.is_absolute() || path.file_name() != Some("game.log".as_ref()) {
-        return Err("expected one absolute game.log path");
+    if args.next().as_deref() != Some(std::ffi::OsStr::new("--play")) {
+        return Err("expected --play SOURCE NEW_PROFILE PROTECTED_ENTRY FIRST_YEAR YEARS TIMEOUT_SECONDS");
     }
-    let meta = path.symlink_metadata().map_err(|_| "metadata")?;
-    if !meta.is_file() || meta.len() > 128*1024*1024 { return Err("invalid input"); }
-    let log = fs::read_to_string(&path).map_err(|_| "read log")?;
-    if log.len() as u64 != meta.len() || !log.ends_with('\n') { return Err("unstable log"); }
-    let (orders,plans) = compile(&log)?;
-    if plans.is_empty() { return Err("no clear preference"); }
-    print!("{orders}");
-    Ok(())
+    schedule::start(args)
 }
 
 fn compile(log: &str) -> Result<(String, Proposals), &'static str> {
-    let mut orders = String::from("if = { limit = { is_multiplayer = no is_ai = no }\n");
+    let mut orders = String::from("if = { limit = { sh_player28 = yes }\n");
     let mut plans = Proposals::new();
     for (id, facts) in decode(log)? {
-        let Some(axis) = choose(&facts) else { continue };
+        let Some(axis) = choose(&facts, id) else { continue };
         if plans.is_empty() {
             orders.push_str(" every_country = { limit = { has_country_flag = sh_ticket39 is_ai = yes }\n");
             orders.push_str("  if = { limit = {\n");

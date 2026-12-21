@@ -6,6 +6,7 @@ country_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         exists = from
         NOT = { is_same_value = from }
         has_communications = from
@@ -36,6 +37,7 @@ country_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         sh_bond28_pair = yes
         sh_bond28_same = { PEER = from }
         has_country_flag = sh_bond28_pending@from
@@ -56,7 +58,7 @@ country_event = {
     id = sihaiwater.429
     hide_window = yes
     is_triggered_only = yes
-    trigger = { sh_028_active = yes has_country_flag = sh_bond28_live }
+    trigger = { has_global_flag = sh_runtime40_ready sh_028_active = yes has_country_flag = sh_bond28_live }
     immediate = {
         every_relation = {
             limit = {
@@ -81,7 +83,7 @@ country_event = {
     id = sihaiwater.430
     hide_window = yes
     is_triggered_only = yes
-    trigger = { sh_028_active = yes exists = from has_country_flag = sh_bond28_watch@from }
+    trigger = { has_global_flag = sh_runtime40_ready sh_028_active = yes exists = from has_country_flag = sh_bond28_watch@from }
     immediate = {
         if = {
             limit = { sh_bond28_pair = yes sh_bond28_same = { PEER = from } }

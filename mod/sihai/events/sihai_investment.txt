@@ -7,6 +7,7 @@ carrier_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         exists = from
         exists = owner
         exists = planet
@@ -43,6 +44,7 @@ carrier_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         exists = from
         has_carrier_flag = sh_inv39_open@from
         from = { sh_028_active = yes has_country_flag = sh_inv39_wait }
@@ -66,7 +68,7 @@ country_event = {
     id = sihaiwater.6395
     hide_window = yes
     is_triggered_only = yes
-    trigger = { sh_028_active = yes has_country_flag = sh_inv39_wait }
+    trigger = { has_global_flag = sh_runtime40_ready sh_028_active = yes has_country_flag = sh_inv39_wait }
     immediate = {
         if = {
             limit = {

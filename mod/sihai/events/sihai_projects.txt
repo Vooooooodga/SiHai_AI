@@ -5,7 +5,7 @@ ship_event = {
     id = sihaiwater.40
     hide_window = yes
     is_triggered_only = yes
-    trigger = { exists = owner is_controlled_by = owner exists = from from = { is_scope_type = planet }
+    trigger = { has_global_flag = sh_runtime40_ready exists = owner is_controlled_by = owner exists = from from = { is_scope_type = planet }
         owner = { sh_project_open = yes has_country_flag = sh_scout has_country_flag = sh_orbital_window } }
     immediate = {
         from = { planet_event = { id = sihaiwater.42 days = 1 scopes = { from = root.owner } } }
@@ -16,6 +16,7 @@ planet_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         exists = from
         from = { sh_project_open = yes has_country_flag = sh_scout has_country_flag = sh_orbital_window }
         sh_orbit_visible = yes
@@ -33,7 +34,7 @@ ship_event = {
     id = sihaiwater.41
     hide_window = yes
     is_triggered_only = yes
-    trigger = { exists = owner is_controlled_by = owner exists = from from = { is_scope_type = planet }
+    trigger = { has_global_flag = sh_runtime40_ready exists = owner is_controlled_by = owner exists = from from = { is_scope_type = planet }
         owner = { sh_project_open = yes has_country_flag = sh_scout has_country_flag = sh_orbital_window } }
     immediate = {
         from = { planet_event = { id = sihaiwater.43 days = 1 scopes = { from = root.owner } } }
@@ -44,6 +45,7 @@ planet_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         exists = from
         from = { sh_project_open = yes has_country_flag = sh_scout has_country_flag = sh_orbital_window }
         sh_orbit_visible = yes
@@ -61,7 +63,7 @@ country_event = {
     id = sihaiwater.44
     hide_window = yes
     is_triggered_only = yes
-    trigger = { sh_project_pending = yes }
+    trigger = { has_global_flag = sh_runtime40_ready sh_project_pending = yes }
     immediate = {
         if = { limit = { sh_project_solvent = yes } set_timed_country_flag = { flag = sh_green days = 75 } }
         else_if = { limit = { sh_project_stress = yes } set_timed_country_flag = { flag = sh_red days = 75 } }
@@ -73,7 +75,7 @@ country_event = {
     id = sihaiwater.45
     hide_window = yes
     is_triggered_only = yes
-    trigger = { sh_project_pending = yes }
+    trigger = { has_global_flag = sh_runtime40_ready sh_project_pending = yes }
     immediate = {
         if = {
             limit = { has_country_flag = sh_green sh_project_solvent = yes }
@@ -113,7 +115,7 @@ carrier_event = {
     id = sihaiwater.46
     hide_window = yes
     is_triggered_only = yes
-    trigger = { exists = owner owner = { sh_active = yes }
+    trigger = { has_global_flag = sh_runtime40_ready exists = owner owner = { sh_active = yes }
         OR = { has_carrier_flag = sh_site_busy has_carrier_flag = sh_booking@owner } }
     immediate = { sh_order_close = { CHECK = sh_kind_building } }
 }
@@ -122,7 +124,7 @@ carrier_event = {
     id = sihaiwater.47
     hide_window = yes
     is_triggered_only = yes
-    trigger = { exists = owner owner = { sh_active = yes }
+    trigger = { has_global_flag = sh_runtime40_ready exists = owner owner = { sh_active = yes }
         OR = { has_carrier_flag = sh_site_busy has_carrier_flag = sh_booking@owner } }
     immediate = {
         sh_dev_district = yes

@@ -6,6 +6,7 @@ country_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         sh_project_safe = yes
         sh_urgent_front = no
         NOT = { has_country_flag = sh_map_lock }
@@ -40,6 +41,7 @@ ship_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         exists = owner
         owner = { sh_active = yes has_country_flag = sh_near_ore }
         is_controlled_by = owner
@@ -68,6 +70,7 @@ planet_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         exists = from
         from = { sh_active = yes has_country_flag = sh_near_ore }
     }

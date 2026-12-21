@@ -4,7 +4,7 @@ country_event = {
     id = sihaiwater.191
     is_triggered_only = yes
     hide_window = yes
-    trigger = { sh_check_return = yes }
+    trigger = { has_global_flag = sh_runtime40_ready sh_check_return = yes }
     immediate = {
         if = { limit = { from = { NOT = { has_closed_borders = root } } } sh_late_return = yes }
         else = {
@@ -58,7 +58,7 @@ country_event = {
     id = sihaiwater.192
     is_triggered_only = yes
     hide_window = yes
-    trigger = { sh_check_return = yes }
+    trigger = { has_global_flag = sh_runtime40_ready sh_check_return = yes }
     immediate = {
         if = { limit = { from = { NOT = { has_closed_borders = root } } } sh_late_return = yes }
         else = {
@@ -73,6 +73,7 @@ country_event = {
     is_triggered_only = yes
     hide_window = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         sh_speaker = yes
         exists = from
         has_communications = from
@@ -120,6 +121,7 @@ country_event = {
     is_triggered_only = yes
     hide_window = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         exists = from
         sh_028_active = yes
         has_country_flag = sh_appeal48_owned@from

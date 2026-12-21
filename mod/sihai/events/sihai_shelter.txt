@@ -7,6 +7,7 @@ carrier_event = {
     is_triggered_only = yes
     pre_triggers = { has_owner = yes }
     trigger = {
+        has_global_flag = sh_runtime40_ready
         exists = owner
         exists = from
         OR = {
@@ -47,6 +48,7 @@ country_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         is_multiplayer = no
         is_ai = yes
         exists = from
@@ -61,7 +63,7 @@ country_event = {
     id = sihaiwater.82
     hide_window = yes
     is_triggered_only = yes
-    trigger = { sh_known_assault = yes }
+    trigger = { has_global_flag = sh_runtime40_ready sh_known_assault = yes }
     immediate = {
         log = "SIHAI SHELTER local"
         sh_send_sos = yes
@@ -72,6 +74,7 @@ country_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         sh_free = yes
         NOT = { has_country_flag = sh_inbox }
         sh_sos_live = yes
@@ -97,7 +100,7 @@ country_event = {
     id = sihaiwater.84
     hide_window = yes
     is_triggered_only = yes
-    trigger = { sh_active = yes has_country_flag = sh_ward_pending exists = from has_country_flag = sh_ward_from@from }
+    trigger = { has_global_flag = sh_runtime40_ready sh_active = yes has_country_flag = sh_ward_pending exists = from has_country_flag = sh_ward_from@from }
     immediate = {
         remove_country_flag = sh_ward_pending
         if = {
@@ -116,7 +119,7 @@ country_event = {
     id = sihaiwater.85
     hide_window = yes
     is_triggered_only = yes
-    trigger = { sh_asylum_track = yes }
+    trigger = { has_global_flag = sh_runtime40_ready sh_asylum_track = yes }
     immediate = {
         if = {
             limit = { sh_asylum_stress = yes }
@@ -134,7 +137,7 @@ country_event = {
     id = sihaiwater.86
     hide_window = yes
     is_triggered_only = yes
-    trigger = { sh_asylum_track = yes has_country_flag = sh_ward_first }
+    trigger = { has_global_flag = sh_runtime40_ready sh_asylum_track = yes has_country_flag = sh_ward_first }
     immediate = {
         if = {
             limit = { sh_asylum_stress = yes }
@@ -151,6 +154,7 @@ country_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         sh_active = yes
         last_changed_policy = refugees
         OR = { has_country_flag = sh_ward_pending has_country_flag = sh_ward_track }

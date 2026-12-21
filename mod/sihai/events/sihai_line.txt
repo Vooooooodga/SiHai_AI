@@ -4,7 +4,7 @@ starbase_event = {
     id = sihaiwater.100
     hide_window = yes
     is_triggered_only = yes
-    trigger = { sh_line_breach = yes }
+    trigger = { has_global_flag = sh_runtime40_ready sh_line_breach = yes }
     immediate = {
         owner = { country_event = { id = sihaiwater.101 scopes = { from = from.owner } } }
     }
@@ -14,6 +14,7 @@ country_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         sh_line_country = yes
         exists = from
         has_communications = from
@@ -46,7 +47,7 @@ country_event = {
     id = sihaiwater.102
     hide_window = yes
     is_triggered_only = yes
-    trigger = { sh_active = yes has_country_flag = sh_line_window }
+    trigger = { has_global_flag = sh_runtime40_ready sh_active = yes has_country_flag = sh_line_window }
     immediate = {
         sh_line_budget = yes
         if = {
@@ -66,7 +67,7 @@ country_event = {
     id = sihaiwater.103
     hide_window = yes
     is_triggered_only = yes
-    trigger = { sh_active = yes has_country_flag = sh_line_sample has_country_flag = sh_line_window }
+    trigger = { has_global_flag = sh_runtime40_ready sh_active = yes has_country_flag = sh_line_sample has_country_flag = sh_line_window }
     immediate = {
         remove_country_flag = sh_line_sample
         sh_line_budget = yes
@@ -94,7 +95,7 @@ country_event = {
     id = sihaiwater.104
     hide_window = yes
     is_triggered_only = yes
-    trigger = { sh_active = yes has_country_flag = sh_line_duty }
+    trigger = { has_global_flag = sh_runtime40_ready sh_active = yes has_country_flag = sh_line_duty }
     immediate = {
         if = {
             limit = { sh_line_rest = yes }
@@ -115,7 +116,7 @@ country_event = {
     id = sihaiwater.105
     hide_window = yes
     is_triggered_only = yes
-    trigger = { sh_active = yes has_country_flag = sh_line_duty has_country_flag = sh_line_calm }
+    trigger = { has_global_flag = sh_runtime40_ready sh_active = yes has_country_flag = sh_line_duty has_country_flag = sh_line_calm }
     immediate = {
         remove_country_flag = sh_line_calm
         if = {
@@ -138,6 +139,7 @@ country_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         sh_active = yes
         has_country_flag = sh_line_duty
         last_changed_policy = defense_platform_protocols

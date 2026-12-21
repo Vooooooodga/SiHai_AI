@@ -4,7 +4,7 @@ country_event = {
     id = sihaiwater.114
     hide_window = yes
     is_triggered_only = yes
-    trigger = { sh_screen_witness = yes }
+    trigger = { has_global_flag = sh_runtime40_ready sh_screen_witness = yes }
     immediate = {
         if = {
             limit = { fromfromfrom = { sh_screen_payload = yes } }
@@ -19,6 +19,7 @@ country_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         sh_active = yes
         exists = from
         has_country_flag = sh_screen_decide@from
@@ -32,6 +33,7 @@ country_event = {
                 NOT = { has_country_flag = sh_d35_refit_wait }
                 sh_screen_owner = yes
                 sh_screen_war = yes
+                any_war = { has_war_flag = sh_arms39_screen@root sh_campaign_opposed = yes }
                 sh_screen_gap = yes
                 sh_screen_means = yes
                 sh_policy36_forces = yes

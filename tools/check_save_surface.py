@@ -315,7 +315,7 @@ def check(require_upgrade=False, candidate=None):
     check_owners(bodies,actions,text)
     old = baseline()
     for label, scripts in [('0.25.0 content', prior_package('SihaiAI-0.25.0-content.zip', '')),
-                           ('0.26.0 friends', prior_package('SihaiAI-playtest.zip', PREFIX)),
+                           ('0.26.0 friends', prior_package('SihaiAI-0.26.0-legacy.zip', PREFIX)),
                            ('0.27.2 main', old),
                            ('0.28.0 preview', prior_package('SihaiAI-0.28.0-preview.zip', None)),
                            ('0.28.1 candidate', baseline('7888e96')),

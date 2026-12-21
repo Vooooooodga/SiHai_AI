@@ -8,16 +8,19 @@ country_event = {
     desc = SIHAI_INBOX_TEXT
     picture = GFX_evt_diplomatic_visit
     is_triggered_only = yes
-    trigger = { sh_player28 = yes }
-    abort_trigger = { sh_player28 = no }
+    trigger = { has_global_flag = sh_runtime40_ready sh_player28 = yes }
+    abort_trigger = { OR = { NOT = { has_global_flag = sh_runtime40_ready } AND = { sh_player28 = no } } }
     option = { name = SIHAI_INBOX_CLOSE default_hide_option = yes }
     option = {
         name = SIHAI_INBOX_ROUTE
         trigger = { has_country_flag = sh_route28_quiet }
         hidden_effect = {
             if = {
-                limit = { sh_player28 = yes has_country_flag = sh_route28_quiet }
-                remove_country_flag = sh_route28_quiet
+                limit = { has_global_flag = sh_runtime40_ready }
+                if = {
+                    limit = { sh_player28 = yes has_country_flag = sh_route28_quiet }
+                    remove_country_flag = sh_route28_quiet
+                }
             }
         }
     }
@@ -26,8 +29,11 @@ country_event = {
         trigger = { has_country_flag = sh_trade28_quiet }
         hidden_effect = {
             if = {
-                limit = { sh_player28 = yes has_country_flag = sh_trade28_quiet }
-                remove_country_flag = sh_trade28_quiet
+                limit = { has_global_flag = sh_runtime40_ready }
+                if = {
+                    limit = { sh_player28 = yes has_country_flag = sh_trade28_quiet }
+                    remove_country_flag = sh_trade28_quiet
+                }
             }
         }
     }
@@ -36,8 +42,11 @@ country_event = {
         trigger = { has_country_flag = sh_kin28_quiet }
         hidden_effect = {
             if = {
-                limit = { sh_player28 = yes has_country_flag = sh_kin28_quiet }
-                remove_country_flag = sh_kin28_quiet
+                limit = { has_global_flag = sh_runtime40_ready }
+                if = {
+                    limit = { sh_player28 = yes has_country_flag = sh_kin28_quiet }
+                    remove_country_flag = sh_kin28_quiet
+                }
             }
         }
     }
@@ -46,8 +55,11 @@ country_event = {
         trigger = { has_country_flag = sh_dispatch28_quiet }
         hidden_effect = {
             if = {
-                limit = { sh_player28 = yes has_country_flag = sh_dispatch28_quiet }
-                remove_country_flag = sh_dispatch28_quiet
+                limit = { has_global_flag = sh_runtime40_ready }
+                if = {
+                    limit = { sh_player28 = yes has_country_flag = sh_dispatch28_quiet }
+                    remove_country_flag = sh_dispatch28_quiet
+                }
             }
         }
     }
@@ -56,8 +68,11 @@ country_event = {
         trigger = { has_country_flag = sh_aid28_quiet }
         hidden_effect = {
             if = {
-                limit = { sh_player28 = yes has_country_flag = sh_aid28_quiet }
-                remove_country_flag = sh_aid28_quiet
+                limit = { has_global_flag = sh_runtime40_ready }
+                if = {
+                    limit = { sh_player28 = yes has_country_flag = sh_aid28_quiet }
+                    remove_country_flag = sh_aid28_quiet
+                }
             }
         }
     }

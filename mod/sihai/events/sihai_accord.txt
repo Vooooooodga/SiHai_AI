@@ -5,7 +5,7 @@ country_event = {
     id = sihaiwater.142
     hide_window = yes
     is_triggered_only = yes
-    trigger = { has_country_flag = sh_access_window sh_active = yes }
+    trigger = { has_global_flag = sh_runtime40_ready has_country_flag = sh_access_window sh_active = yes }
     immediate = {
         remove_country_flag = sh_access_window
         if = {
@@ -141,6 +141,7 @@ country_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         sh_gate_actor = yes
         exists = from
         from = {
@@ -176,7 +177,7 @@ country_event = {
     id = sihaiwater.144
     hide_window = yes
     is_triggered_only = yes
-    trigger = { sh_active = yes has_country_flag = sh_access_in }
+    trigger = { has_global_flag = sh_runtime40_ready sh_active = yes has_country_flag = sh_access_in }
     immediate = {
         if = {
             limit = {
@@ -263,6 +264,7 @@ country_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         sh_access_sponsor = yes
         from = { is_ai = yes has_country_flag = sh_access_promised has_country_flag = sh_access_by@root }
         NOT = { has_country_flag = sh_access_reply }
@@ -273,7 +275,7 @@ country_event = {
     id = sihaiwater.153
     hide_window = yes
     is_triggered_only = yes
-    trigger = { sh_access_sponsor = yes NOT = { has_country_flag = sh_access_reply } }
+    trigger = { has_global_flag = sh_runtime40_ready sh_access_sponsor = yes NOT = { has_country_flag = sh_access_reply } }
     immediate = { sh_recall_access = yes log = "SIHAI ACCORD declined no blame" }
 }
 
@@ -282,7 +284,7 @@ country_event = {
     id = sihaiwater.146
     hide_window = yes
     is_triggered_only = yes
-    trigger = { has_country_flag = sh_access_out sh_active = yes }
+    trigger = { has_global_flag = sh_runtime40_ready has_country_flag = sh_access_out sh_active = yes }
     immediate = {
         if = {
             limit = {
@@ -335,6 +337,7 @@ country_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         has_country_flag = sh_access_promised
         sh_access_recipient = yes
         from = { has_country_flag = sh_access_observe has_country_flag = sh_access_to@root NOT = { has_closed_borders = root } }
@@ -347,7 +350,7 @@ country_event = {
     id = sihaiwater.147
     hide_window = yes
     is_triggered_only = yes
-    trigger = { sh_active = yes has_country_flag = sh_access_promised }
+    trigger = { has_global_flag = sh_runtime40_ready sh_active = yes has_country_flag = sh_access_promised }
     immediate = {
         if = {
             limit = {
@@ -401,7 +404,7 @@ country_event = {
     id = sihaiwater.148
     hide_window = yes
     is_triggered_only = yes
-    trigger = { sh_active = yes has_country_flag = sh_access_observe }
+    trigger = { has_global_flag = sh_runtime40_ready sh_active = yes has_country_flag = sh_access_observe }
     immediate = {
         if = {
             limit = { sh_access_sponsor = yes NOT = { has_closed_borders = from } }
@@ -419,7 +422,7 @@ country_event = {
     id = sihaiwater.149
     hide_window = yes
     is_triggered_only = yes
-    trigger = { sh_active = yes has_country_flag = sh_access_observe }
+    trigger = { has_global_flag = sh_runtime40_ready sh_active = yes has_country_flag = sh_access_observe }
     immediate = {
         if = {
             limit = { sh_access_sponsor = yes NOT = { has_closed_borders = from } }
@@ -433,7 +436,7 @@ country_event = {
     id = sihaiwater.150
     hide_window = yes
     is_triggered_only = yes
-    trigger = { sh_access_sighting = yes NOT = { has_country_flag = sh_access_seen } }
+    trigger = { has_global_flag = sh_runtime40_ready sh_access_sighting = yes NOT = { has_country_flag = sh_access_seen } }
     immediate = {
         set_timed_country_flag = { flag = sh_access_seen days = 165 }
         log = "SIHAI ACCORD civilian sighting"
@@ -444,7 +447,7 @@ country_event = {
     id = sihaiwater.151
     hide_window = yes
     is_triggered_only = yes
-    trigger = { sh_active = yes has_country_flag = sh_stance_review }
+    trigger = { has_global_flag = sh_runtime40_ready sh_active = yes has_country_flag = sh_stance_review }
     immediate = {
         if = {
             limit = {
@@ -467,6 +470,7 @@ country_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         sh_active = yes
         OR = { has_country_flag = sh_access_out has_country_flag = sh_access_in has_country_flag = sh_access_window has_country_flag = sh_study_pending }
     }
@@ -477,6 +481,7 @@ country_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         has_country_flag = sh_access_trade
         sh_active = yes
         exists = from
@@ -490,7 +495,7 @@ country_event = {
     id = sihaiwater.158
     hide_window = yes
     is_triggered_only = yes
-    trigger = { sh_study_detection = yes }
+    trigger = { has_global_flag = sh_runtime40_ready sh_study_detection = yes }
     immediate = {
         set_timed_country_flag = { flag = sh_study_seen days = 125 }
         log = "SIHAI ACCORD civilian sighted during study"
@@ -503,6 +508,7 @@ country_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         has_country_flag = sh_study_pending
         sh_active = yes
         exists = from

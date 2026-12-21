@@ -7,6 +7,7 @@ country_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         sh_028_active = yes
         is_difficulty > 2
         is_regular_empire = yes
@@ -26,6 +27,7 @@ country_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         sh_mode30_civil = yes
         sh_task290_live = no
         sh_cap28_safe = yes
@@ -82,6 +84,7 @@ carrier_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         exists = owner
         has_carrier_flag = sh_cap28_site@owner
         owner = { sh_028_active = yes }
@@ -108,6 +111,7 @@ carrier_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         exists = fromfrom
         has_carrier_flag = sh_cap28_site@fromfrom
         fromfrom = { sh_028_active = yes }

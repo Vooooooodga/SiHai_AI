@@ -4,6 +4,7 @@ country_event = {
     is_triggered_only = yes
     hide_window = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         sh_active = yes
         exists = from
         has_country_flag = sh_edge_check@from

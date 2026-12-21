@@ -8,7 +8,10 @@ ai_will_join_offensive_wars = {
     }
     custom_tooltip = {
         fail_text = SIHAI_WAR_OVERSTRETCH
-        sh_war39_decline_front = no
+        OR = {
+            NOT = { has_global_flag = sh_runtime40_ready }
+            sh_war39_decline_front = no
+        }
     }
 }
 
@@ -19,6 +22,9 @@ ai_will_leave_wars = {
     }
     custom_tooltip = {
         fail_text = SIHAI_WAR_STAND
-        sh_war39_keep_support = no
+        OR = {
+            NOT = { has_global_flag = sh_runtime40_ready }
+            sh_war39_keep_support = no
+        }
     }
 }

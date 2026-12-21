@@ -6,7 +6,7 @@ country_event = {
     id = sihaiwater.290
     hide_window = yes
     is_triggered_only = yes
-    trigger = { sh_028_active = yes has_paragon_dlc = yes }
+    trigger = { has_global_flag = sh_runtime40_ready sh_028_active = yes has_paragon_dlc = yes }
     immediate = {
         if = {
             limit = { NOT = { has_country_flag = sh_council39_seen } }
@@ -57,6 +57,7 @@ country_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         sh_council28_room = yes
         OR = {
             sh_council39_survey = yes
@@ -170,6 +171,6 @@ country_event = {
     id = sihaiwater.292
     hide_window = yes
     is_triggered_only = yes
-    trigger = { sh_028_active = yes has_paragon_dlc = yes has_agenda_selected = no }
+    trigger = { has_global_flag = sh_runtime40_ready sh_028_active = yes has_paragon_dlc = yes has_agenda_selected = no }
     immediate = { country_event = { id = sihaiwater.291 days = 1 } }
 }

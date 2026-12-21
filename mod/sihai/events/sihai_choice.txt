@@ -7,6 +7,7 @@ country_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         sh_ask29_public = yes
         from = {
             sh_active = yes
@@ -34,6 +35,7 @@ country_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        has_global_flag = sh_runtime40_ready
         has_country_flag = sh_diplomatic_review
         sh_active = yes
         last_changed_policy = diplomatic_stance
@@ -45,7 +47,7 @@ country_event = {
     id = sihaiwater.73
     hide_window = yes
     is_triggered_only = yes
-    trigger = { sh_active = yes has_country_flag = sh_diplomatic_review }
+    trigger = { has_global_flag = sh_runtime40_ready sh_active = yes has_country_flag = sh_diplomatic_review }
     immediate = {
         if = {
             limit = { sh_partnership_live = yes }
@@ -72,7 +74,7 @@ country_event = {
     id = sihaiwater.74
     hide_window = yes
     is_triggered_only = yes
-    trigger = { sh_active = yes has_country_flag = sh_diplomatic_review }
+    trigger = { has_global_flag = sh_runtime40_ready sh_active = yes has_country_flag = sh_diplomatic_review }
     immediate = {
         if = {
             limit = { sh_partnership_live = yes }
