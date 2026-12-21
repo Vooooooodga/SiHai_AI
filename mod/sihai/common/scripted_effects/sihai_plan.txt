@@ -133,6 +133,7 @@ sh_temper31_init = {
     }
 }
 sh_aim31_clear = {
+    if = { limit = { is_variable_set = sh_input38_stock } sh_input38_clear = yes }
     sh_gap32_reset = yes
     sh_stage48_clear = yes
     remove_country_flag = sh_course48_term
@@ -943,6 +944,8 @@ sh_mode30_enter = {
                 NOT = { check_variable = { which = sh_mode30 value = $CODE$ } }
             }
         }
+        # Discard any pre-interruption receipt before re-entering development.
+        if = { limit = { is_variable_set = sh_input38_stock } sh_input38_clear = yes }
         set_variable = { which = sh_mode30 value = $CODE$ }
         remove_country_flag = sh_mode30_calm
         if = { limit = { check_variable = { which = sh_mode30 value = 0 } } log = "SIHAI MASTER develop \\[This.GetName]" }
@@ -1115,6 +1118,7 @@ sh_balance31_review = {
 
 # Memory is scoped to the current aim. It expires after one missed year.
 sh_gap32_reset = {
+    remove_country_flag = sh_input38_extended
     remove_country_flag = sh_gap32_energy
     remove_country_flag = sh_gap32_minerals
     remove_country_flag = sh_gap32_food
@@ -1127,8 +1131,83 @@ sh_gap32_reset = {
     remove_country_flag = sh_repair32_consumer_goods
     remove_country_flag = sh_repair32_tried
 }
+# Called only for a matching, independently measured end product.
+# Compare the current balance with the most recent regular observation.
+sh_input38_outlook = {
+    export_trigger_value_to_variable = {
+        trigger = resource_stockpile_compare
+        parameters = { resource = $GOOD$ }
+        variable = sh_input38_annual
+    }
+    export_trigger_value_to_variable = {
+        trigger = resource_income_compare
+        parameters = { resource = $GOOD$ }
+        variable = sh_input38_projection
+    }
+    if = {
+        limit = {
+            is_variable_set = sh_input38_annual
+            is_variable_set = sh_input38_projection
+            check_variable = { which = sh_input38_annual value > sh_input38_stock }
+            check_variable = { which = sh_input38_projection value > 0 }
+        }
+        multiply_variable = { which = sh_input38_projection value = 12 }
+        change_variable = { which = sh_input38_projection value = sh_input38_annual }
+        if = {
+            limit = { check_variable = { which = sh_input38_projection value >= $LIMIT$ } }
+            set_timed_country_flag = { flag = sh_input38_on_track days = 1 }
+        }
+    }
+    if = { limit = { is_variable_set = sh_input38_projection } clear_variable = sh_input38_projection }
+    if = { limit = { is_variable_set = sh_input38_annual } clear_variable = sh_input38_annual }
+}
+sh_input38_forecast = {
+    remove_country_flag = sh_input38_on_track
+    if = {
+        limit = {
+            has_country_flag = sh_repair32_tried
+            NOT = { has_country_flag = sh_input38_extended }
+            is_variable_set = sh_input38_stock
+            sh_gap32_ready = yes
+            sh_treasury = yes
+        }
+        if = {
+            limit = {
+                has_country_flag = sh_input38_edge has_country_flag = sh_input38_organics
+                has_country_flag = sh_gap32_food sh_gap32_food = yes
+            }
+            sh_input38_outlook = { GOOD = food LIMIT = 650 }
+        }
+        else_if = {
+            limit = {
+                has_country_flag = sh_input38_edge has_country_flag = sh_input38_hulls
+                has_country_flag = sh_gap32_alloys sh_gap32_alloys = yes
+            }
+            sh_input38_outlook = { GOOD = alloys LIMIT = 450 }
+        }
+        else_if = {
+            limit = {
+                has_country_flag = sh_input38_lab has_country_flag = sh_input38_consumer_goods
+                has_country_flag = sh_gap32_consumer_goods sh_gap32_consumer_goods = yes
+            }
+            sh_input38_outlook = { GOOD = consumer_goods LIMIT = 300 }
+        }
+    }
+}
 sh_gap32_record = {
     if = {
+        limit = { has_country_flag = sh_input38_on_track has_country_flag = sh_gap32_$GOOD$ }
+        # Permit one additional review, never extend the strategic term.
+        set_timed_country_flag = { flag = sh_input38_extended days = 400 }
+        remove_country_flag = sh_gap32_$GOOD$
+        set_timed_country_flag = { flag = sh_gap32_$GOOD$ days = 400 }
+        remove_country_flag = sh_repair32_tried
+        set_timed_country_flag = { flag = sh_repair32_tried days = 400 }
+        remove_country_flag = sh_repair32_$GOOD$
+        set_timed_country_flag = { flag = sh_repair32_$GOOD$ days = 365 }
+        log = "SIHAI RESPONSE one more review \\[This.GetName]"
+    }
+    else_if = {
         limit = { has_country_flag = sh_gap32_$GOOD$ has_country_flag = sh_repair32_tried }
         # Do not veto the only universally available aim.
         if = {
@@ -1503,4 +1582,119 @@ sh_d35_arbitrate = {
     else_if = { limit = { has_country_flag = sh_make_minerals sh_target_minerals = yes } log = "SIHAI ACCOUNT observe minerals \\[This.GetName]" sh_d35_observe = { GOOD = minerals } }
     else_if = { limit = { has_country_flag = sh_make_food sh_target_food = yes } log = "SIHAI ACCOUNT observe food \\[This.GetName]" sh_d35_observe = { GOOD = food } }
     else_if = { limit = { has_country_flag = sh_make_consumer_goods sh_target_consumer_goods = yes } log = "SIHAI ACCOUNT observe consumer_goods \\[This.GetName]" sh_d35_observe = { GOOD = consumer_goods } }
+}
+
+# The annual sample is separate from the execution cadence.
+sh_input38_explain = {
+    if = {
+        limit = {
+            sh_028_active = yes is_difficulty > 2 has_country_flag = sh_stage48_prepare
+            OR = { has_country_flag = sh_aim31_lab has_country_flag = sh_aim31_edge }
+        }
+        if = { limit = { NOT = { has_country_flag = sh_course48_term } } log = "SIHAI INPUT no term \\[This.GetName]" }
+        else_if = { limit = { sh_mode30_alarm = yes } log = "SIHAI INPUT alarm \\[This.GetName]" }
+        else_if = { limit = { sh_prep48_inputs = no } log = "SIHAI INPUT preparation blocked \\[This.GetName]" }
+        else_if = { limit = { sh_mode30_supply = no } log = "SIHAI INPUT supply blocked \\[This.GetName]" }
+        else_if = { limit = { NOT = { check_variable = { which = sh_mode30 value = 0 } } } log = "SIHAI INPUT nondevelopment \\[This.GetName]" }
+        else_if = { limit = { sh_task290_busy = yes } log = "SIHAI INPUT staffing busy \\[This.GetName]" }
+        else_if = { limit = { has_country_flag = sh_dev_live } log = "SIHAI INPUT project busy \\[This.GetName]" }
+        else_if = { limit = { OR = { has_country_flag = sh_make_energy has_country_flag = sh_make_minerals has_country_flag = sh_make_food has_country_flag = sh_make_consumer_goods } } log = "SIHAI INPUT existing focus \\[This.GetName]" }
+        else_if = { limit = { sh_chain37_open = no } log = "SIHAI INPUT ineligible \\[This.GetName]" }
+        else_if = { limit = { sh_chain37_active = no } log = "SIHAI INPUT no product gap \\[This.GetName]" }
+        else = {
+            if = { limit = { sh_chain37_energy = yes sh_target_energy = yes } log = "SIHAI INPUT energy \\[This.GetName]" }
+            else_if = { limit = { sh_chain37_minerals = yes sh_target_minerals = yes } log = "SIHAI INPUT minerals \\[This.GetName]" }
+            else_if = { limit = { sh_chain37_food = yes sh_target_food = yes } log = "SIHAI INPUT food \\[This.GetName]" }
+            else_if = { limit = { sh_chain37_consumer_goods = yes sh_target_consumer_goods = yes } log = "SIHAI INPUT consumer_goods \\[This.GetName]" }
+            else_if = { limit = { sh_chain37_hulls = yes sh_target_hulls = yes } log = "SIHAI INPUT hulls \\[This.GetName]" }
+            else_if = { limit = { sh_chain37_organics = yes sh_target_organics = yes } log = "SIHAI INPUT organics \\[This.GetName]" }
+            else = { log = "SIHAI INPUT unavailable \\[This.GetName]" }
+        }
+    }
+}
+sh_input38_clear = {
+    if = { limit = { is_variable_set = sh_input38_stock } clear_variable = sh_input38_stock }
+    if = { limit = { is_variable_set = sh_input38_net } clear_variable = sh_input38_net }
+    remove_country_flag = sh_input38_lab
+    remove_country_flag = sh_input38_edge
+    remove_country_flag = sh_input38_energy
+    remove_country_flag = sh_input38_minerals
+    remove_country_flag = sh_input38_food
+    remove_country_flag = sh_input38_consumer_goods
+    remove_country_flag = sh_input38_hulls
+    remove_country_flag = sh_input38_organics
+}
+sh_input38_review = {
+    if = { limit = { sh_chain37_energy = yes sh_target_energy = yes } log = "SIHAI INPUT account energy \\[This.GetName]" sh_input38_account = { STEP = energy RESOURCE = energy } }
+    else_if = { limit = { sh_chain37_minerals = yes sh_target_minerals = yes } log = "SIHAI INPUT account minerals \\[This.GetName]" sh_input38_account = { STEP = minerals RESOURCE = minerals } }
+    else_if = { limit = { sh_chain37_food = yes sh_target_food = yes } log = "SIHAI INPUT account food \\[This.GetName]" sh_input38_account = { STEP = food RESOURCE = food } }
+    else_if = { limit = { sh_chain37_consumer_goods = yes sh_target_consumer_goods = yes } log = "SIHAI INPUT account consumer_goods \\[This.GetName]" sh_input38_account = { STEP = consumer_goods RESOURCE = consumer_goods } }
+    else_if = { limit = { sh_chain37_hulls = yes sh_target_hulls = yes } log = "SIHAI INPUT account hulls \\[This.GetName]" sh_input38_account = { STEP = hulls RESOURCE = alloys } }
+    else_if = { limit = { sh_chain37_organics = yes sh_target_organics = yes } log = "SIHAI INPUT account organics \\[This.GetName]" sh_input38_account = { STEP = organics RESOURCE = food } }
+    else = { sh_input38_clear = yes }
+}
+sh_input38_account = {
+    export_trigger_value_to_variable = {
+        trigger = resource_stockpile_compare
+        parameters = { resource = $RESOURCE$ }
+        variable = sh_input38_now
+    }
+    export_trigger_value_to_variable = {
+        trigger = resource_income_compare
+        parameters = { resource = $RESOURCE$ }
+        variable = sh_input38_flow
+    }
+    if = {
+        limit = { is_variable_set = sh_input38_now is_variable_set = sh_input38_flow }
+        if = {
+            limit = {
+                has_country_flag = sh_input38_$STEP$
+                is_variable_set = sh_input38_stock is_variable_set = sh_input38_net
+                OR = {
+                    AND = { has_country_flag = sh_input38_lab has_country_flag = sh_aim31_lab }
+                    AND = { has_country_flag = sh_input38_edge has_country_flag = sh_aim31_edge }
+                }
+            }
+            if = {
+                limit = { OR = { check_variable = { which = sh_input38_now value > sh_input38_stock } check_variable = { which = sh_input38_flow value > sh_input38_net } } }
+                log = "SIHAI INPUT improving \\[This.GetName]"
+            }
+            else = {
+                log = "SIHAI INPUT stalled \\[This.GetName]"
+                if = {
+                    limit = { sh_staff28_room = yes sh_free = yes }
+                    set_timed_country_flag = { flag = sh_input38_retry days = 1 }
+                }
+            }
+        }
+        else = { log = "SIHAI INPUT baseline \\[This.GetName]" }
+        sh_input38_clear = yes
+        set_variable = { which = sh_input38_stock value = sh_input38_now }
+        set_variable = { which = sh_input38_net value = sh_input38_flow }
+        set_timed_country_flag = { flag = sh_input38_$STEP$ days = 390 }
+        if = { limit = { has_country_flag = sh_aim31_lab } set_timed_country_flag = { flag = sh_input38_lab days = 390 } }
+        else = { set_timed_country_flag = { flag = sh_input38_edge days = 390 } }
+    }
+    else = { sh_input38_clear = yes log = "SIHAI INPUT missing" }
+    if = { limit = { is_variable_set = sh_input38_now } clear_variable = sh_input38_now }
+    if = { limit = { is_variable_set = sh_input38_flow } clear_variable = sh_input38_flow }
+}
+# Never assign jobs directly. One existing, eligible vacancy at most.
+sh_input38_vacancy = {
+    if = { limit = { sh_chain37_energy = yes } sh_staff28_try = { JOB = technician MIN = 50 } }
+    else_if = { limit = { sh_chain37_minerals = yes } sh_staff28_try = { JOB = miner MIN = 50 } }
+    else_if = {
+        limit = { country_uses_food = yes OR = { sh_chain37_food = yes sh_chain37_organics = yes } }
+        sh_staff28_try = { JOB = farmer MIN = 50 }
+    }
+    else_if = {
+        limit = { sh_chain37_consumer_goods = yes sh_goods29_local = yes }
+        sh_staff31_industry = { SITE = sh_staff31_artisan JOB = artisan TYPE = col_factory }
+    }
+    else_if = {
+        limit = { sh_chain37_hulls = yes sh_staff31_steel = yes }
+        sh_staff31_industry = { SITE = sh_staff31_foundry JOB = foundry TYPE = col_foundry }
+    }
+    if = { limit = { sh_task290_busy = yes } log = "SIHAI INPUT staffing requested \\[This.GetName]" }
+    else = { log = "SIHAI INPUT no staffing request \\[This.GetName]" }
 }

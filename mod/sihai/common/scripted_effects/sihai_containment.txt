@@ -6,8 +6,55 @@ sh_coal35_commit = {
     set_timed_country_flag = { flag = sh_pace days = 90 }
 }
 # ROOT is the observing country. Called at most once per quarter.
+# A second-hand tip reserves one quarterly check, not an alert. Unlike
+# an independent observation this path has no invitation or attack roll.
 sh_coal35_review = {
     if = {
+        limit = { has_country_flag = sh_coal38_pending }
+        if = {
+            limit = {
+                timed_flag_days_left = { flag = sh_coal38_pending value < 151 }
+                sh_coal35_room = yes
+                check_variable = { which = sihai_opportunism_prob value >= 85 }
+            }
+            random_neighbor_country = {
+                limit = {
+                    is_country_type = default
+                    is_ai = no
+                    has_communications = root
+                    root = { has_country_flag = sh_coal38_tip@prev }
+                }
+                root = {
+                    if = {
+                        limit = {
+                            sh_coal35_known = { PEER = prev }
+                            sh_coal35_danger = { PEER = prev }
+                        }
+                        sh_coal35_commit = yes
+                        log = "SIHAI CONTAINMENT independent confirmation"
+                    }
+                    else_if = {
+                        limit = {
+                            sh_coal38_contact = { PEER = prev }
+                            NOT = { sh_trend_fresh = { PEER = prev INTEL = relative_fleet } }
+                            OR = { has_rival = prev is_hostile = prev has_country_flag = sh_incoming_claim@prev }
+                        }
+                        # Give the next annual attention choice a reason to
+                        # investigate. No extra envoy, spy action or free intel.
+                        if = {
+                            limit = { NOT = { has_country_flag = sh_focus28_later@prev } }
+                            set_timed_country_flag = { flag = sh_focus28_later@prev days = 365 }
+                        }
+                        log = "SIHAI CONTAINMENT uncertain, refer to attention"
+                    }
+                    else = { log = "SIHAI CONTAINMENT contrary or ineligible" }
+                    remove_country_flag = sh_coal38_tip@prev
+                }
+            }
+            remove_country_flag = sh_coal38_pending
+        }
+    }
+    else_if = {
         limit = {
             has_country_flag = sh_d35_ready
             check_variable = { which = sihai_opportunism_prob value > 0 }
@@ -38,7 +85,6 @@ sh_coal35_review = {
                 }
             }
             # A common contact, not access to the human's list of allies.
-            save_event_target_as = sh_coal35_peer
             root = {
                 if = {
                     limit = { sh_coal35_opening = yes }
@@ -90,15 +136,38 @@ sh_coal35_review = {
                                 root = { has_communications = prev }
                                 sh_coal35_room = yes
                                 check_variable = { which = sihai_opportunism_prob value >= 85 }
-                                sh_coal35_known = { PEER = event_target:sh_coal35_peer }
-                                sh_coal35_danger = { PEER = event_target:sh_coal35_peer }
+                                NOR = {
+                                    has_country_flag = sh_coal38_pending
+                                    has_country_flag = sh_coal38_rest
+                                    has_country_flag = sh_coal35_watching
+                                    sh_bond28_wary = { PEER = root }
+                                }
+                                sh_coal38_contact = { PEER = prevprev }
                                 OR = {
                                     check_variable = { which = sihai_opportunism_prob value = 100 }
                                     NOR = { has_rival = root is_hostile = root }
                                 }
                             }
-                            sh_coal35_commit = yes
-                            log = "SIHAI CONTAINMENT partner review"
+                            # THIS partner, PREV inviting AI, PREVPREV observed neighbor.
+                            # Keep immediate cooperation if the invitee
+                            # already independently recorded this danger.
+                            if = {
+                                limit = {
+                                    has_country_flag = sh_coal35_danger@prevprev
+                                    timed_flag_days_left = { flag = sh_coal35_danger@prevprev value < 21 }
+                                    sh_coal35_known = { PEER = prevprev }
+                                    sh_coal35_danger = { PEER = prevprev }
+                                }
+                                remove_country_flag = sh_coal35_danger@prevprev
+                                sh_coal35_commit = yes
+                                log = "SIHAI CONTAINMENT partner review"
+                            }
+                            else = {
+                                set_timed_country_flag = { flag = sh_coal38_tip@prevprev days = 195 }
+                                set_timed_country_flag = { flag = sh_coal38_pending days = 195 }
+                                set_timed_country_flag = { flag = sh_coal38_rest days = 360 }
+                                log = "SIHAI CONTAINMENT pending independent review"
+                            }
                         }
                         sh_coal35_commit = yes
                         remove_country_flag = sh_coal35_danger@prev

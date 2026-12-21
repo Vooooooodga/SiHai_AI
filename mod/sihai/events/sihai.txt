@@ -19,7 +19,7 @@ country_event = {
         if = {
             limit = { years_passed < 1 NOT = { has_global_flag = sh_boot_registered } }
             set_timed_global_flag = { flag = sh_boot_registered days = 3 }
-            log = "SIHAI REGISTER 0.37.0 first eligible AI"
+            log = "SIHAI REGISTER 0.38.0 first eligible AI"
         }
     }
 }
@@ -328,6 +328,16 @@ country_event = {
                     limit = { NOT = { has_country_flag = sh_d35_review_wait } }
                     sh_d35_review_spent = yes
                     sh_d35_arbitrate = yes
+                    remove_country_flag = sh_input38_retry
+                    # The ordinary planner never competes with the emergency ledger.
+                    if = { limit = { sh_chain37_active = yes } sh_input38_review = yes }
+                    else_if = { limit = { is_variable_set = sh_input38_stock } sh_input38_clear = yes }
+                    # Synchronous within the same country event. Never schedule a retry.
+                    if = {
+                        limit = { has_country_flag = sh_input38_retry }
+                        remove_country_flag = sh_input38_retry
+                        if = { limit = { sh_staff28_room = yes sh_free = yes } sh_input38_vacancy = yes }
+                    }
                 }
             }
             if = { limit = { OR = { has_country_flag = sh_home has_country_flag = sh_scout } } sh_project_window = yes }

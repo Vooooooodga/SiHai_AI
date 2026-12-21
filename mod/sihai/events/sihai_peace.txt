@@ -154,6 +154,16 @@ country_event = {
         if = {
             limit = { from = { OR = { has_claim = root has_rival = root } } }
             set_timed_country_flag = { flag = sh_arm43_warn@from days = 980 }
+            # These observations expire with the original review. A new
+            # claim cannot retroactively turn an old rivalry into two claims.
+            if = {
+                limit = { from = { has_claim = root } }
+                set_timed_country_flag = { flag = sh_arm38_claim@from days = 980 }
+            }
+            if = {
+                limit = { from = { has_rival = root } }
+                set_timed_country_flag = { flag = sh_arm38_rival@from days = 980 }
+            }
             log = "SIHAI ARM earlier pressure [Root.GetName] / [From.GetName]"
         }
         else_if = {
@@ -229,6 +239,9 @@ country_event = {
                 NOT = { has_closed_borders = from }
                 from = { NOT = { has_closed_borders = root } }
                 sh_arm43_bridge = yes
+                # Do not bypass unresolved treaty caution. Its existing
+                # two-step repair and natural expiry stay independent.
+                NOT = { sh_bond28_wary = { PEER = from } }
                 NOT = { sh_hurt28_hard_line = { PEER = from } }
             }
             sh_hurt28_ease = { PEER = from }

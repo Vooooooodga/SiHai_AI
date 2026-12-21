@@ -241,6 +241,7 @@ sh_arm43_offer = {
         has_country_flag = sh_recent_gate@from
         has_country_flag = sh_access_backoff@from
         has_country_flag = sh_raid32_harm@from
+        sh_bond28_severe = { PEER = from }
         has_country_flag = sh_unreturned@from
         sh_sensitive_link = { PEER = from }
         sh_disputed = { PEER = from }
@@ -252,6 +253,15 @@ sh_arm43_offer = {
         has_commercial_pact = from
         has_research_agreement = from
         AND = { is_xenophile = yes is_improving_relations_with = from }
+    }
+}
+# Legacy undifferentiated warnings have no proven type. Only a repeated
+# public signal from the same principal qualifies for the extra weight.
+sh_arm38_repeat = {
+    has_country_flag = sh_arm43_warn@from
+    OR = {
+        AND = { has_country_flag = sh_arm38_claim@from from = { has_claim = root } }
+        AND = { has_country_flag = sh_arm38_rival@from from = { has_rival = root } }
     }
 }
 sh_arm43_danger = {
@@ -267,7 +277,22 @@ sh_arm43_danger = {
         from = { has_claim = root }
         AND = {
             from = { has_rival = root }
-            OR = { sh_hurt28_unresolved = { PEER = from } has_country_flag = sh_arm43_warn@from }
+            # A failed offensive can hurt prestige. It cannot by itself
+            # establish that a new rival invaded or harmed us.
+            OR = {
+                has_country_flag = sh_arm38_rival@from
+                AND = {
+                    sh_hurt28_unresolved = { PEER = from }
+                    OR = {
+                        has_country_flag = sh_hurt28_invaded@from
+                        has_country_flag = sh_hurt28_scar@from
+                        has_country_flag = sh_kin28_purge@from
+                        has_country_flag = sh_kin28_food@from
+                        has_country_flag = sh_kin28_slave@from
+                        sh_kin28_archive = { PEER = from }
+                    }
+                }
+            }
         }
     }
     OR = {
@@ -279,6 +304,7 @@ sh_arm43_danger = {
         AND = {
             is_difficulty > 3
             has_country_flag = sh_arm43_warn@from
+            has_country_flag = sh_arm38_claim@from
             from = { has_claim = root }
             used_naval_capacity_percent < 0.55
             OR = {

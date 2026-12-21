@@ -4,6 +4,8 @@
 
 **[下载 0.26.0 朋友试玩包](https://github.com/Vooooooodga/SiHai_AI/raw/refs/heads/main/playtest/SihaiAI-playtest.zip)**　·　[安装与回退](FRIENDS.zh.md)　·　[问题反馈](playtest/FEEDBACK.txt)
 
+**[0.38.0 开发版 · 供应复核与外交证据](research/INTEGRATION-0380.zh.md)** 单机测试。0.26.0 长期存档暂不建议升级。
+
 **[0.37.0 开发版 · 生产前置条件与战时复查](research/INTEGRATION-0370.zh.md)** 保留五态仲裁，安装时无需 Rust。
 
 **[0.36.0 开发版 · 三层架构图与行动冲突](research/INTEGRATION-0360.zh.md)** 仅静态检查。Rust 只读分析，安装包无需后台程序。

@@ -1,0 +1,8 @@
+year,month,day,session_label,aim,mode,need,slot,gap,focus,gap_streak,annual_streak,review_only
+2222,1,1,1,home,develop,solvent,busy,gap_none,focus_free,0,0,await_project_review
+2222,1,1,2,home,develop,solvent,busy,gap_none,focus_free,0,0,await_project_review
+2222,1,1,3,edge,develop,inputs,restricted,gap_minerals,focus_free,1,1,restore_inputs
+2222,1,1,4,home,develop,solvent,open_slot,gap_none,focus_free,0,0,review_domestic_capacity
+2222,1,1,5,home,develop,solvent,busy,gap_none,focus_free,0,0,await_project_review
+2222,1,1,6,home,develop,solvent,open_slot,gap_none,focus_free,0,0,review_domestic_capacity
+2222,1,1,7,home,develop,inputs,alert,gap_minerals,focus_free,1,1,restore_inputs

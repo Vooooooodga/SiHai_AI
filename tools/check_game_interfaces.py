@@ -1360,6 +1360,16 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
     pieces(bodies[8],'exists = from is_at_war_with = from','sh_campaign_recheck = yes',
            'sh_war37_review days = 90 } run_ai_strategic_war_data = yes')
     expect(state_text.count('run_ai_strategic_war_data = yes') == 1,'War review outside entry callback')
+    pieces(bodies[6],'sh_chain37_active = yes } sh_input38_review = yes','has_country_flag = sh_input38_retry } remove_country_flag = sh_input38_retry','sh_staff28_room = yes sh_free = yes } sh_input38_vacancy = yes')
+    pieces(effects['sh_input38_account'],'trigger = resource_stockpile_compare','trigger = resource_income_compare',
+           'sh_staff28_room = yes sh_free = yes','flag = sh_input38_retry days = 1')
+    for role in ('energy','minerals','food','consumer_goods','hulls','organics'):
+        pieces(effects['sh_input38_review'],'sh_chain37_'+role+' = yes sh_target_'+role+' = yes')
+        pieces(effects['sh_input38_clear'],'remove_country_flag = sh_input38_'+role)
+    pieces(bodies[125],'sh_input38_forecast = yes','remove_country_flag = sh_input38_on_track sh_aim31_choose = yes')
+    pieces(effects['sh_input38_forecast'],'NOT = { has_country_flag = sh_input38_extended }','sh_gap32_ready = yes','sh_treasury = yes')
+    pieces(effects['sh_input38_outlook'],'sh_input38_annual value > sh_input38_stock','sh_input38_projection value > 0','sh_input38_projection value = 12')
+    pieces(effects['sh_gap32_record'],'flag = sh_input38_extended days = 400')
     own=effects['sh_aim31_choose']
     for key in ['edge','exchange']:
         gate='sh_direction36_'+key+'_open'
@@ -2007,7 +2017,7 @@ def check_extraction(base, local, docs):
         require(sources, 'sh_staff31_industry = { SITE = sh_staff31_'+job+' JOB = '+job+' TYPE = '+designation+' }')
         require(read(path/'sihai_employment.txt'), 'sh_staff28_site = { JOB = '+job+' MIN = 50 }')
     require(employ['sh_staff31_industry'],'$SITE$ = yes','sh_staff31_apply = { JOB = $JOB$ }')
-    expect(sorted(calls)==sorted(list(expected.items())+[('miner','50')]*2) and set(expected)<=jobs,
+    expect(sorted(calls)==sorted(list(expected.items())+[('miner','50')]*3+[('technician','50'),('farmer','50')]) and set(expected)<=jobs,
            'Review vacancy thresholds and stock job names')
     expect(len(re.findall(r'\bcheck_planet_employment\s*=',sources))==1
            and len(re.findall(r'\bsh_staff28_evaluate\s*=',sources))==5,

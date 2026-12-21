@@ -17,7 +17,7 @@ sh_coal35_room = {
     }
 }
 # Applies separately in the observer and the invited country's own scope.
-sh_coal35_known = {
+sh_coal38_contact = {
     has_communications = $PEER$
     is_neighbor_of = $PEER$
     NOR = {
@@ -29,6 +29,9 @@ sh_coal35_known = {
         is_in_federation_with = $PEER$
         is_overlord_to = $PEER$
     }
+}
+sh_coal35_known = {
+    sh_coal38_contact = { PEER = $PEER$ }
     sh_trend_fresh = { PEER = $PEER$ INTEL = relative_fleet }
 }
 sh_coal35_opening = {
