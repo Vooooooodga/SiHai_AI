@@ -474,14 +474,14 @@ def check_scopes(mod, docs, base):
     heartbeat=read(sidecar/'heartbeat.rs')
     bridge=read(sidecar/'bridge.rs')
     for text,expected in (
-            (schedule,{'sh_runtime40_ping','sh_bridge39_export','sh_posture42_export'}),
+            (schedule,{'sh_runtime40_ping'}),
             (heartbeat,{'sh_runtime40_ack'}),
             (bridge,{'sh_player28','sh_ticket39','sh_ticket39_','sh_bridge39_accept','sh_posture42_accept'})):
         actual=set(re.findall(r'\bsh_\w+',text))
         if actual!=expected:
             raise ValueError('Review Rust entry points: '+str(sorted(expected^actual)))
-    if ('effect sh_runtime40_ping = yes' not in schedule or 'effect {effect} = yes' not in schedule
-            or 'sh_runtime40_ack = {{ A = {a} B = {b} C = {c} D = {d} }}' not in heartbeat
+    if ('effect sh_runtime40_ping = yes' not in schedule or '.16 = ' in schedule
+            or 'sh_runtime40_ack = {{ A = {a} B = {b} C = {c} D = {d} ANNUAL = {annual} QUARTERLY = {quarterly} }}' not in heartbeat
             or 'every_country = { limit = { has_country_flag = sh_ticket39 is_ai = yes }' not in bridge
             or '{effect} = {{ AXIS = {axis} }}' not in bridge):
         raise ValueError('Review Rust command scopes and argument bindings')
@@ -496,9 +496,10 @@ def check_scopes(mod, docs, base):
         if name not in changes or name not in defs:
             raise ValueError('Missing bridge effect: '+name)
         walk(defs[name],stack,('country',),args,'Rust / '+name,name)
-    for name in ('sh_runtime40_ping','sh_bridge39_export','sh_posture42_export'):
-        direct(name,('country',),{})
-    direct('sh_runtime40_ack',('country',),dict.fromkeys('ABCD','100'))
+    direct('sh_runtime40_ping',('country',),{})
+    for annual,quarterly in [('yes','no'),('no','yes'),('no','no')]:
+        direct('sh_runtime40_ack',('country',),dict(dict.fromkeys('ABCD','100'),
+               ANNUAL=annual,QUARTERLY=quarterly))
     if 'sh_player28' not in conditions:
         raise ValueError('Missing human country guard')
     walk(defs['sh_player28'],('country',),('country',),{},'Rust / sh_player28','sh_player28')

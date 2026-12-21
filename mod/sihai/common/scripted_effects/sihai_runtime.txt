@@ -69,5 +69,9 @@ sh_runtime40_ack = {
                 country_event = { id = sihaiwater.551 }
             }
         }
+        # A single successful monthly confirmation can also open one batch.
+        # November's civil export already includes military postures.
+        if = { limit = { always = $ANNUAL$ } sh_bridge39_export = yes }
+        else_if = { limit = { always = $QUARTERLY$ } sh_posture42_export = yes }
     }
 }

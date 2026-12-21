@@ -15,6 +15,7 @@ sh_bridge39_forget = {
 }
 # Preserve an outstanding ticket long enough to return an explicit veto.
 sh_bridge42_withdraw = {
+    sh_trace44_clear = yes
     if = {
         limit = { has_country_flag = sh_ticket39 }
         set_timed_country_flag = { flag = sh_revoke41_ticket days = 60 }
@@ -35,10 +36,11 @@ sh_bridge39_export = {
                 NOT = { has_country_flag = sh_consult39_rest }
             }
             sh_bridge39_clear = yes
-            # Count from sampling, not from delivery 12 days later. This
+            # Count from sampling, not from delivery 14 days later. This
             # permits the next annual request without a second same-year one.
             set_timed_country_flag = { flag = sh_consult39_rest days = 359 }
-            sh_ticket42_draw = yes
+            sh_ticket42_draw = { MIN = 100 MAX = 549 }
+            sh_temper31_init = yes
             log = "SIHAI39 civil \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
             if = { limit = { sh_early = yes } log = "SIHAI39 early \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
             if = { limit = { sh_late = yes } log = "SIHAI39 late \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
@@ -144,7 +146,15 @@ sh_bridge39_accept = {
             }
         }
         sh_receipt43_advice = yes
-        sh_bridge39_forget = yes
+        # Invalidate prior advice before copying the new correlation key.
+        # Pending request is consumed below, not vetoed.
+        sh_bridge42_withdraw = yes
+        set_variable = { which = sh_trace44_a value = sh_ticket39_a }
+        set_variable = { which = sh_trace44_b value = sh_ticket39_b }
+        set_variable = { which = sh_trace44_c value = sh_ticket39_c }
+        set_variable = { which = sh_trace44_d value = sh_ticket39_d }
+        sh_bridge39_clear = yes
+        set_timed_country_flag = { flag = sh_trace44_live days = 359 }
         set_timed_country_flag = { flag = sh_advice39_$AXIS$ days = 360 }
     }
     else_if = {
@@ -166,13 +176,23 @@ sh_posture42_observe = {
         log = "SIHAI39 exposed \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
     }
     if = {
-        limit = { OR = { has_country_flag = sh_front41_loss has_country_flag = sh_war39_rebuild has_country_flag = sh_refit28_loss has_country_flag = sh_refit28_due has_country_flag = sh_refit28_upgrade has_country_flag = sh_refit28_build } }
+        limit = { OR = { has_country_flag = sh_front41_loss AND = { is_at_war = yes has_country_flag = sh_war39_rebuild } has_country_flag = sh_refit28_loss has_country_flag = sh_refit28_due has_country_flag = sh_refit28_upgrade has_country_flag = sh_refit28_build } }
         log = "SIHAI39 loss \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
     }
     if = {
         limit = {
             is_at_war = yes
             OR = { has_country_flag = sh_call42_recent has_country_flag = sh_aid28_pledged }
+        }
+        # Only a still-pending inbox sampled in this quarter may use
+        # its reply. A prior relief stance cannot stand in for this receipt.
+        if = {
+            limit = {
+                has_country_flag = sh_aid28_delivery
+                has_country_flag = sh_call42_recent
+                NOT = { has_country_flag = sh_posture42_relief }
+            }
+            set_timed_country_flag = { flag = sh_call44_sampled days = 20 }
         }
         log = "SIHAI39 ally_call \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
     }
@@ -241,13 +261,14 @@ sh_posture42_observe = {
     }
 }
 
+# The two November enumerations can draw identical random sequences.
+# Use disjoint first coordinates; Rust still rejects duplicates in either set.
 sh_ticket42_draw = {
     set_timed_country_flag = { flag = sh_ticket39 days = 60 }
-    set_variable_to_random_value = { which = sh_ticket39_a min = 100 max = 999 rounded = yes }
+    set_variable_to_random_value = { which = sh_ticket39_a min = $MIN$ max = $MAX$ rounded = yes }
     set_variable_to_random_value = { which = sh_ticket39_b min = 100 max = 999 rounded = yes }
     set_variable_to_random_value = { which = sh_ticket39_c min = 100 max = 999 rounded = yes }
     set_variable_to_random_value = { which = sh_ticket39_d min = 100 max = 999 rounded = yes }
-    sh_temper31_init = yes
     log = "SIHAI39 ROW \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
 }
 sh_posture42_clear = {
@@ -276,7 +297,8 @@ sh_posture42_rows = {
             NOT = { has_country_flag = sh_ticket39 }
         }
         sh_bridge39_clear = yes
-        sh_ticket42_draw = yes
+        sh_ticket42_draw = { MIN = 550 MAX = 999 }
+        sh_temper31_init = yes
         set_timed_country_flag = { flag = sh_posture42_pending days = 60 }
         if = { limit = { check_variable = { which = sh_mode30 value = 3 } } log = "SIHAI39 recover \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
         else_if = { limit = { check_variable = { which = sh_mode30 value = 4 } } log = "SIHAI39 muster \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
@@ -342,4 +364,15 @@ sh_receipt43_veto = {
     else_if = { limit = { has_country_flag = sh_offer39_hold } log = "SIHAI39 VETO hold \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
     else_if = { limit = { has_country_flag = sh_offer39_prepare } log = "SIHAI39 VETO prepare \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
     else_if = { limit = { has_country_flag = sh_offer39_supply } log = "SIHAI39 VETO supply \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+}
+
+
+# Observational only. A civil receipt cannot count as a vote, an enacted
+# bill cannot count as economic output. Only use same-session tickets.
+sh_trace44_clear = {
+    remove_country_flag = sh_trace44_live
+    clear_variable = sh_trace44_a
+    clear_variable = sh_trace44_b
+    clear_variable = sh_trace44_c
+    clear_variable = sh_trace44_d
 }

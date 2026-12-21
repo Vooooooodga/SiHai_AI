@@ -70,6 +70,7 @@ sh_cancel_session = {
 }
 
 sh_end_plan = {
+    sh_bill44_clear = yes
     sh_task290_release = yes
     sh_account28_close = yes
     if = {
@@ -92,6 +93,7 @@ sh_end_plan = {
     remove_country_flag = sh_access_window
     remove_country_flag = sh_progress_lab
     remove_country_flag = sh_progress_civic
+    remove_country_flag = sh_civic44_pending
     remove_country_flag = sh_progress_firm
     remove_country_flag = sh_progress_pact
     remove_country_flag = sh_progress_site
@@ -133,6 +135,7 @@ sh_temper31_init = {
     }
 }
 sh_aim31_clear = {
+    sh_trace44_clear = yes
     # A revoked mandate cannot be reinstated by its cached advice.
     if = {
         limit = { has_country_flag = sh_ticket39 }
@@ -159,6 +162,7 @@ sh_aim31_clear = {
 # No neighbour, report, trade signature or vote is used to pick a priority.
 # A priority is not a bill and cannot spend resources or authorize an action.
 sh_aim31_choose = {
+    remove_country_flag = sh_selected44_now
     sh_temper31_init = yes
     if = {
         limit = {
@@ -217,6 +221,7 @@ sh_aim31_choose = {
             }
             else = { set_timed_country_flag = { flag = sh_aim31_home days = 900 } }
             log = "SIHAI PRIORITY domestic \\[This.GetName]"
+            if = { limit = { has_country_flag = sh_trace44_live } set_country_flag = sh_selected44_now log = "SIHAI44 SELECT home \\[This.sh_trace44_a] \\[This.sh_trace44_b] \\[This.sh_trace44_c] \\[This.sh_trace44_d]" }
             remove_country_flag = sh_advice39_home
         }
         else_if = {
@@ -233,6 +238,7 @@ sh_aim31_choose = {
             }
             else = { set_timed_country_flag = { flag = sh_aim31_lab days = 900 } }
             log = "SIHAI PRIORITY research \\[This.GetName]"
+            if = { limit = { has_country_flag = sh_trace44_live } set_country_flag = sh_selected44_now log = "SIHAI44 SELECT lab \\[This.sh_trace44_a] \\[This.sh_trace44_b] \\[This.sh_trace44_c] \\[This.sh_trace44_d]" }
             remove_country_flag = sh_advice39_lab
         }
         else_if = {
@@ -249,6 +255,7 @@ sh_aim31_choose = {
             }
             else = { set_timed_country_flag = { flag = sh_aim31_edge days = 900 } }
             log = "SIHAI PRIORITY frontier \\[This.GetName]"
+            if = { limit = { has_country_flag = sh_trace44_live } set_country_flag = sh_selected44_now log = "SIHAI44 SELECT edge \\[This.sh_trace44_a] \\[This.sh_trace44_b] \\[This.sh_trace44_c] \\[This.sh_trace44_d]" }
             remove_country_flag = sh_advice39_edge
         }
         else_if = {
@@ -265,6 +272,7 @@ sh_aim31_choose = {
             }
             else = { set_timed_country_flag = { flag = sh_aim31_exchange days = 900 } }
             log = "SIHAI PRIORITY exchange \\[This.GetName]"
+            if = { limit = { has_country_flag = sh_trace44_live } set_country_flag = sh_selected44_now log = "SIHAI44 SELECT exchange \\[This.sh_trace44_a] \\[This.sh_trace44_b] \\[This.sh_trace44_c] \\[This.sh_trace44_d]" }
             remove_country_flag = sh_advice39_exchange
         }
         # Retain exactly one expiring reason for the next review. Never grants a bill.
@@ -573,29 +581,111 @@ sh_propose = {
     sh_stakes39_clear = yes
 }
 
-sh_enact = {
-    set_timed_country_flag = { flag = sh_access_window days = 40 }
-    # Bind the review to this authorization, independent of monthly pulse ordering.
-    country_event = { id = sihaiwater.142 days = 12 }
-    set_timed_country_flag = { flag = sh_plan_live days = 365 }
-    set_timed_country_flag = { flag = sh_plan_midpoint days = 210 }
-    if = { limit = { sh_028_active = yes } sh_office28_allocate = yes }
-    if = {
-        limit = { sh_028_active = yes is_difficulty > 2 }
-        set_timed_country_flag = { flag = sh_task290_active days = 180 }
-        log = "SIHAI TASK begin \\[This.GetName]"
-        sh_account28_start = yes
+# Keep the proposal's own receipt until its checkpoint. A later November
+# import can replace country advice while a debate or a project is pending.
+sh_bill44_clear = {
+    remove_country_flag = sh_bill44_bound
+    remove_country_flag = sh_bill44_enacted
+    if = { limit = { is_variable_set = sh_bill44_a }
+        clear_variable = sh_bill44_a
+        clear_variable = sh_bill44_b
+        clear_variable = sh_bill44_c
+        clear_variable = sh_bill44_d
     }
-    country_event = { id = sihaiwater.127 days = 150 }
-    if = { limit = { has_country_flag = sh_bill_lab } log = "SIHAI PLAN ENACT LAB \\[This.GetName]" }
-    if = { limit = { has_country_flag = sh_bill_civic } log = "SIHAI PLAN ENACT CIVIC \\[This.GetName]" }
-    if = { limit = { has_country_flag = sh_bill_firm } log = "SIHAI PLAN ENACT FIRM \\[This.GetName]" }
-    if = { limit = { has_country_flag = sh_bill_pact } log = "SIHAI PLAN ENACT PACT \\[This.GetName]" }
-    if = { limit = { has_country_flag = sh_bill_site } log = "SIHAI PLAN ENACT SITE \\[This.GetName]" }
-    if = { limit = { has_country_flag = sh_bill_claim } log = "SIHAI PLAN ENACT CLAIM \\[This.GetName]" }
+}
+sh_bill44_bind = {
+    if = {
+        limit = {
+            has_country_flag = sh_trace44_live
+            is_variable_set = sh_trace44_a
+            is_variable_set = sh_trace44_b
+            is_variable_set = sh_trace44_c
+            is_variable_set = sh_trace44_d
+            sh_direction41_single = yes
+            OR = {
+                has_country_flag = sh_selected44_now
+                AND = { has_country_flag = sh_aim31_home has_country_flag = sh_advice39_home }
+                AND = { has_country_flag = sh_aim31_lab has_country_flag = sh_advice39_lab }
+                AND = { has_country_flag = sh_aim31_exchange has_country_flag = sh_advice39_exchange }
+                AND = { has_country_flag = sh_aim31_edge has_country_flag = sh_advice39_edge }
+            }
+        }
+        set_variable = { which = sh_bill44_a value = sh_trace44_a }
+        set_variable = { which = sh_bill44_b value = sh_trace44_b }
+        set_variable = { which = sh_bill44_c value = sh_trace44_c }
+        set_variable = { which = sh_bill44_d value = sh_trace44_d }
+        set_timed_country_flag = { flag = sh_bill44_bound days = 300 }
+    }
+}
+
+# Recheck both immediate and deferred ratification without reopening the vote.
+sh_enact = {
+    if = {
+        limit = {
+            has_global_flag = sh_runtime40_ready
+            NOT = { has_country_flag = sh_plan_live }
+            sh_direction41_single = yes
+            sh_mode30_civil = yes
+            sh_bill_safe = yes
+        }
+        if = {
+            limit = { has_country_flag = sh_bill44_bound }
+            set_timed_country_flag = { flag = sh_bill44_enacted days = 200 }
+            if = { limit = { has_country_flag = sh_bill_civic } log = "SIHAI44 ENACT civic \\[This.sh_bill44_a] \\[This.sh_bill44_b] \\[This.sh_bill44_c] \\[This.sh_bill44_d]" }
+            if = { limit = { has_country_flag = sh_bill_lab } log = "SIHAI44 ENACT lab \\[This.sh_bill44_a] \\[This.sh_bill44_b] \\[This.sh_bill44_c] \\[This.sh_bill44_d]" }
+            if = { limit = { has_country_flag = sh_bill_firm } log = "SIHAI44 ENACT firm \\[This.sh_bill44_a] \\[This.sh_bill44_b] \\[This.sh_bill44_c] \\[This.sh_bill44_d]" }
+            if = { limit = { has_country_flag = sh_bill_pact } log = "SIHAI44 ENACT pact \\[This.sh_bill44_a] \\[This.sh_bill44_b] \\[This.sh_bill44_c] \\[This.sh_bill44_d]" }
+            if = { limit = { has_country_flag = sh_bill_site } log = "SIHAI44 ENACT site \\[This.sh_bill44_a] \\[This.sh_bill44_b] \\[This.sh_bill44_c] \\[This.sh_bill44_d]" }
+            if = { limit = { has_country_flag = sh_bill_claim } log = "SIHAI44 ENACT claim \\[This.sh_bill44_a] \\[This.sh_bill44_b] \\[This.sh_bill44_c] \\[This.sh_bill44_d]" }
+        }
+        else = { log = "SIHAI44 CARRY existing_direction" }
+        set_timed_country_flag = { flag = sh_access_window days = 40 }
+        # Bind the review to this authorization, independent of monthly pulse ordering.
+        country_event = { id = sihaiwater.142 days = 12 }
+        set_timed_country_flag = { flag = sh_plan_live days = 365 }
+        set_timed_country_flag = { flag = sh_plan_midpoint days = 210 }
+        if = { limit = { sh_028_active = yes } sh_office28_allocate = yes }
+        if = {
+            limit = { sh_028_active = yes is_difficulty > 2 }
+            set_timed_country_flag = { flag = sh_task290_active days = 180 }
+            log = "SIHAI TASK begin \\[This.GetName]"
+            sh_account28_start = yes
+            # Older saves without a complete observation window cannot lose funding.
+            if = {
+                limit = { has_country_flag = sh_bill_civic has_country_flag = sh_account28_unity is_variable_set = sh_account28_low }
+                set_timed_country_flag = { flag = sh_civic44_pending days = 270 }
+            }
+        }
+        country_event = { id = sihaiwater.127 days = 150 }
+        if = { limit = { has_country_flag = sh_bill_lab } log = "SIHAI PLAN ENACT LAB \\[This.GetName]" }
+        if = { limit = { has_country_flag = sh_bill_civic } log = "SIHAI PLAN ENACT CIVIC \\[This.GetName]" }
+        if = { limit = { has_country_flag = sh_bill_firm } log = "SIHAI PLAN ENACT FIRM \\[This.GetName]" }
+        if = { limit = { has_country_flag = sh_bill_pact } log = "SIHAI PLAN ENACT PACT \\[This.GetName]" }
+        if = { limit = { has_country_flag = sh_bill_site } log = "SIHAI PLAN ENACT SITE \\[This.GetName]" }
+        if = { limit = { has_country_flag = sh_bill_claim } log = "SIHAI PLAN ENACT CLAIM \\[This.GetName]" }
+    }
+    else_if = {
+        limit = { NOT = { has_country_flag = sh_plan_live } }
+        sh_end_plan = yes
+        log = "SIHAI PLAN authorization withdrawn"
+    }
+}
+
+# Only completed agendas and adopted traditions protect an active unity
+# plan at the second output review. A hire is not a completed reform.
+sh_civic44_observe = {
+    if = {
+        limit = { has_country_flag = sh_plan_live has_country_flag = sh_bill_civic }
+        if = {
+            limit = { has_country_flag = sh_plan_midpoint }
+            set_timed_country_flag = { flag = sh_progress_civic days = 165 }
+        }
+        remove_country_flag = sh_civic44_pending
+    }
 }
 
 sh_review_bill = {
+    sh_bill44_bind = yes
     if = { limit = { sh_bill41_aligned = no } sh_end_plan = yes log = "SIHAI PLAN direction mismatch" }
     else_if = { limit = { sh_mandate28_scrutiny = yes } sh_mandate28_defer = yes }
     else_if = { limit = { sh_needs_signoff = yes } sh_signoff = yes }

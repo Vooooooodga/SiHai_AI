@@ -422,7 +422,7 @@ mod win64 {
             let folder = exe.parent().ok_or("missing Steam directory")?;
             ordinary_file(exe)?;
             ordinary_dir(isolated)?;
-            if !exe.ends_with("stellaris.exe") || !folder.to_string_lossy().replace('/',"\\")
+            if !exe.file_name().is_some_and(|name| name.eq_ignore_ascii_case("stellaris.exe")) || !folder.to_string_lossy().replace('/',"\\")
                 .to_ascii_lowercase().ends_with("\\steamapps\\common\\stellaris") {
                 return Err("expected Steam library steamapps/common/Stellaris/stellaris.exe");
             }

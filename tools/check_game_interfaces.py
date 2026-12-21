@@ -1449,10 +1449,13 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
     for record in re.findall(r'log = "SIHAI39 ([^"]+)"', bridge):
         if record not in ('BEGIN', 'END'):
             expect(record.endswith(' '+ticket_suffix), 'Untagged bridge record: '+record)
+    pieces(effects['sh_posture42_rows'], 'sh_ticket42_draw = { MIN = 550 MAX = 999 }')
+    pieces(effects['sh_ticket42_draw'], 'which = sh_ticket39_a min = $MIN$ max = $MAX$ rounded = yes')
+    pieces(rust, '(id[0] < 550) != facts.contains("civil")')
     pieces(bridge, 'SIHAI39 ROW '+ticket_suffix, 'SIHAI39 DONE '+ticket_suffix)
     pieces(chooser,' + 2*n(&format!("{axis}_path"))','if has(&format!("{axis}_blocked")) { continue; }')
     expect(export.count('OR = { has_country_flag = sh_temper31_')==4 and
-           export.count('sh_temper31_')==5 and ' + n(&format!("{axis}_temper"))' in chooser,
+           export.count('sh_temper31_')==6 and 'sh_ticket42_draw = { MIN = 100 MAX = 549 } sh_temper31_init = yes' in export and ' + n(&format!("{axis}_temper"))' in chooser,
            'Review temperament contribution to Rust ranking')
     pieces(triggers['sh_direction34_review'],'sh_new_mandate','sh_bloc_changed','is_democratic_authority')
     for key in ['edge','home','exchange','lab']:
@@ -2461,14 +2464,17 @@ def check(game, docs):
            'Review documented random-value syntax and country scope')
     draw = re.compile(
         r'\bset_variable_to_random_value\s*=\s*\{\s*which\s*=\s*'
-        r'(sh_(?:runtime40|ticket39)_[abcd])\s+min\s*=\s*100\s+'
-        r'max\s*=\s*999\s+rounded\s*=\s*yes\s*\}')
+        r'(sh_(?:runtime40|ticket39)_[abcd])\s+min\s*=\s*(?:100|\$MIN\$)\s+'
+        r'max\s*=\s*(?:999|\$MAX\$)\s+rounded\s*=\s*yes\s*\}')
     expected_draws = []
     for module, prefix in [('runtime','runtime40'),('bridge','ticket39')]:
         expected = sorted('sh_'+prefix+'_'+key for key in 'abcd')
         path = local/'scripted_effects'/('sihai_'+module+'.txt')
         expect(sorted(draw.findall(read(path))) == expected,
                'Review ticket bounds, rounding or variables in '+path.name)
+        for key in expected:
+            bounds = '$MIN$ max = $MAX$' if key == 'sh_ticket39_a' else '100 max = 999'
+            expect('which = '+key+' min = '+bounds+' rounded = yes' in read(path), 'Invalid bounds for '+key)
         expected_draws.extend(expected)
     expect(sorted(draw.findall(commands)) == sorted(expected_draws)
            and len(re.findall(r'\bset_variable_to_random_value\s*=', commands)) == len(expected_draws),

@@ -129,7 +129,7 @@ country_event = {
     trigger = { has_global_flag = sh_runtime40_ready sh_active = yes }
     immediate = {
         set_timed_country_flag = { flag = sh_agenda_done days = 380 }
-        if = { limit = { has_country_flag = sh_plan_midpoint has_country_flag = sh_bill_civic } set_timed_country_flag = { flag = sh_progress_civic days = 165 } }
+        sh_civic44_observe = yes
     }
 }
 
@@ -166,7 +166,7 @@ country_event = {
     trigger = { has_global_flag = sh_runtime40_ready sh_active = yes }
     immediate = {
         set_timed_country_flag = { flag = sh_tradition_seen days = 380 }
-        if = { limit = { has_country_flag = sh_plan_midpoint has_country_flag = sh_bill_civic } set_timed_country_flag = { flag = sh_progress_civic days = 165 } }
+        sh_civic44_observe = yes
     }
 }
 
@@ -233,6 +233,13 @@ country_event = {
             limit = { sh_task290_live = yes }
             log = "SIHAI TASK checkpoint [Root.GetName]"
             sh_task290_release = yes
+        }
+        if = {
+            limit = { has_country_flag = sh_bill44_bound has_country_flag = sh_bill44_enacted }
+            if = { limit = { has_country_flag = sh_bill_civic has_country_flag = sh_progress_civic } log = "SIHAI44 CHECKPOINT civic_progress [This.sh_bill44_a] [This.sh_bill44_b] [This.sh_bill44_c] [This.sh_bill44_d]" }
+            else_if = { limit = { has_country_flag = sh_bill_lab has_country_flag = sh_progress_lab } log = "SIHAI44 CHECKPOINT lab_progress [This.sh_bill44_a] [This.sh_bill44_b] [This.sh_bill44_c] [This.sh_bill44_d]" }
+            else = { log = "SIHAI44 CHECKPOINT no_tracked_signal [This.sh_bill44_a] [This.sh_bill44_b] [This.sh_bill44_c] [This.sh_bill44_d]" }
+            sh_bill44_clear = yes
         }
         remove_country_flag = sh_plan_midpoint
         # A new proposal is a step, not a successful vote. Actual passage
@@ -492,6 +499,22 @@ country_event = {
         }
         if = { limit = { has_country_flag = sh_stage48_defend } sh_rally48_try = yes }
         else_if = { limit = { sh_mode30_muster = yes has_country_flag = sh_w30_muster } sh_rally48_try = yes }
+        remove_country_flag = sh_selected44_now
+        # Observe only after arbitration; do not rescore or submit another bill.
+        if = {
+            limit = { has_country_flag = sh_trace44_live }
+            if = { limit = { has_country_flag = sh_bill44_enacted } log = "SIHAI44 REVIEW enacted [This.sh_trace44_a] [This.sh_trace44_b] [This.sh_trace44_c] [This.sh_trace44_d]" }
+            else_if = { limit = { has_country_flag = sh_plan_live NOT = { has_country_flag = sh_bill44_bound } } log = "SIHAI44 REVIEW carry [This.sh_trace44_a] [This.sh_trace44_b] [This.sh_trace44_c] [This.sh_trace44_d]" }
+            else_if = { limit = { has_country_flag = sh_mode30_valid check_variable = { which = sh_mode30 value = 6 } } log = "SIHAI44 REVIEW emergency [This.sh_trace44_a] [This.sh_trace44_b] [This.sh_trace44_c] [This.sh_trace44_d]" }
+            else_if = { limit = { sh_task290_live = yes } log = "SIHAI44 REVIEW busy [This.sh_trace44_a] [This.sh_trace44_b] [This.sh_trace44_c] [This.sh_trace44_d]" }
+            else_if = { limit = { sh_mode30_inputs = yes } log = "SIHAI44 REVIEW inputs [This.sh_trace44_a] [This.sh_trace44_b] [This.sh_trace44_c] [This.sh_trace44_d]" }
+            else_if = { limit = { sh_mode30_civil = no } log = "SIHAI44 REVIEW noncivil [This.sh_trace44_a] [This.sh_trace44_b] [This.sh_trace44_c] [This.sh_trace44_d]" }
+            else_if = { limit = { sh_direction41_single = no } log = "SIHAI44 REVIEW no_direction [This.sh_trace44_a] [This.sh_trace44_b] [This.sh_trace44_c] [This.sh_trace44_d]" }
+            else_if = { limit = { sh_route50_pause = yes } log = "SIHAI44 REVIEW reserve [This.sh_trace44_a] [This.sh_trace44_b] [This.sh_trace44_c] [This.sh_trace44_d]" }
+            else_if = { limit = { OR = { has_country_flag = sh_vote_open has_country_flag = sh_debate } } log = "SIHAI44 REVIEW debate [This.sh_trace44_a] [This.sh_trace44_b] [This.sh_trace44_c] [This.sh_trace44_d]" }
+            else_if = { limit = { sh_treasury = no } log = "SIHAI44 REVIEW budget [This.sh_trace44_a] [This.sh_trace44_b] [This.sh_trace44_c] [This.sh_trace44_d]" }
+            else = { log = "SIHAI44 REVIEW no_enactment [This.sh_trace44_a] [This.sh_trace44_b] [This.sh_trace44_c] [This.sh_trace44_d]" }
+        }
         sh_input38_explain = yes
         # Scope is always this AI. No peer identities or hidden foreign data.
         if = {
@@ -587,11 +610,38 @@ country_event = {
             if = {
                 limit = { is_variable_set = sh_account28_now }
                 if = { limit = { has_country_flag = sh_bill_lab } sh_account28_revise = { TOPIC = lab } }
-                else_if = { limit = { has_country_flag = sh_bill_civic } sh_account28_revise = { TOPIC = civic } }
+                else_if = {
+                    limit = { has_country_flag = sh_bill_civic }
+                    sh_account28_revise = { TOPIC = civic }
+                    # Stop only this bill's unity focus and discretionary budgets.
+                    # No new proposal, no reset of the long-term strategic aim,
+                    # no cancellation of production or unrelated commitments.
+                    if = {
+                        limit = {
+                            has_country_flag = sh_account28_unity
+                            has_country_flag = sh_account28_down
+                            check_variable = { which = sh_account28_now value < sh_account28_low }
+                            has_country_flag = sh_civic44_pending
+                            NOR = {
+                                has_country_flag = sh_account28_up
+                                has_country_flag = sh_plan_midpoint
+                            }
+                            sh_direction41_single = yes
+                            has_country_flag = sh_aim31_home
+                            sh_mode30_civil = yes
+                            sh_bill41_aligned = yes
+                        }
+                        remove_country_flag = sh_bill_civic
+                        remove_country_flag = sh_plan_live
+                        remove_country_flag = sh_progress_civic
+                        log = "SIHAI PLAN civic release after two low unity observations"
+                    }
+                }
                 else_if = { limit = { has_country_flag = sh_bill_firm } sh_account28_revise = { TOPIC = firm } }
                 clear_variable = sh_account28_now
             }
         }
+        remove_country_flag = sh_civic44_pending
         sh_account28_close = yes
     }
 }

@@ -185,6 +185,9 @@ fn compile(log: &str, civil_window: bool) -> Result<(String, Proposals), &'stati
         if modes != 1 || (facts.contains("civil") && !civil_window) {
             return Err("ambiguous or off-calendar strategic state");
         }
+        if (id[0] < 550) != facts.contains("civil") {
+            return Err("wrong request class for ticket");
+        }
         let axis = if facts.contains("civil") {
             let Some(plan) = choose(&facts,id) else { continue };
             plan

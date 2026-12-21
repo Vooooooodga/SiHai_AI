@@ -5,6 +5,7 @@ sh_dispatch28_cancel = {
     remove_country_flag = sh_dispatch28_due
     remove_country_flag = sh_dispatch28_aged
     remove_country_flag = sh_dispatch28_consult
+    remove_country_flag = sh_dispatch44_named
     remove_country_flag = sh_dispatch28_fund
     remove_country_flag = sh_dispatch28_reviewed
     remove_country_flag = sh_dispatch28_unseen
@@ -122,6 +123,12 @@ sh_dispatch28_local_loss = {
         limit = { is_difficulty > 4 }
         remove_country_flag = sh_dispatch28_witness
         set_timed_country_flag = { flag = sh_dispatch28_witness days = 60 }
+        # Answer on day 26, decision on day 48. Reserve 22 days for
+        # delivery and deliberation out of the original 60-day lifetime.
+        remove_country_flag = sh_dispatch44_fresh
+        set_timed_country_flag = { flag = sh_dispatch44_fresh days = 38 }
+        remove_country_flag = sh_dispatch44_loss@from
+        set_timed_country_flag = { flag = sh_dispatch44_loss@from days = 38 }
     }
     if = {
         limit = {
@@ -188,6 +195,13 @@ sh_dispatch28_ask = {
             set_timed_country_flag = { flag = sh_pace days = 28 }
             set_timed_country_flag = { flag = sh_dispatch28_consult_rest days = 360 }
             set_timed_country_flag = { flag = sh_dispatch28_consult days = 34 }
+            # Bind the question once. Changing government mid-conversation
+            # cannot turn a specific question into a generic one.
+            if = {
+                limit = { has_country_flag = sh_dispatch28_unseen sh_role44_verify = yes }
+                set_timed_country_flag = { flag = sh_dispatch44_named days = 34 }
+                log = "SIHAI DISPATCH asked about named crisis"
+            }
             set_timed_country_flag = { flag = sh_dispatch28_asked@prev days = 34 }
         }
         country_event = { id = sihaiwater.417 days = 8 scopes = { from = root } }

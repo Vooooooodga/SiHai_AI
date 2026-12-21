@@ -96,7 +96,7 @@ impl Calendar {
             if verdict == "VETO" { self.vetoed += 1; } else { self.accepted += 1; }
             return Ok(());
         }
-        if day != 16 || !matches!(month,2|5|8|11) || !(self.first..=self.last).contains(&year) {
+        if day != 14 || !matches!(month,2|5|8|11) || !(self.first..=self.last).contains(&year) {
             return Err("off-calendar batch");
         }
         if token == "BEGIN" {
@@ -161,8 +161,6 @@ pub(super) fn start(mut args: impl Iterator<Item=OsString>, resume:bool) -> Resu
             commands.push_str(&format!("{year}.{month:02}.02 = \"effect sh_runtime40_ping = yes\"\n"));
             commands.push_str(&format!("{year}.{month:02}.14 = \"effect_file sihai40_{year}_{month}.txt\"\n"));
             if matches!(month,2|5|8|11) {
-                let effect = if month==11 { "sh_bridge39_export" } else { "sh_posture42_export" };
-                commands.push_str(&format!("{year}.{month:02}.16 = \"effect {effect} = yes\"\n"));
                 commands.push_str(&format!("{year}.{month:02}.28 = \"effect_file sihai39_{year}_{month}.txt\"\n"));
             }
         }

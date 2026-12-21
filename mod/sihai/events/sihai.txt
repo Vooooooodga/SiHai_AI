@@ -19,7 +19,7 @@ country_event = {
         if = {
             limit = { years_passed < 1 NOT = { has_global_flag = sh_boot_registered } }
             set_timed_global_flag = { flag = sh_boot_registered days = 3 }
-            log = "SIHAI REGISTER 0.43.0 first eligible AI"
+            log = "SIHAI REGISTER 0.44.0 first eligible AI"
         }
     }
 }

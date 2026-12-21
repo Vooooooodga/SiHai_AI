@@ -51,8 +51,15 @@ impl Lease {
             let id = ticket(fields)?;
             if !runtime.ready()? { return Err("multithread runtime not verified"); }
             let [a,b,c,d] = id;
+            // Export only inside the successful ACK branch, never on a
+            // stale lease or a skipped first partial month after resume.
+            let (annual, quarterly) = match month {
+                11 => ("yes", "no"),
+                2 | 5 | 8 => ("no", "yes"),
+                _ => ("no", "no"),
+            };
             publish(root,&format!("sihai40_{year}_{month}.txt"),
-                &format!("sh_runtime40_ack = {{ A = {a} B = {b} C = {c} D = {d} }}\n"))?;
+                &format!("sh_runtime40_ack = {{ A = {a} B = {b} C = {c} D = {d} ANNUAL = {annual} QUARTERLY = {quarterly} }}\n"))?;
             self.issued = Some((year,month,id));
         } else if let Some(fields) = token.strip_prefix("ACK ") {
             if day!=14 || self.issued != Some((year,month,ticket(fields)?)) {

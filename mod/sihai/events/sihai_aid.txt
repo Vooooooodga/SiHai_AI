@@ -159,67 +159,92 @@ country_event = {
         sh_028_active = yes
         sh_aid28_channel = yes
         from = { NOT = { has_country_flag = sh_aid28_human@root } }
-        sh_sortie28_ready = yes
-        fromfrom = { sh_sortie28_target = yes }
     }
     immediate = {
-        set_timed_country_flag = { flag = sh_call42_recent days = 110 }
-        remove_country_flag = sh_aid28_delivery
+        # Remember a lawful request even when the watch slot is busy. The
+        # recipient's 125-day inbox cooldown exceeds both 110-day records.
         if = {
-            limit = { sh_role44_hold = yes }
-            log = "SIHAI ROLE defender requires equal reserve [Root.GetName] / [From.GetName]"
+            limit = { NOT = { has_country_flag = sh_call44_source@from } }
+            set_timed_country_flag = { flag = sh_call42_recent days = 110 }
+            set_timed_country_flag = { flag = sh_call44_source@from days = 110 }
         }
-        random_owned_fleet = {
-            limit = { sh_sortie28_fleet = yes }
-            if = {
-                limit = {
-                    sh_sortie28_reserve = yes
-                    can_access_system = fromfrom
-                    sh_sortie39_flank = yes
-                    sh_sortie39_overstretch = no
-                    sh_aid46_capital = yes
-                }
-                random_list = {
-                    45 = {
-                        # Only bias an already eligible watch. A posture does
-                        # not certify allied combat or command a fleet.
-                        modifier = { factor = 1.45 root = { sh_posture42_relief = yes NOT = { sh_risk46 = { MONTHS = 6 } } } }
-                        modifier = { factor = 0.7 root = { sh_posture42_press = yes } }
-                        modifier = { factor = 1.5 root = { has_country_flag = sh_joint_reserve } }
-                        modifier = { factor = 1.4 root = { is_militarist = yes } }
-                        modifier = { factor = 0.7 root = { is_pacifist = yes } }
-                        modifier = { factor = 1.35 root = { is_xenophile = yes } }
-                        modifier = { factor = 1.2 root = { NOT = { sh_aid35_credit = { PEER = from } } OR = { has_country_flag = sh_aid28_proven@from sh_sol_reliable = { ALLY = from } } } }
-                        modifier = { factor = 1.4 root = { from = { is_ai = yes } sh_aid35_credit = { PEER = from } } }
-                        modifier = { factor = 1.600 root = { from = { sh_player28 = yes } sh_aid35_credit = { PEER = from } check_variable = { which = sihai_trust_gain_mult value = 1.5 } } }
-                        modifier = { factor = 1.500 root = { from = { sh_player28 = yes } sh_aid35_credit = { PEER = from } check_variable = { which = sihai_trust_gain_mult value = 1.25 } } }
-                        modifier = { factor = 1.400 root = { from = { sh_player28 = yes } sh_aid35_credit = { PEER = from } check_variable = { which = sihai_trust_gain_mult value = 1 } } }
-                        modifier = { factor = 1.360 root = { from = { sh_player28 = yes } sh_aid35_credit = { PEER = from } check_variable = { which = sihai_trust_gain_mult value = 0.9 } } }
-                        modifier = { factor = 1.320 root = { from = { sh_player28 = yes } sh_aid35_credit = { PEER = from } check_variable = { which = sihai_trust_gain_mult value = 0.8 } } }
-                        modifier = { factor = 1.260 root = { from = { sh_player28 = yes } sh_aid35_credit = { PEER = from } check_variable = { which = sihai_trust_gain_mult value = 0.65 } } }
-                        modifier = { factor = 1.200 root = { from = { sh_player28 = yes } sh_aid35_credit = { PEER = from } check_variable = { which = sihai_trust_gain_mult value = 0.5 } } }
-                        modifier = { factor = 0.6 root = { is_difficulty > 4 def_war_exhaustion_sum > 0.35 } }
-                        modifier = { factor = 1.35 root = { sh_role44_stake = { PEER = from } } }
-                        modifier = { factor = 1.2 root = { sh_role44_outreach = yes } }
-                        sh_sortie28_send = yes
-                    }
-                    35 = {
-                        modifier = { factor = 1.4 root = { from = { is_ai = yes } sh_aid35_reserve = { PEER = from } } }
-                        modifier = { factor = 1.240 root = { from = { sh_player28 = yes } sh_aid35_reserve = { PEER = from } check_variable = { which = sihai_grudge_mult value = 0.6 } } }
-                        modifier = { factor = 1.400 root = { from = { sh_player28 = yes } sh_aid35_reserve = { PEER = from } check_variable = { which = sihai_grudge_mult value = 1 } } }
-                        modifier = { factor = 1.500 root = { from = { sh_player28 = yes } sh_aid35_reserve = { PEER = from } check_variable = { which = sihai_grudge_mult value = 1.25 } } }
-                        modifier = { factor = 1.600 root = { from = { sh_player28 = yes } sh_aid35_reserve = { PEER = from } check_variable = { which = sihai_grudge_mult value = 1.5 } } }
-                        modifier = { factor = 1.800 root = { from = { sh_player28 = yes } sh_aid35_reserve = { PEER = from } check_variable = { which = sihai_grudge_mult value = 2 } } }
-                        modifier = { factor = 2.000 root = { from = { sh_player28 = yes } sh_aid35_reserve = { PEER = from } check_variable = { which = sihai_grudge_mult value = 2.5 } } }
-                        log = "SIHAI AID declined watch [Root.GetName]"
-                    }
-                }
+        if = {
+            limit = {
+                sh_sortie28_ready = yes
+                fromfrom = { sh_sortie28_target = yes }
             }
-            else = { log = "SIHAI AID reserve, route or capital veto [Root.GetName]" }
+            remove_country_flag = sh_aid28_delivery
+            if = {
+                limit = { sh_role44_hold = yes }
+                log = "SIHAI ROLE defender requires equal reserve [Root.GetName] / [From.GetName]"
+            }
+            random_owned_fleet = {
+                limit = { sh_sortie28_fleet = yes }
+                if = {
+                    limit = {
+                        sh_sortie28_reserve = yes
+                        can_access_system = fromfrom
+                        sh_sortie39_flank = yes
+                        sh_sortie39_overstretch = no
+                        sh_aid46_capital = yes
+                    }
+                    random_list = {
+                        45 = {
+                            # Only bias an already eligible watch. A posture does
+                            # not certify allied combat or command a fleet.
+                            modifier = { factor = 1.45 root = { has_country_flag = sh_call44_source@from has_country_flag = sh_call44_sampled NOT = { has_country_flag = sh_posture42_pending } sh_posture42_relief = yes NOT = { sh_risk46 = { MONTHS = 6 } } } }
+                            modifier = { factor = 0.7 root = { sh_posture42_press = yes } }
+                            modifier = { factor = 1.5 root = { has_country_flag = sh_joint_reserve } }
+                            modifier = { factor = 1.4 root = { is_militarist = yes } }
+                            modifier = { factor = 0.7 root = { is_pacifist = yes } }
+                            modifier = { factor = 1.35 root = { is_xenophile = yes } }
+                            modifier = { factor = 1.2 root = { NOT = { sh_aid35_credit = { PEER = from } } OR = { has_country_flag = sh_aid28_proven@from sh_sol_reliable = { ALLY = from } } } }
+                            modifier = { factor = 1.4 root = { from = { is_ai = yes } sh_aid35_credit = { PEER = from } } }
+                            modifier = { factor = 1.600 root = { from = { sh_player28 = yes } sh_aid35_credit = { PEER = from } check_variable = { which = sihai_trust_gain_mult value = 1.5 } } }
+                            modifier = { factor = 1.500 root = { from = { sh_player28 = yes } sh_aid35_credit = { PEER = from } check_variable = { which = sihai_trust_gain_mult value = 1.25 } } }
+                            modifier = { factor = 1.400 root = { from = { sh_player28 = yes } sh_aid35_credit = { PEER = from } check_variable = { which = sihai_trust_gain_mult value = 1 } } }
+                            modifier = { factor = 1.360 root = { from = { sh_player28 = yes } sh_aid35_credit = { PEER = from } check_variable = { which = sihai_trust_gain_mult value = 0.9 } } }
+                            modifier = { factor = 1.320 root = { from = { sh_player28 = yes } sh_aid35_credit = { PEER = from } check_variable = { which = sihai_trust_gain_mult value = 0.8 } } }
+                            modifier = { factor = 1.260 root = { from = { sh_player28 = yes } sh_aid35_credit = { PEER = from } check_variable = { which = sihai_trust_gain_mult value = 0.65 } } }
+                            modifier = { factor = 1.200 root = { from = { sh_player28 = yes } sh_aid35_credit = { PEER = from } check_variable = { which = sihai_trust_gain_mult value = 0.5 } } }
+                            modifier = { factor = 0.6 root = { is_difficulty > 4 def_war_exhaustion_sum > 0.35 } }
+                            modifier = { factor = 1.35 root = { sh_role44_stake = { PEER = from } } }
+                            modifier = { factor = 1.2 root = { sh_role44_outreach = yes } }
+                            sh_sortie28_send = yes
+                        }
+                        35 = {
+                            modifier = { factor = 1.4 root = { from = { is_ai = yes } sh_aid35_reserve = { PEER = from } } }
+                            modifier = { factor = 1.240 root = { from = { sh_player28 = yes } sh_aid35_reserve = { PEER = from } check_variable = { which = sihai_grudge_mult value = 0.6 } } }
+                            modifier = { factor = 1.400 root = { from = { sh_player28 = yes } sh_aid35_reserve = { PEER = from } check_variable = { which = sihai_grudge_mult value = 1 } } }
+                            modifier = { factor = 1.500 root = { from = { sh_player28 = yes } sh_aid35_reserve = { PEER = from } check_variable = { which = sihai_grudge_mult value = 1.25 } } }
+                            modifier = { factor = 1.600 root = { from = { sh_player28 = yes } sh_aid35_reserve = { PEER = from } check_variable = { which = sihai_grudge_mult value = 1.5 } } }
+                            modifier = { factor = 1.800 root = { from = { sh_player28 = yes } sh_aid35_reserve = { PEER = from } check_variable = { which = sihai_grudge_mult value = 2 } } }
+                            modifier = { factor = 2.000 root = { from = { sh_player28 = yes } sh_aid35_reserve = { PEER = from } check_variable = { which = sihai_grudge_mult value = 2.5 } } }
+                            log = "SIHAI AID declined watch [Root.GetName]"
+                        }
+                    }
+                }
+                else = { log = "SIHAI AID reserve, route or capital veto [Root.GetName]" }
+            }
+            if = {
+                limit = { NOT = { has_country_flag = sh_sortie28_live } }
+                log = "SIHAI AID no watch opened [Root.GetName]"
+            }
         }
-        if = {
-            limit = { NOT = { has_country_flag = sh_sortie28_live } }
-            log = "SIHAI AID no watch opened [Root.GetName]"
+        # No second draw after a refusal, route veto or fleet selection.
+        # One recheck for a temporarily unavailable watch, on delivery
+        # day 22 of 24. Never extend the ticket or postpone a ready watch.
+        else_if = {
+            limit = {
+                NOT = { has_country_flag = sh_call44_wait }
+                sh_mode30_war = yes
+                sh_mode30_alarm = no
+                NOT = { has_country_flag = sh_sortie28_rest }
+                fromfrom = { sh_sortie28_target = yes }
+            }
+            set_timed_country_flag = { flag = sh_call44_wait days = 20 }
+            country_event = { id = sihaiwater.443 days = 16 scopes = { from = from fromfrom = fromfrom fromfromfrom = fromfromfrom } }
+            log = "SIHAI AID one readiness recheck"
         }
     }
 }
