@@ -1308,7 +1308,8 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
     pieces(bodies[6],'limit = { sh_028_active = yes is_nomadic = no } sh_mode30_tick = yes if = { limit = { has_country_flag = sh_d35_ready } sh_balance31_review = yes }')
     expect(bodies[6].count('sh_mode30_tick = yes') == 1 and 'sh_basic34_tick' not in bodies[6],
            'Exactly one monthly FSM for all seven levels')
-    pieces(effects['sh_basic34_tick'],'sh_mode30_alarm = yes } sh_mode30_enter = { CODE = 6 }','is_at_war = yes } sh_mode30_enter = { CODE = 5 }')
+    pieces(effects['sh_basic34_tick'],'sh_mode30_alarm = yes } sh_mode30_enter = { CODE = 6 }',
+           'is_at_war = yes NOT = { AND = { has_country_flag = sh_mode30_valid check_variable = { which = sh_mode30 value = 6 } } } } sh_mode30_enter = { CODE = 5 }')
     expect('sh_mode30_tick' not in effects['sh_basic34_tick'] and effects['sh_basic34_tick'].count('sh_mode30_enter') == 2, 'Off-cycle escalation only')
     for event in (8,125):
         pieces(bodies[event],'sh_basic34_tick = yes')
@@ -1485,6 +1486,16 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
     # A civil/military nonce prefix must not itself favor any tied option.
     expect(rust.count('let ticket = tie_draws(ticket);') == 2, 'Review independent tie scoring')
     pieces(rust, 'has("front_clear")', 'has("front_advantage")', 'has("multiple_wars")')
+    # A declined call cannot turn into a new appeal later in the quarter.
+    active_call = 'OR = { AND = { has_country_flag = sh_aid28_delivery has_country_flag = sh_call44_wait } has_country_flag = sh_aid28_pledged }'
+    for path in (effects['sh_posture42_observe'], triggers['sh_posture42_can_relief']):
+        pieces(path, active_call)
+    pieces(bodies[443], 'has_country_flag = sh_aid28_ticket@from has_country_flag = sh_call44_sampled',
+            'sh_posture42_relief = yes', 'remove_country_flag = sh_aid28_delivery')
+    expect('remove_country_flag = sh_aid28_delivery' not in bodies[443].split('sh_posture42_relief = yes')[0],
+           'Do not consume the delivery before scoring the relief reply')
+    expect('sh_call42_recent' not in state_text and 'sh_call44_source' not in state_text,
+           'The delivery ticket owns the lifetime of the request')
     pieces(effects['sh_posture42_observe'], 'sh_front46_clear = yes', 'sh_front46_advantage = yes')
     pieces(triggers['sh_front46_clear'], 'any_war_participant', 'is_at_war_with = prev',
            'sh_trend_fresh = { PEER = prev INTEL = relative_fleet }', 'sh_war_load = no')

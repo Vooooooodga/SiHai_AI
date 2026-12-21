@@ -1331,7 +1331,7 @@ sh_posture42_front = {
     sh_posture42_reserve = yes
 }
 sh_posture42_can_relief = {
-    OR = { has_country_flag = sh_call42_recent has_country_flag = sh_aid28_pledged }
+    OR = { AND = { has_country_flag = sh_aid28_delivery has_country_flag = sh_call44_wait } has_country_flag = sh_aid28_pledged }
     sh_posture42_front = yes
 }
 # In the participant block PREV is the war, PREVPREV the observing AI.

@@ -195,14 +195,14 @@ sh_posture42_observe = {
     if = {
         limit = {
             is_at_war = yes
-            OR = { has_country_flag = sh_call42_recent has_country_flag = sh_aid28_pledged }
+            OR = { AND = { has_country_flag = sh_aid28_delivery has_country_flag = sh_call44_wait } has_country_flag = sh_aid28_pledged }
         }
         # Only a still-pending inbox sampled in this quarter may use
         # its reply. A prior relief stance cannot stand in for this receipt.
         if = {
             limit = {
                 has_country_flag = sh_aid28_delivery
-                has_country_flag = sh_call42_recent
+                has_country_flag = sh_call44_wait
                 NOT = { has_country_flag = sh_posture42_relief }
             }
             set_timed_country_flag = { flag = sh_call44_sampled days = 20 }

@@ -161,19 +161,12 @@ country_event = {
         from = { NOT = { has_country_flag = sh_aid28_human@root } }
     }
     immediate = {
-        # Remember a lawful request even when the watch slot is busy. The
-        # recipient's 125-day inbox cooldown exceeds both 110-day records.
-        if = {
-            limit = { NOT = { has_country_flag = sh_call44_source@from } }
-            set_timed_country_flag = { flag = sh_call42_recent days = 110 }
-            set_timed_country_flag = { flag = sh_call44_source@from days = 110 }
-        }
         if = {
             limit = {
                 sh_sortie28_ready = yes
                 fromfrom = { sh_sortie28_target = yes }
             }
-            remove_country_flag = sh_aid28_delivery
+            # Keep delivery live through scoring. Acceptance or refusal closes it.
             if = {
                 limit = { sh_role44_hold = yes }
                 log = "SIHAI ROLE defender requires equal reserve [Root.GetName] / [From.GetName]"
@@ -192,7 +185,7 @@ country_event = {
                         45 = {
                             # Only bias an already eligible watch. A posture does
                             # not certify allied combat or command a fleet.
-                            modifier = { factor = 1.45 root = { has_country_flag = sh_call44_source@from has_country_flag = sh_call44_sampled NOT = { has_country_flag = sh_posture42_pending } sh_posture42_relief = yes NOT = { sh_risk46 = { MONTHS = 6 } } } }
+                            modifier = { factor = 1.45 root = { has_country_flag = sh_aid28_ticket@from has_country_flag = sh_call44_sampled NOT = { has_country_flag = sh_posture42_pending } sh_posture42_relief = yes NOT = { sh_risk46 = { MONTHS = 6 } } } }
                             modifier = { factor = 0.7 root = { sh_posture42_press = yes } }
                             modifier = { factor = 1.5 root = { has_country_flag = sh_joint_reserve } }
                             modifier = { factor = 1.4 root = { is_militarist = yes } }
@@ -228,6 +221,7 @@ country_event = {
             }
             if = {
                 limit = { NOT = { has_country_flag = sh_sortie28_live } }
+                remove_country_flag = sh_aid28_delivery remove_country_flag = sh_call44_sampled
                 log = "SIHAI AID no watch opened [Root.GetName]"
             }
         }
@@ -242,10 +236,12 @@ country_event = {
                 NOT = { has_country_flag = sh_sortie28_rest }
                 fromfrom = { sh_sortie28_target = yes }
             }
+            # Only the original 24-day delivery and live ticket allow a retry.
             set_timed_country_flag = { flag = sh_call44_wait days = 20 }
             country_event = { id = sihaiwater.443 days = 16 scopes = { from = from fromfrom = fromfrom fromfromfrom = fromfromfrom } }
             log = "SIHAI AID one readiness recheck"
         }
+        else = { remove_country_flag = sh_aid28_delivery remove_country_flag = sh_call44_sampled }
     }
 }
 

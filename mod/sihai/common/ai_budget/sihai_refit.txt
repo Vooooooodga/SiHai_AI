@@ -51,7 +51,7 @@ sh_refit28_build_alloys = {
         sh_refit28_replace = yes
         sh_refit28_ordered = no
         sh_yard_alternative = yes
-        NOR = { sh_bid33_sihai_muster30_alloys = yes sh_bid33_sihai_plan_aid_alloys = yes AND = { OR = { sh_mode30_civil = yes sh_mode30_defence = yes } sh_security_window = yes } sh_bid33_sihai_dispatch_alloys = yes }
+        NOR = { sh_bid33_sihai_muster30_alloys = yes sh_bid33_sihai_plan_aid_alloys = yes AND = { OR = { sh_mode30_civil = yes sh_mode30_defence = yes } sh_mode30_muster = no sh_security_window = yes } sh_bid33_sihai_dispatch_alloys = yes }
     }
     weight = {
         weight = 0.08
@@ -72,7 +72,7 @@ sh_refit28_build_food = {
         sh_refit28_replace = yes
         sh_refit28_ordered = no
         sh_yard_alternative = yes
-        NOR = { sh_bid33_sihai_muster30_food = yes sh_bid33_sihai_plan_aid_food = yes AND = { OR = { sh_mode30_civil = yes sh_mode30_defence = yes } sh_bio_window = yes } sh_bid33_sihai_dispatch_food = yes }
+        NOR = { sh_bid33_sihai_muster30_food = yes sh_bid33_sihai_plan_aid_food = yes AND = { OR = { sh_mode30_civil = yes sh_mode30_defence = yes } sh_mode30_muster = no sh_bio_window = yes } sh_bid33_sihai_dispatch_food = yes }
     }
     weight = {
         weight = 0.08

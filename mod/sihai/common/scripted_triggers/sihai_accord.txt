@@ -465,12 +465,30 @@ sh_pass37_prefer_lab = {
 # Each policy family reserves one attempt before callbacks, including a
 # failed request. Independent families can progress in parallel. Legacy
 # campaigns without a monthly controller retain the original mode fallback.
+# A delayed policy can outlive peace, a war or a mobilisation order.
+# Deny the write until the existing monthly controller has caught up.
+# This check never changes the master state or consumes a cooldown.
 sh_policy36_ready = {
-    is_ai = yes
+    sh_active = yes
     OR = {
-        NOT = { has_country_flag = sh_campaign_028 }
-        is_nomadic = yes
-        has_country_flag = sh_mode30_valid
+        sh_unmanaged36 = yes
+        AND = {
+            has_country_flag = sh_mode30_valid
+            OR = {
+                AND = { check_variable = { which = sh_mode30 value = 0 } is_at_war = no sh_mode30_alarm = no }
+                AND = { check_variable = { which = sh_mode30 value = 3 } is_at_war = no sh_mode30_alarm = no }
+                # Inline the muster window to keep nested stance checks within eight calls.
+                AND = {
+                    check_variable = { which = sh_mode30 value = 4 }
+                    has_country_flag = sh_w30_window
+                    has_country_flag = sh_w30_committed
+                    NOT = { has_country_flag = sh_w30_hold }
+                    sh_peace39_clear = yes
+                }
+                AND = { check_variable = { which = sh_mode30 value = 5 } is_at_war = yes sh_mode30_alarm = no }
+                AND = { check_variable = { which = sh_mode30 value = 6 } sh_mode30_alarm = yes }
+            }
+        }
     }
 }
 sh_policy36_foreign = {

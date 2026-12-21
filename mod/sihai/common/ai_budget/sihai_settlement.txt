@@ -68,7 +68,7 @@ sh_settle_outpost_alloys = {
         sh_028_active = yes
         sh_settle_room = yes
         sh_settle_outpost_cost = yes
-        NOR = { AND = { OR = { sh_mode30_civil = yes sh_mode30_defence = yes } sh_fortify = yes country_uses_bio_ships = no has_resource = { type = alloys amount > 550 } has_monthly_income = { resource = alloys value > 6 } } }
+        NOR = { AND = { OR = { sh_mode30_civil = yes sh_mode30_defence = yes } sh_mode30_muster = no sh_fortify = yes country_uses_bio_ships = no has_resource = { type = alloys amount > 550 } has_monthly_income = { resource = alloys value > 6 } } }
     }
     weight = { weight = 0.05 }
 }

@@ -1,6 +1,7 @@
 # ROOT responder; all paths have rechecked the original request and identity.
 sh_aid28_accept = {
     remove_country_flag = sh_aid28_delivery
+    remove_country_flag = sh_call44_sampled
     remove_country_flag = sh_aid28_ticket@from
     set_timed_country_flag = { flag = sh_aid28_pledged days = 100 }
     set_timed_country_flag = { flag = sh_aid28_watch@from days = 100 }
@@ -75,6 +76,7 @@ sh_aid28_recognise = {
 # Keep quiet periods and the separate 720-day deployment limit.
 sh_aid28_stop = {
     remove_country_flag = sh_aid28_delivery
+    remove_country_flag = sh_call44_sampled
     remove_country_flag = sh_aid28_seed
     remove_country_flag = sh_aid28_outbox
     remove_country_flag = sh_aid28_origin
@@ -83,6 +85,11 @@ sh_aid28_stop = {
     remove_country_flag = sh_sortie28_live
 }
 sh_aid28_disconnect = {
+    if = {
+        limit = { has_country_flag = sh_aid28_ticket@$PEER$ }
+        remove_country_flag = sh_aid28_delivery
+        remove_country_flag = sh_call44_sampled
+    }
     if = {
         limit = { has_country_flag = sh_aid28_invited@$PEER$ }
         remove_country_flag = sh_aid28_open
@@ -113,6 +120,7 @@ sh_aid28_resign = {
     if = {
         limit = { has_country_flag = sh_aid28_ticket@$PEER$ }
         remove_country_flag = sh_aid28_delivery
+        remove_country_flag = sh_call44_sampled
     }
     if = {
         limit = { has_country_flag = sh_aid28_watch@$PEER$ }

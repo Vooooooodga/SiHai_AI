@@ -1111,7 +1111,15 @@ sh_basic34_tick = {
             log = "SIHAI BALANCE urgent \\[This.GetName]"
         }
     }
-    else_if = { limit = { is_at_war = yes } sh_mode30_enter = { CODE = 5 } }
+    # Only the monthly arbiter can release a live emergency. An annual
+    # review or a second declaration of war is not a recovery observation.
+    else_if = {
+        limit = {
+            is_at_war = yes
+            NOT = { AND = { has_country_flag = sh_mode30_valid check_variable = { which = sh_mode30 value = 6 } } }
+        }
+        sh_mode30_enter = { CODE = 5 }
+    }
 }
 
 # Only the monthly pulse may count a calm observation. A single good
