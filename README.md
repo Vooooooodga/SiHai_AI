@@ -1,6 +1,6 @@
 # 四海 AI
 
-《群星》4.6.2（9281）单机开发试玩版 0.62.0。电脑帝国会根据资源、文化、历史交往和战况选择发展方向。资源不足时可先补供给，遇到危机时会重新检查原来的计划。
+《群星》4.6.2（9281）单机开发试玩版 0.63.0。电脑帝国会根据资源、文化、历史交往和战况选择发展方向。资源不足时可先补供给，遇到危机时会重新检查原来的计划。
 
 [Windows x64 开发包](playtest/SihaiAI-Windows-x64.zip) · [Apple Silicon 源码包](playtest/SihaiAI-playtest.zip) · [Windows 玩法](FRIENDS.zh.md) · [启动与回退](PLAYTEST.zh.md) · [玩法变化](CHANGES_FOR_PLAYERS.md)
 
@@ -8,4 +8,4 @@
 
 需要多线程插件 v1.2.0 和距离矩阵。Windows 已包含 Rust 程序，限普通本地 NTFS 路径。Mac 需要指定入口。两端本版均未实机验收。
 
-[架构与发布检查](research/BELIEF-062.zh.md) · [旧版决策实测](research/MAC-049.zh.md) · [65 项验收条件](research/ACCEPTANCE.zh.md)
+[架构与发布检查](research/PROJECTS-063.zh.md) · [旧版决策实测](research/MAC-049.zh.md) · [65 项验收条件](research/ACCEPTANCE.zh.md)
