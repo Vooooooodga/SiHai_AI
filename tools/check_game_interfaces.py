@@ -1492,6 +1492,12 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
     for good in ('energy','minerals','food','alloys','consumer_goods'):
         pieces(bridge, 'has_country_flag = sh_gap32_'+good+' sh_gap32_'+good+' = yes')
     pieces(chooser, 'has("repair_review")','cost - input_cost + continuity')
+    # Retire the ambiguous legacy signal even in campaigns imported mid-plan.
+    expect('sh_progress_civic' not in state_text and state_text.count('flag = sh_reform49_seen days = 165') == 1,
+           'Only a verified civic milestone can record progress')
+    expect(state_text.count('sh_civic44_observe = yes') == 2 and
+           all('sh_civic44_observe = yes' in bodies[e] for e in (131,134)),
+           'Civic progress must originate at agenda completion or tradition adoption')
     # A declined call cannot turn into a new appeal later in the quarter.
     active_call = 'OR = { AND = { has_country_flag = sh_aid28_delivery has_country_flag = sh_call44_wait } has_country_flag = sh_aid28_pledged }'
     for path in (effects['sh_posture42_observe'], triggers['sh_posture42_can_relief']):

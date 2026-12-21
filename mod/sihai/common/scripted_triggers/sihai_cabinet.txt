@@ -229,7 +229,7 @@ sh_cab39_staff_backing = {
         }
         AND = {
             has_country_flag = sh_bill_civic
-            has_country_flag = sh_progress_civic
+            has_country_flag = sh_reform49_seen
             OR = { has_valid_civic = civic_police_state has_ethic = ethic_fanatic_authoritarian has_valid_civic = civic_byzantine_bureaucracy }
         }
     }

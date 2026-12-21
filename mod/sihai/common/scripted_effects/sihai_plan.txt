@@ -92,7 +92,7 @@ sh_end_plan = {
     if = { limit = { has_country_flag = sh_access_window } log = "SIHAI REVIEW cancelled before dispatch" }
     remove_country_flag = sh_access_window
     remove_country_flag = sh_progress_lab
-    remove_country_flag = sh_progress_civic
+    remove_country_flag = sh_reform49_seen
     remove_country_flag = sh_civic44_pending
     remove_country_flag = sh_progress_firm
     remove_country_flag = sh_progress_pact
@@ -678,7 +678,7 @@ sh_civic44_observe = {
         limit = { has_country_flag = sh_plan_live has_country_flag = sh_bill_civic }
         if = {
             limit = { has_country_flag = sh_plan_midpoint }
-            set_timed_country_flag = { flag = sh_progress_civic days = 165 }
+            set_timed_country_flag = { flag = sh_reform49_seen days = 165 }
         }
         remove_country_flag = sh_civic44_pending
     }
@@ -772,7 +772,7 @@ sh_learn_plan = {
         }
         else_if = {
             limit = {
-                has_country_flag = sh_progress_civic
+                has_country_flag = sh_reform49_seen
                 OR = {
                     AND = { has_country_flag = sh_account28_terms sh_account28_room = yes }
                     AND = { NOT = { has_country_flag = sh_account28_terms } sh_bill_safe = yes }

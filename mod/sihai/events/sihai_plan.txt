@@ -149,14 +149,14 @@ country_event = {
     }
 }
 
+# Retain the old leader event ID for existing campaigns. Hiring a
+# leader no longer counts as completing an agenda or adopting a tradition.
 leader_event = {
     id = sihaiwater.133
     hide_window = yes
     is_triggered_only = yes
-    trigger = { has_global_flag = sh_runtime40_ready exists = owner owner = { sh_active = yes has_country_flag = sh_plan_midpoint } }
-    immediate = {
-        owner = { if = { limit = { has_country_flag = sh_plan_midpoint has_country_flag = sh_bill_civic } set_timed_country_flag = { flag = sh_progress_civic days = 165 } } }
-    }
+    trigger = { always = no }
+    immediate = { }
 }
 
 country_event = {
@@ -236,7 +236,7 @@ country_event = {
         }
         if = {
             limit = { has_country_flag = sh_bill44_bound has_country_flag = sh_bill44_enacted }
-            if = { limit = { has_country_flag = sh_bill_civic has_country_flag = sh_progress_civic } log = "SIHAI44 CHECKPOINT civic_progress [This.sh_bill44_a] [This.sh_bill44_b] [This.sh_bill44_c] [This.sh_bill44_d]" }
+            if = { limit = { has_country_flag = sh_bill_civic has_country_flag = sh_reform49_seen } log = "SIHAI44 CHECKPOINT civic_progress [This.sh_bill44_a] [This.sh_bill44_b] [This.sh_bill44_c] [This.sh_bill44_d]" }
             else_if = { limit = { has_country_flag = sh_bill_lab has_country_flag = sh_progress_lab } log = "SIHAI44 CHECKPOINT lab_progress [This.sh_bill44_a] [This.sh_bill44_b] [This.sh_bill44_c] [This.sh_bill44_d]" }
             else = { log = "SIHAI44 CHECKPOINT no_tracked_signal [This.sh_bill44_a] [This.sh_bill44_b] [This.sh_bill44_c] [This.sh_bill44_d]" }
             sh_bill44_clear = yes
@@ -680,7 +680,7 @@ country_event = {
                         }
                         remove_country_flag = sh_bill_civic
                         remove_country_flag = sh_plan_live
-                        remove_country_flag = sh_progress_civic
+                        remove_country_flag = sh_reform49_seen
                         log = "SIHAI PLAN civic release after two low unity observations"
                     }
                 }
