@@ -97,7 +97,25 @@ impl Calendar {
         }
         Ok(())
     }
-    pub(super) fn reload(&mut self) -> Result<()> {
+    // A jump can interrupt a return, not legitimize a malformed export.
+    // Keep the consecutive failed-return guard across a forward gap.
+    pub(super) fn check_gap(&mut self) -> Result<()> {
+        if self.current.is_some() { return Err("unfinished quarterly export"); }
+        if let Some(slot) = self.published {
+            if !self.imported || !self.pending.is_empty() {
+                let lost = !self.imported || self.accepted + self.vetoed == 0;
+                if self.missed_batch && lost { return Err("two consecutive batches without a confirmed return"); }
+                self.missed_batch = lost;
+                self.unconfirmed += 1;
+                eprintln!("Interrupted {}.{:02}: accepted {}, vetoed {}, missing {}, imported {}",
+                    slot.0, slot.1, self.accepted, self.vetoed, self.pending.len(), self.imported);
+            } else {
+                self.missed_batch = false;
+            }
+        }
+        Ok(())
+    }
+    pub(super) fn reload(&mut self, forward_gap: bool) -> Result<()> {
         self.retire()?;
         self.epoch=self.epoch.checked_add(1).ok_or("too many loads")?;
         eprintln!("Load epoch {}: discarding {} outstanding tickets",self.epoch,self.pending.len());
@@ -105,7 +123,7 @@ impl Calendar {
         self.published=None;
         self.due=None;
         self.manual=false;
-        self.missed_batch=false;
+        if !forward_gap { self.missed_batch=false; }
         self.imported=false;
         self.pending.clear();
         self.data.clear();
@@ -417,7 +435,7 @@ fn watch(root: PathBuf,first:u32,last:u32,seconds:u32,resume:bool,runtime:&mut s
                             || !(1..=30).contains(&d) { return Err("unexpected load or invalid date"); }
                         let next = if d<2 { (y,m) } else if m==12 { (y+1,1) } else { (y,m+1) };
                         if next.0>last { return Err("no complete activation window remains"); }
-                        state.reload()?;
+                        state.reload(false)?;
                         lease = super::heartbeat::Lease::default();
                         lease.start(next)?;
                         // Scheduled imports from before the load have no matching export.

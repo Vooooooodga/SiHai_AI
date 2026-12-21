@@ -68,6 +68,7 @@ def review(log):
     fronts = {}
     epoch = 0
     previous_ping = None
+    last_confirmed = None
     challenge = {}
     receipts = set()
     batches = {}
@@ -104,11 +105,16 @@ def review(log):
                 issues.append((date,'unexpected bridge source'))
                 continue
             if family == '43':
+                if body == 'DISCARD_TRACE':
+                    totals['saved trace discarded'] += 1
+                if body == 'REANCHOR':
+                    totals['fresh handshake requested'] += 1
                 # A forward load also invalidates prior military tickets.
                 if body == 'RESUME' and 'sihai_start.txt line:' in line:
                     if previous_ping is not None:
                         epoch += 1
                     previous_ping = None
+                    last_confirmed = None
                     last_observed = None
                 continue
             if family == '50' and (tag != 'OBS' or len(cells) != 6 or cells[1] not in OBSERVATIONS):
@@ -119,8 +125,14 @@ def review(log):
                 continue
             if family == '40' and tag == 'PING':
                 now = tuple(map(int,date.split('.')))
+                month_id = now[0]*12 + now[1]
                 if previous_ping and now <= previous_ping:
                     epoch += 1
+                    last_confirmed = None
+                elif last_confirmed is not None and month_id > last_confirmed + 2:
+                    print('Forward gap before',date,'months since last ACK',month_id-last_confirmed)
+                    epoch += 1
+                    last_confirmed = None
                 previous_ping = now
             year,month,day = map(int,date.split('.'))
             slot = (epoch,year,month)
@@ -150,6 +162,7 @@ def review(log):
                         issues.append((date,'unmatched monthly receipt'))
                     else:
                         receipts.add(slot)
+                        last_confirmed = year*12 + month
                 else:
                     expected = None if tag=='BEGIN' else 'BEGIN'
                     if month not in (2,5,8,11) or day!=14 or slot not in receipts or challenge.get(slot)!=nonce or batches.get(slot)!=expected:

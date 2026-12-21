@@ -9,7 +9,21 @@ sh_bridge39_clear = {
     clear_variable = sh_ticket39_c
     clear_variable = sh_ticket39_d
 }
+# A saved trace is not a decision made by this session.
+sh_epoch53_reset = {
+    if = {
+        limit = { has_country_flag = sh_trace44_live }
+        log = "SIHAI43 DISCARD_TRACE"
+    }
+    sh_trace44_clear = yes
+    remove_country_flag = sh_consult39_rest
+}
 sh_bridge39_forget = {
+    remove_country_flag = sh_call44_sampled
+    if = {
+        limit = { has_country_flag = sh_port51_watch }
+        every_owned_starbase = { limit = { sh_port51_sample = yes } sh_port51_drop = yes }
+    }
     sh_bridge39_clear = yes
     sh_bridge42_withdraw = yes
 }

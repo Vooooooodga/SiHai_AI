@@ -1122,7 +1122,7 @@ def check_reports(base, local, events, links, ids, docs):
     print('Budget gates:',len(budget),'online and',len(local45),'local-only')
     bodies = {}
     for kind,body,depth in blocks(events):
-        if depth or not kind.endswith('_event'):
+        if depth or (kind != 'event' and not kind.endswith('_event')):
             continue
         ref = re.search(r'\bid\s*=\s*sihaiwater\.(\d+)\b', body)
         if ref:
@@ -1593,6 +1593,12 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
     expect('remove_country_flag = sh_advice39_' not in effects['sh_aim31_choose'],
            'Same-day project selection lost the accepted direction')
     pieces(bodies[125], 'sh_review47_pending days = 95', 'id = sihaiwater.554 days = 90')
+    pieces(effects['sh_epoch53_reset'], 'sh_trace44_clear = yes', 'remove_country_flag = sh_consult39_rest')
+    for reset in (effects['sh_runtime40_ack'], bodies[550]):
+        pieces(reset, 'sh_epoch53_reset = yes','sh_bridge39_forget = yes')
+        expect(reset.index('sh_epoch53_reset') < reset.index('sh_bridge39_forget'),
+               'A saved trace must never produce a current withdrawal')
+    pieces(effects['sh_bridge39_forget'], 'remove_country_flag = sh_call44_sampled','every_owned_starbase','sh_port51_drop = yes')
     pieces(effects['sh_trace44_clear'], 'remove_country_flag = sh_review47_pending')
     pieces(bodies[554], 'has_global_flag = sh_runtime40_ready', 'has_country_flag = sh_review47_pending',
            'has_country_flag = sh_trace44_live', 'sh_bill_ready = yes', 'sh_task290_live = no',

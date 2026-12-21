@@ -45,11 +45,12 @@ sh_runtime40_ack = {
         }
         if = {
             limit = { always = $RESET$ }
+            log = "SIHAI43 REANCHOR"
             remove_country_flag = sh_runtime40_announced
             every_country = {
                 limit = { is_country_type = default is_ai = yes has_country_flag = sh_start }
+                sh_epoch53_reset = yes
                 sh_bridge39_forget = yes
-                remove_country_flag = sh_consult39_rest
             }
         }
         log = "SIHAI40 ACK \\[This.sh_runtime40_a] \\[This.sh_runtime40_b] \\[This.sh_runtime40_c] \\[This.sh_runtime40_d]"

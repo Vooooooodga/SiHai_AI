@@ -38,8 +38,8 @@ impl Lease {
         }
         if let Some(fields) = token.strip_prefix("PING ") {
             if closing { return Err("unprocessed activation request at exit"); }
-            // The first handshake is strict. Once established, permit one
-            // missing month. Never issue twice for a date, even after loss.
+            // One missed month can reuse the calendar. Longer gaps need a
+            // new epoch, never a catch-up loop or a renewal of old intent.
             let now = year*12+month;
             if day!=2 { return Err("off-calendar challenge"); }
             let id = ticket(fields)?;
@@ -47,11 +47,16 @@ impl Lease {
             // Some in-game loads omit the load on_action. Only a fresh,
             // dated engine challenge can establish a new timeline.
             let rewind = self.confirmed.is_some_and(|(y,m)| now <= y*12+m);
-            if rewind {
-                if self.last_ack == Some(id) || self.issued.is_some_and(|(_,_,prior)| prior==id) {
-                    return Err("replayed outstanding challenge");
+            let skipped = self.confirmed.is_some_and(|(y,m)| now > y*12+m+2);
+            if self.last_ack == Some(id) || self.issued.is_some_and(|(_,_,prior)| prior==id) {
+                return Err("replayed outstanding challenge");
+            }
+            if rewind || skipped {
+                if skipped {
+                    calendar.check_gap()?;
+                    eprintln!("Forward gap after {:?}; invalidating outstanding work", self.confirmed);
                 }
-                calendar.reload()?;
+                calendar.reload(skipped)?;
                 *self = Self::default();
                 self.start((year,month))?;
                 eprintln!("Re-anchoring at {year}.{month}.2; waiting for a fresh receipt");
@@ -66,7 +71,7 @@ impl Lease {
                 eprintln!("{year}.{month:02}: activation gap; abandoning old request, awaiting fresh ACK");
             }
             let incomplete = calendar.advance((year,month),self.first_quarter()?)?;
-            let partial = if incomplete || gap { "yes" } else { "no" };
+            let partial = if incomplete || gap || skipped { "yes" } else { "no" };
             let [a,b,c,d] = id;
             // Export only inside the successful ACK branch, never on a
             // stale lease or a skipped first partial month after resume.
@@ -75,7 +80,7 @@ impl Lease {
                 2 | 5 | 8 => ("no", "yes"),
                 _ => ("no", "no"),
             };
-            let reset = if rewind { "yes" } else { "no" };
+            let reset = if rewind || skipped { "yes" } else { "no" };
             let manual = if calendar.take_manual() { "yes" } else { "no" };
             calendar.send(format!("sihai40_{year}_{month}.txt"),
                 format!("sh_runtime40_ack = {{ A = {a} B = {b} C = {c} D = {d} ANNUAL = {annual} QUARTERLY = {quarterly} PARTIAL = {partial} MANUAL = {manual} RESET = {reset} }}\n"))?;
