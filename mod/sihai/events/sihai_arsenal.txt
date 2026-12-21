@@ -61,6 +61,7 @@ country_event = {
                 has_country_flag = sh_service28_read_peer@from
                 sh_service28_pair = yes
                 any_war = { has_war_flag = sh_service28_read@root sh_campaign_opposed = yes }
+                sh_mode30_defence = yes
                 sh_refit_means = yes
             }
             sh_choose_adaptation = yes

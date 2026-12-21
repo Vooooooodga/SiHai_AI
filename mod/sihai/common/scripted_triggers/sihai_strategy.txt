@@ -99,6 +99,7 @@ sh_local_capacity = {
     OR = { root = { is_gestalt = yes } sh_crew31_city = yes }
 }
 sh_shortage_again = {
+    sh_mode30_supply = yes
     sh_civil_room = yes
     is_gestalt = no
     OR = {
@@ -109,7 +110,8 @@ sh_shortage_again = {
     }
 }
 sh_academic_room = {
-    sh_civil_room = yes
+    sh_mode30_build = yes
+    OR = { sh_civil_room = yes sh_science30_office = yes }
     sh_rationing = no
     sh_treasury = yes
     sh_bill_safe = yes
@@ -243,6 +245,7 @@ sh_line_evidence = {
     }
 }
 sh_can_reform_line = {
+    sh_mode30_war = yes
     sh_line_adaptation = yes
     sh_policy_room = yes
     sh_screen_means = yes
@@ -262,6 +265,7 @@ sh_can_reform_line = {
 
 # One-time geography check in a national review. Never scan systems inside a budget rule.
 sh_relay_gap = {
+    sh_mode30_civil = yes
     is_difficulty > 2
     sh_early = no
     has_technology = tech_hyper_relays
@@ -454,4 +458,41 @@ sh_waiting_on_vendor = {
     NOT = { has_intel = { who = from intel = resource_production } }
     NOT = { sh_disputed = { PEER = from } }
     from = { sh_quote28_partner = yes }
+}
+
+# Dedicated access to the current bill, not a general executive bypass.
+sh_science30_office = {
+    has_country_flag = sh_mode30_valid
+    check_variable = { which = sh_mode30 value = 0 }
+    sh_task290_live = yes
+    has_country_flag = sh_bill_lab
+    is_wilderness_empire = no
+    is_difficulty > 2
+    sh_active = yes
+    is_nomadic = no
+    sh_free = yes
+    NOR = {
+        has_country_flag = sh_hold
+        has_country_flag = sh_debate
+        has_country_flag = sh_vote_open
+        has_country_flag = sh_counting
+        has_country_flag = sh_observing
+        has_country_flag = sh_field
+        has_country_flag = sh_ward_pending
+        has_country_flag = sh_orbit_funding
+        has_country_flag = sh_access_window
+        has_country_flag = sh_access_out
+        has_country_flag = sh_gate_due
+        has_country_flag = sh_study_pending
+        has_country_flag = sh_joint_reserve
+        has_country_flag = sh_strategy_rest
+    }
+    is_at_war = no
+    sh_urgent_front = no
+    NOR = {
+        has_country_flag = sh_after_war
+        sh_funds28_need = yes
+        has_country_flag = sh_hazard
+        has_country_flag = sh_caution
+    }
 }

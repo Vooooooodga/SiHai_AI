@@ -352,7 +352,8 @@ def check(require_upgrade=False, candidate=None):
                            ('0.28.47 candidate', baseline('5864056')),
                            ('0.28.48 candidate', baseline('ff4ba18')),
                            ('0.28.49 candidate', baseline('3dcfbe1')),
-                           ('0.28.50 candidate', baseline('01e4c45'))]:
+                           ('0.28.50 candidate', baseline('01e4c45')),
+                           ('0.29.0 candidate', baseline('d7add71'))]:
         version = label.split()[0]
         past, names, markers, legacy_reads, values, args, queued = index(scripts)
         changed = {k: (past[k], events.get(k)) for k in sorted(past) if events.get(k) != past[k]}
@@ -368,6 +369,20 @@ def check(require_upgrade=False, candidate=None):
         missing = then - forms
         print('  delayed forms',len(then),'including template destinations',len({x[1] for x in then}),
               'old forms not scheduled today',sorted(missing))
+        merged = {('country_event','sihaiwater.312',62,'from = from'),
+                  ('country_event','sihaiwater.313',65,'from = from')}
+        old_route = ('country_event','sihaiwater.192',360,'from = from')
+        if old_route in missing:
+            require(('country_event','sihaiwater.192',260,'from = from') in forms and
+                    'sh_late_return = yes' in bodies['sihaiwater.192'], 'Review old route receipt')
+            missing.remove(old_route)
+        if missing & merged:
+            require(('country_event','sihaiwater.313',62,'from = from') in forms and
+                    all('sh_first_review@root' in bodies['sihaiwater.'+i] for i in ('312','313')),
+                    'Review consolidated reply')
+            missing -= merged
+            queued = queued - {'sihaiwater.312'}
+        legacy_reads = legacy_reads - {('has','country','sh_missed@'+who) for who in ('prev','root','$PEER$')}
         # .195 stays on the vendor. Earlier versions queued it at send time.
         # 0.28.3+ queues on the vendor after receipt by the buyer 12 days later.
         old195 = ('country_event','sihaiwater.195',96,'from = from')
@@ -445,7 +460,7 @@ def check(require_upgrade=False, candidate=None):
             retired.add(('country',old))
             legacy_reads = legacy_reads - {('remove','country',old)}
             print('  conditionally mapped .412 FROM to .31 selected human PREV, 1800 days. Live identity unverified.')
-        if label.startswith('0.28'):
+        if label.startswith(('0.28', '0.29', '0.30')):
             require(queued <= pending and args <= bindings, label + ' lost delay or argument')
             if version != '0.28.0':
                 require(legacy_reads <= reads, label + ' lost flag use')
@@ -456,7 +471,7 @@ def check(require_upgrade=False, candidate=None):
             print('  sh_local_rest retained as a read lock')
             require(re.search(r'has_planet_flag\s*=\s*sh_local_rest\s', text),
                     'Legacy planet lock no longer honored')
-        if scripts is old or label.startswith(('0.26', '0.28')):
+        if scripts is old or label.startswith(('0.26', '0.28', '0.29', '0.30')):
             keys = ('common/static_modifiers/sihai_difficulty.txt', 'common/script_values/sihai_difficulty.txt')
             for key in keys:
                 require(key in current and current[key] == scripts[key], label + ' difficulty content changed: ' + key)

@@ -3,7 +3,7 @@ sh_settle_colony_alloys = {
     resource = alloys
     type = expenditure
     category = colonies
-    potential = {
+    potential = { sh_mode30_build = yes
         sh_col47_window = yes
     }
     weight = { weight = 0.09 }
@@ -13,7 +13,7 @@ sh_settle_colony_energy = {
     resource = energy
     type = expenditure
     category = colonies
-    potential = {
+    potential = { sh_mode30_build = yes
         sh_col47_window = yes
         sh_col47_machine = yes
     }
@@ -23,7 +23,7 @@ sh_settle_colony_food = {
     resource = food
     type = expenditure
     category = colonies
-    potential = {
+    potential = { sh_mode30_build = yes
         sh_col47_window = yes
         sh_col47_machine = no
         is_lithoid_empire = no
@@ -34,7 +34,7 @@ sh_settle_colony_minerals = {
     resource = minerals
     type = expenditure
     category = colonies
-    potential = {
+    potential = { sh_mode30_build = yes
         sh_col47_window = yes
         sh_col47_machine = no
         is_lithoid_empire = yes
@@ -45,7 +45,7 @@ sh_settle_colony_consumer_goods = {
     resource = consumer_goods
     type = expenditure
     category = colonies
-    potential = {
+    potential = { sh_mode30_build = yes
         sh_col47_window = yes
         is_gestalt = no
     }
@@ -55,7 +55,7 @@ sh_settle_outpost_alloys = {
     resource = alloys
     type = expenditure
     category = starbases
-    potential = {
+    potential = { sh_mode30_build = yes
         has_country_flag = sh_settle_funding
         has_country_flag = sh_settle_outpost
         sh_028_active = yes
@@ -68,7 +68,7 @@ sh_settle_outpost_influence = {
     resource = influence
     type = expenditure
     category = stations
-    potential = {
+    potential = { sh_mode30_build = yes
         has_country_flag = sh_settle_funding
         has_country_flag = sh_settle_outpost
         sh_028_active = yes
@@ -81,7 +81,7 @@ sh_settle_habitat_alloys = {
     resource = alloys
     type = expenditure
     category = megastructures_habitat
-    potential = {
+    potential = { sh_mode30_build = yes
         has_country_flag = sh_settle_funding
         has_country_flag = sh_settle_habitat
         sh_028_active = yes
@@ -94,7 +94,7 @@ sh_settle_habitat_influence = {
     resource = influence
     type = expenditure
     category = megastructures_habitat
-    potential = {
+    potential = { sh_mode30_build = yes
         has_country_flag = sh_settle_funding
         has_country_flag = sh_settle_habitat
         sh_028_active = yes
@@ -107,7 +107,7 @@ sh_settle_nexus_alloys = {
     resource = alloys
     type = expenditure
     category = megastructures
-    potential = {
+    potential = { sh_mode30_build = yes
         has_country_flag = sh_settle_funding
         has_country_flag = sh_settle_nexus
         sh_028_active = yes

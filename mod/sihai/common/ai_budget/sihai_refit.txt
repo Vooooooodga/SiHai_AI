@@ -3,7 +3,7 @@ sh_refit28_upgrade_alloys = {
     resource = alloys
     type = expenditure
     category = ship_upgrades
-    potential = {
+    potential = { sh_mode30_supply = yes
         has_country_flag = sh_refit28_upgrade
         sh_028_active = yes
         sh_refit28_room = yes
@@ -21,7 +21,7 @@ sh_refit28_upgrade_food = {
     resource = food
     type = expenditure
     category = ship_upgrades
-    potential = {
+    potential = { sh_mode30_supply = yes
         has_country_flag = sh_refit28_upgrade
         sh_028_active = yes
         country_uses_bio_ships = yes
@@ -36,7 +36,7 @@ sh_refit28_build_alloys = {
     resource = alloys
     type = expenditure
     category = ships
-    potential = {
+    potential = { sh_mode30_supply = yes
         has_country_flag = sh_refit28_build
         sh_028_active = yes
         country_uses_bio_ships = no
@@ -51,7 +51,7 @@ sh_refit28_build_food = {
     resource = food
     type = expenditure
     category = ships
-    potential = {
+    potential = { sh_mode30_supply = yes
         has_country_flag = sh_refit28_build
         sh_028_active = yes
         country_uses_bio_ships = yes

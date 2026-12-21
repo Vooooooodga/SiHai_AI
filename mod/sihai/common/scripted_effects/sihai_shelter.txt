@@ -58,7 +58,7 @@ sh_choose_asylum = {
             modifier = { factor = 1.5 has_defensive_pact = from }
             modifier = { factor = 1.5 is_difficulty > 3 has_country_flag = sh_helped@from }
             modifier = { factor = 1.3 is_difficulty > 3 has_country_flag = sh_warned@from }
-            modifier = { factor = 0.6 is_difficulty > 3 has_country_flag = sh_missed@from }
+            modifier = { factor = 0.6 is_difficulty > 3 has_country_flag = sh_late_peer@from }
             modifier = { factor = 0.5 has_country_flag = sh_guard }
             set_policy = { policy = refugees option = refugees_allowed cooldown = yes }
             if = {

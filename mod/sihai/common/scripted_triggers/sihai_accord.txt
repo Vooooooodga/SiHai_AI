@@ -167,6 +167,7 @@ sh_access_recipient = {
 }
 
 sh_access_start = {
+    sh_mode30_build = yes
     is_difficulty > 1
     has_country_flag = sh_plan_live
     OR = {

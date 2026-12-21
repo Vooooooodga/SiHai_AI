@@ -180,7 +180,7 @@ country_event = {
                 NOR = { has_country_flag = sh_arm43_busy has_country_flag = sh_strategy_rest has_country_flag = sh_reset }
             }
             if = {
-                limit = { sh_arm43_danger = yes sh_arm43_funds = yes sh_yard_alternative = yes }
+                limit = { sh_mode30_civil = yes sh_arm43_danger = yes sh_arm43_funds = yes sh_yard_alternative = yes }
                 sh_arm43_prepare = yes
             }
             else_if = { limit = { sh_arm43_offer = yes } sh_arm43_border = yes }
@@ -195,13 +195,21 @@ ship_event = {
     is_triggered_only = yes
     trigger = {
         exists = owner
-        owner = { has_country_flag = sh_arm43_ready sh_028_active = yes }
+        owner = { sh_028_active = yes OR = { has_country_flag = sh_arm43_ready AND = { has_country_flag = sh_w30_ship sh_mode30_muster = yes } } }
         sh_refit28_own = { COUNTRY = root.owner }
     }
     immediate = {
         owner = {
-            remove_country_flag = sh_arm43_ready
-            log = "SIHAI ARM own launch during watch [Root.Owner.GetName]"
+            if = {
+                limit = { has_country_flag = sh_w30_ship sh_mode30_muster = yes }
+                remove_country_flag = sh_w30_ship
+                log = "SIHAI MUSTER own launch observed [Root.Owner.GetName]"
+            }
+            if = {
+                limit = { has_country_flag = sh_arm43_ready }
+                remove_country_flag = sh_arm43_ready
+                log = "SIHAI ARM own launch during watch [Root.Owner.GetName]"
+            }
         }
     }
 }

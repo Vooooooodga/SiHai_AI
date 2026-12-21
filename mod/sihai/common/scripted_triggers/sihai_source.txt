@@ -1,7 +1,7 @@
 # THIS recipient, ROOT supplier. Neither foreign stocks nor sender-only decisions.
 sh_double_check = {
     OR = {
-        AND = { is_difficulty > 1 has_country_flag = sh_missed@root }
+        AND = { is_difficulty > 1 has_country_flag = sh_late_peer@root }
         AND = {
             is_difficulty > 3
             has_country_flag = sh_outlook_mixed

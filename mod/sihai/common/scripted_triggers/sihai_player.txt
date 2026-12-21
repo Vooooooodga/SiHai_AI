@@ -38,6 +38,8 @@ sh_player28_link = {
 # A bilateral agreement (from the native acceptance callback) can also prompt
 # an ordinary invitation. The player manages access through vanilla diplomacy.
 sh_player28_invite = {
+    # A fresh invitation after signing a pact, never a response to a letter.
+    sh_mode30_civil = yes
     sh_028_active = yes
     is_difficulty > 1
     sh_access_ready = yes

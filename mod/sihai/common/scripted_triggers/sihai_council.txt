@@ -1,6 +1,7 @@
 # Country scope. A reserve protects recruitment and traditions. It does
 # not buy agenda progress. Vanilla decides when and whether to launch.
 sh_council28_room = {
+    sh_mode30_civil = yes
     sh_028_active = yes
     is_difficulty > 2
     has_paragon_dlc = yes

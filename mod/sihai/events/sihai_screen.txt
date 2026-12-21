@@ -27,6 +27,7 @@ country_event = {
         remove_country_flag = sh_screen_decide@from
         if = {
             limit = {
+                sh_mode30_defence = yes
                 sh_screen_owner = yes
                 sh_screen_war = yes
                 sh_screen_gap = yes

@@ -72,6 +72,7 @@ sh_inquiry28_liquid = {
 # This is a reason to leave the regular decision window open, not consent
 # to act. The actual choice will re-evaluate everything on the scheduled day.
 sh_inquiry28_local = {
+    sh_mode30_supply = yes
     is_difficulty > 3
     sh_ore28_case = yes
     timed_flag_days_left = { flag = sh_ore28_watch value > 106 }

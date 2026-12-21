@@ -5,7 +5,6 @@ sh_valid_referrer = {
         has_country_flag = sh_via@prev
         NOR = {
             has_country_flag = sh_late_peer@prev
-            has_country_flag = sh_missed@prev
             sh_disputed = { PEER = prev }
         }
     }
@@ -16,7 +15,6 @@ sh_valid_pick = {
         has_country_flag = sh_pick@prev
         NOR = {
             has_country_flag = sh_late_peer@prev
-            has_country_flag = sh_missed@prev
             sh_disputed = { PEER = prev }
         }
     }

@@ -1,6 +1,7 @@
 # ROOT responder, FROM petitioner, FROMFROM site, FROMFROMFROM aggressor.
 # The caller checks the live case, federation and shared defensive war.
 sh_sortie28_ready = {
+    sh_mode30_war = yes
     NOR = { has_country_flag = sh_sortie28_live has_country_flag = sh_rally50_pending }
     sh_028_active = yes
     sh_speaker = yes
@@ -217,9 +218,31 @@ sh_rally48_ready = {
         has_country_flag = sh_rally50_backoff
     }
     sh_028_active = yes
-    has_country_flag = sh_stage48_defend
     is_difficulty > 2
-    is_at_war = yes
+    # Also called by .521. Recheck the same opponent after the one-day
+    # delay. A fund or a merely historical grievance is not an order.
+    OR = {
+        AND = { is_at_war = yes sh_mode30_war = yes has_country_flag = sh_stage48_defend }
+        AND = {
+            is_at_war = no
+            sh_mode30_muster = yes
+            has_country_flag = sh_w30_committed
+            has_country_flag = sh_w30_muster
+            sh_task290_live = no
+            sh_task290_busy = no
+            sh_rationing = no
+            sh_special_danger = no
+            NOR = {
+                has_country_flag = sh_after_war
+                has_country_flag = sh_stage48_recover
+                has_country_flag = sh_home_breached
+                has_country_flag = sh_ground_alert
+                has_country_flag = sh_hit_unknown
+                has_country_flag = sh_alert_unknown
+            }
+            sh_w30_still = yes
+        }
+    }
     sh_sortie28_slot = yes
     exists = capital_scope
     exists = capital_scope.solar_system
@@ -263,6 +286,18 @@ sh_rally48_wing = {
 # Only the selected wing pays the cost of adjacent visibility and path checks.
 sh_rally48_exit = {
     solar_system = {
+        # Do not pull a border patrol away from a neighbouring empire
+        # for an optional peacetime rendezvous. Never inspect unseen owners.
+        OR = {
+            root = { is_at_war = yes }
+            NOT = {
+                any_neighbor_system = {
+                    is_in_sensor_range_of_country = root
+                    exists = owner
+                    NOT = { is_owned_by = root }
+                }
+            }
+        }
         NOT = {
             any_neighbor_system = {
                 OR = {

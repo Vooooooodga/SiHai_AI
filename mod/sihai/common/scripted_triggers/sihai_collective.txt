@@ -6,6 +6,7 @@ sh_collective_need = {
     OR = { sh_tight_energy = yes sh_tight_food = yes sh_tight_minerals = yes }
 }
 sh_collective_again = {
+    sh_mode30_supply = yes
     sh_collective_need = yes
     sh_domestic_window = yes
     NOT = { has_country_flag = sh_local_lock }

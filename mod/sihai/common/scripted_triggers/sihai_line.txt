@@ -103,6 +103,7 @@ sh_line_margin = {
     }
 }
 sh_line_case = {
+    OR = { sh_mode30_civil = yes sh_mode30_defence = yes }
     sh_line_country = yes
     is_at_war = no
     sh_free = yes
@@ -138,6 +139,7 @@ sh_line_case = {
     }
 }
 sh_line_rest = {
+    sh_mode30_supply = yes
     sh_line_country = yes
     sh_free = yes
     is_at_war = no

@@ -12,9 +12,9 @@ sh_echo = {
             remove_country_flag = sh_due
             remove_country_flag = sh_pledge28_received@root
             remove_country_flag = sh_caution
+            remove_country_flag = sh_missed@root
             if = {
                 limit = { is_difficulty > 1 }
-                remove_country_flag = sh_missed@root
                 remove_country_flag = sh_corrected@root
                 remove_country_flag = sh_followed@root
                 set_timed_country_flag = { flag = sh_followed@root days = 720 }

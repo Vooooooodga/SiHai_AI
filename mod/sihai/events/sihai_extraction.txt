@@ -12,7 +12,7 @@ country_event = {
             log = "SIHAI EXTRACTION day 64 case closed [Root.GetName]"
         }
         else_if = {
-            limit = { sh_ore28_room = yes }
+            limit = { sh_mode30_supply = yes sh_ore28_room = yes }
             sh_ore28_choose = yes
             if = {
                 limit = { sh_free = yes NOT = { has_country_flag = sh_local_lock } }
@@ -33,7 +33,7 @@ country_event = {
     trigger = { sh_028_active = yes has_country_flag = sh_ore28_watch }
     immediate = {
         if = {
-            limit = { sh_ore28_case = yes sh_ore28_room = yes }
+            limit = { sh_ore28_case = yes sh_mode30_supply = yes sh_ore28_room = yes }
             sh_ore28_choose = yes
             if = {
                 limit = { sh_free = yes NOT = { has_country_flag = sh_local_lock } }

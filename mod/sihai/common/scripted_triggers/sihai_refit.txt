@@ -154,6 +154,7 @@ sh_refit28_available = {
 }
 # Do not stack with sihai_ready, sihai_bio_ready, joint aid or sihai_retrofit.
 sh_refit28_room = {
+    sh_mode30_supply = yes
     sh_028_active = yes
     has_country_flag = sh_after_war
     is_difficulty > 2

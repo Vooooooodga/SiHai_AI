@@ -99,6 +99,15 @@ sh_campaign_choose = {
         38 = {
             modifier = { factor = 0 NOT = { sh_campaign_hold = yes } }
             modifier = { factor = 1.55 has_country_flag = sh_cp_home }
+            # At .224 FROM is the actual opponent from both reports.
+            modifier = {
+                factor = 1.45
+                any_war = {
+                    has_war_flag = sh_cp_review_war@root
+                    sh_front30_invasion = yes
+                    attacker = { is_same_value = from }
+                }
+            }
             modifier = { factor = 1.3 has_country_flag = sh_stage48_defend has_country_flag = sh_aim31_home }
             modifier = { factor = 1.2 is_xenophobe = yes }
             modifier = { factor = 0.8 is_difficulty > 4 has_country_flag = sh_cp_hold_loss@from }
@@ -108,6 +117,16 @@ sh_campaign_choose = {
         32 = {
             modifier = { factor = 0 NOT = { sh_campaign_save = yes } }
             modifier = { factor = 1.45 is_pacifist = yes }
+            modifier = {
+                factor = 1.5
+                NOR = { has_country_flag = sh_cp_home has_country_flag = sh_ground_alert has_country_flag = sh_home_breached }
+                any_war = {
+                    has_war_flag = sh_cp_review_war@root
+                    sh_front30_chosen = yes
+                    defender = { is_same_value = from }
+                    attacker_war_exhaustion > 0.45
+                }
+            }
             modifier = {
                 factor = 1.4
                 has_country_flag = sh_stage48_recover
@@ -176,10 +195,24 @@ sh_front41_clear = {
     remove_country_flag = sh_front41_delivered
 }
 sh_front41_choose = {
+    if = {
+        limit = { sh_front30_ready = yes }
+        log = "SIHAI FRONT planned offensive eligible \\[Root.GetName]"
+    }
+    else_if = {
+        limit = { any_war = { has_war_flag = sh_front41_war@root sh_front30_invasion = yes } }
+        log = "SIHAI FRONT invasion defence eligible \\[Root.GetName]"
+    }
     random_list = {
         45 = {
             modifier = { factor = 1.5 is_militarist = yes }
             modifier = { factor = 1.4 has_country_flag = sh_front41_defence }
+            modifier = {
+                factor = 1.4
+                any_war = { has_war_flag = sh_front41_war@root sh_front30_invasion = yes }
+                OR = { has_country_flag = sh_home_breached has_country_flag = sh_ground_alert }
+            }
+            modifier = { factor = 1.25 sh_front30_ready = yes }
             modifier = { factor = 1.6 has_country_flag = sh_ground_alert }
             modifier = {
                 factor = 1.3

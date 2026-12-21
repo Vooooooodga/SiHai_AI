@@ -301,6 +301,7 @@ sh_domestic_offer = {
 }
 
 sh_bill_ready = {
+    sh_mode30_civil = yes
     sh_task290_busy = no
     sh_route50_pause = no
     sh_active = yes
@@ -315,6 +316,7 @@ sh_bill_ready = {
 }
 
 sh_bill_safe = {
+    sh_mode30_build = yes
     OR = { has_country_flag = sh_plan_live sh_task290_busy = no }
     sh_route50_pause = no
     sh_active = yes
@@ -766,5 +768,159 @@ sh_task290_crisis = {
         has_country_flag = sh_ground_alert
         has_country_flag = sh_hit_crisis
         sh_risk46 = { MONTHS = 2 }
+    }
+}
+
+# Master state. Preparation and approved projects are development subtasks.
+sh_mode30_civil = {
+    OR = {
+        NOT = { has_country_flag = sh_mode30_valid }
+        AND = { check_variable = { which = sh_mode30 value = 0 } sh_task290_live = no sh_mode30_inputs = no }
+    }
+}
+sh_mode30_build = {
+    OR = {
+        NOT = { has_country_flag = sh_mode30_valid }
+        check_variable = { which = sh_mode30 value = 0 }
+    }
+}
+sh_mode30_supply = {
+    OR = {
+        NOT = { has_country_flag = sh_mode30_valid }
+        AND = { check_variable = { which = sh_mode30 value = 0 } sh_task290_live = no }
+        check_variable = { which = sh_mode30 value = 3 }
+        check_variable = { which = sh_mode30 value = 6 }
+    }
+}
+sh_mode30_defence = {
+    OR = {
+        NOT = { has_country_flag = sh_mode30_valid }
+        check_variable = { which = sh_mode30 value = 4 }
+        check_variable = { which = sh_mode30 value = 5 }
+        check_variable = { which = sh_mode30 value = 6 }
+    }
+}
+sh_mode30_war = {
+    is_at_war = yes
+    OR = {
+        NOT = { has_country_flag = sh_mode30_valid }
+        check_variable = { which = sh_mode30 value = 5 }
+        check_variable = { which = sh_mode30 value = 6 }
+    }
+}
+sh_mode30_alarm = {
+    OR = {
+        has_country_flag = sh_home_breached
+        has_country_flag = sh_ground_alert
+        has_country_flag = sh_hit_crisis
+        sh_risk46 = { MONTHS = 2 }
+    }
+}
+# Supply preparations need a live deficit in inputs, not a failed roll.
+sh_mode30_inputs = {
+    has_country_flag = sh_stage48_prepare
+    sh_course48_short = yes
+}
+sh_mode30_muster = {
+    has_country_flag = sh_mode30_valid
+    check_variable = { which = sh_mode30 value = 4 }
+    has_country_flag = sh_w30_window
+    has_country_flag = sh_w30_committed
+    is_at_war = no
+}
+# THIS is a neighbour. ROOT is the decision maker. Only a claim that
+# ROOT itself holds may become an offensive objective. No enemy orders.
+sh_w30_contact = {
+    is_country_type = default
+    has_communications = root
+    root = {
+        has_communications = prev
+        has_claim = prev
+        NOR = {
+            has_truce = prev
+            has_defensive_pact = prev
+            has_non_aggression_pact = prev
+            is_in_federation_with = prev
+            has_commercial_pact = prev
+            has_research_agreement = prev
+        }
+        OR = {
+            has_country_flag = sh_incoming_claim@prev
+            has_rival = prev
+            has_country_flag = sh_worsening@prev
+        }
+        sh_trend_fresh = { PEER = prev INTEL = relative_fleet }
+        relative_power = { who = prev category = fleet value >= equivalent }
+        OR = {
+            NOT = { has_country_flag = sh_w30_costly@prev }
+            AND = {
+                has_country_flag = sh_repeated_claim@prev
+                relative_power = { who = prev category = fleet value > equivalent }
+            }
+        }
+        can_declare_war = { target = prev attacker_war_goal = wg_conquest }
+    }
+}
+sh_w30_ready = {
+    sh_028_active = yes
+    is_difficulty > 2
+    is_at_war = no
+    is_pacifist = no
+    is_subject = no
+    is_nomadic = no
+    is_homicidal = no
+    has_country_flag = sh_aim31_edge
+    sh_treasury = yes
+    sh_rationing = no
+    sh_special_danger = no
+    used_naval_capacity_percent >= 0.45
+    resource_income_compare = { resource = energy value > 3 }
+    NOR = {
+        has_country_flag = sh_after_war
+        has_country_flag = sh_reset
+        has_country_flag = sh_mask45_low
+        has_country_flag = sh_mask45_surge
+        has_country_flag = sh_arm43_ready
+        has_country_flag = sh_military_call
+        has_country_flag = sh_joint_reserve
+        has_country_flag = sh_supply_call
+        has_country_flag = sh_stage48_recover
+        has_country_flag = sh_home_breached
+        has_country_flag = sh_ground_alert
+        has_country_flag = sh_hit_crisis
+        sh_risk46 = { MONTHS = 12 }
+    }
+    OR = {
+        AND = { country_uses_bio_ships = no has_resource = { type = alloys amount > 450 } resource_income_compare = { resource = alloys value > 4 } }
+        AND = { country_uses_bio_ships = yes has_resource = { type = food amount > 650 } resource_income_compare = { resource = food value > 6 } }
+    }
+}
+# The objective can survive one missed financial check. No movement
+# or special spending gets that grace period.
+sh_w30_still = {
+    sh_w30_target_valid = yes
+    sh_w30_ready = yes
+}
+sh_w30_target_valid = {
+    sh_mode30_muster = yes
+    sh_mode30_alarm = no
+    is_pacifist = no
+    is_subject = no
+    is_homicidal = no
+    has_country_flag = sh_aim31_edge
+    used_naval_capacity_percent >= 0.45
+    NOR = {
+        has_country_flag = sh_after_war
+        has_country_flag = sh_reset
+        has_country_flag = sh_mask45_low
+        has_country_flag = sh_mask45_surge
+        has_country_flag = sh_arm43_ready
+        has_country_flag = sh_military_call
+        has_country_flag = sh_joint_reserve
+        has_country_flag = sh_supply_call
+    }
+    any_neighbor_country = {
+        root = { has_country_flag = sh_w30_target@prev }
+        sh_w30_contact = yes
     }
 }

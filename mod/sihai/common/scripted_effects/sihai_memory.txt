@@ -1,6 +1,7 @@
 # Per observer and correspondent. A promised update may arrive after day 65.
 # A direct reply, refusal, shortage, recommendation or repeated rumour earns no step.
-# One observed check-in (including a correction) offsets one missed check-in and vice versa.
+# Only repeated missed check-ins reach the debit path. An actual follow-up
+# or correction can repair one step, subject to the shared scoring window.
 sh_credit = {
     if = {
         limit = { is_difficulty > 1 NOT = { has_country_flag = sh_scored@$PEER$ } }
@@ -86,7 +87,6 @@ sh_introduce = {
                         NOR = {
                             has_country_flag = sh_tip_lock
                             has_country_flag = sh_late_peer@root
-                            has_country_flag = sh_missed@root
                             sh_disputed = { PEER = root }
                             is_hostile = prev
                             has_rival = prev
@@ -94,7 +94,6 @@ sh_introduce = {
                             has_country_flag = sh_former@prev
                             has_country_flag = sh_decline@prev
                             has_country_flag = sh_late_peer@prev
-                            has_country_flag = sh_missed@prev
                             sh_sensitive_link = { PEER = prev }
                             sh_disputed = { PEER = prev }
                             has_intel = { who = prev intel = resource_production }

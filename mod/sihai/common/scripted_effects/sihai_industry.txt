@@ -1,15 +1,18 @@
 # Shared by the crisis and failed port reviews after both permission checks.
 sh_shift_industry = {
-    set_policy = { policy = economic_policy option = economic_policy_military cooldown = yes }
     if = {
-        limit = { has_policy_flag = economic_policy_military }
-        # Initial provenance spans the commitment. Monthly .70 keeps it
-        # alive afterwards only while this military policy continues.
-        set_timed_country_flag = { flag = sh_conversion days = 4680 }
-        set_timed_country_flag = { flag = sh_commit_econ days = 3600 }
-        set_timed_country_flag = { flag = sh_pace days = 90 }
-        remove_country_flag = sh_verify_civilian
-        remove_country_flag = sh_verify_calm
-        log = "SIHAI INDUSTRY SHIFT"
+        limit = { sh_mode30_defence = yes }
+        set_policy = { policy = economic_policy option = economic_policy_military cooldown = yes }
+        if = {
+            limit = { has_policy_flag = economic_policy_military }
+            # Initial provenance spans the commitment. Monthly .70 keeps it
+            # alive afterwards only while this military policy continues.
+            set_timed_country_flag = { flag = sh_conversion days = 4680 }
+            set_timed_country_flag = { flag = sh_commit_econ days = 3600 }
+            set_timed_country_flag = { flag = sh_pace days = 90 }
+            remove_country_flag = sh_verify_civilian
+            remove_country_flag = sh_verify_calm
+            log = "SIHAI INDUSTRY SHIFT"
+        }
     }
 }

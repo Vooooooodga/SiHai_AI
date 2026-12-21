@@ -2,16 +2,30 @@
 sh_rally48_try = {
     if = {
         limit = { sh_rally48_ready = yes }
-        capital_scope.solar_system = {
-            random_fleet_in_system = {
-                limit = { sh_sortie28_available = yes fleet_power > 1000 }
-                weights = {
-                    base = 1
-                    modifier = { factor = 2 fleet_power > 5000 }
+        # One national choice, never a roll per fleet. Wartime retains
+        # its unconditional attempt. No cooldown until an order is issued.
+        random_list = {
+            45 = {
+                modifier = { factor = 1.6 is_at_war = no is_militarist = yes }
+                modifier = { factor = 1.25 is_at_war = no has_country_flag = sh_temper31_enterprising }
+                modifier = { factor = 0.6 is_at_war = no is_pacifist = yes }
+                modifier = { factor = 0.75 is_at_war = no has_country_flag = sh_temper31_careful }
+                capital_scope.solar_system = {
+                    random_fleet_in_system = {
+                        limit = { sh_sortie28_available = yes fleet_power > 1000 }
+                        weights = {
+                            base = 1
+                            modifier = { factor = 2 fleet_power > 5000 }
+                        }
+                        root = {
+                            country_event = { id = sihaiwater.521 days = 1 scopes = { from = prev fromfrom = prevprev } }
+                        }
+                    }
                 }
-                root = {
-                    country_event = { id = sihaiwater.521 days = 1 scopes = { from = prev fromfrom = prevprev } }
-                }
+            }
+            55 = {
+                modifier = { factor = 0 is_at_war = yes }
+                log = "SIHAI MUSTER hold position \\[This.GetName]"
             }
         }
     }
@@ -27,6 +41,10 @@ sh_rally48_send = {
     }
     fromfrom = { set_timed_star_flag = { flag = sh_rally50_capital@root days = 100 } }
     root = {
+        if = {
+            limit = { is_at_war = no }
+            log = "SIHAI MUSTER home wing allocated \\[This.GetName]"
+        }
         sh_strategy_spend = yes
         set_timed_country_flag = { flag = sh_sortie28_rest days = 720 }
         # Arm a local cooldown now so a missing callback cannot enable retries.

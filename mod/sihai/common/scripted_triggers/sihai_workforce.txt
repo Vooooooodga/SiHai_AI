@@ -206,7 +206,8 @@ sh_science_site = {
     sh_industry46_spare = { JOB = technician GOOD = energy MARGIN = 10 }
 }
 sh_processing_country = {
-    sh_civil_room = yes
+    # Only the research option may use the approved science office.
+    OR = { sh_civil_room = yes sh_science30_office = yes }
     is_regular_empire = yes
     is_gestalt = no
     country_uses_consumer_goods = yes
@@ -223,6 +224,8 @@ sh_processing_country = {
     }
 }
 sh_factory_ready = {
+    sh_mode30_supply = yes
+    sh_civil_room = yes
     sh_goods29_local = yes
     sh_processing_country = yes
     has_country_flag = sh_watch_goods
@@ -271,11 +274,14 @@ sh_steel31_need = {
     }
 }
 sh_forge_ready = {
+    sh_mode30_civil = yes
+    sh_civil_room = yes
     sh_processing_country = yes
     sh_steel31_need = yes
     any_owned_colony = { exists = planet planet = { sh_forge_site = yes } }
 }
 sh_research_site_ready = {
+    sh_mode30_build = yes
     sh_processing_country = yes
     # Current civilian surpluses can depend on rapidly shrinking inputs.
     NOR = {

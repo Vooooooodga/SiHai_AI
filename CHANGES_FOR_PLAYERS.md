@@ -23,7 +23,7 @@
 
 ### 误关了来信，怎么恢复　[仅静态检查]
 
-原版的星球决议里没有四海通信设置。从 0.28.17 起，普通单机帝国可在自己控制的**首都星球 → 决议**里查看「四海 AI 0.29.0 · 通信设置」。若有四海的限时询问开着，先处理或关闭它。
+原版的星球决议里没有四海通信设置。从 0.28.17 起，普通单机帝国可在自己控制的**首都星球 → 决议**里查看「四海 AI 0.30.0 · 通信设置」。若有四海的限时询问开着，先处理或关闭它。
 
 - **只列出已关闭的类别。** 你可以恢复互开边境邀请、物资问询、同胞交涉、向盟友预警或收发求援。一次选一类。只看到关闭按钮，表示五类都没有静音。
 - **恢复后仍要等合适的局势。** 例如，恢复物资问询后，商业伙伴仍须满足提问条件。不会补发旧信，也不会替你答应对方。恢复边境邀请还可能重新收到相关的边境审查和特使召回提示。
@@ -202,6 +202,12 @@ AI 还要等政策冷却结束、没有正在进行的接触，并与其他外�
 | 30 天后边境情况变化，或双方签署互不侵犯、共同防御或商业协定 | 原版按协定规则处理双方关系。 | 这次额外的造舰倾向可能提前结束，最长维持 60 天。另一位强邻带来的警戒可以保留。已排队的军舰不会因此取消。 |
 
 仍然有误判的可能。边境没看到巡逻舰，只说明这次观察没找到符合条件的本国舰队。观察到对方舰力变化也无法说明它是否准备开战。
+
+### 0.30.0 短缺、备战和发展撞在一起怎么办？
+
+- **项目启动和复查 [已实机验证]，避免抢占 [仅静态检查]** 原版照常安排生产。四海在部分难度下给非游牧电脑帝国增加统一的行动优先级。项目获批后，其他常规提案要等，备料期间会推迟部分外交。实测看到了项目启动、备料和旧项目复查，尚未确认能减少多少次改建。
+- **动员 [尚未自然触发]** 原版决定是否宣战。已有领土争议、军力情报可靠且财力允许时，走边疆路线的帝国可能为同一邻国预留造舰资源、尝试集结。你可能看到边境增兵后没有开战。首次普通财务检查未通过时先暂停专项造舰，下一月再判断是否放弃。目标失效时四海撤销专项预算，不强制舰队沿原路线走。
+- **往来信用 [仅静态检查]** 四海额外追踪的供应承诺第一次逾期只作记录。同一方再次失约才可能影响信用。单向开境后检查一次，可能提前收回通行许可。原版的条约和外交限制仍然有效。
 
 ### 0.29.0 准备中的项目会被什么打断？
 
@@ -675,6 +681,7 @@ AI 还要等政策冷却结束、没有正在进行的接触，并与其他外�
 | 科研与备战 | [研究方向](mod/sihai/common/scripted_effects/sihai_strategy.txt) · [间谍网](mod/sihai/common/ai_espionage/spynetworks/sihai.txt) · [行动偏好](mod/sihai/common/ai_espionage/operations/sihai.txt) · [军力复查](mod/sihai/events/sihai_intelligence.txt) · [造舰预算](mod/sihai/common/ai_budget/sihai_defense.txt) |
 | 战争与防务 | [屏卫舰](mod/sihai/events/sihai_screen.txt) · [配装](mod/sihai/common/scripted_effects/sihai_arsenal.txt) · [战争学说](mod/sihai/events/sihai_campaign.txt) · [联邦协防](mod/sihai/events/sihai_solidarity.txt) · [平台防御](mod/sihai/events/sihai_line.txt) |
 | 难度 | [常规修正](mod/sihai/common/static_modifiers/sihai_difficulty.txt) · [玩家意识形态](mod/sihai/common/script_values/sihai_difficulty.txt) · [跨年判断](mod/sihai/common/scripted_effects/sihai_outlook.txt) · [与原版对照](experiments/difficulty/README.md) |
+| 0.30.0 统一决策 | [五个主状态与预算](research/INTEGRATION-0300.zh.md) |
 | 0.29.0 项目保护与执行复查 | [项目、岗位、集结与通行](research/INTEGRATION-0290.zh.md) |
 | 0.28.50 战略与行动 | [年度、预算、询价和战时方针](research/INTEGRATION-02850.zh.md) |
 | 0.28.49 情报复核 | [调查、战例与局限](research/INTEGRATION-02849.zh.md) |

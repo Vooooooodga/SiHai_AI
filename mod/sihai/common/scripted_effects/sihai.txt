@@ -121,7 +121,7 @@ sh_approach = {
                     OR = {
                         has_country_flag = sh_two_late@prev
                         sh_bond28_wary = { PEER = prev }
-                        AND = { is_difficulty > 1 has_country_flag = sh_missed@prev }
+                        AND = { is_difficulty > 1 has_country_flag = sh_late_peer@prev }
                         has_country_flag = sh_raid32_harm@prev
                     }
                 }
@@ -250,8 +250,8 @@ sh_accept = {
                 log = "SIHAI RESERVE"
             }
             # The 90-day outgoing cooldown is still running. Do not poll
-            # the policy here. Both initial routes schedule the first check
-            # at reply +62, after the cooldown and before the +65 update.
+            # the policy here. First review is at +62, before the AI
+            # update at +65 or within the human update event at +62.
             set_timed_country_flag = { flag = sh_first_review@root days = 64 }
             log = "SIHAI REPORT receipt without commitment"
         }

@@ -25,6 +25,7 @@ sh_follow_plan = {
 
 # We only prepare our own future posture. Never change a live encounter or enable attack.
 sh_protocol_free = {
+    sh_mode30_civil = yes
     sh_access_ready = yes
     NOT = { any_active_first_contact = { always = yes } }
     NOT = { has_country_flag = sh_protocol_lock }
@@ -123,6 +124,7 @@ sh_orbit_solvent = {
     }
 }
 sh_orbit_possible = {
+    sh_mode30_build = yes
     # Reserve the entire callback interval, even if the first observation cancels.
     NOT = { has_country_flag = sh_orbit_lock }
     NOT = { has_country_flag = sh_orbit_ticket }

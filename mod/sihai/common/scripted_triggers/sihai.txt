@@ -93,6 +93,7 @@ sh_contact = {
     }
 }
 sh_can_ask = {
+    sh_mode30_supply = yes
     sh_wait_possible = yes
     sh_free = yes
     NOT = { has_country_flag = sh_retry_local }
@@ -151,6 +152,7 @@ sh_surplus = {
 }
 # Explicit choice with the vanilla policy tradeoff and cooldown. ROOT supplier, THIS consumer.
 sh_cooperate = {
+    sh_mode30_civil = yes
     sh_aim31_national = yes
     NOT = { has_country_flag = sh_raid32_harm@root }
     OR = { has_commercial_pact = root has_defensive_pact = root }

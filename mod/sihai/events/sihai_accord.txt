@@ -40,7 +40,7 @@ country_event = {
                 log = "SIHAI REVIEW option settle"
             }
             if = {
-                limit = { any_relation = { sh_access_candidate = yes } }
+                limit = { sh_mode30_build = yes any_relation = { sh_access_candidate = yes } }
                 set_timed_country_flag = { flag = sh_option_offer days = 1 }
                 log = "SIHAI REVIEW option offer"
             }

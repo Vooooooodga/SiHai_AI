@@ -78,6 +78,7 @@ sh_watch_shortfall = {
 sh_inspect_industry = {
     if = {
         limit = {
+            sh_mode30_supply = yes
             has_country_flag = $WATCH$
             $NEED$ = yes
             any_owned_colony = {

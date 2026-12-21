@@ -100,7 +100,7 @@ country_event = {
     immediate = {
         remove_country_flag = sh_veil45_pending
         if = {
-            limit = { has_technology = tech_cloaking_1 }
+            limit = { OR = { sh_mode30_civil = yes sh_mode30_defence = yes } has_technology = tech_cloaking_1 }
             random_owned_fleet = {
                 limit = {
                     has_fleet_flag = sh_veil45_candidate@root

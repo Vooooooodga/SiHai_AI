@@ -32,6 +32,7 @@ sh_safeguard_card = {
 }
 
 sh_safeguard_room = {
+    sh_mode30_civil = yes
     sh_028_active = yes
     is_difficulty > 2
     sh_civil_room = yes
@@ -91,6 +92,7 @@ sh_veil45_candidate = {
     }
 }
 sh_veil45_science = {
+    OR = { sh_mode30_civil = yes sh_mode30_defence = yes }
     has_first_contact_dlc = yes
     has_ascension_perk = ap_technological_ascendancy
     has_technology = tech_shields_2

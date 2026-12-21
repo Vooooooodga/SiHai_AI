@@ -134,6 +134,10 @@ country_event = {
     is_triggered_only = yes
     trigger = { sh_028_active = yes exists = from }
     immediate = {
+        sh_w30_bind = yes
+        remove_country_flag = sh_w30_window
+        remove_country_flag = sh_w30_muster
+        remove_country_flag = sh_w30_committed
         if = {
             limit = { from = { is_war_participant = { who = root side = defenders } } }
             log = "SIHAI FRONT entered defence [Root.GetName]"

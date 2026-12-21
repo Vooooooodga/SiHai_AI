@@ -106,15 +106,20 @@ sh_inquiry28_compare = {
     }
 }
 sh_inquiry28_external = {
+    # Defer before acquiring a quote lock or dispatching a probe. The next
+    # monthly deficit check must independently qualify. Do not cancel mail.
     if = {
-        limit = { sh_spot_first = yes }
-        set_timed_country_flag = { flag = sh_quote_wait days = 55 }
-        set_timed_country_flag = { flag = sh_quote_case days = 100 }
-        set_timed_country_flag = { flag = sh_quote_lock days = 360 }
-        log = "SIHAI MARKET TRY"
-    }
-    else = {
-        set_timed_country_flag = { flag = sh_probe days = 120 }
-        sh_approach = yes
+        limit = { sh_mode30_supply = yes }
+        if = {
+            limit = { sh_spot_first = yes }
+            set_timed_country_flag = { flag = sh_quote_wait days = 55 }
+            set_timed_country_flag = { flag = sh_quote_case days = 100 }
+            set_timed_country_flag = { flag = sh_quote_lock days = 360 }
+            log = "SIHAI MARKET TRY"
+        }
+        else = {
+            set_timed_country_flag = { flag = sh_probe days = 120 }
+            sh_approach = yes
+        }
     }
 }

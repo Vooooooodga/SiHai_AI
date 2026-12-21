@@ -40,12 +40,9 @@ country_event = {
                     }
                 }
             }
-            if = {
-                limit = {
-                    OR = { has_country_flag = sh_missed_grant@from has_country_flag = sh_late_existing28@from }
-                }
-                country_event = { id = sihaiwater.192 days = 360 scopes = { from = from } }
-            }
+            # End this observation now. Legacy .192 may still arrive.
+            remove_country_flag = sh_missed_grant@from
+            remove_country_flag = sh_late_existing28@from
         }
     }
 }

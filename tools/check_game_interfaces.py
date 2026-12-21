@@ -637,9 +637,9 @@ def check_inquiry(events, effects, triggers, budget):
            'No immediate action or contradictory current balance')
     expect('flag = sh_pace days = 90' in approach and 'flag = sh_asking days = 45' in approach,
            'Check initial inquiry pace')
-    for first,review,update in ((4,228,15),(311,312,313)):
+    for first,review,update in ((4,228,15),(311,313,313)):
         expect(delays(approach,first)==[30] and delays(events[first],review)==[62]
-               and delays(events[first],update)==[65]
+               and delays(events[first],update)==([65] if first==4 else [62])
                and duration(accept,'sh_first_review@root')>62
                and 30+62>90 and has(events[review],'sh_first_review@root','sh_executive_room = yes',
                                    'sh_first_review_allowed = yes','sh_update_action = yes'),
@@ -751,7 +751,7 @@ def check_vigilance(base, events, effects, triggers, budget):
             'NOT = { has_intel = { who = $PEER$ intel = intel_economy_relative_power } }',
             'has_stale_intel = { who = $PEER$ intel = intel_economy_relative_power }',
             'is_difficulty < 5','sh_est28_revised@$PEER$','sh_rep28_cooperation@$PEER$',
-            'sh_missed@$PEER$','sh_rep28_gap@$PEER$','is_xenophile = yes','is_megacorp = yes')
+            'sh_late_peer@$PEER$','sh_rep28_gap@$PEER$','is_xenophile = yes','is_megacorp = yes')
     expect(not re.search(r'\b(relative_power|has_resource|has_monthly_income|set_timed_country_flag)\b',stale)
            and 'has_resource' not in estimate,'Review estimates for foreign resource queries')
     ordered(estimate,'has_intel = { who = $PEER$ intel = intel_economy_relative_power }',
@@ -1047,6 +1047,15 @@ def check_reports(base, local, events, links, ids, docs):
     triggers = rules('scripted_triggers')
     effects = rules('scripted_effects')
     budget = rules('ai_budget')
+    for key, rule in budget.items():
+        expect('potential = {' in rule and 'sh_mode30_' in rule.split('potential = {',1)[1], 'Missing state gate '+key)
+    expect(len(budget) == 60, 'Review new budget permissions')
+    for key, rule in budget.items():
+        if 'sh_dispatch28_budget' in rule:
+            expect('sh_mode30_civil = yes' in rule, 'Peacetime dispatch requires civil eligibility')
+        if 'sihai_muster30_' in key:
+            expect('sh_mode30_muster = yes' in rule, 'Muster budget requires a current objective')
+    print('Budget gates:',len(budget))
     bodies = {}
     for kind,body,depth in blocks(events):
         if depth or not kind.endswith('_event'):
@@ -1142,6 +1151,34 @@ def check_reports(base, local, events, links, ids, docs):
     expect(effects['sh_staff28_evaluate'].index('sh_staff29_hold days = 110') < effects['sh_staff28_evaluate'].index('check_planet_employment = yes'),'Reserve before employment review')
     pieces(effects['sh_rally48_send'],'sh_rally50_pending days = 100','sh_rally50_backoff days = 1080')
     pieces(bodies[522],'sh_rally50_capital@root','remove_country_flag = sh_rally50_backoff')
+    # One authoritative mode. The plan and the observed receipt may
+    # request a transition, never write the state variable themselves.
+    state_text = ' '.join(list(effects.values()) + list(bodies.values()))
+    expect(state_text.count('set_variable = { which = sh_mode30 ') == 1
+           and 'set_variable = { which = sh_mode30 value = $CODE$ }' in effects['sh_mode30_enter']
+           and set(re.findall(r'sh_mode30_enter = \{ CODE = (\d+) \}',state_text)) == set('03456'),
+           'Review unique FSM writer and reachable transition requests')
+    for gate,codes in [('civil','0'),('supply','036'),('build','0'),('defence','456'),('war','56')]:
+        rule = triggers['sh_mode30_'+gate]
+        expect(set(re.findall(r'which = sh_mode30 value = (\d+)',rule)) == set(codes)
+               and 'NOT = { has_country_flag = sh_mode30_valid }' in rule, 'Review FSM admission: '+gate)
+    pieces(bodies[6],'sh_mode30_tick = yes')
+    pieces(triggers['sh_mode30_civil'],'sh_task290_live = no','sh_mode30_inputs = no')
+    pieces(effects['sh_mode30_tick'],'sh_mode30_low days = 45','sh_mode30_sustained days = 45')
+    pieces(bodies[191],'remove_country_flag = sh_missed_grant@from')
+    expect('id = sihaiwater.192' not in bodies[191], 'Do not reschedule the second access check')
+    pieces(effects['sh_mode30_tick'],'sh_mode30_calm days = 45','sh_mode30_rebuild days = 90',
+           'sh_mode30_alarm = yes','sh_task290_live = yes','sh_w30_still = no')
+    pieces(effects['sh_mode30_tick'],'sh_w30_hold days = 45','sh_w30_target_valid = no')
+    for resource in ('alloys','food'):
+        pieces(budget['sihai_muster30_'+resource],'NOT = { has_country_flag = sh_w30_hold }','sh_w30_ready = yes')
+    pieces(triggers['sh_w30_contact'],'has_claim = prev','has_truce = prev','sh_trend_fresh = { PEER = prev INTEL = relative_fleet }',
+           'can_declare_war = { target = prev attacker_war_goal = wg_conquest }')
+    pieces(triggers['sh_rally48_ready'],'sh_w30_still = yes')
+    pieces(effects['sh_w30_plan'],'sh_w30_target@prev days = 350','sh_w30_rest days = 730')
+    pieces(bodies[487],'sh_w30_bind = yes','remove_country_flag = sh_w30_committed')
+    pieces(effects['sh_w30_resolve'],'sh_w30_offensive@root','sh_w30_opponent@from')
+    expect(not re.search(r'\bdeclare_war\s*=',state_text),'No forced war')
     annual = bodies[125]
     expect(annual.index('sh_course48_stage = yes') < annual.index('sh_mask45_review = yes') < annual.index('sh_bill_ready = yes'),
            'Set stage before evaluating covert spending and civilian proposals')
@@ -2185,6 +2222,10 @@ def check(game, docs):
     forecast = r"check_variable_arithmetic\s*=\s*\{\s*which = value:sh_net46\|GOOD\|\$GOOD\$\|\s+multiply = \$MONTHS\$\s+add = value:sh_stock46\|GOOD\|\$GOOD\$\|\s+value <= 0\s*\}"
     expect(len(re.findall(forecast, source)) == 1 and 'add/subtract/multiply/divide/modulo' in read(docs/'triggers.log'), 'Review monthly depletion arithmetic')
     commands = re.sub(forecast, 'check_variable_arithmetic = { }', source)
+    goal_test = 'can_declare_war = { target = prev attacker_war_goal = wg_conquest }'
+    expect(commands.count(goal_test)==1 and 'attacker_war_goal = <war goal>' in read(docs/'triggers.log')
+           and 'wg_conquest' in HEADER.findall(folder(base/'war_goals')), 'Check claim war eligibility signature')
+    commands = commands.replace(goal_test,'can_declare_war = { target = prev }')
     used = set(re.findall(r'(?<![.$\w:])([a-z_]\w*)\s*[=<>]',commands)) - FIELDS
     expect(not used-known, 'Review command spellings: ' + str(sorted(used-known)))
     print('Distinct simple command/definition names:',len(used))

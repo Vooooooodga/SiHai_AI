@@ -103,7 +103,7 @@ country_event = {
         if = {
             limit = { sh_asylum_possible = yes }
             if = {
-                limit = { sh_sos_corroborated = yes }
+                limit = { sh_mode30_civil = yes sh_sos_corroborated = yes }
                 sh_choose_asylum = yes
             }
             else = { log = "SIHAI SHELTER stale report" }

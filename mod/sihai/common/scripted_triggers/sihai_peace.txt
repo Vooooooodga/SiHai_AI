@@ -105,6 +105,7 @@ sh_writ28_burden = {
     }
 }
 sh_writ28_motion = {
+    sh_mode30_supply = yes
     sh_writ28_room = yes
     has_country_flag = sh_writ28_peer@from
     has_country_flag = sh_writ28_costly@from
@@ -138,6 +139,7 @@ sh_writ28_support = {
 # A later, independent decision. Never grant an automatic restoration
 # or treat a truce ending as proof that a rival needs to be confronted.
 sh_writ28_return = {
+    sh_mode30_civil = yes
     sh_writ28_room = yes
     has_country_flag = sh_writ28_origin@from
     has_country_flag = sh_writ28_costly@from
@@ -214,6 +216,7 @@ sh_arm43_bridge = {
     }
 }
 sh_arm43_offer = {
+    sh_mode30_civil = yes
     sh_access_ready = yes
     has_country_flag = sh_arm43_talk@from
     sh_arm43_bridge = yes
@@ -275,6 +278,7 @@ sh_arm43_danger = {
         }
     }
 }
+# Shared with the separate muster envelope. Each caller checks its own mode.
 sh_arm43_funds = {
     sh_028_active = yes
     is_subject = no
@@ -296,6 +300,7 @@ sh_arm43_funds = {
     }
 }
 sh_arm43_budget = {
+    sh_mode30_civil = yes
     has_country_flag = sh_arm43_ready
     sh_arm43_funds = yes
 }

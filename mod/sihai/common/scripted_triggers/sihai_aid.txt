@@ -1,6 +1,7 @@
 # ROOT has lost a fleet at home, FROM is the invader, FROMFROM the site.
 # Never choose an ally by inspecting their hidden readiness, ships or funds.
 sh_aid28_home = {
+    sh_mode30_war = yes
     sh_028_active = yes
     sh_speaker = yes
     is_difficulty > 3

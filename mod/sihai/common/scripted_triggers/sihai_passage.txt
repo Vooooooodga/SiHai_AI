@@ -59,7 +59,7 @@ sh_gate_option = {
     # Tiers 0-2 don't make this extra decision. Tier 3 can reciprocate.
     # At 4+, consider taking the first risk while both borders are shut.
     OR = {
-        is_difficulty > 3
+        AND = { is_difficulty > 3 sh_mode30_civil = yes }
         from = { NOT = { has_closed_borders = root } }
     }
 }

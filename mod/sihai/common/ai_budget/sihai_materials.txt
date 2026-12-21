@@ -3,7 +3,7 @@ sihai_mat_market = {
     resource = trade
     type = expenditure
     category = trade
-    potential = {
+    potential = { sh_mode30_supply = yes
         OR = {
             sh_mat_market = { GOOD = volatile_motes }
             sh_mat_market = { GOOD = exotic_gases }
@@ -16,7 +16,7 @@ sihai_mat_industry = {
     resource = minerals
     type = expenditure
     category = planets
-    potential = {
+    potential = { sh_mode30_build = yes
         OR = {
             sh_mat_focus = { GOOD = volatile_motes }
             sh_mat_focus = { GOOD = exotic_gases }

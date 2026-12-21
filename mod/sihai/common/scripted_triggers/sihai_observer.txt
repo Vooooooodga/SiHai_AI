@@ -22,6 +22,9 @@ sh_observer28_reason = {
 # Observer country, FROM the one known neighbour. The same spending,
 # opportunity and personnel tests apply after a delay as at first review.
 sh_inquest28_can_ask = {
+    # Only a new intelligence commitment. Observation, outstanding orders,
+    # reports and cancellation remain independent of the civilian agenda.
+    OR = { sh_mode30_civil = yes sh_inquest28_urgent = yes }
     sh_watch_budget = yes
     NOT = { has_country_flag = sh_spent }
     NOT = { has_research_agreement = from }

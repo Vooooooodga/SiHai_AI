@@ -49,6 +49,7 @@ sh_known_crowd = {
 # Reserve a small, short-lived station share in a moderate minerals drawdown.
 # The same annual plan may still finance domestic construction.
 sh_drawdown_station = {
+    sh_mode30_supply = yes
     has_country_flag = sh_near_ore
     has_country_flag = sh_home
     has_country_flag = sh_make_minerals

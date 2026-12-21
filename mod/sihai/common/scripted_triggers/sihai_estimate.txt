@@ -24,7 +24,7 @@ sh_est28_prior = {
         AND = {
             NOR = {
                 has_country_flag = sh_est28_revised@$PEER$
-                has_country_flag = sh_missed@$PEER$
+                has_country_flag = sh_late_peer@$PEER$
                 has_country_flag = sh_rep28_gap@$PEER$
                 has_country_flag = sh_uncertain_access@$PEER$
             }

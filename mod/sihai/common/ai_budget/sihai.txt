@@ -3,7 +3,7 @@ sihai_buffer = {
     resource = trade
     type = expenditure
     category = trade
-    potential = { sh_need = yes has_resource = { type = trade amount > 100 } }
+    potential = { sh_mode30_supply = yes sh_need = yes has_resource = { type = trade amount > 100 } }
     weight = {
         weight = 0.04
         modifier = { factor = 2.5 sh_spot_open = yes }

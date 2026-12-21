@@ -1,6 +1,7 @@
 # ROOT country. The mineral branch already checks the equivalent conditions
 # at its own day-64 / day-160 decision. Do not create another pulse.
 sh_staff28_room = {
+    sh_mode30_supply = yes
     sh_028_active = yes
     is_difficulty > 2
     is_regular_empire = yes
@@ -112,6 +113,7 @@ sh_staff28_mine_site = {
     sh_staff28_labour = { JOB = miner MIN = 1 }
 }
 sh_staff28_mine_owner = {
+    sh_mode30_supply = yes
     sh_028_active = yes
     is_difficulty > 2
     is_regular_empire = yes
@@ -173,6 +175,8 @@ sh_staff31_foundry = {
 # Reuse the civilian choice, including the option to take no action.
 # A safe existing vacancy can qualify without a candidate for redesignation.
 sh_staff31_steel = {
+    sh_mode30_supply = yes
+    sh_civil_room = yes
     sh_staff28_room = yes
     sh_processing_country = yes
     sh_steel31_need = yes

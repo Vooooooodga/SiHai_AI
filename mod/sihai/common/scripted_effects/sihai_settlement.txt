@@ -5,6 +5,8 @@ sh_settle_consider = {
         limit = {
             sh_028_active = yes
             NOT = { has_country_flag = sh_settle_lock }
+            # The later snapshots still close or suspend the original request.
+            sh_mode30_build = yes
             sh_follow_plan = yes
             sh_settle_room = yes
         }

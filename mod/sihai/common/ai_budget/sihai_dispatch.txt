@@ -3,13 +3,13 @@ sihai_dispatch_alloys = {
     resource = alloys
     type = expenditure
     category = ships
-    potential = { country_uses_bio_ships = no sh_dispatch28_budget = yes }
+    potential = { sh_mode30_civil = yes country_uses_bio_ships = no sh_dispatch28_budget = yes }
     weight = { weight = 0.035 }
 }
 sihai_dispatch_food = {
     resource = food
     type = expenditure
     category = ships
-    potential = { country_uses_bio_ships = yes sh_dispatch28_budget = yes }
+    potential = { sh_mode30_civil = yes country_uses_bio_ships = yes sh_dispatch28_budget = yes }
     weight = { weight = 0.025 }
 }

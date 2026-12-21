@@ -102,6 +102,7 @@ sh_campaign_peril = {
     }
 }
 sh_campaign_options = {
+    sh_mode30_war = yes
     sh_campaign_country = yes
     sh_campaign_peer = yes
     has_country_flag = sh_cp_review
@@ -177,6 +178,7 @@ sh_campaign_result = {
 # Keep budget evaluation constant-cost. National ship eligibility and
 # local yard availability are checked at the decision, not on every tick.
 sh_front41_funded = {
+    sh_mode30_war = yes
     # Do not spend a recovery budget replacing offensive losses abroad.
     # Keep a real home emergency or defensive war eligible for review.
     OR = {
@@ -232,6 +234,45 @@ sh_front41_live = {
         }
     }
 }
+# WAR scope. Public goal and two principals, never rival orders.
+sh_front30_stakes = {
+    is_total_war = no
+    exists = attacker
+    exists = defender
+    OR = {
+        using_war_goal = { owner = attacker type = wg_conquest }
+        using_war_goal = { owner = attacker type = wg_subjugation }
+        using_war_goal = { owner = attacker type = wg_tribute }
+        using_war_goal = { owner = attacker type = wg_megacorp_subjugate }
+    }
+}
+sh_front30_invasion = {
+    sh_front30_stakes = yes
+    is_war_participant = { who = root side = defenders }
+    defender = { is_same_value = root }
+}
+sh_front30_chosen = {
+    has_war_flag = sh_w30_offensive@root
+    sh_front30_stakes = yes
+    is_war_participant = { who = root side = attackers }
+    attacker = { is_same_value = root }
+    defender = { prev = { has_war_flag = sh_w30_opponent@prev } }
+}
+# Country at .488. FROM is not a rival. Only one front and spare capacity.
+sh_front30_ready = {
+    is_subject = no
+    sh_war_load = no
+    NOR = {
+        has_country_flag = sh_ground_alert
+        has_country_flag = sh_home_breached
+        has_country_flag = sh_stage48_recover
+    }
+    any_war = {
+        has_war_flag = sh_front41_war@root
+        sh_front30_chosen = yes
+        attacker_war_exhaustion < 0.35
+    }
+}
 sh_front41_review = {
     sh_front41_live = yes
     sh_front41_funded = yes
@@ -242,6 +283,7 @@ sh_front41_review = {
     OR = {
         has_country_flag = sh_front41_loss
         AND = { has_country_flag = sh_front41_defence used_naval_capacity_percent < 0.6 }
+        AND = { used_naval_capacity_percent < 0.55 sh_front30_ready = yes }
     }
 }
 
@@ -325,6 +367,7 @@ sh_mask45_opening = {
 }
 # Constant cost in budget evaluation. No diplomatic or fleet scans here.
 sh_mask45_funded = {
+    sh_mode30_civil = yes
     # Recheck both on selection and while the optional share is active.
     # No covert expansion while recovering or rebuilding frontier stocks.
     NOR = {

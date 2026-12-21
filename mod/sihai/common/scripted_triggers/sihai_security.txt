@@ -159,6 +159,7 @@ sh_civil_urgent = {
     has_resource = { type = alloys amount > 500 }
 }
 sh_demobilize = {
+    sh_mode30_supply = yes
     sh_active = yes
     is_gestalt = no
     is_at_war = no

@@ -18,7 +18,7 @@ country_event = {
         if = {
             limit = { years_passed < 1 NOT = { has_global_flag = sh_boot_registered } }
             set_timed_global_flag = { flag = sh_boot_registered days = 3 }
-            log = "SIHAI REGISTER 0.29.0 first eligible AI"
+            log = "SIHAI REGISTER 0.30.0 first eligible AI"
         }
     }
 }
@@ -232,13 +232,22 @@ country_event = {
                     is_difficulty > 1
                     has_country_flag = sh_due
                 }
-                remove_country_flag = sh_followed@from
-                remove_country_flag = sh_corrected@from
+                # One acknowledged but unresolved check-in is ambiguous.
+                # Only a repeat in this pair's window can affect reputation.
+                # Confirmation and correction clear the marker at receipt.
+                if = {
+                    limit = {
+                        has_country_flag = sh_missed@from
+                        NOT = { has_country_flag = sh_scored@from }
+                    }
+                    remove_country_flag = sh_followed@from
+                    remove_country_flag = sh_corrected@from
+                    sh_debit = { PEER = from }
+                    sh_tip45_result = { SOURCE = from RESULT = unproductive }
+                    log = "SIHAI NO UPDATE repeated missed check-in"
+                }
                 remove_country_flag = sh_missed@from
                 set_timed_country_flag = { flag = sh_missed@from days = 900 }
-                sh_debit = { PEER = from }
-                sh_tip45_result = { SOURCE = from RESULT = unproductive }
-                log = "SIHAI NO UPDATE promised check-in missing"
             }
             else_if = {
                 limit = { has_country_flag = sh_spare has_country_flag = sh_due }
@@ -301,6 +310,7 @@ country_event = {
                 sh_funds28_end = yes
             }
             if = { limit = { sh_task290_live = yes sh_028_active = yes } sh_task290_review = yes }
+            if = { limit = { sh_028_active = yes is_difficulty > 2 is_nomadic = no } sh_mode30_tick = yes }
             if = { limit = { OR = { has_country_flag = sh_home has_country_flag = sh_scout } } sh_project_window = yes }
             if = { limit = { has_country_flag = sh_notice } sh_check_warning = yes }
             if = {
@@ -413,6 +423,13 @@ country_event = {
     is_triggered_only = yes
     trigger = { sh_active = yes }
     immediate = {
+        # The war-beginning callback binds the objective before consumption.
+        if = {
+            limit = { sh_028_active = yes is_difficulty > 2 is_nomadic = no }
+            if = { limit = { sh_mode30_alarm = yes } sh_mode30_enter = { CODE = 6 } }
+            else_if = { limit = { is_at_war = yes } sh_mode30_enter = { CODE = 5 } }
+            else_if = { limit = { NOT = { exists = from } } sh_w30_cancel = yes }
+        }
         # A change of government, ethos or war interrupts a new policy trial.
         remove_country_flag = sh_fc28_trial
         # Only war entry supplies FROM (the opposing war leader).

@@ -78,12 +78,8 @@ country_event = {
                 from = { set_timed_country_flag = { flag = sh_mineral28_report days = 180 } }
                 sh_accept = { KIND = sh_spare }
                 sh_trade28_status = { PARTNER = from STATUS = ACK }
-                country_event = { id = sihaiwater.313 days = 65 scopes = { from = from } }
-                # No automated supplier check-in (.15) or receipt obligation.
-                if = {
-                    limit = { from = { has_country_flag = sh_first_review@root } }
-                    country_event = { id = sihaiwater.312 days = 62 scopes = { from = from } }
-                }
+                # Single visit. No automated check-in or receipt obligation.
+                country_event = { id = sihaiwater.313 days = 62 scopes = { from = from } }
             }
             else_if = {
                 limit = { exists = from has_country_flag = sh_mineral28_letter@from }
@@ -127,7 +123,7 @@ country_event = {
     }
 }
 
-# Same recipient-side review as .228. ROOT provides identity only.
+# Legacy queued review only. ROOT provides identity only.
 country_event = {
     id = sihaiwater.312
     hide_window = yes
@@ -164,6 +160,19 @@ country_event = {
         NOT = { has_country_flag = sh_mineral28_check@from }
     }
     immediate = {
+        # The buyer can reconsider only its initial answer, before the
+        # player chooses. Old .312 consumed the token or it expired at +64
+        # before an old +65 letter. No second charge, credit or reply.
+        from = {
+            if = {
+                limit = { has_country_flag = sh_first_review@root }
+                remove_country_flag = sh_first_review@root
+                if = {
+                    limit = { sh_executive_room = yes sh_first_review_allowed = yes }
+                    sh_update_action = yes
+                }
+            }
+        }
         set_timed_country_flag = { flag = sh_review28_shown@from days = 280 }
         set_timed_country_flag = { flag = sh_mineral28_check@from days = 25 }
     }

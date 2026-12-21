@@ -116,10 +116,15 @@ country_event = {
     id = sihaiwater.168
     is_triggered_only = yes
     hide_window = yes
-    trigger = { sh_policy_room = yes has_country_flag = sh_second_review }
+    trigger = { OR = { sh_policy_room = yes sh_science30_office = yes } has_country_flag = sh_second_review }
     immediate = {
         remove_country_flag = sh_second_review
         if = {
+            limit = { sh_science30_office = yes }
+            if = { limit = { sh_research_site_ready = yes } sh_sector_choice = yes }
+            else_if = { limit = { sh_academic_room = yes } sh_research_choice = yes }
+        }
+        else_if = {
             limit = { sh_security_review = yes any_relation = { sh_withdrawal_case = yes } }
             random_relation = {
                 limit = { sh_withdrawal_case = yes }
@@ -391,6 +396,7 @@ country_event = {
     trigger = { sh_active = yes }
     immediate = {
         sh_war28_record = { PEER = from RESULT = lost ATTACKER = fromfrom.attacker DEFENDER = fromfrom.defender }
+        sh_w30_resolve = { RESULT = lost }
         if = {
             limit = { sh_writ28_campaign = yes }
             log = "SIHAI WAR attacker / defender [Root.GetName] / [From.GetName]"
@@ -411,6 +417,7 @@ country_event = {
     trigger = { sh_active = yes }
     immediate = {
         sh_war28_record = { PEER = from RESULT = won ATTACKER = fromfrom.attacker DEFENDER = fromfrom.defender }
+        sh_w30_resolve = { RESULT = won }
         set_timed_country_flag = { flag = sh_recent_win days = 540 }
         if = {
             limit = { exists = from has_communications = from }

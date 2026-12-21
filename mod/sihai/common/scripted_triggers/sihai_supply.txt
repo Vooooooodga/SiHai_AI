@@ -80,6 +80,7 @@ sh_sup_wait_local = {
 }
 # Only a forecast needs to pass the additional opportunity-cost test.
 sh_sup_due = {
+    sh_mode30_supply = yes
     OR = {
         resource_income_compare = { resource = consumer_goods value < -1 }
         AND = {
@@ -165,6 +166,7 @@ sh_return29_open = {
     sh_joint_alert = no
 }
 sh_return29_affordable = {
+    sh_mode30_supply = yes
     check_variable = { which = sh_return29_energy value > 5 }
     check_variable = { which = sh_return29_goods value > 2 }
     check_variable = { which = sh_return29_stock value >= 0 }

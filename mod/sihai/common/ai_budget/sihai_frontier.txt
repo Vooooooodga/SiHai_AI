@@ -2,7 +2,7 @@ sihai_frontier_food = {
     resource = food
     type = expenditure
     category = stations
-    potential = {
+    potential = { sh_mode30_civil = yes
         has_country_flag = sh_orbit_funding
         country_uses_bio_ships = yes
         sh_orbit_budget = yes
@@ -13,7 +13,7 @@ sihai_frontier_minerals = {
     resource = minerals
     type = expenditure
     category = stations
-    potential = {
+    potential = { sh_mode30_civil = yes
         has_country_flag = sh_orbit_funding
         country_uses_bio_ships = no
         sh_orbit_budget = yes

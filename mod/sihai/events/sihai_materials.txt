@@ -36,6 +36,8 @@ country_event = {
             has_country_flag = sh_mat_seen_exotic_gases
             has_country_flag = sh_mat_seen_rare_crystals
         }
+        # The initial observation and the later review stay independent.
+        sh_mode30_supply = yes
         sh_mat_safe = yes
         sh_civil_room = yes
     }
