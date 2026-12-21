@@ -283,11 +283,10 @@ impl Calendar {
                 self.drained_empty = self.current.take();
                 return Ok(());
             }
-            let (orders,plans) = super::compile(&self.data, month == 11)?;
+            let nonce = lease.last_ack.ok_or("no import nonce")?;
+            let (orders,plans) = super::compile(&self.data, month == 11, nonce)?;
             let count = plans.len();
             if !runtime.ready()? { return Err("plugin disappeared before quarterly delivery"); }
-            let [a,b,c,d]=lease.last_ack.ok_or("no import nonce")?;
-            let orders=orders.replace("log = SIHAI39_IMPORTED", &format!("log = \"SIHAI39_IMPORTED {a} {b} {c} {d}\""));
             self.send(format!("sihai39_{year}_{month}.txt"),orders)?;
             self.current = None;
             self.published = Some((year,month));

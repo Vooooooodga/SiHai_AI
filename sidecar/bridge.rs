@@ -155,6 +155,8 @@ fn posture(f: &Facts, ticket: Ticket) -> &'static str {
         + i32::from(industry_first && !has("front_advantage"))
         + i32::from(has("auth_machine") && has("loss"));
     let guard = 2 + (2*caution + defend).min(6) + 2*n("loss") + n("fragile") + n("thin");
+    // Continuity is supported only by an observed arrival or engagement,
+    // never by last quarter's recommendation alone. Missing evidence is neutral.
     let relief = if has("ally_call") && !has("thin") && !total {
         let cooperation = 2*outward + consent + n("civic_diplomats") + n("civic_servitor")
             + n("civic_empath") + n("war_partner") + n("war_subject")
@@ -180,16 +182,20 @@ fn posture(f: &Facts, ticket: Ticket) -> &'static str {
 
 // Local, additive opportunity costs. Distinct social axes outrank one
 // observation. Missing intelligence never implies safety or weakness.
-fn choose(f: &Facts, ticket: Ticket) -> Option<&'static str> {
+// Err is an intentional abstention, not a failed delivery. Only the fixed
+// labels below can be rendered in a planner receipt.
+fn choose(f: &Facts, ticket: Ticket) -> Result<&'static str, &'static str> {
     let has = |s: &str| f.contains(s);
     let n = |s: &str| i32::from(has(s));
-    if has("early") && has("late") || has("open") && has("risk") { return None; }
+    if has("early") && has("late") || has("open") && has("risk") { return Err("conflicting_context"); }
     let mut current = AXES.into_iter().filter(|a| has(&format!("aim_{a}")));
     let incumbent = current.next();
-    if current.next().is_some() { return None; }
+    if current.next().is_some() { return Err("conflicting_aims"); }
     // Do not push an active plan out of its term, even if the new
     // ranking changes. A failed project is reconsidered by the game.
-    if has("committed") && (has("stalled") || has("extended") || has("repair_review")) { return None; }
+    if has("committed") && (has("stalled") || has("extended") || has("repair_review")) {
+        return Err("pending_review");
+    }
     let pressure = n("border") + n("gap_fleet") + n("risk") * (1 - n("mixed"));
     let ticket = tie_draws(ticket);
     // The game refuses every new civil bill inside the 12-month horizon.
@@ -205,7 +211,8 @@ fn choose(f: &Facts, ticket: Ticket) -> Option<&'static str> {
         return options.into_iter().enumerate()
             .filter(|(_, (good,_,_))| has(&format!("first_{good}")))
             .max_by_key(|(i,(good,_,score))| (has(&format!("keep_{good}")), *score, ticket[*i]))
-            .map(|(_,(_,axis,_))| axis);
+            .map(|(_,(_,axis,_))| axis)
+            .ok_or("unknown_deficit");
     }
     let mut best = (i32::MIN, 0u16, 0usize);
     let mut goal = None;
@@ -240,7 +247,7 @@ fn choose(f: &Facts, ticket: Ticket) -> Option<&'static str> {
         let rank = (score, ticket[index], index);
         if score >= 0 && rank > best { goal = Some(axis); best = rank; }
     }
-    goal
+    goal.ok_or("no_viable_direction")
 }
 
 fn main() -> Result<(), &'static str> {
@@ -253,9 +260,10 @@ fn main() -> Result<(), &'static str> {
     schedule::start(args,resume)
 }
 
-fn compile(log: &str, civil_window: bool) -> Result<(String, Proposals), &'static str> {
+fn compile(log: &str, civil_window: bool, nonce: Ticket) -> Result<(String, Proposals), &'static str> {
     let mut orders = String::from("if = { limit = { sh_player28 = yes }\n");
     let mut plans = Proposals::new();
+    let mut skipped = 0usize;
     for (id, facts) in decode(log)? {
         let modes = ["civil","war","muster","recover"].into_iter().filter(|m| facts.contains(*m)).count();
         if modes != 1 || (facts.contains("civil") && !civil_window) {
@@ -265,18 +273,30 @@ fn compile(log: &str, civil_window: bool) -> Result<(String, Proposals), &'stati
             return Err("wrong request class for ticket");
         }
         let axis = if facts.contains("civil") {
-            let Some(plan) = choose(&facts,id) else { continue };
-            plan
+            match choose(&facts,id) {
+                Ok(plan) => plan,
+                Err(reason) => {
+                    let [a,b,c,d] = id;
+                    orders.push_str(&format!(" log = \"SIHAI58 PASS {reason} {a} {b} {c} {d}\"\n"));
+                    skipped += 1;
+                    continue;
+                }
+            }
         } else { posture(&facts,id) };
         plans.insert(id,axis);
     }
+    // Emitted by the same player-gated file as the import receipt. This
+    // counts intended deliveries, not a vote, a successful order or an
+    // instruction to clear an empire's current commitments.
+    let [a,b,c,d] = nonce;
+    orders.push_str(&format!(" log = \"SIHAI58 PLAN {} {skipped} {a} {b} {c} {d}\"\n", plans.len()));
     if !plans.is_empty() {
         orders.push_str(" every_country = { limit = { has_country_flag = sh_ticket39 is_ai = yes }\n");
         let mut rows: Vec<_> = plans.iter().map(|(&ticket,&axis)| (ticket,axis)).collect();
         route(&mut orders, &mut rows, 0);
         orders.push_str(" }\n");
     }
-    orders.push_str(" log = SIHAI39_IMPORTED\n}\n");
+    orders.push_str(&format!(" log = \"SIHAI39_IMPORTED {a} {b} {c} {d}\"\n}}\n"));
     Ok((orders,plans))
 }
 

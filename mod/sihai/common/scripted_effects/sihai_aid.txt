@@ -3,9 +3,19 @@ sh_aid28_accept = {
     remove_country_flag = sh_aid28_delivery
     remove_country_flag = sh_call44_sampled
     remove_country_flag = sh_aid28_ticket@from
-    set_timed_country_flag = { flag = sh_aid28_pledged days = 100 }
-    set_timed_country_flag = { flag = sh_aid28_watch@from days = 100 }
-    from = { set_timed_country_flag = { flag = sh_aid28_try@root days = 100 } }
+    # A day-22 AI reply has 92 days left on the original day-114 call.
+    # Do not veto withdrawal or bid for relief after that call has ended.
+    if = {
+        limit = { has_country_flag = sh_call44_wait }
+        set_timed_country_flag = { flag = sh_aid28_pledged days = 92 }
+        set_timed_country_flag = { flag = sh_aid28_watch@from days = 92 }
+        from = { set_timed_country_flag = { flag = sh_aid28_try@root days = 92 } }
+    }
+    else = {
+        set_timed_country_flag = { flag = sh_aid28_pledged days = 100 }
+        set_timed_country_flag = { flag = sh_aid28_watch@from days = 100 }
+        from = { set_timed_country_flag = { flag = sh_aid28_try@root days = 100 } }
+    }
 }
 
 # Legacy send and sent names identify one observation. The responder
@@ -26,7 +36,11 @@ sh_sortie28_send = {
         }
         sh_aid28_accept = yes
         set_timed_country_flag = { flag = sh_sortie28_rest days = 720 }
-        set_timed_country_flag = { flag = sh_sortie28_live days = 100 }
+        if = {
+            limit = { has_country_flag = sh_call44_wait }
+            set_timed_country_flag = { flag = sh_sortie28_live days = 92 }
+        }
+        else = { set_timed_country_flag = { flag = sh_sortie28_live days = 100 } }
     }
     set_timed_fleet_flag = { flag = sh_sortie28_sent@owner days = 100 }
     set_timed_fleet_flag = { flag = sh_sortie28_depart days = 100 }
@@ -53,6 +67,39 @@ sh_sortie28_send = {
     log = "SIHAI AID watch opened \\[Root.GetName] at \\[FromFrom.GetName]"
 }
 
+# Country. Release this respondent's optional war commitment. Retain the
+# observation cooldown and any previous combat credit. No fleet orders.
+sh_aid58_release = {
+    remove_country_flag = sh_aid28_pledged
+    remove_country_flag = sh_sortie28_live
+    remove_country_flag = sh_relief50_bound
+}
+
+# Fleet. Once the only departure or first entry fails validation, this
+# route can no longer establish arrival. Close only the original owner's
+# live observation. Never infer a default, or penalize its ally.
+sh_aid58_transit_lost = {
+    if = {
+        limit = {
+            exists = owner
+            has_fleet_flag = sh_sortie28_sent@owner
+            owner = {
+                sh_028_active = yes
+                has_country_flag = sh_sortie28_live
+                has_country_flag = sh_aid28_pledged
+            }
+        }
+        owner = {
+            if = {
+                limit = { sh_aid58_bound = yes }
+                sh_outcome50 = { KIND = relief_unconfirmed }
+            }
+            sh_aid58_release = yes
+            log = "SIHAI AID transit unconfirmed, watch closed \\[This.GetName]"
+        }
+    }
+}
+
 # One opinion per counterpart. Never infer an intention or a rescue from
 # fleet presence, silence, an unsuccessful attempt or the absence of a loss.
 sh_aid28_recognise = {
@@ -68,13 +115,11 @@ sh_aid28_recognise = {
     }
     $ALLY$ = {
         if = {
-            limit = { has_country_flag = sh_relief50_bound sh_028_active = yes sh_posture42_relief = yes }
+            limit = { sh_aid58_bound = yes }
             sh_outcome50 = { KIND = relief_battle }
         }
         remove_country_flag = sh_aid28_watch@prev
-        remove_country_flag = sh_aid28_pledged
-        remove_country_flag = sh_sortie28_live
-        remove_country_flag = sh_relief50_bound
+        sh_aid58_release = yes
         if = {
             limit = { sh_player28_peer = yes }
             create_message = {
@@ -151,6 +196,26 @@ sh_aid28_resign = {
 
 # A home loss does not authorize cancelling another country's movement.
 sh_aid28_site_end = {
+    # Only on loss of this case's system, not on a periodic pulse. PREV is
+    # the requester for both the country and the system callback.
+    if = {
+        limit = { has_country_flag = sh_aid28_open }
+        every_relation = {
+            limit = {
+                has_country_flag = sh_aid28_watch@prev
+                has_country_flag = sh_sortie28_live
+                has_country_flag = sh_aid28_pledged
+                sh_028_active = yes
+                prev = {
+                    has_country_flag = sh_aid28_invited@prev
+                    has_country_flag = sh_aid28_try@prev
+                }
+            }
+            remove_country_flag = sh_aid28_watch@prev
+            sh_aid58_release = yes
+            log = "SIHAI AID site lost, watch closed \\[This.GetName]"
+        }
+    }
     remove_country_flag = sh_aid28_seed
     remove_country_flag = sh_aid28_open
     remove_country_flag = sh_aid28_origin
@@ -165,13 +230,11 @@ sh_aid46_notify = {
     remove_country_flag = sh_aid28_try@$ALLY$
     $ALLY$ = {
         if = {
-            limit = { has_country_flag = sh_relief50_bound sh_028_active = yes sh_posture42_relief = yes }
+            limit = { sh_aid58_bound = yes }
             sh_outcome50 = { KIND = relief_battle }
         }
         remove_country_flag = sh_aid28_watch@prev
-        remove_country_flag = sh_aid28_pledged
-        remove_country_flag = sh_sortie28_live
-        remove_country_flag = sh_relief50_bound
+        sh_aid58_release = yes
     }
     create_message = {
         type = SIHAI_AID_RECEIPT

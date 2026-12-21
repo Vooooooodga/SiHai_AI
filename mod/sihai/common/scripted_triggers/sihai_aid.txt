@@ -117,6 +117,16 @@ sh_aid28_available = {
     }
 }
 
+# Once a choice is bound to a ticket, retain its observations even if an
+# economic or military change would now veto a new choice. Replacing the
+# posture, loading, or ending the watch clears the binding.
+sh_aid58_bound = {
+    has_country_flag = sh_relief50_bound
+    has_country_flag = sh_posture42_relief
+    has_country_flag = sh_observe50
+    sh_028_active = yes
+}
+
 # ROOT entering fleet, FROM entered system. Being seen here is not combat.
 sh_aid28_path = {
     exists = owner
@@ -141,6 +151,8 @@ sh_aid28_path = {
         has_star_flag = sh_sortie28_dest@root
         has_star_flag = sh_sol_site@owner
         is_in_sensor_range_of_country = owner
+        exists = starbase
+        starbase = { is_controlled_by = from.owner }
     }
     from.owner = {
         OR = {
@@ -152,6 +164,7 @@ sh_aid28_path = {
             }
         }
         has_country_flag = sh_aid28_open
+        has_country_flag = sh_aid28_invited@root.owner
         has_country_flag = sh_aid28_try@root.owner
         any_war = {
             has_war_flag = sh_sol_case@prev
@@ -175,6 +188,8 @@ sh_aid28_evidence = {
     has_country_flag = sh_aid28_open
     has_country_flag = sh_aid28_invited@$ALLY$
     has_country_flag = sh_aid28_try@$ALLY$
+    exists = fromfrom.solar_system.starbase
+    fromfrom.solar_system.starbase = { is_controlled_by = fromfrom.solar_system.owner }
     sh_sol_engagement = { ALLY = $ALLY$ ENEMY = $ENEMY$ }
     $ALLY$ = {
         has_country_flag = sh_aid28_pledged
@@ -192,7 +207,11 @@ sh_aid28_evidence = {
         AND = {
             NOT = { has_country_flag = sh_aid28_human@$ALLY$ }
             $ALLY$ = { sh_028_active = yes has_country_flag = sh_sortie28_live }
-            $FLEET$ = { has_fleet_flag = sh_sortie28_arrived@owner }
+            $FLEET$ = {
+                has_fleet_flag = sh_sortie28_sent@owner
+                has_fleet_flag = sh_sortie28_arrived@owner
+                solar_system = { has_star_flag = sh_sortie28_dest@prev }
+            }
         }
     }
 }
@@ -413,10 +432,20 @@ sh_aid46_help_seen = {
     $FLEET$ = {
         has_fleet_flag = sh_sortie28_arrived@owner
         has_fleet_flag = sh_sortie28_sent@owner
+        solar_system = { has_star_flag = sh_sortie28_dest@prev }
         is_mobile = yes
         has_ship_owner_type = country
         is_alliance_fleet = no
         is_leased = no
+    }
+    # The battle callback supplies no war. Require the same unique pairing
+    # as for an AI requester before sending a combat notification.
+    count_war = {
+        count = 1
+        limit = {
+            is_war_participant = { who = $ALLY$ side = defenders }
+            is_war_participant = { who = $ENEMY$ side = attackers }
+        }
     }
     any_war = {
         has_war_flag = sh_sol_case@prev

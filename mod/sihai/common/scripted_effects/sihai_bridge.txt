@@ -31,6 +31,7 @@ sh_bridge39_forget = {
 }
 # Preserve an outstanding ticket long enough to return an explicit veto.
 sh_bridge42_withdraw = {
+    remove_country_flag = sh_call44_sampled
     if = { limit = { has_country_flag = sh_trace44_live } log = "SIHAI44 STEP withdrawn \\[This.sh_trace44_a] \\[This.sh_trace44_b] \\[This.sh_trace44_c] \\[This.sh_trace44_d]" }
     sh_trace44_clear = yes
     if = {
@@ -42,6 +43,16 @@ sh_bridge42_withdraw = {
     remove_country_flag = sh_advice39_lab
     remove_country_flag = sh_advice39_edge
     remove_country_flag = sh_advice39_exchange
+}
+# The country may still be at war after joining or leaving another front.
+# End this observation and veto pending advice even when mode 5 persists.
+# Preserve actual losses, local danger and outstanding treaty obligations.
+sh_war58_change = {
+    if = {
+        limit = { has_country_flag = sh_observe50 }
+        log = "SIHAI58 RETIRE war_change \\[This.sh_observe50_a] \\[This.sh_observe50_b] \\[This.sh_observe50_c] \\[This.sh_observe50_d]"
+    }
+    sh_bridge42_withdraw = yes
 }
 sh_bridge39_export = {
     if = {
@@ -495,9 +506,38 @@ sh_posture42_rows = {
         if = { limit = { sh_risk46 = { MONTHS = 12 } } log = "SIHAI39 low \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
         if = { limit = { sh_risk46 = { MONTHS = 24 } } log = "SIHAI39 fragile \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
         if = { limit = { used_naval_capacity_percent < 0.45 } log = "SIHAI39 thin \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-        if = { limit = { has_country_flag = sh_posture42_press } log = "SIHAI39 prior_press \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+        # An accepted stance alone supplies no evidence of follow-through.
+        # A recorded clash is contact, never proof of victory or a new claim.
+        if = {
+            limit = {
+                is_at_war = yes
+                has_country_flag = sh_posture42_press
+                has_country_flag = sh_observe50
+                has_country_flag = sh_contact50_seen
+            }
+            log = "SIHAI58 FOLLOW press \\[This.sh_observe50_a] \\[This.sh_observe50_b] \\[This.sh_observe50_c] \\[This.sh_observe50_d] \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
+            log = "SIHAI39 prior_press \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
+        }
         if = { limit = { is_at_war = yes OR = { has_country_flag = sh_home53_recent AND = { has_country_flag = sh_posture42_guard has_country_flag = sh_observe50 has_country_flag = sh_contact50_seen } } } log = "SIHAI39 home_contact \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-        if = { limit = { has_country_flag = sh_posture42_relief } log = "SIHAI39 prior_relief \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+        # Only the fleet watched under this still-live call can justify
+        # keeping the extra relief preference. Recheck at most quarterly.
+        if = {
+            limit = {
+                is_at_war = yes
+                sh_aid58_bound = yes
+                has_country_flag = sh_aid28_pledged
+                has_country_flag = sh_sortie28_live
+                any_owned_fleet = {
+                    has_fleet_flag = sh_sortie28_sent@owner
+                    has_fleet_flag = sh_sortie28_arrived@owner
+                    is_controlled_by = owner
+                    exists = solar_system
+                    solar_system = { has_star_flag = sh_sortie28_dest@prev }
+                }
+            }
+            log = "SIHAI58 FOLLOW relief \\[This.sh_observe50_a] \\[This.sh_observe50_b] \\[This.sh_observe50_c] \\[This.sh_observe50_d] \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
+            log = "SIHAI39 prior_relief \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
+        }
         # The exporting scope is this AI, not ROOT (the player). A national
         # leadership check is unambiguous only in a single active war.
         # A secondary participant may have joined by treaty, not invitation.

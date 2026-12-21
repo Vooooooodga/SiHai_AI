@@ -1,19 +1,20 @@
 # All checks below concern OUR queue and OUR last changed construction.
 sh_kind_district = {
+    is_variable_set = sh_order58_before
     OR = {
-        AND = { has_carrier_flag = sh_k_d0@owner last_district_changed = district_city }
-        AND = { has_carrier_flag = sh_k_d1@owner last_district_changed = district_nexus }
-        AND = { has_carrier_flag = sh_k_d2@owner last_district_changed = district_hive }
-        AND = { has_carrier_flag = sh_k_d3@owner last_district_changed = district_generator }
-        AND = { has_carrier_flag = sh_k_d4@owner last_district_changed = district_mining }
-        AND = { has_carrier_flag = sh_k_d5@owner last_district_changed = district_farming }
-        AND = { has_carrier_flag = sh_k_d6@owner last_district_changed = district_geothermal }
-        AND = { has_carrier_flag = sh_k_d7@owner last_district_changed = district_melting }
-        AND = { has_carrier_flag = sh_k_d8@owner last_district_changed = district_polytechnic }
-        AND = { has_carrier_flag = sh_k_d9@owner last_district_changed = district_hab_housing }
-        AND = { has_carrier_flag = sh_k_d10@owner last_district_changed = district_hab_energy }
-        AND = { has_carrier_flag = sh_k_d11@owner last_district_changed = district_hab_mining }
-        AND = { has_carrier_flag = sh_k_d12@owner last_district_changed = district_hab_science }
+        AND = { has_carrier_flag = sh_k_d0@owner last_district_changed = district_city num_districts = { type = district_city value > sh_order58_before } }
+        AND = { has_carrier_flag = sh_k_d1@owner last_district_changed = district_nexus num_districts = { type = district_nexus value > sh_order58_before } }
+        AND = { has_carrier_flag = sh_k_d2@owner last_district_changed = district_hive num_districts = { type = district_hive value > sh_order58_before } }
+        AND = { has_carrier_flag = sh_k_d3@owner last_district_changed = district_generator num_districts = { type = district_generator value > sh_order58_before } }
+        AND = { has_carrier_flag = sh_k_d4@owner last_district_changed = district_mining num_districts = { type = district_mining value > sh_order58_before } }
+        AND = { has_carrier_flag = sh_k_d5@owner last_district_changed = district_farming num_districts = { type = district_farming value > sh_order58_before } }
+        AND = { has_carrier_flag = sh_k_d6@owner last_district_changed = district_geothermal num_districts = { type = district_geothermal value > sh_order58_before } }
+        AND = { has_carrier_flag = sh_k_d7@owner last_district_changed = district_melting num_districts = { type = district_melting value > sh_order58_before } }
+        AND = { has_carrier_flag = sh_k_d8@owner last_district_changed = district_polytechnic num_districts = { type = district_polytechnic value > sh_order58_before } }
+        AND = { has_carrier_flag = sh_k_d9@owner last_district_changed = district_hab_housing num_districts = { type = district_hab_housing value > sh_order58_before } }
+        AND = { has_carrier_flag = sh_k_d10@owner last_district_changed = district_hab_energy num_districts = { type = district_hab_energy value > sh_order58_before } }
+        AND = { has_carrier_flag = sh_k_d11@owner last_district_changed = district_hab_mining num_districts = { type = district_hab_mining value > sh_order58_before } }
+        AND = { has_carrier_flag = sh_k_d12@owner last_district_changed = district_hab_science num_districts = { type = district_hab_science value > sh_order58_before } }
     }
 }
 # A completion callback alone cannot establish a physical building.
@@ -45,6 +46,26 @@ sh_kind_building = {
         AND = { has_carrier_flag = sh_k_b22@owner last_building_changed = building_temple num_buildings = { type = building_temple in_construction = no value > 0 } }
     }
 }
+# Day 105. Only verify observed productive orders. A favourable national
+# budget cannot replace the missing site, local staffing or output result.
+sh_product58_observed = {
+    any_owned_colony = {
+        has_carrier_flag = sh_order58_site@root
+        exists = planet
+        planet = {
+            is_owned_by = root
+            is_controlled_by = root
+            has_planet_flag = sh_product58_gain@root
+            OR = {
+                AND = { has_planet_flag = sh_jobs42_technician@root has_district = district_generator }
+                AND = { has_planet_flag = sh_jobs42_miner@root has_district = district_mining }
+                AND = { has_planet_flag = sh_jobs42_farmer@root has_district = district_farming }
+                AND = { has_planet_flag = sh_jobs42_foundry@root has_building = building_foundry_1 }
+                AND = { has_planet_flag = sh_jobs42_artisan@root has_building = building_factory_1 }
+            }
+        }
+    }
+}
 sh_order_candidate = {
     sh_project_open = yes
     OR = {
@@ -71,30 +92,35 @@ sh_jobs47_repeat = {
     OR = {
         AND = {
             has_planet_flag = sh_jobs42_technician@from
+            has_planet_flag = sh_j31_first_technician@from
             OR = { has_planet_flag = sh_jobs42_need_technician@from has_planet_flag = sh_jobs50_stock_technician@from }
             has_district = district_generator
             num_assigned_jobs = { job = technician value <= sh_jobs42_base }
         }
         AND = {
             has_planet_flag = sh_jobs42_miner@from
+            has_planet_flag = sh_j31_first_miner@from
             OR = { has_planet_flag = sh_jobs42_need_miner@from has_planet_flag = sh_jobs50_stock_miner@from }
             has_district = district_mining
             num_assigned_jobs = { job = miner value <= sh_jobs42_base }
         }
         AND = {
             has_planet_flag = sh_jobs42_farmer@from
+            has_planet_flag = sh_j31_first_farmer@from
             OR = { has_planet_flag = sh_jobs42_need_farmer@from has_planet_flag = sh_jobs50_stock_farmer@from }
             has_district = district_farming
             num_assigned_jobs = { job = farmer value <= sh_jobs42_base }
         }
         AND = {
             has_planet_flag = sh_jobs42_foundry@from
+            has_planet_flag = sh_j31_first_foundry@from
             OR = { has_planet_flag = sh_jobs42_need_foundry@from has_planet_flag = sh_jobs50_stock_foundry@from }
             has_building = building_foundry_1
             num_assigned_jobs = { job = foundry value <= sh_jobs42_base }
         }
         AND = {
             has_planet_flag = sh_jobs42_artisan@from
+            has_planet_flag = sh_j31_first_artisan@from
             OR = { has_planet_flag = sh_jobs42_need_artisan@from has_planet_flag = sh_jobs50_stock_artisan@from }
             has_building = building_factory_1
             num_assigned_jobs = { job = artisan value <= sh_jobs42_base }

@@ -4,15 +4,28 @@ from collections import Counter
 from pathlib import Path
 import re
 
-LINE = re.compile(r'\[(\d+\.\d+\.\d+)\] Log effect, .*?\. SIHAI(39|44|40|43|50)? (.+)$')
+LINE = re.compile(r'\[(\d+\.\d+\.\d+)\] Log effect, .*?\. SIHAI(39|44|40|43|50|58)? (.+)$')
 TICKET = re.compile(r'[1-9]\d{2}')
 AXIS = {'civic':'home','lab':'lab','site':'edge','claim':'edge','pact':'exchange','firm':'exchange'}
 
 POSTURES = {'guard','relief','press','repair','supply','hold','prepare'}
 OBSERVATIONS = {
     'guard_declined', 'guard_battle', 'guard_ship', 'guard_port_module', 'relief_watch',
-    'relief_arrival', 'relief_battle', 'prepare_ship', 'repair_ship', 'press_battle',
+    'relief_departure', 'relief_unconfirmed', 'relief_arrival', 'relief_battle',
+    'prepare_ship', 'repair_ship', 'press_battle',
 }
+ABSTENTIONS = {'conflicting_context','conflicting_aims','pending_review',
+               'unknown_deficit','no_viable_direction'}
+
+def posture_result(events):
+    """Report the strongest evidence, not the most optimistic interpretation."""
+    seen = {value for _,tag,value in events if tag=='OBS'}
+    for stage in ('relief_battle','relief_arrival','relief_unconfirmed','relief_departure',
+                  'relief_watch','guard_battle','press_battle','guard_port_module',
+                  'guard_ship','prepare_ship','repair_ship','guard_declined'):
+        if stage in seen:
+            return stage
+    return 'withdrawn_without_observation' if any(t=='RETIRE' for _,t,_ in events) else 'unobserved'
 
 # Each completed row authorizes only one family of recommendations.
 COVERS = {'cover_energy','cover_minerals','cover_food','cover_consumer_goods'}
@@ -65,7 +78,7 @@ def civil_result(events):
             outcome = 'review_' + value if value != 'enacted' else 'review_without_linked_vote'
     return outcome
 
-def review(log):
+def review(log, require_planner=False):
     totals = Counter()
     rows = {}
     fronts = {}
@@ -77,6 +90,11 @@ def review(log):
     batches = {}
     imported = set()
     batch_rows = Counter()
+    plans = {}
+    passed = Counter()
+    answered = Counter()
+    follow = {}
+    linked_inputs = set()
     open_rows = {}
     modes = {}
     completed_rows = set()
@@ -98,7 +116,7 @@ def review(log):
                     last_observed = slot
             match = LINE.search(line.strip())
             if not match:
-                if not finish and re.search(r'\] Log effect, .*?\. SIHAI(?:50|39_IMPORTED|39 (?:ADVICE|VETO))(?:\s|$)', line):
+                if not finish and re.search(r'\] Log effect, .*?\. SIHAI(?:50|58|39_IMPORTED|39 (?:ADVICE|VETO))(?:\s|$)', line):
                     issues.append(('?', 'incomplete observation or receipt'))
                 continue
             date, family, body = match.groups()
@@ -123,7 +141,7 @@ def review(log):
             if family == '50' and (tag != 'OBS' or len(cells) != 6 or cells[1] not in OBSERVATIONS):
                 issues.append((date,'invalid posture observation'))
                 continue
-            if family == '44' and tag in ('ADVICE', 'VETO', 'OBS', 'ROW'):
+            if family == '44' and tag in ('ADVICE', 'VETO', 'OBS', 'ROW', 'PASS', 'RETIRE', 'PLAN'):
                 issues.append((date,'wrong record family'))
                 continue
             if family == '40' and tag == 'PING':
@@ -141,10 +159,58 @@ def review(log):
             slot = (epoch,year,month)
             last_observed = slot
             if not family:
+                if body.startswith('START 0.58.'):
+                    require_planner = True
                 if body.startswith(('MASTER ', 'PLAN ENACT ', 'FRAME ', 'TASK ', 'PRIORITY ', 'EMERGENCY first clear ')):
                     width = 3 if body.startswith(('PLAN ENACT ', 'EMERGENCY first clear ')) else 2
                     totals[' '.join(cells[:width])] += 1
                 continue
+            if family == '58':
+                require_planner = True
+                if tag in ('PLAN','PASS'):
+                    source = rf'\[{re.escape(date)}\] Log effect, file: sihai39_{year}_{month}\.txt line: \d+\. SIHAI58 '
+                    if (not re.search(source, line) or slot in plans or slot in imported or day!=28
+                            or batches.get(slot)!='END' or answered[slot]):
+                        issues.append((date,'invalid planner report source, sequence or date'))
+                        continue
+                    if tag=='PLAN':
+                        if (len(cells)!=7 or not all(re.fullmatch(r'[0-9]{1,3}',v) for v in cells[1:3])
+                                or challenge.get(slot)!=tuple(cells[3:])
+                                or int(cells[2])!=passed[slot]
+                                or int(cells[1])+int(cells[2])!=batch_rows[slot]):
+                            issues.append((date,'planner count or nonce mismatch'))
+                        else:
+                            plans[slot]=int(cells[1])
+                        continue
+                    if len(cells)!=6 or cells[1] not in ABSTENTIONS:
+                        issues.append((date,'invalid abstention reason'))
+                        continue
+                elif '] Log effect, common/scripted_effects/sihai_bridge.txt:' not in line.replace('\\','/'):
+                    issues.append((date,'unexpected military feedback source'))
+                    continue
+                elif tag=='FOLLOW':
+                    if (len(cells)!=10 or cells[1] not in ('press','relief') or day!=14
+                            or batches.get(slot)!='BEGIN' or not all(TICKET.fullmatch(c) for c in cells[2:])):
+                        issues.append((date,'invalid military follow-up'))
+                        continue
+                    old = (epoch,*cells[2:6])
+                    new = (epoch,*cells[6:])
+                    prior = rows.get(old,())
+                    accepted = [when for when,t,v in prior if t=='ADVICE' and v==cells[1]]
+                    signal = 'press_battle' if cells[1]=='press' else 'relief_arrival'
+                    if (old==new or new in follow or open_rows.get(slot)!=new or modes.get(new)!='war'
+                            or len(accepted)!=1 or not 0<game_day(date)-game_day(accepted[0])<100
+                            or any(t=='RETIRE' for _,t,_ in prior)
+                            or not any(t=='OBS' and v==signal and game_day(when)<=game_day(date)
+                                       for when,t,v in prior)):
+                        issues.append((date,'unsubstantiated military follow-up'))
+                        continue
+                    follow[new] = cells[1]
+                    totals['FOLLOW '+cells[1]] += 1
+                    continue
+                elif tag!='RETIRE' or len(cells)!=6 or cells[1]!='war_change':
+                    issues.append((date,'unexpected withdrawal record'))
+                    continue
             if family == '44' and tag=='CARRY':
                 totals['CARRY'] += 1
                 continue
@@ -208,6 +274,11 @@ def review(log):
                         issues.append((date,'missing row class'))
                     else:
                         completed_rows.add(key)
+                elif tag in ('prior_press','prior_relief') and require_planner:
+                    if follow.get(key)!=tag[6:] or key in linked_inputs:
+                        issues.append((date,'prior preference without matching observation'))
+                    else:
+                        linked_inputs.add(key)
                 if not tag.startswith(('first_', 'keep_', 'auth_', 'ethic_', 'fanatic_', 'civic_')) and tag not in ('gestalt','turnover','ally_call','ROW','committed','repair_review','lab_short','edge_short','war_attacker','war_defender','war_leader','war_partner','war_subject','home_contact','front_clear','front_advantage','multiple_wars','war','thin','loss','bold','exposed','low','fragile','industry','exhausted'):
                     continue
             if tag == 'ROW':
@@ -219,6 +290,20 @@ def review(log):
                 issues.append((date, 'unknown ticket'))
                 continue
             events = rows[key]
+            if family=='58' and tag=='PASS':
+                if (key not in completed_rows or modes[key]!='civil'
+                        or events[0][0].split('.')[:2]!=date.split('.')[:2]
+                        or any(t in ('PASS','VETO','ADVICE') for _,t,_ in events)):
+                    issues.append((date,'abstention outside a unique civil request'))
+                    continue
+                passed[slot] += 1
+            if family=='58' and tag=='RETIRE':
+                decisions = [(when,axis) for when,t,axis in events if t=='ADVICE']
+                if (len(decisions)!=1 or decisions[0][1] not in POSTURES
+                        or any(t=='RETIRE' for _,t,_ in events)
+                        or not 0<=game_day(date)-game_day(decisions[0][0])<100):
+                    issues.append((date,'withdrawal outside a live military recommendation'))
+                    continue
             if family == '39' and tag not in ('ROW','ADVICE','VETO','committed'):
                 fronts[key].add(tag)
                 continue
@@ -231,8 +316,17 @@ def review(log):
                 if cells[1] in seen:
                     issues.append((date,'duplicate outcome on one ticket'))
                     continue
-                if cells[1] in ('relief_arrival','relief_battle') and 'relief_watch' not in seen:
+                if any(t=='RETIRE' for _,t,_ in events):
+                    issues.append((date,'observation after military recommendation withdrawn'))
+                    continue
+                if cells[1].startswith('relief_') and cells[1]!='relief_watch' and 'relief_watch' not in seen:
                     issues.append((date,'relief outcome without watch'))
+                    continue
+                if ('relief_unconfirmed' in seen
+                        or (cells[1] in ('relief_unconfirmed','relief_departure') and 'relief_arrival' in seen)
+                        or (require_planner and cells[1]=='relief_arrival' and 'relief_departure' not in seen)
+                        or (cells[1]=='relief_battle' and 'relief_arrival' not in seen)):
+                    issues.append((date,'out-of-order relief outcome'))
                     continue
                 if game_day(date)<game_day(events[-1][0]):
                     issues.append((date,'observation chronology reversed'))
@@ -247,8 +341,11 @@ def review(log):
                     or slot in imported or events[0][0].split('.')[:2] != date.split('.')[:2]):
                 issues.append((date,'decision outside originating batch'))
                 continue
-            if tag in ('ADVICE', 'VETO') and any(e[1] in ('ADVICE','VETO') for e in events):
-                issues.append((date, 'multiple decisions for one ticket'))
+            if tag in ('ADVICE', 'VETO'):
+                if any(e[1] in ('ADVICE','VETO','PASS') for e in events):
+                    issues.append((date, 'multiple decisions for one ticket'))
+                    continue
+                answered[slot] += 1
             if tag in ('ADVICE','VETO') and 'repair_review' in fronts[key] and any(e[1]=='committed' for e in events):
                 issues.append((date,'proposal sent during outstanding input review'))
             if tag in ('ADVICE','VETO') and 'home_contact' in fronts[key] and 'war' in fronts[key] and cells[1] != 'guard':
@@ -304,10 +401,17 @@ def review(log):
             totals[' '.join(cells[:-4])] += 1
     for slot in sorted(open_rows):
         issues.append((str(slot),'missing country row terminator'))
-    # There may be no proposal for a sampled country. A complete game log
-    # alone cannot distinguish that abstention from a lost country receipt.
-    print('rows without verdict (abstention or missing receipt)',sum(
-        not any(tag in ('ADVICE','VETO') for _,tag,_ in events) for events in rows.values()))
+    if follow.keys()!=linked_inputs:
+        issues.append(('?', 'linked observation missing from planner inputs'))
+    # Never convert an old log's silence into an intentional abstention.
+    for slot in sorted(imported):
+        if require_planner and slot not in plans:
+            issues.append((str(slot),'missing planner report on imported batch'))
+        if slot in plans and plans[slot]!=answered[slot]:
+            issues.append((str(slot),'unmatched proposal receipts'))
+    print('planner-reported abstentions',sum(passed.values()))
+    print('rows without explicit decision or abstention',sum(
+        not any(tag in ('ADVICE','VETO','PASS') for _,tag,_ in events) for events in rows.values()))
     outcomes = Counter()
     military = Counter()
     for i,(key,events) in enumerate(rows.items(),1):
@@ -318,12 +422,12 @@ def review(log):
         decisions = [(tag,value) for _,tag,value in events if tag in ('ADVICE','VETO')]
         if len(decisions)==1 and decisions[0][0]=='ADVICE' and decisions[0][1] in POSTURES:
             posture = decisions[0][1]
-            verdict = 'observed' if any(tag=='OBS' for _,tag,_ in events) else 'unobserved'
+            verdict = posture_result(events)
             military[posture,verdict] += 1
             timeline += ' | POSTURE ' + verdict
         print(i, 'epoch', key[0]+1, ','.join(sorted(fronts[key])), timeline + (' | CIVIL ' + result if result else ''))
-    for posture in sorted({p for p,_ in military}):
-        print('POSTURE',posture,'observed',military[posture,'observed'],'unobserved',military[posture,'unobserved'])
+    for (posture,verdict),count in sorted(military.items()):
+        print('POSTURE',posture,verdict,count)
     if military:
         print('One count per accepted posture. Observations show coincidence, not causation. Missing observations do not imply inaction.')
     for result,count in sorted(outcomes.items()):
@@ -367,4 +471,6 @@ def review(log):
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('game_log',type=Path)
-    review(p.parse_args().game_log)
+    p.add_argument('--require-planner',action='store_true',help='Require 0.58 planner counts for every imported batch, including resumed games')
+    args=p.parse_args()
+    review(args.game_log,args.require_planner)

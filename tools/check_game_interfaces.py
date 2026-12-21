@@ -401,7 +401,21 @@ def check_aid(base,local,docs,events,effects,triggers,links,ids):
     expect(sum(s.count('add_opinion_modifier = { who = $ALLY$ modifier = sihai_opinion_aid_seen }')
                for s in effects.values())==1 and 'sh_aid28_stop = yes' in effects['sh_cancel_session']
            and 'sh_aid28_disconnect' in effects['sh_sol_clear_peer'], 'Review interruption or repeated credit')
-    print('Allied requests: two voluntary letters, one AI order, first transit and witnessed battle declarations checked')
+    need(triggers['sh_aid58_bound'],'has_country_flag = sh_relief50_bound','has_country_flag = sh_posture42_relief',
+         'has_country_flag = sh_observe50','sh_028_active = yes')
+    for event,stage in [(444,'departure'),(445,'arrival')]:
+        sequence(events[event],'sh_aid58_bound = yes','sh_outcome50 = { KIND = relief_'+stage+' }',
+                 'sh_aid58_transit_lost = yes')
+    sequence(effects['sh_aid58_transit_lost'],'sh_sortie28_sent@owner','sh_sortie28_live','sh_aid28_pledged',
+             'sh_aid58_bound = yes','KIND = relief_unconfirmed','sh_aid58_release = yes')
+    need(effects['sh_aid28_accept'],'sh_call44_wait','flag = sh_aid28_pledged days = 92',
+         'flag = sh_aid28_pledged days = 100')
+    need(effects['sh_aid28_site_end'],'sh_aid28_invited@prev','sh_aid28_try@prev','sh_aid58_release = yes')
+    for path in ('sh_aid28_evidence','sh_aid46_help_seen'):
+        need(triggers[path],'sh_sortie28_sent@owner','sh_sortie28_arrived@owner','sh_sortie28_dest@prev')
+    expect(effects['sh_aid58_release'].strip() == 'remove_country_flag = sh_aid28_pledged remove_country_flag = sh_sortie28_live remove_country_flag = sh_relief50_bound',
+           'Ending an inconclusive watch must retain cooldowns and reputation')
+    print('Allied requests: two voluntary letters, one AI watch, departure, first transit and witnessed combat declarations checked')
 
 
 def check_concealment(base, events, effects, triggers, budget):
@@ -1416,7 +1430,15 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
            'can_declare_war = { target = prev attacker_war_goal = wg_conquest }')
     pieces(triggers['sh_rally48_ready'],'sh_w30_still = yes')
     pieces(effects['sh_w30_plan'],'sh_w30_target@prev days = 350','sh_w30_rest days = 730')
-    pieces(bodies[487],'sh_w30_bind = yes sh_w30_cancel = yes if = { limit = { is_nomadic = no is_at_war = yes } sh_basic34_tick = yes }')
+    pieces(bodies[487],'sh_w30_bind = yes sh_w30_cancel = yes sh_war58_change = yes if = { limit = { is_nomadic = no is_at_war = yes } sh_basic34_tick = yes }')
+    pieces(bodies[8],'exists = from is_at_war_with = from } sh_war58_change = yes } sh_basic34_tick = yes')
+    pieces(bodies[491],'sh_war58_change = yes sh_arms39_retire_war = yes')
+    pieces(effects['sh_war58_change'],'has_country_flag = sh_observe50','sh_bridge42_withdraw = yes')
+    pieces(effects['sh_bridge42_withdraw'],'remove_country_flag = sh_call44_sampled',
+           'flag = sh_revoke41_ticket days = 60','sh_posture42_clear = yes')
+    for name in ('sh_war58_change','sh_bridge42_withdraw','sh_posture42_clear'):
+        expect(not re.search(r'remove_country_flag = sh_(?:home53_recent|aid28_ticket|ticket39)\b', effects[name]),
+               'A change of front must not erase danger, obligations or an outstanding ticket')
     for flag in ('hold','window','muster','committed','ship'):
         pieces(effects['sh_w30_cancel'],'remove_country_flag = sh_w30_'+flag)
     pieces(effects['sh_w30_resolve'],'sh_w30_offensive@root','sh_w30_opponent@from')
@@ -1497,6 +1519,13 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
     rust = read(ROOT.parent.parent/'sidecar'/'bridge.rs')
     expect('fn choose(' in rust and 'fn main(' in rust, 'Review Rust planner entry points')
     chooser = rust.split('fn choose(',1)[1].split('fn main(',1)[0]
+    reviewer = read(ROOT.parent.parent/'tools'/'review_strategy.py')
+    passes = set(re.findall(r'(?:Err|ok_or)\("(\w+)"\)',chooser))
+    expect(passes == {'conflicting_context','conflicting_aims','pending_review','unknown_deficit','no_viable_direction'}
+           and all("'"+reason+"'" in reviewer for reason in passes), 'Review planner abstention reasons')
+    stages = ('SIHAI58 PASS','SIHAI58 PLAN','every_country =','SIHAI39_IMPORTED')
+    expect(all(rust.count(s)==1 for s in stages) and [rust.index(s) for s in stages]==sorted(rust.index(s) for s in stages),
+           'Planner receipts must precede all country votes and import')
     bridge = " ".join(re.sub(r'(?m)#.*$', '', read(local/'scripted_effects'/'sihai_bridge.txt')).split())
     ticket_suffix = ' '.join(r'\\[This.sh_ticket39_' + field + ']' for field in 'abcd')
     for record in re.findall(r'log = "SIHAI39 ([^"]+)"', bridge):
@@ -1518,9 +1547,18 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
     pieces(effects['sh_ore28_choose'],'has_country_flag = sh_ore55_now','sh_ore28_funds = yes')
     pieces(effects['sh_d35_compare'],'has_country_flag = sh_make_$GOOD$','sh_target_$GOOD$ = yes')
     pieces(effects['sh_mode30_enter'],'flag = sh_cover55_interrupted days = 100')
+    pieces(bodies[569],'has_country_flag = sh_cover55_interrupted','sh_peace39_clear = no',
+           'sh_mode30_supply = no','sh_chain37_active = yes','is_variable_set = sh_cover54_good',
+           'NOT = { check_variable = { which = sh_mode30 value = 0 } }')
+    expect('sh_target_' not in bodies[569], 'A recovered deficit must remain measurable')
+    for letter in 'abcd':
+        pieces(bodies[569],'is_variable_set = sh_cover54_'+letter,
+               'which = sh_cover54_'+letter+' value >= 100',
+               'which = sh_cover54_'+letter+' value <= '+('549' if letter=='a' else '999'))
     for good in ('energy','food','minerals','consumer_goods'):
         pieces(effects['sh_cover54_accept'],'resource = '+good+' } variable = sh_cover55_before')
-        pieces(bodies[569],'sh_target_'+good+' = no','resource = '+good+' } variable = sh_cover55_after',
+        pieces(bodies[569],'NOT = { has_country_flag = sh_make_'+good+' } check_variable = { which = sh_cover55_after value < 0 }',
+               'resource = '+good+' } variable = sh_cover55_after',
                'sh_cover55_feedback = { GOOD = '+good+' }')
     pieces(effects['sh_cover55_feedback'],'sh_cover55_after value > sh_cover55_before',
            'sh_cover55_after value > sh_d35_before','remove_country_flag = sh_d35_failed_$GOOD$',
@@ -1585,6 +1623,15 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
         pieces(effects['sh_posture42_accept'],'which = sh_observe50_'+field+' value = sh_ticket39_'+field)
         pieces(effects['sh_posture42_clear'],'clear_variable = sh_observe50_'+field)
     pieces(effects['sh_posture42_rows'],'has_country_flag = sh_contact50_seen','has_country_flag = sh_home53_recent')
+    pieces(effects['sh_posture42_rows'],
+           'has_country_flag = sh_posture42_press has_country_flag = sh_observe50 has_country_flag = sh_contact50_seen',
+           'sh_aid58_bound = yes has_country_flag = sh_aid28_pledged has_country_flag = sh_sortie28_live',
+           'has_fleet_flag = sh_sortie28_sent@owner has_fleet_flag = sh_sortie28_arrived@owner is_controlled_by = owner',
+           'solar_system = { has_star_flag = sh_sortie28_dest@prev }')
+    for stance in ('press','relief'):
+        evidence = ticket_suffix.replace('ticket39','observe50')
+        pieces(bridge,'SIHAI58 FOLLOW '+stance+' '+evidence+' '+ticket_suffix+'" log = "SIHAI39 prior_'+stance+' '+ticket_suffix)
+        expect(bridge.count('SIHAI39 prior_'+stance+' ')==1,'Only verified follow-through may bias the next review')
     expect(bodies[566].count('flag = sh_home53_recent days = 100') == 2 and
            'sh_observe50' not in bodies[566].split('immediate =')[0], 'Home alarm must cover both sides without a ticket')
     pieces(triggers['sh_posture42_front'],'sh_war_load = no','has_country_flag = sh_home53_recent',
@@ -2411,10 +2458,28 @@ def check_extraction(base, local, docs):
             'is_controlled_by = owner','NOT = { has_carrier_flag = sh_site_unclear }',
             'NOT = { AND = { has_carrier_flag = sh_k_d4@owner has_carrier_flag = sh_ore28_review@owner has_carrier_flag = sh_ore28_queued@owner } }',
             '$CHECK$ = yes','sh_start_project =','remove_country_flag = sh_build_valid','sh_clear_site =')
-    require(defs(read(path/'sihai_orders.txt'))['sh_kind_district'],
-            'has_carrier_flag = sh_k_d4@owner last_district_changed = district_mining')
-    require(defs(read(area/'sihai_orders.txt'))['sh_note_district'],
-            'last_district_changed = district_mining } sh_note_kind = { KEY = d4 }')
+    order_checks = defs(read(path/'sihai_orders.txt'))
+    district_order = orders35['sh_note_district']
+    district_end = order_checks['sh_kind_district']
+    kinds=re.findall(r'last_district_changed = (district_\w+)',compact(district_order))
+    expect(len(kinds)==len(set(kinds))==13,'Review tracked district types')
+    require(orders35['sh_order58_count'],'trigger = num_districts parameters = { type = $TYPE$ } variable = sh_order58_before')
+    require(district_end,'is_variable_set = sh_order58_before')
+    for i,kind in enumerate(kinds):
+        key='d'+str(i)
+        require(district_order,'last_district_changed = '+kind+' } sh_note_kind = { KEY = '+key+' } sh_order58_count = { TYPE = '+kind+' }')
+        require(district_end,'has_carrier_flag = sh_k_'+key+'@owner last_district_changed = '+kind+
+                ' num_districts = { type = '+kind+' value > sh_order58_before }')
+    require(orders35['sh_jobs42_book'],'flag = sh_order58_verify days = 135')
+    for metric in ('workers','net'):
+        require(orders35['sh_meter47_sample'],'check_variable = { which = sh_meter47_'+metric+' value > sh_product58_'+metric+' }')
+    require(order_checks['sh_product58_observed'],'has_carrier_flag = sh_order58_site@root',
+            'is_owned_by = root is_controlled_by = root has_planet_flag = sh_product58_gain@root')
+    for job in ('technician','miner','farmer','foundry','artisan'):
+        require(order_checks['sh_jobs47_repeat'],'has_planet_flag = sh_j31_first_'+job+'@from')
+        require(order_checks['sh_product58_observed'],'has_planet_flag = sh_jobs42_'+job+'@root')
+    project45 = compact(read(evt/'sihai_projects.txt')).split('id = sihaiwater.45 ',1)[1].split('id = sihaiwater.46 ',1)[0]
+    ordered(project45,'sh_project_solvent = yes','sh_home_test','sh_order58_verify','sh_product58_observed = yes','sh_fit_step =')
     print('Four jobs, pre/post employment, day 504/520 mine evidence, legacy selection and control checks validated statically')
     refs=defs(folder(base/'traits'))
     fields={'trait_natural_engineers':'engineer','trait_natural_physicists':'physicist',

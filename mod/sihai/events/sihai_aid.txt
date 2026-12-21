@@ -275,11 +275,18 @@ fleet_event = {
                 is_controlled_by = owner
                 is_leased = no
                 is_alliance_fleet = no
-                owner = { sh_028_active = yes has_country_flag = sh_sortie28_live }
+                owner = { sh_028_active = yes has_country_flag = sh_sortie28_live has_country_flag = sh_aid28_pledged }
             }
             set_timed_fleet_flag = { flag = sh_sortie28_crossed days = 100 }
+            owner = {
+                if = {
+                    limit = { sh_aid58_bound = yes }
+                    sh_outcome50 = { KIND = relief_departure }
+                }
+            }
             log = "SIHAI AID left origin [Owner.GetName] / [From.GetName]"
         }
+        else = { sh_aid58_transit_lost = yes }
     }
 }
 fleet_event = {
@@ -298,13 +305,16 @@ fleet_event = {
             remove_fleet_flag = sh_move31_unconfirmed@owner
             owner = {
                 if = {
-                    limit = { has_country_flag = sh_relief50_bound sh_posture42_relief = yes }
+                    limit = { sh_aid58_bound = yes }
                     sh_outcome50 = { KIND = relief_arrival }
                 }
             }
             log = "SIHAI AID arrival observed [Owner.GetName] / [From.GetName]"
         }
-        else = { log = "SIHAI AID arrival not established" }
+        else = {
+            sh_aid58_transit_lost = yes
+            log = "SIHAI AID arrival not established"
+        }
         remove_fleet_flag = sh_sortie28_crossed
         remove_fleet_flag = sh_sortie28_depart
     }

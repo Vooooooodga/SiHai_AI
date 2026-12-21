@@ -52,6 +52,37 @@ sh_meter47_sample = {
         log = "SIHAI JOBS artisan consumer_goods \\[Owner.GetName] / \\[This.GetName]"
     }
     remove_planet_flag = sh_meter47_$JOB$
+    # Capture only the real order, never a later staffing request or the
+    # completion itself. Reuse this sample instead of re-reading production.
+    if = {
+        limit = {
+            has_planet_flag = sh_meter58_capture
+            is_variable_set = sh_meter47_workers
+            is_variable_set = sh_meter47_net
+        }
+        set_variable = { which = sh_order58_workers value = sh_meter47_workers }
+        set_variable = { which = sh_order58_net value = sh_meter47_net }
+        set_timed_planet_flag = { flag = sh_order58_sample@owner days = 900 }
+    }
+    else_if = {
+        limit = {
+            has_planet_flag = sh_meter58_observe
+            has_carrier_flag = sh_order58_site@owner
+            is_variable_set = sh_product58_workers
+            is_variable_set = sh_product58_net
+            is_variable_set = sh_meter47_workers
+            is_variable_set = sh_meter47_net
+        }
+        if = {
+            limit = {
+                check_variable = { which = sh_meter47_workers value > sh_product58_workers }
+                check_variable = { which = sh_meter47_net value > sh_product58_net }
+            }
+            set_timed_planet_flag = { flag = sh_product58_gain@owner days = 60 }
+            log = "SIHAI JOBS 60 employment and local balance above booking"
+        }
+        else = { log = "SIHAI JOBS 60 no joint increase over booking" }
+    }
     if = {
         limit = {
             is_variable_set = sh_meter47_workers
@@ -75,6 +106,22 @@ sh_meter47_queue = {
         limit = {
             exists = planet
             owner = { sh_028_active = yes is_regular_empire = yes is_gestalt = no is_wilderness_empire = no is_difficulty > 2 }
+            OR = {
+                has_carrier_flag = sh_k_d3@owner
+                has_carrier_flag = sh_k_d4@owner
+                has_carrier_flag = sh_k_d5@owner
+                has_carrier_flag = sh_k_b0@owner
+                has_carrier_flag = sh_k_b1@owner
+            }
+        }
+        planet = {
+            remove_planet_flag = sh_order58_sample@owner
+            if = { limit = { is_variable_set = sh_order58_workers } clear_variable = sh_order58_workers }
+            if = { limit = { is_variable_set = sh_order58_net } clear_variable = sh_order58_net }
+            if = {
+                limit = { is_owned_by = owner is_controlled_by = owner }
+                set_planet_flag = sh_meter58_capture
+            }
         }
         if = {
             limit = { has_carrier_flag = sh_k_d3@owner }
@@ -101,6 +148,7 @@ sh_meter47_queue = {
             log = "SIHAI JOBS booking artisan"
             planet = { sh_meter47_sample = { JOB = artisan } }
         }
+        planet = { remove_planet_flag = sh_meter58_capture }
     }
 }
 
@@ -116,20 +164,31 @@ sh_note_kind = {
     log = "SIHAI ORDER ACCEPT"
     sh_meter47_queue = yes
 }
+# Colony scope, paired with the matching completion callback. A missing
+# baseline (including an old booking) can release the reservation but cannot
+# establish that another district of this type was actually added.
+sh_order58_count = {
+    if = { limit = { is_variable_set = sh_order58_before } clear_variable = sh_order58_before }
+    export_trigger_value_to_variable = {
+        trigger = num_districts
+        parameters = { type = $TYPE$ }
+        variable = sh_order58_before
+    }
+}
 sh_note_district = {
-    if = { limit = { last_district_changed = district_city } sh_note_kind = { KEY = d0 } }
-    else_if = { limit = { last_district_changed = district_nexus } sh_note_kind = { KEY = d1 } }
-    else_if = { limit = { last_district_changed = district_hive } sh_note_kind = { KEY = d2 } }
-    else_if = { limit = { last_district_changed = district_generator } sh_note_kind = { KEY = d3 } }
-    else_if = { limit = { last_district_changed = district_mining } sh_note_kind = { KEY = d4 } }
-    else_if = { limit = { last_district_changed = district_farming } sh_note_kind = { KEY = d5 } }
-    else_if = { limit = { last_district_changed = district_geothermal } sh_note_kind = { KEY = d6 } }
-    else_if = { limit = { last_district_changed = district_melting } sh_note_kind = { KEY = d7 } }
-    else_if = { limit = { last_district_changed = district_polytechnic } sh_note_kind = { KEY = d8 } }
-    else_if = { limit = { last_district_changed = district_hab_housing } sh_note_kind = { KEY = d9 } }
-    else_if = { limit = { last_district_changed = district_hab_energy } sh_note_kind = { KEY = d10 } }
-    else_if = { limit = { last_district_changed = district_hab_mining } sh_note_kind = { KEY = d11 } }
-    else_if = { limit = { last_district_changed = district_hab_science } sh_note_kind = { KEY = d12 } }
+    if = { limit = { last_district_changed = district_city } sh_note_kind = { KEY = d0 } sh_order58_count = { TYPE = district_city } }
+    else_if = { limit = { last_district_changed = district_nexus } sh_note_kind = { KEY = d1 } sh_order58_count = { TYPE = district_nexus } }
+    else_if = { limit = { last_district_changed = district_hive } sh_note_kind = { KEY = d2 } sh_order58_count = { TYPE = district_hive } }
+    else_if = { limit = { last_district_changed = district_generator } sh_note_kind = { KEY = d3 } sh_order58_count = { TYPE = district_generator } }
+    else_if = { limit = { last_district_changed = district_mining } sh_note_kind = { KEY = d4 } sh_order58_count = { TYPE = district_mining } }
+    else_if = { limit = { last_district_changed = district_farming } sh_note_kind = { KEY = d5 } sh_order58_count = { TYPE = district_farming } }
+    else_if = { limit = { last_district_changed = district_geothermal } sh_note_kind = { KEY = d6 } sh_order58_count = { TYPE = district_geothermal } }
+    else_if = { limit = { last_district_changed = district_melting } sh_note_kind = { KEY = d7 } sh_order58_count = { TYPE = district_melting } }
+    else_if = { limit = { last_district_changed = district_polytechnic } sh_note_kind = { KEY = d8 } sh_order58_count = { TYPE = district_polytechnic } }
+    else_if = { limit = { last_district_changed = district_hab_housing } sh_note_kind = { KEY = d9 } sh_order58_count = { TYPE = district_hab_housing } }
+    else_if = { limit = { last_district_changed = district_hab_energy } sh_note_kind = { KEY = d10 } sh_order58_count = { TYPE = district_hab_energy } }
+    else_if = { limit = { last_district_changed = district_hab_mining } sh_note_kind = { KEY = d11 } sh_order58_count = { TYPE = district_hab_mining } }
+    else_if = { limit = { last_district_changed = district_hab_science } sh_note_kind = { KEY = d12 } sh_order58_count = { TYPE = district_hab_science } }
 }
 # Only the first completed instance is unambiguous without an order ID.
 # Still reserve and release the budget for duplicates and legacy orders.
@@ -299,6 +358,15 @@ sh_note_building = {
 }
 # Flags for old types must not be allowed to outlive an early release.
 sh_clear_site = {
+    if = { limit = { is_variable_set = sh_order58_before } clear_variable = sh_order58_before }
+    if = {
+        limit = { exists = planet }
+        planet = {
+            remove_planet_flag = sh_order58_sample@$WHO$
+            if = { limit = { is_variable_set = sh_order58_workers } clear_variable = sh_order58_workers }
+            if = { limit = { is_variable_set = sh_order58_net } clear_variable = sh_order58_net }
+        }
+    }
     remove_carrier_flag = sh_zero35@$WHO$
     remove_carrier_flag = sh_booking@$WHO$
     remove_carrier_flag = sh_k_d0@$WHO$
@@ -395,9 +463,22 @@ sh_jobs42_book = {
         limit = {
             exists = planet
             owner = { sh_028_active = yes is_regular_empire = yes is_gestalt = no is_wilderness_empire = no is_difficulty > 2 }
-            planet = { NOT = { has_planet_flag = sh_jobs42_busy } }
+            OR = {
+                has_carrier_flag = sh_k_d3@owner
+                has_carrier_flag = sh_k_d4@owner
+                has_carrier_flag = sh_k_d5@owner
+                has_carrier_flag = sh_k_b0@owner
+                has_carrier_flag = sh_k_b1@owner
+            }
         }
+        # The national project lock lasts 360 days. An overlapping or
+        # unmeasured local review cannot earn positive feedback at day 105.
+        owner = { set_timed_country_flag = { flag = sh_order58_verify days = 135 } }
         if = {
+            limit = { planet = { has_planet_flag = sh_jobs42_busy } }
+            log = "SIHAI JOBS overlapping observation, local result unknown"
+        }
+        else_if = {
             limit = { has_carrier_flag = sh_k_d3@owner }
             planet = { sh_jobs42_start = { JOB = technician } }
         }
@@ -422,6 +503,22 @@ sh_jobs42_book = {
 sh_jobs42_start = {
     log = "SIHAI JOBS completion"
     sh_meter47_sample = { JOB = $JOB$ }
+    # Separate a booked order from any later orders on this colony.
+    remove_planet_flag = sh_product58_gain@owner
+    remove_carrier_flag = sh_order58_site@owner
+    if = { limit = { is_variable_set = sh_product58_workers } clear_variable = sh_product58_workers }
+    if = { limit = { is_variable_set = sh_product58_net } clear_variable = sh_product58_net }
+    if = {
+        limit = {
+            has_planet_flag = sh_order58_sample@owner
+            is_variable_set = sh_order58_workers
+            is_variable_set = sh_order58_net
+        }
+        set_variable = { which = sh_product58_workers value = sh_order58_workers }
+        set_variable = { which = sh_product58_net value = sh_order58_net }
+        set_timed_carrier_flag = { flag = sh_order58_site@owner days = 135 }
+    }
+    else = { log = "SIHAI JOBS booking baseline unavailable" }
     remove_planet_flag = sh_j31_first_$JOB$@owner
     set_timed_planet_flag = { flag = sh_jobs42_busy days = 330 }
     set_timed_planet_flag = { flag = sh_jobs42_$JOB$@owner days = 330 }

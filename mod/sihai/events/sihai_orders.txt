@@ -72,9 +72,13 @@ carrier_event = {
         has_global_flag = sh_runtime40_ready
         exists = fromfrom
         fromfrom = { sh_active = yes }
-        OR = { has_carrier_flag = sh_site_busy has_carrier_flag = sh_booking@fromfrom }
+        OR = { has_carrier_flag = sh_site_busy has_carrier_flag = sh_booking@fromfrom has_carrier_flag = sh_order58_site@fromfrom }
     }
-    immediate = { sh_abandon_site = { WHO = fromfrom } }
+    immediate = {
+        # Returning a transferred colony cannot restore this observation.
+        remove_carrier_flag = sh_order58_site@fromfrom
+        sh_abandon_site = { WHO = fromfrom }
+    }
 }
 carrier_event = {
     id = sihaiwater.64
@@ -105,7 +109,11 @@ planet_event = {
     }
     immediate = {
         log = "SIHAI JOBS 60 [From.GetName] / [Root.GetName]"
+        set_planet_flag = sh_meter58_observe
         sh_jobs42_visit = yes
+        remove_planet_flag = sh_meter58_observe
+        if = { limit = { is_variable_set = sh_product58_workers } clear_variable = sh_product58_workers }
+        if = { limit = { is_variable_set = sh_product58_net } clear_variable = sh_product58_net }
     }
 }
 

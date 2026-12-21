@@ -19,7 +19,7 @@ country_event = {
         if = {
             limit = { years_passed < 1 NOT = { has_global_flag = sh_boot_registered } }
             set_timed_global_flag = { flag = sh_boot_registered days = 3 }
-            log = "SIHAI REGISTER 0.57.0 first eligible AI"
+            log = "SIHAI REGISTER 0.58.0 first eligible AI"
         }
     }
 }
@@ -457,6 +457,10 @@ country_event = {
         # An interruption may raise urgency but cannot count a calm month.
         if = {
             limit = { sh_028_active = yes is_nomadic = no }
+            if = {
+                limit = { exists = from is_at_war_with = from }
+                sh_war58_change = yes
+            }
             sh_basic34_tick = yes
             if = { limit = { is_at_war = no sh_mode30_alarm = no NOT = { exists = from } } sh_w30_cancel = yes }
         }

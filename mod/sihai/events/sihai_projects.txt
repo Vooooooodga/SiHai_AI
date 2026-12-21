@@ -78,7 +78,16 @@ country_event = {
     trigger = { has_global_flag = sh_runtime40_ready sh_project_pending = yes }
     immediate = {
         if = {
-            limit = { has_country_flag = sh_green sh_project_solvent = yes }
+            limit = {
+                has_country_flag = sh_green
+                sh_project_solvent = yes
+                # No new success or penalty for missing local evidence.
+                OR = {
+                    NOT = { has_country_flag = sh_home_test }
+                    NOT = { has_country_flag = sh_order58_verify }
+                    sh_product58_observed = yes
+                }
+            }
             if = {
                 limit = { has_country_flag = sh_site_test }
                 sh_fit_step = { FIT = sh_frontier_fit AGAIN = sh_frontier_again POOR = sh_frontier_poor }
