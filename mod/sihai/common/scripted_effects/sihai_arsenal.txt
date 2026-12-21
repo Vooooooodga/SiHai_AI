@@ -42,7 +42,7 @@ sh_read_ship = {
     sh_compare_ship = { OBS = sh_now_armor OTHER = sh_now_shield PREVIOUS = sh_saw_armor MATCH = sh_choose_energy }
     sh_compare_ship = { OBS = sh_now_shield OTHER = sh_now_armor PREVIOUS = sh_saw_shield MATCH = sh_choose_kinetic }
     # Freeze the pair's countermeasures for the delayed decision. The next
-    # observation is gated for 195 days, longer than either record.
+    # observation is gated for at least 75 days, longer than either record.
     if = {
         limit = { OR = { has_country_flag = sh_choose_kinetic has_country_flag = sh_choose_energy } }
         if = {
@@ -65,7 +65,13 @@ sh_compare_ship = {
     if = {
         limit = { has_country_flag = $OBS$ NOT = { has_country_flag = $OTHER$ } }
         if = {
-            limit = { has_country_flag = $PREVIOUS$@from }
+            # A fresh unambiguous observation can suffice on Commodore+.
+            limit = {
+                OR = {
+                    has_country_flag = $PREVIOUS$@from
+                    check_variable = { which = sihai_arbitrator_cd value <= 6 }
+                }
+            }
             set_timed_country_flag = { flag = $MATCH$ days = 65 }
             remove_country_flag = $PREVIOUS$@from
         }
@@ -82,13 +88,16 @@ sh_drop_arsenal = {
 }
 sh_adapt_ship = {
     if = {
-        limit = { sh_arsenal_permitted = { MATCH = $MATCH$ TECH = $TECH$ CURRENT = $CURRENT$ POLICY = $POLICY$ PICK = $PICK$ } }
+        limit = { sh_mode30_defence = yes sh_arsenal_permitted = { MATCH = $MATCH$ TECH = $TECH$ CURRENT = $CURRENT$ POLICY = $POLICY$ PICK = $PICK$ } }
         sh_strategy_spend = yes
         set_timed_country_flag = { flag = sh_arsenal_rest days = 720 }
         set_policy = { policy = $POLICY$ option = $PICK$ cooldown = yes }
         if = {
             limit = { has_country_flag = $CURRENT$ NOT = { can_change_policy = $POLICY$ } }
             set_timed_country_flag = { flag = sh_refit_watch days = 550 }
+            remove_country_flag = sh_arms35_changed
+            set_timed_country_flag = { flag = sh_arms35_track days = 550 }
+            set_timed_country_flag = { flag = sh_arms35_check days = 75 }
             set_timed_country_flag = { flag = $WATCH$ days = 550 }
             set_timed_country_flag = { flag = sh_line_refit days = 420 }
             if = {
@@ -192,5 +201,42 @@ sh_inspect_ship = {
     owner = {
         if = { limit = { has_country_flag = sh_refit_first } remove_country_flag = sh_refit_watch }
         else = { set_timed_country_flag = { flag = sh_refit_first days = 550 } }
+    }
+}
+
+# Passive readback. A policy tag proves neither delivery nor battle results.
+sh_arms35_review = {
+    if = {
+        limit = { has_country_flag = sh_screen35_check }
+        if = {
+            limit = { NOT = { has_policy_flag = fleet_doctrine_strike_wing } }
+            remove_country_flag = sh_screen35_check
+            log = "SIHAI SCREEN doctrine displaced"
+        }
+        else_if = {
+            limit = { timed_flag_days_left = { flag = sh_screen35_check value < 46 } }
+            remove_country_flag = sh_screen35_check
+            log = "SIHAI SCREEN doctrine retained"
+        }
+    }
+    if = {
+        limit = { has_country_flag = sh_arms35_track }
+        if = {
+            limit = { sh_arms35_kept = no }
+            remove_country_flag = sh_arms35_track
+            remove_country_flag = sh_arms35_check
+            remove_country_flag = sh_refit_watch
+            sh_service28_stop = yes
+            set_timed_country_flag = { flag = sh_arms35_changed days = 550 }
+            log = "SIHAI ARSENAL preference displaced"
+        }
+        else_if = {
+            limit = {
+                has_country_flag = sh_arms35_check
+                timed_flag_days_left = { flag = sh_arms35_check value < 46 }
+            }
+            remove_country_flag = sh_arms35_check
+            log = "SIHAI ARSENAL preference retained"
+        }
     }
 }

@@ -31,7 +31,10 @@ sh_executive_room = {
 }
 sh_civil_room = { sh_domestic_window = yes is_wilderness_empire = no }
 sh_domestic_window = {
-    sh_policy_room = yes
+    OR = {
+        sh_policy_room = yes
+        AND = { has_country_flag = sh_d35_ready is_difficulty < 2 sh_executive_room = yes OR = { sh_tight_energy = yes sh_tight_food = yes sh_tight_minerals = yes sh_tight_consumer_goods = yes } }
+    }
     is_at_war = no
     sh_urgent_front = no
     NOR = {

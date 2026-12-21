@@ -1,6 +1,11 @@
 # ROOT is always the AI employing the envoy. This review competes
 # for the same annual slot as research, sector and transit reviews.
 sh_envoy28_room = {
+    # Reused by both delayed recall hearings. Leave passive receipts live.
+    sh_mode30_civil = yes
+    sh_treasury = yes
+    NOT = { sh_risk46 = { MONTHS = 6 } }
+    NOT = { has_country_flag = sh_coal35_alert }
     sh_028_active = yes
     is_difficulty > 2
     sh_diplomatic_capacity = yes
@@ -165,6 +170,7 @@ sh_flank40_threat = {
         has_communications = prev
         is_neighbor_of = prev
         has_intel = { who = prev intel = relative_fleet }
+        NOT = { has_stale_intel = { who = prev intel = relative_fleet } }
         relative_power = { who = prev category = fleet value <= equivalent }
     }
     $OTHER$ = { has_rival = prev }
@@ -179,6 +185,7 @@ sh_flank40_peer = {
         is_neighbor_of = prev
         is_harming_relations_with = prev
         has_intel = { who = prev intel = rivalries }
+        NOT = { has_stale_intel = { who = prev intel = rivalries } }
         NOR = {
             has_country_flag = sh_envoy28_peer_rest@prev
             has_country_flag = sh_incoming_claim@prev

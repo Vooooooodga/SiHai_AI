@@ -50,6 +50,17 @@ country_event = {
             }
             # Replace only a pending proposal. Never cancel a live order or rewrite a pact.
             if = { limit = { has_country_flag = sh_debate } sh_end_plan = yes }
+            if = {
+                limit = { has_country_flag = sh_d35_ready is_difficulty = 0 }
+                random_list = {
+                    80 = {
+                        if = { limit = { has_country_flag = sh_plan_live } sh_end_plan = yes }
+                        sh_aim31_clear = yes
+                        log = "SIHAI SUCCESSION reconsider [Root.GetName]"
+                    }
+                    20 = { log = "SIHAI SUCCESSION retain [Root.GetName]" }
+                }
+            }
             set_timed_country_flag = { flag = sh_new_mandate days = 390 }
             if = {
                 limit = { has_country_flag = sh_named_bloc exists = ruler.pop_faction NOT = { has_country_flag = sh_bloc@ruler.pop_faction } }
@@ -422,6 +433,22 @@ country_event = {
         sh_w30_plan = yes
         sh_interpret = yes
         if = {
+            limit = { has_country_flag = sh_d35_ready sh_risk46 = { MONTHS = 2 } }
+            set_timed_country_flag = { flag = sh_supply_call days = 375 }
+            if = { limit = { sh_balance31_covered = no } sh_cover46 = yes }
+        }
+        else_if = {
+            limit = {
+                has_country_flag = sh_d35_ready
+                OR = {
+                    sh_rationing = yes sh_risk46 = { MONTHS = 12 }
+                    AND = { is_difficulty > 3 sh_risk46 = { MONTHS = 24 } sh_urgent_front = no }
+                }
+            }
+            set_timed_country_flag = { flag = sh_supply_call days = 375 }
+            log = "SIHAI DECIDE wait for review [Root.GetName]"
+        }
+        else_if = {
             limit = { sh_risk46 = { MONTHS = 6 } }
             set_timed_country_flag = { flag = sh_supply_call days = 375 }
             log = "SIHAI FORECAST BAND 6"

@@ -1,6 +1,8 @@
 # Country scope. A reserve protects recruitment and traditions. It does
 # not buy agenda progress. Vanilla decides when and whether to launch.
 sh_council28_room = {
+    NOT = { sh_risk46 = { MONTHS = 6 } }
+    NOT = { has_country_flag = sh_coal35_alert }
     sh_mode30_civil = yes
     sh_028_active = yes
     is_difficulty > 2
@@ -19,6 +21,7 @@ sh_council28_room = {
     has_resource = { type = unity amount >= 500 }
     has_monthly_income = { resource = unity value > 5 }
     NOR = {
+        has_country_flag = sh_council35_yield
         has_country_flag = sh_council28_pause
         has_country_flag = sh_invested
         has_country_flag = sh_market_review

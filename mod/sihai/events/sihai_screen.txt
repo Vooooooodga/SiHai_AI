@@ -28,12 +28,15 @@ country_event = {
         if = {
             limit = {
                 sh_mode30_defence = yes
+                NOT = { has_policy_flag = fleet_doctrine_strike_wing }
+                NOT = { has_country_flag = sh_d35_refit_wait }
                 sh_screen_owner = yes
                 sh_screen_war = yes
                 sh_screen_gap = yes
                 sh_screen_means = yes
                 can_set_policy = { policy = fleet_doctrine option = strike_wing_fleet_doctrine }
             }
+            if = { limit = { has_country_flag = sh_d35_ready } sh_d35_refit_spent = yes }
             set_policy = { policy = fleet_doctrine option = strike_wing_fleet_doctrine cooldown = yes }
             if = {
                 limit = {
@@ -42,6 +45,7 @@ country_event = {
                 }
                 set_timed_country_flag = { flag = sh_pace days = 90 }
                 set_timed_country_flag = { flag = sh_screen_lock days = 3600 }
+                set_timed_country_flag = { flag = sh_screen35_check days = 75 }
                 log = "SIHAI SCREEN policy locked"
             }
             else = { log = "SIHAI SCREEN unconfirmed" }

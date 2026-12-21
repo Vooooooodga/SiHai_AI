@@ -25,6 +25,8 @@ sh_follow_plan = {
 
 # We only prepare our own future posture. Never change a live encounter or enable attack.
 sh_protocol_free = {
+    NOT = { sh_risk46 = { MONTHS = 6 } }
+    NOT = { has_country_flag = sh_coal35_alert }
     sh_mode30_civil = yes
     sh_access_ready = yes
     NOT = { any_active_first_contact = { always = yes } }

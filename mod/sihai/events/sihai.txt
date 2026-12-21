@@ -9,6 +9,7 @@ country_event = {
     immediate = {
         set_country_flag = sh_start
         set_country_flag = sh_campaign_028
+        sh_d35_init = yes
         # We can account for all subsequent launches from game start.
         # Existing saves instead begin observing through .290.
         if = {
@@ -18,7 +19,7 @@ country_event = {
         if = {
             limit = { years_passed < 1 NOT = { has_global_flag = sh_boot_registered } }
             set_timed_global_flag = { flag = sh_boot_registered days = 3 }
-            log = "SIHAI REGISTER 0.34.0 first eligible AI"
+            log = "SIHAI REGISTER 0.35.0 first eligible AI"
         }
     }
 }
@@ -309,11 +310,25 @@ country_event = {
                 }
                 sh_funds28_end = yes
             }
+            if = { limit = { sh_028_active = yes NOT = { has_country_flag = sh_d35_ready } } sh_d35_init = yes }
             if = { limit = { sh_task290_live = yes sh_028_active = yes } sh_task290_review = yes }
             if = { limit = { sh_028_active = yes is_difficulty > 2 is_nomadic = no } sh_mode30_tick = yes sh_balance31_review = yes }
             else_if = {
                 limit = { sh_028_active = yes is_difficulty <= 2 is_nomadic = no }
                 sh_basic34_tick = yes
+            }
+            if = {
+                limit = { sh_028_active = yes has_country_flag = sh_d35_ready is_nomadic = no }
+                if = {
+                    limit = { NOT = { has_country_flag = sh_d35_quarter } }
+                    set_timed_country_flag = { flag = sh_d35_quarter days = 89 }
+                    sh_coal35_review = yes
+                }
+                if = {
+                    limit = { NOT = { has_country_flag = sh_d35_review_wait } }
+                    sh_d35_review_spent = yes
+                    sh_d35_arbitrate = yes
+                }
             }
             if = { limit = { OR = { has_country_flag = sh_home has_country_flag = sh_scout } } sh_project_window = yes }
             if = { limit = { has_country_flag = sh_notice } sh_check_warning = yes }

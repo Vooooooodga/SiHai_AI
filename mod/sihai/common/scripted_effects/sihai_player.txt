@@ -162,3 +162,54 @@ sh_appeal48_grant = {
         }
     }
 }
+
+# ROOT is the sponsor. FROM explicitly replied and kept its border closed at both
+# observations. Never infer treachery from an unanswered letter or missed fleet.
+sh_gap35_note = {
+    if = {
+        limit = {
+            sh_028_active = yes
+            has_country_flag = sh_d35_ready
+            has_country_flag = sh_route28_round@from
+            exists = from
+            has_communications = from
+            OR = {
+                AND = { has_country_flag = sh_route28_reply@from from = { sh_player28 = yes } }
+                from = { is_ai = yes }
+            }
+        }
+        remove_country_flag = sh_gap35@from
+        if = {
+            limit = { from = { is_ai = yes } }
+            set_timed_country_flag = { flag = sh_gap35@from years = 12 }
+        }
+        else_if = {
+            limit = { check_variable = { which = sihai_memory_years value = 2 } }
+            set_timed_country_flag = { flag = sh_gap35@from years = 2 }
+        }
+        else_if = {
+            limit = { check_variable = { which = sihai_memory_years value = 5 } }
+            set_timed_country_flag = { flag = sh_gap35@from years = 5 }
+        }
+        else_if = {
+            limit = { check_variable = { which = sihai_memory_years value = 12 } }
+            set_timed_country_flag = { flag = sh_gap35@from years = 12 }
+        }
+        else_if = {
+            limit = { check_variable = { which = sihai_memory_years value = 15 } }
+            set_timed_country_flag = { flag = sh_gap35@from years = 15 }
+        }
+        else_if = {
+            limit = { check_variable = { which = sihai_memory_years value = 20 } }
+            set_timed_country_flag = { flag = sh_gap35@from years = 20 }
+        }
+        else_if = {
+            limit = { check_variable = { which = sihai_memory_years value = 30 } }
+            set_timed_country_flag = { flag = sh_gap35@from years = 30 }
+        }
+        else_if = {
+            limit = { check_variable = { which = sihai_memory_years value = 50 } }
+            set_timed_country_flag = { flag = sh_gap35@from years = 50 }
+        }
+    }
+}

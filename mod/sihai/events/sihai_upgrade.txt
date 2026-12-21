@@ -13,6 +13,7 @@ country_event = {
     }
     immediate = {
         set_country_flag = sh_campaign_028
+        sh_d35_init = yes
         # Old native opinions carry no date. Do not turn the backlog into a
         # fresh grievance. Present-day, directly witnessed harm remains eligible.
         if = {
@@ -39,7 +40,7 @@ country_event = {
                 }
             }
         }
-        log = "SIHAI UPGRADE 0.34.0 [Root.GetName] resumed"
+        log = "SIHAI UPGRADE 0.35.0 [Root.GetName] resumed"
         if = {
             limit = { NOT = { has_global_flag = sh_upgrade28_notice } }
             set_global_flag = sh_upgrade28_notice

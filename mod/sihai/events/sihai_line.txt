@@ -71,7 +71,7 @@ country_event = {
         remove_country_flag = sh_line_sample
         sh_line_budget = yes
         if = {
-            limit = { has_country_flag = sh_line_funded }
+            limit = { has_country_flag = sh_line_funded sh_line_case = yes }
             remove_country_flag = sh_line_funded
             set_policy = { policy = defense_platform_protocols option = defense_platform_reinforced_plating cooldown = yes }
             if = {
@@ -84,7 +84,7 @@ country_event = {
             }
             else = { log = "SIHAI PORT unconfirmed" }
         }
-        else = { log = "SIHAI PORT stand down" }
+        else = { remove_country_flag = sh_line_funded log = "SIHAI PORT stand down" }
         remove_country_flag = sh_line_window
     }
 }

@@ -1172,29 +1172,29 @@ sh_focus34_set_consumer_goods = {
     sh_focus34_clear = yes
     set_timed_country_flag = { flag = sh_make_consumer_goods days = 375 }
 }
-# Across the annual reset, renew only a still critical top-band choice.
+# Across the annual reset, only renew a still relevant choice.
 # No timer renewal at monthly reviews or when a bill is vetoed.
 sh_focus34_year = {
     remove_country_flag = sh_supply_call
     if = {
-        limit = { sh_028_active = yes is_difficulty > 2 sh_balance31_covered = yes }
+        limit = { has_country_flag = sh_d35_ready }
         if = {
-            limit = { has_country_flag = sh_make_energy sh_first46 = { GOOD = energy } }
+            limit = { has_country_flag = sh_make_energy OR = { sh_tight_energy = yes sh_first46 = { GOOD = energy } } }
             sh_focus34_set_energy = yes
             log = "SIHAI PRIORITY retained energy \\[This.GetName]"
         }
         else_if = {
-            limit = { country_uses_food = yes has_country_flag = sh_make_food sh_first46 = { GOOD = food } }
+            limit = { country_uses_food = yes has_country_flag = sh_make_food OR = { sh_tight_food = yes sh_first46 = { GOOD = food } } }
             sh_focus34_set_food = yes
             log = "SIHAI PRIORITY retained food \\[This.GetName]"
         }
         else_if = {
-            limit = { has_country_flag = sh_make_minerals sh_first46 = { GOOD = minerals } }
+            limit = { has_country_flag = sh_make_minerals OR = { sh_tight_minerals = yes sh_first46 = { GOOD = minerals } } }
             sh_focus34_set_minerals = yes
             log = "SIHAI PRIORITY retained minerals \\[This.GetName]"
         }
         else_if = {
-            limit = { country_uses_consumer_goods = yes has_country_flag = sh_make_consumer_goods sh_first46 = { GOOD = consumer_goods } }
+            limit = { country_uses_consumer_goods = yes has_country_flag = sh_make_consumer_goods OR = { sh_tight_consumer_goods = yes sh_first46 = { GOOD = consumer_goods } } }
             sh_focus34_set_consumer_goods = yes
             log = "SIHAI PRIORITY retained consumer_goods \\[This.GetName]"
         }
@@ -1220,4 +1220,299 @@ sh_basic34_tick = {
         sh_mode30_enter = { CODE = 3 }
     }
     else = { sh_mode30_enter = { CODE = 0 } }
+}
+
+# AI country. Idempotent on reload. Never refund a waiting period or
+# reconstruct missed encounters. Do not put parameters on the player.
+sh_d35_init = {
+    if = {
+        limit = { is_difficulty = 0 }
+        set_variable = { which = sihai_trust_gain_mult value = 1.5 }
+        set_variable = { which = sihai_grudge_mult value = 0.25 }
+        set_variable = { which = sihai_memory_years value = 2 }
+        set_variable = { which = sihai_opportunism_prob value = 0 }
+        set_variable = { which = sihai_arbitrator_cd value = 24 }
+        set_country_flag = sh_d35_ready
+        log = "SIHAI RULES 0 \\[This.GetName]"
+    }
+    else_if = {
+        limit = { is_difficulty = 1 }
+        set_variable = { which = sihai_trust_gain_mult value = 1.25 }
+        set_variable = { which = sihai_grudge_mult value = 0.6 }
+        set_variable = { which = sihai_memory_years value = 5 }
+        set_variable = { which = sihai_opportunism_prob value = 10 }
+        set_variable = { which = sihai_arbitrator_cd value = 18 }
+        set_country_flag = sh_d35_ready
+        log = "SIHAI RULES 1 \\[This.GetName]"
+    }
+    else_if = {
+        limit = { is_difficulty = 2 }
+        set_variable = { which = sihai_trust_gain_mult value = 1 }
+        set_variable = { which = sihai_grudge_mult value = 1 }
+        set_variable = { which = sihai_memory_years value = 12 }
+        set_variable = { which = sihai_opportunism_prob value = 25 }
+        set_variable = { which = sihai_arbitrator_cd value = 12 }
+        set_country_flag = sh_d35_ready
+        log = "SIHAI RULES 2 \\[This.GetName]"
+    }
+    else_if = {
+        limit = { is_difficulty = 3 }
+        set_variable = { which = sihai_trust_gain_mult value = 0.9 }
+        set_variable = { which = sihai_grudge_mult value = 1.25 }
+        set_variable = { which = sihai_memory_years value = 15 }
+        set_variable = { which = sihai_opportunism_prob value = 45 }
+        set_variable = { which = sihai_arbitrator_cd value = 9 }
+        set_country_flag = sh_d35_ready
+        log = "SIHAI RULES 3 \\[This.GetName]"
+    }
+    else_if = {
+        limit = { is_difficulty = 4 }
+        set_variable = { which = sihai_trust_gain_mult value = 0.8 }
+        set_variable = { which = sihai_grudge_mult value = 1.5 }
+        set_variable = { which = sihai_memory_years value = 20 }
+        set_variable = { which = sihai_opportunism_prob value = 65 }
+        set_variable = { which = sihai_arbitrator_cd value = 6 }
+        set_country_flag = sh_d35_ready
+        log = "SIHAI RULES 4 \\[This.GetName]"
+    }
+    else_if = {
+        limit = { is_difficulty = 5 }
+        set_variable = { which = sihai_trust_gain_mult value = 0.65 }
+        set_variable = { which = sihai_grudge_mult value = 2 }
+        set_variable = { which = sihai_memory_years value = 30 }
+        set_variable = { which = sihai_opportunism_prob value = 85 }
+        set_variable = { which = sihai_arbitrator_cd value = 4 }
+        set_country_flag = sh_d35_ready
+        log = "SIHAI RULES 5 \\[This.GetName]"
+    }
+    else_if = {
+        limit = { is_difficulty = 6 }
+        set_variable = { which = sihai_trust_gain_mult value = 0.5 }
+        set_variable = { which = sihai_grudge_mult value = 2.5 }
+        set_variable = { which = sihai_memory_years value = 50 }
+        set_variable = { which = sihai_opportunism_prob value = 100 }
+        set_variable = { which = sihai_arbitrator_cd value = 3 }
+        set_country_flag = sh_d35_ready
+        log = "SIHAI RULES 6 \\[This.GetName]"
+    }
+    else = { remove_country_flag = sh_d35_ready }
+}
+sh_d35_refit_spent = {
+    if = {
+        limit = { check_variable = { which = sihai_arbitrator_cd value = 24 } }
+        set_timed_country_flag = { flag = sh_d35_refit_wait days = 720 }
+    }
+    else_if = {
+        limit = { check_variable = { which = sihai_arbitrator_cd value = 18 } }
+        set_timed_country_flag = { flag = sh_d35_refit_wait days = 540 }
+    }
+    else_if = {
+        limit = { check_variable = { which = sihai_arbitrator_cd value = 12 } }
+        set_timed_country_flag = { flag = sh_d35_refit_wait days = 360 }
+    }
+    else_if = {
+        limit = { check_variable = { which = sihai_arbitrator_cd value = 9 } }
+        set_timed_country_flag = { flag = sh_d35_refit_wait days = 270 }
+    }
+    else_if = {
+        limit = { check_variable = { which = sihai_arbitrator_cd value = 6 } }
+        set_timed_country_flag = { flag = sh_d35_refit_wait days = 180 }
+    }
+    else_if = {
+        limit = { check_variable = { which = sihai_arbitrator_cd value = 4 } }
+        set_timed_country_flag = { flag = sh_d35_refit_wait days = 120 }
+    }
+    else_if = {
+        limit = { check_variable = { which = sihai_arbitrator_cd value = 3 } }
+        set_timed_country_flag = { flag = sh_d35_refit_wait days = 90 }
+    }
+}
+sh_d35_review_spent = {
+    if = {
+        limit = { check_variable = { which = sihai_arbitrator_cd value = 24 } }
+        set_timed_country_flag = { flag = sh_d35_review_wait days = 719 }
+    }
+    else_if = {
+        limit = { check_variable = { which = sihai_arbitrator_cd value = 18 } }
+        set_timed_country_flag = { flag = sh_d35_review_wait days = 539 }
+    }
+    else_if = {
+        limit = { check_variable = { which = sihai_arbitrator_cd value = 12 } }
+        set_timed_country_flag = { flag = sh_d35_review_wait days = 359 }
+    }
+    else_if = {
+        limit = { check_variable = { which = sihai_arbitrator_cd value = 9 } }
+        set_timed_country_flag = { flag = sh_d35_review_wait days = 269 }
+    }
+    else_if = {
+        limit = { check_variable = { which = sihai_arbitrator_cd value = 6 } }
+        set_timed_country_flag = { flag = sh_d35_review_wait days = 179 }
+    }
+    else_if = {
+        limit = { check_variable = { which = sihai_arbitrator_cd value = 4 } }
+        set_timed_country_flag = { flag = sh_d35_review_wait days = 119 }
+    }
+    else_if = {
+        limit = { check_variable = { which = sihai_arbitrator_cd value = 3 } }
+        set_timed_country_flag = { flag = sh_d35_review_wait days = 89 }
+    }
+}
+
+# Capture actual net income on one resource, then review the same account.
+# No foreign account, queue, daily polling or invented spending receipt.
+sh_d35_compare = {
+    if = { limit = { is_variable_set = sh_d35_after } clear_variable = sh_d35_after }
+    export_trigger_value_to_variable = {
+        trigger = resource_income_compare
+        parameters = { resource = $GOOD$ }
+        variable = sh_d35_after
+    }
+    if = {
+        limit = { is_variable_set = sh_d35_before is_variable_set = sh_d35_after }
+        if = {
+            limit = { check_variable = { which = sh_d35_after value >= 0 } }
+            log = "SIHAI RESOURCE nonnegative \\[This.GetName]"
+        }
+        else_if = {
+            limit = { check_variable = { which = sh_d35_after value > sh_d35_before } }
+            log = "SIHAI RESOURCE improving \\[This.GetName]"
+        }
+        else = {
+            if = {
+                limit = { sh_tight_$GOOD$ = yes }
+                set_timed_country_flag = { flag = sh_d35_unresolved days = 185 }
+                if = {
+                    limit = { has_country_flag = sh_d35_failed_$GOOD$ }
+                    set_timed_country_flag = { flag = sh_d35_switch_$GOOD$ days = 84 }
+                }
+                set_timed_country_flag = { flag = sh_d35_stalled days = 1 }
+            }
+            log = "SIHAI RESOURCE stalled \\[This.GetName]"
+        }
+    }
+    else = { log = "SIHAI RESOURCE missing" }
+    if = { limit = { is_variable_set = sh_d35_after } clear_variable = sh_d35_after }
+}
+sh_d35_observe = {
+    export_trigger_value_to_variable = {
+        trigger = resource_income_compare
+        parameters = { resource = $GOOD$ }
+        variable = sh_d35_before
+    }
+    if = {
+        limit = { is_variable_set = sh_d35_before }
+        set_timed_country_flag = { flag = sh_d35_check_$GOOD$ days = 755 }
+        log = "SIHAI RESOURCE baseline \\[This.GetName]"
+    }
+}
+
+# Country ROOT. One review per cadence. Old receipts are consumed before
+# current admission. Actions remain subject to local eligibility checks.
+sh_d35_arbitrate = {
+    remove_country_flag = sh_d35_unresolved
+    remove_country_flag = sh_d35_stalled
+    if = { limit = { has_country_flag = sh_d35_check_energy } log = "SIHAI ACCOUNT compare energy \\[This.GetName]" sh_d35_compare = { GOOD = energy } }
+    else_if = { limit = { has_country_flag = sh_d35_check_minerals } log = "SIHAI ACCOUNT compare minerals \\[This.GetName]" sh_d35_compare = { GOOD = minerals } }
+    else_if = { limit = { has_country_flag = sh_d35_check_food country_uses_food = yes } log = "SIHAI ACCOUNT compare food \\[This.GetName]" sh_d35_compare = { GOOD = food } }
+    else_if = { limit = { has_country_flag = sh_d35_check_consumer_goods country_uses_consumer_goods = yes } log = "SIHAI ACCOUNT compare consumer_goods \\[This.GetName]" sh_d35_compare = { GOOD = consumer_goods } }
+    remove_country_flag = sh_d35_failed_energy
+    if = {
+        limit = { has_country_flag = sh_d35_stalled has_country_flag = sh_d35_check_energy }
+        set_timed_country_flag = { flag = sh_d35_failed_energy days = 755 }
+    }
+    remove_country_flag = sh_d35_check_energy
+    remove_country_flag = sh_d35_failed_minerals
+    if = {
+        limit = { has_country_flag = sh_d35_stalled has_country_flag = sh_d35_check_minerals }
+        set_timed_country_flag = { flag = sh_d35_failed_minerals days = 755 }
+    }
+    remove_country_flag = sh_d35_check_minerals
+    remove_country_flag = sh_d35_failed_food
+    if = {
+        limit = { has_country_flag = sh_d35_stalled has_country_flag = sh_d35_check_food }
+        set_timed_country_flag = { flag = sh_d35_failed_food days = 755 }
+    }
+    remove_country_flag = sh_d35_check_food
+    remove_country_flag = sh_d35_failed_consumer_goods
+    if = {
+        limit = { has_country_flag = sh_d35_stalled has_country_flag = sh_d35_check_consumer_goods }
+        set_timed_country_flag = { flag = sh_d35_failed_consumer_goods days = 755 }
+    }
+    remove_country_flag = sh_d35_check_consumer_goods
+    if = { limit = { is_variable_set = sh_d35_before } clear_variable = sh_d35_before }
+    if = {
+        limit = { sh_task290_live = yes }
+        log = "SIHAI DECIDE protect project \\[This.GetName]"
+    }
+    else_if = {
+        limit = { sh_mode30_supply = yes OR = { sh_rationing = yes sh_risk46 = { MONTHS = 12 } AND = { is_difficulty > 3 sh_risk46 = { MONTHS = 24 } } } }
+        if = {
+            limit = { sh_risk46 = { MONTHS = 2 } }
+            if = { limit = { sh_balance31_covered = no } sh_cover46 = yes }
+        }
+        else_if = {
+            limit = { sh_risk46 = { MONTHS = 12 } }
+            sh_cover46 = yes
+        }
+        else_if = { limit = { sh_rationing = no } sh_cover46 = yes }
+        else_if = {
+            limit = {
+                NOR = {
+                    AND = { has_country_flag = sh_make_energy sh_tight_energy = yes }
+                    AND = { has_country_flag = sh_make_minerals sh_tight_minerals = yes }
+                    AND = { has_country_flag = sh_make_food sh_tight_food = yes }
+                    AND = { has_country_flag = sh_make_consumer_goods sh_tight_consumer_goods = yes }
+                }
+            }
+            sh_relieve = yes
+        }
+        if = {
+            limit = {
+                is_at_war = no
+                NOR = {
+                    has_country_flag = sh_reset
+                    has_country_flag = sh_local_lock
+                    has_country_flag = sh_dev_live
+                    has_country_flag = sh_ore28_watch
+                    has_country_flag = sh_watch_power
+                    has_country_flag = sh_watch_goods
+                    has_country_flag = sh_watch_food
+                    has_country_flag = sh_watch_ore
+                }
+                OR = { AND = { is_gestalt = no sh_rationing = yes } sh_collective_need = yes }
+            }
+            if = {
+                limit = { has_country_flag = sh_make_minerals has_country_flag = sh_d35_switch_minerals }
+                log = "SIHAI RETRY mineral assessment"
+            }
+            sh_watch_shortfall = yes
+        }
+        log = "SIHAI DECIDE secure inputs \\[This.GetName]"
+    }
+    else_if = {
+        limit = { sh_mode30_defence = yes }
+        log = "SIHAI DECIDE defence \\[This.GetName]"
+    }
+    else_if = {
+        limit = { sh_mode30_civil = yes has_country_flag = sh_course48_term is_difficulty > 2 }
+        # Keep the selected objective, but re-open feasible execution as
+        # soon as supply has recovered, without holding another annual vote.
+        if = {
+            limit = { has_country_flag = sh_stage48_prepare sh_course48_short = no sh_course48_feasible = yes sh_urgent_front = no }
+            sh_stage48_clear = yes
+            remove_country_flag = sh_course48_stalled
+            set_timed_country_flag = { flag = sh_stage48_execute days = 375 }
+            log = "SIHAI DECIDE resume \\[This.GetName]"
+        }
+        else_if = {
+            limit = { has_country_flag = sh_stage48_execute sh_course48_short = yes sh_urgent_front = no }
+            sh_stage48_clear = yes
+            set_timed_country_flag = { flag = sh_stage48_prepare days = 375 }
+            log = "SIHAI DECIDE delay \\[This.GetName]"
+        }
+    }
+    if = { limit = { has_country_flag = sh_make_energy sh_target_energy = yes } log = "SIHAI ACCOUNT observe energy \\[This.GetName]" sh_d35_observe = { GOOD = energy } }
+    else_if = { limit = { has_country_flag = sh_make_minerals sh_target_minerals = yes } log = "SIHAI ACCOUNT observe minerals \\[This.GetName]" sh_d35_observe = { GOOD = minerals } }
+    else_if = { limit = { has_country_flag = sh_make_food sh_target_food = yes } log = "SIHAI ACCOUNT observe food \\[This.GetName]" sh_d35_observe = { GOOD = food } }
+    else_if = { limit = { has_country_flag = sh_make_consumer_goods sh_target_consumer_goods = yes } log = "SIHAI ACCOUNT observe consumer_goods \\[This.GetName]" sh_d35_observe = { GOOD = consumer_goods } }
 }

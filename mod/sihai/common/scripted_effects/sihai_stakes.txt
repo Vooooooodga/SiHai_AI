@@ -79,6 +79,7 @@ sh_forget_stakes = {
     remove_country_flag = sh_access_by@$PEER$
     remove_country_flag = sh_access_to@$PEER$
     remove_country_flag = sh_access_both@$PEER$
+    remove_country_flag = sh_gap35@$PEER$
     remove_country_flag = sh_access_one@$PEER$
     remove_country_flag = sh_access_used@$PEER$
     remove_country_flag = sh_incoming_claim@$PEER$

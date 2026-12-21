@@ -27,3 +27,5 @@ on_pop_group_abducted = { events = { sihaiwater.480 } }
 
 on_country_created = { events = { sihaiwater.481 } }
 on_country_type_changed = { events = { sihaiwater.482 } }
+
+on_single_player_save_game_load = { events = { sihaiwater.550 } }

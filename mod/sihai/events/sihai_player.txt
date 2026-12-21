@@ -31,18 +31,35 @@ country_event = {
         random_list = {
             60 = {
                 modifier = { factor = 1.5 is_xenophile = yes }
-                modifier = { factor = 1.15 OR = { sh_assured = { PEER = from } sh_rep28_reliable = { PEER = from } } }
+                modifier = { factor = 1.15 OR = { sh_assured = { PEER = from } sh_rep28_reliable = { PEER = from } } NOT = { sh_credit35 = { PEER = from } } }
+                # The new direct-credit component adds 0.4 times the tier multiplier.
+                modifier = { factor = 1.600 sh_credit35 = { PEER = from } check_variable = { which = sihai_trust_gain_mult value = 1.5 } }
+                modifier = { factor = 1.500 sh_credit35 = { PEER = from } check_variable = { which = sihai_trust_gain_mult value = 1.25 } }
+                modifier = { factor = 1.400 sh_credit35 = { PEER = from } check_variable = { which = sihai_trust_gain_mult value = 1 } }
+                modifier = { factor = 1.360 sh_credit35 = { PEER = from } check_variable = { which = sihai_trust_gain_mult value = 0.9 } }
+                modifier = { factor = 1.320 sh_credit35 = { PEER = from } check_variable = { which = sihai_trust_gain_mult value = 0.8 } }
+                modifier = { factor = 1.260 sh_credit35 = { PEER = from } check_variable = { which = sihai_trust_gain_mult value = 0.65 } }
+                modifier = { factor = 1.200 sh_credit35 = { PEER = from } check_variable = { which = sihai_trust_gain_mult value = 0.5 } }
                 modifier = { factor = 1.55 sh_pass37_interest = { PEER = from } }
                 modifier = { factor = 0.55 sh_pass37_security = yes NOT = { has_defensive_pact = from } }
                 modifier = { factor = 0.65 has_country_flag = sh_aim31_home }
                 modifier = { factor = 0.6 is_xenophobe = yes }
                 modifier = { factor = 0.5 sh_hurt28_unresolved = { PEER = from } }
-                modifier = { factor = 0.5 sh_rep28_cautious = { PEER = from } }
+                modifier = { factor = 0.5 sh_rep28_cautious = { PEER = from } NOT = { sh_gap35_live = { PEER = from } } }
                 set_timed_country_flag = { flag = sh_route28_pact@from days = 295 }
                 set_timed_country_flag = { flag = sh_route28_independent days = 295 }
                 from = { sh_route28_send = yes }
             }
-            40 = { log = "SIHAI ROUTE agreement without offer" }
+            40 = {
+                modifier = { factor = 1.100 sh_gap35_live = { PEER = from } check_variable = { which = sihai_grudge_mult value = 0.25 } }
+                modifier = { factor = 1.240 sh_gap35_live = { PEER = from } check_variable = { which = sihai_grudge_mult value = 0.6 } }
+                modifier = { factor = 1.400 sh_gap35_live = { PEER = from } check_variable = { which = sihai_grudge_mult value = 1 } }
+                modifier = { factor = 1.500 sh_gap35_live = { PEER = from } check_variable = { which = sihai_grudge_mult value = 1.25 } }
+                modifier = { factor = 1.600 sh_gap35_live = { PEER = from } check_variable = { which = sihai_grudge_mult value = 1.5 } }
+                modifier = { factor = 1.800 sh_gap35_live = { PEER = from } check_variable = { which = sihai_grudge_mult value = 2 } }
+                modifier = { factor = 2.000 sh_gap35_live = { PEER = from } check_variable = { which = sihai_grudge_mult value = 2.5 } }
+                log = "SIHAI ROUTE agreement without offer"
+            }
         }
     }
 }

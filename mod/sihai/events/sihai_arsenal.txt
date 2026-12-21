@@ -40,9 +40,13 @@ country_event = {
             }
             set_timed_country_flag = { flag = sh_arsenal_due days = 65 }
             set_timed_country_flag = { flag = sh_arsenal_peer@from days = 65 }
-            set_timed_country_flag = { flag = sh_arsenal_quiet days = 195 }
+            if = {
+                limit = { check_variable = { which = sihai_arbitrator_cd value <= 6 } }
+                set_timed_country_flag = { flag = sh_arsenal_quiet days = 75 }
+            }
+            else = { set_timed_country_flag = { flag = sh_arsenal_quiet days = 195 } }
             country_event = { id = sihaiwater.187 days = 45 scopes = { from = from } }
-            log = "SIHAI ARSENAL repeat observation"
+            log = "SIHAI ARSENAL evidence review queued"
         }
         else = { set_timed_country_flag = { flag = sh_arsenal_quiet days = 30 } }
     }
@@ -64,6 +68,10 @@ country_event = {
                 sh_mode30_defence = yes
                 sh_refit_means = yes
             }
+            # Charge an admitted review even if keeping the current design.
+            # Actual policy changes retain the longer, non-overlapping
+            # 540-day delivery and 690-day combat observation windows.
+            sh_d35_refit_spent = yes
             sh_choose_adaptation = yes
         }
         else = { log = "SIHAI ARSENAL decision lapsed" }
@@ -90,7 +98,14 @@ country_event = {
     is_triggered_only = yes
     trigger = { sh_active = yes has_country_flag = sh_arsenal_rest }
     immediate = {
+        sh_arms35_review = yes
+        remove_country_flag = sh_arms35_track
         if = {
+            limit = { has_country_flag = sh_arms35_changed }
+            remove_country_flag = sh_arms35_changed
+            log = "SIHAI ARSENAL interrupted followup"
+        }
+        else_if = {
             limit = { has_country_flag = sh_refit_observed }
             remove_country_flag = sh_refit_missing
             log = "SIHAI ARSENAL component seen"
@@ -110,5 +125,56 @@ country_event = {
         remove_country_flag = sh_check_driver
         remove_country_flag = sh_check_armor
         remove_country_flag = sh_check_shields
+    }
+}
+
+# Cadet: require a new loss report, not a second ship in the same salvo.
+country_event = {
+    id = sihaiwater.535
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        sh_cadet35_result = yes
+        NOT = { has_country_flag = sh_cadet35_gap@from }
+    }
+    immediate = {
+        set_timed_country_flag = { flag = sh_cadet35_gap@from days = 30 }
+        if = {
+            limit = {
+                has_country_flag = sh_cadet35_first@from
+                any_war = { has_war_flag = sh_cadet35_first@root sh_campaign_opposed = yes }
+            }
+            remove_country_flag = sh_cadet35_two@from
+            set_timed_country_flag = { flag = sh_cadet35_two@from days = 1080 }
+            log = "SIHAI ARSENAL cadet repeat loss"
+        }
+        else = {
+            remove_country_flag = sh_cadet35_first@from
+            remove_country_flag = sh_cadet35_two@from
+            set_timed_country_flag = { flag = sh_cadet35_first@from days = 1440 }
+            random_war = {
+                limit = { sh_campaign_opposed = yes }
+                remove_war_flag = sh_cadet35_first@root
+                set_timed_war_flag = { flag = sh_cadet35_first@root days = 1440 }
+            }
+            # Peer-specific learning delay. Another opponent cannot
+            # restart this country's general review cooldown.
+            remove_country_flag = sh_cadet35_learning@from
+            set_timed_country_flag = { flag = sh_cadet35_learning@from days = 540 }
+            log = "SIHAI ARSENAL cadet first loss"
+        }
+    }
+}
+country_event = {
+    id = sihaiwater.536
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_cadet35_result = yes has_country_flag = sh_cadet35_first@from }
+    immediate = {
+        remove_country_flag = sh_cadet35_first@from
+        remove_country_flag = sh_cadet35_two@from
+        remove_country_flag = sh_cadet35_learning@from
+        sh_erase_armament = { PEER = from }
+        log = "SIHAI ARSENAL cadet victory reset"
     }
 }

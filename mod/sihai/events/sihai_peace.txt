@@ -139,6 +139,7 @@ country_event = {
     }
     immediate = {
         sh_writ28_cancel = yes
+        set_timed_country_flag = { flag = sh_writ35_pause days = 3600 }
         log = "SIHAI WAR intervening policy change [Root.GetName]"
     }
 }

@@ -221,8 +221,8 @@ def check_scopes(mod, docs, base):
           for k,b,_ in statements(common/sub)}
     if effects.get('system_event') != {'galactic_object'}:
         raise ValueError('Review system event root type')
-    events={named(body,'id'):('galactic_object' if kind=='system_event' else kind.removesuffix('_event'),body)
-            for kind,body,_ in statements(mod/'events') if kind.endswith('_event')}
+    events={named(body,'id'):('galactic_object' if kind=='system_event' else 'none' if kind == 'event' else kind.removesuffix('_event'),body)
+            for kind,body,_ in statements(mod/'events') if kind.endswith('_event') or kind == 'event'}
     # A valid country scope does not make an effect a valid condition.
     # Check the role at the definition and use, before applying any scopes.
     side_issues=set()

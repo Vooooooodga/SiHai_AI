@@ -1,0 +1,146 @@
+# The temporary alert only affects four-seas planning. Native doctrine,
+# treaties, movement and declaration of war remain untouched.
+sh_coal35_commit = {
+    set_timed_country_flag = { flag = sh_coal35_alert days = 90 }
+    set_timed_country_flag = { flag = sh_coal35_rest days = 360 }
+    set_timed_country_flag = { flag = sh_pace days = 90 }
+}
+# ROOT is the observing country. Called at most once per quarter.
+sh_coal35_review = {
+    if = {
+        limit = {
+            has_country_flag = sh_d35_ready
+            check_variable = { which = sihai_opportunism_prob value > 0 }
+            sh_coal35_room = yes
+        }
+        random_neighbor_country = {
+            limit = {
+                is_country_type = default
+                # On the baseline setting consider the same evidence for
+                # player and computer neighbours. Hold one candidate for
+                # the entire three-observation window.
+                OR = {
+                    is_ai = no
+                    root = { check_variable = { which = sihai_opportunism_prob value = 25 } }
+                }
+                has_communications = root
+                root = {
+                    OR = {
+                        NOT = { has_country_flag = sh_coal35_watching }
+                        has_country_flag = sh_coal35_first@prev
+                    }
+                    sh_coal35_known = { PEER = prev }
+                    OR = {
+                        check_variable = { which = sihai_opportunism_prob value > 25 }
+                        sh_coal35_opening = yes
+                        check_variable = { which = sihai_opportunism_prob value < 25 }
+                    }
+                }
+            }
+            # A common contact, not access to the human's list of allies.
+            save_event_target_as = sh_coal35_peer
+            root = {
+                if = {
+                    limit = { sh_coal35_opening = yes }
+                    remove_country_flag = sh_coal35_danger@prev
+                    if = {
+                        limit = {
+                            has_country_flag = sh_coal35_first@prev
+                            has_country_flag = sh_coal35_again@prev
+                            timed_flag_days_left = { flag = sh_coal35_first@prev value < 26 }
+                        }
+                        remove_country_flag = sh_coal35_first@prev
+                        remove_country_flag = sh_coal35_again@prev
+                        # A failed roll also consumes this year's opportunity.
+                        set_timed_country_flag = { flag = sh_coal35_rest days = 360 }
+                        sh_coal35_roll = yes
+                    }
+                    else_if = {
+                        limit = {
+                            has_country_flag = sh_coal35_first@prev
+                            timed_flag_days_left = { flag = sh_coal35_first@prev value < 116 }
+                        }
+                        set_timed_country_flag = { flag = sh_coal35_again@prev days = 110 }
+                    }
+                    else_if = {
+                        limit = { NOT = { has_country_flag = sh_coal35_first@prev } }
+                        remove_country_flag = sh_coal35_again@prev
+                        set_timed_country_flag = { flag = sh_coal35_first@prev days = 205 }
+                        set_timed_country_flag = { flag = sh_coal35_watching days = 205 }
+                    }
+                }
+                else_if = {
+                    limit = {
+                        check_variable = { which = sihai_opportunism_prob value >= 85 }
+                        sh_coal35_danger = { PEER = prev }
+                    }
+                    remove_country_flag = sh_coal35_first@prev
+                    remove_country_flag = sh_coal35_watching
+                    remove_country_flag = sh_coal35_again@prev
+                    if = {
+                        limit = {
+                            has_country_flag = sh_coal35_danger@prev
+                            timed_flag_days_left = { flag = sh_coal35_danger@prev value < 21 }
+                        }
+                        # One potential partner, independently responsible for
+                        # its response. No remote state copied to the sender.
+                        random_neighbor_country = {
+                            limit = {
+                                has_communications = root
+                                root = { has_communications = prev }
+                                sh_coal35_room = yes
+                                check_variable = { which = sihai_opportunism_prob value >= 85 }
+                                sh_coal35_known = { PEER = event_target:sh_coal35_peer }
+                                sh_coal35_danger = { PEER = event_target:sh_coal35_peer }
+                                OR = {
+                                    check_variable = { which = sihai_opportunism_prob value = 100 }
+                                    NOR = { has_rival = root is_hostile = root }
+                                }
+                            }
+                            sh_coal35_commit = yes
+                            log = "SIHAI CONTAINMENT partner review"
+                        }
+                        sh_coal35_commit = yes
+                        remove_country_flag = sh_coal35_danger@prev
+                        log = "SIHAI CONTAINMENT defensive review"
+                    }
+                    else = { set_timed_country_flag = { flag = sh_coal35_danger@prev days = 110 } }
+                }
+                else = {
+                    remove_country_flag = sh_coal35_first@prev
+                    remove_country_flag = sh_coal35_watching
+                    remove_country_flag = sh_coal35_again@prev
+                    remove_country_flag = sh_coal35_danger@prev
+                }
+            }
+        }
+    }
+}
+sh_coal35_roll = {
+    if = {
+        limit = { check_variable = { which = sihai_opportunism_prob value = 10 } }
+        random_list = { 10 = { sh_coal35_commit = yes } 90 = { } }
+    }
+    else_if = {
+        limit = { check_variable = { which = sihai_opportunism_prob value = 25 } }
+        random_list = { 25 = { sh_coal35_commit = yes } 75 = { } }
+    }
+    else_if = {
+        limit = { check_variable = { which = sihai_opportunism_prob value = 45 } }
+        random_list = { 45 = { sh_coal35_commit = yes } 55 = { } }
+    }
+    else_if = {
+        limit = { check_variable = { which = sihai_opportunism_prob value = 65 } }
+        random_list = { 65 = { sh_coal35_commit = yes } 35 = { } }
+    }
+    else_if = {
+        limit = { check_variable = { which = sihai_opportunism_prob value = 85 } }
+        random_list = { 85 = { sh_coal35_commit = yes } 15 = { } }
+    }
+    else_if = {
+        limit = { check_variable = { which = sihai_opportunism_prob value = 100 } }
+        sh_coal35_commit = yes
+    }
+    if = { limit = { has_country_flag = sh_coal35_alert } log = "SIHAI CONTAINMENT pressure" }
+    else = { log = "SIHAI CONTAINMENT declined" }
+}

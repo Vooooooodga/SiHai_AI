@@ -53,7 +53,7 @@ def surface(scripts):
 def event_bodies(scripts):
     return {re.search(r'\bid\s*=\s*(sihaiwater\.\d+)', body)[1]: body
             for path, raw in scripts.items() if path.startswith('events/')
-            for key, body, depth in blocks(code(raw)) if not depth and key.endswith('_event')}
+            for key, body, depth in blocks(code(raw)) if not depth and (key.endswith('_event') or key == 'event')}
 
 
 def require(ok, message):
@@ -235,8 +235,23 @@ def check(require_upgrade=False, candidate=None):
     require(refs == set(events), 'Unknown event references ' + str(refs-set(events)))
     require(calls <= defs, 'Unknown SiHai calls ' + str(calls-defs))
     actions = '\n'.join(code(v) for k, v in current.items() if k.startswith('common/on_actions/'))
-    require(not re.search(r'\bon_\w*save_game_load\b', actions), 'Review any new load-time behavior')
     bodies = event_bodies(current)
+    load_hooks = [(k,' '.join(b.split())) for k,b,d in blocks(actions)
+                  if not d and k.endswith('save_game_load')]
+    require(load_hooks == [('on_single_player_save_game_load','events = { sihaiwater.550 }')]
+            and events['sihaiwater.550'] == 'event'
+            and ' '.join(bodies['sihaiwater.550'].split()) ==
+            'id = sihaiwater.550 hide_window = yes is_triggered_only = yes immediate = { every_country = { limit = { sh_028_active = yes } sh_d35_init = yes } }',
+            'Reload may only refresh parameters for enrolled AI')
+    profile, = [b for k,b,d in blocks(text) if not d and k == 'sh_d35_init']
+    require(set(re.findall(r'\b(\w+)\s*=',profile)) <= {
+            'if','else_if','else','limit','is_difficulty','set_variable','which','value',
+            'set_country_flag','remove_country_flag','log'} and
+            set(re.findall(r'\bwhich\s*=\s*(\w+)',profile)) == {
+            'sihai_trust_gain_mult','sihai_grudge_mult','sihai_memory_years',
+            'sihai_opportunism_prob','sihai_arbitrator_cd'} and
+            set(re.findall(r'country_flag\s*=\s*(\w+)',profile)) == {'sh_d35_ready'},
+            'Reload must not reset campaign memory, policy or cooldowns')
     late = 'sihaiwater.483' in bodies
     if late:
         for number, hook in [(481, 'on_country_created'), (482, 'on_country_type_changed')]:
@@ -357,7 +372,8 @@ def check(require_upgrade=False, candidate=None):
                            ('0.30.0 candidate', baseline('7f0749c')),
                            ('0.31.0 candidate', baseline('ce4da53')),
                            ('0.32.0 candidate', baseline('9558f5c')),
-                           ('0.33.0 candidate', baseline('404d17c'))]:
+                           ('0.33.0 candidate', baseline('404d17c')),
+                           ('0.34.0 candidate', baseline('70124b4'))]:
         version = label.split()[0]
         past, names, markers, legacy_reads, values, args, queued = index(scripts)
         changed = {k: (past[k], events.get(k)) for k in sorted(past) if events.get(k) != past[k]}
@@ -464,7 +480,7 @@ def check(require_upgrade=False, candidate=None):
             retired.add(('country',old))
             legacy_reads = legacy_reads - {('remove','country',old)}
             print('  conditionally mapped .412 FROM to .31 selected human PREV, 1800 days. Live identity unverified.')
-        if label.startswith(('0.28', '0.29', '0.30', '0.31', '0.32', '0.33', '0.34')):
+        if label.startswith(('0.28', '0.29', '0.30', '0.31', '0.32', '0.33', '0.34', '0.35')):
             require(queued <= pending and args <= bindings, label + ' lost delay or argument')
             if version != '0.28.0':
                 require(legacy_reads <= reads, label + ' lost flag use')
@@ -475,7 +491,7 @@ def check(require_upgrade=False, candidate=None):
             print('  sh_local_rest retained as a read lock')
             require(re.search(r'has_planet_flag\s*=\s*sh_local_rest\s', text),
                     'Legacy planet lock no longer honored')
-        if scripts is old or label.startswith(('0.26', '0.28', '0.29', '0.30', '0.31', '0.32', '0.33', '0.34')):
+        if scripts is old or label.startswith(('0.26', '0.28', '0.29', '0.30', '0.31', '0.32', '0.33', '0.34', '0.35')):
             keys = ('common/static_modifiers/sihai_difficulty.txt', 'common/script_values/sihai_difficulty.txt')
             for key in keys:
                 require(key in current and current[key] == scripts[key], label + ' difficulty content changed: ' + key)

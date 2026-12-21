@@ -1,5 +1,5 @@
 namespace = sihaiwater
-# A single check per year. Shortages are reconfirmed first. A government change
+# Legacy annual fallback. Registered countries use their decision interval. Shortages are reconfirmed first. A government change
 # or a war between observation and review invalidates outstanding requests.
 country_event = {
     id = sihaiwater.165
@@ -23,7 +23,7 @@ country_event = {
                         sh_collective_need = yes
                     }
                 }
-                sh_watch_shortfall = yes
+                if = { limit = { NOT = { has_country_flag = sh_d35_ready } } sh_watch_shortfall = yes }
             }
             else = {
                 set_timed_country_flag = { flag = sh_second_review days = 195 }
@@ -40,9 +40,26 @@ country_event = {
     immediate = {
         if = { limit = { is_gestalt = yes } sh_collective_industry = yes }
         else = {
+            if = {
+                limit = {
+                    sh_mode30_supply = yes
+                    sh_free = yes
+                    is_at_war = no
+                    NOR = { has_country_flag = sh_seek_power has_country_flag = sh_seek_goods has_country_flag = sh_seek_food }
+                    OR = {
+                        AND = { has_country_flag = sh_d35_switch_energy has_country_flag = sh_make_energy has_country_flag = sh_watch_power sh_tight_energy = yes }
+                        AND = { has_country_flag = sh_d35_switch_food has_country_flag = sh_make_food has_country_flag = sh_watch_food sh_tight_food = yes }
+                        AND = { has_country_flag = sh_d35_switch_consumer_goods has_country_flag = sh_make_consumer_goods has_country_flag = sh_watch_goods sh_tight_consumer_goods = yes }
+                    }
+                }
+                set_timed_country_flag = { flag = sh_d35_supply_first days = 1 }
+                sh_supplier_choice = yes
+                if = { limit = { sh_free = no } log = "SIHAI RETRY supply committed [Root.GetName]" }
+                else = { log = "SIHAI RETRY no supplier action [Root.GetName]" }
+            }
             if = { limit = { sh_staff28_room = yes } sh_staff28_civil = yes }
             if = { limit = { sh_free = yes NOT = { has_country_flag = sh_local_lock } } sh_choose_industry = yes }
-            if = { limit = { sh_free = yes } sh_supplier_choice = yes }
+            if = { limit = { sh_free = yes NOT = { has_country_flag = sh_d35_supply_first } } sh_supplier_choice = yes }
         }
         remove_country_flag = sh_focus28_goods
         remove_country_flag = sh_focus28_food

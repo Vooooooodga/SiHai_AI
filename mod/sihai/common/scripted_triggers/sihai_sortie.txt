@@ -11,7 +11,7 @@ sh_sortie28_ready = {
     NOT = { has_country_flag = sh_sol_pending }
     NOT = { has_country_flag = sh_sol_watch }
     NOT = { has_country_flag = sh_aid28_open }
-    is_difficulty > 3
+    OR = { is_difficulty > 3 has_country_flag = sh_d35_ready }
     is_at_war = yes
     OR = { is_in_federation_with = from has_defensive_pact = from }
     NOR = {

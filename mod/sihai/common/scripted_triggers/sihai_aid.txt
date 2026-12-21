@@ -4,7 +4,7 @@ sh_aid28_home = {
     sh_mode30_war = yes
     sh_028_active = yes
     sh_speaker = yes
-    is_difficulty > 3
+    OR = { is_difficulty > 3 has_country_flag = sh_d35_ready }
     OR = { has_federation = yes num_defensive_pacts > 0 }
     sh_free = yes
     has_country_flag = sh_aid28_seed
@@ -213,7 +213,7 @@ sh_aid28_outstanding = {
 # ROOT = player, FROM invader, FROMFROM lost fleet, FROMFROMFROM combatant.
 sh_aid28_own_loss = {
     sh_player28_peer = yes
-    is_difficulty > 3
+    # Only the eligible AI recipient needs the calibrated profile.
     sh_aid28_available = yes
     OR = { has_federation = yes num_defensive_pacts > 0 }
     NOR = {
@@ -256,6 +256,7 @@ sh_aid28_own_loss = {
 # Player's choice of recipient uses only bilateral status and the common war.
 sh_aid28_public = {
     sh_028_active = yes
+    OR = { is_difficulty > 3 has_country_flag = sh_d35_ready }
     sh_speaker = yes
     has_communications = root
     is_at_war_with = from
@@ -338,4 +339,23 @@ sh_aid46_capital = {
             }
         }
     }
+}
+
+# Private, bilateral memory. Observed combat for this very ally outranks
+# a transit concern for aid decisions, but cannot erase that route record.
+# No promise, silence, missed sighting, passage or hearsay is a military default.
+sh_aid35_credit = {
+    has_country_flag = sh_d35_ready
+    sh_028_active = yes
+    OR = {
+        has_country_flag = sh_aid28_proven@$PEER$
+        AND = { has_country_flag = sh_access_both@$PEER$ NOT = { has_country_flag = sh_gap35@$PEER$ } }
+    }
+}
+sh_aid35_reserve = {
+    has_country_flag = sh_d35_ready
+    sh_028_active = yes
+    is_difficulty > 0
+    has_country_flag = sh_gap35@$PEER$
+    NOT = { has_country_flag = sh_aid28_proven@$PEER$ }
 }

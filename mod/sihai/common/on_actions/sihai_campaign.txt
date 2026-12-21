@@ -1,5 +1,5 @@
-on_space_battle_lost = { events = { sihaiwater.223 sihaiwater.227 } }
-on_space_battle_won = { events = { sihaiwater.226 } }
+on_space_battle_lost = { events = { sihaiwater.223 sihaiwater.227 sihaiwater.535 } }
+on_space_battle_won = { events = { sihaiwater.226 sihaiwater.536 } }
 on_policy_changed = { events = { sihaiwater.225 } }
 
 on_war_beginning = { events = { sihaiwater.487 sihaiwater.493 } }

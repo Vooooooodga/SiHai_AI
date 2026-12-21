@@ -1,6 +1,6 @@
 # 四海 AI 的 65 项需求如何落到《群星》脚本
 
-[65 项验收条件](ACCEPTANCE.zh.md) · [0.34.0 危机优先级](INTEGRATION-0340.zh.md) · [0.33.0 预算与执行](INTEGRATION-0330.zh.md) · [0.32.0 战略复议](INTEGRATION-0320.zh.md) · [0.31.0 执行反馈](INTEGRATION-0310.zh.md) · [0.30.0 五态仲裁](INTEGRATION-0300.zh.md) · [0.29.0 项目保护与复查](INTEGRATION-0290.zh.md) · [0.28.50 战略与行动](INTEGRATION-02850.zh.md) · [0.28.49 情报复核](INTEGRATION-02849.zh.md) · [0.28.48 长期方向与复议](INTEGRATION-02848.zh.md) · [0.28.47 就业、殖民与飞升](INTEGRATION-02847.zh.md) · [0.28.46 财政预警与主力留守](INTEGRATION-02846.zh.md) · [0.28.45 秘密备战与误判](INTEGRATION-02845.zh.md)仅静态检查。
+[65 项验收条件](ACCEPTANCE.zh.md) · [0.35.0 七档仲裁](INTEGRATION-0350.zh.md) · [0.34.0 危机优先级](INTEGRATION-0340.zh.md) · [0.33.0 预算与执行](INTEGRATION-0330.zh.md) · [0.32.0 战略复议](INTEGRATION-0320.zh.md) · [0.31.0 执行反馈](INTEGRATION-0310.zh.md) · [0.30.0 五态仲裁](INTEGRATION-0300.zh.md) · [0.29.0 项目保护与复查](INTEGRATION-0290.zh.md) · [0.28.50 战略与行动](INTEGRATION-02850.zh.md) · [0.28.49 情报复核](INTEGRATION-02849.zh.md) · [0.28.48 长期方向与复议](INTEGRATION-02848.zh.md) · [0.28.47 就业、殖民与飞升](INTEGRATION-02847.zh.md) · [0.28.46 财政预警与主力留守](INTEGRATION-02846.zh.md) · [0.28.45 秘密备战与误判](INTEGRATION-02845.zh.md)仅静态检查。
 
 [0.28.44 决策角色](INTEGRATION-02844.zh.md)仅静态检查。
 
@@ -471,7 +471,7 @@
 
 ## 逐文件索引
 
-下表按文件名分组，列出当前开发包的全部 253 个 TXT。前缀含义见上表。数字只列在该文件定义的事件，不含调用。
+下表按文件名分组，列出当前开发包的全部 255 个 TXT。前缀含义见上表。数字只列在该文件定义的事件，不含调用。
 
 |文件名|原生文件|事件编号|
 |---|---|---|
@@ -480,7 +480,8 @@
 | `sihai_account.txt` | [F](../mod/sihai/common/scripted_effects/sihai_account.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_account.txt) | — |
 | `sihai_age.txt` | [O](../mod/sihai/common/on_actions/sihai_age.txt) · [F](../mod/sihai/common/scripted_effects/sihai_age.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_age.txt) · [E](../mod/sihai/events/sihai_age.txt) | 121 |
 | `sihai_aid.txt` | [O](../mod/sihai/common/on_actions/sihai_aid.txt) · [F](../mod/sihai/common/scripted_effects/sihai_aid.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_aid.txt) · [E](../mod/sihai/events/sihai_aid.txt) | 441、442、443、444、445、446、447、448、449、450、451、452、453 |
-| `sihai_arsenal.txt` | [F](../mod/sihai/common/scripted_effects/sihai_arsenal.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_arsenal.txt) · [E](../mod/sihai/events/sihai_arsenal.txt) | 186、187、188、189、190 |
+| `sihai_containment.txt` | [F](../mod/sihai/common/scripted_effects/sihai_containment.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_containment.txt) | — |
+| `sihai_arsenal.txt` | [F](../mod/sihai/common/scripted_effects/sihai_arsenal.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_arsenal.txt) · [E](../mod/sihai/events/sihai_arsenal.txt) | 186、187、188、189、190、535、536 |
 | `sihai_attention.txt` | [F](../mod/sihai/common/scripted_effects/sihai_attention.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_attention.txt) | — |
 | `sihai_attack.txt` | [E](../mod/sihai/events/sihai_attack.txt) | 32 |
 | `sihai_bonds.txt` | [O](../mod/sihai/common/on_actions/sihai_bonds.txt) · [F](../mod/sihai/common/scripted_effects/sihai_bonds.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_bonds.txt) · [E](../mod/sihai/events/sihai_bonds.txt) | 427、428、429、430 |
@@ -552,7 +553,7 @@
 | `sihai_sortie.txt` | [F](../mod/sihai/common/scripted_effects/sihai_sortie.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_sortie.txt) | — |
 | `sihai_source.txt` | [F](../mod/sihai/common/scripted_effects/sihai_source.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_source.txt) | — |
 | `sihai_stakes.txt` | [O](../mod/sihai/common/on_actions/sihai_stakes.txt) · [F](../mod/sihai/common/scripted_effects/sihai_stakes.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_stakes.txt) · [E](../mod/sihai/events/sihai_stakes.txt) | 198、199 |
-| `sihai_start.txt` | [M](../mod/sihai/common/message_types/sihai_start.txt) · [E](../mod/sihai/events/sihai_start.txt) | 221、222 |
+| `sihai_start.txt` | [M](../mod/sihai/common/message_types/sihai_start.txt) · [E](../mod/sihai/events/sihai_start.txt) | 221、222、550、551 |
 | `sihai_strategy.txt` | [B](../mod/sihai/common/ai_budget/sihai_strategy.txt) · [O](../mod/sihai/common/on_actions/sihai_strategy.txt) · [F](../mod/sihai/common/scripted_effects/sihai_strategy.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_strategy.txt) · [E](../mod/sihai/events/sihai_strategy.txt) | 165、166、167、168、169、170、171、172、173、174、175、176、177、178、179、180、181、182、183、184、185、400 |
 | `sihai_supply.txt` | [F](../mod/sihai/common/scripted_effects/sihai_supply.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_supply.txt) · [E](../mod/sihai/events/sihai_supply.txt) | 116、117、118、119、454、455 |
 | `sihai_survey.txt` | [O](../mod/sihai/common/on_actions/sihai_survey.txt) · [F](../mod/sihai/common/scripted_effects/sihai_survey.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_survey.txt) · [E](../mod/sihai/events/sihai_survey.txt) | 380、381、382、383、384、385、386 |

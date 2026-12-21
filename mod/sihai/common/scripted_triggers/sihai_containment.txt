@@ -1,0 +1,64 @@
+# Country decisions. No observer may substitute another empire's intel.
+sh_coal35_room = {
+    has_country_flag = sh_d35_ready
+    sh_028_active = yes
+    sh_diplomatic_capacity = yes
+    sh_free = yes
+    sh_mode30_civil = yes
+    sh_treasury = yes
+    sh_rationing = no
+    is_at_war = no
+    NOR = {
+        has_country_flag = sh_coal35_rest
+        has_country_flag = sh_strategy_rest
+        has_country_flag = sh_hold
+        has_country_flag = sh_debate
+        has_country_flag = sh_commit
+    }
+}
+# Applies separately in the observer and the invited country's own scope.
+sh_coal35_known = {
+    has_communications = $PEER$
+    is_neighbor_of = $PEER$
+    NOR = {
+        has_truce = $PEER$
+        has_defensive_pact = $PEER$
+        has_non_aggression_pact = $PEER$
+        has_commercial_pact = $PEER$
+        has_research_agreement = $PEER$
+        is_in_federation_with = $PEER$
+        is_overlord_to = $PEER$
+    }
+    sh_trend_fresh = { PEER = $PEER$ INTEL = relative_fleet }
+}
+sh_coal35_opening = {
+    is_pacifist = no
+    OR = { has_rival = prev is_hostile = prev has_country_flag = sh_incoming_claim@prev }
+    relative_power = { who = prev category = fleet value > equivalent }
+    OR = {
+        check_variable = { which = sihai_opportunism_prob value > 10 }
+        AND = {
+            has_rival = prev
+            OR = { is_militarist = yes is_authoritarian = yes }
+            relative_power = { who = prev category = fleet value = overwhelming }
+        }
+    }
+}
+# A great power requires evidence of an actual dispute, not just its size.
+sh_coal35_danger = {
+    relative_power = { who = $PEER$ category = fleet value < equivalent }
+    OR = {
+        has_country_flag = sh_incoming_claim@$PEER$
+        has_rival = $PEER$
+        AND = { is_hostile = $PEER$ has_country_flag = sh_worsening@$PEER$ }
+    }
+}
+# An expired quarterly observation never authorizes an extra production focus.
+sh_coal35_still = {
+    has_country_flag = sh_d35_ready
+    has_country_flag = sh_coal35_alert
+    is_at_war = no
+    is_subject = no
+    is_homicidal = no
+    NOT = { has_valid_civic = civic_inwards_perfection }
+}

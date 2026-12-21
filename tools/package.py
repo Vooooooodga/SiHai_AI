@@ -73,6 +73,7 @@ def package(target):
                      'HOME_TITLE HOME_BRIEF HOME_SKIP HOME_CITY HOME_POWER HOME_MET HOME_MISSED '
                      'FLANK_TEXT WARNING_TITLE WARNING_TEXT UPGRADE_TITLE UPGRADE_TEXT').split()
             expected_keys = {'SIHAI_' + part for part in parts}
+            expected_keys.update('SIHAI_RULES_'+str(i) for i in range(7))
             expected_keys.update(('sihai_opinion_route_kept', 'sihai_opinion_route_gap','sihai_opinion_aid_seen'))
             expected_keys.update(('decision_sihai_inbox', 'decision_sihai_inbox_desc', 'any_job_pop_group_trigger'))
             messages_by_name = {}

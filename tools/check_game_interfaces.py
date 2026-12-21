@@ -325,7 +325,8 @@ def check_aid(base,local,docs,events,effects,triggers,links,ids):
          'sh_aid28_asked@prev days = 1080','sh_aid28_proven@prev','sh_aid28_open days = 114',
          'sihaiwater.442 days = 3 scopes = { from = root fromfrom = fromfrom fromfromfrom = from }',
          'sihaiwater.443 days = 6 scopes = { from = root fromfrom = fromfrom fromfromfrom = from }')
-    need(triggers['sh_aid28_own_loss'],'sh_player28_peer = yes','is_difficulty > 3',
+    need(triggers['sh_aid28_public'],'OR = { is_difficulty > 3 has_country_flag = sh_d35_ready }')
+    need(triggers['sh_aid28_own_loss'],'sh_player28_peer = yes','sh_aid28_available = yes',
          'is_owned_by = root is_controlled_by = root','is_mobile = yes','is_leased = no',
          'is_in_sensor_range_of_country = root','count_war = { count = 1 limit = { sh_sol_defence = yes } }')
     need(events[450],'sh_aid28_own_loss = yes','sh_aid28_public = yes','flag = sh_sol_lock days = 540',
@@ -1251,6 +1252,30 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
         pieces(triggers['sh_target_'+good],flag+' sh_focus34_exclusive = no')
         pieces(annual,'sh_target_'+good+' = yes } log = "SIHAI FRAME focus_'+good)
     print('Annual and emergency supply ownership: four resources and basic state gates checked')
+    profiles = [(1.5,.25,2,0,24),(1.25,.6,5,10,18),(1,1,12,25,12),(.9,1.25,15,45,9),
+                (.8,1.5,20,65,6),(.65,2,30,85,4),(.5,2.5,50,100,3)]
+    keys = ('trust_gain_mult','grudge_mult','memory_years','opportunism_prob','arbitrator_cd')
+    choices = [b for k,b,d in blocks(effects['sh_d35_init']) if not d and k in ('if','else_if')]
+    expect(len(choices)==7 and ('on_space_battle_lost','sihaiwater.535') in links
+           and ('on_space_battle_won','sihaiwater.536') in links,'Difficulty branch or combat hook missing')
+    for n,(row,choice) in enumerate(zip(profiles,choices)):
+        actual = re.findall(r'set_variable = \{ which = sihai_(\w+) value = ([.0-9]+) \}',choice)
+        expect('limit = { is_difficulty = '+str(n)+' }' in choice and
+               [(k,float(v)) for k,v in actual]==list(zip(keys,row)), 'Difficulty calibration '+str(n))
+        for domain in ('review','refit'):
+            days = 30*row[-1] - int(domain=='review')
+            pieces(effects['sh_d35_'+domain+'_spent'],
+                   f'which = sihai_arbitrator_cd value = {row[-1]} }} }} set_timed_country_flag = {{ flag = sh_d35_{domain}_wait days = {days} }}')
+    for n in (1,307):
+        pieces(bodies[n],'sh_d35_init = yes')
+    pieces(bodies[6],'sh_d35_review_spent = yes sh_d35_arbitrate = yes','sh_coal35_review = yes')
+    pieces(effects['sh_d35_arbitrate'],'sh_task290_live = yes','sh_watch_shortfall = yes',
+           'sh_stage48_prepare','sh_stage48_execute','sh_mode30_civil = yes')
+    pieces(effects['sh_d35_compare'],'sh_tight_$GOOD$ = yes','sh_d35_after value > sh_d35_before')
+    for field in keys:
+        expect('check_variable = { which = sihai_'+field+' ' in state_text+' '+' '.join(triggers.values()),
+               'Unused difficulty variable '+field)
+    print('Seven difficulty profiles: 35 values, review intervals, admission and receipt routes checked')
     pieces(effects['sh_balance31_review'],'sh_balance31_covered = no','sh_risk46 = { MONTHS = 2 }','sh_cover46 = yes')
     pieces(triggers['sh_first46'],'NOT = { sh_risk46 = { MONTHS = 2 } }')
     for good in ('energy','food','minerals','consumer_goods'):
@@ -2322,6 +2347,9 @@ def check(game, docs):
     expect(commands.count(goal_test)==1 and 'attacker_war_goal = <war goal>' in read(docs/'triggers.log')
            and 'wg_conquest' in HEADER.findall(folder(base/'war_goals')), 'Check claim war eligibility signature')
     commands = commands.replace(goal_test,'can_declare_war = { target = prev }')
+    expect(ids.get('sihaiwater.550') == 'event' and ('on_single_player_save_game_load','sihaiwater.550') in links,
+           'Single-player restore must have no country ROOT')
+    commands = re.sub(r'(?m)^event\s*=\s*\{\s*id\s*=\s*sihaiwater\.550\b','{ id = sihaiwater.550',commands)
     used = set(re.findall(r'(?<![.$\w:])([a-z_]\w*)\s*[=<>]',commands)) - FIELDS
     expect(not used-known, 'Review command spellings: ' + str(sorted(used-known)))
     print('Distinct simple command/definition names:',len(used))

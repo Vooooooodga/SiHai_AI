@@ -150,7 +150,8 @@ sh_warship = {
 # ROOT lost a ship, FROM is the observed opposing country.
 sh_arsenal_owner = {
     sh_active = yes
-    is_difficulty > 2
+    has_country_flag = sh_d35_ready
+    NOT = { has_country_flag = sh_d35_refit_wait }
     is_nomadic = no
     is_subject = no
     country_uses_bio_ships = no
@@ -194,7 +195,16 @@ sh_arsenal_observable = {
 }
 sh_refit_means = {
     sh_arsenal_owner = yes
-    sh_policy_room = yes
+    sh_executive_room = yes
+    OR = {
+        NOT = { is_difficulty = 1 }
+        AND = {
+            has_country_flag = sh_cadet35_first@from
+            has_country_flag = sh_cadet35_two@from
+            NOT = { has_country_flag = sh_cadet35_learning@from }
+            any_war = { has_war_flag = sh_cadet35_first@root sh_campaign_opposed = yes }
+        }
+    }
     sh_rationing = no
     sh_exhausted = no
     has_resource = { type = alloys amount > 350 }
@@ -236,5 +246,37 @@ sh_refit_component_matches = {
         AND = { owner = { has_country_flag = sh_check_craft has_country_flag = preferred_weapon_strike_craft } sh_known_craft = yes }
         AND = { owner = { has_country_flag = sh_check_armor has_country_flag = preferred_defense_armor } sh_known_armor = yes }
         AND = { owner = { has_country_flag = sh_check_shields has_country_flag = preferred_defense_shields } sh_known_shield = yes }
+    }
+}
+
+# A fleet ending combat is not necessarily a separate battle. Count only
+# spaced reports from own national fleets, for the same war and opponent.
+sh_cadet35_result = {
+    is_difficulty = 1
+    sh_028_active = yes
+    has_country_flag = sh_d35_ready
+    is_nomadic = no
+    is_subject = no
+    country_uses_bio_ships = no
+    exists = fromfrom
+    fromfrom = {
+        is_owned_by = root
+        is_controlled_by = root
+        is_ship_class = shipclass_military
+        is_leased = no
+        is_alliance_fleet = no
+    }
+    sh_service28_pair = yes
+}
+
+# Country scope, independent of whether the war is still active.
+sh_arms35_kept = {
+    OR = {
+        AND = { has_country_flag = sh_check_armor has_country_flag = preferred_defense_armor }
+        AND = { has_country_flag = sh_check_shields has_country_flag = preferred_defense_shields }
+        AND = { has_country_flag = sh_check_laser has_country_flag = preferred_weapon_energy }
+        AND = { has_country_flag = sh_check_explosive has_country_flag = preferred_weapon_explosive }
+        AND = { has_country_flag = sh_check_driver has_country_flag = preferred_weapon_kinetic }
+        AND = { has_country_flag = sh_check_craft has_country_flag = preferred_weapon_strike_craft }
     }
 }

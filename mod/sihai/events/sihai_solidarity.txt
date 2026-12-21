@@ -22,7 +22,7 @@ country_event = {
         if = {
             limit = {
                 sh_028_active = yes
-                is_difficulty > 3
+                OR = { is_difficulty > 3 has_country_flag = sh_d35_ready }
                 fromfrom = {
                     is_controlled_by = root
                     is_mobile = yes

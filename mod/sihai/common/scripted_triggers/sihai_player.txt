@@ -41,7 +41,7 @@ sh_player28_invite = {
     # A fresh invitation after signing a pact, never a response to a letter.
     sh_mode30_civil = yes
     sh_028_active = yes
-    is_difficulty > 1
+    OR = { is_difficulty > 1 has_country_flag = sh_d35_ready }
     sh_access_ready = yes
     exists = from
     from = { sh_player28_link = yes }
@@ -302,4 +302,17 @@ sh_appeal48_open = {
         sh_disputed = { PEER = from }
         sh_special_danger = yes
     }
+}
+
+# Only confirmed direct observations. One credit even if transit AND aid are present.
+sh_credit35 = {
+    sh_028_active = yes
+    has_country_flag = sh_d35_ready
+    OR = { has_country_flag = sh_access_both@$PEER$ has_country_flag = sh_aid28_proven@$PEER$ }
+    NOT = { has_country_flag = sh_gap35@$PEER$ }
+}
+sh_gap35_live = {
+    sh_028_active = yes
+    has_country_flag = sh_d35_ready
+    has_country_flag = sh_gap35@$PEER$
 }

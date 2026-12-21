@@ -3,6 +3,21 @@
 # An older modifier still present on a subsequent launch can extend
 # our own abstention but cannot shorten the vanilla interval.
 sh_council28_remember = {
+    # Compare the first subsequent launch with our own requested topic.
+    # Before selection the finish modifier must have been absent. A new
+    # match still does not prove who launched it or that it was uninterrupted.
+    if = {
+        limit = { has_country_flag = sh_council35_pending_$TOPIC$ }
+        remove_country_flag = sh_council35_pending_$TOPIC$
+        if = {
+            limit = { has_modifier = agenda_$TOPIC$_finish }
+            log = "SIHAI COUNCIL observed finish agenda_$TOPIC$"
+        }
+        else = {
+            set_timed_country_flag = { flag = sh_council35_yield days = 360 }
+            log = "SIHAI COUNCIL finish not observed agenda_$TOPIC$"
+        }
+    }
     if = {
         limit = { has_modifier = agenda_$TOPIC$_finish }
         set_timed_country_flag = { flag = sh_council28_lock_$TOPIC$ days = 10830 }
@@ -10,11 +25,12 @@ sh_council28_remember = {
 }
 sh_council28_select = {
     if = {
-        limit = { sh_council28_room = yes }
+        limit = { sh_council28_room = yes NOT = { has_modifier = agenda_$TOPIC$_finish } }
         set_council_agenda = agenda_$TOPIC$
         if = {
             limit = { has_agenda_selected = agenda_$TOPIC$ }
             sh_strategy_spend = yes
+            set_timed_country_flag = { flag = sh_council35_pending_$TOPIC$ days = 10800 }
             set_timed_country_flag = { flag = sh_council28_lock_$TOPIC$ days = 10830 }
             log = "SIHAI COUNCIL selected agenda_$TOPIC$"
         }

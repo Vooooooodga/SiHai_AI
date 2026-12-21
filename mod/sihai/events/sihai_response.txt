@@ -105,76 +105,84 @@ country_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
-        has_country_flag = sh_conversion
+        OR = {
+            has_country_flag = sh_conversion
+            has_country_flag = sh_arms35_track
+            has_country_flag = sh_screen35_check
+        }
         sh_active = yes
     }
     immediate = {
-        # Require a later monthly read, even when .70 runs on the order date.
+        sh_arms35_review = yes
         if = {
-            limit = {
-                has_policy_flag = economic_policy_military
-                has_country_flag = sh_ind33_check
-                timed_flag_days_left = { flag = sh_ind33_check value < 46 }
-            }
-            remove_country_flag = sh_ind33_check
-            log = "SIHAI INDUSTRY MILITARY RETAINED"
-        }
-        # After the commitment, keep an existing source through long wars
-        # and other delays. Never infer it from military policy alone.
-        # This also covers unexpired legacy conversions before .14 runs.
-        if = {
-            limit = {
-                has_policy_flag = economic_policy_military
-                NOT = { has_country_flag = sh_commit_econ }
-                timed_flag_days_left = { flag = sh_conversion value < 65 }
-            }
-            remove_country_flag = sh_conversion
-            set_timed_country_flag = { flag = sh_conversion days = 120 }
-        }
-        if = {
-            limit = { NOT = { has_policy_flag = economic_policy_military } }
-            sh_end_conversion = yes
-            remove_country_flag = sh_ind33_check
-            set_timed_country_flag = { flag = sh_ind33_pause days = 3600 }
-            log = "SIHAI RETURN OBSERVED"
-        }
-        else_if = {
-            limit = { is_difficulty > 3 is_gestalt = no NOT = { has_country_flag = sh_reset } }
+            limit = { has_country_flag = sh_conversion }
+            # Require a later monthly read, even when .70 runs on the order date.
             if = {
                 limit = {
-                    has_resource = { type = consumer_goods amount < 600 }
-                    resource_income_compare = { resource = consumer_goods value < 0 }
+                    has_policy_flag = economic_policy_military
+                    has_country_flag = sh_ind33_check
+                    timed_flag_days_left = { flag = sh_ind33_check value < 46 }
                 }
-                remove_country_flag = sh_cg_up
-                if = {
-                    limit = { NOT = { has_country_flag = sh_cg_cost } }
-                    if = {
-                        limit = { has_country_flag = sh_cg_down }
-                        set_timed_country_flag = { flag = sh_cg_cost days = 720 }
-                        remove_country_flag = sh_cg_down
-                        log = "SIHAI CIVIL STRAIN"
-                    }
-                    else = { set_timed_country_flag = { flag = sh_cg_down days = 45 } }
+                remove_country_flag = sh_ind33_check
+                log = "SIHAI INDUSTRY MILITARY RETAINED"
+            }
+            # After the commitment, keep an existing source through long wars
+            # and other delays. Never infer it from military policy alone.
+            # This also covers unexpired legacy conversions before .14 runs.
+            if = {
+                limit = {
+                    has_policy_flag = economic_policy_military
+                    NOT = { has_country_flag = sh_commit_econ }
+                    timed_flag_days_left = { flag = sh_conversion value < 65 }
                 }
+                remove_country_flag = sh_conversion
+                set_timed_country_flag = { flag = sh_conversion days = 120 }
+            }
+            if = {
+                limit = { NOT = { has_policy_flag = economic_policy_military } }
+                sh_end_conversion = yes
+                remove_country_flag = sh_ind33_check
+                set_timed_country_flag = { flag = sh_ind33_pause days = 3600 }
+                log = "SIHAI RETURN OBSERVED"
             }
             else_if = {
-                limit = {
-                    has_country_flag = sh_cg_cost
-                    has_resource = { type = consumer_goods amount > 900 }
-                    has_monthly_income = { resource = consumer_goods value > 5 }
-                }
-                remove_country_flag = sh_cg_down
+                limit = { is_difficulty > 3 is_gestalt = no NOT = { has_country_flag = sh_reset } }
                 if = {
-                    limit = { has_country_flag = sh_cg_up }
+                    limit = {
+                        has_resource = { type = consumer_goods amount < 600 }
+                        resource_income_compare = { resource = consumer_goods value < 0 }
+                    }
                     remove_country_flag = sh_cg_up
-                    remove_country_flag = sh_cg_cost
-                    log = "SIHAI CIVIL RECOVERY"
+                    if = {
+                        limit = { NOT = { has_country_flag = sh_cg_cost } }
+                        if = {
+                            limit = { has_country_flag = sh_cg_down }
+                            set_timed_country_flag = { flag = sh_cg_cost days = 720 }
+                            remove_country_flag = sh_cg_down
+                            log = "SIHAI CIVIL STRAIN"
+                        }
+                        else = { set_timed_country_flag = { flag = sh_cg_down days = 45 } }
+                    }
                 }
-                else = { set_timed_country_flag = { flag = sh_cg_up days = 45 } }
-            }
-            else = {
-                remove_country_flag = sh_cg_down
-                remove_country_flag = sh_cg_up
+                else_if = {
+                    limit = {
+                        has_country_flag = sh_cg_cost
+                        has_resource = { type = consumer_goods amount > 900 }
+                        has_monthly_income = { resource = consumer_goods value > 5 }
+                    }
+                    remove_country_flag = sh_cg_down
+                    if = {
+                        limit = { has_country_flag = sh_cg_up }
+                        remove_country_flag = sh_cg_up
+                        remove_country_flag = sh_cg_cost
+                        log = "SIHAI CIVIL RECOVERY"
+                    }
+                    else = { set_timed_country_flag = { flag = sh_cg_up days = 45 } }
+                }
+                else = {
+                    remove_country_flag = sh_cg_down
+                    remove_country_flag = sh_cg_up
+                }
             }
         }
     }

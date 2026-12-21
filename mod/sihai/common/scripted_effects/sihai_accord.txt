@@ -41,6 +41,25 @@ sh_request_access = {
         limit = { sh_access_candidate = yes }
         weights = {
             base = 1
+            # Baseline peers get the same new weights as an Ensign human.
+            # A reservation increases the odds of waiting in .302. In this
+            # partner draw the corresponding reciprocal is rounded to 0.001.
+            modifier = { factor = 1.4 is_ai = yes root = { sh_credit35 = { PEER = prev } } }
+            modifier = { factor = 0.714 is_ai = yes root = { sh_gap35_live = { PEER = prev } } }
+            modifier = { factor = 1.600 sh_player28 = yes root = { sh_credit35 = { PEER = prev } check_variable = { which = sihai_trust_gain_mult value = 1.5 } } }
+            modifier = { factor = 1.500 sh_player28 = yes root = { sh_credit35 = { PEER = prev } check_variable = { which = sihai_trust_gain_mult value = 1.25 } } }
+            modifier = { factor = 1.400 sh_player28 = yes root = { sh_credit35 = { PEER = prev } check_variable = { which = sihai_trust_gain_mult value = 1 } } }
+            modifier = { factor = 1.360 sh_player28 = yes root = { sh_credit35 = { PEER = prev } check_variable = { which = sihai_trust_gain_mult value = 0.9 } } }
+            modifier = { factor = 1.320 sh_player28 = yes root = { sh_credit35 = { PEER = prev } check_variable = { which = sihai_trust_gain_mult value = 0.8 } } }
+            modifier = { factor = 1.260 sh_player28 = yes root = { sh_credit35 = { PEER = prev } check_variable = { which = sihai_trust_gain_mult value = 0.65 } } }
+            modifier = { factor = 1.200 sh_player28 = yes root = { sh_credit35 = { PEER = prev } check_variable = { which = sihai_trust_gain_mult value = 0.5 } } }
+            modifier = { factor = 0.909 sh_player28 = yes root = { sh_gap35_live = { PEER = prev } check_variable = { which = sihai_grudge_mult value = 0.25 } } }
+            modifier = { factor = 0.806 sh_player28 = yes root = { sh_gap35_live = { PEER = prev } check_variable = { which = sihai_grudge_mult value = 0.6 } } }
+            modifier = { factor = 0.714 sh_player28 = yes root = { sh_gap35_live = { PEER = prev } check_variable = { which = sihai_grudge_mult value = 1 } } }
+            modifier = { factor = 0.667 sh_player28 = yes root = { sh_gap35_live = { PEER = prev } check_variable = { which = sihai_grudge_mult value = 1.25 } } }
+            modifier = { factor = 0.625 sh_player28 = yes root = { sh_gap35_live = { PEER = prev } check_variable = { which = sihai_grudge_mult value = 1.5 } } }
+            modifier = { factor = 0.556 sh_player28 = yes root = { sh_gap35_live = { PEER = prev } check_variable = { which = sihai_grudge_mult value = 2 } } }
+            modifier = { factor = 0.500 sh_player28 = yes root = { sh_gap35_live = { PEER = prev } check_variable = { which = sihai_grudge_mult value = 2.5 } } }
             # Prefer the link that fits our own plan. Accumulated courtesy
             # cannot compound across signatures, votes and follow-ups.
             modifier = {
@@ -58,6 +77,7 @@ sh_request_access = {
             modifier = {
                 factor = 1.15
                 root = {
+                    NOT = { sh_credit35 = { PEER = prev } }
                     OR = {
                         has_non_aggression_pact = prev
                         sh_floor28_memory = { PEER = prev SIDE = aligned }
@@ -82,12 +102,12 @@ sh_request_access = {
                 factor = 0.55
                 root = {
                     OR = {
-                        sh_rep28_cautious = { PEER = prev }
+                        AND = { NOT = { sh_gap35_live = { PEER = prev } } sh_rep28_cautious = { PEER = prev } }
                         sh_bond28_wary = { PEER = prev }
                         sh_hurt28_unresolved = { PEER = prev }
-                        sh_rep28_repeated_gap = { PEER = prev }
+                        AND = { NOT = { sh_gap35_live = { PEER = prev } } sh_rep28_repeated_gap = { PEER = prev } }
                         has_country_flag = sh_unreturned@prev
-                        has_country_flag = sh_uncertain_access@prev
+                        AND = { NOT = { sh_gap35_live = { PEER = prev } } has_country_flag = sh_uncertain_access@prev }
                     }
                 }
             }
@@ -135,6 +155,7 @@ sh_access_monitor = {
 sh_access_result = {
     if = {
         limit = { has_country_flag = sh_access_return from = { NOT = { has_closed_borders = root } } }
+        remove_country_flag = sh_gap35@from
         sh_route28_record = { OLD = gap NEW = kept }
         sh_player28_notice = { OUTCOME = KEPT }
         remove_country_flag = sh_access_one@from
@@ -160,22 +181,28 @@ sh_access_result = {
         limit = { has_country_flag = sh_access_alone from = { has_closed_borders = root } }
         remove_country_flag = sh_access_both@from
         remove_country_flag = sh_access_used@from
-        set_timed_country_flag = { flag = sh_access_one@from days = 1080 }
-        sh_route28_record = { OLD = kept NEW = gap }
+        sh_gap35_note = yes
         sh_player28_notice = { OUTCOME = GAP }
+        # On Civilian remember the mismatch privately, without withdrawing a
+        # grant, removing opinion credit, a pair ban, or a negative opinion.
         if = {
-            limit = { NOT = { has_country_flag = sh_first_move } }
-            sh_rep28_unreturned = yes
-            # Already open when we accepted. Review reciprocity without
-            # claiming a grant, even if a previous negotiation left one.
+            limit = { OR = { is_difficulty > 0 from = { is_ai = yes } } }
+            set_timed_country_flag = { flag = sh_access_one@from days = 1080 }
+            sh_route28_record = { OLD = kept NEW = gap }
             if = {
-                limit = { sh_028_active = yes has_country_flag = sh_route28_round@from }
-                remove_country_flag = sh_missed_grant@from
-                set_timed_country_flag = { flag = sh_late_existing28@from days = 740 }
-                sh_schedule_return_review = yes
+                limit = { NOT = { has_country_flag = sh_first_move } }
+                sh_rep28_unreturned = yes
+                # Already open when we accepted. Review reciprocity without
+                # claiming a grant, even if a previous negotiation left one.
+                if = {
+                    limit = { sh_028_active = yes has_country_flag = sh_route28_round@from }
+                    remove_country_flag = sh_missed_grant@from
+                    set_timed_country_flag = { flag = sh_late_existing28@from days = 740 }
+                    sh_schedule_return_review = yes
+                }
             }
+            sh_remember_unreturned = yes
         }
-        sh_remember_unreturned = yes
         log = "SIHAI ACCORD unilateral no attribution"
     }
     else = { sh_player28_notice = { OUTCOME = LAPSED } log = "SIHAI ACCORD mixed observations" }

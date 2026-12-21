@@ -113,6 +113,7 @@ sh_rationing = {
 
 sh_urgent_front = {
     OR = {
+        has_country_flag = sh_coal35_alert
         is_at_war = yes
         sh_special_danger = yes
         # Inline sh_joint_alert for the world program's trigger depth.
@@ -301,6 +302,7 @@ sh_domestic_offer = {
 }
 
 sh_bill_ready = {
+    sh_d35_hold = no
     sh_mode30_civil = yes
     sh_task290_busy = no
     sh_route50_pause = no
@@ -438,14 +440,14 @@ sh_target_hulls = {
     }
     OR = { sh_mode30_defence = yes sh_mode30_supply = yes }
     NOT = { has_country_flag = sh_w30_hold }
-    sh_active = yes is_nomadic = no OR = { AND = { has_country_flag = sh_military_call sh_urgent_front = yes } AND = { has_country_flag = sh_joint_reserve sh_joint_capacity = yes } AND = { has_country_flag = sh_aim31_edge sh_prep48_inputs = yes sh_treasury = yes has_resource = { type = alloys amount < 450 } } } sh_rationing = no sh_exhausted = no country_uses_bio_ships = no
+    sh_active = yes is_nomadic = no OR = { AND = { has_country_flag = sh_coal35_alert sh_coal35_still = yes } AND = { has_country_flag = sh_military_call sh_urgent_front = yes } AND = { has_country_flag = sh_joint_reserve sh_joint_capacity = yes } AND = { has_country_flag = sh_aim31_edge sh_prep48_inputs = yes sh_treasury = yes has_resource = { type = alloys amount < 450 } } } sh_rationing = no sh_exhausted = no country_uses_bio_ships = no
 }
 
 sh_target_organics = {
     sh_focus34_exclusive = no
     OR = { sh_mode30_defence = yes sh_mode30_supply = yes }
     NOT = { has_country_flag = sh_w30_hold }
-    sh_active = yes is_nomadic = no OR = { AND = { has_country_flag = sh_military_call sh_urgent_front = yes } AND = { has_country_flag = sh_joint_reserve sh_joint_capacity = yes } AND = { has_country_flag = sh_aim31_edge sh_prep48_inputs = yes sh_treasury = yes has_resource = { type = food amount < 650 } } } sh_rationing = no sh_exhausted = no country_uses_bio_ships = yes
+    sh_active = yes is_nomadic = no OR = { AND = { has_country_flag = sh_coal35_alert sh_coal35_still = yes } AND = { has_country_flag = sh_military_call sh_urgent_front = yes } AND = { has_country_flag = sh_joint_reserve sh_joint_capacity = yes } AND = { has_country_flag = sh_aim31_edge sh_prep48_inputs = yes sh_treasury = yes has_resource = { type = food amount < 650 } } } sh_rationing = no sh_exhausted = no country_uses_bio_ships = yes
 }
 
 sh_target_commerce = {
@@ -535,6 +537,7 @@ sh_direction34_exchange_civic = {
 # A change of mandate interrupts continuity for representative governments.
 # No bonus on a poor result. Eligibility and budget checks remain separate.
 sh_direction34_review = {
+    NOT = { has_country_flag = sh_d35_ready is_difficulty = 6 }
     OR = {
         has_country_flag = sh_bloc_changed
         AND = {
@@ -826,6 +829,7 @@ sh_task290_crisis = {
 
 # Master state. Preparation and approved projects are development subtasks.
 sh_mode30_civil = {
+    NOT = { has_country_flag = sh_d35_unresolved sh_rationing = yes }
     is_at_war = no
     NOR = { has_country_flag = sh_home_breached has_country_flag = sh_ground_alert has_country_flag = sh_hit_crisis }
     OR = {
@@ -834,6 +838,7 @@ sh_mode30_civil = {
     }
 }
 sh_mode30_build = {
+    OR = { sh_task290_live = yes sh_d35_hold = no }
     is_at_war = no
     NOR = { has_country_flag = sh_home_breached has_country_flag = sh_ground_alert has_country_flag = sh_hit_crisis }
     OR = {
@@ -1184,4 +1189,12 @@ sh_focus34_exclusive = {
     has_country_flag = sh_mode30_valid
     check_variable = { which = sh_mode30 value = 6 }
     sh_balance31_covered = yes
+}
+
+# A military or supply interruption supersedes the discretionary slot.
+# Older sessions without the new planner keep the original admission rules.
+sh_d35_hold = {
+    has_country_flag = sh_d35_ready
+    has_country_flag = sh_d35_unresolved
+    OR = { sh_tight_energy = yes sh_tight_food = yes sh_tight_minerals = yes sh_tight_consumer_goods = yes }
 }

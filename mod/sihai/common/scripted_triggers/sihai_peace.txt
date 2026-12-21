@@ -73,6 +73,10 @@ sh_writ28_actor = {
     }
 }
 sh_writ28_room = {
+    # A costly peace can still justify restraint, but never over emergency supplies.
+    NOT = { sh_risk46 = { MONTHS = 2 } }
+    NOT = { has_country_flag = sh_coal35_alert }
+    NOT = { has_country_flag = sh_writ35_pause }
     sh_writ28_actor = yes
     exists = from
     has_communications = from
@@ -100,6 +104,7 @@ sh_writ28_burden = {
         has_country_flag = sh_refit28_due
         AND = {
             has_intel = { who = from intel = relative_fleet }
+            NOT = { has_stale_intel = { who = from intel = relative_fleet } }
             relative_power = { who = from category = fleet value < equivalent }
         }
     }
@@ -139,6 +144,9 @@ sh_writ28_support = {
 # A later, independent decision. Never grant an automatic restoration
 # or treat a truce ending as proof that a rival needs to be confronted.
 sh_writ28_return = {
+    NOT = { sh_risk46 = { MONTHS = 12 } }
+    NOT = { has_stale_intel = { who = from intel = relative_fleet } }
+    NOT = { has_stale_intel = { who = from intel = intel_economy_relative_power } }
     sh_mode30_civil = yes
     sh_writ28_room = yes
     has_country_flag = sh_writ28_origin@from

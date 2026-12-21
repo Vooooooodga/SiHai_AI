@@ -225,7 +225,7 @@ country_event = {
             set_policy = { policy = economic_policy option = economic_policy_balanced cooldown = yes }
             remove_country_flag = sh_return_order
             if = {
-                limit = { NOT = { has_policy_flag = economic_policy_military } }
+                limit = { NOR = { has_policy_flag = economic_policy_military can_change_policy = economic_policy } }
                 set_timed_country_flag = { flag = sh_commit_econ days = 3600 }
                 set_timed_country_flag = { flag = sh_pace days = 90 }
                 sh_end_conversion = yes

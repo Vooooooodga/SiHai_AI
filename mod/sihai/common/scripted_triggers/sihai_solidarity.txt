@@ -1,10 +1,10 @@
 # A single case per home country. The lock outlasts all site/war keys.
 sh_sol_loss = {
     sh_speaker = yes
-    is_difficulty > 2
+    OR = { is_difficulty > 2 has_country_flag = sh_d35_ready }
     OR = {
         has_federation = yes
-        AND = { sh_028_active = yes is_difficulty > 3 num_defensive_pacts > 0 }
+        AND = { sh_028_active = yes OR = { is_difficulty > 3 has_country_flag = sh_d35_ready } num_defensive_pacts > 0 }
     }
     NOT = { has_country_flag = sh_sol_lock }
     exists = from
@@ -39,7 +39,7 @@ sh_sol_peer = {
     has_communications = $ALLY$
     OR = {
         is_in_federation_with = $ALLY$
-        AND = { sh_028_active = yes is_difficulty > 3 has_defensive_pact = $ALLY$ }
+        AND = { sh_028_active = yes OR = { is_difficulty > 3 has_country_flag = sh_d35_ready } has_defensive_pact = $ALLY$ }
     }
     $ALLY$ = { has_communications = prev }
     NOR = {
@@ -131,7 +131,7 @@ sh_sol_visible_pair = {
         sh_speaker = yes
         OR = {
             has_federation = yes
-            AND = { sh_028_active = yes is_difficulty > 3 num_defensive_pacts > 0 }
+            AND = { sh_028_active = yes OR = { is_difficulty > 3 has_country_flag = sh_d35_ready } num_defensive_pacts > 0 }
         }
         is_in_sensor_range = fromfrom.solar_system
     }

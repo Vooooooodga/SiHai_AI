@@ -23,7 +23,7 @@
 
 ### 误关了来信，怎么恢复　[仅静态检查]
 
-原版的星球决议里没有四海通信设置。从 0.28.17 起，普通单机帝国可在自己控制的**首都星球 → 决议**里查看「四海 AI 0.34.0 · 通信设置」。若有四海的限时询问开着，先处理或关闭它。
+原版的星球决议里没有四海通信设置。从 0.28.17 起，普通单机帝国可在自己控制的**首都星球 → 决议**里查看「四海 AI 0.35.0 · 通信设置」。若有四海的限时询问开着，先处理或关闭它。
 
 - **只列出已关闭的类别。** 你可以恢复互开边境邀请、物资问询、同胞交涉、向盟友预警或收发求援。一次选一类。只看到关闭按钮，表示五类都没有静音。
 - **恢复后仍要等合适的局势。** 例如，恢复物资问询后，商业伙伴仍须满足提问条件。不会补发旧信，也不会替你答应对方。恢复边境邀请还可能重新收到相关的边境审查和特使召回提示。
@@ -202,6 +202,13 @@ AI 还要等政策冷却结束、没有正在进行的接触，并与其他外�
 | 30 天后边境情况变化，或双方签署互不侵犯、共同防御或商业协定 | 原版按协定规则处理双方关系。 | 这次额外的造舰倾向可能提前结束，最长维持 60 天。另一位强邻带来的警戒可以保留。已排队的军舰不会因此取消。 |
 
 仍然有误判的可能。边境没看到巡逻舰，只说明这次观察没找到符合条件的本国舰队。观察到对方舰力变化也无法说明它是否准备开战。
+
+### 0.35.0 什么情况下电脑会改变计划？
+
+- [已实机验证] 四海给原版经济决策增加定期复核。上将续局里，有电脑继续已有项目，有电脑因短缺推迟行动。平民新局的四海通知会显示本局的五条难度规则。
+- [尚未自然触发] 连续两次复核发现同一项收入没有改善且仍短缺，符合条件的电脑会优先尝试采购或联系供应方。缺矿时可能先尝试扩建。交易和开工都可能失败。
+- [仅静态检查] 在原版外交和配船规则上，四海会根据兑现通行承诺的记录调整后续选择。高难度邻国可在独立确认威胁后共同备战。学员档在同一场战争中对同一对手两次失利才考虑调整配装。
+- [难度表与测试范围](research/INTEGRATION-0350.zh.md)。原版仍负责舰队航行、交战和生产执行。
 
 ### 0.34.0 电脑同时缺电和缺矿，先补哪一项？ [仅静态检查]
 
@@ -717,6 +724,7 @@ AI 还要等政策冷却结束、没有正在进行的接触，并与其他外�
 | 科研与备战 | [研究方向](mod/sihai/common/scripted_effects/sihai_strategy.txt) · [间谍网](mod/sihai/common/ai_espionage/spynetworks/sihai.txt) · [行动偏好](mod/sihai/common/ai_espionage/operations/sihai.txt) · [军力复查](mod/sihai/events/sihai_intelligence.txt) · [造舰预算](mod/sihai/common/ai_budget/sihai_defense.txt) |
 | 战争与防务 | [屏卫舰](mod/sihai/events/sihai_screen.txt) · [配装](mod/sihai/common/scripted_effects/sihai_arsenal.txt) · [战争学说](mod/sihai/events/sihai_campaign.txt) · [联邦协防](mod/sihai/events/sihai_solidarity.txt) · [平台防御](mod/sihai/events/sihai_line.txt) |
 | 难度 | [常规修正](mod/sihai/common/static_modifiers/sihai_difficulty.txt) · [玩家意识形态](mod/sihai/common/script_values/sihai_difficulty.txt) · [跨年判断](mod/sihai/common/scripted_effects/sihai_outlook.txt) · [与原版对照](experiments/difficulty/README.md) |
+| 0.35.0 难度与决策 | [七档参数、决策权限和实测](research/INTEGRATION-0350.zh.md) |
 | 0.34.0 生产重点与恢复 | [危机优先级与验收记录](research/INTEGRATION-0340.zh.md) |
 | 0.33.0 同类预算与政策 | [优先顺序、政策回访与实测限制](research/INTEGRATION-0330.zh.md) |
 | 0.32.0 战略复议 | [持续缺口和舰队权限](research/INTEGRATION-0320.zh.md) |

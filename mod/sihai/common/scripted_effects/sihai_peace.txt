@@ -117,7 +117,7 @@ sh_writ28_decide = {
                 country_event = { id = sihaiwater.436 days = 3660 scopes = { from = from } }
                 log = "SIHAI WAR liberation policy and cooldown observed"
             }
-            else = { log = "SIHAI WAR change not confirmed" }
+            else = { set_timed_country_flag = { flag = sh_writ35_pause days = 360 } log = "SIHAI WAR change not confirmed" }
         }
         65 = {
             set_timed_country_flag = { flag = sh_pace days = 90 }
@@ -142,7 +142,7 @@ sh_writ28_reconsider = {
                 }
                 log = "SIHAI WAR unrestricted policy and cooldown observed"
             }
-            else = { log = "SIHAI WAR return not confirmed" }
+            else = { set_timed_country_flag = { flag = sh_writ35_pause days = 360 } log = "SIHAI WAR return not confirmed" }
         }
         68 = {
             set_timed_country_flag = { flag = sh_pace days = 90 }

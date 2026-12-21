@@ -7,7 +7,7 @@ country_event = {
     is_triggered_only = yes
     trigger = { is_multiplayer = no is_ai = no is_country_type = default }
     immediate = {
-        log = "SIHAI START 0.34.0 single player"
+        log = "SIHAI START 0.35.0 single player"
         country_event = { id = sihaiwater.222 days = 1 }
     }
 }
@@ -17,12 +17,42 @@ country_event = {
     is_triggered_only = yes
     trigger = { is_multiplayer = no is_ai = no is_country_type = default }
     immediate = {
+        country_event = { id = sihaiwater.551 }
         create_message = {
             type = SIHAI_START
             localization = SIHAI_START_TEXT
             days = 60
             target = root
         }
-        log = "SIHAI NOTICE 0.34.0 requested"
+        log = "SIHAI NOTICE 0.35.0 requested"
     }
+}
+
+# 4.6.2 load callback has no ROOT. Only restore already enrolled countries.
+event = {
+    id = sihaiwater.550
+    hide_window = yes
+    is_triggered_only = yes
+    immediate = {
+        every_country = {
+            limit = { sh_028_active = yes }
+            sh_d35_init = yes
+        }
+    }
+}
+
+country_event = {
+    id = sihaiwater.551
+    title = SIHAI_START_TITLE
+    picture = GFX_evt_diplomatic_visit
+    is_triggered_only = yes
+    trigger = { is_multiplayer = no is_ai = no is_country_type = default }
+    desc = { trigger = { is_difficulty = 0 } text = SIHAI_RULES_0 }
+    desc = { trigger = { is_difficulty = 1 } text = SIHAI_RULES_1 }
+    desc = { trigger = { is_difficulty = 2 } text = SIHAI_RULES_2 }
+    desc = { trigger = { is_difficulty = 3 } text = SIHAI_RULES_3 }
+    desc = { trigger = { is_difficulty = 4 } text = SIHAI_RULES_4 }
+    desc = { trigger = { is_difficulty = 5 } text = SIHAI_RULES_5 }
+    desc = { trigger = { is_difficulty = 6 } text = SIHAI_RULES_6 }
+    option = { name = SIHAI_INBOX_CLOSE default_hide_option = yes }
 }
