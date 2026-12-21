@@ -12,6 +12,7 @@ sh_redirect_world = {
         weights = {
             base = 1
             modifier = { factor = 1.5 planet = { total_workforce_with_job_tag = { tags = { $PRODUCT$ } value > 300 } } }
+            modifier = { factor = 0.5 planet = { sh_site60_slack_$PRODUCT$ = yes } }
             modifier = {
                 factor = 0.6
                 planet = { total_workforce_with_job_tag = { tags = { trade } value > 300 } }

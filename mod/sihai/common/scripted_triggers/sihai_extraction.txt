@@ -39,12 +39,14 @@ sh_ore28_room = {
 # Restrict the change to an urban world with no established trade focus.
 sh_ore28_urban = {
     has_designation = col_city
+    sh_site60_clear = yes
     NOT = { has_carrier_flag = arcology_project_construction }
     sh_changeable_world = yes
     has_current_purge = no
     num_districts = { type = district_mining value >= 1 }
     num_assigned_jobs = { job = miner value >= 100 }
     num_assigned_jobs = { job = trader value < 50 }
+    sh_j31_fit = { JOB = miner GOOD = minerals }
     # Count actual miners separately. Compare the two tags in workforce units.
     total_workforce_with_job_tag = { tags = { minerals } value >= 100 }
     NOR = {
@@ -118,6 +120,7 @@ sh_ore28_existing = {
     is_colony = yes
     is_owned_by = root
     is_controlled_by = root
+    sh_site60_clear = yes
     is_under_colonization = no
     is_occupied_flag = no
     has_orbital_bombardment = no
@@ -200,6 +203,7 @@ sh_ore28_capital = {
     }
     NOT = { is_planet_class = pc_nanotech }
     num_assigned_jobs = { job = miner value >= 200 }
+    sh_j31_fit = { JOB = miner GOOD = minerals }
     pop_amount_percentage = {
         percentage >= 0.70
         limit = { is_pop_category = worker is_unemployed = no }
@@ -253,6 +257,7 @@ sh_ore28_first = {
     is_colony = yes
     is_owned_by = root
     is_controlled_by = root
+    sh_site60_clear = yes
     is_under_colonization = no
     is_occupied_flag = no
     has_orbital_bombardment = no

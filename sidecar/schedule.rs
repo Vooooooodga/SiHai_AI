@@ -106,19 +106,10 @@ impl Calendar {
     }
     // A jump can interrupt a return, not legitimize a malformed export.
     // Keep the consecutive failed-return guard across a forward gap.
-    pub(super) fn check_gap(&mut self) -> Result<()> {
-        if self.current.is_some() { return Err("unfinished quarterly export"); }
-        if let Some(slot) = self.published {
-            if !self.imported || !self.pending.is_empty() {
-                let lost = !self.imported || self.accepted + self.vetoed == 0;
-                if self.missed_batch && lost { return Err("two consecutive batches without a confirmed return"); }
-                self.missed_batch = lost;
-                self.unconfirmed += 1;
-                eprintln!("Interrupted {}.{:02}: accepted {}, vetoed {}, missing {}, imported {}",
-                    slot.0, slot.1, self.accepted, self.vetoed, self.pending.len(), self.imported);
-            } else {
-                self.missed_batch = false;
-            }
+    pub(super) fn check_gap(&mut self, lease: &super::heartbeat::Lease) -> Result<()> {
+        if let Some(slot) = self.due { self.settle(slot,lease)?; }
+        else if self.current.is_some() || self.published.is_some() {
+            return Err("quarterly activity without calendar slot");
         }
         Ok(())
     }
@@ -143,11 +134,36 @@ impl Calendar {
 
     // Called only for a new, validated day-2 challenge. A closed batch
     // cannot be retried, even when the old country no longer exists.
-    pub(super) fn advance(&mut self, now:(u32,u32), initial:(u32,u32)) -> Result<bool> {
+    pub(super) fn advance(&mut self, now:(u32,u32), lease:&super::heartbeat::Lease) -> Result<bool> {
         self.retire()?;
-        let slot = *self.due.get_or_insert(initial);
+        let slot = *self.due.get_or_insert(lease.first_quarter()?);
         if now <= slot { return Ok(false); }
+        let partial = self.settle(slot,lease)?;
+        self.due = Some(if slot.1==11 { (slot.0+1,2) } else { (slot.0,slot.1+3) });
+        self.pending.clear();
+        self.published = None;
+        self.imported = false;
+        self.accepted = 0;
+        self.vetoed = 0;
+        self.data.clear();
+        Ok(partial)
+    }
+
+    // Close the same obligation whether the next request arrived on time
+    // or triggered a forward re-anchor. Only the caller retires files.
+    fn settle(&mut self, slot:(u32,u32), lease:&super::heartbeat::Lease) -> Result<bool> {
         if self.current.is_some() { return Err("unfinished quarterly export"); }
+        // A missing monthly handshake cannot also be a lost authorized
+        // quarterly delivery. Warn but neither clear nor increment the
+        // consecutive-return counter. An acknowledged missing frame counts.
+        if !lease.authorized(slot.0,slot.1) {
+            if self.published.is_some() || self.imported || !self.pending.is_empty()
+                || self.drained_empty.is_some() || self.accepted != 0 || self.vetoed != 0 {
+                return Err("quarterly activity without matching activation");
+            }
+            eprintln!("{}.{:02}: no quarterly activation; no decisions expected",slot.0,slot.1);
+            return Ok(true);
+        }
         let missing = self.published != Some(slot) || !self.imported;
         let partial = missing || !self.pending.is_empty();
         if partial {
@@ -162,13 +178,6 @@ impl Calendar {
         let all_lost = missing || (!self.pending.is_empty() && self.accepted+self.vetoed==0);
         if self.missed_batch && all_lost { return Err("two consecutive batches without a confirmed return"); }
         self.missed_batch = all_lost;
-        self.due = Some(if slot.1==11 { (slot.0+1,2) } else { (slot.0,slot.1+3) });
-        self.pending.clear();
-        self.published = None;
-        self.imported = false;
-        self.accepted = 0;
-        self.vetoed = 0;
-        self.data.clear();
         Ok(partial)
     }
 
@@ -361,6 +370,12 @@ pub(super) fn start(mut args: impl Iterator<Item=OsString>, resume:bool) -> Resu
     saved
 }
 
+fn final_log_end(file: &File, offset: u64) -> Result<u64> {
+    let end = file.metadata().map_err(|_| "cannot inspect final log")?.len();
+    if end < offset || end-offset > 8*1024*1024 { return Err("invalid final log length"); }
+    Ok(end)
+}
+
 fn watch(root: PathBuf,first:u32,last:u32,seconds:u32,resume:bool,runtime:&mut super::runtime::Runtime) -> Result<Option<EmptyAtShutdown>> {
     let mut lease = super::heartbeat::Lease::default();
     if !resume { lease.start((first,1))?; }
@@ -378,14 +393,10 @@ fn watch(root: PathBuf,first:u32,last:u32,seconds:u32,resume:bool,runtime:&mut s
     while Instant::now() < deadline {
         if closing_at.is_none() && Instant::now() >= poll {
             if runtime.exited()? {
-                let end = input.as_ref().ok_or("exit before log opened")?
-                    .metadata().map_err(|_| "cannot inspect final log")?.len();
-                if end < offset || end-offset > 8*1024*1024 { return Err("invalid final log length"); }
-                closing_at = Some(end);
+                closing_at = Some(final_log_end(input.as_ref().ok_or("exit before log opened")?,offset)?);
             } else if !checked { checked = runtime.ready()?; }
             poll = Instant::now()+Duration::from_secs(1);
         }
-        let closing = closing_at.is_some();
         if input.is_none() {
             #[cfg(windows)]
             {
@@ -454,6 +465,14 @@ fn watch(root: PathBuf,first:u32,last:u32,seconds:u32,resume:bool,runtime:&mut s
                         normalized.as_str()
                     } else { record };
                     let message=record;
+                    // The process can finish between the one-second polls.
+                    // Recheck without blocking before an END can publish, and
+                    // drain the rest of this very buffer under the same rules.
+                    // Do not reinterpret any runtime.ready() error as an exit.
+                    if closing_at.is_none() && message.contains(". SIHAI39 END ") && runtime.exited()? {
+                        closing_at = Some(final_log_end(file,offset)?);
+                    }
+                    let closing = closing_at.is_some();
                     if closing && (message.ends_with(". SIHAI43 RESUME") || message.ends_with(". SIHAI45 RESYNC")
                         || message.contains(". SIHAI START ")) {
                         return Err("timeline change during shutdown");

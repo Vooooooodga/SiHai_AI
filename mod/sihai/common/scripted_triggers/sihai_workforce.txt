@@ -59,15 +59,39 @@ sh_artisan_people = {
 sh_foundry_people = {
     sh_industry_people = { JOB = foundry }
 }
+# PLANET, ROOT country. Exclude a site still being staffed before picking
+# it. The action guard alone cannot choose a different eligible colony.
+sh_site60_clear = {
+    NOR = { has_planet_flag = sh_staff29_hold has_planet_flag = sh_jobs47_pending }
+}
+# A failed day-90 review is a local preference only while this particular
+# job still has a vacancy. Do not forbid the last staffed site.
+sh_site60_slack = {
+    has_planet_flag = sh_j31_retry_$JOB$@root
+    free_jobs_of_type = { job = $JOB$ include_deprioritized_jobs = no value >= 50 }
+}
+# Only conventional occupations have a measured retry. Collective worlds
+# share the specialisation effect but never inherit an organic job record.
+sh_site60_slack_energy = { sh_site60_slack = { JOB = technician } }
+sh_site60_slack_minerals = { sh_site60_slack = { JOB = miner } }
+sh_site60_slack_food = { sh_site60_slack = { JOB = farmer } }
+# sh_redirect_world supplies PRODUCT. Research has no job-specific
+# day-90 receipt and must not inherit the factory's labour history.
+sh_site60_slack_consumer_goods = { sh_site60_slack = { JOB = artisan } }
+sh_site60_slack_alloys = { sh_site60_slack = { JOB = foundry } }
+sh_site60_slack_research = { always = no }
+
 # Colony. Commodity tags can include unrelated professions. Check the
 # job that would actually benefit from this change of designation.
 sh_j31_fit = {
     # Skip the designation only until a suitable group appears or vacancies close.
     NOT = {
-        root = { is_gestalt = no }
-        has_planet_flag = sh_j31_short_$GOOD$@root
-        free_jobs_of_type = { job = $JOB$ include_deprioritized_jobs = no value >= 50 }
-        NOT = { sh_staff28_labour = { JOB = $JOB$ MIN = 50 } }
+        AND = {
+            root = { is_gestalt = no }
+            has_planet_flag = sh_j31_short_$GOOD$@root
+            free_jobs_of_type = { job = $JOB$ include_deprioritized_jobs = no value >= 50 }
+            NOT = { sh_staff28_labour = { JOB = $JOB$ MIN = 50 } }
+        }
     }
 }
 sh_crew31_work = {
@@ -119,6 +143,7 @@ sh_artisan_inputs = {
 # but prefer expansion where compatible pops already live.
 sh_processing_site = {
     NOT = { has_planet_flag = sh_jobs47_idle@root }
+    sh_site60_clear = yes
     sh_changeable_world = yes
     has_current_purge = no
     NOT = { has_carrier_flag = arcology_project_construction }

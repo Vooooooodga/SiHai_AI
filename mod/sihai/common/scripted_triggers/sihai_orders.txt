@@ -46,22 +46,92 @@ sh_kind_building = {
         AND = { has_carrier_flag = sh_k_b22@owner last_building_changed = building_temple num_buildings = { type = building_temple in_construction = no value > 0 } }
     }
 }
-# Day 105. Only verify observed productive orders. A favourable national
-# budget cannot replace the missing site, local staffing or output result.
+sh_jobs60_watched = {
+    exists = planet
+    planet = {
+        OR = {
+            has_planet_flag = sh_jobs42_busy
+            has_planet_flag = sh_jobs47_pending
+            has_planet_flag = sh_jobs42_need_technician@$WHO$
+            has_planet_flag = sh_jobs42_need_miner@$WHO$
+            has_planet_flag = sh_jobs42_need_farmer@$WHO$
+            has_planet_flag = sh_jobs42_need_foundry@$WHO$
+            has_planet_flag = sh_jobs42_need_artisan@$WHO$
+        }
+    }
+}
+# Planet. Retain one observation through day 300. A displayed district of
+# the same type is not sufficient if the number on this site has changed.
+sh_jobs60_same = {
+    has_planet_flag = sh_jobs42_busy
+    has_carrier_flag = sh_order58_site@owner
+    OR = {
+        AND = {
+            has_planet_flag = sh_jobs42_technician@owner
+            is_variable_set = sh_product60_count
+            has_district = district_generator
+            num_districts = { type = district_generator value = sh_product60_count }
+        }
+        AND = {
+            has_planet_flag = sh_jobs42_miner@owner
+            is_variable_set = sh_product60_count
+            has_district = district_mining
+            num_districts = { type = district_mining value = sh_product60_count }
+        }
+        AND = {
+            has_planet_flag = sh_jobs42_farmer@owner
+            is_variable_set = sh_product60_count
+            has_district = district_farming
+            num_districts = { type = district_farming value = sh_product60_count }
+        }
+        AND = {
+            has_planet_flag = sh_jobs42_foundry@owner
+            num_buildings = { type = building_foundry_1 in_construction = no value = 1 }
+        }
+        AND = {
+            has_planet_flag = sh_jobs42_artisan@owner
+            num_buildings = { type = building_factory_1 in_construction = no value = 1 }
+        }
+    }
+}
+# Colony in .45, ROOT country. Re-read both local quantities at day 105.
+# The national balance and the day-60 gain alone cannot earn reinforcement.
 sh_product58_observed = {
-    any_owned_colony = {
-        has_carrier_flag = sh_order58_site@root
-        exists = planet
-        planet = {
-            is_owned_by = root
-            is_controlled_by = root
-            has_planet_flag = sh_product58_gain@root
-            OR = {
-                AND = { has_planet_flag = sh_jobs42_technician@root has_district = district_generator }
-                AND = { has_planet_flag = sh_jobs42_miner@root has_district = district_mining }
-                AND = { has_planet_flag = sh_jobs42_farmer@root has_district = district_farming }
-                AND = { has_planet_flag = sh_jobs42_foundry@root has_building = building_foundry_1 }
-                AND = { has_planet_flag = sh_jobs42_artisan@root has_building = building_factory_1 }
+    has_carrier_flag = sh_order58_site@root
+    root = { sh_028_active = yes is_regular_empire = yes is_gestalt = no is_wilderness_empire = no is_difficulty > 2 }
+    exists = planet
+    planet = {
+        is_owned_by = root
+        is_controlled_by = root
+        has_planet_flag = sh_product58_gain@root
+        sh_jobs60_same = yes
+        is_variable_set = sh_product58_workers
+        is_variable_set = sh_product58_net
+        OR = {
+            AND = {
+                has_planet_flag = sh_jobs42_technician@root
+                num_assigned_jobs = { job = technician value > sh_product58_workers }
+                planet_resource_compare = { resource = energy type = balance value > sh_product58_net }
+            }
+            AND = {
+                has_planet_flag = sh_jobs42_miner@root
+                num_assigned_jobs = { job = miner value > sh_product58_workers }
+                planet_resource_compare = { resource = minerals type = balance value > sh_product58_net }
+            }
+            AND = {
+                has_planet_flag = sh_jobs42_farmer@root
+                num_assigned_jobs = { job = farmer value > sh_product58_workers }
+                planet_resource_compare = { resource = food type = balance value > sh_product58_net }
+            }
+            AND = {
+                has_planet_flag = sh_jobs42_foundry@root
+                num_assigned_jobs = { job = foundry value > sh_product58_workers }
+                planet_resource_compare = { resource = alloys type = balance value > sh_product58_net }
+            }
+            AND = {
+                has_planet_flag = sh_jobs42_artisan@root
+                num_assigned_jobs = { job = artisan value > sh_product58_workers }
+                planet_resource_compare = { resource = consumer_goods type = balance value > sh_product58_net }
             }
         }
     }

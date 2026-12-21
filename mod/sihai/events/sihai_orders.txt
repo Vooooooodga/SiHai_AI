@@ -71,12 +71,17 @@ carrier_event = {
     trigger = {
         has_global_flag = sh_runtime40_ready
         exists = fromfrom
-        fromfrom = { sh_active = yes }
-        OR = { has_carrier_flag = sh_site_busy has_carrier_flag = sh_booking@fromfrom has_carrier_flag = sh_order58_site@fromfrom }
+        OR = {
+            has_carrier_flag = sh_site_busy
+            has_carrier_flag = sh_booking@fromfrom
+            has_carrier_flag = sh_order58_site@fromfrom
+            sh_jobs60_watched = { WHO = fromfrom }
+        }
     }
     immediate = {
         # Returning a transferred colony cannot restore this observation.
         remove_carrier_flag = sh_order58_site@fromfrom
+        sh_jobs60_lost = { WHO = fromfrom }
         sh_abandon_site = { WHO = fromfrom }
     }
 }
@@ -87,10 +92,18 @@ carrier_event = {
     trigger = {
         has_global_flag = sh_runtime40_ready
         exists = owner
-        owner = { sh_active = yes }
-        OR = { has_carrier_flag = sh_site_busy has_carrier_flag = sh_booking@owner }
+        OR = {
+            has_carrier_flag = sh_site_busy
+            has_carrier_flag = sh_booking@owner
+            has_carrier_flag = sh_order58_site@owner
+            sh_jobs60_watched = { WHO = owner }
+        }
     }
-    immediate = { sh_abandon_site = { WHO = owner } }
+    immediate = {
+        remove_carrier_flag = sh_order58_site@owner
+        sh_jobs60_lost = { WHO = owner }
+        sh_abandon_site = { WHO = owner }
+    }
 }
 
 planet_event = {
@@ -105,6 +118,7 @@ planet_event = {
         is_controlled_by = from
         is_colony = yes
         has_planet_flag = sh_jobs42_busy
+        sh_jobs60_same = yes
         from = { sh_028_active = yes is_regular_empire = yes is_gestalt = no is_wilderness_empire = no is_difficulty > 2 }
     }
     immediate = {
@@ -112,8 +126,7 @@ planet_event = {
         set_planet_flag = sh_meter58_observe
         sh_jobs42_visit = yes
         remove_planet_flag = sh_meter58_observe
-        if = { limit = { is_variable_set = sh_product58_workers } clear_variable = sh_product58_workers }
-        if = { limit = { is_variable_set = sh_product58_net } clear_variable = sh_product58_net }
+        # Retain booking values for the live day-105 comparison in .45.
     }
 }
 
@@ -132,19 +145,39 @@ planet_event = {
         from = { sh_028_active = yes is_regular_empire = yes is_gestalt = no is_wilderness_empire = no is_difficulty > 2 }
     }
     immediate = {
-        # Read the first vacancy before the second observation replaces it.
         if = {
-            limit = {
-                is_variable_set = sh_jobs42_base
-                sh_jobs47_repeat = yes
+            limit = { sh_jobs60_same = yes }
+            # Read the first vacancy before the second observation replaces it.
+            if = {
+                limit = {
+                    is_variable_set = sh_jobs42_base
+                    sh_jobs47_repeat = yes
+                }
+                set_timed_planet_flag = { flag = sh_jobs60_due@from days = 5 }
+                from = { country_event = { id = sihaiwater.512 days = 2 scopes = { from = root } } }
             }
-            from = { country_event = { id = sihaiwater.512 days = 2 scopes = { from = root } } }
+            log = "SIHAI JOBS 300 [From.GetName] / [Root.GetName]"
+            set_timed_planet_flag = { flag = sh_j31_final days = 1 }
+            sh_jobs42_visit = yes
+            remove_planet_flag = sh_j31_final
         }
-        log = "SIHAI JOBS 300 [From.GetName] / [Root.GetName]"
-        set_timed_planet_flag = { flag = sh_j31_final days = 1 }
-        sh_jobs42_visit = yes
-        remove_planet_flag = sh_j31_final
-        if = { limit = { is_variable_set = sh_jobs42_base } clear_variable = sh_jobs42_base }
+        else = {
+            # The first priority still has five days to run. Do not let a
+            # different facility inherit it after a failed second reading.
+            remove_planet_flag = sh_jobs42_need_technician@from
+            remove_planet_flag = sh_jobs42_need_miner@from
+            remove_planet_flag = sh_jobs42_need_farmer@from
+            remove_planet_flag = sh_jobs42_need_foundry@from
+            remove_planet_flag = sh_jobs42_need_artisan@from
+            log = "SIHAI JOBS 300 site or capacity unconfirmed"
+        }
+        if = { limit = { is_variable_set = sh_product58_workers } clear_variable = sh_product58_workers }
+        if = { limit = { is_variable_set = sh_product58_net } clear_variable = sh_product58_net }
+        if = {
+            limit = { NOT = { has_planet_flag = sh_jobs60_due@from } }
+            if = { limit = { is_variable_set = sh_product60_count } clear_variable = sh_product60_count }
+            if = { limit = { is_variable_set = sh_jobs42_base } clear_variable = sh_jobs42_base }
+        }
     }
 }
 
@@ -157,16 +190,26 @@ country_event = {
     trigger = {
         has_global_flag = sh_runtime40_ready
         exists = from
-        sh_staff28_room = yes
-        from = {
-            is_owned_by = root
-            is_controlled_by = root
-            has_planet_flag = sh_jobs42_busy
-            NOT = { has_planet_flag = sh_jobs47_pending }
-        }
+        from = { has_planet_flag = sh_jobs60_due@root }
     }
     immediate = {
         if = {
+            limit = {
+                NAND = {
+                    sh_staff28_room = yes
+                    from = {
+                        is_owned_by = root
+                        is_controlled_by = root
+                        has_carrier_flag = sh_order58_site@root
+                        sh_jobs60_same = yes
+                        is_variable_set = sh_jobs42_base
+                        NOT = { has_planet_flag = sh_jobs47_pending }
+                    }
+                }
+            }
+            log = "SIHAI JOBS 302 site or staffing decision unavailable"
+        }
+        else_if = {
             limit = {
                 OR = {
                     AND = {
@@ -181,6 +224,7 @@ country_event = {
                 from = {
                     has_planet_flag = sh_jobs42_technician@root
                     has_district = district_generator
+                    num_assigned_jobs = { job = technician value <= sh_jobs42_base }
                     sh_staff28_site = { JOB = technician MIN = 50 }
                 }
             }
@@ -201,6 +245,7 @@ country_event = {
                 from = {
                     has_planet_flag = sh_jobs42_miner@root
                     has_district = district_mining
+                    num_assigned_jobs = { job = miner value <= sh_jobs42_base }
                     sh_staff28_site = { JOB = miner MIN = 50 }
                 }
             }
@@ -222,6 +267,7 @@ country_event = {
                 from = {
                     has_planet_flag = sh_jobs42_farmer@root
                     has_district = district_farming
+                    num_assigned_jobs = { job = farmer value <= sh_jobs42_base }
                     sh_staff28_site = { JOB = farmer MIN = 50 }
                 }
             }
@@ -243,6 +289,7 @@ country_event = {
                 from = {
                     has_planet_flag = sh_jobs42_foundry@root
                     has_building = building_foundry_1
+                    num_assigned_jobs = { job = foundry value <= sh_jobs42_base }
                     sh_staff31_foundry = yes
                 }
             }
@@ -264,10 +311,18 @@ country_event = {
                 from = {
                     has_planet_flag = sh_jobs42_artisan@root
                     has_building = building_factory_1
+                    num_assigned_jobs = { job = artisan value <= sh_jobs42_base }
                     sh_staff31_artisan = yes
                 }
             }
             from = { sh_jobs47_apply = { JOB = artisan } }
+        }
+        # Consume on refusal too. Never carry a two-day vacancy request
+        # forward into a different booking.
+        from = {
+            remove_planet_flag = sh_jobs60_due@root
+            if = { limit = { is_variable_set = sh_product60_count } clear_variable = sh_product60_count }
+            if = { limit = { is_variable_set = sh_jobs42_base } clear_variable = sh_jobs42_base }
         }
     }
 }

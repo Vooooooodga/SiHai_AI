@@ -53,7 +53,7 @@ impl Lease {
             }
             if rewind || skipped {
                 if skipped {
-                    calendar.check_gap()?;
+                    calendar.check_gap(self)?;
                     eprintln!("Forward gap after {:?}; invalidating outstanding work", self.confirmed);
                 }
                 calendar.reload(skipped)?;
@@ -70,7 +70,7 @@ impl Lease {
             if gap {
                 eprintln!("{year}.{month:02}: activation gap; abandoning old request, awaiting fresh ACK");
             }
-            let incomplete = calendar.advance((year,month),self.first_quarter()?)?;
+            let incomplete = calendar.advance((year,month),self)?;
             let partial = if incomplete || gap || skipped { "yes" } else { "no" };
             let [a,b,c,d] = id;
             // Export only inside the successful ACK branch, never on a

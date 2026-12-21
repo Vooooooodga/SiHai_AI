@@ -27,6 +27,7 @@ const INPUTS: &[&str] = &[
     "bio_hulls", "first_energy", "first_food", "first_minerals", "first_consumer_goods",
     "keep_energy", "keep_food", "keep_minerals", "keep_consumer_goods",
     "lab_short", "edge_short", "repair_review",
+    "yield_energy", "yield_minerals", "yield_food", "yield_alloys", "yield_consumer_goods",
     "front_clear", "front_advantage", "multiple_wars",
     "civil", "muster", "war", "recover", "exposed", "loss", "ally_call",
     "industry", "exhausted", "cautious", "bold", "solidarity", "prior_relief", "prior_press", "home_contact",
@@ -180,6 +181,26 @@ fn posture(f: &Facts, ticket: Ticket) -> &'static str {
         .into_iter().max().unwrap().2
 }
 
+// A working production chain can support one new programme. This
+// observation never supersedes an existing commitment or a shortfall.
+fn productive_axis(f: &Facts) -> Option<&'static str> {
+    let has = |s: &str| f.contains(s);
+    if has("committed") || has("low") || has("fragile")
+        || f.iter().filter(|s| s.starts_with("yield_")).count() != 1 {
+        return None;
+    }
+    if has("yield_minerals") || (has("yield_food") && !has("bio_hulls")) {
+        Some("home")
+    } else if !has("lab_short") && (has("yield_consumer_goods")
+        || (has("yield_energy") && has("surplus"))) {
+        Some("lab")
+    } else if !has("edge_short") && has(if has("bio_hulls") { "yield_food" } else { "yield_alloys" }) {
+        Some("edge")
+    } else {
+        None
+    }
+}
+
 // Local, additive opportunity costs. Distinct social axes outrank one
 // observation. Missing intelligence never implies safety or weakness.
 // Err is an intentional abstention, not a failed delivery. Only the fixed
@@ -216,6 +237,7 @@ fn choose(f: &Facts, ticket: Ticket) -> Result<&'static str, &'static str> {
     }
     let mut best = (i32::MIN, 0u16, 0usize);
     let mut goal = None;
+    let supported = productive_axis(f);
     for (index, axis) in AXES.into_iter().enumerate() {
         if has(&format!("{axis}_blocked")) { continue; }
         if has("committed") && incumbent != Some(axis) { continue; }
@@ -244,7 +266,8 @@ fn choose(f: &Facts, ticket: Ticket) -> Result<&'static str, &'static str> {
                          - n(&format!("{axis}_avoid")) - 2*n(&format!("{axis}_strain"))
                          + 2*n(&format!("{axis}_path"))*(1-n(&format!("{axis}_strain")));
         // Only break exact ties with independent draws already on the request.
-        let rank = (score, ticket[index], index);
+        // Do not let yesterday's production make an infeasible choice eligible.
+        let rank = (score + i32::from(supported == Some(axis)), ticket[index], index);
         if score >= 0 && rank > best { goal = Some(axis); best = rank; }
     }
     goal.ok_or("no_viable_direction")
@@ -283,6 +306,12 @@ fn compile(log: &str, civil_window: bool, nonce: Ticket) -> Result<(String, Prop
                 }
             }
         } else { posture(&facts,id) };
+        // Record that a selected proposal had measured support. This
+        // precedes PLAN and is not an ADVICE, vote or execution receipt.
+        if facts.contains("civil") && productive_axis(&facts) == Some(axis) {
+            let [a,b,c,d] = id;
+            orders.push_str(&format!(" log = \"SIHAI58 SUPPORT {axis} {a} {b} {c} {d}\"\n"));
+        }
         plans.insert(id,axis);
     }
     // Emitted by the same player-gated file as the import receipt. This

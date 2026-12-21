@@ -70,6 +70,35 @@ sh_bridge39_export = {
             sh_ticket42_draw = { MIN = 100 MAX = 549 }
             sh_temper31_init = yes
             log = "SIHAI39 civil \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
+            # Domestic evidence is historical. Require current net income
+            # for the same good before offering the planner a small preference.
+            if = { limit = { country_uses_bio_ships = yes } log = "SIHAI39 bio_hulls \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+            if = {
+                limit = {
+                    is_difficulty > 2 is_regular_empire = yes is_gestalt = no is_wilderness_empire = no
+                    has_country_flag = sh_home_fit NOT = { has_country_flag = sh_home_poor }
+                }
+                if = {
+                    limit = { has_country_flag = sh_yield60_energy resource_income_compare = { resource = energy value > 0 } }
+                    log = "SIHAI39 yield_energy \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
+                }
+                else_if = {
+                    limit = { has_country_flag = sh_yield60_minerals resource_income_compare = { resource = minerals value > 0 } }
+                    log = "SIHAI39 yield_minerals \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
+                }
+                else_if = {
+                    limit = { has_country_flag = sh_yield60_food country_uses_food = yes resource_income_compare = { resource = food value > 0 } }
+                    log = "SIHAI39 yield_food \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
+                }
+                else_if = {
+                    limit = { has_country_flag = sh_yield60_alloys resource_income_compare = { resource = alloys value > 0 } }
+                    log = "SIHAI39 yield_alloys \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
+                }
+                else_if = {
+                    limit = { has_country_flag = sh_yield60_consumer_goods country_uses_consumer_goods = yes resource_income_compare = { resource = consumer_goods value > 0 } }
+                    log = "SIHAI39 yield_consumer_goods \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
+                }
+            }
             if = { limit = { sh_early = yes } log = "SIHAI39 early \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
             if = { limit = { sh_late = yes } log = "SIHAI39 late \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
             if = {
@@ -83,7 +112,6 @@ sh_bridge39_export = {
                 if = {
                     limit = { country_uses_food = yes sh_first46 = { GOOD = food } }
                     log = "SIHAI39 first_food \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
-                    if = { limit = { country_uses_bio_ships = yes } log = "SIHAI39 bio_hulls \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
                     if = { limit = { has_country_flag = sh_make_food } log = "SIHAI39 keep_food \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
                 }
                 if = {

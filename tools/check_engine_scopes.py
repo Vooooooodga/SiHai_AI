@@ -495,7 +495,22 @@ def check_scopes(mod, docs, base):
             or 'if axis.starts_with("cover_") { "sh_cover54_accept" }' not in bridge):
         raise ValueError('Review Rust cover decision domain')
     postures=('repair' ,'supply','hold','prepare','guard','relief','press')
-    selector=bridge.split('fn posture(',1)[1].split('fn choose(',1)[0]
+    # Keep civilian production labels out of the military decision domain.
+    selector,feedback=bridge.split('fn posture(',1)[1].split('fn productive_axis(',1)
+    feedback=feedback.split('fn choose(',1)[0]
+    if (set(re.findall(r'Some\("(\w+)"\)',feedback))!={'home','lab','edge'}
+            or set(re.findall(r'"yield_(\w+)"',feedback))!={'food','minerals','alloys','energy','consumer_goods'}
+            or 'productive_axis(' in selector):
+        raise ValueError('Review production feedback domain')
+    # Only a confirmed quarter can be recorded as a missed return.
+    if ('calendar.advance((year,month),self)?' not in heartbeat
+            or 'calendar.check_gap(self)?' not in heartbeat
+            or schedule.count('self.settle(slot,lease)?')!=2
+            or 'if !lease.authorized(slot.0,slot.1)' not in schedule
+            or 'self.missed_batch && all_lost' not in schedule
+            or 'message.contains(". SIHAI39 END ") && runtime.exited()?' not in schedule
+            or 'if !super::decode(&self.data)?.is_empty()' not in schedule):
+        raise ValueError('Review quarter authorization and final-drain handling')
     choices=set(re.findall(r'(?:\{\s*|return\s+|ticket\[\d\],\s*)"(\w+)"',selector))
     if (tuple(re.findall(r'"(\w+)"',bridge.split('const AXES:',1)[1].split('];',1)[0]))!=civil
             or choices!=set(postures)):

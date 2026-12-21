@@ -80,8 +80,26 @@ def civil_result(events):
 
 # Evidence requests are scenario-specific. A missing battle is not itself
 # a parser error or a broken plan. Do not infer actions from aggregate logs.
-EVIDENCE = ('civil_progress', 'supply_review', 'guard_battle', 'press_battle',
+EVIDENCE = ('civil_progress', 'supply_review', 'production_review', 'production_enacted',
+            'guard_battle', 'press_battle',
             'relief_arrival', 'relief_battle', 'press_reassessment', 'relief_reassessment')
+
+OUTPUTS = {'yield_energy','yield_minerals','yield_food','yield_alloys','yield_consumer_goods'}
+
+def supported_input(facts, axis):
+    # Only verify that the reported preference is backed by this country's
+    # own observation. Do not reconstruct scores or predict another choice.
+    if len(facts & OUTPUTS)!=1 or facts & {'committed','low','fragile'}:
+        return False
+    if axis=='home':
+        return 'yield_minerals' in facts or ('yield_food' in facts and 'bio_hulls' not in facts)
+    if axis=='lab':
+        return ('research' in facts and 'lab_short' not in facts
+                and ('yield_consumer_goods' in facts or {'yield_energy','surplus'} <= facts))
+    if axis=='edge':
+        good = 'yield_food' if 'bio_hulls' in facts else 'yield_alloys'
+        return 'settle' in facts and 'edge_short' not in facts and good in facts
+    return False
 
 def review(log, require_planner=False, required=()):
     totals = Counter()
@@ -99,6 +117,7 @@ def review(log, require_planner=False, required=()):
     passed = Counter()
     answered = Counter()
     follow = {}
+    supported = {}
     linked_inputs = set()
     open_rows = {}
     modes = {}
@@ -146,7 +165,7 @@ def review(log, require_planner=False, required=()):
             if family == '50' and (tag != 'OBS' or len(cells) != 6 or cells[1] not in OBSERVATIONS):
                 issues.append((date,'invalid posture observation'))
                 continue
-            if family == '44' and tag in ('ADVICE', 'VETO', 'OBS', 'ROW', 'PASS', 'RETIRE', 'PLAN'):
+            if family == '44' and tag in ('ADVICE', 'VETO', 'OBS', 'ROW', 'PASS', 'RETIRE', 'PLAN', 'SUPPORT'):
                 issues.append((date,'wrong record family'))
                 continue
             if family == '40' and tag == 'PING':
@@ -169,13 +188,30 @@ def review(log, require_planner=False, required=()):
                     require_planner = True
                 if body in ('JOURNAL visit selected', 'JOURNAL visit considered', 'JOURNAL inconclusive'):
                     totals[body] += 1
+                # Local samples are anonymous counts, never proof that two
+                # orders belonged to the same empire or caused production.
+                if tag=='JOBS':
+                    source = line.replace('\\','/')
+                    if '] Log effect, common/scripted_effects/sihai_orders.txt:' in source:
+                        sample = re.fullmatch(r'JOBS (capital|colony) assigned (\d+(?:\.\d+)?) free (\d+(?:\.\d+)?) balance -?\d+(?:\.\d+)? / .+', body)
+                        if sample:
+                            totals['JOBS '+sample[1]+' samples'] += 1
+                            if float(sample[2])==0 and float(sample[3])>0:
+                                totals['JOBS '+sample[1]+' vacant without workers'] += 1
+                        elif body in ('JOBS assigned no increase','JOBS assigned increased',
+                                     'JOBS 60 employment and local balance above booking',
+                                     'JOBS 60 no joint increase over booking','JOBS incomplete measurement'):
+                            totals[body] += 1
+                    if ('] Log effect, file: events/sihai_projects.txt line:' in source
+                            and body in ('JOBS 105 capital confirmed','JOBS 105 colony confirmed')):
+                        totals[body] += 1
                 if body.startswith(('MASTER ', 'PLAN ENACT ', 'FRAME ', 'TASK ', 'PRIORITY ', 'EMERGENCY first clear ')):
                     width = 3 if body.startswith(('PLAN ENACT ', 'EMERGENCY first clear ')) else 2
                     totals[' '.join(cells[:width])] += 1
                 continue
             if family == '58':
                 require_planner = True
-                if tag in ('PLAN','PASS'):
+                if tag in ('PLAN','PASS','SUPPORT'):
                     source = rf'\[{re.escape(date)}\] Log effect, file: sihai39_{year}_{month}\.txt line: \d+\. SIHAI58 '
                     if (not re.search(source, line) or slot in plans or slot in imported or day!=28
                             or batches.get(slot)!='END' or answered[slot]):
@@ -190,8 +226,8 @@ def review(log, require_planner=False, required=()):
                         else:
                             plans[slot]=int(cells[1])
                         continue
-                    if len(cells)!=6 or cells[1] not in ABSTENTIONS:
-                        issues.append((date,'invalid abstention reason'))
+                    if len(cells)!=6 or (tag=='PASS' and cells[1] not in ABSTENTIONS):
+                        issues.append((date,'invalid proposal annotation'))
                         continue
                 elif '] Log effect, common/scripted_effects/sihai_bridge.txt:' not in line.replace('\\','/'):
                     issues.append((date,'unexpected military feedback source'))
@@ -287,6 +323,15 @@ def review(log, require_planner=False, required=()):
                         issues.append((date,'prior preference without matching observation'))
                     else:
                         linked_inputs.add(key)
+                if tag.startswith('yield_'):
+                    if tag not in OUTPUTS or modes.get(key)!='civil' or fronts[key] & OUTPUTS:
+                        issues.append((date,'ambiguous or unexpected production evidence'))
+                    else:
+                        fronts[key].add(tag)
+                    continue
+                if tag in ('bio_hulls','research','settle','surplus'):
+                    fronts[key].add(tag)
+                    continue
                 if not tag.startswith(('first_', 'keep_', 'auth_', 'ethic_', 'fanatic_', 'civic_')) and tag not in ('gestalt','turnover','ally_call','ROW','committed','repair_review','lab_short','edge_short','war_attacker','war_defender','war_leader','war_partner','war_subject','home_contact','front_clear','front_advantage','multiple_wars','war','thin','loss','bold','exposed','low','fragile','industry','exhausted'):
                     continue
             if tag == 'ROW':
@@ -298,13 +343,19 @@ def review(log, require_planner=False, required=()):
                 issues.append((date, 'unknown ticket'))
                 continue
             events = rows[key]
-            if family=='58' and tag=='PASS':
+            if family=='58' and tag in ('PASS','SUPPORT'):
                 if (key not in completed_rows or modes[key]!='civil'
                         or events[0][0].split('.')[:2]!=date.split('.')[:2]
-                        or any(t in ('PASS','VETO','ADVICE') for _,t,_ in events)):
-                    issues.append((date,'abstention outside a unique civil request'))
+                        or any(t in ('PASS','SUPPORT','VETO','ADVICE') for _,t,_ in events)):
+                    issues.append((date,'annotation outside a unique civil request'))
                     continue
-                passed[slot] += 1
+                if tag=='PASS':
+                    passed[slot] += 1
+                elif supported_input(fronts[key],cells[1]):
+                    supported[key] = cells[1]
+                else:
+                    issues.append((date,'production preference without matching input'))
+                    continue
             if family=='58' and tag=='RETIRE':
                 decisions = [(when,axis) for when,t,axis in events if t=='ADVICE']
                 if (len(decisions)!=1 or decisions[0][1] not in POSTURES
@@ -350,6 +401,8 @@ def review(log, require_planner=False, required=()):
                 issues.append((date,'decision outside originating batch'))
                 continue
             if tag in ('ADVICE', 'VETO'):
+                if key in supported and supported[key]!=cells[1]:
+                    issues.append((date,'production preference and returned direction differ'))
                 if any(e[1] in ('ADVICE','VETO','PASS') for e in events):
                     issues.append((date, 'multiple decisions for one ticket'))
                     continue
@@ -439,6 +492,10 @@ def review(log, require_planner=False, required=()):
             outcomes[result] += 1
         if result == 'enacted_progress_observed':
             evidence['civil_progress'] += 1
+        if key in supported and any(t in ('ADVICE','VETO') for _,t,_ in events):
+            evidence['production_review'] += 1
+            if any(t=='ENACT' for _,t,_ in events):
+                evidence['production_enacted'] += 1
         if any(t=='COVER' and v.endswith(('_balanced','_improving','_short','_buffered'))
                for _,t,v in events):
             evidence['supply_review'] += 1

@@ -1596,6 +1596,23 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
     for signal in ('repair_review', 'lab_short', 'edge_short'):
         pieces(bridge, 'SIHAI39 '+signal+' '+ticket_suffix)
         pieces(rust, '"'+signal+'"')
+    for good in ('energy','food','minerals','alloys','consumer_goods'):
+        pieces(bridge, 'SIHAI39 yield_'+good+' '+ticket_suffix)
+        pieces(export,'has_country_flag = sh_yield60_'+good,
+               'resource_income_compare = { resource = '+good+' value > 0 }')
+        pieces(effects['sh_yield60_clear'],'remove_country_flag = sh_yield60_'+good)
+        pieces(rust,'"yield_'+good+'"')
+        pieces(reviewer,"'yield_"+good+"'")
+    for reset in ('sh_forget_projects','sh_displace'):
+        pieces(effects[reset],'sh_yield60_clear = yes')
+    pieces(bridge,'has_country_flag = sh_home_fit NOT = { has_country_flag = sh_home_poor }')
+    expect(bridge.count('SIHAI39 bio_hulls ')==1,'Duplicate ship input on food shortage')
+    pieces(rust,'has("committed") || has("low") || has("fragile")','has("yield_minerals")',
+           '!has("lab_short")','!has("edge_short")','productive_axis(&facts) == Some(axis)',
+           'SIHAI58 SUPPORT {axis} {a} {b} {c} {d}')
+    pieces(chooser,'let supported = productive_axis(f);','score + i32::from(supported == Some(axis))',
+           'if score >= 0 && rank > best')
+    pieces(reviewer,'def supported_input(', "'production_review'", "'production_enacted'")
     for good in ('energy','minerals','food','alloys','consumer_goods'):
         pieces(bridge, 'has_country_flag = sh_gap32_'+good+' sh_gap32_'+good+' = yes')
     for branch in ('sh_inspect_industry','sh_specialise_world'):
@@ -2537,8 +2554,40 @@ def check_extraction(base, local, docs):
         require(order_checks['sh_jobs47_repeat'],'has_planet_flag = sh_j31_first_'+job+'@from')
         require(order_checks['sh_product58_observed'],'has_planet_flag = sh_jobs42_'+job+'@root')
     project45 = compact(read(evt/'sihai_projects.txt')).split('id = sihaiwater.45 ',1)[1].split('id = sihaiwater.46 ',1)[0]
-    ordered(project45,'sh_project_solvent = yes','sh_home_test','sh_order58_verify','sh_product58_observed = yes','sh_fit_step =')
-    print('Four jobs, pre/post employment, day 504/520 mine evidence, legacy selection and control checks validated statically')
+    ordered(project45,'sh_home_test','sh_yield60_clear = yes','sh_green','sh_project_solvent = yes','sh_order58_verify',
+            'every_owned_colony = { limit = { sh_product58_observed = yes }','sh_fit_step =')
+    expect(project45.count('sh_product58_observed = yes')==1, 'Repeat local balance scan')
+    require(order_checks['sh_product58_observed'],'sh_jobs60_same = yes','is_variable_set = sh_product58_workers',
+            'is_variable_set = sh_product58_net')
+    require(orders35['sh_jobs42_start'],'flag = sh_order58_site@owner days = 330',
+            'which = sh_jobs42_base value > sh_product58_workers','which = sh_jobs42_base value = sh_product58_workers')
+    require(orders35['sh_jobs60_lost'],'remove_planet_flag = sh_jobs60_due@$WHO$',
+            'remove_planet_flag = sh_product58_gain@$WHO$')
+    for person in ('fromfrom','owner'):
+        require(follow47,'remove_carrier_flag = sh_order58_site@'+person+' sh_jobs60_lost = { WHO = '+person+' }')
+    early=follow47.split('id = sihaiwater.495 hide_window',1)[1].split('id = sihaiwater.496 hide_window',1)[0]
+    require(early,'sh_jobs60_same = yes')
+    expect('clear_variable = sh_product58_' not in early, 'Booking erased before day 105')
+    ordered(follow47,'id = sihaiwater.496 hide_window','sh_jobs60_same = yes','flag = sh_jobs60_due@from days = 5',
+            'clear_variable = sh_product58_workers','clear_variable = sh_product58_net',
+            'id = sihaiwater.512 hide_window','has_planet_flag = sh_jobs60_due@root','sh_jobs60_same = yes',
+            'sh_jobs47_apply =','remove_planet_flag = sh_jobs60_due@root','clear_variable = sh_product60_count')
+    for job,good in [('technician','energy'),('farmer','food'),('miner','minerals'),('foundry','alloys'),('artisan','consumer_goods')]:
+        require(order_checks['sh_product58_observed'],'has_planet_flag = sh_jobs42_'+job+'@root '+
+                'num_assigned_jobs = { job = '+job+' value > sh_product58_workers } '+
+                'planet_resource_compare = { resource = '+good+' type = balance value > sh_product58_net }')
+        require(project45,'has_planet_flag = sh_jobs42_'+job+'@root } root = { set_timed_country_flag = { flag = sh_yield60_'+good+' days = 360 }',
+                'has_country_flag = sh_yield60_'+good)
+        require(follow47,'num_assigned_jobs = { job = '+job+' value <= sh_jobs42_base }')
+        require(work['sh_site60_slack_'+good],'sh_site60_slack = { JOB = '+job+' }')
+    require(work['sh_site60_clear'],'NOR = { has_planet_flag = sh_staff29_hold has_planet_flag = sh_jobs47_pending }')
+    require(work['sh_site60_slack'],'has_planet_flag = sh_j31_retry_$JOB$@root',
+            'free_jobs_of_type = { job = $JOB$ include_deprioritized_jobs = no value >= 50 }')
+    for site in (work['sh_processing_site'],mine['sh_ore28_urban'],mine['sh_ore28_existing'],mine['sh_ore28_first']):
+        require(site,'sh_site60_clear = yes')
+    for key in ('sh_ore28_urban','sh_ore28_capital'):
+        require(mine[key],'sh_j31_fit = { JOB = miner GOOD = minerals }')
+    print('Five jobs, same-site employment and balance, late vacancy, release and placement checks passed statically')
     refs=defs(folder(base/'traits'))
     fields={'trait_natural_engineers':'engineer','trait_natural_physicists':'physicist',
             'trait_natural_sociologists':'biologist'}

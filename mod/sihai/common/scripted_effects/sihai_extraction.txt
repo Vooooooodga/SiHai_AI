@@ -165,6 +165,7 @@ sh_ore28_develop = {
             limit = { exists = planet planet = { sh_ore28_urban = yes } }
             weights = {
                 base = 1
+                modifier = { factor = 0.5 planet = { sh_site60_slack = { JOB = miner } } }
                 modifier = { factor = 2 planet = { num_assigned_jobs = { job = miner value >= 300 } } }
                 modifier = { factor = 1.4 planet = { sh_ore28_fit = yes } }
                 modifier = { factor = 1.4 planet = { has_any_mining_zone = yes } }

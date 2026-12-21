@@ -104,6 +104,11 @@ sh_specialise_world = {
         weights = {
             base = 1
             modifier = { factor = 1.45 planet = { num_districts = { type = $DISTRICT$ value >= 4 } } }
+            modifier = {
+                factor = 0.5
+                root = { is_gestalt = no }
+                planet = { sh_site60_slack_$RESOURCE$ = yes }
+            }
             modifier = { factor = 1.4 root = { is_difficulty > 2 } planet = { sh_fitted_group = { JOB = $JOB$ APTITUDE = $APTITUDE$ } } }
             modifier = { factor = 0.5 planet = { total_workforce_with_job_tag = { tags = { trade } value > 300 } } }
         }

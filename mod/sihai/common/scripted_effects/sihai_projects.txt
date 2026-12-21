@@ -73,7 +73,17 @@ sh_cost_step = {
         set_timed_country_flag = { flag = $POOR$ days = 720 }
     }
 }
+# Retain the output of the most recent verified project for at most one
+# annual hearing. No permanent rank, planetary identifier or extra poll.
+sh_yield60_clear = {
+    remove_country_flag = sh_yield60_energy
+    remove_country_flag = sh_yield60_minerals
+    remove_country_flag = sh_yield60_food
+    remove_country_flag = sh_yield60_alloys
+    remove_country_flag = sh_yield60_consumer_goods
+}
 sh_forget_projects = {
+    sh_yield60_clear = yes
     sh_drop_project = yes
     remove_country_flag = sh_home_fit
     remove_country_flag = sh_home_again
