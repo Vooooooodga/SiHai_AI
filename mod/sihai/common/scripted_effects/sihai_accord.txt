@@ -124,19 +124,15 @@ sh_open_own_side = {
     if = {
         limit = { has_closed_borders = from }
         remove_country_flag = sh_appeal48_owned@from
-        set_timed_country_flag = { flag = sh_open_check days = 1 }
-    }
-    set_closed_borders = { who = from status = no }
-    if = {
-        limit = { NOT = { has_closed_borders = from } }
+        set_closed_borders = { who = from status = no }
         if = {
-            limit = { has_country_flag = sh_open_check }
+            limit = { NOT = { has_closed_borders = from } }
             set_timed_country_flag = { flag = sh_granted@from days = 1800 }
+            log = "SIHAI ACCORD own border open"
         }
-        log = "SIHAI ACCORD own border open"
+        else = { log = "SIHAI ACCORD access not confirmed" }
     }
-    else = { log = "SIHAI ACCORD access not confirmed" }
-    remove_country_flag = sh_open_check
+    else = { log = "SIHAI ACCORD already open, no new grant" }
 }
 
 sh_offer_answer = {

@@ -19,7 +19,7 @@ const INPUTS: &[&str] = &[
 
 fn known(s: &str) -> bool {
     INPUTS.contains(&s) || s.split_once('_').is_some_and(|(a,b)| {
-        AXES.contains(&a) && matches!(b, "ethic" | "civic" | "authority" | "intense" | "temper" | "context" | "prefer" | "avoid" | "strain" | "path" | "blocked")
+        AXES.contains(&a) && matches!(b, "ethic" | "civic" | "authority" | "intense" | "temper" | "context" | "prefer" | "avoid" | "strain" | "path" | "blocked" | "miss" | "repeat")
     })
 }
 
@@ -114,7 +114,10 @@ fn choose(f: &Facts, ticket: Ticket) -> Option<&'static str> {
             _ => continue,
         };
         let continuity = if Some(axis) == incumbent && !has("stalled") { 2 } else { 0 };
-        let score = cost + continuity + 3*n(&format!("{axis}_ethic")) + 3*n(&format!("{axis}_civic"))
+        // A missed opportunity says nothing about other countries. Cool down
+        // repeated misses only after the existing commitment is released.
+        if !has("committed") && has(&format!("{axis}_repeat")) { continue; }
+        let score = cost + continuity - 3*n(&format!("{axis}_miss")) + 3*n(&format!("{axis}_ethic")) + 3*n(&format!("{axis}_civic"))
                          + 2*n(&format!("{axis}_authority"))
                          + n(&format!("{axis}_intense")) + n(&format!("{axis}_temper"))
                          + 2*n(&format!("{axis}_context")) + n(&format!("{axis}_prefer"))

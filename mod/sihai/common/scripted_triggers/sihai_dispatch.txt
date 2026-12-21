@@ -110,6 +110,10 @@ sh_dispatch28_authorized = {
 sh_dispatch28_can_ask = {
     sh_mode30_civil = yes
     sh_arm43_budget = no
+    # A secondary warning cannot pre-empt a live supply effort or
+    # a committed civilian build, even between two monthly reviews.
+    sh_task290_busy = no
+    NOT = { has_country_flag = sh_supply_call }
     is_difficulty > 4
     sh_executive_room = yes
     sh_diplomatic_capacity = yes
@@ -186,6 +190,10 @@ sh_dispatch28_enough = {
 sh_dispatch39_room = {
     sh_mode30_civil = yes
     sh_arm43_budget = no
+    # A secondary warning cannot pre-empt a live supply effort or
+    # a committed civilian build, even between two monthly reviews.
+    sh_task290_busy = no
+    NOT = { has_country_flag = sh_supply_call }
 }
 # Re-evaluate our own finances and avoid overlapping standing readiness,
 # the postwar budget and urgent civil projects. No direct ship orders.
@@ -236,6 +244,8 @@ sh_dispatch28_budget = {
     has_country_flag = sh_dispatch28_fund
     has_country_flag = sh_dispatch28_active
     sh_028_active = yes
+    # A grant is provisional. The superior bid can appear after the reply.
+    sh_dispatch39_room = yes
     sh_dispatch28_means = yes
     any_relation = {
         is_ai = no

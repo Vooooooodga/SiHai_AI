@@ -2,6 +2,9 @@
 # The caller checks the live case, federation and shared defensive war.
 sh_sortie28_ready = {
     sh_mode30_war = yes
+    # Do not accept an optional ally watch in a domestic emergency.
+    # A pending sighting remains passive. Never recall a vanilla fleet.
+    sh_mode30_alarm = no
     NOR = { has_country_flag = sh_sortie28_live has_country_flag = sh_rally50_pending }
     sh_028_active = yes
     sh_speaker = yes
@@ -218,6 +221,7 @@ sh_rally48_ready = {
         has_country_flag = sh_sortie28_live
         has_country_flag = sh_rally50_pending
         has_country_flag = sh_rally50_backoff
+        has_country_flag = sh_rally41_rest
     }
     sh_028_active = yes
     is_difficulty > 2

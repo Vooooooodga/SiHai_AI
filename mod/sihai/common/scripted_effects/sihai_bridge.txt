@@ -1,6 +1,7 @@
 # Annual request following a verified runtime heartbeat.
 # Only local observations, no names, no scope IDs or private peer data.
 sh_bridge39_clear = {
+    remove_country_flag = sh_revoke41_ticket
     remove_country_flag = sh_ticket39
     clear_variable = sh_ticket39_a
     clear_variable = sh_ticket39_b
@@ -103,9 +104,17 @@ sh_bridge39_export = {
             if = { limit = { sh_context39_exchange = yes } log = "SIHAI39 exchange_context" }
             if = { limit = { sh_adapt39_prefer = { KIND = pact } } log = "SIHAI39 exchange_prefer" }
             if = { limit = { sh_adapt39_avoid = { KIND = pact } } log = "SIHAI39 exchange_avoid" }
-            if = { limit = { is_difficulty > 2 has_country_flag = sh_strain_pact } log = "SIHAI39 exchange_strain" }
+            if = { limit = { is_difficulty > 2 OR = { has_country_flag = sh_strain_pact has_country_flag = sh_strain_firm } } log = "SIHAI39 exchange_strain" }
             if = { limit = { has_country_flag = sh_path34_exchange sh_direction34_exchange_support = yes sh_direction34_review = no } log = "SIHAI39 exchange_path" }
             if = { limit = { OR = { has_country_flag = sh_skip32_exchange sh_admission39_exchange = no } } log = "SIHAI39 exchange_blocked" }
+            if = { limit = { has_country_flag = sh_repeat41_lab } log = "SIHAI39 lab_repeat" }
+            else_if = { limit = { has_country_flag = sh_miss41_lab } log = "SIHAI39 lab_miss" }
+            if = { limit = { has_country_flag = sh_repeat41_home } log = "SIHAI39 home_repeat" }
+            else_if = { limit = { has_country_flag = sh_miss41_home } log = "SIHAI39 home_miss" }
+            if = { limit = { has_country_flag = sh_repeat41_edge } log = "SIHAI39 edge_repeat" }
+            else_if = { limit = { has_country_flag = sh_miss41_edge } log = "SIHAI39 edge_miss" }
+            if = { limit = { has_country_flag = sh_repeat41_exchange } log = "SIHAI39 exchange_repeat" }
+            else_if = { limit = { has_country_flag = sh_miss41_exchange } log = "SIHAI39 exchange_miss" }
             log = "SIHAI39 DONE"
         }
         log = "SIHAI39 END"
@@ -119,6 +128,7 @@ sh_bridge39_accept = {
         limit = {
             is_multiplayer = no sh_028_active = yes is_nomadic = no
             has_country_flag = sh_ticket39 has_country_flag = sh_consult39_rest
+            NOT = { has_country_flag = sh_revoke41_ticket }
             sh_mode30_civil = yes
             OR = {
                 AND = { has_country_flag = sh_offer39_home sh_admission39_home = yes }

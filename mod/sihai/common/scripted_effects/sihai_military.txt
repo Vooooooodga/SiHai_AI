@@ -59,6 +59,22 @@ sh_war39_reassess = {
             has_country_flag = sh_mode30_valid
             sh_mode30_war = yes
             NOR = { has_country_flag = sh_reset has_country_flag = sh_war37_review }
+            # An allied sighting cannot spend the national 90-day review
+            # while our forces are engaged. Home loss or confirmed colony
+            # exposure still merits a review. Never change a fleet order.
+            OR = {
+                has_country_flag = sh_war39_rebuild
+                has_country_flag = sh_hazard39_exposed
+                has_country_flag = sh_home_breached
+                has_country_flag = sh_ground_alert
+                NOT = {
+                    any_owned_fleet = {
+                        is_ship_class = shipclass_military
+                        is_controlled_by = prev
+                        is_in_combat = yes
+                    }
+                }
+            }
         }
         set_timed_country_flag = { flag = sh_war37_review days = 90 }
         run_ai_strategic_war_data = yes

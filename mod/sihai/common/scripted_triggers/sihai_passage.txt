@@ -48,6 +48,13 @@ sh_gate_option = {
     NOR = {
         sh_hurt28_hard_line = { PEER = from }
         sh_unsafe_opening = { PEER = from }
+        # Respect a pending hearing and the same partner's previous refusal.
+        has_country_flag = sh_gate_due
+        has_country_flag = sh_access_window
+        has_country_flag = sh_access_lock
+        has_country_flag = sh_access_backoff@from
+        has_country_flag = sh_access_one@from
+        has_country_flag = sh_envoy28_open
         has_country_flag = sh_access_out
         has_country_flag = sh_access_in
         has_country_flag = sh_gate_review

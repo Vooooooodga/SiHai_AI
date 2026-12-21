@@ -1,8 +1,9 @@
 # A warning is an opportunity to think. Only the first sender can initiate this.
 sh_gate_invite = {
     if = {
-        limit = { sh_gate_option = yes }
+        limit = { sh_gate_option = yes NOT = { has_country_flag = sh_gate41_source@from } }
         set_timed_country_flag = { flag = sh_gate_due days = 45 }
+        set_timed_country_flag = { flag = sh_gate41_source@from days = 45 }
         country_event = { id = sihaiwater.90 days = 36 scopes = { from = from } }
         log = "SIHAI PASS proposed"
     }

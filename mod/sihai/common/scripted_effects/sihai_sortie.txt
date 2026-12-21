@@ -47,7 +47,9 @@ sh_rally48_send = {
             limit = { is_at_war = no }
             log = "SIHAI MUSTER home pair selected \\[This.GetName]"
         }
-        set_timed_country_flag = { flag = sh_sortie28_rest days = 720 }
+        # The home watch owns the shared slot only while pending. Keep
+        # its separate cooldown after a sighting without blocking allies.
+        set_timed_country_flag = { flag = sh_rally41_rest days = 720 }
         # Limit new observations even if the receipt never arrives.
         set_timed_country_flag = { flag = sh_rally50_pending days = 100 }
         set_timed_country_flag = { flag = sh_rally50_backoff days = 1080 }

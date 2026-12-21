@@ -1,4 +1,4 @@
-"""Make one source-only 0.40.0 playtest archive. Never invoke the launcher."""
+"""Make one source-only 0.41.0 playtest archive. Never invoke the launcher."""
 import argparse
 import io
 import os
@@ -8,7 +8,7 @@ import stat
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = '0.40.0'
+VERSION = '0.41.0'
 LAUNCHER = 'run-playtest.command'
 GUIDE = 'PLAYTEST.zh.md'
 RUST = {'sidecar/' + stem + '.rs' for stem in ('bridge', 'heartbeat', 'planner', 'profile', 'runtime', 'schedule', 'strategy')}

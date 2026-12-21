@@ -2,6 +2,12 @@
 # for the same annual slot as research, sector and transit reviews.
 sh_envoy28_room = {
     # Reused by both delayed recall hearings. Leave passive receipts live.
+    NOR = {
+        has_country_flag = sh_gate_due
+        has_country_flag = sh_gate_review
+        has_country_flag = sh_access_out
+        has_country_flag = sh_access_window
+    }
     sh_mode30_civil = yes
     sh_treasury = yes
     NOT = { sh_risk46 = { MONTHS = 6 } }

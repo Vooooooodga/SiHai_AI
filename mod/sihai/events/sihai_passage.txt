@@ -3,9 +3,13 @@ country_event = {
     id = sihaiwater.90
     hide_window = yes
     is_triggered_only = yes
-    trigger = { has_global_flag = sh_runtime40_ready sh_active = yes has_country_flag = sh_gate_due }
+    trigger = { has_global_flag = sh_runtime40_ready sh_active = yes has_country_flag = sh_gate_due
+        exists = from
+        has_country_flag = sh_gate41_source@from
+    }
     immediate = {
         remove_country_flag = sh_gate_due
+        remove_country_flag = sh_gate41_source@from
         # Recheck the first source and the validity of any second report.
         sh_check_warning = yes
         if = {

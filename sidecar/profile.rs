@@ -83,7 +83,7 @@ pub(super) fn prepare(source: &Path, root: &Path) -> Result<(), &'static str> {
     let outer = read_source(&source.join("mod/sihai.mod"))?;
     let inner = read_source(&source.join("mod/sihai/descriptor.mod"))?;
     let descriptor = std::str::from_utf8(&inner).map_err(|_| "invalid descriptor")?;
-    if !descriptor.starts_with("version=\"0.40.0\"\n")
+    if !descriptor.starts_with("version=\"0.41.0\"\n")
         || descriptor.lines().any(|s| s.trim_start().starts_with("path"))
         || outer != format!("{}\npath=\"mod/sihai\"\n", descriptor.trim_end()).as_bytes()
     {
@@ -105,7 +105,7 @@ pub(super) fn prepare(source: &Path, root: &Path) -> Result<(), &'static str> {
         files.push((rel, bytes));
     }
     // Create each component explicitly. Never reuse a preexisting profile subtree.
-    let mut dirs = std::collections::BTreeSet::new();
+    let mut dirs = std::collections::BTreeSet::<&Path>::new();
     for (rel, _) in &files {
         dirs.extend(Path::new(rel).ancestors().skip(1).filter(|p| !p.as_os_str().is_empty()));
     }

@@ -13,7 +13,7 @@ pub(super) struct Lease {
 
 impl Lease {
     pub(super) fn line(&mut self, line: &str, root: &Path, first: u32, last: u32,
-                       runtime: &mut Runtime) -> Result<()> {
+                       runtime: &mut Runtime, annual_complete: Option<u32>) -> Result<()> {
         let Some((prefix,token)) = line.split_once(". SIHAI40 ") else { return Ok(()) };
         if !prefix.contains("] Log effect, common/scripted_effects/sihai_runtime.txt:") {
             return Ok(());
@@ -23,8 +23,17 @@ impl Lease {
             return Err("off-calendar lease");
         }
         if let Some(fields) = token.strip_prefix("PING ") {
-            if day!=2 || self.issued.is_some() || self.confirmed.is_some_and(|x| x >= (year,month)) {
-                return Err("unconfirmed lease, duplicate or backwards game clock");
+            let expected = match self.confirmed {
+                None => (first,1),
+                Some((y,12)) => (y+1,1),
+                Some((y,m)) => (y,m+1),
+            };
+            if day!=2 || self.issued.is_some() || expected != (year,month) {
+                return Err("unconfirmed, missing or repeated game month");
+            }
+            // Never renew a session which stopped importing the annual plans.
+            if month == 12 && annual_complete != Some(year) {
+                return Err("annual batch incomplete before December renewal");
             }
             let id = ticket(fields)?;
             if !runtime.ready()? { return Err("multithread runtime not verified"); }
@@ -44,6 +53,9 @@ impl Lease {
     }
     pub(super) fn authorized(&self,year:u32) -> bool {
         self.confirmed == Some((year,11)) && self.issued.is_none()
+    }
+    pub(super) fn completed(&self, last: u32) -> bool {
+        self.confirmed == Some((last,12)) && self.issued.is_none()
     }
     pub(super) fn finish(&self) -> Result<()> {
         if self.issued.is_some() { return Err("last activation unconfirmed"); }

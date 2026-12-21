@@ -166,17 +166,30 @@ sh_access_recipient = {
     has_closed_borders = from
 }
 
+# Check the current direction again after the delayed hearing. A bill
+# surviving the expiry of its mandate cannot grant new foreign powers.
+# No such condition on answers, implementation or observations.
+sh_accord41_project = {
+    OR = {
+        AND = { has_country_flag = sh_aim31_lab has_country_flag = sh_bill_lab }
+        AND = { has_country_flag = sh_aim31_edge has_country_flag = sh_bill_site }
+        AND = {
+            has_country_flag = sh_aim31_exchange
+            OR = { has_country_flag = sh_bill_firm has_country_flag = sh_bill_pact }
+        }
+    }
+}
 sh_access_start = {
     sh_mode30_build = yes
     is_difficulty > 1
     has_country_flag = sh_plan_live
-    OR = {
-        has_country_flag = sh_bill_firm
-        has_country_flag = sh_bill_lab
-        has_country_flag = sh_bill_site
-        has_country_flag = sh_bill_pact
+    sh_accord41_project = yes
+    NOR = {
+        has_country_flag = sh_access_out
+        has_country_flag = sh_access_in
+        has_country_flag = sh_access_lock
+        has_country_flag = sh_envoy28_open
     }
-    NOT = { has_country_flag = sh_access_lock }
     sh_access_ready = yes
     sh_bill_safe = yes
 }
@@ -229,6 +242,7 @@ sh_open_science_peer = {
 }
 
 sh_joint_permitted = {
+    sh_accord41_project = yes
     sh_aim31_national = yes
     OR = { has_country_flag = sh_bill_lab has_country_flag = sh_bill_pact }
     has_policy_flag = diplo_stance_expansionist

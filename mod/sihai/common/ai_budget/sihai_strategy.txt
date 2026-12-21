@@ -81,14 +81,9 @@ sihai_science_reserve = {
     type = expenditure
     category = planets
     potential = { has_global_flag = sh_runtime40_ready
-        sh_mode30_build = yes
         has_country_flag = sh_bill_lab
-        sh_route50_pause = no
         has_country_flag = sh_plan_live
-        sh_active = yes
-        is_nomadic = no
-        sh_free_plan = yes
-        sh_treasury = yes
+        sh_bill_safe = yes
         has_resource = { type = exotic_gases amount > 90 }
         has_monthly_income = { resource = exotic_gases value > 1 }
         NOR = { sh_bid33_sh_cap28_gas = yes }

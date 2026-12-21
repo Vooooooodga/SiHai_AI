@@ -133,6 +133,15 @@ sh_temper31_init = {
     }
 }
 sh_aim31_clear = {
+    # A revoked mandate cannot be reinstated by its cached advice.
+    if = {
+        limit = { has_country_flag = sh_ticket39 }
+        set_timed_country_flag = { flag = sh_revoke41_ticket days = 60 }
+    }
+    remove_country_flag = sh_advice39_home
+    remove_country_flag = sh_advice39_lab
+    remove_country_flag = sh_advice39_edge
+    remove_country_flag = sh_advice39_exchange
     if = { limit = { is_variable_set = sh_input38_stock } sh_input38_clear = yes }
     sh_gap32_reset = yes
     sh_stage48_clear = yes
@@ -151,6 +160,14 @@ sh_aim31_clear = {
 # A priority is not a bill and cannot spend resources or authorize an action.
 sh_aim31_choose = {
     sh_temper31_init = yes
+    if = {
+        limit = {
+            OR = { has_country_flag = sh_aim31_lab has_country_flag = sh_aim31_home has_country_flag = sh_aim31_edge has_country_flag = sh_aim31_exchange }
+            sh_direction41_single = no
+        }
+        sh_aim31_clear = yes
+        log = "SIHAI COURSE conflicting directions withdrawn"
+    }
     if = {
         limit = {
             NOR = {
@@ -302,17 +319,58 @@ sh_aim31_choose = {
     }
 }
 
-sh_propose = {
+# Run only at the national annual review, where ROOT is the proposing AI.
+# An infeasible project differs from a veto, reservation, war or shortage.
+sh_review41_track = {
     if = {
-        limit = { has_country_flag = sh_stage48_prepare has_country_flag = sh_course48_stalled }
-        log = "SIHAI TASK fallback eligible \\[This.GetName]"
+        limit = { sh_course48_feasible = yes }
+        sh_track41_open_axis = yes
+        sh_propose = yes
+        if = { limit = { OR = { has_country_flag = sh_bill_lab has_country_flag = sh_bill_site has_country_flag = sh_bill_claim has_country_flag = sh_bill_civic has_country_flag = sh_bill_firm has_country_flag = sh_bill_pact } } sh_review_bill = yes }
     }
+    else = {
+        if = {
+            limit = { is_at_war = no sh_urgent_front = no sh_course48_short = no NOT = { has_country_flag = sh_after_war } }
+            sh_track41_blocked_axis = yes
+            log = "SIHAI COURSE no eligible project"
+        }
+    }
+}
+sh_track41_open_axis = {
+    if = { limit = { has_country_flag = sh_aim31_lab } sh_track41_open = { AXIS = lab } }
+    else_if = { limit = { has_country_flag = sh_aim31_home } sh_track41_open = { AXIS = home } }
+    else_if = { limit = { has_country_flag = sh_aim31_exchange } sh_track41_open = { AXIS = exchange } }
+    else_if = { limit = { has_country_flag = sh_aim31_edge } sh_track41_open = { AXIS = edge } }
+}
+sh_track41_blocked_axis = {
+    if = { limit = { has_country_flag = sh_aim31_lab } sh_track41_blocked = { AXIS = lab } }
+    else_if = { limit = { has_country_flag = sh_aim31_home } sh_track41_blocked = { AXIS = home } }
+    else_if = { limit = { has_country_flag = sh_aim31_exchange } sh_track41_blocked = { AXIS = exchange } }
+    else_if = { limit = { has_country_flag = sh_aim31_edge } sh_track41_blocked = { AXIS = edge } }
+}
+sh_track41_open = {
+    remove_country_flag = sh_miss41_$AXIS$
+    remove_country_flag = sh_repeat41_$AXIS$
+}
+sh_track41_blocked = {
+    if = {
+        limit = { has_country_flag = sh_miss41_$AXIS$ }
+        set_timed_country_flag = { flag = sh_repeat41_$AXIS$ days = 755 }
+        # Only the second actionable but infeasible review can release the
+        # direction. Do not spend the freed slot again during this review.
+        sh_aim31_clear = yes
+        log = "SIHAI COURSE reconsider after two unavailable projects"
+    }
+    set_timed_country_flag = { flag = sh_miss41_$AXIS$ days = 470 }
+}
+
+sh_propose = {
     sh_weigh_stakes = yes
     random_list = {
         24 = {
             modifier = { factor = 0 sh_knowledge_economy = no }
             modifier = { factor = 0 has_country_flag = sh_stage48_prepare has_country_flag = sh_aim31_lab sh_course48_short = yes }
-            modifier = { factor = 0 has_country_flag = sh_stage48_execute NOT = { has_country_flag = sh_aim31_lab } }
+            modifier = { factor = 0 NOT = { has_country_flag = sh_aim31_lab } }
             modifier = { factor = 1.5 has_country_flag = sh_aim31_lab }
             modifier = { factor = 1.3 sh_direction34_lab_support = yes }
             modifier = { factor = 1.05 has_country_flag = sh_temper31_measured }
@@ -347,7 +405,7 @@ sh_propose = {
         }
         17 = {
             modifier = { factor = 0 sh_domestic_offer = no }
-            modifier = { factor = 0 has_country_flag = sh_stage48_execute NOT = { has_country_flag = sh_aim31_home } }
+            modifier = { factor = 0 NOT = { has_country_flag = sh_aim31_home } }
             modifier = { factor = 1.5 has_country_flag = sh_aim31_home }
             modifier = { factor = 1.3 sh_direction34_home_support = yes }
             modifier = { factor = 1.05 has_country_flag = sh_temper31_local }
@@ -379,7 +437,7 @@ sh_propose = {
         }
         19 = {
             modifier = { factor = 0 sh_new_capital = no }
-            modifier = { factor = 0 has_country_flag = sh_stage48_execute NOT = { has_country_flag = sh_aim31_exchange } }
+            modifier = { factor = 0 NOT = { has_country_flag = sh_aim31_exchange } }
             modifier = { factor = 0 has_country_flag = sh_stage48_prepare }
             modifier = { factor = 1.5 has_country_flag = sh_aim31_exchange }
             modifier = { factor = 1.3 sh_direction34_exchange_support = yes }
@@ -409,7 +467,7 @@ sh_propose = {
         }
         20 = {
             modifier = { factor = 0 sh_coalition = no }
-            modifier = { factor = 0 has_country_flag = sh_stage48_execute NOT = { has_country_flag = sh_aim31_exchange } }
+            modifier = { factor = 0 NOT = { has_country_flag = sh_aim31_exchange } }
             modifier = { factor = 0 has_country_flag = sh_stage48_prepare }
             modifier = { factor = 1.5 has_country_flag = sh_aim31_exchange }
             modifier = { factor = 1.3 sh_direction34_exchange_support = yes }
@@ -451,7 +509,7 @@ sh_propose = {
         }
         28 = {
             modifier = { factor = 0 sh_asset_plan = no }
-            modifier = { factor = 0 has_country_flag = sh_stage48_execute NOT = { has_country_flag = sh_aim31_edge } }
+            modifier = { factor = 0 NOT = { has_country_flag = sh_aim31_edge } }
             modifier = { factor = 0 has_country_flag = sh_stage48_prepare }
             modifier = { factor = 1.5 has_country_flag = sh_aim31_edge }
             modifier = { factor = 1.3 sh_direction34_edge_support = yes }
@@ -481,7 +539,7 @@ sh_propose = {
         }
         12 = {
             modifier = { factor = 0 sh_counterclaim = no }
-            modifier = { factor = 0 has_country_flag = sh_stage48_execute NOT = { has_country_flag = sh_aim31_edge } }
+            modifier = { factor = 0 NOT = { has_country_flag = sh_aim31_edge } }
             modifier = { factor = 0 has_country_flag = sh_stage48_prepare }
             modifier = { factor = 1.35 has_country_flag = sh_aim31_edge }
             modifier = { factor = 1.3 sh_direction34_edge_support = yes }
@@ -542,7 +600,8 @@ sh_enact = {
 }
 
 sh_review_bill = {
-    if = { limit = { sh_mandate28_scrutiny = yes } sh_mandate28_defer = yes }
+    if = { limit = { sh_bill41_aligned = no } sh_end_plan = yes log = "SIHAI PLAN direction mismatch" }
+    else_if = { limit = { sh_mandate28_scrutiny = yes } sh_mandate28_defer = yes }
     else_if = { limit = { sh_needs_signoff = yes } sh_signoff = yes }
     else_if = {
         limit = {
@@ -848,15 +907,7 @@ sh_course48_before = {
     if = {
         limit = {
             has_country_flag = sh_course48_term
-            OR = {
-                sh_direction34_review = yes
-                AND = {
-                    has_country_flag = sh_course48_stalled
-                    sh_urgent_front = no
-                    sh_rationing = no
-                    sh_course48_feasible = no
-                }
-            }
+            sh_direction34_review = yes
         }
         sh_aim31_clear = yes
         log = "SIHAI COURSE reconsider \\[This.GetName]"
@@ -877,6 +928,10 @@ sh_course48_stage = {
         limit = { OR = { sh_urgent_front = yes sh_course48_short = yes } }
         set_timed_country_flag = { flag = sh_stage48_prepare days = 375 }
         log = "SIHAI COURSE prepare \\[This.GetName]"
+    }
+    else_if = {
+        limit = { sh_direction41_single = no }
+        remove_country_flag = sh_course48_stalled
     }
     else_if = {
         limit = { sh_course48_feasible = yes }

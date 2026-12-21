@@ -172,7 +172,7 @@ mod apple {
         let mut buf=Vec::new();
         fs::File::open(path).map_err(|_| "plugin log open")?.take(256*1024)
             .read_to_end(&mut buf).map_err(|_| "plugin log read")?;
-        let counts=if six {[5,1,8,22,12,9]} else {[0,1,0,0,0,0]};
+        let counts: [usize; 6]=if six {[5,1,8,22,12,9]} else {[0,1,0,0,0,0]};
         let names=["scheduler","distmatrix","ai","popmod","daily_micro","render"];
         let mut modules=0usize;
         let mut hooks=0usize;

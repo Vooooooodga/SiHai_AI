@@ -16,5 +16,5 @@ if [[ -z "$compiler" && -x /opt/homebrew/bin/rustc ]]; then compiler=/opt/homebr
 [[ "$compiler" == /* && -x "$compiler" ]] || fail '需要本机已有的 Rust 编译器'
 session=$(/usr/bin/mktemp -d "$sourceRoot/SihaiSession.XXXXXXXX")
 print -r -- "四海独立测试目录 $session"
-"$compiler" --edition=2021 -O "$sourceRoot/sidecar/bridge.rs" -o "$session/sihai"
+"$compiler" --target=aarch64-apple-darwin --edition=2021 -O "$sourceRoot/sidecar/bridge.rs" -o "$session/sihai"
 exec "$session/sihai" --play "$sourceRoot" "$session/user" "$entry" 2200 500 86400

@@ -18,6 +18,15 @@ sh_cap28_gas = {
     resource = exotic_gases
     type = expenditure
     category = planets
-    potential = { has_global_flag = sh_runtime40_ready sh_mode30_build = yes has_country_flag = sh_cap28_lab_window sh_cap28_safe = yes sh_cap28_lab = yes }
+    # An elective upgrade outside the bill cycle. Shortage relief and
+    # post-defeat foundries above do not depend on the research direction.
+    potential = {
+        has_global_flag = sh_runtime40_ready
+        has_country_flag = sh_cap28_lab_window
+        OR = { has_country_flag = sh_aim31_lab sh_unmanaged36 = yes }
+        sh_mode30_build = yes
+        sh_cap28_safe = yes
+        sh_cap28_lab = yes
+    }
     weight = { weight = 0.06 }
 }

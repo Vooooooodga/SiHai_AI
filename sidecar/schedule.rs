@@ -63,19 +63,19 @@ impl Calendar {
         Ok(())
     }
 
-    fn line(&mut self, line: &str, lease: &super::heartbeat::Lease, runtime: &mut super::runtime::Runtime) -> Result<bool> {
+    fn line(&mut self, line: &str, lease: &super::heartbeat::Lease, runtime: &mut super::runtime::Runtime) -> Result<()> {
         if line.ends_with(". SIHAI39_IMPORTED") && line.contains("] Log effect,") {
             let (year,month,day) = date(line)?;
             if self.published != Some(year) || (month,day) != (11,28) || self.imported {
                 return Err("unexpected import receipt");
             }
             self.imported = true;
-            if year == self.last { self.finish()?; return Ok(true); }
-            return Ok(false);
+            if !self.pending.is_empty() { self.finish()?; }
+            return Ok(());
         }
-        let Some((prefix,token)) = line.split_once(". SIHAI39 ") else { return Ok(false) };
+        let Some((prefix,token)) = line.split_once(". SIHAI39 ") else { return Ok(()) };
         if !prefix.contains("] Log effect, common/scripted_effects/sihai_bridge.txt:") {
-            return Ok(false);
+            return Ok(());
         }
         let (year,month,day) = date(prefix)?;
         if token.starts_with("ADVICE ") || token.starts_with("VETO ") {
@@ -90,7 +90,7 @@ impl Calendar {
                 return Err("duplicate, unknown or mismatched receipt");
             }
             if verdict == "VETO" { self.vetoed += 1; } else { self.accepted += 1; }
-            return Ok(false);
+            return Ok(());
         }
         if (month,day) != (11,16) || !(self.first..=self.last).contains(&year) {
             return Err("off-calendar batch");
@@ -120,7 +120,7 @@ impl Calendar {
             self.imported = false;
             eprintln!("{year}: published {count} proposals, awaiting engine receipts");
         }
-        Ok(false)
+        Ok(())
     }
 }
 
@@ -203,8 +203,13 @@ fn watch(root: PathBuf,first:u32,last:u32,seconds:u32,runtime:&mut super::runtim
             if byte==b'\n' {
                 if let Ok(line) = std::str::from_utf8(&partial) {
                     let record = line.trim_end_matches('\r');
-                    lease.line(record,&state.root,first,last,runtime)?;
-                    if state.line(record,&lease,runtime)? { return lease.finish(); }
+                    let complete = state.published.filter(|_| state.imported && state.pending.is_empty());
+                    lease.line(record,&state.root,first,last,runtime,complete)?;
+                    state.line(record,&lease,runtime)?;
+                    if lease.completed(last) {
+                        state.finish()?;
+                        return lease.finish();
+                    }
                 } else if partial.windows(5).any(|w| w==b"SIHAI") { return Err("invalid record"); }
                 partial.clear();
             } else {

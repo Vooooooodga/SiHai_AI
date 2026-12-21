@@ -306,8 +306,36 @@ sh_domestic_offer = {
     has_monthly_income = { resource = unity value > 0 }
 }
 
+# Reject mixed directions or proposals left behind by an interrupted review.
+sh_direction41_single = {
+    OR = {
+        AND = { has_country_flag = sh_aim31_lab NOR = { has_country_flag = sh_aim31_home has_country_flag = sh_aim31_edge has_country_flag = sh_aim31_exchange } }
+        AND = { has_country_flag = sh_aim31_home NOR = { has_country_flag = sh_aim31_lab has_country_flag = sh_aim31_edge has_country_flag = sh_aim31_exchange } }
+        AND = { has_country_flag = sh_aim31_edge NOR = { has_country_flag = sh_aim31_lab has_country_flag = sh_aim31_home has_country_flag = sh_aim31_exchange } }
+        AND = { has_country_flag = sh_aim31_exchange NOR = { has_country_flag = sh_aim31_lab has_country_flag = sh_aim31_home has_country_flag = sh_aim31_edge } }
+    }
+}
+
+sh_bill41_aligned = {
+    OR = {
+        sh_task290_live = yes
+        sh_unmanaged36 = yes
+        AND = {
+            sh_direction41_single = yes
+            OR = {
+                AND = { has_country_flag = sh_aim31_lab has_country_flag = sh_bill_lab NOR = { has_country_flag = sh_bill_civic has_country_flag = sh_bill_site has_country_flag = sh_bill_claim has_country_flag = sh_bill_firm has_country_flag = sh_bill_pact } }
+                AND = { has_country_flag = sh_aim31_home has_country_flag = sh_bill_civic NOR = { has_country_flag = sh_bill_lab has_country_flag = sh_bill_site has_country_flag = sh_bill_claim has_country_flag = sh_bill_firm has_country_flag = sh_bill_pact } }
+                AND = { has_country_flag = sh_aim31_edge has_country_flag = sh_bill_site NOR = { has_country_flag = sh_bill_lab has_country_flag = sh_bill_civic has_country_flag = sh_bill_claim has_country_flag = sh_bill_firm has_country_flag = sh_bill_pact } }
+                AND = { has_country_flag = sh_aim31_edge has_country_flag = sh_bill_claim NOR = { has_country_flag = sh_bill_lab has_country_flag = sh_bill_civic has_country_flag = sh_bill_site has_country_flag = sh_bill_firm has_country_flag = sh_bill_pact } }
+                AND = { has_country_flag = sh_aim31_exchange has_country_flag = sh_bill_firm NOR = { has_country_flag = sh_bill_lab has_country_flag = sh_bill_civic has_country_flag = sh_bill_site has_country_flag = sh_bill_claim has_country_flag = sh_bill_pact } }
+                AND = { has_country_flag = sh_aim31_exchange has_country_flag = sh_bill_pact NOR = { has_country_flag = sh_bill_lab has_country_flag = sh_bill_civic has_country_flag = sh_bill_site has_country_flag = sh_bill_claim has_country_flag = sh_bill_firm } }
+            }
+        }
+    }
+}
+
 sh_bill_ready = {
-    OR = { has_country_flag = sh_aim31_home has_country_flag = sh_aim31_lab has_country_flag = sh_aim31_edge has_country_flag = sh_aim31_exchange }
+    sh_direction41_single = yes
     sh_d35_hold = no
     sh_mode30_civil = yes
     sh_task290_busy = no
@@ -324,6 +352,7 @@ sh_bill_ready = {
 }
 
 sh_bill_safe = {
+    sh_bill41_aligned = yes
     sh_mode30_build = yes
     OR = { has_country_flag = sh_plan_live sh_task290_busy = no }
     sh_route50_pause = no
@@ -1171,6 +1200,7 @@ sh_bid33_sihai_drawdown_mine = {
 }
 
 sh_bid33_sihai_frontier_minerals = {
+    sh_bill41_aligned = yes
     sh_mode30_civil = yes
     has_country_flag = sh_orbit_funding
     country_uses_bio_ships = no
@@ -1186,6 +1216,7 @@ sh_bid33_sihai_drawdown_bio_mine = {
 }
 
 sh_bid33_sihai_frontier_food = {
+    sh_bill41_aligned = yes
     sh_mode30_civil = yes
     has_country_flag = sh_orbit_funding
     country_uses_bio_ships = yes
@@ -1212,11 +1243,13 @@ sh_bid33_sh_refit28_upgrade_alloys = {
 }
 
 sh_bid33_sh_settle_colony_alloys = {
+    sh_bill41_aligned = yes
     sh_mode30_build = yes
     sh_col47_window = yes
 }
 
 sh_bid33_sh_settle_nexus_alloys = {
+    sh_bill41_aligned = yes
     sh_mode30_build = yes
     has_country_flag = sh_settle_funding
     has_country_flag = sh_settle_nexus
@@ -1227,6 +1260,7 @@ sh_bid33_sh_settle_nexus_alloys = {
 
 
 sh_bid33_sh_cap28_gas = {
+    OR = { has_country_flag = sh_aim31_lab sh_unmanaged36 = yes }
     sh_mode30_build = yes has_country_flag = sh_cap28_lab_window sh_cap28_safe = yes sh_cap28_lab = yes
 }
 
