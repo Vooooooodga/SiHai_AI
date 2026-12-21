@@ -152,14 +152,14 @@ country_event = {
                         modifier = { factor = 1.2 root = { sh_role44_outreach = yes } }
                         sh_sortie28_send = yes
                     }
-                    35 = { log = "SIHAI AID held at home [Root.GetName]" }
+                    35 = { log = "SIHAI AID declined watch [Root.GetName]" }
                 }
             }
             else = { log = "SIHAI AID reserve, route or capital veto [Root.GetName]" }
         }
         if = {
             limit = { NOT = { has_country_flag = sh_sortie28_live } }
-            log = "SIHAI AID no movement requested [Root.GetName]"
+            log = "SIHAI AID no watch opened [Root.GetName]"
         }
     }
 }

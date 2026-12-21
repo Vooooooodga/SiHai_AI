@@ -3,7 +3,7 @@ sh_rally48_try = {
     if = {
         limit = { sh_rally48_ready = yes }
         # One national choice, never a roll per fleet. Wartime retains
-        # its unconditional attempt. No cooldown until an order is issued.
+        # its unconditional check. Only a selected pair starts a watch.
         random_list = {
             45 = {
                 modifier = { factor = 1.6 is_at_war = no is_militarist = yes }
@@ -25,12 +25,12 @@ sh_rally48_try = {
             }
             55 = {
                 modifier = { factor = 0 is_at_war = yes }
-                log = "SIHAI MUSTER hold position \\[This.GetName]"
+                log = "SIHAI MUSTER skip home watch \\[This.GetName]"
             }
         }
     }
 }
-# THIS wing, FROM anchor, FROMFROM capital. No clearing or repeat order.
+# THIS wing, FROM anchor, FROMFROM capital. Observe both. Retain the legacy effect name.
 sh_rally48_send = {
     # Observer-specific roles expire even if the country or a fleet vanishes.
     set_timed_fleet_flag = { flag = sh_rally50_busy days = 100 }
@@ -43,19 +43,16 @@ sh_rally48_send = {
     root = {
         if = {
             limit = { is_at_war = no }
-            log = "SIHAI MUSTER home wing allocated \\[This.GetName]"
+            log = "SIHAI MUSTER home pair selected \\[This.GetName]"
         }
-        sh_strategy_spend = yes
         set_timed_country_flag = { flag = sh_sortie28_rest days = 720 }
-        # Arm a local cooldown now so a missing callback cannot enable retries.
+        # Limit new observations even if the receipt never arrives.
         set_timed_country_flag = { flag = sh_rally50_pending days = 100 }
         set_timed_country_flag = { flag = sh_rally50_backoff days = 1080 }
         country_event = { id = sihaiwater.522 days = 80 scopes = { from = prev fromfrom = fromfrom fromfromfrom = from } }
     }
-    # No receipt also covers a lost destination or a missing callback.
-    # Country rest lasts 720d (1080d for an unconfirmed home rally).
-    # Keep the wing out of both optional moves for one further rotation.
+    # Legacy names now throttle observations only. A missed sighting gives
+    # neither a penalty nor an instruction to the native fleet controller.
     set_timed_fleet_flag = { flag = sh_move31_unconfirmed@owner days = 1440 }
-    queue_actions = { move_to = fromfrom }
-    log = "SIHAI RALLY capital movement requested"
+    log = "SIHAI RALLY capital watch started"
 }

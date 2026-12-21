@@ -367,9 +367,9 @@ def check_aid(base,local,docs,events,effects,triggers,links,ids):
     sequence(events[443],'sh_028_active = yes','sh_aid28_channel = yes','sh_sortie28_ready = yes',
              'fromfrom = { sh_sortie28_target = yes }','random_owned_fleet','sh_sortie28_fleet = yes',
              'sh_sortie28_reserve = yes','can_access_system = fromfrom','sh_sortie39_flank = yes','sh_aid46_capital = yes','random_list','sh_sortie28_send = yes')
-    sequence(effects['sh_sortie28_send'],'sh_aid28_accept = yes','sh_strategy_spend = yes',
+    sequence(effects['sh_sortie28_send'],'sh_aid28_accept = yes',
              'sh_sortie28_rest days = 720','sh_sortie28_live days = 100','sh_sortie28_sent@owner days = 100',
-             'sh_sortie28_origin@prev','sh_sortie28_dest@prev','queue_actions = { move_to = fromfrom }')
+             'sh_sortie28_origin@prev','sh_sortie28_dest@prev')
     sequence(events[444],'remove_fleet_flag = sh_sortie28_depart','sh_sortie28_origin@root',
              'sh_sortie28_sent@owner','sh_sortie28_live','flag = sh_sortie28_crossed days = 100')
     sequence(events[445],'sh_sortie28_crossed sh_aid28_path = yes','flag = sh_sortie28_arrived@owner',
@@ -1139,7 +1139,15 @@ def check_reports(base, local, events, links, ids, docs):
     # checks independent of any count of newly declared flags.
     pieces(triggers['sh_executive_room'],'sh_task290_live = no','sh_home_breached','sh_ground_alert','sh_hit_crisis')
     pieces(triggers['sh_task290_live'],'sh_task290_active','sh_plan_midpoint','sh_plan_live')
-    pieces(triggers['sh_task290_busy'],'sh_task290_jobs','sh_sortie28_live','sh_rally50_pending')
+    pieces(triggers['sh_task290_busy'],'sh_task290_jobs')
+    expect('sh_sortie28_live' not in triggers['sh_task290_busy'] and 'sh_rally50_pending' not in triggers['sh_task290_busy'], 'Observation must not prevent investment')
+    for watch in ('sh_sortie28_send','sh_rally48_send'):
+        expect('sh_strategy_spend' not in effects[watch], 'Observation must not consume an action')
+    pieces(effects['sh_gap32_record'],'sh_repair32_tried','sh_aim31_clear = yes')
+    for aim in ('edge','exchange','home','lab'):
+        pieces(effects['sh_aim31_choose'],'factor = 0 has_country_flag = sh_skip32_'+aim)
+    for good in ('energy','minerals','food','consumer_goods','alloys'):
+        pieces(bodies[125],'sh_gap32_record = { GOOD = '+good+' }')
     pieces(effects['sh_enact'],'sh_task290_active days = 180','id = sihaiwater.127 days = 150')
     pieces(effects['sh_end_plan'],'sh_task290_release = yes')
     pieces(bodies[6],'sh_task290_live = yes','sh_task290_review = yes')
@@ -1177,7 +1185,9 @@ def check_reports(base, local, events, links, ids, docs):
     frame = read(local.parent/'events'/'sihai_plan.txt').split('id = sihaiwater.125',1)[1].split('\n}',1)[0]
     pieces(frame,'SIHAI FRAME open [Root.GetName]', 'SIHAI FRAME end [Root.GetName]')
     pieces(triggers['sh_mode30_civil'],'sh_task290_live = no','sh_mode30_inputs = no')
-    pieces(effects['sh_mode30_tick'],'sh_mode30_low days = 45','sh_mode30_sustained days = 45')
+    pieces(effects['sh_mode30_tick'],'sh_mode30_low days = 45','sh_mode30_sustained days = 45',
+           'check_variable = { which = sh_mode30 value = 3 } has_country_flag = sh_mode30_low',
+           'has_country_flag = sh_mode30_calm has_country_flag = sh_mode30_low')
     pieces(bodies[191],'remove_country_flag = sh_missed_grant@from')
     expect('id = sihaiwater.192' not in bodies[191], 'Do not reschedule the second access check')
     pieces(effects['sh_mode30_tick'],'sh_mode30_calm days = 45','sh_mode30_rebuild days = 90',
@@ -1209,8 +1219,8 @@ def check_reports(base, local, events, links, ids, docs):
         pieces(effects['sh_stage48_clear'],'remove_country_flag = sh_stage48_'+stage)
     pieces(effects['sh_rally48_try'],'id = sihaiwater.521 days = 1 scopes = { from = prev fromfrom = prevprev }')
     pieces(bodies[521],'sh_rally48_ready = yes','sh_rally48_wing = yes','sh_rally48_exit = yes','sh_rally48_send = yes')
-    pieces(effects['sh_rally48_send'],'sh_strategy_spend = yes','sh_sortie28_rest days = 720',
-           'id = sihaiwater.522 days = 80','queue_actions = { move_to = fromfrom }')
+    pieces(effects['sh_rally48_send'],'sh_sortie28_rest days = 720',
+           'id = sihaiwater.522 days = 80')
     expect(bodies[522].count('sh_rally48_present = yes')==2, 'Review both original fleets')
     pieces(effects['sh_end_unilateral'],'sh_appeal48_begin = yes')
     pieces(bodies[514],'sh_appeal48_letter@from days = 60','default_hide_option = yes',
@@ -2186,16 +2196,9 @@ def check(game, docs):
     expect(re.search(r'\bEVENT_AUTOSELECT_MONTHS\s*=\s*9\b',folder(base/'defines')),
            'Review event auto-selection period')
     # move_to belongs to a fleet action queue, not to the ordinary effects list.
-    # Only accept the single documented order here, with a separately typed destination.
-    actions = read(game/'events'/'000_fleet_action_examples.txt')
-    vanilla = TEXT.sub(' ',read(game/'events'/'an4_events.txt'))
-    expect(re.search(r'(?im)^#\s*move_to\s*=\s*from\b.*galactic objects',actions)
-           and any(k=='queue_actions' and 'move_to = event_target:mining_drone_expansion_destination_system' in b
-                   for k,b,_ in blocks(vanilla))
-           and re.findall(r'\bmove_to\s*=\s*([\w.]+)',source)==['fromfrom'] * 2
-           and [' '.join(b.split()) for k,b,d in blocks(source) if k=='queue_actions']==['move_to = fromfrom'] * 2
-           and not re.search(r'\b(?:clear_fleet_actions|auto_follow_fleet|auto_move_to_planet|set_location|set_fleet_stance)\s*=',source),
-           'Review stock and mod fleet command form')
+    # The stock fleet AI alone owns movement and follow commands.
+    expect(not re.search(r'\b(?:queue_actions|move_to|clear_fleet_actions|auto_follow_fleet|auto_move_to_planet|set_location|set_fleet_stance)\s*=',source),
+           'Fleet orders belong to the stock AI')
     known = {'default_hide_option','percentage','abort_trigger','abort_effect','move_to'}
     native = {k:' '.join(b.split()) for k,b,d in blocks(folder(base/'ai_budget')) if not d}
     finance = {k:' '.join(b.split()) for k,b,d in blocks(source) if not d}

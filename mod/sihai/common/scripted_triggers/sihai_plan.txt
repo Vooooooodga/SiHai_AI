@@ -348,20 +348,31 @@ sh_quorum = {
 
 sh_target_energy = {
     OR = { sh_mode30_supply = yes sh_mode30_war = yes }
-    sh_active = yes is_nomadic = no has_country_flag = sh_make_energy
-    OR = { sh_tight_energy = yes sh_due46 = { GOOD = energy MONTHS = 24 } }
+    sh_active = yes is_nomadic = no
+    OR = {
+        AND = { has_country_flag = sh_make_energy OR = { sh_tight_energy = yes sh_due46 = { GOOD = energy MONTHS = 24 } } }
+        AND = { has_country_flag = sh_repair32_energy sh_gap32_energy = yes sh_prep48_inputs = yes }
+    }
 }
 
 sh_target_food = {
     OR = { sh_mode30_supply = yes sh_mode30_war = yes }
-    sh_active = yes is_nomadic = no has_country_flag = sh_make_food
-    country_uses_food = yes OR = { sh_tight_food = yes sh_due46 = { GOOD = food MONTHS = 24 } }
+    sh_active = yes is_nomadic = no country_uses_food = yes
+    OR = {
+        AND = { has_country_flag = sh_make_food OR = { sh_tight_food = yes sh_due46 = { GOOD = food MONTHS = 24 } } }
+        AND = { has_country_flag = sh_repair32_food sh_gap32_food = yes sh_prep48_inputs = yes sh_treasury = yes resource_income_compare = { resource = food value < 6 } }
+        AND = { is_catalytic_empire = yes resource_income_compare = { resource = food value < 20 } sh_feed32_factory = yes }
+    }
 }
 
 sh_target_minerals = {
     OR = { sh_mode30_supply = yes sh_mode30_war = yes }
-    sh_active = yes is_nomadic = no has_country_flag = sh_make_minerals
-    OR = { sh_tight_minerals = yes sh_due46 = { GOOD = minerals MONTHS = 24 } }
+    sh_active = yes is_nomadic = no
+    OR = {
+        AND = { has_country_flag = sh_make_minerals OR = { sh_tight_minerals = yes sh_due46 = { GOOD = minerals MONTHS = 24 } } }
+        AND = { has_country_flag = sh_repair32_minerals sh_gap32_minerals = yes sh_prep48_inputs = yes }
+        AND = { is_catalytic_empire = no resource_income_compare = { resource = minerals value < 15 } sh_feed32_factory = yes }
+    }
 }
 
 sh_target_consumer_goods = {
@@ -371,6 +382,13 @@ sh_target_consumer_goods = {
         AND = { has_country_flag = sh_make_consumer_goods OR = { sh_tight_consumer_goods = yes sh_due46 = { GOOD = consumer_goods MONTHS = 24 } } }
         AND = {
             has_country_flag = sh_aim31_lab
+            NOT = {
+                sh_feed32_factory = yes
+                OR = {
+                    AND = { is_catalytic_empire = yes country_uses_food = yes resource_income_compare = { resource = food value < 20 } }
+                    AND = { is_catalytic_empire = no resource_income_compare = { resource = minerals value < 15 } }
+                }
+            }
             sh_prep48_inputs = yes
             sh_treasury = yes
             OR = { has_resource = { type = consumer_goods amount < 300 } resource_income_compare = { resource = consumer_goods value < 0 } }
@@ -393,11 +411,24 @@ sh_target_home = {
             NOT = { has_country_flag = sh_supply_call }
             OR = { has_resource = { type = energy amount < 350 } has_resource = { type = minerals amount < 250 } }
         }
-        AND = { sh_prep48_inputs = yes NOT = { sh_treasury = yes } }
+        AND = {
+            sh_prep48_inputs = yes NOT = { sh_treasury = yes }
+            NOR = {
+                AND = { has_country_flag = sh_repair32_energy sh_gap32_energy = yes }
+                AND = { has_country_flag = sh_repair32_minerals sh_gap32_minerals = yes }
+            }
+        }
     }
 }
 
 sh_target_hulls = {
+    NOT = {
+        sh_feed32_factory = yes
+        OR = {
+            AND = { is_catalytic_empire = yes country_uses_food = yes resource_income_compare = { resource = food value < 20 } }
+            AND = { is_catalytic_empire = no resource_income_compare = { resource = minerals value < 15 } }
+        }
+    }
     OR = { sh_mode30_defence = yes sh_mode30_supply = yes }
     NOT = { has_country_flag = sh_w30_hold }
     sh_active = yes is_nomadic = no OR = { AND = { has_country_flag = sh_military_call sh_urgent_front = yes } AND = { has_country_flag = sh_joint_reserve sh_joint_capacity = yes } AND = { has_country_flag = sh_aim31_edge sh_prep48_inputs = yes sh_treasury = yes has_resource = { type = alloys amount < 450 } } } sh_rationing = no sh_exhausted = no country_uses_bio_ships = no
@@ -766,14 +797,10 @@ sh_task290_live = {
     has_country_flag = sh_plan_live
     has_country_flag = sh_plan_midpoint
 }
-# No new discretionary project during an active deployment or employment
+# Fleet observation does not consume a discretionary project. Employment
 # review. Never wait out the entire retry penalty as if work were ongoing.
 sh_task290_busy = {
-    OR = {
-        has_country_flag = sh_rally50_pending
-        has_country_flag = sh_sortie28_live
-        has_country_flag = sh_task290_jobs
-    }
+    has_country_flag = sh_task290_jobs
 }
 sh_task290_crisis = {
     OR = {
@@ -793,6 +820,11 @@ sh_mode30_civil = {
     }
 }
 sh_mode30_build = {
+    OR = {
+        NOT = { has_country_flag = sh_mode30_valid }
+        sh_task290_live = yes
+        NOT = { has_country_flag = sh_stage48_prepare sh_course48_short = yes }
+    }
     OR = {
         NOT = { has_country_flag = sh_mode30_valid }
         check_variable = { which = sh_mode30 value = 0 }
@@ -946,5 +978,45 @@ sh_balance31_covered = {
         AND = { has_country_flag = sh_make_minerals sh_due46 = { GOOD = minerals MONTHS = 2 } }
         AND = { country_uses_food = yes has_country_flag = sh_make_food sh_due46 = { GOOD = food MONTHS = 2 } }
         AND = { country_uses_consumer_goods = yes has_country_flag = sh_make_consumer_goods sh_due46 = { GOOD = consumer_goods MONTHS = 2 } }
+    }
+}
+
+# Current gap, never a peer balance. Give upstream inputs precedence.
+sh_gap32_energy = {
+    OR = { NOT = { has_resource = { type = energy amount > 350 } } NOT = { has_monthly_income = { resource = energy value > 0 } } }
+}
+sh_gap32_minerals = {
+    OR = { NOT = { has_resource = { type = minerals amount > 250 } } NOT = { has_monthly_income = { resource = minerals value > 0 } } }
+}
+sh_gap32_food = {
+    has_country_flag = sh_aim31_edge country_uses_bio_ships = yes has_resource = { type = food amount < 650 }
+}
+sh_gap32_alloys = {
+    has_country_flag = sh_aim31_edge country_uses_bio_ships = no has_resource = { type = alloys amount < 450 }
+}
+sh_gap32_consumer_goods = {
+    has_country_flag = sh_aim31_lab country_uses_consumer_goods = yes OR = { has_resource = { type = consumer_goods amount < 300 } resource_income_compare = { resource = consumer_goods value < 0 } }
+}
+
+sh_gap32_ready = {
+    has_country_flag = sh_mode30_valid
+    check_variable = { which = sh_mode30 value = 0 }
+    is_at_war = no
+    sh_mode30_alarm = no
+    sh_urgent_front = no
+    sh_rationing = no
+    sh_task290_live = no
+    NOT = { sh_risk46 = { MONTHS = 12 } }
+}
+
+# A second year of blocked production can justify prioritising its input
+# before raising output. Recheck current conditions at every use.
+sh_feed32_factory = {
+    sh_prep48_inputs = yes
+    sh_treasury = yes
+    is_regular_empire = yes
+    OR = {
+        AND = { has_country_flag = sh_repair32_consumer_goods sh_gap32_consumer_goods = yes }
+        AND = { has_country_flag = sh_repair32_alloys sh_gap32_alloys = yes }
     }
 }

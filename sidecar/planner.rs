@@ -14,11 +14,23 @@ const NEEDS: &[&str] = &[
 ];
 const SLOTS: &[&str] = &["busy", "wait", "alert", "open_slot", "restricted"];
 
+const GAPS: &[&str] = &[
+    "gap_energy",
+    "gap_minerals",
+    "gap_food",
+    "gap_alloys",
+    "gap_consumer_goods",
+    "gap_none",
+    "gap_urgent",
+];
+
 #[derive(Default)]
 struct History {
     date: i32,
     aim: String,
     constrained: u8,
+    gap: Option<String>,
+    gap_streak: u32,
 }
 struct Frame {
     date: i32,
@@ -38,6 +50,20 @@ fn advise(f: &Frame, h: &mut History) -> &'static str {
     } else {
         1
     };
+    // The general pressure series may span different goods; never treat
+    // it as repeated evidence of one specific bottleneck.
+    let gap = v
+        .get(4)
+        .map(String::as_str)
+        .filter(|g| !matches!(*g, "gap_none" | "gap_urgent"));
+    h.gap_streak = match gap {
+        None => 0,
+        Some(g) if h.aim == aim && f.date - h.date == 360 && h.gap.as_deref() == Some(g) => {
+            h.gap_streak + 1
+        }
+        Some(_) => 1,
+    };
+    h.gap = gap.map(str::to_owned);
     h.date = f.date;
     h.aim = aim.to_owned();
     if need == "risk2" {
@@ -58,7 +84,20 @@ fn advise(f: &Frame, h: &mut History) -> &'static str {
     if mode == "recover" {
         return "repair_reserves";
     }
-    if h.constrained >= 2 {
+    if v.get(4).is_some_and(|g| g == "gap_urgent") {
+        return "review_urgent_supply";
+    }
+    if h.gap_streak >= 2 {
+        return match gap {
+            Some("gap_energy") => "review_energy_balance",
+            Some("gap_minerals") => "review_mineral_supply",
+            Some("gap_food") => "review_food_supply",
+            Some("gap_alloys") => "review_alloy_capacity",
+            Some("gap_consumer_goods") => "review_consumer_goods_supply",
+            _ => unreachable!("gap domain checked at input"),
+        };
+    }
+    if v.len() == 4 && h.constrained >= 2 {
         return "review_stalled_inputs";
     }
     if constrained {
@@ -109,6 +148,7 @@ fn main() -> Result<(), String> {
     }
     let mut reader = BufReader::new(file);
     let mut frames = Vec::new();
+    let mut width = None;
     let mut active: Option<Frame> = None;
     let mut labels = BTreeSet::new();
     let mut previous = 0;
@@ -169,10 +209,13 @@ fn main() -> Result<(), String> {
         if f.date != date || f.label != label {
             return Err("interleaved observations".into());
         }
-        if word == "end" && f.values.len() == 4 {
+        if word == "end" && matches!(f.values.len(), 4 | 5) {
+            if *width.get_or_insert(f.values.len()) != f.values.len() {
+                return Err("mixed annual record versions".into());
+            }
             frames.push(active.take().unwrap());
         } else {
-            let domain = [AIMS, MODES, NEEDS, SLOTS]
+            let domain = [AIMS, MODES, NEEDS, SLOTS, GAPS]
                 .get(f.values.len())
                 .copied()
                 .ok_or("extra value")?;
@@ -190,15 +233,26 @@ fn main() -> Result<(), String> {
         return Err("missing, changed or incomplete observations".into());
     }
     let mut countries = BTreeMap::new();
-    println!("year,month,day,session_label,aim,mode,need,slot,annual_streak,review_only");
+    // Preserve byte-compatible CSV for four-field sessions.
+    let extra = if width == Some(5) {
+        "gap,gap_streak,"
+    } else {
+        ""
+    };
+    println!("year,month,day,session_label,aim,mode,need,slot,{extra}annual_streak,review_only");
     for f in &frames {
         let next = countries.len() + 1;
         let (id, h) = countries
             .entry(&f.label)
             .or_insert((next, History::default()));
         let action = advise(f, h);
+        let gap_count = if width == Some(5) {
+            format!("{},", h.gap_streak)
+        } else {
+            String::new()
+        };
         println!(
-            "{},{},{},{},{},{},{}",
+            "{},{},{},{},{},{gap_count}{},{}",
             f.date / 360,
             f.date % 360 / 30 + 1,
             f.date % 30 + 1,

@@ -137,6 +137,7 @@ sh_temper31_init = {
     }
 }
 sh_aim31_clear = {
+    sh_gap32_reset = yes
     sh_stage48_clear = yes
     remove_country_flag = sh_course48_term
     remove_country_flag = sh_course48_stalled
@@ -190,6 +191,7 @@ sh_aim31_choose = {
         }
         random_list = {
             28 = {
+                modifier = { factor = 0 has_country_flag = sh_skip32_home }
                 modifier = { factor = 1.9 sh_direction34_home_ethic = yes }
                 modifier = { factor = 1.2 OR = { is_fanatic_xenophobe = yes is_fanatic_spiritualist = yes } }
                 modifier = { factor = 1.85 sh_direction34_home_civic = yes }
@@ -215,6 +217,7 @@ sh_aim31_choose = {
             }
             25 = {
                 modifier = { factor = 0 is_researching_any_technology = no }
+                modifier = { factor = 0 has_country_flag = sh_skip32_lab }
                 modifier = { factor = 1.9 sh_direction34_lab_ethic = yes }
                 modifier = { factor = 1.2 OR = { is_fanatic_materialist = yes } }
                 modifier = { factor = 1.85 sh_direction34_lab_civic = yes }
@@ -243,6 +246,7 @@ sh_aim31_choose = {
                     factor = 0
                     sh_direction36_edge_open = no
                 }
+                modifier = { factor = 0 has_country_flag = sh_skip32_edge }
                 modifier = { factor = 1.9 sh_direction34_edge_ethic = yes }
                 modifier = { factor = 1.2 OR = { is_fanatic_militarist = yes is_fanatic_authoritarian = yes } }
                 modifier = { factor = 1.85 sh_direction34_edge_civic = yes }
@@ -269,6 +273,7 @@ sh_aim31_choose = {
             18 = {
                 modifier = { factor = 0 sh_direction36_exchange_open = no }
                 modifier = { factor = 0.35 is_xenophobe = yes }
+                modifier = { factor = 0 has_country_flag = sh_skip32_exchange }
                 modifier = { factor = 1.9 sh_direction34_exchange_ethic = yes }
                 modifier = { factor = 1.2 OR = { is_fanatic_xenophile = yes is_fanatic_pacifist = yes is_fanatic_egalitarian = yes } }
                 modifier = { factor = 1.85 sh_direction34_exchange_civic = yes }
@@ -1023,7 +1028,18 @@ sh_mode30_tick = {
                 has_country_flag = sh_mode30_rebuild
                 has_country_flag = sh_after_war
                 has_country_flag = sh_mode30_sustained
+                # A single warning cannot start recovery. It must still
+                # invalidate a calm month for a country already recovering.
+                AND = {
+                    has_country_flag = sh_mode30_valid
+                    check_variable = { which = sh_mode30 value = 3 }
+                    has_country_flag = sh_mode30_low
+                }
             }
+        }
+        if = {
+            limit = { has_country_flag = sh_mode30_calm has_country_flag = sh_mode30_low }
+            log = "SIHAI RECOVERY warning interrupted calm \\[This.GetName]"
         }
         remove_country_flag = sh_mode30_calm
         sh_mode30_enter = { CODE = 3 }
@@ -1094,5 +1110,48 @@ sh_balance31_review = {
         remove_country_flag = sh_make_consumer_goods
         sh_cover46 = yes
         log = "SIHAI BALANCE urgent \\[This.GetName]"
+    }
+}
+
+# Memory is scoped to the current aim. It expires after one missed year.
+sh_gap32_reset = {
+    remove_country_flag = sh_gap32_energy
+    remove_country_flag = sh_gap32_minerals
+    remove_country_flag = sh_gap32_food
+    remove_country_flag = sh_gap32_alloys
+    remove_country_flag = sh_gap32_consumer_goods
+    remove_country_flag = sh_repair32_energy
+    remove_country_flag = sh_repair32_minerals
+    remove_country_flag = sh_repair32_food
+    remove_country_flag = sh_repair32_alloys
+    remove_country_flag = sh_repair32_consumer_goods
+    remove_country_flag = sh_repair32_tried
+}
+sh_gap32_record = {
+    if = {
+        limit = { has_country_flag = sh_gap32_$GOOD$ has_country_flag = sh_repair32_tried }
+        # Do not veto the only universally available aim.
+        if = {
+            limit = { OR = { NOT = { has_country_flag = sh_aim31_home } is_researching_any_technology = yes } }
+            if = { limit = { has_country_flag = sh_aim31_edge } set_timed_country_flag = { flag = sh_skip32_edge days = 1 } }
+            if = { limit = { has_country_flag = sh_aim31_lab } set_timed_country_flag = { flag = sh_skip32_lab days = 1 } }
+            if = { limit = { has_country_flag = sh_aim31_exchange } set_timed_country_flag = { flag = sh_skip32_exchange days = 1 } }
+            if = { limit = { has_country_flag = sh_aim31_home } set_timed_country_flag = { flag = sh_skip32_home days = 1 } }
+            sh_aim31_clear = yes
+            log = "SIHAI RESPONSE reconsider \\[This.GetName]"
+        }
+    }
+    else_if = {
+        limit = { has_country_flag = sh_gap32_$GOOD$ }
+        remove_country_flag = sh_gap32_$GOOD$
+        set_timed_country_flag = { flag = sh_gap32_$GOOD$ days = 400 }
+        set_timed_country_flag = { flag = sh_repair32_$GOOD$ days = 365 }
+        set_timed_country_flag = { flag = sh_repair32_tried days = 400 }
+        log = "SIHAI RESPONSE refocus \\[This.GetName]"
+    }
+    else = {
+        sh_gap32_reset = yes
+        set_timed_country_flag = { flag = sh_gap32_$GOOD$ days = 400 }
+        log = "SIHAI RESPONSE first \\[This.GetName]"
     }
 }

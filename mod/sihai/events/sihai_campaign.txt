@@ -377,13 +377,12 @@ country_event = {
     }
 }
 
-# A single observation, not evidence that vanilla obeyed the request.
+# One observation of the original pair. The engine controls both fleets.
 country_event = {
     id = sihaiwater.522
     hide_window = yes
     is_triggered_only = yes
-    # Ignore legacy observations without a current order. End our own watch
-    # once, without cancelling, reversing or reissuing an engine order.
+    # Also accept a pending observation inherited from a pre-0.32 game.
     trigger = { sh_028_active = yes has_country_flag = sh_rally50_pending }
     immediate = {
         remove_country_flag = sh_rally50_pending

@@ -376,7 +376,39 @@ country_event = {
         set_timed_country_flag = { flag = sh_cycle_lock days = 320 }
         sh_end_plan = yes
         if = { limit = { sh_028_active = yes is_difficulty > 2 } sh_course48_before = yes }
+        if = {
+            limit = {
+                sh_028_active = yes is_difficulty > 2
+                has_country_flag = sh_course48_term sh_gap32_ready = yes
+            }
+            if = {
+                limit = { sh_gap32_energy = yes }
+                sh_gap32_record = { GOOD = energy }
+            }
+            else_if = {
+                limit = { sh_gap32_minerals = yes }
+                sh_gap32_record = { GOOD = minerals }
+            }
+            else_if = {
+                limit = { sh_gap32_food = yes }
+                sh_gap32_record = { GOOD = food }
+            }
+            else_if = {
+                limit = { sh_gap32_alloys = yes }
+                sh_gap32_record = { GOOD = alloys }
+            }
+            else_if = {
+                limit = { sh_gap32_consumer_goods = yes }
+                sh_gap32_record = { GOOD = consumer_goods }
+            }
+            else = { sh_gap32_reset = yes }
+        }
+        else = { sh_gap32_reset = yes }
         sh_aim31_choose = yes
+        remove_country_flag = sh_skip32_edge
+        remove_country_flag = sh_skip32_lab
+        remove_country_flag = sh_skip32_exchange
+        remove_country_flag = sh_skip32_home
         if = { limit = { sh_028_active = yes is_difficulty > 2 } sh_course48_stage = yes }
         # Reconcile the new annual intent without counting a second
         # monthly observation. A crisis/recovery cannot be voted away.
@@ -440,6 +472,13 @@ country_event = {
             else_if = { limit = { sh_urgent_front = yes } log = "SIHAI FRAME alert [Root.GetName]" }
             else_if = { limit = { sh_mode30_civil = yes } log = "SIHAI FRAME open_slot [Root.GetName]" }
             else = { log = "SIHAI FRAME restricted [Root.GetName]" }
+            if = { limit = { OR = { sh_mode30_alarm = yes sh_risk46 = { MONTHS = 12 } sh_rationing = yes } } log = "SIHAI FRAME gap_urgent [Root.GetName]" }
+            else_if = { limit = { sh_gap32_energy = yes } log = "SIHAI FRAME gap_energy [Root.GetName]" }
+            else_if = { limit = { sh_gap32_minerals = yes } log = "SIHAI FRAME gap_minerals [Root.GetName]" }
+            else_if = { limit = { sh_gap32_food = yes } log = "SIHAI FRAME gap_food [Root.GetName]" }
+            else_if = { limit = { sh_gap32_alloys = yes } log = "SIHAI FRAME gap_alloys [Root.GetName]" }
+            else_if = { limit = { sh_gap32_consumer_goods = yes } log = "SIHAI FRAME gap_consumer_goods [Root.GetName]" }
+            else = { log = "SIHAI FRAME gap_none [Root.GetName]" }
             log = "SIHAI FRAME end [Root.GetName]"
         }
         remove_country_flag = sh_new_mandate

@@ -354,7 +354,8 @@ def check(require_upgrade=False, candidate=None):
                            ('0.28.49 candidate', baseline('3dcfbe1')),
                            ('0.28.50 candidate', baseline('01e4c45')),
                            ('0.29.0 candidate', baseline('d7add71')),
-                           ('0.30.0 candidate', baseline('7f0749c'))]:
+                           ('0.30.0 candidate', baseline('7f0749c')),
+                           ('0.31.0 candidate', baseline('ce4da53'))]:
         version = label.split()[0]
         past, names, markers, legacy_reads, values, args, queued = index(scripts)
         changed = {k: (past[k], events.get(k)) for k in sorted(past) if events.get(k) != past[k]}
@@ -461,7 +462,7 @@ def check(require_upgrade=False, candidate=None):
             retired.add(('country',old))
             legacy_reads = legacy_reads - {('remove','country',old)}
             print('  conditionally mapped .412 FROM to .31 selected human PREV, 1800 days. Live identity unverified.')
-        if label.startswith(('0.28', '0.29', '0.30', '0.31')):
+        if label.startswith(('0.28', '0.29', '0.30', '0.31', '0.32')):
             require(queued <= pending and args <= bindings, label + ' lost delay or argument')
             if version != '0.28.0':
                 require(legacy_reads <= reads, label + ' lost flag use')
@@ -472,7 +473,7 @@ def check(require_upgrade=False, candidate=None):
             print('  sh_local_rest retained as a read lock')
             require(re.search(r'has_planet_flag\s*=\s*sh_local_rest\s', text),
                     'Legacy planet lock no longer honored')
-        if scripts is old or label.startswith(('0.26', '0.28', '0.29', '0.30', '0.31')):
+        if scripts is old or label.startswith(('0.26', '0.28', '0.29', '0.30', '0.31', '0.32')):
             keys = ('common/static_modifiers/sihai_difficulty.txt', 'common/script_values/sihai_difficulty.txt')
             for key in keys:
                 require(key in current and current[key] == scripts[key], label + ' difficulty content changed: ' + key)

@@ -59,7 +59,7 @@ sh_sortie28_ready = {
 }
 
 # Allow a watch after withdrawal. No enemy fleet power, orders or destinations
-# are read directly. A visible third belligerent invalidates this dispatch.
+# are read directly. A visible third belligerent invalidates this watch.
 sh_sortie28_target = {
     is_in_sensor_range_of_country = root
     is_owned_by = from
@@ -97,7 +97,7 @@ sh_sortie28_available = {
     is_mobile = yes
     exists = solar_system
     is_system_locked = no
-    # Exclude a previously tasked ship group even after a transfer.
+    # Exclude a previously observed ship group even after a transfer.
     NOR = {
         has_fleet_flag = sh_sortie28_depart
         has_fleet_flag = sh_sortie28_crossed
@@ -122,7 +122,7 @@ sh_sortie28_available = {
 
 sh_sortie28_fleet = {
     sh_sortie28_available = yes
-    # Only the moving wing rotates out. A reserve or anchor remains usable.
+    # Avoid sampling the same wing repeatedly after an inconclusive check.
     NOT = { has_fleet_flag = sh_move31_unconfirmed@owner }
     fleet_power > 1000
     solar_system = {
@@ -151,7 +151,7 @@ sh_sortie28_reserve = {
             NOT = { is_same_value = prevprev }
             sh_sortie28_available = yes
             fleet_power > 750
-            # No responder sends its sole main force. Cautious governments
+            # A watch requires a separate reserve. Cautious governments
             # also screen weaker neighbours at the capital in .443.
             fleet_power >= prevprev.trigger:fleet_power
             solar_system = {
@@ -212,7 +212,7 @@ sh_sortie39_flank = {
     }
 }
 
-# A defensive rendezvous competes with foreign relief for the same slot.
+# Home and allied observations share one observation window.
 sh_rally48_ready = {
     NOR = {
         has_country_flag = sh_sortie28_live
@@ -271,11 +271,11 @@ sh_rally48_safe = {
     }
     hostile_military_power = { who = root safety_buffer = no value <= 0 }
 }
-# FROM idle anchor fleet, FROMFROM safe capital. Do not strip a colony
-# or a shipyard, and never order the larger formation to turn back.
+# FROM idle anchor fleet, FROMFROM safe capital. Sample a smaller wing
+# outside colonies and shipyards. Neither formation receives an order.
 sh_rally48_wing = {
     sh_sortie28_available = yes
-    # Only the moving wing rotates out. A reserve or anchor remains usable.
+    # Avoid sampling the same wing repeatedly after an inconclusive check.
     NOT = { has_fleet_flag = sh_move31_unconfirmed@owner }
     fleet_power > 100
     fleet_power < from.trigger:fleet_power
@@ -290,7 +290,7 @@ sh_rally48_wing = {
 # Only the selected wing pays the cost of adjacent visibility and path checks.
 sh_rally48_exit = {
     solar_system = {
-        # Do not pull a border patrol away from a neighbouring empire
+        # Exclude a border patrol near a neighbouring empire
         # for an optional peacetime rendezvous. Never inspect unseen owners.
         OR = {
             root = { is_at_war = yes }

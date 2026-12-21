@@ -7,12 +7,11 @@ sh_aid28_accept = {
     from = { set_timed_country_flag = { flag = sh_aid28_try@root days = 100 } }
 }
 
-# An order request is not evidence of acceptance by the native fleet AI.
-# Inside the only chosen AI fleet. No repeat, target lock, teleport or reset.
+# Legacy send and sent names identify one observation. The responder
+# acknowledges the request without assigning any fleet a destination.
 sh_sortie28_send = {
     root = {
         sh_aid28_accept = yes
-        sh_strategy_spend = yes
         set_timed_country_flag = { flag = sh_sortie28_rest days = 720 }
         set_timed_country_flag = { flag = sh_sortie28_live days = 100 }
     }
@@ -20,11 +19,9 @@ sh_sortie28_send = {
     set_timed_fleet_flag = { flag = sh_sortie28_depart days = 100 }
     solar_system = { set_timed_star_flag = { flag = sh_sortie28_origin@prev days = 100 } }
     fromfrom = { set_timed_star_flag = { flag = sh_sortie28_dest@prev days = 100 } }
-    # No receipt also covers a lost destination or a missing callback.
-    # Country rest lasts 720d (1080d for an unconfirmed home rally).
-    # Keep the wing out of both optional moves for one further rotation.
+    # Legacy names now throttle observations only. A missed sighting gives
+    # neither a penalty nor an instruction to the native fleet controller.
     set_timed_fleet_flag = { flag = sh_move31_unconfirmed@owner days = 1440 }
-    queue_actions = { move_to = fromfrom }
     if = {
         limit = {
             root = { has_country_flag = sh_aid28_sender@from }
@@ -40,7 +37,7 @@ sh_sortie28_send = {
             }
         }
     }
-    log = "SIHAI AID move requested \\[Root.GetName] to \\[FromFrom.GetName]"
+    log = "SIHAI AID watch opened \\[Root.GetName] at \\[FromFrom.GetName]"
 }
 
 # One opinion per counterpart. Never infer an intention or a rescue from
