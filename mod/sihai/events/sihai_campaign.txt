@@ -427,3 +427,68 @@ country_event = {
         else = { log = "SIHAI RALLY rendezvous unconfirmed day 80 [Root.GetName]" }
     }
 }
+
+# Single review before the 120-day buffer expires. FROM is still the
+# original contact. Inconclusive intel releases the optional plan.
+country_event = {
+    id = sihaiwater.6392
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { has_country_flag = sh_mask39_pending }
+    immediate = {
+        remove_country_flag = sh_mask39_pending
+        if = {
+            limit = {
+                has_country_flag = sh_mask45_low
+                has_country_flag = sh_mask45_watch
+                sh_mask45_funded = yes
+                exists = from
+                is_neighbor_of = from
+                has_country_flag = sh_mask45_peer@from
+                from = { OR = { sh_mask45_pressure = yes sh_mask45_opening = yes } }
+                sh_yard_alternative = yes
+                sh_special_danger = no
+                NOR = {
+                    has_country_flag = sh_hazard39_exposed
+                    has_country_flag = sh_war39_rebuild
+                    has_country_flag = sh_screen
+                    has_country_flag = sh_alert_unknown
+                    has_country_flag = sh_hit_unknown
+                    has_country_flag = sh_ground_alert
+                    has_country_flag = sh_home_breached
+                }
+            }
+            # Leave the original expiry unchanged. Any subsequent launch
+            # is only a local production observation, never proof of stealth.
+            set_timed_country_flag = { flag = sh_mask39_yard days = 210 }
+            log = "SIHAI MASK original contact confirmed [Root.GetName] / [From.GetName]"
+        }
+        else = {
+            sh_mask45_clear = yes
+            log = "SIHAI MASK review released optional share [Root.GetName]"
+        }
+    }
+}
+
+ship_event = {
+    id = sihaiwater.6393
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        exists = owner
+        owner = {
+            has_country_flag = sh_mask39_yard
+            has_country_flag = sh_mask45_watch
+            has_country_flag = sh_mask45_low
+            sh_mask45_build = yes
+        }
+        sh_refit28_own = { COUNTRY = root.owner }
+    }
+    immediate = {
+        owner = {
+            remove_country_flag = sh_mask39_yard
+            set_timed_country_flag = { flag = sh_mask39_launch days = 300 }
+            log = "SIHAI MASK national hull observed [This.GetName]"
+        }
+    }
+}

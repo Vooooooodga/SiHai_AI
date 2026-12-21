@@ -28,7 +28,22 @@ sh_review_prior_choice = {
                 sh_028_active = yes
                 has_country_flag = sh_fleet_flip@from
             }
+            remove_country_flag = sh_prior_recheck@from
             set_timed_country_flag = { flag = sh_prior_recheck@from days = 720 }
+            # The caller has just replaced the direction on fresh evidence.
+            # A change of relative position cannot identify fault or deceit.
+            remove_country_flag = sh_lesson39_short@from
+            remove_country_flag = sh_lesson39_long@from
+            if = {
+                limit = { has_country_flag = sh_outmatched@from }
+                set_timed_country_flag = { flag = sh_lesson39_short@from days = 720 }
+                log = "SIHAI PRIOR reversal to disadvantage"
+            }
+            else_if = {
+                limit = { has_country_flag = sh_parity@from }
+                set_timed_country_flag = { flag = sh_lesson39_long@from days = 720 }
+                log = "SIHAI PRIOR reversal to parity or better"
+            }
             log = "SIHAI PRIOR changed after choice \\[Root.GetName] / \\[From.GetName]"
         }
     }

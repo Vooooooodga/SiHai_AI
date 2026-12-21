@@ -92,10 +92,14 @@ country_event = {
     id = sihaiwater.210
     hide_window = yes
     is_triggered_only = yes
-    trigger = { sh_mat_safe = yes }
+    trigger = { sh_active = yes }
     immediate = {
-        sh_mat_review = { GOOD = volatile_motes }
-        sh_mat_review = { GOOD = exotic_gases }
-        sh_mat_review = { GOOD = rare_crystals }
+        if = {
+            limit = { sh_mat_safe = yes }
+            sh_mat_review = { GOOD = volatile_motes }
+            sh_mat_review = { GOOD = exotic_gases }
+            sh_mat_review = { GOOD = rare_crystals }
+        }
+        else = { sh_mat39_clear = yes }
     }
 }

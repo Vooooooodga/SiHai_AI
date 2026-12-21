@@ -1,0 +1,119 @@
+namespace = sihaiwater
+
+# Record the first actual branch during this optional influence window.
+# ROOT is the colony. Its owner is a trading partner, not the investor.
+carrier_event = {
+    id = sihaiwater.6393
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        exists = from
+        exists = owner
+        exists = planet
+        from = {
+            sh_office28_invest = yes
+            sh_mode30_build = yes
+            is_difficulty > 3
+            has_commercial_pact = root.owner
+            NOT = { has_country_flag = sh_inv39_wait }
+        }
+    }
+    immediate = {
+        from = {
+            sh_inv39_clear = yes
+            export_trigger_value_to_variable = {
+                trigger = resource_income_compare
+                parameters = { resource = trade }
+                variable = sh_inv39_base
+            }
+            if = {
+                limit = { is_variable_set = sh_inv39_base }
+                set_timed_country_flag = { flag = sh_inv39_wait days = 120 }
+                set_timed_country_flag = { flag = sh_inv39_partner@root.owner days = 120 }
+                root = { set_timed_carrier_flag = { flag = sh_inv39_open@from days = 120 } }
+                country_event = { id = sihaiwater.6395 days = 100 scopes = { from = root } }
+            }
+        }
+    }
+}
+
+# Ignore closures elsewhere. A closure ends attribution even on reopening.
+carrier_event = {
+    id = sihaiwater.6394
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        exists = from
+        has_carrier_flag = sh_inv39_open@from
+        from = { sh_028_active = yes has_country_flag = sh_inv39_wait }
+    }
+    immediate = {
+        remove_carrier_flag = sh_inv39_open@from
+        from = {
+            if = {
+                limit = { is_megacorp = yes sh_mode30_build = yes has_country_flag = sh_bill_firm has_country_flag = sh_plan_live }
+                remove_country_flag = sh_inv39_growth
+                set_timed_country_flag = { flag = sh_inv39_cut days = 720 }
+                log = "SIHAI CAPITAL tracked branch closed"
+            }
+            sh_inv39_clear = yes
+        }
+    }
+}
+
+# National net trade is context, not a return attributed to one branch.
+country_event = {
+    id = sihaiwater.6395
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_028_active = yes has_country_flag = sh_inv39_wait }
+    immediate = {
+        if = {
+            limit = {
+                sh_office28_applies = yes
+                sh_mode30_build = yes
+                has_country_flag = sh_bill_firm
+                is_variable_set = sh_inv39_base
+                exists = from
+                exists = from.owner
+                has_country_flag = sh_inv39_partner@from.owner
+                has_commercial_pact = from.owner
+                from = {
+                    has_carrier_flag = sh_inv39_open@root
+                    exists = planet
+                    planet = { has_branch_office = root }
+                }
+            }
+            export_trigger_value_to_variable = {
+                trigger = resource_income_compare
+                parameters = { resource = trade }
+                variable = sh_inv39_latest
+            }
+            if = {
+                limit = {
+                    is_variable_set = sh_inv39_latest
+                    check_variable = { which = sh_inv39_latest value > sh_inv39_base }
+                    check_variable = { which = sh_inv39_latest value > 0 }
+                    resource_income_compare = { resource = energy value > 0 }
+                }
+                remove_country_flag = sh_inv39_cut
+                set_timed_country_flag = { flag = sh_inv39_growth days = 720 }
+                log = "SIHAI CAPITAL branch retained and national trade improving"
+            }
+            else_if = {
+                limit = {
+                    is_variable_set = sh_inv39_latest
+                    check_variable = { which = sh_inv39_latest value < sh_inv39_base }
+                    OR = {
+                        check_variable = { which = sh_inv39_latest value < 0 }
+                        resource_income_compare = { resource = energy value < 0 }
+                    }
+                }
+                remove_country_flag = sh_inv39_growth
+                set_timed_country_flag = { flag = sh_inv39_cut days = 540 }
+                log = "SIHAI CAPITAL branch retained under pressure"
+            }
+        }
+        sh_inv39_clear = yes
+    }
+}

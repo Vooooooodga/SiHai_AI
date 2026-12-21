@@ -1,0 +1,21 @@
+# Capital is only the entry point. The goal belongs to the country even
+# after relocation, and never confers intel or a bonus.
+sh_journal39_available = {
+    sh_player28 = yes
+    is_nomadic = no
+    is_at_war = no
+    exists = capital_scope
+    NOR = {
+        has_country_flag = sh_journal39_term
+        has_country_flag = sh_journal39_cooldown
+        has_country_flag = sh_journal39_cancelled
+        has_active_event = { sihaiwater.560 }
+        has_active_event = { sihaiwater.493 }
+    }
+}
+sh_journal39_met = {
+    OR = {
+        AND = { has_country_flag = sh_journal39_energy resource_income_compare = { resource = energy value >= 0 } }
+        AND = { has_country_flag = sh_journal39_science num_research_agreements > 0 }
+    }
+}

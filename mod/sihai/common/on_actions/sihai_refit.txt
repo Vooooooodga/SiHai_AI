@@ -1,6 +1,6 @@
 on_ship_destroyed_victim = { events = { sihaiwater.280 } }
 on_war_exited = { events = { sihaiwater.281 } }
 on_war_entered = { events = { sihaiwater.285 } }
-on_ship_built = { events = { sihaiwater.283 } }
+on_ship_built = { events = { sihaiwater.283 sihaiwater.6393 } }
 on_ship_upgraded = { events = { sihaiwater.284 } }
 on_ship_order = { events = { sihaiwater.401 } }

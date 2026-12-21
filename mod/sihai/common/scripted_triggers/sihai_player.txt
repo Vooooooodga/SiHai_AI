@@ -197,6 +197,7 @@ sh_inbox28_capital = {
             has_active_event = { sihaiwater.313 }
             has_active_event = { sihaiwater.408 }
             has_active_event = { sihaiwater.420 }
+            has_active_event = { sihaiwater.560 }
             has_active_event = { sihaiwater.442 }
             has_active_event = { sihaiwater.451 }
             has_active_event = { sihaiwater.514 }

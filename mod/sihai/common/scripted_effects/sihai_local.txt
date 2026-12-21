@@ -1,6 +1,7 @@
 # Only the already selected bilateral case. One visible point (not "all
 # borders safe"), one home check, and at most one delayed recheck.
 sh_clear_edge = {
+    remove_country_flag = sh_edge39_watch
     remove_country_flag = sh_edge_gap
     remove_country_flag = sh_edge_patrol
 }
@@ -29,6 +30,10 @@ sh_sample_edge = {
 }
 sh_border_review = {
     sh_sample_edge = yes
+    if = {
+        limit = { has_country_flag = sh_edge_gap }
+        set_timed_country_flag = { flag = sh_edge39_first@from days = 35 }
+    }
     if = {
         limit = { OR = { has_country_flag = sh_edge_gap has_country_flag = sh_edge_patrol } }
         set_timed_country_flag = { flag = sh_edge_check@from days = 40 }

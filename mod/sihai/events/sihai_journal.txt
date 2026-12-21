@@ -1,0 +1,110 @@
+namespace = sihaiwater
+
+country_event = {
+    id = sihaiwater.560
+    title = SIHAI_JOURNAL_TITLE
+    desc = SIHAI_JOURNAL_DESC
+    picture = GFX_evt_diplomatic_visit
+    is_triggered_only = yes
+    trigger = { sh_player28 = yes is_at_war = no NOT = { has_country_flag = sh_journal39_cooldown } }
+    abort_trigger = { OR = { sh_player28 = no is_at_war = yes has_country_flag = sh_journal39_cancelled } }
+    option = { name = SIHAI_JOURNAL_SKIP default_hide_option = yes }
+    option = {
+        name = SIHAI_JOURNAL_ENERGY
+        hidden_effect = {
+            if = {
+                limit = { sh_player28 = yes is_at_war = no NOR = { has_country_flag = sh_journal39_cancelled has_country_flag = sh_journal39_cooldown } }
+                set_timed_country_flag = { flag = sh_journal39_energy days = 390 }
+                country_event = { id = sihaiwater.564 }
+            }
+        }
+    }
+    option = {
+        name = SIHAI_JOURNAL_SCIENCE
+        trigger = { is_homicidal = no NOT = { has_valid_civic = civic_inwards_perfection } }
+        hidden_effect = {
+            if = {
+                limit = { sh_player28 = yes is_at_war = no is_homicidal = no NOR = { has_valid_civic = civic_inwards_perfection has_country_flag = sh_journal39_cancelled has_country_flag = sh_journal39_cooldown } }
+                set_timed_country_flag = { flag = sh_journal39_science days = 390 }
+                country_event = { id = sihaiwater.564 }
+            }
+        }
+    }
+}
+country_event = {
+    id = sihaiwater.564
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        sh_player28 = yes is_at_war = no
+        NOT = { has_country_flag = sh_journal39_cooldown }
+        OR = { has_country_flag = sh_journal39_energy has_country_flag = sh_journal39_science }
+    }
+    immediate = {
+        # Keep the cooldown even on early cancellation. Old delayed events
+        # cannot count toward a subsequent attempt.
+        set_timed_country_flag = { flag = sh_journal39_cooldown days = 391 }
+        set_timed_country_flag = { flag = sh_journal39_term days = 390 }
+        country_event = { id = sihaiwater.561 days = 180 }
+        country_event = { id = sihaiwater.562 days = 360 }
+    }
+}
+country_event = {
+    id = sihaiwater.561
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_player28 = yes has_country_flag = sh_journal39_term }
+    immediate = {
+        if = { limit = { is_at_war = yes } country_event = { id = sihaiwater.563 } }
+        else_if = {
+            limit = { sh_journal39_met = yes }
+            set_timed_country_flag = { flag = sh_journal39_half days = 205 }
+            create_message = { type = SIHAI_START localization = SIHAI_JOURNAL_MID_OK days = 60 target = root }
+        }
+        else = { create_message = { type = SIHAI_START localization = SIHAI_JOURNAL_MID_LOW days = 60 target = root } }
+    }
+}
+country_event = {
+    id = sihaiwater.562
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_player28 = yes has_country_flag = sh_journal39_term }
+    immediate = {
+        if = { limit = { is_at_war = yes } country_event = { id = sihaiwater.563 } }
+        else = {
+            if = {
+                limit = { sh_journal39_met = yes has_country_flag = sh_journal39_half }
+                create_message = { type = SIHAI_START localization = SIHAI_JOURNAL_MET days = 90 target = root }
+            }
+            else_if = {
+                limit = { sh_journal39_met = yes }
+                create_message = { type = SIHAI_START localization = SIHAI_JOURNAL_LATE days = 90 target = root }
+            }
+            else = { create_message = { type = SIHAI_START localization = SIHAI_JOURNAL_MISS days = 90 target = root } }
+            remove_country_flag = sh_journal39_term
+            remove_country_flag = sh_journal39_half
+            remove_country_flag = sh_journal39_energy
+            remove_country_flag = sh_journal39_science
+        }
+    }
+}
+country_event = {
+    id = sihaiwater.563
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        sh_player28 = yes
+        OR = { has_country_flag = sh_journal39_term has_active_event = { sihaiwater.560 } }
+    }
+    immediate = {
+        if = {
+            limit = { has_country_flag = sh_journal39_term }
+            create_message = { type = SIHAI_START localization = SIHAI_JOURNAL_STOP days = 60 target = root }
+        }
+        set_timed_country_flag = { flag = sh_journal39_cancelled days = 5 }
+        remove_country_flag = sh_journal39_term
+        remove_country_flag = sh_journal39_half
+        remove_country_flag = sh_journal39_energy
+        remove_country_flag = sh_journal39_science
+    }
+}

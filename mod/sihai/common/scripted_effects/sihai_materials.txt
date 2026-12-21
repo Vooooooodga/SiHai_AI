@@ -1,5 +1,12 @@
 # Cancel pending observations and budget shifts, keeping the anti-spam cooldown.
 sh_mat_forget = {
+    sh_mat39_clear = yes
+    sh_inv39_clear = yes
+    remove_country_flag = sh_inv39_cut
+    remove_country_flag = sh_inv39_growth
+    remove_country_flag = sh_mat39_stall_volatile_motes
+    remove_country_flag = sh_mat39_stall_exotic_gases
+    remove_country_flag = sh_mat39_stall_rare_crystals
     remove_country_flag = sh_mat_industry
     remove_country_flag = sh_mat_seen_volatile_motes
     remove_country_flag = sh_mat_make_volatile_motes
@@ -29,6 +36,10 @@ sh_mat_commit = {
         limit = {
             sh_mat_local = { GOOD = $GOOD$ }
             OR = {
+                NOT = { has_country_flag = sh_mat39_stall_$GOOD$ }
+                NOT = { sh_mat_quote = { GOOD = $GOOD$ } }
+            }
+            OR = {
                 NOT = { sh_mat_quote = { GOOD = $GOOD$ } }
                 NOT = { has_resource = { type = $GOOD$ amount < 15 } }
                 AND = {
@@ -50,6 +61,20 @@ sh_mat_commit = {
                 has_country_flag = sh_mat_buy_$GOOD$
             }
         }
+        sh_mat39_clear = yes
+        if = {
+            limit = { is_difficulty > 2 }
+            export_trigger_value_to_variable = {
+                trigger = resource_stockpile_compare
+                parameters = { resource = $GOOD$ }
+                variable = sh_mat39_stock
+            }
+            export_trigger_value_to_variable = {
+                trigger = resource_income_compare
+                parameters = { resource = $GOOD$ }
+                variable = sh_mat39_flow
+            }
+        }
         sh_strategy_spend = yes
         country_event = { id = sihaiwater.210 days = 80 }
     }
@@ -58,18 +83,59 @@ sh_mat_commit = {
 # This records pressure at two dates, never whether a specific order executed.
 sh_mat_review = {
     if = {
-        limit = { has_country_flag = sh_mat_buy_$GOOD$ }
-        remove_country_flag = sh_mat_unresolved_$GOOD$
-        if = {
-            limit = { sh_mat_low = { GOOD = $GOOD$ } }
-            set_timed_country_flag = { flag = sh_mat_unresolved_$GOOD$ days = 480 }
-        }
-    }
-    else_if = {
         limit = {
-            has_country_flag = sh_mat_make_$GOOD$
-            NOT = { sh_mat_low = { GOOD = $GOOD$ } }
+            OR = { has_country_flag = sh_mat_make_$GOOD$ has_country_flag = sh_mat_buy_$GOOD$ }
         }
-        remove_country_flag = sh_mat_unresolved_$GOOD$
+        if = {
+            limit = {
+                sh_mode30_supply = yes
+                sh_focus34_exclusive = no
+                is_variable_set = sh_mat39_stock
+                is_variable_set = sh_mat39_flow
+                OR = {
+                    has_country_flag = sh_mat_buy_$GOOD$
+                    AND = { has_country_flag = sh_mat_make_$GOOD$ sh_mode30_build = yes }
+                }
+            }
+            export_trigger_value_to_variable = {
+                trigger = resource_stockpile_compare
+                parameters = { resource = $GOOD$ }
+                variable = sh_mat39_now
+            }
+            export_trigger_value_to_variable = {
+                trigger = resource_income_compare
+                parameters = { resource = $GOOD$ }
+                variable = sh_mat39_net
+            }
+            if = {
+                limit = { is_variable_set = sh_mat39_now is_variable_set = sh_mat39_net }
+                remove_country_flag = sh_mat39_stall_$GOOD$
+                remove_country_flag = sh_mat_unresolved_$GOOD$
+                if = {
+                    limit = {
+                        sh_mat_low = { GOOD = $GOOD$ }
+                        check_variable = { which = sh_mat39_now value <= sh_mat39_stock }
+                        check_variable = { which = sh_mat39_net value <= sh_mat39_flow }
+                    }
+                    if = {
+                        limit = { has_country_flag = sh_mat_buy_$GOOD$ }
+                        set_timed_country_flag = { flag = sh_mat_unresolved_$GOOD$ days = 480 }
+                        log = "SIHAI MATERIAL $GOOD$ no recovery after market window"
+                    }
+                    else = {
+                        set_timed_country_flag = { flag = sh_mat39_stall_$GOOD$ days = 480 }
+                        log = "SIHAI MATERIAL $GOOD$ no recovery after local window"
+                    }
+                }
+            }
+        }
+        sh_mat39_clear = yes
     }
+}
+
+sh_mat39_clear = {
+    if = { limit = { is_variable_set = sh_mat39_stock } clear_variable = sh_mat39_stock }
+    if = { limit = { is_variable_set = sh_mat39_flow } clear_variable = sh_mat39_flow }
+    if = { limit = { is_variable_set = sh_mat39_now } clear_variable = sh_mat39_now }
+    if = { limit = { is_variable_set = sh_mat39_net } clear_variable = sh_mat39_net }
 }

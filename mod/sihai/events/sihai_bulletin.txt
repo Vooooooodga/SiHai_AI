@@ -104,6 +104,10 @@ country_event = {
         remove_country_flag = sh_consider_inquiry
         random_list = {
             48 = {
+                modifier = { factor = 0 sh_circuit39_skip = yes }
+                modifier = { factor = 1.25 has_country_flag = sh_circuit39_useful@fromfrom }
+                modifier = { factor = 1.4 has_country_flag = sh_circuit39_old@fromfrom sh_role44_verify = yes }
+                modifier = { factor = 0.65 has_country_flag = sh_circuit39_old@fromfrom sh_role44_verify = no }
                 modifier = { factor = 1.4 is_difficulty > 4 has_country_flag = sh_two_late@from }
                 modifier = { factor = 1.4 has_defensive_pact = fromfrom }
                 modifier = { factor = 1.4 has_country_flag = sh_outlook_risk }
@@ -177,6 +181,7 @@ country_event = {
         sh_credit = { PEER = from }
         set_timed_country_flag = { flag = sh_alarm_origin@from days = 36 }
         set_timed_country_flag = { flag = sh_brief_alarm days = 36 }
+        sh_circuit39_confirmed = yes
         log = "SIHAI BULLETIN fresh primary report"
     }
 }
@@ -188,6 +193,7 @@ country_event = {
     immediate = {
         remove_country_flag = sh_confirming
         sh_credit = { PEER = from }
+        sh_circuit39_changed = yes
         log = "SIHAI BULLETIN no current confirmation"
     }
 }

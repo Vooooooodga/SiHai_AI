@@ -382,6 +382,13 @@ sh_mask45_opening = {
 # Constant cost in budget evaluation. No diplomatic or fleet scans here.
 sh_mask45_funded = {
     sh_mode30_civil = yes
+    sh_special_danger = no
+    NOR = {
+        has_country_flag = sh_hazard39_exposed
+        has_country_flag = sh_war39_rebuild
+        has_country_flag = sh_service28_replace
+        has_country_flag = sh_front41_build
+    }
     # Recheck both on selection and while the optional share is active.
     # No covert expansion while recovering or rebuilding frontier stocks.
     NOR = {
@@ -429,6 +436,7 @@ sh_mask45_save = {
     sh_mask45_funded = yes
 }
 sh_mask45_build = {
+    NOT = { has_country_flag = sh_mask39_pending }
     OR = {
         has_country_flag = sh_mask45_surge
         AND = { has_country_flag = sh_mask45_low NOT = { has_country_flag = sh_mask45_buffer } }
@@ -466,4 +474,95 @@ sh_front39_limit = {
         sh_cp46_short = { SPAN = 24 }
     }
     any_war = { has_war_flag = sh_front41_war@root sh_front39_wind_down = yes }
+}
+
+# The game rules supply THIS only. Never assume ROOT is the invitee or
+# infer the identity of the prospective enemy from an unrelated war.
+sh_war39_decline_front = {
+    is_multiplayer = no
+    is_ai = yes
+    sh_028_active = yes
+    is_nomadic = no
+    is_subject = no
+    has_country_flag = sh_mode30_valid
+    NOT = { has_country_flag = sh_reset }
+    OR = {
+        has_country_flag = sh_ground_alert
+        has_country_flag = sh_home_breached
+        has_country_flag = sh_hit_crisis
+        has_country_flag = sh_hazard39_exposed
+        has_country_flag = sh_war39_rebuild
+        sh_war_load = yes
+        AND = {
+            is_at_war = yes
+            OR = {
+                has_country_flag = sh_aid28_pledged
+                has_country_flag = sh_joint_reserve
+                has_country_flag = sh_front41_unfilled
+                sh_exhausted = yes
+                sh_rationing = yes
+                used_naval_capacity_percent < 0.5
+                AND = {
+                    OR = { has_country_flag = sh_temper31_careful is_megacorp = yes is_democratic_authority = yes }
+                    OR = { used_naval_capacity_percent < 0.75 def_war_exhaustion_sum > 0.35 }
+                }
+            }
+        }
+        AND = {
+            is_at_war = no
+            OR = {
+                AND = { has_country_flag = sh_after_war used_naval_capacity_percent < 0.5 }
+                AND = { has_country_flag = sh_stage48_recover sh_rationing = yes }
+                # No third-party offensive while preparing our own.
+                sh_mode30_muster = yes
+            }
+        }
+    }
+}
+
+# Restrict early withdrawal only during a live bilateral aid watch.
+# No target is supplied, so ambiguity (more than one war) releases the
+# veto. A fresh home threat, loss or supply problem releases it too.
+sh_war39_keep_support = {
+    is_multiplayer = no
+    is_ai = yes
+    has_country_flag = sh_aid28_pledged
+    has_country_flag = sh_sortie28_live
+    sh_028_active = yes
+    is_subject = no
+    is_nomadic = no
+    has_country_flag = sh_mode30_valid
+    check_variable = { which = sh_mode30 value = 5 }
+    is_at_war = yes
+    sh_war_load = no
+    used_naval_capacity_percent >= 0.65
+    sh_rationing = no
+    has_monthly_income = { resource = energy value > 0 }
+    OR = {
+        AND = { country_uses_bio_ships = no has_monthly_income = { resource = alloys value > 0 } }
+        AND = { country_uses_bio_ships = yes has_monthly_income = { resource = food value > 0 } }
+    }
+    NOR = {
+        has_country_flag = sh_reset
+        has_country_flag = sh_ground_alert
+        has_country_flag = sh_home_breached
+        has_country_flag = sh_hazard39_exposed
+        has_country_flag = sh_war39_rebuild
+        has_country_flag = sh_front41_loss
+        has_country_flag = sh_hit_unknown
+        has_country_flag = sh_edge_gap
+        sh_special_danger = yes
+    }
+    any_war = {
+        exists = defender
+        is_total_war = no
+        is_war_participant = { who = prev side = defenders }
+        defender_war_exhaustion < 0.35
+        defender = {
+            NOT = { is_same_value = prevprev }
+            has_communications = prevprev
+            OR = { is_in_federation_with = prevprev has_defensive_pact = prevprev }
+            prevprev = { has_country_flag = sh_aid28_watch@prev }
+        }
+    }
 }

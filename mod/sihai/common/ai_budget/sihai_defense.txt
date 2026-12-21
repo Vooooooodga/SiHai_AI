@@ -18,7 +18,18 @@ sihai_ready = {
         modifier = { factor = 1.20 sh_war39_replacement = yes }
         modifier = { factor = 1.15 has_country_flag = sh_hazard39_exposed has_country_flag = sh_screen sh_special_danger = no sh_rationing = no }
         modifier = { factor = 0.45 has_country_flag = sh_screen NOT = { has_country_flag = sh_hazard39_exposed } sh_special_danger = no sh_joint_alert = no is_at_war = no NOR = { has_country_flag = sh_defend has_country_flag = sh_edge_gap has_country_flag = sh_hit_unknown } }
-        modifier = { factor = 1.3 has_country_flag = sh_edge_gap sh_hedge28_spending = no }
+        # Substitute a stronger short signal for an ordinary patrol gap.
+        modifier = { factor = 1.3 has_country_flag = sh_edge_gap sh_hedge28_spending = no NOT = { has_country_flag = sh_edge39_watch } }
+        modifier = {
+            factor = 1.55
+            has_country_flag = sh_edge_gap
+            has_country_flag = sh_edge39_watch
+            sh_hedge28_spending = no
+            is_at_war = no
+            sh_mode30_civil = yes
+            sh_rationing = no
+            sh_special_danger = no
+        }
         modifier = { factor = 1.5 sh_hedge28_spending = yes }
         modifier = { factor = 1.25 sh_probe_spending = yes }
         modifier = { factor = 1.2 has_country_flag = sh_service28_replace is_at_war = yes used_naval_capacity_percent < 0.85 }
@@ -57,7 +68,18 @@ sihai_bio_ready = {
         modifier = { factor = 1.20 sh_war39_replacement = yes }
         modifier = { factor = 1.15 has_country_flag = sh_hazard39_exposed has_country_flag = sh_screen sh_special_danger = no sh_rationing = no }
         modifier = { factor = 0.45 has_country_flag = sh_screen NOT = { has_country_flag = sh_hazard39_exposed } sh_special_danger = no sh_joint_alert = no is_at_war = no NOR = { has_country_flag = sh_defend has_country_flag = sh_edge_gap has_country_flag = sh_hit_unknown } }
-        modifier = { factor = 1.3 has_country_flag = sh_edge_gap sh_hedge28_spending = no }
+        # Substitute a stronger short signal for an ordinary patrol gap.
+        modifier = { factor = 1.3 has_country_flag = sh_edge_gap sh_hedge28_spending = no NOT = { has_country_flag = sh_edge39_watch } }
+        modifier = {
+            factor = 1.55
+            has_country_flag = sh_edge_gap
+            has_country_flag = sh_edge39_watch
+            sh_hedge28_spending = no
+            is_at_war = no
+            sh_mode30_civil = yes
+            sh_rationing = no
+            sh_special_danger = no
+        }
         modifier = { factor = 1.5 sh_hedge28_spending = yes }
         modifier = { factor = 1.25 sh_probe_spending = yes }
         modifier = { factor = 1.4 is_militarist = yes }
@@ -109,6 +131,13 @@ sihai_mask_alloy_ships = {
     weight = {
         weight = 0.09
         modifier = { factor = 1.65 has_country_flag = sh_mask45_surge }
+        # Early deliveries limit additional demand. Newly sufficient mass
+        # can still trigger the separate comparison after the quiet phase.
+        modifier = { factor = 0.60 has_country_flag = sh_mask45_low has_country_flag = sh_mask39_launch used_naval_capacity_percent >= 0.65 }
+        modifier = { factor = 0.65 has_valid_civic = civic_machine_terminator resource_income_compare = { resource = energy value < 15 } }
+        modifier = { factor = 0.70 has_ascension_perk = ap_become_the_crisis resource_income_compare = { resource = minerals value < 10 } }
+        modifier = { factor = 1.15 has_valid_civic = civic_hive_devouring_swarm used_naval_capacity_percent < 0.5 }
+        modifier = { factor = 1.15 has_valid_civic = civic_fanatic_purifiers has_country_flag = sh_mask45_surge used_naval_capacity_percent < 0.65 }
     }
 }
 sihai_mask_food_ships = {
@@ -122,6 +151,13 @@ sihai_mask_food_ships = {
     weight = {
         weight = 0.1
         modifier = { factor = 1.65 has_country_flag = sh_mask45_surge }
+        # Early deliveries limit additional demand. Newly sufficient mass
+        # can still trigger the separate comparison after the quiet phase.
+        modifier = { factor = 0.60 has_country_flag = sh_mask45_low has_country_flag = sh_mask39_launch used_naval_capacity_percent >= 0.65 }
+        modifier = { factor = 0.65 has_valid_civic = civic_machine_terminator resource_income_compare = { resource = energy value < 15 } }
+        modifier = { factor = 0.70 has_ascension_perk = ap_become_the_crisis resource_income_compare = { resource = minerals value < 10 } }
+        modifier = { factor = 1.15 has_valid_civic = civic_hive_devouring_swarm used_naval_capacity_percent < 0.5 }
+        modifier = { factor = 1.15 has_valid_civic = civic_fanatic_purifiers has_country_flag = sh_mask45_surge used_naval_capacity_percent < 0.65 }
     }
 }
 

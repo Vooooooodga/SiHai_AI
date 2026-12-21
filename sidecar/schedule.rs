@@ -1,0 +1,184 @@
+// A fresh profile owns one fixed calendar. A reload or stale batch must
+// never cause an old order file to be replaced with a different decision.
+use std::{
+    ffi::OsString,
+    fs::{self, File, OpenOptions},
+    io::{Read, Write},
+    path::{Path, PathBuf},
+    thread,
+    time::{Duration, Instant},
+};
+
+type Result<T> = std::result::Result<T, &'static str>;
+
+fn number(arg: Option<OsString>, low: u32, high: u32) -> Result<u32> {
+    arg.and_then(|a| a.into_string().ok()?.parse::<u32>().ok())
+        .filter(|i| (low..=high).contains(i)).ok_or("missing or invalid schedule argument")
+}
+
+// Publish complete files without ever clobbering existing paths. No fallback
+// to truncate on filesystems that cannot support this operation.
+fn publish(dir: &Path, name: &str, data: &str) -> Result<()> {
+    let temp = dir.join(format!(".{name}.pending"));
+    let mut out = OpenOptions::new().write(true).create_new(true).open(&temp)
+        .map_err(|_| "cannot reserve new staging file")?;
+    out.write_all(data.as_bytes()).and_then(|_| out.sync_all()).map_err(|_| "write failed")?;
+    drop(out);
+    fs::hard_link(&temp,dir.join(name)).map_err(|_| "publish failed or target exists")?;
+    fs::remove_file(temp).map_err(|_| "cannot remove private staging link")
+}
+
+struct Calendar {
+    root: PathBuf,
+    first: u32,
+    last: u32,
+    current: Option<u32>,
+    published: Option<u32>,
+    data: String,
+    pending: super::Proposals,
+    vetoed: usize,
+    accepted: usize,
+    imported: bool,
+}
+
+fn date(prefix: &str) -> Result<(u32,u32,u32)> {
+    let stamp = prefix.split_once("] Log effect,").ok_or("invalid log prefix")?.0
+        .rsplit_once('[').ok_or("missing game date")?.1;
+    let mut fields = stamp.split('.').map(|n| n.parse::<u32>().map_err(|_| "invalid date"));
+    let triple = (fields.next().ok_or("year")??, fields.next().ok_or("month")??,
+        fields.next().ok_or("day")??);
+    if fields.next().is_some() { return Err("extra date fields"); }
+    Ok(triple)
+}
+
+impl Calendar {
+    fn finish(&self) -> Result<()> {
+        if let Some(year) = self.published {
+            eprintln!("{year}: accepted={} vetoed={} unresolved={} imported={}",
+                self.accepted,self.vetoed,self.pending.len(),self.imported);
+            if !self.imported || !self.pending.is_empty() {
+                return Err("unconfirmed return; no retry");
+            }
+        }
+        Ok(())
+    }
+
+    fn line(&mut self, line: &str) -> Result<bool> {
+        if line.ends_with(". SIHAI39_IMPORTED") && line.contains("] Log effect,") {
+            let (year,month,day) = date(line)?;
+            if self.published != Some(year) || (month,day) != (11,25) || self.imported {
+                return Err("unexpected import receipt");
+            }
+            self.imported = true;
+            if year == self.last { self.finish()?; return Ok(true); }
+            return Ok(false);
+        }
+        let Some((prefix,token)) = line.split_once(". SIHAI39 ") else { return Ok(false) };
+        if !prefix.contains("] Log effect, common/scripted_effects/sihai_bridge.txt:") {
+            return Ok(false);
+        }
+        let (year,month,day) = date(prefix)?;
+        if token.starts_with("ADVICE ") || token.starts_with("VETO ") {
+            if self.published != Some(year) || (month,day) != (11,25) || self.imported {
+                return Err("unexpected advice receipt");
+            }
+            let mut parts = token.splitn(3,' ');
+            let verdict = parts.next().ok_or("missing verdict")?;
+            let axis = parts.next().ok_or("missing axis")?;
+            let id = super::ticket(parts.next().ok_or("missing receipt ticket")?)?;
+            if self.pending.remove(&id) != Some(axis) {
+                return Err("duplicate, unknown or mismatched receipt");
+            }
+            if verdict == "VETO" { self.vetoed += 1; } else { self.accepted += 1; }
+            return Ok(false);
+        }
+        if (month,day) != (11,1) || !(self.first..=self.last).contains(&year) {
+            return Err("off-calendar batch");
+        }
+        if token == "BEGIN" {
+            if self.current.is_some() || self.published.is_some_and(|old| old+1 != year) {
+                return Err("nested, repeated or skipped frame");
+            }
+            self.finish()?;
+            self.current = Some(year);
+            self.data.clear();
+        }
+        if self.current != Some(year) { return Err("missing begin"); }
+        self.data.push_str(line);
+        self.data.push('\n');
+        if self.data.len() > 8*1024*1024 { return Err("oversized frame"); }
+        if token == "END" {
+            let (orders,plans) = super::compile(&self.data)?;
+            let count = plans.len();
+            publish(&self.root,&format!("sihai39_{year}.txt"),&orders)?;
+            self.current = None;
+            self.published = Some(year);
+            self.pending = plans;
+            self.vetoed = 0;
+            self.accepted = 0;
+            self.imported = false;
+            eprintln!("{year}: published {count} proposals, awaiting engine receipts");
+        }
+        Ok(false)
+    }
+}
+
+pub(super) fn start(mut args: impl Iterator<Item=OsString>) -> Result<()> {
+    let root = PathBuf::from(args.next().ok_or("new absolute profile path required")?);
+    let first = number(args.next(),1,99000)?;
+    let years = number(args.next(),1,500)?;
+    let last = first + years - 1;
+    let seconds = number(args.next(),1,86400)?;
+    if args.next().is_some() || !root.is_absolute() || root.file_name().is_none() {
+        return Err("use --schedule NEW_ABSOLUTE_USERDIR FIRST_YEAR YEARS TIMEOUT_SECONDS");
+    }
+    fs::create_dir(&root).map_err(|_| "profile must be new")?;
+    let root = root.canonicalize().map_err(|_| "profile path")?;
+    let mut commands = String::new();
+    for year in first..=last {
+        commands.push_str(&format!("{year}.11.01 = \"effect sh_bridge39_export = yes\"\n"));
+        commands.push_str(&format!("{year}.11.25 = \"effect_file sihai39_{year}.txt\"\n"));
+    }
+    publish(&root,"commands_at_date.txt",&commands)?;
+    let mut state = Calendar {root,first,last,current:None,published:None,data:String::new(),
+        pending:super::Proposals::new(),vetoed:0,accepted:0,imported:false};
+    let path = state.root.join("logs/game.log");
+    let deadline = Instant::now()+Duration::from_secs(u64::from(seconds));
+    let mut input: Option<File> = None;
+    let mut offset = 0u64;
+    let mut buf = [0u8;65536];
+    let mut partial = Vec::new();
+    while Instant::now() < deadline {
+        if input.is_none() {
+            match path.symlink_metadata() {
+                Ok(meta) if meta.is_file() && path.canonicalize().ok().as_ref()==Some(&path) => {
+                    input = Some(File::open(&path).map_err(|_| "cannot open session log")?);
+                }
+                Err(e) if e.kind()==std::io::ErrorKind::NotFound => {
+                    thread::sleep(Duration::from_millis(150));
+                    continue;
+                }
+                _ => return Err("expected a regular isolated log"),
+            }
+        }
+        let file = input.as_mut().ok_or("no file")?;
+        if file.metadata().map_err(|_| "session log status")?.len() < offset {
+            return Err("log truncated");
+        }
+        let n = file.read(&mut buf).map_err(|_| "read failed")?;
+        if n==0 { thread::sleep(Duration::from_millis(100)); continue; }
+        offset += n as u64;
+        for &byte in &buf[..n] {
+            if byte==b'\n' {
+                if let Ok(line) = std::str::from_utf8(&partial) {
+                    if state.line(line.trim_end_matches('\r'))? { return Ok(()); }
+                } else if partial.windows(7).any(|w| w==b"SIHAI39") { return Err("invalid record"); }
+                partial.clear();
+            } else {
+                if partial.len()>=1024*1024 { return Err("oversized line"); }
+                partial.push(byte);
+            }
+        }
+    }
+    Err("schedule deadline expired; unconfirmed years remain")
+}

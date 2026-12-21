@@ -1,0 +1,2 @@
+on_war_entered = { events = { sihaiwater.563 } }
+on_war_beginning = { events = { sihaiwater.563 } }

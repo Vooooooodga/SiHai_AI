@@ -47,6 +47,9 @@ sh_forget_bulletin = {
         remove_country_flag = sh_second@$PEER$
         remove_country_flag = sh_extra
     }
+    remove_country_flag = sh_circuit39_useful@$PEER$
+    remove_country_flag = sh_circuit39_old@$PEER$
+    remove_country_flag = sh_circuit39_twice@$PEER$
     remove_country_flag = sh_sent@$PEER$
     remove_country_flag = sh_relay_packet@$PEER$
     remove_country_flag = sh_first_dispatch@$PEER$
@@ -62,4 +65,31 @@ sh_cancel_bulletin = {
     remove_country_flag = sh_consider_inquiry
     remove_country_flag = sh_confirming
     remove_country_flag = sh_brief_alarm
+}
+
+# C's own history of replies from A, never a reputation score on relay B.
+# A negative reply says "not current" only. No answer, no memory update.
+sh_circuit39_confirmed = {
+    if = {
+        limit = { sh_028_active = yes is_difficulty > 3 }
+        remove_country_flag = sh_circuit39_old@from
+        remove_country_flag = sh_circuit39_twice@from
+        remove_country_flag = sh_circuit39_useful@from
+        set_timed_country_flag = { flag = sh_circuit39_useful@from days = 1080 }
+        log = "SIHAI BULLETIN origin refreshed"
+    }
+}
+sh_circuit39_changed = {
+    if = {
+        limit = { sh_028_active = yes is_difficulty > 3 }
+        remove_country_flag = sh_circuit39_useful@from
+        if = {
+            limit = { is_difficulty > 4 has_country_flag = sh_circuit39_old@from }
+            remove_country_flag = sh_circuit39_twice@from
+            set_timed_country_flag = { flag = sh_circuit39_twice@from days = 960 }
+        }
+        remove_country_flag = sh_circuit39_old@from
+        set_timed_country_flag = { flag = sh_circuit39_old@from days = 1440 }
+        log = "SIHAI BULLETIN old by direct reply"
+    }
 }

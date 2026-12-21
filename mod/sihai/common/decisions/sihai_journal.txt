@@ -1,0 +1,24 @@
+decision_sihai_journal = {
+    owned_planets_only = yes
+    icon = decision_resources
+    potential = {
+        sh_inbox28_capital = yes
+        owner = { sh_journal39_available = yes }
+    }
+    allow = {
+        custom_tooltip = { fail_text = SIHAI_INBOX_BLOCKED sh_inbox28_safe = yes }
+    }
+    effect = {
+        hidden_effect = {
+            if = {
+                limit = {
+                    sh_inbox28_capital = yes
+                    sh_inbox28_safe = yes
+                    owner = { sh_journal39_available = yes }
+                }
+                owner = { country_event = { id = sihaiwater.560 } }
+            }
+        }
+    }
+    ai_weight = { weight = 0 }
+}

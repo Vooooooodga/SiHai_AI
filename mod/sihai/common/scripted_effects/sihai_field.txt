@@ -107,6 +107,8 @@ sh_listen28_compare = {
                 # One previous cancellation favours waiting on an already
                 # staffed network. The target is not blamed for that event.
                 modifier = { factor = 1.7 has_country_flag = sh_cancel@from }
+                modifier = { factor = 1.7 sh_lesson39_wait = yes }
+                modifier = { factor = 0.4 sh_lesson39_recheck = yes }
                 modifier = { factor = 0.45 has_country_flag = sh_empty@from }
                 modifier = { factor = 0.5 sh_use_fleet_prior = yes has_country_flag = sh_outmatched@from }
                 if = {
@@ -130,7 +132,7 @@ sh_listen28_compare = {
             40 = {
                 modifier = { factor = 1.5 is_militarist = yes }
                 modifier = { factor = 1.6 has_country_flag = sh_verify_position@from }
-                modifier = { factor = 1.25 is_difficulty > 5 sh_prior_caution = yes }
+                modifier = { factor = 1.25 is_difficulty > 5 sh_prior_caution = yes sh_lesson39_wait = no sh_lesson39_recheck = no }
                 log = "SIHAI INQUIRY keep active option"
             }
         }
@@ -159,7 +161,9 @@ sh_inquest28_decide = {
             modifier = { factor = 0.7 is_difficulty < 2 has_stale_intel = { who = from intel = relative_fleet } }
             # Replace the normal reversal weight, never multiply both.
             modifier = { factor = 1.4 sh_check_instead = yes sh_prior_caution = no }
-            modifier = { factor = 1.65 sh_prior_caution = yes }
+            modifier = { factor = 1.65 sh_prior_caution = yes sh_lesson39_wait = no sh_lesson39_recheck = no }
+            modifier = { factor = 1.95 sh_lesson39_recheck = yes }
+            modifier = { factor = 0.75 sh_lesson39_wait = yes }
             modifier = { factor = 1.35 has_country_flag = sh_verify_position@from }
             modifier = { factor = 0.55 is_difficulty > 4 has_country_flag = sh_production_review@from has_resource = { type = energy amount < 1200 } }
             modifier = { factor = 0.45 sh_focus28_unfinished = yes }

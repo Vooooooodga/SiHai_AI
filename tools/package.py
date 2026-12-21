@@ -74,6 +74,11 @@ def package(target):
                      'FLANK_TEXT WARNING_TITLE WARNING_TEXT UPGRADE_TITLE UPGRADE_TEXT').split()
             expected_keys = {'SIHAI_' + part for part in parts}
             expected_keys.update('SIHAI_RULES_'+str(i) for i in range(7))
+            expected_keys.update(('decision_sihai_journal', 'decision_sihai_journal_desc'))
+            expected_keys.update('SIHAI_JOURNAL_' + suffix for suffix in (
+                'TITLE', 'DESC', 'ENERGY', 'SCIENCE', 'SKIP', 'MID_OK', 'MID_LOW',
+                'MET', 'LATE', 'MISS', 'STOP'))
+            expected_keys.update(('SIHAI_WAR_OVERSTRETCH', 'SIHAI_WAR_STAND'))
             expected_keys.update(('sihai_opinion_route_kept', 'sihai_opinion_route_gap','sihai_opinion_aid_seen'))
             expected_keys.update(('decision_sihai_inbox', 'decision_sihai_inbox_desc', 'any_job_pop_group_trigger'))
             messages_by_name = {}
@@ -125,6 +130,11 @@ def package(target):
         'safeguard': ('events', 'common/scripted_triggers', 'common/scripted_effects'),
         'encounters': ('events','common/on_actions','common/scripted_effects','common/scripted_triggers'),
         'inbox': ('events','common/decisions'),
+        'war': ('common/game_rules',),
+        'journal': ('events', 'common/decisions', 'common/on_actions', 'common/scripted_triggers'),
+        'bridge': ('common/scripted_effects',),
+        'adaptation': ('common/scripted_effects', 'common/scripted_triggers'),
+        'investment': ('events', 'common/on_actions'),
         'reply': ('events',),
         'survey': ('events', 'common/on_actions', 'common/scripted_triggers', 'common/scripted_effects'),
         'hazard': ('common/scripted_triggers',),

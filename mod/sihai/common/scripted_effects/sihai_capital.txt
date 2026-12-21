@@ -15,6 +15,11 @@ sh_office28_allocate = {
         random_list = {
             46 = {
                 modifier = { factor = 1.4 num_commercial_pacts > 1 }
+                modifier = { factor = 1.4 has_country_flag = sh_inv39_growth }
+                modifier = { factor = 0.3 has_country_flag = sh_inv39_cut }
+                # Keep influence for a colony or several competing fronts.
+                modifier = { factor = 0.45 has_valid_civic = civic_private_prospectors ai_colonize_plans > 0 }
+                modifier = { factor = 0.5 has_country_flag = sh_many_fronts }
                 modifier = { factor = 1.25 has_country_flag = sh_learned_firm }
                 modifier = { factor = 0.45 has_country_flag = sh_strain_firm }
                 modifier = { factor = 0.55 has_country_flag = sh_office_added }
@@ -109,4 +114,10 @@ sh_bloc39_choose = {
             }
         }
     }
+}
+
+sh_inv39_clear = {
+    remove_country_flag = sh_inv39_wait
+    if = { limit = { is_variable_set = sh_inv39_base } clear_variable = sh_inv39_base }
+    if = { limit = { is_variable_set = sh_inv39_latest } clear_variable = sh_inv39_latest }
 }

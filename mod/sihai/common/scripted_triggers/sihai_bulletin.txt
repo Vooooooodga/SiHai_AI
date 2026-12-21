@@ -117,3 +117,19 @@ sh_verified_front = {
         }
     }
 }
+
+# C deciding whether to spend its own question on A's time-sensitive report.
+# At high difficulty stop repeating low-yield queries unless we have a
+# direct stake or our institutions require verification.
+sh_circuit39_skip = {
+    sh_028_active = yes
+    is_difficulty > 4
+    has_country_flag = sh_circuit39_twice@fromfrom
+    sh_role44_verify = no
+    NOR = {
+        has_defensive_pact = fromfrom
+        is_in_federation_with = fromfrom
+        sh_role44_stake = { PEER = fromfrom }
+        has_country_flag = sh_outlook_risk
+    }
+}

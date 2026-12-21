@@ -24,6 +24,9 @@ sh_bridge39_export = {
                 NOT = { has_country_flag = sh_consult39_rest }
             }
             sh_bridge39_clear = yes
+            # Count from sampling, not from delivery 24 days later. This
+            # permits the next annual request without a second same-year one.
+            set_timed_country_flag = { flag = sh_consult39_rest days = 359 }
             set_timed_country_flag = { flag = sh_ticket39 days = 60 }
             set_variable_to_random_value = { which = sh_ticket39_a min = 100 max = 999 rounded = yes }
             set_variable_to_random_value = { which = sh_ticket39_b min = 100 max = 999 rounded = yes }
@@ -63,22 +66,42 @@ sh_bridge39_export = {
             if = { limit = { sh_bridge39_gap = { AXIS = technology INTEL = intel_tech_relative_power } } log = "SIHAI39 gap_technology" }
             if = { limit = { sh_bridge39_gap = { AXIS = fleet INTEL = relative_fleet } } log = "SIHAI39 gap_fleet" }
             if = { limit = { sh_bridge39_gap = { AXIS = economy INTEL = intel_economy_relative_power } } log = "SIHAI39 gap_economy" }
+            if = { limit = { has_country_flag = sh_aim31_home } log = "SIHAI39 aim_home" }
+            if = { limit = { has_country_flag = sh_aim31_exchange } log = "SIHAI39 aim_exchange" }
+            if = { limit = { has_country_flag = sh_aim31_lab } log = "SIHAI39 aim_lab" }
+            if = { limit = { has_country_flag = sh_aim31_edge } log = "SIHAI39 aim_edge" }
+            if = { limit = { has_country_flag = sh_course48_stalled } log = "SIHAI39 stalled" }
+            if = { limit = { has_country_flag = sh_course48_term } log = "SIHAI39 committed" }
+            if = { limit = { has_country_flag = sh_input38_extended } log = "SIHAI39 extended" }
             log = "SIHAI39 DONE"
         }
         log = "SIHAI39 END"
     }
 }
+# No receipt without the sampled country's still-valid request. Neither
+# path can change the master state. Re-read eligibility at delivery.
 sh_bridge39_accept = {
+    set_country_flag = sh_offer39_$AXIS$
     if = {
         limit = {
             is_multiplayer = no sh_028_active = yes is_nomadic = no
-            has_country_flag = sh_ticket39
-            NOT = { has_country_flag = sh_consult39_rest }
+            has_country_flag = sh_ticket39 has_country_flag = sh_consult39_rest
             sh_mode30_civil = yes
+            OR = {
+                AND = { has_country_flag = sh_offer39_home sh_admission39_home = yes }
+                AND = { has_country_flag = sh_offer39_lab sh_admission39_lab = yes }
+                AND = { has_country_flag = sh_offer39_edge sh_admission39_edge = yes }
+                AND = { has_country_flag = sh_offer39_exchange sh_admission39_exchange = yes }
+            }
         }
+        log = "SIHAI39 ADVICE $AXIS$ \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
         sh_bridge39_forget = yes
-        set_timed_country_flag = { flag = sh_consult39_rest days = 360 }
         set_timed_country_flag = { flag = sh_advice39_$AXIS$ days = 360 }
-        log = "SIHAI39 ADVICE $AXIS$"
     }
+    else_if = {
+        limit = { has_country_flag = sh_ticket39 }
+        log = "SIHAI39 VETO $AXIS$ \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
+        sh_bridge39_clear = yes
+    }
+    remove_country_flag = sh_offer39_$AXIS$
 }

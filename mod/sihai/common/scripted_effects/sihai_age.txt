@@ -16,6 +16,8 @@ sh_erase_assessment = {
     remove_country_flag = sh_fleet_flip@$PARTY$
     remove_country_flag = sh_prior_choice@$PARTY$
     remove_country_flag = sh_prior_recheck@$PARTY$
+    remove_country_flag = sh_lesson39_short@$PARTY$
+    remove_country_flag = sh_lesson39_long@$PARTY$
     sh_view28_posture_end = { PARTY = $PARTY$ }
     remove_country_flag = sh_trend_rest@$PARTY$
     sh_trend_clear_axis = { AXIS = fleet PEER = $PARTY$ }

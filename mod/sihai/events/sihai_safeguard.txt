@@ -89,6 +89,14 @@ country_event = {
     trigger = {
         has_country_flag = sh_veil45_pending
         sh_mask45_quiet = yes
+        sh_mask45_funded = yes
+        # Avoid hiding the only available home formation while exposed.
+        NOR = {
+            has_country_flag = sh_edge_gap
+            has_country_flag = sh_screen
+            has_country_flag = sh_alert_unknown
+            has_country_flag = sh_hit_unknown
+        }
         sh_executive_room = yes
         has_first_contact_dlc = yes
         exists = from
@@ -106,6 +114,7 @@ country_event = {
                 limit = {
                     has_fleet_flag = sh_veil45_candidate@root
                     sh_veil45_candidate = yes
+                    sh_sortie28_reserve = yes
                 }
                 remove_fleet_flag = sh_veil45_candidate@root
                 root = { sh_strategy_spend = yes }

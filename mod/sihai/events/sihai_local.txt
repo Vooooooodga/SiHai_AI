@@ -10,6 +10,8 @@ country_event = {
         OR = { has_country_flag = sh_edge_gap has_country_flag = sh_edge_patrol }
     }
     immediate = {
+        # The second sample must concern the same named country. No
+        # reference to its covert plan, private fleet value or civic.
         remove_country_flag = sh_edge_check@from
         sh_sample_edge = yes
         # Keep the source until this second sighting expires. No third check.
@@ -35,6 +37,30 @@ country_event = {
             }
             else = { sh_hedge28_review = yes }
         }
+        if = {
+            limit = {
+                has_country_flag = sh_edge39_first@from
+                has_country_flag = sh_edge_gap
+                is_difficulty > 3
+                sh_028_active = yes
+                is_at_war = no
+                NOT = { has_truce = from }
+                sh_trend_fresh = { PEER = from INTEL = relative_fleet }
+                relative_power = { who = from category = fleet value < equivalent }
+                # The same neighbour must also have overtly challenged us
+                # or overtaken a previously observed parity estimate.
+                OR = {
+                    has_country_flag = sh_incoming_claim@from
+                    has_country_flag = sh_worsening@from
+                    AND = { has_rival = from has_country_flag = sh_outmatched@from }
+                }
+                NOT = { has_country_flag = sh_edge39_rest }
+            }
+            set_timed_country_flag = { flag = sh_edge39_rest days = 360 }
+            set_timed_country_flag = { flag = sh_edge39_watch days = 35 }
+            log = "SIHAI BORDER suspected buildup [Root.GetName] / [From.GetName]"
+        }
+        remove_country_flag = sh_edge39_first@from
         if = {
             limit = { NOR = { has_country_flag = sh_edge_gap has_country_flag = sh_edge_patrol } }
             log = "SIHAI BORDER NO CURRENT CONTACT"

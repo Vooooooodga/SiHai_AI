@@ -1,0 +1,24 @@
+# Stellaris 4.6.2 common/game_rules/00_rules.txt. THIS = country.
+# Keep stock ethics vetoes for every country. No change to declaring war,
+# joining defenders, picking an enemy or accepting the principal peace deal.
+ai_will_join_offensive_wars = {
+    custom_tooltip = {
+        fail_text = REFUSE_JOIN_OFFENSIVE_WAR
+        is_pacifist = no
+    }
+    custom_tooltip = {
+        fail_text = SIHAI_WAR_OVERSTRETCH
+        sh_war39_decline_front = no
+    }
+}
+
+ai_will_leave_wars = {
+    custom_tooltip = {
+        fail_text = REFUSE_LEAVE_MILITARIST
+        is_militarist = no
+    }
+    custom_tooltip = {
+        fail_text = SIHAI_WAR_STAND
+        sh_war39_keep_support = no
+    }
+}

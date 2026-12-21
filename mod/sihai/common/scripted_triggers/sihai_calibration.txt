@@ -6,3 +6,19 @@ sh_prior_caution = {
     sh_028_active = yes
     sh_fleet_prior = yes
 }
+
+# Do not compare a current rival score or look through the fog. A reversal
+# after acting on stale parity calls for earlier scrutiny. A reversal after
+# budgeting against old inferiority favours waiting on a staffed network.
+sh_lesson39_recheck = {
+    sh_prior_caution = yes
+    has_country_flag = sh_lesson39_short@from
+    OR = { is_difficulty > 5 sh_role44_verify = yes sh_pass37_security = yes }
+}
+sh_lesson39_wait = {
+    sh_prior_caution = yes
+    has_country_flag = sh_lesson39_long@from
+    sh_inquest28_urgent = no
+    NOR = { has_country_flag = sh_incoming_claim@from has_country_flag = sh_edge_patrol }
+    OR = { is_difficulty > 5 is_pacifist = yes is_megacorp = yes }
+}

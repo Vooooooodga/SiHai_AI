@@ -249,6 +249,9 @@ sh_front41_choose = {
 
 # A watch is a dated observation, not a continuing military order.
 sh_mask45_clear = {
+    remove_country_flag = sh_mask39_pending
+    remove_country_flag = sh_mask39_yard
+    remove_country_flag = sh_mask39_launch
     remove_country_flag = sh_veil45_pending
     remove_country_flag = sh_mask45_low
     remove_country_flag = sh_mask45_buffer
@@ -269,7 +272,10 @@ sh_mask45_review = {
                 sh_yard_alternative = yes
             }
             if = {
-                limit = { any_neighbor_country = { sh_mask45_pressure = yes } }
+                limit = {
+                    any_neighbor_country = { sh_mask45_pressure = yes }
+                    NOR = { has_country_flag = sh_mask45_watch has_country_flag = sh_mask39_lock }
+                }
                 random_neighbor_country = {
                     limit = { sh_mask45_pressure = yes }
                     root = {
@@ -287,6 +293,12 @@ sh_mask45_review = {
                                     OR = { has_country_flag = sh_aim31_lab has_country_flag = sh_aim31_exchange }
                                 }
                                 sh_strategy_spend = yes
+                                # Preserve a lock past the original peer record, even on
+                                # interruption. A new contact cannot inherit its callback.
+                                remove_country_flag = sh_mask39_launch
+                                set_timed_country_flag = { flag = sh_mask39_lock days = 420 }
+                                set_timed_country_flag = { flag = sh_mask39_pending days = 128 }
+                                country_event = { id = sihaiwater.6392 days = 115 scopes = { from = prev } }
                                 set_timed_country_flag = { flag = sh_mask45_low days = 330 }
                                 set_timed_country_flag = { flag = sh_mask45_buffer days = 120 }
                                 set_timed_country_flag = { flag = sh_mask45_watch days = 410 }
@@ -315,6 +327,14 @@ sh_mask45_review = {
                     has_country_flag = sh_mask45_watch
                     NOT = { has_country_flag = sh_edge_gap }
                     any_neighbor_country = { sh_mask45_opening = yes }
+                    NOT = { any_neighbor_country = { sh_mask45_pressure = yes } }
+                    # Old saves have no launch tracker. New planners need a
+                    # delivery or substantial existing forces before escalation.
+                    OR = {
+                        NOT = { has_country_flag = sh_mask39_lock }
+                        has_country_flag = sh_mask39_launch
+                        used_naval_capacity_percent >= 0.70
+                    }
                 }
                 sh_strategy_spend = yes
                 remove_country_flag = sh_mask45_watch

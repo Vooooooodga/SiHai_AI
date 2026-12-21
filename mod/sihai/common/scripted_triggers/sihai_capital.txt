@@ -18,11 +18,19 @@ sh_office28_market = {
     sh_office28_funds = yes
     has_country_flag = sh_bill_firm
     has_resource = { type = energy amount > 1000 }
+    OR = {
+        NOT = { has_country_flag = sh_inv39_cut }
+        AND = {
+            has_resource = { type = influence amount > 300 }
+            resource_income_compare = { resource = trade value > 5 }
+            resource_income_compare = { resource = energy value > 8 }
+        }
+    }
     has_resource = { type = trade amount > 500 }
     NOT = { has_country_flag = sh_progress_firm }
     any_relation = {
         has_communications = root
-        sh_028_active = yes
+        OR = { sh_028_active = yes sh_player28_gate = yes }
         is_country_type = default
         is_gestalt = no
         has_commercial_pact = root

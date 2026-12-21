@@ -194,7 +194,7 @@ sh_aim31_choose = {
                 modifier = { factor = 1.85 sh_direction34_home_civic = yes }
                 modifier = { factor = 1.45 sh_direction34_home_authority = yes }
                 modifier = { factor = 1.35 sh_context39_home = yes }
-                modifier = { factor = 1.5 has_country_flag = sh_advice39_home sh_mode30_civil = yes }
+                modifier = { factor = 1.5 has_country_flag = sh_advice39_home sh_mode30_civil = yes sh_admission39_home = yes }
                 modifier = { factor = 1.12 sh_adapt39_prefer = { KIND = civic } }
                 modifier = { factor = 0.84 sh_adapt39_avoid = { KIND = civic } }
                 modifier = { factor = 1.1 sh_direction34_home_civic = no has_ai_personality = xenophobic_isolationists }
@@ -223,7 +223,7 @@ sh_aim31_choose = {
                 modifier = { factor = 1.85 sh_direction34_lab_civic = yes }
                 modifier = { factor = 1.45 sh_direction34_lab_authority = yes }
                 modifier = { factor = 1.35 sh_context39_lab = yes }
-                modifier = { factor = 1.5 has_country_flag = sh_advice39_lab sh_mode30_civil = yes }
+                modifier = { factor = 1.5 has_country_flag = sh_advice39_lab sh_mode30_civil = yes sh_admission39_lab = yes }
                 modifier = { factor = 1.12 sh_adapt39_prefer = { KIND = lab } }
                 modifier = { factor = 0.84 sh_adapt39_avoid = { KIND = lab } }
                 modifier = { factor = 1.1 sh_direction34_lab_civic = no has_ai_personality = erudite_explorers }
@@ -255,7 +255,7 @@ sh_aim31_choose = {
                 modifier = { factor = 1.85 sh_direction34_edge_civic = yes }
                 modifier = { factor = 1.45 sh_direction34_edge_authority = yes }
                 modifier = { factor = 1.35 sh_context39_edge = yes }
-                modifier = { factor = 1.5 has_country_flag = sh_advice39_edge sh_mode30_civil = yes }
+                modifier = { factor = 1.5 has_country_flag = sh_advice39_edge sh_mode30_civil = yes sh_admission39_edge = yes }
                 modifier = { factor = 1.12 sh_adapt39_prefer = { KIND = site } }
                 modifier = { factor = 0.84 sh_adapt39_avoid = { KIND = site } }
                 modifier = { factor = 1.1 sh_direction34_edge_civic = no has_ai_personality_behaviour = conqueror }
@@ -285,7 +285,7 @@ sh_aim31_choose = {
                 modifier = { factor = 1.85 sh_direction34_exchange_civic = yes }
                 modifier = { factor = 1.45 sh_direction34_exchange_authority = yes }
                 modifier = { factor = 1.35 sh_context39_exchange = yes }
-                modifier = { factor = 1.5 has_country_flag = sh_advice39_exchange sh_mode30_civil = yes }
+                modifier = { factor = 1.5 has_country_flag = sh_advice39_exchange sh_mode30_civil = yes sh_admission39_exchange = yes }
                 modifier = { factor = 1.12 sh_adapt39_prefer = { KIND = pact } }
                 modifier = { factor = 0.84 sh_adapt39_avoid = { KIND = pact } }
                 modifier = { factor = 1.1 sh_direction34_exchange_civic = no OR = { has_ai_personality = federation_builders has_ai_personality = peaceful_traders has_ai_personality = hive_mind_friend } }
@@ -388,7 +388,7 @@ sh_propose = {
             modifier = { factor = 1.2 has_country_flag = sh_stakes39_share }
             modifier = { factor = 1.16 sh_adapt39_prefer = { KIND = lab } NOT = { has_country_flag = sh_learned_lab } }
             modifier = { factor = 0.78 sh_adapt39_avoid = { KIND = lab } NOR = { has_country_flag = sh_strain_lab has_country_flag = sh_account28_soft_lab } }
-            modifier = { factor = 1.25 has_country_flag = sh_advice39_lab sh_mode30_civil = yes }
+            modifier = { factor = 1.25 has_country_flag = sh_advice39_lab sh_mode30_civil = yes sh_admission39_lab = yes }
             modifier = { factor = 1.35 is_difficulty > 2 has_country_flag = sh_learned_lab }
             modifier = { factor = 0.5 is_difficulty > 2 has_country_flag = sh_strain_lab }
             modifier = {
@@ -420,7 +420,7 @@ sh_propose = {
             modifier = { factor = 1.2 has_country_flag = sh_stakes39_local }
             modifier = { factor = 1.16 sh_adapt39_prefer = { KIND = civic } NOT = { has_country_flag = sh_learned_civic } }
             modifier = { factor = 0.78 sh_adapt39_avoid = { KIND = civic } NOR = { has_country_flag = sh_strain_civic has_country_flag = sh_account28_soft_civic } }
-            modifier = { factor = 1.25 has_country_flag = sh_advice39_home sh_mode30_civil = yes }
+            modifier = { factor = 1.25 has_country_flag = sh_advice39_home sh_mode30_civil = yes sh_admission39_home = yes }
             modifier = { factor = 1.35 is_difficulty > 2 has_country_flag = sh_learned_civic }
             modifier = { factor = 0.5 is_difficulty > 2 has_country_flag = sh_strain_civic }
             modifier = {
@@ -448,7 +448,7 @@ sh_propose = {
             modifier = { factor = 1.2 has_country_flag = sh_stakes39_share }
             modifier = { factor = 1.16 sh_adapt39_prefer = { KIND = firm } NOT = { has_country_flag = sh_learned_firm } }
             modifier = { factor = 0.78 sh_adapt39_avoid = { KIND = firm } NOR = { has_country_flag = sh_strain_firm has_country_flag = sh_account28_soft_firm } }
-            modifier = { factor = 1.25 has_country_flag = sh_advice39_exchange sh_mode30_civil = yes }
+            modifier = { factor = 1.25 has_country_flag = sh_advice39_exchange sh_mode30_civil = yes sh_admission39_exchange = yes }
             modifier = { factor = 1.35 is_difficulty > 2 has_country_flag = sh_learned_firm }
             modifier = { factor = 0.5 is_difficulty > 2 has_country_flag = sh_strain_firm }
             modifier = {
@@ -499,7 +499,7 @@ sh_propose = {
             modifier = { factor = 1.2 has_country_flag = sh_stakes39_share }
             modifier = { factor = 1.16 sh_adapt39_prefer = { KIND = pact } NOT = { has_country_flag = sh_learned_pact } }
             modifier = { factor = 0.78 sh_adapt39_avoid = { KIND = pact } NOR = { has_country_flag = sh_strain_pact has_country_flag = sh_account28_soft_pact } }
-            modifier = { factor = 1.25 has_country_flag = sh_advice39_exchange sh_mode30_civil = yes }
+            modifier = { factor = 1.25 has_country_flag = sh_advice39_exchange sh_mode30_civil = yes sh_admission39_exchange = yes }
             modifier = { factor = 1.35 is_difficulty > 2 has_country_flag = sh_learned_pact }
             modifier = { factor = 0.5 is_difficulty > 2 has_country_flag = sh_strain_pact }
             modifier = { factor = 0.55 has_country_flag = sh_uneasy }
@@ -526,7 +526,7 @@ sh_propose = {
             modifier = { factor = 1.2 has_country_flag = sh_stakes39_local }
             modifier = { factor = 1.16 sh_adapt39_prefer = { KIND = site } NOT = { has_country_flag = sh_learned_site } }
             modifier = { factor = 0.78 sh_adapt39_avoid = { KIND = site } NOR = { has_country_flag = sh_strain_site has_country_flag = sh_account28_soft_site } }
-            modifier = { factor = 1.25 has_country_flag = sh_advice39_edge sh_mode30_civil = yes }
+            modifier = { factor = 1.25 has_country_flag = sh_advice39_edge sh_mode30_civil = yes sh_admission39_edge = yes }
             modifier = { factor = 1.35 is_difficulty > 2 has_country_flag = sh_learned_site }
             modifier = { factor = 0.5 is_difficulty > 2 has_country_flag = sh_strain_site }
             modifier = { factor = 0.55 has_country_flag = sh_uneasy }
@@ -1193,7 +1193,7 @@ sh_gap32_reset = {
     remove_country_flag = sh_repair32_consumer_goods
     remove_country_flag = sh_repair32_tried
 }
-# Called only for a matching, independently measured end product.
+# Called only for a matching, independently measured input or end product.
 # Compare the current balance with the most recent regular observation.
 sh_input38_outlook = {
     export_trigger_value_to_variable = {
@@ -1231,10 +1231,28 @@ sh_input38_forecast = {
             NOT = { has_country_flag = sh_input38_extended }
             is_variable_set = sh_input38_stock
             sh_gap32_ready = yes
-            sh_treasury = yes
         }
         if = {
             limit = {
+                has_country_flag = sh_input38_energy has_country_flag = sh_gap32_energy
+                sh_gap32_energy = yes
+                sh_input39_matching = yes
+            }
+            # The treasury needs strictly more than 350 / 250. Never use
+            # an expected surplus as current spending authority.
+            sh_input38_outlook = { GOOD = energy LIMIT = 351 }
+        }
+        else_if = {
+            limit = {
+                has_country_flag = sh_input38_minerals has_country_flag = sh_gap32_minerals
+                sh_gap32_energy = no sh_gap32_minerals = yes
+                sh_input39_matching = yes
+            }
+            sh_input38_outlook = { GOOD = minerals LIMIT = 251 }
+        }
+        else_if = {
+            limit = {
+                sh_treasury = yes
                 has_country_flag = sh_input38_edge has_country_flag = sh_input38_organics
                 has_country_flag = sh_gap32_food sh_gap32_food = yes
             }
@@ -1242,6 +1260,7 @@ sh_input38_forecast = {
         }
         else_if = {
             limit = {
+                sh_treasury = yes
                 has_country_flag = sh_input38_edge has_country_flag = sh_input38_hulls
                 has_country_flag = sh_gap32_alloys sh_gap32_alloys = yes
             }
@@ -1249,6 +1268,7 @@ sh_input38_forecast = {
         }
         else_if = {
             limit = {
+                sh_treasury = yes
                 has_country_flag = sh_input38_lab has_country_flag = sh_input38_consumer_goods
                 has_country_flag = sh_gap32_consumer_goods sh_gap32_consumer_goods = yes
             }
@@ -1714,12 +1734,7 @@ sh_input38_account = {
             limit = {
                 has_country_flag = sh_input38_$STEP$
                 is_variable_set = sh_input38_stock is_variable_set = sh_input38_net
-                OR = {
-                    AND = { has_country_flag = sh_input38_lab has_country_flag = sh_aim31_lab }
-                    AND = { has_country_flag = sh_input38_home has_country_flag = sh_aim31_home }
-                    AND = { has_country_flag = sh_input38_exchange has_country_flag = sh_aim31_exchange }
-                    AND = { has_country_flag = sh_input38_edge has_country_flag = sh_aim31_edge }
-                }
+                sh_input39_matching = yes
             }
             if = {
                 limit = { OR = { check_variable = { which = sh_input38_now value > sh_input38_stock } check_variable = { which = sh_input38_flow value > sh_input38_net } } }

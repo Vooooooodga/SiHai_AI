@@ -1243,3 +1243,13 @@ sh_d35_hold = {
     has_country_flag = sh_d35_unresolved
     OR = { sh_tight_energy = yes sh_tight_food = yes sh_tight_minerals = yes sh_tight_consumer_goods = yes }
 }
+
+# Never carry output evidence across a change of national goal.
+sh_input39_matching = {
+    OR = {
+        AND = { has_country_flag = sh_input38_lab has_country_flag = sh_aim31_lab }
+        AND = { has_country_flag = sh_input38_home has_country_flag = sh_aim31_home }
+        AND = { has_country_flag = sh_input38_exchange has_country_flag = sh_aim31_exchange }
+        AND = { has_country_flag = sh_input38_edge has_country_flag = sh_aim31_edge }
+    }
+}
