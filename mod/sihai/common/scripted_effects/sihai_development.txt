@@ -50,6 +50,43 @@ sh_dev_stop = {
 }
 # Only store before/after values on our own planet and in its owner's accounts.
 # For a research site, the resource being tested is the civilian input.
+# Planet only. One reading at designation, one at the final review.
+# A research world's output is science, not the national CG account.
+# These expensive reads must never be in a per-candidate budget trigger.
+sh_yield76_material = {
+    export_trigger_value_to_variable = {
+        trigger = planet_resource_compare parameters = { resource = $ACCOUNT$ type = balance }
+        variable = $OUT$
+    }
+}
+sh_yield76_science = {
+    export_trigger_value_to_variable = {
+        trigger = planet_resource_compare parameters = { resource = engineering_research type = produces }
+        variable = sh_yield76_eng
+    }
+    export_trigger_value_to_variable = {
+        trigger = planet_resource_compare parameters = { resource = physics_research type = produces }
+        variable = sh_yield76_phys
+    }
+    export_trigger_value_to_variable = {
+        trigger = planet_resource_compare parameters = { resource = society_research type = produces }
+        variable = sh_yield76_soc
+    }
+    if = {
+        limit = {
+            is_variable_set = sh_yield76_eng
+            is_variable_set = sh_yield76_phys
+            is_variable_set = sh_yield76_soc
+        }
+        set_variable = { which = $OUT$ value = sh_yield76_eng }
+        change_variable = { which = $OUT$ value = sh_yield76_phys }
+        change_variable = { which = $OUT$ value = sh_yield76_soc }
+    }
+    if = { limit = { is_variable_set = sh_yield76_eng } clear_variable = sh_yield76_eng }
+    if = { limit = { is_variable_set = sh_yield76_phys } clear_variable = sh_yield76_phys }
+    if = { limit = { is_variable_set = sh_yield76_soc } clear_variable = sh_yield76_soc }
+}
+
 sh_dev_baseline = {
     sh_dev_clear_site = { WHO = root }
     export_trigger_value_to_variable = {
@@ -204,6 +241,10 @@ sh_dev_midpoint = {
         }
         set_timed_carrier_flag = { flag = sh_dev_mid@from days = 380 }
         if = {
+            limit = { from = { is_difficulty > 2 } sh_yield76_unstaffed = yes }
+            log = "SIHAI76 SITE open jobs, top-up withheld"
+        }
+        else_if = {
             limit = {
                 OR = {
                     NOR = { has_carrier_flag = sh_eval_col_factory has_carrier_flag = sh_eval_col_foundry }
@@ -233,6 +274,14 @@ sh_dev_midpoint = {
 # national account separately, since unrelated events can change the balance.
 sh_dev_compare = {
     if = { limit = { has_carrier_flag = sh_ore28_review@from } sh_site74_compare = yes }
+    else_if = {
+        limit = { from = { is_difficulty > 2 } is_variable_set = sh_yield76_before }
+        if = {
+            limit = { has_carrier_flag = sh_eval_col_research }
+            sh_yield76_science = { OUT = sh_yield76_after }
+        }
+        else = { sh_yield76_material = { ACCOUNT = $ACCOUNT$ OUT = sh_yield76_after } }
+    }
     sh_crew31_update = yes
     export_trigger_value_to_variable = {
         trigger = total_workforce_with_job_tag
@@ -312,6 +361,43 @@ sh_dev_compare = {
                 }
                 log = "SIHAI DEVELOPMENT employment missing, prior lesson retained"
             }
+            # Only learn a positive lesson with higher local output.
+            # Likewise, do not blame a productive colony for a national loss.
+            # The dedicated mining construction review has its own receipts.
+            else_if = {
+                limit = {
+                    is_difficulty > 2
+                    root = {
+                        NOT = { has_carrier_flag = sh_ore28_review@from }
+                        OR = {
+                            NOT = { is_variable_set = sh_yield76_before }
+                            NOT = { is_variable_set = sh_yield76_after }
+                        }
+                    }
+                }
+                log = "SIHAI76 SITE $PRODUCT$ local reading unavailable"
+            }
+            else_if = {
+                limit = {
+                    is_difficulty > 2
+                    root = { NOT = { has_carrier_flag = sh_ore28_review@from } }
+                    OR = {
+                        AND = {
+                            OR = {
+                                AND = { has_country_flag = sh_dev_research check_variable = { which = sh_dev_net_after value >= 0 } }
+                                AND = { NOT = { has_country_flag = sh_dev_research } check_variable = { which = sh_dev_net_after value > sh_dev_net_before } }
+                            }
+                            root = { check_variable = { which = sh_yield76_after value <= sh_yield76_before } }
+                        }
+                        AND = {
+                            check_variable = { which = sh_dev_net_after value < sh_dev_net_before }
+                            check_variable = { which = sh_dev_net_after value < 0 }
+                            root = { check_variable = { which = sh_yield76_after value >= sh_yield76_before } }
+                        }
+                    }
+                }
+                log = "SIHAI76 SITE $PRODUCT$ conflicting returns"
+            }
             else_if = {
                 limit = { is_difficulty > 2 }
                 # One short-lived lesson per product. Mixed evidence is neutral.
@@ -389,6 +475,8 @@ sh_dev_area = {
     }
 }
 sh_dev_clear_site = {
+    if = { limit = { is_variable_set = sh_yield76_before } clear_variable = sh_yield76_before }
+    if = { limit = { is_variable_set = sh_yield76_after } clear_variable = sh_yield76_after }
     if = { limit = { is_variable_set = sh_site74_base } clear_variable = sh_site74_base }
     if = { limit = { is_variable_set = sh_site74_now } clear_variable = sh_site74_now }
     if = { limit = { is_variable_set = sh_crew31_before } clear_variable = sh_crew31_before }

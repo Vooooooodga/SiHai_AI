@@ -4,8 +4,8 @@ from collections import Counter, defaultdict
 from pathlib import Path
 import re
 
-LINE = re.compile(r'\[(\d+\.\d+\.\d+)\] Log effect, .*?\. SIHAI(39|44|50|71|72|73|74|75)? (.+)$')
-SESSION = re.compile(r'(?:START (0\.72\.[01]|0\.7[345]\.0) single player|NATIVE RESUME (0\.72\.[01]|0\.7[345]\.0))')
+LINE = re.compile(r'\[(\d+\.\d+\.\d+)\] Log effect, .*?\. SIHAI(39|44|50|71|72|73|74|75|76)? (.+)$')
+SESSION = re.compile(r'(?:START (0\.72\.[01]|0\.7[3456]\.0) single player|NATIVE RESUME (0\.72\.[01]|0\.7[3456]\.0))')
 PACT = re.compile(r'PACT (?:signed (?:commercial|research|non_aggression|defensive|migration)|ended commercial)')
 STEP = set(("annual counting defence deferred direction_ended expired feasible forecast hold "
             "input_lapsed input_ready input_wait invested investment_busy jobs no_direction "
@@ -29,6 +29,28 @@ DOCTRINE = set("ward assimilation legion swarm purifier parliament technocracy".
 AID = ("AID no eligible home reserve", "AID candidate with reserve", "AID watch opened",
        "AID left origin", "AID arrival observed", "AID observed combat",
        "AID reserve, route or capital veto", "INQUIRY frontier address retired")
+# A booking, a hire and a change in net production are different observations.
+# The game does not give these lines an annual proposal ID. Count separately.
+ROLE = r'(?:miner|farmer|technician|artisan|foundry)'
+JOB_STAGE = re.compile(r'JOBS (?:booking|300 redirect candidate|302 seek alternate) ' + ROLE)
+JOB_FOLLOWUP = re.compile(r'STAFF 90 ' + ROLE + r' (?:employment and local balance higher|'
+                          r'employment higher without local balance gain, (?:compare other sites|no redirect)|'
+                          r'local balance comparison unavailable)')
+JOB_REVIEW = re.compile(r'STAFF ' + ROLE + r' (?:booked day 360|day 360 (?:recovery, release site|'
+                        r'balance gain unconfirmed|labour still missing|no additional restraint|'
+                        r'changed capacity|capacity unavailable|prior episode unavailable))')
+SITE_STAGE = re.compile(r'DEVELOPMENT (?:energy|minerals|food|alloys|consumer_goods|research) '
+                        r'(?:start|encourage|caution|mixed|insufficient readings)')
+JOB_EVENTS = {'JOBS completion', 'JOBS 60 employment and local balance above booking',
+              'JOBS 60 no joint increase over booking', 'JOBS 105 colony confirmed',
+              'JOBS 105 capital confirmed', 'JOBS 300 site or capacity unconfirmed',
+              'JOBS 302 site or staffing decision unavailable', 'JOBS 302 no suitable local or redirect decision',
+              'STAFF unresolved vacancy and deficit', 'STAFF 90 employment not higher',
+              'STAFF 90 employment higher', 'STAFF followup day 90'}
+SITE76 = re.compile(r'SITE (?:energy|minerals|food|alloys|consumer_goods|research) (?:local reading unavailable|conflicting returns)')
+STAFF76 = re.compile(r'STAFF (?:miner|farmer|technician|artisan|foundry) (?:immediate gain lost, release provisional lock|require alternate after failed review)')
+NOTICES76 = {'FRONT offensive permission withdrawn', 'FRONT relief permission spent',
+             'AID retained original mandate', 'SITE open jobs, top-up withheld'}
 TRACK = {('75','DOCTRINE'),('71','PROPOSAL'),('71','CIVIL'),('39','ADVICE'),('39','VETO'),
          ('44','STEP'),('44','SELECT'),('44','ENACT'),('44','CHECKPOINT'),('72','HEARING'),
          ('72','INQUIRY'),('50','OBS'),('73','LAB'),('73','CIVIC')}
@@ -80,6 +102,8 @@ def classify(rows):
             return 'wait_unresolved' if len(rows)==3 else 'early_action_during_wait'
         if inquiry[1][0] != start+80 or rows[3][1] != 'INQUIRY':
             return 'check_inquiry_window'
+        if inquiry[1][1] == 'purpose expired':
+            return 'purpose_withdrawal' if len(rows)==4 else 'action_after_expiry'
         if inquiry[1][1] in ('direct caution','partner caution'):
             return 'caution_withdrawal' if len(rows)==4 else 'action_after_caution'
         if inquiry[1][1] not in ('direct resume','unknown resume'):
@@ -200,10 +224,22 @@ def review(path):
                 counts['date_rollback_without_load_marker'] += 1
             previous = when
             cells = text.split()
+            if version == '76':
+                if SITE76.fullmatch(text) or STAFF76.fullmatch(text) or text in NOTICES76:
+                    decisions[epoch,text] += 1
+                else:
+                    counts['unrecognised_76_record'] += 1
+                continue
             if version == '75' and text in ('FRONT capital contact','FRONT renewed contact'):
                 decisions[epoch,text] += 1
                 continue
+            if version == '72' and (JOB_REVIEW.fullmatch(text) or text == 'STAFF day 360 observation invalidated'):
+                decisions[epoch,text] += 1
+                continue
             if not version:
+                if text in JOB_EVENTS or JOB_STAGE.fullmatch(text) or JOB_FOLLOWUP.fullmatch(text) or SITE_STAGE.fullmatch(text):
+                    decisions[epoch,text] += 1
+                    continue
                 # These callbacks can contain names. Report only the fixed label.
                 for label in AID:
                     if text == label or text.startswith(label + ' '):
@@ -243,7 +279,7 @@ def review(path):
             key = tuple(int(c.split('.')[0]) for c in cells[-4:])
             rows[epoch,key].append((when,cells[0],' '.join(cells[1:-4])))
     if not epoch or not (rows or pacts or late or decisions):
-        raise ValueError('Missing supported 0.72.x/0.73.0/0.74.0/0.75.0 session marker or native records')
+        raise ValueError('Missing supported 0.72.x/0.73.0/0.74.0/0.75.0/0.76.0 session marker or native records')
     for (epoch_id,key), batch in rows.items():
         # Diagnostic observations cannot authorize, promote or rescind a bill.
         core = [row for row in batch if row[1] not in SIGNALS and row[1] not in ('STEP','DOCTRINE')]

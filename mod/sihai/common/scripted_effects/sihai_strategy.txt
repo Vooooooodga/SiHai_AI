@@ -123,6 +123,10 @@ sh_specialise_world = {
             # change can occupy the national development window.
             root = { sh_strategy_spend = yes }
             sh_dev_baseline = { PRODUCT = $RESOURCE$ ACCOUNT = $RESOURCE$ }
+            if = {
+                limit = { root = { is_difficulty > 2 } }
+                sh_yield76_material = { ACCOUNT = $RESOURCE$ OUT = sh_yield76_before }
+            }
             export_trigger_value_to_variable = {
                 trigger = num_districts
                 parameters = { type = $DISTRICT$ }
@@ -200,7 +204,7 @@ sh_choose_industry = {
             modifier = { factor = 1.5 has_resource = { type = consumer_goods amount < 120 } }
             modifier = { factor = 1.35 is_egalitarian = yes }
             modifier = { factor = 0.45 has_country_flag = sh_process_strain }
-            sh_redirect_world = { SITE = sh_factory_site PEOPLE = sh_artisan_people PRODUCT = consumer_goods ACCOUNT = consumer_goods TYPE = col_factory FIELD = sh_industry_goods }
+            sh_redirect_world = { SITE = sh_factory_site PEOPLE = sh_artisan_people PRODUCT = consumer_goods ACCOUNT = consumer_goods TYPE = col_factory FIELD = sh_industry_goods LAB = no }
         }
         24 = {
             modifier = { factor = 1.6 is_megacorp = yes }

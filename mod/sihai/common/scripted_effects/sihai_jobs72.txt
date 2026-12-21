@@ -25,6 +25,27 @@ sh_jobs72_book = {
                 limit = { check_variable = { which = sh_staff68_after value > sh_staff68_before } }
                 set_variable = { which = sh_jobs72_net value = sh_staff68_after }
             }
+            # A same-day gain can vanish by day 90. Release just that
+            # provisional 730-day national lock, never a later project,
+            # the 100-day action cooldown, or this site's own retry ban.
+            if = {
+                limit = {
+                    has_planet_flag = sh_staff76_lock_$JOB$@from
+                    has_planet_flag = sh_jobs47_$JOB$@from
+                    has_planet_flag = sh_j31_retry_$JOB$@from
+                    has_planet_flag = sh_staff29_hold
+                    check_variable = { which = sh_jobs66_base_$GOOD$ value <= sh_jobs47_before }
+                    from = {
+                        has_country_flag = sh_task290_jobs
+                        has_country_flag = sh_local_lock
+                        NOT = { has_country_flag = sh_dev_live }
+                        timed_flag_days_left = { flag = sh_local_lock value = 640 }
+                    }
+                }
+                remove_planet_flag = sh_staff76_lock_$JOB$@from
+                from = { remove_country_flag = sh_local_lock }
+                log = "SIHAI76 STAFF $JOB$ immediate gain lost, release provisional lock"
+            }
             # Reserve the callback separately from evidence. Revoking the
             # evidence must never let an old callback assess a new episode.
             set_timed_planet_flag = { flag = sh_jobs72_window days = 280 }

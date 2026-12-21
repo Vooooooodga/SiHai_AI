@@ -165,6 +165,20 @@ country_event = {
             if = { limit = { has_country_flag = sh_trace44_live } sh_bridge42_withdraw = yes }
             log = "SIHAI72 INQUIRY authority lost"
         }
+        # The direction can still be legal after the particular project
+        # has lapsed. Do not let another project inherit that hearing.
+        else_if = {
+            limit = {
+                OR = {
+                    AND = { has_country_flag = sh_advice39_edge OR = { sh_site70_build = no sh_asset_plan = no } }
+                    AND = { has_country_flag = sh_exchange67_guide_firm sh_new_capital = no }
+                    AND = { has_country_flag = sh_exchange67_guide_pact sh_coalition = no }
+                }
+            }
+            log = "SIHAI72 INQUIRY purpose expired [This.sh_trace44_a] [This.sh_trace44_b] [This.sh_trace44_c] [This.sh_trace44_d]"
+            remove_country_flag = sh_n71_hearing
+            sh_bridge42_withdraw = yes
+        }
         else_if = {
             limit = {
                 sh_trend_fresh = { PEER = from INTEL = relative_fleet }

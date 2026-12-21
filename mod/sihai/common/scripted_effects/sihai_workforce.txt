@@ -26,6 +26,14 @@ sh_redirect_world = {
             # change can occupy the national development window.
             root = { sh_strategy_spend = yes }
             sh_dev_baseline = { PRODUCT = $PRODUCT$ ACCOUNT = $ACCOUNT$ }
+            if = {
+                limit = { root = { is_difficulty > 2 } }
+                if = {
+                    limit = { always = $LAB$ }
+                    sh_yield76_science = { OUT = sh_yield76_before }
+                }
+                else = { sh_yield76_material = { ACCOUNT = $ACCOUNT$ OUT = sh_yield76_before } }
+            }
             set_colony_type = $TYPE$
             if = {
                 limit = { has_designation = $TYPE$ }
@@ -73,7 +81,7 @@ sh_sector_choice = {
             modifier = { factor = 1.35 is_militarist = yes }
             modifier = { factor = 1.5 has_country_flag = sh_recent_defeat }
             modifier = { factor = 0.45 has_country_flag = sh_process_strain }
-            sh_redirect_world = { SITE = sh_forge_site PEOPLE = sh_foundry_people PRODUCT = alloys ACCOUNT = alloys TYPE = col_foundry FIELD = sh_industry_steel }
+            sh_redirect_world = { SITE = sh_forge_site PEOPLE = sh_foundry_people PRODUCT = alloys ACCOUNT = alloys TYPE = col_foundry FIELD = sh_industry_steel LAB = no }
         }
         38 = {
             modifier = { factor = 0 sh_research_site_ready = no }
@@ -82,7 +90,7 @@ sh_sector_choice = {
             modifier = { factor = 1.45 is_materialist = yes }
             modifier = { factor = 1.25 has_country_flag = sh_science_review }
             modifier = { factor = 0.45 has_country_flag = sh_process_strain }
-            sh_redirect_world = { SITE = sh_science_site PEOPLE = sh_science_people PRODUCT = research ACCOUNT = consumer_goods TYPE = col_research FIELD = sh_industry_lab }
+            sh_redirect_world = { SITE = sh_science_site PEOPLE = sh_science_people PRODUCT = research ACCOUNT = consumer_goods TYPE = col_research FIELD = sh_industry_lab LAB = yes }
         }
         30 = {
             modifier = { factor = 0 sh_academic_room = no }

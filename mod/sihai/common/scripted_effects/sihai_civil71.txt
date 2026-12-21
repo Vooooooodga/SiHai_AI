@@ -245,8 +245,22 @@ sh_c71_sites = {
     if = { limit = { has_country_flag = sh_edge_gap } change_variable = { which = sh_c71_caution value = 1 } }
     if = { limit = { has_country_flag = sh_c71_fragile } change_variable = { which = sh_c71_caution value = 1 } }
     if = { limit = { used_naval_capacity_percent < 0.45 } change_variable = { which = sh_c71_caution value = 1 } }
+    # Construction needs an actual frontier mandate. A response to a
+    # rival claim has its own admission rules and needs no survey mandate.
     if = {
-        limit = { sh_site63_colony_open = yes NOT = { has_country_flag = sh_c75_settle } }
+        limit = {
+            OR = {
+                has_country_flag = sh_course48_term
+                AND = {
+                    sh_asset_plan = yes
+                    NAND = { has_country_flag = sh_c71_vacant_alloys has_resource = { type = alloys amount < 450 } }
+                }
+            }
+        }
+        set_country_flag = sh_c76_build
+    }
+    if = {
+        limit = { has_country_flag = sh_c76_build sh_site63_colony_open = yes NOT = { has_country_flag = sh_c75_settle } }
         set_variable = { which = sh_c71_cost value = 102 }
         if = { limit = { num_owned_colonies < 4 } change_variable = { which = sh_c71_cost value = 2 } }
         if = { limit = { sh_early = yes } change_variable = { which = sh_c71_cost value = 1 } }
@@ -265,7 +279,7 @@ sh_c71_sites = {
     if = {
         # This hearing runs under the deciding country, so an actual
         # survey witness can now be required even before the vote.
-        limit = { sh_site63_post_open = yes timed_flag_days_left = { flag = sh_chart28_lead value > 230 } }
+        limit = { has_country_flag = sh_c76_build sh_site63_post_open = yes timed_flag_days_left = { flag = sh_chart28_lead value > 230 } }
         set_variable = { which = sh_c71_cost value = 102 }
         subtract_variable = { which = sh_c71_cost value = sh_c71_caution }
         if = { limit = { resource_income_compare = { resource = minerals value < 15 } } change_variable = { which = sh_c71_cost value = 2 } }
@@ -277,7 +291,7 @@ sh_c71_sites = {
         sh_c71_submit = { ID = 2 DRAW = ticket39_b }
     }
     if = {
-        limit = { sh_large_project = yes }
+        limit = { has_country_flag = sh_c76_build sh_large_project = yes }
         set_variable = { which = sh_c71_cost value = 101 }
         subtract_variable = { which = sh_c71_cost value = sh_c71_caution }
         if = { limit = { sh_late = yes } change_variable = { which = sh_c71_cost value = 2 } }
@@ -294,6 +308,7 @@ sh_c71_sites = {
         }
         sh_c71_submit = { ID = 3 DRAW = ticket39_c }
     }
+    remove_country_flag = sh_c76_build
     if = {
         limit = {
             sh_claim70_open = yes
@@ -511,6 +526,15 @@ sh_c71_regular = {
             NOT = { has_country_flag = sh_skip32_home }
             OR = { has_country_flag = sh_course48_term NOT = { has_country_flag = sh_repeat41_home } }
             sh_admission39_home = yes
+            # Mirror the work and income requirements of sh_domestic_offer
+            # before the new direction itself supplies sh_aim31_home.
+            OR = {
+                has_country_flag = sh_course48_term
+                AND = {
+                    has_monthly_income = { resource = unity value > 0 }
+                    OR = { has_unlocked_all_traditions = no has_agenda_selected = no }
+                }
+            }
         }
         set_variable = { which = sh_c71_home value = 100 }
         if = { limit = { has_country_flag = sh_c71_fragile } change_variable = { which = sh_c71_home value = 2 } }
@@ -529,6 +553,16 @@ sh_c71_regular = {
             NOT = { has_country_flag = sh_skip32_lab }
             OR = { has_country_flag = sh_course48_term NOT = { has_country_flag = sh_repeat41_lab } }
             sh_admission39_lab = yes
+            # A vacancy alone only changes the score. Defer a new research
+            # programme when the same input is also running low at home.
+            NAND = {
+                is_difficulty > 2
+                NOT = { has_country_flag = sh_course48_term }
+                OR = {
+                    AND = { has_country_flag = sh_c71_vacant_energy has_resource = { type = energy amount < 350 } }
+                    AND = { has_country_flag = sh_c71_vacant_consumer_goods has_resource = { type = consumer_goods amount < 300 } }
+                }
+            }
         }
         set_variable = { which = sh_c71_lab value = 100 }
         subtract_variable = { which = sh_c71_lab value = sh_c71_pressure }
@@ -561,7 +595,10 @@ sh_c71_regular = {
             limit = { is_difficulty > 2 has_ai_expansion_plan = yes country_uses_bio_ships = no }
             sh_c71_sites = yes
         }
-        else = { set_variable = { which = sh_c71_site value = 5 } }
+        else_if = {
+            limit = { OR = { has_country_flag = sh_course48_term is_difficulty < 3 sh_asset_plan = yes } }
+            set_variable = { which = sh_c71_site value = 5 }
+        }
         if = {
             limit = { check_variable = { which = sh_c71_site value > 0 } }
             set_variable = { which = sh_c71_edge value = 100 }

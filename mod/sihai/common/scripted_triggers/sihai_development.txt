@@ -110,3 +110,29 @@ sh_dev_funding = {
         }
     }
 }
+
+# Same site, same observer. Preserve the day-540 observation even if the
+# discretionary construction top-up is withheld at day 180 or 240.
+sh_yield76_unstaffed = {
+    is_variable_set = sh_crew31_before
+    is_variable_set = sh_crew31_now
+    check_variable = { which = sh_crew31_now value <= sh_crew31_before }
+    OR = {
+        AND = { has_carrier_flag = sh_crew31_technician free_jobs_of_type = { job = technician include_deprioritized_jobs = no value >= 50 } }
+        AND = { has_carrier_flag = sh_crew31_farmer free_jobs_of_type = { job = farmer include_deprioritized_jobs = no value >= 50 } }
+        AND = { has_carrier_flag = sh_crew31_miner free_jobs_of_type = { job = miner include_deprioritized_jobs = no value >= 50 } }
+        AND = { has_carrier_flag = sh_crew31_technician_drone free_jobs_of_type = { job = technician_drone include_deprioritized_jobs = no value >= 50 } }
+        AND = { has_carrier_flag = sh_crew31_agri_drone free_jobs_of_type = { job = agri_drone include_deprioritized_jobs = no value >= 50 } }
+        AND = { has_carrier_flag = sh_crew31_mining_drone free_jobs_of_type = { job = mining_drone include_deprioritized_jobs = no value >= 50 } }
+        AND = { has_carrier_flag = sh_crew31_artisan free_jobs_of_type = { job = artisan include_deprioritized_jobs = no value >= 50 } }
+        AND = { has_carrier_flag = sh_crew31_foundry free_jobs_of_type = { job = foundry include_deprioritized_jobs = no value >= 50 } }
+        AND = {
+            has_carrier_flag = sh_eval_col_research
+            OR = {
+                free_jobs_of_type = { job = engineer include_deprioritized_jobs = no value >= 50 }
+                free_jobs_of_type = { job = physicist include_deprioritized_jobs = no value >= 50 }
+                free_jobs_of_type = { job = biologist include_deprioritized_jobs = no value >= 50 }
+            }
+        }
+    }
+}

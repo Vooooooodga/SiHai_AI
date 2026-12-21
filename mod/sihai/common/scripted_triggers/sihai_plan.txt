@@ -1162,6 +1162,11 @@ sh_w30_ready = {
     sh_special_danger = no
     used_naval_capacity_percent >= 0.45
     resource_income_compare = { resource = energy value > 3 }
+    # The base ship bid and its exclusion mirrors read this same gate.
+    # Losing a yard or the financial margin also pauses a pre-review bid.
+    sh_war71_preserve = no
+    NOT = { sh_due46 = { GOOD = alloys MONTHS = 12 } }
+    sh_guard61_yard = yes
     NOR = {
         has_country_flag = sh_after_war
         has_country_flag = sh_reset
@@ -1447,6 +1452,17 @@ sh_posture42_eligible = {
     sh_mode30_alarm = no
 }
 sh_posture42_reserve = {
+    # Positive production can coexist with a negative operating balance.
+    # Test current net funds on the same resource used by the ship budget.
+    resource_income_compare = { resource = energy value >= 0 }
+    OR = {
+        AND = { country_uses_bio_ships = no resource_income_compare = { resource = alloys value >= 0 } }
+        AND = {
+            country_uses_bio_ships = yes
+            resource_income_compare = { resource = food value >= 0 }
+            NOT = { sh_due46 = { GOOD = alloys MONTHS = 12 } }
+        }
+    }
     has_resource = { type = energy amount > 350 }
     has_monthly_income = { resource = energy value > 0 }
     OR = {
@@ -1661,6 +1677,7 @@ sh_posture42_can_supply = {
     check_variable = { which = sh_mode30 value = 3 }
 }
 sh_posture42_can_repair = {
+    sh_war71_preserve = no
     sh_guard61_yard = yes
     sh_loss53 = yes
     sh_posture42_can_supply = yes
@@ -1670,9 +1687,15 @@ sh_posture42_can_hold = {
     sh_posture42_eligible = yes
     check_variable = { which = sh_mode30 value = 4 }
 }
+# The hold fallback already verifies the primary state. Share only the
+# extra conditions so a single bid need not test mode eligibility twice.
 sh_posture42_can_prepare = {
-    sh_guard61_yard = yes
     sh_posture42_can_hold = yes
+    sh_war76_prepared = yes
+}
+sh_war76_prepared = {
+    sh_war71_preserve = no
+    sh_guard61_yard = yes
     sh_loss53 = no
     NOT = { has_country_flag = sh_w30_hold }
     sh_posture42_reserve = yes
@@ -1700,7 +1723,15 @@ sh_posture42_relief = {
     sh_posture42_can_relief = yes
 }
 sh_posture42_supply = {
-    has_country_flag = sh_posture42_supply
+    # Downgrade only the budget weight. Never write a new objective or
+    # count the loss of repair capacity as a completed supply operation.
+    OR = {
+        has_country_flag = sh_posture42_supply
+        AND = {
+            has_country_flag = sh_posture42_repair
+            OR = { sh_war71_preserve = yes sh_posture42_reserve = no }
+        }
+    }
     sh_adopt65_changed = no
     sh_posture42_can_supply = yes
 }
@@ -1715,7 +1746,10 @@ sh_posture42_prepare = {
     sh_posture42_can_prepare = yes
 }
 sh_posture42_hold = {
-    has_country_flag = sh_posture42_hold
+    OR = {
+        has_country_flag = sh_posture42_hold
+        AND = { has_country_flag = sh_posture42_prepare sh_war76_prepared = no }
+    }
     sh_adopt65_changed = no
     sh_posture42_can_hold = yes
 }

@@ -1,10 +1,16 @@
 # ROOT country, at one scheduled shortage review. The engine evaluates
 # the entire colony. There is no priority edit and no designated hire.
-# Restrict the draw only if the same job has a safer alternate site. The
-# flag is local to this selection, removed even when no colony is drawn.
+# A confirmed failure requires a stronger replacement until reassessment.
+# An empty draw preserves the action for non-staffing alternatives. An
+# observed gain with weak output only redirects if a better site exists.
 sh_staff28_try = {
     remove_country_flag = sh_staff74_redirect
     if = {
+        limit = { sh_staff76_failed_$JOB$ = yes }
+        set_timed_country_flag = { flag = sh_staff74_redirect days = 1 }
+        log = "SIHAI76 STAFF $JOB$ require alternate after failed review"
+    }
+    else_if = {
         limit = { sh_staff74_alternative = { JOB = $JOB$ } }
         set_timed_country_flag = { flag = sh_staff74_redirect days = 1 }
     }
@@ -52,6 +58,11 @@ sh_staff28_try = {
 sh_staff31_industry = {
     remove_country_flag = sh_staff74_redirect
     if = {
+        limit = { sh_staff76_failed_$JOB$ = yes }
+        set_timed_country_flag = { flag = sh_staff74_redirect days = 1 }
+        log = "SIHAI76 STAFF $JOB$ require alternate after failed review"
+    }
+    else_if = {
         limit = { sh_staff74_alternative = { JOB = $JOB$ } }
         set_timed_country_flag = { flag = sh_staff74_redirect days = 1 }
     }
@@ -110,7 +121,13 @@ sh_staff31_apply = {
         }
         if = {
             limit = { num_assigned_jobs = { job = $JOB$ value > sh_staff28_before } }
-            root = { set_timed_country_flag = { flag = sh_local_lock days = 730 } }
+            # Record provenance only for a fresh staffing lock. Existing
+            # designation and construction reservations are never ours.
+            if = {
+                limit = { root = { NOR = { has_country_flag = sh_local_lock has_country_flag = sh_dev_live } } }
+                set_timed_planet_flag = { flag = sh_staff76_lock_$JOB$@root days = 105 }
+                root = { set_timed_country_flag = { flag = sh_local_lock days = 730 } }
+            }
         }
         else = { set_timed_planet_flag = { flag = sh_staff28_wait@root days = 1440 } }
         clear_variable = sh_staff28_before

@@ -1221,6 +1221,11 @@ sh_w30_plan = {
 # Retain the first critical choice while still applicable. Only update
 # the production focus; leave fleet orders and industrial queues alone.
 sh_balance31_review = {
+    # Once per month, after mode arbitration. No second posture draw.
+    if = {
+        limit = { OR = { has_country_flag = sh_posture42_press has_country_flag = sh_posture42_relief } }
+        sh_war76_review = yes
+    }
     if = {
         limit = {
             sh_mode30_alarm = yes

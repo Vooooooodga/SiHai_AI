@@ -55,6 +55,9 @@ sh_war71_plan = {
                     NOT = { count_war = { count = 1 limit = { always = yes } } }
                     NOR = { sh_front64_free = yes sh_front64_aid = yes }
                     AND = { sh_front64_aid = yes sh_loss53 = yes }
+                    # A voluntary fleet watch is not permission to draw a
+                    # second relief mandate after the original one ended.
+                    AND = { sh_front64_aid = yes sh_aid58_bound = no }
                     AND = {
                         has_country_flag = sh_posture42_guard
                         has_country_flag = sh_observe50
@@ -88,7 +91,14 @@ sh_war71_plan = {
                 1 = {
                     modifier = { factor = 0 check_variable = { which = sh_war71_guard value > sh_war71_relief } }
                     modifier = { factor = 0 check_variable = { which = sh_war71_press value > sh_war71_relief } }
-                    sh_posture42_accept = { AXIS = relief }
+                    if = {
+                        limit = { sh_front64_aid = yes sh_aid58_bound = yes }
+                        # Re-elected a still valid obligation. Keep its
+                        # original evidence and expiry, consume this draw.
+                        sh_bridge39_clear = yes
+                        log = "SIHAI76 AID retained original mandate"
+                    }
+                    else = { sh_posture42_accept = { AXIS = relief } }
                 }
                 1 = {
                     modifier = { factor = 0 check_variable = { which = sh_war71_guard value > sh_war71_press } }
@@ -405,4 +415,29 @@ sh_war75_record_home = {
     }
     remove_country_flag = sh_war75_contact
     set_timed_country_flag = { flag = sh_war75_contact days = 360 }
+}
+
+# End only the expired discretionary permission. No movement order, new
+# military proposal or cancellation of the native fleet observation.
+# A secondary fleet temporarily returning cannot revive last month's
+# cancelled attack. A genuine commitment still has its own bounded watch.
+sh_war76_review = {
+    if = {
+        limit = {
+            has_country_flag = sh_posture42_press
+            sh_posture42_press = no
+        }
+        sh_posture42_clear = yes
+        log = "SIHAI76 FRONT offensive permission withdrawn"
+    }
+    else_if = {
+        limit = {
+            has_country_flag = sh_posture42_relief
+            sh_aid61_live = no
+            sh_posture42_relief = no
+        }
+        remove_country_flag = sh_call44_sampled
+        sh_posture42_clear = yes
+        log = "SIHAI76 FRONT relief permission spent"
+    }
 }

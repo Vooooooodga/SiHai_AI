@@ -2007,7 +2007,7 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
            'NOT = { has_country_flag = sh_home53_recent }','sh_war75_repeat days = 360','sh_war75_contact days = 360')
     expect(bodies[566].count('sh_war75_record_home = yes')==2, 'Record only our own conflict on both callback sides')
     for k in ('can_repair','can_prepare','can_press','press'):
-        pieces(triggers['sh_posture42_'+k],'sh_guard61_yard = yes')
+        pieces(triggers['sh_war76_prepared' if k == 'can_prepare' else 'sh_posture42_'+k],'sh_guard61_yard = yes')
         if k.endswith('press'):
             pieces(triggers['sh_posture42_'+k],'sh_force61_ready = yes')
     for k in ('yard','site'):
@@ -2287,7 +2287,9 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
            'has_country_flag = sh_ground_alert','has_country_flag = sh_home_breached')
     pieces(triggers['sh_posture42_can_relief'],'sh_posture42_front = yes')
     pieces(compare,'sh_loss53 = yes')
-    pieces(triggers['sh_posture42_can_prepare'],'sh_loss53 = no')
+    pieces(triggers['sh_posture42_can_prepare'],'sh_posture42_can_hold = yes','sh_war76_prepared = yes')
+    pieces(triggers['sh_war76_prepared'],'sh_loss53 = no','sh_posture42_reserve = yes')
+    pieces(triggers['sh_posture42_hold'],'has_country_flag = sh_posture42_prepare sh_war76_prepared = no','sh_posture42_can_hold = yes')
     pieces(triggers['sh_posture42_can_repair'],'sh_loss53 = yes')
     pieces(triggers['sh_loss53'],'sh_front41_loss','sh_refit28_due','sh_refit28_build')
     pieces(war,'sh_posture42_front = no','sh_posture42_accept = { AXIS = guard }')
@@ -2406,6 +2408,56 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
     expect(effects['sh_dev_compare'].index('sh_site74_compare = yes') <
            effects['sh_dev_compare'].index('remove_country_flag = sh_gain_'), 'Read colony outcome before learning')
     pieces(effects['sh_ore28_develop'],'has_carrier_flag = sh_site74_weak@root')
+    # Only the project planet is measured. An unavailable reading is not
+    # a negative outcome. In particular pre-upgrade projects lack a baseline.
+    pieces(effects['sh_yield76_material'],'resource = $ACCOUNT$ type = balance')
+    for field in ('engineering','physics','society'):
+        pieces(effects['sh_yield76_science'],'resource = '+field+'_research type = produces')
+    pieces(effects['sh_dev_clear_site'],'clear_variable = sh_yield76_before','clear_variable = sh_yield76_after')
+    for key in ('sh_redirect_world','sh_specialise_world'):
+        body=effects[key]
+        expect(body.index('sh_dev_baseline =') < body.index('OUT = sh_yield76_before') <
+               body.index('set_colony_type = $TYPE$'), 'Local pre-designation reading: '+key)
+    compare76=effects['sh_dev_compare']
+    expect(compare76.index('sh_yield76_science = { OUT = sh_yield76_after }') <
+           compare76.index('NOT = { is_variable_set = sh_yield76_after }') < compare76.index('which = sh_yield76_after value >= sh_yield76_before') <
+           compare76.index('remove_country_flag = sh_gain_'), 'Missing or conflicting returns must retain prior lessons')
+    pieces(compare76,'which = sh_yield76_after value <= sh_yield76_before','which = sh_yield76_after value >= sh_yield76_before')
+    midpoint=effects['sh_dev_midpoint']
+    expect(midpoint.index('flag = sh_dev_mid@from') < midpoint.index('sh_yield76_unstaffed = yes') <
+           midpoint.index('flag = sh_dev_grant'), 'Preserve observation and check staffing before grant')
+    for role in 'technician farmer miner technician_drone agri_drone mining_drone artisan foundry engineer physicist biologist'.split():
+        pieces(triggers['sh_yield76_unstaffed'],'job = '+role+' include_deprioritized_jobs = no value >= 50')
+    pieces(effects['sh_staff31_apply'],'NOR = { has_country_flag = sh_local_lock has_country_flag = sh_dev_live }',
+           'flag = sh_staff76_lock_$JOB$@root days = 105')
+    pieces(effects['sh_jobs72_book'],'has_planet_flag = sh_staff76_lock_$JOB$@from',
+           'has_country_flag = sh_task290_jobs','NOT = { has_country_flag = sh_dev_live }',
+           'timed_flag_days_left = { flag = sh_local_lock value = 640 }',
+           'remove_country_flag = sh_local_lock')
+    pieces(triggers['sh_staff76_unfilled'],'has_planet_flag = sh_jobs72_fresh@prev',
+           'has_planet_flag = sh_jobs72_$JOB$@prev','has_planet_flag = sh_j31_retry_$JOB$@prev',
+           'job = $JOB$ value <= sh_jobs66_base_$GOOD$','include_deprioritized_jobs = no value >= 50')
+    for key in ('sh_staff28_try','sh_staff31_industry'):
+        pieces(effects[key],'sh_staff76_failed_$JOB$ = yes','sh_staff74_spare = { JOB = $JOB$ }')
+    pieces(effects['sh_balance31_review'],'sh_war76_review = yes')
+    pieces(effects['sh_war76_review'],'sh_posture42_press = no','sh_posture42_clear = yes',
+           'sh_aid61_live = no','sh_posture42_relief = no')
+    pieces(triggers['sh_posture42_reserve'],'resource_income_compare = { resource = energy value >= 0 }',
+           'resource_income_compare = { resource = alloys value >= 0 }','resource_income_compare = { resource = food value >= 0 }',
+           'sh_due46 = { GOOD = alloys MONTHS = 12 }')
+    for key in ('sh_war76_prepared','sh_posture42_can_repair'):
+        pieces(triggers[key],'sh_war71_preserve = no','sh_guard61_yard = yes')
+    pieces(regular,'has_monthly_income = { resource = unity value > 0 }',
+           'OR = { has_unlocked_all_traditions = no has_agenda_selected = no }',
+           'has_country_flag = sh_c71_vacant_consumer_goods has_resource = { type = consumer_goods amount < 300 }')
+    pieces(effects['sh_c71_sites'],'sh_asset_plan = yes','remove_country_flag = sh_c76_build',
+           'has_country_flag = sh_c76_build sh_site63_colony_open = yes',
+           'has_country_flag = sh_c76_build sh_site63_post_open = yes',
+           'has_country_flag = sh_c76_build sh_large_project = yes')
+    pieces(bodies[7112],'sh_site70_build = no sh_asset_plan = no','sh_exchange67_guide_firm sh_new_capital = no',
+           'sh_exchange67_guide_pact sh_coalition = no')
+    expect(bodies[7112].index('sh_i72_current = no') < bodies[7112].index('sh_asset_plan = no') <
+           bodies[7112].index('sh_trend_fresh ='), 'Check original project before weighing new intelligence')
     pieces(effects['sh_dev_transfer'],'remove_carrier_flag = sh_site74_weak@$WHO$')
     pieces(effects['sh_dev_clear_site'],'clear_variable = sh_site74_base','clear_variable = sh_site74_now')
     pieces(bodies[332], 'sh_site60_clear = yes')
@@ -3104,7 +3156,7 @@ def check_extraction(base, local, docs):
             'limit = { is_variable_set = sh_staff28_before }','value > sh_staff28_before',
             'flag = sh_local_lock days = 730','flag = sh_staff28_wait@root days = 1440',
             'clear_variable = sh_staff28_before')
-    expect(job.count('flag = sh_local_lock')==1,'Only an observed increase earns a long lock')
+    expect(job.count('set_timed_country_flag = { flag = sh_local_lock days = 730 }')==1,'Only an observed increase earns a long lock')
     evaluate=compact(employ['sh_staff28_evaluate'])
     require(evaluate,'owner = { sh_mode30_supply = yes sh_task290_live = no sh_task290_busy = no }',
             'owner = { NOT = { has_country_flag = sh_dev_live } }',
