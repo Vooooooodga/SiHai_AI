@@ -23,7 +23,7 @@
 
 ### 误关了来信，怎么恢复　[仅静态检查]
 
-原版的星球决议里没有四海通信设置。从 0.28.17 起，普通单机帝国可在自己控制的**首都星球 → 决议**里查看「四海 AI 0.28.49 · 通信设置」。若有四海的限时询问开着，先处理或关闭它。
+原版的星球决议里没有四海通信设置。从 0.28.17 起，普通单机帝国可在自己控制的**首都星球 → 决议**里查看「四海 AI 0.28.50 · 通信设置」。若有四海的限时询问开着，先处理或关闭它。
 
 - **只列出已关闭的类别。** 你可以恢复互开边境邀请、物资问询、同胞交涉、向盟友预警或收发求援。一次选一类。只看到关闭按钮，表示五类都没有静音。
 - **恢复后仍要等合适的局势。** 例如，恢复物资问询后，商业伙伴仍须满足提问条件。不会补发旧信，也不会替你答应对方。恢复边境邀请还可能重新收到相关的边境审查和特使召回提示。
@@ -202,6 +202,12 @@ AI 还要等政策冷却结束、没有正在进行的接触，并与其他外�
 | 30 天后边境情况变化，或双方签署互不侵犯、共同防御或商业协定 | 原版按协定规则处理双方关系。 | 这次额外的造舰倾向可能提前结束，最长维持 60 天。另一位强邻带来的警戒可以保留。已排队的军舰不会因此取消。 |
 
 仍然有误判的可能。边境没看到巡逻舰，只说明这次观察没找到符合条件的本国舰队。观察到对方舰力变化也无法说明它是否准备开战。
+
+### 0.28.50 邻国会为了备战暂缓扩张吗？
+
+**[已实机验证]** 原版继续决定具体建造。四海给符合条件的电脑帝国增加年度方向和阶段。续局中观察到同一年有帝国推进内政计划，也有帝国因准备不足暂缓项目。
+
+**[仅静态检查]** 与原版相比，四海额外提出的扩张项目会给低调备战和补充舰船原料让位。科研路线遇到消费品短缺时可能暂停追加投入。缺矿时，边疆路线更倾向联系防御伙伴，科研路线更看重科研协定。恢复中的帝国会收紧海外补舰预算，本土受袭仍可例外。实际舰船订单和人口就业仍由原版执行。
 
 ### 0.28.49 邻国还会相信旧军报吗？ [仅静态检查]
 
@@ -661,6 +667,7 @@ AI 还要等政策冷却结束、没有正在进行的接触，并与其他外�
 | 科研与备战 | [研究方向](mod/sihai/common/scripted_effects/sihai_strategy.txt) · [间谍网](mod/sihai/common/ai_espionage/spynetworks/sihai.txt) · [行动偏好](mod/sihai/common/ai_espionage/operations/sihai.txt) · [军力复查](mod/sihai/events/sihai_intelligence.txt) · [造舰预算](mod/sihai/common/ai_budget/sihai_defense.txt) |
 | 战争与防务 | [屏卫舰](mod/sihai/events/sihai_screen.txt) · [配装](mod/sihai/common/scripted_effects/sihai_arsenal.txt) · [战争学说](mod/sihai/events/sihai_campaign.txt) · [联邦协防](mod/sihai/events/sihai_solidarity.txt) · [平台防御](mod/sihai/events/sihai_line.txt) |
 | 难度 | [常规修正](mod/sihai/common/static_modifiers/sihai_difficulty.txt) · [玩家意识形态](mod/sihai/common/script_values/sihai_difficulty.txt) · [跨年判断](mod/sihai/common/scripted_effects/sihai_outlook.txt) · [与原版对照](experiments/difficulty/README.md) |
+| 0.28.50 战略与行动 | [年度、预算、询价和战时方针](research/INTEGRATION-02850.zh.md) |
 | 0.28.49 情报复核 | [调查、战例与局限](research/INTEGRATION-02849.zh.md) |
 | 0.28.48 长期方向与复议 | [年度阶段](mod/sihai/events/sihai_plan.txt) · [通行交涉](mod/sihai/events/sihai_player.txt) · [集结与限制](research/INTEGRATION-02848.zh.md) |
 | 0.28.47 岗位、殖民与飞升 | [完工复查](mod/sihai/events/sihai_orders.txt) · [议程](mod/sihai/events/sihai_council.txt) · [范围与限制](research/INTEGRATION-02847.zh.md) |

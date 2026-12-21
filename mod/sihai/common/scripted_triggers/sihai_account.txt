@@ -79,3 +79,33 @@ sh_account28_repair = {
         AND = { is_xenophile = yes opinion = { who = $PEER$ value > 0 } }
     }
 }
+
+# Buyer ROOT -> eligible supplier -> ROOT. One preference per buyer,
+# independent of how many conditions match. Inquiry is peacetime only.
+sh_account50_partner = {
+    sh_028_active = yes
+    is_at_war = no
+    OR = {
+        # After a shock, prefer recent commercial signatories or reliable replies.
+        AND = {
+            OR = { has_country_flag = sh_stage48_recover has_country_flag = sh_stage48_defend }
+            OR = { has_country_flag = sh_helped@$PEER$ has_country_flag = sh_two_prompt@$PEER$ }
+        }
+        AND = {
+            OR = { has_country_flag = sh_stage48_prepare has_country_flag = sh_stage48_execute }
+            OR = {
+                AND = {
+                    has_country_flag = sh_aim31_edge
+                    OR = { has_defensive_pact = $PEER$ is_in_federation_with = $PEER$ }
+                }
+                AND = { has_country_flag = sh_aim31_lab has_research_agreement = $PEER$ }
+                AND = { has_country_flag = sh_aim31_exchange has_commercial_pact = $PEER$ }
+                AND = {
+                    has_country_flag = sh_aim31_home
+                    is_neighbor_of = $PEER$
+                    OR = { has_country_flag = sh_prompt@$PEER$ has_country_flag = sh_helped@$PEER$ }
+                }
+            }
+        }
+    }
+}

@@ -128,6 +128,14 @@ sh_campaign_save = {
     can_set_policy = { policy = war_doctrine option = hit_and_run_doctrine }
 }
 sh_campaign_move = {
+    # A lost home battle may justify redeployment even during recovery.
+    # The existing logistics, manpower and doctrine checks still apply.
+    OR = {
+        NOT = { has_country_flag = sh_stage48_recover }
+        has_country_flag = sh_ground_alert
+        has_country_flag = sh_home_breached
+        has_country_flag = sh_cp_home
+    }
     # Keep rapid deployment available for a home emergency, but do not
     # chase a distant front on a collapsing maintenance or replacement base.
     OR = {
@@ -169,6 +177,14 @@ sh_campaign_result = {
 # Keep budget evaluation constant-cost. National ship eligibility and
 # local yard availability are checked at the decision, not on every tick.
 sh_front41_funded = {
+    # Do not spend a recovery budget replacing offensive losses abroad.
+    # Keep a real home emergency or defensive war eligible for review.
+    OR = {
+        NOT = { has_country_flag = sh_stage48_recover }
+        has_country_flag = sh_ground_alert
+        has_country_flag = sh_home_breached
+        has_country_flag = sh_front41_defence
+    }
     sh_028_active = yes
     is_nomadic = no
     is_at_war = yes
@@ -309,6 +325,18 @@ sh_mask45_opening = {
 }
 # Constant cost in budget evaluation. No diplomatic or fleet scans here.
 sh_mask45_funded = {
+    # Recheck both on selection and while the optional share is active.
+    # No covert expansion while recovering or rebuilding frontier stocks.
+    NOR = {
+        has_country_flag = sh_stage48_recover
+        has_country_flag = sh_stage48_defend
+        AND = {
+            has_country_flag = sh_stage48_prepare
+            has_country_flag = sh_aim31_edge
+            country_uses_bio_ships = no
+            has_resource = { type = alloys amount < 450 }
+        }
+    }
     sh_mask45_actor = yes
     used_naval_capacity_percent < 0.85
     resource_income_compare = { resource = energy value > 3 }

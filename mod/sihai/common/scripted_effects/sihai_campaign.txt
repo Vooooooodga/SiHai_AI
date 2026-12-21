@@ -99,6 +99,7 @@ sh_campaign_choose = {
         38 = {
             modifier = { factor = 0 NOT = { sh_campaign_hold = yes } }
             modifier = { factor = 1.55 has_country_flag = sh_cp_home }
+            modifier = { factor = 1.3 has_country_flag = sh_stage48_defend has_country_flag = sh_aim31_home }
             modifier = { factor = 1.2 is_xenophobe = yes }
             modifier = { factor = 0.8 is_difficulty > 4 has_country_flag = sh_cp_hold_loss@from }
             modifier = { factor = 1.12 is_difficulty > 4 has_country_flag = sh_cp_hold_win@from }
@@ -107,6 +108,12 @@ sh_campaign_choose = {
         32 = {
             modifier = { factor = 0 NOT = { sh_campaign_save = yes } }
             modifier = { factor = 1.45 is_pacifist = yes }
+            modifier = {
+                factor = 1.4
+                has_country_flag = sh_stage48_recover
+                OR = { has_country_flag = sh_aim31_lab has_country_flag = sh_aim31_exchange }
+                NOR = { has_country_flag = sh_ground_alert has_country_flag = sh_home_breached }
+            }
             modifier = { factor = 1.25 sh_exhausted = yes }
             modifier = { factor = 0.8 is_difficulty > 4 has_country_flag = sh_cp_save_loss@from }
             modifier = { factor = 1.12 is_difficulty > 4 has_country_flag = sh_cp_save_win@from }
@@ -114,6 +121,12 @@ sh_campaign_choose = {
         }
         28 = {
             modifier = { factor = 0 NOT = { sh_campaign_move = yes } }
+            modifier = {
+                factor = 1.25
+                has_country_flag = sh_stage48_prepare
+                has_country_flag = sh_aim31_edge
+                NOR = { has_country_flag = sh_ground_alert has_country_flag = sh_home_breached has_country_flag = sh_cp_home }
+            }
             modifier = { factor = 1.4 is_militarist = yes }
             modifier = { factor = 1.25 sh_war_load = yes }
             modifier = { factor = 0.8 is_difficulty > 4 has_country_flag = sh_cp_move_loss@from }
@@ -168,6 +181,13 @@ sh_front41_choose = {
             modifier = { factor = 1.5 is_militarist = yes }
             modifier = { factor = 1.4 has_country_flag = sh_front41_defence }
             modifier = { factor = 1.6 has_country_flag = sh_ground_alert }
+            modifier = {
+                factor = 1.3
+                OR = {
+                    AND = { has_country_flag = sh_stage48_defend has_country_flag = sh_aim31_home }
+                    AND = { has_country_flag = sh_stage48_prepare has_country_flag = sh_aim31_edge }
+                }
+            }
             modifier = { factor = 0.65 NOT = { has_country_flag = sh_ground_alert } sh_cp46_short = { SPAN = 24 } }
             modifier = { factor = 1.35 has_valid_civic = civic_distinguished_admiralty }
             modifier = { factor = 1.2 is_imperial_authority = yes }
@@ -182,7 +202,11 @@ sh_front41_choose = {
         55 = {
             modifier = { factor = 1.45 is_megacorp = yes }
             modifier = { factor = 1.4 is_pacifist = yes NOT = { has_country_flag = sh_front41_defence } }
-            modifier = { factor = 1.35 has_country_flag = sh_aim31_lab }
+            modifier = {
+                factor = 1.35
+                has_country_flag = sh_aim31_lab
+                NOR = { has_country_flag = sh_ground_alert has_country_flag = sh_home_breached }
+            }
             log = "SIHAI FRONT retain allocation \\[Root.GetName]"
         }
     }
@@ -221,6 +245,12 @@ sh_mask45_review = {
                                 modifier = { factor = 0.75 has_valid_civic = civic_hive_devouring_swarm }
                                 modifier = { factor = 0.65 has_valid_civic = civic_fanatic_purifiers }
                                 modifier = { factor = 1.4 has_country_flag = sh_temper31_careful }
+                                modifier = { factor = 1.3 has_country_flag = sh_stage48_execute has_country_flag = sh_aim31_edge }
+                                modifier = {
+                                    factor = 0.7
+                                    has_country_flag = sh_stage48_execute
+                                    OR = { has_country_flag = sh_aim31_lab has_country_flag = sh_aim31_exchange }
+                                }
                                 sh_strategy_spend = yes
                                 set_timed_country_flag = { flag = sh_mask45_low days = 330 }
                                 set_timed_country_flag = { flag = sh_mask45_buffer days = 120 }

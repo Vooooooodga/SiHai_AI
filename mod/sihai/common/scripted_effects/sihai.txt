@@ -114,6 +114,7 @@ sh_approach = {
             modifier = { factor = 1.2 root = { has_country_flag = sh_tip_valid has_country_flag = sh_pick@prev } }
             modifier = { factor = 1.4 root = { has_country_flag = sh_tip_valid has_country_flag = sh_pick@prev has_country_flag = sh_tip45_prefer } }
             modifier = { factor = 1.25 root = { sh_role44_stake = { PEER = prev } } }
+            modifier = { factor = 1.35 root = { sh_account50_partner = { PEER = prev } } }
             modifier = {
                 factor = 0.5
                 root = {
@@ -196,6 +197,10 @@ sh_approach = {
                 limit = { has_country_flag = sh_tip_valid has_country_flag = sh_pick@prev }
                 sh_tip45_start = yes
                 log = "SIHAI LEAD CHOSEN"
+            }
+            if = {
+                limit = { sh_account50_partner = { PEER = prev } }
+                log = "SIHAI COURSE matched supplier \\[Root.GetName] / \\[Prev.GetName]"
             }
             set_timed_country_flag = { flag = sh_out days = 360 }
             set_timed_country_flag = { flag = sh_pace days = 90 }

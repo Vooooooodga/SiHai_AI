@@ -100,7 +100,8 @@ planet_event = {
         from = { sh_028_active = yes is_regular_empire = yes is_gestalt = no is_wilderness_empire = no is_difficulty > 2 }
     }
     immediate = {
-        sh_jobs42_visit = { DAY = 60 }
+        log = "SIHAI JOBS 60 [From.GetName] / [Root.GetName]"
+        sh_jobs42_visit = yes
     }
 }
 
@@ -126,7 +127,8 @@ planet_event = {
             }
             from = { country_event = { id = sihaiwater.512 days = 2 scopes = { from = root } } }
         }
-        sh_jobs42_visit = { DAY = 300 }
+        log = "SIHAI JOBS 300 [From.GetName] / [Root.GetName]"
+        sh_jobs42_visit = yes
         if = { limit = { is_variable_set = sh_jobs42_base } clear_variable = sh_jobs42_base }
     }
 }
@@ -150,10 +152,18 @@ country_event = {
     immediate = {
         if = {
             limit = {
-                resource_income_compare = { resource = energy value < 0 }
+                OR = {
+                    AND = {
+                        resource_income_compare = { resource = energy value < 0 }
+                        from = { has_planet_flag = sh_jobs42_need_technician@root }
+                    }
+                    AND = {
+                        from = { has_planet_flag = sh_jobs50_stock_technician@root }
+                        sh_jobs50_technician = yes
+                    }
+                }
                 from = {
                     has_planet_flag = sh_jobs42_technician@root
-                    has_planet_flag = sh_jobs42_need_technician@root
                     has_district = district_generator
                     sh_staff28_site = { JOB = technician MIN = 50 }
                 }
@@ -162,10 +172,18 @@ country_event = {
         }
         else_if = {
             limit = {
-                resource_income_compare = { resource = minerals value < 0 }
+                OR = {
+                    AND = {
+                        resource_income_compare = { resource = minerals value < 0 }
+                        from = { has_planet_flag = sh_jobs42_need_miner@root }
+                    }
+                    AND = {
+                        from = { has_planet_flag = sh_jobs50_stock_miner@root }
+                        sh_jobs50_miner = yes
+                    }
+                }
                 from = {
                     has_planet_flag = sh_jobs42_miner@root
-                    has_planet_flag = sh_jobs42_need_miner@root
                     has_district = district_mining
                     sh_staff28_site = { JOB = miner MIN = 50 }
                 }
@@ -174,11 +192,19 @@ country_event = {
         }
         else_if = {
             limit = {
-                resource_income_compare = { resource = food value < 0 }
+                OR = {
+                    AND = {
+                        resource_income_compare = { resource = food value < 0 }
+                        from = { has_planet_flag = sh_jobs42_need_farmer@root }
+                    }
+                    AND = {
+                        from = { has_planet_flag = sh_jobs50_stock_farmer@root }
+                        sh_jobs50_farmer = yes
+                    }
+                }
                 country_uses_food = yes
                 from = {
                     has_planet_flag = sh_jobs42_farmer@root
-                    has_planet_flag = sh_jobs42_need_farmer@root
                     has_district = district_farming
                     sh_staff28_site = { JOB = farmer MIN = 50 }
                 }
@@ -187,11 +213,19 @@ country_event = {
         }
         else_if = {
             limit = {
-                resource_income_compare = { resource = alloys value < 0 }
+                OR = {
+                    AND = {
+                        resource_income_compare = { resource = alloys value < 0 }
+                        from = { has_planet_flag = sh_jobs42_need_foundry@root }
+                    }
+                    AND = {
+                        from = { has_planet_flag = sh_jobs50_stock_foundry@root }
+                        sh_jobs50_foundry = yes
+                    }
+                }
                 sh_cap28_feed = yes sh_tight_energy = no NOT = { has_country_flag = sh_process_strain }
                 from = {
                     has_planet_flag = sh_jobs42_foundry@root
-                    has_planet_flag = sh_jobs42_need_foundry@root
                     has_building = building_foundry_1
                     sh_staff31_foundry = yes
                 }
@@ -200,11 +234,19 @@ country_event = {
         }
         else_if = {
             limit = {
-                resource_income_compare = { resource = consumer_goods value < 0 }
+                OR = {
+                    AND = {
+                        resource_income_compare = { resource = consumer_goods value < 0 }
+                        from = { has_planet_flag = sh_jobs42_need_artisan@root }
+                    }
+                    AND = {
+                        from = { has_planet_flag = sh_jobs50_stock_artisan@root }
+                        sh_jobs50_artisan = yes
+                    }
+                }
                 country_uses_consumer_goods = yes sh_goods29_local = yes sh_tight_energy = no sh_tight_food = no
                 from = {
                     has_planet_flag = sh_jobs42_artisan@root
-                    has_planet_flag = sh_jobs42_need_artisan@root
                     has_building = building_factory_1
                     sh_staff31_artisan = yes
                 }

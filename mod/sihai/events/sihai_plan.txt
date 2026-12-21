@@ -243,7 +243,12 @@ country_event = {
             sh_account28_compare = yes
         }
         else = { sh_account28_close = yes }
-        if = { limit = { sh_bill_safe = no } sh_end_plan = yes log = "SIHAI PLAN STOP" }
+        if = {
+            limit = { sh_bill_safe = no }
+            if = { limit = { sh_route50_pause = yes } log = "SIHAI COURSE midpoint reserve [Root.GetName]" }
+            sh_end_plan = yes
+            log = "SIHAI PLAN STOP"
+        }
     }
 }
 
@@ -365,10 +370,10 @@ country_event = {
     immediate = {
         set_timed_country_flag = { flag = sh_cycle_lock days = 320 }
         sh_end_plan = yes
-        sh_mask45_review = yes
         if = { limit = { sh_028_active = yes is_difficulty > 2 } sh_course48_before = yes }
         sh_aim31_choose = yes
         if = { limit = { sh_028_active = yes is_difficulty > 2 } sh_course48_stage = yes }
+        sh_mask45_review = yes
         sh_interpret = yes
         if = {
             limit = { sh_risk46 = { MONTHS = 6 } }

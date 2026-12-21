@@ -1126,6 +1126,18 @@ def check_reports(base, local, events, links, ids, docs):
     expect(effects['sh_aim31_choose'].count('sh_course48_term days = 2880') == 4
            and effects['sh_propose'].count('factor = 0 has_country_flag = sh_stage48_execute') == 6,
            'Review multi-year priorities and allowed proposals')
+    annual = bodies[125]
+    expect(annual.index('sh_course48_stage = yes') < annual.index('sh_mask45_review = yes') < annual.index('sh_bill_ready = yes'),
+           'Set stage before evaluating covert spending and civilian proposals')
+    for check in ('sh_bill_ready','sh_bill_safe','sh_settle_room'):
+        pieces(triggers[check],'sh_route50_pause = no')
+    pieces(budget['sihai_science_reserve'],'sh_route50_pause = no')
+    pieces(triggers['sh_route50_pause'],'sh_stage48_execute','sh_aim31_edge','sh_aim31_lab',
+           'sh_mask45_low','sh_mask45_surge','sh_due46 = { GOOD = alloys MONTHS = 12 }',
+           'country_uses_bio_ships = yes','country_uses_consumer_goods = yes')
+    pieces(effects['sh_approach'],'sh_account50_partner = { PEER = prev }')
+    pieces(triggers['sh_front41_funded'],'sh_stage48_recover','sh_home_breached','sh_front41_defence')
+    pieces(triggers['sh_jobs50_room'],'is_at_war = no', *('resource = '+x+' value >= 0' for x in ('energy','alloys','minerals','food','consumer_goods')))
     for stage in ('recover','prepare','execute','defend'):
         pieces(effects['sh_course48_stage'],'flag = sh_stage48_'+stage+' days = 375')
         pieces(effects['sh_stage48_clear'],'remove_country_flag = sh_stage48_'+stage)
@@ -1820,11 +1832,11 @@ def check_extraction(base, local, docs):
             cursor=body.index(term,cursor)+len(term)
     follow47 = compact(read(evt/'sihai_orders.txt'))
     ordered(follow47,'sh_jobs47_repeat = yes','id = sihaiwater.512 days = 2 scopes = { from = root }',
-            'sh_jobs42_visit = { DAY = 300 }','id = sihaiwater.512 hide_window','sh_staff28_room = yes',
+            'SIHAI JOBS 300','sh_jobs42_visit = yes','id = sihaiwater.512 hide_window','sh_staff28_room = yes',
             'is_owned_by = root','is_controlled_by = root','id = sihaiwater.513 hide_window',
             'is_owned_by = from','is_controlled_by = from','is_variable_set = sh_jobs47_before')
     for job, good in [('technician','energy'),('farmer','food'),('miner','minerals'),('foundry','alloys'),('artisan','consumer_goods')]:
-        require(follow47,'sh_jobs42_need_'+job+'@root','sh_jobs47_apply = { JOB = '+job+' }',
+        require(follow47,'sh_jobs50_stock_'+job+'@root','sh_jobs50_'+job+' = yes','sh_jobs42_need_'+job+'@root','sh_jobs47_apply = { JOB = '+job+' }',
                 'sh_jobs47_check = { JOB = '+job+' GOOD = '+good+' }')
     ordered(compact(defs(read(area/'sihai_orders.txt'))['sh_jobs47_apply']),
             'sh_staff28_evaluate = { JOB = $JOB$ }','is_variable_set = sh_staff28_before',

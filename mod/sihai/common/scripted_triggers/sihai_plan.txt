@@ -301,6 +301,7 @@ sh_domestic_offer = {
 }
 
 sh_bill_ready = {
+    sh_route50_pause = no
     sh_active = yes
     is_nomadic = no
     sh_free_plan = yes
@@ -313,6 +314,7 @@ sh_bill_ready = {
 }
 
 sh_bill_safe = {
+    sh_route50_pause = no
     sh_active = yes
     NOT = { sh_risk46 = { MONTHS = 12 } }
     is_nomadic = no
@@ -700,4 +702,41 @@ sh_prep48_inputs = {
     }
     sh_urgent_front = no
     sh_rationing = no
+}
+
+# Recheck current stocks during execution, including after the vote.
+# Do not treat a policy target as an escrow or a vanilla spending limit.
+sh_route50_pause = {
+    has_country_flag = sh_stage48_execute
+    OR = {
+        AND = {
+            has_country_flag = sh_aim31_edge
+            OR = {
+                has_country_flag = sh_mask45_low
+                has_country_flag = sh_mask45_surge
+                AND = {
+                    country_uses_bio_ships = no
+                    OR = {
+                        has_resource = { type = alloys amount < 450 }
+                        sh_due46 = { GOOD = alloys MONTHS = 12 }
+                    }
+                }
+                AND = {
+                    country_uses_bio_ships = yes
+                    OR = {
+                        has_resource = { type = food amount < 650 }
+                        sh_due46 = { GOOD = food MONTHS = 12 }
+                    }
+                }
+            }
+        }
+        AND = {
+            has_country_flag = sh_aim31_lab
+            country_uses_consumer_goods = yes
+            OR = {
+                has_resource = { type = consumer_goods amount < 300 }
+                resource_income_compare = { resource = consumer_goods value < 0 }
+            }
+        }
+    }
 }

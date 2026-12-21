@@ -82,6 +82,7 @@ sihai_science_reserve = {
     category = planets
     potential = {
         has_country_flag = sh_bill_lab
+        sh_route50_pause = no
         has_country_flag = sh_plan_live
         sh_active = yes
         is_nomadic = no

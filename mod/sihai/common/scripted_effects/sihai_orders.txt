@@ -327,55 +327,65 @@ sh_jobs42_start = {
 # One incentive for an existing, budgeted job review. No direct hires.
 sh_jobs42_read = {
     remove_planet_flag = sh_jobs42_need_$JOB$@from
+    remove_planet_flag = sh_jobs50_stock_$JOB$@from
     if = {
         limit = { is_capital = yes }
-        log = "SIHAI JOBS $DAY$ capital $JOB$ \\[From.GetName] / \\[Root.GetName]"
+        log = "SIHAI JOBS capital $JOB$ \\[From.GetName] / \\[Root.GetName]"
     }
-    else = { log = "SIHAI JOBS $DAY$ colony $JOB$ \\[From.GetName] / \\[Root.GetName]" }
+    else = { log = "SIHAI JOBS colony $JOB$ \\[From.GetName] / \\[Root.GetName]" }
     if = {
         limit = { is_variable_set = sh_jobs42_base }
         if = {
             limit = { num_assigned_jobs = { job = $JOB$ value > sh_jobs42_base } }
-            log = "SIHAI JOBS $DAY$ assigned increased"
+            log = "SIHAI JOBS assigned increased"
         }
-        else = { log = "SIHAI JOBS $DAY$ assigned no increase" }
+        else = { log = "SIHAI JOBS assigned no increase" }
     }
-    else = { log = "SIHAI JOBS $DAY$ baseline missing" }
+    else = { log = "SIHAI JOBS baseline missing" }
     if = {
         limit = { from = { resource_income_compare = { resource = $RESOURCE$ value < 0 } } }
-        log = "SIHAI JOBS $DAY$ national $RESOURCE$ negative"
+        log = "SIHAI JOBS national $RESOURCE$ negative"
         if = {
             limit = {
                 NOT = { has_forbidden_jobs = $JOB$ }
                 free_jobs_of_type = { job = $JOB$ include_deprioritized_jobs = no value >= 50 }
             }
             set_timed_planet_flag = { flag = sh_jobs42_need_$JOB$@from days = 245 }
-            log = "SIHAI JOBS $DAY$ vacancy $JOB$ priority"
+            log = "SIHAI JOBS vacancy $JOB$ priority"
         }
-        else = { log = "SIHAI JOBS $DAY$ no eligible vacancy" }
+        else = { log = "SIHAI JOBS no eligible vacancy" }
     }
-    else = { log = "SIHAI JOBS $DAY$ national $RESOURCE$ nonnegative" }
+    else_if = {
+        limit = {
+            from = { $REVIEW$ = yes }
+            NOT = { has_forbidden_jobs = $JOB$ }
+            free_jobs_of_type = { job = $JOB$ include_deprioritized_jobs = no value >= 50 }
+        }
+        set_timed_planet_flag = { flag = sh_jobs50_stock_$JOB$@from days = 245 }
+        log = "SIHAI JOBS reserve vacancy"
+    }
+    else = { log = "SIHAI JOBS no deficit or eligible reserve vacancy" }
 }
 sh_jobs42_visit = {
     if = {
         limit = { has_planet_flag = sh_jobs42_technician@from has_district = district_generator }
-        sh_jobs42_read = { JOB = technician RESOURCE = energy DAY = $DAY$ }
+        sh_jobs42_read = { JOB = technician RESOURCE = energy REVIEW = sh_jobs50_technician }
     }
     else_if = {
         limit = { has_planet_flag = sh_jobs42_miner@from has_district = district_mining }
-        sh_jobs42_read = { JOB = miner RESOURCE = minerals DAY = $DAY$ }
+        sh_jobs42_read = { JOB = miner RESOURCE = minerals REVIEW = sh_jobs50_miner }
     }
     else_if = {
         limit = { has_planet_flag = sh_jobs42_farmer@from has_district = district_farming }
-        sh_jobs42_read = { JOB = farmer RESOURCE = food DAY = $DAY$ }
+        sh_jobs42_read = { JOB = farmer RESOURCE = food REVIEW = sh_jobs50_farmer }
     }
     else_if = {
         limit = { has_planet_flag = sh_jobs42_foundry@from has_building = building_foundry_1 }
-        sh_jobs42_read = { JOB = foundry RESOURCE = alloys DAY = $DAY$ }
+        sh_jobs42_read = { JOB = foundry RESOURCE = alloys REVIEW = sh_jobs50_foundry }
     }
     else_if = {
         limit = { has_planet_flag = sh_jobs42_artisan@from has_building = building_factory_1 }
-        sh_jobs42_read = { JOB = artisan RESOURCE = consumer_goods DAY = $DAY$ }
+        sh_jobs42_read = { JOB = artisan RESOURCE = consumer_goods REVIEW = sh_jobs50_artisan }
     }
 }
 
