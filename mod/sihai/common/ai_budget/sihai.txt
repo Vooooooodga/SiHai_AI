@@ -32,3 +32,34 @@ sihai_buffer = {
         modifier = { factor = 1.2 is_at_war = yes }
     }
 }
+
+# Local-only, mutually exclusive alternatives to existing online categories.
+# No floors, extra output, new project or queue manipulation.
+sihai_local45_buffer = {
+    resource = trade
+    type = expenditure
+    category = trade
+    potential = { sh_local45_gate = yes sh_local45_buffer = yes }
+    weight = { weight = 0.04 }
+}
+sihai_local45_alloys = {
+    resource = alloys
+    type = expenditure
+    category = ships
+    potential = { sh_local45_gate = yes sh_local45_alloys = yes }
+    weight = { weight = 0.08 }
+}
+sihai_local45_food = {
+    resource = food
+    type = expenditure
+    category = ships
+    potential = { sh_local45_gate = yes sh_local45_food = yes }
+    weight = { weight = 0.06 }
+}
+sihai_local45_customs = {
+    resource = unity
+    type = expenditure
+    category = traditions
+    potential = { sh_local45_gate = yes sh_local45_customs = yes }
+    weight = { weight = 0.1 }
+}

@@ -55,6 +55,20 @@ def check(game):
     common = game / 'common'
     original = blocks(files(common / 'static_modifiers'), KEY)
     neutral = blocks(files(MOD / 'static_modifiers'), r'\w+')
+    # Two UI-only country modifiers. Check the quoted assets separately since
+    # code() drops strings. No other fields or unreviewed modifiers are allowed.
+    status = (MOD / 'static_modifiers' / 'sihai_status.txt').read_text(encoding='utf-8-sig')
+    status = re.sub(r'(?m)^[ \t]*#.*$', '', status)
+    for name, icon in (('sihai45_online', 'mod_ship_sensor_range_add'),
+                       ('sihai45_offline', 'mod_ghost_signal')):
+        asset = f'gfx/interface/icons/modifiers/{icon}.dds'
+        expected = rf'{name}\s*=\s*\{{\s*icon\s*=\s*"{re.escape(asset)}"\s*\}}'
+        require(re.fullmatch(r'icon\s*=', neutral.pop(name, '')) and (game / asset).is_file(),
+                'Unexpected status fields or missing stock icon: ' + name)
+        status, n = re.subn(expected, '', status)
+        require(n == 1, 'Unexpected status definition: ' + name)
+    require(not status.strip(), 'Unexpected content in status modifiers')
+    print('Two connection icons checked, no gameplay fields')
     active = {k for k, body in original.items() if body}
     require(len(active) == 13 and original.get('difficulty_ensign') == '', 'Review base definitions')
     require(active == set(neutral) and not any(neutral.values()), 'Review neutral modifier keys or bodies')

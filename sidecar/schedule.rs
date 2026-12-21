@@ -32,8 +32,16 @@ pub(super) fn publish(dir: &Path, name: &str, data: &str) -> Result<()> {
     fs::remove_file(temp).map_err(|_| "cannot remove private staging link")
 }
 
-struct Calendar {
-    root: PathBuf,
+pub(super) struct Calendar {
+    pub(super) root: PathBuf,
+    // Only this process's currently pending publications can be retired.
+    active: Vec<(String,String)>,
+    inert: std::collections::HashSet<String>,
+    epoch: u32,
+    manual: bool,
+    due: Option<(u32,u32)>,
+    missed_batch: bool,
+    unconfirmed: usize,
     first: u32,
     last: u32,
     current: Option<(u32,u32)>,
@@ -56,6 +64,88 @@ pub(super) fn date(prefix: &str) -> Result<(u32,u32,u32)> {
 }
 
 impl Calendar {
+    pub(super) fn send(&mut self, name:String, data:String) -> Result<()> {
+        if self.inert.remove(&name) {
+            super::profile::ordinary_dir(&self.root)?;
+            let path=self.root.join(&name);
+            super::profile::ordinary_file(&path)?;
+            if fs::read(&path).map_err(|_| "missing retired slot")? != b"log = SIHAI45_RETIRED\n" {
+                return Err("unexpected retired slot");
+            }
+            fs::remove_file(path).map_err(|_| "cannot release retired slot")?;
+        }
+        publish(&self.root,&name,&data)?;
+        self.active.push((name,data));
+        Ok(())
+    }
+    pub(super) fn retire(&mut self) -> Result<()> {
+        super::profile::ordinary_dir(&self.root)?;
+        for (name,data) in self.active.drain(..) {
+            let file=self.root.join(&name);
+            super::profile::ordinary_file(&file)?;
+            if fs::read(&file).map_err(|_| "cannot inspect pending publication")? != data.as_bytes() {
+                return Err("changed publication; refusing to retire");
+            }
+            // Keep an audit copy. These names can never be executed by
+            // commands_at_date. No overwrite and no scan of unrelated files.
+            let archive=self.root.join(format!("epoch_{}_{}.used",self.epoch,name));
+            fs::hard_link(&file,archive).map_err(|_| "cannot archive old publication")?;
+            fs::remove_file(file).map_err(|_| "cannot retire old publication")?;
+            // The calendar may replay dates without the engine load callback.
+            publish(&self.root,&name,"log = SIHAI45_RETIRED\n")?;
+            self.inert.insert(name);
+        }
+        Ok(())
+    }
+    pub(super) fn reload(&mut self) -> Result<()> {
+        self.retire()?;
+        self.epoch=self.epoch.checked_add(1).ok_or("too many loads")?;
+        eprintln!("Load epoch {}: discarding {} outstanding tickets",self.epoch,self.pending.len());
+        self.current=None;
+        self.published=None;
+        self.due=None;
+        self.manual=false;
+        self.missed_batch=false;
+        self.imported=false;
+        self.pending.clear();
+        self.data.clear();
+        self.accepted=0;
+        self.vetoed=0;
+        Ok(())
+    }
+    pub(super) fn take_manual(&mut self)->bool { std::mem::take(&mut self.manual) }
+
+    // Called only for a new, validated day-2 challenge. A closed batch
+    // cannot be retried, even when the old country no longer exists.
+    pub(super) fn advance(&mut self, now:(u32,u32), initial:(u32,u32)) -> Result<bool> {
+        self.retire()?;
+        let slot = *self.due.get_or_insert(initial);
+        if now <= slot { return Ok(false); }
+        if self.current.is_some() { return Err("unfinished quarterly export"); }
+        let missing = self.published != Some(slot) || !self.imported;
+        let partial = missing || !self.pending.is_empty();
+        if partial {
+            eprintln!("{}.{}: partial; accepted={} vetoed={} unresolved={} imported={}; no replay",
+                slot.0,slot.1,self.accepted,self.vetoed,self.pending.len(),self.imported);
+            self.unconfirmed += 1;
+        } else {
+            self.finish()?;
+        }
+        // A single disappearing recipient is local. Repeated disappearance
+        // of the entire return path means the bridge is not functioning.
+        let all_lost = missing || (!self.pending.is_empty() && self.accepted+self.vetoed==0);
+        if self.missed_batch && all_lost { return Err("two consecutive batches without a confirmed return"); }
+        self.missed_batch = all_lost;
+        self.due = Some(if slot.1==11 { (slot.0+1,2) } else { (slot.0,slot.1+3) });
+        self.pending.clear();
+        self.published = None;
+        self.imported = false;
+        self.accepted = 0;
+        self.vetoed = 0;
+        self.data.clear();
+        Ok(partial)
+    }
+
     fn finish(&self) -> Result<()> {
         if let Some((year,month)) = self.published {
             eprintln!("{year}.{month:02}: accepted={} vetoed={} unresolved={} imported={}",
@@ -74,7 +164,10 @@ impl Calendar {
                 return Err("unexpected import receipt");
             }
             self.imported = true;
-            if !self.pending.is_empty() { self.finish()?; }
+            self.retire()?;
+            if !self.pending.is_empty() {
+                eprintln!("{year}.{month:02}: {} recipients unconfirmed; no replay",self.pending.len());
+            }
             return Ok(());
         }
         let Some((prefix,token)) = line.split_once(". SIHAI39 ") else { return Ok(()) };
@@ -100,15 +193,10 @@ impl Calendar {
             return Err("off-calendar batch");
         }
         if token == "BEGIN" {
-            let next = match self.published {
-                None => lease.first_quarter()?,
-                Some((y,11)) => (y+1,2),
-                Some((y,m)) => (y,m+3),
-            };
-            if !lease.authorized(year,month) || self.current.is_some() || next != (year,month) {
-                return Err("nested, repeated or skipped frame");
+            if !lease.authorized(year,month) || self.current.is_some()
+                || self.published.is_some() || self.due!=Some((year,month)) {
+                return Err("nested, repeated or off-calendar frame");
             }
-            self.finish()?;
             self.current = Some((year,month));
             self.data.clear();
         }
@@ -120,7 +208,7 @@ impl Calendar {
             let (orders,plans) = super::compile(&self.data, month == 11)?;
             let count = plans.len();
             if !runtime.ready()? { return Err("plugin disappeared before quarterly delivery"); }
-            publish(&self.root,&format!("sihai39_{year}_{month}.txt"),&orders)?;
+            self.send(format!("sihai39_{year}_{month}.txt"),orders)?;
             self.current = None;
             self.published = Some((year,month));
             self.pending = plans;
@@ -179,7 +267,7 @@ pub(super) fn start(mut args: impl Iterator<Item=OsString>, resume:bool) -> Resu
 fn watch(root: PathBuf,first:u32,last:u32,seconds:u32,resume:bool,runtime:&mut super::runtime::Runtime) -> Result<()> {
     let mut lease = super::heartbeat::Lease::default();
     if !resume { lease.start((first,1))?; }
-    let mut state = Calendar {root,first,last,current:None,published:None,data:String::new(),
+    let mut state = Calendar {root,first,last,active:Vec::new(),inert:Default::default(),epoch:0,manual:false,due:None,missed_batch:false,unconfirmed:0,current:None,published:None,data:String::new(),
         pending:super::Proposals::new(),vetoed:0,accepted:0,imported:false};
     let path = state.root.join("logs/game.log");
     let deadline = Instant::now()+Duration::from_secs(u64::from(seconds));
@@ -192,6 +280,7 @@ fn watch(root: PathBuf,first:u32,last:u32,seconds:u32,resume:bool,runtime:&mut s
     while Instant::now() < deadline {
         if Instant::now() >= poll {
             if runtime.exited()? {
+                eprintln!("Previous partial quarters: {}",state.unconfirmed);
                 if state.current.is_some() { return Err("unfinished quarterly export"); }
                 state.finish()?;
                 return lease.finish();
@@ -260,26 +349,35 @@ fn watch(root: PathBuf,first:u32,last:u32,seconds:u32,resume:bool,runtime:&mut s
                     let message=record;
                     if message.ends_with(". SIHAI43 RESUME") && message.contains("sihai_start.txt line:") {
                         let (y,m,d)=date(message)?;
-                        if !resume || !(first..=last).contains(&y) || !(1..=12).contains(&m)
+                        if (!resume && !lease.established()) || !(first..=last).contains(&y) || !(1..=12).contains(&m)
                             || !(1..=30).contains(&d) { return Err("unexpected load or invalid date"); }
                         let next = if d<2 { (y,m) } else if m==12 { (y+1,1) } else { (y,m+1) };
                         if next.0>last { return Err("no complete activation window remains"); }
+                        state.reload()?;
+                        lease = super::heartbeat::Lease::default();
                         lease.start(next)?;
                         // Scheduled imports from before the load have no matching export.
                         // Pre-fill only those orphan reads with harmless log entries.
                         if d>=2 && d<14 {
-                            publish(&state.root,&format!("sihai40_{y}_{m}.txt"),"log = SIHAI43_SKIP_OLD_PING\n")?;
+                            state.send(format!("sihai40_{y}_{m}.txt"),"log = SIHAI43_SKIP_OLD_PING\n".into())?;
                         }
                         if d>=2 && d<28 && matches!(m,2|5|8|11) {
-                            publish(&state.root,&format!("sihai39_{y}_{m}.txt"),"log = SIHAI43_SKIP_OLD_BATCH\n")?;
+                            state.send(format!("sihai39_{y}_{m}.txt"),"log = SIHAI43_SKIP_OLD_BATCH\n".into())?;
                         }
                         eprintln!("Loaded at {y}.{m}.{d}; first fresh cycle {}.{}",next.0,next.1);
                     }
                     if resume && message.contains("sihai_start.txt line:") && message.contains(". SIHAI START ") {
                         return Err("expected a loaded campaign, not a new game");
                     }
-                    let complete = state.published.filter(|_| state.imported && state.pending.is_empty());
-                    lease.line(record,&state.root,first,last,runtime,complete)?;
+                    if message.ends_with(". SIHAI45 RESYNC") && message.contains("sihai_inbox.txt line:") {
+                        let (y,m,d)=date(message)?;
+                        if !(first..=last).contains(&y) || !(1..=12).contains(&m) || !(1..=30).contains(&d) {
+                            return Err("invalid resync date");
+                        }
+                        state.manual=true;
+                        eprintln!("Manual recheck requested {y}.{m}.{d}; waiting for a new monthly challenge");
+                    }
+                    lease.line(record,&mut state,first,last,runtime)?;
                     state.line(record,&lease,runtime)?;
                     if lease.completed(last) {
                         state.finish()?;

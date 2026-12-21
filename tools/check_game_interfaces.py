@@ -1062,6 +1062,38 @@ def check_reports(base, local, events, links, ids, docs):
     triggers = rules('scripted_triggers')
     effects = rules('scripted_effects')
     budget = rules('ai_budget')
+    # These four constant bids are disjoint from every connected category.
+    # Validate the complete potential and amount before comparing online ranks.
+    local45 = {
+        'buffer': ('trade', 'trade', '0.04'),
+        'alloys': ('alloys', 'ships', '0.08'),
+        'food': ('food', 'ships', '0.06'),
+        'customs': ('unity', 'traditions', '0.1'),
+    }
+    expect(triggers['sh_local45_gate'] == (
+        'NOT = { has_global_flag = sh_runtime40_ready } has_global_flag = sh_runtime45_session '
+        'is_multiplayer = no is_ai = yes is_country_type = default is_nomadic = no '
+        'has_country_flag = sh_start has_country_flag = sh_campaign_028 '
+        'NOR = { has_country_flag = sh_retired has_country_flag = sihai_l3_initial_ai has_country_flag = sihai_l4_initial }'),
+        'Review local-only session and enrollment')
+    for name,(resource,category,weight) in local45.items():
+        key = 'sihai_local45_'+name
+        expect(budget[key] == (
+            f'resource = {resource} type = expenditure category = {category} '
+            f'potential = {{ sh_local45_gate = yes sh_local45_{name} = yes }} '
+            f'weight = {{ weight = {weight} }}'), 'Review local-only bid '+key)
+    expect(triggers['sh_local45_buffer'].endswith('sh_local45_short = yes')
+           and triggers['sh_local45_defend'].endswith('sh_local45_danger = yes sh_local45_short = no')
+           and all(triggers['sh_local45_'+key].startswith('country_uses_bio_ships = '+value+' ')
+                   and triggers['sh_local45_'+key].endswith('sh_local45_defend = yes')
+                   for key,value in [('alloys','no'),('food','yes')])
+           and all(term in triggers['sh_local45_customs'] for term in (
+               'has_country_flag = sh_plan_live','has_country_flag = sh_bill_civic',
+               'has_country_flag = sh_aim31_home','has_country_flag = sh_mode30_valid',
+               'check_variable = { which = sh_mode30 value = 0 }','is_at_war = no',
+               'sh_local45_danger = no sh_local45_short = no')), 'Review local-only priority order')
+    budget = {key:rule for key,rule in budget.items()
+              if key not in {'sihai_local45_'+name for name in local45}}
     for key, rule in budget.items():
         potentials = [compact(b) for k,b,d in blocks(rule) if k == 'potential' and not d]
         expect(len(potentials)==1 and potentials[0].startswith('has_global_flag = sh_runtime40_ready '),
@@ -1087,7 +1119,7 @@ def check_reports(base, local, events, links, ids, docs):
                'Missing production path '+role)
         expect('sh_chain37_open = yes' in triggers['sh_chain37_'+role], 'Unscoped planning task '+role)
     expect('sh_chain37_active = no' in triggers['sh_target_home'],'Mixed reserve must yield to specific input')
-    print('Budget gates:',len(budget))
+    print('Budget gates:',len(budget),'online and',len(local45),'local-only')
     bodies = {}
     for kind,body,depth in blocks(events):
         if depth or not kind.endswith('_event'):
@@ -2318,9 +2350,20 @@ def check_inbox(game, local, events, callbacks):
         return [(k,' '.join(b.split())) for k,b,d in blocks(text) if not d]
 
     decisions = top(folder(local/'decisions'))
-    expect(sorted(k for k,_ in decisions)==['decision_sihai_inbox','decision_sihai_journal'],
+    expect(sorted(k for k,_ in decisions)==['decision_sihai_inbox','decision_sihai_journal','decision_sihai_resync'],
            'Review manual decision list')
     for key,body in decisions:
+        if key=='decision_sihai_resync':
+            gate = ('is_scope_type = planet exists = from exists = owner is_capital = yes is_controlled_by = owner '
+                    'owner = { is_same_value = from is_multiplayer = no is_country_type = default is_ai = no ')
+            rest = 'NOT = { has_country_flag = sh_resync45_rest } '
+            expect(body == ('owned_planets_only = yes icon = decision_resources potential = { '+gate+'} } '
+                        'allow = { custom_tooltip = { fail_text = SIHAI_RESYNC_COOLDOWN owner = { '+rest+'} } } '
+                        'effect = { hidden_effect = { if = { limit = { '+gate+rest+'} } owner = { '
+                        'set_timed_country_flag = { flag = sh_resync45_rest days = 60 } log = '
+                        'create_message = { type = SIHAI_START localization = SIHAI_RESYNC_WAIT days = 30 target = from } '
+                        '} } } } ai_weight = { weight = 0 }'), 'Review reconnect request: '+body)
+            continue
         journal = key == 'decision_sihai_journal'
         extra = 'owner = { sh_journal39_available = yes } ' if journal else ''
         number = '560' if journal else '420'

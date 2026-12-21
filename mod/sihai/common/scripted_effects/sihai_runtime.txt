@@ -8,6 +8,8 @@ sh_runtime40_clear = {
     clear_variable = sh_runtime40_d
 }
 sh_runtime40_reset = {
+    remove_global_flag = sh_runtime45_session
+    sh_status45_reset = yes
     remove_global_flag = sh_runtime40_ready
     remove_country_flag = sh_runtime40_announced
     sh_runtime40_clear = yes
@@ -20,8 +22,7 @@ sh_runtime40_ping = {
                 has_country_flag = sh_runtime40_announced
                 NOT = { has_global_flag = sh_runtime40_ready }
             }
-            remove_country_flag = sh_runtime40_announced
-            create_message = { type = SIHAI_START localization = SIHAI_RUNTIME_REQUIRED days = 30 target = root }
+            country_event = { id = sihaiwater.552 }
         }
         sh_runtime40_clear = yes
         set_timed_country_flag = { flag = sh_runtime40_wait days = 20 }
@@ -42,13 +43,24 @@ sh_runtime40_ack = {
             check_variable = { which = sh_runtime40_c value = $C$ }
             check_variable = { which = sh_runtime40_d value = $D$ }
         }
+        if = {
+            limit = { always = $RESET$ }
+            remove_country_flag = sh_runtime40_announced
+            every_country = {
+                limit = { is_country_type = default is_ai = yes has_country_flag = sh_start }
+                sh_bridge39_forget = yes
+                remove_country_flag = sh_consult39_rest
+            }
+        }
         log = "SIHAI40 ACK \\[This.sh_runtime40_a] \\[This.sh_runtime40_b] \\[This.sh_runtime40_c] \\[This.sh_runtime40_d]"
         sh_runtime40_clear = yes
         remove_global_flag = sh_runtime40_ready
-        set_timed_global_flag = { flag = sh_runtime40_ready days = 40 }
+        set_timed_global_flag = { flag = sh_runtime40_ready days = 75 }
+        set_global_flag = sh_runtime45_session
+        sh_status45_online = yes
         # The calendar itself can end. Do not rely on a later PING to
         # notify the player that the last confirmation has expired.
-        country_event = { id = sihaiwater.552 days = 41 }
+        country_event = { id = sihaiwater.552 days = 76 }
         if = {
             limit = { NOT = { has_country_flag = sh_runtime40_announced } }
             set_country_flag = sh_runtime40_announced
@@ -68,6 +80,15 @@ sh_runtime40_ack = {
                 remove_country_flag = sh_runtime40_first
                 country_event = { id = sihaiwater.551 }
             }
+        }
+        if = {
+            limit = { always = $PARTIAL$ }
+            create_message = { type = SIHAI_START localization = SIHAI_RUNTIME_PARTIAL days = 60 target = root }
+        }
+        if = {
+            limit = { always = $MANUAL$ }
+            log = "SIHAI45 manual confirmation"
+            create_message = { type = SIHAI_START localization = SIHAI_RUNTIME_READY days = 30 target = root }
         }
         # A single successful monthly confirmation can also open one batch.
         # November's civil export already includes military postures.

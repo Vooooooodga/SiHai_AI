@@ -9,7 +9,7 @@ country_event = {
     immediate = {
         sh_runtime40_reset = yes
         set_country_flag = sh_runtime40_first
-        log = "SIHAI START 0.44.0 single player"
+        log = "SIHAI START 0.45.0 single player"
         country_event = { id = sihaiwater.222 days = 1 }
     }
 }
@@ -32,12 +32,13 @@ event = {
     hide_window = yes
     is_triggered_only = yes
     immediate = {
+        log = "SIHAI43 RESUME"
+        remove_global_flag = sh_runtime45_session
         remove_global_flag = sh_runtime40_ready
         every_country = {
             limit = { is_country_type = default }
             if = {
                 limit = { is_ai = no is_multiplayer = no }
-                log = "SIHAI43 RESUME"
                 sh_runtime40_reset = yes
                 country_event = { id = sihaiwater.222 days = 1 }
             }
@@ -71,7 +72,9 @@ country_event = {
 # the first expiry notice already clears the latch, preventing repeats.
 country_event = {
     id = sihaiwater.552
-    hide_window = yes
+    title = SIHAI_RUNTIME_EXPIRED_TITLE
+    desc = SIHAI_RUNTIME_EXPIRED
+    picture = GFX_evt_diplomatic_visit
     is_triggered_only = yes
     trigger = {
         is_multiplayer = no
@@ -80,8 +83,18 @@ country_event = {
         has_country_flag = sh_runtime40_announced
         NOT = { has_global_flag = sh_runtime40_ready }
     }
+    abort_trigger = {
+        OR = {
+            has_global_flag = sh_runtime40_ready
+            is_multiplayer = yes
+            is_ai = yes
+            NOT = { is_country_type = default }
+        }
+    }
     immediate = {
         remove_country_flag = sh_runtime40_announced
-        create_message = { type = SIHAI_START localization = SIHAI_RUNTIME_REQUIRED days = 30 target = root }
+        sh_status45_offline = yes
+        log = "SIHAI RUNTIME confirmation expired"
     }
+    option = { name = SIHAI_INBOX_CLOSE default_hide_option = yes }
 }

@@ -1,0 +1,35 @@
+# Single-player country scope. A saved icon must not attest to a new session.
+sh_status45_reset = {
+    if = {
+        limit = { is_multiplayer = no is_ai = no }
+        if = { limit = { has_modifier = sihai45_online } remove_modifier = sihai45_online }
+        if = { limit = { has_modifier = sihai45_offline } remove_modifier = sihai45_offline }
+    }
+}
+
+# Refresh on each confirmed lease without stacking or relying on implicit renewal.
+sh_status45_online = {
+    if = {
+        limit = {
+            is_multiplayer = no is_ai = no is_country_type = default
+            has_global_flag = sh_runtime40_ready
+        }
+        sh_status45_reset = yes
+        add_modifier = { modifier = sihai45_online days = 75 }
+    }
+}
+
+# Ignore delayed expiry events from an earlier confirmation after reconnection.
+sh_status45_offline = {
+    if = {
+        limit = {
+            is_multiplayer = no is_ai = no is_country_type = default
+            NOT = { has_global_flag = sh_runtime40_ready }
+        }
+        if = { limit = { has_modifier = sihai45_online } remove_modifier = sihai45_online }
+        if = {
+            limit = { NOT = { has_modifier = sihai45_offline } }
+            add_modifier = { modifier = sihai45_offline days = -1 }
+        }
+    }
+}

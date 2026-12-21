@@ -79,8 +79,10 @@ def package(target):
                 'TITLE', 'DESC', 'ENERGY', 'SCIENCE', 'SKIP', 'MID_OK', 'MID_LOW',
                 'MET', 'LATE', 'MISS', 'STOP'))
             expected_keys.update(('SIHAI_WAR_OVERSTRETCH', 'SIHAI_WAR_STAND'))
-            expected_keys.update(('SIHAI_RUNTIME_REQUIRED', 'SIHAI_RUNTIME_READY'))
+            expected_keys.update(('SIHAI_RUNTIME_REQUIRED', 'SIHAI_RUNTIME_READY', 'SIHAI_RUNTIME_EXPIRED_TITLE', 'SIHAI_RUNTIME_EXPIRED', 'SIHAI_RUNTIME_PARTIAL'))
             expected_keys.update(('sihai_opinion_route_kept', 'sihai_opinion_route_gap','sihai_opinion_aid_seen'))
+            expected_keys.update(('sihai45_online', 'sihai45_online_desc', 'sihai45_offline', 'sihai45_offline_desc'))
+            expected_keys.update(('decision_sihai_resync', 'decision_sihai_resync_desc', 'SIHAI_RESYNC_COOLDOWN', 'SIHAI_RESYNC_WAIT'))
             expected_keys.update(('decision_sihai_inbox', 'decision_sihai_inbox_desc', 'any_job_pop_group_trigger'))
             messages_by_name = {}
             for row in lines[1:]:

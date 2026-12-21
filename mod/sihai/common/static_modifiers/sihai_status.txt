@@ -1,0 +1,7 @@
+# Country UI only. The script checks the runtime lease, never these icons.
+sihai45_online = {
+    icon = "gfx/interface/icons/modifiers/mod_ship_sensor_range_add.dds"
+}
+sihai45_offline = {
+    icon = "gfx/interface/icons/modifiers/mod_ghost_signal.dds"
+}

@@ -1,18 +1,19 @@
 // Only the verified game may request a short, renewable lease. Never
 // translate log strings into commands: only the four bounded integers
 // from an engine-generated request may be returned.
-use std::path::Path;
-use super::{runtime::Runtime, schedule::{date,publish},ticket,Ticket};
+use super::{runtime::Runtime, schedule::{Calendar,date},ticket,Ticket};
 
 type Result<T> = std::result::Result<T,&'static str>;
 #[derive(Default)]
 pub(super) struct Lease {
     initial: Option<(u32,u32)>,
     issued: Option<(u32,u32,Ticket)>,
+    last_ack: Option<Ticket>,
     confirmed: Option<(u32,u32)>,
 }
 
 impl Lease {
+    pub(super) fn established(&self) -> bool { self.confirmed.is_some() }
     pub(super) fn start(&mut self, first: (u32,u32)) -> Result<()> {
         if self.initial.is_some() { return Err("second load requires a fresh session"); }
         self.initial = Some(first);
@@ -25,8 +26,8 @@ impl Lease {
             9..=11 => (year,11), _ => (year+1,2),
         })
     }
-    pub(super) fn line(&mut self, line: &str, root: &Path, first: u32, last: u32,
-                       runtime: &mut Runtime, complete: Option<(u32,u32)>) -> Result<()> {
+    pub(super) fn line(&mut self, line: &str, calendar: &mut Calendar, first: u32, last: u32,
+                       runtime: &mut Runtime) -> Result<()> {
         let Some((prefix,token)) = line.split_once(". SIHAI40 ") else { return Ok(()) };
         if !prefix.contains("] Log effect, common/scripted_effects/sihai_runtime.txt:") {
             return Ok(());
@@ -36,20 +37,35 @@ impl Lease {
             return Err("off-calendar lease");
         }
         if let Some(fields) = token.strip_prefix("PING ") {
-            let expected = match self.confirmed {
-                None => self.initial.ok_or("expected single-player resume event before activation")?,
-                Some((y,12)) => (y+1,1),
-                Some((y,m)) => (y,m+1),
-            };
-            if day!=2 || self.issued.is_some() || expected != (year,month) {
-                return Err("unconfirmed, missing or repeated game month");
-            }
-            // Never renew a session which stopped importing the quarterly plans.
-            if self.confirmed.is_some() && month % 3 == 0 && complete != Some((year,month-1)) {
-                return Err("quarterly batch incomplete before renewal");
-            }
+            // The first handshake is strict. Once established, permit one
+            // missing month. Never issue twice for a date, even after loss.
+            let now = year*12+month;
+            if day!=2 { return Err("off-calendar challenge"); }
             let id = ticket(fields)?;
             if !runtime.ready()? { return Err("multithread runtime not verified"); }
+            // Some in-game loads omit the load on_action. Only a fresh,
+            // dated engine challenge can establish a new timeline.
+            let rewind = self.confirmed.is_some_and(|(y,m)| now <= y*12+m);
+            if rewind {
+                if self.last_ack == Some(id) || self.issued.is_some_and(|(_,_,prior)| prior==id) {
+                    return Err("replayed outstanding challenge");
+                }
+                calendar.reload()?;
+                *self = Self::default();
+                self.start((year,month))?;
+                eprintln!("Re-anchoring at {year}.{month}.2; waiting for a fresh receipt");
+            }
+            let gap = match self.confirmed {
+                None if self.initial == Some((year,month)) && self.issued.is_none() => false,
+                Some((y,m)) if now == y*12+m+1 && self.issued.is_none() => false,
+                Some((y,m)) if now == y*12+m+2 => true,
+                _ => return Err("missing initial, repeated, reversed or excessive month gap"),
+            };
+            if gap {
+                eprintln!("{year}.{month:02}: activation gap; abandoning old request, awaiting fresh ACK");
+            }
+            let incomplete = calendar.advance((year,month),self.first_quarter()?)?;
+            let partial = if incomplete || gap { "yes" } else { "no" };
             let [a,b,c,d] = id;
             // Export only inside the successful ACK branch, never on a
             // stale lease or a skipped first partial month after resume.
@@ -58,14 +74,18 @@ impl Lease {
                 2 | 5 | 8 => ("no", "yes"),
                 _ => ("no", "no"),
             };
-            publish(root,&format!("sihai40_{year}_{month}.txt"),
-                &format!("sh_runtime40_ack = {{ A = {a} B = {b} C = {c} D = {d} ANNUAL = {annual} QUARTERLY = {quarterly} }}\n"))?;
+            let reset = if rewind { "yes" } else { "no" };
+            let manual = if calendar.take_manual() { "yes" } else { "no" };
+            calendar.send(format!("sihai40_{year}_{month}.txt"),
+                format!("sh_runtime40_ack = {{ A = {a} B = {b} C = {c} D = {d} ANNUAL = {annual} QUARTERLY = {quarterly} PARTIAL = {partial} MANUAL = {manual} RESET = {reset} }}\n"))?;
             self.issued = Some((year,month,id));
         } else if let Some(fields) = token.strip_prefix("ACK ") {
             if day!=14 || self.issued != Some((year,month,ticket(fields)?)) {
                 return Err("unknown activation receipt");
             }
             if self.confirmed.is_none() { eprintln!("Rust + MT handshake confirmed on {year}.{month}.14"); }
+            calendar.retire()?;
+            self.last_ack = self.issued.map(|(_,_,id)| id);
             self.issued = None;
             self.confirmed = Some((year,month));
         } else { return Err("invalid activation record"); }

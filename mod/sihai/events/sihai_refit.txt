@@ -96,7 +96,7 @@ country_event = {
                     modifier = { factor = 0.6 used_naval_capacity_percent < 0.5 }
                     set_timed_country_flag = { flag = sh_refit28_upgrade days = 90 }
                     set_timed_country_flag = { flag = sh_pace days = 90 }
-                    log = "SIHAI REFIT postwar upgrade priority"
+                    log = "SIHAI REFIT postwar upgrade priority country=[Root.GetName]"
                 }
                 38 = {
                     modifier = { factor = 0 sh_refit28_replace = no }
@@ -121,13 +121,13 @@ country_event = {
                     # 389 + 160 < 560. Observe past the spending window only.
                     set_timed_country_flag = { flag = sh_refit28_watch days = 160 }
                     set_timed_country_flag = { flag = sh_pace days = 90 }
-                    log = "SIHAI REFIT postwar replacement priority"
+                    log = "SIHAI REFIT postwar replacement priority country=[Root.GetName]"
                 }
-                30 = { log = "SIHAI REFIT retain civilian priority" }
+                30 = { log = "SIHAI REFIT retain civilian priority country=[Root.GetName]" }
             }
             remove_country_flag = sh_refit28_candidate
         }
-        else = { log = "SIHAI REFIT postwar review deferred" }
+        else = { log = "SIHAI REFIT postwar review deferred country=[Root.GetName]" }
     }
 }
 ship_event = {
@@ -154,7 +154,7 @@ ship_event = {
             if = {
                 limit = { has_country_flag = sh_refit28_due }
                 set_timed_country_flag = { flag = sh_refit28_launch days = 410 }
-                log = "SIHAI REFIT hull launched before review"
+                log = "SIHAI REFIT hull launched before review country=[This.GetName] hull=[Root.GetName]"
             }
             else = {
                 # Only a launch during the priority window. A later launch
@@ -164,8 +164,9 @@ ship_event = {
                     remove_country_flag = sh_refit39_completed
                     remove_country_flag = sh_refit39_delivered
                     set_timed_country_flag = { flag = sh_refit39_delivered days = 4320 }
+                    log = "SIHAI REFIT postwar hull launched in priority country=[This.GetName] hull=[Root.GetName]"
                 }
-                log = "SIHAI REFIT postwar hull launched"
+                else = { log = "SIHAI REFIT postwar hull launched outside priority country=[This.GetName] hull=[Root.GetName]" }
             }
             remove_country_flag = sh_refit28_build
             remove_country_flag = sh_refit28_watch
@@ -193,7 +194,7 @@ ship_event = {
         owner = {
             remove_country_flag = sh_refit28_upgrade
             set_timed_country_flag = { flag = sh_refit28_track days = 160 }
-            log = "SIHAI REFIT upgrade order observed"
+            log = "SIHAI REFIT upgrade order observed country=[This.GetName] hull=[Root.GetName]"
         }
     }
 }
@@ -224,14 +225,14 @@ ship_event = {
                 remove_country_flag = sh_refit39_delivered
                 remove_country_flag = sh_refit39_completed
                 set_timed_country_flag = { flag = sh_refit39_completed days = 4320 }
-                log = "SIHAI REFIT ordered hull upgrade completed"
+                log = "SIHAI REFIT ordered hull upgrade completed country=[This.GetName] hull=[Root.GetName]"
             }
         }
         else_if = {
             limit = { owner = { NOT = { has_country_flag = sh_refit28_other } } }
             owner = {
                 set_timed_country_flag = { flag = sh_refit28_other days = 250 }
-                log = "SIHAI REFIT upgrade observed without matching order"
+                log = "SIHAI REFIT upgrade observed without matching order country=[This.GetName] hull=[Root.GetName]"
             }
         }
     }

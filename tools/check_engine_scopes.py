@@ -441,7 +441,7 @@ def check_scopes(mod, docs, base):
                 typ='spy_network' if sub.endswith('operations') or row[0]=='network_weight' else 'country'
                 walk([row],(typ,),(typ,),{},key,key)
     # Only these two manual capital decisions have this planet/FROM contract.
-    manual = {'decision_sihai_inbox':'sihaiwater.420', 'decision_sihai_journal':'sihaiwater.560'}
+    manual = {'decision_sihai_resync':None,'decision_sihai_inbox':'sihaiwater.420', 'decision_sihai_journal':'sihaiwater.560'}
     seen = set()
     def decision_shape(rows):
         return [(k,row.operator,decision_shape(v) if isinstance(v,list) else v)
@@ -450,6 +450,9 @@ def check_scopes(mod, docs, base):
         if key not in manual or key in seen:
             raise ValueError('Unknown or duplicate decision scope at '+str(loc))
         seen.add(key)
+        if key == 'decision_sihai_resync':
+            walk(body,('planet',),('planet','country'),{},key,key)
+            continue
         ready = ('has_global_flag','=','sh_runtime40_ready')
         capital = ('sh_inbox28_capital','=','yes')
         safe = ('sh_inbox28_safe','=','yes')
@@ -481,7 +484,7 @@ def check_scopes(mod, docs, base):
         if actual!=expected:
             raise ValueError('Review Rust entry points: '+str(sorted(expected^actual)))
     if ('effect sh_runtime40_ping = yes' not in schedule or '.16 = ' in schedule
-            or 'sh_runtime40_ack = {{ A = {a} B = {b} C = {c} D = {d} ANNUAL = {annual} QUARTERLY = {quarterly} }}' not in heartbeat
+            or 'sh_runtime40_ack = {{ A = {a} B = {b} C = {c} D = {d} ANNUAL = {annual} QUARTERLY = {quarterly} PARTIAL = {partial} MANUAL = {manual} RESET = {reset} }}' not in heartbeat
             or 'every_country = { limit = { has_country_flag = sh_ticket39 is_ai = yes }' not in bridge
             or '{effect} = {{ AXIS = {axis} }}' not in bridge):
         raise ValueError('Review Rust command scopes and argument bindings')
@@ -499,7 +502,7 @@ def check_scopes(mod, docs, base):
     direct('sh_runtime40_ping',('country',),{})
     for annual,quarterly in [('yes','no'),('no','yes'),('no','no')]:
         direct('sh_runtime40_ack',('country',),dict(dict.fromkeys('ABCD','100'),
-               ANNUAL=annual,QUARTERLY=quarterly))
+               ANNUAL=annual,QUARTERLY=quarterly,PARTIAL='yes',MANUAL='yes',RESET='yes'))
     if 'sh_player28' not in conditions:
         raise ValueError('Missing human country guard')
     walk(defs['sh_player28'],('country',),('country',),{},'Rust / sh_player28','sh_player28')

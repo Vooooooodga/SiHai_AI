@@ -106,9 +106,9 @@ sh_adapt_ship = {
                 sh_service28_open = { CURRENT = $CURRENT$ }
             }
             country_event = { id = sihaiwater.190 days = 540 }
-            log = "SIHAI ARSENAL policy $PICK$ locked"
+            log = "SIHAI ARSENAL policy $PICK$ locked country=\\[This.GetName]"
         }
-        else = { log = "SIHAI ARSENAL policy $PICK$ unconfirmed" }
+        else = { log = "SIHAI ARSENAL policy $PICK$ unconfirmed country=\\[This.GetName]" }
     }
 }
 sh_choose_adaptation = {
@@ -184,7 +184,7 @@ sh_choose_adaptation = {
             modifier = { factor = 1.8 sh_war_load = yes }
             modifier = { factor = 1.5 has_country_flag = sh_refit_missing }
             modifier = { factor = 1.3 has_country_flag = sh_previous_shortfall }
-            log = "SIHAI ARSENAL no switch"
+            log = "SIHAI ARSENAL no switch country=\\[This.GetName]"
         }
     }
 }
@@ -202,9 +202,9 @@ sh_inspect_ship = {
             set_timed_ship_flag = { flag = sh_service28_sample@root.owner days = 160 }
         }
         owner = { set_timed_country_flag = { flag = sh_refit_observed days = 550 } }
-        log = "SIHAI ARSENAL $SOURCE$ recognized component"
+        log = "SIHAI ARSENAL $SOURCE$ recognized component country=\\[Owner.GetName] hull=\\[This.GetName]"
     }
-    else = { log = "SIHAI ARSENAL $SOURCE$ no confirmation" }
+    else = { log = "SIHAI ARSENAL $SOURCE$ no confirmation country=\\[Owner.GetName] hull=\\[This.GetName]" }
     owner = {
         if = { limit = { has_country_flag = sh_refit_first } remove_country_flag = sh_refit_watch }
         else = { set_timed_country_flag = { flag = sh_refit_first days = 550 } }
@@ -235,7 +235,7 @@ sh_arms35_review = {
             remove_country_flag = sh_refit_watch
             sh_service28_stop = yes
             set_timed_country_flag = { flag = sh_arms35_changed days = 550 }
-            log = "SIHAI ARSENAL preference displaced"
+            log = "SIHAI ARSENAL preference displaced country=\\[This.GetName]"
         }
         else_if = {
             limit = {
@@ -243,7 +243,7 @@ sh_arms35_review = {
                 timed_flag_days_left = { flag = sh_arms35_check value < 46 }
             }
             remove_country_flag = sh_arms35_check
-            log = "SIHAI ARSENAL preference retained"
+            log = "SIHAI ARSENAL preference retained country=\\[This.GetName]"
         }
     }
 }

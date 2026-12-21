@@ -25,3 +25,55 @@ decision_sihai_inbox = {
     }
     ai_weight = { weight = 0 }
 }
+
+# This manual request must work before the first lease and after expiry.
+# The game grants no lease here. Only a normal monthly reply can do that.
+decision_sihai_resync = {
+    owned_planets_only = yes
+    icon = decision_resources
+    potential = {
+        is_scope_type = planet
+        exists = from
+        exists = owner
+        is_capital = yes
+        is_controlled_by = owner
+        owner = {
+            is_same_value = from
+            is_multiplayer = no
+            is_country_type = default
+            is_ai = no
+        }
+    }
+    allow = {
+        custom_tooltip = {
+            fail_text = SIHAI_RESYNC_COOLDOWN
+            owner = { NOT = { has_country_flag = sh_resync45_rest } }
+        }
+    }
+    effect = {
+        hidden_effect = {
+            if = {
+                limit = {
+                    is_scope_type = planet
+                    exists = from
+                    exists = owner
+                    is_capital = yes
+                    is_controlled_by = owner
+                    owner = {
+                        is_same_value = from
+                        is_multiplayer = no
+                        is_country_type = default
+                        is_ai = no
+                        NOT = { has_country_flag = sh_resync45_rest }
+                    }
+                }
+                owner = {
+                    set_timed_country_flag = { flag = sh_resync45_rest days = 60 }
+                    log = "SIHAI45 RESYNC"
+                    create_message = { type = SIHAI_START localization = SIHAI_RESYNC_WAIT days = 30 target = from }
+                }
+            }
+        }
+    }
+    ai_weight = { weight = 0 }
+}

@@ -1,4 +1,4 @@
-"""Make a 0.44.0 source archive or a native Windows playtest. Never invoke the launcher."""
+"""Make a 0.45.0 source archive or a native Windows playtest. Never invoke the launcher."""
 import argparse
 import io
 import os
@@ -8,7 +8,7 @@ import stat
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = '0.44.0'
+VERSION = '0.45.0'
 LAUNCHER = 'run-playtest.command'
 WIN_LAUNCHER = 'run-playtest.cmd'
 GUIDE = 'PLAYTEST.zh.md'
@@ -33,7 +33,7 @@ SCRIPT_NAMES = {
     'common/opinion_modifiers': 'player',
     'common/script_values': 'forecast difficulty',
     'common/scripted_effects': (
-        '- workforce collective estimate sortie shelter local aid warning frontier grievance development bridge runtime '
+        '- workforce collective estimate sortie shelter local aid warning frontier grievance development bridge runtime status '
         'bulletin arsenal strategy interrupt trend projects solidarity reciprocity encounters campaign peace settlement '
         'minerals calibration service cabinet bonds outlook dispatch survey council capacity stakes employment materials '
         'account extraction context attention accord reputation plan orders ledger player industry safeguard source '
@@ -46,7 +46,7 @@ SCRIPT_NAMES = {
         'employment materials account prerequisites extraction context attention accord reputation plan journal orders '
         'landscape player safeguard source market memory security line envoy adaptation network intelligence supply age '
         'field funding passage vigilance quotes capital observer containment mandate screen choice'),
-    'common/static_modifiers': 'difficulty',
+    'common/static_modifiers': 'difficulty status',
     'events': (
         '- workforce shelter local aid warning frontier grievance development bulletin arsenal strategy response refit '
         'relief projects solidarity reciprocity encounters campaign peace settlement minerals start service cabinet yard '
@@ -69,6 +69,13 @@ def manifest():
 
 def sources():
     required = manifest()
+    profile = (ROOT / 'sidecar/profile.rs').read_text()
+    rows = re.findall(r'\("([^"]+)", "([^"]+)"\)', profile.split('const SCRIPTS:', 1)[1].split('];', 1)[0])
+    copied = [f'mod/sihai/{folder}/sihai{"" if stem == "-" else "_" + stem}.txt'
+              for folder, stems in rows for stem in stems.split()]
+    expected = {name for name in required if name.startswith('mod/') and name.endswith('.txt')}
+    if len(copied) != len(expected) or set(copied) != expected:
+        raise ValueError(f'Rust profile script mismatch or duplicate: {sorted(set(copied) ^ expected)}')
     directories = {p.as_posix() for name in required for p in Path(name).parents if p != Path('.')}
     entries = {}
 

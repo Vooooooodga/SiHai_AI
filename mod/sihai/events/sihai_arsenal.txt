@@ -47,7 +47,7 @@ country_event = {
             }
             else = { set_timed_country_flag = { flag = sh_arsenal_quiet days = 195 } }
             country_event = { id = sihaiwater.187 days = 45 scopes = { from = from } }
-            log = "SIHAI ARSENAL evidence review queued"
+            log = "SIHAI ARSENAL evidence review queued country=[Root.GetName]"
         }
         else = { set_timed_country_flag = { flag = sh_arsenal_quiet days = 30 } }
     }
@@ -109,9 +109,9 @@ country_event = {
             }
             set_timed_country_flag = { flag = sh_arms39_retry days = 20 }
             country_event = { id = sihaiwater.187 days = 12 scopes = { from = from } }
-            log = "SIHAI ARSENAL one late review"
+            log = "SIHAI ARSENAL one late review country=[Root.GetName]"
         }
-        else = { log = "SIHAI ARSENAL decision lapsed" }
+        else = { log = "SIHAI ARSENAL decision lapsed country=[Root.GetName]" }
         # Retain the offer only on the scheduling visit. On the second
         # visit at most eight days of the retry guard remain.
         if = {
@@ -150,19 +150,19 @@ country_event = {
         if = {
             limit = { has_country_flag = sh_arms35_changed }
             remove_country_flag = sh_arms35_changed
-            log = "SIHAI ARSENAL interrupted followup"
+            log = "SIHAI ARSENAL interrupted followup country=[Root.GetName]"
         }
         else_if = {
             limit = { has_country_flag = sh_refit_observed }
             remove_country_flag = sh_refit_missing
-            log = "SIHAI ARSENAL component seen"
+            log = "SIHAI ARSENAL component seen country=[Root.GetName]"
         }
         else_if = {
             limit = { has_country_flag = sh_refit_first }
             if = { limit = { is_difficulty > 3 } set_timed_country_flag = { flag = sh_refit_missing days = 1080 } }
-            log = "SIHAI ARSENAL output inconclusive"
+            log = "SIHAI ARSENAL output inconclusive country=[Root.GetName]"
         }
-        else = { log = "SIHAI ARSENAL no eligible hull observed" }
+        else = { log = "SIHAI ARSENAL no eligible hull observed country=[Root.GetName]" }
         remove_country_flag = sh_refit_watch
         remove_country_flag = sh_refit_first
         remove_country_flag = sh_refit_observed
@@ -194,7 +194,7 @@ country_event = {
             }
             remove_country_flag = sh_cadet35_two@from
             set_timed_country_flag = { flag = sh_cadet35_two@from days = 1080 }
-            log = "SIHAI ARSENAL cadet repeat loss"
+            log = "SIHAI ARSENAL cadet repeat loss country=[Root.GetName]"
         }
         else = {
             remove_country_flag = sh_cadet35_first@from
@@ -209,7 +209,7 @@ country_event = {
             # restart this country's general review cooldown.
             remove_country_flag = sh_cadet35_learning@from
             set_timed_country_flag = { flag = sh_cadet35_learning@from days = 540 }
-            log = "SIHAI ARSENAL cadet first loss"
+            log = "SIHAI ARSENAL cadet first loss country=[Root.GetName]"
         }
     }
 }
@@ -223,6 +223,6 @@ country_event = {
         remove_country_flag = sh_cadet35_two@from
         remove_country_flag = sh_cadet35_learning@from
         sh_erase_armament = { PEER = from }
-        log = "SIHAI ARSENAL cadet victory reset"
+        log = "SIHAI ARSENAL cadet victory reset country=[Root.GetName]"
     }
 }
