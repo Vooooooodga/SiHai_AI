@@ -17,6 +17,18 @@ sh_war28_record = {
         set_timed_country_flag = { flag = sh_war28_receipt@$PEER$ days = 1 }
         if = {
             limit = { has_country_flag = sh_war28_$RESULT$@$PEER$ }
+            sh_arm43_cancel = { PEER = $PEER$ }
+            if = {
+                limit = {
+                    is_difficulty > 2
+                    is_subject = no
+                    is_nomadic = no
+                    NOT = { has_country_flag = sh_arm43_lock@$PEER$ }
+                }
+                set_timed_country_flag = { flag = sh_arm43_lock@$PEER$ days = 3900 }
+                set_timed_country_flag = { flag = sh_arm43_case@$PEER$ days = 3850 }
+                country_event = { id = sihaiwater.497 days = 2880 scopes = { from = $PEER$ } }
+            }
             sh_hurt28_remember = { PEER = $PEER$ ATTACKER = $ATTACKER$ DEFENDER = $DEFENDER$ }
             log = "SIHAI PEACE $RESULT$ recorded"
             # Address only the human principal, never an uninvolved observer.
@@ -134,5 +146,67 @@ sh_writ28_reconsider = {
             set_timed_country_flag = { flag = sh_pace days = 90 }
             log = "SIHAI WAR retain liberation policy"
         }
+    }
+}
+
+# Repeated settlements invalidate the first observation. Keep the lock
+# longer than every pending event so an old review cannot reuse a new case.
+sh_arm43_cancel = {
+    remove_country_flag = sh_arm43_case@$PEER$
+    remove_country_flag = sh_arm43_warn@$PEER$
+    remove_country_flag = sh_arm43_talk@$PEER$
+    if = {
+        limit = { has_country_flag = sh_arm43_chosen@$PEER$ }
+        remove_country_flag = sh_arm43_ready
+        remove_country_flag = sh_arm43_chosen@$PEER$
+        remove_country_flag = sh_arm43_open@$PEER$
+    }
+}
+sh_arm43_commit = {
+    sh_strategy_spend = yes
+    set_timed_country_flag = { flag = sh_arm43_busy days = 160 }
+    set_timed_country_flag = { flag = sh_arm43_chosen@from days = 155 }
+    country_event = { id = sihaiwater.500 days = 120 scopes = { from = from } }
+}
+sh_arm43_border = {
+    random_list = {
+        32 = {
+            modifier = { factor = 1.6 is_xenophile = yes }
+            modifier = { factor = 1.45 is_pacifist = yes }
+            modifier = { factor = 1.35 has_valid_civic = civic_merchant_guilds has_commercial_pact = from }
+            modifier = { factor = 1.35 has_valid_civic = civic_technocracy has_research_agreement = from }
+            modifier = { factor = 0.35 is_xenophobe = yes }
+            modifier = { factor = 0.55 sh_hurt28_unresolved = { PEER = from } }
+            modifier = { factor = 0.5 has_country_flag = sh_war28_lost@from }
+            modifier = { factor = 0.5 from = { has_closed_borders = root } }
+            modifier = { factor = 1.2 sh_hurt28_conciliatory = yes }
+            sh_arm43_commit = yes
+            sh_open_own_side = yes
+            if = {
+                limit = { NOT = { has_closed_borders = from } }
+                set_timed_country_flag = { flag = sh_arm43_open@from days = 155 }
+                log = "SIHAI ARM open confirmed \\[Root.GetName] / \\[From.GetName]"
+            }
+            else = { log = "SIHAI ARM opening unconfirmed" }
+        }
+        68 = { log = "SIHAI ARM leave border unchanged" }
+    }
+}
+sh_arm43_prepare = {
+    random_list = {
+        45 = {
+            modifier = { factor = 1.6 is_militarist = yes }
+            modifier = { factor = 1.5 has_valid_civic = civic_citizen_service }
+            modifier = { factor = 1.25 is_imperial_authority = yes }
+            modifier = { factor = 1.35 sh_hurt28_hard_line = { PEER = from } }
+            modifier = { factor = 1.3 has_country_flag = sh_arm43_warn@from }
+            modifier = { factor = 0.6 has_country_flag = sh_writ28_costly@from }
+            modifier = { factor = 0.45 sh_cover = yes }
+            modifier = { factor = 0.65 is_megacorp = yes }
+            sh_arm43_commit = yes
+            set_timed_country_flag = { flag = sh_arm43_ready days = 120 }
+            log = "SIHAI ARM ship priority \\[Root.GetName] / \\[From.GetName]"
+        }
+        55 = { log = "SIHAI ARM conserve reserves" }
     }
 }

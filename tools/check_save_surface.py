@@ -122,10 +122,13 @@ def delay_forms(scripts, events):
                 continue
             args = [{}]
             if '$' in data:
-                # Resolve named arguments only in the two known direct templates.
-                require(outer in ('sh_vendor_reply', 'sh_sol_record'), 'Review delay template ' + outer)
+                # Resolve named arguments only in reviewed direct templates.
+                require(outer in ('sh_vendor_reply', 'sh_sol_record', 'sh_war28_record'), 'Review delay template ' + outer)
                 args = [dict(ARG.findall(b)) for k,b,d in calls if d and k == outer]
                 require(args, 'No callers for ' + outer)
+                if outer == 'sh_war28_record':
+                    require({a.get('PEER') for a in args} == {'root', 'from', 'fromfrom', 'fromfromfrom'},
+                            'Review peace counterparty bindings')
             for params in args:
                 literal = ' '.join(data.split())
                 for name, value in params.items():
@@ -340,7 +343,8 @@ def check(require_upgrade=False, candidate=None):
                            ('0.28.38 candidate', baseline('2b4afe0')),
                            ('0.28.39 candidate', baseline('9b5396b')),
                            ('0.28.40 candidate', baseline('88ba851')),
-                           ('0.28.41 candidate', baseline('6574694'))]:
+                           ('0.28.41 candidate', baseline('6574694')),
+                           ('0.28.42 candidate', baseline('662b8fc'))]:
         version = label.split()[0]
         past, names, markers, legacy_reads, values, args, queued = index(scripts)
         changed = {k: (past[k], events.get(k)) for k in sorted(past) if events.get(k) != past[k]}

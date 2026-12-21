@@ -180,3 +180,122 @@ sh_writ28_return = {
         }
     }
 }
+
+# Principal only. From is a real counterpart in the settlement.
+sh_arm43_pair = {
+    sh_028_active = yes
+    is_difficulty > 2
+    is_subject = no
+    is_nomadic = no
+    exists = from
+    has_country_flag = sh_arm43_case@from
+    has_communications = from
+    is_neighbor_of = from
+    NOT = { is_at_war_with = from }
+    from = {
+        has_communications = root
+        OR = { sh_active = yes sh_player28 = yes }
+    }
+}
+# Only bilateral public acts, no access to foreign plans, assignments or budgets.
+sh_arm43_bridge = {
+    OR = {
+        has_non_aggression_pact = from
+        has_commercial_pact = from
+        has_research_agreement = from
+        from = { is_improving_relations_with = root }
+    }
+    NOR = {
+        has_claim = from
+        has_rival = from
+        is_harming_relations_with = from
+        has_country_flag = sh_incoming_claim@from
+        from = { OR = { has_claim = root has_rival = root is_harming_relations_with = root } }
+    }
+}
+sh_arm43_offer = {
+    sh_access_ready = yes
+    has_country_flag = sh_arm43_talk@from
+    sh_arm43_bridge = yes
+    from = { OR = { sh_player28_gate = yes sh_access_public = yes } }
+    has_closed_borders = from
+    can_control_access_for = from
+    opinion = { who = from value >= 0 }
+    NOR = {
+        has_truce = from
+        is_in_federation_with = from
+        is_hostile = from
+        has_country_flag = sh_recent_gate@from
+        has_country_flag = sh_access_backoff@from
+        has_country_flag = sh_raid32_harm@from
+        has_country_flag = sh_unreturned@from
+        sh_sensitive_link = { PEER = from }
+        sh_disputed = { PEER = from }
+        sh_hurt28_hard_line = { PEER = from }
+        sh_kin28_severe = { PEER = from }
+    }
+    OR = {
+        has_non_aggression_pact = from
+        has_commercial_pact = from
+        has_research_agreement = from
+        AND = { is_xenophile = yes is_improving_relations_with = from }
+    }
+}
+sh_arm43_danger = {
+    NOR = {
+        has_truce = from
+        is_in_federation_with = from
+        has_defensive_pact = from
+        has_non_aggression_pact = from
+        has_commercial_pact = from
+        is_at_war = yes
+    }
+    OR = {
+        from = { has_claim = root }
+        AND = {
+            from = { has_rival = root }
+            OR = { sh_hurt28_unresolved = { PEER = from } has_country_flag = sh_arm43_warn@from }
+        }
+    }
+    OR = {
+        AND = {
+            has_intel = { who = from intel = relative_fleet }
+            NOT = { has_stale_intel = { who = from intel = relative_fleet } }
+            relative_power = { who = from category = fleet value <= equivalent }
+        }
+        AND = {
+            is_difficulty > 3
+            has_country_flag = sh_arm43_warn@from
+            from = { has_claim = root }
+            used_naval_capacity_percent < 0.55
+            OR = {
+                NOT = { has_intel = { who = from intel = relative_fleet } }
+                has_stale_intel = { who = from intel = relative_fleet }
+            }
+        }
+    }
+}
+sh_arm43_funds = {
+    sh_028_active = yes
+    is_subject = no
+    is_nomadic = no
+    is_at_war = no
+    is_difficulty > 2
+    used_naval_capacity_percent < 0.8
+    has_resource = { type = energy amount > 400 }
+    resource_income_compare = { resource = energy value > 0 }
+    NOR = {
+        has_country_flag = sh_reset
+        has_country_flag = sh_supply_call
+        has_country_flag = sh_joint_reserve
+        sh_rationing = yes
+    }
+    OR = {
+        AND = { country_uses_bio_ships = no has_resource = { type = alloys amount > 450 } resource_income_compare = { resource = alloys value > 0 } }
+        AND = { country_uses_bio_ships = yes has_resource = { type = food amount > 650 } resource_income_compare = { resource = food value > 0 } }
+    }
+}
+sh_arm43_budget = {
+    has_country_flag = sh_arm43_ready
+    sh_arm43_funds = yes
+}

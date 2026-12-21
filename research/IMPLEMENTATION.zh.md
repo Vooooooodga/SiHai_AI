@@ -1,6 +1,8 @@
 # 四海 AI 的 65 项需求如何落到《群星》脚本
 
-[65 项验收条件](ACCEPTANCE.zh.md) · [0.28.42 岗位复查](INTEGRATION-02842.zh.md)仅静态检查。
+[65 项验收条件](ACCEPTANCE.zh.md) · [0.28.43 战后邻国](INTEGRATION-02843.zh.md)仅静态检查。
+
+[0.28.42 岗位复查](INTEGRATION-02842.zh.md)仅静态检查。
 
 [0.28.41 战时开发记录](INTEGRATION-02841.zh.md)仅静态检查。
 
@@ -523,7 +525,7 @@
 | `sihai_orders.txt` | [O](../mod/sihai/common/on_actions/sihai_orders.txt) · [F](../mod/sihai/common/scripted_effects/sihai_orders.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_orders.txt) · [E](../mod/sihai/events/sihai_orders.txt) | 60、61、62、63、64、495、496 |
 | `sihai_outlook.txt` | [F](../mod/sihai/common/scripted_effects/sihai_outlook.txt) | — |
 | `sihai_passage.txt` | [F](../mod/sihai/common/scripted_effects/sihai_passage.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_passage.txt) · [E](../mod/sihai/events/sihai_passage.txt) | 90、91、92 |
-| `sihai_peace.txt` | [M](../mod/sihai/common/message_types/sihai_peace.txt) · [O](../mod/sihai/common/on_actions/sihai_peace.txt) · [F](../mod/sihai/common/scripted_effects/sihai_peace.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_peace.txt) · [E](../mod/sihai/events/sihai_peace.txt) | 235、236、434、435、436、437 |
+| `sihai_peace.txt` | [M](../mod/sihai/common/message_types/sihai_peace.txt) · [O](../mod/sihai/common/on_actions/sihai_peace.txt) · [F](../mod/sihai/common/scripted_effects/sihai_peace.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_peace.txt) · [E](../mod/sihai/events/sihai_peace.txt) | 235、236、434、435、436、437、497、498、499、500 |
 | `sihai_plan.txt` | [B](../mod/sihai/common/ai_budget/sihai_plan.txt) · [O](../mod/sihai/common/on_actions/sihai_plan.txt) · [F](../mod/sihai/common/scripted_effects/sihai_plan.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_plan.txt) · [E](../mod/sihai/events/sihai_plan.txt) | 122、123、124、128、129、130、131、132、133、134、139、140、126、127、135、136、399、137、138、141、125、414、415、481、482、483 |
 | `sihai_player.txt` | [M](../mod/sihai/common/message_types/sihai_player.txt) · [O](../mod/sihai/common/on_actions/sihai_player.txt) · [R](../mod/sihai/common/opinion_modifiers/sihai_player.txt) · [F](../mod/sihai/common/scripted_effects/sihai_player.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_player.txt) · [E](../mod/sihai/events/sihai_player.txt) | 301、302、303、304、305 |
 | `sihai_projects.txt` | [O](../mod/sihai/common/on_actions/sihai_projects.txt) · [F](../mod/sihai/common/scripted_effects/sihai_projects.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_projects.txt) · [E](../mod/sihai/events/sihai_projects.txt) | 40、42、41、43、44、45、46、47 |

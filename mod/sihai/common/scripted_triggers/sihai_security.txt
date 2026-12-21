@@ -138,7 +138,10 @@ sh_watch_target = {
     }
 }
 sh_security_window = {
-    sh_defence_need = yes
+    OR = {
+        sh_defence_need = yes
+        AND = { sh_arm43_budget = yes has_monthly_income = { resource = energy value > 0 } }
+    }
     has_resource = { type = alloys amount > 100 }
     country_uses_bio_ships = no
 }

@@ -22,6 +22,7 @@ sh_end_conversion = {
 }
 
 sh_reopen = {
+    remove_country_flag = sh_arm43_ready
     sh_aim31_clear = yes
     sh_writ28_cancel = yes
     # Callers handle campaign identity before clearing national plans.

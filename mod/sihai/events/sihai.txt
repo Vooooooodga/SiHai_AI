@@ -18,7 +18,7 @@ country_event = {
         if = {
             limit = { years_passed < 1 NOT = { has_global_flag = sh_boot_registered } }
             set_timed_global_flag = { flag = sh_boot_registered days = 3 }
-            log = "SIHAI REGISTER 0.28.42 first eligible AI"
+            log = "SIHAI REGISTER 0.28.43 first eligible AI"
         }
     }
 }
@@ -408,6 +408,7 @@ country_event = {
         # Government and ethos changes still end every pending case.
         if = {
             limit = { sh_028_active = yes exists = from is_at_war_with = from }
+            sh_arm43_cancel = { PEER = from }
             remove_country_flag = sh_fc28_recent@from
             remove_country_flag = sh_fc28_counted@from
             remove_country_flag = sh_fc28_verify@from

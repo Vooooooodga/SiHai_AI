@@ -142,3 +142,90 @@ country_event = {
         log = "SIHAI WAR intervening policy change [Root.GetName]"
     }
 }
+
+# Two separate readings. Do not infer the duration or even existence of a truce.
+country_event = {
+    id = sihaiwater.497
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_arm43_pair = yes }
+    immediate = {
+        if = {
+            limit = { from = { OR = { has_claim = root has_rival = root } } }
+            set_timed_country_flag = { flag = sh_arm43_warn@from days = 980 }
+            log = "SIHAI ARM earlier pressure [Root.GetName] / [From.GetName]"
+        }
+        else_if = {
+            limit = { sh_arm43_bridge = yes }
+            set_timed_country_flag = { flag = sh_arm43_talk@from days = 980 }
+            log = "SIHAI ARM earlier contact [Root.GetName] / [From.GetName]"
+        }
+        else = { log = "SIHAI ARM no early signal [Root.GetName] / [From.GetName]" }
+        country_event = { id = sihaiwater.498 days = 810 scopes = { from = from } }
+    }
+}
+country_event = {
+    id = sihaiwater.498
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_arm43_pair = yes }
+    immediate = {
+        log = "SIHAI ARM review [Root.GetName] / [From.GetName]"
+        if = { limit = { has_truce = from } log = "SIHAI ARM truce still active" }
+        else_if = {
+            limit = {
+                sh_war28_ended = { PEER = from }
+                is_at_war = no
+                sh_free = yes
+                NOR = { has_country_flag = sh_arm43_busy has_country_flag = sh_strategy_rest has_country_flag = sh_reset }
+            }
+            if = {
+                limit = { sh_arm43_danger = yes sh_arm43_funds = yes sh_yard_alternative = yes }
+                sh_arm43_prepare = yes
+            }
+            else_if = { limit = { sh_arm43_offer = yes } sh_arm43_border = yes }
+            else = { log = "SIHAI ARM no eligible action" }
+        }
+        else = { log = "SIHAI ARM unavailable" }
+    }
+}
+ship_event = {
+    id = sihaiwater.499
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        exists = owner
+        owner = { has_country_flag = sh_arm43_ready sh_028_active = yes }
+        sh_refit28_own = { COUNTRY = root.owner }
+    }
+    immediate = {
+        owner = {
+            remove_country_flag = sh_arm43_ready
+            log = "SIHAI ARM own launch during watch [Root.Owner.GetName]"
+        }
+    }
+}
+country_event = {
+    id = sihaiwater.500
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_arm43_pair = yes has_country_flag = sh_arm43_chosen@from }
+    immediate = {
+        remove_country_flag = sh_arm43_ready
+        if = {
+            limit = {
+                has_country_flag = sh_arm43_open@from
+                is_at_war = no
+                NOT = { has_truce = from }
+                NOT = { has_closed_borders = from }
+                from = { NOT = { has_closed_borders = root } }
+                sh_arm43_bridge = yes
+                NOT = { sh_hurt28_hard_line = { PEER = from } }
+            }
+            sh_hurt28_ease = { PEER = from }
+            log = "SIHAI ARM reciprocal access [Root.GetName] / [From.GetName]"
+        }
+        else = { log = "SIHAI ARM watch ended [Root.GetName] / [From.GetName]" }
+        sh_arm43_cancel = { PEER = from }
+    }
+}

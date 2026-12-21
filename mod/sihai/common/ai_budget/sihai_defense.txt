@@ -28,6 +28,7 @@ sihai_ready = {
         modifier = { factor = 0.55 sh_joint_alert = yes sh_special_danger = no is_at_war = no NOR = { has_country_flag = sh_defend has_country_flag = sh_hit_unknown } }
         modifier = { factor = 0.6 has_country_flag = sh_hit_unknown sh_special_danger = no is_at_war = no NOT = { has_country_flag = sh_defend } }
         modifier = { factor = 1.2 has_country_flag = sh_many_fronts }
+        modifier = { factor = 1.2 sh_arm43_budget = yes }
         modifier = { factor = 1.35 has_country_flag = sh_front41_build sh_front41_funded = yes }
         modifier = { factor = 0.75 is_pacifist = yes }
         modifier = { factor = 1.5 has_country_flag = sh_worsening sh_trend_ports = no sh_trend_patrol = no }
@@ -60,6 +61,7 @@ sihai_bio_ready = {
         modifier = { factor = 0.55 sh_joint_alert = yes sh_special_danger = no is_at_war = no NOR = { has_country_flag = sh_defend has_country_flag = sh_hit_unknown } }
         modifier = { factor = 0.6 has_country_flag = sh_hit_unknown sh_special_danger = no is_at_war = no NOT = { has_country_flag = sh_defend } }
         modifier = { factor = 1.2 has_country_flag = sh_many_fronts }
+        modifier = { factor = 1.2 sh_arm43_budget = yes }
         modifier = { factor = 1.35 has_country_flag = sh_front41_build sh_front41_funded = yes }
         modifier = { factor = 0.75 is_pacifist = yes }
         modifier = { factor = 1.5 has_country_flag = sh_worsening sh_trend_ports = no sh_trend_patrol = no }

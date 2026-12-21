@@ -60,7 +60,10 @@ sh_defence_need = {
     used_naval_capacity_percent < 1
 }
 sh_bio_window = {
-    sh_defence_need = yes
+    OR = {
+        sh_defence_need = yes
+        AND = { sh_arm43_budget = yes has_monthly_income = { resource = energy value > 0 } }
+    }
     country_uses_bio_ships = yes
     is_nomadic = no
     has_resource = { type = food amount > 400 }

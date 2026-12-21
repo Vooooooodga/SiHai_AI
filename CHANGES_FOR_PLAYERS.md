@@ -23,7 +23,7 @@
 
 ### 误关了来信，怎么恢复　[仅静态检查]
 
-原版的星球决议里没有四海通信设置。从 0.28.17 起，普通单机帝国可在自己控制的**首都星球 → 决议**里查看「四海 AI 0.28.42 · 通信设置」。若有四海的限时询问开着，先处理或关闭它。
+原版的星球决议里没有四海通信设置。从 0.28.17 起，普通单机帝国可在自己控制的**首都星球 → 决议**里查看「四海 AI 0.28.43 · 通信设置」。若有四海的限时询问开着，先处理或关闭它。
 
 - **只列出已关闭的类别。** 你可以恢复互开边境邀请、物资问询、同胞交涉、向盟友预警或收发求援。一次选一类。只看到关闭按钮，表示五类都没有静音。
 - **恢复后仍要等合适的局势。** 例如，恢复物资问询后，商业伙伴仍须满足提问条件。不会补发旧信，也不会替你答应对方。恢复边境邀请还可能重新收到相关的边境审查和特使召回提示。
@@ -202,6 +202,12 @@ AI 还要等政策冷却结束、没有正在进行的接触，并与其他外�
 | 30 天后边境情况变化，或双方签署互不侵犯、共同防御或商业协定 | 原版按协定规则处理双方关系。 | 这次额外的造舰倾向可能提前结束，最长维持 60 天。另一位强邻带来的警戒可以保留。已排队的军舰不会因此取消。 |
 
 仍然有误判的可能。边境没看到巡逻舰，只说明这次观察没找到符合条件的本国舰队。观察到对方舰力变化也无法说明它是否准备开战。
+
+### 0.28.43 打过一仗的邻国还会重新开放边境吗
+
+[仅静态检查] 原版决定停战期限。四海让部分电脑帝国在议和约八年和十年后各看一次原对手。如果你们仍然接壤，停战已经结束，两次都有改善关系或签约的迹象，满足安全条件的邻国可能重新向你开放边境。商人公会更看重商业协定，技术治国更看重科研协定。深重积怨可能阻止这次开放。
+
+如果你仍对它的领土有宣称，而它的舰队没有明显优势，它也可能在财力允许时短期提高造舰预算。你可能看到它补充舰船。具体订单和是否再次开战仍由原版决定。
 
 ### 0.28.42 建好了却没人上班怎么办
 
@@ -602,6 +608,7 @@ AI 还要等政策冷却结束、没有正在进行的接触，并与其他外�
 | 科研与备战 | [研究方向](mod/sihai/common/scripted_effects/sihai_strategy.txt) · [间谍网](mod/sihai/common/ai_espionage/spynetworks/sihai.txt) · [行动偏好](mod/sihai/common/ai_espionage/operations/sihai.txt) · [军力复查](mod/sihai/events/sihai_intelligence.txt) · [造舰预算](mod/sihai/common/ai_budget/sihai_defense.txt) |
 | 战争与防务 | [屏卫舰](mod/sihai/events/sihai_screen.txt) · [配装](mod/sihai/common/scripted_effects/sihai_arsenal.txt) · [战争学说](mod/sihai/events/sihai_campaign.txt) · [联邦协防](mod/sihai/events/sihai_solidarity.txt) · [平台防御](mod/sihai/events/sihai_line.txt) |
 | 难度 | [常规修正](mod/sihai/common/static_modifiers/sihai_difficulty.txt) · [玩家意识形态](mod/sihai/common/script_values/sihai_difficulty.txt) · [跨年判断](mod/sihai/common/scripted_effects/sihai_outlook.txt) · [与原版对照](experiments/difficulty/README.md) |
+| 0.28.43 战后邻国 | [观察](mod/sihai/events/sihai_peace.txt) · [资格](mod/sihai/common/scripted_triggers/sihai_peace.txt) · [选择](mod/sihai/common/scripted_effects/sihai_peace.txt) · [预算](mod/sihai/common/ai_budget/sihai_defense.txt) |
 | 0.28.42 就业复查 | [竣工](mod/sihai/common/scripted_effects/sihai_orders.txt) · [回访](mod/sihai/events/sihai_orders.txt) · [选址](mod/sihai/common/scripted_effects/sihai_employment.txt) |
 | 0.28.41 战时选择 | [开战与民生](mod/sihai/events/sihai_campaign.txt) · [造舰预算](mod/sihai/common/ai_budget/sihai_defense.txt) · [战后](mod/sihai/events/sihai_refit.txt) |
 | 0.28.40 共同宿敌 | [特使](mod/sihai/events/sihai_envoy.txt) · [情报门槛](mod/sihai/common/scripted_triggers/sihai_envoy.txt) · [后续关注](mod/sihai/events/sihai_security.txt) |
