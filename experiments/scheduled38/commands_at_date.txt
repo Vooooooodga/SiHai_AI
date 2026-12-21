@@ -1,0 +1,5 @@
+2221.05.15 = "effect log = SIHAI_DATE_380_START"
+2221.05.16 = "effect every_country = { limit = { sh_028_active = yes } log = SIHAI_DATE_380_AI if = { limit = { sh_chain37_organics = yes } log = SIHAI_DATE_380_ORGANICS } }"
+2221.06.03 = "effect every_country = { limit = { sh_028_active = yes has_country_flag = sh_input38_organics is_variable_set = sh_input38_stock } log = SIHAI_DATE_380_STOCK }"
+2221.06.04 = "effect log = SIHAI_DATE_380_END"
+2221.06.06 = "game_paused true"
