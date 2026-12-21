@@ -523,10 +523,13 @@ country_event = {
                     sh_028_active = yes is_difficulty > 2
                     sh_mode30_civil = yes sh_free_plan = yes sh_d35_hold = no
                     sh_direction41_single = yes sh_treasury = yes
-                    NOR = { has_country_flag = sh_hold has_country_flag = sh_invested
+                    NOR = { has_country_flag = sh_hold
                             has_country_flag = sh_vote_open has_country_flag = sh_debate
                             has_country_flag = sh_plan_live has_country_flag = sh_review47_pending }
+                    # A tracked order can finish between annual votes. Reuse
+                    # the existing first-vote slot; never clear its booking.
                     OR = { sh_task290_busy = yes has_country_flag = sh_counting
+                           has_country_flag = sh_invested
                            has_country_flag = sh_site_queue has_country_flag = sh_home_queue }
                     OR = {
                     AND = { has_country_flag = sh_aim31_home has_country_flag = sh_advice39_home sh_admission39_home = yes }
@@ -556,6 +559,7 @@ country_event = {
             else_if = { limit = { sh_route50_pause = yes } log = "SIHAI44 REVIEW reserve [This.sh_trace44_a] [This.sh_trace44_b] [This.sh_trace44_c] [This.sh_trace44_d]" }
             else_if = { limit = { OR = { has_country_flag = sh_vote_open has_country_flag = sh_debate } } log = "SIHAI44 REVIEW debate [This.sh_trace44_a] [This.sh_trace44_b] [This.sh_trace44_c] [This.sh_trace44_d]" }
             else_if = { limit = { sh_treasury = no } log = "SIHAI44 REVIEW budget [This.sh_trace44_a] [This.sh_trace44_b] [This.sh_trace44_c] [This.sh_trace44_d]" }
+            else_if = { limit = { has_country_flag = sh_review47_pending } log = "SIHAI44 REVIEW deferred [This.sh_trace44_a] [This.sh_trace44_b] [This.sh_trace44_c] [This.sh_trace44_d]" }
             else = { log = "SIHAI44 REVIEW no_enactment [This.sh_trace44_a] [This.sh_trace44_b] [This.sh_trace44_c] [This.sh_trace44_d]" }
         }
         sh_input38_explain = yes
@@ -786,6 +790,9 @@ country_event = {
             sh_propose = yes
             if = { limit = { OR = { has_country_flag = sh_bill_lab has_country_flag = sh_bill_site has_country_flag = sh_bill_claim has_country_flag = sh_bill_civic has_country_flag = sh_bill_firm has_country_flag = sh_bill_pact } } sh_review_bill = yes }
         }
+        # The original booking may still be live or another may have
+        # started. Either way, sh_bill_ready forbids a second commitment.
+        else_if = { limit = { has_country_flag = sh_invested } log = "SIHAI44 STEP investment_busy [This.sh_trace44_a] [This.sh_trace44_b] [This.sh_trace44_c] [This.sh_trace44_d]" }
         else = { log = "SIHAI44 STEP expired [This.sh_trace44_a] [This.sh_trace44_b] [This.sh_trace44_c] [This.sh_trace44_d]" }
     }
 }

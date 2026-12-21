@@ -8,6 +8,42 @@ LINE = re.compile(r'\[(\d+\.\d+\.\d+)\] Log effect, .*?\. SIHAI(39|44|40)? (.+)$
 TICKET = re.compile(r'[1-9]\d{2}')
 AXIS = {'civic':'home','lab':'lab','site':'edge','claim':'edge','pact':'exchange','firm':'exchange'}
 
+def civil_result(events):
+    """One verdict per civil advice ticket, preserving every raw step below."""
+    advice = [value for _,tag,value in events if tag == 'ADVICE']
+    if len(advice) != 1 or advice[0] not in AXIS.values():
+        return None
+    outcome = 'unobserved'
+    enacted = False
+    for _, tag, value in events:
+        if tag == 'ENACT':
+            enacted = True
+            outcome = 'enacted_no_checkpoint'
+        elif enacted:
+            # A later withdrawal cannot undo an observed vote. Even a
+            # positive checkpoint is not evidence of project completion.
+            if tag == 'CHECKPOINT':
+                if value in ('civic_progress', 'lab_progress'):
+                    outcome = 'enacted_progress_observed'
+                elif outcome != 'enacted_progress_observed':
+                    outcome = 'enacted_no_progress_signal'
+        elif tag == 'STEP':
+            # A new hearing supersedes the previous delay. Do not count
+            # both the deferral and the outcome as separate proposals.
+            if value in ('annual', 'reopened', 'feasible', 'submitted'):
+                outcome = value + '_outcome_unobserved'
+            else:
+                outcome = value
+        elif tag == 'REVIEW' and outcome in (
+            'unobserved', 'annual_outcome_unobserved',
+            'reopened_outcome_unobserved', 'feasible_outcome_unobserved',
+            'submitted_outcome_unobserved'
+        ):
+            # Coarse annual reviews are fallback evidence only. Neither
+            # REVIEW enacted nor a generic PLAN ENACT links a specific bill.
+            outcome = 'review_' + value if value != 'enacted' else 'review_without_linked_vote'
+    return outcome
+
 def review(log):
     totals = Counter()
     rows = {}
@@ -71,7 +107,7 @@ def review(log):
                         batches[slot]=tag
                 totals[tag] += 1
                 continue
-            if family == '39' and tag not in ('ROW','ADVICE','VETO','committed','front_clear','front_advantage','multiple_wars','war','thin','loss','bold','exposed','low','fragile','industry','exhausted'):
+            if family == '39' and tag not in ('ROW','ADVICE','VETO','committed','repair_review','lab_short','edge_short','front_clear','front_advantage','multiple_wars','war','thin','loss','bold','exposed','low','fragile','industry','exhausted'):
                 continue
             # The first 0.44 candidate emitted escaped numeric fields in events.
             key = tuple(x.removeprefix('\\') for x in cells[-4:])
@@ -91,6 +127,10 @@ def review(log):
             if family == '39' and tag not in ('ROW','ADVICE','VETO','committed'):
                 fronts[key].add(tag)
                 continue
+            if tag in ('ADVICE', 'VETO') and any(e[1] in ('ADVICE','VETO') for e in events):
+                issues.append((date, 'multiple decisions for one ticket'))
+            if tag in ('ADVICE','VETO') and 'repair_review' in fronts[key] and any(e[1]=='committed' for e in events):
+                issues.append((date,'proposal sent during outstanding input review'))
             if tag == 'ADVICE' and cells[1] == 'press':
                 facts = fronts[key]
                 if not {'front_clear','war','industry'} <= facts or not facts.intersection({'front_advantage','bold'}) or facts.intersection({'multiple_wars','thin','loss','low','exposed','fragile','exhausted'}):
@@ -101,12 +141,23 @@ def review(log):
                     issues.append((date, 'missing or duplicated advice'))
                 elif (tag=='SELECT' and cells[1]!=advice[0]) or (tag=='ENACT' and AXIS.get(cells[1])!=advice[0]):
                     issues.append((date, 'direction mismatch'))
-                if tag=='CHECKPOINT' and not any(x[1]=='ENACT' for x in events):
-                    issues.append((date, 'checkpoint without enactment'))
+                if tag == 'CHECKPOINT':
+                    bills = [x[2] for x in events if x[1] == 'ENACT']
+                    if not bills:
+                        issues.append((date, 'checkpoint without enactment'))
+                    elif cells[1] != 'no_tracked_signal' and cells[1] != bills[-1] + '_progress':
+                        issues.append((date, 'checkpoint does not match enacted bill'))
             events.append((date, tag, ' '.join(cells[1:-4])))
             totals[' '.join(cells[:-4])] += 1
+    outcomes = Counter()
     for i,(key,events) in enumerate(rows.items(),1):
-        print(i, 'epoch', key[0]+1, ','.join(sorted(fronts[key])), ' | '.join(' '.join(e).strip() for e in events))
+        result = civil_result(events)
+        if result:
+            outcomes[result] += 1
+        timeline = ' | '.join(' '.join(e).strip() for e in events)
+        print(i, 'epoch', key[0]+1, ','.join(sorted(fronts[key])), timeline + (' | CIVIL ' + result if result else ''))
+    for result,count in sorted(outcomes.items()):
+        print('CIVIL',result,count)
     print('unconfirmed months',len(challenge.keys()-receipts))
     print('matched tagged imports',len(imported))
     print('tagged batches awaiting import',len(batches.keys()-imported))

@@ -11,6 +11,7 @@ type Proposals = std::collections::BTreeMap<Ticket, &'static str>;
 type Facts = BTreeSet<String>;
 const AXES: [&str; 4] = ["home", "lab", "edge", "exchange"];
 const INPUTS: &[&str] = &[
+    "lab_short", "edge_short", "repair_review",
     "front_clear", "front_advantage", "multiple_wars",
     "civil", "muster", "war", "recover", "exposed", "loss", "ally_call",
     "industry", "exhausted", "cautious", "bold", "solidarity", "prior_relief", "prior_press",
@@ -142,7 +143,7 @@ fn choose(f: &Facts, ticket: Ticket) -> Option<&'static str> {
     if current.next().is_some() { return None; }
     // Do not push an active plan out of its term, even if the new
     // ranking changes. A failed project is reconsidered by the game.
-    if has("committed") && (has("stalled") || has("extended")) { return None; }
+    if has("committed") && (has("stalled") || has("extended") || has("repair_review")) { return None; }
     let pressure = n("border") + n("gap_fleet") + n("risk") * (1 - n("mixed"));
     let ticket = tie_draws(ticket);
     let mut best = (i32::MIN, 0u16, 0usize);
@@ -165,7 +166,10 @@ fn choose(f: &Facts, ticket: Ticket) -> Option<&'static str> {
         // A missed opportunity says nothing about other countries. Cool down
         // repeated misses only after the existing commitment is released.
         if !has("committed") && has(&format!("{axis}_repeat")) { continue; }
-        let score = cost + continuity - 3*n(&format!("{axis}_miss")) + 3*n(&format!("{axis}_ethic")) + 3*n(&format!("{axis}_civic"))
+        // One missing prerequisite costs less than a strong cultural
+        // preference. Existing commitments may still prepare their inputs.
+        let input_cost = if !has("committed") && has(&format!("{axis}_short")) { 2 } else { 0 };
+        let score = cost - input_cost + continuity - 3*n(&format!("{axis}_miss")) + 3*n(&format!("{axis}_ethic")) + 3*n(&format!("{axis}_civic"))
                          + 2*n(&format!("{axis}_authority"))
                          + n(&format!("{axis}_intense")) + n(&format!("{axis}_temper"))
                          + 2*n(&format!("{axis}_context")) + n(&format!("{axis}_prefer"))

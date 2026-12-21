@@ -80,6 +80,22 @@ sh_bridge39_export = {
             if = { limit = { has_country_flag = sh_aim31_exchange } log = "SIHAI39 aim_exchange \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
             if = { limit = { has_country_flag = sh_aim31_lab } log = "SIHAI39 aim_lab \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
             if = { limit = { has_country_flag = sh_aim31_edge } log = "SIHAI39 aim_edge \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+            # Never promise the same blocked project while its previous
+            # repair is awaiting review. January owns the final decision.
+            if = { limit = {
+                has_country_flag = sh_repair32_tried sh_gap32_ready = yes
+                OR = {
+                    AND = { has_country_flag = sh_gap32_energy sh_gap32_energy = yes }
+                    AND = { has_country_flag = sh_gap32_minerals sh_gap32_minerals = yes }
+                    AND = { has_country_flag = sh_gap32_food sh_gap32_food = yes }
+                    AND = { has_country_flag = sh_gap32_alloys sh_gap32_alloys = yes }
+                    AND = { has_country_flag = sh_gap32_consumer_goods sh_gap32_consumer_goods = yes }
+                }
+            } log = "SIHAI39 repair_review \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+            # Read own inputs even before choosing a direction. These are
+            # opportunity costs, not permission to ignore an active term.
+            if = { limit = { country_uses_consumer_goods = yes OR = { has_resource = { type = consumer_goods amount < 300 } resource_income_compare = { resource = consumer_goods value < 0 } } } log = "SIHAI39 lab_short \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+            if = { limit = { OR = { AND = { country_uses_bio_ships = no has_resource = { type = alloys amount < 450 } } AND = { country_uses_bio_ships = yes has_resource = { type = food amount < 650 } } } } log = "SIHAI39 edge_short \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
             if = { limit = { has_country_flag = sh_course48_stalled } log = "SIHAI39 stalled \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
             if = { limit = { has_country_flag = sh_course48_term } log = "SIHAI39 committed \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
             if = { limit = { has_country_flag = sh_input38_extended } log = "SIHAI39 extended \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }

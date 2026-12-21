@@ -1486,6 +1486,12 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
     # A civil/military nonce prefix must not itself favor any tied option.
     expect(rust.count('let ticket = tie_draws(ticket);') == 2, 'Review independent tie scoring')
     pieces(rust, 'has("front_clear")', 'has("front_advantage")', 'has("multiple_wars")')
+    for signal in ('repair_review', 'lab_short', 'edge_short'):
+        pieces(bridge, 'SIHAI39 '+signal+' '+ticket_suffix)
+        pieces(rust, '"'+signal+'"')
+    for good in ('energy','minerals','food','alloys','consumer_goods'):
+        pieces(bridge, 'has_country_flag = sh_gap32_'+good+' sh_gap32_'+good+' = yes')
+    pieces(chooser, 'has("repair_review")','cost - input_cost + continuity')
     # A declined call cannot turn into a new appeal later in the quarter.
     active_call = 'OR = { AND = { has_country_flag = sh_aid28_delivery has_country_flag = sh_call44_wait } has_country_flag = sh_aid28_pledged }'
     for path in (effects['sh_posture42_observe'], triggers['sh_posture42_can_relief']):
