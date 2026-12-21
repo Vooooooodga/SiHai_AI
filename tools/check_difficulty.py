@@ -89,6 +89,8 @@ def check(game):
     for key, source in (("sh_net46", "income"), ("sh_stock46", "stockpile")):
         expected = "base = 0 complex_trigger_modifier = { trigger = resource_" + source + "_compare parameters = { resource = $GOOD$ } mode = add }"
         require(" ".join(values.pop(key, "").split()) == expected, "Unexpected forecast value " + key)
+    require(" ".join(values.pop("sh_line61_floor", "").split()) == "base = 0 add = trigger:fleet_power mult = 0.20",
+            "Unexpected formation floor or difficulty modifier")
     require(set(values) == {VALUE} and re.fullmatch(r'base\s*=\s*0', values[VALUE]), 'Review script value')
     print(VALUE, 'base=0')
     # A line inventory, not evaluation or proof that a script is reachable.

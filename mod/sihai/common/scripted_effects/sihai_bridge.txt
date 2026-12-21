@@ -23,7 +23,7 @@ sh_bridge39_forget = {
     sh_cover54_clear = yes
     remove_country_flag = sh_call44_sampled
     if = {
-        limit = { has_country_flag = sh_port51_watch }
+        limit = { OR = { has_country_flag = sh_port51_watch has_country_flag = sh_port61_track } }
         every_owned_starbase = { limit = { sh_port51_sample = yes } sh_port51_drop = yes }
     }
     sh_bridge39_clear = yes
@@ -314,6 +314,14 @@ sh_bridge39_accept = {
 # is context for ranking, never evidence that a recipient is still eligible.
 sh_posture42_observe = {
     if = {
+        limit = { sh_guard61_yard = yes }
+        log = "SIHAI39 yard_open \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
+    }
+    if = {
+        limit = { is_at_war = yes sh_force61_ready = yes }
+        log = "SIHAI39 line_ready \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
+    }
+    if = {
         limit = { is_at_war = yes sh_war_load = yes }
         log = "SIHAI39 multiple_wars \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
     }
@@ -471,10 +479,12 @@ sh_outcome50 = {
     }
 }
 sh_port51_drop = {
+    remove_starbase_flag = sh_port61_empty
     remove_starbase_flag = sh_port51_shipyard
     remove_starbase_flag = sh_port51_anchorage
 }
 sh_posture42_clear = {
+    remove_country_flag = sh_port61_track
     remove_country_flag = sh_port51_watch
     remove_country_flag = sh_observe50
     remove_country_flag = sh_contact50_seen
@@ -523,6 +533,34 @@ sh_posture42_rows = {
             }
             remove_country_flag = sh_port51_watch
             sh_outcome50 = { KIND = guard_port_module }
+        }
+        # Only compare the same controlled station against its empty baseline.
+        else_if = {
+            limit = {
+                has_country_flag = sh_port61_track has_country_flag = sh_observe50
+                sh_posture42_guard = yes
+            }
+            if = {
+                limit = {
+                    any_owned_starbase = {
+                        has_starbase_flag = sh_port61_empty
+                        is_owned_by = prev is_controlled_by = prev
+                        has_starbase_module = shipyard
+                    }
+                }
+                sh_outcome50 = { KIND = guard_yard_added }
+            }
+            else_if = {
+                limit = {
+                    any_owned_starbase = {
+                        has_starbase_flag = sh_port61_empty
+                        is_owned_by = prev is_controlled_by = prev
+                        is_starbase_building_module = shipyard
+                    }
+                }
+                sh_outcome50 = { KIND = guard_yard_queued }
+            }
+            remove_country_flag = sh_port61_track
         }
         sh_bridge39_clear = yes
         sh_ticket42_draw = { MIN = 550 MAX = 999 }
@@ -614,7 +652,10 @@ sh_posture42_accept = {
         # Day 28 to next quarterly snapshot is 76 days. Do not carry
         # station samples past the next 90-day decision or across a transfer.
         if = {
-            limit = { has_country_flag = sh_posture42_guard used_naval_capacity_percent >= 0.75 }
+            limit = {
+                has_country_flag = sh_posture42_guard
+                OR = { used_naval_capacity_percent >= 0.75 sh_guard61_rebuild = yes }
+            }
             random_owned_starbase = {
                 limit = {
                     is_owned_by = prev is_controlled_by = prev
@@ -630,6 +671,21 @@ sh_posture42_accept = {
                 }
                 else = { set_timed_starbase_flag = { flag = sh_port51_anchorage days = 84 } }
                 owner = { set_timed_country_flag = { flag = sh_port51_watch days = 84 } }
+            }
+            # Tracking an empty site must NOT suspend the rebuilding budget.
+            if = {
+                limit = { sh_guard61_rebuild = yes }
+                random_owned_starbase = {
+                    limit = {
+                        is_owned_by = prev is_controlled_by = prev
+                        has_starbase_size >= starbase_starport
+                        exists = fleet
+                        fleet = { is_disabled = no is_in_combat = no }
+                        NOR = { has_starbase_module = shipyard is_starbase_building_module = shipyard }
+                    }
+                    set_timed_starbase_flag = { flag = sh_port61_empty days = 84 }
+                    owner = { set_timed_country_flag = { flag = sh_port61_track days = 84 } }
+                }
             }
         }
         sh_receipt43_advice = yes

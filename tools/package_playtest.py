@@ -1,4 +1,4 @@
-"""Make a 0.60.0 source archive or a native Windows playtest. Never invoke the launcher."""
+"""Make a 0.61.0 source archive or a native Windows playtest. Never invoke the launcher."""
 import argparse
 import io
 import os
@@ -8,11 +8,11 @@ import stat
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = '0.60.0'
+VERSION = '0.61.0'
 LAUNCHER = 'run-playtest.command'
 WIN_LAUNCHER = 'run-playtest.cmd'
 GUIDE = 'PLAYTEST.zh.md'
-RUST = {'sidecar/' + stem + '.rs' for stem in ('bridge', 'heartbeat', 'local_rules', 'planner', 'profile', 'runtime', 'schedule', 'strategy')}
+RUST = {'sidecar/' + stem + '.rs' for stem in ('bridge', 'heartbeat', 'local_rules', 'menu', 'planner', 'profile', 'runtime', 'schedule', 'strategy')}
 # The offline observer and historical README may exist in the tree, never in the ZIP.
 EXCLUDED = {'sidecar/observe.py', 'sidecar/README.zh.md'}
 LANGUAGES = 'braz_por english french german japanese korean polish russian simp_chinese spanish'.split()
@@ -71,6 +71,15 @@ def sources():
     required = manifest()
     profile = (ROOT / 'sidecar/profile.rs').read_text()
     runtime = (ROOT / 'sidecar/runtime.rs').read_text()
+    if f'const VERSION: &str = "{VERSION}";' not in profile:
+        raise ValueError('Coordinator and package versions disagree')
+    windows = (ROOT / WIN_LAUNCHER).read_text()
+    if ('set "mode=--menu"' not in windows or
+            windows.index('if not "!mode!"=="--resume" goto launch') > windows.index('import\\continue.sav')):
+        raise ValueError('Menu must not require the legacy import')
+    menu = (ROOT / 'sidecar/menu.rs').read_text()
+    if any(op in menu for op in ('remove_dir_all(', 'read_dir(', 'remove_file(', 'fs::copy(')):
+        raise ValueError('Menu launcher must leave campaign files to Stellaris')
     for game in ('game','folder'):
         if runtime.count(f'crate::profile::stage_difficulty({game},isolated)?;') != 1:
             raise ValueError('Review startup difficulty staging on both platforms')

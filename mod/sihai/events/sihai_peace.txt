@@ -257,12 +257,17 @@ country_event = {
 }
 
 # One early look after exiting the last war, before the annual review.
-# The lock remains longer than the callback. A new war voids the ticket.
+# Every exit replaces the ticket. A stale callback (including one queued
+# by an old save) cannot spend a newer ticket in its first 60 days.
 country_event = {
     id = sihaiwater.6391
     hide_window = yes
     is_triggered_only = yes
-    trigger = { has_global_flag = sh_runtime40_ready has_country_flag = sh_restore39_due }
+    trigger = {
+        has_global_flag = sh_runtime40_ready
+        has_country_flag = sh_restore39_due
+        timed_flag_days_left = { flag = sh_restore39_due value < 21 }
+    }
     immediate = {
         remove_country_flag = sh_restore39_due
         if = {

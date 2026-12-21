@@ -309,7 +309,7 @@ impl Calendar {
     }
 }
 
-pub(super) fn start(mut args: impl Iterator<Item=OsString>, resume:bool) -> Result<()> {
+pub(super) fn start(mut args: impl Iterator<Item=OsString>, mode: crate::LaunchMode) -> Result<()> {
     let source = PathBuf::from(args.next().ok_or("source required")?);
     let root = PathBuf::from(args.next().ok_or("new absolute profile path required")?);
     let entry = PathBuf::from(args.next().ok_or("protected entry required")?);
@@ -318,14 +318,14 @@ pub(super) fn start(mut args: impl Iterator<Item=OsString>, resume:bool) -> Resu
     let last = first + years - 1;
     let seconds = number(args.next(),1,86400)?;
     if args.next().is_some() || !root.is_absolute() || root.file_name().is_none() {
-        return Err("use --play SOURCE NEW_PROFILE PROTECTED_ENTRY FIRST_YEAR YEARS TIMEOUT_SECONDS");
+        return Err("expected SOURCE NEW_PROFILE PROTECTED_ENTRY FIRST_YEAR YEARS TIMEOUT_SECONDS");
     }
     super::profile::preflight(&source,&root)?;
     fs::create_dir(&root).map_err(|_| "profile must be new")?;
     #[cfg(not(windows))]
     let root = root.canonicalize().map_err(|_| "profile path")?;
     super::profile::prepare(&source,&root)?;
-    if resume {
+    if mode == crate::LaunchMode::Resume {
         if root.parent()!=Some(source.as_path()) { return Err("expected profile directly under package"); }
         super::profile::stage_save(&source.join("import/continue.sav"),&root)?;
         eprintln!("Use Load Game and choose the isolated non-Ironman single-player copy.");
@@ -341,14 +341,21 @@ pub(super) fn start(mut args: impl Iterator<Item=OsString>, resume:bool) -> Resu
         }
     }
     publish(&root,"commands_at_date.txt",&commands)?;
+    // Attach only after the private profile is complete. The guard also
+    // covers an early return from launch; keep it alive while the game runs.
+    let saves = if mode == crate::LaunchMode::Menu {
+        Some(super::profile::menu_saves(&root)?)
+    } else { None };
     let mut runtime = super::runtime::Runtime::launch(&entry,&root)?;
-    let result = watch(root.clone(),first,last,seconds,resume,&mut runtime);
+    let result = watch(root.clone(),first,last,seconds,mode,&mut runtime);
     if let Err(reason) = result {
         eprintln!("Sihai planning stopped: {reason}. No restart.");
         if matches!(runtime.exited(), Ok(false)) { eprintln!("If still playing, exit via the game menu."); }
     }
     let exit = runtime.wait();
+    let detached = if let Some(saves) = saves { saves.detach() } else { Ok(()) };
     if let Err(reason) = exit { eprintln!("MT shutdown: {reason}"); }
+    if let Err(reason) = &detached { eprintln!("Menu save detach failed: {reason}"); }
     // The launcher may close its terminal on success. Preserve both outcomes
     // separately and never interpret a missing import as a positive receipt.
     let planning = match result {
@@ -358,15 +365,28 @@ pub(super) fn start(mut args: impl Iterator<Item=OsString>, resume:bool) -> Resu
         Ok(None) => "ended; check session log for earlier partial batches".into(),
     };
     let shutdown = match exit {
-        Ok(()) => "game exit verified".to_owned(),
+        Ok(_) => "game exit verified".to_owned(),
         Err(reason) => format!("failed: {reason}"),
     };
-    let summary = format!("shutdown={shutdown}\nplanning={planning}\n");
+    let entry = match mode {
+        crate::LaunchMode::Menu => "menu",
+        crate::LaunchMode::New => "isolated-new",
+        crate::LaunchMode::Resume => "isolated-resume",
+    };
+    let plugin = exit.unwrap_or("unverified");
+    let mut summary = format!("shutdown={shutdown}\nplanning={planning}\nversion={}\nentry={entry}\nplugin={plugin}\n", super::profile::VERSION);
+    if mode == crate::LaunchMode::Menu {
+        match &detached {
+            Ok(()) => summary.push_str("menu_saves=detached\n"),
+            Err(reason) => summary.push_str(&format!("menu_saves=detach failed: {reason}\n")),
+        }
+    }
     eprint!("{summary}");
     let saved = publish(&root,"sihai-session.txt",&summary);
     if let Err(reason) = saved { eprintln!("Session summary unavailable: {reason}"); }
     exit?;
     result?;
+    detached?;
     saved
 }
 
@@ -376,9 +396,11 @@ fn final_log_end(file: &File, offset: u64) -> Result<u64> {
     Ok(end)
 }
 
-fn watch(root: PathBuf,first:u32,last:u32,seconds:u32,resume:bool,runtime:&mut super::runtime::Runtime) -> Result<Option<EmptyAtShutdown>> {
+fn watch(root: PathBuf,first:u32,last:u32,seconds:u32,mode:crate::LaunchMode,runtime:&mut super::runtime::Runtime) -> Result<Option<EmptyAtShutdown>> {
     let mut lease = super::heartbeat::Lease::default();
-    if !resume { lease.start((first,1))?; }
+    // Menu must see the engine's START or RESUME. A January heartbeat by
+    // itself is not evidence that the player chose a new campaign.
+    if mode == crate::LaunchMode::New { lease.start((first,1))?; }
     let mut state = Calendar {root,first,last,active:Vec::new(),inert:Default::default(),epoch:0,manual:false,due:None,missed_batch:false,unconfirmed:0,current:None,published:None,data:String::new(),
         drained_empty:None,pending:super::Proposals::new(),vetoed:0,accepted:0,imported:false};
     let path = state.root.join("logs/game.log");
@@ -479,7 +501,7 @@ fn watch(root: PathBuf,first:u32,last:u32,seconds:u32,resume:bool,runtime:&mut s
                     }
                     if message.ends_with(". SIHAI43 RESUME") && message.contains("sihai_start.txt line:") {
                         let (y,m,d)=date(message)?;
-                        if (!resume && !lease.established()) || !(first..=last).contains(&y) || !(1..=12).contains(&m)
+                        if (mode == crate::LaunchMode::New && !lease.established()) || !(first..=last).contains(&y) || !(1..=12).contains(&m)
                             || !(1..=30).contains(&d) { return Err("unexpected load or invalid date"); }
                         let next = if d<2 { (y,m) } else if m==12 { (y+1,1) } else { (y,m+1) };
                         if next.0>last { return Err("no complete activation window remains"); }
@@ -496,8 +518,17 @@ fn watch(root: PathBuf,first:u32,last:u32,seconds:u32,resume:bool,runtime:&mut s
                         }
                         eprintln!("Loaded at {y}.{m}.{d}; first fresh cycle {}.{}",next.0,next.1);
                     }
-                    if resume && message.contains("sihai_start.txt line:") && message.contains(". SIHAI START ") {
-                        return Err("expected a loaded campaign, not a new game");
+                    if message.contains("sihai_start.txt line:") && message.contains(". SIHAI START ") {
+                        match mode {
+                            crate::LaunchMode::Resume => return Err("expected a loaded campaign, not a new game"),
+                            crate::LaunchMode::New => {}
+                            crate::LaunchMode::Menu => {
+                                if date(message)? != (first,1,1) { return Err("unexpected new campaign date"); }
+                                // Unlike RESUME, a stale START cannot replace an active lease.
+                                lease.start((first,1))?;
+                                eprintln!("New campaign at {first}.1.1; waiting for activation");
+                            }
+                        }
                     }
                     if message.ends_with(". SIHAI45 RESYNC") && message.contains("sihai_inbox.txt line:") {
                         let (y,m,d)=date(message)?;

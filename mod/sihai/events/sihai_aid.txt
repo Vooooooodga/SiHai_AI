@@ -257,16 +257,82 @@ country_event = {
     }
 }
 
-# Cheap fleet flag guards on travel. Consume the first departure and next
-# system entry. A detour, an ownership change or a gap is not an arrival.
+# One check per accepted AI watch. Do not borrow another idle wing or
+# convert a missing/disbanded, redirected or still idle fleet into blame.
+country_event = {
+    id = sihaiwater.6101
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        has_global_flag = sh_runtime40_ready
+        sh_aid61_live = yes
+        NOT = { any_owned_fleet = { sh_aid61_tracking = yes } }
+    }
+    immediate = {
+        sh_aid58_release = yes
+        log = "SIHAI AID watch closed, no continuing observation [Root.GetName]"
+    }
+}
+
+# Victim is ROOT, its lost formation is FROMFROM. If the formation or
+# owner is already gone, leave the bounded check and timeout in charge.
+country_event = {
+    id = sihaiwater.6102
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        has_global_flag = sh_runtime40_ready
+        sh_aid61_live = yes
+        exists = fromfrom
+        fromfrom = {
+            exists = owner
+            is_owned_by = root
+            has_fleet_flag = sh_sortie28_sent@owner
+        }
+    }
+    immediate = {
+        sh_aid58_release = yes
+        log = "SIHAI AID watched fleet lost [Root.GetName]"
+    }
+}
+
+# Consume the first departure, the next entry and one continuous stay.
+# A later visit after leaving the destination belongs to native tactics.
 fleet_event = {
     id = sihaiwater.444
     hide_window = yes
     is_triggered_only = yes
-    trigger = { has_global_flag = sh_runtime40_ready has_fleet_flag = sh_sortie28_depart }
+    trigger = {
+        has_global_flag = sh_runtime40_ready
+        OR = {
+            has_fleet_flag = sh_sortie28_depart
+            has_fleet_flag = sh_sortie28_crossed
+            AND = { exists = owner has_fleet_flag = sh_sortie28_arrived@owner }
+        }
+    }
     immediate = {
         remove_fleet_flag = sh_sortie28_depart
         if = {
+            limit = { exists = owner has_fleet_flag = sh_sortie28_arrived@owner }
+            remove_fleet_flag = sh_sortie28_arrived@owner
+            if = {
+                limit = {
+                    has_fleet_flag = sh_sortie28_sent@owner
+                    owner = { sh_aid61_live = yes }
+                }
+                # Keep the already observed arrival. Do not report a
+                # contradictory transit failure or undo a combat receipt.
+                owner = { sh_aid58_release = yes }
+                log = "SIHAI AID stay ended, watch closed [Owner.GetName]"
+            }
+        }
+        else_if = {
+            # A second departure with no intervening entry is a gap.
+            limit = { has_fleet_flag = sh_sortie28_crossed }
+            remove_fleet_flag = sh_sortie28_crossed
+            sh_aid58_transit_lost = yes
+        }
+        else_if = {
             limit = {
                 exists = from
                 exists = owner

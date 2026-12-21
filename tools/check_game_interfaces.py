@@ -304,7 +304,8 @@ def check_aid(base,local,docs,events,effects,triggers,links,ids):
         return sorted(n for n,b in events.items() if key in b)==numbers
     for name,number in [('leaving_system_fleet',444),('entering_system_fleet',445),
                        ('entering_battle',446),('leave_federation',447),('new_country_selected',448),
-                       ('war_exited',448),('sign_defensive_pact',449),('fleet_destroyed_victim',450)]:
+                       ('war_exited',448),('sign_defensive_pact',449),('fleet_destroyed_victim',450),
+                       ('fleet_destroyed_victim',6102)]:
         event='sihaiwater.'+str(number)
         expect(('on_'+name,event) in links and ids[event]==('fleet_event' if number in (444,445)
                else 'country_event'),'Review aid callback '+name)
@@ -1593,6 +1594,60 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
     # A civil/military nonce prefix must not itself favor any tied option.
     expect(rust.count('let ticket = tie_draws(ticket);') == 2, 'Review independent tie scoring')
     pieces(rust, 'has("front_clear")', 'has("front_advantage")', 'has("multiple_wars")')
+    for signal in ('yard_open','line_ready'):
+        pieces(bridge,'SIHAI39 '+signal+' '+ticket_suffix)
+        pieces(rust,'has("'+signal+'")')
+    pieces(rust,'has("line_ready") && has("yard_open") && has("front_clear")',
+           'has("yard_open") && !strained && has("loss")','!has("yard_open") || strained')
+    pieces(effects['sh_posture42_observe'],'sh_guard61_yard = yes','is_at_war = yes sh_force61_ready = yes')
+    pieces(rules('script_values')['sh_line61_floor'],'add = trigger:fleet_power mult = 0.20')
+    pieces(triggers['sh_force61_ready'],'sh_refit28_national = { COUNTRY = prev }',
+           'is_mobile = yes','exists = solar_system','is_disabled = no','is_upgrading = no',
+           'is_being_repaired = no','sh_refit28_command = no','has_fleet_order = repair_fleet_order',
+           'has_fleet_order = return_fleet_order','has_fleet_order = merge_fleet_order',
+           'has_fleet_order = evade_hostiles_order','has_fleet_flag = sh_sortie28_crossed',
+           'fleet_power > 0','fleet_size >= 80 fleet_power >= prev.value:sh_line61_floor')
+    for k in ('can_repair','can_prepare','can_press','press'):
+        pieces(triggers['sh_posture42_'+k],'sh_guard61_yard = yes')
+        if k.endswith('press'):
+            pieces(triggers['sh_posture42_'+k],'sh_force61_ready = yes')
+    for k in ('yard','site'):
+        pieces(triggers['sh_guard61_'+k],'any_owned_starbase','is_controlled_by = prev',
+               'has_starbase_size >= starbase_starport','fleet = { is_disabled = no is_in_combat = no }')
+    pieces(triggers['sh_guard61_yard'],'has_starbase_module = shipyard')
+    pieces(triggers['sh_guard61_rebuild'],'used_naval_capacity_percent < 0.75',
+           'NOR = { has_country_flag = sh_launch50_seen has_country_flag = sh_port51_watch }',
+           'sh_guard61_yard = no sh_guard61_site = yes')
+    pieces(triggers['sh_fortify'],'sh_posture42_eligible = yes','sh_guard61_rebuild = yes')
+    pieces(effects['sh_posture42_accept'],'sh_guard61_rebuild = yes',
+           'NOR = { has_starbase_module = shipyard is_starbase_building_module = shipyard }',
+           'flag = sh_port61_empty days = 84','flag = sh_port61_track days = 84')
+    pieces(effects['sh_posture42_rows'],'has_country_flag = sh_port61_track has_country_flag = sh_observe50',
+           'sh_outcome50 = { KIND = guard_yard_added }','sh_outcome50 = { KIND = guard_yard_queued }')
+    expect(effects['sh_posture42_rows'].count('has_starbase_flag = sh_port61_empty is_owned_by = prev is_controlled_by = prev')==2,
+           'Both yard outcomes must refer to the same controlled baseline')
+    pieces(effects['sh_port51_drop'],'remove_starbase_flag = sh_port61_empty')
+    for n in (567,568):
+        pieces(bodies[n],'remove_country_flag = sh_port61_track')
+    pieces(effects['sh_sortie28_send'],'country_event = { id = sihaiwater.6101 days = 45 }')
+    pieces(bodies[6101],'NOT = { any_owned_fleet = { sh_aid61_tracking = yes } }')
+    pieces(bodies[6102],'exists = fromfrom','is_owned_by = root','has_fleet_flag = sh_sortie28_sent@owner')
+    pieces(bodies[444],'remove_fleet_flag = sh_sortie28_arrived@owner','sh_aid58_release = yes')
+    for n in (6101,6102):
+        pieces(bodies[n],'sh_aid61_live = yes','sh_aid58_release = yes')
+        expect(not any(task in bodies[n] for task in ('country_event =','queue_actions','sh_aid28_recognise','sh_sortie28_send')),
+               'Observation release cannot issue another order or reward')
+    for role in ('invasion','commit'):
+        flag='sh_front61_'+role
+        pieces(bodies[487],'flag = '+flag+'@root days = 5400')
+        pieces(triggers['sh_war39_decline_front'],'has_war_flag = '+flag+'@prev')
+        pieces(bodies[491],'remove_war_flag = '+flag+'@root')
+    pieces(triggers['sh_war39_decline_front'],'defender_war_exhaustion > 0.35','attacker_war_exhaustion > 0.45',
+           'has_country_flag = sh_front61_regroup used_naval_capacity_percent < 0.70')
+    pieces(bodies[491],'flag = sh_front61_regroup days = 180','remove_country_flag = sh_restore39_due',
+           'timed_flag_days_left = { flag = sh_restore39_due value > 79 }',
+           'flag = sh_restore39_lock days = 1','flag = sh_restore39_due days = 80','id = sihaiwater.6391 days = 60')
+    pieces(bodies[6391],'timed_flag_days_left = { flag = sh_restore39_due value < 21 }')
     for signal in ('repair_review', 'lab_short', 'edge_short'):
         pieces(bridge, 'SIHAI39 '+signal+' '+ticket_suffix)
         pieces(rust, '"'+signal+'"')
@@ -1722,8 +1777,11 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
         pieces(budget[key],'sh_posture42_guard = yes','sh_posture42_reserve = yes')
         if key.endswith('ready'):
             pieces(budget[key], 'NOT = { has_country_flag = sh_launch50_seen }','used_naval_capacity_percent < 0.75')
+            pieces(budget[key], 'sh_war39_replacement = yes OR = { sh_posture42_guard = no sh_guard61_yard = yes }')
+            expect(budget[key].count('sh_guard61_yard = yes')==2,'Both guard bids require an operational yard')
         else:
             pieces(budget[key], 'used_naval_capacity_percent >= 0.75','NOT = { has_country_flag = sh_port51_watch }')
+            pieces(budget[key], 'AND = { used_naval_capacity_percent >= 0.75 NOT = { has_country_flag = sh_war39_rebuild } } sh_guard61_rebuild = yes')
     # A declined call cannot turn into a new appeal later in the quarter.
     active_call = 'OR = { AND = { has_country_flag = sh_aid28_delivery has_country_flag = sh_call44_wait } has_country_flag = sh_aid28_pledged }'
     for path in (effects['sh_posture42_observe'], triggers['sh_posture42_can_relief']):

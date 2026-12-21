@@ -28,7 +28,7 @@ const INPUTS: &[&str] = &[
     "keep_energy", "keep_food", "keep_minerals", "keep_consumer_goods",
     "lab_short", "edge_short", "repair_review",
     "yield_energy", "yield_minerals", "yield_food", "yield_alloys", "yield_consumer_goods",
-    "front_clear", "front_advantage", "multiple_wars",
+    "front_clear", "front_advantage", "multiple_wars", "yard_open", "line_ready",
     "civil", "muster", "war", "recover", "exposed", "loss", "ally_call",
     "industry", "exhausted", "cautious", "bold", "solidarity", "prior_relief", "prior_press", "home_contact",
     "aim_home", "aim_exchange", "aim_lab", "aim_edge", "stalled", "committed", "extended",
@@ -131,10 +131,10 @@ fn posture(f: &Facts, ticket: Ticket) -> &'static str {
         "civic_technocracy", "civic_introspective", "ethic_materialist", "fanatic_materialist"]);
     let preserve = has("fragile") && (!has("bold") || industry_first || review);
     if has("recover") {
-        return if !strained && has("loss") && !preserve { "repair" } else { "supply" };
+        return if has("yard_open") && !strained && has("loss") && !preserve { "repair" } else { "supply" };
     }
     if has("muster") {
-        return if strained || has("loss") || preserve { "hold" } else { "prepare" };
+        return if !has("yard_open") || strained || has("loss") || preserve { "hold" } else { "prepare" };
     }
     if strained || has("home_contact") || has("multiple_wars")
         || (has("war_attacker") && has("war_defender"))
@@ -164,7 +164,8 @@ fn posture(f: &Facts, ticket: Ticket) -> &'static str {
             + i32::from(has("auth_democratic") && !review) - inward - n("civic_perfection");
         3 + cooperation.clamp(-2, 6) + n("prior_relief") - 2*n("loss")
     } else { -1 };
-    let press = if has("front_clear") && (has("front_advantage") || (has("bold") && !review))
+    let press = if has("line_ready") && has("yard_open") && has("front_clear")
+        && (has("front_advantage") || (has("bold") && !review))
         && !has("loss") && !has("fragile") && !has("thin") {
         let continuity = has("prior_press") && !review;
         let resolve = if continuity {
@@ -273,14 +274,40 @@ fn choose(f: &Facts, ticket: Ticket) -> Result<&'static str, &'static str> {
     goal.ok_or("no_viable_direction")
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum LaunchMode { New, Resume, Menu }
+
+// Explorer double-click and the batch file share one Steam locator. Only
+// the fixed relative filename is passed through cmd, never a save path.
+#[cfg(windows)]
+fn desktop() -> Result<(), &'static str> {
+    use std::process::Command;
+    let exe = env::current_exe().map_err(|_| "cannot locate the Windows package")?;
+    let folder = exe.parent().ok_or("missing package directory")?;
+    profile::ordinary_dir(folder)?;
+    profile::ordinary_file(&folder.join("run-playtest.cmd"))?;
+    profile::ordinary_file(&folder.join("SihaiAI.exe"))?;
+    let system = std::path::PathBuf::from(env::var_os("SystemRoot").ok_or("missing SystemRoot")?);
+    if !system.is_absolute() { return Err("absolute Windows path required"); }
+    let result = Command::new(system.join(r"System32\cmd.exe"))
+        .current_dir(folder).args(["/d", "/v:off", "/c", r".\run-playtest.cmd", "--menu"])
+        .status().map_err(|_| "cannot start Steam game locator")?;
+    if result.success() { Ok(()) } else { Err("Sihai ended with a launch or session error") }
+}
+
 fn main() -> Result<(), &'static str> {
     let mut args = env::args_os().skip(1);
-    let resume = match args.next().as_deref().and_then(|mode| mode.to_str()) {
-        Some("--play") => false,
-        Some("--resume") => true,
-        _ => return Err("expected --play or --resume followed by SOURCE NEW_PROFILE ENTRY FIRST_YEAR YEARS TIMEOUT_SECONDS"),
+    let first = args.next();
+    #[cfg(windows)]
+    if first.is_none() { return desktop(); }
+    let mode = match first.as_deref().and_then(|mode| mode.to_str()) {
+        Some("--play") => LaunchMode::New,
+        Some("--resume") => LaunchMode::Resume,
+        #[cfg(windows)]
+        Some("--menu") => LaunchMode::Menu,
+        _ => return Err("expected a supported launch mode and package arguments"),
     };
-    schedule::start(args,resume)
+    schedule::start(args,mode)
 }
 
 fn compile(log: &str, civil_window: bool, nonce: Ticket) -> Result<(String, Proposals), &'static str> {

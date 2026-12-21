@@ -1,3 +1,8 @@
+sh_line61_floor = {
+    base = 0
+    add = trigger:fleet_power
+    mult = 0.20
+}
 sh_net46 = {
     base = 0
     complex_trigger_modifier = {

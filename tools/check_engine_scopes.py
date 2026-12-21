@@ -264,7 +264,7 @@ def check_scopes(mod, docs, base):
                 check_role(rhs,child)
 
     for sub,role in [('scripted_triggers','condition'),('scripted_effects','effect'),
-                     ('ai_budget',None),('economic_plans',None),('decisions',None),
+                     ('ai_budget',None),('economic_plans',None),('decisions',None),('game_rules','condition'),
                      ('ai_espionage/operations',None),('ai_espionage/spynetworks',None)]:
         for _,body,_ in statements(common/sub):
             if isinstance(body,list):
@@ -434,8 +434,10 @@ def check_scopes(mod, docs, base):
             elif key not in triggers and key not in effects:
                 unresolved.add(key)
 
-    for sub in ('ai_budget','economic_plans','ai_espionage/operations','ai_espionage/spynetworks'):
+    for sub in ('ai_budget','economic_plans','game_rules','ai_espionage/operations','ai_espionage/spynetworks'):
         for key,body,loc in statements(common/sub):
+            if sub == 'game_rules' and key not in ('ai_will_join_offensive_wars','ai_will_leave_wars'):
+                raise ValueError(f'Check scope of new game rule {key}')
             for row in body:
                 if sub.endswith('spynetworks') and row[0] not in ('network_weight','strategy_weight'):
                     continue

@@ -41,6 +41,10 @@ sh_sortie28_send = {
             set_timed_country_flag = { flag = sh_sortie28_live days = 92 }
         }
         else = { set_timed_country_flag = { flag = sh_sortie28_live days = 100 } }
+        # One check in the responder's own country scope. This is before
+        # the 92-day minimum expiry and far inside the 720-day cooldown.
+        # Do not keep a reference to a fleet that may disappear on merge.
+        country_event = { id = sihaiwater.6101 days = 45 }
     }
     set_timed_fleet_flag = { flag = sh_sortie28_sent@owner days = 100 }
     set_timed_fleet_flag = { flag = sh_sortie28_depart days = 100 }

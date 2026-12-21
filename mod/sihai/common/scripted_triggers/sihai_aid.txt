@@ -127,6 +127,46 @@ sh_aid58_bound = {
     sh_028_active = yes
 }
 
+# Only the responding AI can release its own live watch. A human
+# volunteer never enters the sortie cooldown or the fleet observation.
+sh_aid61_live = {
+    has_country_flag = sh_sortie28_live
+    has_country_flag = sh_aid28_pledged
+    has_country_flag = sh_sortie28_rest
+    sh_028_active = yes
+}
+
+# ROOT responder, THIS its own formation. No order or route is inferred
+# from a fleet being missing. A crossing can be outside any solar system.
+sh_aid61_tracking = {
+    has_fleet_flag = sh_sortie28_sent@owner
+    is_owned_by = root
+    is_controlled_by = root
+    is_leased = no
+    is_alliance_fleet = no
+    NOR = {
+        has_fleet_order = return_fleet_order
+        has_fleet_order = merge_fleet_order
+        has_fleet_order = repair_fleet_order
+        has_fleet_order = upgrade_design_at_starbase_fleet_order
+        has_fleet_order = upgrade_design_at_orbitable_fleet_order
+    }
+    OR = {
+        has_fleet_flag = sh_sortie28_crossed
+        AND = {
+            has_fleet_flag = sh_sortie28_depart
+            is_fleet_idle = no
+            exists = solar_system
+            solar_system = { has_star_flag = sh_sortie28_origin@prev }
+        }
+        AND = {
+            has_fleet_flag = sh_sortie28_arrived@owner
+            exists = solar_system
+            solar_system = { has_star_flag = sh_sortie28_dest@prev }
+        }
+    }
+}
+
 # ROOT entering fleet, FROM entered system. Being seen here is not combat.
 sh_aid28_path = {
     exists = owner

@@ -111,7 +111,7 @@ ship_event = {
     is_triggered_only = yes
     trigger = { exists = starbase starbase = { sh_port51_sample = yes } }
     immediate = {
-        if = { limit = { exists = from } from = { remove_country_flag = sh_port51_watch } }
+        if = { limit = { exists = from } from = { remove_country_flag = sh_port51_watch remove_country_flag = sh_port61_track } }
         starbase = { sh_port51_drop = yes }
     }
 }
@@ -121,7 +121,7 @@ country_event = {
     is_triggered_only = yes
     trigger = { exists = from from = { sh_port51_sample = yes } }
     immediate = {
-        if = { limit = { exists = from.owner } from.owner = { remove_country_flag = sh_port51_watch } }
+        if = { limit = { exists = from.owner } from.owner = { remove_country_flag = sh_port51_watch remove_country_flag = sh_port61_track } }
         from = { sh_port51_drop = yes }
     }
 }

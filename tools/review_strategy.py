@@ -10,6 +10,7 @@ AXIS = {'civic':'home','lab':'lab','site':'edge','claim':'edge','pact':'exchange
 
 POSTURES = {'guard','relief','press','repair','supply','hold','prepare'}
 OBSERVATIONS = {
+    'guard_yard_queued', 'guard_yard_added',
     'guard_declined', 'guard_battle', 'guard_ship', 'guard_port_module', 'relief_watch',
     'relief_departure', 'relief_unconfirmed', 'relief_arrival', 'relief_battle',
     'prepare_ship', 'repair_ship', 'press_battle',
@@ -22,7 +23,8 @@ def posture_result(events):
     seen = {value for _,tag,value in events if tag=='OBS'}
     for stage in ('relief_battle','relief_arrival','relief_unconfirmed','relief_departure',
                   'relief_watch','guard_battle','press_battle','guard_port_module',
-                  'guard_ship','prepare_ship','repair_ship','guard_declined'):
+                  'guard_yard_added','guard_ship','guard_yard_queued',
+                  'prepare_ship','repair_ship','guard_declined'):
         if stage in seen:
             return stage
     return 'withdrawn_without_observation' if any(t=='RETIRE' for _,t,_ in events) else 'unobserved'
@@ -81,7 +83,7 @@ def civil_result(events):
 # Evidence requests are scenario-specific. A missing battle is not itself
 # a parser error or a broken plan. Do not infer actions from aggregate logs.
 EVIDENCE = ('civil_progress', 'supply_review', 'production_review', 'production_enacted',
-            'guard_battle', 'press_battle',
+            'guard_battle', 'press_battle', 'guard_yard_queued', 'guard_yard_added',
             'relief_arrival', 'relief_battle', 'press_reassessment', 'relief_reassessment')
 
 OUTPUTS = {'yield_energy','yield_minerals','yield_food','yield_alloys','yield_consumer_goods'}
@@ -101,7 +103,8 @@ def supported_input(facts, axis):
         return 'settle' in facts and 'edge_short' not in facts and good in facts
     return False
 
-def review(log, require_planner=False, required=()):
+def review(log, require_planner=False, required=(), require_readiness=False):
+    require_planner |= require_readiness
     totals = Counter()
     rows = {}
     fronts = {}
@@ -186,6 +189,8 @@ def review(log, require_planner=False, required=()):
                 start = re.match(r'^(?:START|REGISTER|UPGRADE) (\d+)\.(\d+)\.',body)
                 if start and tuple(map(int,start.groups())) >= (0,58):
                     require_planner = True
+                if start and tuple(map(int,start.groups())) >= (0,61):
+                    require_readiness = True
                 if body in ('JOURNAL visit selected', 'JOURNAL visit considered', 'JOURNAL inconclusive'):
                     totals[body] += 1
                 # Local samples are anonymous counts, never proof that two
@@ -329,6 +334,13 @@ def review(log, require_planner=False, required=()):
                     else:
                         fronts[key].add(tag)
                     continue
+                if tag in ('yard_open','line_ready'):
+                    require_readiness = True
+                    if (tag in fronts[key] or modes.get(key) not in ('recover','war','muster')
+                            or (tag=='line_ready' and modes.get(key)!='war')):
+                        issues.append((date,'misplaced or duplicate readiness observation'))
+                    fronts[key].add(tag)
+                    continue
                 if tag in ('bio_hulls','research','settle','surplus'):
                     fronts[key].add(tag)
                     continue
@@ -372,6 +384,10 @@ def review(log, require_planner=False, required=()):
                     issues.append((date,'observation without matching accepted posture'))
                     continue
                 seen = {value for _,action,value in events if action=='OBS'}
+                ports = {'guard_yard_queued','guard_yard_added','guard_port_module'}
+                if cells[1] in ports and (seen & ports or game_day(date)-game_day(decisions[0][0])!=76):
+                    issues.append((date,'ambiguous or mistimed station follow-up'))
+                    continue
                 if cells[1] in seen:
                     issues.append((date,'duplicate outcome on one ticket'))
                     continue
@@ -401,6 +417,11 @@ def review(log, require_planner=False, required=()):
                 issues.append((date,'decision outside originating batch'))
                 continue
             if tag in ('ADVICE', 'VETO'):
+                if require_readiness and cells[1] in ('press','repair','prepare'):
+                    if 'yard_open' not in fronts[key]:
+                        issues.append((date,'proposal missing an operational shipyard'))
+                    if cells[1]=='press' and 'line_ready' not in fronts[key]:
+                        issues.append((date,'pressure without an operational formation'))
                 if key in supported and supported[key]!=cells[1]:
                     issues.append((date,'production preference and returned direction differ'))
                 if any(e[1] in ('ADVICE','VETO','PASS') for e in events):
@@ -500,7 +521,8 @@ def review(log, require_planner=False, required=()):
                for _,t,v in events):
             evidence['supply_review'] += 1
         observed = {v for _,t,v in events if t=='OBS'}
-        for label in ('guard_battle','press_battle','relief_arrival','relief_battle'):
+        for label in ('guard_battle','guard_yard_queued','guard_yard_added',
+                      'press_battle','relief_arrival','relief_battle'):
             if label in observed:
                 evidence[label] += 1
         if key in linked_inputs and any(t in ('ADVICE','VETO') for _,t,_ in events):
@@ -563,8 +585,9 @@ def review(log, require_planner=False, required=()):
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('game_log',type=Path)
+    p.add_argument('--require-readiness',action='store_true',help='Check 0.61 military inputs even on a resumed game without a version line')
     p.add_argument('--require-planner',action='store_true',help='Require 0.58 planner counts for every imported batch, including resumed games')
     p.add_argument('--require-evidence',action='append',choices=EVIDENCE,default=[],
                    help='Require a linked gameplay observation in this log. Repeat for multiple scenarios.')
     args=p.parse_args()
-    review(args.game_log,args.require_planner,args.require_evidence)
+    review(args.game_log,args.require_planner,args.require_evidence,args.require_readiness)

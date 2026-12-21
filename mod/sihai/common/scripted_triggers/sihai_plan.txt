@@ -1410,7 +1410,37 @@ sh_front46_advantage = {
         }
     }
 }
+# PREV is the country being evaluated, not the player running the export.
+# Do not mistake aggregate cap usage for an available formation. Large
+# navies can field a full wing even if it accounts for less than one fifth.
+sh_force61_ready = {
+    any_owned_fleet = {
+        sh_refit28_national = { COUNTRY = prev }
+        is_mobile = yes
+        exists = solar_system
+        is_disabled = no
+        is_upgrading = no
+        is_being_repaired = no
+        sh_refit28_command = no
+        NOR = {
+            has_fleet_order = repair_fleet_order
+            has_fleet_order = return_fleet_order
+            has_fleet_order = evade_hostiles_order
+            has_fleet_order = merge_fleet_order
+            has_fleet_flag = sh_sortie28_depart
+            has_fleet_flag = sh_sortie28_crossed
+            has_fleet_flag = sh_rally50_busy
+        }
+        fleet_power > 0
+        OR = {
+            fleet_size >= 80
+            fleet_power >= prev.value:sh_line61_floor
+        }
+    }
+}
 sh_posture42_can_press = {
+    sh_guard61_yard = yes
+    sh_force61_ready = yes
     sh_front46_clear = yes
     OR = { sh_bold52 = yes sh_front46_advantage = yes }
     sh_loss53 = no
@@ -1422,6 +1452,7 @@ sh_posture42_can_supply = {
     check_variable = { which = sh_mode30 value = 3 }
 }
 sh_posture42_can_repair = {
+    sh_guard61_yard = yes
     sh_loss53 = yes
     sh_posture42_can_supply = yes
     sh_posture42_reserve = yes
@@ -1431,6 +1462,7 @@ sh_posture42_can_hold = {
     check_variable = { which = sh_mode30 value = 4 }
 }
 sh_posture42_can_prepare = {
+    sh_guard61_yard = yes
     sh_posture42_can_hold = yes
     sh_loss53 = no
     NOT = { has_country_flag = sh_w30_hold }
@@ -1444,6 +1476,8 @@ sh_posture42_press = {
     has_country_flag = sh_posture42_press
     sh_loss53 = no
     sh_posture42_front = yes
+    sh_guard61_yard = yes
+    sh_force61_ready = yes
     NOT = { sh_risk46 = { MONTHS = 24 } }
     sh_front46_clear = yes
     OR = { sh_bold52 = yes sh_front46_advantage = yes }
@@ -1583,5 +1617,5 @@ sh_local45_customs = {
 
 # Starbase scope. Primary stations only (via owned_starbase).
 sh_port51_sample = {
-    OR = { has_starbase_flag = sh_port51_shipyard has_starbase_flag = sh_port51_anchorage }
+    OR = { has_starbase_flag = sh_port51_shipyard has_starbase_flag = sh_port51_anchorage has_starbase_flag = sh_port61_empty }
 }

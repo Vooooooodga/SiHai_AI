@@ -12,7 +12,7 @@ impl Runtime {
     }
     pub(super) fn exited(&mut self) -> Check<bool> { Err("unsupported runtime") }
     pub(super) fn ready(&mut self) -> Check<bool> { Err("unsupported runtime") }
-    pub(super) fn wait(self) -> Check<()> { Err("unsupported runtime") }
+    pub(super) fn wait(self) -> Check<&'static str> { Err("unsupported runtime") }
 }
 
 #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
@@ -342,11 +342,13 @@ mod apple {
             Ok(true)
         }
 
-        pub(crate) fn wait(mut self) -> Check<()> {
+        pub(crate) fn wait(mut self) -> Check<&'static str> {
             // No kill, detach, restart, fallback or edits to protected files.
             let rc=self.entry.wait().map_err(|_| "protected entry not reaped")?;
             if !rc.success() { return Err("protected entry or game failed"); }
-            self.live.ok_or("game identity never verified; possible duplicate or fallback")?.finish()
+            let live = self.live.ok_or("game identity never verified; possible duplicate or fallback")?;
+            live.finish()?;
+            Ok(if live.six { "arm64-six" } else { "arm64-distance-only" })
         }
     }
 }
@@ -482,12 +484,12 @@ mod win64 {
             self.confirmed=valid;
             Ok(valid && !self.exited()?)
         }
-        pub(crate) fn wait(mut self) -> Check<()> {
+        pub(crate) fn wait(mut self) -> Check<&'static str> {
             let status=self.game.wait().map_err(|_|"could not reap game child")?;
             eprintln!("Stellaris exit {status}");
             if !status.success() { return Err("game process failed"); }
             if !self.confirmed { return Err("Win64 MT identity not confirmed at exit"); }
-            Ok(())
+            Ok("win64-mt")
         }
     }
 }

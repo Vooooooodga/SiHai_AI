@@ -173,9 +173,12 @@ def check_owners(bodies, actions, text):
     port_ops = {'sh_bridge39_forget': 'every_owned_starbase',
                 'sh_port51_sample': 'has_starbase_flag', 'sh_port51_drop': 'remove_starbase_flag'}
     require(' '.join(local['sh_port51_sample'].split()) ==
-            'OR = { has_starbase_flag = sh_port51_shipyard has_starbase_flag = sh_port51_anchorage }'
+            'OR = { has_starbase_flag = sh_port51_shipyard has_starbase_flag = sh_port51_anchorage has_starbase_flag = sh_port61_empty }'
             and ' '.join(local['sh_port51_drop'].split()) ==
-            'remove_starbase_flag = sh_port51_shipyard remove_starbase_flag = sh_port51_anchorage'
+            'remove_starbase_flag = sh_port61_empty remove_starbase_flag = sh_port51_shipyard remove_starbase_flag = sh_port51_anchorage'
+            and 'OR = { has_country_flag = sh_port51_watch has_country_flag = sh_port61_track }'
+            in ' '.join(local['sh_bridge39_forget'].split())
+            and 'remove_country_flag = sh_port61_track' in ' '.join(local['sh_posture42_clear'].split())
             and 'every_owned_starbase = { limit = { sh_port51_sample = yes } sh_port51_drop = yes }'
             in ' '.join(local['sh_bridge39_forget'].split()), 'Review starbase observation cleanup')
     seen, pending = set(), ['sh_retire28','sh_reopen']
@@ -251,7 +254,7 @@ def check_reload_cleanup(local):
     transient = set(('sh_runtime45_session sh_runtime40_ready sh_runtime40_announced sh_runtime40_wait '
                      'sihai45_online sihai45_offline sh_trace44_live sh_review47_pending sh_consult39_rest '
                      'sh_bill44_bound sh_bill44_enacted sh_call44_sampled sh_port51_watch sh_port51_shipyard '
-                     'sh_port51_anchorage sh_revoke41_ticket sh_ticket39 sh_cover54_wait sh_cover54_good '
+                     'sh_port51_anchorage sh_port61_track sh_port61_empty sh_revoke41_ticket sh_ticket39 sh_cover54_wait sh_cover54_good '
                      'sh_cover55_before sh_cover55_after sh_cover55_interrupted sh_observe50 sh_contact50_seen '
                      'sh_launch50_seen sh_relief50_bound').split())
     transient.update('sh_posture42_' + x for x in 'pending guard relief press repair supply hold prepare'.split())
@@ -684,6 +687,7 @@ def check(require_upgrade=False, candidate=None, baseline_version=None):
         ('0.57.0 candidate', '7879cbd'),
         ('0.58.0 candidate', '321576e'),
         ('0.59.0 candidate', 'b075e3e'),
+        ('0.60.0 candidate', '0ceba39'),
     ]
     failed = []
     checked = 0

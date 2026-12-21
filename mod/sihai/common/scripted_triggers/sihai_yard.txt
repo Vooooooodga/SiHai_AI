@@ -1,3 +1,32 @@
+# Current country, even inside a bridge scope. Only check our own stations. A recovered
+# relief site counts immediately. A functioning station says nothing about
+# open module slots, ship designs, queue length, or the safety of the route.
+sh_guard61_yard = {
+    any_owned_starbase = {
+        is_controlled_by = prev
+        has_starbase_size >= starbase_starport
+        has_starbase_module = shipyard
+        exists = fleet
+        fleet = { is_disabled = no is_in_combat = no }
+    }
+}
+sh_guard61_site = {
+    any_owned_starbase = {
+        is_controlled_by = prev
+        has_starbase_size >= starbase_starport
+        exists = fleet
+        fleet = { is_disabled = no is_in_combat = no }
+    }
+}
+# The caller checks posture and affordability. Never open a second guard
+# preference while launch or module evidence is still being reviewed.
+sh_guard61_rebuild = {
+    used_naval_capacity_percent < 0.75
+    NOR = { has_country_flag = sh_launch50_seen has_country_flag = sh_port51_watch }
+    sh_guard61_yard = no
+    sh_guard61_site = yes
+}
+
 # Ship ROOT during on_ship_built. Tag only during the two reviews.
 # The 360-day country lock prevents the same country opening a second site.
 sh_yard_watch = {

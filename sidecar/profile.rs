@@ -6,6 +6,7 @@ use std::{
 };
 
 type ResultOf<T> = Result<T, &'static str>;
+pub(super) const VERSION: &str = "0.61.0";
 
 const SETTINGS: &[u8] = b"graphics=\n{\n\tsize=\n\t{\n\t\tx=1280\n\t\ty=800\n\t}\n\tgui_scale=1.000000\n\trefreshRate=120\n\tfullScreen=no\n\tborderless=no\n\tdisplay_index=0\n\tvsync=yes\n}\nautosave=0\n";
 const MODS: &[u8] = b"{\"disabled_dlcs\":[],\"enabled_mods\":[\"mod/sihai.mod\"]}\n";
@@ -255,6 +256,23 @@ pub(super) fn stage_save(path: &Path, root: &Path) -> ResultOf<()> {
     ordinary_file(&target)
 }
 
+#[cfg(windows)]
+#[path = "menu.rs"]
+mod menu;
+#[cfg(windows)]
+pub(super) use self::menu::menu_saves;
+
+#[cfg(not(windows))]
+pub(super) struct MenuUnavailable;
+#[cfg(not(windows))]
+impl MenuUnavailable {
+    pub(super) fn detach(self) -> ResultOf<()> { Ok(()) }
+}
+#[cfg(not(windows))]
+pub(super) fn menu_saves(_: &Path) -> ResultOf<MenuUnavailable> {
+    Err("menu mode requires Windows")
+}
+
 // Only the package's fixed input names are accessed. Additional files (including
 // Finder metadata, local settings, saves, logs and other mods) are never copied.
 pub(super) fn prepare(source: &Path, root: &Path) -> Result<(), &'static str> {
@@ -274,7 +292,7 @@ pub(super) fn prepare(source: &Path, root: &Path) -> Result<(), &'static str> {
     let outer = read_source(&source.join("mod/sihai.mod"))?;
     let inner = read_source(&source.join("mod/sihai/descriptor.mod"))?;
     let descriptor = std::str::from_utf8(&inner).map_err(|_| "invalid descriptor")?;
-    if !descriptor.starts_with("version=\"0.60.0\"\n")
+    if !descriptor.starts_with(&format!("version=\"{VERSION}\"\n"))
         || descriptor.lines().any(|s| s.trim_start().starts_with("path"))
         || outer != format!("{}\npath=\"mod/sihai\"\n", descriptor.trim_end()).as_bytes()
     {

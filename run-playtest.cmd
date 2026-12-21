@@ -12,6 +12,23 @@ echo This playtest requires Windows x64.
 goto failed
 
 :findGame
+rem Optional mode followed by at most one game executable. Never accept a save path.
+set "mode=--menu"
+if /i "%~1"=="--menu" goto takeMode
+if /i "%~1"=="--play" (
+    set "mode=--play"
+    goto takeMode
+)
+if /i "%~1"=="--resume" (
+    set "mode=--resume"
+    goto takeMode
+)
+goto gameArg
+
+:takeMode
+shift /1
+:gameArg
+if not "%~2"=="" goto invalid
 set "game=%~1"
 if defined game goto validate
 set "steam="
@@ -43,9 +60,8 @@ if not exist "!game!" goto invalid
 if exist "!game!\" goto invalid
 set "profile=!src!\SihaiSession.!RANDOM!.!RANDOM!.!RANDOM!"
 if exist "!profile!" goto collision
-set "mode=--play"
-rem An import location signals resume intent. Never silently start a new campaign.
-if not exist "!src!\import" goto launch
+rem Only explicit --resume inspects the legacy import folder.
+if not "!mode!"=="--resume" goto launch
 if not exist "!src!\import\" goto invalidImport
 if not exist "!src!\import\continue.sav" goto invalidImport
 if exist "!src!\import\continue.sav\" goto invalidImport
@@ -53,11 +69,14 @@ echo Found import\continue.sav. Use a backup of a single-player non-Ironman save
 echo Difficulty rules may change. Select the isolated copy in Load Game.
 "!SystemRoot!\System32\choice.exe" /C YN /N /M "Continue with a new isolated copy? [Y/N] "
 if not "!errorlevel!"=="1" goto cancelled
-set "mode=--resume"
 
 :launch
 echo Game: "!game!"
 echo New profile: "!profile!"
+if "!mode!"=="--menu" (
+    echo The game will show your real local saves. Overwriting or deleting them affects the originals.
+    echo Choose New Game or Load Game from the main menu.
+)
 "!src!\SihaiAI.exe" !mode! "!src!" "!profile!" "!game!" 2200 500 86400
 set "rc=!errorlevel!"
 if "!rc!"=="0" exit /b 0
@@ -93,7 +112,7 @@ exit /b 0
 :invalidImport
 echo Resume cancelled. Expected a regular file at import\continue.sav.
 echo Show file extensions in Explorer and check for continue.sav.sav.
-echo To start a new game, use a fresh extraction without an import folder.
+echo Run without --resume for the main menu, or use --play for an isolated game.
 goto failed
 :missing
 echo Missing SihaiAI.exe or mod\sihai.mod. Extract the complete Windows package first.

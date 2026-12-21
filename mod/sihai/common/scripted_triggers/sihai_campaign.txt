@@ -493,6 +493,9 @@ sh_war39_decline_front = {
         has_country_flag = sh_hazard39_exposed
         has_country_flag = sh_war39_rebuild
         sh_war_load = yes
+        # A depleted principal can decline another offensive invitation.
+        # Recovery ends this reason to refuse even before 180 days elapse.
+        AND = { has_country_flag = sh_front61_regroup used_naval_capacity_percent < 0.70 }
         AND = {
             is_at_war = yes
             OR = {
@@ -502,6 +505,22 @@ sh_war39_decline_front = {
                 sh_exhausted = yes
                 sh_rationing = yes
                 used_naval_capacity_percent < 0.5
+                # PREV is the invitee. Check our side on the exact marked
+                # war; never take another war's exhaustion as evidence.
+                any_war = {
+                    OR = {
+                        AND = {
+                            has_war_flag = sh_front61_invasion@prev
+                            is_war_participant = { who = prev side = defenders }
+                            OR = { defender_war_exhaustion > 0.35 prev = { used_naval_capacity_percent < 0.70 } }
+                        }
+                        AND = {
+                            has_war_flag = sh_front61_commit@prev
+                            is_war_participant = { who = prev side = attackers }
+                            OR = { attacker_war_exhaustion > 0.45 prev = { used_naval_capacity_percent < 0.60 } }
+                        }
+                    }
+                }
                 AND = {
                     OR = { has_country_flag = sh_temper31_careful is_megacorp = yes is_democratic_authority = yes }
                     OR = { used_naval_capacity_percent < 0.75 def_war_exhaustion_sum > 0.35 }

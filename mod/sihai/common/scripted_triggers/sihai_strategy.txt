@@ -339,6 +339,24 @@ sh_fortify = {
         has_country_flag = sh_recent_defeat
         has_country_flag = sh_line_pattern
         has_country_flag = sh_raided_again
+        # Wartime eligibility implies defence mode. Keep this bid inside
+        # sh_fortify so the existing outpost exclusion sees it as well.
+        AND = {
+            has_country_flag = sh_posture42_guard
+            is_at_war = yes
+            sh_posture42_eligible = yes
+            sh_posture42_reserve = yes
+            sh_deficit = no
+            NOR = {
+                has_country_flag = sh_supply_call
+                has_country_flag = sh_service28_replace
+                has_country_flag = sh_front41_build
+                has_country_flag = sh_hazard39_exposed
+                has_country_flag = sh_posture42_press
+                has_country_flag = sh_posture42_relief
+            }
+            sh_guard61_rebuild = yes
+        }
     }
     sh_active = yes
     is_nomadic = no

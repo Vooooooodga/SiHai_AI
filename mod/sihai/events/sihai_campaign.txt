@@ -146,6 +146,18 @@ country_event = {
             limit = { is_nomadic = no is_at_war = yes }
             sh_basic34_tick = yes
         }
+        # Bind each principal to the public stakes at entry, independently
+        # of the shorter, single-front ship review. Never promote an ally.
+        if = {
+            limit = { from = { sh_front30_invasion = yes } }
+            from = { set_timed_war_flag = { flag = sh_front61_invasion@root days = 5400 } }
+            log = "SIHAI FRONT principal defence [Root.GetName]"
+        }
+        else_if = {
+            limit = { from = { sh_front30_chosen = yes } }
+            from = { set_timed_war_flag = { flag = sh_front61_commit@root days = 5400 } }
+            log = "SIHAI FRONT principal commitment [Root.GetName]"
+        }
         if = {
             limit = { from = { is_war_participant = { who = root side = defenders } } }
             log = "SIHAI FRONT entered defence [Root.GetName]"
@@ -262,13 +274,40 @@ country_event = {
         sh_war58_change = yes
         sh_arms39_retire_war = yes
         log = "SIHAI FRONT exit [Root.GetName]"
+        # FROM may have already dropped us from its participants. Only
+        # the original war can give a depleted principal a recovery window.
+        # No assumption about victory, defeat, or a treaty with a third party.
+        if = {
+            limit = {
+                from = { OR = { has_war_flag = sh_front61_invasion@root has_war_flag = sh_front61_commit@root } }
+            }
+            if = {
+                limit = { used_naval_capacity_percent < 0.70 }
+                set_timed_country_flag = { flag = sh_front61_regroup days = 180 }
+                log = "SIHAI FRONT principal regroup [Root.GetName]"
+            }
+            from = {
+                remove_war_flag = sh_front61_invasion@root
+                remove_war_flag = sh_front61_commit@root
+            }
+        }
+        # Coalesce several exits on the same day only. A saved 95-day
+        # lock alone must not suppress the next war's review.
         if = {
             limit = {
                 is_difficulty > 2
                 is_nomadic = no
-                NOT = { has_country_flag = sh_restore39_lock }
+                NOT = {
+                    AND = {
+                        has_country_flag = sh_restore39_lock
+                        has_country_flag = sh_restore39_due
+                        timed_flag_days_left = { flag = sh_restore39_due value > 79 }
+                    }
+                }
             }
-            set_timed_country_flag = { flag = sh_restore39_lock days = 95 }
+            remove_country_flag = sh_restore39_lock
+            remove_country_flag = sh_restore39_due
+            set_timed_country_flag = { flag = sh_restore39_lock days = 1 }
             set_timed_country_flag = { flag = sh_restore39_due days = 80 }
             country_event = { id = sihaiwater.6391 days = 60 }
         }
