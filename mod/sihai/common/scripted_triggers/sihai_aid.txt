@@ -349,7 +349,7 @@ sh_aid35_credit = {
     sh_028_active = yes
     OR = {
         has_country_flag = sh_aid28_proven@$PEER$
-        AND = { has_country_flag = sh_access_both@$PEER$ NOT = { has_country_flag = sh_gap35@$PEER$ } }
+        sh_route56_support = { PEER = $PEER$ }
     }
 }
 sh_aid35_reserve = {

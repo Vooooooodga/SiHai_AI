@@ -362,8 +362,8 @@ country_event = {
             random_list = {
                 90 = {
                     modifier = { factor = 0 NOT = { sh_pass37_consent = { PEER = from } } }
-                    modifier = { factor = 1.4 has_country_flag = sh_access_both@from }
-                    modifier = { factor = 1.35 sh_rep28_reliable = { PEER = from } }
+                    modifier = { factor = 1.4 sh_route56_credit = { PEER = from } }
+                    modifier = { factor = 1.35 sh_rep28_reliable = { PEER = from } NOT = { sh_route56_credit = { PEER = from } } }
                     modifier = { factor = 0.65 sh_rep28_cautious = { PEER = from } }
                     modifier = { factor = 1.4 is_pacifist = yes }
                     sh_open_own_side = yes

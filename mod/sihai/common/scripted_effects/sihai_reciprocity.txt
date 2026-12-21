@@ -52,6 +52,8 @@ sh_schedule_return_review = {
     }
 }
 sh_late_return = {
+    remove_country_flag = sh_route56_endorsed@from
+    remove_country_flag = sh_route39_kept@from
     sh_route39_repair = yes
     remove_country_flag = sh_gap35@from
     if = {
@@ -78,6 +80,7 @@ sh_end_unilateral = {
         remove_country_flag = sh_appeal48_owned@from
         remove_country_flag = sh_missed_grant@from
         remove_country_flag = sh_access_used@from
+        remove_country_flag = sh_route56_endorsed@from
         remove_country_flag = sh_access_both@from
         set_timed_country_flag = { flag = sh_access_backoff@from days = 1080 }
         sh_appeal48_begin = yes

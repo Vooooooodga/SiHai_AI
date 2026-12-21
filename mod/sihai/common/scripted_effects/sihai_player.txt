@@ -236,9 +236,12 @@ sh_route39_mutual = {
             has_communications = from
             from = { has_communications = root }
         }
+        remove_country_flag = sh_route56_endorsed@from
         if = {
             limit = { sh_route39_endorse = yes }
             sh_route28_record = { OLD = gap NEW = kept }
+            set_timed_country_flag = { flag = sh_route56_endorsed@from days = 1440 }
+            log = "SIHAI ROUTE endorsed after bilateral review"
         }
         else = {
             if = {

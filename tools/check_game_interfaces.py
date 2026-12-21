@@ -1655,6 +1655,20 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
     for k in ['security','trade','science','interest','consent','prefer_lab']:
         rule=triggers['sh_pass37_'+k]
         expect(not re.search(r'\b(from|prev|root|any_relation)\b|@|\$PEER\$ =',rule),'Check peer access in '+k)
+    pieces(triggers['sh_route56_credit'],'has_country_flag = sh_access_both@$PEER$',
+           'has_country_flag = sh_route39_kept@$PEER$', 'has_country_flag = sh_route56_endorsed@$PEER$',
+           'sh_bond28_wary = { PEER = $PEER$ }','sh_hurt28_unresolved = { PEER = $PEER$ }',
+           'sh_pass37_security = no','has_defensive_pact = $PEER$')
+    pieces(triggers['sh_credit35'],'sh_route56_credit = { PEER = $PEER$ }')
+    pieces(triggers['sh_route56_support'],'sh_route56_credit = { PEER = $PEER$ }',
+           'has_defensive_pact = $PEER$','is_in_federation_with = $PEER$','has_country_flag = sh_access_used@$PEER$')
+    pieces(triggers['sh_aid35_credit'],'has_country_flag = sh_aid28_proven@$PEER$','sh_route56_support = { PEER = $PEER$ }')
+    pieces(effects['sh_late_return'],'remove_country_flag = sh_route39_kept@from','remove_country_flag = sh_route56_endorsed@from')
+    pieces(effects['sh_route39_mutual'],'sh_route39_endorse = yes','flag = sh_route56_endorsed@from days = 1440')
+    expect(state_text.count('flag = sh_route56_endorsed@from days =') == 1,'Review duplicate transit credit writers')
+    pieces(triggers['sh_route39_endorse'],'sh_pass37_security = no','has_defensive_pact = from','sh_bond28_wary = { PEER = from }')
+    pieces(bodies[147],'factor = 1.4 sh_route56_credit = { PEER = from }')
+    expect('sh_access_both@prev' not in effects['sh_request_access'],'Do not pay twice for the same opening')
     pieces(triggers['sh_pass37_consent'],'has_defensive_pact = $PEER$', 'has_non_aggression_pact = $PEER$')
     pieces(effects['sh_route28_send'],'sh_pass37_prefer_lab = { PEER = prev }')
     pieces(bodies[302],'factor = 1.15 OR = { sh_assured = { PEER = from } sh_rep28_reliable = { PEER = from } }','sh_pass37_interest = { PEER = from }')

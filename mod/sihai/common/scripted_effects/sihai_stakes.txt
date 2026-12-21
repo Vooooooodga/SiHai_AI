@@ -78,6 +78,7 @@ sh_forget_stakes = {
     }
     remove_country_flag = sh_access_by@$PEER$
     remove_country_flag = sh_access_to@$PEER$
+    remove_country_flag = sh_route56_endorsed@$PEER$
     remove_country_flag = sh_access_both@$PEER$
     remove_country_flag = sh_gap35@$PEER$
     remove_country_flag = sh_access_one@$PEER$

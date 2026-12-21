@@ -308,11 +308,52 @@ sh_appeal48_open = {
     }
 }
 
+# A pass is evidence of transit. At Ensign and above, recheck whether
+# the observer still endorses it before applying any extra credit.
+sh_route56_credit = {
+    has_country_flag = sh_access_both@$PEER$
+    NOT = { has_country_flag = sh_gap35@$PEER$ }
+    OR = {
+        is_difficulty < 2
+        AND = {
+            has_country_flag = sh_route39_kept@$PEER$
+            has_country_flag = sh_route56_endorsed@$PEER$
+            NOR = {
+                has_country_flag = sh_conf39_private@$PEER$
+                has_country_flag = sh_route39_repair@$PEER$
+                has_country_flag = sh_route39_repeat@$PEER$
+                has_country_flag = sh_incoming_claim@$PEER$
+                sh_bond28_wary = { PEER = $PEER$ }
+                sh_hurt28_unresolved = { PEER = $PEER$ }
+            }
+            OR = {
+                sh_pass37_security = no
+                has_defensive_pact = $PEER$
+            }
+        }
+    }
+}
+# Cross-domain credit needs a security tie, even after a successful
+# commercial or research exchange. Actual combat is checked separately.
+sh_route56_support = {
+    sh_route56_credit = { PEER = $PEER$ }
+    OR = {
+        is_difficulty < 2
+        has_defensive_pact = $PEER$
+        is_in_federation_with = $PEER$
+        AND = {
+            sh_pass37_security = no
+            has_non_aggression_pact = $PEER$
+            has_country_flag = sh_access_used@$PEER$
+            OR = { is_xenophile = yes has_valid_civic = civic_diplomatic_corps }
+        }
+    }
+}
 # Only confirmed direct observations. One credit even if transit AND aid are present.
 sh_credit35 = {
     sh_028_active = yes
     has_country_flag = sh_d35_ready
-    OR = { has_country_flag = sh_access_both@$PEER$ has_country_flag = sh_aid28_proven@$PEER$ }
+    OR = { sh_route56_credit = { PEER = $PEER$ } has_country_flag = sh_aid28_proven@$PEER$ }
     NOT = { has_country_flag = sh_gap35@$PEER$ }
 }
 sh_gap35_live = {
@@ -348,6 +389,9 @@ sh_route39_endorse = {
         is_difficulty < 2
         AND = {
             NOT = { sh_route39_careful = { PEER = from } }
+            NOT = { sh_bond28_wary = { PEER = from } }
+            NOT = { has_country_flag = sh_incoming_claim@from }
+            OR = { sh_pass37_security = no has_defensive_pact = from }
             NOT = { has_country_flag = sh_conf39_private@from }
             NOT = { sh_hurt28_unresolved = { PEER = from } }
             OR = {

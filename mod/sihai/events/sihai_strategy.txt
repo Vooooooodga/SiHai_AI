@@ -256,6 +256,7 @@ country_event = {
                     limit = { has_closed_borders = from }
                     remove_country_flag = sh_appeal48_owned@from
                     remove_country_flag = sh_granted@from
+                    remove_country_flag = sh_route56_endorsed@from
                     remove_country_flag = sh_access_both@from
                     remove_country_flag = sh_access_used@from
                     remove_country_flag = sh_helped@from

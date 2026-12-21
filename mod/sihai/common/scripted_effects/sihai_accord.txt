@@ -84,7 +84,6 @@ sh_request_access = {
                         sh_floor28_memory = { PEER = prev SIDE = aligned }
                         sh_floor28_memory = { PEER = prev SIDE = repeat_aligned }
                         has_country_flag = sh_two_prompt@prev
-                        has_country_flag = sh_access_both@prev
                         sh_rep28_reliable = { PEER = prev }
                         sh_assured = { PEER = prev }
                     }
@@ -176,6 +175,7 @@ sh_access_result = {
     }
     else_if = {
         limit = { has_country_flag = sh_access_alone from = { has_closed_borders = root } }
+        remove_country_flag = sh_route56_endorsed@from
         remove_country_flag = sh_access_both@from
         remove_country_flag = sh_access_used@from
         sh_gap35_note = yes
