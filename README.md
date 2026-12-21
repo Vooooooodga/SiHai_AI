@@ -6,4 +6,4 @@
 
 需要 Rust 协调程序和多线程插件。Windows 已打包，尚未实机验证。Mac 需要指定启动入口。只用隔离测试档副本，不能只在启动器勾选模组。
 
-[上版战时决策实测](research/MAC-046.zh.md) · [65 项验收条件](research/ACCEPTANCE.zh.md)
+[三层决策实测](research/MAC-047.zh.md) · [65 项验收条件](research/ACCEPTANCE.zh.md)

@@ -1,0 +1,76 @@
+1 epoch 1  2221.11.14 ROW | 2221.11.14 committed | 2221.11.28 ADVICE home | 2222.1.1 STEP annual | 2222.1.1 STEP invested | 2222.1.1 REVIEW no_enactment
+2 epoch 1  2221.11.14 ROW | 2221.11.14 committed | 2221.11.28 ADVICE home | 2222.1.1 STEP annual | 2222.1.1 STEP feasible | 2222.1.1 STEP submitted | 2222.1.1 ENACT civic | 2222.1.1 REVIEW enacted | 2222.6.1 CHECKPOINT civic_progress
+3 epoch 1  2222.11.14 ROW | 2222.11.14 committed | 2222.11.28 ADVICE home | 2223.1.1 STEP annual | 2223.1.1 STEP invested | 2223.1.1 REVIEW no_enactment | 2223.3.9 STEP withdrawn
+4 epoch 1  2222.11.14 ROW | 2222.11.28 ADVICE edge | 2223.1.1 SELECT edge | 2223.1.1 STEP annual | 2223.1.1 STEP prerequisites | 2223.1.1 REVIEW inputs
+5 epoch 1 front_clear,industry,war 2223.5.14 ROW | 2223.5.28 ADVICE guard
+6 epoch 1 front_clear,industry,war 2223.8.14 ROW | 2223.8.28 ADVICE guard
+7 epoch 1 front_clear,industry,war 2223.11.14 ROW | 2223.11.28 ADVICE guard
+8 epoch 1 front_clear,industry,war 2224.2.14 ROW | 2224.2.28 ADVICE guard
+9 epoch 1 industry,war 2224.5.14 ROW | 2224.5.28 ADVICE guard
+10 epoch 1 front_clear,industry,war 2224.8.14 ROW | 2224.8.28 ADVICE guard
+11 epoch 1  2224.11.14 ROW | 2224.11.14 committed | 2224.11.28 ADVICE edge | 2225.1.1 STEP annual | 2225.1.1 STEP prerequisites | 2225.1.1 REVIEW inputs
+12 epoch 1  2224.11.14 ROW | 2224.11.14 committed | 2224.11.28 ADVICE home | 2225.1.1 STEP annual | 2225.1.1 STEP queue | 2225.1.1 STEP deferred | 2225.1.1 REVIEW no_enactment
+13 epoch 1  2224.11.14 ROW | 2224.11.14 committed | 2224.11.28 ADVICE home | 2225.1.1 STEP annual | 2225.1.1 STEP prerequisites | 2225.1.1 REVIEW inputs
+14 epoch 1 front_clear,industry,war 2224.11.14 ROW | 2224.11.28 ADVICE guard
+15 epoch 1 front_clear,industry,war 2225.2.14 ROW | 2225.2.28 ADVICE guard
+unconfirmed months 0
+matched tagged imports 15
+tagged batches awaiting import 0
+accepted civil without observed enactment 6
+ACK 45
+ADVICE edge 2
+ADVICE guard 8
+ADVICE home 5
+BEGIN 15
+CARRY 3
+CHECKPOINT civic_progress 1
+ENACT civic 1
+END 15
+FRAME alert 5
+FRAME busy 4
+FRAME develop 23
+FRAME edge 3
+FRAME emergency 1
+FRAME end34 28
+FRAME focus_food 1
+FRAME focus_free 27
+FRAME gap_energy 1
+FRAME gap_food 2
+FRAME gap_minerals 9
+FRAME gap_none 15
+FRAME gap_urgent 1
+FRAME home 16
+FRAME inputs 12
+FRAME open 28
+FRAME open_slot 8
+FRAME restricted 11
+FRAME risk2 1
+FRAME solvent 15
+FRAME undecided 9
+FRAME war 4
+MASTER develop 1
+MASTER emergency 1
+MASTER recover 2
+MASTER war 2
+PING 45
+PLAN ENACT CIVIC 4
+PRIORITY frontier 1
+PRIORITY retained 1
+REVIEW enacted 1
+REVIEW inputs 3
+REVIEW no_enactment 3
+ROW 15
+SELECT edge 1
+STEP annual 7
+STEP deferred 1
+STEP feasible 1
+STEP invested 2
+STEP prerequisites 3
+STEP queue 1
+STEP submitted 1
+STEP withdrawn 1
+TASK begin 4
+TASK checkpoint 3
+TASK inputs 10
+committed 6
+Only observed records. Unlinked plans and missing follow-up remain unverified.
