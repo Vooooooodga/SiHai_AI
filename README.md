@@ -4,7 +4,7 @@
 
 **[下载 0.26.0 朋友试玩包](https://github.com/Vooooooodga/SiHai_AI/raw/refs/heads/main/playtest/SihaiAI-playtest.zip)**　·　[安装与回退](FRIENDS.zh.md)　·　[问题反馈](playtest/FEEDBACK.txt)
 
-[全部 65 项的验收条件](research/ACCEPTANCE.zh.md) · [0.28.48 已测 Mac 隔离续局，首都集结与通行复议待验证](research/INTEGRATION-02848.zh.md)
+[全部 65 项的验收条件](research/ACCEPTANCE.zh.md) · [0.28.49 情报复核，仅静态检查](research/INTEGRATION-02849.zh.md) · [0.28.48 已测 Mac 隔离续局，首都集结与通行复议待验证](research/INTEGRATION-02848.zh.md)
 
 **[30 秒看懂原版和四海的区别](CHANGES_FOR_PLAYERS.md)**　·　包含各版本差别、未修改的内容和实测范围。
 

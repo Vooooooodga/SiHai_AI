@@ -20,6 +20,7 @@ country_event = {
                 has_country_flag = sh_outmatched@from
                 has_country_flag = sh_defend@from
                 has_intel = { who = from intel = relative_fleet }
+                NOT = { has_stale_intel = { who = from intel = relative_fleet } }
             }
             if = {
                 limit = { relative_power = { who = from category = fleet value < equivalent } }
@@ -104,6 +105,7 @@ country_event = {
                 has_country_flag = sh_outmatched@from
                 has_country_flag = sh_defend@from
                 has_intel = { who = from intel = relative_fleet }
+                NOT = { has_stale_intel = { who = from intel = relative_fleet } }
             }
             # Only compare inside the fresh, paired branch. Losing the
             # evidence ends the bid without recording parity or weakness.

@@ -40,7 +40,7 @@ sh_wait_for_result = {
             limit = { has_espionage_type = operation_gather_information }
             set_timed_espionage_operation_flag = { flag = sh_inflight days = 360 }
             if = {
-                limit = { root = { has_intel = { who = from intel = relative_fleet } } }
+                limit = { root = { has_intel = { who = from intel = relative_fleet } NOT = { has_stale_intel = { who = from intel = relative_fleet } } } }
                 set_timed_espionage_operation_flag = { flag = sh_inflight_visible days = 360 }
             }
             root = {
@@ -217,7 +217,7 @@ sh_inquest28_note = {
         remove_country_flag = sh_inquest28_seen@from
         remove_country_flag = sh_inquest28_dry@from
         if = {
-            limit = { has_intel = { who = from intel = relative_fleet } }
+            limit = { has_intel = { who = from intel = relative_fleet } NOT = { has_stale_intel = { who = from intel = relative_fleet } } }
             set_timed_country_flag = { flag = sh_inquest28_seen@from days = 1080 }
         }
         else = { set_timed_country_flag = { flag = sh_inquest28_dry@from days = 1080 } }

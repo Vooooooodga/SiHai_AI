@@ -129,6 +129,7 @@ sh_sortie28_fleet = {
     # PREV here is the candidate fleet. Compare only ROOT's perceived
     # aggregate threat, with the engine's safety margin.
     fromfrom = {
+        is_in_sensor_range_of_country = root
         hostile_military_power = { who = root safety_buffer = yes value < prev.trigger:fleet_power }
     }
 }
@@ -145,6 +146,7 @@ sh_sortie28_reserve = {
             fleet_power >= prevprev.trigger:fleet_power
             solar_system = {
                 is_owned_by = root
+                is_in_sensor_range_of_country = root
                 hostile_military_power = { who = root safety_buffer = no value <= 0 }
                 exists = starbase
                 starbase = { is_controlled_by = root }
@@ -245,7 +247,10 @@ sh_rally48_exit = {
             any_neighbor_system = {
                 OR = {
                     NOT = { is_in_sensor_range_of_country = root }
-                    hostile_military_power = { who = root safety_buffer = no value > 0 }
+                    AND = {
+                        is_in_sensor_range_of_country = root
+                        hostile_military_power = { who = root safety_buffer = no value > 0 }
+                    }
                 }
             }
         }

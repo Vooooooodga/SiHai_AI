@@ -102,6 +102,10 @@ sh_watch_reserve = {
 }
 sh_watch_budget = {
     sh_watch_reserve = yes
+    # Reserve already screens energy and minerals. Keep the network
+    # selector shallow while checking the other two rationing risks.
+    sh_tight_food = no
+    sh_tight_consumer_goods = no
     is_running_espionage_operation = no
     # A decision that a fleet assessment could really change.
     OR = {
@@ -123,6 +127,11 @@ sh_watch_target = {
         AND = { sh_028_active = yes prev.target = { sh_player28 = yes } }
     }
     has_country_flag = sh_case@prev.target
+    # Only a gap on the selected network warrants further collection.
+    OR = {
+        NOT = { has_intel = { who = prev.target intel = relative_fleet } }
+        has_stale_intel = { who = prev.target intel = relative_fleet }
+    }
     has_communications = prev.target
     is_neighbor_of = prev.target
     OR = { has_rival = prev.target is_hostile = prev.target sh_attribution = { PEER = prev.target } }
@@ -130,7 +139,6 @@ sh_watch_target = {
         sh_no_reentry = { PEER = prev.target }
         is_at_war_with = prev.target
         is_in_federation_with = prev.target
-        has_intel = { who = prev.target intel = relative_fleet }
         has_defensive_pact = prev.target
         has_non_aggression_pact = prev.target
         has_commercial_pact = prev.target

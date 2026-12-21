@@ -13,6 +13,12 @@ sh_check_instead = {
     sh_fleet_prior = yes
     is_difficulty > 3
     OR = {
+        # Technocracies seek a second reading once even the medium window
+        # expires. This only biases the existing inquiry, never grants intel.
+        AND = {
+            has_valid_civic = civic_technocracy
+            NOR = { has_country_flag = sh_read_short@from has_country_flag = sh_read_mid@from }
+        }
         has_country_flag = sh_fleet_flip@from
         sh_prior_caution = yes
         AND = {

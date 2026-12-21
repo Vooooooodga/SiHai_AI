@@ -58,6 +58,9 @@ sh_probe_review = {
         limit = {
             is_difficulty > 1
             has_country_flag = sh_outmatched@from
+            has_intel = { who = from intel = relative_fleet }
+            NOT = { has_stale_intel = { who = from intel = relative_fleet } }
+            NOT = { sh_no_reentry = { PEER = from } }
             NOT = { has_country_flag = sh_probe_spacing }
         }
         set_timed_country_flag = { flag = sh_probe_key@from days = 285 }

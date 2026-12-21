@@ -1,7 +1,7 @@
 # ROOT observer, FROM counterpart. Never read a foreign fleet outside current intel.
 sh_assess_visible = {
     if = {
-        limit = { exists = from has_intel = { who = from intel = relative_fleet } }
+        limit = { exists = from has_intel = { who = from intel = relative_fleet } NOT = { has_stale_intel = { who = from intel = relative_fleet } } }
         sh_hedge28_drop = { PEER = from }
         remove_country_flag = sh_fleet_flip@from
         # In the fixture a 210-power ROOT facing 5113 returned below equivalent.

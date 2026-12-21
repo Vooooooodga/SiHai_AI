@@ -164,6 +164,7 @@ sh_arsenal_owner = {
     has_communications = from
     is_at_war_with = from
     has_intel = { who = from intel = intel_military_fleet_details }
+    NOT = { has_stale_intel = { who = from intel = intel_military_fleet_details } }
 }
 sh_arsenal_observable = {
     NOT = { has_country_flag = sh_arsenal_quiet }
@@ -176,6 +177,16 @@ sh_arsenal_observable = {
         is_in_sensor_range_of_country = root
         is_cloaked = no
         is_owned_by = from
+        is_controlled_by = from
+        exists = fleet
+        fleet = {
+            is_owned_by = from
+            is_controlled_by = from
+            is_leased = no
+            is_alliance_fleet = no
+            is_cloaked = no
+            is_in_sensor_range_of_country = root
+        }
         exists = solar_system
         solar_system = { is_same_value = fromfrom.solar_system }
         sh_warship = yes

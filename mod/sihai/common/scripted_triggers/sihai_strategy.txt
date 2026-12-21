@@ -195,6 +195,7 @@ sh_line_adaptation = {
     has_communications = from
     is_at_war_with = from
     has_intel = { who = from intel = intel_military_fleet_details }
+    NOT = { has_stale_intel = { who = from intel = intel_military_fleet_details } }
 }
 sh_line_evidence = {
     NOT = { has_country_flag = sh_line_quiet }
@@ -215,6 +216,16 @@ sh_line_evidence = {
     exists = fromfromfrom
     fromfromfrom = {
         is_owned_by = from
+        is_controlled_by = from
+        exists = fleet
+        fleet = {
+            is_owned_by = from
+            is_controlled_by = from
+            is_leased = no
+            is_alliance_fleet = no
+            is_cloaked = no
+            is_in_sensor_range_of_country = root
+        }
         is_ship_class = shipclass_military
         is_in_sensor_range_of_country = root
         is_cloaked = no

@@ -96,14 +96,22 @@ country_event = {
             log = "SIHAI FOG contrary signal under uncertainty [Root.GetName] / [From.GetName]"
         }
         if = {
-            limit = { NOT = { has_intel = { who = from intel = relative_fleet } } }
+            limit = {
+                OR = {
+                    NOT = { has_intel = { who = from intel = relative_fleet } }
+                    has_stale_intel = { who = from intel = relative_fleet }
+                }
+            }
             # Retain the old impression, withdraw current claims on the budget.
             sh_view28_fleet_end = { PEER = from }
             if = { limit = { sh_hedge28_case = yes } sh_hedge28_choice = yes }
         }
         set_timed_country_flag = { flag = sh_pace days = 90 }
         if = {
-            limit = { has_intel = { who = from intel = relative_fleet } }
+            limit = {
+                has_intel = { who = from intel = relative_fleet }
+                NOT = { has_stale_intel = { who = from intel = relative_fleet } }
+            }
             sh_assess_visible = yes
         }
         else_if = {
@@ -267,7 +275,10 @@ country_event = {
             }
             sh_inquest28_note = yes
             if = {
-                limit = { has_intel = { who = from intel = relative_fleet } }
+                limit = {
+                    has_intel = { who = from intel = relative_fleet }
+                    NOT = { has_stale_intel = { who = from intel = relative_fleet } }
+                }
                 sh_assess_visible = yes
                 log = "SIHAI OUTLOOK fleet now visible, source unknown"
             }
