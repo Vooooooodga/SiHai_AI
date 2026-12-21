@@ -11,6 +11,18 @@ country_event = {
             weights = {
                 base = 1
                 modifier = { factor = 2 root = { has_rival = prev } }
+                # Same annual slot. A missing reading is not a threat by itself.
+                modifier = {
+                    factor = 1.55
+                    root = { sh_fog45_doubt = { PEER = prev } }
+                }
+                modifier = {
+                    factor = 1.25
+                    root = {
+                        sh_role44_verify = yes
+                        sh_fog45_doubt = { PEER = prev }
+                    }
+                }
                 modifier = { factor = 1.45 root = { has_country_flag = sh_incoming_claim@prev } }
                 modifier = { factor = 1.25 root = { has_country_flag = sh_repeated_claim@prev } }
                 modifier = { factor = 1.4 root = { has_country_flag = sh_lost_to@prev } }
@@ -80,6 +92,10 @@ country_event = {
         sh_border_review = yes
         sh_read_position = yes
         if = {
+            limit = { sh_fog45_doubt = { PEER = from } }
+            log = "SIHAI FOG contrary signal under uncertainty [Root.GetName] / [From.GetName]"
+        }
+        if = {
             limit = { NOT = { has_intel = { who = from intel = relative_fleet } } }
             # Retain the old impression, withdraw current claims on the budget.
             sh_view28_fleet_end = { PEER = from }
@@ -109,7 +125,20 @@ country_event = {
                     sh_inquest28_scrutiny = no
                 }
             }
-            sh_inquest28_decide = yes
+            if = {
+                limit = { sh_fog45_shortcut = yes }
+                random_list = {
+                    30 = {
+                        modifier = { factor = 1.4 is_megacorp = yes }
+                        modifier = { factor = 1.3 is_pacifist = yes }
+                        modifier = { factor = 0.5 NOT = { has_country_flag = sh_read_short@from } }
+                        sh_note_prior_choice = { DIRECTION = parity }
+                        log = "SIHAI FOG trust old comparison, defer inquiry [Root.GetName] / [From.GetName]"
+                    }
+                    70 = { sh_inquest28_decide = yes }
+                }
+            }
+            else = { sh_inquest28_decide = yes }
         }
         else = { log = "SIHAI WAIT uncertain" }
         remove_country_flag = sh_inquest28_low@from
@@ -275,7 +304,20 @@ country_event = {
                         limit = { sh_inquest28_can_ask = yes }
                         sh_read_position = yes
                         set_timed_country_flag = { flag = sh_pace days = 90 }
-                        sh_inquest28_decide = yes
+                        if = {
+                            limit = { sh_fog45_shortcut = yes }
+                            random_list = {
+                                30 = {
+                                    modifier = { factor = 1.4 is_megacorp = yes }
+                                    modifier = { factor = 1.3 is_pacifist = yes }
+                                    modifier = { factor = 0.5 NOT = { has_country_flag = sh_read_short@from } }
+                                    sh_note_prior_choice = { DIRECTION = parity }
+                                    log = "SIHAI FOG trust old comparison, defer inquiry [Root.GetName] / [From.GetName]"
+                                }
+                                70 = { sh_inquest28_decide = yes }
+                            }
+                        }
+                        else = { sh_inquest28_decide = yes }
                     }
                     else = { log = "SIHAI OUTLOOK inquiry resources unavailable" }
                 }

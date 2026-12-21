@@ -4,6 +4,8 @@ sh_hedge28_choice = {
     random_list = {
         40 = {
             modifier = { factor = 1.45 is_militarist = yes }
+            modifier = { factor = 1.35 sh_fog45_doubt = { PEER = from } }
+            modifier = { factor = 0.6 sh_role44_verify = yes NOT = { sh_fog45_doubt = { PEER = from } } }
             modifier = { factor = 1.25 has_country_flag = sh_outlook_risk }
             modifier = { factor = 0.8 has_country_flag = sh_outlook_open }
             modifier = { factor = 1.35 has_country_flag = sh_repeated_claim@from }

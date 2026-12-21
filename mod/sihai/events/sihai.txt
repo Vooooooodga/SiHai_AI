@@ -18,7 +18,7 @@ country_event = {
         if = {
             limit = { years_passed < 1 NOT = { has_global_flag = sh_boot_registered } }
             set_timed_global_flag = { flag = sh_boot_registered days = 3 }
-            log = "SIHAI REGISTER 0.28.44 first eligible AI"
+            log = "SIHAI REGISTER 0.28.45 first eligible AI"
         }
     }
 }
@@ -130,6 +130,10 @@ country_event = {
                 # Voluntary truthful reply on a new inquiry, never an
                 # automatic correction, offer or second message.
                 modifier = { factor = 1.55 sh_account28_repair = { PEER = from } }
+                modifier = { factor = 1.3 sh_role44_stake = { PEER = from } }
+                modifier = { factor = 0.4 sh_mask45_quiet = yes }
+                modifier = { factor = 0.6 sh_tip45_pressure = yes }
+                modifier = { factor = 0.7 sh_role44_restrict = yes NOT = { has_commercial_pact = from } }
                 # Reciprocity. My past experience as a recipient affects my present offer.
                 modifier = { factor = 1.3 has_country_flag = sh_prompt@from }
                 modifier = { factor = 1.25 has_country_flag = sh_two_prompt@from }
@@ -167,6 +171,7 @@ country_event = {
             40 = {
                 modifier = { factor = 1.25 is_authoritarian = yes }
                 modifier = { factor = 0.85 is_democratic_authority = yes }
+                modifier = { factor = 1.7 sh_tip45_pressure = yes }
                 if = {
                     limit = { from = { sh_ask29_inbox = yes } }
                     sh_mineral28_decline = yes
@@ -180,6 +185,10 @@ country_event = {
                 }
                 modifier = { factor = 2 is_xenophobe = yes }
                 modifier = { factor = 0.5 sh_account28_repair = { PEER = from } }
+                modifier = { factor = 2.5 sh_mask45_quiet = yes }
+                modifier = { factor = 1.7 sh_tip45_pressure = yes sh_mask45_quiet = no }
+                modifier = { factor = 1.5 sh_role44_restrict = yes }
+                modifier = { factor = 0.4 sh_role44_outreach = yes }
                 # Strategic understatement. Only sender knows the discrepancy.
                 if = {
                     limit = { from = { sh_ask29_inbox = yes } }
@@ -228,6 +237,7 @@ country_event = {
                 remove_country_flag = sh_missed@from
                 set_timed_country_flag = { flag = sh_missed@from days = 900 }
                 sh_debit = { PEER = from }
+                sh_tip45_result = { SOURCE = from RESULT = unproductive }
                 log = "SIHAI NO UPDATE promised check-in missing"
             }
             else_if = {

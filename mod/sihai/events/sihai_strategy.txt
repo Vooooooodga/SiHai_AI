@@ -482,6 +482,8 @@ country_event = {
         random_list = {
             43 = {
                 modifier = { factor = 0 sh_vendor_surplus = no }
+                modifier = { factor = 0.25 sh_mask45_quiet = yes }
+                modifier = { factor = 1.3 sh_role44_stake = { PEER = from } }
                 modifier = { factor = 1.6 sh_rep28_reliable = { PEER = from } }
                 modifier = { factor = 0.5 sh_bond28_wary = { PEER = from } }
                 modifier = { factor = 0.65 sh_rep28_cautious = { PEER = from } }
@@ -495,6 +497,7 @@ country_event = {
             20 = {
                 modifier = { factor = 1.6 is_xenophobe = yes }
                 modifier = { factor = 1.4 has_country_flag = sh_outlook_risk }
+                modifier = { factor = 1.65 sh_mask45_quiet = yes }
                 sh_vendor_reply = { REPLY = sihaiwater.184 }
             }
             22 = { set_timed_country_flag = { flag = sh_vendor_busy days = 60 } }

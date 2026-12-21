@@ -76,3 +76,39 @@ sh_safeguard_room = {
         }
     }
 }
+
+# No added cloaking strength. Only ordinary national combat ships at home.
+sh_veil45_candidate = {
+    sh_sortie28_available = yes
+    is_designable = yes
+    has_cloaking_strength > 0
+    is_within_borders_of = root
+    solar_system = {
+        is_owned_by = root
+        exists = starbase
+        starbase = { is_controlled_by = root }
+        hostile_military_power = { who = root safety_buffer = yes value <= 0 }
+    }
+}
+sh_veil45_science = {
+    has_first_contact_dlc = yes
+    has_ascension_perk = ap_technological_ascendancy
+    has_technology = tech_shields_2
+    is_researching_any_technology = yes
+    can_change_policy = physics_research_policy
+    can_set_policy = { policy = physics_research_policy option = research_policy_field_manipulation }
+    NOR = {
+        has_country_flag = sh_academic_rest
+        has_country_flag = sh_counter28_monitor
+        has_country_flag = sh_counter28_wait
+        has_country_flag = sh_plan_live
+        has_country_flag = sh_new_mandate
+        has_country_flag = sh_invested
+        has_technology = tech_cloaking_1
+    }
+    OR = {
+        has_tech_option = tech_cloaking_1
+        is_researching_technology = tech_cloaking_1
+        AND = { is_difficulty > 4 has_ascension_perk = ap_become_the_crisis }
+    }
+}

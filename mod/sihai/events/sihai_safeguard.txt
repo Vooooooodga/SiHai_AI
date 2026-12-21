@@ -78,3 +78,64 @@ country_event = {
         log = "SIHAI SECURITY next review needs an actual card"
     }
 }
+
+# A single check after the national 320-day decision lock. Any lost
+# contact, changed owner, premature decloak or war can void the attempt.
+country_event = {
+    id = sihaiwater.510
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        has_country_flag = sh_veil45_pending
+        sh_mask45_quiet = yes
+        sh_executive_room = yes
+        has_first_contact_dlc = yes
+        exists = from
+        has_country_flag = sh_mask45_peer@from
+        is_neighbor_of = from
+        from = { sh_mask45_pressure = yes }
+        sh_special_danger = no
+        sh_rationing = no
+    }
+    immediate = {
+        remove_country_flag = sh_veil45_pending
+        if = {
+            limit = { has_technology = tech_cloaking_1 }
+            random_owned_fleet = {
+                limit = {
+                    has_fleet_flag = sh_veil45_candidate@root
+                    sh_veil45_candidate = yes
+                }
+                remove_fleet_flag = sh_veil45_candidate@root
+                root = { sh_strategy_spend = yes }
+                set_cloaking_active = yes
+                if = {
+                    limit = { is_cloaked = yes }
+                    log = "SIHAI VEIL cloak observed [Root.GetName] / [This.GetName]"
+                }
+                else = { log = "SIHAI VEIL cloak not confirmed [Root.GetName]" }
+            }
+        }
+        else_if = {
+            limit = { sh_veil45_science = yes }
+            sh_strategy_spend = yes
+            set_timed_country_flag = { flag = sh_academic_rest days = 3600 }
+            set_timed_country_flag = { flag = sh_phy_request days = 3 }
+            set_policy = { policy = physics_research_policy option = research_policy_field_manipulation cooldown = yes }
+            log = "SIHAI VEIL field research requested [Root.GetName]"
+        }
+    }
+}
+# Vanilla deactivation for any reason retires the candidate, even when
+# voluntarily disabled. This callback never issues a new order.
+fleet_event = {
+    id = sihaiwater.511
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        exists = owner
+        owner = { sh_028_active = yes }
+        has_fleet_flag = sh_veil45_candidate@owner
+    }
+    immediate = { remove_fleet_flag = sh_veil45_candidate@owner }
+}

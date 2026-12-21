@@ -365,6 +365,7 @@ country_event = {
     immediate = {
         set_timed_country_flag = { flag = sh_cycle_lock days = 320 }
         sh_end_plan = yes
+        sh_mask45_review = yes
         sh_aim31_choose = yes
         sh_interpret = yes
         if = { limit = { sh_rationing = yes } sh_relieve = yes }

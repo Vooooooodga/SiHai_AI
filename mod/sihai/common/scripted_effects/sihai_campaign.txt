@@ -185,3 +185,75 @@ sh_front41_choose = {
         }
     }
 }
+
+# A watch is a dated observation, not a continuing military order.
+sh_mask45_clear = {
+    remove_country_flag = sh_veil45_pending
+    remove_country_flag = sh_mask45_low
+    remove_country_flag = sh_mask45_buffer
+    remove_country_flag = sh_mask45_surge
+    remove_country_flag = sh_mask45_watch
+}
+sh_mask45_review = {
+    if = {
+        limit = {
+            sh_mask45_actor = yes
+            NOR = { has_country_flag = sh_mask45_low has_country_flag = sh_mask45_surge }
+        }
+        if = {
+            limit = {
+                sh_free = yes
+                NOT = { has_country_flag = sh_strategy_rest }
+                sh_mask45_funded = yes
+                sh_yard_alternative = yes
+            }
+            if = {
+                limit = { any_neighbor_country = { sh_mask45_pressure = yes } }
+                random_neighbor_country = {
+                    limit = { sh_mask45_pressure = yes }
+                    root = {
+                        random_list = {
+                            55 = {
+                                modifier = { factor = 1.45 has_ascension_perk = ap_become_the_crisis }
+                                modifier = { factor = 1.3 has_valid_civic = civic_machine_terminator }
+                                modifier = { factor = 0.75 has_valid_civic = civic_hive_devouring_swarm }
+                                modifier = { factor = 0.65 has_valid_civic = civic_fanatic_purifiers }
+                                modifier = { factor = 1.4 has_country_flag = sh_temper31_careful }
+                                sh_strategy_spend = yes
+                                set_timed_country_flag = { flag = sh_mask45_low days = 330 }
+                                set_timed_country_flag = { flag = sh_mask45_buffer days = 120 }
+                                set_timed_country_flag = { flag = sh_mask45_watch days = 410 }
+                                set_timed_country_flag = { flag = sh_mask45_peer@prev days = 410 }
+                                if = {
+                                    limit = { has_first_contact_dlc = yes }
+                                    if = {
+                                        limit = { has_technology = tech_cloaking_1 }
+                                        random_owned_fleet = {
+                                            limit = { sh_veil45_candidate = yes }
+                                            set_timed_fleet_flag = { flag = sh_veil45_candidate@root days = 326 }
+                                        }
+                                    }
+                                    set_timed_country_flag = { flag = sh_veil45_pending days = 326 }
+                                    country_event = { id = sihaiwater.510 days = 322 scopes = { from = prev } }
+                                }
+                                log = "SIHAI MASK reserve then prepare \\[Root.GetName] / \\[Prev.GetName]"
+                            }
+                            45 = { log = "SIHAI MASK ordinary response" }
+                        }
+                    }
+                }
+            }
+            else_if = {
+                limit = {
+                    has_country_flag = sh_mask45_watch
+                    NOT = { has_country_flag = sh_edge_gap }
+                    any_neighbor_country = { sh_mask45_opening = yes }
+                }
+                sh_strategy_spend = yes
+                remove_country_flag = sh_mask45_watch
+                set_timed_country_flag = { flag = sh_mask45_surge days = 150 }
+                log = "SIHAI MASK renewed comparison \\[Root.GetName]"
+            }
+        }
+    }
+}

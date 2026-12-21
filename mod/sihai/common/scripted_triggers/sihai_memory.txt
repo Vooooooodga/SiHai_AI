@@ -21,3 +21,14 @@ sh_valid_pick = {
         }
     }
 }
+
+# A normal outward-looking society may reserve information under strain.
+# Public aid obligations and an established trade link still prevail.
+sh_tip45_pressure = {
+    sh_028_active = yes
+    is_difficulty > 2
+    sh_surplus = yes
+    OR = { has_country_flag = sh_edge_gap has_country_flag = sh_recent_defeat has_country_flag = sh_worsening }
+    OR = { used_naval_capacity_percent < 0.6 resource_income_compare = { resource = energy value < 0 } }
+    NOR = { has_commercial_pact = from has_defensive_pact = from is_in_federation_with = from }
+}

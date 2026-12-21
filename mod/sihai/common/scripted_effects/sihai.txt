@@ -22,6 +22,7 @@ sh_end_conversion = {
 }
 
 sh_reopen = {
+    sh_mask45_clear = yes
     remove_country_flag = sh_arm43_ready
     sh_aim31_clear = yes
     sh_writ28_cancel = yes
@@ -110,6 +111,8 @@ sh_approach = {
                 }
             }
             modifier = { factor = 1.2 root = { has_country_flag = sh_tip_valid has_country_flag = sh_pick@prev } }
+            modifier = { factor = 1.4 root = { has_country_flag = sh_tip_valid has_country_flag = sh_pick@prev has_country_flag = sh_tip45_prefer } }
+            modifier = { factor = 1.25 root = { sh_role44_stake = { PEER = prev } } }
             modifier = {
                 factor = 0.5
                 root = {
@@ -190,6 +193,7 @@ sh_approach = {
         root = {
             if = {
                 limit = { has_country_flag = sh_tip_valid has_country_flag = sh_pick@prev }
+                sh_tip45_start = yes
                 log = "SIHAI LEAD CHOSEN"
             }
             set_timed_country_flag = { flag = sh_out days = 360 }
@@ -213,6 +217,7 @@ sh_approach = {
         }
         else = { log = "SIHAI SILENT \\[This.GetName]" }
     }
+    remove_country_flag = sh_tip45_prefer
     remove_country_flag = sh_tip_valid
 }
 # Two legal messages. Never inspect the sender's assets here. ROOT sender, FROM consumer.

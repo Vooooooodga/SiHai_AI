@@ -7,7 +7,7 @@ country_event = {
     is_triggered_only = yes
     trigger = { is_multiplayer = no is_ai = no is_country_type = default }
     immediate = {
-        log = "SIHAI START 0.28.44 single player"
+        log = "SIHAI START 0.28.45 single player"
         country_event = { id = sihaiwater.222 days = 1 }
     }
 }
@@ -23,6 +23,6 @@ country_event = {
             days = 60
             target = root
         }
-        log = "SIHAI NOTICE 0.28.44 requested"
+        log = "SIHAI NOTICE 0.28.45 requested"
     }
 }

@@ -56,6 +56,13 @@ sh_introduce = {
         limit = {
             is_difficulty > 2
             NOT = { has_country_flag = sh_late_peer@from }
+            NOT = { sh_mask45_quiet = yes }
+            OR = {
+                sh_role44_restrict = no
+                has_commercial_pact = from
+                has_defensive_pact = from
+                is_in_federation_with = from
+            }
         }
         random_relation = {
             limit = {
@@ -66,6 +73,11 @@ sh_introduce = {
                     NOT = { sh_disputed = { PEER = prev } }
                     OR = { has_country_flag = sh_corrected@prev has_country_flag = sh_followed@prev }
                 }
+            }
+            weights = {
+                base = 1
+                modifier = { factor = 1.45 root = { sh_role44_stake = { PEER = prev } } }
+                modifier = { factor = 1.4 root = { sh_role44_verify = yes has_country_flag = sh_two_prompt@prev } }
             }
             from = {
                 if = {
@@ -113,7 +125,80 @@ sh_screen_tip = {
                 any_relation = { sh_valid_pick = yes }
             }
             set_timed_country_flag = { flag = sh_tip_valid days = 1 }
+            if = {
+                limit = {
+                    sh_028_active = yes
+                    is_difficulty > 3
+                    any_relation = { root = { has_country_flag = sh_via@prev has_country_flag = sh_tip45_useful@prev } }
+                }
+                set_timed_country_flag = { flag = sh_tip45_prefer days = 1 }
+            }
+            else_if = {
+                limit = {
+                    sh_028_active = yes
+                    is_difficulty > 3
+                    any_relation = { root = { has_country_flag = sh_via@prev has_country_flag = sh_tip45_unproductive@prev } }
+                }
+                # A single missed promise removes the introduction bonus only.
+                remove_country_flag = sh_tip_valid
+                log = "SIHAI REFERRAL ignore endorsement"
+            }
         }
         remove_country_flag = sh_hint
     }
+}
+
+# A real inquiry can retain one referral for 145 days. Its independent
+# lock outlives both endpoint flags. One confirmation or correction is
+# evidence of a responsive introduction, never honesty or delivered goods.
+sh_tip45_start = {
+    if = {
+        limit = {
+            sh_028_active = yes
+            is_difficulty > 3
+            NOT = { has_country_flag = sh_tip45_lock }
+        }
+        set_timed_country_flag = { flag = sh_tip45_lock days = 155 }
+        set_timed_country_flag = { flag = sh_tip45_supplier@prev days = 145 }
+        random_relation = {
+            limit = { sh_valid_referrer = yes }
+            root = { set_timed_country_flag = { flag = sh_tip45_broker@prev days = 145 } }
+        }
+    }
+}
+# THIS buyer. Supplier is ROOT on direct receipt or FROM on day 90.
+# The beneficiary of this bounded memory is the broker, not the supplier.
+sh_tip45_result = {
+    if = {
+        limit = {
+            sh_028_active = yes
+            has_country_flag = sh_tip45_supplier@$SOURCE$
+            has_communications = $SOURCE$
+            NOT = { is_at_war_with = $SOURCE$ }
+        }
+        remove_country_flag = sh_tip45_supplier@$SOURCE$
+        random_relation = {
+            limit = {
+                has_communications = prev
+                prev = {
+                    has_country_flag = sh_tip45_broker@prev
+                    has_communications = prev
+                    NOR = { is_at_war_with = prev has_rival = prev has_country_flag = sh_former@prev }
+                }
+            }
+            prev = {
+                remove_country_flag = sh_tip45_broker@prev
+                remove_country_flag = sh_tip45_useful@prev
+                remove_country_flag = sh_tip45_unproductive@prev
+                set_timed_country_flag = { flag = sh_tip45_$RESULT$@prev days = 1800 }
+                log = "SIHAI REFERRAL $RESULT$ \\[This.GetName] via \\[Prev.GetName]"
+            }
+        }
+    }
+}
+sh_tip45_cancel = {
+    remove_country_flag = sh_tip45_supplier@$PEER$
+    remove_country_flag = sh_tip45_broker@$PEER$
+    remove_country_flag = sh_tip45_useful@$PEER$
+    remove_country_flag = sh_tip45_unproductive@$PEER$
 }

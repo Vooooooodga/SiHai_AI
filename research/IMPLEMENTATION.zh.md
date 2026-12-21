@@ -1,6 +1,8 @@
 # 四海 AI 的 65 项需求如何落到《群星》脚本
 
-[65 项验收条件](ACCEPTANCE.zh.md) · [0.28.44 决策角色](INTEGRATION-02844.zh.md)仅静态检查。
+[65 项验收条件](ACCEPTANCE.zh.md) · [0.28.45 秘密备战与误判](INTEGRATION-02845.zh.md)仅静态检查。
+
+[0.28.44 决策角色](INTEGRATION-02844.zh.md)仅静态检查。
 
 [0.28.43 战后邻国](INTEGRATION-02843.zh.md)仅静态检查。
 
@@ -538,7 +540,7 @@
 | `sihai_reply.txt` | [E](../mod/sihai/events/sihai_reply.txt) | 390 |
 | `sihai_reputation.txt` | [F](../mod/sihai/common/scripted_effects/sihai_reputation.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_reputation.txt) | — |
 | `sihai_response.txt` | [T](../mod/sihai/common/scripted_triggers/sihai_response.txt) · [E](../mod/sihai/events/sihai_response.txt) | 34、35、36、37、38、70、71 |
-| `sihai_safeguard.txt` | [F](../mod/sihai/common/scripted_effects/sihai_safeguard.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_safeguard.txt) · [E](../mod/sihai/events/sihai_safeguard.txt) | 391、392、393 |
+| `sihai_safeguard.txt` | [F](../mod/sihai/common/scripted_effects/sihai_safeguard.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_safeguard.txt) · [E](../mod/sihai/events/sihai_safeguard.txt) | 391、392、393、510、511 |
 | `sihai_screen.txt` | [F](../mod/sihai/common/scripted_effects/sihai_screen.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_screen.txt) · [E](../mod/sihai/events/sihai_screen.txt) | 114、115 |
 | `sihai_security.txt` | [T](../mod/sihai/common/scripted_triggers/sihai_security.txt) · [E](../mod/sihai/events/sihai_security.txt) | 10、11、12、13、14、433 |
 | `sihai_service.txt` | [O](../mod/sihai/common/on_actions/sihai_service.txt) · [F](../mod/sihai/common/scripted_effects/sihai_service.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_service.txt) · [E](../mod/sihai/events/sihai_service.txt) | 404、405、406 |

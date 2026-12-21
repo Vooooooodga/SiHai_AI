@@ -6,3 +6,5 @@ on_war_beginning = { events = { sihaiwater.487 sihaiwater.493 } }
 on_ship_destroyed_victim = { events = { sihaiwater.489 } }
 on_ship_built = { events = { sihaiwater.490 sihaiwater.499 } }
 on_war_exited = { events = { sihaiwater.491 } }
+
+on_cloaking_deactivated = { events = { sihaiwater.511 } }

@@ -18,6 +18,7 @@ sh_echo = {
                 remove_country_flag = sh_corrected@root
                 remove_country_flag = sh_followed@root
                 set_timed_country_flag = { flag = sh_followed@root days = 720 }
+                sh_tip45_result = { SOURCE = root RESULT = useful }
                 sh_credit = { PEER = root }
             }
             log = "SIHAI FOLLOW UP"

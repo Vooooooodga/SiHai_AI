@@ -45,6 +45,7 @@ ENTRY = {
     'on_ship_destroyed_victim': (405,'country'),
     'on_ship_upgraded': (284,'ship'),
     'on_war_beginning': (487,'country'),
+    'on_cloaking_deactivated': (511,'fleet'),
     'on_war_entered': (285,'country'),
     'on_war_exited': (281,'country'),
     'on_space_battle_lost': (223,'country'),
@@ -386,6 +387,50 @@ def check_aid(base,local,docs,events,effects,triggers,links,ids):
                for s in effects.values())==1 and 'sh_aid28_stop = yes' in effects['sh_cancel_session']
            and 'sh_aid28_disconnect' in effects['sh_sol_clear_peer'], 'Review interruption or repeated credit')
     print('Allied requests: two voluntary letters, one AI order, first transit and witnessed battle declarations checked')
+
+
+def check_concealment(base, events, effects, triggers, budget):
+    """Static boundaries for the observer, the acting country and the broker."""
+    def need(body,*terms):
+        expect(all(x in body for x in terms), 'Review concealment: '+str([x for x in terms if x not in body]))
+    need(events[125], 'sh_mask45_review = yes')
+    need(triggers['sh_mask45_contact'], 'has_communications = prev', 'sh_trend_fresh = { PEER = prev INTEL = relative_fleet }')
+    need(triggers['sh_mask45_actor'],'sh_028_active = yes','is_at_war = no',
+         'civic_hive_devouring_swarm','civic_machine_terminator','civic_fanatic_purifiers','ap_become_the_crisis')
+    need(effects['sh_mask45_review'],'flag = sh_mask45_buffer days = 120',
+         'flag = sh_mask45_low days = 330','sh_veil45_candidate = yes',
+         'id = sihaiwater.510 days = 322 scopes = { from = prev }')
+    need(events[510], 'sh_executive_room = yes','has_first_contact_dlc = yes',
+         'has_technology = tech_cloaking_1','sh_mask45_pressure = yes',
+         'has_fleet_flag = sh_veil45_candidate@root','sh_veil45_candidate = yes',
+         'set_cloaking_active = yes','is_cloaked = yes',
+         'option = research_policy_field_manipulation cooldown = yes')
+    need(events[511], 'remove_fleet_flag = sh_veil45_candidate@owner')
+    need(triggers['sh_veil45_candidate'],'sh_sortie28_available = yes','has_cloaking_strength > 0',
+         'is_designable = yes','is_owned_by = root','is_controlled_by = root')
+    need(triggers['sh_veil45_science'],'has_ascension_perk = ap_technological_ascendancy',
+         'can_change_policy = physics_research_policy','can_set_policy = { policy = physics_research_policy')
+    need(effects['sh_break_contact'],'sh_mask45_clear = yes','sh_tip45_cancel')
+    need(effects['sh_reopen'],'sh_mask45_clear = yes')
+    observed = ' '.join(v for k,v in triggers.items() if k.startswith('sh_fog45_'))
+    need(observed,'has_stale_intel','sh_use_fleet_prior = yes','sh_role44_verify = yes')
+    expect(not re.search(r'sh_(mask45|veil45|withheld|reneged)', observed),
+           'Observer must not inspect private preparation')
+    for k in ('sh_mask45_review','sh_tip45_result'):
+        expect(not re.search(r'\b(?:create_message|add_intel|add_resource|give_technology|declare_war)\s*=',effects[k]),k)
+    need(effects['sh_tip45_result'],'sh_tip45_supplier@$SOURCE$','sh_tip45_broker@prev',
+         'sh_tip45_$RESULT$@prev days = 1800')
+    need(events[5],'sh_tip45_result = { SOURCE = from RESULT = unproductive }')
+    for k in ('sh_echo','sh_mineral28_retract'):
+        need(effects[k],'sh_tip45_result = { SOURCE = root RESULT = useful }')
+    for resource, suffix in [('food','food'),('alloys','alloy')]:
+        for cat,gate in [('buffer','save'),('ships','build')]:
+            body = budget['sihai_mask_'+suffix+'_'+cat]
+            need(body,'resource = '+resource,'category = '+cat,'sh_mask45_'+gate+' = yes')
+    stock = (base/'on_actions'/'00_on_actions.txt').read_text(encoding='utf-8-sig')
+    expect(re.search(r'(?m)^# This = Fleet\s*^on_cloaking_deactivated\s*=',stock),
+           'Review deactivation callback owner')
+    print('Preparation, cloaking, private information and referral checks passed.')
 
 
 def check_actor_roles(events, effects, triggers):
@@ -1295,6 +1340,7 @@ def check_reports(base, local, events, links, ids, docs):
            'Review one-day mineral-station receipt')
     print('Three station callbacks: ship to planet, owner and controller, visibility and one-day delay checked.')
     check_aid(base,local,docs,bodies,effects,triggers,links,ids)
+    check_concealment(base,bodies,effects,triggers,budget)
     check_actor_roles(bodies,effects,triggers)
     check_inquiry(bodies,effects,triggers,budget)
     check_trade_review(base,links,bodies,effects,triggers,budget)

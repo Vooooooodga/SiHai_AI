@@ -368,6 +368,12 @@ sh_vendor_reply = {
     from = { country_event = { id = $REPLY$ days = 12 scopes = { from = root } } }
 }
 sh_break_contact = {
+    sh_tip45_cancel = { PEER = $PEER$ }
+    if = {
+        limit = { has_country_flag = sh_mask45_peer@$PEER$ }
+        remove_country_flag = sh_mask45_peer@$PEER$
+        sh_mask45_clear = yes
+    }
     sh_arm43_cancel = { PEER = $PEER$ }
     if = {
         limit = {

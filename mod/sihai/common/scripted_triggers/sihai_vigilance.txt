@@ -63,3 +63,57 @@ sh_hedge28_case = {
         sh_attribution = { PEER = from }
     }
 }
+
+# THIS observer, PEER a frontier already admitted by sh_pressure.
+# Gaps alone never identify an aggressor or give an operation mandate.
+sh_fog45_doubt = {
+    sh_028_active = yes
+    is_difficulty > 2
+    NOT = { has_truce = $PEER$ }
+    OR = {
+        NOT = { has_intel = { who = $PEER$ intel = relative_fleet } }
+        has_stale_intel = { who = $PEER$ intel = relative_fleet }
+    }
+    OR = {
+        has_country_flag = sh_repeated_claim@$PEER$
+        has_country_flag = sh_lost_to@$PEER$
+        AND = {
+            has_country_flag = sh_incoming_claim@$PEER$
+            OR = {
+                has_country_flag = sh_parity@$PEER$
+                has_country_flag = sh_fleet_flip@$PEER$
+                has_country_flag = sh_prior_recheck@$PEER$
+            }
+        }
+        AND = {
+            has_country_flag = sh_parity@$PEER$
+            sh_attribution = { PEER = $PEER$ }
+        }
+    }
+}
+# A tempting shortcut only for a peaceful frontier with a dated prior.
+# Even a very reassuring prior loses this option on a contrary signal.
+sh_fog45_shortcut = {
+    sh_028_active = yes
+    is_difficulty > 2
+    sh_use_fleet_prior = yes
+    has_country_flag = sh_parity@from
+    has_country_flag = sh_read_mid@from
+    OR = {
+        is_megacorp = yes
+        is_pacifist = yes
+        has_valid_civic = civic_merchant_guilds
+        has_ai_expansion_plan = yes
+    }
+    NOR = {
+        sh_fog45_doubt = { PEER = from }
+        sh_role44_verify = yes
+        has_country_flag = sh_edge_patrol
+        has_country_flag = sh_incoming_claim@from
+        has_country_flag = sh_prior_recheck@from
+        has_country_flag = sh_fleet_flip@from
+        has_country_flag = sh_verify_position@from
+        sh_inquest28_urgent = yes
+        is_hostile = from
+    }
+}

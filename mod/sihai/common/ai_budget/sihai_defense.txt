@@ -71,3 +71,40 @@ sihai_bio_ready = {
         modifier = { factor = 0.7 has_ai_expansion_plan = yes }
     }
 }
+
+# Shares of existing income, not grants or a purchase order. Keep these
+# windows independent of the wartime response and the normal reserve.
+sihai_mask_alloy_buffer = {
+    resource = alloys
+    type = expenditure
+    category = buffer
+    potential = { country_uses_bio_ships = no sh_mask45_save = yes }
+    weight = { weight = 0.07 }
+}
+sihai_mask_food_buffer = {
+    resource = food
+    type = expenditure
+    category = buffer
+    potential = { country_uses_bio_ships = yes sh_mask45_save = yes }
+    weight = { weight = 0.08 }
+}
+sihai_mask_alloy_ships = {
+    resource = alloys
+    type = expenditure
+    category = ships
+    potential = { country_uses_bio_ships = no sh_mask45_build = yes }
+    weight = {
+        weight = 0.09
+        modifier = { factor = 1.65 has_country_flag = sh_mask45_surge }
+    }
+}
+sihai_mask_food_ships = {
+    resource = food
+    type = expenditure
+    category = ships
+    potential = { country_uses_bio_ships = yes sh_mask45_build = yes }
+    weight = {
+        weight = 0.1
+        modifier = { factor = 1.65 has_country_flag = sh_mask45_surge }
+    }
+}

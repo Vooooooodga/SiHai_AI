@@ -22,6 +22,7 @@ sh_mineral28_retract = {
         remove_country_flag = sh_followed@root
         remove_country_flag = sh_corrected@root
         set_timed_country_flag = { flag = sh_corrected@root days = 720 }
+        sh_tip45_result = { SOURCE = root RESULT = useful }
         sh_credit = { PEER = root }
         set_timed_country_flag = { flag = sh_retry_local days = 180 }
         set_timed_country_flag = { flag = sh_funds28_local days = 180 }
