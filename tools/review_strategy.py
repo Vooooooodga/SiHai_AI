@@ -10,8 +10,14 @@ AXIS = {'civic':'home','lab':'lab','site':'edge','claim':'edge','pact':'exchange
 
 POSTURES = {'guard','relief','press','repair','supply','hold','prepare'}
 OBSERVATIONS = {
-    'guard_declined', 'guard_battle', 'guard_ship', 'relief_watch',
+    'guard_declined', 'guard_battle', 'guard_ship', 'guard_port_module', 'relief_watch',
     'relief_arrival', 'relief_battle', 'prepare_ship', 'repair_ship', 'press_battle',
+}
+
+# Each completed row authorizes only one family of recommendations.
+DIRECTIONS = {
+    'civil': set(AXIS.values()), 'war': {'guard', 'press', 'relief'},
+    'muster': {'hold', 'prepare'}, 'recover': {'supply', 'repair'},
 }
 
 def game_day(stamp):
@@ -67,6 +73,9 @@ def review(log):
     batches = {}
     imported = set()
     batch_rows = Counter()
+    open_rows = {}
+    modes = {}
+    completed_rows = set()
     last_observed = None
     issues = []
     with log.open(encoding='utf-8', errors='replace') as stream:
@@ -85,10 +94,15 @@ def review(log):
                     last_observed = slot
             match = LINE.search(line.strip())
             if not match:
+                if not finish and re.search(r'\] Log effect, .*?\. SIHAI(?:50|39_IMPORTED|39 (?:ADVICE|VETO))(?:\s|$)', line):
+                    issues.append(('?', 'incomplete observation or receipt'))
                 continue
             date, family, body = match.groups()
             cells = body.split()
             tag = cells[0]
+            if family in ('39','50') and '] Log effect, common/scripted_effects/sihai_bridge.txt:' not in line.replace('\\','/'):
+                issues.append((date,'unexpected bridge source'))
+                continue
             if family == '43':
                 # A forward load also invalidates prior military tickets.
                 if body == 'RESUME' and 'sihai_start.txt line:' in line:
@@ -119,10 +133,16 @@ def review(log):
             if family == '44' and tag=='CARRY':
                 totals['CARRY'] += 1
                 continue
-            if family == '40' or tag in ('BEGIN','END'):
+            if family == '40' and tag not in ('PING','ACK'):
+                issues.append((date,'invalid heartbeat record'))
+                continue
+            if family == '40' or (family=='39' and tag in ('BEGIN','END')):
                 nonce = tuple(cells[1:])
+                if len(nonce)!=4 or not all(TICKET.fullmatch(v) for v in nonce):
+                    issues.append((date,'invalid challenge fields'))
+                    continue
                 if tag == 'PING':
-                    if day != 2 or slot in challenge or len(nonce)!=4:
+                    if day != 2 or slot in challenge:
                         issues.append((date,'invalid challenge'))
                     challenge[slot] = nonce
                 elif tag == 'ACK':
@@ -130,14 +150,12 @@ def review(log):
                         issues.append((date,'unmatched monthly receipt'))
                     else:
                         receipts.add(slot)
-                elif nonce:
+                else:
                     expected = None if tag=='BEGIN' else 'BEGIN'
-                    if day!=14 or slot not in receipts or challenge.get(slot)!=nonce or batches.get(slot)!=expected:
+                    if month not in (2,5,8,11) or day!=14 or slot not in receipts or challenge.get(slot)!=nonce or batches.get(slot)!=expected:
                         issues.append((date,'invalid quarterly sequence'))
                     else:
                         batches[slot]=tag
-                else:
-                    issues.append((date,'untagged export boundary'))
                 totals[tag] += 1
                 continue
             if family == '39' and tag not in ('ADVICE','VETO'):
@@ -147,14 +165,35 @@ def review(log):
                     batch_rows[slot] += 1
                 elif not batch_rows[slot]:
                     issues.append((date,'observation without row'))
-            if family == '39' and tag not in ('ROW','ADVICE','VETO','committed','repair_review','lab_short','edge_short','home_contact','front_clear','front_advantage','multiple_wars','war','thin','loss','bold','exposed','low','fragile','industry','exhausted'):
-                continue
             # The first 0.44 candidate emitted escaped numeric fields in events.
             key = tuple(x.removeprefix('\\') for x in cells[-4:])
             if len(key)!=4 or not all(TICKET.fullmatch(x) for x in key):
                 issues.append((date, 'unreadable ticket'))
                 continue
             key = (epoch, *key)
+            if family == '39' and tag not in ('ADVICE','VETO'):
+                if len(cells)!=5:
+                    issues.append((date,'invalid row fields'))
+                    continue
+                if tag=='ROW':
+                    if slot in open_rows:
+                        issues.append((date,'nested country row'))
+                    open_rows[slot] = key
+                elif open_rows.get(slot) != key:
+                    issues.append((date,'observation outside its own row'))
+                    continue
+                elif tag in DIRECTIONS:
+                    if key in modes or (tag=='civil') != (int(key[1])<550) or (tag=='civil' and month!=11):
+                        issues.append((date,'ambiguous row class'))
+                    modes[key] = tag
+                elif tag=='DONE':
+                    del open_rows[slot]
+                    if key not in modes:
+                        issues.append((date,'missing row class'))
+                    else:
+                        completed_rows.add(key)
+                if tag not in ('ROW','committed','repair_review','lab_short','edge_short','home_contact','front_clear','front_advantage','multiple_wars','war','thin','loss','bold','exposed','low','fragile','industry','exhausted'):
+                    continue
             if tag == 'ROW':
                 fronts[key] = set()
                 if key in rows:
@@ -172,11 +211,23 @@ def review(log):
                 if len(decisions)!=1 or decisions[0][1:] != ('ADVICE',cells[1].split('_',1)[0]):
                     issues.append((date,'observation without matching accepted posture'))
                     continue
+                seen = {value for _,action,value in events if action=='OBS'}
+                if cells[1] in seen:
+                    issues.append((date,'duplicate outcome on one ticket'))
+                    continue
+                if cells[1] in ('relief_arrival','relief_battle') and 'relief_watch' not in seen:
+                    issues.append((date,'relief outcome without watch'))
+                    continue
+                if game_day(date)<game_day(events[-1][0]):
+                    issues.append((date,'observation chronology reversed'))
+                    continue
                 # A 100-day flag covers the day of acceptance through day +99.
                 if not 0 <= game_day(date)-game_day(decisions[0][0]) < 100:
                     issues.append((date,'observation outside posture window'))
                     continue
             if tag in ('ADVICE','VETO') and (len(cells)!=6 or day!=28 or batches.get(slot)!='END'
+                    or key not in completed_rows or cells[1] not in DIRECTIONS[modes[key]]
+                    or f'file: sihai39_{year}_{month}.txt line: ' not in line
                     or slot in imported or events[0][0].split('.')[:2] != date.split('.')[:2]):
                 issues.append((date,'decision outside originating batch'))
                 continue
@@ -204,6 +255,12 @@ def review(log):
                         issues.append((date, 'checkpoint does not match enacted bill'))
             events.append((date, tag, ' '.join(cells[1:-4])))
             totals[' '.join(cells[:-4])] += 1
+    for slot in sorted(open_rows):
+        issues.append((str(slot),'missing country row terminator'))
+    # There may be no proposal for a sampled country. A complete game log
+    # alone cannot distinguish that abstention from a lost country receipt.
+    print('rows without verdict (abstention or missing receipt)',sum(
+        not any(tag in ('ADVICE','VETO') for _,tag,_ in events) for events in rows.values()))
     outcomes = Counter()
     military = Counter()
     for i,(key,events) in enumerate(rows.items(),1):

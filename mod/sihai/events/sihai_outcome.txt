@@ -28,32 +28,84 @@ ship_event = {
         }
     }
 }
-# ROOT owns the first fleet. Count one qualifying contact per recommendation.
-# A guard observes its own territory; pressure observes the enemy's territory.
+# Both sides of one battle can hold different live recommendations.
+# The per-country contact flag also absorbs mirrored battle callbacks.
 country_event = {
     id = sihaiwater.566
     is_triggered_only = yes
     hide_window = yes
     trigger = {
         has_global_flag = sh_runtime40_ready
-        has_country_flag = sh_observe50
-        NOT = { has_country_flag = sh_contact50_seen }
-        sh_028_active = yes
         exists = from
-        exists = fromfrom
-        exists = fromfromfrom
-        is_at_war_with = from
-        fromfrom = { sh_refit28_national = { COUNTRY = root } }
-        fromfromfrom = { is_controlled_by = from }
-        exists = fromfrom.solar_system.owner
         OR = {
-            AND = { has_country_flag = sh_posture42_guard fromfrom.solar_system.owner = { is_same_value = root } }
-            AND = { has_country_flag = sh_posture42_press fromfrom.solar_system.owner = { is_same_value = from } }
+            AND = { has_country_flag = sh_observe50 NOT = { has_country_flag = sh_contact50_seen } }
+            from = { has_country_flag = sh_observe50 NOT = { has_country_flag = sh_contact50_seen } }
+        }
+        is_at_war_with = from
+        exists = fromfrom.solar_system.owner
+        exists = fromfromfrom.solar_system
+        fromfrom = { is_controlled_by = root }
+        fromfromfrom = {
+            is_controlled_by = from
+            solar_system = { is_same_value = fromfrom.solar_system }
         }
     }
     immediate = {
-        set_timed_country_flag = { flag = sh_contact50_seen days = 100 }
-        if = { limit = { has_country_flag = sh_posture42_guard } sh_outcome50 = { KIND = guard_battle } }
-        else = { sh_outcome50 = { KIND = press_battle } }
+        if = {
+            limit = {
+                has_country_flag = sh_observe50
+                NOT = { has_country_flag = sh_contact50_seen }
+                sh_028_active = yes
+                fromfrom = { sh_refit28_national = { COUNTRY = root } }
+                OR = {
+                    AND = { has_country_flag = sh_posture42_guard fromfrom.solar_system.owner = { is_same_value = root } }
+                    AND = { has_country_flag = sh_posture42_press fromfrom.solar_system.owner = { is_same_value = from } }
+                }
+            }
+            set_timed_country_flag = { flag = sh_contact50_seen days = 100 }
+            if = { limit = { has_country_flag = sh_posture42_guard } sh_outcome50 = { KIND = guard_battle } }
+            else = { sh_outcome50 = { KIND = press_battle } }
+        }
+        # FROM may be the only managed AI, including when ROOT is the player.
+        from = {
+            if = {
+                limit = {
+                    has_country_flag = sh_observe50
+                    NOT = { has_country_flag = sh_contact50_seen }
+                    sh_028_active = yes
+                    fromfromfrom = { sh_refit28_national = { COUNTRY = from } }
+                    OR = {
+                        AND = { has_country_flag = sh_posture42_guard fromfrom.solar_system.owner = { is_same_value = from } }
+                        AND = { has_country_flag = sh_posture42_press fromfrom.solar_system.owner = { is_same_value = root } }
+                    }
+                }
+                set_timed_country_flag = { flag = sh_contact50_seen days = 100 }
+                if = { limit = { has_country_flag = sh_posture42_guard } sh_outcome50 = { KIND = guard_battle } }
+                else = { sh_outcome50 = { KIND = press_battle } }
+            }
+        }
+    }
+}
+
+# Transfer (ship) and occupation (occupier, FROM station) are separate.
+# A captured or recaptured asset cannot prove construction by its old owner.
+ship_event = {
+    id = sihaiwater.567
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { exists = starbase starbase = { sh_port51_sample = yes } }
+    immediate = {
+        if = { limit = { exists = from } from = { remove_country_flag = sh_port51_watch } }
+        starbase = { sh_port51_drop = yes }
+    }
+}
+country_event = {
+    id = sihaiwater.568
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { exists = from from = { sh_port51_sample = yes } }
+    immediate = {
+        if = { limit = { exists = from.owner } from.owner = { remove_country_flag = sh_port51_watch } }
+        from = { sh_port51_drop = yes }
     }
 }

@@ -23,7 +23,7 @@ LITERAL = {
     'leader_tiers': ('is_leader_tier',),
     'megastructures': ('is_megastructure_type',),
     'planet_classes': ('is_planet_class',),
-    'starbase_modules': ('has_starbase_module',),
+    'starbase_modules': ('has_starbase_module','is_starbase_building_module'),
     'colony_types': ('has_designation', 'set_colony_type'),
     'strategic_resources': ('resource',),
     'policies': ('can_change_policy',),
@@ -1505,6 +1505,20 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
     pieces(bodies[565], 'sh_refit28_own = { COUNTRY = root.owner }','sh_launch50_seen days = 100')
     pieces(bodies[566], 'is_at_war_with = from','sh_refit28_national = { COUNTRY = root }',
            'fromfrom.solar_system.owner = { is_same_value = root }','sh_contact50_seen days = 100')
+    pieces(bodies[566],'fromfromfrom = { sh_refit28_national = { COUNTRY = from } }',
+           'solar_system = { is_same_value = fromfrom.solar_system }')
+    for event,number,scope in [('on_starbase_transfer',567,'ship'),('on_starbase_occupied',568,'country')]:
+        ident = 'sihaiwater.'+str(number)
+        expect((event, ident) in links and ids[ident]==scope+'_event','Review ownership change '+event)
+        pieces(bodies[number], 'sh_port51_sample = yes','sh_port51_drop = yes','remove_country_flag = sh_port51_watch')
+    for module in ('shipyard','anchorage'):
+        pieces(effects['sh_posture42_accept'],'is_starbase_building_module = '+module+' NOT = { has_starbase_module = '+module+' }',
+               'flag = sh_port51_'+module+' days = 84')
+        pieces(effects['sh_posture42_rows'],'has_starbase_flag = sh_port51_'+module+' has_starbase_module = '+module)
+        pieces(effects['sh_port51_drop'],'remove_starbase_flag = sh_port51_'+module)
+    for path in ('sh_posture42_accept','sh_posture42_rows'):
+        pieces(effects[path],'is_owned_by = prev is_controlled_by = prev')
+    pieces(effects['sh_posture42_rows'],'sh_outcome50 = { KIND = guard_port_module }')
     pieces(effects['sh_posture42_clear'],'remove_country_flag = sh_relief50_bound',
            'remove_country_flag = sh_contact50_seen','remove_country_flag = sh_launch50_seen')
     for field in 'abcd':
@@ -1518,7 +1532,7 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
         if key.endswith('ready'):
             pieces(budget[key], 'NOT = { has_country_flag = sh_launch50_seen }','used_naval_capacity_percent < 0.75')
         else:
-            pieces(budget[key], 'used_naval_capacity_percent >= 0.75')
+            pieces(budget[key], 'used_naval_capacity_percent >= 0.75','NOT = { has_country_flag = sh_port51_watch }')
     # A declined call cannot turn into a new appeal later in the quarter.
     active_call = 'OR = { AND = { has_country_flag = sh_aid28_delivery has_country_flag = sh_call44_wait } has_country_flag = sh_aid28_pledged }'
     for path in (effects['sh_posture42_observe'], triggers['sh_posture42_can_relief']):

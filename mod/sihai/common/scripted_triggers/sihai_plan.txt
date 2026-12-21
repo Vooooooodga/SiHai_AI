@@ -1538,3 +1538,8 @@ sh_local45_customs = {
         has_country_flag = sh_invested
     }
 }
+
+# Starbase scope. Primary stations only (via owned_starbase).
+sh_port51_sample = {
+    OR = { has_starbase_flag = sh_port51_shipyard has_starbase_flag = sh_port51_anchorage }
+}

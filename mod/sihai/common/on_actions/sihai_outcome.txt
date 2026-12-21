@@ -1,2 +1,4 @@
 on_ship_built = { events = { sihaiwater.565 } }
 on_entering_battle = { events = { sihaiwater.566 } }
+on_starbase_transfer = { events = { sihaiwater.567 } }
+on_starbase_occupied = { events = { sihaiwater.568 } }

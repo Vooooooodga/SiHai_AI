@@ -152,6 +152,7 @@ for kinds, names in {
       post_communications_established post_communications_established_always_fire
       resolution_vetoed ship_order sign_commercial_pact sign_defensive_pact
       sign_non_aggression_pact sign_research_pact starbase_transfer war_entered''',
+    'starbase':'starbase_occupied',
     'colony':'pop_group_abducted',
     'country colony':'colony_attackers_win', 'country country':'colony_transfer system_controller_changed',
     '? country':'colony_ownerless', 'fleet':'fleet_detected starbase_disabled',

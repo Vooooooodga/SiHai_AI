@@ -308,7 +308,12 @@ sh_outcome50 = {
         log = "SIHAI50 OBS $KIND$ \\[This.sh_observe50_a] \\[This.sh_observe50_b] \\[This.sh_observe50_c] \\[This.sh_observe50_d]"
     }
 }
+sh_port51_drop = {
+    remove_starbase_flag = sh_port51_shipyard
+    remove_starbase_flag = sh_port51_anchorage
+}
 sh_posture42_clear = {
+    remove_country_flag = sh_port51_watch
     remove_country_flag = sh_observe50
     remove_country_flag = sh_contact50_seen
     remove_country_flag = sh_launch50_seen
@@ -340,6 +345,22 @@ sh_posture42_rows = {
         limit = {
             sh_posture42_eligible = yes
             NOT = { has_country_flag = sh_ticket39 }
+        }
+        # Match the prior accepted ticket, before replacing the inbox.
+        if = {
+            limit = {
+                has_country_flag = sh_port51_watch has_country_flag = sh_observe50
+                sh_posture42_guard = yes
+                any_owned_starbase = {
+                    is_owned_by = prev is_controlled_by = prev
+                    OR = {
+                        AND = { has_starbase_flag = sh_port51_shipyard has_starbase_module = shipyard }
+                        AND = { has_starbase_flag = sh_port51_anchorage has_starbase_module = anchorage }
+                    }
+                }
+            }
+            remove_country_flag = sh_port51_watch
+            sh_outcome50 = { KIND = guard_port_module }
         }
         sh_bridge39_clear = yes
         sh_ticket42_draw = { MIN = 550 MAX = 999 }
@@ -382,6 +403,27 @@ sh_posture42_accept = {
         set_variable = { which = sh_observe50_c value = sh_ticket39_c }
         set_variable = { which = sh_observe50_d value = sh_ticket39_d }
         set_timed_country_flag = { flag = sh_observe50 days = 100 }
+        # Day 28 to next quarterly snapshot is 76 days. Do not carry
+        # station samples past the next 90-day decision or across a transfer.
+        if = {
+            limit = { has_country_flag = sh_posture42_guard used_naval_capacity_percent >= 0.75 }
+            random_owned_starbase = {
+                limit = {
+                    is_owned_by = prev is_controlled_by = prev
+                    has_starbase_size >= starbase_starport
+                    OR = {
+                        AND = { is_starbase_building_module = shipyard NOT = { has_starbase_module = shipyard } }
+                        AND = { is_starbase_building_module = anchorage NOT = { has_starbase_module = anchorage } }
+                    }
+                }
+                if = {
+                    limit = { is_starbase_building_module = shipyard NOT = { has_starbase_module = shipyard } }
+                    set_timed_starbase_flag = { flag = sh_port51_shipyard days = 84 }
+                }
+                else = { set_timed_starbase_flag = { flag = sh_port51_anchorage days = 84 } }
+                owner = { set_timed_country_flag = { flag = sh_port51_watch days = 84 } }
+            }
+        }
         sh_receipt43_advice = yes
     }
     else = { sh_receipt43_veto = yes }

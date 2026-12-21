@@ -56,6 +56,9 @@ sihai_port_reserve = {
         modifier = {
             factor = 1.20
             sh_posture42_guard = yes
+            # Keep the base bid, but avoid a second discretionary uplift
+            # while a first shipyard or anchorage is already being built.
+            NOT = { has_country_flag = sh_port51_watch }
             used_naval_capacity_percent >= 0.75
             sh_posture42_reserve = yes
             sh_exhausted = no
@@ -90,6 +93,9 @@ sihai_bio_port_reserve = {
         modifier = {
             factor = 1.20
             sh_posture42_guard = yes
+            # Keep the base bid, but avoid a second discretionary uplift
+            # while a first shipyard or anchorage is already being built.
+            NOT = { has_country_flag = sh_port51_watch }
             used_naval_capacity_percent >= 0.75
             sh_posture42_reserve = yes
             sh_exhausted = no
