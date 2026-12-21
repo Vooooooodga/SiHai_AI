@@ -20,6 +20,10 @@ sh_sortie28_send = {
     set_timed_fleet_flag = { flag = sh_sortie28_depart days = 100 }
     solar_system = { set_timed_star_flag = { flag = sh_sortie28_origin@prev days = 100 } }
     fromfrom = { set_timed_star_flag = { flag = sh_sortie28_dest@prev days = 100 } }
+    # No receipt also covers a lost destination or a missing callback.
+    # Country rest lasts 720d (1080d for an unconfirmed home rally).
+    # Keep the wing out of both optional moves for one further rotation.
+    set_timed_fleet_flag = { flag = sh_move31_unconfirmed@owner days = 1440 }
     queue_actions = { move_to = fromfrom }
     if = {
         limit = {

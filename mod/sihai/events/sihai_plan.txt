@@ -414,6 +414,34 @@ country_event = {
         else_if = { limit = { sh_bill_ready = yes } sh_propose = yes if = { limit = { OR = { has_country_flag = sh_bill_lab has_country_flag = sh_bill_civic has_country_flag = sh_bill_firm has_country_flag = sh_bill_pact has_country_flag = sh_bill_site has_country_flag = sh_bill_claim } } sh_review_bill = yes } }
         if = { limit = { has_country_flag = sh_stage48_defend } sh_rally48_try = yes }
         else_if = { limit = { sh_mode30_muster = yes has_country_flag = sh_w30_muster } sh_rally48_try = yes }
+        # Scope is always this AI. No peer identities or hidden foreign data.
+        if = {
+            limit = { sh_028_active = yes is_difficulty > 2 has_country_flag = sh_mode30_valid }
+            log = "SIHAI FRAME open [Root.GetName]"
+            if = { limit = { has_country_flag = sh_aim31_edge } log = "SIHAI FRAME edge [Root.GetName]" }
+            else_if = { limit = { has_country_flag = sh_aim31_lab } log = "SIHAI FRAME lab [Root.GetName]" }
+            else_if = { limit = { has_country_flag = sh_aim31_exchange } log = "SIHAI FRAME exchange [Root.GetName]" }
+            else_if = { limit = { has_country_flag = sh_aim31_home } log = "SIHAI FRAME home [Root.GetName]" }
+            else = { log = "SIHAI FRAME undecided [Root.GetName]" }
+            if = { limit = { check_variable = { which = sh_mode30 value = 0 } } log = "SIHAI FRAME develop [Root.GetName]" }
+            else_if = { limit = { check_variable = { which = sh_mode30 value = 3 } } log = "SIHAI FRAME recover [Root.GetName]" }
+            else_if = { limit = { check_variable = { which = sh_mode30 value = 4 } } log = "SIHAI FRAME mobilize [Root.GetName]" }
+            else_if = { limit = { check_variable = { which = sh_mode30 value = 5 } } log = "SIHAI FRAME war [Root.GetName]" }
+            else_if = { limit = { check_variable = { which = sh_mode30 value = 6 } } log = "SIHAI FRAME emergency [Root.GetName]" }
+            if = { limit = { sh_risk46 = { MONTHS = 2 } } log = "SIHAI FRAME risk2 [Root.GetName]" }
+            else_if = { limit = { sh_risk46 = { MONTHS = 6 } } log = "SIHAI FRAME risk6 [Root.GetName]" }
+            else_if = { limit = { sh_risk46 = { MONTHS = 12 } } log = "SIHAI FRAME risk12 [Root.GetName]" }
+            else_if = { limit = { sh_risk46 = { MONTHS = 24 } } log = "SIHAI FRAME risk24 [Root.GetName]" }
+            else_if = { limit = { sh_rationing = yes } log = "SIHAI FRAME ration [Root.GetName]" }
+            else_if = { limit = { sh_course48_short = yes } log = "SIHAI FRAME inputs [Root.GetName]" }
+            else = { log = "SIHAI FRAME solvent [Root.GetName]" }
+            if = { limit = { sh_task290_live = yes } log = "SIHAI FRAME busy [Root.GetName]" }
+            else_if = { limit = { sh_route50_pause = yes } log = "SIHAI FRAME wait [Root.GetName]" }
+            else_if = { limit = { sh_urgent_front = yes } log = "SIHAI FRAME alert [Root.GetName]" }
+            else_if = { limit = { sh_mode30_civil = yes } log = "SIHAI FRAME open_slot [Root.GetName]" }
+            else = { log = "SIHAI FRAME restricted [Root.GetName]" }
+            log = "SIHAI FRAME end [Root.GetName]"
+        }
         remove_country_flag = sh_new_mandate
         remove_country_flag = sh_bloc_changed
     }

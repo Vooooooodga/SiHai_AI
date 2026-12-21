@@ -84,6 +84,7 @@ sh_local_capacity = {
     has_current_purge = no
     NOT = { has_carrier_flag = arcology_project_construction }
     sh_crew31_work = { JOB = $JOB$ }
+    sh_j31_fit = { JOB = $JOB$ GOOD = $RESOURCE$ }
     OR = {
         num_districts = { type = $DISTRICT$ value >= 2 }
         sh_first_district = { DISTRICT = $DISTRICT$ }

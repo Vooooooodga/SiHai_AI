@@ -122,6 +122,8 @@ sh_sortie28_available = {
 
 sh_sortie28_fleet = {
     sh_sortie28_available = yes
+    # Only the moving wing rotates out. A reserve or anchor remains usable.
+    NOT = { has_fleet_flag = sh_move31_unconfirmed@owner }
     fleet_power > 1000
     solar_system = {
         has_hyperlane_to = fromfrom
@@ -273,6 +275,8 @@ sh_rally48_safe = {
 # or a shipyard, and never order the larger formation to turn back.
 sh_rally48_wing = {
     sh_sortie28_available = yes
+    # Only the moving wing rotates out. A reserve or anchor remains usable.
+    NOT = { has_fleet_flag = sh_move31_unconfirmed@owner }
     fleet_power > 100
     fleet_power < from.trigger:fleet_power
     solar_system = {

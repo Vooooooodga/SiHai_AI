@@ -1162,7 +1162,20 @@ def check_reports(base, local, events, links, ids, docs):
         rule = triggers['sh_mode30_'+gate]
         expect(set(re.findall(r'which = sh_mode30 value = (\d+)',rule)) == set(codes)
                and 'NOT = { has_country_flag = sh_mode30_valid }' in rule, 'Review FSM admission: '+gate)
-    pieces(bodies[6],'sh_mode30_tick = yes')
+    pieces(bodies[6],'sh_mode30_tick = yes sh_balance31_review = yes')
+    pieces(effects['sh_balance31_review'],'sh_balance31_covered = no','sh_risk46 = { MONTHS = 2 }','sh_cover46 = yes')
+    pieces(triggers['sh_first46'],'NOT = { sh_risk46 = { MONTHS = 2 } }')
+    for good in ('energy','food','minerals','consumer_goods'):
+        pieces(triggers['sh_balance31_covered'],'sh_make_'+good+' sh_due46 = { GOOD = '+good+' MONTHS = 2 }')
+        pieces(triggers['sh_target_'+good],'sh_mode30_supply = yes','sh_mode30_war = yes')
+    for send,eligible,receipt in [('sh_sortie28_send','sh_sortie28_fleet',445),('sh_rally48_send','sh_rally48_wing',522)]:
+        pieces(effects[send],'flag = sh_move31_unconfirmed@owner days = 1440')
+        pieces(triggers[eligible],'NOT = { has_fleet_flag = sh_move31_unconfirmed@owner }')
+        pieces(bodies[receipt],'remove_fleet_flag = sh_move31_unconfirmed@owner')
+    pieces(effects['sh_jobs42_read'],'sh_j31_first_$JOB$@from days = 245','sh_j31_short_$RESOURCE$@from days = 720')
+    pieces(effects['sh_jobs47_check'],'sh_j31_retry_$JOB$@from days = 1800')
+    frame = read(local.parent/'events'/'sihai_plan.txt').split('id = sihaiwater.125',1)[1].split('\n}',1)[0]
+    pieces(frame,'SIHAI FRAME open [Root.GetName]', 'SIHAI FRAME end [Root.GetName]')
     pieces(triggers['sh_mode30_civil'],'sh_task290_live = no','sh_mode30_inputs = no')
     pieces(effects['sh_mode30_tick'],'sh_mode30_low days = 45','sh_mode30_sustained days = 45')
     pieces(bodies[191],'remove_country_flag = sh_missed_grant@from')

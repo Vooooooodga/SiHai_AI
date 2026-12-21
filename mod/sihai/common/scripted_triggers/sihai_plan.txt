@@ -347,21 +347,25 @@ sh_quorum = {
 }
 
 sh_target_energy = {
+    OR = { sh_mode30_supply = yes sh_mode30_war = yes }
     sh_active = yes is_nomadic = no has_country_flag = sh_make_energy
     OR = { sh_tight_energy = yes sh_due46 = { GOOD = energy MONTHS = 24 } }
 }
 
 sh_target_food = {
+    OR = { sh_mode30_supply = yes sh_mode30_war = yes }
     sh_active = yes is_nomadic = no has_country_flag = sh_make_food
     country_uses_food = yes OR = { sh_tight_food = yes sh_due46 = { GOOD = food MONTHS = 24 } }
 }
 
 sh_target_minerals = {
+    OR = { sh_mode30_supply = yes sh_mode30_war = yes }
     sh_active = yes is_nomadic = no has_country_flag = sh_make_minerals
     OR = { sh_tight_minerals = yes sh_due46 = { GOOD = minerals MONTHS = 24 } }
 }
 
 sh_target_consumer_goods = {
+    OR = { sh_mode30_supply = yes sh_mode30_war = yes }
     sh_active = yes is_nomadic = no country_uses_consumer_goods = yes
     OR = {
         AND = { has_country_flag = sh_make_consumer_goods OR = { sh_tight_consumer_goods = yes sh_due46 = { GOOD = consumer_goods MONTHS = 24 } } }
@@ -375,10 +379,12 @@ sh_target_consumer_goods = {
 }
 
 sh_target_resupply = {
+    OR = { sh_mode30_defence = yes sh_mode30_supply = yes }
     sh_active = yes is_nomadic = no has_country_flag = sh_wear_limit sh_exhausted = yes
 }
 
 sh_target_home = {
+    sh_mode30_supply = yes
     sh_active = yes is_nomadic = no sh_urgent_front = no sh_rationing = no
     OR = {
         has_country_flag = sh_civilian_rebuild
@@ -392,10 +398,14 @@ sh_target_home = {
 }
 
 sh_target_hulls = {
+    OR = { sh_mode30_defence = yes sh_mode30_supply = yes }
+    NOT = { has_country_flag = sh_w30_hold }
     sh_active = yes is_nomadic = no OR = { AND = { has_country_flag = sh_military_call sh_urgent_front = yes } AND = { has_country_flag = sh_joint_reserve sh_joint_capacity = yes } AND = { has_country_flag = sh_aim31_edge sh_prep48_inputs = yes sh_treasury = yes has_resource = { type = alloys amount < 450 } } } sh_rationing = no sh_exhausted = no country_uses_bio_ships = no
 }
 
 sh_target_organics = {
+    OR = { sh_mode30_defence = yes sh_mode30_supply = yes }
+    NOT = { has_country_flag = sh_w30_hold }
     sh_active = yes is_nomadic = no OR = { AND = { has_country_flag = sh_military_call sh_urgent_front = yes } AND = { has_country_flag = sh_joint_reserve sh_joint_capacity = yes } AND = { has_country_flag = sh_aim31_edge sh_prep48_inputs = yes sh_treasury = yes has_resource = { type = food amount < 650 } } } sh_rationing = no sh_exhausted = no country_uses_bio_ships = yes
 }
 
@@ -636,10 +646,14 @@ sh_risk46 = {
 }
 
 # Re-evaluate against the same balances, without a saved priority or a
-# parameterized random list. Called only during the annual forecast.
+# parameterized random list. Annual forecast and monthly emergency review.
 sh_first46 = {
     OR = {
-        sh_due46 = { GOOD = $GOOD$ MONTHS = 6 }
+        sh_due46 = { GOOD = $GOOD$ MONTHS = 2 }
+        AND = {
+            sh_due46 = { GOOD = $GOOD$ MONTHS = 6 }
+            NOT = { sh_risk46 = { MONTHS = 2 } }
+        }
         AND = {
             sh_due46 = { GOOD = $GOOD$ MONTHS = 12 }
             NOT = { sh_risk46 = { MONTHS = 6 } }
@@ -922,5 +936,15 @@ sh_w30_target_valid = {
     any_neighbor_country = {
         root = { has_country_flag = sh_w30_target@prev }
         sh_w30_contact = yes
+    }
+}
+
+# A live stockout takes precedence over the previous yearly selection.
+sh_balance31_covered = {
+    OR = {
+        AND = { has_country_flag = sh_make_energy sh_due46 = { GOOD = energy MONTHS = 2 } }
+        AND = { has_country_flag = sh_make_minerals sh_due46 = { GOOD = minerals MONTHS = 2 } }
+        AND = { country_uses_food = yes has_country_flag = sh_make_food sh_due46 = { GOOD = food MONTHS = 2 } }
+        AND = { country_uses_consumer_goods = yes has_country_flag = sh_make_consumer_goods sh_due46 = { GOOD = consumer_goods MONTHS = 2 } }
     }
 }

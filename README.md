@@ -4,7 +4,7 @@
 
 **[下载 0.26.0 朋友试玩包](https://github.com/Vooooooodga/SiHai_AI/raw/refs/heads/main/playtest/SihaiAI-playtest.zip)**　·　[安装与回退](FRIENDS.zh.md)　·　[问题反馈](playtest/FEEDBACK.txt)
 
-**[0.30.0 开发版 · 五种战略状态](research/INTEGRATION-0300.zh.md)** 已在 Mac 隔离环境从 0.29.0 续局。朋友包仍为 0.26.0。
+**[0.31.0 开发版 · 补缺、岗位与舰队反馈](research/INTEGRATION-0310.zh.md)** 已在 Mac 隔离环境从 0.29.0 续局。朋友包仍为 0.26.0。
 
 [全部 65 项的验收条件](research/ACCEPTANCE.zh.md) · [0.28.50 战略与行动](research/INTEGRATION-02850.zh.md) · [0.28.49 情报复核，仅静态检查](research/INTEGRATION-02849.zh.md) · [0.28.48 已测 Mac 隔离续局，首都集结与通行复议待验证](research/INTEGRATION-02848.zh.md)
 

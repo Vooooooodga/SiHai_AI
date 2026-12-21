@@ -408,6 +408,8 @@ country_event = {
                 }
             }
             remove_country_flag = sh_rally50_backoff
+            # Both original fleets sighted under our control, not just one.
+            from = { remove_fleet_flag = sh_move31_unconfirmed@owner }
             log = "SIHAI RALLY both fleets observed at capital day 80 [Root.GetName]"
         }
         else = { log = "SIHAI RALLY rendezvous unconfirmed day 80 [Root.GetName]" }

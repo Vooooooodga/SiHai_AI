@@ -201,6 +201,8 @@ fleet_event = {
                 sh_aid28_path = yes
             }
             set_timed_fleet_flag = { flag = sh_sortie28_arrived@owner days = 100 }
+            # This proves arrival on the original route only, not combat.
+            remove_fleet_flag = sh_move31_unconfirmed@owner
             log = "SIHAI AID arrival observed [Owner.GetName] / [From.GetName]"
         }
         else = { log = "SIHAI AID arrival not established" }

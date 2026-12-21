@@ -313,6 +313,7 @@ sh_jobs42_book = {
     }
 }
 sh_jobs42_start = {
+    remove_planet_flag = sh_j31_first_$JOB$@owner
     set_timed_planet_flag = { flag = sh_jobs42_busy days = 330 }
     set_timed_planet_flag = { flag = sh_jobs42_$JOB$@owner days = 330 }
     if = { limit = { is_variable_set = sh_jobs42_base } clear_variable = sh_jobs42_base }
@@ -337,6 +338,9 @@ sh_jobs42_read = {
         limit = { is_variable_set = sh_jobs42_base }
         if = {
             limit = { num_assigned_jobs = { job = $JOB$ value > sh_jobs42_base } }
+            remove_planet_flag = sh_j31_first_$JOB$@from
+            remove_planet_flag = sh_j31_short_$RESOURCE$@from
+            remove_planet_flag = sh_j31_retry_$JOB$@from
             log = "SIHAI JOBS assigned increased"
         }
         else = { log = "SIHAI JOBS assigned no increase" }
@@ -365,6 +369,37 @@ sh_jobs42_read = {
         log = "SIHAI JOBS reserve vacancy"
     }
     else = { log = "SIHAI JOBS no deficit or eligible reserve vacancy" }
+
+    # Only two actual observations can establish a persistent vacancy.
+    # The first marker expires before this world accepts a new baseline.
+    if = {
+        limit = {
+            is_variable_set = sh_jobs42_base
+            num_assigned_jobs = { job = $JOB$ value <= sh_jobs42_base }
+            OR = {
+                has_planet_flag = sh_jobs42_need_$JOB$@from
+                has_planet_flag = sh_jobs50_stock_$JOB$@from
+            }
+        }
+        if = {
+            limit = { has_planet_flag = sh_j31_first_$JOB$@from }
+            remove_planet_flag = sh_j31_first_$JOB$@from
+            if = {
+                limit = { NOT = { sh_staff28_labour = { JOB = $JOB$ MIN = 50 } } }
+                set_timed_planet_flag = { flag = sh_j31_short_$RESOURCE$@from days = 720 }
+                log = "SIHAI JOBS persistent vacancy without eligible labour"
+            }
+            else = {
+                remove_planet_flag = sh_j31_short_$RESOURCE$@from
+                log = "SIHAI JOBS persistent vacancy with candidate"
+            }
+        }
+        else_if = {
+            limit = { NOT = { has_planet_flag = sh_j31_final } }
+            set_timed_planet_flag = { flag = sh_j31_first_$JOB$@from days = 245 }
+        }
+    }
+    else = { remove_planet_flag = sh_j31_first_$JOB$@from }
 }
 sh_jobs42_visit = {
     if = {
@@ -409,6 +444,8 @@ sh_jobs47_apply = {
 sh_jobs47_check = {
     if = {
         limit = { num_assigned_jobs = { job = $JOB$ value > sh_jobs47_before } }
+        remove_planet_flag = sh_j31_retry_$JOB$@from
+        remove_planet_flag = sh_j31_short_$GOOD$@from
         log = "SIHAI STAFF 90 $JOB$ employment higher"
     }
     else = {
@@ -426,6 +463,9 @@ sh_jobs47_check = {
                 free_jobs_of_type = { job = $JOB$ include_deprioritized_jobs = no value >= 50 }
             }
             set_timed_planet_flag = { flag = sh_jobs47_idle@from days = 360 }
+            # Longer than the existing planet-wide rest, but job-specific.
+            set_timed_planet_flag = { flag = sh_j31_retry_$JOB$@from days = 1800 }
+            log = "SIHAI STAFF unresolved vacancy and deficit"
         }
     }
     if = {

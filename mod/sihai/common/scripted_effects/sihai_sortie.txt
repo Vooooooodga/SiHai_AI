@@ -52,6 +52,10 @@ sh_rally48_send = {
         set_timed_country_flag = { flag = sh_rally50_backoff days = 1080 }
         country_event = { id = sihaiwater.522 days = 80 scopes = { from = prev fromfrom = fromfrom fromfromfrom = from } }
     }
+    # No receipt also covers a lost destination or a missing callback.
+    # Country rest lasts 720d (1080d for an unconfirmed home rally).
+    # Keep the wing out of both optional moves for one further rotation.
+    set_timed_fleet_flag = { flag = sh_move31_unconfirmed@owner days = 1440 }
     queue_actions = { move_to = fromfrom }
     log = "SIHAI RALLY capital movement requested"
 }

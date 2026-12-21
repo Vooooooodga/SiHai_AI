@@ -1078,3 +1078,21 @@ sh_w30_plan = {
         }
     }
 }
+
+# Retain the first critical choice while still applicable. Only update
+# the production focus; leave fleet orders and industrial queues alone.
+sh_balance31_review = {
+    if = {
+        limit = {
+            sh_mode30_alarm = yes
+            sh_risk46 = { MONTHS = 2 }
+            sh_balance31_covered = no
+        }
+        remove_country_flag = sh_make_energy
+        remove_country_flag = sh_make_minerals
+        remove_country_flag = sh_make_food
+        remove_country_flag = sh_make_consumer_goods
+        sh_cover46 = yes
+        log = "SIHAI BALANCE urgent \\[This.GetName]"
+    }
+}

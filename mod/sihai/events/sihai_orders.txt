@@ -128,7 +128,9 @@ planet_event = {
             from = { country_event = { id = sihaiwater.512 days = 2 scopes = { from = root } } }
         }
         log = "SIHAI JOBS 300 [From.GetName] / [Root.GetName]"
+        set_timed_planet_flag = { flag = sh_j31_final days = 1 }
         sh_jobs42_visit = yes
+        remove_planet_flag = sh_j31_final
         if = { limit = { is_variable_set = sh_jobs42_base } clear_variable = sh_jobs42_base }
     }
 }
