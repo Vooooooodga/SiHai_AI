@@ -5,7 +5,13 @@ sh_intrusion = {
     is_difficulty > 1
     NOR = { has_country_flag = sh_scan_lock has_country_flag = sh_reset }
     exists = from
-    from = { sh_local_contact = yes exists = owner }
+    from = {
+        sh_local_contact = yes
+        exists = owner
+        is_controlled_by = owner
+        is_leased = no
+        is_disabled = no
+    }
     has_communications = from.owner
     from.owner = {
         NOT = { is_same_value = root }
@@ -28,7 +34,13 @@ sh_present = {
     from = {
         is_hostile = root
         is_crisis_faction = yes
-        any_controlled_fleet = { sh_inside = yes is_owned_by = prev }
+        any_controlled_fleet = {
+            sh_inside = yes
+            is_owned_by = prev
+            is_leased = no
+            is_disabled = no
+            exists = solar_system
+        }
     }
 }
 # Military inputs must be affordable and scarce on both dates. Avoid

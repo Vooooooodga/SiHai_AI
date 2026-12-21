@@ -429,6 +429,7 @@ planet_event = {
             remove_planet_flag = sh_jobs47_artisan@from
         }
         remove_planet_flag = sh_jobs47_pending
+        if = { limit = { is_variable_set = sh_staff68_before } clear_variable = sh_staff68_before }
         if = { limit = { is_variable_set = sh_jobs66_count } clear_variable = sh_jobs66_count }
         if = { limit = { is_variable_set = sh_jobs47_before } clear_variable = sh_jobs47_before }
     }

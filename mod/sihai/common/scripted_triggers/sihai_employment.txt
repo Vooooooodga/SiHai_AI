@@ -48,8 +48,10 @@ sh_staff28_site = {
     sh_staff28_labour = { JOB = $JOB$ MIN = $MIN$ }
 }
 
-# PLANET. Pool smaller eligible groups, checking each one's own rights,
-# job eligibility and habitability before counting it. One job per review.
+# PLANET. Unemployed residents need no civilian release margin. Civilians
+# already supply amenities and trade, and can be part of a defence levy.
+# Check the cost within the count so a small unemployed group cannot
+# authorise drawing the balance from protected civilians.
 sh_staff28_labour = {
     free_jobs_of_type = { job = $JOB$ include_deprioritized_jobs = no value >= $MIN$ }
     count_owned_pop_amount = {
@@ -58,6 +60,18 @@ sh_staff28_labour = {
             OR = { is_unemployed = yes has_civilian_job_category = yes }
             is_being_assimilated = no
             can_work_specific_job = $JOB$
+            if = {
+                limit = { is_unemployed = no }
+                is_pop_category = civilian
+                prev = {
+                    free_amenities >= 100
+                    owner = {
+                        is_warmongers_empire = no
+                        NOT = { has_active_tenet = tenet_militia_conscription }
+                        resource_income_compare = { resource = trade value >= 3 }
+                    }
+                }
+            }
             prev = { habitability = { who = prev value >= 0.65 } }
         }
     }

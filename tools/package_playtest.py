@@ -1,4 +1,4 @@
-"""Make a 0.67.0 source archive or a native Windows playtest. Never invoke the launcher."""
+"""Make a 0.68.0 source archive or a native Windows playtest. Never invoke the launcher."""
 import argparse
 import io
 import os
@@ -8,7 +8,7 @@ import stat
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = '0.67.0'
+VERSION = '0.68.0'
 LAUNCHER = 'run-playtest.command'
 WIN_LAUNCHER = 'run-playtest.cmd'
 GUIDE = 'PLAYTEST.zh.md'
@@ -38,7 +38,7 @@ SCRIPT_NAMES = {
         'minerals calibration service cabinet bonds outlook dispatch survey council capacity stakes employment materials '
         'account extraction context attention accord reputation plan orders ledger player industry safeguard source '
         'market memory envoy adaptation intelligence supply age field incident passage vigilance quotes capital '
-        'containment mandate screen military choice'),
+        'containment mandate screen military choice refit'),
     'common/scripted_triggers': (
         '- workforce collective estimate sortie shelter local aid warning frontier grievance development bulletin '
         'arsenal strategy response refit trend relief hazard projects solidarity reciprocity encounters campaign peace '

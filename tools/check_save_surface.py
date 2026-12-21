@@ -269,6 +269,7 @@ def check_reload_cleanup(local):
     transient.update('sh_posture42_' + x for x in 'pending guard relief press repair supply hold prepare'.split())
     transient.update(('sh_role65_subject','sh_role65_independent'))
     transient.update(('sh_adopt65_subject','sh_adopt65_independent'))
+    transient.update(('sh_return68_open','sh_return68_rows'))
     transient.update('sh_advice39_' + x for x in 'edge home lab exchange'.split())
     transient.update('sh_' + name + '_' + x for x in 'abcd'
                      for name in 'runtime40 ticket39 trace44 bill44 observe50 cover54'.split())
@@ -380,6 +381,13 @@ def check(require_upgrade=False, candidate=None, baseline_version=None):
             'is_multiplayer = no is_ai = yes is_country_type = default ') and
             'has_country_flag = sh_retired' in local['sh_active'], 'Review runtime AI eligibility')
     ack = local['sh_runtime40_ack']
+    require('remove_country_flag = sh_return68_open clear_variable = sh_return68_rows' in local['sh_runtime40_clear']
+            and 'sh_runtime40_clear = yes' in local['sh_runtime40_ping']
+            and 'sh_runtime40_clear = yes' in local['sh_runtime40_reset']
+            and 'sh_runtime40_clear = yes' in local['sh_runtime68_expire']
+            and ack.index('remove_country_flag = sh_runtime40_wait') < ack.index('flag = sh_return68_open days = 18')
+            < ack.index('which = sh_return68_rows value = 0') < ack.index('sh_bridge39_export = yes'),
+            'Previous return grant cannot survive a new request or a load')
     nonce = ' '.join('check_variable = { which = sh_runtime40_' + a + ' value = $' + a.upper() + '$ }'
                      for a in 'abcd')
     enrol = ('if = { limit = { NOT = { has_country_flag = sh_runtime40_announced } } '
@@ -715,6 +723,7 @@ def check(require_upgrade=False, candidate=None, baseline_version=None):
         ('0.64.0 candidate', '5ba79db'),
         ('0.65.0 candidate', 'bd5bc41'),
         ('0.66.0 candidate', 'c9870d0'),
+        ('0.67.0 candidate', 'ce34641'),
     ]
     failed = []
     checked = 0

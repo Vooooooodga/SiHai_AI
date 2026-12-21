@@ -26,6 +26,7 @@ country_event = {
         if = {
             limit = {
                 any_neighbor_country = {
+                    root = { has_communications = prev }
                     has_communications = root
                     is_hostile = root
                     sh_raider = yes

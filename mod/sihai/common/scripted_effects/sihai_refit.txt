@@ -1,0 +1,38 @@
+# The stock construction time plus 180 days covers the 90-day bid and
+# a modest delay. A watch may outlive the lock. Refresh its two identity
+# markers with it. Stop watching on a new war or a new loss.
+sh_refit68_observe = {
+    if = {
+        limit = { has_country_flag = sh_refit64_lost_$HULL$ }
+        remove_country_flag = sh_refit64_lost_$HULL$
+        remove_country_flag = sh_refit64_typed
+        remove_country_flag = sh_refit28_watch
+        set_timed_country_flag = { flag = sh_refit64_lost_$HULL$ days = $DAYS$ }
+        set_timed_country_flag = { flag = sh_refit64_typed days = $DAYS$ }
+        set_timed_country_flag = { flag = sh_refit28_watch days = $DAYS$ }
+        log = "SIHAI REFIT observing $HULL$ for $DAYS$ days"
+    }
+}
+sh_refit68_open = {
+    if = {
+        limit = { has_country_flag = sh_refit64_typed }
+        sh_refit68_observe = { HULL = corvette DAYS = 240 }
+        sh_refit68_observe = { HULL = frigate DAYS = 270 }
+        sh_refit68_observe = { HULL = destroyer DAYS = 300 }
+        sh_refit68_observe = { HULL = cruiser DAYS = 420 }
+        sh_refit68_observe = { HULL = battleship DAYS = 660 }
+        sh_refit68_observe = { HULL = titan DAYS = 1980 }
+        sh_refit68_observe = { HULL = bio_titan DAYS = 1980 }
+        sh_refit68_observe = { HULL = mauler DAYS = 255 }
+        sh_refit68_observe = { HULL = weaver DAYS = 300 }
+        sh_refit68_observe = { HULL = harbinger DAYS = 420 }
+        sh_refit68_observe = { HULL = stinger DAYS = 660 }
+        sh_refit68_observe = { HULL = cosmo_crisis_destroyer DAYS = 380 }
+        sh_refit68_observe = { HULL = cosmo_crisis_battlecruiser DAYS = 780 }
+        sh_refit68_observe = { HULL = cosmo_crisis_titan DAYS = 1980 }
+        sh_refit68_observe = { HULL = cosmo_crisis_mauler DAYS = 480 }
+        sh_refit68_observe = { HULL = cosmo_crisis_weaver DAYS = 660 }
+        sh_refit68_observe = { HULL = cosmo_crisis_harbinger DAYS = 1140 }
+        sh_refit68_observe = { HULL = cosmo_crisis_stinger DAYS = 2100 }
+    }
+}

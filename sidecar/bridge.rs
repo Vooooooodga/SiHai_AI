@@ -425,13 +425,17 @@ fn main() -> Result<(), &'static str> {
     schedule::start(args,mode)
 }
 
-fn compile(log: &str, civil_window: bool, nonce: Ticket) -> Result<(String, Proposals), &'static str> {
-    let mut orders = String::from("if = { limit = { sh_player28 = yes }\n");
+fn compile(rows: Vec<(Ticket,Facts)>, civil_window: bool, nonce: Ticket) -> Result<(String, Proposals), &'static str> {
+    let [a,b,c,d] = nonce;
+    let size = rows.len();
+    // The dated filename alone cannot distinguish two visits to the same
+    // month. Consume this player's one-use grant before any AI side effect.
+    let mut orders = format!("if = {{ limit = {{ sh_player28 = yes sh_runtime68_match = {{ A = {a} B = {b} C = {c} D = {d} ROWS = {size} }} }}\n sh_runtime40_clear = yes\n");
     let mut plans = Proposals::new();
     let mut questions = BTreeSet::new();
     let mut purposes = Proposals::new();
     let mut skipped = 0usize;
-    for (id, facts) in decode(log)? {
+    for (id, facts) in rows {
         let modes = ["civil","war","muster","recover"].into_iter().filter(|m| facts.contains(*m)).count();
         if modes != 1 || (facts.contains("civil") && !civil_window) {
             return Err("ambiguous or off-calendar strategic state");
@@ -486,7 +490,6 @@ fn compile(log: &str, civil_window: bool, nonce: Ticket) -> Result<(String, Prop
     // Emitted by the same player-gated file as the import receipt. This
     // counts intended deliveries, not a vote, a successful order or an
     // instruction to clear an empire's current commitments.
-    let [a,b,c,d] = nonce;
     orders.push_str(&format!(" log = \"SIHAI58 PLAN {} {skipped} {a} {b} {c} {d}\"\n", plans.len()));
     if !plans.is_empty() {
         orders.push_str(" every_country = { limit = { has_country_flag = sh_ticket39 is_ai = yes }\n");

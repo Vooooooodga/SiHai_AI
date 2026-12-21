@@ -126,11 +126,30 @@ sh_foundry_people = {
 sh_site60_clear = {
     NOR = { has_planet_flag = sh_staff29_hold has_planet_flag = sh_jobs47_pending }
 }
-# A failed day-90 review is a local preference only while this particular
-# job still has a vacancy. Do not forbid the last staffed site.
-sh_site60_slack = {
-    has_planet_flag = sh_j31_retry_$JOB$@root
+# A new hire with no improvement in local net production is not evidence
+# of a labour shortage. It affects the next site comparison only for a
+# material opening in the same occupation during a national deficit.
+sh_staff68_gap_miner = { resource_income_compare = { resource = minerals value < 0 } }
+sh_staff68_gap_technician = { resource_income_compare = { resource = energy value < 0 } }
+sh_staff68_gap_farmer = { resource_income_compare = { resource = food value < 0 } }
+sh_staff68_gap_artisan = { resource_income_compare = { resource = consumer_goods value < 0 } }
+sh_staff68_gap_foundry = { resource_income_compare = { resource = alloys value < 0 } }
+sh_staff68_marginal = {
+    has_planet_flag = sh_staff68_weak_$JOB$@root
+    root = { sh_staff68_gap_$JOB$ = yes }
     free_jobs_of_type = { job = $JOB$ include_deprioritized_jobs = no value >= 50 }
+}
+
+# Both kinds of evidence affect the same weight at most once. The original
+# hard retry delay still belongs only to the unresolved vacancy.
+sh_site60_slack = {
+    OR = {
+        AND = {
+            has_planet_flag = sh_j31_retry_$JOB$@root
+            free_jobs_of_type = { job = $JOB$ include_deprioritized_jobs = no value >= 50 }
+        }
+        sh_staff68_marginal = { JOB = $JOB$ }
+    }
 }
 # Only conventional occupations have a measured retry. Collective worlds
 # share the specialisation effect but never inherit an organic job record.
@@ -158,6 +177,7 @@ sh_labour66_available = {
                 free_amenities >= 100
                 owner = {
                     is_warmongers_empire = no
+                    NOT = { has_active_tenet = tenet_militia_conscription }
                     resource_income_compare = { resource = trade value >= 3 }
                 }
             }

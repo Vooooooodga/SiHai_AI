@@ -48,11 +48,13 @@ country_event = {
                     if = {
                         limit = { from = { is_country_type = gray_goo } sh_hazard_gate = yes }
                         set_timed_country_flag = { flag = sh_tempest_gate days = 90 }
+                        set_timed_country_flag = { flag = sh_hazard68_tempest@from days = 90 }
                         log = "SIHAI DIRECT tempest with local gate"
                     }
                     else_if = {
                         limit = { from = { is_country_type = awakened_marauders } sh_hazard_inside = yes }
                         set_timed_country_flag = { flag = sh_horde_inside days = 75 }
+                        set_timed_country_flag = { flag = sh_hazard68_horde@from days = 75 }
                         log = "SIHAI DIRECT horde inside"
                     }
                 }
@@ -82,6 +84,7 @@ country_event = {
                     else_if = {
                         limit = { from = { sh_line_enemy = yes } sh_hazard_inside = yes }
                         set_timed_country_flag = { flag = sh_raiders_inside days = 35 }
+                        set_timed_country_flag = { flag = sh_hazard68_raiders@from days = 35 }
                         log = "SIHAI DIRECT raiders inside"
                     }
                 }
@@ -98,6 +101,7 @@ country_event = {
                     sh_hazard_inside = yes
                 }
                 set_timed_country_flag = { flag = sh_guardian_inside days = 35 }
+                set_timed_country_flag = { flag = sh_hazard68_guardian@from days = 35 }
                 log = "SIHAI DIRECT guardian inside"
             }
         }

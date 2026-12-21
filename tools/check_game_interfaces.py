@@ -1591,6 +1591,37 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
         if record not in ('BEGIN '+ticket_suffix.replace('ticket39','runtime40'), 'END '+ticket_suffix.replace('ticket39','runtime40')):
             expect(record.endswith(' '+ticket_suffix), 'Untagged bridge record: '+record)
     pieces(effects['sh_posture42_rows'], 'sh_ticket42_draw = { MIN = 550 MAX = 999 }')
+    pieces(triggers['sh_hazard68_peer'], 'has_country_flag = sh_hazard68_$KIND$@prev', 'has_communications = prev', 'is_hostile = prev')
+    pieces(triggers['sh_hazard68_home'], 'is_in_sensor_range_of_country = prevprev', 'is_within_borders_of = prevprev',
+           'is_cloaked = no', 'is_ship_class = shipclass_military', 'is_owned_by = prev', 'is_leased = no', 'is_disabled = no')
+    pieces(bodies[34], 'sh_scan68_crisis@from.owner days = 35', 'sh_scan68_raider@from.owner days = 35',
+           'id = sihaiwater.35 days = 24 scopes = { from = from.owner }')
+    pieces(bodies[35], 'has_country_flag = sh_scan68_crisis@from', 'has_country_flag = sh_scan68_raider@from',
+           'sh_notice_environment = { KIND = exposure68 }')
+    pieces(effects['sh_refresh_outlook'], 'sh_update_outlook = { KIND = exposure68 FRESH = 1.50 OLD = 1.15 }',
+           'remove_country_flag = sh_fresh_exposure68')
+    pieces(effects['sh_staff28_evaluate'], 'set_planet_flag = sh_staff68_capture sh_meter47_sample = { JOB = $JOB$ } '
+           'remove_planet_flag = sh_staff68_capture check_planet_employment = yes')
+    pieces(effects['sh_jobs47_check'], 'set_planet_flag = sh_staff68_follow', 'remove_planet_flag = sh_staff68_follow',
+           'check_variable = { which = sh_staff68_after value > sh_staff68_before }', 'sh_staff68_weak_$JOB$@from days = 1080')
+    pieces(triggers['sh_staff68_marginal'], 'has_planet_flag = sh_staff68_weak_$JOB$@root', 'root = { sh_staff68_gap_$JOB$ = yes }')
+    for job,resource in [('farmer','food'),('miner','minerals'),('technician','energy'),('artisan','consumer_goods'),('foundry','alloys')]:
+        pieces(triggers['sh_staff68_gap_'+job], 'resource_income_compare = { resource = '+resource+' value < 0 }')
+    # Dropping a whole ROW..DONE pair must not look like an empty frame.
+    pieces(effects['sh_ticket42_draw'], 'root = { change_variable = { which = sh_return68_rows value = 1 } }')
+    for key in ('sh_bridge39_export','sh_posture42_export'):
+        expect(effects[key].count('sh_posture42_rows = yes')==1 and bridge.count('SIHAI68 SIZE ')==2,
+               'Every export needs one count after the last military row')
+    expect(bridge.count('sh_posture42_rows = yes log = "SIHAI68 SIZE '+r'\\[This.sh_return68_rows] '+
+                        ticket_suffix.replace('ticket39','runtime40')+'" log = "SIHAI39 END ')==2,
+           'Missing or misplaced export count')
+    pieces(triggers['sh_runtime68_match'], 'has_country_flag = sh_return68_open',
+           'NOT = { has_country_flag = sh_runtime40_wait }',
+           'check_variable = { which = sh_return68_rows value = $ROWS$ }',
+           *['check_variable = { which = sh_runtime40_'+c+' value = $'+c.upper()+'$ }' for c in 'abcd'])
+    pieces(effects['sh_runtime68_expire'], 'sh_player28 = yes has_country_flag = sh_return68_open', 'sh_runtime40_clear = yes')
+    expect('every_country' not in effects['sh_runtime68_expire'] and 'SIHAI68 OVERDUE' in read(local/'scripted_effects'/'sihai_runtime.txt'),
+           'Expiry is diagnostic only')
     # A civil/military nonce prefix must not itself favor any tied option.
     expect(rust.count('let ticket = tie_draws(ticket);') == 2, 'Review independent tie scoring')
     pieces(rust, 'has("front_clear")', 'has("front_advantage")', 'has("multiple_wars")')
@@ -1687,6 +1718,20 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
            'sh_restore64_peace = yes sh_restore64_room = yes sh_restore39_damage = yes')
     hulls = re.findall(r'flag = sh_refit64_lost_(\w+) days = 1280',bodies[280])
     expect(len(hulls)==len(set(hulls))==18,'Review loss families and replacement receipts')
+    watches=re.findall(r'sh_refit68_observe = \{ HULL = (\w+) DAYS = (\d+) \}',effects['sh_refit68_open'])
+    costs=re.findall(r'sh_refit68_design = \{ HULL = (\w+) SIZE = (\d+) \}',triggers['sh_refit28_replace'])
+    expect(len(watches)==len(costs)==18 and set(dict(watches))==set(hulls)
+           and {k.replace('_stage_1','') for k,v in costs}==set(hulls),
+           'Review replacement coverage for all recorded hulls')
+    pieces(effects['sh_refit68_observe'],'flag = sh_refit64_lost_$HULL$ days = $DAYS$',
+           'flag = sh_refit64_typed days = $DAYS$', 'flag = sh_refit28_watch days = $DAYS$')
+    pieces(triggers['sh_refit68_capital_ready'],'has_starbase_building = capital_yards',
+           'sh_yard68_operating = yes', 'sh_refit68_shared = { SIZE = 80 }')
+    pieces(triggers['sh_refit28_replace'], 'sh_refit68_shared = { SIZE = 32 }', 'sh_refit68_capital_ready = yes')
+    pieces(bodies[282], 'flag = sh_refit28_build days = 90', 'sh_refit68_open = yes')
+    limits=' '.join(folder(base/'country_limits'/'ship_of_size_limits').split())
+    pieces(limits,'titan_ships_limit = { ship_types = { titan cosmo_crisis_titan bio_titan cosmo_crisis_stinger } '
+           'base = 80 max = 1600 naval_cap_fraction = 0.10')
     for hull in hulls:
         pieces(triggers['sh_refit64_match'],'has_country_flag = sh_refit64_lost_'+hull+' }')
         pieces(bodies[280],'remove_country_flag = sh_refit64_lost_'+hull+' ')
@@ -3177,6 +3222,12 @@ def check(game, docs):
     forecast = r"check_variable_arithmetic\s*=\s*\{\s*which = value:sh_net46\|GOOD\|\$GOOD\$\|\s+multiply = \$MONTHS\$\s+add = value:sh_stock46\|GOOD\|\$GOOD\$\|\s+value <= 0\s*\}"
     expect(len(re.findall(forecast, source)) == 1 and 'add/subtract/multiply/divide/modulo' in read(docs/'triggers.log'), 'Review monthly depletion arithmetic')
     commands = re.sub(forecast, 'check_variable_arithmetic = { }', source)
+    # Keep arithmetic operators scoped to the two verified naval checks.
+    for rule in (r'which = trigger:max_naval_capacity\s+subtract = trigger:used_naval_capacity_integer\s+value >= \$SIZE\$',
+                 r'which = value:sh_refit68_titan_load\s+add = \$SIZE\$\s+value <= value:sh_refit68_titan_limit'):
+        commands,hits=re.subn(r'check_variable_arithmetic\s*=\s*\{\s*'+rule+r'\s*\}',
+                              'check_variable_arithmetic = { }', commands)
+        expect(hits==1,'Review conditional fleet capacity arithmetic')
     # Only the eight known country ticket draws may consume min/max/rounded
     # as parameters. Retain the effect itself for the normal spelling check.
     signature = re.search(

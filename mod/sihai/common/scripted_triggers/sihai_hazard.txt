@@ -8,48 +8,107 @@ sh_hazard_observer = {
 sh_hazard_inside = {
     from = {
         is_hostile = root
-        any_controlled_fleet = { sh_inside = yes is_owned_by = prev }
+        any_controlled_fleet = { sh_inside = yes is_owned_by = prev is_leased = no is_disabled = no exists = solar_system }
     }
 }
-# Own gate only. Neither a global opening flag nor an inferred route.
+# THIS = observer, including during budget evaluation. Own gate only.
+# Neither a global opening flag nor an inferred route.
 sh_hazard_gate = {
     any_owned_megastructure = {
         is_megastructure_type = lgate_base
         exists = solar_system
         solar_system = {
-            is_in_sensor_range_of_country = root
-            is_within_borders_of = root
+            is_in_sensor_range_of_country = prevprev
+            is_within_borders_of = prevprev
         }
+    }
+}
+
+# Within the observer's any_relation. A timer remembers an attack, but
+# only the original known party may qualify for its specific budget.
+# Inspect its role and any ships only after matching our own record.
+sh_hazard68_peer = {
+    prev = {
+        has_country_flag = sh_hazard68_$KIND$@prev
+        has_communications = prev
+    }
+    is_hostile = prev
+}
+# THIS = the matching peer, PREV = observer. A different empire's fleet,
+# a leased ship or a ship last seen outside our borders cannot substitute.
+sh_hazard68_home = {
+    any_controlled_fleet = {
+        is_in_sensor_range_of_country = prevprev
+        is_cloaked = no
+        is_ship_class = shipclass_military
+        is_owned_by = prev
+        is_leased = no
+        is_disabled = no
+        exists = solar_system
+        is_within_borders_of = prevprev
     }
 }
 
 # At most one profile per old attack window. Crisis takes precedence over
 # raids, which in turn take precedence over an isolated guardian encounter.
+# Legacy contacts lack a paired mark and retain only generic caution.
 sh_hazard_crisis = {
     has_country_flag = sh_fire_crisis
-    OR = { has_country_flag = sh_tempest_gate has_country_flag = sh_horde_inside }
     sh_hazard_observer = yes
+    OR = {
+        AND = {
+            has_country_flag = sh_tempest_gate
+            NOT = { has_country_flag = sh_horde_inside }
+            any_relation = {
+                sh_hazard68_peer = { KIND = tempest }
+                is_country_type = gray_goo
+            }
+            sh_hazard_gate = yes
+        }
+        AND = {
+            has_country_flag = sh_horde_inside
+            NOT = { has_country_flag = sh_tempest_gate }
+            any_relation = {
+                sh_hazard68_peer = { KIND = horde }
+                is_country_type = awakened_marauders
+                sh_hazard68_home = yes
+            }
+        }
+    }
 }
 sh_hazard_incursion = {
     has_country_flag = sh_fire_raid
+    has_country_flag = sh_raiders_inside
     sh_crisis_severe = no
     sh_hazard_observer = yes
+    any_relation = {
+        sh_hazard68_peer = { KIND = raiders }
+        sh_line_enemy = yes
+        sh_hazard68_home = yes
+    }
 }
 sh_hazard_guardian = {
     has_country_flag = sh_guardian_inside
     has_country_flag = sh_hazard_contact
     sh_hazard_observer = yes
+    any_relation = {
+        sh_hazard68_peer = { KIND = guardian }
+        is_guardian_country = yes
+        sh_hazard68_home = yes
+    }
 }
 
 # A different simultaneous war is not a continuation of this threat.
 sh_hazard_belligerent = {
     is_at_war = yes
-    sh_hazard_incursion = yes
+    has_country_flag = sh_fire_raid
+    sh_crisis_severe = no
+    sh_hazard_observer = yes
     any_relation = {
+        prev = { has_country_flag = sh_hazard_belligerent@prev has_communications = prev }
+        has_communications = prev
+        is_at_war_with = prev
         is_country_type = $TYPE$
-        has_communications = root
-        is_at_war_with = root
-        root = { has_country_flag = sh_hazard_belligerent@prev has_communications = prev }
     }
 }
 
@@ -61,6 +120,8 @@ sh_hazard39_colony = {
         any_controlled_fleet = {
             sh_inside = yes
             is_owned_by = prev
+            is_leased = no
+            is_disabled = no
             exists = solar_system
             solar_system = {
                 any_system_planet = {

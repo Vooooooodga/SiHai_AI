@@ -307,6 +307,7 @@ sh_bridge39_export = {
             log = "SIHAI39 DONE \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
         }
         sh_posture42_rows = yes
+        log = "SIHAI68 SIZE \\[This.sh_return68_rows] \\[This.sh_runtime40_a] \\[This.sh_runtime40_b] \\[This.sh_runtime40_c] \\[This.sh_runtime40_d]"
         log = "SIHAI39 END \\[This.sh_runtime40_a] \\[This.sh_runtime40_b] \\[This.sh_runtime40_c] \\[This.sh_runtime40_d]"
     }
 }
@@ -644,6 +645,9 @@ sh_posture42_observe = {
 # The two November enumerations can draw identical random sequences.
 # Use disjoint first coordinates; Rust still rejects duplicates in either set.
 sh_ticket42_draw = {
+    # Both callers are inside every_country, with the player as ROOT.
+    # Count sampled countries once, independently of the log reader.
+    root = { change_variable = { which = sh_return68_rows value = 1 } }
     # The preceding inbox cleanup also removed any old role snapshot.
     # A fresh draw cannot overwrite the previous accepted role.
     if = {
@@ -697,6 +701,7 @@ sh_posture42_export = {
         limit = { sh_player28 = yes }
         log = "SIHAI39 BEGIN \\[This.sh_runtime40_a] \\[This.sh_runtime40_b] \\[This.sh_runtime40_c] \\[This.sh_runtime40_d]"
         sh_posture42_rows = yes
+        log = "SIHAI68 SIZE \\[This.sh_return68_rows] \\[This.sh_runtime40_a] \\[This.sh_runtime40_b] \\[This.sh_runtime40_c] \\[This.sh_runtime40_d]"
         log = "SIHAI39 END \\[This.sh_runtime40_a] \\[This.sh_runtime40_b] \\[This.sh_runtime40_c] \\[This.sh_runtime40_d]"
     }
 }

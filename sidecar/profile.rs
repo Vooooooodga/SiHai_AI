@@ -6,7 +6,7 @@ use std::{
 };
 
 type ResultOf<T> = Result<T, &'static str>;
-pub(super) const VERSION: &str = "0.67.0";
+pub(super) const VERSION: &str = "0.68.0";
 
 // Each session is a new Stellaris userdir, independent of launcher language.
 const SETTINGS: &[u8] = b"language=\"l_simp_chinese\"\ngraphics=\n{\n\tsize=\n\t{\n\t\tx=1280\n\t\ty=800\n\t}\n\tgui_scale=1.000000\n\trefreshRate=120\n\tfullScreen=no\n\tborderless=no\n\tdisplay_index=0\n\tvsync=yes\n}\nautosave=0\n";
@@ -393,7 +393,7 @@ const SCRIPTS: &[(&str, &str)] = &[
     ("common/on_actions", "- outcome aid development strategy refit projects solidarity encounters campaign peace settlement service bonds dispatch survey council capacity stakes materials investment accord plan journal orders player age"),
     ("common/opinion_modifiers", "player"),
     ("common/script_values", "forecast difficulty"),
-    ("common/scripted_effects", "- workforce collective estimate sortie shelter local aid warning frontier grievance development bridge runtime status bulletin arsenal strategy interrupt trend projects solidarity reciprocity encounters campaign peace settlement minerals calibration service cabinet bonds outlook dispatch survey council capacity stakes employment materials account extraction context attention accord reputation plan orders ledger player industry safeguard source market memory envoy adaptation intelligence supply age field incident passage vigilance quotes capital containment mandate screen military choice"),
+    ("common/scripted_effects", "- workforce collective estimate sortie shelter local aid warning frontier grievance development bridge runtime status bulletin arsenal strategy interrupt trend projects solidarity reciprocity encounters campaign peace settlement minerals calibration service cabinet bonds outlook dispatch survey council capacity stakes employment materials account extraction context attention accord reputation plan orders ledger player industry safeguard source market memory envoy adaptation intelligence supply age field incident passage vigilance quotes capital containment mandate screen military choice refit"),
     ("common/scripted_triggers", "- workforce collective estimate sortie shelter local aid warning frontier grievance development bulletin arsenal strategy response refit trend relief hazard projects solidarity reciprocity encounters campaign peace settlement minerals calibration service cabinet yard bonds dispatch survey council capacity external stakes employment materials account prerequisites extraction context attention accord reputation plan journal orders landscape player safeguard source market memory security line envoy adaptation network intelligence supply age field funding passage vigilance quotes capital observer containment mandate screen choice"),
     ("common/static_modifiers", "difficulty status"),
     ("events", "- outcome workforce shelter local aid warning frontier grievance development bulletin arsenal strategy response refit relief projects solidarity reciprocity encounters campaign peace settlement minerals start service cabinet yard bonds dispatch survey council capacity external stakes materials extraction investment context accord plan journal upgrade orders landscape player safeguard security line envoy intelligence supply age field reply passage vigilance attack quotes inbox screen choice"),

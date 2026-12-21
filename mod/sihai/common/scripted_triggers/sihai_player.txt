@@ -6,6 +6,17 @@ sh_player28 = {
     is_country_type = default
     is_ai = no
 }
+# Queried inside the human-only guard, before any AI country is selected.
+sh_runtime68_match = {
+    has_country_flag = sh_return68_open
+    NOT = { has_country_flag = sh_runtime40_wait }
+    is_variable_set = sh_return68_rows
+    check_variable = { which = sh_return68_rows value = $ROWS$ }
+    check_variable = { which = sh_runtime40_a value = $A$ }
+    check_variable = { which = sh_runtime40_b value = $B$ }
+    check_variable = { which = sh_runtime40_c value = $C$ }
+    check_variable = { which = sh_runtime40_d value = $D$ }
+}
 sh_player28_peer = {
     sh_player28 = yes
     is_subject = no

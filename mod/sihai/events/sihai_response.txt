@@ -10,6 +10,13 @@ country_event = {
         set_timed_country_flag = { flag = sh_scan_lock days = 60 }
         set_timed_country_flag = { flag = sh_screen days = 32 }
         set_timed_country_flag = { flag = sh_scan@from.owner days = 35 }
+        # Record only the two roles covered by this watch. A dormant clan
+        # turning into a horde is not a second observation of the same role.
+        if = {
+            limit = { from.owner = { is_crisis_faction = yes } }
+            set_timed_country_flag = { flag = sh_scan68_crisis@from.owner days = 35 }
+        }
+        else = { set_timed_country_flag = { flag = sh_scan68_raider@from.owner days = 35 } }
         log = "SIHAI WATCH VISIBLE"
         country_event = { id = sihaiwater.35 days = 24 scopes = { from = from.owner } }
     }
@@ -30,16 +37,37 @@ country_event = {
         if = {
             limit = {
                 has_communications = from
+                OR = {
+                    AND = { has_country_flag = sh_scan68_crisis@from from = { is_crisis_faction = yes } }
+                    AND = { has_country_flag = sh_scan68_raider@from from = { sh_raider = yes } }
+                }
                 from = {
                     is_hostile = root
-                    OR = { is_crisis_faction = yes sh_raider = yes }
-                    any_controlled_fleet = { sh_local_contact = yes is_owned_by = prev }
+                    any_controlled_fleet = {
+                        sh_local_contact = yes
+                        is_owned_by = prev
+                        is_leased = no
+                        is_disabled = no
+                    }
                 }
             }
             set_timed_country_flag = { flag = sh_screen days = 35 }
             if = {
                 limit = { sh_hazard39_colony = yes }
                 set_timed_country_flag = { flag = sh_hazard39_exposed days = 35 }
+                # Personal experience only. Never label a sighting an attack
+                # or send it as an ally's loss. .161 already handles attacks.
+                if = {
+                    limit = {
+                        NOR = {
+                            has_country_flag = sh_contact_shock_lock
+                            has_country_flag = sh_sign_attack
+                            has_country_flag = sh_sign_claim
+                        }
+                    }
+                    sh_notice_environment = { KIND = exposure68 }
+                    log = "SIHAI WATCH local experience without attack"
+                }
                 if = {
                     limit = { is_at_war_with = from }
                     sh_war39_reassess = yes
@@ -48,7 +76,29 @@ country_event = {
             }
             log = "SIHAI WATCH CONFIRMED"
         }
-        else = { log = "SIHAI WATCH LAPSED" }
+        else = {
+            # A lost local contact is not a victory or a new observation.
+            # End only this party's local bonuses, not another live case.
+            # If a clan awakened after the initial sighting, do not cancel
+            # a newer horde attack recorded independently by .32.
+            if = {
+                limit = { has_country_flag = sh_scan68_crisis@from }
+                remove_country_flag = sh_hazard68_horde@from
+            }
+            if = {
+                limit = { has_country_flag = sh_scan68_raider@from }
+                remove_country_flag = sh_hazard68_raiders@from
+            }
+            if = {
+                limit = { NOT = { has_communications = from } }
+                remove_country_flag = sh_hazard68_tempest@from
+                remove_country_flag = sh_hazard_belligerent@from
+            }
+            log = "SIHAI WATCH LAPSED"
+        }
+        remove_country_flag = sh_scan@from
+        remove_country_flag = sh_scan68_crisis@from
+        remove_country_flag = sh_scan68_raider@from
     }
 }
 # Independent of the broad loss lock. A civilian fleet or a station can

@@ -221,11 +221,75 @@ sh_refit28_room = {
         }
     }
 }
+# A 15% national margin may cover a corvette but still be smaller than a
+# battleship. Use the new hull's base size, not a grown bio-ship's size.
+# This is a reserve test, not a forecast of queue costs or exact modifiers.
+sh_refit68_design = {
+    is_ship_size = $HULL$
+    root = {
+        command_limit >= $SIZE$
+        check_variable_arithmetic = {
+            which = trigger:max_naval_capacity
+            subtract = trigger:used_naval_capacity_integer
+            value >= $SIZE$
+        }
+    }
+}
+# Country ROOT. Evaluate the family limit once, after a matching design is
+# found. The engine still enforces the real limit including pending orders.
+sh_refit68_shared = {
+    check_variable_arithmetic = {
+        which = value:sh_refit68_titan_load
+        add = $SIZE$
+        value <= value:sh_refit68_titan_limit
+    }
+}
+sh_refit68_capital = {
+    has_country_flag = sh_refit64_typed
+    OR = {
+        has_country_flag = sh_refit64_lost_titan
+        has_country_flag = sh_refit64_lost_bio_titan
+        has_country_flag = sh_refit64_lost_cosmo_crisis_titan
+    }
+}
+sh_refit68_capital_ready = {
+    # Keep a positive reserve above stock upkeep. Component prices and
+    # existing construction are not available as a design quote.
+    OR = {
+        has_country_flag = sh_refit64_lost_cosmo_crisis_titan
+        resource_income_compare = { resource = trade value > 16 }
+    }
+    OR = {
+        AND = {
+            has_country_flag = sh_refit64_lost_bio_titan
+            country_uses_bio_ships = yes
+            has_resource = { type = food amount > 5000 }
+            resource_income_compare = { resource = food value > 32 }
+            resource_income_compare = { resource = alloys value > 4 }
+        }
+        AND = {
+            country_uses_bio_ships = no
+            resource_income_compare = { resource = energy value > 16 }
+            resource_income_compare = { resource = alloys value > 8 }
+            OR = {
+                AND = { has_country_flag = sh_refit64_lost_titan has_resource = { type = alloys amount > 4000 } }
+                # 25_cosmogenesis adds components to the 10,000 alloy base.
+                AND = { has_country_flag = sh_refit64_lost_cosmo_crisis_titan has_resource = { type = alloys amount > 11200 } }
+            }
+        }
+    }
+    any_owned_starbase = {
+        has_starbase_size >= starbase_citadel
+        has_starbase_building = capital_yards
+        sh_yard68_operating = yes
+    }
+    sh_refit68_shared = { SIZE = 80 }
+}
 sh_refit28_replace = {
     used_naval_capacity_percent < 0.85
     NOT = { has_country_flag = sh_refit28_launch }
-    # A regular yard alone cannot establish titan eligibility. Require a
-    # non-titan production design, independent of any surviving warships.
+    # Untyped old campaigns may still use the previous generic fallback.
+    # They cannot start a new capital proposal from a generic design.
     any_owned_design = {
         is_designable = yes
         has_ship_owner_type = country
@@ -234,64 +298,122 @@ sh_refit28_replace = {
             AND = {
                 root = { country_uses_bio_ships = no }
                 OR = {
-                    is_ship_size = corvette
-                    is_ship_size = frigate
-                    is_ship_size = destroyer
-                    is_ship_size = cruiser
-                    is_ship_size = battleship
+                    sh_refit68_design = { HULL = corvette SIZE = 5 }
+                    sh_refit68_design = { HULL = frigate SIZE = 8 }
+                    sh_refit68_design = { HULL = destroyer SIZE = 10 }
+                    sh_refit68_design = { HULL = cruiser SIZE = 20 }
+                    sh_refit68_design = { HULL = battleship SIZE = 40 }
                     AND = {
-                        is_ship_size = cosmo_crisis_destroyer
+                        sh_refit68_design = { HULL = titan SIZE = 80 }
+                        root = { sh_refit68_capital = yes has_apocalypse_dlc = yes has_technology = tech_titans }
+                    }
+                    AND = {
+                        sh_refit68_design = { HULL = cosmo_crisis_titan SIZE = 80 }
                         root = {
-                            has_technology = tech_cosmogenesis_escort
+                            sh_refit68_capital = yes
+                            has_machine_age_dlc = yes
+                            has_technology = tech_cosmogenesis_FE_titan
                             NOT = { has_country_flag = cosmogenesis_aborted }
                         }
                     }
                     AND = {
-                        is_ship_size = cosmo_crisis_battlecruiser
+                        sh_refit68_design = { HULL = cosmo_crisis_destroyer SIZE = 10 }
                         root = {
+                            has_machine_age_dlc = yes
+                            has_technology = tech_cosmogenesis_escort
+                            has_resource = { type = alloys amount > 1700 }
+                            NOT = { has_country_flag = cosmogenesis_aborted }
+                        }
+                    }
+                    AND = {
+                        sh_refit68_design = { HULL = cosmo_crisis_battlecruiser SIZE = 40 }
+                        root = {
+                            has_machine_age_dlc = yes
                             has_technology = tech_cosmogenesis_battlecruiser
+                            has_resource = { type = alloys amount > 3200 }
                             NOT = { has_country_flag = cosmogenesis_aborted }
                         }
                     }
                 }
             }
             AND = {
-                root = { country_uses_bio_ships = yes }
+                root = { country_uses_bio_ships = yes has_biogenesis_dlc = yes }
                 OR = {
-                    is_ship_size = mauler_stage_1
-                    is_ship_size = weaver_stage_1
-                    is_ship_size = harbinger_stage_1
-                    is_ship_size = stinger_stage_1
+                    sh_refit68_design = { HULL = mauler_stage_1 SIZE = 4 }
+                    sh_refit68_design = { HULL = weaver_stage_1 SIZE = 8 }
+                    sh_refit68_design = { HULL = harbinger_stage_1 SIZE = 16 }
+                    sh_refit68_design = { HULL = stinger_stage_1 SIZE = 32 }
                     AND = {
-                        is_ship_size = cosmo_crisis_mauler
+                        sh_refit68_design = { HULL = bio_titan SIZE = 80 }
+                        root = { sh_refit68_capital = yes has_apocalypse_dlc = yes has_technology = tech_titans }
+                    }
+                    AND = {
+                        sh_refit68_design = { HULL = cosmo_crisis_mauler SIZE = 4 }
                         root = {
+                            has_machine_age_dlc = yes
                             has_technology = tech_cosmogenesis_mauler
+                            has_resource = { type = alloys amount > 850 }
+                            has_resource = { type = food amount > 1850 }
                             NOT = { has_country_flag = cosmogenesis_aborted }
                         }
                     }
                     AND = {
-                        is_ship_size = cosmo_crisis_weaver
+                        sh_refit68_design = { HULL = cosmo_crisis_weaver SIZE = 8 }
                         root = {
+                            has_machine_age_dlc = yes
                             has_technology = tech_cosmogenesis_weaver
+                            has_resource = { type = alloys amount > 850 }
+                            has_resource = { type = food amount > 1850 }
                             NOT = { has_country_flag = cosmogenesis_aborted }
                         }
                     }
                     AND = {
-                        is_ship_size = cosmo_crisis_harbinger
+                        sh_refit68_design = { HULL = cosmo_crisis_harbinger SIZE = 16 }
                         root = {
+                            has_machine_age_dlc = yes
                             has_technology = tech_cosmogenesis_harbinger
+                            has_resource = { type = alloys amount > 1150 }
+                            has_resource = { type = food amount > 2375 }
                             NOT = { has_country_flag = cosmogenesis_aborted }
                         }
                     }
                     AND = {
-                        is_ship_size = cosmo_crisis_stinger
+                        sh_refit68_design = { HULL = cosmo_crisis_stinger SIZE = 32 }
                         root = {
+                            has_machine_age_dlc = yes
                             has_technology = tech_cosmogenesis_stinger
+                            has_resource = { type = alloys amount > 3150 }
+                            has_resource = { type = food amount > 5875 }
                             NOT = { has_country_flag = cosmogenesis_aborted }
                         }
                     }
                 }
             }
         }
+    }
+    OR = { sh_refit68_capital = no sh_refit68_capital_ready = yes }
+    OR = {
+        NOT = { has_country_flag = sh_refit64_lost_cosmo_crisis_stinger }
+        sh_refit68_shared = { SIZE = 32 }
+    }
+}
+# Only initial growth stages are new ships. An existing grown hull still
+# counts for the survivor check when reviewing the earlier launch.
+sh_refit68_new_hull = {
+    OR = {
+        sh_refit64_bio_hull = no
+        is_ship_size = bio_titan
+        is_ship_size = mauler_stage_1
+        is_ship_size = weaver_stage_1
+        is_ship_size = harbinger_stage_1
+        is_ship_size = stinger_stage_1
+    }
+}
+sh_refit68_serving = {
+    any_owned_ship = {
+        is_owned_by = root
+        is_controlled_by = root
+        sh_refit64_match = { COUNTRY = root }
+        sh_refit28_own = { COUNTRY = root }
     }
 }

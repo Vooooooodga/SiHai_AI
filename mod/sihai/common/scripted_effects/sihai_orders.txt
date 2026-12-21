@@ -56,6 +56,29 @@ sh_meter47_sample = {
         log = "SIHAI JOBS artisan consumer_goods \\[Owner.GetName] / \\[This.GetName]"
     }
     remove_planet_flag = sh_meter47_$JOB$
+    # Reuse the local balance sampled above. Do not repeat the expensive
+    # resource query in the candidate search or borrow the order baseline.
+    if = {
+        limit = {
+            has_planet_flag = sh_staff68_capture
+            has_planet_flag = sh_jobs66_checked@owner
+            is_variable_set = sh_staff28_before
+            is_variable_set = sh_meter47_workers
+            is_variable_set = sh_meter47_net
+            check_variable = { which = sh_meter47_workers value = sh_staff28_before }
+            sh_jobs66_stable = yes
+        }
+        set_variable = { which = sh_staff68_before value = sh_meter47_net }
+    }
+    else_if = {
+        limit = {
+            has_planet_flag = sh_staff68_follow
+            is_variable_set = sh_staff68_before
+            is_variable_set = sh_meter47_workers
+            is_variable_set = sh_meter47_net
+        }
+        set_variable = { which = sh_staff68_after value = sh_meter47_net }
+    }
     # Capture only the real order, never a later staffing request or the
     # completion itself. Reuse this sample instead of re-reading production.
     if = {
@@ -442,6 +465,7 @@ sh_conflict = {
 # A change of owner invalidates an outstanding staffing observation even
 # if the old owner retakes this colony before the next scheduled callback.
 sh_jobs60_drop_role = {
+    remove_planet_flag = sh_staff68_weak_$JOB$@$WHO$
     remove_planet_flag = sh_jobs42_need_$JOB$@$WHO$
     remove_planet_flag = sh_jobs50_stock_$JOB$@$WHO$
     remove_planet_flag = sh_j31_first_$JOB$@$WHO$
@@ -461,6 +485,7 @@ sh_jobs60_lost = {
             remove_planet_flag = sh_jobs66_checked@$WHO$
             remove_planet_flag = sh_jobs47_idle@$WHO$
             remove_planet_flag = sh_staff28_wait@$WHO$
+            if = { limit = { is_variable_set = sh_staff68_before } clear_variable = sh_staff68_before }
             if = { limit = { is_variable_set = sh_jobs66_count } clear_variable = sh_jobs66_count }
             sh_jobs60_drop_role = { JOB = technician GOOD = energy WHO = $WHO$ }
             sh_jobs60_drop_role = { JOB = miner GOOD = minerals WHO = $WHO$ }
@@ -776,7 +801,13 @@ sh_jobs47_apply = {
 # planet + owner evidence. Output may also change for unrelated reasons.
 sh_jobs47_check = {
     log = "SIHAI STAFF followup day 90"
+    if = { limit = { is_variable_set = sh_staff68_after } clear_variable = sh_staff68_after }
+    set_planet_flag = sh_staff68_follow
     sh_meter47_sample = { JOB = $JOB$ }
+    remove_planet_flag = sh_staff68_follow
+    # Only a later observation of this same occupation can replace its
+    # result. Never treat a low local balance as an unfilled position.
+    remove_planet_flag = sh_staff68_weak_$JOB$@from
     if = {
         limit = { num_assigned_jobs = { job = $JOB$ value > sh_jobs47_before } }
         # An unchanged immediate reading can improve by day 90. The
@@ -787,6 +818,26 @@ sh_jobs47_check = {
         remove_planet_flag = sh_jobs66_shift_$GOOD$@from
         if = { limit = { is_variable_set = sh_jobs66_base_$GOOD$ } clear_variable = sh_jobs66_base_$GOOD$ }
         log = "SIHAI STAFF 90 employment higher"
+        if = {
+            limit = { is_variable_set = sh_staff68_before is_variable_set = sh_staff68_after }
+            if = {
+                limit = { check_variable = { which = sh_staff68_after value > sh_staff68_before } }
+                log = "SIHAI STAFF 90 $JOB$ employment and local balance higher"
+            }
+            else_if = {
+                limit = {
+                    from = { resource_income_compare = { resource = $GOOD$ value < 0 } }
+                    NOT = { has_forbidden_jobs = $JOB$ }
+                    free_jobs_of_type = { job = $JOB$ include_deprioritized_jobs = no value >= 50 }
+                }
+                # Outlast the 730-day national designation cooldown. This
+                # changes relative weights only, never vetoes the last site.
+                set_timed_planet_flag = { flag = sh_staff68_weak_$JOB$@from days = 1080 }
+                log = "SIHAI STAFF 90 $JOB$ employment higher without local balance gain, compare other sites"
+            }
+            else = { log = "SIHAI STAFF 90 $JOB$ employment higher without local balance gain, no redirect" }
+        }
+        else = { log = "SIHAI STAFF 90 $JOB$ local balance comparison unavailable" }
     }
     else = {
         log = "SIHAI STAFF 90 employment not higher"
@@ -818,4 +869,5 @@ sh_jobs47_check = {
         log = "SIHAI STAFF 90 deficit"
     }
     else = { log = "SIHAI STAFF 90 nonnegative" }
+    if = { limit = { is_variable_set = sh_staff68_after } clear_variable = sh_staff68_after }
 }

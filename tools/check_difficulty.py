@@ -91,6 +91,14 @@ def check(game):
         require(" ".join(values.pop(key, "").split()) == expected, "Unexpected forecast value " + key)
     require(" ".join(values.pop("sh_line61_floor", "").split()) == "base = 0 add = trigger:fleet_power mult = 0.20",
             "Unexpected formation floor or difficulty modifier")
+    require(" ".join(values.pop("sh_refit68_titan_limit", "").split()) ==
+            "base = 0 add = trigger:max_naval_capacity mult = 0.10 add = 80 max = 1600",
+            "Review national titan pool limit")
+    require(" ".join(values.pop("sh_refit68_titan_load", "").split()) ==
+            "base = 0 complex_trigger_modifier = { trigger = count_used_naval_cap parameters = { limit = { OR = { "
+            "is_ship_size = titan is_ship_size = bio_titan is_ship_size = cosmo_crisis_titan "
+            "is_ship_size = cosmo_crisis_stinger } } } mode = add }",
+            "Review shared titan hull usage")
     require(set(values) == {VALUE} and re.fullmatch(r'base\s*=\s*0', values[VALUE]), 'Review script value')
     print(VALUE, 'base=0')
     # A line inventory, not evaluation or proof that a script is reachable.

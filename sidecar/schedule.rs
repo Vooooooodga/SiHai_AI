@@ -56,18 +56,36 @@ pub(super) struct SessionCounts {
     accepted: usize,
     vetoed: usize,
     imported: usize,
+    matched_frames: usize,
+    unmatched_frames: usize,
+    matched_plans: usize,
+    overdue: usize,
+    first_ack: Option<String>,
+    last_ack: Option<String>,
 }
 
 impl SessionCounts {
+    // Bind the local summary to actual observations in this game log.
+    // Do not record names, paths or details of the empires.
+    pub(super) fn confirmed(&mut self, y:u32, m:u32, [a,b,c,d]:super::Ticket) {
+        let receipt=format!("{y}.{m:02} {a} {b} {c} {d}");
+        self.ack+=1;
+        self.first_ack.get_or_insert_with(|| receipt.clone());
+        self.last_ack=Some(receipt);
+    }
     fn report(&self) -> String {
         format!(concat!("activation_requests={}\nactivation_acks={}\n",
             "planning_pauses={}\nprobe_echoes={}\nprobe_returns={}\nrecovery_acks={}\n",
             "withheld_frames={}\npartial_settlements={}\n",
             "interrupted_quarters={}\nsuperseded_proposals={}\n",
-            "proposals={}\naccepted_receipts={}\nveto_receipts={}\nimport_receipts={}\n"),
+            "proposals={}\naccepted_receipts={}\nveto_receipts={}\nimport_receipts={}\n",
+            "verified_row_counts={}\nunverified_row_counts={}\nmatched_plans={}\nexpired_returns={}\n",
+            "first_ack={}\nlast_ack={}\n"),
             self.issued,self.ack,self.holds,self.echoes,self.returns,self.reconnected,
             self.withheld,self.partial,self.interrupted,self.superseded,
-            self.proposed,self.accepted,self.vetoed,self.imported)
+            self.proposed,self.accepted,self.vetoed,self.imported,
+            self.matched_frames,self.unmatched_frames,self.matched_plans,self.overdue,
+            self.first_ack.as_deref().unwrap_or("none"),self.last_ack.as_deref().unwrap_or("none"))
     }
 }
 
@@ -89,6 +107,8 @@ pub(super) struct Calendar<'a> {
     last: u32,
     current: Option<(u32,u32)>,
     withheld: bool,
+    reported_rows: Option<usize>,
+    expired: bool,
     published: Option<(u32,u32)>,
     drained_empty: Option<(u32,u32)>,
     data: String,
@@ -178,7 +198,7 @@ impl Calendar<'_> {
     pub(super) fn discard_timeline(&mut self, lease:&super::heartbeat::Lease) -> Result<()> {
         if self.current.is_some() { return Err("unfinished quarterly export before load"); }
         if let Some((y,m)) = self.due.filter(|&(y,m)| lease.authorized(y,m)) {
-            if self.published != Some((y,m)) || !self.imported || !self.pending.is_empty() {
+            if self.published != Some((y,m)) || !self.import_started || !self.imported || !self.pending.is_empty() {
                 self.counts.interrupted += 1;
                 self.counts.superseded += self.pending.len();
                 eprintln!("{y}.{m:02} 读档中断了上一时间线的结算，未确认的建议不重发。");
@@ -192,6 +212,8 @@ impl Calendar<'_> {
         eprintln!("重新同步第 {} 次，已丢弃 {} 条未确认的旧建议。",self.epoch,self.pending.len());
         self.current=None;
         self.withheld=false;
+        self.reported_rows=None;
+        self.expired=false;
         self.published=None;
         self.drained_empty=None;
         self.due=None;
@@ -216,6 +238,8 @@ impl Calendar<'_> {
         let partial = self.settle(slot,lease)?;
         self.due = Some(if slot.1==11 { (slot.0+1,2) } else { (slot.0,slot.1+3) });
         self.withheld = false;
+        self.reported_rows = None;
+        self.expired = false;
         self.pending.clear();
         self.published = None;
         self.import_started = false;
@@ -242,7 +266,9 @@ impl Calendar<'_> {
             return Ok(true);
         }
         let missing = self.published != Some(slot) || !self.imported;
-        let partial = missing || !self.pending.is_empty();
+        // An import marker may survive a missing PLAN log. It proves the
+        // channel was live but does not establish the intended row count.
+        let partial = missing || !self.import_started || !self.pending.is_empty();
         if partial {
             eprintln!("{}.{:02} 回执不完整，采纳 {}，否决 {}，未确认 {}，{}。本轮不重发。",
                 slot.0,slot.1,self.accepted,self.vetoed,self.pending.len(),if self.imported { "已导入" } else { "未确认导入" });
@@ -269,7 +295,7 @@ impl Calendar<'_> {
         if let Some((year,month)) = self.published {
             eprintln!("{year}.{month:02} 采纳 {}，否决 {}，未确认 {}，{}。",
                 self.accepted,self.vetoed,self.pending.len(),if self.imported { "已导入" } else { "未确认导入" });
-            if !self.imported || !self.pending.is_empty() {
+            if !self.import_started || !self.imported || !self.pending.is_empty() {
                 return Err("unconfirmed return; no retry");
             }
         }
@@ -283,6 +309,7 @@ impl Calendar<'_> {
         if self.probe_needed { return Err("return path still unconfirmed at shutdown"); }
         lease.finish()?;
         if self.current.is_some() { return Err("unfinished quarterly export"); }
+        if self.expired { return Err("return deadline passed without consumption"); }
         if let Some((year,month)) = self.due.filter(|&(y,m)| lease.authorized(y,m)) {
             // A quarterly ACK requires a complete frame, even with no countries.
             let slot = Some((year,month));
@@ -292,6 +319,7 @@ impl Calendar<'_> {
             // PLAN is written by the return file on day 28. Once seen,
             // even a zero-row batch still owes the matching import receipt.
             if !self.import_started && !self.imported && self.pending.is_empty() && self.accepted == 0 && self.vetoed == 0
+                && self.reported_rows == Some(0)
                 && super::decode(&self.data)?.is_empty() {
                 if self.published == slot && self.drained_empty.is_none() {
                     return Ok(Some(EmptyAtShutdown::Published(year,month)));
@@ -307,6 +335,48 @@ impl Calendar<'_> {
     }
 
     fn line(&mut self, line: &str, lease: &super::heartbeat::Lease, runtime: &mut super::runtime::Runtime, closing: bool) -> Result<()> {
+        if let Some((prefix,record)) = line.split_once(". SIHAI68 ") {
+            let (y,m,d) = date(prefix)?;
+            let slot = Some((y,m));
+            if self.due!=slot || !matches!(m,2|5|8|11) || self.expired {
+                return Err("unexpected quarter evidence");
+            }
+            let (action,fields) = record.split_once(' ').ok_or("missing quarter evidence")?;
+            let (size,fields) = match action {
+                "SIZE" if d==14 && self.current==slot && self.reported_rows.is_none()
+                    && prefix.contains("] Log effect, common/scripted_effects/sihai_bridge.txt:")
+                    && prefix.ends_with(&format!("file: sihai40_{y}_{m}.txt line: 1")) => {
+                    let (n,fields)=fields.split_once(' ').ok_or("missing sample count")?;
+                    let (whole,decimals)=n.split_once('.').unwrap_or((n,""));
+                    if !whole.bytes().all(|b| b.is_ascii_digit()) || !decimals.bytes().all(|b| b==b'0') {
+                        return Err("invalid sample count");
+                    }
+                    let size=whole.parse::<usize>().ok().filter(|v| *v<=512).ok_or("sample count out of range")?;
+                    (Some(size),fields)
+                }
+                "OVERDUE" if d==29 && self.current.is_none() && !self.import_started && !self.imported
+                    && self.accepted+self.vetoed==0
+                    && prefix.contains("] Log effect, common/scripted_effects/sihai_runtime.txt:")
+                    && prefix.ends_with("file:  line: 1") => (None,fields),
+                _ => return Err("invalid quarter evidence source or order"),
+            };
+            let id=super::ticket(fields)?;
+            if !(lease.authorized(y,m) && lease.last_ack==Some(id) || lease.awaiting(y,m,id)) {
+                return Err("unmatched quarter evidence");
+            }
+            if let Some(n)=size {
+                self.reported_rows=Some(n);
+            } else {
+                self.expired=true;
+                self.counts.overdue+=1;
+                eprintln!("{y}.{m:02}.29 游戏报告本季度的接收凭据已过期，本轮不补发。");
+            }
+            return Ok(());
+        }
+        if self.expired && (line.contains(". SIHAI39 ") || line.contains(". SIHAI39_IMPORTED ")
+            || line.contains(". SIHAI58 PLAN ")) {
+            return Err("late records after return expiry");
+        }
         if let Some((prefix,fields)) = line.split_once(". SIHAI58 PLAN ") {
             let (year,month,day) = date(prefix)?;
             if !lease.authorized(year,month) || self.published != Some((year,month)) || day!=28
@@ -322,10 +392,11 @@ impl Calendar<'_> {
             // The published frame was already decoded and validated. Count
             // its row boundaries without re-running the planner or parser.
             if Some(nonce)!=lease.last_ack || proposed!=Some(self.pending.len())
-                || skipped.and_then(|n| n.checked_add(self.pending.len()))!=Some(self.data.matches(". SIHAI39 ROW ").count()) {
+                || skipped.and_then(|n| n.checked_add(self.pending.len()))!=self.reported_rows {
                 return Err("mismatched import plan");
             }
             self.import_started = true;
+            self.counts.matched_plans += 1;
             return Ok(());
         }
         if let Some((prefix,fields)) = line.split_once(". SIHAI39_IMPORTED ") {
@@ -389,6 +460,10 @@ impl Calendar<'_> {
             marker
         } else if matches!(token,"BEGIN"|"END") { return Err("untagged export"); }
         else { token };
+        if self.reported_rows.is_some() && token!="END" { return Err("record after final sample count"); }
+        if !prefix.ends_with(&format!("file: sihai40_{year}_{month}.txt line: 1")) {
+            return Err("unexpected export file");
+        }
         if token == "BEGIN" {
             if (!lease.authorized(year,month) && !self.withheld) || self.current.is_some()
                 || self.published.is_some() || self.drained_empty.is_some() || self.due!=Some((year,month)) {
@@ -404,10 +479,26 @@ impl Calendar<'_> {
         self.data.push('\n');
         if self.data.len() > 8*1024*1024 { return Err("oversized frame"); }
         if token == "END" {
+            let rows = super::decode(&self.data)?;
+            if self.reported_rows!=Some(rows.len()) {
+                // Missing a whole ROW..DONE pair can otherwise look like
+                // an honest empty export. Never dispatch a partial snapshot.
+                self.counts.unmatched_frames+=1;
+                if closing { return Err("unverified country count at shutdown"); }
+                if !runtime.ready()? { return Err("plugin unavailable during incomplete export"); }
+                self.send(format!("sihai39_{year}_{month}.txt"),"log = SIHAI68_HELD\n".into())?;
+                self.counts.withheld+=1;
+                self.withheld=true;
+                self.current=None;
+                self.data.clear();
+                eprintln!("{year}.{month:02} 无法核对本季度的帝国数量，本轮不下发建议。");
+                return Ok(());
+            }
+            self.counts.matched_frames += 1;
             if self.withheld {
                 // Validate the same frame boundaries, identifiers and facts.
                 // Never compile a single proposal or credit an import.
-                let rows = super::decode(&self.data)?.len();
+                let rows = rows.len();
                 if closing { return Err("unconfirmed export at shutdown"); }
                 if !runtime.ready()? { return Err("plugin unavailable during withheld export"); }
                 self.send(format!("sihai39_{year}_{month}.txt"),"log = SIHAI65_HELD\n".into())?;
@@ -423,14 +514,14 @@ impl Calendar<'_> {
                 if !lease.authorized(year,month) || self.due != self.current {
                     return Err("unauthorized final export");
                 }
-                if !super::decode(&self.data)?.is_empty() {
+                if !rows.is_empty() {
                     return Err("nonempty quarterly export at exit; not published");
                 }
                 self.drained_empty = self.current.take();
                 return Ok(());
             }
             let nonce = lease.last_ack.ok_or("no import nonce")?;
-            let (orders,plans) = super::compile(&self.data, month == 11, nonce)?;
+            let (orders,plans) = super::compile(rows, month == 11, nonce)?;
             let count = plans.len();
             if !runtime.ready()? { return Err("plugin disappeared before quarterly delivery"); }
             self.send(format!("sihai39_{year}_{month}.txt"),orders)?;
@@ -475,6 +566,7 @@ pub(super) fn start(mut args: impl Iterator<Item=OsString>, mode: crate::LaunchM
             commands.push_str(&format!("{year}.{month:02}.14 = \"effect_file sihai40_{year}_{month}.txt\"\n"));
             if matches!(month,2|5|8|11) {
                 commands.push_str(&format!("{year}.{month:02}.28 = \"effect_file sihai39_{year}_{month}.txt\"\n"));
+                commands.push_str(&format!("{year}.{month:02}.29 = \"effect sh_runtime68_expire = yes\"\n"));
             }
         }
     }
@@ -501,6 +593,7 @@ pub(super) fn start(mut args: impl Iterator<Item=OsString>, mode: crate::LaunchM
             "last activation unconfirmed" | "unprocessed activation request at exit" => eprintln!("退出时本月连接尚未确认。"),
             "return path still unconfirmed at shutdown" => eprintln!("退出时通道检查尚未完成，未确认恢复。"),
             "unconfirmed return; no retry" => eprintln!("退出时本季度回执不完整，未确认的建议不重发。"),
+            "return deadline passed without consumption" => eprintln!("游戏已过本季度接收日，尚未确认导入，本轮不重发。"),
             "missing quarterly export after activation receipt" | "unfinished quarterly export" => eprintln!("缺少完整的季度记录，无法确认本批结果。"),
             _ => {}
         }
@@ -570,7 +663,7 @@ fn watch(root: PathBuf,first:u32,last:u32,seconds:u32,mode:crate::LaunchMode,
     // itself is not evidence that the player chose a new campaign.
     if mode == crate::LaunchMode::New { lease.start((first,1))?; }
     let mut state = Calendar {root,first,last,active:Vec::new(),inert:Default::default(),requests:Default::default(),epoch:0,manual:false,due:None,missed_batch:false,counts,current:None,published:None,data:String::new(),
-        probe_needed:false,withheld:false,drained_empty:None,pending:super::Proposals::new(),vetoed:0,accepted:0,import_started:false,imported:false};
+        probe_needed:false,withheld:false,reported_rows:None,expired:false,drained_empty:None,pending:super::Proposals::new(),vetoed:0,accepted:0,import_started:false,imported:false};
     let path = state.root.join("logs/game.log");
     let deadline = Instant::now()+Duration::from_secs(u64::from(seconds));
     let mut input: Option<File> = None;

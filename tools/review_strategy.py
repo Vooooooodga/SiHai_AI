@@ -4,7 +4,7 @@ from collections import Counter
 from pathlib import Path
 import re
 
-LINE = re.compile(r'\[(\d+\.\d+\.\d+)\] Log effect, .*?\. SIHAI(39|44|40|43|50|58|65)? (.+)$')
+LINE = re.compile(r'\[(\d+\.\d+\.\d+)\] Log effect, .*?\. SIHAI(39|44|40|43|50|58|65|68)? (.+)$')
 TICKET = re.compile(r'[1-9]\d{2}')
 AXIS = {'civic':'home','lab':'lab','site':'edge','claim':'edge','pact':'exchange','firm':'exchange'}
 
@@ -137,9 +137,42 @@ def supported_input(facts, axis):
                 and not (unavailable | {'vacant_energy'}) & facts)
     return False
 
-def review(log, require_planner=False, required=(), require_readiness=False, require_commitment=False):
+def check_summary(log, expected):
+    """Compare one finished coordinator report to its sibling game log."""
+    if log.name!='game.log' or log.parent.name!='logs':
+        raise SystemExit('Expected logs/game.log inside a finished isolated session')
+    path=log.parent.parent/'sihai-session.txt'
+    if path.is_symlink() or not path.is_file() or path.stat().st_size>16384:
+        raise SystemExit('Missing or invalid local coordinator report')
+    fields={}
+    for line in path.read_text(encoding='utf-8').splitlines():
+        key,sep,value=line.partition('=')
+        if not sep or not key or key in fields:
+            raise SystemExit('Incomplete or duplicate summary field')
+        fields[key]=value
+    if not re.fullmatch(r'\d+\.\d+\.\d+',fields.get('version','')):
+        raise SystemExit('Missing version in session report')
+    if fields.get('plugin') not in ('win64-mt','arm64-six','arm64-distance-only'):
+        raise SystemExit('Unverified plugin or exit')
+    if fields.get('entry')=='menu':
+        expected.update(plugin='win64-mt',menu_saves='detached')
+    elif fields.get('entry') not in ('isolated-new','isolated-resume') or 'menu_saves' in fields:
+        raise SystemExit('Unrecognized entry or save mode')
+    expected.update(shutdown='game exit verified',planning='ended; check session log for earlier partial batches',
+                    unverified_row_counts=0,withheld_frames=0,partial_settlements=0,interrupted_quarters=0,
+                    superseded_proposals=0,expired_returns=0)
+    bad=sorted(k for k,v in expected.items() if fields.get(k)!=str(v))
+    if bad:
+        raise SystemExit('Session incomplete or inconsistent: '+', '.join(bad))
+    print('Coordinator and game records agree for',fields['version'],fields['entry'],fields['plugin'])
+
+def review(log, require_planner=False, required=(), require_readiness=False, require_commitment=False,
+           check_session=False, receipts_only=False):
     require_readiness |= require_commitment
-    require_planner |= require_readiness
+    require_planner |= require_readiness or check_session
+    require_sizes = check_session
+    sizes,expired,bookends={},set(),[]
+    announced_version=None
     totals = Counter()
     rows = {}
     fronts = {}
@@ -172,12 +205,16 @@ def review(log, require_planner=False, required=(), require_readiness=False, req
             if line.rstrip().endswith('. SIHAI65_HELD'):
                 totals['activation unconfirmed, frame withheld'] += 1
                 continue
+            if line.rstrip().endswith('. SIHAI68_HELD'):
+                issues.append(('?', 'country count not verified, delivery withheld'))
+                continue
             # Only final-format receipts include a nonce. Never count a
             # generic import line as an observed decision for a country.
             finish = re.search(r'\[(\d+)\.(\d+)\.28\] Log effect, file: sihai39_(\d+)_(\d+)\.txt line: \d+\. SIHAI39_IMPORTED (.+)$',line.strip())
             if finish:
                 slot = (epoch,int(finish[1]),int(finish[2]))
-                if (slot in imported or batches.get(slot) != 'END'
+                if (slot in imported or slot in expired or batches.get(slot) != 'END'
+                        or (slot in sizes and slot not in plans)
                         or slot[1:] != (int(finish[3]),int(finish[4]))
                         or challenge.get(slot) != tuple(finish[5].split())):
                     issues.append((str(slot),'ambiguous import receipt'))
@@ -186,7 +223,7 @@ def review(log, require_planner=False, required=(), require_readiness=False, req
                     last_observed = slot
             match = LINE.search(line.strip())
             if not match:
-                if not finish and re.search(r'\] Log effect, .*?\. SIHAI(?:50|58|65|39_IMPORTED|39 (?:ADVICE|VETO|trade_\w+)|44 (?:EXCHANGE|QUESTION|PROJECT|PURPOSE|WORK))(?:\s|$)', line):
+                if not finish and re.search(r'\] Log effect, .*?\. SIHAI(?:50|58|65|68|39_IMPORTED|39 (?:ADVICE|VETO|trade_\w+)|44 (?:EXCHANGE|QUESTION|PROJECT|PURPOSE|WORK))(?:\s|$)', line):
                     issues.append(('?', 'incomplete observation or receipt'))
                 continue
             date, family, body = match.groups()
@@ -233,6 +270,32 @@ def review(log, require_planner=False, required=(), require_readiness=False, req
             year,month,day = map(int,date.split('.'))
             slot = (epoch,year,month)
             last_observed = slot
+            if family is None and tag=='START' and len(cells)==4:
+                announced_version=cells[1]
+            if family=='68':
+                require_sizes = require_planner = True
+                if (month not in (2,5,8,11) or slot not in challenge or slot in expired
+                        or tuple(cells[-4:])!=challenge[slot]):
+                    issues.append((date,'wrong return authorization'))
+                    continue
+                if tag=='SIZE':
+                    if (len(cells)!=6 or day!=14 or slot in sizes or slot in open_rows
+                            or batches.get(slot)!='BEGIN'
+                            or '] Log effect, common/scripted_effects/sihai_bridge.txt:' not in line
+                            or f'file: sihai40_{year}_{month}.txt line: 1. SIHAI68 SIZE ' not in line
+                            or not re.fullmatch(r'[0-9]{1,3}(?:\.0+)?',cells[1])
+                            or int(cells[1].split('.')[0])!=batch_rows[slot] or batch_rows[slot]>512):
+                        issues.append((date,'mismatched country count or source'))
+                    else:
+                        sizes[slot]=batch_rows[slot]
+                elif (tag=='OVERDUE' and len(cells)==5 and day==29 and slot not in imported
+                      and slot not in plans and not answered[slot]
+                      and '] Log effect, common/scripted_effects/sihai_runtime.txt:' in line
+                      and 'file:  line: 1. SIHAI68 OVERDUE ' in line):
+                    expired.add(slot)
+                else:
+                    issues.append((date,'invalid return deadline or sequence'))
+                continue
             if family=='65':
                 if (tag not in ('PROBE','RETURN') or len(cells)!=5 or slot != last_request
                         or slot in receipts or challenge.get(slot)!=tuple(cells[1:])):
@@ -261,6 +324,33 @@ def review(log, require_planner=False, required=(), require_readiness=False, req
                     require_readiness = True
                 if start and tuple(map(int,start.groups())) >= (0,64):
                     require_commitment = True
+                if start and tuple(map(int,start.groups())) >= (0,68):
+                    require_sizes = True
+                # Report only counts for observations that have no unique
+                # proposal ID. Do not associate different countries by name.
+                source=line.replace('\\','/')
+                if (body=='WATCH local experience without attack'
+                        and '] Log effect, file: events/sihai_response.txt line:' in source):
+                    totals[body]+=1
+                if (body=='OUTLOOK prior colony exposure'
+                        and '] Log effect, common/scripted_effects/sihai_outlook.txt:' in source):
+                    totals[body]+=1
+                if tag=='REFIT':
+                    if ('] Log effect, common/scripted_effects/sihai_refit.txt:' in source
+                            and re.fullmatch(r'REFIT observing [a-z_]+ for \d{3,4} days',body)):
+                        totals[body]+=1
+                    if '] Log effect, file: events/sihai_refit.txt line:' in source:
+                        kind=body.partition(' country=')[0]
+                        if kind in ('REFIT same family launched during war','REFIT postwar replacement priority',
+                                    'REFIT same family launched in priority','REFIT hull launched before review',
+                                    'REFIT same family launched after priority without order attribution',
+                                    'REFIT no national hull remains after earlier launch'):
+                            totals[kind]+=1
+                if (tag=='STAFF' and '] Log effect, common/scripted_effects/sihai_orders.txt:' in source
+                        and re.fullmatch(r'STAFF 90 (technician|miner|farmer|artisan|foundry) '
+                            r'(employment and local balance higher|local balance comparison unavailable|'
+                            r'employment higher without local balance gain, (compare other sites|no redirect))',body)):
+                    totals[body]+=1
                 if body in ('JOURNAL visit selected', 'JOURNAL visit considered', 'JOURNAL inconclusive'):
                     totals[body] += 1
                 # Local samples are anonymous counts, never proof that two
@@ -338,6 +428,11 @@ def review(log, require_planner=False, required=(), require_readiness=False, req
                 continue
             if family == '40' or (family=='39' and tag in ('BEGIN','END')):
                 nonce = tuple(cells[1:])
+                if family=='40' and ('] Log effect, common/scripted_effects/sihai_runtime.txt:' not in line
+                        or (tag=='PING' and 'file:  line: 1. SIHAI40 PING ' not in line)
+                        or (tag=='ACK' and f'file: sihai40_{year}_{month}.txt line: 1. SIHAI40 ACK ' not in line)):
+                    issues.append((date,'unexpected activation source'))
+                    continue
                 if len(nonce)!=4 or not all(TICKET.fullmatch(v) for v in nonce):
                     issues.append((date,'invalid challenge fields'))
                     continue
@@ -358,6 +453,7 @@ def review(log, require_planner=False, required=(), require_readiness=False, req
                             restored.add(return_for_request)
                             paused = False
                         receipts.add(slot)
+                        bookends.append(f'{year}.{month:02} '+' '.join(nonce))
                         last_confirmed = year*12 + month
                 else:
                     expected = None if tag=='BEGIN' else 'BEGIN'
@@ -368,7 +464,7 @@ def review(log, require_planner=False, required=(), require_readiness=False, req
                 totals[tag] += 1
                 continue
             if family == '39' and tag not in ('ADVICE','VETO'):
-                if day != 14 or batches.get(slot) != 'BEGIN':
+                if day != 14 or batches.get(slot) != 'BEGIN' or slot in sizes:
                     issues.append((date,'observation outside export'))
                 if tag == 'ROW':
                     batch_rows[slot] += 1
@@ -535,6 +631,7 @@ def review(log, require_planner=False, required=(), require_readiness=False, req
                     issues.append((date,'observation outside posture window'))
                     continue
             if tag in ('ADVICE','VETO') and (len(cells)!=6 or day!=28 or batches.get(slot)!='END'
+                    or slot in expired or (slot in sizes and slot not in plans)
                     or key not in completed_rows or cells[1] not in DIRECTIONS[modes[key]]
                     or f'file: sihai39_{year}_{month}.txt line: ' not in line
                     or slot in imported or events[0][0].split('.')[:2] != date.split('.')[:2]):
@@ -735,6 +832,11 @@ def review(log, require_planner=False, required=(), require_readiness=False, req
     missing_exports = {slot for slot in receipts if slot[2] in (2,5,8,11)} - batches.keys()
     print('quarterly receipts missing export',len(missing_exports))
     print('matched tagged imports',len(imported))
+    if require_sizes:
+        print('verified country counts',len(sizes),'empty',sum(n==0 for n in sizes.values()),
+              'overdue returns',len(expired))
+        for slot in batches.keys()-sizes.keys():
+            issues.append((str(slot),'missing country count'))
     print('tagged batches awaiting import',len(batches.keys()-imported))
     # An exported row is a request, not proof that Rust published an
     # order. The last observed month does not establish a clean game exit.
@@ -744,7 +846,11 @@ def review(log, require_planner=False, required=(), require_readiness=False, req
             print('BATCH',phase,'missing_export_after_ack','epoch',slot[0]+1,
                   f'{slot[1]}.{slot[2]:02}', 'rows unknown')
             continue
-        if batches[slot] != 'END':
+        if slot in expired:
+            reason = 'return_expired_on_day_29'
+        elif slot in plans:
+            reason = 'plan_seen_without_import'
+        elif batches[slot] != 'END':
             reason = 'unfinished_export'
         elif batch_rows[slot]:
             reason = 'nonempty_export_unconfirmed'
@@ -761,8 +867,24 @@ def review(log, require_planner=False, required=(), require_readiness=False, req
         print(date,issue)
     if issues:
         raise SystemExit('Missing or inconsistent evidence')
-    if missing_exports or batches.keys()-imported or lost_months or paused or missing_checks or returns-restored:
+    if expired or missing_exports or batches.keys()-imported or lost_months or paused or missing_checks or returns-restored:
         raise SystemExit('Incomplete receipts. No inference about game exit or command execution.')
+    if check_session:
+        if not bookends or not imported:
+            raise SystemExit('Need at least one full quarterly delivery to validate this session')
+        expected=dict(first_ack=bookends[0],last_ack=bookends[-1],activation_requests=len(challenge)-len(probes),
+                      activation_acks=len(receipts),verified_row_counts=len(sizes),matched_plans=len(plans),
+                      proposals=sum(plans.values()),accepted_receipts=sum(tag=='ADVICE' for r in rows.values() for _,tag,_ in r),
+                      veto_receipts=sum(tag=='VETO' for r in rows.values() for _,tag,_ in r),import_receipts=len(imported),
+                      probe_echoes=len(probes),probe_returns=len(returns),recovery_acks=len(restored))
+        if announced_version:
+            expected['version']=announced_version
+        else:
+            print('No campaign START version in game.log. Package version from report only.')
+        check_summary(log,expected)
+    if receipts_only:
+        print('Delivery only. No conclusion about empire actions or outcomes.')
+        return
     if not rows:
         raise SystemExit('Missing or inconsistent evidence')
     for label in EVIDENCE:
@@ -778,7 +900,12 @@ if __name__=='__main__':
     p.add_argument('--require-readiness',action='store_true',help='Check 0.61 military inputs even on a resumed game without a version line')
     p.add_argument('--require-commitment',action='store_true',help='Require exactly one wartime commitment for every 0.64 war row, including resumed games')
     p.add_argument('--require-planner',action='store_true',help='Require 0.58 planner counts for every imported batch, including resumed games')
+    p.add_argument('--check-session',action='store_true',help='Require paired 0.68+ report, game row counts, complete imports, and confirmed exit')
+    p.add_argument('--receipts-only',action='store_true',help='Check a paired session even if all observed quarters were empty. No gameplay claim.')
     p.add_argument('--require-evidence',action='append',choices=EVIDENCE,default=[],
                    help='Require a linked gameplay observation in this log. Repeat for multiple scenarios.')
     args=p.parse_args()
-    review(args.game_log,args.require_planner,args.require_evidence,args.require_readiness,args.require_commitment)
+    if args.receipts_only and (args.require_evidence or args.require_readiness or args.require_commitment):
+        p.error('--receipts-only cannot establish gameplay evidence')
+    review(args.game_log,args.require_planner,args.require_evidence,args.require_readiness,args.require_commitment,
+           args.check_session or args.receipts_only,args.receipts_only)

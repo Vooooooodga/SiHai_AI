@@ -221,7 +221,7 @@ impl Lease {
             self.last_ack = self.issued.map(|(_,_,id)| id);
             self.issued = None;
             self.confirmed = Some((year,month));
-            calendar.counts.ack += 1;
+            calendar.counts.confirmed(year,month,self.last_ack.ok_or("missing confirmed challenge")?);
             if self.recovery_ack {
                 calendar.probe_needed = false;
                 calendar.counts.reconnected += 1;

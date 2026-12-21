@@ -2,10 +2,22 @@
 # exemption for a foreign host, or any authority over the human country.
 sh_runtime40_clear = {
     remove_country_flag = sh_runtime40_wait
+    remove_country_flag = sh_return68_open
+    clear_variable = sh_return68_rows
     clear_variable = sh_runtime40_a
     clear_variable = sh_runtime40_b
     clear_variable = sh_runtime40_c
     clear_variable = sh_runtime40_d
+}
+# The 28th is the sole delivery slot. An outstanding marker on the 29th
+# proves the game reached the deadline without consuming this authorization.
+# No scan, no new orders, and no message when there is no active quarter.
+sh_runtime68_expire = {
+    if = {
+        limit = { sh_player28 = yes has_country_flag = sh_return68_open }
+        log = "SIHAI68 OVERDUE \\[This.sh_runtime40_a] \\[This.sh_runtime40_b] \\[This.sh_runtime40_c] \\[This.sh_runtime40_d]"
+        sh_runtime40_clear = yes
+    }
 }
 sh_runtime40_reset = {
     remove_global_flag = sh_runtime45_session
@@ -115,8 +127,17 @@ sh_runtime40_ack = {
         }
         # A single successful monthly confirmation can also open one batch.
         # November's civil export already includes military postures.
-        if = { limit = { always = $ANNUAL$ } sh_bridge39_export = yes }
-        else_if = { limit = { always = $QUARTERLY$ } sh_posture42_export = yes }
-        sh_runtime40_clear = yes
+        if = {
+            limit = { OR = { always = $ANNUAL$ always = $QUARTERLY$ } }
+            # Keep the exact four parts issued by this player on day 2.
+            # Consume the ACK permission now. A separate one-use permission
+            # survives for the return only, and is invalidated on load.
+            remove_country_flag = sh_runtime40_wait
+            set_timed_country_flag = { flag = sh_return68_open days = 18 }
+            set_variable = { which = sh_return68_rows value = 0 }
+            if = { limit = { always = $ANNUAL$ } sh_bridge39_export = yes }
+            else = { sh_posture42_export = yes }
+        }
+        else = { sh_runtime40_clear = yes }
     }
 }

@@ -480,9 +480,9 @@ def check_scopes(mod, docs, base):
     heartbeat=read(sidecar/'heartbeat.rs')
     bridge=read(sidecar/'bridge.rs')
     for text,expected in (
-            (schedule,{'sh_runtime40_ping'}),
+            (schedule,{'sh_runtime40_ping','sh_runtime68_expire'}),
             (heartbeat,{'sh_runtime40_ack','sh_runtime65_check'}),
-            (bridge,{'sh_player28','sh_ticket39','sh_ticket39_','sh_bridge39_accept','sh_site63_accept','sh_exchange67_accept','sh_question62_accept','sh_cover54_accept','sh_posture42_accept'})):
+            (bridge,{'sh_player28','sh_runtime68_match','sh_runtime40_clear','sh_ticket39','sh_ticket39_','sh_bridge39_accept','sh_site63_accept','sh_exchange67_accept','sh_question62_accept','sh_cover54_accept','sh_posture42_accept'})):
         actual=set(re.findall(r'\bsh_\w+',text))
         if actual!=expected:
             raise ValueError('Review Rust entry points: '+str(sorted(expected^actual)))
@@ -517,7 +517,9 @@ def check_scopes(mod, docs, base):
             or 'self.missed_batch && all_lost' not in schedule
             or 'let all_lost = missing && self.accepted+self.vetoed==0;' not in schedule
             or '(message.contains(". SIHAI39 END ") || message.contains(". SIHAI65 PROBE ")) && runtime.exited()?' not in schedule
-            or 'if !super::decode(&self.data)?.is_empty()' not in schedule):
+            or 'if !rows.is_empty()' not in schedule or 'if self.reported_rows!=Some(rows.len())' not in schedule
+            or 'self.reported_rows == Some(0)' not in schedule
+            or 'if self.expired { return Err("return deadline passed without consumption"); }' not in schedule):
         raise ValueError('Review quarter authorization and final-drain handling')
     choices=set(re.findall(r'(?:\{\s*|return\s+|ticket\[\d\],\s*)"(\w+)"',selector))
     if (tuple(re.findall(r'"(\w+)"',bridge.split('const AXES:',1)[1].split('];',1)[0]))!=civil
@@ -528,6 +530,18 @@ def check_scopes(mod, docs, base):
             raise ValueError('Missing bridge effect: '+name)
         walk(defs[name],stack,('country',),args,'Rust / '+name,name)
     direct('sh_runtime40_ping',('country',),{})
+    direct('sh_runtime68_expire',('country',),{})
+    direct('sh_runtime40_clear',('country',),{})
+    grant='sh_player28 = yes sh_runtime68_match = {{ A = {a} B = {b} C = {c} D = {d} ROWS = {size} }}'
+    if ('sh_runtime68_match' not in conditions or grant not in bridge
+            or not bridge.index(grant)<bridge.index('sh_runtime40_clear = yes')<bridge.index('SIHAI58 PLAN')
+            or '.29 = \\"effect sh_runtime68_expire = yes\\"' not in schedule
+            or 'self.counts.matched_plans += 1' not in schedule
+            or 'if !self.import_started || !self.imported || !self.pending.is_empty()' not in schedule):
+        raise ValueError('Review one-use return authorization and count verification')
+    for n in ('0','512'):
+        walk(defs['sh_runtime68_match'],('country',),('country',),dict(dict.fromkeys('ABCD','100'),ROWS=n),
+             'Rust / sh_runtime68_match','sh_runtime68_match')
     direct('sh_runtime65_check',('country',),dict.fromkeys('ABCD','100'))
     probe = heartbeat.split('fn probe(',1)[1].split('pub(super) fn line(',1)[0]
     if (set(re.findall(r'\bsh_\w+',probe)) != {'sh_runtime65_check'}

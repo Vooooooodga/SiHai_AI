@@ -215,6 +215,19 @@ sh_refresh_outlook = {
         sh_update_outlook = { KIND = claim FRESH = 1.75 OLD = 1.30 }
         log = "SIHAI OUTLOOK territorial claim"
     }
+    # A confirmed local presence is weaker than actual combat, a claim or
+    # fresh help. If only a promise or old support conflicts with a recent
+    # exposure, keep the prediction. Do not fabricate a strategic reversal.
+    else_if = {
+        limit = {
+            has_country_flag = sh_sign_exposure68
+            has_country_flag = sh_fresh_exposure68
+            OR = { has_country_flag = sh_sign_aid has_country_flag = sh_sign_assurance }
+            NOT = { has_country_flag = sh_fresh_aid }
+        }
+        set_timed_country_flag = { flag = sh_outlook_mixed days = 370 }
+        log = "SIHAI OUTLOOK local exposure disputed"
+    }
     else_if = {
         limit = { has_country_flag = sh_sign_aid }
         sh_update_outlook = { KIND = aid FRESH = 0.32 OLD = 0.50 }
@@ -224,6 +237,11 @@ sh_refresh_outlook = {
         limit = { has_country_flag = sh_sign_assurance }
         sh_update_outlook = { KIND = assurance FRESH = 0.60 OLD = 0.78 }
         log = "SIHAI OUTLOOK agreement"
+    }
+    else_if = {
+        limit = { has_country_flag = sh_sign_exposure68 }
+        sh_update_outlook = { KIND = exposure68 FRESH = 1.50 OLD = 1.15 }
+        log = "SIHAI OUTLOOK prior colony exposure"
     }
     if = {
         limit = {
@@ -287,4 +305,6 @@ sh_refresh_outlook = {
     remove_country_flag = sh_fresh_aid
     remove_country_flag = sh_sign_assurance
     remove_country_flag = sh_fresh_assurance
+    remove_country_flag = sh_sign_exposure68
+    remove_country_flag = sh_fresh_exposure68
 }
