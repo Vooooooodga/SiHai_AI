@@ -10,6 +10,7 @@ sh_settle_room = {
     country_uses_bio_ships = no
     has_country_flag = sh_plan_live
     OR = { has_country_flag = sh_bill_site has_country_flag = sh_bill_lab }
+    NOT = { AND = { has_country_flag = sh_bill_site has_country_flag = sh_progress_site } }
     sh_orbit_room = yes
     # Recheck at approval and while the extra allocation is active.
     NOT = { sh_risk46 = { MONTHS = 12 } }

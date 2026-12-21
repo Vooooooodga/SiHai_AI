@@ -1,55 +1,117 @@
-# Only the owner evaluates population and industrial inputs. ROOT is the country.
-# The job must be possible for this particular population on this planet.
-sh_fitted_group = {
-    any_owned_pop_group = {
-        is_being_assimilated = no
-        can_work_specific_job = $JOB$
-        has_trait = $APTITUDE$
-        prev = { habitability = { who = prev value >= 0.65 } }
+# POP GROUP. Organic, robotic and cybernetic groups may live on the
+# same colony. The employer's founding species does not decide aptitude.
+sh_skill63_miner = {
+    OR = {
+        has_trait = trait_industrious
+        has_trait = trait_robot_power_drills
+        has_trait = trait_cyborg_power_drills
+        has_trait = trait_cave_dweller
+        has_trait = trait_robot_cave_dweller
+        has_trait = trait_robot_history_resourcebot
+        has_trait = trait_crack_miner
+        has_trait = trait_malleable_minerals
+        has_trait = trait_adaptive_minerals
     }
 }
-# Keep field-specific traits tied to the job the same group can fill.
-# Check all science matches in one pass through the planet's population.
-sh_science_people = {
-    any_owned_pop_group = {
-        is_being_assimilated = no
-        OR = {
-            AND = { has_trait = trait_natural_engineers can_work_specific_job = engineer }
-            AND = { has_trait = trait_natural_physicists can_work_specific_job = physicist }
-            AND = { has_trait = trait_natural_sociologists can_work_specific_job = biologist }
-            AND = {
-                OR = {
-                    has_trait = trait_intelligent
-                    has_trait = trait_erudite
-                    has_trait = trait_robot_logic_engines
-                    has_trait = trait_cyborg_logic_engines
-                    has_trait = trait_cyborg_creed_of_research
+sh_skill63_farmer = {
+    OR = {
+        has_trait = trait_agrarian
+        has_trait = trait_robot_harvesters
+        has_trait = trait_cyborg_harvesters
+        has_trait = trait_farm_hands
+        has_trait = trait_malleable_food
+    }
+}
+sh_skill63_technician = {
+    OR = {
+        has_trait = trait_ingenious
+        has_trait = trait_robot_superconductive
+        has_trait = trait_cyborg_superconductive
+        has_trait = trait_technical_skill
+        has_trait = trait_malleable_energy
+    }
+}
+
+# PLANET. A designation improves an industry already here. Give the
+# preference only when the skilled group actually works that exact job.
+# Keep the caller's drone trait. Even a partly staffed trading post can
+# matter when weighing what a commercial city would give up.
+sh_fitted_group = {
+    any_owned_pop_job = {
+        has_job_type = $JOB$
+        any_job_pop_group = {
+            is_being_assimilated = no
+            can_work_specific_job = $JOB$
+            OR = {
+                has_trait = $APTITUDE$
+                AND = { prev = { has_job_type = miner } sh_skill63_miner = yes }
+                AND = { prev = { has_job_type = farmer } sh_skill63_farmer = yes }
+                AND = { prev = { has_job_type = technician } sh_skill63_technician = yes }
+                AND = {
+                    prev = { has_job_type = trader }
+                    OR = { has_trait = trait_robot_trading_algorithms has_trait = trait_cyborg_trading_algorithms }
                 }
+            }
+            prev = {
                 OR = {
-                    can_work_specific_job = physicist
-                    can_work_specific_job = engineer
-                    can_work_specific_job = biologist
+                    num_pops_assigned_to_job = { pop_group = prev value >= 50 }
+                    AND = { has_job_type = trader num_pops_assigned_to_job = { pop_group = prev value > 0 } }
+                }
+            }
+            prevprev = { habitability = { who = prev value >= 0.65 } }
+        }
+    }
+}
+# A physicist eligible to become an engineer is still a physicist.
+# Both the field-specific and general traits use the current assignment.
+sh_science_people = {
+    any_owned_pop_job = {
+        OR = { has_job_type = engineer has_job_type = physicist has_job_type = biologist }
+        any_job_pop_group = {
+            is_being_assimilated = no
+            prev = { num_pops_assigned_to_job = { pop_group = prev value >= 50 } }
+            prevprev = { habitability = { who = prev value >= 0.65 } }
+            OR = {
+                AND = { prev = { has_job_type = engineer } has_trait = trait_natural_engineers can_work_specific_job = engineer }
+                AND = { prev = { has_job_type = physicist } has_trait = trait_natural_physicists can_work_specific_job = physicist }
+                AND = { prev = { has_job_type = biologist } has_trait = trait_natural_sociologists can_work_specific_job = biologist }
+                AND = {
+                    OR = {
+                        has_trait = trait_intelligent
+                        has_trait = trait_erudite
+                        has_trait = trait_robot_logic_engines
+                        has_trait = trait_cyborg_logic_engines
+                        has_trait = trait_cyborg_creed_of_research
+                    }
+                    OR = {
+                        AND = { prev = { has_job_type = engineer } can_work_specific_job = engineer }
+                        AND = { prev = { has_job_type = physicist } can_work_specific_job = physicist }
+                        AND = { prev = { has_job_type = biologist } can_work_specific_job = biologist }
+                    }
                 }
             }
         }
-        prev = { habitability = { who = prev value >= 0.65 } }
     }
 }
 # Both industrial jobs receive workforce bonuses from these traits in
 # consumer-goods economies. Adaptive affects habitability only.
 sh_industry_people = {
-    any_owned_pop_group = {
-        is_being_assimilated = no
-        OR = {
-            has_trait = trait_natural_machinist
-            has_trait = trait_cyborg_creed_of_construction
-            has_trait = trait_cyborg_ritualistic_implants
-            has_trait = trait_robot_mote_powered_tools
-            has_trait = trait_malleable_forge
-            has_trait = trait_adaptive_forge
+    any_owned_pop_job = {
+        has_job_type = $JOB$
+        any_job_pop_group = {
+            is_being_assimilated = no
+            OR = {
+                has_trait = trait_natural_machinist
+                has_trait = trait_cyborg_creed_of_construction
+                has_trait = trait_cyborg_ritualistic_implants
+                has_trait = trait_robot_mote_powered_tools
+                has_trait = trait_malleable_forge
+                has_trait = trait_adaptive_forge
+            }
+            can_work_specific_job = $JOB$
+            prev = { num_pops_assigned_to_job = { pop_group = prev value >= 50 } }
+            prevprev = { habitability = { who = prev value >= 0.65 } }
         }
-        can_work_specific_job = $JOB$
-        prev = { habitability = { who = prev value >= 0.65 } }
     }
 }
 # Display swaps keep the underlying job's eligibility.

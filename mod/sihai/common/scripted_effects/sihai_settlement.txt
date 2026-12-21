@@ -14,6 +14,8 @@ sh_settle_consider = {
         if = {
             limit = {
                 NOT = { has_country_flag = sh_settle_consolidate }
+                OR = { has_country_flag = sh_bill_lab has_country_flag = sh_site63_colony }
+                NOT = { has_country_flag = sh_site63_served }
                 sh_settle_colony_cost = yes
                 NOT = { any_owned_fleet = { is_ship_class = shipclass_colonizer } }
                 any_owned_starbase = {
@@ -36,6 +38,7 @@ sh_settle_consider = {
         if = {
             limit = {
                 NOT = { has_country_flag = sh_settle_consolidate }
+                OR = { has_country_flag = sh_bill_lab has_country_flag = sh_site63_post }
                 sh_settle_outpost_cost = yes
                 sh_settle_builder = yes
                 NOT = { any_owned_fleet = { is_constructing = starbase } }
@@ -54,13 +57,7 @@ sh_settle_consider = {
             # proposal, its disappearance cannot authorize another outpost.
             if = {
                 limit = {
-                    OR = {
-                        NOT = { has_country_flag = sh_chart28_route }
-                        has_country_flag = sh_bill_lab
-                        has_country_flag = sh_chart28_valid
-                        ai_colonize_plans > 0
-                        sh_large_project = yes
-                    }
+                    OR = { has_country_flag = sh_bill_lab has_country_flag = sh_chart28_valid }
                 }
                 set_timed_country_flag = { flag = sh_settle_can_outpost days = 1 }
             }
@@ -68,6 +65,7 @@ sh_settle_consider = {
         if = {
             limit = {
                 NOT = { has_country_flag = sh_settle_consolidate }
+                OR = { has_country_flag = sh_bill_lab has_country_flag = sh_site63_mega }
                 sh_settle_habitat_cost = yes
                 sh_settle_builder = yes
                 NOT = { any_owned_fleet = { is_constructing = habitat_central_complex } }
@@ -77,6 +75,7 @@ sh_settle_consider = {
         }
         if = {
             limit = {
+                OR = { has_country_flag = sh_bill_lab has_country_flag = sh_site63_mega }
                 sh_settle_nexus_cost = yes
                 any_owned_megastructure = {
                     sh_settle_nexus = yes

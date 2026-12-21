@@ -77,6 +77,140 @@ sh_council28_relations = {
     OR = { num_research_agreements > 0 has_federation = yes }
 }
 
+# Psionics belongs to society, but 4.6.2 offers no psionic specialization
+# policy. Inspect current research only, never future cards or tech weights.
+sh_psi63_research = {
+    OR = {
+        is_researching_technology = tech_psionic_theory
+        is_researching_technology = tech_telepathy
+        is_researching_technology = tech_thought_enforcement
+        is_researching_technology = tech_precognition_interface
+        is_researching_technology = tech_psi_jump_drive_1
+        is_researching_technology = tech_psionic_barrier
+        is_researching_technology = tech_psionic_shield
+        is_researching_technology = tech_mine_zro
+        is_researching_technology = tech_covenant_composer
+        is_researching_technology = tech_covenant_instrument
+        is_researching_technology = tech_covenant_eater
+        is_researching_technology = tech_covenant_whisperers
+        is_researching_technology = tech_covenant_cradle
+        AND = { has_apocalypse_dlc = yes is_researching_technology = tech_pk_godray }
+        AND = { has_first_contact_dlc = yes is_researching_technology = tech_cloaking_psi }
+        AND = {
+            has_shroud_dlc = yes
+            OR = {
+                is_researching_technology = tech_psionic_aura
+                is_researching_technology = tech_aura_intensification
+                is_researching_technology = tech_psionic_suppression
+                is_researching_technology = tech_aura_resonation
+                is_researching_technology = tech_materiality_engine
+                is_researching_technology = tech_psionic_bombers
+                is_researching_technology = tech_psionic_lightning
+                is_researching_technology = tech_psionic_disruptor
+                is_researching_technology = tech_zro_launcher
+            }
+        }
+    }
+}
+
+# The Shroudwalker origin replaces the adoption effect for either tree.
+# Require the matching base adoption as in the stock agenda's allow block.
+sh_psi63_path = {
+    OR = {
+        AND = {
+            has_shroud_dlc = yes
+            has_tradition = tr_psionics_shroud_adopt
+            OR = {
+                has_active_tradition = tr_psionics_shroud_adopt
+                has_active_tradition = tr_psionics_adopt_shroudwalker
+            }
+        }
+        AND = {
+            has_shroud_dlc = no
+            is_gestalt = no
+            has_tradition = tr_psionics_adopt
+            # Leave inconsistent legacy saves to the stock selector.
+            NOT = {
+                calc_true_if = {
+                    amount >= 2
+                    has_country_flag = composer_covenant_confirmed
+                    has_country_flag = instrument_covenant_confirmed
+                    has_country_flag = eater_covenant_confirmed
+                    has_country_flag = whisperers_covenant_confirmed
+                }
+            }
+            OR = {
+                has_active_tradition = tr_psionics_adopt
+                has_active_tradition = tr_psionics_adopt_shroudwalker
+            }
+        }
+    }
+    NOR = {
+        has_cybernetic_ascension = yes
+        has_genetic_ascension = yes
+        has_synthetic_ascension = yes
+        is_natural_design_empire = yes
+        is_individual_machine = yes
+        has_purity_ascension = yes
+        has_cloning_ascension = yes
+        has_mutation_ascension = yes
+    }
+}
+
+# Avoid treating a change of covenant as a second opportunity. No agenda
+# is launched by the mod. Selection is held to the normal civil veto.
+sh_psi63_case = {
+    has_country_flag = sh_psi63_observed
+    NOT = { has_country_flag = sh_psi63_warmup }
+    sh_psi63_path = yes
+    NOR = {
+        has_country_flag = sh_council28_lock_psionic_supremacy
+        has_country_flag = sh_council28_lock_psionic_supremacy_shroud
+        has_country_flag = sh_council28_lock_psionic_supremacy_composer
+        has_country_flag = sh_council28_lock_psionic_supremacy_instrument
+        has_country_flag = sh_council28_lock_psionic_supremacy_eater
+        has_country_flag = sh_council28_lock_psionic_supremacy_whisperers
+        has_modifier = agenda_psionic_supremacy_shroud_finish
+        has_modifier = agenda_psionic_supremacy_finish_no_covenant
+        has_modifier = agenda_psionic_supremacy_finish_composer
+        has_modifier = agenda_psionic_supremacy_finish_instrument
+        has_modifier = agenda_psionic_supremacy_finish_eater
+        has_modifier = agenda_psionic_supremacy_finish_whisperers
+    }
+    OR = {
+        sh_psi63_research = yes
+        AND = {
+            has_country_flag = sh_plan_live
+            OR = {
+                has_country_flag = sh_bill_lab
+                has_country_flag = sh_bill_civic
+                # The Instrument finish modifier also benefits trade.
+                AND = {
+                    has_shroud_dlc = no
+                    has_country_flag = instrument_covenant_confirmed
+                    has_country_flag = sh_bill_firm
+                    has_monthly_income = { resource = trade value > 0 }
+                }
+            }
+            any_owned_colony = {
+                exists = planet
+                planet = {
+                    is_owned_by = root
+                    is_controlled_by = root
+                    is_under_colonization = no
+                    has_current_purge = no
+                    any_owned_pop_group = {
+                        pop_group_size >= 100
+                        has_trait = trait_psionic
+                        is_unemployed = no
+                        is_being_assimilated = no
+                    }
+                }
+            }
+        }
+    }
+}
+
 # The three Machine Age agendas use the default launch cooldown. On upgrade
 # we have no history of their launches. Require a full observation interval.
 # Standard agenda options above remain restricted to non-gestalts.

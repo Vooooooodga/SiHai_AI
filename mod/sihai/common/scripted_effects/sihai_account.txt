@@ -77,15 +77,15 @@ sh_account28_start = {
     else_if = {
         limit = { has_country_flag = sh_bill_site }
         if = {
-            limit = { ai_colonize_plans > 0 NOT = { has_country_flag = sh_settle_consolidate } }
+            limit = { has_country_flag = sh_site63_colony sh_site63_colony_open = yes }
             set_timed_country_flag = { flag = sh_account28_colony days = 165 }
         }
-        if = {
-            limit = { sh_large_project = yes }
+        else_if = {
+            limit = { has_country_flag = sh_site63_mega sh_large_project = yes }
             set_timed_country_flag = { flag = sh_account28_mega days = 165 }
         }
-        if = {
-            limit = { has_country_flag = sh_chart28_route }
+        else_if = {
+            limit = { has_country_flag = sh_site63_post has_country_flag = sh_chart28_route }
             set_timed_country_flag = { flag = sh_account28_post days = 165 }
         }
     }

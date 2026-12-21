@@ -30,13 +30,10 @@ sh_fit_energy = {
             free_jobs < 1
             free_district_slots > 0
             num_free_districts = { type = district_generator value > 0 }
-            any_owned_pop_group = {
-                is_unemployed = yes
-                can_work_specific_job = technician
-                has_trait = trait_ingenious
-                is_being_assimilated = no
-                prev = { habitability = { who = prev value >= 0.65 } }
-            }
+            has_current_purge = no
+            is_occupied_flag = no
+            NOT = { has_forbidden_jobs = technician }
+            sh_skill63_available = { JOB = technician HAB = 0.65 }
         }
     }
 }
@@ -61,13 +58,10 @@ sh_fit_food = {
             free_jobs < 1
             free_district_slots > 0
             num_free_districts = { type = district_farming value > 0 }
-            any_owned_pop_group = {
-                is_unemployed = yes
-                can_work_specific_job = farmer
-                has_trait = trait_agrarian
-                is_being_assimilated = no
-                prev = { habitability = { who = prev value >= 0.65 } }
-            }
+            has_current_purge = no
+            is_occupied_flag = no
+            NOT = { has_forbidden_jobs = farmer }
+            sh_skill63_available = { JOB = farmer HAB = 0.65 }
         }
     }
 }
@@ -90,13 +84,10 @@ sh_fit_minerals = {
             free_jobs < 1
             free_district_slots > 0
             num_free_districts = { type = district_mining value > 0 }
-            any_owned_pop_group = {
-                is_unemployed = yes
-                can_work_specific_job = miner
-                has_trait = trait_industrious
-                is_being_assimilated = no
-                prev = { habitability = { who = prev value >= 0.65 } }
-            }
+            has_current_purge = no
+            is_occupied_flag = no
+            NOT = { has_forbidden_jobs = miner }
+            sh_skill63_available = { JOB = miner HAB = 0.65 }
         }
     }
 }
@@ -253,6 +244,50 @@ sh_exhausted = {
     OR = { off_war_exhaustion_sum > 0.65 def_war_exhaustion_sum > 0.65 }
 }
 
+sh_site63_legacy = {
+    has_country_flag = sh_plan_live
+    has_country_flag = sh_plan_midpoint
+    has_country_flag = sh_account28_terms
+    NOR = { has_country_flag = sh_site63_mega has_country_flag = sh_site63_colony has_country_flag = sh_site63_post }
+}
+# No ROOT here: the annual exporter runs under the human country.
+sh_site63_colony_open = {
+    ai_colonize_plans > 0
+    NOT = { has_country_flag = sh_settle_consolidate }
+    OR = { country_uses_bio_ships = yes sh_settle_colony_cost = yes }
+}
+# Only the AI's own legislative review calls this. A mineral lead
+# requires a current, surveyed, neighbouring opening in this country.
+sh_site63_post_open = {
+    is_difficulty > 2
+    country_uses_bio_ships = no
+    has_country_flag = sh_chart28_route
+    has_country_flag = sh_chart28_lead
+    timed_flag_days_left = { flag = sh_chart28_lead value > 125 }
+    NOR = { has_country_flag = sh_settle_consolidate has_country_flag = sh_settle_lock }
+    sh_settle_outpost_cost = yes
+    sh_chart28_witness = yes
+}
+sh_site63_authorised = {
+    OR = {
+        NOT = { has_country_flag = sh_bill_site }
+        AND = {
+            has_country_flag = sh_site63_colony
+            NOR = { has_country_flag = sh_site63_mega has_country_flag = sh_site63_post }
+            sh_site63_colony_open = yes
+        }
+        AND = {
+            has_country_flag = sh_site63_post
+            NOR = { has_country_flag = sh_site63_mega has_country_flag = sh_site63_colony }
+            sh_site63_post_open = yes
+        }
+        AND = {
+            has_country_flag = sh_site63_mega
+            NOR = { has_country_flag = sh_site63_post has_country_flag = sh_site63_colony }
+            sh_large_project = yes
+        }
+    }
+}
 sh_asset_plan = {
     sh_frontier = yes
     has_country_flag = sh_scout

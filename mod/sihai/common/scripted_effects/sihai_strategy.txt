@@ -230,6 +230,10 @@ sh_research_direction = {
 sh_research_choice = {
     random_list = {
         35 = {
+            # A psionic tradition used to satisfy the broad society test
+            # by itself, incorrectly recommending a decade of biology.
+            modifier = { factor = 0 has_adopted_psionic_tradition = yes }
+            modifier = { factor = 0 sh_psi63_research = yes }
             modifier = {
                 factor = 0
                 sh_transition_society = no
@@ -237,6 +241,7 @@ sh_research_choice = {
             }
             modifier = { factor = 0 NOT = { sh_can_specialise = { AREA = society_research_policy FOCUS = research_policy_biology } } }
             modifier = { factor = 1.6 country_uses_bio_ships = yes }
+            modifier = { factor = 1.4 has_agenda_selected = agenda_genetic_pursuit }
             sh_research_direction = { AREA = society_research_policy FOCUS = research_policy_biology REPORT = sh_soc_request }
         }
         36 = {
@@ -247,6 +252,8 @@ sh_research_choice = {
         }
         30 = {
             modifier = { factor = 0 NOT = { has_country_flag = sh_bill_site } }
+            modifier = { factor = 0 NOT = { has_country_flag = sh_site63_colony } }
+            modifier = { factor = 0 sh_psi63_research = yes }
             modifier = { factor = 0 ai_colonize_plans < 1 }
             modifier = { factor = 0 NOT = { sh_can_specialise = { AREA = society_research_policy FOCUS = research_policy_new_worlds } } }
             modifier = { factor = 1.5 sh_early = yes }
@@ -254,6 +261,7 @@ sh_research_choice = {
         }
         31 = {
             modifier = { factor = 0 NOT = { has_country_flag = sh_bill_pact } }
+            modifier = { factor = 0 sh_psi63_research = yes }
             modifier = { factor = 0 NOT = { sh_can_specialise = { AREA = society_research_policy FOCUS = research_policy_statecraft } } }
             modifier = { factor = 1.5 is_galactic_community_member = yes }
             sh_research_direction = { AREA = society_research_policy FOCUS = research_policy_statecraft REPORT = sh_soc_request }
@@ -292,6 +300,7 @@ sh_research_choice = {
             sh_research_direction = { AREA = engineering_research_policy FOCUS = research_policy_propulsion REPORT = sh_eng_request }
         }
         27 = {
+            modifier = { factor = 0 sh_psi63_research = yes }
             modifier = { factor = 0 NOT = { has_country_flag = sh_bill_lab has_country_flag = sh_recent_defeat OR = { has_country_flag = sh_encounter_repeat has_country_flag = sh_many_fronts has_country_flag = sh_outlook_bad } } }
             modifier = { factor = 0 NOT = { sh_can_specialise = { AREA = society_research_policy FOCUS = research_policy_military_theory } } }
             modifier = { factor = 1.35 has_tradition = tr_supremacy_adopt }

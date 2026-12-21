@@ -79,6 +79,13 @@ sihai_plan_mega = {
     category = megastructures
     potential = { has_global_flag = sh_runtime40_ready
         sh_mode30_build = yes sh_active = yes is_nomadic = no has_country_flag = sh_plan_live has_country_flag = sh_bill_site sh_bill_safe = yes NOT = { has_country_flag = sh_settle_funding } sh_large_project = yes
+        # A live pre-0.63 bill can finish its original, unambiguous window.
+        OR = {
+            has_country_flag = sh_site63_mega
+            AND = { sh_site63_legacy = yes has_country_flag = sh_account28_mega
+                    NOR = { has_country_flag = sh_account28_colony has_country_flag = sh_account28_post } }
+        }
+        NOR = { has_country_flag = sh_progress_site has_country_flag = sh_orbit_funding }
         NOR = { sh_bid33_sh_settle_nexus_alloys = yes }
     }
     weight = { weight = 0.04 }
@@ -89,6 +96,13 @@ sihai_plan_settle = {
     category = colonies
     potential = { has_global_flag = sh_runtime40_ready
         sh_mode30_build = yes NOT = { has_country_flag = sh_settle_consolidate } sh_active = yes is_nomadic = no has_country_flag = sh_plan_live has_country_flag = sh_bill_site sh_bill_safe = yes NOT = { has_country_flag = sh_settle_funding } ai_colonize_plans > 0 country_uses_bio_ships = no is_lithoid_empire = no is_infernal_empire = no has_resource = { type = food amount > 400 } has_monthly_income = { resource = food value > 0 } has_resource = { type = alloys amount > 500 }
+        OR = {
+            has_country_flag = sh_site63_colony
+            AND = { sh_site63_legacy = yes has_country_flag = sh_account28_colony
+                    NOR = { has_country_flag = sh_account28_mega has_country_flag = sh_account28_post } }
+        }
+        sh_site63_colony_open = yes
+        NOR = { has_country_flag = sh_progress_site has_country_flag = sh_orbit_funding has_country_flag = sh_site63_served }
         NOR = { sh_bid33_sh_settle_colony_alloys = yes }
     }
     weight = { weight = 0.05 }

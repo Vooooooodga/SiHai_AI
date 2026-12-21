@@ -239,6 +239,13 @@ country_event = {
         if = {
             limit = { has_country_flag = sh_bill44_bound has_country_flag = sh_bill44_enacted }
             if = { limit = { has_country_flag = sh_bill_civic has_country_flag = sh_reform49_seen } log = "SIHAI44 CHECKPOINT civic_progress [This.sh_bill44_a] [This.sh_bill44_b] [This.sh_bill44_c] [This.sh_bill44_d]" }
+            else_if = {
+                limit = {
+                    has_country_flag = sh_bill_site has_country_flag = sh_progress_site
+                    OR = { has_country_flag = sh_site63_post has_country_flag = sh_site63_colony has_country_flag = sh_site63_mega }
+                }
+                log = "SIHAI44 CHECKPOINT site_progress [This.sh_bill44_a] [This.sh_bill44_b] [This.sh_bill44_c] [This.sh_bill44_d]"
+            }
             else_if = { limit = { has_country_flag = sh_bill_lab has_country_flag = sh_progress_lab } log = "SIHAI44 CHECKPOINT lab_progress [This.sh_bill44_a] [This.sh_bill44_b] [This.sh_bill44_c] [This.sh_bill44_d]" }
             else = { log = "SIHAI44 CHECKPOINT no_tracked_signal [This.sh_bill44_a] [This.sh_bill44_b] [This.sh_bill44_c] [This.sh_bill44_d]" }
             sh_bill44_clear = yes
@@ -630,7 +637,8 @@ country_event = {
         is_at_war = no
     }
     immediate = {
-        set_timed_country_flag = { flag = sh_progress_site days = 165 }
+        sh_site63_observe = { PROJECT = mega }
+        set_timed_country_flag = { flag = sh_progress_site days = 365 }
         log = "SIHAI PLAN megastructure work started [Root.GetName]"
     }
 }

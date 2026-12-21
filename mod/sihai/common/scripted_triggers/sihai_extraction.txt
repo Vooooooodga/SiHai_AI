@@ -70,7 +70,7 @@ sh_ore28_fit = {
             is_being_assimilated = no
             can_work_specific_job = miner
             # Group size is not the number of its members assigned as miners.
-            pop_group_size >= 50
+            prev = { num_pops_assigned_to_job = { pop_group = prev value >= 50 } }
             OR = {
                 has_trait = trait_industrious
                 has_trait = trait_robot_power_drills
@@ -108,12 +108,14 @@ sh_ore28_expand = {
     num_free_districts = { type = district_mining value > 0 }
     free_housing >= 0
     free_jobs_of_type = { job = miner include_deprioritized_jobs = yes value < 1 }
-    any_owned_pop_group = {
-        pop_group_size >= 50
-        OR = { is_unemployed = yes has_civilian_job_category = yes }
-        is_being_assimilated = no
-        can_work_specific_job = miner
-        prev = { habitability = { who = prev value >= 0.65 } }
+    count_owned_pop_amount = {
+        count >= 50
+        limit = {
+            OR = { is_unemployed = yes has_civilian_job_category = yes }
+            is_being_assimilated = no
+            can_work_specific_job = miner
+            prev = { habitability = { who = prev value >= 0.65 } }
+        }
     }
 }
 sh_ore28_existing = {

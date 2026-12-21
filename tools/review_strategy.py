@@ -59,7 +59,7 @@ def civil_result(events):
             # A later withdrawal cannot undo an observed vote. Even a
             # positive checkpoint is not evidence of project completion.
             if tag == 'CHECKPOINT':
-                if value in ('civic_progress', 'lab_progress'):
+                if value in ('civic_progress', 'lab_progress', 'site_progress'):
                     outcome = 'enacted_progress_observed'
                 elif outcome != 'enacted_progress_observed':
                     outcome = 'enacted_no_progress_signal'
@@ -84,10 +84,35 @@ def civil_result(events):
 # a parser error or a broken plan. Do not infer actions from aggregate logs.
 EVIDENCE = ('civil_progress', 'supply_review', 'production_review', 'production_enacted',
             'question_review', 'question_inquiry',
+            'site_colony', 'site_post', 'site_mega',
             'guard_battle', 'press_battle', 'guard_yard_queued', 'guard_yard_added',
             'relief_arrival', 'relief_battle', 'press_reassessment', 'relief_reassessment')
 
 OUTPUTS = {'yield_energy','yield_minerals','yield_food','yield_alloys','yield_consumer_goods'}
+SITES = {'colony','post','mega'}
+SITE_INPUTS = {'site_'+v for v in SITES} | {'site_'+v+'_unclear' for v in SITES} | {
+    'site_inward','site_small','site_minerals'}
+
+def site_record(tag, value, date, events, inputs, line):
+    """Correlate one project. An accepted suggestion is not a vote or a build."""
+    if value not in SITES or [v for _,t,v in events if t=='ADVICE'] != ['edge']:
+        return False
+    if any(t==tag for _,t,_ in events):
+        return False
+    source = 'bridge' if tag=='PROJECT' else 'plan'
+    if f'] Log effect, common/scripted_effects/sihai_{source}.txt:' not in line.replace('\\','/'):
+        return False
+    prior = [(t,v) for _,t,v in events if t in ('PROJECT','PURPOSE','WORK')]
+    if tag=='PROJECT':
+        return (not prior and 'site_'+value in inputs and 'settle' in inputs
+                and not inputs & {'bio_hulls','low'} and events[-1]==(date,'ADVICE','edge'))
+    enacted = [d for d,t,v in events if t=='ENACT' and v=='site']
+    if len(enacted)!=1 or any(t=='CHECKPOINT' for _,t,v in events):
+        return False
+    if tag=='PURPOSE':
+        return (not prior or prior==[('PROJECT',value)]) and enacted[0]==date
+    return (prior in ([('PURPOSE',value)],[('PROJECT',value),('PURPOSE',value)])
+            and 0<=game_day(date)-game_day(enacted[0])<=150)
 
 def supported_input(facts, axis):
     # Only verify that the reported preference is backed by this country's
@@ -144,7 +169,7 @@ def review(log, require_planner=False, required=(), require_readiness=False):
                     last_observed = slot
             match = LINE.search(line.strip())
             if not match:
-                if not finish and re.search(r'\] Log effect, .*?\. SIHAI(?:50|58|39_IMPORTED|39 (?:ADVICE|VETO)|44 QUESTION)(?:\s|$)', line):
+                if not finish and re.search(r'\] Log effect, .*?\. SIHAI(?:50|58|39_IMPORTED|39 (?:ADVICE|VETO)|44 (?:QUESTION|PROJECT|PURPOSE|WORK))(?:\s|$)', line):
                     issues.append(('?', 'incomplete observation or receipt'))
                 continue
             date, family, body = match.groups()
@@ -346,6 +371,11 @@ def review(log, require_planner=False, required=(), require_readiness=False):
                         issues.append((date,'misplaced or duplicate readiness observation'))
                     fronts[key].add(tag)
                     continue
+                if tag.startswith('site_'):
+                    if tag not in SITE_INPUTS or modes.get(key)!='civil' or tag in fronts[key]:
+                        issues.append((date,'misplaced, unknown or repeated frontier observation'))
+                    fronts[key].add(tag)
+                    continue
                 if tag in ('contested','revised','risk','open','mixed','stalled'):
                     if modes.get(key)!='civil' or tag in fronts[key]:
                         issues.append((date,'misplaced or repeated civil observation'))
@@ -470,6 +500,10 @@ def review(log, require_planner=False, required=(), require_readiness=False):
                     issues.append((date,'pressure without verified readiness (requires 0.46+)'))
             if family == '44':
                 advice = [x[2] for x in events if x[1]=='ADVICE']
+                if tag in ('PROJECT','PURPOSE','WORK'):
+                    if len(cells)!=6 or not site_record(tag,cells[1],date,events,fronts[key],line):
+                        issues.append((date,'unlinked, inconsistent or repeated expansion record'))
+                        continue
                 if tag == 'QUESTION':
                     # A vote can be followed by no selection, and a
                     # selection by no hearing. Count only the actual draw.
@@ -520,6 +554,8 @@ def review(log, require_planner=False, required=(), require_readiness=False):
                         issues.append((date, 'checkpoint without enactment'))
                     elif cells[1] != 'no_tracked_signal' and cells[1] != bills[-1] + '_progress':
                         issues.append((date, 'checkpoint does not match enacted bill'))
+                    if (cells[1]=='site_progress') != any(t=='WORK' for _,t,v in events):
+                        issues.append((date, 'expansion checkpoint without corresponding observation or vice versa'))
             events.append((date, tag, ' '.join(cells[1:-4])))
             totals[' '.join(cells[:-4])] += 1
     for slot in sorted(open_rows):
@@ -557,6 +593,12 @@ def review(log, require_planner=False, required=(), require_readiness=False):
             evidence['question_review'] += 1
         if 'investigate' in draw:
             evidence['question_inquiry'] += 1
+        # Legislative selection alone may belong to a carried project.
+        # Require the Rust preference as well for the end-to-end count.
+        if any(t=='CHECKPOINT' and v=='site_progress' for _,t,v in events):
+            for kind in SITES:
+                if [t for _,t,v in events if v==kind and t in ('PROJECT','PURPOSE','WORK')] == ['PROJECT','PURPOSE','WORK']:
+                    evidence['site_'+kind] += 1
         for label in ('guard_battle','guard_yard_queued','guard_yard_added',
                       'press_battle','relief_arrival','relief_battle'):
             if label in observed:

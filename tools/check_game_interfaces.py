@@ -1594,6 +1594,44 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
     # A civil/military nonce prefix must not itself favor any tied option.
     expect(rust.count('let ticket = tie_draws(ticket);') == 2, 'Review independent tie scoring')
     pieces(rust, 'has("front_clear")', 'has("front_advantage")', 'has("multiple_wars")')
+    # Every selected expansion purpose must survive the same vote. Only a
+    # matching observation can be used at the 150-day checkpoint.
+    pieces(rust, 'if plan == "edge"', 'sites.get(&id)', 'sh_site63_accept',
+           'f.contains(&format!("site_{kind}"))', 'n("site_inward")', 'n("site_minerals")')
+    pieces(effects['sh_site63_accept'], 'sh_bridge39_accept = { AXIS = edge }',
+           'remove_country_flag = sh_site63_offer_$PROJECT$', 'remove_country_flag = sh_question62_offer')
+    pieces(effects['sh_review_bill'], 'sh_site63_bind = yes','sh_site63_authorised = no')
+    pieces(effects['sh_enact'], 'sh_bill_safe = yes sh_site63_authorised = yes')
+    pieces(effects['sh_site63_observe'], 'has_country_flag = sh_bill44_bound',
+           'has_country_flag = sh_site63_$PROJECT$', 'NOT = { has_country_flag = sh_progress_site }')
+    pieces(triggers['sh_site63_post_open'], 'sh_chart28_witness = yes', 'sh_settle_outpost_cost = yes')
+    pieces(triggers['sh_site63_colony_open'], 'sh_settle_colony_cost = yes')
+    pieces(effects['sh_research_choice'], 'factor = 0 NOT = { has_country_flag = sh_site63_colony }')
+    pieces(effects['sh_enact'], 'any_owned_fleet = { is_ship_class = shipclass_colonizer }',
+           'flag = sh_site63_served days = 365')
+    pieces(bodies[242], 'has_country_flag = sh_bill_site has_country_flag = sh_site63_colony',
+           'flag = sh_site63_served days = 365')
+    expect('sh_progress_site' not in bodies[242], 'Colony ship cannot count as a landing')
+    pieces(budget['sihai_plan_settle'], 'has_country_flag = sh_site63_served')
+    for route, event in [('post',243),('colony',350),('mega',414)]:
+        pieces(bridge,'SIHAI39 site_'+route+' '+ticket_suffix, 'SIHAI44 PROJECT '+route+' ')
+        pieces(effects['sh_trace44_clear'], 'remove_country_flag = sh_site63_guide_'+route)
+        pieces(effects['sh_end_plan'], 'remove_country_flag = sh_site63_'+route)
+        pieces(effects['sh_account28_start'],'has_country_flag = sh_site63_'+route,
+               'flag = sh_account28_'+route+' days = 165')
+        pieces(bodies[event],'sh_site63_observe = { PROJECT = '+route+' }',
+               'flag = sh_progress_site days = 365')
+        pieces(effects['sh_settle_consider'],'OR = { has_country_flag = sh_bill_lab has_country_flag = sh_site63_'+route+' }')
+    pieces(bodies[127],'has_country_flag = sh_bill_site has_country_flag = sh_progress_site')
+    for key,route in [('sihai_plan_settle','colony'),('sihai_plan_mega','mega')]:
+        pieces(budget[key],'has_country_flag = sh_site63_'+route,'has_country_flag = sh_progress_site',
+               'sh_site63_legacy = yes','has_country_flag = sh_orbit_funding')
+    pieces(triggers['sh_inv63_host'], 'has_communications = root', 'has_commercial_pact = root',
+           'has_country_flag = sh_inv63_avoid@prev', 'has_resource = { type = influence amount >= 300 }')
+    pieces(triggers['sh_inv63_options'],'count_relation = { limit = { sh_inv63_host = yes } count >= 2 }')
+    pieces(bodies[6493],'branch_office_value = { who = from value > 10 }', 'id = sihaiwater.6395 days = 100')
+    pieces(bodies[6395],'has_country_flag = sh_inv39_partner@from.owner',
+           'branch_office_value = { who = root value > 10 }', 'sh_inv63_avoid@from.owner days = 720')
     for signal in ('contested','revised'):
         pieces(bridge, 'SIHAI39 '+signal+' '+ticket_suffix)
         pieces(rust, 'has("'+signal+'")')
@@ -2470,6 +2508,12 @@ def check_extraction(base, local, docs):
     require(review['sh_dev_clear_site'],*[f'remove_carrier_flag = sh_ore28_{m}@$WHO$'
             for m in ('mixed','tracked','queued','built','order','review')])
     compare=review['sh_dev_compare']
+    require(review['sh_lab63_count'], *['parameters = { job = '+job+' }'
+                                         for job in ('engineer','physicist','biologist')])
+    require(read(area/'sihai_workforce.txt'), 'sh_lab63_count = { TOTAL = sh_crew31_before }')
+    require(review['sh_crew31_update'], 'sh_lab63_count = { TOTAL = sh_crew31_now }')
+    require(compare, 'check_variable = { which = sh_crew31_now value > sh_crew31_before }',
+            'check_variable = { which = sh_dev_jobs_after value > sh_dev_jobs_before }')
     expect(compare.index('sh_ore28_evidence = no')<compare.index('remove_country_flag = sh_gain_'),
            'A review without evidence must not erase the last observation')
     require(compare,'num_assigned_jobs = { job = miner value > sh_ore28_miners }',
@@ -2488,7 +2532,7 @@ def check_extraction(base, local, docs):
             'sh_staff28_labour = { JOB = $JOB$ MIN = $MIN$ }')
     require(people['sh_staff28_labour'],
             'free_jobs_of_type = { job = $JOB$ include_deprioritized_jobs = no value >= $MIN$ }',
-            'pop_group_size >= 50','is_unemployed = yes has_civilian_job_category = yes',
+            'count_owned_pop_amount = { count >= 50 limit = {','is_unemployed = yes has_civilian_job_category = yes',
             'can_work_specific_job = $JOB$', 'habitability = { who = prev value >= 0.65 }')
     require(read(docs/'effects.log'),'check_planet_employment = yes Supported Scopes: planet ship colony')
     require(read(docs/'triggers.log'),'include_deprioritized_jobs = <yes/no>',
@@ -2673,6 +2717,16 @@ def check_extraction(base, local, docs):
         require(mine[key],'sh_j31_fit = { JOB = miner GOOD = minerals }')
     print('Five jobs, same-site employment and balance, late vacancy, release and placement checks passed statically')
     refs=defs(folder(base/'traits'))
+    require(work['sh_fitted_group'], 'has_job_type = $JOB$', 'any_job_pop_group',
+            'num_pops_assigned_to_job = { pop_group = prev value >= 50 }')
+    require(people['sh_skill63_available'],'count_owned_pop_amount','sh_skill63_$JOB$ = yes',
+            'can_work_specific_job = $JOB$')
+    for job,size in [('miner',9),('farmer',5),('technician',5),('trader',2)]:
+        source = work['sh_fitted_group' if job=='trader' else 'sh_skill63_'+job]
+        group=set(re.findall(r'\bhas_trait\s*=\s*(trait_\w+)',source))
+        expect(len(group)==size and all(re.search(r'\b'+job+r'_jobs_bonus_workforce_mult\s*=',refs[k])
+                                       for k in group), 'Review assigned workforce '+job)
+        print('Verified job aptitude keys',job,len(group))
     fields={'trait_natural_engineers':'engineer','trait_natural_physicists':'physicist',
             'trait_natural_sociologists':'biologist'}
     for trigger,body,jobs,n in [
@@ -2955,6 +3009,10 @@ def check(game, docs):
            and len(re.findall(r'\bset_variable_to_random_value\s*=', commands)) == len(expected_draws),
            'Unexpected random-value draw or malformed ticket')
     commands = draw.sub('set_variable_to_random_value = { }', commands)
+    assigned = re.compile(r'\bnum_pops_assigned_to_job\s*=\s*\{\s*pop_group\s*=\s*prev\s+value\s*(>=\s*50|>\s*0)\s*\}')
+    expect(assigned.search(commands) and 'pop_group = <target> (if not specified, check total number)' in read(docs/'triggers.log'),
+           'Review per-group workforce assignment')
+    commands = assigned.sub(r'num_pops_assigned_to_job = { value \1 }',commands)
     goal_test = 'can_declare_war = { target = prev attacker_war_goal = wg_conquest }'
     expect(commands.count(goal_test)==1 and 'attacker_war_goal = <war goal>' in read(docs/'triggers.log')
            and 'wg_conquest' in HEADER.findall(folder(base/'war_goals')), 'Check claim war eligibility signature')
@@ -2998,20 +3056,53 @@ def check(game, docs):
     check_naval(base,local,events,links,ids,docs)
     check_diplomacy(game,local,source,events,docs)
     check_security(base,local,source)
-    agendas = set(HEADER.findall(folder(base / 'council_agendas')))
+    check_agendas(base,source)
+    print('Static names only. No engine load, live scope execution or effective behavior verified.')
+
+
+def check_agendas(base,source):
+    """Match requests and receipts to the actual 4.6.2 agenda records."""
+    agendas = {k:b for k,b,d in blocks(folder(base/'council_agendas')) if d == 0}
     finish = set(HEADER.findall(folder(base / 'static_modifiers')))
     picks, records = (set(re.findall(r'\bsh_council28_'+verb+r'\s*=\s*\{\s*TOPIC\s*=\s*(\w+)\s*\}',source))
                       for verb in ('select','remember'))
     expected_topics = set(('chart_the_unknown superior_colonies departmental_efficiency inner_stability '
                            'military_buildup build_relations virtuality_optimized_network modularity_reshape_form '
                            'nanotech_unstoppable_swarm genetic_pursuit cloning_replication cybernetic_advantage '
-                           'synthetic_yield cybernetic_advantage_assimilator mutation_divergence purity_perfection').split())
+                           'synthetic_yield cybernetic_advantage_assimilator mutation_divergence purity_perfection '
+                           'psionic_supremacy_shroud').split())
     expect(picks == expected_topics == records, 'Agenda selection and cooldown lookup differ')
-    for topic in picks:
+    # The five non-Shroud-DLC variants do not use name + "_finish".
+    variants = {('psionic_supremacy'+('' if key=='no_covenant' else '_'+key),
+                 'psionic_supremacy_finish_'+key)
+                for key in ('no_covenant','composer','instrument','eater','whisperers')}
+    for verb in ('select','remember'):
+        pairs = re.findall(r'\bsh_council63_'+verb+r'\s*=\s*\{\s*TOPIC\s*=\s*(\w+)\s+RESULT\s*=\s*(\w+)\s*\}',source)
+        expect(set(pairs)==variants and len(pairs)==len(variants),'Psionic agenda and finish mapping mismatch')
+    topics = {(k,k+'_finish') for k in picks} | variants
+    for topic,result in topics:
         name = 'agenda_' + topic
-        expect(name in agendas and name+'_finish' in finish, 'Unknown agenda or modifier: ' + name)
-    print('Agenda topics with matching records and finish modifiers:',len(picks))
-    print('Static names only. No engine load, live scope execution or effective behavior verified.')
+        expect(name in agendas and 'agenda_'+result in finish
+               and re.findall(r'\bfinish_modifier\s*=\s*(\w+)',agendas[name])==['agenda_'+result]
+               and not re.search(r'\bagenda_cooldown\s*=',agendas[name]),
+               'Unknown agenda, non-default cooldown or finish mismatch: ' + name)
+    psi = {k for k,b,d in blocks(folder(base/'technology'))
+           if d==0 and k.startswith('tech_') and re.search(r'\bcategory\s*=\s*\{\s*psionics\s*\}',b)
+           and re.search(r'\barea\s*=\s*society\b',b)}
+    rules = {k:b for k,b,d in blocks(source) if not d and k.startswith('sh_')}
+    for topic,result in topics:
+        if topic.startswith('psionic_supremacy'):
+            expect('sh_council28_lock_'+topic in rules['sh_psi63_case']
+                   and 'agenda_'+result in rules['sh_psi63_case'],
+                   'Missing family-wide agenda restriction: '+topic)
+    expect(psi and set(re.findall(r'\bis_researching_technology\s*=\s*(\w+)',rules['sh_psi63_research']))==psi,
+           'Review current psionics research guard')
+    society = [b for k,b,d in blocks(rules['sh_research_choice']) if d==1
+               and re.search(r'\bAREA\s*=\s*society_research_policy\b',b)]
+    expect(len(society)==4 and all(re.search(r'factor\s*=\s*0\s+sh_psi63_research\s*=\s*yes\b',b) for b in society)
+           and any('research_policy_biology' in b and 'has_adopted_psionic_tradition' in b for b in society),
+           'Review specialization during psionic research')
+    print('Agenda topics with matching records and finish modifiers:',len(topics),'psionic technologies:',len(psi))
 
 
 if __name__ == '__main__':

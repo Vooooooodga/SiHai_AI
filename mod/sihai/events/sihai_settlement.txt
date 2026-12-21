@@ -44,9 +44,23 @@ ship_event = {
         has_global_flag = sh_runtime40_ready
         is_ship_class = shipclass_colonizer
         exists = owner
-        owner = { has_country_flag = sh_settle_colony sh_028_active = yes }
+        owner = {
+            sh_028_active = yes
+            OR = {
+                has_country_flag = sh_settle_colony
+                AND = { has_country_flag = sh_plan_live has_country_flag = sh_bill_site has_country_flag = sh_site63_colony }
+            }
+        }
     }
-    immediate = { owner = { sh_settle_seen = { ROUTE = colony } } }
+    immediate = {
+        owner = {
+            if = {
+                limit = { has_country_flag = sh_plan_live has_country_flag = sh_bill_site has_country_flag = sh_site63_colony }
+                set_timed_country_flag = { flag = sh_site63_served days = 365 }
+            }
+            if = { limit = { has_country_flag = sh_settle_colony } sh_settle_seen = { ROUTE = colony } }
+        }
+    }
 }
 ship_event = {
     id = sihaiwater.243
@@ -78,7 +92,8 @@ ship_event = {
                         has_country_flag = sh_bill_site
                         has_country_flag = sh_plan_midpoint
                     }
-                    set_timed_country_flag = { flag = sh_progress_site days = 165 }
+                    sh_site63_observe = { PROJECT = post }
+                    set_timed_country_flag = { flag = sh_progress_site days = 365 }
                     log = "SIHAI PLAN outpost in selected system"
                 }
                 remove_country_flag = sh_chart28_lead
@@ -119,7 +134,8 @@ planet_event = {
                     has_country_flag = sh_plan_midpoint
                     has_country_flag = sh_bill_site
                 }
-                set_timed_country_flag = { flag = sh_progress_site days = 165 }
+                sh_site63_observe = { PROJECT = colony }
+                set_timed_country_flag = { flag = sh_progress_site days = 365 }
                 log = "SIHAI PLAN colony work started"
             }
             if = {

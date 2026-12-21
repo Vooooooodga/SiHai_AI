@@ -47,6 +47,19 @@ country_event = {
         sh_council28_remember = { TOPIC = cybernetic_advantage_assimilator }
         sh_council28_remember = { TOPIC = mutation_divergence }
         sh_council28_remember = { TOPIC = purity_perfection }
+        # Existing campaigns have no record of earlier psionic launches.
+        # Include unselected stock agendas, even after a covenant change.
+        if = {
+            limit = { NOT = { has_country_flag = sh_psi63_observed } }
+            set_country_flag = sh_psi63_observed
+            set_timed_country_flag = { flag = sh_psi63_warmup days = 10830 }
+        }
+        sh_council28_remember = { TOPIC = psionic_supremacy_shroud }
+        sh_council63_remember = { TOPIC = psionic_supremacy RESULT = psionic_supremacy_finish_no_covenant }
+        sh_council63_remember = { TOPIC = psionic_supremacy_composer RESULT = psionic_supremacy_finish_composer }
+        sh_council63_remember = { TOPIC = psionic_supremacy_instrument RESULT = psionic_supremacy_finish_instrument }
+        sh_council63_remember = { TOPIC = psionic_supremacy_eater RESULT = psionic_supremacy_finish_eater }
+        sh_council63_remember = { TOPIC = psionic_supremacy_whisperers RESULT = psionic_supremacy_finish_whisperers }
         # Give vanilla time to clear the launched agenda. Never replace
         # an agenda already selected by the AI in the meantime.
         country_event = { id = sihaiwater.291 days = 1 }
@@ -76,6 +89,7 @@ country_event = {
             sh_council47_mutation = yes
             sh_council47_purity = yes
             sh_council_swarm = yes
+            sh_psi63_case = yes
         }
     }
     immediate = {
@@ -148,6 +162,13 @@ country_event = {
                 sh_council28_select = { TOPIC = purity_perfection }
             }
             32 = {
+                modifier = { factor = 0 sh_psi63_case = no }
+                modifier = { factor = 1.5 sh_psi63_research = yes }
+                modifier = { factor = 1.3 is_ethic_represented_on_council = ethic_spiritualist }
+                modifier = { factor = 0.5 sh_council28_peace = yes }
+                sh_psi63_select = yes
+            }
+            32 = {
                 modifier = { factor = 0 sh_council39_survey = no }
                 modifier = { factor = 1.5 has_country_flag = sh_scout }
                 modifier = { factor = 1.3 has_country_flag = sh_chart28_completed }
@@ -156,7 +177,7 @@ country_event = {
             }
             32 = {
                 modifier = { factor = 0 sh_council39_colonies = no }
-                modifier = { factor = 1.6 has_country_flag = sh_bill_site }
+                modifier = { factor = 1.6 has_country_flag = sh_bill_site has_country_flag = sh_site63_colony }
                 modifier = { factor = 1.3 ai_colonize_plans > 1 }
                 modifier = { factor = 1.3 has_valid_civic = civic_private_prospectors }
                 sh_council28_select = { TOPIC = superior_colonies }

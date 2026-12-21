@@ -254,6 +254,7 @@ def check_reload_cleanup(local):
     transient = set(('sh_runtime45_session sh_runtime40_ready sh_runtime40_announced sh_runtime40_wait '
                      'sihai45_online sihai45_offline sh_trace44_live sh_review47_pending sh_consult39_rest '
                      'sh_outlook62_contested sh_outlook62_revised sh_question62_due '
+                     'sh_site63_guide_post sh_site63_guide_mega sh_site63_guide_colony '
                      'sh_bill44_bound sh_bill44_enacted sh_call44_sampled sh_port51_watch sh_port51_shipyard '
                      'sh_port51_anchorage sh_port61_track sh_port61_empty sh_revoke41_ticket sh_ticket39 sh_cover54_wait sh_cover54_good '
                      'sh_cover55_before sh_cover55_after sh_cover55_interrupted sh_observe50 sh_contact50_seen '
@@ -691,6 +692,7 @@ def check(require_upgrade=False, candidate=None, baseline_version=None):
         ('0.60.0 candidate', '0ceba39'),
         ('0.61.0 candidate', '81baec2'),
         ('0.61.1 candidate', '8a99a70'),
+        ('0.62.0 candidate', '652f8d5'),
     ]
     failed = []
     checked = 0

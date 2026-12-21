@@ -11,12 +11,14 @@ carrier_event = {
         exists = from
         exists = owner
         exists = planet
+        owner = { has_communications = from has_commercial_pact = from }
         from = {
             sh_office28_invest = yes
             sh_mode30_build = yes
             is_difficulty > 3
+            has_communications = root.owner
             has_commercial_pact = root.owner
-            NOT = { has_country_flag = sh_inv39_wait }
+            NOR = { has_country_flag = sh_inv39_wait has_country_flag = sh_inv63_sampled }
         }
     }
     immediate = {
@@ -29,6 +31,21 @@ carrier_event = {
             }
             if = {
                 limit = { is_variable_set = sh_inv39_base }
+                # Do not attribute a second opening to the same 150-day vote,
+                # including when the first office closes before day 100.
+                set_timed_country_flag = { flag = sh_inv63_sampled days = 150 }
+                # Read only our actual office. The threshold is a decision
+                # rule, not a price, a break-even point or a profit estimate.
+                if = {
+                    limit = { root = { has_branch_office = from } }
+                    set_timed_country_flag = { flag = sh_inv63_measured days = 120 }
+                    if = {
+                        limit = { root = { branch_office_value = { who = from value > 10 } } }
+                        set_timed_country_flag = { flag = sh_inv63_above days = 120 }
+                        log = "SIHAI CAPITAL own branch above threshold on opening"
+                    }
+                    else = { log = "SIHAI CAPITAL own branch below or at threshold on opening" }
+                }
                 set_timed_country_flag = { flag = sh_inv39_wait days = 120 }
                 set_timed_country_flag = { flag = sh_inv39_partner@root.owner days = 120 }
                 root = { set_timed_carrier_flag = { flag = sh_inv39_open@from days = 120 } }
@@ -55,7 +72,17 @@ carrier_event = {
             if = {
                 limit = { is_megacorp = yes sh_mode30_build = yes has_country_flag = sh_bill_firm has_country_flag = sh_plan_live }
                 remove_country_flag = sh_inv39_growth
-                set_timed_country_flag = { flag = sh_inv39_cut days = 720 }
+                # An observed closure is a lost opportunity, not a breach of
+                # trust by another country or evidence of national insolvency.
+                if = {
+                    limit = {
+                        exists = root.owner
+                        has_country_flag = sh_inv39_partner@root.owner
+                        has_communications = root.owner
+                    }
+                    remove_country_flag = sh_inv63_sound@root.owner
+                    set_timed_country_flag = { flag = sh_inv63_avoid@root.owner days = 1080 }
+                }
                 log = "SIHAI CAPITAL tracked branch closed"
             }
             sh_inv39_clear = yes
@@ -80,8 +107,11 @@ country_event = {
                 exists = from.owner
                 has_country_flag = sh_inv39_partner@from.owner
                 has_commercial_pact = from.owner
+                has_communications = from.owner
+                from.owner = { has_communications = root has_commercial_pact = root }
                 from = {
                     has_carrier_flag = sh_inv39_open@root
+                    has_branch_office = root
                     exists = planet
                     planet = { has_branch_office = root }
                 }
@@ -90,6 +120,39 @@ country_event = {
                 trigger = resource_income_compare
                 parameters = { resource = trade }
                 variable = sh_inv39_latest
+            }
+            # A load from an older version with no first measurement cannot
+            # infer a local trend from national trade or a single late reading.
+            if = {
+                limit = { has_country_flag = sh_inv63_measured }
+                remove_country_flag = sh_inv63_sound@from.owner
+                if = {
+                    limit = {
+                        has_country_flag = sh_inv63_above
+                        from = { branch_office_value = { who = root value > 10 } }
+                        is_variable_set = sh_inv39_latest
+                        check_variable = { which = sh_inv39_latest value > sh_inv39_base }
+                        resource_income_compare = { resource = energy value > 0 }
+                        resource_income_compare = { resource = trade value > 0 }
+                    }
+                    remove_country_flag = sh_inv63_avoid@from.owner
+                    set_timed_country_flag = { flag = sh_inv63_sound@from.owner days = 720 }
+                    log = "SIHAI CAPITAL own branch twice above threshold and improving national trade"
+                }
+                else_if = {
+                    limit = {
+                        NOT = { has_country_flag = sh_inv63_above }
+                        from = { branch_office_value = { who = root value <= 10 } }
+                        OR = {
+                            resource_income_compare = { resource = energy value < 0 }
+                            resource_income_compare = { resource = trade value < 0 }
+                            AND = { has_valid_civic = civic_private_prospectors ai_colonize_plans > 0 }
+                        }
+                    }
+                    set_timed_country_flag = { flag = sh_inv63_avoid@from.owner days = 720 }
+                    log = "SIHAI CAPITAL weak branch twice, preserve other uses"
+                }
+                else = { log = "SIHAI CAPITAL inconclusive branch readings" }
             }
             if = {
                 limit = {

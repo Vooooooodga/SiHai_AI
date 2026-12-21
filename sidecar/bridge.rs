@@ -34,6 +34,8 @@ const INPUTS: &[&str] = &[
     "aim_home", "aim_exchange", "aim_lab", "aim_edge", "stalled", "committed", "extended",
     "early", "late", "low", "fragile", "risk", "open", "mixed", "contested", "revised", "dependent",
     "research", "settle", "pact", "thin", "reserve", "surplus", "connected",
+    "site_colony", "site_post", "site_mega", "site_small", "site_inward",
+    "site_post_unclear", "site_colony_unclear", "site_mega_unclear", "site_minerals",
     "uneasy", "joint", "border", "gap_technology", "gap_fleet", "gap_economy",
 ];
 
@@ -202,6 +204,30 @@ fn productive_axis(f: &Facts) -> Option<&'static str> {
     }
 }
 
+// Choose only the purpose of an expansion bill, never its destination.
+// Inputs report the observing country's costs, plans and earlier attempts.
+// The legislature may choose a different bill, delay it or refuse it.
+fn project(f: &Facts, ticket: Ticket) -> Option<&'static str> {
+    let n = |k: &str| i32::from(f.contains(k));
+    if !f.contains("settle") || f.contains("low") || f.contains("bio_hulls") {
+        return None;
+    }
+    let caution = n("border") + n("fragile") + n("thin");
+    let draws = tie_draws(ticket);
+    let options = [
+        ("colony", 2 + 2*n("site_small") + n("early") + n("site_inward")
+            + n("home_civic") - 2*n("site_colony_unclear")),
+        ("post", 2 + 2*n("site_minerals") + n("early") + n("edge_ethic") + n("edge_civic")
+            - 2*n("site_inward") - caution - 2*n("site_post_unclear")),
+        ("mega", 1 + 2*n("late") + n("lab_civic") + n("lab_ethic") + n("site_inward")
+            - caution - 2*n("site_mega_unclear")),
+    ];
+    options.into_iter().enumerate()
+        .filter(|(_, (kind,_))| f.contains(&format!("site_{kind}")))
+        .max_by_key(|(i,(_,score))| (*score,draws[*i]))
+        .map(|(_, (kind,_))| kind)
+}
+
 // Local, additive opportunity costs. Distinct social axes outrank one
 // observation. Missing intelligence never implies safety or weakness.
 // Err is an intentional abstention, not a failed delivery. Only the fixed
@@ -344,6 +370,7 @@ fn compile(log: &str, civil_window: bool, nonce: Ticket) -> Result<(String, Prop
     let mut orders = String::from("if = { limit = { sh_player28 = yes }\n");
     let mut plans = Proposals::new();
     let mut questions = BTreeSet::new();
+    let mut sites = Proposals::new();
     let mut skipped = 0usize;
     for (id, facts) in decode(log)? {
         let modes = ["civil","war","muster","recover"].into_iter().filter(|m| facts.contains(*m)).count();
@@ -357,6 +384,9 @@ fn compile(log: &str, civil_window: bool, nonce: Ticket) -> Result<(String, Prop
             match choose(&facts,id) {
                 Ok((plan, verify)) => {
                     if verify { questions.insert(id); }
+                    if plan == "edge" {
+                        if let Some(kind) = project(&facts, id) { sites.insert(id, kind); }
+                    }
                     plan
                 }
                 Err(reason) => {
@@ -383,7 +413,7 @@ fn compile(log: &str, civil_window: bool, nonce: Ticket) -> Result<(String, Prop
     if !plans.is_empty() {
         orders.push_str(" every_country = { limit = { has_country_flag = sh_ticket39 is_ai = yes }\n");
         let mut rows: Vec<_> = plans.iter().map(|(&ticket,&axis)| (ticket,axis)).collect();
-        route(&mut orders, &mut rows, &questions, 0);
+        route(&mut orders, &mut rows, &questions, &sites, 0);
         orders.push_str(" }\n");
     }
     orders.push_str(&format!(" log = \"SIHAI39_IMPORTED {a} {b} {c} {d}\"\n}}\n"));
@@ -392,7 +422,7 @@ fn compile(log: &str, civil_window: bool, nonce: Ticket) -> Result<(String, Prop
 
 // Split near the median on a coordinate with a real gap. Equal values
 // always go to the same child. Bound script nesting even on skewed data.
-fn route(out: &mut String, rows: &mut [(Ticket, &'static str)], questions: &BTreeSet<Ticket>, depth: usize) {
+fn route(out: &mut String, rows: &mut [(Ticket, &'static str)], questions: &BTreeSet<Ticket>, sites: &Proposals, depth: usize) {
     let keys = ['a','b','c','d'];
     if rows.len() > 6 && depth < 8 {
         let n = rows.len();
@@ -405,9 +435,9 @@ fn route(out: &mut String, rows: &mut [(Ticket, &'static str)], questions: &BTre
                 let split = rows[i].0[index];
                 out.push_str(&format!("if = {{ limit = {{ check_variable = {{ which = sh_ticket39_{key} value < {split} }} }}\n"));
                 let (left,right) = rows.split_at_mut(i);
-                route(out,left,questions,depth+1);
+                route(out,left,questions,sites,depth+1);
                 out.push_str("}\nelse = {\n");
-                route(out,right,questions,depth+1);
+                route(out,right,questions,sites,depth+1);
                 out.push_str("}\n");
                 return;
             }
@@ -421,7 +451,10 @@ fn route(out: &mut String, rows: &mut [(Ticket, &'static str)], questions: &BTre
             out.push_str(&format!(" check_variable = {{ which = sh_ticket39_{key} value = {value} }}\n"));
         }
         let effect = if axis.starts_with("cover_") { "sh_cover54_accept" } else if AXES.contains(&axis) { "sh_bridge39_accept" } else { "sh_posture42_accept" };
-        if questions.contains(&id) {
+        if let Some(kind) = sites.get(&id) {
+            let verify = if questions.contains(&id) { "yes" } else { "no" };
+            out.push_str(&format!("}} sh_site63_accept = {{ PROJECT = {kind} VERIFY = {verify} }} }}\n"));
+        } else if questions.contains(&id) {
             out.push_str(&format!("}} sh_question62_accept = {{ AXIS = {axis} }} }}\n"));
         } else {
             out.push_str(&format!("}} {effect} = {{ AXIS = {axis} }} }}\n"));

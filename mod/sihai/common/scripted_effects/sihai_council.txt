@@ -3,6 +3,10 @@
 # An older modifier still present on a subsequent launch can extend
 # our own abstention but cannot shorten the vanilla interval.
 sh_council28_remember = {
+    sh_council63_remember = { TOPIC = $TOPIC$ RESULT = $TOPIC$_finish }
+}
+# Legacy psionic agendas place the patron suffix after "finish".
+sh_council63_remember = {
     # Compare the first subsequent launch with our own requested topic.
     # Before selection the finish modifier must have been absent. A new
     # match still does not prove who launched it or that it was uninterrupted.
@@ -10,7 +14,7 @@ sh_council28_remember = {
         limit = { has_country_flag = sh_council35_pending_$TOPIC$ }
         remove_country_flag = sh_council35_pending_$TOPIC$
         if = {
-            limit = { has_modifier = agenda_$TOPIC$_finish }
+            limit = { has_modifier = agenda_$RESULT$ }
             log = "SIHAI COUNCIL observed finish agenda_$TOPIC$"
         }
         else = {
@@ -19,13 +23,22 @@ sh_council28_remember = {
         }
     }
     if = {
-        limit = { has_modifier = agenda_$TOPIC$_finish }
+        limit = { has_modifier = agenda_$RESULT$ }
         set_timed_country_flag = { flag = sh_council28_lock_$TOPIC$ days = 10830 }
     }
 }
 sh_council28_select = {
+    sh_council63_select = { TOPIC = $TOPIC$ RESULT = $TOPIC$_finish }
+}
+sh_council63_select = {
     if = {
-        limit = { sh_council28_room = yes NOT = { has_modifier = agenda_$TOPIC$_finish } }
+        limit = {
+            sh_council28_room = yes
+            NOR = {
+                has_country_flag = sh_council28_lock_$TOPIC$
+                has_modifier = agenda_$RESULT$
+            }
+        }
         set_council_agenda = agenda_$TOPIC$
         if = {
             limit = { has_agenda_selected = agenda_$TOPIC$ }
@@ -35,5 +48,33 @@ sh_council28_select = {
             log = "SIHAI COUNCIL selected agenda_$TOPIC$"
         }
         else = { log = "SIHAI COUNCIL selection unconfirmed agenda_$TOPIC$" }
+    }
+}
+
+# One place in the agenda draw for the whole family. Never select a
+# patron or assign a covenant. Use the current stock eligibility flags.
+sh_psi63_select = {
+    if = {
+        limit = { has_shroud_dlc = yes }
+        sh_council28_select = { TOPIC = psionic_supremacy_shroud }
+    }
+    else_if = {
+        limit = { has_country_flag = composer_covenant_confirmed }
+        sh_council63_select = { TOPIC = psionic_supremacy_composer RESULT = psionic_supremacy_finish_composer }
+    }
+    else_if = {
+        limit = { has_country_flag = instrument_covenant_confirmed }
+        sh_council63_select = { TOPIC = psionic_supremacy_instrument RESULT = psionic_supremacy_finish_instrument }
+    }
+    else_if = {
+        limit = { has_country_flag = eater_covenant_confirmed }
+        sh_council63_select = { TOPIC = psionic_supremacy_eater RESULT = psionic_supremacy_finish_eater }
+    }
+    else_if = {
+        limit = { has_country_flag = whisperers_covenant_confirmed }
+        sh_council63_select = { TOPIC = psionic_supremacy_whisperers RESULT = psionic_supremacy_finish_whisperers }
+    }
+    else = {
+        sh_council63_select = { TOPIC = psionic_supremacy RESULT = psionic_supremacy_finish_no_covenant }
     }
 }

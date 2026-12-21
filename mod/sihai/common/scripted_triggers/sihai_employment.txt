@@ -20,7 +20,7 @@ sh_staff28_room = {
     }
 }
 # PLANET, ROOT country. Vacancy, eligibility and residence must coincide.
-# Size is the size of a candidate group, not a promise of hires.
+# Sum eligible residents on this planet only. Actual hires are read later.
 sh_staff28_site = {
     is_colony = yes
     is_owned_by = root
@@ -48,15 +48,18 @@ sh_staff28_site = {
     sh_staff28_labour = { JOB = $JOB$ MIN = $MIN$ }
 }
 
-# PLANET. Candidate size is in population units, not a promise of hires.
+# PLANET. Pool smaller eligible groups, checking each one's own rights,
+# job eligibility and habitability before counting it. One job per review.
 sh_staff28_labour = {
     free_jobs_of_type = { job = $JOB$ include_deprioritized_jobs = no value >= $MIN$ }
-    any_owned_pop_group = {
-        pop_group_size >= 50
-        OR = { is_unemployed = yes has_civilian_job_category = yes }
-        is_being_assimilated = no
-        can_work_specific_job = $JOB$
-        prev = { habitability = { who = prev value >= 0.65 } }
+    count_owned_pop_amount = {
+        count >= 50
+        limit = {
+            OR = { is_unemployed = yes has_civilian_job_category = yes }
+            is_being_assimilated = no
+            can_work_specific_job = $JOB$
+            prev = { habitability = { who = prev value >= 0.65 } }
+        }
     }
 }
 
@@ -188,68 +191,53 @@ sh_staff31_steel = {
     any_owned_colony = { exists = planet planet = { sh_staff31_foundry = yes } }
 }
 
-# Weigh only the locally available group, not its employed neighbours.
-sh_staff39_miner = {
-    any_owned_pop_group = {
-        pop_group_size >= 50
-        OR = { is_unemployed = yes has_civilian_job_category = yes }
-        is_being_assimilated = no
-        can_work_specific_job = miner
-        OR = { has_trait = trait_industrious has_trait = trait_robot_power_drills }
-        prev = { habitability = { who = prev value >= 0.8 } }
+# Planet. In an expansion comparison and at a real vacancy, sum only
+# unemployed groups with the right skill, rights and local habitability.
+# Civilians are still eligible for a general review. Do not stack their
+# aptitude on a different species' unemployment preference.
+sh_skill63_available = {
+    count_owned_pop_amount = {
+        count >= 50
+        limit = {
+            is_unemployed = yes
+            is_being_assimilated = no
+            can_work_specific_job = $JOB$
+            sh_skill63_$JOB$ = yes
+            prev = { habitability = { who = prev value >= $HAB$ } }
+        }
     }
 }
-
-# Weigh only the locally available group, not its employed neighbours.
-sh_staff39_farmer = {
-    any_owned_pop_group = {
-        pop_group_size >= 50
-        OR = { is_unemployed = yes has_civilian_job_category = yes }
-        is_being_assimilated = no
-        can_work_specific_job = farmer
-        OR = { has_trait = trait_agrarian has_trait = trait_robot_harvesters }
-        prev = { habitability = { who = prev value >= 0.8 } }
-    }
-}
-
-# Weigh only the locally available group, not its employed neighbours.
-sh_staff39_technician = {
-    any_owned_pop_group = {
-        pop_group_size >= 50
-        OR = { is_unemployed = yes has_civilian_job_category = yes }
-        is_being_assimilated = no
-        can_work_specific_job = technician
-        OR = { has_trait = trait_ingenious has_trait = trait_robot_superconductive }
-        prev = { habitability = { who = prev value >= 0.8 } }
-    }
-}
+sh_staff39_miner = { sh_skill63_available = { JOB = miner HAB = 0.8 } }
+sh_staff39_farmer = { sh_skill63_available = { JOB = farmer HAB = 0.8 } }
+sh_staff39_technician = { sh_skill63_available = { JOB = technician HAB = 0.8 } }
 
 sh_staff39_industry = {
-    any_owned_pop_group = {
-        pop_group_size >= 50
-        OR = { is_unemployed = yes has_civilian_job_category = yes }
-        is_being_assimilated = no
-        can_work_specific_job = $JOB$
-        OR = {
-            has_trait = trait_natural_machinist
-            has_trait = trait_cyborg_creed_of_construction
-            has_trait = trait_cyborg_ritualistic_implants
-            has_trait = trait_robot_mote_powered_tools
-            has_trait = trait_malleable_forge
-            has_trait = trait_adaptive_forge
+    count_owned_pop_amount = {
+        count >= 50
+        limit = {
+            is_unemployed = yes
+            is_being_assimilated = no
+            can_work_specific_job = $JOB$
+            OR = {
+                has_trait = trait_natural_machinist
+                has_trait = trait_cyborg_creed_of_construction
+                has_trait = trait_cyborg_ritualistic_implants
+                has_trait = trait_robot_mote_powered_tools
+                has_trait = trait_malleable_forge
+                has_trait = trait_adaptive_forge
+            }
+            prev = { habitability = { who = prev value >= 0.8 } }
         }
-        prev = { habitability = { who = prev value >= 0.8 } }
     }
 }
-
-# Prefer an actual unemployed group over moving employed civilians.
-# Keep ordinary fallback choices for worlds with fragmented populations.
 sh_staff46_idle_group = {
-    any_owned_pop_group = {
-        is_unemployed = yes
-        is_being_assimilated = no
-        pop_group_size >= 50
-        can_work_specific_job = $JOB$
-        prev = { habitability = { who = prev value >= 0.65 } }
+    count_owned_pop_amount = {
+        count >= 50
+        limit = {
+            is_unemployed = yes
+            is_being_assimilated = no
+            can_work_specific_job = $JOB$
+            prev = { habitability = { who = prev value >= 0.65 } }
+        }
     }
 }

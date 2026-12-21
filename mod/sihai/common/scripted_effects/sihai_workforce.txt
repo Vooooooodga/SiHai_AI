@@ -38,6 +38,10 @@ sh_redirect_world = {
                     limit = { has_designation = col_foundry }
                     sh_crew31_start = { JOB = foundry }
                 }
+                else_if = {
+                    limit = { has_designation = col_research }
+                    sh_lab63_count = { TOTAL = sh_crew31_before }
+                }
                 sh_dev_begin = { TYPE = $TYPE$ PRODUCT = $PRODUCT$ }
                 set_timed_planet_flag = { flag = sh_local_rest@root days = 3600 }
                 set_timed_planet_flag = { flag = sh_process@root days = 260 }

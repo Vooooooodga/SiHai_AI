@@ -71,6 +71,10 @@ sh_cancel_session = {
 }
 
 sh_end_plan = {
+    remove_country_flag = sh_site63_served
+    remove_country_flag = sh_site63_colony
+    remove_country_flag = sh_site63_post
+    remove_country_flag = sh_site63_mega
     sh_bill44_clear = yes
     sh_task290_release = yes
     sh_account28_close = yes
@@ -619,8 +623,58 @@ sh_bill44_bind = {
     }
 }
 
+# One objective for the life of a site bill. Bind it before a debate so
+# a new recommendation cannot rewrite the question put to the assembly.
+sh_site63_bind = {
+    remove_country_flag = sh_site63_served
+    remove_country_flag = sh_site63_colony
+    remove_country_flag = sh_site63_post
+    remove_country_flag = sh_site63_mega
+    if = {
+        limit = { has_country_flag = sh_bill44_bound has_country_flag = sh_site63_guide_post }
+        set_timed_country_flag = { flag = sh_site63_post days = 480 }
+    }
+    else_if = {
+        limit = { has_country_flag = sh_bill44_bound has_country_flag = sh_site63_guide_mega }
+        set_timed_country_flag = { flag = sh_site63_mega days = 480 }
+    }
+    else_if = {
+        limit = { has_country_flag = sh_bill44_bound has_country_flag = sh_site63_guide_colony }
+        set_timed_country_flag = { flag = sh_site63_colony days = 480 }
+    }
+    # A new local opportunity within an existing direction still has to
+    # compete for a single purpose. Never redraw a rejected recommendation.
+    else_if = {
+        limit = { sh_site63_colony_open = yes }
+        set_timed_country_flag = { flag = sh_site63_colony days = 480 }
+    }
+    else_if = {
+        limit = { sh_site63_post_open = yes }
+        set_timed_country_flag = { flag = sh_site63_post days = 480 }
+    }
+    else_if = {
+        limit = { sh_large_project = yes }
+        set_timed_country_flag = { flag = sh_site63_mega days = 480 }
+    }
+}
+
 # Recheck both immediate and deferred ratification without reopening the vote.
 sh_enact = {
+    # Older saves may contain an unbound proposal in an unfinished vote.
+    # Use current eligibility once, never reinterpret a live project.
+    if = {
+        limit = {
+            has_country_flag = sh_bill_site
+            sh_028_active = yes
+            NOR = {
+                has_country_flag = sh_plan_live
+                has_country_flag = sh_site63_colony
+                has_country_flag = sh_site63_mega
+                has_country_flag = sh_site63_post
+            }
+        }
+        sh_site63_bind = yes
+    }
     if = {
         limit = {
             has_global_flag = sh_runtime40_ready
@@ -628,6 +682,7 @@ sh_enact = {
             sh_direction41_single = yes
             sh_mode30_civil = yes
             sh_bill_safe = yes
+            sh_site63_authorised = yes
         }
         if = {
             limit = { has_country_flag = sh_bill44_bound }
@@ -637,6 +692,12 @@ sh_enact = {
             if = { limit = { has_country_flag = sh_bill_firm } log = "SIHAI44 ENACT firm \\[This.sh_bill44_a] \\[This.sh_bill44_b] \\[This.sh_bill44_c] \\[This.sh_bill44_d]" }
             if = { limit = { has_country_flag = sh_bill_pact } log = "SIHAI44 ENACT pact \\[This.sh_bill44_a] \\[This.sh_bill44_b] \\[This.sh_bill44_c] \\[This.sh_bill44_d]" }
             if = { limit = { has_country_flag = sh_bill_site } log = "SIHAI44 ENACT site \\[This.sh_bill44_a] \\[This.sh_bill44_b] \\[This.sh_bill44_c] \\[This.sh_bill44_d]" }
+            if = {
+                limit = { has_country_flag = sh_bill_site }
+                if = { limit = { has_country_flag = sh_site63_colony } log = "SIHAI44 PURPOSE colony \\[This.sh_bill44_a] \\[This.sh_bill44_b] \\[This.sh_bill44_c] \\[This.sh_bill44_d]" }
+                else_if = { limit = { has_country_flag = sh_site63_post } log = "SIHAI44 PURPOSE post \\[This.sh_bill44_a] \\[This.sh_bill44_b] \\[This.sh_bill44_c] \\[This.sh_bill44_d]" }
+                else_if = { limit = { has_country_flag = sh_site63_mega } log = "SIHAI44 PURPOSE mega \\[This.sh_bill44_a] \\[This.sh_bill44_b] \\[This.sh_bill44_c] \\[This.sh_bill44_d]" }
+            }
             if = { limit = { has_country_flag = sh_bill_claim } log = "SIHAI44 ENACT claim \\[This.sh_bill44_a] \\[This.sh_bill44_b] \\[This.sh_bill44_c] \\[This.sh_bill44_d]" }
         }
         else = { log = "SIHAI44 CARRY existing_direction" }
@@ -645,6 +706,16 @@ sh_enact = {
         country_event = { id = sihaiwater.142 days = 12 }
         set_timed_country_flag = { flag = sh_plan_live days = 365 }
         set_timed_country_flag = { flag = sh_plan_midpoint days = 210 }
+        # Sample once. An existing colony ship can support the objective
+        # without another grant. It does not count as a landing.
+        if = {
+            limit = {
+                has_country_flag = sh_bill_site
+                has_country_flag = sh_site63_colony
+                any_owned_fleet = { is_ship_class = shipclass_colonizer }
+            }
+            set_timed_country_flag = { flag = sh_site63_served days = 365 }
+        }
         if = { limit = { sh_028_active = yes } sh_office28_allocate = yes }
         if = {
             limit = { sh_028_active = yes is_difficulty > 2 }
@@ -672,6 +743,20 @@ sh_enact = {
     }
 }
 
+# Only the first matching observation is attributable to this proposal's
+# window. Do not replay it as a command or call it a completed building.
+sh_site63_observe = {
+    if = {
+        limit = {
+            has_country_flag = sh_site63_$PROJECT$
+            has_country_flag = sh_bill44_bound
+            has_country_flag = sh_bill44_enacted
+            NOT = { has_country_flag = sh_progress_site }
+        }
+        log = "SIHAI44 WORK $PROJECT$ \\[This.sh_bill44_a] \\[This.sh_bill44_b] \\[This.sh_bill44_c] \\[This.sh_bill44_d]"
+    }
+}
+
 # Only completed agendas and adopted traditions protect an active unity
 # plan at the second output review. A hire is not a completed reform.
 sh_civic44_observe = {
@@ -688,7 +773,9 @@ sh_civic44_observe = {
 sh_review_bill = {
     if = { limit = { has_country_flag = sh_trace44_live } log = "SIHAI44 STEP submitted \\[This.sh_trace44_a] \\[This.sh_trace44_b] \\[This.sh_trace44_c] \\[This.sh_trace44_d]" }
     sh_bill44_bind = yes
+    if = { limit = { has_country_flag = sh_bill_site } sh_site63_bind = yes }
     if = { limit = { sh_bill41_aligned = no } sh_end_plan = yes log = "SIHAI PLAN direction mismatch" }
+    else_if = { limit = { sh_site63_authorised = no } sh_end_plan = yes log = "SIHAI PLAN expansion no longer feasible" }
     else_if = { limit = { sh_mandate28_scrutiny = yes } sh_mandate28_defer = yes }
     else_if = { limit = { sh_needs_signoff = yes } sh_signoff = yes }
     else_if = {

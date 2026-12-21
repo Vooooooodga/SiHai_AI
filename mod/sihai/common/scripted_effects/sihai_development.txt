@@ -103,6 +103,41 @@ sh_crew31_count = {
         }
     }
 }
+# Planet. The research tag also counts other occupations. Sum the three
+# real jobs once per reading. Require all three counters, including zero.
+# Scratch values never survive the current effect. Existing site cleanup
+# owns the total, exactly as for other specialisations.
+sh_lab63_count = {
+    if = { limit = { is_variable_set = $TOTAL$ } clear_variable = $TOTAL$ }
+    export_trigger_value_to_variable = {
+        trigger = num_assigned_jobs
+        parameters = { job = engineer }
+        variable = sh_lab63_engineering
+    }
+    export_trigger_value_to_variable = {
+        trigger = num_assigned_jobs
+        parameters = { job = physicist }
+        variable = sh_lab63_physics
+    }
+    export_trigger_value_to_variable = {
+        trigger = num_assigned_jobs
+        parameters = { job = biologist }
+        variable = sh_lab63_biology
+    }
+    if = {
+        limit = {
+            is_variable_set = sh_lab63_engineering
+            is_variable_set = sh_lab63_physics
+            is_variable_set = sh_lab63_biology
+        }
+        set_variable = { which = $TOTAL$ value = sh_lab63_engineering }
+        change_variable = { which = $TOTAL$ value = sh_lab63_physics }
+        change_variable = { which = $TOTAL$ value = sh_lab63_biology }
+    }
+    if = { limit = { is_variable_set = sh_lab63_engineering } clear_variable = sh_lab63_engineering }
+    if = { limit = { is_variable_set = sh_lab63_physics } clear_variable = sh_lab63_physics }
+    if = { limit = { is_variable_set = sh_lab63_biology } clear_variable = sh_lab63_biology }
+}
 sh_crew31_update = {
     if = { limit = { is_variable_set = sh_crew31_now } clear_variable = sh_crew31_now }
     if = {
@@ -138,6 +173,17 @@ sh_crew31_update = {
         else_if = {
             limit = { has_carrier_flag = sh_crew31_foundry from = { is_gestalt = no } }
             sh_crew31_count = { JOB = foundry }
+        }
+        else_if = {
+            limit = {
+                has_carrier_flag = sh_eval_col_research
+                has_designation = col_research
+                from = { is_gestalt = no has_country_flag = sh_dev_research }
+                has_current_purge = no
+                is_under_colonization = no
+                planet_devastation < 10
+            }
+            sh_lab63_count = { TOTAL = sh_crew31_now }
         }
     }
 }
@@ -239,7 +285,6 @@ sh_dev_compare = {
                     root = {
                         NOR = {
                             has_carrier_flag = sh_ore28_review@from
-                            has_carrier_flag = sh_eval_col_research
                             AND = { is_variable_set = sh_crew31_before is_variable_set = sh_crew31_now }
                         }
                     }
@@ -255,10 +300,9 @@ sh_dev_compare = {
                     limit = {
                         root = {
                             check_variable = { which = sh_dev_jobs_after value > sh_dev_jobs_before }
-                            # Separate the mineral project, a multi-field lab
-                            # and sites with a recorded primary occupation.
+                            # A legacy lab without a headcount baseline is
+                            # skipped above, not treated as a successful hire.
                             OR = {
-                                has_carrier_flag = sh_eval_col_research
                                 AND = {
                                     has_carrier_flag = sh_ore28_review@from
                                     num_assigned_jobs = { job = miner value > sh_ore28_miners }
@@ -290,7 +334,6 @@ sh_dev_compare = {
                         root = {
                             check_variable = { which = sh_dev_jobs_after value <= sh_dev_jobs_before }
                             OR = {
-                                has_carrier_flag = sh_eval_col_research
                                 AND = {
                                     has_carrier_flag = sh_ore28_review@from
                                     num_assigned_jobs = { job = miner value <= sh_ore28_miners }
