@@ -173,8 +173,17 @@ country_event = {
                 limit = { sh_role44_hold = yes }
                 log = "SIHAI ROLE defender requires equal reserve [Root.GetName] / [From.GetName]"
             }
+            # Exclude a sole heavy reserve before drawing a wing. Leave the
+            # independent reserve, local defence and route vetoes in place.
+            sh_aid75_scan = yes
+            if = {
+                limit = { check_variable = { which = sh_aid75_first value = 0 } }
+                log = "SIHAI AID no eligible home reserve"
+            }
             random_owned_fleet = {
-                limit = { sh_sortie28_fleet = yes }
+                limit = { sh_sortie28_fleet = yes sh_aid75_spare = yes }
+                # A candidate only. Neither a promise nor a departure.
+                log = "SIHAI AID candidate with reserve"
                 if = {
                     limit = {
                         sh_sortie28_reserve = yes
@@ -243,6 +252,9 @@ country_event = {
                 }
                 else = { log = "SIHAI AID reserve, route or capital veto [Root.GetName]" }
             }
+            # Also clean up if the eligible set was empty or the AI declined.
+            clear_variable = sh_aid75_first
+            clear_variable = sh_aid75_second
             if = {
                 limit = { NOT = { has_country_flag = sh_sortie28_live } }
                 remove_country_flag = sh_aid28_delivery remove_country_flag = sh_call44_sampled

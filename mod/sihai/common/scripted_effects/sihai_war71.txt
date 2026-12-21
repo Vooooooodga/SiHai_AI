@@ -379,3 +379,30 @@ sh_war72_commit = {
         sh_posture42_accept = { AXIS = relief }
     }
 }
+
+# .566 has already verified that BOTH fleets are in FROMFROM's system
+# and that THIS owns the system and controls a national combatant there.
+# A second callback for the same encounter must not create a second raid.
+# These are memories of our own territory, never estimates of a rival.
+sh_war75_record_home = {
+    if = {
+        limit = { fromfrom.solar_system = { is_capital_system = yes } }
+        if = {
+            limit = { NOT = { has_country_flag = sh_war75_capital } }
+            log = "SIHAI75 FRONT capital contact"
+        }
+        remove_country_flag = sh_war75_capital
+        set_timed_country_flag = { flag = sh_war75_capital days = 360 }
+    }
+    else_if = {
+        limit = {
+            has_country_flag = sh_war75_contact
+            NOT = { has_country_flag = sh_home53_recent }
+        }
+        remove_country_flag = sh_war75_repeat
+        set_timed_country_flag = { flag = sh_war75_repeat days = 360 }
+        log = "SIHAI75 FRONT renewed contact"
+    }
+    remove_country_flag = sh_war75_contact
+    set_timed_country_flag = { flag = sh_war75_contact days = 360 }
+}

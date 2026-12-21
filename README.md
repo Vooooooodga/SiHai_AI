@@ -1,6 +1,6 @@
 # 四海 AI
 
-《群星》4.6.2 单机试玩版 **0.74.0**。电脑帝国会选一个长期方向，在战争或资源危机时调整优先级，再检查项目是否有进展。
+《群星》4.6.2 单机试玩版 **0.75.0**。电脑帝国会选一个长期方向，在战争或资源危机时调整优先级，再检查项目是否有进展。
 
 **[下载试玩包](https://raw.githubusercontent.com/Vooooooodga/SiHai_AI/main/playtest/SihaiAI-playtest.zip)** · [安装和旧档](FRIENDS.zh.md) · [具体变化](CHANGES_FOR_PLAYERS.md)
 
@@ -8,4 +8,4 @@ Windows 和 Mac 共用一个包。解压后把 `mod` 里的两项放到《群星
 
 点击左上角国旗，在修正栏查看四海版本。首都 → 决议 → 运行状态与规则，可查看本次是否已有电脑帝国采纳方案。
 
-本版优先处理供应恢复后搁置的项目，以及矿区增员却没增产的问题。Mac 和 Windows 均待实机验收。[测试范围与限制](research/NATIVE-074.zh.md)
+本土遇袭后，电脑帝国会检查能否留兵守家。收到盟友警报时，有些文明还会核对自己遭到的领土宣称。Mac 和 Windows 均待实机验收。[测试范围与限制](research/NATIVE-075.zh.md)

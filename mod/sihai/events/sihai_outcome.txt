@@ -56,6 +56,7 @@ country_event = {
                 fromfrom.solar_system.owner = { is_same_value = root }
                 fromfrom = { sh_refit28_national = { COUNTRY = root } }
             }
+            sh_war75_record_home = yes
             set_timed_country_flag = { flag = sh_home53_recent days = 100 }
         }
         else_if = {
@@ -64,7 +65,10 @@ country_event = {
                 fromfrom.solar_system.owner = { is_same_value = from }
                 fromfromfrom = { sh_refit28_national = { COUNTRY = from } }
             }
-            from = { set_timed_country_flag = { flag = sh_home53_recent days = 100 } }
+            from = {
+                sh_war75_record_home = yes
+                set_timed_country_flag = { flag = sh_home53_recent days = 100 }
+            }
         }
 
         if = {

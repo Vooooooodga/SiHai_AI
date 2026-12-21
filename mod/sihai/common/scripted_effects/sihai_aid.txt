@@ -264,3 +264,26 @@ sh_aid46_notify = {
     }
     log = "SIHAI AID player witnessed allied combat \\[Root.GetName] / \\[From.GetName]"
 }
+
+# ROOT responder, once inside .443 after the readiness and target checks.
+# Read the two strongest available domestic reserves in one scan. An
+# otherwise eligible wing cannot protect itself. Never remember fleet IDs,
+# choose a destination, change an order, or inspect a foreign reserve.
+sh_aid75_scan = {
+    set_variable = { which = sh_aid75_first value = 0 }
+    set_variable = { which = sh_aid75_second value = 0 }
+    every_owned_fleet = {
+        limit = { sh_sortie28_available = yes fleet_power > 1000 sh_aid75_rear = yes }
+        root = {
+            if = {
+                limit = { check_variable = { which = sh_aid75_first value <= prev.trigger:fleet_power } }
+                set_variable = { which = sh_aid75_second value = sh_aid75_first }
+                set_variable = { which = sh_aid75_first value = prev.trigger:fleet_power }
+            }
+            else_if = {
+                limit = { check_variable = { which = sh_aid75_second value < prev.trigger:fleet_power } }
+                set_variable = { which = sh_aid75_second value = prev.trigger:fleet_power }
+            }
+        }
+    }
+}

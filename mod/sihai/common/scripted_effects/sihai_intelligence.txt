@@ -10,6 +10,26 @@ sh_probe_drop = {
 # Recontact never reactivates old selectors or a political authorization.
 # Leave historical diplomatic penalties, attention locks and vanilla tasks alone.
 sh_probe_disconnect = {
+    # Retire only THIS channel, including when the same border immediately
+    # makes contact again. Never release the 80-day wait here: the ordinary
+    # day-one hearing must not slip through. The scheduled hearing will see
+    # its missing address and withdraw the original proposal without a draw.
+    if = {
+        limit = {
+            has_country_flag = sh_i72_wait
+            OR = {
+                has_country_flag = sh_i72_ai@$PEER$
+                has_country_flag = sh_i72_human@$PEER$
+            }
+        }
+        remove_country_flag = sh_question62_due
+        log = "SIHAI INQUIRY frontier address retired"
+    }
+    remove_country_flag = sh_i72_ai@$PEER$
+    remove_country_flag = sh_i72_human@$PEER$
+    remove_country_flag = sh_i72_read@$PEER$
+    remove_country_flag = sh_i72_blank@$PEER$
+    remove_country_flag = sh_question62_seen@$PEER$
     if = {
         limit = { has_country_flag = sh_consult70_witness@$PEER$ }
         # This partner supplied no information about the observer's own

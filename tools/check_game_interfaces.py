@@ -383,6 +383,14 @@ def check_aid(base,local,docs,events,effects,triggers,links,ids):
     sequence(events[443],'sh_028_active = yes','sh_aid28_channel = yes','sh_sortie28_ready = yes',
              'fromfrom = { sh_sortie28_target = yes }','random_owned_fleet','sh_sortie28_fleet = yes',
              'sh_sortie28_reserve = yes','can_access_system = fromfrom','sh_sortie39_flank = yes','sh_aid46_capital = yes','random_list','sh_sortie28_send = yes')
+    sequence(events[443],'sh_aid75_scan = yes','random_owned_fleet','sh_sortie28_fleet = yes',
+             'sh_aid75_spare = yes','sh_sortie28_reserve = yes','sh_sortie28_send = yes',
+             'clear_variable = sh_aid75_first','clear_variable = sh_aid75_second')
+    need(triggers['sh_aid75_rear'],'sh_role44_hold = no','has_hyperlane_to = root.capital_scope.solar_system')
+    need(triggers['sh_aid75_spare'],'sh_aid75_second value >= prev.trigger:fleet_power',
+         'sh_aid75_first value >= prev.trigger:fleet_power')
+    need(effects['sh_aid75_scan'],'every_owned_fleet','which = sh_aid75_second value = sh_aid75_first',
+         'which = sh_aid75_first value = prev.trigger:fleet_power')
     sequence(effects['sh_sortie28_send'],'sh_aid28_accept = yes',
              'sh_sortie28_rest days = 720','sh_sortie28_live days = 100','sh_sortie28_sent@owner days = 100',
              'sh_sortie28_origin@prev','sh_sortie28_dest@prev')
@@ -1705,6 +1713,17 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
            'id = sihaiwater.7112 days = 80 scopes = { from = prev }')
     pieces(triggers['sh_i72_observed'],'sh_observe@prev value > 20','sh_question62_case = { PEER = prev }')
     pieces(triggers['sh_i72_current'],'sh_i72_sponsor@ruler','sh_i72_human@from','sh_i72_ai@from','sh_adopt65_changed = no')
+    for key in ('sh_i72_ai','sh_i72_human','sh_i72_read','sh_i72_blank','sh_question62_seen'):
+        pieces(triggers['sh_contact_memory'],'has_country_flag = '+key+'@$PEER$')
+        pieces(effects['sh_probe_disconnect'],'remove_country_flag = '+key+'@$PEER$')
+    expect('remove_country_flag = sh_i72_wait' not in effects['sh_probe_disconnect'],
+           'Disconnection must not start an early vote')
+    pieces(triggers['sh_i75_local_pressure'],'sh_incoming_claim@from value > 900','sh_repeated_claim@from value > 360')
+    pieces(triggers['sh_i75_actionable'],'sh_i75_local_pressure = yes','sh_role44_verify = no',
+           'flag = sh_consult70_weaker value > 60','sh_temper31_careful')
+    pieces(triggers['sh_i72_partner_caution'],'sh_i75_actionable = yes')
+    for event in (229,231):
+        pieces(bodies[event],'OR = { relative_power = { who = from category = fleet value < equivalent } relative_power = { who = from category = fleet value >= equivalent } }')
     pieces(triggers['sh_i72_partner_caution'],'sh_consult70_pair = { PEER = from }','sh_rep28_reliable = { PEER = prev }')
     pieces(bodies[7112],'has_country_flag = sh_n71_hearing','has_country_flag = sh_i72_wait',
            'remove_country_flag = sh_i72_wait','sh_i72_current = no','sh_trend_fresh = { PEER = from INTEL = relative_fleet }',
@@ -1744,6 +1763,18 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
     pieces(bodies[6101],'flag = sh_war72_gap days = 100')
     pieces(bodies[6102],'flag = sh_war72_lost days = 100')
     civil, regular = effects['sh_civil71_plan'], effects['sh_c71_regular']
+    review75 = effects['sh_c75_review']
+    pieces(review75,'sh_ward32_placement = yes','sh_assim32_housing = yes','sh_direction34_review = yes',
+           'which = sh_c71_home value > 99999','which = sh_c71_lab value > 99999')
+    expect(set(re.findall(r'sh_c75_reason = \{ KIND = (\w+) \}',review75)) ==
+           set('ward assimilation legion swarm purifier parliament technocracy'.split()),'Missing doctrine')
+    expect(regular.index('sh_c71_identity = { AXIS = lab') < regular.index('sh_c75_review = yes')
+           < regular.index('sh_c71_sites = yes'),'Review must precede site choice')
+    pieces(regular,'limit = { NOT = { has_country_flag = sh_course48_term } } sh_c75_review = yes')
+    pieces(effects['sh_c71_sites'],'NOT = { has_country_flag = sh_c75_settle }',
+           'NOT = { has_country_flag = sh_c75_review_claim }')
+    for flag in ('settle','refit','review_claim'):
+        pieces(effects['sh_c71_release'],'remove_country_flag = sh_c75_'+flag)
     identity, output = effects['sh_c71_identity'], effects['sh_c71_observe']
     war, compare, port = effects['sh_war71_plan'], effects['sh_war71_compare'], effects['sh_war71_check_port']
     pieces(bodies[7110],'sh_028_active = yes','is_nomadic = no sh_mode30_civil = yes',
@@ -1886,7 +1917,7 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
         pieces(triggers['sh_posture42_'+k],'sh_front64_free = yes')
     pieces(triggers['sh_posture42_can_relief'],'has_country_flag = sh_call44_sampled','sh_front64_aid = yes sh_loss53 = no')
     pieces(triggers['sh_sortie28_ready'],'sh_posture42_press = no')
-    pieces(triggers['sh_force61_ready'],'is_in_combat = no')
+    pieces(triggers['sh_force75_line'],'is_in_combat = no')
     pieces(bodies[443],'sh_sortie64_local_cover = yes')
     pieces(triggers['sh_sortie64_local_cover'],'has_starbase_module = shipyard','is_colony = yes',
            'NOT = { is_same_value = prevprev }','fleet_power >= prevprev.trigger:fleet_power')
@@ -1956,12 +1987,25 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
         pieces(war,'sh_posture42_can_'+option+' = yes sh_war71_preserve = no',
                'sh_posture42_accept = { AXIS = '+option+' }','sh_posture42_accept = { AXIS = '+fallback+' }')
     pieces(rules('script_values')['sh_line61_floor'],'add = trigger:fleet_power mult = 0.20')
-    pieces(triggers['sh_force61_ready'],'sh_refit28_national = { COUNTRY = prev }',
+    pieces(triggers['sh_force75_line'],'sh_refit28_national = { COUNTRY = prev }',
            'is_mobile = yes','exists = solar_system','is_disabled = no','is_upgrading = no',
            'is_being_repaired = no','sh_refit28_command = no','has_fleet_order = repair_fleet_order',
            'has_fleet_order = return_fleet_order','has_fleet_order = merge_fleet_order',
            'has_fleet_order = evade_hostiles_order','has_fleet_flag = sh_sortie28_crossed',
            'fleet_power > 0','fleet_size >= 80 fleet_power >= prev.value:sh_line61_floor')
+    pieces(triggers['sh_force75_line'],'is_system_locked = no','has_fleet_order = follow_order')
+    pieces(triggers['sh_force61_ready'],'sh_war75_exposed = yes',
+           'count_owned_fleet = { count >= 2 limit = { sh_force75_line = yes } }',
+           'any_owned_fleet = { sh_force75_line = yes is_fleet_idle = yes',
+           'is_in_sensor_range_of_country = prevprev','is_controlled_by = prevprevprev',
+           'is_capital_system = yes', 'NOT = { has_country_flag = sh_war75_capital }',
+           'hostile_military_power = { who = prevprev safety_buffer = no value <= 0 }',
+           'else = { any_owned_fleet = { sh_force75_line = yes } }')
+    pieces(triggers['sh_war75_exposed'],'has_country_flag = sh_war75_capital',
+           'has_country_flag = sh_war75_repeat','sh_bold52 = no','sh_war75_contact value > 180')
+    pieces(effects['sh_war75_record_home'],'is_capital_system = yes','sh_war75_capital days = 360',
+           'NOT = { has_country_flag = sh_home53_recent }','sh_war75_repeat days = 360','sh_war75_contact days = 360')
+    expect(bodies[566].count('sh_war75_record_home = yes')==2, 'Record only our own conflict on both callback sides')
     for k in ('can_repair','can_prepare','can_press','press'):
         pieces(triggers['sh_posture42_'+k],'sh_guard61_yard = yes')
         if k.endswith('press'):

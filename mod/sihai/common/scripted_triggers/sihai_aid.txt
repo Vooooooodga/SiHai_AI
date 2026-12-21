@@ -520,3 +520,39 @@ sh_aid46_help_seen = {
         is_war_participant = { who = $ENEMY$ side = attackers }
     }
 }
+
+# Fleet scope, ROOT responder. Both callers have verified a national idle
+# wing. A defender counts only home cover at or one lane from its capital.
+# Lane adjacency is a location test, not an estimate of travel time.
+sh_aid75_rear = {
+    solar_system = {
+        is_owned_by = root
+        is_in_sensor_range_of_country = root
+        exists = starbase
+        starbase = { is_controlled_by = root }
+        hostile_military_power = { who = root safety_buffer = no value <= 0 }
+        OR = {
+            root = { sh_role44_hold = no }
+            AND = {
+                exists = root.capital_scope.solar_system
+                OR = {
+                    is_same_value = root.capital_scope.solar_system
+                    has_hyperlane_to = root.capital_scope.solar_system
+                }
+            }
+        }
+    }
+}
+
+# Every candidate already exceeds 1000 power. If this wing is itself in
+# the pool, at least TWO eligible wings must reach its power, including it.
+# Outside the pool only one is needed. Equal-strength pairs remain valid.
+sh_aid75_spare = {
+    if = {
+        limit = { sh_aid75_rear = yes }
+        root = { check_variable = { which = sh_aid75_second value >= prev.trigger:fleet_power } }
+    }
+    else = {
+        root = { check_variable = { which = sh_aid75_first value >= prev.trigger:fleet_power } }
+    }
+}

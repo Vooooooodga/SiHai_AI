@@ -79,6 +79,11 @@ country_event = {
                 has_country_flag = sh_defend@from
                 has_intel = { who = from intel = relative_fleet }
                 NOT = { has_stale_intel = { who = from intel = relative_fleet } }
+                # An absent comparison cannot establish parity or reversal.
+                OR = {
+                    relative_power = { who = from category = fleet value < equivalent }
+                    relative_power = { who = from category = fleet value >= equivalent }
+                }
             }
             if = {
                 limit = { relative_power = { who = from category = fleet value < equivalent } }
@@ -172,12 +177,17 @@ country_event = {
                 has_country_flag = sh_defend@from
                 has_intel = { who = from intel = relative_fleet }
                 NOT = { has_stale_intel = { who = from intel = relative_fleet } }
+                # An absent comparison cannot establish parity or reversal.
+                OR = {
+                    relative_power = { who = from category = fleet value < equivalent }
+                    relative_power = { who = from category = fleet value >= equivalent }
+                }
             }
             # Only compare inside the fresh, paired branch. Losing the
             # evidence ends the bid without recording parity or weakness.
             sh_probe67_record = yes
             if = {
-                limit = { NOT = { relative_power = { who = from category = fleet value < equivalent } } }
+                limit = { relative_power = { who = from category = fleet value >= equivalent } }
                 sh_assess_visible = yes
                 remove_country_flag = sh_probe_continue
                 log = "SIHAI PROBE reversal [Root.GetName] / [From.GetName]"

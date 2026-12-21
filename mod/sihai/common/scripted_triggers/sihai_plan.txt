@@ -1563,31 +1563,88 @@ sh_front46_advantage = {
 # PREV is the country being evaluated, not the player running the export.
 # Do not mistake aggregate cap usage for an available formation. Large
 # navies can field a full wing even if it accounts for less than one fifth.
-sh_force61_ready = {
-    any_owned_fleet = {
-        sh_refit28_national = { COUNTRY = prev }
-        is_mobile = yes
-        exists = solar_system
-        is_disabled = no
-        is_in_combat = no
-        is_upgrading = no
-        is_being_repaired = no
-        sh_refit28_command = no
-        NOR = {
-            has_fleet_order = repair_fleet_order
-            has_fleet_order = return_fleet_order
-            has_fleet_order = evade_hostiles_order
-            has_fleet_order = merge_fleet_order
-            has_fleet_flag = sh_sortie28_depart
-            has_fleet_flag = sh_sortie28_crossed
-            has_fleet_flag = sh_rally50_busy
-        }
-        fleet_power > 0
-        OR = {
-            fleet_size >= 80
-            fleet_power >= prev.value:sh_line61_floor
+sh_force75_line = {
+    sh_refit28_national = { COUNTRY = prev }
+    is_mobile = yes
+    exists = solar_system
+    is_disabled = no
+    is_system_locked = no
+    is_in_combat = no
+    is_upgrading = no
+    is_being_repaired = no
+    sh_refit28_command = no
+    NOR = {
+        has_fleet_order = follow_order
+        has_fleet_order = repair_fleet_order
+        has_fleet_order = return_fleet_order
+        has_fleet_order = evade_hostiles_order
+        has_fleet_order = merge_fleet_order
+        has_fleet_flag = sh_sortie28_depart
+        has_fleet_flag = sh_sortie28_crossed
+        has_fleet_flag = sh_rally50_busy
+    }
+    fleet_power > 0
+    OR = {
+        fleet_size >= 80
+        fleet_power >= prev.value:sh_line61_floor
+    }
+}
+
+# At war the first 100 days are already covered by sh_posture42_front.
+# After that, repeat or capital attacks require domestic cover for a year.
+# A single peripheral engagement matters longer for defensive regimes.
+# Never infer the presence or absence of an enemy from these clocks.
+sh_war75_exposed = {
+    OR = {
+        has_country_flag = sh_war75_capital
+        has_country_flag = sh_war75_repeat
+        AND = {
+            has_country_flag = sh_war75_contact
+            OR = {
+                is_pacifist = yes is_fanatic_pacifist = yes
+                has_valid_civic = civic_inwards_perfection
+                has_valid_civic = civic_machine_servitor
+                AND = { sh_bold52 = no timed_flag_days_left = { flag = sh_war75_contact value > 180 } }
+            }
         }
     }
+}
+
+# One eligible wing cannot count twice. An idle local guard is itself a
+# qualifying line, so a count of at least two proves another is available.
+# Two flat passes at most, no search inside each candidate. PREV is the
+# country inside either fleet iterator, including when called by a budget.
+sh_force61_ready = {
+    if = {
+        limit = { sh_war75_exposed = yes }
+        count_owned_fleet = { count >= 2 limit = { sh_force75_line = yes } }
+        any_owned_fleet = {
+            sh_force75_line = yes
+            is_fleet_idle = yes
+            is_cloaked = no
+            has_auto_move_target = no
+            solar_system = {
+                is_owned_by = prevprev
+                is_in_sensor_range_of_country = prevprev
+                exists = starbase
+                starbase = {
+                    is_owned_by = prevprevprev
+                    is_controlled_by = prevprevprev
+                    exists = fleet
+                    fleet = { is_disabled = no is_in_combat = no }
+                }
+                OR = {
+                    is_capital_system = yes
+                    AND = {
+                        prevprev = { NOT = { has_country_flag = sh_war75_capital } }
+                        starbase = { has_starbase_module = shipyard }
+                    }
+                }
+                hostile_military_power = { who = prevprev safety_buffer = no value <= 0 }
+            }
+        }
+    }
+    else = { any_owned_fleet = { sh_force75_line = yes } }
 }
 sh_posture42_can_press = {
     sh_front64_free = yes

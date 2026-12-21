@@ -125,6 +125,116 @@ sh_c71_shortage = {
     set_variable = { which = sh_c71_choice value = sh_c71_pick }
 }
 
+# One current domestic constraint per new civilian hearing. Never use an
+# expired one-day .20 placement flag. Evaluate after home/lab admission
+# and scoring, before selecting a frontier purpose. +2000/+3000 here is
+# +2/+3 before the x1000 tie break. A zero option must stay impossible.
+# A log identifies a reason considered, not a vote or an enacted project.
+sh_c75_reason = {
+    log = "SIHAI75 DOCTRINE $KIND$ \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
+}
+sh_c75_review = {
+    if = {
+        limit = {
+            check_variable = { which = sh_c71_home value > 99999 }
+            has_monthly_income = { resource = unity value > 0 }
+            OR = { has_unlocked_all_traditions = no has_agenda_selected = no }
+            has_resource = { type = minerals amount > 300 }
+            resource_income_compare = { resource = minerals value > 0 }
+            resource_income_compare = { resource = energy value > 0 }
+            is_machine_empire = yes
+            OR = { sh_ward32_placement = yes sh_assim32_housing = yes }
+        }
+        # A new colony is optional when a protected population lacks a
+        # placement or current assimilation coincides with overcrowding.
+        # Keep the remaining eligible site alternatives in the same vote.
+        set_country_flag = sh_c75_settle
+        if = {
+            limit = { has_valid_civic = civic_machine_servitor }
+            change_variable = { which = sh_c71_home value = 2000 }
+            sh_c75_reason = { KIND = ward }
+        }
+        else = {
+            # Offset the assimilator's usual +3 frontier preference.
+            change_variable = { which = sh_c71_home value = 3000 }
+            sh_c75_reason = { KIND = assimilation }
+        }
+    }
+    else_if = {
+        limit = {
+            is_machine_empire = yes has_valid_civic = civic_machine_terminator
+            check_variable = { which = sh_c71_lab value > 99999 }
+            OR = {
+                has_country_flag = sh_service28_replace
+                AND = { has_country_flag = sh_recent_defeat used_naval_capacity_percent < 0.45 }
+            }
+            country_uses_bio_ships = no
+            has_country_flag = sh_c71_edge_short
+            has_country_flag = sh_c71_surplus
+        }
+        # After a loss, prefer research over competing for scarce alloys.
+        # This does not prove that any ship is actually under construction.
+        change_variable = { which = sh_c71_lab value = 2000 }
+        set_country_flag = sh_c75_refit
+        sh_c75_reason = { KIND = legion }
+    }
+    else_if = {
+        limit = {
+            is_hive_empire = yes has_valid_civic = civic_hive_devouring_swarm
+            check_variable = { which = sh_c71_lab value > 99999 }
+            OR = {
+                AND = { has_active_tradition = tr_genetics_adopt NOT = { has_active_tradition = tr_genetics_finish } }
+                AND = { has_active_tradition = tr_cloning_adopt NOT = { has_active_tradition = tr_cloning_finish } }
+                AND = { has_active_tradition = tr_mutation_adopt NOT = { has_active_tradition = tr_mutation_finish } }
+                AND = { has_active_tradition = tr_purity_adopt NOT = { has_active_tradition = tr_purity_finish } }
+            }
+            NOR = { has_country_flag = sh_c71_fragile has_country_flag = sh_c71_lab_delay }
+        }
+        # No requirement to eat food; lithoid hives also have a research path.
+        change_variable = { which = sh_c71_lab value = 3000 }
+        sh_c75_reason = { KIND = swarm }
+    }
+    else_if = {
+        limit = {
+            has_valid_civic = civic_fanatic_purifiers
+            has_country_flag = sh_recent_defeat used_naval_capacity_percent < 0.45
+            check_variable = { which = sh_c71_home value > 99999 }
+            has_monthly_income = { resource = unity value > 0 }
+            OR = { has_unlocked_all_traditions = no has_agenda_selected = no }
+        }
+        change_variable = { which = sh_c71_home value = 3000 }
+        set_country_flag = sh_c75_refit
+        sh_c75_reason = { KIND = purifier }
+    }
+    else_if = {
+        limit = {
+            is_democratic_authority = yes is_egalitarian = yes
+            has_valid_civic = civic_parliamentary_system
+            has_country_flag = sh_bloc_changed sh_direction34_review = yes
+            timed_flag_days_left = { flag = sh_bloc_changed value > 40 }
+            is_difficulty > 2 country_uses_bio_ships = no
+            has_ai_expansion_plan = yes sh_admission39_edge = yes
+            sh_claim70_open = yes
+        }
+        # The incoming parliamentary bloc must hear a fresh mandate before
+        # proposing a counterclaim. Never delay urgent defence or invalidate
+        # existing claims, colonies, outposts or peaceful alternatives.
+        set_country_flag = sh_c75_review_claim
+        sh_c75_reason = { KIND = parliament }
+    }
+    else_if = {
+        limit = {
+            is_materialist = yes has_valid_civic = civic_technocracy
+            check_variable = { which = sh_c71_lab value > 99999 }
+            has_country_flag = sh_c71_surplus
+            NOR = { has_country_flag = sh_c71_fragile has_country_flag = sh_c71_lab_delay }
+            OR = { sh_transition_engineering = yes sh_transition_society = yes }
+        }
+        change_variable = { which = sh_c71_lab value = 2000 }
+        sh_c75_reason = { KIND = technocracy }
+    }
+}
+
 # One frontier purpose. Local doctrine and capacity have more influence
 # than a second foreign claim. A lost or disputed site can be refused by
 # the council but cannot turn into a claim during the same hearing.
@@ -136,7 +246,7 @@ sh_c71_sites = {
     if = { limit = { has_country_flag = sh_c71_fragile } change_variable = { which = sh_c71_caution value = 1 } }
     if = { limit = { used_naval_capacity_percent < 0.45 } change_variable = { which = sh_c71_caution value = 1 } }
     if = {
-        limit = { sh_site63_colony_open = yes }
+        limit = { sh_site63_colony_open = yes NOT = { has_country_flag = sh_c75_settle } }
         set_variable = { which = sh_c71_cost value = 102 }
         if = { limit = { num_owned_colonies < 4 } change_variable = { which = sh_c71_cost value = 2 } }
         if = { limit = { sh_early = yes } change_variable = { which = sh_c71_cost value = 1 } }
@@ -187,6 +297,7 @@ sh_c71_sites = {
     if = {
         limit = {
             sh_claim70_open = yes
+            NOT = { has_country_flag = sh_c75_review_claim }
             sh_costly_contest = no
             NOR = {
                 has_country_flag = sh_c71_fragile
@@ -431,7 +542,17 @@ sh_c71_regular = {
         sh_c71_identity = { AXIS = lab ID = 2 DRAW = ticket39_b KIND = lab EXTERNAL = no }
     }
     if = {
+        limit = { NOT = { has_country_flag = sh_course48_term } }
+        sh_c75_review = yes
+    }
+    if = {
         limit = {
+            # A generic site bid can include a colony. Suppress it while
+            # placement is pending unless specific alternatives can compete.
+            OR = {
+                NOT = { has_country_flag = sh_c75_settle }
+                AND = { is_difficulty > 2 has_ai_expansion_plan = yes country_uses_bio_ships = no }
+            }
             NOT = { has_country_flag = sh_skip32_edge }
             OR = { has_country_flag = sh_course48_term NOT = { has_country_flag = sh_repeat41_edge } }
             sh_admission39_edge = yes
@@ -456,6 +577,7 @@ sh_c71_regular = {
             if = { limit = { has_country_flag = sh_c71_edge_delay } subtract_variable = { which = sh_c71_edge value = 2 } }
             if = { limit = { OR = { is_fanatic_militarist = yes is_fanatic_authoritarian = yes } } change_variable = { which = sh_c71_edge value = 1 } }
             if = { limit = { has_country_flag = sh_temper31_enterprising } change_variable = { which = sh_c71_edge value = 1 } }
+            if = { limit = { has_country_flag = sh_c75_refit } subtract_variable = { which = sh_c71_edge value = 2 } }
             sh_c71_identity = { AXIS = edge ID = 3 DRAW = ticket39_c KIND = site EXTERNAL = no }
         }
     }
@@ -572,6 +694,9 @@ sh_civil71_plan = {
 }
 
 sh_c71_release = {
+    remove_country_flag = sh_c75_settle
+    remove_country_flag = sh_c75_refit
+    remove_country_flag = sh_c75_review_claim
     clear_variable = sh_c71_pick
     clear_variable = sh_c71_best
     clear_variable = sh_c71_cost

@@ -4,8 +4,8 @@ from collections import Counter, defaultdict
 from pathlib import Path
 import re
 
-LINE = re.compile(r'\[(\d+\.\d+\.\d+)\] Log effect, .*?\. SIHAI(39|44|50|71|72|73|74)? (.+)$')
-SESSION = re.compile(r'(?:START (0\.72\.[01]|0\.7[34]\.0) single player|NATIVE RESUME (0\.72\.[01]|0\.7[34]\.0))')
+LINE = re.compile(r'\[(\d+\.\d+\.\d+)\] Log effect, .*?\. SIHAI(39|44|50|71|72|73|74|75)? (.+)$')
+SESSION = re.compile(r'(?:START (0\.72\.[01]|0\.7[345]\.0) single player|NATIVE RESUME (0\.72\.[01]|0\.7[345]\.0))')
 PACT = re.compile(r'PACT (?:signed (?:commercial|research|non_aggression|defensive|migration)|ended commercial)')
 STEP = set(("annual counting defence deferred direction_ended expired feasible forecast hold "
             "input_lapsed input_ready input_wait invested investment_busy jobs no_direction "
@@ -25,7 +25,11 @@ ID = re.compile(r'(?:[1-9]\d{2})(?:\.0+)?')
 AXES = dict(civic='home', lab='lab', site='edge', claim='edge', firm='exchange', pact='exchange')
 WAR = set('guard relief press repair supply hold prepare'.split())
 CIVIL = set(AXES.values()) | set('cover_energy cover_food cover_minerals cover_consumer_goods'.split())
-TRACK = {('71','PROPOSAL'),('71','CIVIL'),('39','ADVICE'),('39','VETO'),
+DOCTRINE = set("ward assimilation legion swarm purifier parliament technocracy".split())
+AID = ("AID no eligible home reserve", "AID candidate with reserve", "AID watch opened",
+       "AID left origin", "AID arrival observed", "AID observed combat",
+       "AID reserve, route or capital veto", "INQUIRY frontier address retired")
+TRACK = {('75','DOCTRINE'),('71','PROPOSAL'),('71','CIVIL'),('39','ADVICE'),('39','VETO'),
          ('44','STEP'),('44','SELECT'),('44','ENACT'),('44','CHECKPOINT'),('72','HEARING'),
          ('72','INQUIRY'),('50','OBS'),('73','LAB'),('73','CIVIC')}
 
@@ -196,6 +200,16 @@ def review(path):
                 counts['date_rollback_without_load_marker'] += 1
             previous = when
             cells = text.split()
+            if version == '75' and text in ('FRONT capital contact','FRONT renewed contact'):
+                decisions[epoch,text] += 1
+                continue
+            if not version:
+                # These callbacks can contain names. Report only the fixed label.
+                for label in AID:
+                    if text == label or text.startswith(label + ' '):
+                        decisions[epoch,label] += 1
+                        break
+                continue
             if version == '74':
                 if STAFF.fullmatch(text) or text in MINE:
                     decisions[epoch,text] += 1
@@ -220,6 +234,7 @@ def review(path):
                 counts['unkeyed_'+text.replace(' ','_')] += 1
                 continue
             if (len(cells) < 5 or not all(ID.fullmatch(c) for c in cells[-4:])
+                    or (version == '75' and (len(cells) != 6 or cells[1] not in DOCTRINE))
                     or (cells[0] == 'STEP' and (len(cells) != 6 or cells[1] not in STEP))
                     or (version == '73' and (len(cells) != 6 or cells[1] not in SIGNALS[cells[0]]))):
                 counts['malformed_line'] += 1
@@ -228,10 +243,19 @@ def review(path):
             key = tuple(int(c.split('.')[0]) for c in cells[-4:])
             rows[epoch,key].append((when,cells[0],' '.join(cells[1:-4])))
     if not epoch or not (rows or pacts or late or decisions):
-        raise ValueError('Missing supported 0.72.x/0.73.0/0.74.0 session marker or native records')
+        raise ValueError('Missing supported 0.72.x/0.73.0/0.74.0/0.75.0 session marker or native records')
     for (epoch_id,key), batch in rows.items():
         # Diagnostic observations cannot authorize, promote or rescind a bill.
-        core = [row for row in batch if row[1] not in SIGNALS and row[1] != 'STEP']
+        core = [row for row in batch if row[1] not in SIGNALS and row[1] not in ('STEP','DOCTRINE')]
+        doctrine = [(d,v) for d,k,v in batch if k == 'DOCTRINE']
+        if doctrine:
+            origins = [d for d,k,v in core if k == 'PROPOSAL']
+            if len(doctrine) == 1 and origins == [doctrine[0][0]]:
+                signals[epoch_id,'DOCTRINE',doctrine[0][1],'proposal context only'] += 1
+            else:
+                counts['unmatched_or_duplicate_doctrine'] += 1
+            if not core:
+                continue
         for step in set(v for d,k,v in batch if k == 'STEP'):
             steps[epoch_id,step] += 1
         path_result = input_path(batch)

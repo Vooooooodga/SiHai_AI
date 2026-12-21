@@ -68,6 +68,7 @@ sh_i72_current = {
     sh_adopt65_changed = no
     exists = from
     from = { sh_pressure = yes }
+    NAND = { has_country_flag = sh_i72_ai@from has_country_flag = sh_i72_human@from }
     OR = {
         AND = { has_country_flag = sh_i72_human@from from = { sh_player28 = yes } }
         AND = { has_country_flag = sh_i72_ai@from from = { sh_active = yes } }
@@ -86,12 +87,47 @@ sh_i72_current = {
     }
 }
 
+# A defence partner describes its own fleet, never ours. A new local
+# claim against us by this same neighbour can corroborate the warning.
+# An unrelated claim, a remembered power score or a reassuring pact
+# with someone else cannot do so. The 1080/720 clocks originate in .198.
+sh_i75_local_pressure = {
+    has_country_flag = sh_incoming_claim@from
+    OR = {
+        timed_flag_days_left = { flag = sh_incoming_claim@from value > 900 }
+        AND = {
+            has_country_flag = sh_repeated_claim@from
+            timed_flag_days_left = { flag = sh_repeated_claim@from value > 360 }
+        }
+    }
+}
+
+# In the absence of a direct comparison, a very recent warning can
+# still be enough for a cautious or thinly deployed observer. A government
+# that calls for verification needs local evidence even at this point.
+# After 30 days all observers require it. The 90-day report itself remains
+# available to the separate intelligence hearing and is never renewed.
+sh_i75_actionable = {
+    OR = {
+        sh_i75_local_pressure = yes
+        AND = {
+            sh_role44_verify = no
+            timed_flag_days_left = { flag = sh_consult70_weaker value > 60 }
+            OR = {
+                has_country_flag = sh_temper31_careful
+                used_naval_capacity_percent < 0.45
+            }
+        }
+    }
+}
+
 # Only a recent disadvantage actually sent by a trusted defence partner
 # about this exact frontier. A partner's parity cannot certify our safety.
 sh_i72_partner_caution = {
     sh_consult70_pair = { PEER = from }
     has_country_flag = sh_consult70_weaker
     NOT = { has_country_flag = sh_consult70_parity }
+    sh_i75_actionable = yes
     any_relation = {
         root = { has_country_flag = sh_consult70_witness@prev }
         sh_consult70_witness = yes
