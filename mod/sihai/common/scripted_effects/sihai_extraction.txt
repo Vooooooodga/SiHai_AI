@@ -85,12 +85,13 @@ sh_ore28_start = {
     }
 }
 sh_ore28_choose = {
+    remove_country_flag = sh_ore55_deferred
     remove_country_flag = sh_ore28_watch
     # Two consecutive stalled mining readings allow the existing funded
     # project search first. It still falls back to filling vacancies.
     if = {
         limit = {
-            has_country_flag = sh_d35_switch_minerals
+            OR = { has_country_flag = sh_d35_switch_minerals has_country_flag = sh_ore55_now }
             has_country_flag = sh_make_minerals
             sh_ore28_funds = yes
             any_owned_colony = {

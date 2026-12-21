@@ -65,6 +65,7 @@ sh_watch_shortfall = {
         set_timed_country_flag = { flag = sh_watch_ore days = 85 }
         if = {
             limit = { sh_028_active = yes is_difficulty > 2 is_gestalt = no }
+            remove_country_flag = sh_ore55_deferred
             set_timed_country_flag = { flag = sh_ore28_watch days = 170 }
             country_event = { id = sihaiwater.330 days = 64 }
         }
@@ -84,6 +85,7 @@ sh_inspect_industry = {
             $NEED$ = yes
             any_owned_colony = {
                 exists = planet
+                planet = { NOR = { has_planet_flag = sh_staff29_hold has_planet_flag = sh_jobs47_pending } }
                 planet = { sh_local_capacity = { RESOURCE = $RESOURCE$ DISTRICT = $DISTRICT$ JOB = $JOB$ } }
             }
         }

@@ -265,7 +265,7 @@ pub(super) fn prepare(source: &Path, root: &Path) -> Result<(), &'static str> {
     let outer = read_source(&source.join("mod/sihai.mod"))?;
     let inner = read_source(&source.join("mod/sihai/descriptor.mod"))?;
     let descriptor = std::str::from_utf8(&inner).map_err(|_| "invalid descriptor")?;
-    if !descriptor.starts_with("version=\"0.54.0\"\n")
+    if !descriptor.starts_with("version=\"0.55.0\"\n")
         || descriptor.lines().any(|s| s.trim_start().starts_with("path"))
         || outer != format!("{}\npath=\"mod/sihai\"\n", descriptor.trim_end()).as_bytes()
     {

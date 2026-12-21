@@ -138,32 +138,96 @@ country_event = {
             if = {
                 limit = { check_variable = { which = sh_cover54_good value = 1 } }
                 if = { limit = { NOT = { has_country_flag = sh_make_energy } } log = "SIHAI44 COVER energy_redirected [This.sh_cover54_a] [This.sh_cover54_b] [This.sh_cover54_c] [This.sh_cover54_d]" }
-                else_if = { limit = { resource_income_compare = { resource = energy value >= 0 } } log = "SIHAI44 COVER energy_balanced [This.sh_cover54_a] [This.sh_cover54_b] [This.sh_cover54_c] [This.sh_cover54_d]" }
-                else_if = { limit = { sh_due46 = { GOOD = energy MONTHS = 12 } } log = "SIHAI44 COVER energy_short [This.sh_cover54_a] [This.sh_cover54_b] [This.sh_cover54_c] [This.sh_cover54_d]" }
-                else = { log = "SIHAI44 COVER energy_buffered [This.sh_cover54_a] [This.sh_cover54_b] [This.sh_cover54_c] [This.sh_cover54_d]" }
+                else_if = {
+                    limit = { OR = { has_country_flag = sh_cover55_interrupted sh_target_energy = no } }
+                    log = "SIHAI44 COVER energy_interrupted [This.sh_cover54_a] [This.sh_cover54_b] [This.sh_cover54_c] [This.sh_cover54_d]"
+                }
+                else = {
+                    clear_variable = sh_cover55_after
+                    export_trigger_value_to_variable = { trigger = resource_income_compare parameters = { resource = energy } variable = sh_cover55_after }
+                    if = {
+                        limit = { NOT = { AND = { is_variable_set = sh_cover55_before is_variable_set = sh_cover55_after } } }
+                        log = "SIHAI44 COVER energy_unknown [This.sh_cover54_a] [This.sh_cover54_b] [This.sh_cover54_c] [This.sh_cover54_d]"
+                    }
+                    else = {
+                        sh_cover55_feedback = { GOOD = energy }
+                        if = { limit = { check_variable = { which = sh_cover55_after value >= 0 } } log = "SIHAI44 COVER energy_balanced [This.sh_cover54_a] [This.sh_cover54_b] [This.sh_cover54_c] [This.sh_cover54_d]" }
+                        else_if = { limit = { NOT = { sh_due46 = { GOOD = energy MONTHS = 12 } } } log = "SIHAI44 COVER energy_buffered [This.sh_cover54_a] [This.sh_cover54_b] [This.sh_cover54_c] [This.sh_cover54_d]" }
+                        else_if = { limit = { check_variable = { which = sh_cover55_after value > sh_cover55_before } } log = "SIHAI44 COVER energy_improving [This.sh_cover54_a] [This.sh_cover54_b] [This.sh_cover54_c] [This.sh_cover54_d]" }
+                        else = { log = "SIHAI44 COVER energy_short [This.sh_cover54_a] [This.sh_cover54_b] [This.sh_cover54_c] [This.sh_cover54_d]" }
+                    }
+                }
             }
             else_if = {
                 limit = { check_variable = { which = sh_cover54_good value = 2 } }
                 if = { limit = { country_uses_food = no } log = "SIHAI44 COVER food_unused [This.sh_cover54_a] [This.sh_cover54_b] [This.sh_cover54_c] [This.sh_cover54_d]" }
                 else_if = { limit = { NOT = { has_country_flag = sh_make_food } } log = "SIHAI44 COVER food_redirected [This.sh_cover54_a] [This.sh_cover54_b] [This.sh_cover54_c] [This.sh_cover54_d]" }
-                else_if = { limit = { resource_income_compare = { resource = food value >= 0 } } log = "SIHAI44 COVER food_balanced [This.sh_cover54_a] [This.sh_cover54_b] [This.sh_cover54_c] [This.sh_cover54_d]" }
-                else_if = { limit = { sh_due46 = { GOOD = food MONTHS = 12 } } log = "SIHAI44 COVER food_short [This.sh_cover54_a] [This.sh_cover54_b] [This.sh_cover54_c] [This.sh_cover54_d]" }
-                else = { log = "SIHAI44 COVER food_buffered [This.sh_cover54_a] [This.sh_cover54_b] [This.sh_cover54_c] [This.sh_cover54_d]" }
+                else_if = {
+                    limit = { OR = { has_country_flag = sh_cover55_interrupted sh_target_food = no } }
+                    log = "SIHAI44 COVER food_interrupted [This.sh_cover54_a] [This.sh_cover54_b] [This.sh_cover54_c] [This.sh_cover54_d]"
+                }
+                else = {
+                    clear_variable = sh_cover55_after
+                    export_trigger_value_to_variable = { trigger = resource_income_compare parameters = { resource = food } variable = sh_cover55_after }
+                    if = {
+                        limit = { NOT = { AND = { is_variable_set = sh_cover55_before is_variable_set = sh_cover55_after } } }
+                        log = "SIHAI44 COVER food_unknown [This.sh_cover54_a] [This.sh_cover54_b] [This.sh_cover54_c] [This.sh_cover54_d]"
+                    }
+                    else = {
+                        sh_cover55_feedback = { GOOD = food }
+                        if = { limit = { check_variable = { which = sh_cover55_after value >= 0 } } log = "SIHAI44 COVER food_balanced [This.sh_cover54_a] [This.sh_cover54_b] [This.sh_cover54_c] [This.sh_cover54_d]" }
+                        else_if = { limit = { NOT = { sh_due46 = { GOOD = food MONTHS = 12 } } } log = "SIHAI44 COVER food_buffered [This.sh_cover54_a] [This.sh_cover54_b] [This.sh_cover54_c] [This.sh_cover54_d]" }
+                        else_if = { limit = { check_variable = { which = sh_cover55_after value > sh_cover55_before } } log = "SIHAI44 COVER food_improving [This.sh_cover54_a] [This.sh_cover54_b] [This.sh_cover54_c] [This.sh_cover54_d]" }
+                        else = { log = "SIHAI44 COVER food_short [This.sh_cover54_a] [This.sh_cover54_b] [This.sh_cover54_c] [This.sh_cover54_d]" }
+                    }
+                }
             }
             else_if = {
                 limit = { check_variable = { which = sh_cover54_good value = 3 } }
                 if = { limit = { NOT = { has_country_flag = sh_make_minerals } } log = "SIHAI44 COVER minerals_redirected [This.sh_cover54_a] [This.sh_cover54_b] [This.sh_cover54_c] [This.sh_cover54_d]" }
-                else_if = { limit = { resource_income_compare = { resource = minerals value >= 0 } } log = "SIHAI44 COVER minerals_balanced [This.sh_cover54_a] [This.sh_cover54_b] [This.sh_cover54_c] [This.sh_cover54_d]" }
-                else_if = { limit = { sh_due46 = { GOOD = minerals MONTHS = 12 } } log = "SIHAI44 COVER minerals_short [This.sh_cover54_a] [This.sh_cover54_b] [This.sh_cover54_c] [This.sh_cover54_d]" }
-                else = { log = "SIHAI44 COVER minerals_buffered [This.sh_cover54_a] [This.sh_cover54_b] [This.sh_cover54_c] [This.sh_cover54_d]" }
+                else_if = {
+                    limit = { OR = { has_country_flag = sh_cover55_interrupted sh_target_minerals = no } }
+                    log = "SIHAI44 COVER minerals_interrupted [This.sh_cover54_a] [This.sh_cover54_b] [This.sh_cover54_c] [This.sh_cover54_d]"
+                }
+                else = {
+                    clear_variable = sh_cover55_after
+                    export_trigger_value_to_variable = { trigger = resource_income_compare parameters = { resource = minerals } variable = sh_cover55_after }
+                    if = {
+                        limit = { NOT = { AND = { is_variable_set = sh_cover55_before is_variable_set = sh_cover55_after } } }
+                        log = "SIHAI44 COVER minerals_unknown [This.sh_cover54_a] [This.sh_cover54_b] [This.sh_cover54_c] [This.sh_cover54_d]"
+                    }
+                    else = {
+                        sh_cover55_feedback = { GOOD = minerals }
+                        if = { limit = { check_variable = { which = sh_cover55_after value >= 0 } } log = "SIHAI44 COVER minerals_balanced [This.sh_cover54_a] [This.sh_cover54_b] [This.sh_cover54_c] [This.sh_cover54_d]" }
+                        else_if = { limit = { NOT = { sh_due46 = { GOOD = minerals MONTHS = 12 } } } log = "SIHAI44 COVER minerals_buffered [This.sh_cover54_a] [This.sh_cover54_b] [This.sh_cover54_c] [This.sh_cover54_d]" }
+                        else_if = { limit = { check_variable = { which = sh_cover55_after value > sh_cover55_before } } log = "SIHAI44 COVER minerals_improving [This.sh_cover54_a] [This.sh_cover54_b] [This.sh_cover54_c] [This.sh_cover54_d]" }
+                        else = { log = "SIHAI44 COVER minerals_short [This.sh_cover54_a] [This.sh_cover54_b] [This.sh_cover54_c] [This.sh_cover54_d]" }
+                    }
+                }
             }
             else_if = {
                 limit = { check_variable = { which = sh_cover54_good value = 4 } }
                 if = { limit = { country_uses_consumer_goods = no } log = "SIHAI44 COVER consumer_goods_unused [This.sh_cover54_a] [This.sh_cover54_b] [This.sh_cover54_c] [This.sh_cover54_d]" }
                 else_if = { limit = { NOT = { has_country_flag = sh_make_consumer_goods } } log = "SIHAI44 COVER consumer_goods_redirected [This.sh_cover54_a] [This.sh_cover54_b] [This.sh_cover54_c] [This.sh_cover54_d]" }
-                else_if = { limit = { resource_income_compare = { resource = consumer_goods value >= 0 } } log = "SIHAI44 COVER consumer_goods_balanced [This.sh_cover54_a] [This.sh_cover54_b] [This.sh_cover54_c] [This.sh_cover54_d]" }
-                else_if = { limit = { sh_due46 = { GOOD = consumer_goods MONTHS = 12 } } log = "SIHAI44 COVER consumer_goods_short [This.sh_cover54_a] [This.sh_cover54_b] [This.sh_cover54_c] [This.sh_cover54_d]" }
-                else = { log = "SIHAI44 COVER consumer_goods_buffered [This.sh_cover54_a] [This.sh_cover54_b] [This.sh_cover54_c] [This.sh_cover54_d]" }
+                else_if = {
+                    limit = { OR = { has_country_flag = sh_cover55_interrupted sh_target_consumer_goods = no } }
+                    log = "SIHAI44 COVER consumer_goods_interrupted [This.sh_cover54_a] [This.sh_cover54_b] [This.sh_cover54_c] [This.sh_cover54_d]"
+                }
+                else = {
+                    clear_variable = sh_cover55_after
+                    export_trigger_value_to_variable = { trigger = resource_income_compare parameters = { resource = consumer_goods } variable = sh_cover55_after }
+                    if = {
+                        limit = { NOT = { AND = { is_variable_set = sh_cover55_before is_variable_set = sh_cover55_after } } }
+                        log = "SIHAI44 COVER consumer_goods_unknown [This.sh_cover54_a] [This.sh_cover54_b] [This.sh_cover54_c] [This.sh_cover54_d]"
+                    }
+                    else = {
+                        sh_cover55_feedback = { GOOD = consumer_goods }
+                        if = { limit = { check_variable = { which = sh_cover55_after value >= 0 } } log = "SIHAI44 COVER consumer_goods_balanced [This.sh_cover54_a] [This.sh_cover54_b] [This.sh_cover54_c] [This.sh_cover54_d]" }
+                        else_if = { limit = { NOT = { sh_due46 = { GOOD = consumer_goods MONTHS = 12 } } } log = "SIHAI44 COVER consumer_goods_buffered [This.sh_cover54_a] [This.sh_cover54_b] [This.sh_cover54_c] [This.sh_cover54_d]" }
+                        else_if = { limit = { check_variable = { which = sh_cover55_after value > sh_cover55_before } } log = "SIHAI44 COVER consumer_goods_improving [This.sh_cover54_a] [This.sh_cover54_b] [This.sh_cover54_c] [This.sh_cover54_d]" }
+                        else = { log = "SIHAI44 COVER consumer_goods_short [This.sh_cover54_a] [This.sh_cover54_b] [This.sh_cover54_c] [This.sh_cover54_d]" }
+                    }
+                }
             }
         }
         sh_cover54_clear = yes

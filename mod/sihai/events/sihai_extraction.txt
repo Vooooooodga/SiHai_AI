@@ -20,6 +20,11 @@ country_event = {
             }
         }
         else = {
+            # Preserve only the choice of approach for this one delayed check.
+            if = {
+                limit = { has_country_flag = sh_d35_switch_minerals sh_tight_minerals = yes }
+                set_timed_country_flag = { flag = sh_ore55_deferred days = 100 }
+            }
             log = "SIHAI EXTRACTION deferred to day 160 [Root.GetName]"
             country_event = { id = sihaiwater.331 days = 96 }
         }
@@ -34,6 +39,10 @@ country_event = {
     immediate = {
         if = {
             limit = { sh_ore28_case = yes sh_mode30_supply = yes sh_ore28_room = yes }
+            if = {
+                limit = { has_country_flag = sh_ore55_deferred sh_tight_minerals = yes sh_ore28_funds = yes }
+                set_timed_country_flag = { flag = sh_ore55_now days = 1 }
+            }
             sh_ore28_choose = yes
             if = {
                 limit = { sh_free = yes NOT = { has_country_flag = sh_local_lock } }
@@ -41,6 +50,9 @@ country_event = {
             }
         }
         else = { log = "SIHAI EXTRACTION day 160 case closed [Root.GetName]" }
+        remove_country_flag = sh_ore55_now
+        remove_country_flag = sh_ore55_deferred
+        remove_country_flag = sh_ore28_watch
     }
 }
 

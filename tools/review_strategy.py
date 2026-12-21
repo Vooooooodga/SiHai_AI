@@ -288,7 +288,7 @@ def review(log):
                 if tag == 'COVER':
                     start = next((d for d,t,_ in events if t=='ADVICE'),None)
                     if (len(cells)!=6 or len(advice)!=1 or advice[0] not in COVERS
-                            or cells[1] not in {advice[0][6:]+'_'+x for x in ('balanced','short','buffered','redirected','unused')}
+                            or cells[1] not in {advice[0][6:]+'_'+x for x in ('balanced','short','buffered','redirected','unused','interrupted','unknown','improving')}
                             or 'file: events/sihai_outcome.txt line:' not in line.replace('\\','/')
                             or any(t=='COVER' for _,t,_ in events)
                             or not start or game_day(date)-game_day(start)!=90):

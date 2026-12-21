@@ -218,6 +218,12 @@ sh_cover54_accept = {
         else_if = { limit = { has_country_flag = sh_offer39_cover_food } sh_focus34_set_food = yes set_variable = { which = sh_cover54_good value = 2 } }
         else_if = { limit = { has_country_flag = sh_offer39_cover_minerals } sh_focus34_set_minerals = yes set_variable = { which = sh_cover54_good value = 3 } }
         else_if = { limit = { has_country_flag = sh_offer39_cover_consumer_goods } sh_focus34_set_consumer_goods = yes set_variable = { which = sh_cover54_good value = 4 } }
+        clear_variable = sh_cover55_before
+        remove_country_flag = sh_cover55_interrupted
+        if = { limit = { has_country_flag = sh_offer39_cover_energy } export_trigger_value_to_variable = { trigger = resource_income_compare parameters = { resource = energy } variable = sh_cover55_before } }
+        else_if = { limit = { has_country_flag = sh_offer39_cover_food } export_trigger_value_to_variable = { trigger = resource_income_compare parameters = { resource = food } variable = sh_cover55_before } }
+        else_if = { limit = { has_country_flag = sh_offer39_cover_minerals } export_trigger_value_to_variable = { trigger = resource_income_compare parameters = { resource = minerals } variable = sh_cover55_before } }
+        else_if = { limit = { has_country_flag = sh_offer39_cover_consumer_goods } export_trigger_value_to_variable = { trigger = resource_income_compare parameters = { resource = consumer_goods } variable = sh_cover55_before } }
         set_variable = { which = sh_cover54_a value = sh_ticket39_a }
         set_variable = { which = sh_cover54_b value = sh_ticket39_b }
         set_variable = { which = sh_cover54_c value = sh_ticket39_c }
@@ -615,9 +621,37 @@ sh_trace44_clear = {
 
 sh_cover54_clear = {
     remove_country_flag = sh_cover54_wait
+    remove_country_flag = sh_cover55_interrupted
+    clear_variable = sh_cover55_before
+    clear_variable = sh_cover55_after
     clear_variable = sh_cover54_good
     clear_variable = sh_cover54_a
     clear_variable = sh_cover54_b
     clear_variable = sh_cover54_c
     clear_variable = sh_cover54_d
+}
+
+sh_cover55_feedback = {
+    # An improving balance breaks a failure streak only if
+    # a more recent reading of this resource does not disagree.
+    if = {
+        limit = {
+            OR = {
+                check_variable = { which = sh_cover55_after value >= 0 }
+                AND = {
+                    check_variable = { which = sh_cover55_after value > sh_cover55_before }
+                    OR = {
+                        NOT = { has_country_flag = sh_d35_check_$GOOD$ }
+                        AND = { is_variable_set = sh_d35_before check_variable = { which = sh_cover55_after value > sh_d35_before } }
+                    }
+                }
+            }
+        }
+        remove_country_flag = sh_d35_failed_$GOOD$
+        remove_country_flag = sh_d35_switch_$GOOD$
+        if = {
+            limit = { check_variable = { which = sh_cover54_good value = 3 } }
+            remove_country_flag = sh_ore55_deferred
+        }
+    }
 }

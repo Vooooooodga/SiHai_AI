@@ -1491,6 +1491,21 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
         pieces(rust, '"'+signal+'"')
     for good in ('energy','minerals','food','alloys','consumer_goods'):
         pieces(bridge, 'has_country_flag = sh_gap32_'+good+' sh_gap32_'+good+' = yes')
+    for branch in ('sh_inspect_industry','sh_specialise_world'):
+        pieces(effects[branch],'NOR = { has_planet_flag = sh_staff29_hold has_planet_flag = sh_jobs47_pending }')
+    pieces(bodies[330],'has_country_flag = sh_d35_switch_minerals','flag = sh_ore55_deferred days = 100')
+    pieces(bodies[331],'sh_ore28_case = yes','has_country_flag = sh_ore55_deferred','sh_ore28_funds = yes','remove_country_flag = sh_ore55_now')
+    pieces(effects['sh_ore28_choose'],'has_country_flag = sh_ore55_now','sh_ore28_funds = yes')
+    pieces(effects['sh_d35_compare'],'has_country_flag = sh_make_$GOOD$','sh_target_$GOOD$ = yes')
+    pieces(effects['sh_mode30_enter'],'flag = sh_cover55_interrupted days = 100')
+    for good in ('energy','food','minerals','consumer_goods'):
+        pieces(effects['sh_cover54_accept'],'resource = '+good+' } variable = sh_cover55_before')
+        pieces(bodies[569],'sh_target_'+good+' = no','resource = '+good+' } variable = sh_cover55_after',
+               'sh_cover55_feedback = { GOOD = '+good+' }')
+    pieces(effects['sh_cover55_feedback'],'sh_cover55_after value > sh_cover55_before',
+           'sh_cover55_after value > sh_d35_before','remove_country_flag = sh_d35_failed_$GOOD$',
+           'remove_country_flag = sh_d35_switch_$GOOD$','remove_country_flag = sh_ore55_deferred')
+    expect('set_timed_country_flag' not in bodies[569]+effects['sh_cover55_feedback'], 'Cover review must not create a second penalty')
     pieces(effects['sh_cover54_accept'],'sh_focus54_current = no','sh_mode30_civil = yes','sh_mode30_supply = yes',
            'sh_chain37_active = no','sh_risk46 = { MONTHS = 12 }','sh_revoke41_ticket',
            'sh_receipt43_advice = yes','sh_receipt43_veto = yes','sh_bridge39_clear = yes')
@@ -1502,7 +1517,7 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
         pieces(effects['sh_cover54_accept'],'which = sh_cover54_'+field+' value = sh_ticket39_'+field)
         pieces(effects['sh_cover54_clear'],'clear_variable = sh_cover54_'+field)
     for good in ('energy','food','minerals','consumer_goods'):
-        for result in ('balanced','short','buffered','redirected'):
+        for result in ('balanced','short','buffered','redirected','improving','interrupted','unknown'):
             pieces(read(local.parent/'events'/'sihai_outcome.txt').split('id = sihaiwater.569',1)[1],
                    'SIHAI44 COVER '+good+'_'+result+' '+' '.join('[This.sh_cover54_'+f+']' for f in 'abcd'))
     pieces(chooser,'if has("low")','first_{good}','keep_{good}')

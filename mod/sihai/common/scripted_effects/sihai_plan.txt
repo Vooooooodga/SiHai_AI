@@ -47,6 +47,7 @@ sh_cancel_session = {
     remove_country_flag = sh_watch_food
     remove_country_flag = sh_watch_goods
     remove_country_flag = sh_watch_ore
+    remove_country_flag = sh_ore55_deferred
     remove_country_flag = sh_ore28_watch
     remove_country_flag = sh_focus28_goods
     remove_country_flag = sh_focus28_food
@@ -1074,6 +1075,8 @@ sh_mode30_enter = {
                 NOT = { check_variable = { which = sh_mode30 value = $CODE$ } }
             }
         }
+        if = { limit = { has_country_flag = sh_cover54_wait } set_timed_country_flag = { flag = sh_cover55_interrupted days = 100 } }
+        remove_country_flag = sh_ore55_deferred
         # Discard any pre-interruption receipt before re-entering development.
         if = { limit = { is_variable_set = sh_input38_stock } sh_input38_clear = yes }
         # A war or emergency can begin and end between monthly checks.
@@ -1424,18 +1427,37 @@ sh_focus34_clear = {
     remove_country_flag = sh_make_consumer_goods
 }
 sh_focus34_set_energy = {
+    if = {
+        limit = { has_country_flag = sh_cover54_wait NOT = { check_variable = { which = sh_cover54_good value = 1 } } }
+        set_timed_country_flag = { flag = sh_cover55_interrupted days = 100 }
+    }
+    remove_country_flag = sh_ore55_deferred
     sh_focus34_clear = yes
     set_timed_country_flag = { flag = sh_make_energy days = 375 }
 }
 sh_focus34_set_food = {
+    if = {
+        limit = { has_country_flag = sh_cover54_wait NOT = { check_variable = { which = sh_cover54_good value = 2 } } }
+        set_timed_country_flag = { flag = sh_cover55_interrupted days = 100 }
+    }
+    remove_country_flag = sh_ore55_deferred
     sh_focus34_clear = yes
     set_timed_country_flag = { flag = sh_make_food days = 375 }
 }
 sh_focus34_set_minerals = {
+    if = {
+        limit = { has_country_flag = sh_cover54_wait NOT = { check_variable = { which = sh_cover54_good value = 3 } } }
+        set_timed_country_flag = { flag = sh_cover55_interrupted days = 100 }
+    }
     sh_focus34_clear = yes
     set_timed_country_flag = { flag = sh_make_minerals days = 375 }
 }
 sh_focus34_set_consumer_goods = {
+    if = {
+        limit = { has_country_flag = sh_cover54_wait NOT = { check_variable = { which = sh_cover54_good value = 4 } } }
+        set_timed_country_flag = { flag = sh_cover55_interrupted days = 100 }
+    }
+    remove_country_flag = sh_ore55_deferred
     sh_focus34_clear = yes
     set_timed_country_flag = { flag = sh_make_consumer_goods days = 375 }
 }
@@ -1627,7 +1649,7 @@ sh_d35_compare = {
         }
         else = {
             if = {
-                limit = { sh_tight_$GOOD$ = yes }
+                limit = { sh_tight_$GOOD$ = yes has_country_flag = sh_make_$GOOD$ sh_target_$GOOD$ = yes }
                 set_timed_country_flag = { flag = sh_d35_unresolved days = 185 }
                 if = {
                     limit = { has_country_flag = sh_d35_failed_$GOOD$ }
@@ -1669,6 +1691,10 @@ sh_d35_arbitrate = {
         set_timed_country_flag = { flag = sh_d35_failed_energy days = 755 }
     }
     remove_country_flag = sh_d35_check_energy
+    if = {
+        limit = { has_country_flag = sh_d35_check_minerals NOT = { has_country_flag = sh_d35_stalled } }
+        remove_country_flag = sh_ore55_deferred
+    }
     remove_country_flag = sh_d35_failed_minerals
     if = {
         limit = { has_country_flag = sh_d35_stalled has_country_flag = sh_d35_check_minerals }
