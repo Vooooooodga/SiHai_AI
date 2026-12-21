@@ -91,6 +91,7 @@ sh_cap28_worker = {
     }
 }
 sh_cap28_site = {
+    NOT = { has_planet_flag = sh_jobs47_idle@root }
     is_colony = yes
     is_owned_by = root
     is_controlled_by = root

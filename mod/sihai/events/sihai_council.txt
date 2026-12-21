@@ -28,6 +28,18 @@ country_event = {
             sh_council28_remember = { TOPIC = modularity_reshape_form }
             sh_council28_remember = { TOPIC = nanotech_unstoppable_swarm }
         }
+        if = {
+            limit = { NOT = { has_country_flag = sh_council47_observed } }
+            set_country_flag = sh_council47_observed
+            set_timed_country_flag = { flag = sh_council47_warmup days = 10830 }
+        }
+        sh_council28_remember = { TOPIC = genetic_pursuit }
+        sh_council28_remember = { TOPIC = cloning_replication }
+        sh_council28_remember = { TOPIC = cybernetic_advantage }
+        sh_council28_remember = { TOPIC = synthetic_yield }
+        sh_council28_remember = { TOPIC = cybernetic_advantage_assimilator }
+        sh_council28_remember = { TOPIC = mutation_divergence }
+        sh_council28_remember = { TOPIC = purity_perfection }
         # Give vanilla time to clear the launched agenda. Never replace
         # an agenda already selected by the AI in the meantime.
         country_event = { id = sihaiwater.291 days = 1 }
@@ -46,6 +58,13 @@ country_event = {
             sh_council28_peace = yes
             sh_council_network = yes
             sh_council_reshape = yes
+            sh_council47_genetics = yes
+            sh_council47_cloning = yes
+            sh_council47_implants = yes
+            sh_council47_assembly = yes
+            sh_council47_assimilator = yes
+            sh_council47_mutation = yes
+            sh_council47_purity = yes
             sh_council_swarm = yes
         }
     }
@@ -82,6 +101,41 @@ country_event = {
             35 = {
                 modifier = { factor = 0 sh_council_swarm = no }
                 sh_council28_select = { TOPIC = nanotech_unstoppable_swarm }
+            }
+            32 = {
+                modifier = { factor = 0 sh_council47_genetics = no }
+                modifier = { factor = 1.5 has_country_flag = sh_bill_lab }
+                sh_council28_select = { TOPIC = genetic_pursuit }
+            }
+            32 = {
+                modifier = { factor = 0 sh_council47_cloning = no }
+                modifier = { factor = 1.5 sh_middle = yes }
+                sh_council28_select = { TOPIC = cloning_replication }
+            }
+            32 = {
+                modifier = { factor = 0 sh_council47_implants = no }
+                modifier = { factor = 1.5 sh_late = yes }
+                sh_council28_select = { TOPIC = cybernetic_advantage }
+            }
+            32 = {
+                modifier = { factor = 0 sh_council47_assembly = no }
+                modifier = { factor = 1.5 has_country_flag = sh_bill_firm }
+                sh_council28_select = { TOPIC = synthetic_yield }
+            }
+            32 = {
+                modifier = { factor = 0 sh_council47_assimilator = no }
+                modifier = { factor = 1.5 resource_income_compare = { resource = energy value < 10 } }
+                sh_council28_select = { TOPIC = cybernetic_advantage_assimilator }
+            }
+            32 = {
+                modifier = { factor = 0 sh_council47_mutation = no }
+                modifier = { factor = 1.5 ai_colonize_plans > 0 }
+                sh_council28_select = { TOPIC = mutation_divergence }
+            }
+            32 = {
+                modifier = { factor = 0 sh_council47_purity = no }
+                modifier = { factor = 1.5 has_country_flag = sh_bill_civic }
+                sh_council28_select = { TOPIC = purity_perfection }
             }
             15 = { log = "SIHAI COUNCIL [Root.GetName] deferred to vanilla" }
         }

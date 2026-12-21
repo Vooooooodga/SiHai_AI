@@ -64,3 +64,40 @@ sh_runway_short = {
         AND = { has_resource = { type = energy amount < 200 } has_monthly_income = { resource = energy value < 1 } }
     }
 }
+
+# Planet before the day-300 reading. The day-60 evidence lasts 245 days.
+# Preserve the observed job, not an unrelated open slot on this world.
+sh_jobs47_repeat = {
+    OR = {
+        AND = {
+            has_planet_flag = sh_jobs42_technician@from
+            has_planet_flag = sh_jobs42_need_technician@from
+            has_district = district_generator
+            num_assigned_jobs = { job = technician value <= sh_jobs42_base }
+        }
+        AND = {
+            has_planet_flag = sh_jobs42_miner@from
+            has_planet_flag = sh_jobs42_need_miner@from
+            has_district = district_mining
+            num_assigned_jobs = { job = miner value <= sh_jobs42_base }
+        }
+        AND = {
+            has_planet_flag = sh_jobs42_farmer@from
+            has_planet_flag = sh_jobs42_need_farmer@from
+            has_district = district_farming
+            num_assigned_jobs = { job = farmer value <= sh_jobs42_base }
+        }
+        AND = {
+            has_planet_flag = sh_jobs42_foundry@from
+            has_planet_flag = sh_jobs42_need_foundry@from
+            has_building = building_foundry_1
+            num_assigned_jobs = { job = foundry value <= sh_jobs42_base }
+        }
+        AND = {
+            has_planet_flag = sh_jobs42_artisan@from
+            has_planet_flag = sh_jobs42_need_artisan@from
+            has_building = building_factory_1
+            num_assigned_jobs = { job = artisan value <= sh_jobs42_base }
+        }
+    }
+}

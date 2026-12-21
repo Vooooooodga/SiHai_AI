@@ -109,6 +109,7 @@ sh_artisan_inputs = {
 # Keep specialist workers on low-habitability planets in the candidate list,
 # but prefer expansion where compatible pops already live.
 sh_processing_site = {
+    NOT = { has_planet_flag = sh_jobs47_idle@root }
     sh_changeable_world = yes
     has_current_purge = no
     NOT = { has_carrier_flag = arcology_project_construction }

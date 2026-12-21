@@ -98,6 +98,9 @@ sh_settle_consider = {
                     modifier = { factor = 0 NOT = { has_country_flag = sh_settle_can_colony } }
                     modifier = { factor = 1.6 num_owned_colonies < 4 }
                     modifier = { factor = 1.55 has_country_flag = sh_settle_use_post }
+                    # Secure an already held, surveyed opening before reaching farther.
+                    modifier = { factor = 1.4 has_country_flag = sh_settle_use_post OR = { is_pacifist = yes has_valid_civic = civic_inwards_perfection } }
+                    modifier = { factor = 1.3 has_country_flag = sh_settle_use_post has_valid_civic = civic_agrarian_idyll country_uses_food = yes }
                     modifier = { factor = 1.2 has_country_flag = sh_settle_thriving }
                     modifier = { factor = 1.3 ai_colonize_plans > 1 }
                     modifier = { factor = 0.5 has_country_flag = sh_settle_unclear_colony }
@@ -111,6 +114,11 @@ sh_settle_consider = {
                     modifier = { factor = 1.25 has_country_flag = sh_settle_thriving ai_colonize_plans <= 0 }
                     modifier = { factor = 0.5 has_country_flag = sh_settle_unclear_outpost }
                     modifier = { factor = 1.55 has_country_flag = sh_chart28_valid }
+                    # A mineral deposit matters more to a lithoid running a
+                    # thin surplus, less to an inward empire with land at home.
+                    modifier = { factor = 1.5 has_country_flag = sh_chart28_valid is_lithoid_empire = yes resource_income_compare = { resource = minerals value < 15 } }
+                    modifier = { factor = 0.55 has_country_flag = sh_settle_use_post has_valid_civic = civic_inwards_perfection }
+                    modifier = { factor = 1.25 has_country_flag = sh_chart28_valid is_militarist = yes ai_colonize_plans <= 0 }
                     if = {
                         limit = { has_country_flag = sh_chart28_valid }
                         set_timed_country_flag = { flag = sh_chart28_follow days = 115 }

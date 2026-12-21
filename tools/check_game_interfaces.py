@@ -1772,7 +1772,7 @@ def check_extraction(base, local, docs):
     expect(sorted(calls)==sorted(list(expected.items())+[('miner','50')]*2) and set(expected)<=jobs,
            'Review vacancy thresholds and stock job names')
     expect(len(re.findall(r'\bcheck_planet_employment\s*=',sources))==1
-           and len(re.findall(r'\bsh_staff28_evaluate\s*=',sources))==4,
+           and len(re.findall(r'\bsh_staff28_evaluate\s*=',sources))==5,
            'Review extra job evaluation or caller')
     require(action['sh_ore28_choose'],'sh_staff28_try = { JOB = miner MIN = 50 }')
     step='sh_ore28_choose = yes if = { limit = { sh_free = yes NOT = { has_country_flag = sh_local_lock } } sh_ore28_develop = yes }'
@@ -1792,6 +1792,18 @@ def check_extraction(base, local, docs):
         cursor=0
         for term in terms:
             cursor=body.index(term,cursor)+len(term)
+    follow47 = compact(read(evt/'sihai_orders.txt'))
+    ordered(follow47,'sh_jobs47_repeat = yes','id = sihaiwater.512 days = 2 scopes = { from = root }',
+            'sh_jobs42_visit = { DAY = 300 }','id = sihaiwater.512 hide_window','sh_staff28_room = yes',
+            'is_owned_by = root','is_controlled_by = root','id = sihaiwater.513 hide_window',
+            'is_owned_by = from','is_controlled_by = from','is_variable_set = sh_jobs47_before')
+    for job, good in [('technician','energy'),('farmer','food'),('miner','minerals'),('foundry','alloys'),('artisan','consumer_goods')]:
+        require(follow47,'sh_jobs42_need_'+job+'@root','sh_jobs47_apply = { JOB = '+job+' }',
+                'sh_jobs47_check = { JOB = '+job+' GOOD = '+good+' }')
+    ordered(compact(defs(read(area/'sihai_orders.txt'))['sh_jobs47_apply']),
+            'sh_staff28_evaluate = { JOB = $JOB$ }','is_variable_set = sh_staff28_before',
+            'sh_jobs47_before value = sh_staff28_before','id = sihaiwater.513 days = 90',
+            'sh_staff31_apply = { JOB = $JOB$ }')
     ordered(compact(action['sh_ore28_develop']),'sh_ore28_funds = yes','sh_ore28_first = yes',
             'sh_ore28_start = yes','sh_free = yes','sh_staff28_try = { JOB = miner MIN = 1 }',
             'sh_free = yes','sh_ore28_urban = yes','sh_ore28_capital = yes')
@@ -2159,7 +2171,7 @@ def check(game, docs):
     finish = set(HEADER.findall(folder(base / 'static_modifiers')))
     picks, records = (set(re.findall(r'\bsh_council28_'+verb+r'\s*=\s*\{\s*TOPIC\s*=\s*(\w+)\s*\}',source))
                       for verb in ('select','remember'))
-    expect(picks and picks == records, 'Agenda selection and cooldown lookup differ')
+    expect(len(picks)==14 and picks == records, 'Agenda selection and cooldown lookup differ')
     for topic in picks:
         name = 'agenda_' + topic
         expect(name in agendas and name+'_finish' in finish, 'Unknown agenda or modifier: ' + name)

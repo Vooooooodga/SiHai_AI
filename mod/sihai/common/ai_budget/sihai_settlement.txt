@@ -4,13 +4,52 @@ sh_settle_colony_alloys = {
     type = expenditure
     category = colonies
     potential = {
-        has_country_flag = sh_settle_funding
-        has_country_flag = sh_settle_colony
-        sh_028_active = yes
-        sh_settle_room = yes
-        sh_settle_colony_cost = yes
+        sh_col47_window = yes
     }
     weight = { weight = 0.09 }
+}
+# Shares of existing budgets only, all tied to the same colony decision.
+sh_settle_colony_energy = {
+    resource = energy
+    type = expenditure
+    category = colonies
+    potential = {
+        sh_col47_window = yes
+        sh_col47_machine = yes
+    }
+    weight = { weight = 0.06 }
+}
+sh_settle_colony_food = {
+    resource = food
+    type = expenditure
+    category = colonies
+    potential = {
+        sh_col47_window = yes
+        sh_col47_machine = no
+        is_lithoid_empire = no
+    }
+    weight = { weight = 0.06 }
+}
+sh_settle_colony_minerals = {
+    resource = minerals
+    type = expenditure
+    category = colonies
+    potential = {
+        sh_col47_window = yes
+        sh_col47_machine = no
+        is_lithoid_empire = yes
+    }
+    weight = { weight = 0.06 }
+}
+sh_settle_colony_consumer_goods = {
+    resource = consumer_goods
+    type = expenditure
+    category = colonies
+    potential = {
+        sh_col47_window = yes
+        is_gestalt = no
+    }
+    weight = { weight = 0.06 }
 }
 sh_settle_outpost_alloys = {
     resource = alloys

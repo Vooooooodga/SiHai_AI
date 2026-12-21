@@ -23,7 +23,7 @@
 
 ### 误关了来信，怎么恢复　[仅静态检查]
 
-原版的星球决议里没有四海通信设置。从 0.28.17 起，普通单机帝国可在自己控制的**首都星球 → 决议**里查看「四海 AI 0.28.46 · 通信设置」。若有四海的限时询问开着，先处理或关闭它。
+原版的星球决议里没有四海通信设置。从 0.28.17 起，普通单机帝国可在自己控制的**首都星球 → 决议**里查看「四海 AI 0.28.47 · 通信设置」。若有四海的限时询问开着，先处理或关闭它。
 
 - **只列出已关闭的类别。** 你可以恢复互开边境邀请、物资问询、同胞交涉、向盟友预警或收发求援。一次选一类。只看到关闭按钮，表示五类都没有静音。
 - **恢复后仍要等合适的局势。** 例如，恢复物资问询后，商业伙伴仍须满足提问条件。不会补发旧信，也不会替你答应对方。恢复边境邀请还可能重新收到相关的边境审查和特使召回提示。
@@ -202,6 +202,17 @@ AI 还要等政策冷却结束、没有正在进行的接触，并与其他外�
 | 30 天后边境情况变化，或双方签署互不侵犯、共同防御或商业协定 | 原版按协定规则处理双方关系。 | 这次额外的造舰倾向可能提前结束，最长维持 60 天。另一位强邻带来的警戒可以保留。已排队的军舰不会因此取消。 |
 
 仍然有误判的可能。边境没看到巡逻舰，只说明这次观察没找到符合条件的本国舰队。观察到对方舰力变化也无法说明它是否准备开战。
+
+### 0.28.47 电脑建完工厂，没人工作怎么办？
+
+**[仅静态检查]** 以下变化尚未在游戏中观察到。
+
+| 情况 | 原版 | 四海 AI |
+|---|---|---|
+| 发电、采矿、农业区或初级工厂、铸造厂完工后仍缺人 | 游戏负责安排岗位。 | 完工第 60 和 300 天都缺人且对应资源亏损，合适的普通电脑帝国可能要求当地重新安排就业。90 天后再看，若仍缺人、就业没增加且全国还在亏损，约一年内暂缓当地部分产业转型和升级建议。 |
+| 已有可殖民星球，同时发现新矿点 | 游戏决定实际建造与殖民。 | 内圣之道的帝国更愿意先开发已有领土。矿物盈余不高的岩石帝国可能更愿意争取新矿点。面临一年内可能耗尽的物资时，电脑会暂缓额外扩张支出。 |
+| 已走上飞升路线且议程有空位 | 原版决定议程进度与完成效果。 | 四海新增七种议程选择。走克隆路线时会看住房与空岗，走突变路线时会看宜居性，同化斗士会考虑供养义体人口的负担。新增选择先观察约 30 年，需满足对应扩展包和传统条件。 |
+| 宇宙创生舰队战后整备 | 船厂按原版规则升级和造舰。 | 七种相关舰型可纳入升级预算判断，其中六种非泰坦舰也可参与补员判断。实际订单仍取决于原版。 |
 
 ### 0.28.46 资源快耗尽时，电脑帝国还会继续扩军吗？
 
@@ -636,6 +647,7 @@ AI 还要等政策冷却结束、没有正在进行的接触，并与其他外�
 | 科研与备战 | [研究方向](mod/sihai/common/scripted_effects/sihai_strategy.txt) · [间谍网](mod/sihai/common/ai_espionage/spynetworks/sihai.txt) · [行动偏好](mod/sihai/common/ai_espionage/operations/sihai.txt) · [军力复查](mod/sihai/events/sihai_intelligence.txt) · [造舰预算](mod/sihai/common/ai_budget/sihai_defense.txt) |
 | 战争与防务 | [屏卫舰](mod/sihai/events/sihai_screen.txt) · [配装](mod/sihai/common/scripted_effects/sihai_arsenal.txt) · [战争学说](mod/sihai/events/sihai_campaign.txt) · [联邦协防](mod/sihai/events/sihai_solidarity.txt) · [平台防御](mod/sihai/events/sihai_line.txt) |
 | 难度 | [常规修正](mod/sihai/common/static_modifiers/sihai_difficulty.txt) · [玩家意识形态](mod/sihai/common/script_values/sihai_difficulty.txt) · [跨年判断](mod/sihai/common/scripted_effects/sihai_outlook.txt) · [与原版对照](experiments/difficulty/README.md) |
+| 0.28.47 岗位、殖民与飞升 | [完工复查](mod/sihai/events/sihai_orders.txt) · [议程](mod/sihai/events/sihai_council.txt) · [范围与限制](research/INTEGRATION-02847.zh.md) |
 | 0.28.46 财政与主力 | [库存](mod/sihai/common/script_values/sihai_forecast.txt) · [分兵](mod/sihai/common/defines/sihai_concentration.txt) · [全部改动](research/INTEGRATION-02846.zh.md) |
 | 0.28.45 备战与误判 | [备战](mod/sihai/common/scripted_effects/sihai_campaign.txt) · [观察](mod/sihai/events/sihai_security.txt) · [限制](research/INTEGRATION-02845.zh.md) |
 | 0.28.44 预警与援军 | [文明条件](mod/sihai/common/scripted_triggers/sihai_warning.txt) · [三方选择](research/INTEGRATION-02844.zh.md) |

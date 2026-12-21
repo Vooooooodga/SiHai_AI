@@ -1,6 +1,6 @@
 # 四海 AI 的 65 项需求如何落到《群星》脚本
 
-[65 项验收条件](ACCEPTANCE.zh.md) · [0.28.46 财政预警与主力留守](INTEGRATION-02846.zh.md) · [0.28.45 秘密备战与误判](INTEGRATION-02845.zh.md)仅静态检查。
+[65 项验收条件](ACCEPTANCE.zh.md) · [0.28.47 就业、殖民与飞升](INTEGRATION-02847.zh.md) · [0.28.46 财政预警与主力留守](INTEGRATION-02846.zh.md) · [0.28.45 秘密备战与误判](INTEGRATION-02845.zh.md)仅静态检查。
 
 [0.28.44 决策角色](INTEGRATION-02844.zh.md)仅静态检查。
 
@@ -528,7 +528,7 @@
 | `sihai_minerals.txt` | [F](../mod/sihai/common/scripted_effects/sihai_minerals.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_minerals.txt) · [E](../mod/sihai/events/sihai_minerals.txt) | 311、312、313、440 |
 | `sihai_network.txt` | [T](../mod/sihai/common/scripted_triggers/sihai_network.txt) | — |
 | `sihai_observer.txt` | [T](../mod/sihai/common/scripted_triggers/sihai_observer.txt) | — |
-| `sihai_orders.txt` | [O](../mod/sihai/common/on_actions/sihai_orders.txt) · [F](../mod/sihai/common/scripted_effects/sihai_orders.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_orders.txt) · [E](../mod/sihai/events/sihai_orders.txt) | 60、61、62、63、64、495、496 |
+| `sihai_orders.txt` | [O](../mod/sihai/common/on_actions/sihai_orders.txt) · [F](../mod/sihai/common/scripted_effects/sihai_orders.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_orders.txt) · [E](../mod/sihai/events/sihai_orders.txt) | 60、61、62、63、64、495、496、512、513 |
 | `sihai_outlook.txt` | [F](../mod/sihai/common/scripted_effects/sihai_outlook.txt) | — |
 | `sihai_passage.txt` | [F](../mod/sihai/common/scripted_effects/sihai_passage.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_passage.txt) · [E](../mod/sihai/events/sihai_passage.txt) | 90、91、92 |
 | `sihai_peace.txt` | [M](../mod/sihai/common/message_types/sihai_peace.txt) · [O](../mod/sihai/common/on_actions/sihai_peace.txt) · [F](../mod/sihai/common/scripted_effects/sihai_peace.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_peace.txt) · [E](../mod/sihai/events/sihai_peace.txt) | 235、236、434、435、436、437、497、498、499、500 |

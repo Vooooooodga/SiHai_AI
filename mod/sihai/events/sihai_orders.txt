@@ -118,7 +118,139 @@ planet_event = {
         from = { sh_028_active = yes is_regular_empire = yes is_gestalt = no is_wilderness_empire = no is_difficulty > 2 }
     }
     immediate = {
+        # Read the first vacancy before the second observation replaces it.
+        if = {
+            limit = {
+                is_variable_set = sh_jobs42_base
+                sh_jobs47_repeat = yes
+            }
+            from = { country_event = { id = sihaiwater.512 days = 2 scopes = { from = root } } }
+        }
         sh_jobs42_visit = { DAY = 300 }
         if = { limit = { is_variable_set = sh_jobs42_base } clear_variable = sh_jobs42_base }
+    }
+}
+
+# ROOT original country, FROM observed planet. The day-300 marker has
+# replaced the first reading. No orders if the original job disappeared.
+country_event = {
+    id = sihaiwater.512
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        exists = from
+        sh_staff28_room = yes
+        from = {
+            is_owned_by = root
+            is_controlled_by = root
+            has_planet_flag = sh_jobs42_busy
+            NOT = { has_planet_flag = sh_jobs47_pending }
+        }
+    }
+    immediate = {
+        if = {
+            limit = {
+                resource_income_compare = { resource = energy value < 0 }
+                from = {
+                    has_planet_flag = sh_jobs42_technician@root
+                    has_planet_flag = sh_jobs42_need_technician@root
+                    has_district = district_generator
+                    sh_staff28_site = { JOB = technician MIN = 50 }
+                }
+            }
+            from = { sh_jobs47_apply = { JOB = technician } }
+        }
+        else_if = {
+            limit = {
+                resource_income_compare = { resource = minerals value < 0 }
+                from = {
+                    has_planet_flag = sh_jobs42_miner@root
+                    has_planet_flag = sh_jobs42_need_miner@root
+                    has_district = district_mining
+                    sh_staff28_site = { JOB = miner MIN = 50 }
+                }
+            }
+            from = { sh_jobs47_apply = { JOB = miner } }
+        }
+        else_if = {
+            limit = {
+                resource_income_compare = { resource = food value < 0 }
+                country_uses_food = yes
+                from = {
+                    has_planet_flag = sh_jobs42_farmer@root
+                    has_planet_flag = sh_jobs42_need_farmer@root
+                    has_district = district_farming
+                    sh_staff28_site = { JOB = farmer MIN = 50 }
+                }
+            }
+            from = { sh_jobs47_apply = { JOB = farmer } }
+        }
+        else_if = {
+            limit = {
+                resource_income_compare = { resource = alloys value < 0 }
+                sh_cap28_feed = yes sh_tight_energy = no NOT = { has_country_flag = sh_process_strain }
+                from = {
+                    has_planet_flag = sh_jobs42_foundry@root
+                    has_planet_flag = sh_jobs42_need_foundry@root
+                    has_building = building_foundry_1
+                    sh_staff31_foundry = yes
+                }
+            }
+            from = { sh_jobs47_apply = { JOB = foundry } }
+        }
+        else_if = {
+            limit = {
+                resource_income_compare = { resource = consumer_goods value < 0 }
+                country_uses_consumer_goods = yes sh_goods29_local = yes sh_tight_energy = no sh_tight_food = no
+                from = {
+                    has_planet_flag = sh_jobs42_artisan@root
+                    has_planet_flag = sh_jobs42_need_artisan@root
+                    has_building = building_factory_1
+                    sh_staff31_artisan = yes
+                }
+            }
+            from = { sh_jobs47_apply = { JOB = artisan } }
+        }
+    }
+}
+
+planet_event = {
+    id = sihaiwater.513
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { has_planet_flag = sh_jobs47_pending }
+    immediate = {
+        if = {
+            limit = {
+                exists = from
+                is_colony = yes
+                is_owned_by = from
+                is_controlled_by = from
+                is_variable_set = sh_jobs47_before
+                from = { sh_028_active = yes is_regular_empire = yes is_gestalt = no is_wilderness_empire = no }
+            }
+            if = {
+                limit = { has_planet_flag = sh_jobs47_technician@from has_district = district_generator }
+                sh_jobs47_check = { JOB = technician GOOD = energy }
+            }
+            else_if = {
+                limit = { has_planet_flag = sh_jobs47_miner@from has_district = district_mining }
+                sh_jobs47_check = { JOB = miner GOOD = minerals }
+            }
+            else_if = {
+                limit = { has_planet_flag = sh_jobs47_farmer@from has_district = district_farming }
+                sh_jobs47_check = { JOB = farmer GOOD = food }
+            }
+            else_if = {
+                limit = { has_planet_flag = sh_jobs47_foundry@from has_building = building_foundry_1 }
+                sh_jobs47_check = { JOB = foundry GOOD = alloys }
+            }
+            else_if = {
+                limit = { has_planet_flag = sh_jobs47_artisan@from has_building = building_factory_1 }
+                sh_jobs47_check = { JOB = artisan GOOD = consumer_goods }
+            }
+        }
+        remove_planet_flag = sh_jobs47_pending
+        if = { limit = { is_variable_set = sh_jobs47_before } clear_variable = sh_jobs47_before }
     }
 }

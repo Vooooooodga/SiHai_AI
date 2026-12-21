@@ -16,6 +16,13 @@ sh_refit28_hull = {
         is_ship_size = stinger_stage_2
         is_ship_size = stinger_stage_3
         is_ship_size = bio_titan
+        is_ship_size = cosmo_crisis_destroyer
+        is_ship_size = cosmo_crisis_battlecruiser
+        is_ship_size = cosmo_crisis_titan
+        is_ship_size = cosmo_crisis_mauler
+        is_ship_size = cosmo_crisis_weaver
+        is_ship_size = cosmo_crisis_harbinger
+        is_ship_size = cosmo_crisis_stinger
     }
 }
 # Fleet scope. A controller can have borrowed or alliance ships.
@@ -63,6 +70,19 @@ sh_refit28_pair = {
         }
     }
 }
+# Ship scope. Existing ship and design must still be upgradeable by the
+# national fleet. Check current eligibility separately from loss recognition.
+# 25_cosmogenesis: both branches can have the FE titan. Its shipyard gate
+# is for construction; never use this design as proof of replacement capacity.
+sh_refit47_cosmo = {
+    is_ship_size = $HULL$
+    exists = owner
+    owner = {
+        has_technology = $TECH$
+        NOT = { has_country_flag = cosmogenesis_aborted }
+    }
+    sh_refit28_pair = { SIZE = $HULL$ }
+}
 sh_refit28_matching = {
     OR = {
         sh_refit28_pair = { SIZE = corvette }
@@ -84,6 +104,23 @@ sh_refit28_matching = {
         sh_refit28_pair = { SIZE = stinger_stage_2 }
         sh_refit28_pair = { SIZE = stinger_stage_3 }
         sh_refit28_pair = { SIZE = bio_titan }
+        sh_refit47_cosmo = { HULL = cosmo_crisis_titan TECH = tech_cosmogenesis_FE_titan }
+        AND = {
+            OR = {
+                sh_refit47_cosmo = { HULL = cosmo_crisis_destroyer TECH = tech_cosmogenesis_escort }
+                sh_refit47_cosmo = { HULL = cosmo_crisis_battlecruiser TECH = tech_cosmogenesis_battlecruiser }
+            }
+            owner = { country_uses_bio_ships = no }
+        }
+        AND = {
+            OR = {
+                sh_refit47_cosmo = { HULL = cosmo_crisis_mauler TECH = tech_cosmogenesis_mauler }
+                sh_refit47_cosmo = { HULL = cosmo_crisis_weaver TECH = tech_cosmogenesis_weaver }
+                sh_refit47_cosmo = { HULL = cosmo_crisis_harbinger TECH = tech_cosmogenesis_harbinger }
+                sh_refit47_cosmo = { HULL = cosmo_crisis_stinger TECH = tech_cosmogenesis_stinger }
+            }
+            owner = { country_uses_bio_ships = yes }
+        }
     }
 }
 sh_refit28_available = {
@@ -127,6 +164,9 @@ sh_refit28_room = {
     sh_urgent_front = no
     sh_rationing = no
     sh_deficit = no
+    # Do not trade postwar recovery for a second military spending window.
+    NOT = { sh_risk46 = { MONTHS = 12 } }
+    NOT = { sh_due46 = { GOOD = alloys MONTHS = 12 } }
     NOR = {
         has_country_flag = sh_joint_reserve
         has_country_flag = sh_guard
@@ -160,7 +200,7 @@ sh_refit28_replace = {
     used_naval_capacity_percent < 0.85
     NOT = { has_country_flag = sh_refit28_launch }
     # A regular yard alone cannot establish titan eligibility. Require a
-    # standard production design, independent of any surviving warships.
+    # non-titan production design, independent of any surviving warships.
     any_owned_design = {
         is_designable = yes
         has_ship_owner_type = country
@@ -173,6 +213,20 @@ sh_refit28_replace = {
                     is_ship_size = destroyer
                     is_ship_size = cruiser
                     is_ship_size = battleship
+                    AND = {
+                        is_ship_size = cosmo_crisis_destroyer
+                        root = {
+                            has_technology = tech_cosmogenesis_escort
+                            NOT = { has_country_flag = cosmogenesis_aborted }
+                        }
+                    }
+                    AND = {
+                        is_ship_size = cosmo_crisis_battlecruiser
+                        root = {
+                            has_technology = tech_cosmogenesis_battlecruiser
+                            NOT = { has_country_flag = cosmogenesis_aborted }
+                        }
+                    }
                 }
             }
             AND = {
@@ -182,6 +236,34 @@ sh_refit28_replace = {
                     is_ship_size = weaver_stage_1
                     is_ship_size = harbinger_stage_1
                     is_ship_size = stinger_stage_1
+                    AND = {
+                        is_ship_size = cosmo_crisis_mauler
+                        root = {
+                            has_technology = tech_cosmogenesis_mauler
+                            NOT = { has_country_flag = cosmogenesis_aborted }
+                        }
+                    }
+                    AND = {
+                        is_ship_size = cosmo_crisis_weaver
+                        root = {
+                            has_technology = tech_cosmogenesis_weaver
+                            NOT = { has_country_flag = cosmogenesis_aborted }
+                        }
+                    }
+                    AND = {
+                        is_ship_size = cosmo_crisis_harbinger
+                        root = {
+                            has_technology = tech_cosmogenesis_harbinger
+                            NOT = { has_country_flag = cosmogenesis_aborted }
+                        }
+                    }
+                    AND = {
+                        is_ship_size = cosmo_crisis_stinger
+                        root = {
+                            has_technology = tech_cosmogenesis_stinger
+                            NOT = { has_country_flag = cosmogenesis_aborted }
+                        }
+                    }
                 }
             }
         }
