@@ -1,6 +1,6 @@
 # 四海 AI · main 单机开发包
 
-面向《群星》4.6.2。**0.28.41 至 0.28.48 尚未实机测试。0.28.40 已测 Mac 隔离续局，从 0.26.0 升级仍待验证。** 旧战役请保留原播放集和原存档。
+面向《群星》4.6.2。**0.28.48 已测 Mac 隔离续局、另存与重载。0.28.41 至 0.28.47 未单独实测，从 0.26.0 升级仍待验证。** 旧战役请保留原播放集和原存档。
 
 [65 项需求与 253 份 TXT 对照](https://github.com/Vooooooodga/SiHai_AI/blob/main/research/IMPLEMENTATION.zh.md) · [Windows 模组库排查](https://github.com/Vooooooodga/SiHai_AI/blob/main/playtest/WINDOWS.zh.md)
 
