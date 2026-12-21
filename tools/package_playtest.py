@@ -69,18 +69,18 @@ def manifest():
 
 def sources():
     required = manifest()
-    profile = (ROOT / 'sidecar/profile.rs').read_text()
-    runtime = (ROOT / 'sidecar/runtime.rs').read_text()
+    profile = (ROOT / 'sidecar/profile.rs').read_text(encoding='utf-8')
+    runtime = (ROOT / 'sidecar/runtime.rs').read_text(encoding='utf-8')
     if f'const VERSION: &str = "{VERSION}";' not in profile:
         raise ValueError('Coordinator and package versions disagree')
     defaults = re.search(r'const SETTINGS: &\[u8\] = b"(.+)";',profile)
     if not defaults or defaults[1].split(r'\n').count(r'language=\"l_simp_chinese\"') != 1 or defaults[1].count('language=') != 1:
         raise ValueError('New session must explicitly select Simplified Chinese')
-    windows = (ROOT / WIN_LAUNCHER).read_text()
+    windows = (ROOT / WIN_LAUNCHER).read_text(encoding='utf-8')
     if ('set "mode=--menu"' not in windows or
             windows.index('if not "!mode!"=="--resume" goto launch') > windows.index('import\\continue.sav')):
         raise ValueError('Menu must not require the legacy import')
-    menu = (ROOT / 'sidecar/menu.rs').read_text()
+    menu = (ROOT / 'sidecar/menu.rs').read_text(encoding='utf-8')
     if any(op in menu for op in ('remove_dir_all(', 'read_dir(', 'remove_file(', 'fs::copy(')):
         raise ValueError('Menu launcher must leave campaign files to Stellaris')
     for game in ('game','folder'):
