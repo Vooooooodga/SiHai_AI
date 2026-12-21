@@ -1479,7 +1479,7 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
     bridge = " ".join(re.sub(r'(?m)#.*$', '', read(local/'scripted_effects'/'sihai_bridge.txt')).split())
     ticket_suffix = ' '.join(r'\\[This.sh_ticket39_' + field + ']' for field in 'abcd')
     for record in re.findall(r'log = "SIHAI39 ([^"]+)"', bridge):
-        if record not in ('BEGIN', 'END'):
+        if record not in ('BEGIN '+ticket_suffix.replace('ticket39','runtime40'), 'END '+ticket_suffix.replace('ticket39','runtime40')):
             expect(record.endswith(' '+ticket_suffix), 'Untagged bridge record: '+record)
     pieces(effects['sh_posture42_rows'], 'sh_ticket42_draw = { MIN = 550 MAX = 999 }')
     pieces(effects['sh_ticket42_draw'], 'which = sh_ticket39_a min = $MIN$ max = $MAX$ rounded = yes')

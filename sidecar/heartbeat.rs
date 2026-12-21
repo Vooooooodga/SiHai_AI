@@ -8,7 +8,7 @@ type Result<T> = std::result::Result<T,&'static str>;
 pub(super) struct Lease {
     initial: Option<(u32,u32)>,
     issued: Option<(u32,u32,Ticket)>,
-    last_ack: Option<Ticket>,
+    pub(super) last_ack: Option<Ticket>,
     confirmed: Option<(u32,u32)>,
 }
 

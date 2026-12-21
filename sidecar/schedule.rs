@@ -158,7 +158,10 @@ impl Calendar {
     }
 
     fn line(&mut self, line: &str, lease: &super::heartbeat::Lease, runtime: &mut super::runtime::Runtime) -> Result<()> {
-        if line.ends_with(". SIHAI39_IMPORTED") && line.contains("] Log effect,") {
+        if let Some((_,fields)) = line.split_once(". SIHAI39_IMPORTED ") {
+            if !line.contains("] Log effect, file: sihai39_") || Some(super::ticket(fields)?) != lease.last_ack {
+                return Err("unmatched import challenge");
+            }
             let (year,month,day) = date(line)?;
             if self.published != Some((year,month)) || day != 28 || self.imported {
                 return Err("unexpected import receipt");
@@ -192,6 +195,12 @@ impl Calendar {
         if day != 14 || !matches!(month,2|5|8|11) || !(self.first..=self.last).contains(&year) {
             return Err("off-calendar batch");
         }
+        let token = if let Some((marker, fields)) = token.split_once(' ')
+            .filter(|(marker,_)| matches!(*marker,"BEGIN"|"END")) {
+            if Some(super::ticket(fields)?) != lease.last_ack { return Err("unmatched export challenge"); }
+            marker
+        } else if matches!(token,"BEGIN"|"END") { return Err("untagged export"); }
+        else { token };
         if token == "BEGIN" {
             if !lease.authorized(year,month) || self.current.is_some()
                 || self.published.is_some() || self.due!=Some((year,month)) {
@@ -201,13 +210,17 @@ impl Calendar {
             self.data.clear();
         }
         if self.current != Some((year,month)) { return Err("missing begin"); }
-        self.data.push_str(line);
+        self.data.push_str(prefix);
+        self.data.push_str(". SIHAI39 ");
+        self.data.push_str(token);
         self.data.push('\n');
         if self.data.len() > 8*1024*1024 { return Err("oversized frame"); }
         if token == "END" {
             let (orders,plans) = super::compile(&self.data, month == 11)?;
             let count = plans.len();
             if !runtime.ready()? { return Err("plugin disappeared before quarterly delivery"); }
+            let [a,b,c,d]=lease.last_ack.ok_or("no import nonce")?;
+            let orders=orders.replace("log = SIHAI39_IMPORTED", &format!("log = \"SIHAI39_IMPORTED {a} {b} {c} {d}\""));
             self.send(format!("sihai39_{year}_{month}.txt"),orders)?;
             self.current = None;
             self.published = Some((year,month));

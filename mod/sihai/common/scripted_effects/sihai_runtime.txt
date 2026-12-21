@@ -53,7 +53,6 @@ sh_runtime40_ack = {
             }
         }
         log = "SIHAI40 ACK \\[This.sh_runtime40_a] \\[This.sh_runtime40_b] \\[This.sh_runtime40_c] \\[This.sh_runtime40_d]"
-        sh_runtime40_clear = yes
         remove_global_flag = sh_runtime40_ready
         set_timed_global_flag = { flag = sh_runtime40_ready days = 75 }
         set_global_flag = sh_runtime45_session
@@ -94,5 +93,6 @@ sh_runtime40_ack = {
         # November's civil export already includes military postures.
         if = { limit = { always = $ANNUAL$ } sh_bridge39_export = yes }
         else_if = { limit = { always = $QUARTERLY$ } sh_posture42_export = yes }
+        sh_runtime40_clear = yes
     }
 }
