@@ -192,7 +192,7 @@ def review(log):
                         issues.append((date,'missing row class'))
                     else:
                         completed_rows.add(key)
-                if tag not in ('ROW','committed','repair_review','lab_short','edge_short','war_attacker','war_defender','war_leader','war_partner','war_subject','home_contact','front_clear','front_advantage','multiple_wars','war','thin','loss','bold','exposed','low','fragile','industry','exhausted'):
+                if not tag.startswith(('auth_', 'ethic_', 'fanatic_', 'civic_')) and tag not in ('gestalt','turnover','ally_call','ROW','committed','repair_review','lab_short','edge_short','war_attacker','war_defender','war_leader','war_partner','war_subject','home_contact','front_clear','front_advantage','multiple_wars','war','thin','loss','bold','exposed','low','fragile','industry','exhausted'):
                     continue
             if tag == 'ROW':
                 fronts[key] = set()
@@ -237,6 +237,21 @@ def review(log):
                 issues.append((date,'proposal sent during outstanding input review'))
             if tag in ('ADVICE','VETO') and 'home_contact' in fronts[key] and 'war' in fronts[key] and cells[1] != 'guard':
                 issues.append((date,'non-guard war recommendation after verified home combat'))
+            if tag in ('ADVICE','VETO') and cells[1] in POSTURES:
+                facts = fronts[key]
+                action = cells[1]
+                if {'war_attacker','war_defender'} <= facts or {'war_partner','war_leader'} <= facts:
+                    issues.append((date,'contradictory roles in war snapshot'))
+                if action in ('press','relief') and facts.intersection({'multiple_wars','low','exposed','exhausted','thin'}):
+                    issues.append((date,'outward posture despite unsafe snapshot'))
+                if action == 'relief' and ('ally_call' not in facts or facts.intersection({'civic_purifier','civic_swarm','civic_terminator'})):
+                    issues.append((date,'relief without eligible request'))
+                if action == 'prepare' and 'loss' in facts:
+                    issues.append((date,'mobilization during replacement review'))
+                if action == 'repair' and 'loss' not in facts:
+                    issues.append((date,'repair without loss or refit'))
+                if action == 'press' and 'front_advantage' not in facts and 'turnover' in facts and facts.intersection({'auth_democratic','auth_oligarchic'}):
+                    issues.append((date,'parity exception during leadership review'))
             if tag == 'ADVICE' and cells[1] == 'press':
                 facts = fronts[key]
                 if not {'front_clear','war','industry'} <= facts or not facts.intersection({'front_advantage','bold'}) or facts.intersection({'multiple_wars','thin','loss','low','exposed','fragile','exhausted'}):

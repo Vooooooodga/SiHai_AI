@@ -1,6 +1,6 @@
 # 四海 AI
 
-《群星》4.6.2（9281）单机开发试玩版 0.52.0。电脑帝国会根据资源、文化、历史交往和战况选择发展方向。资源不足时可先补供给，遇到危机时会重新检查原来的计划。
+《群星》4.6.2（9281）单机开发试玩版 0.52.1。电脑帝国会根据资源、文化、历史交往和战况选择发展方向。资源不足时可先补供给，遇到危机时会重新检查原来的计划。
 
 [Windows x64 开发包](playtest/SihaiAI-Windows-x64.zip) · [Apple Silicon 源码包](playtest/SihaiAI-playtest.zip) · [0.26 续局](FRIENDS.zh.md) · [启动与回退](PLAYTEST.zh.md) · [玩法变化](CHANGES_FOR_PLAYERS.md)
 
