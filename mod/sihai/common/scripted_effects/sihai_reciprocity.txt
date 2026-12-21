@@ -64,11 +64,68 @@ sh_end_unilateral = {
     if = {
         limit = { has_closed_borders = from }
         remove_country_flag = sh_granted@from
+        remove_country_flag = sh_appeal48_owned@from
         remove_country_flag = sh_missed_grant@from
         remove_country_flag = sh_access_used@from
         remove_country_flag = sh_access_both@from
         set_timed_country_flag = { flag = sh_access_backoff@from days = 1080 }
+        sh_appeal48_begin = yes
         log = "SIHAI RECIPROCITY ended own grant"
     }
     else = { log = "SIHAI RECIPROCITY own withdrawal unconfirmed" }
+}
+
+# ROOT just opened its own closed border. The original case can belong
+# to either side. Keep the pact type and peer role through this last check.
+# Never refresh the review lock on a second grant or clear it on contact loss.
+sh_appeal48_watch = {
+    if = {
+        limit = {
+            exists = from
+            sh_028_active = yes
+            has_country_flag = sh_granted@from
+            NOT = { has_closed_borders = from }
+            from = { has_closed_borders = root }
+            NOT = { has_country_flag = sh_appeal48_watch_lock@from }
+            # Opposite simultaneous cases cannot identify which pact to keep.
+            NAND = {
+                has_country_flag = sh_appeal48_case@from
+                from = { has_country_flag = sh_appeal48_case@root }
+            }
+        }
+        if = {
+            limit = {
+                has_research_agreement = from
+                OR = {
+                    AND = { has_country_flag = sh_appeal48_case@from has_country_flag = sh_late_science@from }
+                    from = { has_country_flag = sh_appeal48_case@root has_country_flag = sh_late_science@root }
+                }
+            }
+            set_timed_country_flag = { flag = sh_appeal48_lab@from days = 380 }
+        }
+        else_if = {
+            limit = {
+                has_commercial_pact = from
+                OR = {
+                    AND = { has_country_flag = sh_appeal48_case@from has_country_flag = sh_late_commerce@from }
+                    from = { has_country_flag = sh_appeal48_case@root has_country_flag = sh_late_commerce@root }
+                }
+            }
+            set_timed_country_flag = { flag = sh_appeal48_trade@from days = 380 }
+        }
+        if = {
+            limit = { OR = { has_country_flag = sh_appeal48_lab@from has_country_flag = sh_appeal48_trade@from } }
+            set_timed_country_flag = { flag = sh_appeal48_watch_lock@from days = 390 }
+            set_timed_country_flag = { flag = sh_appeal48_owned@from days = 380 }
+            if = {
+                limit = { from = { sh_player28_gate = yes } }
+                set_timed_country_flag = { flag = sh_appeal48_human@from days = 380 }
+            }
+            else_if = {
+                limit = { from = { sh_028_active = yes } }
+                set_timed_country_flag = { flag = sh_appeal48_machine_peer@from days = 380 }
+            }
+            country_event = { id = sihaiwater.520 days = 370 scopes = { from = from } }
+        }
+    }
 }

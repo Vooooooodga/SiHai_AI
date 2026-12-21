@@ -1122,6 +1122,32 @@ def check_reports(base, local, events, links, ids, docs):
            'fromfrom = { fleet = { sh_chart28_pair = yes } }')
     # Own priorities cannot be selected by a foreign reply. The same
     # national-interest filter applies to all cooperative stance changes.
+    pieces(bodies[125],'sh_course48_before = yes','sh_course48_stage = yes','has_country_flag = sh_stage48_defend','sh_rally48_try = yes')
+    expect(effects['sh_aim31_choose'].count('sh_course48_term days = 2880') == 4
+           and effects['sh_propose'].count('factor = 0 has_country_flag = sh_stage48_execute') == 6,
+           'Review multi-year priorities and allowed proposals')
+    for stage in ('recover','prepare','execute','defend'):
+        pieces(effects['sh_course48_stage'],'flag = sh_stage48_'+stage+' days = 375')
+        pieces(effects['sh_stage48_clear'],'remove_country_flag = sh_stage48_'+stage)
+    pieces(effects['sh_rally48_try'],'id = sihaiwater.521 days = 1 scopes = { from = prev fromfrom = prevprev }')
+    pieces(bodies[521],'sh_rally48_ready = yes','sh_rally48_wing = yes','sh_rally48_exit = yes','sh_rally48_send = yes')
+    pieces(effects['sh_rally48_send'],'sh_strategy_spend = yes','sh_sortie28_rest days = 720',
+           'id = sihaiwater.522 days = 80','queue_actions = { move_to = fromfrom }')
+    expect(bodies[522].count('sh_rally48_present = yes')==2, 'Review both original fleets')
+    pieces(effects['sh_end_unilateral'],'sh_appeal48_begin = yes')
+    pieces(bodies[514],'sh_appeal48_letter@from days = 60','default_hide_option = yes',
+           'sh_appeal48_challenge@root','sh_appeal48_signal@root')
+    expect(not re.search(r'set_closed_borders|sh_open_own_side|sh_appeal48_grant|sh_strategy_spend|sh_late_return',bodies[514]),
+           'Player reply cannot order access or repair relations')
+    pieces(bodies[515],'sh_appeal48_link = yes','sh_appeal48_open = yes','sihaiwater.516 days = 40')
+    for n in (516,518):
+        pieces(bodies[n],'sh_appeal48_link = yes','NOT = { has_closed_borders = from }',
+               'from = { NOT = { has_closed_borders = root } }')
+    pieces(bodies[518],'has_country_flag = sh_appeal48_seen@from','sh_late_return = yes')
+    pieces(bodies[520],'sh_may_close_grant = yes','sh_security_review = yes','sh_access_ready = yes',
+           'has_country_flag = sh_appeal48_owned@from')
+    expect('sh_end_unilateral' not in bodies[520] and 'sh_appeal48_begin' not in bodies[520], 'No recursive appeal')
+    print('Annual goals, defensive rally, player reply and bilateral review guards checked')
     own=effects['sh_aim31_choose']
     for key in ['edge','exchange']:
         gate='sh_direction36_'+key+'_open'
@@ -2021,7 +2047,7 @@ def check_inbox(game, local, events, callbacks):
                'is_scope_type = planet exists = from exists = owner is_capital = yes is_controlled_by = owner '
                'owner = { is_same_value = from sh_player28 = yes NOR = { ' +
                ' '.join('has_active_event = { sihaiwater.'+str(n)+' }'
-                        for n in (238,303,304,305,311,313,408,420,442,451)) + ' } }')
+                        for n in (238,303,304,305,311,313,408,420,442,451,514)) + ' } }')
            and triggers['sh_inbox28_safe'] == (
                'exists = owner owner = { has_country_flag = planetary_decision_enacted } '
                'NOT = { AND = { is_planet_class = pc_shattered_ring_habitable owner = { '
@@ -2040,7 +2066,7 @@ def check_inbox(game, local, events, callbacks):
                    ' } hidden_effect = { if = { limit = { sh_player28 = yes has_country_flag = '+flag+
                    ' } remove_country_flag = '+flag+' } } }')
     expect(panels == [prefix], 'Review settings options and side effects')
-    print('Player inbox: owner, two stock decision callbacks, nine letters, neutral close, five opt-ins checked')
+    print('Player inbox: owner, two stock decision callbacks, ten letters, neutral close, five opt-ins checked')
 
 
 def check(game, docs):
@@ -2088,8 +2114,8 @@ def check(game, docs):
     expect(re.search(r'(?im)^#\s*move_to\s*=\s*from\b.*galactic objects',actions)
            and any(k=='queue_actions' and 'move_to = event_target:mining_drone_expansion_destination_system' in b
                    for k,b,_ in blocks(vanilla))
-           and re.findall(r'\bmove_to\s*=\s*([\w.]+)',source)==['fromfrom']
-           and [' '.join(b.split()) for k,b,d in blocks(source) if k=='queue_actions']==['move_to = fromfrom']
+           and re.findall(r'\bmove_to\s*=\s*([\w.]+)',source)==['fromfrom'] * 2
+           and [' '.join(b.split()) for k,b,d in blocks(source) if k=='queue_actions']==['move_to = fromfrom'] * 2
            and not re.search(r'\b(?:clear_fleet_actions|auto_follow_fleet|auto_move_to_planet|set_location|set_fleet_stance)\s*=',source),
            'Review stock and mod fleet command form')
     known = {'default_hide_option','percentage','abort_trigger','abort_effect','move_to'}

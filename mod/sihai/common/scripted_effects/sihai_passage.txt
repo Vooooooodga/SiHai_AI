@@ -17,6 +17,7 @@ sh_gate_cancel = {
 sh_grant_entry = {
     set_timed_country_flag = { flag = sh_pace days = 90 }
     set_timed_country_flag = { flag = sh_recent_gate@from days = 720 }
+    remove_country_flag = sh_appeal48_owned@from
     set_closed_borders = { who = from status = no }
     if = {
         limit = { NOT = { has_closed_borders = from } }

@@ -1,0 +1,28 @@
+# Annual country ROOT. The anchor is never given an order.
+sh_rally48_try = {
+    if = {
+        limit = { sh_rally48_ready = yes }
+        capital_scope.solar_system = {
+            random_fleet_in_system = {
+                limit = { sh_sortie28_available = yes fleet_power > 1000 }
+                weights = {
+                    base = 1
+                    modifier = { factor = 2 fleet_power > 5000 }
+                }
+                root = {
+                    country_event = { id = sihaiwater.521 days = 1 scopes = { from = prev fromfrom = prevprev } }
+                }
+            }
+        }
+    }
+}
+# THIS wing, FROM anchor, FROMFROM capital. No clearing or repeat order.
+sh_rally48_send = {
+    root = {
+        sh_strategy_spend = yes
+        set_timed_country_flag = { flag = sh_sortie28_rest days = 720 }
+        country_event = { id = sihaiwater.522 days = 80 scopes = { from = prev fromfrom = fromfrom fromfromfrom = from } }
+    }
+    queue_actions = { move_to = fromfrom }
+    log = "SIHAI RALLY capital movement requested"
+}

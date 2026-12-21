@@ -320,3 +320,235 @@ country_event = {
         }
     }
 }
+
+# An account of a real closure, not proof of the writer's motives.
+country_event = {
+    id = sihaiwater.514
+    title = SIHAI_APPEAL_TITLE
+    desc = SIHAI_APPEAL_TEXT
+    picture = GFX_evt_diplomatic_visit
+    is_triggered_only = yes
+    trigger = {
+        sh_appeal48_human = yes
+        NOR = {
+            has_country_flag = sh_route28_mail
+            has_country_flag = sh_kin28_mail_recent
+            has_country_flag = sh_trade28_mail
+            has_country_flag = sh_dispatch28_mail
+            has_country_flag = sh_aid28_mail
+        }
+    }
+    immediate = {
+        set_timed_country_flag = { flag = sh_route28_mail days = 360 }
+        set_timed_country_flag = { flag = sh_appeal48_letter@from days = 60 }
+        log = "SIHAI APPEAL explanation delivered"
+    }
+    abort_trigger = {
+        OR = {
+            sh_appeal48_human = no
+            AND = { has_country_flag = sh_route28_mail NOT = { has_country_flag = sh_appeal48_letter@from } }
+        }
+    }
+    abort_effect = {
+        if = { limit = { exists = from } remove_country_flag = sh_appeal48_letter@from }
+    }
+    option = {
+        name = SIHAI_APPEAL_PASS
+        default_hide_option = yes
+        hidden_effect = {
+            if = { limit = { exists = from } remove_country_flag = sh_appeal48_letter@from }
+        }
+    }
+    option = {
+        name = SIHAI_APPEAL_SIGNAL
+        hidden_effect = {
+            if = {
+                limit = { sh_appeal48_human = yes has_country_flag = sh_appeal48_letter@from }
+                remove_country_flag = sh_appeal48_letter@from
+                from = { set_timed_country_flag = { flag = sh_appeal48_signal@root days = 410 } }
+            }
+        }
+    }
+    option = {
+        name = SIHAI_APPEAL_CHALLENGE
+        hidden_effect = {
+            if = {
+                limit = { sh_appeal48_human = yes has_country_flag = sh_appeal48_letter@from }
+                remove_country_flag = sh_appeal48_letter@from
+                from = { set_timed_country_flag = { flag = sh_appeal48_challenge@root days = 410 } }
+            }
+        }
+    }
+}
+
+# The AI counterpart also has to choose whether to risk opening first.
+country_event = {
+    id = sihaiwater.517
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        sh_028_active = yes
+        sh_appeal48_incoming = yes
+        from = { has_country_flag = sh_late_ai28@root has_closed_borders = root }
+        sh_access_ready = yes
+        NOT = { has_country_flag = sh_access_lock }
+    }
+    immediate = {
+        random_list = {
+            35 = {
+                modifier = { factor = 0 sh_appeal48_open = no }
+                modifier = { factor = 1.6 sh_role44_stake = { PEER = from } }
+                modifier = { factor = 1.4 sh_role44_outreach = yes }
+                modifier = { factor = 0.4 sh_hurt28_unresolved = { PEER = from } }
+                sh_strategy_spend = yes
+                sh_open_own_side = yes
+                if = {
+                    limit = { NOT = { has_closed_borders = from } }
+                    sh_appeal48_watch = yes
+                    from = { set_timed_country_flag = { flag = sh_appeal48_signal@root days = 410 } }
+                }
+            }
+            30 = {
+                modifier = { factor = 1.4 sh_role44_restrict = yes }
+                modifier = { factor = 1.4 is_xenophobe = yes }
+                modifier = { factor = 0 NOT = { has_closed_borders = from } }
+                sh_strategy_spend = yes
+                from = { set_timed_country_flag = { flag = sh_appeal48_challenge@root days = 410 } }
+            }
+            35 = { log = "SIHAI APPEAL no reply" }
+        }
+    }
+}
+# Only the original issuer may reverse its own closure. The first option
+# needs a real opening. A challenge can be accepted despite the risk.
+country_event = {
+    id = sihaiwater.515
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        sh_appeal48_link = yes
+        OR = { has_country_flag = sh_appeal48_signal@from has_country_flag = sh_appeal48_challenge@from }
+    }
+    immediate = {
+        if = {
+            limit = {
+                sh_appeal48_open = yes
+                OR = {
+                    from = { NOT = { has_closed_borders = root } }
+                    AND = {
+                        has_country_flag = sh_appeal48_challenge@from
+                        NOT = { sh_rep28_repeated_gap = { PEER = from } }
+                        NOT = { sh_role44_restrict = yes }
+                        OR = { sh_role44_stake = { PEER = from } is_xenophile = yes sh_hurt28_conciliatory = yes }
+                    }
+                }
+            }
+            random_list = {
+                52 = {
+                    modifier = { factor = 1.65 from = { NOT = { has_closed_borders = root } } }
+                    modifier = { factor = 0.5 from = { has_closed_borders = root } }
+                    modifier = { factor = 1.4 sh_role44_stake = { PEER = from } }
+                    modifier = { factor = 1.35 is_pacifist = yes }
+                    modifier = { factor = 0.6 sh_hurt28_unresolved = { PEER = from } }
+                    modifier = { factor = 0.5 sh_hurt28_rigid = yes }
+                    sh_appeal48_grant = yes
+                }
+                48 = { log = "SIHAI APPEAL declined" }
+            }
+        }
+        if = {
+            limit = { NOT = { has_closed_borders = from } }
+            if = {
+                limit = {
+                    has_country_flag = sh_appeal48_challenge@from
+                    has_country_flag = sh_late_ai28@from
+                    from = { sh_028_active = yes has_closed_borders = root }
+                }
+                from = { country_event = { id = sihaiwater.519 days = 4 scopes = { from = root } } }
+            }
+            country_event = { id = sihaiwater.516 days = 40 scopes = { from = from } }
+        }
+        else = {
+            log = "SIHAI APPEAL still closed"
+            if = {
+                limit = {
+                    has_country_flag = sh_late_human28@from
+                    from = { sh_player28 = yes NOT = { has_country_flag = sh_route28_quiet } }
+                }
+                from = {
+                    create_message = {
+                        type = SIHAI_ROUTE
+                        localization = SIHAI_APPEAL_CLOSED
+                        target = root
+                        days = 35
+                        variable = { type = name localization = SIHAI_PEER scope = root }
+                    }
+                }
+            }
+        }
+    }
+}
+country_event = {
+    id = sihaiwater.516
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        sh_appeal48_link = yes
+        NOT = { has_closed_borders = from }
+        from = { NOT = { has_closed_borders = root } }
+    }
+    immediate = {
+        set_timed_country_flag = { flag = sh_appeal48_seen@from days = 45 }
+        country_event = { id = sihaiwater.518 days = 40 scopes = { from = from } }
+    }
+}
+country_event = {
+    id = sihaiwater.518
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        sh_appeal48_link = yes
+        has_country_flag = sh_appeal48_seen@from
+        NOT = { has_closed_borders = from }
+        from = { NOT = { has_closed_borders = root } }
+    }
+    immediate = {
+        remove_country_flag = sh_appeal48_seen@from
+        remove_country_flag = sh_appeal48_live
+        sh_late_return = yes
+        log = "SIHAI APPEAL two reciprocal readings"
+    }
+}
+
+# The requester can still decline. A failed appeal is not evidence of deceit.
+country_event = {
+    id = sihaiwater.519
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        sh_028_active = yes
+        sh_appeal48_incoming = yes
+        from = {
+            has_country_flag = sh_late_ai28@root
+            has_country_flag = sh_appeal48_challenge@root
+            NOT = { has_closed_borders = root }
+        }
+        sh_appeal48_open = yes
+    }
+    immediate = {
+        random_list = {
+            60 = {
+                modifier = { factor = 1.6 sh_role44_stake = { PEER = from } }
+                modifier = { factor = 1.4 sh_role44_outreach = yes }
+                modifier = { factor = 0.5 sh_hurt28_unresolved = { PEER = from } }
+                sh_strategy_spend = yes
+                sh_open_own_side = yes
+            }
+            40 = {
+                modifier = { factor = 1.5 sh_role44_restrict = yes }
+                modifier = { factor = 1.5 sh_route38_corridor = yes }
+                log = "SIHAI APPEAL requester withheld return"
+            }
+        }
+    }
+}

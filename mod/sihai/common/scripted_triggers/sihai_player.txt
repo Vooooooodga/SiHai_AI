@@ -197,6 +197,7 @@ sh_inbox28_capital = {
             has_active_event = { sihaiwater.420 }
             has_active_event = { sihaiwater.442 }
             has_active_event = { sihaiwater.451 }
+            has_active_event = { sihaiwater.514 }
         }
     }
 }
@@ -215,5 +216,88 @@ sh_inbox28_safe = {
                 NOT = { has_country_flag = shattered_ring_repaired_ring }
             }
         }
+    }
+}
+
+# Country issuing the explanation. Keep the original type of agreement
+# and counterpart. Its late evidence expires 480 days after .191.
+sh_appeal48_link = {
+    sh_028_active = yes
+    sh_gate_actor = yes
+    exists = from
+    has_country_flag = sh_appeal48_live
+    has_country_flag = sh_appeal48_case@from
+    is_neighbor_of = from
+    has_communications = from
+    is_at_war = no
+    can_control_access_for = from
+    from = { has_communications = root can_control_access_for = root }
+    OR = {
+        AND = { has_country_flag = sh_late_science@from has_research_agreement = from }
+        AND = { has_country_flag = sh_late_commerce@from has_commercial_pact = from }
+    }
+    OR = {
+        AND = { has_country_flag = sh_late_human28@from from = { sh_player28_gate = yes } }
+        AND = { has_country_flag = sh_late_ai28@from from = { sh_028_active = yes sh_gate_actor = yes } }
+    }
+    NOR = {
+        is_in_federation_with = from
+        has_truce = from
+        is_hostile = from
+        has_rival = from
+        has_country_flag = sh_former@from
+        has_country_flag = sh_suspension@from
+        sh_sensitive_link = { PEER = from }
+        sh_disputed = { PEER = from }
+    }
+}
+# Inbound letter. FROM is the AI that actually withdrew its own grant.
+sh_appeal48_incoming = {
+    exists = from
+    has_communications = from
+    can_control_access_for = from
+    is_at_war = no
+    is_neighbor_of = from
+    from = {
+        sh_028_active = yes
+        sh_gate_actor = yes
+        is_at_war = no
+        has_communications = root
+        can_control_access_for = root
+        has_country_flag = sh_appeal48_live
+        has_country_flag = sh_appeal48_case@root
+        OR = {
+            AND = { has_country_flag = sh_late_science@root has_research_agreement = root }
+            AND = { has_country_flag = sh_late_commerce@root has_commercial_pact = root }
+        }
+    }
+    NOR = { has_truce = from is_hostile = from has_rival = from is_in_federation_with = from }
+}
+sh_appeal48_human = {
+    sh_player28_peer = yes
+    sh_appeal48_incoming = yes
+    from = { has_country_flag = sh_late_human28@root has_closed_borders = root }
+    NOT = { has_country_flag = sh_route28_quiet }
+}
+# Can this actor, whether requester or issuer, voluntarily grant access?
+sh_appeal48_open = {
+    sh_access_ready = yes
+    sh_pass37_consent = { PEER = from }
+    has_closed_borders = from
+    can_control_access_for = from
+    opinion = { who = from value >= 0 }
+    NOR = {
+        has_country_flag = sh_access_lock
+        has_country_flag = sh_access_window
+        has_country_flag = sh_access_out
+        has_country_flag = sh_access_in
+        has_country_flag = sh_recent_gate@from
+        has_country_flag = sh_raid32_harm@from
+        is_harming_relations_with = from
+        sh_unsafe_opening = { PEER = from }
+        sh_hurt28_hard_line = { PEER = from }
+        sh_sensitive_link = { PEER = from }
+        sh_disputed = { PEER = from }
+        sh_special_danger = yes
     }
 }

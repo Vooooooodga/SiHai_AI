@@ -221,6 +221,7 @@ country_event = {
                 set_closed_borders = { who = from status = yes }
                 if = {
                     limit = { has_closed_borders = from }
+                    remove_country_flag = sh_appeal48_owned@from
                     remove_country_flag = sh_granted@from
                     remove_country_flag = sh_access_both@from
                     remove_country_flag = sh_access_used@from

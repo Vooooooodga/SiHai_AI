@@ -1,5 +1,6 @@
 # Country ROOT at the domestic review. Use only the non-biological cost schedule.
 sh_settle_room = {
+    NOR = { has_country_flag = sh_stage48_prepare has_country_flag = sh_stage48_recover has_country_flag = sh_stage48_defend }
     sh_028_active = yes
     is_difficulty > 1
     is_country_type = default

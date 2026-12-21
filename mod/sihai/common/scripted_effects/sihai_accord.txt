@@ -102,6 +102,7 @@ sh_open_own_side = {
     set_timed_country_flag = { flag = sh_gate_rest days = 360 }
     if = {
         limit = { has_closed_borders = from }
+        remove_country_flag = sh_appeal48_owned@from
         set_timed_country_flag = { flag = sh_open_check days = 1 }
     }
     set_closed_borders = { who = from status = no }

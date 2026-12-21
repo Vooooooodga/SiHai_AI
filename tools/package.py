@@ -19,6 +19,7 @@ def package(target):
         ('dispatch','dispatch28_letter',['DISPATCH_TEXT']),
         ('grievance','kin28_letter',['KIN_TEXT']),
         ('player','route28_letter',['ROUTE_TEXT']),
+        ('player','appeal48_letter',['APPEAL_TEXT']),
         ('player','trade28_letter',['TRADE_POWER','TRADE_FOOD','TRADE_GOODS']),
         ('player','trade28_check',['TRADE_POWER_REVIEW','TRADE_FOOD_REVIEW','TRADE_GOODS_REVIEW']),
         ('minerals','mineral28_letter',['TRADE_MINERALS']),
@@ -58,6 +59,7 @@ def package(target):
                      'KIN_TITLE KIN_TEXT KIN_PROMISE KIN_DECLINE KIN_MUTE '
                      'KIN_REVIEW_TITLE KIN_BROKEN KIN_CLEAR KIN_UNKNOWN '
                      'ROUTE_TITLE ROUTE_TEXT ROUTE_DECLINE ROUTE_AGREE ROUTE_MUTE '
+                     'APPEAL_TITLE APPEAL_TEXT APPEAL_PASS APPEAL_SIGNAL APPEAL_CHALLENGE APPEAL_CLOSED '
                      'ROUTE_OPEN ROUTE_KEPT ROUTE_GAP ROUTE_LAPSED ROUTE_REVOKED SECURITY_TITLE ENVOY_TITLE ENVOY_TEXT '
                      'TRADE_TITLE TRADE_POWER TRADE_FOOD TRADE_GOODS TRADE_PRIVATE '
                      'TRADE_ACK_TEXT TRADE_LAPSED_TEXT TRADE_RECEIVED_TEXT TRADE_MINERALS TRADE_SILENT TRADE_MINERALS_REVIEW '
@@ -88,11 +90,11 @@ def package(target):
             for name, value in messages_by_name.items():
                 if name in ('SIHAI_FLANK_TEXT','SIHAI_AID_ACK','SIHAI_AID_FOUGHT','SIHAI_AID_ATTEMPT','SIHAI_DISPATCH_READY','SIHAI_DISPATCH_NOTED','SIHAI_AFTER_WAR_TEXT', 'SIHAI_KIN_BROKEN', 'SIHAI_KIN_CLEAR',
                             'SIHAI_KIN_UNKNOWN', 'SIHAI_ROUTE_OPEN', 'SIHAI_ROUTE_KEPT',
-                            'SIHAI_ROUTE_GAP', 'SIHAI_ROUTE_LAPSED', 'SIHAI_ROUTE_REVOKED', 'SIHAI_ENVOY_TEXT', 'SIHAI_TRADE_ACK_TEXT', 'SIHAI_TRADE_LAPSED_TEXT',
+                            'SIHAI_ROUTE_GAP', 'SIHAI_ROUTE_LAPSED', 'SIHAI_ROUTE_REVOKED', 'SIHAI_APPEAL_CLOSED', 'SIHAI_ENVOY_TEXT', 'SIHAI_TRADE_ACK_TEXT', 'SIHAI_TRADE_LAPSED_TEXT',
                             'SIHAI_TRADE_RECEIVED_TEXT', 'SIHAI_WARNING_TEXT'):
                     if value.count('$SIHAI_PEER$') != 1:
                         raise ValueError('Missing peer name in ' + key + ' ' + name)
-                if name in ('SIHAI_DISPATCH_TEXT','SIHAI_KIN_TEXT', 'SIHAI_ROUTE_TEXT', 'SIHAI_TRADE_POWER',
+                if name in ('SIHAI_APPEAL_TEXT','SIHAI_DISPATCH_TEXT','SIHAI_KIN_TEXT', 'SIHAI_ROUTE_TEXT', 'SIHAI_TRADE_POWER',
                             'SIHAI_TRADE_FOOD', 'SIHAI_TRADE_GOODS') and value.count('[From.GetName]') != 1:
                     raise ValueError('Missing sender name in ' + key + ' ' + name)
             for prompt in ('SIHAI_AID_REQUEST','SIHAI_AID_ASK'):

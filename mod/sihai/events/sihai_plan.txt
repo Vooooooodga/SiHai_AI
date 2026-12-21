@@ -366,7 +366,9 @@ country_event = {
         set_timed_country_flag = { flag = sh_cycle_lock days = 320 }
         sh_end_plan = yes
         sh_mask45_review = yes
+        if = { limit = { sh_028_active = yes is_difficulty > 2 } sh_course48_before = yes }
         sh_aim31_choose = yes
+        if = { limit = { sh_028_active = yes is_difficulty > 2 } sh_course48_stage = yes }
         sh_interpret = yes
         if = {
             limit = { sh_risk46 = { MONTHS = 6 } }
@@ -384,6 +386,7 @@ country_event = {
         else_if = { limit = { is_difficulty > 3 sh_risk46 = { MONTHS = 24 } } log = "SIHAI FORECAST BAND 24" sh_cover46 = yes }
         else_if = { limit = { has_country_flag = sh_after_war } set_timed_country_flag = { flag = sh_civilian_rebuild days = 375 } log = "SIHAI PLAN REBUILD" }
         else_if = { limit = { sh_bill_ready = yes } sh_propose = yes if = { limit = { OR = { has_country_flag = sh_bill_lab has_country_flag = sh_bill_civic has_country_flag = sh_bill_firm has_country_flag = sh_bill_pact has_country_flag = sh_bill_site has_country_flag = sh_bill_claim } } sh_review_bill = yes } }
+        if = { limit = { has_country_flag = sh_stage48_defend } sh_rally48_try = yes }
         remove_country_flag = sh_new_mandate
         remove_country_flag = sh_bloc_changed
     }

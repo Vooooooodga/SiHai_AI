@@ -118,3 +118,47 @@ sh_trade28_status = {
         }
     }
 }
+
+# This is the last part of the original negotiation, not a fresh invitation.
+sh_appeal48_begin = {
+    if = {
+        limit = {
+            sh_028_active = yes
+            NOT = { has_country_flag = sh_appeal48_lock }
+            OR = { has_country_flag = sh_late_human28@from has_country_flag = sh_late_ai28@from }
+        }
+        set_timed_country_flag = { flag = sh_appeal48_lock days = 540 }
+        set_timed_country_flag = { flag = sh_appeal48_live days = 470 }
+        set_timed_country_flag = { flag = sh_appeal48_case@from days = 470 }
+        if = {
+            limit = { has_country_flag = sh_late_human28@from }
+            from = { country_event = { id = sihaiwater.514 days = 2 scopes = { from = root } } }
+        }
+        else = { from = { country_event = { id = sihaiwater.517 days = 35 scopes = { from = root } } } }
+        country_event = { id = sihaiwater.515 days = 375 scopes = { from = from } }
+    }
+}
+sh_appeal48_grant = {
+    sh_strategy_spend = yes
+    sh_open_own_side = yes
+    if = {
+        limit = { NOT = { has_closed_borders = from } has_country_flag = sh_granted@from }
+        sh_appeal48_watch = yes
+        log = "SIHAI APPEAL reopened \\[Root.GetName] / \\[From.GetName]"
+        if = {
+            limit = {
+                has_country_flag = sh_late_human28@from
+                from = { sh_player28 = yes NOT = { has_country_flag = sh_route28_quiet } }
+            }
+            from = {
+                create_message = {
+                    type = SIHAI_ROUTE
+                    localization = SIHAI_ROUTE_OPEN
+                    target = root
+                    days = 35
+                    variable = { type = name localization = SIHAI_PEER scope = root }
+                }
+            }
+        }
+    }
+}

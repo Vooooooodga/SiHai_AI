@@ -191,3 +191,76 @@ sh_sortie39_flank = {
         }
     }
 }
+
+# A defensive rendezvous competes with foreign relief for the same slot.
+sh_rally48_ready = {
+    sh_028_active = yes
+    has_country_flag = sh_stage48_defend
+    is_difficulty > 2
+    is_at_war = yes
+    sh_sortie28_slot = yes
+    exists = capital_scope
+    exists = capital_scope.solar_system
+    has_resource = { type = energy amount > 150 }
+    NOR = {
+        has_country_flag = sh_sortie28_rest
+        has_country_flag = sh_aid28_open
+        has_country_flag = sh_sol_pending
+        has_country_flag = sh_sol_open
+        has_country_flag = sh_sol_watch
+        sh_exhausted = yes
+    }
+}
+sh_rally48_safe = {
+    is_in_sensor_range_of_country = root
+    is_owned_by = root
+    has_access_fleet = root
+    exists = starbase
+    starbase = {
+        is_controlled_by = root
+        is_owned_by = root
+        exists = fleet
+        fleet = { is_disabled = no }
+    }
+    hostile_military_power = { who = root safety_buffer = no value <= 0 }
+}
+# FROM idle anchor fleet, FROMFROM safe capital. Do not strip a colony
+# or a shipyard, and never order the larger formation to turn back.
+sh_rally48_wing = {
+    sh_sortie28_available = yes
+    fleet_power > 100
+    fleet_power < from.trigger:fleet_power
+    solar_system = {
+        is_capital_system = no
+        has_hyperlane_to = fromfrom
+        sh_rally48_safe = yes
+        starbase = { NOT = { has_starbase_module = shipyard } }
+        NOT = { any_system_planet = { is_colony = yes } }
+    }
+}
+# Only the selected wing pays the cost of adjacent visibility and path checks.
+sh_rally48_exit = {
+    solar_system = {
+        NOT = {
+            any_neighbor_system = {
+                OR = {
+                    NOT = { is_in_sensor_range_of_country = root }
+                    hostile_military_power = { who = root safety_buffer = no value > 0 }
+                }
+            }
+        }
+    }
+    can_access_system = fromfrom
+}
+# Both named objects must still be national fleets at the same destination.
+sh_rally48_present = {
+    is_owned_by = root
+    is_controlled_by = root
+    is_ship_class = shipclass_military
+    has_ship_owner_type = country
+    is_alliance_fleet = no
+    is_leased = no
+    is_disabled = no
+    exists = solar_system
+    solar_system = { is_same_value = fromfrom }
+}

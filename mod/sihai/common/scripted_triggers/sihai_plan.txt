@@ -356,8 +356,16 @@ sh_target_minerals = {
 }
 
 sh_target_consumer_goods = {
-    sh_active = yes is_nomadic = no has_country_flag = sh_make_consumer_goods
-    country_uses_consumer_goods = yes OR = { sh_tight_consumer_goods = yes sh_due46 = { GOOD = consumer_goods MONTHS = 24 } }
+    sh_active = yes is_nomadic = no country_uses_consumer_goods = yes
+    OR = {
+        AND = { has_country_flag = sh_make_consumer_goods OR = { sh_tight_consumer_goods = yes sh_due46 = { GOOD = consumer_goods MONTHS = 24 } } }
+        AND = {
+            has_country_flag = sh_aim31_lab
+            sh_prep48_inputs = yes
+            sh_treasury = yes
+            OR = { has_resource = { type = consumer_goods amount < 300 } resource_income_compare = { resource = consumer_goods value < 0 } }
+        }
+    }
 }
 
 sh_target_resupply = {
@@ -365,15 +373,24 @@ sh_target_resupply = {
 }
 
 sh_target_home = {
-    sh_active = yes is_nomadic = no has_country_flag = sh_civilian_rebuild sh_urgent_front = no sh_rationing = no
+    sh_active = yes is_nomadic = no sh_urgent_front = no sh_rationing = no
+    OR = {
+        has_country_flag = sh_civilian_rebuild
+        AND = {
+            has_country_flag = sh_stage48_recover
+            NOT = { has_country_flag = sh_supply_call }
+            OR = { has_resource = { type = energy amount < 350 } has_resource = { type = minerals amount < 250 } }
+        }
+        AND = { sh_prep48_inputs = yes NOT = { sh_treasury = yes } }
+    }
 }
 
 sh_target_hulls = {
-    sh_active = yes is_nomadic = no OR = { AND = { has_country_flag = sh_military_call sh_urgent_front = yes } AND = { has_country_flag = sh_joint_reserve sh_joint_capacity = yes } } sh_rationing = no sh_exhausted = no country_uses_bio_ships = no
+    sh_active = yes is_nomadic = no OR = { AND = { has_country_flag = sh_military_call sh_urgent_front = yes } AND = { has_country_flag = sh_joint_reserve sh_joint_capacity = yes } AND = { has_country_flag = sh_aim31_edge sh_prep48_inputs = yes sh_treasury = yes has_resource = { type = alloys amount < 450 } } } sh_rationing = no sh_exhausted = no country_uses_bio_ships = no
 }
 
 sh_target_organics = {
-    sh_active = yes is_nomadic = no OR = { AND = { has_country_flag = sh_military_call sh_urgent_front = yes } AND = { has_country_flag = sh_joint_reserve sh_joint_capacity = yes } } sh_rationing = no sh_exhausted = no country_uses_bio_ships = yes
+    sh_active = yes is_nomadic = no OR = { AND = { has_country_flag = sh_military_call sh_urgent_front = yes } AND = { has_country_flag = sh_joint_reserve sh_joint_capacity = yes } AND = { has_country_flag = sh_aim31_edge sh_prep48_inputs = yes sh_treasury = yes has_resource = { type = food amount < 650 } } } sh_rationing = no sh_exhausted = no country_uses_bio_ships = yes
 }
 
 sh_target_commerce = {
@@ -626,4 +643,61 @@ sh_first46 = {
             NOT = { sh_risk46 = { MONTHS = 12 } }
         }
     }
+}
+
+# A reachable primary project, independent of this year's discretionary
+# action slot. A short interruption alone never cancels the objective.
+sh_course48_feasible = {
+    OR = {
+        AND = { has_country_flag = sh_aim31_lab sh_knowledge_economy = yes }
+        AND = { has_country_flag = sh_aim31_home sh_domestic_offer = yes }
+        AND = {
+            has_country_flag = sh_aim31_edge
+            OR = {
+                sh_asset_plan = yes
+                AND = { sh_counterclaim = yes sh_costly_contest = no }
+            }
+        }
+        AND = {
+            has_country_flag = sh_aim31_exchange
+            OR = { sh_new_capital = yes sh_coalition = yes }
+        }
+    }
+}
+sh_course48_short = {
+    OR = {
+        NOT = { sh_treasury = yes }
+        sh_risk46 = { MONTHS = 12 }
+        AND = {
+            has_country_flag = sh_aim31_lab
+            country_uses_consumer_goods = yes
+            OR = {
+                has_resource = { type = consumer_goods amount < 300 }
+                resource_income_compare = { resource = consumer_goods value < 0 }
+            }
+        }
+        AND = {
+            has_country_flag = sh_aim31_edge
+            OR = {
+                AND = { country_uses_bio_ships = no has_resource = { type = alloys amount < 450 } }
+                AND = { country_uses_bio_ships = yes has_resource = { type = food amount < 650 } }
+            }
+        }
+    }
+}
+
+# Keep the original deficit signals separate from saving for a project.
+# No grant, floor, new queue or priority when the requirement is met.
+sh_prep48_inputs = {
+    has_country_flag = sh_stage48_prepare
+    is_at_war = no
+    NOR = {
+        has_country_flag = sh_supply_call
+        has_country_flag = sh_military_call
+        has_country_flag = sh_joint_reserve
+        has_country_flag = sh_wear_limit
+        has_country_flag = sh_course48_stalled
+    }
+    sh_urgent_front = no
+    sh_rationing = no
 }

@@ -107,3 +107,74 @@ country_event = {
         remove_country_flag = sh_route38_case@from
     }
 }
+
+# A single reconsideration of a grant created during an appeal. A former
+# invitation, an already open route or a new grant cannot authorize closure.
+country_event = {
+    id = sihaiwater.520
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = {
+        exists = from
+        sh_028_active = yes
+        has_country_flag = sh_appeal48_owned@from
+        has_country_flag = sh_granted@from
+        is_neighbor_of = from
+        has_communications = from
+        NOT = { has_closed_borders = from }
+        from = {
+            has_closed_borders = root
+            can_control_access_for = root
+            is_at_war = no
+            sh_may_close_grant = yes
+        }
+        OR = {
+            AND = { has_country_flag = sh_appeal48_human@from from = { sh_player28_gate = yes } }
+            AND = { has_country_flag = sh_appeal48_machine_peer@from from = { sh_028_active = yes sh_gate_actor = yes } }
+        }
+        OR = {
+            AND = { has_country_flag = sh_appeal48_lab@from has_research_agreement = from }
+            AND = { has_country_flag = sh_appeal48_trade@from has_commercial_pact = from }
+        }
+        NOR = {
+            has_country_flag = sh_access_both@from
+            has_country_flag = sh_access_window
+            has_country_flag = sh_access_out
+            has_country_flag = sh_access_in
+            has_country_flag = sh_recent_gate@from
+            has_country_flag = sh_former@from
+            sh_sensitive_link = { PEER = from }
+        }
+        sh_security_review = yes
+        sh_access_ready = yes
+    }
+    immediate = {
+        remove_country_flag = sh_appeal48_owned@from
+        random_list = {
+            60 = {
+                modifier = { factor = 1.4 sh_rep28_repeated_gap = { PEER = from } }
+                modifier = { factor = 1.3 is_xenophobe = yes }
+                modifier = { factor = 0.6 has_country_flag = sh_helped@from }
+                modifier = { factor = 0.6 sh_role44_stake = { PEER = from } }
+                sh_strategy_spend = yes
+                set_timed_country_flag = { flag = sh_gate_rest days = 360 }
+                set_timed_country_flag = { flag = sh_access_lock days = 320 }
+                set_closed_borders = { who = from status = yes }
+                if = {
+                    limit = { has_closed_borders = from }
+                    remove_country_flag = sh_granted@from
+                    remove_country_flag = sh_missed_grant@from
+                    remove_country_flag = sh_access_used@from
+                    set_timed_country_flag = { flag = sh_access_backoff@from days = 1080 }
+                    log = "SIHAI APPEAL one-sided grant withdrawn"
+                }
+                else = { log = "SIHAI APPEAL withdrawal unconfirmed" }
+            }
+            40 = {
+                modifier = { factor = 1.4 is_xenophile = yes }
+                modifier = { factor = 1.3 is_pacifist = yes }
+                log = "SIHAI APPEAL unilateral access retained"
+            }
+        }
+    }
+}

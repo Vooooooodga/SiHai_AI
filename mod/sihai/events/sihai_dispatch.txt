@@ -270,6 +270,7 @@ country_event = {
                     root = {
                         OR = {
                             has_country_flag = sh_route28_letter@prev
+                            has_country_flag = sh_appeal48_letter@prev
                             has_country_flag = sh_trade28_letter@prev
                             has_country_flag = sh_trade28_check@prev
                             has_country_flag = sh_mineral28_letter@prev
@@ -281,6 +282,7 @@ country_event = {
                 }
                 root = {
                     remove_country_flag = sh_route28_letter@prev
+                    remove_country_flag = sh_appeal48_letter@prev
                     remove_country_flag = sh_trade28_letter@prev
                     remove_country_flag = sh_trade28_check@prev
                     remove_country_flag = sh_mineral28_letter@prev

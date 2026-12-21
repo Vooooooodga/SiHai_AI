@@ -349,3 +349,48 @@ country_event = {
         remove_country_flag = sh_home41_power
     }
 }
+
+# From the annual defensive review. Recheck the anchor after one day.
+country_event = {
+    id = sihaiwater.521
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        sh_rally48_ready = yes
+        exists = fromfrom
+        fromfrom = { is_capital_system = yes sh_rally48_safe = yes }
+        exists = from
+        from = { sh_sortie28_available = yes fleet_power > 1000 solar_system = { is_same_value = fromfrom } }
+    }
+    immediate = {
+        random_owned_fleet = {
+            limit = { sh_rally48_wing = yes }
+            if = {
+                limit = { sh_rally48_exit = yes }
+                sh_rally48_send = yes
+            }
+        }
+    }
+}
+
+# A single observation, not evidence that vanilla obeyed the request.
+country_event = {
+    id = sihaiwater.522
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_028_active = yes }
+    immediate = {
+        if = {
+            limit = {
+                exists = fromfrom
+                fromfrom = { is_capital_system = yes sh_rally48_safe = yes }
+                exists = from
+                exists = fromfromfrom
+                from = { sh_rally48_present = yes NOT = { is_same_value = fromfromfrom } }
+                fromfromfrom = { sh_rally48_present = yes }
+            }
+            log = "SIHAI RALLY both fleets observed at capital day 80"
+        }
+        else = { log = "SIHAI RALLY rendezvous unconfirmed day 80" }
+    }
+}

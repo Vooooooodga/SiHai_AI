@@ -429,6 +429,12 @@ sh_break_contact = {
     remove_country_flag = sh_late_human28@$PEER$
     remove_country_flag = sh_late_ai28@$PEER$
     remove_country_flag = sh_uncertain_access@$PEER$
+    remove_country_flag = sh_appeal48_owned@$PEER$
+    remove_country_flag = sh_appeal48_case@$PEER$
+    remove_country_flag = sh_appeal48_letter@$PEER$
+    remove_country_flag = sh_appeal48_signal@$PEER$
+    remove_country_flag = sh_appeal48_challenge@$PEER$
+    remove_country_flag = sh_appeal48_seen@$PEER$
     remove_country_flag = sh_granted@$PEER$
     remove_country_flag = sh_sanction_pending@$PEER$
     sh_quote28_cancel = { PEER = $PEER$ }

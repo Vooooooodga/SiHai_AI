@@ -23,7 +23,7 @@
 
 ### 误关了来信，怎么恢复　[仅静态检查]
 
-原版的星球决议里没有四海通信设置。从 0.28.17 起，普通单机帝国可在自己控制的**首都星球 → 决议**里查看「四海 AI 0.28.47 · 通信设置」。若有四海的限时询问开着，先处理或关闭它。
+原版的星球决议里没有四海通信设置。从 0.28.17 起，普通单机帝国可在自己控制的**首都星球 → 决议**里查看「四海 AI 0.28.48 · 通信设置」。若有四海的限时询问开着，先处理或关闭它。
 
 - **只列出已关闭的类别。** 你可以恢复互开边境邀请、物资问询、同胞交涉、向盟友预警或收发求援。一次选一类。只看到关闭按钮，表示五类都没有静音。
 - **恢复后仍要等合适的局势。** 例如，恢复物资问询后，商业伙伴仍须满足提问条件。不会补发旧信，也不会替你答应对方。恢复边境邀请还可能重新收到相关的边境审查和特使召回提示。
@@ -202,6 +202,16 @@ AI 还要等政策冷却结束、没有正在进行的接触，并与其他外�
 | 30 天后边境情况变化，或双方签署互不侵犯、共同防御或商业协定 | 原版按协定规则处理双方关系。 | 这次额外的造舰倾向可能提前结束，最长维持 60 天。另一位强邻带来的警戒可以保留。已排队的军舰不会因此取消。 |
 
 仍然有误判的可能。边境没看到巡逻舰，只说明这次观察没找到符合条件的本国舰队。观察到对方舰力变化也无法说明它是否准备开战。
+
+### 0.28.48 邻国关闭边境后还能谈吗？
+
+**[仅静态检查]** 以下三类行为尚未实机验证。
+
+| 情况 | 原版 | 四海 AI |
+|---|---|---|
+| 科研或商业伙伴先向你开放，后来撤回通行 | 你仍通过外交界面决定是否开放边境。 | 你可能收到「四海 AI · 边境通行复议」。最多 60 天内可以要求对方先开、提出己方先开或不回复。约一年后对方可能重新考虑。回信不会替你开境。双方在后续两次检查时均开放，才会修复这次争议的关系记录。 |
+| 电脑连续几年准备发展科研或开拓边疆 | 游戏管理各项建设和订单。 | 较高难度下，四海的主要方向最长保留八年。科研缺消费品时可以先补生产，拓展边疆前可以先备合金或食物。防守、赤字和换届可能改变进度。 |
+| 战时首都已有一支较强的闲置舰队 | 原版负责调度和交战。 | 电脑可能请求邻近己方星系的一支较弱舰队前往首都。不会为此命令主力折返，也不保证两支舰队能会合。 |
 
 ### 0.28.47 电脑建完工厂，没人工作怎么办？
 
@@ -647,6 +657,7 @@ AI 还要等政策冷却结束、没有正在进行的接触，并与其他外�
 | 科研与备战 | [研究方向](mod/sihai/common/scripted_effects/sihai_strategy.txt) · [间谍网](mod/sihai/common/ai_espionage/spynetworks/sihai.txt) · [行动偏好](mod/sihai/common/ai_espionage/operations/sihai.txt) · [军力复查](mod/sihai/events/sihai_intelligence.txt) · [造舰预算](mod/sihai/common/ai_budget/sihai_defense.txt) |
 | 战争与防务 | [屏卫舰](mod/sihai/events/sihai_screen.txt) · [配装](mod/sihai/common/scripted_effects/sihai_arsenal.txt) · [战争学说](mod/sihai/events/sihai_campaign.txt) · [联邦协防](mod/sihai/events/sihai_solidarity.txt) · [平台防御](mod/sihai/events/sihai_line.txt) |
 | 难度 | [常规修正](mod/sihai/common/static_modifiers/sihai_difficulty.txt) · [玩家意识形态](mod/sihai/common/script_values/sihai_difficulty.txt) · [跨年判断](mod/sihai/common/scripted_effects/sihai_outlook.txt) · [与原版对照](experiments/difficulty/README.md) |
+| 0.28.48 长期方向与复议 | [年度阶段](mod/sihai/events/sihai_plan.txt) · [通行交涉](mod/sihai/events/sihai_player.txt) · [集结与限制](research/INTEGRATION-02848.zh.md) |
 | 0.28.47 岗位、殖民与飞升 | [完工复查](mod/sihai/events/sihai_orders.txt) · [议程](mod/sihai/events/sihai_council.txt) · [范围与限制](research/INTEGRATION-02847.zh.md) |
 | 0.28.46 财政与主力 | [库存](mod/sihai/common/script_values/sihai_forecast.txt) · [分兵](mod/sihai/common/defines/sihai_concentration.txt) · [全部改动](research/INTEGRATION-02846.zh.md) |
 | 0.28.45 备战与误判 | [备战](mod/sihai/common/scripted_effects/sihai_campaign.txt) · [观察](mod/sihai/events/sihai_security.txt) · [限制](research/INTEGRATION-02845.zh.md) |
