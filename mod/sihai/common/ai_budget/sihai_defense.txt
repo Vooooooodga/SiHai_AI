@@ -16,6 +16,7 @@ sihai_ready = {
             has_resource = { type = energy amount > 450 }
         }
         modifier = { factor = 1.20 sh_war39_replacement = yes }
+        modifier = { factor = 1.20 sh_press42_ready = yes }
         modifier = { factor = 1.15 has_country_flag = sh_hazard39_exposed has_country_flag = sh_screen sh_special_danger = no sh_rationing = no }
         modifier = { factor = 0.45 has_country_flag = sh_screen NOT = { has_country_flag = sh_hazard39_exposed } sh_special_danger = no sh_joint_alert = no is_at_war = no NOR = { has_country_flag = sh_defend has_country_flag = sh_edge_gap has_country_flag = sh_hit_unknown } }
         # Substitute a stronger short signal for an ordinary patrol gap.
@@ -66,6 +67,7 @@ sihai_bio_ready = {
     weight = {
         weight = 0.06
         modifier = { factor = 1.20 sh_war39_replacement = yes }
+        modifier = { factor = 1.20 sh_press42_ready = yes }
         modifier = { factor = 1.15 has_country_flag = sh_hazard39_exposed has_country_flag = sh_screen sh_special_danger = no sh_rationing = no }
         modifier = { factor = 0.45 has_country_flag = sh_screen NOT = { has_country_flag = sh_hazard39_exposed } sh_special_danger = no sh_joint_alert = no is_at_war = no NOR = { has_country_flag = sh_defend has_country_flag = sh_edge_gap has_country_flag = sh_hit_unknown } }
         # Substitute a stronger short signal for an ordinary patrol gap.
@@ -167,6 +169,7 @@ sihai_muster30_food = {
     category = ships
     potential = { has_global_flag = sh_runtime40_ready
         has_country_flag = sh_w30_ship
+        sh_posture42_hold = no
         sh_mode30_muster = yes
         NOT = { has_country_flag = sh_w30_hold }
         sh_w30_ready = yes
@@ -174,7 +177,7 @@ sihai_muster30_food = {
         sh_arm43_funds = yes
         resource_income_compare = { resource = food value > 4 }
     }
-    weight = { weight = 0.06 }
+    weight = { weight = 0.06 modifier = { factor = 1.2 sh_posture42_prepare = yes } }
 }
 
 sihai_muster30_alloys = {
@@ -183,6 +186,7 @@ sihai_muster30_alloys = {
     category = ships
     potential = { has_global_flag = sh_runtime40_ready
         has_country_flag = sh_w30_ship
+        sh_posture42_hold = no
         sh_mode30_muster = yes
         NOT = { has_country_flag = sh_w30_hold }
         sh_w30_ready = yes
@@ -190,5 +194,5 @@ sihai_muster30_alloys = {
         sh_arm43_funds = yes
         resource_income_compare = { resource = alloys value > 4 }
     }
-    weight = { weight = 0.06 }
+    weight = { weight = 0.06 modifier = { factor = 1.2 sh_posture42_prepare = yes } }
 }

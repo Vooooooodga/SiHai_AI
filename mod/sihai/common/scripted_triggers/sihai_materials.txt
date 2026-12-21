@@ -52,15 +52,8 @@ sh_mat_candidate = {
     has_country_flag = sh_mat_seen_$GOOD$
     sh_mat_low = { GOOD = $GOOD$ }
     OR = {
-        sh_mat_local = {
-    # Match the live budget. A funded domestic site has first use of minerals.
-    sh_mode30_build = yes
-    sh_focus34_exclusive = no
-    NOR = { sh_local_work = yes sh_dev_funding = yes sh_funds28_home = yes } GOOD = $GOOD$ }
-        sh_mat_quote = {
-    sh_focus34_exclusive = no
-    sh_bid33_sihai_buffer = no
-    # sh_mat_safe already excludes sh_quote28_budget. GOOD = $GOOD$ }
+        sh_mat_local = { GOOD = $GOOD$ }
+        sh_mat_quote = { GOOD = $GOOD$ }
     }
 }
 
@@ -72,18 +65,11 @@ sh_mat_focus = {
     has_country_flag = sh_mat_make_$GOOD$
     sh_mat_safe = yes
     sh_mat_low = { GOOD = $GOOD$ }
-    sh_mat_local = {
-    # Match the live budget. A funded domestic site has first use of minerals.
-    sh_mode30_build = yes
-    sh_focus34_exclusive = no
-    NOR = { sh_local_work = yes sh_dev_funding = yes sh_funds28_home = yes } GOOD = $GOOD$ }
+    sh_mat_local = { GOOD = $GOOD$ }
 }
 sh_mat_market = {
     has_country_flag = sh_mat_buy_$GOOD$
     sh_mat_safe = yes
     sh_mat_low = { GOOD = $GOOD$ }
-    sh_mat_quote = {
-    sh_focus34_exclusive = no
-    sh_bid33_sihai_buffer = no
-    # sh_mat_safe already excludes sh_quote28_budget. GOOD = $GOOD$ }
+    sh_mat_quote = { GOOD = $GOOD$ }
 }

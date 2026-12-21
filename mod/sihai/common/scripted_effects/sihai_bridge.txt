@@ -1,6 +1,7 @@
-# Annual request following a verified runtime heartbeat.
+# Quarterly reviews; civilian projects participate in November only.
 # Only local observations, no names, no scope IDs or private peer data.
 sh_bridge39_clear = {
+    remove_country_flag = sh_posture42_pending
     remove_country_flag = sh_revoke41_ticket
     remove_country_flag = sh_ticket39
     clear_variable = sh_ticket39_a
@@ -10,6 +11,15 @@ sh_bridge39_clear = {
 }
 sh_bridge39_forget = {
     sh_bridge39_clear = yes
+    sh_bridge42_withdraw = yes
+}
+# Preserve an outstanding ticket long enough to return an explicit veto.
+sh_bridge42_withdraw = {
+    if = {
+        limit = { has_country_flag = sh_ticket39 }
+        set_timed_country_flag = { flag = sh_revoke41_ticket days = 60 }
+    }
+    sh_posture42_clear = yes
     remove_country_flag = sh_advice39_home
     remove_country_flag = sh_advice39_lab
     remove_country_flag = sh_advice39_edge
@@ -28,13 +38,8 @@ sh_bridge39_export = {
             # Count from sampling, not from delivery 12 days later. This
             # permits the next annual request without a second same-year one.
             set_timed_country_flag = { flag = sh_consult39_rest days = 359 }
-            set_timed_country_flag = { flag = sh_ticket39 days = 60 }
-            set_variable_to_random_value = { which = sh_ticket39_a min = 100 max = 999 rounded = yes }
-            set_variable_to_random_value = { which = sh_ticket39_b min = 100 max = 999 rounded = yes }
-            set_variable_to_random_value = { which = sh_ticket39_c min = 100 max = 999 rounded = yes }
-            set_variable_to_random_value = { which = sh_ticket39_d min = 100 max = 999 rounded = yes }
-            sh_temper31_init = yes
-            log = "SIHAI39 ROW \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
+            sh_ticket42_draw = yes
+            log = "SIHAI39 civil"
             if = { limit = { sh_early = yes } log = "SIHAI39 early" }
             if = { limit = { sh_late = yes } log = "SIHAI39 late" }
             if = { limit = { sh_risk46 = { MONTHS = 12 } } log = "SIHAI39 low" }
@@ -117,6 +122,7 @@ sh_bridge39_export = {
             else_if = { limit = { has_country_flag = sh_miss41_exchange } log = "SIHAI39 exchange_miss" }
             log = "SIHAI39 DONE"
         }
+        sh_posture42_rows = yes
         log = "SIHAI39 END"
     }
 }
@@ -128,7 +134,7 @@ sh_bridge39_accept = {
         limit = {
             is_multiplayer = no sh_028_active = yes is_nomadic = no
             has_country_flag = sh_ticket39 has_country_flag = sh_consult39_rest
-            NOT = { has_country_flag = sh_revoke41_ticket }
+            NOR = { has_country_flag = sh_revoke41_ticket has_country_flag = sh_posture42_pending }
             sh_mode30_civil = yes
             OR = {
                 AND = { has_country_flag = sh_offer39_home sh_admission39_home = yes }
@@ -146,5 +152,166 @@ sh_bridge39_accept = {
         log = "SIHAI39 VETO $AXIS$ \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
         sh_bridge39_clear = yes
     }
+    remove_country_flag = sh_offer39_$AXIS$
+}
+
+# Called inside one AI row. Only read the current country. A recorded call
+# is context for ranking, never evidence that a recipient is still eligible.
+sh_posture42_observe = {
+    if = {
+        limit = {
+            is_at_war = yes
+            OR = { has_country_flag = sh_ground_alert has_country_flag = sh_home_breached has_country_flag = sh_war39_rebuild }
+        }
+        log = "SIHAI39 exposed"
+    }
+    if = {
+        limit = { OR = { has_country_flag = sh_front41_loss has_country_flag = sh_war39_rebuild has_country_flag = sh_refit28_loss has_country_flag = sh_refit28_due has_country_flag = sh_refit28_upgrade has_country_flag = sh_refit28_build } }
+        log = "SIHAI39 loss"
+    }
+    if = {
+        limit = {
+            is_at_war = yes
+            OR = { has_country_flag = sh_call42_recent has_country_flag = sh_aid28_pledged }
+        }
+        log = "SIHAI39 ally_call"
+    }
+    # Read stock and net income, never infer shipyard availability.
+    if = {
+        limit = {
+            has_resource = { type = energy amount > 350 }
+            has_monthly_income = { resource = energy value > 0 }
+            OR = {
+                AND = {
+                    country_uses_bio_ships = no
+                    has_resource = { type = alloys amount > 450 }
+                    has_monthly_income = { resource = alloys value > 0 }
+                }
+                AND = {
+                    country_uses_bio_ships = yes
+                    has_resource = { type = food amount > 650 }
+                    has_monthly_income = { resource = food value > 0 }
+                }
+            }
+        }
+        log = "SIHAI39 industry"
+    }
+    if = {
+        limit = {
+            is_at_war = yes
+            OR = { off_war_exhaustion_sum > 0.65 def_war_exhaustion_sum > 0.65 }
+        }
+        log = "SIHAI39 exhausted"
+    }
+    # Cultural signals may coexist. Do not turn one into a hard ban.
+    if = {
+        limit = {
+            OR = {
+                is_pacifist = yes
+                has_valid_civic = civic_inwards_perfection
+                AND = { is_democratic_authority = yes has_country_flag = sh_temper31_careful }
+            }
+        }
+        log = "SIHAI39 cautious"
+    }
+    if = {
+        limit = {
+            OR = {
+                is_militarist = yes
+                has_valid_civic = civic_warrior_culture
+                has_valid_civic = civic_barbaric_despoilers
+                has_valid_civic = civic_fanatic_purifiers
+                has_valid_civic = civic_hive_devouring_swarm
+                has_valid_civic = civic_machine_terminator
+            }
+        }
+        log = "SIHAI39 bold"
+    }
+    if = {
+        limit = {
+            is_homicidal = no
+            NOT = { has_valid_civic = civic_inwards_perfection }
+            OR = {
+                is_xenophile = yes
+                has_valid_civic = civic_diplomatic_corps
+                has_valid_civic = civic_machine_servitor
+            }
+        }
+        log = "SIHAI39 solidarity"
+    }
+}
+
+sh_ticket42_draw = {
+    set_timed_country_flag = { flag = sh_ticket39 days = 60 }
+    set_variable_to_random_value = { which = sh_ticket39_a min = 100 max = 999 rounded = yes }
+    set_variable_to_random_value = { which = sh_ticket39_b min = 100 max = 999 rounded = yes }
+    set_variable_to_random_value = { which = sh_ticket39_c min = 100 max = 999 rounded = yes }
+    set_variable_to_random_value = { which = sh_ticket39_d min = 100 max = 999 rounded = yes }
+    sh_temper31_init = yes
+    log = "SIHAI39 ROW \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
+}
+sh_posture42_clear = {
+    remove_country_flag = sh_posture42_guard
+    remove_country_flag = sh_posture42_relief
+    remove_country_flag = sh_posture42_press
+    remove_country_flag = sh_posture42_repair
+    remove_country_flag = sh_posture42_supply
+    remove_country_flag = sh_posture42_hold
+    remove_country_flag = sh_posture42_prepare
+}
+
+# February, May and August. November combines both populations in one frame.
+sh_posture42_export = {
+    if = {
+        limit = { sh_player28 = yes }
+        log = "SIHAI39 BEGIN"
+        sh_posture42_rows = yes
+        log = "SIHAI39 END"
+    }
+}
+sh_posture42_rows = {
+    every_country = {
+        limit = {
+            sh_posture42_eligible = yes
+            NOT = { has_country_flag = sh_ticket39 }
+        }
+        sh_bridge39_clear = yes
+        sh_ticket42_draw = yes
+        set_timed_country_flag = { flag = sh_posture42_pending days = 60 }
+        if = { limit = { check_variable = { which = sh_mode30 value = 3 } } log = "SIHAI39 recover" }
+        else_if = { limit = { check_variable = { which = sh_mode30 value = 4 } } log = "SIHAI39 muster" }
+        else = { log = "SIHAI39 war" }
+        if = { limit = { sh_risk46 = { MONTHS = 12 } } log = "SIHAI39 low" }
+        if = { limit = { sh_risk46 = { MONTHS = 24 } } log = "SIHAI39 fragile" }
+        if = { limit = { used_naval_capacity_percent < 0.45 } log = "SIHAI39 thin" }
+        if = { limit = { has_country_flag = sh_posture42_press } log = "SIHAI39 prior_press" }
+        if = { limit = { has_country_flag = sh_posture42_relief } log = "SIHAI39 prior_relief" }
+        sh_posture42_observe = yes
+        log = "SIHAI39 DONE"
+    }
+}
+sh_posture42_accept = {
+    set_country_flag = sh_offer39_$AXIS$
+    if = {
+        limit = {
+            has_country_flag = sh_ticket39
+            has_country_flag = sh_posture42_pending
+            NOT = { has_country_flag = sh_revoke41_ticket }
+            OR = {
+                AND = { has_country_flag = sh_offer39_guard sh_posture42_can_guard = yes }
+                AND = { has_country_flag = sh_offer39_relief sh_posture42_can_relief = yes }
+                AND = { has_country_flag = sh_offer39_press sh_posture42_can_press = yes }
+                AND = { has_country_flag = sh_offer39_repair sh_posture42_can_repair = yes }
+                AND = { has_country_flag = sh_offer39_supply sh_posture42_can_supply = yes }
+                AND = { has_country_flag = sh_offer39_hold sh_posture42_can_hold = yes }
+                AND = { has_country_flag = sh_offer39_prepare sh_posture42_can_prepare = yes }
+            }
+        }
+        sh_posture42_clear = yes
+        set_timed_country_flag = { flag = sh_posture42_$AXIS$ days = 100 }
+        log = "SIHAI39 ADVICE $AXIS$ \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
+    }
+    else = { log = "SIHAI39 VETO $AXIS$ \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+    sh_bridge39_clear = yes
     remove_country_flag = sh_offer39_$AXIS$
 }

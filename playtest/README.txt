@@ -1,1 +1,1 @@
-SihaiAI-playtest.zip 对应 main 开发版。先阅读包内 PLAYTEST.zh.md。其他压缩包仅供历史参考。
+SihaiAI-playtest.zip 是开发源码包。Windows 请用带 SihaiAI.exe 的 Windows x64 包。先读包内 PLAYTEST.zh.md。

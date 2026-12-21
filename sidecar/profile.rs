@@ -10,7 +10,56 @@ type ResultOf<T> = Result<T, &'static str>;
 const SETTINGS: &[u8] = b"graphics=\n{\n\tsize=\n\t{\n\t\tx=1280\n\t\ty=800\n\t}\n\tgui_scale=1.000000\n\trefreshRate=120\n\tfullScreen=no\n\tborderless=no\n\tdisplay_index=0\n\tvsync=yes\n}\nautosave=0\n";
 const MODS: &[u8] = b"{\"disabled_dlcs\":[],\"enabled_mods\":[\"mod/sihai.mod\"]}\n";
 
-fn ordinary_dir(path: &Path) -> ResultOf<()> {
+// Only accept ordinary drive paths. canonicalize() adds the verbatim
+// prefix on Windows; keep that representation out of the game's -userdir.
+#[cfg(windows)]
+fn drive_path(path: &Path) -> ResultOf<String> {
+    let text = path.to_str().ok_or("invalid UTF-16 path")?.replace('/', "\\");
+    let bytes = text.as_bytes();
+    if bytes.len() < 3 || !bytes[0].is_ascii_alphabetic() || &bytes[1..3] != b":\\"
+        || !path.is_absolute() {
+        return Err("expected an absolute local drive path");
+    }
+    for part in text[3..].trim_end_matches('\\').split('\\') {
+        if text.len() == 3 { break; }
+        let base = part.split('.').next().unwrap_or("").trim_end().to_ascii_uppercase();
+        if part.is_empty() || part.ends_with('.') || part.ends_with(' ')
+            || part.chars().any(|c| c.is_control() || ":*?\"<>|".contains(c))
+            || matches!(base.as_str(), "CON" | "PRN" | "AUX" | "NUL" | "CONIN$" | "CONOUT$")
+            || ["COM","LPT"].iter().any(|prefix| base.strip_prefix(*prefix)
+                .is_some_and(|n| !n.is_empty() && n.chars().all(|c| c.is_ascii_digit() || "¹²³".contains(c)))) {
+            return Err("ambiguous Windows path component");
+        }
+    }
+    Ok(text)
+}
+
+#[cfg(windows)]
+fn windows_path(path: &Path, directory: bool) -> ResultOf<()> {
+    use std::os::windows::fs::MetadataExt;
+    let expected = drive_path(path)?;
+    // Inspect parents first, before any lookup below a junction.
+    for component in path.ancestors().collect::<Vec<_>>().into_iter().rev() {
+        let info = component.symlink_metadata().map_err(|_| "missing path component")?;
+        let want_dir = directory || component != path;
+        if info.file_attributes() & 0x400 != 0 ||
+            (if want_dir { !info.is_dir() } else { !info.is_file() }) {
+            return Err("redirected or unexpected path component");
+        }
+    }
+    let canonical = path.canonicalize().map_err(|_| "cannot resolve Windows path")?;
+    let raw = canonical.to_str().ok_or("invalid resolved path")?;
+    let normal = raw.strip_prefix(r"\\?\").unwrap_or(raw);
+    if !normal.trim_end_matches('\\').eq_ignore_ascii_case(expected.trim_end_matches('\\')) {
+        return Err("aliased Windows path");
+    }
+    Ok(())
+}
+
+pub(super) fn ordinary_dir(path: &Path) -> ResultOf<()> {
+    #[cfg(windows)]
+    windows_path(path,true)?;
+    #[cfg(not(windows))]
     if !path.is_absolute() || path.canonicalize().ok().as_deref() != Some(path)
         || !path.symlink_metadata().map_err(|_| "missing directory")?.is_dir()
     {
@@ -19,8 +68,42 @@ fn ordinary_dir(path: &Path) -> ResultOf<()> {
     Ok(())
 }
 
+pub(super) fn ordinary_file(path: &Path) -> ResultOf<()> {
+    #[cfg(windows)]
+    windows_path(path,false)?;
+    #[cfg(not(windows))]
+    if !path.symlink_metadata().map_err(|_| "missing file")?.is_file()
+        || path.canonicalize().ok().as_deref() != Some(path) {
+        return Err("expected a regular isolated file");
+    }
+    Ok(())
+}
+
+fn protected(dir: &Path) -> bool {
+    dir.components().any(|part| {
+        let s = part.as_os_str().to_string_lossy();
+        ["Paradox Interactive", "save games", "userdata", "steamapps"].iter()
+            .any(|blocked| s.eq_ignore_ascii_case(blocked))
+    })
+}
+
+#[cfg(windows)]
+pub(super) fn preflight(source: &Path, root: &Path) -> ResultOf<()> {
+    let src = drive_path(source)?.trim_end_matches('\\').to_ascii_lowercase();
+    let dst = drive_path(root)?.trim_end_matches('\\').to_ascii_lowercase();
+    let content = format!("{src}\\mod");
+    if protected(source) || protected(root) || src == dst || src.starts_with(&format!("{dst}\\"))
+        || dst == content || dst.starts_with(&format!("{content}\\")) {
+        return Err("unsafe source or profile location");
+    }
+    ordinary_dir(source)?;
+    ordinary_dir(root.parent().ok_or("missing profile parent")?)
+}
+
 fn read_source(path: &Path) -> ResultOf<Vec<u8>> {
     ordinary_dir(path.parent().ok_or("invalid source path")?)?;
+    #[cfg(windows)]
+    ordinary_file(path)?;
     let info = path.symlink_metadata().map_err(|_| "missing playtest input")?;
     if !info.is_file() || info.len() == 0 || info.len() > 4 * 1024 * 1024 {
         return Err("invalid playtest file");
@@ -32,8 +115,18 @@ fn read_source(path: &Path) -> ResultOf<Vec<u8>> {
         use std::os::unix::fs::OpenOptionsExt;
         options.custom_flags(0x100); // Darwin O_NOFOLLOW
     }
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::OpenOptionsExt;
+        options.custom_flags(0x00200000).share_mode(1); // OPEN_REPARSE_POINT, share reads only
+    }
     let file = options.open(path).map_err(|_| "cannot open playtest input")?;
     let current = file.metadata().map_err(|_| "cannot identify playtest input")?;
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::MetadataExt;
+        if current.file_attributes() & 0x400 != 0 { return Err("redirected input"); }
+    }
     #[cfg(unix)]
     {
         use std::os::unix::fs::MetadataExt;
@@ -64,11 +157,7 @@ fn create(path: &Path, bytes: &[u8]) -> ResultOf<()> {
 // Finder metadata, local settings, saves, logs and other mods) are never copied.
 pub(super) fn prepare(source: &Path, root: &Path) -> Result<(), &'static str> {
     for dir in [source, root] {
-        if dir.components().any(|part| {
-            let s = part.as_os_str().to_string_lossy();
-            ["Paradox Interactive", "save games", "userdata", "steamapps"].iter()
-                .any(|blocked| s.eq_ignore_ascii_case(blocked))
-        }) {
+        if protected(dir) {
             return Err("game or personal profile directory not permitted");
         }
         ordinary_dir(dir)?;
@@ -83,7 +172,7 @@ pub(super) fn prepare(source: &Path, root: &Path) -> Result<(), &'static str> {
     let outer = read_source(&source.join("mod/sihai.mod"))?;
     let inner = read_source(&source.join("mod/sihai/descriptor.mod"))?;
     let descriptor = std::str::from_utf8(&inner).map_err(|_| "invalid descriptor")?;
-    if !descriptor.starts_with("version=\"0.41.0\"\n")
+    if !descriptor.starts_with("version=\"0.42.0\"\n")
         || descriptor.lines().any(|s| s.trim_start().starts_with("path"))
         || outer != format!("{}\npath=\"mod/sihai\"\n", descriptor.trim_end()).as_bytes()
     {

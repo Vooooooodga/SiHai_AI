@@ -12,7 +12,10 @@ sihai_mat_market = {
         }
         NOR = { sh_bid33_sihai_buffer = yes sh_bid33_sihai_nonmineral_trade = yes }
     }
-    weight = { weight = 0.055 }
+    weight = {
+        weight = 0.055
+        modifier = { factor = 1.2 sh_posture42_supply = yes }
+    }
 }
 sihai_mat_industry = {
     resource = minerals

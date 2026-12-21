@@ -1,0 +1,84 @@
+@echo off
+setlocal EnableExtensions DisableDelayedExpansion
+rem Keep the source path free of a trailing slash for Windows argument quoting.
+for %%D in ("%~dp0.") do set "src=%%~fD"
+if not exist "%src%\SihaiAI.exe" goto missing
+if not exist "%src%\mod\sihai.mod" goto missing
+if /i "%PROCESSOR_ARCHITECTURE%"=="AMD64" goto findGame
+if /i "%PROCESSOR_ARCHITEW6432%"=="AMD64" goto findGame
+echo This playtest requires Windows x64.
+goto failed
+
+:findGame
+set "game=%~1"
+if defined game goto validate
+set "steam="
+for /f "tokens=2,*" %%A in ('%SystemRoot%\System32\reg.exe query "HKCU\Software\Valve\Steam" /v SteamPath 2^>nul') do if /i "%%A"=="REG_SZ" set "steam=%%B"
+if defined steam call :scan
+if defined game goto validate
+set "steam=%ProgramFiles(x86)%\Steam"
+call :scan
+if defined game goto validate
+set "steam=%ProgramFiles%\Steam"
+call :scan
+if defined game goto validate
+
+:manual
+echo Steam library search did not locate Stellaris.
+echo Paste the absolute path or drop stellaris.exe here. Enter cancels.
+set "game="
+set /p "game=Game executable: "
+if not defined game goto invalid
+
+:validate
+setlocal EnableDelayedExpansion
+set "game=!game:"=!"
+set "game=!game:/=\!"
+if not "!game:~1,2!"==":\" goto invalid
+if /i not "!game:~-14!"=="\stellaris.exe" goto invalid
+if not exist "!game!" goto invalid
+if exist "!game!\" goto invalid
+set "profile=!src!\SihaiSession.!RANDOM!.!RANDOM!.!RANDOM!"
+if exist "!profile!" goto collision
+echo Game: "!game!"
+echo New profile: "!profile!"
+"!src!\SihaiAI.exe" --play "!src!" "!profile!" "!game!" 2200 500 86400
+set "rc=!errorlevel!"
+if "!rc!"=="0" exit /b 0
+echo SihaiAI exited with status !rc!. No retry.
+pause
+exit /b !rc!
+
+:scan
+set "steam=%steam:/=\%"
+set "library=%steam%"
+call :probe
+if defined game exit /b 0
+if not exist "%steam%\steamapps\libraryfolders.vdf" exit /b 0
+rem Current Steam library entries have a quoted path key and a quoted value.
+for /f "usebackq tokens=1,*" %%A in ("%steam%\steamapps\libraryfolders.vdf") do (
+    if /i "%%~A"=="path" if not defined game (
+        set "library=%%~B"
+        call :probe
+    )
+)
+exit /b 0
+
+:probe
+if not defined library exit /b 0
+set "library=%library:\\=\%"
+if not "%library:~1,2%"==":\" exit /b 0
+if exist "%library%\steamapps\common\Stellaris\stellaris.exe" set "game=%library%\steamapps\common\Stellaris\stellaris.exe"
+exit /b 0
+
+:missing
+echo Missing SihaiAI.exe or mod\sihai.mod. Extract the complete Windows package first.
+goto failed
+:invalid
+echo No valid local absolute path to stellaris.exe. Nothing was launched.
+goto failed
+:collision
+echo The generated profile path already exists. Nothing was overwritten.
+:failed
+pause
+exit /b 1

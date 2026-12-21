@@ -101,7 +101,10 @@ sihai_plan_restore = {
         sh_mode30_supply = yes sh_active = yes is_nomadic = no has_country_flag = sh_civilian_rebuild sh_urgent_front = no sh_rationing = no has_resource = { type = minerals amount > 300 }
         NOR = { AND = { sh_mode30_supply = yes OR = { sh_local_work = yes sh_dev_funding = yes sh_funds28_home = yes } } AND = { sh_mode30_build = yes OR = { sh_mat_focus = { GOOD = volatile_motes } sh_mat_focus = { GOOD = exotic_gases } sh_mat_focus = { GOOD = rare_crystals } } } }
     }
-    weight = { weight = 0.08 }
+    weight = {
+        weight = 0.08
+        modifier = { factor = 1.2 sh_posture42_supply = yes }
+    }
 }
 sihai_plan_aid_food = {
     resource = food

@@ -6,6 +6,7 @@ sihai_local = {
     potential = { has_global_flag = sh_runtime40_ready sh_mode30_supply = yes OR = { sh_local_work = yes sh_dev_funding = yes sh_funds28_home = yes } }
     weight = {
         weight = 0.08
+        modifier = { factor = 1.2 sh_posture42_supply = yes has_resource = { type = minerals amount > 300 } }
         modifier = { factor = 1.2 sh_dev_funding = yes }
         modifier = { factor = 1.12 has_country_flag = sh_home_fit }
         modifier = { factor = 0.85 has_country_flag = sh_home_poor sh_deficit = no }

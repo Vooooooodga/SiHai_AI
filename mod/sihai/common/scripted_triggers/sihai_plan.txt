@@ -1137,6 +1137,7 @@ sh_feed32_factory = {
 
 sh_bid33_sihai_muster30_alloys = {
     has_country_flag = sh_w30_ship
+    sh_posture42_hold = no
     sh_mode30_muster = yes
     NOT = { has_country_flag = sh_w30_hold }
     sh_w30_ready = yes
@@ -1167,6 +1168,7 @@ sh_bid33_sh_refit28_build_alloys = {
 
 sh_bid33_sihai_muster30_food = {
     has_country_flag = sh_w30_ship
+    sh_posture42_hold = no
     sh_mode30_muster = yes
     NOT = { has_country_flag = sh_w30_hold }
     sh_w30_ready = yes
@@ -1287,4 +1289,93 @@ sh_input39_matching = {
         AND = { has_country_flag = sh_input38_exchange has_country_flag = sh_aim31_exchange }
         AND = { has_country_flag = sh_input38_edge has_country_flag = sh_aim31_edge }
     }
+}
+
+# Quarterly plans are subordinate to the live state. Emergencies bypass
+# all optional posture modifiers, even before the next monthly state tick.
+sh_posture42_eligible = {
+    has_country_flag = sh_mode30_valid
+    is_nomadic = no
+    sh_028_active = yes
+    OR = {
+        AND = { check_variable = { which = sh_mode30 value = 3 } is_at_war = no }
+        AND = { check_variable = { which = sh_mode30 value = 4 } is_at_war = no sh_mode30_muster = yes }
+        AND = { check_variable = { which = sh_mode30 value = 5 } is_at_war = yes }
+    }
+    sh_mode30_alarm = no
+}
+sh_posture42_reserve = {
+    has_resource = { type = energy amount > 350 }
+    has_monthly_income = { resource = energy value > 0 }
+    OR = {
+        AND = { country_uses_bio_ships = no has_resource = { type = alloys amount > 450 } has_monthly_income = { resource = alloys value > 0 } }
+        AND = { country_uses_bio_ships = yes has_resource = { type = food amount > 650 } has_monthly_income = { resource = food value > 0 } }
+    }
+    sh_rationing = no
+    NOT = { sh_risk46 = { MONTHS = 12 } }
+}
+sh_posture42_can_guard = {
+    sh_posture42_eligible = yes
+    check_variable = { which = sh_mode30 value = 5 }
+}
+sh_posture42_front = {
+    sh_posture42_can_guard = yes
+    NOR = { has_country_flag = sh_war39_rebuild off_war_exhaustion_sum > 0.65 def_war_exhaustion_sum > 0.65 }
+    used_naval_capacity_percent >= 0.45
+    sh_posture42_reserve = yes
+}
+sh_posture42_can_relief = {
+    OR = { has_country_flag = sh_call42_recent has_country_flag = sh_aid28_pledged }
+    sh_posture42_front = yes
+}
+sh_posture42_can_press = {
+    NOT = { has_country_flag = sh_front41_loss }
+    sh_posture42_front = yes
+    NOT = { sh_risk46 = { MONTHS = 24 } }
+}
+sh_posture42_can_supply = {
+    sh_posture42_eligible = yes
+    check_variable = { which = sh_mode30 value = 3 }
+}
+sh_posture42_can_repair = {
+    OR = { has_country_flag = sh_refit28_due has_country_flag = sh_refit28_build has_country_flag = sh_refit28_upgrade has_country_flag = sh_refit28_loss has_country_flag = sh_front41_loss }
+    sh_posture42_can_supply = yes
+    sh_posture42_reserve = yes
+}
+sh_posture42_can_hold = {
+    sh_posture42_eligible = yes
+    check_variable = { which = sh_mode30 value = 4 }
+}
+sh_posture42_can_prepare = {
+    sh_posture42_can_hold = yes
+    NOR = { has_country_flag = sh_front41_loss has_country_flag = sh_w30_hold }
+    sh_posture42_reserve = yes
+}
+sh_posture42_guard = {
+    has_country_flag = sh_posture42_guard
+    sh_posture42_can_guard = yes
+}
+sh_posture42_press = {
+    has_country_flag = sh_posture42_press
+    sh_posture42_can_press = yes
+}
+sh_posture42_relief = {
+    has_country_flag = sh_posture42_relief
+    sh_posture42_can_relief = yes
+}
+sh_posture42_supply = {
+    has_country_flag = sh_posture42_supply
+    sh_posture42_can_supply = yes
+}
+sh_posture42_repair = {
+    has_country_flag = sh_posture42_repair
+    sh_posture42_can_repair = yes
+}
+sh_posture42_prepare = {
+    has_country_flag = sh_posture42_prepare
+    sh_posture42_can_prepare = yes
+}
+sh_posture42_hold = {
+    has_country_flag = sh_posture42_hold
+    sh_posture42_can_hold = yes
 }

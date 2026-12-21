@@ -6,6 +6,7 @@ sihai_buffer = {
     potential = { has_global_flag = sh_runtime40_ready sh_mode30_supply = yes sh_need = yes has_resource = { type = trade amount > 100 } }
     weight = {
         weight = 0.04
+        modifier = { factor = 1.2 sh_posture42_supply = yes }
         modifier = { factor = 2.5 sh_spot_open = yes }
         modifier = { factor = 1.6 has_country_flag = sh_inquiry28_urgent sh_inquiry28_liquid = yes }
         modifier = { factor = 1.25 sh_runway_short = yes }

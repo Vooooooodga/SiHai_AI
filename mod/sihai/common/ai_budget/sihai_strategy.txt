@@ -101,6 +101,7 @@ sihai_nonmineral_trade = {
     }
     weight = {
         weight = 0.045
+        modifier = { factor = 1.2 sh_posture42_supply = yes }
         modifier = { factor = 1.4 has_country_flag = sh_supplier_spot }
         modifier = { factor = 1.2 has_country_flag = sh_vendor_fresh }
         modifier = { factor = 0.75 has_country_flag = sh_supplier_signal sh_funds28_unresolved = yes }

@@ -991,11 +991,7 @@ sh_mode30_enter = {
             limit = { OR = { is_at_war = yes sh_mode30_alarm = yes } has_country_flag = sh_w30_committed }
             sh_w30_cancel = yes
         }
-        if = {
-            limit = { has_country_flag = sh_consult39_rest }
-            sh_bridge39_forget = yes
-        }
-        else_if = { limit = { has_country_flag = sh_ticket39 } sh_bridge39_clear = yes }
+        sh_bridge42_withdraw = yes
         set_variable = { which = sh_mode30 value = $CODE$ }
         remove_country_flag = sh_mode30_calm
         if = { limit = { check_variable = { which = sh_mode30 value = 0 } } log = "SIHAI MASTER develop \\[This.GetName]" }

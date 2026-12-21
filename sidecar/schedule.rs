@@ -19,11 +19,15 @@ fn number(arg: Option<OsString>, low: u32, high: u32) -> Result<u32> {
 // Publish complete files without ever clobbering existing paths. No fallback
 // to truncate on filesystems that cannot support this operation.
 pub(super) fn publish(dir: &Path, name: &str, data: &str) -> Result<()> {
+    super::profile::ordinary_dir(dir)?;
     let temp = dir.join(format!(".{name}.pending"));
     let mut out = OpenOptions::new().write(true).create_new(true).open(&temp)
         .map_err(|_| "cannot reserve new staging file")?;
     out.write_all(data.as_bytes()).and_then(|_| out.sync_all()).map_err(|_| "write failed")?;
     drop(out);
+    // A same-directory NTFS hard link exposes the complete, flushed
+    // contents in one operation, without rename-over-existing semantics.
+    super::profile::ordinary_file(&temp)?;
     fs::hard_link(&temp,dir.join(name)).map_err(|_| "publish failed or target exists")?;
     fs::remove_file(temp).map_err(|_| "cannot remove private staging link")
 }
@@ -32,8 +36,8 @@ struct Calendar {
     root: PathBuf,
     first: u32,
     last: u32,
-    current: Option<u32>,
-    published: Option<u32>,
+    current: Option<(u32,u32)>,
+    published: Option<(u32,u32)>,
     data: String,
     pending: super::Proposals,
     vetoed: usize,
@@ -53,8 +57,8 @@ pub(super) fn date(prefix: &str) -> Result<(u32,u32,u32)> {
 
 impl Calendar {
     fn finish(&self) -> Result<()> {
-        if let Some(year) = self.published {
-            eprintln!("{year}: accepted={} vetoed={} unresolved={} imported={}",
+        if let Some((year,month)) = self.published {
+            eprintln!("{year}.{month:02}: accepted={} vetoed={} unresolved={} imported={}",
                 self.accepted,self.vetoed,self.pending.len(),self.imported);
             if !self.imported || !self.pending.is_empty() {
                 return Err("unconfirmed return; no retry");
@@ -66,7 +70,7 @@ impl Calendar {
     fn line(&mut self, line: &str, lease: &super::heartbeat::Lease, runtime: &mut super::runtime::Runtime) -> Result<()> {
         if line.ends_with(". SIHAI39_IMPORTED") && line.contains("] Log effect,") {
             let (year,month,day) = date(line)?;
-            if self.published != Some(year) || (month,day) != (11,28) || self.imported {
+            if self.published != Some((year,month)) || day != 28 || self.imported {
                 return Err("unexpected import receipt");
             }
             self.imported = true;
@@ -79,7 +83,7 @@ impl Calendar {
         }
         let (year,month,day) = date(prefix)?;
         if token.starts_with("ADVICE ") || token.starts_with("VETO ") {
-            if self.published != Some(year) || (month,day) != (11,28) || self.imported {
+            if self.published != Some((year,month)) || day != 28 || self.imported {
                 return Err("unexpected advice receipt");
             }
             let mut parts = token.splitn(3,' ');
@@ -92,33 +96,38 @@ impl Calendar {
             if verdict == "VETO" { self.vetoed += 1; } else { self.accepted += 1; }
             return Ok(());
         }
-        if (month,day) != (11,16) || !(self.first..=self.last).contains(&year) {
+        if day != 16 || !matches!(month,2|5|8|11) || !(self.first..=self.last).contains(&year) {
             return Err("off-calendar batch");
         }
         if token == "BEGIN" {
-            if !lease.authorized(year) || self.current.is_some() || self.published.is_some_and(|old| old+1 != year) {
+            let next = match self.published {
+                None => (self.first,2),
+                Some((y,11)) => (y+1,2),
+                Some((y,m)) => (y,m+3),
+            };
+            if !lease.authorized(year,month) || self.current.is_some() || next != (year,month) {
                 return Err("nested, repeated or skipped frame");
             }
             self.finish()?;
-            self.current = Some(year);
+            self.current = Some((year,month));
             self.data.clear();
         }
-        if self.current != Some(year) { return Err("missing begin"); }
+        if self.current != Some((year,month)) { return Err("missing begin"); }
         self.data.push_str(line);
         self.data.push('\n');
         if self.data.len() > 8*1024*1024 { return Err("oversized frame"); }
         if token == "END" {
-            let (orders,plans) = super::compile(&self.data)?;
+            let (orders,plans) = super::compile(&self.data, month == 11)?;
             let count = plans.len();
-            if !runtime.ready()? { return Err("plugin disappeared before annual delivery"); }
-            publish(&self.root,&format!("sihai39_{year}.txt"),&orders)?;
+            if !runtime.ready()? { return Err("plugin disappeared before quarterly delivery"); }
+            publish(&self.root,&format!("sihai39_{year}_{month}.txt"),&orders)?;
             self.current = None;
-            self.published = Some(year);
+            self.published = Some((year,month));
             self.pending = plans;
             self.vetoed = 0;
             self.accepted = 0;
             self.imported = false;
-            eprintln!("{year}: published {count} proposals, awaiting engine receipts");
+            eprintln!("{year}.{month:02}: published {count} proposals, awaiting engine receipts");
         }
         Ok(())
     }
@@ -135,7 +144,10 @@ pub(super) fn start(mut args: impl Iterator<Item=OsString>) -> Result<()> {
     if args.next().is_some() || !root.is_absolute() || root.file_name().is_none() {
         return Err("use --play SOURCE NEW_PROFILE PROTECTED_ENTRY FIRST_YEAR YEARS TIMEOUT_SECONDS");
     }
+    #[cfg(windows)]
+    super::profile::preflight(&source,&root)?;
     fs::create_dir(&root).map_err(|_| "profile must be new")?;
+    #[cfg(not(windows))]
     let root = root.canonicalize().map_err(|_| "profile path")?;
     super::profile::prepare(&source,&root)?;
     let mut commands = String::new();
@@ -143,9 +155,12 @@ pub(super) fn start(mut args: impl Iterator<Item=OsString>) -> Result<()> {
         for month in 1..=12 {
             commands.push_str(&format!("{year}.{month:02}.02 = \"effect sh_runtime40_ping = yes\"\n"));
             commands.push_str(&format!("{year}.{month:02}.14 = \"effect_file sihai40_{year}_{month}.txt\"\n"));
+            if matches!(month,2|5|8|11) {
+                let effect = if month==11 { "sh_bridge39_export" } else { "sh_posture42_export" };
+                commands.push_str(&format!("{year}.{month:02}.16 = \"effect {effect} = yes\"\n"));
+                commands.push_str(&format!("{year}.{month:02}.28 = \"effect_file sihai39_{year}_{month}.txt\"\n"));
+            }
         }
-        commands.push_str(&format!("{year}.11.16 = \"effect sh_bridge39_export = yes\"\n"));
-        commands.push_str(&format!("{year}.11.28 = \"effect_file sihai39_{year}.txt\"\n"));
     }
     publish(&root,"commands_at_date.txt",&commands)?;
     let mut runtime = super::runtime::Runtime::launch(&entry,&root)?;
@@ -173,7 +188,7 @@ fn watch(root: PathBuf,first:u32,last:u32,seconds:u32,runtime:&mut super::runtim
     while Instant::now() < deadline {
         if Instant::now() >= poll {
             if runtime.exited()? {
-                if state.current.is_some() { return Err("unfinished annual export"); }
+                if state.current.is_some() { return Err("unfinished quarterly export"); }
                 state.finish()?;
                 return lease.finish();
             }
@@ -181,9 +196,37 @@ fn watch(root: PathBuf,first:u32,last:u32,seconds:u32,runtime:&mut super::runtim
             poll = Instant::now()+Duration::from_secs(1);
         }
         if input.is_none() {
+            #[cfg(windows)]
+            {
+                super::profile::ordinary_dir(&state.root)?;
+                let parent = state.root.join("logs");
+                match parent.symlink_metadata() {
+                    Err(e) if e.kind()==std::io::ErrorKind::NotFound => {
+                        thread::sleep(Duration::from_millis(150));
+                        continue;
+                    }
+                    _ => super::profile::ordinary_dir(&parent)?,
+                }
+            }
             match path.symlink_metadata() {
-                Ok(meta) if meta.is_file() && path.canonicalize().ok().as_ref()==Some(&path) => {
-                    input = Some(File::open(&path).map_err(|_| "cannot open session log")?);
+                Ok(meta) if meta.is_file() => {
+                    super::profile::ordinary_file(&path)?;
+                    let mut options = OpenOptions::new();
+                    options.read(true);
+                    #[cfg(windows)]
+                    {
+                        use std::os::windows::fs::OpenOptionsExt;
+                        options.custom_flags(0x00200000).share_mode(3);
+                    }
+                    let log = options.open(&path).map_err(|_| "cannot open session log")?;
+                    #[cfg(windows)]
+                    {
+                        use std::os::windows::fs::MetadataExt;
+                        if log.metadata().map_err(|_| "unknown session log")?.file_attributes() & 0x400 != 0 {
+                            return Err("redirected session log");
+                        }
+                    }
+                    input = Some(log);
                 }
                 Err(e) if e.kind()==std::io::ErrorKind::NotFound => {
                     thread::sleep(Duration::from_millis(150));
@@ -203,6 +246,13 @@ fn watch(root: PathBuf,first:u32,last:u32,seconds:u32,runtime:&mut super::runtim
             if byte==b'\n' {
                 if let Ok(line) = std::str::from_utf8(&partial) {
                     let record = line.trim_end_matches('\r');
+                    #[cfg(windows)]
+                    let normalized;
+                    #[cfg(windows)]
+                    let record = if record.contains("] Log effect, common\\scripted_effects\\") {
+                        normalized = record.replacen("common\\scripted_effects\\","common/scripted_effects/",1);
+                        normalized.as_str()
+                    } else { record };
                     let complete = state.published.filter(|_| state.imported && state.pending.is_empty());
                     lease.line(record,&state.root,first,last,runtime,complete)?;
                     state.line(record,&lease,runtime)?;

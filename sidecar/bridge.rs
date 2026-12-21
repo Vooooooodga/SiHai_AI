@@ -11,6 +11,8 @@ type Proposals = std::collections::BTreeMap<Ticket, &'static str>;
 type Facts = BTreeSet<String>;
 const AXES: [&str; 4] = ["home", "lab", "edge", "exchange"];
 const INPUTS: &[&str] = &[
+    "civil", "muster", "war", "recover", "exposed", "loss", "ally_call",
+    "industry", "exhausted", "cautious", "bold", "solidarity", "prior_relief", "prior_press",
     "aim_home", "aim_exchange", "aim_lab", "aim_edge", "stalled", "committed", "extended",
     "early", "late", "low", "fragile", "risk", "open", "mixed", "dependent",
     "research", "settle", "pact", "thin", "reserve", "surplus", "connected",
@@ -84,6 +86,34 @@ fn decode(text: &str) -> Result<Vec<(Ticket, Facts)>, &'static str> {
     Ok(result)
 }
 
+// Non-civil reviews never pick a target or grant spending authority.
+// Countries report their own readiness. Only a current call permits relief.
+fn posture(f: &Facts, ticket: Ticket) -> &'static str {
+    let has = |k: &str| f.contains(k);
+    let n = |k: &str| i32::from(has(k));
+    let strained = has("low") || !has("industry") || has("exhausted") || has("exposed");
+    if has("recover") {
+        return if !strained && has("loss") && (!has("fragile") || has("bold")) {
+            "repair"
+        } else { "supply" };
+    }
+    if has("muster") {
+        return if strained || has("loss") || (has("fragile") && !has("bold")) {
+            "hold"
+        } else { "prepare" };
+    }
+    if strained { return "guard"; }
+    let guard = 2 + 3*n("cautious") + 2*n("loss") + n("fragile") + n("thin");
+    let relief = if has("ally_call") && !has("thin") {
+        3 + 3*n("solidarity") + n("prior_relief") - 2*n("loss")
+    } else { -1 };
+    let press = if !has("loss") && !has("fragile") && !has("thin") {
+        2 + 3*n("bold") + n("prior_press")
+    } else { -1 };
+    [(guard,ticket[0],"guard"),(relief,ticket[1],"relief"),(press,ticket[2],"press")]
+        .into_iter().max().unwrap().2
+}
+
 // Local, additive opportunity costs. Distinct social axes outrank one
 // observation. Missing intelligence never implies safety or weakness.
 fn choose(f: &Facts, ticket: Ticket) -> Option<&'static str> {
@@ -138,24 +168,61 @@ fn main() -> Result<(), &'static str> {
     schedule::start(args)
 }
 
-fn compile(log: &str) -> Result<(String, Proposals), &'static str> {
+fn compile(log: &str, civil_window: bool) -> Result<(String, Proposals), &'static str> {
     let mut orders = String::from("if = { limit = { sh_player28 = yes }\n");
     let mut plans = Proposals::new();
     for (id, facts) in decode(log)? {
-        let Some(axis) = choose(&facts, id) else { continue };
-        if plans.is_empty() {
-            orders.push_str(" every_country = { limit = { has_country_flag = sh_ticket39 is_ai = yes }\n");
-            orders.push_str("  if = { limit = {\n");
-        } else {
-            orders.push_str("  else_if = { limit = {\n");
+        let modes = ["civil","war","muster","recover"].into_iter().filter(|m| facts.contains(*m)).count();
+        if modes != 1 || (facts.contains("civil") && !civil_window) {
+            return Err("ambiguous or off-calendar strategic state");
         }
-        for (key,value) in ['a','b','c','d'].into_iter().zip(id) {
-            orders.push_str(&format!("    check_variable = {{ which = sh_ticket39_{key} value = {value} }}\n"));
-        }
-        orders.push_str(&format!("  }} sh_bridge39_accept = {{ AXIS = {axis} }} }}\n"));
+        let axis = if facts.contains("civil") {
+            let Some(plan) = choose(&facts,id) else { continue };
+            plan
+        } else { posture(&facts,id) };
         plans.insert(id,axis);
     }
-    if !plans.is_empty() { orders.push_str(" }\n"); }
+    if !plans.is_empty() {
+        orders.push_str(" every_country = { limit = { has_country_flag = sh_ticket39 is_ai = yes }\n");
+        let mut rows: Vec<_> = plans.iter().map(|(&ticket,&axis)| (ticket,axis)).collect();
+        route(&mut orders, &mut rows, 0);
+        orders.push_str(" }\n");
+    }
     orders.push_str(" log = SIHAI39_IMPORTED\n}\n");
     Ok((orders,plans))
+}
+
+// Split near the median on a coordinate with a real gap. Equal values
+// always go to the same child. Bound script nesting even on skewed data.
+fn route(out: &mut String, rows: &mut [(Ticket, &'static str)], depth: usize) {
+    let keys = ['a','b','c','d'];
+    if rows.len() > 6 && depth < 8 {
+        let n = rows.len();
+        for (index,key) in keys.into_iter().enumerate() {
+            rows.sort_unstable_by_key(|(ticket,_)| ticket[index]);
+            let cut = (1..n)
+                .filter(|&i| rows[i-1].0[index] < rows[i].0[index])
+                .min_by_key(|&i| (2*i).abs_diff(n));
+            if let Some(i) = cut.filter(|&i| i*4 >= n && (n-i)*4 >= n) {
+                let split = rows[i].0[index];
+                out.push_str(&format!("if = {{ limit = {{ check_variable = {{ which = sh_ticket39_{key} value < {split} }} }}\n"));
+                let (left,right) = rows.split_at_mut(i);
+                route(out,left,depth+1);
+                out.push_str("}\nelse = {\n");
+                route(out,right,depth+1);
+                out.push_str("}\n");
+                return;
+            }
+        }
+    }
+    // A bucket is not an identity check. Unmatched tickets take no action.
+    for (i,&(id,axis)) in rows.iter().enumerate() {
+        if i != 0 { out.push_str("else_"); }
+        out.push_str("if = { limit = {\n");
+        for (key,value) in keys.into_iter().zip(id) {
+            out.push_str(&format!(" check_variable = {{ which = sh_ticket39_{key} value = {value} }}\n"));
+        }
+        let effect = if AXES.contains(&axis) { "sh_bridge39_accept" } else { "sh_posture42_accept" };
+        out.push_str(&format!("}} {effect} = {{ AXIS = {axis} }} }}\n"));
+    }
 }

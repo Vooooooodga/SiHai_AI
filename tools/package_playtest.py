@@ -1,4 +1,4 @@
-"""Make one source-only 0.41.0 playtest archive. Never invoke the launcher."""
+"""Make a 0.42.0 source archive or a native Windows playtest. Never invoke the launcher."""
 import argparse
 import io
 import os
@@ -8,8 +8,9 @@ import stat
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = '0.41.0'
+VERSION = '0.42.0'
 LAUNCHER = 'run-playtest.command'
+WIN_LAUNCHER = 'run-playtest.cmd'
 GUIDE = 'PLAYTEST.zh.md'
 RUST = {'sidecar/' + stem + '.rs' for stem in ('bridge', 'heartbeat', 'planner', 'profile', 'runtime', 'schedule', 'strategy')}
 # The offline observer and historical README may exist in the tree, never in the ZIP.
@@ -56,7 +57,7 @@ SCRIPT_NAMES = {
 
 
 def manifest():
-    names = RUST | {GUIDE, LAUNCHER, 'mod/sihai.mod', 'mod/sihai/descriptor.mod'}
+    names = RUST | {GUIDE, LAUNCHER, WIN_LAUNCHER, 'mod/sihai.mod', 'mod/sihai/descriptor.mod'}
     for lang in LANGUAGES:
         names.add(f'mod/sihai/localisation/{lang}/sihai_l_{lang}.yml')
     for group, modules in SCRIPT_NAMES.items():
@@ -95,7 +96,7 @@ def sources():
             raise ValueError(f'Missing localisation BOM: {key}')
         entries[key] = data
 
-    for name in ('mod', 'sidecar', GUIDE, LAUNCHER):
+    for name in ('mod', 'sidecar', GUIDE, LAUNCHER, WIN_LAUNCHER):
         visit(ROOT / name)
     missing = required - entries.keys()
     if missing:
@@ -111,7 +112,7 @@ def sources():
     return entries
 
 
-def package(target):
+def package(target, windows_exe=None):
     target = target.absolute()
     if target.suffix != '.zip' or '..' in target.parts:
         raise ValueError('Specify a new .zip path without parent traversal')
@@ -122,6 +123,15 @@ def package(target):
     if any(ROOT / folder in target.parents for folder in ('mod', 'sidecar')):
         raise ValueError('Keep the ZIP outside source directories')
     entries = sources()
+    if windows_exe is not None:
+        if windows_exe.is_symlink() or not windows_exe.is_file():
+            raise ValueError("Expected a native Windows executable")
+        exe = windows_exe.read_bytes()
+        pe = int.from_bytes(exe[60:64], 'little')
+        if exe[:2] != b'MZ' or pe < 64 or exe[pe:pe+6] != b'PE\0\0\x64\x86':
+            raise ValueError("Invalid x64 PE input")
+        entries = {k:v for k,v in entries.items() if k.startswith('mod/') or k in (GUIDE,WIN_LAUNCHER)}
+        entries['SihaiAI.exe'] = exe
     buffer = io.BytesIO()
     with ZipFile(buffer, 'w') as archive:
         for name, data in sorted(entries.items()):
@@ -138,4 +148,6 @@ def package(target):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('target', type=Path)
-    package(parser.parse_args().target)
+    parser.add_argument('--windows-exe', type=Path)
+    args = parser.parse_args()
+    package(args.target, args.windows_exe)

@@ -3,12 +3,12 @@
 use std::path::Path;
 type Check<T> = Result<T, &'static str>;
 
-#[cfg(not(all(target_os = "macos", target_arch = "aarch64")))]
+#[cfg(not(any(all(target_os = "macos", target_arch = "aarch64"),all(windows,target_arch="x86_64"))))]
 pub(super) struct Runtime;
-#[cfg(not(all(target_os = "macos", target_arch = "aarch64")))]
+#[cfg(not(any(all(target_os = "macos", target_arch = "aarch64"),all(windows,target_arch="x86_64"))))]
 impl Runtime {
     pub(super) fn launch(_: &Path, _: &Path) -> Check<Self> {
-        Err("protected runtime requires native Apple Silicon macOS")
+        Err("requires Windows x64 or native Apple Silicon macOS")
     }
     pub(super) fn exited(&mut self) -> Check<bool> { Err("unsupported runtime") }
     pub(super) fn ready(&mut self) -> Check<bool> { Err("unsupported runtime") }
@@ -346,6 +346,145 @@ mod apple {
             let rc=self.entry.wait().map_err(|_| "protected entry not reaped")?;
             if !rc.success() { return Err("protected entry or game failed"); }
             self.live.ok_or("game identity never verified; possible duplicate or fallback")?.finish()
+        }
+    }
+}
+
+#[cfg(all(windows,target_arch="x86_64"))]
+pub(super) use win64::Runtime;
+
+#[cfg(all(windows,target_arch="x86_64"))]
+mod win64 {
+    use super::{Check, Path};
+    use crate::profile::{ordinary_dir, ordinary_file};
+    use std::{env, fs, io::{ErrorKind, Read}, path::PathBuf,
+              process::{Child,Command,Stdio}, time::SystemTime};
+
+    pub(crate) struct Runtime {
+        game: Child,
+        log: PathBuf,
+        started: SystemTime,
+        confirmed: bool,
+    }
+
+    fn processes() -> Check<bool> {
+        let system = PathBuf::from(env::var_os("SystemRoot").ok_or("missing Windows root")?);
+        let list = system.join("System32/tasklist.exe");
+        ordinary_file(&list)?;
+        let out = Command::new(list).args(["/FI","IMAGENAME eq stellaris.exe","/FO","CSV","/NH"])
+            .output().map_err(|_| "cannot query active games")?;
+        if !out.status.success() || out.stdout.is_empty() || !out.stderr.is_empty() {
+            return Err("active game check unavailable");
+        }
+        Ok(String::from_utf8_lossy(&out.stdout).to_ascii_lowercase().contains("\"stellaris.exe\""))
+    }
+
+    // The official Win64 plugin recreates its own log. Never accept yesterday's
+    // module summary, a different child, a 3.14 target or a partial installation.
+    fn evidence(text: &str, pid: u32) -> Check<bool> {
+        let header = format!("stellaris_mt v1.2.0 initialized (pid={pid},");
+        let mut init = false;
+        let mut distance = false;
+        for line in text.split_terminator('\n') {
+            if line.contains("stellaris_mt shutdown complete") || line.contains("safe pass-through") {
+                return Err("MT inactive or unloaded");
+            }
+            if line.contains(" initialized (pid=") && line.contains("stellaris_mt ") {
+                if init || !line.contains(&header) ||
+                    !line.contains("is_stellaris=1, target=Corona Borealis v4.6.2 (9281),") {
+                    return Err("wrong MT build, game target or process");
+                }
+                init=true;
+            }
+            if let Some((_,summary)) = line.split_once("OPT MODULE ") {
+                if !init { return Err("MT module before startup"); }
+                let mut parts = summary.split_ascii_whitespace();
+                let module = parts.next().ok_or("missing module name")?;
+                let enabled = parts.next().ok_or("missing module status")?;
+                if enabled=="enabled=0" { continue; }
+                let installed = parts.next();
+                let hooks = parts.next().and_then(|s|s.strip_prefix("hooks_ok="))
+                    .and_then(|n| n.parse::<u32>().ok());
+                if enabled!="enabled=1" || installed!=Some("installed=1") ||
+                    parts.next()!=Some("hooks_failed=0") {
+                    return Err("incomplete enabled MT module");
+                }
+                if module.eq_ignore_ascii_case("distmatrix") && hooks.is_some_and(|n|n>0) {
+                    distance=true;
+                }
+            }
+        }
+        Ok(init && distance)
+    }
+
+    impl Runtime {
+        pub(crate) fn launch(exe:&Path, isolated:&Path) -> Check<Self> {
+            let folder = exe.parent().ok_or("missing Steam directory")?;
+            ordinary_file(exe)?;
+            ordinary_dir(isolated)?;
+            if !exe.ends_with("stellaris.exe") || !folder.to_string_lossy().replace('/',"\\")
+                .to_ascii_lowercase().ends_with("\\steamapps\\common\\stellaris") {
+                return Err("expected Steam library steamapps/common/Stellaris/stellaris.exe");
+            }
+            let settings=folder.join("launcher-settings.json");
+            ordinary_file(&settings)?;
+            let config=fs::read_to_string(&settings).map_err(|_| "cannot read game version")?;
+            let compact:String=config.chars().filter(|c| !c.is_ascii_whitespace()).collect();
+            if !compact.contains("\"rawVersion\":\"v4.6.2\"") ||
+                !compact.contains("\"gameId\":\"stellaris\"") {
+                return Err("expected Stellaris 4.6.2 launcher settings");
+            }
+            for file in ["version.dll","stellaris_mt.ini"] {
+                ordinary_file(&folder.join(file)).map_err(|_| "requires preinstalled Win64 TrueMultiThreadingStellaris v1.2.0")?;
+            }
+            for file in ["dlc_load.json","mod/sihai.mod","commands_at_date.txt"] {
+                ordinary_file(&isolated.join(file))?;
+            }
+            if isolated.join("logs").try_exists().map_err(|_| "profile log check failed")? {
+                return Err("expected unused profile");
+            }
+            let log=folder.join("stellaris_mt.log");
+            match log.symlink_metadata() {
+                Ok(_) => ordinary_file(&log)?,
+                Err(e) if e.kind()==ErrorKind::NotFound => (),
+                _ => return Err("MT log not accessible"),
+            }
+            if processes()? { return Err("exit the existing game first"); }
+            let mut arg=std::ffi::OsString::from("-userdir=");
+            arg.push(isolated);
+            let started=SystemTime::now();
+            let game=Command::new(exe).current_dir(folder).arg(arg).arg("-windowed")
+                .stdin(Stdio::null()).spawn().map_err(|_| "Steam game launch failed")?;
+            eprintln!("Stellaris PID {}. Wait for isolated session confirmation.",game.id());
+            Ok(Self{game,log,started,confirmed:false})
+        }
+        pub(crate) fn exited(&mut self) -> Check<bool> {
+            Ok(self.game.try_wait().map_err(|_| "cannot query game")?.is_some())
+        }
+        pub(crate) fn ready(&mut self) -> Check<bool> {
+            if self.exited()? { return Err("direct child exited"); }
+            let info = match self.log.symlink_metadata() {
+                Ok(m) => m,
+                Err(e) if e.kind()==ErrorKind::NotFound && !self.confirmed => return Ok(false),
+                _ => return Err("MT log missing"),
+            };
+            ordinary_file(&self.log)?;
+            if info.modified().map_err(|_|"missing MT clock")? < self.started { return Ok(false); }
+            let mut data=Vec::new();
+            fs::File::open(&self.log).map_err(|_| "cannot open MT log")?
+                .take(2*1024*1024+1).read_to_end(&mut data).map_err(|_| "cannot read MT log")?;
+            if data.len()>2*1024*1024 { return Err("MT log exceeds verification limit"); }
+            let end=data.iter().rposition(|b| *b==b'\n').map_or(0,|i|i+1);
+            let valid=evidence(&String::from_utf8_lossy(&data[..end]),self.game.id())?;
+            if valid && !self.confirmed { eprintln!("Win64 MT startup confirmed for this PID."); }
+            self.confirmed=valid;
+            Ok(valid && !self.exited()?)
+        }
+        pub(crate) fn wait(mut self) -> Check<()> {
+            let status=self.game.wait().map_err(|_|"could not reap game child")?;
+            eprintln!("Stellaris exit {status}");
+            if !status.success() { return Err("game process failed"); }
+            Ok(())
         }
     }
 }
