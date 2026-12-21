@@ -1,0 +1,103 @@
+1 epoch 1  2221.11.14 ROW | 2221.11.14 committed | 2221.11.28 ADVICE home | 2222.1.1 REVIEW no_enactment
+2 epoch 1  2221.11.14 ROW | 2221.11.14 committed | 2221.11.28 ADVICE home | 2222.1.1 ENACT civic | 2222.1.1 REVIEW enacted | 2222.6.1 CHECKPOINT civic_progress
+3 epoch 1  2222.11.14 ROW | 2222.11.14 committed | 2222.11.28 ADVICE home | 2223.1.1 REVIEW no_enactment
+4 epoch 1  2222.11.14 ROW | 2222.11.14 committed | 2222.11.28 ADVICE home | 2223.1.1 REVIEW no_enactment
+5 epoch 1  2222.11.14 ROW | 2222.11.28 ADVICE edge | 2223.1.1 SELECT edge | 2223.1.1 REVIEW inputs
+6 epoch 1  2223.11.14 ROW | 2223.11.14 committed | 2223.11.28 ADVICE home | 2224.1.1 REVIEW no_enactment
+7 epoch 1  2224.11.14 ROW | 2224.11.14 committed | 2224.11.28 ADVICE home | 2225.1.1 ENACT civic | 2225.1.1 REVIEW enacted | 2225.6.1 CHECKPOINT no_tracked_signal
+8 epoch 1  2224.11.14 ROW | 2224.11.14 committed | 2224.11.28 ADVICE home | 2225.1.1 REVIEW no_enactment
+9 epoch 1  2224.11.14 ROW | 2224.11.14 committed | 2224.11.28 ADVICE home | 2225.1.1 REVIEW inputs
+10 epoch 1  2225.11.14 ROW | 2225.11.14 committed | 2225.11.28 ADVICE home | 2226.1.1 SELECT home | 2226.1.1 REVIEW no_enactment
+11 epoch 1  2225.11.14 ROW | 2225.11.14 committed | 2225.11.28 ADVICE home | 2226.1.1 REVIEW no_enactment
+12 epoch 1  2225.11.14 ROW | 2225.11.14 committed | 2225.11.28 ADVICE edge | 2226.1.1 REVIEW no_enactment
+13 epoch 1  2225.11.14 ROW | 2225.11.28 VETO edge
+14 epoch 1  2225.11.14 ROW | 2225.11.14 committed | 2225.11.28 ADVICE home | 2226.1.1 SELECT home | 2226.1.1 REVIEW no_enactment
+15 epoch 1  2226.11.14 ROW | 2226.11.14 committed | 2226.11.28 ADVICE home | 2227.1.1 REVIEW no_enactment
+16 epoch 1  2226.11.14 ROW | 2226.11.14 committed | 2226.11.28 ADVICE home | 2227.1.1 SELECT home | 2227.1.1 REVIEW no_enactment
+17 epoch 1  2226.11.14 ROW | 2226.11.14 committed | 2226.11.28 ADVICE home | 2227.1.1 REVIEW inputs
+18 epoch 1  2226.11.14 ROW | 2226.11.28 ADVICE edge | 2227.1.1 SELECT edge | 2227.1.1 REVIEW no_enactment
+19 epoch 1  2227.11.14 ROW | 2227.11.14 committed
+20 epoch 1  2227.11.14 ROW | 2227.11.14 committed | 2227.11.28 ADVICE home | 2228.1.1 ENACT civic | 2228.1.1 REVIEW enacted | 2228.6.1 CHECKPOINT no_tracked_signal
+21 epoch 1  2227.11.14 ROW | 2227.11.28 ADVICE edge | 2228.1.1 SELECT edge | 2228.1.1 REVIEW no_enactment
+22 epoch 1 industry 2228.2.14 ROW | 2228.2.28 ADVICE prepare
+23 epoch 1 front_clear,industry,war 2228.5.14 ROW | 2228.5.28 ADVICE guard
+24 epoch 1 front_clear,industry,war 2228.8.14 ROW | 2228.8.28 ADVICE guard
+25 epoch 1 front_clear,industry,war 2228.8.14 ROW | 2228.8.28 ADVICE guard
+26 epoch 1 thin 2228.11.14 ROW | 2228.11.14 committed | 2228.11.28 ADVICE edge
+27 epoch 1  2228.11.14 ROW | 2228.11.14 committed | 2228.11.28 ADVICE home | 2229.1.1 ENACT civic | 2229.1.1 REVIEW enacted | 2229.6.1 CHECKPOINT no_tracked_signal
+28 epoch 1 front_clear,industry,war 2228.11.14 ROW | 2228.11.28 ADVICE guard
+29 epoch 1 front_clear,industry,war 2228.11.14 ROW | 2228.11.28 ADVICE guard
+30 epoch 1 front_advantage,front_clear,industry,war 2229.2.14 ROW | 2229.2.28 ADVICE press
+31 epoch 1 front_clear,industry,war 2229.8.14 ROW | 2229.8.28 ADVICE guard
+32 epoch 1 thin 2229.11.14 ROW | 2229.11.28 ADVICE home | 2230.1.1 SELECT home | 2230.1.1 REVIEW no_enactment
+33 epoch 1  2229.11.14 ROW | 2229.11.14 committed | 2229.11.28 ADVICE home | 2230.1.1 REVIEW no_enactment
+34 epoch 1 front_advantage,front_clear,industry,war 2230.2.14 ROW | 2230.2.28 ADVICE press
+35 epoch 1 front_clear,industry,war 2230.5.14 ROW | 2230.5.28 ADVICE guard
+36 epoch 1 front_advantage,front_clear,industry,war 2230.5.14 ROW | 2230.5.28 ADVICE press
+37 epoch 1 front_clear,industry,war 2230.8.14 ROW | 2230.8.28 ADVICE guard
+38 epoch 1 thin,war 2230.8.14 ROW | 2230.8.28 ADVICE guard
+39 epoch 1  2230.11.14 ROW | 2230.11.14 committed | 2230.11.28 ADVICE home | 2231.1.1 REVIEW no_enactment
+40 epoch 1 front_advantage,front_clear,industry,war 2230.11.14 ROW | 2230.11.28 ADVICE press
+41 epoch 1 thin,war 2230.11.14 ROW | 2230.11.28 ADVICE guard
+42 epoch 1 front_advantage,front_clear,war 2230.11.14 ROW | 2230.11.28 ADVICE guard
+43 epoch 1 front_advantage,front_clear,industry,war 2231.2.14 ROW | 2231.2.28 ADVICE press
+44 epoch 1 thin,war 2231.2.14 ROW | 2231.2.28 ADVICE guard
+45 epoch 1 front_advantage,front_clear,industry,war 2231.5.14 ROW | 2231.5.28 ADVICE press
+unconfirmed months 0
+matched tagged imports 40
+tagged batches awaiting import 0
+accepted civil without observed enactment 20
+ACK 121
+ADVICE edge 5
+ADVICE guard 12
+ADVICE home 19
+ADVICE prepare 1
+ADVICE press 6
+BEGIN 40
+CARRY 6
+CHECKPOINT civic_progress 1
+CHECKPOINT no_tracked_signal 3
+ENACT civic 4
+END 40
+FRAME alert 18
+FRAME busy 11
+FRAME develop 57
+FRAME edge 9
+FRAME emergency 2
+FRAME end34 70
+FRAME focus_free 70
+FRAME gap_energy 3
+FRAME gap_food 2
+FRAME gap_minerals 14
+FRAME gap_none 47
+FRAME gap_urgent 4
+FRAME home 37
+FRAME inputs 20
+FRAME mobilize 1
+FRAME open 70
+FRAME open_slot 27
+FRAME ration 2
+FRAME restricted 14
+FRAME solvent 48
+FRAME undecided 24
+FRAME war 10
+MASTER emergency 3
+MASTER mobilize 1
+MASTER war 5
+PING 121
+PLAN ENACT CIVIC 11
+PLAN ENACT SITE 1
+PRIORITY domestic 4
+PRIORITY frontier 3
+REVIEW enacted 4
+REVIEW inputs 3
+REVIEW no_enactment 16
+ROW 45
+SELECT edge 3
+SELECT home 4
+TASK begin 12
+TASK checkpoint 11
+TASK inputs 13
+VETO edge 1
+committed 21
+Only observed records. Unlinked plans and missing follow-up remain unverified.

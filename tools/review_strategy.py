@@ -14,9 +14,23 @@ def review(log):
     fronts = {}
     epoch = 0
     previous_ping = None
+    challenge = {}
+    receipts = set()
+    batches = {}
+    imported = set()
     issues = []
     with log.open(encoding='utf-8', errors='replace') as stream:
         for line in stream:
+            # Only final-format receipts include a nonce. Never count a
+            # generic import line as an observed decision for a country.
+            finish = re.search(r'\[(\d+)\.(\d+)\.28\] Log effect, file: sihai39_\d+_\d+\.txt line: \d+\. SIHAI39_IMPORTED (.+)$',line.strip())
+            if finish:
+                slot = (epoch,int(finish[1]),int(finish[2]))
+                if (slot in imported or batches.get(slot) != 'END'
+                        or challenge.get(slot) != tuple(finish[3].split())):
+                    issues.append((str(slot),'ambiguous import receipt'))
+                else:
+                    imported.add(slot)
             match = LINE.search(line.strip())
             if not match:
                 continue
@@ -37,6 +51,24 @@ def review(log):
                     epoch += 1
                 previous_ping = now
             if family == '40' or tag in ('BEGIN','END'):
+                year,month,day = map(int,date.split('.'))
+                slot = (epoch,year,month)
+                nonce = tuple(cells[1:])
+                if tag == 'PING':
+                    if day != 2 or slot in challenge or len(nonce)!=4:
+                        issues.append((date,'invalid challenge'))
+                    challenge[slot] = nonce
+                elif tag == 'ACK':
+                    if day != 14 or slot in receipts or challenge.get(slot)!=nonce:
+                        issues.append((date,'unmatched monthly receipt'))
+                    else:
+                        receipts.add(slot)
+                elif nonce:
+                    expected = None if tag=='BEGIN' else 'BEGIN'
+                    if day!=14 or slot not in receipts or challenge.get(slot)!=nonce or batches.get(slot)!=expected:
+                        issues.append((date,'invalid quarterly sequence'))
+                    else:
+                        batches[slot]=tag
                 totals[tag] += 1
                 continue
             if family == '39' and tag not in ('ROW','ADVICE','VETO','committed','front_clear','front_advantage','multiple_wars','war','thin','loss','bold','exposed','low','fragile','industry','exhausted'):
@@ -75,6 +107,12 @@ def review(log):
             totals[' '.join(cells[:-4])] += 1
     for i,(key,events) in enumerate(rows.items(),1):
         print(i, 'epoch', key[0]+1, ','.join(sorted(fronts[key])), ' | '.join(' '.join(e).strip() for e in events))
+    print('unconfirmed months',len(challenge.keys()-receipts))
+    print('matched tagged imports',len(imported))
+    print('tagged batches awaiting import',len(batches.keys()-imported))
+    print('accepted civil without observed enactment',sum(
+        any(e[1]=='ADVICE' and e[2] in AXIS.values() for e in ev)
+        and not any(e[1]=='ENACT' for e in ev) for ev in rows.values()))
     for key,count in sorted(totals.items()):
         print(key, count)
     for date,issue in issues:
