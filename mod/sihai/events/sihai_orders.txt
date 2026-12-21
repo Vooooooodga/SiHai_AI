@@ -85,3 +85,40 @@ carrier_event = {
     }
     immediate = { sh_abandon_site = { WHO = owner } }
 }
+
+planet_event = {
+    id = sihaiwater.495
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        exists = from
+        exists = owner
+        is_owned_by = from
+        is_controlled_by = from
+        is_colony = yes
+        has_planet_flag = sh_jobs42_busy
+        from = { sh_028_active = yes is_regular_empire = yes is_gestalt = no is_wilderness_empire = no is_difficulty > 2 }
+    }
+    immediate = {
+        sh_jobs42_visit = { DAY = 60 }
+    }
+}
+
+planet_event = {
+    id = sihaiwater.496
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        exists = from
+        exists = owner
+        is_owned_by = from
+        is_controlled_by = from
+        is_colony = yes
+        has_planet_flag = sh_jobs42_busy
+        from = { sh_028_active = yes is_regular_empire = yes is_gestalt = no is_wilderness_empire = no is_difficulty > 2 }
+    }
+    immediate = {
+        sh_jobs42_visit = { DAY = 300 }
+        if = { limit = { is_variable_set = sh_jobs42_base } clear_variable = sh_jobs42_base }
+    }
+}
