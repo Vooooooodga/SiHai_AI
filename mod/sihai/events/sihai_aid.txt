@@ -241,7 +241,19 @@ country_event = {
             country_event = { id = sihaiwater.443 days = 16 scopes = { from = from fromfrom = fromfrom fromfromfrom = fromfromfrom } }
             log = "SIHAI AID one readiness recheck"
         }
-        else = { remove_country_flag = sh_aid28_delivery remove_country_flag = sh_call44_sampled }
+        else = {
+            # Only the terminal refusal, never a pending recheck. Guard
+            # rules out the watch; other constraints may also apply.
+            if = {
+                limit = {
+                    has_country_flag = sh_call44_wait
+                    sh_posture42_guard = yes
+                    fromfrom = { sh_sortie28_target = yes }
+                }
+                sh_outcome50 = { KIND = guard_declined }
+            }
+            remove_country_flag = sh_aid28_delivery remove_country_flag = sh_call44_sampled
+        }
     }
 }
 
@@ -284,6 +296,12 @@ fleet_event = {
             set_timed_fleet_flag = { flag = sh_sortie28_arrived@owner days = 100 }
             # This proves arrival on the original route only, not combat.
             remove_fleet_flag = sh_move31_unconfirmed@owner
+            owner = {
+                if = {
+                    limit = { has_country_flag = sh_relief50_bound sh_posture42_relief = yes }
+                    sh_outcome50 = { KIND = relief_arrival }
+                }
+            }
             log = "SIHAI AID arrival observed [Owner.GetName] / [From.GetName]"
         }
         else = { log = "SIHAI AID arrival not established" }

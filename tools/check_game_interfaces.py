@@ -1498,6 +1498,27 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
     expect(state_text.count('sh_civic44_observe = yes') == 2 and
            all('sh_civic44_observe = yes' in bodies[e] for e in (131,134)),
            'Civic progress must originate at agenda completion or tradition adoption')
+    for hook,num,scope in [('on_ship_built',565,'ship'),('on_entering_battle',566,'country')]:
+        ident='sihaiwater.'+str(num)
+        expect((hook,ident) in links and ids[ident]==scope+'_event','Missing posture observation '+hook)
+        pieces(bodies[num], 'has_global_flag = sh_runtime40_ready','has_country_flag = sh_observe50','sh_028_active = yes')
+    pieces(bodies[565], 'sh_refit28_own = { COUNTRY = root.owner }','sh_launch50_seen days = 100')
+    pieces(bodies[566], 'is_at_war_with = from','sh_refit28_national = { COUNTRY = root }',
+           'fromfrom.solar_system.owner = { is_same_value = root }','sh_contact50_seen days = 100')
+    pieces(effects['sh_posture42_clear'],'remove_country_flag = sh_relief50_bound',
+           'remove_country_flag = sh_contact50_seen','remove_country_flag = sh_launch50_seen')
+    for field in 'abcd':
+        pieces(effects['sh_posture42_accept'],'which = sh_observe50_'+field+' value = sh_ticket39_'+field)
+        pieces(effects['sh_posture42_clear'],'clear_variable = sh_observe50_'+field)
+    pieces(effects['sh_posture42_rows'],'has_country_flag = sh_contact50_seen')
+    pieces(bridge,'SIHAI39 home_contact '+ticket_suffix)
+    pieces(rust,'has("home_contact")')
+    for key in ('sihai_ready','sihai_bio_ready','sihai_port_reserve','sihai_bio_port_reserve'):
+        pieces(budget[key],'sh_posture42_guard = yes','sh_posture42_reserve = yes')
+        if key.endswith('ready'):
+            pieces(budget[key], 'NOT = { has_country_flag = sh_launch50_seen }','used_naval_capacity_percent < 0.75')
+        else:
+            pieces(budget[key], 'used_naval_capacity_percent >= 0.75')
     # A declined call cannot turn into a new appeal later in the quarter.
     active_call = 'OR = { AND = { has_country_flag = sh_aid28_delivery has_country_flag = sh_call44_wait } has_country_flag = sh_aid28_pledged }'
     for path in (effects['sh_posture42_observe'], triggers['sh_posture42_can_relief']):

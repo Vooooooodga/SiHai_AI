@@ -1,4 +1,4 @@
-"""Make a 0.49.2 source archive or a native Windows playtest. Never invoke the launcher."""
+"""Make a 0.50.0 source archive or a native Windows playtest. Never invoke the launcher."""
 import argparse
 import io
 import os
@@ -8,7 +8,7 @@ import stat
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = '0.49.2'
+VERSION = '0.50.0'
 LAUNCHER = 'run-playtest.command'
 WIN_LAUNCHER = 'run-playtest.cmd'
 GUIDE = 'PLAYTEST.zh.md'
@@ -28,7 +28,7 @@ SCRIPT_NAMES = {
     'common/game_rules': 'war',
     'common/message_types': 'warning grievance peace start dispatch upgrade player envoy',
     'common/on_actions': (
-        '- aid development strategy refit projects solidarity encounters campaign peace settlement service bonds '
+        '- outcome aid development strategy refit projects solidarity encounters campaign peace settlement service bonds '
         'dispatch survey council capacity stakes materials investment accord plan journal orders player age'),
     'common/opinion_modifiers': 'player',
     'common/script_values': 'forecast difficulty',
@@ -48,7 +48,7 @@ SCRIPT_NAMES = {
         'field funding passage vigilance quotes capital observer containment mandate screen choice'),
     'common/static_modifiers': 'difficulty status',
     'events': (
-        '- workforce shelter local aid warning frontier grievance development bulletin arsenal strategy response refit '
+        '- outcome workforce shelter local aid warning frontier grievance development bulletin arsenal strategy response refit '
         'relief projects solidarity reciprocity encounters campaign peace settlement minerals start service cabinet yard '
         'bonds dispatch survey council capacity external stakes materials extraction investment context accord plan journal '
         'upgrade orders landscape player safeguard security line envoy intelligence supply age field reply passage '

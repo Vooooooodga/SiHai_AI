@@ -14,7 +14,7 @@ const INPUTS: &[&str] = &[
     "lab_short", "edge_short", "repair_review",
     "front_clear", "front_advantage", "multiple_wars",
     "civil", "muster", "war", "recover", "exposed", "loss", "ally_call",
-    "industry", "exhausted", "cautious", "bold", "solidarity", "prior_relief", "prior_press",
+    "industry", "exhausted", "cautious", "bold", "solidarity", "prior_relief", "prior_press", "home_contact",
     "aim_home", "aim_exchange", "aim_lab", "aim_edge", "stalled", "committed", "extended",
     "early", "late", "low", "fragile", "risk", "open", "mixed", "dependent",
     "research", "settle", "pact", "thin", "reserve", "surplus", "connected",
@@ -118,7 +118,7 @@ fn posture(f: &Facts, ticket: Ticket) -> &'static str {
             "hold"
         } else { "prepare" };
     }
-    if strained || has("multiple_wars") { return "guard"; }
+    if strained || has("home_contact") || has("multiple_wars") { return "guard"; }
     let guard = 2 + 3*n("cautious") + 2*n("loss") + n("fragile") + n("thin");
     let relief = if has("ally_call") && !has("thin") {
         3 + 3*n("solidarity") + n("prior_relief") - 2*n("loss")

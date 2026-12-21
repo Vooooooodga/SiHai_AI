@@ -52,6 +52,24 @@ sihai_port_reserve = {
     weight = {
         weight = 0.05
         modifier = { factor = 1.5 sh_trend_ports = yes }
+        # Only a sufficiently manned guard favours an already eligible fortress.
+        modifier = {
+            factor = 1.20
+            sh_posture42_guard = yes
+            used_naval_capacity_percent >= 0.75
+            sh_posture42_reserve = yes
+            sh_exhausted = no
+            sh_deficit = no
+            NOR = {
+                has_country_flag = sh_supply_call
+                has_country_flag = sh_war39_rebuild
+                has_country_flag = sh_service28_replace
+                has_country_flag = sh_front41_build
+                has_country_flag = sh_hazard39_exposed
+                has_country_flag = sh_posture42_press
+                has_country_flag = sh_posture42_relief
+            }
+        }
         modifier = { factor = 0.8 sh_trend_patrol = yes }
     }
 }
@@ -68,6 +86,24 @@ sihai_bio_port_reserve = {
     weight = {
         weight = 0.05
         modifier = { factor = 1.5 sh_trend_ports = yes }
+        # Only a sufficiently manned guard favours an already eligible fortress.
+        modifier = {
+            factor = 1.20
+            sh_posture42_guard = yes
+            used_naval_capacity_percent >= 0.75
+            sh_posture42_reserve = yes
+            sh_exhausted = no
+            sh_deficit = no
+            NOR = {
+                has_country_flag = sh_supply_call
+                has_country_flag = sh_war39_rebuild
+                has_country_flag = sh_service28_replace
+                has_country_flag = sh_front41_build
+                has_country_flag = sh_hazard39_exposed
+                has_country_flag = sh_posture42_press
+                has_country_flag = sh_posture42_relief
+            }
+        }
         modifier = { factor = 0.8 sh_trend_patrol = yes }
     }
 }

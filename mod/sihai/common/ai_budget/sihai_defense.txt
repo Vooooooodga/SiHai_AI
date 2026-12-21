@@ -19,6 +19,26 @@ sihai_ready = {
         }
         modifier = { factor = 1.20 sh_war39_replacement = yes }
         modifier = { factor = 1.20 sh_press42_ready = yes }
+        # A thin guard favours ships; existing replacement bids need no extra push.
+        modifier = {
+            factor = 1.20
+            sh_posture42_guard = yes
+            # A launch consumes only the extra guard preference for this review.
+            NOT = { has_country_flag = sh_launch50_seen }
+            used_naval_capacity_percent < 0.75
+            sh_posture42_reserve = yes
+            sh_exhausted = no
+            sh_deficit = no
+            NOR = {
+                has_country_flag = sh_supply_call
+                has_country_flag = sh_war39_rebuild
+                has_country_flag = sh_service28_replace
+                has_country_flag = sh_front41_build
+                has_country_flag = sh_hazard39_exposed
+                has_country_flag = sh_posture42_press
+                has_country_flag = sh_posture42_relief
+            }
+        }
         modifier = { factor = 1.15 has_country_flag = sh_hazard39_exposed has_country_flag = sh_screen sh_special_danger = no sh_rationing = no }
         modifier = { factor = 0.45 has_country_flag = sh_screen NOT = { has_country_flag = sh_hazard39_exposed } sh_special_danger = no sh_joint_alert = no is_at_war = no NOR = { has_country_flag = sh_defend has_country_flag = sh_edge_gap has_country_flag = sh_hit_unknown } }
         # Substitute a stronger short signal for an ordinary patrol gap.
@@ -70,6 +90,26 @@ sihai_bio_ready = {
         weight = 0.06
         modifier = { factor = 1.20 sh_war39_replacement = yes }
         modifier = { factor = 1.20 sh_press42_ready = yes }
+        # A thin guard favours ships; existing replacement bids need no extra push.
+        modifier = {
+            factor = 1.20
+            sh_posture42_guard = yes
+            # A launch consumes only the extra guard preference for this review.
+            NOT = { has_country_flag = sh_launch50_seen }
+            used_naval_capacity_percent < 0.75
+            sh_posture42_reserve = yes
+            sh_exhausted = no
+            sh_deficit = no
+            NOR = {
+                has_country_flag = sh_supply_call
+                has_country_flag = sh_war39_rebuild
+                has_country_flag = sh_service28_replace
+                has_country_flag = sh_front41_build
+                has_country_flag = sh_hazard39_exposed
+                has_country_flag = sh_posture42_press
+                has_country_flag = sh_posture42_relief
+            }
+        }
         modifier = { factor = 1.15 has_country_flag = sh_hazard39_exposed has_country_flag = sh_screen sh_special_danger = no sh_rationing = no }
         modifier = { factor = 0.45 has_country_flag = sh_screen NOT = { has_country_flag = sh_hazard39_exposed } sh_special_danger = no sh_joint_alert = no is_at_war = no NOR = { has_country_flag = sh_defend has_country_flag = sh_edge_gap has_country_flag = sh_hit_unknown } }
         # Substitute a stronger short signal for an ordinary patrol gap.

@@ -300,7 +300,23 @@ sh_ticket42_draw = {
     set_variable_to_random_value = { which = sh_ticket39_d min = 100 max = 999 rounded = yes }
     log = "SIHAI39 ROW \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
 }
+# Snapshot the accepted ticket separately. The next export overwrites
+# the inbox before the previous recommendation expires.
+sh_outcome50 = {
+    if = {
+        limit = { has_global_flag = sh_runtime40_ready has_country_flag = sh_observe50 }
+        log = "SIHAI50 OBS $KIND$ \\[This.sh_observe50_a] \\[This.sh_observe50_b] \\[This.sh_observe50_c] \\[This.sh_observe50_d]"
+    }
+}
 sh_posture42_clear = {
+    remove_country_flag = sh_observe50
+    remove_country_flag = sh_contact50_seen
+    remove_country_flag = sh_launch50_seen
+    remove_country_flag = sh_relief50_bound
+    clear_variable = sh_observe50_a
+    clear_variable = sh_observe50_b
+    clear_variable = sh_observe50_c
+    clear_variable = sh_observe50_d
     remove_country_flag = sh_posture42_guard
     remove_country_flag = sh_posture42_relief
     remove_country_flag = sh_posture42_press
@@ -336,6 +352,7 @@ sh_posture42_rows = {
         if = { limit = { sh_risk46 = { MONTHS = 24 } } log = "SIHAI39 fragile \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
         if = { limit = { used_naval_capacity_percent < 0.45 } log = "SIHAI39 thin \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
         if = { limit = { has_country_flag = sh_posture42_press } log = "SIHAI39 prior_press \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+        if = { limit = { has_country_flag = sh_posture42_guard has_country_flag = sh_observe50 has_country_flag = sh_contact50_seen } log = "SIHAI39 home_contact \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
         if = { limit = { has_country_flag = sh_posture42_relief } log = "SIHAI39 prior_relief \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
         sh_posture42_observe = yes
         log = "SIHAI39 DONE \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
@@ -360,6 +377,11 @@ sh_posture42_accept = {
         }
         sh_posture42_clear = yes
         set_timed_country_flag = { flag = sh_posture42_$AXIS$ days = 100 }
+        set_variable = { which = sh_observe50_a value = sh_ticket39_a }
+        set_variable = { which = sh_observe50_b value = sh_ticket39_b }
+        set_variable = { which = sh_observe50_c value = sh_ticket39_c }
+        set_variable = { which = sh_observe50_d value = sh_ticket39_d }
+        set_timed_country_flag = { flag = sh_observe50 days = 100 }
         sh_receipt43_advice = yes
     }
     else = { sh_receipt43_veto = yes }

@@ -265,7 +265,7 @@ pub(super) fn prepare(source: &Path, root: &Path) -> Result<(), &'static str> {
     let outer = read_source(&source.join("mod/sihai.mod"))?;
     let inner = read_source(&source.join("mod/sihai/descriptor.mod"))?;
     let descriptor = std::str::from_utf8(&inner).map_err(|_| "invalid descriptor")?;
-    if !descriptor.starts_with("version=\"0.49.2\"\n")
+    if !descriptor.starts_with("version=\"0.50.0\"\n")
         || descriptor.lines().any(|s| s.trim_start().starts_with("path"))
         || outer != format!("{}\npath=\"mod/sihai\"\n", descriptor.trim_end()).as_bytes()
     {
@@ -313,11 +313,11 @@ const SCRIPTS: &[(&str, &str)] = &[
     ("common/economic_plans", "- materials"),
     ("common/game_rules", "war"),
     ("common/message_types", "warning grievance peace start dispatch upgrade player envoy"),
-    ("common/on_actions", "- aid development strategy refit projects solidarity encounters campaign peace settlement service bonds dispatch survey council capacity stakes materials investment accord plan journal orders player age"),
+    ("common/on_actions", "- outcome aid development strategy refit projects solidarity encounters campaign peace settlement service bonds dispatch survey council capacity stakes materials investment accord plan journal orders player age"),
     ("common/opinion_modifiers", "player"),
     ("common/script_values", "forecast difficulty"),
     ("common/scripted_effects", "- workforce collective estimate sortie shelter local aid warning frontier grievance development bridge runtime status bulletin arsenal strategy interrupt trend projects solidarity reciprocity encounters campaign peace settlement minerals calibration service cabinet bonds outlook dispatch survey council capacity stakes employment materials account extraction context attention accord reputation plan orders ledger player industry safeguard source market memory envoy adaptation intelligence supply age field incident passage vigilance quotes capital containment mandate screen military choice"),
     ("common/scripted_triggers", "- workforce collective estimate sortie shelter local aid warning frontier grievance development bulletin arsenal strategy response refit trend relief hazard projects solidarity reciprocity encounters campaign peace settlement minerals calibration service cabinet yard bonds dispatch survey council capacity external stakes employment materials account prerequisites extraction context attention accord reputation plan journal orders landscape player safeguard source market memory security line envoy adaptation network intelligence supply age field funding passage vigilance quotes capital observer containment mandate screen choice"),
     ("common/static_modifiers", "difficulty status"),
-    ("events", "- workforce shelter local aid warning frontier grievance development bulletin arsenal strategy response refit relief projects solidarity reciprocity encounters campaign peace settlement minerals start service cabinet yard bonds dispatch survey council capacity external stakes materials extraction investment context accord plan journal upgrade orders landscape player safeguard security line envoy intelligence supply age field reply passage vigilance attack quotes inbox screen choice"),
+    ("events", "- outcome workforce shelter local aid warning frontier grievance development bulletin arsenal strategy response refit relief projects solidarity reciprocity encounters campaign peace settlement minerals start service cabinet yard bonds dispatch survey council capacity external stakes materials extraction investment context accord plan journal upgrade orders landscape player safeguard security line envoy intelligence supply age field reply passage vigilance attack quotes inbox screen choice"),
 ];

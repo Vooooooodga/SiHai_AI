@@ -1,0 +1,2 @@
+on_ship_built = { events = { sihaiwater.565 } }
+on_entering_battle = { events = { sihaiwater.566 } }

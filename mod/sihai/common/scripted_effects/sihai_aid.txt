@@ -12,6 +12,18 @@ sh_aid28_accept = {
 # acknowledges the request without assigning any fleet a destination.
 sh_sortie28_send = {
     root = {
+        # Link only the exact relief-weighted draw, before consuming the
+        # sampled ticket. Posture replacement breaks this association.
+        remove_country_flag = sh_relief50_bound
+        if = {
+            limit = {
+                has_country_flag = sh_aid28_ticket@from has_country_flag = sh_call44_sampled
+                NOT = { has_country_flag = sh_posture42_pending }
+                sh_posture42_relief = yes NOT = { sh_risk46 = { MONTHS = 6 } }
+            }
+            set_timed_country_flag = { flag = sh_relief50_bound days = 100 }
+            sh_outcome50 = { KIND = relief_watch }
+        }
         sh_aid28_accept = yes
         set_timed_country_flag = { flag = sh_sortie28_rest days = 720 }
         set_timed_country_flag = { flag = sh_sortie28_live days = 100 }
@@ -55,9 +67,14 @@ sh_aid28_recognise = {
         add_opinion_modifier = { who = $ALLY$ modifier = sihai_opinion_aid_seen }
     }
     $ALLY$ = {
+        if = {
+            limit = { has_country_flag = sh_relief50_bound sh_028_active = yes sh_posture42_relief = yes }
+            sh_outcome50 = { KIND = relief_battle }
+        }
         remove_country_flag = sh_aid28_watch@prev
         remove_country_flag = sh_aid28_pledged
         remove_country_flag = sh_sortie28_live
+        remove_country_flag = sh_relief50_bound
         if = {
             limit = { sh_player28_peer = yes }
             create_message = {
@@ -83,6 +100,7 @@ sh_aid28_stop = {
     remove_country_flag = sh_aid28_open
     remove_country_flag = sh_aid28_pledged
     remove_country_flag = sh_sortie28_live
+    remove_country_flag = sh_relief50_bound
 }
 sh_aid28_disconnect = {
     if = {
@@ -98,6 +116,7 @@ sh_aid28_disconnect = {
         limit = { has_country_flag = sh_aid28_watch@$PEER$ }
         remove_country_flag = sh_aid28_pledged
         remove_country_flag = sh_sortie28_live
+        remove_country_flag = sh_relief50_bound
     }
     remove_country_flag = sh_aid28_watch@$PEER$
     remove_country_flag = sh_aid28_ticket@$PEER$
@@ -126,6 +145,7 @@ sh_aid28_resign = {
         limit = { has_country_flag = sh_aid28_watch@$PEER$ }
         remove_country_flag = sh_aid28_pledged
         remove_country_flag = sh_sortie28_live
+        remove_country_flag = sh_relief50_bound
     }
 }
 
@@ -144,9 +164,14 @@ sh_aid46_notify = {
     remove_country_flag = sh_aid28_origin
     remove_country_flag = sh_aid28_try@$ALLY$
     $ALLY$ = {
+        if = {
+            limit = { has_country_flag = sh_relief50_bound sh_028_active = yes sh_posture42_relief = yes }
+            sh_outcome50 = { KIND = relief_battle }
+        }
         remove_country_flag = sh_aid28_watch@prev
         remove_country_flag = sh_aid28_pledged
         remove_country_flag = sh_sortie28_live
+        remove_country_flag = sh_relief50_bound
     }
     create_message = {
         type = SIHAI_AID_RECEIPT

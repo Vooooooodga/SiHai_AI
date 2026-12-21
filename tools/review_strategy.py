@@ -4,9 +4,21 @@ from collections import Counter
 from pathlib import Path
 import re
 
-LINE = re.compile(r'\[(\d+\.\d+\.\d+)\] Log effect, .*?\. SIHAI(39|44|40)? (.+)$')
+LINE = re.compile(r'\[(\d+\.\d+\.\d+)\] Log effect, .*?\. SIHAI(39|44|40|43|50)? (.+)$')
 TICKET = re.compile(r'[1-9]\d{2}')
 AXIS = {'civic':'home','lab':'lab','site':'edge','claim':'edge','pact':'exchange','firm':'exchange'}
+
+POSTURES = {'guard','relief','press','repair','supply','hold','prepare'}
+OBSERVATIONS = {
+    'guard_declined', 'guard_battle', 'guard_ship', 'relief_watch',
+    'relief_arrival', 'relief_battle', 'prepare_ship', 'repair_ship', 'press_battle',
+}
+
+def game_day(stamp):
+    year,month,day = map(int,stamp.split('.'))
+    if not (1 <= month <= 12 and 1 <= day <= 30):
+        raise ValueError('invalid game date')
+    return (year*12+month-1)*30+day-1
 
 def civil_result(events):
     """One verdict per civil advice ticket, preserving every raw step below."""
@@ -77,6 +89,20 @@ def review(log):
             date, family, body = match.groups()
             cells = body.split()
             tag = cells[0]
+            if family == '43':
+                # A forward load also invalidates prior military tickets.
+                if body == 'RESUME' and 'sihai_start.txt line:' in line:
+                    if previous_ping is not None:
+                        epoch += 1
+                    previous_ping = None
+                    last_observed = None
+                continue
+            if family == '50' and (tag != 'OBS' or len(cells) != 6 or cells[1] not in OBSERVATIONS):
+                issues.append((date,'invalid posture observation'))
+                continue
+            if family == '44' and tag in ('ADVICE', 'VETO', 'OBS', 'ROW'):
+                issues.append((date,'wrong record family'))
+                continue
             if family == '40' and tag == 'PING':
                 now = tuple(map(int,date.split('.')))
                 if previous_ping and now <= previous_ping:
@@ -121,7 +147,7 @@ def review(log):
                     batch_rows[slot] += 1
                 elif not batch_rows[slot]:
                     issues.append((date,'observation without row'))
-            if family == '39' and tag not in ('ROW','ADVICE','VETO','committed','repair_review','lab_short','edge_short','front_clear','front_advantage','multiple_wars','war','thin','loss','bold','exposed','low','fragile','industry','exhausted'):
+            if family == '39' and tag not in ('ROW','ADVICE','VETO','committed','repair_review','lab_short','edge_short','home_contact','front_clear','front_advantage','multiple_wars','war','thin','loss','bold','exposed','low','fragile','industry','exhausted'):
                 continue
             # The first 0.44 candidate emitted escaped numeric fields in events.
             key = tuple(x.removeprefix('\\') for x in cells[-4:])
@@ -141,10 +167,25 @@ def review(log):
             if family == '39' and tag not in ('ROW','ADVICE','VETO','committed'):
                 fronts[key].add(tag)
                 continue
+            if family == '50':
+                decisions = [(when,action,axis) for when,action,axis in events if action in ('ADVICE','VETO')]
+                if len(decisions)!=1 or decisions[0][1:] != ('ADVICE',cells[1].split('_',1)[0]):
+                    issues.append((date,'observation without matching accepted posture'))
+                    continue
+                # A 100-day flag covers the day of acceptance through day +99.
+                if not 0 <= game_day(date)-game_day(decisions[0][0]) < 100:
+                    issues.append((date,'observation outside posture window'))
+                    continue
+            if tag in ('ADVICE','VETO') and (len(cells)!=6 or day!=28 or batches.get(slot)!='END'
+                    or slot in imported or events[0][0].split('.')[:2] != date.split('.')[:2]):
+                issues.append((date,'decision outside originating batch'))
+                continue
             if tag in ('ADVICE', 'VETO') and any(e[1] in ('ADVICE','VETO') for e in events):
                 issues.append((date, 'multiple decisions for one ticket'))
             if tag in ('ADVICE','VETO') and 'repair_review' in fronts[key] and any(e[1]=='committed' for e in events):
                 issues.append((date,'proposal sent during outstanding input review'))
+            if tag in ('ADVICE','VETO') and 'home_contact' in fronts[key] and 'war' in fronts[key] and cells[1] != 'guard':
+                issues.append((date,'non-guard war recommendation after verified home combat'))
             if tag == 'ADVICE' and cells[1] == 'press':
                 facts = fronts[key]
                 if not {'front_clear','war','industry'} <= facts or not facts.intersection({'front_advantage','bold'}) or facts.intersection({'multiple_wars','thin','loss','low','exposed','fragile','exhausted'}):
@@ -164,12 +205,23 @@ def review(log):
             events.append((date, tag, ' '.join(cells[1:-4])))
             totals[' '.join(cells[:-4])] += 1
     outcomes = Counter()
+    military = Counter()
     for i,(key,events) in enumerate(rows.items(),1):
         result = civil_result(events)
         if result:
             outcomes[result] += 1
         timeline = ' | '.join(' '.join(e).strip() for e in events)
+        decisions = [(tag,value) for _,tag,value in events if tag in ('ADVICE','VETO')]
+        if len(decisions)==1 and decisions[0][0]=='ADVICE' and decisions[0][1] in POSTURES:
+            posture = decisions[0][1]
+            verdict = 'observed' if any(tag=='OBS' for _,tag,_ in events) else 'unobserved'
+            military[posture,verdict] += 1
+            timeline += ' | POSTURE ' + verdict
         print(i, 'epoch', key[0]+1, ','.join(sorted(fronts[key])), timeline + (' | CIVIL ' + result if result else ''))
+    for posture in sorted({p for p,_ in military}):
+        print('POSTURE',posture,'observed',military[posture,'observed'],'unobserved',military[posture,'unobserved'])
+    if military:
+        print('One count per accepted posture. Observations show coincidence, not causation. Missing observations do not imply inaction.')
     for result,count in sorted(outcomes.items()):
         print('CIVIL',result,count)
     print('unconfirmed months',len(challenge.keys()-receipts))

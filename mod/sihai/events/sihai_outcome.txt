@@ -1,0 +1,59 @@
+namespace = sihaiwater
+# A completion can belong to a pre-existing queue. Only claim co-occurrence.
+ship_event = {
+    id = sihaiwater.565
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = {
+        has_global_flag = sh_runtime40_ready
+        exists = owner
+        owner = {
+            has_country_flag = sh_observe50
+            NOT = { has_country_flag = sh_launch50_seen }
+            OR = {
+                has_country_flag = sh_posture42_guard
+                has_country_flag = sh_posture42_prepare
+                has_country_flag = sh_posture42_repair
+            }
+            sh_028_active = yes
+        }
+        sh_refit28_own = { COUNTRY = root.owner }
+    }
+    immediate = {
+        owner = {
+            set_timed_country_flag = { flag = sh_launch50_seen days = 100 }
+            if = { limit = { has_country_flag = sh_posture42_guard } sh_outcome50 = { KIND = guard_ship } }
+            else_if = { limit = { has_country_flag = sh_posture42_prepare } sh_outcome50 = { KIND = prepare_ship } }
+            else_if = { limit = { has_country_flag = sh_posture42_repair } sh_outcome50 = { KIND = repair_ship } }
+        }
+    }
+}
+# ROOT owns the first fleet. Count one qualifying contact per recommendation.
+# A guard observes its own territory; pressure observes the enemy's territory.
+country_event = {
+    id = sihaiwater.566
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = {
+        has_global_flag = sh_runtime40_ready
+        has_country_flag = sh_observe50
+        NOT = { has_country_flag = sh_contact50_seen }
+        sh_028_active = yes
+        exists = from
+        exists = fromfrom
+        exists = fromfromfrom
+        is_at_war_with = from
+        fromfrom = { sh_refit28_national = { COUNTRY = root } }
+        fromfromfrom = { is_controlled_by = from }
+        exists = fromfrom.solar_system.owner
+        OR = {
+            AND = { has_country_flag = sh_posture42_guard fromfrom.solar_system.owner = { is_same_value = root } }
+            AND = { has_country_flag = sh_posture42_press fromfrom.solar_system.owner = { is_same_value = from } }
+        }
+    }
+    immediate = {
+        set_timed_country_flag = { flag = sh_contact50_seen days = 100 }
+        if = { limit = { has_country_flag = sh_posture42_guard } sh_outcome50 = { KIND = guard_battle } }
+        else = { sh_outcome50 = { KIND = press_battle } }
+    }
+}
