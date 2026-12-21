@@ -72,6 +72,9 @@ def check(game):
             re.findall(r'\bis_difficulty\s*=\s*(\d+)', original_value) == ['0', '1'] and
             len(re.findall(r'\bis_ai\s*=\s*no\b', original_value)) == 2, 'Review player handicap')
     values = blocks(files(MOD / 'script_values'), r'\w+')
+    for key, source in (("sh_net46", "income"), ("sh_stock46", "stockpile")):
+        expected = "base = 0 complex_trigger_modifier = { trigger = resource_" + source + "_compare parameters = { resource = $GOOD$ } mode = add }"
+        require(" ".join(values.pop(key, "").split()) == expected, "Unexpected forecast value " + key)
     require(set(values) == {VALUE} and re.fullmatch(r'base\s*=\s*0', values[VALUE]), 'Review script value')
     print(VALUE, 'base=0')
     # A line inventory, not evaluation or proof that a script is reachable.

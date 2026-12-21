@@ -151,7 +151,9 @@ def package(target):
         'capacity': ('events', 'common/on_actions', 'common/scripted_triggers', 'common/scripted_effects', 'common/ai_budget'),
     }.items():
         required.extend('mod/sihai/' + folder + '/sihai_' + feature + '.txt' for folder in folders)
-    required.extend(['mod/sihai/common/message_types/sihai_start.txt',
+    required.extend(['mod/sihai/common/defines/sihai_concentration.txt',
+                     'mod/sihai/common/script_values/sihai_forecast.txt',
+                     'mod/sihai/common/message_types/sihai_start.txt',
                      'mod/sihai/events/sihai_start.txt',
                      'mod/sihai/common/scripted_effects/sihai_outlook.txt',
                      'mod/sihai/common/scripted_effects/sihai_collective.txt',

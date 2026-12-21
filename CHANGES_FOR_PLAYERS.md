@@ -23,7 +23,7 @@
 
 ### 误关了来信，怎么恢复　[仅静态检查]
 
-原版的星球决议里没有四海通信设置。从 0.28.17 起，普通单机帝国可在自己控制的**首都星球 → 决议**里查看「四海 AI 0.28.45 · 通信设置」。若有四海的限时询问开着，先处理或关闭它。
+原版的星球决议里没有四海通信设置。从 0.28.17 起，普通单机帝国可在自己控制的**首都星球 → 决议**里查看「四海 AI 0.28.46 · 通信设置」。若有四海的限时询问开着，先处理或关闭它。
 
 - **只列出已关闭的类别。** 你可以恢复互开边境邀请、物资问询、同胞交涉、向盟友预警或收发求援。一次选一类。只看到关闭按钮，表示五类都没有静音。
 - **恢复后仍要等合适的局势。** 例如，恢复物资问询后，商业伙伴仍须满足提问条件。不会补发旧信，也不会替你答应对方。恢复边境邀请还可能重新收到相关的边境审查和特使召回提示。
@@ -202,6 +202,18 @@ AI 还要等政策冷却结束、没有正在进行的接触，并与其他外�
 | 30 天后边境情况变化，或双方签署互不侵犯、共同防御或商业协定 | 原版按协定规则处理双方关系。 | 这次额外的造舰倾向可能提前结束，最长维持 60 天。另一位强邻带来的警戒可以保留。已排队的军舰不会因此取消。 |
 
 仍然有误判的可能。边境没看到巡逻舰，只说明这次观察没找到符合条件的本国舰队。观察到对方舰力变化也无法说明它是否准备开战。
+
+### 0.28.46 资源快耗尽时，电脑帝国还会继续扩军吗？
+
+**[仅静态检查]** 下列变化尚未经过实战验证。
+
+| 情况 | 原版 | 四海 AI |
+|---|---|---|
+| 库存不少，但每月亏损很大 | 原版按经济阶段安排生产。 | 电脑帝国在年度规划时检查未来半年和一年内可能耗尽的资源。它会优先从最紧急的一组里选一项增产。较高难度下，局势平稳时还会提前看两年。 |
+| 准备把工业星球改成工厂星球 | 原版管理具体岗位和建设。 | 若这里有相当数量的冶金岗位、全国合金盈余又少，电脑会先查其他星球有没有人在生产合金。缺少替代产地时可能保留原分工。 |
+| 战争期间原料吃紧 | 原版负责实际造舰。 | 同样的库存，进攻方可能放弃额外造舰预算，防守方仍可能补舰。本土刚发生地面战时，电脑愿意承担更短的储备期限。 |
+| 你请求盟友派舰 | 原版调度自己的舰队。 | 盟友通过四海派援前须在本土留有另一支至少同等战力的闲置舰队。首都遇敌时会拒派，守土或谨慎的盟友也会顾虑首都附近的小股敌军。 |
+| 电脑在多处交战 | 普通舰队考虑分兵的优势参数为 1.5。 | 四海把它提高到 1.8，可能减少零散出击，也可能拖慢次要战线的援军。危机专用参数不变。 |
 
 ### 0.28.45 邻国突然安静下来，是否代表威胁消失
 
@@ -624,6 +636,7 @@ AI 还要等政策冷却结束、没有正在进行的接触，并与其他外�
 | 科研与备战 | [研究方向](mod/sihai/common/scripted_effects/sihai_strategy.txt) · [间谍网](mod/sihai/common/ai_espionage/spynetworks/sihai.txt) · [行动偏好](mod/sihai/common/ai_espionage/operations/sihai.txt) · [军力复查](mod/sihai/events/sihai_intelligence.txt) · [造舰预算](mod/sihai/common/ai_budget/sihai_defense.txt) |
 | 战争与防务 | [屏卫舰](mod/sihai/events/sihai_screen.txt) · [配装](mod/sihai/common/scripted_effects/sihai_arsenal.txt) · [战争学说](mod/sihai/events/sihai_campaign.txt) · [联邦协防](mod/sihai/events/sihai_solidarity.txt) · [平台防御](mod/sihai/events/sihai_line.txt) |
 | 难度 | [常规修正](mod/sihai/common/static_modifiers/sihai_difficulty.txt) · [玩家意识形态](mod/sihai/common/script_values/sihai_difficulty.txt) · [跨年判断](mod/sihai/common/scripted_effects/sihai_outlook.txt) · [与原版对照](experiments/difficulty/README.md) |
+| 0.28.46 财政与主力 | [库存](mod/sihai/common/script_values/sihai_forecast.txt) · [分兵](mod/sihai/common/defines/sihai_concentration.txt) · [全部改动](research/INTEGRATION-02846.zh.md) |
 | 0.28.45 备战与误判 | [备战](mod/sihai/common/scripted_effects/sihai_campaign.txt) · [观察](mod/sihai/events/sihai_security.txt) · [限制](research/INTEGRATION-02845.zh.md) |
 | 0.28.44 预警与援军 | [文明条件](mod/sihai/common/scripted_triggers/sihai_warning.txt) · [三方选择](research/INTEGRATION-02844.zh.md) |
 | 0.28.43 战后邻国 | [观察](mod/sihai/events/sihai_peace.txt) · [资格](mod/sihai/common/scripted_triggers/sihai_peace.txt) · [选择](mod/sihai/common/scripted_effects/sihai_peace.txt) · [预算](mod/sihai/common/ai_budget/sihai_defense.txt) |

@@ -1,0 +1,16 @@
+sh_net46 = {
+    base = 0
+    complex_trigger_modifier = {
+        trigger = resource_income_compare
+        parameters = { resource = $GOOD$ }
+        mode = add
+    }
+}
+sh_stock46 = {
+    base = 0
+    complex_trigger_modifier = {
+        trigger = resource_stockpile_compare
+        parameters = { resource = $GOOD$ }
+        mode = add
+    }
+}

@@ -1,0 +1,4 @@
+# 4.6.2 NAI default 1.5. Keep crisis and power estimation unchanged.
+NAI = {
+    FLEET_SUPERIORITY_FACTOR = 1.8
+}

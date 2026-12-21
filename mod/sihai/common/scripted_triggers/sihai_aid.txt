@@ -304,3 +304,37 @@ sh_aid28_offer = {
         is_war_participant = { who = fromfromfrom side = attackers }
     }
 }
+
+# ROOT responder, THIS the one formation already selected by .443.
+# Check only the capital and its visible approaches. Even a small hostile
+# presence at the capital blocks dispatch. In a neighbouring system, cautious
+# responders refuse any visible threat, others compare with the outgoing force.
+sh_aid46_capital = {
+    root = {
+        exists = capital_scope
+        capital_scope = {
+            exists = solar_system
+            solar_system = {
+                is_owned_by = root
+                is_in_sensor_range_of_country = root
+                exists = starbase
+                starbase = { is_controlled_by = root }
+                hostile_military_power = { who = root safety_buffer = no value <= 0 }
+            }
+        }
+    }
+    root.capital_scope.solar_system = {
+        NOT = {
+            any_neighbor_system = {
+                is_in_sensor_range_of_country = root
+                OR = {
+                    hostile_military_power = { who = root safety_buffer = yes value >= prevprev.trigger:fleet_power }
+                    AND = {
+                        root = { OR = { sh_role44_hold = yes has_country_flag = sh_temper31_careful } }
+                        hostile_military_power = { who = root safety_buffer = no value > 0 }
+                    }
+                }
+            }
+        }
+    }
+}

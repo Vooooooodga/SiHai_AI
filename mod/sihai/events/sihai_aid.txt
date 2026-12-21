@@ -134,7 +134,12 @@ country_event = {
         random_owned_fleet = {
             limit = { sh_sortie28_fleet = yes }
             if = {
-                limit = { sh_sortie28_reserve = yes can_access_system = fromfrom sh_sortie39_flank = yes }
+                limit = {
+                    sh_sortie28_reserve = yes
+                    can_access_system = fromfrom
+                    sh_sortie39_flank = yes
+                    sh_aid46_capital = yes
+                }
                 random_list = {
                     45 = {
                         modifier = { factor = 1.5 root = { has_country_flag = sh_joint_reserve } }
@@ -150,7 +155,7 @@ country_event = {
                     35 = { log = "SIHAI AID held at home [Root.GetName]" }
                 }
             }
-            else = { log = "SIHAI AID no reserve or route [Root.GetName]" }
+            else = { log = "SIHAI AID reserve, route or capital veto [Root.GetName]" }
         }
         if = {
             limit = { NOT = { has_country_flag = sh_sortie28_live } }

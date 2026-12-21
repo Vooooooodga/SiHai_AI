@@ -1,6 +1,6 @@
 # 四海 AI 的 65 项需求如何落到《群星》脚本
 
-[65 项验收条件](ACCEPTANCE.zh.md) · [0.28.45 秘密备战与误判](INTEGRATION-02845.zh.md)仅静态检查。
+[65 项验收条件](ACCEPTANCE.zh.md) · [0.28.46 财政预警与主力留守](INTEGRATION-02846.zh.md) · [0.28.45 秘密备战与误判](INTEGRATION-02845.zh.md)仅静态检查。
 
 [0.28.44 决策角色](INTEGRATION-02844.zh.md)仅静态检查。
 
@@ -471,7 +471,7 @@
 
 ## 逐文件索引
 
-下表按文件名分组，列出当前开发包的全部 250 个 TXT。前缀含义见上表。数字只列在该文件定义的事件，不含调用。
+下表按文件名分组，列出当前开发包的全部 252 个 TXT。前缀含义见上表。数字只列在该文件定义的事件，不含调用。
 
 |文件名|原生文件|事件编号|
 |---|---|---|
@@ -497,6 +497,8 @@
 | `sihai_defense.txt` | [B](../mod/sihai/common/ai_budget/sihai_defense.txt) | — |
 | `sihai_development.txt` | [O](../mod/sihai/common/on_actions/sihai_development.txt) · [F](../mod/sihai/common/scripted_effects/sihai_development.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_development.txt) · [E](../mod/sihai/events/sihai_development.txt) | 232、233、234 |
 | `sihai_dispatch.txt` | [B](../mod/sihai/common/ai_budget/sihai_dispatch.txt) · [M](../mod/sihai/common/message_types/sihai_dispatch.txt) · [O](../mod/sihai/common/on_actions/sihai_dispatch.txt) · [F](../mod/sihai/common/scripted_effects/sihai_dispatch.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_dispatch.txt) · [E](../mod/sihai/events/sihai_dispatch.txt) | 407、408、409、410、411、412、413、417、418、438 |
+| `sihai_concentration.txt` | [全局分兵](../mod/sihai/common/defines/sihai_concentration.txt) | — |
+| `sihai_forecast.txt` | [V](../mod/sihai/common/script_values/sihai_forecast.txt) | — |
 | `sihai_difficulty.txt` | [V](../mod/sihai/common/script_values/sihai_difficulty.txt) · [D](../mod/sihai/common/static_modifiers/sihai_difficulty.txt) | — |
 | `sihai_employment.txt` | [F](../mod/sihai/common/scripted_effects/sihai_employment.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_employment.txt) | — |
 | `sihai_encounters.txt` | [O](../mod/sihai/common/on_actions/sihai_encounters.txt) · [T](../mod/sihai/common/scripted_triggers/sihai_encounters.txt) · [F](../mod/sihai/common/scripted_effects/sihai_encounters.txt) · [E](../mod/sihai/events/sihai_encounters.txt) | 421、422、423、424 |

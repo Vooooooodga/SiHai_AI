@@ -366,7 +366,7 @@ def check_aid(base,local,docs,events,effects,triggers,links,ids):
          'fleet_power > 750','fleet_power >= prevprev.trigger:fleet_power','is_owned_by = root')
     sequence(events[443],'sh_028_active = yes','sh_aid28_channel = yes','sh_sortie28_ready = yes',
              'fromfrom = { sh_sortie28_target = yes }','random_owned_fleet','sh_sortie28_fleet = yes',
-             'sh_sortie28_reserve = yes','can_access_system = fromfrom','sh_sortie39_flank = yes','random_list','sh_sortie28_send = yes')
+             'sh_sortie28_reserve = yes','can_access_system = fromfrom','sh_sortie39_flank = yes','sh_aid46_capital = yes','random_list','sh_sortie28_send = yes')
     sequence(effects['sh_sortie28_send'],'sh_aid28_accept = yes','sh_strategy_spend = yes',
              'sh_sortie28_rest days = 720','sh_sortie28_live days = 100','sh_sortie28_sent@owner days = 100',
              'sh_sortie28_origin@prev','sh_sortie28_dest@prev','queue_actions = { move_to = fromfrom }')
@@ -461,9 +461,11 @@ def check_actor_roles(events, effects, triggers):
                'Review actor or counterpart in event ' + str(number))
     expect('NOT = { AND = { is_difficulty > 4 sh_role44_verify = yes } }'
            in triggers['sh_dispatch28_authorized'], 'Review higher-tier corroboration')
-    expect('root = { NOT = { has_country_flag = sh_military_call } sh_role44_hold = no }'
-           in triggers['sh_sortie28_reserve'] and 'fleet_power >= prevprev.trigger:fleet_power'
-           in triggers['sh_sortie28_reserve'], 'Review national reserve comparison')
+    expect('fleet_power > 750 fleet_power >= prevprev.trigger:fleet_power' in triggers['sh_sortie28_reserve'],
+           'Every responder must retain another fleet of at least equal power')
+    expect('sh_role44_hold = yes' in triggers['sh_aid46_capital'] and
+           'is_in_sensor_range_of_country = root' in triggers['sh_aid46_capital'],
+           'Review home-first capital defence')
     expect('sh_role44_' not in events[408] + events[442], 'Human choice must stay voluntary')
     print('Role checks: warning, relay, inquiry, witness, aid, reserve and human options.')
 
@@ -1655,7 +1657,7 @@ def check_economic_plans(base, local):
                            and 'sh_active = yes' in rules[check], 'Regular focus '+name)
                     if topic=='minerals':
                         expect(int(values['minerals'])==12*(tiers.index(tier)+1)
-                               and 'has_country_flag = sh_make_minerals sh_tight_minerals = yes' in rules[check],
+                               and 'has_country_flag = sh_make_minerals OR = { sh_tight_minerals = yes sh_due46 = { GOOD = minerals MONTHS = 24 } }' in rules[check],
                                'Review mining focus '+tier)
             expect(not pattern.sub('',body).strip(), 'Non-focus changes inside '+plan)
         expect(not text.strip(),'Review plan file '+path.name)
@@ -2109,7 +2111,15 @@ def check(game, docs):
         known.update(HEADER.findall(folder(base / sub)))
         known.update(HEADER.findall(folder(local / sub)))
     known.update(HEADER.findall(folder(local / 'ai_budget')))
-    used = set(re.findall(r'(?<![.$\w:])([a-z_]\w*)\s*[=<>]',source)) - FIELDS
+    defines = folder(local/'defines')
+    expect(" ".join(defines.split()) == "NAI = { FLEET_SUPERIORITY_FACTOR = 1.8 }"
+           and re.search(r"\bFLEET_SUPERIORITY_FACTOR\s*=\s*1\.5\b", folder(base/'defines')),
+           'Review non-crisis split threshold against local stock')
+    # The arithmetic fields below are not independent commands.
+    forecast = r"check_variable_arithmetic\s*=\s*\{\s*which = value:sh_net46\|GOOD\|\$GOOD\$\|\s+multiply = \$MONTHS\$\s+add = value:sh_stock46\|GOOD\|\$GOOD\$\|\s+value <= 0\s*\}"
+    expect(len(re.findall(forecast, source)) == 1 and 'add/subtract/multiply/divide/modulo' in read(docs/'triggers.log'), 'Review monthly depletion arithmetic')
+    commands = re.sub(forecast, 'check_variable_arithmetic = { }', source)
+    used = set(re.findall(r'(?<![.$\w:])([a-z_]\w*)\s*[=<>]',commands)) - FIELDS
     expect(not used-known, 'Review command spellings: ' + str(sorted(used-known)))
     print('Distinct simple command/definition names:',len(used))
     total = 0

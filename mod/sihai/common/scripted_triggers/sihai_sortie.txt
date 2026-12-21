@@ -140,15 +140,9 @@ sh_sortie28_reserve = {
             NOT = { is_same_value = prevprev }
             sh_sortie28_available = yes
             fleet_power > 750
-            # Home-first governments and allies mobilizing for defence require
-            # a second formation at least as strong as the one it may send.
-            OR = {
-                root = {
-                    NOT = { has_country_flag = sh_military_call }
-                    sh_role44_hold = no
-                }
-                fleet_power >= prevprev.trigger:fleet_power
-            }
+            # No responder sends its sole main force. Cautious governments
+            # also screen weaker neighbours at the capital in .443.
+            fleet_power >= prevprev.trigger:fleet_power
             solar_system = {
                 is_owned_by = root
                 hostile_military_power = { who = root safety_buffer = no value <= 0 }

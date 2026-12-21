@@ -116,6 +116,33 @@ sh_processing_site = {
     OR = { has_designation = col_city has_designation = col_industrial }
     OR = { has_any_industrial_zone = yes has_any_research_zone = yes }
 }
+# PLANET, ROOT owner. Protect a working input or competing industry on
+# a mixed world when national margins are thin. Count this site too:
+# two qualifying colonies guarantee another staffed, controlled site.
+# Only inspect the empire after local job and national margin checks.
+sh_industry46_spare = {
+    OR = {
+        num_assigned_jobs = { job = $JOB$ value < 50 }
+        owner = { resource_income_compare = { resource = $GOOD$ value >= $MARGIN$ } }
+        owner = {
+            count_owned_colony = {
+                limit = {
+                    exists = planet
+                    planet = {
+                        is_owned_by = root
+                        is_controlled_by = root
+                        is_under_colonization = no
+                        is_occupied_flag = no
+                        has_orbital_bombardment = no
+                        NOT = { has_forbidden_jobs = $JOB$ }
+                        num_assigned_jobs = { job = $JOB$ value >= 50 }
+                    }
+                }
+                count > 1
+            }
+        }
+    }
+}
 sh_factory_site = {
     sh_processing_site = yes
     sh_crew31_work = { JOB = artisan }
@@ -131,6 +158,15 @@ sh_factory_site = {
     OR = { has_any_factory_zone = yes has_mixed_industrial_zone = yes }
     total_workforce_with_job_tag = { tags = { consumer_goods } value > 0 }
     sh_artisan_inputs = { RESERVE = 550 }
+    sh_industry46_spare = { JOB = foundry GOOD = alloys MARGIN = 10 }
+    if = {
+        limit = { OR = { artisan_is_pearl_diver_trigger = yes owner = { is_catalytic_empire = yes } } }
+        sh_industry46_spare = { JOB = farmer GOOD = food MARGIN = 12 }
+    }
+    if = {
+        limit = { OR = { artisan_is_pearl_diver_trigger = yes owner = { is_catalytic_empire = no } } }
+        sh_industry46_spare = { JOB = miner GOOD = minerals MARGIN = 12 }
+    }
 }
 sh_forge_site = {
     sh_processing_site = yes
@@ -148,6 +184,12 @@ sh_forge_site = {
     }
     OR = { has_any_foundry_zone = yes has_mixed_industrial_zone = yes }
     total_workforce_with_job_tag = { tags = { alloys } value > 0 }
+    sh_industry46_spare = { JOB = artisan GOOD = consumer_goods MARGIN = 10 }
+    if = {
+        limit = { owner = { is_catalytic_empire = yes } }
+        sh_industry46_spare = { JOB = farmer GOOD = food MARGIN = 20 }
+    }
+    else = { sh_industry46_spare = { JOB = miner GOOD = minerals MARGIN = 20 } }
 }
 sh_science_site = {
     sh_processing_site = yes
@@ -159,6 +201,8 @@ sh_science_site = {
         num_assigned_jobs = { job = physicist value > 0 }
     }
     total_workforce_with_job_tag = { tags = { research } value > 0 }
+    sh_industry46_spare = { JOB = artisan GOOD = consumer_goods MARGIN = 12 }
+    sh_industry46_spare = { JOB = technician GOOD = energy MARGIN = 10 }
 }
 sh_processing_country = {
     sh_civil_room = yes
@@ -232,6 +276,11 @@ sh_forge_ready = {
 }
 sh_research_site_ready = {
     sh_processing_country = yes
+    # Current civilian surpluses can depend on rapidly shrinking inputs.
+    NOR = {
+        sh_due46 = { GOOD = minerals MONTHS = 12 }
+        AND = { country_uses_food = yes sh_due46 = { GOOD = food MONTHS = 12 } }
+    }
     has_country_flag = sh_plan_live
     has_country_flag = sh_bill_lab
     sh_bill_safe = yes
