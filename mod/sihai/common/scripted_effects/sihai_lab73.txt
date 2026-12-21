@@ -1,0 +1,123 @@
+# Country only. Keep technology levels, research production and plan
+# completion separate. No resource, queue, execution or learning writes.
+# The existing sh_bill44_clear releases scope on cancellation and review.
+sh_lab73_clear = {
+    remove_country_flag = sh_lab73_eng
+    remove_country_flag = sh_lab73_soc
+    remove_country_flag = sh_lab73_all
+    remove_country_flag = sh_lab73_level
+    if = { limit = { is_variable_set = sh_lab73_base } clear_variable = sh_lab73_base }
+}
+
+sh_lab73_note = {
+    log = "SIHAI73 LAB $SIGNAL$ \\[This.sh_bill44_a] \\[This.sh_bill44_b] \\[This.sh_bill44_c] \\[This.sh_bill44_d]"
+}
+
+# Snapshot only the empire's own monthly production. Selecting a tech,
+# spending stored points and signing an agreement are not output gains.
+sh_lab73_measure = {
+    if = {
+        limit = { has_country_flag = sh_lab73_eng }
+        export_resource_produce_to_variable = { resource = engineering_research variable = sh_lab73_now }
+    }
+    else_if = {
+        limit = { has_country_flag = sh_lab73_soc }
+        export_resource_produce_to_variable = { resource = society_research variable = sh_lab73_now }
+    }
+    else_if = {
+        limit = { has_country_flag = sh_lab73_all }
+        export_resource_produce_to_variable = { resource = physics_research variable = sh_lab73_now }
+        export_resource_produce_to_variable = { resource = engineering_research variable = sh_lab73_part }
+        change_variable = { which = sh_lab73_now value = sh_lab73_part }
+        export_resource_produce_to_variable = { resource = society_research variable = sh_lab73_part }
+        change_variable = { which = sh_lab73_now value = sh_lab73_part }
+        clear_variable = sh_lab73_part
+    }
+}
+
+# Called once on enactment. No new scheduled callback, and loading a save
+# never opens a window. Old plans without a sample cannot gain evidence.
+sh_lab73_start = {
+    if = {
+        limit = { sh_lab73_bound = yes }
+        sh_lab73_clear = yes
+        if = {
+            limit = { sh_transition_engineering = yes }
+            set_timed_country_flag = { flag = sh_lab73_eng days = 151 }
+            sh_lab73_note = { SIGNAL = engineering }
+        }
+        else_if = {
+            limit = { sh_transition_society = yes }
+            set_timed_country_flag = { flag = sh_lab73_soc days = 151 }
+            sh_lab73_note = { SIGNAL = society }
+        }
+        else = {
+            set_timed_country_flag = { flag = sh_lab73_all days = 151 }
+            sh_lab73_note = { SIGNAL = combined }
+        }
+        sh_lab73_measure = yes
+        if = {
+            limit = { is_variable_set = sh_lab73_now }
+            set_variable = { which = sh_lab73_base value = sh_lab73_now }
+            clear_variable = sh_lab73_now
+        }
+    }
+}
+
+# Called only from on_tech_increased. This is one observed level gain
+# anywhere in the empire, not necessarily caused by the approved plan.
+sh_lab73_observe = {
+    if = {
+        limit = {
+            sh_lab73_bound = yes
+            OR = { has_country_flag = sh_lab73_eng has_country_flag = sh_lab73_soc has_country_flag = sh_lab73_all }
+            NOT = { has_country_flag = sh_lab73_level }
+        }
+        set_timed_country_flag = { flag = sh_lab73_level days = 151 }
+        sh_lab73_note = { SIGNAL = tech_level }
+    }
+}
+
+# Day 150, before clearing the ticket. Same minimum and +/-5% band as
+# sh_account28_start. One comparison is not sustained progress. On higher
+# tiers the existing day-240 review still owns that determination.
+sh_lab73_review = {
+    if = {
+        limit = { sh_lab73_bound = yes }
+        if = {
+            limit = { NOT = { is_variable_set = sh_lab73_base } }
+            sh_lab73_note = { SIGNAL = missing_base }
+        }
+        else_if = {
+            limit = { sh_lab73_same_field = no }
+            sh_lab73_note = { SIGNAL = field_unavailable }
+        }
+        else_if = {
+            limit = { check_variable = { which = sh_lab73_base value < 20 } }
+            sh_lab73_note = { SIGNAL = small_base }
+        }
+        else = {
+            sh_lab73_measure = yes
+            if = {
+                limit = { is_variable_set = sh_lab73_now }
+                set_variable = { which = sh_lab73_high value = sh_lab73_base }
+                set_variable = { which = sh_lab73_low value = sh_lab73_base }
+                multiply_variable = { which = sh_lab73_high value = 1.05 }
+                multiply_variable = { which = sh_lab73_low value = 0.95 }
+                if = {
+                    limit = { check_variable = { which = sh_lab73_now value > sh_lab73_high } }
+                    sh_lab73_note = { SIGNAL = output_up }
+                }
+                else_if = {
+                    limit = { check_variable = { which = sh_lab73_now value < sh_lab73_low } }
+                    sh_lab73_note = { SIGNAL = output_down }
+                }
+                else = { sh_lab73_note = { SIGNAL = output_band } }
+                clear_variable = sh_lab73_high
+                clear_variable = sh_lab73_low
+                clear_variable = sh_lab73_now
+            }
+            else = { sh_lab73_note = { SIGNAL = missing_output } }
+        }
+    }
+}

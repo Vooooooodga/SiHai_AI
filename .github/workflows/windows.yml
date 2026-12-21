@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'mod/**'
+      - 'playtest/SihaiAI-playtest.zip'
       - 'tools/check_loading.py'
       - 'tools/package*.py'
       - '.github/workflows/windows.yml'
@@ -12,17 +13,37 @@ permissions:
   contents: read
 jobs:
   package:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 8
+    env:
+      PYTHONUTF8: '1'
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
       - name: Check game scripts
-        run: python3 -B tools/check_loading.py
+        run: python -B tools/check_loading.py
       - name: Package the current mod
-        run: python3 -B tools/package_playtest.py SihaiAI.zip
+        run: python -B tools/package_playtest.py SihaiAI.zip
+      - name: Compare player download with local package
+        shell: bash
+        run: |
+          python -B - <<'PY'
+          from zipfile import ZipFile
+          with ZipFile("SihaiAI.zip") as built, ZipFile("playtest/SihaiAI-playtest.zip") as public:
+              if built.namelist() != public.namelist():
+                  raise SystemExit("The player ZIP has a different file list")
+              for name in built.namelist():
+                  if built.read(name) != public.read(name):
+                      raise SystemExit(f"Player ZIP differs at {name}")
+              print(f"Matched all {len(built.namelist())} packaged files")
+          PY
       - uses: actions/upload-artifact@v4
+        if: runner.os == 'Linux'
         with:
           name: SihaiAI
           path: SihaiAI.zip

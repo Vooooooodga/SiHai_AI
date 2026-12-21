@@ -4,14 +4,22 @@ from collections import Counter, defaultdict
 from pathlib import Path
 import re
 
-LINE = re.compile(r'\[(\d+\.\d+\.\d+)\] Log effect, .*?\. SIHAI(39|44|50|71|72)? (.+)$')
+LINE = re.compile(r'\[(\d+\.\d+\.\d+)\] Log effect, .*?\. SIHAI(39|44|50|71|72|73)? (.+)$')
+SESSION = re.compile(r'(?:START (0\.72\.[01]|0\.73\.0) single player|NATIVE RESUME (0\.72\.[01]|0\.73\.0))')
+PACT = re.compile(r'PACT (?:signed (?:commercial|research|non_aggression|defensive|migration)|ended commercial)')
+LAB_START = {'engineering', 'society', 'combined'}
+LAB_REVIEW = {'output_up', 'output_band', 'output_down', 'missing_base',
+              'small_base', 'missing_output', 'field_unavailable'}
+CIVIC_REVIEW = {'noagenda', 'ready', 'late', 'middle', 'early'}
+CIVIC_EVENT = {'agenda', 'tradition'}
+SIGNALS = {'LAB': LAB_START | LAB_REVIEW | {'tech_level'}, 'CIVIC': CIVIC_REVIEW | CIVIC_EVENT}
 ID = re.compile(r'(?:[1-9]\d{2})(?:\.0+)?')
 AXES = dict(civic='home', lab='lab', site='edge', claim='edge', firm='exchange', pact='exchange')
 WAR = set('guard relief press repair supply hold prepare'.split())
 CIVIL = set(AXES.values()) | set('cover_energy cover_food cover_minerals cover_consumer_goods'.split())
 TRACK = {('71','PROPOSAL'),('71','CIVIL'),('39','ADVICE'),('39','VETO'),
          ('44','SELECT'),('44','ENACT'),('44','CHECKPOINT'),('72','HEARING'),
-         ('72','INQUIRY'),('50','OBS')}
+         ('72','INQUIRY'),('50','OBS'),('73','LAB'),('73','CIVIC')}
 
 
 def day(stamp):
@@ -86,6 +94,24 @@ def classify(rows):
     return result
 
 
+def signal_context(core, when, tag, detail):
+    # The day-150 snapshot may be logged on either side of CHECKPOINT.
+    # A load can split a bill across epochs. Never join those automatically.
+    starts = [(d,v) for d,t,v in core if t == 'ENACT']
+    reviews = [d for d,t,v in core if t == 'CHECKPOINT']
+    if not starts:
+        return 'unpaired'
+    if len(starts) != 1 or len(reviews) > 1 or starts[0][1] != tag.lower():
+        return 'check_binding'
+    elapsed = when - starts[0][0]
+    if detail in LAB_REVIEW | CIVIC_REVIEW:
+        if elapsed != 150 or reviews != [when]:
+            return 'check_review'
+    elif not 0 <= elapsed <= 150 or (detail in LAB_START and elapsed != 0):
+        return 'check_window'
+    return 'observed'
+
+
 def review(path):
     if path.name != 'game.log' or path.is_symlink() or not path.is_file():
         raise ValueError('Provide one regular game.log')
@@ -93,13 +119,16 @@ def review(path):
     previous = None
     rows = defaultdict(list)
     counts = Counter()
+    pacts = Counter()
+    late = Counter()
+    signals = Counter()
     with path.open(encoding='utf-8-sig') as stream:
         for num, raw in enumerate(stream,1):
             match = LINE.search(raw.rstrip())
             if not match:
                 continue
             stamp, version, text = match.groups()
-            if not version and re.fullmatch(r'(?:START 0\.72\.[01] single player|NATIVE RESUME 0\.72\.[01])', text):
+            if not version and SESSION.fullmatch(text):
                 epoch += 1
                 previous = None
                 continue
@@ -111,27 +140,61 @@ def review(path):
                 counts['date_rollback_without_load_marker'] += 1
             previous = when
             cells = text.split()
+            if version == '73' and cells and cells[0] in ('PACT','CIVIC_LATE'):
+                # Only allow fixed callback labels. Never echo country details
+                # or pair anonymous events with a previous bill.
+                if PACT.fullmatch(text):
+                    pacts[epoch,text] += 1
+                elif len(cells) == 2 and cells[0] == 'CIVIC_LATE' and cells[1] in CIVIC_EVENT:
+                    late[epoch,cells[1]] += 1
+                else:
+                    counts['malformed_line'] += 1
+                    print('Malformed native record at line',num)
+                continue
             if not cells or (version,cells[0]) not in TRACK:
                 continue
             if text in ('INQUIRY concurrent','INQUIRY authority lost','CIVIL missing purpose','HEARING election',
                         'CIVIL incumbent review pending','CIVIL inconsistent context'):
                 counts['unkeyed_'+text.replace(' ','_')] += 1
                 continue
-            if len(cells) < 5 or not all(ID.fullmatch(c) for c in cells[-4:]):
+            if (len(cells) < 5 or not all(ID.fullmatch(c) for c in cells[-4:])
+                    or (version == '73' and (len(cells) != 6 or cells[1] not in SIGNALS[cells[0]]))):
                 counts['malformed_line'] += 1
                 print('Malformed native record at line',num)
                 continue
             key = tuple(int(c.split('.')[0]) for c in cells[-4:])
             rows[epoch,key].append((when,cells[0],' '.join(cells[1:-4])))
-    if not epoch or not rows:
-        raise ValueError('Missing 0.72.x session marker or native records')
+    if not epoch or not (rows or pacts or late):
+        raise ValueError('Missing supported 0.72.x/0.73.0 session marker or native records')
     for (epoch_id,key), batch in rows.items():
-        result = classify(batch)
+        # Diagnostic observations cannot authorize, promote or rescind a bill.
+        core = [row for row in batch if row[1] not in SIGNALS]
+        result = classify(core)
         counts[result] += 1
         print(epoch_id, *key, result, ' | '.join(f'{d-batch[0][0]:+d} {t} {v}'.rstrip() for d,t,v in batch))
+        seen = set()
+        for when,tag,detail in batch:
+            if tag not in SIGNALS:
+                continue
+            if (tag,detail) in seen:
+                counts['duplicate_signal'] += 1
+                continue
+            seen.add((tag,detail))
+            context = signal_context(core,when,tag,detail)
+            signals[epoch_id,tag,detail,context] += 1
     print('Observed records only. Missing evidence is not a failed order. No engine result inferred.')
     for name, count in sorted(counts.items()):
         print(name,count)
+    if signals:
+        print('Distinct ticket observations per epoch and signal. Not project outcomes.')
+        for (segment,tag,detail,context), count in sorted(signals.items()):
+            print('epoch',segment,tag,detail,context,count)
+    for (segment,detail), count in sorted(late.items()):
+        print('epoch',segment,'CIVIC_LATE',detail,'unkeyed',count)
+    if pacts:
+        print('AI pair callbacks only. No UI counts, causal attribution or inferred terminations.')
+        for (segment,description), count in sorted(pacts.items()):
+            print('epoch',segment,description,count)
 
 
 if __name__ == '__main__':

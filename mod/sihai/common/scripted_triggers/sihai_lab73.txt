@@ -1,0 +1,24 @@
+# Country. The plan's existing authorization owns both observations.
+sh_lab73_bound = {
+    sh_028_active = yes
+    is_nomadic = no
+    has_country_flag = sh_plan_live
+    has_country_flag = sh_plan_midpoint
+    has_country_flag = sh_bill_lab
+    sh_bill71_single = yes
+    has_country_flag = sh_bill44_bound
+    has_country_flag = sh_bill44_enacted
+    is_variable_set = sh_bill44_a
+    is_variable_set = sh_bill44_b
+    is_variable_set = sh_bill44_c
+    is_variable_set = sh_bill44_d
+}
+
+# Identical field selection and precedence to sh_account28_start.
+sh_lab73_same_field = {
+    OR = {
+        AND = { has_country_flag = sh_lab73_eng sh_transition_engineering = yes }
+        AND = { has_country_flag = sh_lab73_soc sh_transition_engineering = no sh_transition_society = yes }
+        AND = { has_country_flag = sh_lab73_all sh_transition_engineering = no sh_transition_society = no }
+    }
+}

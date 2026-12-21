@@ -1,0 +1,18 @@
+# Only used inside the corresponding immediate block, directly before logging.
+# The first observer marks one direction. Test both directions so the mirrored
+# commercial termination callback sees the first mark. A true second occurrence
+# of the same kind for the same pair within one day is also collapsed.
+sh_pact73_unseen = {
+    is_multiplayer = no
+    has_global_flag = sh_runtime40_ready
+    is_country_type = default
+    is_ai = yes
+    exists = from
+    NOT = { is_same_value = from }
+    NOT = { has_country_flag = sh_pact73_$KIND$@from }
+    from = {
+        is_country_type = default
+        is_ai = yes
+        NOT = { has_country_flag = sh_pact73_$KIND$@root }
+    }
+}

@@ -141,6 +141,7 @@ country_event = {
     trigger = { has_global_flag = sh_runtime40_ready sh_active = yes }
     immediate = {
         set_timed_country_flag = { flag = sh_agenda_done days = 380 }
+        sh_civic73_observe = { KIND = agenda }
         sh_civic44_observe = yes
     }
 }
@@ -154,10 +155,14 @@ country_event = {
         has_global_flag = sh_runtime40_ready
         sh_active = yes
         has_country_flag = sh_plan_midpoint
-        OR = { is_difficulty < 4 NOT = { has_country_flag = sh_account28_terms } }
+        has_country_flag = sh_bill_lab
     }
     immediate = {
-        if = { limit = { has_country_flag = sh_plan_midpoint has_country_flag = sh_bill_lab } set_timed_country_flag = { flag = sh_progress_lab days = 165 } }
+        sh_lab73_observe = yes
+        if = {
+            limit = { OR = { is_difficulty < 4 NOT = { has_country_flag = sh_account28_terms } } }
+            set_timed_country_flag = { flag = sh_progress_lab days = 165 }
+        }
     }
 }
 
@@ -178,6 +183,7 @@ country_event = {
     trigger = { has_global_flag = sh_runtime40_ready sh_active = yes }
     immediate = {
         set_timed_country_flag = { flag = sh_tradition_seen days = 380 }
+        sh_civic73_observe = { KIND = tradition }
         sh_civic44_observe = yes
     }
 }
@@ -274,6 +280,9 @@ country_event = {
             else_if = { limit = { has_country_flag = sh_bill_pact has_country_flag = sh_progress_pact } log = "SIHAI44 CHECKPOINT pact_progress [This.sh_bill44_a] [This.sh_bill44_b] [This.sh_bill44_c] [This.sh_bill44_d]" }
             else_if = { limit = { has_country_flag = sh_claim70_bound has_country_flag = sh_bill_claim has_country_flag = sh_progress_claim } log = "SIHAI44 CHECKPOINT claim_progress [This.sh_bill44_a] [This.sh_bill44_b] [This.sh_bill44_c] [This.sh_bill44_d]" }
             else = { log = "SIHAI44 CHECKPOINT no_tracked_signal [This.sh_bill44_a] [This.sh_bill44_b] [This.sh_bill44_c] [This.sh_bill44_d]" }
+            sh_civic73_review = yes
+            sh_lab73_review = yes
+            sh_lab73_clear = yes
             sh_bill44_clear = yes
         }
         remove_country_flag = sh_plan_midpoint
@@ -691,6 +700,7 @@ country_event = {
                             sh_mode30_civil = yes
                             sh_bill41_aligned = yes
                         }
+                        sh_civic73_clear = yes
                         remove_country_flag = sh_bill_civic
                         remove_country_flag = sh_plan_live
                         remove_country_flag = sh_reform49_seen

@@ -1,0 +1,84 @@
+namespace = sihaiwater
+
+# These are observed engine events, not proposals, Sihai actions or UI counts.
+# No polling, opinion changes, name logging, player messages or AI memory.
+# Never use the short-lived diagnostic flags to influence decisions.
+# Both scopes are countries. No attribution of who initiated or broke a pact.
+
+country_event = {
+    id = sihaiwater.7301
+    hide_window = yes
+    is_triggered_only = yes
+    immediate = {
+        if = {
+            limit = { sh_pact73_unseen = { KIND = commercial } }
+            set_timed_country_flag = { flag = sh_pact73_commercial@from days = 1 }
+            log = "SIHAI73 PACT signed commercial"
+        }
+    }
+}
+
+country_event = {
+    id = sihaiwater.7302
+    hide_window = yes
+    is_triggered_only = yes
+    immediate = {
+        if = {
+            limit = { sh_pact73_unseen = { KIND = research } }
+            set_timed_country_flag = { flag = sh_pact73_research@from days = 1 }
+            log = "SIHAI73 PACT signed research"
+        }
+    }
+}
+
+country_event = {
+    id = sihaiwater.7303
+    hide_window = yes
+    is_triggered_only = yes
+    immediate = {
+        if = {
+            limit = { sh_pact73_unseen = { KIND = non_aggression } }
+            set_timed_country_flag = { flag = sh_pact73_non_aggression@from days = 1 }
+            log = "SIHAI73 PACT signed non_aggression"
+        }
+    }
+}
+
+country_event = {
+    id = sihaiwater.7304
+    hide_window = yes
+    is_triggered_only = yes
+    immediate = {
+        if = {
+            limit = { sh_pact73_unseen = { KIND = defensive } }
+            set_timed_country_flag = { flag = sh_pact73_defensive@from days = 1 }
+            log = "SIHAI73 PACT signed defensive"
+        }
+    }
+}
+
+country_event = {
+    id = sihaiwater.7305
+    hide_window = yes
+    is_triggered_only = yes
+    immediate = {
+        if = {
+            limit = { sh_pact73_unseen = { KIND = migration } }
+            set_timed_country_flag = { flag = sh_pact73_migration@from days = 1 }
+            log = "SIHAI73 PACT signed migration"
+        }
+    }
+}
+
+country_event = {
+    id = sihaiwater.7306
+    hide_window = yes
+    is_triggered_only = yes
+    immediate = {
+        if = {
+            limit = { sh_pact73_unseen = { KIND = ended } }
+            set_timed_country_flag = { flag = sh_pact73_ended@from days = 1 }
+            log = "SIHAI73 PACT ended commercial"
+        }
+    }
+}

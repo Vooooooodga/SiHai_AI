@@ -80,7 +80,7 @@ sihai_plan_customs = {
     resource = unity
     type = expenditure
     category = traditions
-    potential = { has_global_flag = sh_runtime40_ready sh_mode30_build = yes sh_active = yes is_nomadic = no has_country_flag = sh_plan_live has_country_flag = sh_bill_civic sh_bill_safe = yes has_unlocked_all_traditions = no }
+    potential = { has_global_flag = sh_runtime40_ready sh_mode30_build = yes sh_active = yes is_nomadic = no has_country_flag = sh_plan_live has_country_flag = sh_bill_civic sh_bill_safe = yes NOT = { has_country_flag = sh_civic73_done } has_unlocked_all_traditions = no }
     weight = { weight = 0.1 }
 }
 sihai_plan_staff = {
@@ -89,7 +89,7 @@ sihai_plan_staff = {
     category = leaders
     potential = { has_global_flag = sh_runtime40_ready sh_mode30_build = yes
         OR = {
-            AND = { sh_active = yes is_nomadic = no has_country_flag = sh_plan_live has_country_flag = sh_bill_civic sh_bill_safe = yes has_agenda_selected = no has_resource = { type = unity amount > 500 } }
+            AND = { sh_active = yes is_nomadic = no has_country_flag = sh_plan_live has_country_flag = sh_bill_civic sh_bill_safe = yes NOT = { has_country_flag = sh_civic73_done } has_agenda_selected = no has_resource = { type = unity amount > 500 } }
             AND = {
                 has_country_flag = sh_chart28_staff_budget
                 sh_chart28_can_fund = yes

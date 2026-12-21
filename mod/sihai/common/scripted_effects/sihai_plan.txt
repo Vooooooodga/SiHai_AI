@@ -71,12 +71,14 @@ sh_cancel_session = {
 }
 
 sh_end_plan = {
+    sh_civic73_clear = yes
     remove_country_flag = sh_claim70_bound
     remove_country_flag = sh_claim70_served
     remove_country_flag = sh_site63_served
     remove_country_flag = sh_site63_colony
     remove_country_flag = sh_site63_post
     remove_country_flag = sh_site63_mega
+    sh_lab73_clear = yes
     sh_bill44_clear = yes
     sh_task290_release = yes
     sh_account28_close = yes
@@ -731,6 +733,8 @@ sh_enact = {
         set_timed_country_flag = { flag = sh_n71_committed days = 151 }
         set_timed_country_flag = { flag = sh_n71_callback days = 151 }
         set_timed_country_flag = { flag = sh_plan_midpoint days = 210 }
+        sh_civic73_begin = yes
+        sh_lab73_start = yes
         # Sample once. An existing colony ship can support the objective
         # without another grant. It does not count as a landing.
         if = {

@@ -138,6 +138,11 @@ def sources():
                 "mod/sihai/events/sihai_civil71.txt", "mod/sihai/events/sihai_national71.txt"}
     required.update(f"mod/sihai/common/scripted_effects/sihai_{name}71.txt"
                     for name in ("civil", "national", "war"))
+    required.update(f"mod/sihai/{area}/sihai_{name}73.txt"
+                    for area, names in (("common/scripted_effects", ("civic", "lab")),
+                                        ("common/scripted_triggers", ("civic", "lab", "pact")),
+                                        ("common/on_actions", ("pact",)), ("events", ("pact",)))
+                    for name in names)
     missing = required - entries.keys()
     if missing:
         raise ValueError(f"Missing game files: {sorted(missing)}")

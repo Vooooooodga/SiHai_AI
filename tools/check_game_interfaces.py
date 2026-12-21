@@ -2174,6 +2174,20 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
     for route in ('lab','edge'):
         pieces(regular,'has_country_flag = sh_c71_'+route+'_delay } subtract_variable = { which = sh_c71_'+route+' value = 2 }')
     # Retire the ambiguous legacy signal even in campaigns imported mid-plan.
+    # Observation must not change the original reward for higher difficulty.
+    pieces(effects['sh_enact'], 'flag = sh_plan_midpoint days = 210', 'sh_civic73_begin = yes', 'sh_lab73_start = yes')
+    pieces(effects['sh_end_plan'], 'sh_civic73_clear = yes', 'sh_lab73_clear = yes', 'sh_bill44_clear = yes')
+    pieces(bodies[132], 'sh_lab73_observe = yes', 'OR = { is_difficulty < 4 NOT = { has_country_flag = sh_account28_terms } }', 'flag = sh_progress_lab days = 165')
+    for k in ('sh_lab73_review', 'sh_civic73_review'):
+        expect(bodies[127].index(k+' = yes') < bodies[127].index('sh_bill44_clear = yes'), 'Missing project identity at review')
+    for n, kind in [(131,'agenda'), (134,'tradition')]:
+        pieces(bodies[n], 'sh_civic73_observe = { KIND = '+kind+' }', 'sh_civic44_observe = yes')
+    pieces(effects['sh_civic73_observe'], 'sh_civic73_live = yes', 'sh_civic73_ticket = yes', 'flag = sh_civic73_done days = 365')
+    expect(folder(ROOT/'common'/'ai_budget').count('has_country_flag = sh_civic73_done') == 2,
+           'Only civic traditions and staff supplements should stop')
+    for n in range(7301,7307):
+        pieces(bodies[n], 'sh_pact73_unseen', 'set_timed_country_flag', 'days = 1')
+        expect('create_message' not in bodies[n] and 'add_opinion_modifier' not in bodies[n], 'Pact reporting must be passive')
     expect('sh_progress_civic' not in state_text and state_text.count('flag = sh_reform49_seen days = 165') == 1,
            'Only a verified civic milestone can record progress')
     expect(state_text.count('sh_civic44_observe = yes') == 2 and

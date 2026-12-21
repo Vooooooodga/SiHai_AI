@@ -1,0 +1,77 @@
+# Country. A civic bill supports a single domestic reform. These flags neither
+# issue a tradition nor complete an agenda. A simultaneous engine choice does
+# not prove causation. Never credit buildings, hiring, or a rise in unity.
+sh_civic73_clear = {
+    remove_country_flag = sh_civic73_watch
+    remove_country_flag = sh_civic73_done
+}
+
+# Run on every new enactment, after starting the plan. This invalidates even
+# an older expired project's receipt. Loading alone never creates a watch.
+sh_civic73_begin = {
+    sh_civic73_clear = yes
+    if = {
+        limit = {
+            has_country_flag = sh_plan_midpoint
+            sh_civic73_live = yes
+            sh_civic73_ticket = yes
+        }
+        set_timed_country_flag = { flag = sh_civic73_watch days = 365 }
+    }
+}
+
+# KIND is supplied only by on_agenda_finished or on_tradition_picked.
+# The first real observation satisfies the discretionary budget objective.
+# The original plan, its review deadline and all vanilla spending survive.
+sh_civic73_observe = {
+    if = {
+        limit = {
+            has_country_flag = sh_civic73_watch
+            sh_civic73_live = yes
+            OR = {
+                NOT = { has_country_flag = sh_plan_midpoint }
+                sh_civic73_ticket = yes
+            }
+        }
+        remove_country_flag = sh_civic73_watch
+        set_timed_country_flag = { flag = sh_civic73_done days = 365 }
+        if = {
+            limit = { has_country_flag = sh_plan_midpoint sh_civic73_ticket = yes }
+            log = "SIHAI73 CIVIC $KIND$ \\[This.sh_bill44_a] \\[This.sh_bill44_b] \\[This.sh_bill44_c] \\[This.sh_bill44_d]"
+        }
+        # The ordinary day-150 review consumes the ID. No re-binding or
+        # retroactive change to a checkpoint marked no_tracked_signal.
+        else = { log = "SIHAI73 CIVIC_LATE $KIND$" }
+    }
+}
+
+# Day 150 only. Snapshot the current agenda, not necessarily the same one as
+# at enactment. Its preparation stage cannot satisfy the reform requirement.
+sh_civic73_review = {
+    if = {
+        limit = {
+            has_country_flag = sh_civic73_watch
+            has_country_flag = sh_plan_midpoint
+            NOT = { has_country_flag = sh_reform49_seen }
+            sh_civic73_live = yes
+            sh_civic73_ticket = yes
+        }
+        if = {
+            limit = { has_agenda_selected = no }
+            log = "SIHAI73 CIVIC noagenda \\[This.sh_bill44_a] \\[This.sh_bill44_b] \\[This.sh_bill44_c] \\[This.sh_bill44_d]"
+        }
+        else_if = {
+            limit = { council_agenda_progress_percent >= 1 }
+            log = "SIHAI73 CIVIC ready \\[This.sh_bill44_a] \\[This.sh_bill44_b] \\[This.sh_bill44_c] \\[This.sh_bill44_d]"
+        }
+        else_if = {
+            limit = { council_agenda_progress_percent >= 0.75 }
+            log = "SIHAI73 CIVIC late \\[This.sh_bill44_a] \\[This.sh_bill44_b] \\[This.sh_bill44_c] \\[This.sh_bill44_d]"
+        }
+        else_if = {
+            limit = { council_agenda_progress_percent >= 0.25 }
+            log = "SIHAI73 CIVIC middle \\[This.sh_bill44_a] \\[This.sh_bill44_b] \\[This.sh_bill44_c] \\[This.sh_bill44_d]"
+        }
+        else = { log = "SIHAI73 CIVIC early \\[This.sh_bill44_a] \\[This.sh_bill44_b] \\[This.sh_bill44_c] \\[This.sh_bill44_d]" }
+    }
+}
