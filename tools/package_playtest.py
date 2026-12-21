@@ -1,4 +1,4 @@
-"""Make a 0.56.0 source archive or a native Windows playtest. Never invoke the launcher."""
+"""Make a 0.57.0 source archive or a native Windows playtest. Never invoke the launcher."""
 import argparse
 import io
 import os
@@ -8,11 +8,11 @@ import stat
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = '0.56.0'
+VERSION = '0.57.0'
 LAUNCHER = 'run-playtest.command'
 WIN_LAUNCHER = 'run-playtest.cmd'
 GUIDE = 'PLAYTEST.zh.md'
-RUST = {'sidecar/' + stem + '.rs' for stem in ('bridge', 'heartbeat', 'planner', 'profile', 'runtime', 'schedule', 'strategy')}
+RUST = {'sidecar/' + stem + '.rs' for stem in ('bridge', 'heartbeat', 'local_rules', 'planner', 'profile', 'runtime', 'schedule', 'strategy')}
 # The offline observer and historical README may exist in the tree, never in the ZIP.
 EXCLUDED = {'sidecar/observe.py', 'sidecar/README.zh.md'}
 LANGUAGES = 'braz_por english french german japanese korean polish russian simp_chinese spanish'.split()
@@ -70,6 +70,12 @@ def manifest():
 def sources():
     required = manifest()
     profile = (ROOT / 'sidecar/profile.rs').read_text()
+    runtime = (ROOT / 'sidecar/runtime.rs').read_text()
+    for game in ('game','folder'):
+        if runtime.count(f'crate::profile::stage_difficulty({game},isolated)?;') != 1:
+            raise ValueError('Review startup difficulty staging on both platforms')
+    if 'if rel != "mod/sihai/common/script_values/sihai_difficulty.txt"' not in profile:
+        raise ValueError('Avoid staging a duplicate ideology rule')
     rows = re.findall(r'\("([^"]+)", "([^"]+)"\)', profile.split('const SCRIPTS:', 1)[1].split('];', 1)[0])
     copied = [f'mod/sihai/{folder}/sihai{"" if stem == "-" else "_" + stem}.txt'
               for folder, stems in rows for stem in stems.split()]

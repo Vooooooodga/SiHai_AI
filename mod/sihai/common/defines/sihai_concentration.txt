@@ -1,4 +1,6 @@
 # 4.6.2 NAI default 1.5. Keep crisis and power estimation unchanged.
 NAI = {
     FLEET_SUPERIORITY_FACTOR = 1.8
+    # Match the normal per-attack cap. Spawn rules are separate.
+    VOIDWORMS_MAXIMUM_POPS_TO_KILL_CIVILIAN = 300
 }

@@ -32,6 +32,12 @@ pub(super) fn publish(dir: &Path, name: &str, data: &str) -> Result<()> {
     fs::remove_file(temp).map_err(|_| "cannot remove private staging link")
 }
 
+#[derive(Clone, Copy)]
+enum EmptyAtShutdown {
+    Published(u32,u32),
+    NeverPublished(u32,u32),
+}
+
 pub(super) struct Calendar {
     pub(super) root: PathBuf,
     // Only this process's currently pending publications can be retired.
@@ -46,6 +52,7 @@ pub(super) struct Calendar {
     last: u32,
     current: Option<(u32,u32)>,
     published: Option<(u32,u32)>,
+    drained_empty: Option<(u32,u32)>,
     data: String,
     pending: super::Proposals,
     vetoed: usize,
@@ -121,6 +128,7 @@ impl Calendar {
         eprintln!("Load epoch {}: discarding {} outstanding tickets",self.epoch,self.pending.len());
         self.current=None;
         self.published=None;
+        self.drained_empty=None;
         self.due=None;
         self.manual=false;
         if !forward_gap { self.missed_batch=false; }
@@ -177,17 +185,27 @@ impl Calendar {
 
     // An export without even one country row has no decisions to lose.
     // This classification is provisional until the launcher verifies exit.
-    fn at_eof(&self, lease: &super::heartbeat::Lease) -> Result<Option<(u32,u32)>> {
+    fn at_eof(&self, lease: &super::heartbeat::Lease) -> Result<Option<EmptyAtShutdown>> {
         eprintln!("Previous partial quarters: {}",self.unconfirmed);
         lease.finish()?;
         if self.current.is_some() { return Err("unfinished quarterly export"); }
-        if let Some((year,month)) = self.published {
-            if !self.imported && self.due == self.published && lease.authorized(year,month)
-                && self.pending.is_empty() && self.accepted == 0 && self.vetoed == 0
+        if let Some((year,month)) = self.due.filter(|&(y,m)| lease.authorized(y,m)) {
+            // A quarterly ACK requires a complete frame, even with no countries.
+            let slot = Some((year,month));
+            if self.published != slot && self.drained_empty != slot {
+                return Err("missing quarterly export after activation receipt");
+            }
+            if !self.imported && self.pending.is_empty() && self.accepted == 0 && self.vetoed == 0
                 && super::decode(&self.data)?.is_empty() {
-                return Ok(Some((year,month)));
+                if self.published == slot && self.drained_empty.is_none() {
+                    return Ok(Some(EmptyAtShutdown::Published(year,month)));
+                }
+                if self.drained_empty == slot && self.published.is_none() {
+                    return Ok(Some(EmptyAtShutdown::NeverPublished(year,month)));
+                }
             }
         }
+        if self.drained_empty.is_some() { return Err("inconsistent final export"); }
         self.finish()?;
         Ok(None)
     }
@@ -211,7 +229,8 @@ impl Calendar {
         }
         let Some((prefix,token)) = line.split_once(". SIHAI39 ") else { return Ok(()) };
         if !prefix.contains("] Log effect, common/scripted_effects/sihai_bridge.txt:") {
-            return Ok(());
+            // Dropping an unexpected row could make a frame appear empty.
+            return Err("unexpected bridge source");
         }
         let (year,month,day) = date(prefix)?;
         if token.starts_with("ADVICE ") || token.starts_with("VETO ") {
@@ -228,7 +247,6 @@ impl Calendar {
             if verdict == "VETO" { self.vetoed += 1; } else { self.accepted += 1; }
             return Ok(());
         }
-        if closing { return Err("unprocessed quarterly export at exit"); }
         if day != 14 || !matches!(month,2|5|8|11) || !(self.first..=self.last).contains(&year) {
             return Err("off-calendar batch");
         }
@@ -240,7 +258,7 @@ impl Calendar {
         else { token };
         if token == "BEGIN" {
             if !lease.authorized(year,month) || self.current.is_some()
-                || self.published.is_some() || self.due!=Some((year,month)) {
+                || self.published.is_some() || self.drained_empty.is_some() || self.due!=Some((year,month)) {
                 return Err("nested, repeated or off-calendar frame");
             }
             self.current = Some((year,month));
@@ -253,6 +271,18 @@ impl Calendar {
         self.data.push('\n');
         if self.data.len() > 8*1024*1024 { return Err("oversized frame"); }
         if token == "END" {
+            // Drain only. Do not compile, publish or query the exited game.
+            // A row without a proposal is still a nonempty export.
+            if closing {
+                if !lease.authorized(year,month) || self.due != self.current {
+                    return Err("unauthorized final export");
+                }
+                if !super::decode(&self.data)?.is_empty() {
+                    return Err("nonempty quarterly export at exit; not published");
+                }
+                self.drained_empty = self.current.take();
+                return Ok(());
+            }
             let (orders,plans) = super::compile(&self.data, month == 11)?;
             let count = plans.len();
             if !runtime.ready()? { return Err("plugin disappeared before quarterly delivery"); }
@@ -282,7 +312,6 @@ pub(super) fn start(mut args: impl Iterator<Item=OsString>, resume:bool) -> Resu
     if args.next().is_some() || !root.is_absolute() || root.file_name().is_none() {
         return Err("use --play SOURCE NEW_PROFILE PROTECTED_ENTRY FIRST_YEAR YEARS TIMEOUT_SECONDS");
     }
-    #[cfg(windows)]
     super::profile::preflight(&source,&root)?;
     fs::create_dir(&root).map_err(|_| "profile must be new")?;
     #[cfg(not(windows))]
@@ -316,7 +345,8 @@ pub(super) fn start(mut args: impl Iterator<Item=OsString>, resume:bool) -> Resu
     // separately and never interpret a missing import as a positive receipt.
     let planning = match result {
         Err(reason) => format!("failed: {reason}"),
-        Ok(Some((year,month))) => format!("{year}.{month:02}: empty export at shutdown, import unconfirmed; no country rows or orders, no replay"),
+        Ok(Some(EmptyAtShutdown::Published(year,month))) => format!("{year}.{month:02}: empty export at shutdown, import unconfirmed; no country rows or orders, no replay"),
+        Ok(Some(EmptyAtShutdown::NeverPublished(year,month))) => format!("{year}.{month:02}: empty export during final drain, never published; no country rows, no import confirmation, no replay"),
         Ok(None) => "ended; check session log for earlier partial batches".into(),
     };
     let shutdown = match exit {
@@ -332,11 +362,11 @@ pub(super) fn start(mut args: impl Iterator<Item=OsString>, resume:bool) -> Resu
     saved
 }
 
-fn watch(root: PathBuf,first:u32,last:u32,seconds:u32,resume:bool,runtime:&mut super::runtime::Runtime) -> Result<Option<(u32,u32)>> {
+fn watch(root: PathBuf,first:u32,last:u32,seconds:u32,resume:bool,runtime:&mut super::runtime::Runtime) -> Result<Option<EmptyAtShutdown>> {
     let mut lease = super::heartbeat::Lease::default();
     if !resume { lease.start((first,1))?; }
     let mut state = Calendar {root,first,last,active:Vec::new(),inert:Default::default(),epoch:0,manual:false,due:None,missed_batch:false,unconfirmed:0,current:None,published:None,data:String::new(),
-        pending:super::Proposals::new(),vetoed:0,accepted:0,imported:false};
+        drained_empty:None,pending:super::Proposals::new(),vetoed:0,accepted:0,imported:false};
     let path = state.root.join("logs/game.log");
     let deadline = Instant::now()+Duration::from_secs(u64::from(seconds));
     let mut input: Option<File> = None;

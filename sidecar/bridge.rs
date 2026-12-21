@@ -3,6 +3,7 @@
 mod runtime;
 mod heartbeat;
 mod profile;
+mod local_rules;
 mod schedule;
 use std::{collections::BTreeSet, env};
 

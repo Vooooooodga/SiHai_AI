@@ -78,33 +78,45 @@ def prior_package(filename, prefix):
                 n[len(prefix):].startswith(('events/', 'common/'))}
 
 
-def baseline(revision=BASELINE):
+def baseline(revision=BASELINE, version=None):
     result = subprocess.run(['git', 'archive', '--format=tar', revision, PREFIX],
                             cwd=ROOT, check=True, stdout=subprocess.PIPE)
     with tarfile.open(fileobj=io.BytesIO(result.stdout), mode='r:') as archive:
+        if version:
+            descriptor = archive.extractfile(PREFIX + 'descriptor.mod').read().decode('utf-8-sig')
+            require(re.findall(r'(?m)^version\s*=\s*"([^"]+)"', descriptor) == [version],
+                    'Revision and descriptor version disagree at ' + revision)
         return {a.name[len(PREFIX):]: archive.extractfile(a).read()
                 for a in archive if a.isfile() and a.name.endswith('.txt')}
 
 
 def index(scripts):
     events, defs = {}, set()
+    issues, origins = [], {}
     for path, raw in scripts.items():
         text = code(raw)
         depth = 0
         for brace in re.findall('[{}]', text):
             depth += (1 if brace == '{' else -1)
-            require(depth >= 0, path)
-        require(depth == 0, path)
+            if depth < 0:
+                issues.append(path + ': unexpected closing brace')
+                break
+        if depth > 0:
+            issues.append(f'{path}: {depth} unclosed block(s)')
         if path.startswith('events/'):
             found = EVENT.findall(text)
             require(found and len(found) == len(re.findall(r'(?m)^(?:\w+_event|event)\s*=', text)),
                     'Unrecognized event definition in ' + path)
             for scope, event in found:
-                require(event not in events, 'Duplicate ' + event)
+                if event in events:
+                    issues.append(f'Duplicate {event} in {origins[event]} ({events[event]}) and {path} ({scope})')
+                    continue
                 events[event] = scope
+                origins[event] = path
         for key in DEFINITION.findall(text):
             require(key not in defs, 'Duplicate ' + key)
             defs.add(key)
+    require(not issues, ' | '.join(issues))
     require(events and defs, 'Empty snapshot')
     return events, defs, *surface(scripts)
 
@@ -144,7 +156,7 @@ def check_owners(bodies, actions, text):
     require(re.search(r'\bon_new_country_selected\s*=\s*\{\s*events\s*=\s*\{\s*sihaiwater\.389\s*\}',actions),
             'Missing country selection hook')
     require(' '.join(bodies[callback].split()).endswith(
-        'trigger = { is_multiplayer = no is_ai = no has_country_flag = sh_start } immediate = { sh_retire28 = yes sh_reopen = yes }'),
+        'trigger = { is_multiplayer = no is_ai = no has_global_flag = sh_runtime40_ready has_country_flag = sh_start } immediate = { sh_retire28 = yes sh_reopen = yes }'),
         'Review control change guard')
     require('limit = { sh_machine = no } sh_retire28 = yes sh_reopen = yes' in ' '.join(bodies['sihaiwater.6'].split()),
             'Lost monthly fallback')
@@ -158,6 +170,14 @@ def check_owners(bodies, actions, text):
             'Review retirement cleanup')
     # Traverse literal local cleanup calls. Any additional operation needs review.
     local = {k:b for k,b,d in blocks(text) if not d and k.startswith('sh_')}
+    port_ops = {'sh_bridge39_forget': 'every_owned_starbase',
+                'sh_port51_sample': 'has_starbase_flag', 'sh_port51_drop': 'remove_starbase_flag'}
+    require(' '.join(local['sh_port51_sample'].split()) ==
+            'OR = { has_starbase_flag = sh_port51_shipyard has_starbase_flag = sh_port51_anchorage }'
+            and ' '.join(local['sh_port51_drop'].split()) ==
+            'remove_starbase_flag = sh_port51_shipyard remove_starbase_flag = sh_port51_anchorage'
+            and 'every_owned_starbase = { limit = { sh_port51_sample = yes } sh_port51_drop = yes }'
+            in ' '.join(local['sh_bridge39_forget'].split()), 'Review starbase observation cleanup')
     seen, pending = set(), ['sh_retire28','sh_reopen']
     allowed = set(('if limit OR NOT root every_relation log is_variable_set clear_variable '
                    'remove_country_flag set_country_flag set_timed_country_flag has_country_flag '
@@ -168,12 +188,13 @@ def check_owners(bodies, actions, text):
             continue
         seen.add(key)
         for op in re.findall(r'(?<![\w.$])(\w+)\s*=',local[key]):
-            if op in allowed:
+            if op in allowed or port_ops.get(key) == op:
                 continue
             require(op in local,'Review operation during control change: ' + op)
             pending.append(op)
     require({'sh_recall_access','sh_cap28_close','sh_cancel_session','sh_cancel_campaign','sh_service28_stop','sh_dispatch28_cancel','sh_aid28_stop'} <= seen, 'Missing handoff cleanup')
-    print('Country selection and monthly fallback both revoke AI registration. Local cleanup blocks:',len(seen))
+    require(port_ops.keys() <= seen, 'Missing starbase handoff cleanup')
+    print('With runtime active, country selection and monthly fallback both revoke AI registration. Local cleanup blocks:',len(seen))
     print('Player letter declarations (no live option or timeout test):')
     for number, stamp, days, check, neutral in (
         (451,'aid28_letter',15,'aid28_offer','AID_PASS'),
@@ -220,7 +241,96 @@ def check_owners(bodies, actions, text):
         print(' ',number,len(options),'options,',days,'days, default',neutral)
 
 
-def check(require_upgrade=False, candidate=None):
+def check_reload_cleanup(local):
+    """Follow reload helpers only. Do not let them alter economic or diplomatic memory."""
+    pending = ['sh_runtime40_reset', 'sh_epoch53_reset', 'sh_bridge39_forget']
+    seen = set()
+    allowed = set(('if limit OR is_multiplayer is_ai has_modifier has_country_flag is_variable_set '
+                   'log set_timed_country_flag flag days every_owned_starbase has_starbase_flag '
+                   'remove_country_flag remove_global_flag remove_starbase_flag clear_variable remove_modifier').split())
+    transient = set(('sh_runtime45_session sh_runtime40_ready sh_runtime40_announced sh_runtime40_wait '
+                     'sihai45_online sihai45_offline sh_trace44_live sh_review47_pending sh_consult39_rest '
+                     'sh_bill44_bound sh_bill44_enacted sh_call44_sampled sh_port51_watch sh_port51_shipyard '
+                     'sh_port51_anchorage sh_revoke41_ticket sh_ticket39 sh_cover54_wait sh_cover54_good '
+                     'sh_cover55_before sh_cover55_after sh_cover55_interrupted sh_observe50 sh_contact50_seen '
+                     'sh_launch50_seen sh_relief50_bound').split())
+    transient.update('sh_posture42_' + x for x in 'pending guard relief press repair supply hold prepare'.split())
+    transient.update('sh_advice39_' + x for x in 'edge home lab exchange'.split())
+    transient.update('sh_' + name + '_' + x for x in 'abcd'
+                     for name in 'runtime40 ticket39 trace44 bill44 observe50 cover54'.split())
+    while pending:
+        key = pending.pop()
+        if key in seen:
+            continue
+        seen.add(key)
+        for op, value in re.findall(r'(?<![\w.$])(\w+)\s*=\s*([\w@$.]*)', local[key]):
+            if op in local:
+                pending.append(op)
+                continue
+            require(op in allowed, 'Unreviewed reload operation ' + key + ' ' + op)
+            if op.startswith('remove_') or op in ('clear_variable', 'flag'):
+                require(value in transient, 'Unreviewed reload state ' + key + ' ' + value)
+    require({'sh_bridge39_clear', 'sh_bridge42_withdraw', 'sh_trace44_clear', 'sh_bill44_clear',
+             'sh_posture42_clear', 'sh_runtime40_clear', 'sh_status45_reset', 'sh_cover54_clear'} <= seen,
+            'Missing session cleanup')
+
+
+def reviewed_retirements(version, scripts, markers, local, bodies, actions, text):
+    """Validate known temporary flags and their replacements before retiring individual operations."""
+    old = ' '.join(' '.join(map(code, scripts.values())).split())
+    retired, dropped = set(), set()
+    release = tuple(map(int, version.split('.')))
+
+    def timed(name, days, latest, operations):
+        require(release <= latest and name not in text, 'Unexpected re-use of ' + name)
+        writers = re.findall(r'\bset_(?:timed_)?country_flag = (?:\{ flag = )?' + re.escape(name) +
+                             r'(?![\w@$.])([^}]*)', old)
+        require(writers and all(x.strip() == 'days = ' + str(days) for x in writers),
+                'Review lifetime of ' + name)
+        retired.add(('country', name))
+        dropped.update((op, 'country', name) for op in operations)
+
+    if ('country', 'sh_open_check') in markers:
+        timed('sh_open_check', 1, (0, 39, 0), ('has', 'remove'))
+        require('if = { limit = { has_closed_borders = from } remove_country_flag = sh_appeal48_owned@from '
+                'set_closed_borders = { who = from status = no } if = { limit = { NOT = { has_closed_borders = from } } '
+                'set_timed_country_flag = { flag = sh_granted@from days = 1800 }' in local['sh_open_own_side'],
+                'Review immediate access verification')
+    if ('country', 'sh_progress_civic') in markers:
+        timed('sh_progress_civic', 165, (0, 49, 0), ('has', 'remove'))
+        require('trigger = { always = no } immediate = { }' in ' '.join(bodies['sihaiwater.133'].split())
+                and 'sihaiwater.133' not in actions
+                and all('sh_civic44_observe = yes' in bodies['sihaiwater.' + n] for n in ('131', '134'))
+                and 'flag = sh_reform49_seen days = 165' in local['sh_civic44_observe']
+                and 'has_country_flag = sh_reform49_seen' in local['sh_learn_plan']
+                and 'remove_country_flag = sh_reform49_seen' in local['sh_end_plan'],
+                'Review civic replacement and retired leader callback')
+    if ('country', 'sh_call42_recent') in markers:
+        timed('sh_call42_recent', 110, (0, 47, 0), ('has',))
+        if ('country', 'sh_call44_source@from') in markers:
+            timed('sh_call44_source@from', 110, (0, 47, 0), ('has',))
+        require('has_country_flag = sh_aid28_delivery has_country_flag = sh_call44_wait' in
+                local['sh_posture42_can_relief'] and 'flag = sh_aid28_ticket@root days = 24' in text
+                and 'flag = sh_call44_wait days = 20' in bodies['sihaiwater.443']
+                and 'has_country_flag = sh_aid28_ticket@from has_country_flag = sh_call44_sampled'
+                in bodies['sihaiwater.443'], 'Review replacement aid ticket and wait window')
+    if version == '0.39.0':
+        # Three stale reads had no binding in the revision that introduced them.
+        for source in (old, ' '.join(text.split())):
+            require(set(re.findall(r'sh_account28_revise = \{ TOPIC = ([^ ]+) ', source)) ==
+                    {'lab', 'civic', 'firm'}, 'Unexpected revision topic')
+        for topic in ('pact', 'claim', 'site'):
+            name = 'sh_account28_soft_' + topic
+            require(('country', name) not in markers and
+                    'sh_adapt39_avoid = { KIND = ' + topic + ' } NOT = { has_country_flag = sh_strain_' +
+                    topic + ' }' in local['sh_propose'], 'Review unbound account topic ' + topic)
+            dropped.add(('has', 'country', name))
+    if retired:
+        print('  reviewed retired temporary flags (old values ignored)', sorted(retired))
+    return retired, dropped
+
+
+def check(require_upgrade=False, candidate=None, baseline_version=None):
     folder = ROOT / PREFIX
     if candidate:
         path = candidate.resolve()
@@ -238,11 +348,43 @@ def check(require_upgrade=False, candidate=None):
     bodies = event_bodies(current)
     load_hooks = [(k,' '.join(b.split())) for k,b,d in blocks(actions)
                   if not d and k.endswith('save_game_load')]
+    local = {k:' '.join(b.split()) for k,b,d in blocks(text) if not d and k.startswith('sh_')}
+    check_reload_cleanup(local)
+    # Loading revokes the lease. Only the first matching ACK restores the profile.
     require(load_hooks == [('on_single_player_save_game_load','events = { sihaiwater.550 }')]
             and events['sihaiwater.550'] == 'event'
             and ' '.join(bodies['sihaiwater.550'].split()) ==
-            'id = sihaiwater.550 hide_window = yes is_triggered_only = yes immediate = { every_country = { limit = { sh_028_active = yes } sh_d35_init = yes } }',
-            'Reload may only refresh parameters for enrolled AI')
+            'id = sihaiwater.550 hide_window = yes is_triggered_only = yes immediate = { log = '
+            'remove_global_flag = sh_runtime45_session remove_global_flag = sh_runtime40_ready '
+            'every_country = { limit = { is_country_type = default } '
+            'if = { limit = { is_ai = no is_multiplayer = no } sh_runtime40_reset = yes '
+            'country_event = { id = sihaiwater.222 days = 1 } } '
+            'if = { limit = { has_country_flag = sh_start } sh_epoch53_reset = yes sh_bridge39_forget = yes } } }',
+            'Review loaded session invalidation and enrolled-country cleanup')
+    require(local['sh_active'].startswith('has_global_flag = sh_runtime40_ready has_country_flag = sh_start '
+            'is_multiplayer = no is_ai = yes is_country_type = default ') and
+            'has_country_flag = sh_retired' in local['sh_active'], 'Review runtime AI eligibility')
+    ack = local['sh_runtime40_ack']
+    nonce = ' '.join('check_variable = { which = sh_runtime40_' + a + ' value = $' + a.upper() + '$ }'
+                     for a in 'abcd')
+    enrol = ('if = { limit = { NOT = { has_country_flag = sh_runtime40_announced } } '
+             'set_country_flag = sh_runtime40_announced every_country = { limit = { sh_active = yes } '
+             'if = { limit = { has_country_flag = sh_campaign_028 } country_event = { id = sihaiwater.553 } } '
+             'else = { country_event = { id = sihaiwater.307 } } }')
+    lease = 'set_timed_global_flag = { flag = sh_runtime40_ready days = 75 }'
+    require(ack.startswith('if = { limit = { is_multiplayer = no is_ai = no is_country_type = default '
+                           'has_country_flag = sh_runtime40_wait ' + nonce + ' } ')
+            and [k for k,_,d in blocks(ack) if not d] == ['if']
+            and lease in ack and enrol in ack and ack.index(lease) < ack.index(enrol),
+            'Review first ACK upgrade or refresh path')
+    require(events.get('sihaiwater.553') == 'country_event'
+            and len(re.findall(r'\bsihaiwater\.553\b', text)) == 2
+            and ' '.join(bodies['sihaiwater.553'].split()) ==
+            'id = sihaiwater.553 hide_window = yes is_triggered_only = yes trigger = { sh_028_active = yes } '
+            'immediate = { sh_d35_init = yes if = { limit = { is_nomadic = no OR = { '
+            'NOT = { is_variable_set = sh_mode30 } NOT = { has_country_flag = sh_mode30_valid } } } '
+            'remove_country_flag = sh_mode30_valid sh_mode30_tick = yes log = } }',
+            'Only refresh enrolled AI profile and initialize missing mode')
     profile, = [b for k,b,d in blocks(text) if not d and k == 'sh_d35_init']
     require(set(re.findall(r'\b(\w+)\s*=',profile)) <= {
             'if','else_if','else','limit','is_difficulty','set_variable','which','value',
@@ -280,9 +422,9 @@ def check(require_upgrade=False, candidate=None):
         monthly = [body for name, body, depth in blocks(actions)
                    if not depth and name == 'on_monthly_pulse_country']
         require(events['sihaiwater.307'] == 'country_event' and
-                len(re.findall(r'\bsihaiwater\.307\b', text)) == 2 and
+                len(re.findall(r'\bsihaiwater\.307\b', text)) == 3 and
                 any(re.search(r'\bevents\s*=\s*\{[^{}]*\bsihaiwater\.307\b', b) for b in monthly),
-                'Upgrade must only be wired to monthly country pulse')
+                'Upgrade must only be wired to monthly pulse and first ACK')
         triggers = [body for name, body, depth in blocks(upgrade) if not depth and name == 'trigger']
         require(len(triggers) == 1, 'Expected one upgrade trigger')
         conditions = triggers[0]
@@ -313,70 +455,7 @@ def check(require_upgrade=False, candidate=None):
     forms = delay_forms(current,events)
     print('current delayed forms',len(forms),'unique IDs including template targets',len({x[1] for x in forms}))
     check_owners(bodies,actions,text)
-    old = baseline()
-    for label, scripts in [('0.25.0 content', prior_package('SihaiAI-0.25.0-content.zip', '')),
-                           ('0.26.0 friends', prior_package('SihaiAI-0.26.0-legacy.zip', PREFIX)),
-                           ('0.27.2 main', old),
-                           ('0.28.0 preview', prior_package('SihaiAI-0.28.0-preview.zip', None)),
-                           ('0.28.1 candidate', baseline('7888e96')),
-                           ('0.28.2 candidate', baseline('781cb28')),
-                           ('0.28.3 candidate', baseline('4aab121')),
-                           ('0.28.4 candidate', baseline('6d22b00')),
-                           ('0.28.5 candidate', baseline('02fcc4d')),
-                           ('0.28.6 candidate', baseline('c79b349')),
-                           ('0.28.7 candidate', baseline('ac153de')),
-                           ('0.28.8 candidate', baseline('08ba999')),
-                           ('0.28.9 candidate', baseline('9623239')),
-                           ('0.28.10 candidate', baseline('53ee6f7')),
-                           ('0.28.11 candidate', baseline('24ffadc')),
-                           ('0.28.12 candidate', baseline('4c46aa3')),
-                           ('0.28.13 candidate', baseline('7591928')),
-                           ('0.28.14 candidate', baseline('46a86ed')),
-                           ('0.28.15 candidate', baseline('61a8071')),
-                           ('0.28.16 candidate', baseline('de352a1')),
-                           ('0.28.17 candidate', baseline('8874a09')),
-                           ('0.28.18 candidate', baseline('06e910d')),
-                           ('0.28.19 candidate', baseline('6e4cf34')),
-                           ('0.28.20 candidate', baseline('e088296')),
-                           ('0.28.21 candidate', baseline('9ca81ea')),
-                           ('0.28.22 candidate', baseline('5dd1331')),
-                           ('0.28.23 candidate', baseline('35023bb')),
-                           ('0.28.24 candidate', baseline('4b6e4f0')),
-                           ('0.28.25 candidate', baseline('44fd5c3')),
-                           ('0.28.26 candidate', baseline('eec1838')),
-                           ('0.28.27 candidate', baseline('44ce083')),
-                           ('0.28.28 candidate', baseline('fbc7089')),
-                           ('0.28.29 candidate', baseline('235c07d')),
-                           ('0.28.30 candidate', baseline('92f3031')),
-                           ('0.28.31 candidate', baseline('6ce2d4b')),
-                           ('0.28.32 candidate', baseline('85d4f4e')),
-                           ('0.28.33 candidate', baseline('1be39f8')),
-                           ('0.28.34 candidate', baseline('65c9893')),
-                           ('0.28.35 candidate', baseline('e167eaa')),
-                           ('0.28.36 candidate', baseline('2327b13')),
-                           ('0.28.37 candidate', baseline('d92c3ff')),
-                           ('0.28.38 candidate', baseline('2b4afe0')),
-                           ('0.28.39 candidate', baseline('9b5396b')),
-                           ('0.28.40 candidate', baseline('88ba851')),
-                           ('0.28.41 candidate', baseline('6574694')),
-                           ('0.28.42 candidate', baseline('662b8fc')),
-                           ('0.28.43 candidate', baseline('8568f7e')),
-                           ('0.28.44 candidate', baseline('01854db')),
-                           ('0.28.45 candidate', baseline('5ddacc3')),
-                           ('0.28.46 candidate', baseline('91543db')),
-                           ('0.28.47 candidate', baseline('5864056')),
-                           ('0.28.48 candidate', baseline('ff4ba18')),
-                           ('0.28.49 candidate', baseline('3dcfbe1')),
-                           ('0.28.50 candidate', baseline('01e4c45')),
-                           ('0.29.0 candidate', baseline('d7add71')),
-                           ('0.30.0 candidate', baseline('7f0749c')),
-                           ('0.31.0 candidate', baseline('ce4da53')),
-                           ('0.32.0 candidate', baseline('9558f5c')),
-                           ('0.33.0 candidate', baseline('404d17c')),
-                           ('0.34.0 candidate', baseline('70124b4')),
-                           ('0.35.0 candidate', baseline('0706b87')),
-                           ('0.36.0 candidate', baseline('5062bc9')),
-                           ('0.37.0 candidate', baseline('184a300'))]:
+    def compare(label, scripts):
         version = label.split()[0]
         past, names, markers, legacy_reads, values, args, queued = index(scripts)
         changed = {k: (past[k], events.get(k)) for k in sorted(past) if events.get(k) != past[k]}
@@ -399,6 +478,14 @@ def check(require_upgrade=False, candidate=None):
             require(('country_event','sihaiwater.192',260,'from = from') in forms and
                     'sh_late_return = yes' in bodies['sihaiwater.192'], 'Review old route receipt')
             missing.remove(old_route)
+        expiry = ('country_event', 'sihaiwater.552', 41, 'implicit')
+        if expiry in missing:
+            require(version in ('0.43.0', '0.44.0')
+                    and ('country_event', 'sihaiwater.552', 76, 'implicit') in forms
+                    and 'trigger = { is_multiplayer = no is_ai = no is_country_type = default '
+                    'has_country_flag = sh_runtime40_announced NOT = { has_global_flag = sh_runtime40_ready } }'
+                    in ' '.join(bodies['sihaiwater.552'].split()), 'Review old expiry notice')
+            missing.remove(expiry)
         if missing & merged:
             require(('country_event','sihaiwater.313',62,'from = from') in forms and
                     all('sh_first_review@root' in bodies['sihaiwater.'+i] for i in ('312','313')),
@@ -419,6 +506,9 @@ def check(require_upgrade=False, candidate=None):
             '0.25.0 content': {('country', 'sh_unmet@from'), ('country', 'sh_useful@prev')},
             '0.26.0 friends': {('planet', 'sh_local_rest')},
         }.get(label, set())
+        reviewed, ignored = reviewed_retirements(version, scripts, markers, local, bodies, actions, text)
+        retired.update(reviewed)
+        legacy_reads -= ignored
         if label.startswith('0.28.0'):
             # In .175 only, PEER=from. 0.28.1 made the writer literal.
             # Check both the call and the read before mapping the prior template.
@@ -429,7 +519,7 @@ def check(require_upgrade=False, candidate=None):
                     ('remove', 'country', 'sh_hurt28_humiliated@from') in reads and
                     ('has', 'country', 'sh_hurt28_humiliated@$PEER$') in reads,
                     'Review old prestige-memory readers and writers')
-            retired = {('country', 'sh_hurt28_humiliated@$PEER$')}
+            retired.add(('country', 'sh_hurt28_humiliated@$PEER$'))
             require(legacy_reads-reads <= {('remove', 'country', 'sh_hurt28_humiliated@$PEER$')},
                     label + ' unexpected change in old reads')
             print('  defeat memory now uses explicit FROM from .175')
@@ -483,7 +573,7 @@ def check(require_upgrade=False, candidate=None):
             retired.add(('country',old))
             legacy_reads = legacy_reads - {('remove','country',old)}
             print('  conditionally mapped .412 FROM to .31 selected human PREV, 1800 days. Live identity unverified.')
-        if label.startswith(('0.28', '0.29', '0.30', '0.31', '0.32', '0.33', '0.34', '0.35', '0.36', '0.37')):
+        if version not in ('0.25.0', '0.26.0', '0.27.2'):
             require(queued <= pending and args <= bindings, label + ' lost delay or argument')
             if version != '0.28.0':
                 require(legacy_reads <= reads, label + ' lost flag use')
@@ -494,17 +584,137 @@ def check(require_upgrade=False, candidate=None):
             print('  sh_local_rest retained as a read lock')
             require(re.search(r'has_planet_flag\s*=\s*sh_local_rest\s', text),
                     'Legacy planet lock no longer honored')
-        if scripts is old or label.startswith(('0.26', '0.28', '0.29', '0.30', '0.31', '0.32', '0.33', '0.34', '0.35', '0.36', '0.37')):
+        if version != '0.25.0':
             keys = ('common/static_modifiers/sihai_difficulty.txt', 'common/script_values/sihai_difficulty.txt')
             for key in keys:
                 require(key in current and current[key] == scripts[key], label + ' difficulty content changed: ' + key)
                 print('  byte-identical', key, len(current[key]), 'bytes')
+
+    # Stream the historical packages. Keep each distinct script revision, even
+    # when two commits have the same descriptor version. A broken historical
+    # source must not hide later results or turn the complete check green.
+    sources = [
+        ('0.25.0 content', ('SihaiAI-0.25.0-content.zip', '')),
+        ('0.26.0 friends', ('SihaiAI-0.26.0-legacy.zip', PREFIX)),
+        ('0.27.2 main', BASELINE),
+        ('0.28.0 preview', ('SihaiAI-0.28.0-preview.zip', None)),
+        ('0.28.1 candidate', '7888e96'),
+        ('0.28.2 candidate', '781cb28'),
+        ('0.28.3 candidate', '4aab121'),
+        ('0.28.4 candidate', '6d22b00'),
+        ('0.28.5 candidate', '02fcc4d'),
+        ('0.28.6 candidate', 'c79b349'),
+        ('0.28.7 candidate', 'ac153de'),
+        ('0.28.8 candidate', '08ba999'),
+        ('0.28.9 candidate', '9623239'),
+        ('0.28.10 candidate', '53ee6f7'),
+        ('0.28.11 candidate', '24ffadc'),
+        ('0.28.12 candidate', '4c46aa3'),
+        ('0.28.13 candidate', '7591928'),
+        ('0.28.14 candidate', '46a86ed'),
+        ('0.28.15 candidate', '61a8071'),
+        ('0.28.16 candidate', 'de352a1'),
+        ('0.28.17 candidate', '8874a09'),
+        ('0.28.18 candidate', '06e910d'),
+        ('0.28.19 candidate', '6e4cf34'),
+        ('0.28.20 candidate', 'e088296'),
+        ('0.28.21 candidate', '9ca81ea'),
+        ('0.28.22 candidate', '5dd1331'),
+        ('0.28.23 candidate', '35023bb'),
+        ('0.28.24 candidate', '4b6e4f0'),
+        ('0.28.25 candidate', '44fd5c3'),
+        ('0.28.26 candidate', 'eec1838'),
+        ('0.28.27 candidate', '44ce083'),
+        ('0.28.28 candidate', 'fbc7089'),
+        ('0.28.29 candidate', '235c07d'),
+        ('0.28.30 candidate', '92f3031'),
+        ('0.28.31 candidate', '6ce2d4b'),
+        ('0.28.32 candidate', '85d4f4e'),
+        ('0.28.33 candidate', '1be39f8'),
+        ('0.28.34 candidate', '65c9893'),
+        ('0.28.35 candidate', 'e167eaa'),
+        ('0.28.36 candidate', '2327b13'),
+        ('0.28.37 candidate', 'd92c3ff'),
+        ('0.28.38 candidate', '2b4afe0'),
+        ('0.28.39 candidate', '9b5396b'),
+        ('0.28.40 candidate', '88ba851'),
+        ('0.28.41 candidate', '6574694'),
+        ('0.28.42 candidate', '662b8fc'),
+        ('0.28.43 candidate', '8568f7e'),
+        ('0.28.44 candidate', '01854db'),
+        ('0.28.45 candidate', '5ddacc3'),
+        ('0.28.46 candidate', '91543db'),
+        ('0.28.47 candidate', '5864056'),
+        ('0.28.48 candidate', 'ff4ba18'),
+        ('0.28.49 candidate', '3dcfbe1'),
+        ('0.28.50 candidate', '01e4c45'),
+        ('0.29.0 candidate', 'd7add71'),
+        ('0.30.0 candidate', '7f0749c'),
+        ('0.31.0 candidate', 'ce4da53'),
+        ('0.32.0 candidate', '9558f5c'),
+        ('0.33.0 candidate', '404d17c'),
+        ('0.34.0 candidate', '70124b4'),
+        ('0.35.0 candidate', '0706b87'),
+        ('0.36.0 candidate', '5062bc9'),
+        ('0.37.0 candidate', '184a300'),
+        ('0.38.0 candidate', '4e87866'),
+        ('0.39.0 candidate', '92dce06'),
+        ('0.39.0 candidate', 'dc117c5'),
+        ('0.40.0 candidate', '2e13b5d'),
+        ('0.41.0 candidate', 'ce0ce7d'),
+        ('0.42.0 candidate', '3121264'),
+        ('0.43.0 candidate', '09c4b12'),
+        ('0.44.0 candidate', 'f7f81ff'),
+        ('0.45.0 candidate', 'e79d8a7'),
+        ('0.45.0 candidate', '7019c75'),
+        ('0.46.0 candidate', '01ffa23'),
+        ('0.47.0 candidate', '15bc9a7'),
+        ('0.48.0 candidate', 'ce61e12'),
+        ('0.49.0 candidate', '89bf9cf'),
+        ('0.49.1 candidate', '1bac897'),
+        ('0.49.2 candidate', 'f9c9c7a'),
+        ('0.50.0 candidate', '54c6d1c'),
+        ('0.51.0 candidate', '9668e24'),
+        ('0.52.0 candidate', '32cd187'),
+        ('0.52.1 candidate', '497f73f'),
+        ('0.53.0 candidate', 'ddf9b84'),
+        ('0.54.0 candidate', '1671754'),
+        ('0.55.0 candidate', 'eac55fa'),
+        ('0.56.0 candidate', 'd6793b4'),
+    ]
+    failed = []
+    checked = 0
+    for label, source in sources:
+        if baseline_version and label.split()[0] != baseline_version:
+            continue
+        checked += 1
+        ref = source if isinstance(source, str) else source[0]
+        print('Checking baseline', label, ref)
+        try:
+            if isinstance(source, str):
+                version = label.split()[0]
+                # Older preview snapshots predate consistent descriptors.
+                expected = version if tuple(map(int, version.split('.'))) >= (0, 38, 0) else None
+                scripts = baseline(source, expected)
+            else:
+                scripts = prior_package(*source)
+            compare(label, scripts)
+        except (ValueError, OSError, KeyError, subprocess.CalledProcessError, zipfile.BadZipFile) as error:
+            failed.append((label, ref, str(error)))
+            print('FAILED', label, ref, error)
+    require(checked, 'Unknown baseline version ' + str(baseline_version))
+    print('Historical snapshots checked', checked, 'passed', checked-len(failed), 'failed', len(failed))
     print('Static compatibility checks only. No deserialization, event execution or save guarantees.')
+    require(not failed, 'Historical checks failed for ' + str(len(failed)) + ' snapshots, see FAILED above')
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--require-upgrade', action='store_true', help='Require monthly upgrade .307')
     parser.add_argument('--candidate', type=Path, help='Check a full or content-only mod zip')
+    parser.add_argument('--baseline-version', help='Limit the report to one historical version, e.g. 0.26.0')
     options = parser.parse_args()
-    check(options.require_upgrade, options.candidate)
+    try:
+        check(options.require_upgrade, options.candidate, options.baseline_version)
+    except ValueError as error:
+        parser.exit(1, str(error) + '\n')

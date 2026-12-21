@@ -4,7 +4,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 import re
 
-from check_difficulty import MOD, files
+from check_difficulty import MOD, VALUE, blocks, code as script_code, files
 
 # Review labels for this version, not inferred semantics or instructions to patch files.
 BY_NAME = {
@@ -19,7 +19,7 @@ BY_NAME = {
     'situation_passenger_satisfaction': '玩法数值 / 乘客满意度进度',
     'situation_machine_uprising': '玩家缓冲 / 机械起义进度',
     'situations/revolt_monthly_progress': '玩家缓冲 / 叛乱进度',
-    'synth_queen_debuff': '危机 / 合成女王再生削弱',
+    'synth_queen_debuff': '危机 / 合成女王护甲与船体削弱',
     'create_voidworms_country': '特殊势力 / 虚空虫修正选择',
     'unplugged_origin_spawn_machine_fleet_effect': '剧情 / 起源机械舰队',
 }
@@ -39,6 +39,64 @@ TOKEN = re.compile(r'\bis_difficulty\b', re.I)
 HEADER = re.compile(r'^(\w+)\s*=\s*\{')
 LEX = re.compile(r'"(?:[^"\\\n]|\\.)*"|#[^\n]*')
 INLINE = re.compile(r'\b(?:inline_script|script)\s*=\s*"?([\w/.-]+)"?', re.I)
+
+# Separate these from is_difficulty reads. Encryption affects spy operations.
+DEFINES = {
+    'NAI.VOIDWORMS_MAXIMUM_POPS_TO_KILL': ('300', '虚空虫单次攻击人口损失上限'),
+    'NAI.VOIDWORMS_MAXIMUM_POPS_TO_KILL_CIVILIAN': ('100', '平民档单次攻击人口损失上限'),
+    'NGameplay.TECH_COST_DIFFICULTY_SCALE_MULT': ('0.025', '科技成本缩放'),
+    'NGameplay.SCALED_DIFFICULTY_MAX_GALAXY_SIZE': ('1000', '星系规模缩放上限'),
+    'NGameplay.SCALED_DIFFICULTY_GALAXY_SIZE_MULT': ('0.75', '星系规模缩放系数'),
+    'NGameplay.SCALED_DIFFICULTY_HABITABLE_PLANETS_MULT': ('0.5', '宜居星球缩放系数'),
+    'NGameplay.SPY_NETWORK_RELATIVE_ENCRYPTION_DIFFICULTY_MULT': ('1', '间谍行动难度系数'),
+    'NGameplay.SPY_NETWORK_RELATIVE_ENCRYPTION_DIFFICULTY_MIN': ('-4', '间谍行动难度下限'),
+    'NGameplay.SPY_NETWORK_RELATIVE_ENCRYPTION_DIFFICULTY_MAX': ('4', '间谍行动难度上限'),
+}
+LOCAL_RULES = {
+    'script_values/09_script_values_forceofwill.txt': (2, '意识形态玩家补助 +0.5、+0.25 归零'),
+    'situations/02_deficit_situations.txt': (16, '撤去八种赤字的两档进度折扣'),
+    'situations/02_strategic_situations.txt': (2, '撤去机械起义的两档进度折扣'),
+    'inline_scripts/situations/revolt_monthly_progress.txt': (2, '撤去叛乱的两档进度折扣'),
+}
+
+
+def selected_defines(common):
+    found = {}
+    for path in files(common / 'defines'):
+        section = ''
+        for number, line in enumerate(script_code(path).splitlines(), 1):
+            header = HEADER.match(line.lstrip())
+            if header and header[1].startswith('N'):
+                section = header[1]
+            field = re.match(r'\s*(\w+)\s*=\s*(\S+)', line)
+            if field and (key := section + '.' + field[1]) in DEFINES:
+                where = f'{path.relative_to(common.parent)}:{number}'
+                if key in found:
+                    raise ValueError(f'重复难度常量 {key} {where}')
+                found[key] = field[2], where
+    return found
+
+
+def inspect_numeric_rules(common, details):
+    vanilla = selected_defines(common)
+    mod = selected_defines(MOD)
+    print('原版常量单列，不计入 is_difficulty 次数。虚空虫人口上限与舰队战斗修正分列。')
+    for key, (expected, label) in DEFINES.items():
+        value, where = vanilla.get(key, (None, '未找到'))
+        if value != expected:
+            raise ValueError(f'须复查 {key} 期望 {expected}，读取 {value} {where}')
+        print(f'  {label} {value}  {key}', where if details else '')
+        if key in mod:
+            print('    四海源码同名常量', *mod[key])
+    cap = 'NAI.VOIDWORMS_MAXIMUM_POPS_TO_KILL'
+    if mod.get(cap + '_CIVILIAN', (None,))[0] != vanilla[cap][0]:
+        raise ValueError('须复查四海虚空虫平民档人口损失上限')
+    print('四海源码中上述同名常量', len(mod), '项。引擎最终取值待实测。')
+    queen = blocks(files(common / 'static_modifiers'), 'synth_queen_regen_debuff')
+    if ' '.join(queen.get('synth_queen_regen_debuff', '').split()) != (
+            'ship_armor_mult = -0.1 ship_hull_mult = -0.1'):
+        raise ValueError('须复查合成女王危机修正')
+    print('合成女王危机修正基础值为护甲、船体各 −10%，另受事件倍率影响。')
 
 
 def inspect_buffers(game, inventory):
@@ -67,11 +125,30 @@ def inspect_buffers(game, inventory):
     if len(subjects) != 10 or pairs != Counter((key, tier) for key in subjects for tier in '01'):
         raise ValueError('玩家缓冲与 4.6.2 的十对规则不一致')
     print('玩家局势进度为正时的分支', len(subjects), '组，0 档 ×0.1，1 档 ×0.5')
-    for directory in (MOD / 'situations', MOD / 'inline_scripts/situations'):
-        if directory.exists():
-            print('四海新增局势目录，须复查覆盖范围', directory.relative_to(MOD))
-        else:
-            print('四海没有同类目录', directory.relative_to(MOD))
+
+
+def inspect_local_rules(common):
+    sidecar = Path(__file__).resolve().parents[1] / 'sidecar'
+    rust = (sidecar / 'local_rules.rs').read_text(encoding='utf-8')
+    profile = (sidecar / 'profile.rs').read_text(encoding='utf-8')
+    source = blocks(files(MOD / 'script_values'), VALUE)
+    legacy = 'mod/sihai/common/script_values/sihai_difficulty.txt'
+    if not re.search(r'\brel\s*!=\s*"' + re.escape(legacy) + '"', profile):
+        raise ValueError('须复查隔离目录是否排除了旧版意识形态定义')
+    print(f'仓库 {legacy} 保留意识形态定义 {source[VALUE]}。Rust 准备隔离目录时跳过此文件。')
+    print('Rust 启动时在隔离目录生成的四份规则，以下仅核对源码路径及原版输入。')
+    for rel, (count, action) in LOCAL_RULES.items():
+        path = common / rel
+        if f'"{rel}"' not in rust or len(TOKEN.findall(script_code(path))) != count:
+            raise ValueError(f'须复查 Rust 规则路径或原版难度条件数 {rel}')
+        if rel.startswith('script_values/'):
+            body = blocks([path], VALUE).get(VALUE, '')
+            if ' '.join(body.split()) != ('modifier = { add = 0.5 is_difficulty = 0 is_ai = no } '
+                                         'modifier = { add = 0.25 is_difficulty = 1 is_ai = no }'):
+                raise ValueError(f'须复查玩家意识形态补助 {rel}')
+        disk = '有同路径文件，须复查' if (MOD / rel).exists() else '无同路径文件'
+        print(f'  common/{rel}  仓库{disk}。本地生成目标为{action}。')
+    print('未运行 Rust 或游戏，未检查生成结果、加载顺序和实机效果。')
 
 
 def scan(game, details):
@@ -114,6 +191,8 @@ def scan(game, details):
                 print(f'     {rel}:{number}  {name}  {kind}')
 
     inspect_buffers(game, inventory)
+    inspect_local_rules(game / 'common')
+    inspect_numeric_rules(game / 'common', details)
     refs = defaultdict(list)
     if reusable:
         names = '|'.join(map(re.escape, reusable))

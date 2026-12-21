@@ -4,6 +4,10 @@ umask 077
 sourceRoot="${0:A:h}"
 game="$HOME/Library/Application Support/Steam/steamapps/common/Stellaris"
 fail() { print -u2 -- "$1"; exit 1; }
+case "${sourceRoot:l}/" in
+    */"paradox interactive"/*|*/"save games"/*|*/userdata/*|*/steamapps/*)
+        fail '请先将试玩包解压到游戏及个人配置以外的新目录' ;;
+esac
 [[ "$(/usr/bin/arch)" == arm64 ]] || fail '需要 Apple Silicon 原生终端'
 relative=$(/usr/bin/plutil -extract exePath raw -o - "$game/launcher-settings.json") || fail '找不到默认 Steam 启动配置'
 [[ "$relative" == ./Stellaris-M2Pro.????????/launch ]] || fail '未找到受支持的多线程入口，停止'

@@ -296,6 +296,7 @@ mod apple {
             let existing=Command::new("/usr/bin/pgrep").args(["-x","stellaris"])
                 .stdout(Stdio::null()).status().map_err(|_| "cannot check active games")?;
             if existing.code()!=Some(1) { return Err("active game or process check unavailable"); }
+            crate::profile::stage_difficulty(game,isolated)?;
             let previous=runs(&logs)?;
             // The entry keeps the authoritative flock. Do not copy its
             // injection logic, override flags, or retry a declined launch.
@@ -450,6 +451,7 @@ mod win64 {
                 _ => return Err("MT log not accessible"),
             }
             if processes()? { return Err("exit the existing game first"); }
+            crate::profile::stage_difficulty(folder,isolated)?;
             let mut arg=std::ffi::OsString::from("-userdir=");
             arg.push(isolated);
             let started=SystemTime::now();

@@ -87,6 +87,16 @@ fn protected(dir: &Path) -> bool {
     })
 }
 
+#[cfg(not(windows))]
+pub(super) fn preflight(source: &Path, root: &Path) -> ResultOf<()> {
+    if protected(source) || protected(root) || source.starts_with(root)
+        || root.starts_with(source.join("mod")) {
+        return Err("unsafe source or profile location");
+    }
+    ordinary_dir(source)?;
+    ordinary_dir(root.parent().ok_or("missing profile parent")?)
+}
+
 #[cfg(windows)]
 pub(super) fn preflight(source: &Path, root: &Path) -> ResultOf<()> {
     let src = drive_path(source)?.trim_end_matches('\\').to_ascii_lowercase();
@@ -124,8 +134,7 @@ fn read_source(path: &Path) -> ResultOf<Vec<u8>> {
     let current = file.metadata().map_err(|_| "cannot identify playtest input")?;
     #[cfg(windows)]
     {
-        use std::os::windows::fs::MetadataExt;
-        if current.file_attributes() & 0x400 != 0 { return Err("redirected input"); }
+        single_link(&file)?;
     }
     #[cfg(unix)]
     {
@@ -175,7 +184,7 @@ fn single_link(file: &fs::File) -> ResultOf<()> {
     // SAFETY: live borrowed handle, writable BY_HANDLE_FILE_INFORMATION for the call.
     let ok = unsafe { GetFileInformationByHandle(file.as_raw_handle(), &mut info) };
     if ok == 0 || info.links != 1 || info.attributes & 0x400 != 0 {
-        return Err("linked, redirected or unverifiable save copy");
+        return Err("linked, redirected or unverifiable input");
     }
     Ok(())
 }
@@ -265,7 +274,7 @@ pub(super) fn prepare(source: &Path, root: &Path) -> Result<(), &'static str> {
     let outer = read_source(&source.join("mod/sihai.mod"))?;
     let inner = read_source(&source.join("mod/sihai/descriptor.mod"))?;
     let descriptor = std::str::from_utf8(&inner).map_err(|_| "invalid descriptor")?;
-    if !descriptor.starts_with("version=\"0.56.0\"\n")
+    if !descriptor.starts_with("version=\"0.57.0\"\n")
         || descriptor.lines().any(|s| s.trim_start().starts_with("path"))
         || outer != format!("{}\npath=\"mod/sihai\"\n", descriptor.trim_end()).as_bytes()
     {
@@ -277,7 +286,12 @@ pub(super) fn prepare(source: &Path, root: &Path) -> Result<(), &'static str> {
             let name = if stem == "-" { "sihai.txt".to_owned() } else { format!("sihai_{stem}.txt") };
             let rel = format!("mod/sihai/{folder}/{name}");
             let bytes = read_source(&source.join(&rel))?;
-            files.push((rel, bytes));
+            // Keep the legacy script-value definition in the source/archive
+            // for old package readers. Exactly one rule will be staged, under
+            // the stock filename, by stage_difficulty before spawning.
+            if rel != "mod/sihai/common/script_values/sihai_difficulty.txt" {
+                files.push((rel, bytes));
+            }
         }
     }
     for lang in LANGUAGES.split_whitespace() {
@@ -301,6 +315,50 @@ pub(super) fn prepare(source: &Path, root: &Path) -> Result<(), &'static str> {
     create(&root.join("mod/sihai.mod"), &outer)?;
     create(&root.join("settings.txt"), SETTINGS)?;
     create(&root.join("dlc_load.json"), MODS)
+}
+
+// Both runtime paths call this only after checking their installed game.
+// The only writes are new files within the private profile. Never distribute
+// the generated copies or replace the installed originals.
+pub(crate) fn stage_difficulty(game: &Path, root: &Path) -> ResultOf<()> {
+    use crate::local_rules::{adjusted, PATHS};
+    ordinary_dir(game)?;
+    ordinary_dir(root)?;
+    let base = game.join("common");
+    let target = root.join("mod/sihai/common");
+    ordinary_dir(&base)?;
+    ordinary_dir(&target)?;
+    if root.starts_with(game) || game.starts_with(root) || protected(root) {
+        return Err("not an isolated rules destination");
+    }
+    let mut pending = Vec::new();
+    for rel in PATHS {
+        let bytes = read_source(&base.join(rel)).map_err(|_| {
+            eprintln!("Cannot read local 4.6.2 rule: common/{rel}");
+            "missing or incompatible installed difficulty input"
+        })?;
+        let (output, count) = adjusted(rel, &bytes).map_err(|reason| {
+            eprintln!("Review local 4.6.2 rule: common/{rel}");
+            reason
+        })?;
+        pending.push((rel, output, count));
+    }
+    let values = target.join("script_values");
+    ordinary_dir(&values)?;
+    if values.join("sihai_difficulty.txt").symlink_metadata().err().map(|e| e.kind())
+            != Some(std::io::ErrorKind::NotFound) {
+        return Err("unexpected second difficulty definition");
+    }
+    for rel in ["situations", "inline_scripts", "inline_scripts/situations"] {
+        let dir = target.join(rel);
+        ordinary_dir(dir.parent().ok_or("bad rule path")?)?;
+        fs::create_dir(&dir).map_err(|_| "difficulty directory must be new")?;
+    }
+    for (rel, output, count) in pending {
+        create(&target.join(rel), &output)?;
+        eprintln!("Staged common/{rel}: {count} local rule changes");
+    }
+    Ok(())
 }
 
 const LANGUAGES: &str = "braz_por english french german japanese korean polish russian simp_chinese spanish";

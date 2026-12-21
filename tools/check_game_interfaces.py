@@ -1308,10 +1308,17 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
     pieces(bodies[6],'limit = { sh_028_active = yes is_nomadic = no } sh_mode30_tick = yes if = { limit = { has_country_flag = sh_d35_ready } sh_balance31_review = yes }')
     expect(bodies[6].count('sh_mode30_tick = yes') == 1 and 'sh_basic34_tick' not in bodies[6],
            'Exactly one monthly FSM for all seven levels')
-    pieces(effects['sh_basic34_tick'],'sh_mode30_alarm = yes } sh_mode30_enter = { CODE = 6 }',
+    pieces(effects['sh_basic34_tick'],'sh_mode30_alarm = yes } remove_country_flag = sh_mode30_calm sh_mode30_enter = { CODE = 6 }',
            'is_at_war = yes NOT = { AND = { has_country_flag = sh_mode30_valid check_variable = { which = sh_mode30 value = 6 } } } } sh_mode30_enter = { CODE = 5 }')
     expect('sh_mode30_tick' not in effects['sh_basic34_tick'] and effects['sh_basic34_tick'].count('sh_mode30_enter') == 2, 'Off-cycle escalation only')
-    for event in (8,125):
+    pieces(effects['sh_mode30_tick'],
+           'sh_mode30_alarm = yes } remove_country_flag = sh_mode30_calm sh_mode30_enter = { CODE = 6 } } '
+           'else_if = { limit = { has_country_flag = sh_mode30_valid check_variable = { which = sh_mode30 value = 6 } '
+           'NOT = { has_country_flag = sh_mode30_calm } } set_timed_country_flag = { flag = sh_mode30_calm days = 45 } '
+           'sh_mode30_enter = { CODE = 6 } log = } '
+           'else_if = { limit = { is_at_war = yes } sh_mode30_enter = { CODE = 5 }')
+    pieces(effects['sh_mode30_enter'],'set_variable = { which = sh_mode30 value = $CODE$ } remove_country_flag = sh_mode30_calm')
+    for event in (8,125,487):
         pieces(bodies[event],'sh_basic34_tick = yes')
         expect('sh_mode30_tick' not in bodies[event], 'Extra calm reading outside the monthly pulse')
     pieces(triggers['sh_w30_ready'],'is_difficulty > 2')
@@ -1320,7 +1327,18 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
     for gate in ('civil','build'):
         pieces(triggers['sh_mode30_'+gate],'sh_peace39_clear = yes')
     pieces(triggers['sh_peace39_clear'],'is_at_war = no NOR = { has_country_flag = sh_home_breached has_country_flag = sh_ground_alert has_country_flag = sh_hit_crisis }')
-    pieces(triggers['sh_mode30_defence'],'AND = { has_country_flag = sh_mode30_valid OR = { check_variable')
+    # The defence gate already requires mode validity. Compare its inlined
+    # mobilization arm with the full admission rule to prevent drift.
+    valid = 'has_country_flag = sh_mode30_valid '
+    expect(triggers['sh_mode30_muster'].startswith(valid), 'Missing muster validity check')
+    muster = triggers['sh_mode30_muster'][len(valid):]
+    pieces(triggers['sh_mode30_defence'],
+           'AND = { has_country_flag = sh_mode30_valid OR = { '
+           'AND = { ' + muster + ' } '
+           'AND = { check_variable = { which = sh_mode30 value = 5 } is_at_war = yes } '
+           'AND = { check_variable = { which = sh_mode30 value = 6 } OR = { is_at_war = yes')
+    pieces(triggers['sh_mode30_muster'],
+           'has_country_flag = sh_w30_window has_country_flag = sh_w30_committed sh_peace39_clear = yes')
     expect('sh_make_' not in effects['sh_end_plan'] and 'sh_supply_call' not in effects['sh_end_plan'],
            'Bill cleanup must not cancel a supply emergency')
     pieces(bodies[125],'sh_focus34_year = yes sh_end_plan = yes',
@@ -1398,7 +1416,9 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
            'can_declare_war = { target = prev attacker_war_goal = wg_conquest }')
     pieces(triggers['sh_rally48_ready'],'sh_w30_still = yes')
     pieces(effects['sh_w30_plan'],'sh_w30_target@prev days = 350','sh_w30_rest days = 730')
-    pieces(bodies[487],'sh_w30_bind = yes','remove_country_flag = sh_w30_committed')
+    pieces(bodies[487],'sh_w30_bind = yes sh_w30_cancel = yes if = { limit = { is_nomadic = no is_at_war = yes } sh_basic34_tick = yes }')
+    for flag in ('hold','window','muster','committed','ship'):
+        pieces(effects['sh_w30_cancel'],'remove_country_flag = sh_w30_'+flag)
     pieces(effects['sh_w30_resolve'],'sh_w30_offensive@root','sh_w30_opponent@from')
     expect(not re.search(r'\bdeclare_war\s*=',state_text),'No forced war')
     annual = bodies[125]
@@ -2642,9 +2662,13 @@ def check(game, docs):
         known.update(HEADER.findall(folder(local / sub)))
     known.update(HEADER.findall(folder(local / 'ai_budget')))
     defines = folder(local/'defines')
-    expect(" ".join(defines.split()) == "NAI = { FLEET_SUPERIORITY_FACTOR = 1.8 }"
-           and re.search(r"\bFLEET_SUPERIORITY_FACTOR\s*=\s*1\.5\b", folder(base/'defines')),
-           'Review non-crisis split threshold against local stock')
+    base_ai = [b for k,b,d in blocks(folder(base/'defines')) if k=='NAI' and d==0]
+    expect(" ".join(defines.split()) == "NAI = { FLEET_SUPERIORITY_FACTOR = 1.8 VOIDWORMS_MAXIMUM_POPS_TO_KILL_CIVILIAN = 300 }"
+           and len(base_ai)==1
+           and re.search(r"\bFLEET_SUPERIORITY_FACTOR\s*=\s*1\.5\b",base_ai[0])
+           and re.search(r"\bVOIDWORMS_MAXIMUM_POPS_TO_KILL\s*=\s*300\b",base_ai[0])
+           and re.search(r"\bVOIDWORMS_MAXIMUM_POPS_TO_KILL_CIVILIAN\s*=\s*100\b",base_ai[0]),
+           'Review fleet split threshold and civilian Voidworm limit against stock NAI')
     # The arithmetic fields below are not independent commands.
     forecast = r"check_variable_arithmetic\s*=\s*\{\s*which = value:sh_net46\|GOOD\|\$GOOD\$\|\s+multiply = \$MONTHS\$\s+add = value:sh_stock46\|GOOD\|\$GOOD\$\|\s+value <= 0\s*\}"
     expect(len(re.findall(forecast, source)) == 1 and 'add/subtract/multiply/divide/modulo' in read(docs/'triggers.log'), 'Review monthly depletion arithmetic')

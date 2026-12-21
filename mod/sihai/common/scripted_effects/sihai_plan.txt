@@ -1109,6 +1109,8 @@ sh_w30_cancel = {
 sh_basic34_tick = {
     if = {
         limit = { sh_mode30_alarm = yes }
+        # An alarm between monthly samples also breaks a pending release.
+        remove_country_flag = sh_mode30_calm
         sh_mode30_enter = { CODE = 6 }
         # Inline the urgent branch to stay below the engine effect depth.
         if = {
@@ -1165,6 +1167,19 @@ sh_mode30_tick = {
         limit = { sh_mode30_alarm = yes }
         remove_country_flag = sh_mode30_calm
         sh_mode30_enter = { CODE = 6 }
+    }
+    # Reuse the recovery observation. Changing mode invalidates it, so it
+    # cannot shorten rebuilding or advance the next emergency. Defence
+    # remains available while the first clear reading is being confirmed.
+    else_if = {
+        limit = {
+            has_country_flag = sh_mode30_valid
+            check_variable = { which = sh_mode30 value = 6 }
+            NOT = { has_country_flag = sh_mode30_calm }
+        }
+        set_timed_country_flag = { flag = sh_mode30_calm days = 45 }
+        sh_mode30_enter = { CODE = 6 }
+        log = "SIHAI EMERGENCY first clear \\[This.GetName]"
     }
     else_if = {
         limit = { is_at_war = yes }

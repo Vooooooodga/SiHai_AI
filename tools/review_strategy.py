@@ -141,8 +141,8 @@ def review(log):
             slot = (epoch,year,month)
             last_observed = slot
             if not family:
-                if body.startswith(('MASTER ', 'PLAN ENACT ', 'FRAME ', 'TASK ', 'PRIORITY ')):
-                    width = 3 if body.startswith('PLAN ENACT ') else 2
+                if body.startswith(('MASTER ', 'PLAN ENACT ', 'FRAME ', 'TASK ', 'PRIORITY ', 'EMERGENCY first clear ')):
+                    width = 3 if body.startswith(('PLAN ENACT ', 'EMERGENCY first clear ')) else 2
                     totals[' '.join(cells[:width])] += 1
                 continue
             if family == '44' and tag=='CARRY':
@@ -329,12 +329,18 @@ def review(log):
     for result,count in sorted(outcomes.items()):
         print('CIVIL',result,count)
     print('unconfirmed months',len(challenge.keys()-receipts))
+    missing_exports = {slot for slot in receipts if slot[2] in (2,5,8,11)} - batches.keys()
+    print('quarterly receipts missing export',len(missing_exports))
     print('matched tagged imports',len(imported))
     print('tagged batches awaiting import',len(batches.keys()-imported))
     # An exported row is a request, not proof that Rust published an
     # order. The last observed month does not establish a clean game exit.
-    for slot in sorted(batches.keys()-imported):
+    for slot in sorted(missing_exports | (batches.keys()-imported)):
         phase = 'tail' if slot == last_observed else 'interior'
+        if slot in missing_exports:
+            print('BATCH',phase,'missing_export_after_ack','epoch',slot[0]+1,
+                  f'{slot[1]}.{slot[2]:02}', 'rows unknown')
+            continue
         if batches[slot] != 'END':
             reason = 'unfinished_export'
         elif batch_rows[slot]:
@@ -352,7 +358,7 @@ def review(log):
         print(date,issue)
     if issues:
         raise SystemExit('Missing or inconsistent evidence')
-    if batches.keys()-imported or challenge.keys()-receipts:
+    if missing_exports or batches.keys()-imported or challenge.keys()-receipts:
         raise SystemExit('Incomplete receipts. No inference about game exit or command execution.')
     if not rows:
         raise SystemExit('Missing or inconsistent evidence')

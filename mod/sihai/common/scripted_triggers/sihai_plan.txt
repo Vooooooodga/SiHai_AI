@@ -948,8 +948,16 @@ sh_mode30_defence = {
         AND = {
             has_country_flag = sh_mode30_valid
             OR = {
-                check_variable = { which = sh_mode30 value = 4 }
-                check_variable = { which = sh_mode30 value = 5 }
+                # A withdrawn muster or a newly signed peace can precede
+                # the next monthly transition. Neither grants a fresh bid.
+                # Inline muster here to keep the missile/craft chains at depth 8.
+                AND = {
+                    check_variable = { which = sh_mode30 value = 4 }
+                    has_country_flag = sh_w30_window
+                    has_country_flag = sh_w30_committed
+                    sh_peace39_clear = yes
+                }
+                AND = { check_variable = { which = sh_mode30 value = 5 } is_at_war = yes }
                 # Insolvency alone is not a military emergency.
                 AND = {
                     check_variable = { which = sh_mode30 value = 6 }
