@@ -19,6 +19,12 @@ sh_cancel_campaign = {
 # Missing identity (including old saves) never transfers to another war.
 # Pair and test flags expire inside their existing national rest periods.
 sh_campaign_recheck = {
+    # The separate entry callback also fires for a late participant.
+    # Its FROM need not be the war, so do not read the scope here.
+    if = {
+        limit = { is_at_war = yes NOT = { has_country_flag = sh_trend69_regroup } }
+        sh_trend69_suspend = yes
+    }
     if = {
         limit = {
             OR = {
@@ -250,6 +256,7 @@ sh_front41_choose = {
 
 # A watch is a dated observation, not a continuing military order.
 sh_mask45_clear = {
+    if = { limit = { is_variable_set = sh_mask69_power } clear_variable = sh_mask69_power }
     remove_country_flag = sh_mask39_pending
     remove_country_flag = sh_mask39_yard
     remove_country_flag = sh_mask39_launch
@@ -304,6 +311,10 @@ sh_mask45_review = {
                                 set_timed_country_flag = { flag = sh_mask45_buffer days = 120 }
                                 set_timed_country_flag = { flag = sh_mask45_watch days = 410 }
                                 set_timed_country_flag = { flag = sh_mask45_peer@prev days = 410 }
+                                # Naval utilisation can rise when the cap falls. Compare
+                                # our own power again before escalating after the review.
+                                set_variable = { which = sh_mask69_power value = trigger:fleet_power }
+                                multiply_variable = { which = sh_mask69_power value = 1.15 }
                                 if = {
                                     limit = { has_first_contact_dlc = yes }
                                     if = {
@@ -327,19 +338,30 @@ sh_mask45_review = {
                 limit = {
                     has_country_flag = sh_mask45_watch
                     NOT = { has_country_flag = sh_edge_gap }
-                    any_neighbor_country = { sh_mask45_opening = yes }
+                    any_neighbor_country = {
+                        sh_mask45_opening = yes
+                        root = {
+                            has_country_flag = sh_mask69_recheck@prev
+                            timed_flag_days_left = { flag = sh_mask69_recheck@prev value > 35 }
+                            timed_flag_days_left = { flag = sh_mask45_peer@prev value > 35 }
+                        }
+                    }
                     NOT = { any_neighbor_country = { sh_mask45_pressure = yes } }
-                    # Old saves have no launch tracker. New planners need a
-                    # delivery or substantial existing forces before escalation.
+                    # With no baseline in an older save, let this watch lapse.
+                    # A rival's decline alone is not our own mobilisation.
+                    is_variable_set = sh_mask69_power
+                    fleet_power > 0
+                    check_variable = { which = sh_mask69_power value <= trigger:fleet_power }
                     OR = {
-                        NOT = { has_country_flag = sh_mask39_lock }
                         has_country_flag = sh_mask39_launch
                         used_naval_capacity_percent >= 0.70
                     }
                 }
                 sh_strategy_spend = yes
                 remove_country_flag = sh_mask45_watch
-                set_timed_country_flag = { flag = sh_mask45_surge days = 150 }
+                # Do not outlive the original 410-day contact window.
+                # Keep the national threshold for the active budget check.
+                set_timed_country_flag = { flag = sh_mask45_surge days = 35 }
                 log = "SIHAI MASK renewed comparison \\[Root.GetName]"
             }
         }

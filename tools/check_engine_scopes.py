@@ -480,7 +480,7 @@ def check_scopes(mod, docs, base):
     heartbeat=read(sidecar/'heartbeat.rs')
     bridge=read(sidecar/'bridge.rs')
     for text,expected in (
-            (schedule,{'sh_runtime40_ping','sh_runtime68_expire'}),
+            (schedule,{'sh_runtime40_ping','sh_runtime68_expire','sh_runtime69_wait','sh_runtime69_close'}),
             (heartbeat,{'sh_runtime40_ack','sh_runtime65_check'}),
             (bridge,{'sh_player28','sh_runtime68_match','sh_runtime40_clear','sh_ticket39','sh_ticket39_','sh_bridge39_accept','sh_site63_accept','sh_exchange67_accept','sh_question62_accept','sh_cover54_accept','sh_posture42_accept'})):
         actual=set(re.findall(r'\bsh_\w+',text))
@@ -530,6 +530,18 @@ def check_scopes(mod, docs, base):
             raise ValueError('Missing bridge effect: '+name)
         walk(defs[name],stack,('country',),args,'Rust / '+name,name)
     direct('sh_runtime40_ping',('country',),{})
+    for effect,day in [('sh_runtime69_wait',15),('sh_runtime69_close',21)]:
+        direct(effect,('country',),{})
+        if f'.{day} = \\"effect {effect} = yes\\"' not in schedule:
+            raise ValueError('Missing connection deadline check')
+    if (schedule.count('effect_file sihai40_{year}_{month}.txt')!=2
+            or schedule.count('effect_file sihai39_{year}_{month}.txt')!=1
+            or 'if d>=2 && d<20' not in schedule
+            or 'self.sample_day!=Some(day)' not in schedule
+            or 'if !lease.same_export_day(year,month,day)' not in schedule
+            or 'self.ack_day==Some(d)' not in heartbeat
+            or '!self.missed && (day==20 || day==14 && !self.waiting)' not in heartbeat):
+        raise ValueError('Review single-use activation and one import per quarter')
     direct('sh_runtime68_expire',('country',),{})
     direct('sh_runtime40_clear',('country',),{})
     grant='sh_player28 = yes sh_runtime68_match = {{ A = {a} B = {b} C = {c} D = {d} ROWS = {size} }}'
@@ -548,7 +560,7 @@ def check_scopes(mod, docs, base):
             or 'check.phase==Phase::Returned && check.slot.0*12+check.slot.1+1==now' not in heartbeat
             or 'check.slot!=(year,month) || check.id!=ticket(fields)?' not in probe
             or 'quarterly && day==28 && check.phase==Phase::Echoed' not in probe
-            or 'day==14 && check.phase==Phase::Sent' not in probe
+            or 'possible && check.phase==Phase::Sent' not in probe
             or 'sihai39_{year}_{month}.txt line: 1' not in probe
             or 'SIHAI65 RETURN {a} {b} {c} {d}' not in probe
             or 'if calendar.probe_needed && !restored' not in heartbeat
@@ -560,7 +572,7 @@ def check_scopes(mod, docs, base):
     if (heartbeat.count('calendar.probe_needed = false;') != 1
             or 'calendar.probe_needed = false;' not in heartbeat.partition('token.strip_prefix("ACK ")')[2]
             or 'line.strip_suffix(". SIHAI43 REANCHOR")' not in heartbeat
-            or 'self.reset_pending!=self.reset_seen' not in heartbeat
+            or 'self.reset_day!=self.reset_pending.then_some(day)' not in heartbeat
             or 'self.recovery_ack!=calendar.probe_needed' not in heartbeat
             or 'calendar.claim_request((year,month),id)?' not in heartbeat
             or 'self.requests.insert((slot,id))' not in schedule

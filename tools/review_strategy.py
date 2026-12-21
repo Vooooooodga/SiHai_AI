@@ -4,7 +4,7 @@ from collections import Counter
 from pathlib import Path
 import re
 
-LINE = re.compile(r'\[(\d+\.\d+\.\d+)\] Log effect, .*?\. SIHAI(39|44|40|43|50|58|65|68)? (.+)$')
+LINE = re.compile(r'\[(\d+\.\d+\.\d+)\] Log effect, .*?\. SIHAI(39|44|40|43|50|58|65|68|69)? (.+)$')
 TICKET = re.compile(r'[1-9]\d{2}')
 AXIS = {'civic':'home','lab':'lab','site':'edge','claim':'edge','pact':'exchange','firm':'exchange'}
 
@@ -137,7 +137,7 @@ def supported_input(facts, axis):
                 and not (unavailable | {'vacant_energy'}) & facts)
     return False
 
-def check_summary(log, expected):
+def check_summary(log, expected, windows):
     """Compare one finished coordinator report to its sibling game log."""
     if log.name!='game.log' or log.parent.name!='logs':
         raise SystemExit('Expected logs/game.log inside a finished isolated session')
@@ -152,6 +152,15 @@ def check_summary(log, expected):
         fields[key]=value
     if not re.fullmatch(r'\d+\.\d+\.\d+',fields.get('version','')):
         raise SystemExit('Missing version in session report')
+    if tuple(map(int,fields['version'].split('.'))) >= (0,69,0):
+        expected.update(windows)
+        # The log contains no OS read boundaries. Verify bounds only.
+        for key,total in [('wait_in_request_read','waiting_on_15'),('miss_in_request_read','unconfirmed_on_21')]:
+            value=fields.get(key,'')
+            if not re.fullmatch(r'[0-9]{1,10}',value) or int(value)>windows[total]:
+                raise SystemExit('Invalid observation count for '+key)
+    elif any(windows.values()):
+        raise SystemExit('Late confirmation window in an older session')
     if fields.get('plugin') not in ('win64-mt','arm64-six','arm64-distance-only'):
         raise SystemExit('Unverified plugin or exit')
     if fields.get('entry')=='menu':
@@ -172,6 +181,7 @@ def review(log, require_planner=False, required=(), require_readiness=False, req
     require_planner |= require_readiness or check_session
     require_sizes = check_session
     sizes,expired,bookends={},set(),[]
+    ack_days, reset_days, wait_slots, missed_slots = {}, {}, set(), set()
     announced_version=None
     totals = Counter()
     rows = {}
@@ -223,7 +233,7 @@ def review(log, require_planner=False, required=(), require_readiness=False, req
                     last_observed = slot
             match = LINE.search(line.strip())
             if not match:
-                if not finish and re.search(r'\] Log effect, .*?\. SIHAI(?:50|58|65|68|39_IMPORTED|39 (?:ADVICE|VETO|trade_\w+)|44 (?:EXCHANGE|QUESTION|PROJECT|PURPOSE|WORK))(?:\s|$)', line):
+                if not finish and re.search(r'\] Log effect, .*?\. SIHAI(?:50|58|65|68|69|39_IMPORTED|39 (?:ADVICE|VETO|trade_\w+)|44 (?:EXCHANGE|QUESTION|PROJECT|PURPOSE|WORK))(?:\s|$)', line):
                     issues.append(('?', 'incomplete observation or receipt'))
                 continue
             date, family, body = match.groups()
@@ -238,8 +248,13 @@ def review(log, require_planner=False, required=(), require_readiness=False, req
                 if body == 'REANCHOR':
                     totals['fresh handshake requested'] += 1
                     y,m,d = map(int,date.split('.'))
-                    if d!=14 or (epoch,y,m) not in challenge or (epoch,y,m) in reanchors:
+                    at=(epoch,y,m)
+                    if (d not in (14,20) or at not in challenge or at!=last_request or at in reanchors
+                            or at in receipts or at in probes or at in missed_slots or (d==14 and at in wait_slots)
+                            or '] Log effect, common/scripted_effects/sihai_runtime.txt:' not in line
+                            or f'file: sihai40_{y}_{m}.txt line: 1. SIHAI43 REANCHOR' not in line):
                         issues.append((date,'re-anchor outside a fresh challenge'))
+                    reset_days[at]=d
                     reanchors.add((epoch,y,m))
                 # A forward load also invalidates prior military tickets.
                 if body == 'RESUME' and 'sihai_start.txt line:' in line:
@@ -272,6 +287,19 @@ def review(log, require_planner=False, required=(), require_readiness=False, req
             last_observed = slot
             if family is None and tag=='START' and len(cells)==4:
                 announced_version=cells[1]
+            if family=='69':
+                if (len(cells)!=5 or slot!=last_request or challenge.get(slot)!=tuple(cells[1:])
+                        or slot in receipts or slot in probes or slot in missed_slots or slot in reanchors
+                        or '] Log effect, common/scripted_effects/sihai_runtime.txt:' not in line
+                        or 'file:  line: 1. SIHAI69 ' not in line):
+                    issues.append((date,'invalid pending request or source'))
+                elif tag=='WAIT' and day==15 and slot not in wait_slots:
+                    wait_slots.add(slot)
+                elif tag=='MISS' and day==21:
+                    missed_slots.add(slot)
+                else:
+                    issues.append((date,'duplicate or mistimed pending request'))
+                continue
             if family=='68':
                 require_sizes = require_planner = True
                 if (month not in (2,5,8,11) or slot not in challenge or slot in expired
@@ -279,7 +307,7 @@ def review(log, require_planner=False, required=(), require_readiness=False, req
                     issues.append((date,'wrong return authorization'))
                     continue
                 if tag=='SIZE':
-                    if (len(cells)!=6 or day!=14 or slot in sizes or slot in open_rows
+                    if (len(cells)!=6 or day!=ack_days.get(slot) or slot in sizes or slot in open_rows
                             or batches.get(slot)!='BEGIN'
                             or '] Log effect, common/scripted_effects/sihai_bridge.txt:' not in line
                             or f'file: sihai40_{year}_{month}.txt line: 1. SIHAI68 SIZE ' not in line
@@ -302,7 +330,8 @@ def review(log, require_planner=False, required=(), require_readiness=False, req
                     issues.append((date,'unmatched diagnostic receipt'))
                     continue
                 if tag=='PROBE':
-                    if (day!=14 or slot in probes or '] Log effect, common/scripted_effects/sihai_runtime.txt:' not in line
+                    if (day not in (14,20) or slot in missed_slots or (day==14 and slot in wait_slots)
+                            or slot in probes or slot in reanchors or '] Log effect, common/scripted_effects/sihai_runtime.txt:' not in line
                             or f'file: sihai40_{year}_{month}.txt line: 1. SIHAI65 PROBE ' not in line):
                         issues.append((date,'unexpected or duplicate diagnostic echo'))
                         continue
@@ -398,7 +427,7 @@ def review(log, require_planner=False, required=(), require_readiness=False, req
                     issues.append((date,'unexpected military feedback source'))
                     continue
                 elif tag=='FOLLOW':
-                    if (len(cells)!=10 or cells[1] not in ('press','relief') or day!=14
+                    if (len(cells)!=10 or cells[1] not in ('press','relief') or day!=ack_days.get(slot)
                             or batches.get(slot)!='BEGIN' or not all(TICKET.fullmatch(c) for c in cells[2:])):
                         issues.append((date,'invalid military follow-up'))
                         continue
@@ -444,7 +473,9 @@ def review(log, require_planner=False, required=(), require_readiness=False, req
                     last_request = slot
                     challenge[slot] = nonce
                 elif tag == 'ACK':
-                    if day != 14 or slot in receipts or slot in probes or challenge.get(slot)!=nonce:
+                    if (day not in (14,20) or slot in missed_slots or (day==14 and slot in wait_slots)
+                            or reset_days.get(slot,day)!=day or last_request!=slot
+                            or slot in receipts or slot in probes or challenge.get(slot)!=nonce):
                         issues.append((date,'unmatched monthly receipt'))
                     elif paused and (not return_for_request or slot not in reanchors or last_request!=slot):
                         issues.append((date,'planning resumed without an observed return and fresh re-anchor'))
@@ -453,18 +484,19 @@ def review(log, require_planner=False, required=(), require_readiness=False, req
                             restored.add(return_for_request)
                             paused = False
                         receipts.add(slot)
+                        ack_days[slot]=day
                         bookends.append(f'{year}.{month:02} '+' '.join(nonce))
                         last_confirmed = year*12 + month
                 else:
                     expected = None if tag=='BEGIN' else 'BEGIN'
-                    if month not in (2,5,8,11) or day!=14 or slot not in receipts or challenge.get(slot)!=nonce or batches.get(slot)!=expected:
+                    if month not in (2,5,8,11) or day!=ack_days.get(slot) or slot not in receipts or challenge.get(slot)!=nonce or batches.get(slot)!=expected:
                         issues.append((date,'invalid quarterly sequence'))
                     else:
                         batches[slot]=tag
                 totals[tag] += 1
                 continue
             if family == '39' and tag not in ('ADVICE','VETO'):
-                if day != 14 or batches.get(slot) != 'BEGIN' or slot in sizes:
+                if day != ack_days.get(slot) or batches.get(slot) != 'BEGIN' or slot in sizes:
                     issues.append((date,'observation outside export'))
                 if tag == 'ROW':
                     batch_rows[slot] += 1
@@ -881,7 +913,8 @@ def review(log, require_planner=False, required=(), require_readiness=False, req
             expected['version']=announced_version
         else:
             print('No campaign START version in game.log. Package version from report only.')
-        check_summary(log,expected)
+        check_summary(log,expected,dict(waiting_on_15=len(wait_slots),
+                      confirmed_on_20=sum(day==20 for day in ack_days.values()),unconfirmed_on_21=len(missed_slots)))
     if receipts_only:
         print('Delivery only. No conclusion about empire actions or outcomes.')
         return

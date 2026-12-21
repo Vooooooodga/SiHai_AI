@@ -1,2 +1,4 @@
 on_war_entered = { events = { sihaiwater.563 } }
 on_war_beginning = { events = { sihaiwater.563 } }
+on_sign_non_aggression_pact = { events = { sihaiwater.6900 } }
+on_new_country_selected = { events = { sihaiwater.6901 } }

@@ -6,6 +6,119 @@ sh_trend_clear_axis = {
     remove_country_flag = sh_trend_$AXIS$_even@$PEER$
     remove_country_flag = sh_trend_$AXIS$_slip@$PEER$
     remove_country_flag = sh_trend_$AXIS$_gap@$PEER$
+    # A lapsed military reading or a pact with the watched country
+    # breaks the preparation chain even if visibility later returns.
+    if = {
+        limit = {
+            OR = { has_country_flag = sh_mask45_watch has_country_flag = sh_mask45_surge }
+            has_country_flag = sh_mask45_peer@$PEER$
+            OR = {
+                NOT = { sh_trend_fresh = { PEER = $PEER$ INTEL = relative_fleet } }
+                NOT = { is_neighbor_of = $PEER$ }
+                has_truce = $PEER$
+                has_commercial_pact = $PEER$
+                has_defensive_pact = $PEER$
+                has_non_aggression_pact = $PEER$
+                has_research_agreement = $PEER$
+                is_in_federation_with = $PEER$
+            }
+        }
+        # This is already the fourth scripted-effect level on contact loss.
+        # Release the live gates in place. Keep the original peer lock.
+        remove_country_flag = sh_mask45_watch
+        remove_country_flag = sh_mask45_surge
+        remove_country_flag = sh_mask45_low
+        remove_country_flag = sh_mask45_buffer
+        remove_country_flag = sh_mask39_pending
+        remove_country_flag = sh_mask39_yard
+        remove_country_flag = sh_mask39_launch
+        remove_country_flag = sh_veil45_pending
+        if = { limit = { is_variable_set = sh_mask69_power } clear_variable = sh_mask69_power }
+    }
+    # An economy-only loss of intel must not invalidate a fleet observation.
+    if = {
+        limit = {
+            NOR = {
+                has_country_flag = sh_trend_fleet_lead@$PEER$
+                has_country_flag = sh_trend_fleet_even@$PEER$
+                has_country_flag = sh_trend_fleet_slip@$PEER$
+                has_country_flag = sh_trend_fleet_gap@$PEER$
+            }
+        }
+        remove_country_flag = sh_trend69_cut@$PEER$
+        remove_country_flag = sh_trend69_race@$PEER$
+        if = {
+            limit = { has_country_flag = sh_trend69_peer@$PEER$ }
+            remove_country_flag = sh_trend69_peer@$PEER$
+            remove_country_flag = sh_trend69_live
+            if = { limit = { is_variable_set = sh_trend69_floor } clear_variable = sh_trend69_floor }
+            if = { limit = { is_variable_set = sh_trend69_high } clear_variable = sh_trend69_high }
+        }
+    }
+}
+
+sh_trend69_release = {
+    remove_country_flag = sh_trend69_live
+    if = { limit = { is_variable_set = sh_trend69_floor } clear_variable = sh_trend69_floor }
+    if = { limit = { is_variable_set = sh_trend69_high } clear_variable = sh_trend69_high }
+}
+
+# A relative loss is ambiguous. Keep one dated comparison of OUR military
+# strength, bound to one neighbour. Never inspect a neighbour's raw power.
+# Other peers can still use relative tiers without borrowing this evidence.
+sh_trend69_measure = {
+    remove_country_flag = sh_trend69_cut@from
+    remove_country_flag = sh_trend69_race@from
+    if = {
+        limit = {
+            has_country_flag = sh_trend69_live
+            has_country_flag = sh_trend69_peer@from
+        }
+        if = {
+            limit = {
+                OR = { has_country_flag = sh_trend_fleet_lead@from has_country_flag = sh_trend_fleet_even@from }
+                relative_power = { who = from category = fleet value < equivalent }
+                is_variable_set = sh_trend69_floor
+                is_variable_set = sh_trend69_high
+            }
+            if = {
+                limit = { check_variable = { which = sh_trend69_floor value >= trigger:fleet_power } }
+                set_timed_country_flag = { flag = sh_trend69_cut@from days = 310 }
+                log = "SIHAI TREND behind after local losses"
+            }
+            else_if = {
+                limit = { check_variable = { which = sh_trend69_high value <= trigger:fleet_power } }
+                set_timed_country_flag = { flag = sh_trend69_race@from days = 310 }
+                log = "SIHAI TREND behind despite local growth"
+            }
+        }
+        remove_country_flag = sh_trend69_peer@from
+        sh_trend69_release = yes
+    }
+    if = {
+        limit = {
+            NOT = { has_country_flag = sh_trend69_live }
+            relative_power = { who = from category = fleet value >= equivalent }
+            fleet_power > 0
+        }
+        set_variable = { which = sh_trend69_floor value = trigger:fleet_power }
+        set_variable = { which = sh_trend69_high value = sh_trend69_floor }
+        multiply_variable = { which = sh_trend69_floor value = 0.80 }
+        multiply_variable = { which = sh_trend69_high value = 1.20 }
+        set_timed_country_flag = { flag = sh_trend69_live days = 450 }
+        set_timed_country_flag = { flag = sh_trend69_peer@from days = 450 }
+    }
+}
+
+# Retire discretionary preparations at war entry and exit. Let old pair
+# baselines age out without walking contacts, touching claims or moving fleets.
+sh_trend69_suspend = {
+    sh_mask45_clear = yes
+    sh_trend69_release = yes
+    remove_country_flag = sh_trend_ports
+    remove_country_flag = sh_trend_patrol
+    remove_country_flag = sh_trend69_regroup
+    set_timed_country_flag = { flag = sh_trend69_regroup days = 451 }
 }
 
 sh_trend_sample = {
@@ -67,6 +180,14 @@ sh_trend_observe = {
             is_at_war = no
             from = { sh_pressure = yes }
             NOT = { has_truce = from }
+            NOT = { has_country_flag = sh_trend69_regroup }
+        }
+        if = {
+            limit = {
+                NOT = { has_country_flag = sh_trend_rest@from }
+                sh_trend_fresh = { PEER = from INTEL = relative_fleet }
+            }
+            sh_trend69_measure = yes
         }
         sh_trend_sample = { AXIS = fleet INTEL = relative_fleet }
         sh_trend_sample = { AXIS = economy INTEL = intel_economy_relative_power }
@@ -97,6 +218,7 @@ sh_trend_defence = {
                         has_country_flag = sh_trend_fleet_slip@prev
                     }
                     has_country_flag = sh_defend@prev
+                    sh_trend69_remaining = { PEER = prev DAYS = 55 }
                     sh_trend_fresh = { PEER = prev INTEL = relative_fleet }
                     relative_power = { who = prev category = fleet value < equivalent }
                 }
@@ -105,6 +227,7 @@ sh_trend_defence = {
                 random_list = {
                     35 = {
                         modifier = { factor = 1.6 is_pacifist = yes }
+                        modifier = { factor = 1.4 has_country_flag = sh_trend69_cut@prev }
                         modifier = { factor = 1.3 has_country_flag = sh_home_breached }
                         modifier = {
                             factor = 1.4
@@ -124,7 +247,16 @@ sh_trend_defence = {
                             NOR = { has_country_flag = sh_lost_to@prev has_country_flag = sh_repeated_claim@prev }
                         }
                         modifier = { factor = 1.55 is_militarist = yes }
-                        modifier = { factor = 1.35 has_country_flag = sh_edge_gap }
+                        modifier = { factor = 1.35 has_country_flag = sh_edge_gap has_country_flag = sh_edge_check@prev }
+                        modifier = { factor = 1.5 has_country_flag = sh_trend69_race@prev }
+                        modifier = {
+                            factor = 0
+                            OR = {
+                                has_country_flag = sh_trend69_cut@prev
+                                used_naval_capacity_percent >= 0.85
+                                sh_yard_alternative = no
+                            }
+                        }
                         set_timed_country_flag = { flag = sh_trend_patrol days = 55 }
                         set_timed_country_flag = { flag = sh_trend_posture@prev days = 55 }
                         country_event = { id = sihaiwater.426 days = 25 scopes = { from = prev } }

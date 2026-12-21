@@ -6,7 +6,7 @@ use std::{
 };
 
 type ResultOf<T> = Result<T, &'static str>;
-pub(super) const VERSION: &str = "0.68.0";
+pub(super) const VERSION: &str = "0.69.0";
 
 // Each session is a new Stellaris userdir, independent of launcher language.
 const SETTINGS: &[u8] = b"language=\"l_simp_chinese\"\ngraphics=\n{\n\tsize=\n\t{\n\t\tx=1280\n\t\ty=800\n\t}\n\tgui_scale=1.000000\n\trefreshRate=120\n\tfullScreen=no\n\tborderless=no\n\tdisplay_index=0\n\tvsync=yes\n}\nautosave=0\n";

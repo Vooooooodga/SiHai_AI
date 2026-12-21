@@ -1,4 +1,4 @@
-"""Make a 0.68.0 source archive or a native Windows playtest. Never invoke the launcher."""
+"""Make a 0.69.0 source archive or a native Windows playtest. Never invoke the launcher."""
 import argparse
 import io
 import os
@@ -8,11 +8,11 @@ import stat
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = '0.68.0'
+VERSION = '0.69.0'
 LAUNCHER = 'run-playtest.command'
 WIN_LAUNCHER = 'run-playtest.cmd'
 GUIDE = 'PLAYTEST.zh.md'
-RUST = {'sidecar/' + stem + '.rs' for stem in ('bridge', 'heartbeat', 'local_rules', 'menu', 'planner', 'profile', 'runtime', 'schedule', 'strategy')}
+RUST = {'sidecar/' + stem + '.rs' for stem in ('bridge', 'heartbeat', 'link_report', 'local_rules', 'menu', 'planner', 'profile', 'runtime', 'schedule', 'strategy')}
 # The offline observer and historical README may exist in the tree, never in the ZIP.
 EXCLUDED = {'sidecar/observe.py', 'sidecar/README.zh.md'}
 LANGUAGES = 'braz_por english french german japanese korean polish russian simp_chinese spanish'.split()

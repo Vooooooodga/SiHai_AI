@@ -45,6 +45,22 @@ sh_runtime40_ping = {
         log = "SIHAI40 PING \\[This.sh_runtime40_a] \\[This.sh_runtime40_b] \\[This.sh_runtime40_c] \\[This.sh_runtime40_d]"
     }
 }
+# The same dated file may be consulted again on the 20th. Only a still
+# waiting, unconsumed request can reach either of these local notices.
+# Neither creates a new ticket or grants authority to the planner.
+sh_runtime69_wait = {
+    if = {
+        limit = { is_multiplayer = no is_ai = no is_country_type = default has_country_flag = sh_runtime40_wait }
+        log = "SIHAI69 WAIT \\[This.sh_runtime40_a] \\[This.sh_runtime40_b] \\[This.sh_runtime40_c] \\[This.sh_runtime40_d]"
+    }
+}
+sh_runtime69_close = {
+    if = {
+        limit = { is_multiplayer = no is_ai = no is_country_type = default has_country_flag = sh_runtime40_wait }
+        log = "SIHAI69 MISS \\[This.sh_runtime40_a] \\[This.sh_runtime40_b] \\[This.sh_runtime40_c] \\[This.sh_runtime40_d]"
+        sh_runtime40_clear = yes
+    }
+}
 # This path never grants a lease, recruits a country or exports a batch.
 # Day 28 will contain a diagnostic log entry only, if the echo arrives.
 sh_runtime65_check = {

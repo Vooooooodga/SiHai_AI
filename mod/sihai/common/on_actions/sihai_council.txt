@@ -1,2 +1,4 @@
 on_agenda_finished = { events = { sihaiwater.290 } }
 on_tradition_picked = { events = { sihaiwater.292 } }
+on_ascension_perk_picked = { events = { sihaiwater.292 } }
+on_election_ended = { events = { sihaiwater.292 } }

@@ -143,6 +143,7 @@ country_event = {
         sh_w30_bind = yes
         sh_w30_cancel = yes
         sh_war58_change = yes
+        sh_trend69_suspend = yes
         if = {
             limit = { is_nomadic = no is_at_war = yes }
             sh_basic34_tick = yes
@@ -287,6 +288,7 @@ country_event = {
     trigger = { has_global_flag = sh_runtime40_ready sh_028_active = yes exists = from }
     immediate = {
         sh_war58_change = yes
+        sh_trend69_suspend = yes
         sh_arms39_retire_war = yes
         remove_country_flag = sh_restore64_due
         log = "SIHAI FRONT exit [Root.GetName]"
@@ -539,6 +541,10 @@ country_event = {
             # Leave the original expiry unchanged. Any subsequent launch
             # is only a local production observation, never proof of stealth.
             set_timed_country_flag = { flag = sh_mask39_yard days = 210 }
+            if = {
+                limit = { is_variable_set = sh_mask69_power }
+                set_timed_country_flag = { flag = sh_mask69_recheck@from days = 295 }
+            }
             log = "SIHAI MASK original contact confirmed [Root.GetName] / [From.GetName]"
         }
         else = {

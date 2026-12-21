@@ -60,9 +60,46 @@ country_event = {
         sh_council63_remember = { TOPIC = psionic_supremacy_instrument RESULT = psionic_supremacy_finish_instrument }
         sh_council63_remember = { TOPIC = psionic_supremacy_eater RESULT = psionic_supremacy_finish_eater }
         sh_council63_remember = { TOPIC = psionic_supremacy_whisperers RESULT = psionic_supremacy_finish_whisperers }
+        # An upgraded save can still have a stock cooldown with no
+        # visible result. Wait once and keep tracking both DLC variants.
+        if = {
+            limit = { NOT = { has_country_flag = sh_council69_seen } }
+            set_country_flag = sh_council69_seen
+            set_timed_country_flag = { flag = sh_council69_warmup days = 10830 }
+        }
+        sh_council28_remember = { TOPIC = we_come_in_peace }
+        sh_council28_remember = { TOPIC = we_come_in_peace_forceofwill }
+        sh_council28_remember = { TOPIC = display_of_power }
+        sh_council28_remember = { TOPIC = display_of_power_forceofwill }
+        sh_council28_remember = { TOPIC = open_arms }
+        sh_council28_remember = { TOPIC = open_arms_forceofwill }
+        sh_council28_remember = { TOPIC = strong_on_our_own }
+        sh_council28_remember = { TOPIC = strong_on_our_own_forceofwill }
+        sh_council28_remember = { TOPIC = give_and_take }
+        sh_council28_remember = { TOPIC = give_and_take_forceofwill }
+        sh_council28_remember = { TOPIC = preserve_the_order }
+        sh_council28_remember = { TOPIC = preserve_the_order_forceofwill }
+        sh_council28_remember = { TOPIC = a_higher_purpose }
+        sh_council28_remember = { TOPIC = a_higher_purpose_forceofwill }
+        sh_council28_remember = { TOPIC = progressive_growth }
+        sh_council28_remember = { TOPIC = progressive_growth_forceofwill }
+        sh_council28_remember = { TOPIC = gestalt_boost_growth }
+        sh_council28_remember = { TOPIC = gestalt_boost_cognitive }
+        sh_council28_remember = { TOPIC = gestalt_boost_regulatory }
+        sh_council28_remember = { TOPIC = gestalt_boost_legion }
+        sh_council28_remember = { TOPIC = self_maintenance }
+        sh_council28_remember = { TOPIC = open_markets }
         # Give vanilla time to clear the launched agenda. Never replace
         # an agenda already selected by the AI in the meantime.
-        country_event = { id = sihaiwater.291 days = 1 }
+        if = {
+            limit = {
+                is_difficulty > 2
+                is_nomadic = no
+                NOR = { has_country_flag = sh_council69_review has_country_flag = sh_council28_pause }
+            }
+            set_timed_country_flag = { flag = sh_council69_review days = 2 }
+            country_event = { id = sihaiwater.291 days = 1 }
+        }
     }
 }
 country_event = {
@@ -90,6 +127,7 @@ country_event = {
             sh_council47_purity = yes
             sh_council_swarm = yes
             sh_psi63_case = yes
+            sh_council69_voice = yes
         }
     }
     immediate = {
@@ -182,16 +220,40 @@ country_event = {
                 modifier = { factor = 1.3 has_valid_civic = civic_private_prospectors }
                 sh_council28_select = { TOPIC = superior_colonies }
             }
+            32 = {
+                modifier = { factor = 0 sh_council69_voice = no }
+                modifier = { factor = 1.4 has_country_flag = sh_new_mandate }
+                sh_council69_choose = yes
+            }
             15 = { log = "SIHAI COUNCIL [Root.GetName] deferred to vanilla" }
         }
         set_timed_country_flag = { flag = sh_council28_pause days = 180 }
     }
 }
-# New traditions can open choices during a vacancy. No polling.
+# Tradition/perk unlocks and elections can change the options in a vacancy.
+# Coalesce same-day callbacks. Count votes in .124 (day 2) before acting.
 country_event = {
     id = sihaiwater.292
     hide_window = yes
     is_triggered_only = yes
-    trigger = { has_global_flag = sh_runtime40_ready sh_028_active = yes has_paragon_dlc = yes has_agenda_selected = no }
-    immediate = { country_event = { id = sihaiwater.291 days = 1 } }
+    trigger = {
+        has_global_flag = sh_runtime40_ready
+        sh_028_active = yes
+        has_paragon_dlc = yes
+        is_difficulty > 2
+        is_nomadic = no
+        has_agenda_selected = no
+        NOR = { has_country_flag = sh_council69_review has_country_flag = sh_council28_pause }
+    }
+    immediate = {
+        if = {
+            limit = { OR = { has_country_flag = sh_vote_open has_country_flag = sh_counting } }
+            set_timed_country_flag = { flag = sh_council69_review days = 4 }
+            country_event = { id = sihaiwater.291 days = 3 }
+        }
+        else = {
+            set_timed_country_flag = { flag = sh_council69_review days = 2 }
+            country_event = { id = sihaiwater.291 days = 1 }
+        }
+    }
 }

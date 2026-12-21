@@ -2,6 +2,7 @@
 //! bridge --play SOURCE NEW_PROFILE PROTECTED_ENTRY FIRST_YEAR YEARS TIMEOUT_SECONDS
 mod runtime;
 mod heartbeat;
+mod link_report;
 mod profile;
 mod local_rules;
 mod schedule;
@@ -413,6 +414,20 @@ fn desktop() -> Result<(), &'static str> {
 fn main() -> Result<(), &'static str> {
     let mut args = env::args_os().skip(1);
     let first = args.next();
+    if first.as_deref()==Some(std::ffi::OsStr::new("--link-report")) {
+        let name=args.next().ok_or("请指定 logs/game.log")?;
+        if args.next().is_some() {return Err("只检查一份日志");}
+        return link_report::show(std::path::Path::new(&name));
+    }
+    #[cfg(windows)]
+    if let Some(file)=first.as_deref().map(std::path::Path::new).filter(|path|
+        path.file_name()==Some(std::ffi::OsStr::new("game.log"))) {
+        let answer=if args.next().is_some() {Err("一次只拖入一份日志")} else {link_report::show(file)};
+        if let Err(message)=answer {eprintln!("未生成摘要　{message}");}
+        eprintln!("仅查看连接记录，没有启动游戏。按回车关闭。");
+        let _=std::io::stdin().read_line(&mut String::new());
+        return answer;
+    }
     #[cfg(windows)]
     if first.is_none() { return desktop(); }
     let mode = match first.as_deref().and_then(|mode| mode.to_str()) {

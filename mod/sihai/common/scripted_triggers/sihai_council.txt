@@ -9,7 +9,7 @@ sh_council28_room = {
     has_paragon_dlc = yes
     OR = {
         AND = { is_regular_empire = yes is_gestalt = no }
-        AND = { is_machine_empire = yes has_machine_age_dlc = yes }
+        AND = { is_gestalt = yes OR = { is_hive_empire = yes is_machine_empire = yes } }
     }
     is_nomadic = no
     has_agenda_selected = no
@@ -327,9 +327,13 @@ sh_council_swarm = {
 
 # Default-cooldown ascension agendas in 02_council_agendas_ascensions.
 # Old campaigns need one full observed cooldown before picking these.
+# Organic hives can use the same biological/cyborg agendas as regular
+# organics. Wilderness and machines have separate stock eligibility.
 sh_council47_path = {
-    is_regular_empire = yes
-    is_gestalt = no
+    OR = {
+        AND = { is_regular_empire = yes is_gestalt = no }
+        AND = { is_hive_empire = yes is_wilderness_empire = no }
+    }
     is_machine_empire = no
     is_individual_machine = no
     is_natural_design_empire = no
@@ -420,9 +424,22 @@ sh_council47_implants = {
     }
 }
 
+# Stock synthetic_yield also covers machine intelligences with the old
+# Synthetics tradition when Machine Age is absent. Never admit a hive.
 sh_council47_assembly = {
     has_tradition = tr_synthetics_adopt
-    sh_council47_path = yes
+    OR = {
+        AND = { is_regular_empire = yes is_individual_machine = no }
+        AND = {
+            is_machine_empire = yes
+            has_machine_age_dlc = no
+            num_assigned_jobs = { job = replicator value >= 100 }
+        }
+    }
+    is_natural_design_empire = no
+    has_psionic_ascension = no
+    has_country_flag = sh_council47_observed
+    NOT = { has_country_flag = sh_council47_warmup }
     NOR = {
         has_genetic_ascension = yes
         has_cybernetic_ascension = yes
@@ -562,5 +579,197 @@ sh_council39_colonies = {
             ai_colonize_plans > 0
             any_owned_fleet = { is_ship_class = shipclass_colonizer is_controlled_by = root is_in_combat = no }
         }
+    }
+}
+
+# Country only. The council acts on its own needs in an otherwise vacant
+# slot. No new tradition, ideology, authority, faction or launch is granted.
+# Treat base/FoW agendas as a common family through DLC or ideology changes.
+# In a parliamentary system and during a democratic handover a matching
+# councillor must back the proposal, even if this ethic is nationally held.
+sh_council69_ethic = {
+    is_regular_empire = yes
+    is_gestalt = no
+    NOR = {
+        has_country_flag = sh_council28_lock_$TOPIC$
+        has_country_flag = sh_council28_lock_$TOPIC$_forceofwill
+        has_modifier = agenda_$TOPIC$_finish
+        has_modifier = agenda_$TOPIC$_forceofwill_finish
+    }
+    OR = {
+        is_ethic_represented_on_council = $ETHIC$
+        NOR = {
+            has_valid_civic = civic_parliamentary_system
+            AND = {
+                is_democratic_authority = yes
+                OR = { has_country_flag = sh_new_mandate has_country_flag = sh_bloc_changed }
+            }
+        }
+    }
+}
+sh_council69_we_come_in_peace = {
+    is_pacifist = yes
+    sh_council69_ethic = { TOPIC = we_come_in_peace ETHIC = ethic_pacifist }
+    sh_speaker = yes
+    used_naval_capacity_percent < 0.60
+    NOR = { has_country_flag = sh_border_risk has_country_flag = sh_recent_defeat }
+    OR = { has_federation = yes num_commercial_pacts > 0 }
+}
+sh_council69_display_of_power = {
+    is_militarist = yes
+    sh_council69_ethic = { TOPIC = display_of_power ETHIC = ethic_militarist }
+    used_naval_capacity_percent >= 0.35
+    OR = {
+        has_country_flag = sh_recent_defeat
+        has_country_flag = sh_line_refit
+        AND = { has_country_flag = sh_aim31_edge has_valid_civic = civic_barbaric_despoilers }
+    }
+}
+sh_council69_open_arms = {
+    is_xenophile = yes
+    sh_council69_ethic = { TOPIC = open_arms ETHIC = ethic_xenophile }
+    sh_speaker = yes
+    has_monthly_income = { resource = trade value > 0 }
+    OR = { num_commercial_pacts > 0 has_country_flag = sh_aim31_exchange }
+}
+sh_council69_strong_on_our_own = {
+    is_xenophobe = yes
+    sh_council69_ethic = { TOPIC = strong_on_our_own ETHIC = ethic_xenophobe }
+    is_individual_machine = no
+    resource_income_compare = { resource = trade value > 15 }
+    NOT = { has_country_flag = sh_aim31_exchange }
+    sh_council47_hiring = yes
+}
+sh_council69_give_and_take = {
+    is_egalitarian = yes
+    sh_council69_ethic = { TOPIC = give_and_take ETHIC = ethic_egalitarian }
+    exists = ruler.pop_faction
+    OR = {
+        has_country_flag = sh_bloc_changed
+        ruler.pop_faction = { faction_approval < 0.5 }
+    }
+}
+sh_council69_preserve_the_order = {
+    is_authoritarian = yes
+    sh_council69_ethic = { TOPIC = preserve_the_order ETHIC = ethic_authoritarian }
+    OR = {
+        AND = { resource_income_compare = { resource = energy value < 12 } num_assigned_jobs = { job = technician value >= 100 } }
+        AND = { resource_income_compare = { resource = minerals value < 12 } num_assigned_jobs = { job = miner value >= 100 } }
+        AND = { country_uses_food = yes resource_income_compare = { resource = food value < 8 } num_assigned_jobs = { job = farmer value >= 100 } }
+    }
+}
+sh_council69_a_higher_purpose = {
+    is_spiritualist = yes
+    sh_council69_ethic = { TOPIC = a_higher_purpose ETHIC = ethic_spiritualist }
+    any_owned_colony = {
+        exists = planet
+        planet = { is_controlled_by = root is_occupied_flag = no is_under_colonization = no planet_stability < 50 }
+    }
+}
+sh_council69_progressive_growth = {
+    is_materialist = yes
+    sh_council69_ethic = { TOPIC = progressive_growth ETHIC = ethic_materialist }
+    OR = { is_individual_machine = yes has_policy_flag = robots_allowed }
+    resource_income_compare = { resource = energy value > 5 }
+    OR = {
+        num_assigned_jobs = { job = roboticist value >= 100 }
+        is_researching_technology = tech_robotic_workers
+        is_researching_technology = tech_robomodding_m
+    }
+    sh_council47_hiring = yes
+}
+
+# Same potential and allow as the stock Synchronicity node agendas.
+# A missing node or one already near the skill ceiling has lower need.
+sh_council69_node = {
+    is_gestalt = yes
+    has_tradition = tr_synchronicity_adopt
+    NOR = {
+        has_country_flag = sh_council28_lock_gestalt_boost_$NODE$
+        has_modifier = agenda_gestalt_boost_$NODE$_finish
+    }
+    any_owned_leader = { is_councilor_type = councilor_gestalt_$NODE$ has_base_skill < 8 }
+}
+sh_council69_gestalt_boost_growth = {
+    sh_council69_node = { NODE = growth }
+    OR = { has_country_flag = sh_aim31_home ai_colonize_plans > 0 }
+    sh_council47_hiring = yes
+}
+sh_council69_gestalt_boost_cognitive = {
+    sh_council69_node = { NODE = cognitive }
+    is_researching_any_technology = yes
+    OR = { has_country_flag = sh_aim31_lab has_country_flag = sh_bill_lab sh_psi63_research = yes }
+}
+sh_council69_gestalt_boost_regulatory = {
+    sh_council69_node = { NODE = regulatory }
+    OR = {
+        has_country_flag = sh_previous_shortfall
+        any_owned_colony = {
+            exists = planet
+            planet = { is_controlled_by = root is_occupied_flag = no is_under_colonization = no planet_stability < 50 }
+        }
+    }
+}
+sh_council69_gestalt_boost_legion = {
+    sh_council69_node = { NODE = legion }
+    OR = {
+        has_country_flag = sh_recent_defeat
+        has_country_flag = sh_line_refit
+        AND = { has_country_flag = sh_aim31_edge used_naval_capacity_percent >= 0.50 }
+    }
+}
+sh_council69_self_maintenance = {
+    is_machine_empire = yes
+    has_tradition = tr_versatility_adopt
+    NOR = {
+        has_country_flag = sh_council28_lock_self_maintenance
+        has_modifier = agenda_self_maintenance_finish
+    }
+    OR = {
+        any_owned_colony = {
+            exists = planet
+            planet = { is_controlled_by = root is_occupied_flag = no is_under_colonization = no free_amenities < 0 }
+        }
+        AND = {
+            num_assigned_jobs = { job = replicator value >= 100 }
+            sh_settle39_margin = yes
+            sh_council47_hiring = yes
+        }
+    }
+}
+sh_council69_open_markets = {
+    is_regular_empire = yes
+    has_tradition = tr_mercantile_adopt
+    NOR = {
+        has_valid_civic = civic_criminal_heritage
+        has_country_flag = sh_council28_lock_open_markets
+        has_modifier = agenda_open_markets_finish
+    }
+    sh_speaker = yes
+    num_commercial_pacts > 0
+    has_monthly_income = { resource = trade value > 0 }
+}
+sh_council69_voice = {
+    has_country_flag = sh_council69_seen
+    NOR = {
+        has_country_flag = sh_council69_warmup
+        has_country_flag = sh_counting
+        has_country_flag = sh_vote_open
+    }
+    OR = {
+        sh_council69_we_come_in_peace = yes
+        sh_council69_display_of_power = yes
+        sh_council69_open_arms = yes
+        sh_council69_strong_on_our_own = yes
+        sh_council69_give_and_take = yes
+        sh_council69_preserve_the_order = yes
+        sh_council69_a_higher_purpose = yes
+        sh_council69_progressive_growth = yes
+        sh_council69_gestalt_boost_growth = yes
+        sh_council69_gestalt_boost_cognitive = yes
+        sh_council69_gestalt_boost_regulatory = yes
+        sh_council69_gestalt_boost_legion = yes
+        sh_council69_self_maintenance = yes
+        sh_council69_open_markets = yes
     }
 }

@@ -23,11 +23,21 @@ pub(super) struct Lease {
     confirmed: Option<(u32,u32)>,
     check: Option<Check>,
     reset_pending: bool,
-    reset_seen: bool,
+    reset_day: Option<u32>,
+    ack_day: Option<u32>,
+    waiting: bool,
+    missed: bool,
     recovery_ack: bool,
 }
 
 impl Lease {
+    fn possible_day(&self, day:u32) -> bool {
+        !self.missed && (day==20 || day==14 && !self.waiting)
+    }
+    pub(super) fn same_export_day(&self,y:u32,m:u32,d:u32) -> bool {
+        if self.authorized(y,m) { self.ack_day==Some(d) }
+        else { self.issued.is_some_and(|(a,b,_)|(y,m)==(a,b)) && self.possible_day(d) }
+    }
     pub(super) fn established(&self) -> bool { self.confirmed.is_some() }
     pub(super) fn start(&mut self, first: (u32,u32)) -> Result<()> {
         if self.initial.is_some() { return Err("second load requires a fresh session"); }
@@ -55,13 +65,14 @@ impl Lease {
                   runtime: &mut Runtime, closing: bool) -> Result<()> {
         let (year,month,day) = date(prefix)?;
         let (action, fields) = token.split_once(' ').ok_or("missing diagnostic ticket")?;
+        let possible=self.possible_day(day);
         let check = self.check.as_mut().ok_or("unsolicited diagnostic receipt")?;
         if !calendar.probe_needed || check.slot!=(year,month) || check.id!=ticket(fields)? {
             return Err("wrong return-path check");
         }
         let quarterly = matches!(month,2|5|8|11);
         match action {
-            "PROBE" if day==14 && check.phase==Phase::Sent
+            "PROBE" if possible && check.phase==Phase::Sent
                 && prefix.contains("] Log effect, common/scripted_effects/sihai_runtime.txt:")
                 && prefix.ends_with(&format!("file: sihai40_{year}_{month}.txt line: 1")) => {
                 if closing { return Err("return-path check interrupted by shutdown"); }
@@ -90,6 +101,36 @@ impl Lease {
     }
     pub(super) fn line(&mut self, line: &str, calendar: &mut Calendar, first: u32, last: u32,
                        runtime: &mut Runtime, closing: bool) -> Result<()> {
+        if let Some((prefix,token))=line.split_once(". SIHAI69 ") {
+            let (year,month,day)=date(prefix)?;
+            let (stage,fields)=token.split_once(' ').ok_or("incomplete connection window record")?;
+            let id=ticket(fields)?;
+            let checking=self.check.is_some_and(|c| c.phase==Phase::Sent && c.slot==(year,month) && c.id==id);
+            if !prefix.contains("] Log effect, common/scripted_effects/sihai_runtime.txt:")
+                || !prefix.ends_with("file:  line: 1")
+                || !(checking || self.awaiting(year,month,id)) || self.missed || self.reset_day.is_some() {
+                return Err("unexpected connection window record");
+            }
+            match (stage,day) {
+                ("WAIT",15) if !self.waiting => {
+                    self.waiting=true;
+                    calendar.counts.late_windows+=1;
+                    eprintln!("{year}.{month:02}.15 本月首次确认未到，20 日再检查同一份请求。");
+                }
+                ("MISS",21) => {
+                    self.missed=true;
+                    calendar.counts.missed_windows+=1;
+                    eprintln!("{year}.{month:02}.21 本月未能确认，等待下月新请求。");
+                    // The 28th is still scheduled by the engine. Supply a
+                    // harmless placeholder, never a late strategy or probe.
+                    if !closing && matches!(month,2|5|8|11) {
+                        calendar.close_unconfirmed(year,month)?;
+                    }
+                }
+                _ => return Err("invalid connection window order"),
+            }
+            return Ok(());
+        }
         if let Some((prefix,token)) = line.split_once(". SIHAI65 ") {
             return self.diagnostic(prefix,token,calendar,runtime,closing);
         }
@@ -97,13 +138,13 @@ impl Lease {
             let (year,month,day) = date(prefix)?;
             // The game emits this immediately before ACK, only when the
             // dated request called for resetting stale strategic state.
-            if day!=14 || !self.reset_pending || self.reset_seen
+            if !self.possible_day(day) || !self.reset_pending || self.reset_day.is_some()
                 || !self.issued.is_some_and(|(y,m,_)| (y,m)==(year,month))
                 || !prefix.contains("] Log effect, common/scripted_effects/sihai_runtime.txt:")
                 || !prefix.ends_with(&format!("file: sihai40_{year}_{month}.txt line: 1")) {
                 return Err("unexpected activation reset");
             }
-            self.reset_seen = true;
+            self.reset_day = Some(day);
             return Ok(());
         }
         let Some((prefix,token)) = line.split_once(". SIHAI40 ") else { return Ok(()) };
@@ -133,6 +174,9 @@ impl Lease {
             // A load clears the lease, not the evidence that this exact
             // dated ticket has already opened a request in this process.
             calendar.claim_request((year,month),id)?;
+            self.waiting=false;
+            self.missed=false;
+            self.reset_day=None;
             let restored = calendar.probe_needed && self.check.is_some_and(|check|
                 check.phase==Phase::Returned && check.slot.0*12+check.slot.1+1==now);
             if self.recovery_ack {
@@ -169,7 +213,11 @@ impl Lease {
             if rewind || skipped {
                 if skipped {
                     calendar.check_gap(self)?;
-                    eprintln!("检测到游戏月份跳过，取消尚未确认的建议。");
+                    if let Some((y,m,_))=self.issued {
+                        eprintln!("{y}.{m:02} 的请求未获确认，改用 {year}.{month:02} 的新请求。");
+                    } else {
+                        eprintln!("{year}.{month:02} 月度记录不连续，等待新的确认。");
+                    }
                 } else {
                     calendar.discard_timeline(self)?;
                 }
@@ -187,7 +235,11 @@ impl Lease {
                 _ => return Err("missing initial, repeated, reversed or excessive month gap"),
             };
             if gap {
-                eprintln!("{year}.{month:02} 连接中断，已取消旧请求，等待游戏重新确认。");
+                if let Some((y,m,_))=self.issued {
+                    eprintln!("{y}.{m:02} 未见确认，本月按新请求处理。");
+                } else {
+                    eprintln!("{year}.{month:02} 未见上月请求，等待本月确认。");
+                }
             }
             let incomplete = calendar.advance((year,month),self)?;
             if calendar.probe_needed && !self.recovery_ack { return self.probe((year,month),id,calendar); }
@@ -205,22 +257,26 @@ impl Lease {
             calendar.send(format!("sihai40_{year}_{month}.txt"),
                 format!("sh_runtime40_ack = {{ A = {a} B = {b} C = {c} D = {d} ANNUAL = {annual} QUARTERLY = {quarterly} PARTIAL = {partial} MANUAL = {manual} RESET = {reset} }}\n"))?;
             self.issued = Some((year,month,id));
-            self.reset_seen = false;
             calendar.counts.issued += 1;
         } else if let Some(fields) = token.strip_prefix("ACK ") {
-            if day!=14 || self.issued != Some((year,month,ticket(fields)?))
+            if !self.possible_day(day) || self.issued != Some((year,month,ticket(fields)?))
                 || !prefix.ends_with(&format!("file: sihai40_{year}_{month}.txt line: 1")) {
                 return Err("unknown activation receipt");
             }
-            if self.recovery_ack!=calendar.probe_needed || self.reset_pending!=self.reset_seen
-                || (self.recovery_ack && !self.reset_seen) {
+            if self.recovery_ack!=calendar.probe_needed || self.reset_day!=self.reset_pending.then_some(day)
+                || (self.recovery_ack && self.reset_day!=Some(day)) {
                 return Err("activation without confirmed timeline reset");
             }
             if !closing { calendar.retire()?; }
-            if !closing && self.confirmed.is_none() { eprintln!("四海 AI 已连接（{year}.{month}.14 已确认规划程序和多线程插件）。"); }
+            let restored = self.confirmed.is_some_and(|(y,m)| year*12+month>y*12+m+1);
+            if !closing && (self.confirmed.is_none() || restored || day==20) {
+                eprintln!("四海 AI 已连接（{year}.{month}.{day} 已确认规划程序和多线程插件）。");
+            }
             self.last_ack = self.issued.map(|(_,_,id)| id);
             self.issued = None;
             self.confirmed = Some((year,month));
+            self.ack_day=Some(day);
+            if day==20 { calendar.counts.late_acks+=1; }
             calendar.counts.confirmed(year,month,self.last_ack.ok_or("missing confirmed challenge")?);
             if self.recovery_ack {
                 calendar.probe_needed = false;
@@ -228,7 +284,7 @@ impl Lease {
             }
             self.recovery_ack = false;
             self.reset_pending = false;
-            self.reset_seen = false;
+            self.reset_day = None;
         } else { return Err("invalid activation record"); }
         Ok(())
     }

@@ -78,3 +78,120 @@ sh_psi63_select = {
         sh_council63_select = { TOPIC = psionic_supremacy RESULT = psionic_supremacy_finish_no_covenant }
     }
 }
+
+# One seat in the original draw, regardless of the number of eligible
+# ethics or nodes. Match vanilla ideology on selection, not at startup.
+sh_council69_choose = {
+    random_list = {
+        20 = {
+            modifier = { factor = 0 sh_council69_we_come_in_peace = no }
+            modifier = { factor = 1.5 is_fanatic_pacifist = yes }
+            modifier = { factor = 1.3 has_valid_civic = civic_diplomatic_corps }
+            if = {
+                limit = { has_force_of_will_dlc = yes exists = ideology ideology = { is_pacifist = yes } }
+                sh_council28_select = { TOPIC = we_come_in_peace_forceofwill }
+            }
+            else = { sh_council28_select = { TOPIC = we_come_in_peace } }
+        }
+        20 = {
+            modifier = { factor = 0 sh_council69_display_of_power = no }
+            modifier = { factor = 1.5 is_fanatic_militarist = yes }
+            modifier = { factor = 1.3 has_valid_civic = civic_nationalistic_zeal }
+            if = {
+                limit = { has_force_of_will_dlc = yes exists = ideology ideology = { is_militarist = yes } }
+                sh_council28_select = { TOPIC = display_of_power_forceofwill }
+            }
+            else = { sh_council28_select = { TOPIC = display_of_power } }
+        }
+        20 = {
+            modifier = { factor = 0 sh_council69_open_arms = no }
+            modifier = { factor = 1.5 is_fanatic_xenophile = yes }
+            modifier = { factor = 1.3 has_valid_civic = civic_merchant_guilds }
+            if = {
+                limit = { has_force_of_will_dlc = yes exists = ideology ideology = { is_xenophile = yes } }
+                sh_council28_select = { TOPIC = open_arms_forceofwill }
+            }
+            else = { sh_council28_select = { TOPIC = open_arms } }
+        }
+        20 = {
+            modifier = { factor = 0 sh_council69_strong_on_our_own = no }
+            modifier = { factor = 1.5 is_fanatic_xenophobe = yes }
+            modifier = { factor = 1.3 has_valid_civic = civic_inwards_perfection }
+            if = {
+                limit = { has_force_of_will_dlc = yes exists = ideology ideology = { is_xenophobe = yes } }
+                sh_council28_select = { TOPIC = strong_on_our_own_forceofwill }
+            }
+            else = { sh_council28_select = { TOPIC = strong_on_our_own } }
+        }
+        20 = {
+            modifier = { factor = 0 sh_council69_give_and_take = no }
+            modifier = { factor = 1.5 is_fanatic_egalitarian = yes }
+            modifier = { factor = 1.3 has_valid_civic = civic_parliamentary_system }
+            if = {
+                limit = { has_force_of_will_dlc = yes exists = ideology ideology = { is_egalitarian = yes } }
+                sh_council28_select = { TOPIC = give_and_take_forceofwill }
+            }
+            else = { sh_council28_select = { TOPIC = give_and_take } }
+        }
+        20 = {
+            modifier = { factor = 0 sh_council69_preserve_the_order = no }
+            modifier = { factor = 1.5 is_fanatic_authoritarian = yes }
+            modifier = { factor = 1.3 has_valid_civic = civic_police_state }
+            if = {
+                limit = { has_force_of_will_dlc = yes exists = ideology ideology = { is_authoritarian = yes } }
+                sh_council28_select = { TOPIC = preserve_the_order_forceofwill }
+            }
+            else = { sh_council28_select = { TOPIC = preserve_the_order } }
+        }
+        20 = {
+            modifier = { factor = 0 sh_council69_a_higher_purpose = no }
+            modifier = { factor = 1.5 is_fanatic_spiritualist = yes }
+            modifier = { factor = 1.3 has_valid_civic = civic_exalted_priesthood }
+            if = {
+                limit = { has_force_of_will_dlc = yes exists = ideology ideology = { is_spiritualist = yes } }
+                sh_council28_select = { TOPIC = a_higher_purpose_forceofwill }
+            }
+            else = { sh_council28_select = { TOPIC = a_higher_purpose } }
+        }
+        20 = {
+            modifier = { factor = 0 sh_council69_progressive_growth = no }
+            modifier = { factor = 1.5 is_fanatic_materialist = yes }
+            modifier = { factor = 1.3 has_valid_civic = civic_technocracy }
+            if = {
+                limit = { has_force_of_will_dlc = yes exists = ideology ideology = { is_materialist = yes } }
+                sh_council28_select = { TOPIC = progressive_growth_forceofwill }
+            }
+            else = { sh_council28_select = { TOPIC = progressive_growth } }
+        }
+        20 = {
+            modifier = { factor = 0 sh_council69_gestalt_boost_growth = no }
+            modifier = { factor = 1.6 OR = { has_valid_civic = civic_hive_devouring_swarm has_valid_civic = civic_machine_assimilator } }
+            sh_council28_select = { TOPIC = gestalt_boost_growth }
+        }
+        20 = {
+            modifier = { factor = 0 sh_council69_gestalt_boost_cognitive = no }
+            modifier = { factor = 1.6 OR = { has_valid_civic = civic_hive_natural_neural_network has_valid_civic = civic_machine_introspective } }
+            sh_council28_select = { TOPIC = gestalt_boost_cognitive }
+        }
+        20 = {
+            modifier = { factor = 0 sh_council69_gestalt_boost_regulatory = no }
+            modifier = { factor = 1.6 OR = { has_valid_civic = civic_hive_empath has_valid_civic = civic_machine_servitor } }
+            sh_council28_select = { TOPIC = gestalt_boost_regulatory }
+        }
+        20 = {
+            modifier = { factor = 0 sh_council69_gestalt_boost_legion = no }
+            modifier = { factor = 1.6 OR = { has_valid_civic = civic_hive_devouring_swarm has_valid_civic = civic_machine_terminator } }
+            sh_council28_select = { TOPIC = gestalt_boost_legion }
+        }
+        20 = {
+            modifier = { factor = 0 sh_council69_self_maintenance = no }
+            modifier = { factor = 1.6 has_valid_civic = civic_machine_maintenance_protocols }
+            sh_council28_select = { TOPIC = self_maintenance }
+        }
+        20 = {
+            modifier = { factor = 0 sh_council69_open_markets = no }
+            modifier = { factor = 1.6 OR = { has_valid_civic = civic_free_traders has_valid_civic = civic_merchant_guilds } }
+            sh_council28_select = { TOPIC = open_markets }
+        }
+    }
+}

@@ -49,10 +49,69 @@ sh_journal59_same = {
     sh_journal59_link = yes
     root = { has_country_flag = sh_journal59_partner@prev }
 }
+# ROOT is the player. Only the player's own assignment and visible bilateral
+# facts select a target. Eligibility and acceptance are up to normal diplomacy.
+sh_journal69_peer = {
+    is_ai = yes
+    is_country_type = default
+    has_communications = root
+    is_neighbor_of = root
+    root = { has_communications = prev }
+    NOR = { is_at_war_with = root is_in_federation_with = root has_defensive_pact = root }
+}
+sh_journal69_candidate = {
+    sh_journal69_peer = yes
+    root = { is_improving_relations_with = prev }
+    NOR = { has_truce = root has_non_aggression_pact = root }
+}
+sh_journal69_start = {
+    sh_player28_peer = yes
+    is_at_war = no
+    exists = capital_scope
+    NOR = {
+        has_country_flag = sh_journal39_cancelled
+        has_country_flag = sh_journal39_cooldown
+        has_country_flag = sh_journal39_term
+    }
+    count_relation = { limit = { sh_journal69_candidate = yes } count = 1 }
+}
+sh_journal69_target = {
+    sh_journal69_peer = yes
+    root = { has_country_flag = sh_journal69_neighbor@prev }
+}
+# A live pact without a witnessed signature (e.g. signed while disconnected)
+# is inconclusive. A missing pact alone says nothing about who declined.
+sh_journal69_known = {
+    sh_player28_peer = yes
+    any_relation = {
+        sh_journal69_target = yes
+        OR = {
+            NOT = { has_non_aggression_pact = root }
+            root = { has_country_flag = sh_journal69_signed }
+        }
+    }
+}
+# THIS is the player, PEER is the other signatory in either proposal direction.
+sh_journal69_receipt = {
+    sh_player28_peer = yes
+    is_at_war = no
+    has_country_flag = sh_journal39_term
+    has_country_flag = sh_journal69_pact
+    has_country_flag = sh_journal69_neighbor@$PEER$
+    NOR = { has_country_flag = sh_journal39_cancelled has_country_flag = sh_journal69_signed }
+    has_communications = $PEER$
+    $PEER$ = { is_ai = yes is_country_type = default }
+}
 sh_journal39_met = {
     OR = {
         AND = { has_country_flag = sh_journal39_energy resource_income_compare = { resource = energy value >= 0 } }
         AND = { has_country_flag = sh_journal39_science num_research_agreements > 0 }
+        AND = {
+            has_country_flag = sh_journal69_pact
+            has_country_flag = sh_journal69_signed
+            sh_player28_peer = yes
+            any_relation = { sh_journal69_target = yes has_non_aggression_pact = root }
+        }
         AND = {
             has_country_flag = sh_journal59_visit
             any_relation = {

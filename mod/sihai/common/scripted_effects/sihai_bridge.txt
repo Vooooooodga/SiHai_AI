@@ -69,9 +69,9 @@ sh_bridge39_export = {
                 NOT = { has_country_flag = sh_consult39_rest }
             }
             sh_bridge39_clear = yes
-            # Count from sampling, not from delivery 14 days later. This
-            # permits the next annual request without a second same-year one.
-            set_timed_country_flag = { flag = sh_consult39_rest days = 359 }
+            # November 20 to next November 14 spans 354 days. Allow that
+            # next annual review, never a second one in this same month.
+            set_timed_country_flag = { flag = sh_consult39_rest days = 353 }
             sh_ticket42_draw = { MIN = 100 MAX = 549 }
             sh_temper31_init = yes
             log = "SIHAI39 civil \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"

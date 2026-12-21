@@ -10,6 +10,7 @@ country_event = {
         set_country_flag = sh_start
         set_country_flag = sh_campaign_028
         if = { limit = { has_global_flag = sh_runtime40_ready } sh_d35_init = yes }
+        if = { limit = { has_paragon_dlc = yes years_passed < 1 } set_country_flag = sh_council69_seen }
         # We can account for all subsequent launches from game start.
         # Existing saves instead begin observing through .290.
         if = {
@@ -19,7 +20,7 @@ country_event = {
         if = {
             limit = { years_passed < 1 NOT = { has_global_flag = sh_boot_registered } }
             set_timed_global_flag = { flag = sh_boot_registered days = 3 }
-            log = "SIHAI REGISTER 0.68.0 first eligible AI"
+            log = "SIHAI REGISTER 0.69.0 first eligible AI"
         }
     }
 }

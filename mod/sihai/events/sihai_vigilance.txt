@@ -60,7 +60,16 @@ country_event = {
                     log = "SIHAI OUTLOOK fresh reversal ends preference"
                 }
                 else_if = {
-                    limit = { sh_trend_means = no }
+                    limit = {
+                        OR = {
+                            sh_trend_means = no
+                            NOT = { sh_trend69_remaining = { PEER = from DAYS = 30 } }
+                            AND = {
+                                has_country_flag = sh_trend_patrol
+                                OR = { used_naval_capacity_percent >= 0.85 sh_yard_alternative = no }
+                            }
+                        }
+                    }
                     sh_view28_posture_end = { PARTY = from }
                     log = "SIHAI OUTLOOK means changed"
                 }

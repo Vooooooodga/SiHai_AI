@@ -44,6 +44,12 @@ enum EmptyAtShutdown {
 pub(super) struct SessionCounts {
     pub(super) issued: usize,
     pub(super) ack: usize,
+    pub(super) late_windows: usize,
+    pub(super) missed_windows: usize,
+    pub(super) late_acks: usize,
+    // Same OS read, not an estimate from the wall clock or game speed.
+    wait_with_ping: usize,
+    miss_with_ping: usize,
     pub(super) echoes: usize,
     pub(super) returns: usize,
     pub(super) reconnected: usize,
@@ -80,12 +86,15 @@ impl SessionCounts {
             "interrupted_quarters={}\nsuperseded_proposals={}\n",
             "proposals={}\naccepted_receipts={}\nveto_receipts={}\nimport_receipts={}\n",
             "verified_row_counts={}\nunverified_row_counts={}\nmatched_plans={}\nexpired_returns={}\n",
-            "first_ack={}\nlast_ack={}\n"),
+            "first_ack={}\nlast_ack={}\n",
+            "waiting_on_15={}\nconfirmed_on_20={}\nunconfirmed_on_21={}\n",
+            "wait_in_request_read={}\nmiss_in_request_read={}\n"),
             self.issued,self.ack,self.holds,self.echoes,self.returns,self.reconnected,
             self.withheld,self.partial,self.interrupted,self.superseded,
             self.proposed,self.accepted,self.vetoed,self.imported,
             self.matched_frames,self.unmatched_frames,self.matched_plans,self.overdue,
-            self.first_ack.as_deref().unwrap_or("none"),self.last_ack.as_deref().unwrap_or("none"))
+            self.first_ack.as_deref().unwrap_or("none"),self.last_ack.as_deref().unwrap_or("none"),
+            self.late_windows,self.late_acks,self.missed_windows,self.wait_with_ping,self.miss_with_ping)
     }
 }
 
@@ -106,6 +115,7 @@ pub(super) struct Calendar<'a> {
     first: u32,
     last: u32,
     current: Option<(u32,u32)>,
+    sample_day: Option<u32>,
     withheld: bool,
     reported_rows: Option<usize>,
     expired: bool,
@@ -211,6 +221,7 @@ impl Calendar<'_> {
         self.epoch=self.epoch.checked_add(1).ok_or("too many loads")?;
         eprintln!("重新同步第 {} 次，已丢弃 {} 条未确认的旧建议。",self.epoch,self.pending.len());
         self.current=None;
+        self.sample_day=None;
         self.withheld=false;
         self.reported_rows=None;
         self.expired=false;
@@ -228,6 +239,13 @@ impl Calendar<'_> {
         Ok(())
     }
     pub(super) fn take_manual(&mut self)->bool { std::mem::take(&mut self.manual) }
+    pub(super) fn close_unconfirmed(&mut self, year:u32, month:u32) -> Result<()> {
+        if self.current.is_some() || self.published.is_some() || self.withheld || self.sample_day.is_some() {
+            return Err("unconfirmed request after quarterly export");
+        }
+        self.retire()?;
+        self.send(format!("sihai39_{year}_{month}.txt"), "log = SIHAI69_IDLE\n".into())
+    }
 
     // Called only for a new, validated day-2 challenge. A closed batch
     // cannot be retried, even when the old country no longer exists.
@@ -238,6 +256,7 @@ impl Calendar<'_> {
         let partial = self.settle(slot,lease)?;
         self.due = Some(if slot.1==11 { (slot.0+1,2) } else { (slot.0,slot.1+3) });
         self.withheld = false;
+        self.sample_day = None;
         self.reported_rows = None;
         self.expired = false;
         self.pending.clear();
@@ -343,7 +362,7 @@ impl Calendar<'_> {
             }
             let (action,fields) = record.split_once(' ').ok_or("missing quarter evidence")?;
             let (size,fields) = match action {
-                "SIZE" if d==14 && self.current==slot && self.reported_rows.is_none()
+                "SIZE" if self.sample_day==Some(d) && self.current==slot && self.reported_rows.is_none()
                     && prefix.contains("] Log effect, common/scripted_effects/sihai_bridge.txt:")
                     && prefix.ends_with(&format!("file: sihai40_{y}_{m}.txt line: 1")) => {
                     let (n,fields)=fields.split_once(' ').ok_or("missing sample count")?;
@@ -440,7 +459,7 @@ impl Calendar<'_> {
             else { self.accepted += 1; self.counts.accepted += 1; }
             return Ok(());
         }
-        if day != 14 || !matches!(month,2|5|8|11) || !(self.first..=self.last).contains(&year) {
+        if !lease.same_export_day(year,month,day) || !matches!(month,2|5|8|11) || !(self.first..=self.last).contains(&year) {
             return Err("off-calendar batch");
         }
         let token = if let Some((marker, fields)) = token.split_once(' ')
@@ -470,9 +489,10 @@ impl Calendar<'_> {
                 return Err("nested, repeated or off-calendar frame");
             }
             self.current = Some((year,month));
+            self.sample_day = Some(day);
             self.data.clear();
         }
-        if self.current != Some((year,month)) { return Err("missing begin"); }
+        if self.current != Some((year,month)) || self.sample_day!=Some(day) { return Err("missing begin"); }
         self.data.push_str(prefix);
         self.data.push_str(". SIHAI39 ");
         self.data.push_str(token);
@@ -564,6 +584,11 @@ pub(super) fn start(mut args: impl Iterator<Item=OsString>, mode: crate::LaunchM
         for month in 1..=12 {
             commands.push_str(&format!("{year}.{month:02}.02 = \"effect sh_runtime40_ping = yes\"\n"));
             commands.push_str(&format!("{year}.{month:02}.14 = \"effect_file sihai40_{year}_{month}.txt\"\n"));
+            // Re-read the SAME file. The game consumes its wait marker
+            // at most once. No second planner, order file or delivery day.
+            commands.push_str(&format!("{year}.{month:02}.15 = \"effect sh_runtime69_wait = yes\"\n"));
+            commands.push_str(&format!("{year}.{month:02}.20 = \"effect_file sihai40_{year}_{month}.txt\"\n"));
+            commands.push_str(&format!("{year}.{month:02}.21 = \"effect sh_runtime69_close = yes\"\n"));
             if matches!(month,2|5|8|11) {
                 commands.push_str(&format!("{year}.{month:02}.28 = \"effect_file sihai39_{year}_{month}.txt\"\n"));
                 commands.push_str(&format!("{year}.{month:02}.29 = \"effect sh_runtime68_expire = yes\"\n"));
@@ -624,6 +649,12 @@ pub(super) fn start(mut args: impl Iterator<Item=OsString>, mode: crate::LaunchM
     let plugin = exit.unwrap_or("unverified");
     let mut summary = format!("shutdown={shutdown}\nplanning={planning}\nversion={}\nentry={entry}\nplugin={plugin}\n", super::profile::VERSION);
     summary.push_str(&counts.report());
+    eprintln!("15 日仍在等确认 {} 次，20 日确认 {} 次，21 日仍未确认 {} 次。",
+        counts.late_windows,counts.late_acks,counts.missed_windows);
+    if counts.wait_with_ping+counts.miss_with_ping>0 {
+        eprintln!("读到月初请求时，同一批日志已包含 15 日等待记录 {} 次、21 日未确认记录 {} 次。",
+            counts.wait_with_ping,counts.miss_with_ping);
+    }
     eprintln!("本次收到 {} 次连接确认，提交 {} 条建议，采纳 {}，否决 {}。",
         counts.ack,counts.proposed,counts.accepted,counts.vetoed);
     if mode == crate::LaunchMode::Menu {
@@ -663,7 +694,7 @@ fn watch(root: PathBuf,first:u32,last:u32,seconds:u32,mode:crate::LaunchMode,
     // itself is not evidence that the player chose a new campaign.
     if mode == crate::LaunchMode::New { lease.start((first,1))?; }
     let mut state = Calendar {root,first,last,active:Vec::new(),inert:Default::default(),requests:Default::default(),epoch:0,manual:false,due:None,missed_batch:false,counts,current:None,published:None,data:String::new(),
-        probe_needed:false,withheld:false,reported_rows:None,expired:false,drained_empty:None,pending:super::Proposals::new(),vetoed:0,accepted:0,import_started:false,imported:false};
+        probe_needed:false,withheld:false,sample_day:None,reported_rows:None,expired:false,drained_empty:None,pending:super::Proposals::new(),vetoed:0,accepted:0,import_started:false,imported:false};
     let path = state.root.join("logs/game.log");
     let deadline = Instant::now()+Duration::from_secs(u64::from(seconds));
     let mut input: Option<File> = None;
@@ -737,6 +768,10 @@ fn watch(root: PathBuf,first:u32,last:u32,seconds:u32,mode:crate::LaunchMode,
         }
         if n==0 { thread::sleep(Duration::from_millis(100)); continue; }
         offset += n as u64;
+        // An observation after the deadline in the same read as the PING
+        // means this process could not have answered that PING in time.
+        // Count only validated protocol records. Do not infer the cause.
+        let mut request_in_read=false;
         for &byte in &buf[..n] {
             if byte==b'\n' {
                 if let Ok(line) = std::str::from_utf8(&partial) {
@@ -755,7 +790,7 @@ fn watch(root: PathBuf,first:u32,last:u32,seconds:u32,mode:crate::LaunchMode,
                     // Do not reinterpret any runtime.ready() error as an exit.
                     let timeline = message.ends_with(". SIHAI43 RESUME") || message.ends_with(". SIHAI45 RESYNC")
                         || message.contains(". SIHAI START ");
-                    let control = timeline || message.contains(". SIHAI40 ")
+                    let control = timeline || message.contains(". SIHAI40 ") || message.contains(". SIHAI69 ")
                         || message.contains(". SIHAI39_IMPORTED ") || message.contains(". SIHAI65 RETURN ");
                     if closing_at.is_none() && (control && runtime.exited()?
                         || (message.contains(". SIHAI39 END ") || message.contains(". SIHAI65 PROBE ")) && runtime.exited()?) {
@@ -784,7 +819,7 @@ fn watch(root: PathBuf,first:u32,last:u32,seconds:u32,mode:crate::LaunchMode,
                         lease.start(next)?;
                         // Scheduled imports from before the load have no matching export.
                         // Pre-fill only those orphan reads with harmless log entries.
-                        if d>=2 && d<14 {
+                        if d>=2 && d<20 {
                             state.send(format!("sihai40_{y}_{m}.txt"),"log = SIHAI43_SKIP_OLD_PING\n".into())?;
                         }
                         if d>=2 && d<28 && matches!(m,2|5|8|11) {
@@ -821,6 +856,13 @@ fn watch(root: PathBuf,first:u32,last:u32,seconds:u32,mode:crate::LaunchMode,
                     }
                     lease.line(record,&mut state,first,last,runtime,closing)?;
                     state.line(record,&lease,runtime,closing)?;
+                    if timeline { request_in_read=false; }
+                    if !closing && record.contains(". SIHAI40 PING ") {
+                        request_in_read=true;
+                    } else if request_in_read && !closing {
+                        if record.contains(". SIHAI69 WAIT ") { state.counts.wait_with_ping+=1; }
+                        if record.contains(". SIHAI69 MISS ") { state.counts.miss_with_ping+=1; }
+                    }
                     // The last scheduled ACK is not a process exit. Keep
                     // watching for later loads, invalid tails and shutdown.
                 } else if partial.windows(5).any(|w| w==b"SIHAI") { return Err("invalid record"); }

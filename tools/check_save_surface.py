@@ -197,6 +197,16 @@ def check_owners(bodies, actions, text):
             continue
         seen.add(key)
         for op in re.findall(r'(?<![\w.$])(\w+)\s*=',local[key]):
+            # Stop preparing against this particular peer after loss of
+            # contact or a new treaty. Only allow these predicates here.
+            if key == 'sh_trend_clear_axis' and op in {
+                    'NOR','INTEL','is_neighbor_of','has_truce','has_commercial_pact',
+                    'has_defensive_pact','has_non_aggression_pact','has_research_agreement',
+                    'is_in_federation_with'}:
+                continue
+            if key == 'sh_trend_fresh' and op in {
+                    'has_communications','has_intel','who','intel','has_stale_intel'}:
+                continue
             if op in allowed or port_ops.get(key) == op:
                 continue
             require(op in local,'Review operation during control change: ' + op)
@@ -724,6 +734,7 @@ def check(require_upgrade=False, candidate=None, baseline_version=None):
         ('0.65.0 candidate', 'bd5bc41'),
         ('0.66.0 candidate', 'c9870d0'),
         ('0.67.0 candidate', 'ce34641'),
+        ('0.68.0 candidate', '24ed827'),
     ]
     failed = []
     checked = 0

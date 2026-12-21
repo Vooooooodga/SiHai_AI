@@ -1249,6 +1249,33 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
         pieces(bodies[n],'remove_country_flag = sh_journal59_visit','remove_country_flag = sh_journal59_low')
     expect(all('set_closed_borders' not in bodies[n] for n in (560,561,562,563,564,5900)),
            'A player visit must never change access')
+    # A pact with another neighbour cannot satisfy this voluntary project.
+    pieces(triggers['sh_journal69_start'],'count_relation = { limit = { sh_journal69_candidate = yes } count = 1 }')
+    pieces(triggers['sh_journal69_candidate'],'is_improving_relations_with = prev','has_non_aggression_pact = root')
+    pieces(bodies[560],'sh_journal69_start = yes','flag = sh_journal69_neighbor@prev days = 390')
+    pieces(triggers['sh_journal69_receipt'],'has_country_flag = sh_journal69_neighbor@$PEER$','has_country_flag = sh_journal69_pact')
+    pieces(bodies[6900],'has_global_flag = sh_runtime40_ready','sh_journal69_receipt = { PEER = from }',
+           'from = { sh_journal69_receipt = { PEER = root } }')
+    pieces(triggers['sh_journal39_met'],'has_country_flag = sh_journal69_signed',
+           'any_relation = { sh_journal69_target = yes has_non_aggression_pact = root }')
+    for n in (561,562):
+        pieces(bodies[n],'sh_journal69_known = no')
+    for n in (562,563,6901):
+        pieces(bodies[n],'remove_country_flag = sh_journal69_pact','remove_country_flag = sh_journal69_signed')
+    # No inferred enemy totals. A dated observation of domestic fleet power
+    # precedes the new relative sample and is never borrowed by a third party.
+    trend=effects['sh_trend_observe']
+    expect(trend.index('sh_trend69_measure = yes') < trend.index('sh_trend_sample = { AXIS = fleet'),
+           'Old relative observation must still be present')
+    pieces(effects['sh_trend69_measure'],'has_country_flag = sh_trend69_peer@from',
+           'which = sh_trend69_floor value = trigger:fleet_power','which = sh_trend69_floor value = 0.80',
+           'which = sh_trend69_high value = 1.20')
+    pieces(bodies[6392],'flag = sh_mask69_recheck@from days = 295')
+    pieces(effects['sh_mask45_review'],'flag = sh_mask69_recheck@prev value > 35',
+           'flag = sh_mask45_peer@prev value > 35','which = sh_mask69_power value = 1.15','flag = sh_mask45_surge days = 35')
+    pieces(triggers['sh_mask45_build'],'has_country_flag = sh_mask39_lock',
+           'is_variable_set = sh_mask69_power','which = sh_mask69_power value <= trigger:fleet_power')
+    pieces(effects['sh_campaign_recheck'],'sh_trend69_suspend = yes')
     # A correction survives repeat readings. Withdraw trends independently of memory.
     pieces(effects['sh_est28_record'],'has_country_flag = sh_est28_seen@$PEER$',
            'remove_country_flag = sh_est28_revised@$PEER$ set_timed_country_flag = { flag = sh_est28_revised@$PEER$ days = 900 }')
@@ -1489,9 +1516,9 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
            'can_declare_war = { target = prev attacker_war_goal = wg_conquest }')
     pieces(triggers['sh_rally48_ready'],'sh_w30_still = yes')
     pieces(effects['sh_w30_plan'],'sh_w30_target@prev days = 350','sh_w30_rest days = 730')
-    pieces(bodies[487],'sh_w30_bind = yes sh_w30_cancel = yes sh_war58_change = yes if = { limit = { is_nomadic = no is_at_war = yes } sh_basic34_tick = yes }')
+    pieces(bodies[487],'sh_w30_bind = yes sh_w30_cancel = yes sh_war58_change = yes sh_trend69_suspend = yes if = { limit = { is_nomadic = no is_at_war = yes } sh_basic34_tick = yes }')
     pieces(bodies[8],'exists = from is_at_war_with = from } sh_war58_change = yes } sh_basic34_tick = yes')
-    pieces(bodies[491],'sh_war58_change = yes sh_arms39_retire_war = yes')
+    pieces(bodies[491],'sh_war58_change = yes sh_trend69_suspend = yes sh_arms39_retire_war = yes')
     pieces(effects['sh_war58_change'],'has_country_flag = sh_observe50','sh_bridge42_withdraw = yes')
     pieces(effects['sh_bridge42_withdraw'],'remove_country_flag = sh_call44_sampled',
            'flag = sh_revoke41_ticket days = 60','sh_posture42_clear = yes')
@@ -1620,6 +1647,13 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
            'check_variable = { which = sh_return68_rows value = $ROWS$ }',
            *['check_variable = { which = sh_runtime40_'+c+' value = $'+c.upper()+'$ }' for c in 'abcd'])
     pieces(effects['sh_runtime68_expire'], 'sh_player28 = yes has_country_flag = sh_return68_open', 'sh_runtime40_clear = yes')
+    for name in ('sh_runtime69_wait','sh_runtime69_close'):
+        pieces(effects[name],'is_multiplayer = no is_ai = no is_country_type = default has_country_flag = sh_runtime40_wait')
+        expect(not re.search(r'(?<!\w)(?:set_\w+|every_country|country_event|sh_runtime40_ack|sh_bridge39_export)\s*=',effects[name]),
+               'Diagnostics may not grant a lease, change the player or issue a second proposal')
+    pieces(effects['sh_runtime69_close'],'sh_runtime40_clear = yes')
+    pieces(effects['sh_runtime40_ping'],'flag = sh_runtime40_wait days = 20')
+    pieces(effects['sh_bridge39_export'],'flag = sh_consult39_rest days = 353')
     expect('every_country' not in effects['sh_runtime68_expire'] and 'SIHAI68 OVERDUE' in read(local/'scripted_effects'/'sihai_runtime.txt'),
            'Expiry is diagnostic only')
     # A civil/military nonce prefix must not itself favor any tied option.
@@ -3316,7 +3350,11 @@ def check_agendas(base,source):
                            'nanotech_unstoppable_swarm genetic_pursuit cloning_replication cybernetic_advantage '
                            'synthetic_yield cybernetic_advantage_assimilator mutation_divergence purity_perfection '
                            'psionic_supremacy_shroud').split())
-    expect(picks == expected_topics == records, 'Agenda selection and cooldown lookup differ')
+    ethics=set('we_come_in_peace display_of_power open_arms strong_on_our_own give_and_take preserve_the_order a_higher_purpose progressive_growth'.split())
+    expected_topics.update(ethics)
+    expected_topics.update(t+'_forceofwill' for t in ethics)
+    expected_topics.update('gestalt_boost_growth gestalt_boost_cognitive gestalt_boost_regulatory gestalt_boost_legion self_maintenance open_markets'.split())
+    expect(picks == expected_topics == records, 'Agenda selection and cooldown lookup differ '+str((expected_topics^picks)|(expected_topics^records)))
     # The five non-Shroud-DLC variants do not use name + "_finish".
     variants = {('psionic_supremacy'+('' if key=='no_covenant' else '_'+key),
                  'psionic_supremacy_finish_'+key)
