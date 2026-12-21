@@ -80,6 +80,7 @@ sh_inspect_industry = {
         limit = {
             sh_mode30_supply = yes
             has_country_flag = $WATCH$
+            OR = { sh_focus34_exclusive = no has_country_flag = sh_make_$RESOURCE$ }
             $NEED$ = yes
             any_owned_colony = {
                 exists = planet

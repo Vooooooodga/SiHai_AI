@@ -4,7 +4,7 @@
 
 **[下载 0.26.0 朋友试玩包](https://github.com/Vooooooodga/SiHai_AI/raw/refs/heads/main/playtest/SihaiAI-playtest.zip)**　·　[安装与回退](FRIENDS.zh.md)　·　[问题反馈](playtest/FEEDBACK.txt)
 
-**[0.33.0 开发版 · 同类预算与政策调整](research/INTEGRATION-0330.zh.md)** 仅静态检查。0.32.0 重载测试出现一条未归因的舰队错误，请勿用于主力战役。朋友包仍为 0.26.0。
+**[0.34.0 开发版 · 短缺处理和战后恢复](research/INTEGRATION-0340.zh.md)** 仅静态检查。0.32.0 重载测试出现一条未归因的舰队错误，请勿用于主力战役。朋友包仍为 0.26.0。
 
 [全部 65 项的验收条件](research/ACCEPTANCE.zh.md) · [0.28.50 战略与行动](research/INTEGRATION-02850.zh.md) · [0.28.49 情报复核，仅静态检查](research/INTEGRATION-02849.zh.md) · [0.28.48 已测 Mac 隔离续局，首都集结与通行复议待验证](research/INTEGRATION-02848.zh.md)
 

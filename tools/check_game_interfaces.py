@@ -1217,6 +1217,40 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
         expect(set(re.findall(r'which = sh_mode30 value = (\d+)',rule)) == set(codes)
                and 'NOT = { has_country_flag = sh_mode30_valid }' in rule, 'Review FSM admission: '+gate)
     pieces(bodies[6],'sh_mode30_tick = yes sh_balance31_review = yes')
+    pieces(bodies[6],'is_difficulty <= 2 is_nomadic = no } sh_basic34_tick = yes')
+    pieces(bodies[8],'is_difficulty <= 2 is_nomadic = no is_at_war = yes } sh_basic34_tick = yes')
+    basic = effects['sh_basic34_tick']
+    expect('sh_risk46' not in basic and 'sh_w30_' not in basic
+           and set(re.findall(r'sh_mode30_enter = \{ CODE = (\d+) \}',basic)) == set('0356'),
+           'Basic response should not borrow advanced planning')
+    for gate in ('civil','build'):
+        pieces(triggers['sh_mode30_'+gate],'is_at_war = no','has_country_flag = sh_home_breached')
+    pieces(triggers['sh_mode30_defence'],'AND = { has_country_flag = sh_mode30_valid OR = { check_variable')
+    expect('sh_make_' not in effects['sh_end_plan'] and 'sh_supply_call' not in effects['sh_end_plan'],
+           'Bill cleanup must not cancel a supply emergency')
+    pieces(bodies[125],'sh_focus34_year = yes sh_end_plan = yes',
+           'sh_balance31_covered = no } sh_cover46 = yes')
+    annual = (local.parent/'events'/'sihai_plan.txt').read_text(encoding='utf-8-sig')
+    annual = annual.split('id = sihaiwater.125',1)[1].split('SIHAI FRAME end',1)[0]
+    pieces(annual,'SIHAI FRAME focus_blocked','SIHAI FRAME focus_free')
+    pieces(triggers['sh_first46'],'NOT = { sh_risk46 = { MONTHS = 1 } }')
+    pieces(triggers['sh_focus34_exclusive'],'has_country_flag = sh_mode30_valid',
+           'check_variable = { which = sh_mode30 value = 6 }','sh_balance31_covered = yes')
+    for role in ('target_hulls','target_organics','target_resupply','target_home','mat_focus','staff31_steel','factory_ready'):
+        pieces(triggers['sh_'+role], 'sh_focus34_exclusive = no')
+    pieces(effects['sh_inspect_industry'],'sh_focus34_exclusive = no has_country_flag = sh_make_$RESOURCE$')
+    for good in ('energy','food','minerals','consumer_goods'):
+        flag = 'sh_make_'+good
+        setter = 'sh_focus34_set_'+good
+        expect(state_text.count('flag = '+flag+' days =') == 1, 'Multiple supply writers '+flag)
+        pieces(effects[setter],'sh_focus34_clear = yes set_timed_country_flag = { flag = '+flag+' days = 375 }')
+        pieces(effects['sh_focus34_clear'],'remove_country_flag = '+flag)
+        for route in ('sh_relieve','sh_cover46','sh_focus34_year'):
+            pieces(effects[route],setter+' = yes')
+        pieces(triggers['sh_balance31_covered'],flag+' sh_due46 = { GOOD = '+good+' MONTHS = 1 }')
+        pieces(triggers['sh_target_'+good],flag+' sh_focus34_exclusive = no')
+        pieces(annual,'sh_target_'+good+' = yes } log = "SIHAI FRAME focus_'+good)
+    print('Annual and emergency supply ownership: four resources and basic state gates checked')
     pieces(effects['sh_balance31_review'],'sh_balance31_covered = no','sh_risk46 = { MONTHS = 2 }','sh_cover46 = yes')
     pieces(triggers['sh_first46'],'NOT = { sh_risk46 = { MONTHS = 2 } }')
     for good in ('energy','food','minerals','consumer_goods'):
@@ -1229,7 +1263,7 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
     pieces(effects['sh_jobs42_read'],'sh_j31_first_$JOB$@from days = 245','sh_j31_short_$RESOURCE$@from days = 720')
     pieces(effects['sh_jobs47_check'],'sh_j31_retry_$JOB$@from days = 1800')
     frame = read(local.parent/'events'/'sihai_plan.txt').split('id = sihaiwater.125',1)[1].split('\n}',1)[0]
-    pieces(frame,'SIHAI FRAME open [Root.GetName]', 'SIHAI FRAME end [Root.GetName]')
+    pieces(frame,'SIHAI FRAME open [Root.GetName]', 'SIHAI FRAME end34 [Root.GetName]')
     pieces(triggers['sh_mode30_civil'],'sh_task290_live = no','sh_mode30_inputs = no')
     pieces(effects['sh_mode30_tick'],'sh_mode30_low days = 45','sh_mode30_sustained days = 45',
            'check_variable = { which = sh_mode30 value = 3 } has_country_flag = sh_mode30_low',

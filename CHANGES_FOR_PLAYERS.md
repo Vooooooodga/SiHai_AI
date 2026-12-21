@@ -23,7 +23,7 @@
 
 ### 误关了来信，怎么恢复　[仅静态检查]
 
-原版的星球决议里没有四海通信设置。从 0.28.17 起，普通单机帝国可在自己控制的**首都星球 → 决议**里查看「四海 AI 0.33.0 · 通信设置」。若有四海的限时询问开着，先处理或关闭它。
+原版的星球决议里没有四海通信设置。从 0.28.17 起，普通单机帝国可在自己控制的**首都星球 → 决议**里查看「四海 AI 0.34.0 · 通信设置」。若有四海的限时询问开着，先处理或关闭它。
 
 - **只列出已关闭的类别。** 你可以恢复互开边境邀请、物资问询、同胞交涉、向盟友预警或收发求援。一次选一类。只看到关闭按钮，表示五类都没有静音。
 - **恢复后仍要等合适的局势。** 例如，恢复物资问询后，商业伙伴仍须满足提问条件。不会补发旧信，也不会替你答应对方。恢复边境邀请还可能重新收到相关的边境审查和特使召回提示。
@@ -202,6 +202,16 @@ AI 还要等政策冷却结束、没有正在进行的接触，并与其他外�
 | 30 天后边境情况变化，或双方签署互不侵犯、共同防御或商业协定 | 原版按协定规则处理双方关系。 | 这次额外的造舰倾向可能提前结束，最长维持 60 天。另一位强邻带来的警戒可以保留。已排队的军舰不会因此取消。 |
 
 仍然有误判的可能。边境没看到巡逻舰，只说明这次观察没找到符合条件的本国舰队。观察到对方舰力变化也无法说明它是否准备开战。
+
+### 0.34.0 电脑同时缺电和缺矿，先补哪一项？ [仅静态检查]
+
+| 情况 | 原版 | 开启四海后 |
+|---|---|---|
+| 能量币只够一个月，矿物还能用两个月 | 游戏按原有经济计划安排生产。 | 四海优先要求补电。紧急状态下，符合条件的电脑会暂缓四海提出的矿业转型。原版已排队的矿区仍可完工。 |
+| 议案结束时资源仍将耗尽 | 原版没有四海的议案和复查。 | 否决议案不会撤掉救急安排。较高难度的电脑在年度复查时，若原来的短缺仍最紧迫，可继续专注同一资源。 |
+| 平民、学员或尉官难度的电脑刚结束战争 | 游戏照常处理停战和重建。 | 四海在月检发现战争结束后，通常留出约三个月恢复期。邻国可能推迟四海安排的新扩张项目。新威胁可以打断恢复。 |
+
+这些调整不会免费补足库存。没有合适星球或工人时，短缺仍可能持续。
 
 ### 0.33.0 备战时，电脑还会反复改政策吗？ [仅静态检查]
 
@@ -707,6 +717,7 @@ AI 还要等政策冷却结束、没有正在进行的接触，并与其他外�
 | 科研与备战 | [研究方向](mod/sihai/common/scripted_effects/sihai_strategy.txt) · [间谍网](mod/sihai/common/ai_espionage/spynetworks/sihai.txt) · [行动偏好](mod/sihai/common/ai_espionage/operations/sihai.txt) · [军力复查](mod/sihai/events/sihai_intelligence.txt) · [造舰预算](mod/sihai/common/ai_budget/sihai_defense.txt) |
 | 战争与防务 | [屏卫舰](mod/sihai/events/sihai_screen.txt) · [配装](mod/sihai/common/scripted_effects/sihai_arsenal.txt) · [战争学说](mod/sihai/events/sihai_campaign.txt) · [联邦协防](mod/sihai/events/sihai_solidarity.txt) · [平台防御](mod/sihai/events/sihai_line.txt) |
 | 难度 | [常规修正](mod/sihai/common/static_modifiers/sihai_difficulty.txt) · [玩家意识形态](mod/sihai/common/script_values/sihai_difficulty.txt) · [跨年判断](mod/sihai/common/scripted_effects/sihai_outlook.txt) · [与原版对照](experiments/difficulty/README.md) |
+| 0.34.0 生产重点与恢复 | [危机优先级与验收记录](research/INTEGRATION-0340.zh.md) |
 | 0.33.0 同类预算与政策 | [优先顺序、政策回访与实测限制](research/INTEGRATION-0330.zh.md) |
 | 0.32.0 战略复议 | [持续缺口和舰队权限](research/INTEGRATION-0320.zh.md) |
 | 0.31.0 执行反馈 | [生产、岗位和调动](research/INTEGRATION-0310.zh.md) |

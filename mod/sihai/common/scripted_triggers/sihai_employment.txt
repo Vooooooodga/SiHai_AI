@@ -177,6 +177,7 @@ sh_staff31_foundry = {
 # Reuse the civilian choice, including the option to take no action.
 # A safe existing vacancy can qualify without a candidate for redesignation.
 sh_staff31_steel = {
+    sh_focus34_exclusive = no
     sh_mode30_supply = yes
     sh_civil_room = yes
     sh_staff28_room = yes

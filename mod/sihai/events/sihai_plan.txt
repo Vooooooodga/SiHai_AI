@@ -374,6 +374,7 @@ country_event = {
     trigger = { sh_active = yes is_nomadic = no NOT = { has_country_flag = sh_cycle_lock } }
     immediate = {
         set_timed_country_flag = { flag = sh_cycle_lock days = 320 }
+        sh_focus34_year = yes
         sh_end_plan = yes
         if = { limit = { sh_028_active = yes is_difficulty > 2 } sh_course48_before = yes }
         if = {
@@ -423,7 +424,8 @@ country_event = {
         if = {
             limit = { sh_risk46 = { MONTHS = 6 } }
             set_timed_country_flag = { flag = sh_supply_call days = 375 }
-            log = "SIHAI FORECAST BAND 6" sh_cover46 = yes
+            log = "SIHAI FORECAST BAND 6"
+            if = { limit = { sh_balance31_covered = no } sh_cover46 = yes }
         }
         else_if = {
             limit = { sh_risk46 = { MONTHS = 12 } }
@@ -479,7 +481,17 @@ country_event = {
             else_if = { limit = { sh_gap32_alloys = yes } log = "SIHAI FRAME gap_alloys [Root.GetName]" }
             else_if = { limit = { sh_gap32_consumer_goods = yes } log = "SIHAI FRAME gap_consumer_goods [Root.GetName]" }
             else = { log = "SIHAI FRAME gap_none [Root.GetName]" }
-            log = "SIHAI FRAME end [Root.GetName]"
+            # Actual eligibility, not a production or spending receipt.
+            if = {
+                limit = { sh_focus34_exclusive = yes }
+                if = { limit = { has_country_flag = sh_make_energy sh_target_energy = yes } log = "SIHAI FRAME focus_energy [Root.GetName]" }
+                else_if = { limit = { has_country_flag = sh_make_minerals sh_target_minerals = yes } log = "SIHAI FRAME focus_minerals [Root.GetName]" }
+                else_if = { limit = { has_country_flag = sh_make_food sh_target_food = yes } log = "SIHAI FRAME focus_food [Root.GetName]" }
+                else_if = { limit = { has_country_flag = sh_make_consumer_goods sh_target_consumer_goods = yes } log = "SIHAI FRAME focus_consumer_goods [Root.GetName]" }
+                else = { log = "SIHAI FRAME focus_blocked [Root.GetName]" }
+            }
+            else = { log = "SIHAI FRAME focus_free [Root.GetName]" }
+            log = "SIHAI FRAME end34 [Root.GetName]"
         }
         remove_country_flag = sh_new_mandate
         remove_country_flag = sh_bloc_changed

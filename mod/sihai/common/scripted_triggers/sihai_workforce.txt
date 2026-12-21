@@ -235,6 +235,7 @@ sh_processing_country = {
     }
 }
 sh_factory_ready = {
+    OR = { sh_focus34_exclusive = no has_country_flag = sh_make_consumer_goods }
     sh_mode30_supply = yes
     sh_civil_room = yes
     sh_goods29_local = yes

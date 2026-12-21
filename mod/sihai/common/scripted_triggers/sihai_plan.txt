@@ -347,6 +347,7 @@ sh_quorum = {
 }
 
 sh_target_energy = {
+    OR = { has_country_flag = sh_make_energy sh_focus34_exclusive = no }
     OR = { sh_mode30_supply = yes sh_mode30_war = yes }
     sh_active = yes is_nomadic = no
     OR = {
@@ -356,6 +357,7 @@ sh_target_energy = {
 }
 
 sh_target_food = {
+    OR = { has_country_flag = sh_make_food sh_focus34_exclusive = no }
     OR = { sh_mode30_supply = yes sh_mode30_war = yes }
     sh_active = yes is_nomadic = no country_uses_food = yes
     OR = {
@@ -366,6 +368,7 @@ sh_target_food = {
 }
 
 sh_target_minerals = {
+    OR = { has_country_flag = sh_make_minerals sh_focus34_exclusive = no }
     OR = { sh_mode30_supply = yes sh_mode30_war = yes }
     sh_active = yes is_nomadic = no
     OR = {
@@ -376,6 +379,7 @@ sh_target_minerals = {
 }
 
 sh_target_consumer_goods = {
+    OR = { has_country_flag = sh_make_consumer_goods sh_focus34_exclusive = no }
     OR = { sh_mode30_supply = yes sh_mode30_war = yes }
     sh_active = yes is_nomadic = no country_uses_consumer_goods = yes
     OR = {
@@ -397,11 +401,13 @@ sh_target_consumer_goods = {
 }
 
 sh_target_resupply = {
+    sh_focus34_exclusive = no
     OR = { sh_mode30_defence = yes sh_mode30_supply = yes }
     sh_active = yes is_nomadic = no has_country_flag = sh_wear_limit sh_exhausted = yes
 }
 
 sh_target_home = {
+    sh_focus34_exclusive = no
     sh_mode30_supply = yes
     sh_active = yes is_nomadic = no sh_urgent_front = no sh_rationing = no
     OR = {
@@ -422,6 +428,7 @@ sh_target_home = {
 }
 
 sh_target_hulls = {
+    sh_focus34_exclusive = no
     NOT = {
         sh_feed32_factory = yes
         OR = {
@@ -435,6 +442,7 @@ sh_target_hulls = {
 }
 
 sh_target_organics = {
+    sh_focus34_exclusive = no
     OR = { sh_mode30_defence = yes sh_mode30_supply = yes }
     NOT = { has_country_flag = sh_w30_hold }
     sh_active = yes is_nomadic = no OR = { AND = { has_country_flag = sh_military_call sh_urgent_front = yes } AND = { has_country_flag = sh_joint_reserve sh_joint_capacity = yes } AND = { has_country_flag = sh_aim31_edge sh_prep48_inputs = yes sh_treasury = yes has_resource = { type = food amount < 650 } } } sh_rationing = no sh_exhausted = no country_uses_bio_ships = yes
@@ -680,7 +688,11 @@ sh_risk46 = {
 # parameterized random list. Annual forecast and monthly emergency review.
 sh_first46 = {
     OR = {
-        sh_due46 = { GOOD = $GOOD$ MONTHS = 2 }
+        sh_due46 = { GOOD = $GOOD$ MONTHS = 1 }
+        AND = {
+            sh_due46 = { GOOD = $GOOD$ MONTHS = 2 }
+            NOT = { sh_risk46 = { MONTHS = 1 } }
+        }
         AND = {
             sh_due46 = { GOOD = $GOOD$ MONTHS = 6 }
             NOT = { sh_risk46 = { MONTHS = 2 } }
@@ -814,12 +826,16 @@ sh_task290_crisis = {
 
 # Master state. Preparation and approved projects are development subtasks.
 sh_mode30_civil = {
+    is_at_war = no
+    NOR = { has_country_flag = sh_home_breached has_country_flag = sh_ground_alert has_country_flag = sh_hit_crisis }
     OR = {
         NOT = { has_country_flag = sh_mode30_valid }
         AND = { check_variable = { which = sh_mode30 value = 0 } sh_task290_live = no sh_mode30_inputs = no }
     }
 }
 sh_mode30_build = {
+    is_at_war = no
+    NOR = { has_country_flag = sh_home_breached has_country_flag = sh_ground_alert has_country_flag = sh_hit_crisis }
     OR = {
         NOT = { has_country_flag = sh_mode30_valid }
         sh_task290_live = yes
@@ -840,10 +856,18 @@ sh_mode30_supply = {
 }
 sh_mode30_defence = {
     OR = {
-        NOT = { has_country_flag = sh_mode30_valid }
-        check_variable = { which = sh_mode30 value = 4 }
-        check_variable = { which = sh_mode30 value = 5 }
-        check_variable = { which = sh_mode30 value = 6 }
+        AND = {
+            NOT = { has_country_flag = sh_mode30_valid }
+            OR = { is_at_war = yes has_country_flag = sh_home_breached has_country_flag = sh_ground_alert has_country_flag = sh_hit_crisis }
+        }
+        AND = {
+            has_country_flag = sh_mode30_valid
+            OR = {
+                check_variable = { which = sh_mode30 value = 4 }
+                check_variable = { which = sh_mode30 value = 5 }
+                check_variable = { which = sh_mode30 value = 6 }
+            }
+        }
     }
 }
 sh_mode30_war = {
@@ -973,6 +997,14 @@ sh_w30_target_valid = {
 
 # A live stockout takes precedence over the previous yearly selection.
 sh_balance31_covered = {
+    # A selected two-month risk may not delay a different one-month risk.
+    OR = {
+        NOT = { sh_risk46 = { MONTHS = 1 } }
+        AND = { has_country_flag = sh_make_energy sh_due46 = { GOOD = energy MONTHS = 1 } }
+        AND = { has_country_flag = sh_make_minerals sh_due46 = { GOOD = minerals MONTHS = 1 } }
+        AND = { country_uses_food = yes has_country_flag = sh_make_food sh_due46 = { GOOD = food MONTHS = 1 } }
+        AND = { country_uses_consumer_goods = yes has_country_flag = sh_make_consumer_goods sh_due46 = { GOOD = consumer_goods MONTHS = 1 } }
+    }
     OR = {
         AND = { has_country_flag = sh_make_energy sh_due46 = { GOOD = energy MONTHS = 2 } }
         AND = { has_country_flag = sh_make_minerals sh_due46 = { GOOD = minerals MONTHS = 2 } }
@@ -1145,4 +1177,11 @@ sh_bid33_sh_settle_nexus_alloys = {
 
 sh_bid33_sh_cap28_gas = {
     sh_mode30_build = yes has_country_flag = sh_cap28_lab_window sh_cap28_safe = yes sh_cap28_lab = yes
+}
+
+# Bound the veto to a confirmed, still relevant emergency. No ban on stock actions.
+sh_focus34_exclusive = {
+    has_country_flag = sh_mode30_valid
+    check_variable = { which = sh_mode30 value = 6 }
+    sh_balance31_covered = yes
 }

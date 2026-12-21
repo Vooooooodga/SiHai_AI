@@ -111,11 +111,7 @@ sh_end_plan = {
     remove_country_flag = sh_joint_reserve
     remove_country_flag = sh_wear_limit
     remove_country_flag = sh_military_call
-    remove_country_flag = sh_supply_call
-    remove_country_flag = sh_make_energy
-    remove_country_flag = sh_make_food
-    remove_country_flag = sh_make_minerals
-    remove_country_flag = sh_make_consumer_goods
+    # Supply is a separate commitment, not owned by a pending bill.
 }
 
 # Two persistent, independent, small differences between countries. Reforms
@@ -781,27 +777,27 @@ sh_relieve = {
             modifier = { factor = 0 sh_tight_energy = no }
             modifier = { factor = 1.8 has_resource = { type = energy amount < 100 } }
             modifier = { factor = 1.25 sh_tight_energy = yes sh_fit_energy = yes }
-            set_timed_country_flag = { flag = sh_make_energy days = 375 }
+            sh_focus34_set_energy = yes
             log = "SIHAI PLAN SHORTAGE ENERGY"
         }
         32 = {
             modifier = { factor = 0 sh_tight_food = no }
             modifier = { factor = 1.8 has_resource = { type = food amount < 100 } }
             modifier = { factor = 1.25 sh_tight_food = yes sh_fit_food = yes }
-            set_timed_country_flag = { flag = sh_make_food days = 375 }
+            sh_focus34_set_food = yes
             log = "SIHAI PLAN SHORTAGE FOOD"
         }
         31 = {
             modifier = { factor = 0 sh_tight_minerals = no }
             modifier = { factor = 1.8 has_resource = { type = minerals amount < 100 } }
             modifier = { factor = 1.25 sh_tight_minerals = yes sh_fit_minerals = yes }
-            set_timed_country_flag = { flag = sh_make_minerals days = 375 }
+            sh_focus34_set_minerals = yes
             log = "SIHAI PLAN SHORTAGE MINERALS"
         }
         27 = {
             modifier = { factor = 0 sh_tight_consumer_goods = no }
             modifier = { factor = 1.8 has_resource = { type = consumer_goods amount < 100 } }
-            set_timed_country_flag = { flag = sh_make_consumer_goods days = 375 }
+            sh_focus34_set_consumer_goods = yes
             log = "SIHAI PLAN SHORTAGE CONSUMER_GOODS"
         }
     }
@@ -825,7 +821,7 @@ sh_cover46 = {
             modifier = { factor = 0 NOT = { sh_first46 = { GOOD = energy } } }
             modifier = { factor = 1.25 sh_fit_energy = yes }
             modifier = { factor = 2 sh_due46 = { GOOD = energy MONTHS = 2 } }
-            set_timed_country_flag = { flag = sh_make_energy days = 375 }
+            sh_focus34_set_energy = yes
             log = "SIHAI FORECAST CHOICE energy"
         }
         32 = {
@@ -833,7 +829,7 @@ sh_cover46 = {
             modifier = { factor = 1.25 sh_fit_food = yes }
             modifier = { factor = 2 sh_due46 = { GOOD = food MONTHS = 2 } }
             modifier = { factor = 1.5 country_uses_bio_ships = yes is_at_war = yes }
-            set_timed_country_flag = { flag = sh_make_food days = 375 }
+            sh_focus34_set_food = yes
             log = "SIHAI FORECAST CHOICE food"
         }
         31 = {
@@ -841,13 +837,13 @@ sh_cover46 = {
             modifier = { factor = 1.25 sh_fit_minerals = yes }
             modifier = { factor = 2 sh_due46 = { GOOD = minerals MONTHS = 2 } }
             modifier = { factor = 1.5 country_uses_consumer_goods = yes sh_first46 = { GOOD = consumer_goods } }
-            set_timed_country_flag = { flag = sh_make_minerals days = 375 }
+            sh_focus34_set_minerals = yes
             log = "SIHAI FORECAST CHOICE minerals"
         }
         27 = {
             modifier = { factor = 0 NOT = { country_uses_consumer_goods = yes sh_first46 = { GOOD = consumer_goods } } }
             modifier = { factor = 2 sh_due46 = { GOOD = consumer_goods MONTHS = 2 } }
-            set_timed_country_flag = { flag = sh_make_consumer_goods days = 375 }
+            sh_focus34_set_consumer_goods = yes
             log = "SIHAI FORECAST CHOICE consumer_goods"
         }
     }
@@ -1104,10 +1100,7 @@ sh_balance31_review = {
             sh_risk46 = { MONTHS = 2 }
             sh_balance31_covered = no
         }
-        remove_country_flag = sh_make_energy
-        remove_country_flag = sh_make_minerals
-        remove_country_flag = sh_make_food
-        remove_country_flag = sh_make_consumer_goods
+        sh_focus34_clear = yes
         sh_cover46 = yes
         log = "SIHAI BALANCE urgent \\[This.GetName]"
     }
@@ -1154,4 +1147,77 @@ sh_gap32_record = {
         set_timed_country_flag = { flag = sh_gap32_$GOOD$ days = 400 }
         log = "SIHAI RESPONSE first \\[This.GetName]"
     }
+}
+
+# Only one production request at a time. Explicit names allow save-surface checks.
+sh_focus34_clear = {
+    remove_country_flag = sh_make_energy
+    remove_country_flag = sh_make_food
+    remove_country_flag = sh_make_minerals
+    remove_country_flag = sh_make_consumer_goods
+}
+sh_focus34_set_energy = {
+    sh_focus34_clear = yes
+    set_timed_country_flag = { flag = sh_make_energy days = 375 }
+}
+sh_focus34_set_food = {
+    sh_focus34_clear = yes
+    set_timed_country_flag = { flag = sh_make_food days = 375 }
+}
+sh_focus34_set_minerals = {
+    sh_focus34_clear = yes
+    set_timed_country_flag = { flag = sh_make_minerals days = 375 }
+}
+sh_focus34_set_consumer_goods = {
+    sh_focus34_clear = yes
+    set_timed_country_flag = { flag = sh_make_consumer_goods days = 375 }
+}
+# Across the annual reset, renew only a still critical top-band choice.
+# No timer renewal at monthly reviews or when a bill is vetoed.
+sh_focus34_year = {
+    remove_country_flag = sh_supply_call
+    if = {
+        limit = { sh_028_active = yes is_difficulty > 2 sh_balance31_covered = yes }
+        if = {
+            limit = { has_country_flag = sh_make_energy sh_first46 = { GOOD = energy } }
+            sh_focus34_set_energy = yes
+            log = "SIHAI PRIORITY retained energy \\[This.GetName]"
+        }
+        else_if = {
+            limit = { country_uses_food = yes has_country_flag = sh_make_food sh_first46 = { GOOD = food } }
+            sh_focus34_set_food = yes
+            log = "SIHAI PRIORITY retained food \\[This.GetName]"
+        }
+        else_if = {
+            limit = { has_country_flag = sh_make_minerals sh_first46 = { GOOD = minerals } }
+            sh_focus34_set_minerals = yes
+            log = "SIHAI PRIORITY retained minerals \\[This.GetName]"
+        }
+        else_if = {
+            limit = { country_uses_consumer_goods = yes has_country_flag = sh_make_consumer_goods sh_first46 = { GOOD = consumer_goods } }
+            sh_focus34_set_consumer_goods = yes
+            log = "SIHAI PRIORITY retained consumer_goods \\[This.GetName]"
+        }
+        else = { sh_focus34_clear = yes }
+    }
+    else = { sh_focus34_clear = yes }
+}
+
+# Same admission control on easier difficulties, without a forecast or war planner.
+sh_basic34_tick = {
+    if = {
+        limit = { OR = { has_country_flag = sh_home_breached has_country_flag = sh_ground_alert has_country_flag = sh_hit_crisis } }
+        sh_mode30_enter = { CODE = 6 }
+    }
+    else_if = { limit = { is_at_war = yes } sh_mode30_enter = { CODE = 5 } }
+    else_if = {
+        limit = { has_country_flag = sh_mode30_valid check_variable = { which = sh_mode30 value >= 5 } }
+        set_timed_country_flag = { flag = sh_mode30_rebuild days = 90 }
+        sh_mode30_enter = { CODE = 3 }
+    }
+    else_if = {
+        limit = { OR = { has_country_flag = sh_mode30_rebuild sh_rationing = yes } }
+        sh_mode30_enter = { CODE = 3 }
+    }
+    else = { sh_mode30_enter = { CODE = 0 } }
 }

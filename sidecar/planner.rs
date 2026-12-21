@@ -24,6 +24,15 @@ const GAPS: &[&str] = &[
     "gap_urgent",
 ];
 
+const FOCUS: &[&str] = &[
+    "focus_energy",
+    "focus_food",
+    "focus_minerals",
+    "focus_consumer_goods",
+    "focus_blocked",
+    "focus_free",
+];
+
 #[derive(Default)]
 struct History {
     date: i32,
@@ -66,6 +75,19 @@ fn advise(f: &Frame, h: &mut History) -> &'static str {
     h.gap = gap.map(str::to_owned);
     h.date = f.date;
     h.aim = aim.to_owned();
+    // Actual admission takes precedence over a long-term goal. Avoid
+    // recommending a second intervention if the engine can use this focus.
+    if let Some(focus) = v.get(5) {
+        match focus.as_str() {
+            "focus_blocked" => return "inspect_rejected_focus",
+            "focus_energy" => return "verify_energy_income_then_resume",
+            "focus_food" => return "verify_food_income_then_resume",
+            "focus_minerals" => return "verify_mineral_income_then_resume",
+            "focus_consumer_goods" => return "verify_civilian_supply_then_resume",
+            _ if need == "risk2" => return "inspect_missing_emergency_focus",
+            _ => {}
+        }
+    }
     if need == "risk2" {
         return "secure_critical_supply";
     }
@@ -209,13 +231,20 @@ fn main() -> Result<(), String> {
         if f.date != date || f.label != label {
             return Err("interleaved observations".into());
         }
-        if word == "end" && matches!(f.values.len(), 4 | 5) {
+        if (word == "end" && matches!(f.values.len(), 4 | 5))
+            || (word == "end34" && f.values.len() == 6)
+        {
+            if f.values.get(5).is_some_and(|x| x != "focus_free")
+                && (f.values[1] != "emergency" || f.values[2] != "risk2")
+            {
+                return Err("inconsistent emergency focus".into());
+            }
             if *width.get_or_insert(f.values.len()) != f.values.len() {
                 return Err("mixed annual record versions".into());
             }
             frames.push(active.take().unwrap());
         } else {
-            let domain = [AIMS, MODES, NEEDS, SLOTS, GAPS]
+            let domain = [AIMS, MODES, NEEDS, SLOTS, GAPS, FOCUS]
                 .get(f.values.len())
                 .copied()
                 .ok_or("extra value")?;
@@ -234,7 +263,9 @@ fn main() -> Result<(), String> {
     }
     let mut countries = BTreeMap::new();
     // Preserve byte-compatible CSV for four-field sessions.
-    let extra = if width == Some(5) {
+    let extra = if width == Some(6) {
+        "gap,focus,gap_streak,"
+    } else if width == Some(5) {
         "gap,gap_streak,"
     } else {
         ""
@@ -246,7 +277,7 @@ fn main() -> Result<(), String> {
             .entry(&f.label)
             .or_insert((next, History::default()));
         let action = advise(f, h);
-        let gap_count = if width == Some(5) {
+        let gap_count = if width >= Some(5) {
             format!("{},", h.gap_streak)
         } else {
             String::new()

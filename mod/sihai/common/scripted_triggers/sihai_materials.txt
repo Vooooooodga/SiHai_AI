@@ -53,6 +53,7 @@ sh_mat_candidate = {
 # The spending decision sets the shared pace itself. Recheck safety and
 # affordability, without requiring an unused action slot during execution.
 sh_mat_focus = {
+    sh_focus34_exclusive = no
     sh_mode30_supply = yes
     has_country_flag = sh_mat_make_$GOOD$
     sh_mat_safe = yes
