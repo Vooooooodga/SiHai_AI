@@ -1546,8 +1546,14 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
     pieces(effects['sh_posture42_observe'], 'sh_front46_clear = yes', 'sh_front46_advantage = yes')
     pieces(triggers['sh_front46_clear'], 'any_war_participant', 'is_at_war_with = prev',
            'sh_trend_fresh = { PEER = prev INTEL = relative_fleet }', 'sh_war_load = no')
-    for guard in ('sh_posture42_can_press','sh_posture42_press'):
-        pieces(triggers[guard], 'sh_front46_clear = yes', 'sh_posture42_front = yes')
+    pieces(triggers['sh_front46_clear'], 'count_war_participant = { count > 1')
+    pieces(effects['sh_posture42_observe'], 'sh_bold52 = yes')
+    for signal in """auth_democratic auth_oligarchic auth_dictatorial auth_imperial auth_corporate auth_hive auth_machine gestalt turnover ethic_militarist fanatic_militarist ethic_pacifist fanatic_pacifist ethic_materialist fanatic_materialist ethic_spiritualist fanatic_spiritualist ethic_egalitarian fanatic_egalitarian ethic_authoritarian fanatic_authoritarian ethic_xenophile fanatic_xenophile ethic_xenophobe fanatic_xenophobe civic_technocracy civic_crafters civic_merchants civic_death_cult civic_perfection civic_despoilers civic_warriors civic_diplomats civic_purifier civic_swarm civic_terminator civic_assimilator civic_servitor civic_empath civic_introspective war_attacker war_defender war_leader war_partner war_subject""".split():
+        pieces(bridge, 'SIHAI39 '+signal+' '+ticket_suffix)
+        expect(rust.count('"'+signal+'"') >= 2, 'Missing posture input or consumer '+signal)
+    for guard in ('sh_posture42_can_press' ,'sh_posture42_press'):
+        pieces(triggers[guard], 'sh_front46_clear = yes', 'sh_posture42_front = yes',
+               'OR = { sh_bold52 = yes sh_front46_advantage = yes }')
     pieces(triggers['sh_lab46_occupied'], 'has_any_research_zone = yes',
            'num_assigned_jobs = { job = engineer value > 0 }', 'has_forbidden_jobs = engineer')
     pieces(effects['sh_ticket42_draw'], 'which = sh_ticket39_a min = $MIN$ max = $MAX$ rounded = yes')

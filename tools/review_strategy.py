@@ -192,7 +192,7 @@ def review(log):
                         issues.append((date,'missing row class'))
                     else:
                         completed_rows.add(key)
-                if tag not in ('ROW','committed','repair_review','lab_short','edge_short','home_contact','front_clear','front_advantage','multiple_wars','war','thin','loss','bold','exposed','low','fragile','industry','exhausted'):
+                if tag not in ('ROW','committed','repair_review','lab_short','edge_short','war_attacker','war_defender','war_leader','war_partner','war_subject','home_contact','front_clear','front_advantage','multiple_wars','war','thin','loss','bold','exposed','low','fragile','industry','exhausted'):
                     continue
             if tag == 'ROW':
                 fronts[key] = set()

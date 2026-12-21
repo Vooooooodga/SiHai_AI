@@ -11,6 +11,18 @@ type Proposals = std::collections::BTreeMap<Ticket, &'static str>;
 type Facts = BTreeSet<String>;
 const AXES: [&str; 4] = ["home", "lab", "edge", "exchange"];
 const INPUTS: &[&str] = &[
+    "auth_democratic", "auth_oligarchic", "auth_dictatorial", "auth_imperial",
+    "auth_corporate", "auth_hive", "auth_machine", "gestalt",
+    "turnover", "ethic_militarist", "fanatic_militarist", "ethic_pacifist",
+    "fanatic_pacifist", "ethic_materialist", "fanatic_materialist", "ethic_spiritualist",
+    "fanatic_spiritualist", "ethic_egalitarian", "fanatic_egalitarian", "ethic_authoritarian",
+    "fanatic_authoritarian", "ethic_xenophile", "fanatic_xenophile", "ethic_xenophobe",
+    "fanatic_xenophobe", "civic_technocracy", "civic_crafters", "civic_merchants",
+    "civic_death_cult", "civic_perfection", "civic_despoilers", "civic_warriors",
+    "civic_diplomats", "civic_purifier", "civic_swarm", "civic_terminator",
+    "civic_assimilator", "civic_servitor", "civic_empath", "civic_introspective",
+    "war_attacker", "war_defender", "war_leader", "war_partner",
+    "war_subject",
     "lab_short", "edge_short", "repair_review",
     "front_clear", "front_advantage", "multiple_wars",
     "civil", "muster", "war", "recover", "exposed", "loss", "ally_call",
@@ -108,24 +120,55 @@ fn posture(f: &Facts, ticket: Ticket) -> &'static str {
     let has = |k: &str| f.contains(k);
     let n = |k: &str| i32::from(has(k));
     let strained = has("low") || !has("industry") || has("exhausted") || has("exposed");
+    // Readiness gates precede preferences. Missing role data is neutral.
+    let any = |keys: &[&str]| keys.iter().any(|key| has(key));
+    let review = has("turnover") && any(&["auth_democratic", "auth_oligarchic"]);
+    let industry_first = any(&["auth_corporate", "civic_merchants", "civic_crafters",
+        "civic_technocracy", "civic_introspective", "ethic_materialist", "fanatic_materialist"]);
+    let preserve = has("fragile") && (!has("bold") || industry_first || review);
     if has("recover") {
-        return if !strained && has("loss") && (!has("fragile") || has("bold")) {
-            "repair"
-        } else { "supply" };
+        return if !strained && has("loss") && !preserve { "repair" } else { "supply" };
     }
     if has("muster") {
-        return if strained || has("loss") || (has("fragile") && !has("bold")) {
-            "hold"
-        } else { "prepare" };
+        return if strained || has("loss") || preserve { "hold" } else { "prepare" };
     }
-    if strained || has("home_contact") || has("multiple_wars") { return "guard"; }
-    let guard = 2 + 3*n("cautious") + 2*n("loss") + n("fragile") + n("thin");
-    let relief = if has("ally_call") && !has("thin") {
-        3 + 3*n("solidarity") + n("prior_relief") - 2*n("loss")
+    if strained || has("home_contact") || has("multiple_wars")
+        || (has("war_attacker") && has("war_defender"))
+        || (has("war_leader") && has("war_partner")) { return "guard"; }
+
+    // Count each ethic once, including where fanatic also matches the broad trigger.
+    let ethic = |base: &str, fanatic: &str| if has(fanatic) { 2 } else { n(base) };
+    let caution = ethic("ethic_pacifist", "fanatic_pacifist").max(n("cautious"));
+    let inward = ethic("ethic_xenophobe", "fanatic_xenophobe");
+    let outward = ethic("ethic_xenophile", "fanatic_xenophile").max(n("solidarity"));
+    let militant = ethic("ethic_militarist", "fanatic_militarist").max(n("bold"));
+    let discipline = ethic("ethic_authoritarian", "fanatic_authoritarian");
+    let consent = ethic("ethic_egalitarian", "fanatic_egalitarian");
+    let faith = ethic("ethic_spiritualist", "fanatic_spiritualist");
+    let evidence = ethic("ethic_materialist", "fanatic_materialist");
+    let total = any(&["civic_purifier", "civic_swarm", "civic_terminator"]);
+    let defend = n("war_defender") + n("war_subject") + 2*n("civic_perfection")
+        + i32::from(review) + inward*i32::from(!total)
+        + i32::from(industry_first && !has("front_advantage"))
+        + i32::from(has("auth_machine") && has("loss"));
+    let guard = 2 + (2*caution + defend).min(6) + 2*n("loss") + n("fragile") + n("thin");
+    let relief = if has("ally_call") && !has("thin") && !total {
+        let cooperation = 2*outward + consent + n("civic_diplomats") + n("civic_servitor")
+            + n("civic_empath") + n("war_partner") + n("war_subject")
+            + i32::from(has("auth_democratic") && !review) - inward - n("civic_perfection");
+        3 + cooperation.clamp(-2, 6) + n("prior_relief") - 2*n("loss")
     } else { -1 };
-    let press = if has("front_clear") && (has("front_advantage") || has("bold"))
+    let press = if has("front_clear") && (has("front_advantage") || (has("bold") && !review))
         && !has("loss") && !has("fragile") && !has("thin") {
-        2 + 3*n("bold") + n("prior_press") + n("front_advantage")
+        let continuity = has("prior_press") && !review;
+        let resolve = if continuity {
+            1 + (faith + n("auth_imperial") + n("civic_death_cult") + n("gestalt")).min(2)
+        } else { 0 };
+        let initiative = n("war_attacker") + n("war_leader") + n("auth_dictatorial")
+            + discipline + n("civic_despoilers") + n("civic_warriors") + n("civic_assimilator")
+            + i32::from(total) + i32::from(has("auth_hive") && has("war_attacker"));
+        2 + (2*militant + initiative).min(6) + resolve + n("front_advantage")
+            - evidence*i32::from(!has("front_advantage")) - n("war_partner")
     } else { -1 };
     let ticket = tie_draws(ticket);
     [(guard,ticket[0],"guard"),(relief,ticket[1],"relief"),(press,ticket[2],"press")]

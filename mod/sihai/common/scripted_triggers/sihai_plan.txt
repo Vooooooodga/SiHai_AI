@@ -1336,7 +1336,25 @@ sh_posture42_can_relief = {
 }
 # In the participant block PREV is the war, PREVPREV the observing AI.
 # Compare from the observer's scope only. Do not infer parity from old intel.
+sh_bold52 = {
+    NOT = {
+        AND = {
+            OR = { is_democratic_authority = yes is_oligarchic_authority = yes }
+            OR = { has_country_flag = sh_succession has_country_flag = sh_new_mandate }
+        }
+    }
+    OR = {
+        is_militarist = yes
+        has_valid_civic = civic_warrior_culture
+        has_valid_civic = civic_barbaric_despoilers
+        has_valid_civic = civic_fanatic_purifiers
+        has_valid_civic = civic_hive_devouring_swarm
+        has_valid_civic = civic_machine_terminator
+    }
+}
 sh_front46_clear = {
+    # Separate estimates do not establish superiority over a coalition.
+    NOT = { any_war = { count_war_participant = { count > 1 limit = { prevprev = { is_at_war_with = prev } } } } }
     is_at_war = yes
     sh_war_load = no
     any_war = {
@@ -1373,6 +1391,7 @@ sh_front46_advantage = {
 }
 sh_posture42_can_press = {
     sh_front46_clear = yes
+    OR = { sh_bold52 = yes sh_front46_advantage = yes }
     NOT = { has_country_flag = sh_front41_loss }
     sh_posture42_front = yes
     NOT = { sh_risk46 = { MONTHS = 24 } }
@@ -1405,6 +1424,7 @@ sh_posture42_press = {
     sh_posture42_front = yes
     NOT = { sh_risk46 = { MONTHS = 24 } }
     sh_front46_clear = yes
+    OR = { sh_bold52 = yes sh_front46_advantage = yes }
 }
 sh_posture42_relief = {
     has_country_flag = sh_posture42_relief
