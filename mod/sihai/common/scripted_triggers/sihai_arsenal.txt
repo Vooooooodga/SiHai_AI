@@ -1,7 +1,72 @@
 # Compare only families which carry a clear anti-armor or anti-shield role.
 # A missing tag means "not recognized here", not "the ship has none".
+# Mirror the supported families on observed biological opponents. Check
+# chassis before component expansion. Ancient armor counts as mixed.
+sh_arms64_laser = {
+    sh_refit64_bio_hull = yes
+    OR = {
+        sh_has_sizes = { PART = RED_BIO_LASER }
+        sh_has_sizes = { PART = BLUE_BIO_LASER }
+        sh_has_sizes = { PART = UV_BIO_LASER }
+        sh_has_sizes = { PART = XRAY_BIO_LASER }
+        sh_has_sizes = { PART = GAMMA_BIO_LASER }
+        sh_has_sizes = { PART = ARCHAEO_BIO_LASER }
+        sh_has_sizes = { PART = BIO_PLASMA_1 }
+        sh_has_sizes = { PART = BIO_PLASMA_2 }
+        sh_has_sizes = { PART = BIO_PLASMA_3 }
+        has_component = BIO_ENERGY_TORPEDO_1
+        has_component = BIO_ENERGY_TORPEDO_2
+    }
+}
+sh_arms64_driver = {
+    sh_refit64_bio_hull = yes
+    OR = {
+        sh_has_sizes = { PART = BIO_MASS_DRIVER_1 }
+        sh_has_sizes = { PART = BIO_MASS_DRIVER_2 }
+        sh_has_sizes = { PART = BIO_MASS_DRIVER_3 }
+        sh_has_sizes = { PART = BIO_MASS_DRIVER_4 }
+        sh_has_sizes = { PART = BIO_MASS_DRIVER_5 }
+        sh_has_sizes = { PART = BIO_AUTOCANNON_1 }
+        sh_has_sizes = { PART = BIO_AUTOCANNON_2 }
+        sh_has_sizes = { PART = BIO_AUTOCANNON_3 }
+        sh_has_sizes = { PART = BIO_AUTOCANNON_4 }
+    }
+}
+sh_arms64_armor = {
+    sh_refit64_bio_hull = yes
+    OR = {
+        sh_has_sizes = { PART = BIO_ARMOR_1 }
+        sh_has_sizes = { PART = BIO_ARMOR_2 }
+        sh_has_sizes = { PART = BIO_ARMOR_3 }
+        sh_has_sizes = { PART = BIO_ARMOR_4 }
+        sh_has_sizes = { PART = BIO_ARMOR_5 }
+        sh_has_sizes = { PART = BIO_LM_ARMOR_1 }
+        sh_has_sizes = { PART = BIO_LM_ARMOR_2 }
+        sh_has_sizes = { PART = BIO_LM_ARMOR_3 }
+        sh_has_sizes = { PART = BIO_LM_ARMOR_4 }
+        sh_has_sizes = { PART = BIO_LM_ARMOR_5 }
+        sh_has_sizes = { PART = DRAGON_BIO_ARMOR }
+        sh_has_sizes = { PART = BIO_ARCHAEO_ARMOR }
+    }
+}
+sh_arms64_shield = {
+    sh_refit64_bio_hull = yes
+    OR = {
+        sh_has_sizes = { PART = BIO_SHIELD_1 }
+        sh_has_sizes = { PART = BIO_SHIELD_2 }
+        sh_has_sizes = { PART = BIO_SHIELD_3 }
+        sh_has_sizes = { PART = BIO_SHIELD_4 }
+        sh_has_sizes = { PART = BIO_SHIELD_5 }
+        sh_has_sizes = { PART = DARK_MATTER_BIO_DEFLECTOR }
+        sh_has_sizes = { PART = PSI_BIO_SHIELD }
+        sh_has_sizes = { PART = PSI_BIO_BARRIER }
+        sh_has_sizes = { PART = BIO_ARCHAEO_SHIELD }
+        sh_has_sizes = { PART = BIO_ARCHAEO_ARMOR }
+    }
+}
 sh_known_laser = {
     OR = {
+        sh_arms64_laser = yes
         sh_has_sizes = { PART = RED_LASER }
         sh_has_sizes = { PART = BLUE_LASER }
         sh_has_sizes = { PART = UV_LASER }
@@ -21,6 +86,7 @@ sh_known_laser = {
 }
 sh_known_driver = {
     OR = {
+        sh_arms64_driver = yes
         sh_has_sizes = { PART = MASS_DRIVER_1 }
         sh_has_sizes = { PART = MASS_DRIVER_2 }
         sh_has_sizes = { PART = MASS_DRIVER_3 }
@@ -40,6 +106,7 @@ sh_known_driver = {
 }
 sh_known_armor = {
     OR = {
+        sh_arms64_armor = yes
         sh_has_sizes = { PART = ARMOR_1 }
         sh_has_sizes = { PART = ARMOR_2 }
         sh_has_sizes = { PART = ARMOR_3 }
@@ -57,6 +124,7 @@ sh_known_armor = {
 }
 sh_known_shield = {
     OR = {
+        sh_arms64_shield = yes
         sh_has_sizes = { PART = SHIELD_1 }
         sh_has_sizes = { PART = SHIELD_2 }
         sh_has_sizes = { PART = SHIELD_3 }
@@ -79,6 +147,9 @@ sh_has_sizes = {
 }
 sh_known_pd = {
     OR = {
+        has_component = BIO_POINT_DEFENCE_1
+        has_component = BIO_POINT_DEFENCE_2
+        has_component = BIO_POINT_DEFENCE_3
         has_component = POINT_DEFENCE_1
         has_component = POINT_DEFENCE_2
         has_component = POINT_DEFENCE_3
@@ -87,6 +158,10 @@ sh_known_pd = {
 }
 sh_known_flak = {
     OR = {
+        has_component = BIO_FLAK_BATTERY_1
+        has_component = BIO_FLAK_BATTERY_2
+        has_component = BIO_FLAK_BATTERY_3
+        has_component = BIO_FLAK_BATTERY_4
         has_component = FLAK_BATTERY_1
         has_component = FLAK_BATTERY_2
         has_component = FLAK_BATTERY_3
@@ -190,7 +265,7 @@ sh_arsenal_observable = {
         }
         exists = solar_system
         solar_system = { is_same_value = fromfrom.solar_system }
-        sh_warship = yes
+        OR = { sh_warship = yes sh_refit64_bio_hull = yes }
     }
 }
 sh_refit_means = {
@@ -228,7 +303,7 @@ sh_refit_output = {
     exists = owner
     owner = { has_country_flag = sh_refit_watch sh_active = yes }
     sh_warship = yes
-    is_controlled_by = owner
+    sh_refit28_own = { COUNTRY = root.owner }
     NOT = { has_ship_flag = sh_inspected@owner }
     OR = {
         owner = { NOT = { has_country_flag = sh_check_craft } }

@@ -176,6 +176,7 @@ country_event = {
                 if = {
                     limit = {
                         sh_sortie28_reserve = yes
+                        sh_sortie64_local_cover = yes
                         can_access_system = fromfrom
                         sh_sortie39_flank = yes
                         sh_sortie39_overstretch = no
@@ -186,7 +187,6 @@ country_event = {
                             # Only bias an already eligible watch. A posture does
                             # not certify allied combat or command a fleet.
                             modifier = { factor = 1.45 root = { has_country_flag = sh_aid28_ticket@from has_country_flag = sh_call44_sampled NOT = { has_country_flag = sh_posture42_pending } sh_posture42_relief = yes NOT = { sh_risk46 = { MONTHS = 6 } } } }
-                            modifier = { factor = 0.7 root = { sh_posture42_press = yes } }
                             modifier = { factor = 1.5 root = { has_country_flag = sh_joint_reserve } }
                             modifier = { factor = 1.4 root = { is_militarist = yes } }
                             modifier = { factor = 0.7 root = { is_pacifist = yes } }
@@ -581,9 +581,9 @@ country_event = {
     is_triggered_only = yes
     trigger = {
         has_global_flag = sh_runtime40_ready
-        sh_aid28_outstanding = yes
         exists = from
         from = { has_star_flag = sh_sol_site@root }
+        sh_sol64_site_live = yes
     }
     immediate = { sh_aid28_site_end = yes }
 }
@@ -595,7 +595,7 @@ system_event = {
         has_global_flag = sh_runtime40_ready
         exists = fromfrom
         has_star_flag = sh_sol_site@fromfrom
-        fromfrom = { sh_aid28_outstanding = yes }
+        fromfrom = { sh_sol64_site_live = yes }
     }
     immediate = { fromfrom = { sh_aid28_site_end = yes } }
 }

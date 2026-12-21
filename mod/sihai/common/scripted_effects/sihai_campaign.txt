@@ -191,6 +191,7 @@ sh_campaign_observe = {
 
 sh_front41_clear = {
     remove_country_flag = sh_front41_watch
+    remove_country_flag = sh_front41_retry
     remove_country_flag = sh_front41_defence
     remove_country_flag = sh_front41_loss
     remove_country_flag = sh_front41_build

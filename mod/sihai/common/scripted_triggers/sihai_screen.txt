@@ -1,20 +1,36 @@
 # ROOT is the defending country, FROM the same known opponent throughout.
-# Restrict doctrine changes to an early, conventional corvette force.
+# In battleline the basic hull has mixed roles. Strike wing favors screening
+# for both corvettes and Maulers. Only change it before a more varied navy.
 sh_screen_owner = {
-    sh_active = yes
+    sh_028_active = yes
     is_difficulty > 3
     sh_early = yes
     is_nomadic = no
     is_subject = no
-    is_gestalt = no
-    country_uses_bio_ships = no
+    OR = {
+        AND = { country_uses_bio_ships = no is_gestalt = no NOT = { has_technology = tech_destroyers } }
+        AND = {
+            country_uses_bio_ships = yes
+            has_technology = tech_maulers
+            NOT = {
+                any_owned_design = {
+                    OR = { is_ship_size = stinger_stage_1 is_ship_size = weaver_stage_1 is_ship_size = harbinger_stage_1 }
+                }
+            }
+        }
+    }
     has_policy_flag = fleet_doctrine_battleline
     has_technology = tech_pd_tracking_1
     NOR = {
-        has_technology = tech_destroyers
         has_ai_personality_behaviour = sneak_attacker
         has_country_flag = sh_reset
         has_country_flag = sh_screen_lock
+    }
+}
+sh_screen64_line = {
+    OR = {
+        AND = { country_uses_bio_ships = yes has_country_flag = sh_screen64_bio@from }
+        AND = { country_uses_bio_ships = no NOT = { has_country_flag = sh_screen64_bio@from } }
     }
 }
 sh_screen_war = {
@@ -30,7 +46,13 @@ sh_screen_witness = {
     sh_screen_owner = yes
     NOT = { has_country_flag = sh_screen_quiet }
     exists = fromfrom
-    fromfrom = { is_ship_size = corvette is_ship_class = shipclass_military sh_refit28_own = { COUNTRY = root } }
+    fromfrom = {
+        sh_refit28_own = { COUNTRY = root }
+        OR = {
+            AND = { is_ship_size = corvette owner = { country_uses_bio_ships = no } }
+            AND = { sh_refit64_bio = { FAMILY = mauler } owner = { country_uses_bio_ships = yes } }
+        }
+    }
     exists = fromfrom.solar_system
     exists = fromfromfrom
     sh_screen_war = yes
@@ -63,6 +85,10 @@ sh_screen_payload = {
         has_component = MISSILE_5
         has_component = SWARMER_MISSILE_1
         has_component = SWARMER_MISSILE_2
+        has_component = TORPEDO_BIO_SWARMER_MISSILE_1
+        has_component = TORPEDO_BIO_SWARMER_MISSILE_2
+        has_component = MEDIUM_BIO_SWARMER_MISSILE_1
+        has_component = MEDIUM_BIO_SWARMER_MISSILE_2
         has_component = TORPEDO_1
         has_component = TORPEDO_2
         has_component = TORPEDO_3
@@ -70,18 +96,45 @@ sh_screen_payload = {
 }
 sh_screen_gap = {
     can_change_policy = fleet_doctrine
-    is_ai_ship_role = { ship_size = corvette role = screen }
-    any_owned_design = { is_ship_size = corvette has_role = gunship }
-    NOT = { any_owned_design = { is_ship_size = corvette has_role = screen } }
+    OR = {
+        AND = {
+            country_uses_bio_ships = no
+            is_ai_ship_role = { ship_size = corvette role = screen }
+            any_owned_design = { is_ship_size = corvette has_role = gunship has_ship_owner_type = country }
+        }
+        AND = {
+            country_uses_bio_ships = yes
+            is_ai_ship_role = { ship_size = mauler_stage_1 role = screen }
+            any_owned_design = { is_ship_size = mauler_stage_1 has_role = brawler has_ship_owner_type = country }
+        }
+    }
+    NOT = {
+        any_owned_design = {
+            OR = { is_ship_size = corvette sh_refit64_bio = { FAMILY = mauler } }
+            OR = { has_role = screen has_role = screen_stealth }
+        }
+    }
     NOT = {
         any_owned_fleet = {
             is_ship_class = shipclass_military
-            any_owned_ship = { is_ship_size = corvette exists = design design = { has_role = screen } }
+            any_owned_ship = {
+                OR = { is_ship_size = corvette sh_refit64_bio = { FAMILY = mauler } }
+                exists = design
+                design = { OR = { has_role = screen has_role = screen_stealth } }
+            }
         }
     }
 }
 sh_screen_means = {
     NOT = { has_country_flag = sh_pace }
+    OR = {
+        country_uses_bio_ships = no
+        AND = {
+            has_resource = { type = food amount > 250 }
+            has_monthly_income = { resource = food value > 5 }
+            sh_rationing = no
+        }
+    }
     has_monthly_income = { resource = alloys value > 0 }
     has_monthly_income = { resource = energy value > 0 }
     has_resource = { type = alloys amount > 75 }

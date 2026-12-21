@@ -15,16 +15,18 @@ sh_war28_record = {
         remove_country_flag = sh_war28_settled@$PEER$
         remove_country_flag = sh_arm39_initiator@$PEER$
         remove_country_flag = sh_arm39_responder@$PEER$
+        # A newer defensive or unplanned result also retires an earlier
+        # planned offensive. Only sh_w30_resolve may re-establish it on
+        # this receipt. Independent scars and the policy review survive.
+        remove_country_flag = sh_w30_costly@$PEER$
+        remove_country_flag = sh_w30_won@$PEER$
         set_timed_country_flag = { flag = sh_war28_$RESULT$@$PEER$ years = 12 }
         set_timed_country_flag = { flag = sh_war28_receipt@$PEER$ days = 1 }
         if = {
             limit = { has_country_flag = sh_war28_$RESULT$@$PEER$ }
             # Status quo and an agreed settlement need not mean a defeat.
-            # Retire the stale outcome of a previous campaign with this peer.
             if = {
                 limit = { has_country_flag = sh_war28_settled@$PEER$ }
-                remove_country_flag = sh_w30_costly@$PEER$
-                remove_country_flag = sh_w30_won@$PEER$
                 if = {
                     limit = { is_same_value = $ATTACKER$ }
                     set_timed_country_flag = { flag = sh_arm39_initiator@$PEER$ years = 12 }
@@ -273,9 +275,17 @@ sh_w30_bind = {
             exists = from
             exists = from.attacker
             exists = from.defender
+            is_subject = no
+            from = {
+                is_from_proxy_war = no
+                is_total_war = no
+                is_war_participant = { who = root side = attackers }
+                using_war_goal = { owner = root type = wg_conquest }
+            }
             is_same_value = from.attacker
             NOT = { is_same_value = from.defender }
             has_communications = from.defender
+            NOT = { has_truce = from.defender }
             from.defender = {
                 is_country_type = default
                 root = { has_country_flag = sh_w30_target@prev }
@@ -305,6 +315,9 @@ sh_w30_resolve = {
             has_country_flag = sh_war28_receipt@from
             has_country_flag = sh_war28_$RESULT$@from
             fromfrom = {
+                is_from_proxy_war = no
+                is_total_war = no
+                using_war_goal = { owner = root type = wg_conquest }
                 has_war_flag = sh_w30_offensive@root
                 has_war_flag = sh_w30_opponent@from
             }

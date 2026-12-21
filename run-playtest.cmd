@@ -71,8 +71,7 @@ echo Difficulty rules may change. Select the isolated copy in Load Game.
 if not "!errorlevel!"=="1" goto cancelled
 
 :launch
-echo Game: "!game!"
-echo New profile: "!profile!"
+rem Show localized session paths in the native launcher.
 "!src!\SihaiAI.exe" !mode! "!src!" "!profile!" "!game!" 2200 500 86400
 set "rc=!errorlevel!"
 if "!rc!"=="0" exit /b 0

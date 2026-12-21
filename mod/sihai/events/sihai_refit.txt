@@ -18,7 +18,50 @@ country_event = {
         exists = fromfrom
         fromfrom = { sh_refit28_own = { COUNTRY = root } }
     }
-    immediate = { set_timed_country_flag = { flag = sh_refit28_loss days = 720 } }
+    immediate = {
+        set_timed_country_flag = { flag = sh_refit28_loss days = 720 }
+        # A recent earlier review may have ended early. Replace its entire
+        # single-hull record. Never aggregate casualties into an enemy score.
+        # 720 days to peace + 1 + 389 to review + 160 observation < 1280.
+        remove_country_flag = sh_refit64_typed
+        remove_country_flag = sh_refit64_lost_corvette
+        remove_country_flag = sh_refit64_lost_frigate
+        remove_country_flag = sh_refit64_lost_destroyer
+        remove_country_flag = sh_refit64_lost_cruiser
+        remove_country_flag = sh_refit64_lost_battleship
+        remove_country_flag = sh_refit64_lost_titan
+        remove_country_flag = sh_refit64_lost_bio_titan
+        remove_country_flag = sh_refit64_lost_mauler
+        remove_country_flag = sh_refit64_lost_weaver
+        remove_country_flag = sh_refit64_lost_harbinger
+        remove_country_flag = sh_refit64_lost_stinger
+        remove_country_flag = sh_refit64_lost_cosmo_crisis_destroyer
+        remove_country_flag = sh_refit64_lost_cosmo_crisis_battlecruiser
+        remove_country_flag = sh_refit64_lost_cosmo_crisis_titan
+        remove_country_flag = sh_refit64_lost_cosmo_crisis_mauler
+        remove_country_flag = sh_refit64_lost_cosmo_crisis_weaver
+        remove_country_flag = sh_refit64_lost_cosmo_crisis_harbinger
+        remove_country_flag = sh_refit64_lost_cosmo_crisis_stinger
+        set_timed_country_flag = { flag = sh_refit64_typed days = 1280 }
+        if = { limit = { fromfrom = { is_ship_size = corvette } } set_timed_country_flag = { flag = sh_refit64_lost_corvette days = 1280 } }
+        else_if = { limit = { fromfrom = { is_ship_size = frigate } } set_timed_country_flag = { flag = sh_refit64_lost_frigate days = 1280 } }
+        else_if = { limit = { fromfrom = { is_ship_size = destroyer } } set_timed_country_flag = { flag = sh_refit64_lost_destroyer days = 1280 } }
+        else_if = { limit = { fromfrom = { is_ship_size = cruiser } } set_timed_country_flag = { flag = sh_refit64_lost_cruiser days = 1280 } }
+        else_if = { limit = { fromfrom = { is_ship_size = battleship } } set_timed_country_flag = { flag = sh_refit64_lost_battleship days = 1280 } }
+        else_if = { limit = { fromfrom = { is_ship_size = titan } } set_timed_country_flag = { flag = sh_refit64_lost_titan days = 1280 } }
+        else_if = { limit = { fromfrom = { is_ship_size = bio_titan } } set_timed_country_flag = { flag = sh_refit64_lost_bio_titan days = 1280 } }
+        else_if = { limit = { fromfrom = { sh_refit64_bio = { FAMILY = mauler } } } set_timed_country_flag = { flag = sh_refit64_lost_mauler days = 1280 } }
+        else_if = { limit = { fromfrom = { sh_refit64_bio = { FAMILY = weaver } } } set_timed_country_flag = { flag = sh_refit64_lost_weaver days = 1280 } }
+        else_if = { limit = { fromfrom = { sh_refit64_bio = { FAMILY = harbinger } } } set_timed_country_flag = { flag = sh_refit64_lost_harbinger days = 1280 } }
+        else_if = { limit = { fromfrom = { sh_refit64_bio = { FAMILY = stinger } } } set_timed_country_flag = { flag = sh_refit64_lost_stinger days = 1280 } }
+        else_if = { limit = { fromfrom = { is_ship_size = cosmo_crisis_destroyer } } set_timed_country_flag = { flag = sh_refit64_lost_cosmo_crisis_destroyer days = 1280 } }
+        else_if = { limit = { fromfrom = { is_ship_size = cosmo_crisis_battlecruiser } } set_timed_country_flag = { flag = sh_refit64_lost_cosmo_crisis_battlecruiser days = 1280 } }
+        else_if = { limit = { fromfrom = { is_ship_size = cosmo_crisis_titan } } set_timed_country_flag = { flag = sh_refit64_lost_cosmo_crisis_titan days = 1280 } }
+        else_if = { limit = { fromfrom = { is_ship_size = cosmo_crisis_mauler } } set_timed_country_flag = { flag = sh_refit64_lost_cosmo_crisis_mauler days = 1280 } }
+        else_if = { limit = { fromfrom = { is_ship_size = cosmo_crisis_weaver } } set_timed_country_flag = { flag = sh_refit64_lost_cosmo_crisis_weaver days = 1280 } }
+        else_if = { limit = { fromfrom = { is_ship_size = cosmo_crisis_harbinger } } set_timed_country_flag = { flag = sh_refit64_lost_cosmo_crisis_harbinger days = 1280 } }
+        else_if = { limit = { fromfrom = { is_ship_size = cosmo_crisis_stinger } } set_timed_country_flag = { flag = sh_refit64_lost_cosmo_crisis_stinger days = 1280 } }
+    }
 }
 # Allow a full annual civilian review after peace. .128 supplies sh_after_war.
 country_event = {
@@ -101,6 +144,18 @@ country_event = {
                 38 = {
                     modifier = { factor = 0 sh_refit28_replace = no }
                     modifier = { factor = 2 used_naval_capacity_percent < 0.5 }
+                    # No surviving national hull in this family. This changes
+                    # the bid only, never dictates a specific shipyard order.
+                    modifier = {
+                        factor = 1.35
+                        has_country_flag = sh_refit64_typed
+                        NOT = {
+                            any_owned_fleet = {
+                                sh_refit28_national = { COUNTRY = root }
+                                any_owned_ship = { sh_refit64_match = { COUNTRY = root } }
+                            }
+                        }
+                    }
                     modifier = {
                         factor = 1.2
                         is_difficulty > 3
@@ -148,6 +203,7 @@ ship_event = {
             is_at_war = no
         }
         sh_refit28_own = { COUNTRY = root.owner }
+        sh_refit64_match = { COUNTRY = root.owner }
     }
     immediate = {
         owner = {
@@ -160,13 +216,13 @@ ship_event = {
                 # Only a launch during the priority window. A later launch
                 # neither proves failure nor earns supply-chain credit.
                 if = {
-                    limit = { has_country_flag = sh_refit28_build }
+                    limit = { has_country_flag = sh_refit28_build has_country_flag = sh_refit64_typed }
                     remove_country_flag = sh_refit39_completed
                     remove_country_flag = sh_refit39_delivered
                     set_timed_country_flag = { flag = sh_refit39_delivered days = 4320 }
-                    log = "SIHAI REFIT postwar hull launched in priority country=[This.GetName] hull=[Root.GetName]"
+                    log = "SIHAI REFIT same family launched in priority country=[This.GetName] hull=[Root.GetName]"
                 }
-                else = { log = "SIHAI REFIT postwar hull launched outside priority country=[This.GetName] hull=[Root.GetName]" }
+                else = { log = "SIHAI REFIT launch outside priority or untyped legacy review country=[This.GetName] hull=[Root.GetName]" }
             }
             remove_country_flag = sh_refit28_build
             remove_country_flag = sh_refit28_watch
@@ -248,10 +304,16 @@ country_event = {
             has_country_flag = sh_refit28_track
             has_country_flag = sh_refit28_other
             has_country_flag = sh_refit28_watch
+            has_country_flag = sh_service28_keep
+            has_country_flag = sh_service28_replace
         }
         sh_028_active = yes
     }
     immediate = {
+        # A new opponent invalidates any single-front inference. Keep the
+        # per-opponent history, including a pending report from that war.
+        remove_country_flag = sh_service28_keep
+        remove_country_flag = sh_service28_replace
         remove_country_flag = sh_refit28_due
         remove_country_flag = sh_refit28_build
         remove_country_flag = sh_refit28_upgrade

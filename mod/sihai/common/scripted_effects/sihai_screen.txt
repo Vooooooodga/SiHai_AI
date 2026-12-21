@@ -9,9 +9,15 @@ sh_screen_learn = {
         if = {
             limit = {
                 has_country_flag = sh_screen_seen@from
+                sh_screen64_line = yes
                 any_war = { has_war_flag = sh_arms39_screen@root sh_campaign_opposed = yes }
             }
             remove_country_flag = sh_screen_seen@from
+            if = {
+                limit = { country_uses_bio_ships = yes }
+                remove_country_flag = sh_screen64_bio@from
+                set_timed_country_flag = { flag = sh_screen64_bio@from days = 35 }
+            }
             set_timed_country_flag = { flag = sh_screen_quiet days = 180 }
             set_timed_country_flag = { flag = sh_screen_decide@from days = 35 }
             country_event = { id = sihaiwater.115 days = 24 scopes = { from = from } }
@@ -24,6 +30,11 @@ sh_screen_learn = {
                 set_timed_war_flag = { flag = sh_arms39_screen@root days = 190 }
             }
             remove_country_flag = sh_screen_seen@from
+            remove_country_flag = sh_screen64_bio@from
+            if = {
+                limit = { country_uses_bio_ships = yes }
+                set_timed_country_flag = { flag = sh_screen64_bio@from days = 150 }
+            }
             set_timed_country_flag = { flag = sh_screen_seen@from days = 150 }
             set_timed_country_flag = { flag = sh_screen_quiet days = 15 }
             log = "SIHAI SCREEN first"

@@ -256,7 +256,7 @@ country_event = {
     }
 }
 
-# One early look after exiting the last war, before the annual review.
+# First look after exiting the last war, before the annual review.
 # Every exit replaces the ticket. A stale callback (including one queued
 # by an old save) cannot spend a newer ticket in its first 60 days.
 country_event = {
@@ -271,34 +271,41 @@ country_event = {
     immediate = {
         remove_country_flag = sh_restore39_due
         if = {
-            limit = {
-                sh_028_active = yes
-                is_nomadic = no
-                is_at_war = no
-                has_country_flag = sh_after_war
-                sh_free = yes
-                sh_mode30_supply = yes
-                sh_task290_busy = no
-                sh_task290_live = no
-                sh_urgent_front = no
-                sh_rationing = no
-                has_resource = { type = minerals amount > 300 }
-                NOR = {
-                    has_country_flag = sh_civilian_rebuild
-                    has_country_flag = sh_dev_live
-                    has_country_flag = sh_plan_live
-                    has_country_flag = sh_refit28_build
-                    has_country_flag = sh_refit28_upgrade
-                    has_country_flag = sh_ground_alert
-                    has_country_flag = sh_home_breached
-                }
-                sh_restore39_damage = yes
+            limit = { sh_restore64_peace = yes sh_restore39_damage = yes }
+            # Keep one follow-up even if a live project, rationing or
+            # insufficient stock blocks the first civilian allocation.
+            set_timed_country_flag = { flag = sh_restore64_due days = 200 }
+            country_event = { id = sihaiwater.6491 days = 180 }
+            if = {
+                limit = { sh_restore64_room = yes }
+                set_timed_country_flag = { flag = sh_civilian_rebuild days = 150 }
+                set_timed_country_flag = { flag = sh_pace days = 45 }
+                log = "SIHAI PEACE damaged colony priority [Root.GetName]"
             }
-            # Use the existing mutually arbitrated planet budget, never
-            # create minerals or deduct devastation via an event.
-            set_timed_country_flag = { flag = sh_civilian_rebuild days = 150 }
-            set_timed_country_flag = { flag = sh_pace days = 45 }
-            log = "SIHAI PEACE damaged colony priority [Root.GetName]"
+            else = { log = "SIHAI PEACE civilian review deferred [Root.GetName]" }
         }
+    }
+}
+
+# Day 240. Test damage nationally again, without assuming which campaign
+# caused it. The second bid ends before the existing day-389 refit check.
+country_event = {
+    id = sihaiwater.6491
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        has_global_flag = sh_runtime40_ready
+        has_country_flag = sh_restore64_due
+        timed_flag_days_left = { flag = sh_restore64_due value < 21 }
+    }
+    immediate = {
+        remove_country_flag = sh_restore64_due
+        if = {
+            limit = { sh_restore64_peace = yes sh_restore64_room = yes sh_restore39_damage = yes }
+            set_timed_country_flag = { flag = sh_civilian_rebuild days = 120 }
+            set_timed_country_flag = { flag = sh_pace days = 45 }
+            log = "SIHAI PEACE persistent damage priority [Root.GetName]"
+        }
+        else = { log = "SIHAI PEACE no further civilian bid [Root.GetName]" }
     }
 }

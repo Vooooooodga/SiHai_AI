@@ -1,4 +1,4 @@
-"""Make a 0.63.0 source archive or a native Windows playtest. Never invoke the launcher."""
+"""Make a 0.64.0 source archive or a native Windows playtest. Never invoke the launcher."""
 import argparse
 import io
 import os
@@ -8,7 +8,7 @@ import stat
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = '0.63.0'
+VERSION = '0.64.0'
 LAUNCHER = 'run-playtest.command'
 WIN_LAUNCHER = 'run-playtest.cmd'
 GUIDE = 'PLAYTEST.zh.md'
@@ -165,6 +165,9 @@ def package(target, windows_exe=None):
         pe = int.from_bytes(exe[60:64], 'little')
         if exe[:2] != b'MZ' or pe < 64 or exe[pe:pe+6] != b'PE\0\0\x64\x86':
             raise ValueError("Invalid x64 PE input")
+        if (VERSION.encode() not in exe or b'language="l_simp_chinese"' not in exe
+                or b'language="l_english"' in exe or '等待游戏确认'.encode() not in exe):
+            raise ValueError('Missing current release, Simplified Chinese session or progress text in EXE')
         entries = {k:v for k,v in entries.items() if k.startswith('mod/') or k in (GUIDE,WIN_LAUNCHER)}
         entries['SihaiAI.exe'] = exe
     buffer = io.BytesIO()

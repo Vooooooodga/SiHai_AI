@@ -127,7 +127,7 @@ impl MenuSaves {
 impl Drop for MenuSaves {
     fn drop(&mut self) {
         if self.active && self.unlink().is_err() {
-            eprintln!("Save junction cleanup unconfirmed. Do not remove the session tree.");
+            eprintln!("尚未确认解除存档目录关联，请勿删除会话文件夹。");
         }
     }
 }

@@ -1390,8 +1390,37 @@ sh_posture42_front = {
     used_naval_capacity_percent >= 0.45
     sh_posture42_reserve = yes
 }
+# Country scope. Read existing short-lived obligations without copying them
+# into a second persistent state. Inconsistent remnants are never "free".
+sh_front64_free = {
+    NOR = {
+        has_country_flag = sh_rally50_pending
+        has_country_flag = sh_aid28_pledged
+        has_country_flag = sh_sortie28_live
+        has_country_flag = sh_aid28_open
+        has_country_flag = sh_aid28_outbox
+        has_country_flag = sh_aid28_seed
+    }
+}
+sh_front64_aid = {
+    has_country_flag = sh_aid28_pledged
+    has_country_flag = sh_sortie28_live
+    NOR = {
+        has_country_flag = sh_rally50_pending
+        has_country_flag = sh_aid28_open
+        has_country_flag = sh_aid28_outbox
+        has_country_flag = sh_aid28_seed
+    }
+}
 sh_posture42_can_relief = {
-    OR = { AND = { has_country_flag = sh_aid28_delivery has_country_flag = sh_call44_wait } has_country_flag = sh_aid28_pledged }
+    OR = {
+        AND = {
+            sh_front64_free = yes
+            has_country_flag = sh_aid28_delivery has_country_flag = sh_call44_wait
+            has_country_flag = sh_call44_sampled
+        }
+        AND = { sh_front64_aid = yes sh_loss53 = no }
+    }
     sh_posture42_front = yes
 }
 # In the participant block PREV is the war, PREVPREV the observing AI.
@@ -1458,6 +1487,7 @@ sh_force61_ready = {
         is_mobile = yes
         exists = solar_system
         is_disabled = no
+        is_in_combat = no
         is_upgrading = no
         is_being_repaired = no
         sh_refit28_command = no
@@ -1478,6 +1508,7 @@ sh_force61_ready = {
     }
 }
 sh_posture42_can_press = {
+    sh_front64_free = yes
     sh_guard61_yard = yes
     sh_force61_ready = yes
     sh_front46_clear = yes
@@ -1513,6 +1544,7 @@ sh_posture42_guard = {
 }
 sh_posture42_press = {
     has_country_flag = sh_posture42_press
+    sh_front64_free = yes
     sh_loss53 = no
     sh_posture42_front = yes
     sh_guard61_yard = yes

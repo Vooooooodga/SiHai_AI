@@ -57,7 +57,15 @@ sh_aid28_channel = {
     exists = fromfromfrom
     has_country_flag = sh_aid28_ticket@from
     has_country_flag = sh_aid28_delivery
-    NOT = { has_country_flag = sh_aid28_pledged }
+    # A home loss can start a new case while the letter is in transit.
+    # Do not accept a second role from a delayed answer or recheck.
+    NOR = {
+        has_country_flag = sh_aid28_pledged
+        has_country_flag = sh_sortie28_live
+        has_country_flag = sh_aid28_open
+        has_country_flag = sh_aid28_outbox
+        has_country_flag = sh_aid28_seed
+    }
     has_communications = from
     has_communications = fromfromfrom
     is_at_war_with = fromfromfrom
@@ -96,6 +104,23 @@ sh_aid28_channel = {
         is_war_participant = { who = from side = defenders }
         is_war_participant = { who = root side = defenders }
         is_war_participant = { who = fromfromfrom side = attackers }
+    }
+    # From the respondent's own wars, exclude a second front against
+    # that same opponent. A later combat callback carries no war scope.
+    count_war = {
+        count = 1
+        limit = {
+            OR = {
+                AND = {
+                    is_war_participant = { who = root side = defenders }
+                    is_war_participant = { who = fromfromfrom side = attackers }
+                }
+                AND = {
+                    is_war_participant = { who = root side = attackers }
+                    is_war_participant = { who = fromfromfrom side = defenders }
+                }
+            }
+        }
     }
 }
 sh_aid28_player = {
@@ -303,11 +328,10 @@ sh_aid28_own_loss = {
     }
     fromfromfrom = {
         is_owned_by = from
-        is_controlled_by = from
         is_in_sensor_range_of_country = root
-        is_mobile = yes
         is_ship_class = shipclass_military
         is_cloaked = no
+        sh_sol64_national = yes
         solar_system = { is_same_value = fromfrom.solar_system }
     }
     count_war = { count = 1 limit = { sh_sol_defence = yes } }
@@ -440,12 +464,14 @@ sh_aid46_player_pair = {
         is_cloaked = no
         is_ship_class = shipclass_military
         is_owned_by = root
+        sh_sol64_national = yes
     }
     fromfromfrom = {
         is_in_sensor_range_of_country = fromfrom.solar_system.owner
         is_cloaked = no
         is_ship_class = shipclass_military
         is_owned_by = from
+        sh_sol64_national = yes
         solar_system = { is_same_value = fromfrom.solar_system }
     }
 }

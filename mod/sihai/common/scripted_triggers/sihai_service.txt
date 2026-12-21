@@ -12,7 +12,23 @@ sh_service28_current = {
     exists = from
     has_country_flag = sh_service28_peer@from
     sh_service28_pair = yes
+    has_intel = { who = from intel = intel_military_fleet_details }
+    NOT = { has_stale_intel = { who = from intel = intel_military_fleet_details } }
     any_war = { has_war_flag = sh_service28_war@root sh_campaign_opposed = yes }
+}
+# Peer-specific memory survives a coalition. A country-wide response to one
+# sampled family is only justified on a single front against that sole enemy.
+sh_service64_single = {
+    count_war = { count = 1 limit = { always = yes } }
+    any_war = {
+        sh_campaign_opposed = yes
+        NOT = {
+            any_war_participant = {
+                NOT = { is_same_value = from }
+                root = { is_at_war_with = prev }
+            }
+        }
+    }
 }
 # Ship scope. The hull may have been upgraded again after it entered service.
 sh_service28_match = {
@@ -43,12 +59,12 @@ sh_service28_report = {
         sh_service28_match = yes
     }
     fromfromfrom = {
-        is_owned_by = from
-        is_controlled_by = from
         is_in_sensor_range_of_country = root
         is_cloaked = no
         exists = solar_system
         solar_system = { is_same_value = fromfrom.solar_system }
-        sh_warship = yes
+        sh_refit28_own = { COUNTRY = from }
+        fleet = { is_in_sensor_range_of_country = root is_cloaked = no }
+        OR = { sh_warship = yes sh_refit64_bio_hull = yes }
     }
 }

@@ -486,7 +486,8 @@ mod win64 {
         }
         pub(crate) fn wait(mut self) -> Check<&'static str> {
             let status=self.game.wait().map_err(|_|"could not reap game child")?;
-            eprintln!("Stellaris exit {status}");
+            if status.success() { eprintln!("《群星》已正常退出。"); }
+            else { eprintln!("《群星》退出异常。诊断信息　{status}"); }
             if !status.success() { return Err("game process failed"); }
             if !self.confirmed { return Err("Win64 MT identity not confirmed at exit"); }
             Ok("win64-mt")

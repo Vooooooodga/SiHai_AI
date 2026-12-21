@@ -86,16 +86,22 @@ sh_service28_review = {
             limit = { has_country_flag = sh_service28_hit@from }
             set_timed_country_flag = { flag = sh_service28_good@from days = 4320 }
             set_timed_country_flag = { flag = sh_service28_for_$CURRENT$@from days = 4320 }
-            set_timed_country_flag = { flag = sh_service28_recent@from days = 180 }
-            set_timed_country_flag = { flag = sh_service28_keep days = 180 }
+            if = {
+                limit = { sh_service64_single = yes }
+                set_timed_country_flag = { flag = sh_service28_recent@from days = 180 }
+                set_timed_country_flag = { flag = sh_service28_keep days = 180 }
+            }
             log = "SIHAI SERVICE $CURRENT$ enemy loss only"
         }
         else_if = {
             limit = { has_country_flag = sh_service28_lost@from }
             set_timed_country_flag = { flag = sh_service28_bad@from days = 4320 }
             set_timed_country_flag = { flag = sh_service28_for_$CURRENT$@from days = 4320 }
-            set_timed_country_flag = { flag = sh_service28_recent@from days = 180 }
-            set_timed_country_flag = { flag = sh_service28_replace days = 180 }
+            if = {
+                limit = { sh_service64_single = yes }
+                set_timed_country_flag = { flag = sh_service28_recent@from days = 180 }
+                set_timed_country_flag = { flag = sh_service28_replace days = 180 }
+            }
             log = "SIHAI SERVICE $CURRENT$ own loss only"
         }
     }

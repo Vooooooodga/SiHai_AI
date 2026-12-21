@@ -1658,6 +1658,41 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
                'sh_warning62_current = { SOURCE = second OTHER = first }')
     pieces(triggers['sh_warning62_current'],'has_country_flag = sh_warning59_live',
            'has_country_flag = sh_$SOURCE$@prev', 'has_country_flag = sh_$OTHER$@prev')
+    # A pledge, a domestic watch and a free front are different planning
+    # inputs. Preserve one affirmative status per war row, without storing
+    # a parallel state in the save.
+    observed = effects['sh_posture42_observe']
+    for signal in ('front_free','front_busy','aid_kept'):
+        expect(bridge.count('SIHAI39 '+signal+' '+ticket_suffix)==1,
+               'Missing or repeated front evidence '+signal)
+    pieces(observed, 'sh_front64_free = yes', 'sh_front64_aid = yes')
+    pieces(rust,'n("front_free") + n("aid_kept") + n("front_busy") != 1',
+           'let press = if has("front_free")', 'has("aid_kept") && (!has("ally_call") || has("loss"))')
+    for k in ('sh_front64_free','sh_front64_aid'):
+        pieces(triggers[k],'has_country_flag = sh_rally50_pending','has_country_flag = sh_aid28_pledged',
+               'has_country_flag = sh_sortie28_live','has_country_flag = sh_aid28_open',
+               'has_country_flag = sh_aid28_outbox','has_country_flag = sh_aid28_seed')
+    for k in ('can_press','press','can_relief'):
+        pieces(triggers['sh_posture42_'+k],'sh_front64_free = yes')
+    pieces(triggers['sh_posture42_can_relief'],'has_country_flag = sh_call44_sampled','sh_front64_aid = yes sh_loss53 = no')
+    pieces(triggers['sh_sortie28_ready'],'sh_posture42_press = no')
+    pieces(triggers['sh_force61_ready'],'is_in_combat = no')
+    pieces(bodies[443],'sh_sortie64_local_cover = yes')
+    pieces(triggers['sh_sortie64_local_cover'],'has_starbase_module = shipyard','is_colony = yes',
+           'NOT = { is_same_value = prevprev }','fleet_power >= prevprev.trigger:fleet_power')
+    pieces(triggers['sh_front64_interest'],'has_war_flag = sh_front41_war@prev',
+           'has_war_flag = sh_front64_defender@prev','has_war_flag = sh_front64_attacker@prev')
+    pieces(triggers['sh_front64_partner'],'has_loyalty >= 25','sh_war_load = no')
+    pieces(bodies[6491],'has_country_flag = sh_restore64_due','remove_country_flag = sh_restore64_due',
+           'sh_restore64_peace = yes sh_restore64_room = yes sh_restore39_damage = yes')
+    hulls = re.findall(r'flag = sh_refit64_lost_(\w+) days = 1280',bodies[280])
+    expect(len(hulls)==len(set(hulls))==18,'Review loss families and replacement receipts')
+    for hull in hulls:
+        pieces(triggers['sh_refit64_match'],'has_country_flag = sh_refit64_lost_'+hull+' }')
+        pieces(bodies[280],'remove_country_flag = sh_refit64_lost_'+hull+' ')
+    pieces(bodies[283],'sh_refit64_match = { COUNTRY = root.owner }',
+           'has_country_flag = sh_refit28_build has_country_flag = sh_refit64_typed')
+    pieces(bodies[115],'sh_screen64_line = yes')
     for signal in ('yard_open','line_ready'):
         pieces(bridge,'SIHAI39 '+signal+' '+ticket_suffix)
         pieces(rust,'has("'+signal+'")')
@@ -1848,8 +1883,10 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
             pieces(budget[key], 'AND = { used_naval_capacity_percent >= 0.75 NOT = { has_country_flag = sh_war39_rebuild } } sh_guard61_rebuild = yes')
     # A declined call cannot turn into a new appeal later in the quarter.
     active_call = 'OR = { AND = { has_country_flag = sh_aid28_delivery has_country_flag = sh_call44_wait } has_country_flag = sh_aid28_pledged }'
-    for path in (effects['sh_posture42_observe'], triggers['sh_posture42_can_relief']):
-        pieces(path, active_call)
+    pieces(effects['sh_posture42_observe'], active_call)
+    pieces(triggers['sh_posture42_can_relief'],
+           'OR = { AND = { sh_front64_free = yes has_country_flag = sh_aid28_delivery has_country_flag = sh_call44_wait has_country_flag = sh_call44_sampled } AND = { sh_front64_aid = yes sh_loss53 = no } }')
+    pieces(triggers['sh_front64_aid'],'has_country_flag = sh_aid28_pledged has_country_flag = sh_sortie28_live NOR = {')
     pieces(bodies[443], 'has_country_flag = sh_aid28_ticket@from has_country_flag = sh_call44_sampled',
             'sh_posture42_relief = yes', 'remove_country_flag = sh_aid28_delivery')
     expect('remove_country_flag = sh_aid28_delivery' not in bodies[443].split('sh_posture42_relief = yes')[0],

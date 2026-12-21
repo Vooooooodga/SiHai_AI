@@ -54,12 +54,12 @@ impl Lease {
             if rewind || skipped {
                 if skipped {
                     calendar.check_gap(self)?;
-                    eprintln!("Forward gap after {:?}; invalidating outstanding work", self.confirmed);
+                    eprintln!("检测到游戏月份跳过，取消尚未确认的建议。");
                 }
                 calendar.reload(skipped)?;
                 *self = Self::default();
                 self.start((year,month))?;
-                eprintln!("Re-anchoring at {year}.{month}.2; waiting for a fresh receipt");
+                eprintln!("正在同步至 {year}.{month}.2，等待新的回执。");
             }
             let gap = match self.confirmed {
                 None if self.initial == Some((year,month)) && self.issued.is_none() => false,
@@ -68,7 +68,7 @@ impl Lease {
                 _ => return Err("missing initial, repeated, reversed or excessive month gap"),
             };
             if gap {
-                eprintln!("{year}.{month:02}: activation gap; abandoning old request, awaiting fresh ACK");
+                eprintln!("{year}.{month:02} 连接中断，已取消旧请求，等待游戏重新确认。");
             }
             let incomplete = calendar.advance((year,month),self)?;
             let partial = if incomplete || gap || skipped { "yes" } else { "no" };
@@ -89,7 +89,7 @@ impl Lease {
             if day!=14 || self.issued != Some((year,month,ticket(fields)?)) {
                 return Err("unknown activation receipt");
             }
-            if self.confirmed.is_none() { eprintln!("四海 AI 已连接（Rust + MT handshake confirmed on {year}.{month}.14）"); }
+            if self.confirmed.is_none() { eprintln!("四海 AI 已连接（{year}.{month}.14 已确认规划程序和多线程插件）。"); }
             if !closing { calendar.retire()?; }
             self.last_ack = self.issued.map(|(_,_,id)| id);
             self.issued = None;

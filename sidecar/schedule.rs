@@ -116,7 +116,7 @@ impl Calendar {
     pub(super) fn reload(&mut self, forward_gap: bool) -> Result<()> {
         self.retire()?;
         self.epoch=self.epoch.checked_add(1).ok_or("too many loads")?;
-        eprintln!("Load epoch {}: discarding {} outstanding tickets",self.epoch,self.pending.len());
+        eprintln!("重新同步第 {} 次，已丢弃 {} 条未确认的旧建议。",self.epoch,self.pending.len());
         self.current=None;
         self.published=None;
         self.drained_empty=None;
@@ -161,14 +161,14 @@ impl Calendar {
                 || self.drained_empty.is_some() || self.accepted != 0 || self.vetoed != 0 {
                 return Err("quarterly activity without matching activation");
             }
-            eprintln!("{}.{:02}: no quarterly activation; no decisions expected",slot.0,slot.1);
+            eprintln!("{}.{:02} 本季度未连接，不下发建议。",slot.0,slot.1);
             return Ok(true);
         }
         let missing = self.published != Some(slot) || !self.imported;
         let partial = missing || !self.pending.is_empty();
         if partial {
-            eprintln!("{}.{}: partial; accepted={} vetoed={} unresolved={} imported={}; no replay",
-                slot.0,slot.1,self.accepted,self.vetoed,self.pending.len(),self.imported);
+            eprintln!("{}.{:02} 回执不完整，采纳 {}，否决 {}，未确认 {}，{}。本轮不重发。",
+                slot.0,slot.1,self.accepted,self.vetoed,self.pending.len(),if self.imported { "已导入" } else { "未确认导入" });
             self.unconfirmed += 1;
         } else {
             self.finish()?;
@@ -183,8 +183,8 @@ impl Calendar {
 
     fn finish(&self) -> Result<()> {
         if let Some((year,month)) = self.published {
-            eprintln!("{year}.{month:02}: accepted={} vetoed={} unresolved={} imported={}",
-                self.accepted,self.vetoed,self.pending.len(),self.imported);
+            eprintln!("{year}.{month:02} 采纳 {}，否决 {}，未确认 {}，{}。",
+                self.accepted,self.vetoed,self.pending.len(),if self.imported { "已导入" } else { "未确认导入" });
             if !self.imported || !self.pending.is_empty() {
                 return Err("unconfirmed return; no retry");
             }
@@ -195,7 +195,7 @@ impl Calendar {
     // An export without even one country row has no decisions to lose.
     // This classification is provisional until the launcher verifies exit.
     fn at_eof(&self, lease: &super::heartbeat::Lease) -> Result<Option<EmptyAtShutdown>> {
-        eprintln!("Previous partial quarters: {}",self.unconfirmed);
+        eprintln!("此前回执不完整的季度数为 {}。",self.unconfirmed);
         lease.finish()?;
         if self.current.is_some() { return Err("unfinished quarterly export"); }
         if let Some((year,month)) = self.due.filter(|&(y,m)| lease.authorized(y,m)) {
@@ -232,7 +232,7 @@ impl Calendar {
             self.imported = true;
             if !closing { self.retire()?; }
             if !self.pending.is_empty() {
-                eprintln!("{year}.{month:02}: {} recipients unconfirmed; no replay",self.pending.len());
+                eprintln!("{year}.{month:02} 有 {} 个帝国未确认，本轮不重发。",self.pending.len());
             }
             return Ok(());
         }
@@ -303,7 +303,7 @@ impl Calendar {
             self.vetoed = 0;
             self.accepted = 0;
             self.imported = false;
-            eprintln!("{year}.{month:02}: published {count} proposals, awaiting engine receipts");
+            eprintln!("{year}.{month:02} 已提交 {count} 条建议，等待游戏确认。");
         }
         Ok(())
     }
@@ -328,7 +328,7 @@ pub(super) fn start(mut args: impl Iterator<Item=OsString>, mode: crate::LaunchM
     if mode == crate::LaunchMode::Resume {
         if root.parent()!=Some(source.as_path()) { return Err("expected profile directly under package"); }
         super::profile::stage_save(&source.join("import/continue.sav"),&root)?;
-        eprintln!("Use Load Game and choose the isolated non-Ironman single-player copy.");
+        eprintln!("请选择“载入游戏”，打开单机非铁人存档副本。");
     }
     let mut commands = String::new();
     for year in first..=last {
@@ -344,7 +344,10 @@ pub(super) fn start(mut args: impl Iterator<Item=OsString>, mode: crate::LaunchM
     // Attach only after the private profile is complete. The guard also
     // covers an early return from launch; keep it alive while the game runs.
     if mode == crate::LaunchMode::Menu {
-        eprintln!("四海 AI · 简体中文。请在主菜单选择“新游戏”或“载入游戏”。");
+        eprintln!("四海 AI {} · 简体中文",super::profile::VERSION);
+        eprintln!("游戏路径　{}",entry.display());
+        eprintln!("本次配置　{}",root.display());
+        eprintln!("请在主菜单选择“新游戏”或“载入游戏”。");
         eprintln!("游戏使用本地原档，覆盖或删除会直接生效。请保持此窗口开启。");
     }
     let saves = if mode == crate::LaunchMode::Menu {
@@ -353,13 +356,13 @@ pub(super) fn start(mut args: impl Iterator<Item=OsString>, mode: crate::LaunchM
     let mut runtime = super::runtime::Runtime::launch(&entry,&root)?;
     let result = watch(root.clone(),first,last,seconds,mode,&mut runtime);
     if let Err(reason) = result {
-        eprintln!("Sihai planning stopped: {reason}. No restart.");
-        if matches!(runtime.exited(), Ok(false)) { eprintln!("If still playing, exit via the game menu."); }
+        eprintln!("四海已停止规划，不会自动重启。诊断信息　{reason}");
+        if matches!(runtime.exited(), Ok(false)) { eprintln!("若游戏仍在运行，请从游戏菜单退出。"); }
     }
     let exit = runtime.wait();
     let detached = if let Some(saves) = saves { saves.detach() } else { Ok(()) };
-    if let Err(reason) = exit { eprintln!("MT shutdown: {reason}"); }
-    if let Err(reason) = &detached { eprintln!("Menu save detach failed: {reason}"); }
+    if let Err(reason) = exit { eprintln!("未能确认多线程插件正常退出。诊断信息　{reason}"); }
+    if let Err(reason) = &detached { eprintln!("未能解除存档目录关联，请保留会话文件夹。诊断信息　{reason}"); }
     // The launcher may close its terminal on success. Preserve both outcomes
     // separately and never interpret a missing import as a positive receipt.
     let planning = match result {
@@ -387,7 +390,7 @@ pub(super) fn start(mut args: impl Iterator<Item=OsString>, mode: crate::LaunchM
     }
     eprint!("{summary}");
     let saved = publish(&root,"sihai-session.txt",&summary);
-    if let Err(reason) = saved { eprintln!("Session summary unavailable: {reason}"); }
+    if let Err(reason) = saved { eprintln!("本次记录未能保存。诊断信息　{reason}"); }
     exit?;
     result?;
     detached?;
@@ -540,7 +543,7 @@ fn watch(root: PathBuf,first:u32,last:u32,seconds:u32,mode:crate::LaunchMode,run
                             return Err("invalid resync date");
                         }
                         state.manual=true;
-                        eprintln!("Manual recheck requested {y}.{m}.{d}; waiting for a new monthly challenge");
+                        eprintln!("{y}.{m}.{d} 收到手动重连请求，等待下一次月度确认。");
                     }
                     lease.line(record,&mut state,first,last,runtime,closing)?;
                     state.line(record,&lease,runtime,closing)?;

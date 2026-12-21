@@ -32,6 +32,7 @@ country_event = {
                 NOT = { has_policy_flag = fleet_doctrine_strike_wing }
                 NOT = { has_country_flag = sh_d35_refit_wait }
                 sh_screen_owner = yes
+                sh_screen64_line = yes
                 sh_screen_war = yes
                 any_war = { has_war_flag = sh_arms39_screen@root sh_campaign_opposed = yes }
                 sh_screen_gap = yes
@@ -50,6 +51,7 @@ country_event = {
                 set_timed_country_flag = { flag = sh_pace days = 90 }
                 set_timed_country_flag = { flag = sh_screen_lock days = 3600 }
                 set_timed_country_flag = { flag = sh_screen35_check days = 75 }
+                if = { limit = { country_uses_bio_ships = yes } log = "SIHAI SCREEN mauler doctrine requested country=[Root.GetName]" }
                 log = "SIHAI SCREEN policy locked"
             }
             else = { log = "SIHAI SCREEN unconfirmed" }

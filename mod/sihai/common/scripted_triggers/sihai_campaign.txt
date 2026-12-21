@@ -188,9 +188,80 @@ sh_campaign_result = {
     NOT = { can_change_policy = war_doctrine }
 }
 
-# Keep budget evaluation constant-cost. National ship eligibility and
-# local yard availability are checked at the decision, not on every tick.
+# THIS is the principal, PREV the watched war, PREVPREV the contributor.
+# Only use our own loyalty. A pact with an attacking leader alone is
+# insufficient. Never infer an obligation from membership on the same side.
+sh_front64_partner = {
+    is_country_type = default
+    NOT = { is_same_value = prevprev }
+    has_communications = prevprev
+    prevprev = {
+        has_communications = prev
+        has_country_flag = sh_front41_loss
+        sh_war_load = no
+        OR = {
+            AND = {
+                is_subject = yes
+                has_loyalty >= 25
+                prev = { is_overlord_to = prev }
+            }
+            AND = {
+                is_subject = no
+                OR = {
+                    is_in_federation_with = prev
+                    is_overlord_to = prev
+                    AND = { has_defensive_pact = prev prevprev = { is_war_participant = { who = prev side = defenders } } }
+                }
+            }
+        }
+    }
+}
+
+# Called from the decision and both ship budgets. PREV, not ROOT, is
+# always the bidder inside any_war. Losing a leader or a treaty withdraws
+# only this optional supplement. Home danger keeps domestic priority.
+sh_front64_interest = {
+    has_country_flag = sh_front41_watch
+    any_war = {
+        has_war_flag = sh_front41_war@prev
+        OR = {
+            AND = {
+                is_war_participant = { who = prev side = defenders }
+                exists = defender
+                defender = {
+                    prev = { has_war_flag = sh_front64_defender@prev }
+                    OR = {
+                        is_same_value = prevprev
+                        AND = { prev = { defender_war_exhaustion < 0.55 } sh_front64_partner = yes }
+                    }
+                }
+            }
+            AND = {
+                is_war_participant = { who = prev side = attackers }
+                is_from_proxy_war = no
+                exists = attacker
+                exists = defender
+                defender = { prevprev = { NOT = { has_truce = prev } } }
+                attacker = {
+                    prev = { has_war_flag = sh_front64_attacker@prev }
+                    OR = {
+                        AND = { is_same_value = prevprev is_subject = no sh_war_load = no }
+                        AND = { prev = { attacker_war_exhaustion < 0.35 } sh_front64_partner = yes }
+                    }
+                }
+            }
+        }
+    }
+}
+
+# National ship eligibility and yard availability are checked at the
+# decision. The selected war and relationship can change before delivery.
 sh_front41_funded = {
+    OR = {
+        has_country_flag = sh_ground_alert
+        has_country_flag = sh_home_breached
+        sh_front64_interest = yes
+    }
     sh_front39_limit = no
     sh_mode30_war = yes
     # Do not spend a recovery budget replacing offensive losses abroad.
@@ -581,6 +652,9 @@ sh_war39_keep_support = {
             NOT = { is_same_value = prevprev }
             has_communications = prevprev
             OR = { is_in_federation_with = prevprev has_defensive_pact = prevprev }
+            # The request must originate on this exact war. A concurrent
+            # or newer war with the same ally never inherits the veto.
+            prev = { has_war_flag = sh_sol_case@prev }
             prevprev = { has_country_flag = sh_aid28_watch@prev }
         }
     }

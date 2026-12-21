@@ -251,6 +251,8 @@ sh_arms35_review = {
 # ROOT observer, FROM exiting war. Match only local pending evidence
 # against the actual participants. No component or foreign plan reads.
 sh_arms39_retire_war = {
+    remove_country_flag = sh_service28_keep
+    remove_country_flag = sh_service28_replace
     if = {
         limit = {
             OR = {
@@ -284,6 +286,7 @@ sh_arms39_retire_war = {
                 remove_country_flag = sh_cadet35_two@prev
                 remove_country_flag = sh_cadet35_learning@prev
                 remove_country_flag = sh_screen_seen@prev
+                remove_country_flag = sh_screen64_bio@prev
                 remove_country_flag = sh_screen_decide@prev
                 remove_country_flag = sh_salvo@prev
                 remove_country_flag = sh_salvo_decision@prev

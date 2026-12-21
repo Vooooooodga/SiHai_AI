@@ -30,6 +30,7 @@ def posture_result(events):
     return 'withdrawn_without_observation' if any(t=='RETIRE' for _,t,_ in events) else 'unobserved'
 
 # Each completed row authorizes only one family of recommendations.
+FRONT_STATUS = {'front_free','front_busy','aid_kept'}
 COVERS = {'cover_energy','cover_minerals','cover_food','cover_consumer_goods'}
 DIRECTIONS = {
     'civil': set(AXIS.values()) | COVERS, 'war': {'guard', 'press', 'relief'},
@@ -129,7 +130,8 @@ def supported_input(facts, axis):
         return 'settle' in facts and 'edge_short' not in facts and good in facts
     return False
 
-def review(log, require_planner=False, required=(), require_readiness=False):
+def review(log, require_planner=False, required=(), require_readiness=False, require_commitment=False):
+    require_readiness |= require_commitment
     require_planner |= require_readiness
     totals = Counter()
     rows = {}
@@ -217,6 +219,8 @@ def review(log, require_planner=False, required=(), require_readiness=False):
                     require_planner = True
                 if start and tuple(map(int,start.groups())) >= (0,61):
                     require_readiness = True
+                if start and tuple(map(int,start.groups())) >= (0,64):
+                    require_commitment = True
                 if body in ('JOURNAL visit selected', 'JOURNAL visit considered', 'JOURNAL inconclusive'):
                     totals[body] += 1
                 # Local samples are anonymous counts, never proof that two
@@ -346,6 +350,10 @@ def review(log, require_planner=False, required=(), require_readiness=False):
                 elif tag=='DONE':
                     del open_rows[slot]
                     facts = fronts[key]
+                    if require_commitment and modes.get(key)=='war' and len(facts & FRONT_STATUS)!=1:
+                        issues.append((date,'missing or conflicting wartime commitment'))
+                    if 'aid_kept' in facts and 'ally_call' not in facts:
+                        issues.append((date,'pledge lacks a live call'))
                     if (('contested' in facts and 'mixed' not in facts)
                             or ('revised' in facts and ('mixed' in facts or len({'risk','open'} & facts)!=1))):
                         issues.append((date,'conflicting outlook evidence'))
@@ -363,6 +371,12 @@ def review(log, require_planner=False, required=(), require_readiness=False):
                         issues.append((date,'ambiguous or unexpected production evidence'))
                     else:
                         fronts[key].add(tag)
+                    continue
+                if tag in FRONT_STATUS:
+                    require_commitment = require_readiness = True
+                    if modes.get(key)!='war' or fronts[key] & FRONT_STATUS:
+                        issues.append((date,'misplaced or duplicate wartime commitment'))
+                    fronts[key].add(tag)
                     continue
                 if tag in ('yard_open','line_ready'):
                     require_readiness = True
@@ -488,6 +502,10 @@ def review(log, require_planner=False, required=(), require_readiness=False):
                     issues.append((date,'outward posture despite unsafe snapshot'))
                 if action == 'relief' and ('ally_call' not in facts or facts.intersection({'civic_purifier','civic_swarm','civic_terminator'})):
                     issues.append((date,'relief without eligible request'))
+                if require_commitment and action in ('press','relief'):
+                    if ('front_busy' in facts or (action=='press' and 'front_free' not in facts)
+                            or ('aid_kept' in facts and 'loss' in facts)):
+                        issues.append((date,'wartime proposal contradicts an existing commitment'))
                 if action == 'prepare' and 'loss' in facts:
                     issues.append((date,'mobilization during replacement review'))
                 if action == 'repair' and 'loss' not in facts:
@@ -664,8 +682,9 @@ if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('game_log',type=Path)
     p.add_argument('--require-readiness',action='store_true',help='Check 0.61 military inputs even on a resumed game without a version line')
+    p.add_argument('--require-commitment',action='store_true',help='Require exactly one wartime commitment for every 0.64 war row, including resumed games')
     p.add_argument('--require-planner',action='store_true',help='Require 0.58 planner counts for every imported batch, including resumed games')
     p.add_argument('--require-evidence',action='append',choices=EVIDENCE,default=[],
                    help='Require a linked gameplay observation in this log. Repeat for multiple scenarios.')
     args=p.parse_args()
-    review(args.game_log,args.require_planner,args.require_evidence,args.require_readiness)
+    review(args.game_log,args.require_planner,args.require_evidence,args.require_readiness,args.require_commitment)

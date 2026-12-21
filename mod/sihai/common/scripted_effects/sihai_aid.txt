@@ -200,6 +200,12 @@ sh_aid28_resign = {
 
 # A home loss does not authorize cancelling another country's movement.
 sh_aid28_site_end = {
+    # Close the uninvited observation and unspent local review as well.
+    # A recapture cannot reuse the old loss, even if no letter was sent.
+    # Preserve witnessed history, existing production and all cooldowns.
+    remove_country_flag = sh_sol_open
+    remove_country_flag = sh_sol_window
+    remove_country_flag = sh_sol_pending
     # Only on loss of this case's system, not on a periodic pulse. PREV is
     # the requester for both the country and the system callback.
     if = {

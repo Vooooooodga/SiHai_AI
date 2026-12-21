@@ -42,10 +42,10 @@ sh_sortie28_ready = {
     # Do not accept an optional ally watch in a domestic emergency.
     # A pending sighting remains passive. Never recall a vanilla fleet.
     sh_mode30_alarm = no
-    # Guard declines new discretionary allied watches. An offensive
-    # front with unfilled requirements retains its observation slot too.
+    # A live offensive commitment and a new optional allied watch cannot
+    # both become active. Loss or an emergency may invalidate that posture.
     sh_posture42_guard = no
-    NOT = { sh_posture42_press = yes has_country_flag = sh_front41_unfilled }
+    sh_posture42_press = no
     NOR = { has_country_flag = sh_sortie28_live has_country_flag = sh_rally50_pending }
     sh_028_active = yes
     sh_speaker = yes
@@ -187,6 +187,27 @@ sh_sortie28_fleet = {
         hostile_military_power = { who = root safety_buffer = yes value < prev.trigger:fleet_power }
     }
 }
+# For a relief watch, a distant reserve cannot cover an inhabited home
+# system or the shipyard where the wing is stationed. Run only on the
+# single selected wing. PREVPREV is that wing inside the system iterator.
+sh_sortie64_local_cover = {
+    solar_system = {
+        OR = {
+            NOT = { is_owned_by = root }
+            NOR = {
+                starbase = { has_starbase_module = shipyard }
+                any_system_planet = { is_colony = yes }
+            }
+            any_fleet_in_system = {
+                is_owned_by = root
+                NOT = { is_same_value = prevprev }
+                sh_sortie28_available = yes
+                fleet_power >= prevprev.trigger:fleet_power
+            }
+        }
+    }
+}
+
 # Check once after selection, never a nested search per candidate.
 sh_sortie28_reserve = {
     # Keep a separate idle domestic formation even if deploying from home.

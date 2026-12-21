@@ -392,6 +392,22 @@ sh_bridge39_accept = {
 # Called inside one AI row. Only read the current country. A recorded call
 # is context for ranking, never evidence that a recipient is still eligible.
 sh_posture42_observe = {
+    # Only this empire's current commitments. A missing line is not a
+    # release. The recipient checks again before accepting a new bid.
+    if = {
+        limit = { is_at_war = yes }
+        if = {
+            limit = { sh_front64_free = yes }
+            log = "SIHAI39 front_free \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
+        }
+        else_if = {
+            limit = { sh_front64_aid = yes }
+            log = "SIHAI39 aid_kept \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
+        }
+        else = {
+            log = "SIHAI39 front_busy \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
+        }
+    }
     if = {
         limit = { sh_guard61_yard = yes }
         log = "SIHAI39 yard_open \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"

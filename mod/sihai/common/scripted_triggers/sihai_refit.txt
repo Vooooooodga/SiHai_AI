@@ -3,19 +3,7 @@ sh_refit28_hull = {
     is_ship_class = shipclass_military
     OR = {
         sh_warship = yes
-        is_ship_size = mauler_stage_1
-        is_ship_size = mauler_stage_2
-        is_ship_size = mauler_stage_3
-        is_ship_size = weaver_stage_1
-        is_ship_size = weaver_stage_2
-        is_ship_size = weaver_stage_3
-        is_ship_size = harbinger_stage_1
-        is_ship_size = harbinger_stage_2
-        is_ship_size = harbinger_stage_3
-        is_ship_size = stinger_stage_1
-        is_ship_size = stinger_stage_2
-        is_ship_size = stinger_stage_3
-        is_ship_size = bio_titan
+        sh_refit64_bio_hull = yes
         is_ship_size = cosmo_crisis_destroyer
         is_ship_size = cosmo_crisis_battlecruiser
         is_ship_size = cosmo_crisis_titan
@@ -23,6 +11,49 @@ sh_refit28_hull = {
         is_ship_size = cosmo_crisis_weaver
         is_ship_size = cosmo_crisis_harbinger
         is_ship_size = cosmo_crisis_stinger
+    }
+}
+# The shipyard builds stage one. Later growth is not a separate ship family.
+sh_refit64_bio_hull = {
+    is_ship_class = shipclass_military
+    OR = {
+        sh_refit64_bio = { FAMILY = mauler }
+        sh_refit64_bio = { FAMILY = weaver }
+        sh_refit64_bio = { FAMILY = harbinger }
+        sh_refit64_bio = { FAMILY = stinger }
+        is_ship_size = bio_titan
+    }
+}
+sh_refit64_bio = {
+    OR = {
+        is_ship_size = $FAMILY$_stage_1
+        is_ship_size = $FAMILY$_stage_2
+        is_ship_size = $FAMILY$_stage_3
+    }
+}
+# Used for both designs and actual hulls. Old pending reviews have no class
+# receipt and retain their previous broad budget, without new delivery credit.
+sh_refit64_match = {
+    OR = {
+        $COUNTRY$ = { NOT = { has_country_flag = sh_refit64_typed } }
+        AND = { is_ship_size = corvette $COUNTRY$ = { has_country_flag = sh_refit64_lost_corvette } }
+        AND = { is_ship_size = frigate $COUNTRY$ = { has_country_flag = sh_refit64_lost_frigate } }
+        AND = { is_ship_size = destroyer $COUNTRY$ = { has_country_flag = sh_refit64_lost_destroyer } }
+        AND = { is_ship_size = cruiser $COUNTRY$ = { has_country_flag = sh_refit64_lost_cruiser } }
+        AND = { is_ship_size = battleship $COUNTRY$ = { has_country_flag = sh_refit64_lost_battleship } }
+        AND = { is_ship_size = titan $COUNTRY$ = { has_country_flag = sh_refit64_lost_titan } }
+        AND = { is_ship_size = bio_titan $COUNTRY$ = { has_country_flag = sh_refit64_lost_bio_titan } }
+        AND = { sh_refit64_bio = { FAMILY = mauler } $COUNTRY$ = { has_country_flag = sh_refit64_lost_mauler } }
+        AND = { sh_refit64_bio = { FAMILY = weaver } $COUNTRY$ = { has_country_flag = sh_refit64_lost_weaver } }
+        AND = { sh_refit64_bio = { FAMILY = harbinger } $COUNTRY$ = { has_country_flag = sh_refit64_lost_harbinger } }
+        AND = { sh_refit64_bio = { FAMILY = stinger } $COUNTRY$ = { has_country_flag = sh_refit64_lost_stinger } }
+        AND = { is_ship_size = cosmo_crisis_destroyer $COUNTRY$ = { has_country_flag = sh_refit64_lost_cosmo_crisis_destroyer } }
+        AND = { is_ship_size = cosmo_crisis_battlecruiser $COUNTRY$ = { has_country_flag = sh_refit64_lost_cosmo_crisis_battlecruiser } }
+        AND = { is_ship_size = cosmo_crisis_titan $COUNTRY$ = { has_country_flag = sh_refit64_lost_cosmo_crisis_titan } }
+        AND = { is_ship_size = cosmo_crisis_mauler $COUNTRY$ = { has_country_flag = sh_refit64_lost_cosmo_crisis_mauler } }
+        AND = { is_ship_size = cosmo_crisis_weaver $COUNTRY$ = { has_country_flag = sh_refit64_lost_cosmo_crisis_weaver } }
+        AND = { is_ship_size = cosmo_crisis_harbinger $COUNTRY$ = { has_country_flag = sh_refit64_lost_cosmo_crisis_harbinger } }
+        AND = { is_ship_size = cosmo_crisis_stinger $COUNTRY$ = { has_country_flag = sh_refit64_lost_cosmo_crisis_stinger } }
     }
 }
 # Fleet scope. A controller can have borrowed or alliance ships.
@@ -125,19 +156,12 @@ sh_refit28_matching = {
 }
 sh_refit28_available = {
     any_owned_fleet = {
-        sh_refit28_national = { COUNTRY = root }
-        is_mobile = yes
-        is_fleet_idle = yes
-        is_upgrading = no
-        is_being_repaired = no
-        is_in_combat = no
-        is_disabled = no
-        exists = solar_system
+        sh_sortie28_available = yes
         solar_system = { is_within_borders_of = root }
         NOR = {
-            has_fleet_order = repair_fleet_order
-            has_fleet_order = return_fleet_order
-            has_fleet_order = merge_fleet_order
+            has_fleet_flag = sh_sortie28_sent@owner
+            has_fleet_flag = sh_sortie28_arrived@owner
+            has_fleet_flag = sh_move31_unconfirmed@owner
             has_fleet_order = evade_hostiles_order
         }
         can_be_upgraded = yes
@@ -205,6 +229,7 @@ sh_refit28_replace = {
     any_owned_design = {
         is_designable = yes
         has_ship_owner_type = country
+        sh_refit64_match = { COUNTRY = root }
         OR = {
             AND = {
                 root = { country_uses_bio_ships = no }

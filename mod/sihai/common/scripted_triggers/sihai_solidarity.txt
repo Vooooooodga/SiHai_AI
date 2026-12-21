@@ -1,3 +1,13 @@
+# Ownership alone cannot establish who contributed a fleet. Callers first
+# establish the callback owner and visibility for each foreign formation.
+sh_sol64_national = {
+    is_controlled_by = owner
+    is_mobile = yes
+    has_ship_owner_type = country
+    is_alliance_fleet = no
+    is_leased = no
+}
+
 # A single case per home country. The lock outlasts all site/war keys.
 sh_sol_loss = {
     sh_speaker = yes
@@ -15,7 +25,13 @@ sh_sol_loss = {
     fromfrom = {
         is_owned_by = root
         is_ship_class = shipclass_military
-        solar_system = { is_owned_by = root is_in_sensor_range_of_country = root }
+        sh_sol64_national = yes
+        solar_system = {
+            is_owned_by = root
+            is_in_sensor_range_of_country = root
+            exists = starbase
+            starbase = { is_controlled_by = root }
+        }
     }
     exists = fromfromfrom.solar_system
     fromfromfrom = {
@@ -23,6 +39,7 @@ sh_sol_loss = {
         is_cloaked = no
         is_ship_class = shipclass_military
         is_owned_by = from
+        sh_sol64_national = yes
         solar_system = { is_same_value = fromfrom.solar_system }
     }
     # Fleet callbacks do not supply a war scope. Reject ambiguous cases.
@@ -124,6 +141,20 @@ sh_sol_review = {
     sh_yard_alternative = yes
 }
 
+# Only the home side of the case. An unrelated incoming request or
+# overseas watch is not a reason to reopen a former home observation.
+sh_sol64_site_live = {
+    OR = {
+        has_country_flag = sh_sol_open
+        has_country_flag = sh_sol_pending
+        has_country_flag = sh_sol_window
+        has_country_flag = sh_aid28_open
+        has_country_flag = sh_aid28_seed
+        has_country_flag = sh_aid28_origin
+        has_country_flag = sh_aid28_outbox
+    }
+}
+
 # Same scopes for the entering-battle and destroyed-fleet callbacks.
 sh_sol_visible_pair = {
     exists = fromfrom.solar_system.owner
@@ -135,7 +166,11 @@ sh_sol_visible_pair = {
         }
         is_in_sensor_range = fromfrom.solar_system
     }
-    fromfrom.solar_system = { has_star_flag = sh_sol_site@owner }
+    fromfrom.solar_system = {
+        has_star_flag = sh_sol_site@owner
+        exists = starbase
+        starbase = { is_controlled_by = fromfrom.solar_system.owner }
+    }
     exists = from
     exists = fromfromfrom.solar_system
     fromfrom = {
@@ -143,12 +178,14 @@ sh_sol_visible_pair = {
         is_cloaked = no
         is_ship_class = shipclass_military
         is_owned_by = root
+        sh_sol64_national = yes
     }
     fromfromfrom = {
         is_in_sensor_range_of_country = fromfrom.solar_system.owner
         is_cloaked = no
         is_ship_class = shipclass_military
         is_owned_by = from
+        sh_sol64_national = yes
         solar_system = { is_same_value = fromfrom.solar_system }
     }
 }

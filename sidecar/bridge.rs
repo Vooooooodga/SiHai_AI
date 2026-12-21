@@ -29,6 +29,7 @@ const INPUTS: &[&str] = &[
     "lab_short", "edge_short", "repair_review",
     "yield_energy", "yield_minerals", "yield_food", "yield_alloys", "yield_consumer_goods",
     "front_clear", "front_advantage", "multiple_wars", "yard_open", "line_ready",
+    "front_free", "aid_kept", "front_busy",
     "civil", "muster", "war", "recover", "exposed", "loss", "ally_call",
     "industry", "exhausted", "cautious", "bold", "solidarity", "prior_relief", "prior_press", "home_contact",
     "aim_home", "aim_exchange", "aim_lab", "aim_edge", "stalled", "committed", "extended",
@@ -153,6 +154,12 @@ fn posture(f: &Facts, ticket: Ticket) -> &'static str {
     let faith = ethic("ethic_spiritualist", "fanatic_spiritualist");
     let evidence = ethic("ethic_materialist", "fanatic_materialist");
     let total = any(&["civic_purifier", "civic_swarm", "civic_terminator"]);
+    // An outstanding promise precludes a second discretionary push.
+    // A home watch or ambiguous evidence leaves only home defense.
+    if n("front_free") + n("aid_kept") + n("front_busy") != 1 || has("front_busy") {
+        return "guard";
+    }
+    if has("aid_kept") && (!has("ally_call") || has("loss")) { return "guard"; }
     let defend = n("war_defender") + n("war_subject") + 2*n("civic_perfection")
         + i32::from(review) + inward*i32::from(!total)
         + i32::from(industry_first && !has("front_advantage"))
@@ -164,9 +171,9 @@ fn posture(f: &Facts, ticket: Ticket) -> &'static str {
         let cooperation = 2*outward + consent + n("civic_diplomats") + n("civic_servitor")
             + n("civic_empath") + n("war_partner") + n("war_subject")
             + i32::from(has("auth_democratic") && !review) - inward - n("civic_perfection");
-        3 + cooperation.clamp(-2, 6) + n("prior_relief") - 2*n("loss")
+        3 + cooperation.clamp(-2, 6) + n("prior_relief") + n("aid_kept") - 2*n("loss")
     } else { -1 };
-    let press = if has("line_ready") && has("yard_open") && has("front_clear")
+    let press = if has("front_free") && has("line_ready") && has("yard_open") && has("front_clear")
         && (has("front_advantage") || (has("bold") && !review))
         && !has("loss") && !has("fragile") && !has("thin") {
         let continuity = has("prior_press") && !review;

@@ -137,6 +137,7 @@ country_event = {
     trigger = { has_global_flag = sh_runtime40_ready sh_028_active = yes exists = from }
     immediate = {
         remove_country_flag = sh_restore39_due
+        remove_country_flag = sh_restore64_due
         # Bind the principal pair before closing the preparation window.
         # on_war_entered is not required to fire for an original participant.
         sh_w30_bind = yes
@@ -180,12 +181,23 @@ country_event = {
                 }
             }
             sh_front41_clear = yes
+            # The previous yard review is useful during recovery only.
+            # It is not evidence of a failure on this new front.
+            remove_country_flag = sh_front41_unfilled
             from = { set_timed_war_flag = { flag = sh_front41_war@root days = 540 } }
             set_timed_country_flag = { flag = sh_front41_watch days = 540 }
             set_timed_country_flag = { flag = sh_front41_rest days = 720 }
             if = {
-                limit = { from = { is_war_participant = { who = root side = defenders } } }
-                set_timed_country_flag = { flag = sh_front41_defence days = 540 }
+                limit = { exists = from.defender from = { is_war_participant = { who = root side = defenders } } }
+                from.defender = { from = { set_timed_war_flag = { flag = sh_front64_defender@prev days = 540 } } }
+                if = {
+                    limit = { is_same_value = from.defender }
+                    set_timed_country_flag = { flag = sh_front41_defence days = 540 }
+                }
+            }
+            else_if = {
+                limit = { exists = from.attacker from = { is_war_participant = { who = root side = attackers } } }
+                from.attacker = { from = { set_timed_war_flag = { flag = sh_front64_attacker@prev days = 540 } } }
             }
             if = {
                 limit = { OR = { is_democratic_authority = yes has_valid_civic = civic_parliamentary_system } }
@@ -230,6 +242,9 @@ country_event = {
         has_communications = from
         is_at_war_with = from
         any_war = { has_war_flag = sh_front41_war@root sh_campaign_opposed = yes }
+        # The ship callback lacks a war. A second war against the same
+        # empire makes the loss unsuitable for a front-specific bid.
+        count_war = { count = 1 limit = { sh_campaign_opposed = yes } }
     }
     immediate = {
         set_timed_country_flag = { flag = sh_front41_loss days = 540 }
@@ -273,6 +288,7 @@ country_event = {
     immediate = {
         sh_war58_change = yes
         sh_arms39_retire_war = yes
+        remove_country_flag = sh_restore64_due
         log = "SIHAI FRONT exit [Root.GetName]"
         # FROM may have already dropped us from its participants. Only
         # the original war can give a depleted principal a recovery window.
@@ -313,6 +329,9 @@ country_event = {
         }
         if = {
             limit = { from = { has_war_flag = sh_front41_war@root } }
+            # The leader markers are shared by that side. Leaving removes
+            # only this participant's watch, never an ally's authority.
+            from = { remove_war_flag = sh_front41_war@root }
             sh_front41_clear = yes
         }
     }

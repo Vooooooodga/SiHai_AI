@@ -25,6 +25,7 @@ sh_war28_needs_economy = {
 sh_writ28_campaign = {
     sh_028_active = yes
     is_difficulty > 2
+    is_subject = no
     exists = from
     exists = fromfrom
     exists = fromfrom.attacker
@@ -37,6 +38,7 @@ sh_writ28_campaign = {
     fromfrom = {
         is_total_war = no
         attacker_war_exhaustion > 0.65
+        is_from_proxy_war = no
         OR = {
             using_war_goal = { owner = root type = wg_conquest }
             using_war_goal = { owner = root type = wg_subjugation }
@@ -267,6 +269,7 @@ sh_arm38_repeat = {
 sh_arm43_danger = {
     NOR = {
         has_truce = from
+        is_overlord_to = from
         is_in_federation_with = from
         has_defensive_pact = from
         has_non_aggression_pact = from
@@ -336,13 +339,58 @@ sh_arm43_funds = {
     }
 }
 sh_arm43_budget = {
-    sh_mode30_civil = yes
     has_country_flag = sh_arm43_ready
+    sh_mode30_civil = yes
     sh_arm43_funds = yes
+    # During the short bid recheck only the named principal and public
+    # acts. A different hostile neighbour cannot stand in for that peer.
+    any_neighbor_country = {
+        is_country_type = default
+        has_communications = prev
+        OR = { has_claim = prev has_rival = prev }
+        prev = {
+            has_country_flag = sh_arm43_chosen@prev
+            has_country_flag = sh_arm43_case@prev
+            has_communications = prev
+            NOR = {
+                has_truce = prev
+                has_defensive_pact = prev
+                has_non_aggression_pact = prev
+                is_in_federation_with = prev
+                is_overlord_to = prev
+                has_commercial_pact = prev
+            }
+        }
+    }
 }
 
 # Only an empire's present, controlled colonies count, irrespective of who
 # caused devastation. No inference about damage on the opponent's side.
+sh_restore64_peace = {
+    sh_028_active = yes
+    is_difficulty > 2
+    is_nomadic = no
+    is_at_war = no
+    has_country_flag = sh_after_war
+}
+sh_restore64_room = {
+    sh_free = yes
+    sh_mode30_supply = yes
+    sh_task290_busy = no
+    sh_task290_live = no
+    sh_urgent_front = no
+    sh_rationing = no
+    has_resource = { type = minerals amount > 300 }
+    NOR = {
+        has_country_flag = sh_civilian_rebuild
+        has_country_flag = sh_dev_live
+        has_country_flag = sh_plan_live
+        has_country_flag = sh_refit28_build
+        has_country_flag = sh_refit28_upgrade
+        has_country_flag = sh_ground_alert
+        has_country_flag = sh_home_breached
+    }
+}
 sh_restore39_damage = {
     any_owned_planet = {
         is_colony = yes
