@@ -157,17 +157,35 @@ impl Calendar {
         Ok(())
     }
 
-    fn line(&mut self, line: &str, lease: &super::heartbeat::Lease, runtime: &mut super::runtime::Runtime) -> Result<()> {
+    // An export without even one country row has no decisions to lose.
+    // This classification is provisional until the launcher verifies exit.
+    fn at_eof(&self, lease: &super::heartbeat::Lease) -> Result<Option<(u32,u32)>> {
+        eprintln!("Previous partial quarters: {}",self.unconfirmed);
+        lease.finish()?;
+        if self.current.is_some() { return Err("unfinished quarterly export"); }
+        if let Some((year,month)) = self.published {
+            if !self.imported && self.due == self.published && lease.authorized(year,month)
+                && self.pending.is_empty() && self.accepted == 0 && self.vetoed == 0
+                && super::decode(&self.data)?.is_empty() {
+                return Ok(Some((year,month)));
+            }
+        }
+        self.finish()?;
+        Ok(None)
+    }
+
+    fn line(&mut self, line: &str, lease: &super::heartbeat::Lease, runtime: &mut super::runtime::Runtime, closing: bool) -> Result<()> {
         if let Some((_,fields)) = line.split_once(". SIHAI39_IMPORTED ") {
             if !line.contains("] Log effect, file: sihai39_") || Some(super::ticket(fields)?) != lease.last_ack {
                 return Err("unmatched import challenge");
             }
             let (year,month,day) = date(line)?;
-            if self.published != Some((year,month)) || day != 28 || self.imported {
+            if self.published != Some((year,month)) || day != 28 || self.imported
+                || !line.contains(&format!("] Log effect, file: sihai39_{year}_{month}.txt line: ")) {
                 return Err("unexpected import receipt");
             }
             self.imported = true;
-            self.retire()?;
+            if !closing { self.retire()?; }
             if !self.pending.is_empty() {
                 eprintln!("{year}.{month:02}: {} recipients unconfirmed; no replay",self.pending.len());
             }
@@ -192,6 +210,7 @@ impl Calendar {
             if verdict == "VETO" { self.vetoed += 1; } else { self.accepted += 1; }
             return Ok(());
         }
+        if closing { return Err("unprocessed quarterly export at exit"); }
         if day != 14 || !matches!(month,2|5|8|11) || !(self.first..=self.last).contains(&year) {
             return Err("off-calendar batch");
         }
@@ -268,16 +287,34 @@ pub(super) fn start(mut args: impl Iterator<Item=OsString>, resume:bool) -> Resu
     }
     publish(&root,"commands_at_date.txt",&commands)?;
     let mut runtime = super::runtime::Runtime::launch(&entry,&root)?;
-    let result = watch(root,first,last,seconds,resume,&mut runtime);
+    let result = watch(root.clone(),first,last,seconds,resume,&mut runtime);
     if let Err(reason) = result {
-        eprintln!("Sihai planning stopped: {reason}. Exit the game via its menu. No restart.");
+        eprintln!("Sihai planning stopped: {reason}. No restart.");
+        if matches!(runtime.exited(), Ok(false)) { eprintln!("If still playing, exit via the game menu."); }
     }
     let exit = runtime.wait();
     if let Err(reason) = exit { eprintln!("MT shutdown: {reason}"); }
-    result.and(exit)
+    // The launcher may close its terminal on success. Preserve both outcomes
+    // separately and never interpret a missing import as a positive receipt.
+    let planning = match result {
+        Err(reason) => format!("failed: {reason}"),
+        Ok(Some((year,month))) => format!("{year}.{month:02}: empty export at shutdown, import unconfirmed; no country rows or orders, no replay"),
+        Ok(None) => "ended; check session log for earlier partial batches".into(),
+    };
+    let shutdown = match exit {
+        Ok(()) => "game exit verified".to_owned(),
+        Err(reason) => format!("failed: {reason}"),
+    };
+    let summary = format!("shutdown={shutdown}\nplanning={planning}\n");
+    eprint!("{summary}");
+    let saved = publish(&root,"sihai-session.txt",&summary);
+    if let Err(reason) = saved { eprintln!("Session summary unavailable: {reason}"); }
+    exit?;
+    result?;
+    saved
 }
 
-fn watch(root: PathBuf,first:u32,last:u32,seconds:u32,resume:bool,runtime:&mut super::runtime::Runtime) -> Result<()> {
+fn watch(root: PathBuf,first:u32,last:u32,seconds:u32,resume:bool,runtime:&mut super::runtime::Runtime) -> Result<Option<(u32,u32)>> {
     let mut lease = super::heartbeat::Lease::default();
     if !resume { lease.start((first,1))?; }
     let mut state = Calendar {root,first,last,active:Vec::new(),inert:Default::default(),epoch:0,manual:false,due:None,missed_batch:false,unconfirmed:0,current:None,published:None,data:String::new(),
@@ -290,17 +327,18 @@ fn watch(root: PathBuf,first:u32,last:u32,seconds:u32,resume:bool,runtime:&mut s
     let mut partial = Vec::new();
     let mut checked = false;
     let mut poll = Instant::now();
+    let mut closing_at = None;
     while Instant::now() < deadline {
-        if Instant::now() >= poll {
+        if closing_at.is_none() && Instant::now() >= poll {
             if runtime.exited()? {
-                eprintln!("Previous partial quarters: {}",state.unconfirmed);
-                if state.current.is_some() { return Err("unfinished quarterly export"); }
-                state.finish()?;
-                return lease.finish();
-            }
-            if !checked { checked = runtime.ready()?; }
+                let end = input.as_ref().ok_or("exit before log opened")?
+                    .metadata().map_err(|_| "cannot inspect final log")?.len();
+                if end < offset || end-offset > 8*1024*1024 { return Err("invalid final log length"); }
+                closing_at = Some(end);
+            } else if !checked { checked = runtime.ready()?; }
             poll = Instant::now()+Duration::from_secs(1);
         }
+        let closing = closing_at.is_some();
         if input.is_none() {
             #[cfg(windows)]
             {
@@ -342,10 +380,19 @@ fn watch(root: PathBuf,first:u32,last:u32,seconds:u32,resume:bool,runtime:&mut s
             }
         }
         let file = input.as_mut().ok_or("no file")?;
-        if file.metadata().map_err(|_| "session log status")?.len() < offset {
-            return Err("log truncated");
+        let size = file.metadata().map_err(|_| "session log status")?.len();
+        if size < offset { return Err("log truncated"); }
+        if let Some(end) = closing_at {
+            if end != size { return Err("log changed during final drain"); }
+            if offset == end {
+                if !partial.is_empty() { return Err("incomplete final log line"); }
+                return state.at_eof(&lease);
+            }
         }
         let n = file.read(&mut buf).map_err(|_| "read failed")?;
+        if closing_at.is_some_and(|end| n == 0 || offset + n as u64 > end) {
+            return Err("inconsistent final log read");
+        }
         if n==0 { thread::sleep(Duration::from_millis(100)); continue; }
         offset += n as u64;
         for &byte in &buf[..n] {
@@ -360,6 +407,10 @@ fn watch(root: PathBuf,first:u32,last:u32,seconds:u32,resume:bool,runtime:&mut s
                         normalized.as_str()
                     } else { record };
                     let message=record;
+                    if closing && (message.ends_with(". SIHAI43 RESUME") || message.ends_with(". SIHAI45 RESYNC")
+                        || message.contains(". SIHAI START ")) {
+                        return Err("timeline change during shutdown");
+                    }
                     if message.ends_with(". SIHAI43 RESUME") && message.contains("sihai_start.txt line:") {
                         let (y,m,d)=date(message)?;
                         if (!resume && !lease.established()) || !(first..=last).contains(&y) || !(1..=12).contains(&m)
@@ -390,11 +441,11 @@ fn watch(root: PathBuf,first:u32,last:u32,seconds:u32,resume:bool,runtime:&mut s
                         state.manual=true;
                         eprintln!("Manual recheck requested {y}.{m}.{d}; waiting for a new monthly challenge");
                     }
-                    lease.line(record,&mut state,first,last,runtime)?;
-                    state.line(record,&lease,runtime)?;
-                    if lease.completed(last) {
+                    lease.line(record,&mut state,first,last,runtime,closing)?;
+                    state.line(record,&lease,runtime,closing)?;
+                    if !closing && lease.completed(last) {
                         state.finish()?;
-                        return lease.finish();
+                        return lease.finish().map(|_| None);
                     }
                 } else if partial.windows(5).any(|w| w==b"SIHAI") { return Err("invalid record"); }
                 partial.clear();

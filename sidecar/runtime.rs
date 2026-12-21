@@ -484,6 +484,7 @@ mod win64 {
             let status=self.game.wait().map_err(|_|"could not reap game child")?;
             eprintln!("Stellaris exit {status}");
             if !status.success() { return Err("game process failed"); }
+            if !self.confirmed { return Err("Win64 MT identity not confirmed at exit"); }
             Ok(())
         }
     }

@@ -54,25 +54,37 @@ def review(log):
     receipts = set()
     batches = {}
     imported = set()
+    batch_rows = Counter()
+    last_observed = None
     issues = []
     with log.open(encoding='utf-8', errors='replace') as stream:
         for line in stream:
             # Only final-format receipts include a nonce. Never count a
             # generic import line as an observed decision for a country.
-            finish = re.search(r'\[(\d+)\.(\d+)\.28\] Log effect, file: sihai39_\d+_\d+\.txt line: \d+\. SIHAI39_IMPORTED (.+)$',line.strip())
+            finish = re.search(r'\[(\d+)\.(\d+)\.28\] Log effect, file: sihai39_(\d+)_(\d+)\.txt line: \d+\. SIHAI39_IMPORTED (.+)$',line.strip())
             if finish:
                 slot = (epoch,int(finish[1]),int(finish[2]))
                 if (slot in imported or batches.get(slot) != 'END'
-                        or challenge.get(slot) != tuple(finish[3].split())):
+                        or slot[1:] != (int(finish[3]),int(finish[4]))
+                        or challenge.get(slot) != tuple(finish[5].split())):
                     issues.append((str(slot),'ambiguous import receipt'))
                 else:
                     imported.add(slot)
+                    last_observed = slot
             match = LINE.search(line.strip())
             if not match:
                 continue
             date, family, body = match.groups()
             cells = body.split()
             tag = cells[0]
+            if family == '40' and tag == 'PING':
+                now = tuple(map(int,date.split('.')))
+                if previous_ping and now <= previous_ping:
+                    epoch += 1
+                previous_ping = now
+            year,month,day = map(int,date.split('.'))
+            slot = (epoch,year,month)
+            last_observed = slot
             if not family:
                 if body.startswith(('MASTER ', 'PLAN ENACT ', 'FRAME ', 'TASK ', 'PRIORITY ')):
                     width = 3 if body.startswith('PLAN ENACT ') else 2
@@ -81,14 +93,7 @@ def review(log):
             if family == '44' and tag=='CARRY':
                 totals['CARRY'] += 1
                 continue
-            if family == '40' and tag == 'PING':
-                now = tuple(map(int,date.split('.')))
-                if previous_ping and now <= previous_ping:
-                    epoch += 1
-                previous_ping = now
             if family == '40' or tag in ('BEGIN','END'):
-                year,month,day = map(int,date.split('.'))
-                slot = (epoch,year,month)
                 nonce = tuple(cells[1:])
                 if tag == 'PING':
                     if day != 2 or slot in challenge or len(nonce)!=4:
@@ -105,8 +110,17 @@ def review(log):
                         issues.append((date,'invalid quarterly sequence'))
                     else:
                         batches[slot]=tag
+                else:
+                    issues.append((date,'untagged export boundary'))
                 totals[tag] += 1
                 continue
+            if family == '39' and tag not in ('ADVICE','VETO'):
+                if day != 14 or batches.get(slot) != 'BEGIN':
+                    issues.append((date,'observation outside export'))
+                if tag == 'ROW':
+                    batch_rows[slot] += 1
+                elif not batch_rows[slot]:
+                    issues.append((date,'observation without row'))
             if family == '39' and tag not in ('ROW','ADVICE','VETO','committed','repair_review','lab_short','edge_short','front_clear','front_advantage','multiple_wars','war','thin','loss','bold','exposed','low','fragile','industry','exhausted'):
                 continue
             # The first 0.44 candidate emitted escaped numeric fields in events.
@@ -161,6 +175,18 @@ def review(log):
     print('unconfirmed months',len(challenge.keys()-receipts))
     print('matched tagged imports',len(imported))
     print('tagged batches awaiting import',len(batches.keys()-imported))
+    # An exported row is a request, not proof that Rust published an
+    # order. The last observed month does not establish a clean game exit.
+    for slot in sorted(batches.keys()-imported):
+        phase = 'tail' if slot == last_observed else 'interior'
+        if batches[slot] != 'END':
+            reason = 'unfinished_export'
+        elif batch_rows[slot]:
+            reason = 'nonempty_export_unconfirmed'
+        else:
+            reason = 'empty_export_unconfirmed'
+        print('BATCH', phase, reason, 'epoch',slot[0]+1,
+              f'{slot[1]}.{slot[2]:02}', 'rows',batch_rows[slot])
     print('accepted civil without observed enactment',sum(
         any(e[1]=='ADVICE' and e[2] in AXIS.values() for e in ev)
         and not any(e[1]=='ENACT' for e in ev) for ev in rows.values()))
@@ -168,7 +194,11 @@ def review(log):
         print(key, count)
     for date,issue in issues:
         print(date,issue)
-    if issues or not rows:
+    if issues:
+        raise SystemExit('Missing or inconsistent evidence')
+    if batches.keys()-imported or challenge.keys()-receipts:
+        raise SystemExit('Incomplete receipts. No inference about game exit or command execution.')
+    if not rows:
         raise SystemExit('Missing or inconsistent evidence')
     print('Only observed records. Unlinked plans and missing follow-up remain unverified.')
 

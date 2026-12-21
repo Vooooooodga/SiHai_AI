@@ -27,7 +27,7 @@ impl Lease {
         })
     }
     pub(super) fn line(&mut self, line: &str, calendar: &mut Calendar, first: u32, last: u32,
-                       runtime: &mut Runtime) -> Result<()> {
+                       runtime: &mut Runtime, closing: bool) -> Result<()> {
         let Some((prefix,token)) = line.split_once(". SIHAI40 ") else { return Ok(()) };
         if !prefix.contains("] Log effect, common/scripted_effects/sihai_runtime.txt:") {
             return Ok(());
@@ -37,6 +37,7 @@ impl Lease {
             return Err("off-calendar lease");
         }
         if let Some(fields) = token.strip_prefix("PING ") {
+            if closing { return Err("unprocessed activation request at exit"); }
             // The first handshake is strict. Once established, permit one
             // missing month. Never issue twice for a date, even after loss.
             let now = year*12+month;
@@ -84,7 +85,7 @@ impl Lease {
                 return Err("unknown activation receipt");
             }
             if self.confirmed.is_none() { eprintln!("Rust + MT handshake confirmed on {year}.{month}.14"); }
-            calendar.retire()?;
+            if !closing { calendar.retire()?; }
             self.last_ack = self.issued.map(|(_,_,id)| id);
             self.issued = None;
             self.confirmed = Some((year,month));
