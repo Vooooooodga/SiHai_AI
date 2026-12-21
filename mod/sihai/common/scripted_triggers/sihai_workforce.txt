@@ -143,16 +143,65 @@ sh_site60_slack_consumer_goods = { sh_site60_slack = { JOB = artisan } }
 sh_site60_slack_alloys = { sh_site60_slack = { JOB = foundry } }
 sh_site60_slack_research = { always = no }
 
+# POP GROUP in count_owned_pop_amount on a planet. Vanilla marks civilians
+# available for work. Moving 200 out of that role can cost 100 amenities
+# and 2 trade before modifiers. Keep a trade margin and leave the special
+# defence reserves alone. This is a feasibility test, never a job order.
+sh_labour66_available = {
+    is_being_assimilated = no
+    OR = {
+        is_unemployed = yes
+        AND = {
+            # The broader civilian category test includes maintenance drones.
+            is_pop_category = civilian
+            prev = {
+                free_amenities >= 100
+                owner = {
+                    is_warmongers_empire = no
+                    resource_income_compare = { resource = trade value >= 3 }
+                }
+            }
+        }
+    }
+    prev = { habitability = { who = prev value >= 0.65 } }
+}
+
 # Colony. Commodity tags can include unrelated professions. Check the
 # job that would actually benefit from this change of designation.
 sh_j31_fit = {
-    # Skip the designation only until a suitable group appears or vacancies close.
-    NOT = {
-        AND = {
-            root = { is_gestalt = no }
-            has_planet_flag = sh_j31_short_$GOOD$@root
-            free_jobs_of_type = { job = $JOB$ include_deprioritized_jobs = no value >= 50 }
-            NOT = { sh_staff28_labour = { JOB = $JOB$ MIN = 50 } }
+    # Even before the first failed staffing review, avoid locking a world
+    # for ten years on a small, mostly empty line. An established workforce
+    # still benefits from a designation even on a full or landlocked site.
+    if = {
+        limit = { root = { is_gestalt = yes } }
+        # Drones have no civilian recruitment pool here. The current hive,
+        # nexus or wilderness nest also supports trade. Protect the logistics
+        # workforce when the target has fewer than 100 occupied positions.
+        OR = {
+            num_assigned_jobs = { job = $JOB$ value >= 100 }
+            AND = {
+                num_assigned_jobs = { job = logistics_drone value < 100 }
+                free_jobs_of_type = { job = $JOB$ include_deprioritized_jobs = no value < 100 }
+            }
+        }
+    }
+    else = {
+        OR = {
+            free_jobs_of_type = { job = $JOB$ include_deprioritized_jobs = no value < 50 }
+            AND = {
+                NOT = { has_planet_flag = sh_j31_short_$GOOD$@root }
+                OR = {
+                    num_assigned_jobs = { job = $JOB$ value >= 100 }
+                    free_jobs_of_type = { job = $JOB$ include_deprioritized_jobs = no value < 100 }
+                }
+            }
+            count_owned_pop_amount = {
+                count >= 50
+                limit = {
+                    sh_labour66_available = yes
+                    can_work_specific_job = $JOB$
+                }
+            }
         }
     }
 }
@@ -308,6 +357,19 @@ sh_science_site = {
     sh_processing_site = yes
     sh_crew31_city = yes
     sh_lab46_occupied = yes
+    # One working field or three smaller teams. This admission threshold
+    # is deliberately separate from tracking a previous designation.
+    OR = {
+        sh_crew31_work = { JOB = engineer }
+        sh_crew31_work = { JOB = biologist }
+        sh_crew31_work = { JOB = physicist }
+        AND = {
+            num_assigned_jobs = { job = engineer value >= 20 }
+            num_assigned_jobs = { job = biologist value >= 20 }
+            num_assigned_jobs = { job = physicist value >= 20 }
+            NOR = { has_forbidden_jobs = engineer has_forbidden_jobs = biologist has_forbidden_jobs = physicist }
+        }
+    }
     sh_industry46_spare = { JOB = artisan GOOD = consumer_goods MARGIN = 12 }
     sh_industry46_spare = { JOB = technician GOOD = energy MARGIN = 10 }
 }

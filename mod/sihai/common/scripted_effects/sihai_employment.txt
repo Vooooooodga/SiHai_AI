@@ -114,10 +114,14 @@ sh_staff28_evaluate = {
         # Spend this decision even if the engine keeps all jobs unchanged.
         owner = { sh_strategy_spend = yes }
         log = "SIHAI STAFF evaluation \\[Owner.GetName] / \\[This.GetName]"
-        # Reserve before the engine call. Covers the 90-day observation
-        # and outlasts the 105-day markers even if the callback is lost.
+        # The national lock covers the 90-day observation. The site's
+        # 110-day hold outlasts the 105-day markers if a callback is lost.
         owner = { set_timed_country_flag = { flag = sh_task290_jobs days = 100 } }
         set_timed_planet_flag = { flag = sh_staff29_hold days = 110 }
+        # A pending callback from an old version has no such proof.
+        # Clear abandoned capacity data before taking a new snapshot.
+        if = { limit = { is_variable_set = sh_jobs66_count } clear_variable = sh_jobs66_count }
+        set_timed_planet_flag = { flag = sh_jobs66_checked@owner days = 105 }
         if = {
             limit = { is_capital = yes }
             log = "SIHAI STAFF capital baseline \\[This.sh_staff28_before]"
@@ -179,6 +183,10 @@ sh_staff28_finish = {
     sh_staff28_evaluate = { JOB = miner }
     if = {
         limit = { is_variable_set = sh_staff28_before }
+        export_trigger_value_to_variable = {
+            trigger = num_districts parameters = { type = district_mining }
+            variable = sh_jobs66_count
+        }
         # ROOT here is a planet. FROM is the original AI owner.
         set_variable = { which = sh_jobs47_before value = sh_staff28_before }
         set_timed_planet_flag = { flag = sh_jobs47_pending days = 105 }

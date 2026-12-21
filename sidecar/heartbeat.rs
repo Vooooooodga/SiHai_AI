@@ -23,6 +23,7 @@ pub(super) struct Lease {
     confirmed: Option<(u32,u32)>,
     check: Option<Check>,
     reset_pending: bool,
+    reset_seen: bool,
     recovery_ack: bool,
 }
 
@@ -92,9 +93,22 @@ impl Lease {
         if let Some((prefix,token)) = line.split_once(". SIHAI65 ") {
             return self.diagnostic(prefix,token,calendar,runtime,closing);
         }
+        if let Some(prefix) = line.strip_suffix(". SIHAI43 REANCHOR") {
+            let (year,month,day) = date(prefix)?;
+            // The game emits this immediately before ACK, only when the
+            // dated request called for resetting stale strategic state.
+            if day!=14 || !self.reset_pending || self.reset_seen
+                || !self.issued.is_some_and(|(y,m,_)| (y,m)==(year,month))
+                || !prefix.contains("] Log effect, common/scripted_effects/sihai_runtime.txt:")
+                || !prefix.ends_with(&format!("file: sihai40_{year}_{month}.txt line: 1")) {
+                return Err("unexpected activation reset");
+            }
+            self.reset_seen = true;
+            return Ok(());
+        }
         let Some((prefix,token)) = line.split_once(". SIHAI40 ") else { return Ok(()) };
         if !prefix.contains("] Log effect, common/scripted_effects/sihai_runtime.txt:") {
-            return Ok(());
+            return Err("unexpected activation source");
         }
         let (year,month,day) = date(prefix)?;
         if !(first..=last).contains(&year) || !(1..=12).contains(&month) {
@@ -109,10 +123,16 @@ impl Lease {
             let id = ticket(fields)?;
             if !runtime.ready()? { return Err("multithread runtime not verified"); }
             let anchor = self.initial.ok_or("challenge before campaign anchor")?;
+            if self.confirmed.is_none() && self.check.is_none() && self.issued.is_none() && (year,month)<anchor {
+                return Err("challenge predates campaign anchor");
+            }
             if self.last_ack == Some(id) || self.issued.is_some_and(|(y,m,prior)| prior==id || (y,m)==(year,month))
                 || self.check.is_some_and(|check| check.id==id || check.slot==(year,month)) {
                 return Err("replayed outstanding challenge");
             }
+            // A load clears the lease, not the evidence that this exact
+            // dated ticket has already opened a request in this process.
+            calendar.claim_request((year,month),id)?;
             let restored = calendar.probe_needed && self.check.is_some_and(|check|
                 check.phase==Phase::Returned && check.slot.0*12+check.slot.1+1==now);
             if self.recovery_ack {
@@ -131,7 +151,8 @@ impl Lease {
             }
             if restored {
                 calendar.reload(false)?;
-                calendar.probe_needed = false;
+                // Keep the pause in Calendar until RESET and the new ACK
+                // both arrive. RESUME may discard this Lease in between.
                 *self = Self::default();
                 self.start((year,month))?;
                 self.reset_pending = true;
@@ -139,7 +160,8 @@ impl Lease {
             }
             // Some in-game loads omit the load on_action. Only a fresh,
             // dated engine challenge can establish a new timeline.
-            let rewind = self.confirmed.is_some_and(|(y,m)| now <= y*12+m);
+            let rewind = self.confirmed.is_some_and(|(y,m)| now <= y*12+m
+                || self.issued.is_some_and(|(iy,im,_)| (year,month)<(iy,im)));
             // After START/RESUME even the first request or first receipt
             // can go missing. Never invent an anchor or accept a stale ACK.
             let late_start = !restored && self.confirmed.is_none() && (year,month)>anchor;
@@ -148,6 +170,8 @@ impl Lease {
                 if skipped {
                     calendar.check_gap(self)?;
                     eprintln!("检测到游戏月份跳过，取消尚未确认的建议。");
+                } else {
+                    calendar.discard_timeline(self)?;
                 }
                 calendar.reload(skipped)?;
                 *self = Self::default();
@@ -155,7 +179,7 @@ impl Lease {
                 self.reset_pending = true;
                 eprintln!("正在同步至 {year}.{month}.2，等待新的回执。");
             }
-            if calendar.probe_needed { return self.probe((year,month),id,calendar); }
+            if calendar.probe_needed && !self.recovery_ack { return self.probe((year,month),id,calendar); }
             let gap = match self.confirmed {
                 None if self.initial == Some((year,month)) && self.issued.is_none() => false,
                 Some((y,m)) if now == y*12+m+1 && self.issued.is_none() => false,
@@ -166,7 +190,7 @@ impl Lease {
                 eprintln!("{year}.{month:02} 连接中断，已取消旧请求，等待游戏重新确认。");
             }
             let incomplete = calendar.advance((year,month),self)?;
-            if calendar.probe_needed { return self.probe((year,month),id,calendar); }
+            if calendar.probe_needed && !self.recovery_ack { return self.probe((year,month),id,calendar); }
             let partial = if incomplete || gap || skipped { "yes" } else { "no" };
             let [a,b,c,d] = id;
             // Export only inside the successful ACK branch, never on a
@@ -181,20 +205,30 @@ impl Lease {
             calendar.send(format!("sihai40_{year}_{month}.txt"),
                 format!("sh_runtime40_ack = {{ A = {a} B = {b} C = {c} D = {d} ANNUAL = {annual} QUARTERLY = {quarterly} PARTIAL = {partial} MANUAL = {manual} RESET = {reset} }}\n"))?;
             self.issued = Some((year,month,id));
+            self.reset_seen = false;
             calendar.counts.issued += 1;
         } else if let Some(fields) = token.strip_prefix("ACK ") {
-            if day!=14 || self.issued != Some((year,month,ticket(fields)?)) {
+            if day!=14 || self.issued != Some((year,month,ticket(fields)?))
+                || !prefix.ends_with(&format!("file: sihai40_{year}_{month}.txt line: 1")) {
                 return Err("unknown activation receipt");
             }
-            if self.confirmed.is_none() { eprintln!("四海 AI 已连接（{year}.{month}.14 已确认规划程序和多线程插件）。"); }
+            if self.recovery_ack!=calendar.probe_needed || self.reset_pending!=self.reset_seen
+                || (self.recovery_ack && !self.reset_seen) {
+                return Err("activation without confirmed timeline reset");
+            }
             if !closing { calendar.retire()?; }
+            if !closing && self.confirmed.is_none() { eprintln!("四海 AI 已连接（{year}.{month}.14 已确认规划程序和多线程插件）。"); }
             self.last_ack = self.issued.map(|(_,_,id)| id);
             self.issued = None;
             self.confirmed = Some((year,month));
             calendar.counts.ack += 1;
-            if self.recovery_ack { calendar.counts.reconnected += 1; }
+            if self.recovery_ack {
+                calendar.probe_needed = false;
+                calendar.counts.reconnected += 1;
+            }
             self.recovery_ack = false;
             self.reset_pending = false;
+            self.reset_seen = false;
         } else { return Err("invalid activation record"); }
         Ok(())
     }
@@ -204,12 +238,10 @@ impl Lease {
     pub(super) fn awaiting(&self,year:u32,month:u32,id:Ticket) -> bool {
         self.check.is_none() && self.issued == Some((year,month,id))
     }
-    pub(super) fn completed(&self, last: u32) -> bool {
-        self.confirmed == Some((last,12)) && self.issued.is_none()
-    }
     pub(super) fn finish(&self) -> Result<()> {
+        if self.initial.is_none() { return Err("no campaign anchor before exit"); }
         if self.issued.is_some() { return Err("last activation unconfirmed"); }
-        if self.confirmed.is_none() { return Err("no game activation receipt"); }
+        if self.confirmed.is_none() { return Err("no activation receipt on current timeline"); }
         Ok(())
     }
 }

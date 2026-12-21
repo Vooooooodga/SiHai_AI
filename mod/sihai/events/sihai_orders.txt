@@ -169,6 +169,11 @@ planet_event = {
             remove_planet_flag = sh_jobs42_need_farmer@from
             remove_planet_flag = sh_jobs42_need_foundry@from
             remove_planet_flag = sh_jobs42_need_artisan@from
+            remove_planet_flag = sh_jobs50_stock_technician@from
+            remove_planet_flag = sh_jobs50_stock_miner@from
+            remove_planet_flag = sh_jobs50_stock_farmer@from
+            remove_planet_flag = sh_jobs50_stock_foundry@from
+            remove_planet_flag = sh_jobs50_stock_artisan@from
             log = "SIHAI JOBS 300 site or capacity unconfirmed"
         }
         if = { limit = { is_variable_set = sh_product58_workers } clear_variable = sh_product58_workers }
@@ -317,10 +322,55 @@ country_event = {
             }
             from = { sh_jobs47_apply = { JOB = artisan } }
         }
+        # A new eligible group on the observed colony wins above. Only
+        # when the same opening still lacks labour can a different world
+        # use this decision. The normal vacancy selectors require eligible
+        # residents and keep the 90-day follow-up on the destination.
+        else_if = {
+            limit = {
+                sh_jobs66_divert = { JOB = technician GOOD = energy }
+            }
+            log = "SIHAI JOBS 302 seek alternate technician"
+            sh_staff28_try = { JOB = technician MIN = 50 }
+        }
+        else_if = {
+            limit = {
+                sh_jobs66_divert = { JOB = miner GOOD = minerals }
+                sh_tight_energy = no sh_tight_food = no sh_tight_consumer_goods = no
+            }
+            log = "SIHAI JOBS 302 seek alternate miner"
+            sh_staff28_try = { JOB = miner MIN = 50 }
+        }
+        else_if = {
+            limit = {
+                sh_jobs66_divert = { JOB = farmer GOOD = food }
+                country_uses_food = yes
+            }
+            log = "SIHAI JOBS 302 seek alternate farmer"
+            sh_staff28_try = { JOB = farmer MIN = 50 }
+        }
+        else_if = {
+            limit = {
+                sh_jobs66_divert = { JOB = foundry GOOD = alloys }
+                sh_cap28_feed = yes sh_tight_energy = no NOT = { has_country_flag = sh_process_strain }
+            }
+            log = "SIHAI JOBS 302 seek alternate foundry"
+            sh_staff31_industry = { SITE = sh_staff31_foundry JOB = foundry TYPE = col_foundry }
+        }
+        else_if = {
+            limit = {
+                sh_jobs66_divert = { JOB = artisan GOOD = consumer_goods }
+                country_uses_consumer_goods = yes sh_goods29_local = yes sh_tight_energy = no sh_tight_food = no
+            }
+            log = "SIHAI JOBS 302 seek alternate artisan"
+            sh_staff31_industry = { SITE = sh_staff31_artisan JOB = artisan TYPE = col_factory }
+        }
+        else = { log = "SIHAI JOBS 302 no suitable local or redirect decision" }
         # Consume on refusal too. Never carry a two-day vacancy request
         # forward into a different booking.
         from = {
             remove_planet_flag = sh_jobs60_due@root
+            remove_planet_flag = sh_jobs66_divert@root
             if = { limit = { is_variable_set = sh_product60_count } clear_variable = sh_product60_count }
             if = { limit = { is_variable_set = sh_jobs42_base } clear_variable = sh_jobs42_base }
         }
@@ -340,35 +390,38 @@ planet_event = {
                 is_owned_by = from
                 is_controlled_by = from
                 is_variable_set = sh_jobs47_before
-                from = { sh_028_active = yes is_regular_empire = yes is_gestalt = no is_wilderness_empire = no }
+                has_planet_flag = sh_jobs66_checked@from
+                sh_jobs66_stable = yes
+                from = { sh_028_active = yes is_regular_empire = yes is_gestalt = no is_wilderness_empire = no is_difficulty > 2 }
             }
             if = {
-                limit = { has_planet_flag = sh_jobs47_technician@from OR = { has_planet_flag = sh_staff29_general@from has_district = district_generator } }
+                limit = { has_planet_flag = sh_jobs47_technician@from OR = { has_planet_flag = sh_staff29_general@from sh_jobs66_district = { TYPE = district_generator } } }
                 sh_jobs47_check = { JOB = technician GOOD = energy }
             }
             else_if = {
-                limit = { has_planet_flag = sh_jobs47_miner@from OR = { has_planet_flag = sh_staff29_general@from has_district = district_mining } }
+                limit = { has_planet_flag = sh_jobs47_miner@from OR = { has_planet_flag = sh_staff29_general@from sh_jobs66_district = { TYPE = district_mining } } }
                 sh_jobs47_check = { JOB = miner GOOD = minerals }
             }
             else_if = {
-                limit = { has_planet_flag = sh_jobs47_farmer@from OR = { has_planet_flag = sh_staff29_general@from has_district = district_farming } }
+                limit = { has_planet_flag = sh_jobs47_farmer@from OR = { has_planet_flag = sh_staff29_general@from sh_jobs66_district = { TYPE = district_farming } } }
                 sh_jobs47_check = { JOB = farmer GOOD = food }
             }
             else_if = {
-                limit = { has_planet_flag = sh_jobs47_foundry@from OR = { has_planet_flag = sh_staff29_general@from has_building = building_foundry_1 } }
+                limit = { has_planet_flag = sh_jobs47_foundry@from OR = { has_planet_flag = sh_staff29_general@from num_buildings = { type = building_foundry_1 in_construction = no value = 1 } } }
                 sh_jobs47_check = { JOB = foundry GOOD = alloys }
             }
             else_if = {
-                limit = { has_planet_flag = sh_jobs47_artisan@from OR = { has_planet_flag = sh_staff29_general@from has_building = building_factory_1 } }
+                limit = { has_planet_flag = sh_jobs47_artisan@from OR = { has_planet_flag = sh_staff29_general@from num_buildings = { type = building_factory_1 in_construction = no value = 1 } } }
                 sh_jobs47_check = { JOB = artisan GOOD = consumer_goods }
             }
             else = { log = "SIHAI STAFF 90 project evidence unavailable" }
         }
-        else = { log = "SIHAI STAFF 90 invalid observer or missing baseline" }
+        else = { log = "SIHAI STAFF 90 observer, site or baseline unconfirmed" }
         # Clear old, owner-specific tags too. Legacy requests had no hold.
         if = {
             limit = { exists = from }
             remove_planet_flag = sh_staff29_general@from
+            remove_planet_flag = sh_jobs66_checked@from
             remove_planet_flag = sh_jobs47_technician@from
             remove_planet_flag = sh_jobs47_miner@from
             remove_planet_flag = sh_jobs47_farmer@from
@@ -376,6 +429,7 @@ planet_event = {
             remove_planet_flag = sh_jobs47_artisan@from
         }
         remove_planet_flag = sh_jobs47_pending
+        if = { limit = { is_variable_set = sh_jobs66_count } clear_variable = sh_jobs66_count }
         if = { limit = { is_variable_set = sh_jobs47_before } clear_variable = sh_jobs47_before }
     }
 }

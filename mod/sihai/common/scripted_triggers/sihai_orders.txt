@@ -52,6 +52,23 @@ sh_jobs60_watched = {
         OR = {
             has_planet_flag = sh_jobs42_busy
             has_planet_flag = sh_jobs47_pending
+            has_planet_flag = sh_staff28_wait@$WHO$
+            has_planet_flag = sh_jobs47_idle@$WHO$
+            has_planet_flag = sh_j31_retry_technician@$WHO$
+            has_planet_flag = sh_j31_short_energy@$WHO$
+            has_planet_flag = sh_j31_retry_miner@$WHO$
+            has_planet_flag = sh_j31_short_minerals@$WHO$
+            has_planet_flag = sh_j31_retry_farmer@$WHO$
+            has_planet_flag = sh_j31_short_food@$WHO$
+            has_planet_flag = sh_j31_retry_foundry@$WHO$
+            has_planet_flag = sh_j31_short_alloys@$WHO$
+            has_planet_flag = sh_j31_retry_artisan@$WHO$
+            has_planet_flag = sh_j31_short_consumer_goods@$WHO$
+            has_planet_flag = sh_jobs66_shift_energy@$WHO$
+            has_planet_flag = sh_jobs66_shift_minerals@$WHO$
+            has_planet_flag = sh_jobs66_shift_food@$WHO$
+            has_planet_flag = sh_jobs66_shift_alloys@$WHO$
+            has_planet_flag = sh_jobs66_shift_consumer_goods@$WHO$
             has_planet_flag = sh_jobs42_need_technician@$WHO$
             has_planet_flag = sh_jobs42_need_miner@$WHO$
             has_planet_flag = sh_jobs42_need_farmer@$WHO$
@@ -60,11 +77,29 @@ sh_jobs60_watched = {
         }
     }
 }
+# Planet, verified owner. Another construction, bombardment or a purge
+# can change local employment irrespective of the observed project.
+sh_jobs66_stable = {
+    is_colony = yes
+    is_occupied_flag = no
+    is_under_colonization = no
+    is_special_colony_type = no
+    has_orbital_bombardment = no
+    has_current_purge = no
+    planet_devastation < 10
+    has_building_construction = no
+    NOR = {
+        has_carrier_flag = sh_site_busy
+        has_carrier_flag = sh_site_unclear
+        has_carrier_flag = sh_booking@owner
+    }
+}
 # Planet. Retain one observation through day 300. A displayed district of
 # the same type is not sufficient if the number on this site has changed.
 sh_jobs60_same = {
     has_planet_flag = sh_jobs42_busy
     has_carrier_flag = sh_order58_site@owner
+    sh_jobs66_stable = yes
     OR = {
         AND = {
             has_planet_flag = sh_jobs42_technician@owner
@@ -244,4 +279,34 @@ sh_jobs50_artisan = {
     sh_jobs50_room = yes
     sh_treasury = yes
     sh_prep48_inputs = yes
+}
+
+# Country .512. The original site is verified first. A second colony may
+# take THIS opportunity only while the original opening is still real,
+# still underfilled and still lacks 50 eligible residents. Neither a small
+# remainder, a reserve target nor a blocked local decision is sufficient.
+sh_jobs66_divert = {
+    has_country_flag = sh_jobs66_shift_$GOOD$
+    resource_income_compare = { resource = $GOOD$ value < 0 }
+    sh_task290_live = no
+    from = {
+        has_planet_flag = sh_jobs66_divert@root
+        has_planet_flag = sh_jobs66_shift_$GOOD$@root
+        has_planet_flag = sh_jobs42_$JOB$@root
+        has_planet_flag = sh_jobs42_need_$JOB$@root
+        num_assigned_jobs = { job = $JOB$ value <= sh_jobs42_base }
+        is_variable_set = sh_jobs66_base_$GOOD$
+        num_assigned_jobs = { job = $JOB$ value <= sh_jobs66_base_$GOOD$ }
+        NOT = { has_forbidden_jobs = $JOB$ }
+        free_jobs_of_type = { job = $JOB$ include_deprioritized_jobs = no value >= 50 }
+        NOT = { sh_staff28_labour = { JOB = $JOB$ MIN = 50 } }
+    }
+}
+
+# A district reviewed at day 302 can change after its construction
+# markers expire on day 330. Use the separate staffing snapshot at +90.
+sh_jobs66_district = {
+    is_variable_set = sh_jobs66_count
+    has_district = $TYPE$
+    num_districts = { type = $TYPE$ value = sh_jobs66_count }
 }

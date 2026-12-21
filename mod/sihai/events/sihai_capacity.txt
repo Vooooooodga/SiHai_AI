@@ -34,14 +34,17 @@ country_event = {
         sh_processing_country = yes
         sh_project_open = yes
         OR = { sh_cap28_factory = yes sh_cap28_foundry = yes sh_cap28_lab = yes }
-        num_unemployed >= 50
+        # A civilian is available to vanilla even when not unemployed.
+        # Occupations, rights, local coverage and capacity are checked below.
+        OR = { num_unemployed >= 90 num_assigned_jobs = { job = civilian value >= 90 } }
     }
     immediate = {
         random_owned_colony = {
             limit = { exists = planet planet = { sh_cap28_site = yes } }
             weights = {
                 base = 1
-                modifier = { factor = 1.5 planet = { num_unemployed >= 150 } }
+                modifier = { factor = 1.5 planet = { num_unemployed >= 200 } }
+                modifier = { factor = 0.5 planet = { free_jobs >= 200 } }
                 modifier = {
                     factor = 1.4
                     planet = {

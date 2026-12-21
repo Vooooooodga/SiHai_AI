@@ -8,6 +8,7 @@ sh_displace = {
     sh_end_quote = yes
     sh_clear_edge = yes
     sh_drop_project = yes
+    sh_jobs66_forget = yes
     sh_yield60_clear = yes
     sh_clear_warning = yes
     remove_country_flag = sh_hint

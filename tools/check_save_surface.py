@@ -712,6 +712,7 @@ def check(require_upgrade=False, candidate=None, baseline_version=None):
         ('0.62.0 candidate', '652f8d5'),
         ('0.63.0 candidate', 'd4494d1'),
         ('0.64.0 candidate', '5ba79db'),
+        ('0.65.0 candidate', 'bd5bc41'),
     ]
     failed = []
     checked = 0

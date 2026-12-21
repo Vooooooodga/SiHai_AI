@@ -28,6 +28,7 @@ const INPUTS: &[&str] = &[
     "keep_energy", "keep_food", "keep_minerals", "keep_consumer_goods",
     "lab_short", "edge_short", "repair_review",
     "yield_energy", "yield_minerals", "yield_food", "yield_alloys", "yield_consumer_goods",
+    "vacant_energy", "vacant_minerals", "vacant_food", "vacant_alloys", "vacant_consumer_goods",
     "front_clear", "front_advantage", "multiple_wars", "yard_open", "line_ready",
     "front_free", "aid_kept", "front_busy",
     "civil", "muster", "war", "recover", "exposed", "loss", "ally_call",
@@ -191,6 +192,23 @@ fn posture(f: &Facts, ticket: Ticket) -> &'static str {
         .into_iter().max().unwrap().2
 }
 
+// A confirmed shortfall at a previously underfilled site matters only
+// for programmes which use that chain. No stacking per planet or job.
+fn staffing_gap(f: &Facts, purpose: &str) -> bool {
+    let energy = f.contains("vacant_energy");
+    let mineral = f.contains("vacant_minerals");
+    let consumer = f.contains("vacant_consumer_goods");
+    let food = f.contains("vacant_food");
+    let hulls = if f.contains("bio_hulls") { food } else { f.contains("vacant_alloys") };
+    match purpose {
+        "lab" => energy || consumer,
+        "edge" => energy || hulls || (!f.contains("bio_hulls") && mineral),
+        "colony" => food || consumer,
+        "mega" => hulls || mineral,
+        _ => false,
+    }
+}
+
 // A working production chain can support one new programme. This
 // observation never supersedes an existing commitment or a shortfall.
 fn productive_axis(f: &Facts) -> Option<&'static str> {
@@ -201,10 +219,11 @@ fn productive_axis(f: &Facts) -> Option<&'static str> {
     }
     if has("yield_minerals") || (has("yield_food") && !has("bio_hulls")) {
         Some("home")
-    } else if !has("lab_short") && (has("yield_consumer_goods")
+    } else if !has("lab_short") && !staffing_gap(f, "lab") && (has("yield_consumer_goods")
         || (has("yield_energy") && has("surplus"))) {
         Some("lab")
-    } else if !has("edge_short") && has(if has("bio_hulls") { "yield_food" } else { "yield_alloys" }) {
+    } else if !has("edge_short") && !staffing_gap(f, "edge")
+        && has(if has("bio_hulls") { "yield_food" } else { "yield_alloys" }) {
         Some("edge")
     } else {
         None
@@ -231,7 +250,10 @@ fn project(f: &Facts, ticket: Ticket) -> Option<&'static str> {
     ];
     options.into_iter().enumerate()
         .filter(|(_, (kind,_))| f.contains(&format!("site_{kind}")))
-        .max_by_key(|(i,(_,score))| (*score,draws[*i]))
+        .max_by_key(|(i,(kind,score))| {
+            let delay = !f.contains("committed") && staffing_gap(f, kind);
+            (*score - 2*i32::from(delay), draws[*i])
+        })
         .map(|(_, (kind,_))| kind)
 }
 
@@ -303,12 +325,15 @@ fn choose(f: &Facts, ticket: Ticket) -> Result<(&'static str, bool), &'static st
         // One missing prerequisite costs less than a strong cultural
         // preference. Existing commitments may still prepare their inputs.
         let input_cost = if !has("committed") && has(&format!("{axis}_short")) { 2 } else { 0 };
+        // Use a single capped cost for inventory and staffing. A new
+        // shortage can delay a new plan, never replace a current term.
+        let staffing_cost: i32 = if !has("committed") && staffing_gap(f, axis) { 2 } else { 0 };
         // On a documented reversal, suspend only the historical
         // context preference. Active commitments and identity survive.
         let experience = if has("revised") { 0 } else {
             n(&format!("{axis}_prefer")) - n(&format!("{axis}_avoid"))
         };
-        let score = cost - input_cost + continuity - 3*n(&format!("{axis}_miss")) + 3*n(&format!("{axis}_ethic")) + 3*n(&format!("{axis}_civic"))
+        let score = cost - input_cost.max(staffing_cost) + continuity - 3*n(&format!("{axis}_miss")) + 3*n(&format!("{axis}_ethic")) + 3*n(&format!("{axis}_civic"))
                          + 2*n(&format!("{axis}_authority"))
                          + n(&format!("{axis}_intense")) + n(&format!("{axis}_temper"))
                          + 2*n(&format!("{axis}_context")) + experience - 2*n(&format!("{axis}_strain"))
@@ -386,6 +411,12 @@ fn compile(log: &str, civil_window: bool, nonce: Ticket) -> Result<(String, Prop
         }
         if (id[0] < 550) != facts.contains("civil") {
             return Err("wrong request class for ticket");
+        }
+        for good in facts.iter().filter_map(|s| s.strip_prefix("vacant_")) {
+            if !facts.contains("civil") || facts.contains(&format!("yield_{good}"))
+                || (good == "energy" && facts.contains("surplus")) {
+                return Err("conflicting staffing evidence");
+            }
         }
         let axis = if facts.contains("civil") {
             match choose(&facts,id) {

@@ -1802,6 +1802,56 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
     pieces(chooser,'let supported = productive_axis(f);','score + i32::from(supported == Some(axis))',
            'if score >= 0 && rank > best')
     pieces(reviewer,'def supported_input(', "'production_review'", "'production_enacted'")
+    # Re-evaluate the same site, owner and occupation before exporting a
+    # national warning. ROOT at the hearing is the player, not the AI.
+    staff = triggers['sh_jobs66_report']
+    pieces(staff, 'has_country_flag = sh_jobs66_shift_$GOOD$',
+           'resource_income_compare = { resource = $GOOD$ value < 0 }',
+           'any_owned_planet = { has_planet_flag = sh_jobs66_shift_$GOOD$@prev',
+           'is_owned_by = prev is_controlled_by = prev',
+           'is_variable_set = sh_jobs66_base_$GOOD$',
+           'num_assigned_jobs = { job = $JOB$ value <= sh_jobs66_base_$GOOD$ }',
+           'has_forbidden_jobs = $JOB$',
+           'free_jobs_of_type = { job = $JOB$ include_deprioritized_jobs = no value >= 50 }')
+    expect('root' not in staff.lower() and staff.index('has_country_flag')<staff.index('any_owned_planet'),
+           'Recheck country scope and prefilter before scanning colonies')
+    pieces(effects['sh_jobs66_shift'],'trigger = num_assigned_jobs parameters = { job = $JOB$ }',
+           'variable = sh_jobs66_base_$RESOURCE$', 'is_variable_set = sh_jobs66_base_$RESOURCE$',
+           'flag = sh_jobs66_shift_$RESOURCE$@from days = 540','flag = sh_jobs66_shift_$RESOURCE$ days = 540')
+    pieces(effects['sh_jobs60_drop_role'],'remove_planet_flag = sh_jobs66_shift_$GOOD$@$WHO$',
+           'clear_variable = sh_jobs66_base_$GOOD$')
+    pairs = [('energy','technician'),('minerals','miner'),('food','farmer'),('alloys','foundry'),('consumer_goods','artisan')]
+    for good,job in pairs:
+        pieces(bridge, 'sh_jobs66_report = { GOOD = '+good+' JOB = '+job+' } } log = "SIHAI39 vacant_'+good+' '+ticket_suffix)
+        pieces(effects['sh_jobs66_forget'],'remove_country_flag = sh_jobs66_shift_'+good)
+        pieces(rust,'"vacant_'+good+'"')
+        pieces(bodies[512],'sh_jobs66_divert = { JOB = '+job+' GOOD = '+good+' }')
+    for reset in ('sh_forget_projects','sh_displace'):
+        pieces(effects[reset],'sh_jobs66_forget = yes')
+    pieces(triggers['sh_jobs66_divert'],'sh_task290_live = no','has_planet_flag = sh_jobs66_divert@root',
+           'NOT = { sh_staff28_labour = { JOB = $JOB$ MIN = 50 } }')
+    pieces(reviewer,"'staffing_review'","'staffing_enacted'",'staffing and income evidence disagree')
+    pieces(staff, 'sh_jobs66_stable = yes')
+    pieces(triggers['sh_jobs66_stable'],'has_building_construction = no','has_current_purge = no',
+           'has_orbital_bombardment = no','has_carrier_flag = sh_booking@owner')
+    meter66 = ' '.join(re.sub(r'(?m)#.*$', '', read(local/'scripted_effects'/'sihai_orders.txt')).split())
+    pieces(meter66,'job = $JOB$ include_deprioritized_jobs = no value >= 50 } } log = "SIHAI JOBS eligible opening at least 50"',
+           'job = $JOB$ include_deprioritized_jobs = no value > 0 } } log = "SIHAI JOBS residual opening below 50"',
+           'SIHAI JOBS no active opening')
+    pieces(triggers['sh_ore28_expand'],'count >= 200 limit = { sh_labour66_available = yes can_work_specific_job = miner')
+    pieces(triggers['sh_labour66_available'],'is_unemployed = yes','is_pop_category = civilian',
+           'free_amenities >= 100','resource_income_compare = { resource = trade value >= 3 }',
+           'habitability = { who = prev value >= 0.65 }')
+    pieces(triggers['sh_cap28_worker'],'count >= $MIN$','sh_labour66_available = yes','can_work_specific_job = $JOB$')
+    pieces(triggers['sh_lab39_pair'],'count >= 120','can_work_specific_job = $FIRST$','can_work_specific_job = $SECOND$')
+    science = ('engineer','physicist','biologist')
+    pieces(triggers['sh_cap28_site'],'count >= 180')
+    for i,job in enumerate(science):
+        pieces(triggers['sh_cap28_site'],'sh_cap28_worker = { JOB = '+job+' MIN = 60 }')
+        for second in science[i+1:]:
+            pieces(triggers['sh_cap28_site'],'sh_lab39_pair = { FIRST = '+job+' SECOND = '+second+' }')
+    for job in ('artisan','foundry'):
+        pieces(triggers['sh_cap28_site'],'sh_cap28_worker = { JOB = '+job+' MIN = 200 }')
     for good in ('energy','minerals','food','alloys','consumer_goods'):
         pieces(bridge, 'has_country_flag = sh_gap32_'+good+' sh_gap32_'+good+' = yes')
     for branch in ('sh_inspect_industry','sh_specialise_world'):
@@ -1853,7 +1903,8 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
         pieces(effects['sh_cover54_accept'],gate,'has_country_flag = sh_offer39_cover_'+good+' } sh_focus34_set_'+good+' = yes')
     for axis in ('home','lab','edge','exchange'):
         pieces(triggers['sh_admission39_'+axis],'NOT = { sh_risk46 = { MONTHS = 12 } }')
-    pieces(chooser, 'has("repair_review")','cost - input_cost + continuity')
+    pieces(chooser, 'has("repair_review")','cost - input_cost.max(staffing_cost) + continuity',
+           '!has("committed") && staffing_gap(f, axis)')
     # Retire the ambiguous legacy signal even in campaigns imported mid-plan.
     expect('sh_progress_civic' not in state_text and state_text.count('flag = sh_reform49_seen days = 165') == 1,
            'Only a verified civic milestone can record progress')
@@ -2618,7 +2669,7 @@ def check_extraction(base, local, docs):
         require(sources, 'sh_staff31_industry = { SITE = sh_staff31_'+job+' JOB = '+job+' TYPE = '+designation+' }')
         require(read(path/'sihai_employment.txt'), 'sh_staff28_site = { JOB = '+job+' MIN = 50 }')
     require(employ['sh_staff31_industry'],'$SITE$ = yes','sh_staff31_apply = { JOB = $JOB$ }')
-    expect(sorted(calls)==sorted(list(expected.items())+[('miner','50')]*3+[('technician','50'),('farmer','50')]) and set(expected)<=jobs,
+    expect(sorted(calls)==sorted(list(expected.items())+[('miner','50')]*4+[('technician','50'),('farmer','50')]*2) and set(expected)<=jobs,
            'Review vacancy thresholds and stock job names')
     expect(len(re.findall(r'\bcheck_planet_employment\s*=',sources))==1
            and len(re.findall(r'\bsh_staff28_evaluate\s*=',sources))==5,

@@ -50,6 +50,15 @@ sh_cap28_foundry = {
     has_resource = { type = volatile_motes amount >= 150 }
     resource_income_compare = { resource = volatile_motes value >= 3 }
     sh_cap28_feed = yes
+    # Regular robot/synthetic empires pay 8 minerals or 12 food per
+    # 100 foundry workers. Cover both new units before modifiers.
+    if = {
+        limit = { is_robot_empire = yes }
+        OR = {
+            AND = { is_catalytic_empire = no resource_income_compare = { resource = minerals value >= 16 } }
+            AND = { is_catalytic_empire = yes resource_income_compare = { resource = food value >= 24 } }
+        }
+    }
     country_uses_bio_ships = no
     has_resource = { type = consumer_goods amount > 450 }
     resource_income_compare = { resource = consumer_goods value > 4 }
@@ -74,33 +83,29 @@ sh_cap28_lab = {
     # The approved science bill already has a gas budget.
     NOT = { AND = { has_country_flag = sh_bill_lab has_country_flag = sh_plan_live } }
 }
-# Planet. Test the real jobs. Artificer and catalytic technician are
-# display swaps with possible = { always = no } in 02_specialist_jobs.
+# Planet. In 4.6.2 tier I to II goes from 200 to 400 industrial jobs
+# or 60 to 120 per science field. Require a staffed base, no unfilled
+# or forbidden slots and a compatible local pool for the increment.
 sh_cap28_worker = {
+    num_assigned_jobs = { job = $JOB$ value >= $MIN$ }
+    NOT = { has_forbidden_jobs = $JOB$ }
     free_jobs_of_type = { job = $JOB$ include_deprioritized_jobs = yes value < 1 }
-    # The qualifying population itself must cover the threshold, not
-    # the sum of eligible and ineligible unemployed groups on this world.
     count_owned_pop_amount = {
-        count >= 50
+        count >= $MIN$
         limit = {
-            is_unemployed = yes
-            is_being_assimilated = no
+            sh_labour66_available = yes
             can_work_specific_job = $JOB$
-            prev = { habitability = { who = prev value >= 0.65 } }
         }
     }
 }
-# Three distinct pools of 50 must be feasible, even when a group qualifies
-# for multiple jobs. Singles are checked by sh_cap28_worker. Each pair
-# needs a union of 100 and the whole lab needs a union of 150.
+# The three fields share workers. For a feasible split each field needs
+# 60, each pair a union of 120, and all three together a union of 180.
 sh_lab39_pair = {
     count_owned_pop_amount = {
-        count >= 100
+        count >= 120
         limit = {
-            is_unemployed = yes
-            is_being_assimilated = no
+            sh_labour66_available = yes
             OR = { can_work_specific_job = $FIRST$ can_work_specific_job = $SECOND$ }
-            prev = { habitability = { who = prev value >= 0.65 } }
         }
     }
 }
@@ -119,7 +124,10 @@ sh_cap28_site = {
     has_orbital_bombardment = no
     planet_devastation < 10
     sh_open_site = yes
-    num_unemployed >= 50
+    # Conservative vacancy ceiling from AI_FREE_JOBS_BUILDING_BUILD_CAP.
+    free_jobs <= 1000
+    # With fewer than 90 in both groups even a lab cannot find 180.
+    OR = { num_unemployed >= 90 num_assigned_jobs = { job = civilian value >= 90 } }
     has_current_purge = no
     NOT = { has_carrier_flag = arcology_project_construction }
     free_housing >= 0
@@ -127,40 +135,46 @@ sh_cap28_site = {
     OR = {
         AND = {
             root = { sh_cap28_factory = yes }
-            sh_crew31_work = { JOB = artisan }
             NOT = { has_carrier_flag = has_produce_requisitorium }
             num_buildings = { type = building_factory_1 disabled = no in_construction = no value >= 1 }
             total_workforce_with_job_tag = { tags = { consumer_goods } value > 0 }
             sh_artisan_inputs = { RESERVE = 250 }
-            sh_cap28_worker = { JOB = artisan }
+            # sh_cap28_feed covers the primary input. Wet-world pearl
+            # divers also need 2 minerals or 3 food per 100 workers.
+            if = {
+                limit = { artisan_is_pearl_diver_trigger = yes }
+                root = {
+                    OR = {
+                        AND = { is_catalytic_empire = yes resource_income_compare = { resource = minerals value >= 4 } }
+                        AND = { is_catalytic_empire = no resource_income_compare = { resource = food value >= 6 } }
+                    }
+                }
+            }
+            sh_cap28_worker = { JOB = artisan MIN = 200 }
         }
         AND = {
             root = { sh_cap28_foundry = yes }
-            sh_crew31_work = { JOB = foundry }
             NOT = { has_carrier_flag = has_material_requisitorium }
             num_buildings = { type = building_foundry_1 disabled = no in_construction = no value >= 1 }
             total_workforce_with_job_tag = { tags = { alloys } value > 0 }
-            sh_cap28_worker = { JOB = foundry }
+            sh_cap28_worker = { JOB = foundry MIN = 200 }
         }
         AND = {
             root = { sh_cap28_lab = yes }
             num_buildings = { type = building_research_lab_1 disabled = no in_construction = no value >= 1 }
             total_workforce_with_job_tag = { tags = { research } value > 0 }
-            num_unemployed >= 150
-            sh_cap28_worker = { JOB = engineer }
-            sh_cap28_worker = { JOB = physicist }
-            sh_cap28_worker = { JOB = biologist }
+            sh_cap28_worker = { JOB = engineer MIN = 60 }
+            sh_cap28_worker = { JOB = physicist MIN = 60 }
+            sh_cap28_worker = { JOB = biologist MIN = 60 }
             count_owned_pop_amount = {
-                count >= 150
+                count >= 180
                 limit = {
-                    is_unemployed = yes
-                    is_being_assimilated = no
+                    sh_labour66_available = yes
                     OR = {
                         can_work_specific_job = engineer
                         can_work_specific_job = physicist
                         can_work_specific_job = biologist
                     }
-                    prev = { habitability = { who = prev value >= 0.65 } }
                 }
             }
             sh_lab39_pair = { FIRST = engineer SECOND = physicist }

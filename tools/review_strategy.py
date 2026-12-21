@@ -84,12 +84,13 @@ def civil_result(events):
 # Evidence requests are scenario-specific. A missing battle is not itself
 # a parser error or a broken plan. Do not infer actions from aggregate logs.
 EVIDENCE = ('civil_progress', 'supply_review', 'production_review', 'production_enacted',
-            'question_review', 'question_inquiry',
+            'staffing_review', 'staffing_enacted', 'question_review', 'question_inquiry',
             'site_colony', 'site_post', 'site_mega',
             'guard_battle', 'press_battle', 'guard_yard_queued', 'guard_yard_added',
             'relief_arrival', 'relief_battle', 'press_reassessment', 'relief_reassessment')
 
 OUTPUTS = {'yield_energy','yield_minerals','yield_food','yield_alloys','yield_consumer_goods'}
+VACANCIES = {'vacant_' + tag[6:] for tag in OUTPUTS}
 SITES = {'colony','post','mega'}
 SITE_INPUTS = {'site_'+v for v in SITES} | {'site_'+v+'_unclear' for v in SITES} | {
     'site_inward','site_small','site_minerals'}
@@ -124,10 +125,13 @@ def supported_input(facts, axis):
         return 'yield_minerals' in facts or ('yield_food' in facts and 'bio_hulls' not in facts)
     if axis=='lab':
         return ('research' in facts and 'lab_short' not in facts
+                and not {'vacant_consumer_goods','vacant_energy'} & facts
                 and ('yield_consumer_goods' in facts or {'yield_energy','surplus'} <= facts))
     if axis=='edge':
         good = 'yield_food' if 'bio_hulls' in facts else 'yield_alloys'
-        return 'settle' in facts and 'edge_short' not in facts and good in facts
+        unavailable = {'vacant_food'} if 'bio_hulls' in facts else {'vacant_minerals','vacant_alloys'}
+        return ('settle' in facts and 'edge_short' not in facts and good in facts
+                and not (unavailable | {'vacant_energy'}) & facts)
     return False
 
 def review(log, require_planner=False, required=(), require_readiness=False, require_commitment=False):
@@ -391,6 +395,9 @@ def review(log, require_planner=False, required=(), require_readiness=False, req
                 elif tag=='DONE':
                     del open_rows[slot]
                     facts = fronts[key]
+                    if (any('yield_' + t[7:] in facts for t in facts & VACANCIES)
+                            or {'surplus','vacant_energy'} <= facts):
+                        issues.append((date,'staffing and income evidence disagree'))
                     if require_commitment and modes.get(key)=='war' and len(facts & FRONT_STATUS)!=1:
                         issues.append((date,'missing or conflicting wartime commitment'))
                     if 'aid_kept' in facts and 'ally_call' not in facts:
@@ -407,6 +414,12 @@ def review(log, require_planner=False, required=(), require_readiness=False, req
                         issues.append((date,'prior preference without matching observation'))
                     else:
                         linked_inputs.add(key)
+                if tag.startswith('vacant_'):
+                    if tag not in VACANCIES or modes.get(key)!='civil' or tag in fronts[key]:
+                        issues.append((date,'misplaced, unknown or repeated staffing evidence'))
+                    else:
+                        fronts[key].add(tag)
+                    continue
                 if tag.startswith('yield_'):
                     if tag not in OUTPUTS or modes.get(key)!='civil' or fronts[key] & OUTPUTS:
                         issues.append((date,'ambiguous or unexpected production evidence'))
@@ -639,6 +652,11 @@ def review(log, require_planner=False, required=(), require_readiness=False, req
             outcomes[result] += 1
         if result == 'enacted_progress_observed':
             evidence['civil_progress'] += 1
+        # Counts coexistence only. It cannot establish causation or a hire.
+        if fronts[key] & VACANCIES and any(t in ('ADVICE','VETO') for _,t,_ in events):
+            evidence['staffing_review'] += 1
+            if any(t=='ENACT' for _,t,_ in events):
+                evidence['staffing_enacted'] += 1
         if key in supported and any(t in ('ADVICE','VETO') for _,t,_ in events):
             evidence['production_review'] += 1
             if any(t=='ENACT' for _,t,_ in events):

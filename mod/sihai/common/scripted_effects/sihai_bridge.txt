@@ -97,6 +97,16 @@ sh_bridge39_export = {
                 if = { limit = { has_country_flag = sh_settle_unclear_outpost } log = "SIHAI39 site_post_unclear \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
                 if = { limit = { has_country_flag = sh_settle_unclear_nexus } log = "SIHAI39 site_mega_unclear \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
             }
+            # A failed staffing review can constrain more than one good.
+            # Recheck only recent hints, once per regular civil hearing.
+            if = {
+                limit = { is_difficulty > 2 is_regular_empire = yes is_gestalt = no is_wilderness_empire = no }
+                if = { limit = { sh_jobs66_report = { GOOD = energy JOB = technician } } log = "SIHAI39 vacant_energy \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+                if = { limit = { sh_jobs66_report = { GOOD = minerals JOB = miner } } log = "SIHAI39 vacant_minerals \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+                if = { limit = { country_uses_food = yes sh_jobs66_report = { GOOD = food JOB = farmer } } log = "SIHAI39 vacant_food \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+                if = { limit = { sh_jobs66_report = { GOOD = alloys JOB = foundry } } log = "SIHAI39 vacant_alloys \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+                if = { limit = { country_uses_consumer_goods = yes sh_jobs66_report = { GOOD = consumer_goods JOB = artisan } } log = "SIHAI39 vacant_consumer_goods \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+            }
             # Domestic evidence is historical. Require current net income
             # for the same good before offering the planner a small preference.
             if = { limit = { country_uses_bio_ships = yes } log = "SIHAI39 bio_hulls \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }

@@ -99,22 +99,28 @@ sh_ore28_land = {
     NOT = { has_modifier = resort_colony }
     NOT = { has_carrier_flag = arcology_project_construction }
 }
-# Same group for available labour, eligibility and habitability.
-# Respect the stock 4.6.2 AI_FREE_JOBS_DISTRICT_BUILD_CAP as a candidate filter.
+# A normal district adds 200 miners and costs 1 energy per month.
+# Count compatible groups together. Keep designation-only improvements
+# independent of spare land, new workers and maintenance headroom.
 sh_ore28_expand = {
     sh_ore28_land = yes
+    owner = {
+        is_regular_empire = yes
+        is_gestalt = no
+        resource_income_compare = { resource = energy value >= 2 }
+    }
     free_jobs <= 200
     free_district_slots > 0
     num_free_districts = { type = district_mining value > 0 }
     free_housing >= 0
+    NOT = { has_forbidden_jobs = miner }
     free_jobs_of_type = { job = miner include_deprioritized_jobs = yes value < 1 }
+    OR = { num_unemployed >= 100 num_assigned_jobs = { job = civilian value >= 100 } }
     count_owned_pop_amount = {
-        count >= 50
+        count >= 200
         limit = {
-            OR = { is_unemployed = yes has_civilian_job_category = yes }
-            is_being_assimilated = no
+            sh_labour66_available = yes
             can_work_specific_job = miner
-            prev = { habitability = { who = prev value >= 0.65 } }
         }
     }
 }

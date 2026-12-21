@@ -82,7 +82,15 @@ sh_yield60_clear = {
     remove_country_flag = sh_yield60_alloys
     remove_country_flag = sh_yield60_consumer_goods
 }
+sh_jobs66_forget = {
+    remove_country_flag = sh_jobs66_shift_energy
+    remove_country_flag = sh_jobs66_shift_minerals
+    remove_country_flag = sh_jobs66_shift_food
+    remove_country_flag = sh_jobs66_shift_alloys
+    remove_country_flag = sh_jobs66_shift_consumer_goods
+}
 sh_forget_projects = {
+    sh_jobs66_forget = yes
     sh_yield60_clear = yes
     sh_drop_project = yes
     remove_country_flag = sh_home_fit

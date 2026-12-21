@@ -2,6 +2,10 @@
 # Numbers are raw job units. Local balance includes upkeep; neither it nor a
 # change in staffing proves that this order caused the change.
 sh_meter47_sample = {
+    # A failed export must not display or save a stale reading on reload.
+    if = { limit = { is_variable_set = sh_meter47_workers } clear_variable = sh_meter47_workers }
+    if = { limit = { is_variable_set = sh_meter47_open } clear_variable = sh_meter47_open }
+    if = { limit = { is_variable_set = sh_meter47_net } clear_variable = sh_meter47_net }
     set_planet_flag = sh_meter47_$JOB$
     export_trigger_value_to_variable = {
         trigger = num_assigned_jobs parameters = { job = $JOB$ }
@@ -94,6 +98,21 @@ sh_meter47_sample = {
             log = "SIHAI JOBS capital assigned \\[This.sh_meter47_workers] free \\[This.sh_meter47_open] balance \\[This.sh_meter47_net] / \\[This.GetName]"
         }
         else = { log = "SIHAI JOBS colony assigned \\[This.sh_meter47_workers] free \\[This.sh_meter47_open] balance \\[This.sh_meter47_net] / \\[This.GetName]" }
+        # Use the live comparator to distinguish a small remainder from
+        # a reviewable opening. The displayed export alone cannot do so.
+        if = {
+            limit = { has_forbidden_jobs = $JOB$ }
+            log = "SIHAI JOBS role restricted"
+        }
+        else_if = {
+            limit = { free_jobs_of_type = { job = $JOB$ include_deprioritized_jobs = no value >= 50 } }
+            log = "SIHAI JOBS eligible opening at least 50"
+        }
+        else_if = {
+            limit = { free_jobs_of_type = { job = $JOB$ include_deprioritized_jobs = no value > 0 } }
+            log = "SIHAI JOBS residual opening below 50"
+        }
+        else = { log = "SIHAI JOBS no active opening" }
     }
     else = { log = "SIHAI JOBS incomplete measurement" }
     if = { limit = { is_variable_set = sh_meter47_workers } clear_variable = sh_meter47_workers }
@@ -427,6 +446,10 @@ sh_jobs60_drop_role = {
     remove_planet_flag = sh_jobs50_stock_$JOB$@$WHO$
     remove_planet_flag = sh_j31_first_$JOB$@$WHO$
     remove_planet_flag = sh_jobs47_$JOB$@$WHO$
+    remove_planet_flag = sh_j31_retry_$JOB$@$WHO$
+    remove_planet_flag = sh_j31_short_$GOOD$@$WHO$
+    remove_planet_flag = sh_jobs66_shift_$GOOD$@$WHO$
+    if = { limit = { is_variable_set = sh_jobs66_base_$GOOD$ } clear_variable = sh_jobs66_base_$GOOD$ }
 }
 sh_jobs60_lost = {
     if = {
@@ -434,11 +457,16 @@ sh_jobs60_lost = {
         planet = {
             remove_planet_flag = sh_product58_gain@$WHO$
             remove_planet_flag = sh_jobs60_due@$WHO$
-            sh_jobs60_drop_role = { JOB = technician WHO = $WHO$ }
-            sh_jobs60_drop_role = { JOB = miner WHO = $WHO$ }
-            sh_jobs60_drop_role = { JOB = farmer WHO = $WHO$ }
-            sh_jobs60_drop_role = { JOB = foundry WHO = $WHO$ }
-            sh_jobs60_drop_role = { JOB = artisan WHO = $WHO$ }
+            remove_planet_flag = sh_jobs66_divert@$WHO$
+            remove_planet_flag = sh_jobs66_checked@$WHO$
+            remove_planet_flag = sh_jobs47_idle@$WHO$
+            remove_planet_flag = sh_staff28_wait@$WHO$
+            if = { limit = { is_variable_set = sh_jobs66_count } clear_variable = sh_jobs66_count }
+            sh_jobs60_drop_role = { JOB = technician GOOD = energy WHO = $WHO$ }
+            sh_jobs60_drop_role = { JOB = miner GOOD = minerals WHO = $WHO$ }
+            sh_jobs60_drop_role = { JOB = farmer GOOD = food WHO = $WHO$ }
+            sh_jobs60_drop_role = { JOB = foundry GOOD = alloys WHO = $WHO$ }
+            sh_jobs60_drop_role = { JOB = artisan GOOD = consumer_goods WHO = $WHO$ }
             # Leave the time-limited busy and pending markers alone.
             # Their old callbacks must expire before a replacement starts.
             if = { limit = { is_variable_set = sh_jobs42_base } clear_variable = sh_jobs42_base }
@@ -605,6 +633,8 @@ sh_jobs42_read = {
             remove_planet_flag = sh_j31_first_$JOB$@from
             remove_planet_flag = sh_j31_short_$RESOURCE$@from
             remove_planet_flag = sh_j31_retry_$JOB$@from
+            remove_planet_flag = sh_jobs66_shift_$RESOURCE$@from
+            if = { limit = { is_variable_set = sh_jobs66_base_$RESOURCE$ } clear_variable = sh_jobs66_base_$RESOURCE$ }
             log = "SIHAI JOBS assigned increased"
         }
         else = { log = "SIHAI JOBS assigned no increase" }
@@ -646,12 +676,28 @@ sh_jobs42_read = {
             }
         }
         if = {
-            limit = { has_planet_flag = sh_j31_first_$JOB$@from }
+            limit = { has_planet_flag = sh_j31_final has_planet_flag = sh_j31_first_$JOB$@from }
             remove_planet_flag = sh_j31_first_$JOB$@from
             if = {
                 limit = { NOT = { sh_staff28_labour = { JOB = $JOB$ MIN = 50 } } }
                 set_timed_planet_flag = { flag = sh_j31_short_$RESOURCE$@from days = 720 }
                 log = "SIHAI JOBS persistent vacancy without eligible labour"
+                # Only an actual deficit may move this opportunity. A
+                # reserve target can wait. A forgotten first observation
+                # or a changed structure never produced the due token.
+                if = {
+                    limit = {
+                        has_planet_flag = sh_jobs60_due@from
+                        has_planet_flag = sh_jobs42_need_$JOB$@from
+                        NOT = { has_planet_flag = sh_jobs47_pending }
+                    }
+                    sh_jobs66_shift = { RESOURCE = $RESOURCE$ JOB = $JOB$ }
+                    if = {
+                        limit = { has_planet_flag = sh_jobs66_shift_$RESOURCE$@from }
+                        set_timed_planet_flag = { flag = sh_jobs66_divert@from days = 5 }
+                        log = "SIHAI JOBS 300 redirect candidate $JOB$"
+                    }
+                }
             }
             else = {
                 remove_planet_flag = sh_j31_short_$RESOURCE$@from
@@ -664,6 +710,25 @@ sh_jobs42_read = {
         }
     }
     else = { remove_planet_flag = sh_j31_first_$JOB$@from }
+}
+
+# Planet, FROM observer. The national marker only gates a lookup. The
+# paired, revocable marker identifies the affected colony and product.
+# A different colony of this empire may have its own valid observation.
+sh_jobs66_shift = {
+    remove_planet_flag = sh_jobs66_shift_$RESOURCE$@from
+    if = { limit = { is_variable_set = sh_jobs66_base_$RESOURCE$ } clear_variable = sh_jobs66_base_$RESOURCE$ }
+    export_trigger_value_to_variable = {
+        trigger = num_assigned_jobs parameters = { job = $JOB$ }
+        variable = sh_jobs66_base_$RESOURCE$
+    }
+    if = {
+        limit = { is_variable_set = sh_jobs66_base_$RESOURCE$ }
+        set_timed_planet_flag = { flag = sh_jobs66_shift_$RESOURCE$@from days = 540 }
+        from = { set_timed_country_flag = { flag = sh_jobs66_shift_$RESOURCE$ days = 540 } }
+        log = "SIHAI JOBS persistent $JOB$ gap recorded for $RESOURCE$"
+    }
+    else = { log = "SIHAI JOBS skip $JOB$ gap, no current count" }
 }
 sh_jobs42_visit = {
     if = {
@@ -694,6 +759,10 @@ sh_jobs47_apply = {
     sh_staff28_evaluate = { JOB = $JOB$ }
     if = {
         limit = { is_variable_set = sh_staff28_before }
+        if = {
+            limit = { is_variable_set = sh_product60_count }
+            set_variable = { which = sh_jobs66_count value = sh_product60_count }
+        }
         set_variable = { which = sh_jobs47_before value = sh_staff28_before }
         set_timed_planet_flag = { flag = sh_jobs47_pending days = 105 }
         set_timed_planet_flag = { flag = sh_jobs47_$JOB$@root days = 105 }
@@ -710,8 +779,13 @@ sh_jobs47_check = {
     sh_meter47_sample = { JOB = $JOB$ }
     if = {
         limit = { num_assigned_jobs = { job = $JOB$ value > sh_jobs47_before } }
+        # An unchanged immediate reading can improve by day 90. The
+        # exclusive 110-day hold identifies the provisional wait as ours.
+        remove_planet_flag = sh_staff28_wait@from
         remove_planet_flag = sh_j31_retry_$JOB$@from
         remove_planet_flag = sh_j31_short_$GOOD$@from
+        remove_planet_flag = sh_jobs66_shift_$GOOD$@from
+        if = { limit = { is_variable_set = sh_jobs66_base_$GOOD$ } clear_variable = sh_jobs66_base_$GOOD$ }
         log = "SIHAI STAFF 90 employment higher"
     }
     else = {
@@ -731,6 +805,7 @@ sh_jobs47_check = {
             set_timed_planet_flag = { flag = sh_jobs47_idle@from days = 360 }
             # Longer than the existing planet-wide rest, but job-specific.
             set_timed_planet_flag = { flag = sh_j31_retry_$JOB$@from days = 1800 }
+            sh_jobs66_shift = { RESOURCE = $GOOD$ JOB = $JOB$ }
             if = {
                 limit = { NOT = { sh_staff28_labour = { JOB = $JOB$ MIN = 50 } } }
                 set_timed_planet_flag = { flag = sh_j31_short_$GOOD$@from days = 720 }

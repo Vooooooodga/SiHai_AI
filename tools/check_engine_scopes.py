@@ -498,7 +498,12 @@ def check_scopes(mod, docs, base):
         raise ValueError('Review Rust cover decision domain')
     postures=('repair' ,'supply','hold','prepare','guard','relief','press')
     # Keep civilian production labels out of the military decision domain.
-    selector,feedback=bridge.split('fn posture(',1)[1].split('fn productive_axis(',1)
+    selector,civilian=bridge.split('fn posture(',1)[1].split('fn staffing_gap(',1)
+    staffing,feedback=civilian.split('fn productive_axis(',1)
+    if (set(re.findall(r'"vacant_(\w+)"',staffing))!={'food','minerals','alloys','energy','consumer_goods'}
+            or 'staffing_gap(' in selector or '"vacant_' in selector
+            or 'staffing_gap(f, kind)' not in feedback or 'conflicting staffing evidence' not in feedback):
+        raise ValueError('Review civil staffing inputs and military isolation')
     feedback=feedback.split('fn choose(',1)[0]
     if (set(re.findall(r'Some\("(\w+)"\)',feedback))!={'home','lab','edge'}
             or set(re.findall(r'"yield_(\w+)"',feedback))!={'food','minerals','alloys','energy','consumer_goods'}
@@ -538,6 +543,20 @@ def check_scopes(mod, docs, base):
             or 'lease.awaiting(year,month,id)' not in schedule
             or 'SIHAI65_HELD' not in schedule):
         raise ValueError('Review diagnostic-only recovery, proof ordering and withheld exports')
+    if (heartbeat.count('calendar.probe_needed = false;') != 1
+            or 'calendar.probe_needed = false;' not in heartbeat.partition('token.strip_prefix("ACK ")')[2]
+            or 'line.strip_suffix(". SIHAI43 REANCHOR")' not in heartbeat
+            or 'self.reset_pending!=self.reset_seen' not in heartbeat
+            or 'self.recovery_ack!=calendar.probe_needed' not in heartbeat
+            or 'calendar.claim_request((year,month),id)?' not in heartbeat
+            or 'self.requests.insert((slot,id))' not in schedule
+            or 'state.discard_timeline(&lease)?' not in schedule
+            or 'interrupted_quarters=' not in schedule or 'superseded_proposals=' not in schedule
+            or schedule.count('!from_order_file(prefix,year,month)') != 3
+            or 'line.split_once(". SIHAI58 PLAN ")' not in schedule
+            or 'if !self.import_started && !self.imported && self.pending.is_empty()' not in schedule
+            or 'lease.completed(last)' in schedule):
+        raise ValueError('Review timeline invalidation, missing ACK or partial order import')
     for annual,quarterly in [('yes','no'),('no','yes'),('no','no')]:
         direct('sh_runtime40_ack',('country',),dict(dict.fromkeys('ABCD','100'),
                ANNUAL=annual,QUARTERLY=quarterly,PARTIAL='yes',MANUAL='yes',RESET='yes'))
