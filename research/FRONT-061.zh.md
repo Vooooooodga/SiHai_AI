@@ -2,6 +2,10 @@
 
 **开发试玩，未通过实机验收。** [Windows 简明说明](../FRIENDS.zh.md) · [完整代码](https://github.com/Vooooooodga/SiHai_AI/tree/81baec2e606c491c11e81d969f823ac8918a3a5a) · [Windows 编译记录](https://github.com/Vooooooodga/SiHai_AI/actions/runs/50769060443)
 
+## 简体中文修订版 0.61.1
+
+[启动配置](https://github.com/Vooooooodga/SiHai_AI/blob/b9683ddb8c366db03d975283af04efd466436e2c/sidecar/profile.rs)在每个新会话的 settings.txt 写入 language="l_simp_chinese"。4.6.2 的 settings-layout.json 把语言默认值列为英文。四份早期隔离局配置（0.47、0.48、0.49、0.49.1）也记录英文，未读取玩家的配置。中文和英文各 138 条文本键一致。简体中文文件头和打包程序中的语言常量已核对。[Windows 编译](https://github.com/Vooooooodga/SiHai_AI/actions/runs/50771185623)与本地 Rust 编译通过，尚未实机确认界面。此次没有修改战役行为、存档位置或启动器语言。升级静态检查覆盖 92 份历史源码，88 份通过，4 份同下。
+
 ## 玩家怎么用
 
 保持 Steam 在线。Windows 包完整解压后，双击 `SihaiAI.exe`，进游戏选“新游戏”或“载入游戏”。仅适用于 Steam《群星》4.6.2（9281）单机非铁人。需已安装多线程插件 1.2.0 并启用距离矩阵。Rust 已随包编译。首次找不到游戏时，可能需要指定一次游戏程序的位置。
