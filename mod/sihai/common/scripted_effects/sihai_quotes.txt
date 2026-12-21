@@ -82,14 +82,33 @@ sh_quote28_receive = {
     set_timed_country_flag = { flag = sh_quote28_$STATE$@from days = 32 }
     if = {
         limit = { sh_028_active = yes sh_free = no }
-        country_event = { id = sihaiwater.317 days = 16 scopes = { from = from } }
-        log = "SIHAI SUPPLY update held"
+        # One attempt at most. A late player answer can still be useful
+        # before day 126. Never treat a lack of time as a broken promise.
+        if = {
+            limit = { sh_quote59_open = { PEER = from MIN = 35 } }
+            country_event = { id = sihaiwater.317 days = 16 scopes = { from = from } }
+            log = "SIHAI SUPPLY update held"
+        }
+        else_if = {
+            limit = { sh_quote59_open = { PEER = from MIN = 20 } }
+            country_event = { id = sihaiwater.317 days = 1 scopes = { from = from } }
+            log = "SIHAI SUPPLY final review tomorrow"
+        }
+        else = {
+            remove_country_flag = sh_quote28_$STATE$@from
+            log = "SIHAI SUPPLY receipt only at deadline"
+        }
     }
     else = { sh_quote28_apply = { LEFT = 32 } }
 }
 sh_quote28_apply = {
     if = {
-        limit = { sh_quote28_current = yes sh_supplier_ready = yes sh_free = yes }
+        limit = {
+            sh_quote59_open = { PEER = from MIN = 19 }
+            sh_quote28_current = yes
+            sh_supplier_ready = yes
+            sh_free = yes
+        }
         if = {
             limit = {
                 has_country_flag = sh_quote28_verified@from

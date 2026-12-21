@@ -78,10 +78,20 @@ sh_update_allowed = {
     has_country_flag = sh_vendor_ack28@from
     from = { sh_link = yes has_commercial_pact = root }
 }
+# Buyer scope. .183 keeps the two addresses for 145 days so .185 can
+# evaluate the outcome on day 126. Neither address grants an extension
+# if the callback is missed. Reserve any pending delay *before* closing.
+sh_quote59_open = {
+    has_country_flag = sh_market_review
+    has_country_flag = sh_market_review@$PEER$
+    timed_flag_days_left = { flag = sh_market_review value > $MIN$ }
+    timed_flag_days_left = { flag = sh_market_review@$PEER$ value > $MIN$ }
+}
 # Reverse direction, ROOT receives. Checking the reply costs no new active order.
 sh_receive_quote_update = {
     exists = from
     NOT = { has_country_flag = sh_quote_counted@from }
+    sh_quote59_open = { PEER = from MIN = 19 }
     sh_quote28_current = yes
 }
 # ROOT is the buyer. FROM is the sole source of this live review.
@@ -132,6 +142,7 @@ sh_quote28_budget = {
                 has_commercial_pact = root
                 root = {
                     has_country_flag = sh_market_review@prev
+                    timed_flag_days_left = { flag = sh_market_review@prev value > 19 }
                     NOT = { has_intel = { who = prev intel = resource_production } }
                     NOT = { sh_disputed = { PEER = prev } }
                 }

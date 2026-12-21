@@ -51,6 +51,7 @@ sh_forget_bulletin = {
     remove_country_flag = sh_circuit39_old@$PEER$
     remove_country_flag = sh_circuit39_twice@$PEER$
     remove_country_flag = sh_sent@$PEER$
+    remove_country_flag = sh_answer59_to@$PEER$
     remove_country_flag = sh_relay_packet@$PEER$
     remove_country_flag = sh_first_dispatch@$PEER$
     remove_country_flag = sh_via_bulletin@$PEER$
@@ -59,6 +60,9 @@ sh_forget_bulletin = {
     remove_country_flag = sh_alarm_origin@$PEER$
 }
 sh_cancel_bulletin = {
+    # Revokes the original direct report and any in-flight answer. Do not
+    # erase pair histories or buy another dispatch by resetting a cooldown.
+    remove_country_flag = sh_warning59_live
     remove_country_flag = sh_relay_live
     remove_country_flag = sh_may_confirm
     remove_country_flag = sh_consider_relay

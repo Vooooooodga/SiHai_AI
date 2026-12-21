@@ -8,6 +8,10 @@ country_event = {
     trigger = { has_global_flag = sh_runtime40_ready sh_warnable = yes }
     immediate = {
         from = { remove_country_flag = sh_sent@root }
+        # A direct report supersedes an open referral, even if this direct
+        # report is withdrawn before its delayed inquiry or reply arrives.
+        remove_country_flag = sh_consider_inquiry
+        remove_country_flag = sh_confirming
         set_timed_country_flag = { flag = sh_inbox days = 30 }
         remove_country_flag = sh_warned@from
         set_timed_country_flag = { flag = sh_warned@from days = 720 }
@@ -46,7 +50,11 @@ country_event = {
         has_global_flag = sh_runtime40_ready
         exists = from
         sh_warning28_player_link = { SENDER = from }
-        from = { has_country_flag = sh_warning28_direct@root }
+        from = {
+            has_country_flag = sh_warning28_direct@root
+            has_country_flag = sh_warning59_live
+            sh_role44_disclose = { PEER = root }
+        }
         NOT = { has_country_flag = sh_warning28_toast }
     }
     immediate = {

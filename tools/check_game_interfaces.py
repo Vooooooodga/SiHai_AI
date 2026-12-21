@@ -1223,6 +1223,64 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
     def pieces(text, *need):
         for s in need:
             expect(s in text,'Review report declaration '+s)
+    # Optional research visit: never query an AI's private willingness in the UI.
+    pieces(bodies[560], 'sh_journal59_opt_in = yes', 'random_relation = { limit = { sh_journal59_candidate = yes }',
+           'flag = sh_journal59_partner@prev days = 390', 'id = sihaiwater.5900 days = 30 scopes = { from = root }')
+    pieces(triggers['sh_journal59_link'], 'has_communications = root', 'has_research_agreement = root',
+           'has_truce = root', 'can_control_access_for = root', 'can_control_access_for = prev')
+    pieces(triggers['sh_journal59_candidate'],'is_neighbor_of = root','sh_journal59_link = yes',
+           'OR = { has_closed_borders = root root = { has_closed_borders = prev } }')
+    for key in ('sh_route28_quiet','sh_route28_mail','sh_kin28_mail_recent','sh_trade28_mail','sh_dispatch28_mail','sh_aid28_mail'):
+        for block in (triggers['sh_journal59_mail_free'],bodies[303]):
+            pieces(block,'has_country_flag = '+key)
+    pieces(triggers['sh_journal59_opt_in'],'sh_journal59_mail_free = yes','sh_player28_peer = yes')
+    pieces(bodies[5900],'sh_028_active = yes','sh_journal59_mail_free = yes','has_research_agreement = from',
+           'has_country_flag = sh_journal59_partner@root','id = sihaiwater.302 scopes = { from = from }')
+    pieces(bodies[302],'sh_player28_invite = yes','NOT = { has_country_flag = sh_journal59_offer@from }',
+           'flag = sh_journal59_offer@from days = 360 } random_list')
+    pieces(triggers['sh_journal59_same'],'sh_journal59_link = yes','has_country_flag = sh_journal59_partner@prev')
+    pieces(triggers['sh_journal39_met'],'sh_journal59_same = yes','NOT = { has_closed_borders = root }',
+           'NOT = { has_closed_borders = prev }')
+    pieces(bodies[564],'flag = sh_journal39_cooldown days = 391','id = sihaiwater.561 days = 180','id = sihaiwater.562 days = 360')
+    pieces(bodies[561],'flag = sh_journal59_low days = 205')
+    pieces(bodies[562],'NOR = { has_country_flag = sh_journal39_half has_country_flag = sh_journal59_low }')
+    for n in (562,563):
+        pieces(bodies[n],'remove_country_flag = sh_journal59_visit','remove_country_flag = sh_journal59_low')
+    expect(all('set_closed_borders' not in bodies[n] for n in (560,561,562,563,564,5900)),
+           'A player visit must never change access')
+    # A correction survives repeat readings. Withdraw trends independently of memory.
+    pieces(effects['sh_est28_record'],'has_country_flag = sh_est28_seen@$PEER$',
+           'remove_country_flag = sh_est28_revised@$PEER$ set_timed_country_flag = { flag = sh_est28_revised@$PEER$ days = 900 }')
+    expect(effects['sh_est28_record'].count('remove_country_flag = sh_est28_revised@$PEER$') == 1,
+           'A repeated reading must not reset a correction')
+    pieces(triggers['sh_trend_fresh'],'has_communications = $PEER$ has_intel =','NOT = { has_stale_intel =')
+    pieces(triggers['sh_trend_still_down'],'NOT = { has_commercial_pact = $PEER$ }')
+    pieces(effects['sh_view28_fleet_end'],'NOT = { sh_trend_fresh = { PEER = $PEER$ INTEL = relative_fleet } }',
+           'sh_trend_clear_axis = { AXIS = fleet')
+    for axis in ('fleet','technology','economy'):
+        pieces(effects['sh_view28_deescalate'],'sh_trend_clear_axis = { AXIS = '+axis+' PEER = $PEER$ }')
+    # An interrupted source or an already spent reply cannot authorize a new response.
+    pieces(effects['sh_offer_warning'],'flag = sh_warning59_live days = 163')
+    pieces(effects['sh_cancel_bulletin'],'remove_country_flag = sh_warning59_live')
+    for block in (triggers['sh_warnable'],triggers['sh_warning59_first'],triggers['sh_bulletin_mandate'],
+                  triggers['sh_verified_front'],effects['sh_check_warning'],bodies[306],bodies[202],bodies[205]):
+        pieces(block,'has_country_flag = sh_warning59_live')
+    pieces(bodies[33],'remove_country_flag = sh_consider_inquiry','remove_country_flag = sh_confirming')
+    pieces(bodies[205],'flag = sh_answer59_to@from days = 12')
+    pieces(triggers['sh_bulletin_reply'],'has_country_flag = sh_answer59_to@root')
+    for n in (206,207):
+        pieces(bodies[n],'sh_bulletin_reply = yes','from = { remove_country_flag = sh_answer59_to@root }')
+    pieces(effects['sh_forget_bulletin'],'remove_country_flag = sh_answer59_to@$PEER$')
+    # The 145-day token is observable until after settlement on day 126.
+    pieces(triggers['sh_quote59_open'],'flag = sh_market_review value > $MIN$', 'flag = sh_market_review@$PEER$ value > $MIN$')
+    pieces(triggers['sh_trade28_review'],'sh_quote59_open = { PEER = root MIN = 19 }')
+    for block in (triggers['sh_receive_quote_update'],effects['sh_quote28_apply']):
+        pieces(block,'sh_quote59_open = { PEER = from MIN = 19 }')
+    for wait in (16,1):
+        pieces(effects['sh_quote28_receive'], 'sh_quote59_open = { PEER = from MIN = '+str(19+wait)+
+               ' } } country_event = { id = sihaiwater.317 days = '+str(wait)+' scopes =')
+    pieces(triggers['sh_quote28_budget'],'flag = sh_market_review@prev value > 19')
+    pieces(triggers['sh_mineral28_update'],'flag = sh_report value > 90','flag = sh_source@root value > 90')
     for key,pact,_,term in topics:
         flag = 'sh_bond28_'+key+'@from'
         opinion = 'opinion_broke_'+pact

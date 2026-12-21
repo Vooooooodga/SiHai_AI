@@ -95,6 +95,13 @@ sh_view28_withdraw = {
     }
 }
 sh_view28_fleet_end = {
+    # Lost contact and stale readings interrupt a comparison. Keep
+    # dated impressions for inquiries, and never shorten the pair cooldown.
+    # A live return to parity still needs its baseline in sh_trend_observe.
+    if = {
+        limit = { NOT = { sh_trend_fresh = { PEER = $PEER$ INTEL = relative_fleet } } }
+        sh_trend_clear_axis = { AXIS = fleet PEER = $PEER$ }
+    }
     sh_hedge28_drop = { PEER = $PEER$ }
     sh_view28_posture_end = { PARTY = $PEER$ }
     sh_view28_withdraw = { KIND = sh_worsening PEER = $PEER$ }
@@ -102,6 +109,11 @@ sh_view28_fleet_end = {
 }
 sh_view28_deescalate = {
     sh_view28_fleet_end = { PEER = $PEER$ }
+    # A new pact ends this comparison even with live intel. A later break
+    # requires new observations, without deleting claims or war memories.
+    sh_trend_clear_axis = { AXIS = fleet PEER = $PEER$ }
+    sh_trend_clear_axis = { AXIS = economy PEER = $PEER$ }
+    sh_trend_clear_axis = { AXIS = technology PEER = $PEER$ }
     sh_view28_withdraw = { KIND = sh_production_review PEER = $PEER$ }
     sh_view28_withdraw = { KIND = sh_science_review PEER = $PEER$ }
     if = {

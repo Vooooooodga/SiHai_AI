@@ -78,7 +78,12 @@ def civil_result(events):
             outcome = 'review_' + value if value != 'enacted' else 'review_without_linked_vote'
     return outcome
 
-def review(log, require_planner=False):
+# Evidence requests are scenario-specific. A missing battle is not itself
+# a parser error or a broken plan. Do not infer actions from aggregate logs.
+EVIDENCE = ('civil_progress', 'supply_review', 'guard_battle', 'press_battle',
+            'relief_arrival', 'relief_battle', 'press_reassessment', 'relief_reassessment')
+
+def review(log, require_planner=False, required=()):
     totals = Counter()
     rows = {}
     fronts = {}
@@ -159,8 +164,11 @@ def review(log, require_planner=False):
             slot = (epoch,year,month)
             last_observed = slot
             if not family:
-                if body.startswith('START 0.58.'):
+                start = re.match(r'^(?:START|REGISTER|UPGRADE) (\d+)\.(\d+)\.',body)
+                if start and tuple(map(int,start.groups())) >= (0,58):
                     require_planner = True
+                if body in ('JOURNAL visit selected', 'JOURNAL visit considered', 'JOURNAL inconclusive'):
+                    totals[body] += 1
                 if body.startswith(('MASTER ', 'PLAN ENACT ', 'FRAME ', 'TASK ', 'PRIORITY ', 'EMERGENCY first clear ')):
                     width = 3 if body.startswith(('PLAN ENACT ', 'EMERGENCY first clear ')) else 2
                     totals[' '.join(cells[:width])] += 1
@@ -378,6 +386,16 @@ def review(log, require_planner=False):
                     issues.append((date,'pressure without verified readiness (requires 0.46+)'))
             if family == '44':
                 advice = [x[2] for x in events if x[1]=='ADVICE']
+                if tag in ('ENACT','CHECKPOINT'):
+                    source = ('] Log effect, common/scripted_effects/sihai_plan.txt:' if tag=='ENACT'
+                              else '] Log effect, file: events/sihai_plan.txt line: ')
+                    origin = next((d for d,t,_ in events if t==('ADVICE' if tag=='ENACT' else 'ENACT')),None)
+                    if (source not in line.replace('\\','/') or len(cells)!=6 or not origin
+                            or any(t==tag for _,t,_ in events)
+                            or game_day(date)<game_day(origin)
+                            or (tag=='CHECKPOINT' and game_day(date)-game_day(origin)!=150)):
+                        issues.append((date,'unlinked, repeated or mistimed civil result'))
+                        continue
                 if len(advice)!=1:
                     issues.append((date, 'missing or duplicated advice'))
                 elif (tag=='SELECT' and cells[1]!=advice[0]) or (tag=='ENACT' and AXIS.get(cells[1])!=advice[0]):
@@ -414,10 +432,22 @@ def review(log, require_planner=False):
         not any(tag in ('ADVICE','VETO','PASS') for _,tag,_ in events) for events in rows.values()))
     outcomes = Counter()
     military = Counter()
+    evidence = Counter()
     for i,(key,events) in enumerate(rows.items(),1):
         result = civil_result(events)
         if result:
             outcomes[result] += 1
+        if result == 'enacted_progress_observed':
+            evidence['civil_progress'] += 1
+        if any(t=='COVER' and v.endswith(('_balanced','_improving','_short','_buffered'))
+               for _,t,v in events):
+            evidence['supply_review'] += 1
+        observed = {v for _,t,v in events if t=='OBS'}
+        for label in ('guard_battle','press_battle','relief_arrival','relief_battle'):
+            if label in observed:
+                evidence[label] += 1
+        if key in linked_inputs and any(t in ('ADVICE','VETO') for _,t,_ in events):
+            evidence[follow[key]+'_reassessment'] += 1
         timeline = ' | '.join(' '.join(e).strip() for e in events)
         decisions = [(tag,value) for _,tag,value in events if tag in ('ADVICE','VETO')]
         if len(decisions)==1 and decisions[0][0]=='ADVICE' and decisions[0][1] in POSTURES:
@@ -466,11 +496,18 @@ def review(log, require_planner=False):
         raise SystemExit('Incomplete receipts. No inference about game exit or command execution.')
     if not rows:
         raise SystemExit('Missing or inconsistent evidence')
+    for label in EVIDENCE:
+        print('Linked evidence',label,evidence[label])
+    missing = sorted(set(required)-evidence.keys())
+    if missing:
+        raise SystemExit('Requested observations absent. No conclusion about gameplay: '+', '.join(missing))
     print('Only observed records. Unlinked plans and missing follow-up remain unverified.')
 
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('game_log',type=Path)
     p.add_argument('--require-planner',action='store_true',help='Require 0.58 planner counts for every imported batch, including resumed games')
+    p.add_argument('--require-evidence',action='append',choices=EVIDENCE,default=[],
+                   help='Require a linked gameplay observation in this log. Repeat for multiple scenarios.')
     args=p.parse_args()
-    review(args.game_log,args.require_planner)
+    review(args.game_log,args.require_planner,args.require_evidence)

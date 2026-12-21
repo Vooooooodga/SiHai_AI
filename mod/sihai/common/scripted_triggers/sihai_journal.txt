@@ -13,9 +13,53 @@ sh_journal39_available = {
         has_active_event = { sihaiwater.493 }
     }
 }
+# ROOT is the player. Only bilateral, visible conditions enter the picker.
+sh_journal59_link = {
+    is_ai = yes
+    is_country_type = default
+    has_communications = root
+    has_research_agreement = root
+    can_control_access_for = root
+    NOR = { is_in_federation_with = root has_truce = root is_at_war_with = root }
+    root = { has_communications = prev can_control_access_for = prev }
+}
+sh_journal59_candidate = {
+    sh_journal59_link = yes
+    is_neighbor_of = root
+    OR = { has_closed_borders = root root = { has_closed_borders = prev } }
+}
+sh_journal59_mail_free = {
+    NOR = {
+        has_country_flag = sh_route28_quiet
+        has_country_flag = sh_route28_mail
+        has_country_flag = sh_kin28_mail_recent
+        has_country_flag = sh_trade28_mail
+        has_country_flag = sh_dispatch28_mail
+        has_country_flag = sh_aid28_mail
+    }
+}
+sh_journal59_opt_in = {
+    sh_player28_peer = yes
+    is_at_war = no
+    sh_journal59_mail_free = yes
+    NOR = { has_country_flag = sh_journal39_cancelled has_country_flag = sh_journal39_cooldown }
+    any_relation = { sh_journal59_candidate = yes }
+}
+sh_journal59_same = {
+    sh_journal59_link = yes
+    root = { has_country_flag = sh_journal59_partner@prev }
+}
 sh_journal39_met = {
     OR = {
         AND = { has_country_flag = sh_journal39_energy resource_income_compare = { resource = energy value >= 0 } }
         AND = { has_country_flag = sh_journal39_science num_research_agreements > 0 }
+        AND = {
+            has_country_flag = sh_journal59_visit
+            any_relation = {
+                sh_journal59_same = yes
+                NOT = { has_closed_borders = root }
+                root = { NOT = { has_closed_borders = prev } }
+            }
+        }
     }
 }

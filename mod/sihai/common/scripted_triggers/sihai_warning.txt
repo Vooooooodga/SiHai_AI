@@ -16,6 +16,18 @@ sh_warning_link = {
         }
     }
 }
+# Validate the same first reporter both at review and before accepting a
+# second report. A restored contact or a fresh loss cannot revive that report.
+sh_warning59_first = {
+    any_relation = {
+        root = {
+            has_country_flag = sh_first@prev
+            NOT = { has_country_flag = sh_former@prev }
+        }
+        has_country_flag = sh_warning59_live
+        sh_warning_link = yes
+    }
+}
 # Incoming claims are about danger in the sender's region. Neither attacker
 # identity nor fleet data enters the packet. Delivery is direct only.
 sh_warnable = {
@@ -26,6 +38,8 @@ sh_warnable = {
     exists = from
     from = {
         sh_warning_link = yes
+        has_country_flag = sh_warning59_live
+        sh_role44_disclose = { PEER = root }
         has_country_flag = sh_dispatch28_military
         has_country_flag = sh_sent@root
     }
@@ -33,6 +47,9 @@ sh_warnable = {
         has_country_flag = sh_reset
         has_country_flag = sh_inbox
         has_country_flag = sh_first@from
+        has_country_flag = sh_second@from
+        has_country_flag = sh_alarm_origin@from
+        has_country_flag = sh_former@from
         has_country_flag = sh_extra
         has_country_flag = sh_second_lock
     }
@@ -41,7 +58,7 @@ sh_warnable = {
         AND = {
             is_difficulty > 3
             has_country_flag = sh_notice
-            any_relation = { sh_warning_link = yes root = { has_country_flag = sh_first@prev } }
+            sh_warning59_first = yes
         }
     }
 }

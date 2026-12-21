@@ -39,6 +39,9 @@ sh_mineral28_update = {
     NOT = { has_country_flag = sh_trade28_quiet }
     from = {
         sh_update_channel = yes
+        # Match the spending cutoff even if .5 did not close this case.
+        timed_flag_days_left = { flag = sh_report value > 90 }
+        timed_flag_days_left = { flag = sh_source@root value > 90 }
         has_country_flag = sh_due
         has_country_flag = sh_mineral28_report
         NOT = { has_country_flag = sh_rx_attempt }

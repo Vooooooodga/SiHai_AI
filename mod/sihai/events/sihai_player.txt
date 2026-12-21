@@ -27,8 +27,14 @@ country_event = {
     id = sihaiwater.302
     hide_window = yes
     is_triggered_only = yes
-    trigger = { has_global_flag = sh_runtime40_ready sh_player28_invite = yes }
+    trigger = {
+        has_global_flag = sh_runtime40_ready
+        sh_player28_invite = yes
+        NOT = { has_country_flag = sh_journal59_offer@from }
+    }
     immediate = {
+        # The pact callback and a voluntary visit share a roll, even on refusal.
+        set_timed_country_flag = { flag = sh_journal59_offer@from days = 360 }
         random_list = {
             60 = {
                 modifier = { factor = 1.5 is_xenophile = yes }

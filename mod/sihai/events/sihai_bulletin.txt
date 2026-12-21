@@ -14,7 +14,12 @@ country_event = {
         has_country_flag = sh_first@from
         has_country_flag = sh_notice
         NOT = { has_country_flag = sh_extra }
-        from = { sh_warning_link = yes has_country_flag = sh_first_dispatch@root }
+        from = {
+            sh_warning_link = yes
+            has_country_flag = sh_first_dispatch@root
+            has_country_flag = sh_warning59_live
+        }
+        NOT = { has_country_flag = sh_former@from }
     }
     immediate = {
         remove_country_flag = sh_consider_relay
@@ -136,6 +141,7 @@ country_event = {
         exists = from
         exists = fromfrom
         has_country_flag = sh_may_confirm
+        has_country_flag = sh_warning59_live
         has_country_flag = sh_first_dispatch@fromfrom
         has_country_flag = sh_dispatch28_military
         # Validate C's outstanding question for A via B before using A's only reply.
@@ -163,6 +169,9 @@ country_event = {
                 modifier = { factor = 1.35 sh_role44_stake = { PEER = from } }
                 set_timed_country_flag = { flag = sh_pace days = 90 }
                 set_timed_country_flag = { flag = sh_bulletin_rest days = 360 }
+                # A grants one addressed reply. The same short permit covers
+                # both outcomes, so missing evidence never becomes a denial.
+                set_timed_country_flag = { flag = sh_answer59_to@from days = 12 }
                 if = {
                     limit = { sh_crisis_here = yes }
                     from = { country_event = { id = sihaiwater.206 days = 8 scopes = { from = root fromfrom = fromfrom } } }
@@ -181,6 +190,7 @@ country_event = {
     hide_window = yes
     trigger = { has_global_flag = sh_runtime40_ready sh_bulletin_reply = yes }
     immediate = {
+        from = { remove_country_flag = sh_answer59_to@root }
         remove_country_flag = sh_confirming
         sh_credit = { PEER = from }
         set_timed_country_flag = { flag = sh_alarm_origin@from days = 36 }
@@ -195,6 +205,7 @@ country_event = {
     hide_window = yes
     trigger = { has_global_flag = sh_runtime40_ready sh_bulletin_reply = yes }
     immediate = {
+        from = { remove_country_flag = sh_answer59_to@root }
         remove_country_flag = sh_confirming
         sh_credit = { PEER = from }
         sh_circuit39_changed = yes

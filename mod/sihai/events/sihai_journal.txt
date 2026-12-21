@@ -36,6 +36,58 @@ country_event = {
             }
         }
     }
+    option = {
+        name = SIHAI_JOURNAL_VISIT
+        trigger = { sh_journal59_opt_in = yes }
+        hidden_effect = {
+            if = {
+                limit = { has_global_flag = sh_runtime40_ready }
+                if = {
+                    limit = { sh_journal59_opt_in = yes }
+                    random_relation = {
+                        limit = { sh_journal59_candidate = yes }
+                        root = {
+                            set_timed_country_flag = { flag = sh_journal59_visit days = 390 }
+                            set_timed_country_flag = { flag = sh_journal59_partner@prev days = 390 }
+                            create_message = {
+                                type = SIHAI_START localization = SIHAI_JOURNAL_PARTNER target = prev days = 90
+                                variable = { type = name localization = SIHAI_PEER scope = prev }
+                            }
+                            log = "SIHAI JOURNAL visit selected"
+                            country_event = { id = sihaiwater.564 }
+                        }
+                        country_event = { id = sihaiwater.5900 days = 30 scopes = { from = root } }
+                    }
+                }
+            }
+        }
+    }
+}
+# ROOT is now the AI partner. Only consider a normal offer.
+country_event = {
+    id = sihaiwater.5900
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        has_global_flag = sh_runtime40_ready
+        sh_028_active = yes
+        exists = from
+        has_research_agreement = from
+        from = {
+            sh_player28_peer = yes
+            is_at_war = no
+            can_control_access_for = root
+            has_country_flag = sh_journal39_term
+            has_country_flag = sh_journal59_visit
+            has_country_flag = sh_journal59_partner@root
+            NOT = { has_country_flag = sh_journal39_cancelled }
+            sh_journal59_mail_free = yes
+        }
+    }
+    immediate = {
+        log = "SIHAI JOURNAL visit considered"
+        country_event = { id = sihaiwater.302 scopes = { from = from } }
+    }
 }
 country_event = {
     id = sihaiwater.564
@@ -45,7 +97,7 @@ country_event = {
         has_global_flag = sh_runtime40_ready
         sh_player28 = yes is_at_war = no
         NOT = { has_country_flag = sh_journal39_cooldown }
-        OR = { has_country_flag = sh_journal39_energy has_country_flag = sh_journal39_science }
+        OR = { has_country_flag = sh_journal39_energy has_country_flag = sh_journal39_science has_country_flag = sh_journal59_visit }
     }
     immediate = {
         # Keep the cooldown even on early cancellation. Old delayed events
@@ -64,11 +116,18 @@ country_event = {
     immediate = {
         if = { limit = { is_at_war = yes } country_event = { id = sihaiwater.563 } }
         else_if = {
+            limit = { has_country_flag = sh_journal59_visit NOT = { any_relation = { sh_journal59_same = yes } } }
+            create_message = { type = SIHAI_START localization = SIHAI_JOURNAL_UNKNOWN days = 60 target = root }
+        }
+        else_if = {
             limit = { sh_journal39_met = yes }
             set_timed_country_flag = { flag = sh_journal39_half days = 205 }
             create_message = { type = SIHAI_START localization = SIHAI_JOURNAL_MID_OK days = 60 target = root }
         }
-        else = { create_message = { type = SIHAI_START localization = SIHAI_JOURNAL_MID_LOW days = 60 target = root } }
+        else = {
+            set_timed_country_flag = { flag = sh_journal59_low days = 205 }
+            create_message = { type = SIHAI_START localization = SIHAI_JOURNAL_MID_LOW days = 60 target = root }
+        }
     }
 }
 country_event = {
@@ -80,6 +139,16 @@ country_event = {
         if = { limit = { is_at_war = yes } country_event = { id = sihaiwater.563 } }
         else = {
             if = {
+                limit = {
+                    OR = {
+                        NOR = { has_country_flag = sh_journal39_half has_country_flag = sh_journal59_low }
+                        AND = { has_country_flag = sh_journal59_visit NOT = { any_relation = { sh_journal59_same = yes } } }
+                    }
+                }
+                create_message = { type = SIHAI_START localization = SIHAI_JOURNAL_UNKNOWN days = 90 target = root }
+                log = "SIHAI JOURNAL inconclusive"
+            }
+            else_if = {
                 limit = { sh_journal39_met = yes has_country_flag = sh_journal39_half }
                 create_message = { type = SIHAI_START localization = SIHAI_JOURNAL_MET days = 90 target = root }
             }
@@ -92,6 +161,8 @@ country_event = {
             remove_country_flag = sh_journal39_half
             remove_country_flag = sh_journal39_energy
             remove_country_flag = sh_journal39_science
+            remove_country_flag = sh_journal59_visit
+            remove_country_flag = sh_journal59_low
         }
     }
 }
@@ -114,5 +185,7 @@ country_event = {
         remove_country_flag = sh_journal39_half
         remove_country_flag = sh_journal39_energy
         remove_country_flag = sh_journal39_science
+        remove_country_flag = sh_journal59_visit
+        remove_country_flag = sh_journal59_low
     }
 }

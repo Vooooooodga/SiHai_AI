@@ -1,9 +1,12 @@
 # Both the sample and the proposal require a live comparison for this axis.
 sh_trend_fresh = {
+    has_communications = $PEER$
     has_intel = { who = $PEER$ intel = $INTEL$ }
     NOT = { has_stale_intel = { who = $PEER$ intel = $INTEL$ } }
 }
 sh_trend_still_down = {
+    # Also applies to annual bridge reports already pending in older saves.
+    NOT = { has_commercial_pact = $PEER$ }
     OR = {
         AND = {
             has_country_flag = sh_trend_$AXIS$_slip@$PEER$

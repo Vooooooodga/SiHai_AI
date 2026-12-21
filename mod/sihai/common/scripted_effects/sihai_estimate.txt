@@ -18,9 +18,11 @@ sh_est28_record = {
             has_intel = { who = $PEER$ intel = intel_economy_relative_power }
             NOT = { has_stale_intel = { who = $PEER$ intel = intel_economy_relative_power } }
         }
-        remove_country_flag = sh_est28_revised@$PEER$
+        # A repeated dispatch with unchanged information cannot cancel
+        # or renew a recent correction. Date only a new contradiction.
         if = {
             limit = {
+                has_country_flag = sh_est28_seen@$PEER$
                 OR = {
                     AND = {
                         has_country_flag = sh_est28_stronger@$PEER$
@@ -32,6 +34,7 @@ sh_est28_record = {
                     }
                 }
             }
+            remove_country_flag = sh_est28_revised@$PEER$
             set_timed_country_flag = { flag = sh_est28_revised@$PEER$ days = 900 }
             log = "SIHAI ESTIMATE revised \\[Root.GetName] / \\[Prev.GetName]"
         }

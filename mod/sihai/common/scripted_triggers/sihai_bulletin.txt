@@ -32,7 +32,9 @@ sh_bulletin_mandate = {
     $ORIGIN$ = {
         has_communications = prev
         has_country_flag = sh_first_dispatch@prev
+        has_country_flag = sh_warning59_live
     }
+    sh_role44_disclose = { PEER = $DEST$ }
     has_communications = $DEST$
     is_neighbor_of = $DEST$
     OR = { is_in_federation_with = $DEST$ has_defensive_pact = $DEST$ has_research_agreement = $DEST$ }
@@ -40,6 +42,8 @@ sh_bulletin_mandate = {
     NOR = {
         is_same_value = $ORIGIN$
         is_same_value = $DEST$
+        has_country_flag = sh_former@$ORIGIN$
+        has_country_flag = sh_former@$DEST$
         is_at_war_with = $ORIGIN$
         is_hostile = $ORIGIN$
         has_rival = $ORIGIN$
@@ -90,6 +94,9 @@ sh_bulletin_reply = {
     from = {
         sh_warning_link = yes
         has_country_flag = sh_first_dispatch@fromfrom
+        # A's original permit to tell B is not a direct reply to C.
+        has_country_flag = sh_answer59_to@root
+        sh_role44_disclose = { PEER = root }
     }
     fromfrom = {
         sh_warning_link = yes
@@ -110,6 +117,7 @@ sh_verified_front = {
     sh_speaker = yes
     NOR = { has_country_flag = sh_notice has_country_flag = sh_inbox }
     any_relation = {
+        has_country_flag = sh_warning59_live
         sh_warning_link = yes
         root = {
             has_country_flag = sh_alarm_origin@prev

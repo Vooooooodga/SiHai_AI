@@ -172,8 +172,7 @@ sh_trade28_inquiry = {
 sh_trade28_review = {
     sh_trade28_channel = yes
     from = {
-        has_country_flag = sh_market_review
-        has_country_flag = sh_market_review@root
+        sh_quote59_open = { PEER = root MIN = 19 }
         NOT = { has_country_flag = sh_quote_counted@root }
     }
 }
