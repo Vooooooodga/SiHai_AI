@@ -121,6 +121,7 @@ sh_line_case = {
     }
     sh_line_standard = yes
     can_change_policy = defense_platform_protocols
+    sh_policy36_forces = yes
     can_set_policy = { policy = defense_platform_protocols option = defense_platform_reinforced_plating }
     sh_line_margin = yes
     sh_line_front = yes
@@ -146,6 +147,8 @@ sh_line_rest = {
     has_country_flag = sh_line_duty
     has_policy_flag = defense_platform_reinforced_plating
     can_change_policy = defense_platform_protocols
+    sh_policy36_forces = yes
+    sh_mode30_alarm = no
     can_set_policy = { policy = defense_platform_protocols option = defense_platform_standard }
     NOR = {
         sh_special_danger = yes

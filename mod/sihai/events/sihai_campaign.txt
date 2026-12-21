@@ -361,6 +361,8 @@ country_event = {
     is_triggered_only = yes
     trigger = {
         sh_rally48_ready = yes
+        # A request can arrive between anchor selection and this callback.
+        sh_aid28_outstanding = no
         exists = fromfrom
         fromfrom = { is_capital_system = yes sh_rally48_safe = yes }
         exists = from

@@ -121,6 +121,7 @@ country_event = {
             sh_strategy_spend = yes
             set_timed_country_flag = { flag = sh_academic_rest days = 3600 }
             set_timed_country_flag = { flag = sh_phy_request days = 3 }
+            set_timed_country_flag = { flag = sh_policy36_science_wait days = 89 }
             set_policy = { policy = physics_research_policy option = research_policy_field_manipulation cooldown = yes }
             log = "SIHAI VEIL field research requested [Root.GetName]"
         }

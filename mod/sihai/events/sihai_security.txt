@@ -222,6 +222,7 @@ country_event = {
             remove_country_flag = sh_verify_calm
             remove_country_flag = sh_verify_civilian
             set_timed_country_flag = { flag = sh_return_order days = 1 }
+            set_timed_country_flag = { flag = sh_policy36_production_wait days = 89 }
             set_policy = { policy = economic_policy option = economic_policy_balanced cooldown = yes }
             remove_country_flag = sh_return_order
             if = {

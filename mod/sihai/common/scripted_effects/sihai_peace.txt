@@ -103,6 +103,7 @@ sh_writ28_decide = {
             }
             sh_strategy_spend = yes
             set_timed_country_flag = { flag = sh_writ28_order days = 1 }
+            set_timed_country_flag = { flag = sh_policy36_foreign_wait days = 89 }
             set_policy = { policy = war_philosophy option = liberation_wars cooldown = yes }
             remove_country_flag = sh_writ28_order
             if = {
@@ -133,6 +134,7 @@ sh_writ28_reconsider = {
             modifier = { factor = 0.5 sh_hurt28_conciliatory = yes }
             modifier = { factor = 0.55 has_country_flag = sh_previous_shortfall }
             sh_strategy_spend = yes
+            set_timed_country_flag = { flag = sh_policy36_foreign_wait days = 89 }
             set_policy = { policy = war_philosophy option = unrestricted_wars cooldown = yes }
             if = {
                 limit = {

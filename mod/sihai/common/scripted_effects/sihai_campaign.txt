@@ -65,6 +65,7 @@ sh_campaign_attempt = {
     if = {
         limit = {
             sh_campaign_options = yes
+            sh_policy36_forces = yes
             can_set_policy = { policy = war_doctrine option = $OPTION$ }
         }
         sh_strategy_spend = yes
@@ -81,6 +82,7 @@ sh_campaign_attempt = {
         }
         set_timed_country_flag = { flag = sh_cp_test@from days = 720 }
         set_timed_country_flag = { flag = sh_cp_pick_$NAME$ days = 720 }
+        set_timed_country_flag = { flag = sh_policy36_forces_wait days = 89 }
         set_policy = { policy = war_doctrine option = $OPTION$ cooldown = yes }
         log = "SIHAI CAMPAIGN requested $OPTION$"
         if = {

@@ -69,10 +69,41 @@ sh_staff31_apply = {
 # Both callers consume and clear the temporary count in the same effect.
 sh_staff28_evaluate = {
     if = { limit = { is_variable_set = sh_staff28_before } clear_variable = sh_staff28_before }
-    export_trigger_value_to_variable = {
-        trigger = num_assigned_jobs
-        parameters = { job = $JOB$ }
-        variable = sh_staff28_before
+    # sh_pace can expire before another planet's day-90 callback.
+    # A blocked review must leave no count for either caller to consume.
+    if = {
+        limit = {
+            # ROOT is a planet in .431/.439. Only the tracked mine may
+            # finish its own staffing review while development is reserved.
+            exists = owner
+            owner = {
+                sh_mode30_supply = yes
+                sh_task290_live = no
+                sh_task290_busy = no
+            }
+            OR = {
+                owner = { NOT = { has_country_flag = sh_dev_live } }
+                AND = {
+                    has_carrier_flag = sh_dev_site@owner
+                    has_carrier_flag = sh_ore28_tracked@owner
+                    has_carrier_flag = sh_ore28_review@owner
+                }
+            }
+            NOR = { has_planet_flag = sh_staff29_hold has_planet_flag = sh_jobs47_pending }
+        }
+        export_trigger_value_to_variable = {
+            trigger = num_assigned_jobs
+            parameters = { job = $JOB$ }
+            variable = sh_staff28_before
+        }
+        if = {
+            limit = { NOT = { is_variable_set = sh_staff28_before } }
+            set_timed_planet_flag = { flag = sh_staff28_wait@owner days = 90 }
+            log = "SIHAI STAFF missing baseline, skipped"
+        }
+    }
+    else = {
+        log = "SIHAI STAFF review deferred by active commitment"
     }
     if = {
         limit = { is_variable_set = sh_staff28_before }
@@ -95,10 +126,6 @@ sh_staff28_evaluate = {
             }
             else = { log = "SIHAI STAFF $JOB$ unchanged \\[Owner.GetName] / \\[This.GetName]" }
         }
-    }
-    else = {
-        set_timed_planet_flag = { flag = sh_staff28_wait@owner days = 90 }
-        log = "SIHAI STAFF missing baseline, skipped"
     }
 }
 

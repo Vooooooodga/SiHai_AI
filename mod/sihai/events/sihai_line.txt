@@ -73,6 +73,7 @@ country_event = {
         if = {
             limit = { has_country_flag = sh_line_funded sh_line_case = yes }
             remove_country_flag = sh_line_funded
+            set_timed_country_flag = { flag = sh_policy36_forces_wait days = 89 }
             set_policy = { policy = defense_platform_protocols option = defense_platform_reinforced_plating cooldown = yes }
             if = {
                 limit = { has_policy_flag = defense_platform_reinforced_plating NOT = { can_change_policy = defense_platform_protocols } }
@@ -120,6 +121,7 @@ country_event = {
         if = {
             limit = { sh_line_rest = yes }
             remove_country_flag = sh_line_duty
+            set_timed_country_flag = { flag = sh_policy36_forces_wait days = 89 }
             set_policy = { policy = defense_platform_protocols option = defense_platform_standard cooldown = yes }
             if = {
                 limit = { sh_line_standard = yes NOT = { can_change_policy = defense_platform_protocols } }

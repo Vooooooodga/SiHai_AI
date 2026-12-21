@@ -961,6 +961,13 @@ sh_w30_cancel = {
     remove_country_flag = sh_w30_committed
     remove_country_flag = sh_w30_ship
 }
+# The old entry point remains available to every tier for off-cycle
+# escalation. No calm reading, retries or recovery from this path.
+sh_basic34_tick = {
+    if = { limit = { sh_mode30_alarm = yes } sh_mode30_enter = { CODE = 6 } }
+    else_if = { limit = { is_at_war = yes } sh_mode30_enter = { CODE = 5 } }
+}
+
 # Only the monthly pulse may count a calm observation. A single good
 # reading never releases a crisis. The second must come in the next window.
 sh_mode30_tick = {
@@ -1201,25 +1208,6 @@ sh_focus34_year = {
         else = { sh_focus34_clear = yes }
     }
     else = { sh_focus34_clear = yes }
-}
-
-# Same admission control on easier difficulties, without a forecast or war planner.
-sh_basic34_tick = {
-    if = {
-        limit = { OR = { has_country_flag = sh_home_breached has_country_flag = sh_ground_alert has_country_flag = sh_hit_crisis } }
-        sh_mode30_enter = { CODE = 6 }
-    }
-    else_if = { limit = { is_at_war = yes } sh_mode30_enter = { CODE = 5 } }
-    else_if = {
-        limit = { has_country_flag = sh_mode30_valid check_variable = { which = sh_mode30 value >= 5 } }
-        set_timed_country_flag = { flag = sh_mode30_rebuild days = 90 }
-        sh_mode30_enter = { CODE = 3 }
-    }
-    else_if = {
-        limit = { OR = { has_country_flag = sh_mode30_rebuild sh_rationing = yes } }
-        sh_mode30_enter = { CODE = 3 }
-    }
-    else = { sh_mode30_enter = { CODE = 0 } }
 }
 
 # AI country. Idempotent on reload. Never refund a waiting period or

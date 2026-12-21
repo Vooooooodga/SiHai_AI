@@ -193,6 +193,8 @@ sh_market_stance = {
     has_monthly_income = { resource = trade value > 0 }
     has_ai_expansion_plan = no
     can_change_policy = diplomatic_stance
+    sh_policy36_foreign = yes
+    sh_mode30_build = yes
     can_set_policy = { policy = diplomatic_stance option = diplo_stance_mercantile }
 }
 
@@ -232,6 +234,8 @@ sh_joint_permitted = {
     has_policy_flag = diplo_stance_expansionist
     has_ai_expansion_plan = no
     can_change_policy = diplomatic_stance
+    sh_policy36_foreign = yes
+    sh_mode30_build = yes
     can_set_policy = { policy = diplomatic_stance option = diplo_stance_cooperative }
 }
 
@@ -307,6 +311,8 @@ sh_settler_stance = {
         has_country_flag = sh_ally_fighting
     }
     can_change_policy = diplomatic_stance
+    sh_policy36_foreign = yes
+    sh_mode30_build = yes
     can_set_policy = { policy = diplomatic_stance option = diplo_stance_expansionist }
 }
 
@@ -439,5 +445,48 @@ sh_pass37_prefer_lab = {
             sh_pass37_science = yes
             OR = { sh_pass37_trade = no has_country_flag = sh_aim31_lab }
         }
+    }
+}
+
+# Each policy family reserves one attempt before callbacks, including a
+# failed request. Independent families can progress in parallel. Legacy
+# campaigns without a monthly controller retain the original mode fallback.
+sh_policy36_ready = {
+    is_ai = yes
+    OR = {
+        NOT = { has_country_flag = sh_campaign_028 }
+        is_nomadic = yes
+        has_country_flag = sh_mode30_valid
+    }
+}
+sh_policy36_foreign = {
+    sh_policy36_ready = yes
+    NOT = { has_country_flag = sh_policy36_foreign_wait }
+    sh_mode30_alarm = no
+    is_at_war = no
+    OR = {
+        sh_mode30_build = yes
+        AND = { sh_mode30_supply = yes check_variable = { which = sh_mode30 value = 3 } }
+    }
+}
+sh_policy36_production = {
+    sh_policy36_ready = yes
+    NOT = { has_country_flag = sh_policy36_production_wait }
+    OR = { sh_mode30_supply = yes sh_mode30_defence = yes }
+}
+sh_policy36_science = {
+    sh_policy36_ready = yes
+    NOT = { has_country_flag = sh_policy36_science_wait }
+    OR = {
+        AND = { sh_mode30_build = yes sh_mode30_alarm = no }
+        sh_mode30_defence = yes
+    }
+}
+sh_policy36_forces = {
+    sh_policy36_ready = yes
+    NOT = { has_country_flag = sh_policy36_forces_wait }
+    OR = {
+        sh_mode30_defence = yes
+        AND = { sh_mode30_supply = yes is_at_war = no sh_mode30_alarm = no }
     }
 }

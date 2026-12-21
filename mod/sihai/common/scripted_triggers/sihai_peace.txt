@@ -119,6 +119,7 @@ sh_writ28_motion = {
     has_country_flag = sh_after_war
     has_truce = from
     has_policy_flag = unrestricted_wars
+    sh_policy36_foreign = yes
     can_set_policy = { policy = war_philosophy option = liberation_wars }
     sh_writ28_burden = yes
 }
@@ -153,6 +154,7 @@ sh_writ28_return = {
     has_country_flag = sh_writ28_costly@from
     has_country_flag = sh_war28_lost@from
     has_policy_flag = liberation_wars
+    sh_policy36_foreign = yes
     can_set_policy = { policy = war_philosophy option = unrestricted_wars }
     is_neighbor_of = from
     has_rival = from

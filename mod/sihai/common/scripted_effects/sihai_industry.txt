@@ -1,7 +1,8 @@
 # Shared by the crisis and failed port reviews after both permission checks.
 sh_shift_industry = {
     if = {
-        limit = { sh_mode30_defence = yes sh_industry_room = yes }
+        limit = { sh_mode30_defence = yes sh_policy36_production = yes sh_industry_room = yes }
+        set_timed_country_flag = { flag = sh_policy36_production_wait days = 89 }
         set_policy = { policy = economic_policy option = economic_policy_military cooldown = yes }
         if = {
             limit = { has_policy_flag = economic_policy_military NOT = { can_change_policy = economic_policy } }

@@ -94,6 +94,9 @@ sh_specialise_world = {
     random_owned_colony = {
         limit = {
             exists = planet
+            root = { sh_mode30_supply = yes sh_task290_live = no }
+            root = { sh_task290_busy = no NOT = { has_country_flag = sh_dev_live } }
+            planet = { NOR = { has_planet_flag = sh_staff29_hold has_planet_flag = sh_jobs47_pending } }
             planet = { sh_local_capacity = { RESOURCE = $RESOURCE$ DISTRICT = $DISTRICT$ JOB = $JOB$ } }
         }
         weights = {
@@ -206,6 +209,7 @@ sh_research_direction = {
         sh_strategy_spend = yes
         set_timed_country_flag = { flag = sh_academic_rest days = 3600 }
         set_timed_country_flag = { flag = $REPORT$ days = 3 }
+        set_timed_country_flag = { flag = sh_policy36_science_wait days = 89 }
         set_policy = { policy = $AREA$ option = $FOCUS$ cooldown = yes }
         log = "SIHAI RESEARCH requested $FOCUS$"
     }

@@ -96,6 +96,7 @@ sh_sup_assess = {
         # Retire the previous observation before our own policy callback.
         sh_sup_forget = yes
         sh_goods29_close = yes
+        set_timed_country_flag = { flag = sh_policy36_production_wait days = 89 }
         set_policy = { policy = trade_policy option = trade_policy_consumer_goods cooldown = yes }
         if = {
             limit = { has_policy_flag = trade_conversion_consumer_goods NOT = { can_change_policy = trade_policy } }
@@ -206,6 +207,7 @@ sh_return29_compare = {
             # Retire the previous observation before our own policy callback.
             sh_sup_forget = yes
             sh_goods29_close = yes
+            set_timed_country_flag = { flag = sh_policy36_production_wait days = 89 }
             set_policy = { policy = trade_policy option = trade_policy_default cooldown = yes }
             if = {
                 limit = { has_policy_flag = trade_conversion_default NOT = { can_change_policy = trade_policy } }

@@ -24,6 +24,7 @@ sh_recall_access = {
 sh_execute_stance = {
     set_timed_country_flag = { flag = sh_pace days = 90 }
     set_timed_country_flag = { flag = sh_access_lock days = 320 }
+    set_timed_country_flag = { flag = sh_policy36_foreign_wait days = 89 }
     set_policy = { policy = diplomatic_stance option = $STANCE$ cooldown = yes }
     if = {
         limit = { has_policy_flag = $STANCE$ }

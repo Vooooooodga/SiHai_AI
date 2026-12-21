@@ -827,14 +827,19 @@ sh_task290_crisis = {
     }
 }
 
+# Only countries outside monthly management may use legacy defaults.
+# During startup or a lapsed heartbeat, wait for a real state.
+sh_unmanaged36 = {
+    OR = { NOT = { has_country_flag = sh_campaign_028 } is_nomadic = yes }
+}
 # Master state. Preparation and approved projects are development subtasks.
 sh_mode30_civil = {
     NOT = { has_country_flag = sh_d35_unresolved sh_rationing = yes }
     is_at_war = no
     NOR = { has_country_flag = sh_home_breached has_country_flag = sh_ground_alert has_country_flag = sh_hit_crisis }
     OR = {
-        NOT = { has_country_flag = sh_mode30_valid }
-        AND = { check_variable = { which = sh_mode30 value = 0 } sh_task290_live = no sh_mode30_inputs = no }
+        AND = { sh_unmanaged36 = yes NOT = { has_country_flag = sh_mode30_valid } }
+        AND = { has_country_flag = sh_mode30_valid check_variable = { which = sh_mode30 value = 0 } sh_task290_live = no sh_mode30_inputs = no }
     }
 }
 sh_mode30_build = {
@@ -842,27 +847,27 @@ sh_mode30_build = {
     is_at_war = no
     NOR = { has_country_flag = sh_home_breached has_country_flag = sh_ground_alert has_country_flag = sh_hit_crisis }
     OR = {
-        NOT = { has_country_flag = sh_mode30_valid }
+        AND = { sh_unmanaged36 = yes NOT = { has_country_flag = sh_mode30_valid } }
         sh_task290_live = yes
         NOT = { has_country_flag = sh_stage48_prepare sh_course48_short = yes }
     }
     OR = {
-        NOT = { has_country_flag = sh_mode30_valid }
-        check_variable = { which = sh_mode30 value = 0 }
+        AND = { sh_unmanaged36 = yes NOT = { has_country_flag = sh_mode30_valid } }
+        AND = { has_country_flag = sh_mode30_valid check_variable = { which = sh_mode30 value = 0 } }
     }
 }
 sh_mode30_supply = {
     OR = {
-        NOT = { has_country_flag = sh_mode30_valid }
-        AND = { check_variable = { which = sh_mode30 value = 0 } sh_task290_live = no }
-        check_variable = { which = sh_mode30 value = 3 }
-        check_variable = { which = sh_mode30 value = 6 }
+        AND = { sh_unmanaged36 = yes NOT = { has_country_flag = sh_mode30_valid } }
+        AND = { has_country_flag = sh_mode30_valid check_variable = { which = sh_mode30 value = 0 } sh_task290_live = no }
+        AND = { has_country_flag = sh_mode30_valid check_variable = { which = sh_mode30 value = 3 } }
+        AND = { has_country_flag = sh_mode30_valid check_variable = { which = sh_mode30 value = 6 } }
     }
 }
 sh_mode30_defence = {
     OR = {
         AND = {
-            NOT = { has_country_flag = sh_mode30_valid }
+            AND = { sh_unmanaged36 = yes NOT = { has_country_flag = sh_mode30_valid } }
             OR = { is_at_war = yes has_country_flag = sh_home_breached has_country_flag = sh_ground_alert has_country_flag = sh_hit_crisis }
         }
         AND = {
@@ -878,9 +883,9 @@ sh_mode30_defence = {
 sh_mode30_war = {
     is_at_war = yes
     OR = {
-        NOT = { has_country_flag = sh_mode30_valid }
-        check_variable = { which = sh_mode30 value = 5 }
-        check_variable = { which = sh_mode30 value = 6 }
+        AND = { sh_unmanaged36 = yes NOT = { has_country_flag = sh_mode30_valid } }
+        AND = { has_country_flag = sh_mode30_valid check_variable = { which = sh_mode30 value = 5 } }
+        AND = { has_country_flag = sh_mode30_valid check_variable = { which = sh_mode30 value = 6 } }
     }
 }
 sh_mode30_alarm = {

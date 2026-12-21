@@ -142,7 +142,15 @@ sh_ore28_develop = {
                     }
                 }
             }
-            planet = { sh_ore28_start = yes }
+            planet = {
+                if = {
+                    limit = {
+                        root = { sh_mode30_supply = yes sh_task290_live = no sh_task290_busy = no NOT = { has_country_flag = sh_dev_live } }
+                        NOR = { has_planet_flag = sh_staff29_hold has_planet_flag = sh_jobs47_pending }
+                    }
+                    sh_ore28_start = yes
+                }
+            }
         }
     }
     if = {
@@ -160,13 +168,29 @@ sh_ore28_develop = {
                 modifier = { factor = 1.4 planet = { sh_ore28_fit = yes } }
                 modifier = { factor = 1.4 planet = { has_any_mining_zone = yes } }
             }
-            planet = { sh_ore28_start = yes }
+            planet = {
+                if = {
+                    limit = {
+                        root = { sh_mode30_supply = yes sh_task290_live = no sh_task290_busy = no NOT = { has_country_flag = sh_dev_live } }
+                        NOR = { has_planet_flag = sh_staff29_hold has_planet_flag = sh_jobs47_pending }
+                    }
+                    sh_ore28_start = yes
+                }
+            }
         }
         if = {
             limit = { NOT = { has_country_flag = sh_dev_live } }
             random_owned_colony = {
                 limit = { exists = planet planet = { is_capital = yes sh_ore28_existing = yes sh_ore28_capital = yes } }
-                planet = { sh_ore28_start = yes }
+                planet = {
+                    if = {
+                        limit = {
+                            root = { sh_mode30_supply = yes sh_task290_live = no sh_task290_busy = no NOT = { has_country_flag = sh_dev_live } }
+                            NOR = { has_planet_flag = sh_staff29_hold has_planet_flag = sh_jobs47_pending }
+                        }
+                        sh_ore28_start = yes
+                    }
+                }
             }
         }
     }
@@ -235,8 +259,13 @@ sh_ore28_result = {
                         uses_district_set = cosmogenesis_world
                         is_planet_class = pc_nanotech
                     }
+                    has_building_construction = no
+                    NOR = { has_planet_flag = sh_staff29_hold has_planet_flag = sh_jobs47_pending }
                     from = {
                         is_regular_empire = yes
+                        sh_mode30_supply = yes
+                        sh_task290_live = no
+                        sh_task290_busy = no
                         is_gestalt = no
                         is_wilderness_empire = no
                         sh_ore28_room = yes
@@ -297,8 +326,13 @@ sh_ore28_reconsider = {
                 has_carrier_flag = sh_booking@from
                 has_carrier_flag = arcology_project_construction
             }
+            has_building_construction = no
+            NOR = { has_planet_flag = sh_staff29_hold has_planet_flag = sh_jobs47_pending }
             from = {
                 sh_028_active = yes
+                sh_mode30_supply = yes
+                sh_task290_live = no
+                sh_task290_busy = no
                 is_regular_empire = yes
                 is_gestalt = no
                 is_wilderness_empire = no

@@ -91,6 +91,7 @@ sh_adapt_ship = {
         limit = { sh_mode30_defence = yes sh_arsenal_permitted = { MATCH = $MATCH$ TECH = $TECH$ CURRENT = $CURRENT$ POLICY = $POLICY$ PICK = $PICK$ } }
         sh_strategy_spend = yes
         set_timed_country_flag = { flag = sh_arsenal_rest days = 720 }
+        set_timed_country_flag = { flag = sh_policy36_forces_wait days = 89 }
         set_policy = { policy = $POLICY$ option = $PICK$ cooldown = yes }
         if = {
             limit = { has_country_flag = $CURRENT$ NOT = { can_change_policy = $POLICY$ } }

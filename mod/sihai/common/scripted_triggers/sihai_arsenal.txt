@@ -221,6 +221,7 @@ sh_arsenal_permitted = {
     NOT = { has_country_flag = $CURRENT$ }
     has_technology = $TECH$
     can_change_policy = $POLICY$
+    sh_policy36_forces = yes
     can_set_policy = { policy = $POLICY$ option = $PICK$ }
 }
 sh_refit_output = {

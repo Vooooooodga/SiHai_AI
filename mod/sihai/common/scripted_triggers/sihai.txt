@@ -200,6 +200,8 @@ sh_cooperate = {
     }
     has_policy_flag = diplo_stance_expansionist
     can_change_policy = diplomatic_stance
+    sh_policy36_foreign = yes
+    sh_mode30_build = yes
     can_set_policy = { policy = diplomatic_stance option = diplo_stance_cooperative }
     is_unfriendly = no
     NOT = { has_country_flag = sh_commit }

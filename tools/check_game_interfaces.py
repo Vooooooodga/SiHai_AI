@@ -1217,13 +1217,19 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
         rule = triggers['sh_mode30_'+gate]
         expect(set(re.findall(r'which = sh_mode30 value = (\d+)',rule)) == set(codes)
                and 'NOT = { has_country_flag = sh_mode30_valid }' in rule, 'Review FSM admission: '+gate)
-    pieces(bodies[6],'sh_mode30_tick = yes sh_balance31_review = yes')
-    pieces(bodies[6],'is_difficulty <= 2 is_nomadic = no } sh_basic34_tick = yes')
-    pieces(bodies[8],'is_difficulty <= 2 is_nomadic = no is_at_war = yes } sh_basic34_tick = yes')
-    basic = effects['sh_basic34_tick']
-    expect('sh_risk46' not in basic and 'sh_w30_' not in basic
-           and set(re.findall(r'sh_mode30_enter = \{ CODE = (\d+) \}',basic)) == set('0356'),
-           'Basic response should not borrow advanced planning')
+        pieces(rule,'sh_unmanaged36 = yes NOT = { has_country_flag = sh_mode30_valid }')
+    pieces(triggers['sh_unmanaged36'],'NOT = { has_country_flag = sh_campaign_028 }','is_nomadic = yes')
+    pieces(bodies[6],'limit = { sh_028_active = yes is_nomadic = no } sh_mode30_tick = yes if = { limit = { is_difficulty > 2 } sh_balance31_review = yes }')
+    expect(bodies[6].count('sh_mode30_tick = yes') == 1 and 'sh_basic34_tick' not in bodies[6],
+           'Exactly one monthly FSM for all seven levels')
+    pieces(effects['sh_basic34_tick'],'sh_mode30_alarm = yes } sh_mode30_enter = { CODE = 6 }','is_at_war = yes } sh_mode30_enter = { CODE = 5 }')
+    expect('sh_mode30_tick' not in effects['sh_basic34_tick'] and effects['sh_basic34_tick'].count('sh_mode30_enter') == 2, 'Off-cycle escalation only')
+    for event in (8,125):
+        pieces(bodies[event],'sh_basic34_tick = yes')
+        expect('sh_mode30_tick' not in bodies[event], 'Extra calm reading outside the monthly pulse')
+    pieces(triggers['sh_w30_ready'],'is_difficulty > 2')
+    pieces(effects['sh_rally48_try'],'sh_aid28_outstanding = no')
+    pieces(bodies[521],'sh_aid28_outstanding = no')
     for gate in ('civil','build'):
         pieces(triggers['sh_mode30_'+gate],'is_at_war = no','has_country_flag = sh_home_breached')
     pieces(triggers['sh_mode30_defence'],'AND = { has_country_flag = sh_mode30_valid OR = { check_variable')
@@ -2038,6 +2044,9 @@ def check_extraction(base, local, docs):
             'clear_variable = sh_staff28_before')
     expect(job.count('flag = sh_local_lock')==1,'Only an observed increase earns a long lock')
     evaluate=compact(employ['sh_staff28_evaluate'])
+    require(evaluate,'owner = { sh_mode30_supply = yes sh_task290_live = no sh_task290_busy = no }',
+            'owner = { NOT = { has_country_flag = sh_dev_live } }',
+            'has_carrier_flag = sh_dev_site@owner has_carrier_flag = sh_ore28_tracked@owner has_carrier_flag = sh_ore28_review@owner')
     ordered(evaluate,'trigger = num_assigned_jobs','limit = { is_variable_set = sh_staff28_before }',
             'owner = { sh_strategy_spend = yes }','check_planet_employment = yes',
             'value > sh_staff28_before','value < sh_staff28_before')

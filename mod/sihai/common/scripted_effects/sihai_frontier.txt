@@ -118,6 +118,7 @@ sh_observe_orbit = {
 sh_fc28_proactive = {
     if = {
         limit = { sh_protocol_open = yes }
+        set_timed_country_flag = { flag = sh_policy36_foreign_wait days = 89 }
         sh_spend_contact = yes
         set_policy = { policy = first_contact_protocol option = first_contact_proactive cooldown = yes }
         if = {
@@ -139,6 +140,7 @@ sh_fc28_proactive = {
 sh_fc28_cautious = {
     if = {
         limit = { sh_protocol_guard = yes }
+        set_timed_country_flag = { flag = sh_policy36_foreign_wait days = 89 }
         sh_spend_contact = yes
         set_policy = { policy = first_contact_protocol option = first_contact_cautious cooldown = yes }
         if = {

@@ -1,7 +1,14 @@
 # Only the designation changes. No districts, jobs or resources are created.
 sh_redirect_world = {
     random_owned_colony = {
-        limit = { exists = planet planet = { $SITE$ = yes } }
+        # Keep the caller's state gate: an approved science office can
+        # specialise a lab during a live task. Never replace a job receipt.
+        limit = {
+            exists = planet
+            root = { sh_task290_busy = no NOT = { has_country_flag = sh_dev_live } }
+            planet = { NOR = { has_planet_flag = sh_staff29_hold has_planet_flag = sh_jobs47_pending } }
+            planet = { $SITE$ = yes }
+        }
         weights = {
             base = 1
             modifier = { factor = 1.5 planet = { total_workforce_with_job_tag = { tags = { $PRODUCT$ } value > 300 } } }

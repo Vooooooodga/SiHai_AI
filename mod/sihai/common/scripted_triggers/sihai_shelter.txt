@@ -74,6 +74,7 @@ sh_asylum_possible = {
     has_encountered_other_species = yes
     has_policy_flag = refugees_only_citizens
     can_change_policy = refugees
+    sh_policy36_foreign = yes
     can_set_policy = { policy = refugees option = refugees_allowed }
     NOR = {
         has_country_flag = sh_ward_lock

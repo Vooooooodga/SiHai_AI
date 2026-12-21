@@ -34,9 +34,11 @@ country_event = {
                 sh_screen_war = yes
                 sh_screen_gap = yes
                 sh_screen_means = yes
+                sh_policy36_forces = yes
                 can_set_policy = { policy = fleet_doctrine option = strike_wing_fleet_doctrine }
             }
             if = { limit = { has_country_flag = sh_d35_ready } sh_d35_refit_spent = yes }
+            set_timed_country_flag = { flag = sh_policy36_forces_wait days = 89 }
             set_policy = { policy = fleet_doctrine option = strike_wing_fleet_doctrine cooldown = yes }
             if = {
                 limit = {

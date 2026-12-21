@@ -131,6 +131,7 @@ sh_academic_room = {
 }
 sh_can_specialise = {
     can_change_policy = $AREA$
+    sh_policy36_science = yes
     can_set_policy = { policy = $AREA$ option = $FOCUS$ }
 }
 
@@ -258,6 +259,7 @@ sh_can_reform_line = {
     has_resource = { type = alloys amount > 300 }
     has_monthly_income = { resource = alloys value > 5 }
     can_change_policy = fleet_doctrine
+    sh_policy36_forces = yes
     can_set_policy = { policy = fleet_doctrine option = phalanx_fleet_doctrine }
     NOT = {
         any_owned_fleet = {

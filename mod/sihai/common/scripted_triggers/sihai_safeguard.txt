@@ -44,6 +44,7 @@ sh_safeguard_room = {
     is_researching_any_technology = yes
     has_technology = tech_colonial_bureaucracy
     can_change_policy = physics_research_policy
+    sh_policy36_science = yes
     can_set_policy = { policy = physics_research_policy option = research_policy_computing }
     NOR = {
         has_technology = tech_encryption_3
@@ -98,6 +99,7 @@ sh_veil45_science = {
     has_technology = tech_shields_2
     is_researching_any_technology = yes
     can_change_policy = physics_research_policy
+    sh_policy36_science = yes
     can_set_policy = { policy = physics_research_policy option = research_policy_field_manipulation }
     NOR = {
         has_country_flag = sh_academic_rest

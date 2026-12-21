@@ -4,6 +4,8 @@
 
 **[下载 0.26.0 朋友试玩包](https://github.com/Vooooooodga/SiHai_AI/raw/refs/heads/main/playtest/SihaiAI-playtest.zip)**　·　[安装与回退](FRIENDS.zh.md)　·　[问题反馈](playtest/FEEDBACK.txt)
 
+**[0.36.0 开发版 · 三层架构图与行动冲突](research/INTEGRATION-0360.zh.md)** 仅静态检查。Rust 只读分析，安装包无需后台程序。
+
 **[0.35.0 开发版 · 战略、行动复核与七档难度](research/INTEGRATION-0350.zh.md)** 已测 Mac 平民新局和修订前的上将续局。战争、回退和 0.26.0 升级仍待验，朋友包保留原版。
 
 [全部 65 项的验收条件](research/ACCEPTANCE.zh.md) · [0.28.50 战略与行动](research/INTEGRATION-02850.zh.md) · [0.28.49 情报复核，仅静态检查](research/INTEGRATION-02849.zh.md) · [0.28.48 已测 Mac 隔离续局，首都集结与通行复议待验证](research/INTEGRATION-02848.zh.md)

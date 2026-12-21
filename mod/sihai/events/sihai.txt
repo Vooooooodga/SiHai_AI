@@ -19,7 +19,7 @@ country_event = {
         if = {
             limit = { years_passed < 1 NOT = { has_global_flag = sh_boot_registered } }
             set_timed_global_flag = { flag = sh_boot_registered days = 3 }
-            log = "SIHAI REGISTER 0.35.0 first eligible AI"
+            log = "SIHAI REGISTER 0.36.0 first eligible AI"
         }
     }
 }
@@ -312,10 +312,10 @@ country_event = {
             }
             if = { limit = { sh_028_active = yes NOT = { has_country_flag = sh_d35_ready } } sh_d35_init = yes }
             if = { limit = { sh_task290_live = yes sh_028_active = yes } sh_task290_review = yes }
-            if = { limit = { sh_028_active = yes is_difficulty > 2 is_nomadic = no } sh_mode30_tick = yes sh_balance31_review = yes }
-            else_if = {
-                limit = { sh_028_active = yes is_difficulty <= 2 is_nomadic = no }
-                sh_basic34_tick = yes
+            if = {
+                limit = { sh_028_active = yes is_nomadic = no }
+                sh_mode30_tick = yes
+                if = { limit = { is_difficulty > 2 } sh_balance31_review = yes }
             }
             if = {
                 limit = { sh_028_active = yes has_country_flag = sh_d35_ready is_nomadic = no }
@@ -442,16 +442,11 @@ country_event = {
     is_triggered_only = yes
     trigger = { sh_active = yes }
     immediate = {
-        # The war-beginning callback binds the objective before consumption.
+        # An interruption may raise urgency but cannot count a calm month.
         if = {
-            limit = { sh_028_active = yes is_difficulty > 2 is_nomadic = no }
-            if = { limit = { sh_mode30_alarm = yes } sh_mode30_enter = { CODE = 6 } }
-            else_if = { limit = { is_at_war = yes } sh_mode30_enter = { CODE = 5 } }
-            else_if = { limit = { NOT = { exists = from } } sh_w30_cancel = yes }
-        }
-        else_if = {
-            limit = { sh_028_active = yes is_difficulty <= 2 is_nomadic = no is_at_war = yes }
+            limit = { sh_028_active = yes is_nomadic = no }
             sh_basic34_tick = yes
+            if = { limit = { is_at_war = no sh_mode30_alarm = no NOT = { exists = from } } sh_w30_cancel = yes }
         }
         # A change of government, ethos or war interrupts a new policy trial.
         remove_country_flag = sh_fc28_trial

@@ -355,6 +355,7 @@ country_event = {
                 modifier = { factor = 0.5 has_country_flag = sh_many_fronts }
                 sh_strategy_spend = yes
                 set_timed_country_flag = { flag = sh_screen_lock days = 3600 }
+                set_timed_country_flag = { flag = sh_policy36_forces_wait days = 89 }
                 set_policy = { policy = fleet_doctrine option = phalanx_fleet_doctrine cooldown = yes }
                 if = {
                     limit = { has_policy_flag = fleet_doctrine_phalanx }

@@ -425,9 +425,8 @@ country_event = {
         # Reconcile the new annual intent without counting a second
         # monthly observation. A crisis/recovery cannot be voted away.
         if = {
-            limit = { sh_028_active = yes is_difficulty > 2 }
-            if = { limit = { sh_mode30_alarm = yes } sh_mode30_enter = { CODE = 6 } }
-            else_if = { limit = { is_at_war = yes } sh_mode30_enter = { CODE = 5 } }
+            limit = { sh_028_active = yes is_nomadic = no }
+            sh_basic34_tick = yes
         }
         if = { limit = { sh_mode30_civil = yes } sh_mask45_review = yes }
         sh_w30_plan = yes

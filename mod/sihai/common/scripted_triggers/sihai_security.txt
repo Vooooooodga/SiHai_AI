@@ -176,5 +176,7 @@ sh_demobilize = {
     NOT = { has_country_flag = sh_screen }
     NOR = { sh_special_danger = yes has_country_flag = sh_defend has_country_flag = sh_edge_gap has_country_flag = sh_observing has_country_flag = sh_commit_econ }
     can_change_policy = economic_policy
+    sh_policy36_production = yes
+    sh_mode30_alarm = no
     can_set_policy = { policy = economic_policy option = economic_policy_balanced }
 }
