@@ -1,6 +1,14 @@
 # ROOT is the decision maker. Delayed reviews never assume it still qualifies.
 sh_policy_room = { is_difficulty > 1 sh_executive_room = yes }
 sh_executive_room = {
+    # Material, policy and colony initiatives wait, not passive callbacks.
+    OR = {
+        sh_task290_live = no
+        is_at_war = yes
+        has_country_flag = sh_home_breached
+        has_country_flag = sh_ground_alert
+        has_country_flag = sh_hit_crisis
+    }
     sh_active = yes
     is_nomadic = no
     sh_free = yes

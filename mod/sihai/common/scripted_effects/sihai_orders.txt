@@ -413,6 +413,12 @@ sh_jobs47_check = {
     }
     else = {
         log = "SIHAI STAFF 90 $JOB$ employment not higher"
+        # A transient increase can disappear by day 90. Do not shorten
+        # the longer wait already applied after an immediate failure.
+        if = {
+            limit = { NOT = { has_planet_flag = sh_staff28_wait@from } }
+            set_timed_planet_flag = { flag = sh_staff28_wait@from days = 360 }
+        }
         if = {
             limit = {
                 from = { resource_income_compare = { resource = $GOOD$ value < 0 } }

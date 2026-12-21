@@ -26,6 +26,7 @@ country_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        sh_task290_live = no
         sh_cap28_safe = yes
         sh_processing_country = yes
         sh_project_open = yes

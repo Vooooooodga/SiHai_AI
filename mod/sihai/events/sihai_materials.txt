@@ -7,6 +7,7 @@ country_event = {
     trigger = {
         sh_active = yes
         is_difficulty > 1
+        sh_task290_live = no
         NOR = { has_country_flag = sh_mat_rest has_country_flag = sh_strategy_rest }
         OR = {
             sh_mat_low = { GOOD = volatile_motes }

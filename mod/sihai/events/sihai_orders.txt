@@ -272,25 +272,37 @@ planet_event = {
                 from = { sh_028_active = yes is_regular_empire = yes is_gestalt = no is_wilderness_empire = no }
             }
             if = {
-                limit = { has_planet_flag = sh_jobs47_technician@from has_district = district_generator }
+                limit = { has_planet_flag = sh_jobs47_technician@from OR = { has_planet_flag = sh_staff29_general@from has_district = district_generator } }
                 sh_jobs47_check = { JOB = technician GOOD = energy }
             }
             else_if = {
-                limit = { has_planet_flag = sh_jobs47_miner@from has_district = district_mining }
+                limit = { has_planet_flag = sh_jobs47_miner@from OR = { has_planet_flag = sh_staff29_general@from has_district = district_mining } }
                 sh_jobs47_check = { JOB = miner GOOD = minerals }
             }
             else_if = {
-                limit = { has_planet_flag = sh_jobs47_farmer@from has_district = district_farming }
+                limit = { has_planet_flag = sh_jobs47_farmer@from OR = { has_planet_flag = sh_staff29_general@from has_district = district_farming } }
                 sh_jobs47_check = { JOB = farmer GOOD = food }
             }
             else_if = {
-                limit = { has_planet_flag = sh_jobs47_foundry@from has_building = building_foundry_1 }
+                limit = { has_planet_flag = sh_jobs47_foundry@from OR = { has_planet_flag = sh_staff29_general@from has_building = building_foundry_1 } }
                 sh_jobs47_check = { JOB = foundry GOOD = alloys }
             }
             else_if = {
-                limit = { has_planet_flag = sh_jobs47_artisan@from has_building = building_factory_1 }
+                limit = { has_planet_flag = sh_jobs47_artisan@from OR = { has_planet_flag = sh_staff29_general@from has_building = building_factory_1 } }
                 sh_jobs47_check = { JOB = artisan GOOD = consumer_goods }
             }
+            else = { log = "SIHAI STAFF 90 project evidence unavailable" }
+        }
+        else = { log = "SIHAI STAFF 90 invalid observer or missing baseline" }
+        # Clear old, owner-specific tags too. Legacy requests had no hold.
+        if = {
+            limit = { exists = from }
+            remove_planet_flag = sh_staff29_general@from
+            remove_planet_flag = sh_jobs47_technician@from
+            remove_planet_flag = sh_jobs47_miner@from
+            remove_planet_flag = sh_jobs47_farmer@from
+            remove_planet_flag = sh_jobs47_foundry@from
+            remove_planet_flag = sh_jobs47_artisan@from
         }
         remove_planet_flag = sh_jobs47_pending
         if = { limit = { is_variable_set = sh_jobs47_before } clear_variable = sh_jobs47_before }

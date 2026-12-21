@@ -46,6 +46,16 @@ sh_staff31_industry = {
 sh_staff31_apply = {
     if = {
         limit = { is_variable_set = sh_staff28_before }
+        # The construction path has already scheduled its own .513.
+        # Ordinary vacancies need no particular district or building.
+        if = {
+            limit = { NOT = { has_planet_flag = sh_jobs47_pending } }
+            set_variable = { which = sh_jobs47_before value = sh_staff28_before }
+            set_timed_planet_flag = { flag = sh_jobs47_pending days = 105 }
+            set_timed_planet_flag = { flag = sh_staff29_general@root days = 105 }
+            set_timed_planet_flag = { flag = sh_jobs47_$JOB$@root days = 105 }
+            planet_event = { id = sihaiwater.513 days = 90 scopes = { from = root } }
+        }
         if = {
             limit = { num_assigned_jobs = { job = $JOB$ value > sh_staff28_before } }
             root = { set_timed_country_flag = { flag = sh_local_lock days = 730 } }
@@ -69,6 +79,10 @@ sh_staff28_evaluate = {
         # Spend this decision even if the engine keeps all jobs unchanged.
         owner = { sh_strategy_spend = yes }
         log = "SIHAI STAFF $JOB$ evaluation \\[Owner.GetName] / \\[This.GetName]"
+        # Reserve before the engine call. Covers the 90-day observation
+        # and outlasts the 105-day markers even if the callback is lost.
+        owner = { set_timed_country_flag = { flag = sh_task290_jobs days = 100 } }
+        set_timed_planet_flag = { flag = sh_staff29_hold days = 110 }
         check_planet_employment = yes
         if = {
             limit = { num_assigned_jobs = { job = $JOB$ value > sh_staff28_before } }
@@ -82,7 +96,10 @@ sh_staff28_evaluate = {
             else = { log = "SIHAI STAFF $JOB$ unchanged \\[Owner.GetName] / \\[This.GetName]" }
         }
     }
-    else = { log = "SIHAI STAFF $JOB$ missing baseline, skipped" }
+    else = {
+        set_timed_planet_flag = { flag = sh_staff28_wait@owner days = 90 }
+        log = "SIHAI STAFF missing baseline, skipped"
+    }
 }
 
 # Annual priority and two readings. Craftsmen also require spare inputs.
@@ -125,6 +142,11 @@ sh_staff28_finish = {
     sh_staff28_evaluate = { JOB = miner }
     if = {
         limit = { is_variable_set = sh_staff28_before }
+        # ROOT here is a planet. FROM is the original AI owner.
+        set_variable = { which = sh_jobs47_before value = sh_staff28_before }
+        set_timed_planet_flag = { flag = sh_jobs47_pending days = 105 }
+        set_timed_planet_flag = { flag = sh_jobs47_miner@from days = 105 }
+        planet_event = { id = sihaiwater.513 days = 90 scopes = { from = from } }
         # The original project's 730-day lock is still in effect.
         if = {
             limit = { num_assigned_jobs = { job = miner value <= sh_staff28_before } }

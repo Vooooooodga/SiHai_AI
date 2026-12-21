@@ -70,6 +70,7 @@ sh_cancel_session = {
 }
 
 sh_end_plan = {
+    sh_task290_release = yes
     sh_account28_close = yes
     if = {
         limit = { sh_028_active = yes }
@@ -345,6 +346,10 @@ sh_aim31_choose = {
 }
 
 sh_propose = {
+    if = {
+        limit = { has_country_flag = sh_stage48_prepare has_country_flag = sh_course48_stalled }
+        log = "SIHAI TASK fallback eligible \\[This.GetName]"
+    }
     sh_weigh_stakes = yes
     random_list = {
         24 = {
@@ -543,6 +548,8 @@ sh_enact = {
     if = { limit = { sh_028_active = yes } sh_office28_allocate = yes }
     if = {
         limit = { sh_028_active = yes is_difficulty > 2 }
+        set_timed_country_flag = { flag = sh_task290_active days = 180 }
+        log = "SIHAI TASK begin \\[This.GetName]"
         sh_account28_start = yes
     }
     country_event = { id = sihaiwater.127 days = 150 }
@@ -896,4 +903,31 @@ sh_course48_stage = {
         set_timed_country_flag = { flag = sh_stage48_prepare days = 375 }
         log = "SIHAI COURSE blocked \\[This.GetName]"
     }
+}
+
+sh_task290_release = {
+    remove_country_flag = sh_task290_active
+    remove_country_flag = sh_task290_warning
+}
+# Monthly pulse for current AI holders only. Repeated warning must be
+# adjacent: a clean observation resets it. No new bill on interruption.
+sh_task290_review = {
+    if = {
+        limit = { sh_task290_crisis = yes }
+        log = "SIHAI TASK emergency \\[This.GetName]"
+        sh_end_plan = yes
+    }
+    else_if = {
+        limit = { sh_risk46 = { MONTHS = 6 } }
+        if = {
+            limit = { has_country_flag = sh_task290_warning }
+            log = "SIHAI TASK persistent shortage \\[This.GetName]"
+            sh_end_plan = yes
+        }
+        else = {
+            set_timed_country_flag = { flag = sh_task290_warning days = 45 }
+            log = "SIHAI TASK first warning \\[This.GetName]"
+        }
+    }
+    else = { remove_country_flag = sh_task290_warning }
 }

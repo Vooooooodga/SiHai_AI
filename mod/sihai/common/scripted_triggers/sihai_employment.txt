@@ -36,6 +36,9 @@ sh_staff28_site = {
         has_planet_flag = sh_local_rest
         has_planet_flag = sh_local_rest@root
         has_planet_flag = sh_staff28_wait@root
+        has_planet_flag = sh_staff29_hold
+        has_planet_flag = sh_jobs47_pending
+        has_planet_flag = sh_jobs47_idle@root
         has_carrier_flag = sh_ore28_stalled@root
         has_carrier_flag = arcology_project_construction
         has_forbidden_jobs = $JOB$
@@ -80,6 +83,9 @@ sh_staff28_mine_site = {
         has_carrier_flag = sh_ore28_stalled@from
         has_planet_flag = sh_local_rest
         has_planet_flag = sh_staff28_wait@from
+        has_planet_flag = sh_staff29_hold
+        has_planet_flag = sh_jobs47_pending
+        has_planet_flag = sh_jobs47_idle@from
     }
     # A designation lock created by this very project is not a second
     # project. It remains in force and is never removed or extended here.

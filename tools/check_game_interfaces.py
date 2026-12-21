@@ -1126,6 +1126,22 @@ def check_reports(base, local, events, links, ids, docs):
     expect(effects['sh_aim31_choose'].count('sh_course48_term days = 2880') == 4
            and effects['sh_propose'].count('factor = 0 has_country_flag = sh_stage48_execute') == 6,
            'Review multi-year priorities and allowed proposals')
+    # Native action lock. Keep emergency release, completion, and retry
+    # checks independent of any count of newly declared flags.
+    pieces(triggers['sh_executive_room'],'sh_task290_live = no','sh_home_breached','sh_ground_alert','sh_hit_crisis')
+    pieces(triggers['sh_task290_live'],'sh_task290_active','sh_plan_midpoint','sh_plan_live')
+    pieces(triggers['sh_task290_busy'],'sh_task290_jobs','sh_sortie28_live','sh_rally50_pending')
+    pieces(effects['sh_enact'],'sh_task290_active days = 180','id = sihaiwater.127 days = 150')
+    pieces(effects['sh_end_plan'],'sh_task290_release = yes')
+    pieces(bodies[6],'sh_task290_live = yes','sh_task290_review = yes')
+    pieces(bodies[127],'sh_task290_release = yes')
+    pieces(effects['sh_task290_review'],'sh_task290_crisis = yes','sh_risk46 = { MONTHS = 6 }',
+           'sh_task290_warning days = 45','remove_country_flag = sh_task290_warning')
+    pieces(effects['sh_schedule_return_review'],'sh_late_existing28@from','id = sihaiwater.192 days = 260','id = sihaiwater.191 days = 260')
+    pieces(effects['sh_staff31_apply'],'sh_jobs47_pending days = 105','id = sihaiwater.513 days = 90')
+    expect(effects['sh_staff28_evaluate'].index('sh_staff29_hold days = 110') < effects['sh_staff28_evaluate'].index('check_planet_employment = yes'),'Reserve before employment review')
+    pieces(effects['sh_rally48_send'],'sh_rally50_pending days = 100','sh_rally50_backoff days = 1080')
+    pieces(bodies[522],'sh_rally50_capital@root','remove_country_flag = sh_rally50_backoff')
     annual = bodies[125]
     expect(annual.index('sh_course48_stage = yes') < annual.index('sh_mask45_review = yes') < annual.index('sh_bill_ready = yes'),
            'Set stage before evaluating covert spending and civilian proposals')

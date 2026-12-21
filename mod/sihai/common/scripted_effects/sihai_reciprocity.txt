@@ -40,7 +40,16 @@ sh_schedule_return_review = {
     else = { set_timed_country_flag = { flag = sh_late_ai28@from days = 740 } }
     # Own gate rest expires 360 days after opening. The second observation
     # is 155 days after it. Another 260 days permits a free, later review.
-    country_event = { id = sihaiwater.191 days = 260 scopes = { from = from } }
+    # Pre-opened routes have no grant to withdraw. Keep the first
+    # opportunity to recognise reciprocity, then close the observation
+    # without counting a second silence or scheduling an extra visit.
+    if = {
+        limit = { has_country_flag = sh_late_existing28@from }
+        country_event = { id = sihaiwater.192 days = 260 scopes = { from = from } }
+    }
+    else = {
+        country_event = { id = sihaiwater.191 days = 260 scopes = { from = from } }
+    }
 }
 sh_late_return = {
     if = {

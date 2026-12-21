@@ -18,9 +18,20 @@ sh_rally48_try = {
 }
 # THIS wing, FROM anchor, FROMFROM capital. No clearing or repeat order.
 sh_rally48_send = {
+    # Observer-specific roles expire even if the country or a fleet vanishes.
+    set_timed_fleet_flag = { flag = sh_rally50_busy days = 100 }
+    set_timed_fleet_flag = { flag = sh_rally50_wing@root days = 100 }
+    from = {
+        set_timed_fleet_flag = { flag = sh_rally50_busy days = 100 }
+        set_timed_fleet_flag = { flag = sh_rally50_anchor@root days = 100 }
+    }
+    fromfrom = { set_timed_star_flag = { flag = sh_rally50_capital@root days = 100 } }
     root = {
         sh_strategy_spend = yes
         set_timed_country_flag = { flag = sh_sortie28_rest days = 720 }
+        # Arm a local cooldown now so a missing callback cannot enable retries.
+        set_timed_country_flag = { flag = sh_rally50_pending days = 100 }
+        set_timed_country_flag = { flag = sh_rally50_backoff days = 1080 }
         country_event = { id = sihaiwater.522 days = 80 scopes = { from = prev fromfrom = fromfrom fromfromfrom = from } }
     }
     queue_actions = { move_to = fromfrom }

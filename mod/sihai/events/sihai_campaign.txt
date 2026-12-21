@@ -378,19 +378,34 @@ country_event = {
     id = sihaiwater.522
     hide_window = yes
     is_triggered_only = yes
-    trigger = { sh_028_active = yes }
+    # Ignore legacy observations without a current order. End our own watch
+    # once, without cancelling, reversing or reissuing an engine order.
+    trigger = { sh_028_active = yes has_country_flag = sh_rally50_pending }
     immediate = {
+        remove_country_flag = sh_rally50_pending
         if = {
             limit = {
                 exists = fromfrom
-                fromfrom = { is_capital_system = yes sh_rally48_safe = yes }
+                fromfrom = {
+                    has_star_flag = sh_rally50_capital@root
+                    is_capital_system = yes
+                    sh_rally48_safe = yes
+                }
                 exists = from
                 exists = fromfromfrom
-                from = { sh_rally48_present = yes NOT = { is_same_value = fromfromfrom } }
-                fromfromfrom = { sh_rally48_present = yes }
+                from = {
+                    has_fleet_flag = sh_rally50_wing@root
+                    sh_rally48_present = yes
+                    NOT = { is_same_value = fromfromfrom }
+                }
+                fromfromfrom = {
+                    has_fleet_flag = sh_rally50_anchor@root
+                    sh_rally48_present = yes
+                }
             }
-            log = "SIHAI RALLY both fleets observed at capital day 80"
+            remove_country_flag = sh_rally50_backoff
+            log = "SIHAI RALLY both fleets observed at capital day 80 [Root.GetName]"
         }
-        else = { log = "SIHAI RALLY rendezvous unconfirmed day 80" }
+        else = { log = "SIHAI RALLY rendezvous unconfirmed day 80 [Root.GetName]" }
     }
 }
