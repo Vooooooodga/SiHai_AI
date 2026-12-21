@@ -1524,7 +1524,16 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
     for field in 'abcd':
         pieces(effects['sh_posture42_accept'],'which = sh_observe50_'+field+' value = sh_ticket39_'+field)
         pieces(effects['sh_posture42_clear'],'clear_variable = sh_observe50_'+field)
-    pieces(effects['sh_posture42_rows'],'has_country_flag = sh_contact50_seen')
+    pieces(effects['sh_posture42_rows'],'has_country_flag = sh_contact50_seen','has_country_flag = sh_home53_recent')
+    expect(bodies[566].count('flag = sh_home53_recent days = 100') == 2 and
+           'sh_observe50' not in bodies[566].split('immediate =')[0], 'Home alarm must cover both sides without a ticket')
+    pieces(triggers['sh_posture42_front'],'sh_war_load = no','has_country_flag = sh_home53_recent',
+           'has_country_flag = sh_ground_alert','has_country_flag = sh_home_breached')
+    pieces(triggers['sh_posture42_can_relief'],'sh_posture42_front = yes')
+    pieces(effects['sh_posture42_observe'],'sh_loss53 = yes')
+    pieces(triggers['sh_posture42_can_prepare'],'sh_loss53 = no')
+    pieces(triggers['sh_posture42_can_repair'],'sh_loss53 = yes')
+    pieces(triggers['sh_loss53'],'sh_front41_loss','sh_refit28_due','sh_refit28_build')
     pieces(bridge,'SIHAI39 home_contact '+ticket_suffix)
     pieces(rust,'has("home_contact")')
     for key in ('sihai_ready','sihai_bio_ready','sihai_port_reserve','sihai_bio_port_reserve'):
@@ -1552,7 +1561,7 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
         pieces(bridge, 'SIHAI39 '+signal+' '+ticket_suffix)
         expect(rust.count('"'+signal+'"') >= 2, 'Missing posture input or consumer '+signal)
     for guard in ('sh_posture42_can_press' ,'sh_posture42_press'):
-        pieces(triggers[guard], 'sh_front46_clear = yes', 'sh_posture42_front = yes',
+        pieces(triggers[guard], 'sh_loss53 = no', 'sh_front46_clear = yes', 'sh_posture42_front = yes',
                'OR = { sh_bold52 = yes sh_front46_advantage = yes }')
     pieces(triggers['sh_lab46_occupied'], 'has_any_research_zone = yes',
            'num_assigned_jobs = { job = engineer value > 0 }', 'has_forbidden_jobs = engineer')

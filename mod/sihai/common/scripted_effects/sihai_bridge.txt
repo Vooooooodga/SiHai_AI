@@ -205,7 +205,7 @@ sh_posture42_observe = {
         log = "SIHAI39 exposed \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
     }
     if = {
-        limit = { OR = { has_country_flag = sh_front41_loss AND = { is_at_war = yes has_country_flag = sh_war39_rebuild } has_country_flag = sh_refit28_loss has_country_flag = sh_refit28_due has_country_flag = sh_refit28_upgrade has_country_flag = sh_refit28_build } }
+        limit = { sh_loss53 = yes }
         log = "SIHAI39 loss \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
     }
     if = {
@@ -407,7 +407,7 @@ sh_posture42_rows = {
         if = { limit = { sh_risk46 = { MONTHS = 24 } } log = "SIHAI39 fragile \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
         if = { limit = { used_naval_capacity_percent < 0.45 } log = "SIHAI39 thin \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
         if = { limit = { has_country_flag = sh_posture42_press } log = "SIHAI39 prior_press \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-        if = { limit = { has_country_flag = sh_posture42_guard has_country_flag = sh_observe50 has_country_flag = sh_contact50_seen } log = "SIHAI39 home_contact \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
+        if = { limit = { is_at_war = yes OR = { has_country_flag = sh_home53_recent AND = { has_country_flag = sh_posture42_guard has_country_flag = sh_observe50 has_country_flag = sh_contact50_seen } } } log = "SIHAI39 home_contact \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
         if = { limit = { has_country_flag = sh_posture42_relief } log = "SIHAI39 prior_relief \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
         # The exporting scope is this AI, not ROOT (the player). A national
         # leadership check is unambiguous only in a single active war.

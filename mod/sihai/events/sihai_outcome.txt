@@ -37,10 +37,7 @@ country_event = {
     trigger = {
         has_global_flag = sh_runtime40_ready
         exists = from
-        OR = {
-            AND = { has_country_flag = sh_observe50 NOT = { has_country_flag = sh_contact50_seen } }
-            from = { has_country_flag = sh_observe50 NOT = { has_country_flag = sh_contact50_seen } }
-        }
+        OR = { sh_028_active = yes from = { sh_028_active = yes } }
         is_at_war_with = from
         exists = fromfrom.solar_system.owner
         exists = fromfromfrom.solar_system
@@ -51,6 +48,25 @@ country_event = {
         }
     }
     immediate = {
+        # National threat is independent of ticket attribution. A previous
+        # offensive contact must not suppress a later fight on home territory.
+        if = {
+            limit = {
+                sh_028_active = yes
+                fromfrom.solar_system.owner = { is_same_value = root }
+                fromfrom = { sh_refit28_national = { COUNTRY = root } }
+            }
+            set_timed_country_flag = { flag = sh_home53_recent days = 100 }
+        }
+        else_if = {
+            limit = {
+                from = { sh_028_active = yes }
+                fromfrom.solar_system.owner = { is_same_value = from }
+                fromfromfrom = { sh_refit28_national = { COUNTRY = from } }
+            }
+            from = { set_timed_country_flag = { flag = sh_home53_recent days = 100 } }
+        }
+
         if = {
             limit = {
                 has_country_flag = sh_observe50

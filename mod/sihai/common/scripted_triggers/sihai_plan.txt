@@ -1323,7 +1323,12 @@ sh_posture42_can_guard = {
     sh_posture42_eligible = yes
     check_variable = { which = sh_mode30 value = 5 }
 }
+sh_loss53 = {
+    OR = { has_country_flag = sh_front41_loss AND = { is_at_war = yes has_country_flag = sh_war39_rebuild } has_country_flag = sh_refit28_loss has_country_flag = sh_refit28_due has_country_flag = sh_refit28_upgrade has_country_flag = sh_refit28_build }
+}
 sh_posture42_front = {
+    sh_war_load = no
+    NOR = { has_country_flag = sh_home53_recent has_country_flag = sh_ground_alert has_country_flag = sh_home_breached }
     check_variable = { which = sh_mode30 value = 5 }
     sh_posture42_eligible = yes
     NOR = { has_country_flag = sh_war39_rebuild off_war_exhaustion_sum > 0.65 def_war_exhaustion_sum > 0.65 }
@@ -1392,7 +1397,7 @@ sh_front46_advantage = {
 sh_posture42_can_press = {
     sh_front46_clear = yes
     OR = { sh_bold52 = yes sh_front46_advantage = yes }
-    NOT = { has_country_flag = sh_front41_loss }
+    sh_loss53 = no
     sh_posture42_front = yes
     NOT = { sh_risk46 = { MONTHS = 24 } }
 }
@@ -1401,7 +1406,7 @@ sh_posture42_can_supply = {
     check_variable = { which = sh_mode30 value = 3 }
 }
 sh_posture42_can_repair = {
-    OR = { has_country_flag = sh_refit28_due has_country_flag = sh_refit28_build has_country_flag = sh_refit28_upgrade has_country_flag = sh_refit28_loss has_country_flag = sh_front41_loss }
+    sh_loss53 = yes
     sh_posture42_can_supply = yes
     sh_posture42_reserve = yes
 }
@@ -1411,7 +1416,8 @@ sh_posture42_can_hold = {
 }
 sh_posture42_can_prepare = {
     sh_posture42_can_hold = yes
-    NOR = { has_country_flag = sh_front41_loss has_country_flag = sh_w30_hold }
+    sh_loss53 = no
+    NOT = { has_country_flag = sh_w30_hold }
     sh_posture42_reserve = yes
 }
 sh_posture42_guard = {
@@ -1420,7 +1426,7 @@ sh_posture42_guard = {
 }
 sh_posture42_press = {
     has_country_flag = sh_posture42_press
-    NOT = { has_country_flag = sh_front41_loss }
+    sh_loss53 = no
     sh_posture42_front = yes
     NOT = { sh_risk46 = { MONTHS = 24 } }
     sh_front46_clear = yes
