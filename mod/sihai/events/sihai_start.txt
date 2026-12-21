@@ -11,7 +11,7 @@ country_event = {
         sh_runtime71_begin = yes
         sh_runtime40_reset = yes
         set_timed_country_flag = { flag = sh_runtime40_first days = 3 }
-        log = "SIHAI START 0.72.0 single player"
+        log = "SIHAI START 0.72.1 single player"
         country_event = { id = sihaiwater.222 days = 1 }
     }
 }
@@ -39,7 +39,7 @@ event = {
     is_triggered_only = yes
     trigger = { is_multiplayer = no }
     immediate = {
-        log = "SIHAI NATIVE RESUME 0.72.0"
+        log = "SIHAI NATIVE RESUME 0.72.1"
         sh_runtime71_begin = yes
         every_country = {
             limit = { is_country_type = default }
@@ -69,13 +69,20 @@ country_event = {
     is_triggered_only = yes
     trigger = { sh_player28 = yes }
     abort_trigger = { NOT = { has_global_flag = sh_runtime40_ready } }
-    desc = { trigger = { is_difficulty = 0 } text = SIHAI_RULES_0 }
-    desc = { trigger = { is_difficulty = 1 } text = SIHAI_RULES_1 }
-    desc = { trigger = { is_difficulty = 2 } text = SIHAI_RULES_2 }
-    desc = { trigger = { is_difficulty = 3 } text = SIHAI_RULES_3 }
-    desc = { trigger = { is_difficulty = 4 } text = SIHAI_RULES_4 }
-    desc = { trigger = { is_difficulty = 5 } text = SIHAI_RULES_5 }
-    desc = { trigger = { is_difficulty = 6 } text = SIHAI_RULES_6 }
+    desc = { trigger = { is_difficulty = 0 has_global_flag = sh_status721_adopted } text = SIHAI_DONE721_0 }
+    desc = { trigger = { is_difficulty = 0 NOT = { has_global_flag = sh_status721_adopted } } text = SIHAI_WAIT721_0 }
+    desc = { trigger = { is_difficulty = 1 has_global_flag = sh_status721_adopted } text = SIHAI_DONE721_1 }
+    desc = { trigger = { is_difficulty = 1 NOT = { has_global_flag = sh_status721_adopted } } text = SIHAI_WAIT721_1 }
+    desc = { trigger = { is_difficulty = 2 has_global_flag = sh_status721_adopted } text = SIHAI_DONE721_2 }
+    desc = { trigger = { is_difficulty = 2 NOT = { has_global_flag = sh_status721_adopted } } text = SIHAI_WAIT721_2 }
+    desc = { trigger = { is_difficulty = 3 has_global_flag = sh_status721_adopted } text = SIHAI_DONE721_3 }
+    desc = { trigger = { is_difficulty = 3 NOT = { has_global_flag = sh_status721_adopted } } text = SIHAI_WAIT721_3 }
+    desc = { trigger = { is_difficulty = 4 has_global_flag = sh_status721_adopted } text = SIHAI_DONE721_4 }
+    desc = { trigger = { is_difficulty = 4 NOT = { has_global_flag = sh_status721_adopted } } text = SIHAI_WAIT721_4 }
+    desc = { trigger = { is_difficulty = 5 has_global_flag = sh_status721_adopted } text = SIHAI_DONE721_5 }
+    desc = { trigger = { is_difficulty = 5 NOT = { has_global_flag = sh_status721_adopted } } text = SIHAI_WAIT721_5 }
+    desc = { trigger = { is_difficulty = 6 has_global_flag = sh_status721_adopted } text = SIHAI_DONE721_6 }
+    desc = { trigger = { is_difficulty = 6 NOT = { has_global_flag = sh_status721_adopted } } text = SIHAI_WAIT721_6 }
     option = { name = SIHAI_INBOX_CLOSE default_hide_option = yes }
 }
 

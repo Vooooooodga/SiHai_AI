@@ -1650,7 +1650,7 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
     pieces(bodies[553],'sh_028_active = yes','sh_d35_init = yes',
            'NOT = { is_variable_set = sh_mode30 } NOT = { has_country_flag = sh_mode30_valid }',
            'remove_country_flag = sh_mode30_valid sh_mode30_tick = yes')
-    expect(effects['sh_runtime71_begin']=='remove_global_flag = sh_runtime40_ready remove_global_flag = sh_runtime45_session set_global_flag = sh_runtime40_ready set_global_flag = sh_runtime45_session'
+    expect(effects['sh_runtime71_begin']=='remove_global_flag = sh_status721_adopted remove_global_flag = sh_runtime40_ready remove_global_flag = sh_runtime45_session set_global_flag = sh_runtime40_ready set_global_flag = sh_runtime45_session'
            and state_text.count('sh_runtime71_begin = yes') == 2
            and 'flag = sh_runtime40_ready days =' not in state_text,
            'Single-player activation must survive a load without timed renewal')

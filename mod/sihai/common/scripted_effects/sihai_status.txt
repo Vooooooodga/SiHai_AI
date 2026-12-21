@@ -7,11 +7,15 @@ sh_status45_reset = {
     }
 }
 
-# A short load notice, not an activation timer. No strategic effect reads it.
+# Passive display only. No strategic effect reads this modifier.
 sh_status45_online = {
     if = {
         limit = { sh_player28 = yes }
         sh_status45_reset = yes
-        add_modifier = { modifier = sihai45_online days = 30 }
+        add_modifier = { modifier = sihai45_online days = -1 }
+        if = {
+            limit = { NOT = { has_country_flag = sh_runtime40_first } }
+            create_message = { type = SIHAI_START localization = SIHAI_LOAD721 days = 90 target = root }
+        }
     }
 }

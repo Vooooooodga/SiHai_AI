@@ -377,7 +377,7 @@ def check(require_upgrade=False, candidate=None, baseline_version=None):
     # A permanent single-player flag replaces even a pending old timed flag.
     require(not RETIRED_TRANSPORT & defs
             and local['sh_runtime71_begin'] ==
-            'remove_global_flag = sh_runtime40_ready remove_global_flag = sh_runtime45_session '
+            'remove_global_flag = sh_status721_adopted remove_global_flag = sh_runtime40_ready remove_global_flag = sh_runtime45_session '
             'set_global_flag = sh_runtime40_ready '
             'set_global_flag = sh_runtime45_session'
             and len(re.findall(r'\bsh_runtime71_begin\s*=\s*yes\b', text)) == 2
@@ -758,6 +758,7 @@ def check(require_upgrade=False, candidate=None, baseline_version=None):
         ('0.69.0 candidate', '179b6f2'),
         ('0.70.0 candidate', 'd4f6b8f'),
         ('0.71.0 candidate', '0512968'),
+        ('0.72.0 candidate', '2c92a08'),
     ]
     failed = []
     checked = 0

@@ -99,7 +99,7 @@ def review(path):
             if not match:
                 continue
             stamp, version, text = match.groups()
-            if not version and text in ('START 0.72.0 single player','NATIVE RESUME 0.72.0'):
+            if not version and re.fullmatch(r'(?:START 0\.72\.[01] single player|NATIVE RESUME 0\.72\.[01])', text):
                 epoch += 1
                 previous = None
                 continue
@@ -124,7 +124,7 @@ def review(path):
             key = tuple(int(c.split('.')[0]) for c in cells[-4:])
             rows[epoch,key].append((when,cells[0],' '.join(cells[1:-4])))
     if not epoch or not rows:
-        raise ValueError('Missing 0.72.0 session marker or native records')
+        raise ValueError('Missing 0.72.x session marker or native records')
     for (epoch_id,key), batch in rows.items():
         result = classify(batch)
         counts[result] += 1

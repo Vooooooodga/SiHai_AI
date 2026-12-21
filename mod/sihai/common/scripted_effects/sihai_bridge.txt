@@ -355,6 +355,15 @@ sh_posture42_accept = {
 }
 
 sh_receipt43_advice = {
+    # The accepted branch only. No identities, counts, targets or order results.
+    if = {
+        limit = {
+            is_ai = yes is_multiplayer = no has_global_flag = sh_runtime40_ready
+            NOT = { has_global_flag = sh_status721_adopted }
+        }
+        set_global_flag = sh_status721_adopted
+        log = "SIHAI72 STATUS first accepted since start or load"
+    }
     if = { limit = { has_country_flag = sh_offer39_home } log = "SIHAI39 ADVICE home \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
     else_if = { limit = { has_country_flag = sh_offer39_cover_energy } log = "SIHAI39 ADVICE cover_energy \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
     else_if = { limit = { has_country_flag = sh_offer39_cover_food } log = "SIHAI39 ADVICE cover_food \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
