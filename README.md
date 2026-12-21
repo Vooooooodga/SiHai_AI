@@ -1,9 +1,9 @@
 # 四海 AI
 
-《群星》4.6.2（9281）单机开发试玩。电脑帝国依据文化、资源和已掌握的情报选择发展重点，战时在守土、协防和维持前线压力之间取舍。
+《群星》4.6.2（9281）单机开发试玩版 0.44.0。电脑帝国会根据资源、文化、历史交往和战况选择发展方向。资源不足时可先补供给，遇到危机时会重新检查原来的计划。
 
-[Mac 开发源码包](playtest/SihaiAI-playtest.zip) · [启动与回退](PLAYTEST.zh.md) · [玩法变化](CHANGES_FOR_PLAYERS.md) · [Mac 实测](research/MAC-043.zh.md)
+[Windows x64 开发包](playtest/SihaiAI-Windows-x64.zip) · [Apple Silicon 源码包](playtest/SihaiAI-playtest.zip) · [启动与回退](PLAYTEST.zh.md) · [玩法变化](CHANGES_FOR_PLAYERS.md)
 
-Mac 需要 Rust 和指定的多线程启动入口。只用隔离测试档副本，不能只在启动器勾选模组。
+需要 Rust 协调程序和多线程插件。Windows 已打包，尚未实机验证。Mac 需要指定启动入口。只用隔离测试档副本，不能只在启动器勾选模组。
 
-**Windows 试玩暂缓。** 0.42.0 预编译包的回执格式存在风险，本轮只验证 Mac。正在用旧版玩的朋友请保留原播放集和存档。
+[三层架构与实测范围](research/MAC-044.zh.md) · [65 项验收条件](research/ACCEPTANCE.zh.md)

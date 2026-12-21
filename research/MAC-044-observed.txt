@@ -1,0 +1,63 @@
+1 2221.11.14 ROW | 2221.11.14 committed | 2221.11.28 ADVICE home | 2222.1.1 REVIEW no_enactment
+2 2221.11.14 ROW | 2221.11.14 committed | 2221.11.28 ADVICE home | 2222.1.1 ENACT civic | 2222.1.1 REVIEW enacted | 2222.6.1 CHECKPOINT civic_progress
+3 2222.11.14 ROW | 2222.11.14 committed | 2222.11.28 ADVICE home | 2223.1.1 REVIEW no_enactment
+4 2222.11.14 ROW | 2222.11.28 ADVICE edge | 2223.1.1 SELECT edge | 2223.1.1 REVIEW inputs
+5 2223.11.14 ROW | 2223.11.14 committed | 2223.11.28 ADVICE home
+6 2224.2.14 ROW | 2224.2.28 ADVICE guard
+7 2224.5.14 ROW | 2224.5.28 ADVICE guard
+8 2224.8.14 ROW | 2224.8.28 ADVICE guard
+9 2224.8.14 ROW | 2224.8.28 ADVICE supply
+10 2224.11.14 ROW | 2224.11.14 committed | 2224.11.28 ADVICE edge | 2225.1.1 REVIEW inputs
+11 2224.11.14 ROW | 2224.11.14 committed | 2224.11.28 ADVICE home | 2225.1.1 ENACT civic | 2225.1.1 REVIEW enacted | 2225.6.1 CHECKPOINT no_tracked_signal
+12 2224.11.14 ROW | 2224.11.14 committed | 2224.11.28 ADVICE home | 2225.1.1 REVIEW no_enactment
+13 2224.11.14 ROW | 2224.11.28 ADVICE guard
+14 2225.2.14 ROW | 2225.2.28 ADVICE guard
+15 2225.5.14 ROW | 2225.5.28 ADVICE guard
+ACK 50
+ADVICE edge 2
+ADVICE guard 6
+ADVICE home 6
+ADVICE supply 1
+BEGIN 16
+CARRY 1
+CHECKPOINT civic_progress 1
+CHECKPOINT no_tracked_signal 1
+ENACT civic 2
+END 16
+FRAME alert 5
+FRAME busy 4
+FRAME develop 24
+FRAME edge 3
+FRAME end34 28
+FRAME focus_free 28
+FRAME gap_food 2
+FRAME gap_minerals 8
+FRAME gap_none 17
+FRAME gap_urgent 1
+FRAME home 16
+FRAME inputs 10
+FRAME open 28
+FRAME open_slot 11
+FRAME restricted 8
+FRAME risk6 1
+FRAME solvent 17
+FRAME undecided 9
+FRAME war 4
+MASTER develop 1
+MASTER emergency 1
+MASTER recover 2
+MASTER war 2
+PING 50
+PLAN ENACT CIVIC 4
+PRIORITY frontier 1
+PRIORITY retained 1
+REVIEW enacted 2
+REVIEW inputs 2
+REVIEW no_enactment 3
+ROW 15
+SELECT edge 1
+TASK begin 4
+TASK checkpoint 4
+TASK inputs 8
+committed 7
+Only observed records. Unlinked plans and missing follow-up remain unverified.
