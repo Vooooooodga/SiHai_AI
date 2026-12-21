@@ -114,6 +114,7 @@ sh_end_plan = {
     remove_country_flag = sh_debate
     remove_country_flag = sh_strict_debate
     remove_country_flag = sh_orbit_funding
+    remove_country_flag = sh_n71_committed
     remove_country_flag = sh_plan_live
     remove_country_flag = sh_plan_midpoint
     remove_country_flag = sh_civilian_rebuild
@@ -727,6 +728,8 @@ sh_enact = {
         # Bind the review to this authorization, independent of monthly pulse ordering.
         country_event = { id = sihaiwater.142 days = 12 }
         set_timed_country_flag = { flag = sh_plan_live days = 365 }
+        set_timed_country_flag = { flag = sh_n71_committed days = 151 }
+        set_timed_country_flag = { flag = sh_n71_callback days = 151 }
         set_timed_country_flag = { flag = sh_plan_midpoint days = 210 }
         # Sample once. An existing colony ship can support the objective
         # without another grant. It does not count as a landing.
@@ -1148,6 +1151,7 @@ sh_course48_stage = {
 }
 
 sh_task290_release = {
+    remove_country_flag = sh_n71_committed
     remove_country_flag = sh_task290_active
     remove_country_flag = sh_task290_warning
 }
@@ -1174,181 +1178,6 @@ sh_task290_review = {
     else = { remove_country_flag = sh_task290_warning }
 }
 
-# This is the only writer of sh_mode30. Annual strategy and tactical
-# cooldowns are inputs, never independent permissions to bypass a mode.
-sh_mode30_enter = {
-    if = {
-        limit = {
-            OR = {
-                NOT = { has_country_flag = sh_mode30_valid }
-                NOT = { check_variable = { which = sh_mode30 value = $CODE$ } }
-            }
-        }
-        if = { limit = { has_country_flag = sh_cover54_wait } set_timed_country_flag = { flag = sh_cover55_interrupted days = 100 } }
-        remove_country_flag = sh_ore55_deferred
-        # Discard any pre-interruption receipt before re-entering development.
-        if = { limit = { is_variable_set = sh_input38_stock } sh_input38_clear = yes }
-        # A war or emergency can begin and end between monthly checks.
-        # Revoke pending mobilization before exposing the new state.
-        if = {
-            limit = { OR = { is_at_war = yes sh_mode30_alarm = yes } has_country_flag = sh_w30_committed }
-            sh_w30_cancel = yes
-        }
-        sh_bridge42_withdraw = yes
-        set_variable = { which = sh_mode30 value = $CODE$ }
-        remove_country_flag = sh_mode30_calm
-        if = { limit = { check_variable = { which = sh_mode30 value = 0 } } log = "SIHAI MASTER develop \\[This.GetName]" }
-        if = { limit = { check_variable = { which = sh_mode30 value = 3 } } log = "SIHAI MASTER recover \\[This.GetName]" }
-        if = { limit = { check_variable = { which = sh_mode30 value = 4 } } log = "SIHAI MASTER mobilize \\[This.GetName]" }
-        if = { limit = { check_variable = { which = sh_mode30 value = 5 } } log = "SIHAI MASTER war \\[This.GetName]" }
-        if = { limit = { check_variable = { which = sh_mode30 value = 6 } } log = "SIHAI MASTER emergency \\[This.GetName]" }
-    }
-    remove_country_flag = sh_mode30_valid
-    set_timed_country_flag = { flag = sh_mode30_valid days = 75 }
-}
-sh_w30_cancel = {
-    remove_country_flag = sh_w30_hold
-    remove_country_flag = sh_w30_window
-    remove_country_flag = sh_w30_muster
-    remove_country_flag = sh_w30_committed
-    remove_country_flag = sh_w30_ship
-}
-# The old entry point remains available to every tier for off-cycle
-# escalation. No calm reading, retries or recovery from this path.
-sh_basic34_tick = {
-    if = {
-        limit = { sh_mode30_alarm = yes }
-        # An alarm between monthly samples also breaks a pending release.
-        remove_country_flag = sh_mode30_calm
-        sh_mode30_enter = { CODE = 6 }
-        # Inline the urgent branch to stay below the engine effect depth.
-        if = {
-            limit = { has_country_flag = sh_d35_ready sh_risk46 = { MONTHS = 2 } sh_balance31_covered = no }
-            sh_focus34_clear = yes
-            sh_cover46 = yes
-            log = "SIHAI BALANCE urgent \\[This.GetName]"
-        }
-    }
-    # Only the monthly arbiter can release a live emergency. An annual
-    # review or a second declaration of war is not a recovery observation.
-    else_if = {
-        limit = {
-            is_at_war = yes
-            NOT = { AND = { has_country_flag = sh_mode30_valid check_variable = { which = sh_mode30 value = 6 } } }
-        }
-        sh_mode30_enter = { CODE = 5 }
-    }
-}
-
-# Only the monthly pulse may count a calm observation. A single good
-# reading never releases a crisis. The second must come in the next window.
-sh_mode30_tick = {
-    if = {
-        limit = { OR = { sh_rationing = yes sh_risk46 = { MONTHS = 6 } } }
-        if = { limit = { has_country_flag = sh_mode30_low } set_timed_country_flag = { flag = sh_mode30_sustained days = 45 } }
-        remove_country_flag = sh_mode30_low
-        set_timed_country_flag = { flag = sh_mode30_low days = 45 }
-    }
-    else = {
-        remove_country_flag = sh_mode30_low
-        remove_country_flag = sh_mode30_sustained
-    }
-    if = {
-        limit = { has_country_flag = sh_w30_committed sh_w30_still = no }
-        if = {
-            limit = {
-                OR = {
-                    sh_w30_target_valid = no
-                    has_country_flag = sh_w30_hold
-                    has_country_flag = sh_mode30_sustained
-                }
-            }
-            sh_w30_cancel = yes
-            log = "SIHAI MUSTER eligibility lost \\[This.GetName]"
-        }
-        else = {
-            set_timed_country_flag = { flag = sh_w30_hold days = 45 }
-            log = "SIHAI MUSTER pause \\[This.GetName]"
-        }
-    }
-    else = { remove_country_flag = sh_w30_hold }
-    if = {
-        limit = { sh_mode30_alarm = yes }
-        remove_country_flag = sh_mode30_calm
-        sh_mode30_enter = { CODE = 6 }
-    }
-    # Reuse the recovery observation. Changing mode invalidates it, so it
-    # cannot shorten rebuilding or advance the next emergency. Defence
-    # remains available while the first clear reading is being confirmed.
-    else_if = {
-        limit = {
-            has_country_flag = sh_mode30_valid
-            check_variable = { which = sh_mode30 value = 6 }
-            NOT = { has_country_flag = sh_mode30_calm }
-        }
-        set_timed_country_flag = { flag = sh_mode30_calm days = 45 }
-        sh_mode30_enter = { CODE = 6 }
-        log = "SIHAI EMERGENCY first clear \\[This.GetName]"
-    }
-    else_if = {
-        limit = { is_at_war = yes }
-        sh_mode30_enter = { CODE = 5 }
-    }
-    else_if = {
-        limit = {
-            has_country_flag = sh_mode30_valid
-            check_variable = { which = sh_mode30 value >= 5 }
-        }
-        sh_mode30_enter = { CODE = 3 }
-        set_timed_country_flag = { flag = sh_mode30_rebuild days = 90 }
-    }
-    # Mandatory recovery survives a stale project or an old save with
-    # conflicting commitments. Never renew the rebuild timer here.
-    else_if = {
-        limit = { has_country_flag = sh_mode30_rebuild }
-        remove_country_flag = sh_mode30_calm
-        sh_mode30_enter = { CODE = 3 }
-    }
-    else_if = {
-        limit = { sh_task290_live = yes }
-        sh_mode30_enter = { CODE = 0 }
-    }
-    else_if = {
-        limit = { has_country_flag = sh_w30_committed }
-        sh_mode30_enter = { CODE = 4 }
-    }
-    else_if = {
-        limit = {
-            OR = {
-                has_country_flag = sh_after_war
-                has_country_flag = sh_mode30_sustained
-                # A single warning cannot start recovery. It must still
-                # invalidate a calm month for a country already recovering.
-                AND = {
-                    has_country_flag = sh_mode30_valid
-                    check_variable = { which = sh_mode30 value = 3 }
-                    has_country_flag = sh_mode30_low
-                }
-            }
-        }
-        if = {
-            limit = { has_country_flag = sh_mode30_calm has_country_flag = sh_mode30_low }
-            log = "SIHAI RECOVERY warning interrupted calm \\[This.GetName]"
-        }
-        remove_country_flag = sh_mode30_calm
-        sh_mode30_enter = { CODE = 3 }
-    }
-    else_if = {
-        limit = {
-            has_country_flag = sh_mode30_valid
-            check_variable = { which = sh_mode30 value = 3 }
-            NOT = { has_country_flag = sh_mode30_calm }
-        }
-        set_timed_country_flag = { flag = sh_mode30_calm days = 45 }
-        sh_mode30_enter = { CODE = 3 }
-    }
-    else = { sh_mode30_enter = { CODE = 0 } }
-}
 sh_w30_plan = {
     if = {
         limit = {

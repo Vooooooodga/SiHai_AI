@@ -1077,8 +1077,8 @@ def check_reports(base, local, events, links, ids, docs):
     triggers = rules('scripted_triggers')
     effects = rules('scripted_effects')
     budget = rules('ai_budget')
-    # These four constant bids are disjoint from every connected category.
-    # Validate the complete potential and amount before comparing online ranks.
+    # The four fallback bids are inactive in a native single-player campaign.
+    # Validate the complete potential and amount before comparing normal ranks.
     local45 = {
         'buffer': ('trade', 'trade', '0.04'),
         'alloys': ('alloys', 'ships', '0.08'),
@@ -1134,7 +1134,7 @@ def check_reports(base, local, events, links, ids, docs):
                'Missing production path '+role)
         expect('sh_chain37_open = yes' in triggers['sh_chain37_'+role], 'Unscoped planning task '+role)
     expect('sh_chain37_active = no' in triggers['sh_target_home'],'Mixed reserve must yield to specific input')
-    print('Budget gates:',len(budget),'online and',len(local45),'local-only')
+    print('Budget gates:',len(budget),'native and',len(local45),'legacy fallback')
     bodies = {}
     for kind,body,depth in blocks(events):
         if depth or (kind != 'event' and not kind.endswith('_event')):
@@ -1167,7 +1167,7 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
         prior = []
         for key in order:
             gate, = [compact(b) for k,b,d in blocks(budget[key]) if not d and k=='potential']
-            # Every member of this exclusive group independently checks the same lease.
+            # Every member independently checks the single-player campaign flag.
             gate = gate.removeprefix('has_global_flag = sh_runtime40_ready ')
             suffix = ' NOR = { '+' '.join(prior)+' }' if prior else ''
             expect(gate.endswith(suffix) and gate.count('sh_bid33_') == sum(x.startswith('sh_bid33_') for x in prior),
@@ -1185,7 +1185,7 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
                 mirror = triggers[name]
                 if key in ('sihai_frontier_food','sihai_frontier_minerals',
                            'sh_settle_colony_alloys','sh_settle_nexus_alloys'):
-                    before = ('sh_mode30_civil = yes has_country_flag = sh_orbit_funding '
+                    before = ('sh_mode30_build = yes has_country_flag = sh_orbit_funding '
                               if key.startswith('sihai_frontier_') else 'sh_mode30_build = yes ')
                     align = 'sh_bill41_aligned = yes '
                     expect(mirror.startswith(align+before),'Missing aligned budget mirror '+key)
@@ -1608,7 +1608,7 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
         if key == 'edge':
             pieces(own,'sh_admission39_edge = no sh_direction36_edge_open = no } }')
             pieces(triggers['sh_admission39_edge'],'OR = { ai_colonize_plans > 0 has_ai_expansion_plan = yes }')
-            pieces(effects['sh_bridge39_export'],'sh_skip32_edge sh_admission39_edge = no } }')
+            pieces(effects['sh_c71_regular'],'NOT = { has_country_flag = sh_skip32_edge }','sh_admission39_edge = yes')
         else:
             pieces(triggers['sh_admission39_exchange'],gate+' = yes')
     pieces(triggers['sh_direction36_edge_open'],'sh_direction34_edge_support = yes has_country_flag = sh_chart28_lead sh_chart28_witness = yes')
@@ -1621,23 +1621,76 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
     pieces(effects['sh_temper31_init'],'NOT = { has_country_flag = sh_temper31_set }',
            'set_country_flag = sh_temper31_set')
     expect('sh_temper31_' not in triggers['sh_aim31_national'], 'Random temperament cannot veto cooperation')
-    export = effects['sh_bridge39_export']
-    rust = read(ROOT.parent.parent/'sidecar'/'bridge.rs')
-    expect('fn choose(' in rust and 'fn main(' in rust, 'Review Rust planner entry points')
-    chooser = rust.split('fn choose(',1)[1].split('fn main(',1)[0]
-    reviewer = read(ROOT.parent.parent/'tools'/'review_strategy.py')
-    passes = set(re.findall(r'(?:Err|ok_or)\("(\w+)"\)',chooser))
-    expect(passes == {'conflicting_context','conflicting_aims','pending_review','unknown_deficit','no_viable_direction'}
-           and all("'"+reason+"'" in reviewer for reason in passes), 'Review planner abstention reasons')
-    stages = ('SIHAI58 PASS','SIHAI58 PLAN','every_country =','SIHAI39_IMPORTED')
-    expect(all(rust.count(s)==1 for s in stages) and [rust.index(s) for s in stages]==sorted(rust.index(s) for s in stages),
-           'Planner receipts must precede all country votes and import')
+    # The game owns both clocks. A load only discards the former transport
+    # state, not ongoing political decisions or the quarter's slot.
+    for n, hook in [(221,'on_game_start_country'), (550,'on_single_player_save_game_load'),
+                    (7100,'on_monthly_pulse_country')]:
+        expect((hook,'sihaiwater.'+str(n)) in links,'Missing lifecycle callback '+hook)
+    for n in (221,222,551,552,553,7100,7101,7102,7110):
+        expect(ids.get('sihaiwater.'+str(n))=='country_event', 'Review country scope '+str(n))
+    pieces(bodies[221],'is_multiplayer = no is_ai = no is_country_type = default',
+           'sh_runtime71_begin = yes sh_runtime40_reset = yes','id = sihaiwater.222 days = 1')
+    pieces(bodies[550],'trigger = { is_multiplayer = no }','sh_runtime71_begin = yes every_country =',
+           'sh_runtime40_reset = yes','sh_active = yes','sh_bridge39_clear = yes','id = sihaiwater.553',
+           'id = sihaiwater.307')
+    pieces(bodies[552],'hide_window = yes','immediate = { remove_country_flag = sh_runtime40_announced }')
+    pieces(bodies[553],'sh_028_active = yes','sh_d35_init = yes',
+           'NOT = { is_variable_set = sh_mode30 } NOT = { has_country_flag = sh_mode30_valid }',
+           'remove_country_flag = sh_mode30_valid sh_mode30_tick = yes')
+    expect(effects['sh_runtime71_begin']=='remove_global_flag = sh_runtime40_ready remove_global_flag = sh_runtime45_session set_global_flag = sh_runtime40_ready set_global_flag = sh_runtime45_session'
+           and state_text.count('sh_runtime71_begin = yes') == 2
+           and 'flag = sh_runtime40_ready days =' not in state_text,
+           'Single-player activation must survive a load without timed renewal')
+    pieces(effects['sh_runtime40_clear'],'remove_country_flag = sh_runtime40_wait',
+           'remove_country_flag = sh_return68_open','remove_country_flag = sh_probe70_check')
+    expect(not re.search(r'\b(?:sh_bridge39_export|sh_posture42_export|sh_runtime40_ack|sh_runtime40_ping)\b',state_text),
+           'Unexpected external planner entry')
+    pieces(bodies[7100],'sh_028_active = yes is_nomadic = no','NOT = { has_country_flag = sh_n71_quarter }',
+           'flag = sh_n71_quarter days = 89','NOT = { is_variable_set = sh_n71_slot }',
+           'which = sh_n71_slot min = 1 max = 6 rounded = yes','flag = sh_n71_pending days = 27')
+    expect(re.findall(r'id = sihaiwater\.7101 days = (\d+)', bodies[7100]) == ['2','6','10','14','18','22'],
+           'Review per-country scheduling')
+    pieces(bodies[7101],'has_country_flag = sh_n71_pending','sh_028_active = yes is_nomadic = no',
+           'remove_country_flag = sh_n71_pending sh_role65_review = yes sh_basic34_tick = yes',
+           'sh_posture42_eligible = yes } sh_war71_plan = yes } else_if = { limit = { sh_national71_free = yes }',
+           'id = sihaiwater.7110','id = sihaiwater.7102 days = 1')
+    pieces(bodies[7102],'sh_mode30_civil = yes','has_country_flag = sh_n71_hearing','has_country_flag = sh_n71_committed',
+           'sh_adopt65_changed = yes','id = sihaiwater.125')
+    pieces(triggers['sh_national71_free'],'sh_mode30_civil = yes','has_country_flag = sh_n71_committed',
+           'has_country_flag = sh_vote_open','has_country_flag = sh_consult39_rest')
+    pieces(triggers['sh_bill_ready'],'NOR = { has_country_flag = sh_n71_committed has_country_flag = sh_n71_callback }')
+    pieces(effects['sh_enact'],'flag = sh_n71_committed days = 151','flag = sh_n71_callback days = 151')
+    pieces(effects['sh_retire28'],'remove_country_flag = sh_n71_callback')
+    pieces(effects['sh_enact'],'id = sihaiwater.127 days = 150')
+    pieces(triggers['sh_task290_live'],'OR = { has_country_flag = sh_task290_active has_country_flag = sh_n71_committed }')
+    pieces(triggers['sh_bill41_aligned'],'sh_bill71_single = yes','sh_task290_live = yes NOR = { has_country_flag = sh_aim31_lab')
+    pieces(effects['sh_reopen'],'remove_country_flag = sh_n71_hearing','limit = { has_country_flag = sh_retired } sh_aim31_clear = yes')
+    pieces(effects['sh_mode30_enter'],'remove_country_flag = sh_n71_hearing')
+    expect('sh_n71_callback' not in effects['sh_end_plan'], 'Cancellation must preserve the old checkpoint exclusion')
+    expect('remove_country_flag = sh_n71_callback' not in effects['sh_task290_release'],
+           'An interrupted project must not lend its day-150 callback to a new plan')
+    pieces(effects['sh_task290_release'],'remove_country_flag = sh_n71_committed')
+    pieces(triggers['sh_bill_safe'],'sh_bill71_single = yes sh_bill41_aligned = yes')
+    purposes = ('civic','lab','site','claim','firm','pact')
+    for kind in purposes:
+        exclusions = ' '.join('has_country_flag = sh_bill_'+other for other in purposes if other!=kind)
+        pieces(triggers['sh_bill71_single'],'AND = { has_country_flag = sh_bill_'+kind+' NOR = { '+exclusions+' } }')
+    civil, regular = effects['sh_civil71_plan'], effects['sh_c71_regular']
+    identity, output = effects['sh_c71_identity'], effects['sh_c71_observe']
+    war, compare, port = effects['sh_war71_plan'], effects['sh_war71_compare'], effects['sh_war71_check_port']
+    pieces(bodies[7110],'sh_028_active = yes','is_nomadic = no sh_mode30_civil = yes',
+           'NOT = { has_country_flag = sh_consult39_rest }','sh_civil71_plan = yes','sh_c71_release = yes')
+    pieces(civil,'sh_consult39_rest days = 353','sh_ticket42_draw = { MIN = 100 MAX = 549 }',
+           'sh_direction41_single = no','sh_course48_stalled','sh_c71_repair','sh_c71_regular = yes')
+    pieces(war,'sh_posture42_eligible = yes','sh_war71_check_port = yes sh_bridge39_clear = yes',
+           'sh_ticket42_draw = { MIN = 550 MAX = 999 }','sh_war71_compare = yes')
+    for plan in (civil,war):
+        expect('every_country' not in plan and 'sh_runtime40_wait' not in plan,
+               'A country may only plan for itself')
     bridge = " ".join(re.sub(r'(?m)#.*$', '', read(local/'scripted_effects'/'sihai_bridge.txt')).split())
     ticket_suffix = ' '.join(r'\\[This.sh_ticket39_' + field + ']' for field in 'abcd')
     for record in re.findall(r'log = "SIHAI39 ([^"]+)"', bridge):
-        if record not in ('BEGIN '+ticket_suffix.replace('ticket39','runtime40'), 'END '+ticket_suffix.replace('ticket39','runtime40')):
-            expect(record.endswith(' '+ticket_suffix), 'Untagged bridge record: '+record)
-    pieces(effects['sh_posture42_rows'], 'sh_ticket42_draw = { MIN = 550 MAX = 999 }')
+        expect(record.endswith(' '+ticket_suffix), 'Untagged local outcome: '+record)
     pieces(triggers['sh_hazard68_peer'], 'has_country_flag = sh_hazard68_$KIND$@prev', 'has_communications = prev', 'is_hostile = prev')
     pieces(triggers['sh_hazard68_home'], 'is_in_sensor_range_of_country = prevprev', 'is_within_borders_of = prevprev',
            'is_cloaked = no', 'is_ship_class = shipclass_military', 'is_owned_by = prev', 'is_leased = no', 'is_disabled = no')
@@ -1654,44 +1707,26 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
     pieces(triggers['sh_staff68_marginal'], 'has_planet_flag = sh_staff68_weak_$JOB$@root', 'root = { sh_staff68_gap_$JOB$ = yes }')
     for job,resource in [('farmer','food'),('miner','minerals'),('technician','energy'),('artisan','consumer_goods'),('foundry','alloys')]:
         pieces(triggers['sh_staff68_gap_'+job], 'resource_income_compare = { resource = '+resource+' value < 0 }')
-    # Dropping a whole ROW..DONE pair must not look like an empty frame.
-    pieces(effects['sh_ticket42_draw'], 'root = { change_variable = { which = sh_return68_rows value = 1 } }')
-    for key in ('sh_bridge39_export','sh_posture42_export'):
-        expect(effects[key].count('sh_posture42_rows = yes')==1 and bridge.count('SIHAI68 SIZE ')==2,
-               'Every export needs one count after the last military row')
-    expect(bridge.count('sh_posture42_rows = yes log = "SIHAI68 SIZE '+r'\\[This.sh_return68_rows] '+
-                        ticket_suffix.replace('ticket39','runtime40')+'" log = "SIHAI39 END ')==2,
-           'Missing or misplaced export count')
-    pieces(triggers['sh_runtime68_match'], 'has_country_flag = sh_return68_open',
-           'NOT = { has_country_flag = sh_runtime40_wait }',
-           'check_variable = { which = sh_return68_rows value = $ROWS$ }',
-           *['check_variable = { which = sh_runtime40_'+c+' value = $'+c.upper()+'$ }' for c in 'abcd'])
-    pieces(effects['sh_runtime68_expire'], 'sh_player28 = yes has_country_flag = sh_return68_open', 'sh_runtime40_clear = yes')
-    for effect in ('sh_runtime40_clear','sh_runtime68_expire'):
-        pieces(effects[effect], 'remove_country_flag = sh_probe70_check')
-    pieces(effects['sh_runtime65_check'], 'sh_runtime40_clear = yes set_timed_country_flag = { flag = sh_probe70_check days = 17 }')
-    for name in ('sh_runtime69_wait','sh_runtime69_close'):
-        pieces(effects[name],'is_multiplayer = no is_ai = no is_country_type = default has_country_flag = sh_runtime40_wait')
-        expect(not re.search(r'(?<!\w)(?:set_\w+|every_country|country_event|sh_runtime40_ack|sh_bridge39_export)\s*=',effects[name]),
-               'Diagnostics may not grant a lease, change the player or issue a second proposal')
-    pieces(effects['sh_runtime69_close'],'sh_runtime40_clear = yes')
-    pieces(effects['sh_runtime40_ping'],'flag = sh_runtime40_wait days = 20')
-    pieces(effects['sh_bridge39_export'],'flag = sh_consult39_rest days = 353')
-    expect('every_country' not in effects['sh_runtime68_expire'] and 'SIHAI68 OVERDUE' in read(local/'scripted_effects'/'sihai_runtime.txt'),
-           'Expiry is diagnostic only')
-    # A civil/military nonce prefix must not itself favor any tied option.
-    expect(rust.count('let ticket = tie_draws(ticket);') == 2, 'Review independent tie scoring')
-    pieces(rust, 'has("front_clear")', 'has("front_advantage")', 'has("multiple_wars")')
+    # A selected purpose goes directly to a scoped local hearing. No global
+    # iteration or player counters are needed for a country proposal.
+    expect('prev =' not in effects['sh_ticket42_draw'] and 'root =' not in effects['sh_ticket42_draw'],
+           'Country proposal must not update a foreign counter')
+    pieces(identity,'multiply_variable = { which = sh_c71_$AXIS$ value = 1000 }',
+           'change_variable = { which = sh_c71_$AXIS$ value = sh_$DRAW$ }')
+    pieces(civil,'which = sh_c71_draw value = sh_ticket39_a','which = sh_c71_draw value = 2')
+    pieces(regular,'sh_c71_sites = yes','sh_c71_trade = yes','sh_c71_observe = yes')
     # Every selected expansion purpose must survive the same vote. Only a
     # matching observation can be used at the 150-day checkpoint.
-    pieces(rust, 'if plan == "edge"', 'purposes.get(&id)', 'sh_site63_accept',
-           'f.contains(&format!("site_{kind}"))', 'n("site_inward")', 'n("site_minerals")')
+    pieces(effects['sh_c71_sites'],'sh_site63_colony_open = yes','sh_site63_post_open = yes',
+           'sh_large_project = yes','sh_claim70_open = yes','sh_costly_contest = no')
     pieces(effects['sh_site63_accept'], 'sh_bridge39_accept = { AXIS = edge }',
            'remove_country_flag = sh_site63_offer_$PROJECT$', 'remove_country_flag = sh_question62_offer')
-    pieces(rust,'("claim", contest)','n("site_repeat")','n("site_costly")','!has("site_review") || frontier.is_some()')
-    pieces(effects['sh_bridge39_export'],'sh_claim70_response = yes','flag = sh_claim70_named@prev days = 18')
+    pieces(effects['sh_c71_sites'],'sh_claim70_response = yes','flag = sh_claim70_named@prev days = 18')
+    for route in ('post','colony','mega','claim'):
+        for verify in ('yes','no'):
+            pieces(bodies[7110],'sh_site63_accept = { PROJECT = '+route+' VERIFY = '+verify+' }')
     pieces(triggers['sh_site70_contest'],'has_country_flag = sh_site63_guide_claim NOT = { has_country_flag = sh_claim70_cooldown }')
-    pieces(bridge,'SIHAI39 site_claim '+ticket_suffix,'SIHAI39 site_review '+ticket_suffix,'SIHAI44 PROJECT claim')
+    pieces(bridge,'SIHAI44 PROJECT claim')
     pieces(effects['sh_bridge39_accept'],'sh_claim70_response = yes','has_country_flag = sh_claim70_named@prev',
            'flag = sh_claim70_peer@prev days = 750','flag = sh_claim70_cooldown days = 751')
     pieces(effects['sh_trace44_clear'],'remove_country_flag = sh_site63_guide_claim')
@@ -1721,7 +1756,7 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
     expect('sh_progress_site' not in bodies[242], 'Colony ship cannot count as a landing')
     pieces(budget['sihai_plan_settle'], 'has_country_flag = sh_site63_served')
     for route, event in [('post',243),('colony',350),('mega',414)]:
-        pieces(bridge,'SIHAI39 site_'+route+' '+ticket_suffix, 'SIHAI44 PROJECT '+route+' ')
+        pieces(bridge,'SIHAI44 PROJECT '+route+' ')
         pieces(effects['sh_trace44_clear'], 'remove_country_flag = sh_site63_guide_'+route)
         pieces(effects['sh_end_plan'], 'remove_country_flag = sh_site63_'+route)
         pieces(effects['sh_account28_start'],'has_country_flag = sh_site63_'+route,
@@ -1739,11 +1774,10 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
     pieces(bodies[6493],'branch_office_value = { who = from value > 10 }', 'id = sihaiwater.6395 days = 100')
     pieces(bodies[6395],'has_country_flag = sh_inv39_partner@from.owner',
            'branch_office_value = { who = root value > 10 }', 'sh_inv63_avoid@from.owner days = 720')
-    for signal in ('contested','revised'):
-        pieces(bridge, 'SIHAI39 '+signal+' '+ticket_suffix)
-        pieces(rust, 'has("'+signal+'")')
-    pieces(rust, 'questions.contains(&id)', 'sh_question62_accept', 'if i != j',
-           'if has("revised") { 0 }', 'has("contested") && !has("committed")')
+    pieces(identity,'NOT = { has_country_flag = sh_outlook62_revised }')
+    pieces(regular,'has_country_flag = sh_outlook62_contested','set_country_flag = sh_c71_verify',
+           'NOT = { check_variable = { which = sh_c71_open_best value = sh_c71_pick } }')
+    pieces(bodies[7110],'has_country_flag = sh_c71_verify','sh_question62_accept = { AXIS = home }')
     pieces(effects['sh_question62_accept'], 'set_country_flag = sh_question62_offer',
            'sh_bridge39_accept = { AXIS = $AXIS$ }','remove_country_flag = sh_question62_offer')
     pieces(effects['sh_bridge39_accept'], 'has_country_flag = sh_question62_offer',
@@ -1765,16 +1799,17 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
                'sh_warning62_current = { SOURCE = second OTHER = first }')
     pieces(triggers['sh_warning62_current'],'has_country_flag = sh_warning59_live',
            'has_country_flag = sh_$SOURCE$@prev', 'has_country_flag = sh_$OTHER$@prev')
-    # A pledge, a domestic watch and a free front are different planning
-    # inputs. Preserve one affirmative status per war row, without storing
-    # a parallel state in the save.
-    observed = effects['sh_posture42_observe']
-    for signal in ('front_free','front_busy','aid_kept'):
-        expect(bridge.count('SIHAI39 '+signal+' '+ticket_suffix)==1,
-               'Missing or repeated front evidence '+signal)
-    pieces(observed, 'sh_front64_free = yes', 'sh_front64_aid = yes')
-    pieces(rust,'n("front_free") + n("aid_kept") + n("front_busy") != 1',
-           'let press = if has("front_free")', 'has("aid_kept") && (!has("ally_call") || has("loss"))')
+    # Distinguish a clear front, an outstanding obligation and a conflict.
+    pieces(war,'NOR = { sh_front64_free = yes sh_front64_aid = yes }',
+           'AND = { sh_front64_aid = yes sh_loss53 = yes }',
+           'NOT = { count_war = { count = 1 limit = { always = yes } } }')
+    pieces(compare,'sh_posture42_can_press = yes','sh_posture42_can_relief = yes')
+    for option in ('press','guard','relief'):
+        pieces(war,'sh_posture42_accept = { AXIS = '+option+' }')
+        pieces(compare,'which = sh_war71_'+option+' value = 0.25')
+        for other in ('press','guard','relief'):
+            if other != option:
+                pieces(war,'factor = 0 check_variable = { which = sh_war71_'+other+' value > sh_war71_'+option+' }')
     for k in ('sh_front64_free','sh_front64_aid'):
         pieces(triggers[k],'has_country_flag = sh_rally50_pending','has_country_flag = sh_aid28_pledged',
                'has_country_flag = sh_sortie28_live','has_country_flag = sh_aid28_open',
@@ -1849,12 +1884,9 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
     pieces(bodies[242],'remove_country_flag = sh_sponsor65_live')
     pieces(budget['sihai_plan_sponsor'],'sh_sponsor65_window = yes','has_country_flag = sh_sponsor65_live')
     pieces(budget['sihai_plan_commercial'],'NOR = { has_country_flag = sh_sponsor65_choice')
-    for signal in ('yard_open','line_ready'):
-        pieces(bridge,'SIHAI39 '+signal+' '+ticket_suffix)
-        pieces(rust,'has("'+signal+'")')
-    pieces(rust,'has("line_ready") && has("yard_open") && has("front_clear")',
-           'has("yard_open") && !strained && has("loss")','!has("yard_open") || strained')
-    pieces(effects['sh_posture42_observe'],'sh_guard61_yard = yes','is_at_war = yes sh_force61_ready = yes')
+    for option, fallback in [('repair','supply'),('prepare','hold')]:
+        pieces(war,'sh_posture42_can_'+option+' = yes sh_war71_preserve = no',
+               'sh_posture42_accept = { AXIS = '+option+' }','sh_posture42_accept = { AXIS = '+fallback+' }')
     pieces(rules('script_values')['sh_line61_floor'],'add = trigger:fleet_power mult = 0.20')
     pieces(triggers['sh_force61_ready'],'sh_refit28_national = { COUNTRY = prev }',
            'is_mobile = yes','exists = solar_system','is_disabled = no','is_upgrading = no',
@@ -1876,10 +1908,10 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
     pieces(triggers['sh_fortify'],'sh_posture42_eligible = yes','sh_guard61_rebuild = yes')
     pieces(effects['sh_posture42_accept'],'sh_guard61_rebuild = yes',
            'NOR = { has_starbase_module = shipyard is_starbase_building_module = shipyard }',
-           'flag = sh_port61_empty days = 84','flag = sh_port61_track days = 84')
-    pieces(effects['sh_posture42_rows'],'has_country_flag = sh_port61_track has_country_flag = sh_observe50',
+           'flag = sh_port61_empty days = 99','flag = sh_port61_track days = 99')
+    pieces(port,'has_country_flag = sh_port61_track','has_country_flag = sh_observe50 sh_posture42_guard = yes',
            'sh_outcome50 = { KIND = guard_yard_added }','sh_outcome50 = { KIND = guard_yard_queued }')
-    expect(effects['sh_posture42_rows'].count('has_starbase_flag = sh_port61_empty is_owned_by = prev is_controlled_by = prev')==2,
+    expect(port.count('has_starbase_flag = sh_port61_empty is_owned_by = prev is_controlled_by = prev')==2,
            'Both yard outcomes must refer to the same controlled baseline')
     pieces(effects['sh_port51_drop'],'remove_starbase_flag = sh_port61_empty')
     for n in (567,568):
@@ -1903,40 +1935,26 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
            'timed_flag_days_left = { flag = sh_restore39_due value > 79 }',
            'flag = sh_restore39_lock days = 1','flag = sh_restore39_due days = 80','id = sihaiwater.6391 days = 60')
     pieces(bodies[6391],'timed_flag_days_left = { flag = sh_restore39_due value < 21 }')
-    for signal in ('repair_review', 'lab_short', 'edge_short'):
-        pieces(bridge, 'SIHAI39 '+signal+' '+ticket_suffix)
-        pieces(rust, '"'+signal+'"')
     for good in ('energy','food','minerals','alloys','consumer_goods'):
-        pieces(bridge, 'SIHAI39 yield_'+good+' '+ticket_suffix)
-        pieces(export,'has_country_flag = sh_yield60_'+good,
+        pieces(output,'has_country_flag = sh_yield60_'+good,
                'resource_income_compare = { resource = '+good+' value > 0 }')
         pieces(effects['sh_yield60_clear'],'remove_country_flag = sh_yield60_'+good)
-        pieces(rust,'"yield_'+good+'"')
-        pieces(reviewer,"'yield_"+good+"'")
     for reset in ('sh_forget_projects','sh_displace'):
         pieces(effects[reset],'sh_yield60_clear = yes')
-    pieces(bridge,'has_country_flag = sh_home_fit NOT = { has_country_flag = sh_home_poor }')
-    expect(bridge.count('SIHAI39 bio_hulls ')==1,'Duplicate ship input on food shortage')
+    pieces(output,'has_country_flag = sh_home_fit','NOR = { has_country_flag = sh_home_poor',
+           'country_uses_bio_ships = yes','country_uses_bio_ships = no')
     # Only real, current exchange opportunities can bind a new term.
     pieces(triggers['sh_direction36_exchange_open'],'OR = { sh_coalition = yes sh_new_capital = yes }')
     partner = triggers['sh_trade67_partner']
     pieces(partner,'has_communications = prev has_commercial_pact = prev',
            'prev = { has_communications = prev', 'sh_sensitive_link = { PEER = prev }',
            'sh_disputed = { PEER = prev }','has_country_flag = sh_conf39_private@prev')
-    expect('root' not in partner and 'SIHAI39 joint ' not in bridge, 'Review participant scope or obsolete two-day hearing export')
-    for tag in ('firm','pact','mutual','uncertain','federation','contract','assembly'):
-        pieces(bridge,'SIHAI39 trade_'+tag+' '+ticket_suffix)
-        pieces(rust,'"trade_'+tag+'"')
-    pieces(effects['sh_bridge39_export'],'sh_exchange67_traits = yes','sh_trade67_partner = yes',
+    expect('root' not in partner,'Review participant scope')
+    pieces(effects['sh_c71_trade'],'sh_trade67_partner = yes','sh_new_capital = yes','sh_coalition = yes',
            'prev = { sh_trade67_reciprocal = { PEER = prev } }',
-           'prev = { NOT = { sh_trade67_uncertain = { PEER = prev } } }')
-    pieces(effects['sh_posture42_rows'],'sh_exchange67_traits = yes')
-    for signal in re.findall(r'n\("((?:auth|civic|ethic)_\w+)"\)',rust.split('fn exchange(',1)[1].split('fn choose(',1)[0]):
-        pieces(bridge.split('sh_exchange67_traits = {',1)[1].split('sh_posture42_observe = {',1)[0],
-               'SIHAI39 '+signal+' '+ticket_suffix)
-    pieces(chooser,'let external = exchange(f, ticket);','let Some((_, value)) = external else { continue }')
-    pieces(rust,'if f.contains("trade_firm")','if f.contains("trade_pact")',
-           'inconsistent exchange opportunities','sh_exchange67_accept = {{ PURPOSE = {kind}')
+           'prev = { NOT = { sh_trade67_uncertain = { PEER = prev } } }',
+           'sh_contract = yes','sh_assembly = yes')
+    pieces(regular,'sh_c71_trade = yes','check_variable = { which = sh_c71_trade_pick value > 0 }')
     pieces(effects['sh_exchange67_accept'],'set_country_flag = sh_exchange67_offer_$PURPOSE$',
            'sh_bridge39_accept = { AXIS = exchange }','remove_country_flag = sh_exchange67_offer_$PURPOSE$')
     for kind,other,legal in [('firm','pact','sh_new_capital'),('pact','firm','sh_coalition')]:
@@ -1947,10 +1965,10 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
         pieces(effects['sh_trace44_clear'],'remove_country_flag = sh_exchange67_guide_'+kind)
         pieces(bodies[127],'has_country_flag = sh_bill_'+kind+' has_country_flag = sh_progress_'+kind)
         pieces(bridge,'SIHAI44 EXCHANGE '+kind+' ')
-        pieces(reviewer,"'exchange_"+kind+"'")
+        for verify in ('yes','no'):
+            pieces(bodies[7110],'sh_exchange67_accept = { PURPOSE = '+kind+' VERIFY = '+verify+' }')
     expect(bodies[127].index('flag = sh_progress_pact days') < bodies[127].index('sh_bill44_clear = yes'),
            'Missing assembly update before exchange result')
-    pieces(reviewer,'missing or changed exchange purpose','inconsistent exchange opportunity')
     # A price correction is not evidence of fraud or an undelivered good.
     pieces(bodies[195],'factor = 0 sh_quote67_reserve = no','flag = sh_withheld@from days = 1080',
            'id = sihaiwater.197 days = 8 scopes = { from = root }')
@@ -1988,14 +2006,11 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
     pieces(triggers['sh_course48_feasible'],
            'NOT = { has_country_flag = sh_exchange67_guide_pact } sh_new_capital = yes',
            'NOT = { has_country_flag = sh_exchange67_guide_firm } sh_coalition = yes')
-    pieces(rust,'has("committed") || has("low") || has("fragile")','has("yield_minerals")',
-           '!has("lab_short")','!has("edge_short")','productive_axis(&facts) == Some(axis)',
-           'SIHAI58 SUPPORT {axis} {a} {b} {c} {d}')
-    pieces(chooser,'let supported = productive_axis(f);','score + i32::from(supported == Some(axis))',
-           'if score >= 0 && rank > best')
-    pieces(reviewer,'def supported_input(', "'production_review'", "'production_enacted'")
-    # Re-evaluate the same site, owner and occupation before exporting a
-    # national warning. ROOT at the hearing is the player, not the AI.
+    pieces(output,'has_country_flag = sh_course48_term','has_country_flag = sh_c71_fragile',
+           'has_country_flag = sh_c71_lab_short','has_country_flag = sh_c71_edge_short')
+    pieces(identity,'check_variable = { which = sh_c71_$AXIS$ value > 99 }',
+           'check_variable = { which = sh_c71_yield value = $ID$ }')
+    # Re-evaluate the same site, owner and occupation in the acting country.
     staff = triggers['sh_jobs66_report']
     pieces(staff, 'has_country_flag = sh_jobs66_shift_$GOOD$',
            'resource_income_compare = { resource = $GOOD$ value < 0 }',
@@ -2014,15 +2029,14 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
            'clear_variable = sh_jobs66_base_$GOOD$')
     pairs = [('energy','technician'),('minerals','miner'),('food','farmer'),('alloys','foundry'),('consumer_goods','artisan')]
     for good,job in pairs:
-        pieces(bridge, 'sh_jobs66_report = { GOOD = '+good+' JOB = '+job+' } } log = "SIHAI39 vacant_'+good+' '+ticket_suffix)
+        pieces(output,'sh_jobs66_report = { GOOD = '+good+' JOB = '+job+' } } set_country_flag = sh_c71_vacant_'+good)
         pieces(effects['sh_jobs66_forget'],'remove_country_flag = sh_jobs66_shift_'+good)
-        pieces(rust,'"vacant_'+good+'"')
+        pieces(effects['sh_c71_release'],'remove_country_flag = sh_c71_vacant_'+good)
         pieces(bodies[512],'sh_jobs66_divert = { JOB = '+job+' GOOD = '+good+' }')
     for reset in ('sh_forget_projects','sh_displace'):
         pieces(effects[reset],'sh_jobs66_forget = yes')
     pieces(triggers['sh_jobs66_divert'],'sh_task290_live = no','has_planet_flag = sh_jobs66_divert@root',
            'NOT = { sh_staff28_labour = { JOB = $JOB$ MIN = 50 } }')
-    pieces(reviewer,"'staffing_review'","'staffing_enacted'",'staffing and income evidence disagree')
     pieces(staff, 'sh_jobs66_stable = yes')
     pieces(triggers['sh_jobs66_stable'],'has_building_construction = no','has_current_purge = no',
            'has_orbital_bombardment = no','has_carrier_flag = sh_booking@owner')
@@ -2045,7 +2059,7 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
     for job in ('artisan','foundry'):
         pieces(triggers['sh_cap28_site'],'sh_cap28_worker = { JOB = '+job+' MIN = 200 }')
     for good in ('energy','minerals','food','alloys','consumer_goods'):
-        pieces(bridge, 'has_country_flag = sh_gap32_'+good+' sh_gap32_'+good+' = yes')
+        pieces(civil,'has_country_flag = sh_gap32_'+good+' sh_gap32_'+good+' = yes')
     for branch in ('sh_inspect_industry','sh_specialise_world'):
         pieces(effects[branch],'NOR = { has_planet_flag = sh_staff29_hold has_planet_flag = sh_jobs47_pending }')
     pieces(bodies[330],'has_country_flag = sh_d35_switch_minerals','flag = sh_ore55_deferred days = 100')
@@ -2084,19 +2098,19 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
         for result in ('balanced','short','buffered','redirected','improving','interrupted','unknown'):
             pieces(read(local.parent/'events'/'sihai_outcome.txt').split('id = sihaiwater.569',1)[1],
                    'SIHAI44 COVER '+good+'_'+result+' '+' '.join('[This.sh_cover54_'+f+']' for f in 'abcd'))
-    pieces(chooser,'if has("low")','first_{good}','keep_{good}')
+    pieces(civil,'sh_risk46 = { MONTHS = 12 } } sh_c71_shortage = yes')
     for good in ('energy','food','minerals','consumer_goods'):
-        for tag in ('first_','keep_','ADVICE cover_','VETO cover_'):
+        for tag in ('ADVICE cover_','VETO cover_'):
             pieces(bridge,'SIHAI39 '+tag+good+' '+ticket_suffix)
-        for tag in ('first_', 'keep_', 'cover_'):
-            pieces(rust,'"'+tag+good+'"')
+        pieces(effects['sh_c71_shortage'],'sh_first46 = { GOOD = '+good+' }','has_country_flag = sh_make_'+good)
+        pieces(bodies[7110],'sh_cover54_accept = { AXIS = cover_'+good+' }')
         gate='sh_first46 = { GOOD = '+good+' }'
         pieces(triggers['sh_focus54_current'],'has_country_flag = sh_make_'+good,gate)
         pieces(effects['sh_cover54_accept'],gate,'has_country_flag = sh_offer39_cover_'+good+' } sh_focus34_set_'+good+' = yes')
     for axis in ('home','lab','edge','exchange'):
         pieces(triggers['sh_admission39_'+axis],'NOT = { sh_risk46 = { MONTHS = 12 } }')
-    pieces(chooser, 'has("repair_review")','cost - input_cost.max(staffing_cost) + continuity',
-           '!has("committed") && staffing_gap(f, axis)')
+    for route in ('lab','edge'):
+        pieces(regular,'has_country_flag = sh_c71_'+route+'_delay } subtract_variable = { which = sh_c71_'+route+' value = 2 }')
     # Retire the ambiguous legacy signal even in campaigns imported mid-plan.
     expect('sh_progress_civic' not in state_text and state_text.count('flag = sh_reform49_seen days = 165') == 1,
            'Only a verified civic milestone can record progress')
@@ -2118,38 +2132,39 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
         pieces(bodies[number], 'sh_port51_sample = yes','sh_port51_drop = yes','remove_country_flag = sh_port51_watch')
     for module in ('shipyard','anchorage'):
         pieces(effects['sh_posture42_accept'],'is_starbase_building_module = '+module+' NOT = { has_starbase_module = '+module+' }',
-               'flag = sh_port51_'+module+' days = 84')
-        pieces(effects['sh_posture42_rows'],'has_starbase_flag = sh_port51_'+module+' has_starbase_module = '+module)
+               'flag = sh_port51_'+module+' days = 99')
+        pieces(port,'has_starbase_flag = sh_port51_'+module+' has_starbase_module = '+module)
         pieces(effects['sh_port51_drop'],'remove_starbase_flag = sh_port51_'+module)
-    for path in ('sh_posture42_accept','sh_posture42_rows'):
+    for path in ('sh_posture42_accept','sh_war71_check_port'):
         pieces(effects[path],'is_owned_by = prev is_controlled_by = prev')
-    pieces(effects['sh_posture42_rows'],'sh_outcome50 = { KIND = guard_port_module }')
+    pieces(port,'sh_outcome50 = { KIND = guard_port_module }','sh_port51_drop = yes')
     pieces(effects['sh_posture42_clear'],'remove_country_flag = sh_relief50_bound',
            'remove_country_flag = sh_contact50_seen','remove_country_flag = sh_launch50_seen')
     for field in 'abcd':
         pieces(effects['sh_posture42_accept'],'which = sh_observe50_'+field+' value = sh_ticket39_'+field)
         pieces(effects['sh_posture42_clear'],'clear_variable = sh_observe50_'+field)
-    pieces(effects['sh_posture42_rows'],'has_country_flag = sh_contact50_seen','has_country_flag = sh_home53_recent')
-    pieces(effects['sh_posture42_rows'],
-           'has_country_flag = sh_posture42_press has_country_flag = sh_observe50 has_country_flag = sh_contact50_seen',
+    pieces(war,'has_country_flag = sh_posture42_guard has_country_flag = sh_observe50 has_country_flag = sh_contact50_seen')
+    pieces(compare,'has_country_flag = sh_posture42_press has_country_flag = sh_observe50 has_country_flag = sh_contact50_seen',
+           'sh_war71_arrival = yes')
+    pieces(triggers['sh_war71_arrival'],
            'sh_aid58_bound = yes has_country_flag = sh_aid28_pledged has_country_flag = sh_sortie28_live',
            'has_fleet_flag = sh_sortie28_sent@owner has_fleet_flag = sh_sortie28_arrived@owner is_controlled_by = owner',
            'solar_system = { has_star_flag = sh_sortie28_dest@prev }')
+    evidence = ticket_suffix.replace('ticket39','observe50')
+    log_text = read(local/'scripted_effects'/'sihai_war71.txt')
     for stance in ('press','relief'):
-        evidence = ticket_suffix.replace('ticket39','observe50')
-        pieces(bridge,'SIHAI58 FOLLOW '+stance+' '+evidence+' '+ticket_suffix+'" log = "SIHAI39 prior_'+stance+' '+ticket_suffix)
-        expect(bridge.count('SIHAI39 prior_'+stance+' ')==1,'Only verified follow-through may bias the next review')
+        expect(log_text.count('SIHAI58 FOLLOW '+stance+' '+evidence+' '+ticket_suffix)==1,
+               'Only verified follow-through may bias the next review')
     expect(bodies[566].count('flag = sh_home53_recent days = 100') == 2 and
            'sh_observe50' not in bodies[566].split('immediate =')[0], 'Home alarm must cover both sides without a ticket')
     pieces(triggers['sh_posture42_front'],'sh_war_load = no','has_country_flag = sh_home53_recent',
            'has_country_flag = sh_ground_alert','has_country_flag = sh_home_breached')
     pieces(triggers['sh_posture42_can_relief'],'sh_posture42_front = yes')
-    pieces(effects['sh_posture42_observe'],'sh_loss53 = yes')
+    pieces(compare,'sh_loss53 = yes')
     pieces(triggers['sh_posture42_can_prepare'],'sh_loss53 = no')
     pieces(triggers['sh_posture42_can_repair'],'sh_loss53 = yes')
     pieces(triggers['sh_loss53'],'sh_front41_loss','sh_refit28_due','sh_refit28_build')
-    pieces(bridge,'SIHAI39 home_contact '+ticket_suffix)
-    pieces(rust,'has("home_contact")')
+    pieces(war,'sh_posture42_front = no','sh_posture42_accept = { AXIS = guard }')
     for key in ('sihai_ready','sihai_bio_ready','sihai_port_reserve','sihai_bio_port_reserve'):
         pieces(budget[key],'sh_posture42_guard = yes','sh_posture42_reserve = yes')
         if key.endswith('ready'):
@@ -2160,8 +2175,8 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
             pieces(budget[key], 'used_naval_capacity_percent >= 0.75','NOT = { has_country_flag = sh_port51_watch }')
             pieces(budget[key], 'AND = { used_naval_capacity_percent >= 0.75 NOT = { has_country_flag = sh_war39_rebuild } } sh_guard61_rebuild = yes')
     # A declined call cannot turn into a new appeal later in the quarter.
-    active_call = 'OR = { AND = { has_country_flag = sh_aid28_delivery has_country_flag = sh_call44_wait } has_country_flag = sh_aid28_pledged }'
-    pieces(effects['sh_posture42_observe'], active_call)
+    pieces(war,'has_country_flag = sh_aid28_delivery has_country_flag = sh_call44_wait sh_front64_free = yes',
+           'flag = sh_call44_sampled days = 20')
     pieces(triggers['sh_posture42_can_relief'],
            'OR = { AND = { sh_front64_free = yes has_country_flag = sh_aid28_delivery has_country_flag = sh_call44_wait has_country_flag = sh_call44_sampled } AND = { sh_front64_aid = yes sh_loss53 = no } }')
     pieces(triggers['sh_front64_aid'],'has_country_flag = sh_aid28_pledged has_country_flag = sh_sortie28_live NOR = {')
@@ -2171,38 +2186,44 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
            'Do not consume the delivery before scoring the relief reply')
     expect('sh_call42_recent' not in state_text and 'sh_call44_source' not in state_text,
            'The delivery ticket owns the lifetime of the request')
-    pieces(effects['sh_posture42_observe'], 'sh_front46_clear = yes', 'sh_front46_advantage = yes')
+    pieces(compare,'sh_front46_clear = yes sh_front46_advantage = yes')
     pieces(triggers['sh_front46_clear'], 'any_war_participant', 'is_at_war_with = prev',
            'sh_trend_fresh = { PEER = prev INTEL = relative_fleet }', 'sh_war_load = no')
     pieces(triggers['sh_front46_clear'], 'count_war_participant = { count > 1')
-    pieces(effects['sh_posture42_observe'], 'sh_bold52 = yes')
-    for signal in """auth_democratic auth_oligarchic auth_dictatorial auth_imperial auth_corporate auth_hive auth_machine gestalt turnover ethic_militarist fanatic_militarist ethic_pacifist fanatic_pacifist ethic_materialist fanatic_materialist ethic_spiritualist fanatic_spiritualist ethic_egalitarian fanatic_egalitarian ethic_authoritarian fanatic_authoritarian ethic_xenophile fanatic_xenophile ethic_xenophobe fanatic_xenophobe civic_technocracy civic_crafters civic_merchants civic_death_cult civic_perfection civic_despoilers civic_warriors civic_diplomats civic_purifier civic_swarm civic_terminator civic_assimilator civic_servitor civic_empath civic_introspective war_attacker war_defender war_leader war_partner war_subject""".split():
-        pieces(bridge, 'SIHAI39 '+signal+' '+ticket_suffix)
-        expect(rust.count('"'+signal+'"') >= 2, 'Missing posture input or consumer '+signal)
+    pieces(compare,'sh_bold52 = yes','sh_war71_attacker = yes','sh_war71_defender = yes',
+           'is_war_leader = yes','is_war_leader = no','is_subject = yes','is_gestalt = yes')
+    pieces(triggers['sh_war71_review'],'sh_succession','sh_new_mandate','is_democratic_authority','is_oligarchic_authority')
+    pieces(triggers['sh_war71_industry'],'is_megacorp = yes','civic_crafters','civic_merchant_guilds',
+           'civic_technocracy','civic_machine_introspective')
+    pieces(triggers['sh_war71_total'],'civic_fanatic_purifiers','civic_hive_devouring_swarm','civic_machine_terminator')
+    pieces(compare,'is_imperial_authority','is_dictatorial_authority','is_machine_empire','is_hive_empire',
+           'civic_death_cult','civic_inwards_perfection','civic_barbaric_despoilers','civic_warrior_culture',
+           'civic_diplomatic_corps','civic_machine_assimilator','civic_machine_servitor','civic_hive_empath')
+    for ethic in ('militarist','pacifist','materialist','spiritualist','egalitarian','authoritarian','xenophile','xenophobe'):
+        pieces(compare,'is_'+ethic+' = yes','is_fanatic_'+ethic+' = yes')
+    for side,role in [('attacker','attackers'),('defender','defenders')]:
+        pieces(triggers['sh_war71_'+side],'is_war_participant = { who = prev side = '+role+' }')
     for guard in ('sh_posture42_can_press' ,'sh_posture42_press'):
         pieces(triggers[guard], 'sh_loss53 = no', 'sh_front46_clear = yes', 'sh_posture42_front = yes',
                'OR = { sh_bold52 = yes sh_front46_advantage = yes }')
     pieces(triggers['sh_lab46_occupied'], 'has_any_research_zone = yes',
            'num_assigned_jobs = { job = engineer value > 0 }', 'has_forbidden_jobs = engineer')
     pieces(effects['sh_ticket42_draw'], 'which = sh_ticket39_a min = $MIN$ max = $MAX$ rounded = yes')
-    pieces(rust, '(id[0] < 550) != facts.contains("civil")')
-    pieces(bridge, 'SIHAI39 ROW '+ticket_suffix, 'SIHAI39 DONE '+ticket_suffix)
-    pieces(chooser,' + 2*n(&format!("{axis}_path"))','if has(&format!("{axis}_blocked")) { continue; }')
-    expect(export.count('OR = { has_country_flag = sh_temper31_')==4 and
-           export.count('sh_temper31_')==6 and 'sh_ticket42_draw = { MIN = 100 MAX = 549 } sh_temper31_init = yes' in export and ' + n(&format!("{axis}_temper"))' in chooser,
-           'Review temperament contribution to Rust ranking')
+    pieces(regular,'has_country_flag = sh_temper31_local','has_country_flag = sh_temper31_careful',
+           'has_country_flag = sh_temper31_enterprising','has_country_flag = sh_temper31_measured',
+           'has_country_flag = sh_temper31_outward')
+    pieces(identity,'has_country_flag = sh_path34_$AXIS$ sh_direction34_$AXIS$_support = yes sh_direction34_review = no')
+    for part,value in [('ethic','3'),('civic','3'),('authority','2')]:
+        pieces(identity,'sh_direction34_$AXIS$_'+part+' = yes } change_variable = { which = sh_c71_$AXIS$ value = '+value+' }')
     pieces(triggers['sh_direction34_review'],'sh_new_mandate','sh_bloc_changed','is_democratic_authority')
     for key in ['edge','home','exchange','lab']:
         direction='sh_direction34_'+key
-        for part,value in [('ethic','3'),('civic','3'),('authority','2')]:
+        pieces(regular,'sh_c71_identity = { AXIS = '+key,'NOT = { has_country_flag = sh_skip32_'+key+' }',
+               'sh_admission39_'+key+' = yes')
+        for part in ('ethic','civic','authority'):
             source=direction+'_'+part
-            pieces(export,source+' = yes')
-            pieces(bridge,source+' = yes } log = "SIHAI39 '+key+'_'+part+' '+ticket_suffix+'"')
-            pieces(chooser,' + '+value+'*n(&format!("{axis}_'+part+'"))')
             pieces(triggers[direction+'_support'],source+' = yes')
             expect(not re.search(r'\b(from|root|prev|any_relation|has_country_flag)\b|@',triggers[source]), 'Peer or random input in '+source)
-        pieces(export,'has_country_flag = sh_path34_'+key+' '+direction+'_support = yes sh_direction34_review = no')
-        pieces(bridge,direction+'_support = yes sh_direction34_review = no } log = "SIHAI39 '+key+'_path '+ticket_suffix+'"')
         pieces(own,'set_timed_country_flag = { flag = sh_path34_'+key+' days = 1440 }')
         pieces(effects['sh_aim31_clear'],'remove_country_flag = sh_path34_'+key)
         pieces(effects['sh_propose'],direction+'_support = yes')
@@ -2212,11 +2233,8 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
     expect('remove_country_flag = sh_advice39_' not in effects['sh_aim31_choose'],
            'Same-day project selection lost the accepted direction')
     pieces(bodies[125], 'sh_review47_pending days = 95', 'id = sihaiwater.554 days = 90')
-    pieces(effects['sh_epoch53_reset'], 'sh_bill44_clear = yes', 'sh_trace44_clear = yes', 'remove_country_flag = sh_consult39_rest')
-    for reset in (effects['sh_runtime40_ack'], bodies[550]):
-        pieces(reset, 'sh_epoch53_reset = yes','sh_bridge39_forget = yes')
-        expect(reset.index('sh_epoch53_reset') < reset.index('sh_bridge39_forget'),
-               'A saved trace must never produce a current withdrawal')
+    for forbidden in ('sh_epoch53_reset','sh_bridge39_forget','sh_aim31_choose','sh_posture42_clear','sh_bill44_clear'):
+        expect(forbidden not in bodies[550], 'A load must not replace a saved plan: '+forbidden)
     pieces(effects['sh_bridge39_forget'], 'remove_country_flag = sh_call44_sampled','every_owned_starbase','sh_port51_drop = yes')
     pieces(effects['sh_trace44_clear'], 'remove_country_flag = sh_review47_pending')
     pieces(bodies[554], 'has_global_flag = sh_runtime40_ready', 'has_country_flag = sh_review47_pending',
@@ -3157,9 +3175,10 @@ def check_inbox(game, local, events, callbacks):
             expect(body == ('owned_planets_only = yes icon = decision_resources potential = { '+gate+'} } '
                         'allow = { custom_tooltip = { fail_text = SIHAI_RESYNC_COOLDOWN owner = { '+rest+'} } } '
                         'effect = { hidden_effect = { if = { limit = { '+gate+rest+'} } owner = { '
-                        'set_timed_country_flag = { flag = sh_resync45_rest days = 60 } log = '
-                        'create_message = { type = SIHAI_START localization = SIHAI_RESYNC_WAIT days = 30 target = from } '
-                        '} } } } ai_weight = { weight = 0 }'), 'Review reconnect request: '+body)
+                        'set_timed_country_flag = { flag = sh_resync45_rest days = 60 } '
+                        'if = { limit = { has_global_flag = sh_runtime40_ready } country_event = { id = sihaiwater.551 } } '
+                        'else = { create_message = { type = SIHAI_START localization = SIHAI_RUNTIME_REQUIRED days = 30 target = from } } '
+                        '} } } } ai_weight = { weight = 0 }'), 'Review local status decision: '+body)
             continue
         journal = key == 'decision_sihai_journal'
         extra = 'owner = { sh_journal39_available = yes } ' if journal else ''
@@ -3304,8 +3323,8 @@ def check(game, docs):
         commands,hits=re.subn(r'check_variable_arithmetic\s*=\s*\{\s*'+rule+r'\s*\}',
                               'check_variable_arithmetic = { }', commands)
         expect(hits==1,'Review conditional fleet capacity arithmetic')
-    # Only the eight known country ticket draws may consume min/max/rounded
-    # as parameters. Retain the effect itself for the normal spelling check.
+    # Only proposal identifiers and the one saved quarter slot may use
+    # random-value parameters. Keep the effect name for the spelling check.
     signature = re.search(
         r'(?m)^set_variable_to_random_value = \{ which = <some_variable> min = -100 '
         r'max = 100 rounded = yes/no \}\s*^Supported Scopes: ([^\r\n]+)',
@@ -3314,20 +3333,14 @@ def check(game, docs):
            'Review documented random-value syntax and country scope')
     draw = re.compile(
         r'\bset_variable_to_random_value\s*=\s*\{\s*which\s*=\s*'
-        r'(sh_(?:runtime40|ticket39)_[abcd])\s+min\s*=\s*(?:100|\$MIN\$)\s+'
-        r'max\s*=\s*(?:999|\$MAX\$)\s+rounded\s*=\s*yes\s*\}')
-    expected_draws = []
-    for module, prefix in [('runtime','runtime40'),('bridge','ticket39')]:
-        expected = sorted('sh_'+prefix+'_'+key for key in 'abcd')
-        path = local/'scripted_effects'/('sihai_'+module+'.txt')
-        expect(sorted(draw.findall(read(path))) == expected,
-               'Review ticket bounds, rounding or variables in '+path.name)
-        for key in expected:
-            bounds = '$MIN$ max = $MAX$' if key == 'sh_ticket39_a' else '100 max = 999'
-            expect('which = '+key+' min = '+bounds+' rounded = yes' in read(path), 'Invalid bounds for '+key)
-        expected_draws.extend(expected)
-    expect(sorted(draw.findall(commands)) == sorted(expected_draws)
-           and len(re.findall(r'\bset_variable_to_random_value\s*=', commands)) == len(expected_draws),
+        r'(\w+)\s+min\s*=\s*(\S+)\s+max\s*=\s*(\S+)\s+rounded\s*=\s*yes\s*\}')
+    draws = [('sh_ticket39_a','$MIN$','$MAX$')] + [('sh_ticket39_'+c,'100','999') for c in 'bcd']
+    slot = [('sh_n71_slot','1','6')]
+    expect(sorted(draw.findall(read(local/'scripted_effects'/'sihai_bridge.txt'))) == draws
+           and draw.findall(read(ROOT/'events'/'sihai_national71.txt')) == slot,
+           'Review country draws, bounds and scheduling')
+    expect(sorted(draw.findall(commands)) == sorted(draws + slot)
+           and len(re.findall(r'\bset_variable_to_random_value\s*=', commands)) == len(draws + slot),
            'Unexpected random-value draw or malformed ticket')
     commands = draw.sub('set_variable_to_random_value = { }', commands)
     assigned = re.compile(r'\bnum_pops_assigned_to_job\s*=\s*\{\s*pop_group\s*=\s*prev\s+value\s*(>=\s*50|>\s*0)\s*\}')

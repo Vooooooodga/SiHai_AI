@@ -141,6 +141,7 @@ for output, suffixes in {
         for prefix in ('any','count','every','random'):
             ITER[prefix+'_'+suffix]=output
 ITER['pop_amount_percentage']='pop_group'
+ITER['every_playable_country']='country'
 
 # FROM scopes described by common/on_actions/00_on_actions.txt. No guesses
 # for optional resolution targets, multiple alternative types, or omitted data.
@@ -472,147 +473,16 @@ def check_scopes(mod, docs, base):
         walk(body,('planet',),('planet','country'),{},key,key)
     if seen != manual.keys():
         raise ValueError('Missing manual decisions: '+str(sorted(manual.keys()-seen)))
-    # Date commands run on the human country. The receiver is THIS inside
-    # every_country, while ROOT remains the human. This is a static contract,
-    # not evidence that the game executed the generated files.
-    sidecar=Path(__file__).resolve().parents[1]/'sidecar'
-    schedule=read(sidecar/'schedule.rs')
-    heartbeat=read(sidecar/'heartbeat.rs')
-    bridge=read(sidecar/'bridge.rs')
-    for text,expected in (
-            (schedule,{'sh_runtime40_ping','sh_runtime68_expire','sh_runtime69_wait','sh_runtime69_close'}),
-            (heartbeat,{'sh_runtime40_ack','sh_runtime65_check','sh_probe70_check'}),
-            (bridge,{'sh_player28','sh_runtime68_match','sh_runtime40_clear','sh_ticket39','sh_ticket39_','sh_bridge39_accept','sh_site63_accept','sh_exchange67_accept','sh_question62_accept','sh_cover54_accept','sh_posture42_accept'})):
-        actual=set(re.findall(r'\bsh_\w+',text))
-        if actual!=expected:
-            raise ValueError('Review Rust entry points: '+str(sorted(expected^actual)))
-    if ('effect sh_runtime40_ping = yes' not in schedule or '.16 = ' in schedule
-            or 'sh_runtime40_ack = {{ A = {a} B = {b} C = {c} D = {d} ANNUAL = {annual} QUARTERLY = {quarterly} PARTIAL = {partial} MANUAL = {manual} RESET = {reset} }}' not in heartbeat
-            or 'every_country = { limit = { has_country_flag = sh_ticket39 is_ai = yes }' not in bridge
-            or '{effect} = {{ AXIS = {axis} }}' not in bridge):
-        raise ValueError('Review Rust command scopes and argument bindings')
-    civil=('home','lab','edge','exchange')
-    covers=('cover_energy','cover_food','cover_minerals','cover_consumer_goods')
-    if (set(re.findall(r'"(cover_\w+)"',bridge)) != set(covers)
-            or 'if axis.starts_with("cover_") { "sh_cover54_accept" }' not in bridge):
-        raise ValueError('Review Rust cover decision domain')
-    postures=('repair' ,'supply','hold','prepare','guard','relief','press')
-    # Keep civilian production labels out of the military decision domain.
-    selector,civilian=bridge.split('fn posture(',1)[1].split('fn staffing_gap(',1)
-    staffing,feedback=civilian.split('fn productive_axis(',1)
-    if (set(re.findall(r'"vacant_(\w+)"',staffing))!={'food','minerals','alloys','energy','consumer_goods'}
-            or 'staffing_gap(' in selector or '"vacant_' in selector
-            or 'staffing_gap(f, kind)' not in feedback or 'conflicting staffing evidence' not in feedback):
-        raise ValueError('Review civil staffing inputs and military isolation')
-    feedback=feedback.split('fn choose(',1)[0]
-    if (set(re.findall(r'Some\("(\w+)"\)',feedback))!={'home','lab','edge'}
-            or set(re.findall(r'"yield_(\w+)"',feedback))!={'food','minerals','alloys','energy','consumer_goods'}
-            or 'productive_axis(' in selector):
-        raise ValueError('Review production feedback domain')
-    # Only a confirmed quarter can be recorded as a missed return.
-    if ('calendar.advance((year,month),self)?' not in heartbeat
-            or 'calendar.check_gap(self)?' not in heartbeat
-            or schedule.count('self.settle(slot,lease)?')!=2
-            or 'if !lease.authorized(slot.0,slot.1)' not in schedule
-            or 'self.missed_batch && all_lost' not in schedule
-            or 'let all_lost = missing && self.accepted+self.vetoed==0;' not in schedule
-            or '(message.contains(". SIHAI39 END ") || message.contains(". SIHAI65 PROBE ")) && runtime.exited()?' not in schedule
-            or 'if !rows.is_empty()' not in schedule or 'if self.reported_rows!=Some(rows.len())' not in schedule
-            or 'self.reported_rows == Some(0)' not in schedule
-            or 'if self.expired { return Err("return deadline passed without consumption"); }' not in schedule):
-        raise ValueError('Review quarter authorization and final-drain handling')
-    choices=set(re.findall(r'(?:\{\s*|return\s+|ticket\[\d\],\s*)"(\w+)"',selector))
-    if (tuple(re.findall(r'"(\w+)"',bridge.split('const AXES:',1)[1].split('];',1)[0]))!=civil
-            or choices!=set(postures)):
-        raise ValueError('Review Rust decision domains')
-    def direct(name,stack,args):
-        if name not in changes or name not in defs:
-            raise ValueError('Missing bridge effect: '+name)
-        walk(defs[name],stack,('country',),args,'Rust / '+name,name)
-    direct('sh_runtime40_ping',('country',),{})
-    for effect,day in [('sh_runtime69_wait',15),('sh_runtime69_close',21)]:
-        direct(effect,('country',),{})
-        if f'.{day} = \\"effect {effect} = yes\\"' not in schedule:
-            raise ValueError('Missing connection deadline check')
-    if (schedule.count('effect_file sihai40_{year}_{month}.txt')!=2
-            or schedule.count('effect_file sihai39_{year}_{month}.txt')!=2
-            or not all(f'.{day} = \\"effect_file sihai39_{{year}}_{{month}}.txt\\"' in schedule for day in (28,29))
-            or 'if d>=2 && d<29' not in schedule
-            or 'if d>=2 && d<20' not in schedule
-            or 'self.sample_day!=Some(day)' not in schedule
-            or 'if !lease.same_export_day(year,month,day)' not in schedule
-            or 'self.ack_day==Some(d)' not in heartbeat
-            or '!self.missed && (day==20 || day==14 && !self.waiting)' not in heartbeat):
-        raise ValueError('Review single-use activation and one import per quarter')
-    direct('sh_runtime68_expire',('country',),{})
-    direct('sh_runtime40_clear',('country',),{})
-    grant='sh_player28 = yes sh_runtime68_match = {{ A = {a} B = {b} C = {c} D = {d} ROWS = {size} }}'
-    if ('sh_runtime68_match' not in conditions or grant not in bridge
-            or not bridge.index(grant)<bridge.index('sh_runtime40_clear = yes')<bridge.index('SIHAI58 PLAN')
-            or '.30 = \\"effect sh_runtime68_expire = yes\\"' not in schedule
-            or 'self.counts.matched_plans += 1' not in schedule
-            or 'if !self.import_started || !self.imported || !self.pending.is_empty()' not in schedule):
-        raise ValueError('Review one-use return authorization and count verification')
-    for n in ('0','512'):
-        walk(defs['sh_runtime68_match'],('country',),('country',),dict(dict.fromkeys('ABCD','100'),ROWS=n),
-             'Rust / sh_runtime68_match','sh_runtime68_match')
-    direct('sh_runtime65_check',('country',),dict.fromkeys('ABCD','100'))
-    probe = heartbeat.split('fn probe(',1)[1].split('pub(super) fn line(',1)[0]
-    if (set(re.findall(r'\bsh_\w+',probe)) != {'sh_runtime65_check','sh_probe70_check'}
-            or not probe.index('has_country_flag = sh_probe70_check') < probe.index('remove_country_flag = sh_probe70_check') < probe.index('SIHAI65 RETURN {a}')
-            or 'check.phase==Phase::Returned && check.slot.0*12+check.slot.1+1==now' not in heartbeat
-            or 'check.slot!=(year,month) || check.id!=ticket(fields)?' not in probe
-            or 'quarterly && matches!(day,28|29) && check.phase==Phase::Echoed' not in probe
-            or 'if !matches!(day,28|29) || self.due!=slot' not in schedule
-            or '*self.import_day.get_or_insert(day)!=day' not in schedule
-            or 'if d==30 && self.current.is_none() && self.import_day.is_none()' not in schedule
-            or 'possible && check.phase==Phase::Sent' not in probe
-            or 'sihai39_{year}_{month}.txt line: 1' not in probe
-            or 'SIHAI65 RETURN {a} {b} {c} {d}' not in probe
-            or 'if calendar.probe_needed && !restored' not in heartbeat
-            or 'self.check.is_none() && self.confirmed ==' not in heartbeat
-            or 'if self.probe_needed { return Err("return path still unconfirmed at shutdown")' not in schedule
-            or 'lease.awaiting(year,month,id)' not in schedule
-            or 'SIHAI65_HELD' not in schedule):
-        raise ValueError('Review diagnostic-only recovery, proof ordering and withheld exports')
-    if (heartbeat.count('calendar.probe_needed = false;') != 1
-            or 'calendar.probe_needed = false;' not in heartbeat.partition('token.strip_prefix("ACK ")')[2]
-            or 'line.strip_suffix(". SIHAI43 REANCHOR")' not in heartbeat
-            or 'self.reset_day!=self.reset_pending.then_some(day)' not in heartbeat
-            or 'self.recovery_ack!=calendar.probe_needed' not in heartbeat
-            or 'calendar.claim_request((year,month),id)?' not in heartbeat
-            or 'self.requests.insert((slot,id))' not in schedule
-            or 'state.discard_timeline(&lease)?' not in schedule
-            or 'interrupted_quarters=' not in schedule or 'superseded_proposals=' not in schedule
-            or schedule.count('!from_order_file(prefix,year,month)') != 3
-            or 'line.split_once(". SIHAI58 PLAN ")' not in schedule
-            or 'if !self.import_started && !self.imported && self.pending.is_empty()' not in schedule
-            or 'lease.completed(last)' in schedule):
-        raise ValueError('Review timeline invalidation, missing ACK or partial order import')
-    for annual,quarterly in [('yes','no'),('no','yes'),('no','no')]:
-        direct('sh_runtime40_ack',('country',),dict(dict.fromkeys('ABCD','100'),
-               ANNUAL=annual,QUARTERLY=quarterly,PARTIAL='yes',MANUAL='yes',RESET='yes'))
-    if 'sh_player28' not in conditions:
-        raise ValueError('Missing human country guard')
-    walk(defs['sh_player28'],('country',),('country',),{},'Rust / sh_player28','sh_player28')
-    loc=('sidecar/bridge.rs',bridge.count('\n',0,bridge.index('every_country ='))+1)
-    gate=[Statement('has_country_flag','=','sh_ticket39',loc),Statement('is_ai','=','yes',loc)]
-    walk([Statement('every_country','=',[Statement('limit','=',gate,loc)],loc)],
-         ('country',),('country',),{},'Rust / delivery','effect')
-    for name,axes in [('sh_bridge39_accept',civil),('sh_question62_accept',civil),('sh_cover54_accept',covers),('sh_posture42_accept',postures)]:
-        for axis in axes:
-            direct(name,('country','country'),{'AXIS':axis})
-    exchange=bridge.split('fn exchange(',1)[1].split('fn choose(',1)[0]
-    if (set(re.findall(r'Some\(\(.*?,"(\w+)"\)\)',exchange))!={'firm','pact'}
-            or 'if axis == "exchange"' not in bridge
-            or 'sh_exchange67_accept = {{ PURPOSE = {kind} VERIFY = {verify} }}' not in bridge):
-        raise ValueError('Review exchange branch and possible instructions')
-    for purpose in ('firm','pact'):
-        for verify in ('no','yes'):
-            direct('sh_exchange67_accept',('country','country'),{'PURPOSE':purpose,'VERIFY':verify})
-    for project in ('colony','post','mega','claim'):
-        for verify in ('no','yes'):
-            direct('sh_site63_accept',('country','country'),{'PROJECT':project,'VERIFY':verify})
+    # The only producer of civil and military plans is the scheduled
+    # country pulse. Never bind this graph to the player's UI selection.
+    pulses=[(hook,name) for file in (common/'on_actions').glob('*.txt')
+            for hook,b,d in blocks(source(file)) if not d
+            for name in re.findall(r'\bsihaiwater\.(?:125|710[012]|7110)\b',b)]
+    if pulses != [('on_monthly_pulse_country','sihaiwater.7100')]:
+        raise ValueError('Unexpected strategy entry points: '+repr(pulses))
+    for n in (125,7100,7101,7102,7110):
+        if events['sihaiwater.'+str(n)][0]!='country':
+            raise ValueError('Plan must run on a country: '+str(n))
     # Follow explicitly typed event edges only. A callback missing FROM data
     # cannot establish what object will be present during gameplay.
     for pending in (work,deque((k,()) for k in events)):

@@ -22,13 +22,16 @@ sh_end_conversion = {
 }
 
 sh_reopen = {
+    remove_country_flag = sh_n71_hearing
     sh_adapt39_retire = yes
     sh_bridge39_forget = yes
     remove_country_flag = sh_consult39_rest
     remove_country_flag = sh_appeal48_live
     sh_mask45_clear = yes
     remove_country_flag = sh_arm43_ready
-    sh_aim31_clear = yes
+    # Revoke the execution mandate now. A reform or a temporary war need
+    # not erase an unexpired national goal. Recheck it before spending.
+    if = { limit = { has_country_flag = sh_retired } sh_aim31_clear = yes }
     sh_writ28_cancel = yes
     # Callers handle campaign identity before clearing national plans.
     if = { limit = { has_country_flag = sh_retired } sh_bond28_retire = yes }
@@ -301,6 +304,12 @@ sh_adopt65_bind = {
 
 # Shared with the monthly fallback. No policy, border or player order changes.
 sh_retire28 = {
+    remove_country_flag = sh_n71_pending
+    remove_country_flag = sh_n71_quarter
+    remove_country_flag = sh_n71_hearing
+    remove_country_flag = sh_n71_committed
+    remove_country_flag = sh_n71_callback
+    clear_variable = sh_n71_slot
     remove_country_flag = sh_start
     remove_country_flag = sh_campaign_028
     set_country_flag = sh_retired

@@ -54,8 +54,11 @@ country_event = {
                 limit = { has_country_flag = sh_d35_ready is_difficulty = 0 }
                 random_list = {
                     80 = {
-                        if = { limit = { has_country_flag = sh_plan_live } sh_end_plan = yes }
-                        sh_aim31_clear = yes
+                        if = {
+                            limit = { NOR = { has_country_flag = sh_n71_committed sh_task290_live = yes } }
+                            if = { limit = { has_country_flag = sh_plan_live } sh_end_plan = yes }
+                            sh_aim31_clear = yes
+                        }
                         log = "SIHAI SUCCESSION reconsider [Root.GetName]"
                     }
                     20 = { log = "SIHAI SUCCESSION retain [Root.GetName]" }
@@ -432,6 +435,7 @@ country_event = {
         # Preserve a late commitment across the annual boundary. The monthly
         # crisis handler still owns cancellation and the original review runs.
         OR = { sh_task290_live = no sh_task290_crisis = yes }
+        OR = { NOT = { has_country_flag = sh_n71_committed } sh_task290_crisis = yes }
     }
     immediate = {
         set_timed_country_flag = { flag = sh_cycle_lock days = 320 }

@@ -1,0 +1,57 @@
+# These checks describe the deciding country. No foreign resource or fleet
+# inspection. Enemy comparisons are made by sh_front46_clear and its guards.
+sh_war71_review = {
+    OR = { has_country_flag = sh_succession has_country_flag = sh_new_mandate }
+    OR = { is_democratic_authority = yes is_oligarchic_authority = yes }
+}
+
+sh_war71_industry = {
+    OR = {
+        is_megacorp = yes
+        is_materialist = yes
+        is_fanatic_materialist = yes
+        has_valid_civic = civic_merchant_guilds
+        has_valid_civic = civic_free_traders
+        has_valid_civic = civic_crafters
+        has_valid_civic = civic_corporate_crafters
+        has_valid_civic = civic_technocracy
+        has_valid_civic = civic_machine_introspective
+    }
+}
+
+sh_war71_preserve = {
+    sh_risk46 = { MONTHS = 24 }
+    OR = { sh_bold52 = no sh_war71_industry = yes sh_war71_review = yes }
+}
+
+sh_war71_total = {
+    OR = {
+        has_valid_civic = civic_fanatic_purifiers
+        has_valid_civic = civic_hive_devouring_swarm
+        has_valid_civic = civic_machine_terminator
+    }
+}
+
+# One current war. Orientation only applies to our own active role.
+sh_war71_attacker = {
+    any_war = { is_war_participant = { who = prev side = attackers } }
+}
+sh_war71_defender = {
+    any_war = { is_war_participant = { who = prev side = defenders } }
+}
+
+# Observe the exact pledged force at the requested destination. A fleet
+# merely having been selected last quarter is insufficient.
+sh_war71_arrival = {
+    sh_adopt65_changed = no
+    sh_aid58_bound = yes
+    has_country_flag = sh_aid28_pledged
+    has_country_flag = sh_sortie28_live
+    any_owned_fleet = {
+        has_fleet_flag = sh_sortie28_sent@owner
+        has_fleet_flag = sh_sortie28_arrived@owner
+        is_controlled_by = owner
+        exists = solar_system
+        solar_system = { has_star_flag = sh_sortie28_dest@prev }
+    }
+}

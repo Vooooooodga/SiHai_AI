@@ -1,0 +1,27 @@
+# The authorisation still has only one purpose even while the old project
+# is protected across a vote. Reject ambiguous legacy flags before bidding.
+sh_bill71_single = {
+    OR = {
+        AND = { has_country_flag = sh_bill_civic NOR = { has_country_flag = sh_bill_lab has_country_flag = sh_bill_site has_country_flag = sh_bill_claim has_country_flag = sh_bill_firm has_country_flag = sh_bill_pact } }
+        AND = { has_country_flag = sh_bill_lab NOR = { has_country_flag = sh_bill_civic has_country_flag = sh_bill_site has_country_flag = sh_bill_claim has_country_flag = sh_bill_firm has_country_flag = sh_bill_pact } }
+        AND = { has_country_flag = sh_bill_site NOR = { has_country_flag = sh_bill_civic has_country_flag = sh_bill_lab has_country_flag = sh_bill_claim has_country_flag = sh_bill_firm has_country_flag = sh_bill_pact } }
+        AND = { has_country_flag = sh_bill_claim NOR = { has_country_flag = sh_bill_civic has_country_flag = sh_bill_lab has_country_flag = sh_bill_site has_country_flag = sh_bill_firm has_country_flag = sh_bill_pact } }
+        AND = { has_country_flag = sh_bill_firm NOR = { has_country_flag = sh_bill_civic has_country_flag = sh_bill_lab has_country_flag = sh_bill_site has_country_flag = sh_bill_claim has_country_flag = sh_bill_pact } }
+        AND = { has_country_flag = sh_bill_pact NOR = { has_country_flag = sh_bill_civic has_country_flag = sh_bill_lab has_country_flag = sh_bill_site has_country_flag = sh_bill_claim has_country_flag = sh_bill_firm } }
+    }
+}
+
+# A civilian hearing can be postponed without abandoning the direction.
+# Domestic survival and wartime responses never wait for this hearing.
+sh_national71_free = {
+    sh_mode30_civil = yes
+    NOR = {
+        has_country_flag = sh_n71_committed
+        has_country_flag = sh_vote_open
+        has_country_flag = sh_counting
+        has_country_flag = sh_debate
+        has_country_flag = sh_review47_pending
+        has_country_flag = sh_cycle_lock
+        has_country_flag = sh_consult39_rest
+    }
+}

@@ -14,7 +14,7 @@ country_event = {
     immediate = {
         set_country_flag = sh_campaign_028
         sh_d35_init = yes
-        # 0.26 used sh_start alone. First ACK can precede monthly .6.
+        # 0.26 used sh_start alone. Loading can precede monthly .6.
         # Only initialize missing state, preserving valid timers and plans.
         if = {
             limit = {
@@ -55,7 +55,7 @@ country_event = {
                 }
             }
         }
-        log = "SIHAI UPGRADE 0.70.0 [Root.GetName] resumed"
+        log = "SIHAI UPGRADE 0.71.0 [Root.GetName] resumed"
         if = {
             limit = { NOT = { has_global_flag = sh_upgrade28_notice } }
             set_global_flag = sh_upgrade28_notice
@@ -84,8 +84,7 @@ country_event = {
 }
 
 # Vanilla supplies only the newly selected country. Do not infer a former
-# owner. A same-month handoff can precede the first ACK, outlast the last
-# one, or occur while waiting 14 days for a newly created country to settle.
+# owner. A handoff may occur during the 14-day wait for a new country.
 country_event = {
     id = sihaiwater.389
     hide_window = yes
@@ -114,7 +113,7 @@ country_event = {
 }
 
 # A pre-arbiter campaign may already have sh_campaign_028 but no mode.
-# Recalibrate parameters once per activation without advancing a live
+# Recalibrate parameters once per load without advancing a live
 # monthly review, resetting cooldowns, or granting resources.
 country_event = {
     id = sihaiwater.553

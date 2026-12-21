@@ -1,5 +1,7 @@
 # 四海 AI · 中文说明
 
+> 当前四海使用[游戏内三层决策](research/NATIVE-071.zh.md)。长期目标、有限状态机与执行复查均由本地脚本负责。取消外置 Rust 和多线程插件依赖。旧版实测不计入当前版验收。
+
 > **当前开发都在 main。** [本次改动与测试](CURRENT.zh.md) · [上次实机记录](experiments/exchange/README.md) · [65 项需求](research/REQUIREMENTS.zh.md) · [朋友试用](FRIENDS.zh.md)
 
 ## 早期版本记录（保留原测试条件）

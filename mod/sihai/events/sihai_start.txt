@@ -1,15 +1,17 @@
 namespace = sihaiwater
 
-# These two events only display a local receipt. They must never enroll a human.
+# A new game's human country enables the session once. AI registration
+# and difficulty setup in .1 do not depend on country enumeration order.
 country_event = {
     id = sihaiwater.221
     hide_window = yes
     is_triggered_only = yes
     trigger = { is_multiplayer = no is_ai = no is_country_type = default }
     immediate = {
+        sh_runtime71_begin = yes
         sh_runtime40_reset = yes
-        set_country_flag = sh_runtime40_first
-        log = "SIHAI START 0.70.0 single player"
+        set_timed_country_flag = { flag = sh_runtime40_first days = 3 }
+        log = "SIHAI START 0.71.0 single player"
         country_event = { id = sihaiwater.222 days = 1 }
     }
 }
@@ -17,38 +19,44 @@ country_event = {
     id = sihaiwater.222
     hide_window = yes
     is_triggered_only = yes
-    trigger = { is_multiplayer = no is_ai = no is_country_type = default }
+    trigger = { sh_player28 = yes }
     immediate = {
+        sh_status45_online = yes
         if = {
-            limit = { NOT = { has_global_flag = sh_runtime40_ready } }
-            create_message = { type = SIHAI_START localization = SIHAI_RUNTIME_REQUIRED days = 14 target = root }
+            limit = { has_country_flag = sh_runtime40_first }
+            remove_country_flag = sh_runtime40_first
+            country_event = { id = sihaiwater.551 }
         }
     }
 }
 
-# 4.6.2 load callback has no ROOT. Only restore already enrolled countries.
+# 4.6.2 supplies no country ROOT on load. Resolve each party through the
+# campaign, independent of the current selection. Never reroll a valid
+# objective, reset elected roles, or renew a project merely for loading.
 event = {
     id = sihaiwater.550
     hide_window = yes
     is_triggered_only = yes
+    trigger = { is_multiplayer = no }
     immediate = {
-        log = "SIHAI43 RESUME"
-        remove_global_flag = sh_runtime45_session
-        remove_global_flag = sh_runtime40_ready
+        log = "SIHAI NATIVE RESUME 0.71.0"
+        sh_runtime71_begin = yes
         every_country = {
             limit = { is_country_type = default }
             if = {
-                limit = { is_ai = no is_multiplayer = no }
+                limit = { is_ai = no }
                 sh_runtime40_reset = yes
-                # Revoke an AI registration inherited by the player before
-                # the next monthly pulse, including an outstanding invitation.
                 country_event = { id = sihaiwater.389 }
                 country_event = { id = sihaiwater.222 days = 1 }
             }
-            if = {
-                limit = { has_country_flag = sh_start }
-                sh_epoch53_reset = yes
-                sh_bridge39_forget = yes
+            else_if = {
+                limit = { sh_active = yes }
+                sh_bridge39_clear = yes
+                if = {
+                    limit = { has_country_flag = sh_campaign_028 }
+                    country_event = { id = sihaiwater.553 }
+                }
+                else = { country_event = { id = sihaiwater.307 } }
             }
         }
     }
@@ -71,33 +79,12 @@ country_event = {
     option = { name = SIHAI_INBOX_CLOSE default_hide_option = yes }
 }
 
-# A renewal suppresses the previous check. Load reset, a late PING or
-# the first expiry notice already clears the latch, preventing repeats.
+# Compatibility only. Some old saves already scheduled this callback.
+# Consume no local plan and never display an obsolete expiry message.
 country_event = {
     id = sihaiwater.552
-    title = SIHAI_RUNTIME_EXPIRED_TITLE
-    desc = SIHAI_RUNTIME_EXPIRED
-    picture = GFX_evt_diplomatic_visit
+    hide_window = yes
     is_triggered_only = yes
-    trigger = {
-        is_multiplayer = no
-        is_ai = no
-        is_country_type = default
-        has_country_flag = sh_runtime40_announced
-        NOT = { has_global_flag = sh_runtime40_ready }
-    }
-    abort_trigger = {
-        OR = {
-            has_global_flag = sh_runtime40_ready
-            is_multiplayer = yes
-            is_ai = yes
-            NOT = { is_country_type = default }
-        }
-    }
-    immediate = {
-        remove_country_flag = sh_runtime40_announced
-        sh_status45_offline = yes
-        log = "SIHAI RUNTIME confirmation expired"
-    }
-    option = { name = SIHAI_INBOX_CLOSE default_hide_option = yes }
+    trigger = { is_multiplayer = no is_ai = no is_country_type = default }
+    immediate = { remove_country_flag = sh_runtime40_announced }
 }

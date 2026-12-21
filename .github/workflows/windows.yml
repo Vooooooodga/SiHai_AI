@@ -1,34 +1,30 @@
-name: Windows x64 playtest
+name: Sihai AI portable mod
 on:
   workflow_dispatch:
   push:
     branches: [main]
     paths:
       - 'mod/**'
-      - 'sidecar/**'
-      - 'run-playtest.cmd'
-      - 'tools/package_playtest.py'
-      - 'PLAYTEST.zh.md'
+      - 'tools/check_loading.py'
+      - 'tools/package*.py'
       - '.github/workflows/windows.yml'
 permissions:
   contents: read
 jobs:
   package:
-    runs-on: windows-2022
-    timeout-minutes: 12
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Compile native x64 coordinator and package without running it
-        shell: pwsh
-        run: |
-          rustc --version --verbose
-          rustc --edition=2021 --target x86_64-pc-windows-msvc -C target-cpu=x86-64 -C opt-level=2 sidecar/bridge.rs -o SihaiAI.exe
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python -B tools/package_playtest.py SihaiAI-Windows-x64.zip --windows-exe SihaiAI.exe
+      - name: Check game scripts
+        run: python3 -B tools/check_loading.py
+      - name: Package the current mod
+        run: python3 -B tools/package_playtest.py SihaiAI.zip
       - uses: actions/upload-artifact@v4
         with:
-          name: Windows-x64
-          path: SihaiAI-Windows-x64.zip
+          name: SihaiAI
+          path: SihaiAI.zip
           if-no-files-found: error
+          compression-level: 0

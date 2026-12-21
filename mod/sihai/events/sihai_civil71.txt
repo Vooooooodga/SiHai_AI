@@ -1,0 +1,112 @@
+namespace = sihaiwater
+
+# Country pulse or scheduled country event only. No selection-dependent
+# entry points. Choose and dispatch in one event. The accepted plan still
+# needs an independent national decision and later outcome checks.
+country_event = {
+    id = sihaiwater.7110
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        sh_028_active = yes
+        is_nomadic = no
+        sh_mode30_civil = yes
+        NOT = { has_country_flag = sh_consult39_rest }
+    }
+    immediate = {
+        sh_civil71_plan = yes
+        # Local hearing only. No re-roll if a chosen proposal is vetoed.
+        if = {
+            limit = { check_variable = { which = sh_c71_choice value = 0 } }
+            log = "SIHAI71 CIVIL defer [This.sh_ticket39_a] [This.sh_ticket39_b] [This.sh_ticket39_c] [This.sh_ticket39_d]"
+            sh_bridge39_clear = yes
+        }
+        else_if = {
+            limit = { check_variable = { which = sh_c71_choice value = 5 } }
+            sh_cover54_accept = { AXIS = cover_energy }
+        }
+        else_if = {
+            limit = { check_variable = { which = sh_c71_choice value = 6 } }
+            sh_cover54_accept = { AXIS = cover_food }
+        }
+        else_if = {
+            limit = { check_variable = { which = sh_c71_choice value = 7 } }
+            sh_cover54_accept = { AXIS = cover_minerals }
+        }
+        else_if = {
+            limit = { check_variable = { which = sh_c71_choice value = 8 } }
+            sh_cover54_accept = { AXIS = cover_consumer_goods }
+        }
+        else_if = {
+            limit = { check_variable = { which = sh_c71_choice value = 1 } }
+            if = { limit = { has_country_flag = sh_c71_verify } sh_question62_accept = { AXIS = home } }
+            else = { sh_bridge39_accept = { AXIS = home } }
+        }
+        else_if = {
+            limit = { check_variable = { which = sh_c71_choice value = 2 } }
+            if = { limit = { has_country_flag = sh_c71_verify } sh_question62_accept = { AXIS = lab } }
+            else = { sh_bridge39_accept = { AXIS = lab } }
+        }
+        else_if = {
+            limit = {
+                check_variable = { which = sh_c71_choice value = 3 }
+                check_variable = { which = sh_c71_site value = 1 }
+            }
+            if = { limit = { has_country_flag = sh_c71_verify } sh_site63_accept = { PROJECT = colony VERIFY = yes } }
+            else = { sh_site63_accept = { PROJECT = colony VERIFY = no } }
+        }
+        else_if = {
+            limit = {
+                check_variable = { which = sh_c71_choice value = 3 }
+                check_variable = { which = sh_c71_site value = 2 }
+            }
+            if = { limit = { has_country_flag = sh_c71_verify } sh_site63_accept = { PROJECT = post VERIFY = yes } }
+            else = { sh_site63_accept = { PROJECT = post VERIFY = no } }
+        }
+        else_if = {
+            limit = {
+                check_variable = { which = sh_c71_choice value = 3 }
+                check_variable = { which = sh_c71_site value = 3 }
+            }
+            if = { limit = { has_country_flag = sh_c71_verify } sh_site63_accept = { PROJECT = mega VERIFY = yes } }
+            else = { sh_site63_accept = { PROJECT = mega VERIFY = no } }
+        }
+        else_if = {
+            limit = {
+                check_variable = { which = sh_c71_choice value = 3 }
+                check_variable = { which = sh_c71_site value = 4 }
+            }
+            if = { limit = { has_country_flag = sh_c71_verify } sh_site63_accept = { PROJECT = claim VERIFY = yes } }
+            else = { sh_site63_accept = { PROJECT = claim VERIFY = no } }
+        }
+        else_if = {
+            limit = {
+                check_variable = { which = sh_c71_choice value = 3 }
+                check_variable = { which = sh_c71_site value = 5 }
+            }
+            if = { limit = { has_country_flag = sh_c71_verify } sh_question62_accept = { AXIS = edge } }
+            else = { sh_bridge39_accept = { AXIS = edge } }
+        }
+        else_if = {
+            limit = {
+                check_variable = { which = sh_c71_choice value = 4 }
+                check_variable = { which = sh_c71_trade_pick value = 1 }
+            }
+            if = { limit = { has_country_flag = sh_c71_verify } sh_exchange67_accept = { PURPOSE = firm VERIFY = yes } }
+            else = { sh_exchange67_accept = { PURPOSE = firm VERIFY = no } }
+        }
+        else_if = {
+            limit = {
+                check_variable = { which = sh_c71_choice value = 4 }
+                check_variable = { which = sh_c71_trade_pick value = 2 }
+            }
+            if = { limit = { has_country_flag = sh_c71_verify } sh_exchange67_accept = { PURPOSE = pact VERIFY = yes } }
+            else = { sh_exchange67_accept = { PURPOSE = pact VERIFY = no } }
+        }
+        else = {
+            log = "SIHAI71 CIVIL missing purpose"
+            sh_bridge39_clear = yes
+        }
+        sh_c71_release = yes
+    }
+}

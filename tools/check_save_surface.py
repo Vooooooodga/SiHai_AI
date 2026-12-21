@@ -167,7 +167,10 @@ def check_owners(bodies, actions, text):
             'else_if = { limit = { sh_active = yes }' in ' '.join(bodies['sihaiwater.6'].split()),
             'Lost monthly fallback')
     retire = [' '.join(b.split()) for k,b,d in blocks(text) if not d and k == 'sh_retire28']
-    require(retire == ['remove_country_flag = sh_start remove_country_flag = sh_campaign_028 '
+    require(retire == ['remove_country_flag = sh_n71_pending remove_country_flag = sh_n71_quarter '
+                       'remove_country_flag = sh_n71_hearing remove_country_flag = sh_n71_committed '
+                       'remove_country_flag = sh_n71_callback clear_variable = sh_n71_slot '
+                       'remove_country_flag = sh_start remove_country_flag = sh_campaign_028 '
                        'set_country_flag = sh_retired '
                        'remove_country_flag = sh_temper31_set remove_country_flag = sh_temper31_careful '
                        'remove_country_flag = sh_temper31_measured remove_country_flag = sh_temper31_enterprising '
@@ -260,44 +263,40 @@ def check_owners(bodies, actions, text):
         print(' ',number,len(options),'options,',days,'days, default',neutral)
 
 
+RETIRED_TRANSPORT = set((
+    'sh_runtime40_ping sh_runtime40_ack sh_runtime65_check sh_runtime69_wait sh_runtime69_close '
+    'sh_runtime68_expire sh_runtime68_match sh_status45_offline sh_bridge39_export '
+    'sh_posture42_observe sh_posture42_export sh_posture42_rows sh_exchange67_traits sh_epoch53_reset'
+).split())
+OLD_HUMAN_FLAGS = {'sh_runtime40_announced', 'sh_runtime40_wait', 'sh_probe70_check', 'sh_return68_open'}
+OLD_HUMAN_VARS = {'sh_return68_rows'} | {'sh_runtime40_' + letter for letter in 'abcd'}
+
+
 def check_reload_cleanup(local):
-    """Follow reload helpers only. Do not let them alter economic or diplomatic memory."""
-    pending = ['sh_runtime40_reset', 'sh_epoch53_reset', 'sh_bridge39_forget']
-    seen = set()
-    allowed = set(('if limit OR is_multiplayer is_ai has_modifier has_country_flag is_variable_set '
-                   'log set_timed_country_flag flag days every_owned_starbase has_starbase_flag '
-                   'remove_country_flag remove_global_flag remove_starbase_flag clear_variable remove_modifier').split())
-    transient = set(('sh_runtime45_session sh_runtime40_ready sh_runtime40_announced sh_runtime40_wait '
-                     'sihai45_online sihai45_offline sh_trace44_live sh_review47_pending sh_consult39_rest '
-                     'sh_outlook62_contested sh_outlook62_revised sh_question62_due '
-                     'sh_site63_guide_post sh_site63_guide_mega sh_site63_guide_colony sh_site63_guide_claim '
-                     'sh_exchange67_guide_firm sh_exchange67_guide_pact '
-                     'sh_bill44_bound sh_bill44_enacted sh_call44_sampled sh_port51_watch sh_port51_shipyard '
-                     'sh_port51_anchorage sh_port61_track sh_port61_empty sh_revoke41_ticket sh_ticket39 sh_cover54_wait sh_cover54_good '
-                     'sh_cover55_before sh_cover55_after sh_cover55_interrupted sh_observe50 sh_contact50_seen '
-                     'sh_launch50_seen sh_relief50_bound').split())
-    transient.update('sh_posture42_' + x for x in 'pending guard relief press repair supply hold prepare'.split())
-    transient.update(('sh_role65_subject','sh_role65_independent'))
-    transient.update(('sh_adopt65_subject','sh_adopt65_independent'))
-    transient.update(('sh_return68_open','sh_return68_rows','sh_probe70_check'))
-    transient.update('sh_advice39_' + x for x in 'edge home lab exchange'.split())
-    transient.update('sh_' + name + '_' + x for x in 'abcd'
-                     for name in 'runtime40 ticket39 trace44 bill44 observe50 cover54'.split())
-    while pending:
-        key = pending.pop()
-        if key in seen:
-            continue
-        seen.add(key)
-        for op, value in re.findall(r'(?<![\w.$])(\w+)\s*=\s*([\w@$.]*)', local[key]):
-            if op in local:
-                pending.append(op)
-                continue
-            require(op in allowed, 'Unreviewed reload operation ' + key + ' ' + op)
-            if op.startswith('remove_') or op in ('clear_variable', 'flag'):
-                require(value in transient, 'Unreviewed reload state ' + key + ' ' + value)
-    require({'sh_bridge39_clear', 'sh_bridge42_withdraw', 'sh_trace44_clear', 'sh_bill44_clear', 'sh_outlook62_clear',
-             'sh_posture42_clear', 'sh_runtime40_clear', 'sh_status45_reset', 'sh_cover54_clear'} <= seen,
-            'Missing session cleanup')
+    """Allow only cleanup of obsolete transport data, never a reset of plans or promises."""
+    allowed = set(('if limit is_multiplayer is_ai has_modifier remove_country_flag '
+                   'clear_variable remove_modifier').split())
+    sets = [
+        ('sh_runtime40_reset', OLD_HUMAN_FLAGS | OLD_HUMAN_VARS |
+         {'sh_runtime40_first', 'sihai45_online', 'sihai45_offline'}),
+        ('sh_bridge39_clear', {'sh_role65_subject', 'sh_role65_independent', 'sh_posture42_pending',
+                               'sh_revoke41_ticket', 'sh_ticket39'} | {'sh_ticket39_' + a for a in 'abcd'}),
+    ]
+    for root, transient in sets:
+        pending, seen, removed = [root], set(), set()
+        while pending:
+            key = pending.pop()
+            require(key not in seen, 'Recursive or repeated reload helper ' + key)
+            seen.add(key)
+            for op, value in re.findall(r'(?<![\w.$])(\w+)\s*=\s*([\w@$.]*)', local[key]):
+                if op in local:
+                    require(value == 'yes', 'Review reload helper parameters ' + op)
+                    pending.append(op)
+                    continue
+                require(op in allowed, 'Unreviewed reload operation ' + key + ' ' + op)
+                if op.startswith('remove_') or op == 'clear_variable':
+                    removed.add(value)
+        require(removed == transient, 'Review reload cleanup: ' + root + ' ' + str(removed ^ transient))
 
 
 def reviewed_retirements(version, scripts, markers, local, bodies, actions, text):
@@ -375,50 +374,54 @@ def check(require_upgrade=False, candidate=None, baseline_version=None):
                   if not d and k.endswith('save_game_load')]
     local = {k:' '.join(b.split()) for k,b,d in blocks(text) if not d and k.startswith('sh_')}
     check_reload_cleanup(local)
-    # Loading revokes the lease. Only the first matching ACK restores the profile.
+    # A permanent single-player flag replaces even a pending old timed flag.
+    require(not RETIRED_TRANSPORT & defs
+            and local['sh_runtime71_begin'] ==
+            'remove_global_flag = sh_runtime40_ready remove_global_flag = sh_runtime45_session '
+            'set_global_flag = sh_runtime40_ready '
+            'set_global_flag = sh_runtime45_session'
+            and len(re.findall(r'\bsh_runtime71_begin\s*=\s*yes\b', text)) == 2
+            and re.findall(r'\b((?:set|remove)_(?:timed_)?global_flag)\s*=\s*(?:\{\s*flag\s*=\s*)?sh_runtime40_ready\b',
+                           text) == ['remove_global_flag', 'set_global_flag'],
+            'Review native session authority')
+    require('on_game_start_country = { events = { sihaiwater.1 sihaiwater.221 } }' in ' '.join(actions.split())
+            and ' '.join(bodies['sihaiwater.221'].split()) ==
+            'id = sihaiwater.221 hide_window = yes is_triggered_only = yes '
+            'trigger = { is_multiplayer = no is_ai = no is_country_type = default } '
+            'immediate = { sh_runtime71_begin = yes sh_runtime40_reset = yes '
+            'set_timed_country_flag = { flag = sh_runtime40_first days = 3 } log = '
+            'country_event = { id = sihaiwater.222 days = 1 } }'
+            and 'sh_runtime40_ready' not in bodies['sihaiwater.1'] + local['sh_machine']
+            and 'set_country_flag = sh_campaign_028 sh_d35_init = yes' in ' '.join(bodies['sihaiwater.1'].split()),
+            'Registration and AI difficulty setup must not depend on human enumeration order')
     require(load_hooks == [('on_single_player_save_game_load','events = { sihaiwater.550 }')]
             and events['sihaiwater.550'] == 'event'
             and ' '.join(bodies['sihaiwater.550'].split()) ==
-            'id = sihaiwater.550 hide_window = yes is_triggered_only = yes immediate = { log = '
-            'remove_global_flag = sh_runtime45_session remove_global_flag = sh_runtime40_ready '
-            'every_country = { limit = { is_country_type = default } '
-            'if = { limit = { is_ai = no is_multiplayer = no } sh_runtime40_reset = yes '
-            'country_event = { id = sihaiwater.389 } '
+            'id = sihaiwater.550 hide_window = yes is_triggered_only = yes trigger = { is_multiplayer = no } '
+            'immediate = { log = sh_runtime71_begin = yes every_country = { limit = { is_country_type = default } '
+            'if = { limit = { is_ai = no } sh_runtime40_reset = yes country_event = { id = sihaiwater.389 } '
             'country_event = { id = sihaiwater.222 days = 1 } } '
-            'if = { limit = { has_country_flag = sh_start } sh_epoch53_reset = yes sh_bridge39_forget = yes } } }',
-            'Review loaded session invalidation and enrolled-country cleanup')
+            'else_if = { limit = { sh_active = yes } sh_bridge39_clear = yes '
+            'if = { limit = { has_country_flag = sh_campaign_028 } country_event = { id = sihaiwater.553 } } '
+            'else = { country_event = { id = sihaiwater.307 } } } } }',
+            'Review loaded session activation, control transfer or enrolled AI cleanup')
     require(local['sh_active'].startswith('has_global_flag = sh_runtime40_ready has_country_flag = sh_start '
             'is_multiplayer = no is_ai = yes is_country_type = default ') and
-            'has_country_flag = sh_retired' in local['sh_active'], 'Review runtime AI eligibility')
-    ack = local['sh_runtime40_ack']
-    for name in ('sh_runtime40_clear','sh_runtime68_expire'):
-        require('remove_country_flag = sh_probe70_check' in local[name], 'A diagnostic echo must not survive load or expiry')
-    require('remove_country_flag = sh_return68_open clear_variable = sh_return68_rows' in local['sh_runtime40_clear']
-            and 'sh_runtime40_clear = yes' in local['sh_runtime40_ping']
-            and 'sh_runtime40_clear = yes' in local['sh_runtime40_reset']
-            and 'sh_runtime40_clear = yes' in local['sh_runtime68_expire']
-            and ack.index('remove_country_flag = sh_runtime40_wait') < ack.index('flag = sh_return68_open days = 18')
-            < ack.index('which = sh_return68_rows value = 0') < ack.index('sh_bridge39_export = yes'),
-            'Previous return grant cannot survive a new request or a load')
-    nonce = ' '.join('check_variable = { which = sh_runtime40_' + a + ' value = $' + a.upper() + '$ }'
-                     for a in 'abcd')
-    enrol = ('if = { limit = { NOT = { has_country_flag = sh_runtime40_announced } } '
-             'set_country_flag = sh_runtime40_announced every_country = { limit = { sh_active = yes } '
-             'if = { limit = { has_country_flag = sh_campaign_028 } country_event = { id = sihaiwater.553 } } '
-             'else = { country_event = { id = sihaiwater.307 } } }')
-    lease = 'set_timed_global_flag = { flag = sh_runtime40_ready days = 75 }'
-    require(local['sh_runtime65_check'] ==
-            'if = { limit = { is_multiplayer = no is_ai = no is_country_type = default '
-            'has_country_flag = sh_runtime40_wait ' + nonce + ' } remove_global_flag = sh_runtime40_ready '
-            'if = { limit = { has_country_flag = sh_runtime40_announced } remove_country_flag = sh_runtime40_announced '
-            'create_message = { type = SIHAI_START localization = SIHAI_RUNTIME_CHECKING days = 75 target = root } } '
-            'sh_status45_offline = yes log = sh_runtime40_clear = yes set_timed_country_flag = { flag = sh_probe70_check days = 17 } }',
-            'A return-path check must revoke high-level authority without launching a real batch')
-    require(ack.startswith('if = { limit = { is_multiplayer = no is_ai = no is_country_type = default '
-                           'has_country_flag = sh_runtime40_wait ' + nonce + ' } ')
-            and [k for k,_,d in blocks(ack) if not d] == ['if']
-            and lease in ack and enrol in ack and ack.index(lease) < ack.index(enrol),
-            'Review first ACK upgrade or refresh path')
+            'has_country_flag = sh_retired' in local['sh_active'] and
+            local['sh_player28'] == 'has_global_flag = sh_runtime40_ready is_multiplayer = no '
+            'is_country_type = default is_ai = no', 'Review AI and player eligibility')
+    require(events['sihaiwater.552'] == 'country_event' and len(re.findall(r'\bsihaiwater\.552\b', text)) == 1
+            and ' '.join(bodies['sihaiwater.552'].split()) ==
+            'id = sihaiwater.552 hide_window = yes is_triggered_only = yes '
+            'trigger = { is_multiplayer = no is_ai = no is_country_type = default } '
+            'immediate = { remove_country_flag = sh_runtime40_announced }',
+            'Old expiry callback must remain a silent cleanup only')
+    for key in OLD_HUMAN_FLAGS:
+        require(('remove', 'country', key) in reads and ('has', 'country', key) not in reads
+                and ('country', key) not in flags, 'Review retired session flag ' + key)
+    for key in OLD_HUMAN_VARS:
+        require('clear_variable = ' + key in local['sh_runtime40_clear'] and
+                not any(v == key for _, _, v in variables), 'Review retired session variable ' + key)
     require(events.get('sihaiwater.553') == 'country_event'
             and len(re.findall(r'\bsihaiwater\.553\b', text)) == 2
             and ' '.join(bodies['sihaiwater.553'].split()) ==
@@ -467,7 +470,7 @@ def check(require_upgrade=False, candidate=None, baseline_version=None):
         require(events['sihaiwater.307'] == 'country_event' and
                 len(re.findall(r'\bsihaiwater\.307\b', text)) == 3 and
                 any(re.search(r'\bevents\s*=\s*\{[^{}]*\bsihaiwater\.307\b', b) for b in monthly),
-                'Upgrade must only be wired to monthly pulse and first ACK')
+                'Upgrade must only be wired to monthly pulse and single-player load')
         triggers = [body for name, body, depth in blocks(upgrade) if not depth and name == 'trigger']
         require(len(triggers) == 1, 'Expected one upgrade trigger')
         conditions = triggers[0]
@@ -521,14 +524,13 @@ def check(require_upgrade=False, candidate=None, baseline_version=None):
             require(('country_event','sihaiwater.192',260,'from = from') in forms and
                     'sh_late_return = yes' in bodies['sihaiwater.192'], 'Review old route receipt')
             missing.remove(old_route)
-        expiry = ('country_event', 'sihaiwater.552', 41, 'implicit')
-        if expiry in missing:
-            require(version in ('0.43.0', '0.44.0')
-                    and ('country_event', 'sihaiwater.552', 76, 'implicit') in forms
-                    and 'trigger = { is_multiplayer = no is_ai = no is_country_type = default '
-                    'has_country_flag = sh_runtime40_announced NOT = { has_global_flag = sh_runtime40_ready } }'
-                    in ' '.join(bodies['sihaiwater.552'].split()), 'Review old expiry notice')
+        release = tuple(map(int, version.split('.')))
+        if 'sihaiwater.552' in queued:
+            require((0, 43, 0) <= release <= (0, 70, 0), 'Unexpected legacy expiry source')
+            expiry = ('country_event', 'sihaiwater.552', 41 if release < (0, 45, 0) else 76, 'implicit')
+            require(expiry in missing and 'sihaiwater.552' not in pending, 'Review old expiry notice')
             missing.remove(expiry)
+            queued -= {'sihaiwater.552'}
         if missing & merged:
             require(('country_event','sihaiwater.313',62,'from = from') in forms and
                     all('sh_first_review@root' in bodies['sihaiwater.'+i] for i in ('312','313')),
@@ -550,6 +552,22 @@ def check(require_upgrade=False, candidate=None, baseline_version=None):
             '0.26.0 friends': {('planet', 'sh_local_rest')},
         }.get(label, set())
         reviewed, ignored = reviewed_retirements(version, scripts, markers, local, bodies, actions, text)
+        if release <= (0, 70, 0):
+            names -= RETIRED_TRANSPORT
+            retired.update(('country', key) for key in OLD_HUMAN_FLAGS)
+            legacy_reads -= {('has', 'country', key) for key in OLD_HUMAN_FLAGS}
+            values -= {('check_variable', 'which', key) for key in OLD_HUMAN_VARS}
+            values -= {(op, 'which', 'sh_return68_rows') for op in ('change_variable', 'set_variable')}
+            values -= {('check_variable', 'value', '$' + letter + '$') for letter in ('A','B','C','D','ROWS')}
+            # Previous explicit export checks became parameterized local planner reads.
+            # Require the exact four argument bindings before mapping historical reads.
+            axes = {'home', 'lab', 'edge', 'exchange'}
+            require(set(re.findall(r'\bsh_c71_identity\s*=\s*\{\s*AXIS\s*=\s*(\w+)', local['sh_c71_regular']))
+                    == axes, 'Review native planner memory inputs')
+            for prefix in ('sh_miss41_', 'sh_path34_'):
+                require('has_country_flag = ' + prefix + '$AXIS$' in local['sh_c71_identity'],
+                        'Missing legacy plan evidence ' + prefix)
+                legacy_reads -= {('has', 'country', prefix + axis) for axis in axes}
         retired.update(reviewed)
         legacy_reads -= ignored
         if label.startswith('0.28.0'):
@@ -738,6 +756,7 @@ def check(require_upgrade=False, candidate=None, baseline_version=None):
         ('0.67.0 candidate', 'ce34641'),
         ('0.68.0 candidate', '24ed827'),
         ('0.69.0 candidate', '179b6f2'),
+        ('0.70.0 candidate', 'd4f6b8f'),
     ]
     failed = []
     checked = 0

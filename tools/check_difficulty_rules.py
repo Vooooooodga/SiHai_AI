@@ -53,10 +53,10 @@ DEFINES = {
     'NGameplay.SPY_NETWORK_RELATIVE_ENCRYPTION_DIFFICULTY_MAX': ('4', '间谍行动难度上限'),
 }
 LOCAL_RULES = {
-    'script_values/09_script_values_forceofwill.txt': (2, '意识形态玩家补助 +0.5、+0.25 归零'),
-    'situations/02_deficit_situations.txt': (16, '撤去八种赤字的两档进度折扣'),
-    'situations/02_strategic_situations.txt': (2, '撤去机械起义的两档进度折扣'),
-    'inline_scripts/situations/revolt_monthly_progress.txt': (2, '撤去叛乱的两档进度折扣'),
+    'script_values/09_script_values_forceofwill.txt': 2,
+    'situations/02_deficit_situations.txt': 16,
+    'situations/02_strategic_situations.txt': 2,
+    'inline_scripts/situations/revolt_monthly_progress.txt': 2,
 }
 
 
@@ -128,27 +128,23 @@ def inspect_buffers(game, inventory):
 
 
 def inspect_local_rules(common):
-    sidecar = Path(__file__).resolve().parents[1] / 'sidecar'
-    rust = (sidecar / 'local_rules.rs').read_text(encoding='utf-8')
-    profile = (sidecar / 'profile.rs').read_text(encoding='utf-8')
     source = blocks(files(MOD / 'script_values'), VALUE)
-    legacy = 'mod/sihai/common/script_values/sihai_difficulty.txt'
-    if not re.search(r'\brel\s*!=\s*"' + re.escape(legacy) + '"', profile):
-        raise ValueError('须复查隔离目录是否排除了旧版意识形态定义')
-    print(f'仓库 {legacy} 保留意识形态定义 {source[VALUE]}。Rust 准备隔离目录时跳过此文件。')
-    print('Rust 启动时在隔离目录生成的四份规则，以下仅核对源码路径及原版输入。')
-    for rel, (count, action) in LOCAL_RULES.items():
+    if ' '.join(source[VALUE].split()) != 'base = 0':
+        raise ValueError('检查意识形态难度定义')
+    print('原生包含同名意识形态定义，实际优先级待验证。')
+    for rel, count in LOCAL_RULES.items():
         path = common / rel
-        if f'"{rel}"' not in rust or len(TOKEN.findall(script_code(path))) != count:
-            raise ValueError(f'须复查 Rust 规则路径或原版难度条件数 {rel}')
+        if len(TOKEN.findall(script_code(path))) != count:
+            raise ValueError(f'须复查原版难度条件数 {rel}')
         if rel.startswith('script_values/'):
             body = blocks([path], VALUE).get(VALUE, '')
             if ' '.join(body.split()) != ('modifier = { add = 0.5 is_difficulty = 0 is_ai = no } '
                                          'modifier = { add = 0.25 is_difficulty = 1 is_ai = no }'):
                 raise ValueError(f'须复查玩家意识形态补助 {rel}')
-        disk = '有同路径文件，须复查' if (MOD / rel).exists() else '无同路径文件'
-        print(f'  common/{rel}  仓库{disk}。本地生成目标为{action}。')
-    print('未运行 Rust 或游戏，未检查生成结果、加载顺序和实机效果。')
+        if (MOD / rel).exists():
+            raise ValueError(f'发现新的原版整文件覆盖 {rel}')
+        print(f'  common/{rel}  无整文件覆盖。')
+    print('仍保留原版局势进度规则。未核验实际加载顺序。')
 
 
 def scan(game, details):

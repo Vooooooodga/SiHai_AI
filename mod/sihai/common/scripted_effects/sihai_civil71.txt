@@ -1,0 +1,601 @@
+# Native annual planning, exclusively on the deciding AI. No foreign or UI
+# root, calendar commands, file transport, player state or global scratch.
+# All scores are local to one synchronous hearing. The event clears them
+# after the veto or dispatch. The only surviving state is ordinary gameplay
+# memory, the existing project controls and a bounded council cooldown.
+#
+# Scores use a +100 offset. Ineligible choices start at 0. Multiply by 1000
+# before adding a local draw (100..999) so identity and costs always beat luck.
+# A re-evaluation of the same facts never gets fresh tie breakers.
+sh_c71_submit = {
+    multiply_variable = { which = sh_c71_cost value = 1000 }
+    change_variable = { which = sh_c71_cost value = sh_$DRAW$ }
+    if = {
+        limit = { check_variable = { which = sh_c71_cost value > sh_c71_best } }
+        set_variable = { which = sh_c71_best value = sh_c71_cost }
+        set_variable = { which = sh_c71_pick value = $ID$ }
+    }
+}
+
+# Nonnegative, feasible directions only. 0 means no new undertaking.
+sh_c71_axis = {
+    if = {
+        limit = { check_variable = { which = sh_c71_$AXIS$ value > sh_c71_best } }
+        set_variable = { which = sh_c71_best value = sh_c71_$AXIS$ }
+        set_variable = { which = sh_c71_pick value = $ID$ }
+    }
+}
+sh_c71_compare = {
+    set_variable = { which = sh_c71_best value = 99999 }
+    set_variable = { which = sh_c71_pick value = 0 }
+    sh_c71_axis = { AXIS = home ID = 1 }
+    sh_c71_axis = { AXIS = lab ID = 2 }
+    sh_c71_axis = { AXIS = edge ID = 3 }
+    sh_c71_axis = { AXIS = exchange ID = 4 }
+}
+
+# Each society has persistent priorities; no third party can hand out points.
+# A reversal cancels the historical comparison, not the previous commitment.
+sh_c71_identity = {
+    if = { limit = { sh_direction34_$AXIS$_ethic = yes } change_variable = { which = sh_c71_$AXIS$ value = 3 } }
+    if = { limit = { sh_direction34_$AXIS$_civic = yes } change_variable = { which = sh_c71_$AXIS$ value = 3 } }
+    if = { limit = { sh_direction34_$AXIS$_authority = yes } change_variable = { which = sh_c71_$AXIS$ value = 2 } }
+    if = { limit = { sh_context39_$AXIS$ = yes } change_variable = { which = sh_c71_$AXIS$ value = 2 } }
+    if = {
+        limit = { has_country_flag = sh_aim31_$AXIS$ NOT = { has_country_flag = sh_course48_stalled } }
+        change_variable = { which = sh_c71_$AXIS$ value = 2 }
+    }
+    if = {
+        limit = { has_country_flag = sh_miss41_$AXIS$ NOT = { has_country_flag = sh_repeat41_$AXIS$ } }
+        subtract_variable = { which = sh_c71_$AXIS$ value = 3 }
+    }
+    if = {
+        limit = { NOT = { has_country_flag = sh_outlook62_revised } }
+        if = { limit = { sh_adapt39_prefer = { KIND = $KIND$ } } change_variable = { which = sh_c71_$AXIS$ value = 1 } }
+        else_if = { limit = { sh_adapt39_avoid = { KIND = $KIND$ } } subtract_variable = { which = sh_c71_$AXIS$ value = 1 } }
+    }
+    if = {
+        limit = {
+            is_difficulty > 2
+            OR = {
+                has_country_flag = sh_strain_$KIND$
+                AND = { always = $EXTERNAL$ has_country_flag = sh_strain_firm }
+            }
+        }
+        subtract_variable = { which = sh_c71_$AXIS$ value = 2 }
+    }
+    else_if = {
+        limit = {
+            has_country_flag = sh_path34_$AXIS$
+            sh_direction34_$AXIS$_support = yes
+            sh_direction34_review = no
+        }
+        change_variable = { which = sh_c71_$AXIS$ value = 2 }
+    }
+    # Successful local production may support an eligible project. It
+    # cannot make an otherwise negative project pass the admission test.
+    if = {
+        limit = { check_variable = { which = sh_c71_$AXIS$ value > 99 } }
+        if = {
+            limit = { check_variable = { which = sh_c71_yield value = $ID$ } }
+            change_variable = { which = sh_c71_$AXIS$ value = 1 }
+        }
+        multiply_variable = { which = sh_c71_$AXIS$ value = 1000 }
+        change_variable = { which = sh_c71_$AXIS$ value = sh_$DRAW$ }
+    }
+    else = { set_variable = { which = sh_c71_$AXIS$ value = 0 } }
+}
+
+# Protect work addressing one of the earliest shortages. Its +3 exceeds
+# the maximum score from the two ordinary need criteria. Only a temporary
+# production focus may change. Never change the direction to fix a shortage.
+sh_c71_shortage = {
+    if = {
+        limit = { sh_first46 = { GOOD = energy } }
+        set_variable = { which = sh_c71_cost value = 100 }
+        if = { limit = { has_country_flag = sh_make_energy } change_variable = { which = sh_c71_cost value = 3 } }
+        if = { limit = { is_subject = yes } change_variable = { which = sh_c71_cost value = 1 } }
+        if = { limit = { sh_direction34_exchange_civic = yes } change_variable = { which = sh_c71_cost value = 1 } }
+        sh_c71_submit = { ID = 5 DRAW = c71_draw }
+    }
+    if = {
+        limit = { country_uses_food = yes sh_first46 = { GOOD = food } }
+        set_variable = { which = sh_c71_cost value = 100 }
+        if = { limit = { has_country_flag = sh_make_food } change_variable = { which = sh_c71_cost value = 3 } }
+        if = { limit = { country_uses_bio_ships = yes } change_variable = { which = sh_c71_cost value = 1 } }
+        if = { limit = { OR = { ai_colonize_plans > 0 has_ai_expansion_plan = yes } } change_variable = { which = sh_c71_cost value = 1 } }
+        sh_c71_submit = { ID = 6 DRAW = ticket39_b }
+    }
+    if = {
+        limit = { sh_first46 = { GOOD = minerals } }
+        set_variable = { which = sh_c71_cost value = 100 }
+        if = { limit = { has_country_flag = sh_make_minerals } change_variable = { which = sh_c71_cost value = 3 } }
+        if = { limit = { country_uses_consumer_goods = yes sh_first46 = { GOOD = consumer_goods } } change_variable = { which = sh_c71_cost value = 1 } }
+        if = { limit = { has_country_flag = sh_aim31_edge } change_variable = { which = sh_c71_cost value = 1 } }
+        sh_c71_submit = { ID = 7 DRAW = ticket39_c }
+    }
+    if = {
+        limit = { country_uses_consumer_goods = yes sh_first46 = { GOOD = consumer_goods } }
+        set_variable = { which = sh_c71_cost value = 100 }
+        if = { limit = { has_country_flag = sh_make_consumer_goods } change_variable = { which = sh_c71_cost value = 3 } }
+        if = { limit = { has_country_flag = sh_aim31_lab } change_variable = { which = sh_c71_cost value = 1 } }
+        if = { limit = { sh_direction34_lab_civic = yes } change_variable = { which = sh_c71_cost value = 1 } }
+        sh_c71_submit = { ID = 8 DRAW = ticket39_d }
+    }
+    set_variable = { which = sh_c71_choice value = sh_c71_pick }
+}
+
+# One frontier purpose. Local doctrine and capacity have more influence
+# than a second foreign claim. A lost or disputed site can be refused by
+# the council but cannot turn into a claim during the same hearing.
+sh_c71_sites = {
+    set_variable = { which = sh_c71_pick value = 0 }
+    set_variable = { which = sh_c71_best value = 0 }
+    set_variable = { which = sh_c71_caution value = 0 }
+    if = { limit = { has_country_flag = sh_edge_gap } change_variable = { which = sh_c71_caution value = 1 } }
+    if = { limit = { has_country_flag = sh_c71_fragile } change_variable = { which = sh_c71_caution value = 1 } }
+    if = { limit = { used_naval_capacity_percent < 0.45 } change_variable = { which = sh_c71_caution value = 1 } }
+    if = {
+        limit = { sh_site63_colony_open = yes }
+        set_variable = { which = sh_c71_cost value = 102 }
+        if = { limit = { num_owned_colonies < 4 } change_variable = { which = sh_c71_cost value = 2 } }
+        if = { limit = { sh_early = yes } change_variable = { which = sh_c71_cost value = 1 } }
+        if = { limit = { has_country_flag = sh_c71_inward } change_variable = { which = sh_c71_cost value = 1 } }
+        if = { limit = { sh_direction34_home_civic = yes } change_variable = { which = sh_c71_cost value = 1 } }
+        if = { limit = { has_country_flag = sh_settle_unclear_colony } subtract_variable = { which = sh_c71_cost value = 2 } }
+        if = {
+            limit = {
+                NOT = { has_country_flag = sh_course48_term }
+                OR = { has_country_flag = sh_c71_vacant_food has_country_flag = sh_c71_vacant_consumer_goods }
+            }
+            subtract_variable = { which = sh_c71_cost value = 2 }
+        }
+        sh_c71_submit = { ID = 1 DRAW = c71_draw }
+    }
+    if = {
+        # This hearing runs under the deciding country, so an actual
+        # survey witness can now be required even before the vote.
+        limit = { sh_site63_post_open = yes timed_flag_days_left = { flag = sh_chart28_lead value > 230 } }
+        set_variable = { which = sh_c71_cost value = 102 }
+        subtract_variable = { which = sh_c71_cost value = sh_c71_caution }
+        if = { limit = { resource_income_compare = { resource = minerals value < 15 } } change_variable = { which = sh_c71_cost value = 2 } }
+        if = { limit = { sh_early = yes } change_variable = { which = sh_c71_cost value = 1 } }
+        if = { limit = { sh_direction34_edge_ethic = yes } change_variable = { which = sh_c71_cost value = 1 } }
+        if = { limit = { sh_direction34_edge_civic = yes } change_variable = { which = sh_c71_cost value = 1 } }
+        if = { limit = { has_country_flag = sh_c71_inward } subtract_variable = { which = sh_c71_cost value = 2 } }
+        if = { limit = { has_country_flag = sh_settle_unclear_outpost } subtract_variable = { which = sh_c71_cost value = 2 } }
+        sh_c71_submit = { ID = 2 DRAW = ticket39_b }
+    }
+    if = {
+        limit = { sh_large_project = yes }
+        set_variable = { which = sh_c71_cost value = 101 }
+        subtract_variable = { which = sh_c71_cost value = sh_c71_caution }
+        if = { limit = { sh_late = yes } change_variable = { which = sh_c71_cost value = 2 } }
+        if = { limit = { sh_direction34_lab_civic = yes } change_variable = { which = sh_c71_cost value = 1 } }
+        if = { limit = { sh_direction34_lab_ethic = yes } change_variable = { which = sh_c71_cost value = 1 } }
+        if = { limit = { has_country_flag = sh_c71_inward } change_variable = { which = sh_c71_cost value = 1 } }
+        if = { limit = { has_country_flag = sh_settle_unclear_nexus } subtract_variable = { which = sh_c71_cost value = 2 } }
+        if = {
+            limit = {
+                NOT = { has_country_flag = sh_course48_term }
+                OR = { has_country_flag = sh_c71_vacant_minerals has_country_flag = sh_c71_vacant_alloys }
+            }
+            subtract_variable = { which = sh_c71_cost value = 2 }
+        }
+        sh_c71_submit = { ID = 3 DRAW = ticket39_c }
+    }
+    if = {
+        limit = {
+            sh_claim70_open = yes
+            sh_costly_contest = no
+            NOR = {
+                has_country_flag = sh_c71_fragile
+                has_country_flag = sh_claim70_cooldown
+                has_country_flag = sh_claim70_sample
+                has_country_flag = sh_plan_live
+                has_country_flag = sh_debate
+                has_country_flag = sh_bill_claim
+                has_country_flag = sh_bill_site
+            }
+        }
+        random_neighbor_country = {
+            limit = { sh_claim70_response = yes }
+            prev = {
+                set_variable = { which = sh_c71_cost value = 101 }
+                subtract_variable = { which = sh_c71_cost value = sh_c71_caution }
+                if = { limit = { sh_direction34_edge_ethic = yes } change_variable = { which = sh_c71_cost value = 2 } }
+                if = { limit = { OR = { is_fanatic_militarist = yes is_fanatic_authoritarian = yes } } change_variable = { which = sh_c71_cost value = 1 } }
+                if = { limit = { sh_direction34_edge_authority = yes } change_variable = { which = sh_c71_cost value = 1 } }
+                if = { limit = { sh_direction34_edge_civic = yes } change_variable = { which = sh_c71_cost value = 1 } }
+                if = { limit = { has_country_flag = sh_repeated_claim@prev } change_variable = { which = sh_c71_cost value = 1 } }
+                if = { limit = { OR = { has_country_flag = sh_strain_claim has_country_flag = sh_recent_defeat } } subtract_variable = { which = sh_c71_cost value = 2 } }
+                if = { limit = { has_country_flag = sh_c71_inward } subtract_variable = { which = sh_c71_cost value = 1 } }
+                if = { limit = { has_country_flag = sh_c71_gap_fleet } subtract_variable = { which = sh_c71_cost value = 1 } }
+                if = {
+                    limit = { check_variable = { which = sh_c71_cost value > 100 } }
+                    sh_c71_submit = { ID = 4 DRAW = ticket39_d }
+                    if = {
+                        limit = { check_variable = { which = sh_c71_pick value = 4 } }
+                        set_timed_country_flag = { flag = sh_claim70_named@prev days = 18 }
+                        set_timed_country_flag = { flag = sh_claim70_sample days = 19 }
+                    }
+                }
+            }
+        }
+    }
+    set_variable = { which = sh_c71_site value = sh_c71_pick }
+}
+
+# Credit applies to an actionable project, not to the attitude of the
+# entire galaxy. A discredited supplier does not discredit a federation.
+sh_c71_trade = {
+    set_variable = { which = sh_c71_pick value = 0 }
+    set_variable = { which = sh_c71_best value = 0 }
+    if = {
+        limit = { sh_new_capital = yes }
+        set_variable = { which = sh_c71_cost value = 100 }
+        if = { limit = { OR = { has_valid_civic = civic_merchant_guilds has_valid_civic = civic_free_traders } } change_variable = { which = sh_c71_cost value = 1 } }
+        if = {
+            limit = {
+                any_relation = {
+                    sh_trade67_partner = yes
+                    prev = { sh_trade67_reciprocal = { PEER = prev } }
+                }
+            }
+            change_variable = { which = sh_c71_cost value = 1 }
+        }
+        else_if = {
+            limit = {
+                NOT = {
+                    any_relation = {
+                        sh_trade67_partner = yes
+                        prev = { NOT = { sh_trade67_uncertain = { PEER = prev } } }
+                    }
+                }
+            }
+            subtract_variable = { which = sh_c71_cost value = 2 }
+        }
+        set_variable = { which = sh_c71_firm value = sh_c71_cost }
+        sh_c71_submit = { ID = 1 DRAW = c71_draw }
+    }
+    if = {
+        limit = { sh_coalition = yes }
+        set_variable = { which = sh_c71_cost value = 100 }
+        if = {
+            limit = {
+                OR = {
+                    AND = { sh_assembly = yes OR = { is_democratic_authority = yes is_egalitarian = yes has_valid_civic = civic_diplomatic_corps has_valid_civic = civic_machine_diplomatic_protocols } }
+                    AND = { sh_contract = yes OR = { is_imperial_authority = yes is_dictatorial_authority = yes is_authoritarian = yes } }
+                    AND = { has_federation = yes OR = { is_xenophile = yes is_pacifist = yes } }
+                }
+            }
+            change_variable = { which = sh_c71_cost value = 1 }
+        }
+        sh_c71_submit = { ID = 2 DRAW = ticket39_b }
+    }
+    set_variable = { which = sh_c71_trade_pick value = sh_c71_pick }
+    if = {
+        limit = { check_variable = { which = sh_c71_pick value = 1 } }
+        set_variable = { which = sh_c71_exchange value = sh_c71_firm }
+    }
+    else_if = {
+        limit = { check_variable = { which = sh_c71_pick value = 2 } }
+        set_variable = { which = sh_c71_exchange value = 100 }
+        if = { limit = { check_variable = { which = sh_c71_best value > 100999 } } change_variable = { which = sh_c71_exchange value = 1 } }
+    }
+}
+
+# Resolve each potentially costly observation once. An empty job slot
+# matters only after a matching unsuccessful staffing review.
+sh_c71_observe = {
+    set_variable = { which = sh_c71_pressure value = 0 }
+    set_variable = { which = sh_c71_yield value = 0 }
+    if = { limit = { OR = { has_valid_civic = civic_inwards_perfection is_pacifist = yes } } set_country_flag = sh_c71_inward }
+    if = { limit = { sh_risk46 = { MONTHS = 24 } } set_country_flag = sh_c71_fragile }
+    if = { limit = { has_resource = { type = energy amount > 500 } resource_income_compare = { resource = energy value > 5 } } set_country_flag = sh_c71_surplus }
+    if = { limit = { sh_bridge39_gap = { AXIS = fleet INTEL = relative_fleet } } set_country_flag = sh_c71_gap_fleet }
+    if = { limit = { has_country_flag = sh_c71_gap_fleet } change_variable = { which = sh_c71_pressure value = 1 } }
+    if = { limit = { has_country_flag = sh_edge_gap } change_variable = { which = sh_c71_pressure value = 1 } }
+    if = { limit = { has_country_flag = sh_outlook_risk NOT = { has_country_flag = sh_outlook_mixed } } change_variable = { which = sh_c71_pressure value = 1 } }
+    if = {
+        limit = { is_difficulty > 2 is_regular_empire = yes is_gestalt = no is_wilderness_empire = no }
+        if = { limit = { sh_jobs66_report = { GOOD = energy JOB = technician } } set_country_flag = sh_c71_vacant_energy }
+        if = { limit = { sh_jobs66_report = { GOOD = minerals JOB = miner } } set_country_flag = sh_c71_vacant_minerals }
+        if = { limit = { country_uses_food = yes sh_jobs66_report = { GOOD = food JOB = farmer } } set_country_flag = sh_c71_vacant_food }
+        if = { limit = { sh_jobs66_report = { GOOD = alloys JOB = foundry } } set_country_flag = sh_c71_vacant_alloys }
+        if = { limit = { country_uses_consumer_goods = yes sh_jobs66_report = { GOOD = consumer_goods JOB = artisan } } set_country_flag = sh_c71_vacant_consumer_goods }
+    }
+    if = {
+        limit = {
+            country_uses_consumer_goods = yes
+            OR = { has_resource = { type = consumer_goods amount < 300 } resource_income_compare = { resource = consumer_goods value < 0 } }
+        }
+        set_country_flag = sh_c71_lab_short
+    }
+    if = {
+        limit = {
+            OR = {
+                AND = { country_uses_bio_ships = no has_resource = { type = alloys amount < 450 } }
+                AND = { country_uses_bio_ships = yes has_resource = { type = food amount < 650 } }
+            }
+        }
+        set_country_flag = sh_c71_edge_short
+    }
+    # Cap delays at one per programme, regardless of missing input count.
+    if = {
+        limit = {
+            NOT = { has_country_flag = sh_course48_term }
+            OR = { has_country_flag = sh_c71_lab_short has_country_flag = sh_c71_vacant_energy has_country_flag = sh_c71_vacant_consumer_goods }
+        }
+        set_country_flag = sh_c71_lab_delay
+    }
+    if = {
+        limit = {
+            NOT = { has_country_flag = sh_course48_term }
+            OR = {
+                has_country_flag = sh_c71_edge_short
+                has_country_flag = sh_c71_vacant_energy
+                AND = { country_uses_bio_ships = yes has_country_flag = sh_c71_vacant_food }
+                AND = {
+                    country_uses_bio_ships = no
+                    OR = { has_country_flag = sh_c71_vacant_minerals has_country_flag = sh_c71_vacant_alloys }
+                }
+            }
+        }
+        set_country_flag = sh_c71_edge_delay
+    }
+    # History is useful only if current production still supports the plan.
+    # One positive record at most, never an excuse to override a commitment.
+    if = {
+        limit = {
+            is_difficulty > 2 is_regular_empire = yes is_gestalt = no is_wilderness_empire = no
+            has_country_flag = sh_home_fit
+            NOR = { has_country_flag = sh_home_poor has_country_flag = sh_course48_term has_country_flag = sh_c71_fragile }
+        }
+        if = {
+            limit = { has_country_flag = sh_yield60_energy resource_income_compare = { resource = energy value > 0 } }
+            if = {
+                limit = { has_country_flag = sh_c71_surplus NOT = { has_country_flag = sh_c71_lab_delay } }
+                set_variable = { which = sh_c71_yield value = 2 }
+            }
+        }
+        else_if = {
+            limit = { has_country_flag = sh_yield60_minerals resource_income_compare = { resource = minerals value > 0 } }
+            set_variable = { which = sh_c71_yield value = 1 }
+        }
+        else_if = {
+            limit = { has_country_flag = sh_yield60_food country_uses_food = yes resource_income_compare = { resource = food value > 0 } }
+            if = { limit = { country_uses_bio_ships = no } set_variable = { which = sh_c71_yield value = 1 } }
+            else_if = { limit = { NOT = { has_country_flag = sh_c71_edge_delay } } set_variable = { which = sh_c71_yield value = 3 } }
+        }
+        else_if = {
+            limit = { has_country_flag = sh_yield60_alloys resource_income_compare = { resource = alloys value > 0 } }
+            if = {
+                limit = { country_uses_bio_ships = no NOT = { has_country_flag = sh_c71_edge_delay } }
+                set_variable = { which = sh_c71_yield value = 3 }
+            }
+        }
+        else_if = {
+            limit = {
+                has_country_flag = sh_yield60_consumer_goods country_uses_consumer_goods = yes
+                resource_income_compare = { resource = consumer_goods value > 0 }
+                NOT = { has_country_flag = sh_c71_lab_delay }
+            }
+            set_variable = { which = sh_c71_yield value = 2 }
+        }
+    }
+}
+
+# First exclude unavailable directions. In particular, today's preferences
+# cannot vote against a different standing direction. Only the existing
+# policy review may release a commitment after loss of viability.
+sh_c71_regular = {
+    set_variable = { which = sh_c71_home value = 0 }
+    set_variable = { which = sh_c71_lab value = 0 }
+    set_variable = { which = sh_c71_edge value = 0 }
+    set_variable = { which = sh_c71_exchange value = 0 }
+    sh_c71_observe = yes
+    if = {
+        limit = {
+            NOT = { has_country_flag = sh_skip32_home }
+            OR = { has_country_flag = sh_course48_term NOT = { has_country_flag = sh_repeat41_home } }
+            sh_admission39_home = yes
+        }
+        set_variable = { which = sh_c71_home value = 100 }
+        if = { limit = { has_country_flag = sh_c71_fragile } change_variable = { which = sh_c71_home value = 2 } }
+        if = { limit = { sh_bridge39_gap = { AXIS = economy INTEL = intel_economy_relative_power } } change_variable = { which = sh_c71_home value = 2 } }
+        if = { limit = { is_subject = yes } change_variable = { which = sh_c71_home value = 1 } }
+        if = { limit = { OR = { is_fanatic_xenophobe = yes is_fanatic_spiritualist = yes } } change_variable = { which = sh_c71_home value = 1 } }
+        if = { limit = { OR = { has_country_flag = sh_temper31_local has_country_flag = sh_temper31_careful } } change_variable = { which = sh_c71_home value = 1 } }
+        if = {
+            limit = { used_naval_capacity_percent < 0.45 }
+            change_variable = { which = sh_c71_home value = sh_c71_pressure }
+        }
+        sh_c71_identity = { AXIS = home ID = 1 DRAW = c71_draw KIND = civic EXTERNAL = no }
+    }
+    if = {
+        limit = {
+            NOT = { has_country_flag = sh_skip32_lab }
+            OR = { has_country_flag = sh_course48_term NOT = { has_country_flag = sh_repeat41_lab } }
+            sh_admission39_lab = yes
+        }
+        set_variable = { which = sh_c71_lab value = 100 }
+        subtract_variable = { which = sh_c71_lab value = sh_c71_pressure }
+        if = { limit = { sh_bridge39_gap = { AXIS = technology INTEL = intel_tech_relative_power } } change_variable = { which = sh_c71_lab value = 2 } }
+        if = { limit = { has_country_flag = sh_c71_surplus } change_variable = { which = sh_c71_lab value = 1 } }
+        if = { limit = { num_research_agreements > 0 } change_variable = { which = sh_c71_lab value = 1 } }
+        if = { limit = { sh_late = yes } change_variable = { which = sh_c71_lab value = 1 } }
+        if = { limit = { is_fanatic_materialist = yes } change_variable = { which = sh_c71_lab value = 1 } }
+        if = { limit = { has_country_flag = sh_temper31_measured } change_variable = { which = sh_c71_lab value = 1 } }
+        if = { limit = { has_country_flag = sh_c71_lab_delay } subtract_variable = { which = sh_c71_lab value = 2 } }
+        sh_c71_identity = { AXIS = lab ID = 2 DRAW = ticket39_b KIND = lab EXTERNAL = no }
+    }
+    if = {
+        limit = {
+            NOT = { has_country_flag = sh_skip32_edge }
+            OR = { has_country_flag = sh_course48_term NOT = { has_country_flag = sh_repeat41_edge } }
+            sh_admission39_edge = yes
+        }
+        if = {
+            limit = { is_difficulty > 2 has_ai_expansion_plan = yes country_uses_bio_ships = no }
+            sh_c71_sites = yes
+        }
+        else = { set_variable = { which = sh_c71_site value = 5 } }
+        if = {
+            limit = { check_variable = { which = sh_c71_site value > 0 } }
+            set_variable = { which = sh_c71_edge value = 100 }
+            subtract_variable = { which = sh_c71_edge value = sh_c71_pressure }
+            if = {
+                limit = { used_naval_capacity_percent < 0.45 }
+                subtract_variable = { which = sh_c71_edge value = sh_c71_pressure }
+            }
+            if = { limit = { sh_early = yes } change_variable = { which = sh_c71_edge value = 2 } }
+            if = { limit = { has_resource = { type = alloys amount > 500 } } change_variable = { which = sh_c71_edge value = 1 } }
+            if = { limit = { has_country_flag = sh_c71_surplus } change_variable = { which = sh_c71_edge value = 1 } }
+            if = { limit = { has_country_flag = sh_c71_fragile } subtract_variable = { which = sh_c71_edge value = 2 } }
+            if = { limit = { has_country_flag = sh_c71_edge_delay } subtract_variable = { which = sh_c71_edge value = 2 } }
+            if = { limit = { OR = { is_fanatic_militarist = yes is_fanatic_authoritarian = yes } } change_variable = { which = sh_c71_edge value = 1 } }
+            if = { limit = { has_country_flag = sh_temper31_enterprising } change_variable = { which = sh_c71_edge value = 1 } }
+            sh_c71_identity = { AXIS = edge ID = 3 DRAW = ticket39_c KIND = site EXTERNAL = no }
+        }
+    }
+    if = {
+        limit = {
+            NOT = { has_country_flag = sh_skip32_exchange }
+            OR = { has_country_flag = sh_course48_term NOT = { has_country_flag = sh_repeat41_exchange } }
+            sh_admission39_exchange = yes
+        }
+        sh_c71_trade = yes
+        if = {
+            limit = { check_variable = { which = sh_c71_trade_pick value > 0 } }
+            subtract_variable = { which = sh_c71_exchange value = sh_c71_pressure }
+            if = { limit = { has_country_flag = sh_outlook_open NOT = { has_country_flag = sh_outlook_mixed } } change_variable = { which = sh_c71_exchange value = 1 } }
+            if = { limit = { num_research_agreements > 0 } change_variable = { which = sh_c71_exchange value = 1 } }
+            if = { limit = { has_country_flag = sh_uneasy } subtract_variable = { which = sh_c71_exchange value = 2 } }
+            if = { limit = { OR = { is_fanatic_xenophile = yes is_fanatic_pacifist = yes is_fanatic_egalitarian = yes } } change_variable = { which = sh_c71_exchange value = 1 } }
+            if = { limit = { has_country_flag = sh_temper31_outward } change_variable = { which = sh_c71_exchange value = 1 } }
+            sh_c71_identity = { AXIS = exchange ID = 4 DRAW = ticket39_d KIND = pact EXTERNAL = yes }
+        }
+    }
+    sh_c71_compare = yes
+    set_variable = { which = sh_c71_choice value = sh_c71_pick }
+    # Would the unresolved report actually change our preferred action?
+    # Compare the two outlooks over the exact same eligible set and draws.
+    if = {
+        limit = {
+            is_difficulty > 2 has_country_flag = sh_outlook62_contested has_country_flag = sh_outlook_mixed
+            check_variable = { which = sh_c71_choice value > 0 }
+            NOR = {
+                has_country_flag = sh_course48_term has_country_flag = sh_c71_fragile
+                has_country_flag = sh_course48_stalled has_country_flag = sh_c71_repair
+            }
+        }
+        change_variable = { which = sh_c71_exchange value = 1000 }
+        sh_c71_compare = yes
+        set_variable = { which = sh_c71_open_best value = sh_c71_pick }
+        subtract_variable = { which = sh_c71_exchange value = 2000 }
+        subtract_variable = { which = sh_c71_lab value = 1000 }
+        subtract_variable = { which = sh_c71_edge value = 1000 }
+        if = {
+            limit = { used_naval_capacity_percent < 0.45 }
+            change_variable = { which = sh_c71_home value = 1000 }
+            subtract_variable = { which = sh_c71_edge value = 1000 }
+        }
+        sh_c71_compare = yes
+        if = {
+            limit = {
+                check_variable = { which = sh_c71_pick value > 0 }
+                NOT = { check_variable = { which = sh_c71_open_best value = sh_c71_pick } }
+            }
+            set_country_flag = sh_c71_verify
+        }
+    }
+}
+
+sh_civil71_plan = {
+    sh_bridge39_clear = yes
+    set_timed_country_flag = { flag = sh_consult39_rest days = 353 }
+    sh_ticket42_draw = { MIN = 100 MAX = 549 }
+    sh_temper31_init = yes
+    set_variable = { which = sh_c71_choice value = 0 }
+    set_variable = { which = sh_c71_best value = 0 }
+    set_variable = { which = sh_c71_pick value = 0 }
+    set_variable = { which = sh_c71_site value = 0 }
+    set_variable = { which = sh_c71_trade_pick value = 0 }
+    # The first component has half the range of the other three.
+    set_variable = { which = sh_c71_draw value = sh_ticket39_a }
+    multiply_variable = { which = sh_c71_draw value = 2 }
+    subtract_variable = { which = sh_c71_draw value = 100 }
+    if = {
+        limit = {
+            has_country_flag = sh_repair32_tried sh_gap32_ready = yes
+            OR = {
+                AND = { has_country_flag = sh_gap32_energy sh_gap32_energy = yes }
+                AND = { has_country_flag = sh_gap32_minerals sh_gap32_minerals = yes }
+                AND = { has_country_flag = sh_gap32_food sh_gap32_food = yes }
+                AND = { has_country_flag = sh_gap32_alloys sh_gap32_alloys = yes }
+                AND = { has_country_flag = sh_gap32_consumer_goods sh_gap32_consumer_goods = yes }
+            }
+        }
+        set_country_flag = sh_c71_repair
+    }
+    if = {
+        limit = {
+            OR = {
+                AND = { has_country_flag = sh_outlook_open has_country_flag = sh_outlook_risk }
+                AND = {
+                    sh_direction41_single = no
+                    OR = {
+                        has_country_flag = sh_course48_term
+                        has_country_flag = sh_aim31_home has_country_flag = sh_aim31_lab
+                        has_country_flag = sh_aim31_edge has_country_flag = sh_aim31_exchange
+                    }
+                }
+            }
+        }
+        log = "SIHAI71 CIVIL inconsistent context"
+    }
+    else_if = {
+        limit = {
+            has_country_flag = sh_course48_term
+            OR = { has_country_flag = sh_course48_stalled has_country_flag = sh_input38_extended has_country_flag = sh_c71_repair }
+        }
+        log = "SIHAI71 CIVIL incumbent review pending"
+    }
+    else_if = { limit = { sh_risk46 = { MONTHS = 12 } } sh_c71_shortage = yes }
+    else = { sh_c71_regular = yes }
+}
+
+sh_c71_release = {
+    clear_variable = sh_c71_pick
+    clear_variable = sh_c71_best
+    clear_variable = sh_c71_cost
+    clear_variable = sh_c71_choice
+    clear_variable = sh_c71_site
+    clear_variable = sh_c71_trade_pick
+    clear_variable = sh_c71_firm
+    clear_variable = sh_c71_pressure
+    clear_variable = sh_c71_caution
+    clear_variable = sh_c71_yield
+    clear_variable = sh_c71_home
+    clear_variable = sh_c71_lab
+    clear_variable = sh_c71_edge
+    clear_variable = sh_c71_exchange
+    clear_variable = sh_c71_draw
+    clear_variable = sh_c71_open_best
+    remove_country_flag = sh_c71_verify
+    remove_country_flag = sh_c71_repair
+    remove_country_flag = sh_c71_fragile
+    remove_country_flag = sh_c71_surplus
+    remove_country_flag = sh_c71_inward
+    remove_country_flag = sh_c71_gap_fleet
+    remove_country_flag = sh_c71_lab_short
+    remove_country_flag = sh_c71_edge_short
+    remove_country_flag = sh_c71_lab_delay
+    remove_country_flag = sh_c71_edge_delay
+    remove_country_flag = sh_c71_vacant_energy
+    remove_country_flag = sh_c71_vacant_food
+    remove_country_flag = sh_c71_vacant_minerals
+    remove_country_flag = sh_c71_vacant_alloys
+    remove_country_flag = sh_c71_vacant_consumer_goods
+}

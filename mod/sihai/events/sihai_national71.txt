@@ -1,0 +1,81 @@
+namespace = sihaiwater
+
+# Every country owns its clock. Monthly safety checks run in .6 first.
+# An actor keeps the same offset on later pulses, including after a load.
+country_event = {
+    id = sihaiwater.7100
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        sh_028_active = yes is_nomadic = no
+        NOT = { has_country_flag = sh_n71_quarter }
+    }
+    immediate = {
+        set_timed_country_flag = { flag = sh_n71_quarter days = 89 }
+        if = {
+            limit = { NOT = { is_variable_set = sh_n71_slot } }
+            set_variable_to_random_value = { which = sh_n71_slot min = 1 max = 6 rounded = yes }
+        }
+        set_timed_country_flag = { flag = sh_n71_pending days = 27 }
+        if = { limit = { check_variable = { which = sh_n71_slot value = 1 } } country_event = { id = sihaiwater.7101 days = 2 } }
+        else_if = { limit = { check_variable = { which = sh_n71_slot value = 2 } } country_event = { id = sihaiwater.7101 days = 6 } }
+        else_if = { limit = { check_variable = { which = sh_n71_slot value = 3 } } country_event = { id = sihaiwater.7101 days = 10 } }
+        else_if = { limit = { check_variable = { which = sh_n71_slot value = 4 } } country_event = { id = sihaiwater.7101 days = 14 } }
+        else_if = { limit = { check_variable = { which = sh_n71_slot value = 5 } } country_event = { id = sihaiwater.7101 days = 18 } }
+        else = { country_event = { id = sihaiwater.7101 days = 22 } }
+    }
+}
+
+# The saved actor can go to war or switch control after .7100. Do not
+# queue both plans, issue a civilian plan while recovering, or defer safety.
+country_event = {
+    id = sihaiwater.7101
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        has_country_flag = sh_n71_pending
+        sh_028_active = yes is_nomadic = no
+    }
+    immediate = {
+        remove_country_flag = sh_n71_pending
+        sh_role65_review = yes
+        sh_basic34_tick = yes
+        if = {
+            limit = { sh_posture42_eligible = yes }
+            sh_war71_plan = yes
+        }
+        else_if = {
+            limit = { sh_national71_free = yes }
+            # The national hearing belongs to this form of government only.
+            country_event = { id = sihaiwater.7110 }
+            # Recheck the authority on the next day. Keep the old commitment
+            # if a vote or a crisis occupied the gap. No second draw.
+            set_timed_country_flag = { flag = sh_n71_hearing days = 3 }
+            country_event = { id = sihaiwater.7102 days = 1 }
+        }
+    }
+}
+
+country_event = {
+    id = sihaiwater.7102
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_028_active = yes has_country_flag = sh_n71_hearing }
+    immediate = {
+        remove_country_flag = sh_n71_hearing
+        if = {
+            limit = {
+                is_nomadic = no sh_mode30_civil = yes
+                has_country_flag = sh_consult39_rest
+                NOR = {
+                    has_country_flag = sh_n71_committed has_country_flag = sh_cycle_lock
+                    has_country_flag = sh_vote_open has_country_flag = sh_counting
+                    has_country_flag = sh_debate has_country_flag = sh_review47_pending
+                    sh_adopt65_changed = yes
+                }
+            }
+            country_event = { id = sihaiwater.125 }
+        }
+        else = { log = "SIHAI71 HEARING deferred" }
+    }
+}

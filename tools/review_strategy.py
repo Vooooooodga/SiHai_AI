@@ -1,4 +1,4 @@
-"""Read a single isolated game.log. No names, no fabricated inputs or decisions."""
+"""Review isolated game records. No names, no fabricated inputs or decisions."""
 import argparse
 from collections import Counter
 from pathlib import Path
@@ -141,6 +141,43 @@ def supported_input(facts, axis):
                 and not (unavailable | {'vacant_energy'}) & facts)
     return False
 
+DATE_SOURCE = re.compile(
+    r'\b(?:sihai_runtime\.txt|sh_runtime\w*|sihai(?:39|40)_\d+_\d+\.txt)\b', re.I)
+CURRENT_SCOPE = re.compile(r'\s*current scope:\s*([a-z_]{1,48})\s*', re.I)
+MISSING_FILE = re.compile(
+    r'\b(?:(?:could not|cannot|failed to) (?:open|find|load) file|file not found|no such file)\b', re.I)
+MOD_FILE = re.compile(r'\bsihai(?:\w*\.(?:txt|mod|yml)\b|[/\\])', re.I)
+
+def scope_errors_clean(log):
+    """Check error.log even when a failed date command never emitted a PING."""
+    if log.name!='game.log':
+        raise SystemExit('Expected game.log as the anchor for error.log')
+    path=log.with_name('error.log')
+    scopes=Counter()
+    pending=False
+    missing=0
+    try:
+        if path.parent.is_symlink() or path.is_symlink() or not path.is_file():
+            raise SystemExit('Cannot verify date commands: missing or invalid sibling error.log')
+        with path.open(encoding='utf-8-sig',errors='replace') as stream:
+            for line in stream:
+                # Attribute only the immediately following scope line. Nested
+                # calls can mention several SiHai files in one engine error.
+                if pending:
+                    scope=CURRENT_SCOPE.fullmatch(line)
+                    scopes[scope[1].lower() if scope else 'unknown']+=1
+                pending='wrong scope' in line.lower() and DATE_SOURCE.search(line) is not None
+                if MISSING_FILE.search(line) and MOD_FILE.search(line):
+                    missing+=1
+    except OSError:
+        raise SystemExit('Cannot verify date commands: unreadable sibling error.log') from None
+    if pending:
+        scopes['unknown']+=1
+    print('SiHai date-command scope errors',sum(scopes.values()),'missing file records',missing)
+    for scope,count in sorted(scopes.items()):
+        print('Current scope',scope,count)
+    return not scopes and not missing
+
 def read_summary(log):
     if log.name!='game.log' or log.parent.name!='logs':
         raise SystemExit('Expected logs/game.log inside a finished isolated session')
@@ -193,6 +230,7 @@ def review(log, require_planner=False, required=(), require_readiness=False, req
     require_planner |= require_readiness or check_session
     require_sizes = check_session
     sizes,expired,bookends={},{},[]
+    scope_ok = not check_session or scope_errors_clean(log)
     summary = read_summary(log) if check_session else None
     # One file is read on two dates from 0.70 onward. All decisions,
     # annotations and the final import must still be from a single read.
@@ -231,6 +269,8 @@ def review(log, require_planner=False, required=(), require_readiness=False, req
     completed_rows = set()
     last_observed = None
     issues = []
+    if not scope_ok:
+        issues.append(('error.log','date-command scope errors or missing SiHai files'))
 
     def in_delivery(slot, day):
         if (day not in (28,29) or slot != last_request or slot in expired
@@ -1029,11 +1069,19 @@ if __name__=='__main__':
     p.add_argument('--require-readiness',action='store_true',help='Check 0.61 military inputs even on a resumed game without a version line')
     p.add_argument('--require-commitment',action='store_true',help='Require exactly one wartime commitment for every 0.64 war row, including resumed games')
     p.add_argument('--require-planner',action='store_true',help='Require 0.58 planner counts for every imported batch, including resumed games')
-    p.add_argument('--check-session',action='store_true',help='Require paired 0.68+ report, game row counts, complete imports, and confirmed exit')
+    p.add_argument('--check-session',action='store_true',help='Require paired 0.68+ report, date-command error check, game row counts, complete imports, and confirmed exit')
+    p.add_argument('--check-scope-errors',action='store_true',help='Only inspect error.log next to the specified game.log for date-command scope errors and missing SiHai files')
     p.add_argument('--receipts-only',action='store_true',help='Check a paired session even if all observed quarters were empty. No gameplay claim.')
     p.add_argument('--require-evidence',action='append',choices=EVIDENCE,default=[],
                    help='Require a linked gameplay observation in this log. Repeat for multiple scenarios.')
     args=p.parse_args()
+    if args.check_scope_errors:
+        if (args.check_session or args.receipts_only or args.require_planner
+                or args.require_evidence or args.require_readiness or args.require_commitment):
+            p.error('--check-scope-errors is a standalone check')
+        if not scope_errors_clean(args.game_log):
+            raise SystemExit('Date-command scope errors or missing SiHai files')
+        raise SystemExit(0)
     if args.receipts_only and (args.require_evidence or args.require_readiness or args.require_commitment):
         p.error('--receipts-only cannot establish gameplay evidence')
     review(args.game_log,args.require_planner,args.require_evidence,args.require_readiness,args.require_commitment,

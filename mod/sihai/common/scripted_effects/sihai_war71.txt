@@ -1,0 +1,305 @@
+# Quarterly country event. The acting empire is both ROOT and THIS.
+# Only the strategic posture is renewed. Movement, combat and production
+# remain engine decisions. The military triggers recheck feasibility as
+# soon as another war, a domestic alarm or a loss makes a plan unsafe.
+sh_war71_plan = {
+    if = {
+        limit = { sh_posture42_eligible = yes }
+
+        # Finish the observation associated with the previous plan before
+        # replacing it. Never let a retained shipyard flag cross quarters.
+        sh_war71_check_port = yes
+        sh_bridge39_clear = yes
+        sh_ticket42_draw = { MIN = 550 MAX = 999 }
+        sh_temper31_init = yes
+        set_timed_country_flag = { flag = sh_posture42_pending days = 1 }
+        remove_country_flag = sh_call44_sampled
+
+        if = {
+            limit = { check_variable = { which = sh_mode30 value = 3 } }
+            if = {
+                limit = { sh_posture42_can_repair = yes sh_war71_preserve = no }
+                sh_posture42_accept = { AXIS = repair }
+            }
+            else = { sh_posture42_accept = { AXIS = supply } }
+        }
+        else_if = {
+            limit = { check_variable = { which = sh_mode30 value = 4 } }
+            if = {
+                limit = { sh_posture42_can_prepare = yes sh_war71_preserve = no }
+                sh_posture42_accept = { AXIS = prepare }
+            }
+            else = { sh_posture42_accept = { AXIS = hold } }
+        }
+        # In war the national minimum comes first. No discretionary
+        # expedition when the evidence or outstanding orders conflict.
+        else_if = {
+            limit = {
+                OR = {
+                    sh_posture42_front = no
+                    NOT = { count_war = { count = 1 limit = { always = yes } } }
+                    NOR = { sh_front64_free = yes sh_front64_aid = yes }
+                    AND = { sh_front64_aid = yes sh_loss53 = yes }
+                    AND = {
+                        has_country_flag = sh_posture42_guard
+                        has_country_flag = sh_observe50
+                        has_country_flag = sh_contact50_seen
+                    }
+                }
+            }
+            sh_posture42_accept = { AXIS = guard }
+        }
+        else = {
+            # Only a current, unanswered request can enter a new relief
+            # comparison. Do not renew the request or promise anyone aid.
+            if = {
+                limit = {
+                    has_country_flag = sh_aid28_delivery
+                    has_country_flag = sh_call44_wait
+                    sh_front64_free = yes
+                }
+                set_timed_country_flag = { flag = sh_call44_sampled days = 20 }
+            }
+            sh_war71_compare = yes
+
+            # Only tied maxima are randomized. A stale or ineligible option
+            # starts at zero and cannot match the guard floor of two.
+            random_list = {
+                1 = {
+                    modifier = { factor = 0 check_variable = { which = sh_war71_press value > sh_war71_guard } }
+                    modifier = { factor = 0 check_variable = { which = sh_war71_relief value > sh_war71_guard } }
+                    sh_posture42_accept = { AXIS = guard }
+                }
+                1 = {
+                    modifier = { factor = 0 check_variable = { which = sh_war71_guard value > sh_war71_relief } }
+                    modifier = { factor = 0 check_variable = { which = sh_war71_press value > sh_war71_relief } }
+                    sh_posture42_accept = { AXIS = relief }
+                }
+                1 = {
+                    modifier = { factor = 0 check_variable = { which = sh_war71_guard value > sh_war71_press } }
+                    modifier = { factor = 0 check_variable = { which = sh_war71_relief value > sh_war71_press } }
+                    sh_posture42_accept = { AXIS = press }
+                }
+            }
+            clear_variable = sh_war71_guard
+            clear_variable = sh_war71_relief
+            clear_variable = sh_war71_press
+            if = {
+                limit = { NOT = { has_country_flag = sh_posture42_relief } }
+                remove_country_flag = sh_call44_sampled
+            }
+        }
+    }
+}
+
+# A shipyard that was queued, an empty site gaining a queued shipyard,
+# and an empty site actually gaining one are three different outcomes.
+sh_war71_check_port = {
+    if = {
+        limit = {
+            OR = { has_country_flag = sh_port51_watch has_country_flag = sh_port61_track }
+        }
+        if = {
+            limit = { has_country_flag = sh_observe50 sh_posture42_guard = yes }
+            if = {
+                limit = {
+                    has_country_flag = sh_port51_watch
+                    any_owned_starbase = {
+                        is_owned_by = prev is_controlled_by = prev
+                        OR = {
+                            AND = { has_starbase_flag = sh_port51_shipyard has_starbase_module = shipyard }
+                            AND = { has_starbase_flag = sh_port51_anchorage has_starbase_module = anchorage }
+                        }
+                    }
+                }
+                sh_outcome50 = { KIND = guard_port_module }
+            }
+            if = {
+                limit = { has_country_flag = sh_port61_track }
+                if = {
+                    limit = {
+                        any_owned_starbase = {
+                            has_starbase_flag = sh_port61_empty
+                            is_owned_by = prev is_controlled_by = prev
+                            has_starbase_module = shipyard
+                        }
+                    }
+                    sh_outcome50 = { KIND = guard_yard_added }
+                }
+                else_if = {
+                    limit = {
+                        any_owned_starbase = {
+                            has_starbase_flag = sh_port61_empty
+                            is_owned_by = prev is_controlled_by = prev
+                            is_starbase_building_module = shipyard
+                        }
+                    }
+                    sh_outcome50 = { KIND = guard_yard_queued }
+                }
+            }
+        }
+        every_owned_starbase = { limit = { sh_port51_sample = yes } sh_port51_drop = yes }
+        remove_country_flag = sh_port51_watch
+        remove_country_flag = sh_port61_track
+    }
+}
+
+# All scores are decision weights, never resource or combat modifiers.
+# The active front is a single war and discretionary action has passed
+# the national reserve and exhaustion checks before comparison.
+sh_war71_compare = {
+    set_variable = { which = sh_war71_guard value = 2 }
+    set_variable = { which = sh_war71_relief value = 0 }
+    set_variable = { which = sh_war71_press value = 0 }
+
+    # A clear comparison precedes any use of the relative strength test.
+    # No contact or an obsolete reading leaves no offensive advantage.
+    if = {
+        limit = { sh_front46_clear = yes sh_front46_advantage = yes }
+        set_country_flag = sh_war71_advantage
+    }
+    else = { remove_country_flag = sh_war71_advantage }
+
+    if = { limit = { is_fanatic_pacifist = yes } change_variable = { which = sh_war71_guard value = 4 } }
+    else_if = {
+        limit = {
+            OR = {
+                is_pacifist = yes
+                has_valid_civic = civic_inwards_perfection
+                AND = { is_democratic_authority = yes has_country_flag = sh_temper31_careful }
+            }
+        }
+        change_variable = { which = sh_war71_guard value = 2 }
+    }
+    if = { limit = { sh_war71_defender = yes } change_variable = { which = sh_war71_guard value = 1 } }
+    if = { limit = { is_subject = yes } change_variable = { which = sh_war71_guard value = 1 } }
+    if = { limit = { has_valid_civic = civic_inwards_perfection } change_variable = { which = sh_war71_guard value = 2 } }
+    if = { limit = { sh_war71_review = yes } change_variable = { which = sh_war71_guard value = 1 } }
+    if = {
+        limit = { sh_war71_total = no }
+        if = { limit = { is_fanatic_xenophobe = yes } change_variable = { which = sh_war71_guard value = 2 } }
+        else_if = { limit = { is_xenophobe = yes } change_variable = { which = sh_war71_guard value = 1 } }
+    }
+    if = {
+        limit = { sh_war71_industry = yes NOT = { has_country_flag = sh_war71_advantage } }
+        change_variable = { which = sh_war71_guard value = 1 }
+    }
+    if = { limit = { is_machine_empire = yes sh_loss53 = yes } change_variable = { which = sh_war71_guard value = 1 } }
+    if = { limit = { check_variable = { which = sh_war71_guard value > 8 } } set_variable = { which = sh_war71_guard value = 8 } }
+    if = { limit = { sh_loss53 = yes } change_variable = { which = sh_war71_guard value = 2 } }
+    if = { limit = { sh_risk46 = { MONTHS = 24 } } change_variable = { which = sh_war71_guard value = 1 } }
+
+    # A promise blocks a fresh offensive even if the route is unavailable.
+    if = {
+        limit = { sh_war71_total = no sh_posture42_can_relief = yes }
+        set_variable = { which = sh_war71_relief value = 3 }
+        if = { limit = { is_fanatic_xenophile = yes } change_variable = { which = sh_war71_relief value = 4 } }
+        else_if = {
+            limit = {
+                OR = {
+                    is_xenophile = yes
+                    AND = {
+                        is_homicidal = no
+                        NOT = { has_valid_civic = civic_inwards_perfection }
+                        OR = { has_valid_civic = civic_diplomatic_corps has_valid_civic = civic_machine_servitor }
+                    }
+                }
+            }
+            change_variable = { which = sh_war71_relief value = 2 }
+        }
+        if = { limit = { is_fanatic_egalitarian = yes } change_variable = { which = sh_war71_relief value = 2 } }
+        else_if = { limit = { is_egalitarian = yes } change_variable = { which = sh_war71_relief value = 1 } }
+        if = {
+            limit = { OR = { has_valid_civic = civic_diplomatic_corps has_valid_civic = civic_machine_diplomatic_protocols } }
+            change_variable = { which = sh_war71_relief value = 1 }
+        }
+        if = { limit = { has_valid_civic = civic_machine_servitor } change_variable = { which = sh_war71_relief value = 1 } }
+        if = { limit = { has_valid_civic = civic_hive_empath } change_variable = { which = sh_war71_relief value = 1 } }
+        if = { limit = { is_war_leader = no } change_variable = { which = sh_war71_relief value = 1 } }
+        if = { limit = { is_subject = yes } change_variable = { which = sh_war71_relief value = 1 } }
+        if = { limit = { is_democratic_authority = yes sh_war71_review = no } change_variable = { which = sh_war71_relief value = 1 } }
+        if = { limit = { is_fanatic_xenophobe = yes } subtract_variable = { which = sh_war71_relief value = 2 } }
+        else_if = { limit = { is_xenophobe = yes } subtract_variable = { which = sh_war71_relief value = 1 } }
+        if = { limit = { has_valid_civic = civic_inwards_perfection } subtract_variable = { which = sh_war71_relief value = 1 } }
+        if = { limit = { check_variable = { which = sh_war71_relief value > 9 } } set_variable = { which = sh_war71_relief value = 9 } }
+        else_if = { limit = { check_variable = { which = sh_war71_relief value < 1 } } set_variable = { which = sh_war71_relief value = 1 } }
+        if = { limit = { sh_front64_aid = yes } change_variable = { which = sh_war71_relief value = 1 } }
+        if = { limit = { sh_loss53 = yes } subtract_variable = { which = sh_war71_relief value = 2 } }
+        if = {
+            limit = { sh_war71_arrival = yes }
+            change_variable = { which = sh_war71_relief value = 1 }
+            log = "SIHAI58 FOLLOW relief \\[This.sh_observe50_a] \\[This.sh_observe50_b] \\[This.sh_observe50_c] \\[This.sh_observe50_d] \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
+        }
+    }
+
+    # Ready line, a working yard, sufficient intelligence, no unmet
+    # commitment and sustainable reserves are mandatory even for purifiers.
+    if = {
+        limit = { sh_posture42_can_press = yes }
+        set_variable = { which = sh_war71_press value = 2 }
+        if = { limit = { is_fanatic_militarist = yes } change_variable = { which = sh_war71_press value = 4 } }
+        else_if = { limit = { OR = { is_militarist = yes sh_bold52 = yes } } change_variable = { which = sh_war71_press value = 2 } }
+        if = { limit = { is_fanatic_authoritarian = yes } change_variable = { which = sh_war71_press value = 2 } }
+        else_if = { limit = { is_authoritarian = yes } change_variable = { which = sh_war71_press value = 1 } }
+        if = { limit = { is_dictatorial_authority = yes } change_variable = { which = sh_war71_press value = 1 } }
+        if = { limit = { has_valid_civic = civic_barbaric_despoilers } change_variable = { which = sh_war71_press value = 1 } }
+        if = { limit = { has_valid_civic = civic_warrior_culture } change_variable = { which = sh_war71_press value = 1 } }
+        if = { limit = { has_valid_civic = civic_machine_assimilator } change_variable = { which = sh_war71_press value = 1 } }
+        if = { limit = { sh_war71_total = yes } change_variable = { which = sh_war71_press value = 1 } }
+        if = { limit = { is_war_leader = yes } change_variable = { which = sh_war71_press value = 1 } }
+        if = {
+            limit = { sh_war71_attacker = yes }
+            change_variable = { which = sh_war71_press value = 1 }
+            if = { limit = { is_hive_empire = yes } change_variable = { which = sh_war71_press value = 1 } }
+        }
+        if = { limit = { check_variable = { which = sh_war71_press value > 8 } } set_variable = { which = sh_war71_press value = 8 } }
+        if = { limit = { has_country_flag = sh_war71_advantage } change_variable = { which = sh_war71_press value = 1 } }
+        else_if = { limit = { is_fanatic_materialist = yes } subtract_variable = { which = sh_war71_press value = 2 } }
+        else_if = { limit = { is_materialist = yes } subtract_variable = { which = sh_war71_press value = 1 } }
+        if = { limit = { is_war_leader = no } subtract_variable = { which = sh_war71_press value = 1 } }
+
+        # A confirmed engagement in the previous posture can strengthen
+        # resolve. Never count a previous proposal alone as engagement.
+        if = {
+            limit = {
+                sh_adopt65_changed = no
+                has_country_flag = sh_posture42_press
+                has_country_flag = sh_observe50
+                has_country_flag = sh_contact50_seen
+                sh_war71_review = no
+            }
+            set_variable = { which = sh_war71_resolve value = 1 }
+            if = { limit = { is_fanatic_spiritualist = yes } change_variable = { which = sh_war71_resolve value = 2 } }
+            else_if = { limit = { is_spiritualist = yes } change_variable = { which = sh_war71_resolve value = 1 } }
+            if = { limit = { is_imperial_authority = yes } change_variable = { which = sh_war71_resolve value = 1 } }
+            if = { limit = { is_gestalt = yes } change_variable = { which = sh_war71_resolve value = 1 } }
+            if = {
+                limit = { OR = { has_valid_civic = civic_death_cult has_valid_civic = civic_death_cult_corporate } }
+                change_variable = { which = sh_war71_resolve value = 1 }
+            }
+            if = { limit = { check_variable = { which = sh_war71_resolve value > 3 } } set_variable = { which = sh_war71_resolve value = 3 } }
+            change_variable = { which = sh_war71_press value = sh_war71_resolve }
+            clear_variable = sh_war71_resolve
+            log = "SIHAI58 FOLLOW press \\[This.sh_observe50_a] \\[This.sh_observe50_b] \\[This.sh_observe50_c] \\[This.sh_observe50_d] \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
+        }
+    }
+    remove_country_flag = sh_war71_advantage
+
+    # Scores above are integral. Keep a still legal incumbent on an exact
+    # tie without cancelling even a single point of changed evidence.
+    if = {
+        limit = { has_country_flag = sh_observe50 sh_adopt65_changed = no sh_war71_review = no }
+        if = {
+            limit = { has_country_flag = sh_posture42_guard }
+            change_variable = { which = sh_war71_guard value = 0.25 }
+        }
+        else_if = {
+            limit = { has_country_flag = sh_posture42_press check_variable = { which = sh_war71_press value > 0 } }
+            change_variable = { which = sh_war71_press value = 0.25 }
+        }
+        else_if = {
+            limit = { has_country_flag = sh_posture42_relief check_variable = { which = sh_war71_relief value > 0 } }
+            change_variable = { which = sh_war71_relief value = 0.25 }
+        }
+    }
+}

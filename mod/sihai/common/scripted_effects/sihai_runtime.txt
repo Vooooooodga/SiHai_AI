@@ -1,5 +1,14 @@
-# The load callback invalidates saved leases. No callbacks confer an
-# exemption for a foreign host, or any authority over the human country.
+# Keep the stored gate names for previous campaigns. Only the two native
+# single-player lifecycle callbacks call this. Reset the old timed flag
+# before setting its permanent replacement, even mid-month.
+sh_runtime71_begin = {
+    remove_global_flag = sh_runtime40_ready
+    remove_global_flag = sh_runtime45_session
+    set_global_flag = sh_runtime40_ready
+    set_global_flag = sh_runtime45_session
+}
+# Drop only the former player's transport state. A save made during a
+# pending response carries no authority to change a country's plans.
 sh_runtime40_clear = {
     remove_country_flag = sh_probe70_check
     remove_country_flag = sh_runtime40_wait
@@ -10,153 +19,9 @@ sh_runtime40_clear = {
     clear_variable = sh_runtime40_c
     clear_variable = sh_runtime40_d
 }
-# The 28th and 29th share one grant. A marker on the 30th means
-# neither read consumed it. Diagnostic echoes cannot deliver proposals.
-# No scan, no new orders, and no message when there is no active quarter.
-sh_runtime68_expire = {
-    remove_country_flag = sh_probe70_check
-    if = {
-        limit = { sh_player28 = yes has_country_flag = sh_return68_open }
-        log = "SIHAI68 OVERDUE \\[This.sh_runtime40_a] \\[This.sh_runtime40_b] \\[This.sh_runtime40_c] \\[This.sh_runtime40_d]"
-        sh_runtime40_clear = yes
-    }
-}
 sh_runtime40_reset = {
-    remove_global_flag = sh_runtime45_session
     sh_status45_reset = yes
-    remove_global_flag = sh_runtime40_ready
     remove_country_flag = sh_runtime40_announced
+    remove_country_flag = sh_runtime40_first
     sh_runtime40_clear = yes
-}
-sh_runtime40_ping = {
-    if = {
-        limit = { is_multiplayer = no is_ai = no is_country_type = default }
-        if = {
-            limit = {
-                has_country_flag = sh_runtime40_announced
-                NOT = { has_global_flag = sh_runtime40_ready }
-            }
-            country_event = { id = sihaiwater.552 }
-        }
-        sh_runtime40_clear = yes
-        set_timed_country_flag = { flag = sh_runtime40_wait days = 20 }
-        set_variable_to_random_value = { which = sh_runtime40_a min = 100 max = 999 rounded = yes }
-        set_variable_to_random_value = { which = sh_runtime40_b min = 100 max = 999 rounded = yes }
-        set_variable_to_random_value = { which = sh_runtime40_c min = 100 max = 999 rounded = yes }
-        set_variable_to_random_value = { which = sh_runtime40_d min = 100 max = 999 rounded = yes }
-        log = "SIHAI40 PING \\[This.sh_runtime40_a] \\[This.sh_runtime40_b] \\[This.sh_runtime40_c] \\[This.sh_runtime40_d]"
-    }
-}
-# The same dated file may be consulted again on the 20th. Only a still
-# waiting, unconsumed request can reach either of these local notices.
-# Neither creates a new ticket or grants authority to the planner.
-sh_runtime69_wait = {
-    if = {
-        limit = { is_multiplayer = no is_ai = no is_country_type = default has_country_flag = sh_runtime40_wait }
-        log = "SIHAI69 WAIT \\[This.sh_runtime40_a] \\[This.sh_runtime40_b] \\[This.sh_runtime40_c] \\[This.sh_runtime40_d]"
-    }
-}
-sh_runtime69_close = {
-    if = {
-        limit = { is_multiplayer = no is_ai = no is_country_type = default has_country_flag = sh_runtime40_wait }
-        log = "SIHAI69 MISS \\[This.sh_runtime40_a] \\[This.sh_runtime40_b] \\[This.sh_runtime40_c] \\[This.sh_runtime40_d]"
-        sh_runtime40_clear = yes
-    }
-}
-# This path never grants a lease, recruits a country or exports a batch.
-# A quarterly diagnostic can echo only once, even when read on both days.
-sh_runtime65_check = {
-    if = {
-        limit = {
-            is_multiplayer = no is_ai = no is_country_type = default
-            has_country_flag = sh_runtime40_wait
-            check_variable = { which = sh_runtime40_a value = $A$ }
-            check_variable = { which = sh_runtime40_b value = $B$ }
-            check_variable = { which = sh_runtime40_c value = $C$ }
-            check_variable = { which = sh_runtime40_d value = $D$ }
-        }
-        remove_global_flag = sh_runtime40_ready
-        if = {
-            limit = { has_country_flag = sh_runtime40_announced }
-            remove_country_flag = sh_runtime40_announced
-            create_message = { type = SIHAI_START localization = SIHAI_RUNTIME_CHECKING days = 75 target = root }
-        }
-        sh_status45_offline = yes
-        log = "SIHAI65 PROBE \\[This.sh_runtime40_a] \\[This.sh_runtime40_b] \\[This.sh_runtime40_c] \\[This.sh_runtime40_d]"
-        sh_runtime40_clear = yes
-        set_timed_country_flag = { flag = sh_probe70_check days = 17 }
-    }
-}
-sh_runtime40_ack = {
-    if = {
-        limit = {
-            is_multiplayer = no is_ai = no is_country_type = default
-            has_country_flag = sh_runtime40_wait
-            check_variable = { which = sh_runtime40_a value = $A$ }
-            check_variable = { which = sh_runtime40_b value = $B$ }
-            check_variable = { which = sh_runtime40_c value = $C$ }
-            check_variable = { which = sh_runtime40_d value = $D$ }
-        }
-        if = {
-            limit = { always = $RESET$ }
-            log = "SIHAI43 REANCHOR"
-            remove_country_flag = sh_runtime40_announced
-            every_country = {
-                limit = { is_country_type = default is_ai = yes has_country_flag = sh_start }
-                sh_epoch53_reset = yes
-                sh_bridge39_forget = yes
-            }
-        }
-        log = "SIHAI40 ACK \\[This.sh_runtime40_a] \\[This.sh_runtime40_b] \\[This.sh_runtime40_c] \\[This.sh_runtime40_d]"
-        remove_global_flag = sh_runtime40_ready
-        set_timed_global_flag = { flag = sh_runtime40_ready days = 75 }
-        set_global_flag = sh_runtime45_session
-        sh_status45_online = yes
-        # The calendar itself can end. Do not rely on a later PING to
-        # notify the player that the last confirmation has expired.
-        country_event = { id = sihaiwater.552 days = 76 }
-        if = {
-            limit = { NOT = { has_country_flag = sh_runtime40_announced } }
-            set_country_flag = sh_runtime40_announced
-            every_country = {
-                # Dispatch into the AI's own ROOT. Never run the monthly
-                # pulse twice and never enroll an unmarked country on load.
-                limit = { sh_active = yes }
-                if = {
-                    limit = { has_country_flag = sh_campaign_028 }
-                    country_event = { id = sihaiwater.553 }
-                }
-                else = { country_event = { id = sihaiwater.307 } }
-            }
-            create_message = { type = SIHAI_START localization = SIHAI_RUNTIME_READY days = 60 target = root }
-            if = {
-                limit = { has_country_flag = sh_runtime40_first }
-                remove_country_flag = sh_runtime40_first
-                country_event = { id = sihaiwater.551 }
-            }
-        }
-        if = {
-            limit = { always = $PARTIAL$ }
-            create_message = { type = SIHAI_START localization = SIHAI_RUNTIME_PARTIAL days = 60 target = root }
-        }
-        if = {
-            limit = { always = $MANUAL$ }
-            log = "SIHAI45 manual confirmation"
-            create_message = { type = SIHAI_START localization = SIHAI_RUNTIME_READY days = 30 target = root }
-        }
-        # A single successful monthly confirmation can also open one batch.
-        # November's civil export already includes military postures.
-        if = {
-            limit = { OR = { always = $ANNUAL$ always = $QUARTERLY$ } }
-            # Keep the exact four parts issued by this player on day 2.
-            # Consume the ACK permission now. A separate one-use permission
-            # survives for the return only, and is invalidated on load.
-            remove_country_flag = sh_runtime40_wait
-            set_timed_country_flag = { flag = sh_return68_open days = 18 }
-            set_variable = { which = sh_return68_rows value = 0 }
-            if = { limit = { always = $ANNUAL$ } sh_bridge39_export = yes }
-            else = { sh_posture42_export = yes }
-        }
-        else = { sh_runtime40_clear = yes }
-    }
 }

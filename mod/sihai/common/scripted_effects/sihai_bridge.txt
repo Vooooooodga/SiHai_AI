@@ -1,5 +1,4 @@
-# Quarterly reviews; civilian projects participate in November only.
-# Only local observations, no names, no scope IDs or private peer data.
+# Local planning only. The four trace fields are diagnostic identifiers.
 sh_bridge39_clear = {
     remove_country_flag = sh_role65_subject
     remove_country_flag = sh_role65_independent
@@ -10,16 +9,6 @@ sh_bridge39_clear = {
     clear_variable = sh_ticket39_b
     clear_variable = sh_ticket39_c
     clear_variable = sh_ticket39_d
-}
-# A saved trace is not a decision made by this session.
-sh_epoch53_reset = {
-    if = {
-        limit = { has_country_flag = sh_trace44_live }
-        log = "SIHAI43 DISCARD_TRACE"
-    }
-    sh_trace44_clear = yes
-    sh_bill44_clear = yes
-    remove_country_flag = sh_consult39_rest
 }
 sh_bridge39_forget = {
     sh_outlook62_clear = yes
@@ -59,298 +48,6 @@ sh_war58_change = {
     }
     sh_bridge42_withdraw = yes
 }
-sh_bridge39_export = {
-    if = {
-        limit = { sh_player28 = yes }
-        log = "SIHAI39 BEGIN \\[This.sh_runtime40_a] \\[This.sh_runtime40_b] \\[This.sh_runtime40_c] \\[This.sh_runtime40_d]"
-        every_country = {
-            limit = {
-                sh_028_active = yes is_nomadic = no sh_mode30_civil = yes
-                NOT = { has_country_flag = sh_consult39_rest }
-            }
-            sh_bridge39_clear = yes
-            # November 20 to next November 14 spans 354 days. Allow that
-            # next annual review, never a second one in this same month.
-            set_timed_country_flag = { flag = sh_consult39_rest days = 353 }
-            sh_ticket42_draw = { MIN = 100 MAX = 549 }
-            sh_temper31_init = yes
-            log = "SIHAI39 civil \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
-            # ROOT is the player at export. Use only THIS country's stock,
-            # expansion plans, prior survey and records of its own attempts.
-            if = {
-                limit = { is_difficulty > 2 has_ai_expansion_plan = yes country_uses_bio_ships = no }
-                log = "SIHAI39 site_review \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
-                # One observed rival may justify a counterclaim. Never export
-                # a country ID, destination, fleet total or private opponent data.
-                if = {
-                    limit = {
-                        sh_claim70_open = yes
-                        sh_costly_contest = no
-                        NOT = { sh_risk46 = { MONTHS = 24 } }
-                        NOR = {
-                            has_country_flag = sh_claim70_cooldown
-                            has_country_flag = sh_claim70_sample
-                            has_country_flag = sh_plan_live
-                            has_country_flag = sh_debate
-                            has_country_flag = sh_bill_claim
-                            has_country_flag = sh_bill_site
-                        }
-                    }
-                    random_neighbor_country = {
-                        limit = { sh_claim70_response = yes }
-                        prev = {
-                            set_timed_country_flag = { flag = sh_claim70_named@prev days = 18 }
-                            set_timed_country_flag = { flag = sh_claim70_sample days = 19 }
-                            log = "SIHAI39 site_claim \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
-                            if = {
-                                limit = { has_country_flag = sh_repeated_claim@prev }
-                                log = "SIHAI39 site_repeat \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
-                            }
-                            if = {
-                                limit = { OR = { has_country_flag = sh_strain_claim has_country_flag = sh_recent_defeat } }
-                                log = "SIHAI39 site_costly \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
-                            }
-                        }
-                    }
-                }
-                if = { limit = { sh_site63_colony_open = yes } log = "SIHAI39 site_colony \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-                if = { limit = { sh_large_project = yes } log = "SIHAI39 site_mega \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-                if = {
-                    limit = {
-                        has_country_flag = sh_chart28_lead
-                        timed_flag_days_left = { flag = sh_chart28_lead value > 230 }
-                        sh_settle_outpost_cost = yes
-                        NOR = { has_country_flag = sh_settle_consolidate has_country_flag = sh_settle_lock }
-                    }
-                    log = "SIHAI39 site_post \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
-                }
-                if = { limit = { num_owned_colonies < 4 } log = "SIHAI39 site_small \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-                if = { limit = { OR = { has_valid_civic = civic_inwards_perfection is_pacifist = yes } } log = "SIHAI39 site_inward \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-                if = { limit = { resource_income_compare = { resource = minerals value < 15 } } log = "SIHAI39 site_minerals \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-                if = { limit = { has_country_flag = sh_settle_unclear_colony } log = "SIHAI39 site_colony_unclear \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-                if = { limit = { has_country_flag = sh_settle_unclear_outpost } log = "SIHAI39 site_post_unclear \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-                if = { limit = { has_country_flag = sh_settle_unclear_nexus } log = "SIHAI39 site_mega_unclear \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-            }
-            # A failed staffing review can constrain more than one good.
-            # Recheck only recent hints, once per regular civil hearing.
-            if = {
-                limit = { is_difficulty > 2 is_regular_empire = yes is_gestalt = no is_wilderness_empire = no }
-                if = { limit = { sh_jobs66_report = { GOOD = energy JOB = technician } } log = "SIHAI39 vacant_energy \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-                if = { limit = { sh_jobs66_report = { GOOD = minerals JOB = miner } } log = "SIHAI39 vacant_minerals \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-                if = { limit = { country_uses_food = yes sh_jobs66_report = { GOOD = food JOB = farmer } } log = "SIHAI39 vacant_food \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-                if = { limit = { sh_jobs66_report = { GOOD = alloys JOB = foundry } } log = "SIHAI39 vacant_alloys \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-                if = { limit = { country_uses_consumer_goods = yes sh_jobs66_report = { GOOD = consumer_goods JOB = artisan } } log = "SIHAI39 vacant_consumer_goods \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-            }
-            # Domestic evidence is historical. Require current net income
-            # for the same good before offering the planner a small preference.
-            if = { limit = { country_uses_bio_ships = yes } log = "SIHAI39 bio_hulls \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-            if = {
-                limit = {
-                    is_difficulty > 2 is_regular_empire = yes is_gestalt = no is_wilderness_empire = no
-                    has_country_flag = sh_home_fit NOT = { has_country_flag = sh_home_poor }
-                }
-                if = {
-                    limit = { has_country_flag = sh_yield60_energy resource_income_compare = { resource = energy value > 0 } }
-                    log = "SIHAI39 yield_energy \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
-                }
-                else_if = {
-                    limit = { has_country_flag = sh_yield60_minerals resource_income_compare = { resource = minerals value > 0 } }
-                    log = "SIHAI39 yield_minerals \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
-                }
-                else_if = {
-                    limit = { has_country_flag = sh_yield60_food country_uses_food = yes resource_income_compare = { resource = food value > 0 } }
-                    log = "SIHAI39 yield_food \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
-                }
-                else_if = {
-                    limit = { has_country_flag = sh_yield60_alloys resource_income_compare = { resource = alloys value > 0 } }
-                    log = "SIHAI39 yield_alloys \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
-                }
-                else_if = {
-                    limit = { has_country_flag = sh_yield60_consumer_goods country_uses_consumer_goods = yes resource_income_compare = { resource = consumer_goods value > 0 } }
-                    log = "SIHAI39 yield_consumer_goods \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
-                }
-            }
-            if = { limit = { sh_early = yes } log = "SIHAI39 early \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-            if = { limit = { sh_late = yes } log = "SIHAI39 late \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-            if = {
-                limit = { sh_risk46 = { MONTHS = 12 } }
-                log = "SIHAI39 low \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
-                if = {
-                    limit = { sh_first46 = { GOOD = energy } }
-                    log = "SIHAI39 first_energy \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
-                    if = { limit = { has_country_flag = sh_make_energy } log = "SIHAI39 keep_energy \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-                }
-                if = {
-                    limit = { country_uses_food = yes sh_first46 = { GOOD = food } }
-                    log = "SIHAI39 first_food \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
-                    if = { limit = { has_country_flag = sh_make_food } log = "SIHAI39 keep_food \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-                }
-                if = {
-                    limit = { sh_first46 = { GOOD = minerals } }
-                    log = "SIHAI39 first_minerals \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
-                    if = { limit = { has_country_flag = sh_make_minerals } log = "SIHAI39 keep_minerals \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-                }
-                if = {
-                    limit = { country_uses_consumer_goods = yes sh_first46 = { GOOD = consumer_goods } }
-                    log = "SIHAI39 first_consumer_goods \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
-                    if = { limit = { has_country_flag = sh_make_consumer_goods } log = "SIHAI39 keep_consumer_goods \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-                }
-            }
-            if = { limit = { sh_risk46 = { MONTHS = 24 } } log = "SIHAI39 fragile \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-            if = { limit = { has_country_flag = sh_outlook_risk } log = "SIHAI39 risk \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-            if = { limit = { has_country_flag = sh_outlook_open } log = "SIHAI39 open \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-            if = { limit = { has_country_flag = sh_outlook_mixed } log = "SIHAI39 mixed \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-            if = {
-                limit = { has_country_flag = sh_outlook62_contested has_country_flag = sh_outlook_mixed }
-                log = "SIHAI39 contested \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
-            }
-            if = {
-                limit = {
-                    has_country_flag = sh_outlook62_revised
-                    NOT = { has_country_flag = sh_outlook_mixed }
-                    OR = { has_country_flag = sh_outlook_risk has_country_flag = sh_outlook_open }
-                }
-                log = "SIHAI39 revised \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
-            }
-            if = { limit = { is_subject = yes } log = "SIHAI39 dependent \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-            if = { limit = { is_researching_any_technology = yes } log = "SIHAI39 research \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-            if = { limit = { OR = { ai_colonize_plans > 0 has_ai_expansion_plan = yes } } log = "SIHAI39 settle \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-            if = { limit = { num_research_agreements > 0 } log = "SIHAI39 pact \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-            if = { limit = { used_naval_capacity_percent < 0.45 } log = "SIHAI39 thin \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-            if = { limit = { has_resource = { type = alloys amount > 500 } } log = "SIHAI39 reserve \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-            if = { limit = { has_resource = { type = energy amount > 500 } resource_income_compare = { resource = energy value > 5 } } log = "SIHAI39 surplus \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-            # Include only currently possible purposes. Do not reuse the
-            # two-day local hearing signal from a different planning date.
-            if = {
-                limit = { sh_direction36_exchange_open = yes }
-                sh_exchange67_traits = yes
-                log = "SIHAI39 connected \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
-                if = {
-                    limit = { sh_new_capital = yes }
-                    log = "SIHAI39 trade_firm \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
-                    if = {
-                        limit = {
-                            any_relation = {
-                                sh_trade67_partner = yes
-                                prev = { sh_trade67_reciprocal = { PEER = prev } }
-                            }
-                        }
-                        log = "SIHAI39 trade_mutual \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
-                    }
-                    # A single retraction cannot taint a different partner.
-                    else_if = {
-                        limit = {
-                            NOT = {
-                                any_relation = {
-                                    sh_trade67_partner = yes
-                                    prev = { NOT = { sh_trade67_uncertain = { PEER = prev } } }
-                                }
-                            }
-                        }
-                        log = "SIHAI39 trade_uncertain \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
-                    }
-                }
-                if = {
-                    limit = { sh_coalition = yes }
-                    log = "SIHAI39 trade_pact \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
-                    if = { limit = { has_federation = yes } log = "SIHAI39 trade_federation \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-                    if = { limit = { sh_contract = yes } log = "SIHAI39 trade_contract \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-                    if = { limit = { sh_assembly = yes } log = "SIHAI39 trade_assembly \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-                }
-            }
-            if = { limit = { has_country_flag = sh_uneasy } log = "SIHAI39 uneasy \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-            if = { limit = { has_country_flag = sh_edge_gap } log = "SIHAI39 border \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-            if = { limit = { sh_direction34_home_ethic = yes } log = "SIHAI39 home_ethic \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-            if = { limit = { sh_direction34_home_civic = yes } log = "SIHAI39 home_civic \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-            if = { limit = { sh_direction34_home_authority = yes } log = "SIHAI39 home_authority \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-            if = { limit = { sh_direction34_lab_ethic = yes } log = "SIHAI39 lab_ethic \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-            if = { limit = { sh_direction34_lab_civic = yes } log = "SIHAI39 lab_civic \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-            if = { limit = { sh_direction34_lab_authority = yes } log = "SIHAI39 lab_authority \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-            if = { limit = { sh_direction34_edge_ethic = yes } log = "SIHAI39 edge_ethic \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-            if = { limit = { sh_direction34_edge_civic = yes } log = "SIHAI39 edge_civic \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-            if = { limit = { sh_direction34_edge_authority = yes } log = "SIHAI39 edge_authority \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-            if = { limit = { sh_direction34_exchange_ethic = yes } log = "SIHAI39 exchange_ethic \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-            if = { limit = { sh_direction34_exchange_civic = yes } log = "SIHAI39 exchange_civic \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-            if = { limit = { sh_direction34_exchange_authority = yes } log = "SIHAI39 exchange_authority \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-            if = { limit = { sh_bridge39_gap = { AXIS = technology INTEL = intel_tech_relative_power } } log = "SIHAI39 gap_technology \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-            if = { limit = { sh_bridge39_gap = { AXIS = fleet INTEL = relative_fleet } } log = "SIHAI39 gap_fleet \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-            if = { limit = { sh_bridge39_gap = { AXIS = economy INTEL = intel_economy_relative_power } } log = "SIHAI39 gap_economy \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-            if = { limit = { has_country_flag = sh_aim31_home } log = "SIHAI39 aim_home \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-            if = { limit = { has_country_flag = sh_aim31_exchange } log = "SIHAI39 aim_exchange \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-            if = { limit = { has_country_flag = sh_aim31_lab } log = "SIHAI39 aim_lab \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-            if = { limit = { has_country_flag = sh_aim31_edge } log = "SIHAI39 aim_edge \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-            # Never promise the same blocked project while its previous
-            # repair is awaiting review. January owns the final decision.
-            if = { limit = {
-                has_country_flag = sh_repair32_tried sh_gap32_ready = yes
-                OR = {
-                    AND = { has_country_flag = sh_gap32_energy sh_gap32_energy = yes }
-                    AND = { has_country_flag = sh_gap32_minerals sh_gap32_minerals = yes }
-                    AND = { has_country_flag = sh_gap32_food sh_gap32_food = yes }
-                    AND = { has_country_flag = sh_gap32_alloys sh_gap32_alloys = yes }
-                    AND = { has_country_flag = sh_gap32_consumer_goods sh_gap32_consumer_goods = yes }
-                }
-            } log = "SIHAI39 repair_review \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-            # Read own inputs even before choosing a direction. These are
-            # opportunity costs, not permission to ignore an active term.
-            if = { limit = { country_uses_consumer_goods = yes OR = { has_resource = { type = consumer_goods amount < 300 } resource_income_compare = { resource = consumer_goods value < 0 } } } log = "SIHAI39 lab_short \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-            if = { limit = { OR = { AND = { country_uses_bio_ships = no has_resource = { type = alloys amount < 450 } } AND = { country_uses_bio_ships = yes has_resource = { type = food amount < 650 } } } } log = "SIHAI39 edge_short \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-            if = { limit = { has_country_flag = sh_course48_stalled } log = "SIHAI39 stalled \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-            if = { limit = { has_country_flag = sh_course48_term } log = "SIHAI39 committed \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-            if = { limit = { has_country_flag = sh_input38_extended } log = "SIHAI39 extended \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-            if = { limit = { OR = { is_fanatic_xenophobe = yes is_fanatic_spiritualist = yes } } log = "SIHAI39 home_intense \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-            if = { limit = { OR = { has_country_flag = sh_temper31_local has_country_flag = sh_temper31_careful } } log = "SIHAI39 home_temper \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-            if = { limit = { sh_context39_home = yes } log = "SIHAI39 home_context \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-            if = { limit = { sh_adapt39_prefer = { KIND = civic } } log = "SIHAI39 home_prefer \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-            if = { limit = { sh_adapt39_avoid = { KIND = civic } } log = "SIHAI39 home_avoid \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-            if = { limit = { is_difficulty > 2 has_country_flag = sh_strain_civic } log = "SIHAI39 home_strain \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-            if = { limit = { has_country_flag = sh_path34_home sh_direction34_home_support = yes sh_direction34_review = no } log = "SIHAI39 home_path \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-            if = { limit = { OR = { has_country_flag = sh_skip32_home sh_admission39_home = no } } log = "SIHAI39 home_blocked \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-            if = { limit = { OR = { is_fanatic_materialist = yes } } log = "SIHAI39 lab_intense \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-            if = { limit = { OR = { has_country_flag = sh_temper31_measured } } log = "SIHAI39 lab_temper \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-            if = { limit = { sh_context39_lab = yes } log = "SIHAI39 lab_context \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-            if = { limit = { sh_adapt39_prefer = { KIND = lab } } log = "SIHAI39 lab_prefer \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-            if = { limit = { sh_adapt39_avoid = { KIND = lab } } log = "SIHAI39 lab_avoid \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-            if = { limit = { is_difficulty > 2 has_country_flag = sh_strain_lab } log = "SIHAI39 lab_strain \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-            if = { limit = { has_country_flag = sh_path34_lab sh_direction34_lab_support = yes sh_direction34_review = no } log = "SIHAI39 lab_path \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-            if = { limit = { OR = { has_country_flag = sh_skip32_lab sh_admission39_lab = no } } log = "SIHAI39 lab_blocked \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-            if = { limit = { OR = { is_fanatic_militarist = yes is_fanatic_authoritarian = yes } } log = "SIHAI39 edge_intense \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-            if = { limit = { OR = { has_country_flag = sh_temper31_enterprising } } log = "SIHAI39 edge_temper \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-            if = { limit = { sh_context39_edge = yes } log = "SIHAI39 edge_context \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-            if = { limit = { sh_adapt39_prefer = { KIND = site } } log = "SIHAI39 edge_prefer \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-            if = { limit = { sh_adapt39_avoid = { KIND = site } } log = "SIHAI39 edge_avoid \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-            if = { limit = { is_difficulty > 2 has_country_flag = sh_strain_site } log = "SIHAI39 edge_strain \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-            if = { limit = { has_country_flag = sh_path34_edge sh_direction34_edge_support = yes sh_direction34_review = no } log = "SIHAI39 edge_path \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-            # Admission already requires a project. ROOT here is the reporting
-            # player, so keep the AI's local chart witness out of this path.
-            if = { limit = { OR = { has_country_flag = sh_skip32_edge sh_admission39_edge = no } } log = "SIHAI39 edge_blocked \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-            if = { limit = { OR = { is_fanatic_xenophile = yes is_fanatic_pacifist = yes is_fanatic_egalitarian = yes } } log = "SIHAI39 exchange_intense \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-            if = { limit = { OR = { has_country_flag = sh_temper31_outward } } log = "SIHAI39 exchange_temper \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-            if = { limit = { sh_context39_exchange = yes } log = "SIHAI39 exchange_context \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-            if = { limit = { sh_adapt39_prefer = { KIND = pact } } log = "SIHAI39 exchange_prefer \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-            if = { limit = { sh_adapt39_avoid = { KIND = pact } } log = "SIHAI39 exchange_avoid \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-            if = { limit = { is_difficulty > 2 OR = { has_country_flag = sh_strain_pact has_country_flag = sh_strain_firm } } log = "SIHAI39 exchange_strain \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-            if = { limit = { has_country_flag = sh_path34_exchange sh_direction34_exchange_support = yes sh_direction34_review = no } log = "SIHAI39 exchange_path \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-            if = { limit = { OR = { has_country_flag = sh_skip32_exchange sh_admission39_exchange = no } } log = "SIHAI39 exchange_blocked \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-            if = { limit = { has_country_flag = sh_repeat41_lab } log = "SIHAI39 lab_repeat \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-            else_if = { limit = { has_country_flag = sh_miss41_lab } log = "SIHAI39 lab_miss \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-            if = { limit = { has_country_flag = sh_repeat41_home } log = "SIHAI39 home_repeat \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-            else_if = { limit = { has_country_flag = sh_miss41_home } log = "SIHAI39 home_miss \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-            if = { limit = { has_country_flag = sh_repeat41_edge } log = "SIHAI39 edge_repeat \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-            else_if = { limit = { has_country_flag = sh_miss41_edge } log = "SIHAI39 edge_miss \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-            if = { limit = { has_country_flag = sh_repeat41_exchange } log = "SIHAI39 exchange_repeat \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-            else_if = { limit = { has_country_flag = sh_miss41_exchange } log = "SIHAI39 exchange_miss \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-            log = "SIHAI39 DONE \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
-        }
-        sh_posture42_rows = yes
-        log = "SIHAI68 SIZE \\[This.sh_return68_rows] \\[This.sh_runtime40_a] \\[This.sh_runtime40_b] \\[This.sh_runtime40_c] \\[This.sh_runtime40_d]"
-        log = "SIHAI39 END \\[This.sh_runtime40_a] \\[This.sh_runtime40_b] \\[This.sh_runtime40_c] \\[This.sh_runtime40_d]"
-    }
-}
-# No receipt without the sampled country's still-valid request. Neither
-# path can change the master state. Re-read eligibility at delivery.
-# A shortfall response changes only the existing production focus.
-# It cannot cancel a project or write the long-term national direction.
 sh_cover54_accept = {
     set_country_flag = sh_offer39_$AXIS$
     if = {
@@ -399,7 +96,6 @@ sh_cover54_accept = {
     sh_bridge39_clear = yes
     # A shortage action has already run. It gives no fresh authority
     # to a civil or military recommendation from another role.
-    sh_role65_review = yes
     remove_country_flag = sh_offer39_$AXIS$
 }
 # Same admission, veto and receipt as every civil recommendation. The
@@ -539,181 +235,7 @@ sh_bridge39_accept = {
     remove_country_flag = sh_offer39_$AXIS$
 }
 
-# Called inside one AI row. Only read the current country. A recorded call
-# is context for ranking, never evidence that a recipient is still eligible.
-# Shared local identity. Only active exchange candidates and military rows.
-sh_exchange67_traits = {
-    if = { limit = { is_democratic_authority = yes } log = "SIHAI39 auth_democratic \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-    if = { limit = { is_dictatorial_authority = yes } log = "SIHAI39 auth_dictatorial \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-    if = { limit = { is_imperial_authority = yes } log = "SIHAI39 auth_imperial \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-    if = { limit = { is_megacorp = yes } log = "SIHAI39 auth_corporate \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-    if = { limit = { is_pacifist = yes } log = "SIHAI39 ethic_pacifist \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-    if = { limit = { is_egalitarian = yes } log = "SIHAI39 ethic_egalitarian \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-    if = { limit = { is_authoritarian = yes } log = "SIHAI39 ethic_authoritarian \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-    if = { limit = { is_xenophile = yes } log = "SIHAI39 ethic_xenophile \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-    if = { limit = { OR = { has_valid_civic = civic_merchant_guilds has_valid_civic = civic_free_traders } } log = "SIHAI39 civic_merchants \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-    if = { limit = { OR = { has_valid_civic = civic_diplomatic_corps has_valid_civic = civic_machine_diplomatic_protocols } } log = "SIHAI39 civic_diplomats \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-}
-sh_posture42_observe = {
-    # Only this empire's current commitments. A missing line is not a
-    # release. The recipient checks again before accepting a new bid.
-    if = {
-        limit = { is_at_war = yes }
-        if = {
-            limit = { sh_front64_free = yes }
-            log = "SIHAI39 front_free \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
-        }
-        else_if = {
-            limit = { sh_front64_aid = yes }
-            log = "SIHAI39 aid_kept \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
-        }
-        else = {
-            log = "SIHAI39 front_busy \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
-        }
-    }
-    if = {
-        limit = { sh_guard61_yard = yes }
-        log = "SIHAI39 yard_open \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
-    }
-    if = {
-        limit = { is_at_war = yes sh_force61_ready = yes }
-        log = "SIHAI39 line_ready \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
-    }
-    if = {
-        limit = { is_at_war = yes sh_war_load = yes }
-        log = "SIHAI39 multiple_wars \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
-    }
-    else_if = {
-        limit = { sh_front46_clear = yes }
-        log = "SIHAI39 front_clear \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
-        if = {
-            limit = { sh_front46_advantage = yes }
-            log = "SIHAI39 front_advantage \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
-        }
-    }
-    if = {
-        limit = {
-            is_at_war = yes
-            OR = { has_country_flag = sh_ground_alert has_country_flag = sh_home_breached has_country_flag = sh_war39_rebuild }
-        }
-        log = "SIHAI39 exposed \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
-    }
-    if = {
-        limit = { sh_loss53 = yes }
-        log = "SIHAI39 loss \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
-    }
-    if = {
-        limit = {
-            is_at_war = yes
-            OR = { AND = { has_country_flag = sh_aid28_delivery has_country_flag = sh_call44_wait } has_country_flag = sh_aid28_pledged }
-        }
-        # Only a still-pending inbox sampled in this quarter may use
-        # its reply. A prior relief stance cannot stand in for this receipt.
-        if = {
-            limit = {
-                has_country_flag = sh_aid28_delivery
-                has_country_flag = sh_call44_wait
-                NOT = { has_country_flag = sh_posture42_relief }
-            }
-            set_timed_country_flag = { flag = sh_call44_sampled days = 20 }
-        }
-        log = "SIHAI39 ally_call \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
-    }
-    # Read stock and net income, never infer shipyard availability.
-    if = {
-        limit = {
-            has_resource = { type = energy amount > 350 }
-            has_monthly_income = { resource = energy value > 0 }
-            OR = {
-                AND = {
-                    country_uses_bio_ships = no
-                    has_resource = { type = alloys amount > 450 }
-                    has_monthly_income = { resource = alloys value > 0 }
-                }
-                AND = {
-                    country_uses_bio_ships = yes
-                    has_resource = { type = food amount > 650 }
-                    has_monthly_income = { resource = food value > 0 }
-                }
-            }
-        }
-        log = "SIHAI39 industry \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
-    }
-    if = {
-        limit = {
-            is_at_war = yes
-            OR = { off_war_exhaustion_sum > 0.65 def_war_exhaustion_sum > 0.65 }
-        }
-        log = "SIHAI39 exhausted \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
-    }
-    # Country-local traits, not instructions or observations about the enemy.
-    if = { limit = { is_oligarchic_authority = yes } log = "SIHAI39 auth_oligarchic \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-    if = { limit = { is_hive_empire = yes } log = "SIHAI39 auth_hive \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-    if = { limit = { is_machine_empire = yes } log = "SIHAI39 auth_machine \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-    if = { limit = { is_gestalt = yes } log = "SIHAI39 gestalt \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-    if = { limit = { OR = { has_country_flag = sh_succession has_country_flag = sh_new_mandate } } log = "SIHAI39 turnover \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-    # A fanatic reports the underlying ethic as well as its intensity.
-    if = { limit = { is_militarist = yes } log = "SIHAI39 ethic_militarist \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-    if = { limit = { is_fanatic_militarist = yes } log = "SIHAI39 fanatic_militarist \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-    if = { limit = { is_fanatic_pacifist = yes } log = "SIHAI39 fanatic_pacifist \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-    if = { limit = { is_materialist = yes } log = "SIHAI39 ethic_materialist \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-    if = { limit = { is_fanatic_materialist = yes } log = "SIHAI39 fanatic_materialist \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-    if = { limit = { is_spiritualist = yes } log = "SIHAI39 ethic_spiritualist \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-    if = { limit = { is_fanatic_spiritualist = yes } log = "SIHAI39 fanatic_spiritualist \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-    if = { limit = { is_fanatic_egalitarian = yes } log = "SIHAI39 fanatic_egalitarian \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-    if = { limit = { is_fanatic_authoritarian = yes } log = "SIHAI39 fanatic_authoritarian \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-    if = { limit = { is_fanatic_xenophile = yes } log = "SIHAI39 fanatic_xenophile \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-    if = { limit = { is_xenophobe = yes } log = "SIHAI39 ethic_xenophobe \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-    if = { limit = { is_fanatic_xenophobe = yes } log = "SIHAI39 fanatic_xenophobe \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-    # Corporate and machine variants share a signal only where the role matches.
-    if = { limit = { has_valid_civic = civic_technocracy } log = "SIHAI39 civic_technocracy \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-    if = { limit = { OR = { has_valid_civic = civic_crafters has_valid_civic = civic_corporate_crafters } } log = "SIHAI39 civic_crafters \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-    if = { limit = { OR = { has_valid_civic = civic_death_cult has_valid_civic = civic_death_cult_corporate } } log = "SIHAI39 civic_death_cult \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-    if = { limit = { has_valid_civic = civic_inwards_perfection } log = "SIHAI39 civic_perfection \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-    if = { limit = { has_valid_civic = civic_barbaric_despoilers } log = "SIHAI39 civic_despoilers \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-    if = { limit = { has_valid_civic = civic_warrior_culture } log = "SIHAI39 civic_warriors \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-    if = { limit = { has_valid_civic = civic_fanatic_purifiers } log = "SIHAI39 civic_purifier \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-    if = { limit = { has_valid_civic = civic_hive_devouring_swarm } log = "SIHAI39 civic_swarm \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-    if = { limit = { has_valid_civic = civic_machine_terminator } log = "SIHAI39 civic_terminator \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-    if = { limit = { has_valid_civic = civic_machine_assimilator } log = "SIHAI39 civic_assimilator \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-    if = { limit = { has_valid_civic = civic_machine_servitor } log = "SIHAI39 civic_servitor \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-    if = { limit = { has_valid_civic = civic_hive_empath } log = "SIHAI39 civic_empath \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-    if = { limit = { has_valid_civic = civic_machine_introspective } log = "SIHAI39 civic_introspective \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-    # Cultural signals may coexist. Do not turn one into a hard ban.
-    if = {
-        limit = {
-            OR = {
-                is_pacifist = yes
-                has_valid_civic = civic_inwards_perfection
-                AND = { is_democratic_authority = yes has_country_flag = sh_temper31_careful }
-            }
-        }
-        log = "SIHAI39 cautious \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
-    }
-    if = {
-        limit = { sh_bold52 = yes }
-        log = "SIHAI39 bold \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
-    }
-    if = {
-        limit = {
-            is_homicidal = no
-            NOT = { has_valid_civic = civic_inwards_perfection }
-            OR = {
-                is_xenophile = yes
-                has_valid_civic = civic_diplomatic_corps
-                has_valid_civic = civic_machine_servitor
-            }
-        }
-        log = "SIHAI39 solidarity \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
-    }
-}
-
-# The two November enumerations can draw identical random sequences.
-# Use disjoint first coordinates; Rust still rejects duplicates in either set.
 sh_ticket42_draw = {
-    # Both callers are inside every_country, with the player as ROOT.
-    # Count sampled countries once, independently of the log reader.
-    root = { change_variable = { which = sh_return68_rows value = 1 } }
     # The preceding inbox cleanup also removed any old role snapshot.
     # A fresh draw cannot overwrite the previous accepted role.
     if = {
@@ -726,10 +248,9 @@ sh_ticket42_draw = {
     set_variable_to_random_value = { which = sh_ticket39_b min = 100 max = 999 rounded = yes }
     set_variable_to_random_value = { which = sh_ticket39_c min = 100 max = 999 rounded = yes }
     set_variable_to_random_value = { which = sh_ticket39_d min = 100 max = 999 rounded = yes }
-    log = "SIHAI39 ROW \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
+    log = "SIHAI71 PROPOSAL \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
 }
-# Snapshot the accepted ticket separately. The next export overwrites
-# the inbox before the previous recommendation expires.
+# Track outcomes separately from the next national review.
 sh_outcome50 = {
     if = {
         limit = { has_global_flag = sh_runtime40_ready has_country_flag = sh_observe50 }
@@ -761,132 +282,6 @@ sh_posture42_clear = {
     remove_country_flag = sh_posture42_prepare
 }
 
-# February, May and August. November combines both populations in one frame.
-sh_posture42_export = {
-    if = {
-        limit = { sh_player28 = yes }
-        log = "SIHAI39 BEGIN \\[This.sh_runtime40_a] \\[This.sh_runtime40_b] \\[This.sh_runtime40_c] \\[This.sh_runtime40_d]"
-        sh_posture42_rows = yes
-        log = "SIHAI68 SIZE \\[This.sh_return68_rows] \\[This.sh_runtime40_a] \\[This.sh_runtime40_b] \\[This.sh_runtime40_c] \\[This.sh_runtime40_d]"
-        log = "SIHAI39 END \\[This.sh_runtime40_a] \\[This.sh_runtime40_b] \\[This.sh_runtime40_c] \\[This.sh_runtime40_d]"
-    }
-}
-sh_posture42_rows = {
-    every_country = {
-        limit = {
-            sh_posture42_eligible = yes
-            NOT = { has_country_flag = sh_ticket39 }
-        }
-        # Match the prior accepted ticket, before replacing the inbox.
-        if = {
-            limit = {
-                has_country_flag = sh_port51_watch has_country_flag = sh_observe50
-                sh_posture42_guard = yes
-                any_owned_starbase = {
-                    is_owned_by = prev is_controlled_by = prev
-                    OR = {
-                        AND = { has_starbase_flag = sh_port51_shipyard has_starbase_module = shipyard }
-                        AND = { has_starbase_flag = sh_port51_anchorage has_starbase_module = anchorage }
-                    }
-                }
-            }
-            remove_country_flag = sh_port51_watch
-            sh_outcome50 = { KIND = guard_port_module }
-        }
-        # Only compare the same controlled station against its empty baseline.
-        else_if = {
-            limit = {
-                has_country_flag = sh_port61_track has_country_flag = sh_observe50
-                sh_posture42_guard = yes
-            }
-            if = {
-                limit = {
-                    any_owned_starbase = {
-                        has_starbase_flag = sh_port61_empty
-                        is_owned_by = prev is_controlled_by = prev
-                        has_starbase_module = shipyard
-                    }
-                }
-                sh_outcome50 = { KIND = guard_yard_added }
-            }
-            else_if = {
-                limit = {
-                    any_owned_starbase = {
-                        has_starbase_flag = sh_port61_empty
-                        is_owned_by = prev is_controlled_by = prev
-                        is_starbase_building_module = shipyard
-                    }
-                }
-                sh_outcome50 = { KIND = guard_yard_queued }
-            }
-            remove_country_flag = sh_port61_track
-        }
-        sh_bridge39_clear = yes
-        sh_ticket42_draw = { MIN = 550 MAX = 999 }
-        sh_temper31_init = yes
-        set_timed_country_flag = { flag = sh_posture42_pending days = 60 }
-        if = { limit = { check_variable = { which = sh_mode30 value = 3 } } log = "SIHAI39 recover \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-        else_if = { limit = { check_variable = { which = sh_mode30 value = 4 } } log = "SIHAI39 muster \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-        else = { log = "SIHAI39 war \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-        if = { limit = { sh_risk46 = { MONTHS = 12 } } log = "SIHAI39 low \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-        if = { limit = { sh_risk46 = { MONTHS = 24 } } log = "SIHAI39 fragile \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-        if = { limit = { used_naval_capacity_percent < 0.45 } log = "SIHAI39 thin \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-        # An accepted stance alone supplies no evidence of follow-through.
-        # A recorded clash is contact, never proof of victory or a new claim.
-        if = {
-            limit = {
-                is_at_war = yes
-                sh_adopt65_changed = no
-                has_country_flag = sh_posture42_press
-                has_country_flag = sh_observe50
-                has_country_flag = sh_contact50_seen
-            }
-            log = "SIHAI58 FOLLOW press \\[This.sh_observe50_a] \\[This.sh_observe50_b] \\[This.sh_observe50_c] \\[This.sh_observe50_d] \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
-            log = "SIHAI39 prior_press \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
-        }
-        if = { limit = { is_at_war = yes OR = { has_country_flag = sh_home53_recent AND = { has_country_flag = sh_posture42_guard has_country_flag = sh_observe50 has_country_flag = sh_contact50_seen } } } log = "SIHAI39 home_contact \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-        # Only the fleet watched under this still-live call can justify
-        # keeping the extra relief preference. Recheck at most quarterly.
-        if = {
-            limit = {
-                is_at_war = yes
-                sh_adopt65_changed = no
-                sh_aid58_bound = yes
-                has_country_flag = sh_aid28_pledged
-                has_country_flag = sh_sortie28_live
-                any_owned_fleet = {
-                    has_fleet_flag = sh_sortie28_sent@owner
-                    has_fleet_flag = sh_sortie28_arrived@owner
-                    is_controlled_by = owner
-                    exists = solar_system
-                    solar_system = { has_star_flag = sh_sortie28_dest@prev }
-                }
-            }
-            log = "SIHAI58 FOLLOW relief \\[This.sh_observe50_a] \\[This.sh_observe50_b] \\[This.sh_observe50_c] \\[This.sh_observe50_d] \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
-            log = "SIHAI39 prior_relief \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
-        }
-        # The exporting scope is this AI, not ROOT (the player). A national
-        # leadership check is unambiguous only in a single active war.
-        # A secondary participant may have joined by treaty, not invitation.
-        if = {
-            limit = { is_at_war = yes count_war = { count = 1 limit = { always = yes } } }
-            if = {
-                limit = { any_war = { is_war_participant = { who = prev side = attackers } } }
-                log = "SIHAI39 war_attacker \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
-            }
-            else_if = {
-                limit = { any_war = { is_war_participant = { who = prev side = defenders } } }
-                log = "SIHAI39 war_defender \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
-            }
-            if = { limit = { is_war_leader = yes } log = "SIHAI39 war_leader \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-            else_if = { limit = { is_war_leader = no } log = "SIHAI39 war_partner \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-            if = { limit = { is_subject = yes } log = "SIHAI39 war_subject \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]" }
-        }
-        sh_exchange67_traits = yes
-        sh_posture42_observe = yes
-        log = "SIHAI39 DONE \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
-    }
-}
 sh_posture42_accept = {
     set_country_flag = sh_offer39_$AXIS$
     if = {
@@ -913,8 +308,8 @@ sh_posture42_accept = {
         set_variable = { which = sh_observe50_c value = sh_ticket39_c }
         set_variable = { which = sh_observe50_d value = sh_ticket39_d }
         set_timed_country_flag = { flag = sh_observe50 days = 100 }
-        # Day 28 to next quarterly snapshot is 76 days. Do not carry
-        # station samples past the next 90-day decision or across a transfer.
+        # The next national review runs 90 days later. Keep this sample
+        # until that review and drop it after a transfer or missed review.
         if = {
             limit = {
                 has_country_flag = sh_posture42_guard
@@ -931,10 +326,10 @@ sh_posture42_accept = {
                 }
                 if = {
                     limit = { is_starbase_building_module = shipyard NOT = { has_starbase_module = shipyard } }
-                    set_timed_starbase_flag = { flag = sh_port51_shipyard days = 84 }
+                    set_timed_starbase_flag = { flag = sh_port51_shipyard days = 99 }
                 }
-                else = { set_timed_starbase_flag = { flag = sh_port51_anchorage days = 84 } }
-                owner = { set_timed_country_flag = { flag = sh_port51_watch days = 84 } }
+                else = { set_timed_starbase_flag = { flag = sh_port51_anchorage days = 99 } }
+                owner = { set_timed_country_flag = { flag = sh_port51_watch days = 99 } }
             }
             # Tracking an empty site must NOT suspend the rebuilding budget.
             if = {
@@ -947,8 +342,8 @@ sh_posture42_accept = {
                         fleet = { is_disabled = no is_in_combat = no }
                         NOR = { has_starbase_module = shipyard is_starbase_building_module = shipyard }
                     }
-                    set_timed_starbase_flag = { flag = sh_port61_empty days = 84 }
-                    owner = { set_timed_country_flag = { flag = sh_port61_track days = 84 } }
+                    set_timed_starbase_flag = { flag = sh_port61_empty days = 99 }
+                    owner = { set_timed_country_flag = { flag = sh_port61_track days = 99 } }
                 }
             }
         }
@@ -956,7 +351,6 @@ sh_posture42_accept = {
     }
     else = { sh_receipt43_veto = yes }
     sh_bridge39_clear = yes
-    sh_role65_review = yes
     remove_country_flag = sh_offer39_$AXIS$
 }
 

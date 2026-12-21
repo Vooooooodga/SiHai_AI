@@ -417,8 +417,17 @@ sh_direction41_single = {
 }
 
 sh_bill41_aligned = {
+    sh_bill71_single = yes
     OR = {
-        sh_task290_live = yes
+        # A term can expire while the last project is being reviewed.
+        # Preserve that project only if no other direction replaced it.
+        AND = {
+            sh_task290_live = yes
+            NOR = {
+                has_country_flag = sh_aim31_lab has_country_flag = sh_aim31_home
+                has_country_flag = sh_aim31_edge has_country_flag = sh_aim31_exchange
+            }
+        }
         sh_unmanaged36 = yes
         AND = {
             sh_direction41_single = yes
@@ -435,6 +444,9 @@ sh_bill41_aligned = {
 }
 
 sh_bill_ready = {
+    # A cancelled plan still has a pending day-150 event. Do not let that
+    # callback observe a successor with the same type of bill.
+    NOR = { has_country_flag = sh_n71_committed has_country_flag = sh_n71_callback }
     sh_direction41_single = yes
     sh_d35_hold = no
     sh_mode30_civil = yes
@@ -452,6 +464,7 @@ sh_bill_ready = {
 }
 
 sh_bill_safe = {
+    sh_bill71_single = yes
     sh_bill41_aligned = yes
     sh_mode30_build = yes
     OR = { has_country_flag = sh_plan_live sh_task290_busy = no }
@@ -985,7 +998,7 @@ sh_route50_pause = {
 # A commitment belongs to this live bill. Termination, loss of authority or
 # timeout makes a missing callback harmless. Keep evidence collection open.
 sh_task290_live = {
-    has_country_flag = sh_task290_active
+    OR = { has_country_flag = sh_task290_active has_country_flag = sh_n71_committed }
     has_country_flag = sh_plan_live
     has_country_flag = sh_plan_midpoint
 }
@@ -1012,7 +1025,7 @@ sh_peace39_clear = {
 }
 
 # Only countries outside monthly management may use legacy defaults.
-# During startup or a lapsed heartbeat, wait for a real state.
+# During startup wait for the first monthly state decision.
 sh_unmanaged36 = {
     OR = { NOT = { has_country_flag = sh_campaign_028 } is_nomadic = yes }
 }
@@ -1326,7 +1339,7 @@ sh_bid33_sihai_drawdown_mine = {
 
 sh_bid33_sihai_frontier_minerals = {
     sh_bill41_aligned = yes
-    sh_mode30_civil = yes
+    sh_mode30_build = yes
     has_country_flag = sh_orbit_funding
     country_uses_bio_ships = no
     sh_orbit_budget = yes
@@ -1342,7 +1355,7 @@ sh_bid33_sihai_drawdown_bio_mine = {
 
 sh_bid33_sihai_frontier_food = {
     sh_bill41_aligned = yes
-    sh_mode30_civil = yes
+    sh_mode30_build = yes
     has_country_flag = sh_orbit_funding
     country_uses_bio_ships = yes
     sh_orbit_budget = yes
