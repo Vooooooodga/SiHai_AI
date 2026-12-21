@@ -217,6 +217,7 @@ sh_aim31_choose = {
             limit = {
                 has_global_flag = sh_runtime40_ready
                 sh_mode30_civil = yes
+                sh_adopt65_changed = no
                 has_country_flag = sh_advice39_home
                 NOT = { OR = { has_country_flag = sh_skip32_home sh_admission39_home = no } }
             }
@@ -233,6 +234,7 @@ sh_aim31_choose = {
             limit = {
                 has_global_flag = sh_runtime40_ready
                 sh_mode30_civil = yes
+                sh_adopt65_changed = no
                 has_country_flag = sh_advice39_lab
                 NOT = { OR = { has_country_flag = sh_skip32_lab sh_admission39_lab = no } }
             }
@@ -249,6 +251,7 @@ sh_aim31_choose = {
             limit = {
                 has_global_flag = sh_runtime40_ready
                 sh_mode30_civil = yes
+                sh_adopt65_changed = no
                 has_country_flag = sh_advice39_edge
                 NOT = { OR = { has_country_flag = sh_skip32_edge sh_admission39_edge = no sh_direction36_edge_open = no } }
             }
@@ -265,6 +268,7 @@ sh_aim31_choose = {
             limit = {
                 has_global_flag = sh_runtime40_ready
                 sh_mode30_civil = yes
+                sh_adopt65_changed = no
                 has_country_flag = sh_advice39_exchange
                 NOT = { OR = { has_country_flag = sh_skip32_exchange sh_admission39_exchange = no } }
             }
@@ -397,7 +401,7 @@ sh_propose = {
             modifier = { factor = 1.2 has_country_flag = sh_stakes39_share }
             modifier = { factor = 1.16 sh_adapt39_prefer = { KIND = lab } NOT = { has_country_flag = sh_learned_lab } }
             modifier = { factor = 0.78 sh_adapt39_avoid = { KIND = lab } NOR = { has_country_flag = sh_strain_lab has_country_flag = sh_account28_soft_lab } }
-            modifier = { factor = 1.25 has_country_flag = sh_advice39_lab sh_mode30_civil = yes sh_admission39_lab = yes }
+            modifier = { factor = 1.25 sh_adopt65_changed = no has_country_flag = sh_advice39_lab sh_mode30_civil = yes sh_admission39_lab = yes }
             modifier = { factor = 1.35 is_difficulty > 2 has_country_flag = sh_learned_lab }
             modifier = { factor = 0.5 is_difficulty > 2 has_country_flag = sh_strain_lab }
             modifier = {
@@ -429,7 +433,7 @@ sh_propose = {
             modifier = { factor = 1.2 has_country_flag = sh_stakes39_local }
             modifier = { factor = 1.16 sh_adapt39_prefer = { KIND = civic } NOT = { has_country_flag = sh_learned_civic } }
             modifier = { factor = 0.78 sh_adapt39_avoid = { KIND = civic } NOR = { has_country_flag = sh_strain_civic has_country_flag = sh_account28_soft_civic } }
-            modifier = { factor = 1.25 has_country_flag = sh_advice39_home sh_mode30_civil = yes sh_admission39_home = yes }
+            modifier = { factor = 1.25 sh_adopt65_changed = no has_country_flag = sh_advice39_home sh_mode30_civil = yes sh_admission39_home = yes }
             modifier = { factor = 1.35 is_difficulty > 2 has_country_flag = sh_learned_civic }
             modifier = { factor = 0.5 is_difficulty > 2 has_country_flag = sh_strain_civic }
             modifier = {
@@ -457,7 +461,7 @@ sh_propose = {
             modifier = { factor = 1.2 has_country_flag = sh_stakes39_share }
             modifier = { factor = 1.16 sh_adapt39_prefer = { KIND = firm } NOT = { has_country_flag = sh_learned_firm } }
             modifier = { factor = 0.78 sh_adapt39_avoid = { KIND = firm } NOR = { has_country_flag = sh_strain_firm has_country_flag = sh_account28_soft_firm } }
-            modifier = { factor = 1.25 has_country_flag = sh_advice39_exchange sh_mode30_civil = yes sh_admission39_exchange = yes }
+            modifier = { factor = 1.25 sh_adopt65_changed = no has_country_flag = sh_advice39_exchange sh_mode30_civil = yes sh_admission39_exchange = yes }
             modifier = { factor = 1.35 is_difficulty > 2 has_country_flag = sh_learned_firm }
             modifier = { factor = 0.5 is_difficulty > 2 has_country_flag = sh_strain_firm }
             modifier = {
@@ -508,7 +512,7 @@ sh_propose = {
             modifier = { factor = 1.2 has_country_flag = sh_stakes39_share }
             modifier = { factor = 1.16 sh_adapt39_prefer = { KIND = pact } NOT = { has_country_flag = sh_learned_pact } }
             modifier = { factor = 0.78 sh_adapt39_avoid = { KIND = pact } NOT = { has_country_flag = sh_strain_pact } }
-            modifier = { factor = 1.25 has_country_flag = sh_advice39_exchange sh_mode30_civil = yes sh_admission39_exchange = yes }
+            modifier = { factor = 1.25 sh_adopt65_changed = no has_country_flag = sh_advice39_exchange sh_mode30_civil = yes sh_admission39_exchange = yes }
             modifier = { factor = 1.35 is_difficulty > 2 has_country_flag = sh_learned_pact }
             modifier = { factor = 0.5 is_difficulty > 2 has_country_flag = sh_strain_pact }
             modifier = { factor = 0.55 has_country_flag = sh_uneasy }
@@ -535,7 +539,7 @@ sh_propose = {
             modifier = { factor = 1.2 has_country_flag = sh_stakes39_local }
             modifier = { factor = 1.16 sh_adapt39_prefer = { KIND = site } NOT = { has_country_flag = sh_learned_site } }
             modifier = { factor = 0.78 sh_adapt39_avoid = { KIND = site } NOT = { has_country_flag = sh_strain_site } }
-            modifier = { factor = 1.25 has_country_flag = sh_advice39_edge sh_mode30_civil = yes sh_admission39_edge = yes }
+            modifier = { factor = 1.25 sh_adopt65_changed = no has_country_flag = sh_advice39_edge sh_mode30_civil = yes sh_admission39_edge = yes }
             modifier = { factor = 1.35 is_difficulty > 2 has_country_flag = sh_learned_site }
             modifier = { factor = 0.5 is_difficulty > 2 has_country_flag = sh_strain_site }
             modifier = { factor = 0.55 has_country_flag = sh_uneasy }
@@ -601,6 +605,7 @@ sh_bill44_clear = {
 sh_bill44_bind = {
     if = {
         limit = {
+            sh_adopt65_changed = no
             has_country_flag = sh_trace44_live
             is_variable_set = sh_trace44_a
             is_variable_set = sh_trace44_b

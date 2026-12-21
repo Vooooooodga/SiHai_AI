@@ -9,7 +9,7 @@ country_event = {
     immediate = {
         sh_runtime40_reset = yes
         set_country_flag = sh_runtime40_first
-        log = "SIHAI START 0.64.0 single player"
+        log = "SIHAI START 0.65.0 single player"
         country_event = { id = sihaiwater.222 days = 1 }
     }
 }
@@ -40,6 +40,9 @@ event = {
             if = {
                 limit = { is_ai = no is_multiplayer = no }
                 sh_runtime40_reset = yes
+                # Revoke an AI registration inherited by the player before
+                # the next monthly pulse, including an outstanding invitation.
+                country_event = { id = sihaiwater.389 }
                 country_event = { id = sihaiwater.222 days = 1 }
             }
             if = {

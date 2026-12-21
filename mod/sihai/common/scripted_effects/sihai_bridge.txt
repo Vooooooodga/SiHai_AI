@@ -1,6 +1,8 @@
 # Quarterly reviews; civilian projects participate in November only.
 # Only local observations, no names, no scope IDs or private peer data.
 sh_bridge39_clear = {
+    remove_country_flag = sh_role65_subject
+    remove_country_flag = sh_role65_independent
     remove_country_flag = sh_posture42_pending
     remove_country_flag = sh_revoke41_ticket
     remove_country_flag = sh_ticket39
@@ -32,6 +34,8 @@ sh_bridge39_forget = {
 }
 # Preserve an outstanding ticket long enough to return an explicit veto.
 sh_bridge42_withdraw = {
+    remove_country_flag = sh_adopt65_subject
+    remove_country_flag = sh_adopt65_independent
     remove_country_flag = sh_call44_sampled
     if = { limit = { has_country_flag = sh_trace44_live } log = "SIHAI44 STEP withdrawn \\[This.sh_trace44_a] \\[This.sh_trace44_b] \\[This.sh_trace44_c] \\[This.sh_trace44_d]" }
     sh_trace44_clear = yes
@@ -268,6 +272,7 @@ sh_cover54_accept = {
     if = {
         limit = {
             sh_028_active = yes is_nomadic = no
+            sh_role65_same = yes
             has_country_flag = sh_ticket39 has_country_flag = sh_consult39_rest
             NOR = { has_country_flag = sh_revoke41_ticket has_country_flag = sh_posture42_pending }
             sh_mode30_civil = yes sh_mode30_supply = yes
@@ -308,6 +313,9 @@ sh_cover54_accept = {
     }
     else = { sh_receipt43_veto = yes }
     sh_bridge39_clear = yes
+    # A shortage action has already run. It gives no fresh authority
+    # to a civil or military recommendation from another role.
+    sh_role65_review = yes
     remove_country_flag = sh_offer39_$AXIS$
 }
 # Same admission, veto and receipt as every civil recommendation. The
@@ -329,6 +337,7 @@ sh_bridge39_accept = {
     if = {
         limit = {
             is_multiplayer = no sh_028_active = yes is_nomadic = no
+            sh_role65_same = yes
             has_country_flag = sh_ticket39 has_country_flag = sh_consult39_rest
             NOR = { has_country_flag = sh_revoke41_ticket has_country_flag = sh_posture42_pending }
             sh_mode30_civil = yes
@@ -350,6 +359,7 @@ sh_bridge39_accept = {
         sh_bridge39_clear = yes
         set_timed_country_flag = { flag = sh_trace44_live days = 359 }
         set_timed_country_flag = { flag = sh_advice39_$AXIS$ days = 360 }
+        sh_adopt65_bind = { DAYS = 360 }
         if = {
             limit = { has_country_flag = sh_site63_offer_colony }
             set_timed_country_flag = { flag = sh_site63_guide_colony days = 359 }
@@ -385,6 +395,8 @@ sh_bridge39_accept = {
         limit = { has_country_flag = sh_ticket39 }
         sh_receipt43_veto = yes
         sh_bridge39_clear = yes
+        # Inline this one check to keep site and inquiry effects at depth four.
+        if = { limit = { sh_adopt65_changed = yes } sh_bridge42_withdraw = yes }
     }
     remove_country_flag = sh_offer39_$AXIS$
 }
@@ -558,6 +570,13 @@ sh_posture42_observe = {
 # The two November enumerations can draw identical random sequences.
 # Use disjoint first coordinates; Rust still rejects duplicates in either set.
 sh_ticket42_draw = {
+    # The preceding inbox cleanup also removed any old role snapshot.
+    # A fresh draw cannot overwrite the previous accepted role.
+    if = {
+        limit = { is_subject = yes }
+        set_timed_country_flag = { flag = sh_role65_subject days = 60 }
+    }
+    else = { set_timed_country_flag = { flag = sh_role65_independent days = 60 } }
     set_timed_country_flag = { flag = sh_ticket39 days = 60 }
     set_variable_to_random_value = { which = sh_ticket39_a min = $MIN$ max = $MAX$ rounded = yes }
     set_variable_to_random_value = { which = sh_ticket39_b min = 100 max = 999 rounded = yes }
@@ -672,6 +691,7 @@ sh_posture42_rows = {
         if = {
             limit = {
                 is_at_war = yes
+                sh_adopt65_changed = no
                 has_country_flag = sh_posture42_press
                 has_country_flag = sh_observe50
                 has_country_flag = sh_contact50_seen
@@ -685,6 +705,7 @@ sh_posture42_rows = {
         if = {
             limit = {
                 is_at_war = yes
+                sh_adopt65_changed = no
                 sh_aid58_bound = yes
                 has_country_flag = sh_aid28_pledged
                 has_country_flag = sh_sortie28_live
@@ -726,6 +747,7 @@ sh_posture42_accept = {
         limit = {
             has_country_flag = sh_ticket39
             has_country_flag = sh_posture42_pending
+            sh_role65_same = yes
             NOT = { has_country_flag = sh_revoke41_ticket }
             OR = {
                 AND = { has_country_flag = sh_offer39_guard sh_posture42_can_guard = yes }
@@ -739,6 +761,7 @@ sh_posture42_accept = {
         }
         sh_posture42_clear = yes
         set_timed_country_flag = { flag = sh_posture42_$AXIS$ days = 100 }
+        sh_adopt65_bind = { DAYS = 100 }
         set_variable = { which = sh_observe50_a value = sh_ticket39_a }
         set_variable = { which = sh_observe50_b value = sh_ticket39_b }
         set_variable = { which = sh_observe50_c value = sh_ticket39_c }
@@ -787,6 +810,7 @@ sh_posture42_accept = {
     }
     else = { sh_receipt43_veto = yes }
     sh_bridge39_clear = yes
+    sh_role65_review = yes
     remove_country_flag = sh_offer39_$AXIS$
 }
 

@@ -111,7 +111,12 @@ country_event = {
                 from = { has_closed_borders = root can_control_access_for = root }
                 can_control_access_for = from
                 NOT = { is_in_federation_with = from }
-                OR = { has_research_agreement = from has_commercial_pact = from }
+                # A different surviving pact cannot explain this route's loss.
+                # Older cases without a contract type expire without a new ban.
+                OR = {
+                    AND = { has_country_flag = sh_route65_trade@from has_commercial_pact = from }
+                    AND = { has_country_flag = sh_route65_science@from has_research_agreement = from }
+                }
             }
             set_timed_country_flag = { flag = sh_route38_lost@from days = 3600 }
             log = "SIHAI RECIPROCITY avoid repeat against this partner"
@@ -122,6 +127,8 @@ country_event = {
         }
         else = { log = "SIHAI RECIPROCITY access still available" }
         remove_country_flag = sh_route38_case@from
+        remove_country_flag = sh_route65_trade@from
+        remove_country_flag = sh_route65_science@from
     }
 }
 
@@ -164,6 +171,7 @@ country_event = {
             sh_sensitive_link = { PEER = from }
         }
         sh_security_review = yes
+        sh_access39_free = yes
         sh_access_ready = yes
     }
     immediate = {

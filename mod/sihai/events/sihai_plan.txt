@@ -709,8 +709,16 @@ country_event = {
     id = sihaiwater.481
     hide_window = yes
     is_triggered_only = yes
-    trigger = { has_global_flag = sh_runtime40_ready years_passed >= 1 sh_machine = yes NOT = { has_country_flag = sh_start } }
-    immediate = { country_event = { id = sihaiwater.483 days = 14 } }
+    trigger = {
+        has_global_flag = sh_runtime40_ready
+        years_passed >= 1
+        sh_machine = yes
+        NOR = { has_country_flag = sh_start has_country_flag = sh_entry65_pending }
+    }
+    immediate = {
+        set_timed_country_flag = { flag = sh_entry65_pending days = 15 }
+        country_event = { id = sihaiwater.483 days = 14 }
+    }
 }
 # Vanilla sets this marker immediately before changing type to default.
 country_event = {
@@ -718,14 +726,35 @@ country_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
-        has_global_flag = sh_runtime40_ready
-        sh_machine = yes
-        has_country_flag = primitives_can_into_space
-        NOT = { has_country_flag = sh_start }
+        is_multiplayer = no
+        OR = {
+            AND = { has_country_flag = sh_start sh_machine = no }
+            AND = {
+                has_global_flag = sh_runtime40_ready
+                sh_machine = yes
+                has_country_flag = primitives_can_into_space
+                NOT = { has_country_flag = sh_start }
+            }
+        }
     }
     immediate = {
-        set_timed_country_flag = { flag = sh_orbit39_transition days = 30 }
-        country_event = { id = sihaiwater.483 days = 14 }
+        # Revoke immediately even if the country changes type again before
+        # its next monthly pulse. Never grant an offline appointment.
+        if = {
+            limit = { has_country_flag = sh_start sh_machine = no }
+            sh_retire28 = yes
+            sh_reopen = yes
+        }
+        else = {
+            set_timed_country_flag = { flag = sh_orbit39_transition days = 30 }
+            # Creation may already have scheduled the one delayed decision.
+            # Keep the FTL provenance regardless of callback order.
+            if = {
+                limit = { NOT = { has_country_flag = sh_entry65_pending } }
+                set_timed_country_flag = { flag = sh_entry65_pending days = 15 }
+                country_event = { id = sihaiwater.483 days = 14 }
+            }
+        }
     }
 }
 country_event = {
@@ -746,6 +775,9 @@ country_event = {
         any_country = { sh_028_active = yes }
     }
     immediate = {
+        # Pending is a cancellation handle, not a prerequisite. Older saves
+        # can have a valid delayed callback without the new marker.
+        remove_country_flag = sh_entry65_pending
         if = {
             limit = { has_country_flag = sh_orbit39_transition }
             set_timed_country_flag = { flag = sh_orbit39_young days = 3600 }

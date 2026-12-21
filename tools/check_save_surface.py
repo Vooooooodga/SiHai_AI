@@ -156,9 +156,15 @@ def check_owners(bodies, actions, text):
     require(re.search(r'\bon_new_country_selected\s*=\s*\{\s*events\s*=\s*\{\s*sihaiwater\.389\s*\}',actions),
             'Missing country selection hook')
     require(' '.join(bodies[callback].split()).endswith(
-        'trigger = { is_multiplayer = no is_ai = no has_global_flag = sh_runtime40_ready has_country_flag = sh_start } immediate = { sh_retire28 = yes sh_reopen = yes }'),
+        'trigger = { is_multiplayer = no is_ai = no OR = { has_country_flag = sh_start '
+        'has_country_flag = sh_entry65_pending has_country_flag = sh_orbit39_transition } } '
+        'immediate = { if = { limit = { has_country_flag = sh_start } sh_retire28 = yes sh_reopen = yes } '
+        'else = { set_country_flag = sh_retired } remove_country_flag = sh_entry65_pending '
+        'remove_country_flag = sh_orbit39_transition }'),
         'Review control change guard')
-    require('limit = { sh_machine = no } sh_retire28 = yes sh_reopen = yes' in ' '.join(bodies['sihaiwater.6'].split()),
+    require('trigger = { is_multiplayer = no has_country_flag = sh_start OR = { has_global_flag = sh_runtime40_ready '
+            'sh_machine = no } } immediate = { if = { limit = { sh_machine = no } sh_retire28 = yes sh_reopen = yes } '
+            'else_if = { limit = { sh_active = yes }' in ' '.join(bodies['sihaiwater.6'].split()),
             'Lost monthly fallback')
     retire = [' '.join(b.split()) for k,b,d in blocks(text) if not d and k == 'sh_retire28']
     require(retire == ['remove_country_flag = sh_start remove_country_flag = sh_campaign_028 '
@@ -197,7 +203,7 @@ def check_owners(bodies, actions, text):
             pending.append(op)
     require({'sh_recall_access','sh_cap28_close','sh_cancel_session','sh_cancel_campaign','sh_service28_stop','sh_dispatch28_cancel','sh_aid28_stop'} <= seen, 'Missing handoff cleanup')
     require(port_ops.keys() <= seen, 'Missing starbase handoff cleanup')
-    print('With runtime active, country selection and monthly fallback both revoke AI registration. Local cleanup blocks:',len(seen))
+    print('Selection and monthly handoff revoke AI registration even while disconnected. Local cleanup blocks:',len(seen))
     print('Player letter declarations (no live option or timeout test):')
     for number, stamp, days, check, neutral in (
         (451,'aid28_letter',15,'aid28_offer','AID_PASS'),
@@ -260,6 +266,8 @@ def check_reload_cleanup(local):
                      'sh_cover55_before sh_cover55_after sh_cover55_interrupted sh_observe50 sh_contact50_seen '
                      'sh_launch50_seen sh_relief50_bound').split())
     transient.update('sh_posture42_' + x for x in 'pending guard relief press repair supply hold prepare'.split())
+    transient.update(('sh_role65_subject','sh_role65_independent'))
+    transient.update(('sh_adopt65_subject','sh_adopt65_independent'))
     transient.update('sh_advice39_' + x for x in 'edge home lab exchange'.split())
     transient.update('sh_' + name + '_' + x for x in 'abcd'
                      for name in 'runtime40 ticket39 trace44 bill44 observe50 cover54'.split())
@@ -363,6 +371,7 @@ def check(require_upgrade=False, candidate=None, baseline_version=None):
             'remove_global_flag = sh_runtime45_session remove_global_flag = sh_runtime40_ready '
             'every_country = { limit = { is_country_type = default } '
             'if = { limit = { is_ai = no is_multiplayer = no } sh_runtime40_reset = yes '
+            'country_event = { id = sihaiwater.389 } '
             'country_event = { id = sihaiwater.222 days = 1 } } '
             'if = { limit = { has_country_flag = sh_start } sh_epoch53_reset = yes sh_bridge39_forget = yes } } }',
             'Review loaded session invalidation and enrolled-country cleanup')
@@ -377,6 +386,13 @@ def check(require_upgrade=False, candidate=None, baseline_version=None):
              'if = { limit = { has_country_flag = sh_campaign_028 } country_event = { id = sihaiwater.553 } } '
              'else = { country_event = { id = sihaiwater.307 } } }')
     lease = 'set_timed_global_flag = { flag = sh_runtime40_ready days = 75 }'
+    require(local['sh_runtime65_check'] ==
+            'if = { limit = { is_multiplayer = no is_ai = no is_country_type = default '
+            'has_country_flag = sh_runtime40_wait ' + nonce + ' } remove_global_flag = sh_runtime40_ready '
+            'if = { limit = { has_country_flag = sh_runtime40_announced } remove_country_flag = sh_runtime40_announced '
+            'create_message = { type = SIHAI_START localization = SIHAI_RUNTIME_CHECKING days = 75 target = root } } '
+            'sh_status45_offline = yes log = sh_runtime40_clear = yes }',
+            'A return-path check must revoke high-level authority without launching a real batch')
     require(ack.startswith('if = { limit = { is_multiplayer = no is_ai = no is_country_type = default '
                            'has_country_flag = sh_runtime40_wait ' + nonce + ' } ')
             and [k for k,_,d in blocks(ack) if not d] == ['if']
@@ -404,7 +420,8 @@ def check(require_upgrade=False, candidate=None, baseline_version=None):
         for number, hook in [(481, 'on_country_created'), (482, 'on_country_type_changed')]:
             key = f'sihaiwater.{number}'
             require(hook + ' = { events = { ' + key + ' } }' in actions and
-                    'id = sihaiwater.483 days = 14' in bodies[key], 'Unexpected entry hook '+key)
+                    'id = sihaiwater.483 days = 14' in bodies[key] and
+                    'flag = sh_entry65_pending days = 15' in bodies[key], 'Unexpected entry hook '+key)
         for guard in ('sh_machine = yes', 'NOT = { has_country_flag = sh_start }',
                       'exists = capital_scope', 'any_country = { sh_028_active = yes }',
                       'has_origin = origin_separatists', 'is_subject = yes',
@@ -694,6 +711,7 @@ def check(require_upgrade=False, candidate=None, baseline_version=None):
         ('0.61.1 candidate', '8a99a70'),
         ('0.62.0 candidate', '652f8d5'),
         ('0.63.0 candidate', 'd4494d1'),
+        ('0.64.0 candidate', '5ba79db'),
     ]
     failed = []
     checked = 0

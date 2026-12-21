@@ -5,6 +5,8 @@ sh_office28_planets = {
     type = expenditure
     category = planets
     potential = { has_global_flag = sh_runtime40_ready sh_mode30_build = yes
+        sh_firm65_only = yes
+        NOT = { has_country_flag = sh_sponsor65_choice }
         sh_office28_invest = yes
         sh_office28_market = yes
     }

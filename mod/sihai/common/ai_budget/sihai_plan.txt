@@ -4,6 +4,8 @@ sihai_plan_commercial = {
     type = expenditure
     category = trade
     potential = { has_global_flag = sh_runtime40_ready
+        sh_firm65_only = yes
+        NOR = { has_country_flag = sh_sponsor65_choice has_country_flag = sh_office28_branch }
         sh_mode30_build = yes sh_active = yes is_nomadic = no has_country_flag = sh_plan_live has_country_flag = sh_bill_firm sh_bill_safe = yes has_resource = { type = trade amount > 2500 } sh_office28_invest = no
         NOR = { sh_bid33_sihai_buffer = yes sh_bid33_sihai_nonmineral_trade = yes AND = {
                 sh_mode30_supply = yes
@@ -20,7 +22,27 @@ sihai_plan_sponsor = {
     resource = trade
     type = expenditure
     category = colonies
-    potential = { has_global_flag = sh_runtime40_ready sh_mode30_build = yes NOT = { has_country_flag = sh_settle_consolidate } sh_active = yes is_nomadic = no has_country_flag = sh_plan_live has_country_flag = sh_bill_firm sh_bill_safe = yes has_valid_civic = civic_private_prospectors ai_colonize_plans > 0 is_guided_sapience_empire = no has_resource = { type = trade amount > 500 } sh_office28_invest = no }
+    potential = { has_global_flag = sh_runtime40_ready
+        has_country_flag = sh_sponsor65_choice
+        has_country_flag = sh_sponsor65_live
+        sh_mode30_build = yes
+        sh_sponsor65_window = yes
+        sh_office28_invest = no
+        sh_bill_safe = yes
+        # Different categories, same trade stock. Leave urgent demand first.
+        NOR = {
+            sh_bid33_sihai_buffer = yes
+            sh_bid33_sihai_nonmineral_trade = yes
+            AND = {
+                sh_mode30_supply = yes
+                OR = {
+                    sh_mat_market = { GOOD = volatile_motes }
+                    sh_mat_market = { GOOD = exotic_gases }
+                    sh_mat_market = { GOOD = rare_crystals }
+                }
+            }
+        }
+    }
     weight = { weight = 0.12 }
 }
 sihai_plan_council = {

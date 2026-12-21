@@ -1,3 +1,49 @@
+# A mild mineral deficit need not displace an emergency in another
+# commodity. Recheck the same one/two-month bands as the main planner.
+# Keep the one-month test inline to leave room for the material veto chain.
+# The chosen good must be unique, in use, and about to run out first.
+sh_market65_priority = {
+    has_country_flag = sh_campaign_028
+    has_country_flag = sh_mode30_valid
+    sh_mode30_supply = yes
+    is_at_war = no
+    NOR = {
+        has_country_flag = sh_make_minerals
+        sh_due46 = { GOOD = minerals MONTHS = 2 }
+        has_country_flag = sh_funds28_local
+        has_country_flag = sh_inquiry28_urgent
+        has_country_flag = sh_supplier_signal
+        has_country_flag = sh_market_review
+        has_country_flag = sh_quote28_fallback
+    }
+    OR = {
+        AND = {
+            has_country_flag = sh_make_energy
+            NOR = { has_country_flag = sh_make_food has_country_flag = sh_make_consumer_goods }
+            sh_tight_energy = yes
+            sh_due46 = { GOOD = energy MONTHS = 2 }
+        }
+        AND = {
+            has_country_flag = sh_make_food
+            NOR = { has_country_flag = sh_make_energy has_country_flag = sh_make_consumer_goods }
+            sh_tight_food = yes
+            sh_due46 = { GOOD = food MONTHS = 2 }
+        }
+        AND = {
+            has_country_flag = sh_make_consumer_goods
+            NOR = { has_country_flag = sh_make_energy has_country_flag = sh_make_food }
+            sh_tight_consumer_goods = yes
+            sh_due46 = { GOOD = consumer_goods MONTHS = 2 }
+        }
+    }
+    OR = {
+        NOT = { sh_risk46 = { MONTHS = 1 } }
+        AND = { has_country_flag = sh_make_energy sh_due46 = { GOOD = energy MONTHS = 1 } }
+        AND = { has_country_flag = sh_make_food sh_due46 = { GOOD = food MONTHS = 1 } }
+        AND = { has_country_flag = sh_make_consumer_goods sh_due46 = { GOOD = consumer_goods MONTHS = 1 } }
+    }
+}
+
 # Domestic quote for 100 minerals including fees. Never infer that an order was filled.
 sh_spot_terms = {
     sh_speaker = yes

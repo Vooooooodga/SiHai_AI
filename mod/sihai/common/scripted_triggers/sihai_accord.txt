@@ -112,6 +112,38 @@ sh_access_terms = {
     }
 }
 
+# An existing promise can coexist with an unrelated domestic project, but
+# it does not grant authority during a mobilization, recovery or supply shock.
+# Do not apply this to the subsequent evidence checks on an open route.
+sh_access65_permit = {
+    sh_peace39_clear = yes
+    sh_mode30_alarm = no
+    OR = {
+        AND = { sh_unmanaged36 = yes NOT = { has_country_flag = sh_mode30_valid } }
+        AND = { has_country_flag = sh_mode30_valid check_variable = { which = sh_mode30 value = 0 } }
+    }
+}
+
+# ROOT is the sponsor observing an already accepted offer. A player's
+# affirmative reply is explicit. An AI reports only its public deferral,
+# never private motive, consent calculations, a failed action or a timeout.
+sh_access65_reply = {
+    exists = from
+    has_country_flag = sh_access_observe
+    has_country_flag = sh_access_to@from
+    OR = {
+        AND = {
+            has_country_flag = sh_route28_human@from
+            has_country_flag = sh_route28_reply@from
+            from = { sh_player28 = yes }
+        }
+        AND = {
+            has_country_flag = sh_access65_deferred@from
+            from = { sh_active = yes }
+        }
+    }
+}
+
 sh_access_live = {
     sh_gate_actor = yes
     exists = from

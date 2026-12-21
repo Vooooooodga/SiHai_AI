@@ -3,7 +3,12 @@ sihai_buffer = {
     resource = trade
     type = expenditure
     category = trade
-    potential = { has_global_flag = sh_runtime40_ready sh_mode30_supply = yes sh_need = yes has_resource = { type = trade amount > 100 } }
+    potential = { has_global_flag = sh_runtime40_ready
+        sh_mode30_supply = yes sh_need = yes has_resource = { type = trade amount > 100 }
+        # sh_need implies a mineral deficit. In that case sh_supplier_ready
+        # requires a valid local quote and excludes all foreign review paths.
+        NOT = { AND = { has_country_flag = sh_supplier_spot sh_supplier_ready = yes } }
+    }
     weight = {
         weight = 0.04
         modifier = { factor = 1.2 sh_posture42_supply = yes }

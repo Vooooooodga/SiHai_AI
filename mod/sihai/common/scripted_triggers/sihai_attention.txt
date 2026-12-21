@@ -3,6 +3,7 @@
 sh_question62_case = {
     has_country_flag = sh_question62_due
     has_country_flag = sh_trace44_live
+    sh_adopt65_changed = no
     is_difficulty > 2
     is_at_war = no
     is_nomadic = no

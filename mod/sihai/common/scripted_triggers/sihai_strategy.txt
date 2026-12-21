@@ -367,6 +367,59 @@ sh_fortify = {
     has_monthly_income = { resource = energy value > 4 }
 }
 
+# A ratified corporate plan has one commercial use. An active task can
+# outlast its strategic direction, but not overlap an expansion commitment.
+sh_firm65_only = {
+    has_country_flag = sh_bill_firm
+    has_country_flag = sh_plan_live
+    NOR = {
+        has_country_flag = sh_bill_site
+        has_country_flag = sh_bill_claim
+        has_country_flag = sh_bill_pact
+        has_country_flag = sh_bill_civic
+        has_country_flag = sh_bill_lab
+        has_country_flag = sh_site63_mega
+        has_country_flag = sh_site63_post
+        has_country_flag = sh_site63_colony
+        has_country_flag = sh_settle_funding
+        has_country_flag = sh_progress_firm
+    }
+}
+
+# 4.6.2 sponsored_colonizer: 500 trade, 1 trade upkeep, either shipyard
+# type. Do not apply the alloy/food costs of ordinary colony ships here.
+sh_sponsor65_window = {
+    sh_firm65_only = yes
+    sh_028_active = yes
+    has_country_flag = sh_plan_midpoint
+    has_valid_civic = civic_private_prospectors
+    is_nomadic = no
+    is_guided_sapience_empire = no
+    ai_colonize_plans > 0
+    has_technology = tech_colonization_1
+    OR = {
+        has_technology = tech_hyper_drive_1
+        has_technology = tech_hyper_drive_2
+        has_technology = tech_hyper_drive_3
+        has_technology = tech_jump_drive_1
+        has_technology = tech_psi_jump_drive_1
+    }
+    has_resource = { type = trade amount > 500 }
+    resource_income_compare = { resource = trade value > 1 }
+    sh_settle39_margin = yes
+    NOR = {
+        has_country_flag = sh_settle_consolidate
+        has_country_flag = sh_office28_branch
+        has_country_flag = sh_orbit_funding
+    }
+    any_owned_starbase = {
+        is_controlled_by = prev
+        has_starbase_size >= starbase_starport
+        OR = { has_starbase_module = shipyard has_starbase_module = beastport }
+        exists = fleet
+        fleet = { is_disabled = no is_in_combat = no }
+    }
+}
 # Quote prices are ours, not deductions from somebody else's stock. Only one topic.
 sh_public_price = {
     can_buy_on_market = $GOOD$
@@ -408,6 +461,24 @@ sh_supplier_ready = {
     sh_supplier_need = yes
     is_at_war = no
     has_resource = { type = trade amount > 350 }
+    # This exception pays for a live, affordable domestic quote only.
+    # A deferred foreign reply cannot compete with mineral purchases.
+    OR = {
+        sh_deficit = no
+        AND = {
+            sh_market65_priority = yes
+            OR = {
+                NOT = { has_country_flag = sh_supplier_rest }
+                has_country_flag = sh_supplier_spot
+            }
+            OR = {
+                AND = { has_country_flag = sh_make_energy has_country_flag = sh_seek_power }
+                AND = { has_country_flag = sh_make_food has_country_flag = sh_seek_food }
+                AND = { has_country_flag = sh_make_consumer_goods has_country_flag = sh_seek_goods }
+            }
+            sh_supplier_quote = yes
+        }
+    }
     NOR = {
         has_country_flag = sh_reset
         has_country_flag = sh_report
@@ -415,7 +486,6 @@ sh_supplier_ready = {
         has_country_flag = sh_watch
         has_country_flag = sh_quote_case
         sh_special_danger = yes
-        sh_deficit = yes
     }
 }
 sh_vendor = {

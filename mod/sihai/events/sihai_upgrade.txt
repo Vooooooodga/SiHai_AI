@@ -55,7 +55,7 @@ country_event = {
                 }
             }
         }
-        log = "SIHAI UPGRADE 0.64.0 [Root.GetName] resumed"
+        log = "SIHAI UPGRADE 0.65.0 [Root.GetName] resumed"
         if = {
             limit = { NOT = { has_global_flag = sh_upgrade28_notice } }
             set_global_flag = sh_upgrade28_notice
@@ -83,7 +83,9 @@ country_event = {
     }
 }
 
-# Vanilla supplies only the newly selected country. Do not infer a former owner.
+# Vanilla supplies only the newly selected country. Do not infer a former
+# owner. A same-month handoff can precede the first ACK, outlast the last
+# one, or occur while waiting 14 days for a newly created country to settle.
 country_event = {
     id = sihaiwater.389
     hide_window = yes
@@ -91,10 +93,24 @@ country_event = {
     trigger = {
         is_multiplayer = no
         is_ai = no
-        has_global_flag = sh_runtime40_ready
-        has_country_flag = sh_start
+        OR = {
+            has_country_flag = sh_start
+            has_country_flag = sh_entry65_pending
+            has_country_flag = sh_orbit39_transition
+        }
     }
-    immediate = { sh_retire28 = yes sh_reopen = yes }
+    immediate = {
+        if = {
+            limit = { has_country_flag = sh_start }
+            sh_retire28 = yes
+            sh_reopen = yes
+        }
+        # A prospective enrollee has no projects or contacts to cancel.
+        # Only invalidate its pending invitation, even on return to AI.
+        else = { set_country_flag = sh_retired }
+        remove_country_flag = sh_entry65_pending
+        remove_country_flag = sh_orbit39_transition
+    }
 }
 
 # A pre-arbiter campaign may already have sh_campaign_028 but no mode.

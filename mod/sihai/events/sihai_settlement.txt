@@ -49,11 +49,19 @@ ship_event = {
             OR = {
                 has_country_flag = sh_settle_colony
                 AND = { has_country_flag = sh_plan_live has_country_flag = sh_bill_site has_country_flag = sh_site63_colony }
+                AND = { has_country_flag = sh_sponsor65_live has_country_flag = sh_sponsor65_choice has_country_flag = sh_plan_live has_country_flag = sh_bill_firm }
             }
         }
     }
     immediate = {
         owner = {
+            # A ship on hand closes only the extra bid. It cannot establish
+            # a landing, profitability, or the cause of a native order.
+            if = {
+                limit = { has_country_flag = sh_sponsor65_live has_country_flag = sh_sponsor65_choice has_country_flag = sh_plan_live has_country_flag = sh_bill_firm }
+                remove_country_flag = sh_sponsor65_live
+                log = "SIHAI CAPITAL colonizer launched, sponsored bid released"
+            }
             if = {
                 limit = { has_country_flag = sh_plan_live has_country_flag = sh_bill_site has_country_flag = sh_site63_colony }
                 set_timed_country_flag = { flag = sh_site63_served days = 365 }

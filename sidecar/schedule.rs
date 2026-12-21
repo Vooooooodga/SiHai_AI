@@ -38,7 +38,36 @@ enum EmptyAtShutdown {
     NeverPublished(u32,u32),
 }
 
-pub(super) struct Calendar {
+// Session totals survive a campaign reload but never influence a decision.
+// Count reports, not empire identities, commands executed or outcomes.
+#[derive(Default)]
+pub(super) struct SessionCounts {
+    pub(super) issued: usize,
+    pub(super) ack: usize,
+    pub(super) echoes: usize,
+    pub(super) returns: usize,
+    pub(super) reconnected: usize,
+    holds: usize,
+    withheld: usize,
+    partial: usize,
+    proposed: usize,
+    accepted: usize,
+    vetoed: usize,
+    imported: usize,
+}
+
+impl SessionCounts {
+    fn report(&self) -> String {
+        format!(concat!("activation_requests={}\nactivation_acks={}\n",
+            "planning_pauses={}\nprobe_echoes={}\nprobe_returns={}\nrecovery_acks={}\n",
+            "withheld_frames={}\npartial_settlements={}\n",
+            "proposals={}\naccepted_receipts={}\nveto_receipts={}\nimport_receipts={}\n"),
+            self.issued,self.ack,self.holds,self.echoes,self.returns,self.reconnected,
+            self.withheld,self.partial,self.proposed,self.accepted,self.vetoed,self.imported)
+    }
+}
+
+pub(super) struct Calendar<'a> {
     pub(super) root: PathBuf,
     // Only this process's currently pending publications can be retired.
     active: Vec<(String,String)>,
@@ -47,10 +76,14 @@ pub(super) struct Calendar {
     manual: bool,
     due: Option<(u32,u32)>,
     missed_batch: bool,
-    unconfirmed: usize,
+    // Remains latched across loads. Only a dated return-path proof and
+    // the following fresh game request can reopen planning.
+    pub(super) probe_needed: bool,
+    pub(super) counts: &'a mut SessionCounts,
     first: u32,
     last: u32,
     current: Option<(u32,u32)>,
+    withheld: bool,
     published: Option<(u32,u32)>,
     drained_empty: Option<(u32,u32)>,
     data: String,
@@ -70,7 +103,7 @@ pub(super) fn date(prefix: &str) -> Result<(u32,u32,u32)> {
     Ok(triple)
 }
 
-impl Calendar {
+impl Calendar<'_> {
     pub(super) fn send(&mut self, name:String, data:String) -> Result<()> {
         if self.inert.remove(&name) {
             super::profile::ordinary_dir(&self.root)?;
@@ -118,6 +151,7 @@ impl Calendar {
         self.epoch=self.epoch.checked_add(1).ok_or("too many loads")?;
         eprintln!("重新同步第 {} 次，已丢弃 {} 条未确认的旧建议。",self.epoch,self.pending.len());
         self.current=None;
+        self.withheld=false;
         self.published=None;
         self.drained_empty=None;
         self.due=None;
@@ -140,6 +174,7 @@ impl Calendar {
         if now <= slot { return Ok(false); }
         let partial = self.settle(slot,lease)?;
         self.due = Some(if slot.1==11 { (slot.0+1,2) } else { (slot.0,slot.1+3) });
+        self.withheld = false;
         self.pending.clear();
         self.published = None;
         self.imported = false;
@@ -169,14 +204,21 @@ impl Calendar {
         if partial {
             eprintln!("{}.{:02} 回执不完整，采纳 {}，否决 {}，未确认 {}，{}。本轮不重发。",
                 slot.0,slot.1,self.accepted,self.vetoed,self.pending.len(),if self.imported { "已导入" } else { "未确认导入" });
-            self.unconfirmed += 1;
+            self.counts.partial += 1;
         } else {
             self.finish()?;
         }
         // A single disappearing recipient is local. Repeated disappearance
         // of the entire return path means the bridge is not functioning.
-        let all_lost = missing || (!self.pending.is_empty() && self.accepted+self.vetoed==0);
-        if self.missed_batch && all_lost { return Err("two consecutive batches without a confirmed return"); }
+        // A tagged import is positive channel evidence even if the sole
+        // recipient disappeared. Individual receipts likewise establish
+        // partial delivery, without upgrading this batch to a success.
+        let all_lost = missing && self.accepted+self.vetoed==0;
+        if self.missed_batch && all_lost {
+            self.probe_needed = true;
+            self.counts.holds += 1;
+            eprintln!("连续两个季度未能确认返回通道，暂停四海规划。将自动检查连接，不重发旧建议。");
+        }
         self.missed_batch = all_lost;
         Ok(partial)
     }
@@ -195,7 +237,8 @@ impl Calendar {
     // An export without even one country row has no decisions to lose.
     // This classification is provisional until the launcher verifies exit.
     fn at_eof(&self, lease: &super::heartbeat::Lease) -> Result<Option<EmptyAtShutdown>> {
-        eprintln!("此前回执不完整的季度数为 {}。",self.unconfirmed);
+        eprintln!("此前回执不完整的季度数为 {}。",self.counts.partial);
+        if self.probe_needed { return Err("return path still unconfirmed at shutdown"); }
         lease.finish()?;
         if self.current.is_some() { return Err("unfinished quarterly export"); }
         if let Some((year,month)) = self.due.filter(|&(y,m)| lease.authorized(y,m)) {
@@ -230,6 +273,7 @@ impl Calendar {
                 return Err("unexpected import receipt");
             }
             self.imported = true;
+            self.counts.imported += 1;
             if !closing { self.retire()?; }
             if !self.pending.is_empty() {
                 eprintln!("{year}.{month:02} 有 {} 个帝国未确认，本轮不重发。",self.pending.len());
@@ -253,7 +297,8 @@ impl Calendar {
             if self.pending.remove(&id) != Some(axis) {
                 return Err("duplicate, unknown or mismatched receipt");
             }
-            if verdict == "VETO" { self.vetoed += 1; } else { self.accepted += 1; }
+            if verdict == "VETO" { self.vetoed += 1; self.counts.vetoed += 1; }
+            else { self.accepted += 1; self.counts.accepted += 1; }
             return Ok(());
         }
         if day != 14 || !matches!(month,2|5|8|11) || !(self.first..=self.last).contains(&year) {
@@ -261,12 +306,23 @@ impl Calendar {
         }
         let token = if let Some((marker, fields)) = token.split_once(' ')
             .filter(|(marker,_)| matches!(*marker,"BEGIN"|"END")) {
-            if Some(super::ticket(fields)?) != lease.last_ack { return Err("unmatched export challenge"); }
+            let id = super::ticket(fields)?;
+            if lease.awaiting(year,month,id) {
+                // A dated export can survive the loss of the ACK line. It
+                // must never substitute for the missing authorization.
+                if marker=="BEGIN" && self.current.is_none() && !self.withheld {
+                    self.withheld = true;
+                } else if marker!="END" || !self.withheld {
+                    return Err("unexpected unconfirmed frame boundary");
+                }
+            } else if Some(id) != lease.last_ack || self.withheld {
+                return Err("unmatched export challenge");
+            }
             marker
         } else if matches!(token,"BEGIN"|"END") { return Err("untagged export"); }
         else { token };
         if token == "BEGIN" {
-            if !lease.authorized(year,month) || self.current.is_some()
+            if (!lease.authorized(year,month) && !self.withheld) || self.current.is_some()
                 || self.published.is_some() || self.drained_empty.is_some() || self.due!=Some((year,month)) {
                 return Err("nested, repeated or off-calendar frame");
             }
@@ -280,6 +336,19 @@ impl Calendar {
         self.data.push('\n');
         if self.data.len() > 8*1024*1024 { return Err("oversized frame"); }
         if token == "END" {
+            if self.withheld {
+                // Validate the same frame boundaries, identifiers and facts.
+                // Never compile a single proposal or credit an import.
+                let rows = super::decode(&self.data)?.len();
+                if closing { return Err("unconfirmed export at shutdown"); }
+                if !runtime.ready()? { return Err("plugin unavailable during withheld export"); }
+                self.send(format!("sihai39_{year}_{month}.txt"),"log = SIHAI65_HELD\n".into())?;
+                self.counts.withheld += 1;
+                self.current = None;
+                self.data.clear();
+                eprintln!("{year}.{month:02} 缺少当月确认，本批 {rows} 条记录不作决策。");
+                return Ok(());
+            }
             // Drain only. Do not compile, publish or query the exited game.
             // A row without a proposal is still a nonempty export.
             if closing {
@@ -297,6 +366,7 @@ impl Calendar {
             let count = plans.len();
             if !runtime.ready()? { return Err("plugin disappeared before quarterly delivery"); }
             self.send(format!("sihai39_{year}_{month}.txt"),orders)?;
+            self.counts.proposed += count;
             self.current = None;
             self.published = Some((year,month));
             self.pending = plans;
@@ -354,7 +424,8 @@ pub(super) fn start(mut args: impl Iterator<Item=OsString>, mode: crate::LaunchM
         Some(super::profile::menu_saves(&root)?)
     } else { None };
     let mut runtime = super::runtime::Runtime::launch(&entry,&root)?;
-    let result = watch(root.clone(),first,last,seconds,mode,&mut runtime);
+    let mut counts = SessionCounts::default();
+    let result = watch(root.clone(),first,last,seconds,mode,&mut runtime,&mut counts);
     if let Err(reason) = result {
         eprintln!("四海已停止规划，不会自动重启。诊断信息　{reason}");
         if matches!(runtime.exited(), Ok(false)) { eprintln!("若游戏仍在运行，请从游戏菜单退出。"); }
@@ -382,13 +453,21 @@ pub(super) fn start(mut args: impl Iterator<Item=OsString>, mode: crate::LaunchM
     };
     let plugin = exit.unwrap_or("unverified");
     let mut summary = format!("shutdown={shutdown}\nplanning={planning}\nversion={}\nentry={entry}\nplugin={plugin}\n", super::profile::VERSION);
+    summary.push_str(&counts.report());
+    eprintln!("本次收到 {} 次连接确认，提交 {} 条建议，采纳 {}，否决 {}。",
+        counts.ack,counts.proposed,counts.accepted,counts.vetoed);
     if mode == crate::LaunchMode::Menu {
         match &detached {
             Ok(()) => summary.push_str("menu_saves=detached\n"),
             Err(reason) => summary.push_str(&format!("menu_saves=detach failed: {reason}\n")),
         }
     }
-    eprint!("{summary}");
+    // Machine-readable fields stay in the session report, independent of
+    // player-facing messages and of the game process's own exit status.
+    if let Ok(Some(_)) = result { eprintln!("退出时最后一批没有帝国或指令，未收到导入确认。"); }
+    if mode == crate::LaunchMode::Menu && detached.is_ok() {
+        eprintln!("已解除本次存档目录关联。");
+    }
     let saved = publish(&root,"sihai-session.txt",&summary);
     if let Err(reason) = saved { eprintln!("本次记录未能保存。诊断信息　{reason}"); }
     exit?;
@@ -403,13 +482,14 @@ fn final_log_end(file: &File, offset: u64) -> Result<u64> {
     Ok(end)
 }
 
-fn watch(root: PathBuf,first:u32,last:u32,seconds:u32,mode:crate::LaunchMode,runtime:&mut super::runtime::Runtime) -> Result<Option<EmptyAtShutdown>> {
+fn watch(root: PathBuf,first:u32,last:u32,seconds:u32,mode:crate::LaunchMode,
+         runtime:&mut super::runtime::Runtime,counts:&mut SessionCounts) -> Result<Option<EmptyAtShutdown>> {
     let mut lease = super::heartbeat::Lease::default();
     // Menu must see the engine's START or RESUME. A January heartbeat by
     // itself is not evidence that the player chose a new campaign.
     if mode == crate::LaunchMode::New { lease.start((first,1))?; }
-    let mut state = Calendar {root,first,last,active:Vec::new(),inert:Default::default(),epoch:0,manual:false,due:None,missed_batch:false,unconfirmed:0,current:None,published:None,data:String::new(),
-        drained_empty:None,pending:super::Proposals::new(),vetoed:0,accepted:0,imported:false};
+    let mut state = Calendar {root,first,last,active:Vec::new(),inert:Default::default(),epoch:0,manual:false,due:None,missed_batch:false,counts,current:None,published:None,data:String::new(),
+        probe_needed:false,withheld:false,drained_empty:None,pending:super::Proposals::new(),vetoed:0,accepted:0,imported:false};
     let path = state.root.join("logs/game.log");
     let deadline = Instant::now()+Duration::from_secs(u64::from(seconds));
     let mut input: Option<File> = None;
@@ -498,7 +578,7 @@ fn watch(root: PathBuf,first:u32,last:u32,seconds:u32,mode:crate::LaunchMode,run
                     // Recheck without blocking before an END can publish, and
                     // drain the rest of this very buffer under the same rules.
                     // Do not reinterpret any runtime.ready() error as an exit.
-                    if closing_at.is_none() && message.contains(". SIHAI39 END ") && runtime.exited()? {
+                    if closing_at.is_none() && (message.contains(". SIHAI39 END ") || message.contains(". SIHAI65 PROBE ")) && runtime.exited()? {
                         closing_at = Some(final_log_end(file,offset)?);
                     }
                     let closing = closing_at.is_some();
@@ -544,6 +624,9 @@ fn watch(root: PathBuf,first:u32,last:u32,seconds:u32,mode:crate::LaunchMode,run
                         }
                         state.manual=true;
                         eprintln!("{y}.{m}.{d} 收到手动重连请求，等待下一次月度确认。");
+                    }
+                    if state.withheld && message.contains(". SIHAI40 ACK ") {
+                        return Err("activation receipt after withheld export");
                     }
                     lease.line(record,&mut state,first,last,runtime,closing)?;
                     state.line(record,&lease,runtime,closing)?;

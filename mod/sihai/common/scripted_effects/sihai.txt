@@ -279,6 +279,26 @@ sh_consider = {
     }
 }
 
+# A status change can alter civil powers and wartime obligations without
+# changing the master mode. Invalidate advice once, but do not undo a
+# funded project, a shortage response, an existing pact or an actual loss.
+sh_role65_review = {
+    if = {
+        limit = { sh_adopt65_changed = yes }
+        sh_bridge42_withdraw = yes
+        log = "SIHAI ROLE subject status changed"
+    }
+}
+sh_adopt65_bind = {
+    remove_country_flag = sh_adopt65_subject
+    remove_country_flag = sh_adopt65_independent
+    if = {
+        limit = { is_subject = yes }
+        set_timed_country_flag = { flag = sh_adopt65_subject days = $DAYS$ }
+    }
+    else = { set_timed_country_flag = { flag = sh_adopt65_independent days = $DAYS$ } }
+}
+
 # Shared with the monthly fallback. No policy, border or player order changes.
 sh_retire28 = {
     remove_country_flag = sh_start

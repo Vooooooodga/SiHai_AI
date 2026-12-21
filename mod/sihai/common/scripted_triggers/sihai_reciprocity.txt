@@ -52,15 +52,17 @@ sh_check_return = {
     sh_speaker = yes
     exists = from
     has_communications = from
+    # A grant made automatic by a federation, or transit outside either
+    # participant's control, cannot repair a voluntary promise.
+    can_control_access_for = from
+    from = { can_control_access_for = root }
+    NOT = { is_in_federation_with = from }
     OR = {
         AND = { has_country_flag = sh_missed_grant@from has_country_flag = sh_granted@from }
         AND = {
             sh_028_active = yes
             has_country_flag = sh_late_existing28@from
             has_country_flag = sh_access_one@from
-            can_control_access_for = from
-            from = { can_control_access_for = root }
-            NOT = { is_in_federation_with = from }
         }
     }
     NOT = { has_closed_borders = from }

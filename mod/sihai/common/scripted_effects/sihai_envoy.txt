@@ -8,6 +8,10 @@ sh_envoy28_consider = {
             root = {
                 set_timed_country_flag = { flag = sh_envoy28_open days = 95 }
                 set_timed_country_flag = { flag = sh_envoy28_case@prev days = 95 }
+                # An earlier interrupted flank hearing can leave a role
+                # for 500 days. This invitation has exactly one addressee.
+                remove_country_flag = sh_envoy28_human@prev
+                remove_country_flag = sh_envoy28_ai@prev
                 if = {
                     limit = { prev = { sh_player28_peer = yes } }
                     set_timed_country_flag = { flag = sh_envoy28_human@prev days = 300 }
@@ -144,6 +148,8 @@ sh_flank40_consider = {
             root = {
                 set_timed_country_flag = { flag = sh_envoy28_open days = 95 }
                 set_timed_country_flag = { flag = sh_flank40_case@prev days = 95 }
+                remove_country_flag = sh_envoy28_human@prev
+                remove_country_flag = sh_envoy28_ai@prev
                 if = {
                     limit = { prev = { sh_player28_peer = yes } }
                     set_timed_country_flag = { flag = sh_envoy28_human@prev days = 500 }

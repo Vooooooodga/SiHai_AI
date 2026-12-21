@@ -77,15 +77,35 @@ sh_office28_invest = {
     has_country_flag = sh_plan_midpoint
     has_country_flag = sh_bill_firm
 }
-# Gate the two existing pact budgets. Campaigns with no new ballot retain
-# the original potentials. Losing eligibility cannot promote the other option.
+# Gate the two pact budgets and their receipts. A legacy proposal with
+# two open options cannot establish which one was authorized.
 sh_office28_public = {
+    NOR = {
+        AND = { has_country_flag = sh_bloc39_assembly has_country_flag = sh_bloc39_contract }
+        AND = { has_country_flag = sh_office28_assembly has_country_flag = sh_office28_contract }
+        has_country_flag = sh_bill_firm
+        has_country_flag = sh_bill_claim
+        has_country_flag = sh_bill_site
+        has_country_flag = sh_bill_lab
+        has_country_flag = sh_bill_civic
+    }
     OR = {
         AND = {
             sh_office28_applies = no
+            NOR = {
+                has_country_flag = sh_office28_review
+                has_country_flag = sh_office28_assembly
+                has_country_flag = sh_office28_contract
+            }
             OR = {
-                NOT = { has_country_flag = sh_bloc39_decided }
+                NOR = {
+                    has_country_flag = sh_bloc39_decided
+                    has_country_flag = sh_bloc39_assembly
+                    has_country_flag = sh_bloc39_contract
+                    AND = { sh_assembly = yes sh_contract = yes }
+                }
                 AND = {
+                    has_country_flag = sh_bloc39_decided
                     has_country_flag = sh_bloc39_$OPTION$
                     sh_mode30_alarm = no
                     has_resource = { type = influence amount >= 125 }
@@ -95,6 +115,7 @@ sh_office28_public = {
         }
         AND = {
             has_country_flag = sh_office28_$OPTION$
+            NOR = { has_country_flag = sh_bloc39_assembly has_country_flag = sh_bloc39_contract }
             sh_office28_funds = yes
         }
     }

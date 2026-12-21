@@ -481,7 +481,7 @@ def check_scopes(mod, docs, base):
     bridge=read(sidecar/'bridge.rs')
     for text,expected in (
             (schedule,{'sh_runtime40_ping'}),
-            (heartbeat,{'sh_runtime40_ack'}),
+            (heartbeat,{'sh_runtime40_ack','sh_runtime65_check'}),
             (bridge,{'sh_player28','sh_ticket39','sh_ticket39_','sh_bridge39_accept','sh_site63_accept','sh_question62_accept','sh_cover54_accept','sh_posture42_accept'})):
         actual=set(re.findall(r'\bsh_\w+',text))
         if actual!=expected:
@@ -510,7 +510,8 @@ def check_scopes(mod, docs, base):
             or schedule.count('self.settle(slot,lease)?')!=2
             or 'if !lease.authorized(slot.0,slot.1)' not in schedule
             or 'self.missed_batch && all_lost' not in schedule
-            or 'message.contains(". SIHAI39 END ") && runtime.exited()?' not in schedule
+            or 'let all_lost = missing && self.accepted+self.vetoed==0;' not in schedule
+            or '(message.contains(". SIHAI39 END ") || message.contains(". SIHAI65 PROBE ")) && runtime.exited()?' not in schedule
             or 'if !super::decode(&self.data)?.is_empty()' not in schedule):
         raise ValueError('Review quarter authorization and final-drain handling')
     choices=set(re.findall(r'(?:\{\s*|return\s+|ticket\[\d\],\s*)"(\w+)"',selector))
@@ -522,6 +523,21 @@ def check_scopes(mod, docs, base):
             raise ValueError('Missing bridge effect: '+name)
         walk(defs[name],stack,('country',),args,'Rust / '+name,name)
     direct('sh_runtime40_ping',('country',),{})
+    direct('sh_runtime65_check',('country',),dict.fromkeys('ABCD','100'))
+    probe = heartbeat.split('fn probe(',1)[1].split('pub(super) fn line(',1)[0]
+    if (set(re.findall(r'\bsh_\w+',probe)) != {'sh_runtime65_check'}
+            or 'check.phase==Phase::Returned && check.slot.0*12+check.slot.1+1==now' not in heartbeat
+            or 'check.slot!=(year,month) || check.id!=ticket(fields)?' not in probe
+            or 'quarterly && day==28 && check.phase==Phase::Echoed' not in probe
+            or 'day==14 && check.phase==Phase::Sent' not in probe
+            or 'sihai39_{year}_{month}.txt line: 1' not in probe
+            or 'SIHAI65 RETURN {a} {b} {c} {d}' not in probe
+            or 'if calendar.probe_needed && !restored' not in heartbeat
+            or 'self.check.is_none() && self.confirmed ==' not in heartbeat
+            or 'if self.probe_needed { return Err("return path still unconfirmed at shutdown")' not in schedule
+            or 'lease.awaiting(year,month,id)' not in schedule
+            or 'SIHAI65_HELD' not in schedule):
+        raise ValueError('Review diagnostic-only recovery, proof ordering and withheld exports')
     for annual,quarterly in [('yes','no'),('no','yes'),('no','no')]:
         direct('sh_runtime40_ack',('country',),dict(dict.fromkeys('ABCD','100'),
                ANNUAL=annual,QUARTERLY=quarterly,PARTIAL='yes',MANUAL='yes',RESET='yes'))

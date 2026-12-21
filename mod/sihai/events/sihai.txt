@@ -19,7 +19,7 @@ country_event = {
         if = {
             limit = { years_passed < 1 NOT = { has_global_flag = sh_boot_registered } }
             set_timed_global_flag = { flag = sh_boot_registered days = 3 }
-            log = "SIHAI REGISTER 0.64.0 first eligible AI"
+            log = "SIHAI REGISTER 0.65.0 first eligible AI"
         }
     }
 }
@@ -296,7 +296,13 @@ country_event = {
     id = sihaiwater.6
     hide_window = yes
     is_triggered_only = yes
-    trigger = { has_global_flag = sh_runtime40_ready has_country_flag = sh_start is_multiplayer = no }
+    # A lost lease cannot suspend revocation. Only an ineligible, already
+    # enrolled country can enter this event while disconnected.
+    trigger = {
+        is_multiplayer = no
+        has_country_flag = sh_start
+        OR = { has_global_flag = sh_runtime40_ready sh_machine = no }
+    }
     immediate = {
         # Retire before any pending project or warning handler can run.
         if = {
@@ -304,7 +310,9 @@ country_event = {
             sh_retire28 = yes
             sh_reopen = yes
         }
-        else = {
+        else_if = {
+            limit = { sh_active = yes }
+            sh_role65_review = yes
             if = {
                 limit = {
                     OR = { has_country_flag = sh_funds28_local has_country_flag = sh_ore28_retry }

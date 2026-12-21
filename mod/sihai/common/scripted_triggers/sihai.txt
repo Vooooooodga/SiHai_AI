@@ -27,6 +27,29 @@ sh_028_active = {
     has_country_flag = sh_campaign_028
     sh_active = yes
 }
+# Country, including inside a player-scoped quarterly command. Both sides
+# need positive evidence. No old ticket gets a guessed independent role.
+sh_role65_same = {
+    OR = {
+        AND = {
+            is_subject = yes
+            has_country_flag = sh_role65_subject
+            NOT = { has_country_flag = sh_role65_independent }
+        }
+        AND = {
+            is_subject = no
+            has_country_flag = sh_role65_independent
+            NOT = { has_country_flag = sh_role65_subject }
+        }
+    }
+}
+# The prior authority has its own lifetime. A new request cannot renew it.
+sh_adopt65_changed = {
+    OR = {
+        AND = { is_subject = no has_country_flag = sh_adopt65_subject }
+        AND = { is_subject = yes has_country_flag = sh_adopt65_independent }
+    }
+}
 sh_speaker = {
     sh_active = yes
     is_subject = no

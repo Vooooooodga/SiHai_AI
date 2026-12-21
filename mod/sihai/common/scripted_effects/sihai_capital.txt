@@ -4,6 +4,8 @@ sh_office28_allocate = {
     remove_country_flag = sh_office28_branch
     remove_country_flag = sh_office28_assembly
     remove_country_flag = sh_office28_contract
+    remove_country_flag = sh_sponsor65_choice
+    remove_country_flag = sh_sponsor65_live
     # Remember the review rules even if authority changes or no project wins.
     remove_country_flag = sh_office28_review
     if = {
@@ -71,6 +73,18 @@ sh_office28_allocate = {
             }
         }
     }
+    # A branch decision already owns this mandate. Otherwise, sample
+    # once at enactment. A colony ship on hand needs no extra trade.
+    if = {
+        limit = { sh_sponsor65_window = yes }
+        set_timed_country_flag = { flag = sh_sponsor65_choice days = 365 }
+        if = {
+            limit = { NOT = { any_owned_fleet = { is_ship_class = shipclass_colonizer } } }
+            set_timed_country_flag = { flag = sh_sponsor65_live days = 150 }
+            log = "SIHAI CAPITAL sponsored colony window"
+        }
+        else = { log = "SIHAI CAPITAL existing colonizer, no sponsored bid" }
+    }
 }
 
 # No resolution is passed by script, and no agreement is changed by fiat.
@@ -83,14 +97,17 @@ sh_bloc39_choose = {
         limit = {
             sh_028_active = yes
             is_difficulty > 2
-            is_megacorp = no
             has_country_flag = sh_bill_pact
             has_country_flag = sh_plan_live
-            OR = { sh_assembly = yes sh_contract = yes }
         }
+        # A federation-only bill may have neither option today. Record
+        # that outcome too. A later join, change of ruler or loss of
+        # corporate authority cannot unlock both old fallback bids.
         set_timed_country_flag = { flag = sh_bloc39_decided days = 375 }
         if = {
             limit = {
+                is_megacorp = no
+                OR = { sh_assembly = yes sh_contract = yes }
                 sh_mode30_build = yes
                 sh_mode30_alarm = no
                 has_resource = { type = influence amount >= 125 }

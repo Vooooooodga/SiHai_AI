@@ -148,6 +148,15 @@ sh_access_monitor = {
     country_event = { id = sihaiwater.148 days = 110 scopes = { from = from } }
 }
 
+# In .147, ROOT promised and FROM already acknowledged opening. Both
+# kinds of deferral send the same notice. Day 202 to final check = 63 days,
+# well inside the original 295-day offer and 320-day action lock.
+sh_access65_defer = {
+    from = {
+        set_timed_country_flag = { flag = sh_access65_deferred@root days = 70 }
+    }
+}
+
 sh_access_result = {
     if = {
         limit = { has_country_flag = sh_access_return from = { NOT = { has_closed_borders = root } } }
@@ -174,7 +183,11 @@ sh_access_result = {
         else = { log = "SIHAI ACCORD mutual without sighting" }
     }
     else_if = {
-        limit = { has_country_flag = sh_access_alone from = { has_closed_borders = root } }
+        limit = {
+            has_country_flag = sh_access_alone
+            from = { has_closed_borders = root }
+            sh_access65_reply = yes
+        }
         remove_country_flag = sh_route56_endorsed@from
         remove_country_flag = sh_access_both@from
         remove_country_flag = sh_access_used@from
@@ -201,6 +214,11 @@ sh_access_result = {
             sh_remember_unreturned = yes
         }
         log = "SIHAI ACCORD unilateral no attribution"
+    }
+    else_if = {
+        limit = { has_country_flag = sh_access_alone from = { has_closed_borders = root } }
+        sh_player28_notice = { OUTCOME = LAPSED }
+        log = "SIHAI ACCORD no verified response, no attribution"
     }
     else = { sh_player28_notice = { OUTCOME = LAPSED } log = "SIHAI ACCORD mixed observations" }
 }

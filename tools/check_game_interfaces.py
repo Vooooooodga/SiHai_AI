@@ -1693,6 +1693,41 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
     pieces(bodies[283],'sh_refit64_match = { COUNTRY = root.owner }',
            'has_country_flag = sh_refit28_build has_country_flag = sh_refit64_typed')
     pieces(bodies[115],'sh_screen64_line = yes')
+    # A role snapshot lasts through delivery. It cannot renew a previous
+    # commitment, including when a new request is refused.
+    for role in ('subject','independent'):
+        pieces(effects['sh_ticket42_draw'], 'sh_role65_'+role+' days = 60')
+        pieces(effects['sh_bridge39_clear'], 'remove_country_flag = sh_role65_'+role)
+        pieces(effects['sh_adopt65_bind'], 'sh_adopt65_'+role+' days = $DAYS$')
+        pieces(effects['sh_bridge42_withdraw'], 'remove_country_flag = sh_adopt65_'+role)
+    for action in ('sh_cover54_accept','sh_bridge39_accept','sh_posture42_accept'):
+        pieces(effects[action],'sh_role65_same = yes')
+    pieces(effects['sh_bridge39_accept'],'sh_adopt65_bind = { DAYS = 360 }')
+    pieces(effects['sh_posture42_accept'],'sh_adopt65_bind = { DAYS = 100 }')
+    for posture in ('guard','press','relief','supply','repair','prepare','hold'):
+        pieces(triggers['sh_posture42_'+posture], 'sh_adopt65_changed = no')
+    for key, count in [('sh_aim31_choose',4),('sh_propose',5),('sh_bill44_bind',1)]:
+        expect(effects[key].count('sh_adopt65_changed = no')==count,'Check live role before '+key)
+    pieces(triggers['sh_question62_case'],'sh_adopt65_changed = no')
+    for number in (146,147):
+        pieces(bodies[number],'sh_access65_permit = yes')
+    expect(bodies[147].count('sh_access65_defer = yes')==2,'Review symmetric public deferral')
+    pieces(effects['sh_access65_defer'],'flag = sh_access65_deferred@root days = 70')
+    pieces(triggers['sh_access65_reply'],'sh_route28_reply@from','sh_access65_deferred@from')
+    expect(effects['sh_access_result'].index('sh_access65_reply = yes') <
+           effects['sh_access_result'].index('sh_gap35_note = yes'),'Missing visible commitment before blame')
+    pieces(bodies[193],'sh_route65_trade@from','sh_route65_science@from')
+    pieces(bodies[520],'sh_access39_free = yes')
+    pieces(triggers['sh_envoy28_pair'],'NAND = { has_country_flag = sh_envoy28_human@from has_country_flag = sh_envoy28_ai@from }')
+    pieces(triggers['sh_market65_priority'],'sh_mode30_supply = yes','sh_due46 = { GOOD = minerals MONTHS = 2 }')
+    pieces(effects['sh_supplier_choice'],'sh_market65_priority = yes')
+    pieces(triggers['sh_supplier_ready'],'sh_market65_priority = yes')
+    pieces(effects['sh_office28_allocate'],'sh_sponsor65_window = yes','sh_sponsor65_live days = 150')
+    pieces(triggers['sh_sponsor65_window'],'sh_firm65_only = yes','has_valid_civic = civic_private_prospectors',
+           'ai_colonize_plans > 0','has_resource = { type = trade amount > 500 }','is_controlled_by = prev')
+    pieces(bodies[242],'remove_country_flag = sh_sponsor65_live')
+    pieces(budget['sihai_plan_sponsor'],'sh_sponsor65_window = yes','has_country_flag = sh_sponsor65_live')
+    pieces(budget['sihai_plan_commercial'],'NOR = { has_country_flag = sh_sponsor65_choice')
     for signal in ('yard_open','line_ready'):
         pieces(bridge,'SIHAI39 '+signal+' '+ticket_suffix)
         pieces(rust,'has("'+signal+'")')

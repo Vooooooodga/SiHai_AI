@@ -317,7 +317,18 @@ sh_supplier_choice = {
             is_at_war = no
             NOT = { has_country_flag = sh_supplier_rest }
             has_resource = { type = trade amount > 350 }
-            sh_deficit = no
+            OR = {
+                sh_deficit = no
+                AND = {
+                    sh_market65_priority = yes
+                    NOR = { has_country_flag = sh_seek_power has_country_flag = sh_seek_food has_country_flag = sh_seek_goods }
+                    OR = {
+                        AND = { has_country_flag = sh_make_energy has_country_flag = sh_watch_power }
+                        AND = { has_country_flag = sh_make_food has_country_flag = sh_watch_food }
+                        AND = { has_country_flag = sh_make_consumer_goods has_country_flag = sh_watch_goods }
+                    }
+                }
+            }
         }
         if = {
             limit = {
@@ -328,7 +339,9 @@ sh_supplier_choice = {
                 }
             }
             if = {
-                limit = { has_country_flag = sh_d35_supply_first }
+                # With two deficits, only the already selected urgent topic
+                # can use this review. Do not draw an unrelated commodity.
+                limit = { OR = { has_country_flag = sh_d35_supply_first sh_deficit = yes } }
                 if = { limit = { has_country_flag = sh_make_energy } set_timed_country_flag = { flag = sh_seek_power days = 185 } }
                 else_if = { limit = { has_country_flag = sh_make_food } set_timed_country_flag = { flag = sh_seek_food days = 185 } }
                 else_if = { limit = { has_country_flag = sh_make_consumer_goods } set_timed_country_flag = { flag = sh_seek_goods days = 185 } }
@@ -346,6 +359,10 @@ sh_supplier_choice = {
                 sh_strategy_spend = yes
                 set_timed_country_flag = { flag = sh_supplier_rest days = 330 }
                 set_timed_country_flag = { flag = sh_supplier_spot days = 75 }
+                if = {
+                    limit = { sh_deficit = yes }
+                    log = "SIHAI SUPPLY urgent local quote precedes mineral buffer"
+                }
                 log = "SIHAI SUPPLY domestic quote feasible"
             }
             else_if = {

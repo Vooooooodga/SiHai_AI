@@ -4,7 +4,7 @@ from collections import Counter
 from pathlib import Path
 import re
 
-LINE = re.compile(r'\[(\d+\.\d+\.\d+)\] Log effect, .*?\. SIHAI(39|44|40|43|50|58)? (.+)$')
+LINE = re.compile(r'\[(\d+\.\d+\.\d+)\] Log effect, .*?\. SIHAI(39|44|40|43|50|58|65)? (.+)$')
 TICKET = re.compile(r'[1-9]\d{2}')
 AXIS = {'civic':'home','lab':'lab','site':'edge','claim':'edge','pact':'exchange','firm':'exchange'}
 
@@ -141,6 +141,10 @@ def review(log, require_planner=False, required=(), require_readiness=False, req
     last_confirmed = None
     challenge = {}
     receipts = set()
+    probes, returns, reanchors, restored = set(), set(), set(), set()
+    paused = False
+    last_request = None
+    return_for_request = None
     batches = {}
     imported = set()
     batch_rows = Counter()
@@ -157,6 +161,10 @@ def review(log, require_planner=False, required=(), require_readiness=False, req
     issues = []
     with log.open(encoding='utf-8', errors='replace') as stream:
         for line in stream:
+            line = line.replace('common\\scripted_effects\\','common/scripted_effects/',1)
+            if line.rstrip().endswith('. SIHAI65_HELD'):
+                totals['activation unconfirmed, frame withheld'] += 1
+                continue
             # Only final-format receipts include a nonce. Never count a
             # generic import line as an observed decision for a country.
             finish = re.search(r'\[(\d+)\.(\d+)\.28\] Log effect, file: sihai39_(\d+)_(\d+)\.txt line: \d+\. SIHAI39_IMPORTED (.+)$',line.strip())
@@ -171,7 +179,7 @@ def review(log, require_planner=False, required=(), require_readiness=False, req
                     last_observed = slot
             match = LINE.search(line.strip())
             if not match:
-                if not finish and re.search(r'\] Log effect, .*?\. SIHAI(?:50|58|39_IMPORTED|39 (?:ADVICE|VETO)|44 (?:QUESTION|PROJECT|PURPOSE|WORK))(?:\s|$)', line):
+                if not finish and re.search(r'\] Log effect, .*?\. SIHAI(?:50|58|65|39_IMPORTED|39 (?:ADVICE|VETO)|44 (?:QUESTION|PROJECT|PURPOSE|WORK))(?:\s|$)', line):
                     issues.append(('?', 'incomplete observation or receipt'))
                 continue
             date, family, body = match.groups()
@@ -185,11 +193,16 @@ def review(log, require_planner=False, required=(), require_readiness=False, req
                     totals['saved trace discarded'] += 1
                 if body == 'REANCHOR':
                     totals['fresh handshake requested'] += 1
+                    y,m,d = map(int,date.split('.'))
+                    if d!=14 or (epoch,y,m) not in challenge or (epoch,y,m) in reanchors:
+                        issues.append((date,'re-anchor outside a fresh challenge'))
+                    reanchors.add((epoch,y,m))
                 # A forward load also invalidates prior military tickets.
                 if body == 'RESUME' and 'sihai_start.txt line:' in line:
                     if previous_ping is not None:
                         epoch += 1
                     previous_ping = None
+                    last_request = return_for_request = None
                     last_confirmed = None
                     last_observed = None
                 continue
@@ -213,6 +226,26 @@ def review(log, require_planner=False, required=(), require_readiness=False, req
             year,month,day = map(int,date.split('.'))
             slot = (epoch,year,month)
             last_observed = slot
+            if family=='65':
+                if (tag not in ('PROBE','RETURN') or len(cells)!=5 or slot != last_request
+                        or slot in receipts or challenge.get(slot)!=tuple(cells[1:])):
+                    issues.append((date,'unmatched diagnostic receipt'))
+                    continue
+                if tag=='PROBE':
+                    if (day!=14 or slot in probes or '] Log effect, common/scripted_effects/sihai_runtime.txt:' not in line
+                            or f'file: sihai40_{year}_{month}.txt line: 1. SIHAI65 PROBE ' not in line):
+                        issues.append((date,'unexpected or duplicate diagnostic echo'))
+                        continue
+                    probes.add(slot)
+                    paused = True
+                else:
+                    if (day!=28 or month not in (2,5,8,11) or slot not in probes or slot in returns
+                            or f'] Log effect, file: sihai39_{year}_{month}.txt line: 1. SIHAI65 RETURN ' not in line):
+                        issues.append((date,'invalid or repeated diagnostic return'))
+                        continue
+                    returns.add(slot)
+                totals['diagnostic '+tag] += 1
+                continue
             if not family:
                 start = re.match(r'^(?:START|REGISTER|UPGRADE) (\d+)\.(\d+)\.',body)
                 if start and tuple(map(int,start.groups())) >= (0,58):
@@ -304,11 +337,19 @@ def review(log, require_planner=False, required=(), require_readiness=False, req
                 if tag == 'PING':
                     if day != 2 or slot in challenge:
                         issues.append((date,'invalid challenge'))
+                    return_for_request = (last_request if last_request in returns
+                        and last_request[0]==epoch and last_request[1]*12+last_request[2]+1==year*12+month else None)
+                    last_request = slot
                     challenge[slot] = nonce
                 elif tag == 'ACK':
-                    if day != 14 or slot in receipts or challenge.get(slot)!=nonce:
+                    if day != 14 or slot in receipts or slot in probes or challenge.get(slot)!=nonce:
                         issues.append((date,'unmatched monthly receipt'))
+                    elif paused and (not return_for_request or slot not in reanchors or last_request!=slot):
+                        issues.append((date,'planning resumed without an observed return and fresh re-anchor'))
                     else:
+                        if paused:
+                            restored.add(return_for_request)
+                            paused = False
                         receipts.add(slot)
                         last_confirmed = year*12 + month
                 else:
@@ -637,7 +678,11 @@ def review(log, require_planner=False, required=(), require_readiness=False, req
         print('One count per accepted posture. Observations show coincidence, not causation. Missing observations do not imply inaction.')
     for result,count in sorted(outcomes.items()):
         print('CIVIL',result,count)
-    print('unconfirmed months',len(challenge.keys()-receipts))
+    lost_months = challenge.keys()-receipts-probes
+    missing_checks = {slot for slot in probes if slot[2] in (2,5,8,11)}-returns
+    print('unconfirmed months',len(lost_months))
+    print('connection checks',len(probes),'missing quarterly proofs',len(missing_checks),
+          'complete proof + fresh re-anchor + ACK',len(restored))
     missing_exports = {slot for slot in receipts if slot[2] in (2,5,8,11)} - batches.keys()
     print('quarterly receipts missing export',len(missing_exports))
     print('matched tagged imports',len(imported))
@@ -667,7 +712,7 @@ def review(log, require_planner=False, required=(), require_readiness=False, req
         print(date,issue)
     if issues:
         raise SystemExit('Missing or inconsistent evidence')
-    if missing_exports or batches.keys()-imported or challenge.keys()-receipts:
+    if missing_exports or batches.keys()-imported or lost_months or paused or missing_checks or returns-restored:
         raise SystemExit('Incomplete receipts. No inference about game exit or command execution.')
     if not rows:
         raise SystemExit('Missing or inconsistent evidence')

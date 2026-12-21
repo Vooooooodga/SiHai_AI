@@ -108,6 +108,8 @@ sh_envoy28_pair = {
     exists = from
     has_communications = from
     from = { has_communications = root }
+    # Ambiguous old cases cannot authorize a recall or a new conclusion.
+    NAND = { has_country_flag = sh_envoy28_human@from has_country_flag = sh_envoy28_ai@from }
     OR = {
         AND = { has_country_flag = sh_envoy28_human@from from = { sh_player28_peer = yes } }
         AND = { has_country_flag = sh_envoy28_ai@from from = { sh_028_active = yes sh_speaker = yes } }

@@ -33,6 +33,29 @@ sh_runtime40_ping = {
         log = "SIHAI40 PING \\[This.sh_runtime40_a] \\[This.sh_runtime40_b] \\[This.sh_runtime40_c] \\[This.sh_runtime40_d]"
     }
 }
+# This path never grants a lease, recruits a country or exports a batch.
+# Day 28 will contain a diagnostic log entry only, if the echo arrives.
+sh_runtime65_check = {
+    if = {
+        limit = {
+            is_multiplayer = no is_ai = no is_country_type = default
+            has_country_flag = sh_runtime40_wait
+            check_variable = { which = sh_runtime40_a value = $A$ }
+            check_variable = { which = sh_runtime40_b value = $B$ }
+            check_variable = { which = sh_runtime40_c value = $C$ }
+            check_variable = { which = sh_runtime40_d value = $D$ }
+        }
+        remove_global_flag = sh_runtime40_ready
+        if = {
+            limit = { has_country_flag = sh_runtime40_announced }
+            remove_country_flag = sh_runtime40_announced
+            create_message = { type = SIHAI_START localization = SIHAI_RUNTIME_CHECKING days = 75 target = root }
+        }
+        sh_status45_offline = yes
+        log = "SIHAI65 PROBE \\[This.sh_runtime40_a] \\[This.sh_runtime40_b] \\[This.sh_runtime40_c] \\[This.sh_runtime40_d]"
+        sh_runtime40_clear = yes
+    }
+}
 sh_runtime40_ack = {
     if = {
         limit = {

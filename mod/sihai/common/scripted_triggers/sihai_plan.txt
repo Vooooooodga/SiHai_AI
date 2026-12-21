@@ -1282,6 +1282,7 @@ sh_bid33_sihai_frontier_food = {
 
 sh_bid33_sihai_buffer = {
     sh_mode30_supply = yes sh_need = yes has_resource = { type = trade amount > 100 }
+    NOT = { AND = { has_country_flag = sh_supplier_spot sh_supplier_ready = yes } }
 }
 
 sh_bid33_sihai_nonmineral_trade = {
@@ -1540,10 +1541,12 @@ sh_posture42_can_prepare = {
 }
 sh_posture42_guard = {
     has_country_flag = sh_posture42_guard
+    sh_adopt65_changed = no
     sh_posture42_can_guard = yes
 }
 sh_posture42_press = {
     has_country_flag = sh_posture42_press
+    sh_adopt65_changed = no
     sh_front64_free = yes
     sh_loss53 = no
     sh_posture42_front = yes
@@ -1555,22 +1558,27 @@ sh_posture42_press = {
 }
 sh_posture42_relief = {
     has_country_flag = sh_posture42_relief
+    sh_adopt65_changed = no
     sh_posture42_can_relief = yes
 }
 sh_posture42_supply = {
     has_country_flag = sh_posture42_supply
+    sh_adopt65_changed = no
     sh_posture42_can_supply = yes
 }
 sh_posture42_repair = {
     has_country_flag = sh_posture42_repair
+    sh_adopt65_changed = no
     sh_posture42_can_repair = yes
 }
 sh_posture42_prepare = {
     has_country_flag = sh_posture42_prepare
+    sh_adopt65_changed = no
     sh_posture42_can_prepare = yes
 }
 sh_posture42_hold = {
     has_country_flag = sh_posture42_hold
+    sh_adopt65_changed = no
     sh_posture42_can_hold = yes
 }
 

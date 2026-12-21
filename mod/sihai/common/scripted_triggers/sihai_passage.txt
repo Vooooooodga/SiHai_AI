@@ -98,6 +98,7 @@ sh_gate_follow = {
     has_country_flag = sh_recent_gate@from
     NOT = { has_country_flag = sh_gate_interrupted@from }
     can_control_access_for = from
+    from = { can_control_access_for = root }
     NOT = { has_closed_borders = from }
 }
 # THIS is a candidate warning recipient, ROOT is the sender.
