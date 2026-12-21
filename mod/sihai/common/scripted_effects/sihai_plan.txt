@@ -271,6 +271,11 @@ sh_aim31_choose = {
                 sh_adopt65_changed = no
                 has_country_flag = sh_advice39_exchange
                 NOT = { OR = { has_country_flag = sh_skip32_exchange sh_admission39_exchange = no } }
+                # A vanished opportunity cannot start an eight-year term.
+                OR = {
+                    AND = { has_country_flag = sh_exchange67_guide_firm sh_new_capital = yes }
+                    AND = { has_country_flag = sh_exchange67_guide_pact sh_coalition = yes }
+                }
             }
             if = {
                 limit = { sh_028_active = yes is_difficulty > 2 }
@@ -449,6 +454,7 @@ sh_propose = {
         }
         19 = {
             modifier = { factor = 0 sh_new_capital = no }
+            modifier = { factor = 0 has_country_flag = sh_exchange67_guide_pact }
             modifier = { factor = 0 NOT = { has_country_flag = sh_aim31_exchange } }
             modifier = { factor = 0 has_country_flag = sh_stage48_prepare }
             modifier = { factor = 1.5 has_country_flag = sh_aim31_exchange }
@@ -479,6 +485,7 @@ sh_propose = {
         }
         20 = {
             modifier = { factor = 0 sh_coalition = no }
+            modifier = { factor = 0 has_country_flag = sh_exchange67_guide_firm }
             modifier = { factor = 0 NOT = { has_country_flag = sh_aim31_exchange } }
             modifier = { factor = 0 has_country_flag = sh_stage48_prepare }
             modifier = { factor = 1.5 has_country_flag = sh_aim31_exchange }

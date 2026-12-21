@@ -35,6 +35,7 @@ sh_mineral28_retract = {
 sh_mineral28_cancel = {
     sh_pivot28_cancel = { PEER = $PEER$ }
     sh_quote28_cancel = { PEER = $PEER$ }
+    sh_clear_quote_memory = { PEER = $PEER$ }
     remove_country_flag = sh_helped@$PEER$
     remove_country_flag = sh_pledge28_sent@$PEER$
     remove_country_flag = sh_pledge28_retry@$PEER$

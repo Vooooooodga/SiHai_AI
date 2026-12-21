@@ -113,15 +113,34 @@ sh_weigh_stakes = {
                 if = {
                     limit = {
                         OR = { has_commercial_pact = prev has_research_agreement = prev }
-                        OR = { has_country_flag = sh_access_both@prev has_country_flag = sh_helped@prev sh_assured = { PEER = prev } }
-                        NOT = { sh_sensitive_link = { PEER = prev } }
+                        OR = { sh_trade67_reciprocal = { PEER = prev } has_country_flag = sh_helped@prev sh_assured = { PEER = prev } }
+                        NOR = {
+                            sh_sensitive_link = { PEER = prev }
+                            sh_disputed = { PEER = prev }
+                            has_country_flag = sh_conf39_private@prev
+                            sh_trade67_uncertain = { PEER = prev }
+                        }
                     }
                     set_timed_country_flag = { flag = sh_surplus_together days = 2 }
                 }
                 if = {
                     limit = {
                         OR = { has_commercial_pact = prev has_research_agreement = prev }
-                        OR = { has_country_flag = sh_uncertain_access@prev has_country_flag = sh_two_late@prev }
+                        OR = {
+                            has_country_flag = sh_uncertain_access@prev
+                            has_country_flag = sh_two_late@prev
+                            # Do not turn one unstable quote into a
+                            # penalty on all other trading opportunities.
+                            AND = {
+                                sh_trade67_uncertain = { PEER = prev }
+                                NOT = {
+                                    any_relation = {
+                                        sh_trade67_partner = yes
+                                        prev = { NOT = { sh_trade67_uncertain = { PEER = prev } } }
+                                    }
+                                }
+                            }
+                        }
                     }
                     set_timed_country_flag = { flag = sh_contention days = 2 }
                 }

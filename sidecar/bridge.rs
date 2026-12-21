@@ -38,7 +38,9 @@ const INPUTS: &[&str] = &[
     "research", "settle", "pact", "thin", "reserve", "surplus", "connected",
     "site_colony", "site_post", "site_mega", "site_small", "site_inward",
     "site_post_unclear", "site_colony_unclear", "site_mega_unclear", "site_minerals",
-    "uneasy", "joint", "border", "gap_technology", "gap_fleet", "gap_economy",
+    "trade_firm", "trade_pact", "trade_mutual", "trade_uncertain",
+    "trade_federation", "trade_contract", "trade_assembly",
+    "uneasy", "border", "gap_technology", "gap_fleet", "gap_economy",
 ];
 
 fn known(s: &str) -> bool {
@@ -257,6 +259,28 @@ fn project(f: &Facts, ticket: Ticket) -> Option<&'static str> {
         .map(|(_, (kind,_))| kind)
 }
 
+// Select one currently open civilian instrument. A weak supplier does
+// not discredit a federation, and admitting a resolution is not a vote.
+// This returns a category, never a counterpart or an instruction to sign.
+fn exchange(f: &Facts, id: Ticket) -> Option<(&'static str,i32)> {
+    let n = |k: &str| i32::from(f.contains(k));
+    let draw = tie_draws(id);
+    let mut options = [None,None];
+    if f.contains("trade_firm") {
+        let value = n("civic_merchants") + n("trade_mutual") - 2*n("trade_uncertain");
+        options[0] = Some((value,draw[0],"firm"));
+    }
+    if f.contains("trade_pact") {
+        let representative = n("auth_democratic") + n("civic_diplomats") + n("ethic_egalitarian");
+        let central = n("auth_imperial") + n("auth_dictatorial") + n("ethic_authoritarian");
+        let assembly = n("trade_assembly") * representative.min(1);
+        let agreement = n("trade_contract") * central.min(1);
+        let federation = n("trade_federation") * (n("ethic_xenophile") + n("ethic_pacifist")).min(1);
+        options[1] = Some((assembly.max(agreement).max(federation),draw[1],"pact"));
+    }
+    options.into_iter().flatten().max().map(|(score,_,kind)| (kind, score))
+}
+
 // Local, additive opportunity costs. Distinct social axes outrank one
 // observation. Missing intelligence never implies safety or weakness.
 // Err is an intentional abstention, not a failed delivery. Only the fixed
@@ -278,6 +302,7 @@ fn choose(f: &Facts, ticket: Ticket) -> Result<(&'static str, bool), &'static st
         return Err("pending_review");
     }
     let pressure = n("border") + n("gap_fleet") + n("risk") * (1 - n("mixed"));
+    let external = exchange(f, ticket);
     let ticket = tie_draws(ticket);
     // The game refuses every new civil bill inside the 12-month horizon.
     // Select only among the earliest viable deficits. Existing useful work
@@ -314,8 +339,10 @@ fn choose(f: &Facts, ticket: Ticket) -> Result<(&'static str, bool), &'static st
                 2*n("gap_technology") + n("surplus") + n("pact") + n("late") - pressure,
             "edge" if has("settle") && !has("low") =>
                 2*n("early") + n("reserve") + n("surplus") - 2*n("fragile") - pressure*(1+n("thin")),
-            "exchange" if has("connected") && !has("low") =>
-                2*n("joint") + n("open")*(1-n("mixed")) + n("pact") - 2*n("uneasy") - pressure,
+            "exchange" if has("connected") && !has("low") => {
+                let Some((_, value)) = external else { continue };
+                value + n("open")*(1-n("mixed")) + n("pact") - 2*n("uneasy") - pressure
+            }
             _ => continue,
         };
         let continuity = if Some(axis) == incumbent && !has("stalled") { 2 } else { 0 };
@@ -402,7 +429,7 @@ fn compile(log: &str, civil_window: bool, nonce: Ticket) -> Result<(String, Prop
     let mut orders = String::from("if = { limit = { sh_player28 = yes }\n");
     let mut plans = Proposals::new();
     let mut questions = BTreeSet::new();
-    let mut sites = Proposals::new();
+    let mut purposes = Proposals::new();
     let mut skipped = 0usize;
     for (id, facts) in decode(log)? {
         let modes = ["civil","war","muster","recover"].into_iter().filter(|m| facts.contains(*m)).count();
@@ -411,6 +438,16 @@ fn compile(log: &str, civil_window: bool, nonce: Ticket) -> Result<(String, Prop
         }
         if (id[0] < 550) != facts.contains("civil") {
             return Err("wrong request class for ticket");
+        }
+        let firm = facts.contains("trade_firm");
+        let forum = facts.contains("trade_pact");
+        if facts.contains("connected") != (firm || forum)
+            || (firm && !facts.contains("auth_corporate"))
+            || ((firm || forum) && !facts.contains("civil"))
+            || forum != ["trade_assembly","trade_federation","trade_contract"].iter().any(|&k| facts.contains(k))
+            || ((facts.contains("trade_mutual") || facts.contains("trade_uncertain")) && !firm)
+            || (facts.contains("trade_mutual") && facts.contains("trade_uncertain")) {
+            return Err("inconsistent exchange opportunities");
         }
         for good in facts.iter().filter_map(|s| s.strip_prefix("vacant_")) {
             if !facts.contains("civil") || facts.contains(&format!("yield_{good}"))
@@ -423,7 +460,10 @@ fn compile(log: &str, civil_window: bool, nonce: Ticket) -> Result<(String, Prop
                 Ok((plan, verify)) => {
                     if verify { questions.insert(id); }
                     if plan == "edge" {
-                        if let Some(kind) = project(&facts, id) { sites.insert(id, kind); }
+                        if let Some(kind) = project(&facts, id) { purposes.insert(id, kind); }
+                    } else if plan == "exchange" {
+                        let (kind,_) = exchange(&facts, id).ok_or("missing exchange purpose")?;
+                        purposes.insert(id,kind);
                     }
                     plan
                 }
@@ -451,7 +491,7 @@ fn compile(log: &str, civil_window: bool, nonce: Ticket) -> Result<(String, Prop
     if !plans.is_empty() {
         orders.push_str(" every_country = { limit = { has_country_flag = sh_ticket39 is_ai = yes }\n");
         let mut rows: Vec<_> = plans.iter().map(|(&ticket,&axis)| (ticket,axis)).collect();
-        route(&mut orders, &mut rows, &questions, &sites, 0);
+        route(&mut orders, &mut rows, &questions, &purposes, 0);
         orders.push_str(" }\n");
     }
     orders.push_str(&format!(" log = \"SIHAI39_IMPORTED {a} {b} {c} {d}\"\n}}\n"));
@@ -460,7 +500,7 @@ fn compile(log: &str, civil_window: bool, nonce: Ticket) -> Result<(String, Prop
 
 // Split near the median on a coordinate with a real gap. Equal values
 // always go to the same child. Bound script nesting even on skewed data.
-fn route(out: &mut String, rows: &mut [(Ticket, &'static str)], questions: &BTreeSet<Ticket>, sites: &Proposals, depth: usize) {
+fn route(out: &mut String, rows: &mut [(Ticket, &'static str)], questions: &BTreeSet<Ticket>, purposes: &Proposals, depth: usize) {
     let keys = ['a','b','c','d'];
     if rows.len() > 6 && depth < 8 {
         let n = rows.len();
@@ -473,9 +513,9 @@ fn route(out: &mut String, rows: &mut [(Ticket, &'static str)], questions: &BTre
                 let split = rows[i].0[index];
                 out.push_str(&format!("if = {{ limit = {{ check_variable = {{ which = sh_ticket39_{key} value < {split} }} }}\n"));
                 let (left,right) = rows.split_at_mut(i);
-                route(out,left,questions,sites,depth+1);
+                route(out,left,questions,purposes,depth+1);
                 out.push_str("}\nelse = {\n");
-                route(out,right,questions,sites,depth+1);
+                route(out,right,questions,purposes,depth+1);
                 out.push_str("}\n");
                 return;
             }
@@ -489,9 +529,13 @@ fn route(out: &mut String, rows: &mut [(Ticket, &'static str)], questions: &BTre
             out.push_str(&format!(" check_variable = {{ which = sh_ticket39_{key} value = {value} }}\n"));
         }
         let effect = if axis.starts_with("cover_") { "sh_cover54_accept" } else if AXES.contains(&axis) { "sh_bridge39_accept" } else { "sh_posture42_accept" };
-        if let Some(kind) = sites.get(&id) {
+        if let Some(kind) = purposes.get(&id) {
             let verify = if questions.contains(&id) { "yes" } else { "no" };
-            out.push_str(&format!("}} sh_site63_accept = {{ PROJECT = {kind} VERIFY = {verify} }} }}\n"));
+            if axis == "exchange" {
+                out.push_str(&format!("}} sh_exchange67_accept = {{ PURPOSE = {kind} VERIFY = {verify} }} }}\n"));
+            } else {
+                out.push_str(&format!("}} sh_site63_accept = {{ PROJECT = {kind} VERIFY = {verify} }} }}\n"));
+            }
         } else if questions.contains(&id) {
             out.push_str(&format!("}} sh_question62_accept = {{ AXIS = {axis} }} }}\n"));
         } else {

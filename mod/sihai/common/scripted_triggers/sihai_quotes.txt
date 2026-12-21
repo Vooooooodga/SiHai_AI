@@ -9,12 +9,114 @@ sh_quote_memory = {
 }
 sh_has_quote_memory = {
     OR = {
+        has_country_flag = sh_route39_receipt@$PEER$
+        # A first withdrawal may have neutralised a previous stable reading.
+        # Include its own address in the existing contact-loss cleanup.
+        has_country_flag = sh_quote67_ai_power@$PEER$
+        has_country_flag = sh_quote67_ai_food@$PEER$
+        has_country_flag = sh_quote67_ai_goods@$PEER$
+        has_country_flag = sh_quote67_human_power@$PEER$
+        has_country_flag = sh_quote67_human_food@$PEER$
+        has_country_flag = sh_quote67_human_goods@$PEER$
         has_country_flag = sh_quote_stable_power@$PEER$
         has_country_flag = sh_quote_changing_power@$PEER$
         has_country_flag = sh_quote_stable_food@$PEER$
         has_country_flag = sh_quote_changing_food@$PEER$
         has_country_flag = sh_quote_stable_goods@$PEER$
         has_country_flag = sh_quote_changing_goods@$PEER$
+    }
+}
+# A supplier's explicit update is a statement about availability, not
+# a transfer or evidence of dishonest intent. Never pool commodities,
+# different counterparties or human and computer answers to one buyer.
+sh_quote67_same = {
+    OR = {
+        AND = {
+            has_country_flag = sh_quote67_ai_$GOOD$@$PEER$
+            NOT = { has_country_flag = sh_quote67_human_$GOOD$@$PEER$ }
+            $PEER$ = { is_ai = yes }
+        }
+        AND = {
+            has_country_flag = sh_quote67_human_$GOOD$@$PEER$
+            NOT = { has_country_flag = sh_quote67_ai_$GOOD$@$PEER$ }
+            $PEER$ = { is_ai = no }
+        }
+    }
+}
+sh_quote67_pair = {
+    is_difficulty > 3
+    sh_028_active = yes
+    sh_speaker = yes
+    exists = $PEER$
+    has_communications = $PEER$
+    has_commercial_pact = $PEER$
+    NOR = {
+        is_same_value = $PEER$
+        is_at_war_with = $PEER$
+        is_hostile = $PEER$
+        has_rival = $PEER$
+        has_country_flag = sh_former@$PEER$
+        has_intel = { who = $PEER$ intel = resource_production }
+        sh_sensitive_link = { PEER = $PEER$ }
+        sh_disputed = { PEER = $PEER$ }
+    }
+    $PEER$ = {
+        is_country_type = default
+        is_subject = no
+        is_homicidal = no
+        is_nomadic = no
+        NOT = { has_valid_civic = civic_inwards_perfection }
+        has_communications = prev
+        has_commercial_pact = prev
+        NOR = { is_hostile = prev has_rival = prev }
+    }
+}
+# Country-level input, valid inside other countries' scopes. Keep only
+# one observation per partner even if more than one quote became unstable.
+sh_quote67_unsettled = {
+    exists = $PEER$
+    OR = {
+        AND = { has_country_flag = sh_quote67_repeat_power@$PEER$ sh_quote67_same = { GOOD = power PEER = $PEER$ } }
+        AND = { has_country_flag = sh_quote67_repeat_food@$PEER$ sh_quote67_same = { GOOD = food PEER = $PEER$ } }
+        AND = { has_country_flag = sh_quote67_repeat_goods@$PEER$ sh_quote67_same = { GOOD = goods PEER = $PEER$ } }
+    }
+    sh_quote67_pair = { PEER = $PEER$ }
+}
+# A buyer considers an alternative price on this commodity only.
+sh_quote67_topic = {
+    exists = from
+    OR = {
+        AND = { has_country_flag = sh_seek_power has_country_flag = sh_quote67_repeat_power@from sh_quote67_same = { GOOD = power PEER = from } }
+        AND = { has_country_flag = sh_seek_food has_country_flag = sh_quote67_repeat_food@from sh_quote67_same = { GOOD = food PEER = from } }
+        AND = { has_country_flag = sh_seek_goods has_country_flag = sh_quote67_repeat_goods@from sh_quote67_same = { GOOD = goods PEER = from } }
+    }
+    sh_quote67_pair = { PEER = from }
+}
+# Only the supplier knows a real surplus is being held back. Restrict
+# strategic withdrawals to a live, voluntary AI offer and a current reason
+# to keep reserves private. No new diplomatic contact, cost or order.
+sh_quote67_reserve = {
+    sh_028_active = yes
+    is_difficulty > 3
+    sh_offer_still_holds = yes
+    OR = {
+        sh_mode30_muster = yes
+        has_country_flag = sh_incoming_claim@from
+        AND = { has_country_flag = sh_edge_gap has_country_flag = sh_outlook_risk }
+    }
+    OR = {
+        sh_role44_restrict = yes
+        sh_mask45_quiet = yes
+        AND = { is_militarist = yes has_country_flag = sh_repeated_claim@from }
+        AND = { is_xenophobe = yes opinion = { who = from value < 0 } }
+    }
+    NOR = {
+        has_defensive_pact = from
+        is_in_federation_with = from
+        has_country_flag = sh_helped@from
+        has_country_flag = sh_conf39_hold
+        has_country_flag = sh_withheld@from
+        has_country_flag = sh_reneged@from
     }
 }
 sh_can_wait_for_supply = {
@@ -30,6 +132,7 @@ sh_can_wait_for_supply = {
 sh_quote28_wait_reason = {
     is_difficulty > 3
     OR = {
+        sh_quote67_topic = yes
         sh_route39_careful = { PEER = from }
         has_country_flag = sh_conf39_private@from
         sh_rep28_cautious = { PEER = from }

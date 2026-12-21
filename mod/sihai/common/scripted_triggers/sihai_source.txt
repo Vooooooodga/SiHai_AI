@@ -24,6 +24,12 @@ sh_double_check = {
 sh_conf39_verify = {
     is_difficulty > 2
     OR = {
+        # Only observers that demand evidence across topics carry two
+        # direct reversals into the mineral check. No incident or penalty.
+        AND = {
+            sh_quote67_unsettled = { PEER = $PEER$ }
+            OR = { is_difficulty > 4 sh_role44_verify = yes }
+        }
         has_country_flag = sh_conf39_private@$PEER$
         AND = { has_country_flag = sh_missed@$PEER$ sh_role44_verify = yes }
         AND = { is_difficulty > 4 has_country_flag = sh_rep28_second_gap@$PEER$ }

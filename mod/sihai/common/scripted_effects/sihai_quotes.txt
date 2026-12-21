@@ -2,11 +2,33 @@
 # Only the same peer's later report on the same topic can move it further.
 sh_note_quote = {
     set_timed_country_flag = { flag = sh_quote_counted@from days = 160 }
+    # A paired, addressed update within the original 126 days has passed
+    # the role and buyer-need checks in .196/.197. Never infer a withdrawal
+    # from a refusal, expired reply, missed callback or a local shortfall.
+    if = {
+        limit = { sh_028_active = yes is_difficulty > 3 }
+        if = {
+            limit = { has_country_flag = sh_seek_power }
+            sh_quote67_record = { GOOD = power WITHDRAW = $WITHDRAW$ }
+        }
+        else_if = {
+            limit = { has_country_flag = sh_seek_food }
+            sh_quote67_record = { GOOD = food WITHDRAW = $WITHDRAW$ }
+        }
+        else_if = {
+            limit = { has_country_flag = sh_seek_goods }
+            sh_quote67_record = { GOOD = goods WITHDRAW = $WITHDRAW$ }
+        }
+    }
     # A voluntary correction counts as communication, never as delivery.
     sh_rep28_cooperate = yes
     # Independent addressed confirmation or correction. It can satisfy a
     # verification preference, never erase a broken transit commitment.
     if = {
+        limit = { sh_quote67_unsettled = { PEER = from } }
+        remove_country_flag = sh_route39_receipt@from
+    }
+    else_if = {
         limit = { sh_028_active = yes is_difficulty > 2 sh_role44_verify = yes }
         set_timed_country_flag = { flag = sh_route39_receipt@from days = 900 }
     }
@@ -26,6 +48,34 @@ sh_note_quote = {
         }
     }
 }
+# Keep the last direct reversal by peer, topic and control type for five
+# years. Two seen within that window temper reliance for three years.
+# One fresh confirmation removes this concern for the same topic only.
+sh_quote67_record = {
+    remove_country_flag = sh_quote67_repeat_$GOOD$@from
+    if = {
+        limit = {
+            always = $WITHDRAW$
+            sh_quote67_pair = { PEER = from }
+            sh_quote67_same = { GOOD = $GOOD$ PEER = from }
+        }
+        set_timed_country_flag = { flag = sh_quote67_repeat_$GOOD$@from days = 1080 }
+        log = "SIHAI SUPPLY repeated $GOOD$ withdrawal"
+    }
+    remove_country_flag = sh_quote67_human_$GOOD$@from
+    remove_country_flag = sh_quote67_ai_$GOOD$@from
+    if = {
+        limit = { always = $WITHDRAW$ sh_quote67_pair = { PEER = from } }
+        if = {
+            limit = { has_country_flag = sh_quote28_human@from from = { is_ai = no } }
+            set_timed_country_flag = { flag = sh_quote67_human_$GOOD$@from days = 1800 }
+        }
+        else_if = {
+            limit = { NOT = { has_country_flag = sh_quote28_human@from } from = { is_ai = yes } }
+            set_timed_country_flag = { flag = sh_quote67_ai_$GOOD$@from days = 1800 }
+        }
+    }
+}
 sh_shift_quote = {
     if = {
         limit = { has_country_flag = sh_quote_$OLD$_$GOOD$@from }
@@ -39,6 +89,16 @@ sh_shift_quote = {
     }
 }
 sh_clear_quote_memory = {
+    remove_country_flag = sh_route39_receipt@$PEER$
+    remove_country_flag = sh_quote67_human_power@$PEER$
+    remove_country_flag = sh_quote67_human_food@$PEER$
+    remove_country_flag = sh_quote67_human_goods@$PEER$
+    remove_country_flag = sh_quote67_ai_power@$PEER$
+    remove_country_flag = sh_quote67_ai_food@$PEER$
+    remove_country_flag = sh_quote67_ai_goods@$PEER$
+    remove_country_flag = sh_quote67_repeat_power@$PEER$
+    remove_country_flag = sh_quote67_repeat_food@$PEER$
+    remove_country_flag = sh_quote67_repeat_goods@$PEER$
     remove_country_flag = sh_quote_stable_power@$PEER$
     remove_country_flag = sh_quote_changing_power@$PEER$
     remove_country_flag = sh_quote_stable_food@$PEER$

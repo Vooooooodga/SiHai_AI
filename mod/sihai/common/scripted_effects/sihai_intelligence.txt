@@ -1,6 +1,7 @@
 # Only one new case can be funded per observer. A 300-day spacing lock
 # outlives the pair key and both delayed events, even if a reset interrupts them.
 sh_probe_drop = {
+    remove_country_flag = sh_probe67_urgent
     remove_country_flag = sh_probe_pending
     remove_country_flag = sh_probe_bid
     remove_country_flag = sh_probe_continue
@@ -18,19 +19,34 @@ sh_probe_disconnect = {
     remove_country_flag = sh_inquest28_mid@$PEER$
     remove_country_flag = sh_inquest28_seen@$PEER$
     remove_country_flag = sh_inquest28_dry@$PEER$
-    # Both the one-day receipt and the 35/75-day political hearing
-    # belong to the old bilateral context. Leave unrelated hearings,
-    # prior exposure costs, actual missions and cooldowns untouched.
+    # The one-day receipt and any 35/75-day political hearing belong to
+    # the old channel. A new pact or recontact cannot relaunch a stale
+    # request or count as evidence that an earlier mission was withdrawn.
     remove_country_flag = sh_probe28_complete@$PEER$
     if = {
         limit = {
-            has_country_flag = sh_envoy28_case@$PEER$
-            has_country_flag = sh_envoy28_spy@$PEER$
+            OR = {
+                has_country_flag = sh_envoy28_case@$PEER$
+                has_country_flag = sh_flank40_case@$PEER$
+            }
         }
         remove_country_flag = sh_envoy28_open
-        remove_country_flag = sh_envoy28_case@$PEER$
-        remove_country_flag = sh_envoy28_spy@$PEER$
     }
+    remove_country_flag = sh_envoy28_case@$PEER$
+    remove_country_flag = sh_envoy28_spy@$PEER$
+    remove_country_flag = sh_envoy28_pledge@$PEER$
+    remove_country_flag = sh_envoy28_bond@$PEER$
+    remove_country_flag = sh_envoy28_verify@$PEER$
+    remove_country_flag = sh_envoy28_follow@$PEER$
+    remove_country_flag = sh_envoy28_need@$PEER$
+    remove_country_flag = sh_envoy28_ai@$PEER$
+    remove_country_flag = sh_envoy28_human@$PEER$
+    remove_country_flag = sh_envoy67_cause@$PEER$
+    remove_country_flag = sh_envoy67_recalled@$PEER$
+    remove_country_flag = sh_flank40_case@$PEER$
+    remove_country_flag = sh_flank40_verify@$PEER$
+    remove_country_flag = sh_flank40_follow@$PEER$
+    remove_country_flag = sh_flank40_mutual@$PEER$
     if = {
         limit = {
             OR = {
@@ -65,17 +81,28 @@ sh_probe_disconnect = {
     }
     remove_country_flag = sh_returned@$PEER$
     remove_country_flag = sh_probe_key@$PEER$
+    remove_country_flag = sh_probe67_human@$PEER$
+    remove_country_flag = sh_probe67_ai@$PEER$
 }
 sh_probe_review = {
     if = {
         limit = {
             is_difficulty > 1
+            exists = ruler
+            sh_observer28_pair = { PEER = from }
             has_country_flag = sh_outmatched@from
             has_intel = { who = from intel = relative_fleet }
             NOT = { has_stale_intel = { who = from intel = relative_fleet } }
             NOT = { sh_no_reentry = { PEER = from } }
             NOT = { has_country_flag = sh_probe_spacing }
         }
+        # The 300-day national spacing outlives this sponsor and address.
+        set_timed_country_flag = { flag = sh_probe67_sponsor@ruler days = 285 }
+        if = {
+            limit = { from = { sh_player28 = yes } }
+            set_timed_country_flag = { flag = sh_probe67_human@from days = 285 }
+        }
+        else = { set_timed_country_flag = { flag = sh_probe67_ai@from days = 285 } }
         set_timed_country_flag = { flag = sh_probe_key@from days = 285 }
         set_timed_country_flag = { flag = sh_probe_pending days = 100 }
         set_timed_country_flag = { flag = sh_probe_spacing days = 300 }
@@ -84,7 +111,17 @@ sh_probe_review = {
     }
     else = { log = "SIHAI PROBE baseline only \\[Root.GetName] / \\[From.GetName]" }
 }
+sh_probe67_record = {
+    # A national budget has no FROM. Carry the paired urgency no further
+    # than the next check, inside the existing non-overlapping case.
+    remove_country_flag = sh_probe67_urgent
+    if = {
+        limit = { sh_probe62_urgent = { PEER = from } }
+        set_timed_country_flag = { flag = sh_probe67_urgent days = 60 }
+    }
+}
 sh_probe_invest = {
+    sh_probe67_record = yes
     set_timed_country_flag = { flag = sh_probe_bid days = 185 }
     set_timed_country_flag = { flag = sh_probe_continue days = 150 }
     country_event = { id = sihaiwater.231 days = 60 scopes = { from = from } }

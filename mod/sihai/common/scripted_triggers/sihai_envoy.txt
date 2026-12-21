@@ -9,6 +9,7 @@ sh_envoy28_room = {
         has_country_flag = sh_access_window
     }
     sh_mode30_civil = yes
+    exists = ruler
     sh_treasury = yes
     NOT = { sh_risk46 = { MONTHS = 6 } }
     NOT = { has_country_flag = sh_coal35_alert }
@@ -98,6 +99,7 @@ sh_envoy28_peer = {
 # Only traverse our own envoys. The deliberation follows this exact
 # leader even if the country replaces them while the case is pending.
 sh_envoy28_candidate = {
+    root = { NOT = { has_country_flag = sh_envoy67_window } }
     is_owned_by = root
     has_envoy_task = { task = improve_relations }
     has_envoy_cooldown = no
@@ -118,6 +120,7 @@ sh_envoy28_pair = {
 # ROOT actor, FROM partner, FROMFROM selected envoy. Include envoys
 # still on cooldown when counting all active improvement assignments.
 sh_envoy28_same = {
+    sh_envoy67_office = yes
     sh_envoy28_pair = yes
     exists = fromfrom
     from = { sh_envoy28_peer = yes }
@@ -139,6 +142,15 @@ sh_envoy28_same = {
         AND = { has_country_flag = sh_envoy28_pledge@from sh_envoy28_kin = { PEER = from } }
         AND = { has_country_flag = sh_envoy28_bond@from sh_envoy28_bond_reason = { PEER = from } }
     }
+}
+# The original term is shorter than the next hearing may be scheduled.
+# A caller superseded by reform, election or an interrupted review cannot
+# spend a new administration's action on the old leader's decision.
+sh_envoy67_office = {
+    exists = ruler
+    has_country_flag = sh_envoy67_window
+    has_country_flag = sh_envoy67_sponsor@ruler
+    NOT = { has_country_flag = sh_new_mandate }
 }
 # Representative institutions require a second, concrete reason beyond
 # the standing espionage opinion and a merely negative opinion score.
@@ -232,6 +244,7 @@ sh_flank40_peer = {
     }
 }
 sh_flank40_candidate = {
+    root = { NOT = { has_country_flag = sh_envoy67_window } }
     is_owned_by = root
     has_envoy_task = { task = harm_relations }
     has_envoy_cooldown = no
@@ -240,6 +253,7 @@ sh_flank40_candidate = {
 }
 sh_flank40_same = {
     sh_envoy28_room = yes
+    sh_envoy67_office = yes
     sh_envoy28_pair = yes
     exists = fromfrom
     from = { sh_flank40_peer = yes }

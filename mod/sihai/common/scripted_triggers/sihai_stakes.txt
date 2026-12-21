@@ -99,6 +99,9 @@ sh_contact_memory = {
                 has_country_flag = sh_late_ai28@$PEER$
                 has_country_flag = sh_late_existing28@$PEER$
                 has_country_flag = sh_envoy28_case@$PEER$
+                # A legacy incident may survive an interrupted hearing.
+                # It permits only removal on a broken or renewed contact.
+                has_country_flag = sh_envoy28_spy@$PEER$
                 has_country_flag = sh_envoy28_verify@$PEER$
                 has_country_flag = sh_envoy28_follow@$PEER$
                 has_country_flag = sh_envoy28_return@$PEER$
@@ -120,6 +123,11 @@ sh_contact_memory = {
         has_country_flag = sh_route_trial@$PEER$
         has_country_flag = sh_route38_case@$PEER$
         has_country_flag = sh_route38_lost@$PEER$
+        has_country_flag = sh_route67_use@$PEER$
+        has_country_flag = sh_envoy67_recalled@$PEER$
+        has_country_flag = sh_flank40_case@$PEER$
+        has_country_flag = sh_flank40_verify@$PEER$
+        has_country_flag = sh_flank40_follow@$PEER$
         has_country_flag = sh_uncertain_access@$PEER$
         has_country_flag = sh_access_to@$PEER$
         has_country_flag = sh_access_by@$PEER$
@@ -149,6 +157,37 @@ sh_local_interest = {
             has_stale_intel = { who = prev intel = relative_fleet }
         }
     }
+}
+# Repeated retractions or a documented gap in a still voluntary
+# crossing affect reliance, never attribution of hostility.
+sh_trade67_uncertain = {
+    OR = {
+        sh_quote67_unsettled = { PEER = $PEER$ }
+        AND = {
+            has_country_flag = sh_access_one@$PEER$
+            sh_gap35_live = { PEER = $PEER$ }
+            is_neighbor_of = $PEER$
+            can_control_access_for = $PEER$
+            $PEER$ = { can_control_access_for = prev has_closed_borders = prev }
+            NOR = { has_closed_borders = $PEER$ has_truce = $PEER$ is_in_federation_with = $PEER$ }
+        }
+    }
+}
+# Federation access, a truce or a promise alone gives no extra credit.
+sh_trade67_reciprocal = {
+    is_difficulty > 1
+    has_country_flag = sh_route56_endorsed@$PEER$
+    has_country_flag = sh_access_both@$PEER$
+    is_neighbor_of = $PEER$
+    can_control_access_for = $PEER$
+    $PEER$ = { can_control_access_for = prev NOT = { has_closed_borders = prev } }
+    NOR = {
+        has_truce = $PEER$
+        is_in_federation_with = $PEER$
+        has_closed_borders = $PEER$
+        sh_trade67_uncertain = { PEER = $PEER$ }
+    }
+    sh_route56_credit = { PEER = $PEER$ }
 }
 # A new pact is useful only as long as an actual security relationship still exists.
 sh_assured = {

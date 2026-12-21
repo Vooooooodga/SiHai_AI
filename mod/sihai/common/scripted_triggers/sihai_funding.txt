@@ -62,6 +62,9 @@ sh_inquiry_envelope = {
         owner = { is_same_value = root }
         is_spynetwork_level >= 10
         sh_ready_operation = yes
+        # Match the network and operation policy. The budget is evaluated
+        # separately and cannot use a different target's emergency mandate.
+        owner = { sh_probe62_mandate = { PEER = prev.target } }
     }
 }
 # Before dispatch, tiers 3+ look five months ahead in coarse income

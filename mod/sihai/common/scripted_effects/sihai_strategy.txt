@@ -497,6 +497,7 @@ sh_break_contact = {
     remove_country_flag = sh_route_trial@$PEER$
     remove_country_flag = sh_route38_case@$PEER$
     remove_country_flag = sh_route38_lost@$PEER$
+    remove_country_flag = sh_route67_use@$PEER$
     remove_country_flag = sh_vendor_follow@$PEER$
     remove_country_flag = sh_vendor_ack28@$PEER$
     remove_country_flag = sh_repeat_gap@$PEER$

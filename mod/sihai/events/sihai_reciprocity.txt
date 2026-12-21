@@ -17,7 +17,7 @@ country_event = {
                     sh_access39_free = yes
                     sh_security_review = yes
                     sh_access_ready = yes
-                    from = { sh_may_close_grant = yes }
+                    from = { is_at_war = no sh_may_close_grant = yes }
                 }
                 random_list = {
                     42 = {
@@ -119,7 +119,48 @@ country_event = {
                 }
             }
             set_timed_country_flag = { flag = sh_route38_lost@from days = 3600 }
+            remove_country_flag = sh_route67_use@from
             log = "SIHAI RECIPROCITY avoid repeat against this partner"
+        }
+        # Still inside the original invitation's pair backoff. This is
+        # only a local observation, not an opening, a new offer or credit.
+        # A missing ship is not evidence that the opportunity went unused.
+        else_if = {
+            limit = {
+                has_country_flag = sh_route38_case@from
+                sh_028_active = yes
+                is_difficulty > 2
+                is_neighbor_of = from
+                has_closed_borders = from
+                can_control_access_for = from
+                from = {
+                    is_at_war = no
+                    NOT = { has_closed_borders = root }
+                    can_control_access_for = root
+                    sh_warning_link = yes
+                }
+                NOR = {
+                    is_in_federation_with = from
+                    has_country_flag = sh_former@from
+                    has_country_flag = sh_route38_lost@from
+                    has_country_flag = sh_reset
+                }
+                OR = {
+                    AND = { has_country_flag = sh_route65_trade@from has_commercial_pact = from }
+                    AND = { has_country_flag = sh_route65_science@from has_research_agreement = from }
+                }
+                any_owned_fleet = {
+                    sh_route67_civilian = yes
+                    solar_system = {
+                        is_in_sensor_range_of_country = root
+                        is_owned_by = from
+                        has_access_fleet = root
+                    }
+                }
+            }
+            remove_country_flag = sh_route67_use@from
+            set_timed_country_flag = { flag = sh_route67_use@from days = 2160 }
+            log = "SIHAI RECIPROCITY own civilian present on unilateral review"
         }
         if = {
             limit = { from = { has_closed_borders = root } }

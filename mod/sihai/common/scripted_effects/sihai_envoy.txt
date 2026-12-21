@@ -6,6 +6,8 @@ sh_envoy28_consider = {
         set_timed_leader_flag = { flag = sh_envoy28_review@root days = 95 }
         envoy_location_country = {
             root = {
+                set_timed_country_flag = { flag = sh_envoy67_window days = 95 }
+                set_timed_country_flag = { flag = sh_envoy67_sponsor@ruler days = 95 }
                 set_timed_country_flag = { flag = sh_envoy28_open days = 95 }
                 set_timed_country_flag = { flag = sh_envoy28_case@prev days = 95 }
                 # An earlier interrupted flank hearing can leave a role
@@ -48,6 +50,17 @@ sh_envoy28_consider = {
 sh_envoy28_request = {
     sh_strategy_spend = yes
     set_timed_country_flag = { flag = sh_envoy28_verify@from days = 15 }
+    # A pledge case or a failed treaty cannot be relabelled as espionage
+    # after a new incident appears while the five-day receipt is pending.
+    if = {
+        limit = {
+            is_difficulty > 3
+            has_country_flag = sh_envoy28_spy@from
+            sh_attribution = { PEER = from }
+            NOT = { sh_disputed = { PEER = from } }
+        }
+        set_timed_country_flag = { flag = sh_envoy67_cause@from days = 15 }
+    }
     if = {
         limit = { sh_envoy28_demand = yes }
         set_timed_country_flag = { flag = sh_envoy28_need@from days = 210 }
@@ -146,6 +159,8 @@ sh_flank40_consider = {
         set_timed_leader_flag = { flag = sh_flank40_review@root days = 95 }
         envoy_location_country = {
             root = {
+                set_timed_country_flag = { flag = sh_envoy67_window days = 95 }
+                set_timed_country_flag = { flag = sh_envoy67_sponsor@ruler days = 95 }
                 set_timed_country_flag = { flag = sh_envoy28_open days = 95 }
                 set_timed_country_flag = { flag = sh_flank40_case@prev days = 95 }
                 remove_country_flag = sh_envoy28_human@prev

@@ -40,6 +40,34 @@ sh_probe62_urgent = {
     }
 }
 
+# Voluntary restraint after OUR confirmed, incident-driven withdrawal.
+# The foreign party is not accused of a new offence. Original addressee,
+# current attribution, communications and civic preferences must still fit.
+# An independent loss or renewed claims can outweigh the cost of escalation.
+sh_envoy67_restraint = {
+    has_country_flag = sh_envoy67_recalled@$PEER$
+    has_communications = $PEER$
+    $PEER$ = { has_communications = prev }
+    sh_attribution = { PEER = $PEER$ }
+    NOR = {
+        sh_disputed = { PEER = $PEER$ }
+        has_country_flag = sh_lost_to@$PEER$
+        has_country_flag = sh_repeated_claim@$PEER$
+        has_country_flag = sh_envoy28_return@$PEER$
+        is_improving_relations_with = $PEER$
+    }
+    NAND = { has_country_flag = sh_envoy28_ai@$PEER$ has_country_flag = sh_envoy28_human@$PEER$ }
+    OR = {
+        AND = { has_country_flag = sh_envoy28_ai@$PEER$ $PEER$ = { is_ai = yes } }
+        AND = { has_country_flag = sh_envoy28_human@$PEER$ $PEER$ = { is_ai = no } }
+    }
+    OR = {
+        is_pacifist = yes
+        has_valid_civic = civic_diplomatic_corps
+        has_valid_civic = civic_parliamentary_system
+        AND = { any_active_first_contact = { always = yes } has_country_flag = sh_envoy28_need@$PEER$ }
+    }
+}
 # A cancelled effort or a completed gather that still lacked a usable
 # fleet estimate changes our willingness to spend, not the peer's credit.
 # Use only the original expiring records. A second hearing never renews
@@ -48,16 +76,21 @@ sh_probe62_urgent = {
 sh_probe62_pause = {
     is_difficulty > 3
     OR = {
-        has_country_flag = sh_cancel@$PEER$
-        has_country_flag = sh_empty@$PEER$
-    }
-    NOT = { sh_probe62_urgent = { PEER = $PEER$ } }
-    OR = {
-        has_resource = { type = influence amount < 250 }
-        has_ai_expansion_plan = yes
-        any_active_first_contact = { always = yes }
-        is_pacifist = yes
-        has_valid_civic = civic_parliamentary_system
+        sh_envoy67_restraint = { PEER = $PEER$ }
+        AND = {
+            OR = {
+                has_country_flag = sh_cancel@$PEER$
+                has_country_flag = sh_empty@$PEER$
+            }
+            NOT = { sh_probe62_urgent = { PEER = $PEER$ } }
+            OR = {
+                has_resource = { type = influence amount < 250 }
+                has_ai_expansion_plan = yes
+                any_active_first_contact = { always = yes }
+                is_pacifist = yes
+                has_valid_civic = civic_parliamentary_system
+            }
+        }
     }
 }
 
@@ -88,10 +121,53 @@ sh_probe_link = {
     sh_special_danger = no
     NOR = { has_country_flag = sh_reset has_research_agreement = from sh_no_reentry = { PEER = from } }
 }
+# A fresh sighting after an inquiry does not grant the next ruler permission
+# to adopt a policy or increase ship spending. An old save without the
+# original partner's role can still contribute intel, never that permission.
+sh_probe67_origin = {
+    exists = ruler
+    has_country_flag = sh_probe67_sponsor@ruler
+    NOT = { has_country_flag = sh_new_mandate }
+    exists = from
+    has_country_flag = sh_probe_key@from
+    NAND = { has_country_flag = sh_probe67_ai@from has_country_flag = sh_probe67_human@from }
+    OR = {
+        AND = { has_country_flag = sh_probe67_ai@from from = { sh_active = yes } }
+        AND = { has_country_flag = sh_probe67_human@from from = { sh_player28 = yes } }
+    }
+}
 # Shared by the existing alloy / food requests and the completion listener.
 # Avoid another relation or starbase scan during budget evaluation.
 sh_probe_spending = {
     has_country_flag = sh_probe_bid
+    exists = ruler
+    has_country_flag = sh_probe67_sponsor@ruler
+    NOT = { has_country_flag = sh_new_mandate }
+    sh_mode30_alarm = no
+    # Called four levels deep by sh_fortify. Inline civil/muster and
+    # the input subtask, sharing the same immediate safety checks.
+    sh_peace39_clear = yes
+    OR = {
+        AND = {
+            NOT = { has_country_flag = sh_d35_unresolved sh_rationing = yes }
+            OR = {
+                AND = { sh_unmanaged36 = yes NOT = { has_country_flag = sh_mode30_valid } }
+                AND = {
+                    has_country_flag = sh_mode30_valid
+                    check_variable = { which = sh_mode30 value = 0 }
+                    sh_task290_live = no
+                    NAND = { has_country_flag = sh_stage48_prepare sh_course48_short = yes }
+                }
+            }
+        }
+        AND = {
+            has_country_flag = sh_mode30_valid
+            check_variable = { which = sh_mode30 value = 4 }
+            has_country_flag = sh_w30_window
+            has_country_flag = sh_w30_committed
+            has_country_flag = sh_probe67_urgent
+        }
+    }
     sh_active = yes
     is_at_war = no
     is_subject = no

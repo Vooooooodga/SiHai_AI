@@ -39,6 +39,10 @@ sh_gate_decide = {
             modifier = { factor = 0.95 has_country_flag = sh_temper31_careful }
             modifier = { factor = 1.05 has_country_flag = sh_temper31_outward }
             modifier = { factor = 0.95 has_country_flag = sh_temper31_local }
+            # A direct warning is not a new accord. Only consider the
+            # effect of our own previous presence on this specific border.
+            modifier = { factor = 1.35 sh_route67_protect = yes from = { NOT = { has_closed_borders = root } } }
+            modifier = { factor = 0.5 sh_route67_leverage = yes }
             modifier = {
                 factor = 1.15
                 OR = {

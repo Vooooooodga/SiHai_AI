@@ -1,4 +1,4 @@
-# 四海 AI 0.66.0 单机开发试玩
+# 四海 AI 0.67.0 单机开发试玩
 
 适用于 Steam《群星》4.6.2（9281）。游戏默认简体中文，无需改启动器语言。本版尚未完成实机验收。
 
@@ -6,8 +6,8 @@
 
 **Windows 尚未实机验证。** 需已安装 [TrueMultiThreadingStellaris v1.2.0 Win64](https://github.com/tom63001/TrueMultiThreadingStellaris/releases/tag/v1.2.0) 并启用距离矩阵。包内不含该插件，无需另装 Rust。
 
-1. 退出《群星》，保持 Steam 在线。把 0.66.0 Windows 包完整解压到新的本地 NTFS 目录，如 `D:\Games\Sihai66`。不要放进游戏、模组或存档目录。
-2. 双击新文件夹里的 **`SihaiAI.exe`**，窗口应显示“四海 AI 0.66.0 · 简体中文”。保持窗口开启。无需改 Paradox 播放集。
+1. 退出《群星》，保持 Steam 在线。把 0.67.0 Windows 包完整解压到新的本地 NTFS 目录，如 `D:\Games\Sihai67`。不要放进游戏、模组或存档目录。
+2. 双击新文件夹里的 **`SihaiAI.exe`**，窗口应显示“四海 AI 0.67.0 · 简体中文”。保持窗口开启。无需改 Paradox 播放集。
 3. 在游戏里选“新游戏”或“载入游戏”。续玩 0.26 时，直接选自己的单机非铁人本地档，无需预存、复制或改名。
 
 **从 0.60 升级**　如果菜单里能看到最新进度，直接载入。若进度只在旧包里，先退出游戏，等启动窗口关闭。在旧包的 `SihaiSession.…\save games\` 找到最新战役文件夹，复制到 `文档\Paradox Interactive\Stellaris\save games\`。目标已有同名文件夹时先给副本换个目录名，不合并或覆盖。原来的 `import\continue.sav` 可能只保留最初进度。

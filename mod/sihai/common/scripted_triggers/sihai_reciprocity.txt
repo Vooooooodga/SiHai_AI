@@ -1,3 +1,79 @@
+# ROOT responder, FROM grantor. Check our own ships only. A science
+# vessel needs its leader. Borrowed ships and covert passage never count.
+sh_route67_civilian = {
+    OR = {
+        is_ship_class = shipclass_constructor
+        AND = { is_ship_class = shipclass_science_ship exists = leader }
+    }
+    is_owned_by = root
+    is_controlled_by = root
+    is_leased = no
+    is_alliance_fleet = no
+    is_disabled = no
+    is_in_combat = no
+    is_cloaked = no
+    is_upgrading = no
+    exists = solar_system
+}
+
+# At the offer and the later decision, the opportunity needs an actual
+# civilian asset. Before opening, do not ask for a route through a closed
+# border. This is capacity, not evidence of travel or an order to move.
+sh_route67_means = {
+    NOT = { sh_risk46 = { MONTHS = 12 } }
+    any_owned_fleet = {
+        sh_route67_civilian = yes
+        OR = {
+            AND = {
+                solar_system = { is_owned_by = root }
+                OR = { is_fleet_idle = yes has_fleet_order = auto_explore_order }
+            }
+            AND = {
+                from = { NOT = { has_closed_borders = root } }
+                solar_system = {
+                    is_in_sensor_range_of_country = root
+                    is_owned_by = from
+                    has_access_fleet = root
+                }
+            }
+        }
+    }
+}
+
+# Evidence from an earlier review of this pair changes which risks are
+# authorised. Protect observed access where oversight or industry needs it.
+# This is only our own past presence; it conveys no trust in the grantor.
+sh_route67_protect = {
+    has_country_flag = sh_route67_use@from
+    OR = { has_research_agreement = from has_commercial_pact = from }
+    OR = {
+        is_democratic_authority = yes
+        has_valid_civic = civic_parliamentary_system
+        sh_role44_verify = yes
+        sh_role44_outreach = yes
+        sh_route38_stake = yes
+    }
+}
+# Frontier governments without the above constraints can value the same
+# experience for its unilateral advantage. Recheck expansion and the
+# public agreement rather than trusting an old assessment of the corridor.
+sh_route67_leverage = {
+    has_country_flag = sh_route67_use@from
+    sh_route67_protect = no
+    has_country_flag = sh_aim31_edge
+    has_ai_expansion_plan = yes
+    OR = { has_research_agreement = from has_commercial_pact = from }
+    NOR = { has_defensive_pact = from has_non_aggression_pact = from }
+    OR = {
+        has_valid_civic = civic_shadow_council
+        sh_direction34_edge_civic = yes
+        AND = {
+            is_oligarchic_authority = yes
+            OR = { is_authoritarian = yes is_militarist = yes }
+        }
+    }
+}
+
 # The responder considers the advantage of unilateral transit. No foreign intent checks.
 sh_uses_one_way_route = {
     # Inline sh_access_recipient to shorten the transit decision chain.
@@ -10,6 +86,7 @@ sh_uses_one_way_route = {
     has_ai_expansion_plan = yes
     is_difficulty > 2
     NOT = { has_country_flag = sh_route38_lost@from }
+    sh_route67_protect = no
     OR = {
         is_difficulty < 4
         sh_route38_corridor = yes
@@ -42,6 +119,7 @@ sh_uses_one_way_route = {
         NOR = { is_democratic_authority = yes has_valid_civic = civic_parliamentary_system }
         AND = { sh_known_crowd = yes has_country_flag = sh_frontier_fit has_country_flag = sh_two_late@from }
     }
+    sh_route67_means = yes
 }
 sh_tempted_by_access = {
     sh_uses_one_way_route = yes

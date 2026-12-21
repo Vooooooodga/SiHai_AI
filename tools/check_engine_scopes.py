@@ -482,7 +482,7 @@ def check_scopes(mod, docs, base):
     for text,expected in (
             (schedule,{'sh_runtime40_ping'}),
             (heartbeat,{'sh_runtime40_ack','sh_runtime65_check'}),
-            (bridge,{'sh_player28','sh_ticket39','sh_ticket39_','sh_bridge39_accept','sh_site63_accept','sh_question62_accept','sh_cover54_accept','sh_posture42_accept'})):
+            (bridge,{'sh_player28','sh_ticket39','sh_ticket39_','sh_bridge39_accept','sh_site63_accept','sh_exchange67_accept','sh_question62_accept','sh_cover54_accept','sh_posture42_accept'})):
         actual=set(re.findall(r'\bsh_\w+',text))
         if actual!=expected:
             raise ValueError('Review Rust entry points: '+str(sorted(expected^actual)))
@@ -570,6 +570,14 @@ def check_scopes(mod, docs, base):
     for name,axes in [('sh_bridge39_accept',civil),('sh_question62_accept',civil),('sh_cover54_accept',covers),('sh_posture42_accept',postures)]:
         for axis in axes:
             direct(name,('country','country'),{'AXIS':axis})
+    exchange=bridge.split('fn exchange(',1)[1].split('fn choose(',1)[0]
+    if (set(re.findall(r'Some\(\(.*?,"(\w+)"\)\)',exchange))!={'firm','pact'}
+            or 'if axis == "exchange"' not in bridge
+            or 'sh_exchange67_accept = {{ PURPOSE = {kind} VERIFY = {verify} }}' not in bridge):
+        raise ValueError('Review exchange branch and possible instructions')
+    for purpose in ('firm','pact'):
+        for verify in ('no','yes'):
+            direct('sh_exchange67_accept',('country','country'),{'PURPOSE':purpose,'VERIFY':verify})
     for project in ('colony','post','mega'):
         for verify in ('no','yes'):
             direct('sh_site63_accept',('country','country'),{'PROJECT':project,'VERIFY':verify})

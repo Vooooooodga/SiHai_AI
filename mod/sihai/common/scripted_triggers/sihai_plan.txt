@@ -137,20 +137,25 @@ sh_diplomatic_capacity = {
     NOT = { has_country_flag = sh_reset }
 }
 
-sh_firm_link = {
-    any_relation = {
-        has_communications = root
-        has_commercial_pact = root
-        root = {
-            has_communications = prev
-            NOR = {
-                is_hostile = prev
-                has_rival = prev
-                sh_sensitive_link = { PEER = prev }
-                sh_disputed = { PEER = prev }
-            }
+# Inside any_relation PREV is the firm, even at a player-rooted export.
+sh_trade67_partner = {
+    is_country_type = default
+    has_communications = prev
+    has_commercial_pact = prev
+    prev = {
+        has_communications = prev
+        NOR = {
+            is_hostile = prev
+            is_at_war_with = prev
+            has_rival = prev
+            sh_sensitive_link = { PEER = prev }
+            sh_disputed = { PEER = prev }
+            has_country_flag = sh_conf39_private@prev
         }
     }
+}
+sh_firm_link = {
+    any_relation = { sh_trade67_partner = yes }
 }
 
 sh_coalition_signal = {
@@ -177,12 +182,12 @@ sh_coalition_signal = {
 }
 
 sh_new_capital = {
-    sh_diplomatic_capacity = yes
-    sh_firm_link = yes
     is_megacorp = yes
     num_commercial_pacts > 0
     has_monthly_income = { resource = trade value > 0 }
     NOR = { has_country_flag = sh_office_lost has_country_flag = sh_caution has_country_flag = sh_pact_shock }
+    sh_diplomatic_capacity = yes
+    sh_firm_link = yes
 }
 
 sh_assembly = {
@@ -725,6 +730,7 @@ sh_direction36_edge_open = {
 }
 sh_direction36_exchange_open = {
     NOR = { sh_speaker = no is_fanatic_xenophobe = yes has_valid_civic = civic_inwards_perfection }
+    OR = { sh_coalition = yes sh_new_capital = yes }
 }
 
 # Independent of other empires' opinions. Each contextual boost applies once.
@@ -835,7 +841,13 @@ sh_course48_feasible = {
         }
         AND = {
             has_country_flag = sh_aim31_exchange
-            OR = { sh_new_capital = yes sh_coalition = yes }
+            # While the current advice is active, a different opportunity
+            # cannot make this one appear feasible. A legacy unbound term
+            # can still take either ordinary opportunity.
+            OR = {
+                AND = { NOT = { has_country_flag = sh_exchange67_guide_pact } sh_new_capital = yes }
+                AND = { NOT = { has_country_flag = sh_exchange67_guide_firm } sh_coalition = yes }
+            }
         }
     }
 }

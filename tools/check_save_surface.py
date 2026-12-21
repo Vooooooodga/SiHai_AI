@@ -261,6 +261,7 @@ def check_reload_cleanup(local):
                      'sihai45_online sihai45_offline sh_trace44_live sh_review47_pending sh_consult39_rest '
                      'sh_outlook62_contested sh_outlook62_revised sh_question62_due '
                      'sh_site63_guide_post sh_site63_guide_mega sh_site63_guide_colony '
+                     'sh_exchange67_guide_firm sh_exchange67_guide_pact '
                      'sh_bill44_bound sh_bill44_enacted sh_call44_sampled sh_port51_watch sh_port51_shipyard '
                      'sh_port51_anchorage sh_port61_track sh_port61_empty sh_revoke41_ticket sh_ticket39 sh_cover54_wait sh_cover54_good '
                      'sh_cover55_before sh_cover55_after sh_cover55_interrupted sh_observe50 sh_contact50_seen '
@@ -713,6 +714,7 @@ def check(require_upgrade=False, candidate=None, baseline_version=None):
         ('0.63.0 candidate', 'd4494d1'),
         ('0.64.0 candidate', '5ba79db'),
         ('0.65.0 candidate', 'bd5bc41'),
+        ('0.66.0 candidate', 'c9870d0'),
     ]
     failed = []
     checked = 0

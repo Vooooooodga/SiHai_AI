@@ -1596,7 +1596,7 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
     pieces(rust, 'has("front_clear")', 'has("front_advantage")', 'has("multiple_wars")')
     # Every selected expansion purpose must survive the same vote. Only a
     # matching observation can be used at the 150-day checkpoint.
-    pieces(rust, 'if plan == "edge"', 'sites.get(&id)', 'sh_site63_accept',
+    pieces(rust, 'if plan == "edge"', 'purposes.get(&id)', 'sh_site63_accept',
            'f.contains(&format!("site_{kind}"))', 'n("site_inward")', 'n("site_minerals")')
     pieces(effects['sh_site63_accept'], 'sh_bridge39_accept = { AXIS = edge }',
            'remove_country_flag = sh_site63_offer_$PROJECT$', 'remove_country_flag = sh_question62_offer')
@@ -1796,6 +1796,77 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
         pieces(effects[reset],'sh_yield60_clear = yes')
     pieces(bridge,'has_country_flag = sh_home_fit NOT = { has_country_flag = sh_home_poor }')
     expect(bridge.count('SIHAI39 bio_hulls ')==1,'Duplicate ship input on food shortage')
+    # Only real, current exchange opportunities can bind a new term.
+    pieces(triggers['sh_direction36_exchange_open'],'OR = { sh_coalition = yes sh_new_capital = yes }')
+    partner = triggers['sh_trade67_partner']
+    pieces(partner,'has_communications = prev has_commercial_pact = prev',
+           'prev = { has_communications = prev', 'sh_sensitive_link = { PEER = prev }',
+           'sh_disputed = { PEER = prev }','has_country_flag = sh_conf39_private@prev')
+    expect('root' not in partner and 'SIHAI39 joint ' not in bridge, 'Review participant scope or obsolete two-day hearing export')
+    for tag in ('firm','pact','mutual','uncertain','federation','contract','assembly'):
+        pieces(bridge,'SIHAI39 trade_'+tag+' '+ticket_suffix)
+        pieces(rust,'"trade_'+tag+'"')
+    pieces(effects['sh_bridge39_export'],'sh_exchange67_traits = yes','sh_trade67_partner = yes',
+           'prev = { sh_trade67_reciprocal = { PEER = prev } }',
+           'prev = { NOT = { sh_trade67_uncertain = { PEER = prev } } }')
+    pieces(effects['sh_posture42_rows'],'sh_exchange67_traits = yes')
+    for signal in re.findall(r'n\("((?:auth|civic|ethic)_\w+)"\)',rust.split('fn exchange(',1)[1].split('fn choose(',1)[0]):
+        pieces(bridge.split('sh_exchange67_traits = {',1)[1].split('sh_posture42_observe = {',1)[0],
+               'SIHAI39 '+signal+' '+ticket_suffix)
+    pieces(chooser,'let external = exchange(f, ticket);','let Some((_, value)) = external else { continue }')
+    pieces(rust,'if f.contains("trade_firm")','if f.contains("trade_pact")',
+           'inconsistent exchange opportunities','sh_exchange67_accept = {{ PURPOSE = {kind}')
+    pieces(effects['sh_exchange67_accept'],'set_country_flag = sh_exchange67_offer_$PURPOSE$',
+           'sh_bridge39_accept = { AXIS = exchange }','remove_country_flag = sh_exchange67_offer_$PURPOSE$')
+    for kind,other,legal in [('firm','pact','sh_new_capital'),('pact','firm','sh_coalition')]:
+        pieces(effects['sh_bridge39_accept'],'has_country_flag = sh_exchange67_offer_'+kind+
+               ' NOT = { has_country_flag = sh_exchange67_offer_'+other+' } '+legal+' = yes',
+               'flag = sh_exchange67_guide_'+kind+' days = 359')
+        pieces(effects['sh_propose'],'factor = 0 '+legal+' = no } modifier = { factor = 0 has_country_flag = sh_exchange67_guide_'+other)
+        pieces(effects['sh_trace44_clear'],'remove_country_flag = sh_exchange67_guide_'+kind)
+        pieces(bodies[127],'has_country_flag = sh_bill_'+kind+' has_country_flag = sh_progress_'+kind)
+        pieces(bridge,'SIHAI44 EXCHANGE '+kind+' ')
+        pieces(reviewer,"'exchange_"+kind+"'")
+    expect(bodies[127].index('flag = sh_progress_pact days') < bodies[127].index('sh_bill44_clear = yes'),
+           'Missing assembly update before exchange result')
+    pieces(reviewer,'missing or changed exchange purpose','inconsistent exchange opportunity')
+    # A price correction is not evidence of fraud or an undelivered good.
+    pieces(bodies[195],'factor = 0 sh_quote67_reserve = no','flag = sh_withheld@from days = 1080',
+           'id = sihaiwater.197 days = 8 scopes = { from = root }')
+    pieces(bodies[196],'sh_note_quote = { NEW = stable OLD = changing WITHDRAW = no }')
+    pieces(bodies[197],'sh_note_quote = { NEW = changing OLD = stable WITHDRAW = yes }')
+    pieces(bodies[316],'sh_quote67_topic = yes sh_mode30_supply = yes sh_task290_live = no sh_funds28_reprice = yes',
+           'flag = sh_supplier_spot days = 32')
+    pieces(effects['sh_quote67_record'],'remove_country_flag = sh_quote67_repeat_$GOOD$@from',
+           'sh_quote67_same = { GOOD = $GOOD$ PEER = from }','flag = sh_quote67_repeat_$GOOD$@from days = 1080',
+           'flag = sh_quote67_ai_$GOOD$@from days = 1800','flag = sh_quote67_human_$GOOD$@from days = 1800')
+    for good in ('power','food','goods'):
+        pieces(triggers['sh_quote67_unsettled'],'sh_quote67_repeat_'+good+'@$PEER$')
+        pieces(effects['sh_clear_quote_memory'],'remove_country_flag = sh_quote67_repeat_'+good+'@$PEER$')
+    pieces(triggers['sh_quote67_pair'],'is_difficulty > 3','has_commercial_pact = $PEER$',
+           'has_intel = { who = $PEER$ intel = resource_production }')
+    # Observe one's own civilian traffic. A review cannot issue a new opening.
+    pieces(triggers['sh_route67_civilian'],'is_controlled_by = root','is_cloaked = no')
+    pieces(triggers['sh_route67_means'],'sh_risk46 = { MONTHS = 12 }','sh_route67_civilian = yes')
+    pieces(bodies[193],'sh_route67_civilian = yes','is_owned_by = from','flag = sh_route67_use@from days = 2160')
+    expect('sh_open_own_side' not in bodies[193], 'A transit observation issued an opening')
+    for event in (144,147):
+        pieces(bodies[event],'sh_route67_protect = yes','sh_route67_leverage = yes')
+    pieces(effects['sh_break_contact'],'remove_country_flag = sh_route67_use@$PEER$')
+    pieces(triggers['sh_inquiry_envelope'],'sh_ready_operation = yes owner = { sh_probe62_mandate = { PEER = prev.target } }')
+    pieces(triggers['sh_probe67_origin'],'sh_probe67_sponsor@ruler','sh_probe67_ai@from','sh_probe67_human@from')
+    for event in (229,231):
+        pieces(bodies[event],'sh_probe67_origin = no','sh_probe62_mandate = { PEER = from }')
+    for check in ('sh_envoy28_same','sh_flank40_same'):
+        pieces(triggers[check],'sh_envoy67_office = yes')
+    pieces(bodies[397],'sh_envoy67_cause@from','sh_attribution = { PEER = from }','flag = sh_envoy67_recalled@from days = 720')
+    pieces(triggers['sh_envoy67_restraint'],'sh_attribution = { PEER = $PEER$ }','sh_disputed = { PEER = $PEER$ }')
+    for stamp in ('sh_envoy28_spy','sh_envoy67_recalled','sh_flank40_case','sh_flank40_verify','sh_flank40_follow'):
+        pieces(triggers['sh_contact_memory'],'has_country_flag = '+stamp+'@$PEER$')
+        pieces(effects['sh_probe_disconnect'],'remove_country_flag = '+stamp+'@$PEER$')
+    pieces(triggers['sh_course48_feasible'],
+           'NOT = { has_country_flag = sh_exchange67_guide_pact } sh_new_capital = yes',
+           'NOT = { has_country_flag = sh_exchange67_guide_firm } sh_coalition = yes')
     pieces(rust,'has("committed") || has("low") || has("fragile")','has("yield_minerals")',
            '!has("lab_short")','!has("edge_short")','productive_axis(&facts) == Some(axis)',
            'SIHAI58 SUPPORT {axis} {a} {b} {c} {d}')

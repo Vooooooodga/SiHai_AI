@@ -236,21 +236,6 @@ country_event = {
             log = "SIHAI TASK checkpoint [Root.GetName]"
             sh_task290_release = yes
         }
-        if = {
-            limit = { has_country_flag = sh_bill44_bound has_country_flag = sh_bill44_enacted }
-            if = { limit = { has_country_flag = sh_bill_civic has_country_flag = sh_reform49_seen } log = "SIHAI44 CHECKPOINT civic_progress [This.sh_bill44_a] [This.sh_bill44_b] [This.sh_bill44_c] [This.sh_bill44_d]" }
-            else_if = {
-                limit = {
-                    has_country_flag = sh_bill_site has_country_flag = sh_progress_site
-                    OR = { has_country_flag = sh_site63_post has_country_flag = sh_site63_colony has_country_flag = sh_site63_mega }
-                }
-                log = "SIHAI44 CHECKPOINT site_progress [This.sh_bill44_a] [This.sh_bill44_b] [This.sh_bill44_c] [This.sh_bill44_d]"
-            }
-            else_if = { limit = { has_country_flag = sh_bill_lab has_country_flag = sh_progress_lab } log = "SIHAI44 CHECKPOINT lab_progress [This.sh_bill44_a] [This.sh_bill44_b] [This.sh_bill44_c] [This.sh_bill44_d]" }
-            else = { log = "SIHAI44 CHECKPOINT no_tracked_signal [This.sh_bill44_a] [This.sh_bill44_b] [This.sh_bill44_c] [This.sh_bill44_d]" }
-            sh_bill44_clear = yes
-        }
-        remove_country_flag = sh_plan_midpoint
         # A new proposal is a step, not a successful vote. Actual passage
         # and rejection retain their own, usually much later, observations.
         if = {
@@ -264,6 +249,23 @@ country_event = {
             set_timed_country_flag = { flag = sh_progress_pact days = 165 }
             log = "SIHAI PLAN new proposal pending [Root.GetName]"
         }
+        if = {
+            limit = { has_country_flag = sh_bill44_bound has_country_flag = sh_bill44_enacted }
+            if = { limit = { has_country_flag = sh_bill_civic has_country_flag = sh_reform49_seen } log = "SIHAI44 CHECKPOINT civic_progress [This.sh_bill44_a] [This.sh_bill44_b] [This.sh_bill44_c] [This.sh_bill44_d]" }
+            else_if = {
+                limit = {
+                    has_country_flag = sh_bill_site has_country_flag = sh_progress_site
+                    OR = { has_country_flag = sh_site63_post has_country_flag = sh_site63_colony has_country_flag = sh_site63_mega }
+                }
+                log = "SIHAI44 CHECKPOINT site_progress [This.sh_bill44_a] [This.sh_bill44_b] [This.sh_bill44_c] [This.sh_bill44_d]"
+            }
+            else_if = { limit = { has_country_flag = sh_bill_lab has_country_flag = sh_progress_lab } log = "SIHAI44 CHECKPOINT lab_progress [This.sh_bill44_a] [This.sh_bill44_b] [This.sh_bill44_c] [This.sh_bill44_d]" }
+            else_if = { limit = { has_country_flag = sh_bill_firm has_country_flag = sh_progress_firm } log = "SIHAI44 CHECKPOINT firm_progress [This.sh_bill44_a] [This.sh_bill44_b] [This.sh_bill44_c] [This.sh_bill44_d]" }
+            else_if = { limit = { has_country_flag = sh_bill_pact has_country_flag = sh_progress_pact } log = "SIHAI44 CHECKPOINT pact_progress [This.sh_bill44_a] [This.sh_bill44_b] [This.sh_bill44_c] [This.sh_bill44_d]" }
+            else = { log = "SIHAI44 CHECKPOINT no_tracked_signal [This.sh_bill44_a] [This.sh_bill44_b] [This.sh_bill44_c] [This.sh_bill44_d]" }
+            sh_bill44_clear = yes
+        }
+        remove_country_flag = sh_plan_midpoint
         if = { limit = { is_difficulty > 2 is_at_war = no sh_urgent_front = no } sh_learn_plan = yes }
         if = {
             limit = {

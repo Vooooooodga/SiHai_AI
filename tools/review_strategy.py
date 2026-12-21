@@ -60,7 +60,7 @@ def civil_result(events):
             # A later withdrawal cannot undo an observed vote. Even a
             # positive checkpoint is not evidence of project completion.
             if tag == 'CHECKPOINT':
-                if value in ('civic_progress', 'lab_progress', 'site_progress'):
+                if value in ('civic_progress', 'lab_progress', 'site_progress', 'firm_progress', 'pact_progress'):
                     outcome = 'enacted_progress_observed'
                 elif outcome != 'enacted_progress_observed':
                     outcome = 'enacted_no_progress_signal'
@@ -85,12 +85,15 @@ def civil_result(events):
 # a parser error or a broken plan. Do not infer actions from aggregate logs.
 EVIDENCE = ('civil_progress', 'supply_review', 'production_review', 'production_enacted',
             'staffing_review', 'staffing_enacted', 'question_review', 'question_inquiry',
+            'exchange_firm', 'exchange_pact',
             'site_colony', 'site_post', 'site_mega',
             'guard_battle', 'press_battle', 'guard_yard_queued', 'guard_yard_added',
             'relief_arrival', 'relief_battle', 'press_reassessment', 'relief_reassessment')
 
 OUTPUTS = {'yield_energy','yield_minerals','yield_food','yield_alloys','yield_consumer_goods'}
 VACANCIES = {'vacant_' + tag[6:] for tag in OUTPUTS}
+FORUM = {'trade_federation','trade_contract','trade_assembly'}
+TRADE = FORUM | {'trade_firm','trade_pact','trade_uncertain','trade_mutual'}
 SITES = {'colony','post','mega'}
 SITE_INPUTS = {'site_'+v for v in SITES} | {'site_'+v+'_unclear' for v in SITES} | {
     'site_inward','site_small','site_minerals'}
@@ -183,7 +186,7 @@ def review(log, require_planner=False, required=(), require_readiness=False, req
                     last_observed = slot
             match = LINE.search(line.strip())
             if not match:
-                if not finish and re.search(r'\] Log effect, .*?\. SIHAI(?:50|58|65|39_IMPORTED|39 (?:ADVICE|VETO)|44 (?:QUESTION|PROJECT|PURPOSE|WORK))(?:\s|$)', line):
+                if not finish and re.search(r'\] Log effect, .*?\. SIHAI(?:50|58|65|39_IMPORTED|39 (?:ADVICE|VETO|trade_\w+)|44 (?:EXCHANGE|QUESTION|PROJECT|PURPOSE|WORK))(?:\s|$)', line):
                     issues.append(('?', 'incomplete observation or receipt'))
                 continue
             date, family, body = match.groups()
@@ -395,6 +398,13 @@ def review(log, require_planner=False, required=(), require_readiness=False, req
                 elif tag=='DONE':
                     del open_rows[slot]
                     facts = fronts[key]
+                    if facts & TRADE:
+                        if ('connected' not in facts or not facts & {'trade_firm','trade_pact'}
+                                or ('trade_pact' in facts) != bool(facts & FORUM)
+                                or ('trade_firm' in facts and 'auth_corporate' not in facts)
+                                or ({'trade_uncertain','trade_mutual'} & facts and 'trade_firm' not in facts)
+                                or {'trade_uncertain','trade_mutual'} <= facts):
+                            issues.append((date,'inconsistent exchange opportunity'))
                     if (any('yield_' + t[7:] in facts for t in facts & VACANCIES)
                             or {'surplus','vacant_energy'} <= facts):
                         issues.append((date,'staffing and income evidence disagree'))
@@ -437,6 +447,12 @@ def review(log, require_planner=False, required=(), require_readiness=False, req
                     if (tag in fronts[key] or modes.get(key) not in ('recover','war','muster')
                             or (tag=='line_ready' and modes.get(key)!='war')):
                         issues.append((date,'misplaced or duplicate readiness observation'))
+                    fronts[key].add(tag)
+                    continue
+                if tag.startswith('trade_') or tag=='connected':
+                    if ((tag not in TRADE and tag!='connected') or modes.get(key)!='civil'
+                            or tag in fronts[key]):
+                        issues.append((date,'misplaced, unknown or repeated exchange observation'))
                     fronts[key].add(tag)
                     continue
                 if tag.startswith('site_'):
@@ -572,6 +588,14 @@ def review(log, require_planner=False, required=(), require_readiness=False, req
                     issues.append((date,'pressure without verified readiness (requires 0.46+)'))
             if family == '44':
                 advice = [x[2] for x in events if x[1]=='ADVICE']
+                if tag=='EXCHANGE':
+                    if (len(cells)!=6 or cells[1] not in ('firm','pact')
+                            or 'trade_'+cells[1] not in fronts[key] or advice!=['exchange']
+                            or not any(t=='ADVICE' and d==date for d,t,_ in events)
+                            or any(t in ('EXCHANGE','ENACT','SELECT') for _,t,_ in events)
+                            or '] Log effect, common/scripted_effects/sihai_bridge.txt:' not in line.replace('\\','/')):
+                        issues.append((date,'unlinked, inconsistent or repeated exchange choice'))
+                        continue
                 if tag in ('PROJECT','PURPOSE','WORK'):
                     if len(cells)!=6 or not site_record(tag,cells[1],date,events,fronts[key],line):
                         issues.append((date,'unlinked, inconsistent or repeated expansion record'))
@@ -647,6 +671,13 @@ def review(log, require_planner=False, required=(), require_readiness=False, req
     military = Counter()
     evidence = Counter()
     for i,(key,events) in enumerate(rows.items(),1):
+        if fronts[key] & TRADE and any(t=='ADVICE' and v=='exchange' for _,t,v in events):
+            purposes=[v for _,t,v in events if t=='EXCHANGE']
+            enacted=[v for _,t,v in events if t=='ENACT']
+            if len(purposes)!=1 or (enacted and enacted!=purposes):
+                issues.append((events[0][0],'missing or changed exchange purpose'))
+            elif enacted and any(t=='CHECKPOINT' and v==purposes[0]+'_progress' for _,t,v in events):
+                evidence['exchange_'+purposes[0]] += 1
         result = civil_result(events)
         if result:
             outcomes[result] += 1

@@ -222,11 +222,13 @@ country_event = {
                     }
                     modifier = { factor = 0.55 has_country_flag = sh_uncertain_access@from }
                     modifier = { factor = 0.45 is_difficulty > 3 has_country_flag = sh_two_late@from }
+                    modifier = { factor = 1.3 sh_route67_protect = yes }
                     sh_offer_answer = yes
                 }
                 # A private intention has no observable field in the offer.
                 8 = {
                     modifier = { factor = 0 sh_tempted_by_access = no }
+                    modifier = { factor = 1.4 sh_route67_leverage = yes }
                     modifier = { factor = 0 NOR = { sh_pass37_consent = { PEER = from } sh_route38_exception = yes } }
                     modifier = { factor = 0.35 sh_route38_stake = yes }
                     modifier = { factor = 1.6 sh_route38_corridor = yes }
@@ -368,12 +370,23 @@ country_event = {
                     modifier = { factor = 1.35 sh_rep28_reliable = { PEER = from } NOT = { sh_route56_credit = { PEER = from } } }
                     modifier = { factor = 0.65 sh_rep28_cautious = { PEER = from } }
                     modifier = { factor = 1.4 is_pacifist = yes }
+                    if = {
+                        limit = { sh_route67_protect = yes }
+                        log = "SIHAI RECIPROCITY prior civilian use favours fulfilment"
+                    }
                     sh_open_own_side = yes
                 }
                 10 = {
                     modifier = { factor = 2 is_xenophobe = yes }
                     modifier = { factor = 2 has_country_flag = sh_two_late@from }
                     modifier = { factor = 0.5 has_country_flag = sh_private_option }
+                    # An existing domestic interest can bind this promise.
+                    # If legal consent lapses, deferral remains available.
+                    modifier = {
+                        factor = 0
+                        sh_route67_protect = yes
+                        sh_pass37_consent = { PEER = from }
+                    }
                     # Losing this same route after a bluff makes the next
                     # promise binding only if consent and a stake remain.
                     modifier = {
@@ -383,11 +396,13 @@ country_event = {
                         sh_route38_stake = yes
                     }
                     sh_access65_defer = yes
+                    set_timed_country_flag = { flag = sh_pace days = 90 }
                     log = "SIHAI ACCORD reconsidered"
                 }
                 95 = {
                     modifier = { factor = 0 NOT = { has_country_flag = sh_private_option } }
                     modifier = { factor = 0 sh_uses_one_way_route = no }
+                    modifier = { factor = 1.4 sh_route67_leverage = yes }
                     modifier = { factor = 0 NOR = { sh_pass37_consent = { PEER = from } sh_route38_exception = yes } }
                     modifier = { factor = 0.35 sh_route38_stake = yes }
                     modifier = { factor = 1.45 sh_route38_corridor = yes }
@@ -397,6 +412,10 @@ country_event = {
                     modifier = { factor = 1.3 has_country_flag = sh_outlook_risk }
                     modifier = { factor = 0.5 has_country_flag = sh_helped@from }
                     sh_access65_defer = yes
+                    if = {
+                        limit = { sh_route67_leverage = yes }
+                        log = "SIHAI RECIPROCITY unilateral use weighed in frontier decision"
+                    }
                     set_timed_country_flag = { flag = sh_route_trial@from days = 455 }
                     set_timed_country_flag = { flag = sh_route38_case@from days = 455 }
                     if = {

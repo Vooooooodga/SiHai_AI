@@ -100,6 +100,28 @@ country_event = {
             }
             log = "SIHAI ENVOY assignment ended [Root.GetName] / [From.GetName]"
             sh_envoy28_notify = yes
+            # Only a verified interruption on the same assignment can
+            # affect later, optional intelligence spending. Preserve the
+            # original AI/human designation inside the 1800-day peer lock.
+            if = {
+                limit = {
+                    has_country_flag = sh_envoy67_cause@from
+                    sh_envoy67_office = yes
+                    sh_attribution = { PEER = from }
+                    NOT = { sh_disputed = { PEER = from } }
+                }
+                if = {
+                    limit = { has_country_flag = sh_envoy28_human@from }
+                    remove_country_flag = sh_envoy28_human@from
+                    set_timed_country_flag = { flag = sh_envoy28_human@from days = 720 }
+                }
+                else = {
+                    remove_country_flag = sh_envoy28_ai@from
+                    set_timed_country_flag = { flag = sh_envoy28_ai@from days = 720 }
+                }
+                set_timed_country_flag = { flag = sh_envoy67_recalled@from days = 720 }
+                log = "SIHAI ENVOY attributed case and actual withdrawal recorded"
+            }
             if = {
                 limit = { is_difficulty > 3 }
                 set_timed_country_flag = { flag = sh_envoy28_follow@from days = 185 }
@@ -107,6 +129,7 @@ country_event = {
             }
         }
         else = { log = "SIHAI ENVOY outcome unconfirmed" }
+        remove_country_flag = sh_envoy67_cause@from
     }
 }
 
@@ -136,6 +159,7 @@ country_event = {
         if = {
             limit = { fromfrom = { has_envoy_task = { task = improve_relations target = from } } }
             set_timed_country_flag = { flag = sh_envoy28_return@from days = 2880 }
+            remove_country_flag = sh_envoy67_recalled@from
             log = "SIHAI ENVOY back with same partner"
         }
         else_if = {
