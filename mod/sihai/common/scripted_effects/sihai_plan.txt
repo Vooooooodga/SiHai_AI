@@ -71,6 +71,7 @@ sh_cancel_session = {
 }
 
 sh_end_plan = {
+    remove_country_flag = sh_input74_wait
     sh_civic73_clear = yes
     remove_country_flag = sh_claim70_bound
     remove_country_flag = sh_claim70_served
@@ -1729,6 +1730,26 @@ sh_d35_arbitrate = {
             remove_country_flag = sh_course48_stalled
             set_timed_country_flag = { flag = sh_stage48_execute days = 375 }
             log = "SIHAI DECIDE resume \\[This.GetName]"
+            # Consume before entering the existing first-vote handler. No
+            # second annual draw, no new calendar and no forced approval.
+            if = {
+                limit = { has_country_flag = sh_input74_wait }
+                remove_country_flag = sh_input74_wait
+                if = {
+                    limit = {
+                        sh_input74_mandate = yes
+                        has_country_flag = sh_input74_ruler@ruler
+                        has_country_flag = sh_stage48_execute
+                    }
+                    set_timed_country_flag = { flag = sh_review47_pending days = 1 }
+                    log = "SIHAI44 STEP input_ready \\[This.sh_trace44_a] \\[This.sh_trace44_b] \\[This.sh_trace44_c] \\[This.sh_trace44_d]"
+                    country_event = { id = sihaiwater.554 }
+                }
+                else_if = {
+                    limit = { has_country_flag = sh_trace44_live }
+                    log = "SIHAI44 STEP input_lapsed \\[This.sh_trace44_a] \\[This.sh_trace44_b] \\[This.sh_trace44_c] \\[This.sh_trace44_d]"
+                }
+            }
         }
         else_if = {
             limit = { has_country_flag = sh_stage48_execute sh_course48_short = yes sh_urgent_front = no }

@@ -99,6 +99,7 @@ carrier_event = {
         fromfrom = { sh_active = yes }
         OR = {
             has_carrier_flag = sh_dev_site@fromfrom
+            has_carrier_flag = sh_site74_weak@fromfrom
             has_carrier_flag = sh_new_district_generator@fromfrom
             has_carrier_flag = sh_new_district_mining@fromfrom
             has_carrier_flag = sh_new_district_farming@fromfrom
@@ -120,6 +121,7 @@ carrier_event = {
         owner = { sh_active = yes }
         OR = {
             has_carrier_flag = sh_dev_site@owner
+            has_carrier_flag = sh_site74_weak@owner
             has_carrier_flag = sh_new_district_generator@owner
             has_carrier_flag = sh_new_district_mining@owner
             has_carrier_flag = sh_new_district_farming@owner

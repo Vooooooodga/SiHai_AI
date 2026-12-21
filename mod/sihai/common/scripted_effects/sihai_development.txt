@@ -232,6 +232,7 @@ sh_dev_midpoint = {
 # Planet ROOT. Compare the same tag with its pre-change value. Report the
 # national account separately, since unrelated events can change the balance.
 sh_dev_compare = {
+    if = { limit = { has_carrier_flag = sh_ore28_review@from } sh_site74_compare = yes }
     sh_crew31_update = yes
     export_trigger_value_to_variable = {
         trigger = total_workforce_with_job_tag
@@ -279,6 +280,26 @@ sh_dev_compare = {
                     root = { has_carrier_flag = sh_ore28_review@from sh_ore28_evidence = no }
                 }
                 log = "SIHAI EXTRACTION insufficient local evidence, prior lesson retained"
+            }
+            # A new domestic mining lesson needs a local reading consistent
+            # with the national one. Preserve older lessons in ambiguous cases.
+            else_if = {
+                limit = {
+                    root = { has_carrier_flag = sh_ore28_review@from }
+                    OR = {
+                        root = { NOT = { is_variable_set = sh_site74_base } }
+                        root = { NOT = { is_variable_set = sh_site74_now } }
+                        AND = {
+                            check_variable = { which = sh_dev_net_after value > sh_dev_net_before }
+                            root = { check_variable = { which = sh_site74_now value <= sh_site74_base } }
+                        }
+                        AND = {
+                            check_variable = { which = sh_dev_net_after value < sh_dev_net_before }
+                            root = { check_variable = { which = sh_site74_now value >= sh_site74_base } }
+                        }
+                    }
+                }
+                log = "SIHAI74 MINE local trend missing or conflicts with national income"
             }
             else_if = {
                 limit = {
@@ -368,6 +389,8 @@ sh_dev_area = {
     }
 }
 sh_dev_clear_site = {
+    if = { limit = { is_variable_set = sh_site74_base } clear_variable = sh_site74_base }
+    if = { limit = { is_variable_set = sh_site74_now } clear_variable = sh_site74_now }
     if = { limit = { is_variable_set = sh_crew31_before } clear_variable = sh_crew31_before }
     if = { limit = { is_variable_set = sh_crew31_now } clear_variable = sh_crew31_now }
     remove_carrier_flag = sh_crew31_technician
@@ -405,6 +428,7 @@ sh_dev_clear_site = {
     if = { limit = { is_variable_set = sh_dev_jobs_after } clear_variable = sh_dev_jobs_after }
 }
 sh_dev_transfer = {
+    remove_carrier_flag = sh_site74_weak@$WHO$
     if = {
         limit = { has_carrier_flag = sh_dev_site@$WHO$ }
         $WHO$ = { sh_dev_stop = yes }

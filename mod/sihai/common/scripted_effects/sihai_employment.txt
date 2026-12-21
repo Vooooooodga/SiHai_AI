@@ -1,8 +1,22 @@
 # ROOT country, at one scheduled shortage review. The engine evaluates
 # the entire colony. There is no priority edit and no designated hire.
+# Restrict the draw only if the same job has a safer alternate site. The
+# flag is local to this selection, removed even when no colony is drawn.
 sh_staff28_try = {
+    remove_country_flag = sh_staff74_redirect
+    if = {
+        limit = { sh_staff74_alternative = { JOB = $JOB$ } }
+        set_timed_country_flag = { flag = sh_staff74_redirect days = 1 }
+    }
     random_owned_colony = {
-        limit = { exists = planet planet = { sh_staff28_site = { JOB = $JOB$ MIN = $MIN$ } } }
+        limit = {
+            exists = planet
+            planet = { sh_staff28_site = { JOB = $JOB$ MIN = $MIN$ } }
+            OR = {
+                root = { NOT = { has_country_flag = sh_staff74_redirect } }
+                planet = { sh_staff74_spare = { JOB = $JOB$ } }
+            }
+        }
         weights = {
             base = 1
             modifier = { factor = 2 planet = { sh_staff46_idle_group = { JOB = $JOB$ } } }
@@ -23,16 +37,33 @@ sh_staff28_try = {
             modifier = { factor = 0.25 planet = { free_jobs_of_type = { job = $JOB$ include_deprioritized_jobs = no value < 50 } } }
             modifier = { factor = 2 planet = { free_jobs_of_type = { job = $JOB$ include_deprioritized_jobs = no value >= 100 } } }
         }
+        if = {
+            limit = { root = { has_country_flag = sh_staff74_redirect } }
+            log = "SIHAI74 STAFF $JOB$ alternate colony selected"
+        }
         planet = {
             sh_staff28_evaluate = { JOB = $JOB$ }
             sh_staff31_apply = { JOB = $JOB$ }
         }
     }
+    remove_country_flag = sh_staff74_redirect
 }
 # Industrial vacancies have planet-specific input and holding guards.
 sh_staff31_industry = {
+    remove_country_flag = sh_staff74_redirect
+    if = {
+        limit = { sh_staff74_alternative = { JOB = $JOB$ } }
+        set_timed_country_flag = { flag = sh_staff74_redirect days = 1 }
+    }
     random_owned_colony = {
-        limit = { exists = planet planet = { $SITE$ = yes } }
+        limit = {
+            exists = planet
+            planet = { $SITE$ = yes }
+            OR = {
+                root = { NOT = { has_country_flag = sh_staff74_redirect } }
+                planet = { sh_staff74_spare = { JOB = $JOB$ } }
+            }
+        }
         weights = {
             base = 1
             modifier = { factor = 2 planet = { sh_staff46_idle_group = { JOB = $JOB$ } } }
@@ -53,11 +84,16 @@ sh_staff31_industry = {
                 planet = { sh_staff70_shop_$JOB$ = yes }
             }
         }
+        if = {
+            limit = { root = { has_country_flag = sh_staff74_redirect } }
+            log = "SIHAI74 STAFF $JOB$ alternate colony selected"
+        }
         planet = {
             sh_staff28_evaluate = { JOB = $JOB$ }
             sh_staff31_apply = { JOB = $JOB$ }
         }
     }
+    remove_country_flag = sh_staff74_redirect
 }
 sh_staff31_apply = {
     if = {

@@ -43,7 +43,7 @@ sh_request_access = {
         weights = {
             base = 1
             # Baseline peers get the same new weights as an Ensign human.
-            # A reservation increases the odds of waiting in .302. In this
+            # A reservation increases the odds of waiting in .7420. In this
             # partner draw the corresponding reciprocal is rounded to 0.001.
             modifier = { factor = 1.4 is_ai = yes root = { sh_credit35 = { PEER = prev } } }
             modifier = { factor = 0.714 is_ai = yes root = { sh_gap35_live = { PEER = prev } } }

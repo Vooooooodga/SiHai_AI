@@ -1235,9 +1235,15 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
         for block in (triggers['sh_journal59_mail_free'],bodies[303]):
             pieces(block,'has_country_flag = '+key)
     pieces(triggers['sh_journal59_opt_in'],'sh_journal59_mail_free = yes','sh_player28_peer = yes')
+    pieces(bodies[301], 'id = sihaiwater.302 days = 100 scopes = { from = from }',
+           'id = sihaiwater.302 days = 100 scopes = { from = root }')
+    pieces(bodies[143],'has_commercial_pact = from','has_research_agreement = from','NOT = { is_at_war_with = from }')
+    pieces(effects['sh_route28_send'],'sh_route74_inbound@root days = 6')
+    pieces(bodies[302],'flag = sh_route74_signed@from value > 10','has_commercial_pact = from','id = sihaiwater.7420 scopes = { from = from }')
+    pieces(triggers['sh_access_candidate'],'sh_journal59_offer@prev','sh_route74_inbound@prev')
     pieces(bodies[5900],'sh_028_active = yes','sh_journal59_mail_free = yes','has_research_agreement = from',
-           'has_country_flag = sh_journal59_partner@root','id = sihaiwater.302 scopes = { from = from }')
-    pieces(bodies[302],'sh_player28_invite = yes','NOT = { has_country_flag = sh_journal59_offer@from }',
+           'has_country_flag = sh_journal59_partner@root','id = sihaiwater.7420 scopes = { from = from }')
+    pieces(bodies[7420],'sh_player28_invite = yes','NOT = { has_country_flag = sh_journal59_offer@from }',
            'flag = sh_journal59_offer@from days = 360 } random_list')
     pieces(triggers['sh_journal59_same'],'sh_journal59_link = yes','has_country_flag = sh_journal59_partner@prev')
     pieces(triggers['sh_journal39_met'],'sh_journal59_same = yes','NOT = { has_closed_borders = root }',
@@ -2309,6 +2315,57 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
     expect('remove_country_flag = sh_advice39_' not in effects['sh_aim31_choose'],
            'Same-day project selection lost the accepted direction')
     pieces(bodies[125], 'sh_review47_pending days = 95', 'id = sihaiwater.554 days = 90')
+    # Physical input recovery may unlock one *first* vote, never another
+    # annual draw. A timer for a busy slot must not be recycled for it.
+    pieces(bodies[125], 'sh_input74_mandate = yes', 'sh_input74_ruler@ruler days = 280')
+    expect(bodies[125].index('sh_stage48_prepare sh_course48_short = yes')
+           < bodies[125].index('flag = sh_input74_wait days = 280') < bodies[125].index('sh_bill_ready = yes'),
+           'Input wait must precede the first vote')
+    pieces(triggers['sh_input74_mandate'], 'has_country_flag = sh_trace44_live',
+           'has_country_flag = sh_course48_term','sh_direction41_single = yes',
+           'sh_adopt65_changed = no','flag = sh_consult39_rest value > 70',
+           'has_country_flag = sh_review47_pending','has_country_flag = sh_n71_callback')
+    for key in ('home','lab','edge','exchange'):
+        pieces(triggers['sh_input74_mandate'], 'has_country_flag = sh_aim31_'+key+' has_country_flag = sh_advice39_'+key)
+    for source in (effects['sh_trace44_clear'],effects['sh_end_plan'],bodies[122],bodies[141]):
+        pieces(source, 'remove_country_flag = sh_input74_wait')
+    recovery=effects['sh_d35_arbitrate']
+    pieces(recovery,'has_country_flag = sh_input74_ruler@ruler', 'sh_input74_mandate = yes',
+           'flag = sh_review47_pending days = 1','country_event = { id = sihaiwater.554 }')
+    expect(recovery.index('sh_stage48_prepare sh_course48_short = no') <
+           recovery.index('remove_country_flag = sh_input74_wait') < recovery.index('id = sihaiwater.554')
+           and recovery.count('id = sihaiwater.554') == 1 and 'sh_enact = yes' not in recovery,
+           'Recovered supplies must consume the waiting vote before consideration')
+    pieces(bodies[554], 'sh_adopt65_changed = no','sh_risk46 = { MONTHS = 12 }')
+    # No cross-colony comparison of different professions, partial openings
+    # or idle workers needed for another urgent vacancy.
+    alternate=triggers['sh_staff74_alternative']
+    pieces(alternate,'sh_staff68_gap_$JOB$ = yes','sh_staff68_marginal = { JOB = $JOB$ }',
+           'sh_staff74_spare = { JOB = $JOB$ }')
+    expect(alternate.count('sh_staff74_site_$JOB$ = yes')==2, 'Both sites must qualify')
+    pieces(triggers['sh_staff74_spare'],'NOT = { has_planet_flag = sh_staff68_weak_$JOB$@root }',
+           'include_deprioritized_jobs = no value >= 50','sh_staff46_idle_group = { JOB = $JOB$ }',
+           'sh_staff70_contested_$JOB$ = no')
+    for job in ('miner','farmer','technician'):
+        pieces(triggers['sh_staff74_site_'+job],'sh_staff28_site = { JOB = '+job+' MIN = 50 }')
+    for job in ('artisan','foundry'):
+        pieces(triggers['sh_staff74_site_'+job],'sh_staff31_'+job+' = yes')
+    for key in ('sh_staff28_try','sh_staff31_industry'):
+        pick=effects[key]
+        clean='remove_country_flag = sh_staff74_redirect'
+        expect(pick.index(clean) < pick.index('sh_staff74_alternative') < pick.index('random_owned_colony')
+               < pick.index('sh_staff74_spare') < pick.index('sh_staff28_evaluate') < pick.rindex(clean)
+               and pick.count('sh_staff28_evaluate')==1, 'Review one eligible planet only: '+key)
+    pieces(effects['sh_ore28_start'],'trigger = planet_resource_compare parameters = { resource = minerals type = balance } variable = sh_site74_base')
+    pieces(effects['sh_site74_compare'],'sh_ore28_evidence = yes','sh_ore28_built@from',
+           'job = miner value > sh_ore28_miners','sh_deficit = yes','flag = sh_site74_weak@from days = 1080')
+    expect(effects['sh_dev_compare'].index('sh_site74_compare = yes') <
+           effects['sh_dev_compare'].index('remove_country_flag = sh_gain_'), 'Read colony outcome before learning')
+    pieces(effects['sh_ore28_develop'],'has_carrier_flag = sh_site74_weak@root')
+    pieces(effects['sh_dev_transfer'],'remove_carrier_flag = sh_site74_weak@$WHO$')
+    pieces(effects['sh_dev_clear_site'],'clear_variable = sh_site74_base','clear_variable = sh_site74_now')
+    pieces(bodies[332], 'sh_site60_clear = yes')
+
     for forbidden in ('sh_epoch53_reset','sh_bridge39_forget','sh_aim31_choose','sh_posture42_clear','sh_bill44_clear'):
         expect(forbidden not in bodies[550], 'A load must not replace a saved plan: '+forbidden)
     pieces(effects['sh_bridge39_forget'], 'remove_country_flag = sh_call44_sampled','every_owned_starbase','sh_port51_drop = yes')
@@ -2344,7 +2401,7 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
     expect('sh_access_both@prev' not in effects['sh_request_access'],'Do not pay twice for the same opening')
     pieces(triggers['sh_pass37_consent'],'has_defensive_pact = $PEER$', 'has_non_aggression_pact = $PEER$')
     pieces(effects['sh_route28_send'],'sh_pass37_prefer_lab = { PEER = prev }')
-    pieces(bodies[302],'factor = 1.15 OR = { sh_assured = { PEER = from } sh_rep28_reliable = { PEER = from } }','sh_pass37_interest = { PEER = from }')
+    pieces(bodies[7420],'factor = 1.15 OR = { sh_assured = { PEER = from } sh_rep28_reliable = { PEER = from } }','sh_pass37_interest = { PEER = from }')
     for n in [144,147]:
         pieces(bodies[n],'factor = 0 NOT = { sh_pass37_consent = { PEER = from } }',
                'factor = 0 NOR = { sh_pass37_consent = { PEER = from } sh_route38_exception = yes }',

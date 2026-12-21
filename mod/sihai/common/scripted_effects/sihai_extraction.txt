@@ -1,6 +1,12 @@
 # PLANET, ROOT AI. Reuse one national account and its normal transfer hooks.
 sh_ore28_start = {
     sh_dev_baseline = { PRODUCT = minerals ACCOUNT = minerals }
+    # Baseline precedes any change in designation. A pre-0.74 project has
+    # no such reading and must not learn a site return from national income.
+    export_trigger_value_to_variable = {
+        trigger = planet_resource_compare parameters = { resource = minerals type = balance }
+        variable = sh_site74_base
+    }
     export_trigger_value_to_variable = {
         trigger = num_assigned_jobs
         parameters = { job = miner }
@@ -126,6 +132,9 @@ sh_ore28_develop = {
                 modifier = { factor = 2 planet = { num_assigned_jobs = { job = miner value >= 300 } } }
                 modifier = { factor = 1.4 planet = { sh_ore28_fit = yes } }
                 modifier = { factor = 1.4 planet = { has_any_mining_zone = yes } }
+                # A clean but unproductive expansion loses priority only in
+                # the next funded comparison. A lone candidate stays eligible.
+                modifier = { factor = 0.5 planet = { has_carrier_flag = sh_site74_weak@root } }
                 # Match two observable considerations, not the engine score.
                 # An empty zone slot need not have a usable unlocked zone.
                 modifier = {
@@ -203,6 +212,43 @@ sh_ore28_develop = {
             log = "SIHAI EXTRACTION no project opened \\[Root.GetName]"
         }
         else = { log = "SIHAI EXTRACTION no designation change, budget unavailable \\[Root.GetName]" }
+    }
+}
+
+# Called only at the regular day-540 review on the original, still-owned
+# planet. Do not conflate job count, effective workforce and local balance.
+# Even a clean order does not isolate the district from other local changes.
+sh_site74_compare = {
+    if = {
+        limit = {
+            is_variable_set = sh_site74_base
+            sh_ore28_evidence = yes
+            from = { sh_028_active = yes is_difficulty > 2 }
+        }
+        export_trigger_value_to_variable = {
+            trigger = planet_resource_compare parameters = { resource = minerals type = balance }
+            variable = sh_site74_now
+        }
+        if = {
+            limit = { is_variable_set = sh_site74_now }
+            if = {
+                limit = { check_variable = { which = sh_site74_now value > sh_site74_base } }
+                remove_carrier_flag = sh_site74_weak@from
+                log = "SIHAI74 MINE local balance rose"
+            }
+            else_if = {
+                limit = {
+                    has_carrier_flag = sh_ore28_built@from
+                    num_districts = { type = district_mining value > sh_dev_districts }
+                    num_assigned_jobs = { job = miner value > sh_ore28_miners }
+                    from = { sh_deficit = yes }
+                }
+                remove_carrier_flag = sh_site74_weak@from
+                set_timed_carrier_flag = { flag = sh_site74_weak@from days = 1080 }
+                log = "SIHAI74 MINE more miners without local gain, prefer another site"
+            }
+            else = { log = "SIHAI74 MINE local balance did not rise" }
+        }
     }
 }
 

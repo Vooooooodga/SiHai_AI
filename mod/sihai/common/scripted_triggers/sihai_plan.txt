@@ -1779,3 +1779,38 @@ sh_local45_customs = {
 sh_port51_sample = {
     OR = { has_starbase_flag = sh_port51_shipyard has_starbase_flag = sh_port51_anchorage has_starbase_flag = sh_port61_empty }
 }
+
+# A single annual direction and its still-current advice. Reserve at least
+# the full 65-day debate window before the next consultation can start.
+# The actual bill, policy and project gates remain in .554 and sh_review_bill.
+sh_input74_mandate = {
+    sh_028_active = yes is_nomadic = no is_difficulty > 2
+    has_country_flag = sh_course48_term
+    has_country_flag = sh_trace44_live
+    has_country_flag = sh_consult39_rest
+    timed_flag_days_left = { flag = sh_consult39_rest value > 70 }
+    is_variable_set = sh_trace44_a is_variable_set = sh_trace44_b
+    is_variable_set = sh_trace44_c is_variable_set = sh_trace44_d
+    exists = ruler
+    sh_direction41_single = yes
+    sh_adopt65_changed = no
+    OR = {
+        AND = { is_subject = yes has_country_flag = sh_adopt65_subject }
+        AND = { is_subject = no has_country_flag = sh_adopt65_independent }
+    }
+    NOR = {
+        has_country_flag = sh_review47_pending has_country_flag = sh_vote_open
+        has_country_flag = sh_counting has_country_flag = sh_debate
+        has_country_flag = sh_plan_live has_country_flag = sh_n71_committed
+        has_country_flag = sh_n71_callback has_country_flag = sh_bill44_bound
+        has_country_flag = sh_hold has_country_flag = sh_invested
+        has_country_flag = sh_after_war has_country_flag = sh_reset
+        is_at_war = yes
+    }
+    OR = {
+        AND = { has_country_flag = sh_aim31_home has_country_flag = sh_advice39_home }
+        AND = { has_country_flag = sh_aim31_lab has_country_flag = sh_advice39_lab }
+        AND = { has_country_flag = sh_aim31_edge has_country_flag = sh_advice39_edge }
+        AND = { has_country_flag = sh_aim31_exchange has_country_flag = sh_advice39_exchange }
+    }
+}

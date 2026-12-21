@@ -113,7 +113,7 @@ country_event = {
     }
     immediate = {
         log = "SIHAI JOURNAL visit considered"
-        country_event = { id = sihaiwater.302 scopes = { from = from } }
+        country_event = { id = sihaiwater.7420 scopes = { from = from } }
     }
 }
 country_event = {

@@ -411,6 +411,7 @@ sh_trace44_clear = {
     remove_country_flag = sh_site63_guide_claim
     remove_country_flag = sh_question62_due
     remove_country_flag = sh_review47_pending
+    remove_country_flag = sh_input74_wait
     remove_country_flag = sh_trace44_live
     clear_variable = sh_trace44_a
     clear_variable = sh_trace44_b

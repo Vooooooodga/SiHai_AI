@@ -76,7 +76,12 @@ sh_route28_send = {
         limit = { sh_player28 = yes }
         country_event = { id = sihaiwater.303 days = 5 scopes = { from = root } }
     }
-    else = { country_event = { id = sihaiwater.143 days = 5 scopes = { from = root } } }
+    else = {
+        # Public dispatch only. No recipient decision or acceptance is
+        # assumed. No other contacts or emergency actions are reserved.
+        set_timed_country_flag = { flag = sh_route74_inbound@root days = 6 }
+        country_event = { id = sihaiwater.143 days = 5 scopes = { from = root } }
+    }
 }
 
 # Acknowledge only an actual, addressed update. Never reveal the recipient's

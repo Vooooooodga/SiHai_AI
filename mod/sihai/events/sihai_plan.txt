@@ -10,6 +10,7 @@ country_event = {
         remove_country_flag = sh_new_mandate
         remove_country_flag = sh_bloc_changed
         if = { limit = { has_country_flag = sh_debate } sh_end_plan = yes }
+        remove_country_flag = sh_input74_wait
         if = {
             limit = { has_country_flag = sh_n71_hearing }
             remove_country_flag = sh_n71_hearing
@@ -432,9 +433,10 @@ country_event = {
     id = sihaiwater.141
     hide_window = yes
     is_triggered_only = yes
-    trigger = { has_global_flag = sh_runtime40_ready sh_active = yes OR = { has_country_flag = sh_new_mandate has_country_flag = sh_debate } }
+    trigger = { has_global_flag = sh_runtime40_ready sh_active = yes OR = { has_country_flag = sh_new_mandate has_country_flag = sh_debate has_country_flag = sh_input74_wait } }
     immediate = {
         # A successor cannot inherit an unspent vote or a pending bill.
+        remove_country_flag = sh_input74_wait
         remove_country_flag = sh_new_mandate
         remove_country_flag = sh_bloc_changed
         if = { limit = { has_country_flag = sh_debate } sh_end_plan = yes log = "SIHAI PLAN SPONSOR LEFT" }
@@ -513,6 +515,14 @@ country_event = {
             limit = { has_country_flag = sh_stage48_prepare sh_course48_short = yes }
             if = { limit = { has_country_flag = sh_trace44_live } log = "SIHAI44 STEP prerequisites [This.sh_trace44_a] [This.sh_trace44_b] [This.sh_trace44_c] [This.sh_trace44_d]" }
             log = "SIHAI TASK inputs first [Root.GetName]"
+            # Only this missed FIRST vote can wait for supplies. A reservation,
+            # veto, live bill or occupied voting slot never creates a second roll.
+            if = {
+                limit = { sh_input74_mandate = yes }
+                set_timed_country_flag = { flag = sh_input74_wait days = 280 }
+                set_timed_country_flag = { flag = sh_input74_ruler@ruler days = 280 }
+                log = "SIHAI44 STEP input_wait [This.sh_trace44_a] [This.sh_trace44_b] [This.sh_trace44_c] [This.sh_trace44_d]"
+            }
         }
         else_if = {
             limit = { sh_route50_pause = yes }
@@ -823,6 +833,7 @@ country_event = {
         if = {
             limit = {
                 sh_bill_ready = yes
+                sh_adopt65_changed = no
                 sh_task290_live = no sh_course48_short = no
                 sh_course48_feasible = yes
                 NOR = {

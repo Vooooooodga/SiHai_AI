@@ -148,7 +148,17 @@ country_event = {
             sh_access_public = yes
             has_country_flag = sh_access_out
             has_country_flag = sh_access_to@root
+            has_communications = root
+            # Require exactly one original reason for the invitation.
+            NAND = { has_country_flag = sh_access_trade has_country_flag = sh_access_science }
         }
+        # Do not spend the 320-day inbox lock on a defunct agreement.
+        # The day-97 review must still reassess the same relationship.
+        OR = {
+            AND = { from = { has_country_flag = sh_access_trade } has_commercial_pact = from }
+            AND = { from = { has_country_flag = sh_access_science } has_research_agreement = from }
+        }
+        NOT = { is_at_war_with = from }
         has_communications = from
         has_closed_borders = from
         can_control_access_for = from

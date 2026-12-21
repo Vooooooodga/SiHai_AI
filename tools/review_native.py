@@ -4,9 +4,17 @@ from collections import Counter, defaultdict
 from pathlib import Path
 import re
 
-LINE = re.compile(r'\[(\d+\.\d+\.\d+)\] Log effect, .*?\. SIHAI(39|44|50|71|72|73)? (.+)$')
-SESSION = re.compile(r'(?:START (0\.72\.[01]|0\.73\.0) single player|NATIVE RESUME (0\.72\.[01]|0\.73\.0))')
+LINE = re.compile(r'\[(\d+\.\d+\.\d+)\] Log effect, .*?\. SIHAI(39|44|50|71|72|73|74)? (.+)$')
+SESSION = re.compile(r'(?:START (0\.72\.[01]|0\.7[34]\.0) single player|NATIVE RESUME (0\.72\.[01]|0\.7[34]\.0))')
 PACT = re.compile(r'PACT (?:signed (?:commercial|research|non_aggression|defensive|migration)|ended commercial)')
+STEP = set(("annual counting defence deferred direction_ended expired feasible forecast hold "
+            "input_lapsed input_ready input_wait invested investment_busy jobs no_direction "
+            "no_project noncivil prerequisites prior_lock queue reopened reserve_choice "
+            "reserve_lock reserved submitted survival treasury unresolved vote withdrawn").split())
+STAFF = re.compile(r'STAFF (?:miner|farmer|technician|artisan|foundry) alternate colony selected')
+MINE = {'MINE local balance rose', 'MINE local balance did not rise',
+        'MINE more miners without local gain, prefer another site',
+        'MINE local trend missing or conflicts with national income'}
 LAB_START = {'engineering', 'society', 'combined'}
 LAB_REVIEW = {'output_up', 'output_band', 'output_down', 'missing_base',
               'small_base', 'missing_output', 'field_unavailable'}
@@ -18,7 +26,7 @@ AXES = dict(civic='home', lab='lab', site='edge', claim='edge', firm='exchange',
 WAR = set('guard relief press repair supply hold prepare'.split())
 CIVIL = set(AXES.values()) | set('cover_energy cover_food cover_minerals cover_consumer_goods'.split())
 TRACK = {('71','PROPOSAL'),('71','CIVIL'),('39','ADVICE'),('39','VETO'),
-         ('44','SELECT'),('44','ENACT'),('44','CHECKPOINT'),('72','HEARING'),
+         ('44','STEP'),('44','SELECT'),('44','ENACT'),('44','CHECKPOINT'),('72','HEARING'),
          ('72','INQUIRY'),('50','OBS'),('73','LAB'),('73','CIVIC')}
 
 
@@ -112,6 +120,51 @@ def signal_context(core, when, tag, detail):
     return 'observed'
 
 
+def input_path(batch):
+    """Require the ordered evidence from a single epoch, including signoff."""
+    events = [(d,v) for d,k,v in batch if k == 'STEP']
+    names = [v for d,v in events]
+    if not any(v == 'prerequisites' or v.startswith('input_') for v in names):
+        return None
+    if sum(k == 'PROPOSAL' for d,k,v in batch) != 1:
+        return 'no_unique_origin'
+    if names.count('prerequisites') != 1 or names.count('annual') != 1:
+        return 'check_first_hearing'
+    if 'input_wait' not in names:
+        return 'no_wait_recorded'
+    if (names.count('input_wait') != 1 or names[:3] != ['annual','prerequisites','input_wait']
+            or len({d for d,v in events[:3]}) != 1):
+        return 'check_wait_order'
+    state = [v for v in names if v in ('input_ready','input_lapsed')]
+    if len(state) > 1 or names.count('reopened') > 1 or names.count('submitted') > 1:
+        return 'check_repeated_vote'
+    votes = sum(k == 'ENACT' for d,k,v in batch)
+    if state != ['input_ready']:
+        if votes or any(v in names for v in ('reopened','submitted')):
+            return 'check_unexpected_activity'
+        if state:
+            return 'mandate_lapsed'
+        return 'withdrawn' if {'withdrawn','direction_ended'}.intersection(names) else 'no_resume_seen'
+    i = names.index('input_ready')
+    if i != 3 or not 0 <= events[i][0] - events[2][0] < 280:
+        return 'check_resume_window'
+    if 'reopened' not in names:
+        if 'submitted' in names or votes:
+            return 'check_unpaired_submission'
+        return 'still_blocked' if {'expired','investment_busy'}.intersection(names) else 'no_slot_result'
+    if names[i+1] != 'reopened' or events[i+1][0] != events[i][0]:
+        return 'check_reopening'
+    if 'submitted' not in names:
+        return 'check_unpaired_enactment' if votes else 'no_submission_seen'
+    if events[names.index('submitted')][0] != events[i][0]:
+        return 'check_submission_day'
+    if not votes:
+        return 'submitted_no_enactment_seen'
+    if votes != 1 or any(d < events[i][0] for d,k,v in batch if k == 'ENACT'):
+        return 'check_enactment'
+    return 'enactment_observed'
+
+
 def review(path):
     if path.name != 'game.log' or path.is_symlink() or not path.is_file():
         raise ValueError('Provide one regular game.log')
@@ -122,6 +175,9 @@ def review(path):
     pacts = Counter()
     late = Counter()
     signals = Counter()
+    decisions = Counter()
+    inputs = Counter()
+    steps = Counter()
     with path.open(encoding='utf-8-sig') as stream:
         for num, raw in enumerate(stream,1):
             match = LINE.search(raw.rstrip())
@@ -140,6 +196,12 @@ def review(path):
                 counts['date_rollback_without_load_marker'] += 1
             previous = when
             cells = text.split()
+            if version == '74':
+                if STAFF.fullmatch(text) or text in MINE:
+                    decisions[epoch,text] += 1
+                else:
+                    counts['unrecognised_74_record'] += 1
+                continue
             if version == '73' and cells and cells[0] in ('PACT','CIVIC_LATE'):
                 # Only allow fixed callback labels. Never echo country details
                 # or pair anonymous events with a previous bill.
@@ -158,17 +220,26 @@ def review(path):
                 counts['unkeyed_'+text.replace(' ','_')] += 1
                 continue
             if (len(cells) < 5 or not all(ID.fullmatch(c) for c in cells[-4:])
+                    or (cells[0] == 'STEP' and (len(cells) != 6 or cells[1] not in STEP))
                     or (version == '73' and (len(cells) != 6 or cells[1] not in SIGNALS[cells[0]]))):
                 counts['malformed_line'] += 1
                 print('Malformed native record at line',num)
                 continue
             key = tuple(int(c.split('.')[0]) for c in cells[-4:])
             rows[epoch,key].append((when,cells[0],' '.join(cells[1:-4])))
-    if not epoch or not (rows or pacts or late):
-        raise ValueError('Missing supported 0.72.x/0.73.0 session marker or native records')
+    if not epoch or not (rows or pacts or late or decisions):
+        raise ValueError('Missing supported 0.72.x/0.73.0/0.74.0 session marker or native records')
     for (epoch_id,key), batch in rows.items():
         # Diagnostic observations cannot authorize, promote or rescind a bill.
-        core = [row for row in batch if row[1] not in SIGNALS]
+        core = [row for row in batch if row[1] not in SIGNALS and row[1] != 'STEP']
+        for step in set(v for d,k,v in batch if k == 'STEP'):
+            steps[epoch_id,step] += 1
+        path_result = input_path(batch)
+        if path_result:
+            inputs[epoch_id,path_result] += 1
+        if not core and all(k == 'STEP' for d,k,v in batch):
+            counts['steps_without_origin'] += 1
+            continue
         result = classify(core)
         counts[result] += 1
         print(epoch_id, *key, result, ' | '.join(f'{d-batch[0][0]:+d} {t} {v}'.rstrip() for d,t,v in batch))
@@ -185,6 +256,12 @@ def review(path):
     print('Observed records only. Missing evidence is not a failed order. No engine result inferred.')
     for name, count in sorted(counts.items()):
         print(name,count)
+    for (segment,step), count in sorted(steps.items()):
+        print('epoch',segment,'STEP',step,'distinct tickets',count)
+    for (segment,status), count in sorted(inputs.items()):
+        print('epoch',segment,'INPUT path',status,count)
+    for (segment,decision), count in sorted(decisions.items()):
+        print('epoch',segment,decision,'unkeyed observations',count)
     if signals:
         print('Distinct ticket observations per epoch and signal. Not project outcomes.')
         for (segment,tag,detail,context), count in sorted(signals.items()):

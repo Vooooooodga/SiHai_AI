@@ -18,13 +18,45 @@ country_event = {
     immediate = {
         if = {
             limit = { sh_028_active = yes }
+            remove_country_flag = sh_route74_signed@from
+            set_timed_country_flag = { flag = sh_route74_signed@from days = 110 }
             country_event = { id = sihaiwater.302 days = 100 scopes = { from = from } }
         }
-        else = { from = { country_event = { id = sihaiwater.302 days = 100 scopes = { from = root } } } }
+        else = {
+            from = {
+                remove_country_flag = sh_route74_signed@root
+                set_timed_country_flag = { flag = sh_route74_signed@root days = 110 }
+                country_event = { id = sihaiwater.302 days = 100 scopes = { from = root } }
+            }
+        }
     }
 }
 country_event = {
     id = sihaiwater.302
+    hide_window = yes
+    is_triggered_only = yes
+    # A research agreement alone cannot rescue a lapsed commercial
+    # invitation. A rapid re-sign starts its own 100-day wait. Pre-0.74
+    # callbacks have no age marker and must still have a commercial pact.
+    trigger = {
+        has_global_flag = sh_runtime40_ready
+        sh_028_active = yes
+        exists = from
+        from = { sh_player28_peer = yes }
+        has_commercial_pact = from
+        NOT = {
+            AND = {
+                has_country_flag = sh_route74_signed@from
+                timed_flag_days_left = { flag = sh_route74_signed@from value > 10 }
+            }
+        }
+    }
+    immediate = { country_event = { id = sihaiwater.7420 scopes = { from = from } } }
+}
+
+# Entry from a still valid commercial appointment or a research visit.
+country_event = {
+    id = sihaiwater.7420
     hide_window = yes
     is_triggered_only = yes
     trigger = {

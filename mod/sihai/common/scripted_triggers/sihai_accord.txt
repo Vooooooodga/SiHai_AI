@@ -78,6 +78,12 @@ sh_access_candidate = {
             sh_disputed = { PEER = prev }
             has_country_flag = sh_suspension@prev
             has_country_flag = sh_former@prev
+            # The bilateral roll also binds annual offers, including a
+            # decision to wait. Exclude only this peer before the draw.
+            has_country_flag = sh_journal59_offer@prev
+            # An incoming proposal is already addressed to us. Avoid
+            # crossing it during the five days before inbox processing.
+            has_country_flag = sh_route74_inbound@prev
             has_country_flag = sh_access_backoff@prev
             has_country_flag = sh_recent_gate@prev
             has_country_flag = sh_access_one@prev

@@ -280,6 +280,46 @@ sh_staff46_idle_group = {
     }
 }
 
+# PLANET under ROOT employer. Use only together with the matching ordinary
+# or industrial site check. An ample but shared pool of protected civilians
+# alone cannot displace an eligible site. Require actual unemployed labour.
+sh_staff74_spare = {
+    NOT = { has_planet_flag = sh_staff68_weak_$JOB$@root }
+    free_jobs_of_type = { job = $JOB$ include_deprioritized_jobs = no value >= 50 }
+    sh_staff46_idle_group = { JOB = $JOB$ }
+    sh_staff70_contested_$JOB$ = no
+}
+
+# Both the weak and the replacement site require >= 50 vacancies here,
+# even when the ordinary miner fallback permits a smaller residual opening.
+# Preserve the artisan input gate and the two different holding exclusions.
+sh_staff74_site_miner = { sh_staff28_site = { JOB = miner MIN = 50 } }
+sh_staff74_site_farmer = { sh_staff28_site = { JOB = farmer MIN = 50 } }
+sh_staff74_site_technician = { sh_staff28_site = { JOB = technician MIN = 50 } }
+sh_staff74_site_artisan = { sh_staff31_artisan = yes }
+sh_staff74_site_foundry = { sh_staff31_foundry = yes }
+
+# ROOT country. Once per decision, never scan the empire from each candidate.
+# A previously marginal world must still qualify. The second pass requires a
+# different site because sh_staff74_spare excludes marginal employers.
+sh_staff74_alternative = {
+    sh_staff68_gap_$JOB$ = yes
+    any_owned_colony = {
+        exists = planet
+        planet = {
+            sh_staff68_marginal = { JOB = $JOB$ }
+            sh_staff74_site_$JOB$ = yes
+        }
+    }
+    any_owned_colony = {
+        exists = planet
+        planet = {
+            sh_staff74_site_$JOB$ = yes
+            sh_staff74_spare = { JOB = $JOB$ }
+        }
+    }
+}
+
 # PLANET. A full review can also fill another local job. Compare two
 # eligible sets, counting a worker able to do either job only once.
 # Callers have already required 50 qualified residents for the requested

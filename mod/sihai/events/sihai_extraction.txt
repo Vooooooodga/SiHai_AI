@@ -80,6 +80,9 @@ planet_event = {
         if = {
             limit = {
                 from = { sh_ore28_funds = yes }
+                # Recheck the same job-review exclusion as at project start.
+                # Only the extra budget is withheld, never the day-540 review.
+                sh_site60_clear = yes
                 has_current_purge = no
                 planet_devastation < 10
                 OR = {
