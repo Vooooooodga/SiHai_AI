@@ -1,11 +1,13 @@
 # 四海 AI · Windows 试玩
 
-**修订版 0.61.1 默认简体中文。** 保持 Steam 在线，退出游戏。[下载 Windows x64 试玩包](https://raw.githubusercontent.com/Vooooooodga/SiHai_AI/main/playtest/SihaiAI-Windows-x64.zip)，完整解压到新文件夹，例如 `D:\Games\Sihai611`。
+**0.62.0 默认简体中文。** 保持 Steam 在线，退出游戏。[下载 Windows x64 试玩包](https://raw.githubusercontent.com/Vooooooodga/SiHai_AI/main/playtest/SihaiAI-Windows-x64.zip)，完整解压到新文件夹，例如 `D:\Games\Sihai62`。
 
 **每次玩都双击新文件夹里的 `SihaiAI.exe`。** 在《群星》主菜单选“新游戏”或“载入游戏”。0.26 的单机非铁人本地档也从这里选。自动打开的窗口留着即可。
+
+如果主菜单仍是英文，先确认打开的是新文件夹里的程序。反馈时请注明是整个游戏、四海消息，还是启动窗口显示英文。
 
 菜单显示的是原档。覆盖或删除直接生效，是否备份由你决定。四海不自动备份，默认请求关闭自动存档，退出前记得保存。
 
 适用于 Windows 10/11 x64、Steam《群星》4.6.2（9281）和已开启距离矩阵的[多线程插件 v1.2.0](https://github.com/tom63001/TrueMultiThreadingStellaris/releases/tag/v1.2.0)。不需安装 Rust、改播放集或改存档名。
 
-0.61.1 尚未在 Windows 实机验证。仅适用于普通本地 NTFS 路径，暂不支持 OneDrive 重定向、其他必需 Mod 或云档。升级后难度规则可能改变。游戏里未出现四海运行确认时请从菜单退出。等启动窗口关闭再清理文件。[故障和回退说明](PLAYTEST.zh.md)
+0.62.0 尚未在 Windows 实机验证。仅适用于普通本地 NTFS 路径，暂不支持 OneDrive 重定向、其他必需 Mod 或云档。升级后难度规则可能改变。游戏里未出现四海运行确认时请从菜单退出。等启动窗口关闭再清理文件。[故障和回退说明](PLAYTEST.zh.md)
