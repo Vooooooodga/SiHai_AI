@@ -62,6 +62,15 @@ sh_dev_same = {
 sh_dev_funding = {
     has_country_flag = sh_dev_grant
     has_country_flag = sh_dev_live
+    # Never let a still-live grant compete with a different emergency
+    # focus. The original grant clock keeps running during a suspension.
+    OR = {
+        sh_focus34_exclusive = no
+        AND = { has_country_flag = sh_dev_energy has_country_flag = sh_make_energy }
+        AND = { has_country_flag = sh_dev_minerals has_country_flag = sh_make_minerals }
+        AND = { has_country_flag = sh_dev_food has_country_flag = sh_make_food }
+        AND = { has_country_flag = sh_dev_consumer_goods has_country_flag = sh_make_consumer_goods }
+    }
     sh_project_safe = yes
     is_difficulty > 2
     sh_committed_build = no

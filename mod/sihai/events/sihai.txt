@@ -19,7 +19,7 @@ country_event = {
         if = {
             limit = { years_passed < 1 NOT = { has_global_flag = sh_boot_registered } }
             set_timed_global_flag = { flag = sh_boot_registered days = 3 }
-            log = "SIHAI REGISTER 0.36.0 first eligible AI"
+            log = "SIHAI REGISTER 0.37.0 first eligible AI"
         }
     }
 }
@@ -460,6 +460,17 @@ country_event = {
             remove_country_flag = sh_fc28_verify@from
             sh_bond28_stop = { PEER = from }
             sh_campaign_recheck = yes
+            # Only an actual opposing war leader can trigger this request.
+            if = {
+                limit = {
+                    is_nomadic = no is_at_war = yes sh_mode30_war = yes
+                    has_country_flag = sh_mode30_valid
+                    NOT = { has_country_flag = sh_war37_review }
+                }
+                set_timed_country_flag = { flag = sh_war37_review days = 90 }
+                run_ai_strategic_war_data = yes
+                log = "SIHAI WAR strategic review requested [Root.GetName]"
+            }
         }
         else = { sh_cancel_campaign = yes }
         sh_reopen = yes

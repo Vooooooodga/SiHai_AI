@@ -29,3 +29,16 @@ rustc --edition 2021 -D warnings sidecar/planner.rs -o "$out/planner"
 年度日志以 end34 收尾，必须有六个字段。focus_energy 等值说明当前紧急重点也通过了对应生产条件，focus_blocked 表示两者不符，focus_free 表示未使用紧急互斥。Rust 会标出有两个月风险却未启用紧急重点的记录，供复核。优先项通过检查后还需看实际收入，不能据此推断工作岗位、订单或资源已经到位。
 
 仍接受旧版 end 结尾的四列或五列记录。以 0.32.0 两局实机日志核对，35 条与 7 条的输出分别与仓库旧表逐字节相同。六列格式尚缺实机样本。
+
+## 0.37.0 生产规则生成器
+
+strategy.rs 在打包前按前置依赖顺序生成四条生产路线。它仅读取编译时定义的任务，检查重复节点和环，向标准输出生成 P 社脚本。游戏会根据当时的本国收支判断缺口。此工具和读取年度日志的 planner.rs 独立，不能把复核结果写回战役。玩家无需运行两者。
+
+在仓库根目录复核生成文件：
+
+```sh
+out=$(mktemp -d)
+rustc --edition 2021 -D warnings sidecar/strategy.rs -o "$out/strategy"
+"$out/strategy" > "$out/expected.txt"
+cmp "$out/expected.txt" mod/sihai/common/scripted_triggers/sihai_prerequisites.txt
+```

@@ -2,9 +2,13 @@
 
 面向《群星》4.6.2。**0.33.0 和 0.34.0 仅静态检查。0.32.0 已从 0.31.0 测试档续局，后续重载有一条未归因的舰队错误，暂停试玩升级。0.31.0 已在 Mac 上从 0.29.0 隔离档续玩。0.30.0 已从 0.29.0 隔离测试档续局。0.29.0 已测 Mac 续局与重载，待测战争和旧版回退。0.28.50 已从 0.28.48 隔离副本续局。0.28.49 未独立实测。0.28.48 已测 Mac 隔离续局、另存与重载。0.28.41 至 0.28.47 未单独实测，从 0.26.0 升级仍待验证。** 旧战役请保留原播放集和原存档。
 
-[65 项需求与 255 份 TXT 对照](https://github.com/Vooooooodga/SiHai_AI/blob/main/research/IMPLEMENTATION.zh.md) · [Windows 模组库排查](https://github.com/Vooooooodga/SiHai_AI/blob/main/playtest/WINDOWS.zh.md)
+[65 项需求与 256 份 TXT 对照](https://github.com/Vooooooodga/SiHai_AI/blob/main/research/IMPLEMENTATION.zh.md) · [Windows 模组库排查](https://github.com/Vooooooodga/SiHai_AI/blob/main/playtest/WINDOWS.zh.md)
 
 0.26.0 朋友包仍保留在 `b0fe3b6` 的 123 个游戏文件。[600 星测试](research/LIVE-M4.zh.md)使用修订前的 f40001b。0.26.0 修正过清理旧情报的调用，改后未复测。Windows 用户曾反馈 0.25.0 在模组库未显示，仍待独立复核。
+
+## 0.37.0 生产前置条件和战时复查
+
+Rust 在打包前展开四条资源路线，游戏内继续由有限状态机判断何时允许执行。开战时可请求一次原版攻防重评。方阵学说和矿区续款补充冲突检查。[实测范围与限制](research/INTEGRATION-0370.zh.md)
 
 ## 0.36.0 共用主状态和行动权限
 

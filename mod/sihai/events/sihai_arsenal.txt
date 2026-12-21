@@ -66,6 +66,9 @@ country_event = {
                 sh_service28_pair = yes
                 any_war = { has_war_flag = sh_service28_read@root sh_campaign_opposed = yes }
                 sh_mode30_defence = yes
+                # A different military policy may have reserved this turn.
+                # Do not charge a full refit interval for an inadmissible review.
+                sh_policy36_forces = yes
                 sh_refit_means = yes
             }
             # Charge an admitted review even if keeping the current design.

@@ -25,6 +25,7 @@ sh_ore28_case = {
     }
 }
 sh_ore28_room = {
+    sh_task290_busy = no
     sh_executive_room = yes
     NOR = {
         has_country_flag = sh_caution
@@ -149,6 +150,12 @@ sh_ore28_existing = {
 # Match the national budget's actual affordability checks before using the
 # action slot for a budget-only request. No promise of a particular order.
 sh_ore28_funds = {
+    # Day 180 can straddle a new annual focus. Recheck before renewing
+    # an outstanding request without rejecting this mine's own account.
+    sh_mode30_supply = yes
+    sh_task290_live = no
+    sh_task290_busy = no
+    has_country_flag = sh_make_minerals
     sh_028_active = yes
     sh_project_safe = yes
     sh_urgent_front = no

@@ -1056,6 +1056,15 @@ def check_reports(base, local, events, links, ids, docs):
             expect('sh_mode30_civil = yes' in rule, 'Peacetime dispatch requires civil eligibility')
         if 'sihai_muster30_' in key:
             expect('sh_mode30_muster = yes' in rule, 'Muster budget requires a current objective')
+    pieces37 = triggers['sh_chain37_open']
+    for token in ('sh_028_active = yes','sh_mode30_supply = yes','sh_mode30_alarm = no','sh_prep48_inputs = yes','sh_task290_busy = no'):
+        expect(token in pieces37, 'Missing dependency gate '+token)
+    for role in ('energy','minerals','food','hulls','organics','consumer_goods'):
+        branch=triggers['sh_target_'+role]
+        expect('sh_chain37_'+role+' = yes' in branch and 'sh_chain37_active = no' in branch,
+               'Missing production path '+role)
+        expect('sh_chain37_open = yes' in triggers['sh_chain37_'+role], 'Unscoped planning task '+role)
+    expect('sh_chain37_active = no' in triggers['sh_target_home'],'Mixed reserve must yield to specific input')
     print('Budget gates:',len(budget))
     bodies = {}
     for kind,body,depth in blocks(events):
@@ -1347,6 +1356,10 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
            'has_country_flag = sh_appeal48_owned@from')
     expect('sh_end_unilateral' not in bodies[520] and 'sh_appeal48_begin' not in bodies[520], 'No recursive appeal')
     print('Annual goals, defensive rally, player reply and bilateral review guards checked')
+    pieces(bodies[125],'OR = { sh_task290_live = no sh_task290_crisis = yes }')
+    pieces(bodies[8],'exists = from is_at_war_with = from','sh_campaign_recheck = yes',
+           'sh_war37_review days = 90 } run_ai_strategic_war_data = yes')
+    expect(state_text.count('run_ai_strategic_war_data = yes') == 1,'War review outside entry callback')
     own=effects['sh_aim31_choose']
     for key in ['edge','exchange']:
         gate='sh_direction36_'+key+'_open'

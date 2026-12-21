@@ -382,7 +382,12 @@ country_event = {
     id = sihaiwater.125
     hide_window = yes
     is_triggered_only = yes
-    trigger = { sh_active = yes is_nomadic = no NOT = { has_country_flag = sh_cycle_lock } }
+    trigger = {
+        sh_active = yes is_nomadic = no NOT = { has_country_flag = sh_cycle_lock }
+        # Preserve a late commitment across the annual boundary. The monthly
+        # crisis handler still owns cancellation and the original review runs.
+        OR = { sh_task290_live = no sh_task290_crisis = yes }
+    }
     immediate = {
         set_timed_country_flag = { flag = sh_cycle_lock days = 320 }
         sh_focus34_year = yes
@@ -474,6 +479,17 @@ country_event = {
         else_if = { limit = { sh_bill_ready = yes } sh_propose = yes if = { limit = { OR = { has_country_flag = sh_bill_lab has_country_flag = sh_bill_civic has_country_flag = sh_bill_firm has_country_flag = sh_bill_pact has_country_flag = sh_bill_site has_country_flag = sh_bill_claim } } sh_review_bill = yes } }
         if = { limit = { has_country_flag = sh_stage48_defend } sh_rally48_try = yes }
         else_if = { limit = { sh_mode30_muster = yes has_country_flag = sh_w30_muster } sh_rally48_try = yes }
+        # Record the selected prerequisite separately from the annual frame.
+        if = {
+            limit = { sh_chain37_active = yes }
+            if = { limit = { sh_target_energy = yes } log = "SIHAI INPUT energy [Root.GetName]" }
+            else_if = { limit = { sh_target_minerals = yes } log = "SIHAI INPUT minerals [Root.GetName]" }
+            else_if = { limit = { sh_target_food = yes } log = "SIHAI INPUT food [Root.GetName]" }
+            else_if = { limit = { sh_target_consumer_goods = yes } log = "SIHAI INPUT consumer_goods [Root.GetName]" }
+            else_if = { limit = { sh_target_hulls = yes } log = "SIHAI INPUT hulls [Root.GetName]" }
+            else_if = { limit = { sh_target_organics = yes } log = "SIHAI INPUT organics [Root.GetName]" }
+            else = { log = "SIHAI INPUT unavailable [Root.GetName]" }
+        }
         # Scope is always this AI. No peer identities or hidden foreign data.
         if = {
             limit = { sh_028_active = yes is_difficulty > 2 has_country_flag = sh_mode30_valid }

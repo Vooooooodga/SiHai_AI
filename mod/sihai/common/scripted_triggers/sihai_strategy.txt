@@ -250,6 +250,7 @@ sh_line_evidence = {
     }
 }
 sh_can_reform_line = {
+    NOT = { has_country_flag = sh_d35_refit_wait }
     sh_mode30_war = yes
     sh_line_adaptation = yes
     sh_policy_room = yes
