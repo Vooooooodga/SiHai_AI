@@ -52,3 +52,37 @@ sh_hazard_belligerent = {
         root = { has_country_flag = sh_hazard_belligerent@prev has_communications = prev }
     }
 }
+
+# Second sighting of the same power. A nearby system without an owned
+# colony is not evidence that our population is directly exposed.
+sh_hazard39_colony = {
+    sh_hazard_observer = yes
+    from = {
+        any_controlled_fleet = {
+            sh_inside = yes
+            is_owned_by = prev
+            exists = solar_system
+            solar_system = {
+                any_system_planet = {
+                    is_colony = yes
+                    is_owned_by = root
+                }
+            }
+        }
+    }
+}
+# No new budget bucket. Keep confirmed local danger ahead of historical
+# losses and never turn either into permission to spend on its own.
+sh_war39_replacement = {
+    has_country_flag = sh_war39_rebuild
+    NOT = { has_country_flag = sh_hazard39_exposed }
+    used_naval_capacity_percent < 0.75
+    is_at_war = yes
+    sh_mode30_war = yes
+    sh_rationing = no
+    has_monthly_income = { resource = energy value > 0 }
+    OR = {
+        AND = { country_uses_bio_ships = yes has_monthly_income = { resource = food value > 0 } }
+        AND = { country_uses_bio_ships = no has_monthly_income = { resource = alloys value > 0 } }
+    }
+}

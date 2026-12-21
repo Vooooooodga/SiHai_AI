@@ -62,6 +62,13 @@ country_event = {
         if = {
             limit = {
                 sh_refit28_room = yes
+                # Day 389. Reassess damage now. Do not let a stale early
+                # survey postpone a fleet refit in an already recovered state.
+                NOT = {
+                    has_country_flag = sh_after_war
+                    has_country_flag = sh_civilian_rebuild
+                    sh_restore39_damage = yes
+                }
                 sh_executive_room = yes
                 NOT = { has_country_flag = sh_access_lock }
                 sh_yard_alternative = yes
@@ -75,6 +82,14 @@ country_event = {
                 42 = {
                     modifier = { factor = 0 NOT = { has_country_flag = sh_refit28_candidate } }
                     modifier = { factor = 2 used_naval_capacity_percent >= 0.8 }
+                    # Verified completion of an earlier matched order.
+                    # At low strength retain the incentive to replace hulls.
+                    modifier = {
+                        factor = 1.25
+                        is_difficulty > 3
+                        has_country_flag = sh_refit39_completed
+                        used_naval_capacity_percent >= 0.65
+                    }
                     modifier = { factor = 0.6 used_naval_capacity_percent < 0.5 }
                     set_timed_country_flag = { flag = sh_refit28_upgrade days = 90 }
                     set_timed_country_flag = { flag = sh_pace days = 90 }
@@ -83,6 +98,13 @@ country_event = {
                 38 = {
                     modifier = { factor = 0 sh_refit28_replace = no }
                     modifier = { factor = 2 used_naval_capacity_percent < 0.5 }
+                    modifier = {
+                        factor = 1.2
+                        is_difficulty > 3
+                        has_country_flag = sh_refit39_delivered
+                        used_naval_capacity_percent < 0.65
+                        NOT = { has_country_flag = sh_front41_unfilled }
+                    }
                     modifier = {
                         factor = 1.35
                         is_difficulty > 3
@@ -130,7 +152,17 @@ ship_event = {
                 set_timed_country_flag = { flag = sh_refit28_launch days = 410 }
                 log = "SIHAI REFIT hull launched before review"
             }
-            else = { log = "SIHAI REFIT postwar hull launched" }
+            else = {
+                # Only a launch during the priority window. A later launch
+                # neither proves failure nor earns supply-chain credit.
+                if = {
+                    limit = { has_country_flag = sh_refit28_build }
+                    remove_country_flag = sh_refit39_completed
+                    remove_country_flag = sh_refit39_delivered
+                    set_timed_country_flag = { flag = sh_refit39_delivered days = 4320 }
+                }
+                log = "SIHAI REFIT postwar hull launched"
+            }
             remove_country_flag = sh_refit28_build
             remove_country_flag = sh_refit28_watch
         }
@@ -183,6 +215,9 @@ ship_event = {
             owner = {
                 remove_country_flag = sh_refit28_track
                 remove_country_flag = sh_refit28_other
+                remove_country_flag = sh_refit39_delivered
+                remove_country_flag = sh_refit39_completed
+                set_timed_country_flag = { flag = sh_refit39_completed days = 4320 }
                 log = "SIHAI REFIT ordered hull upgrade completed"
             }
         }

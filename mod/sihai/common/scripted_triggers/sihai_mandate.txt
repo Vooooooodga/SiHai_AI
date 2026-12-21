@@ -8,7 +8,16 @@ sh_mandate28_scrutiny = {
     exists = ruler
     exists = ruler.pop_faction
     NOT = { has_valid_civic = civic_shadow_council }
-    OR = { has_country_flag = sh_bill_site has_country_flag = sh_bill_claim has_country_flag = sh_bill_pact }
+    OR = {
+        has_country_flag = sh_bill_site
+        has_country_flag = sh_bill_claim
+        has_country_flag = sh_bill_pact
+        AND = {
+            OR = { has_ethic = ethic_fanatic_egalitarian has_valid_civic = civic_parliamentary_system }
+            OR = { has_country_flag = sh_bill_lab has_country_flag = sh_bill_civic has_country_flag = sh_bill_firm }
+            OR = { has_country_flag = sh_bloc_changed has_country_flag = sh_previous_shortfall }
+        }
+    }
     OR = {
         AND = {
             OR = { has_valid_civic = civic_parliamentary_system is_egalitarian = yes }
@@ -20,6 +29,7 @@ sh_mandate28_scrutiny = {
 
 # Re-evaluate one and the same proposal, including all original legal tests.
 sh_mandate28_still_valid = {
+    sh_cab39_objection = no
     sh_028_active = yes
     sh_electorate = yes
     is_democratic_authority = yes
@@ -32,6 +42,9 @@ sh_mandate28_still_valid = {
         ruler.pop_faction = { faction_approval >= 0.5 }
         AND = {
             ruler.pop_faction = { faction_approval >= 0.35 }
+            # A strong equality mandate cannot use reserves to bypass
+            # opposition by the sponsoring faction.
+            NOT = { has_ethic = ethic_fanatic_egalitarian }
             has_resource = { type = energy amount > 750 }
             has_monthly_income = { resource = energy value > 4 }
             NOT = { has_country_flag = sh_previous_shortfall }

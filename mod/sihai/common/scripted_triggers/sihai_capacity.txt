@@ -90,8 +90,26 @@ sh_cap28_worker = {
         }
     }
 }
+# Three distinct pools of 50 must be feasible, even when a group qualifies
+# for multiple jobs. Singles are checked by sh_cap28_worker. Each pair
+# needs a union of 100 and the whole lab needs a union of 150.
+sh_lab39_pair = {
+    count_owned_pop_amount = {
+        count >= 100
+        limit = {
+            is_unemployed = yes
+            is_being_assimilated = no
+            OR = { can_work_specific_job = $FIRST$ can_work_specific_job = $SECOND$ }
+            prev = { habitability = { who = prev value >= 0.65 } }
+        }
+    }
+}
 sh_cap28_site = {
-    NOT = { has_planet_flag = sh_jobs47_idle@root }
+    NOR = {
+        has_planet_flag = sh_jobs47_idle@root
+        has_planet_flag = sh_staff29_hold
+        has_planet_flag = sh_jobs47_pending
+    }
     is_colony = yes
     is_owned_by = root
     is_controlled_by = root
@@ -128,9 +146,26 @@ sh_cap28_site = {
             root = { sh_cap28_lab = yes }
             num_buildings = { type = building_research_lab_1 disabled = no in_construction = no value >= 1 }
             total_workforce_with_job_tag = { tags = { research } value > 0 }
+            num_unemployed >= 150
             sh_cap28_worker = { JOB = engineer }
             sh_cap28_worker = { JOB = physicist }
             sh_cap28_worker = { JOB = biologist }
+            count_owned_pop_amount = {
+                count >= 150
+                limit = {
+                    is_unemployed = yes
+                    is_being_assimilated = no
+                    OR = {
+                        can_work_specific_job = engineer
+                        can_work_specific_job = physicist
+                        can_work_specific_job = biologist
+                    }
+                    prev = { habitability = { who = prev value >= 0.65 } }
+                }
+            }
+            sh_lab39_pair = { FIRST = engineer SECOND = physicist }
+            sh_lab39_pair = { FIRST = engineer SECOND = biologist }
+            sh_lab39_pair = { FIRST = physicist SECOND = biologist }
         }
     }
 }

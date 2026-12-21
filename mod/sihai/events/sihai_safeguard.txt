@@ -18,6 +18,7 @@ country_event = {
         if = {
             limit = { sh_safeguard_room = yes from = { sh_safeguard_peer = yes } }
             set_timed_country_flag = { flag = sh_counter28_rest@from days = 1800 }
+            sh_conf39_review = yes
             set_timed_country_flag = { flag = sh_counter28_wait days = 720 }
             random_list = {
                 46 = {

@@ -9,6 +9,7 @@ sh_staff28_try = {
                 factor = 1.7
                 planet = { has_planet_flag = sh_jobs42_need_$JOB$@root }
             }
+            modifier = { factor = 1.45 planet = { sh_staff39_$JOB$ = yes } }
             # Do not prefer a residual vacancy over a full opening.
             modifier = { factor = 0.25 planet = { free_jobs_of_type = { job = $JOB$ include_deprioritized_jobs = no value < 50 } } }
             modifier = { factor = 2 planet = { free_jobs_of_type = { job = $JOB$ include_deprioritized_jobs = no value >= 100 } } }
@@ -31,6 +32,7 @@ sh_staff31_industry = {
             }
             modifier = { factor = 2 planet = { free_jobs_of_type = { job = $JOB$ include_deprioritized_jobs = no value >= 100 } } }
             modifier = { factor = 1.35 planet = { has_designation = $TYPE$ } }
+            modifier = { factor = 1.45 planet = { sh_staff39_industry = { JOB = $JOB$ } } }
             modifier = {
                 factor = 1.55
                 root = { has_country_flag = sh_make_consumer_goods }

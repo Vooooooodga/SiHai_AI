@@ -283,6 +283,8 @@ sh_appeal48_human = {
 }
 # Can this actor, whether requester or issuer, voluntarily grant access?
 sh_appeal48_open = {
+    sh_access39_free = yes
+    sh_route38_first = { PEER = from }
     sh_access_ready = yes
     sh_pass37_consent = { PEER = from }
     has_closed_borders = from
@@ -315,4 +317,46 @@ sh_gap35_live = {
     sh_028_active = yes
     has_country_flag = sh_d35_ready
     has_country_flag = sh_gap35@$PEER$
+}
+
+# The observer applies its own risk tolerance. A repeated gap is a public
+# pattern, never proof the peer deliberately broke a deal. This gate affects
+# only volunteering the first opening, not an existing passage or reply.
+sh_route39_careful = {
+    sh_028_active = yes
+    is_difficulty > 1
+    OR = {
+        has_country_flag = sh_route39_repeat@$PEER$
+        AND = {
+            OR = { has_country_flag = sh_gap35@$PEER$ has_country_flag = sh_route39_repair@$PEER$ }
+            OR = {
+                sh_pass37_security = yes
+                sh_hurt28_rigid = yes
+                AND = { sh_hurt28_proud = yes sh_hurt28_conciliatory = no }
+                AND = { sh_role44_verify = yes NOT = { has_country_flag = sh_route39_receipt@$PEER$ } }
+            }
+        }
+    }
+}
+# Trust in transit requires a reason to take the risk in the first place.
+# Only trusted ties earn a positive opinion after a mutual result. A public
+# defensive commitment can substitute for a second successful exchange.
+sh_route39_endorse = {
+    OR = {
+        is_difficulty < 2
+        AND = {
+            NOT = { sh_route39_careful = { PEER = from } }
+            NOT = { has_country_flag = sh_conf39_private@from }
+            NOT = { sh_hurt28_unresolved = { PEER = from } }
+            OR = {
+                has_defensive_pact = from
+                has_country_flag = sh_route39_kept@from
+                AND = {
+                    sh_pass37_interest = { PEER = from }
+                    NOT = { has_country_flag = sh_gap35@from }
+                    NOT = { has_country_flag = sh_route39_repair@from }
+                }
+            }
+        }
+    }
 }

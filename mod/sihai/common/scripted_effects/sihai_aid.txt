@@ -43,6 +43,8 @@ sh_sortie28_send = {
 # One opinion per counterpart. Never infer an intention or a rescue from
 # fleet presence, silence, an unsuccessful attempt or the absence of a loss.
 sh_aid28_recognise = {
+    # Confirmed allied combat changes local availability. Never assume victory.
+    sh_war39_reassess = yes
     remove_country_flag = sh_aid28_open
     remove_country_flag = sh_aid28_try@$ALLY$
     remove_country_flag = sh_aid28_proven@$ALLY$

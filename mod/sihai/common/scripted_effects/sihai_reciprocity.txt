@@ -52,6 +52,7 @@ sh_schedule_return_review = {
     }
 }
 sh_late_return = {
+    sh_route39_repair = yes
     remove_country_flag = sh_gap35@from
     if = {
         limit = { sh_028_active = yes has_opinion_modifier = { who = from modifier = sihai_opinion_route_gap } }

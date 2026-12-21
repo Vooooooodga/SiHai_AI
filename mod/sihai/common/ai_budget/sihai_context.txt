@@ -28,7 +28,7 @@ sihai_station = {
     type = expenditure
     category = stations
     potential = {
-        OR = { sh_mode30_civil = yes sh_mode30_defence = yes } sh_active = yes country_uses_bio_ships = no has_country_flag = sh_scout sh_frontier = yes
+        sh_mode30_civil = yes sh_active = yes country_uses_bio_ships = no has_country_flag = sh_scout sh_frontier = yes
         NOR = { sh_bid33_sihai_drawdown_mine = yes sh_bid33_sihai_frontier_minerals = yes }
     }
     weight = {
@@ -45,7 +45,7 @@ sihai_bio_station = {
     type = expenditure
     category = stations
     potential = {
-        OR = { sh_mode30_civil = yes sh_mode30_defence = yes } sh_active = yes country_uses_bio_ships = yes has_country_flag = sh_scout sh_frontier = yes
+        sh_mode30_civil = yes sh_active = yes country_uses_bio_ships = yes has_country_flag = sh_scout sh_frontier = yes
         NOR = { sh_bid33_sihai_drawdown_bio_mine = yes sh_bid33_sihai_frontier_food = yes }
     }
     weight = {
@@ -65,6 +65,9 @@ sihai_retrofit = {
         OR = { sh_mode30_civil = yes sh_mode30_defence = yes }
         sh_active = yes
         OR = { has_country_flag = sh_guard has_country_flag = sh_line_refit }
+        sh_mode30_alarm = no
+        NOT = { has_country_flag = sh_w30_committed }
+        NOT = { sh_due46 = { GOOD = alloys MONTHS = 6 } }
         country_uses_bio_ships = no
         used_naval_capacity_percent > 0.6
         has_resource = { type = alloys amount > 250 }

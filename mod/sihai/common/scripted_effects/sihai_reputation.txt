@@ -15,6 +15,18 @@ sh_rep28_cooperate = {
         }
         # A completed observation can repair the relationship or earn credit once.
         if = {
+            limit = { has_country_flag = sh_conf39_private@from }
+            # Repair only on independent completed cooperation, after the
+            # underlying incident has expired. A single promise cannot do it.
+            if = {
+                limit = { has_country_flag = sh_conf39_repair@from }
+                remove_country_flag = sh_conf39_private@from
+                remove_country_flag = sh_conf39_repair@from
+                log = "SIHAI CONFIDENTIAL independent cooperation restored disclosure"
+            }
+            else = { set_timed_country_flag = { flag = sh_conf39_repair@from days = 1080 } }
+        }
+        else_if = {
             limit = { sh_bond28_wary = { PEER = from } }
             sh_bond28_repair = yes
         }

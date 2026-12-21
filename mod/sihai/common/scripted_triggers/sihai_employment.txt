@@ -187,3 +187,57 @@ sh_staff31_steel = {
     NOT = { has_country_flag = sh_process_strain }
     any_owned_colony = { exists = planet planet = { sh_staff31_foundry = yes } }
 }
+
+# Weigh only the locally available group, not its employed neighbours.
+sh_staff39_miner = {
+    any_owned_pop_group = {
+        pop_group_size >= 50
+        OR = { is_unemployed = yes has_civilian_job_category = yes }
+        is_being_assimilated = no
+        can_work_specific_job = miner
+        OR = { has_trait = trait_industrious has_trait = trait_robot_power_drills }
+        prev = { habitability = { who = prev value >= 0.8 } }
+    }
+}
+
+# Weigh only the locally available group, not its employed neighbours.
+sh_staff39_farmer = {
+    any_owned_pop_group = {
+        pop_group_size >= 50
+        OR = { is_unemployed = yes has_civilian_job_category = yes }
+        is_being_assimilated = no
+        can_work_specific_job = farmer
+        OR = { has_trait = trait_agrarian has_trait = trait_robot_harvesters }
+        prev = { habitability = { who = prev value >= 0.8 } }
+    }
+}
+
+# Weigh only the locally available group, not its employed neighbours.
+sh_staff39_technician = {
+    any_owned_pop_group = {
+        pop_group_size >= 50
+        OR = { is_unemployed = yes has_civilian_job_category = yes }
+        is_being_assimilated = no
+        can_work_specific_job = technician
+        OR = { has_trait = trait_ingenious has_trait = trait_robot_superconductive }
+        prev = { habitability = { who = prev value >= 0.8 } }
+    }
+}
+
+sh_staff39_industry = {
+    any_owned_pop_group = {
+        pop_group_size >= 50
+        OR = { is_unemployed = yes has_civilian_job_category = yes }
+        is_being_assimilated = no
+        can_work_specific_job = $JOB$
+        OR = {
+            has_trait = trait_natural_machinist
+            has_trait = trait_cyborg_creed_of_construction
+            has_trait = trait_cyborg_ritualistic_implants
+            has_trait = trait_robot_mote_powered_tools
+            has_trait = trait_malleable_forge
+            has_trait = trait_adaptive_forge
+        }
+        prev = { habitability = { who = prev value >= 0.8 } }
+    }
+}

@@ -1,5 +1,6 @@
 # One draw after annual approval. The other bill cannot be enacted here.
 sh_office28_allocate = {
+    sh_bloc39_choose = yes
     remove_country_flag = sh_office28_branch
     remove_country_flag = sh_office28_assembly
     remove_country_flag = sh_office28_contract
@@ -34,6 +35,8 @@ sh_office28_allocate = {
         random_list = {
             42 = {
                 modifier = { factor = 0 sh_assembly = no }
+                modifier = { factor = 0.4 sh_bloc39_split = yes }
+                modifier = { factor = 1.5 sh_bloc39_common = yes }
                 modifier = { factor = 1.4 has_country_flag = sh_senate_support }
                 modifier = { factor = 0.4 has_country_flag = sh_senate_rebuff }
                 modifier = { factor = 1.25 has_country_flag = sh_ally_fighting }
@@ -51,6 +54,58 @@ sh_office28_allocate = {
                 modifier = { factor = 1.5 has_country_flag = sh_strain_pact }
                 modifier = { factor = 1.4 sh_new_capital = yes num_commercial_pacts > 1 }
                 log = "SIHAI CAPITAL no extra influence budget"
+            }
+        }
+    }
+}
+
+# No resolution is passed by script, and no agreement is changed by fiat.
+# The native proposal and contract budgets and their receipts share this choice.
+sh_bloc39_choose = {
+    remove_country_flag = sh_bloc39_decided
+    remove_country_flag = sh_bloc39_assembly
+    remove_country_flag = sh_bloc39_contract
+    if = {
+        limit = {
+            sh_028_active = yes
+            is_difficulty > 2
+            is_megacorp = no
+            has_country_flag = sh_bill_pact
+            has_country_flag = sh_plan_live
+            OR = { sh_assembly = yes sh_contract = yes }
+        }
+        set_timed_country_flag = { flag = sh_bloc39_decided days = 375 }
+        if = {
+            limit = {
+                sh_mode30_build = yes
+                sh_mode30_alarm = no
+                has_resource = { type = influence amount >= 125 }
+                has_monthly_income = { resource = influence value > 0 }
+            }
+            random_list = {
+                50 = {
+                    modifier = { factor = 0 sh_assembly = no }
+                    modifier = { factor = 0.35 sh_bloc39_split = yes }
+                    modifier = { factor = 1.65 sh_bloc39_common = yes }
+                    modifier = { factor = 1.35 sh_role44_outreach = yes }
+                    modifier = { factor = 0.55 is_subject = yes has_loyalty < 0 }
+                    modifier = { factor = 0.5 has_country_flag = sh_senate_rebuff }
+                    set_timed_country_flag = { flag = sh_bloc39_assembly days = 375 }
+                    log = "SIHAI BLOC assembly priority"
+                }
+                50 = {
+                    modifier = { factor = 0 sh_contract = no }
+                    modifier = { factor = 1.45 is_authoritarian = yes }
+                    modifier = { factor = 1.4 sh_bloc39_split = yes }
+                    modifier = { factor = 1.3 has_country_flag = sh_senate_rebuff }
+                    set_timed_country_flag = { flag = sh_bloc39_contract days = 375 }
+                    log = "SIHAI BLOC contract priority"
+                }
+                15 = {
+                    modifier = { factor = 2 has_resource = { type = influence amount < 200 } }
+                    modifier = { factor = 2 is_subject = yes has_monthly_loyalty < 0 }
+                    log = "SIHAI BLOC hold influence"
+                }
             }
         }
     }

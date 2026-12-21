@@ -47,14 +47,44 @@ sh_office28_invest = {
     has_country_flag = sh_plan_midpoint
     has_country_flag = sh_bill_firm
 }
-# Gate the two existing pact budgets. Non-corporate and legacy countries retain
+# Gate the two existing pact budgets. Campaigns with no new ballot retain
 # the original potentials. Losing eligibility cannot promote the other option.
 sh_office28_public = {
     OR = {
-        sh_office28_applies = no
+        AND = {
+            sh_office28_applies = no
+            OR = {
+                NOT = { has_country_flag = sh_bloc39_decided }
+                AND = {
+                    has_country_flag = sh_bloc39_$OPTION$
+                    sh_mode30_alarm = no
+                    has_resource = { type = influence amount >= 125 }
+                    has_monthly_income = { resource = influence value > 0 }
+                }
+            }
+        }
         AND = {
             has_country_flag = sh_office28_$OPTION$
             sh_office28_funds = yes
         }
+    }
+}
+
+# Resolve a competing influence request once per mandate. Only our own
+# federation cohesion and voting history enter the cabinet decision.
+sh_bloc39_split = {
+    has_federation = yes
+    federation = { federation_cohesion < 0 }
+    any_federation_ally = {
+        has_communications = root
+        root = { sh_floor28_memory = { PEER = prev SIDE = opposed } }
+    }
+}
+sh_bloc39_common = {
+    has_federation = yes
+    federation = { federation_cohesion >= 50 }
+    any_federation_ally = {
+        has_communications = root
+        root = { sh_floor28_memory = { PEER = prev SIDE = aligned } }
     }
 }

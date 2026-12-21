@@ -1,6 +1,7 @@
 # THIS recipient, ROOT supplier. Neither foreign stocks nor sender-only decisions.
 sh_double_check = {
     OR = {
+        sh_conf39_verify = { PEER = root }
         AND = { is_difficulty > 1 has_country_flag = sh_late_peer@root }
         AND = {
             is_difficulty > 3
@@ -18,9 +19,21 @@ sh_double_check = {
     }
 }
 
+# An acknowledged missed reply warrants checking the next quote, not
+# attributing a lie. Repeated failed access can matter across domains.
+sh_conf39_verify = {
+    is_difficulty > 2
+    OR = {
+        has_country_flag = sh_conf39_private@$PEER$
+        AND = { has_country_flag = sh_missed@$PEER$ sh_role44_verify = yes }
+        AND = { is_difficulty > 4 has_country_flag = sh_rep28_second_gap@$PEER$ }
+    }
+}
+
 # Advanced observers need previous experience or a security obligation to
 # make a long commitment before the promised follow-up. This is not a second source.
 sh_first_review_allowed = {
+    NOT = { sh_conf39_verify = { PEER = root } }
     OR = {
         is_difficulty < 4
         has_country_flag = sh_prompt@root

@@ -24,7 +24,11 @@ sh_observer28_reason = {
 sh_inquest28_can_ask = {
     # Only a new intelligence commitment. Observation, outstanding orders,
     # reports and cancellation remain independent of the civilian agenda.
-    OR = { sh_mode30_civil = yes sh_inquest28_urgent = yes }
+    OR = {
+        sh_mode30_civil = yes
+        AND = { sh_mode30_muster = yes sh_inquest28_urgent = yes }
+    }
+    sh_mode30_alarm = no
     sh_watch_budget = yes
     NOT = { has_country_flag = sh_spent }
     NOT = { has_research_agreement = from }
@@ -141,5 +145,18 @@ sh_inquest28_authorized = {
     OR = {
         NOR = { has_country_flag = sh_inquest28_hearing sh_inquest28_scrutiny = yes }
         sh_inquest28_support = yes
+    }
+}
+
+# Counter-inquiry uses the existing paid Gather Information path. It does
+# not reveal a foreign network or give free intelligence or operations.
+sh_counter39_case = {
+    sh_028_active = yes
+    is_difficulty > 3
+    sh_attribution = { PEER = from }
+    NOR = {
+        sh_disputed = { PEER = from }
+        has_country_flag = sh_counter39_pause@from
+        has_country_flag = sh_production_review@from
     }
 }

@@ -129,6 +129,19 @@ sh_campaign_save = {
     can_set_policy = { policy = war_doctrine option = hit_and_run_doctrine }
 }
 sh_campaign_move = {
+    OR = {
+        has_country_flag = sh_cp_home
+        has_country_flag = sh_ground_alert
+        has_country_flag = sh_home_breached
+        sh_war_load = yes
+        NOT = {
+            any_war = {
+                has_war_flag = sh_cp_review_war@root
+                sh_front39_wind_down = yes
+                defender = { is_same_value = from }
+            }
+        }
+    }
     # A lost home battle may justify redeployment even during recovery.
     # The existing logistics, manpower and doctrine checks still apply.
     OR = {
@@ -178,6 +191,7 @@ sh_campaign_result = {
 # Keep budget evaluation constant-cost. National ship eligibility and
 # local yard availability are checked at the decision, not on every tick.
 sh_front41_funded = {
+    sh_front39_limit = no
     sh_mode30_war = yes
     # Do not spend a recovery budget replacing offensive losses abroad.
     # Keep a real home emergency or defensive war eligible for review.
@@ -420,4 +434,36 @@ sh_mask45_build = {
         AND = { has_country_flag = sh_mask45_low NOT = { has_country_flag = sh_mask45_buffer } }
     }
     sh_mask45_funded = yes
+}
+
+# WAR. Conquest is harder to abandon if our own claim still exists.
+# No reading of the defender's treasury, ship orders or surrender score.
+sh_front39_wind_down = {
+    sh_front30_stakes = yes
+    attacker = { is_same_value = root }
+    attacker_war_exhaustion > 0.45
+    OR = {
+        attacker_war_exhaustion > 0.60
+        NOT = { using_war_goal = { owner = attacker type = wg_conquest } }
+        defender = { root = { NOT = { has_claim = prev } } }
+    }
+}
+# Country. Do not restrain local defence or confuse a second active war
+# with this elective campaign. Only controls the optional front supplement.
+sh_front39_limit = {
+    has_country_flag = sh_front41_watch
+    NOR = {
+        has_country_flag = sh_home_breached
+        has_country_flag = sh_ground_alert
+        has_country_flag = sh_hit_crisis
+        has_country_flag = sh_front41_defence
+        sh_war_load = yes
+    }
+    OR = {
+        has_country_flag = sh_front41_loss
+        has_country_flag = sh_front41_unfilled
+        is_pacifist = yes
+        sh_cp46_short = { SPAN = 24 }
+    }
+    any_war = { has_war_flag = sh_front41_war@root sh_front39_wind_down = yes }
 }

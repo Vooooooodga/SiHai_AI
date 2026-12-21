@@ -161,7 +161,9 @@ country_event = {
     trigger = { has_country_flag = sh_dispatch28_due sh_dispatch28_open = yes }
     immediate = {
         if = {
-            limit = { OR = { sh_executive_room = no sh_dispatch28_authorized = no } }
+            # Share the existing single retry. Delaying never extends the
+            # original spending horizon, including callbacks from older saves.
+            limit = { OR = { sh_dispatch39_room = no sh_executive_room = no sh_dispatch28_authorized = no } }
             if = {
                 limit = { is_difficulty > 4 sh_role44_verify = yes sh_dispatch28_second = no }
                 log = "SIHAI ROLE recipient seeks corroboration [Root.GetName] / [From.GetName]"

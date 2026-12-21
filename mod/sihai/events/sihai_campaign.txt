@@ -134,6 +134,7 @@ country_event = {
     is_triggered_only = yes
     trigger = { sh_028_active = yes exists = from }
     immediate = {
+        remove_country_flag = sh_restore39_due
         sh_w30_bind = yes
         remove_country_flag = sh_w30_window
         remove_country_flag = sh_w30_muster
@@ -250,6 +251,16 @@ country_event = {
     trigger = { sh_028_active = yes exists = from }
     immediate = {
         log = "SIHAI FRONT exit [Root.GetName]"
+        if = {
+            limit = {
+                is_difficulty > 2
+                is_nomadic = no
+                NOT = { has_country_flag = sh_restore39_lock }
+            }
+            set_timed_country_flag = { flag = sh_restore39_lock days = 95 }
+            set_timed_country_flag = { flag = sh_restore39_due days = 80 }
+            country_event = { id = sihaiwater.6391 days = 60 }
+        }
         if = {
             limit = { from = { has_war_flag = sh_front41_war@root } }
             sh_front41_clear = yes

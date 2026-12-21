@@ -43,6 +43,35 @@ sh_record_exposure = {
     }
 }
 
+# An attributed case under review may justify limiting disclosure after
+# the vanilla opinion expires. No new grievance for re-reading an opinion.
+# Never call on an operator's own exposure, hearsay or a disavowed agent.
+sh_conf39_review = {
+    if = {
+        limit = {
+            sh_028_active = yes
+            is_difficulty > 2
+            exists = from
+            has_communications = from
+            sh_attribution = { PEER = from }
+            NOT = { has_country_flag = sh_conf39_reviewed@from }
+        }
+        set_timed_country_flag = { flag = sh_conf39_reviewed@from days = 3600 }
+        if = {
+            limit = {
+                is_difficulty > 3
+                OR = { sh_role44_restrict = yes sh_pass37_security = yes has_country_flag = sh_repeated_claim@from }
+            }
+            set_timed_country_flag = { flag = sh_conf39_private@from days = 2520 }
+        }
+        else = { set_timed_country_flag = { flag = sh_conf39_private@from days = 1260 } }
+        sh_rep28_clear_credit = { PEER = from }
+        remove_country_flag = sh_prompt@from
+        remove_country_flag = sh_two_prompt@from
+        log = "SIHAI CONFIDENTIAL disclosure restricted [Root.GetName] / [From.GetName]"
+    }
+}
+
 # A remembered exposure to raiding, never an inference about a sponsor, lane or clan.
 # The caller already required a known source and no active 180-day loss window.
 sh_record_raids = {
@@ -67,6 +96,49 @@ sh_record_raids = {
         else = {
             set_timed_country_flag = { flag = sh_raid_first days = 720 }
             log = "SIHAI RAID recorded"
+        }
+    }
+}
+
+# Deliberate twice under the existing national review clock. No polling of
+# other subjects, no creation of a pledge, no changes to the subject contract.
+sh_fealty39_review = {
+    random_relation = {
+        limit = { sh_fealty39_peer = yes }
+        root = {
+            if = {
+                limit = {
+                    has_country_flag = sh_fealty39_seen@prev
+                    has_country_flag = sh_fealty39_case
+                    NOT = { has_country_flag = sh_fealty39_wait }
+                }
+                remove_country_flag = sh_fealty39_seen@prev
+                remove_country_flag = sh_fealty39_case
+                overlord = { root = { remove_country_flag = sh_fealty39_lord@prev } }
+                set_timed_country_flag = { flag = sh_fealty39_rest days = 3600 }
+                random_list = {
+                    40 = {
+                        modifier = { factor = 1.5 has_loyalty >= 60 }
+                        modifier = { factor = 1.3 sh_pass37_security = yes }
+                        modifier = { factor = 0.5 has_country_flag = sh_aim31_exchange }
+                        sh_strategy_spend = yes
+                        remove_secret_fealty = prev
+                        if = {
+                            limit = { NOT = { has_secret_fealty_with = prev } }
+                            log = "SIHAI FEALTY withdrawn"
+                        }
+                        else = { log = "SIHAI FEALTY change unconfirmed" }
+                    }
+                    60 = { log = "SIHAI FEALTY retained" }
+                }
+            }
+            else = {
+                set_timed_country_flag = { flag = sh_fealty39_seen@prev days = 1460 }
+                set_timed_country_flag = { flag = sh_fealty39_case days = 1460 }
+                overlord = { root = { set_timed_country_flag = { flag = sh_fealty39_lord@prev days = 1460 } } }
+                set_timed_country_flag = { flag = sh_fealty39_wait days = 160 }
+                log = "SIHAI FEALTY first review"
+            }
         }
     }
 }

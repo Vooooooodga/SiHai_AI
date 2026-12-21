@@ -90,6 +90,12 @@ sh_forget_stakes = {
 # Five independent incentives can coexist. The short flags end after this
 # proposal. They do not replace fresh legality / affordability checks at enactment.
 sh_weigh_stakes = {
+    sh_stakes39_clear = yes
+    remove_country_flag = sh_surplus_together
+    remove_country_flag = sh_contention
+    remove_country_flag = sh_dilemma
+    remove_country_flag = sh_exclusive
+    remove_country_flag = sh_commons
     if = {
         limit = { is_difficulty > 1 }
         random_neighbor_country = {
@@ -144,7 +150,94 @@ sh_weigh_stakes = {
                     }
                     set_timed_country_flag = { flag = sh_commons days = 2 }
                 }
+                if = {
+                    limit = { sh_028_active = yes sh_mode30_civil = yes }
+                    sh_stakes39_compare = yes
+                }
             }
         }
     }
+}
+
+# Called only inside the existing one-neighbour review. ROOT is still the
+# deciding country, PREV the selected neighbour. The three payoffs are
+# domestic opportunity costs, not promises or commands targeting that peer.
+sh_stakes39_compare = {
+    set_variable = { which = sh_stakes39_p value = 0.50 }
+    if = { limit = { is_xenophile = yes } change_variable = { which = sh_stakes39_p value = 0.08 } }
+    else_if = { limit = { is_xenophobe = yes } subtract_variable = { which = sh_stakes39_p value = 0.08 } }
+    if = { limit = { has_country_flag = sh_outlook_open NOT = { has_country_flag = sh_outlook_mixed } } change_variable = { which = sh_stakes39_p value = 0.06 } }
+    else_if = { limit = { has_country_flag = sh_outlook_risk NOT = { has_country_flag = sh_outlook_mixed } } subtract_variable = { which = sh_stakes39_p value = 0.06 } }
+    # Correlated signals count once. Severe direct harm is a separate veto.
+    if = {
+        limit = { OR = { has_country_flag = sh_surplus_together has_country_flag = sh_commons } }
+        change_variable = { which = sh_stakes39_p value = 0.16 }
+    }
+    if = {
+        limit = { OR = { has_country_flag = sh_contention has_country_flag = sh_exclusive } }
+        subtract_variable = { which = sh_stakes39_p value = 0.18 }
+    }
+    # Mutual investment (4,-2), defensive independence (1,2).
+    set_variable = { which = sh_stakes39_joint value = sh_stakes39_p }
+    multiply_variable = { which = sh_stakes39_joint value = 6 }
+    subtract_variable = { which = sh_stakes39_joint value = 2 }
+    set_variable = { which = sh_stakes39_self value = 2 }
+    subtract_variable = { which = sh_stakes39_self value = sh_stakes39_p }
+    if = {
+        limit = { OR = { is_megacorp = yes sh_direction34_exchange_civic = yes } }
+        change_variable = { which = sh_stakes39_joint value = 0.45 }
+    }
+    if = {
+        limit = { OR = { sh_direction34_home_civic = yes is_fanatic_xenophobe = yes } }
+        change_variable = { which = sh_stakes39_self value = 0.5 }
+    }
+    # Waiting buys information where the risk is unresolved, but a domestic
+    # shortage makes delay costly. An unknown fleet is never treated as weak.
+    set_variable = { which = sh_stakes39_wait value = 0.8 }
+    if = {
+        limit = {
+            OR = {
+                has_country_flag = sh_dilemma
+                AND = { has_country_flag = sh_contention has_country_flag = sh_surplus_together }
+                AND = { has_country_flag = sh_exclusive NOT = { sh_trend_fresh = { PEER = prev INTEL = relative_fleet } } }
+            }
+        }
+        change_variable = { which = sh_stakes39_wait value = 1 }
+        if = { limit = { has_country_flag = sh_temper31_careful } change_variable = { which = sh_stakes39_wait value = 0.3 } }
+    }
+    if = {
+        limit = { sh_risk46 = { MONTHS = 24 } }
+        subtract_variable = { which = sh_stakes39_wait value = 0.6 }
+        change_variable = { which = sh_stakes39_self value = 0.4 }
+    }
+    if = {
+        limit = {
+            OR = { sh_kin28_severe = { PEER = prev } has_country_flag = sh_raid32_harm@prev }
+        }
+        set_variable = { which = sh_stakes39_joint value = 0 }
+    }
+    if = {
+        limit = {
+            check_variable = { which = sh_stakes39_joint value > sh_stakes39_self }
+            check_variable = { which = sh_stakes39_joint value > sh_stakes39_wait }
+        }
+        set_country_flag = sh_stakes39_share
+    }
+    else_if = {
+        limit = {
+            check_variable = { which = sh_stakes39_self value > sh_stakes39_joint }
+            check_variable = { which = sh_stakes39_self value > sh_stakes39_wait }
+        }
+        set_country_flag = sh_stakes39_local
+    }
+    else = { set_country_flag = sh_stakes39_pause }
+    clear_variable = sh_stakes39_p
+    clear_variable = sh_stakes39_self
+    clear_variable = sh_stakes39_joint
+    clear_variable = sh_stakes39_wait
+}
+sh_stakes39_clear = {
+    remove_country_flag = sh_stakes39_share
+    remove_country_flag = sh_stakes39_local
+    remove_country_flag = sh_stakes39_pause
 }

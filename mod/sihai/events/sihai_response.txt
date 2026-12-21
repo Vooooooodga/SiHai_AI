@@ -36,6 +36,15 @@ country_event = {
                 }
             }
             set_timed_country_flag = { flag = sh_screen days = 35 }
+            if = {
+                limit = { sh_hazard39_colony = yes }
+                set_timed_country_flag = { flag = sh_hazard39_exposed days = 35 }
+                if = {
+                    limit = { is_at_war_with = from }
+                    sh_war39_reassess = yes
+                }
+                log = "SIHAI WATCH colony exposed [Root.GetName] / [From.GetName]"
+            }
             log = "SIHAI WATCH CONFIRMED"
         }
         else = { log = "SIHAI WATCH LAPSED" }

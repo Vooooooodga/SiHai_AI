@@ -29,7 +29,30 @@ sh_settle_room = {
     has_resource = { type = alloys amount > 450 }
     has_monthly_income = { resource = alloys value > 6 }
 }
+# Once a virtual economy has several colonies, do not add discretionary
+# settlement funding on a thin energy margin. A strong balance releases
+# the hold. Modular economies also protect active assembly inputs.
+sh_settle39_margin = {
+    OR = {
+        NOT = { has_active_tradition = tr_virtuality_finish }
+        num_owned_colonies < 4
+        AND = {
+            has_resource = { type = energy amount > 1500 }
+            resource_income_compare = { resource = energy value > 30 }
+        }
+    }
+    NOT = {
+        has_active_tradition = tr_modularity_adopt
+        OR = {
+            num_assigned_jobs = { job = roboticist value >= 100 }
+            num_assigned_jobs = { job = replicator value >= 100 }
+        }
+        has_resource = { type = sr_living_metal amount < 50 }
+        resource_income_compare = { resource = sr_living_metal value < 0 }
+    }
+}
 sh_settle_colony_cost = {
+    sh_settle39_margin = yes
     ai_colonize_plans > 0
     has_technology = tech_colonization_1
     is_guided_sapience_empire = no
@@ -80,6 +103,7 @@ sh_settle_outpost_cost = {
     has_monthly_income = { resource = influence value > 0 }
 }
 sh_settle_habitat_cost = {
+    sh_settle39_margin = yes
     has_technology = tech_habitat_1
     OR = { is_void_dweller_empire = yes AND = { sh_early = no ai_colonize_plans <= 0 } }
     has_resource = { type = alloys amount > 2200 }

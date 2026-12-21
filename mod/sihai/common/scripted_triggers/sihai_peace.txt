@@ -340,3 +340,17 @@ sh_arm43_budget = {
     has_country_flag = sh_arm43_ready
     sh_arm43_funds = yes
 }
+
+# Only an empire's present, controlled colonies count, irrespective of who
+# caused devastation. No inference about damage on the opponent's side.
+sh_restore39_damage = {
+    any_owned_planet = {
+        is_colony = yes
+        is_controlled_by = root
+        is_occupied_flag = no
+        is_under_colonization = no
+        is_special_colony_type = no
+        has_orbital_bombardment = no
+        planet_devastation >= 20
+    }
+}

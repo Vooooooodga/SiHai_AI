@@ -14,6 +14,19 @@ country_event = {
             weights = {
                 base = 1
                 modifier = { factor = 2 is_neighbor_of = root }
+                # Discount a relatively weaker, remote ally only on current
+                # intel. Observed help outweighs this weak proxy for reach.
+                modifier = {
+                    factor = 0.65
+                    NOT = { is_neighbor_of = root }
+                    root = {
+                        is_difficulty > 3
+                        NOT = { has_country_flag = sh_aid28_proven@prev }
+                        has_intel = { who = prev intel = relative_fleet }
+                        NOT = { has_stale_intel = { who = prev intel = relative_fleet } }
+                        relative_power = { who = prev category = fleet value > equivalent }
+                    }
+                }
                 modifier = { factor = 1.4 root = { has_country_flag = sh_sol_history@prev NOT = { has_country_flag = sh_aid28_proven@prev } } }
                 modifier = { factor = 1.6 root = { sh_role44_stake = { PEER = prev } } }
                 modifier = { factor = 1.4 is_neighbor_of = root root = { sh_role44_hold = yes } }
@@ -154,6 +167,7 @@ country_event = {
                     sh_sortie28_reserve = yes
                     can_access_system = fromfrom
                     sh_sortie39_flank = yes
+                    sh_sortie39_overstretch = no
                     sh_aid46_capital = yes
                 }
                 random_list = {

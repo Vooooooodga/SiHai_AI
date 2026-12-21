@@ -1,0 +1,54 @@
+# Country scope. One bounded estimate per project and perceived climate.
+# q <- 0.6q + reward. Outcomes lie in [-0.4,0.4]; milestones carry less
+# evidence than confirmed output. Silence never becomes a negative outcome.
+sh_adapt39_update = {
+    if = {
+        limit = { NOT = { has_country_flag = sh_recent39_$FIELD$ } }
+        set_variable = { which = sh_value39_$FIELD$ value = 0 }
+    }
+    multiply_variable = { which = sh_value39_$FIELD$ value = 0.6 }
+    change_variable = { which = sh_value39_$FIELD$ value = $GAIN$ }
+    remove_country_flag = sh_recent39_$FIELD$
+    set_timed_country_flag = { flag = sh_recent39_$FIELD$ days = 3600 }
+}
+sh_adapt39_outcome = {
+    if = {
+        limit = { sh_028_active = yes has_country_flag = sh_account28_terms is_difficulty > 2 is_at_war = no }
+        if = {
+            limit = { has_country_flag = sh_trial39_open has_country_flag = sh_outlook_open }
+            sh_adapt39_update = { FIELD = open_$KIND$ GAIN = $REWARD$ }
+        }
+        else_if = {
+            limit = { has_country_flag = sh_trial39_risk has_country_flag = sh_outlook_risk }
+            sh_adapt39_update = { FIELD = risk_$KIND$ GAIN = $REWARD$ }
+        }
+        remove_country_flag = sh_trial39_open
+        remove_country_flag = sh_trial39_risk
+    }
+}
+sh_adapt39_retire = {
+    remove_country_flag = sh_recent39_open_lab
+    clear_variable = sh_value39_open_lab
+    remove_country_flag = sh_recent39_open_civic
+    clear_variable = sh_value39_open_civic
+    remove_country_flag = sh_recent39_open_firm
+    clear_variable = sh_value39_open_firm
+    remove_country_flag = sh_recent39_open_pact
+    clear_variable = sh_value39_open_pact
+    remove_country_flag = sh_recent39_open_site
+    clear_variable = sh_value39_open_site
+    remove_country_flag = sh_recent39_open_claim
+    clear_variable = sh_value39_open_claim
+    remove_country_flag = sh_recent39_risk_lab
+    clear_variable = sh_value39_risk_lab
+    remove_country_flag = sh_recent39_risk_civic
+    clear_variable = sh_value39_risk_civic
+    remove_country_flag = sh_recent39_risk_firm
+    clear_variable = sh_value39_risk_firm
+    remove_country_flag = sh_recent39_risk_pact
+    clear_variable = sh_value39_risk_pact
+    remove_country_flag = sh_recent39_risk_site
+    clear_variable = sh_value39_risk_site
+    remove_country_flag = sh_recent39_risk_claim
+    clear_variable = sh_value39_risk_claim
+}

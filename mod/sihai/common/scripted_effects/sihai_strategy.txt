@@ -260,6 +260,30 @@ sh_research_choice = {
             modifier = { factor = 1.5 is_militarist = yes }
             sh_research_direction = { AREA = engineering_research_policy FOCUS = research_policy_voidcraft REPORT = sh_eng_request }
         }
+        24 = {
+            modifier = { factor = 0 NOT = { has_country_flag = sh_bill_lab has_country_flag = sh_line_refit has_country_flag = preferred_weapon_energy } }
+            modifier = { factor = 0 NOT = { sh_can_specialise = { AREA = physics_research_policy FOCUS = research_policy_particles } } }
+            modifier = { factor = 1.35 is_materialist = yes }
+            sh_research_direction = { AREA = physics_research_policy FOCUS = research_policy_particles REPORT = sh_phy_request }
+        }
+        26 = {
+            modifier = { factor = 0 NOT = { has_country_flag = sh_bill_lab has_country_flag = sh_line_refit has_country_flag = preferred_defense_armor } }
+            modifier = { factor = 0 NOT = { sh_can_specialise = { AREA = engineering_research_policy FOCUS = research_policy_materials } } }
+            modifier = { factor = 1.35 has_country_flag = sh_recent_defeat }
+            sh_research_direction = { AREA = engineering_research_policy FOCUS = research_policy_materials REPORT = sh_eng_request }
+        }
+        24 = {
+            modifier = { factor = 0 NOT = { has_country_flag = sh_bill_lab OR = { AND = { has_country_flag = sh_line_refit has_country_flag = preferred_weapon_kinetic } AND = { has_country_flag = sh_many_fronts has_country_flag = sh_recent_defeat } } } }
+            modifier = { factor = 0 NOT = { sh_can_specialise = { AREA = engineering_research_policy FOCUS = research_policy_propulsion } } }
+            modifier = { factor = 1.35 is_militarist = yes }
+            sh_research_direction = { AREA = engineering_research_policy FOCUS = research_policy_propulsion REPORT = sh_eng_request }
+        }
+        27 = {
+            modifier = { factor = 0 NOT = { has_country_flag = sh_bill_lab has_country_flag = sh_recent_defeat OR = { has_country_flag = sh_encounter_repeat has_country_flag = sh_many_fronts has_country_flag = sh_outlook_bad } } }
+            modifier = { factor = 0 NOT = { sh_can_specialise = { AREA = society_research_policy FOCUS = research_policy_military_theory } } }
+            modifier = { factor = 1.35 has_tradition = tr_supremacy_adopt }
+            sh_research_direction = { AREA = society_research_policy FOCUS = research_policy_military_theory REPORT = sh_soc_request }
+        }
         45 = { log = "SIHAI RESEARCH stay with existing priorities" }
     }
 }

@@ -51,6 +51,7 @@ sh_dispatch28_decide = {
         limit = {
             sh_executive_room = yes
             sh_dispatch28_authorized = yes
+            sh_dispatch39_room = yes
             sh_dispatch28_means = yes
             sh_yard_alternative = yes
             NOT = { sh_sensitive_link = { PEER = from } }

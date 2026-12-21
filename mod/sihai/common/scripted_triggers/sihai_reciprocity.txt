@@ -128,6 +128,11 @@ sh_route38_exception = {
 # Reopening is still possible if the other party actually opens first.
 sh_route38_first = {
     OR = {
+        NOT = { sh_route39_careful = { PEER = $PEER$ } }
+        $PEER$ = { NOT = { has_closed_borders = root } }
+        has_defensive_pact = $PEER$
+    }
+    OR = {
         is_difficulty < 4
         NOT = { has_country_flag = sh_uncertain_access@$PEER$ }
         $PEER$ = { NOT = { has_closed_borders = root } }

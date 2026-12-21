@@ -139,8 +139,16 @@ sh_listen28_compare = {
 
 # This draw can decline, both initially and after one timed assessment.
 sh_inquest28_decide = {
+    # Spend the same decision slot. Never promote an operation on an
+    # allegation or on suspicion of a network that we cannot see.
+    if = {
+        limit = { sh_counter39_case = yes }
+        sh_conf39_review = yes
+    }
     random_list = {
         45 = {
+            modifier = { factor = 1.75 sh_counter39_case = yes sh_assigned = yes is_counter_espionage >= 2 }
+            modifier = { factor = 0.35 sh_counter39_case = yes is_counter_espionage < 2 sh_inquest28_scrutiny = yes }
             modifier = { factor = 1.5 is_militarist = yes }
             modifier = { factor = 0.5 is_pacifist = yes }
             modifier = { factor = 0.6 is_xenophile = yes }
@@ -168,6 +176,11 @@ sh_inquest28_decide = {
             modifier = { factor = 0.5 is_difficulty > 2 has_resource = { type = influence amount < 100 } }
             modifier = { factor = 0.65 is_difficulty > 2 has_ai_expansion_plan = yes }
             sh_note_prior_choice = { DIRECTION = outmatched }
+            if = {
+                limit = { sh_counter39_case = yes }
+                set_timed_country_flag = { flag = sh_counter39_pause@from days = 1800 }
+                log = "SIHAI COUNTER paid collection considered"
+            }
             sh_begin_inquiry = yes
         }
         55 = {

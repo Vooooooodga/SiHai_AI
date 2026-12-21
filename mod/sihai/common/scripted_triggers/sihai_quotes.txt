@@ -30,6 +30,8 @@ sh_can_wait_for_supply = {
 sh_quote28_wait_reason = {
     is_difficulty > 3
     OR = {
+        sh_route39_careful = { PEER = from }
+        has_country_flag = sh_conf39_private@from
         sh_rep28_cautious = { PEER = from }
         has_country_flag = sh_two_late@from
         AND = {

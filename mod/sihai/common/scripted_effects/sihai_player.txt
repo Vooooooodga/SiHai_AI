@@ -178,6 +178,17 @@ sh_gap35_note = {
                 from = { is_ai = yes }
             }
         }
+        remove_country_flag = sh_route39_kept@from
+        remove_country_flag = sh_route39_receipt@from
+        if = {
+            limit = {
+                is_difficulty > 1
+                OR = { has_country_flag = sh_gap35@from has_country_flag = sh_route39_repair@from }
+            }
+            remove_country_flag = sh_route39_repeat@from
+            set_timed_country_flag = { flag = sh_route39_repeat@from days = 3600 }
+        }
+        remove_country_flag = sh_route39_repair@from
         remove_country_flag = sh_gap35@from
         if = {
             limit = { from = { is_ai = yes } }
@@ -210,6 +221,60 @@ sh_gap35_note = {
         else_if = {
             limit = { check_variable = { which = sihai_memory_years value = 50 } }
             set_timed_country_flag = { flag = sh_gap35@from years = 50 }
+        }
+    }
+}
+
+# Called only by the sponsor on a completed .149 round. Record the outcome
+# notice even if the relationship stays neutral. A late repair is not a
+# separate successful negotiation and does not grant opinion by itself.
+sh_route39_mutual = {
+    if = {
+        limit = {
+            sh_028_active = yes
+            has_country_flag = sh_route28_round@from
+            has_communications = from
+            from = { has_communications = root }
+        }
+        if = {
+            limit = { sh_route39_endorse = yes }
+            sh_route28_record = { OLD = gap NEW = kept }
+        }
+        else = {
+            if = {
+                limit = { has_opinion_modifier = { who = from modifier = sihai_opinion_route_gap } }
+                remove_opinion_modifier = { who = from modifier = sihai_opinion_route_gap }
+            }
+            log = "SIHAI ROUTE mutual without diplomatic endorsement"
+        }
+        if = {
+            limit = { has_country_flag = sh_gap35@from }
+            sh_route39_repair = yes
+        }
+        else = {
+            remove_country_flag = sh_route39_repair@from
+            remove_country_flag = sh_route39_repeat@from
+        }
+        remove_country_flag = sh_route39_kept@from
+        set_timed_country_flag = { flag = sh_route39_kept@from days = 3600 }
+    }
+}
+sh_route39_repair = {
+    if = {
+        limit = { sh_028_active = yes is_difficulty > 1 has_country_flag = sh_gap35@from }
+        remove_country_flag = sh_route39_repair@from
+        if = {
+            limit = { has_country_flag = sh_route39_repeat@from }
+            remove_country_flag = sh_route39_repeat@from
+            set_timed_country_flag = { flag = sh_route39_repeat@from days = 1440 }
+            set_timed_country_flag = { flag = sh_route39_repair@from days = 1440 }
+        }
+        else_if = {
+            limit = {
+                NOT = { has_defensive_pact = from }
+                OR = { sh_hurt28_conciliatory = no sh_pass37_security = yes }
+            }
+            set_timed_country_flag = { flag = sh_route39_repair@from days = 1440 }
         }
     }
 }

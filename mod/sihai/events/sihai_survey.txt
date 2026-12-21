@@ -131,6 +131,15 @@ country_event = {
             }
             if = {
                 limit = { has_country_flag = sh_chart28_observe fromfrom = { fleet = { sh_chart28_pair = yes } } }
+                fromfrom = {
+                    fleet = {
+                        remove_fleet_flag = sh_chart39_idle@root
+                        leader = {
+                            remove_leader_flag = sh_chart39_idle@root
+                            set_timed_leader_flag = { flag = sh_chart39_success@root days = 1440 }
+                        }
+                    }
+                }
                 remove_country_flag = sh_chart28_observe
                 remove_country_flag = sh_chart28_idle
                 remove_country_flag = sh_chart28_completed
@@ -201,6 +210,13 @@ country_event = {
             }
             remove_country_flag = sh_chart28_completed
             remove_country_flag = sh_chart28_idle
+            from = {
+                set_timed_fleet_flag = { flag = sh_chart39_idle@root days = 1080 }
+                leader = {
+                    remove_leader_flag = sh_chart39_success@root
+                    set_timed_leader_flag = { flag = sh_chart39_idle@root days = 1080 }
+                }
+            }
             set_timed_country_flag = { flag = sh_chart28_idle days = 1080 }
             log = "SIHAI SURVEY matching team idle at review"
         }

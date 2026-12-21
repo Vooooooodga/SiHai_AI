@@ -115,6 +115,12 @@ sh_role44_restrict = {
 }
 # A treaty tie permits disclosure but never forces an answer.
 sh_role44_disclose = {
+    # Retain obligations to allies even in the restricted period.
+    OR = {
+        NOT = { has_country_flag = sh_conf39_private@$PEER$ }
+        has_defensive_pact = $PEER$
+        is_in_federation_with = $PEER$
+    }
     OR = {
         sh_role44_restrict = no
         has_defensive_pact = $PEER$

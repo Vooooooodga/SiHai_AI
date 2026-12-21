@@ -1,0 +1,84 @@
+# Optional single-player developer command. Never attached to a pulse.
+# Only local observations, no names, no scope IDs or private peer data.
+sh_bridge39_clear = {
+    remove_country_flag = sh_ticket39
+    clear_variable = sh_ticket39_a
+    clear_variable = sh_ticket39_b
+    clear_variable = sh_ticket39_c
+    clear_variable = sh_ticket39_d
+}
+sh_bridge39_forget = {
+    sh_bridge39_clear = yes
+    remove_country_flag = sh_advice39_home
+    remove_country_flag = sh_advice39_lab
+    remove_country_flag = sh_advice39_edge
+    remove_country_flag = sh_advice39_exchange
+}
+sh_bridge39_export = {
+    if = {
+        limit = { is_multiplayer = no is_ai = no }
+        log = "SIHAI39 BEGIN"
+        every_country = {
+            limit = {
+                sh_028_active = yes is_nomadic = no sh_mode30_civil = yes
+                NOT = { has_country_flag = sh_consult39_rest }
+            }
+            sh_bridge39_clear = yes
+            set_timed_country_flag = { flag = sh_ticket39 days = 60 }
+            set_variable_to_random_value = { which = sh_ticket39_a min = 100 max = 999 rounded = yes }
+            set_variable_to_random_value = { which = sh_ticket39_b min = 100 max = 999 rounded = yes }
+            set_variable_to_random_value = { which = sh_ticket39_c min = 100 max = 999 rounded = yes }
+            set_variable_to_random_value = { which = sh_ticket39_d min = 100 max = 999 rounded = yes }
+            log = "SIHAI39 ROW \\[This.sh_ticket39_a] \\[This.sh_ticket39_b] \\[This.sh_ticket39_c] \\[This.sh_ticket39_d]"
+            if = { limit = { sh_early = yes } log = "SIHAI39 early" }
+            if = { limit = { sh_late = yes } log = "SIHAI39 late" }
+            if = { limit = { sh_risk46 = { MONTHS = 12 } } log = "SIHAI39 low" }
+            if = { limit = { sh_risk46 = { MONTHS = 24 } } log = "SIHAI39 fragile" }
+            if = { limit = { has_country_flag = sh_outlook_risk } log = "SIHAI39 risk" }
+            if = { limit = { has_country_flag = sh_outlook_open } log = "SIHAI39 open" }
+            if = { limit = { has_country_flag = sh_outlook_mixed } log = "SIHAI39 mixed" }
+            if = { limit = { is_subject = yes } log = "SIHAI39 dependent" }
+            if = { limit = { is_researching_any_technology = yes } log = "SIHAI39 research" }
+            if = { limit = { OR = { ai_colonize_plans > 0 has_ai_expansion_plan = yes } } log = "SIHAI39 settle" }
+            if = { limit = { num_research_agreements > 0 } log = "SIHAI39 pact" }
+            if = { limit = { used_naval_capacity_percent < 0.45 } log = "SIHAI39 thin" }
+            if = { limit = { has_resource = { type = alloys amount > 500 } } log = "SIHAI39 reserve" }
+            if = { limit = { has_resource = { type = energy amount > 500 } resource_income_compare = { resource = energy value > 5 } } log = "SIHAI39 surplus" }
+            if = { limit = { sh_direction36_exchange_open = yes } log = "SIHAI39 connected" }
+            if = { limit = { has_country_flag = sh_uneasy } log = "SIHAI39 uneasy" }
+            if = { limit = { has_country_flag = sh_surplus_together } log = "SIHAI39 joint" }
+            if = { limit = { has_country_flag = sh_edge_gap } log = "SIHAI39 border" }
+            if = { limit = { sh_direction34_home_ethic = yes } log = "SIHAI39 home_ethic" }
+            if = { limit = { sh_direction34_home_civic = yes } log = "SIHAI39 home_civic" }
+            if = { limit = { sh_direction34_home_authority = yes } log = "SIHAI39 home_authority" }
+            if = { limit = { sh_direction34_lab_ethic = yes } log = "SIHAI39 lab_ethic" }
+            if = { limit = { sh_direction34_lab_civic = yes } log = "SIHAI39 lab_civic" }
+            if = { limit = { sh_direction34_lab_authority = yes } log = "SIHAI39 lab_authority" }
+            if = { limit = { sh_direction34_edge_ethic = yes } log = "SIHAI39 edge_ethic" }
+            if = { limit = { sh_direction34_edge_civic = yes } log = "SIHAI39 edge_civic" }
+            if = { limit = { sh_direction34_edge_authority = yes } log = "SIHAI39 edge_authority" }
+            if = { limit = { sh_direction34_exchange_ethic = yes } log = "SIHAI39 exchange_ethic" }
+            if = { limit = { sh_direction34_exchange_civic = yes } log = "SIHAI39 exchange_civic" }
+            if = { limit = { sh_direction34_exchange_authority = yes } log = "SIHAI39 exchange_authority" }
+            if = { limit = { sh_bridge39_gap = { AXIS = technology INTEL = intel_tech_relative_power } } log = "SIHAI39 gap_technology" }
+            if = { limit = { sh_bridge39_gap = { AXIS = fleet INTEL = relative_fleet } } log = "SIHAI39 gap_fleet" }
+            if = { limit = { sh_bridge39_gap = { AXIS = economy INTEL = intel_economy_relative_power } } log = "SIHAI39 gap_economy" }
+            log = "SIHAI39 DONE"
+        }
+        log = "SIHAI39 END"
+    }
+}
+sh_bridge39_accept = {
+    if = {
+        limit = {
+            is_multiplayer = no sh_028_active = yes is_nomadic = no
+            has_country_flag = sh_ticket39
+            NOT = { has_country_flag = sh_consult39_rest }
+            sh_mode30_civil = yes
+        }
+        sh_bridge39_forget = yes
+        set_timed_country_flag = { flag = sh_consult39_rest days = 360 }
+        set_timed_country_flag = { flag = sh_advice39_$AXIS$ days = 360 }
+        log = "SIHAI39 ADVICE $AXIS$"
+    }
+}

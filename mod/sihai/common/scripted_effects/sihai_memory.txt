@@ -57,6 +57,7 @@ sh_introduce = {
         limit = {
             is_difficulty > 2
             NOT = { has_country_flag = sh_late_peer@from }
+            NOT = { has_country_flag = sh_conf39_private@from }
             NOT = { sh_mask45_quiet = yes }
             OR = {
                 sh_role44_restrict = no

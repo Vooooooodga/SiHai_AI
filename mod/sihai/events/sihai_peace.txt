@@ -251,3 +251,45 @@ country_event = {
         sh_arm43_cancel = { PEER = from }
     }
 }
+
+# One early look after exiting the last war, before the annual review.
+# The lock remains longer than the callback. A new war voids the ticket.
+country_event = {
+    id = sihaiwater.6391
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { has_country_flag = sh_restore39_due }
+    immediate = {
+        remove_country_flag = sh_restore39_due
+        if = {
+            limit = {
+                sh_028_active = yes
+                is_nomadic = no
+                is_at_war = no
+                has_country_flag = sh_after_war
+                sh_free = yes
+                sh_mode30_supply = yes
+                sh_task290_busy = no
+                sh_task290_live = no
+                sh_urgent_front = no
+                sh_rationing = no
+                has_resource = { type = minerals amount > 300 }
+                NOR = {
+                    has_country_flag = sh_civilian_rebuild
+                    has_country_flag = sh_dev_live
+                    has_country_flag = sh_plan_live
+                    has_country_flag = sh_refit28_build
+                    has_country_flag = sh_refit28_upgrade
+                    has_country_flag = sh_ground_alert
+                    has_country_flag = sh_home_breached
+                }
+                sh_restore39_damage = yes
+            }
+            # Use the existing mutually arbitrated planet budget, never
+            # create minerals or deduct devastation via an event.
+            set_timed_country_flag = { flag = sh_civilian_rebuild days = 150 }
+            set_timed_country_flag = { flag = sh_pace days = 45 }
+            log = "SIHAI PEACE damaged colony priority [Root.GetName]"
+        }
+    }
+}

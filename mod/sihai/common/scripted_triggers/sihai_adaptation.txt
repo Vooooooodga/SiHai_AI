@@ -1,0 +1,56 @@
+sh_adapt39_prefer = {
+    sh_028_active = yes
+    is_difficulty > 2
+    NOT = { has_country_flag = sh_outlook_mixed }
+    OR = {
+        AND = {
+            has_country_flag = sh_outlook_open
+            has_country_flag = sh_recent39_open_$KIND$
+            is_variable_set = sh_value39_open_$KIND$
+            check_variable = { which = sh_value39_open_$KIND$ value > 0.28 }
+        }
+        AND = {
+            has_country_flag = sh_outlook_risk
+            has_country_flag = sh_recent39_risk_$KIND$
+            is_variable_set = sh_value39_risk_$KIND$
+            check_variable = { which = sh_value39_risk_$KIND$ value > 0.28 }
+        }
+    }
+}
+sh_adapt39_avoid = {
+    sh_028_active = yes
+    is_difficulty > 2
+    NOT = { has_country_flag = sh_outlook_mixed }
+    OR = {
+        AND = {
+            has_country_flag = sh_outlook_open
+            has_country_flag = sh_recent39_open_$KIND$
+            is_variable_set = sh_value39_open_$KIND$
+            check_variable = { which = sh_value39_open_$KIND$ value < -0.5 }
+        }
+        AND = {
+            has_country_flag = sh_outlook_risk
+            has_country_flag = sh_recent39_risk_$KIND$
+            is_variable_set = sh_value39_risk_$KIND$
+            check_variable = { which = sh_value39_risk_$KIND$ value < -0.5 }
+        }
+    }
+}
+
+# The optional export runs under the human ROOT. Only the AI's own
+# relations and maintained observations are in scope. Never consult ROOT.
+sh_bridge39_gap = {
+    is_difficulty > 4
+    has_country_flag = sh_any_assessment
+    has_country_flag = sh_trend_$AXIS$_pending
+    any_neighbor_country = {
+        prev = {
+            has_communications = prev
+            NOT = { has_truce = prev }
+            NOR = { has_defensive_pact = prev is_in_federation_with = prev has_non_aggression_pact = prev }
+            OR = { has_rival = prev is_hostile = prev has_country_flag = sh_incoming_claim@prev }
+            sh_trend_fresh = { PEER = prev INTEL = $INTEL$ }
+            sh_trend_still_down = { PEER = prev AXIS = $AXIS$ }
+        }
+    }
+}

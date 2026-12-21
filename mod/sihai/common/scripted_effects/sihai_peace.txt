@@ -13,10 +13,27 @@ sh_war28_record = {
         remove_country_flag = sh_war28_lost@$PEER$
         remove_country_flag = sh_war28_won@$PEER$
         remove_country_flag = sh_war28_settled@$PEER$
+        remove_country_flag = sh_arm39_initiator@$PEER$
+        remove_country_flag = sh_arm39_responder@$PEER$
         set_timed_country_flag = { flag = sh_war28_$RESULT$@$PEER$ years = 12 }
         set_timed_country_flag = { flag = sh_war28_receipt@$PEER$ days = 1 }
         if = {
             limit = { has_country_flag = sh_war28_$RESULT$@$PEER$ }
+            # Status quo and an agreed settlement need not mean a defeat.
+            # Retire the stale outcome of a previous campaign with this peer.
+            if = {
+                limit = { has_country_flag = sh_war28_settled@$PEER$ }
+                remove_country_flag = sh_w30_costly@$PEER$
+                remove_country_flag = sh_w30_won@$PEER$
+                if = {
+                    limit = { is_same_value = $ATTACKER$ }
+                    set_timed_country_flag = { flag = sh_arm39_initiator@$PEER$ years = 12 }
+                }
+                else_if = {
+                    limit = { is_same_value = $DEFENDER$ }
+                    set_timed_country_flag = { flag = sh_arm39_responder@$PEER$ years = 12 }
+                }
+            }
             sh_arm43_cancel = { PEER = $PEER$ }
             if = {
                 limit = {
@@ -179,6 +196,14 @@ sh_arm43_border = {
         32 = {
             modifier = { factor = 1.6 is_xenophile = yes }
             modifier = { factor = 1.45 is_pacifist = yes }
+            # A former initiator can reciprocate a specific offer of
+            # rapprochement, once ordinary truce and access checks pass.
+            modifier = {
+                factor = 1.3
+                has_country_flag = sh_arm39_initiator@from
+                from = { is_improving_relations_with = root }
+                OR = { is_xenophile = yes is_pacifist = yes is_megacorp = yes }
+            }
             modifier = { factor = 1.35 has_valid_civic = civic_merchant_guilds has_commercial_pact = from }
             modifier = { factor = 1.35 has_valid_civic = civic_technocracy has_research_agreement = from }
             modifier = { factor = 0.35 is_xenophobe = yes }
@@ -207,6 +232,20 @@ sh_arm43_prepare = {
             modifier = { factor = 1.25 is_imperial_authority = yes }
             modifier = { factor = 1.35 sh_hurt28_hard_line = { PEER = from } }
             modifier = { factor = 1.3 sh_arm38_repeat = yes }
+            # A defender pays more attention to a renewed claim. A cautious
+            # initiator discounts an isolated signal, never a repeated one.
+            modifier = {
+                factor = 1.2
+                has_country_flag = sh_arm39_responder@from
+                from = { has_claim = root }
+                OR = { is_xenophobe = yes has_valid_civic = civic_citizen_service }
+            }
+            modifier = {
+                factor = 0.65
+                has_country_flag = sh_arm39_initiator@from
+                sh_arm38_repeat = no
+                OR = { is_pacifist = yes is_megacorp = yes has_country_flag = sh_temper31_careful }
+            }
             # Only a fresh post-truce danger and an affordable response reach
             # this roll. Do not count the same lost offensive twice.
             modifier = { factor = 1.15 has_country_flag = sh_w30_won@from }

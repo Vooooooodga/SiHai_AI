@@ -20,6 +20,9 @@ sh_retain_project = {
 sh_needs_signoff = {
     is_difficulty > 1
     OR = {
+        # A conflict delays only this proposal. The ordinary authority
+        # and faction procedures below still apply once it is reconsidered.
+        sh_cab39_objection = yes
         AND = { sh_personal_rule = yes has_country_flag = sh_succession }
         AND = {
             OR = { is_megacorp = yes is_oligarchic_authority = yes }
@@ -77,12 +80,25 @@ sh_operating_reserve = {
     }
 }
 sh_signoff_valid = {
+    sh_cab39_objection = no
     sh_bill_safe = yes
     NOR = { has_country_flag = sh_counting has_country_flag = sh_vote_open }
     OR = {
         AND = {
             has_country_flag = sh_cost_review
-            sh_operating_reserve = yes
+            OR = {
+                sh_operating_reserve = yes
+                AND = {
+                    is_democratic_authority = yes
+                    sh_electorate = yes
+                    sh_quorum = yes
+                    exists = ruler
+                    OR = {
+                        NOT = { exists = ruler.pop_faction }
+                        ruler.pop_faction = { faction_approval >= 0.5 }
+                    }
+                }
+            }
             OR = { is_gestalt = yes AND = { exists = ruler has_country_flag = sh_sponsor@ruler } }
         }
         AND = {
@@ -95,6 +111,126 @@ sh_signoff_valid = {
                 AND = { is_dictatorial_authority = yes has_valid_civic = civic_police_state has_country_flag = sh_bill_civic }
                 AND = { sh_quorum = yes has_resource = { type = energy amount > 550 } }
             }
+        }
+    }
+}
+
+# Opposition to a particular discretionary proposal. Test current interests
+# again at ratification. No military order, foreign secret or extra ballot.
+sh_cab39_objection = {
+    OR = {
+        AND = {
+            has_country_flag = sh_bill_claim
+            OR = {
+                AND = {
+                    OR = {
+                        has_ethic = ethic_fanatic_xenophile
+                        has_valid_civic = civic_diplomatic_corps
+                        AND = { exists = ruler ruler = { has_trait = leader_trait_peacekeeper } }
+                    }
+                    NOR = { has_country_flag = sh_fresh_attack has_country_flag = sh_sign_claim }
+                }
+                AND = {
+                    OR = {
+                        has_ethic = ethic_fanatic_militarist
+                        has_valid_civic = civic_barbaric_despoilers
+                        has_valid_civic = civic_warrior_culture
+                    }
+                    has_country_flag = sh_recent_defeat
+                    used_naval_capacity_percent < 0.65
+                }
+            }
+        }
+        AND = {
+            has_country_flag = sh_bill_pact
+            OR = { has_ethic = ethic_fanatic_xenophobe has_valid_civic = civic_inwards_perfection }
+            NOR = { has_country_flag = sh_fresh_aid has_country_flag = sh_ally_fighting has_country_flag = sh_learned_pact }
+        }
+        AND = {
+            has_country_flag = sh_bill_site
+            OR = {
+                AND = {
+                    OR = { has_ethic = ethic_fanatic_pacifist has_valid_civic = civic_inwards_perfection }
+                    has_country_flag = sh_border_risk
+                    ai_colonize_plans < 1
+                }
+                AND = {
+                    OR = {
+                        has_valid_civic = civic_fanatic_purifiers
+                        has_valid_civic = civic_hive_devouring_swarm
+                        has_valid_civic = civic_machine_terminator
+                    }
+                    OR = { has_country_flag = sh_recent_defeat has_country_flag = sh_many_fronts }
+                    used_naval_capacity_percent < 0.7
+                    OR = {
+                        AND = { country_uses_bio_ships = yes has_resource = { type = food amount < 800 } }
+                        AND = { country_uses_bio_ships = no has_resource = { type = alloys amount < 600 } }
+                    }
+                }
+                AND = {
+                    has_valid_civic = civic_machine_servitor
+                    NOT = { resource_income_compare = { resource = consumer_goods value > 0 } }
+                }
+                AND = {
+                    has_valid_civic = civic_machine_assimilator
+                    any_owned_colony = {
+                        exists = planet
+                        planet = {
+                            is_controlled_by = root
+                            free_housing < 0
+                            any_owned_pop_group = { is_being_assimilated = yes }
+                        }
+                    }
+                }
+                AND = {
+                    OR = { has_valid_civic = civic_crafters has_valid_civic = civic_corporate_crafters }
+                    has_country_flag = sh_cost_consumer_goods
+                    resource_income_compare = { resource = consumer_goods value < 0 }
+                }
+            }
+        }
+        AND = {
+            has_country_flag = sh_bill_firm
+            OR = { has_valid_civic = civic_merchant_guilds has_valid_civic = civic_free_traders }
+            has_country_flag = sh_office_lost
+            NOR = { has_country_flag = sh_open_trade has_country_flag = sh_office_added }
+        }
+        AND = {
+            has_country_flag = sh_bill_lab
+            OR = { has_ethic = ethic_fanatic_spiritualist has_valid_civic = civic_exalted_priesthood has_valid_civic = civic_death_cult has_valid_civic = civic_death_cult_corporate }
+            has_country_flag = sh_strain_lab
+            NOT = { has_country_flag = sh_learned_lab }
+            NOT = { resource_income_compare = { resource = unity value > 10 } }
+        }
+        AND = {
+            OR = { has_country_flag = sh_bill_site has_country_flag = sh_bill_claim }
+            OR = { has_ethic = ethic_fanatic_materialist has_valid_civic = civic_technocracy }
+            has_country_flag = sh_aim31_lab
+            has_country_flag = sh_learned_lab
+            NOR = { has_country_flag = sh_frontier_fit has_country_flag = sh_fresh_attack has_country_flag = sh_sign_claim }
+        }
+    }
+}
+
+# Preserve only a demonstrably active programme on a personal succession.
+# A dictator needs an institutional sponsor and progress on the same bill.
+sh_cab39_staff_backing = {
+    is_dictatorial_authority = yes
+    OR = {
+        AND = {
+            has_country_flag = sh_bill_lab
+            has_country_flag = sh_progress_lab
+            OR = { has_valid_civic = civic_technocracy has_ethic = ethic_fanatic_materialist }
+        }
+        AND = {
+            has_country_flag = sh_bill_site
+            has_country_flag = sh_progress_site
+            OR = { has_valid_civic = civic_functional_architecture has_valid_civic = civic_agrarian_idyll }
+        }
+        AND = {
+            has_country_flag = sh_bill_civic
+            has_country_flag = sh_progress_civic
+            OR = { has_valid_civic = civic_police_state has_ethic = ethic_fanatic_authoritarian has_valid_civic = civic_byzantine_bureaucracy }
         }
     }
 }

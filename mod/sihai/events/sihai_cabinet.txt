@@ -36,8 +36,10 @@ country_event = {
             if = {
                 limit = {
                     sh_bill_safe = yes
+                    sh_cab39_objection = no
                     OR = {
                         AND = { is_imperial_authority = yes sh_retain_project = yes }
+                        sh_cab39_staff_backing = yes
                         AND = { has_valid_civic = civic_shadow_council sh_quorum = yes }
                     }
                 }

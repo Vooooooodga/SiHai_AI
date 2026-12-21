@@ -1,6 +1,8 @@
 # Snapshot only the acting country's output. No changes to production, prices
 # or budgets here. A rise in production is an observation, not attribution.
 sh_account28_close = {
+    remove_country_flag = sh_trial39_risk
+    remove_country_flag = sh_trial39_open
     remove_country_flag = sh_account28_terms
     remove_country_flag = sh_account28_assembly
     remove_country_flag = sh_account28_contract
@@ -51,6 +53,16 @@ sh_account28_measure = {
 sh_account28_start = {
     sh_account28_close = yes
     set_timed_country_flag = { flag = sh_account28_terms days = 270 }
+    # Keep only the information available at authorization. Ambiguous
+    # outlooks never become observations for either of the two regimes.
+    if = {
+        limit = { has_country_flag = sh_outlook_risk NOR = { has_country_flag = sh_outlook_mixed has_country_flag = sh_outlook_open } }
+        set_timed_country_flag = { flag = sh_trial39_risk days = 270 }
+    }
+    else_if = {
+        limit = { has_country_flag = sh_outlook_open NOT = { has_country_flag = sh_outlook_mixed } }
+        set_timed_country_flag = { flag = sh_trial39_open days = 270 }
+    }
     if = {
         limit = { has_country_flag = sh_bill_pact }
         if = {
@@ -150,6 +162,7 @@ sh_account28_revise = {
         remove_country_flag = sh_learned_$TOPIC$
         remove_country_flag = sh_account28_soft_$TOPIC$
         set_timed_country_flag = { flag = sh_learned_$TOPIC$ days = 720 }
+        sh_adapt39_outcome = { KIND = $TOPIC$ REWARD = 0.4 }
         log = "SIHAI PLAN $TOPIC$ output above baseline twice"
     }
     else_if = {
@@ -160,6 +173,7 @@ sh_account28_revise = {
         remove_country_flag = sh_learned_$TOPIC$
         remove_country_flag = sh_account28_soft_$TOPIC$
         set_timed_country_flag = { flag = sh_account28_soft_$TOPIC$ days = 440 }
+        sh_adapt39_outcome = { KIND = $TOPIC$ REWARD = -0.4 }
         log = "SIHAI PLAN $TOPIC$ output below baseline twice"
     }
     else = { log = "SIHAI PLAN output changed direction or returned to band" }

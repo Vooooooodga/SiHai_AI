@@ -32,9 +32,26 @@ sh_gate_link = {
         opinion = { who = from value < -50 }
     }
 }
+# Only fresh, voluntary offers. Never gate the later observations of a
+# granted passage or revoke a pending pledge because a project started.
+sh_access39_free = {
+    sh_mode30_civil = yes
+    sh_mode30_alarm = no
+}
 sh_gate_option = {
+    sh_access39_free = yes
     is_difficulty > 2
     sh_gate_link = yes
+    # A warning alone cannot sanitize a claim, grievance or strategic risk.
+    # Check again at day 36, including when the source has opened first.
+    sh_pass37_consent = { PEER = from }
+    NOR = {
+        sh_hurt28_hard_line = { PEER = from }
+        sh_unsafe_opening = { PEER = from }
+        has_country_flag = sh_access_out
+        has_country_flag = sh_access_in
+        has_country_flag = sh_gate_review
+    }
     sh_free = yes
     has_country_flag = sh_notice
     has_country_flag = sh_first@from
@@ -59,7 +76,12 @@ sh_gate_option = {
     # Tiers 0-2 don't make this extra decision. Tier 3 can reciprocate.
     # At 4+, consider taking the first risk while both borders are shut.
     OR = {
-        AND = { is_difficulty > 3 sh_mode30_civil = yes }
+        AND = {
+            is_difficulty > 3
+            sh_aim31_risk = { PEER = from }
+            sh_route38_first = { PEER = from }
+            NOT = { sh_bond28_wary = { PEER = from } }
+        }
         from = { NOT = { has_closed_borders = root } }
     }
 }

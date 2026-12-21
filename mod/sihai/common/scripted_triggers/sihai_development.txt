@@ -61,6 +61,9 @@ sh_dev_same = {
 # minerals already held by this country, not a reservation for a given site.
 sh_dev_funding = {
     has_country_flag = sh_dev_grant
+    # Apply the real budget gate to the midpoint report as well. Interrupts
+    # suspend eligibility without restarting or extending the 150-day grant.
+    sh_mode30_supply = yes
     has_country_flag = sh_dev_live
     # Never let a still-live grant compete with a different emergency
     # focus. The original grant clock keeps running during a suspension.
@@ -90,7 +93,20 @@ sh_dev_funding = {
         AND = { has_country_flag = sh_dev_minerals sh_tight_minerals = yes }
         AND = { has_country_flag = sh_dev_food sh_tight_food = yes }
         AND = { has_country_flag = sh_dev_consumer_goods sh_tight_consumer_goods = yes }
-        AND = { has_country_flag = sh_dev_alloys sh_metals_safe = yes has_resource = { type = alloys amount < 700 } }
-        AND = { has_country_flag = sh_dev_research sh_rationing = no has_country_flag = sh_bill_lab has_country_flag = sh_plan_live }
+        # A nonessential industrial grant cannot use the recovery or
+        # emergency supply channel after the original decision has expired.
+        AND = { has_country_flag = sh_dev_alloys sh_mode30_civil = yes sh_steel31_need = yes }
+        AND = { has_country_flag = sh_dev_research sh_lab39_viable = yes
+            # Lab-only part of sh_bill_safe. Midpoint FROM is a planet.
+            # Do not traverse the diplomatic bill paths here.
+            sh_route50_pause = no
+            sh_active = yes
+            NOT = { sh_risk46 = { MONTHS = 12 } }
+            is_nomadic = no
+            sh_free_plan = yes
+            sh_treasury = yes
+            NOR = { has_country_flag = sh_hold has_country_flag = sh_invested }
+            sh_knowledge_economy = yes
+        }
     }
 }

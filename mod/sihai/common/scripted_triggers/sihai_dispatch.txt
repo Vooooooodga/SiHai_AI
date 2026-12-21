@@ -108,6 +108,8 @@ sh_dispatch28_authorized = {
 }
 # A single inquiry is useful only if confirmation could change a decision.
 sh_dispatch28_can_ask = {
+    sh_mode30_civil = yes
+    sh_arm43_budget = no
     is_difficulty > 4
     sh_executive_room = yes
     sh_diplomatic_capacity = yes
@@ -176,6 +178,14 @@ sh_dispatch28_enough = {
         AND = { country_uses_bio_ships = no resource_income_compare = { resource = alloys value <= 0 } }
         AND = { country_uses_bio_ships = yes resource_income_compare = { resource = food value <= 0 } }
     }
+}
+# A positive reply must be eligible for the actual ship budget. The
+# civil gate rules out muster and joint defence. The two standard defence
+# checks below cover the other security-window branch. Keep these checks
+# off the player-visible addressee selector.
+sh_dispatch39_room = {
+    sh_mode30_civil = yes
+    sh_arm43_budget = no
 }
 # Re-evaluate our own finances and avoid overlapping standing readiness,
 # the postwar budget and urgent civil projects. No direct ship orders.

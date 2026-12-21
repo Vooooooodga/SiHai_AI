@@ -19,6 +19,7 @@ country_event = {
         if = {
             limit = { sh_envoy28_room = yes sh_envoy28_same = yes }
             set_timed_country_flag = { flag = sh_envoy28_rest days = 540 }
+            sh_conf39_review = yes
             set_timed_country_flag = { flag = sh_envoy28_peer_rest@from days = 1800 }
             if = {
                 limit = { sh_envoy28_authorized = no }

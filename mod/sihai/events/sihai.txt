@@ -19,7 +19,7 @@ country_event = {
         if = {
             limit = { years_passed < 1 NOT = { has_global_flag = sh_boot_registered } }
             set_timed_global_flag = { flag = sh_boot_registered days = 3 }
-            log = "SIHAI REGISTER 0.38.0 first eligible AI"
+            log = "SIHAI REGISTER 0.39.0 first eligible AI"
         }
     }
 }
@@ -315,7 +315,7 @@ country_event = {
             if = {
                 limit = { sh_028_active = yes is_nomadic = no }
                 sh_mode30_tick = yes
-                if = { limit = { is_difficulty > 2 } sh_balance31_review = yes }
+                if = { limit = { has_country_flag = sh_d35_ready } sh_balance31_review = yes }
             }
             if = {
                 limit = { sh_028_active = yes has_country_flag = sh_d35_ready is_nomadic = no }

@@ -74,6 +74,8 @@ sh_pledge28_offer = {
             sh_028_active = yes
             is_difficulty > 1
             NOT = { has_country_flag = sh_alarm }
+            NOT = { has_country_flag = sh_conf39_private@from }
+            sh_access39_free = yes
             from = { sh_028_active = yes }
         }
         random_list = {
@@ -124,7 +126,39 @@ sh_pledge28_reply = {
     }
     if = {
         limit = { sh_surplus = yes }
-        sh_echo = yes
+        # Only the supplier knows that keeping quiet conceals its preparation.
+        # The buyer sees the existing acknowledgement and absence of an update.
+        if = {
+            limit = {
+                sh_028_active = yes
+                is_difficulty > 3
+                has_country_flag = sh_pledge28_sent@from
+                sh_mode30_muster = yes
+                sh_mode30_alarm = no
+                OR = { sh_role44_restrict = yes sh_mask45_quiet = yes }
+                OR = { has_country_flag = sh_incoming_claim@from opinion = { who = from value < 0 } }
+                NOR = {
+                    has_country_flag = sh_conf39_hold
+                    has_defensive_pact = from
+                    has_commercial_pact = from
+                    has_non_aggression_pact = from
+                    has_research_agreement = from
+                    is_in_federation_with = from
+                    has_country_flag = sh_helped@from
+                }
+            }
+            random_list = {
+                65 = { sh_echo = yes }
+                35 = {
+                    modifier = { factor = 1.5 has_country_flag = sh_repeated_claim@from }
+                    modifier = { factor = 0.5 is_democratic_authority = yes }
+                    set_timed_country_flag = { flag = sh_conf39_hold days = 1080 }
+                    set_timed_country_flag = { flag = sh_reneged@from days = 720 }
+                    log = "SIHAI CONFIDENTIAL promised update suppressed"
+                }
+            }
+        }
+        else = { sh_echo = yes }
     }
     else = {
         random_list = {

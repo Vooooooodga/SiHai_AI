@@ -328,3 +328,44 @@ sh_rally48_present = {
     exists = solar_system
     solar_system = { is_same_value = fromfrom }
 }
+
+# Fleet candidate already beats the isolated destination and each visible
+# flank individually. Do not assume margin against two occupied approaches
+# combined. This veto grants no visibility and never cancels a native order.
+sh_sortie39_overstretch = {
+    OR = {
+        root = {
+            OR = {
+                has_country_flag = sh_war39_rebuild
+                has_country_flag = sh_hazard39_exposed
+                has_country_flag = sh_home_breached
+                has_country_flag = sh_ground_alert
+                has_country_flag = sh_service28_replace
+            }
+        }
+        AND = {
+            fromfrom = {
+                is_in_sensor_range_of_country = root
+                hostile_military_power = { who = root safety_buffer = no value > 0 }
+                any_neighbor_system = {
+                    is_in_sensor_range_of_country = root
+                    hostile_military_power = { who = root safety_buffer = no value > 0 }
+                }
+            }
+            root = {
+                OR = {
+                    used_naval_capacity_percent < 0.6
+                    is_pacifist = yes
+                    has_country_flag = sh_temper31_careful
+                    has_country_flag = sh_front41_unfilled
+                    AND = {
+                        has_communications = fromfromfrom
+                        has_intel = { who = fromfromfrom intel = relative_fleet }
+                        NOT = { has_stale_intel = { who = fromfromfrom intel = relative_fleet } }
+                        relative_power = { who = fromfromfrom category = fleet value < equivalent }
+                    }
+                }
+            }
+        }
+    }
+}

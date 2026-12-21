@@ -4,6 +4,12 @@ sh_note_quote = {
     set_timed_country_flag = { flag = sh_quote_counted@from days = 160 }
     # A voluntary correction counts as communication, never as delivery.
     sh_rep28_cooperate = yes
+    # Independent addressed confirmation or correction. It can satisfy a
+    # verification preference, never erase a broken transit commitment.
+    if = {
+        limit = { sh_028_active = yes is_difficulty > 2 sh_role44_verify = yes }
+        set_timed_country_flag = { flag = sh_route39_receipt@from days = 900 }
+    }
     if = {
         limit = { is_difficulty > 3 }
         if = {

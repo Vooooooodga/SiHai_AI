@@ -18,6 +18,7 @@ sh_service28_open = {
 }
 # Only one remembered family per opponent. A mixed observation clears it.
 sh_service28_clear = {
+    remove_country_flag = sh_service39_repeat@$PEER$
     remove_country_flag = sh_service28_good@$PEER$
     remove_country_flag = sh_service28_bad@$PEER$
     remove_country_flag = sh_service28_for_preferred_weapon_energy@$PEER$
@@ -57,7 +58,26 @@ sh_service28_record = {
 sh_service28_review = {
     if = {
         limit = { has_country_flag = sh_service28_$CURRENT$ has_country_flag = $CURRENT$ }
+        # Separate adoption windows, same named opponent, same policy
+        # family. Discard the inference on a mixed or contrary report.
+        remove_country_flag = sh_service39_again
+        if = {
+            limit = {
+                is_difficulty > 4
+                has_country_flag = sh_service28_lost@from
+                NOT = { has_country_flag = sh_service28_hit@from }
+                has_country_flag = sh_service28_bad@from
+                has_country_flag = sh_service28_for_$CURRENT$@from
+            }
+            set_timed_country_flag = { flag = sh_service39_again days = 1 }
+        }
         sh_service28_clear = { PEER = from }
+        if = {
+            limit = { has_country_flag = sh_service39_again }
+            remove_country_flag = sh_service39_again
+            set_timed_country_flag = { flag = sh_service39_repeat@from days = 4320 }
+            log = "SIHAI SERVICE repeated one-sided losses $CURRENT$"
+        }
         if = {
             limit = { has_country_flag = sh_service28_hit@from has_country_flag = sh_service28_lost@from }
             log = "SIHAI SERVICE $CURRENT$ mixed"

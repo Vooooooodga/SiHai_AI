@@ -116,3 +116,57 @@ sh_veil45_science = {
         AND = { is_difficulty > 4 has_ascension_perk = ap_become_the_crisis }
     }
 }
+
+# ROOT is the subject. The native fealty test is symmetric, so require
+# an independent counterparty and an existing, different AI overlord.
+sh_fealty39_room = {
+    sh_028_active = yes
+    is_difficulty > 3
+    is_subject = yes
+    exists = overlord
+    overlord = { is_ai = yes is_country_type = default }
+    sh_access39_free = yes
+    sh_security_review = yes
+    OR = {
+        NOT = { has_country_flag = sh_fealty39_case }
+        overlord = { root = { has_country_flag = sh_fealty39_lord@prev } }
+    }
+    has_loyalty >= 25
+    has_monthly_loyalty >= 0
+    NOR = {
+        has_country_flag = sh_fealty39_rest
+        has_country_flag = sh_strategy_rest
+        has_country_flag = sh_after_war
+        has_modifier = failed_betrayal
+        has_modifier = failed_betrayal_status_quo
+    }
+}
+sh_fealty39_peer = {
+    is_ai = yes
+    is_country_type = default
+    is_subject = no
+    NOT = { is_same_value = root.overlord }
+    has_communications = root
+    root = {
+        has_secret_fealty_with = prev
+        OR = {
+            NOT = { has_country_flag = sh_fealty39_case }
+            has_country_flag = sh_fealty39_seen@prev
+        }
+        has_communications = prev
+        opinion = { who = prev value < -20 }
+        sh_attribution = { PEER = prev }
+        NOR = {
+            sh_disputed = { PEER = prev }
+            has_truce = prev
+            is_in_federation_with = prev
+            has_defensive_pact = prev
+            has_non_aggression_pact = prev
+        }
+        OR = {
+            has_country_flag = sh_repeated_claim@prev
+            sh_bond28_severe = { PEER = prev }
+            sh_hurt28_hard_line = { PEER = prev }
+        }
+    }
+}

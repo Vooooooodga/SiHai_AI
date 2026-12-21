@@ -46,6 +46,7 @@ country_event = {
         NOT = { is_same_value = from }
     }
     immediate = {
+        sh_war39_home_loss = yes
         if = {
             limit = { NOT = { has_communications = from } }
             if = {

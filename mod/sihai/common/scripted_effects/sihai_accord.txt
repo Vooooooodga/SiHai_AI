@@ -156,8 +156,8 @@ sh_access_monitor = {
 sh_access_result = {
     if = {
         limit = { has_country_flag = sh_access_return from = { NOT = { has_closed_borders = root } } }
+        sh_route39_mutual = yes
         remove_country_flag = sh_gap35@from
-        sh_route28_record = { OLD = gap NEW = kept }
         sh_player28_notice = { OUTCOME = KEPT }
         remove_country_flag = sh_access_one@from
         if = {

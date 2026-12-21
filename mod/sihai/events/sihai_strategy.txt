@@ -156,6 +156,14 @@ country_event = {
                 }
             }
         }
+        else_if = {
+            limit = {
+                sh_fealty39_room = yes
+                NOT = { has_country_flag = sh_fealty39_wait }
+                any_relation = { sh_fealty39_peer = yes }
+            }
+            sh_fealty39_review = yes
+        }
         # A targeted staffing decision, never a scan of foreign assignments.
         else_if = {
             limit = {
@@ -225,6 +233,7 @@ country_event = {
     }
     immediate = {
         remove_country_flag = sh_sanction_pending@from
+        sh_conf39_review = yes
         # .169 already rechecked attribution and the withdrawal conditions.
         # Let previous help affect this one choice before retiring the credit.
         set_timed_country_flag = { flag = sh_sanction_rest days = 360 }

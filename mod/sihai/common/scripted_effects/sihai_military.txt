@@ -47,3 +47,65 @@ sh_assess_visible = {
         sh_trend_observe = yes
     }
 }
+
+# THIS is the affected country. Only call on first-hand wartime evidence.
+# In the aid callback ROOT can be an ally or enemy; never issue orders to ROOT.
+sh_war39_reassess = {
+    if = {
+        limit = {
+            sh_028_active = yes
+            is_nomadic = no
+            is_difficulty > 2
+            has_country_flag = sh_mode30_valid
+            sh_mode30_war = yes
+            NOR = { has_country_flag = sh_reset has_country_flag = sh_war37_review }
+        }
+        set_timed_country_flag = { flag = sh_war37_review days = 90 }
+        run_ai_strategic_war_data = yes
+        log = "SIHAI WAR local change reviewed \\[This.GetName]"
+    }
+}
+
+# ROOT victim. Only surviving identity and location information from this
+# callback is usable. A second fleet lost during the same battle is not a
+# second campaign. Require at least 30 days between the observations.
+sh_war39_home_loss = {
+    if = {
+        limit = {
+            sh_028_active = yes
+            is_difficulty > 2
+            is_nomadic = no
+            has_communications = from
+            NOT = { has_country_flag = sh_war39_rebuild }
+            exists = fromfrom
+            fromfrom = {
+                is_ship_class = shipclass_military
+                is_owned_by = root
+                is_controlled_by = root
+                is_leased = no
+                is_alliance_fleet = no
+                has_ship_owner_type = country
+                exists = solar_system
+                solar_system = { is_within_borders_of = root }
+            }
+        }
+        if = {
+            limit = {
+                has_country_flag = sh_war39_loss@from
+                NOT = { has_country_flag = sh_war39_battle@from }
+            }
+            remove_country_flag = sh_war39_loss@from
+            set_timed_country_flag = { flag = sh_war39_rebuild days = 180 }
+            log = "SIHAI WAR repeated home loss \\[Root.GetName] / \\[From.GetName]"
+            if = {
+                limit = { is_at_war_with = from }
+                sh_war39_reassess = yes
+            }
+        }
+        else_if = {
+            limit = { NOT = { has_country_flag = sh_war39_loss@from } }
+            set_timed_country_flag = { flag = sh_war39_loss@from days = 360 }
+            set_timed_country_flag = { flag = sh_war39_battle@from days = 30 }
+        }
+    }
+}

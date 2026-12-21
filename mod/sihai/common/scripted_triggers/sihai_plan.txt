@@ -232,6 +232,11 @@ sh_counterclaim = {
 }
 
 sh_joint_capacity = {
+    # An old federation request cannot consume local replacements in a
+    # new crisis or compete with a committed domestic muster.
+    sh_mode30_alarm = no
+    NOR = { has_country_flag = sh_w30_committed has_country_flag = sh_mode30_rebuild }
+    NOT = { AND = { has_country_flag = sh_mode30_valid check_variable = { which = sh_mode30 value = 6 } } }
     sh_speaker = yes
     has_federation = yes
     OR = { sh_joint_alert = yes is_at_war = yes }
@@ -845,12 +850,19 @@ sh_task290_busy = {
     has_country_flag = sh_task290_jobs
 }
 sh_task290_crisis = {
+    OR = { is_at_war = yes sh_mode30_alarm = yes }
+}
+
+# A cached peacetime state is not authorization after a shock between pulses.
+sh_peace39_clear = {
+    is_at_war = no
+    NOR = { has_country_flag = sh_home_breached has_country_flag = sh_ground_alert has_country_flag = sh_hit_crisis }
     OR = {
-        is_at_war = yes
-        has_country_flag = sh_home_breached
-        has_country_flag = sh_ground_alert
-        has_country_flag = sh_hit_crisis
-        sh_risk46 = { MONTHS = 2 }
+        sh_unmanaged36 = yes
+        AND = {
+            NOT = { has_country_flag = sh_mode30_rebuild }
+            NOT = { sh_risk46 = { MONTHS = 2 } }
+        }
     }
 }
 
@@ -862,8 +874,7 @@ sh_unmanaged36 = {
 # Master state. Preparation and approved projects are development subtasks.
 sh_mode30_civil = {
     NOT = { has_country_flag = sh_d35_unresolved sh_rationing = yes }
-    is_at_war = no
-    NOR = { has_country_flag = sh_home_breached has_country_flag = sh_ground_alert has_country_flag = sh_hit_crisis }
+    sh_peace39_clear = yes
     OR = {
         AND = { sh_unmanaged36 = yes NOT = { has_country_flag = sh_mode30_valid } }
         AND = { has_country_flag = sh_mode30_valid check_variable = { which = sh_mode30 value = 0 } sh_task290_live = no sh_mode30_inputs = no }
@@ -871,8 +882,7 @@ sh_mode30_civil = {
 }
 sh_mode30_build = {
     OR = { sh_task290_live = yes sh_d35_hold = no }
-    is_at_war = no
-    NOR = { has_country_flag = sh_home_breached has_country_flag = sh_ground_alert has_country_flag = sh_hit_crisis }
+    sh_peace39_clear = yes
     OR = {
         AND = { sh_unmanaged36 = yes NOT = { has_country_flag = sh_mode30_valid } }
         sh_task290_live = yes
@@ -902,7 +912,11 @@ sh_mode30_defence = {
             OR = {
                 check_variable = { which = sh_mode30 value = 4 }
                 check_variable = { which = sh_mode30 value = 5 }
-                check_variable = { which = sh_mode30 value = 6 }
+                # Insolvency alone is not a military emergency.
+                AND = {
+                    check_variable = { which = sh_mode30 value = 6 }
+                    OR = { is_at_war = yes has_country_flag = sh_home_breached has_country_flag = sh_ground_alert has_country_flag = sh_hit_crisis }
+                }
             }
         }
     }
@@ -933,7 +947,7 @@ sh_mode30_muster = {
     check_variable = { which = sh_mode30 value = 4 }
     has_country_flag = sh_w30_window
     has_country_flag = sh_w30_committed
-    is_at_war = no
+    sh_peace39_clear = yes
 }
 # THIS is a neighbour. ROOT is the decision maker. Only a claim that
 # ROOT itself holds may become an offensive objective. No enemy orders.
@@ -1010,7 +1024,6 @@ sh_w30_still = {
 }
 sh_w30_target_valid = {
     sh_mode30_muster = yes
-    sh_mode30_alarm = no
     is_pacifist = no
     is_subject = no
     is_homicidal = no

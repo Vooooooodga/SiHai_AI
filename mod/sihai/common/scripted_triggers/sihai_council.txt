@@ -381,3 +381,52 @@ sh_council47_assimilator = {
         sh_council47_hiring = yes
     }
 }
+
+# 4.6.2 discovery/expansion agenda potentials. These new choices require
+# an observed cooldown even when continuing a pre-existing campaign.
+sh_council39_survey = {
+    has_country_flag = sh_council39_seen
+    has_tradition = tr_discovery_adopt
+    NOR = {
+        has_country_flag = sh_council39_wait
+        has_country_flag = sh_council28_lock_chart_the_unknown
+        has_modifier = agenda_chart_the_unknown_finish
+        has_country_flag = sh_chart28_idle
+        has_country_flag = sh_encounter_attack
+        has_country_flag = sh_border_risk
+    }
+    any_owned_fleet = {
+        is_ship_class = shipclass_science_ship
+        is_owned_by = root
+        is_controlled_by = root
+        is_leased = no
+        is_disabled = no
+        is_in_combat = no
+        exists = leader
+        leader = { leader_class = scientist is_owned_by = root }
+        OR = { has_fleet_order = auto_explore_order has_fleet_order = survey_planet_order }
+    }
+}
+sh_council39_colonies = {
+    has_country_flag = sh_council39_seen
+    has_tradition = tr_expansion_adopt
+    is_nomadic = no
+    is_wilderness_empire = no
+    NOR = {
+        has_country_flag = sh_council39_wait
+        has_country_flag = sh_council28_lock_superior_colonies
+        has_modifier = agenda_superior_colonies_finish
+        has_country_flag = sh_settle_consolidate
+    }
+    sh_settle39_margin = yes
+    OR = {
+        any_owned_colony = {
+            exists = planet
+            planet = { is_owned_by = root is_controlled_by = root is_under_colonization = yes }
+        }
+        AND = {
+            ai_colonize_plans > 0
+            any_owned_fleet = { is_ship_class = shipclass_colonizer is_controlled_by = root is_in_combat = no }
+        }
+    }
+}
