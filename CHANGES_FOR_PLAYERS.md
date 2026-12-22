@@ -33,4 +33,4 @@
 
 ## 测试与更新
 
-[Mac 首轮观察](research/MAC-100-candidate.zh.md)有一次建筑错误。[第二局](research/MAC-100-intel.zh.md)观察到舰队待命与调查，另有住所和舰船外观记录。星海天罚加权待实测。请完整替换旧版，直接覆盖可能残留旧文件。Windows 与旧存档续玩尚待验证。[当前测试说明](CURRENT.zh.md)
+[Mac 首轮观察](research/MAC-100-candidate.zh.md)有一次建筑错误。[第二局](research/MAC-100-intel.zh.md)观察到舰队待命与调查，另有住所、舰船外观和首都查询记录。星海天罚加权待实测。请完整替换旧版，直接覆盖可能残留旧文件。Windows 与旧存档续玩尚待验证。[当前测试说明](CURRENT.zh.md)
