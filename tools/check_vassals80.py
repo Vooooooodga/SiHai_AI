@@ -89,6 +89,13 @@ def check(game, docs):
     treaties=overlay[FILE]
     require('is_megacorp=yes' in compact(block(treaties,'sh97_commercial_pact')),
             'Missing standalone corporate preference')
+    security=compact(block(treaties,'sh97_security_caution'))
+    require('OR={sh97_caution=yessh_reserve79={PEER=from}AND={is_neighbor_of=fromis_militarist=yes' in security
+            and 'OR={sh_style79_hegemony=yeshas_valid_civic=civic_nationalistic_zeal' in security
+            and 'AND={is_authoritarian=yesOR={is_imperial_authority=yesis_dictatorial_authority=yes}}' in security
+            and 'NOR={has_country_flag=sh_aid28_proven@fromis_in_federation_with=fromhas_defensive_pact=fromis_guaranteeing=fromhas_truce=from}' in security
+            and 'sh_trend_fresh={PEER=fromINTEL=relative_fleet}relative_power={who=fromcategory=fleetvalue>equivalent}' in security,
+            'Security caution must be contextual and depend on current fleet knowledge')
     native=read(game,STOCK)
     require('root is recipient, from is actor' in native,'Review diplomatic roles')
     muster=compact(block(treaties,'sh97_muster'))
@@ -98,6 +105,7 @@ def check(game, docs):
             and 'has_claim=from' in compact(block(treaties,'sh97_harm')), 'Review bilateral mobilization scope')
     for kind in TREATIES:
         name='action_form_'+kind
+        caution='sh97_security_caution' if kind in ('defensive_pact','non_aggression_pact') else 'sh97_caution'
         new=block(overlay[STOCK],name)
         require(block(new,'possible')==block(block(native,name),'possible'),'Changed treaty requirements')
         for field in ('should_ai_propose','ai_acceptance'):
@@ -112,8 +120,8 @@ def check(game, docs):
                 if field=='should_ai_propose':
                     require('modifier={factor=0sh97_pair=yessh97_harm=yes}' in scoreset,'Defensive proposal veto')
             require(scoreset.count('sh97_pair=yes')==3+int(split) and scoreset.count('sh97_harm=yes')==1
-                    and scoreset.count('sh97_harm=nosh97_caution=yes')==1
-                    and scoreset.count('sh97_harm=nosh97_caution=nosh97_constructive=yessh97_'+kind+'=yes')==1,
+                    and scoreset.count('sh97_harm=no'+caution+'=yes')==1
+                    and scoreset.count('sh97_harm=no'+caution+'=nosh97_constructive=yessh97_'+kind+'=yes')==1,
                     'Review treaty priority '+kind)
         require(new.count('desc = SIHAI_PACT97_REASON')==3,'Missing acceptance reason')
     require(not re.search(r'\b(?:set_|remove_|add_resource|log\s*=)',treaties),'Treaty scoring must be read only')

@@ -67,6 +67,34 @@ sh97_caution = {
         }
     }
 }
+# Apply only to security commitments. Use the same access dispute as
+# transit decisions. A dominant expansionist may also prefer a free hand
+# against a weaker neighbour. An ally or actual military help prevents
+# this latter inference, while threats and proven harm keep precedence.
+sh97_security_caution = {
+    OR = {
+        sh97_caution = yes
+        sh_reserve79 = { PEER = from }
+        AND = {
+            is_neighbor_of = from
+            is_militarist = yes
+            OR = {
+                sh_style79_hegemony = yes
+                has_valid_civic = civic_nationalistic_zeal
+                AND = { is_authoritarian = yes OR = { is_imperial_authority = yes is_dictatorial_authority = yes } }
+            }
+            NOR = {
+                has_country_flag = sh_aid28_proven@from
+                is_in_federation_with = from
+                has_defensive_pact = from
+                is_guaranteeing = from
+                has_truce = from
+            }
+            sh_trend_fresh = { PEER = from INTEL = relative_fleet }
+            relative_power = { who = from category = fleet value > equivalent }
+        }
+    }
+}
 # Only the extra positive preference is restricted to a civil mandate.
 # Losing a mandate never revokes an existing agreement.
 sh97_constructive = {
@@ -96,9 +124,8 @@ sh97_non_aggression_pact = {
     }
 }
 sh97_commercial_pact = {
-    # Avoid rewarding corporations twice under Expanded Mods Base.
-    is_megacorp = no
     OR = {
+        is_megacorp = yes
         has_valid_civic = civic_merchant_guilds
         sh_style79_trade = yes
         AND = { is_oligarchic_authority = yes has_country_flag = sh_aim31_exchange }
@@ -114,14 +141,6 @@ sh97_research_agreement = {
 """
 
 
-def treaty_gates(merged):
-    # Base already adds 100 points to a corporate recipient. In the
-    # standalone preset there is no corporate preference to duplicate.
-    if merged:
-        return GATES
-    return GATES.replace('    is_megacorp = no\n    OR = {','    OR = {\n        is_megacorp = yes')
-
-
 def treaty_scores(source, merged):
     need('sh97_' not in source,'Duplicate treaty adapter')
     for kind,scores in TREATIES.items():
@@ -132,8 +151,10 @@ def treaty_scores(source, merged):
         need(source.count(action)==1 and 'AI_acceptance_base_value=-50' in compact(action)
              and len(re.findall(r'\bai_acceptance\s*=',clean,re.I))==int(existing)
              and not re.search(r'\bshould_ai_propose\s*=',clean,re.I),'Review native terms '+name)
-        tests=('sh97_harm = yes','sh97_harm = no sh97_caution = yes',
-               'sh97_harm = no sh97_caution = no sh97_constructive = yes sh97_'+kind+' = yes')
+        caution=('sh97_security_caution' if kind in ('defensive_pact','non_aggression_pact')
+                 else 'sh97_caution')
+        tests=('sh97_harm = yes',f'sh97_harm = no {caution} = yes',
+               f'sh97_harm = no {caution} = no sh97_constructive = yes sh97_{kind} = yes')
         accept=propose=''
         # Defensive proposals already have factor zero under a claim.
         # Split the other harm rows without changing any acceptance score.
@@ -142,7 +163,10 @@ def treaty_scores(source, merged):
             propose+='\n        modifier = { factor = 0 sh97_pair = yes sh97_muster = yes }'
         for (points,factor),test in zip(scores,tests):
             gate='sh97_pair = yes '+test
-            accept+='\n        modifier = { desc = SIHAI_PACT97_REASON add = '+str(points)+' '+gate+' }'
+            # Expanded Mods Base already rewards a corporate recipient.
+            # Its acceptance bonus does not cover an outbound proposal.
+            recipient=gate+(' is_megacorp = no' if existing and test==tests[2] else '')
+            accept+='\n        modifier = { desc = SIHAI_PACT97_REASON add = '+str(points)+' '+recipient+' }'
             if split and test==tests[0]:
                 gate+=' sh97_muster = no'
             propose+='\n        modifier = { factor = '+str(factor)+' '+gate+' }'

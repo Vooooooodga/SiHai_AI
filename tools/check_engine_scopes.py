@@ -349,7 +349,23 @@ def score_entries(profile, base):
     if (local/MERGED).is_file() and 'shv91_bid' in source(local/MERGED):
         groups[MERGED]={ACTION:[None]}
         if 'sh97_pair' in source(local/MERGED):
-            from prepare_treaties97 import TREATIES
+            from prepare_treaties97 import TREATIES, FILE
+            from prepare_dpe46 import block, compact
+            trade=block(read(local/MERGED),'action_form_commercial_pact')
+            accept=compact(block(trade,'ai_acceptance'))
+            propose=compact(block(trade,'should_ai_propose'))
+            if not ('add=100is_megacorp=yes' in accept
+                    and 'sh97_commercial_pact=yesis_megacorp=no' in accept
+                    and 'sh97_commercial_pact=yes' in propose and 'is_megacorp=' not in propose
+                    and 'is_megacorp=yes' in compact(block(read(local/FILE),'sh97_commercial_pact'))):
+                raise ValueError('Merged corporate acceptance must not suppress outbound trade')
+            for kind in TREATIES:
+                action=block(read(local/MERGED),'action_form_'+kind)
+                for score in ('ai_acceptance','should_ai_propose'):
+                    checks=compact(block(action,score))
+                    expected=2 if kind in ('defensive_pact','non_aggression_pact') else 0
+                    if checks.count('sh97_security_caution=')!=expected or checks.count('sh97_caution=')!=2-expected:
+                        raise ValueError('Review merged security posture for '+kind+'/'+score)
             groups[MERGED].update({'action_form_'+key:[None]*(6 if key=='defensive_pact' else 7)
                                    for key in TREATIES})
     for path,items in groups.items():
