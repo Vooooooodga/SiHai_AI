@@ -65,44 +65,41 @@ sh79_motive = {
     }
 }
 
-# Observer country, PEER is the neighbour. A democratic review or
-# pacifist cabinet needs a lapsed report, not just a blank dossier.
-sh79_interest = {
+# Signals about this neighbour, never a guess based on its hidden stock.
+# A watched gift can originate in a police state or military cabinet even
+# without a trade agreement. A claim is a separate, public border incident.
+sh93_border_question = {
     OR = {
-        $PEER$ = { sh_028_active = yes }
         AND = {
             has_country_flag = sh_watch79@$PEER$
-            $PEER$ = { sh_player28 = yes }
+            OR = {
+                has_valid_civic = civic_police_state
+                has_valid_civic = civic_shadow_council
+                has_valid_civic = civic_cutthroat_politics
+                has_valid_civic = civic_criminal_heritage
+                is_militarist = yes
+                is_xenophobe = yes
+            }
         }
-    }
-    $PEER$ = { has_communications = prev }
-    has_communications = $PEER$
-    is_neighbor_of = $PEER$
-    # A stale report is a reason to verify, never proof of current weakness.
-    OR = {
-        NOT = { has_intel = { who = $PEER$ intel = relative_fleet } }
-        has_stale_intel = { who = $PEER$ intel = relative_fleet }
-    }
-    NOR = {
-        has_country_flag = sh79_defer@$PEER$
-        has_country_flag = sh_cancel@$PEER$
-        has_country_flag = sh_empty@$PEER$
-        has_country_flag = sh_incoming_claim@$PEER$
-        has_claim = $PEER$
-        has_rival = $PEER$
-        has_truce = $PEER$
-        has_defensive_pact = $PEER$
-        is_in_federation_with = $PEER$
-        sh_disputed = { PEER = $PEER$ }
-        sh_sensitive_link = { PEER = $PEER$ }
-    }
-    OR = {
-        has_stale_intel = { who = $PEER$ intel = relative_fleet }
         AND = {
-            is_democratic_authority = no
-            is_pacifist = no
-            NOT = { has_valid_civic = civic_parliamentary_system }
+            has_country_flag = sh_incoming_claim@$PEER$
+            OR = {
+                is_militarist = yes
+                is_xenophobe = yes
+                has_valid_civic = civic_police_state
+                has_valid_civic = civic_shadow_council
+                has_country_flag = sh_hurt28_invaded@$PEER$
+                has_country_flag = sh_repeated_claim@$PEER$
+            }
         }
+    }
+}
+
+sh93_pact_question = {
+    # An ordinary pact alone cannot initiate a player dossier.
+    OR = {
+        has_country_flag = sh_watch79@$PEER$
+        $PEER$ = { sh_028_active = yes }
     }
     OR = {
         sh79_motive = { PEER = $PEER$ }
@@ -124,6 +121,59 @@ sh79_interest = {
     }
 }
 
+# Observer country, PEER is the neighbour. A democratic review or
+# pacifist cabinet needs a lapsed report, not just a blank dossier.
+sh79_interest = {
+    $PEER$ = { OR = { sh_028_active = yes sh_player28 = yes } }
+    $PEER$ = { has_communications = prev }
+    has_communications = $PEER$
+    is_neighbor_of = $PEER$
+    # A stale report is a reason to verify, never proof of current weakness.
+    OR = {
+        NOT = { has_intel = { who = $PEER$ intel = relative_fleet } }
+        has_stale_intel = { who = $PEER$ intel = relative_fleet }
+    }
+    NOR = {
+        has_country_flag = sh79_defer@$PEER$
+        has_country_flag = sh_cancel@$PEER$
+        has_country_flag = sh_empty@$PEER$
+        has_truce = $PEER$
+        has_defensive_pact = $PEER$
+        is_in_federation_with = $PEER$
+        sh_disputed = { PEER = $PEER$ }
+        sh_sensitive_link = { PEER = $PEER$ }
+    }
+    OR = {
+        has_stale_intel = { who = $PEER$ intel = relative_fleet }
+        AND = {
+            is_democratic_authority = no
+            is_pacifist = no
+            NOT = { has_valid_civic = civic_parliamentary_system }
+        }
+    }
+    OR = {
+        sh93_border_question = { PEER = $PEER$ }
+        AND = {
+            NOR = {
+                has_country_flag = sh_incoming_claim@$PEER$
+                has_claim = $PEER$
+                has_rival = $PEER$
+            }
+            OR = {
+                # Only the observer knows its own prior covert plan. Check
+                # the named pact again. Keep this inline for trigger depth.
+                AND = {
+                    has_country_flag = sh_mask88_intent
+                    has_country_flag = sh_mask88_contact@$PEER$
+                    sh_mask80_ready = yes
+                    $PEER$ = { sh_mask88_public = yes }
+                }
+                sh93_pact_question = { PEER = $PEER$ }
+            }
+        }
+    }
+}
+
 # Do not transfer an ongoing mandate to a new controller after a switch.
 sh79_same = {
     has_country_flag = sh79_peer@$PEER$
@@ -139,6 +189,16 @@ sh79_staffed = {
     sh_probe28_station = yes
     is_running_espionage_operation = no
     owner = {
+        # Staffed disputes stay in sh78_probe. Watched neighbours are
+        # excluded there, so only verification can use that exception.
+        OR = {
+            has_country_flag = sh_watch79@prev.target
+            NOR = {
+                has_country_flag = sh_incoming_claim@prev.target
+                has_claim = prev.target
+                has_rival = prev.target
+            }
+        }
         sh79_clear = yes
         sh79_interest = { PEER = prev.target }
     }

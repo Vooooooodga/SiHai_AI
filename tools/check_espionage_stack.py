@@ -138,6 +138,31 @@ def check_muster(core, adapter):
         expect(body,'OR = { NOT = { has_intel = { who = '+who+' intel = relative_fleet } } '
                'has_stale_intel = { who = '+who+' intel = relative_fleet } }')
     expect(gate('tech'),'NOT = { has_stale_intel = { who = prev.target intel = intel_tech_relative_power } }')
+    border=section(core,'common/scripted_effects/sihai_attention.txt','sh_focus28_border')
+    expect(border,'flag = sh_observing days = 80','id = sihaiwater.11 days = 60')
+    hook=section(core,'common/on_actions/sihai.txt','on_yearly_pulse_country')
+    expect(hook,'sihaiwater.10')
+    partner_path='common/scripted_triggers/sihai_partner79.txt'
+    question=section(adapter,partner_path,'sh93_border_question')
+    expect(question, 'has_country_flag = sh_watch79@$PEER$ OR = { has_valid_civic = civic_police_state',
+           'has_country_flag = sh_incoming_claim@$PEER$ OR = { is_militarist = yes',
+           'has_country_flag = sh_hurt28_invaded@$PEER$ has_country_flag = sh_repeated_claim@$PEER$')
+    interest=section(adapter,partner_path,'sh79_interest')
+    expect(interest, 'has_communications = $PEER$ is_neighbor_of = $PEER$',
+           'has_truce = $PEER$ has_defensive_pact = $PEER$ is_in_federation_with = $PEER$',
+           'sh_disputed = { PEER = $PEER$ } sh_sensitive_link = { PEER = $PEER$ }',
+           'is_democratic_authority = no is_pacifist = no NOT = { has_valid_civic = civic_parliamentary_system }',
+           'sh93_border_question = { PEER = $PEER$ } AND = { NOR = { has_country_flag = sh_incoming_claim@$PEER$',
+           'has_country_flag = sh_mask88_intent has_country_flag = sh_mask88_contact@$PEER$ '
+           'sh_mask80_ready = yes $PEER$ = { sh_mask88_public = yes }')
+    expect(section(adapter,partner_path,'sh93_pact_question'),
+           'OR = { has_country_flag = sh_watch79@$PEER$ $PEER$ = { sh_028_active = yes } }')
+    expect(section(adapter,partner_path,'sh79_same'),'sh79_interest = { PEER = $PEER$ }')
+    expect(section(adapter,partner_path,'sh79_staffed'),
+           'OR = { has_country_flag = sh_watch79@prev.target NOR = { has_country_flag = sh_incoming_claim@prev.target '
+           'has_claim = prev.target has_rival = prev.target } } sh79_clear = yes sh79_interest = { PEER = prev.target }')
+    expect(gate('pair'),'has_country_flag = sh_watch79@prev.target')
+    expect(gate('funded'),'has_country_flag = sh_watch has_country_flag = sh_observing has_country_flag = sh_recall')
     spare = section(adapter, 'common/scripted_triggers/sihai_partner79.txt', 'sh79_post_spare')
     expect(spare, 'sh_dispatch_available = yes OR = { NOT = { any_active_first_contact = { always = yes } } '
            'count_envoy = { count >= 2 limit = { has_envoy_task = { task = none } has_envoy_cooldown = no } } }')
@@ -145,6 +170,8 @@ def check_muster(core, adapter):
     expect(strategy, 'AND = { has_country_flag = sh79_post sh79_post_spare = yes }',
            'NOT = { exists = leader } owner = { has_country_flag = sh79_post sh79_post_spare = yes }',
            'sh_probe28_station = yes')
+    if re.findall(r'\boperation_\w+\s*=\s*\{',strategy) != ['operation_gather_information = {']:
+        raise ValueError('Inquiry must never allow sabotage')
     print('Verified static muster mandate: owner -> nominated network target, pause, truce, cancellation and research exceptions.')
 
 
@@ -206,8 +233,14 @@ def check_receipts(adapter, creation=False):
     observe = dict(read_blocks('common/scripted_effects'))['sh86_observe']
     policies = dict(read_blocks(POLICIES))
     strategy = read_blocks(STRATEGIES)
-    annual, chapter, finish, cancel, _ = [body for key,body in read_blocks('events')
+    annual, chapter, finish, cancel, _, schedule = [body for key,body in read_blocks('events')
                                           if key.endswith('_event')]
+    annual_hook=read_blocks('common/on_actions')
+    if [v for k,v in annual_hook if k=='on_yearly_pulse_country']!=['events = { sihaicovert.6 }']:
+        raise ValueError('Expected one annual delayed inquiry, no same-day proposal')
+    expect(schedule,'id = sihaicovert.6 is_triggered_only = yes hide_window = yes '
+           'trigger = { sh_028_active = yes } immediate = { country_event = { id = sihaicovert.1 days = 85 } }')
+    expect(annual,'id = sihaicovert.1','trigger = { sh_028_active = yes NOR = { has_country_flag = sh78_window')
     expect(annual, 'limit = { sh78_funded = yes }', 'flag = sh79_annual days = 350',
            'flag = sh86_peer@prev.target days = 120')
     expect(annual, 'limit = { sh88_hostile_reserve = no }',

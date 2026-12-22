@@ -192,6 +192,34 @@ def prepare(entries, order):
         marker='log = "SIHAI86 COVERT skipped '+reason+'"'
         need(patched.count(marker)==1,'Review covert trace '+reason)
         patched=patched.replace(marker,marker+probe)
+    # Both proposal sites run on the owner. Inspect the chosen pair only,
+    # without a second random neighbour draw or additional periodic scans.
+    for channel,peer,days in [('staffed','prev.target',120),('posting','prev',300)]:
+        marker='set_timed_country_flag = { flag = sh79_peer@'+peer+' days = '+str(days)+' }'
+        need(patched.count(marker)==1,'Review mandate target '+channel)
+        note="""
+                        if = {
+                            limit = { sh93_border_question = { PEER = PEER_SCOPE } }
+                            log = "SIHAI93 INQUIRY CHANNEL security [Root.GetName]"
+                        }
+                        else_if = {
+                            limit = {
+                                has_country_flag = sh_mask88_intent
+                                has_country_flag = sh_mask88_contact@PEER_SCOPE
+                                sh_mask80_ready = yes
+                                PEER_SCOPE = { sh_mask88_public = yes }
+                            }
+                            log = "SIHAI93 INQUIRY CHANNEL cover [Root.GetName]"
+                        }
+                        else = { log = "SIHAI93 INQUIRY CHANNEL partner [Root.GetName]" }"""
+        patched=patched.replace(marker,marker+note.replace('PEER_SCOPE',peer).replace('CHANNEL',channel))
+    marker='log = "SIHAI86 COVERT skipped safety"'
+    need(patched.count(marker)==1,'Review inquiry exclusion counters')
+    patched=patched.replace(marker,marker+"""
+            if = { limit = { has_country_flag = sh_observing } log = "SIHAI93 BLOCK observing [Root.GetName]" }
+            if = { limit = { has_country_flag = sh_recall } log = "SIHAI93 BLOCK recall [Root.GetName]" }
+            if = { limit = { has_country_flag = sh_watch } log = "SIHAI93 BLOCK watch [Root.GetName]" }
+            if = { limit = { sh_mode30_civil = no sh_mode30_muster = no } log = "SIHAI93 BLOCK state [Root.GetName]" }""")
     marker='log = "SIHAI86 COVERT skipped no_candidate"'
     probe="""
             else_if = { limit = { sh_mode30_civil = yes sh90_inquiry = yes } log = "SIHAI90 INQUIRY eligible at nomination" }"""

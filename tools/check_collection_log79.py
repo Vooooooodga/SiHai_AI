@@ -111,6 +111,16 @@ def last_campaign(game, version):
         skips='budget subject busy war safety no_candidate cooldown dlc'.split()
         print('年度谍报未提名原因（日志条数，旧记录同日可能合并）',
               {key:total('SIHAI86 COVERT skipped '+key) for key in skips})
+        if total('SIHAI87 POST') or total('SIHAI87 BUDGET') or total('SIHAI93'):
+            print('建网受限（首个原因）', {k:total('SIHAI87 POST '+k) for k in
+                  ('occupied','unavailable','reserve','no_matching_relation')})
+            print('资源不足（可重叠）',{k:total('SIHAI87 BUDGET '+k) for k in ('influence','energy','income')})
+        if total('SIHAI93'):
+            for key,label in [('posting','申请派人'),('staffed','已有人员')]:
+                print(label,'调查依据（边境或警戒、隐蔽计划、一般往来）',
+                      [total('SIHAI93 INQUIRY '+key+' '+k) for k in ('security','cover','partner')])
+            print('安全限制中的观察、召回、本体调查、主状态（可重叠）',
+                  [total('SIHAI93 BLOCK '+k) for k in ('observing','recall','watch','state')])
         if total('SIHAI92 CREATE') or total('SIHAI92 LEGACY'):
             print('行动创建时核对。提名相符、伙伴调查相符、仅对象相同、无对应提名、对象未确认',
                   [total('SIHAI92 CREATE '+key) for key in

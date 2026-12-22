@@ -298,3 +298,16 @@ country_event = {
         }
     }
 }
+
+# Both packages receive the same annual pulse. Yield to the core's 60-day
+# frontier review (80-day maximum observation), then evaluate live conditions
+# once. Do not reserve an envoy, a target or money during the delay.
+country_event = {
+    id = sihaicovert.6
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = { sh_028_active = yes }
+    immediate = {
+        country_event = { id = sihaicovert.1 days = 85 }
+    }
+}
