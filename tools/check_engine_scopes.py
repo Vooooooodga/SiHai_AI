@@ -111,7 +111,13 @@ def statements(folder):
             if m[4]:
                 if len(groups)==1:
                     raise ValueError('Unmatched close: '+path.name)
-                groups.pop()
+                fields=groups.pop()
+                parent=groups[-1][-1]
+                if parent[0]=='num_buildings':
+                    # Confirmed 4.6.2 parser constraint, absent from trigger docs.
+                    args={k:v for k,v,_ in fields if isinstance(v,str)}
+                    if args.get('type')=='any' and args.get('in_construction') in ('yes','any'):
+                        raise ValueError(f"Unsupported num_buildings any + in_construction at {parent[2]}")
                 continue
             rhs = [] if m[3]=='{' else m[3]
             groups[-1].append(Statement(m[1],m[2],rhs,(path.parent.name+'/'+path.name,data.count('\n',0,m.start())+1)))

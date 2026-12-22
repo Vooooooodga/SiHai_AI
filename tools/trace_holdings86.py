@@ -25,13 +25,13 @@ def term():
 
 
 def counts(where="local"):
-    # Record both colony and subject scopes as reported by the engine. The terms are not a measurement
-    # of free local slots, and a completion callback does not imply success.
-    return '\n        '.join(
-        cases([(f'num_buildings = {{ type = any owner_type = subject_holding in_construction = {mode} value {op} {n} }}',
-                f'{label} {tag}') for op, n, tag in [('=', i, i) for i in range(5)] + [('>', 4, 'over4')]],
-              f'{label} unknown')
-        for mode, label in [('no', where+' built'), ('yes', where+' pending')])
+    # 4.6.2 rejects type=any together with in_construction=yes/any.
+    # Count built sites only. Observe pending work through queue callbacks,
+    # never infer a pending total or a global free slot from these records.
+    return cases([(f'num_buildings = {{ type = any owner_type = subject_holding in_construction = no value {op} {n} }}',
+                   f'{where} built {tag}')
+                  for op, n, tag in [('=', i, i) for i in range(5)] + [('>', 4, 'over4')]],
+                 f'{where} built unknown')
 
 
 def prepare(game, entries, order):
