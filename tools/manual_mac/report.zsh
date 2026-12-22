@@ -2,7 +2,7 @@
 # Only inspect the selected local test. No game or Steam commands.
 set -eu
 base="${0:A:h}"
-runs="${base:h}/SihaiAI_08016_Runs"
+runs="${base:h}/SihaiAI_08016R2_Runs"
 [[ ! -L "$runs" ]] || { print '未读取链接目录。'; exit 1; }
 trials=("$runs"/Test.????????(/Nom))
 # Original path used before separating the userdir from the Finder folder.
@@ -91,6 +91,7 @@ END {
     seen103=claim103=0
     first106=trade106=science106=abort106=lost106=fleet106=0
     claim107=treaty107=intel107=power107=other107=pass107=0
+    blocked111=raid111=raidEmpty111=aid111=aidEmpty111=0
     refused110=obs0x0=obs0x1=obs0x2=obs1x0=obs1x1=obs1x2=obs1x3=obs2x0=obs2x1=obs2x2=obs2x3=obs2x4=obs2x5=obs2x6=obs2x7=obs2x8=obs3x0=obs3x1=obs3x2=0
     state105=hold105=inputs105=deficit105=runway105=project105=rival105=0
     request103=start103=current103=unknown103=defer103=passive89=0
@@ -124,6 +125,11 @@ END {
   if (/\. SIHAI108 CLAIM first candidate$/) obs0x0++
   if (/\. SIHAI108 CLAIM first accepted$/) obs0x1++
   if (/\. SIHAI108 CLAIM first observed$/) obs0x2++
+  if (/\. SIHAI111 RAID blocked$/) blocked111++
+  if (/\. SIHAI111 RAID populated$/) raid111++
+  if (/\. SIHAI111 RAID empty_at_creation$/) raidEmpty111++
+  if (/\. SIHAI111 AID populated$/) aid111++
+  if (/\. SIHAI111 AID empty_at_creation$/) aidEmpty111++
   if (/\. SIHAI109 RAID created$/) obs1x0++
   if (/\. SIHAI109 RAID launched$/) obs1x1++
   if (/\. SIHAI109 RAID finished$/) obs1x2++
@@ -301,6 +307,8 @@ END {
   }
   printf "民主制双向通行初见 %d，贸易复核 %d，科研复核 %d，中断 %d，协议失效 %d。仅动用现役舰队 %d。\n",first106,trade106,science106,abort106,lost106,fleet106
   printf "主动宣称，候选 %d，获选 %d，随后对同一宿敌提出宣称 %d。\n",obs0x0,obs0x1,obs0x2
+  if (blocked111+raid111+raidEmpty111+aid111+aidEmpty111 > 0)
+    printf "私掠被抢先 %d 次。创建时有船／暂未见船，私掠 %d／%d 支，秘密援军 %d／%d 支。未验证实际参战。\n",blocked111,raid111,raidEmpty111,aid111,aidEmpty111
   printf "潜伏者私掠，创建 %d，发起 %d，完成 %d，取消 %d。\n",obs1x0,obs1x1,obs1x2,obs1x3
   printf "潜伏者秘密援军，创建 %d，前期资金不足 %d，后期资金不足 %d，小、中、大规模扣款 %d、%d、%d，生成舰队 %d，完成 %d，取消 %d。\n",obs2x0,obs2x1,obs2x2,obs2x3,obs2x4,obs2x5,obs2x6,obs2x7,obs2x8
   printf "守势评估，近期压力 %d，当前威胁 %d，补给复核 %d。\n",obs3x0,obs3x1,obs3x2

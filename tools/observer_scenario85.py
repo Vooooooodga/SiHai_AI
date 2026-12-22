@@ -13,6 +13,7 @@ from prepare_owners80 import PREFIX, spans
 def prepare(game, entries, order):
     need(len(order) == 15 and order[-1] == PREFIX.rstrip('/') + '.mod',
          'Observer preset requires the 15-entry profile with local overlay last')
+    trace_indirect_fleets(entries)
     root = 'map/setup_scenarios/'
     need(not any('/' + root in name for name in entries), 'Review existing map settings')
     scenarios = {}
@@ -46,3 +47,54 @@ def prepare(game, entries, order):
     entries[PREFIX + root + 'medium.txt'] = medium.replace(default, '').encode('utf-8')
     print('Observer defaults: small, 400 stars, 12 AI incl. 2 advanced, '
           '1 fallen, 1 marauder, pre-FTL 2x. Check the final settings in game.')
+
+
+def trace_indirect_fleets(entries):
+    """Observer only. No extra saved targets, flags, orders or random rolls."""
+    from prepare_dpe46 import block
+    from prepare_eed80 import event_spans
+
+    def event(name, ident, kind):
+        path = PREFIX + 'events/' + name
+        text = entries[path].decode()
+        hits = [text[i:j] for key, typ, i, j in event_spans(text)
+                if key == ident and typ == kind]
+        need(len(hits) == 1, 'Review indirect observer event ' + ident)
+        return path, hits[0]
+
+    def insert(path, body, anchor, extra, count=1, before=False):
+        raw = entries[path].decode()
+        need(raw.count(body) == 1 and body.count(anchor) == count and extra not in raw,
+             'Review indirect observer site ' + anchor)
+        edited = raw.replace(body, body.replace(anchor, extra + anchor if before else anchor + extra))
+        need(edited.replace(extra, '') == raw, 'Non-additive fleet trace')
+        entries[path] = edited.encode()
+
+    _, launch = event('nemesis_operations_events_2.txt', 'operation.6202', 'espionage_operation_event')
+    need('owner={country_event={id=operation.6204}}' in compact(launch), 'Review raid caller')
+    path, raid = event('!nemesis_operations_diplo_events.txt', 'operation.6204', 'country_event')
+    need(raid.count('sh80_privateer =') == 12 and
+         'from={espionage_operation_event={id=operation.6207}}' in compact(raid),
+         'Review competing raid branch')
+    # FROM is the initiating operation. The other branch dispatches three
+    # fleets, so the count of ships/fleets must never count as operations.
+    # 6207 can destroy the operation. Inspect its flag before dispatch.
+    insert(path, raid, 'espionage_operation_event = { id = operation.6207 }',
+                 '\n                if = { limit = { has_espionage_operation_flag = sh109_observed } log = "SIHAI111 RAID blocked" }\n                ', before=True)
+    path = PREFIX + 'common/scripted_effects/zz_diplo_vanilla_scripted_effects.txt'
+    fleet = block(entries[path].decode(), 'sh80_privateer')
+    need(fleet.count('create_fleet =') == 1 and fleet.count('create_privateer_ships_') == 13,
+         'Review privateer creation')
+    for label, scope in [('RAID', 'from'), ('AID', 'root')]:
+        note = '''
+                if = {
+                    limit = { SCOPE = { has_espionage_operation_flag = sh109_observed } }
+                    if = { limit = { num_ships > 0 } log = "SIHAI111 LABEL populated" }
+                    else = { log = "SIHAI111 LABEL empty_at_creation" }
+                }
+'''.replace('LABEL', label).replace('SCOPE', scope)
+        if label == 'RAID':
+            insert(path, fleet, 'set_location = event_target:privateer_home', note)
+        else:
+            aid_path, aid = event('covert_support_events.txt', 'cco_support.3', 'espionage_operation_event')
+            insert(aid_path, aid, 'set_fleet_flag = cco_covert_support_spawned', note, 3)

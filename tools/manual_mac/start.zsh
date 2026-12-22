@@ -15,7 +15,7 @@ for package in sihai sihai_politics sihai_espionage sihai_vassals sihai_stellar 
 done
 # Keep the readable Finder folder. The game's argument parser truncated
 # the old userdir immediately before " - Mac", despite shell quoting.
-runs="${base:h}/SihaiAI_08016_Runs"
+runs="${base:h}/SihaiAI_08016R2_Runs"
 [[ "$runs" != *[^A-Za-z0-9/_.-]* && "$runs" != */-* ]] || stop '测试目录的上级路径须为英文路径，不能含空格或以短横线开头的目录。未启动。'
 [[ ! -L "$runs" ]] || stop '测试目录为链接，未启动。'
 /bin/mkdir -p "$runs"
