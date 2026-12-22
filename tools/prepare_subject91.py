@@ -49,4 +49,5 @@ def subject_files(game, merged=None):
         need(block(action,key)==block(updated,key), 'Changed protected subject rule: '+key)
     need(compact(block(updated,'should_ai_propose'))==
          'should_ai_propose={'+first+'modifier={factor=2shv91_bid=yes}}','Wrong subject preference')
-    return {path:source.replace(action,updated,1), ROUTE:ON}
+    from prepare_treaties97 import treaty_scores, FILE, treaty_gates
+    return {path:treaty_scores(source.replace(action,updated,1),merged is not None), ROUTE:ON,FILE:treaty_gates(merged is not None)}

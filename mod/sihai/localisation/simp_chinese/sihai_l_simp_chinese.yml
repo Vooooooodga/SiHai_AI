@@ -165,3 +165,4 @@
  SIHAI_UNMASK80_TEXT:0 "[From.GetName]曾隐瞒备战意图。现有消息无法确认目标、动员进度或是否会开战。"
  SIHAI_UNMASK80_OK:0 "记下这条消息。"
  count_war_participant_trigger:0 "参战国数量$CONDITIONS$$IS_NOT$$COMPARATOR$$NUM|Y$"
+ SIHAI_PACT97_REASON:0 "四海 AI · 缔约立场"

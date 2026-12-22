@@ -348,6 +348,9 @@ def score_entries(profile, base):
         groups[GOALS]={'wg_conquest':[None]}
     if (local/MERGED).is_file() and 'shv91_bid' in source(local/MERGED):
         groups[MERGED]={ACTION:[None]}
+        if 'sh97_pair' in source(local/MERGED):
+            from prepare_treaties97 import TREATIES
+            groups[MERGED].update({'action_form_'+key:[None]*6 for key in TREATIES})
     for path,items in groups.items():
         field='should_ai_propose' if path==MERGED else 'ai_weight'
         seen=set()
@@ -357,8 +360,9 @@ def score_entries(profile, base):
             if name in seen or not isinstance(body,list):
                 raise ValueError('Invalid local score '+name)
             seen.add(name)
-            selected=[row for row in named(body,field,[]) if row[0]=='modifier' and
-                      any(k.startswith(('sh_','sh79_','shv91_')) for k,_,_ in row[1])]
+            fields=('ai_acceptance','should_ai_propose') if path==MERGED and name!=ACTION else (field,)
+            selected=[row for part in fields for row in named(body,part,[]) if row[0]=='modifier' and
+                      any(k.startswith(('sh_','sh79_','shv91_','sh97_')) for k,_,_ in row[1])]
             if len(selected)!=len(items[name]):
                 raise ValueError('Review score modifiers for '+name)
             if path.startswith('common/resolutions/') and named(body,'target')!=('yes' if name in DENOUNCE else 'no'):
@@ -426,7 +430,7 @@ def check_scopes(mod, docs, base, profile=None):
     for name,rows,_ in scores:
         for row in rows:
             for key,_,_ in row[1]:
-                if key.startswith(('sh_','sh79_','shv91_')) and key not in conditions:
+                if key.startswith(('sh_','sh79_','shv91_','sh97_')) and key not in conditions:
                     raise ValueError('Unknown score trigger '+key+' in '+name)
         check_role(rows,'condition')
     for sub,role in [('scripted_triggers','condition'),('scripted_effects','effect'),

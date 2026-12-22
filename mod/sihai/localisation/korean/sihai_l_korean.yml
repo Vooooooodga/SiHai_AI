@@ -165,3 +165,4 @@
  SIHAI_UNMASK80_TEXT:0 "[From.GetName] concealed plans for military preparations. The reports reveal no target, readiness level or decision to go to war."
  SIHAI_UNMASK80_OK:0 "Note the report."
  count_war_participant_trigger:0 "Number of participants in the war$CONDITIONS$ $IS_NOT$ $COMPARATOR$ $NUM|Y$"
+ SIHAI_PACT97_REASON:0 "사해 AI · 조약 방침"

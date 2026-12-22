@@ -1,0 +1,144 @@
+"""Private native treaty preferences for the 4.6.2 subject and full profiles."""
+import re
+from prepare_dpe46 import block, compact, masked, need
+
+FILE='common/scripted_triggers/sihai_treaties97.txt'
+# Acceptance points, then proposal factors. Only one row can apply to a pair.
+# Harm, caution, constructive motive. A normal case keeps the upstream score.
+TREATIES={
+    'defensive_pact':        ((-35,0), (-20,0.25), (12,1.25)),
+    'non_aggression_pact':   ((-8,0.5),(-3,0.8),   (8,1.15)),
+    'commercial_pact':       ((-18,0.25),(-8,0.6), (8,1.2)),
+    'research_agreement':    ((-22,0.25),(-12,0.5),(10,1.2)),
+}
+
+GATES="""# ROOT is the deciding AI. FROM is its diplomatic counterpart.
+# Read the same bilateral history on both sides; never inspect a secret role.
+sh97_pair = {
+    exists = from
+    sh_028_active = yes
+    is_subject = no
+    is_homicidal = no
+    is_nomadic = no
+    from = { is_country_type = default }
+    has_communications = from
+    NOR = { is_same_value = from is_at_war_with = from has_country_flag = sh_reset }
+}
+sh97_harm = {
+    OR = {
+        sh_hurt28_unresolved = { PEER = from }
+        sh_attribution = { PEER = from }
+        has_country_flag = sh_reneged@from
+        has_country_flag = sh_incoming_claim@from
+        has_claim = from
+    }
+}
+sh97_caution = {
+    OR = {
+        sh_anchor79_limit = { PEER = from }
+        sh_sensitive_link = { PEER = from }
+        sh_disputed = { PEER = from }
+        sh_style79_closed = yes
+        AND = { is_democratic_authority = yes has_country_flag = sh_ratify79_hearing@from }
+        AND = {
+            is_fanatic_materialist = yes
+            sh_trend_fresh = { PEER = from INTEL = ethics }
+            from = { is_fanatic_spiritualist = yes }
+        }
+        AND = {
+            is_xenophobe = yes
+            NOT = { has_country_flag = sh_aid28_proven@from }
+            NOT = { has_defensive_pact = from }
+        }
+    }
+}
+# Only the extra positive preference is restricted to a civil mandate.
+# Losing a mandate never revokes an existing agreement.
+sh97_constructive = {
+    sh_mode30_civil = yes
+    sh_ratify79_clear = { PEER = from }
+    NOT = { has_country_flag = sh_domestic78_recent }
+}
+sh97_defensive_pact = {
+    sh_anchor79_credit = { PEER = from }
+    OR = {
+        is_xenophile = yes
+        has_valid_civic = civic_diplomatic_corps
+        sh_style79_bloc = yes
+        AND = {
+            is_militarist = yes
+            sh_trend_fresh = { PEER = from INTEL = relative_fleet }
+            relative_power = { who = from category = fleet value <= equivalent }
+        }
+        AND = { is_imperial_authority = yes has_country_flag = sh_ratify80_archive@from }
+    }
+}
+sh97_non_aggression_pact = {
+    OR = {
+        is_pacifist = yes
+        AND = { is_xenophile = yes is_neighbor_of = from }
+        AND = { has_valid_civic = civic_diplomatic_corps has_embassy = from }
+    }
+}
+sh97_commercial_pact = {
+    # Avoid rewarding corporations twice under Expanded Mods Base.
+    is_megacorp = no
+    OR = {
+        has_valid_civic = civic_merchant_guilds
+        sh_style79_trade = yes
+        AND = { is_oligarchic_authority = yes has_country_flag = sh_aim31_exchange }
+    }
+}
+sh97_research_agreement = {
+    OR = {
+        has_valid_civic = civic_technocracy
+        sh_style79_science = yes
+        AND = { is_materialist = yes has_country_flag = sh_aim31_lab }
+    }
+}
+"""
+
+
+def treaty_gates(merged):
+    # Base already adds 100 points to a corporate recipient. In the
+    # standalone preset there is no corporate preference to duplicate.
+    if merged:
+        return GATES
+    return GATES.replace('    is_megacorp = no\n    OR = {','    OR = {\n        is_megacorp = yes')
+
+
+def treaty_scores(source, merged):
+    need('sh97_' not in source,'Duplicate treaty adapter')
+    for kind,scores in TREATIES.items():
+        name='action_form_'+kind
+        action=block(source,name)
+        clean=masked(action)
+        existing=merged and kind=='commercial_pact'
+        need(source.count(action)==1 and 'AI_acceptance_base_value=-50' in compact(action)
+             and len(re.findall(r'\bai_acceptance\s*=',clean,re.I))==int(existing)
+             and not re.search(r'\bshould_ai_propose\s*=',clean,re.I),'Review native terms '+name)
+        tests=('sh97_harm = yes','sh97_harm = no sh97_caution = yes',
+               'sh97_harm = no sh97_caution = no sh97_constructive = yes sh97_'+kind+' = yes')
+        accept=propose=''
+        for (points,factor),test in zip(scores,tests):
+            gate='sh97_pair = yes '+test
+            accept+='\n        modifier = { desc = SIHAI_PACT97_REASON add = '+str(points)+' '+gate+' }'
+            propose+='\n        modifier = { factor = '+str(factor)+' '+gate+' }'
+        # No explicit base: use the same modifier-only form as the native
+        # subject proposal. Preserve upstream acceptance and every legal test.
+        if existing:
+            prior=block(action,'ai_acceptance')
+            need('add=100is_megacorp=yes' in compact(prior),'Recheck corporate acceptance')
+            updated=action.replace(prior,prior[:-1]+accept+'\n    }',1)
+            addition=''
+        else:
+            updated=action
+            addition='\n    ai_acceptance = {'+accept+'\n    }'
+        tail=addition+'\n    should_ai_propose = {'+propose+'\n    }\n'
+        updated=updated[:-1]+tail+'}'
+        restored=updated.replace(tail,'',1)
+        if existing:
+            restored=restored.replace(accept+'\n    ','',1)
+        need(restored==action and updated.count('sh97_pair = yes')==6,'Unexpected change '+name)
+        source=source.replace(action,updated,1)
+    return source

@@ -48,7 +48,7 @@ def build(game, ws, preset):
         print(root.name, name, field(desc, 'version'))
     if preset == 'subjects':
         names.extend(['四海 AI • Sihai (单机)', '四海 AI • 附庸与宗主'])
-        print('四海本体 → 四海附庸与宗主 → 生成项。仅限此组合，无需工坊订阅。')
+        print('四海本体 → 四海附庸与宗主 → 生成项。仅限此组合，无需工坊订阅。包含附庸提案和四类协定评分，请同步更新本体。')
         return package_files(preset,roots,names,subject_files(game))
     if preset == 'stellar':
         names.extend(['四海 AI • Sihai (单机)', '四海 AI • Stellar AI 协作'])

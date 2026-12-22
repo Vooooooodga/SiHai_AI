@@ -84,6 +84,30 @@ def check(game, docs):
     bid=compact(block(action,'should_ai_propose'))
     require(bid.endswith('modifier={factor=2shv91_bid=yes}}') and
             overlay[STOCK].count('shv91_bid')==1,'Review demand proposal consumer')
+    from prepare_treaties97 import TREATIES, FILE
+    treaties=overlay[FILE]
+    require('is_megacorp=yes' in compact(block(treaties,'sh97_commercial_pact')),
+            'Missing standalone corporate preference')
+    native=read(game,STOCK)
+    require('root is recipient, from is actor' in native,'Review diplomatic roles')
+    for kind in TREATIES:
+        name='action_form_'+kind
+        new=block(overlay[STOCK],name)
+        require(block(new,'possible')==block(block(native,name),'possible'),'Changed treaty requirements')
+        for field in ('should_ai_propose','ai_acceptance'):
+            scoreset=compact(block(new,field))
+            require(scoreset.count('sh97_pair=yes')==3 and scoreset.count('sh97_harm=yes')==1
+                    and scoreset.count('sh97_harm=nosh97_caution=yes')==1
+                    and scoreset.count('sh97_harm=nosh97_caution=nosh97_constructive=yessh97_'+kind+'=yes')==1,
+                    'Review treaty priority '+kind)
+        require(new.count('desc = SIHAI_PACT97_REASON')==3,'Missing acceptance reason')
+    require(not re.search(r'\b(?:set_|remove_|add_resource|log\s*=)',treaties),'Treaty scoring must be read only')
+    require(not set(re.findall(r'\b(sh_\w+)\s*=',treaties))-definitions(CORE/'common/scripted_triggers'),
+            'Unknown core treaty trigger')
+    labels=list((CORE/'localisation').glob('*/*.yml'))
+    require(len(labels)==10 and all(read(CORE,path.relative_to(CORE)).count('SIHAI_PACT97_REASON:0 "')==1
+                                    for path in labels),'Missing or duplicate treaty translation')
+    print('Verified four proposal and acceptance branches and ten neutral labels.')
     checks=dict(top(data))
     def ordered(name, *tokens):
         text=compact(checks[name])
