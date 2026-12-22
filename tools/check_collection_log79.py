@@ -13,7 +13,7 @@ MASTER = re.compile(r'^SIHAI MASTER (?:develop|mobilize|war|recover|emergency)\b
 
 
 # Keep descriptor recognition and the casting requirement in sync.
-CAST_VERSIONS = tuple(f'0.80.{patch}' for patch in range(2, 10))
+CAST_VERSIONS = tuple(f'0.80.{patch}' for patch in range(2, 11))
 VERSIONS = ('0.79.0','0.80.0','0.80.1') + CAST_VERSIONS
 
 
@@ -96,7 +96,7 @@ def last_campaign(game, version):
         print(tag, total(tag))
     # Never infer an outcome from another stage or assign an observed
     # third-party operation to us without a matching acknowledgement.
-    if version in ('0.80.6','0.80.7','0.80.8','0.80.9'):
+    if version in ('0.80.6','0.80.7','0.80.8','0.80.9','0.80.10'):
         stages = {
             '边疆': ('86 EDGE admitted','86 EDGE scored',' PRIORITY frontier'),
             '谍报': ('78 COVERT nominated','86 COVERT matched chapter','86 COVERT matched finished'),
@@ -108,10 +108,16 @@ def last_campaign(game, version):
             values=[total('SIHAI'+tag) for tag in tags]
             absent=[tag.strip() for tag,n in zip(tags,values) if not n]
             print(label,values,'缺少记录',absent or '无')
-        if version=='0.80.9':
+        if version=='0.80.10':
+            print('年度经济管理范围，按次统计', {k:total('SIHAI90 OWNER '+k) for k in ('stellar','local')})
+            reasons='alarm defence forecast busy restricted mandate readiness diplomacy task yard cooldown search'.split()
+            print('年度备战首个阻断原因，search 表示进入目标筛选', {k:total('SIHAI90 CHECK '+k) for k in reasons})
+            print('提名时符合调查补充预算条件，未核实拨款',total('SIHAI90 INQUIRY eligible at nomination'))
+            print('年度仅动员',total('SIHAI90 MUSTER annual exclusive'))
+        if version in ('0.80.9','0.80.10'):
             for name in ('89 SUBJECT established','89 MUSTER eligible','89 MUSTER independent',' MUSTER objective',' MUSTER declined',' MUSTER pause',' MUSTER eligibility lost',' WAR planned offensive bound'):
                 print('SIHAI'+name,total('SIHAI'+name))
-        if version in ('0.80.8','0.80.9'):
+        if version in ('0.80.8','0.80.9','0.80.10'):
             for name in ('MASK public pact intent','MASK deferred domestic approved','COVERT inquiry budget only',
                          'RATIFY reciprocal passage submitted','RATIFY outbound use unconfirmed'):
                 print(name, total('SIHAI88 '+name))

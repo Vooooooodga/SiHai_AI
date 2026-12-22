@@ -748,6 +748,15 @@ def check_decision_evidence(base, docs, links, events, effects, triggers):
            and 'sh_account28_close = yes' in effects['sh_end_plan']
            and all('clear_variable = sh_account28_'+v in effects['sh_account28_close'] for v in ('low','high')),
            'Review production window and cleanup')
+    # Sampling, scoring and an already queued second observation each need
+    # their own owner check. Keep the cleanup path available after upgrades.
+    expect('sh_stellar_owner89 = no has_country_flag = sh_course48_term sh_gap32_ready = yes' in events[7101]
+           and 'else = { sh_gap32_reset = yes } remove_country_flag = sh_input38_on_track' in events[7101]
+           and 'is_difficulty > 3 sh_stellar_owner89 = no' in effects['sh_account28_start']
+           and 'OR = { sh_stellar_owner89 = no has_country_flag = sh_bill_claim has_country_flag = sh_bill_pact } } sh_learn_plan = yes' in events[127]
+           and all('sh_stellar_owner89 = no sh_account28_room = yes sh_account28_field = yes' in events[j] for j in (127,415))
+           and events[415].rindex('sh_account28_close = yes') > events[415].rindex('sh_account28_revise'),
+           'Review delegated economic feedback and old callbacks')
     for topic in ('lab','firm','civic'):
         expect(('TOPIC = '+topic) in events[415] and contains(effects['sh_propose'],
                'sh_learned_'+topic,'sh_account28_soft_'+topic,'sh_strain_'+topic), 'Review plan '+topic)
@@ -1689,7 +1698,11 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
     pieces(triggers['sh_w30_contact'],'has_claim = prev','has_truce = prev','sh_trend_fresh = { PEER = prev INTEL = relative_fleet }',
            'can_declare_war = { target = prev attacker_war_goal = wg_conquest }')
     pieces(triggers['sh_rally48_ready'],'sh_w30_still = yes')
-    pieces(bodies[125], 'sh_temper31_init = yes if = { limit = { sh_mode30_alarm = no sh_urgent_front = no } sh_w30_plan = yes } if = { limit = { sh_mode30_muster = no } sh_aim31_choose = yes }')
+    pieces(bodies[125], 'sh_temper31_init = yes if = { limit = { sh_mode30_alarm = no sh_urgent_front = no NAND = { is_difficulty > 3 sh_risk46 = { MONTHS = 24 } } } sh_w30_plan = yes } if = { limit = { sh_mode30_muster = no } sh_aim31_choose = yes }')
+    pieces(bodies[125],'sh_mode30_muster = no } sh_course48_stage = yes')
+    expect(bodies[125].index('sh_mobilize = yes') < bodies[125].index('else_if = { limit = { sh_mode30_muster = yes }')
+           < bodies[125].index('sh_bill_ready = yes') < bodies[125].index('sh_rally48_try = yes'),
+           'Annual mobilization must skip civilian approvals after emergency checks')
     expect(bodies[125].count('sh_w30_plan = yes')==1,'One annual muster draw')
     for name in ('sh_w30_ready','sh_w30_target_valid'):
         pieces(triggers[name],'sh_w89_mandate = yes')
@@ -1754,7 +1767,7 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
            'NOT = { any_owned_fleet = { is_ship_class = shipclass_military is_controlled_by = prev is_in_combat = yes } }',
            'sh_war37_review days = 90 } run_ai_strategic_war_data = yes')
     expect(state_text.count('run_ai_strategic_war_data = yes') == 2,'War review outside the two guarded paths')
-    pieces(bodies[6],'sh_chain37_active = yes } sh_input38_review = yes','has_country_flag = sh_input38_retry } remove_country_flag = sh_input38_retry','sh_staff28_room = yes sh_free = yes } sh_input38_vacancy = yes')
+    pieces(bodies[6],'sh_stellar_owner89 = no sh_chain37_active = yes } sh_input38_review = yes','has_country_flag = sh_input38_retry } remove_country_flag = sh_input38_retry','sh_staff28_room = yes sh_free = yes } sh_input38_vacancy = yes')
     pieces(effects['sh_input38_account'],'trigger = resource_stockpile_compare','trigger = resource_income_compare',
            'sh_staff28_room = yes sh_free = yes','flag = sh_input38_retry days = 1')
     for role in ('energy','minerals','food','consumer_goods','hulls','organics'):

@@ -148,6 +148,49 @@ def check_muster(core, adapter):
     print('Verified static muster mandate: owner -> nominated network target, pause, truce, cancellation and research exceptions.')
 
 
+def check_inquiry_budget(game, core, adapter):
+    """Check a single spending source and the adapter's opt-in override."""
+    def load(root, path, name):
+        bodies=[' '.join(raw.split()) for k,raw in top(code((root/path).read_bytes())) if k==name]
+        if len(bodies)!=1:
+            raise ValueError('Review inquiry definition: '+name)
+        return bodies[0]
+
+    stock=load(game,'common/ai_budget/04_influence_budget.txt','influence_expenditure_operations')
+    native=load(core,'common/scripted_triggers/sihai_funding.txt','sh_grant28_native')
+    if (native!='has_resource = { type = influence amount > 250 } any_spynetwork = { '
+                'owner = { is_same_value = $SELF$ } is_spynetwork_level >= 20 }'
+            or 'potential = { '+native.replace('$SELF$','root')+' }' not in stock):
+        raise ValueError('Review native influence and network allocation thresholds')
+    grants=[k for root in (core,adapter) for k,b in rows(read(root,'common/ai_budget'))
+            if re.search(r'\bcategory\s*=\s*operations\b',b)]
+    grant=load(core,'common/ai_budget/sihai_funding.txt','sihai_inquiry_reserve')
+    if (grants!=['sihai_inquiry_reserve'] or
+            'potential = { has_global_flag = sh_runtime40_ready sh_mode30_civil = yes '
+            'OR = { sh_inquiry_envelope = yes sh90_inquiry = yes } }' not in grant
+            or 'desired_min = { base = 20 } desired_max = { base = 20 }' not in grant):
+        raise ValueError('Review sole operations supplement')
+    path='common/scripted_triggers/sihai_inquiry90.txt'
+    if load(core,path,'sh90_inquiry')!='always = no':
+        raise ValueError('Unexpected standalone optional funding')
+    extra=load(adapter,path,'sh90_inquiry')
+    case=load(adapter,path,'sh90_case')
+    for body,part in [
+        (extra,'sh78_funded = yes has_monthly_income = { resource = influence value > 0 } '
+               'NOT = { sh_grant28_native = { SELF = root } }'),
+        (extra,'any_spynetwork = { owner = { is_same_value = root } exists = leader sh90_case = no } } '
+               'any_spynetwork = { owner = { is_same_value = root } sh90_case = yes '
+               'is_spynetwork_level >= 10 is_spynetwork_level < 20 has_available_spy_power >= 10 }'),
+        (case,'sh_probe28_station = yes is_running_espionage_operation = no OR = { '
+              'AND = { has_spynetwork_flag = sh78_nominated has_spynetwork_flag = sh86_bid_probe '
+              'owner = { has_country_flag = sh78_window has_country_flag = sh86_peer@prev.target } '
+              'sh78_pair = yes sh78_probe = yes } owner = { has_country_flag = sh79_partner '
+              'sh79_clear = yes sh79_same = { PEER = prev.target } } }')]:
+        if part not in body:
+            raise ValueError('Review optional investigation grant: '+part)
+    print('Single operations supplement: staffed inquiry at 10-19 only when native allocation unavailable.')
+
+
 def check_receipts(adapter):
     # A matching observation cannot identify which selector paid for it.
     def read_blocks(folder):
@@ -274,6 +317,7 @@ def audit(game, workshop):
     check_cast(adapter)
     check_muster(roots['Sihai'],adapter)
     check_receipts(adapter)
+    check_inquiry_budget(game,roots['Sihai'],adapter)
     if 'Patch' in ids and adapter.is_dir():
         roots['Adapter']=adapter
     items={label:inventory(path) for label,path in roots.items() if label!='Game'}

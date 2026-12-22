@@ -287,9 +287,17 @@ country_event = {
             sh_bill44_clear = yes
         }
         remove_country_flag = sh_plan_midpoint
-        if = { limit = { is_difficulty > 2 is_at_war = no sh_urgent_front = no } sh_learn_plan = yes }
+        # Keep observations, but only train on spending that we own.
         if = {
             limit = {
+                is_difficulty > 2 is_at_war = no sh_urgent_front = no
+                OR = { sh_stellar_owner89 = no has_country_flag = sh_bill_claim has_country_flag = sh_bill_pact }
+            }
+            sh_learn_plan = yes
+        }
+        if = {
+            limit = {
+                sh_stellar_owner89 = no
                 sh_account28_room = yes
                 sh_account28_field = yes
                 is_variable_set = sh_account28_high
@@ -464,13 +472,22 @@ country_event = {
         # One annual bid before the next civilian term. Never renew it
         # during another commitment or reroll after choosing a frontier.
         sh_temper31_init = yes
-        if = { limit = { sh_mode30_alarm = no sh_urgent_front = no } sh_w30_plan = yes }
+        # Reserve the forecast band before drawing a target. Otherwise
+        # this same hearing can issue a supply call after spending the
+        # 730-day muster cooldown on a commitment it cannot maintain.
+        if = {
+            limit = {
+                sh_mode30_alarm = no sh_urgent_front = no
+                NAND = { is_difficulty > 3 sh_risk46 = { MONTHS = 24 } }
+            }
+            sh_w30_plan = yes
+        }
         if = { limit = { sh_mode30_muster = no } sh_aim31_choose = yes }
         remove_country_flag = sh_skip32_edge
         remove_country_flag = sh_skip32_lab
         remove_country_flag = sh_skip32_exchange
         remove_country_flag = sh_skip32_home
-        if = { limit = { sh_028_active = yes is_difficulty > 2 } sh_course48_stage = yes }
+        if = { limit = { sh_028_active = yes is_difficulty > 2 sh_mode30_muster = no } sh_course48_stage = yes }
         # Reconcile the new annual intent without counting a second
         # monthly observation. A crisis/recovery cannot be voted away.
         if = {
@@ -515,6 +532,8 @@ country_event = {
         else_if = { limit = { sh_urgent_front = yes } if = { limit = { has_country_flag = sh_trace44_live } log = "SIHAI44 STEP defence [This.sh_trace44_a] [This.sh_trace44_b] [This.sh_trace44_c] [This.sh_trace44_d]" } sh_mobilize = yes }
         else_if = { limit = { is_difficulty > 3 sh_risk46 = { MONTHS = 24 } } log = "SIHAI FORECAST BAND 24" sh_cover46 = yes }
         else_if = { limit = { has_country_flag = sh_after_war } set_timed_country_flag = { flag = sh_civilian_rebuild days = 375 } log = "SIHAI PLAN REBUILD" }
+        # A muster occupies the hearing. Keep the final rally check below.
+        else_if = { limit = { sh_mode30_muster = yes } log = "SIHAI90 MUSTER annual exclusive [This.GetName]" }
         else_if = {
             limit = { has_country_flag = sh_stage48_prepare sh_course48_short = yes }
             if = { limit = { has_country_flag = sh_trace44_live } log = "SIHAI44 STEP prerequisites [This.sh_trace44_a] [This.sh_trace44_b] [This.sh_trace44_c] [This.sh_trace44_d]" }
@@ -597,7 +616,7 @@ country_event = {
             else_if = { limit = { has_country_flag = sh_review47_pending } log = "SIHAI44 REVIEW deferred [This.sh_trace44_a] [This.sh_trace44_b] [This.sh_trace44_c] [This.sh_trace44_d]" }
             else = { log = "SIHAI44 REVIEW no_enactment [This.sh_trace44_a] [This.sh_trace44_b] [This.sh_trace44_c] [This.sh_trace44_d]" }
         }
-        sh_input38_explain = yes
+        if = { limit = { sh_stellar_owner89 = no } sh_input38_explain = yes }
         # Scope is always this AI. No peer identities or hidden foreign data.
         if = {
             limit = { sh_028_active = yes is_difficulty > 2 has_country_flag = sh_mode30_valid }
@@ -684,6 +703,7 @@ country_event = {
     immediate = {
         if = {
             limit = {
+                sh_stellar_owner89 = no
                 sh_account28_room = yes
                 sh_account28_field = yes
                 is_variable_set = sh_account28_high

@@ -83,6 +83,34 @@ def prepare(entries, order):
     changed=changed.replace(feasible,feasible+'\n            if = { limit = { years_passed < 51 } log = "SIHAI86 EDGE scored" }')
     list(spans(masked(changed)))
     entries[key]=changed.encode('utf-8')
+    # First blocking reason, once per annual hearing. Keep the real neighbour
+    # selection downstream: no extra draws, target walks or temporary flags.
+    key=PREFIX+'events/sihai_plan.txt'
+    planned=entries[key].decode()
+    need('SIHAI86 PERSONALITY created' in planned, 'Missing country registration trace')
+    gate='        sh_temper31_init = yes'
+    need(planned.count(gate)==1,'Review annual muster timing')
+    probe="""
+        if = {
+            limit = { years_passed < 51 }
+            if = { limit = { sh_stellar_owner89 = yes } log = "SIHAI90 OWNER stellar [This.GetName]" }
+            else = { log = "SIHAI90 OWNER local [This.GetName]" }
+            if = { limit = { sh_mode30_alarm = yes } log = "SIHAI90 CHECK alarm" }
+            else_if = { limit = { sh_urgent_front = yes } log = "SIHAI90 CHECK defence" }
+            else_if = { limit = { is_difficulty > 3 sh_risk46 = { MONTHS = 24 } } log = "SIHAI90 CHECK forecast" }
+            else_if = { limit = { sh_mode30_civil = no } log = "SIHAI90 CHECK busy" }
+            else_if = { limit = { OR = { is_difficulty < 3 is_pacifist = yes is_subject = yes is_homicidal = yes } } log = "SIHAI90 CHECK restricted" }
+            else_if = { limit = { sh_w89_mandate = no } log = "SIHAI90 CHECK mandate" }
+            else_if = { limit = { sh_w30_ready = no } log = "SIHAI90 CHECK readiness" }
+            else_if = { limit = { sh_free = no } log = "SIHAI90 CHECK diplomacy" }
+            else_if = { limit = { sh_task290_busy = yes } log = "SIHAI90 CHECK task" }
+            else_if = { limit = { sh_yard_alternative = no } log = "SIHAI90 CHECK yard" }
+            else_if = { limit = { OR = { has_country_flag = sh_w30_rest has_country_flag = sh_strategy_rest } } log = "SIHAI90 CHECK cooldown" }
+            else = { log = "SIHAI90 CHECK search" }
+        }"""
+    adjusted=planned.replace(gate,gate+probe)
+    list(spans(masked(adjusted)))
+    entries[key]=adjusted.encode()
     # Only the two country callbacks in sihai_strategy and the paired
     # settlement callback use this effect. Report the named partner after
     # the flag was checked, not merely because an event was dispatched.
@@ -164,6 +192,12 @@ def prepare(entries, order):
         marker='log = "SIHAI86 COVERT skipped '+reason+'"'
         need(patched.count(marker)==1,'Review covert trace '+reason)
         patched=patched.replace(marker,marker+probe)
+    marker='log = "SIHAI86 COVERT skipped no_candidate"'
+    probe="""
+            else_if = { limit = { sh_mode30_civil = yes sh90_inquiry = yes } log = "SIHAI90 INQUIRY eligible at nomination" }"""
+    end='            }\n        }\n        else_if = { limit = { has_nemesis = no }'
+    need(patched.count(end)==1 and marker in patched.split(end)[0], 'Review annual funding scope')
+    patched=patched.replace(end,'            }'+probe+end[len('            }'):])
     list(spans(masked(patched)))
     entries[key]=patched.encode('utf-8')
     print('Private diplomacy traces: 51 years, before selection and on empty menu.')

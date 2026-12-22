@@ -11,7 +11,7 @@ country_event = {
         sh_runtime71_begin = yes
         sh_runtime40_reset = yes
         set_timed_country_flag = { flag = sh_runtime40_first days = 3 }
-        log = "SIHAI START 0.80.9 single player"
+        log = "SIHAI START 0.80.10 single player"
         country_event = { id = sihaiwater.222 days = 1 }
     }
 }
@@ -60,7 +60,7 @@ event = {
     is_triggered_only = yes
     trigger = { is_multiplayer = no }
     immediate = {
-        log = "SIHAI NATIVE RESUME 0.80.9"
+        log = "SIHAI NATIVE RESUME 0.80.10"
         sh_runtime71_begin = yes
         every_country = {
             limit = { is_country_type = default }

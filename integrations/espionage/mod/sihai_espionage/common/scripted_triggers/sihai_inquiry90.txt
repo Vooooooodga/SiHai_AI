@@ -1,0 +1,48 @@
+# Country budget, ROOT = owner. The original operations category is shared,
+# so never supplement it for several staffed targets or a mere posting.
+# The adapter's sh78_funded vetoes the core sh_watch / sh_field case.
+sh90_inquiry = {
+    OR = { has_country_flag = sh78_window has_country_flag = sh79_partner }
+    sh78_funded = yes
+    has_monthly_income = { resource = influence value > 0 }
+    NOT = { sh_grant28_native = { SELF = root } }
+    NOR = {
+        sh_joint_alert = yes
+        has_country_flag = sh_hit_unknown
+        has_country_flag = sh_observing
+        has_country_flag = sh_gathering
+        has_country_flag = sh_defend
+        any_spynetwork = {
+            owner = { is_same_value = root }
+            exists = leader
+            sh90_case = no
+        }
+    }
+    any_spynetwork = {
+        owner = { is_same_value = root }
+        sh90_case = yes
+        is_spynetwork_level >= 10
+        is_spynetwork_level < 20
+        has_available_spy_power >= 10
+    }
+}
+# Network scope. A staffed network can only qualify for gathering here.
+# Use the same current pair and snapshot as the corresponding selector.
+sh90_case = {
+    sh_probe28_station = yes
+    is_running_espionage_operation = no
+    OR = {
+        AND = {
+            has_spynetwork_flag = sh78_nominated
+            has_spynetwork_flag = sh86_bid_probe
+            owner = { has_country_flag = sh78_window has_country_flag = sh86_peer@prev.target }
+            sh78_pair = yes
+            sh78_probe = yes
+        }
+        owner = {
+            has_country_flag = sh79_partner
+            sh79_clear = yes
+            sh79_same = { PEER = prev.target }
+        }
+    }
+}

@@ -7,6 +7,7 @@ import re
 
 from check_collection79 import Inventory, WORKSHOP
 from check_stellar79 import audit
+from prepare_stellar90 import private_readiness
 from package import ROOT, sources
 from package_integrations import ADDONS, assemble
 from prepare_dpe46 import need, read, subscription
@@ -58,28 +59,6 @@ def effective(roots):
             continue
         raise ValueError('Unresolved cross-package identifier: '+kind+'/'+key)
     print('Effective TXT paths:',len(providers),'shared names:',len(shared))
-
-
-def private_readiness(stellar):
-    # Only a local assembly can extend Stellar's real spending selector.
-    # Keep the three original arms byte-for-byte. Its own sustainability
-    # check works in peace too: no crisis and positive income for every
-    # required navy input, including combined food + mineral fleets.
-    focus='common/scripted_triggers/stellarai_reactive_triggers.txt'
-    source=read(stellar,focus,28909)
-    entry='stellarai_fleet_readiness_focus = {\n  OR = {\n'
-    need(source.count(entry)==1 and 'sh_mask80_stellar' not in source,
-         'Changed Stellar military budget')
-    return {
-        focus:source.replace(entry,entry+'    sh_mask80_stellar = yes\n    AND = { sh_mask80_route = yes sh_stellar_owner89 = yes has_country_flag = sh_w30_ship sh_mode30_muster = yes NOT = { has_country_flag = sh_w30_hold } sh_posture42_hold = no sh_arm43_funds = yes sh_w30_ready = yes }\n',1),
-        'common/scripted_triggers/sihai_mask80_route.txt':"""sh_mask80_route = {
-    has_country_flag = sh_stellar79
-    stellarai_war_economy_sustainable = yes
-    OR = { stellarai_food_navy = no has_resource = { type = food amount > 650 } }
-    OR = { stellarai_mineral_navy = no has_resource = { type = minerals amount > 650 } }
-}
-""",
-    }
 
 
 def subject_offer89(game, entries):
@@ -225,6 +204,8 @@ def stage(game,ws,dest,political=False,dpe_fix=False,residence=None,trace_diplom
         residence_trial(game,entries,order,residence)
     if trace_diplomacy:
         from trace_diplomacy85 import prepare as trace
+        from trace_hive86 import trace_personality
+        trace_personality(entries)
         trace(entries,order)
         # The result alone cannot distinguish a voluntary deal from defeat.
         entries['mod/sihai_local80/common/on_actions/sihai_subject89.txt']=(
@@ -248,9 +229,8 @@ country_event = {
         from prepare_holding_queue87 import prepare as queue_guard
         queue_guard(game,entries,order)
         guard_mercenary_end(game,entries)
-        from trace_hive86 import prepare as trace_hive, trace_personality
+        from trace_hive86 import prepare as trace_hive
         trace_hive(game,entries,order)
-        trace_personality(entries)
     if observer_test:
         need(trace_diplomacy and residence and dpe_fix, 'Observer profile requires full diagnostics')
         from observer_scenario85 import prepare as scenario

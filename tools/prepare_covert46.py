@@ -294,7 +294,7 @@ def main():
          for p in [game,ws,Path(__file__).resolve().parents[1]]),'Expected new private directory')
     dest.mkdir()
     pkg=dest/'mod/sihai_cost46'
-    desc='name="Sihai EED + CCO (private parity)"\nversion="0.80.9"\nsupported_version="4.6.2"\n'
+    desc='name="Sihai EED + CCO (private parity)"\nversion="0.80.10"\nsupported_version="4.6.2"\n'
     if args.stellar:
         desc=desc.replace('private parity','private parity + Stellar')
     if args.with_dpe:

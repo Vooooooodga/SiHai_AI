@@ -1,0 +1,2 @@
+# No optional operation budget without the espionage adapter.
+sh90_inquiry = { always = no }
