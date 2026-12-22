@@ -5,13 +5,121 @@ from collections import Counter
 import re
 
 
+EFFECT = re.compile(r'\[(\d+)\.(\d+)\.(\d+)\] Log effect, .*?\. (SIHAI(?:\d+)? .+)$')
+WORKSHOP = re.compile(
+    r'\[dlc\.cpp:1847\]: Could not find files for mod:\s+.*[/\\]steamapps[/\\]workshop'
+    r'[/\\]content[/\\]281990[/\\]\d+[/\\]?\s*$', re.I)
+MASTER = re.compile(r'^SIHAI MASTER (?:develop|mobilize|war|recover|emergency)\b')
+
+
+def date_text(stamp):
+    return '%d.%02d.%02d' % stamp if stamp else '未记录'
+
+
+def last_campaign(game, version):
+    # The game process may host several campaigns. A reload, even into
+    # the same date, discards all earlier evidence for this assessment.
+    start = last = first_master = last_master = None
+    marker = ''
+    counts = Counter()
+    reversal = False
+    for line in game.splitlines():
+        match = EFFECT.search(line)
+        if not match:
+            continue
+        date = tuple(map(int, match.groups()[:3]))
+        message = match[4].strip()
+        if message.startswith(('SIHAI START ', 'SIHAI NATIVE RESUME ')):
+            marker, start = message, date
+            last = first_master = last_master = None
+            counts.clear()
+            reversal = False
+            continue
+        if not start:
+            continue
+        if date < (last or start):
+            reversal = True
+        last = date
+        if MASTER.match(message):
+            first_master = first_master or date
+            last_master = date
+        counts[message] += 1
+
+    fresh = marker == f'SIHAI START {version} single player'
+    matched = fresh or marker == f'SIHAI NATIVE RESUME {version}'
+    print('最近一局', marker or '缺少带日期的开局或读档记录', date_text(start),
+          '描述符版本', version, '匹配' if matched else '无法确认匹配')
+    if not start:
+        print('本局身份、抽签和 50 年主状态活动均无从核实。')
+        return False
+
+    def total(prefix):
+        return sum(n for message,n in counts.items()
+                   if message == prefix or message.startswith(prefix+' '))
+
+    print('以下仅统计上述开局或读档后的记录，数量为日志条数。')
+    print('首个 AI 注册', total(f'SIHAI REGISTER {version} first eligible AI'),
+          '（可能先于开局记录，读档不重新注册）')
+    draws = counts['SIHAI80 CAST new game draw completed']
+    assigned = counts['SIHAI80 CAST assigned']
+    print('秘密身份抽签完成', draws, '选中', assigned, '（读档不重抽）')
+    draw_ok = True
+    if fresh and version == '0.80.2':
+        draw_ok = draws == 1 and assigned in (1, 2)
+        if not draw_ok:
+            print('缺少可验收的身份分配证据。抽签完成也可能没有合格候选。')
+    print('Stellar 首次或中断后刷新', total('SIHAI79 STELLAR planning active'),
+          '附庸条款签后 90 天复核通过', counts['SIHAI VASSALS80 verified clause for 180 days'])
+    print('建网提名（AI / 玩家）', counts['SIHAI79 PARTNER proposed'],
+          counts['SIHAI79 PARTNER watched player proposed'],
+          '已有人员提名（AI / 玩家）', counts['SIHAI79 PARTNER proposed staffed'],
+          counts['SIHAI79 PARTNER watched player proposed staffed'])
+    for tag in ('SIHAI79 ANCHOR verify','SIHAI79 ANCHOR unchanged','SIHAI79 PARTNER staffed at review',
+                'SIHAI79 COUNCIL','SIHAI79 DPE domestic shock','SIHAI VASSALS79','SIHAI VASSALS80',
+                'SIHAI MASK80','SIHAI80','SIHAI80 RATIFY democracy queued 75d',
+                'SIHAI80 RATIFY democracy approved after review','SIHAI80 MASK preparation window opened',
+                'SIHAI80 INTEL qualified network sampled','SIHAI MASK80 preparations exposed',
+                'SIHAI79 PARTNER observed matching chapter','SIHAI79 PARTNER observed matching finished',
+                'SIHAI79 PARTNER observed matching cancelled'):
+        print(tag, total(tag))
+    deadline = (start[0]+50, *start[1:])
+    span = bool(fresh and not reversal and last_master and last_master >= deadline)
+    print('最后四海记录', date_text(last), 'MASTER 首末状态记录',
+          date_text(first_master), date_text(last_master))
+    if not fresh:
+        print('读档或版本不符，不能验收新局 50 年。')
+    elif reversal:
+        print('本局日期发生倒退，不能验收新局 50 年。')
+    else:
+        print('开局满 50 年后仍有 MASTER 记录', '是' if span else '未证实',
+              '（所需日期至少为 '+date_text(deadline)+'）')
+    print('MASTER 只记录状态切换，不能证明持续观察或连续运行。提名和备战也不证明行动完成。')
+    return matched and span and draw_ok
+
+
 def report(user):
+    exit_path = user.parent/'exit.txt'
+    if exit_path.is_file() and not exit_path.is_symlink():
+        with exit_path.open(encoding='utf-8-sig') as f:
+            code = f.readline().strip()
+    else:
+        code = ''
+    if code != '0':
+        print('未通过。游戏退出码', code if re.fullmatch(r'-?\d+', code) else '尚未记录或无效')
+    else:
+        print('游戏退出码 0，仍需核对日志。')
     text={}
+    absent=[]
     for name in ('setup','error','game'):
         p=user/'logs'/(name+'.log')
         if p.is_symlink() or not p.resolve().is_relative_to(user) or not p.is_file():
-            raise ValueError('Missing isolated log '+name)
+            absent.append(p.name)
+            continue
         text[name]=p.read_text(encoding='utf-8-sig',errors='replace')
+    if absent:
+        print('未通过。缺少或无法安全读取隔离日志', '、'.join(absent))
+        print('无法确认合集加载、本局身份或 50 年主状态活动。')
+        return 1
     markers=('sihai45_online','stellarai_diplomatic_capacity','cco_support_logistics_low')
     missing=[]
     for tag in markers:
@@ -20,8 +128,10 @@ def report(user):
         if not seen:
             missing.append(tag)
     errors=text['error']
+    workshop = sum(bool(WORKSHOP.search(line)) for line in errors.splitlines())
     issues=Counter({
-        'Workshop path not found':errors.count('Could not find files for mod:'),
+        'Workshop path not found':workshop,
+        'Other mod path not found':errors.count('Could not find files for mod:')-workshop,
         'unavailable building in zone':errors.count('section contains unknown building type key'),
         'unavailable holding':errors.count('has_holding trigger uses inexistent holding'),
         'empty conditional':errors.count('Empty if/else_if'),
@@ -46,48 +156,26 @@ def report(user):
         'scripted NOT collision':errors.count('scripted trigger NOT is overwriting'),
     })
     print('Log lines',len(errors.splitlines()),'counts may overlap',dict(issues))
-    descriptor=(user/'mod/sihai.mod').read_text(encoding='utf-8-sig')
+    path = user/'mod/sihai.mod'
+    if path.is_symlink() or not path.resolve().is_relative_to(user) or not path.is_file():
+        raise ValueError('四海版本描述文件缺失或路径不安全')
+    descriptor=path.read_text(encoding='utf-8-sig')
     version=re.findall(r'(?m)^version="(0\.79\.0|0\.80\.[012])"',descriptor)
     if len(version)!=1:
         raise ValueError('Unknown test version')
-    session=any(marker in text['game'] for marker in
-                (f'SIHAI START {version[0]} single player',f'SIHAI NATIVE RESUME {version[0]}'))
-    print('Sihai campaign marker',session)
-    for marker in ('STELLAR planning active','ANCHOR verify','ANCHOR unchanged','PARTNER proposed',
-                   'PARTNER staffed at review','PARTNER watched player proposed','COUNCIL','DPE domestic shock'):
-        print(marker,text['game'].count('SIHAI79 '+marker))
-    print('Vassal reviews',text['game'].count('SIHAI VASSALS79 '))
-    for prefix in ('SIHAI VASSALS80 ', 'SIHAI MASK80 ', 'SIHAI80 '):
-        print(prefix, text['game'].count(prefix))
-    stamps=[]
-    for line in text['game'].splitlines():
-        m=re.search(r'\[(\d+)\.(\d+)\.(\d+)\] Log effect, .*?\. SIHAI(?:\d+)? (.+)$',line)
-        if not m:
-            continue
-        date=tuple(map(int,m.groups()[:3]))
-        if m[4].startswith(('START ','NATIVE RESUME ')):
-            stamps=[]
-            if m[4]=='START '+version[0]+' single player':
-                stamps.append(date)
-        elif stamps:
-            if date<stamps[-1]:
-                stamps=[]
-            else:
-                stamps.append(date)
-    span=bool(stamps and stamps[-1]>=(stamps[0][0]+50,*stamps[0][1:]))
-    print('New game dated evidence spans 50 years without detected reload or reversal:',span)
-    print('Dates alone do not prove continuous observer mode, normal exit or a specific outcome.')
-    for tag in ('SIHAI80 RATIFY democracy queued 75d','SIHAI80 RATIFY democracy approved after review',
-                'SIHAI80 CAST new game draw completed','SIHAI80 CAST assigned',
-                'SIHAI80 MASK preparation window opened','SIHAI80 INTEL qualified network sampled',
-                'SIHAI MASK80 preparations exposed','SIHAI79 PARTNER observed matching chapter',
-                'SIHAI79 PARTNER observed matching finished','SIHAI79 PARTNER observed matching cancelled'):
-        print(tag,text['game'].count(tag))
-    print('Registration alone is not evidence of active scripts or a completed operation.')
-    return int(bool(missing or not session or not span or errors.strip()))
+    verified = last_campaign(text['game'],version[0])
+    if errors.strip():
+        print('未通过。错误日志非空，工坊路径提示也计入。')
+    if missing:
+        print('未通过。缺少注册记录', '、'.join(missing))
+    return int(bool(code != '0' or missing or not verified or errors.strip()))
 
 
 if __name__=='__main__':
     ap=ArgumentParser(description=__doc__)
     ap.add_argument('isolated_user',type=Path)
-    raise SystemExit(report(ap.parse_args().isolated_user.resolve(strict=True)))
+    try:
+        raise SystemExit(report(ap.parse_args().isolated_user.resolve(strict=True)))
+    except (ValueError,OSError,RuntimeError) as exc:
+        print('未通过。无法核实本轮隔离记录。',exc)
+        raise SystemExit(1)

@@ -10,7 +10,9 @@ def prepare(game, entries, order):
 
     # Abort if any source now provides a previously absent feature.
     for folder, keys in (
-        ('buildings', 'building_virtual_combat_arena'),
+        # A corporate 'holding' is a building in 4.6.2. Check this
+        # database too before removing the optional branch office test.
+        ('buildings', 'building_virtual_combat_arena|building_black_market'),
         ('holdings', 'building_black_market'),
         ('policies', 'healthcare|hive_healthcare'),
         ('governments/civics', 'civic_megastore')
