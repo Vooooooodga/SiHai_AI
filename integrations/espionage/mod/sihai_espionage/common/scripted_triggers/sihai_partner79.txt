@@ -150,6 +150,7 @@ sh93_pact_question = {
 # Observer country, PEER is the neighbour. A democratic review or
 # pacifist cabinet needs a lapsed report, not just a blank dossier.
 sh79_interest = {
+    sh78_focus = { PEER = $PEER$ }
     $PEER$ = { OR = { sh_028_active = yes sh_player28 = yes } }
     $PEER$ = { has_communications = prev }
     has_communications = $PEER$

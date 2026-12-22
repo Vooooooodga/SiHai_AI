@@ -29,6 +29,20 @@ sh78_funded = {
     OR = { sh_mode30_civil = yes sh_mode30_muster = yes }
 }
 
+# Country scope. A funding pause retains the destination. Restrict only
+# Sihai's optional bids, never the native operation or an existing receipt.
+sh78_focus = {
+    OR = {
+        NOT = { has_country_flag = sh_w30_committed }
+        AND = {
+            has_country_flag = sh_w30_window
+            has_country_flag = sh_w30_target@$PEER$
+            has_claim = $PEER$
+            NOT = { has_truce = $PEER$ }
+        }
+    }
+}
+
 # Spy network. PREV in owner is always the network, including when called
 # by a policy. No target treasury, true fleet size or other hidden attributes.
 sh78_pair = {
@@ -41,6 +55,7 @@ sh78_pair = {
     owner = {
         has_communications = prev.target
         is_neighbor_of = prev.target
+        sh78_focus = { PEER = prev.target }
         NOR = {
             is_in_federation_with = prev.target
             has_defensive_pact = prev.target

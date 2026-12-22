@@ -1201,6 +1201,14 @@ sh_task290_review = {
 
 # ROOT is the proposer and PREV the selected neighbour on both paths.
 sh_w98_commit = {
+    # Do not revive the peacetime shortlist on a quick cancellation.
+    # Keep its cooldown. The old target expires before another draw.
+    if = {
+        limit = { OR = { has_country_flag = shv91_window has_country_flag = shv100_review } }
+        remove_country_flag = shv91_window
+        remove_country_flag = shv100_review
+        log = "SIHAI102 SUBJECT displaced by muster \\[This.GetName]"
+    }
     if = { limit = { NOT = { has_country_flag = sh_aim31_edge } } log = "SIHAI89 MUSTER independent \\[This.GetName] / \\[Prev.GetName]" }
     set_timed_country_flag = { flag = sh_w30_target@prev days = 350 }
     set_timed_country_flag = { flag = sh_w30_window days = 350 }

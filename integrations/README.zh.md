@@ -4,6 +4,8 @@
 
 [争取新附庸](vassals/README.zh.md)需要额外生成 subjects 补丁，只启用附庸协作包时处理已有关系。
 
+本体和谍报协作包请一起更新。正式动员时，四海放弃尚未落实的和平附庸提名，谍报优先级只给动员对象。原版及其他 Mod 仍能选择别国，已开始的间谍行动照常进行。
+
 ## 和 Stellar AI 一起玩
 
 [下载协作包](https://raw.githubusercontent.com/Vooooooodga/SiHai_AI/main/playtest/sihai_stellar.zip)。只加经济 AI 时，依次启用 [Stellar AI](https://steamcommunity.com/sharedfiles/filedetails/?id=3610149307)（AvaruusSisu，核对版本 0.21.8）、四海本体、协作包。把解压后 mod 下的两项放入用户模组目录。无需 StarNet。

@@ -110,6 +110,14 @@ def check_muster(core, adapter):
         return section(adapter, 'common/scripted_triggers/sihai_covert78.txt', 'sh78_'+name)
 
     expect(gate('pair'), 'exists = owner exists = target exists = leader')
+    expect(gate('focus'), 'OR = { NOT = { has_country_flag = sh_w30_committed } AND = { '
+           'has_country_flag = sh_w30_window has_country_flag = sh_w30_target@$PEER$ '
+           'has_claim = $PEER$ NOT = { has_truce = $PEER$ } } }')
+    expect(gate('pair'), 'is_neighbor_of = prev.target sh78_focus = { PEER = prev.target }')
+    expect(section(adapter,'common/scripted_triggers/sihai_partner79.txt','sh79_interest'),
+           'sh78_focus = { PEER = $PEER$ }')
+    expect(commit, 'OR = { has_country_flag = shv91_window has_country_flag = shv100_review } } '
+           'remove_country_flag = shv91_window remove_country_flag = shv100_review')
     expect(gate('live'), 'has_spynetwork_flag = sh78_nominated', 'sh78_pair = yes')
     expect(gate('objective'), 'sh_mode30_muster = yes has_country_flag = sh_w30_target@prev.target '
            'has_claim = prev.target NOR = { has_country_flag = sh_w30_hold has_truce = prev.target }')
