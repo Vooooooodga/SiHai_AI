@@ -24,10 +24,16 @@ ELIGIBLE = '''                exists = owner
 '''
 
 
+def queued(key):
+    # 4.6.2 rejects has_building_construction for non-normal owner types.
+    return ('num_buildings = { type = ' + key +
+            ' owner_type = subject_holding in_construction = yes value > 0 }')
+
+
 def peer_tests(this):
     # The same order must not reject itself when construction is rechecked.
     # All five have planet_limit=1. Leave same-type duplication to the game.
-    return '\n'.join('                    has_building_construction = '+key
+    return '\n'.join('                    ' + queued(key)
                       for key in KINDS if key != this)
 
 

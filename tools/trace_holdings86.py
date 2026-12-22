@@ -3,7 +3,7 @@ import re
 
 from prepare_dpe46 import masked, need, read
 from prepare_owners80 import PREFIX, spans
-from prepare_holding_queue87 import KINDS, ELIGIBLE, peer_tests
+from prepare_holding_queue87 import KINDS, ELIGIBLE, peer_tests, queued
 
 
 NS = 'shholdings86'
@@ -70,7 +70,7 @@ def snapshot(phase):
         if phase == 'queued':
             lines = cases([
                 ('OR = { ' + peer_tests(key) + ' }', 'queue peer'),
-                ('has_building_construction = ' + key, 'queue self'),
+                (queued(key), 'queue self'),
             ], 'queue neither')
         else:
             # Read only the completed type on this colony. A positive read
