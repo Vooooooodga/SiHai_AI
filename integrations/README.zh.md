@@ -2,6 +2,8 @@
 
 适用本机核对的《群星》4.6.2 (9281) 单机。**0.80.6 Mac 新局已观察到 Stellar AI 联动标记，仍有脚本报错。0.80.11 尚未实测。先不要启用完整合集。** [原因与证据](../research/NATIVE-080.zh.md)。 [四海本体](../FRIENDS.zh.md)可以独立使用。下列下载只包含四海原创文件，第三方模组由 Steam 分发。
 
+**单条目合集测试**　[下载本地生成器](https://raw.githubusercontent.com/Vooooooodga/SiHai_AI/main/playtest/Sihai-collection-kit.zip) · [准备九项订阅和生成步骤](COLLECTION.zh.md)。工具在玩家电脑上合并文件。生成目录不能分享。此方案单独测试，不与下方组合叠加。尚未验证启动器识别和实际运行。
+
 [争取新附庸](vassals/README.zh.md)需要额外生成 subjects 补丁，只启用附庸协作包时处理已有关系。
 
 本体和谍报协作包请一起更新。正式动员时，四海放弃尚未落实的和平附庸提名，谍报优先级只给动员对象。原版及其他 Mod 仍能选择别国，已开始的间谍行动照常进行。

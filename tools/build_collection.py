@@ -1,0 +1,103 @@
+"""Assemble one private launcher entry from installed 4.6.2 inputs, never install."""
+import argparse
+import json
+import tempfile
+from pathlib import Path, PureWindowsPath
+
+from check_collection79 import WORKSHOP
+from check_collection_zh86 import audit
+from check_espionage_stack import check_final_menus
+from package import ROOT, ordinary, sources
+from package_integrations import ADDONS
+from prepare_dpe46 import need, read
+from stage_collection79 import stage
+
+NAME = 'sihai_collection_462'
+LABEL = '四海 AI · 本地合集（单机测试）'
+
+
+def collect(profile):
+    # Match stage_collection79.effective: later providers win the same path.
+    # Preserve all distinct filenames, including localisation/replace.
+    order = json.loads(read(profile, 'dlc_load.json'))['enabled_mods']
+    stack = ('Base', 'Stellar', 'EED', 'CCO', 'Patch', 'DPE', 'DPEFix', 'FunEFork')
+    roles = ['local_'+WORKSHOP[k] for k in stack] + ['sihai', *ADDONS.values(), 'sihai_local80']
+    need(order == ['mod/'+k+'.mod' for k in roles], '组合顺序变化，需重新核对')
+    files, spelling = {}, {}
+    for name in roles:
+        base = profile/'mod'/name
+        ordinary(base, directory=True)
+        for p in sorted(base.rglob('*')):
+            if p.is_dir():
+                continue
+            ordinary(p)
+            rel = p.relative_to(base)
+            key = rel.as_posix()
+            if key == 'descriptor.mod':
+                continue
+            need(rel.parts[0] in ('common','events','gfx','interface','localisation')
+                 and p.suffix in ('.txt','.yml','.dds','.gfx','.gui','.png')
+                 and not any(PureWindowsPath(x).is_reserved() or x.endswith((' ','.'))
+                             or set(x).intersection('<>:"|?*\\') for x in rel.parts),
+                 '非通用文件名 '+key)
+            need(spelling.setdefault(key.casefold(),key)==key, '文件名大小写冲突 '+key)
+            files[key] = p
+    return files
+
+
+def build(game, ws, out):
+    game, ws = (p.resolve(strict=True) for p in (game,ws))
+    parent = out.parent.resolve(strict=True)
+    dest = parent/out.name
+    protected = [ROOT,game,ws]
+    protected.extend(p for root in (game,ws) for p in root.parents if p.name.casefold()=='steamapps')
+    need(parent.is_dir() and out.name not in ('','.','..') and not dest.exists()
+         and not dest.is_symlink() and not any(r.samefile(p) for r in protected
+                                                for p in (parent,*parent.parents)),
+         '输出必须是工具、游戏、Steam 库之外的新目录')
+    info = json.loads(read(game,'launcher-settings.json'))
+    need(info.get('rawVersion')=='v4.6.2' and '(9281)' in info.get('version',''),
+         '仅核对过《群星》4.6.2 (9281)')
+    for ident in WORKSHOP.values():
+        ordinary(ws/ident,directory=True)
+    version, _ = sources()
+    # Only our temporary profile is removed. No personal userdir or playset.
+    with tempfile.TemporaryDirectory(prefix='sh-',dir=parent) as tmp:
+        profile = Path(tmp)/'inputs'
+        stage(game,ws,profile,political=True,dpe_fix=True)
+        files = collect(profile)
+        dest.mkdir()
+        base = dest/'mod'/NAME
+        for rel,src in files.items():
+            target = base/rel
+            target.parent.mkdir(parents=True,exist_ok=True)
+            need(target.resolve().is_relative_to(base),'输出路径异常')
+            with target.open('xb') as f:
+                f.write(src.read_bytes())
+            need(target.read_bytes()==src.read_bytes(), '文件读回失败 '+rel)
+        # Recheck the actual flattened files. Keep the launcher descriptor
+        # absent until every check passes. No dlc_load.json in player output.
+        key = 'mod/'+NAME+'.mod'
+        check_final_menus(game,dest,[key])
+        need(audit(game,dest,mod_order=[key]), '中文或决议引用不一致，未生成启动器入口')
+        desc = f'version="{version}"\nname="{LABEL}"\nsupported_version="v4.6.*"\n'
+        for p,data in ((base/'descriptor.mod',desc),(dest/key,desc+f'path="mod/{NAME}"\n')):
+            with p.open('xb') as f:
+                f.write(data.encode('utf-8'))
+            need(p.read_bytes()==data.encode('utf-8'),'描述文件读回失败')
+    print(f'已生成 {len(files)} 个资源文件。仅限本机自用，请勿上传或转发。')
+    print('请复制以下目录内的两项到游戏用户目录的 mod 文件夹')
+    print(dest/'mod')
+    print('在独立播放集中只启用「'+LABEL+'」。尚未经实机验证。')
+
+
+if __name__=='__main__':
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('game',type=Path)
+    parser.add_argument('workshop',type=Path)
+    parser.add_argument('--out',type=Path,required=True)
+    args=parser.parse_args()
+    try:
+        build(args.game,args.workshop,args.out)
+    except (ValueError, OSError, KeyError, RuntimeError) as exc:
+        parser.exit(1, '生成失败，请勿安装本次输出。'+str(exc)+'\n')

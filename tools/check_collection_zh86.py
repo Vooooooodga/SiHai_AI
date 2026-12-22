@@ -15,10 +15,11 @@ from prepare_locale80 import HEADER, ROW, SUB
 from translate86 import is_english, translations
 
 
-def audit(game, profile):
-    manifest=json.loads((profile/'dlc_load.json').read_text())
+def audit(game, profile, mod_order=None):
+    if mod_order is None:
+        mod_order=json.loads((profile/'dlc_load.json').read_text())['enabled_mods']
     layers=[game]
-    for desc in manifest['enabled_mods']:
+    for desc in mod_order:
         need(re.fullmatch(r'mod/(?:local_\d+|sihai\w*)\.mod',desc),'Review path '+desc)
         layers.append(profile/desc[:-4])
     sources={}
