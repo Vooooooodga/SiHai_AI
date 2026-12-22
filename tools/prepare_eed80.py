@@ -418,6 +418,56 @@ def primitive_asylum(text):
     return text[:start] + event.replace(accept, accept.replace(old, guarded), 1) + text[end:]
 
 
+def primitive_survivors(roots, outputs):
+    """Keep the EED survivor outcome distinct from its depopulation branch."""
+    game, _, _, eed = roots[:4]
+    rel = 'common/scripted_effects/primitive_scripted_effects.txt'
+    need(rel not in outputs and all(not (r/rel).exists() for r in roots if r != eed),
+         'Review other primitive effect providers')
+    text = read(eed, rel, 2937)
+    stock = read(game, 'common/scripted_effects/00_scripted_effects.txt')
+    need(compact(block(stock,'kill_single_pop')) ==
+         'kill_single_pop={kill_pop_group={pop_group=thisamount=100}}'
+         and 'pop_amount>200' in compact(block(stock,'nuke_pre_ftls_stone_age_effect')),
+         'Review population units and survivor cutoff')
+    effect = block(text, 'nuke_pre_ftls_survivors_effect')
+    need(effect.count('kill_single_pop = yes') == 2 and effect.count('owner = {') == 3,
+         'Review owner and population transitions in EED')
+    # Check the total at each robotic group as well as each random loss.
+    # The opening owner check also covers stale targets of delayed events.
+    protected = replace(effect, r'^(\t\t)kill_single_pop = yes$',
+        r'\1if = { limit = { prev = { pop_amount > 200 } } kill_single_pop = yes }', 1)
+    protected = replace(protected, r'pop_amount > 10\b',
+        'pop_amount > 200\n\t\t\tany_owned_pop_group = { pop_group_size > 0 }', 1)
+    protected = replace(protected, r'^(\t\t)random_owned_pop_group = \{$',
+        r'\1random_owned_pop_group = {\n\1\tlimit = { pop_group_size > 0 }', 1)
+    # Don't use a missing species target if none of the original species survived.
+    protected = replace(protected, r'^(\t\t\t)change_dominant_species = \{ species = event_target:new_main_species \}$',
+        r'\1if = { limit = { exists = event_target:new_main_species } change_dominant_species = { species = event_target:new_main_species } }', 1)
+    # Preserve hostile consequences and all age/ethic weights. Recheck after reroll.
+    protected = replace(protected, r'^(\t\t)owner = \{\n\t\t\tadd_pre_ftl_buildings = yes\n\t\t\}',
+        r'\1if = { limit = { exists = owner } owner = { add_pre_ftl_buildings = yes } }', 1)
+    start = protected.index('\n')
+    post = protected.index('\n\towner = {')
+    body = protected[start+1:post]
+    tail = protected[post+1:protected.rindex('\n}')]
+    gate = 'if = {\n\t\tlimit = { exists = owner owner = { is_primitive = yes } }\n'
+    fixed = (protected[:start]+'\n\t'+gate+indent(body,'\t')+'\n\t}\n\t'
+             +gate+indent(tail,'\t')+'\n\t}\n}')
+    outputs[rel] = text.replace(effect, fixed, 1)
+    path = 'events/diplo_primitive_events.txt'
+    src = outputs[path]
+    [(i,j)] = [(i,j) for name,kind,i,j in event_spans(src)
+               if name=='primitivesexpanded.3' and kind=='carrier_event']
+    event = src[i:j]
+    after = block(event,'owner')
+    need('set_awareness = 0' in after and 'nuke_pre_ftls_survivors_effect = yes' in event,
+         'Review EED regression receiver')
+    guarded = ('\t\t\tif = {\n\t\t\t\tlimit = { exists = owner owner = { is_primitive = yes } }\n'
+               +indent(after,'\t')+'\n\t\t\t}')
+    outputs[path] = src[:i]+event.replace(after,guarded,1)+src[j:]
+
+
 def prepare(game, ws):
     roots = [game]+[ws/i for i in ('2994821528','3610149307','2574175110','3496262792','3571310683')]
     eed = roots[3]
@@ -474,4 +524,5 @@ def prepare(game, ws):
     optional_events(roots,outputs)
     event_repairs(roots,outputs)
     event_overrides(roots,outputs)
+    primitive_survivors(roots, outputs)
     return outputs

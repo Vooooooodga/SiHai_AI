@@ -26,7 +26,20 @@ sh78_funded = {
         has_country_flag = sh_incident78
         has_country_flag = sh78_rest
     }
-    OR = { sh_mode30_civil = yes sh_mode30_muster = yes }
+    OR = {
+        sh_mode30_civil = yes
+        sh_mode30_muster = yes
+        # An ongoing development project can coexist with a request for
+        # information. No new spending or hostile operation uses this path.
+        AND = {
+            has_country_flag = sh_mode30_valid
+            check_variable = { which = sh_mode30 value = 0 }
+            sh_task290_live = yes
+            sh_d35_hold = no
+            sh_mode30_inputs = no
+            sh_peace39_clear = yes
+        }
+    }
 }
 
 # Country scope. A funding pause retains the destination. Restrict only
@@ -72,6 +85,9 @@ sh78_pair = {
 # at selection. More resources later cannot add a missing snapshot bid.
 sh78_dispute = {
     owner = {
+        # sh78_funded already checks civil, muster, or an active project.
+        # The extra project path can never bid for hostile operations.
+        OR = { sh_task290_live = no sh_mode30_muster = yes }
         sh88_hostile_reserve = yes
         NOT = { has_truce = prev.target }
         NOR = {

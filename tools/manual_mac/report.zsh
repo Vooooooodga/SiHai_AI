@@ -2,7 +2,7 @@
 # Only inspect the selected local test. No game or Steam commands.
 set -eu
 base="${0:A:h}"
-runs="${base:h}/SihaiAI_08012_Runs"
+runs="${base:h}/SihaiAI_08013_Runs"
 [[ ! -L "$runs" ]] || { print '未读取链接目录。'; exit 1; }
 trials=("$runs"/Test.????????(/Nom))
 # Original path used before separating the userdir from the Finder folder.
@@ -89,6 +89,7 @@ END {
     peer81=withdraw81=review81=running81=0
     waitEnd=released=resumed=closedCase=withdrawn=0
     seen103=claim103=0
+    state105=hold105=inputs105=deficit105=runway105=project105=rival105=0
     request103=start103=current103=unknown103=defer103=passive89=0
     hold99=decline99=missing99=ready99=lost99=changed99=stop99=bound99=0
     peer104=self104=neither104=present104=absent104=0
@@ -105,10 +106,10 @@ END {
     nominate=matchFirst=matchFinish=otherFinish=matchedPeace=entered=urgent=edgeScored=0
     scheduled=small=commodore=normal=roster=shadow=crime=subj=fed=hive=machine=probe=blocked=baseline=review=pacts=empty=0
     segment++
-    start=($0 ~ /\. SIHAI START 0\.80\.12 single player$/)
+    start=($0 ~ /\. SIHAI START 0\.80\.13 single player$/)
     registerAI=(start && day==regDay && segment==1)
   }
-  if (/\. SIHAI REGISTER 0\.80\.12 first eligible AI$/) { registerAI=1; regDay=day }
+  if (/\. SIHAI REGISTER 0\.80\.13 first eligible AI$/) { registerAI=1; regDay=day }
   if (!segment) next
   last=day
   if (/\. SIHAI98 MUSTER deferred /) wait980++
@@ -192,6 +193,13 @@ END {
   if (/\. SIHAI MASK80 player report$/) report81++
   if (/\. SIHAI81 MASK annual exclusive$/) masked81++
   if (/\. SIHAI81 MASK annual preempted$/) yield81++
+  if (/\. SIHAI93 BLOCK state /) state105++
+  if (/\. SIHAI105 BLOCK hold /) hold105++
+  if (/\. SIHAI105 BLOCK inputs /) inputs105++
+  if (/\. SIHAI105 BLOCK deficit /) deficit105++
+  if (/\. SIHAI105 BLOCK runway /) runway105++
+  if (/\. SIHAI105 CHECK project /) project105++
+  if (/\. SIHAI105 CHECK rival /) rival105++
   if (/\. SIHAI85 MASK standby capacity$/) navy81++
   if (/\. SIHAI99 MASK standby selected /) hold99++
   if (/\. SIHAI99 MASK standby declined$/) decline99++
@@ -283,6 +291,7 @@ END {
   printf "Stellar 启用或恢复 %d，政治冲击 %d，附庸改约后 90 天核验 %d。\n",stellar,dpe,ver
   printf "拒绝新通行承诺 %d，关联伙伴调查取消 %d，附庸复核撤销 %d。\n",veto,cancelled,reversed
   printf "附庸政局自主评估 %d，严重族群冲突 %d。\n",fork,clash
+  printf "谍报安全检查未过，可重叠。主状态 %d，暂停 %d，欠料 %d，赤字 %d，储备紧张 %d。已有项目仍通过初筛 %d，宿敌获核实提名 %d。\n",state105,hold105,inputs105,deficit105,runway105,project105,rival105
   printf "接收方提交复议 %d。外交情报核实请求 %d，启动 %d，有效 %d，仍未知 %d，暂缓 %d。\n",passive89,request103,start103,current103,unknown103,defer103
   printf "现役舰队待命选中 %d，放弃 %d，无合适舰队 %d。90 天后仍适合 %d，不可用 %d，条件改变 %d，中断 %d。\n",hold99,decline99,missing99,ready99,lost99,changed99,stop99
   printf "秘密备战占用年度议程 %d，让位或冷却 %d。舰容进入待命区间 %d 次。未满足的条件可重叠，能源收入 %d、能源库存 %d、造舰材料或其收入 %d。\n",masked81,yield81,navy81,income81,energy81,material81

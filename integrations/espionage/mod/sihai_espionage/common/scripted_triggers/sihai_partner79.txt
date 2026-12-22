@@ -96,6 +96,16 @@ sh101_frontier = {
 
 sh93_border_question = {
     OR = {
+        # A declared rival can justify gathering missing military intel.
+        # The caller still requires direct contact and a legal current target.
+        AND = {
+            has_rival = $PEER$
+            NOR = {
+                has_non_aggression_pact = $PEER$
+                has_commercial_pact = $PEER$
+                has_research_agreement = $PEER$
+            }
+        }
         AND = {
             has_country_flag = sh_watch79@$PEER$
             OR = {

@@ -127,6 +127,9 @@ def check_muster(core, adapter):
            'OR = { has_country_flag = sh_aim31_lab has_valid_civic = civic_technocracy sh78_objective = yes }')
     for name in ('infiltrate','industry'):
         expect(gate(name), 'has_available_spy_power >= 50 sh78_muster = yes')
+    expect(gate('funded'), 'sh_mode30_civil = yes sh_mode30_muster = yes AND = { has_country_flag = sh_mode30_valid '
+           'check_variable = { which = sh_mode30 value = 0 } sh_task290_live = yes sh_d35_hold = no '
+           'sh_mode30_inputs = no sh_peace39_clear = yes }')
     expect(gate('funded'), 'has_resource = { type = influence amount >= 20 }',
            'has_resource = { type = energy amount >= 400 }',
            'has_monthly_income = { resource = energy value >= 4 }',
@@ -135,7 +138,7 @@ def check_muster(core, adapter):
            'has_resource = { type = influence amount >= 300 }',
            'has_resource = { type = energy amount >= 800 }',
            'has_monthly_income = { resource = energy value >= 12 }')
-    expect(gate('dispute'), 'owner = { sh88_hostile_reserve = yes NOT = { has_truce = prev.target }',
+    expect(gate('dispute'), 'owner = { OR = { sh_task290_live = no sh_mode30_muster = yes } sh88_hostile_reserve = yes NOT = { has_truce = prev.target }',
            'NOR = { has_non_aggression_pact = prev.target has_research_agreement = prev.target has_commercial_pact = prev.target }',
            'OR = { has_rival = prev.target has_country_flag = sh_incoming_claim@prev.target sh_attribution = { PEER = prev.target } }')
     expect(gate('envoy'), 'is_spynetwork_level >= 50 has_available_spy_power >= 26',
@@ -154,6 +157,8 @@ def check_muster(core, adapter):
     expect(hook,'sihaiwater.10')
     partner_path='common/scripted_triggers/sihai_partner79.txt'
     question=section(adapter,partner_path,'sh93_border_question')
+    expect(question, 'has_rival = $PEER$ NOR = { has_non_aggression_pact = $PEER$ '
+           'has_commercial_pact = $PEER$ has_research_agreement = $PEER$ }')
     expect(question, 'has_country_flag = sh_watch79@$PEER$ OR = { has_valid_civic = civic_police_state',
            'has_country_flag = sh_incoming_claim@$PEER$ OR = { is_militarist = yes',
            'has_country_flag = sh_hurt28_invaded@$PEER$ has_country_flag = sh_repeated_claim@$PEER$')

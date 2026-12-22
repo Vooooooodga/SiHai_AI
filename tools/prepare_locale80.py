@@ -151,6 +151,7 @@ def prepare(roots,entries):
     from translate86 import prepare as translate, is_english
     translate(entries, stock_keys)
     collar_text(Path(roots[0]),entries)
+    nomad_text(Path(roots[0]),entries)
     rendered=entries.get(OUTPUT,b'').decode('utf-8-sig')
     remaining=sum(bool(is_english(m[2])) for line in rendered.splitlines() if (m:=ROW.fullmatch(line)))
     print('Private missing keys:',len(rows),'rows, possible English remaining:',remaining)
@@ -330,3 +331,26 @@ def collar_text(game, entries):
     need(ROW.fullmatch(' '+key+':0 '+text) and 'GetHandName' not in text,'Invalid collar text')
     entries[out]=('l_simp_chinese:\n '+key+':0 '+text+'\n').encode('utf-8-sig')
     print('Private collar description: omitted invalid species lookup')
+
+
+def nomad_text(game, entries):
+    """The nomad notification can be displayed without object scopes."""
+    key = 'MESSAGE_ASTRAL_RIFT_STAGE_FINISHED_NOMAD_PERMISSION_TITLE'
+    source = game/'localisation/simp_chinese/nomads_1_l_simp_chinese.yml'
+    if not source.is_file() or source.is_symlink():
+        return
+    rows = [m[2] for line in source.read_text(encoding='utf-8-sig').splitlines()
+            if (m := ROW.fullmatch(line)) and m[1] == key]
+    if len(rows) != 1 or not all(t in rows[0] for t in (
+            '[owner.GetName]', '[fromfrom.solar_system.GetName]', '$ASTRAL_RIFT$')):
+        return
+    for name, data in entries.items():
+        if '/localisation/' in name and name.endswith('.yml') and key.encode() in data:
+            lang, body = language(data, name)
+            if lang == 'simp_chinese' and key in KEY.findall(body):
+                return
+    out = 'mod/sihai_local80/localisation/replace/sihai_nomad_l_simp_chinese.yml'
+    row = ' ' + key + ':0 "游牧民探索了一处$ASTRAL_RIFT$，向我们送来了研究数据和星界丝缕。"'
+    need(out not in entries and ROW.fullmatch(row), 'Invalid nomad notification')
+    entries[out] = ('l_simp_chinese:\n' + row + '\n').encode('utf-8-sig')
+    print('Private Chinese nomad notification: scope-free wording')

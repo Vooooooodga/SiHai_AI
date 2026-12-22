@@ -4,8 +4,8 @@
 
 | 选择一组 | 播放集从上至下排列，最后放生成的补丁 | 处理范围 |
 |---|---|---|
-| subjects | 四海本体 0.80.12 → 四海附庸协作包 0.80.12 | 按性格和历史调整四类协定评分，提高合适的附庸提案权重。使用原版 common/diplomatic_actions/00_actions.txt，不与其他改动同一外交表的模组混用 |
-| stellar | Stellar AI 0.21.8 → 四海本体 0.80.12 → 四海 Stellar 协作包 0.80.12 | 把已通过审核的备战请求接入 Stellar 原有造舰预算。普通动员仍需财力、船坞等条件。这个小组合不含潜伏者选角所需的谍报包 |
+| subjects | 四海本体 0.80.13 → 四海附庸协作包 0.80.13 | 按性格和历史调整四类协定评分，提高合适的附庸提案权重。使用原版 common/diplomatic_actions/00_actions.txt，不与其他改动同一外交表的模组混用 |
+| stellar | Stellar AI 0.21.8 → 四海本体 0.80.13 → 四海 Stellar 协作包 0.80.13 | 把已通过审核的备战请求接入 Stellar 原有造舰预算。普通动员仍需财力、船坞等条件。这个小组合不含潜伏者选角所需的谍报包 |
 | dpe | Expanded Mods Base → Dynamic Political Events 4.4 → Dynamic Political Events - Bug Fix 1.1.1 | 调整侮辱事件、军官事件、统治者种族检查等 |
 | covert | Expanded Mods Base → Expanded Espionage and Diplomacy 4.6 → Chris’ Covert Operations 1.11.0 → EED & CCO Patch 1.4.0（描述文件版本） | 移除失效的行动引用，合并附庸外交动作，11 组行动的 AI 基础影响力和谍力费用与玩家对齐 |
 | combined | Expanded Mods Base → 上述谍报三项 → DPE → DPE Bug Fix | 合并同一份外交表，只启用这个补丁 |

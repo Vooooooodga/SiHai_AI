@@ -198,6 +198,7 @@ def prepare(entries, order):
         marker='set_timed_country_flag = { flag = sh79_peer@'+peer+' days = '+str(days)+' }'
         need(patched.count(marker)==1,'Review mandate target '+channel)
         note="""
+                        if = { limit = { has_rival = PEER_SCOPE } log = "SIHAI105 CHECK rival [Root.GetName]" }
                         if = {
                             limit = { sh93_border_question = { PEER = PEER_SCOPE } }
                             log = "SIHAI93 INQUIRY CHANNEL security [Root.GetName]"
@@ -213,13 +214,25 @@ def prepare(entries, order):
                         }
                         else = { log = "SIHAI93 INQUIRY CHANNEL partner [Root.GetName]" }"""
         patched=patched.replace(marker,marker+note.replace('PEER_SCOPE',peer).replace('CHANNEL',channel))
+    annual='set_timed_country_flag = { flag = sh79_annual days = 350 }'
+    need(patched.count(annual)==1 and 'SIHAI105 CHECK rival' in patched,'Check inquiry diagnostics')
+    patched=patched.replace(annual,annual+'''
+            if = { limit = { sh_mode30_civil = no sh_mode30_muster = no }
+                log = "SIHAI105 CHECK project [Root.GetName]" }''')
     marker='log = "SIHAI86 COVERT skipped safety"'
     need(patched.count(marker)==1,'Review inquiry exclusion counters')
     patched=patched.replace(marker,marker+"""
             if = { limit = { has_country_flag = sh_observing } log = "SIHAI93 BLOCK observing [Root.GetName]" }
             if = { limit = { has_country_flag = sh_recall } log = "SIHAI93 BLOCK recall [Root.GetName]" }
             if = { limit = { has_country_flag = sh_watch } log = "SIHAI93 BLOCK watch [Root.GetName]" }
-            if = { limit = { sh_mode30_civil = no sh_mode30_muster = no } log = "SIHAI93 BLOCK state [Root.GetName]" }""")
+            if = { limit = { sh_mode30_civil = no sh_mode30_muster = no
+                NAND = { has_country_flag = sh_mode30_valid check_variable = { which = sh_mode30 value = 0 }
+                         sh_task290_live = yes sh_d35_hold = no sh_mode30_inputs = no sh_peace39_clear = yes }
+            } log = "SIHAI93 BLOCK state [Root.GetName]" }
+            if = { limit = { sh_d35_hold = yes } log = "SIHAI105 BLOCK hold [Root.GetName]" }
+            if = { limit = { sh_mode30_inputs = yes } log = "SIHAI105 BLOCK inputs [Root.GetName]" }
+            if = { limit = { sh_deficit = yes } log = "SIHAI105 BLOCK deficit [Root.GetName]" }
+            if = { limit = { sh_runway_short = yes } log = "SIHAI105 BLOCK runway [Root.GetName]" }""")
     marker='log = "SIHAI86 COVERT skipped no_candidate"'
     probe="""
             else_if = { limit = { sh_mode30_civil = yes sh90_inquiry = yes } log = "SIHAI90 INQUIRY eligible at nomination" }"""
