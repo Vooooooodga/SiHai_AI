@@ -88,7 +88,7 @@ sh_admission39_lab = {
 sh_admission39_edge = {
     NOR = { has_country_flag = sh_aim31_home has_country_flag = sh_aim31_lab has_country_flag = sh_aim31_exchange }
     OR = { NOT = { has_country_flag = sh_course48_term } has_country_flag = sh_aim31_edge }
-    OR = { ai_colonize_plans > 0 has_ai_expansion_plan = yes }
+    OR = { ai_colonize_plans > 0 has_ai_expansion_plan = yes sh_claim87_independent = yes }
     NOT = { sh_risk46 = { MONTHS = 12 } }
 }
 

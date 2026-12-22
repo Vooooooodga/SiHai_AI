@@ -324,6 +324,37 @@ def prune_optional_politics(game,dpe,out):
         need(keys and set(keys)<=set(re.findall(r'(?m)^(\w+)\s*=\s*\{',stock)),'Unknown DPE option '+folder)
 
 
+INITIALIZER = 'events/zz_dpe_event_initializer.txt'
+SCANDAL = 'events/dpe_scandal_events.txt'
+
+
+def fix_ruler_species(dpe, out, fix=None):
+    # dpe_init.1029 schedules a second check up to 359 days later. Resolve
+    # the current ruler independently at each check, never the founder species.
+    if fix is not None:
+        need(not (fix/SCANDAL).exists(), 'Review Bug Fix scandal override')
+    for name, source, size, ident in (
+        (INITIALIZER, fix or dpe, 40474 if fix else 38388, 'dpe_init.1029'),
+        (SCANDAL, dpe, 27161, 'dpe_scandal.10'),
+    ):
+        need(name not in out, 'Duplicate DPE ruler overlay: '+name)
+        text = read(source, name, size)
+        start = event_header(text, 'country', ident).start()
+        end = masked(text).find('\n}', start)
+        need(end > start, 'Missing end of '+ident)
+        event = text[start:end+2]
+        need(masked(event).count('{')==masked(event).count('}'), 'Changed bounds: '+ident)
+        trigger = block(event, 'trigger')
+        group = block(trigger, 'any_owned_pop_group')
+        need(compact(group)=='any_owned_pop_group={is_same_species=root.ruleris_enslaved=yes}'
+             and compact(trigger).endswith(compact(group)+'ruler?={NOT={has_trait=leader_trait_chosen}}}')
+             and group.count('is_same_species = root.ruler')==1,
+             'Review escaped slave ruler check: '+ident)
+        updated = ('\t\texists = ruler\n\t\truler = { exists = species }\n'
+                   + group.replace('is_same_species = root.ruler','is_same_species = root.ruler.species'))
+        out[name] = text[:start]+event.replace(trigger,trigger.replace(group,updated,1),1)+text[end+2:]
+
+
 def prepare(game, ws):
     meta = json.loads(read(game,'launcher-settings.json'))
     need(meta.get('gameId') == 'stellaris' and meta.get('rawVersion') == 'v4.6.2'
@@ -424,6 +455,7 @@ def prepare(game, ws):
                 body = body.replace(target, 'has_any_habitability = yes any_owned_planet = { '
                                    'planet_has_habitability_and_housing = { '+params+' } }')
         out[path] = body
+    fix_ruler_species(dpe,out)
     fix_drills(game,dpe,out)
     fix_mission(game,dpe,out)
     prune_optional_politics(game,dpe,out)

@@ -1,6 +1,6 @@
 """4.6.2 private overlay, in order: Base, DPE 4.4, Bug Fix 1.1.1, this overlay.
 
-Always compose with the installed fix. Do not layer the legacy 17 files on
+Always compose with the installed fix. Do not layer the DPE-only files on
 top. No writes here. Inputs and generated third-party scripts stay local.
 """
 import json
@@ -8,7 +8,8 @@ import re
 
 from prepare_dpe46 import (BASE, INSULT, XENO, STOCK, PURGE, HOOKS, FLEET, MISSION,
                            PROJECT, FACTIONS, ELECTION, read, need, masked, compact,
-                           block, check_one, subscription, event_header, fix_purge, officer_traits)
+                           block, check_one, subscription, event_header, fix_purge, officer_traits,
+                           fix_ruler_species)
 
 MISC = 'common/scripted_triggers/cc_misc_scripted_triggers.txt'
 LEADERS = 'events/dpe_leader_events_overwrite.txt'
@@ -105,6 +106,7 @@ def prepare(game,ws):
     base=subscription(ws,'2994821528','4.6.*','v4.6.*')
     check_upstream(game,fix)
     out={}
+    fix_ruler_species(dpe,out,fix)
     # 1.1.1 restores the duel on ANY accepted insult. Never gate it on
     # Satisfying Insults or double-pay that technology's reward.
     actions=read(base,BASE,191856)

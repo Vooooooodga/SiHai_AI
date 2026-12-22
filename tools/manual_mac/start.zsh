@@ -42,7 +42,7 @@ if [[ -e "$base/mt-entry.txt" || -L "$base/mt-entry.txt" ]]; then
   print '请求现有多线程启动器的保守模式。具体以本轮加载记录为准。'
 fi
 if [[ -f "$base/profile/mod/sihai_local80/common/prescripted_flags/sihai_test85.txt" ]]; then
-  print '本轮预设只供新局。选择地球联合国、小型 400 星、准将、普通侵略、非铁人。请核对 12 个 AI、2 个高级、前太空文明 2 倍。'
+  print '本轮预设只供新局。选择地球联合国、小型 400 星、准将、高侵略、非铁人，中期 2225、末期 2250。请核对 12 个 AI、2 个高级、前太空文明 2 倍。'
   print '复测首日观察时，2200.01.01 输入 observe。第 5 天暂停，核对开局授权、登记和阵容。'
 fi
 if [[ "$kind" == Test ]] && /usr/bin/pgrep -x stellaris >/dev/null; then stop '已有游戏进程，请勿重复启动。'; fi

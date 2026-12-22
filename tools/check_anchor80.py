@@ -115,6 +115,11 @@ def check(game):
     has(country[7901],'has_country_flag = sh_ratify79_hearing@from is_democratic_authority = yes',
         'sh_ratify79_clear = { PEER = from } sh_ratify80_evidence = { PEER = from } sh_ratify79_links = { PEER = from }',
         'flag = sh_ratify79_vote@from days = 1080')
+    mutual=effects['sh_route39_mutual']
+    actual='set_timed_country_flag = { flag = sh_access_both@from days = 1440 }'
+    expect(mutual.index('sh_route39_endorse = yes') < mutual.index(actual) < mutual.index('sh_ratify79 =')
+           and mutual.count(actual)==2 and 'else = { '+actual+' }' in mutual
+           and actual not in effects['sh_access_result'], 'Access must be observed before executive approval')
     has(effects['sh_route39_mutual'],'remove_country_flag = sh_route56_endorsed@from',
         'limit = { has_country_flag = sh_route56_endorsed@from NOR = { has_country_flag = sh_gap35@from '
         'has_country_flag = sh_route39_repair@from has_country_flag = sh_route39_repeat@from } } sh_ratify79 = { PEER = from }')

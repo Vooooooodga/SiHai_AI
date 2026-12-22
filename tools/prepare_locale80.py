@@ -150,6 +150,7 @@ def prepare(roots,entries):
         entries[OUTPUT]=payload
     from translate86 import prepare as translate, is_english
     translate(entries, stock_keys)
+    collar_text(Path(roots[0]),entries)
     rendered=entries.get(OUTPUT,b'').decode('utf-8-sig')
     remaining=sum(bool(is_english(m[2])) for line in rendered.splitlines() if (m:=ROW.fullmatch(line)))
     print('Private missing keys:',len(rows),'rows, possible English remaining:',remaining)
@@ -306,3 +307,26 @@ def reviewed_chinese():
     for name in ('clerk','resort_worker'):
         rows['mod_pop_'+name+'_workforce_mult']='$job_'+name+'$的劳动力'
     return rows
+
+def collar_text(game, entries):
+    """Only the Mac 4.6.2 private profile, never edit the installed locale."""
+    key='pet_collar_desc_details'
+    source=game/'localisation/simp_chinese/grand_archive_specimens_l_simp_chinese.yml'
+    if not source.is_file() or source.is_symlink():
+        return
+    rows=[m[2] for line in source.read_text(encoding='utf-8-sig').splitlines()
+          if (m:=ROW.fullmatch(line)) and m[1]==key]
+    if len(rows)!=1 or rows[0].count('用[EVENT_TARGET_0.Species.GetHandName]抚摸')!=1:
+        return
+    for name,data in entries.items():
+        if '/localisation/' in name and name.endswith('.yml') and key.encode() in data:
+            lang,body=language(data,name)
+            if lang=='simp_chinese' and key in KEY.findall(body):
+                print('Keeping existing Chinese pet collar provider:',name)
+                return
+    out='mod/sihai_local80/localisation/replace/sihai_collar87_l_simp_chinese.yml'
+    need(out not in entries,'Duplicate collar locale')
+    text=rows[0].replace('用[EVENT_TARGET_0.Species.GetHandName]抚摸','轻抚')
+    need(ROW.fullmatch(' '+key+':0 '+text) and 'GetHandName' not in text,'Invalid collar text')
+    entries[out]=('l_simp_chinese:\n '+key+':0 '+text+'\n').encode('utf-8-sig')
+    print('Private collar description: omitted invalid species lookup')

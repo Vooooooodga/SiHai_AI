@@ -176,7 +176,6 @@ sh_access_result = {
         else = { sh_rep28_cooperate = yes }
         remove_country_flag = sh_uncertain_access@from
         remove_country_flag = sh_missed_grant@from
-        set_timed_country_flag = { flag = sh_access_both@from days = 1440 }
         if = {
             limit = { has_country_flag = sh_access_seen }
             sh_hurt28_ease = { PEER = from }

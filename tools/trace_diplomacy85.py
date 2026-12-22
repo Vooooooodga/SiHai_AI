@@ -57,6 +57,14 @@ def prepare(entries, order):
     need(all('set_variable = { which = sh_c71_'+axis+' value = 0 }' in source.split(point)[0]
              for axis in axes), 'Missing score initialization')
     changed=source.replace(point,point+probe)
+    # Count the actual scoring branches, including losing proposals. Names
+    # and projected actions are deliberately omitted. No new random draw.
+    for factor,points in (('ethic',3),('civic',3),('authority',2)):
+        branch=('if = { limit = { sh_direction34_$AXIS$_'+factor+' = yes } '
+                'change_variable = { which = sh_c71_$AXIS$ value = '+str(points)+' } }')
+        need(changed.count(branch)==1,'Review identity score '+factor)
+        changed=changed.replace(branch,branch[:-1]+'if = { limit = { years_passed < 51 } '
+                                'log = "SIHAI87 WEIGHT $AXIS$ '+factor+'" } }')
     # Broad "frontier" observations include surveying. They do not mean
     # that a particular colony, outpost or claim reached the scoring step.
     # Add a read-only trace inside branches already evaluated by the planner.
@@ -137,4 +145,25 @@ def prepare(entries, order):
         result=active[:hit.start()]+label('before')+hit[0]+label('after')+active[hit.end():]
         list(spans(masked(result)))
         entries[key]=result.encode('utf-8')
+    # Instrument only the two unresolved annual skip reasons. The original
+    # budget may miss several thresholds, so report these independently.
+    key='mod/sihai_espionage/events/sihai_covert78.txt'
+    need(PREFIX+'events/sihai_covert78.txt' not in entries,'Covert event shadowed')
+    original=entries[key].decode('utf-8')
+    patched=original
+    for reason,probe in (
+        ('budget', """
+            if = { limit = { has_resource = { type = influence amount < 300 } } log = "SIHAI87 BUDGET influence" }
+            if = { limit = { has_resource = { type = energy amount < 800 } } log = "SIHAI87 BUDGET energy" }
+            if = { limit = { has_monthly_income = { resource = energy value < 12 } } log = "SIHAI87 BUDGET income" }"""),
+        ('no_candidate', """
+                if = { limit = { sh79_clear = no } log = "SIHAI87 POST occupied" }
+                else_if = { limit = { NOT = { any_envoy = { has_envoy_task = { task = none } has_envoy_cooldown = no } } } log = "SIHAI87 POST unavailable" }
+                else_if = { limit = { sh79_post_spare = no } log = "SIHAI87 POST reserve" }
+                else = { log = "SIHAI87 POST no_matching_relation" }""")):
+        marker='log = "SIHAI86 COVERT skipped '+reason+'"'
+        need(patched.count(marker)==1,'Review covert trace '+reason)
+        patched=patched.replace(marker,marker+probe)
+    list(spans(masked(patched)))
+    entries[key]=patched.encode('utf-8')
     print('Private diplomacy traces: 51 years, before selection and on empty menu.')

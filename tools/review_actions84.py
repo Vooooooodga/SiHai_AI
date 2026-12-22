@@ -140,7 +140,7 @@ def holding_review(rows):
         print('每次完整回调中有地产的殖民地数及频次',dict(sites))
 
 
-def inspect(log, version, observation, mid=None, end=None):
+def inspect(log, version, observation, mid=None, end=None, bounded=False):
     segments = 0
     stamps = {}
     rows = []
@@ -185,8 +185,11 @@ def inspect(log, version, observation, mid=None, end=None):
     if observation:
         if observation < rows[0][0] or observation > rows[-1][0]:
             raise ValueError('观察起点不在已记录的日期区间')
-        print('人工报告的观察起点',date_text(observation),'，同日记录不能区分切换前后。')
-    if observation:
+        if bounded:
+            print('保守统计起点',date_text(observation),'，已在此前切换，实际切换日期不详。')
+            print('此前四海记录数',sum(d < observation for d,_ in rows),'，全局汇总仍含这些记录。')
+        else:
+            print('人工报告的观察起点',date_text(observation),'，同日记录不能区分切换前后。')
         print('观察满50年的目标日期',date_text((observation[0]+50,*observation[1:])))
     for year, begin in sorted(stamps.items()):
         if (year-rows[0][0][0])%5 or year+5 not in stamps:
@@ -391,6 +394,10 @@ def inspect(log, version, observation, mid=None, end=None):
     for message,n in sorted(counts.items()):
         if re.fullmatch(r'SIHAI86 HIVE (?:colony|annex) [a-z_ ]+',message):
             print(message,n)
+        if re.fullmatch(r'SIHAI87 WEIGHT (?:home|lab|edge|exchange) (?:ethic|civic|authority)',message):
+            print(message,n,'候选加分次数，含落选')
+        if re.fullmatch(r'SIHAI87 (?:BUDGET (?:influence|energy|income)|POST (?:occupied|unavailable|reserve|no_matching_relation))',message):
+            print(message,n)
         if re.fullmatch(r'SIHAI86 EDGE (?:admitted|scout|expansion|colonization|scored)',message):
             print(message,n)
         if re.fullmatch(r'SIHAI86 (?:HOLDING (?:agreement accepted|end)|COVERT (?:(?:matched|unmatched) (?:chapter|finished|cancelled)|skipped [a-z_]+))',message):
@@ -423,14 +430,16 @@ def inspect(log, version, observation, mid=None, end=None):
                   'SIHAI MASK80','SIHAI ACCORD','SIHAI AID','SIHAI PASS','SIHAI82 RESIDENCE complete_callback'):
         matches=[d for d,m in rows if m==label or m.startswith(label+' ')]
         if matches:
-            print(label, len(matches), '观察起点后',sum(d>observation for d in matches) if observation else '未知')
+            print(label, len(matches), '观察起点后',sum(d>observation or (bounded and d==observation) for d in matches) if observation else '未知')
 
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('log',type=Path)
     parser.add_argument('version')
-    parser.add_argument('--observer',type=date)
+    timing=parser.add_mutually_exclusive_group()
+    timing.add_argument('--observer',type=date)
+    timing.add_argument('--observer-by',type=date,help='已在该日之前切换，统计包含当日')
     parser.add_argument('--mid-year',type=int)
     parser.add_argument('--end-year',type=int)
     args=parser.parse_args()
@@ -438,4 +447,4 @@ if __name__=='__main__':
         parser.error('请同时指定中期年和末期年')
     if args.log.name!='game.log' or args.log.is_symlink() or not args.log.is_file():
         parser.error('需要本轮游戏日志')
-    inspect(args.log,args.version,args.observer,args.mid_year,args.end_year)
+    inspect(args.log,args.version,args.observer or args.observer_by,args.mid_year,args.end_year,bounded=args.observer_by is not None)

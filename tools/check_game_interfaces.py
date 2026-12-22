@@ -1769,7 +1769,7 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
         pieces(own,gate+' = yes')
         if key == 'edge':
             pieces(own,'sh_admission39_edge = no sh_direction36_edge_open = no } }')
-            pieces(triggers['sh_admission39_edge'],'OR = { ai_colonize_plans > 0 has_ai_expansion_plan = yes }')
+            pieces(triggers['sh_admission39_edge'],'OR = { ai_colonize_plans > 0 has_ai_expansion_plan = yes sh_claim87_independent = yes }')
             pieces(effects['sh_c71_regular'],'NOT = { has_country_flag = sh_skip32_edge }','sh_admission39_edge = yes')
         else:
             pieces(triggers['sh_admission39_exchange'],gate+' = yes')
@@ -2006,8 +2006,13 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
            'is_owned_by = root is_within_borders_of = root has_access_fleet = root',
            'any_system_planet = { is_in_sensor_range_of_country = root is_surveyed = { who = root status = yes }',
            'has_owner = no is_under_colonization = no can_colonize = { who = root status = yes }')
+    pieces(triggers['sh_claim87_independent'], 'is_difficulty > 2 country_uses_bio_ships = no sh_claim70_open = yes',
+           'sh_costly_contest = no NOT = { sh_risk46 = { MONTHS = 24 } }',
+           'any_neighbor_country = { '+triggers['sh_claim70_response'].strip()+' }')
+    pieces(triggers['sh_direction36_edge_open'], 'sh_claim87_independent = yes')
+    pieces(effects['sh_c71_sites'],'limit = { has_ai_expansion_plan = yes OR = { AND = { has_country_flag = sh_course48_term')
     narrow86 = regular.partition('sh_c71_sites = yes')[2].partition('which = sh_c71_site value = 5')[0]
-    pieces(regular, 'limit = { is_difficulty > 2 country_uses_bio_ships = no } if = { limit = { has_ai_expansion_plan = yes } sh_c71_sites = yes }')
+    pieces(regular, 'limit = { is_difficulty > 2 country_uses_bio_ships = no } if = { limit = { OR = { has_ai_expansion_plan = yes sh_claim87_independent = yes } } sh_c71_sites = yes }')
     pieces(effects['sh_c71_sites'], 'AND = { has_country_flag = sh_course48_term NOT = { has_country_flag = sh_col86_term } } '
            'AND = { has_country_flag = sh_scout sh_asset_plan = yes')
     pieces(narrow86, 'check_variable = { which = sh_c71_site value = 0 } '

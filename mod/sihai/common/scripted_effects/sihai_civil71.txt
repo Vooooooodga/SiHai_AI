@@ -213,7 +213,7 @@ sh_c75_review = {
             has_country_flag = sh_bloc_changed sh_direction34_review = yes
             timed_flag_days_left = { flag = sh_bloc_changed value > 40 }
             is_difficulty > 2 country_uses_bio_ships = no
-            has_ai_expansion_plan = yes sh_admission39_edge = yes
+            sh_admission39_edge = yes
             sh_claim70_open = yes
         }
         # The incoming parliamentary bloc must hear a fresh mandate before
@@ -249,6 +249,7 @@ sh_c71_sites = {
     # rival claim has its own admission rules and needs no survey mandate.
     if = {
         limit = {
+            has_ai_expansion_plan = yes
             OR = {
                 AND = { has_country_flag = sh_course48_term NOT = { has_country_flag = sh_col86_term } }
                 AND = {
@@ -595,7 +596,7 @@ sh_c71_regular = {
         if = {
             limit = { is_difficulty > 2 country_uses_bio_ships = no }
             if = {
-                limit = { has_ai_expansion_plan = yes }
+                limit = { OR = { has_ai_expansion_plan = yes sh_claim87_independent = yes } }
                 sh_c71_sites = yes
             }
             # General expansion and domestic plans can coexist. Never replace

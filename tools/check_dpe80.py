@@ -10,7 +10,7 @@ import re
 from check_engine_scopes import metadata
 from check_save_surface import blocks
 from prepare_dpe46 import (ELECTION, FACTIONS, FLEET, MISSION, PROJECT, STOCK_DRILL,
-                           compact, masked, need, prepare, read)
+                           INITIALIZER, SCANDAL, compact, masked, need, prepare, read)
 
 # Reviewed 4.6.2 00_on_actions.txt. Colony/planet receivers are carrier events.
 HOOKS = {
@@ -44,7 +44,20 @@ def check_clash(game, workshop, dpe, base_overlay):
         hooks = active('common/on_actions/dpe_event_init_on_actions.txt')
         need(any(not depth and k=='on_yearly_pulse_country' and 'dpe_init.1008' in body
                  for k,body,depth in blocks(masked(hooks))), 'Missing DPE conflict callback')
-        source = masked(active('events/zz_dpe_event_initializer.txt'))
+        # The scheduled check can run after a ruler change. Both events
+        # must validate the current species before enumerating pop groups.
+        for name, ident in ((INITIALIZER,'dpe_init.1029'), (SCANDAL,'dpe_scandal.10')):
+            original = read(top if (top/name).is_file() else dpe, name)
+            revised = active(name)
+            events = [compact(body) for key,body,depth in blocks(masked(revised))
+                      if not depth and key=='country_event' and compact(body).startswith('id='+ident)
+                      and re.match(r'\s*id\s*=\s*'+re.escape(ident)+r'\b',body)]
+            guard = 'exists=rulerruler={exists=species}'
+            test = 'any_owned_pop_group={is_same_species=root.ruler.speciesis_enslaved=yes}'
+            need(len(events)==1 and events[0].count(guard+test)==1
+                 and compact(revised).replace(guard+test,test.replace('.species',''),1)==compact(original),
+                 'DPE ruler guard or unrelated changes: '+ident)
+        source = masked(active(INITIALIZER))
         init = [compact(body) for key,body,depth in blocks(source) if not depth
                 and key=='country_event' and re.match(r'\s*id\s*=\s*dpe_init\.1008\b',body)]
         need(len(init)==1 and 'carrier_event={id=cc_xeno_clashes.1days=' in init[0]

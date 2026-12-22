@@ -1013,9 +1013,28 @@ sh_direction34_exchange_support = {
 }
 
 # Shared between the roll and early eligibility observations.
+# A known claim against us can justify a reply without a civilian expansion
+# plan. This authorizes evaluation only. Keep the named rival check on delivery.
+sh_claim87_independent = {
+    is_difficulty > 2
+    country_uses_bio_ships = no
+    sh_claim70_open = yes
+    sh_costly_contest = no
+    NOT = { sh_risk46 = { MONTHS = 24 } }
+    NOT = { has_country_flag = sh_claim70_cooldown }
+    # Inline the first step of sh_claim70_response to stay within eight calls.
+    any_neighbor_country = {
+        prev = {
+            has_country_flag = sh_incoming_claim@prev
+            NOR = { has_country_flag = sh_hurt28_relief@prev has_truce = prev }
+        }
+        sh_claim70_rival = yes
+    }
+}
 sh_direction36_edge_open = {
     OR = {
         has_ai_expansion_plan = yes
+        sh_claim87_independent = yes
         ai_colonize_plans > 0
         has_country_flag = sh_scout
         has_country_flag = sh_frontier_fit

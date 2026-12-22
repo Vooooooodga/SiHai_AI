@@ -266,7 +266,9 @@ sh_route39_mutual = {
         remove_country_flag = sh_route39_kept@from
         set_timed_country_flag = { flag = sh_route39_kept@from days = 3600 }
         # Access restored after a gap is a repair, not a second success.
-        # .149 writes sh_access_both only after this effect returns.
+        # Endorsement has already evaluated prior history. Now commit
+        # today's observed access before the ruler evaluates the two acts.
+        set_timed_country_flag = { flag = sh_access_both@from days = 1440 }
         if = {
             limit = {
                 has_country_flag = sh_route56_endorsed@from
@@ -279,6 +281,8 @@ sh_route39_mutual = {
             sh_ratify79 = { PEER = from }
         }
     }
+    # The narrow endorsement gate must not suppress ordinary access records.
+    else = { set_timed_country_flag = { flag = sh_access_both@from days = 1440 } }
 }
 sh_route39_repair = {
     if = {
