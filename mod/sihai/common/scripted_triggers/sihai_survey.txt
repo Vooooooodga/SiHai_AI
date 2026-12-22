@@ -62,6 +62,8 @@ sh_chart28_explorer = {
     }
 }
 sh_chart28_window = {
+    # A pending assignment may predate the handoff.
+    sh_stellar_owner89 = no
     sh_mode30_civil = yes
     sh_028_active = yes
     is_difficulty > 1

@@ -3,6 +3,7 @@
 sh_chart28_queue = {
     if = {
         limit = {
+            sh_stellar_owner89 = no
             sh_028_active = yes
             is_difficulty > 1
             years_passed > 0

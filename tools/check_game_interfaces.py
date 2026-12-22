@@ -748,6 +748,14 @@ def check_decision_evidence(base, docs, links, events, effects, triggers):
            and 'sh_account28_close = yes' in effects['sh_end_plan']
            and all('clear_variable = sh_account28_'+v in effects['sh_account28_close'] for v in ('low','high')),
            'Review production window and cleanup')
+    # The scientist belongs to vanilla in the Stellar profile. Keep survey
+    # intelligence, but never enqueue, assign or score an inherited crew.
+    expect('limit = { sh_stellar_owner89 = no' in effects['sh_chart28_queue']
+           and 'sh_stellar_owner89 = no' in triggers['sh_chart28_window']
+           and 'remove_country_flag = sh_chart28_pending if = { limit = { sh_chart28_window = yes' in events[383]
+           and 'sh_stellar_owner89 = no has_country_flag = sh_chart28_observe fromfrom' in events[384]
+           and 'remove_country_flag = sh_chart28_observe if = { limit = { sh_stellar_owner89 = no' in events[386]
+           and 'sh_chart28_mine = yes' in events[384], 'Review Stellar science crew handoff')
     # Sampling, scoring and an already queued second observation each need
     # their own owner check. Keep the cleanup path available after upgrades.
     expect('sh_stellar_owner89 = no has_country_flag = sh_course48_term sh_gap32_ready = yes' in events[7101]
