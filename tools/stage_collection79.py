@@ -16,6 +16,23 @@ from prepare_council46 import prepare as council
 from prepare_ariphaos46 import prepare as districts
 
 
+def guard_focus_owner(game, entries):
+    # The hire pulse can run before a leader belongs to a country.
+    from prepare_dpe46 import block, compact, event_header
+    rel = 'events/focus_events_1.txt'
+    if any(k.lower().endswith('/'+rel) for k in entries):
+        print('Skip focus.46 guard: another provider')
+        return
+    original = read(game, rel)
+    start = event_header(original, 'leader', 'focus.46').start()
+    event = block(original[start:].split('\n}', 1)[0]+'\n}', 'leader_event')
+    trigger = block(event, 'trigger')
+    need(compact(trigger) == 'trigger={owner={NOT={has_country_flag=scientist_level_4}}}'
+         and event in original, 'Review focus.46 scientist check')
+    guarded = trigger.replace('{', '{\n\t\texists = owner', 1)
+    entries['mod/sihai_local80/'+rel] = original.replace(event, event.replace(trigger, guarded, 1), 1).encode()
+
+
 def guard_mercenary_end(game, entries):
     # Apply only to the stock event. Do not displace a Workshop fix.
     rel='events/marauder_events.txt'
@@ -289,6 +306,7 @@ country_event = {
         from prepare_holding_queue87 import prepare as queue_guard
         queue_guard(game,entries,order)
         guard_mercenary_end(game,entries)
+        guard_focus_owner(game,entries)
     from prepare_operations92 import prepare as operation_receipts
     operation_receipts(game,entries,order)
     from prepare_inquiry95 import prepare as inquiry_priority

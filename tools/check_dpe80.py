@@ -41,6 +41,20 @@ def check_clash(game, workshop, dpe, base_overlay):
                 return overlay[path]
             return read(top if (top/path).is_file() else dpe, path)
 
+        age = 'is_capital=nocolony_age>25'
+        protected = 'is_capital=nois_colony=yesis_under_colonization=nocolony_age>25'
+        if top == fix:
+            for path, event_id, number in ((INITIALIZER, 'dpe_init.1006', 1),
+                                          ('events/cc_political_events.txt', 'cc_events_mod.57', 2)):
+                current = active(path)
+                targets = [compact(body) for key,body,depth in blocks(masked(current))
+                           if not depth and key=='country_event'
+                           and re.match(r'\s*id\s*=\s*'+re.escape(event_id)+r'\b',body)]
+                need(len(targets)==1 and targets[0].count(protected)==number
+                     and compact(current).count(protected)==number, 'DPE patent scope: '+path)
+                if path != INITIALIZER:
+                    need(compact(current).replace(protected, age)==compact(read(fix,path)),
+                         'Unrelated DPE political changes')
         hooks = active('common/on_actions/dpe_event_init_on_actions.txt')
         need(any(not depth and k=='on_yearly_pulse_country' and 'dpe_init.1008' in body
                  for k,body,depth in blocks(masked(hooks))), 'Missing DPE conflict callback')
@@ -54,8 +68,11 @@ def check_clash(game, workshop, dpe, base_overlay):
                       and re.match(r'\s*id\s*=\s*'+re.escape(ident)+r'\b',body)]
             guard = 'exists=rulerruler={exists=species}'
             test = 'any_owned_pop_group={is_same_species=root.ruler.speciesis_enslaved=yes}'
+            checked = compact(revised)
+            if top == fix and name == INITIALIZER:
+                checked = checked.replace(protected, age, 1)
             need(len(events)==1 and events[0].count(guard+test)==1
-                 and compact(revised).replace(guard+test,test.replace('.species',''),1)==compact(original),
+                 and checked.replace(guard+test,test.replace('.species',''),1)==compact(original),
                  'DPE ruler guard or unrelated changes: '+ident)
         source = masked(active(INITIALIZER))
         init = [compact(body) for key,body,depth in blocks(source) if not depth

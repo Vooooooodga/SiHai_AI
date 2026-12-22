@@ -9,7 +9,7 @@ import re
 from prepare_dpe46 import (BASE, INSULT, XENO, STOCK, PURGE, HOOKS, FLEET, MISSION,
                            PROJECT, FACTIONS, ELECTION, read, need, masked, compact,
                            block, check_one, subscription, event_header, fix_purge, officer_traits,
-                           fix_ruler_species)
+                           fix_ruler_species, INITIALIZER)
 
 MISC = 'common/scripted_triggers/cc_misc_scripted_triggers.txt'
 LEADERS = 'events/dpe_leader_events_overwrite.txt'
@@ -97,6 +97,29 @@ def officer(game,fix,stock,actions,out):
     out[CC]=actions.replace(hook,new,1)
 
 
+def guard_patent_colonies(fix, out):
+    """A planet may be owned before a colony has a valid founding date."""
+    political = 'events/cc_political_events.txt'
+    need(political not in out, 'Review DPE political event provider')
+    for rel, ident, count in ((INITIALIZER, 'dpe_init.1006', 1),
+                              (political, 'cc_events_mod.57', 2)):
+        text = out[rel] if rel == INITIALIZER else read(fix, rel)
+        start = event_header(text, 'country', ident).start()
+        end = masked(text).find('\n}', start)
+        need(end > start, 'Missing DPE patent event boundary')
+        event = text[start:end+2]
+        code = masked(event)
+        need(code.count('{') == code.count('}') and
+             compact(code).count('is_capital=nocolony_age>25') == count and
+             len(re.findall(r'\bcolony_age\b', code)) == count, 'Review DPE patent age gates')
+        revised, n = re.subn(r'(?m)^([ \t]*)colony_age > 25[ \t]*$',
+                             r'\1is_colony = yes\n\1is_under_colonization = no\n\1colony_age > 25', event)
+        need(n == count and compact(revised).count(
+            'is_capital=nois_colony=yesis_under_colonization=nocolony_age>25') == count,
+            'DPE patent guards missing or misplaced')
+        out[rel] = text[:start]+revised+text[end+2:]
+
+
 def prepare(game,ws):
     info=json.loads(read(game,'launcher-settings.json'))
     need(info.get('rawVersion')=='v4.6.2' and '(9281)' in info['version']
@@ -107,6 +130,7 @@ def prepare(game,ws):
     check_upstream(game,fix)
     out={}
     fix_ruler_species(dpe,out,fix)
+    guard_patent_colonies(fix, out)
     # 1.1.1 restores the duel on ANY accepted insult. Never gate it on
     # Satisfying Insults or double-pay that technology's reward.
     actions=read(base,BASE,191856)

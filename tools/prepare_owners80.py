@@ -9,7 +9,7 @@ from pathlib import Path
 import re
 
 from check_collection79 import TOKEN, blocks
-from prepare_dpe46 import need, read
+from prepare_dpe46 import need, read, block, compact
 
 # Menu log (DPE + Bug Fix, FunEFork). Keys below are relative to common/.
 # Each count is the number of duplicate names for which this source won.
@@ -87,6 +87,22 @@ def spans(text):
     need(stack==0,'Unclosed source')
 
 
+def federation_peers(text):
+    # Both native callers use any_relation. FROM may be an archaeology site.
+    # Compare THIS with PREV before stepping into either country's scope.
+    original = block(text, 'can_form_federation_with_empire')
+    check = 'is_same_species = from'
+    gate = 'AND = {'
+    need(original.count(check) == 2 and original.count(gate) == 2 and
+         compact(original).count('NOR={is_same_species=fromOR={') == 2,
+         'Review federation species comparisons')
+    revised = original.replace('\t\t\t\t\t'+check+'\n','')
+    revised = re.sub(r'(?m)^(\t\tAND = \{[^\n]*)$', r'\1\n\t\t\tNOT = { is_same_species = prev }', revised)
+    need(check not in revised and compact(revised).count('AND={NOT={is_same_species=prev}') == 2,
+         'Missing federation peer comparison')
+    return text.replace(original, revised, 1)
+
+
 def prepare(game, entries, order, political):
     expected={'common/'+p+'.txt':count for p,count in PROVIDERS.items()}
     if not political:
@@ -162,6 +178,8 @@ def prepare(game, entries, order, political):
                 for part, following in zip(after.split(query), after.split(query)[1:])),
                 'Review pre-FTL capital queries')
             after = after.replace(query, guard + query)
+        if rel == 'common/scripted_triggers/02_scripted_triggers_federations.txt':
+            after = federation_peers(after)
         sources[rel]=after
         entries[PREFIX+rel]=after.encode('utf-8')
     # An independent block inventory must see one of every previous name.
