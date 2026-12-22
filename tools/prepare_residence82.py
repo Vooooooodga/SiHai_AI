@@ -16,16 +16,26 @@ def section(text, name):
     return hits[0]
 
 
-def move_gate(stock, merged):
+THEATRE = 'building_holo_theatres'
+
+
+def move_gate(stock, merged, building=BUILDING):
     """Move only the volatile admission criterion. No exemption or resource effects."""
-    i,j = section(merged,BUILDING)
-    x,y = section(stock,BUILDING)
+    i,j = section(merged,building)
+    x,y = section(stock,building)
     obj = merged[i:j]
     need(stock[x:y]==obj, 'Residence diverged from 4.6.2')
     begin = obj.index('{')+1
     body = obj[begin:-1]
     a,b = section(body,'potential')
-    need(not any(k=='allow' for k,_,_ in spans(masked(body))), 'Review existing allow')
+    need(building in (BUILDING, THEATRE), 'Unreviewed amenity building')
+    allows = [(x,y) for k,x,y in spans(masked(body)) if k=='allow']
+    if building == THEATRE:
+        need(len(allows)==1 and allows[0][0] > b and
+             masked(body[slice(*allows[0])]).split()==['allow','=','{','}'],
+             'Review theatre admission rules')
+    else:
+        need(not allows, 'Review residence admission rules')
     inner = body.index('{',a)+1
     checks = body[inner:b-1]
     gates = [(left,right) for k,left,right in spans(masked(checks))
@@ -35,16 +45,33 @@ def move_gate(stock, merged):
     gate = checks[left:right]
     tokens = masked(gate).split()
     need(tokens == ('OR = { '+OP+' owner = { is_ai = no } free_amenities < @amenity_ai_limit '
-                    'days_passed = 0 }').split(), 'Changed threshold or exceptions')
+                    + ('days_passed = 0 }' if building == BUILDING else '}')).split(), 'Changed threshold or exceptions')
     # Keep all permanent visibility/eligibility checks and the complete OR.
-    without = body[:inner+left] + body[inner+right:b]
-    added = '\n\n\tallow = {\n\t\t'+gate+'\n\t}'
-    revised = without+added+body[b:]
+    without = body[:inner+left] + body[inner+right:]
+    if allows:
+        start,end = section(without,'allow')
+        pos = without.index('{',start,end)+1
+        added = '\n\t\t'+gate
+    else:
+        pos = b-len(gate)
+        added = '\n\n\tallow = {\n\t\t'+gate+'\n\t}'
+    revised = without[:pos]+added+without[pos:]
     section(revised,'allow')
     section(revised,'potential')
     need(revised.count(gate)==1 and revised.replace(added,'',1)==body.replace(gate,'',1),
          'Unrelated residence change')
     return merged[:i]+obj[:begin]+revised+'}'+merged[j:]
+
+
+def player_admission(game, entries):
+    # Keep player output independent from optional observer instrumentation.
+    stock = read(game, BUILDINGS)
+    key = PREFIX + BUILDINGS
+    need(key in entries, 'Missing merged amenity definitions')
+    src = entries[key].decode('utf-8')
+    for building in (BUILDING, THEATRE):
+        src = move_gate(stock, src, building)
+    entries[key] = src.encode('utf-8')
 
 
 def probe(src, event, stage):

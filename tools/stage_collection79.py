@@ -255,6 +255,9 @@ def stage(game,ws,dest,political=False,dpe_fix=False,residence=None,trace_diplom
     if residence:
         from prepare_residence82 import prepare as residence_trial
         residence_trial(game,entries,order,residence)
+    elif dpe_fix:
+        from prepare_residence82 import player_admission
+        player_admission(game,entries)
     if trace_diplomacy:
         from trace_diplomacy85 import prepare as trace
         from trace_hive86 import trace_personality
