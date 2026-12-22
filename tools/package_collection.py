@@ -19,6 +19,8 @@ def kit():
     for folder, name in ADDONS.items():
         for key,data in assemble(folder,name,version).items():
             entries[f'integrations/{folder}/{key}']=data
+    ordinary(ROOT/"tools/SihaiSetup.py")
+    entries["SihaiSetup.py"]=(ROOT/"tools/SihaiSetup.py").read_bytes()
     files = ['tools/'+name+'.py' for name in TOOLS]
     files += ['integrations/translation/'+name+'.tsv' for name in
               ('actions','assembly','council','covert','economy','other','politics')]

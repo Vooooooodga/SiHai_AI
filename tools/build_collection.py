@@ -45,6 +45,19 @@ def collect(profile):
     return files
 
 
+def workshop_for(game):
+    """Infer only the sibling Steam Workshop content root, never search user data."""
+    game = game.resolve(strict=True)
+    need(game.parent.name.casefold() == 'common' and game.parent.parent.name.casefold() == 'steamapps',
+         '无法从此位置推断订阅目录，请指定 281990 文件夹')
+    return game.parent.parent/'workshop'/'content'/'281990'
+
+
+def missing(ws):
+    return [f'{name} ({ident})' for name,ident in WORKSHOP.items()
+            if not (ws/ident/'descriptor.mod').is_file()]
+
+
 def build(game, ws, out):
     game, ws = (p.resolve(strict=True) for p in (game,ws))
     parent = out.parent.resolve(strict=True)
@@ -58,6 +71,8 @@ def build(game, ws, out):
     info = json.loads(read(game,'launcher-settings.json'))
     need(info.get('rawVersion')=='v4.6.2' and '(9281)' in info.get('version',''),
          '仅核对过《群星》4.6.2 (9281)')
+    absent = missing(ws)
+    need(not absent, "缺少订阅或描述文件，请确认 Steam 下载已完成。"+", ".join(absent))
     for ident in WORKSHOP.values():
         ordinary(ws/ident,directory=True)
     version, _ = sources()
@@ -94,10 +109,10 @@ def build(game, ws, out):
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('game',type=Path)
-    parser.add_argument('workshop',type=Path)
+    parser.add_argument('workshop',type=Path,nargs='?',help='默认使用游戏所在 Steam 库的订阅')
     parser.add_argument('--out',type=Path,required=True)
     args=parser.parse_args()
     try:
-        build(args.game,args.workshop,args.out)
+        build(args.game,args.workshop or workshop_for(args.game),args.out)
     except (ValueError, OSError, KeyError, RuntimeError) as exc:
         parser.exit(1, '生成失败，请勿安装本次输出。'+str(exc)+'\n')

@@ -11,17 +11,25 @@
 - [DPE](https://steamcommunity.com/sharedfiles/filedetails/?id=1227620643)、[DPE Bug Fix](https://steamcommunity.com/sharedfiles/filedetails/?id=3804350662)、[VER FunEFork](https://steamcommunity.com/sharedfiles/filedetails/?id=2183551683)
 - [Ariphaos 4.2.4](https://steamcommunity.com/sharedfiles/filedetails/?id=1995601384) 只作两处区划规则的核对来源，不整包加入。
 
-## 生成与安装
+## 窗口生成
+
+1. 把 ZIP 完整解压到 Steam 库外。Windows 上若已关联 Python，双击 SihaiKit 内的 `SihaiSetup.py`。Mac 上可用 Python Launcher 打开它。窗口需要 Python 自带的 Tkinter，没有窗口时用下方命令。
+2. 选择包含 `launcher-settings.json` 的 Stellaris 游戏目录。工具会寻找同一个 Steam 库的订阅。如果订阅装在另一块盘，请手动选择对应的 `steamapps/workshop/content/281990` 文件夹。
+3. 默认在 SihaiKit 旁新建 SihaiLocal。若同名文件夹已存在，请换一个输出位置。点「生成合集」，成功后按下方安装步骤操作。
+
+## 命令行生成（任选一种方式即可）
 
 1. 把 ZIP 完整解压到 Steam 库以外的短路径。在解压后的 SihaiKit 目录打开终端。
-2. 把下方两条路径替换为本机游戏目录与订阅目录。Windows 用第一行，Mac 用第二行。输出文件夹必须尚不存在。
+2. 把下方游戏路径替换为本机路径。若订阅在另一库，在游戏路径后另加订阅目录参数，例如 `"E:\SteamLibrary\steamapps\workshop\content\281990"`。Windows 用第一行，Mac 用第二行。输出文件夹必须尚不存在。
 
 ```sh
-py -3 -B tools/build_collection.py "D:\SteamLibrary\steamapps\common\Stellaris" "D:\SteamLibrary\steamapps\workshop\content\281990" --out "../SihaiLocal"
-python3 -B tools/build_collection.py "$HOME/Library/Application Support/Steam/steamapps/common/Stellaris" "$HOME/Library/Application Support/Steam/steamapps/workshop/content/281990" --out "../SihaiLocal"
+py -3 -B tools/build_collection.py "D:\SteamLibrary\steamapps\common\Stellaris" --out "../SihaiLocal"
+python3 -B tools/build_collection.py "$HOME/Library/Application Support/Steam/steamapps/common/Stellaris" --out "../SihaiLocal"
 ```
 
-3. 等待显示成功。只复制生成的 SihaiLocal/mod 里的 sihai_collection_462.mod 和 sihai_collection_462 文件夹。不要复制工具目录中的 mod。Windows 按 Win + R 输入 `shell:Personal`，打开 Paradox Interactive/Stellaris/mod。Mac 打开 ~/Documents/Paradox Interactive/Stellaris/mod。若已存在同名文件，先把旧的两项一起移到游戏目录外保留。
-4. 从 Steam 打开启动器，新建播放集，只启用「四海 AI · 本地合集（单机测试）」。不再单独勾选四海、协作包、原订阅或其他生成补丁。开测试新局。
+## 安装
+
+1. 等待显示成功。只复制生成的 SihaiLocal/mod 里的 sihai_collection_462.mod 和 sihai_collection_462 文件夹。不要复制工具目录中的 mod。Windows 按 Win + R 输入 `shell:Personal`，打开 Paradox Interactive/Stellaris/mod。Mac 打开 ~/Documents/Paradox Interactive/Stellaris/mod。若已存在同名文件，先把旧的两项一起移到游戏目录外保留。
+2. 从 Steam 打开启动器，新建播放集，只启用「四海 AI · 本地合集（单机测试）」。不再单独勾选四海、协作包、原订阅或其他生成补丁。开测试新局。
 
 工具不读取存档、不改变播放集。遇到版本、路径或来源检查失败就停，不要安装残缺目录。上游更新后需重新生成。输出含本机游戏和他人作品，仅供本机使用，不能转发或上传。退回时恢复原播放集与测试前的存档。合并后的条目使用独立名称，原版和旧四海仍可单独选择。
