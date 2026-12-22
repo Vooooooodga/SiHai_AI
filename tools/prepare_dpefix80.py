@@ -181,6 +181,15 @@ def prepare(game,ws):
          and compact(block(misc,'is_imp_or_dict'))==compact(block(read(dpe,MISC),'is_imp_or_dict')),
          'Review shared faction filters')
     out[MISC]=misc
+    # Delayed colony events (notably .923 after 1800 days) must still
+    # belong to the original owner. A missing owner cancels the event.
+    rel='events/cc_colony_events.txt'
+    colonies=out[rel] if rel in out else read(fix,rel)
+    same_owner='trigger = { is_owned_by = event_target:cc_owner }'
+    need(masked(colonies).count(same_owner)==colonies.count(same_owner)==29,
+         'Review DPE delayed ownership tests')
+    out[rel]=colonies.replace(same_owner,
+        'trigger = { exists = event_target:cc_owner is_owned_by = event_target:cc_owner }')
     for name,text in out.items():
         depth=0
         for c in masked(text):
