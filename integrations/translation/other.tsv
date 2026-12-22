@@ -1,0 +1,439 @@
+ACTION_CCO_FC_ESCALATE_REASSERT	加大力度重掌控制权
+ACTION_CCO_FC_OFFER_CONCESSIONS	提出自治让步
+ACTION_CCO_FC_SEEK_SETTLEMENT	寻求自治协议
+MEM_DPE_PROTO_CORVETTE_MID_S3	原型护卫舰区段
+NAME_mem_dpe_proto_corvette	原型护卫舰
+approach_planet_state_normal	正常推进
+approach_planet_state_normal_desc	自治方案正按计划推进。
+approach_planet_state_rollback	取消权力下放
+approach_planet_state_rollback_desc	正在撤回自治方案。
+cc_colony_events.5.name	[root.GetName]的民族主义煽动者
+cco_ekf_counter_attacker_guard_blocked_desc	§H行动通报§!\n\n实施反击时无法对选定的领袖下手，没有领袖丧生。我国反间谍能力降低5，持续450天。
+cco_ekf_counter_attacker_kill_desc	§H行动通报§!\n\n敌方反击导致我国一名非统治者领袖身亡。我国反间谍能力降低5，持续900天。
+cco_ekf_counter_attacker_no_kill_desc	§H行动通报§!\n\n反击结束，没有领袖丧生。我国反间谍能力降低5，持续450天。
+cco_ekf_counter_attacker_no_target_desc	§H行动通报§!\n\n没有合适的非统治者领袖，未能对领袖发动反击。我国反间谍能力降低5，持续450天。
+cco_ekf_counter_attacker_unknown_desc	§H行动通报§!\n\n现有报告不足以确认反击结果。
+cco_ekf_counter_retaliator_guard_blocked_desc	§H行动总结§!\n\n实施反击时无法对选定的领袖下手，没有领袖丧生。对方反间谍能力降低5，持续450天。
+cco_ekf_counter_retaliator_kill_desc	§H行动总结§!\n\n我方反击清除了一名符合条件的非统治者领袖。对方反间谍能力降低5，持续900天。
+cco_ekf_counter_retaliator_no_kill_desc	§H行动总结§!\n\n反击结束，没有领袖丧生。对方反间谍能力降低5，持续450天。
+cco_ekf_counter_retaliator_no_target_desc	§H行动总结§!\n\n没有合适的非统治者领袖，未能对领袖发动反击。对方反间谍能力降低5，持续450天。
+cco_ekf_counter_retaliator_unknown_desc	§H行动总结§!\n\n现有报告不足以确认反击结果。
+cco_ekf_counter_unknown_line	现有报告不足以确认结果。
+cco_ekf_detected_anonymous_desc	§H国家安全简报§!\n\n调查证实有境外势力参与了针对我国领袖的行动，但我们尚无法确认责任方或与其接触。
+cco_ekf_detected_named_desc	§H国家安全简报§!\n\n调查发现，威胁我国领袖的外国特工与[event_target:cco_ekf_attacker.GetName]存在关联。\n\n§R已证实有境外势力介入。§!
+cco_ekf_retaliation_anonymous_desc	§H反制评估§!\n\n调查证实有境外势力介入，但没有可供反击的目标。我们可接受报告，避免事态升级。
+cco_ekf_retaliation_named_desc	§H反制评估§!\n\n有证据表明，针对我国领袖的行动与[event_target:cco_ekf_attacker.GetName]有关。我们必须权衡反击的收益、政治代价与战略风险。
+cco_fc_accept_proposal_option	按原案接受协议变更
+cco_fc_attribution_title	已查明自治网络的幕后主使
+cco_fc_doctrine_obstruction_option	制度阻挠
+cco_fc_doctrine_parallel_option	另立权力机构
+cco_fc_doctrine_title	挣脱枷锁：选择方针
+cco_fc_escalate_option	升级抵制
+cco_fc_evidence_private_option	暂不公开证据
+cco_fc_fracture_overlord_title	附属国境内权威瓦解
+cco_fc_fracture_subject_title	权威瓦解
+cco_fc_hold_option	维持现状
+cco_fc_intervention_title	挣脱枷锁：自治网络的抉择
+cco_fc_invalidated_title	秘密自治行动已失效
+cco_fc_momentum_baseline_tt	自治基础进度
+cco_fc_momentum_escalated_tt	一次性干预：升级抵制
+cco_fc_momentum_obstruction_tt	附属国方针：制度阻挠
+cco_fc_momentum_parallel_tt	附属国方针：另立权力机构
+cco_fc_momentum_reassert_tt	宗主国立场：重掌控制权
+cco_fc_momentum_trace_tt	宗主国立场：追查网络
+cco_fc_mutation_failed_title	自治让步未能生效
+cco_fc_negotiated_overlord_title	达成自治协议
+cco_fc_negotiated_subject_title	协商自治
+cco_fc_offer_diplomacy_full_option	限制投票 → 独立外交
+cco_fc_offer_diplomacy_partial_option	限制外交 → 限制投票
+cco_fc_offer_expansion_free_option	管制扩张 → 允许扩张
+cco_fc_offer_expansion_tithe_option	禁止扩张 → 管制扩张
+cco_fc_offer_integration_option	允许整合 → 禁止整合
+cco_fc_offer_title	选择一项有约束力的自治让步
+cco_fc_offer_wars_defensive_option	参加宗主国所有战争 → 仅参加宗主国防御战争
+cco_fc_offer_wars_none_option	参加宗主国防御战争 → 无义务参加宗主国战争
+cco_fc_open_negotiations_option	开始谈判
+cco_fc_overlord_actions	挣脱枷锁：宗主国决策
+cco_fc_overtaken_title	整合进程取代了秘密行动
+cco_fc_posture_title	附属国的平行行政机构
+cco_fc_preserve_option	保存网络
+cco_fc_proposal_title	具有约束力的自治提案
+cco_fc_public_accusation_option	正式提出指控
+cco_fc_reassert_loyalty	重新施加服从压力
+cco_fc_reassert_option	重掌控制权
+cco_fc_reassert_overlord_title	自治运动已受控
+cco_fc_reassert_subject_title	重掌控制权
+cco_fc_refuse_settlement_option	拒绝和解
+cco_fc_reinforced_oversight_block	双方关系仍处于强化监督之下。
+cco_fc_reject_proposal_option	拒绝并结束本次协商
+cco_fc_seek_settlement	寻求自治协议
+cco_fc_settlement_refused_title	自治谈判遭拒
+cco_fc_subject_request_title	附属国请求自治谈判
+cco_fc_trace_option	追查网络
+cco_fc_ui_close_option	关闭
+cco_fc_ui_escalate_reassert_option	加强对[From.GetName]的控制
+cco_fc_ui_next_subject_option	查看其他附属国
+cco_fc_ui_offer_concessions_option	向[From.GetName]提出让步
+cco_fc_ui_overlord_title	挣脱枷锁：政治决策
+cco_fc_war_exhaustion_obstruction	制度阻挠下的独立战争韧性
+cco_fc_war_exhaustion_parallel	平行权力机构下的独立战争韧性
+cco_fc_war_resilience_title	已进入脱离准备阶段
+cco_sa_attribution_confront	私下对质
+cco_sa_attribution_contain	暗中遏制
+cco_sa_attribution_expose	公开揭露
+cco_sa_doctrine_capture	控制机构
+cco_sa_doctrine_patronage	秘密扶持
+cco_sa_incident_audit	审查网络
+cco_sa_incident_channel	引导辩论
+cco_sa_incident_compromise	接受妥协
+cco_sa_incident_investigate	调查中间人
+cco_sa_incident_normalize	认可中间人的正式地位
+cco_sa_incident_reorganize	重组部门
+cco_sa_intervention_go_dark	转入潜伏
+cco_sa_intervention_intensify	扩大网络
+cco_sa_intervention_intensify_progress_tt	扩大网络会加快立场靠拢。
+cco_sa_intervention_maintain	维持掩护
+cco_sa_intervention_title	网络承压
+cco_sa_mandate_consumed_title	效忠派授权已使用
+cco_sa_mandate_overlord_title	效忠派授权可用
+cco_sa_mandate_subject_title	效忠派授权已确立
+cco_sa_pressure_accepted_title	行政压力已使用
+cco_sa_pressure_active_title	行政压力生效
+cco_sa_pressure_ai_acceptance_desc	行政压力
+cco_sa_pressure_dormant_overlord_title	正在准备施加行政压力
+cco_sa_pressure_dormant_subject_title	行政压力正在形成
+cco_sa_pressure_rejected_title	行政清洗
+cco_sa_progress_doctrine_tt	行动方针
+cco_sa_progress_intervention_tt	行动干预
+decision_affirm_planet_state	行星邦：§B完成§!建国
+decision_affirm_planet_state_desc	将§Y[this.GetName]§!及§Y[this.GetStarName]§!星系移交新成立的行星政府。
+decision_affirm_planet_state_effects_short	授予该星球及所在星系自治权。
+decision_create_planet_state	建立行星邦
+decision_create_planet_state_desc	可将这颗星球设为附庸国。
+decision_create_planet_state_effects	开始将§Y[this.GetName]§!及§Y[this.GetStarName]§!星系的管辖权移交新政府。
+decision_create_planet_state_effects_short	可让当地政府自治，管辖该星球及所在星系。
+dpe_contraband_event.999.name	查明毒品来源
+dpe_contraband_event.9991.name	毒品需要新买家
+dpe_defect_leader.10.name	辞职信
+dpe_defect_leader.11.name	本国公民遭监禁
+dpe_defect_leader.12.name	收到通讯
+dpe_defect_leader.18.name	当场抓获
+dpe_defect_leader.2.name	收到通讯
+dpe_defect_leader.3.name	[dpe_defect_leader.GetTitle]叛逃
+dpe_defect_leader.4.name	收到通讯
+dpe_defect_leader.5.name	不忠指控
+dpe_defect_leader.7.name	值得信任
+dpe_defect_leader.8.name	[dpe_defect_leader.GetName]叛变
+dpe_defect_leader.9.name	未发现违规证据
+dpe_diplo.5.name	边境冲突
+dpe_egalitarian_missions.1.name	投票问题
+dpe_egalitarian_missions.10.name	举行选举
+dpe_egalitarian_missions.101.name	[from.GetSpeciesAdj]选举已举行
+dpe_egalitarian_missions.11.name	选举顺利举行
+dpe_egalitarian_missions.111.name	[from.GetSpeciesAdj]选举已举行
+dpe_egalitarian_missions.12.name	竞选失利
+dpe_egalitarian_missions.121.name	[from.GetSpeciesAdj]对选举结果不满
+dpe_egalitarian_missions.2.name	意外的请求
+dpe_egalitarian_missions.20.name	继续举行选举吗？
+dpe_egalitarian_missions.201.name	继续提供选举援助吗？
+dpe_egalitarian_missions.3.name	意外的请求
+dpe_egalitarian_missions.4.name	意外的请求
+dpe_egalitarian_missions.8.name	履行约定吗？
+dpe_egalitarian_missions.9.name	选举顺利举行
+dpe_egalitarian_missions.91.name	[from.GetSpeciesAdj]选举顺利举行
+dpe_election_events.10.name	[root.ruler.GetName]失言
+dpe_election_events.15.name	选举舞弊指控
+dpe_election_events.16.name	未发现违规证据
+dpe_election_events.17.name	查获违规证据
+dpe_election_events.80.name	颂扬[root.GetRulerName]
+dpe_fe.22.name	通缉[dpe_escaped_scientist.GetName]
+dpe_fe.3.name	[root.GetRulerTitle][root.GetRulerName]已康复
+dpe_hw_duel.2.name	[dpe_insult_country.GetSpeciesNamePlural]的侮辱
+dpe_hw_duel.3.name	挑战
+dpe_hw_duel.45.name	挑战
+dpe_hw_duel.482.name	$dpe_title_response$愿此事不再发生。
+dpe_hw_duel.51.name	决斗前的最后准备
+dpe_hw_duel.52.name	决斗前的最后准备
+dpe_hw_duel.53.name	决斗前的最后准备
+dpe_hw_duel.60.name	我方勇士获胜
+dpe_hw_duel.61.name	我方勇士获胜
+dpe_hw_duel.62.name	我方勇士获胜
+dpe_hw_duel.63.name	落败
+dpe_hw_duel.64.name	落败
+dpe_hw_duel.65.name	落败
+dpe_hw_duel.66.name	惨败
+dpe_hw_duel.67.name	惨败
+dpe_hw_duel.68.name	惨败
+dpe_hw_duel.70.name	落败
+dpe_hw_duel.71.name	落败
+dpe_hw_duel.72.name	落败
+dpe_hw_duel.73.name	胜利
+dpe_hw_duel.74.name	胜利
+dpe_hw_duel.75.name	胜利
+dpe_hw_duel.76.name	胜利
+dpe_hw_duel.77.name	胜利
+dpe_hw_duel.78.name	胜利
+dpe_royal_marriages_events.1.name	深化友谊的提议
+dpe_royal_marriages_events.10.name	皇室蜜月
+dpe_royal_marriages_events.11.name	皇室蜜月
+dpe_royal_marriages_events.12.name	至死方休
+dpe_royal_marriages_events.13.name	至死方休
+dpe_royal_marriages_events.14.name	至死方休
+dpe_royal_marriages_events.17.name	皇室婚礼
+dpe_royal_marriages_events.18.name	皇室婚礼
+dpe_royal_marriages_events.2.name	一项提议
+dpe_royal_marriages_events.24.name	皇室离婚
+dpe_royal_marriages_events.25.name	皇室离婚
+dpe_royal_marriages_events.26.name	皇室婚姻得以挽救
+dpe_royal_marriages_events.27.name	皇室婚姻得以挽救
+dpe_royal_marriages_events.5.name	筹备典礼
+dpe_royal_marriages_events.51.name	收到通讯
+dpe_royal_marriages_events.6.name	婚礼前的最后准备
+dpe_royal_marriages_events.7.name	婚礼前的最后准备
+dpe_royal_marriages_events.8.name	皇室婚礼
+dpe_royal_marriages_events.9.name	皇室婚礼
+dpe_royal_marriages_events.901.name	皇室夫妇逃离[LastKilledCountryName]
+dpe_royal_marriages_events.9011.name	公主之死
+dpe_royal_marriages_events.902.name	皇室婚姻破裂
+dpe_royal_marriages_events.904.name	皇室婚姻破裂
+dpe_royal_marriages_events.905.name	皇室婚姻破裂
+dpe_smallpos_events.20.name	[root.GetName]动荡将至
+dpe_smallpos_events.21.name	[root.GetName]能源盈余
+dpe_smallpos_events.22.name	[root.GetName]能源短缺
+dpe_smallpos_events.23.name	[root.GetName]发现新矿藏
+dpe_smallpos_events.24.name	[root.GetName]矿藏枯竭
+dpe_xenomission_disaster_upset_desc	另一帝国对我国代表团的处置在国内激起了排外浪潮。
+dpe_xenophile_mission.24.A.tooltip	我们将成为[from.GetName]的朝贡国。
+eliminate_key_figure_vengeance_war_declared_desc	秘密行动曝光后，目标帝国对我们发起了复仇战争。\n\n两国的暗中较量由此转为公开冲突。\n\n§Y应对§!：准备防御。
+eliminate_key_figure_vengeance_war_declared_option	他们选择了战争。
+eliminate_key_figure_vengeance_war_declared_title	§H复仇战争§!
+espionage_balanced	攻守均衡
+espionage_balanced_desc	情报部门兼顾对外侦察与国内反间谍工作。
+espionage_balanced_subterfuge	暗影特工
+espionage_balanced_subterfuge_desc	暗影特工让我们的间谍网能够应对更多任务。
+espionage_balanced_subterfuge_name	暗影行动
+espionage_counter	反间谍
+espionage_counter_desc	集中力量揪出潜伏在境内的外国特工。
+espionage_counter_name	反间谍
+espionage_intelligence	主动侦察
+espionage_intelligence_desc	增拨资源，主动监视周边帝国的动向。
+espionage_intelligence_name	主动侦察
+fractured_chains_ignore	追查网络
+fractured_chains_stage_1	即将重掌控制权
+fractured_chains_stage_2	制度争夺
+fractured_chains_stage_3	权威即将瓦解
+fractured_chains_success_owner_title	秘密自治斗争浮出水面
+fractured_chains_success_target_title	附属国的自治网络
+fractured_chains_suppress	重掌控制权
+mem_hive_encounter.10.a	很好。
+mem_hive_encounter.10.name	蜂群子个体研究成果
+mem_hive_encounter.11.a	送他们回去。
+mem_hive_encounter.11.b	让他们留下。
+mem_hive_encounter.11.name	我们的客人
+mem_hive_encounter.12.a	好消息。
+mem_hive_encounter.12.name	志愿者归来
+mem_hive_encounter.13.a	我们绝不接受这种做法。
+mem_hive_encounter.13.name	志愿者遭扣押
+mem_hive_encounter.2.a	请求他们协助。
+mem_hive_encounter.2.b	我们不需要帮助。
+mem_hive_encounter.2.name	独立的智慧生命
+mem_hive_encounter.3.a	当然，我们会征集志愿者。
+mem_hive_encounter.3.b	可以送去一些我们不再需要的罪犯。
+mem_hive_encounter.3.c	我们能提供一些遗体样本。
+mem_hive_encounter.3.d	我们帮不了你们。
+mem_hive_encounter.3.name	收到通讯
+mem_hive_encounter.4.b	很好。
+mem_hive_encounter.4.name	志愿者已准备就绪
+mem_hive_encounter.5.name	无人自愿参加
+mem_hive_encounter.6.a	感谢你们的配合。
+mem_hive_encounter.6.b	真遗憾。
+mem_hive_encounter.7.a	开始研究。
+mem_hive_encounter.7.name	研究准备就绪
+mem_hive_encounter.8.a	很好。
+mem_hive_encounter.8.name	研究顺利结束
+mem_hive_encounter.9.name	研究准备就绪
+mem_hive_encounter_dealed_with_xenos	与异种交易
+mem_hive_encounter_desecrated_corpses	亵渎遗体
+mem_hive_encounter_traded_prisoners	贩卖囚犯
+mod_country_trade_cost_mult	贸易额花费
+mod_country_trade_cost_mult_desc	影响各项受贸易额花费修正约束的行动所需的贸易额。
+mod_job_dpe_missionaries_add	$job_dpe_missionaries$岗位
+need_1000_pops	$TRIGGER_FAIL$需要至少§Y1000§!£pop£§H人口§!。
+operation_already_disarmed	$TRIGGER_FAIL$§R我们已解除其核武装。§!\n\n
+operation_anti_war	反战宣传
+operation_anti_war_desc	派特工散播我方的说法，削弱[root.target.GetAdj]民众对战争的支持。\n\n§H对军国主义帝国执行此行动较难，对和平主义帝国则较容易。§!
+operation_anti_war_dont_stack_this	$TRIGGER_FAIL$ §R[root.target.GetAdj]民众的参战意愿已受打击，影响会持续到§Y[Root.Target.anti_war_sentiments]§!。§!
+operation_change_ethics	思潮渗透
+operation_change_ethics_desc	潜入[root.target.GetAdj]社会，联络认同我们的[root.target.GetSpeciesNamePlural]，在[root.target.GetName]传播我国的理念。\n\n§H双方思潮对立会增加行动难度，有共同思潮则会降低难度。§!
+operation_change_ethics_no_ethics	$TRIGGER_FAIL$ §R[root.target.GetName]没有可供我们扶持的思潮。§!
+operation_change_ethics_recent	$TRIGGER_FAIL$ §R我们近期已尝试影响其思潮，影响会持续到§Y[Root.recent_change_ethics]§!。§!
+operation_counter_spy	反间谍调查
+operation_counter_spy_desc	调查[root.target.GetAdj]特工在我国境内可能开展的活动。\n\n§H双方加密水平的差距会影响行动难度。§!
+operation_counter_spy_recent	$TRIGGER_FAIL$ §R近期已对[root.target.GetName]开展反间谍调查。下次调查最早可于§Y[Root.recent_counter_spy]§!开始。§!
+operation_deescalate	缓和冷战
+operation_deescalate_desc	阻止[target.Capital.GetName]上的冷战进一步升级。
+operation_disarm_nukes	解除核武装
+operation_disarm_nukes_desc	防止[target.GetSpeciesNamePlural]在核战中走向自我毁灭。
+operation_expel_corp	驱逐境外企业
+operation_expel_corp_commercial_pact	$TRIGGER_FAIL$ §R我们与目标之间不能有商业协议。§!\n
+operation_expel_corp_desc	是时候将[root.target.GetName]的分部赶出我们的市场了。\n\n§H对犯罪集团执行此行动难度更高。§!
+operation_foment_rebellion	煽动动乱
+operation_foment_rebellion_desc	散播反政府宣传，加深民众对[root.target.GetName]的不满。
+operation_foment_rebellion_recent	$TRIGGER_FAIL$ §R我们已尝试扰乱[root.target.GetName]的政局，影响会持续到§Y[Root.recent_foment_rebellion]§!。§!\n
+operation_fractured_chains	挣脱枷锁
+operation_fractured_chains_desc	在维持附属关系的同时秘密争取自治。选择制度阻挠或另立权力机构，在争取自治的同时控制暴露风险。最终宗主国可能重掌控制权，双方也可能同意修改一项协议条款，或由附属国暂时进入脱离准备阶段。\n\n宗主国仍可发起整合。若转入局势时整合还在进行，秘密行动将终止，且不退还影响力。
+operation_fractured_chains_on_success	$IF_SUCCESSFUL|E$\n若转入局势时附属关系仍然有效且整合尚未开始，将与当前宗主国展开自治之争。
+operation_hack_communications	窃听通讯
+operation_hack_communications_desc	[root.target.GetName]正在与一个我们尚未接触的帝国通讯。截获这些信号有望让我们与该国取得联系。
+operation_hostile_takeover	恶意收购
+operation_hostile_takeover_desc	秘密策划夺取一家[root.target.GetAdj]分部的控制权。
+operation_hostile_takeover_no_valid_targets	$TRIGGER_FAIL$ §R目标必须在双方都已建立通讯的帝国境内设有分部。§!\n
+operation_industrial_sabotage	破坏工业
+operation_industrial_sabotage_desc	潜入一颗[root.target.GetAdj]星球，破坏当地工业设施。
+operation_industrial_sabotage_no_targets	$TRIGGER_FAIL$ §R[root.target.GetName]境内没有合适的目标。§!
+operation_insights	侵入式研究
+operation_insights_desc	派特工深入研究[target.Capital.GetName]上的前超光速文明。
+operation_market_manipulation	操纵市场
+operation_market_manipulation_desc	操纵[root.target.GetName]的金融机构，为我国牟利。
+operation_market_manipulation_mod	市场崩盘
+operation_market_manipulation_shared_burden	$TRIGGER_FAIL$ §R对方的市场难以操纵。§!\n
+operation_market_manipulation_too_recent	$TRIGGER_FAIL$ §R对方的市场近期已遭操纵。§!\n
+operation_no_unknown_comms	$TRIGGER_FAIL$ §R目标没有与我们尚未接触的帝国通讯。§!\n
+operation_not_emperor	$TRIGGER_FAIL$ §R无法对星海帝皇执行此行动。§!\n
+operation_robot_sabotage	入侵机器人系统
+operation_robot_sabotage_assembly_mod	组装矩阵遭入侵
+operation_robot_sabotage_desc	侵入[root.target.GetAdj]计算机网络，干扰机械和义体单位的运作。
+operation_robot_sabotage_no_targets	$TRIGGER_FAIL$ §R对方没有机械或义体人口。§!\n
+operation_robot_sabotage_production_mod	工业矩阵遭入侵
+operation_robot_sabotage_too_recent	$TRIGGER_FAIL$ §R对方的系统已遭入侵。§!\n
+operation_shifting_allegiance_already_active	该附属国内已有转变忠诚行动正在进行。
+operation_shifting_allegiance_desc	在一个附属国内建立政治网络。选择§Y秘密扶持§!以争取§Y效忠派授权§!，或选择§Y控制机构§!以施加§Y行政压力§!。\n\n这将引发一场双边政治角力。附属国可以配合、调查、抵制、追查干预来源或公开揭露我们的行动。
+operation_shifting_allegiance_leverage_active	双方协议下已有尚未使用的转变忠诚筹码。
+operation_shifting_allegiance_on_success	$IF_SUCCESSFUL|E$\n在附属国内展开长期政治角力。若暗中拉拢成功，可能获得一次仅针对该国的施压机会。附属国选择配合或公开揭露行动时除外。
+operation_shifting_allegiance_target_active	该附属国正卷入转变忠诚之争，或正处于不妨碍整合的施压期。
+operation_shifting_allegiance_target_resistant	该附属国暂时拥有主权韧性，可以抵御我方再次干预。
+operation_steal_l_gate	窃取L星门认知
+operation_steal_l_gate_already_stolen	$TRIGGER_FAIL$ §R我们已窃取了对方的L星门认知。§!\n
+operation_steal_l_gate_desc	[root.target.GetName]正在研究神秘的L星门。潜入其研究设施，取回有助于我国研究的资料。
+operation_steal_l_gate_no_clues	$TRIGGER_FAIL$ §R[root.target.GetName]没有可供我们利用的研究成果。§!\n
+operation_study_defenses	侦察行星防御
+operation_study_defenses_ally	$TRIGGER_FAIL$ §R盟友已查明对方的防御部署。§!\n
+operation_study_defenses_desc	调查目标的行星防御设施，找出我军可以利用的薄弱环节。
+operation_study_defenses_recent	$TRIGGER_FAIL$ §R我们已查明对方的防御部署，情报预计可用至§Y[Root.recent_military_intel]§!。§!\n
+planet_state_normal_tooltip	自治方案将按计划推进。
+planet_state_pop_group	$TRIGGER_FAIL$至少§G10%§!的§Y智慧§!£pop£§H人口§!须为§Y自由身份§!。
+planet_state_pop_req	$TRIGGER_FAIL$需要至少§Y1000§!£pop£§H人口§!，且至少§G10%§!的§Y智慧§!£pop£§H人口§!处于§Y自由身份§!。
+planet_state_rollback_tooltip	将撤回自治方案。
+planet_state_stage_1	地方自治
+planet_state_stage_1_desc	正在拟订自治细则。
+planet_state_stage_2	星际关系
+planet_state_stage_2_desc	双方正在讨论我国与新政府的关系。
+policy_espionage_focus	情报工作重心
+policy_espionage_focus_desc	决定情报机构应优先处理哪类事务。
+ps_separatists	§R分离主义者§!
+resource_subsidies_ver_metals	高级金属
+shifting_allegiance_cleared_title	有限配合
+shifting_allegiance_failed_title	主权巩固
+shifting_allegiance_influence	配合
+shifting_allegiance_neutral	暗中监视
+shifting_allegiance_neutral_tt	先行调查，暂不投入高成本抵抗。
+shifting_allegiance_pressure_reorganization	行政重组
+shifting_allegiance_reformer_ethic_shift	政治摩擦
+shifting_allegiance_rejected	主权巩固
+shifting_allegiance_resist	捍卫主权
+shifting_allegiance_resistance	制度性抵制
+shifting_allegiance_reveal_title	已查明宗主国干预
+shifting_allegiance_sovereignty_resilience	主权韧性
+shifting_allegiance_stage1_title	选择网络
+shifting_allegiance_stage2_title	网络开始运作
+shifting_allegiance_stage3_title	政治角力
+shifting_allegiance_stage_1	初步组网
+shifting_allegiance_stage_2	制度争夺
+shifting_allegiance_stage_3	影响力稳固
+shifting_allegiance_subject_title	异常的政治网络
+shifting_allegiance_success_modi	有限配合
+shifting_allegiance_success_title	政治角力开始
+shifting_allegiance_tension	政治紧张
+shifting_allegiance_warn_title	策反行动曝光
+situation_fractured_chains	挣脱枷锁：自治之争
+situation_fractured_chains_approach_fractured_chains_ignore	追查网络
+situation_planet_state	§Y[target.GetName]§!自治进程
+situation_planet_state_completed_effect	§Y[this.target.GetName]§!及§Y[this.target.GetStarName]§!星系将交由新政府管辖。
+situation_planet_state_desc	§Y[target.GetName]§!的行政官员正在拟订§Y[target.GetStarName]§!星系的治理方案。
+situation_planet_state_failed_effect	取消将§Y[this.target.GetName]§!及§Y[this.target.GetStarName]§!星系移交新政府的计划。
+situation_planet_state_monthly_change_tooltip	制定自治方案需要时间。
+situation_planet_state_type	下放权力
+situation_shifting_allegiance_approach_influence	配合
+situation_shifting_allegiance_approach_neutral	暗中监视
+situation_shifting_allegiance_approach_resist	捍卫主权
+spynetwork_antiwar_bad	军国传统
+spynetwork_antiwar_bad_desc	目标信奉军国主义，增加了行动难度。
+spynetwork_antiwar_good	和平传统
+spynetwork_antiwar_good_desc	目标的和平主义思潮影响了行动难度。
+spynetwork_bad_ethics	思潮相异
+spynetwork_bad_ethics_desc	双方意识形态差异显著，增加了行动难度。
+spynetwork_cooperative_research_channels_desc	利用现有外交通道可以降低行动难度。
+spynetwork_counter_spy_1	反间谍优势
+spynetwork_counter_spy_1_desc	我国加密水平较高，反间谍调查更容易开展。
+spynetwork_counter_spy_3	反间谍劣势
+spynetwork_counter_spy_3_desc	我国加密水平较低，反间谍调查更难开展。
+spynetwork_counter_spy_asset	线人暴露
+spynetwork_counter_spy_asset_desc	目标已掌握我方一名线人的情况，行动难度上升。
+spynetwork_counter_spy_feed_1	消息来源存疑
+spynetwork_counter_spy_feed_1_desc	线人已不再可靠，可能已经暴露。
+spynetwork_counter_spy_hack_1	通讯网络遭入侵
+spynetwork_counter_spy_hack_1_desc	我们取得了安全通讯网络的访问权，更容易扩大间谍网。
+spynetwork_counter_spy_leak	安全漏洞
+spynetwork_counter_spy_leak_fixed	修补安全漏洞
+spynetwork_counter_spy_leak_fixed_desc	修复漏洞占用了其他反间谍工作所需的资源。
+spynetwork_counter_spy_leak_good	利用安全漏洞设伏
+spynetwork_counter_spy_leak_good_desc	特工正利用漏洞引诱外国特工现身。
+spynetwork_counter_spy_practice	加强安全防范
+spynetwork_counter_spy_security_1	近期逮捕行动
+spynetwork_counter_spy_security_1_desc	对方逮捕了部分特工，其余人员被迫潜伏。
+spynetwork_counter_spy_security_2_desc	对方逮捕了部分特工，其他人不得不减少活动。
+spynetwork_counter_spy_suspicious	高度戒备
+spynetwork_counter_spy_suspicious_desc	外国特工正在掩盖行踪。
+spynetwork_custodian_anti_piracy_desc	该国对海盗活动尤为警觉。
+spynetwork_custodian_galpol_desc	可以调动星海安全部队，降低了行动难度。
+spynetwork_custodian_isd	安全总署
+spynetwork_custodian_isd_desc	我国安全总署提供的情报降低了行动难度。
+spynetwork_expel_criminals	犯罪传统
+spynetwork_expel_criminals_desc	驱逐犯罪企业的分部格外困难。
+spynetwork_galpol_hunt	躲避调查
+spynetwork_galpol_hunt_desc	我方特工正受到调查，行动进展放缓。
+spynetwork_good_ethics	思潮相近
+spynetwork_good_ethics_desc	双方理念有共通之处，行动难度降低。
+spynetwork_hack_robots	机械帝国
+spynetwork_hack_robots_desc	机械帝国尤其能抵御这类入侵。
+spynetwork_incompatible_technology_desc	特工无法接入当地的技术系统。
+spynetwork_military_search_desc	特工的举动引起了当地军方的注意。
+spynetwork_network_in_disarray	间谍网陷入混乱
+spynetwork_network_in_disarray_desc	当地线人被捕，行动陷入混乱。
+spynetwork_sleeper_cell_encryption	潜伏的密码专家
+spynetwork_sleeper_cell_encryption_desc	潜伏人员持续通报目标加密协议的变化。
+stability_help	§G稳定度§!
+stability_interference	§P稳定度§!
+stability_interference_2	§R稳定度§!
+undermine_central_control.900.a.tooltip_std	确认收到行动报告。渗透工作可能暂时受阻。
+veru.6700.relocation_planet_1	§H[relocation_planet_1.GetName]§!，§d[relocation_planet_1.GetClassName]§! | §Y[relocation_planet_1.GetStarName]§!星系
+veru.6700.relocation_planet_10	§H[relocation_planet_10.GetName]§!，§d[relocation_planet_10.GetClassName]§! | §Y[relocation_planet_10.GetStarName]§!星系
+veru.6700.relocation_planet_11	§H[relocation_planet_11.GetName]§!，§d[relocation_planet_11.GetClassName]§! | §Y[relocation_planet_11.GetStarName]§!星系
+veru.6700.relocation_planet_12	§H[relocation_planet_12.GetName]§!，§d[relocation_planet_12.GetClassName]§! | §Y[relocation_planet_12.GetStarName]§!星系
+veru.6700.relocation_planet_13	§H[relocation_planet_13.GetName]§!，§d[relocation_planet_13.GetClassName]§! | §Y[relocation_planet_13.GetStarName]§!星系
+veru.6700.relocation_planet_14	§H[relocation_planet_14.GetName]§!，§d[relocation_planet_14.GetClassName]§! | §Y[relocation_planet_14.GetStarName]§!星系
+veru.6700.relocation_planet_15	§H[relocation_planet_15.GetName]§!，§d[relocation_planet_15.GetClassName]§! | §Y[relocation_planet_15.GetStarName]§!星系
+veru.6700.relocation_planet_16	§H[relocation_planet_16.GetName]§!，§d[relocation_planet_16.GetClassName]§! | §Y[relocation_planet_16.GetStarName]§!星系
+veru.6700.relocation_planet_17	§H[relocation_planet_17.GetName]§!，§d[relocation_planet_17.GetClassName]§! | §Y[relocation_planet_17.GetStarName]§!星系
+veru.6700.relocation_planet_18	§H[relocation_planet_18.GetName]§!，§d[relocation_planet_18.GetClassName]§! | §Y[relocation_planet_18.GetStarName]§!星系
+veru.6700.relocation_planet_19	§H[relocation_planet_19.GetName]§!，§d[relocation_planet_19.GetClassName]§! | §Y[relocation_planet_19.GetStarName]§!星系
+veru.6700.relocation_planet_2	§H[relocation_planet_2.GetName]§!，§d[relocation_planet_2.GetClassName]§! | §Y[relocation_planet_2.GetStarName]§!星系
+veru.6700.relocation_planet_20	§H[relocation_planet_20.GetName]§!，§d[relocation_planet_20.GetClassName]§! | §Y[relocation_planet_20.GetStarName]§!星系
+veru.6700.relocation_planet_3	§H[relocation_planet_3.GetName]§!，§d[relocation_planet_3.GetClassName]§! | §Y[relocation_planet_3.GetStarName]§!星系
+veru.6700.relocation_planet_4	§H[relocation_planet_4.GetName]§!，§d[relocation_planet_4.GetClassName]§! | §Y[relocation_planet_4.GetStarName]§!星系
+veru.6700.relocation_planet_5	§H[relocation_planet_5.GetName]§!，§d[relocation_planet_5.GetClassName]§! | §Y[relocation_planet_5.GetStarName]§!星系
+veru.6700.relocation_planet_6	§H[relocation_planet_6.GetName]§!，§d[relocation_planet_6.GetClassName]§! | §Y[relocation_planet_6.GetStarName]§!星系
+veru.6700.relocation_planet_7	§H[relocation_planet_7.GetName]§!，§d[relocation_planet_7.GetClassName]§! | §Y[relocation_planet_7.GetStarName]§!星系
+veru.6700.relocation_planet_8	§H[relocation_planet_8.GetName]§!，§d[relocation_planet_8.GetClassName]§! | §Y[relocation_planet_8.GetStarName]§!星系
+veru.6700.relocation_planet_9	§H[relocation_planet_9.GetName]§!，§d[relocation_planet_9.GetClassName]§! | §Y[relocation_planet_9.GetStarName]§!星系
+dpe_spiritualist_mission.982.option	总算还没到最坏的地步。

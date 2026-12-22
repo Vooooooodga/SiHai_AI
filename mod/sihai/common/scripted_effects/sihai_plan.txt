@@ -106,6 +106,7 @@ sh_end_plan = {
     remove_country_flag = sh_civic44_pending
     remove_country_flag = sh_progress_firm
     remove_country_flag = sh_progress_pact
+    sh_bilateral85_clear = yes
     remove_country_flag = sh_progress_site
     remove_country_flag = sh_progress_claim
     remove_country_flag = sh_bill_lab
@@ -168,6 +169,7 @@ sh_aim31_clear = {
     remove_country_flag = sh_path34_exchange
     remove_country_flag = sh_aim31_home
     remove_country_flag = sh_aim31_lab
+    remove_country_flag = sh_col86_term
     remove_country_flag = sh_aim31_edge
     remove_country_flag = sh_aim31_exchange
 }
@@ -262,11 +264,21 @@ sh_aim31_choose = {
                 NOT = { OR = { has_country_flag = sh_skip32_edge sh_admission39_edge = no sh_direction36_edge_open = no } }
                 OR = { NOT = { has_country_flag = sh_site63_guide_claim } sh_counterclaim = yes }
                 OR = { has_country_flag = sh_site63_guide_claim sh_site70_build = yes }
+                OR = {
+                    NOT = { has_country_flag = sh_site63_guide_colony }
+                    has_ai_expansion_plan = yes is_difficulty < 3 country_uses_bio_ships = yes sh_col86_launch = yes
+                }
             }
             if = {
                 limit = { sh_028_active = yes is_difficulty > 2 }
                 set_timed_country_flag = { flag = sh_course48_term days = 2880 }
                 set_timed_country_flag = { flag = sh_aim31_edge days = 2880 }
+                # After the guide expires, only a new specific proposal
+                # can use this direction. Never fall back to a free claim.
+                if = {
+                    limit = { has_ai_expansion_plan = no has_country_flag = sh_site63_guide_colony }
+                    set_timed_country_flag = { flag = sh_col86_term days = 2880 }
+                }
             }
             else = { set_timed_country_flag = { flag = sh_aim31_edge days = 900 } }
             log = "SIHAI PRIORITY frontier \\[This.GetName]"
@@ -759,6 +771,7 @@ sh_enact = {
                 set_timed_country_flag = { flag = sh_civic44_pending days = 270 }
             }
         }
+        sh_bilateral85_bind = yes
         country_event = { id = sihaiwater.127 days = 150 }
         if = { limit = { has_country_flag = sh_bill_lab } log = "SIHAI PLAN ENACT LAB \\[This.GetName]" }
         if = { limit = { has_country_flag = sh_bill_civic } log = "SIHAI PLAN ENACT CIVIC \\[This.GetName]" }

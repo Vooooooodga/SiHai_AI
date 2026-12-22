@@ -1,6 +1,6 @@
 # 四海 AI · 需求核对表
 
-> 当前四海使用[游戏内三层决策](NATIVE-072.zh.md)。长期目标、有限状态机与执行复查均由本地脚本负责。取消外置 Rust 和多线程插件依赖。旧版实测不计入当前版验收。[0.80.2 进展](NATIVE-080.zh.md) · [模组分工](ECOSYSTEM.zh.md)
+> 当前四海使用[游戏内三层决策](NATIVE-072.zh.md)。长期目标、有限状态机与执行复查均由本地脚本负责。取消外置 Rust 和多线程插件依赖。旧版实测不计入当前版验收。[0.80.5 实机与 0.80.6 候选](NATIVE-080.zh.md) · [模组分工](ECOSYSTEM.zh.md)
 
 [65 项验收条件](ACCEPTANCE.zh.md) · [0.38.0 供应复核与外交证据](INTEGRATION-0380.zh.md) · [0.37.0 生产前置条件](INTEGRATION-0370.zh.md) · [0.36.0 三层架构图](INTEGRATION-0360.zh.md) · [0.35.0 七档仲裁](INTEGRATION-0350.zh.md) · [0.34.0 危机优先级](INTEGRATION-0340.zh.md) · [0.33.0 预算与执行](INTEGRATION-0330.zh.md) · [0.32.0 战略复议](INTEGRATION-0320.zh.md) · [0.31.0 执行反馈](INTEGRATION-0310.zh.md) · [0.30.0 五态仲裁](INTEGRATION-0300.zh.md) · [0.29.0 项目保护与复查](INTEGRATION-0290.zh.md) · [0.28.50 战略与行动](INTEGRATION-02850.zh.md) · [0.28.49 情报复核](INTEGRATION-02849.zh.md) · [0.28.48 长期方向与复议](INTEGRATION-02848.zh.md) · [0.28.47 就业、殖民与飞升](INTEGRATION-02847.zh.md) · [0.28.46 财政预警与主力留守](INTEGRATION-02846.zh.md) · [0.28.45 秘密备战与误判](INTEGRATION-02845.zh.md)仅静态检查。
 

@@ -26,7 +26,7 @@ def language(data, name):
     return headers[0],text
 
 
-def candidates(roots,entries):
+def candidates(roots,entries,stock_keys=None):
     game,*mods=map(Path,roots)
     selected={'local_'+p.name for p in mods}
     need(len(selected)==len(mods) and all(p.name.isdecimal() for p in mods),
@@ -35,6 +35,9 @@ def candidates(roots,entries):
     need(stock.is_dir() and not stock.is_symlink() and (stock/'simp_chinese').is_dir(),
          'Missing base Simplified Chinese')
     protected=set()
+    aliases = {'resolution_galactic_threats_commitee':'resolution_galactic_threats_committee',
+               'resolution_category_term_limits_vote':'resolution_category_term_limits'}
+    broken = set()
     # Use a permissive key extractor even on rows we would not copy. Retain
     # Chinese keys from every layer, including replace/ and flat legacy files.
     for f in sorted(stock.rglob('*.yml')):
@@ -45,6 +48,9 @@ def candidates(roots,entries):
             lang,body=language(f.read_bytes(),f)
             if lang=='simp_chinese':
                 protected.update(KEY.findall(body))
+                broken.update(key for key in aliases if '$'+key+'$' in body)
+    if stock_keys is not None:
+        stock_keys.update(protected)
     need(len(protected)>100000,'Incomplete 4.6.2 Chinese inventory')
     english=defaultdict(set)
     ambiguous=set()
@@ -94,6 +100,10 @@ def candidates(roots,entries):
     # ambiguous English key. It never replaces another Chinese provider.
     options.update({key:'"'+label+'"' for key,label in reviewed_chinese().items()
                     if key not in protected})
+    for key in broken - protected:
+        if aliases[key] in protected:
+            options[key] = '"$'+aliases[key]+'$"'
+            references.add(key)
     pending=[k for k in options if k in references or DERIVED.fullmatch(k)[1] in references
              or (k in {'situation_cold_war_type','situation_cold_war_monthly_change_tooltip'}
                  and 'situation_cold_war' in references)
@@ -126,7 +136,8 @@ def candidates(roots,entries):
 def prepare(roots,entries):
     need(not any(k.endswith('/'+OUTPUT.split('/',2)[-1]) for k in entries),
          'Fallback path already staged')
-    rows=candidates(roots,entries)
+    stock_keys=set()
+    rows=candidates(roots,entries,stock_keys)
     if rows:
         body='l_simp_chinese:\n'+''.join(f' {key}:0 {rows[key]}\n' for key in sorted(rows))
         # Round-trip the complete file. A stray quote or a second header
@@ -137,8 +148,11 @@ def prepare(roots,entries):
         need(lang=='simp_chinese' and len(parsed)==len(rows) and all(parsed)
              and {m[1]:m[2] for m in parsed}==rows,'Malformed generated locale')
         entries[OUTPUT]=payload
-    zh=len(rows.keys() & reviewed_chinese().keys())
-    print('Private missing keys: Chinese',zh,'English fallback',len(rows)-zh)
+    from translate86 import prepare as translate, is_english
+    translate(entries, stock_keys)
+    rendered=entries.get(OUTPUT,b'').decode('utf-8-sig')
+    remaining=sum(bool(is_english(m[2])) for line in rendered.splitlines() if (m:=ROW.fullmatch(line)))
+    print('Private missing keys:',len(rows),'rows, possible English remaining:',remaining)
 
 
 # Optional, read-only comparison with a previous local engine log. Never
@@ -177,7 +191,8 @@ def reviewed_chinese():
         'diplospy.1.desc.a':'安全屋附近出现了星海警察的巡逻队。他们正在走访附近居民，打听近期的异常活动。特工请求指示。',
         'diplospy.1.desc.b':'当地内务安全人员正在安全屋附近逐户走访，询问是否有陌生人出入。特工请求指示。',
         'diplospy.234.desc.messy':'我们利用市场波动取得了收益，但撤离时未能清除全部交易记录。当地调查人员已找到指向我国的线索。',
-        'diplocontact.1.desc':'研究人员从截获的通讯中还原了部分星系的测绘资料，已将结果标入星图。',
+        'diplocontact.1.desc':'研究人员正在核对截获的测绘资料。能确认位置的星系将标入星图。',
+        'diplospy.171.desc.hack':'特工发现了一台存有防御设施资料的军用服务器。获得访问权限后，我们就能进一步评估对方的防御能力。',
         'onactiondiplo.21.desc.no_headquarter':'原议会驻地已不复存在。议会决定重新选址，各成员国可参与新驻地的竞选。',
         'fedel.15.10.desc':'我方代表试图以灵能预判对手的动作，却没能避开致命的一击。我们失去了本次角逐联邦领导权的机会。',
         'fedel.16.hive_1.desc':'$fedel.16.intro$“竞技场里只有一个躯体，我们却始终一同作战。”',

@@ -1,0 +1,41 @@
+# ROOT is the operation in all three on_actions. A match requires the
+# nominated network and one of its original types, or a same-pair partner
+# inquiry. Its first callback consumes only that mandate. A subsequent
+# chapter or terminal callback cannot reset the cooldown or consume a new
+# mandate, even if the first callback was unrelated.
+sh86_observe = {
+    if = {
+        limit = {
+            NOR = {
+                has_espionage_operation_flag = sh78_seen
+                has_espionage_operation_flag = sh86_matched
+                has_espionage_operation_flag = sh79_observed
+            }
+        }
+        if = {
+            limit = { sh86_nomination = yes }
+            set_espionage_operation_flag = sh86_matched
+            owner = { remove_country_flag = sh78_window }
+        }
+        else_if = {
+            limit = { sh86_partner = yes }
+            set_espionage_operation_flag = sh79_observed
+            owner = {
+                remove_country_flag = sh79_partner
+                remove_country_flag = sh79_post
+            }
+        }
+        if = {
+            limit = {
+                OR = {
+                    has_espionage_operation_flag = sh86_matched
+                    has_espionage_operation_flag = sh79_observed
+                }
+            }
+            owner = {
+                remove_country_flag = sh78_rest
+                set_timed_country_flag = { flag = sh78_rest days = 540 }
+            }
+        }
+    }
+}

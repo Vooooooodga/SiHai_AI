@@ -22,6 +22,7 @@ country_event = {
                     }
                 }
                 set_timed_country_flag = { flag = sh_fc28_option days = 1 }
+                log = "SIHAI REVIEW option contact"
             }
             # Test each option once, before the draw. Transient flags are removed in this event.
             if = {
@@ -45,41 +46,33 @@ country_event = {
                 log = "SIHAI REVIEW option offer"
             }
             if = {
+                limit = { sh_watch_science = yes }
+                set_timed_country_flag = { flag = sh_option_study days = 1 }
+                log = "SIHAI REVIEW option study"
+            }
+            if = {
                 limit = {
                     NOR = {
                         has_country_flag = sh_option_market
                         has_country_flag = sh_option_joint
                         has_country_flag = sh_option_settle
                         has_country_flag = sh_option_offer
+                        has_country_flag = sh_option_study
+                        has_country_flag = sh_fc28_option
                     }
                 }
-                if = {
-                    limit = { sh_watch_science = yes }
-                    log = "SIHAI REVIEW option study"
-                    random_list = {
-                        33 = {
-                            modifier = { factor = 1.4 is_xenophile = yes }
-                            modifier = { factor = 0.6 is_xenophobe = yes }
-                            modifier = { factor = 1.25 has_country_flag = sh_bridge }
-                            sh_start_study = yes
-                        }
-                        27 = {
-                            modifier = { factor = 0 NOT = { has_country_flag = sh_fc28_option } }
-                            modifier = { factor = 1.5 has_country_flag = sh_fc28_lesson }
-                            modifier = { factor = 1.4 has_country_flag = sh_fc28_open is_xenophile = yes }
-                            modifier = { factor = 1.3 has_country_flag = sh_fc28_alarm is_militarist = yes }
-                            sh_fc28_review = yes
-                        }
-                        35 = { log = "SIHAI ACCORD wait" }
-                    }
-                }
-                else = {
-                    log = "SIHAI ACCORD no options"
-                    sh_home_choice = yes
-                }
+                log = "SIHAI ACCORD no options"
+                sh_home_choice = yes
             }
             else = {
                 random_list = {
+                    33 = {
+                        modifier = { factor = 0 NOT = { has_country_flag = sh_option_study } }
+                        modifier = { factor = 1.4 is_xenophile = yes }
+                        modifier = { factor = 0.6 is_xenophobe = yes }
+                        modifier = { factor = 1.25 has_country_flag = sh_bridge }
+                        sh_start_study = yes
+                    }
                     36 = {
                         modifier = { factor = 0 NOT = { has_country_flag = sh_option_market } }
                         modifier = { factor = 1.5 has_country_flag = sh_office_added }
@@ -122,6 +115,7 @@ country_event = {
             remove_country_flag = sh_option_joint
             remove_country_flag = sh_option_settle
             remove_country_flag = sh_option_offer
+            remove_country_flag = sh_option_study
         }
         else_if = { limit = { NOT = { is_difficulty > 1 } } log = "SIHAI REVIEW tier" }
         else_if = {
@@ -607,6 +601,9 @@ country_event = {
                     has_country_flag = sh_plan_midpoint
                     has_country_flag = sh_aim31_exchange
                     has_country_flag = sh_bill_pact
+                    has_country_flag = sh_bilateral85_bound
+                    has_country_flag = sh_bilateral85_peer@from
+                    from = { sh_bilateral85_partner = yes }
                     has_federation = no
                     sh_bill_safe = yes
                     sh_rep70_renew = { PEER = from }

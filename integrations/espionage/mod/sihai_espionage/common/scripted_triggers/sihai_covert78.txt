@@ -89,6 +89,18 @@ sh78_probe = {
         }
     }
 }
+# Owner of the current spy network. PREV is the network, never a
+# neighbour chosen again at random. A cancelled objective can leave its
+# pair flag behind until day 350. Always check the live mandate as well.
+sh78_objective = {
+    sh_mode30_muster = yes
+    has_country_flag = sh_w30_target@prev.target
+    has_claim = prev.target
+    NOR = {
+        has_country_flag = sh_w30_hold
+        has_truce = prev.target
+    }
+}
 sh78_tech = {
     is_spynetwork_level >= 40
     has_available_spy_power >= 40
@@ -97,7 +109,8 @@ sh78_tech = {
     owner = {
         has_intel = { who = prev.target intel = intel_tech_relative_power }
         NOT = { has_country_flag = cannot_steal_enigmatic_tech@prev.target }
-        OR = { has_country_flag = sh_aim31_lab has_valid_civic = civic_technocracy sh_mode30_muster = yes }
+        # Independent research motives do not borrow the war mandate.
+        OR = { has_country_flag = sh_aim31_lab has_valid_civic = civic_technocracy sh78_objective = yes }
     }
 }
 # EED starbase operations spend 45. The other two mobilization
@@ -107,8 +120,7 @@ sh78_muster = {
     has_available_spy_power >= 45
     sh78_dispute = yes
     owner = {
-        sh_mode30_muster = yes
-        has_claim = prev.target
+        sh78_objective = yes
         is_pacifist = no
         has_intel = { who = prev.target intel = relative_fleet }
         NOT = { has_stale_intel = { who = prev.target intel = relative_fleet } }
@@ -146,7 +158,8 @@ sh78_available = {
 sh78_live = {
     has_spynetwork_flag = sh78_nominated
     exists = owner
-    owner = { has_country_flag = sh78_window sh78_funded = yes }
+    exists = target
+    owner = { has_country_flag = sh78_window has_country_flag = sh86_peer@prev.target sh78_funded = yes }
     sh78_pair = yes
 }
 
@@ -161,5 +174,67 @@ sh78_related = {
         has_espionage_type = operation_industrial_sabotage
         has_espionage_type = operation_infiltrate_fleet_command_ai
         has_espionage_type = operation_discredit_envoy_ai
+    }
+}
+
+# The network may gain or lose options between nomination and execution.
+# Its menu is the intersection of the 120-day snapshot and current gates.
+# Industry and infiltration each require muster, both when recorded
+# and now. Either therefore implies a live muster bid. Test that once.
+# The six operation policies still check their own bids independently.
+sh86_menu = {
+    OR = {
+        AND = { has_spynetwork_flag = sh86_bid_probe sh78_probe = yes }
+        AND = { has_spynetwork_flag = sh86_bid_tech sh78_tech = yes }
+        AND = { has_spynetwork_flag = sh86_bid_muster sh78_muster = yes }
+        AND = { has_spynetwork_flag = sh86_bid_envoy sh78_envoy = yes }
+    }
+}
+
+# Operation scope. Test the owner and the network's country target, not an
+# operation's individual target (a starbase, for instance). Do not re-test
+# the pre-spend balance or require a network to be idle during a callback.
+sh86_link = {
+    exists = owner
+    exists = spynetwork
+    exists = spynetwork.target
+    spynetwork = {
+        exists = owner
+        owner = { is_same_value = root.owner }
+    }
+}
+sh86_nomination = {
+    sh86_link = yes
+    owner = {
+        has_country_flag = sh78_window
+        has_country_flag = sh86_peer@root.spynetwork.target
+    }
+    spynetwork = { has_spynetwork_flag = sh78_nominated }
+    OR = {
+        AND = { has_espionage_type = operation_gather_information spynetwork = { has_spynetwork_flag = sh86_bid_probe } }
+        AND = { has_espionage_type = operation_steal_technology spynetwork = { has_spynetwork_flag = sh86_bid_tech } }
+        AND = { has_espionage_type = operation_sabotage_starbase spynetwork = { has_spynetwork_flag = sh86_bid_muster } }
+        AND = { has_espionage_type = operation_industrial_sabotage spynetwork = { has_spynetwork_flag = sh86_bid_industry } }
+        AND = { has_espionage_type = operation_infiltrate_fleet_command_ai spynetwork = { has_spynetwork_flag = sh86_bid_infiltrate } }
+        AND = { has_espionage_type = operation_discredit_envoy_ai spynetwork = { has_spynetwork_flag = sh86_bid_envoy } }
+    }
+}
+
+sh86_partner = {
+    has_espionage_type = operation_gather_information
+    sh86_link = yes
+    owner = {
+        has_country_flag = sh79_partner
+        has_country_flag = sh79_peer@root.spynetwork.target
+        OR = {
+            AND = {
+                has_country_flag = sh79_human@root.spynetwork.target
+                root.spynetwork.target = { sh_player28 = yes }
+            }
+            AND = {
+                NOT = { has_country_flag = sh79_human@root.spynetwork.target }
+                root.spynetwork.target = { sh_028_active = yes }
+            }
+        }
     }
 }

@@ -219,6 +219,16 @@ def check_owners(bodies, actions, text):
         for op in re.findall(r'(?<![\w.$])(\w+)\s*=',local[key]):
             # Stop preparing against this particular peer after loss of
             # contact or a new treaty. Only allow these predicates here.
+            # From a relation PREV restores the original sponsor. Do
+            # not authorize PREV for arbitrary handoff operations.
+            if key == 'sh_bilateral85_clear' and op == 'prev':
+                require(' '.join(local[key].split()) ==
+                        'if = { limit = { has_country_flag = sh_bilateral85_bound } '
+                        'remove_country_flag = sh_bilateral85_bound every_relation = { '
+                        'limit = { prev = { has_country_flag = sh_bilateral85_peer@prev } } '
+                        'prev = { remove_country_flag = sh_bilateral85_peer@prev } } }',
+                        'Review bilateral peer cleanup on handoff')
+                continue
             if key == 'sh_trend_clear_axis' and op in {
                     'NOR','INTEL','is_neighbor_of','has_truce','has_commercial_pact',
                     'has_defensive_pact','has_non_aggression_pact','has_research_agreement',
@@ -831,6 +841,7 @@ def check(require_upgrade=False, candidate=None, baseline_version=None):
         ('0.80.0 candidate', '03d04e6'),
         ('0.80.1 candidate', '4d4145c'),
         ('0.80.4 candidate', 'e115f12'),
+        ('0.80.5 candidate', 'd4b7853'),
     ]
     failed = []
     checked = 0

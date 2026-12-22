@@ -11,11 +11,11 @@ for option in 'fullScreen=no' 'borderless=no' 'autosave=0' 'x=1280' 'y=800'; do
   /usr/bin/grep -Eq "^[[:space:]]*${option}[[:space:]]*$" "$base/settings.txt" || stop '窗口或存档设置不符合本次隔离要求。'
 done
 for package in sihai sihai_politics sihai_espionage sihai_vassals sihai_stellar sihai_council sihai_local80; do
-  /usr/bin/grep -qx 'version="0.80.5"' "$base/profile/mod/$package.mod" || stop '四海与协作包版本不一致。'
+  /usr/bin/grep -qx 'version="0.80.6"' "$base/profile/mod/$package.mod" || stop '四海与协作包版本不一致。'
 done
 # Keep the readable Finder folder. The game's argument parser truncated
 # the old userdir immediately before " - Mac", despite shell quoting.
-runs="${base:h}/SihaiAI_0805_Runs"
+runs="${base:h}/SihaiAI_0806_Runs"
 [[ "$runs" != *[^A-Za-z0-9/_.-]* && "$runs" != */-* ]] || stop '测试目录的上级路径须为英文路径，不能含空格或以短横线开头的目录。未启动。'
 [[ ! -L "$runs" ]] || stop '测试目录为链接，未启动。'
 /bin/mkdir -p "$runs"
@@ -43,7 +43,7 @@ if [[ -e "$base/mt-entry.txt" || -L "$base/mt-entry.txt" ]]; then
 fi
 if [[ -f "$base/profile/mod/sihai_local80/common/prescripted_flags/sihai_test85.txt" ]]; then
   print '本轮预设只供新局。选择地球联合国、小型 400 星、准将、普通侵略、非铁人。请核对 12 个 AI、2 个高级、前太空文明 2 倍。'
-  print '游戏推进到 2200.01.05 先暂停，确认登记和阵容再输入 observe。'
+  print '复测首日观察时，2200.01.01 输入 observe。第 5 天暂停，核对开局授权、登记和阵容。'
 fi
 if [[ "$kind" == Test ]] && /usr/bin/pgrep -x stellaris >/dev/null; then stop '已有游戏进程，请勿重复启动。'; fi
 trial=$(/usr/bin/mktemp -d "$runs/$kind.XXXXXXXX")
@@ -56,7 +56,7 @@ if [[ "$kind" == Prep ]]; then
 fi
 
 cd "$game"
-print -- "四海 AI 0.80.5 合集隔离测试\n记录保存在 $trial\n只用「新游戏」，不要点「继续」或「载入」。隔离配置仍可能列出原有存档。到主菜单请先双击同目录的「查看测试结果」。保留本窗口，游戏内从菜单退出。"
+print -- "四海 AI 0.80.6 合集隔离测试\n记录保存在 $trial\n只用「新游戏」，不要点「继续」或「载入」。隔离配置仍可能列出原有存档。到主菜单请先双击同目录的「查看测试结果」。保留本窗口，游戏内从菜单退出。"
 /bin/date > "$trial/start.txt"
 if [[ -n "$mt" ]]; then
   print 'distance-only' > "$trial/requested-mt.txt"

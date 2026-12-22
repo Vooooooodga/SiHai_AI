@@ -40,9 +40,101 @@ def prepare(entries, order):
                         if = { limit = { has_country_flag = sh_bill_site } log = "SIHAI85 EMPTY frontier" }
                         if = { limit = { has_country_flag = sh_bill_firm } log = "SIHAI85 EMPTY business" }
                         if = { limit = { has_country_flag = sh_bill_pact } log = "SIHAI85 EMPTY pact" }
-                        if = { limit = { has_country_flag = sh_fc28_option } log = "SIHAI85 EMPTY contact eligible" }
                     }"""
             changed=source.replace(anchor,anchor+'\n                    '+probe)
         list(spans(masked(changed)))
         entries[PREFIX+rel]=changed.encode('utf-8')
+    # Read the scores on the same country before the contested-outlook
+    # branch changes them. Never recompute choices or consume new draws.
+    key=PREFIX+'common/scripted_effects/sihai_civil71.txt'
+    source=entries[key].decode('utf-8')
+    point='    sh_c71_compare = yes\n    set_variable = { which = sh_c71_choice value = sh_c71_pick }'
+    need(source.count(point)==1 and 'SIHAI84 VER domestic priority considered' in source,
+         'Expected the integrated subject-aware planner')
+    axes=('home','lab','edge','exchange')
+    fields=' '.join(r'\\[This.sh_c71_'+axis+']' for axis in axes+('choice',))
+    probe='\n    if = {\n        limit = { years_passed < 51 }\n        log = "SIHAI86 SCORES '+fields+r' \\[This.GetName]"'+'\n    }'
+    need(all('set_variable = { which = sh_c71_'+axis+' value = 0 }' in source.split(point)[0]
+             for axis in axes), 'Missing score initialization')
+    changed=source.replace(point,point+probe)
+    # Broad "frontier" observations include surveying. They do not mean
+    # that a particular colony, outpost or claim reached the scoring step.
+    # Add a read-only trace inside branches already evaluated by the planner.
+    admission='            sh_admission39_edge = yes\n        }'
+    feasible='            set_variable = { which = sh_c71_edge value = 100 }'
+    need(changed.count(admission)==1 and changed.count(feasible)==1,
+         'Review frontier admission and feasibility')
+    changed=changed.replace(admission,admission+"""
+        if = {
+            limit = { years_passed < 51 }
+            log = "SIHAI86 EDGE admitted"
+            if = { limit = { has_country_flag = sh_scout } log = "SIHAI86 EDGE scout" }
+            if = { limit = { has_ai_expansion_plan = yes } log = "SIHAI86 EDGE expansion" }
+            if = { limit = { ai_colonize_plans > 0 } log = "SIHAI86 EDGE colonization" }
+        }""")
+    changed=changed.replace(feasible,feasible+'\n            if = { limit = { years_passed < 51 } log = "SIHAI86 EDGE scored" }')
+    list(spans(masked(changed)))
+    entries[key]=changed.encode('utf-8')
+    # Only the two country callbacks in sihai_strategy and the paired
+    # settlement callback use this effect. Report the named partner after
+    # the flag was checked, not merely because an event was dispatched.
+    rel='common/scripted_effects/sihai_peace.txt'
+    need(PREFIX+rel not in entries, 'Unexpected peace effect override')
+    peace=entries['mod/sihai/'+rel].decode('utf-8')
+    callers=[]
+    for name,data in entries.items():
+        if name.endswith('.txt') and b'sh_war28_record' in data:
+            callers.extend(re.findall(r'sh_war28_record\s*=\s*\{\s*PEER\s*=\s*(\w+)\s+RESULT\s*=\s*(\w+)',
+                                       masked(data.decode('utf-8-sig'))))
+    need(sorted(callers)==[('from','lost'),('from','settled'),('from','won'),('root','settled')],
+         'Review new peace receipt scopes')
+    for result in ('lost','won','settled'):
+        marker=f'log = "SIHAI PEACE {result} recorded"'
+        need(peace.count(marker)==1,'Review peace receipt '+result)
+        pair='log = "SIHAI86 PEACE '+result+' [Root.GetName] / [From.GetName]"'
+        if result=='settled':
+            pair=('if = { limit = { is_same_value = root } '+pair+' } '
+                  'else = { log = "SIHAI86 PEACE settled [From.GetName] / [Root.GetName]" }')
+        # Inside a parameterized scripted effect, escape localization
+        # lookups in the same way as the existing identity logs.
+        pair=pair.replace('[', r'\\[')
+        peace=peace.replace(marker,marker+' '+pair)
+    list(spans(masked(peace)))
+    entries[PREFIX+rel]=peace.encode('utf-8')
+    # Report overlapping active alarm conditions once on transition.
+    # No disclosure in the public package, action or extra monthly tick.
+    rel='common/scripted_effects/sihai_national71.txt'
+    need(PREFIX+rel not in entries, 'Unexpected arbiter override')
+    modes=entries['mod/sihai/'+rel].decode('utf-8')
+    marker=r'log = "SIHAI MASTER emergency \\[This.GetName]"'
+    need(modes.count(marker)==1,'Review emergency log marker')
+    detail=''
+    for term,condition in (
+            ('breach','has_country_flag = sh_home_breached'),
+            ('ground','has_country_flag = sh_ground_alert'),
+            ('crisis','has_country_flag = sh_hit_crisis'),
+            ('reserve','sh_risk46 = { MONTHS = 2 }')):
+        detail+='\n            if = { limit = { '+condition+' } log = "SIHAI86 ALARM '+term+r' \\[This.GetName]" }'
+    modes=modes.replace(marker,marker+detail)
+    list(spans(masked(modes)))
+    entries[PREFIX+rel]=modes.encode('utf-8')
+    # The monthly arbitration and the staggered review may both see
+    # urgent shortages. Keep the previous and next focus in one record.
+    for rel,source_id in (('sihai_plan','monthly'),('sihai_national71','review')):
+        key=PREFIX+'common/scripted_effects/'+rel+'.txt'
+        active=entries[key].decode('utf-8')
+        pair=r'(?m)^([ \t]*)sh_focus34_clear = yes\n\1sh_cover46 = yes\n(?=\1log = "SIHAI BALANCE urgent )'
+        hits=list(re.finditer(pair,active))
+        need(len(hits)==1, 'Review emergency supply site '+rel)
+        hit=hits[0]
+        def label(phase):
+            parts=[]
+            for good in ('energy','minerals','food','consumer_goods'):
+                parts.append(('else_if' if parts else 'if')+' = { limit = { has_country_flag = sh_make_'+good+
+                             ' } log = "SIHAI86 RELIEF '+source_id+' '+phase+' '+good+r' \\[This.GetName]" }')
+            parts.append('else = { log = "SIHAI86 RELIEF '+source_id+' '+phase+r' none \\[This.GetName]" }')
+            return ''.join(hit.group(1)+line+'\n' for line in parts)
+        result=active[:hit.start()]+label('before')+hit[0]+label('after')+active[hit.end():]
+        list(spans(masked(result)))
+        entries[key]=result.encode('utf-8')
     print('Private diplomacy traces: 51 years, before selection and on empty menu.')

@@ -46,9 +46,29 @@ sh_access_needs_opening = {
     }
 }
 
+# Called on the counterpart, even when reached through a fleet owner.
+# ROOT is the AI sponsor. A different pact cannot replace the approved one.
+sh_bilateral85_same = {
+    root = {
+        OR = {
+            NOT = { has_country_flag = sh_bilateral85_bound }
+            AND = {
+                has_country_flag = sh_bilateral85_peer@prev
+                has_country_flag = sh_aim31_exchange
+                has_country_flag = sh_bill_pact
+                has_country_flag = sh_plan_live
+                has_country_flag = sh_plan_midpoint
+                has_country_flag = sh_n71_committed
+                has_research_agreement = prev
+            }
+        }
+    }
+}
+
 # No access to the other side's hidden capacity, goals or beliefs.
 # THIS candidate, ROOT proposer. Use only public qualifications and our own assessment.
 sh_access_candidate = {
+    sh_bilateral85_same = yes
     root = { NOT = { sh_transit83_veto = { PEER = prev } } }
     has_communications = root
     root = { NOT = { sh_hurt28_hard_line = { PEER = prev } } }
@@ -266,6 +286,7 @@ sh_market_stance = {
 
 # THIS = research partner of ROOT. Only public contact, our opinion and our own history.
 sh_open_science_peer = {
+    sh_bilateral85_same = yes
     has_communications = root
     has_research_agreement = root
     NOT = { is_same_value = root }
@@ -524,6 +545,11 @@ sh_pass37_prefer_lab = {
     has_research_agreement = $PEER$
     OR = {
         has_country_flag = sh_bill_lab
+        AND = {
+            has_country_flag = sh_bill_pact
+            has_country_flag = sh_bilateral85_bound
+            has_country_flag = sh_bilateral85_peer@$PEER$
+        }
         AND = {
             NOT = { has_country_flag = sh_bill_firm }
             sh_pass37_science = yes

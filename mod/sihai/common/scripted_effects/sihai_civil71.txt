@@ -595,6 +595,23 @@ sh_c71_regular = {
             limit = { is_difficulty > 2 has_ai_expansion_plan = yes country_uses_bio_ships = no }
             sh_c71_sites = yes
         }
+        # A single domestic colony applicant still competes for the
+        # normal direction score. No general site mandate or rival draw.
+        else_if = {
+            limit = { is_difficulty > 2 has_ai_expansion_plan = no country_uses_bio_ships = no }
+            if = {
+                limit = {
+                    NOR = {
+                        has_country_flag = sh_plan_live has_country_flag = sh_debate has_country_flag = sh_bill_site
+                        has_country_flag = sh_bill_claim has_country_flag = sh_vote_open has_country_flag = sh_counting
+                        has_country_flag = sh_c75_settle
+                    }
+                    sh_task290_busy = no
+                    sh_col86_launch = yes
+                }
+                set_variable = { which = sh_c71_site value = 1 }
+            }
+        }
         else_if = {
             limit = { OR = { has_country_flag = sh_course48_term is_difficulty < 3 sh_asset_plan = yes } }
             set_variable = { which = sh_c71_site value = 5 }

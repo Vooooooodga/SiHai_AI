@@ -68,7 +68,7 @@ def last_campaign(game, version):
     assigned = counts['SIHAI80 CAST assigned']
     print('秘密身份抽签完成', draws, '选中', assigned, '（读档不重抽）')
     draw_ok = True
-    if fresh and version in ('0.80.2','0.80.3','0.80.4','0.80.5'):
+    if fresh and version in ('0.80.2','0.80.3','0.80.4','0.80.5','0.80.6'):
         draw_ok = draws == 1 and assigned in (1, 2)
         if not draw_ok:
             print('缺少可验收的身份分配证据。抽签完成也可能没有合格候选。')
@@ -161,6 +161,22 @@ def report(user):
         'unavailable government':errors.count('is referencing invalid government '),
         'invalid modifier':errors.count('Invalid modifier '),
         'script error':errors.count('Script Error:'),
+        'no country for living standard':sum(
+            'Failed to find country for current scope (pop_group ' in line and 'in has_living_standard trigger' in line
+            for line in errors.splitlines()),
+        'unresolved text scope':errors.count('Unknown promotion '),
+        'invalid migration pop':errors.count("habitability trigger: 'event_target:greater_than_ourselves_target_pop' is invalid"),
+        'invalid colony age':errors.count('No valid colonization date for colony_age trigger'),
+        'missing capital zone':errors.count('Failed to find a government zone for capital building'),
+        'first contact coordinate failure':sum('could not get a coordinate from scope' in line and
+            'events/diplo_first_contact_events.txt' in line for line in errors.splitlines()),
+        'rejected technology':errors.count('give_technology: Attempting to give invalid technology'),
+        'rejected scripted building':errors.count('add_building: cannot add building'),
+        'building placement failed':errors.count('Failed to add building '),
+        'zero population transfer':errors.count('transfer_pop_amount: the amount of pops to transfer should be more than 0 (got 0)'),
+        'all diagnostic headers excluding Workshop hints':sum(
+            bool(re.match(r'^\[\d\d:\d\d:\d\d\]\[',line)) and not WORKSHOP.search(line)
+            for line in errors.splitlines()),
         'missing direct reference':errors.count('Failed to read key reference'),
         'unknown event':errors.count('could not find event:'),
         'unexpected token':errors.count('Unexpected token:'),
@@ -174,7 +190,7 @@ def report(user):
     if path.is_symlink() or not path.resolve().is_relative_to(user) or not path.is_file():
         raise ValueError('四海版本描述文件缺失或路径不安全')
     descriptor=path.read_text(encoding='utf-8-sig')
-    version=re.findall(r'(?m)^version="(0\.79\.0|0\.80\.[012345])"',descriptor)
+    version=re.findall(r'(?m)^version="(0\.79\.0|0\.80\.[0123456])"',descriptor)
     if len(version)!=1:
         raise ValueError('Unknown test version')
     verified = last_campaign(text['game'],version[0])

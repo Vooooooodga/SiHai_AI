@@ -16,7 +16,52 @@ def date(value):
     return stamp
 
 
-def inspect(log, version, observation):
+def score_review(rows, choices):
+    """Read only logged values, never infer a score from enacted policy."""
+    # Some clients format numeric variables with separators. If the format
+    # cannot be read unambiguously, don't count it as a zero or a decision.
+    parsed=defaultdict(list)
+    unreadable=0
+    names=('none','domestic','research','frontier','exchange')
+    for day,msg in rows:
+        if not msg.startswith('SIHAI86 SCORES '):
+            continue
+        fields=msg.split(maxsplit=7)
+        if len(fields)!=8 or not all(re.fullmatch(r'\d{1,6}(?:\.0+)?',v) for v in fields[2:7]):
+            unreadable+=1
+            continue
+        *scores, pick = [int(v.split('.')[0]) for v in fields[2:7]]
+        if pick>4 or pick!=([99999]+scores).index(max(99999,*scores)):
+            unreadable+=1
+            continue
+        parsed[day,fields[7]].append((scores,names[pick]))
+    if not parsed and not unreadable:
+        return
+    results=Counter()
+    for key,v in parsed.items():
+        if len(v)!=1 or len(choices.get(key,()))>1:
+            results['同日同名歧义']+=1
+            continue
+        scores,pick=v[0]
+        if scores[2]>=100000:
+            results['边疆达到评分门槛']+=1
+        if pick=='frontier':
+            results['边疆评分领先']+=1
+        if scores[3]>=100000:
+            results['交流达到评分门槛']+=1
+        if pick=='exchange':
+            results['交流评分领先']+=1
+        if choices.get(key)==[pick]:
+            results['同日方向一致']+=1
+        elif key not in choices:
+            results['无同日采纳记录']+=1
+        else:
+            results['同日方向不同']+=1
+    print('常规评分与同日记录',dict(results),'无法可靠解读',unreadable)
+    print('仅比较初次评分和同日记录。待求证、否决、执行延期或同名均会影响对应。')
+
+
+def inspect(log, version, observation, mid=None, end=None):
     segments = 0
     stamps = {}
     rows = []
@@ -34,6 +79,8 @@ def inspect(log, version, observation):
             # 0.80.4 used a substitution in a log string. The live client
             # printed PEACEwon$ and PEACElost$ without a separator.
             msg = re.sub(r'^SIHAI PEACE(settled|won|lost)\$ recorded$',r'SIHAI PEACE \1 recorded',msg)
+            msg = re.sub(r'^SIHAI VASSALS80 requested(autonomy|shield|ballot|market|survey)\$$',
+                         r'SIHAI VASSALS80 requested \1',msg)
             if msg.startswith(('SIHAI START ', 'SIHAI NATIVE RESUME ')):
                 segments += 1
                 fresh = msg == f'SIHAI START {version} single player'
@@ -79,10 +126,17 @@ def inspect(log, version, observation):
     choices = defaultdict(list)
     basis = defaultdict(set)
     options = defaultdict(set)
+    first_clear = defaultdict(list)
+    execution = defaultdict(list)
     master = Counter()
     campaigns = defaultdict(list)
     modes = defaultdict(list)
     for day, msg in rows:
+        if msg.startswith('SIHAI EMERGENCY first clear '):
+            first_clear[msg[len('SIHAI EMERGENCY first clear '):]].append(day)
+        enacted=re.fullmatch(r'SIHAI PLAN ENACT (CIVIC|FIRM|LAB|PACT|SITE|CLAIM) (.+)',msg)
+        if enacted:
+            execution[enacted[2]].append((day,enacted[1]))
         parts = msg.split(maxsplit=3)
         if len(parts) != 4 or parts[0]!='SIHAI':
             continue
@@ -107,17 +161,77 @@ def inspect(log, version, observation):
     def ordinal(d):
         return (d[0]*12+d[1])*30+d[2]
     edges, short, back = Counter(), Counter(), Counter()
-    for series in modes.values():
+    clear_windows=Counter()
+    for actor,series in modes.items():
         for idx, ((then, old), (now, new)) in enumerate(zip(series, series[1:])):
             edge=old+'→'+new
             edges[edge]+=1
+            if old=='emergency' and new!='emergency':
+                evidence=[t for t in first_clear.get(actor,[]) if then <= t < now]
+                clear_windows['前一月有首次平稳记录' if evidence and ordinal(now)-ordinal(evidence[-1])==30
+                              else '缺少相邻记录或日期不符']+=1
             if ordinal(now)-ordinal(then)<=90:
                 short[edge]+=1
                 if idx and series[idx-1][1]==new and old!=new:
                     back[edge]+=1
     print('按显示名关联主状态（不含初次写入）',dict(edges))
     print('持续至多90天的已结束状态',dict(short),'其中回到前一种状态',dict(back))
+    if clear_windows:
+        print('已结束紧急状态',dict(clear_windows))
+    # Count adjacent approvals only. These are not construction completions.
+    approval_counts=Counter()
+    for sequence in execution.values():
+        for (d1,k1),(d2,k2) in zip(sequence,sequence[1:]):
+            days=ordinal(d2)-ordinal(d1)
+            if days==0:
+                approval_counts['同日多次，无法区分重名']+=1
+            elif days<151:
+                approval_counts['151天内重复同类' if k1==k2 else '151天内换类']+=1
+            else:
+                approval_counts['间隔至少151天']+=1
+    print('相邻项目批准记录',dict(approval_counts),'含初次批准合计',sum(map(len,execution.values())))
     print('危机与战争允许中断，仅凭时间间隔不能认定决策冲突。')
+    # Require a reversed, unambiguous same-day pair. An unmatched receipt
+    # is legitimate if only one participant is an eligible AI.
+    receipts=Counter()
+    unreadable=0
+    mirror={'won':'lost','lost':'won','settled':'settled'}
+    for day,message in rows:
+        if not message.startswith('SIHAI86 PEACE '):
+            continue
+        m=re.fullmatch(r'SIHAI86 PEACE (won|lost|settled) (.+) / (.+)',message)
+        if not m or message.count(' / ')!=1 or m[2]==m[3] or any(
+                token in message for token in ('[Root.', '[From.')):
+            unreadable+=1
+            continue
+        receipts[day,m[1],m[2],m[3]]+=1
+    if receipts or unreadable:
+        paired=sum(n==1 and receipts[day,mirror[result],b,a]==1
+                   for (day,result,a,b),n in receipts.items())//2
+        print('议和同日双向显示名吻合',paired,'对，其他单侧或重复记录',
+              sum(receipts.values())-2*paired,'无法解读',unreadable)
+        print('仅按显示名比对，不证明各对均有唯一战争，也不要求玩家一侧写入。')
+    # A same-focus refresh is not a new strategic direction.
+    relief=defaultdict(lambda:defaultdict(list))
+    for day,message in rows:
+        m=re.fullmatch(r'SIHAI86 RELIEF (monthly|review) (before|after) (energy|minerals|food|consumer_goods|none) (.+)',message)
+        if m:
+            relief[day,m[1],m[4]][m[2]].append(m[3])
+    if relief:
+        outcomes=Counter()
+        for (_,source,_),pair in relief.items():
+            a,b=pair['before'],pair['after']
+            if len(a)!=1 or len(b)!=1:
+                label='缺项或重名'
+            elif b[0]=='none':
+                label='无新重点'
+            elif a[0]=='none':
+                label='新增'
+            else:
+                label='保持' if a==b else '改选'
+            outcomes[source,label]+=1
+        print('紧急供给的复查来源与当日变化',dict(outcomes))
+    score_review(rows,choices)
     groups=defaultdict(Counter)
     signals=Counter()
     for key, selected in choices.items():
@@ -131,7 +245,7 @@ def inspect(log, version, observation):
             signals.update(basis[key])
     for pool, totals in sorted(groups.items()):
         print('前八年同日另有记录的选项',pool,'所选方向',dict(totals))
-    print('同日匹配标记（可重叠）',dict(signals),'多次选择无法配对',sum(len(v)!=1 for v in choices.values()))
+    print('同日匹配标记（可重叠）',dict(sorted(signals.items())),'多次选择无法配对',sum(len(v)!=1 for v in choices.values()))
     late_gates=Counter()
     for key,selected in choices.items():
         if key[0][0]>=rows[0][0][0]+8 and len(selected)==1 and 'exchange' in options[key]:
@@ -151,6 +265,31 @@ def inspect(log, version, observation):
               sum('exchange' in options[k] and choices[k]==['exchange'] for k in bilateral))
         print('出身不代表当前制度。相同的当日选项不能排除国力和局势差异。')
     print('各方向采纳次数', dict(Counter(x for series in campaigns.values() for x in series)))
+    if mid is not None:
+        start = observation or rows[0][0]
+        if not start[0] < mid < end:
+            raise ValueError('需要观察起始年 < 中期年 < 末期年')
+        print('按人工设置年份统计，含起点当日，仅为日志记录，不能证明危机已发生。')
+        for phase,lo,hi in [('前期', start, (mid,1,1)),('中期',(mid,1,1),(end,1,1)),('末期',(end,1,1),None)]:
+            if rows[-1][0] < lo:
+                continue
+            def covers(day):
+                return lo <= day and (hi is None or day < hi)
+            decisions=Counter(v[0] for (d,_),v in choices.items() if covers(d) and len(v)==1)
+            print(phase,date_text(lo),'至',date_text(hi)+'（不含）' if hi and hi <= rows[-1][0] else date_text(rows[-1][0])+'（截至）',
+                  '方向',dict(decisions))
+            phase_counts=Counter()
+            for d,m in rows:
+                if not covers(d): continue
+                for marker in ('79 STELLAR planning active','85 VER subject review',' VASSALS80 requested',
+                               ' VASSALS80 closed without settlement','79 DPE domestic shock','84 DPE interspecies crisis observed',
+                               '79 COUNCIL','86 COVERT matched','78 COVERT nominated','78 COVERT observed finished',' WAR strategic review requested',
+                               ' PEACE',' FRONT entered attack',' FRONT entered defence',' FRONT national hull lost',
+                               ' FRONT exit',' REVIEW option','80 RATIFY','80 CAST assigned'):
+                    prefix='SIHAI'+marker
+                    if m==prefix or m.startswith(prefix+' '):
+                        phase_counts[marker.strip()]+=1
+            print(phase,'分类记录',dict(phase_counts))
     repeated=Counter()
     for series in campaigns.values():
         repeated.update('延续' if a==b else '换向' for a,b in zip(series,series[1:]))
@@ -158,15 +297,44 @@ def inspect(log, version, observation):
     print('选项只证明记录的条件相同，不证明情境相同或某项特质导致选择。')
     # A signing callback may be emitted from both ends. Do not count it
     # as a unique treaty or as proof of a four-seas decision.
+    holding = Counter()
+    for message,n in counts.items():
+        match = re.fullmatch(r'SIHAI86 HOLDING (queued|unqueued|complete_callback)(?: .+)?', message)
+        if match:
+            holding[match[1]] += n
+        if re.fullmatch(r'SIHAI86 PERSONALITY (?:created|separatist) (?:has_valid_ai_personality|is_gestalt|is_hive_empire|is_machine_empire) (?:yes|no)',message):
+            print(message,n)
+    if holding:
+        print('宗主地产回调次数，不能单独证明建造成功',dict(holding))
+    if counts.get('SIHAI86 CAST scheduled once'):
+        print('首日潜伏者选角授权',counts['SIHAI86 CAST scheduled once'])
     for message,n in sorted(counts.items()):
+        if re.fullmatch(r'SIHAI86 HIVE (?:colony|annex) [a-z_ ]+',message):
+            print(message,n)
+        if re.fullmatch(r'SIHAI86 EDGE (?:admitted|scout|expansion|colonization|scored)',message):
+            print(message,n)
+        if re.fullmatch(r'SIHAI86 (?:HOLDING (?:agreement accepted|end)|COVERT (?:(?:matched|unmatched) (?:chapter|finished|cancelled)|skipped [a-z_]+))',message):
+            print(message,n)
+        if re.fullmatch(r'SIHAI86 ASSIMILATION (?:insufficient (?:after|before) creation|positive growth below one)',message):
+            print(message,n)
+        if re.fullmatch(r'SIHAI(?: VASSALS80 (?:requested (?:autonomy|shield|ballot|market|survey)|closed without settlement)|86 (?:CAST scheduled once|IMPERIAL colony lab (?:present|missing) after validation))',message):
+            print(message,n)
         if re.fullmatch(r'SIHAI(?:73 PACT signed [a-z_]+|85 (?:ROSTER|SETUP|MASK|PREFTL|GARRISON|RATIFY|DPE|VER) [A-Za-z0-9_ ]+)', message):
+            print(message,n)
+        if re.fullmatch(r'SIHAI(?:86 REPORT (?:update intended|closed (?:balance|need|cannot wait|direct intel|other))| REPORT update promised| REVIEW option [a-z_]+)',message):
             print(message,n)
         if re.fullmatch(r'SIHAI85 (?:COVERT (?:candidate (?:probe|tech|muster|industry|infiltrate|envoy)|no new allocation|matching chapter|outside menu finished)|PACT reciprocal research passage observed)',message):
             print(message,n)
         if re.fullmatch(r'SIHAI(?:85 (?:EMPTY (?:lab|frontier|business|pact|contact eligible)|PEACE (?:war principals dispatched|country pair dispatched|unresolved principals skipped))| PEACE (?:settled|lost|won) recorded|78 COVERT observed finished (?:probe|tech|muster|industry|infiltrate|envoy))',message):
             print(message,n)
-    for label in ('SIHAI ASK','SIHAI SILENT','SIHAI SPARE','SIHAI TIGHT','SIHAI RESERVE','SIHAI TRUST', 'SIHAI REPORT stale answer discarded','SIHAI CONTACT attack matched to an active project',
+    for label in ('SIHAI BALANCE urgent','SIHAI86 ALARM breach','SIHAI86 ALARM ground','SIHAI86 ALARM crisis','SIHAI86 ALARM reserve',
+                  'SIHAI FRONT entered attack','SIHAI FRONT entered defence','SIHAI FRONT unknown role',
+                  'SIHAI FRONT national hull lost','SIHAI FRONT launch during priority','SIHAI FRONT no launch observed',
+                  'SIHAI FRONT ship priority','SIHAI FRONT revisit once','SIHAI FRONT exit',
+                  'SIHAI ASK','SIHAI SILENT','SIHAI SPARE','SIHAI TIGHT','SIHAI RESERVE','SIHAI TRUST', 'SIHAI REPORT stale answer discarded','SIHAI CONTACT attack matched to an active project','SIHAI86 CONTACT survey skipped no visible contact system',
                   'SIHAI WAR strategic review requested','SIHAI76 FRONT','SIHAI79 SUPPLY','SIHAI79 STANCE',
+                  'SIHAI85 PACT bilateral partner bound','SIHAI ACCORD study started','SIHAI ACCORD open at two checks',
+                  'SIHAI ACCORD civilian sighted during study','SIHAI ACCORD study no sighting',
                   'SIHAI ACCORD no options','SIHAI REVIEW option','SIHAI44 ENACT', 'SIHAI79 STELLAR planning active','SIHAI79 DPE domestic shock',
                   'SIHAI84 DPE interspecies crisis observed','SIHAI84 VER domestic priority considered',
                   'SIHAI VASSALS79','SIHAI VASSALS80','SIHAI79 COUNCIL','SIHAI83 TRANSIT','SIHAI80 RATIFY',
@@ -183,7 +351,11 @@ if __name__=='__main__':
     parser.add_argument('log',type=Path)
     parser.add_argument('version')
     parser.add_argument('--observer',type=date)
+    parser.add_argument('--mid-year',type=int)
+    parser.add_argument('--end-year',type=int)
     args=parser.parse_args()
+    if (args.mid_year is None)!=(args.end_year is None):
+        parser.error('请同时指定中期年和末期年')
     if args.log.name!='game.log' or args.log.is_symlink() or not args.log.is_file():
         parser.error('需要本轮游戏日志')
-    inspect(args.log,args.version,args.observer)
+    inspect(args.log,args.version,args.observer,args.mid_year,args.end_year)

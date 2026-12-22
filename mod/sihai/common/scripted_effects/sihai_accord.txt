@@ -230,6 +230,46 @@ sh_access_result = {
 
 sh_choose_cooperation = { sh_execute_stance = { STANCE = diplo_stance_cooperative } }
 
+# .142 runs on day 12, .159 on day 117. Both endpoints expire before
+# another bill can be approved (151-day callback lock). A cancelled project
+# loses its authorization immediately, even if its former partner vanished.
+sh_bilateral85_clear = {
+    if = {
+        limit = { has_country_flag = sh_bilateral85_bound }
+        remove_country_flag = sh_bilateral85_bound
+        every_relation = {
+            limit = { prev = { has_country_flag = sh_bilateral85_peer@prev } }
+            prev = { remove_country_flag = sh_bilateral85_peer@prev }
+        }
+    }
+}
+
+sh_bilateral85_bind = {
+    sh_bilateral85_clear = yes
+    if = {
+        limit = {
+            has_country_flag = sh_bill_pact
+            has_country_flag = sh_aim31_exchange
+            has_federation = no
+            NOR = {
+                has_country_flag = sh_office28_contract
+                has_country_flag = sh_office28_assembly
+                has_country_flag = sh_account28_contract
+                has_country_flag = sh_account28_assembly
+            }
+            sh_bilateral85_open = yes
+        }
+        random_neighbor_country = {
+            limit = { sh_bilateral85_partner = yes }
+            prev = {
+                set_timed_country_flag = { flag = sh_bilateral85_bound days = 125 }
+                set_timed_country_flag = { flag = sh_bilateral85_peer@prev days = 125 }
+                log = "SIHAI85 PACT bilateral partner bound"
+            }
+        }
+    }
+}
+
 sh_start_study = {
     random_relation = {
         limit = { sh_study_partner = yes }

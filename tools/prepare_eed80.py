@@ -273,6 +273,31 @@ def optional_events(roots, outputs):
          'Review original owner check')
     event=event.replace(old,'\t\texists = fromfrom\n\t\tis_nomadic = no\n\t\tfrom = {\n')
     s=s[:i]+event+s[j:]
+    # A migration treaty does not guarantee an eligible source pop. Guard
+    # both habitability reads, not just the subsequent resettlement.
+    migrant='greater_than_ourselves_target_pop'
+    (i,j),=[(i,j) for k,kind,i,j in event_spans(s) if k=='onactiondiplo.6' and kind=='country_event']
+    event=s[i:j]
+    relation=block(event,'random_relation')
+    need(event.count('random_relation = {')==1 and event.count('save_event_target_as = '+migrant)==1
+         and relation.count('habitability = { who = event_target:'+migrant+' value >= 0.5 }')==2
+         and event.index('save_event_target_as = '+migrant)<event.index(relation)
+         <event.index('exists = event_target:'+migrant)<event.index('resettle_pop_group = {'),
+         'Review EED treaty migration scopes')
+    wrapper=('if = {\n\t\t\t\t\tlimit = { exists = event_target:'+migrant+' }\n'
+             '\t\t\t\t'+indent(relation,'\t')+'\n\t\t\t\t}')
+    guarded=event.replace(relation,wrapper)
+    need(guarded.replace(wrapper,relation)==event and guarded!=event,'Missing migration guard')
+    s=s[:i]+guarded+s[j:]
+    # on_war_ended can also have no surviving winner. Do not
+    # substitute the loser, an ally or a different recent opponent.
+    (i,j),=[(i,j) for k,kind,i,j in event_spans(s) if k=='onactiondiplo.100' and kind=='country_event']
+    event=s[i:j]
+    old='is_honorbound_warriors = yes\n\t\tFROM = {'
+    need(event.count(old)==1 and 'who = FROM modifier = opinion_worthy_opponent' in event,
+         'Review post-war EED opinion recipient')
+    fixed=event.replace(old,'is_honorbound_warriors = yes\n\t\texists = from\n\t\tFROM = {\n\t\t\tis_scope_type = country')
+    s=s[:i]+fixed+s[j:]
     (start,end),=[(i,j) for k,_,i,j in event_spans(s) if k=='onactiondiplo.10']
     event=s[start:end]
     a=event.index('while = {')

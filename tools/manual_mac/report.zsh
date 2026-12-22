@@ -2,7 +2,7 @@
 # Only inspect the selected local test. No game or Steam commands.
 set -eu
 base="${0:A:h}"
-runs="${base:h}/SihaiAI_0805_Runs"
+runs="${base:h}/SihaiAI_0806_Runs"
 [[ ! -L "$runs" ]] || { print '未读取链接目录。'; exit 1; }
 trials=("$runs"/Test.????????(/Nom))
 # Original path used before separating the userdir from the Finder folder.
@@ -61,9 +61,10 @@ if /usr/bin/grep -qE '\. SIHAI NATIVE RESUME [0-9.]+' "$logs/game.log"; then
 fi
 /usr/bin/awk -v ended="$ended" '
 /\[dlc.cpp:1847\]: Could not find files for mod: .*\/workshop\/content\/281990\/[0-9]+[[:space:]]*$/ { w++; next }
+/^\[[0-9][0-9]:[0-9][0-9]:[0-9][0-9]\]\[/ { diagnostic++ }
 NF { if (++n<=3) print substr($0,1,250) }
 END {
-  printf "工坊路径提示 %d 行，其他错误日志 %d 行。\n",w,n
+  printf "工坊路径提示 %d 行，其他错误日志 %d 个带时间戳的条目，共 %d 个非空行。\n",w,diagnostic,n
   if(n && !ended) print "加载报错时不要开局。局中孤立错误先记录，持续刷错或卡死时停止测试。"
   else if(w && !n) print "仍有工坊路径提示，保留原日志核查，不计为零报错。"
   else if(!n) print "截至目前无错误日志。"
@@ -85,14 +86,23 @@ END {
   if (/\. SIHAI (START |NATIVE RESUME )/) {
     start=draw=cast=plan=expose=queue=vote=stellar=ver=dpe=veto=cancelled=reversed=fork=clash=0
     master=""
-    small=commodore=normal=roster=shadow=crime=subj=fed=hive=machine=probe=blocked=baseline=review=pacts=empty=0
+    nominate=matchFirst=matchFinish=otherFinish=matchedPeace=entered=urgent=edgeScored=0
+    scheduled=small=commodore=normal=roster=shadow=crime=subj=fed=hive=machine=probe=blocked=baseline=review=pacts=empty=0
     segment++
-    start=($0 ~ /\. SIHAI START 0\.80\.5 single player$/)
+    start=($0 ~ /\. SIHAI START 0\.80\.6 single player$/)
     registerAI=(start && day==regDay && segment==1)
   }
-  if (/\. SIHAI REGISTER 0\.80\.5 first eligible AI$/) { registerAI=1; regDay=day }
+  if (/\. SIHAI REGISTER 0\.80\.6 first eligible AI$/) { registerAI=1; regDay=day }
   if (!segment) next
   last=day
+  if (/\. SIHAI78 COVERT nominated$/) nominate++
+  if (/\. SIHAI86 COVERT matched chapter$/) matchFirst++
+  if (/\. SIHAI86 COVERT matched finished$/) matchFinish++
+  if (/\. SIHAI86 COVERT unmatched finished$/) otherFinish++
+  if (/\. SIHAI86 PEACE /) matchedPeace++
+  if (/\. SIHAI MASTER war /) entered++
+  if (/\. SIHAI MASTER emergency /) urgent++
+  if (/\. SIHAI86 EDGE scored$/) edgeScored++
   if (/\. SIHAI85 SETUP small$/) small++
   if (/\. SIHAI85 SETUP commodore$/) commodore++
   if (/\. SIHAI85 SETUP normal$/) normal++
@@ -113,6 +123,7 @@ END {
   if (/\. SIHAI83 TRANSIT new pledge blocked$/) veto++
   if (/\. SIHAI79 PARTNER observed matching cancelled$/) cancelled++
   if (/\. SIHAI VASSALS80 amendment reversed$/) reversed++
+  if (/\. SIHAI86 CAST scheduled once$/) scheduled++
   if (/\. SIHAI80 CAST new game draw completed$/) draw++
   if (/\. SIHAI80 CAST assigned$/) cast++
   if (/\. SIHAI84 VER domestic priority considered$/) fork++
@@ -131,17 +142,21 @@ END {
   if (draw) {
     printf "小型星图 %d，准将 %d，常规 AI %d，预设标识命中 %d。\n",small,commodore,normal,roster
     printf "影子内阁 %d，犯罪企业 %d，附庸起源且已从属 %d，共同起源且已入联邦 %d，蜂群 %d，智械 %d。\n",shadow,crime,subj,fed,hive,machine
-    printf "潜伏者评估 %d，未满足条件合计 %d（可重叠），DPE 基线 %d，附庸审查 %d。\n",probe,blocked,baseline,review
-    printf "签约回调 %d，四海协议菜单无选项 %d。两类记录相互独立。\n",pacts,empty
     if (!(small && commodore && normal && roster)) print "预设条件未全部确认，请先暂停核对。"
   }
+  printf "战时状态写入 %d，紧急状态写入 %d，具名议和回执 %d，边疆评分 %d。\n",entered,urgent,matchedPeace,edgeScored
+  printf "谍报提名 %d，吻合阶段 %d，吻合结束 %d，其他结束 %d。吻合不代表行动由四海发起。\n",nominate,matchFirst,matchFinish,otherFinish
+  printf "潜伏者评估 %d，未满足条件合计 %d（可重叠），DPE 基线 %d，附庸审查 %d。\n",probe,blocked,baseline,review
+  printf "签约回调 %d，四海协议菜单无选项 %d。两类记录相互独立。\n",pacts,empty
   printf "最近一局，最后四海记录 %s，最后主状态记录 %s。\n",last,(master ? master : "无")
   printf "本版新局 %d，首个 AI 登记 %d，民主复议排队 %d、批准 %d。\n",start,registerAI,queue,vote
   printf "Stellar 启用或恢复 %d，政治冲击 %d，附庸改约后 90 天核验 %d。\n",stellar,dpe,ver
   printf "拒绝新通行承诺 %d，关联伙伴调查取消 %d，附庸复核撤销 %d。\n",veto,cancelled,reversed
   printf "附庸政局自主评估 %d，严重族群冲突 %d。\n",fork,clash
   printf "抽签完成 %d，选中 %d，秘密备战计划 %d，曝光 %d。\n",draw,cast,plan,expose
-  if (!(start && registerAI && draw==1)) print "未确认本版新局的登记和抽签，暂不要切观察者。"
+  if (!(start && registerAI)) print "未确认本版新局和 AI 登记。"
+  else if (draw==0) printf "开局授权 %d 次，尚未记录分配完成。请在第 4 天后复查，已切观察者可继续记录其他行为。\n",scheduled
+  else if (draw!=1 || scheduled!=1) print "开局授权或分配次数异常，不能用作身份测试。"
   print "按最近一局日志计数。零次可能尚未触发，计划不代表已造舰。"
 }' "$logs/game.log"
 exit "$result"

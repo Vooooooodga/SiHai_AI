@@ -7,89 +7,141 @@ country_event = {
     is_triggered_only = yes
     hide_window = yes
     trigger = {
-        sh78_funded = yes
+        sh_028_active = yes
         NOR = { has_country_flag = sh78_window has_country_flag = sh79_partner has_country_flag = sh79_annual }
     }
     immediate = {
-        set_timed_country_flag = { flag = sh79_annual days = 350 }
-        random_spynetwork = {
-            limit = {
-                owner = { is_same_value = root }
-                OR = { sh78_available = yes sh79_staffed = yes }
-            }
-            weights = {
-                base = 1
-                modifier = { sh78_muster = yes factor = 4 }
-                modifier = { sh78_envoy = yes factor = 2 }
-                modifier = { owner = { has_country_flag = sh_watch79@prev.target } factor = 3 }
-                modifier = { sh79_staffed = yes owner = { sh79_motive = { PEER = prev.target } } factor = 2 }
-            }
-            if = {
-                limit = { sh79_staffed = yes }
-                owner = {
-                    set_timed_country_flag = { flag = sh79_partner days = 120 }
-                    set_timed_country_flag = { flag = sh79_peer@prev.target days = 120 }
-                    if = {
-                        limit = { prev.target = { sh_player28 = yes } }
-                        set_timed_country_flag = { flag = sh79_human@prev.target days = 120 }
-                        log = "SIHAI79 PARTNER watched player proposed staffed"
-                    }
-                    else = { log = "SIHAI79 PARTNER proposed staffed" }
-                }
-            }
-            else = {
-                set_timed_spynetwork_flag = { flag = sh78_nominated days = 120 }
-                owner = { set_timed_country_flag = { flag = sh78_window days = 120 } }
-                log = "SIHAI78 COVERT nominated"
-                # Snapshot this network's policy gates before the engine chooses.
-                # Several may pass. New allocation eligibility says nothing about
-                # an existing balance, so it cannot veto an otherwise valid bid.
-                if = { limit = { sh78_probe = yes } log = "SIHAI85 COVERT candidate probe" }
-                if = { limit = { sh78_tech = yes } log = "SIHAI85 COVERT candidate tech" }
-                if = { limit = { sh78_muster = yes } log = "SIHAI85 COVERT candidate muster" }
-                if = { limit = { sh78_industry = yes } log = "SIHAI85 COVERT candidate industry" }
-                if = { limit = { sh78_infiltrate = yes } log = "SIHAI85 COVERT candidate infiltrate" }
-                if = { limit = { sh78_envoy = yes } log = "SIHAI85 COVERT candidate envoy" }
-                if = {
-                    limit = { root = { NOT = { sh_grant28_native = { SELF = root } } } }
-                    log = "SIHAI85 COVERT no new allocation"
-                }
-            }
-        }
-        # Only after the staffed-network draw found nothing. Do not
-        # displace an existing spy envoy or a pending core investigation.
+        # First blocking reason per annual review. A missing review does
+        # not identify a cause. The diagnostics never grant permission.
         if = {
-            limit = {
-                sh79_clear = yes
-                NOT = { has_country_flag = sh79_partner }
-                sh_dispatch_available = yes
-                NOT = { any_envoy = { has_envoy_task = { task = spy_network } } }
-            }
-            random_relation = {
+            limit = { sh78_funded = yes }
+            set_timed_country_flag = { flag = sh79_annual days = 350 }
+            random_spynetwork = {
                 limit = {
-                    NOT = { is_same_value = root }
-                    root = { sh79_interest = { PEER = prev } }
+                    owner = { is_same_value = root }
+                    OR = { sh78_available = yes sh79_staffed = yes }
                 }
                 weights = {
                     base = 1
-                    modifier = { factor = 3 root = { has_country_flag = sh_watch79@prev } }
-                    modifier = { factor = 2 root = { sh79_motive = { PEER = prev } } }
-                    modifier = { factor = 3 root = { has_stale_intel = { who = prev intel = relative_fleet } } }
+                    modifier = { sh78_muster = yes factor = 4 }
+                    modifier = { sh78_envoy = yes factor = 2 }
+                    modifier = { owner = { has_country_flag = sh_watch79@prev.target } factor = 3 }
+                    modifier = { sh79_staffed = yes owner = { sh79_motive = { PEER = prev.target } } factor = 2 }
                 }
-                root = {
-                    set_timed_country_flag = { flag = sh79_partner days = 300 }
-                    set_timed_country_flag = { flag = sh79_peer@prev days = 300 }
-                    set_timed_country_flag = { flag = sh79_post days = 145 }
-                    country_event = { id = sihaicovert.5 days = 150 scopes = { from = prev } }
-                    if = {
-                        limit = { prev = { sh_player28 = yes } }
-                        set_timed_country_flag = { flag = sh79_human@prev days = 300 }
-                        log = "SIHAI79 PARTNER watched player proposed"
+                if = {
+                    limit = { sh79_staffed = yes }
+                    owner = {
+                        set_timed_country_flag = { flag = sh79_partner days = 120 }
+                        set_timed_country_flag = { flag = sh79_peer@prev.target days = 120 }
+                        if = {
+                            limit = { prev.target = { sh_player28 = yes } }
+                            set_timed_country_flag = { flag = sh79_human@prev.target days = 120 }
+                            log = "SIHAI79 PARTNER watched player proposed staffed"
+                        }
+                        else = { log = "SIHAI79 PARTNER proposed staffed" }
                     }
-                    else = { log = "SIHAI79 PARTNER proposed" }
+                }
+                else = {
+                    set_timed_spynetwork_flag = { flag = sh78_nominated days = 120 }
+                    owner = {
+                        set_timed_country_flag = { flag = sh78_window days = 120 }
+                        set_timed_country_flag = { flag = sh86_peer@prev.target days = 120 }
+                    }
+                    log = "SIHAI78 COVERT nominated"
+                    # Snapshot this network's policy gates before the engine chooses.
+                    # Several may pass. New allocation eligibility says nothing about
+                    # an existing balance, so it cannot veto an otherwise valid bid.
+                    if = {
+                        limit = { sh78_probe = yes }
+                        set_timed_spynetwork_flag = { flag = sh86_bid_probe days = 120 }
+                        log = "SIHAI85 COVERT candidate probe"
+                    }
+                    if = {
+                        limit = { sh78_tech = yes }
+                        set_timed_spynetwork_flag = { flag = sh86_bid_tech days = 120 }
+                        log = "SIHAI85 COVERT candidate tech"
+                    }
+                    if = {
+                        limit = { sh78_muster = yes }
+                        set_timed_spynetwork_flag = { flag = sh86_bid_muster days = 120 }
+                        log = "SIHAI85 COVERT candidate muster"
+                    }
+                    if = {
+                        limit = { sh78_industry = yes }
+                        set_timed_spynetwork_flag = { flag = sh86_bid_industry days = 120 }
+                        log = "SIHAI85 COVERT candidate industry"
+                    }
+                    if = {
+                        limit = { sh78_infiltrate = yes }
+                        set_timed_spynetwork_flag = { flag = sh86_bid_infiltrate days = 120 }
+                        log = "SIHAI85 COVERT candidate infiltrate"
+                    }
+                    if = {
+                        limit = { sh78_envoy = yes }
+                        set_timed_spynetwork_flag = { flag = sh86_bid_envoy days = 120 }
+                        log = "SIHAI85 COVERT candidate envoy"
+                    }
+                    if = {
+                        limit = { root = { NOT = { sh_grant28_native = { SELF = root } } } }
+                        log = "SIHAI85 COVERT no new allocation"
+                    }
                 }
             }
+            # Only after the staffed-network draw found nothing. Do not
+            # displace an existing spy envoy or a pending core investigation.
+            if = {
+                limit = {
+                    sh79_clear = yes
+                    NOT = { has_country_flag = sh79_partner }
+                    sh_dispatch_available = yes
+                    NOT = { any_envoy = { has_envoy_task = { task = spy_network } } }
+                }
+                random_relation = {
+                    limit = {
+                        NOT = { is_same_value = root }
+                        root = { sh79_interest = { PEER = prev } }
+                    }
+                    weights = {
+                        base = 1
+                        modifier = { factor = 3 root = { has_country_flag = sh_watch79@prev } }
+                        modifier = { factor = 2 root = { sh79_motive = { PEER = prev } } }
+                        modifier = { factor = 3 root = { has_stale_intel = { who = prev intel = relative_fleet } } }
+                    }
+                    root = {
+                        set_timed_country_flag = { flag = sh79_partner days = 300 }
+                        set_timed_country_flag = { flag = sh79_peer@prev days = 300 }
+                        set_timed_country_flag = { flag = sh79_post days = 145 }
+                        country_event = { id = sihaicovert.5 days = 150 scopes = { from = prev } }
+                        if = {
+                            limit = { prev = { sh_player28 = yes } }
+                            set_timed_country_flag = { flag = sh79_human@prev days = 300 }
+                            log = "SIHAI79 PARTNER watched player proposed"
+                        }
+                        else = { log = "SIHAI79 PARTNER proposed" }
+                    }
+                }
+            }
+            if = {
+                limit = { NOR = { has_country_flag = sh78_window has_country_flag = sh79_partner } }
+                log = "SIHAI86 COVERT skipped no_candidate"
+            }
         }
+        else_if = { limit = { has_nemesis = no } log = "SIHAI86 COVERT skipped dlc" }
+        else_if = { limit = { is_at_war = yes } log = "SIHAI86 COVERT skipped war" }
+        else_if = { limit = { is_subject = yes } log = "SIHAI86 COVERT skipped subject" }
+        else_if = { limit = { is_running_espionage_operation = yes } log = "SIHAI86 COVERT skipped busy" }
+        else_if = { limit = { has_country_flag = sh78_rest } log = "SIHAI86 COVERT skipped cooldown" }
+        else_if = {
+            limit = {
+                OR = {
+                    has_resource = { type = influence amount < 300 }
+                    has_resource = { type = energy amount < 800 }
+                    has_monthly_income = { resource = energy value < 12 }
+                }
+            }
+            log = "SIHAI86 COVERT skipped budget"
+        }
+        else = { log = "SIHAI86 COVERT skipped safety" }
     }
 }
 
@@ -99,35 +151,22 @@ espionage_operation_event = {
     hide_window = yes
     trigger = { sh78_related = yes NOT = { has_espionage_operation_flag = sh78_seen } }
     immediate = {
-        set_espionage_operation_flag = sh78_seen
-        # Timing overlap only. A slow first chapter can outlast the window.
+        # Attribute overlap only. The engine never identifies its selector.
+        sh86_observe = yes
         if = {
             limit = {
-                owner = { has_country_flag = sh78_window }
-                exists = spynetwork
-                spynetwork = { has_spynetwork_flag = sh78_nominated }
-            }
-            log = "SIHAI85 COVERT matching chapter"
-        }
-        # Same-pair observation only. The engine can choose independently.
-        if = {
-            limit = {
-                has_espionage_type = operation_gather_information
-                exists = spynetwork.target
-                owner = {
-                    has_country_flag = sh79_partner
-                    has_country_flag = sh79_peer@root.spynetwork.target
+                OR = {
+                    has_espionage_operation_flag = sh86_matched
+                    has_espionage_operation_flag = sh79_observed
                 }
             }
-            set_espionage_operation_flag = sh79_observed
-            log = "SIHAI79 PARTNER observed matching chapter"
+            log = "SIHAI86 COVERT matched chapter"
         }
-        owner = {
-            remove_country_flag = sh79_partner
-            remove_country_flag = sh79_post
-            remove_country_flag = sh78_window
-            remove_country_flag = sh78_rest
-            set_timed_country_flag = { flag = sh78_rest days = 540 }
+        else = { log = "SIHAI86 COVERT unmatched chapter" }
+        set_espionage_operation_flag = sh78_seen
+        if = {
+            limit = { has_espionage_operation_flag = sh79_observed }
+            log = "SIHAI79 PARTNER observed matching chapter"
         }
         if = { limit = { has_espionage_type = operation_gather_information } log = "SIHAI78 COVERT observed chapter probe" }
         if = { limit = { has_espionage_type = operation_steal_technology } log = "SIHAI78 COVERT observed chapter tech" }
@@ -148,16 +187,20 @@ espionage_operation_event = {
         # An unrelated finish must never consume a mandate or start a cooldown.
         if = {
             limit = { sh78_related = yes }
+            sh86_observe = yes
+            if = {
+                limit = {
+                    OR = {
+                        has_espionage_operation_flag = sh86_matched
+                        has_espionage_operation_flag = sh79_observed
+                    }
+                }
+                log = "SIHAI86 COVERT matched finished"
+            }
+            else = { log = "SIHAI86 COVERT unmatched finished" }
             if = {
                 limit = { has_espionage_operation_flag = sh79_observed }
                 log = "SIHAI79 PARTNER observed matching finished"
-            }
-            owner = {
-                remove_country_flag = sh79_partner
-                remove_country_flag = sh79_post
-                remove_country_flag = sh78_window
-                remove_country_flag = sh78_rest
-                set_timed_country_flag = { flag = sh78_rest days = 540 }
             }
             if = { limit = { has_espionage_type = operation_gather_information } log = "SIHAI78 COVERT observed finished probe" }
             if = { limit = { has_espionage_type = operation_steal_technology } log = "SIHAI78 COVERT observed finished tech" }
@@ -176,34 +219,30 @@ espionage_operation_event = {
     hide_window = yes
     trigger = { sh78_related = yes }
     immediate = {
-        # Cancellation may precede the first chapter. Require an observed
-        # match or the still-live mandate for this network's exact target.
-        # Skip one more annual opportunity for this pair only. Cancellation
-        # gives no evidence of hostile intent or who initiated the operation.
+        # Includes cancellation before chapter one. Only a matched
+        # partner inquiry can defer this specific target for 900 days.
+        sh86_observe = yes
+        if = {
+            limit = {
+                OR = {
+                    has_espionage_operation_flag = sh86_matched
+                    has_espionage_operation_flag = sh79_observed
+                }
+            }
+            log = "SIHAI86 COVERT matched cancelled"
+        }
+        else = { log = "SIHAI86 COVERT unmatched cancelled" }
         if = {
             limit = {
                 has_espionage_type = operation_gather_information
-                exists = spynetwork.target
-                OR = {
-                    has_espionage_operation_flag = sh79_observed
-                    owner = {
-                        has_country_flag = sh79_partner
-                        has_country_flag = sh79_peer@root.spynetwork.target
-                    }
-                }
+                has_espionage_operation_flag = sh79_observed
+                sh86_link = yes
             }
             owner = {
                 remove_country_flag = sh79_defer@root.spynetwork.target
                 set_timed_country_flag = { flag = sh79_defer@root.spynetwork.target days = 900 }
             }
             log = "SIHAI79 PARTNER observed matching cancelled"
-        }
-        owner = {
-            remove_country_flag = sh79_partner
-            remove_country_flag = sh79_post
-            remove_country_flag = sh78_window
-            remove_country_flag = sh78_rest
-            set_timed_country_flag = { flag = sh78_rest days = 540 }
         }
         if = { limit = { has_espionage_type = operation_gather_information } log = "SIHAI78 COVERT observed cancelled probe" }
         if = { limit = { has_espionage_type = operation_steal_technology } log = "SIHAI78 COVERT observed cancelled tech" }

@@ -20,7 +20,7 @@ country_event = {
         if = {
             limit = { years_passed < 1 NOT = { has_global_flag = sh_boot_registered } }
             set_timed_global_flag = { flag = sh_boot_registered days = 3 }
-            log = "SIHAI REGISTER 0.80.5 first eligible AI"
+            log = "SIHAI REGISTER 0.80.6 first eligible AI"
         }
     }
 }
@@ -150,9 +150,11 @@ country_event = {
                     if = {
                         limit = { from = { sh_ask29_inbox = yes } }
                         sh_accept = { KIND = sh_spare }
+                        sh_answer86_delivered = yes
                         if = {
                             limit = { has_country_flag = sh_pledge28_sent@from }
                             from = { set_timed_country_flag = { flag = sh_pledge28_received@root days = 100 } }
+                            log = "SIHAI REPORT update promised"
                         }
                         country_event = { id = sihaiwater.228 days = 62 scopes = { from = from } }
                         country_event = { id = sihaiwater.15 days = 65 scopes = { from = from } }
@@ -162,14 +164,10 @@ country_event = {
                 else_if = {
                     limit = { from = { sh_ask29_inbox = yes } }
                     sh_accept = { KIND = sh_tight }
+                    sh_answer86_delivered = yes
                     sh_introduce = yes
                 }
                 else = { sh_ask29_lapse = yes }
-                if = {
-                    limit = { sh_028_active = yes }
-                    remove_country_flag = sh_withheld@from
-                    remove_country_flag = sh_reneged@from
-                }
             }
             40 = {
                 modifier = { factor = 1.25 is_authoritarian = yes }
@@ -203,9 +201,9 @@ country_event = {
                 if = {
                     limit = { from = { sh_ask29_inbox = yes } }
                     sh_accept = { KIND = sh_tight }
+                    set_timed_country_flag = { flag = sh_withheld@from days = 360 }
                 }
                 else = { sh_ask29_lapse = yes }
-                set_timed_country_flag = { flag = sh_withheld@from days = 360 }
             }
         }
     }

@@ -553,6 +553,16 @@ def check_inquiry(events, effects, triggers, budget):
                    'NOT = { has_country_flag = sh_mineral28_report }','sh_debit = { PEER = from }')
            and 'sh_pledge28_sent@from' not in events[5],
            'Only an explicit AI undertaking can count as a missed check-in')
+    expect(events[4].count('sh_answer86_delivered = yes')==2
+           and has(events[4],'sh_accept = { KIND = sh_spare } sh_answer86_delivered = yes',
+                   'sh_accept = { KIND = sh_tight } sh_answer86_delivered = yes sh_introduce = yes',
+                   'sh_accept = { KIND = sh_tight } set_timed_country_flag = { flag = sh_withheld@from days = 360 } } else = { sh_ask29_lapse = yes }')
+           and 'remove_country_flag = sh_withheld@from' not in events[4]
+           and 'remove_country_flag = sh_reneged@from' not in events[4]
+           and has(effects['sh_answer86_delivered'],'remove_country_flag = sh_withheld@from',
+                   'remove_country_flag = sh_reneged@from')
+           and not any(s in effects['sh_ask29_lapse'] for s in ('sh_withheld','sh_reneged','sh_answer86_delivered','set_timed_country_flag','change_variable')),
+           'Do not score an undelivered answer as deception or repair')
     for key in ('sent','received','retry'):
         stamp='sh_pledge28_'+key+'@$PEER$'
         expect('remove_country_flag = '+stamp in effects['sh_break_contact']
@@ -1980,6 +1990,37 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
            'has_country_flag = sh_site63_$PROJECT$', 'NOT = { has_country_flag = sh_progress_site }')
     pieces(triggers['sh_site63_post_open'], 'sh_chart28_witness = yes', 'sh_settle_outpost_cost = yes')
     pieces(triggers['sh_site63_colony_open'], 'sh_settle_colony_cost = yes')
+    # Independent colony report, if the engine ever emits one. Neither
+    # its witness nor its mandate may enable another frontier project.
+    ready86, launch86 = triggers['sh_col86_ready'], triggers['sh_col86_launch']
+    pieces(triggers['sh_frontier'], 'has_ai_expansion_plan = yes')
+    pieces(ready86, triggers['sh_frontier'].replace('has_ai_expansion_plan = yes','has_ai_expansion_plan = no'),
+           'is_difficulty > 2 country_uses_bio_ships = no is_country_type = default',
+           'type = alloys amount > 450', 'type = energy amount > 600',
+           'NOR = { has_country_flag = sh_settle_consolidate', 'has_country_flag = sh_bill_claim')
+    pieces(launch86, 'sh_col86_ready = yes sh_site63_colony_open = yes sh_orbit_room = yes sh_route50_pause = no',
+           'NOT = { sh_risk46 = { MONTHS = 12 } }', 'any_owned_fleet = { is_ship_class = shipclass_colonizer }',
+           'is_controlled_by = root has_starbase_module = shipyard', 'is_disabled = no is_in_combat = no',
+           'is_owned_by = root is_within_borders_of = root has_access_fleet = root',
+           'any_system_planet = { is_in_sensor_range_of_country = root is_surveyed = { who = root status = yes }',
+           'has_owner = no is_under_colonization = no can_colonize = { who = root status = yes }')
+    narrow86 = regular.partition('sh_c71_sites = yes')[2].partition('which = sh_c71_site value = 5')[0]
+    pieces(narrow86, 'is_difficulty > 2 has_ai_expansion_plan = no country_uses_bio_ships = no',
+           'NOR = { has_country_flag = sh_plan_live has_country_flag = sh_debate has_country_flag = sh_bill_site',
+           'has_country_flag = sh_c75_settle } sh_task290_busy = no sh_col86_launch = yes } '
+           'set_variable = { which = sh_c71_site value = 1 }')
+    expect(narrow86.count('which = sh_c71_site') == 1 and 'sh_c71_sites =' not in narrow86
+           and 'sh_scout' not in launch86 + ready86, 'Independent colony must use only purpose 1 without a scout draw')
+    pieces(triggers['sh_asset_plan'], 'OR = { AND = { sh_frontier = yes has_country_flag = sh_scout',
+           'AND = { OR = { AND = { has_country_flag = sh_advice39_edge has_country_flag = sh_site63_guide_colony NOT = { has_country_flag = sh_bill_site } } '
+           'AND = { has_country_flag = sh_bill_site has_country_flag = sh_bill44_bound has_country_flag = sh_site63_colony } } '
+           'sh_col86_ready = yes sh_settle_colony_cost = yes }')
+    pieces(triggers['sh_site63_authorised'], 'country_uses_bio_ships = yes sh_col86_launch = yes')
+    pieces(effects['sh_aim31_choose'], 'country_uses_bio_ships = yes sh_col86_launch = yes',
+           'has_ai_expansion_plan = no has_country_flag = sh_site63_guide_colony } set_timed_country_flag = { flag = sh_col86_term days = 2880 }')
+    pieces(effects['sh_aim31_clear'], 'remove_country_flag = sh_col86_term')
+    pieces(triggers['sh_site70_build'], 'NOR = { has_country_flag = sh_col86_term has_country_flag = sh_site63_guide_colony')
+    pieces(triggers['sh_site70_contest'], 'OR = { NOT = { has_country_flag = sh_col86_term } has_country_flag = sh_site63_guide_claim }')
     pieces(effects['sh_research_choice'], 'factor = 0 NOT = { has_country_flag = sh_site63_colony }')
     pieces(effects['sh_enact'], 'any_owned_fleet = { is_ship_class = shipclass_colonizer }',
            'flag = sh_site63_served days = 365')
@@ -2484,7 +2525,23 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
         for part in ('ethic','civic','authority'):
             source=direction+'_'+part
             pieces(triggers[direction+'_support'],source+' = yes')
-            expect(not re.search(r'\b(from|root|prev|any_relation|has_country_flag)\b|@',triggers[source]), 'Peer or random input in '+source)
+            inputs=triggers[source]
+            if part=='civic':
+                # Only known, locally observed conditions may qualify the
+                # institutional vote. Never use a correspondent's record.
+                allowed_flags={
+                    'home':{'sh_new_mandate','sh_succession','sh_recent_defeat','sh_outlook_mixed',
+                            'sh_pact_shock','sh_bloc_changed','sh_office_lost','sh_uneasy'},
+                    'lab':{'sh_knowledge'},
+                    'edge':{'sh_border_risk','sh_service28_replace'},
+                    'exchange':{'sh_pact_shock'},
+                }[key]
+                markers=set(re.findall(r'\bhas_country_flag = (\w+)',inputs))
+                expect(markers==allowed_flags,'Review domestic evidence in '+source)
+                inputs=re.sub(r'\bhas_country_flag = sh_\w+','',inputs)
+                if key=='exchange':
+                    pieces(triggers['sh_contract'],'NOT = { has_country_flag = sh_contract_rest } is_overlord = yes ai_wants_to_negotiate_agreement = yes')
+            expect(not re.search(r'\b(from|root|prev|any_relation|has_country_flag|random_\w+)\b|@',inputs), 'Peer or random input in '+source)
         pieces(own,'set_timed_country_flag = { flag = sh_path34_'+key+' days = 1440 }')
         pieces(effects['sh_aim31_clear'],'remove_country_flag = sh_path34_'+key)
         pieces(effects['sh_propose'],direction+'_support = yes')
@@ -2619,6 +2676,12 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
         pieces(triggers[key],'sh_pass37_consent = { PEER = '+peer+' }')
     for k in ['security','trade','science','interest','consent','prefer_lab']:
         rule=triggers['sh_pass37_'+k]
+        if k=='prefer_lab':
+            bound='has_country_flag = sh_bilateral85_peer@$PEER$'
+            pieces(rule,'has_research_agreement = $PEER$',
+                   'has_country_flag = sh_bill_pact has_country_flag = sh_bilateral85_bound '+bound)
+            expect(rule.count(bound)==1,'Only the local mandate may select this peer')
+            rule=rule.replace(bound,'')
         expect(not re.search(r'\b(from|prev|root|any_relation)\b|@|\$PEER\$ =',rule),'Check peer access in '+k)
     pieces(triggers['sh_route56_credit'],'has_country_flag = sh_access_both@$PEER$',
            'has_country_flag = sh_route39_kept@$PEER$', 'has_country_flag = sh_route56_endorsed@$PEER$',
@@ -3532,7 +3595,20 @@ def check_encounters(game, local, events, links, docs):
            'General contact or combat still directly authorizes a protocol')
     contains(cases[161], 'sh_fc28_attacked = yes', 'sh_notice_environment = { KIND = attack }')
     contains(fx['sh_fc28_review'],'sh_access_start = yes sh_follow_plan = yes')
-    expect(cases[142].count('sh_fc28_review = yes')==2,'Check both discretionary draws')
+    menu=cases[142]
+    expect(menu.count('random_list = {')==1 and menu.count('sh_fc28_review = yes')==1
+           and menu.count('sh_start_study = yes')==1, 'One shared contact and study draw')
+    for marker in ('sh_fc28_option','sh_option_study'):
+        expect(menu.index('flag = '+marker+' days = 1') < menu.index('random_list = {')
+               < menu.index('factor = 0 NOT = { has_country_flag = '+marker+' }')
+               < menu.index('remove_country_flag = '+marker), 'Review option lifetime '+marker)
+    contains(cases[159], 'has_country_flag = sh_bilateral85_peer@from',
+             'from = { sh_bilateral85_partner = yes }','has_country_flag = sh_study_peer@from')
+    contains(gates['sh_study_partner'],'sh_open_science_peer = yes')
+    contains(gates['sh_open_science_peer'],'sh_bilateral85_same = yes')
+    contains(gates['sh_access_candidate'],'sh_bilateral85_same = yes')
+    contains(fx['sh_enact'],'sh_bilateral85_bind = yes')
+    contains(fx['sh_end_plan'],'sh_bilateral85_clear = yes')
     script = events+' '+folder(local/'scripted_effects')
     changes = [b for k,b,d in blocks(script) if k=='set_policy' and 'first_contact_protocol' in b]
     expect(len(changes)==2 and 'first_contact_attack_allowed' not in script,'Review first contact policy changes')

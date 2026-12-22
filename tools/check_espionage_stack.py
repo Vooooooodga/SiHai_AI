@@ -76,6 +76,136 @@ def inventory(root):
     return paths, keys, events
 
 
+def check_muster(core, adapter):
+    """Static scope and lifetime checks. No assumptions about live operation selection."""
+    def section(root, filename, key):
+        records = [body for name, body in top(code((root / filename).read_bytes())) if name == key]
+        if len(records) != 1:
+            raise ValueError('Missing or ambiguous '+key)
+        return ' '.join(records[0].split())
+
+    def expect(body, *patterns):
+        for pattern in patterns:
+            if pattern not in body:
+                raise ValueError('Review muster/espionage contract: '+pattern)
+
+    # The country holds the neighbour-specific flag. A cancelled pair
+    # remains marked but cannot overlap the next annual commitment.
+    plan = section(core, 'common/scripted_effects/sihai_plan.txt', 'sh_w30_plan')
+    expect(plan, 'NOR = { has_country_flag = sh_w30_rest',
+           'random_neighbor_country = { limit = { sh_w30_contact = yes }',
+           'root = { random_list = {', 'sh_mode30_enter = { CODE = 4 }')
+    for flag, days in [('target@prev',350), ('window',350), ('committed',350), ('rest',730)]:
+        expect(plan, f'set_timed_country_flag = {{ flag = sh_w30_{flag} days = {days} }}')
+    active = section(core, 'common/scripted_triggers/sihai_plan.txt', 'sh_mode30_muster')
+    cancel = section(core, 'common/scripted_effects/sihai_national71.txt', 'sh_w30_cancel')
+    expect(active, 'check_variable = { which = sh_mode30 value = 4 }', 'sh_peace39_clear = yes')
+    for flag in ('window','committed'):
+        expect(active, 'has_country_flag = sh_w30_'+flag)
+        expect(cancel, 'remove_country_flag = sh_w30_'+flag)
+
+    def gate(name):
+        return section(adapter, 'common/scripted_triggers/sihai_covert78.txt', 'sh78_'+name)
+
+    expect(gate('pair'), 'exists = owner exists = target exists = leader')
+    expect(gate('live'), 'has_spynetwork_flag = sh78_nominated', 'sh78_pair = yes')
+    expect(gate('objective'), 'sh_mode30_muster = yes has_country_flag = sh_w30_target@prev.target '
+           'has_claim = prev.target NOR = { has_country_flag = sh_w30_hold has_truce = prev.target }')
+    expect(gate('muster'), 'sh78_dispute = yes owner = { sh78_objective = yes',
+           'NOT = { has_stale_intel = { who = prev.target intel = relative_fleet } }')
+    expect(gate('tech'), 'sh78_dispute = yes owner = { has_intel = { who = prev.target',
+           'OR = { has_country_flag = sh_aim31_lab has_valid_civic = civic_technocracy sh78_objective = yes }')
+    for name in ('infiltrate','industry'):
+        expect(gate(name), 'has_available_spy_power >= 50 sh78_muster = yes')
+    print('Verified static muster mandate: owner -> nominated network target, pause, truce, cancellation and research exceptions.')
+
+
+def check_receipts(adapter):
+    # A matching observation cannot identify which selector paid for it.
+    def read_blocks(folder):
+        src = code((adapter/folder/'sihai_covert78.txt').read_bytes())
+        return [(key, ' '.join(body.split())) for key,body in top(src)]
+
+    def expect(body, *patterns):
+        for pattern in patterns:
+            if pattern not in body:
+                raise ValueError('Review covert receipt contract: '+pattern)
+
+    gates = dict(read_blocks('common/scripted_triggers'))
+    observe = dict(read_blocks('common/scripted_effects'))['sh86_observe']
+    policies = dict(read_blocks(POLICIES))
+    strategy = read_blocks(STRATEGIES)
+    annual, chapter, finish, cancel, _ = [body for key,body in read_blocks('events')
+                                          if key.endswith('_event')]
+    expect(annual, 'limit = { sh78_funded = yes }', 'flag = sh79_annual days = 350',
+           'flag = sh86_peer@prev.target days = 120')
+    expect(gates['sh78_live'], 'has_country_flag = sh86_peer@prev.target sh78_funded = yes')
+    expect(gates['sh86_link'], 'exists = spynetwork.target', 'owner = { is_same_value = root.owner }')
+    expect(gates['sh86_nomination'], 'sh86_link = yes', 'has_country_flag = sh78_window',
+           'has_country_flag = sh86_peer@root.spynetwork.target',
+           'spynetwork = { has_spynetwork_flag = sh78_nominated }')
+    expect(gates['sh86_partner'], 'has_espionage_type = operation_gather_information',
+           'sh86_link = yes', 'has_country_flag = sh79_partner', 'has_country_flag = sh79_peer@root.spynetwork.target',
+           'has_country_flag = sh79_human@root.spynetwork.target', 'sh_player28 = yes', 'sh_028_active = yes')
+    actions = {
+        'probe': 'gather_information', 'tech': 'steal_technology', 'muster': 'sabotage_starbase',
+        'industry': 'industrial_sabotage', 'infiltrate': 'infiltrate_fleet_command_ai', 'envoy': 'discredit_envoy_ai',
+    }
+    if sorted(menu(strategy)) != sorted(('sh78_cold_rivalry','operation_'+op,'sh78_policy_'+k)
+                                        for k,op in actions.items()):
+        raise ValueError('Review covert operation menu')
+    for name,op in actions.items():
+        bid = 'sh86_bid_'+name
+        expect(annual, f'limit = {{ sh78_{name} = yes }} set_timed_spynetwork_flag = {{ flag = {bid} days = 120 }}')
+        if name in ('industry','infiltrate'):
+            # Both choices imply a separately captured, currently feasible
+            # muster bid. No need to nest their full predicates in sh86_menu.
+            expect(gates['sh78_'+name], 'has_available_spy_power >= 50 sh78_muster = yes')
+        else:
+            expect(gates['sh86_menu'], f'AND = {{ has_spynetwork_flag = {bid} sh78_{name} = yes }}')
+        expect(policies['sh78_policy_'+name],
+               f'base = 0 modifier = {{ sh78_live = yes has_spynetwork_flag = {bid} sh78_{name} = yes weight = ')
+        expect(gates['sh86_nomination'],
+               f'AND = {{ has_espionage_type = operation_{op} spynetwork = {{ has_spynetwork_flag = {bid} }} }}')
+    expect(observe, 'NOR = { has_espionage_operation_flag = sh78_seen has_espionage_operation_flag = sh86_matched '
+           'has_espionage_operation_flag = sh79_observed }',
+           'limit = { sh86_nomination = yes } set_espionage_operation_flag = sh86_matched owner = { remove_country_flag = sh78_window }',
+           'limit = { sh86_partner = yes } set_espionage_operation_flag = sh79_observed owner = { remove_country_flag = sh79_partner',
+           'OR = { has_espionage_operation_flag = sh86_matched has_espionage_operation_flag = sh79_observed } } '
+           'owner = { remove_country_flag = sh78_rest set_timed_country_flag = { flag = sh78_rest days = 540 }')
+    for index,body in enumerate((chapter,finish,cancel),2):
+        expect(body, f'id = sihaicovert.{index}', 'sh78_related = yes')
+        if body.count('sh86_observe = yes') != 1 or any(k in body for k in ('sh78_rest','sh78_window','sh79_partner')):
+            raise ValueError('Unscoped cooldown or cancellation in sihaicovert.'+str(index))
+    if chapter.index('sh86_observe = yes') > chapter.index('set_espionage_operation_flag = sh78_seen'):
+        raise ValueError('Cannot match an already observed chapter')
+    expect(cancel, 'has_espionage_type = operation_gather_information has_espionage_operation_flag = sh79_observed sh86_link = yes',
+           'flag = sh79_defer@root.spynetwork.target days = 900')
+    print('Verified static six-action nomination snapshots, pair-specific inquiry and first matching receipt cooldown.')
+
+
+def check_cast(adapter):
+    """The original single-player owner may switch to observe before day 3."""
+    src = code((adapter/'events/sihai_cast80.txt').read_bytes())
+    parts = [''.join(body.split()) for name,body in top(src) if name=='country_event']
+    if len(parts)!=2:
+        raise ValueError('Review new-game draw entry points')
+    start, finish = parts
+    if not all(k in start for k in ('id=sihaimask.1','is_multiplayer=no','is_ai=no',
+            'NOT={has_global_flag=sh_mask80_drawn}', 'set_global_flag=sh_mask80_drawn',
+            'flag=sh_mask80_draw_pendingdays=3','country_event={id=sihaimask.2days=2}')):
+        raise ValueError('Missing human-only authorization or short-lived ticket')
+    if (not all(k in finish for k in ('id=sihaimask.2','is_multiplayer=no','years_passed<1',
+            'is_country_type=default','has_global_flag=sh_runtime40_ready',
+            'has_global_flag=sh_boot_registered','has_global_flag=sh_mask80_drawn',
+            'has_country_flag=sh_mask80_draw_pending',
+            'remove_country_flag=sh_mask80_draw_pendingsh_mask80_pick=yes'))
+            or any(k in finish for k in ('is_ai=', 'sh_player28=', 'country_event={id=sihaimask.2'))
+            or finish.count('sh_mask80_pick=yes')!=2):
+        raise ValueError('Day-three draw must consume the original authorization once')
+    print('New-game casting retains the single-player mandate across an observer switch.')
+
+
 def audit(game, workshop):
     roots={'Game':game, 'Sihai':Path(__file__).resolve().parents[1]/'mod/sihai'}
     if not (game/STRATEGIES/'00_base_strategies.txt').is_file():
@@ -105,6 +235,9 @@ def audit(game, workshop):
         print(label,ident,'version',version[1] if version else 'unknown','game',support[1] if support else 'unknown')
         roots[label]=path
     adapter=Path(__file__).resolve().parents[1]/'integrations/espionage/mod/sihai_espionage'
+    check_cast(adapter)
+    check_muster(roots['Sihai'],adapter)
+    check_receipts(adapter)
     if 'Patch' in ids and adapter.is_dir():
         roots['Adapter']=adapter
     items={label:inventory(path) for label,path in roots.items() if label!='Game'}

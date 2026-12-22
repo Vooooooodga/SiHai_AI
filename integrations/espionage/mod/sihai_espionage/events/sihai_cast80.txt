@@ -15,6 +15,7 @@ country_event = {
     immediate = {
         set_global_flag = sh_mask80_drawn
         set_timed_country_flag = { flag = sh_mask80_draw_pending days = 3 }
+        log = "SIHAI86 CAST scheduled once"
         country_event = { id = sihaimask.2 days = 2 }
     }
 }
@@ -27,8 +28,14 @@ country_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
-        sh_player28 = yes
+        # Only the country authorized by .1 may finish. A day-one observer
+        # switch can make it AI-controlled before the delayed callback.
+        is_multiplayer = no
+        is_country_type = default
+        years_passed < 1
+        has_global_flag = sh_runtime40_ready
         has_global_flag = sh_boot_registered
+        has_global_flag = sh_mask80_drawn
         has_country_flag = sh_mask80_draw_pending
     }
     immediate = {

@@ -6,16 +6,17 @@ sh78_cold_rivalry = {
             has_country_flag = sh78_window
             sh78_funded = yes
             any_spynetwork = {
-                owner = { is_same_value = root }
                 has_spynetwork_flag = sh78_nominated
-                sh78_available = yes
+                sh78_pair = yes
+                owner = { is_same_value = root has_country_flag = sh86_peer@prev.target }
+                sh86_menu = yes
             }
             weight = 80
         }
     }
     network_weight = {
         base = 0
-        modifier = { sh78_live = yes sh78_available = yes weight = 25 }
+        modifier = { sh78_live = yes sh86_menu = yes weight = 25 }
     }
     operation_selector = weighted_random_available
     operations = {

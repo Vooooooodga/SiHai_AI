@@ -89,7 +89,7 @@ sh_pledge28_offer = {
                 modifier = { factor = 0.4 is_difficulty > 3 sh_rationing = yes }
                 modifier = { factor = 0.5 is_difficulty > 4 has_country_flag = sh_joint_reserve }
                 set_timed_country_flag = { flag = sh_pledge28_sent@from days = 85 }
-                log = "SIHAI REPORT update promised"
+                log = "SIHAI86 REPORT update intended"
             }
             55 = { log = "SIHAI REPORT no undertaking" }
         }
@@ -190,10 +190,39 @@ sh_pledge28_reply = {
     remove_country_flag = sh_pledge28_retry@from
 }
 
+# Only a delivered truthful answer can change the supplier's private
+# record of its own previous conduct. No opinion or trust is awarded.
+sh_answer86_delivered = {
+    if = {
+        limit = { sh_028_active = yes }
+        remove_country_flag = sh_withheld@from
+        remove_country_flag = sh_reneged@from
+    }
+}
+
 # Only the addressed inquiry closes. Keep both parties' rate limits.
 sh_ask29_lapse = {
     remove_country_flag = sh_pledge28_sent@from
     from = {
+        # Only report why the buyer declined delivery. Do not send the
+        # reason to the supplier or give either side new strategic evidence.
+        if = {
+            limit = { resource_income_compare = { resource = minerals value >= 0 } }
+            log = "SIHAI86 REPORT closed balance"
+        }
+        else_if = {
+            limit = { sh_need = no }
+            log = "SIHAI86 REPORT closed need"
+        }
+        else_if = {
+            limit = { sh_wait_possible = no }
+            log = "SIHAI86 REPORT closed cannot wait"
+        }
+        else_if = {
+            limit = { has_intel = { who = root intel = resource_production } }
+            log = "SIHAI86 REPORT closed direct intel"
+        }
+        else = { log = "SIHAI86 REPORT closed other" }
         remove_country_flag = sh_wait@root
         remove_country_flag = sh_asking
     }

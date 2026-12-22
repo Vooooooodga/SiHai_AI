@@ -151,6 +151,15 @@ def stage(game,ws,dest,political=False,dpe_fix=False,residence=None,trace_diplom
     prepare_owners(game,entries,order,political)
     from prepare_optional82 import prepare as prepare_optional
     prepare_optional(game,entries,order)
+    if dpe_fix:
+        from prepare_fiefdom86 import prepare as fiefdom
+        from prepare_lab86 import prepare as colony_lab
+        fiefdom(game,entries,order)
+        colony_lab(game,entries,order)
+        from prepare_contact86 import prepare as contact
+        contact(game,entries,order)
+        from prepare_standards86 import prepare as standards
+        standards(game,entries,order)
     from prepare_economy80 import prepare as prepare_economy
     prepare_economy(game,entries,order)
     from prepare_icons80 import prepare as prepare_icons
@@ -168,6 +177,14 @@ def stage(game,ws,dest,political=False,dpe_fix=False,residence=None,trace_diplom
         trace(entries,order)
         from prepare_primitive85 import prepare as trace_primitive
         trace_primitive(game,entries,order)
+        # Test a local growth snapshot only in isolated diagnostic profiles.
+        from prepare_assimilation86 import prepare as assimilation
+        assimilation(game,entries,order)
+        from trace_holdings86 import prepare as trace_holdings
+        trace_holdings(game,entries,order)
+        from trace_hive86 import prepare as trace_hive, trace_personality
+        trace_hive(game,entries,order)
+        trace_personality(entries)
     if observer_test:
         need(trace_diplomacy and residence and dpe_fix, 'Observer profile requires full diagnostics')
         from observer_scenario85 import prepare as scenario
