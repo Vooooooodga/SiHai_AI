@@ -238,6 +238,19 @@ def check_private(entries,order):
          'sh_mask80_stellar = yes AND = { sh_mask80_route = yes sh_stellar_owner89 = yes has_country_flag = sh_w30_ship sh_mode30_muster = yes NOT = { has_country_flag = sh_w30_hold } sh_posture42_hold = no sh_arm43_funds = yes sh_w30_ready = yes } stellarai_opportunity_ready = yes '
          'stellarai_science_lead_fleet_conversion = yes stellarai_should_rebuild_fleet = yes',
          'Check private budget dispatch')
+    from prepare_war94 import GOALS, GATE, check_war_files
+    for path in (GOALS,):
+        need([n for n in layers if 'mod/'+n+'/'+path in entries]==['local_3610149307','sihai_local80'],
+             'Review Stellar war file provider '+path)
+    effective={}
+    for layer in layers:
+        prefix='mod/'+layer+'/'
+        for path,data in entries.items():
+            if path.startswith(prefix+'common/war_goals/') and path.endswith('.txt'):
+                effective[path[len(prefix):]]=data.decode('utf-8-sig')
+    need([n for n in layers if 'mod/'+n+'/'+GATE in entries]==['local_3610149307'],
+         'Shared strength gate must stay with Stellar')
+    check_war_files(effective)
     print('Two private readiness inputs, both requiring fresh Stellar data and solvency.')
 
 

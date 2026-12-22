@@ -15,6 +15,7 @@ import re
 from pathlib import Path
 
 from prepare_stellar90 import standalone_readiness
+from prepare_war94 import GOALS, STOCK
 from prepare_subject91 import subject_files
 from prepare_covert46 import prepare as covert
 from prepare_dpefix80 import prepare as political
@@ -53,13 +54,13 @@ def build(game, ws, preset):
         names.extend(['四海 AI • Sihai (单机)', '四海 AI • Stellar AI 协作'])
         print('接着启用同版四海本体和 Stellar 协作包，最后放生成项。不要叠加其他生成配置。')
         files = standalone_readiness(game,ws)
-        need(set(files)=={'common/scripted_effects/111_stellarai_aid_effects.txt',
+        need(set(files)=={GOALS,STOCK,'common/scripted_effects/111_stellarai_aid_effects.txt',
                           'common/scripted_variables/stellarai_vars_diplomacy.txt',
                           'common/scripted_variables/stellarai_vars_fleet.txt',
                           'common/scripted_triggers/stellarai_strategy_triggers.txt',
                           'common/scripted_triggers/stellarai_reactive_triggers.txt',
                           'common/scripted_triggers/sihai_mask80_route.txt'},'Stellar 补丁范围变化')
-        print('停用按他国库存自动补足的援助，收紧军情判断，统一舰队成本估算，减弱军力对外交评价的影响。')
+        print('停用按他国库存自动补足的援助，收紧军情判断，统一舰队成本估算，减弱军力对外交评价的影响。仅为已批准的同一征服目标加权。')
         return package_files(preset,roots,names,files)
     if preset != 'covert':
         fix = read(roots[-1], 'descriptor.mod')
@@ -91,7 +92,7 @@ def package_files(preset,roots,names,files):
                   'dependencies={\n'+deps+'}\n')
     package = {}
     for rel, text in files.items():
-        need(re.fullmatch(r'(?:events|common)(?:/[A-Za-z0-9_]+)+\.txt',rel), '未审核路径 '+rel)
+        need((preset=='stellar' and rel==GOALS) or re.fullmatch(r'(?:events|common)(?:/[A-Za-z0-9_]+)+\.txt',rel), '未审核路径 '+rel)
         # The DPE recipe also supplies a VER input. If a provider already
         # supplies that exact script, keep it in its original location only.
         source = next((r for r in reversed(roots) if (r / rel).is_file()),None)

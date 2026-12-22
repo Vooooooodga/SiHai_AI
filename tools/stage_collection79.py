@@ -159,6 +159,9 @@ def stage(game,ws,dest,political=False,dpe_fix=False,residence=None,trace_diplom
          'Review private CCO discredit cost')
     entries[gate]=entries[gate].replace(old,b'has_available_spy_power >= 50')
     mask=private_readiness(ws/WORKSHOP['Stellar'])
+    if not political:
+        from prepare_war94 import STOCK, stock_fallback
+        mask[STOCK]=stock_fallback(game)
     need(not (mask.keys() & paths),'Duplicate Stellar readiness provider')
     for name,script in mask.items():
         entries['mod/sihai_local80/'+name]=script.encode()

@@ -85,6 +85,7 @@ END {
   day=substr($0,RSTART+1,RLENGTH-1); sub(/\].*/, "", day)
   if (/\. SIHAI (START |NATIVE RESUME )/) {
     start=draw=cast=plan=expose=queue=vote=stellar=ver=dpe=veto=cancelled=reversed=fork=clash=0
+    objectives=ships=bound=wins=losses=0
     master=""
     created=proposed=partnerStart=unclear=gapCheck=freshReport=stillUnknown=deferred=matchEnd=legacyEnd=0
     nominate=matchFirst=matchFinish=otherFinish=matchedPeace=entered=urgent=edgeScored=0
@@ -96,6 +97,11 @@ END {
   if (/\. SIHAI REGISTER 0\.80\.11 first eligible AI$/) { registerAI=1; regDay=day }
   if (!segment) next
   last=day
+  if (/\. SIHAI MUSTER objective /) objectives++
+  if (/\. SIHAI MUSTER own launch observed /) ships++
+  if (/\. SIHAI WAR planned offensive bound /) bound++
+  if (/\. SIHAI WAR planned offensive won /) wins++
+  if (/\. SIHAI WAR planned offensive lost /) losses++
   if (/\. SIHAI92 CREATE /) created++
   if (/\. SIHAI92 CREATE nominated /) proposed++
   if (/\. SIHAI92 CREATE partner /) partnerStart++
@@ -155,6 +161,7 @@ END {
     printf "影子内阁 %d，犯罪企业 %d，附庸起源且已从属 %d，共同起源且已入联邦 %d，蜂群 %d，智械 %d。\n",shadow,crime,subj,fed,hive,machine
     if (!(small && commodore && normal && roster)) print "预设条件未全部确认，请先暂停核对。"
   }
+  printf "动员选定目标 %d，窗口内造舰完成 %d，同目标征服开战 %d，记胜 %d，记败 %d。各项独立计数，不能归因于评分。\n",objectives,ships,bound,wins,losses
   printf "战时状态写入 %d，紧急状态写入 %d，具名议和回执 %d，边疆评分 %d。\n",entered,urgent,matchedPeace,edgeScored
   printf "六类行动提名 %d，吻合阶段 %d，吻合结束 %d，其他结束 %d。吻合不代表行动由四海发起。\n",nominate,matchFirst,matchFinish,otherFinish
   if (created) {

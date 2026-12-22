@@ -1,6 +1,7 @@
 """Shared personal overlay for the isolated collection and the three-mod profile."""
 import json
 import re
+from prepare_war94 import conquest, stock_fallback, STOCK, check_war_files
 from prepare_dpe46 import block, compact, masked, need, read, subscription
 
 
@@ -97,6 +98,7 @@ def private_readiness(stellar):
     need(source.count(entry)==1 and 'sh_mask80_stellar' not in source,
          'Changed Stellar military budget')
     return {
+        **conquest(stellar),
         focus:source.replace(entry,entry+'    sh_mask80_stellar = yes\n    AND = { sh_mask80_route = yes sh_stellar_owner89 = yes has_country_flag = sh_w30_ship sh_mode30_muster = yes NOT = { has_country_flag = sh_w30_hold } sh_posture42_hold = no sh_arm43_funds = yes sh_w30_ready = yes }\n',1),
         'common/scripted_triggers/sihai_mask80_route.txt':"""sh_mask80_route = {
     has_country_flag = sh_stellar79
@@ -121,4 +123,6 @@ def standalone_readiness(game, ws):
     shared=shared_strategy(stellar)
     readiness=private_readiness(stellar)
     need(not shared.keys() & readiness.keys(),'Duplicate Stellar override')
-    return {**shared, **readiness}
+    files={**shared, **readiness, STOCK:stock_fallback(game)}
+    check_war_files(files)
+    return files
