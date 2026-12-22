@@ -294,7 +294,14 @@ sh_claim103_style = {
 # First claim only. The common rival gate also checks fleet intel and treaties.
 sh_claim108_initiative = {
     sh_claim103_style = yes
-    has_rival = $PEER$
+    OR = {
+        has_rival = $PEER$
+        AND = {
+            has_intel = { who = $PEER$ intel = relative_fleet }
+            NOT = { has_stale_intel = { who = $PEER$ intel = relative_fleet } }
+            relative_power = { who = $PEER$ category = fleet value = overwhelming }
+        }
+    }
     NOR = { has_research_agreement = $PEER$ is_guaranteeing = $PEER$ }
 }
 sh_claim103_repeat = {
@@ -316,7 +323,7 @@ sh_claim70_rival = {
     has_communications = prev
     prev = {
         has_communications = prev
-        OR = { has_rival = prev sh_claim103_repeat = { PEER = prev } }
+        OR = { has_rival = prev sh_claim103_repeat = { PEER = prev } AND = { NOT = { has_country_flag = sh_incoming_claim@prev } sh_claim108_initiative = { PEER = prev } } }
         NOT = { has_country_flag = sh_lost_to@prev }
         has_intel = { who = prev intel = relative_fleet }
         NOT = { has_stale_intel = { who = prev intel = relative_fleet } }
@@ -357,7 +364,7 @@ sh_counterclaim = {
         has_communications = prev
         prev = {
             has_communications = prev
-            OR = { has_rival = prev sh_claim103_repeat = { PEER = prev } }
+            OR = { has_rival = prev sh_claim103_repeat = { PEER = prev } AND = { NOT = { has_country_flag = sh_incoming_claim@prev } sh_claim108_initiative = { PEER = prev } } }
             NOT = { has_country_flag = sh_lost_to@prev }
             has_intel = { who = prev intel = relative_fleet }
             NOT = { has_stale_intel = { who = prev intel = relative_fleet } }

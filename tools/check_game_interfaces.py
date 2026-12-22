@@ -1975,7 +1975,7 @@ def check_reports(base, local, events, links, ids, docs):
     pieces(triggers['sh_site70_build'],'NOT = { has_country_flag = sh_site63_guide_claim }')
     for typ in ('post','colony','mega'):
         pieces(triggers['sh_site70_contest'],'has_country_flag = sh_site63_guide_'+typ)
-    pieces(triggers['sh_claim108_initiative'],'sh_claim103_style = yes has_rival = $PEER$',
+    pieces(triggers['sh_claim108_initiative'],'sh_claim103_style = yes OR = { has_rival = $PEER$ AND = { has_intel = { who = $PEER$ intel = relative_fleet } NOT = { has_stale_intel = { who = $PEER$ intel = relative_fleet } } relative_power = { who = $PEER$ category = fleet value = overwhelming } } }',
            'NOR = { has_research_agreement = $PEER$ is_guaranteeing = $PEER$ }')
     pieces(triggers['sh_claim70_response'],'NOT = { has_claim = prev } sh_claim108_initiative = { PEER = prev }')
     pieces(triggers['sh_counterclaim'],'has_country_flag = sh_claim108_first@prev NOT = { has_claim = prev } sh_claim108_initiative = { PEER = prev }')
@@ -1989,7 +1989,7 @@ def check_reports(base, local, events, links, ids, docs):
     pieces(triggers['sh_claim103_repeat'],'sh_claim103_style = yes has_country_flag = sh_incoming_claim@$PEER$ has_country_flag = sh_repeated_claim@$PEER$',
            'has_truce = $PEER$','has_research_agreement = $PEER$','is_guaranteeing = $PEER$')
     pieces(triggers['sh_claim70_open'],'OR = { num_rivals > 0 sh_claim103_style = yes }','has_country_flag = sh_guard')
-    pieces(triggers['sh_claim70_rival'],'OR = { has_rival = prev sh_claim103_repeat = { PEER = prev } }')
+    pieces(triggers['sh_claim70_rival'],'OR = { has_rival = prev sh_claim103_repeat = { PEER = prev } AND = { NOT = { has_country_flag = sh_incoming_claim@prev } sh_claim108_initiative = { PEER = prev } } }')
     pieces(triggers['sh_counterclaim'],'AND = { has_rival = prev NOR = { has_country_flag = sh_claim70_bound has_country_flag = sh_site63_guide_claim }',
            'OR = { has_country_flag = sh_claim70_bound has_country_flag = sh_site63_guide_claim } has_country_flag = sh_claim70_peer@prev')
     pieces(triggers['sh_account28_rival'],'AND = { has_country_flag = sh_claim70_bound sh_claim103_repeat = { PEER = from } }')

@@ -112,13 +112,13 @@ def check(game, docs):
             scoreset=compact(block(new,field))
             split=field=='should_ai_propose' and kind!='defensive_pact'
             if split:
-                require('modifier={factor=0sh97_pair=yessh97_muster=yes}' in scoreset
+                require('modifier={factor=0.1sh97_pair=yessh97_muster=yes}' in scoreset
                         and 'sh97_harm=yessh97_muster=no' in scoreset and scoreset.count('sh97_muster=')==2,
-                        'Missing exclusive proposal veto '+kind)
+                        'Missing exclusive proposal discount '+kind)
             else:
                 require('sh97_muster' not in scoreset,'Unexpected disclosure or redundant veto')
                 if field=='should_ai_propose':
-                    require('modifier={factor=0sh97_pair=yessh97_harm=yes}' in scoreset,'Defensive proposal veto')
+                    require('modifier={factor=0.1sh97_pair=yessh97_harm=yes}' in scoreset,'Defensive proposal discount')
             require(scoreset.count('sh97_pair=yes')==3+int(split) and scoreset.count('sh97_harm=yes')==1
                     and scoreset.count('sh97_harm=no'+caution+'=yes')==1
                     and scoreset.count('sh97_harm=no'+caution+'=nosh97_constructive=yessh97_'+kind+'=yes')==1,
@@ -139,20 +139,12 @@ def check(game, docs):
             ix=text.find(token,pos)
             require(ix>=0,'Review '+name+' at '+token)
             pos=ix+len(token)
-    ordered('shv91_free','shv91_route=yes','shv79_voice=yes','sh_speaker=yes','sh_mode30_civil=yes',
-            'sh_urgent_front=no','sh_risk46={MONTHS=12}','sh_mask80_orders','sh_style79_closed=yes')
+    ordered('shv91_free','shv91_route=yes','shv79_voice=yes','is_subject=no','sh_mode30_civil=yes','sh_style79_closed=no')
     ordered('shv91_pair','has_truce=$PEER$','sh_sensitive_link={PEER=$PEER$}',
             'sh_hurt28_unresolved={PEER=$PEER$}','shv91_patron=yes','shv91_market={PEER=$PEER$}',
-            'INTEL=relative_fleet','INTEL=diplomatic_pacts','sh_trend_fresh={PEER=$PEER$INTEL=opinion_breakdown}',
-            '$PEER$={trust={who=prevvalue>=50}}','relative_power={who=$PEER$category=fleetvalue>equivalent}')
-    ordered('shv91_bid','has_country_flag=shv91_window','has_country_flag=shv91_target@from',
-            'shv91_free=yes','shv91_pair={PEER=from}')
-    annual=compact(block(read(ADDON,'events/sihai_vassals91.txt').split('id = sihaivassals.92')[0],'immediate'))
-    require(annual.count('random_neighbor_country=')==1 and 'shv91_pair={PEER=prev}' in annual
-            and 'flag=shv91_target@prevdays=195' in annual and 'flag=shv91_windowdays=180' in annual and 'flag=shv91_restdays=720' in annual,
-            'Review shortlist lifetime or scope')
-    require('from = { has_country_flag = shv91_window has_country_flag = shv91_target@root }' in ' '.join(data.split()),
-            'Do not treat unrelated new subjects as matches')
+            'INTEL=relative_fleet','INTEL=diplomatic_pacts','relative_power={who=$PEER$category=fleetvalue>equivalent}')
+    require(compact(checks['shv91_bid'])=='exists=fromshv91_free=yesshv91_pair={PEER=from}', 'Review direct proposal')
+    require(not any(k in compact(checks['shv91_pair']) for k in ('trust=', 'opinion_breakdown', 'has_embassy=')), 'Duplicate approval')
     diplomacy=read(game,'common/intel_categories/01_intel_diplomacy.txt')
     require('from={trust={who=rootvalue<50}}' in bid and
             'trust - Checks the country' in read(docs,'triggers.log'),
@@ -181,38 +173,14 @@ def check(game, docs):
     hooks = source(common/'on_actions/00_on_actions.txt')
     receipts={re.search(r'\bid = sihaivassals\.(\d+)',body)[1]: compact(body)
               for k,body in top(data) if k=='country_event'}
-    require('flag=shv81_observeddays=195' in annual and
-            'trigger={has_country_flag=shv81_observed}' in receipts['96'] and
-            'every_relation={limit={has_country_flag=shv100_reviewhas_country_flag=shv91_target@root'
-            'shv79_voice=yessh_trend_fresh={PEER=rootINTEL=diplomatic_pacts}'
-            'NOT={root={has_overlord=prev}}}remove_country_flag=shv91_window'
-            'remove_country_flag=shv100_reviewremove_country_flag=shv91_target@root' in receipts['96']
-            and not any(k in receipts['96'] for k in ('shv91_rest','shv100_tried','random_','set_timed_')),
-            'Only withdraw a current same-peer bid visible to its owner')
-    require('on_war_beginning={events={sihaivassals.93sihaivassals.96}}' in compact(data)
-            and 'on_war_entered={events={sihaivassals.93sihaivassals.96}}' in compact(data)
-            and 'on_becoming_subject={events={sihaivassals.92sihaivassals.94sihaivassals.96}}' in compact(data),
-            'Review proposer interruption hooks')
-    for n in ('93','94'):
-        require('trigger={OR={has_country_flag=shv91_windowhas_country_flag=shv100_review}}'
-                'immediate={remove_country_flag=shv91_windowremove_country_flag=shv100_review' in receipts[n]
-                and 'shv91_rest' not in receipts[n] and 'set_timed_country_flag' not in receipts[n],
-                'Interruption must revoke the preference without a new draw')
-    require('remove_country_flag=shv91_target@rootremove_country_flag=shv100_review' in receipts['92']
-            and 'flag=shv100_reviewdays=195}country_event={id=sihaivassals.95days=181scopes={from=prev}}' in annual
-            and 'modifier={factor=0.5root={has_country_flag=shv100_tried@prev}}' in annual,
-            'Review terminal receipt and next-draw weight')
-    follow=receipts['95']
-    require('trigger={has_country_flag=shv100_review}immediate={remove_country_flag=shv100_reviewremove_country_flag=shv91_window' in follow
-            and 'exists=fromfrom={has_overlord=root}' in follow
-            and 'else_if={limit={exists=fromshv91_free=yesshv91_pair={PEER=from}}' in follow
-            and 'flag=shv100_tried@fromdays=1080' in follow
-            and not any(x in follow for x in ('random_', 'country_event=', 'shv91_rest', 'add_opinion','add_loyalty')),
-            'Review bounded observation without attribution')
-    for name in ('on_war_beginning','on_war_entered','on_yearly_pulse_country','on_agreement_change_accepted','on_becoming_subject'):
+    require('on_becoming_subject={events={sihaivassals.92}}' in compact(data)
+            and 'has_overlord=from' in receipts['92'] and 'remove_country_flag=shv100_review' in receipts['95']
+            and not any(k in compact(data) for k in ('flag=shv91_target@','flag=shv91_rest','random_neighbor_country=', 'id=sihaivassals.95days=')),
+            'Unexpected new subject polling or invalid receipt')
+    for name in ('on_yearly_pulse_country','on_agreement_change_accepted','on_becoming_subject'):
         require(name+' = {' in hooks and name+' = {' in data, name)
     events = re.findall(r'(?m)^(?:country|agreement)_event = \{\s*id = (sihaivassals\.\d+)',data)
-    require(len(events) == len(set(events)) == 11 and
+    require(len(events) == len(set(events)) == 7 and
             set(events) == set(re.findall(r'\bsihaivassals\.\d+',data)), 'Event references')
     for name in ('shv80_file','shv80_topic'):
         calls = re.findall(name+r' = \{ CLAUSE = (\w+)',data)
@@ -244,7 +212,7 @@ def check(game, docs):
     require(ADDON.with_suffix('.mod').read_text() == desc+'path="mod/sihai_vassals"\n', 'Descriptor mismatch')
     core_name, = re.findall(r'(?m)^name=(".+")$',(CORE/'descriptor.mod').read_text())
     require(core_name in desc, 'Core dependency')
-    print(f'4.6.2: {len(pairs)} term/value pairs, {len(events)} events, 5 callback types, {len(refs)} core calls, 5 petitions, {len(loc)} bilingual keys.')
+    print(f'4.6.2: {len(pairs)} term/value pairs, {len(events)} events, 3 callback types, {len(refs)} core calls, 5 petitions, {len(loc)} bilingual keys.')
     print('Static references only. No claim of live delivery or accepted renegotiation.')
 
 

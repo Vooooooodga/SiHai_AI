@@ -340,7 +340,7 @@ country_event = {
                     limit = { has_country_flag = sh_claim108_first@from }
                     log = "SIHAI108 CLAIM first observed"
                 }
-                if = {
+                else_if = {
                     limit = { NOT = { has_rival = from } }
                     log = "SIHAI103 CLAIM repeat observed \\[This.GetName] / \\[From.GetName]"
                 }

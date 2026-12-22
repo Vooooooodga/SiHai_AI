@@ -116,8 +116,8 @@ def check_muster(core, adapter):
     expect(gate('pair'), 'is_neighbor_of = prev.target sh78_focus = { PEER = prev.target }')
     expect(section(adapter,'common/scripted_triggers/sihai_partner79.txt','sh79_interest'),
            'sh78_focus = { PEER = $PEER$ }')
-    expect(commit, 'OR = { has_country_flag = shv91_window has_country_flag = shv100_review } } '
-           'remove_country_flag = shv91_window remove_country_flag = shv100_review')
+    if 'shv91_' in commit or 'shv100_' in commit:
+        raise ValueError('Military commitment must not manage subject proposals')
     expect(gate('live'), 'has_spynetwork_flag = sh78_nominated', 'sh78_pair = yes')
     expect(gate('objective'), 'sh_mode30_muster = yes has_country_flag = sh_w30_target@prev.target '
            'has_claim = prev.target NOR = { has_country_flag = sh_w30_hold has_truce = prev.target }')
@@ -284,6 +284,8 @@ def check_final_menus(game, root, order):
         return body
 
     for key in ('sh109_mask_raid', 'sh109_mask_aid'):
+        if re.search(r'\b(?:sh78_window|sh79_partner|sh_w30_committed|sh_watch|sh_observing|has_resource|has_monthly_income)\b', policies[key]):
+            raise ValueError('Unrelated veto or duplicate cost in '+key)
         parts = list(top(policies[key]))
         if len(parts) != 1 or parts[0][0] != 'weight' or direct(policies[key]).strip():
             raise ValueError('Unexpected weight wrapper for '+key)

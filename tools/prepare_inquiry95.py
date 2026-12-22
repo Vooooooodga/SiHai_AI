@@ -96,26 +96,17 @@ def indirect_pressure(entries):
     need(compact(aid)=='covert_fleet_support_policy={weight={base=150modifier={owner={is_neighbor_of=root.target}add=50}}}',
          'Review upstream covert fleet policy')
     # The network targets a beneficiary for CCO, but a victim for EED.
-    # Existing nominations and active investigations take precedence.
+    # Score this network. The operation owns its cost and eligibility.
     common="""
             sh_mask80_ready = yes
             has_communications = root.target
             sh_deficit = no
             NOT = { has_valid_civic = civic_inwards_perfection }
-            NOR = {
-                has_country_flag = sh78_window
-                has_country_flag = sh79_partner
-                has_country_flag = sh_w30_committed
-                has_country_flag = sh_watch
-                has_country_flag = sh_observing
-            }
 """
     raid="""
             is_pacifist = no
             has_rival = root.target
             NOT = { has_truce = root.target }
-            has_resource = { type = influence amount >= 180 }
-            has_monthly_income = { resource = energy value >= 12 }
 """
     relief="""
             NOR = {
@@ -124,9 +115,6 @@ def indirect_pressure(entries):
                 sh_attribution = { PEER = root.target }
                 has_country_flag = sh_incoming_claim@root.target
             }
-            has_resource = { type = alloys amount >= 2000 }
-            has_resource = { type = influence amount >= 225 }
-            has_monthly_income = { resource = energy value >= 5 }
             has_intel = { who = root.target intel = diplomatic_pacts }
             NOT = { has_stale_intel = { who = root.target intel = diplomatic_pacts } }
             any_rival_country = {

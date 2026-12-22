@@ -84,16 +84,11 @@ def subject_offer91(game, entries):
         need(pair.count(test)==1,'Review fleet check in subject offer')
         pair=pair.replace(test,'')
     need('relative_power' not in pair and 'relative_fleet' not in pair and
-         'sh_trend_fresh={PEER=$PEER$INTEL=opinion_breakdown}$PEER$={trust={who=prevvalue>=50}}' in compact(pair),
+         'trust=' not in compact(pair) and 'INTEL=diplomatic_pacts' in compact(pair),
          'Review pre-proposal intelligence boundaries')
     inquiry="""                AND = {
                     has_stale_intel = { who = $PEER$ intel = relative_fleet }
                     $PEER$ = { sh_028_active = yes }
-                    NOR = {
-                        has_country_flag = shv91_rest
-                        has_country_flag = shv91_window
-                        has_country_flag = shv100_review
-                    }
                     shv91_route = yes
                     has_country_flag = sh_mode30_valid
                     check_variable = { which = sh_mode30 value = 0 }

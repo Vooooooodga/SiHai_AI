@@ -1,11 +1,33 @@
-# Called only by the espionage add-on's new-game draw. No weights,
-# country names, external identifiers, messages or visible modifiers.
+# Only the original single-player day-three event calls this effect.
+# Test eligibility before drawing. Exactly one branch can draw a country.
 sh_mask80_pick = {
-    random_country = {
-        limit = { sh_mask80_eligible = yes }
-        set_country_flag = sh_mask80_cast
-        log = "SIHAI80 CAST assigned"
+    if = {
+        limit = { any_country = { sh_mask80_preferred = yes } }
+        random_country = {
+            limit = { sh_mask80_preferred = yes }
+            sh_mask80_assign = yes
+            log = "SIHAI113 CAST preferred"
+        }
     }
+    else_if = {
+        limit = { any_country = { sh_mask80_eligible = yes } }
+        random_country = {
+            limit = { sh_mask80_eligible = yes }
+            weights = {
+                base = 1
+                modifier = { factor = 3 OR = { has_valid_civic = civic_cutthroat_politics has_valid_civic = civic_police_state } }
+                modifier = { factor = 2 OR = { is_xenophobe = yes is_authoritarian = yes } }
+                modifier = { factor = 0.25 OR = { is_pacifist = yes has_valid_civic = civic_inwards_perfection } }
+            }
+            sh_mask80_assign = yes
+            log = "SIHAI113 CAST reserve"
+        }
+    }
+    else = { log = "SIHAI113 CAST no eligible empire" }
+}
+sh_mask80_assign = {
+    set_country_flag = sh_mask80_cast
+    log = "SIHAI80 CAST assigned"
 }
 # Shared by the annual meeting and one review of a named public partner.
 # A known neighbour outside our federation is sufficient reason to build reserves.

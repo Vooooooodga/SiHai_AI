@@ -3,20 +3,9 @@
 shv91_free = {
     shv91_route = yes
     shv79_voice = yes
-    sh_speaker = yes
+    is_subject = no
     sh_mode30_civil = yes
-    sh_free = yes
-    sh_urgent_front = no
-    sh_rationing = no
-    NOT = { sh_risk46 = { MONTHS = 12 } }
-    NOR = {
-        has_country_flag = sh_domestic78_recent
-        has_country_flag = sh_contract_rest
-        has_country_flag = sh_w30_committed
-        has_country_flag = sh_mask80_orders
-        has_country_flag = sh_n71_committed
-        sh_style79_closed = yes
-    }
+    sh_style79_closed = no
 }
 
 # Both paths are recalculated for the same neighbour at proposal time.
@@ -59,26 +48,15 @@ shv91_pair = {
     }
     sh_trend_fresh = { PEER = $PEER$ INTEL = relative_fleet }
     sh_trend_fresh = { PEER = $PEER$ INTEL = diplomatic_pacts }
-    # Match 4.6.2's recipient-side trust veto before spending a 720-day
-    # shortlist cycle. Require current opinion details for this preference.
-    sh_trend_fresh = { PEER = $PEER$ INTEL = opinion_breakdown }
-    $PEER$ = { trust = { who = prev value >= 50 } }
     relative_power = { who = $PEER$ category = fleet value > equivalent }
     $PEER$ = { is_country_type = default is_subject = no is_at_war = no }
-    OR = {
-        has_embassy = $PEER$
-        has_valid_civic = civic_feudal_realm
-        has_valid_civic = civic_franchising
-        has_active_tradition = tr_diplomacy_diplomatic_networking
-    }
+
 }
 
 # The local action overlay calls only this trigger. The native trust veto
 # stays in place and the recipient's acceptance calculation is unchanged.
 shv91_bid = {
     exists = from
-    has_country_flag = shv91_window
-    has_country_flag = shv91_target@from
     shv91_free = yes
     shv91_pair = { PEER = from }
 }

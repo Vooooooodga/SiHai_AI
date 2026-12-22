@@ -2,7 +2,7 @@
 # Only inspect the selected local test. No game or Steam commands.
 set -eu
 base="${0:A:h}"
-runs="${base:h}/SihaiAI_08017_Runs"
+runs="${base:h}/SihaiAI_100_Runs"
 [[ ! -L "$runs" ]] || { print '未读取链接目录。'; exit 1; }
 trials=("$runs"/Test.????????(/Nom))
 # Original path used before separating the userdir from the Finder folder.
@@ -94,6 +94,7 @@ END {
     earlyStart=($0 ~ /\. SIHAI START / && day ~ /^2200\./)
     earlyLab=earlyHome=earlyEdge=earlyExchange=earlyUnset=earlyResearch=earlyFrontier=0
     pickLab=pickHome=pickEdge=pickExchange=earlySigned=earlyApproved=earlyInvalid=aidInvalid=0
+    pref113=reserve113=empty113=0
     grant112=aid112=edge112=0
     blocked111=raid111=raidEmpty111=aid111=aidEmpty111=0
     refused110=obs0x0=obs0x1=obs0x2=obs1x0=obs1x1=obs1x2=obs1x3=obs2x0=obs2x1=obs2x2=obs2x3=obs2x4=obs2x5=obs2x6=obs2x7=obs2x8=obs3x0=obs3x1=obs3x2=0
@@ -114,10 +115,10 @@ END {
     nominate=matchFirst=matchFinish=otherFinish=matchedPeace=entered=urgent=edgeScored=0
     scheduled=small=commodore=normal=roster=shadow=crime=subj=fed=hive=machine=probe=blocked=baseline=review=pacts=empty=0
     segment++
-    start=($0 ~ /\. SIHAI START 0\.80\.17 single player$/)
+    start=($0 ~ /\. SIHAI START 1\.0\.0 single player$/)
     registerAI=(start && day==regDay && segment==1)
   }
-  if (/\. SIHAI REGISTER 0\.80\.17 first eligible AI$/) { registerAI=1; regDay=day }
+  if (/\. SIHAI REGISTER 1\.0\.0 first eligible AI$/) { registerAI=1; regDay=day }
   if (!segment) next
   last=day
   if (/\. SIHAI109 AID war invalidated$/) aidInvalid++
@@ -295,6 +296,9 @@ END {
   if (/\. SIHAI VASSALS80 amendment reversed$/) reversed++
   if (/\. SIHAI86 CAST scheduled once$/) scheduled++
   if (/\. SIHAI80 CAST new game draw completed$/) draw++
+  if (/\. SIHAI113 CAST preferred$/) pref113++
+  if (/\. SIHAI113 CAST reserve$/) reserve113++
+  if (/\. SIHAI113 CAST no eligible empire$/) empty113++
   if (/\. SIHAI80 CAST assigned$/) cast++
   if (/\. SIHAI84 VER domestic priority considered$/) fork++
   if (/\. SIHAI84 DPE interspecies crisis observed$/) clash++
@@ -382,7 +386,8 @@ END {
   printf "抽签完成 %d，选中 %d，秘密备战计划 %d，曝光 %d。\n",draw,cast,plan,expose
   if (!(start && registerAI)) print "未确认本版新局和 AI 登记。"
   else if (draw==0) printf "开局授权 %d 次，尚未记录分配完成。请在第 4 天后复查，已切观察者可继续记录其他行为。\n",scheduled
-  else if (draw!=1 || scheduled!=1 || cast!=1) print "未确认仅一名潜伏者，候选不足或记录异常时不能用作身份测试。"
+  else if (empty113==1 && cast==0 && draw==1 && scheduled==1 && pref113+reserve113==0) print "无合格的独立常规电脑帝国，未分配潜伏者。"
+  else if (draw!=1 || scheduled!=1 || cast!=1 || pref113+reserve113!=1 || empty113!=0) print "未确认仅一名潜伏者，候选不足或记录异常时不能用作身份测试。"
   print "按最近一局日志计数。零次可能尚未触发，计划不代表已造舰。"
 }' "$logs/game.log"
 exit "$result"

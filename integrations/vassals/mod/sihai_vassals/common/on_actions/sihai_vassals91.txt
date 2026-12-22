@@ -1,4 +1,1 @@
-on_yearly_pulse_country = { events = { sihaivassals.91 } }
-on_becoming_subject = { events = { sihaivassals.92 sihaivassals.94 sihaivassals.96 } }
-on_war_beginning = { events = { sihaivassals.93 sihaivassals.96 } }
-on_war_entered = { events = { sihaivassals.93 sihaivassals.96 } }
+on_becoming_subject = { events = { sihaivassals.92 } }

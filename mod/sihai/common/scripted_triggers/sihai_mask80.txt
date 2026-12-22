@@ -7,6 +7,11 @@ sh_mask80_eligible = {
     is_gestalt = no
     is_homicidal = no
     NOT = { has_country_flag = sh_mask80_cast }
+    # A day-one observer switch does not turn the original player into a candidate.
+    NOT = { is_same_value = root }
+}
+sh_mask80_preferred = {
+    sh_mask80_eligible = yes
     OR = {
         has_valid_civic = civic_shadow_council
         has_valid_civic = civic_criminal_heritage

@@ -349,7 +349,7 @@ sh_c71_sites = {
                             limit = { NOT = { has_country_flag = sh_incoming_claim@prev } }
                             log = "SIHAI108 CLAIM first candidate"
                         }
-                        if = {
+                        else_if = {
                             limit = { NOT = { has_rival = prev } }
                             log = "SIHAI103 CLAIM repeat candidate \\[This.GetName] / \\[Prev.GetName]"
                         }

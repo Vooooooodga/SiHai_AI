@@ -6,7 +6,7 @@ FILE='common/scripted_triggers/sihai_treaties97.txt'
 # Acceptance points, then proposal factors. Only one row can apply to a pair.
 # Harm, caution, constructive motive. A normal case keeps the upstream score.
 TREATIES={
-    'defensive_pact':        ((-35,0), (-20,0.25), (12,1.25)),
+    'defensive_pact':        ((-35,0.1), (-20,0.25), (12,1.25)),
     'non_aggression_pact':   ((-8,0.5),(-3,0.8),   (8,1.15)),
     'commercial_pact':       ((-18,0.25),(-8,0.6), (8,1.2)),
     'research_agreement':    ((-22,0.25),(-12,0.5),(10,1.2)),
@@ -156,11 +156,11 @@ def treaty_scores(source, merged):
         tests=('sh97_harm = yes',f'sh97_harm = no {caution} = yes',
                f'sh97_harm = no {caution} = no sh97_constructive = yes sh97_{kind} = yes')
         accept=propose=''
-        # Defensive proposals already have factor zero under a claim.
+        # Reduce new offers toward an active military target, never veto.
         # Split the other harm rows without changing any acceptance score.
-        split=scores[0][1]!=0
+        split=kind!="defensive_pact"
         if split:
-            propose+='\n        modifier = { factor = 0 sh97_pair = yes sh97_muster = yes }'
+            propose+='\n        modifier = { factor = 0.1 sh97_pair = yes sh97_muster = yes }'
         for (points,factor),test in zip(scores,tests):
             gate='sh97_pair = yes '+test
             # Expanded Mods Base already rewards a corporate recipient.

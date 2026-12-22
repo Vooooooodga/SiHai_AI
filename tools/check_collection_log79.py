@@ -13,7 +13,7 @@ MASTER = re.compile(r'^SIHAI MASTER (?:develop|mobilize|war|recover|emergency)\b
 
 
 # Keep descriptor recognition and the casting requirement in sync.
-CAST_VERSIONS = tuple(f'0.80.{patch}' for patch in range(2, 18))
+CAST_VERSIONS = tuple(f'0.80.{patch}' for patch in range(2, 18)) + ('1.0.0',)
 VERSIONS = ('0.79.0','0.80.0','0.80.1') + CAST_VERSIONS
 
 
@@ -74,7 +74,11 @@ def last_campaign(game, version):
     print('秘密身份抽签完成', draws, '选中', assigned, '（读档不重抽）')
     draw_ok = True
     if fresh and version in CAST_VERSIONS:
-        draw_ok = draws == 1 and (assigned == 1 if version in ('0.80.11','0.80.12','0.80.13','0.80.14','0.80.15','0.80.16','0.80.17') else assigned in (1, 2))
+        draw_ok = draws == 1 and (assigned == 1 if version in ('0.80.11','0.80.12','0.80.13','0.80.14','0.80.15','0.80.16','0.80.17','1.0.0') else assigned in (1, 2))
+        if version == '1.0.0':
+            route = [counts['SIHAI113 CAST '+key] for key in ('preferred','reserve','no eligible empire')]
+            draw_ok = draw_ok and sum(route[:2]) == 1 and route[2] == 0 and counts['SIHAI86 CAST scheduled once'] == 1
+            print('选角记录（优先、后备、无合格帝国）', *route)
         if not draw_ok:
             print('缺少可验收的身份分配证据。抽签完成也可能没有合格候选。')
     print('Stellar 首次或中断后刷新', total('SIHAI79 STELLAR planning active'),
@@ -96,7 +100,7 @@ def last_campaign(game, version):
         print(tag, total(tag))
     # Never infer an outcome from another stage or assign an observed
     # third-party operation to us without a matching acknowledgement.
-    if version in ('0.80.6','0.80.7','0.80.8','0.80.9','0.80.10','0.80.11','0.80.12','0.80.13','0.80.14','0.80.15','0.80.16','0.80.17'):
+    if version in ('0.80.6','0.80.7','0.80.8','0.80.9','0.80.10','0.80.11','0.80.12','0.80.13','0.80.14','0.80.15','0.80.16','0.80.17','1.0.0'):
         stages = {
             '边疆': ('86 EDGE admitted','86 EDGE scored',' PRIORITY frontier'),
             '谍报': ('78 COVERT nominated','86 COVERT matched chapter','86 COVERT matched finished'),
@@ -108,11 +112,11 @@ def last_campaign(game, version):
                          '99 MASK standby conditions changed','99 MASK standby interrupted'),
             '复议': ('80 RATIFY democracy queued 75d','80 RATIFY democracy approved after review'),
         }
-        if version in ('0.80.13','0.80.14','0.80.15','0.80.16','0.80.17'):
+        if version in ('0.80.13','0.80.14','0.80.15','0.80.16','0.80.17','1.0.0'):
             stages['调查受阻，可重叠'] = ('93 BLOCK state','105 BLOCK hold','105 BLOCK inputs','105 BLOCK deficit','105 BLOCK runway')
             stages['项目期间通过初筛、宿敌获核实提名'] = ('105 CHECK project','105 CHECK rival')
         print('阶段分别计数，缺记录不能判定执行失败，非同一对象的因果追踪。')
-        if version in ('0.80.14','0.80.15','0.80.16','0.80.17'):
+        if version in ('0.80.14','0.80.15','0.80.16','0.80.17','1.0.0'):
             stages['双向通行初见、商业复核、科研复核、中断、协议失效'] = tuple('106 ASSEMBLY '+x for x in ('mutual access observed','retained trade and access','retained research and access','interrupted','treaty lost'))
             stages['仅动用现役舰队'] = ('106 MASK existing fleet only',)
             stages['邻国首个限制或合格，按次统计'] = tuple('107 FRONTIER '+x for x in ('unclaimed','treaty','missing_intel','insufficient_power','motive_cost_or_law','eligible'))
@@ -120,7 +124,7 @@ def last_campaign(game, version):
             values=[total('SIHAI'+tag) for tag in tags]
             absent=[tag.strip() for tag,n in zip(tags,values) if not n]
             print(label,values,'缺少记录',absent or '无')
-        if version in ('0.80.11','0.80.12','0.80.13','0.80.14','0.80.15','0.80.16','0.80.17'):
+        if version in ('0.80.11','0.80.12','0.80.13','0.80.14','0.80.15','0.80.16','0.80.17','1.0.0'):
             print('谍报定向复核、公开曝光、AI 收到警戒、玩家通知记录',
                   [total(k) for k in ('SIHAI81 MASK targeted review','SIHAI MASK80 preparations exposed',
                                      'SIHAI81 MASK caution received','SIHAI MASK80 player report')])
@@ -157,9 +161,9 @@ def last_campaign(game, version):
             print('军情缺口、安排复核、复核时有效、仍未知、新增暂缓',
                   [total('SIHAI92 GAP '+key) for key in ('recorded','scheduled','current','still_unknown','deferred')])
             print('相符只代表同一行动创建时符合提名。无法确认由哪个模组选中，结案也不保证取得情报。')
-        elif version in ('0.80.11','0.80.12','0.80.13','0.80.14','0.80.15','0.80.16','0.80.17'):
+        elif version in ('0.80.11','0.80.12','0.80.13','0.80.14','0.80.15','0.80.16','0.80.17','1.0.0'):
             print('未见行动创建记录，不能确认创建时匹配或该补丁已加载。')
-        if version in ('0.80.11','0.80.12','0.80.13','0.80.14','0.80.15','0.80.16','0.80.17'):
+        if version in ('0.80.11','0.80.12','0.80.13','0.80.14','0.80.15','0.80.16','0.80.17','1.0.0'):
             print('候选邻国变化撤销附庸偏好',total('SIHAI81 SUBJECT peer interrupted'))
             print('谍报撤回、中断复查、撤回前匹配进行中行动',
                   [total('SIHAI81 COVERT '+key) for key in ('withdrawn','review interrupted','running match')])
@@ -170,21 +174,25 @@ def last_campaign(game, version):
                   [total('SIHAI101 VERIFY '+key) for key in ('superseded','posted ready','posted blocked')]
                   + [total('SIHAI79 PARTNER no posting observed deferred')])
             print('已派驻提名时符合调查条件，未核实引擎选择',total('SIHAI95 VERIFY ready'))
-            for name in ('commercial shortlist','patron shortlist','wartime withdrawal','demand accept scopes','demand decline scopes','same pair established'):
-                print('SIHAI91 SUBJECT '+name,total('SIHAI91 SUBJECT '+name))
-            print('提议国失去独立、期后已有关系、仍符合条件未成约、无法继续评估',
-                  [total('SIHAI100 SUBJECT '+key) for key in ('independence lost','relation at review','still eligible','unavailable')])
-            print('附庸意向、原版应答与同一对成立分别计数。未接受可能是超时，成立也可能来自战争。')
-        if version in ('0.80.10','0.80.11','0.80.12','0.80.13','0.80.14','0.80.15','0.80.16','0.80.17'):
+            if version == '1.0.0':
+                print('要求臣服的接受与拒绝', [total('SIHAI91 SUBJECT demand '+k+' scopes') for k in ('accept','decline')])
+                print('实际成立的附庸关系，含战争等其他成因',total('SIHAI91 SUBJECT established '))
+            else:
+                for name in ('commercial shortlist','patron shortlist','wartime withdrawal','demand accept scopes','demand decline scopes','same pair established'):
+                    print('SIHAI91 SUBJECT '+name,total('SIHAI91 SUBJECT '+name))
+                print('提议国失去独立、期后已有关系、仍符合条件未成约、无法继续评估',
+                      [total('SIHAI100 SUBJECT '+key) for key in ('independence lost','relation at review','still eligible','unavailable')])
+                print('附庸意向、原版应答与同一对成立分别计数。未接受可能是超时，成立也可能来自战争。')
+        if version in ('0.80.10','0.80.11','0.80.12','0.80.13','0.80.14','0.80.15','0.80.16','0.80.17','1.0.0'):
             print('年度经济管理范围，按次统计', {k:total('SIHAI90 OWNER '+k) for k in ('stellar','local')})
             reasons='alarm defence forecast busy restricted mandate readiness diplomacy task yard cooldown search'.split()
             print('年度备战首个阻断原因，search 表示进入目标筛选', {k:total('SIHAI90 CHECK '+k) for k in reasons})
             print('提名时符合调查补充预算条件，未核实拨款',total('SIHAI90 INQUIRY eligible at nomination'))
             print('年度仅动员',total('SIHAI90 MUSTER annual exclusive'))
-        if version in ('0.80.9','0.80.10','0.80.11','0.80.12','0.80.13','0.80.14','0.80.15','0.80.16','0.80.17'):
+        if version in ('0.80.9','0.80.10','0.80.11','0.80.12','0.80.13','0.80.14','0.80.15','0.80.16','0.80.17','1.0.0'):
             for name in ('98 MUSTER deferred','98 MUSTER interrupted','98 MUSTER preempted','98 MUSTER target invalid','98 MUSTER unready','98 MUSTER resumed','89 SUBJECT established','89 MUSTER eligible','89 MUSTER independent',' MUSTER objective',' MUSTER declined',' MUSTER pause','81 MUSTER paused launch','81 MUSTER resumed','81 MUSTER interrupted','81 MUSTER expired',' MUSTER eligibility lost',' MUSTER own launch observed',' WAR planned offensive bound',' WAR planned offensive won',' WAR planned offensive lost'):
                 print('SIHAI'+name,total('SIHAI'+name))
-        if version in ('0.80.8','0.80.9','0.80.10','0.80.11','0.80.12','0.80.13','0.80.14','0.80.15','0.80.16','0.80.17'):
+        if version in ('0.80.8','0.80.9','0.80.10','0.80.11','0.80.12','0.80.13','0.80.14','0.80.15','0.80.16','0.80.17','1.0.0'):
             for name in ('MASK public pact intent','MASK deferred domestic approved','COVERT inquiry budget only',
                          'RATIFY reciprocal passage submitted','RATIFY outbound use unconfirmed'):
                 print(name, total('SIHAI88 '+name))

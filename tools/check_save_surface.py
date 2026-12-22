@@ -856,6 +856,11 @@ def check(require_upgrade=False, candidate=None, baseline_version=None):
             retired.add(('country',old))
             legacy_reads = legacy_reads - {('remove','country',old)}
             print('  conditionally mapped .412 FROM to .31 selected human PREV, 1800 days. Live identity unverified.')
+        # Core no longer cancels the add-on's retired, timed shortlist.
+        # No core writer ever issued it. Pending add-on event .95 cleans it.
+        for key in ('shv91_window', 'shv100_review'):
+            if ('country',key) not in markers | flags and ('has','country',key) not in reads:
+                legacy_reads = legacy_reads - {(action,'country',key) for action in ('has','remove')}
         if version not in ('0.25.0', '0.26.0', '0.27.2'):
             require(queued <= pending and args <= bindings, label + ' lost delay or argument')
             if version != '0.28.0':
@@ -1003,6 +1008,8 @@ def check(require_upgrade=False, candidate=None, baseline_version=None):
         ('0.80.13 candidate', 'a7b1955'),
         ('0.80.14 candidate', '7c6bed5'),
         ('0.80.15 candidate', '3428908'),
+        ('0.80.16 candidate', 'cbd113e'),
+        ('0.80.17 candidate', '127af65'),
     ]
     failed = []
     checked = 0

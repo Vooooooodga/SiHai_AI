@@ -83,9 +83,9 @@ def check_owners(base):
     need('sh_sensitive_link={PEER=$PEER$}}OR={sh103_verify_terms={PEER=$PEER$}AND={' in interest
          and 'sh_trend_fresh={PEER=$PEER$INTEL=relative_fleet}relative_power={who=$PEER$category=fleetvalue>equivalent}' in terms
          and 'trust=' not in terms and 'shv91_bid=' not in terms
-         and 'has_stale_intel={who=$PEER$intel=opinion_breakdown}' in terms
+         and 'has_stale_intel={who=$PEER$intel=diplomatic_pacts}' in terms
          and '$PEER$={sh_028_active=yes}' in terms
-         and 'sh_trend_fresh={PEER=$PEER$INTEL=opinion_breakdown}$PEER$={trust={who=prevvalue>=50}}' in unique('shv91_pair'),
+         and 'trust=' not in unique('shv91_pair') and 'shv91_window' not in unique('shv91_bid'),
          '外交调查或附庸信任检查不一致')
     # Verify the flattened player files, independently of observer traces.
     direction = unique('sh_mask87_direction')
