@@ -584,6 +584,32 @@ def check_scopes(mod, docs, base):
     for (loc,key,typ),(origin,allowed) in sorted(problems.items()):
         print('%s:%d'%loc,key,typ,'expected',allowed,'at',origin)
     print('Scope mismatches requiring review:',len(problems))
+    # Local test presets can also assign country flags on generation.
+    # Match the declaration to the nation that actually references it.
+    registry=mod/'common/prescripted_flags/sihai_test85.txt'
+    if registry.exists():
+        from prepare_owners80 import spans
+        from prepare_dpe46 import compact
+        templates={}
+        for path in (mod/'prescripted_countries').glob('*.txt'):
+            raw=source(path)
+            for key,i,j in spans(raw):
+                if key in templates:
+                    raise ValueError('Duplicate country template '+key)
+                templates[key]=raw[i:j]
+        for line in source(registry).splitlines():
+            if not line.strip():
+                continue
+            match=re.fullmatch(r'sh_test85_(\w+)=\{flags=\{(sh_seen85_\1)\}\}',compact(line))
+            if not match:
+                raise ValueError('Review test empire flag declaration')
+            name,flag=match.groups()
+            template=templates.get(name,'')
+            if (not re.search(r'(?m)^\s*flag\s*=\s*sh_test85_'+re.escape(name)+r'\s*$',template)
+                    or 'spawn_enabled=always' not in compact(template)):
+                raise ValueError('Missing test empire flag source for '+flag)
+            written.add(('country',flag))
+        print('Checked preset country flag sources. Actual spawning is unverified.')
     print('Flag families in inspected paths:',len(written),'written,',len(used_flags),'tested,',
           len(dynamic),'unresolved templates')
     absent=used_flags-written

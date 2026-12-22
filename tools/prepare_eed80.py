@@ -1,7 +1,8 @@
 """Local EED fixes for the reviewed five-mod stack. No third-party output in Git."""
 import re
+from textwrap import indent
 
-from prepare_dpe46 import read, need, masked
+from prepare_dpe46 import block, compact, read, need, masked
 
 
 def replace(source, pattern, value, expected):
@@ -328,6 +329,58 @@ def optional_events(roots, outputs):
     outputs[path]=s[:start]+updated+s[end:]
 
 
+def primitive_asylum(text):
+    # FROM in .711 is the situation. Its owner was saved by .710 before
+    # the offer was sent to the observer, who owns the destination colony.
+    chain = [(key, kind, start, end) for key, kind, start, end in event_spans(text)
+             if key in ('primitivesexpanded.710', 'primitivesexpanded.711')]
+    need([(key, kind) for key, kind, _, _ in chain] == [
+        ('primitivesexpanded.710', 'situation_event'), ('primitivesexpanded.711', 'country_event')
+    ], 'Review primitive asylum event chain')
+    (_, _, a, b), (_, _, start, end) = chain
+    sender = compact(block(text[a:b], 'immediate'))
+    save = compact('owner = { save_event_target_as = pre_ftl_country set_country_flag = primitives_asylum }')
+    send = compact('owner.capital_scope.observation_outpost_owner = { country_event = { id = primitivesexpanded.711 } }')
+    need(sender.count('save_event_target_as=pre_ftl_country') == 1 and
+         sender.count(send) == 1 and 0 <= sender.find(save) < sender.find(send),
+         'Review primitive asylum sender')
+    event = text[start:end]
+    options = re.findall(r'(?ms)^\toption = \{.*?^\t\}$', event)
+    need(len(options) == 2 and 'name=primitivesexpanded.711.a' in compact(options[0])
+         and 'name=primitivesexpanded.711.b' in compact(options[1]), 'Review primitive asylum options')
+    accept = options[0]
+    selection = block(accept, 'hidden_effect')
+    colony = block(accept, 'random_owned_colony')
+    old = selection + '\n' + colony
+    need(accept.count(old) == 1 and
+         compact(selection) == 'hidden_effect={FROM={random_owned_pop_group={save_event_target_as=asylum_pop}}}' and
+         compact('habitability = { who = from.owner_species value > 0.2 }') in compact(colony) and
+         compact('resettle_pop_group = { POP_GROUP = event_target:asylum_pop PLANET = this AMOUNT = 100 }') in compact(colony),
+         'Review primitive asylum relocation')
+    colony = replace(colony, r'\bfrom\.owner_species\b', 'event_target:pre_ftl_country.owner_species', 1)
+    guarded = """        if = {
+            limit = {
+                exists = event_target:pre_ftl_country
+                event_target:pre_ftl_country = {
+                    is_primitive = yes
+                    exists = owner_species
+                    any_owned_pop_group = { pop_group_size >= 100 }
+                }
+            }
+            hidden_effect = {
+                event_target:pre_ftl_country = {
+                    random_owned_pop_group = {
+                        limit = { pop_group_size >= 100 }
+                        save_event_target_as = asylum_pop
+                    }
+                }
+            }
+            if = {
+                limit = { exists = event_target:asylum_pop }
+""".replace('    ', '\t') + indent(colony, '\t\t') + '\n\t\t\t}\n\t\t}'
+    return text[:start] + event.replace(accept, accept.replace(old, guarded), 1) + text[end:]
+
+
 def prepare(game, ws):
     roots = [game]+[ws/i for i in ('2994821528','3610149307','2574175110','3496262792','3571310683')]
     eed = roots[3]
@@ -342,7 +395,7 @@ def prepare(game, ws):
         tag = 'laser_ship.patrol.'+i
         need('id = '+tag in stock and s.count(tag) == 1, 'Check patrol ID')
         s = s.replace(tag, 'sihai80.patrol.'+i)
-    outputs[path] = s
+    outputs[path] = primitive_asylum(s)
 
     path = 'common/decisions/diplo_decisions.txt'
     s = read(eed, path, 14991)
@@ -358,6 +411,17 @@ def prepare(game, ws):
          'Missing original privateer handler')
     path = 'common/scripted_effects/zz_diplo_vanilla_scripted_effects.txt'
     s = read(eed, path, 119800)
+    # The generic roller switches to owner (country). Only the operation
+    # type test belongs on ROOT. Leave the owner's history and odds intact.
+    generic=block(read(game,'common/scripted_effects/espionage_event_effects.txt'),
+                  'operation_random_events_generic')
+    for handler in ('operation_random_events_regular_regular','operation_random_events_gestalt_regular'):
+        part=block(s,handler)
+        test='has_espionage_type = operation_acquire_asset'
+        need('owner={'+handler+'=yes}' in compact(generic) and part.count(test)==1
+             and 'modifier={factor=0.5has_espionage_type=operation_acquire_asset}country_event={id=diplospy.8}' in compact(part),
+             'Review operation owner and asset incident: '+handler)
+        s=s.replace(part,part.replace(test,'root = { '+test+' }'),1)
     s = replace(s, '^create_privateer_fleet =', 'sh80_privateer =', 1)
     for i, key in enumerate(('privateer.x1.trigger.1','privateer.x1.trigger.2',
                              'privateer.x1.trigger.3','create_pirate_fleet_npc.1')):

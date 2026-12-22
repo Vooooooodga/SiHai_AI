@@ -1,4 +1,4 @@
-version="0.80.4"
+version="0.80.5"
 name="四海 AI • 谍报协作 (EED + CCO)"
 supported_version="v4.6.*"
 tags={ "AI" "Diplomacy" }

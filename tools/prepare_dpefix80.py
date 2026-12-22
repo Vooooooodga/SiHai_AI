@@ -8,7 +8,7 @@ import re
 
 from prepare_dpe46 import (BASE, INSULT, XENO, STOCK, PURGE, HOOKS, FLEET, MISSION,
                            PROJECT, FACTIONS, ELECTION, read, need, masked, compact,
-                           block, check_one, subscription, event_header, fix_purge)
+                           block, check_one, subscription, event_header, fix_purge, officer_traits)
 
 MISC = 'common/scripted_triggers/cc_misc_scripted_triggers.txt'
 LEADERS = 'events/dpe_leader_events_overwrite.txt'
@@ -62,7 +62,7 @@ def officer(game,fix,stock,actions,out):
     need(not re.search(r'\bid\s*=\s*leader\.9[12]\b',masked(original)), 'Leader event collision')
     a,b,c=[event_header(src,'country','leader.'+i).start() for i in ('1','91','92')]
     need(a<b<c and compact(src[:a])=='namespace=leadernamespace=leader','Changed leader header')
-    head=src[a:b].replace('id = leader.1','id = sihaidpe80.1',1)
+    head=officer_traits(game,src[a:b]).replace('id = leader.1','id = sihaidpe80.1',1)
     event_header(head,'country','sihaidpe80.1')
     need('any_owned_leader={leader_class=commander}NOT={has_country_flag=recent_promising_officer}'
          in compact(head) and 'set_timed_country_flag={flag=recent_promising_officerdays=720}' in compact(head)

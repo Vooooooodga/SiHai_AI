@@ -62,7 +62,7 @@ def private_readiness(stellar):
     }
 
 
-def stage(game,ws,dest,political=False,dpe_fix=False,residence=None):
+def stage(game,ws,dest,political=False,dpe_fix=False,residence=None,trace_diplomacy=False,observer_test=False):
     need(not residence or dpe_fix, 'Residence investigation requires --political --dpe-fix')
     need(not dpe_fix or political,'--dpe-fix requires --political')
     if dpe_fix:
@@ -163,6 +163,17 @@ def stage(game,ws,dest,political=False,dpe_fix=False,residence=None):
     if residence:
         from prepare_residence82 import prepare as residence_trial
         residence_trial(game,entries,order,residence)
+    if trace_diplomacy:
+        from trace_diplomacy85 import prepare as trace
+        trace(entries,order)
+        from prepare_primitive85 import prepare as trace_primitive
+        trace_primitive(game,entries,order)
+    if observer_test:
+        need(trace_diplomacy and residence and dpe_fix, 'Observer profile requires full diagnostics')
+        from observer_scenario85 import prepare as scenario
+        from observer_roster85 import prepare as roster
+        scenario(game,entries,order)
+        roster(game,entries,order)
     dest.mkdir()
     for name,data in entries.items():
         if name.endswith('.txt'):
@@ -196,6 +207,9 @@ if __name__=='__main__':
     parser.add_argument('--dpe-fix',action='store_true',help='Apply 3804350662 below DPE before the final private overlay')
     parser.add_argument('--residence',choices=('observe','allow'),
                         help='Private test only: trace luxury residences, optionally move the threshold to allow')
+    parser.add_argument('--trace-diplomacy',action='store_true',
+                        help='Private 15-entry run only: record option gates for 51 years without changing decisions')
+    parser.add_argument('--observer-test',action='store_true',help='Private preset and role diagnostics only')
     args=parser.parse_args()
     stage(args.game.resolve(strict=True),args.workshop.resolve(strict=True),
-          args.out.parent.resolve(strict=True)/args.out.name,args.political,args.dpe_fix,args.residence)
+          args.out.parent.resolve(strict=True)/args.out.name,args.political,args.dpe_fix,args.residence,args.trace_diplomacy,args.observer_test)

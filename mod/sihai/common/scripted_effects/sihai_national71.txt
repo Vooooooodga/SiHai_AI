@@ -201,12 +201,20 @@ sh_mode30_tick = {
         remove_country_flag = sh_mode30_calm
         sh_mode30_enter = { CODE = 3 }
     }
+    # Work already under way may hold its current posture. It must not
+    # erase an active recovery before the normal two clear readings.
     else_if = {
-        limit = { sh_task290_live = yes }
+        limit = {
+            sh_task290_live = yes
+            NAND = { has_country_flag = sh_mode30_valid check_variable = { which = sh_mode30 value = 3 } }
+        }
         sh_mode30_enter = { CODE = 0 }
     }
     else_if = {
-        limit = { has_country_flag = sh_w30_committed }
+        limit = {
+            has_country_flag = sh_w30_committed
+            NAND = { has_country_flag = sh_mode30_valid check_variable = { which = sh_mode30 value = 3 } }
+        }
         sh_mode30_enter = { CODE = 4 }
     }
     else_if = {

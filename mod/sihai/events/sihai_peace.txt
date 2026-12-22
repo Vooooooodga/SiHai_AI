@@ -8,13 +8,39 @@ country_event = {
     trigger = {
         has_global_flag = sh_runtime40_ready
         is_multiplayer = no
-        exists = fromfrom
-        exists = fromfromfrom
-        OR = { fromfrom = { sh_028_active = yes } fromfromfrom = { sh_028_active = yes } }
     }
     immediate = {
-        fromfrom = { sh_war28_record = { PEER = fromfromfrom RESULT = settled ATTACKER = fromfrom DEFENDER = fromfromfrom } }
-        fromfromfrom = { sh_war28_record = { PEER = fromfrom RESULT = settled ATTACKER = fromfrom DEFENDER = fromfromfrom } }
+        # A signatory need not be the original attacker. Rebind both countries
+        # synchronously while the war still exists. Never queue a war scope.
+        if = {
+            limit = {
+                exists = fromfromfromfrom
+                fromfromfromfrom = {
+                    is_scope_type = war
+                    exists = attacker
+                    exists = defender
+                }
+            }
+            fromfromfromfrom = {
+                attacker = {
+                    country_event = { id = sihaiwater.236 scopes = { from = prev.defender } }
+                }
+            }
+            log = "SIHAI85 PEACE war principals dispatched"
+        }
+        else_if = {
+            limit = {
+                exists = fromfrom
+                exists = fromfromfrom
+                fromfrom = { is_scope_type = country }
+                fromfromfrom = { is_scope_type = country }
+            }
+            fromfrom = {
+                country_event = { id = sihaiwater.236 scopes = { from = fromfromfrom } }
+            }
+            log = "SIHAI85 PEACE country pair dispatched"
+        }
+        else = { log = "SIHAI85 PEACE unresolved principals skipped" }
     }
 }
 
@@ -28,6 +54,7 @@ country_event = {
         has_global_flag = sh_runtime40_ready
         is_multiplayer = no
         exists = from
+        from = { is_scope_type = country NOT = { is_same_value = root } }
         OR = { sh_028_active = yes from = { sh_028_active = yes } }
     }
     immediate = {

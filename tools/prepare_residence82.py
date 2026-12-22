@@ -68,6 +68,15 @@ def probe(src, event, stage):
         lines.extend(['            if = { limit = { '+test+' } log = "SIHAI82 RESIDENCE '+label+' yes" }',
                       '            else = { log = "SIHAI82 RESIDENCE '+label+' no" }'])
     lines.extend(['        }','        '])
+    # A holding can be granted without a normal queue. These samples
+    # only cover the existing AI callbacks; the origin has its own probe.
+    lines.extend(['if = {', '            limit = { last_building_changed = holding_garrison }',
+                  '            log = "SIHAI85 GARRISON '+stage+'"'])
+    for label,kind in [('existing','no'), ('pending','yes')]:
+        lines.append('            if = { limit = { num_buildings = { owner_type = subject_holding '
+                     'type = holding_garrison in_construction = '+kind+' value > 0 } } '
+                     'log = "SIHAI85 GARRISON '+label+'" }')
+    lines.extend(['        }','        '])
     result = src[:at]+'\n'.join(lines)+src[at:]
     list(spans(masked(result)))
     return result

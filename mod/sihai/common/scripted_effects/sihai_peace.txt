@@ -6,8 +6,8 @@ sh_war28_record = {
             sh_028_active = yes
             exists = $PEER$
             NOT = { is_same_value = $PEER$ }
+            $PEER$ = { is_scope_type = country is_country_type = default }
             has_communications = $PEER$
-            $PEER$ = { is_country_type = default }
             NOT = { has_country_flag = sh_war28_receipt@$PEER$ }
         }
         remove_country_flag = sh_war28_lost@$PEER$
@@ -49,7 +49,9 @@ sh_war28_record = {
                 country_event = { id = sihaiwater.497 days = 2880 scopes = { from = $PEER$ } }
             }
             sh_hurt28_remember = { PEER = $PEER$ ATTACKER = $ATTACKER$ DEFENDER = $DEFENDER$ }
-            log = "SIHAI PEACE $RESULT$ recorded"
+            if = { limit = { has_country_flag = sh_war28_settled@$PEER$ } log = "SIHAI PEACE settled recorded" }
+            else_if = { limit = { has_country_flag = sh_war28_won@$PEER$ } log = "SIHAI PEACE won recorded" }
+            else_if = { limit = { has_country_flag = sh_war28_lost@$PEER$ } log = "SIHAI PEACE lost recorded" }
             # Address only the human principal, never an uninvolved observer.
             # This message discloses no private plans or third-party intelligence.
             if = {

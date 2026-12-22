@@ -41,6 +41,19 @@ country_event = {
                 set_timed_spynetwork_flag = { flag = sh78_nominated days = 120 }
                 owner = { set_timed_country_flag = { flag = sh78_window days = 120 } }
                 log = "SIHAI78 COVERT nominated"
+                # Snapshot this network's policy gates before the engine chooses.
+                # Several may pass. New allocation eligibility says nothing about
+                # an existing balance, so it cannot veto an otherwise valid bid.
+                if = { limit = { sh78_probe = yes } log = "SIHAI85 COVERT candidate probe" }
+                if = { limit = { sh78_tech = yes } log = "SIHAI85 COVERT candidate tech" }
+                if = { limit = { sh78_muster = yes } log = "SIHAI85 COVERT candidate muster" }
+                if = { limit = { sh78_industry = yes } log = "SIHAI85 COVERT candidate industry" }
+                if = { limit = { sh78_infiltrate = yes } log = "SIHAI85 COVERT candidate infiltrate" }
+                if = { limit = { sh78_envoy = yes } log = "SIHAI85 COVERT candidate envoy" }
+                if = {
+                    limit = { root = { NOT = { sh_grant28_native = { SELF = root } } } }
+                    log = "SIHAI85 COVERT no new allocation"
+                }
             }
         }
         # Only after the staffed-network draw found nothing. Do not
@@ -87,6 +100,15 @@ espionage_operation_event = {
     trigger = { sh78_related = yes NOT = { has_espionage_operation_flag = sh78_seen } }
     immediate = {
         set_espionage_operation_flag = sh78_seen
+        # Timing overlap only. A slow first chapter can outlast the window.
+        if = {
+            limit = {
+                owner = { has_country_flag = sh78_window }
+                exists = spynetwork
+                spynetwork = { has_spynetwork_flag = sh78_nominated }
+            }
+            log = "SIHAI85 COVERT matching chapter"
+        }
         # Same-pair observation only. The engine can choose independently.
         if = {
             limit = {
@@ -120,25 +142,31 @@ espionage_operation_event = {
     id = sihaicovert.3
     is_triggered_only = yes
     hide_window = yes
-    trigger = { sh78_related = yes }
+    trigger = { exists = owner owner = { sh_028_active = yes } }
     immediate = {
+        # Keep the six-operation sample separate from all other completions.
+        # An unrelated finish must never consume a mandate or start a cooldown.
         if = {
-            limit = { has_espionage_operation_flag = sh79_observed }
-            log = "SIHAI79 PARTNER observed matching finished"
+            limit = { sh78_related = yes }
+            if = {
+                limit = { has_espionage_operation_flag = sh79_observed }
+                log = "SIHAI79 PARTNER observed matching finished"
+            }
+            owner = {
+                remove_country_flag = sh79_partner
+                remove_country_flag = sh79_post
+                remove_country_flag = sh78_window
+                remove_country_flag = sh78_rest
+                set_timed_country_flag = { flag = sh78_rest days = 540 }
+            }
+            if = { limit = { has_espionage_type = operation_gather_information } log = "SIHAI78 COVERT observed finished probe" }
+            if = { limit = { has_espionage_type = operation_steal_technology } log = "SIHAI78 COVERT observed finished tech" }
+            if = { limit = { has_espionage_type = operation_sabotage_starbase } log = "SIHAI78 COVERT observed finished muster" }
+            if = { limit = { has_espionage_type = operation_industrial_sabotage } log = "SIHAI78 COVERT observed finished industry" }
+            if = { limit = { has_espionage_type = operation_infiltrate_fleet_command_ai } log = "SIHAI78 COVERT observed finished infiltrate" }
+            if = { limit = { has_espionage_type = operation_discredit_envoy_ai } log = "SIHAI78 COVERT observed finished envoy" }
         }
-        owner = {
-            remove_country_flag = sh79_partner
-            remove_country_flag = sh79_post
-            remove_country_flag = sh78_window
-            remove_country_flag = sh78_rest
-            set_timed_country_flag = { flag = sh78_rest days = 540 }
-        }
-        if = { limit = { has_espionage_type = operation_gather_information } log = "SIHAI78 COVERT observed finished probe" }
-        if = { limit = { has_espionage_type = operation_steal_technology } log = "SIHAI78 COVERT observed finished tech" }
-        if = { limit = { has_espionage_type = operation_sabotage_starbase } log = "SIHAI78 COVERT observed finished muster" }
-        if = { limit = { has_espionage_type = operation_industrial_sabotage } log = "SIHAI78 COVERT observed finished industry" }
-        if = { limit = { has_espionage_type = operation_infiltrate_fleet_command_ai } log = "SIHAI78 COVERT observed finished infiltrate" }
-        if = { limit = { has_espionage_type = operation_discredit_envoy_ai } log = "SIHAI78 COVERT observed finished envoy" }
+        else = { log = "SIHAI85 COVERT outside menu finished" }
     }
 }
 

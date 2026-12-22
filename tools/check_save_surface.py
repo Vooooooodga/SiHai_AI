@@ -147,8 +147,17 @@ def delay_forms(scripts, events):
                             'Unexpected parliamentary review timing or peer')
                     args=[{'PEER':value} for value in ['from',*allies]]
                 if outer == 'sh_war28_record':
-                    require({a.get('PEER') for a in args} == {'root', 'from', 'fromfrom', 'fromfromfrom'},
-                            'Review peace counterparty bindings')
+                    peers = {a.get('PEER') for a in args}
+                    if peers == {'root','from'}:
+                        relay=' '.join(event_bodies(scripts)['sihaiwater.235'].split())
+                        require('is_scope_type = war exists = attacker exists = defender' in relay and
+                                'attacker = { country_event = { id = sihaiwater.236 scopes = { from = prev.defender } }' in relay and
+                                'fromfrom = { is_scope_type = country } fromfromfrom = { is_scope_type = country }' in relay and
+                                'fromfrom = { country_event = { id = sihaiwater.236 scopes = { from = fromfromfrom } }' in relay and
+                                relay.count('id = sihaiwater.236')==2 and 'sh_war28_record' not in relay,
+                                'Review status quo relay')
+                    else:
+                        require(peers == {'root','from','fromfrom','fromfromfrom'}, 'Review legacy peace bindings')
             for params in args:
                 literal = ' '.join(data.split())
                 for name, value in params.items():
@@ -574,6 +583,15 @@ def check(require_upgrade=False, candidate=None, baseline_version=None):
             require(expiry in missing and 'sihaiwater.552' not in pending, 'Review old expiry notice')
             missing.remove(expiry)
             queued -= {'sihaiwater.552'}
+        # Previously scheduled .497 keeps its already-resolved country.
+        # The new synchronous relay only shortens the path to that same peer.
+        for old_peer,peer in [('fromfrom','root'),('fromfromfrom','from')]:
+            old=('country_event','sihaiwater.497',2880,'from = '+old_peer)
+            if old in missing:
+                require((*old[:3],'from = '+peer) in forms and
+                        'PEER = '+peer+' RESULT = settled ATTACKER = root DEFENDER = from' in
+                        ' '.join(bodies['sihaiwater.236'].split()),'Review settlement handoff')
+                missing.remove(old)
         if missing & merged:
             require(('country_event','sihaiwater.313',62,'from = from') in forms and
                     all('sh_first_review@root' in bodies['sihaiwater.'+i] for i in ('312','313')),
@@ -812,6 +830,7 @@ def check(require_upgrade=False, candidate=None, baseline_version=None):
         ('0.79.0 candidate', 'cff67ab'),
         ('0.80.0 candidate', '03d04e6'),
         ('0.80.1 candidate', '4d4145c'),
+        ('0.80.4 candidate', 'e115f12'),
     ]
     failed = []
     checked = 0

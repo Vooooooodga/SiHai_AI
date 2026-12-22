@@ -68,7 +68,7 @@ def last_campaign(game, version):
     assigned = counts['SIHAI80 CAST assigned']
     print('秘密身份抽签完成', draws, '选中', assigned, '（读档不重抽）')
     draw_ok = True
-    if fresh and version in ('0.80.2','0.80.3','0.80.4'):
+    if fresh and version in ('0.80.2','0.80.3','0.80.4','0.80.5'):
         draw_ok = draws == 1 and assigned in (1, 2)
         if not draw_ok:
             print('缺少可验收的身份分配证据。抽签完成也可能没有合格候选。')
@@ -105,6 +105,13 @@ def last_campaign(game, version):
 
 
 def report(user):
+    mt_ok=True
+    if (user.parent/'requested-mt.txt').exists():
+        for filename,expected in [('loaded-mt.txt','distance-only threads=6'),('verified-mt.txt','distance-only clean')]:
+            item=user.parent/filename
+            if item.is_symlink() or not item.is_file() or item.read_text().strip()!=expected:
+                print('多线程证据缺少或不符', filename)
+                mt_ok=False
     exit_path = user.parent/'exit.txt'
     if exit_path.is_file() and not exit_path.is_symlink():
         with exit_path.open(encoding='utf-8-sig') as f:
@@ -167,7 +174,7 @@ def report(user):
     if path.is_symlink() or not path.resolve().is_relative_to(user) or not path.is_file():
         raise ValueError('四海版本描述文件缺失或路径不安全')
     descriptor=path.read_text(encoding='utf-8-sig')
-    version=re.findall(r'(?m)^version="(0\.79\.0|0\.80\.[01234])"',descriptor)
+    version=re.findall(r'(?m)^version="(0\.79\.0|0\.80\.[012345])"',descriptor)
     if len(version)!=1:
         raise ValueError('Unknown test version')
     verified = last_campaign(text['game'],version[0])
@@ -175,7 +182,7 @@ def report(user):
         print('未通过。错误日志非空，工坊路径提示也计入。')
     if missing:
         print('未通过。缺少注册记录', '、'.join(missing))
-    return int(bool(code != '0' or missing or not verified or errors.strip()))
+    return int(bool(not mt_ok or code != '0' or missing or not verified or errors.strip()))
 
 
 if __name__=='__main__':

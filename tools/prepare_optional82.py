@@ -35,29 +35,54 @@ def prepare(game, entries, order):
         need(n==count, 'Review optional block '+rel)
         put(rel,text)
 
-    # The stock observation chain can run on a hive. In the observed
-    # regression a new individualist ethic conflicts with gestalt status.
-    # Keep regression, rewards and cleanup, skip only this incompatible shift.
+    # Owners without an identity counter contribute zero. Never invent
+    # identities or write a variable to the current building owner.
+    values='common/script_values/04_script_values_machine_age.txt'
+    need(not any(k.endswith('/'+values) for k in entries),'Review Machine Age value ownership')
+    raw=read(game,values)
+    start='identity_repository_scaling_mult = {\n\tbase = 0\n'
+    counter='\tadd = num_dead_identities\n'
+    need(raw.count(start+counter+'\tcomplex_trigger_modifier = {')==1, 'Review identity value')
+    guarded='\tmodifier = {\n\t\tis_variable_set = num_dead_identities\n\t'+counter+'\t}\n'
+    put('script_values/04_script_values_machine_age', raw.replace(start+counter,start+guarded,1))
+
+    # Pre-FTL observers can reach these outcomes on hives too. Both
+    # advancement and regression were seen with contradictory ethics.
+    # Keep changes to awareness, age, rewards and observation cleanup.
     from prepare_eed80 import event_spans
     source='events/strange_worlds_observation_events.txt'
     need(not any(k.endswith('/'+source) for k in entries),'Review observation event ownership')
     raw=read(game,source)
-    selected=[(i,j) for name,kind,i,j in event_spans(raw)
-              if name=='strange_worlds.3085' and kind=='country_event']
-    need(len(selected)==1,'Review observation regression handler')
-    i,j=selected[0]
-    evt=raw[i:j]
-    shift='shift_ethic = ethic_xenophobe'
-    need(evt.count(shift)==1 and evt.count('event_target:pre_ftl_country = {')==1
-         and '\t\t\t'+shift+'\n\t\t\tpre_ftl_regresses_one_age = yes' in evt
-         and evt.index('event_target:pre_ftl_country = {')<evt.index(shift),
-         'Review regression scope or order')
-    changed=evt.replace(shift,'if = { limit = { is_gestalt = no } '+shift+' }')
-    patched=raw[:i]+changed+raw[j:]
-    need([(k,t) for k,t,_,_ in event_spans(raw)]==[(k,t) for k,t,_,_ in event_spans(patched)],
+    sites={
+        '3015':'shift_ethic = ethic_fanatic_xenophobe',
+        '3045':'shift_ethic = ethic_xenophobe',
+        '3050':'country_add_ethic = ethic_fanatic_xenophobe',
+        '3080':'shift_ethic = ethic_materialist',
+        '3085':'shift_ethic = ethic_xenophobe',
+    }
+    patched=raw
+    for name,kind,i,j in reversed(list(event_spans(raw))):
+        tag=name.removeprefix('strange_worlds.')
+        if tag not in sites:
+            continue
+        shift=sites.pop(tag)
+        evt=raw[i:j]
+        need(kind=='country_event' and evt.count(shift)==1 and
+             'event_target:pre_ftl_country = {' in evt, 'Review observation '+name)
+        prefix=masked(evt[:evt.index(shift)])
+        stem=prefix[prefix.rindex('event_target:pre_ftl_country = {'):]
+        need(stem.count('{')==stem.count('}')+1 and
+             re.search(r'(?m)^[ \t]*'+re.escape(shift)+r'$',evt), 'Review pre-FTL scope '+name)
+        changed=evt.replace(shift,'if = { limit = { is_gestalt = no } '+shift+' }')
+        if tag=='3080':
+            tooltip='custom_tooltip = strange_worlds.3080.a_ct'
+            need(changed.count(tooltip)==1,'Review materialist tooltip')
+            changed=changed.replace(tooltip,'if = { limit = { event_target:pre_ftl_country = { is_gestalt = no } } '+tooltip+' }')
+        patched=patched[:i]+changed+patched[j:]
+    need(not sites and [(k,t) for k,t,_,_ in event_spans(raw)]==[(k,t) for k,t,_,_ in event_spans(patched)],
          'Observation events changed')
     entries[PREFIX+source]=patched.encode('utf-8')
-    print('Private observation regression: keep gestalt ethics.')
+    print('Private observation outcomes: keep gestalt ethics at five resolved sites.')
 
     # During the first day the old Base pool accepted owners that
     # also met its removal test. Source only this gate from stock.

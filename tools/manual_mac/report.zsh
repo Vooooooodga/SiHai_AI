@@ -2,7 +2,7 @@
 # Only inspect the selected local test. No game or Steam commands.
 set -eu
 base="${0:A:h}"
-runs="${base:h}/SihaiAI_0804_Runs"
+runs="${base:h}/SihaiAI_0805_Runs"
 [[ ! -L "$runs" ]] || { print '未读取链接目录。'; exit 1; }
 trials=("$runs"/Test.????????(/Nom))
 # Original path used before separating the userdir from the Finder folder.
@@ -24,6 +24,22 @@ if [[ -s "$trial/exit.txt" ]]; then
   fi
 else
   print '尚无退出记录。'
+fi
+if [[ -e "$trial/requested-mt.txt" ]]; then
+  if [[ -f "$trial/loaded-mt.txt" ]] && /usr/bin/grep -Fxq 'distance-only threads=6' "$trial/loaded-mt.txt"; then
+    print '多线程已加载，距离矩阵 6 线程。'
+  else
+    print '多线程加载未确认。'
+    result=1
+  fi
+  if [[ -s "$trial/entry-exit.txt" ]]; then
+    if [[ -f "$trial/verified-mt.txt" ]] && /usr/bin/grep -Fxq 'distance-only clean' "$trial/verified-mt.txt"; then
+      print '多线程启动器确认正常收尾。'
+    else
+      print '启动器已退出，未能核实多线程正常收尾。'
+      result=1
+    fi
+  fi
 fi
 if [[ -f "$trial/stderr" ]] && /usr/bin/grep -F 'Failed to mount ' "$trial/stderr" | /usr/bin/grep -q ' with error not found'; then
   print '发现路径挂载失败，请核对本轮 stderr。'
@@ -48,7 +64,7 @@ fi
 NF { if (++n<=3) print substr($0,1,250) }
 END {
   printf "工坊路径提示 %d 行，其他错误日志 %d 行。\n",w,n
-  if(n && !ended) print "请从菜单退出，不进新局。"
+  if(n && !ended) print "加载报错时不要开局。局中孤立错误先记录，持续刷错或卡死时停止测试。"
   else if(w && !n) print "仍有工坊路径提示，保留原日志核查，不计为零报错。"
   else if(!n) print "截至目前无错误日志。"
   if(n || w) exit 1
@@ -69,13 +85,30 @@ END {
   if (/\. SIHAI (START |NATIVE RESUME )/) {
     start=draw=cast=plan=expose=queue=vote=stellar=ver=dpe=veto=cancelled=reversed=fork=clash=0
     master=""
+    small=commodore=normal=roster=shadow=crime=subj=fed=hive=machine=probe=blocked=baseline=review=pacts=empty=0
     segment++
-    start=($0 ~ /\. SIHAI START 0\.80\.4 single player$/)
+    start=($0 ~ /\. SIHAI START 0\.80\.5 single player$/)
     registerAI=(start && day==regDay && segment==1)
   }
-  if (/\. SIHAI REGISTER 0\.80\.4 first eligible AI$/) { registerAI=1; regDay=day }
+  if (/\. SIHAI REGISTER 0\.80\.5 first eligible AI$/) { registerAI=1; regDay=day }
   if (!segment) next
   last=day
+  if (/\. SIHAI85 SETUP small$/) small++
+  if (/\. SIHAI85 SETUP commodore$/) commodore++
+  if (/\. SIHAI85 SETUP normal$/) normal++
+  if (/\. SIHAI85 ROSTER /) roster++
+  if (/\. SIHAI85 SETUP shadow$/) shadow++
+  if (/\. SIHAI85 SETUP criminal$/) crime++
+  if (/\. SIHAI85 SETUP imperial_subject$/) subj++
+  if (/\. SIHAI85 SETUP common_ground$/) fed++
+  if (/\. SIHAI85 SETUP hive$/) hive++
+  if (/\. SIHAI85 SETUP machine$/) machine++
+  if (/\. SIHAI85 MASK reviewed$/) probe++
+  if (/\. SIHAI85 MASK blocked /) blocked++
+  if (/\. SIHAI85 DPE baseline$/) baseline++
+  if (/\. SIHAI85 VER subject review$/) review++
+  if (/\. SIHAI73 PACT signed /) pacts++
+  if (/\. SIHAI ACCORD no options$/) empty++
   if (/\. SIHAI MASTER /) master=day
   if (/\. SIHAI83 TRANSIT new pledge blocked$/) veto++
   if (/\. SIHAI79 PARTNER observed matching cancelled$/) cancelled++
@@ -94,6 +127,14 @@ END {
 }
 END {
   if (!segment) { print "未记录四海开局或读档，尚无局内行为证据。"; exit }
+  if (segment!=1) print "有多个战局起点，不作单局验收。"
+  if (draw) {
+    printf "小型星图 %d，准将 %d，常规 AI %d，预设标识命中 %d。\n",small,commodore,normal,roster
+    printf "影子内阁 %d，犯罪企业 %d，附庸起源且已从属 %d，共同起源且已入联邦 %d，蜂群 %d，智械 %d。\n",shadow,crime,subj,fed,hive,machine
+    printf "潜伏者评估 %d，未满足条件合计 %d（可重叠），DPE 基线 %d，附庸审查 %d。\n",probe,blocked,baseline,review
+    printf "签约回调 %d，四海协议菜单无选项 %d。两类记录相互独立。\n",pacts,empty
+    if (!(small && commodore && normal && roster)) print "预设条件未全部确认，请先暂停核对。"
+  }
   printf "最近一局，最后四海记录 %s，最后主状态记录 %s。\n",last,(master ? master : "无")
   printf "本版新局 %d，首个 AI 登记 %d，民主复议排队 %d、批准 %d。\n",start,registerAI,queue,vote
   printf "Stellar 启用或恢复 %d，政治冲击 %d，附庸改约后 90 天核验 %d。\n",stellar,dpe,ver

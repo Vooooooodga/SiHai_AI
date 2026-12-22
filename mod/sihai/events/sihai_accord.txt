@@ -589,8 +589,8 @@ country_event = {
     immediate = {
         if = {
             limit = {
-                has_country_flag = sh_plan_live
-                is_difficulty > 2
+                is_difficulty > 1
+                sh_study85_mandate = yes
                 sh_gate_actor = yes
                 is_at_war = no
                 from = { sh_open_science_peer = yes }
@@ -598,12 +598,38 @@ country_event = {
             # The link was open at two checks. This does not imply continuous access.
             set_timed_country_flag = { flag = sh_science_twice@from days = 450 }
             log = "SIHAI ACCORD open at two checks"
+            # Day 12 + 105 precedes the 150-day project checkpoint.
+            # Evidence of actual civilian use counts only for the bilateral plan.
+            # Never credit a vote, subject contract, new treaty or mere openness.
             if = {
                 limit = {
+                    has_country_flag = sh_study_seen
+                    has_country_flag = sh_plan_midpoint
+                    has_country_flag = sh_aim31_exchange
+                    has_country_flag = sh_bill_pact
+                    has_federation = no
+                    sh_bill_safe = yes
+                    sh_rep70_renew = { PEER = from }
+                    NOR = {
+                        has_country_flag = sh_account28_contract
+                        has_country_flag = sh_account28_assembly
+                        has_country_flag = sh_progress_pact
+                    }
+                }
+                set_timed_country_flag = { flag = sh_progress_pact days = 165 }
+                log = "SIHAI85 PACT reciprocal research passage observed"
+            }
+            # Ensign can observe only. The direct .142 use of this evidence
+            # still requires difficulty > 3 and a fresh check of this peer.
+            if = {
+                limit = {
+                    is_difficulty > 2
                     has_country_flag = sh_study_seen
                     sh_access_ready = yes
                     sh_bill_safe = yes
                     sh_joint_permitted = yes
+                    # Renewal consent gates policy, never evidence gathering.
+                    sh_rep70_renew = { PEER = from }
                 }
                 random_list = {
                     30 = {
@@ -615,6 +641,7 @@ country_event = {
                     35 = { log = "SIHAI ACCORD study held" }
                 }
             }
+            else_if = { limit = { is_difficulty < 3 } log = "SIHAI ACCORD study observation only" }
             else_if = { limit = { has_country_flag = sh_study_seen } log = "SIHAI ACCORD study blocked" }
             else = { log = "SIHAI ACCORD study no sighting" }
         }

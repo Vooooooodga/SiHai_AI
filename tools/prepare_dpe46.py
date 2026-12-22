@@ -170,6 +170,17 @@ def fix_purge(game, dpe, stock, actions):
         receipt,receipt.replace('cc_cleanup_events.9999','sihaidpe80.7\n\t\tcc_cleanup_events.9999',1),1)
 
 
+def officer_traits(game, head):
+    # The first 2-skill officer is created before the officer target exists.
+    # Its council-only veteran speed trait can be rejected at creation.
+    definition=block(read(game,'common/traits/00_admiral_traits.txt'),'leader_trait_gale_speed')
+    need('councilor_modifier=' in compact(definition) and 'COUNCIL=yes' in compact(definition)
+         and head.count('trait = leader_trait_gale_speed')==1
+         and 'skill=2traits={trait=leader_trait_gale_speedtrait=leader_trait_aggressivetrait=leader_trait_eager}'
+         in compact(head), 'Review DPE officer traits')
+    return re.sub(r'(?m)^[ \t]*trait = leader_trait_gale_speed[ \t]*\n', '', head, count=1)
+
+
 def fix_officer(game, dpe, stock, actions):
     # Do not shadow the game's leader.1 globally. Leave the game's own
     # weighted draw alone and route only DPE's extra draw to its branch.
@@ -189,7 +200,7 @@ def fix_officer(game, dpe, stock, actions):
     third = event_header(source,'country','leader.92').start()
     need(compact(source[:first])=='namespace=leadernamespace=leader' and first<second<third,
          'Unexpected DPE officer entry')
-    officer = source[first:second]
+    officer = officer_traits(game,source[first:second])
     need('id = leader.1' in officer and 'fromfrom.solar_system = {' in officer
          and 'mem_dpe_space_battle' in officer and officer.count('id = leader.92')==2
          and officer.count('id = leader.91')==1, 'Officer dispatch changed')

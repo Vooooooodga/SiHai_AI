@@ -201,9 +201,51 @@ sh_contract = {
     ai_wants_to_negotiate_agreement = yes
 }
 
+# A neighbouring research partner can justify work before the council forms.
+# PREV is the decision maker. No opinion-only route, remote budget or
+# invitation here. The chosen project must still pass the bilateral review.
+sh_bilateral85_open = {
+    is_difficulty > 1
+    is_at_war = no
+    num_research_agreements > 0
+    OR = {
+        sh_direction34_exchange_ethic = yes
+        sh_direction34_exchange_authority = yes
+        sh_direction34_exchange_civic = yes
+    }
+    NOR = {
+        is_xenophobe = yes
+        has_ai_personality_behaviour = subjugator
+        has_valid_civic = civic_nationalistic_zeal
+        has_ascension_perk = ap_become_the_crisis
+        sh_style79_closed = yes
+    }
+    any_neighbor_country = {
+        is_country_type = default
+        has_communications = prev
+        has_research_agreement = prev
+        prev = {
+            has_communications = prev
+            opinion = { who = prev value >= 0 }
+            NOR = {
+                has_closed_borders = prev
+                is_hostile = prev
+                has_truce = prev
+                has_rival = prev
+                is_harming_relations_with = prev
+                has_country_flag = sh_suspension@prev
+                has_country_flag = sh_former@prev
+                has_country_flag = sh_raid32_harm@prev
+                has_country_flag = sh_conf39_private@prev
+                has_country_flag = sh_rep28_second_gap@prev
+                has_country_flag = sh_access_backoff@prev
+            }
+        }
+    }
+}
 sh_coalition = {
     sh_diplomatic_capacity = yes
-    OR = { has_federation = yes sh_contract = yes sh_assembly = yes }
+    OR = { has_federation = yes sh_contract = yes sh_assembly = yes sh_bilateral85_open = yes }
 }
 
 # Called in neighbour scope. PREV, not the human ROOT of the November
