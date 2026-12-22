@@ -1769,6 +1769,17 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
     pieces(bodies[499],'sh_refit28_own = { COUNTRY = root.owner }',
            'has_country_flag = sh_mask80_orders has_country_flag = sh_mask80_record sh_mask80_ready = yes } '
            'remove_country_flag = sh_mask80_orders remove_country_flag = sh_mask88_bound')
+    pieces(bodies[8022], 'has_global_flag = sh_mask80_drawn has_espionage_type = operation_gather_information',
+           'exists = owner exists = spynetwork exists = spynetwork.target',
+           'sh_probe28_station = yes owner = { is_same_value = root.owner } is_spynetwork_level >= 60',
+           'NOT = { is_same_value = root.owner } has_communications = root.owner',
+           'OR = { sh_player28 = yes sh_028_active = yes } NOT = { has_country_flag = sh_mask81_checked@root.spynetwork.target }',
+           'sh_trend_fresh = { PEER = root.spynetwork.target INTEL = relative_fleet }',
+           'flag = sh_mask81_checked@root.spynetwork.target days = 360',
+           'spynetwork.target = { sh_mask80_reveal = yes }')
+    expect(not any(k in bodies[8022] for k in ('random_', 'sh_mask80_cast','sh_mask80_record','sh_mask80_exposed')),
+           'Targeted eligibility must never depend on a hidden identity or plan')
+    pieces(effects['sh_mask80_reveal'],'remove_country_flag = sh_watch79@prev set_timed_country_flag = { flag = sh_watch79@prev days = 720 }')
     for key in ('sh_aim31_clear','sh_mode30_enter','sh_reopen','sh_role65_review','sh_retire28','sh_mask80_reveal'):
         pieces(effects[key],'remove_country_flag = sh_mask99_wait remove_country_flag = sh_mask80_orders remove_country_flag = sh_mask88_bound')
         expect('remove_country_flag = sh_mask80_record' not in effects[key],'Do not erase historical evidence on interruption')
@@ -3858,6 +3869,8 @@ def check(game, docs):
     for key, (number, scope) in ENTRY.items():
         name = 'sihaiwater.' + str(number)
         expect((key, name) in links and ids[name] == scope + '_event', 'Review ' + key + ' -> ' + name)
+    expect([k for k,n in links if n=='sihaiwater.8022']==['on_operation_finished']
+           and ids['sihaiwater.8022']=='espionage_operation_event','Only completed operations can trigger targeted checks')
     print('Callback names:',len(hooks),'links:',len(links),'reviewed root declarations:',len(ENTRY))
 
     # Match lower-case simple names only. Excludes parameter templates and

@@ -3,3 +3,6 @@
 on_yearly_pulse_country = {
     events = { sihaiwater.8020 }
 }
+
+# A completed targeted inquiry has an identified network. No scan here.
+on_operation_finished = { events = { sihaiwater.8022 } }

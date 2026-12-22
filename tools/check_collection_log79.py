@@ -74,7 +74,7 @@ def last_campaign(game, version):
     print('秘密身份抽签完成', draws, '选中', assigned, '（读档不重抽）')
     draw_ok = True
     if fresh and version in CAST_VERSIONS:
-        draw_ok = draws == 1 and assigned in (1, 2)
+        draw_ok = draws == 1 and (assigned == 1 if version == '0.80.11' else assigned in (1, 2))
         if not draw_ok:
             print('缺少可验收的身份分配证据。抽签完成也可能没有合格候选。')
     print('Stellar 首次或中断后刷新', total('SIHAI79 STELLAR planning active'),
@@ -110,6 +110,10 @@ def last_campaign(game, version):
             values=[total('SIHAI'+tag) for tag in tags]
             absent=[tag.strip() for tag,n in zip(tags,values) if not n]
             print(label,values,'缺少记录',absent or '无')
+        if version == '0.80.11':
+            print('谍报定向复核、公开曝光、AI 收到警戒、玩家通知记录',
+                  [total(k) for k in ('SIHAI81 MASK targeted review','SIHAI MASK80 preparations exposed',
+                                     'SIHAI81 MASK caution received','SIHAI MASK80 player report')])
         if total('SIHAI85 MASK stock') or total('SIHAI81 MASK'):
             print('潜伏者年度让位、独占本轮议程',total('SIHAI81 MASK annual preempted'),total('SIHAI81 MASK annual exclusive'))
             print('储备检查未满足项，可重叠', {k:total('SIHAI85 MASK stock '+k) for k in

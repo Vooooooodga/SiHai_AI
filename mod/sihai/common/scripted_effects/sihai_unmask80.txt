@@ -28,13 +28,14 @@ sh_mask80_reveal = {
                 country_event = { id = sihaiwater.8021 scopes = { from = prev } }
             }
             else_if = {
-                limit = {
-                    sh_028_active = yes
-                    NOT = { has_country_flag = sh_watch79@prev }
-                }
+                limit = { sh_028_active = yes }
                 # Reuse the existing limit on discretionary trust. No
                 # claim, blame, breach of faith or spy attribution.
+                # An earlier suspicion may have only a day left. Start
+                # the full public warning period on this one disclosure.
+                remove_country_flag = sh_watch79@prev
                 set_timed_country_flag = { flag = sh_watch79@prev days = 720 }
+                log = "SIHAI81 MASK caution received"
             }
         }
     }

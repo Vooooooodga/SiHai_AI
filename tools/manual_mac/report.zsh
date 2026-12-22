@@ -90,6 +90,7 @@ END {
     waitEnd=released=resumed=closedCase=withdrawn=0
     bids100=paired100=lost100=noted100=open100=void100=0
     staffed=requests=readyNow=partnerEnd=0
+    target81=caution81=report81=0
     masked81=yield81=navy81=income81=energy81=material81=0
     edgePost=obsoletePost=readyPost=blockedPost=absentPost=0
     objectives=ships=bound=wins=losses=launch81=held81=resume81=stop81=expired81=0
@@ -174,6 +175,9 @@ END {
   if (/\. SIHAI85 SETUP common_ground$/) fed++
   if (/\. SIHAI85 SETUP hive$/) hive++
   if (/\. SIHAI85 SETUP machine$/) machine++
+  if (/\. SIHAI81 MASK targeted review$/) target81++
+  if (/\. SIHAI81 MASK caution received$/) caution81++
+  if (/\. SIHAI MASK80 player report$/) report81++
   if (/\. SIHAI81 MASK annual exclusive$/) masked81++
   if (/\. SIHAI81 MASK annual preempted$/) yield81++
   if (/\. SIHAI85 MASK stock capacity$/) navy81++
@@ -252,10 +256,11 @@ END {
   printf "附庸政局自主评估 %d，严重族群冲突 %d。\n",fork,clash
   printf "秘密备战占用年度议程 %d，让位或冷却 %d。未满足的条件可重叠，舰容 %d、能源收入 %d、能源库存 %d、造舰材料或其收入 %d。\n",masked81,yield81,navy81,income81,energy81,material81
   printf "合作意向 %d，半年复查中断 %d，伙伴失效 %d，其他事务优先 %d，准备不足 %d，复查批准 %d。所有秘密备战窗口内首次观察到本国军舰完工 %d，不能推断下单原因。\n",maskIntent,watch990,watch991,watch992,watch993,watch994,watch995
+  printf "定向情报复核 %d，已建交 AI 警戒记录 %d，玩家曝光通知记录 %d。各阶段独立计数。\n",target81,caution81,report81
   printf "抽签完成 %d，选中 %d，秘密备战计划 %d，曝光 %d。\n",draw,cast,plan,expose
   if (!(start && registerAI)) print "未确认本版新局和 AI 登记。"
   else if (draw==0) printf "开局授权 %d 次，尚未记录分配完成。请在第 4 天后复查，已切观察者可继续记录其他行为。\n",scheduled
-  else if (draw!=1 || scheduled!=1) print "开局授权或分配次数异常，不能用作身份测试。"
+  else if (draw!=1 || scheduled!=1 || cast!=1) print "未确认仅一名潜伏者，候选不足或记录异常时不能用作身份测试。"
   print "按最近一局日志计数。零次可能尚未触发，计划不代表已造舰。"
 }' "$logs/game.log"
 exit "$result"

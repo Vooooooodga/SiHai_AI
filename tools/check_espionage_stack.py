@@ -385,7 +385,7 @@ def check_cast(adapter):
             'has_country_flag=sh_mask80_draw_pending',
             'remove_country_flag=sh_mask80_draw_pendingsh_mask80_pick=yes'))
             or any(k in finish for k in ('is_ai=', 'sh_player28=', 'country_event={id=sihaimask.2'))
-            or finish.count('sh_mask80_pick=yes')!=2):
+            or finish.count('sh_mask80_pick=yes')!=1 or 'random=' in finish):
         raise ValueError('Day-three draw must consume the original authorization once')
     print('New-game casting retains the single-player mandate across an observer switch.')
 

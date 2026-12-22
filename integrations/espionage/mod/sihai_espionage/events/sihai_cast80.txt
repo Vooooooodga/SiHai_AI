@@ -21,8 +21,8 @@ country_event = {
 }
 
 # .1 and .221 of the core have now run for the starting countries.
-# A group of one or two is equally likely. The second draw sees the
-# first assignment and can return nothing. No replacement candidate pool.
+# Select once among existing eligible AI empires. No second draw or
+# replacement if the galaxy lacks a viable actor.
 country_event = {
     id = sihaimask.2
     hide_window = yes
@@ -41,7 +41,6 @@ country_event = {
     immediate = {
         remove_country_flag = sh_mask80_draw_pending
         sh_mask80_pick = yes
-        random = { chance = 50 sh_mask80_pick = yes }
         log = "SIHAI80 CAST new game draw completed"
     }
 }

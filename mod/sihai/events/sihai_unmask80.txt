@@ -64,3 +64,41 @@ country_event = {
     }
     option = { name = SIHAI_UNMASK80_OK default_hide_option = yes }
 }
+
+# Targeted alternative to the yearly sample. The operation's FROM may
+# be another type of target. Resolve both countries through the network.
+# A completion alone is not proof of a successful information gain.
+espionage_operation_event = {
+    id = sihaiwater.8022
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = {
+        has_global_flag = sh_runtime40_ready
+        has_global_flag = sh_mask80_drawn
+        has_espionage_type = operation_gather_information
+        exists = owner
+        exists = spynetwork
+        exists = spynetwork.target
+        spynetwork = {
+            sh_probe28_station = yes
+            owner = { is_same_value = root.owner }
+            is_spynetwork_level >= 60
+            target = {
+                is_country_type = default
+                NOT = { is_same_value = root.owner }
+                has_communications = root.owner
+            }
+        }
+        owner = {
+            OR = { sh_player28 = yes sh_028_active = yes }
+            NOT = { has_country_flag = sh_mask81_checked@root.spynetwork.target }
+            sh_trend_fresh = { PEER = root.spynetwork.target INTEL = relative_fleet }
+        }
+    }
+    immediate = {
+        # Apply the same cost in time whether or not a record exists.
+        owner = { set_timed_country_flag = { flag = sh_mask81_checked@root.spynetwork.target days = 360 } }
+        log = "SIHAI81 MASK targeted review"
+        spynetwork.target = { sh_mask80_reveal = yes }
+    }
+}
