@@ -163,6 +163,19 @@ sh_mode30_tick = {
         remove_country_flag = sh_mode30_calm
         sh_mode30_enter = { CODE = 6 }
     }
+    # A marginal surplus over the two-month alarm is not yet a recovery.
+    # Only hold an existing peacetime emergency. War and off-cycle alarms
+    # retain their normal priorities. No additional timer or state.
+    else_if = {
+        limit = {
+            has_country_flag = sh_mode30_valid
+            check_variable = { which = sh_mode30 value = 6 }
+            is_at_war = no
+            sh_risk46 = { MONTHS = 3 }
+        }
+        remove_country_flag = sh_mode30_calm
+        sh_mode30_enter = { CODE = 6 }
+    }
     # Reuse the recovery observation. Changing mode invalidates it, so it
     # cannot shorten rebuilding or advance the next emergency. Defence
     # remains available while the first clear reading is being confirmed.

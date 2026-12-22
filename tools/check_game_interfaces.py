@@ -1458,6 +1458,8 @@ def check_reports(base, local, events, links, ids, docs):
     pieces(effects['sh_mode30_tick'],
            'sh_mode30_alarm = yes } remove_country_flag = sh_mode30_calm sh_mode30_enter = { CODE = 6 } } '
            'else_if = { limit = { has_country_flag = sh_mode30_valid check_variable = { which = sh_mode30 value = 6 } '
+           'is_at_war = no sh_risk46 = { MONTHS = 3 } } remove_country_flag = sh_mode30_calm sh_mode30_enter = { CODE = 6 } } '
+           'else_if = { limit = { has_country_flag = sh_mode30_valid check_variable = { which = sh_mode30 value = 6 } '
            'NOT = { has_country_flag = sh_mode30_calm } } set_timed_country_flag = { flag = sh_mode30_calm days = 45 } '
            'sh_mode30_enter = { CODE = 6 } log = } '
            'else_if = { limit = { is_at_war = yes } sh_mode30_enter = { CODE = 5 }')
