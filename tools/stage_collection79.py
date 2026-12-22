@@ -126,6 +126,8 @@ def stage(game,ws,dest,political=False,dpe_fix=False):
     need(b'sh_mask80_stellar = {' in entries['mod/sihai/common/scripted_triggers/sihai_mask80.txt'],
          'Missing Sihai guard')
     entries['mod/sihai_local80/'+focus]=source.replace(entry,entry+'    sh_mask80_stellar = yes\n').encode()
+    from prepare_locale80 import prepare as prepare_locale
+    prepare_locale([game]+[ws/WORKSHOP[k] for k in stack],entries)
     dest.mkdir()
     for name,data in entries.items():
         if name.endswith('.txt'):
@@ -145,7 +147,8 @@ def stage(game,ws,dest,political=False,dpe_fix=False):
     with (dest/'dlc_load.json').open('x',encoding='utf-8') as f:
         json.dump(manifest,f,indent=2)
     need(json.loads(read(dest,'dlc_load.json'))==manifest,'Unexpected manifest')
-    print('Private profile:',len(order),'descriptors, local TXT files by source:',list(map(len,parts))+[1])
+    print('Private profile:',len(order),'descriptors, local TXT:',sum(n.endswith('.txt') for n in paths)+1,
+          'local YML:',sum(n.startswith('mod/sihai_local80/') and n.endswith('.yml') for n in entries))
     print('No launcher changes or game test. Rebuild if Workshop files change.')
 
 

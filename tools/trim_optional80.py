@@ -17,15 +17,24 @@ CATALOG={
     'has_active_tradition':('traditions',r'tr_environmentalism_national_parks_enviornmentalist|tr_environmentalism_wildlife_preserves|tr_prosperity_arcadian_housing'),
     'has_technology':('technology',r'(?:eco_)?tech_\w+'),
     'has_active_building':('buildings',r'building_animal_evaluation_laboratory(?:_hive)?|building_astrometeorology_research_institute'),
-    'has_policy_flag':('policies',r'eco_\w+|\w+_healthcare|healthcare_\w+|censored_media|corporate_media|state_media|free_press|\w+_union_rights|leader_enhancement_\w+_machine|technocratic_voting_rights|theocratic_voting_rights'),
+    'has_policy_flag':('policies',r'matrix_energy|matrix_research|trade_policy_research|trade_league_conversion_academic|diplo_stance_secretive|worker_protect|outsider_(?:symbiotic|tolerate|exploit)|orbital_bombardment_redtoxin|eco_\w+|\w+_healthcare|healthcare_\w+|censored_media|corporate_media|state_media|free_press|\w+_union_rights|leader_enhancement_\w+_machine|technocratic_voting_rights|theocratic_voting_rights'),
     'has_deposit':('deposits',r'd_\w+'),
-    'has_origin':('governments/civics',r'origin_\w+'),
-    'has_valid_civic':('governments/civics',r'civic_\w+'),
+    'has_origin':('governments/civics',r'civic_living_hosts|origin_\w+'),
+    'has_valid_civic':('governments/civics',r'eco_civic_scavenger|civic_\w+'),
     'has_civic':('governments/civics',r'civic_\w+'),
     'has_authority':('governments/authorities',r'auth_\w+'),
     'is_planet_class':('planet_classes',r'pc_\w+'),
 
-    'has_modifier':('static_modifiers',r'eco_trash_colony|pd_uncommon_gaia_world'),
+    'is_country_type':('country_types',r'ascended_empire|lost_empire'),
+    'has_tradition':('traditions',r'tr_environmentalism_finish'),
+    'has_ascension_perk':('ascension_perks',r'eco_ap_land_ethic'),
+    'is_pop_category':('pop_categories',r'robot_servant'),
+    'has_edict':('edicts',r'universal_prosperity_mandate|psychic_union|zro_aphrodisiac(?:_robot)?|matrix_reformatting|angler_bounty_campaign(?:_machine)?|pacification_modules'),
+    'has_building':('buildings',r'building_(?:dark_matter|living_metal|nanite|zro)_plant'),
+    'has_relic':('relics',r'r_three_londor'),
+    'is_ship_size':('ship_sizes',r'starbase_waystation_4'),
+    'has_starbase_size':('ship_sizes',r'starbase_waystation_4'),
+    'has_modifier':('static_modifiers',r'eco_trash_colony|pd_uncommon_gaia_world|dense_urban_design|gestation_colony|fortified_habitat|pleasure_palace|planet_composer_boost(?:_robot|_lithoid)?|(?:eco_)?(?:fragile|delicate)_ecosystem|deteriorating_ecosystem|catastrophe_approach|apocalypse|ravenous_locusts|planet_active_worm|eco_smugglers'),
 }
 WASTE=re.compile(r'(?m)^([ \t]*)produces\s*=\s*\{\s*trigger\s*=\s*\{(?:[^{}]|\{[^{}]*\})*\}\s*waste\s*=\s*-?\d+\s*\}')
 ZONE=re.compile(r'\b(?:has_zone\s*=\s*\{\s*zone\s*=\s*(\w+)\s*\}|num_zones\s*=\s*\{\s*type\s*=\s*(\w+)\s*value\s*>\s*0\s*\})')
@@ -61,7 +70,7 @@ def trim(game, ws, stack, files):
     """Only predicates on absent literal database keys, never effects or variable keys."""
     roots=[game]+[ws/i for i in stack]
     db={}
-    for area in {a for a,_ in CATALOG.values()}|{'zones','strategic_resources'}:
+    for area in {a for a,_ in CATALOG.values()}|{'zones','strategic_resources','agreement_presets','pop_jobs','resolutions'}:
         names=set()
         for root in roots:
             for f in (root/'common'/area).rglob('*.txt'):
@@ -78,6 +87,8 @@ def trim(game, ws, stack, files):
     totals=Counter()
     for ident in ('2994821528','2574175110'):
         apply_optional(ws/ident,roots,db,files,totals)
+    from prepare_profile80 import specialize
+    specialize(roots,db,files)
     need(totals['waste']==40,'Changed waste branches')
     print('Absent optional predicates and production blocks:',dict(totals))
 

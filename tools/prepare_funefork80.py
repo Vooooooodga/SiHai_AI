@@ -206,6 +206,10 @@ def prepare(game,ws,existing=None):
         out[path]=out[path].replace(block(out[path],name),'',1)
     need(not wanted.intersection(names(out[path])) and names(out[path]).count('wg_independence')==1,
          'Missing or duplicate combined war goals')
+    government80(out)
+    tribute80(game,fork,out)
+    empire_stub80(fork,out)
+    notices80(fork,out)
     validate(game,base,fork,existing,out)
     return out
 
@@ -332,3 +336,178 @@ def joint80(game,fork,out):
     need(all(token in remaining for token in masked(before).split()),'Review Fork independence rules')
     out[dst]=stock.replace(before,after,1)
     out[src]=SKIP
+
+
+def government80(out):
+    # The dictatorial option is a country event on the *overlord*. Its
+    # ethics adjustment belongs inside the same target as change_government,
+    # exactly as the neighbouring imperial branch does.
+    path='events/veru_events.txt'
+    text=out[path]
+    before='get_ethics_check_egal_auth = yes\n\t\t\tevent_target:chosen_subject = {\n\t\t\t\tchange_government = {\n\t\t\t\t\tauthority = auth_dictatorial'
+    after='event_target:chosen_subject = {\n\t\t\t\tget_ethics_check_egal_auth = yes\n\t\t\t\tchange_government = {\n\t\t\t\t\tauthority = auth_dictatorial'
+    need(text.count(before)==1,'Review subject authority option')
+    out[path]=text.replace(before,after)
+    # Native 4.6 while supports count. Recheck the original guard on each
+    # bounded iteration; no reliance on an ethic shift making progress.
+    path='common/scripted_effects/veru_scripted_effects.txt'
+    s=out[path]
+    loops=re.compile(r'while\s*=\s*\{\s*limit\s*=\s*\{\s*([^{}]+?)\s*\}\s*'
+                     r'(shift_ethic = ethic_\w+|force_remove_civic_by_index = 1)\s*\}')
+    def bounded(m):
+        count=12 if m[2].startswith('force_remove') else 4
+        return 'while = { count = %d if = { limit = { %s } %s } }'%(count,m[1],m[2])
+    s,n=loops.subn(bounded,s)
+    need(n==5 and not re.search(r'while\s*=\s*\{\s*limit',masked(s)),'Review legacy loops')
+    out[path]=s
+
+
+def empire_stub80(fork,out):
+    # FunEFork provides this otherwise absent object solely as a lookup
+    # for optional federation checks (e.g. its independence goal). The
+    # profile has none of the twelve laws from the VF expansion.
+    path='common/federation_types/99_vf_empire_types_compat.txt'
+    src=read(fork,path,2225)
+    need(names(src)==['empire_federation'],'Review federation integration')
+    for gate in ('potential','allow'):
+        need(compact(block(src,gate))==gate+'={always=no}','Federation no longer a stub')
+    setup=block(src,'on_create')
+    laws=re.findall(r'set_federation_law\s*=\s*(\w+)',masked(setup))
+    need(len(laws)==len(set(laws))==12 and all(k.endswith('_empire') for k in laws),
+         'Review optional VF laws')
+    out[path]=src.replace(setup,'',1)
+
+
+def tribute80(game,fork,out):
+    # 4.6.2 uses this exact subject-to-overlord transfer in
+    # overlord_subject_events.txt:3982. The native effect creates an
+    # empty destination group and transfers the requested amount into it.
+    method=block(read(game,'common/scripted_effects/00_scripted_effects.txt'),'^resettle_pop_group')
+    need(all(k in method for k in ('size = 0','transfer_pop_amount =','amount = $AMOUNT$')),
+         'Recheck population transfer')
+    example=read(game,'events/overlord_subject_events.txt')
+    need('resettle_pop_group={POP_GROUP=thisPLANET=root.owner.overlord.capital_scope' in compact(example),
+         'Recheck cross-country population transfer')
+    # Preserve the two original execution paths, not the old preview:
+    # per subject floor(number of owned groups / 20) draws of 100 each.
+    path='events/ver_events.txt'
+    s=read(fork,path,9286)
+    need(names(s)==['country_event'] and 'id = ver.40' in s and
+         masked(s).count('kill_pop_group')==2 and masked(s).count('create_pop_group')==3,
+         'Review blood tribute event')
+    event=block(s,'country_event')
+    immediate=block(event,'immediate')
+    need(masked(event).count('divide_variable = { which = ver_blood_tributary_total_population value = 20 }')==3
+         and masked(event).count('count = ver_blood_tributary_total_population')==2
+         and masked(event).count('kill_pop_group = { pop_group = this amount = 100 }')==2,
+         'Review authored tax quantity')
+    event=event.replace(immediate,'')
+    for option in ('distribute','thrall'):
+        start=event.index('name = ver.40.'+option)
+        stop=event.index('\n\t}',start)
+        part=event[start:stop]
+        old=block(part,'hidden_effect')
+        need('every_subject' in old and 'kill_pop_group' in old and 'create_pop_group' in old,
+             'Review transfer branch '+option)
+        restriction='has_modifier = slave_colony' if option=='thrall' else ''
+        new="""hidden_effect = {
+            every_subject = {
+                limit = {
+                    has_overlord = root
+                    NOT = { is_at_war_with = root }
+                    any_agreement = {
+                        agreement_preset = preset_ver_blood
+                        owner = { is_same_value = root }
+                        target = { is_same_value = prevprev }
+                    }
+                }
+                set_variable = { which = shv80_draws value = 0 }
+                every_owned_pop_group = {
+                    prev = { change_variable = { which = shv80_draws value = 1 } }
+                }
+                divide_variable = { which = shv80_draws value = 20 }
+                floor_variable = shv80_draws
+                while = {
+                    count = shv80_draws
+                    random_owned_planet = {
+                        limit = {
+                            pop_amount > 100
+                            is_occupied_flag = no
+                            has_current_purge = no
+                            any_owned_pop_group = { pop_group_size >= 100 is_being_assimilated = no }
+                        }
+                        random_owned_pop_group = {
+                            limit = { pop_group_size >= 100 is_being_assimilated = no }
+                            save_event_target_as = shv80_origin
+                            root = {
+                                random_owned_planet = {
+                                    limit = {
+                                        is_occupied_flag = no
+                                        is_under_colonization = no
+                                        has_orbital_bombardment = no
+                                        has_current_purge = no
+                                        $RESTRICTION$
+                                    }
+                                    weights = {
+                                        base = 1
+                                        modifier = { factor = 10 free_housing > 0 }
+                                    }
+                                    resettle_pop_group = {
+                                        POP_GROUP = event_target:shv80_origin
+                                        PLANET = this
+                                        AMOUNT = 100
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                clear_variable = shv80_draws
+            }
+        }""".replace('$RESTRICTION$',restriction)
+        new_part=part.replace(old,new).replace('custom_tooltip = ver.40.'+option+'.tooltip',
+                                                'custom_tooltip = SHV80_TAX_'+option.upper())
+        event=event[:start]+new_part+event[stop:]
+    need(event.count('resettle_pop_group =')==event.count('AMOUNT = 100')==2 and not re.search(
+        r'\b(kill_pop_group|create_pop_group|blood_tribute_species)\b',masked(event)),
+        'Unsafe transfer path remains')
+    out[path]=s.replace(block(s,'country_event'),event,1)
+
+
+def notices80(fork,out):
+    # Combo80's Chinese session lacks the 700x event strings present in
+    # the author's English file. Keep the original dynamic country scopes.
+    english=read(fork,'localisation/replace/ver_l_english.yml')
+    chinese=read(fork,'localisation/replace/ver_l_simp_chinese.yml')
+    titles={
+        'veru.7001.name':'[target.GetName]的政体',
+        'veru.7001.desc':'[target.GetName]将采用哪种政体？',
+        'veru.7002.name':'[target.GetName]的附庸类型',
+        'veru.7002.desc':'授予自治后，[target.GetName]应成为哪种附庸？',
+        'veru.7005.name':'[new_ps_country.capital_scope.GetName]已完成自治',
+        'veru.7005.desc':'[new_ps_country.GetName]已成立。是否从我国领袖中选择一人，担任该国的[new_ps_country.GetRulerTitle]？',
+        'veru.7005.desc_2':'[new_ps_country.GetName]已成立，自治交接已完成。',
+    }
+    for key in titles:
+        need(key+':' in english and key+':' not in chinese,'Review changed Chinese strings '+key)
+    # Route only the Fork's obsolete faction references to a local key.
+    # The same TargetFaction scope is used by 4.6's generic faction text.
+    path='events/veru_misc_events.txt'
+    out[path],n=re.subn(r'text = factions\.2000\.desc\.(imperialist|isolationist|progressive|prosperity|supremacist|technologist|totalitarian|traditionalist|xenoist)\b',
+                        'text = SHV80_FACTION',out[path])
+    need(n==9,'Review legacy faction notifications')
+    need(out[VALUES].count('fail_text = not_allowed_for_mercatorum')==3,'Review Mercatorum')
+    out[VALUES]=out[VALUES].replace('fail_text = not_allowed_for_mercatorum','fail_text = SHV80_MERCATORUM')
+    for lang in ('english','simp_chinese','braz_por','french','german','japanese','korean','polish','russian','spanish'):
+        zh=lang=='simp_chinese'
+        rows=dict(titles) if zh else {}
+        rows['SHV80_FACTION']=('该派系主张[TargetFaction.GetPopsGuidingEthic]。' if zh else
+                                'The faction advocates [TargetFaction.GetPopsGuidingEthic].')
+        rows['SHV80_MERCATORUM']='此条款不适用于 Mercatorum 附庸。' if zh else 'Unavailable to Mercatorum subjects.'
+        for key,dest,en in [('DISTRIBUTE','殖民地','colonies'),('THRALL','奴隶星球','thrall worlds')]:
+            rows['SHV80_TAX_'+key]=(
+                '仅从未与我国交战的血邦迁移人口。每个血邦每满 20 个人口组，尝试迁移 100 人至'+dest+'，无合适来源或去处则跳过。'
+                if zh else 'For each Blood Tributary not fighting us, attempt to move 100 pops per 20 owned pop groups to '+en+
+                '. Skip any transfer without a suitable source or destination.')
+        out['localisation/'+lang+'/sihai_local_tribute_l_'+lang+'.yml']=(
+            '\ufeffl_'+lang+':\n'+''.join(f' {k}:0 "{v}"\n' for k,v in rows.items()))

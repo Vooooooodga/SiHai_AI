@@ -10,4 +10,4 @@ Windows 和 Mac 共用一个包。解压后把 `mod` 里的两项放到《群星
 
 本体可独立玩。民主制在认可一次援助前会复议。多疑的邻国收到礼物后仍可能调查你。谍报协作包还允许个别帝国在保持友好往来的同时秘密备战。
 
-**合集暂缓使用。** Mac 组合在加载时出现脚本错误，未进局。加入 DPE Bug Fix 后的修订尚未复测。单独使用本版也未完成实机验收。[协作包与加载顺序](integrations/README.zh.md) · [测试记录和联动图](research/NATIVE-080.zh.md)
+**合集暂缓使用。** 包含 DPE、Bug Fix 和 FunEFork 的 Mac 组合能到主菜单，加载仍报错，未进局。单独使用本版也未完成实机验收。[协作包与加载顺序](integrations/README.zh.md) · [测试记录和联动图](research/NATIVE-080.zh.md)

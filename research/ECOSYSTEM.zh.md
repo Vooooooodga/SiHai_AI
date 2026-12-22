@@ -13,7 +13,7 @@
 | [CCO](https://steamcommunity.com/sharedfiles/filedetails/?id=3496262792) | 1.11.0，标注 4.6.*，作者列出 Nemesis。12 对玩家和电脑行动，电脑基础影响力和渗透消耗均较低 | 本地同价包校准仍保留的 11 对。其他收益、可见性和选择算法不保证与玩家相同 |
 | [EED & CCO Patch](https://steamcommunity.com/sharedfiles/filedetails/?id=3571310683) | 工坊页、说明及更新记录为 1.5.0，本地描述符为 1.4.0，均标 4.5 系列 | 排在两个主模组下方。合并策略有效性需实测 |
 | [Dynamic Political Events](https://steamcommunity.com/sharedfiles/filedetails/?id=1227620643) | 原模组 4.4，加载时发现失效的舰队演习和人口迁移相关引用 | 保留原版 DPE，在它下方启用 Bug Fix；国内危机只观察本国新发生的变化 |
-| [Dynamic Political Events - Bug Fix](https://steamcommunity.com/sharedfiles/filedetails/?id=3804350662) | 1.1.1，描述符标 4.5，覆盖 DPE 的 21 个脚本路径 | 先合并补丁，再检查侮辱、领袖及附庸等重叠内容。加入后的组合未实测 |
+| [Dynamic Political Events - Bug Fix](https://steamcommunity.com/sharedfiles/filedetails/?id=3804350662) | 1.1.1，描述符标 4.5，覆盖 DPE 的 21 个脚本路径 | 先合并补丁，再检查侮辱、领袖及附庸等重叠内容。已随组合加载到主菜单，尚未进局 |
 | [Vassals Expanded and Reworked - FunEFork](https://steamcommunity.com/sharedfiles/filedetails/?id=2183551683) | 2.0，标注 4.4，采用协议机制，替代旧版 1813104049 | 50 个重名预设需合并，保留原税率和整合限制。分项税、独立战争和旧档兼容性待验证 |
 
 ### 为何已有兼容补丁还需要适配

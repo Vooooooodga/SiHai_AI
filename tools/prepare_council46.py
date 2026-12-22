@@ -170,7 +170,7 @@ def eed_resolution_filters(source):
                        'origin_amoeba':10,'origin_iron_despot':2},
         'has_ai_personality': {'vb_keepers_of_peace':38,'decadent_technocracy':10,
                                'egalitarian_imperialists':2,'vb_sneering_technocrats':2},
-        'has_modifier': {'pacified_clouds':8,'pacified_drones':1,'prepared_for_the_end':3},
+        'has_modifier': {'prepared_for_the_end':3},
         'has_technology': {'tech_selected_lineages_machine':2,'tech_capacity_boosters_machine':2},
         'has_policy_flag': {'eco_policy_environmental_exploitation':4,
                             'eco_policy_environmental_selfregulation':4,
@@ -179,6 +179,12 @@ def eed_resolution_filters(source):
                             'leader_enhancement_selected_lineages_machine':2,
                             'leader_enhancement_capacity_boosters_machine':2},
     }
+    # The EED acceptance/revocation events use matching local state in
+    # prepare_eed80. No numeric modifier is granted by either script.
+    for target,count in [('clouds',8),('drones',1)]:
+        source,n = re.subn(r'\bhas_modifier = pacified_'+target+r'\b',
+                           'has_country_flag = sh80_pacified_'+target,source)
+        need(n==count,'Review EED pacification: '+target)
     for check,values in missing.items():
         for key,count in values.items():
             source,n = re.subn(r'\b'+check+' = '+key+r'\b','always = no',source)
@@ -219,6 +225,15 @@ def prepare(game, workshop=None):
                 source=eed_resolution_filters(source)
         paths[path] = insert(source,entries,'factor' if path==STOCK else 'add')
     if eed:
+        for leaf,size,condition,count in [
+                ('04_resolutions_machine_age',5604,'has_modifier = prepared_for_the_end',1),
+                ('04_resolutions_grand_archive',15226,'has_modifier = pacified_cutholoids',2),
+                ('diplo_resolutions',194015,'has_civic = civic_living_hosts',6)]:
+            filename='common/resolutions/'+leaf+'.txt'
+            source=read(eed,filename,size)
+            need(masked(source).count(condition)==count and source.count(condition)==count,
+                 'Review optional resolution prerequisites: '+leaf)
+            paths[filename]=source.replace(condition,'always = no')
         paths.update(sanctions(eed))
     definitions=set(re.findall(r'(?m)^(sh79_\w+)\s*=\s*\{',masked(public)))
     references=set(re.findall(r'\b(sh79_\w+)\s*=\s*(?:yes|no)\b',

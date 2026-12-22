@@ -10,9 +10,11 @@ def replace(source, pattern, value, expected):
     return result
 
 
-def starbase(source, roots):
+def starbase(source, roots, outputs):
     # Keep an operation's availability test and its matching weighted outcome
     # together. Never turn a non-applicable removal into a removal of all slots.
+    path='common/scripted_triggers/operation_scripted_triggers.txt'
+    triggers=read(roots[3],path,14370)
     for key in ('module', 'building'):
         available = set()
         for root in roots:
@@ -22,9 +24,13 @@ def starbase(source, roots):
         targets = set(re.findall(r'has_starbase_'+key+r'\s*=\s*(\w+)', masked(source)))
         missing = targets - available
         need(len(available) > 5 and len(missing) < len(targets), 'Invalid starbase catalog')
+        predicates=set(re.findall(r'has_starbase_'+key+r'\s*=\s*(\w+)',masked(triggers)))
+        need(predicates-available==missing and len(missing)=={'module':23,'building':16}[key],
+             'Review starbase eligibility and outcome pairs: '+key)
         print('Unavailable EED', key, 'choices omitted:', len(missing))
         for target in sorted(missing):
             check = 'has_starbase_'+key+' = '+target
+            triggers=replace(triggers,r'^[ \t]*'+re.escape(check)+r'[ \t]*$', '',1)
             action = 'remove_starbase_'+key+' = { '+key+' = '+target+' }'
             source = replace(source, '^\t{5}'+check+'[ \t]*$', '', 1)
             # Only match a single weighted option at this indent.
@@ -35,6 +41,8 @@ def starbase(source, roots):
                  and choices[0].count('factor = 0') == 2, 'Check option '+target)
             source = source.replace(choices[0], '', 1)
     need(not re.search(r'\bOR\s*=\s*\{\s*\}', masked(source)), 'Empty OR after removal')
+    need(not re.search(r'\bOR\s*=\s*\{\s*\}', masked(triggers)), 'Empty infrastructure class')
+    outputs[path]=triggers
     return source
 
 
@@ -116,16 +124,121 @@ def deposits(roots,out):
         out[path] = replace(text,field,'',1)
 
 
+def event_repairs(roots, outputs):
+    # Optional policy choices: only remove isolated cooldown blocks or
+    # options which require their own expansion flag. Do not remove a veto
+    # while keeping the downstream policy effect.
+    eed=roots[3]
+    path='events/!federations_diplo_events.txt'
+    text=read(eed,path,37603)
+    for key,indent in [('option',1),('else_if',2)]:
+        pattern=r'^\t{%d}%s = \{.*?^\t{%d}\}' % (indent,key,indent)
+        drops=[m[0] for m in re.finditer(pattern,text,re.M|re.S)
+               if 'policy = leader_enhancement_machine' in m[0] and
+               (key=='else_if' or '\n\t\tset_policy = {' in m[0])]
+        need(len(drops)==2 and all('has_global_flag = expanded_megastructures_installed' in b
+             and b.count('{')==b.count('}') for b in drops),'Review EED machine policy')
+        for drop in drops:
+            text=text.replace(drop,'',1)
+    need('leader_enhancement_machine' not in masked(text),'Unmatched machine policy')
+    outputs[path]=text
+
+    path='events/diplo_events.txt'
+    text=read(eed,path,144284)
+    drops=[m[0] for m in re.finditer(r'^\t\tif = \{.*?^\t\t\}',text,re.M|re.S)
+           if re.search(r'set_policy_cooldown = (eco_environmental_policy|union_rights|media_rights)\b',m[0])]
+    need(len(drops)==12 and all(re.search(r'has_global_flag = (ecology_pops_patch_flag|expanded_pops_active)',b)
+         and b.count('{')==b.count('}') and b.count('set_policy_cooldown')==1
+         and 'add_resource' not in b for b in drops),'Review optional EED cooldowns')
+    for drop in drops:
+        text=text.replace(drop,'',1)
+    # Missing country modifiers have no stat effect. Preserve the paired
+    # pacification checks in the EED council overlay using country flags.
+    for target in ('clouds','drones'):
+        key='pacified_'+target
+        text=replace(text,r'add_modifier = \{\s*modifier = '+key+r'[ \t]*# friendly amoebas\s*days = -1\s*\}',
+                     'set_country_flag = sh80_'+key,1)
+        text=replace(text,r'remove_modifier = '+key,r'remove_country_flag = sh80_'+key,1)
+    outputs[path]=text
+
+    # Tiered predicates expand suffixes even when a class now has only
+    # one rank. Resolve only the families implicated by the joint log.
+    available=set()
+    for root in roots:
+        for f in (root/'common/traits').glob('*.txt'):
+            available.update(re.findall(r'(?m)^\s*(\w+)\s*=\s*\{',masked(read(root,f.relative_to(root)))))
+    singles='adaptable resilient restrained aggressive butcher army_veteran enlister'.split()
+    for key in singles:
+        need('leader_trait_'+key in available and 'leader_trait_'+key+'_2' not in available,
+             'Review single-tier trait '+key)
+    need({'trait_ruler_military_pioneer','trait_ruler_military_pioneer_2'}<=available
+         and 'trait_ruler_military_pioneer_3' not in available,'Review military pioneer')
+    absent=['leader_trait_'+k for k in ('academic','academic_2','academic_3','army_logistician',
+            'army_logistician_2','army_veteran_2','bureaucrat_2','glory_seeker','glory_seeker_2',
+            'inspiring','inspiring_2','retired_fleet_officer_2','trickster_2')]+['subclass_governor_economist']
+    need(not set(absent)&available,'Review optional leaders')
+    election='events/!fed_election_diplo_events.txt'
+    outputs[election]=read(eed,election,49192)
+    for filename,tiers,direct in [(path,6,3),(election,8,13)]:
+        text=replace(outputs[filename],r'has_trait_tier1or2\s*=\s*\{\s*TRAIT = (leader_trait_(?:'
+                     +'|'.join(singles)+r'))\s*\}',r'has_trait = \1',tiers)
+        text=replace(text,r'has_trait\s*=\s*(?:'+'|'.join(absent)+r')\b','always = no',direct)
+        if filename==path:
+            text=replace(text,r'has_trait_tier1or2or3\s*=\s*\{\s*TRAIT = trait_ruler_military_pioneer\s*\}',
+                         'has_trait_tier1or2 = { TRAIT = trait_ruler_military_pioneer }',2)
+        outputs[filename]=text
+    path='events/diplo_operations_events.txt'
+    text=replace(outputs[path],r'has_designation = col_(?:habitat_)?refinery\b','always = no',2)
+    outputs[path]=replace(text,r'num_districts = \{ type = district_(?:hab_)?industrial value >= 3 \}',
+                          'always = no',2)
+
+
+def optional_mem(roots,outputs):
+    # No MEM content in the tested profile. primitivesexpanded.700 destroys
+    # an observation post; it is not the missing mem_primitives.700 (Y2K).
+    # Preserve the nominal pool weight with stock's no-event entry.
+    game,_,_,eed=roots[:4]
+    for area,pattern in [
+            ('special_projects',r'\bMEM_STARFIGHTER_PROJECT\b'),
+            ('traits',r'\bleader_trait_mem_starfighter_admiral\b'),
+            ('static_modifiers',r'\bmem_starfighter_(admiral|general)_modifier\b'),
+            ('deposits',r'\bd_lost_colony\b')]:
+        for root in roots:
+            for file in (root/'common'/area).glob('*.txt'):
+                need(not re.search(pattern,read(root,file.relative_to(root))),
+                     'Review optional provider: '+file.name)
+    stock=masked(read(game,'common/on_actions/00_on_actions.txt'))
+    need(re.search(r'random_events\s*=\s*\{\s*\d+\s*=\s*0\s',stock),'Check no-event weight syntax')
+    path='common/on_actions/on_action_diplo.txt'
+    text=read(eed,path,16905)
+    pattern=r'(?m)^\t\t3 = mem_primitives\.406[^\n]*\n\t\t5 = mem_primitives\.600[^\n]*\n\t\t3 = mem_primitives\.602[^\n]*\n\t\t5 = mem_primitives\.700[^\n]*\n\t\t1 = mem_starfighter\.1[^\n]*$'
+    need('on_monthly_pulse_pre_ftl_cold_war = {' in text,'Cold war callback changed')
+    edited=replace(text,pattern,'\t\t17 = 0 # Missing optional MEM draws',1)
+    need(not re.search(r'\b(?:mem_primitives|mem_starfighter)\.',masked(edited)),
+         'Unreviewed optional pulse entry')
+    outputs[path]=edited
+    path='events/!mem_starfighter.txt'
+    original=read(eed,path,8153)
+    need([k for k,_,_,_ in event_spans(original)]==['mem_starfighter.'+str(i) for i in range(1,6)]
+         and 'has_global_flag = mem_more_events_mod' in masked(original)
+         and 'MEM_STARFIGHTER_PROJECT' in original,'Unexpected optional MEM event changes')
+    outputs[path]='# MEM-only chain omitted with its pulse entry. No MEM project or traits in this profile.\n'
+    path='common/solar_system_initializers/diplo_initializers.txt'
+    outputs[path]=replace(read(eed,path,13323),r'^[ \t]*add_deposit = d_lost_colony[ \t]*$', '',1)
+
+
 def optional_events(roots, outputs):
     game,base,_,eed=roots[:4]
     for root in roots:
         for f in (root/'events').glob('*.txt'):
-            need(not re.search(r'(?m)^\s*id\s*=\s*(?:countryexpanded\.42|popspyexpanded\.[123])\b',
+            if root==eed and f.name=='!mem_starfighter.txt':
+                continue
+            need(not re.search(r'(?m)^\s*id\s*=\s*(?:mem_starfighter\.\d+|mem_primitives\.(?:406|600|602|700)|countryexpanded\.42|popspyexpanded\.[123])\b',
                                masked(read(root,f.relative_to(root)))), 'Optional event pack detected')
 
     # Do not offer the patrol choice when none of its three outcomes exist.
     path='events/diplo_operations_events.txt'
-    s=read(eed,path)
+    s=read(eed,path,244543)
     m=re.search(r'(?ms)^[ \t]*option\s*=\s*\{\s*name\s*=\s*operation\.5020\.patrol\b.*?^\s*}\s*}\s*}\s*(?=^\})', s)
     need(m and m[0].count('popspyexpanded.')==3 and m[0].count('option =')==1
          and m[0].count('{')==m[0].count('}'),'Review patrol outcome')
@@ -144,7 +257,8 @@ def optional_events(roots, outputs):
     # One pass per eligible group. A failed relocation cannot cause an
     # unbounded repeat on the same group or repeat its influence grant.
     path='events/on_action_diplo.txt'
-    s=read(eed,path)
+    s=read(eed,path,46259)
+    s=replace(s,r'has_modifier = underground_railroad\b','always = no',1)
     (start,end),=[(i,j) for k,_,i,j in event_spans(s) if k=='onactiondiplo.10']
     event=s[start:end]
     a=event.index('while = {')
@@ -154,17 +268,49 @@ def optional_events(roots, outputs):
          'Review refugee selection')
     first=event[:a]+"""every_owned_pop_group = {
                 limit = { is_being_purged = yes is_valid_refugee_pop = yes }
-                ROOT = { add_resource = { influence = 1 } }
                 save_event_target_as = refugee_pop
+                save_event_target_as = resettled_pop_group
                 """
-    choices=event[b:event.rindex('\n\t\t\t}')]
+    choices=event[b:event.rindex('\n\t\t\t\t}')]
     stock=read(game,'common/scripted_effects/refugee_effects.txt')
     need('POP_GROUP = event_target:refugee_pop' in stock and 'PERCENTAGE = 1' in stock
          and 'event_target:resettled_pop_group' in stock, 'Review relocation API')
+    # Seed the result with this iteration's source so failed attempts
+    # cannot reuse a previous group's result. The stock effect replaces it.
     choices=replace(choices,r'resettle_pop\s*=\s*\{\s*pop\s*=\s*prevprev\s*planet\s*=\s*this\s*\}',
-                    'resettle_pop_group = { POP_GROUP = event_target:refugee_pop PLANET = this PERCENTAGE = 1 }\n\t\t\t\t\t\t\t\t\tif = { limit = { exists = event_target:resettled_pop_group event_target:resettled_pop_group = { planet = { is_same_value = prevprev } } } event_target:resettled_pop_group = { add_modifier = { modifier = recent_refugee days = 3600 } } }',1)
-    choices=replace(choices,r'^[ \t]*add_modifier = \{ modifier = recent_refugee days = 3600 \}[ \t]*$', '',1)
-    updated=first+choices+'\n\t\t}\n\t}\n}'
+                    """resettle_pop_group = { POP_GROUP = event_target:refugee_pop PLANET = this PERCENTAGE = 1 }
+                                    if = {
+                                        limit = {
+                                            exists = event_target:resettled_pop_group
+                                            event_target:resettled_pop_group = {
+                                                pop_group_size > 0
+                                                colony = { is_same_value = prevprev }
+                                            }
+                                        }
+                                        event_target:resettled_pop_group = {
+                                            remove_modifier = pop_recently_conquered
+                                            remove_culture_shock = yes
+                                            add_modifier = { modifier = recent_refugee days = 3600 }
+                                        }
+                                    }""",1)
+    choices=replace(choices,r'^[ \t]*remove_modifier = "pop_recently_conquered"\s+remove_culture_shock = yes[ \t]*$','',1)
+    choices=replace(choices,r'^\t+add_modifier = \{ modifier = recent_refugee days = 3600 \}[ \t]*$', '',1)
+    updated=first+choices+"""
+                if = {
+                    limit = {
+                        exists = event_target:resettled_pop_group
+                        event_target:resettled_pop_group = {
+                            pop_group_size > 0
+                            exists = colony
+                            colony = { NOT = { is_same_value = fromfrom } }
+                        }
+                    }
+                    root = { add_resource = { influence = 1 } }
+                }
+            }
+        }
+    }
+}"""
     need(masked(updated).count('{')==masked(updated).count('}'),'Unbalanced refugee effect')
     outputs[path]=s[:start]+updated+s[end:]
 
@@ -192,7 +338,7 @@ def prepare(game, ws):
     s = read(eed, path, 53648)
     s = replace(s, r'remove_starbase_module = \{ building = astromining_bay \}',
                 'remove_starbase_module = { module = astromining_bay }', 1)
-    outputs[path] = starbase(s, roots)
+    outputs[path] = starbase(s, roots, outputs)
 
     # Compiled orders require a unique trigger/effect ID per expansion site.
     need('create_privateer_fleet = {' in read(game,'common/scripted_effects/pirate_fleet_effects.txt'),
@@ -210,6 +356,8 @@ def prepare(game, ws):
     outputs[path] = replace(s, r'\bcreate_privateer_fleet = yes\b',
                             lambda _: 'sh80_privateer = { SITE = %s }' % next(sites), 12)
     deposits(roots,outputs)
+    optional_mem(roots,outputs)
     optional_events(roots,outputs)
+    event_repairs(roots,outputs)
     event_overrides(roots,outputs)
     return outputs
