@@ -7,7 +7,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 import re
 
-from prepare_dpe46 import need
+from prepare_dpe46 import block, compact, masked, need
 from prepare_locale80 import HEADER, ROW, KEY, OUTPUT
 
 TABLES = Path(__file__).resolve().parents[1] / 'integrations/translation'
@@ -20,7 +20,7 @@ FIX_END = {'resolution_repeal_drone_conservation_act',
 
 def translations():
     result = {}
-    for group in ('assembly', 'council', 'other'):
+    for group in ('assembly', 'council', 'other', 'actions', 'covert', 'economy', 'politics'):
         for line in (TABLES / (group+'.tsv')).read_text(encoding='utf-8').splitlines():
             key, text = line.split('\t')
             need(key not in result and ROW.fullmatch(f' {key}:0 "{text}"') and '"' not in text
@@ -43,6 +43,26 @@ def compatible(key, old, new):
 
 def is_english(value):
     return not HAN.search(value) and re.search(r'[A-Za-z]{3,}', FORMAT.sub('', value))
+
+
+ELECTION = 'dpe_egalitarian_missions.1.A.tooltip'
+
+
+def election_source(entries, name, old):
+    # Only the observed DPE definition and all four five-year awards.
+    # A changed provider keeps its original tooltip for manual review.
+    base = 'mod/local_1227620643/'
+    if name != base+'localisation/l_simp_chinese_dpe_diplo_events.yml':
+        return old
+    key = 'dpe_auth_held_successful_election'
+    files = [masked(data.decode('utf-8-sig')) for path,data in entries.items()
+             if '/common/static_modifiers/' in path and path.endswith('.txt') and key.encode() in data]
+    event = masked(entries.get(base+'events/dpe_egalitarian_missions.txt', b'').decode('utf-8-sig'))
+    if (len(files) != 1 or len(re.findall(r'(?m)^\s*'+key+r'\s*=\s*\{',files[0])) != 1
+            or compact(block(files[0], key)) != key+'={pop_government_ethic_attraction=0.5pop_citizen_happiness=0.1}'
+            or event.count(key) != 4 or compact(event).count('modifier='+key+'years=5}') != 4):
+        return old
+    return old.removesuffix(r'\n$MOD_COUNTRY_UNREST_UNHAPPY_POP_EFFECT_MULT$: §G-25%§!')
 
 
 def prepare(entries, protected):
@@ -86,6 +106,8 @@ def prepare(entries, protected):
             if key in protected or providers[key] != 1:
                 untouched['protected or duplicate'].append(key)
                 continue
+            if key == ELECTION:
+                old = election_source(entries, name, old)
             if not compatible(key, old, words[key]):
                 untouched['placeholder mismatch'].append(key)
                 continue

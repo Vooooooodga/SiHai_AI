@@ -1,0 +1,111 @@
+fractured_chains_success_owner_desc	我方已秘密建立独立的行政网络。挣脱枷锁局势将决定宗主国能否重掌控制权、是否让出一项协议权益，或我方能否暂时获得脱离准备。
+fractured_chains_success_target_desc	附属国正秘密组建独立政治组织。请在追查网络与重申控制间选择。仅影响这份附属协议。
+situation_fractured_chains_desc	附属国正在另立权力机构。自治势头决定宗主国能否恢复控制，暴露程度决定宗主国能掌握多少证据。宗主国可追查网络、重申控制或就一项协议条款让步。
+situation_fractured_chains_stage_1_tt	§Y自治势头 0-33§!　宗主国即将重掌控制权，附属国可能受到五年强化监管。
+situation_fractured_chains_stage_2_tt	§Y自治势头 34-66§!　双方仍在争夺控制权。
+situation_fractured_chains_stage_3_tt	§Y自治势头 67-100§!　权威即将瓦解。附属关系依然有效，脱离准备须在符合条件的战争中使用。
+situation_fractured_chains_success_tt	权威瓦解后，该协议获得五年潜在脱离准备，附属国仍未独立。
+situation_fractured_chains_failed_tt	宗主国重掌控制权后，双方适用五年强化监管，不返还忠诚度。
+cco_fc_eligibility_restricted	忠诚度须低于0，或在0至不足50之间且整合、外交、扩张或参与宗主国战争的条款中至少一项受到严格限制。
+cco_fc_relationship_busy	已有其他重大附属政治争端、待用的双边施压手段、和解保护或正在进行的整合。
+cco_fc_integration_locked	挣脱枷锁的自治争端已公开或结果仍受保护，暂时无法允许整合附属国。
+cco_fc_doctrine_desc	秘密组织可通过制度阻挠保留谈判筹码，或冒更大暴露风险另立权力机构。选定后本轮不可更改。
+cco_fc_doctrine_obstruction_tt	§Y谈判路线§!　暴露风险较低，自治势头增长较慢。可更早以较低代价寻求和解。脱离奖励持续三年，§G厌战度增长-10%§!。
+cco_fc_doctrine_parallel_tt	§Y分离路线§!　暴露风险较高，自治势头增长较快。和解机会较晚，代价较高。脱离奖励持续三年，§G厌战度增长-20%§!。
+cco_fc_posture_desc	我方权威受到公开挑战。可先追查网络，减少政治冲击，或强行恢复控制。
+cco_fc_trace_tt	先收集情报。自治势头每月增长减少0.20。按基础速率，仅靠追查无法重掌控制权。达到可疑阶段或自治势头达到65后可升级应对。
+cco_fc_intervention_desc	局势到了关键时刻。选择应对方式前，进度暂停。
+cco_fc_preserve_tt	自治势头-8，暴露程度-10。无需资源。已经查明的责任方不会因此隐匿。
+cco_fc_escalate_tt	消耗50影响力，自治势头+8，暴露程度+8。本轮剩余时间内，每月自治势头+0.10，暴露程度+0.25。
+cco_fc_hold_tt	维持现状，无需支付费用，也没有即时变化。
+cco_fc_attribution_desc	可靠证据已指向附属国的秘密政治网络。可保密，也可承担政治代价公开指控附属国。
+cco_fc_public_accusation_tt	自治势头-10，该协议的忠诚度立即-10。责任归属永久保留，本轮无法再和解。
+cco_fc_subject_request_desc	附属国请求以修改一项合法协议条款来解决自治争端。拒绝将终止本轮谈判。
+cco_fc_settlement_refused_desc	[From.GetName]拒绝了自治谈判。协议条款未变，本轮唯一的和解机会已经失去，自治斗争仍在继续。
+cco_fc_offer_desc	只能提出一项合法且有利于附属国的条款变更。附属国明确同意后生效，保护期结束后仍然有效。
+cco_fc_withdraw_offer_option	撤回提议，结束本轮和解谈判
+cco_fc_reassert_subject_desc	宗主国恢复了控制。双方进入五年强化监管期，重申控制期间损失的忠诚度不予返还。
+cco_fc_reassert_overlord_desc	我方已恢复对该附属国的监管。强化监管持续五年，不会自动惠及其他附属关系。
+cco_fc_overtaken_desc	行动公开时整合仍在进行，秘密行动就此终止。不触发局势，不提供自治让步或脱离准备，也不返还影响力。
+cco_fc_fracture_subject_desc	我们仍是附属国，但协议获得五年脱离准备。和平时期无加成。独立战争或符合条件的秘密效忠战争可消耗一次准备，降低三年厌战度增长。
+cco_fc_fracture_overlord_desc	附属关系维持不变，附属国获得五年潜在脱离准备。期间无法发起新的整合。
+cco_fc_negotiated_subject_desc	双方同意修改一项协议条款，协议继续生效。五年和解保护期间不能发起新的整合或相冲突的秘密行动。
+cco_fc_negotiated_overlord_desc	附属国已接受一项有约束力的协议改善。和解保护持续五年，让步本身不会到期。
+cco_fc_war_resilience_desc	符合条件的独立或效忠战争消耗了五年期脱离准备。制度阻挠使厌战度增长-10%，另立权力机构使其-20%，持续三年。舰队与战斗无加成。
+cco_fc_reassert_loyalty_desc	宗主国持续支付凝聚力实施行政压制期间，该附属国每月忠诚度-0.25。
+cco_fc_war_exhaustion_obstruction_desc	在符合条件的战争中消耗脱离准备后，厌战度增长-10%，持续三年。
+cco_fc_war_exhaustion_parallel_desc	在符合条件的战争中消耗脱离准备后，厌战度增长-20%，持续三年。
+ACTION_CCO_FC_SEEK_SETTLEMENT_DESC	消耗3或5点自治势头，申请本轮唯一一次协商让步。
+ACTION_CCO_FC_SEEK_SETTLEMENT_OFFER_DESC	消耗3或5点自治势头，申请本轮唯一一次协商让步。
+ACTION_CCO_FC_OFFER_CONCESSIONS_DESC	公开争端的自治势头达到60时，可就一项合法协议条款让步。
+ACTION_CCO_FC_OFFER_CONCESSIONS_OFFER_DESC	公开争端的自治势头达到60时，可就一项合法协议条款让步。
+ACTION_CCO_FC_ESCALATE_REASSERT_DESC	取得证据或自治势头达到要求后，可从追查网络升级为重申控制。
+ACTION_CCO_FC_ESCALATE_REASSERT_OFFER_DESC	取得证据或自治势头达到要求后，可从追查网络升级为重申控制。
+cco_fc_offer_integration_tt	仅将允许整合改为禁止整合。须经附属国同意。
+cco_fc_proposal_integration_desc	宗主国提议只修改一项附属协议条款。\n\n§Y允许整合§! → §G禁止整合§!\n\n接受则落实该项让步，结束争端并获得五年和解保护。拒绝将失去唯一和解机会。
+cco_fc_offer_diplomacy_partial_tt	仅将限制外交改为限制投票。须经附属国同意。
+cco_fc_proposal_diplomacy_partial_desc	宗主国提议只修改一项附属协议条款。\n\n§Y限制外交§! → §G限制投票§!\n\n接受则落实该项让步，结束争端并获得五年和解保护。拒绝将失去唯一和解机会。
+cco_fc_offer_diplomacy_full_tt	仅将限制投票改为独立外交。须经附属国同意。
+cco_fc_proposal_diplomacy_full_desc	宗主国提议只修改一项附属协议条款。\n\n§Y限制投票§! → §G独立外交§!\n\n接受则落实该项让步，结束争端并获得五年和解保护。拒绝将失去唯一和解机会。
+cco_fc_offer_expansion_tithe_tt	仅将禁止扩张改为管制扩张。须经附属国同意。
+cco_fc_proposal_expansion_tithe_desc	宗主国提议只修改一项附属协议条款。\n\n§Y禁止扩张§! → §G管制扩张§!\n\n接受则落实该项让步，结束争端并获得五年和解保护。拒绝将失去唯一和解机会。
+cco_fc_offer_expansion_free_tt	仅将管制扩张改为允许扩张。须经附属国同意。
+cco_fc_proposal_expansion_free_desc	宗主国提议只修改一项附属协议条款。\n\n§Y管制扩张§! → §G允许扩张§!\n\n接受则落实该项让步，结束争端并获得五年和解保护。拒绝将失去唯一和解机会。
+cco_fc_offer_wars_defensive_tt	仅将参加宗主国所有战争改为仅参加宗主国防御战。须经附属国同意。
+cco_fc_proposal_wars_defensive_desc	宗主国提议只修改一项附属协议条款。\n\n§Y参加宗主国所有战争§! → §G仅参加宗主国防御战§!\n\n接受则落实该项让步，结束争端并获得五年和解保护。拒绝将失去唯一和解机会。
+cco_fc_offer_wars_none_tt	仅将仅参加宗主国防御战改为不强制参加宗主国战争。须经附属国同意。
+cco_fc_proposal_wars_none_desc	宗主国提议只修改一项附属协议条款。\n\n§Y仅参加宗主国防御战§! → §G不强制参加宗主国战争§!\n\n接受则落实该项让步，结束争端并获得五年和解保护。拒绝将失去唯一和解机会。
+cco_fc_mutation_failed_desc	当前协议不允许所选变更。条款未改，未获得和解保护。唯一谈判机会已结束，政治斗争继续。
+cco_fc_invalidated_desc	原有政治关系已变、出现相冲突的双边诉求，或挣脱枷锁局势无法启动。行动结束，不返还影响力，也不产生后续政治影响。
+cco_fc_overlord_actions_desc	打开挣脱枷锁局势的附属国决策菜单。条件允许时可就一项协议条款让步，或从追查网络升级为重申控制。可在事件中另选附属国。
+cco_fc_ui_overlord_desc	与[From.GetName]的自治争端仍在继续。请选择可行的回应、另选一个处于争端中的附属国或关闭菜单。和解与重申控制的条件照常适用。
+shifting_allegiance_stage1_desc	特工已接触附属国的行政和政治中间人。可用恩惠与资助争取合作，或控制行政要害以便日后施压。
+shifting_allegiance_stage2_desc	秘密网络正在扎根。我方正考察中间人并掩护联络渠道，附属国的机构已开始反应。
+shifting_allegiance_stage3_desc	秘密网络已经建成。角力转入附属国内部，合作、调查、抵抗与暴露都将影响结果。
+shifting_allegiance_success_desc	渗透已演变为附属国内部的政治角力。最终收益取决于我方路线、附属国的应对和行动是否保密。
+shifting_allegiance_subject_desc	多处机构的官员和中间人出现一致的行为变化。幕后主使尚不明确，我们必须决定如何应对。
+shifting_allegiance_failed_desc	干预已受遏制。我们正在清理遭渗透的网络并加强防范。短期内，双方之间的秘密干预将遇到更多阻力。
+shifting_allegiance_cleared_desc	双方达成有限配合，关系暂时稳定，未留下秘密谈判筹码。
+shifting_allegiance_reveal_desc	调查证据已指向宗主国。我们可秘密遏制网络、私下与宗主国对质，或公开揭发干预。
+shifting_allegiance_warn_desc	附属国已公开指认我方干预政治。我们失去了最有力的秘密筹码，情报工作也受到损害。
+situation_shifting_allegiance_desc	秘密斗争正在改变我们与宗主国的关系。可选择配合、调查或抵抗。随着证据增多，我们可能从怀疑走向查明责任方，最终公开揭露。
+situation_shifting_allegiance_stage_1_tt	§Y第一阶段　初步组网§!\n亲外部势力的中间人已开始活动，影响范围仍有限。
+situation_shifting_allegiance_stage_2_tt	§Y第二阶段　制度争夺§!\n行动已深入重要行政和政治部门。
+situation_shifting_allegiance_stage_3_tt	§Y第三阶段　影响力稳固§!\n双方关系即将迎来决定性变化。
+situation_shifting_allegiance_monthly_change_tooltip	进度主要取决于附属国的态度。配合加快靠拢，暗中监视以时间换证据，捍卫主权则消耗凝聚力争取守方获胜。
+situation_shifting_allegiance_success_tt	靠拢进度已达终点，按行动路线、应对方式和暴露程度结算。
+situation_shifting_allegiance_failed_tt	附属国挫败秘密行动，暂时获得主权韧性。
+situation_shifting_allegiance_influence_tt	将外来影响纳入监管。双方快速靠拢，行动成功时转为§Y有限配合§!，无法取得胁迫筹码。
+situation_shifting_allegiance_resist_tt	消耗凝聚力清除遭渗透的网络，争取守方获胜。调查与暴露速度加快。
+situation_shifting_allegiance_neutral_tt	以低成本调查网络。证据持续增加，但监视过久可能让外来势力站稳脚跟。
+situation_shifting_allegiance_approach_influence_tt	双方迅速靠拢。行动成功后达成§Y有限配合§!，不产生秘密施压筹码。
+situation_shifting_allegiance_approach_resist_tt	局势趋向§Y主权巩固§!。财力允许时每月消耗§Y25凝聚力§!。
+situation_shifting_allegiance_approach_neutral_tt	局势缓慢推进，暴露程度逐步上升，可能引起怀疑并查明责任方。
+shifting_allegiance_influence_tt	监管双方合作，避免对方获得秘密胁迫手段。
+shifting_allegiance_resist_tt	主动清理遭渗透的机构，巩固主权。
+shifting_allegiance_tension_desc	相互竞争的网络引发附属国内部机构摩擦。
+shifting_allegiance_resistance_desc	各机构正加强独立办事程序，抵御外来影响。
+shifting_allegiance_success_modi_desc	有限配合暂时稳定了关系，未留下秘密谈判筹码。
+shifting_allegiance_rejected_desc	反制措施加强了机构对反复秘密政治干预的抵抗力。
+shifting_allegiance_reformer_ethic_shift_desc	围绕政治中间人的争端暂时削弱了公众信心。
+cco_sa_integration_locked	$TRIGGER_FAIL$§R筹备或施加行政压力期间，暂时无法选择允许整合。§!
+cco_sa_doctrine_patronage_tt	培养忠诚官员和中间人。暴露风险较低。成功后可获得一次§Y效忠派授权§!，在协议重谈获接受时抵消部分即时忠诚度损失。
+cco_sa_doctrine_capture_tt	控制行政要害。暴露风险较高。成功后可获得一次§Y行政压力§!，使对方拒绝下次不涉及整合的协议重谈时付出政治代价。
+cco_sa_intervention_desc	附属国的抵抗或日益加深的怀疑威胁着我方网络。可维持掩护、追加投入或主动减少活动。
+cco_sa_intervention_maintain_tt	维持现有风险水平。不增加开支，势头无显著变化。
+cco_sa_intervention_intensify_tt	消耗§Y75影响力§!立即增强势头，大幅增加暴露风险。
+cco_sa_intervention_go_dark_tt	削弱势头，降低暴露风险，保全秘密网络。
+cco_sa_attribution_contain_tt	增强抵抗，避免争端演变成公开危机。
+cco_sa_attribution_confront_tt	利用证据向对方施压，重挫其行动并损害信任。
+cco_sa_attribution_expose_tt	公开宗主国的干预，对其行动造成最大打击。本轮将永久失去获得§Y效忠派授权§!和§Y行政压力§!的机会。
+cco_sa_mandate_subject_desc	效忠派已巩固政治网络。下一次符合条件且获接受的协议重谈可抵消部分即时忠诚度损失，每月忠诚度不变。
+cco_sa_mandate_overlord_desc	秘密扶持为这份附属协议带来一次效忠派授权。重谈获接受后才消耗，未使用则到期失效。
+cco_sa_mandate_consumed_desc	授权抵消了协议变更带来的部分即时政治反弹。协议对忠诚度的持续影响保持不变。
+cco_sa_pressure_dormant_subject_desc	正在隔离受渗透的行政网络。暂时无法允许整合。短暂准备期间尚不能施压，拒绝提案也没有额外后果。
+cco_sa_pressure_dormant_overlord_desc	控制机构成功。短暂准备期间会清除限制整合前的协议提案。旧提案答复期结束后，行政压力才会生效。
+cco_sa_pressure_active_desc	行政压力将用于下次符合条件且不涉及整合的协议重谈。接受则正常结算，拒绝或任其到期将消耗压力并触发内部行政清洗。
+cco_sa_pressure_accepted_desc	对方按常规接受了施压下的协议。行政压力已消耗，临时整合限制解除。
+cco_sa_pressure_rejected_desc	我们拒绝了施压要求。必须付出代价清理涉事官员并重建行政程序，各机构暂时获得主权韧性。
+shifting_allegiance_pressure_reorganization_desc	抵抗行政压力后，正在清理和重建遭渗透的机构。
+shifting_allegiance_sovereignty_resilience_desc	近期反制措施使该帝国暂时更能抵御针对附属关系的政治干预。
+cco_sa_intervention_go_dark_progress_tt	转入隐蔽将减缓靠拢势头并降低暴露风险。

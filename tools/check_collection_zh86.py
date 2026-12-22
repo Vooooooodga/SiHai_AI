@@ -73,9 +73,14 @@ def audit(game, profile):
     for k in sorted(focus):
         visit(k,())
     print('Resolution and referenced keys checked',len(seen))
+    # A translated label may still expand to an untranslated operation,
+    # job or event. Follow slots against all staged providers as above.
+    for k in sorted(hits):
+        visit(k,())
+    print('Combined resolution and translation keys checked',len(seen))
     for label,keys in sorted(problems.items()):
         print(label,len(keys),sorted(keys)[:30])
-    return not any(problems[k] for k in ('cycle','missing','possible English'))
+    return len(hits)==len(words) and not any(problems[k] for k in ('cycle','missing','possible English'))
 
 
 if __name__=='__main__':
