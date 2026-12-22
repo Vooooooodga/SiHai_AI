@@ -1,4 +1,4 @@
-"""Private diagnostic profile only. Avoid concurrent orders of five common holdings.
+"""Locally assembled full collection. Avoid concurrent orders of five common holdings.
 
 4.6.2 common/buildings/00_example.txt distinguishes allow from cancellation
 and destruction. The engine still chooses, queues, pays and owns completion.
@@ -81,4 +81,4 @@ def prepare(game,entries,order):
         check=check[:pos]+check[pos+len(new):]
     need(check==src,'Unexpected changes outside holding guard')
     entries[PREFIX+REL]=result.encode('utf-8')
-    print('Test only: guard simultaneous AI orders for five common subject holdings on one colony')
+    print('Guard simultaneous AI orders for five common subject holdings on one colony')

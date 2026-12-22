@@ -17,10 +17,10 @@ from prepare_ariphaos46 import prepare as districts
 
 
 def guard_mercenary_end(game, entries):
-    # Only for the isolated diagnostic profile. Do not displace a Workshop fix.
+    # Apply only to the stock event. Do not displace a Workshop fix.
     rel='events/marauder_events.txt'
     if any(k.lower().endswith('/'+rel) for k in entries):
-        print('Skip mercenary test guard: another provider')
+        print('Skip mercenary guard: another provider')
         return
     original=read(game,rel)
     target=tuple(i for i,line in enumerate(original.splitlines(),1)
@@ -282,11 +282,13 @@ country_event = {
         assimilation(game,entries,order)
         from trace_holdings86 import prepare as trace_holdings
         trace_holdings(game,entries,order)
+        from trace_hive86 import prepare as trace_hive
+        trace_hive(game,entries,order)
+    # Apply tested AI holding and missing-leader checks even without tracing.
+    if dpe_fix or trace_diplomacy:
         from prepare_holding_queue87 import prepare as queue_guard
         queue_guard(game,entries,order)
         guard_mercenary_end(game,entries)
-        from trace_hive86 import prepare as trace_hive
-        trace_hive(game,entries,order)
     from prepare_operations92 import prepare as operation_receipts
     operation_receipts(game,entries,order)
     from prepare_inquiry95 import prepare as inquiry_priority
