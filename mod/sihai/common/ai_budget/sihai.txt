@@ -3,7 +3,7 @@ sihai_buffer = {
     resource = trade
     type = expenditure
     category = trade
-    potential = { has_global_flag = sh_runtime40_ready NOT = { has_country_flag = sh_stellar79 }
+    potential = { has_global_flag = sh_runtime40_ready NOT = { sh_stellar_owner89 = yes }
         sh_mode30_supply = yes sh_need = yes has_resource = { type = trade amount > 100 }
         # sh_need implies a mineral deficit. In that case sh_supplier_ready
         # requires a valid local quote and excludes all foreign review paths.
@@ -44,27 +44,27 @@ sihai_local45_buffer = {
     resource = trade
     type = expenditure
     category = trade
-    potential = { NOT = { has_country_flag = sh_stellar79 } sh_local45_gate = yes sh_local45_buffer = yes }
+    potential = { NOT = { sh_stellar_owner89 = yes } sh_local45_gate = yes sh_local45_buffer = yes }
     weight = { weight = 0.04 }
 }
 sihai_local45_alloys = {
     resource = alloys
     type = expenditure
     category = ships
-    potential = { NOT = { has_country_flag = sh_stellar79 } sh_local45_gate = yes sh_local45_alloys = yes }
+    potential = { NOT = { sh_stellar_owner89 = yes } sh_local45_gate = yes sh_local45_alloys = yes }
     weight = { weight = 0.08 }
 }
 sihai_local45_food = {
     resource = food
     type = expenditure
     category = ships
-    potential = { NOT = { has_country_flag = sh_stellar79 } sh_local45_gate = yes sh_local45_food = yes }
+    potential = { NOT = { sh_stellar_owner89 = yes } sh_local45_gate = yes sh_local45_food = yes }
     weight = { weight = 0.06 }
 }
 sihai_local45_customs = {
     resource = unity
     type = expenditure
     category = traditions
-    potential = { NOT = { has_country_flag = sh_stellar79 } sh_local45_gate = yes sh_local45_customs = yes }
+    potential = { NOT = { sh_stellar_owner89 = yes } sh_local45_gate = yes sh_local45_customs = yes }
     weight = { weight = 0.1 }
 }

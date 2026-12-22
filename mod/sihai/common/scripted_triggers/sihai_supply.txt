@@ -63,7 +63,7 @@ sh_sup_local = {
     }
 }
 sh_sup_opportunity = {
-    NOT = { has_country_flag = sh_stellar79 }
+    NOT = { sh_stellar_owner89 = yes }
     sh_sup_need = yes
     has_country_flag = sh_sup_confirm
     has_tradition = tr_mercantile_adaptive_economic_policies

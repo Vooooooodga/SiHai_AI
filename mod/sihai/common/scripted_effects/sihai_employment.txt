@@ -146,7 +146,7 @@ sh_staff28_evaluate = {
             # finish its own staffing review while development is reserved.
             exists = owner
             owner = {
-                NOT = { has_country_flag = sh_stellar79 }
+                NOT = { sh_stellar_owner89 = yes }
                 sh_mode30_supply = yes
                 sh_task290_live = no
                 sh_task290_busy = no

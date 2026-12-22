@@ -71,7 +71,7 @@ def private_readiness(stellar):
     need(source.count(entry)==1 and 'sh_mask80_stellar' not in source,
          'Changed Stellar military budget')
     return {
-        focus:source.replace(entry,entry+'    sh_mask80_stellar = yes\n',1),
+        focus:source.replace(entry,entry+'    sh_mask80_stellar = yes\n    AND = { sh_mask80_route = yes sh_stellar_owner89 = yes has_country_flag = sh_w30_ship sh_mode30_muster = yes NOT = { has_country_flag = sh_w30_hold } sh_posture42_hold = no sh_arm43_funds = yes sh_w30_ready = yes }\n',1),
         'common/scripted_triggers/sihai_mask80_route.txt':"""sh_mask80_route = {
     has_country_flag = sh_stellar79
     stellarai_war_economy_sustainable = yes
@@ -80,6 +80,29 @@ def private_readiness(stellar):
 }
 """,
     }
+
+
+def subject_offer89(game, entries):
+    # Only in the local, combined profile. Preserve legal conditions,
+    # acceptance and all other actions. Refuse unfamiliar upstream edits.
+    from prepare_dpe46 import block, masked
+    path='mod/sihai_local80/common/diplomatic_actions/zzz_actions.txt'
+    original=entries[path].decode()
+    def proposal(text):
+        return block(block(text,'action_demand_subjugation'),'should_ai_propose')
+    need("# This = subject\n# From = subject's overlord\non_becoming_subject = {" in
+         read(game,'common/on_actions/00_on_actions.txt'), 'Review subject event scopes')
+    stock=proposal(read(game,'common/diplomatic_actions/00_actions.txt'))
+    old=proposal(original)
+    def tokens(body):
+        return ''.join(masked(body).split())
+    first='modifier={mult=0from={trust={who=rootvalue<50}}}'
+    extra='modifier={mult=0trust={who=rootvalue<50}}'
+    need(tokens(stock)=='should_ai_propose={'+first+'}' and
+         tokens(old)=='should_ai_propose={'+first+extra+'}', 'Review subjugation trust scopes')
+    action=block(original,'action_demand_subjugation')
+    entries[path]=original.replace(action,action.replace(old,stock,1),1).encode()
+    print('Restored vanilla subject proposal trust test in private profile.')
 
 
 def stage(game,ws,dest,political=False,dpe_fix=False,residence=None,trace_diplomacy=False,observer_test=False):
@@ -196,12 +219,25 @@ def stage(game,ws,dest,political=False,dpe_fix=False,residence=None,trace_diplom
     if political:
         from prepare_funefork80 import policy84
         policy84(entries,order)
+        subject_offer89(game,entries)
     if residence:
         from prepare_residence82 import prepare as residence_trial
         residence_trial(game,entries,order,residence)
     if trace_diplomacy:
         from trace_diplomacy85 import prepare as trace
         trace(entries,order)
+        # The result alone cannot distinguish a voluntary deal from defeat.
+        entries['mod/sihai_local80/common/on_actions/sihai_subject89.txt']=(
+            b'on_becoming_subject = { events = { sihaisubject89.1 } }\n')
+        entries['mod/sihai_local80/events/sihai_subject89.txt']=b"""namespace = sihaisubject89
+country_event = {
+    id = sihaisubject89.1
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { exists = from is_country_type = default from = { is_country_type = default } }
+    immediate = { log = "SIHAI89 SUBJECT established [This.GetName] / [From.GetName]" }
+}
+"""
         from prepare_primitive85 import prepare as trace_primitive
         trace_primitive(game,entries,order)
         # Test a local growth snapshot only in isolated diagnostic profiles.

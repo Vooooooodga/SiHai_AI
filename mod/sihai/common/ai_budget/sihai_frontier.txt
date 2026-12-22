@@ -2,7 +2,7 @@ sihai_frontier_food = {
     resource = food
     type = expenditure
     category = stations
-    potential = { has_global_flag = sh_runtime40_ready NOT = { has_country_flag = sh_stellar79 }
+    potential = { has_global_flag = sh_runtime40_ready NOT = { sh_stellar_owner89 = yes }
         sh_mode30_build = yes
         has_country_flag = sh_orbit_funding
         sh_bill41_aligned = yes
@@ -16,7 +16,7 @@ sihai_frontier_minerals = {
     resource = minerals
     type = expenditure
     category = stations
-    potential = { has_global_flag = sh_runtime40_ready NOT = { has_country_flag = sh_stellar79 }
+    potential = { has_global_flag = sh_runtime40_ready NOT = { sh_stellar_owner89 = yes }
         sh_mode30_build = yes
         has_country_flag = sh_orbit_funding
         sh_bill41_aligned = yes

@@ -38,7 +38,7 @@ country_event = {
     hide_window = yes
     trigger = { has_global_flag = sh_runtime40_ready OR = { sh_shortage_again = yes sh_collective_again = yes } }
     immediate = {
-        if = { limit = { is_gestalt = yes } if = { limit = { NOT = { has_country_flag = sh_stellar79 } } sh_collective_industry = yes } }
+        if = { limit = { is_gestalt = yes } if = { limit = { NOT = { sh_stellar_owner89 = yes } } sh_collective_industry = yes } }
         else = {
             if = {
                 limit = {
@@ -58,7 +58,7 @@ country_event = {
                 else = { log = "SIHAI RETRY no supplier action [Root.GetName]" }
             }
             if = { limit = { sh_staff28_room = yes } sh_staff28_civil = yes }
-            if = { limit = { sh_free = yes NOT = { has_country_flag = sh_stellar79 } NOT = { has_country_flag = sh_local_lock } } sh_choose_industry = yes }
+            if = { limit = { sh_free = yes NOT = { sh_stellar_owner89 = yes } NOT = { has_country_flag = sh_local_lock } } sh_choose_industry = yes }
             if = { limit = { sh_free = yes NOT = { has_country_flag = sh_d35_supply_first } } sh_supplier_choice = yes }
         }
         remove_country_flag = sh_focus28_goods

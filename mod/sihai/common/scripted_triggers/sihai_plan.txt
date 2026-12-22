@@ -1363,6 +1363,17 @@ sh_mode30_muster = {
     has_country_flag = sh_w30_committed
     sh_peace39_clear = yes
 }
+sh_w89_mandate = {
+    NOR = {
+        has_country_flag = sh_aim31_home
+        has_country_flag = sh_aim31_lab
+        has_country_flag = sh_aim31_exchange
+        has_country_flag = sh_skip32_edge
+        has_country_flag = sh_mask80_orders
+        sh_mask80_hidden = yes
+    }
+    OR = { has_country_flag = sh_aim31_edge NOT = { has_country_flag = sh_course48_term } }
+}
 # THIS is a neighbour. ROOT is the decision maker. Only a claim that
 # ROOT itself holds may become an offensive objective. No enemy orders.
 sh_w30_contact = {
@@ -1379,13 +1390,34 @@ sh_w30_contact = {
             has_commercial_pact = prev
             has_research_agreement = prev
         }
+        sh_trend_fresh = { PEER = prev INTEL = relative_fleet }
+        relative_power = { who = prev category = fleet value >= equivalent }
+        # Free choice requires superiority. An existing frontier mandate
+        # may still prepare against an equal in an actual dispute.
+        OR = {
+            has_country_flag = sh_aim31_edge
+            relative_power = { who = prev category = fleet value > equivalent }
+        }
         OR = {
             has_country_flag = sh_incoming_claim@prev
             has_rival = prev
             has_country_flag = sh_worsening@prev
+            AND = {
+                NOT = { has_country_flag = sh_hurt28_relief@prev }
+                OR = {
+                    has_country_flag = sh_hurt28_invaded@prev
+                    has_country_flag = sh_hurt28_humiliated@prev
+                    has_country_flag = sh_hurt28_scar@prev
+                    AND = {
+                        relative_power = { who = prev category = fleet value > equivalent }
+                        OR = {
+                            has_valid_civic = civic_nationalistic_zeal
+                            AND = { is_militarist = yes OR = { is_imperial_authority = yes is_dictatorial_authority = yes has_valid_civic = civic_distinguished_admiralty } }
+                        }
+                    }
+                }
+            }
         }
-        sh_trend_fresh = { PEER = prev INTEL = relative_fleet }
-        relative_power = { who = prev category = fleet value >= equivalent }
         OR = {
             NOT = { has_country_flag = sh_w30_costly@prev }
             AND = {
@@ -1404,7 +1436,7 @@ sh_w30_ready = {
     is_subject = no
     is_nomadic = no
     is_homicidal = no
-    has_country_flag = sh_aim31_edge
+    sh_w89_mandate = yes
     sh_treasury = yes
     sh_rationing = no
     sh_special_danger = no
@@ -1446,7 +1478,7 @@ sh_w30_target_valid = {
     is_pacifist = no
     is_subject = no
     is_homicidal = no
-    has_country_flag = sh_aim31_edge
+    sh_w89_mandate = yes
     used_naval_capacity_percent >= 0.45
     NOR = {
         has_country_flag = sh_after_war

@@ -92,7 +92,7 @@ sh_sup_assess = {
     set_variable = { which = sh_sup_stress_next value = sh_sup_goods_net }
     subtract_variable = { which = sh_sup_stress_next value = sh_sup_spend }
     if = {
-        limit = { NOT = { has_country_flag = sh_stellar79 } sh_sup_budget = yes sh_sup_due = yes }
+        limit = { NOT = { sh_stellar_owner89 = yes } sh_sup_budget = yes sh_sup_due = yes }
         # Retire the previous observation before our own policy callback.
         sh_sup_forget = yes
         sh_goods29_close = yes
@@ -200,7 +200,7 @@ sh_return29_compare = {
     divide_variable = { which = sh_return29_spend value = 60 }
     subtract_variable = { which = sh_return29_goods value = sh_return29_spend }
     if = {
-        limit = { NOT = { has_country_flag = sh_stellar79 } sh_return29_affordable = yes }
+        limit = { NOT = { sh_stellar_owner89 = yes } sh_return29_affordable = yes }
         if = {
             limit = { has_country_flag = sh_return29_seen }
             sh_return29_close = yes

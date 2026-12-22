@@ -14,7 +14,8 @@ ADAPTER = ROOT/'integrations/stellar/mod/sihai_stellar'
 BUDGET = 'common/ai_budget'
 PLANS = 'common/economic_plans'
 HOOK = 'on_stellarai_strategic_refresh'
-FLAG = 'sh_stellar79'
+FLAG = 'sh_stellar_owner89'
+OWNER = 'common/scripted_triggers/sihai_economy_owner89.txt'
 PROFILES = {'science':'erudite_explorers', 'friend':'fanatic_befrienders',
             'bloc':'federation_builders', 'trade':'peaceful_traders',
             'closed':'xenophobic_isolationists', 'honor':'honorbound_warriors',
@@ -40,7 +41,7 @@ def contains(body,*parts):
 def gate(body,expected,name):
     potential=one(body,'potential')
     clauses=[compact(b) for k,b in top(potential) if k=='NOT']
-    need(('has_country_flag = '+FLAG in clauses)==expected
+    need((FLAG+' = yes' in clauses)==expected
          and body.count(FLAG)==int(expected), 'Unexpected exclusion: '+name)
     need(any(x in compact(potential) for x in ('has_global_flag = sh_runtime40_ready', 'sh_local45_gate = yes')),
          'Review budget eligibility: '+name)
@@ -61,6 +62,8 @@ def budgets(root):
 
 
 def budgets_and_plans(stellar):
+    for base,condition in [(CORE,'always = no'),(ADAPTER,'stellarai_managed_empire = yes')]:
+        need(compact(one(source(base,OWNER),FLAG))==condition,'Unexpected economic authority')
     ours,theirs=budgets(CORE),budgets(stellar)
     common=set(ours.values()) & set(theirs.values())
     need(not ours.keys() & theirs.keys(),'Same-key budget override needs review')
@@ -98,7 +101,7 @@ def budgets_and_plans(stellar):
             gate(body,True,name)
             count+=1
     need(count==114,'Changed subplan count')
-    print('Plans: six shared keys, 114 Sihai subplans excluded while the country flag holds.')
+    print('Plans: six shared keys, 114 Sihai subplans excluded for managed empires, independent of refresh timing.')
 
 
 def event(root,name,kind='country_event'):
@@ -212,6 +215,10 @@ FOCUS='common/scripted_triggers/stellarai_reactive_triggers.txt'
 def check_private(entries,order):
     # Require real files in the assembled order, not just source templates.
     layers=[Path(name).stem for name in order]
+    need([name for name in layers if 'mod/'+name+'/'+OWNER in entries]==['sihai','sihai_stellar'],
+         'Expected Stellar to own economics from day one')
+    need(compact(one(entries['mod/sihai_stellar/'+OWNER].decode(),FLAG))=='stellarai_managed_empire = yes',
+         'Wrong staged economic authority')
     paths=[name for name in layers if 'mod/'+name+'/'+ROUTE in entries]
     need(paths==['sihai','sihai_stellar','sihai_local80'],'Unexpected route precedence')
     route=entries['mod/sihai_local80/'+ROUTE].decode()
@@ -224,14 +231,14 @@ def check_private(entries,order):
     need(consumers==['local_3610149307','sihai_local80'],'Unexpected Stellar trigger provider')
     raw=entries['mod/local_3610149307/'+FOCUS].decode('utf-8-sig').replace('\r\n','\n')
     private=entries['mod/sihai_local80/'+FOCUS].decode()
-    insert='    sh_mask80_stellar = yes\n'
+    insert='    sh_mask80_stellar = yes\n    AND = { sh_mask80_route = yes sh_stellar_owner89 = yes has_country_flag = sh_w30_ship sh_mode30_muster = yes NOT = { has_country_flag = sh_w30_hold } sh_posture42_hold = no sh_arm43_funds = yes sh_w30_ready = yes }\n'
     need(private.count(insert)==1 and private.replace(insert,'')==raw,
          'Changed a Stellar rule outside peacetime readiness')
     need(compact(one(one(masked(private),'stellarai_fleet_readiness_focus'),'OR'))==
-         'sh_mask80_stellar = yes stellarai_opportunity_ready = yes '
+         'sh_mask80_stellar = yes AND = { sh_mask80_route = yes sh_stellar_owner89 = yes has_country_flag = sh_w30_ship sh_mode30_muster = yes NOT = { has_country_flag = sh_w30_hold } sh_posture42_hold = no sh_arm43_funds = yes sh_w30_ready = yes } stellarai_opportunity_ready = yes '
          'stellarai_science_lead_fleet_conversion = yes stellarai_should_rebuild_fleet = yes',
          'Check private budget dispatch')
-    print('One private readiness branch, guarded by the refreshed Stellar authority and its solvency test.')
+    print('Two private readiness inputs, both requiring fresh Stellar data and solvency.')
 
 
 def mask_paths(stellar):

@@ -1109,7 +1109,7 @@ def check_reports(base, local, events, links, ids, docs):
         'has_country_flag = sh_start has_country_flag = sh_campaign_028 '
         'NOR = { has_country_flag = sh_retired has_country_flag = sihai_l3_initial_ai has_country_flag = sihai_l4_initial }'),
         'Review local-only session and enrollment')
-    stellar_gate = 'NOT = { has_country_flag = sh_stellar79 } '
+    stellar_gate = 'NOT = { sh_stellar_owner89 = yes } '
     for name,(resource,category,weight) in local45.items():
         guard = stellar_gate
         key = 'sihai_local45_'+name
@@ -1143,9 +1143,9 @@ def check_reports(base, local, events, links, ids, docs):
         if key not in diplomacy88:
             delegated.add(key)
             expect(gate.startswith('has_global_flag = sh_runtime40_ready '+stellar_gate)
-                   and rule.count('sh_stellar79') == 1, 'Missing Stellar budget guard '+key)
+                   and rule.count('sh_stellar_owner89') == 1, 'Missing Stellar budget guard '+key)
         else:
-            expect('sh_stellar79' not in rule and resource == 'influence' and category == diplomacy88[key], 'Review diplomatic authority '+key)
+            expect('sh_stellar_owner89' not in rule and resource == 'influence' and category == diplomacy88[key], 'Review diplomatic authority '+key)
         if key == 'sihai_science_reserve':
             expect('sh_bill_safe = yes' in gate and 'sh_mode30_build = yes' in triggers['sh_bill_safe']
                    and 'sh_bill41_aligned = yes' in triggers['sh_bill_safe'], 'Science reserve lost project or state gate')
@@ -1689,6 +1689,12 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
     pieces(triggers['sh_w30_contact'],'has_claim = prev','has_truce = prev','sh_trend_fresh = { PEER = prev INTEL = relative_fleet }',
            'can_declare_war = { target = prev attacker_war_goal = wg_conquest }')
     pieces(triggers['sh_rally48_ready'],'sh_w30_still = yes')
+    pieces(bodies[125], 'sh_temper31_init = yes if = { limit = { sh_mode30_alarm = no sh_urgent_front = no } sh_w30_plan = yes } if = { limit = { sh_mode30_muster = no } sh_aim31_choose = yes }')
+    expect(bodies[125].count('sh_w30_plan = yes')==1,'One annual muster draw')
+    for name in ('sh_w30_ready','sh_w30_target_valid'):
+        pieces(triggers[name],'sh_w89_mandate = yes')
+    pieces(triggers['sh_w89_mandate'],'NOR = { has_country_flag = sh_aim31_home has_country_flag = sh_aim31_lab has_country_flag = sh_aim31_exchange','sh_mask80_hidden = yes')
+    pieces(triggers['sh_w30_contact'],'OR = { has_country_flag = sh_aim31_edge relative_power = { who = prev category = fleet value > equivalent } }','has_country_flag = sh_hurt28_invaded@prev')
     pieces(effects['sh_w30_plan'],'sh_w30_target@prev days = 350','sh_w30_rest days = 730')
     pieces(bodies[487],'sh_w30_bind = yes sh_w30_cancel = yes sh_war58_change = yes sh_trend69_suspend = yes if = { limit = { is_nomadic = no is_at_war = yes } sh_basic34_tick = yes }')
     pieces(bodies[8],'exists = from is_at_war_with = from } sh_war58_change = yes } sh_basic34_tick = yes')
@@ -1775,7 +1781,7 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
         group=triggers['sh_direction34_'+key+'_civic']
         expect(len(set(re.findall(r'has_valid_civic = (civic_\w+)',group)))>=count,'Check national direction coverage '+key)
     expect(not re.search(r'\b(?:from|prev|root|any_relation)\b|@',own), 'Peer data in priority roll')
-    expect(own.count('days = 900')==4 and 'sh_temper31_init = yes' in own, 'Priority duration')
+    expect(own.count('days = 900')==4 and 'sh_temper31_init = yes' in bodies[125], 'Priority duration')
     pieces(effects['sh_temper31_init'],'NOT = { has_country_flag = sh_temper31_set }',
            'set_country_flag = sh_temper31_set')
     expect('sh_temper31_' not in triggers['sh_aim31_national'], 'Random temperament cannot veto cooperation')
@@ -3174,7 +3180,7 @@ def check_economic_plans(base, local):
     # Match every token in these two additive files, including scalars
     # outside a subplan that could accidentally change a vanilla tier.
     pattern = re.compile(r'subplan = \{ set_name = "(sihai_\w+)" potential = \{ has_global_flag = sh_runtime40_ready '
-                         r'NOT = \{ has_country_flag = sh_stellar79 \} '
+                         r'NOT = \{ sh_stellar_owner89 = yes \} '
                          r'(sh_target_\w+ = yes|sh_mat_focus = \{ GOOD = \w+ \}) '
                          r'\} focus = \{ ((?:\w+ = [1-9]\d* )+)\} \}')
     for path in sorted((local/'economic_plans').glob('*.txt')):
@@ -3339,8 +3345,8 @@ def check_extraction(base, local, docs):
         expect(text.count(step)==n==text.count('sh_ore28_develop = yes'), 'Mining budget must be rechecked')
     require(defs(read(path/'sihai_market.txt'))['sh_inquiry28_local'],'sh_staff28_site = { JOB = miner MIN = 1 }')
     require(read(evt/'sihai_strategy.txt'),'sh_staff28_room = yes } sh_staff28_civil = yes',
-            'is_gestalt = yes } if = { limit = { NOT = { has_country_flag = sh_stellar79 } } sh_collective_industry = yes }',
-            'sh_free = yes NOT = { has_country_flag = sh_stellar79 } NOT = { has_country_flag = sh_local_lock } } sh_choose_industry = yes')
+            'is_gestalt = yes } if = { limit = { NOT = { sh_stellar_owner89 = yes } } sh_collective_industry = yes }',
+            'sh_free = yes NOT = { sh_stellar_owner89 = yes } NOT = { has_country_flag = sh_local_lock } } sh_choose_industry = yes')
     for resource,watch in [('energy','power'),('food','food'),('consumer_goods','goods')]:
         require(employ['sh_staff28_civil'],'has_country_flag = sh_make_'+resource,
                 'has_country_flag = sh_watch_'+watch, 'sh_tight_'+resource+' = yes',
@@ -3378,7 +3384,7 @@ def check_extraction(base, local, docs):
             'clear_variable = sh_staff28_before')
     expect(job.count('set_timed_country_flag = { flag = sh_local_lock days = 730 }')==1,'Only an observed increase earns a long lock')
     evaluate=compact(employ['sh_staff28_evaluate'])
-    require(evaluate,'owner = { NOT = { has_country_flag = sh_stellar79 } sh_mode30_supply = yes sh_task290_live = no sh_task290_busy = no }',
+    require(evaluate,'owner = { NOT = { sh_stellar_owner89 = yes } sh_mode30_supply = yes sh_task290_live = no sh_task290_busy = no }',
             'owner = { NOT = { has_country_flag = sh_dev_live } }',
             'has_carrier_flag = sh_dev_site@owner has_carrier_flag = sh_ore28_tracked@owner has_carrier_flag = sh_ore28_review@owner')
     ordered(evaluate,'trigger = num_assigned_jobs','limit = { is_variable_set = sh_staff28_before }',

@@ -1,7 +1,7 @@
 # ROOT country. The mineral branch already checks the equivalent conditions
 # at its own day-64 / day-160 decision. Do not create another pulse.
 sh_staff28_room = {
-    NOT = { has_country_flag = sh_stellar79 }
+    NOT = { sh_stellar_owner89 = yes }
     sh_mode30_supply = yes
     sh_028_active = yes
     is_difficulty > 2

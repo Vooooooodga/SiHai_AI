@@ -103,7 +103,7 @@ sh_specialise_world = {
         limit = {
             exists = planet
             root = { sh_mode30_supply = yes sh_task290_live = no }
-            root = { NOT = { has_country_flag = sh_stellar79 } sh_task290_busy = no NOT = { has_country_flag = sh_dev_live } }
+            root = { NOT = { sh_stellar_owner89 = yes } sh_task290_busy = no NOT = { has_country_flag = sh_dev_live } }
             planet = { NOR = { has_planet_flag = sh_staff29_hold has_planet_flag = sh_jobs47_pending } }
             planet = { sh_local_capacity = { RESOURCE = $RESOURCE$ DISTRICT = $DISTRICT$ JOB = $JOB$ } }
         }

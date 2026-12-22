@@ -1,4 +1,4 @@
-version="0.80.8"
+version="0.80.9"
 name="四海 AI • DPE 政局协作"
 supported_version="v4.6.*"
 tags={ "AI" "Events" }

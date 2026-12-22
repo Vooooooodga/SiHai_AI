@@ -3,7 +3,7 @@ sh_settle_colony_alloys = {
     resource = alloys
     type = expenditure
     category = colonies
-    potential = { has_global_flag = sh_runtime40_ready NOT = { has_country_flag = sh_stellar79 } sh_mode30_build = yes
+    potential = { has_global_flag = sh_runtime40_ready NOT = { sh_stellar_owner89 = yes } sh_mode30_build = yes
         sh_bill41_aligned = yes
         sh_col47_window = yes
     }
@@ -14,7 +14,7 @@ sh_settle_colony_energy = {
     resource = energy
     type = expenditure
     category = colonies
-    potential = { has_global_flag = sh_runtime40_ready NOT = { has_country_flag = sh_stellar79 } sh_mode30_build = yes
+    potential = { has_global_flag = sh_runtime40_ready NOT = { sh_stellar_owner89 = yes } sh_mode30_build = yes
         sh_bill41_aligned = yes
         sh_col47_window = yes
         sh_col47_machine = yes
@@ -25,7 +25,7 @@ sh_settle_colony_food = {
     resource = food
     type = expenditure
     category = colonies
-    potential = { has_global_flag = sh_runtime40_ready NOT = { has_country_flag = sh_stellar79 } sh_mode30_build = yes
+    potential = { has_global_flag = sh_runtime40_ready NOT = { sh_stellar_owner89 = yes } sh_mode30_build = yes
         sh_bill41_aligned = yes
         sh_col47_window = yes
         sh_col47_machine = no
@@ -37,7 +37,7 @@ sh_settle_colony_minerals = {
     resource = minerals
     type = expenditure
     category = colonies
-    potential = { has_global_flag = sh_runtime40_ready NOT = { has_country_flag = sh_stellar79 } sh_mode30_build = yes
+    potential = { has_global_flag = sh_runtime40_ready NOT = { sh_stellar_owner89 = yes } sh_mode30_build = yes
         sh_bill41_aligned = yes
         sh_col47_window = yes
         sh_col47_machine = no
@@ -49,7 +49,7 @@ sh_settle_colony_consumer_goods = {
     resource = consumer_goods
     type = expenditure
     category = colonies
-    potential = { has_global_flag = sh_runtime40_ready NOT = { has_country_flag = sh_stellar79 } sh_mode30_build = yes
+    potential = { has_global_flag = sh_runtime40_ready NOT = { sh_stellar_owner89 = yes } sh_mode30_build = yes
         sh_bill41_aligned = yes
         sh_col47_window = yes
         is_gestalt = no
@@ -60,7 +60,7 @@ sh_settle_outpost_alloys = {
     resource = alloys
     type = expenditure
     category = starbases
-    potential = { has_global_flag = sh_runtime40_ready NOT = { has_country_flag = sh_stellar79 }
+    potential = { has_global_flag = sh_runtime40_ready NOT = { sh_stellar_owner89 = yes }
         sh_mode30_build = yes
         sh_bill41_aligned = yes
         has_country_flag = sh_settle_funding
@@ -76,7 +76,7 @@ sh_settle_outpost_influence = {
     resource = influence
     type = expenditure
     category = stations
-    potential = { has_global_flag = sh_runtime40_ready NOT = { has_country_flag = sh_stellar79 } sh_mode30_build = yes
+    potential = { has_global_flag = sh_runtime40_ready NOT = { sh_stellar_owner89 = yes } sh_mode30_build = yes
         sh_bill41_aligned = yes
         has_country_flag = sh_settle_funding
         has_country_flag = sh_settle_outpost
@@ -90,7 +90,7 @@ sh_settle_habitat_alloys = {
     resource = alloys
     type = expenditure
     category = megastructures_habitat
-    potential = { has_global_flag = sh_runtime40_ready NOT = { has_country_flag = sh_stellar79 } sh_mode30_build = yes
+    potential = { has_global_flag = sh_runtime40_ready NOT = { sh_stellar_owner89 = yes } sh_mode30_build = yes
         sh_bill41_aligned = yes
         has_country_flag = sh_settle_funding
         has_country_flag = sh_settle_habitat
@@ -104,7 +104,7 @@ sh_settle_habitat_influence = {
     resource = influence
     type = expenditure
     category = megastructures_habitat
-    potential = { has_global_flag = sh_runtime40_ready NOT = { has_country_flag = sh_stellar79 } sh_mode30_build = yes
+    potential = { has_global_flag = sh_runtime40_ready NOT = { sh_stellar_owner89 = yes } sh_mode30_build = yes
         sh_bill41_aligned = yes
         has_country_flag = sh_settle_funding
         has_country_flag = sh_settle_habitat
@@ -118,7 +118,7 @@ sh_settle_nexus_alloys = {
     resource = alloys
     type = expenditure
     category = megastructures
-    potential = { has_global_flag = sh_runtime40_ready NOT = { has_country_flag = sh_stellar79 } sh_mode30_build = yes
+    potential = { has_global_flag = sh_runtime40_ready NOT = { sh_stellar_owner89 = yes } sh_mode30_build = yes
         sh_bill41_aligned = yes
         has_country_flag = sh_settle_funding
         has_country_flag = sh_settle_nexus

@@ -1,7 +1,7 @@
 # A second reading of the annual ore observation, not another economic tick.
 # A failed external inquiry (sh_retry_local) is compatible with local action.
 sh_ore28_case = {
-    NOT = { has_country_flag = sh_stellar79 }
+    NOT = { sh_stellar_owner89 = yes }
     sh_028_active = yes
     has_country_flag = sh_ore28_watch
     has_country_flag = sh_make_minerals
@@ -190,7 +190,7 @@ sh_ore28_existing = {
 # Match the national budget's actual affordability checks before using the
 # action slot for a budget-only request. No promise of a particular order.
 sh_ore28_funds = {
-    NOT = { has_country_flag = sh_stellar79 }
+    NOT = { sh_stellar_owner89 = yes }
     # Day 180 can straddle a new annual focus. Recheck before renewing
     # an outstanding request without rejecting this mine's own account.
     sh_mode30_supply = yes

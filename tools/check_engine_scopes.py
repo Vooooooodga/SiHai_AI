@@ -154,7 +154,7 @@ ITER['every_playable_country']='country'
 # for optional resolution targets, multiple alternative types, or omitted data.
 HOOKS = {}
 for kinds, names in {
-    'country':'''branch_office_closed branch_office_established building_starbase_outpost
+    'country':'''becoming_subject branch_office_closed branch_office_established building_starbase_outpost
       claim_system commercial_pact_broken country_attacked first_contact_finished federation_law_vote_failed
       federation_law_vote_succeed join_federation leave_federation planet_bombarded
       post_communications_established post_communications_established_always_fire
@@ -353,7 +353,7 @@ def check_scopes(mod, docs, base):
     for file in sorted((common/'on_actions').glob('*.txt')):
         for hook,b,d in blocks(source(file)):
             if not d:
-                for name in re.findall(r'\b(?:sihaiwater|sihaiobs|sihaicovert|sihaicouncil|sihaistellar|sihaivassals|sihaimask|sihaipolitics|sihailoss)\.\d+',b):
+                for name in re.findall(r'\b(?:sihaiwater|sihaiobs|sihaicovert|sihaicouncil|sihaistellar|sihaivassals|sihaimask|sihaipolitics|sihailoss|sihaisubject89)\.\d+',b):
                     # 4.6.2 actually delivered a ship in the 0.28.32 live run.
                     # Check that contract as well as the fleet in the vanilla comment.
                     if hook == 'on_system_survey':
