@@ -69,6 +69,15 @@ sh_mode30_enter = {
     }
 }
 sh_w30_cancel = {
+    if = {
+        limit = { has_country_flag = sh_w81_pending }
+        remove_country_flag = sh_w81_pending
+        if = {
+            limit = { has_country_flag = sh_w30_window }
+            log = "SIHAI81 MUSTER interrupted \\[This.GetName]"
+        }
+        else = { log = "SIHAI81 MUSTER expired \\[This.GetName]" }
+    }
     remove_country_flag = sh_w30_hold
     remove_country_flag = sh_w30_window
     remove_country_flag = sh_w30_muster
@@ -106,6 +115,10 @@ sh_basic34_tick = {
 # reading never releases a crisis. The second must come in the next window.
 sh_mode30_tick = {
     if = {
+        limit = { has_country_flag = sh_w81_pending NOT = { has_country_flag = sh_w30_window } }
+        sh_w30_cancel = yes
+    }
+    if = {
         limit = { OR = { sh_rationing = yes sh_risk46 = { MONTHS = 6 } } }
         if = { limit = { has_country_flag = sh_mode30_low } set_timed_country_flag = { flag = sh_mode30_sustained days = 45 } }
         remove_country_flag = sh_mode30_low
@@ -133,7 +146,14 @@ sh_mode30_tick = {
             log = "SIHAI MUSTER pause \\[This.GetName]"
         }
     }
-    else = { remove_country_flag = sh_w30_hold }
+    else_if = {
+        limit = { has_country_flag = sh_w30_hold }
+        remove_country_flag = sh_w30_hold
+        if = {
+            limit = { has_country_flag = sh_w30_committed }
+            log = "SIHAI81 MUSTER resumed \\[This.GetName]"
+        }
+    }
     if = {
         limit = { sh_mode30_alarm = yes }
         remove_country_flag = sh_mode30_calm

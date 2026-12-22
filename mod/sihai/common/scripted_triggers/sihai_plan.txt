@@ -1356,6 +1356,15 @@ sh_mode30_inputs = {
     has_country_flag = sh_stage48_prepare
     sh_course48_short = yes
 }
+# A pause keeps the mode reserved for monthly review but releases execution.
+# War entry already changed is_at_war, so do not require peacetime here.
+sh_w81_authorized = {
+    has_country_flag = sh_mode30_valid
+    check_variable = { which = sh_mode30 value = 4 }
+    has_country_flag = sh_w30_window
+    has_country_flag = sh_w30_committed
+    NOT = { has_country_flag = sh_w30_hold }
+}
 sh_mode30_muster = {
     has_country_flag = sh_mode30_valid
     check_variable = { which = sh_mode30 value = 4 }

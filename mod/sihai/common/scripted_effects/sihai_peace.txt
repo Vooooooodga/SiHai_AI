@@ -273,8 +273,7 @@ sh_w30_bind = {
     if = {
         limit = {
             sh_028_active = yes
-            has_country_flag = sh_w30_committed
-            has_country_flag = sh_w30_window
+            sh_w81_authorized = yes
             exists = from
             exists = from.attacker
             exists = from.defender
@@ -294,6 +293,7 @@ sh_w30_bind = {
                 root = { has_country_flag = sh_w30_target@prev }
             }
         }
+        remove_country_flag = sh_w81_pending
         from = { set_timed_war_flag = { flag = sh_w30_offensive@root days = 5400 } }
         from.defender = {
             from = { set_timed_war_flag = { flag = sh_w30_opponent@prev days = 5400 } }

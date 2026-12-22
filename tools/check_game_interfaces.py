@@ -1769,6 +1769,14 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
                'A change of front must not erase danger, obligations or an outstanding ticket')
     for flag in ('hold','window','muster','committed','ship'):
         pieces(effects['sh_w30_cancel'],'remove_country_flag = sh_w30_'+flag)
+    # A live reservation can resume after a pause. Execution cannot.
+    expect(triggers['sh_w81_authorized'] == valid + muster.replace('sh_peace39_clear = yes','NOT = { has_country_flag = sh_w30_hold }'),
+           'A war receipt needs the active, unpaused commitment even after war entry')
+    pieces(bodies[499],'sh_w30_ship sh_mode30_muster = yes } remove_country_flag = sh_w30_ship if = { limit = { sh_w81_authorized = yes }')
+    pieces(effects['sh_w30_bind'],'sh_w81_authorized = yes','remove_country_flag = sh_w81_pending')
+    pieces(effects['sh_w98_commit'],'flag = sh_w81_pending days = 400')
+    pieces(effects['sh_mode30_tick'],'has_country_flag = sh_w81_pending NOT = { has_country_flag = sh_w30_window } } sh_w30_cancel = yes')
+    pieces(effects['sh_w30_cancel'],'remove_country_flag = sh_w81_pending')
     pieces(effects['sh_w30_resolve'],'sh_w30_offensive@root','sh_w30_opponent@from')
     expect(not re.search(r'\bdeclare_war\s*=',state_text),'No forced war')
     annual = bodies[125]

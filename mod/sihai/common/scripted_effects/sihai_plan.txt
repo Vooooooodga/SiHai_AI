@@ -1205,6 +1205,8 @@ sh_w98_commit = {
     set_timed_country_flag = { flag = sh_w30_target@prev days = 350 }
     set_timed_country_flag = { flag = sh_w30_window days = 350 }
     set_timed_country_flag = { flag = sh_w30_committed days = 350 }
+    # Observation only. Survives the window for one monthly sample, never grants orders.
+    set_timed_country_flag = { flag = sh_w81_pending days = 400 }
     set_timed_country_flag = { flag = sh_w30_muster days = 5 }
     set_timed_country_flag = { flag = sh_w30_ship days = 150 }
     set_timed_country_flag = { flag = sh_w30_rest days = 730 }

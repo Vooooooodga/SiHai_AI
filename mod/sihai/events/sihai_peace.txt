@@ -260,7 +260,11 @@ ship_event = {
             if = {
                 limit = { has_country_flag = sh_w30_ship sh_mode30_muster = yes }
                 remove_country_flag = sh_w30_ship
-                log = "SIHAI MUSTER own launch observed [Root.Owner.GetName]"
+                if = {
+                    limit = { sh_w81_authorized = yes }
+                    log = "SIHAI MUSTER own launch observed [Root.Owner.GetName]"
+                }
+                else = { log = "SIHAI81 MUSTER paused launch [Root.Owner.GetName]" }
             }
             if = {
                 limit = { has_country_flag = sh_arm43_ready }
