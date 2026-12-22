@@ -59,6 +59,11 @@ def specialize(roots, db, files):
         (r'weight = @complex_drone$','weight = @complex_drone_job_weight',1)])
     # Preserve the current game's existing scripted_modifier_job_weight_mult.
     update('common/pop_jobs/03_worker_jobs.txt',[
+        # The retired defence tech is already false. Don't enter an unowned
+        # colony's owner scope to test that condition (worker job potential).
+        (r'(potential = \{)\s*owner = \{\s*always = no\s*NOT = \{\s*'
+         r'has_valid_civic = civic_dystopian_society\s*\}\s*\}',
+         r'\1 always = no',1),
         (r'icon = job_crystal_farmer_desc$', 'icon = crystal_miner',1),
         (r'^[ \t]*mult = value:job_weights_multiple_resources_modifier\|JOB\|mortal_initiate\|[^\n]+'
          r'(?=\n\s*mult = value:scripted_modifier_job_weight_mult\|)','',1)])
