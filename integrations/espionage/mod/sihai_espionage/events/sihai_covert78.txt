@@ -40,6 +40,9 @@ country_event = {
                     owner = {
                         set_timed_country_flag = { flag = sh79_partner days = 120 }
                         set_timed_country_flag = { flag = sh79_peer@prev.target days = 120 }
+                        log = "SIHAI117 BID staffed [Root.GetName] / [Prev.Target.GetName]"
+                        if = { limit = { has_country_flag = sh_watch79@prev.target } log = "SIHAI117 BASIS watch" }
+                        if = { limit = { has_stale_intel = { who = prev.target intel = relative_fleet } } log = "SIHAI117 BASIS stale_fleet" }
                         if = {
                             limit = { prev.target = { sh_player28 = yes } }
                             set_timed_country_flag = { flag = sh79_human@prev.target days = 120 }
@@ -53,6 +56,9 @@ country_event = {
                     owner = {
                         set_timed_country_flag = { flag = sh78_window days = 120 }
                         set_timed_country_flag = { flag = sh86_peer@prev.target days = 120 }
+                        log = "SIHAI117 BID operation [Root.GetName] / [Prev.Target.GetName]"
+                        if = { limit = { has_country_flag = sh_watch79@prev.target } log = "SIHAI117 BASIS watch" }
+                        if = { limit = { has_stale_intel = { who = prev.target intel = relative_fleet } } log = "SIHAI117 BASIS stale_fleet" }
                     }
                     log = "SIHAI78 COVERT nominated"
                     # Snapshot this network's policy gates before the engine chooses.
@@ -121,6 +127,9 @@ country_event = {
                     root = {
                         set_timed_country_flag = { flag = sh79_partner days = 300 }
                         set_timed_country_flag = { flag = sh79_peer@prev days = 300 }
+                        log = "SIHAI117 BID post [Root.GetName] / [Prev.GetName]"
+                        if = { limit = { has_country_flag = sh_watch79@prev } log = "SIHAI117 BASIS watch" }
+                        if = { limit = { has_stale_intel = { who = prev intel = relative_fleet } } log = "SIHAI117 BASIS stale_fleet" }
                         if = {
                             limit = { sh101_frontier = { PEER = prev } }
                             log = "SIHAI101 VERIFY frontier request [Root.GetName] / [Prev.GetName]"
@@ -226,6 +235,10 @@ espionage_operation_event = {
                     }
                 }
                 log = "SIHAI86 COVERT matched finished"
+            if = {
+                limit = { sh86_link = yes }
+                spynetwork.target = { log = "SIHAI117 RESULT finished [Root.Owner.GetName] / [This.GetName]" }
+            }
             }
             else = { log = "SIHAI86 COVERT unmatched finished" }
             if = {
@@ -260,6 +273,10 @@ espionage_operation_event = {
                 }
             }
             log = "SIHAI86 COVERT matched cancelled"
+            if = {
+                limit = { sh86_link = yes }
+                spynetwork.target = { log = "SIHAI117 RESULT cancelled [Root.Owner.GetName] / [This.GetName]" }
+            }
         }
         else = { log = "SIHAI86 COVERT unmatched cancelled" }
         if = {
@@ -296,6 +313,7 @@ country_event = {
         has_country_flag = sh79_peer@from
     }
     immediate = {
+        log = "SIHAI117 REVIEW pair [Root.GetName] / [From.GetName]"
         # A posting request may outlive the question. Withdraw only our
         # preference. An active operation keeps its original receipt path.
         if = {
@@ -340,6 +358,7 @@ country_event = {
                 set_timed_country_flag = { flag = sh79_defer@from days = 540 }
                 log = "SIHAI79 PARTNER no posting observed deferred"
             }
+            log = "SIHAI117 REVIEW absent [Root.GetName] / [From.GetName]"
             remove_country_flag = sh79_partner
         }
     }

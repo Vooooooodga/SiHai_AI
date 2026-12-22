@@ -114,7 +114,17 @@ sh_mask80_prepare = {
         limit = { OR = { has_country_flag = sh_strategy_rest has_country_flag = sh_mask45_low has_country_flag = sh_mask45_surge has_country_flag = sh_mask80_orders } }
         log = "SIHAI115 PREP commitment"
     }
-    else_if = { limit = { sh_mask87_direction = no } log = "SIHAI115 PREP direction" }
+    else_if = {
+        limit = { sh_mask87_direction = no }
+        log = "SIHAI115 PREP direction"
+        # Independent observations at rejection, never additional vetoes.
+        if = { limit = { used_naval_capacity_percent < 0.85 } log = "SIHAI117 MASK below85" }
+        else = { log = "SIHAI117 MASK at85" }
+        if = { limit = { has_country_flag = sh_aim31_home } log = "SIHAI117 MASK home" }
+        if = { limit = { has_country_flag = sh_aim31_lab } log = "SIHAI117 MASK lab" }
+        if = { limit = { has_country_flag = sh_mask88_intent } log = "SIHAI117 MASK intent" }
+        if = { limit = { has_country_flag = sh_mask88_bound } log = "SIHAI117 MASK bound" }
+    }
     else = { log = "SIHAI115 PREP neighbour" }
 }
 # A single national decision. Reserve the actual idle line for 90 days

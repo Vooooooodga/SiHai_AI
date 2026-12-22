@@ -18,6 +18,12 @@ espionage_operation_event = {
     immediate = {
         if = {
             limit = { sh86_link = yes }
+            if = { limit = { has_espionage_type = operation_gather_information } log = "SIHAI117 TYPE probe" }
+            if = { limit = { has_espionage_type = operation_steal_technology } log = "SIHAI117 TYPE tech" }
+            if = { limit = { has_espionage_type = operation_sabotage_starbase } log = "SIHAI117 TYPE muster" }
+            if = { limit = { has_espionage_type = operation_industrial_sabotage } log = "SIHAI117 TYPE industry" }
+            if = { limit = { has_espionage_type = operation_infiltrate_fleet_command_ai } log = "SIHAI117 TYPE infiltrate" }
+            if = { limit = { has_espionage_type = operation_discredit_envoy_ai } log = "SIHAI117 TYPE envoy" }
             # Read before nomination consumption. This records context only,
             # not strategy identity, eligibility before payment or causation.
             if = {

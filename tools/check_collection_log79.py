@@ -48,6 +48,58 @@ def report_war_windows(records, start, last):
     print('参战回调按参与国记录，国名可能重名或改变。战损仅覆盖满足观察条件的舰船，有冷却和难度限制。不能换算成战争数、沉船总量或损失比例。')
 
 
+def report_intents(records, last):
+    # Engine flags are authoritative. Pair names and timing only show leads.
+    def day(d):
+        return d[0]*360+(d[1]-1)*30+d[2]-1
+    bids=[]
+    anonymous=0
+    active=None
+    kind=None
+    for stamp,msg in records:
+        if msg.startswith('SIHAI117 BID '):
+            mode,_,pair=msg[len('SIHAI117 BID '):].partition(' ')
+            active=dict(mode=mode, pair=pair, stamp=stamp, evidence=[], events=[])
+            bids.append(active)
+        elif msg.startswith('SIHAI117 BASIS ') and active and stamp==active['stamp']:
+            active['evidence'].append(msg.split()[-1])
+        elif msg.startswith('SIHAI85 COVERT candidate ') and active and stamp==active['stamp']:
+            active['evidence'].append(msg.split()[-1])
+        elif msg.startswith('SIHAI117 TYPE '):
+            kind=(stamp,msg.split()[-1])
+        elif msg.startswith(('SIHAI92 CREATE ','SIHAI117 REVIEW ','SIHAI117 RESULT ',
+                             'SIHAI101 VERIFY posted ','SIHAI101 VERIFY superseded ')):
+            label=' '.join(msg.split()[1:3])
+            pair=msg.split(' ',3)[-1]
+            if label=='VERIFY posted':
+                status,_,pair=pair.partition(' ')
+                label+=' '+status
+            if label.startswith('CREATE'):
+                if kind and kind[0]==stamp:
+                    label+=' '+kind[1]
+                kind=None
+            for b in reversed(bids):
+                if pair!=b['pair'] or ' / ' not in pair or '[' in pair:
+                    continue
+                delta=day(stamp)-day(b['stamp'])
+                window=300 if b['mode']=='post' else 120
+                if 0<=delta<=window+360:
+                    b['events'].append(f'+{delta}天 {label}')
+                break
+        elif msg.startswith(('SIHAI79 PARTNER proposed','SIHAI79 PARTNER watched player proposed',
+                             'SIHAI78 COVERT nominated')):
+            anonymous+=1
+    if anonymous!=len(bids):
+        print('提名记录',anonymous,'带配对字段的记录',len(bids),'缺少配对信息时不推定对象。')
+    if bids:
+        print('按国名列举最近提名及同名后续，建网标记最多300天，其余120天。另观察360天。'
+              '同名、改名、提前撤回或后续提名都可能影响关联，只有游戏标记认定匹配，均不能证明因果。')
+        for b in bids:
+            print(date_text(b['stamp']),b['mode'],b['pair'],','.join(b['evidence']),
+                  '；'.join(b['events']) or '未见同名后续',
+                  '已观察天数',day(last)-day(b['stamp']))
+
+
 def last_campaign(game, version):
     # The game process may host several campaigns. A reload, even into
     # the same date, discards all earlier evidence for this assessment.
@@ -55,6 +107,7 @@ def last_campaign(game, version):
     marker = ''
     segments = 0
     counts = Counter()
+    intent_records = []
     war_records = []
     reversal = False
     for line in game.splitlines():
@@ -68,6 +121,7 @@ def last_campaign(game, version):
             marker, start = message, date
             last = first_master = last_master = None
             counts.clear()
+            intent_records.clear()
             war_records.clear()
             reversal = False
             continue
@@ -82,6 +136,9 @@ def last_campaign(game, version):
         if message.startswith(('SIHAI FRONT entered ', 'SIHAI FRONT national hull lost ',
                                'SIHAI85 PEACE ', 'SIHAI PEACE ', 'SIHAI WAR repeated home loss ')):
             war_records.append((date, message))
+        if message.startswith(('SIHAI117 ', 'SIHAI85 COVERT candidate ', 'SIHAI92 CREATE ',
+                               'SIHAI101 VERIFY ', 'SIHAI79 PARTNER ', 'SIHAI78 COVERT nominated')):
+            intent_records.append((date,message))
         counts[message] += 1
 
     if segments > 1:
@@ -247,6 +304,10 @@ def last_campaign(game, version):
         print('无匹配的谍报结案单列',total('SIHAI86 COVERT unmatched finished'))
     if fresh and not reversal:
         report_war_windows(war_records, start, last)
+        report_intents(intent_records, last)
+        if any(k.startswith('SIHAI117 MASK ') for k in counts):
+            print('备战方向未通过时的伴随条件，可重叠',
+                  {key:counts['SIHAI117 MASK '+key] for key in ('below85','at85','home','lab','intent','bound')})
     deadline = (start[0]+50, *start[1:])
     span = bool(fresh and not reversal and last_master and last_master >= deadline)
     print('最后四海记录', date_text(last), 'MASTER 首末状态记录',
