@@ -1588,6 +1588,12 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
            'sh_mode30_enter = { CODE = 6 } log = } '
            'else_if = { limit = { is_at_war = yes } sh_mode30_enter = { CODE = 5 }')
     pieces(effects['sh_mode30_enter'],'set_variable = { which = sh_mode30 value = $CODE$ } remove_country_flag = sh_mode30_calm')
+    entry = effects['sh_mode30_enter']
+    pieces(entry,'} if = { limit = { has_country_flag = sh_w30_committed NOT = { check_variable = { which = sh_mode30 value = 4 } } } sh_w30_cancel = yes } remove_country_flag = sh_mode30_valid')
+    expect(entry.index('set_variable = { which = sh_mode30') < entry.index('sh_w30_cancel = yes')
+           < entry.index('flag = sh_mode30_valid days = 75'), 'Cancel stale objectives before mode renewal')
+    pieces(triggers['sh_w30_contact'],
+           'has_country_flag = sh_hurt28_scar@prev AND = { OR = { relative_power = { who = prev category = fleet value > equivalent } AND = { has_country_flag = sh_w30_committed has_country_flag = sh_w30_window has_country_flag = sh_w30_target@prev has_country_flag = sh_mode30_valid check_variable = { which = sh_mode30 value = 4 } } } OR = { has_valid_civic = civic_nationalistic_zeal AND = { is_militarist = yes')
     for event in (8,125,487):
         pieces(bodies[event],'sh_basic34_tick = yes')
         expect('sh_mode30_tick' not in bodies[event], 'Extra calm reading outside the monthly pulse')

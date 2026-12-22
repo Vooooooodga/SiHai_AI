@@ -1450,11 +1450,26 @@ sh_w30_contact = {
                     has_country_flag = sh_hurt28_invaded@prev
                     has_country_flag = sh_hurt28_humiliated@prev
                     has_country_flag = sh_hurt28_scar@prev
+                    # A short dispute may expire before a committed campaign.
+                    # Keep only this neighbour, within the original term. No
+                    # new selection, renewal, stale intel or treaty exception.
                     AND = {
-                        relative_power = { who = prev category = fleet value > equivalent }
+                        OR = {
+                            relative_power = { who = prev category = fleet value > equivalent }
+                            AND = {
+                                has_country_flag = sh_w30_committed
+                                has_country_flag = sh_w30_window
+                                has_country_flag = sh_w30_target@prev
+                                has_country_flag = sh_mode30_valid
+                                check_variable = { which = sh_mode30 value = 4 }
+                            }
+                        }
                         OR = {
                             has_valid_civic = civic_nationalistic_zeal
-                            AND = { is_militarist = yes OR = { is_imperial_authority = yes is_dictatorial_authority = yes has_valid_civic = civic_distinguished_admiralty } }
+                            AND = {
+                                is_militarist = yes
+                                OR = { is_imperial_authority = yes is_dictatorial_authority = yes has_valid_civic = civic_distinguished_admiralty }
+                            }
                         }
                     }
                 }

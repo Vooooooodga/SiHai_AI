@@ -12,12 +12,6 @@ sh_mode30_enter = {
         remove_country_flag = sh_ore55_deferred
         # Discard any pre-interruption receipt before re-entering development.
         if = { limit = { is_variable_set = sh_input38_stock } sh_input38_clear = yes }
-        # A war or emergency can begin and end between monthly checks.
-        # Revoke pending mobilization before exposing the new state.
-        if = {
-            limit = { OR = { is_at_war = yes sh_mode30_alarm = yes } has_country_flag = sh_w30_committed }
-            sh_w30_cancel = yes
-        }
         # Invalidate pending hearings on transitions, even if the country
         # returns to the same macro state before its next scheduled event.
         remove_country_flag = sh_n71_hearing
@@ -36,6 +30,15 @@ sh_mode30_enter = {
         if = { limit = { check_variable = { which = sh_mode30 value = 4 } } log = "SIHAI MASTER mobilize \\[This.GetName]" }
         if = { limit = { check_variable = { which = sh_mode30 value = 5 } } log = "SIHAI MASTER war \\[This.GetName]" }
         if = { limit = { check_variable = { which = sh_mode30 value = 6 } } log = "SIHAI MASTER emergency \\[This.GetName]" }
+    }
+    # Only mobilization can own a target. Also repair a stale commitment
+    # on a same-mode refresh before renewing the mode or opening any stage.
+    if = {
+        limit = {
+            has_country_flag = sh_w30_committed
+            NOT = { check_variable = { which = sh_mode30 value = 4 } }
+        }
+        sh_w30_cancel = yes
     }
     remove_country_flag = sh_mode30_valid
     set_timed_country_flag = { flag = sh_mode30_valid days = 75 }
@@ -193,7 +196,6 @@ sh_mode30_tick = {
             limit = { NOT = { has_country_flag = sh_domestic78_recent } }
             log = "SIHAI78 DOMESTIC recovery \\[This.GetName]"
         }
-        if = { limit = { has_country_flag = sh_w30_committed } sh_w30_cancel = yes }
         remove_country_flag = sh_mode30_calm
         remove_country_flag = sh_domestic78_recent
         set_timed_country_flag = { flag = sh_domestic78_recent days = 45 }
