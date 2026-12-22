@@ -589,6 +589,26 @@ country_event = {
                 is_at_war = no
                 from = { sh_open_science_peer = yes }
             }
+            # A fleet may already have been visible before this study began.
+            # Check only at the existing review and only inside our territory.
+            if = {
+                limit = { NOT = { has_country_flag = sh_study_seen } }
+                if = {
+                    limit = {
+                        any_system_within_border = {
+                            any_fleet_in_system = {
+                                is_in_sensor_range_of_country = root
+                                is_cloaked = no
+                                is_disabled = no
+                                OR = { is_ship_class = shipclass_science_ship is_ship_class = shipclass_constructor }
+                                is_owned_by = from
+                            }
+                        }
+                    }
+                    set_timed_country_flag = { flag = sh_study_seen days = 1 }
+                    log = "SIHAI86 ACCORD visible at review"
+                }
+            }
             # The link was open at two checks. This does not imply continuous access.
             set_timed_country_flag = { flag = sh_science_twice@from days = 450 }
             log = "SIHAI ACCORD open at two checks"

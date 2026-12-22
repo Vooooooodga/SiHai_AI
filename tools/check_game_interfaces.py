@@ -3604,6 +3604,8 @@ def check_encounters(game, local, events, links, docs):
                < menu.index('remove_country_flag = '+marker), 'Review option lifetime '+marker)
     contains(cases[159], 'has_country_flag = sh_bilateral85_peer@from',
              'from = { sh_bilateral85_partner = yes }','has_country_flag = sh_study_peer@from')
+    contains(cases[159], 'any_system_within_border = { any_fleet_in_system = { is_in_sensor_range_of_country = root is_cloaked = no is_disabled = no',
+             'is_ship_class = shipclass_constructor } is_owned_by = from')
     contains(gates['sh_study_partner'],'sh_open_science_peer = yes')
     contains(gates['sh_open_science_peer'],'sh_bilateral85_same = yes')
     contains(gates['sh_access_candidate'],'sh_bilateral85_same = yes')

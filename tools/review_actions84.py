@@ -334,7 +334,7 @@ def inspect(log, version, observation, mid=None, end=None):
                   'SIHAI ASK','SIHAI SILENT','SIHAI SPARE','SIHAI TIGHT','SIHAI RESERVE','SIHAI TRUST', 'SIHAI REPORT stale answer discarded','SIHAI CONTACT attack matched to an active project','SIHAI86 CONTACT survey skipped no visible contact system',
                   'SIHAI WAR strategic review requested','SIHAI76 FRONT','SIHAI79 SUPPLY','SIHAI79 STANCE',
                   'SIHAI85 PACT bilateral partner bound','SIHAI ACCORD study started','SIHAI ACCORD open at two checks',
-                  'SIHAI ACCORD civilian sighted during study','SIHAI ACCORD study no sighting',
+                  'SIHAI86 ACCORD visible at review','SIHAI ACCORD civilian sighted during study','SIHAI ACCORD study no sighting',
                   'SIHAI ACCORD no options','SIHAI REVIEW option','SIHAI44 ENACT', 'SIHAI79 STELLAR planning active','SIHAI79 DPE domestic shock',
                   'SIHAI84 DPE interspecies crisis observed','SIHAI84 VER domestic priority considered',
                   'SIHAI VASSALS79','SIHAI VASSALS80','SIHAI79 COUNCIL','SIHAI83 TRANSIT','SIHAI80 RATIFY',
