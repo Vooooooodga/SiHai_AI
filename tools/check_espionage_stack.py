@@ -218,6 +218,24 @@ def check_inquiry_budget(game, core, adapter):
     print('Single operations supplement: staffed inquiry at 10-19 only when native allocation unavailable.')
 
 
+def check_final_menus(game, root, order):
+    """Check the generated files in load order, including the stock fallback."""
+    tables={k:{} for k in (STRATEGIES,POLICIES,OPS)}
+    for provider in [game]+[root/descriptor[:-4] for descriptor in order]:
+        for folder,table in tables.items():
+            table.update(read(provider,folder))
+    selected=list(menu(rows(tables[STRATEGIES])))
+    for index,folder in enumerate((STRATEGIES,OPS,POLICIES)):
+        counts=Counter(k for k,_ in rows(tables[folder]))
+        invalid={row[index] for row in selected if counts[row[index]]!=1}
+        if invalid:
+            raise ValueError(f'Missing or ambiguous {folder}: {invalid}')
+    pairs={(strategy,operation) for strategy,operation,_ in selected}
+    if not selected or len(pairs)!=len(selected):
+        raise ValueError('Empty or repeated operation in merged strategy menus')
+    print('Verified final operation and policy providers for',len(pairs),'menu entries.')
+
+
 def check_receipts(adapter, creation=False):
     # A matching observation cannot identify which selector paid for it.
     def read_blocks(folder):
@@ -233,13 +251,26 @@ def check_receipts(adapter, creation=False):
     observe = dict(read_blocks('common/scripted_effects'))['sh86_observe']
     policies = dict(read_blocks(POLICIES))
     strategy = read_blocks(STRATEGIES)
-    annual, chapter, finish, cancel, _, schedule = [body for key,body in read_blocks('events')
+    annual, chapter, finish, cancel, _, schedule, release, resume = [body for key,body in read_blocks('events')
                                           if key.endswith('_event')]
     annual_hook=read_blocks('common/on_actions')
     if [v for k,v in annual_hook if k=='on_yearly_pulse_country']!=['events = { sihaicovert.6 }']:
         raise ValueError('Expected one annual delayed inquiry, no same-day proposal')
     expect(schedule,'id = sihaicovert.6 is_triggered_only = yes hide_window = yes '
            'trigger = { sh_028_active = yes } immediate = { country_event = { id = sihaicovert.1 days = 85 } }')
+    for phase,ident in [('finished',3),('cancelled',4)]:
+        if [v for k,v in annual_hook if k=='on_operation_'+phase]!=[f'events = {{ sihaicovert.{ident} sihaicovert.7 }}']:
+            raise ValueError('Review terminal handoff: '+phase)
+    expect(annual,'limit = { is_running_espionage_operation = yes }',
+           'set_timed_country_flag = { flag = sh96_wait_end days = 120 }')
+    expect(release,'id = sihaicovert.7','exists = owner owner = { has_country_flag = sh96_wait_end }',
+           'owner = { remove_country_flag = sh96_wait_end if = { limit = { sh_028_active = yes } country_event = { id = sihaicovert.8 days = 2 }')
+    expect(resume,'id = sihaicovert.8','has_country_flag = sh79_annual } sh78_funded = yes }',
+           'country_event = { id = sihaicovert.1 }')
+    expect(gates['sh78_funded'],'is_running_espionage_operation = no','has_country_flag = sh78_rest')
+    if (release.count('country_event =')!=1 or resume.count('country_event =')!=1
+            or 'set_timed_country_flag' in release+resume or 'sihaicovert.7' in chapter):
+        raise ValueError('A deferred review cannot reschedule itself')
     expect(annual,'id = sihaicovert.1','trigger = { sh_028_active = yes NOR = { has_country_flag = sh78_window')
     expect(annual, 'limit = { sh78_funded = yes }', 'flag = sh79_annual days = 350',
            'flag = sh86_peer@prev.target days = 120')

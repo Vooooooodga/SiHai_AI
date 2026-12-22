@@ -137,7 +137,22 @@ country_event = {
         else_if = { limit = { has_nemesis = no } log = "SIHAI86 COVERT skipped dlc" }
         else_if = { limit = { is_at_war = yes } log = "SIHAI86 COVERT skipped war" }
         else_if = { limit = { is_subject = yes } log = "SIHAI86 COVERT skipped subject" }
-        else_if = { limit = { is_running_espionage_operation = yes } log = "SIHAI86 COVERT skipped busy" }
+        else_if = {
+            limit = { is_running_espionage_operation = yes }
+            log = "SIHAI86 COVERT skipped busy"
+            # No draw has happened. Wait for a real terminal callback;
+            # never reserve a network or renew a past proposal here.
+            if = {
+                limit = {
+                    NOR = { has_country_flag = sh78_rest has_country_flag = sh96_wait_end }
+                    has_resource = { type = influence amount >= 271 }
+                    has_resource = { type = energy amount >= 400 }
+                    has_monthly_income = { resource = energy value >= 8 }
+                }
+                set_timed_country_flag = { flag = sh96_wait_end days = 120 }
+                log = "SIHAI96 REVIEW waiting [Root.GetName]"
+            }
+        }
         else_if = { limit = { has_country_flag = sh78_rest } log = "SIHAI86 COVERT skipped cooldown" }
         else_if = {
             limit = {
@@ -309,5 +324,46 @@ country_event = {
     trigger = { sh_028_active = yes }
     immediate = {
         country_event = { id = sihaicovert.1 days = 85 }
+    }
+}
+
+# Both terminal callbacks may run while the network is still busy. Consume
+# the ticket on the owner before scheduling, independent of the operation
+# type. Do not keep a reference to a dissolved network or infer success.
+espionage_operation_event = {
+    id = sihaicovert.7
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = { exists = owner owner = { has_country_flag = sh96_wait_end } }
+    immediate = {
+        owner = {
+            remove_country_flag = sh96_wait_end
+            if = {
+                limit = { sh_028_active = yes }
+                country_event = { id = sihaicovert.8 days = 2 }
+                log = "SIHAI96 REVIEW released [This.GetName]"
+            }
+        }
+    }
+}
+
+# One deferred hearing, after the existing day-one evidence review.
+# Readiness includes no running operation. Only a synchronous handoff to
+# .1 is permitted, so the busy branch cannot re-arm this deferred hearing.
+country_event = {
+    id = sihaicovert.8
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = { sh_028_active = yes }
+    immediate = {
+        if = {
+            limit = {
+                NOR = { has_country_flag = sh78_window has_country_flag = sh79_partner has_country_flag = sh79_annual }
+                sh78_funded = yes
+            }
+            log = "SIHAI96 REVIEW resumed [Root.GetName]"
+            country_event = { id = sihaicovert.1 }
+        }
+        else = { log = "SIHAI96 REVIEW closed [Root.GetName]" }
     }
 }

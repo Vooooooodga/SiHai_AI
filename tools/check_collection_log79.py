@@ -135,8 +135,10 @@ def last_campaign(game, version):
         elif version=='0.80.11':
             print('未见行动创建记录，不能确认创建时匹配或该补丁已加载。')
         if version=='0.80.11':
+            print('谍报年度复查，等待结案、收到结束通知、恢复、条件失效',
+                  [total('SIHAI96 REVIEW '+key) for key in ('waiting','released','resumed','closed')])
             print('已派驻提名时符合调查条件，未核实引擎选择',total('SIHAI95 VERIFY ready'))
-            for name in ('commercial shortlist','patron shortlist','demand accept scopes','demand decline scopes','same pair established'):
+            for name in ('commercial shortlist','patron shortlist','wartime withdrawal','demand accept scopes','demand decline scopes','same pair established'):
                 print('SIHAI91 SUBJECT '+name,total('SIHAI91 SUBJECT '+name))
             print('附庸意向、原版应答与同一对成立分别计数。未接受可能是超时，成立也可能来自战争。')
         if version in ('0.80.10','0.80.11'):

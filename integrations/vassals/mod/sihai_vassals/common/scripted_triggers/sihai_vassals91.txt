@@ -59,6 +59,10 @@ shv91_pair = {
     }
     sh_trend_fresh = { PEER = $PEER$ INTEL = relative_fleet }
     sh_trend_fresh = { PEER = $PEER$ INTEL = diplomatic_pacts }
+    # Match 4.6.2's recipient-side trust veto before spending a 720-day
+    # shortlist cycle. Require current opinion details for this preference.
+    sh_trend_fresh = { PEER = $PEER$ INTEL = opinion_breakdown }
+    $PEER$ = { trust = { who = prev value >= 50 } }
     relative_power = { who = $PEER$ category = fleet value > equivalent }
     $PEER$ = { is_country_type = default is_subject = no is_at_war = no }
     OR = {

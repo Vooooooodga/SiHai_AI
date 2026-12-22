@@ -244,7 +244,8 @@ country_event = {
         with p.open('xb') as f:
             f.write(data)
         need(p.read_bytes()==data,'Readback failed')
-    from check_espionage_stack import check_receipts
+    from check_espionage_stack import check_receipts, check_final_menus
+    check_final_menus(game,dest,order)
     check_receipts(dest/"mod/sihai_espionage",creation=True)
     effective(roots)
     manifest={'disabled_dlcs':[],'enabled_mods':order}

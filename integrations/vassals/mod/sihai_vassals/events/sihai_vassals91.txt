@@ -51,3 +51,17 @@ country_event = {
         log = "SIHAI91 SUBJECT same pair established [From.GetName] / [Root.GetName]"
     }
 }
+
+# Country = participant. Even a short war invalidates its peacetime
+# preference. Keep the annual draw cooldown. The old pair tag expires
+# before another draw and cannot activate a bid without the window.
+country_event = {
+    id = sihaivassals.93
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { has_country_flag = shv91_window }
+    immediate = {
+        remove_country_flag = shv91_window
+        log = "SIHAI91 SUBJECT wartime withdrawal [Root.GetName]"
+    }
+}
