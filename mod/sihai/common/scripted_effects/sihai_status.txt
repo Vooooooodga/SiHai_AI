@@ -15,7 +15,14 @@ sh_status45_online = {
         add_modifier = { modifier = sihai45_online days = -1 }
         if = {
             limit = { NOT = { has_country_flag = sh_runtime40_first } }
-            create_message = { type = SIHAI_START localization = SIHAI_LOAD721 days = 90 target = root }
+            if = {
+                limit = { any_country = { sh_028_active = yes } }
+                create_message = { type = SIHAI_START localization = SIHAI_LOAD721 days = 90 target = root }
+            }
+            else = {
+                create_message = { type = SIHAI_START localization = SIHAI_NONE78 days = 90 target = root }
+                log = "SIHAI78 STATUS no registered AI"
+            }
         }
     }
 }

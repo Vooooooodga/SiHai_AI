@@ -426,10 +426,12 @@ def check(require_upgrade=False, candidate=None, baseline_version=None):
             and len(re.findall(r'\bsihaiwater\.553\b', text)) == 2
             and ' '.join(bodies['sihaiwater.553'].split()) ==
             'id = sihaiwater.553 hide_window = yes is_triggered_only = yes trigger = { sh_028_active = yes } '
-            'immediate = { sh_d35_init = yes if = { limit = { is_nomadic = no OR = { '
-            'NOT = { is_variable_set = sh_mode30 } NOT = { has_country_flag = sh_mode30_valid } } } '
-            'remove_country_flag = sh_mode30_valid sh_mode30_tick = yes log = } }',
-            'Only refresh enrolled AI profile and initialize missing mode')
+            'immediate = { sh_d35_init = yes if = { limit = { has_country_flag = sh_mode30_valid '
+            'NOT = { is_variable_set = sh_mode30 } } remove_country_flag = sh_mode30_valid } }',
+            'Only refresh enrolled AI profile and clear an invalid mode marker')
+    require(len(re.findall(r'\bsh_mode30_tick\s*=\s*yes\b',text)) == 1 and
+            'sh_mode30_tick = yes' in ' '.join(bodies['sihaiwater.6'].split()),
+            'Only the real monthly pulse may advance strategic observations')
     profile, = [b for k,b,d in blocks(text) if not d and k == 'sh_d35_init']
     # The only new calls allowed during recalibration are numeric checks
     # and fixed logs. Validate their entire implementation before removing
@@ -448,7 +450,7 @@ def check(require_upgrade=False, candidate=None, baseline_version=None):
         require(found == 1, 'Expected one numeric tier readback for '+str(tier))
     wipe='if = { limit = { is_variable_set = sh_d77_ideology } clear_variable = sh_d77_ideology }'
     require(' '.join(bodies['sihaiwater.222'].split()) ==
-            'id = sihaiwater.222 hide_window = yes is_triggered_only = yes trigger = { sh_player28 = yes } '
+            'id = sihaiwater.222 hide_window = yes is_triggered_only = yes trigger = { sh_player28 = yes NOT = { has_modifier = sihai45_online } } '
             'immediate = { sh_status45_online = yes if = { limit = { is_difficulty < 2 } '+wipe+
             ' set_variable = { which = sh_d77_ideology value = value:ideological_strength_difficulty_bonus } '
             'if = { limit = { NOT = { is_variable_set = sh_d77_ideology } } log = } '
@@ -789,6 +791,7 @@ def check(require_upgrade=False, candidate=None, baseline_version=None):
         ('0.74.0 candidate', '727ad0a'),
         ('0.75.0 candidate', '7a0e7ec'),
         ('0.76.0 candidate', '16e576c'),
+        ('0.77.0 candidate', 'ffa01bb'),
     ]
     failed = []
     checked = 0

@@ -160,6 +160,40 @@ sh_mode30_tick = {
         sh_mode30_enter = { CODE = 3 }
         set_timed_country_flag = { flag = sh_mode30_rebuild days = 90 }
     }
+    # Recovery closes civil, build and muster gates. Preserve the national
+    # goal and project receipts. War, emergencies and the transition out of
+    # war retain priority. Do not spend or extend their rebuild timer here.
+    else_if = {
+        limit = { sh_domestic78_crisis = yes }
+        if = {
+            limit = { NOT = { has_country_flag = sh_domestic78_recent } }
+            log = "SIHAI78 DOMESTIC recovery \\[This.GetName]"
+        }
+        if = { limit = { has_country_flag = sh_w30_committed } sh_w30_cancel = yes }
+        remove_country_flag = sh_mode30_calm
+        remove_country_flag = sh_domestic78_recent
+        set_timed_country_flag = { flag = sh_domestic78_recent days = 45 }
+        sh_mode30_enter = { CODE = 3 }
+    }
+    # Keep the first clear month ahead of the live-project shortcut. A
+    # renewed shock clears calm. Rebuild and shortages can prolong recovery.
+    else_if = {
+        limit = { has_country_flag = sh_domestic78_recent }
+        remove_country_flag = sh_domestic78_recent
+        sh_mode30_enter = { CODE = 3 }
+        remove_country_flag = sh_mode30_calm
+        if = {
+            limit = {
+                NOR = {
+                    has_country_flag = sh_mode30_rebuild
+                    has_country_flag = sh_mode30_low
+                    has_country_flag = sh_after_war
+                }
+            }
+            set_timed_country_flag = { flag = sh_mode30_calm days = 45 }
+        }
+        log = "SIHAI78 DOMESTIC first clear \\[This.GetName]"
+    }
     # Mandatory recovery survives a stale project or an old save with
     # conflicting commitments. Never renew the rebuild timer here.
     else_if = {

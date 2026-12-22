@@ -1,0 +1,36 @@
+sh78_policy_probe = {
+    weight = {
+        base = 0
+        modifier = { sh78_live = yes sh78_probe = yes weight = 20 }
+    }
+}
+sh78_policy_tech = {
+    weight = {
+        base = 0
+        modifier = { sh78_live = yes sh78_tech = yes weight = 24 }
+    }
+}
+sh78_policy_muster = {
+    weight = {
+        base = 0
+        modifier = { sh78_live = yes sh78_muster = yes weight = 42 }
+    }
+}
+sh78_policy_industry = {
+    weight = {
+        base = 0
+        modifier = { sh78_live = yes sh78_industry = yes weight = 26 }
+    }
+}
+sh78_policy_infiltrate = {
+    weight = {
+        base = 0
+        modifier = { sh78_live = yes sh78_infiltrate = yes weight = 45 }
+    }
+}
+sh78_policy_envoy = {
+    weight = {
+        base = 0
+        modifier = { sh78_live = yes sh78_envoy = yes weight = 36 }
+    }
+}

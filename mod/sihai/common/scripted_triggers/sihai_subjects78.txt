@@ -1,0 +1,55 @@
+# The overlord reviews its own bilateral obligations at annual selection.
+# No access to subject stocks, third-party intelligence or any secret oath.
+sh_subject78_strain = {
+    is_overlord = yes
+    sh_028_active = yes
+    is_difficulty > 2
+    is_subject = no
+    is_at_war = no
+    is_nomadic = no
+    any_subject = {
+        sh_028_active = yes
+        is_at_war = no
+        has_communications = prev
+        has_loyalty < 0
+        has_monthly_loyalty < 0
+    }
+}
+# A national proposal budget cannot select the partner or dictate terms.
+# Keep vanilla's willingness test, and do not press a cash-strapped empire.
+sh_subject78_review = {
+    sh_contract = yes
+    has_resource = { type = energy amount > 1000 }
+    resource_income_compare = { resource = energy value > 0 }
+    has_resource = { type = minerals amount > 500 }
+    resource_income_compare = { resource = minerals value > 0 }
+    sh_subject78_strain = yes
+}
+# Agreement scope. Offensive-only clauses do not imply protection.
+sh_subject78_defence = {
+    OR = {
+        has_term_value = { term = joins_subject_wars value = joins_subject_wars_defensive }
+        has_term_value = { term = joins_subject_wars value = joins_subject_wars_all }
+    }
+}
+# Only re-check the brief just received. The agreement, not a country name,
+# identifies the protected party. PREV may be a budget's country, not ROOT.
+sh_subject78_buffer = {
+    has_country_flag = sh_subject78_alert
+    has_country_flag = sh_campaign_028
+    is_overlord = yes
+    is_subject = no
+    is_at_war = no
+    any_agreement = {
+        has_agreement_flag = sh_subject78_report
+        owner = { is_same_value = prevprev }
+        sh_subject78_defence = yes
+        target = {
+            sh_028_active = yes
+            has_overlord = prevprev
+            has_communications = prevprev
+            is_neighbor_of = prevprev
+            is_at_war = no
+        }
+    }
+}

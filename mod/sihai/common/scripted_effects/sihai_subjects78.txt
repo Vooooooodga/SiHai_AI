@@ -1,0 +1,43 @@
+# Called in the claimed country's scope (FROM) in .198. Only the subject
+# learns the claimant's identity. A willing subject can tell its immediate
+# protector of pressure on the frontier, never who, where or how strong.
+sh_subject78_report_pressure = {
+    if = {
+        limit = {
+            is_subject = yes
+            sh_028_active = yes
+            is_difficulty > 2
+            is_at_war = no
+            is_nomadic = no
+            has_loyalty >= 0
+            exists = overlord
+            NOT = { has_overlord = root }
+            has_communications = overlord
+            is_neighbor_of = overlord
+            overlord = {
+                sh_028_active = yes
+                is_subject = no
+                is_at_war = no
+                is_nomadic = no
+                has_communications = from
+                NOR = {
+                    has_country_flag = sh_subject78_rest
+                    has_country_flag = sh_reset
+                }
+            }
+        }
+        random_agreement = {
+            limit = {
+                target = { is_same_value = from }
+                owner = { is_same_value = from.overlord }
+                sh_subject78_defence = yes
+            }
+            set_timed_agreement_flag = { flag = sh_subject78_report days = 180 }
+            owner = {
+                set_timed_country_flag = { flag = sh_subject78_alert days = 180 }
+                set_timed_country_flag = { flag = sh_subject78_rest days = 360 }
+                log = "SIHAI SUBJECT78 frontier report received"
+            }
+        }
+    }
+}

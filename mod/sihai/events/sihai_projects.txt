@@ -77,45 +77,57 @@ country_event = {
     is_triggered_only = yes
     trigger = { has_global_flag = sh_runtime40_ready sh_project_pending = yes }
     immediate = {
-        # One country project can own a booking. Validate the actual site
-        # before recording its resource. No second scan of local output.
+        # One pass over the owner's sites. Only the attributed site can
+        # contribute, and the day-60 markers are mutually exclusive.
+        remove_country_flag = sh_product78_cost
         if = {
             limit = { has_country_flag = sh_home_test }
             sh_yield60_clear = yes
             if = {
                 limit = {
-                    has_country_flag = sh_green
-                    sh_project_solvent = yes
                     has_country_flag = sh_order58_verify
                     sh_028_active = yes is_difficulty > 2
                     is_regular_empire = yes is_gestalt = no is_wilderness_empire = no
                 }
                 every_owned_colony = {
-                    limit = { sh_product58_observed = yes }
-                    planet = {
+                    limit = { has_carrier_flag = sh_order58_site@root }
+                    if = {
+                        limit = { sh_product58_observed = yes }
                         if = {
-                            limit = { has_planet_flag = sh_jobs42_technician@root }
-                            root = { set_timed_country_flag = { flag = sh_yield60_energy days = 360 } }
+                            limit = { root = { has_country_flag = sh_green sh_project_solvent = yes } }
+                            planet = {
+                                if = {
+                                    limit = { has_planet_flag = sh_jobs42_technician@root }
+                                    root = { set_timed_country_flag = { flag = sh_yield60_energy days = 360 } }
+                                }
+                                else_if = {
+                                    limit = { has_planet_flag = sh_jobs42_miner@root }
+                                    root = { set_timed_country_flag = { flag = sh_yield60_minerals days = 360 } }
+                                }
+                                else_if = {
+                                    limit = { has_planet_flag = sh_jobs42_farmer@root }
+                                    root = { set_timed_country_flag = { flag = sh_yield60_food days = 360 } }
+                                }
+                                else_if = {
+                                    limit = { has_planet_flag = sh_jobs42_foundry@root }
+                                    root = { set_timed_country_flag = { flag = sh_yield60_alloys days = 360 } }
+                                }
+                                else_if = {
+                                    limit = { has_planet_flag = sh_jobs42_artisan@root }
+                                    root = { set_timed_country_flag = { flag = sh_yield60_consumer_goods days = 360 } }
+                                }
+                                if = { limit = { is_capital = yes } log = "SIHAI JOBS 105 capital confirmed" }
+                                else = { log = "SIHAI JOBS 105 colony confirmed" }
+                            }
                         }
-                        else_if = {
-                            limit = { has_planet_flag = sh_jobs42_miner@root }
-                            root = { set_timed_country_flag = { flag = sh_yield60_minerals days = 360 } }
-                        }
-                        else_if = {
-                            limit = { has_planet_flag = sh_jobs42_farmer@root }
-                            root = { set_timed_country_flag = { flag = sh_yield60_food days = 360 } }
-                        }
-                        else_if = {
-                            limit = { has_planet_flag = sh_jobs42_foundry@root }
-                            root = { set_timed_country_flag = { flag = sh_yield60_alloys days = 360 } }
-                        }
-                        else_if = {
-                            limit = { has_planet_flag = sh_jobs42_artisan@root }
-                            root = { set_timed_country_flag = { flag = sh_yield60_consumer_goods days = 360 } }
-                        }
-                        if = { limit = { is_capital = yes } log = "SIHAI JOBS 105 capital confirmed" }
-                        else = { log = "SIHAI JOBS 105 colony confirmed" }
+                        else = { log = "SIHAI78 JOBS 105 local gain only" }
                     }
+                    else_if = {
+                        limit = { sh_product78_flat = yes }
+                        root = { set_country_flag = sh_product78_cost }
+                        log = "SIHAI78 JOBS 105 neither measure higher twice"
+                    }
+                    else = { log = "SIHAI78 JOBS 105 mixed or incomplete" }
                 }
             }
         }
@@ -156,17 +168,7 @@ country_event = {
                 OR = {
                     NOT = { has_country_flag = sh_home_test }
                     NOT = { has_country_flag = sh_order58_verify }
-                    any_owned_colony = {
-                        has_carrier_flag = sh_order58_site@root
-                        exists = planet
-                        planet = {
-                            is_owned_by = root is_controlled_by = root
-                            sh_jobs60_same = yes
-                            root = { sh_028_active = yes is_regular_empire = yes is_gestalt = no is_wilderness_empire = no }
-                            is_variable_set = sh_product58_workers
-                            is_variable_set = sh_product58_net
-                        }
-                    }
+                    has_country_flag = sh_product78_cost
                 }
             }
             if = {
@@ -180,6 +182,7 @@ country_event = {
             }
         }
         else = { log = "SIHAI PROJECT INCONCLUSIVE" }
+        remove_country_flag = sh_product78_cost
         sh_drop_project = yes
     }
 }

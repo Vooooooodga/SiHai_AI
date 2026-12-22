@@ -41,6 +41,7 @@ country_event = {
             remove_country_flag = sh_incoming_claim@root
             set_timed_country_flag = { flag = sh_claim_batch@root days = 90 }
             set_timed_country_flag = { flag = sh_incoming_claim@root days = 1080 }
+            sh_subject78_report_pressure = yes
         }
     }
 }

@@ -275,6 +275,7 @@ sh_research_choice = {
             modifier = { factor = 0 NOT = { sh_can_specialise = { AREA = physics_research_policy FOCUS = research_policy_computing } } }
             modifier = { factor = 1.5 is_materialist = yes }
             modifier = { factor = 1.45 has_valid_civic = civic_technocracy has_country_flag = sh_aim31_lab }
+            modifier = { factor = 1.8 has_country_flag = sh_incident78 sh_safeguard_card = yes }
             modifier = { factor = 1.35 has_country_flag = sh_science_review }
             modifier = { factor = 1.35 sh_late = yes }
             sh_research_direction = { AREA = physics_research_policy FOCUS = research_policy_computing REPORT = sh_phy_request }

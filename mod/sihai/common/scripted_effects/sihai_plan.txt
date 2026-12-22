@@ -574,6 +574,7 @@ sh_propose = {
             modifier = { factor = 1.3 sh_direction34_edge_support = yes }
             modifier = { factor = 1.05 has_country_flag = sh_temper31_enterprising }
             # The national claim envelope cannot be aimed at a selected rival.
+            modifier = { factor = 0.4 sh_subject78_strain = yes }
             modifier = { factor = 0.55 sh_trend_current = { AXIS = fleet INTEL = relative_fleet } }
             modifier = { factor = 0.5 has_country_flag = sh_recent_defeat }
             modifier = { factor = 1.15 has_country_flag = sh_recent_win NOT = { has_country_flag = sh_recent_defeat } }

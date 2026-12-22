@@ -1266,6 +1266,20 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
     # A pact with another neighbour cannot satisfy this voluntary project.
     pieces(triggers['sh_journal69_start'],'count_relation = { limit = { sh_journal69_candidate = yes } count = 1 }')
     pieces(triggers['sh_journal69_candidate'],'is_improving_relations_with = prev','has_non_aggression_pact = root')
+    pieces(triggers['sh_journal78_start'],'has_country_flag = sh_journal78_window','sh_journal59_mail_free = yes',
+           'count_relation = { limit = { sh_journal78_peer = yes } count = 1 }')
+    pieces(triggers['sh_journal78_peer'],'sh_journal59_candidate = yes','has_non_aggression_pact = root',
+           'root = { has_country_flag = sh_journal78_witness@prev }')
+    pieces(bodies[560],'sh_journal78_start = yes','flag = sh_journal78_return days = 390',
+           'flag = sh_journal59_partner@prev days = 390','id = sihaiwater.5900 days = 30 scopes = { from = root }')
+    pieces(bodies[564],'remove_country_flag = sh_journal78_window','flag = sh_journal39_cooldown days = 391')
+    for n in (561,562):
+        pieces(bodies[n],'any_relation = { sh_journal78_identified = yes }')
+    pieces(bodies[5900],'NOT = { has_country_flag = sh_journal78_return } has_non_aggression_pact = root')
+    pieces(triggers['sh_journal39_met'],'root = { NOT = { has_country_flag = sh_journal78_return } } has_non_aggression_pact = root')
+    pieces(bodies[562],'flag = sh_journal78_window days = 360','flag = sh_journal78_witness@prev days = 360')
+    for n in (563,6901):
+        pieces(bodies[n],'remove_country_flag = sh_journal78_return','remove_country_flag = sh_journal78_window')
     pieces(bodies[560],'sh_journal69_start = yes','flag = sh_journal69_neighbor@prev days = 390')
     pieces(triggers['sh_journal69_receipt'],'has_country_flag = sh_journal69_neighbor@$PEER$','has_country_flag = sh_journal69_pact')
     pieces(bodies[6900],'has_global_flag = sh_runtime40_ready','sh_journal69_receipt = { PEER = from }',
@@ -1710,9 +1724,17 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
            'sh_runtime40_reset = yes','sh_active = yes','sh_bridge39_clear = yes','id = sihaiwater.553',
            'id = sihaiwater.307')
     pieces(bodies[552],'hide_window = yes','immediate = { remove_country_flag = sh_runtime40_announced }')
-    pieces(bodies[553],'sh_028_active = yes','sh_d35_init = yes',
-           'NOT = { is_variable_set = sh_mode30 } NOT = { has_country_flag = sh_mode30_valid }',
-           'remove_country_flag = sh_mode30_valid sh_mode30_tick = yes')
+    registered='any_country = { sh_028_active = yes }'
+    pieces(bodies[551],'NOT = { '+registered+' } } text = SIHAI_NONE78')
+    for tier in range(7):
+        for kind in ('WAIT','DONE'):
+            pieces(bodies[551],registered+' } text = SIHAI_'+kind+'721_'+str(tier))
+    pieces(effects['sh_status45_online'],registered,'localization = SIHAI_NONE78')
+    pieces(bodies[222],'trigger = { sh_player28 = yes NOT = { has_modifier = sihai45_online } }')
+    for n in (553,307):
+        pieces(bodies[n],'sh_d35_init = yes',
+               'limit = { has_country_flag = sh_mode30_valid NOT = { is_variable_set = sh_mode30 } } remove_country_flag = sh_mode30_valid')
+    expect(state_text.count('sh_mode30_tick = yes')==1,'Only monthly pulse may advance mode observations')
     expect(effects['sh_runtime71_begin']=='remove_global_flag = sh_status721_adopted remove_global_flag = sh_runtime40_ready remove_global_flag = sh_runtime45_session set_global_flag = sh_runtime40_ready set_global_flag = sh_runtime45_session'
            and state_text.count('sh_runtime71_begin = yes') == 2
            and 'flag = sh_runtime40_ready days =' not in state_text,
@@ -2483,6 +2505,12 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
            'has_country_flag = sh_task290_jobs','NOT = { has_country_flag = sh_dev_live }',
            'timed_flag_days_left = { flag = sh_local_lock value = 640 }',
            'remove_country_flag = sh_local_lock')
+    for remaining, short in ((640,10),(641,11)):
+        pieces(effects['sh_jobs72_book'],'AND = { timed_flag_days_left = { flag = sh_local_lock value = '+str(remaining)+
+               ' } timed_flag_days_left = { flag = sh_task290_jobs value = '+str(short)+' } }')
+    pieces(effects['sh_jobs72_revisit'],'which = sh_jobs72_workers value >= sh_jobs66_base_$GOOD$',
+           'which = sh_jobs72_now value <= sh_jobs72_workers')
+    pieces(triggers['sh_staff76_unfilled'],'is_variable_set = sh_jobs72_workers','job = $JOB$ value <= sh_jobs72_workers')
     pieces(triggers['sh_staff76_unfilled'],'has_planet_flag = sh_jobs72_fresh@prev',
            'has_planet_flag = sh_jobs72_$JOB$@prev','has_planet_flag = sh_j31_retry_$JOB$@prev',
            'job = $JOB$ value <= sh_jobs66_base_$GOOD$','include_deprioritized_jobs = no value >= 50')
@@ -3293,9 +3321,21 @@ def check_extraction(base, local, docs):
         require(order_checks['sh_jobs47_repeat'],'has_planet_flag = sh_j31_first_'+job+'@from')
         require(order_checks['sh_product58_observed'],'has_planet_flag = sh_jobs42_'+job+'@root')
     project45 = compact(read(evt/'sihai_projects.txt')).split('id = sihaiwater.45 ',1)[1].split('id = sihaiwater.46 ',1)[0]
-    ordered(project45,'sh_home_test','sh_yield60_clear = yes','sh_green','sh_project_solvent = yes','sh_order58_verify',
-            'every_owned_colony = { limit = { sh_product58_observed = yes }','sh_fit_step =')
-    expect(project45.count('sh_product58_observed = yes')==1, 'Repeat local balance scan')
+    ordered(project45,'remove_country_flag = sh_product78_cost','sh_home_test','sh_yield60_clear = yes','sh_order58_verify',
+            'every_owned_colony = { limit = { has_carrier_flag = sh_order58_site@root }',
+            'sh_product58_observed = yes','root = { has_country_flag = sh_green sh_project_solvent = yes }',
+            'sh_product78_flat = yes','set_country_flag = sh_product78_cost','sh_fit_step =',
+            'has_country_flag = sh_red sh_project_stress = yes','has_country_flag = sh_product78_cost',
+            'sh_cost_step =','remove_country_flag = sh_product78_cost','sh_drop_project = yes')
+    expect(project45.count('every_owned_colony')==1 and 'any_owned_colony' not in project45 and
+           project45.count('sh_product58_observed = yes')==1,'Repeat local balance scan')
+    require(order_checks['sh_product78_flat'],'has_carrier_flag = sh_order58_site@root',
+            'is_owned_by = root is_controlled_by = root has_planet_flag = sh_product78_flat@root',
+            'sh_jobs60_same = yes is_variable_set = sh_product58_workers is_variable_set = sh_product58_net')
+    require(orders35['sh_meter47_sample'],'which = sh_meter47_workers value <= sh_product58_workers',
+            'which = sh_meter47_net value <= sh_product58_net','flag = sh_product78_flat@owner days = 60')
+    require(orders35['sh_jobs60_lost'],'remove_planet_flag = sh_product78_flat@$WHO$')
+    require(orders35['sh_jobs42_start'],'remove_planet_flag = sh_product78_flat@owner')
     require(order_checks['sh_product58_observed'],'sh_jobs60_same = yes','is_variable_set = sh_product58_workers',
             'is_variable_set = sh_product58_net')
     require(orders35['sh_jobs42_start'],'flag = sh_order58_site@owner days = 330',
@@ -3315,6 +3355,9 @@ def check_extraction(base, local, docs):
         require(order_checks['sh_product58_observed'],'has_planet_flag = sh_jobs42_'+job+'@root '+
                 'num_assigned_jobs = { job = '+job+' value > sh_product58_workers } '+
                 'planet_resource_compare = { resource = '+good+' type = balance value > sh_product58_net }')
+        require(order_checks['sh_product78_flat'],'has_planet_flag = sh_jobs42_'+job+'@root '+
+                'num_assigned_jobs = { job = '+job+' value <= sh_product58_workers } '+
+                'planet_resource_compare = { resource = '+good+' type = balance value <= sh_product58_net }')
         require(project45,'has_planet_flag = sh_jobs42_'+job+'@root } root = { set_timed_country_flag = { flag = sh_yield60_'+good+' days = 360 }',
                 'has_country_flag = sh_yield60_'+good)
         require(follow47,'num_assigned_jobs = { job = '+job+' value <= sh_jobs42_base }')
@@ -3629,6 +3672,16 @@ def check(game, docs):
     expect(commands.count(goal_test)==1 and 'attacker_war_goal = <war goal>' in read(docs/'triggers.log')
            and 'wg_conquest' in HEADER.findall(folder(base/'war_goals')), 'Check claim war eligibility signature')
     commands = commands.replace(goal_test,'can_declare_war = { target = prev }')
+    # The field term belongs only to the documented defensive agreement test.
+    protection = re.compile(r'\bhas_term_value\s*=\s*\{\s*term\s*=\s*joins_subject_wars\s+'
+                            r'value\s*=\s*(joins_subject_wars_(?:defensive|all))\s*\}')
+    choices = protection.findall(commands)
+    expect(sorted(choices)==['joins_subject_wars_all','joins_subject_wars_defensive']
+           and 'has_term_value = { term = <term> value = <term_value> }' in read(docs/'triggers.log')
+           and 'joins_subject_wars' in HEADER.findall(folder(base/'agreement_terms'))
+           and set(choices) <= set(HEADER.findall(folder(base/'agreement_term_values'))),
+           'Review subject defence clause and agreement term values')
+    commands = protection.sub('has_term_value = { }',commands)
     # Only the narrowly scoped, vanilla single-treaty form is used.
     migration = re.compile(r'clear_relations\s*=\s*\{\s*target\s*=\s*from\s+relations\s*=\s*\{\s*migration_access\s*\}\s*\}')
     stock = read(base/'scripted_effects'/'first_contact_dlc_effects.txt')

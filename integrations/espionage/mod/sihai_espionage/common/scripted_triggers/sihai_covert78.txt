@@ -1,0 +1,146 @@
+# Eligible owner. Do not compete with a core investigation, preparation for a
+# domestic emergency, or an operation already under way. No budget is granted.
+sh78_funded = {
+    sh_028_active = yes
+    has_nemesis = yes
+    is_at_war = no
+    is_subject = no
+    is_running_espionage_operation = no
+    has_resource = { type = influence amount >= 300 }
+    has_resource = { type = energy amount >= 800 }
+    has_monthly_income = { resource = energy value >= 12 }
+    sh_runway_short = no
+    sh_deficit = no
+    sh_mode30_alarm = no
+    NOR = {
+        has_country_flag = sh_domestic78_recent
+        has_country_flag = sh_watch
+        has_country_flag = sh_field
+        has_country_flag = sh_listening
+        has_country_flag = sh_probe_spacing
+        has_country_flag = sh_incident78
+        has_country_flag = sh78_rest
+    }
+    OR = { sh_mode30_civil = yes sh_mode30_muster = yes }
+}
+
+# Spy network. PREV in owner is always the network, including when called
+# by a policy. No target treasury, true fleet size or other hidden attributes.
+sh78_pair = {
+    exists = owner
+    exists = target
+    exists = leader
+    target = { OR = { sh_active = yes sh_player28 = yes } }
+    leader = { is_owned_by = prev.owner has_envoy_task = { task = spy_network target = prev.target } }
+    is_running_espionage_operation = no
+    owner = {
+        has_communications = prev.target
+        is_neighbor_of = prev.target
+        NOR = {
+            is_in_federation_with = prev.target
+            has_defensive_pact = prev.target
+            sh_no_reentry = { PEER = prev.target }
+        }
+    }
+}
+# A treaty partner can be watched. An active truce of friendship is not an
+# opening for sabotage. Attribution or an actual dispute is required.
+sh78_dispute = {
+    owner = {
+        NOR = {
+            has_non_aggression_pact = prev.target
+            has_research_agreement = prev.target
+            has_commercial_pact = prev.target
+        }
+        OR = {
+            has_rival = prev.target
+            has_country_flag = sh_incoming_claim@prev.target
+            sh_attribution = { PEER = prev.target }
+        }
+    }
+}
+sh78_probe = {
+    is_spynetwork_level >= 10
+    owner = {
+        NOT = { has_intel = { who = prev.target intel = relative_fleet } }
+        OR = {
+            has_rival = prev.target
+            has_claim = prev.target
+            has_country_flag = sh_incoming_claim@prev.target
+            AND = {
+                OR = { has_commercial_pact = prev.target has_research_agreement = prev.target }
+                OR = {
+                    is_xenophobe = yes
+                    has_valid_civic = civic_shadow_council
+                    has_valid_civic = civic_merchant_guilds
+                    has_country_flag = sh_aim31_edge
+                }
+            }
+        }
+    }
+}
+sh78_tech = {
+    is_spynetwork_level >= 40
+    NOT = { has_spynetwork_flag = recently_stole_technology }
+    sh78_dispute = yes
+    owner = {
+        has_intel = { who = prev.target intel = intel_tech_relative_power }
+        NOT = { has_country_flag = cannot_steal_enigmatic_tech@prev.target }
+        OR = { has_country_flag = sh_aim31_lab has_valid_civic = civic_technocracy sh_mode30_muster = yes }
+    }
+}
+sh78_muster = {
+    is_spynetwork_level >= 50
+    sh78_dispute = yes
+    owner = {
+        sh_mode30_muster = yes
+        has_claim = prev.target
+        is_pacifist = no
+        has_intel = { who = prev.target intel = relative_fleet }
+        NOT = { has_stale_intel = { who = prev.target intel = relative_fleet } }
+    }
+}
+sh78_infiltrate = {
+    sh78_muster = yes
+    NOT = { has_spynetwork_flag = infiltrate_fleet_command_cooldown }
+    owner = { OR = { is_militarist = yes has_valid_civic = civic_shadow_council } }
+}
+sh78_industry = {
+    sh78_muster = yes
+    owner = { OR = { has_country_flag = sh_aim31_edge is_xenophobe = yes } }
+}
+sh78_envoy = {
+    is_spynetwork_level >= 50
+    NOT = { has_spynetwork_flag = recently_discredited_envoy }
+    sh78_dispute = yes
+    target = { is_galactic_community_member = yes }
+    owner = {
+        is_galactic_community_member = yes
+        has_rival = prev.target
+        OR = { has_country_flag = sh_aim31_exchange has_valid_civic = civic_shadow_council }
+    }
+}
+sh78_available = {
+    sh78_pair = yes
+    OR = { sh78_probe = yes sh78_tech = yes sh78_muster = yes sh78_envoy = yes }
+}
+sh78_live = {
+    has_spynetwork_flag = sh78_nominated
+    exists = owner
+    owner = { has_country_flag = sh78_window sh78_funded = yes }
+    sh78_pair = yes
+}
+
+# Observations only. The engine does not say which selector chose the action.
+sh78_related = {
+    exists = owner
+    owner = { sh_028_active = yes }
+    OR = {
+        has_espionage_type = operation_gather_information
+        has_espionage_type = operation_steal_technology
+        has_espionage_type = operation_sabotage_starbase
+        has_espionage_type = operation_industrial_sabotage
+        has_espionage_type = operation_infiltrate_fleet_command_ai
+        has_espionage_type = operation_discredit_envoy_ai
+    }
+}

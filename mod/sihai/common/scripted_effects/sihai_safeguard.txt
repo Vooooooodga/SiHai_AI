@@ -55,3 +55,35 @@ sh_safeguard_notify = {
         log = "SIHAI SECURITY withdrawal notice requested"
     }
 }
+
+# Public adapter entry points. The base mod does not parse third-party IDs.
+# A new visible loss is only a domestic reason to seek corroboration.
+sh_incident78_note = {
+    if = {
+        limit = { sh_028_active = yes }
+        remove_country_flag = sh_incident78
+        set_timed_country_flag = { flag = sh_incident78 days = 540 }
+    }
+}
+
+# The adapter already verified our own explicit bilateral opinion.
+# Restrict voluntary disclosure, preserving any longer earlier embargo.
+# Do not change vanilla trust, force a treaty break or authorize war.
+sh_incident78_exposed = {
+    if = {
+        limit = {
+            sh_028_active = yes
+            is_difficulty > 2
+            has_communications = $PEER$
+            NOT = { sh_disputed = { PEER = $PEER$ } }
+        }
+        if = {
+            limit = { NOT = { has_country_flag = sh_conf39_private@$PEER$ } }
+            set_timed_country_flag = { flag = sh_conf39_private@$PEER$ days = 1260 }
+        }
+        sh_rep28_clear_credit = { PEER = $PEER$ }
+        remove_country_flag = sh_prompt@$PEER$
+        remove_country_flag = sh_two_prompt@$PEER$
+        log = "SIHAI78 SECURITY bilateral disclosure restricted"
+    }
+}

@@ -126,7 +126,8 @@ def statements(folder):
 # identified in the installed definitions and stock event call sites are listed.
 ITER = {}
 for output, suffixes in {
-    'country':'country neighbor_country relation attacker defender war_participant',
+    'country':'country neighbor_country relation attacker defender war_participant subject',
+    'agreement':'agreement',
     'war':'war', 'colony':'owned_colony', 'ship':'owned_ship',
     'galactic_object':'neighbor_system system_within_border',
     'planet':'owned_planet system_planet', 'starbase':'owned_starbase',
@@ -293,7 +294,7 @@ def check_scopes(mod, docs, base):
     for file in sorted((common/'on_actions').glob('*.txt')):
         for hook,b,d in blocks(source(file)):
             if not d:
-                for name in re.findall(r'\b(?:sihaiwater|sihaiobs)\.\d+',b):
+                for name in re.findall(r'\b(?:sihaiwater|sihaiobs|sihaicovert|sihailoss)\.\d+',b):
                     # 4.6.2 actually delivered a ship in the 0.28.32 live run.
                     # Check that contract as well as the fleet in the vanilla comment.
                     if hook == 'on_system_survey':

@@ -1,0 +1,55 @@
+# A sustained penalty generates one local alert, not one per month.
+# A first observation may be old. No assertion about the event's date,
+# whether a leader died, or which country caused the damage.
+sh_loss78_effect = {
+    if = {
+        limit = { has_modifier = $MOD$ }
+        if = {
+            limit = { NOT = { has_country_flag = $SEEN$ } }
+            sh_incident78_note = yes
+            log = "SIHAI78 SECURITY local penalty $MOD$ observed"
+        }
+        remove_country_flag = $SEEN$
+        set_timed_country_flag = { flag = $SEEN$ days = 75 }
+    }
+    else_if = {
+        limit = { has_country_flag = $SEEN$ }
+        remove_country_flag = $SEEN$
+    }
+}
+
+# Only a transition from no such opinion to an explicit attribution.
+# An existing accusation can mask a second one. Prefer missing it to
+# refreshing an old grievance. The two channels are independent.
+sh_loss78_exposure = {
+    if = {
+        limit = { has_opinion_modifier = { modifier = $RECORD$ } }
+        if = {
+            limit = {
+                has_country_flag = sh_loss78_recent
+                NOT = { has_country_flag = $SEEN$ }
+            }
+            sh_incident78_note = yes
+            every_relation = {
+                limit = {
+                    is_country_type = default
+                    NOT = { is_same_value = root }
+                    OR = { sh_028_active = yes sh_player28 = yes }
+                    has_communications = root
+                    root = {
+                        has_communications = prev
+                        has_opinion_modifier = { who = prev modifier = $RECORD$ }
+                        NOT = { sh_disputed = { PEER = prev } }
+                    }
+                }
+                root = { sh_incident78_exposed = { PEER = prev } }
+            }
+        }
+        remove_country_flag = $SEEN$
+        set_timed_country_flag = { flag = $SEEN$ days = 75 }
+    }
+    else_if = {
+        limit = { has_country_flag = $SEEN$ }
+        remove_country_flag = $SEEN$
+    }
+}

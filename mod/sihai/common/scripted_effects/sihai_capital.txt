@@ -61,6 +61,7 @@ sh_office28_allocate = {
             }
             55 = {
                 modifier = { factor = 0 sh_contract = no }
+                modifier = { factor = 2 sh_subject78_review = yes }
                 modifier = { factor = 1.4 has_country_flag = sh_senate_rebuff }
                 set_timed_country_flag = { flag = sh_office28_contract days = 375 }
                 log = "SIHAI CAPITAL negotiation budget selected"
@@ -126,6 +127,7 @@ sh_bloc39_choose = {
                 }
                 50 = {
                     modifier = { factor = 0 sh_contract = no }
+                    modifier = { factor = 2 sh_subject78_review = yes }
                     modifier = { factor = 1.45 is_authoritarian = yes }
                     modifier = { factor = 1.4 sh_bloc39_split = yes }
                     modifier = { factor = 1.3 has_country_flag = sh_senate_rebuff }

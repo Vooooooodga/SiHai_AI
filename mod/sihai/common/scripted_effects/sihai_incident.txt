@@ -58,6 +58,8 @@ sh_conf39_review = {
             NOT = { has_country_flag = sh_conf39_reviewed@from }
         }
         set_timed_country_flag = { flag = sh_conf39_reviewed@from days = 3600 }
+        # One domestic response at review, no fresh accusation or contact.
+        sh_incident78_note = yes
         if = {
             limit = {
                 is_difficulty > 3

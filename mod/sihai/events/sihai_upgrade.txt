@@ -14,20 +14,12 @@ country_event = {
     immediate = {
         set_country_flag = sh_campaign_028
         sh_d35_init = yes
-        # 0.26 used sh_start alone. Loading can precede monthly .6.
-        # Only initialize missing state, preserving valid timers and plans.
+        # Loading is not a month. An absent or expired mode will be
+        # selected at the next monthly pulse. Never advance a shortage,
+        # release a crisis, or cancel a deployment just by opening a save.
         if = {
-            limit = {
-                is_nomadic = no
-                OR = {
-                    NOT = { is_variable_set = sh_mode30 }
-                    NOT = { has_country_flag = sh_mode30_valid }
-                }
-                NOT = { has_country_flag = sh_ticket39 }
-                NOT = { has_country_flag = sh_consult39_rest }
-            }
+            limit = { has_country_flag = sh_mode30_valid NOT = { is_variable_set = sh_mode30 } }
             remove_country_flag = sh_mode30_valid
-            sh_mode30_tick = yes
         }
         # Old native opinions carry no date. Do not turn the backlog into a
         # fresh grievance. Present-day, directly witnessed harm remains eligible.
@@ -55,7 +47,7 @@ country_event = {
                 }
             }
         }
-        log = "SIHAI UPGRADE 0.77.0 [Root.GetName] resumed"
+        log = "SIHAI UPGRADE 0.78.0 [Root.GetName] resumed"
         if = {
             limit = { NOT = { has_global_flag = sh_upgrade28_notice } }
             set_global_flag = sh_upgrade28_notice
@@ -122,17 +114,12 @@ country_event = {
     trigger = { sh_028_active = yes }
     immediate = {
         sh_d35_init = yes
+        # Loading is not a month. An absent or expired mode will be
+        # selected at the next monthly pulse. Never advance a shortage,
+        # release a crisis, or cancel a deployment just by opening a save.
         if = {
-            limit = {
-                is_nomadic = no
-                OR = {
-                    NOT = { is_variable_set = sh_mode30 }
-                    NOT = { has_country_flag = sh_mode30_valid }
-                }
-            }
+            limit = { has_country_flag = sh_mode30_valid NOT = { is_variable_set = sh_mode30 } }
             remove_country_flag = sh_mode30_valid
-            sh_mode30_tick = yes
-            log = "SIHAI43 MODE initialized"
         }
     }
 }

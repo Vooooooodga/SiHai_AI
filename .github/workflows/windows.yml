@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - 'mod/**'
+      - 'integrations/**'
+      - 'playtest/sihai_*.zip'
       - 'playtest/SihaiAI-playtest.zip'
       - 'tools/check_loading.py'
       - 'tools/package*.py'
@@ -29,6 +31,8 @@ jobs:
         run: python -B tools/check_loading.py
       - name: Package the current mod
         run: python -B tools/package_playtest.py SihaiAI.zip
+      - name: Check optional first-party downloads
+        run: python -B tools/package_integrations.py checked-options --compare
       - name: Compare player download with local package
         shell: bash
         run: |

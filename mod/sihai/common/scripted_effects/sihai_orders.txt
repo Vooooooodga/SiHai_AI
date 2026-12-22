@@ -108,7 +108,19 @@ sh_meter47_sample = {
             set_timed_planet_flag = { flag = sh_product58_gain@owner days = 60 }
             log = "SIHAI JOBS 60 employment and local balance above booking"
         }
-        else = { log = "SIHAI JOBS 60 no joint increase over booking" }
+        else = {
+            # Mixed results are inconclusive. No evidence from an earlier
+            # build or a missing net balance can count as a second setback.
+            if = {
+                limit = {
+                    check_variable = { which = sh_meter47_workers value <= sh_product58_workers }
+                    check_variable = { which = sh_meter47_net value <= sh_product58_net }
+                }
+                set_timed_planet_flag = { flag = sh_product78_flat@owner days = 60 }
+                log = "SIHAI78 JOBS 60 neither measure higher"
+            }
+            log = "SIHAI JOBS 60 no joint increase over booking"
+        }
     }
     if = {
         limit = {
@@ -480,6 +492,7 @@ sh_jobs60_lost = {
         limit = { exists = planet }
         planet = {
             remove_planet_flag = sh_product58_gain@$WHO$
+            remove_planet_flag = sh_product78_flat@$WHO$
             remove_planet_flag = sh_jobs60_due@$WHO$
             remove_planet_flag = sh_jobs66_divert@$WHO$
             remove_planet_flag = sh_jobs66_checked@$WHO$
@@ -587,6 +600,7 @@ sh_jobs42_start = {
     sh_meter47_sample = { JOB = $JOB$ }
     # Separate a booked order from any later orders on this colony.
     remove_planet_flag = sh_product58_gain@owner
+    remove_planet_flag = sh_product78_flat@owner
     remove_carrier_flag = sh_order58_site@owner
     if = { limit = { is_variable_set = sh_product60_count } clear_variable = sh_product60_count }
     if = { limit = { is_variable_set = sh_product58_workers } clear_variable = sh_product58_workers }

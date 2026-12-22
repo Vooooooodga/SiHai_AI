@@ -49,6 +49,37 @@ sh_journal59_same = {
     sh_journal59_link = yes
     root = { has_country_flag = sh_journal59_partner@prev }
 }
+# A witnessed pact with this precise neighbour unlocks a single return
+# visit. Both the date window and the scoped witness are required. The
+# 391-day cooldown is longer than this witness, so two cannot overlap.
+sh_journal78_peer = {
+    sh_journal59_candidate = yes
+    has_non_aggression_pact = root
+    root = { has_country_flag = sh_journal78_witness@prev }
+}
+sh_journal78_start = {
+    has_country_flag = sh_journal78_window
+    sh_player28_peer = yes
+    is_at_war = no
+    sh_journal59_mail_free = yes
+    NOR = {
+        has_country_flag = sh_journal39_term
+        has_country_flag = sh_journal39_cooldown
+        has_country_flag = sh_journal39_cancelled
+    }
+    count_relation = { limit = { sh_journal78_peer = yes } count = 1 }
+}
+# Keep bilateral identity separate from today's agreement. Losing the
+# agreement is a missed goal when the original partner is still known.
+sh_journal78_identified = {
+    is_ai = yes
+    is_country_type = default
+    has_communications = root
+    root = {
+        has_communications = prev
+        has_country_flag = sh_journal59_partner@prev
+    }
+}
 # ROOT is the player. Only the player's own assignment and visible bilateral
 # facts select a target. Eligibility and acceptance are up to normal diplomacy.
 sh_journal69_peer = {
@@ -116,6 +147,10 @@ sh_journal39_met = {
             has_country_flag = sh_journal59_visit
             any_relation = {
                 sh_journal59_same = yes
+                OR = {
+                    root = { NOT = { has_country_flag = sh_journal78_return } }
+                    has_non_aggression_pact = root
+                }
                 NOT = { has_closed_borders = root }
                 root = { NOT = { has_closed_borders = prev } }
             }

@@ -1,0 +1,26 @@
+# Country, monthly .6 only. Read the effects of unrest on the country's
+# own capital or an actual domestic revolt. No optional mod IDs, diplomatic
+# inference, foreign planet queries or sweep of the empire's colonies.
+sh_domestic78_crisis = {
+    OR = {
+        AND = {
+            exists = capital_scope
+            capital_scope = {
+                is_controlled_by = root
+                is_occupied_flag = no
+                is_under_colonization = no
+                OR = {
+                    planet_stability < 30
+                    AND = { planet_stability < 45 planet_crime >= 50 }
+                }
+            }
+        }
+        any_situation = {
+            OR = {
+                is_situation_type = situation_planetary_revolt
+                is_situation_type = situation_ideological_revolt
+            }
+            situation_progress_percent >= 50
+        }
+    }
+}

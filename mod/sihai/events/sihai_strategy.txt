@@ -199,6 +199,19 @@ country_event = {
             }
             sh_safeguard_consider = yes
         }
+        # No perpetrator required for a domestic precaution. Only a card
+        # already available or in research justifies a change on this path.
+        else_if = {
+            limit = {
+                has_country_flag = sh_incident78
+                NOT = { has_country_flag = sh_counter28_open }
+                sh_safeguard_room = yes
+                sh_safeguard_card = yes
+            }
+            set_timed_country_flag = { flag = sh_counter28_wait days = 720 }
+            log = "SIHAI78 SECURITY computing review after local incident [Root.GetName]"
+            sh_safeguard_focus = yes
+        }
         else_if = {
             limit = { sh_civil_room = yes sh_relay_gap = yes }
             random_list = {

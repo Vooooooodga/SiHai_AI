@@ -16,3 +16,6 @@ __pycache__/
 .env.*
 
 !playtest/SihaiAI-Windows-x64.zip
+
+!playtest/sihai_council.zip
+!playtest/sihai_espionage.zip

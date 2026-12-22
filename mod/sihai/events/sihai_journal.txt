@@ -89,6 +89,31 @@ country_event = {
             }
         }
     }
+    # Append to preserve the order of options in older saves.
+    option = {
+        name = SIHAI_JOURNAL_RETURN
+        trigger = { sh_journal78_start = yes }
+        hidden_effect = {
+            if = {
+                limit = { sh_journal78_start = yes }
+                random_relation = {
+                    limit = { sh_journal78_peer = yes }
+                    root = {
+                        set_timed_country_flag = { flag = sh_journal78_return days = 390 }
+                        set_timed_country_flag = { flag = sh_journal59_visit days = 390 }
+                        set_timed_country_flag = { flag = sh_journal59_partner@prev days = 390 }
+                        create_message = {
+                            type = SIHAI_START localization = SIHAI_JOURNAL_RETURN_RULES target = prev days = 90
+                            variable = { type = name localization = SIHAI_PEER scope = prev }
+                        }
+                        log = "SIHAI JOURNAL return selected"
+                        country_event = { id = sihaiwater.564 }
+                    }
+                    country_event = { id = sihaiwater.5900 days = 30 scopes = { from = root } }
+                }
+            }
+        }
+    }
 }
 # ROOT is now the AI partner. Only consider a normal offer.
 country_event = {
@@ -107,6 +132,10 @@ country_event = {
             has_country_flag = sh_journal39_term
             has_country_flag = sh_journal59_visit
             has_country_flag = sh_journal59_partner@root
+            OR = {
+                NOT = { has_country_flag = sh_journal78_return }
+                has_non_aggression_pact = root
+            }
             NOT = { has_country_flag = sh_journal39_cancelled }
             sh_journal59_mail_free = yes
         }
@@ -129,6 +158,8 @@ country_event = {
     immediate = {
         # Keep the cooldown even on early cancellation. Old delayed events
         # cannot count toward a subsequent attempt.
+        # Starting any new plan consumes the previous year's invitation.
+        remove_country_flag = sh_journal78_window
         set_timed_country_flag = { flag = sh_journal39_cooldown days = 391 }
         set_timed_country_flag = { flag = sh_journal39_term days = 390 }
         country_event = { id = sihaiwater.561 days = 180 }
@@ -145,7 +176,7 @@ country_event = {
         else_if = {
             limit = {
                 OR = {
-                    AND = { has_country_flag = sh_journal59_visit NOT = { any_relation = { sh_journal59_same = yes } } }
+                    AND = { has_country_flag = sh_journal59_visit NOT = { any_relation = { sh_journal78_identified = yes } } }
                     AND = { has_country_flag = sh_journal69_pact sh_journal69_known = no }
                 }
             }
@@ -178,7 +209,7 @@ country_event = {
                 limit = {
                     OR = {
                         NOR = { has_country_flag = sh_journal39_half has_country_flag = sh_journal59_low }
-                        AND = { has_country_flag = sh_journal59_visit NOT = { any_relation = { sh_journal59_same = yes } } }
+                        AND = { has_country_flag = sh_journal59_visit NOT = { any_relation = { sh_journal78_identified = yes } } }
                         AND = { has_country_flag = sh_journal69_pact sh_journal69_known = no }
                     }
                 }
@@ -187,7 +218,24 @@ country_event = {
             }
             else_if = {
                 limit = { sh_journal39_met = yes has_country_flag = sh_journal39_half }
-                create_message = { type = SIHAI_START localization = SIHAI_JOURNAL_MET days = 90 target = root }
+                if = {
+                    limit = { has_country_flag = sh_journal69_pact has_country_flag = sh_journal69_signed }
+                    random_relation = {
+                        limit = { sh_journal69_target = yes has_non_aggression_pact = root }
+                        root = {
+                            set_timed_country_flag = { flag = sh_journal78_window days = 360 }
+                            set_timed_country_flag = { flag = sh_journal78_witness@prev days = 360 }
+                            create_message = {
+                                type = SIHAI_START localization = SIHAI_JOURNAL_NEXT target = prev days = 90
+                                variable = { type = name localization = SIHAI_PEER scope = prev }
+                            }
+                            log = "SIHAI JOURNAL return unlocked"
+                        }
+                    }
+                }
+                else = {
+                    create_message = { type = SIHAI_START localization = SIHAI_JOURNAL_MET days = 90 target = root }
+                }
             }
             else_if = {
                 limit = { sh_journal39_met = yes }
@@ -199,6 +247,7 @@ country_event = {
             remove_country_flag = sh_journal39_energy
             remove_country_flag = sh_journal39_science
             remove_country_flag = sh_journal59_visit
+            remove_country_flag = sh_journal78_return
             remove_country_flag = sh_journal59_low
             remove_country_flag = sh_journal69_pact
             remove_country_flag = sh_journal69_signed
@@ -210,11 +259,11 @@ country_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
-        # Local cancellation still applies if war starts while offline.
+        # Cancel both ongoing plans and unused invitations upon entering war.
         is_multiplayer = no
         is_ai = no
         is_country_type = default
-        OR = { has_country_flag = sh_journal39_term has_active_event = { sihaiwater.560 } }
+        OR = { has_country_flag = sh_journal39_term has_country_flag = sh_journal78_window has_active_event = { sihaiwater.560 } }
     }
     immediate = {
         if = {
@@ -227,6 +276,8 @@ country_event = {
         remove_country_flag = sh_journal39_energy
         remove_country_flag = sh_journal39_science
         remove_country_flag = sh_journal59_visit
+        remove_country_flag = sh_journal78_return
+        remove_country_flag = sh_journal78_window
         remove_country_flag = sh_journal59_low
         remove_country_flag = sh_journal69_pact
         remove_country_flag = sh_journal69_signed
@@ -268,7 +319,7 @@ country_event = {
     trigger = {
         is_multiplayer = no
         is_ai = no
-        OR = { has_country_flag = sh_journal39_term has_active_event = { sihaiwater.560 } }
+        OR = { has_country_flag = sh_journal39_term has_country_flag = sh_journal78_window has_active_event = { sihaiwater.560 } }
     }
     immediate = {
         set_timed_country_flag = { flag = sh_journal39_cancelled days = 5 }
@@ -277,6 +328,8 @@ country_event = {
         remove_country_flag = sh_journal39_energy
         remove_country_flag = sh_journal39_science
         remove_country_flag = sh_journal59_visit
+        remove_country_flag = sh_journal78_return
+        remove_country_flag = sh_journal78_window
         remove_country_flag = sh_journal59_low
         remove_country_flag = sh_journal69_pact
         remove_country_flag = sh_journal69_signed

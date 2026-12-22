@@ -298,7 +298,18 @@ sh_staff76_unfilled = {
         sh_jobs66_stable = yes
         NOT = { has_forbidden_jobs = $JOB$ }
         is_variable_set = sh_jobs66_base_$GOOD$
-        num_assigned_jobs = { job = $JOB$ value <= sh_jobs66_base_$GOOD$ }
+        # A post-review loss may rebound without gaining a single
+        # worker over the original baseline. A missing or contradictory
+        # pair of counts is not sufficient evidence to exclude a site.
+        is_variable_set = sh_jobs72_workers
+        if = {
+            limit = { check_variable = { which = sh_jobs72_workers value > sh_jobs66_base_$GOOD$ } }
+            num_assigned_jobs = { job = $JOB$ value <= sh_jobs72_workers }
+        }
+        else = {
+            check_variable = { which = sh_jobs72_workers value = sh_jobs66_base_$GOOD$ }
+            num_assigned_jobs = { job = $JOB$ value <= sh_jobs66_base_$GOOD$ }
+        }
         free_jobs_of_type = { job = $JOB$ include_deprioritized_jobs = no value >= 50 }
     }
 }

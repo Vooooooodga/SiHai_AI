@@ -1,0 +1,87 @@
+namespace = sihaicovert
+
+# One staffed network can compete for 120 days. This never recruits an
+# envoy, creates a spy network or forces a paid operation.
+country_event = {
+    id = sihaicovert.1
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = {
+        sh78_funded = yes
+        NOT = { has_country_flag = sh78_window }
+    }
+    immediate = {
+        random_spynetwork = {
+            limit = { owner = { is_same_value = root } sh78_available = yes }
+            weights = {
+                base = 1
+                modifier = { sh78_muster = yes factor = 4 }
+                modifier = { sh78_envoy = yes factor = 2 }
+            }
+            set_timed_spynetwork_flag = { flag = sh78_nominated days = 120 }
+            owner = { set_timed_country_flag = { flag = sh78_window days = 120 } }
+            log = "SIHAI78 COVERT nominated"
+        }
+    }
+}
+
+espionage_operation_event = {
+    id = sihaicovert.2
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = { sh78_related = yes NOT = { has_espionage_operation_flag = sh78_seen } }
+    immediate = {
+        set_espionage_operation_flag = sh78_seen
+        owner = {
+            remove_country_flag = sh78_window
+            remove_country_flag = sh78_rest
+            set_timed_country_flag = { flag = sh78_rest days = 540 }
+        }
+        if = { limit = { has_espionage_type = operation_gather_information } log = "SIHAI78 COVERT observed chapter probe" }
+        if = { limit = { has_espionage_type = operation_steal_technology } log = "SIHAI78 COVERT observed chapter tech" }
+        if = { limit = { has_espionage_type = operation_sabotage_starbase } log = "SIHAI78 COVERT observed chapter muster" }
+        if = { limit = { has_espionage_type = operation_industrial_sabotage } log = "SIHAI78 COVERT observed chapter industry" }
+        if = { limit = { has_espionage_type = operation_infiltrate_fleet_command_ai } log = "SIHAI78 COVERT observed chapter infiltrate" }
+        if = { limit = { has_espionage_type = operation_discredit_envoy_ai } log = "SIHAI78 COVERT observed chapter envoy" }
+    }
+}
+
+espionage_operation_event = {
+    id = sihaicovert.3
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = { sh78_related = yes }
+    immediate = {
+        owner = {
+            remove_country_flag = sh78_window
+            remove_country_flag = sh78_rest
+            set_timed_country_flag = { flag = sh78_rest days = 540 }
+        }
+        if = { limit = { has_espionage_type = operation_gather_information } log = "SIHAI78 COVERT observed finished probe" }
+        if = { limit = { has_espionage_type = operation_steal_technology } log = "SIHAI78 COVERT observed finished tech" }
+        if = { limit = { has_espionage_type = operation_sabotage_starbase } log = "SIHAI78 COVERT observed finished muster" }
+        if = { limit = { has_espionage_type = operation_industrial_sabotage } log = "SIHAI78 COVERT observed finished industry" }
+        if = { limit = { has_espionage_type = operation_infiltrate_fleet_command_ai } log = "SIHAI78 COVERT observed finished infiltrate" }
+        if = { limit = { has_espionage_type = operation_discredit_envoy_ai } log = "SIHAI78 COVERT observed finished envoy" }
+    }
+}
+
+espionage_operation_event = {
+    id = sihaicovert.4
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = { sh78_related = yes }
+    immediate = {
+        owner = {
+            remove_country_flag = sh78_window
+            remove_country_flag = sh78_rest
+            set_timed_country_flag = { flag = sh78_rest days = 540 }
+        }
+        if = { limit = { has_espionage_type = operation_gather_information } log = "SIHAI78 COVERT observed cancelled probe" }
+        if = { limit = { has_espionage_type = operation_steal_technology } log = "SIHAI78 COVERT observed cancelled tech" }
+        if = { limit = { has_espionage_type = operation_sabotage_starbase } log = "SIHAI78 COVERT observed cancelled muster" }
+        if = { limit = { has_espionage_type = operation_industrial_sabotage } log = "SIHAI78 COVERT observed cancelled industry" }
+        if = { limit = { has_espionage_type = operation_infiltrate_fleet_command_ai } log = "SIHAI78 COVERT observed cancelled infiltrate" }
+        if = { limit = { has_espionage_type = operation_discredit_envoy_ai } log = "SIHAI78 COVERT observed cancelled envoy" }
+    }
+}

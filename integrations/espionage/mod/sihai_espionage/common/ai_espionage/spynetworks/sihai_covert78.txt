@@ -1,0 +1,47 @@
+# No replacement for the two upstream mods' shared file or Sihai's inquiry.
+sh78_cold_rivalry = {
+    strategy_weight = {
+        base = 0
+        modifier = {
+            has_country_flag = sh78_window
+            sh78_funded = yes
+            any_spynetwork = {
+                owner = { is_same_value = root }
+                has_spynetwork_flag = sh78_nominated
+                sh78_available = yes
+            }
+            weight = 80
+        }
+    }
+    network_weight = {
+        base = 0
+        modifier = { sh78_live = yes sh78_available = yes weight = 25 }
+    }
+    operation_selector = weighted_random_available
+    operations = {
+        operation_gather_information = {
+            operation_policy = sh78_policy_probe
+            target_value = { min = 1 }
+        }
+        operation_steal_technology = {
+            operation_policy = sh78_policy_tech
+            target_value = { min = 1 }
+        }
+        operation_sabotage_starbase = {
+            operation_policy = sh78_policy_muster
+            target_value = { min = 10 }
+        }
+        operation_industrial_sabotage = {
+            operation_policy = sh78_policy_industry
+            target_value = { min = 10 }
+        }
+        operation_infiltrate_fleet_command_ai = {
+            operation_policy = sh78_policy_infiltrate
+            target_value = { min = 1 }
+        }
+        operation_discredit_envoy_ai = {
+            operation_policy = sh78_policy_envoy
+            target_value = { min = 1 }
+        }
+    }
+}

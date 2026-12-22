@@ -1,0 +1,26 @@
+namespace = sihailoss
+
+# Read five national effects and two explicit victim opinions on the
+# enrolled country. No access to hidden operations or to other empires' logs.
+country_event = {
+    id = sihailoss.1
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = {
+        has_global_flag = sh_runtime40_ready
+        sh_028_active = yes
+    }
+    immediate = {
+        sh_loss78_effect = { MOD = sabotage_empire_debuff SEEN = sh_loss78_fleet }
+        sh_loss78_effect = { MOD = eliminate_key_figure_target_penalty SEEN = sh_loss78_office }
+        sh_loss78_effect = { MOD = discredit_envoy_modifier SEEN = sh_loss78_envoy }
+        sh_loss78_effect = { MOD = operation_market_manipulation_mod SEEN = sh_loss78_trade }
+        sh_loss78_effect = { MOD = operation_robot_sabotage_production_mod SEEN = sh_loss78_robot }
+        sh_loss78_exposure = { RECORD = opinion_ekf_exposed SEEN = sh_loss78_exposure }
+        sh_loss78_exposure = { RECORD = opinion_market_manipulation SEEN = sh_loss78_market }
+        # The first observation after enabling the adapter is a baseline.
+        # Never charge an old save for an already existing accusation.
+        remove_country_flag = sh_loss78_recent
+        set_timed_country_flag = { flag = sh_loss78_recent days = 45 }
+    }
+}

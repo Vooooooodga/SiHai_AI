@@ -332,6 +332,7 @@ sh_hold_ground = {
 }
 sh_fortify = {
     OR = {
+        sh_subject78_buffer = yes
         AND = { has_country_flag = sh_kin28_guard sh_028_active = yes is_at_war = no }
         sh_verified_front = yes
         sh_trend_ports = yes

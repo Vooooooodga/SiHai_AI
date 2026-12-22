@@ -4,8 +4,8 @@ from collections import Counter, defaultdict
 from pathlib import Path
 import re
 
-LINE = re.compile(r'\[(\d+\.\d+\.\d+)\] Log effect, .*?\. SIHAI(39|44|50|71|72|73|74|75|76|77)? (.+)$')
-SESSION = re.compile(r'(?:START (0\.72\.[01]|0\.7[34567]\.0) single player|NATIVE RESUME (0\.72\.[01]|0\.7[34567]\.0))')
+LINE = re.compile(r'\[(\d+\.\d+\.\d+)\] Log effect, .*?\. SIHAI(39|44|50|71|72|73|74|75|76|77|78)? (.+)$')
+SESSION = re.compile(r'(?:START (0\.72\.[01]|0\.7[345678]\.0) single player|NATIVE RESUME (0\.72\.[01]|0\.7[345678]\.0))')
 PACT = re.compile(r'PACT (?:signed (?:commercial|research|non_aggression|defensive|migration)|ended commercial)')
 STEP = set(("annual counting defence deferred direction_ended expired feasible forecast hold "
             "input_lapsed input_ready input_wait invested investment_busy jobs no_direction "
@@ -203,9 +203,78 @@ def input_path(batch):
     return 'enactment_observed'
 
 
+class SiteReadings:
+    """Only adjacent in-game measurements. A repeated label is not a project ID."""
+    start = re.compile(r'JOBS (booking|completion|60|300)(?: (.+))?')
+    who = re.compile(r'JOBS (' + ROLE + r') (energy|minerals|food|consumer_goods|alloys) (.+)')
+    values = re.compile(r'JOBS (capital|colony) assigned (\d+(?:\.\d+)?) free (\d+(?:\.\d+)?) '
+                        r'balance (-?\d+(?:\.\d+)?) / (.+)')
+    products = dict(technician='energy', miner='minerals', farmer='food',
+                    artisan='consumer_goods', foundry='alloys')
+    # A live .495 may log both the specific and the general comparison.
+    comparisons = {(None,'JOBS 60 employment and local balance above booking'),
+                   (None,'JOBS 60 no joint increase over booking'),
+                   ('78','JOBS 60 neither measure higher')}
+
+    def __init__(self):
+        self.pending = None
+        self.labels = {}
+        self.rows = []
+        self.gaps = 0
+
+    def observe(self, epoch, stamp, number, raw, version, text):
+        start = self.start.fullmatch(text) if not version else None
+        if start:
+            phase, expected = start.groups()
+            if ((phase == 'booking' and expected in self.products and 'effect sh_meter47_queue at ' in raw)
+                or (phase == 'completion' and expected is None and 'effect sh_jobs42_start at ' in raw)
+                or (phase in ('60','300') and expected and 'Log effect, file: events/sihai_orders.txt line:' in raw)):
+                self.gaps += int(self.pending is not None)
+                self.pending = (epoch,stamp,number,phase,expected,None)
+                return
+        if not self.pending:
+            return
+        group, date, last, phase, expected, key = self.pending
+        self.pending = None
+        if (group != epoch or stamp != date or number != last+1 or
+                'Log effect, common/scripted_effects/sihai_orders.txt:' not in raw or
+                'effect sh_meter47_sample at ' not in raw):
+            self.gaps += 1
+            return
+        if key is None:
+            who = self.who.fullmatch(text)
+            if who and not version:
+                job, resource, pair = who.groups()
+                if (self.products[job] == resource and pair.count(' / ') == 1 and
+                        all(piece.strip() for piece in pair.split(' / ')) and
+                        expected == (job if phase == 'booking' else None if phase == 'completion' else pair)):
+                    self.pending = (epoch,stamp,number,phase,expected,(epoch,pair,job))
+                    return
+        elif phase == '60' and (version,text) in self.comparisons:
+            self.pending = (epoch,stamp,number,phase,expected,key)
+            return
+        elif not version:
+            sample = self.values.fullmatch(text)
+            if sample and sample[5] == key[1].split(' / ')[1]:
+                label = self.labels.setdefault(key,len(self.labels)+1)
+                self.rows.append((epoch,stamp,label,key[2],phase,*sample.groups()[:4]))
+                return
+        self.gaps += 1
+
+    def report(self):
+        gaps = self.gaps + int(self.pending is not None)
+        if self.rows or gaps:
+            print('Adjacent readings only. Same label = matching names and job in one session, not a unique order.')
+            print('session date label job phase site assigned open net')
+            for row in self.rows:
+                print(*row)
+            print('Incomplete or interrupted samples',gaps)
+
+
 def review(path):
     if path.name != 'game.log' or path.is_symlink() or not path.is_file():
         raise ValueError('Provide one regular game.log')
+    readings = SiteReadings()
     epoch = 0
     previous = None
     rows = defaultdict(list)
@@ -233,7 +302,19 @@ def review(path):
                 epoch += 1
                 counts['date_rollback_without_load_marker'] += 1
             previous = when
+            readings.observe(epoch,stamp,num,raw,version,text)
             cells = text.split()
+            if version == '78':
+                if text in ('JOBS 60 neither measure higher', 'JOBS 105 local gain only',
+                            'JOBS 105 neither measure higher twice', 'JOBS 105 mixed or incomplete',
+                            'STATUS no registered AI'):
+                    decisions[epoch,text] += 1
+                else:
+                    counts['unrecognised_78_record'] += 1
+                continue
+            if not version and text in ('JOURNAL return selected','JOURNAL return unlocked'):
+                decisions[epoch,text] += 1
+                continue
             if version == '77':
                 if LEVEL77.fullmatch(text) or ACCOUNT77.fullmatch(text) or text in IDEOLOGY77:
                     decisions[epoch,text] += 1
@@ -302,7 +383,7 @@ def review(path):
             key = tuple(int(c.split('.')[0]) for c in cells[-4:])
             rows[epoch,key].append((when,cells[0],' '.join(cells[1:-4])))
     if not epoch or not (rows or pacts or late or decisions):
-        raise ValueError('Missing supported 0.72.x/0.73.0/0.74.0/0.75.0/0.76.0/0.77.0 session marker or native records')
+        raise ValueError('Missing supported 0.72.x/0.73.0/0.74.0/0.75.0/0.76.0/0.77.0/0.78.0 session marker or native records')
     for (epoch_id,key), batch in rows.items():
         # Diagnostic observations cannot authorize, promote or rescind a bill.
         core = [row for row in batch if row[1] not in SIGNALS and row[1] not in ('STEP','DOCTRINE')]
@@ -355,6 +436,8 @@ def review(path):
         print('AI pair callbacks only. No UI counts, causal attribution or inferred terminations.')
         for (segment,description), count in sorted(pacts.items()):
             print('epoch',segment,description,count)
+
+    readings.report()
 
 
 if __name__ == '__main__':
