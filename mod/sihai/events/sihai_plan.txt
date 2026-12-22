@@ -337,6 +337,10 @@ country_event = {
             if = {
                 limit = { sh_account28_rival = yes }
                 if = {
+                    limit = { NOT = { has_rival = from } }
+                    log = "SIHAI103 CLAIM repeat observed \\[This.GetName] / \\[From.GetName]"
+                }
+                if = {
                     limit = { has_country_flag = sh_bill44_bound has_country_flag = sh_bill44_enacted }
                     log = "SIHAI44 CLAIM same_rival [This.sh_bill44_a] [This.sh_bill44_b] [This.sh_bill44_c] [This.sh_bill44_d]"
                 }

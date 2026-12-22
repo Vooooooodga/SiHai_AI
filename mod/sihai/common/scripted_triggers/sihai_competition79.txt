@@ -162,6 +162,7 @@ sh_show79 = {
     any_neighbor_country = {
         sh_claim70_rival = yes
         root = {
+            has_rival = prev
             NOR = {
                 has_truce = prev
                 has_country_flag = sh_hurt28_relief@prev

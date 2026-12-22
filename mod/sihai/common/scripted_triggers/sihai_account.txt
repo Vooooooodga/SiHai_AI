@@ -34,7 +34,10 @@ sh_account28_rival = {
     }
     has_communications = from
     is_neighbor_of = from
-    has_rival = from
+    OR = {
+        has_rival = from
+        AND = { has_country_flag = sh_claim70_bound sh_claim103_repeat = { PEER = from } }
+    }
     from = { is_country_type = default has_communications = root }
     has_intel = { who = from intel = relative_fleet }
     NOT = { has_stale_intel = { who = from intel = relative_fleet } }

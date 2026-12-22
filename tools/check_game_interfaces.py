@@ -2082,6 +2082,15 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
     pieces(triggers['sh_site70_build'],'NOT = { has_country_flag = sh_site63_guide_claim }')
     for typ in ('post','colony','mega'):
         pieces(triggers['sh_site70_contest'],'has_country_flag = sh_site63_guide_'+typ)
+    pieces(triggers['sh_claim103_style'],'is_difficulty > 3','is_fanatic_militarist = yes',
+           'has_valid_civic = civic_nationalistic_zeal','is_militarist = yes')
+    pieces(triggers['sh_claim103_repeat'],'sh_claim103_style = yes has_country_flag = sh_incoming_claim@$PEER$ has_country_flag = sh_repeated_claim@$PEER$',
+           'has_truce = $PEER$','has_research_agreement = $PEER$','is_guaranteeing = $PEER$')
+    pieces(triggers['sh_claim70_open'],'OR = { num_rivals > 0 sh_claim103_style = yes }','has_country_flag = sh_guard')
+    pieces(triggers['sh_claim70_rival'],'OR = { has_rival = prev sh_claim103_repeat = { PEER = prev } }')
+    pieces(triggers['sh_counterclaim'],'AND = { has_rival = prev NOR = { has_country_flag = sh_claim70_bound has_country_flag = sh_site63_guide_claim }',
+           'OR = { has_country_flag = sh_claim70_bound has_country_flag = sh_site63_guide_claim } has_country_flag = sh_claim70_peer@prev')
+    pieces(triggers['sh_account28_rival'],'AND = { has_country_flag = sh_claim70_bound sh_claim103_repeat = { PEER = from } }')
     pieces(triggers['sh_counterclaim'],triggers['sh_claim70_rival'].rstrip()[:-1].rstrip(),
            'has_country_flag = sh_claim70_peer@prev','has_country_flag = sh_incoming_claim@prev')
     pieces(triggers['sh_account28_rival'],'has_country_flag = sh_claim70_peer@from',

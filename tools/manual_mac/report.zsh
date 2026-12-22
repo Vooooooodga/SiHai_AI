@@ -135,6 +135,8 @@ END {
   if (/\. SIHAI96 REVIEW closed /) closedCase++
   if (/\. SIHAI91 SUBJECT (patron|commercial) shortlist /) bids100++
   if (/\. SIHAI91 SUBJECT same pair established /) paired100++
+  if (/\. SIHAI103 CLAIM repeat candidate /) claim103++
+  if (/\. SIHAI103 CLAIM repeat observed /) seen103++
   if (/\. SIHAI100 SUBJECT independence lost /) lost100++
   if (/\. SIHAI102 SUBJECT displaced by muster /) displaced102++
   if (/\. SIHAI100 SUBJECT relation at review /) noted100++
@@ -231,6 +233,7 @@ END {
     printf "影子内阁 %d，犯罪企业 %d，附庸起源且已从属 %d，共同起源且已入联邦 %d，蜂群 %d，智械 %d。\n",shadow,crime,subj,fed,hive,machine
     if (!(small && commodore && normal && roster)) print "预设条件未全部确认，请先暂停核对。"
   }
+  printf "非宿敌重复宣称进入候选 %d，同一非宿敌获反宣称记录 %d。分别计数，不能据此判定预算促成宣称。\n",claim103,seen103
   printf "边疆意向 %d，已中断 %d，其他事务优先 %d，目标失效 %d，准备不足 %d，通过复查 %d。待复查可能跨年。\n",wait980,wait981,wait982,wait983,wait984,wait985
   printf "动员暂停 %d，暂停期间造舰完成 %d，恢复 %d，提前终止 %d，到期未确认 %d。未确认不能视作战败。\n",held81,launch81,resume81,stop81,expired81
   printf "动员选定目标 %d，窗口内造舰完成 %d，同目标征服开战 %d，记胜 %d，记败 %d。各项独立计数，不能归因于评分。\n",objectives,ships,bound,wins,losses

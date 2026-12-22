@@ -345,6 +345,10 @@ sh_c71_sites = {
                     if = {
                         limit = { check_variable = { which = sh_c71_pick value = 4 } }
                         set_timed_country_flag = { flag = sh_claim70_named@prev days = 18 }
+                        if = {
+                            limit = { NOT = { has_rival = prev } }
+                            log = "SIHAI103 CLAIM repeat candidate \\[This.GetName] / \\[Prev.GetName]"
+                        }
                         set_timed_country_flag = { flag = sh_claim70_sample days = 19 }
                     }
                 }
