@@ -152,6 +152,16 @@ def prepare(game, entries, order, political):
         old=Counter(k for k,_ in blocks(before))
         new=Counter(k for k,_ in blocks(after))
         need(new+Counter(k for _,_,k in edits)==old,'Unexpected object loss: '+rel)
+        # Pre-FTL countries may briefly have no capital during policy checks.
+        if rel == 'common/policies/00_policies.txt':
+            query = '\t\t\tcapital_scope = {'
+            guard = '\t\t\texists = capital_scope\n'
+            need(after.count(query) == 6 and all(
+                'is_country_type = primitive' in part.rsplit('potential = {', 1)[-1]
+                and 'culture_shock_diplomacy' in following.split('}', 1)[0]
+                for part, following in zip(after.split(query), after.split(query)[1:])),
+                'Review pre-FTL capital queries')
+            after = after.replace(query, guard + query)
         sources[rel]=after
         entries[PREFIX+rel]=after.encode('utf-8')
     # An independent block inventory must see one of every previous name.
