@@ -103,9 +103,9 @@ class Statement(tuple):
         return row
 
 
-def statements(folder):
+def statements(folder, pattern='*.txt'):
     """Parse the assignment syntax used by this mod. Quoted data stays opaque."""
-    for path in sorted(folder.glob('*.txt')):
+    for path in sorted(folder.glob(pattern)):
         data=source(path)
         groups=[[]]
         for m in ASSIGN.finditer(data):
@@ -272,6 +272,23 @@ def requires_planet(body):
                for row in triggers[0][1])
 
 
+def guarded_reply(body, triggers):
+    """Accept only a mandatory prefix before any country-specific FROM use."""
+    def shape(rows):
+        return [(row[0],row.operator,shape(row[1]) if isinstance(row[1],list) else row[1])
+                for row in rows]
+    if ([k for k,_,_ in body]!=['id','hide_window','is_triggered_only','trigger','immediate']
+            or any(row.operator!='=' for row in body)
+            or named(body,'is_triggered_only')!='yes'
+            or triggers.get('is_scope_type')!={'all'}):
+        return False
+    return shape(named(body,'trigger')[:3])==[
+        ('has_global_flag','=','sh_runtime40_ready'),
+        ('exists','=','from'),
+        ('from','=',[('is_scope_type','=','country'),
+                     ('NOT','=',[('is_same_value','=','root')])])]
+
+
 def dpe_receivers(profile,mod):
     """Resolve the three foreign dispatches by filename precedence, never by ID alone."""
     providers={}
@@ -309,6 +326,47 @@ def dpe_receivers(profile,mod):
     if found!=requested:
         raise ValueError('Missing DPE receivers '+str(requested.keys()-found.keys()))
     return found
+
+
+def score_entries(profile, base):
+    """Only the local modifiers on known country scores, never the whole foreign file."""
+    from prepare_council46 import policies, DENOUNCE
+    from prepare_war94 import GOALS, GATE
+    from prepare_subject91 import MERGED, ACTION
+    order=json.loads((profile/'dlc_load.json').read_text())['enabled_mods']
+    if order[-1]!='mod/sihai_local80.mod':
+        raise ValueError('Expected final local scoring provider')
+    local=profile/'mod/sihai_local80'
+    if 'target country for targeted resolutions' not in read(base/'resolutions/99_README_RESOLUTIONS.txt') or (
+            'AI desirability of voting for this law. Scope = Country' not in read(base/'federation_laws/00_example.txt')):
+        raise ValueError('Review resolution or federation scoring scope')
+    groups=policies()
+    if (local/GOALS).is_file():
+        gate=next((profile/d[:-4]/GATE for d in reversed(order) if (profile/d[:-4]/GATE).is_file()),None)
+        if not gate or 'THIS = attacker, FROM = target' not in read(gate):
+            raise ValueError('Review Stellar score context')
+        groups[GOALS]={'wg_conquest':[None]}
+    if (local/MERGED).is_file() and 'shv91_bid' in source(local/MERGED):
+        groups[MERGED]={ACTION:[None]}
+    for path,items in groups.items():
+        field='should_ai_propose' if path==MERGED else 'ai_weight'
+        seen=set()
+        for name,body,_ in statements((local/path).parent, (local/path).name):
+            if name not in items:
+                continue
+            if name in seen or not isinstance(body,list):
+                raise ValueError('Invalid local score '+name)
+            seen.add(name)
+            selected=[row for row in named(body,field,[]) if row[0]=='modifier' and
+                      any(k.startswith(('sh_','sh79_','shv91_')) for k,_,_ in row[1])]
+            if len(selected)!=len(items[name]):
+                raise ValueError('Review score modifiers for '+name)
+            if path.startswith('common/resolutions/') and named(body,'target')!=('yes' if name in DENOUNCE else 'no'):
+                raise ValueError('Review resolution target '+name)
+            roots=('country','country') if name in DENOUNCE or path in (GOALS,MERGED) else ('country',)
+            yield name,selected,roots
+        if seen!=items.keys():
+            raise ValueError('Missing local scores '+str(items.keys()-seen))
 
 
 def check_scopes(mod, docs, base, profile=None):
@@ -364,6 +422,13 @@ def check_scopes(mod, docs, base, profile=None):
             if isinstance(rhs,list):
                 check_role(rhs,child)
 
+    scores=list(score_entries(profile,base)) if profile else []
+    for name,rows,_ in scores:
+        for row in rows:
+            for key,_,_ in row[1]:
+                if key.startswith(('sh_','sh79_','shv91_')) and key not in conditions:
+                    raise ValueError('Unknown score trigger '+key+' in '+name)
+        check_role(rows,'condition')
     for sub,role in [('scripted_triggers','condition'),('scripted_effects','effect'),
                      ('ai_budget',None),('economic_plans',None),('decisions',None),('game_rules','condition'),
                      ('ai_espionage/operations',None),('ai_espionage/spynetworks',None)]:
@@ -420,6 +485,7 @@ def check_scopes(mod, docs, base, profile=None):
     unresolved=set()
     sites=set()
     untyped=set()
+    unknown_paths={}
     written=set()
     used_flags=set()
     dynamic=set()
@@ -435,6 +501,7 @@ def check_scopes(mod, docs, base, profile=None):
             return
         if typ in ('?', 'various'):
             untyped.add((key,loc))
+            unknown_paths.setdefault(origin.split(" / ",1)[0],set()).add((key,loc))
             return
         sites.add((key,loc,typ))
         possible = {'planet','ship','colony'} if typ=='carrier' else {typ}
@@ -484,12 +551,12 @@ def check_scopes(mod, docs, base, profile=None):
                 label=family(literal,args)
                 if '$' in label:
                     dynamic.add(label)
-                elif label.startswith('sh_'):
+                elif re.match(r'sh(?:v?\d+)?_',label):
                     bucket=written if signal[1]=='set' else used_flags
                     bucket.add((signal[2],label))
             if key=='timed_flag_days_left' and group:
                 label=family(named(rhs,'flag'),args)
-                if label.startswith('sh_'):
+                if re.match(r'sh(?:v?\d+)?_',label):
                     used_flags.add((current,label))
             if key=='queue_actions' and group:
                 if (current!='fleet' or len(rhs)!=1 or rhs[0][0]!='move_to'
@@ -557,6 +624,10 @@ def check_scopes(mod, docs, base, profile=None):
             elif key not in triggers and key not in effects:
                 unresolved.add(key)
 
+    for name,rows,roots in scores:
+        walk(rows,('country',),roots,{},name,'modifier')
+    if scores:
+        print('Local score inputs:',len(scores),'objects,',sum(len(rows) for _,rows,_ in scores),'modifiers')
     for sub in ('ai_budget','economic_plans','game_rules','ai_espionage/operations','ai_espionage/spynetworks'):
         for key,body,loc in statements(common/sub):
             if sub == 'game_rules' and key not in ('ai_will_join_offensive_wars','ai_will_leave_wars'):
@@ -618,6 +689,13 @@ def check_scopes(mod, docs, base, profile=None):
                 continue
             checked.add((name,env))
             kind,body=events[name]
+            if name=='sihaiwater.312' and not env:
+                if kind!='country' or not guarded_reply(body,triggers):
+                    raise ValueError('Legacy mineral reply lacks a mandatory FROM country guard')
+                print('Guarded legacy receiver:',name,'FROM country only after explicit type check')
+                # No sender is assumed for an old save. Check the runtime
+                # precondition above, then the surviving country path.
+                env=('country',)
             # The trigger itself is checked for BOTH inputs. Only effects
             # after a mandatory planet test are unreachable for a rift.
             if env and isinstance(env[0],tuple):
@@ -632,6 +710,8 @@ def check_scopes(mod, docs, base, profile=None):
                 walk(body,(kind,),(kind,)+env,{},name,name)
     print('Event definitions:',len(events),'documented command/site/type combinations:',len(sites))
     print('Without a known input type:',len(untyped),'unclassified blocks:',sorted(unresolved))
+    for entry,items in sorted(unknown_paths.items()):
+        print('Unconfirmed entry:',entry,len(items),'sites')
     for key,(file,line) in sorted(untyped):
         print('Unknown source type:',file,line,key)
     for (loc,key,typ),(origin,allowed) in sorted(problems.items()):
@@ -696,6 +776,18 @@ def check_scopes(mod, docs, base, profile=None):
                 or 'sihaimask.1' not in source(adapter/'common/on_actions/sihai_cast80.txt')):
             raise ValueError('Missing optional casting entry')
         allowed.update([('country','sh_mask80_cast'),('global','sh_mask80_drawn')])
+    if not (mod/'events/sihai_vassals80.txt').exists():
+        addon=DEFAULT.parents[1]/'integrations/vassals/mod/sihai_vassals/events/sihai_vassals80.txt'
+        for scope,flag in [('country','shv80_verified@overlord'),('agreement','shv80_upheld')]:
+            if 'set_timed_'+scope+'_flag = { flag = '+flag+' days = 180 }' not in source(addon):
+                raise ValueError('Missing optional subject flag writer '+flag)
+            allowed.add((scope,family(flag,{})))
+        petition=source(addon.parents[1]/'common/scripted_effects/sihai_vassals80.txt')
+        clauses=re.findall(r'shv80_file = \{ CLAUSE = (\w+) \}',petition)
+        if ('set_timed_agreement_flag = { flag = shv80_ask_$CLAUSE$ days = 1080 }' not in petition
+                or sorted(clauses)!=['autonomy','ballot','market','shield','survey']):
+            raise ValueError('Review optional petition writers')
+        allowed.update(('agreement','shv80_ask_'+name) for name in clauses)
     flag_gap=dynamic or (absent-allowed) or (written-used_flags)
     return bool(problems or side_issues or flag_gap)
 

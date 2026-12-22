@@ -144,6 +144,9 @@ country_event = {
     is_triggered_only = yes
     trigger = {
         has_global_flag = sh_runtime40_ready
+        # A queued reply can outlive its buyer. Require a distinct country.
+        exists = from
+        from = { is_scope_type = country NOT = { is_same_value = root } }
         sh_mineral28_channel = yes
         from = {
             has_country_flag = sh_mineral28_report
