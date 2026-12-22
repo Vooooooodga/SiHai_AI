@@ -10,9 +10,11 @@
 | covert | Expanded Mods Base → Expanded Espionage and Diplomacy 4.6 → Chris’ Covert Operations 1.11.0 → EED & CCO Patch 1.4.0（描述文件版本） | 移除失效的行动引用，合并附庸外交动作，11 组行动的 AI 基础影响力和谍力费用与玩家对齐 |
 | combined | Expanded Mods Base → 上述谍报三项 → DPE → DPE Bug Fix | 合并同一份外交表，只启用这个补丁 |
 
+**Stellar 补丁的适用范围**　此次更新需重新生成 stellar，单独更新四海本体不会改变旧补丁。它和隔离合集共用六份脚本。舰队容量和维护费预算按少尉基准估算，减弱军力差对外交评价的影响。评估敌方援军需要目标的外交协议情报和援军的军力情报，过期时可能低估对手。停止 Stellar 每月按他国真实库存精确补足资源的援助，保留四海询价与援助。盟友可能因此收到较少物资。
+
 **五选一。** subjects 和 stellar 需要四海本体及表中对应的协作包。subjects 不依赖任何订阅模组，命令中的订阅目录仍需存在。五组都不含旧 VER、FunEFork 和完整隔离合集的额外修订。原作者版本变化后需要复查。游戏、订阅和程序文件保持原样。
 
-解压后在含 tools 的目录中打开终端。用本机的游戏和订阅目录替换下方路径，成品目录须不存在且位于工具、游戏和 Steam 库之外。Windows 可用 py -3 代替 python3。下面示范谍报和政治组合。只做战备联动时，将 combined 换成 stellar。
+解压后在含 tools 的目录中打开终端。用本机的游戏和订阅目录替换下方路径，成品目录须不存在且位于工具、游戏和 Steam 库之外。Windows 可用 py -3 代替 python3。下面示范谍报和政治组合。只做 Stellar 联动时，将 combined 换成 stellar。
 
 ```sh
 python3 -B tools/build_compat88.py "游戏根目录" "Steam库/steamapps/workshop/content/281990" --preset combined --out "../Local462"

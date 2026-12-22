@@ -133,24 +133,10 @@ def stellar_profile(game, ws, files):
     stellar=subscription(ws,'3610149307','0.21.8','v4.6.2')
     merge_zones(game,ws,files)
     protect_subjects(files)
-    # Do not infer weakness from the hidden treasury of a player or partner.
-    # Keep the caller and the original recovery of old pending markers.
-    aid='common/scripted_effects/111_stellarai_aid_effects.txt'
-    source=read(stellar,aid,8319)
-    run=block(source,'stellarai_run_monthly_aid')
-    need('stellarai_aid_resource' in run and 'stellarai_reset_recovered_aid_episodes' in source,
-         'Review aid entry points')
-    files[aid]=source.replace(run,'stellarai_run_monthly_aid = { } # No exact-stock top-up in this profile.',1)
-    path='common/scripted_triggers/stellarai_strategy_triggers.txt'
-    original=read(stellar,path,15352)
-    known=block(original,'^stellarai_knows_fleet_strength')
-    ally=block(original,'stellarai_ally_of_size')
-    need(' '.join(masked(known).split())==
-         'stellarai_knows_fleet_strength = { OR = { has_intel = { who = $OTHER$ intel = relative_fleet } has_stale_intel = { who = $OTHER$ intel = relative_fleet } } }'
-         and ally.count('relative_power =')==1,'Review fleet evidence')
-    current='stellarai_knows_fleet_strength = { has_intel = { who = $OTHER$ intel = relative_fleet } }'
-    visible=ally.replace('relative_power =','root = { has_communications = prev has_intel = { who = prev intel = relative_fleet } }\n relative_power =')
-    files[path]=original.replace(known,current,1).replace(ally,visible,1)
+    from prepare_stellar90 import shared_strategy
+    shared=shared_strategy(stellar)
+    need(not files.keys() & shared.keys(),'Duplicate Stellar strategy owner')
+    files.update(shared)
     # Keep the combined authors' operation lists and their existing war
     # multiplier. Take only the two intel criteria and final ally exclusion.
     key=STRATEGIES+'/00_base_strategies.txt'
@@ -170,24 +156,6 @@ def stellar_profile(game, ws, files):
     after=before.replace(network,network[:-1].rstrip()+'\n'+extra+'\t}',1)
     need(list(menu(top(masked(before))))==list(menu(top(masked(after)))),'Changed operation list')
     files[key]=after
-    # Sihai removes the vanilla difficulty ladder. Keep the paired cost and
-    # capacity permit, normalized to the Ensign calculation for every level.
-    for folder,size,changes in [
-            ('fleet',12893,{f'difficulty_{level}_{kind}_mult':(value,'1')
-                for kind,values in [('capacity',['1.25','1.5','1.75','2']),('upkeep',['0.9','0.8','0.7','0.6'])]
-                for level,value in enumerate(values,3)}),
-            ('diplomacy',3181,{'we_can_win_opinion':('-75','-10'),
-                               'we_can_win_reach_opinion':('-75','-10'),
-                               'we_can_win_overwhelming_opinion':('-150','-20'),
-                               'not_to_be_provoked_opinion':('150','15'),
-                               'not_to_be_provoked_pathetic_opinion':('150','15')})]:
-        path='common/scripted_variables/stellarai_vars_'+folder+'.txt'
-        s=read(stellar,path,size)
-        for var,(old,new) in changes.items():
-            expr=r'(?m)^(@stellarai_'+var+r'[ \t]*=[ \t]*)'+re.escape(old)+r'[ \t]*(?:#.*)?$'
-            s,n=re.subn(expr,lambda m:m[1]+new+' # Sihai local profile',s)
-            need(n==1,'Review Stellar parameter '+var)
-        files[path]=s
 
 
 def prepare(game, ws, with_dpe=False, stellar=False, dpe_fix=False):

@@ -1,6 +1,82 @@
 """Shared personal overlay for the isolated collection and the three-mod profile."""
 import json
-from prepare_dpe46 import block, compact, need, read, subscription
+import re
+from prepare_dpe46 import block, compact, masked, need, read, subscription
+
+
+def shared_strategy(stellar):
+    """Shared by the minimal playset and the larger local merge."""
+    files={}
+    # Do not infer weakness from the hidden treasury of a player or partner.
+    # Keep the caller and the original recovery of old pending markers.
+    aid='common/scripted_effects/111_stellarai_aid_effects.txt'
+    source=read(stellar,aid,8319)
+    run=block(source,'stellarai_run_monthly_aid')
+    caller=compact(read(stellar,'events/111_stellarai_commitment_events.txt'))
+    need(caller.count('stellarai_run_monthly_aid=yes')==1
+         and caller.count('stellarai_reset_recovered_aid_episodes=yes')==1
+         and 'stellarai_aid_resource=' not in caller
+         and compact(run).count('stellarai_aid_resource={')==4
+         and compact(source).count('stellarai_aid_resource={')==5
+         and 'stellarai_reset_recovered_aid_episodes' in source,
+         'Review aid entry points')
+    files[aid]=source.replace(run,'stellarai_run_monthly_aid = { } # No exact-stock top-up in this profile.',1)
+    path='common/scripted_triggers/stellarai_strategy_triggers.txt'
+    original=read(stellar,path,15352)
+    known=block(original,'^stellarai_knows_fleet_strength')
+    ally=block(original,'stellarai_ally_of_size')
+    need(' '.join(masked(known).split())==
+         'stellarai_knows_fleet_strength = { OR = { has_intel = { who = $OTHER$ intel = relative_fleet } has_stale_intel = { who = $OTHER$ intel = relative_fleet } } }'
+         and ally.count('relative_power =')==1,'Review fleet evidence')
+    # Keep the exact caller scope (especially PREV inside a nested sweep).
+    # No extra scripted-trigger depth on budget and diplomatic score paths.
+    def fresh(peer, category='relative_fleet'):
+        body='{ who = '+peer+' intel = '+category+' }'
+        return ('has_communications = '+peer+' has_intel = '+body+
+                ' NOT = { has_stale_intel = '+body+' }')
+    current='stellarai_knows_fleet_strength = { '+fresh('$OTHER$')+' }'
+    visible=ally.replace('relative_power =','root = { '+fresh('prev')+' }\n relative_power =')
+    updated=original.replace(known,current,1).replace(ally,visible,1)
+    for name,peer in [('stellarai_hostile_neighbor_threat','prev'),
+                      ('stellarai_fair_protection_preference','$OTHER$')]:
+        old=block(updated,name)
+        evidence='has_intel = { who = '+peer+' intel = relative_fleet }'
+        need(old.count(evidence)==1 and old.count('relative_power =')==1,
+             'Review fleet comparison in '+name)
+        replacement=fresh(peer)
+        if 'has_communications = '+peer in old:
+            replacement=replacement.removeprefix('has_communications = '+peer+' ')
+        updated=updated.replace(old,old.replace(evidence,replacement),1)
+    # ROOT is the evaluating AI. It needs knowledge of the target’s pacts
+    # before counting partners, plus each individual partner’s fleet intel.
+    old=block(updated,'stellarai_allies_too_strong')
+    prefix='stellarai_allies_too_strong = {'
+    need(old.startswith(prefix) and old.count('stellarai_ally_of_size =')==3,
+         'Review alliance evidence')
+    updated=updated.replace(old,prefix+'\n '+fresh('$OTHER$','diplomatic_pacts')+old[len(prefix):],1)
+    need(compact(updated).count('NOT={has_stale_intel=')==5
+         and compact(updated).count('relative_power=')==compact(original).count('relative_power='),
+         'Unexpected Stellar intelligence guards')
+    files[path]=updated
+    # Sihai removes the vanilla difficulty ladder. Keep the paired cost and
+    # capacity permit, normalized to the Ensign calculation for every level.
+    for folder,size,changes in [
+            ('fleet',12893,{f'difficulty_{level}_{kind}_mult':(value,'1')
+                for kind,values in [('capacity',['1.25','1.5','1.75','2']),('upkeep',['0.9','0.8','0.7','0.6'])]
+                for level,value in enumerate(values,3)}),
+            ('diplomacy',3181,{'we_can_win_opinion':('-75','-10'),
+                               'we_can_win_reach_opinion':('-75','-10'),
+                               'we_can_win_overwhelming_opinion':('-150','-20'),
+                               'not_to_be_provoked_opinion':('150','15'),
+                               'not_to_be_provoked_pathetic_opinion':('150','15')})]:
+        path='common/scripted_variables/stellarai_vars_'+folder+'.txt'
+        s=read(stellar,path,size)
+        for var,(old,new) in changes.items():
+            expr=r'(?m)^(@stellarai_'+var+r'[ \t]*=[ \t]*)'+re.escape(old)+r'[ \t]*(?:#.*)?$'
+            s,n=re.subn(expr,lambda m:m[1]+new+' # Sihai local profile',s)
+            need(n==1,'Review Stellar parameter '+var)
+        files[path]=s
+    return files
 
 
 def private_readiness(stellar):
@@ -42,4 +118,7 @@ def standalone_readiness(game, ws):
                    'stellarai_managed_empire')
     need(compact(eligible)=='stellarai_managed_empire={is_ai=yesis_country_type=defaultis_nomadic=no'
                             'NOT={has_origin=origin_nomadic_purger}}','Review economic ownership')
-    return private_readiness(stellar)
+    shared=shared_strategy(stellar)
+    readiness=private_readiness(stellar)
+    need(not shared.keys() & readiness.keys(),'Duplicate Stellar override')
+    return {**shared, **readiness}

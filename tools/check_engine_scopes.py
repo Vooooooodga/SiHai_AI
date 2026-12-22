@@ -8,6 +8,7 @@ from collections import deque
 from functools import lru_cache
 from pathlib import Path
 import argparse
+import json
 import re
 
 from check_loading import TEXT, MAX_DEPTH
@@ -160,11 +161,12 @@ for kinds, names in {
       post_communications_established post_communications_established_always_fire
       resolution_vetoed ship_order sign_commercial_pact sign_defensive_pact
       sign_non_aggression_pact sign_research_pact sign_migration_pact starbase_transfer war_entered''',
+    'country pop_group':'pop_purged',
     'starbase':'starbase_occupied',
     'colony':'pop_group_abducted',
     'country colony':'colony_attackers_win', 'country country':'colony_transfer system_controller_changed',
     '? country':'colony_ownerless', 'fleet':'fleet_detected starbase_disabled',
-    'country fleet fleet':'entering_battle fleet_destroyed_victim space_battle_lost space_battle_won',
+    'country fleet fleet':'entering_battle fleet_destroyed_perp fleet_destroyed_victim space_battle_lost space_battle_won',
     'country ship ship':'ship_destroyed_victim ship_destroyed_perp',
     'leader':'ruler_removed', 'spy_network':'spynetwork_formed',
     'country country country war':'status_quo status_quo_forced',
@@ -270,7 +272,47 @@ def requires_planet(body):
                for row in triggers[0][1])
 
 
-def check_scopes(mod, docs, base):
+def dpe_receivers(profile,mod):
+    """Resolve the three foreign dispatches by filename precedence, never by ID alone."""
+    providers={}
+    requested={'cc_cleanup_events.9997':'pop_group_event',
+               'leader.91':'country_event','leader.92':'country_event'}
+    for entry in json.loads((profile/'dlc_load.json').read_text())['enabled_mods']:
+        if not re.fullmatch(r'mod/[A-Za-z0-9_]+[.]mod',entry):
+            raise ValueError('Unexpected local descriptor '+entry)
+        desc=profile/entry
+        root=desc.with_suffix('')
+        if not root.is_dir() or not desc.is_file() or 'replace_path' in source(desc):
+            raise ValueError('Review collection paths for '+entry)
+        if re.findall(r'(?m)^path\s*=\s*"([^"]+)"',read(desc))!=[entry[:-4]]:
+            raise ValueError('Profile descriptor path mismatch '+entry)
+        for path in (root/'events').glob('*.txt'):
+            providers[path.name]=path
+    bridge='sihai_dpe_bridge80.txt'
+    if bridge not in providers or providers[bridge].read_bytes()!=(mod/'events'/bridge).read_bytes():
+        raise ValueError('Audit the effective DPE bridge from this profile')
+    found={}
+    for path in providers.values():
+        data=source(path)
+        if not any(name in data for name in requested):
+            continue
+        for key,body,depth in blocks(data):
+            if depth or not key.endswith('_event'):
+                continue
+            match=re.match(r'\s*id\s*=\s*([\w.]+)',body)
+            if match and match[1] in requested:
+                name=match[1]
+                if name in found or key!=requested[name]:
+                    raise ValueError('Duplicate or wrong DPE receiver '+name)
+                found[name]=key
+                print('External receiver only:',name,key,path.relative_to(profile))
+    if found!=requested:
+        raise ValueError('Missing DPE receivers '+str(requested.keys()-found.keys()))
+    return found
+
+
+def check_scopes(mod, docs, base, profile=None):
+    external=dpe_receivers(profile,mod) if profile else {}
     common=mod/'common'
     triggers,_=metadata(docs/'triggers.log')
     effects,_=metadata(docs/'effects.log')
@@ -353,7 +395,7 @@ def check_scopes(mod, docs, base):
     for file in sorted((common/'on_actions').glob('*.txt')):
         for hook,b,d in blocks(source(file)):
             if not d:
-                for name in re.findall(r'\b(?:sihaiwater|sihaiobs|sihaicovert|sihaicouncil|sihaistellar|sihaivassals|sihaimask|sihaipolitics|sihailoss|sihaisubject89)\.\d+',b):
+                for name in re.findall(r'\b(?:sihaiwater|sihaiobs|sihaicovert|sihaicouncil|sihaistellar|sihaivassals|sihaimask|sihaipolitics|sihailoss|sihaisubject89|sihaidpe80)\.\d+',b):
                     # 4.6.2 actually delivered a ship in the 0.28.32 live run.
                     # Check that contract as well as the fleet in the vanilla comment.
                     if hook == 'on_system_survey':
@@ -431,6 +473,8 @@ def check_scopes(mod, docs, base):
 
         for raw,rhs,loc in rows:
             key=subst(raw,args)
+            if re.fullmatch(r'(?:FROM)+',key):
+                key=key.lower()
             group=isinstance(rhs,list)
             # Compare the declared flag family only. Dynamic object identity
             # and the overlap of two time windows require live observations.
@@ -479,6 +523,9 @@ def check_scopes(mod, docs, base):
                              if named(env,'from'*n))
                 if target in events:
                     work.append((target,values))
+                elif target in external and loc[0]=='events/sihai_dpe_bridge80.txt':
+                    if key!=external[target]:
+                        raise ValueError('Invalid DPE call at '+str(loc))
                 elif target:
                     raise ValueError('Unresolved local event at '+str(loc)+': '+target)
                 continue
@@ -658,10 +705,11 @@ def main():
     p.add_argument('game',type=Path)
     p.add_argument('docs',type=Path)
     p.add_argument('--mod',type=Path,default=DEFAULT)
+    p.add_argument('--dpe-profile',type=Path,help='Resolve DPE callbacks in a staged collection. Checks receiver declarations only.')
     opt=p.parse_args()
     failed=depth_check(opt.mod,opt.game/'common','scripted_triggers')
     failed=depth_check(opt.mod,opt.game/'common','scripted_effects') or failed
-    failed=check_scopes(opt.mod,opt.docs,opt.game/'common') or failed
+    failed=check_scopes(opt.mod,opt.docs,opt.game/'common',opt.dpe_profile) or failed
     print('Literal source checks only. No engine execution or guarantee of live object validity.')
     return int(failed)
 

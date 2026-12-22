@@ -53,8 +53,13 @@ def build(game, ws, preset):
         names.extend(['四海 AI • Sihai (单机)', '四海 AI • Stellar AI 协作'])
         print('接着启用同版四海本体和 Stellar 协作包，最后放生成项。不要叠加其他生成配置。')
         files = standalone_readiness(game,ws)
-        need(set(files)=={'common/scripted_triggers/stellarai_reactive_triggers.txt',
-                          'common/scripted_triggers/sihai_mask80_route.txt'},'战备补丁范围变化')
+        need(set(files)=={'common/scripted_effects/111_stellarai_aid_effects.txt',
+                          'common/scripted_variables/stellarai_vars_diplomacy.txt',
+                          'common/scripted_variables/stellarai_vars_fleet.txt',
+                          'common/scripted_triggers/stellarai_strategy_triggers.txt',
+                          'common/scripted_triggers/stellarai_reactive_triggers.txt',
+                          'common/scripted_triggers/sihai_mask80_route.txt'},'Stellar 补丁范围变化')
+        print('停用按他国库存自动补足的援助，收紧军情判断，统一舰队成本估算，减弱军力对外交评价的影响。')
         return package_files(preset,roots,names,files)
     if preset != 'covert':
         fix = read(roots[-1], 'descriptor.mod')
