@@ -80,6 +80,14 @@ country_event = {
             random_list = {
                 25 = {
                     modifier = { factor = 0 sh_frontier = no }
+                    modifier = {
+                        factor = 4
+                        years_passed < 5
+                        OR = {
+                            ai_colonize_plans > 0
+                            AND = { sh_site63_post_open = yes timed_flag_days_left = { flag = sh_chart28_lead value > 230 } }
+                        }
+                    }
                     modifier = { factor = 0 has_country_flag = sh_placement32 }
                     modifier = { factor = 0.55 has_valid_civic = civic_inwards_perfection ai_colonize_plans < 1 }
                     modifier = { factor = 0.5 has_country_flag = sh_raid32_arrivals }

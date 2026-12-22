@@ -234,6 +234,11 @@ sh_aim31_choose = {
                 NOT = { OR = { has_country_flag = sh_skip32_home sh_admission39_home = no } }
             }
             if = {
+                limit = { years_passed < 5 }
+                if = { limit = { sh_028_active = yes is_difficulty > 2 } set_timed_country_flag = { flag = sh_course48_term days = 660 } }
+                set_timed_country_flag = { flag = sh_aim31_home days = 660 }
+            }
+            else_if = {
                 limit = { sh_028_active = yes is_difficulty > 2 }
                 set_timed_country_flag = { flag = sh_course48_term days = 2880 }
                 set_timed_country_flag = { flag = sh_aim31_home days = 2880 }
@@ -251,6 +256,11 @@ sh_aim31_choose = {
                 NOT = { OR = { has_country_flag = sh_skip32_lab sh_admission39_lab = no } }
             }
             if = {
+                limit = { years_passed < 5 }
+                if = { limit = { sh_028_active = yes is_difficulty > 2 } set_timed_country_flag = { flag = sh_course48_term days = 660 } }
+                set_timed_country_flag = { flag = sh_aim31_lab days = 660 }
+            }
+            else_if = {
                 limit = { sh_028_active = yes is_difficulty > 2 }
                 set_timed_country_flag = { flag = sh_course48_term days = 2880 }
                 set_timed_country_flag = { flag = sh_aim31_lab days = 2880 }
@@ -306,6 +316,11 @@ sh_aim31_choose = {
                 }
             }
             if = {
+                limit = { years_passed < 5 }
+                if = { limit = { sh_028_active = yes is_difficulty > 2 } set_timed_country_flag = { flag = sh_course48_term days = 660 } }
+                set_timed_country_flag = { flag = sh_aim31_exchange days = 660 }
+            }
+            else_if = {
                 limit = { sh_028_active = yes is_difficulty > 2 }
                 set_timed_country_flag = { flag = sh_course48_term days = 2880 }
                 set_timed_country_flag = { flag = sh_aim31_exchange days = 2880 }

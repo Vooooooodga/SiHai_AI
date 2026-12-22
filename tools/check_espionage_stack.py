@@ -262,12 +262,48 @@ def check_final_menus(game, root, order):
     expected = {(name,'operation_gather_information') for group in PEACE.values() for name in group}
     if {(s,a) for s,a,p in selected if p=='sh106_gather'} != expected:
         raise ValueError('Review eight peacetime gather policy slots')
-    if {(s,a,p) for s,a,p in selected if p.startswith('sh109_')} != {
-        ('agro_empire','operation_arm_privateers','sh109_raid'),
-        ('agro_federation_empire','operation_arm_privateers','sh109_raid'),
-        ('agro_empire','operation_covert_fleet_support_ai','sh109_aid')}:
+    peace = {name for name,_ in expected}
+    if len(peace) != 8:
+        raise ValueError('Review peacetime strategy coverage')
+    indirect = set()
+    for name in peace:
+        raid = name in ('agro_empire', 'agro_federation_empire')
+        indirect.add((name, 'operation_arm_privateers', 'sh109_raid' if raid else 'sh109_mask_raid'))
+        indirect.add((name, 'operation_covert_fleet_support_ai',
+                      'sh109_aid' if name == 'agro_empire' else 'sh109_mask_aid'))
+    if {(s,a,p) for s,a,p in selected if p.startswith('sh109_')} != indirect:
         raise ValueError('Unexpected indirect intervention menu')
     policies = dict(rows(tables[POLICIES]))
+
+    def direct(body):
+        # A guard inside NOT, OR or another scope cannot authorize a score.
+        while '{' in body:
+            body, count = re.subn(r'\b[\w.]+\s*=\s*\{[^{}]*\}', ' ', body)
+            if not count:
+                raise ValueError('Unrecognized indirect policy structure')
+        return body
+
+    for key in ('sh109_mask_raid', 'sh109_mask_aid'):
+        parts = list(top(policies[key]))
+        if len(parts) != 1 or parts[0][0] != 'weight' or direct(policies[key]).strip():
+            raise ValueError('Unexpected weight wrapper for '+key)
+        score = parts[0][1]
+        if not re.fullmatch(r'\s*base\s*=\s*0(?:\.0+)?\s*', direct(score)):
+            raise ValueError('Missing zero baseline for '+key)
+        positive = False
+        for kind, modifier in top(score):
+            if kind != 'modifier':
+                raise ValueError('Unexpected scoring block for '+key)
+            for field, value in re.findall(r'\b(weight|add)\s*=\s*([^\s{}]+)', direct(modifier)):
+                if float(value) <= 0:
+                    continue
+                positive = True
+                if not any(scope == 'owner' and all(re.search(pattern, direct(owner)) for pattern in (
+                    r'\bsh_mask80_ready\s*=\s*yes\b', r'\bhas_communications\s*=\s*root\.target\b',
+                    r'\bsh_deficit\s*=\s*no\b')) for scope,owner in top(modifier)):
+                    raise ValueError('Unguarded positive '+field+' for '+key)
+        if not positive:
+            raise ValueError('Missing conditional positive weight for '+key)
     if ''.join(policies['fix_chance_10'].split()) != 'weight={base=10}':
         raise ValueError('Review upstream gather fallback score')
     print('Verified final operation and policy providers for',len(pairs),'menu entries.')

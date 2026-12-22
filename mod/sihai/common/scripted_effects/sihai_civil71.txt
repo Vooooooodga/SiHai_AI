@@ -563,6 +563,26 @@ sh_c71_regular = {
             NOT = { has_country_flag = sh_skip32_lab }
             OR = { has_country_flag = sh_course48_term NOT = { has_country_flag = sh_repeat41_lab } }
             sh_admission39_lab = yes
+            # A research already in progress is not proof that the economy
+            # can afford extra labs. This never pauses native research.
+            OR = {
+                years_passed >= 5
+                has_country_flag = sh_course48_term
+                has_country_flag = sh_aim31_lab
+                is_nomadic = yes
+                is_wilderness_empire = yes
+                is_infernal_empire = yes
+                AND = {
+                    NOT = { has_country_flag = sh_c71_fragile }
+                    resource_income_compare = { resource = energy value > 0 }
+                    resource_income_compare = { resource = minerals value >= 15 }
+                    OR = {
+                        AND = { country_uses_bio_ships = no resource_income_compare = { resource = alloys value >= 5 } }
+                        AND = { country_uses_bio_ships = yes resource_income_compare = { resource = food value >= 10 } }
+                    }
+                    OR = { country_uses_consumer_goods = no resource_income_compare = { resource = consumer_goods value > 0 } }
+                }
+            }
             # A vacancy alone only changes the score. Defer a new research
             # programme when the same input is also running low at home.
             NAND = {
@@ -575,6 +595,10 @@ sh_c71_regular = {
             }
         }
         set_variable = { which = sh_c71_lab value = 100 }
+        if = {
+            limit = { years_passed < 5 num_owned_colonies < 3 NOT = { has_country_flag = sh_course48_term } }
+            subtract_variable = { which = sh_c71_lab value = 3 }
+        }
         subtract_variable = { which = sh_c71_lab value = sh_c71_pressure }
         if = { limit = { sh_bridge39_gap = { AXIS = technology INTEL = intel_tech_relative_power } } change_variable = { which = sh_c71_lab value = 2 } }
         if = { limit = { has_country_flag = sh_c71_surplus } change_variable = { which = sh_c71_lab value = 1 } }
@@ -635,6 +659,18 @@ sh_c71_regular = {
         if = {
             limit = { check_variable = { which = sh_c71_site value > 0 } }
             set_variable = { which = sh_c71_edge value = 100 }
+            if = {
+                limit = {
+                    years_passed < 5
+                    NOT = { has_country_flag = sh_c71_fragile }
+                    OR = {
+                        check_variable = { which = sh_c71_site value = 1 }
+                        check_variable = { which = sh_c71_site value = 2 }
+                    }
+                }
+                change_variable = { which = sh_c71_edge value = 5 }
+                log = "SIHAI112 OPENING feasible expansion"
+            }
             subtract_variable = { which = sh_c71_edge value = sh_c71_pressure }
             if = {
                 limit = { used_naval_capacity_percent < 0.45 }

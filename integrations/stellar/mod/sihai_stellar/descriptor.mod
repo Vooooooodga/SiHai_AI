@@ -1,4 +1,4 @@
-version="0.80.16"
+version="0.80.17"
 name="四海 AI • Stellar AI 协作"
 supported_version="v4.6.*"
 tags={ "AI" "Economy" }

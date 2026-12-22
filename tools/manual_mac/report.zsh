@@ -2,7 +2,7 @@
 # Only inspect the selected local test. No game or Steam commands.
 set -eu
 base="${0:A:h}"
-runs="${base:h}/SihaiAI_08016R2_Runs"
+runs="${base:h}/SihaiAI_08017_Runs"
 [[ ! -L "$runs" ]] || { print '未读取链接目录。'; exit 1; }
 trials=("$runs"/Test.????????(/Nom))
 # Original path used before separating the userdir from the Finder folder.
@@ -91,6 +91,10 @@ END {
     seen103=claim103=0
     first106=trade106=science106=abort106=lost106=fleet106=0
     claim107=treaty107=intel107=power107=other107=pass107=0
+    earlyStart=($0 ~ /\. SIHAI START / && day ~ /^2200\./)
+    earlyLab=earlyHome=earlyEdge=earlyExchange=earlyUnset=earlyResearch=earlyFrontier=0
+    pickLab=pickHome=pickEdge=pickExchange=earlySigned=earlyApproved=earlyInvalid=aidInvalid=0
+    grant112=aid112=edge112=0
     blocked111=raid111=raidEmpty111=aid111=aidEmpty111=0
     refused110=obs0x0=obs0x1=obs0x2=obs1x0=obs1x1=obs1x2=obs1x3=obs2x0=obs2x1=obs2x2=obs2x3=obs2x4=obs2x5=obs2x6=obs2x7=obs2x8=obs3x0=obs3x1=obs3x2=0
     state105=hold105=inputs105=deficit105=runway105=project105=rival105=0
@@ -110,12 +114,29 @@ END {
     nominate=matchFirst=matchFinish=otherFinish=matchedPeace=entered=urgent=edgeScored=0
     scheduled=small=commodore=normal=roster=shadow=crime=subj=fed=hive=machine=probe=blocked=baseline=review=pacts=empty=0
     segment++
-    start=($0 ~ /\. SIHAI START 0\.80\.16 single player$/)
+    start=($0 ~ /\. SIHAI START 0\.80\.17 single player$/)
     registerAI=(start && day==regDay && segment==1)
   }
-  if (/\. SIHAI REGISTER 0\.80\.16 first eligible AI$/) { registerAI=1; regDay=day }
+  if (/\. SIHAI REGISTER 0\.80\.17 first eligible AI$/) { registerAI=1; regDay=day }
   if (!segment) next
   last=day
+  if (/\. SIHAI109 AID war invalidated$/) aidInvalid++
+  if (earlyStart && day ~ /^220[0-4]\./) {
+    if (/\. SIHAI FRAME lab /) earlyLab++
+    if (/\. SIHAI FRAME home /) earlyHome++
+    if (/\. SIHAI FRAME edge /) earlyEdge++
+    if (/\. SIHAI FRAME exchange /) earlyExchange++
+    if (/\. SIHAI FRAME undecided /) earlyUnset++
+    if (/\. SIHAI OPTION research /) earlyResearch++
+    if (/\. SIHAI OPTION frontier /) earlyFrontier++
+    if (/\. SIHAI44 SELECT lab /) pickLab++
+    if (/\. SIHAI44 SELECT home /) pickHome++
+    if (/\. SIHAI44 SELECT edge /) pickEdge++
+    if (/\. SIHAI44 SELECT exchange /) pickExchange++
+    if (/\. SIHAI73 PACT signed (commercial|research|non_aggression|defensive|migration)$/) earlySigned++
+    if (/\. SIHAI80 RATIFY democracy approved after review$/) earlyApproved++
+    if (/\. SIHAI109 AID war invalidated$/) earlyInvalid++
+  }
   if (/\. SIHAI106 ASSEMBLY mutual access observed$/) first106++
   if (/\. SIHAI106 ASSEMBLY retained trade and access$/) trade106++
   if (/\. SIHAI106 ASSEMBLY retained research and access$/) science106++
@@ -130,6 +151,9 @@ END {
   if (/\. SIHAI111 RAID empty_at_creation$/) raidEmpty111++
   if (/\. SIHAI111 AID populated$/) aid111++
   if (/\. SIHAI111 AID empty_at_creation$/) aidEmpty111++
+  if (/\. SIHAI112 NETWORK grant$/) grant112++
+  if (/\. SIHAI112 AID reimbursement$/) aid112++
+  if (/\. SIHAI112 OPENING feasible expansion$/) edge112++
   if (/\. SIHAI109 RAID created$/) obs1x0++
   if (/\. SIHAI109 RAID launched$/) obs1x1++
   if (/\. SIHAI109 RAID finished$/) obs1x2++
@@ -300,6 +324,12 @@ END {
 END {
   if (!segment) { print "未记录四海开局或读档，尚无局内行为证据。"; exit }
   if (segment!=1) print "有多个战局起点，不作单局验收。"
+  if (segment==1 && earlyStart) {
+    printf "开局 2200–2204 年%s。按日志次数统计，同一帝国可多次出现。\n", (last+0<2205 ? "（仅截至 " last "）" : "")
+    printf "方向快照，科研 %d，内政 %d，边疆 %d，交流 %d，未定 %d。评估时正在科研 %d，边疆可选 %d。\n",earlyLab,earlyHome,earlyEdge,earlyExchange,earlyUnset,earlyResearch,earlyFrontier
+    printf "方向获选，科研 %d，内政 %d，边疆 %d，交流 %d。未统计具体执行命令。\n",pickLab,pickHome,pickEdge,pickExchange
+    printf "五类协议签订回调 %d，民主复议批准 %d，潜伏者援军因战况失效记录 %s。各项独立，不能据此判断签约原因。\n",earlySigned,earlyApproved,(start ? earlyInvalid : "版本不匹配，未统计")
+  }
   if (draw) {
     printf "小型星图 %d，准将 %d，常规 AI %d，预设标识命中 %d。\n",small,commodore,normal,roster
     printf "影子内阁 %d，犯罪企业 %d，附庸起源且已从属 %d，共同起源且已入联邦 %d，蜂群 %d，智械 %d。\n",shadow,crime,subj,fed,hive,machine
@@ -309,7 +339,9 @@ END {
   printf "主动宣称，候选 %d，获选 %d，随后对同一宿敌提出宣称 %d。\n",obs0x0,obs0x1,obs0x2
   if (blocked111+raid111+raidEmpty111+aid111+aidEmpty111 > 0)
     printf "私掠被抢先 %d 次。创建时有船／暂未见船，私掠 %d／%d 支，秘密援军 %d／%d 支。未验证实际参战。\n",blocked111,raid111,raidEmpty111,aid111,aidEmpty111
+  printf "潜伏者建网补贴 %d 次，援军补贴 %d 次。前五年扩张加权 %d 次，不代表建成。\n",grant112,aid112,edge112
   printf "潜伏者私掠，创建 %d，发起 %d，完成 %d，取消 %d。\n",obs1x0,obs1x1,obs1x2,obs1x3
+  if (aidInvalid) printf "本局潜伏者秘密援军因战况失效 %d 次，未扣末期支援费用。\n",aidInvalid
   printf "潜伏者秘密援军，创建 %d，前期资金不足 %d，后期资金不足 %d，小、中、大规模扣款 %d、%d、%d，生成舰队 %d，完成 %d，取消 %d。\n",obs2x0,obs2x1,obs2x2,obs2x3,obs2x4,obs2x5,obs2x6,obs2x7,obs2x8
   printf "守势评估，近期压力 %d，当前威胁 %d，补给复核 %d。\n",obs3x0,obs3x1,obs3x2
   print "分阶段统计，创建、完结和实际生效不能互相替代。潜伏者身份在行动创建时判定。"

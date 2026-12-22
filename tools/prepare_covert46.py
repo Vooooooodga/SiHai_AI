@@ -7,7 +7,7 @@ from check_espionage_stack import STRATEGIES, OPS, POLICIES, menu, price, rows, 
 from check_espionage_stack import read as inventory
 from prepare_dpe46 import block, masked, need, read, subscription
 
-# Keep all eligibility, upkeep, targets, stages, consequences and callbacks.
+# Preserve non-price eligibility, upkeep, targets, stages and callbacks.
 def equalize(s):
     defs = dict(top(masked(s)))
     ai, = [k for k in defs if k.endswith('_ai')]
@@ -19,6 +19,16 @@ def equalize(s):
     for prefix,value in zip((r'\bcost\s*=\s*\{\s*influence',r'\bspy_power_cost'),player):
         match, = re.finditer(prefix+r'\s*=\s*(\d+)\b(?!\.)', masked(new))
         new = new[:match.start(1)]+str(value)+new[match.end(1):]
+    if ai == 'operation_covert_fleet_support_ai':
+        # CCO checks the entry cost plus the lowest (75) aid tranche.
+        # Equalizing only the entry cost allowed an underfunded start.
+        floor = 'resource_stockpile_compare = { resource = influence value >= %d }'
+        need(old[0] == 90 and player[0] == 150
+             and block(new,'allow').count(floor % 165) == 1
+             and block(block(s,ai[:-3]),'allow').count(floor % 225) == 1,
+             'Review CCO support start and low tier')
+        new = new.replace(floor % 165, floor % 225, 1).replace(
+            '# AI: 90 Influence operation cost', '# AI: 150 Influence operation cost')
     out = s.replace(src,new,1)
     need(price(dict(top(masked(out)))[ai])==player, 'Price check failed')
     return out
@@ -265,7 +275,7 @@ def main():
          for p in [game,ws,Path(__file__).resolve().parents[1]]),'Expected new private directory')
     dest.mkdir()
     pkg=dest/'mod/sihai_cost46'
-    desc='name="Sihai EED + CCO (private parity)"\nversion="0.80.16"\nsupported_version="4.6.2"\n'
+    desc='name="Sihai EED + CCO (private parity)"\nversion="0.80.17"\nsupported_version="4.6.2"\n'
     if args.stellar:
         desc=desc.replace('private parity','private parity + Stellar')
     if args.with_dpe:

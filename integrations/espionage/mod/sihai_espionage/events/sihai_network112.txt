@@ -1,0 +1,23 @@
+namespace = sihainetwork112
+
+# One grant per sponsor, never per target. A network must actually form.
+country_event = {
+    id = sihainetwork112.1
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        sh_mask80_ready = yes
+        NOT = { has_country_flag = sh_network112_rest }
+        exists = from.owner
+        from.owner = { is_same_value = root }
+        exists = from.target
+        from.target = { is_country_type = default NOT = { is_same_value = root } }
+        has_communications = from.target
+    }
+    immediate = {
+        set_timed_country_flag = { flag = sh_network112_rest days = 1800 }
+        add_resource = { influence = 250 energy = 600 }
+        from = { add_spy_network_level = 20 }
+        log = "SIHAI112 NETWORK grant"
+    }
+}

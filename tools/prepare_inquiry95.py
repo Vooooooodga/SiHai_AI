@@ -87,7 +87,7 @@ def prepare(entries, order):
 
 
 def indirect_pressure(entries):
-    """Only specialize the three existing peacetime slots. Never alter a shared policy."""
+    """Keep upstream scores in three slots. New slots require a ready mask."""
     cco='mod/local_3496262792/'
     privateer=block(entries[PREFIX+POLICIES+'/00_base_policies.txt'].decode(),'war_or_rival')
     aid=block(entries[cco+POLICIES+'/covert_fleet_support_policy.txt'].decode(),'covert_fleet_support_policy')
@@ -101,6 +101,7 @@ def indirect_pressure(entries):
             sh_mask80_ready = yes
             has_communications = root.target
             sh_deficit = no
+            NOT = { has_valid_civic = civic_inwards_perfection }
             NOR = {
                 has_country_flag = sh78_window
                 has_country_flag = sh79_partner
@@ -110,13 +111,19 @@ def indirect_pressure(entries):
             }
 """
     raid="""
+            is_pacifist = no
             has_rival = root.target
             NOT = { has_truce = root.target }
             has_resource = { type = influence amount >= 180 }
             has_monthly_income = { resource = energy value >= 12 }
 """
     relief="""
-            NOR = { has_rival = root.target is_hostile = root.target }
+            NOR = {
+                has_rival = root.target
+                is_hostile = root.target
+                sh_attribution = { PEER = root.target }
+                has_country_flag = sh_incoming_claim@root.target
+            }
             has_resource = { type = alloys amount >= 2000 }
             has_resource = { type = influence amount >= 225 }
             has_monthly_income = { resource = energy value >= 5 }
@@ -133,27 +140,48 @@ def indirect_pressure(entries):
 """
     output=PREFIX+POLICIES+'/sihai_indirect109.txt'
     need(output not in entries, 'Duplicate indirect policies')
+    # The two operations have different upstream scales (20 and 150).
+    # Keep the former x3 for a favoured method, x2 otherwise. Two
+    # exclusive modifiers prevent stacking for mixed civic/ethic builds.
+    methods = [
+        ('raid', 'operation_arm_privateers', privateer, 'war_or_rival', raid, 20, 10,
+         'OR = { has_valid_civic = civic_criminal_heritage is_fanatic_xenophobe = yes }',
+         {'agro_empire', 'agro_federation_empire'}),
+        ('aid', 'operation_covert_fleet_support_ai', aid, 'covert_fleet_support_policy', relief, 150, 1,
+         'has_valid_civic = civic_shadow_council', {'agro_empire'}),
+    ]
     policies=[]
-    for src,key,guard in [(privateer,'sh109_raid',raid),(aid,'sh109_aid',relief)]:
-        weight=block(src,'weight').strip()
-        policies.append(key+' = {\n    '+weight[:-1]+'    modifier = {\n        owner = {'
-                        +common+guard+'        }\n        factor = 3\n    }\n    }\n}\n')
+    for method,_,src,_,guard,base,_,preferred,_ in methods:
+        for fresh in (False, True):
+            key = ('sh109_mask_' if fresh else 'sh109_') + method
+            weight = 'weight = {\n        base = 0\n' if fresh else block(src,'weight').strip()[:-1]
+            for mult, preference in ((2, 'NOT = { '+preferred+' }'), (3, preferred)):
+                score = 'weight = '+str(base*mult) if fresh else 'factor = '+str(mult)
+                weight += ('    modifier = {\n        owner = {'+common+guard+
+                           '            '+preference+'\n        }\n        '+score+'\n    }\n')
+            policies.append(key+' = {\n    '+weight+'    }\n}\n')
     entries[output]=''.join(policies).encode()
-    for filename,name in [('00_base_strategies.txt','agro_empire'),
-                          ('01_federation_members.txt','agro_federation_empire')]:
+    for filename, names in PEACE.items():
         path=PREFIX+STRATEGIES+'/'+filename
         before=entries[path].decode()
-        old=new=block(before,name)
-        slots=[('operation_arm_privateers','war_or_rival','sh109_raid')]
-        if name=='agro_empire':
-            slots.append(('operation_covert_fleet_support_ai','covert_fleet_support_policy','sh109_aid'))
-        for op,base,revised in slots:
-            slot=block(new,op)
-            need(slot.count(base)==1, 'Review policy for '+name+'/'+op)
-            new=new.replace(slot,slot.replace(base,revised),1)
-        entries[path]=before.replace(old,new,1).encode()
-    # CCO checks a network flag but writes only a date. Preserve the date
-    # for existing consumers and keep the intended per-network cooldown.
+        for name in names:
+            old=block(before,name)
+            actions=block(old,'operations')
+            revised=actions
+            present={op for op,_ in top(masked(actions).split("{",1)[1][:-1])}
+            for method,op,_,base,_,_,minimum,_,existing in methods:
+                need((op in present)==(name in existing), 'Review policy slot for '+name+'/'+op)
+                if name in existing:
+                    slot=block(revised,op)
+                    need(slot.count(base)==1, 'Review policy for '+name+'/'+op)
+                    revised=revised.replace(slot,slot.replace(base,'sh109_'+method),1)
+                else:
+                    revised=(revised[:-1]+'    '+op+' = {\n            operation_policy = sh109_mask_'+method+
+                             '\n            target_value = { min = '+str(minimum)+' }\n        }\n    }')
+            before=before.replace(old,old.replace(actions,revised,1),1)
+        entries[path]=before.encode()
+    # A saved date already acts as a scope flag in 4.6.2. Do not overwrite
+    # its expiration/localisation metadata with a second timed flag.
     rel='events/covert_support_events.txt'
     key=PREFIX+rel
     source=entries.get(key,entries[cco+rel]).decode()
@@ -162,8 +190,69 @@ def indirect_pressure(entries):
     import re
     need(source.count(date)==2 and len(re.findall(r'root\.spynetwork\s*=\s*\{\s*'+re.escape(date),source))==2
          and flag not in source, 'Review CCO support cooldown')
-    entries[key]=source.replace(date,date+'\n            '+flag).encode()
+    entries[key]=aid_war_review(source).encode()
     indirect_receipts(entries)
+
+
+def aid_war_review(source):
+    """An AI operation can outlive its war. Stop before the final debit."""
+    from prepare_eed80 import event_spans
+    hits=[(i,j) for key,kind,i,j in event_spans(source)
+          if key=='cco_support.3' and kind=='espionage_operation_event']
+    need(len(hits)==1, 'Review CCO support conclusion')
+    start,end=hits[0]
+    event=source[start:end]
+    immediate=block(event,'immediate')
+    marker='cco_support_revalidate_tier = yes'
+    cleanup='\n'.join('                        remove_country_flag = cco_support_tier_'+tier+
+                      '@event_target:cco_support_sponsor' for tier in ('low','mid','high','unfunded'))
+    check=compact(immediate)
+    need(immediate.count(marker)==1 and check.count(compact(cleanup))==2
+         and 'event_target:cco_support_sponsor={cco_support_revalidate_tier=yes}' in check
+         and 'owner={save_event_target_as=cco_support_sponsor}' in check
+         and 'root.target={save_event_target_as=cco_support_target}' in check
+         and all(check.index('cco_support_revalidate_tier=yes') < check.index(command)
+                 for command in ('add_resource=', 'create_military_fleet='))
+         and 'root.spynetwork={set_saved_date={key=cco_covert_fleet_support_recently_active' in compact(block(event,'after')),
+         'Review CCO tier cleanup, targets or charge order')
+    # Retain upstream reentry protection and after-cooldown. Never refund
+    # the initiation fee, force a new operation or change player orders.
+    review="""
+        if = {
+            limit = {
+                has_espionage_type = operation_covert_fleet_support_ai
+                NOT = {
+                    AND = {
+                        exists = event_target:cco_support_sponsor
+                        exists = event_target:cco_support_target
+                        event_target:cco_support_target = {
+                            is_at_war = yes
+                            NOT = { is_at_war_with = event_target:cco_support_sponsor }
+                        }
+                    }
+                }
+            }
+            if = {
+                limit = {
+                    exists = event_target:cco_support_sponsor
+                    exists = event_target:cco_support_target
+                }
+                event_target:cco_support_target = {
+CLEANUP
+                }
+            }
+            if = { limit = { has_espionage_operation_flag = sh109_observed } log = "SIHAI109 AID war invalidated" }
+            break = yes
+        }
+""".replace('CLEANUP',cleanup)
+    # Insert at operation scope, not inside the sponsor's country scope.
+    idx=immediate.rfind('if = {',0,immediate.index('has_country_flag = cco_support_stage3_resolved@'))
+    need(idx>=0 and compact(immediate[:idx]).endswith('root.target={save_event_target_as=cco_support_target}}')
+         and compact(immediate[idx:]).startswith('if={limit={event_target:cco_support_target={has_country_flag=cco_support_stage3_resolved@'),
+         'Review CCO reentry scope')
+    changed=event.replace(immediate,immediate[:idx]+review+immediate[idx:],1)
+    need(changed.count(review)==1 and changed.replace(review,'')==event, 'Unexpected CCO edits')
+    return source[:start]+changed+source[end:]
 
 
 def indirect_receipts(entries):
@@ -186,6 +275,13 @@ def indirect_receipts(entries):
         need(all(x in body for x in ('stages=3', 'event='+terminal+'}',
              f'spy_power_cost={spy}', f'cost={{influence={influence}}}', f'upkeep={{energy={energy}}}'))
              and 'sh109_observed' not in body, 'Review operation contract '+name)
+        if label=='AID':
+            # The collection equalizes AI and player initiation fees at 150.
+            # Keep the imminent 75-influence minimum tier affordable too.
+            allow=block(op,'allow')
+            need('owner={is_ai=yes}' in body and
+                 'root.owner={resource_stockpile_compare={resource=alloysvalue>=2000}resource_stockpile_compare={resource=influencevalue>=225}}' in compact(allow),
+                 'Review AI support affordability')
         note='''
         if = {
             limit = { exists = owner owner = { sh_mask80_ready = yes } }
@@ -206,6 +302,21 @@ def indirect_receipts(entries):
         for anchor,label,count in markers:
             need(masked(before).count(anchor)==count, 'Review '+ident+' '+label)
             note='\n            if = { limit = { root = { has_espionage_operation_flag = sh109_observed } } log = "SIHAI109 '+label+'" }'
+            if label.startswith('AID funded '):
+                # Country scope of the actual debit. Check both the operation's
+                # original role and today's eligibility. No payment on cancellation.
+                note += '''
+                if = {
+                    limit = {
+                        root = { has_espionage_operation_flag = sh109_observed }
+                        sh_mask80_ready = yes
+                        NOT = { has_country_flag = sh_network112_aid_rest }
+                    }
+                    set_timed_country_flag = { flag = sh_network112_aid_rest days = 1800 }
+                    add_resource = { alloys = 1000 }
+                    log = "SIHAI112 AID reimbursement"
+                }
+'''
             revised=after.replace(anchor,anchor+note)
             need(revised.count(note)==count and revised.replace(note,'')==after,'Review receipt '+label)
             after=revised
