@@ -149,7 +149,16 @@ def check_muster(core, adapter):
     expect(question, 'has_country_flag = sh_watch79@$PEER$ OR = { has_valid_civic = civic_police_state',
            'has_country_flag = sh_incoming_claim@$PEER$ OR = { is_militarist = yes',
            'has_country_flag = sh_hurt28_invaded@$PEER$ has_country_flag = sh_repeated_claim@$PEER$')
+    frontier=section(adapter,partner_path,'sh101_frontier')
+    expect(frontier,'is_difficulty > 2 has_country_flag = sh_aim31_edge has_claim = $PEER$',
+           'is_pacifist = no is_homicidal = no','has_non_aggression_pact = $PEER$',
+           'has_research_agreement = $PEER$ has_commercial_pact = $PEER$',
+           'has_country_flag = sh_hurt28_relief@$PEER$', 'has_country_flag = sh_skip32_edge',
+           'is_militarist = yes','has_valid_civic = civic_shadow_council')
+    if '$PEER$ = {' in frontier or 'relative_power' in frontier:
+        raise ValueError('Frontier question must not consult the target or presume current power')
     interest=section(adapter,partner_path,'sh79_interest')
+    expect(interest,'sh101_frontier = { PEER = $PEER$ } sh93_border_question = { PEER = $PEER$ }')
     expect(interest, 'has_communications = $PEER$ is_neighbor_of = $PEER$',
            'has_truce = $PEER$ has_defensive_pact = $PEER$ is_in_federation_with = $PEER$',
            'sh_disputed = { PEER = $PEER$ } sh_sensitive_link = { PEER = $PEER$ }',
@@ -253,7 +262,7 @@ def check_receipts(adapter, creation=False):
     observe = dict(read_blocks('common/scripted_effects'))['sh86_observe']
     policies = dict(read_blocks(POLICIES))
     strategy = read_blocks(STRATEGIES)
-    annual, chapter, finish, cancel, _, schedule, release, resume = [body for key,body in read_blocks('events')
+    annual, chapter, finish, cancel, posting, schedule, release, resume = [body for key,body in read_blocks('events')
                                           if key.endswith('_event')]
     annual_hook=read_blocks('common/on_actions')
     if [v for k,v in annual_hook if k=='on_yearly_pulse_country']!=['events = { sihaicovert.6 }']:
@@ -273,6 +282,14 @@ def check_receipts(adapter, creation=False):
     if (release.count('country_event =')!=1 or resume.count('country_event =')!=1
             or 'set_timed_country_flag' in release+resume or 'sihaicovert.7' in chapter):
         raise ValueError('A deferred review cannot reschedule itself')
+    expect(annual,'factor = 0.25 OR = { is_spynetwork_level < 10 has_available_spy_power < 10 }',
+           'flag = sh79_post days = 145 } country_event = { id = sihaicovert.5 days = 150 scopes = { from = prev } }')
+    expect(posting,'id = sihaicovert.5','exists = from has_country_flag = sh79_peer@from',
+           'is_running_espionage_operation = no NOT = { sh79_same = { PEER = from } } } remove_country_flag = sh79_partner',
+           'owner = { is_same_value = root } target = { is_same_value = from } sh79_network = yes '
+           'sh_probe28_station = yes is_spynetwork_level >= 10 has_available_spy_power >= 10')
+    if any(k in posting for k in ('assign_leader','country_event =','sh78_rest','flag = sh79_partner days')):
+        raise ValueError('Posting review must not dispatch or renew')
     expect(annual,'id = sihaicovert.1','trigger = { sh_028_active = yes NOR = { has_country_flag = sh78_window')
     expect(annual, 'limit = { sh78_funded = yes }', 'flag = sh79_annual days = 350',
            'flag = sh86_peer@prev.target days = 120')

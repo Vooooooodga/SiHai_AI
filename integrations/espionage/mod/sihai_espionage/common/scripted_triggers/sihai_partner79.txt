@@ -68,6 +68,32 @@ sh79_motive = {
 # Signals about this neighbour, never a guess based on its hidden stock.
 # A watched gift can originate in a police state or military cabinet even
 # without a trade agreement. A claim is a separate, public border incident.
+# A claim we hold can justify gathering the missing fleet estimate
+# before a frontier review. It never implies a weak target or permission
+# to attack. Existing staffed disputes use the regular sh78_probe menu.
+sh101_frontier = {
+    is_difficulty > 2
+    has_country_flag = sh_aim31_edge
+    has_claim = $PEER$
+    is_pacifist = no
+    is_homicidal = no
+    NOR = {
+        has_non_aggression_pact = $PEER$
+        has_research_agreement = $PEER$
+        has_commercial_pact = $PEER$
+        has_country_flag = sh_hurt28_relief@$PEER$
+        has_country_flag = sh_skip32_edge
+        has_country_flag = sh_mask80_orders
+    }
+    OR = {
+        is_militarist = yes
+        has_valid_civic = civic_nationalistic_zeal
+        has_valid_civic = civic_distinguished_admiralty
+        has_valid_civic = civic_shadow_council
+        has_country_flag = sh_hurt28_invaded@$PEER$
+    }
+}
+
 sh93_border_question = {
     OR = {
         AND = {
@@ -152,6 +178,7 @@ sh79_interest = {
         }
     }
     OR = {
+        sh101_frontier = { PEER = $PEER$ }
         sh93_border_question = { PEER = $PEER$ }
         AND = {
             NOR = {

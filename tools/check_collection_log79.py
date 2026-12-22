@@ -139,6 +139,10 @@ def last_campaign(game, version):
         if version=='0.80.11':
             print('谍报年度复查，等待结案、收到结束通知、恢复、条件失效',
                   [total('SIHAI96 REVIEW '+key) for key in ('waiting','released','resumed','closed')])
+            print('含己方边疆宣称的请求',total('SIHAI101 VERIFY frontier request'))
+            print('所有待派驻请求复查，事由失效、已派驻达标、已派驻未达标、未见派驻暂缓',
+                  [total('SIHAI101 VERIFY '+key) for key in ('superseded','posted ready','posted blocked')]
+                  + [total('SIHAI79 PARTNER no posting observed deferred')])
             print('已派驻提名时符合调查条件，未核实引擎选择',total('SIHAI95 VERIFY ready'))
             for name in ('commercial shortlist','patron shortlist','wartime withdrawal','demand accept scopes','demand decline scopes','same pair established'):
                 print('SIHAI91 SUBJECT '+name,total('SIHAI91 SUBJECT '+name))

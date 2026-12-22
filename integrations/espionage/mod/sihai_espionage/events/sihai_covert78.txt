@@ -27,6 +27,9 @@ country_event = {
                 }
                 weights = {
                     base = 1
+                    # Keep growing networks eligible without giving an
+                    # immature inquiry the same priority as a usable one.
+                    modifier = { factor = 0.25 OR = { is_spynetwork_level < 10 has_available_spy_power < 10 } }
                     modifier = { sh78_muster = yes factor = 4 }
                     modifier = { sh78_envoy = yes factor = 2 }
                     modifier = { owner = { has_country_flag = sh_watch79@prev.target } factor = 3 }
@@ -118,6 +121,10 @@ country_event = {
                     root = {
                         set_timed_country_flag = { flag = sh79_partner days = 300 }
                         set_timed_country_flag = { flag = sh79_peer@prev days = 300 }
+                        if = {
+                            limit = { sh101_frontier = { PEER = prev } }
+                            log = "SIHAI101 VERIFY frontier request [Root.GetName] / [Prev.GetName]"
+                        }
                         set_timed_country_flag = { flag = sh79_post days = 145 }
                         country_event = { id = sihaicovert.5 days = 150 scopes = { from = prev } }
                         if = {
@@ -289,7 +296,17 @@ country_event = {
         has_country_flag = sh79_peer@from
     }
     immediate = {
+        # A posting request may outlive the question. Withdraw only our
+        # preference. An active operation keeps its original receipt path.
         if = {
+            limit = {
+                is_running_espionage_operation = no
+                NOT = { sh79_same = { PEER = from } }
+            }
+            remove_country_flag = sh79_partner
+            log = "SIHAI101 VERIFY superseded [Root.GetName] / [From.GetName]"
+        }
+        else_if = {
             limit = {
                 any_spynetwork = {
                     sh_probe28_station = yes
@@ -298,6 +315,20 @@ country_event = {
                 }
             }
             log = "SIHAI79 PARTNER staffed at review"
+            if = {
+                limit = {
+                    any_spynetwork = {
+                        owner = { is_same_value = root }
+                        target = { is_same_value = from }
+                        sh79_network = yes
+                        sh_probe28_station = yes
+                        is_spynetwork_level >= 10
+                        has_available_spy_power >= 10
+                    }
+                }
+                log = "SIHAI101 VERIFY posted ready [Root.GetName] / [From.GetName]"
+            }
+            else = { log = "SIHAI101 VERIFY posted blocked [Root.GetName] / [From.GetName]" }
         }
         else = {
             if = {
