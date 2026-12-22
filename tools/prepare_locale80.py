@@ -133,6 +133,27 @@ def candidates(roots,entries,stock_keys=None):
     return result
 
 
+def cco_final_brief(entries):
+    # The operation target can already be gone when the final report renders.
+    # Earlier stages retain the live name. Change only the three closing texts.
+    key = 'mod/local_3496262792/localisation/simp_chinese/undermine_central_control_l_simp_chinese.yml'
+    data = entries[key]
+    lang, text = language(data, key)
+    need(lang == 'simp_chinese', 'Review CCO final report language')
+    corrections = []
+    for suffix, label in (('std','目标帝国'), ('hive','目标蜂群'), ('mach','目标智械帝国')):
+        name = 'undermine_central_control.3.desc_'+suffix
+        rows = [line for line in text.splitlines() if (m := ROW.fullmatch(line)) and m[1] == name]
+        need(len(rows)==1, 'Review CCO closing report '+name)
+        line = rows[0]
+        if '[Target.GetName]' in line:
+            corrections.append(line.replace('[Target.GetName]',label))
+    if corrections:
+        out='mod/sihai_local80/localisation/replace/sihai_cco_final_l_simp_chinese.yml'
+        need(out not in entries, 'Duplicate CCO final brief')
+        entries[out] = ('l_simp_chinese:\n'+'\n'.join(corrections)+'\n').encode('utf-8-sig')
+
+
 def prepare(roots,entries):
     need(not any(k.endswith('/'+OUTPUT.split('/',2)[-1]) for k in entries),
          'Fallback path already staged')
@@ -150,6 +171,7 @@ def prepare(roots,entries):
         entries[OUTPUT]=payload
     from translate86 import prepare as translate, is_english
     translate(entries, stock_keys)
+    cco_final_brief(entries)
     collar_text(Path(roots[0]),entries)
     nomad_text(Path(roots[0]),entries)
     relic_text(Path(roots[0]),entries)

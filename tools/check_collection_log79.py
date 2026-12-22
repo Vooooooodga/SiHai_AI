@@ -22,6 +22,32 @@ def date_text(stamp):
     return '%d.%02d.%02d' % stamp if stamp else '未记录'
 
 
+def report_war_windows(records, start, last):
+    # Count callbacks, never infer distinct wars from a country's master mode.
+    # Activity after the 100th anniversary does not enter either window.
+    for offset in (0, 50):
+        lower = (start[0]+offset, *start[1:])
+        upper = (lower[0]+50, *lower[1:])
+        if not last or last < lower:
+            continue
+        segment = [msg for day,msg in records if lower <= day < upper]
+        def count(prefix):
+            return sum(msg.startswith(prefix) for msg in segment)
+        names = {msg.split(' ', 4)[4] for msg in segment
+                 if msg.startswith(('SIHAI FRONT entered attack ', 'SIHAI FRONT entered defence '))}
+        print(date_text(lower), '至', date_text(upper), '不含结束日',
+              '日志已越过分界' if last >= upper else '尚未满期',
+              '开战回调进攻方', count('SIHAI FRONT entered attack '),
+              '防守方', count('SIHAI FRONT entered defence '), '不同国名', len(names),
+              '议和主角派发', count('SIHAI85 PEACE war principals dispatched')
+              + count('SIHAI85 PEACE country pair dispatched'),
+              '胜方记录', count('SIHAI PEACE won recorded'),
+              '败方记录', count('SIHAI PEACE lost recorded'),
+              '受限战损信号', count('SIHAI FRONT national hull lost '),
+              '本土重复损失', count('SIHAI WAR repeated home loss '))
+    print('参战回调按参与国记录，国名可能重名或改变。战损仅覆盖满足观察条件的舰船，有冷却和难度限制。不能换算成战争数、沉船总量或损失比例。')
+
+
 def last_campaign(game, version):
     # The game process may host several campaigns. A reload, even into
     # the same date, discards all earlier evidence for this assessment.
@@ -29,6 +55,7 @@ def last_campaign(game, version):
     marker = ''
     segments = 0
     counts = Counter()
+    war_records = []
     reversal = False
     for line in game.splitlines():
         match = EFFECT.search(line)
@@ -41,6 +68,7 @@ def last_campaign(game, version):
             marker, start = message, date
             last = first_master = last_master = None
             counts.clear()
+            war_records.clear()
             reversal = False
             continue
         if not start:
@@ -51,6 +79,9 @@ def last_campaign(game, version):
         if MASTER.match(message):
             first_master = first_master or date
             last_master = date
+        if message.startswith(('SIHAI FRONT entered ', 'SIHAI FRONT national hull lost ',
+                               'SIHAI85 PEACE ', 'SIHAI PEACE ', 'SIHAI WAR repeated home loss ')):
+            war_records.append((date, message))
         counts[message] += 1
 
     if segments > 1:
@@ -214,6 +245,8 @@ def last_campaign(game, version):
                          'RATIFY reciprocal passage submitted','RATIFY outbound use unconfirmed'):
                 print(name, total('SIHAI88 '+name))
         print('无匹配的谍报结案单列',total('SIHAI86 COVERT unmatched finished'))
+    if fresh and not reversal:
+        report_war_windows(war_records, start, last)
     deadline = (start[0]+50, *start[1:])
     span = bool(fresh and not reversal and last_master and last_master >= deadline)
     print('最后四海记录', date_text(last), 'MASTER 首末状态记录',
