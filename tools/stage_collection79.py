@@ -224,6 +224,8 @@ country_event = {
         trace_hive(game,entries,order)
     from prepare_operations92 import prepare as operation_receipts
     operation_receipts(game,entries,order)
+    from prepare_inquiry95 import prepare as inquiry_priority
+    inquiry_priority(entries,order)
     if observer_test:
         need(trace_diplomacy and residence and dpe_fix, 'Observer profile requires full diagnostics')
         from observer_scenario85 import prepare as scenario

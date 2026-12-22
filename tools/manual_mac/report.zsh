@@ -85,6 +85,7 @@ END {
   day=substr($0,RSTART+1,RLENGTH-1); sub(/\].*/, "", day)
   if (/\. SIHAI (START |NATIVE RESUME )/) {
     start=draw=cast=plan=expose=queue=vote=stellar=ver=dpe=veto=cancelled=reversed=fork=clash=0
+    staffed=requests=readyNow=partnerEnd=0
     objectives=ships=bound=wins=losses=0
     master=""
     created=proposed=partnerStart=unclear=gapCheck=freshReport=stillUnknown=deferred=matchEnd=legacyEnd=0
@@ -102,6 +103,10 @@ END {
   if (/\. SIHAI WAR planned offensive bound /) bound++
   if (/\. SIHAI WAR planned offensive won /) wins++
   if (/\. SIHAI WAR planned offensive lost /) losses++
+  if (/\. SIHAI79 PARTNER (watched player )?proposed staffed$/) staffed++
+  if (/\. SIHAI79 PARTNER (watched player )?proposed$/) requests++
+  if (/\. SIHAI95 VERIFY ready /) readyNow++
+  if (/\. SIHAI79 PARTNER observed matching finished$/) partnerEnd++
   if (/\. SIHAI92 CREATE /) created++
   if (/\. SIHAI92 CREATE nominated /) proposed++
   if (/\. SIHAI92 CREATE partner /) partnerStart++
@@ -164,6 +169,7 @@ END {
   printf "动员选定目标 %d，窗口内造舰完成 %d，同目标征服开战 %d，记胜 %d，记败 %d。各项独立计数，不能归因于评分。\n",objectives,ships,bound,wins,losses
   printf "战时状态写入 %d，紧急状态写入 %d，具名议和回执 %d，边疆评分 %d。\n",entered,urgent,matchedPeace,edgeScored
   printf "六类行动提名 %d，吻合阶段 %d，吻合结束 %d，其他结束 %d。吻合不代表行动由四海发起。\n",nominate,matchFirst,matchFinish,otherFinish
+  printf "伙伴核实已派驻提名 %d，其中当时符合调查条件 %d，另有待派驻提名 %d。两类合计创建吻合 %d，结案吻合 %d。\n",staffed,readyNow,requests,partnerStart,partnerEnd
   if (created) {
     printf "创建记录 %d，提名相符 %d，伙伴调查相符 %d，关系不明 %d，创建时相符且已结案 %d。\n",created,proposed,partnerStart,unclear,matchEnd
     printf "军情复核安排 %d，复核时有效 %d，仍未知 %d，新暂缓 %d。军情来源可能另有其人。\n",gapCheck,freshReport,stillUnknown,deferred
