@@ -70,7 +70,7 @@ country_event = {
         random_list = {
             60 = {
                 modifier = { factor = 1.5 is_xenophile = yes }
-                modifier = { factor = 0 sh_anchor79_limit = { PEER = from } }
+                modifier = { factor = 0 sh_transit83_veto = { PEER = from } }
                 modifier = { factor = 1.35 sh_anchor79_interest = { PEER = from } }
                 # Another pact or supply update cannot substitute for repairing
                 # the same peer's outstanding transit commitment.
@@ -85,7 +85,6 @@ country_event = {
                 modifier = { factor = 1.100 sh_credit35 = { PEER = from } check_variable = { which = sihai_trust_gain_mult value = 0.5 } }
                 modifier = { factor = 1.55 sh_pass37_interest = { PEER = from } }
                 modifier = { factor = 0.4 sh_contested79 = { PEER = from } }
-                modifier = { factor = 0 sh_reserve79 = { PEER = from } }
                 modifier = { factor = 0.55 sh_pass37_security = yes NOT = { has_defensive_pact = from } }
                 modifier = { factor = 0.65 has_country_flag = sh_aim31_home }
                 modifier = { factor = 0.6 is_xenophobe = yes }

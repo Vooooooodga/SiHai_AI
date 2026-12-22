@@ -218,6 +218,7 @@ country_event = {
             }
             random_list = {
                 48 = {
+                    modifier = { factor = 0 sh_transit83_veto = { PEER = from } }
                     modifier = { factor = 0 NOT = { sh_pass37_consent = { PEER = from } } }
                     modifier = { factor = 0.4 sh_contested79 = { PEER = from } }
                     modifier = {
@@ -251,6 +252,7 @@ country_event = {
                 }
                 # A private intention has no observable field in the offer.
                 8 = {
+                    modifier = { factor = 0 sh_transit83_veto = { PEER = from } }
                     modifier = { factor = 0 sh_tempted_by_access = no }
                     modifier = { factor = 1.4 sh_route67_leverage = yes }
                     modifier = { factor = 0 NOR = { sh_pass37_consent = { PEER = from } sh_route38_exception = yes } }
@@ -271,7 +273,10 @@ country_event = {
                     log = "SIHAI ACCORD private intent to withhold"
                 }
                 32 = {
-                    modifier = { factor = 1.75 sh_reserve79 = { PEER = from } }
+                    if = {
+                        limit = { sh_transit83_veto = { PEER = from } }
+                        log = "SIHAI83 TRANSIT new pledge blocked"
+                    }
                     set_timed_country_flag = { flag = sh_pace days = 90 }
                     from = { country_event = { id = sihaiwater.153 days = 2 scopes = { from = root } } }
                     sh_recall_access = yes

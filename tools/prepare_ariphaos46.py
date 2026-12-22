@@ -183,7 +183,7 @@ def main():
         with fp.open('x',encoding='utf-8',newline='\n') as f:
             f.write(body)
         need(read(pkg,path)==body,'Unexpected private output')
-    desc='name="Sihai AI District Cap Guards (private)"\nversion="0.80.2"\nsupported_version="4.6.2"\n'
+    desc='name="Sihai AI District Cap Guards (private)"\nversion="0.80.3"\nsupported_version="4.6.2"\n'
     (pkg/'descriptor.mod').write_text(desc,encoding='utf-8')
     (pkg.parent/'sihai_district46.mod').write_text(desc+'path="mod/sihai_district46"\n',encoding='utf-8')
     print('Staged two private rule files. Use without full Ariphaos. Do not redistribute.')

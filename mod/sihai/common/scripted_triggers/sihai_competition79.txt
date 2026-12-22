@@ -47,6 +47,15 @@ sh_reserve79 = {
     }
 }
 
+# Only discretionary NEW access, from the deciding country's point of view.
+# Never re-evaluate a pending promise or unilaterally close an existing grant.
+sh_transit83_veto = {
+    OR = {
+        sh_anchor79_limit = { PEER = $PEER$ }
+        sh_reserve79 = { PEER = $PEER$ }
+    }
+}
+
 # Existing .142 project hearing only. No foreign control, new pulse or
 # emergency reaction. Do not reopen a pending diplomatic commitment.
 sh_domestic79_hearing = {

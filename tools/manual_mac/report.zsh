@@ -2,7 +2,7 @@
 # Only inspect the selected local test. No game or Steam commands.
 set -eu
 base="${0:A:h}"
-runs="${base:h}/SihaiAI_0802_Runs"
+runs="${base:h}/SihaiAI_0803_Runs"
 [[ ! -L "$runs" ]] || { print '未读取链接目录。'; exit 1; }
 trials=("$runs"/Test.????????(/Nom))
 # Original path used before separating the userdir from the Finder folder.
@@ -63,16 +63,19 @@ END {
   match($0, /\[[0-9]+\.[0-9]+\.[0-9]+\] Log effect,/)
   day=substr($0,RSTART+1,RLENGTH-1); sub(/\].*/, "", day)
   if (/\. SIHAI (START |NATIVE RESUME )/) {
-    start=draw=cast=plan=expose=queue=vote=stellar=ver=dpe=0
+    start=draw=cast=plan=expose=queue=vote=stellar=ver=dpe=veto=cancelled=reversed=0
     master=""
     segment++
-    start=($0 ~ /\. SIHAI START 0\.80\.2 single player$/)
+    start=($0 ~ /\. SIHAI START 0\.80\.3 single player$/)
     registerAI=(start && day==regDay && segment==1)
   }
-  if (/\. SIHAI REGISTER 0\.80\.2 first eligible AI$/) { registerAI=1; regDay=day }
+  if (/\. SIHAI REGISTER 0\.80\.3 first eligible AI$/) { registerAI=1; regDay=day }
   if (!segment) next
   last=day
   if (/\. SIHAI MASTER /) master=day
+  if (/\. SIHAI83 TRANSIT new pledge blocked$/) veto++
+  if (/\. SIHAI79 PARTNER observed matching cancelled$/) cancelled++
+  if (/\. SIHAI VASSALS80 amendment reversed$/) reversed++
   if (/\. SIHAI80 CAST new game draw completed$/) draw++
   if (/\. SIHAI80 CAST assigned$/) cast++
   if (/\. SIHAI80 MASK preparation window opened$/) plan++
@@ -88,6 +91,7 @@ END {
   printf "最近一局，最后四海记录 %s，最后主状态记录 %s。\n",last,(master ? master : "无")
   printf "本版新局 %d，首个 AI 登记 %d，民主复议排队 %d、批准 %d。\n",start,registerAI,queue,vote
   printf "Stellar 启用或恢复 %d，政治冲击 %d，附庸改约后 90 天核验 %d。\n",stellar,dpe,ver
+  printf "拒绝新通行承诺 %d，关联伙伴调查取消 %d，附庸复核撤销 %d。\n",veto,cancelled,reversed
   printf "抽签完成 %d，选中 %d，秘密备战计划 %d，曝光 %d。\n",draw,cast,plan,expose
   if (!(start && registerAI && draw==1)) print "未确认本版新局的登记和抽签，暂不要切观察者。"
   print "按最近一局日志计数。零次可能尚未触发，计划不代表已造舰。"

@@ -53,7 +53,9 @@ agreement_event = {
     trigger = {
         OR = {
             AND = { has_agreement_flag = shv80_open shv80_live = yes }
-            # An amendment can withdraw a verified clause even in wartime.
+            # Inspect pending and verified clauses even when a new preset
+            # or war makes this agreement ineligible for a fresh request.
+            has_agreement_flag = shv80_checking
             has_agreement_flag = shv80_upheld
         }
     }
@@ -82,7 +84,13 @@ agreement_event = {
             log = "SIHAI VASSALS80 matching amendment signed"
         }
         else_if = {
-            limit = { shv80_matched = no has_agreement_flag = shv80_checking }
+            limit = {
+                has_agreement_flag = shv80_checking
+                OR = {
+                    shv80_matched = no
+                    NOR = { agreement_preset = preset_vassal agreement_preset = preset_subsidiary }
+                }
+            }
             # Revocation ends this case. A second signature cannot reuse
             # the original verification timer.
             remove_agreement_flag = shv80_checking

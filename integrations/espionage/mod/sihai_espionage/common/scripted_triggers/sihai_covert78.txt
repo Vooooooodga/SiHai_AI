@@ -66,6 +66,12 @@ sh78_probe = {
     is_spynetwork_level >= 10
     has_available_spy_power >= 10
     owner = {
+        # The alternative inquiry menu must also respect a pair's deferral.
+        NOR = {
+            has_country_flag = sh79_defer@prev.target
+            has_country_flag = sh_cancel@prev.target
+            has_country_flag = sh_empty@prev.target
+        }
         NOT = { has_intel = { who = prev.target intel = relative_fleet } }
         OR = {
             has_rival = prev.target

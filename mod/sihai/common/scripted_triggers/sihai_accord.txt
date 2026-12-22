@@ -49,7 +49,7 @@ sh_access_needs_opening = {
 # No access to the other side's hidden capacity, goals or beliefs.
 # THIS candidate, ROOT proposer. Use only public qualifications and our own assessment.
 sh_access_candidate = {
-    root = { NOT = { sh_anchor79_limit = { PEER = prev } } }
+    root = { NOT = { sh_transit83_veto = { PEER = prev } } }
     has_communications = root
     root = { NOT = { sh_hurt28_hard_line = { PEER = prev } } }
     OR = { sh_access_public = yes sh_player28_gate = yes }
@@ -79,8 +79,6 @@ sh_access_candidate = {
             sh_disputed = { PEER = prev }
             has_country_flag = sh_suspension@prev
             has_country_flag = sh_former@prev
-            # Only voluntary new offers. Never revoke a pledge in flight.
-            sh_reserve79 = { PEER = prev }
             # The bilateral roll also binds annual offers, including a
             # decision to wait. Exclude only this peer before the draw.
             has_country_flag = sh_journal59_offer@prev

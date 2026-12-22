@@ -64,7 +64,7 @@ def last_campaign(game, version):
     assigned = counts['SIHAI80 CAST assigned']
     print('秘密身份抽签完成', draws, '选中', assigned, '（读档不重抽）')
     draw_ok = True
-    if fresh and version == '0.80.2':
+    if fresh and version in ('0.80.2','0.80.3'):
         draw_ok = draws == 1 and assigned in (1, 2)
         if not draw_ok:
             print('缺少可验收的身份分配证据。抽签完成也可能没有合格候选。')
@@ -74,7 +74,8 @@ def last_campaign(game, version):
           counts['SIHAI79 PARTNER watched player proposed'],
           '已有人员提名（AI / 玩家）', counts['SIHAI79 PARTNER proposed staffed'],
           counts['SIHAI79 PARTNER watched player proposed staffed'])
-    for tag in ('SIHAI79 ANCHOR verify','SIHAI79 ANCHOR unchanged','SIHAI79 PARTNER staffed at review',
+    for tag in ('SIHAI83 TRANSIT new pledge blocked','SIHAI VASSALS80 amendment reversed',
+                'SIHAI79 ANCHOR verify','SIHAI79 ANCHOR unchanged','SIHAI79 PARTNER staffed at review',
                 'SIHAI79 COUNCIL','SIHAI79 DPE domestic shock','SIHAI VASSALS79','SIHAI VASSALS80',
                 'SIHAI MASK80','SIHAI80','SIHAI80 RATIFY democracy queued 75d',
                 'SIHAI80 RATIFY democracy approved after review','SIHAI80 MASK preparation window opened',
@@ -160,7 +161,7 @@ def report(user):
     if path.is_symlink() or not path.resolve().is_relative_to(user) or not path.is_file():
         raise ValueError('四海版本描述文件缺失或路径不安全')
     descriptor=path.read_text(encoding='utf-8-sig')
-    version=re.findall(r'(?m)^version="(0\.79\.0|0\.80\.[012])"',descriptor)
+    version=re.findall(r'(?m)^version="(0\.79\.0|0\.80\.[0123])"',descriptor)
     if len(version)!=1:
         raise ValueError('Unknown test version')
     verified = last_campaign(text['game'],version[0])

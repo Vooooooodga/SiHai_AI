@@ -46,7 +46,7 @@ sh_gate_decide = {
             modifier = { factor = 1.35 sh_route67_protect = yes from = { NOT = { has_closed_borders = root } } }
             modifier = { factor = 0.5 sh_route67_leverage = yes }
             modifier = { factor = 0.4 sh_contested79 = { PEER = from } }
-            modifier = { factor = 0 sh_reserve79 = { PEER = from } }
+            modifier = { factor = 0 sh_transit83_veto = { PEER = from } }
             modifier = {
                 factor = 1.15
                 OR = {

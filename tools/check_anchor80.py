@@ -74,6 +74,20 @@ def check(game):
     has(personal,'AND = { ruler = { has_trait = leader_trait_cautious } '
         'OR = { has_defensive_pact = $PEER$ is_in_federation_with = $PEER$ } }')
     check_reconnect(stock,actions,country,gates,effects)
+    # New discretionary decisions must agree. Pending commitments have
+    # their own review rules and must not inherit a new veto on upgrade.
+    has(gates['sh_transit83_veto'], 'OR = { sh_anchor79_limit = { PEER = $PEER$ } sh_reserve79 = { PEER = $PEER$ } }')
+    veto = 'sh_transit83_veto = { PEER = from }'
+    has(gates['sh_access_candidate'], 'root = { NOT = { sh_transit83_veto = { PEER = prev } } }')
+    has(gates['sh_appeal48_open'], 'NOT = { '+veto+' }')
+    stop = 'modifier = { factor = 0 '+veto+' }'
+    for rule in ('sh_gate_decide','sh_arm43_border'):
+        has(effects[rule],stop)
+    has(country[7420],stop)
+    for weight in ('48','8'):
+        has(country[144], weight+' = { '+stop)
+    expect(country[144].count(stop)==2 and all('sh_transit83_veto' not in country[key]
+           for key in (146,147)), 'Review new promises and pending pledges separately')
     starter = {'leader_trait_'+s for s in ('principled','spycraft','spark_of_genius','fleet_organizer')}
     starter.update('trait_ruler_'+s for s in ('industrialist','eye_for_talent','logistic_understanding','warlike','charismatic'))
     for name in starter:

@@ -148,8 +148,26 @@ espionage_operation_event = {
     hide_window = yes
     trigger = { sh78_related = yes }
     immediate = {
+        # Cancellation may precede the first chapter. Require an observed
+        # match or the still-live mandate for this network's exact target.
+        # Skip one more annual opportunity for this pair only. Cancellation
+        # gives no evidence of hostile intent or who initiated the operation.
         if = {
-            limit = { has_espionage_operation_flag = sh79_observed }
+            limit = {
+                has_espionage_type = operation_gather_information
+                exists = spynetwork.target
+                OR = {
+                    has_espionage_operation_flag = sh79_observed
+                    owner = {
+                        has_country_flag = sh79_partner
+                        has_country_flag = sh79_peer@root.spynetwork.target
+                    }
+                }
+            }
+            owner = {
+                remove_country_flag = sh79_defer@root.spynetwork.target
+                set_timed_country_flag = { flag = sh79_defer@root.spynetwork.target days = 900 }
+            }
             log = "SIHAI79 PARTNER observed matching cancelled"
         }
         owner = {

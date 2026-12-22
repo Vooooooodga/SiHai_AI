@@ -42,6 +42,10 @@ def check_fulfillment(data, fields):
               for key, body in top(data) if key == 'agreement_event'}
     contains(events['82'], 'has_agreement_flag = shv80_upheld', 'shv80_matched = no',
              'remove_agreement_flag = shv80_upheld', 'id = sihaivassals.83 days = 90')
+    contains(events['82'], 'has_agreement_flag = shv80_checking has_agreement_flag = shv80_upheld',
+             'has_agreement_flag = shv80_checking OR = { shv80_matched = no '
+             'NOR = { agreement_preset = preset_vassal agreement_preset = preset_subsidiary }',
+             'remove_agreement_flag = shv80_checking remove_agreement_flag = shv80_open')
     contains(events['83'], 'has_agreement_flag = shv80_checking shv80_live = yes shv80_matched = yes',
              'flag = shv80_upheld days = 180', 'flag = shv80_verified@overlord days = 180',
              'sh_ratify79_clear = { PEER = overlord } sh_ratify80_evidence = { PEER = overlord }',

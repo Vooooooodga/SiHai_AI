@@ -196,6 +196,7 @@ sh_arm43_commit = {
 sh_arm43_border = {
     random_list = {
         32 = {
+            modifier = { factor = 0 sh_transit83_veto = { PEER = from } }
             modifier = { factor = 1.6 is_xenophile = yes }
             modifier = { factor = 1.45 is_pacifist = yes }
             # A former initiator can reciprocate a specific offer of

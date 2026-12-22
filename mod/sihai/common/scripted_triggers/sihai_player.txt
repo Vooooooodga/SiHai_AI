@@ -284,6 +284,7 @@ sh_appeal48_human = {
 }
 # Can this actor, whether requester or issuer, voluntarily grant access?
 sh_appeal48_open = {
+    NOT = { sh_transit83_veto = { PEER = from } }
     sh_access39_free = yes
     sh_route38_first = { PEER = from }
     sh_access_ready = yes

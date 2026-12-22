@@ -1,4 +1,4 @@
-version="0.80.2"
+version="0.80.3"
 name="四海 AI • 附庸与宗主"
 supported_version="v4.6.*"
 tags={ "AI" "Diplomacy" }
