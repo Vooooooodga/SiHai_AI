@@ -1,6 +1,6 @@
-# 安装四海 AI 1.0.0
+# 单独安装四海 AI 本体 1.0.0
 
-**本体为测试版。本版 Mac 和 Windows 均未实测，暂勿直接启用整个合集。**
+**想体验潜伏者、秘密援军和合集联动，请用[完整合集安装说明](integrations/COLLECTION.zh.md)。** 下面的包仅供单独测试四海本体。请勿与合集同时启用。
 
 [下载 Windows 和 Mac 通用 ZIP](https://raw.githubusercontent.com/Vooooooodga/SiHai_AI/main/playtest/SihaiAI-playtest.zip)。适用于《群星》4.6.2 单机非铁人模式。
 

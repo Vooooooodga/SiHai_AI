@@ -1,5 +1,7 @@
 # 四海 AI 本地合集生成器
 
+[下载合集生成器 ZIP](https://raw.githubusercontent.com/Vooooooodga/SiHai_AI/main/playtest/Sihai-collection-kit.zip)
+
 适用于《群星》4.6.2 (9281) 单机非铁人。**仅供隔离测试**。Mac 已验证文件生成和读回。1.0.0 [首轮观察](../research/MAC-100-candidate.zh.md)有一处建筑错误，后续修改待实测。0.80.17 已完成 [Mac 合并版隔离新局测试](../research/MAC-08017.zh.md)。启动器识别与 Windows 仍待验证。先不要用主力存档。
 
 合集里，特使的派遣和撤回由原版管理。四海仍会选择希望调查的目标，但不会为了调整关系而撤回特使。单独启用四海时也不召回特使。
