@@ -24,7 +24,8 @@ def kit():
     files = ['tools/'+name+'.py' for name in TOOLS]
     files += ['integrations/translation/'+name+'.tsv' for name in
               ('actions','assembly','council','covert','economy','other','politics')]
-    files += ['integrations/local_templates/sihai_operation92.txt','integrations/COLLECTION.zh.md']
+    files += ['integrations/local_templates/sihai_subject_inquiry103.txt',
+              'integrations/local_templates/sihai_operation92.txt','integrations/COLLECTION.zh.md']
     for rel in files:
         path=ROOT/rel
         ordinary(path)

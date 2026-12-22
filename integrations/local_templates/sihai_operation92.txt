@@ -20,8 +20,19 @@ espionage_operation_event = {
             limit = { sh86_link = yes }
             # Consume a matching proposal once. Do not mark chapter one as seen.
             sh86_observe = yes
-            # Only a real knowledge gap at creation can earn a later review.
+            # Preserve the selected question on the operation. Matching
+            # a ticket does not identify the selector that gave the order.
             if = {
+                limit = {
+                    has_espionage_type = operation_gather_information
+                    has_espionage_operation_flag = sh79_observed
+                    owner = { has_country_flag = sh103_terms@root.spynetwork.target }
+                }
+                owner = { remove_country_flag = sh103_terms@root.spynetwork.target }
+                set_espionage_operation_flag = sh103_terms@root.spynetwork.target
+                spynetwork.target = { log = "SIHAI103 START terms [Root.Owner.GetName] / [This.GetName]" }
+            }
+            else_if = {
                 limit = {
                     has_espionage_type = operation_gather_information
                     OR = {
@@ -95,6 +106,42 @@ country_event = {
                 }
                 set_timed_country_flag = { flag = sh79_defer@from days = 540 }
                 log = "SIHAI92 GAP deferred [Root.GetName] / [From.GetName]"
+            }
+        }
+    }
+}
+
+# The diplomatic question requires both fields. Never force a proposal.
+country_event = {
+    id = sihaioperation92.3
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        sh_028_active = yes
+        exists = from
+        from = { sh_028_active = yes }
+        has_communications = from
+    }
+    immediate = {
+        if = {
+            limit = {
+                sh_trend_fresh = { PEER = from INTEL = diplomatic_pacts }
+                sh_trend_fresh = { PEER = from INTEL = opinion_breakdown }
+            }
+            log = "SIHAI103 TERMS current [Root.GetName] / [From.GetName]"
+        }
+        else = {
+            log = "SIHAI103 TERMS still_unknown [Root.GetName] / [From.GetName]"
+            if = {
+                limit = {
+                    NOR = {
+                        has_country_flag = sh79_defer@from
+                        has_country_flag = sh_cancel@from
+                        has_country_flag = sh_empty@from
+                    }
+                }
+                set_timed_country_flag = { flag = sh79_defer@from days = 540 }
+                log = "SIHAI103 TERMS deferred [Root.GetName] / [From.GetName]"
             }
         }
     }

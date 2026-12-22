@@ -92,6 +92,17 @@ def prepare(game,entries,order):
                         country_event = { id = sihaioperation92.2 days = 1 scopes = { from = root.spynetwork.target } }
                         log = "SIHAI92 GAP scheduled [This.GetName]"
                     }
+                }
+                else_if = {
+                    limit = {
+                        has_espionage_type = operation_gather_information
+                        has_espionage_operation_flag = sh92_checked
+                        has_espionage_operation_flag = sh79_observed
+                        sh86_link = yes
+                        has_espionage_operation_flag = sh103_terms@root.spynetwork.target
+                    }
+                    remove_espionage_operation_flag = sh103_terms@root.spynetwork.target
+                    owner = { country_event = { id = sihaioperation92.3 days = 1 scopes = { from = root.spynetwork.target } } }
                 }""")
     # Avoid collapsing identical same-day skip messages from different countries.
     after,count=re.subn(r'(log = "SIHAI(?:86 COVERT skipped|87 POST|87 BUDGET) \w+)"',

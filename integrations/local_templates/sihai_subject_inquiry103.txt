@@ -1,0 +1,47 @@
+# Full collection only. Observer country. Never read trust or scan treaties
+# while the diplomatic report is missing. Own pacts and claims are known.
+sh103_verify_terms = {
+    shv91_route = yes
+    has_country_flag = sh_mode30_valid
+    check_variable = { which = sh_mode30 value = 0 }
+    is_nomadic = no
+    sh_style79_closed = no
+    NOR = {
+        has_country_flag = shv91_window
+        has_country_flag = shv91_rest
+        has_country_flag = shv100_review
+        has_country_flag = sh_domestic78_recent
+        has_country_flag = sh_w30_committed
+        has_country_flag = sh_mask80_orders
+        has_country_flag = sh_contract_rest
+        has_country_flag = sh_watch79@$PEER$
+        has_country_flag = sh_incoming_claim@$PEER$
+        has_claim = $PEER$
+        has_rival = $PEER$
+        is_hostile = $PEER$
+        is_guaranteeing = $PEER$
+        sh_bond28_wary = { PEER = $PEER$ }
+        sh_hurt28_unresolved = { PEER = $PEER$ }
+    }
+    $PEER$ = { sh_028_active = yes }
+    OR = {
+        has_embassy = $PEER$
+        has_commercial_pact = $PEER$
+    }
+    OR = {
+        shv91_patron = yes
+        shv91_market = { PEER = $PEER$ }
+    }
+    sh_trend_fresh = { PEER = $PEER$ INTEL = relative_fleet }
+    relative_power = { who = $PEER$ category = fleet value > equivalent }
+    OR = {
+        has_stale_intel = { who = $PEER$ intel = diplomatic_pacts }
+        has_stale_intel = { who = $PEER$ intel = opinion_breakdown }
+        AND = {
+            is_democratic_authority = no
+            is_pacifist = no
+            NOT = { has_valid_civic = civic_parliamentary_system }
+            NOT = { has_intel = { who = $PEER$ intel = opinion_breakdown } }
+        }
+    }
+}

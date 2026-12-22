@@ -103,7 +103,38 @@ def subject_offer91(game, entries):
                     is_nomadic = no
                     NOT = { has_country_flag = sh_domestic78_recent }
 """ + ''.join('                '+line.rstrip()+'\n' for line in pair.splitlines() if line.strip()) + '                }\n'
-    entries[key]=src.replace(hook,inquiry+hook).encode()
+    # Keep the common contact, deferral and treaty vetoes outside both
+    # information gaps. Never unlock a frontier action with stale diplomacy.
+    from prepare_dpe46 import block
+    src=src.replace(hook,inquiry+hook)
+    original=block(src.split('sh79_same = {',1)[0],'sh79_interest')
+    start=original.index('    # A stale report')
+    veto=original.index('    NOR = {',start)
+    after=original.index('    OR = {',veto)
+    need('sh_sensitive_link' in original[veto:after] and 'sh79_defer' in original[veto:after]
+         and 'sh78_focus' in original[:start], 'Review common investigation safeguards')
+    fleet=original[start:veto]+original[after:-1]
+    union=original[:start]+original[veto:after]+"""    OR = {
+        sh103_verify_terms = { PEER = $PEER$ }
+        AND = {
+""" + ''.join('        '+line+'\n' for line in fleet.splitlines() if line.strip()) + '        }\n    }\n}'
+    terms=read(ROOT/'integrations/local_templates','sihai_subject_inquiry103.txt')
+    entries[key]=(src.replace(original,union,1)+'\n'+terms).encode()
+    event='mod/sihai_espionage/events/sihai_covert78.txt'
+    text=entries[event].decode()
+    for peer,days in [('prev.target',120),('prev',300)]:
+        marker='set_timed_country_flag = { flag = sh79_peer@'+peer+' days = '+str(days)+' }'
+        need(text.count(marker)==1,'Review partner investigation target')
+        note="""
+                        remove_country_flag = sh103_terms@PEER
+                        if = {
+                            limit = { sh103_verify_terms = { PEER = PEER_SCOPE } }
+                            set_timed_country_flag = { flag = sh103_terms@PEER days = DAYS }
+                            log = "SIHAI103 VERIFY terms [Root.GetName] / [SCOPE.GetName]"
+                        }"""
+        text=text.replace(marker,marker+note.replace('PEER_SCOPE',peer).replace('@PEER','@'+peer)
+                          .replace('DAYS',str(days)).replace('SCOPE',peer.title()))
+    entries[event]=text.encode()
     print('Subject demand: stock trust veto, one shortlisted pair, unchanged acceptance.')
 
 

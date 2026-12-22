@@ -74,6 +74,14 @@ def check_owners(base):
          and 'shv91_pair={PEER=from}' in unique('shv91_bid')
          and 'relative_power={who=$PEER$category=fleetvalue>equivalent}' in unique('shv91_pair'),
          '附庸前置调查与正式提案的军力条件不匹配')
+    terms = unique('sh103_verify_terms')
+    need('sh_sensitive_link={PEER=$PEER$}}OR={sh103_verify_terms={PEER=$PEER$}AND={' in interest
+         and 'sh_trend_fresh={PEER=$PEER$INTEL=relative_fleet}relative_power={who=$PEER$category=fleetvalue>equivalent}' in terms
+         and 'trust=' not in terms and 'shv91_bid=' not in terms
+         and 'has_stale_intel={who=$PEER$intel=opinion_breakdown}' in terms
+         and '$PEER$={sh_028_active=yes}' in terms
+         and 'sh_trend_fresh={PEER=$PEER$INTEL=opinion_breakdown}$PEER$={trust={who=prevvalue>=50}}' in unique('shv91_pair'),
+         '外交调查或附庸信任检查不一致')
     check_cast(base)
     check_receipts(base, creation=True)
 

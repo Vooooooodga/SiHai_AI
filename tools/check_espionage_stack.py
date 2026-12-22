@@ -357,7 +357,9 @@ def check_receipts(adapter, creation=False):
         observe=observe.replace(marker,'',1)
         expect(finish,'has_espionage_operation_flag = sh92_gap@root.spynetwork.target',
                'country_event = { id = sihaioperation92.2 days = 1 scopes = { from = root.spynetwork.target } }')
-        if 'sihaioperation92.2' in chapter+cancel:
+        expect(finish, 'has_espionage_operation_flag = sh103_terms@root.spynetwork.target',
+               'remove_espionage_operation_flag = sh103_terms@root.spynetwork.target owner = { country_event = { id = sihaioperation92.3 days = 1 scopes = { from = root.spynetwork.target } } }')
+        if any(key in chapter+cancel for key in ('sihaioperation92.2','sihaioperation92.3')):
             raise ValueError('Review only completed investigations')
     expect(observe, 'NOR = { has_espionage_operation_flag = sh78_seen has_espionage_operation_flag = sh86_matched '
            'has_espionage_operation_flag = sh79_observed }',
