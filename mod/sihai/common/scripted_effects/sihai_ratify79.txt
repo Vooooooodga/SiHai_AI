@@ -10,6 +10,7 @@ sh_ratify79 = {
             limit = {
                 is_democratic_authority = yes
                 NOT = { has_country_flag = sh_ratify79_hearing@$PEER$ }
+                NOT = { has_country_flag = sh_ratify80_cancelled@$PEER$ }
             }
             set_timed_country_flag = { flag = sh_ratify79_hearing@$PEER$ days = 90 }
             country_event = { id = sihaiwater.7901 days = 75 scopes = { from = $PEER$ } }

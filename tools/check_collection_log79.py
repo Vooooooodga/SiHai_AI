@@ -21,6 +21,11 @@ def report(user):
             missing.append(tag)
     errors=text['error']
     issues=Counter({
+        'Workshop path not found':errors.count('Could not find files for mod:'),
+        'unavailable building in zone':errors.count('section contains unknown building type key'),
+        'unavailable holding':errors.count('has_holding trigger uses inexistent holding'),
+        'empty conditional':errors.count('Empty if/else_if'),
+        'unused economic table':errors.count('is never used from script.'),
         'missing inline':errors.count('Unknown inline_script'),
         'unknown trigger':errors.count('Error in scripted trigger, cannot find:'),
         'duplicate event':errors.count('an event with id ['),
@@ -42,7 +47,7 @@ def report(user):
     })
     print('Log lines',len(errors.splitlines()),'counts may overlap',dict(issues))
     descriptor=(user/'mod/sihai.mod').read_text(encoding='utf-8-sig')
-    version=re.findall(r'(?m)^version="(0\.79\.0|0\.80\.[01])"',descriptor)
+    version=re.findall(r'(?m)^version="(0\.79\.0|0\.80\.[012])"',descriptor)
     if len(version)!=1:
         raise ValueError('Unknown test version')
     session=any(marker in text['game'] for marker in

@@ -15,6 +15,40 @@ def has(body, *tokens):
         expect(token in body, 'Missing condition: '+token)
 
 
+def check_reconnect(stock, actions, country, gates, effects):
+    hook = 'on_post_communications_established_always_fire'
+    has(' '.join(read(stock/'on_actions/00_on_actions.txt').split()),
+        '# This = Country which established the communications '
+        '# From = Country which communications were established with '+hook+' = {')
+    has(actions,hook+' = { events = { sihaiwater.121 } }')
+    has(country[121],
+        'OR = { sh_contact_memory = { PEER = from } from = { sh_contact_memory = { PEER = root } } }',
+        'sh_forget_stakes = { PEER = from }',
+        'from = { if = { limit = { sh_active = yes }',
+        'sh_forget_stakes = { PEER = root }')
+    reset = effects['sh_forget_stakes']
+    peer_flags = {'sh_ratify79_'+name for name in ('hearing','vote','contract','partner','record')}
+    peer_flags.update(('sh_ratify80_archive','sh_read79','sh_watch79','sh_pause80'))
+    for flag in peer_flags:
+        has(gates['sh_contact_memory'],'has_country_flag = '+flag+'@$PEER$')
+        has(reset,'remove_country_flag = '+flag+'@$PEER$')
+    # No clearing the national ruler's seal, a different partner or an
+    # active cancellation guard if the link is restored a second time.
+    removed = re.findall(r'remove_country_flag = (sh_(?:ratify|read79|watch79|pause80)\S*)', reset)
+    expect(sorted(removed)==sorted(flag+'@$PEER$' for flag in peer_flags),
+           'Contact reset must only revoke the named partner')
+    has(reset,'if = { limit = { has_country_flag = sh_ratify79_hearing@$PEER$ } '
+        'set_timed_country_flag = { flag = sh_ratify80_cancelled@$PEER$ days = 76 } '
+        'remove_country_flag = sh_ratify79_hearing@$PEER$ }')
+    has(effects['sh_ratify79'],'is_democratic_authority = yes '
+        'NOT = { has_country_flag = sh_ratify79_hearing@$PEER$ } '
+        'NOT = { has_country_flag = sh_ratify80_cancelled@$PEER$ } } '
+        'set_timed_country_flag = { flag = sh_ratify79_hearing@$PEER$ days = 90 } '
+        'country_event = { id = sihaiwater.7901 days = 75 scopes = { from = $PEER$ } }')
+    has(country[7901],'NOT = { has_country_flag = sh_ratify80_cancelled@from } '
+        'has_country_flag = sh_ratify79_hearing@from')
+
+
 def check(game):
     stock = game/'common'
     common = ROOT/'common'
@@ -32,6 +66,14 @@ def check(game):
         has(original[name],'has_authority = auth_'+kind)
         has(gates['sh_ratified79'],name+' = yes')
     personal = gates['sh_ratify79_personal']
+    has(traits['leader_trait_cautious'],'leader_class = { commander }')
+    top_or = [body.strip() for name,body,depth in blocks(personal) if name=='OR' and depth==0]
+    expect('ruler = { NOT = { has_trait = leader_trait_cautious } } '
+           'has_defensive_pact = $PEER$ is_in_federation_with = $PEER$' in top_or,
+           'Other traits cannot waive a cautious ruler’s security requirement')
+    has(personal,'AND = { ruler = { has_trait = leader_trait_cautious } '
+        'OR = { has_defensive_pact = $PEER$ is_in_federation_with = $PEER$ } }')
+    check_reconnect(stock,actions,country,gates,effects)
     starter = {'leader_trait_'+s for s in ('principled','spycraft','spark_of_genius','fleet_organizer')}
     starter.update('trait_ruler_'+s for s in ('industrialist','eye_for_talent','logistic_understanding','warlike','charismatic'))
     for name in starter:
@@ -83,6 +125,7 @@ def check(game):
            and 'sh_ratify79 =' not in review and 'add_opinion_modifier' not in review,
            'Gift evidence may not grant approval')
     print('Static checks only: five authorities, nine two-tier starting traits, ruler withdrawal, '
+          'cautious veto, pair-specific reconnect, delayed vote cancellation, '
           'two approval sources, hearing, eligibility and sampled gift episodes.')
 
 

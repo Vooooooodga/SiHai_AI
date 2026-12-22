@@ -14,6 +14,7 @@ sh_mask80_prepare = {
     if = {
         limit = {
             sh_mask80_ready = yes
+            sh_mask80_route = yes
             sh_mask45_funded = yes
             sh_yard_alternative = yes
             sh_free = yes
@@ -33,7 +34,11 @@ sh_mask80_prepare = {
                 }
             }
         }
+        # Evidence of an authorized planning window, never evidence that
+        # the engine paid an order or completed a hull. No migration/backfill.
         set_timed_country_flag = { flag = sh_mask80_orders days = 180 }
+        remove_country_flag = sh_mask80_record
+        set_timed_country_flag = { flag = sh_mask80_record days = 720 }
         log = "SIHAI80 MASK preparation window opened"
     }
 }

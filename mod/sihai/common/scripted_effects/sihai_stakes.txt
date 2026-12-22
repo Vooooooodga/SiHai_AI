@@ -84,6 +84,22 @@ sh_forget_stakes = {
     remove_country_flag = sh_route39_repair@$PEER$
     remove_country_flag = sh_route39_repeat@$PEER$
     remove_country_flag = sh_route56_endorsed@$PEER$
+    # A queued .7901 can still fire for up to 75 days. Do not let it
+    # consume a new hearing for this same partner after contact resumes.
+    if = {
+        limit = { has_country_flag = sh_ratify79_hearing@$PEER$ }
+        set_timed_country_flag = { flag = sh_ratify80_cancelled@$PEER$ days = 76 }
+        remove_country_flag = sh_ratify79_hearing@$PEER$
+    }
+    # Retain the national seal and its ruler term. Revoke only this pair.
+    remove_country_flag = sh_ratify79_vote@$PEER$
+    remove_country_flag = sh_ratify79_contract@$PEER$
+    remove_country_flag = sh_ratify79_partner@$PEER$
+    remove_country_flag = sh_ratify79_record@$PEER$
+    remove_country_flag = sh_ratify80_archive@$PEER$
+    remove_country_flag = sh_read79@$PEER$
+    remove_country_flag = sh_pause80@$PEER$
+    remove_country_flag = sh_watch79@$PEER$
     remove_country_flag = sh_access_both@$PEER$
     remove_country_flag = sh_gap35@$PEER$
     remove_country_flag = sh_access_one@$PEER$

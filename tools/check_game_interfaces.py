@@ -3617,6 +3617,45 @@ def check_inbox(game, local, events, callbacks):
     print('Player inbox: owner, two stock decision callbacks, twelve exclusions, neutral close, five opt-ins checked')
 
 
+def check_agreement_clauses(base, docs, definitions, commands):
+    """Validate term/value pairs in their owning triggers before stripping nested fields."""
+    signature = read(docs/'triggers.log')
+    expect('has_term_value = { term = <term> value = <term_value> }\nSupported Scopes: agreement' in signature
+           and 'any_agreement = { <triggers> }\nSupported Scopes: country no_scope' in signature,
+           'Review the agreement scope and term signature')
+    clause = re.compile(r'\bhas_term_value\s*=\s*\{\s*term\s*=\s*(\w+)\s+value\s*=\s*(\w+)\s*\}')
+    defence = [('joins_subject_wars', 'joins_subject_wars_defensive'),
+               ('joins_subject_wars', 'joins_subject_wars_all')]
+    diplomacy = ('subject_diplomacy', 'subject_can_do_diplomacy')
+    requests = {
+        'autonomy': [('subject_integration', 'subject_can_not_be_integrated')],
+        'ballot': [diplomacy],
+        'market': [diplomacy, ('subject_diplomacy', 'subject_can_do_diplomacy_but_not_vote')],
+        'survey': [('subject_sensors', 'subject_gets_sensors')],
+    }
+    expect(sorted(clause.findall(definitions.get('sh_subject78_defence', ''))) == sorted(defence),
+           'Review subject defence clauses')
+    agreements = [body for key,body,_ in blocks(definitions.get('sh_ratify80_evidence',''))
+                  if key == 'any_agreement']
+    expect(len(agreements) == 1, 'Review the agreement scope of petition evidence')
+    branches = [body for key,body,_ in blocks(agreements[0]) if key == 'AND']
+    for name, pairs in requests.items():
+        cases = [body for body in branches if re.search(r'\bhas_agreement_flag\s*=\s*shv80_ask_'+name+r'\b',body)]
+        expect(len(cases) == 1 and sorted(clause.findall(cases[0])) == sorted(pairs),
+               'Review agreement evidence for petition: ' + name)
+    expected = defence + [pair for pairs in requests.values() for pair in pairs]
+    expect(sorted(clause.findall(commands)) == sorted(expected)
+           and len(re.findall(r'\bhas_term_value\s*=', commands)) == len(expected),
+           'Unreviewed or malformed agreement clause')
+    terms = {k:b for k,b,d in blocks(folder(base/'agreement_terms')) if not d}
+    values = {k:b for k,b,d in blocks(folder(base/'agreement_term_values')) if not d}
+    for term, value in sorted(set(expected)):
+        expect(re.search(r'\bterm_type\s*=\s*discrete\b', terms.get(term,''))
+               and re.search(r'\bterm\s*=\s*'+term+r'\b', values.get(value,'')),
+               'Missing or mismatched vanilla agreement term: ' + term + ' / ' + value)
+    return clause.sub('has_term_value = { }', commands)
+
+
 def check(game, docs):
     base = game / 'common'
     local = ROOT / 'common'
@@ -3736,16 +3775,7 @@ def check(game, docs):
     expect(commands.count(goal_test)==1 and 'attacker_war_goal = <war goal>' in read(docs/'triggers.log')
            and 'wg_conquest' in HEADER.findall(folder(base/'war_goals')), 'Check claim war eligibility signature')
     commands = commands.replace(goal_test,'can_declare_war = { target = prev }')
-    # The field term belongs only to the documented defensive agreement test.
-    protection = re.compile(r'\bhas_term_value\s*=\s*\{\s*term\s*=\s*joins_subject_wars\s+'
-                            r'value\s*=\s*(joins_subject_wars_(?:defensive|all))\s*\}')
-    choices = protection.findall(commands)
-    expect(sorted(choices)==['joins_subject_wars_all','joins_subject_wars_defensive']
-           and 'has_term_value = { term = <term> value = <term_value> }' in read(docs/'triggers.log')
-           and 'joins_subject_wars' in HEADER.findall(folder(base/'agreement_terms'))
-           and set(choices) <= set(HEADER.findall(folder(base/'agreement_term_values'))),
-           'Review subject defence clause and agreement term values')
-    commands = protection.sub('has_term_value = { }',commands)
+    commands = check_agreement_clauses(base, docs, finance, commands)
     # Only the narrowly scoped, vanilla single-treaty form is used.
     migration = re.compile(r'clear_relations\s*=\s*\{\s*target\s*=\s*from\s+relations\s*=\s*\{\s*migration_access\s*\}\s*\}')
     stock = read(base/'scripted_effects'/'first_contact_dlc_effects.txt')

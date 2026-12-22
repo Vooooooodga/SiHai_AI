@@ -82,7 +82,8 @@ shv80_ballot = {
     }
 }
 shv80_market = {
-    shv80_diplomacy_legal = yes
+    # Personal Oversight bars full diplomacy, not the restricted-vote
+    # option. This petition explicitly accepts either outcome.
     has_term_value = { term = subject_diplomacy value = subject_can_not_do_diplomacy }
     target = { shv79_trader = yes }
 }

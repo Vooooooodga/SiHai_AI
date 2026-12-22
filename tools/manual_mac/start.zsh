@@ -1,0 +1,33 @@
+#!/bin/zsh -f
+# Local 4.6.2 collection test only. Finder double click runs one foreground game.
+set -eu
+base="${0:A:h}"
+game="$HOME/Library/Application Support/Steam/steamapps/common/Stellaris"
+bin="$game/stellaris.app/Contents/MacOS/stellaris"
+stop() { print -u2 -- "$1"; exit 1; }
+[[ -x "$bin" && -f "$base/profile/dlc_load.json" && -f "$base/settings.txt" ]] || stop '缺少隔离配置或游戏。'
+[[ -z "${DYLD_INSERT_LIBRARIES:-}" ]] || stop '当前环境含额外插件，停止测试。'
+if /usr/bin/pgrep -x stellaris >/dev/null; then stop '已有游戏进程，请勿重复启动。'; fi
+for option in 'fullScreen=no' 'borderless=no' 'autosave=0' 'x=1280' 'y=800'; do
+  /usr/bin/grep -Eq "^[[:space:]]*${option}[[:space:]]*$" "$base/settings.txt" || stop '窗口或存档设置不符合本次隔离要求。'
+done
+for package in sihai sihai_politics sihai_espionage sihai_vassals sihai_stellar sihai_council sihai_local80; do
+  /usr/bin/grep -qx 'version="0.80.2"' "$base/profile/mod/$package.mod" || stop '四海与协作包版本不一致。'
+done
+trial=$(/usr/bin/mktemp -d "$base/Test.XXXXXXXX")
+/bin/cp -R "$base/profile" "$trial/user"
+/bin/cp "$base/settings.txt" "$trial/user/settings.txt"
+cd "$game"
+print -- "四海 AI 0.80.2 合集隔离测试\n记录保存在 $trial\n到主菜单请先双击同目录的「查看测试结果」。保留本窗口，游戏内从菜单退出。"
+/bin/date > "$trial/start.txt"
+"$bin" -userdir="$trial/user" -windowed >"$trial/stdout" 2>"$trial/stderr" &
+gamepid=$!
+print -- "$gamepid" > "$trial/pid"
+print -- "本轮 PID $gamepid"
+rc=0
+wait "$gamepid" || rc=$?
+print -- "$rc" > "$trial/exit.txt"
+/bin/date >> "$trial/exit.txt"
+print -- "游戏进程退出码 $rc"
+/bin/zsh -f "$base/查看测试结果.command" "$trial"
+exit "$rc"

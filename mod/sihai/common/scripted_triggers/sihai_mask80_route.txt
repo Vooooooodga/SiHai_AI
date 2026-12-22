@@ -1,0 +1,8 @@
+# Single, profile-specific permission for the new role only. A stale
+# Stellar marker in a save blocks a switch back to native for at most
+# its original 45 days. Native entries fund alloy or food, not minerals.
+sh_mask80_route = {
+    NOT = { has_country_flag = sh_stellar79 }
+    uses_fauna_ship_sizes = no
+    NOT = { AND = { has_ascension_perk = ap_become_the_crisis has_crisis_level = crisis_level_2 } }
+}

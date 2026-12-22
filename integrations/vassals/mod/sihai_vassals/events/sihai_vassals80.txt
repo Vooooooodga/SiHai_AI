@@ -51,11 +51,28 @@ agreement_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
-        has_agreement_flag = shv80_open
-        shv80_live = yes
+        OR = {
+            AND = { has_agreement_flag = shv80_open shv80_live = yes }
+            # An amendment can withdraw a verified clause even in wartime.
+            has_agreement_flag = shv80_upheld
+        }
     }
     immediate = {
         if = {
+            limit = { has_agreement_flag = shv80_upheld }
+            if = {
+                limit = {
+                    OR = {
+                        shv80_matched = no
+                        NOR = { agreement_preset = preset_vassal agreement_preset = preset_subsidiary }
+                    }
+                }
+                # Do not delete independent aid, trade or ruler records.
+                remove_agreement_flag = shv80_upheld
+                log = "SIHAI VASSALS80 verified clause withdrawn"
+            }
+        }
+        else_if = {
             limit = {
                 shv80_matched = yes
                 NOT = { has_agreement_flag = shv80_checking }
@@ -86,8 +103,36 @@ agreement_event = {
     immediate = {
         remove_agreement_flag = shv80_checking
         remove_agreement_flag = shv80_open
-        target = { sh_ratify79 = { PEER = overlord } }
-        log = "SIHAI VASSALS80 clause upheld, referred for domestic review"
+        # The original 1080-day request outlives this proof, including
+        # the 90-day check and the 75-day democratic hearing.
+        set_timed_agreement_flag = { flag = shv80_upheld days = 180 }
+        target = {
+            set_timed_country_flag = { flag = shv80_verified@overlord days = 180 }
+            log = "SIHAI VASSALS80 verified clause for 180 days"
+            if = {
+                limit = {
+                    sh_ratify79_clear = { PEER = overlord }
+                    sh_ratify80_evidence = { PEER = overlord }
+                }
+                if = {
+                    # Ordinary imperial review would create a 15-year
+                    # archive independent of term validity. Never renew,
+                    # shorten or reactivate a previous imperial record.
+                    limit = { is_imperial_authority = yes }
+                    if = {
+                        limit = {
+                            NOR = {
+                                has_country_flag = sh_ratify79_record@overlord
+                                has_country_flag = sh_ratify80_archive@overlord
+                            }
+                        }
+                        set_timed_country_flag = { flag = sh_ratify79_record@overlord days = 180 }
+                        log = "SIHAI VASSALS80 imperial short review approved"
+                    }
+                }
+                else = { sh_ratify79 = { PEER = overlord } }
+            }
+        }
     }
 }
 agreement_event = {

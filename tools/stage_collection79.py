@@ -40,6 +40,28 @@ def effective(roots):
     print('Effective TXT paths:',len(providers),'shared names:',len(shared))
 
 
+def private_readiness(stellar):
+    # Only a local assembly can extend Stellar's real spending selector.
+    # Keep the three original arms byte-for-byte. Its own sustainability
+    # check works in peace too: no crisis and positive income for every
+    # required navy input, including combined food + mineral fleets.
+    focus='common/scripted_triggers/stellarai_reactive_triggers.txt'
+    source=read(stellar,focus,28909)
+    entry='stellarai_fleet_readiness_focus = {\n  OR = {\n'
+    need(source.count(entry)==1 and 'sh_mask80_stellar' not in source,
+         'Changed Stellar military budget')
+    return {
+        focus:source.replace(entry,entry+'    sh_mask80_stellar = yes\n',1),
+        'common/scripted_triggers/sihai_mask80_route.txt':"""sh_mask80_route = {
+    has_country_flag = sh_stellar79
+    stellarai_war_economy_sustainable = yes
+    OR = { stellarai_food_navy = no has_resource = { type = food amount > 650 } }
+    OR = { stellarai_mineral_navy = no has_resource = { type = minerals amount > 650 } }
+}
+""",
+    }
+
+
 def stage(game,ws,dest,political=False,dpe_fix=False):
     need(not dpe_fix or political,'--dpe-fix requires --political')
     if dpe_fix:
@@ -118,16 +140,16 @@ def stage(game,ws,dest,political=False,dpe_fix=False):
     for part in parts:
         for name,s in part.items():
             entries['mod/sihai_local80/'+name]=s.encode('utf-8')
-    # A mod which depends on the Sihai trigger must come after the core.
-    focus='common/scripted_triggers/stellarai_reactive_triggers.txt'
-    source=read(ws/WORKSHOP['Stellar'],focus,28909)
-    entry='stellarai_fleet_readiness_focus = {\n  OR = {\n'
-    need(source.count(entry)==1 and focus not in paths,'Changed Stellar military budget')
-    need(b'sh_mask80_stellar = {' in entries['mod/sihai/common/scripted_triggers/sihai_mask80.txt'],
-         'Missing Sihai guard')
-    entries['mod/sihai_local80/'+focus]=source.replace(entry,entry+'    sh_mask80_stellar = yes\n').encode()
+    mask=private_readiness(ws/WORKSHOP['Stellar'])
+    need(not (mask.keys() & paths),'Duplicate Stellar readiness provider')
+    for name,script in mask.items():
+        entries['mod/sihai_local80/'+name]=script.encode()
+    from check_stellar79 import check_private
+    check_private(entries,order)
     from prepare_owners80 import prepare as prepare_owners
     prepare_owners(game,entries,order,political)
+    from prepare_optional82 import prepare as prepare_optional
+    prepare_optional(game,entries,order)
     from prepare_economy80 import prepare as prepare_economy
     prepare_economy(game,entries,order)
     from prepare_icons80 import prepare as prepare_icons

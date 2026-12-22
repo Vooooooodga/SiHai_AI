@@ -5,6 +5,9 @@ sh_mask80_reveal = {
     if = {
         limit = {
             sh_mask80_hidden = yes
+            # A secret role, an ordinary offensive war or an unverified
+            # legacy order alone cannot identify a covert preparation.
+            has_country_flag = sh_mask80_record
             NOT = { has_country_flag = sh_mask80_exposed }
         }
         # Commit before callbacks. Subsequent competing causes are inert.

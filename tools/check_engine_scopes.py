@@ -204,6 +204,55 @@ def station_sources(base):
     return sources
 
 
+def agreement_country(text, pointers, outputs):
+    """Narrow only agreement.target, with the installed subject contract."""
+    headers = list(re.finditer(r'(?m)^on_agreement_change_accepted\s*=\s*\{', text))
+    if len(headers) != 1:
+        return False
+    lines = text[:headers[0].start()].splitlines()
+    return ([line.strip() for line in lines[-4:]] == [
+        '# Fired when a change to an existing subject agreement has been accepted',
+        '# This = agreement',
+        '# owner = overlord',
+        '# target = subject',
+    ] and 'agreement' in pointers.get('target', ())
+        and outputs.get('target') == 'various'
+        and 'agreement' in pointers.get('owner', ())
+        and outputs.get('owner') == 'country'
+        and pointers.get('overlord') == {'country'}
+        and outputs.get('overlord') == 'country')
+
+
+def stock_templates(folder):
+    """Only expand stock parameter blocks fully parsed as assignments."""
+    def render(rows):
+        for row in rows:
+            key, value, _ = row
+            yield key
+            yield row.operator
+            if isinstance(value, list):
+                yield '{'
+                yield from render(value)
+                yield '}'
+            else:
+                yield value
+
+    native = table(folder)
+    result = {}
+    for name, body, loc in statements(folder):
+        text = native.get(name, '')
+        params = set(SUB.findall(text))
+        if not params or not isinstance(body, list):
+            continue
+        # An unsupported construct (e.g. optional parameters or an inline
+        # list) must remain unclassified instead of losing part of its rule.
+        if '$' in SUB.sub('', text) or any(ch in text for ch in '[]'):
+            continue
+        if ''.join(render(body)) == ''.join(text.split()):
+            result[name] = params, body, loc
+    return result
+
+
 def requires_planet(body):
     """Only direct positive conjuncts count, never OR, NOT or nested scopes."""
     triggers = [row for row in body if row[0] == 'trigger']
@@ -222,6 +271,8 @@ def check_scopes(mod, docs, base):
     pointers,outputs=metadata(docs/'scopes.log')
     defs={k:b for sub in ['scripted_triggers','scripted_effects']
           for k,b,_ in statements(common/sub)}
+    stock = stock_templates(base/'scripted_triggers')
+    expanded = set()
     if effects.get('system_event') != {'galactic_object'}:
         raise ValueError('Review system event root type')
     events={}
@@ -237,7 +288,7 @@ def check_scopes(mod, docs, base):
     # Check the role at the definition and use, before applying any scopes.
     side_issues=set()
     roles=0
-    conditions = set(triggers) | {k for k,_,_ in statements(common/'scripted_triggers')}
+    conditions = set(triggers) | set(stock) | {k for k,_,_ in statements(common/'scripted_triggers')}
     changes = set(effects) | {k for k,_,_ in statements(common/'scripted_effects')}
 
     documented = conditions | changes
@@ -279,6 +330,8 @@ def check_scopes(mod, docs, base):
     work=deque()
     stations=station_sources(base)
     on_actions=read(base/'on_actions'/'00_on_actions.txt')
+    subject_target = agreement_country(on_actions, pointers, outputs)
+    print('Subject agreement target:', 'country' if subject_target else 'unconfirmed')
     for hook in ('on_entering_system_fleet','on_leaving_system_fleet'):
         if not re.search(r'(?m)^# Scope = Fleet\s*^# From = System\s*^'+hook+r'\s*=\s*\{',on_actions):
             raise ValueError('Check fleet/system callback signature: '+hook)
@@ -362,7 +415,10 @@ def check_scopes(mod, docs, base):
                     inspect(part,typ,pointers.get(part),loc,origin)
                     # scopes.log specifies a country for a spy network's target.
                     # A particular operation may target something different.
-                    typ='country' if part=='target' and typ=='spy_network' else outputs[part]
+                    if part == 'target' and (typ == 'spy_network' or (typ == 'agreement' and subject_target)):
+                        typ = 'country'
+                    else:
+                        typ = outputs[part]
                 else:
                     return '?'
             return typ
@@ -390,12 +446,24 @@ def check_scopes(mod, docs, base):
                     or rhs[0].operator!='=' or rhs[0][1]!='fromfrom'
                     or pointer('fromfrom',loc)!='galactic_object'):
                     raise ValueError('Unexpected movement action, scope or destination at '+str(loc))
-            if key in defs:
+            if key in defs or (group and key in stock):
+                if key in defs:
+                    body = defs[key]
+                else:
+                    params, body, definition = stock[key]
+                    if (len(rhs) != len(params) or {k for k,_,_ in rhs} != params
+                            or any(row.operator != '=' or not isinstance(row[1], str)
+                                   or not re.fullmatch(r'\w+', subst(row[1], args)) for row in rhs)):
+                        unresolved.add(key)
+                        continue
+                    if key not in expanded:
+                        expanded.add(key)
+                        print('Inspect stock trigger:', key, *definition)
                 nested={k:subst(v,args) for k,v,_ in rhs} if group else {}
                 tag=key,stack,roots,tuple(sorted(nested.items()))
                 if tag not in calls:
                     calls.add(tag)
-                    walk(defs[key],stack,roots,nested,origin+' / '+key,key)
+                    walk(body,stack,roots,nested,origin+' / '+key,key)
                 continue
             if key.endswith('_event') and group and key in effects:
                 inspect(key,current,effects[key],loc,origin)

@@ -9,6 +9,7 @@ country_event = {
     trigger = {
         has_global_flag = sh_runtime40_ready
         exists = from
+        NOT = { has_country_flag = sh_ratify80_cancelled@from }
         has_country_flag = sh_ratify79_hearing@from
         is_democratic_authority = yes
         sh_ratify79_clear = { PEER = from }

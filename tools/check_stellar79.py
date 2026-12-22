@@ -175,6 +175,73 @@ def personas(stellar):
     print('Five opening personalities: upstream definitions, timed aliases, peacetime guards and literal consumers present.')
 
 
+ROUTE='common/scripted_triggers/sihai_mask80_route.txt'
+FOCUS='common/scripted_triggers/stellarai_reactive_triggers.txt'
+
+
+def check_private(entries,order):
+    # Require real files in the assembled order, not just source templates.
+    layers=[Path(name).stem for name in order]
+    paths=[name for name in layers if 'mod/'+name+'/'+ROUTE in entries]
+    need(paths==['sihai','sihai_stellar','sihai_local80'],'Unexpected route precedence')
+    route=entries['mod/sihai_local80/'+ROUTE].decode()
+    need(compact(one(route,'sh_mask80_route'))==
+         'has_country_flag = sh_stellar79 stellarai_war_economy_sustainable = yes '
+         'OR = { stellarai_food_navy = no has_resource = { type = food amount > 650 } } '
+         'OR = { stellarai_mineral_navy = no has_resource = { type = minerals amount > 650 } }',
+         'Missing private fleet sustainability checks')
+    consumers=[name for name in layers if 'mod/'+name+'/'+FOCUS in entries]
+    need(consumers==['local_3610149307','sihai_local80'],'Unexpected Stellar trigger provider')
+    raw=entries['mod/local_3610149307/'+FOCUS].decode('utf-8-sig').replace('\r\n','\n')
+    private=entries['mod/sihai_local80/'+FOCUS].decode()
+    insert='    sh_mask80_stellar = yes\n'
+    need(private.count(insert)==1 and private.replace(insert,'')==raw,
+         'Changed a Stellar rule outside peacetime readiness')
+    need(compact(one(one(masked(private),'stellarai_fleet_readiness_focus'),'OR'))==
+         'sh_mask80_stellar = yes stellarai_opportunity_ready = yes '
+         'stellarai_science_lead_fleet_conversion = yes stellarai_should_rebuild_fleet = yes',
+         'Check private budget dispatch')
+    print('One private readiness branch, guarded by the refreshed Stellar authority and its solvency test.')
+
+
+def mask_paths(stellar):
+    # A saved role / old order is not evidence of a plan. The new record
+    # must have one writer and cannot be manufactured by campaign loading.
+    all_core='\n'.join(source(CORE,p.relative_to(CORE)) for p in CORE.rglob('*.txt'))
+    effects=source(CORE,'common/scripted_effects/sihai_mask80.txt')
+    opening=one(one(effects,'sh_mask80_prepare'),'if')
+    contains(one(opening,'limit'),'sh_mask80_ready = yes sh_mask80_route = yes sh_mask45_funded = yes',
+             'sh_yard_alternative = yes','has_country_flag = sh_mask80_orders')
+    contains(opening,'set_timed_country_flag = { flag = sh_mask80_orders days = 180 } '
+             'remove_country_flag = sh_mask80_record '
+             'set_timed_country_flag = { flag = sh_mask80_record days = 720 }')
+    need(len(re.findall(r'\bset_(?:timed_)?country_flag\s*=\s*(?:\{\s*flag\s*=\s*)?sh_mask80_record\b',
+                        all_core))==1,'Unexpected retrospective evidence writer')
+    reveal=one(source(CORE,'common/scripted_effects/sihai_unmask80.txt'),'sh_mask80_reveal')
+    gate=one(one(reveal,'if'),'limit')
+    contains(gate,'sh_mask80_hidden = yes has_country_flag = sh_mask80_record',
+             'NOT = { has_country_flag = sh_mask80_exposed }')
+    need(compact(all_core).count('set_country_flag = sh_mask80_exposed')==1,
+         'Exposure bypasses the evidence check')
+    for path in ('events/sihai_unmask80.txt','events/sihai_mask80.txt'):
+        contains(source(CORE,path),'sh_mask80_reveal = yes')
+    for path,rule in [('sihai_campaign','sh_mask45_build'),('sihai_mask80','sh_mask80_stellar')]:
+        arm=one(source(CORE,'common/scripted_triggers/'+path+'.txt'),rule)
+        contains(arm,'has_country_flag = sh_mask80_orders has_country_flag = sh_mask80_record '
+                 'sh_mask80_route = yes sh_mask80_ready = yes')
+    contains(one(source(CORE,ROUTE),'sh_mask80_route'),
+             'NOT = { has_country_flag = sh_stellar79 } uses_fauna_ship_sizes = no',
+             'NOT = { AND = { has_ascension_perk = ap_become_the_crisis has_crisis_level = crisis_level_2 } }')
+    need(compact(one(source(ADAPTER,ROUTE),'sh_mask80_route'))=='always = no'
+         and not (ADAPTER/BUDGET).exists(), 'Public Stellar must not write a second budget')
+    need(compact(all_core).count('sh_mask80_route = yes')==3,'Budget route leaked into unrelated decisions')
+    contains(one(source(stellar,FOCUS),'stellarai_war_economy_sustainable'),
+             'NOT = { stellarai_economic_crisis = yes }',
+             'stellarai_food_navy = no resource_income_compare = { resource = food value > @stellarai_war_food_navy_income }',
+             'stellarai_mineral_navy = no resource_income_compare = { resource = minerals value > @stellarai_war_mineral_navy_income }')
+    print('Mask: one 720-day evidence writer, both exposure paths, old order blocked, public Stellar yields fleet spending.')
+
+
 def audit(game,ws):
     meta=json.loads(text(game/'launcher-settings.json',game))
     need(meta.get('gameId')=='stellaris' and meta.get('rawVersion')=='v4.6.2'
@@ -183,6 +250,7 @@ def audit(game,ws):
     budgets_and_plans(stellar)
     hook(stellar,game)
     personas(stellar)
+    mask_paths(stellar)
     print('Static only. No guarantee of delivery, precedence, effective allocation, release or realized behavior.')
 
 

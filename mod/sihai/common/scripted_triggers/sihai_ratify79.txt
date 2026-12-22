@@ -20,6 +20,41 @@ sh_ratify79_clear = {
 sh_ratify80_evidence = {
     OR = {
         has_country_flag = sh_aid28_proven@$PEER$
+        # Optional petition evidence. Resolve PEER before changing scope.
+        # No optional trigger or event is required by the standalone core.
+        AND = {
+            has_country_flag = shv80_verified@$PEER$
+            has_overlord = $PEER$
+            any_agreement = {
+                has_agreement_flag = shv80_upheld
+                target = { is_same_value = prevprev }
+                owner = { is_same_value = prevprev.overlord }
+                OR = { agreement_preset = preset_vassal agreement_preset = preset_subsidiary }
+                # Re-read the actual term even if the package was removed.
+                OR = {
+                    AND = {
+                        has_agreement_flag = shv80_ask_autonomy
+                        has_term_value = { term = subject_integration value = subject_can_not_be_integrated }
+                    }
+                    AND = { has_agreement_flag = shv80_ask_shield sh_subject78_defence = yes }
+                    AND = {
+                        has_agreement_flag = shv80_ask_ballot
+                        has_term_value = { term = subject_diplomacy value = subject_can_do_diplomacy }
+                    }
+                    AND = {
+                        has_agreement_flag = shv80_ask_market
+                        OR = {
+                            has_term_value = { term = subject_diplomacy value = subject_can_do_diplomacy }
+                            has_term_value = { term = subject_diplomacy value = subject_can_do_diplomacy_but_not_vote }
+                        }
+                    }
+                    AND = {
+                        has_agreement_flag = shv80_ask_survey
+                        has_term_value = { term = subject_sensors value = subject_gets_sensors }
+                    }
+                }
+            }
+        }
         AND = {
             has_country_flag = sh_route39_kept@$PEER$
             has_country_flag = sh_route56_endorsed@$PEER$
@@ -66,6 +101,12 @@ sh_ratify79_interest = {
 # demands a security commitment. No partner scope inside the ruler block.
 sh_ratify79_personal = {
     exists = ruler
+    # Caution also applies to a ruler with another qualifying trait.
+    OR = {
+        ruler = { NOT = { has_trait = leader_trait_cautious } }
+        has_defensive_pact = $PEER$
+        is_in_federation_with = $PEER$
+    }
     # Starter traits are checked at both tiers. A spy specialist requires
     # independent corroboration even if another trait would permit approval.
     OR = {

@@ -21,6 +21,44 @@ def definitions(folder):
     return {key for path in folder.glob('*.txt') for key, _ in top(source(path))}
 
 
+def check_fulfillment(data, fields):
+    def compact(body):
+        return ' '.join(body.split())
+
+    def contains(body, *clauses):
+        flat = compact(body)
+        for clause in clauses:
+            require(clause in flat, 'Missing safeguard: ' + clause)
+
+    rules = dict(top(data))
+    # The restricted-vote clause remains available under Personal Oversight.
+    contains(fields['subject_can_do_diplomacy'], 'resolution_bureaucraticsurveillance_personal_oversight')
+    contains(fields['subject_can_do_diplomacy_but_not_vote'],
+             'set_rule_can_subject_vote = no', 'set_rule_can_subject_do_diplomacy = yes')
+    contains(rules['shv80_ballot'], 'shv80_diplomacy_legal = yes')
+    require('shv80_diplomacy_legal' not in rules['shv80_market'], 'Commercial access does not require a vote')
+
+    events = {re.search(r'\bid = sihaivassals\.(\d+)', body)[1]: body
+              for key, body in top(data) if key == 'agreement_event'}
+    contains(events['82'], 'has_agreement_flag = shv80_upheld', 'shv80_matched = no',
+             'remove_agreement_flag = shv80_upheld', 'id = sihaivassals.83 days = 90')
+    contains(events['83'], 'has_agreement_flag = shv80_checking shv80_live = yes shv80_matched = yes',
+             'flag = shv80_upheld days = 180', 'flag = shv80_verified@overlord days = 180',
+             'sh_ratify79_clear = { PEER = overlord } sh_ratify80_evidence = { PEER = overlord }',
+             'limit = { is_imperial_authority = yes }',
+             'NOR = { has_country_flag = sh_ratify79_record@overlord has_country_flag = sh_ratify80_archive@overlord }',
+             'flag = sh_ratify79_record@overlord days = 180', 'else = { sh_ratify79 = { PEER = overlord } }')
+    require(not re.search(r'\bflag = sh_ratify80_archive', data), 'Petition must not activate long imperial archive')
+    contains(rules['shv80_file'], 'flag = shv80_ask_$CLAUSE$ days = 1080', 'id = sihaivassals.84 days = 720')
+    evidence = dict(top(source(CORE/'common/scripted_triggers/sihai_ratify79.txt')))['sh_ratify80_evidence']
+    contains(evidence, 'has_country_flag = shv80_verified@$PEER$ has_overlord = $PEER$ any_agreement = {',
+             'has_agreement_flag = shv80_upheld', 'target = { is_same_value = prevprev }',
+             'owner = { is_same_value = prevprev.overlord }', compact(rules['shv80_matched']))
+    require(not re.search(r'\bshv\w+\s*=', evidence), 'Core must not call optional rules')
+    contains(source(CORE/'events/sihai_ratify79.txt'),
+             'sh_ratify80_evidence = { PEER = from } sh_ratify79_links = { PEER = from }')
+
+
 def check(game, docs):
     game_info = json.loads((game/'launcher-settings.json').read_text(encoding='utf-8-sig'))
     require(game_info.get('rawVersion') == 'v4.6.2' and '(9281)' in game_info['version'], 'Review stock version')
@@ -65,6 +103,7 @@ def check(game, docs):
         require(set(re.findall(r'shv80_ask_(\w+)',body)) == TOPICS, name)
     require(not re.search(r'\b(?:add_resource|declare_war|set_agreement_terms|set_agreement_preset|set_subject_of|set_rule_\w+)\s*=',data), 'Unexpected direct control')
     require(data.count('sh_ratify79 =') == 1 and 'shv80_matched = yes' in data, 'Review fulfillment')
+    check_fulfillment(data, fields)
     for file, keys in {
         'effects': ('country_event','agreement_event','add_loyalty','add_opinion_modifier','set_timed_country_flag',
                     'set_timed_agreement_flag','remove_agreement_flag'),
