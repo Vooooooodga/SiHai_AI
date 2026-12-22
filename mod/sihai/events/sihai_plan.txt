@@ -506,7 +506,12 @@ country_event = {
         if = {
             limit = { sh_mask80_hidden = yes }
             if = { limit = { sh_mask81_slot = yes } sh_mask80_prepare = yes }
-            else = { log = "SIHAI81 MASK annual preempted" }
+            else = {
+                log = "SIHAI81 MASK annual preempted"
+                if = { limit = { sh_mode30_civil = no } log = "SIHAI113 SLOT state" }
+                else_if = { limit = { sh_urgent_front = yes } log = "SIHAI113 SLOT front" }
+                else = { log = "SIHAI113 SLOT commitment or cooldown" }
+            }
             # An unfunded observation is not a spending commitment.
             if = { limit = { NOT = { has_country_flag = sh_mask80_orders } } sh_mask99_nominate = yes }
         }

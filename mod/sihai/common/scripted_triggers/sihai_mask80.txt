@@ -148,18 +148,12 @@ sh_mask88_public = {
 sh_mask81_slot = {
     sh_mode30_civil = yes
     sh_urgent_front = no
-    sh_task290_busy = no
+    # The civil state already excludes active tasks and immediate crises.
+    # Check stores once in sh_mask80_prepare. A pending discussion spends nothing.
     NOR = {
         has_country_flag = sh_mask80_orders
         has_country_flag = sh_mask81_rest
-        has_country_flag = sh_n71_hearing
         has_country_flag = sh_n71_committed
-        has_country_flag = sh_review47_pending
-        has_country_flag = sh_input74_wait
-        has_country_flag = sh_plan_live
-        has_country_flag = sh_debate
-        sh_risk46 = { MONTHS = 12 }
-        AND = { is_difficulty > 3 sh_risk46 = { MONTHS = 24 } }
     }
 }
 

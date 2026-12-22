@@ -1640,10 +1640,10 @@ def check_reports(base, local, events, links, ids, docs):
         pieces(effects[key],'remove_country_flag = sh_w98_wait')
     pieces(bodies[125],'if = { limit = { sh_mask81_slot = yes } sh_mask80_prepare = yes }',
            'if = { limit = { NOT = { has_country_flag = sh_mask80_orders } } sh_mask99_nominate = yes }')
-    pieces(triggers['sh_mask81_slot'],'sh_mode30_civil = yes sh_urgent_front = no sh_task290_busy = no',
-           'NOR = { has_country_flag = sh_mask80_orders has_country_flag = sh_mask81_rest has_country_flag = sh_n71_hearing has_country_flag = sh_n71_committed '
-           'has_country_flag = sh_review47_pending has_country_flag = sh_input74_wait has_country_flag = sh_plan_live '
-           'has_country_flag = sh_debate sh_risk46 = { MONTHS = 12 } AND = { is_difficulty > 3 sh_risk46 = { MONTHS = 24 } }')
+    pieces(triggers['sh_mask81_slot'],'sh_mode30_civil = yes sh_urgent_front = no',
+           'NOR = { has_country_flag = sh_mask80_orders has_country_flag = sh_mask81_rest has_country_flag = sh_n71_committed }')
+    expect(not any(x in triggers['sh_mask81_slot'] for x in ('sh_risk46', 'sh_plan_live', 'sh_debate', 'sh_n71_hearing')),
+            'Duplicate forecast or discussion veto in covert admission')
     pieces(triggers['sh_bill_ready'],'NOT = { has_country_flag = sh_mask80_orders }')
     pieces(triggers['sh_national71_free'],'NOR = { has_country_flag = sh_mask80_orders has_country_flag = sh_n71_committed')
     pieces(effects['sh_mask80_prepare'],'flag = sh_mask80_record days = 720 } set_timed_country_flag = { flag = sh_mask81_rest days = 540 }')
