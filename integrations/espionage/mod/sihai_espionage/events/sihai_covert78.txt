@@ -93,13 +93,17 @@ country_event = {
                 limit = {
                     sh79_clear = yes
                     NOT = { has_country_flag = sh79_partner }
-                    sh_dispatch_available = yes
-                    NOT = { any_envoy = { has_envoy_task = { task = spy_network } } }
+                    sh79_post_spare = yes
                 }
                 random_relation = {
                     limit = {
                         NOT = { is_same_value = root }
-                        root = { sh79_interest = { PEER = prev } }
+                        root = {
+                            sh79_interest = { PEER = prev }
+                            # In envoy scope PREV is the observer, PREVPREV
+                            # is this relation. Ignore postings elsewhere.
+                            NOT = { any_envoy = { has_envoy_task = { task = spy_network target = prevprev } } }
+                        }
                     }
                     weights = {
                         base = 1

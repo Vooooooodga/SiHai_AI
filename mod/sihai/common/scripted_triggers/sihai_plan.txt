@@ -409,7 +409,10 @@ sh_site63_authorised = {
             has_country_flag = sh_site63_colony
             NOR = { has_country_flag = sh_site63_mega has_country_flag = sh_site63_post }
             sh_site63_colony_open = yes
-            OR = { has_ai_expansion_plan = yes is_difficulty < 3 country_uses_bio_ships = yes sh_col86_launch = yes }
+            OR = {
+                AND = { has_ai_expansion_plan = yes has_country_flag = sh_scout NOR = { has_country_flag = sh_col87_guide has_country_flag = sh_col86_term } }
+                is_difficulty < 3 country_uses_bio_ships = yes sh_col86_launch = yes
+            }
         }
         AND = {
             has_country_flag = sh_site63_post
@@ -423,7 +426,8 @@ sh_site63_authorised = {
         }
     }
 }
-# Only if a colony plan is reported without general expansion.
+# Reserve domestic authority for a missing expansion plan or scout.
+# Keep the original restriction if a scout arrives after nomination.
 # Mirror sh_frontier safety without requiring its expansion-only scout draw.
 # Do not use this permission for a post, a claim or a megastructure.
 sh_col86_ready = {
@@ -431,7 +435,12 @@ sh_col86_ready = {
     country_uses_bio_ships = no
     is_country_type = default
     is_at_war = no
-    has_ai_expansion_plan = no
+    OR = {
+        has_ai_expansion_plan = no
+        NOT = { has_country_flag = sh_scout }
+        has_country_flag = sh_col87_guide
+        has_country_flag = sh_col86_term
+    }
     sh_orbital_margin = yes
     has_monthly_income = { resource = energy value > 0 }
     sh_deficit = no

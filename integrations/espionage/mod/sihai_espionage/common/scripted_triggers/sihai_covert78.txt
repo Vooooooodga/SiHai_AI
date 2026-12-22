@@ -139,16 +139,23 @@ sh78_industry = {
     sh78_muster = yes
     owner = { OR = { has_country_flag = sh_aim31_edge is_xenophobe = yes } }
 }
+# Keep a deep network for this politically risky bid. CCO charges
+# 26 spy power. A claim or attribution can qualify even without rivalry.
 sh78_envoy = {
     is_spynetwork_level >= 50
-    has_available_spy_power >= 50
+    has_available_spy_power >= 26
     NOT = { has_spynetwork_flag = recently_discredited_envoy }
     sh78_dispute = yes
-    target = { is_galactic_community_member = yes }
+    target = { is_country_type = default is_galactic_community_member = yes }
     owner = {
         is_galactic_community_member = yes
-        has_rival = prev.target
-        OR = { has_country_flag = sh_aim31_exchange has_valid_civic = civic_shadow_council }
+        NOT = { has_truce = prev.target }
+        OR = {
+            has_country_flag = sh_aim31_exchange
+            has_valid_civic = civic_shadow_council
+            has_valid_civic = civic_cutthroat_politics
+            AND = { has_valid_civic = civic_diplomatic_corps has_rival = prev.target }
+        }
     }
 }
 sh78_available = {

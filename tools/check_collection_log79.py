@@ -68,7 +68,7 @@ def last_campaign(game, version):
     assigned = counts['SIHAI80 CAST assigned']
     print('秘密身份抽签完成', draws, '选中', assigned, '（读档不重抽）')
     draw_ok = True
-    if fresh and version in ('0.80.2','0.80.3','0.80.4','0.80.5','0.80.6'):
+    if fresh and version in ('0.80.2','0.80.3','0.80.4','0.80.5','0.80.6','0.80.7'):
         draw_ok = draws == 1 and assigned in (1, 2)
         if not draw_ok:
             print('缺少可验收的身份分配证据。抽签完成也可能没有合格候选。')

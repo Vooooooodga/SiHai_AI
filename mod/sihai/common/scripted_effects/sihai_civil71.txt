@@ -250,8 +250,9 @@ sh_c71_sites = {
     if = {
         limit = {
             OR = {
-                has_country_flag = sh_course48_term
+                AND = { has_country_flag = sh_course48_term NOT = { has_country_flag = sh_col86_term } }
                 AND = {
+                    has_country_flag = sh_scout
                     sh_asset_plan = yes
                     NAND = { has_country_flag = sh_c71_vacant_alloys has_resource = { type = alloys amount < 450 } }
                 }
@@ -592,15 +593,17 @@ sh_c71_regular = {
             sh_admission39_edge = yes
         }
         if = {
-            limit = { is_difficulty > 2 has_ai_expansion_plan = yes country_uses_bio_ships = no }
-            sh_c71_sites = yes
-        }
-        # A single domestic colony applicant still competes for the
-        # normal direction score. No general site mandate or rival draw.
-        else_if = {
-            limit = { is_difficulty > 2 has_ai_expansion_plan = no country_uses_bio_ships = no }
+            limit = { is_difficulty > 2 country_uses_bio_ships = no }
+            if = {
+                limit = { has_ai_expansion_plan = yes }
+                sh_c71_sites = yes
+            }
+            # General expansion and domestic plans can coexist. Never replace
+            # an admitted site or a specific counterclaim with this fallback.
             if = {
                 limit = {
+                    check_variable = { which = sh_c71_site value = 0 }
+                    OR = { has_ai_expansion_plan = no NOT = { has_country_flag = sh_scout } }
                     NOR = {
                         has_country_flag = sh_plan_live has_country_flag = sh_debate has_country_flag = sh_bill_site
                         has_country_flag = sh_bill_claim has_country_flag = sh_vote_open has_country_flag = sh_counting
@@ -610,6 +613,10 @@ sh_c71_regular = {
                     sh_col86_launch = yes
                 }
                 set_variable = { which = sh_c71_site value = 1 }
+                if = {
+                    limit = { has_ai_expansion_plan = yes }
+                    log = "SIHAI87 EDGE domestic candidate without scout \\[Root.GetName]"
+                }
             }
         }
         else_if = {

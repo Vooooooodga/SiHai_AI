@@ -266,7 +266,8 @@ sh_aim31_choose = {
                 OR = { has_country_flag = sh_site63_guide_claim sh_site70_build = yes }
                 OR = {
                     NOT = { has_country_flag = sh_site63_guide_colony }
-                    has_ai_expansion_plan = yes is_difficulty < 3 country_uses_bio_ships = yes sh_col86_launch = yes
+                    AND = { has_ai_expansion_plan = yes has_country_flag = sh_scout NOT = { has_country_flag = sh_col87_guide } }
+                    is_difficulty < 3 country_uses_bio_ships = yes sh_col86_launch = yes
                 }
             }
             if = {
@@ -276,7 +277,10 @@ sh_aim31_choose = {
                 # After the guide expires, only a new specific proposal
                 # can use this direction. Never fall back to a free claim.
                 if = {
-                    limit = { has_ai_expansion_plan = no has_country_flag = sh_site63_guide_colony }
+                    limit = {
+                        has_country_flag = sh_site63_guide_colony
+                        OR = { has_country_flag = sh_col87_guide has_ai_expansion_plan = no NOT = { has_country_flag = sh_scout } }
+                    }
                     set_timed_country_flag = { flag = sh_col86_term days = 2880 }
                 }
             }

@@ -42,7 +42,34 @@ sh_mask80_stellar = {
     has_country_flag = sh_mask80_record
     sh_mask80_route = yes
     sh_mask80_ready = yes
-    OR = { has_country_flag = sh_aim31_edge has_country_flag = sh_aim31_exchange }
+    sh_mask87_direction = yes
     sh_mode30_civil = yes
     sh_mask80_stock = yes
+}
+
+# Called only for a hidden role. A researcher can keep an actual public
+# partnership while preparing reserves. Revalidate the pact for both budget
+# providers. PREV is the owner, even if the budget caller has another ROOT.
+sh_mask87_direction = {
+    OR = {
+        has_country_flag = sh_aim31_edge
+        has_country_flag = sh_aim31_exchange
+        AND = {
+            has_country_flag = sh_aim31_lab
+            any_neighbor_country = {
+                is_country_type = default
+                has_communications = prev
+                has_research_agreement = prev
+                NOR = {
+                    is_in_federation_with = prev
+                    is_hostile = prev
+                    has_closed_borders = prev
+                }
+                prev = {
+                    has_communications = prev
+                    NOT = { has_closed_borders = prev }
+                }
+            }
+        }
+    }
 }

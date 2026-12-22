@@ -225,6 +225,13 @@ def mask_paths(stellar):
     # must have one writer and cannot be manufactured by campaign loading.
     all_core='\n'.join(source(CORE,p.relative_to(CORE)) for p in CORE.rglob('*.txt'))
     effects=source(CORE,'common/scripted_effects/sihai_mask80.txt')
+    for rel in ('scripted_effects/sihai_mask80','scripted_triggers/sihai_campaign','scripted_triggers/sihai_mask80'):
+        need(compact(source(CORE,'common/'+rel+'.txt')).count('sh_mask87_direction = yes')==1,
+             'Recheck role direction independently in readiness and both budgets')
+    direction=one(source(CORE,'common/scripted_triggers/sihai_mask80.txt'),'sh_mask87_direction')
+    contains(direction,'has_country_flag = sh_aim31_lab any_neighbor_country = {',
+             'has_research_agreement = prev','is_in_federation_with = prev','is_hostile = prev')
+    need(compact(direction).count('has_closed_borders = prev')==2,'Check both borders')
     opening=one(one(effects,'sh_mask80_prepare'),'if')
     contains(one(opening,'limit'),'sh_mask80_ready = yes sh_mask80_route = yes sh_mask45_funded = yes',
              'sh_yard_alternative = yes','has_country_flag = sh_mask80_orders')

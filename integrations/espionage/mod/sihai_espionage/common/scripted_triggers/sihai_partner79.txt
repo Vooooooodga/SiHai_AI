@@ -13,6 +13,16 @@ sh79_clear = {
     }
 }
 
+# Country scope. The optional inquiry may propose only a spare envoy.
+# Reserve one free envoy during first contact even on lower difficulties.
+sh79_post_spare = {
+    sh_dispatch_available = yes
+    OR = {
+        NOT = { any_active_first_contact = { always = yes } }
+        count_envoy = { count >= 2 limit = { has_envoy_task = { task = none } has_envoy_cooldown = no } }
+    }
+}
+
 # Suspicion is a reason for verification, never an attribution. The
 # commercial/academic route cannot open a dossier on an unwatched player.
 # No comparison of a neighbour's hidden resources, army or intentions.

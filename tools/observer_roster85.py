@@ -115,7 +115,7 @@ def prepare(game, entries, order):
             break
     need(depth==0, 'Missing readiness limit')
     items=list(re.finditer(r'(?m)^            (\w+) = ',gate[:idx]))
-    labels=('ready','route','funded','yard','free','NOR','OR','any_neighbor_country')
+    labels=('ready','route','funded','yard','free','NOR','sh_mask87_direction','any_neighbor_country')
     need([x[1] for x in items]==['sh_mask80_ready','sh_mask80_route','sh_mask45_funded',
          'sh_yard_alternative','sh_free',*labels[5:]],'Review readiness conditions')
     probes=[at,'log = "SIHAI85 MASK reviewed"']

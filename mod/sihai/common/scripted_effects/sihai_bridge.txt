@@ -185,6 +185,13 @@ sh_bridge39_accept = {
         if = {
             limit = { has_country_flag = sh_site63_offer_colony }
             set_timed_country_flag = { flag = sh_site63_guide_colony days = 359 }
+            if = {
+                limit = {
+                    is_difficulty > 2 country_uses_bio_ships = no
+                    OR = { has_ai_expansion_plan = no NOT = { has_country_flag = sh_scout } }
+                }
+                set_timed_country_flag = { flag = sh_col87_guide days = 359 }
+            }
             log = "SIHAI44 PROJECT colony \\[This.sh_trace44_a] \\[This.sh_trace44_b] \\[This.sh_trace44_c] \\[This.sh_trace44_d]"
         }
         else_if = {
@@ -408,6 +415,7 @@ sh_trace44_clear = {
     remove_country_flag = sh_site63_guide_post
     remove_country_flag = sh_site63_guide_mega
     remove_country_flag = sh_site63_guide_colony
+    remove_country_flag = sh_col87_guide
     remove_country_flag = sh_site63_guide_claim
     remove_country_flag = sh_question62_due
     remove_country_flag = sh_review47_pending

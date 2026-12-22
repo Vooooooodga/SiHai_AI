@@ -1994,7 +1994,9 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
     # its witness nor its mandate may enable another frontier project.
     ready86, launch86 = triggers['sh_col86_ready'], triggers['sh_col86_launch']
     pieces(triggers['sh_frontier'], 'has_ai_expansion_plan = yes')
-    pieces(ready86, triggers['sh_frontier'].replace('has_ai_expansion_plan = yes','has_ai_expansion_plan = no'),
+    domestic87 = ('OR = { has_ai_expansion_plan = no NOT = { has_country_flag = sh_scout } '
+                  'has_country_flag = sh_col87_guide has_country_flag = sh_col86_term }')
+    pieces(ready86, triggers['sh_frontier'].replace('has_ai_expansion_plan = yes', domestic87),
            'is_difficulty > 2 country_uses_bio_ships = no is_country_type = default',
            'type = alloys amount > 450', 'type = energy amount > 600',
            'NOR = { has_country_flag = sh_settle_consolidate', 'has_country_flag = sh_bill_claim')
@@ -2005,19 +2007,32 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
            'any_system_planet = { is_in_sensor_range_of_country = root is_surveyed = { who = root status = yes }',
            'has_owner = no is_under_colonization = no can_colonize = { who = root status = yes }')
     narrow86 = regular.partition('sh_c71_sites = yes')[2].partition('which = sh_c71_site value = 5')[0]
-    pieces(narrow86, 'is_difficulty > 2 has_ai_expansion_plan = no country_uses_bio_ships = no',
+    pieces(regular, 'limit = { is_difficulty > 2 country_uses_bio_ships = no } if = { limit = { has_ai_expansion_plan = yes } sh_c71_sites = yes }')
+    pieces(effects['sh_c71_sites'], 'AND = { has_country_flag = sh_course48_term NOT = { has_country_flag = sh_col86_term } } '
+           'AND = { has_country_flag = sh_scout sh_asset_plan = yes')
+    pieces(narrow86, 'check_variable = { which = sh_c71_site value = 0 } '
+           'OR = { has_ai_expansion_plan = no NOT = { has_country_flag = sh_scout } }',
            'NOR = { has_country_flag = sh_plan_live has_country_flag = sh_debate has_country_flag = sh_bill_site',
            'has_country_flag = sh_c75_settle } sh_task290_busy = no sh_col86_launch = yes } '
            'set_variable = { which = sh_c71_site value = 1 }')
-    expect(narrow86.count('which = sh_c71_site') == 1 and 'sh_c71_sites =' not in narrow86
-           and 'sh_scout' not in launch86 + ready86, 'Independent colony must use only purpose 1 without a scout draw')
+    expect(narrow86.count('which = sh_c71_site') == 2 and 'sh_c71_sites =' not in narrow86
+           and 'sh_scout' not in launch86 and ready86.count('sh_scout') == 1,
+           'A domestic fallback must only replace an empty site with purpose 1')
+    pieces(effects['sh_bridge39_accept'], 'flag = sh_site63_guide_colony days = 359 } if = { limit = { '
+           'is_difficulty > 2 country_uses_bio_ships = no OR = { has_ai_expansion_plan = no NOT = { has_country_flag = sh_scout } } } '
+           'set_timed_country_flag = { flag = sh_col87_guide days = 359 }')
+    pieces(effects['sh_trace44_clear'], 'remove_country_flag = sh_col87_guide')
     pieces(triggers['sh_asset_plan'], 'OR = { AND = { sh_frontier = yes has_country_flag = sh_scout',
            'AND = { OR = { AND = { has_country_flag = sh_advice39_edge has_country_flag = sh_site63_guide_colony NOT = { has_country_flag = sh_bill_site } } '
            'AND = { has_country_flag = sh_bill_site has_country_flag = sh_bill44_bound has_country_flag = sh_site63_colony } } '
            'sh_col86_ready = yes sh_settle_colony_cost = yes }')
-    pieces(triggers['sh_site63_authorised'], 'country_uses_bio_ships = yes sh_col86_launch = yes')
-    pieces(effects['sh_aim31_choose'], 'country_uses_bio_ships = yes sh_col86_launch = yes',
-           'has_ai_expansion_plan = no has_country_flag = sh_site63_guide_colony } set_timed_country_flag = { flag = sh_col86_term days = 2880 }')
+    pieces(triggers['sh_site63_authorised'], 'AND = { has_ai_expansion_plan = yes has_country_flag = sh_scout '
+           'NOR = { has_country_flag = sh_col87_guide has_country_flag = sh_col86_term } } '
+           'is_difficulty < 3 country_uses_bio_ships = yes sh_col86_launch = yes')
+    pieces(effects['sh_aim31_choose'], 'AND = { has_ai_expansion_plan = yes has_country_flag = sh_scout '
+           'NOT = { has_country_flag = sh_col87_guide } } is_difficulty < 3 country_uses_bio_ships = yes sh_col86_launch = yes',
+           'has_country_flag = sh_site63_guide_colony OR = { has_country_flag = sh_col87_guide has_ai_expansion_plan = no '
+           'NOT = { has_country_flag = sh_scout } } } set_timed_country_flag = { flag = sh_col86_term days = 2880 }')
     pieces(effects['sh_aim31_clear'], 'remove_country_flag = sh_col86_term')
     pieces(triggers['sh_site70_build'], 'NOR = { has_country_flag = sh_col86_term has_country_flag = sh_site63_guide_colony')
     pieces(triggers['sh_site70_contest'], 'OR = { NOT = { has_country_flag = sh_col86_term } has_country_flag = sh_site63_guide_claim }')

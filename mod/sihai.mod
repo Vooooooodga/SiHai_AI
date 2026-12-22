@@ -1,4 +1,4 @@
-version="0.80.6"
+version="0.80.7"
 tags={
     "AI"
     "Economy"

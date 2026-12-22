@@ -10,7 +10,7 @@ sh79_partner_inquiry = {
                 root = { has_country_flag = sh79_peer@prev sh79_same = { PEER = prev } }
             }
             OR = {
-                AND = { has_country_flag = sh79_post sh_dispatch_available = yes }
+                AND = { has_country_flag = sh79_post sh79_post_spare = yes }
                 any_spynetwork = {
                     owner = { is_same_value = root has_country_flag = sh79_peer@prev.target }
                     sh_probe28_station = yes
@@ -27,7 +27,7 @@ sh79_partner_inquiry = {
                 sh_probe28_station = yes
                 AND = {
                     NOT = { exists = leader }
-                    owner = { has_country_flag = sh79_post sh_dispatch_available = yes }
+                    owner = { has_country_flag = sh79_post sh79_post_spare = yes }
                 }
             }
             weight = 20

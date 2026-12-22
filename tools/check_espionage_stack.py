@@ -117,6 +117,24 @@ def check_muster(core, adapter):
            'OR = { has_country_flag = sh_aim31_lab has_valid_civic = civic_technocracy sh78_objective = yes }')
     for name in ('infiltrate','industry'):
         expect(gate(name), 'has_available_spy_power >= 50 sh78_muster = yes')
+    expect(gate('funded'), 'has_resource = { type = influence amount >= 300 }',
+           'has_resource = { type = energy amount >= 800 }',
+           'has_monthly_income = { resource = energy value >= 12 }')
+    expect(gate('dispute'), 'NOR = { has_non_aggression_pact = prev.target has_research_agreement = prev.target has_commercial_pact = prev.target }',
+           'OR = { has_rival = prev.target has_country_flag = sh_incoming_claim@prev.target sh_attribution = { PEER = prev.target } }')
+    expect(gate('envoy'), 'is_spynetwork_level >= 50 has_available_spy_power >= 26',
+           'NOT = { has_spynetwork_flag = recently_discredited_envoy } sh78_dispute = yes',
+           'target = { is_country_type = default is_galactic_community_member = yes }',
+           'owner = { is_galactic_community_member = yes NOT = { has_truce = prev.target } '
+           'OR = { has_country_flag = sh_aim31_exchange has_valid_civic = civic_shadow_council '
+           'has_valid_civic = civic_cutthroat_politics AND = { has_valid_civic = civic_diplomatic_corps has_rival = prev.target } } }')
+    spare = section(adapter, 'common/scripted_triggers/sihai_partner79.txt', 'sh79_post_spare')
+    expect(spare, 'sh_dispatch_available = yes OR = { NOT = { any_active_first_contact = { always = yes } } '
+           'count_envoy = { count >= 2 limit = { has_envoy_task = { task = none } has_envoy_cooldown = no } } }')
+    strategy = section(adapter, STRATEGIES+'/sihai_partner79.txt', 'sh79_partner_inquiry')
+    expect(strategy, 'AND = { has_country_flag = sh79_post sh79_post_spare = yes }',
+           'NOT = { exists = leader } owner = { has_country_flag = sh79_post sh79_post_spare = yes }',
+           'sh_probe28_station = yes')
     print('Verified static muster mandate: owner -> nominated network target, pause, truce, cancellation and research exceptions.')
 
 
@@ -139,6 +157,11 @@ def check_receipts(adapter):
                                           if key.endswith('_event')]
     expect(annual, 'limit = { sh78_funded = yes }', 'flag = sh79_annual days = 350',
            'flag = sh86_peer@prev.target days = 120')
+    expect(annual, 'sh79_clear = yes NOT = { has_country_flag = sh79_partner } sh79_post_spare = yes } '
+           'random_relation = { limit = { NOT = { is_same_value = root } '
+           'root = { sh79_interest = { PEER = prev } NOT = { any_envoy = { has_envoy_task = { task = spy_network target = prevprev } } } } }')
+    if 'has_envoy_task = { task = spy_network }' in annual or 'assign_envoy' in annual:
+        raise ValueError('No unrelated network veto or forced envoy reassignment')
     expect(gates['sh78_live'], 'has_country_flag = sh86_peer@prev.target sh78_funded = yes')
     expect(gates['sh86_link'], 'exists = spynetwork.target', 'owner = { is_same_value = root.owner }')
     expect(gates['sh86_nomination'], 'sh86_link = yes', 'has_country_flag = sh78_window',
@@ -246,6 +269,15 @@ def audit(game, workshop):
             if left & right:
                 print('Overlap',a,b,field,len(left & right),sorted(left & right)[:12])
     data={k:{f:read(p,f) for f in [STRATEGIES,POLICIES,OPS]} for k,p in roots.items()}
+    smear = [body for key,body in rows(data['CCO'][OPS]) if key=='operation_discredit_envoy_ai']
+    if len(smear)!=1 or price(smear[0])!=[75,26]:
+        raise ValueError('Review CCO envoy operation costs')
+    rule = ' '.join(smear[0].split())
+    for token in ('upkeep = { energy = 10 }', 'has_nemesis = yes', 'target = { is_country_type = default }',
+                  'NOT = { has_spynetwork_flag = recently_discredited_envoy }',
+                  'target = { is_galactic_community_member = yes }', 'is_running_espionage_operation = no'):
+        if token not in rule:
+            raise ValueError('Review CCO envoy operation rule: '+token)
     print('Static inventory only. No playset, DLC, actual dispatch or load-order verification.')
     stock={k for k,_ in rows(data['Game'][OPS])}
     for label, folders in data.items():

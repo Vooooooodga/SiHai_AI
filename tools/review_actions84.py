@@ -38,6 +38,30 @@ def score_review(rows, choices):
     if not parsed and not unreadable:
         return
     results=Counter()
+    # The game logs nomination and national priority on different dates.
+    # Require both sides to be unique within the same/next calendar day.
+    # Never join a score to a later hearing by nearest available name.
+    def stamp(day, country):
+        y,m,d=day
+        return (y*12+m)*30+d, country
+    outcomes={stamp(*k):v for k,v in choices.items()}
+    nominations=Counter({stamp(*k):len(v) for k,v in parsed.items()})
+    last=stamp(rows[-1][0],'')[0]
+    links=Counter()
+    for k,records in parsed.items():
+        t,name=stamp(*k)
+        found=[u for u in (t,t+1) if (u,name) in outcomes]
+        if len(records)!=1 or len(found)>1:
+            links['多条记录，未配对']+=1
+        elif not found:
+            links['等待次日' if t==last else '两日内无对应方向']+=1
+        else:
+            u=found[0]
+            observed=outcomes[u,name]
+            if len(observed)!=1 or nominations[u-1,name]+nominations[u,name]!=1:
+                links['多条记录，未配对']+=1
+            else:
+                links[('同日' if u==t else '次日')+('一致' if records[0][1]==observed[0] else '不同')]+=1
     for key,v in parsed.items():
         if len(v)!=1 or len(choices.get(key,()))>1:
             results['同日同名歧义']+=1
@@ -58,7 +82,7 @@ def score_review(rows, choices):
         else:
             results['同日方向不同']+=1
     print('常规评分与同日记录',dict(results),'无法可靠解读',unreadable)
-    print('仅比较初次评分和同日记录。待求证、否决、执行延期或同名均会影响对应。')
+    print('评分与两日内唯一同名方向',dict(links),'仅按日历日期及显示名关联，不证明因果。')
 
 
 def inspect(log, version, observation, mid=None, end=None):
