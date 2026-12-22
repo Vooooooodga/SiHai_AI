@@ -66,6 +66,34 @@ TRACK = {('75','DOCTRINE'),('71','PROPOSAL'),('71','CIVIL'),('39','ADVICE'),('39
          ('72','INQUIRY'),('50','OBS'),('73','LAB'),('73','CIVIC')}
 
 
+# 4.6.2 can render "LABEL $PARAM$" as "LABELvalue$". Accept only the
+# first parameter of these five templates, with the emitting effect and
+# literal arguments checked. In particular, CIVIC review labels are literals.
+PARAMETERS = {
+    ('77','PROFILE'): ('sihai_plan','sh_d77_profile',set('0123456')),
+    ('77','ACCOUNT'): ('sihai_plan','sh_d35_compare',{'energy','food','minerals','consumer_goods'}),
+    ('73','CIVIC'): ('sihai_civic73','sh_civic73_observe',CIVIC_EVENT),
+    ('73','CIVIC_LATE'): ('sihai_civic73','sh_civic73_observe',CIVIC_EVENT),
+    ('73','LAB'): ('sihai_lab73','sh_lab73_note',SIGNALS['LAB']),
+}
+EMITTER = re.compile(r'Log effect, common/scripted_effects/(\w+)\.txt:\d+ @ scripted effect (\w+) at ')
+COMPACT = re.compile(r'(PROFILE|ACCOUNT|CIVIC_LATE|CIVIC|LAB)([a-z_]+|[0-6])\$(?= |$)')
+
+
+def native_label(version, text, raw):
+    if version not in ('73','77') or '$' not in text:
+        return text
+    compact = COMPACT.match(text)
+    if not compact or (version, compact[1]) not in PARAMETERS:
+        return text
+    script, effect, allowed = PARAMETERS[version, compact[1]]
+    emitter = EMITTER.search(raw)
+    if not emitter or emitter.groups() != (script,effect) or compact[2] not in allowed:
+        return text
+    # Preserve the entire suffix for normal message and ticket validation.
+    return compact[1] + ' ' + compact[2] + text[compact.end():]
+
+
 def day(stamp):
     year, month, date = map(int, stamp.split('.'))
     if not (1 <= month <= 12 and 1 <= date <= 30):
@@ -303,6 +331,7 @@ def review(path):
                 counts['date_rollback_without_load_marker'] += 1
             previous = when
             readings.observe(epoch,stamp,num,raw,version,text)
+            text = native_label(version,text,raw)
             cells = text.split()
             if version == '80' or (not version and text.startswith(('MASK80 ', 'VASSALS80 '))):
                 decisions[epoch,text] += 1
@@ -385,6 +414,10 @@ def review(path):
                 else:
                     counts['malformed_line'] += 1
                     print('Malformed native record at line',num)
+                continue
+            if version == '73' and text.startswith(('LAB','CIVIC')) and cells[0] not in SIGNALS:
+                counts['malformed_line'] += 1
+                print('Malformed native record at line',num)
                 continue
             if not cells or (version,cells[0]) not in TRACK:
                 continue

@@ -62,7 +62,8 @@ def private_readiness(stellar):
     }
 
 
-def stage(game,ws,dest,political=False,dpe_fix=False):
+def stage(game,ws,dest,political=False,dpe_fix=False,residence=None):
+    need(not residence or dpe_fix, 'Residence investigation requires --political --dpe-fix')
     need(not dpe_fix or political,'--dpe-fix requires --political')
     if dpe_fix:
         patch=subscription(ws,'3804350662','1.1.1','4.5.*')
@@ -156,6 +157,9 @@ def stage(game,ws,dest,political=False,dpe_fix=False):
     print('Private icon aliases:',len(prepare_icons(game,entries)))
     from prepare_locale80 import prepare as prepare_locale
     prepare_locale([game]+[ws/WORKSHOP[k] for k in stack],entries)
+    if residence:
+        from prepare_residence82 import prepare as residence_trial
+        residence_trial(game,entries,order,residence)
     dest.mkdir()
     for name,data in entries.items():
         if name.endswith('.txt'):
@@ -187,6 +191,8 @@ if __name__=='__main__':
     parser.add_argument('--out',required=True,type=Path)
     parser.add_argument('--political',action='store_true',help='Include original DPE, politics adapter and VER FunEFork')
     parser.add_argument('--dpe-fix',action='store_true',help='Apply 3804350662 below DPE before the final private overlay')
+    parser.add_argument('--residence',choices=('observe','allow'),
+                        help='Private test only: trace luxury residences, optionally move the threshold to allow')
     args=parser.parse_args()
     stage(args.game.resolve(strict=True),args.workshop.resolve(strict=True),
-          args.out.parent.resolve(strict=True)/args.out.name,args.political,args.dpe_fix)
+          args.out.parent.resolve(strict=True)/args.out.name,args.political,args.dpe_fix,args.residence)
