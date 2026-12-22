@@ -1,0 +1,63 @@
+# Scope is always the observer. These limits apply only to discretionary
+# Sihai actions. Do not invalidate a treaty, an old pledge or a distress call.
+sh_anchor79_limit = {
+    OR = {
+        has_country_flag = sh_watch79@$PEER$
+        has_valid_civic = civic_inwards_perfection
+        AND = {
+            is_fanatic_xenophobe = yes
+            NOT = { has_defensive_pact = $PEER$ }
+            NOT = { is_in_federation_with = $PEER$ }
+        }
+        AND = {
+            is_fanatic_spiritualist = yes
+            has_intel = { who = $PEER$ intel = ethics }
+            NOT = { has_stale_intel = { who = $PEER$ intel = ethics } }
+            $PEER$ = { is_fanatic_materialist = yes }
+        }
+        AND = {
+            is_pacifist = yes
+            OR = { has_country_flag = sh_hurt28_invaded@$PEER$ has_country_flag = sh_sol_attacker@$PEER$ }
+        }
+        AND = { is_egalitarian = yes has_country_flag = sh_reneged@$PEER$ }
+    }
+}
+# A gift can never buy authorization. A trusted commercial or research
+# relationship remains useful independently of any personal opinion.
+sh_anchor79_credit = {
+    NOT = { sh_anchor79_limit = { PEER = $PEER$ } }
+    OR = {
+        sh_ratified79 = { PEER = $PEER$ }
+        AND = { is_gestalt = yes has_country_flag = sh_aid28_proven@$PEER$ }
+    }
+    OR = {
+        is_xenophobe = no
+        has_defensive_pact = $PEER$
+        has_country_flag = sh_aid28_proven@$PEER$
+    }
+    OR = {
+        is_militarist = no
+        has_country_flag = sh_aid28_proven@$PEER$
+        AND = {
+            has_defensive_pact = $PEER$
+            has_intel = { who = $PEER$ intel = relative_fleet }
+            NOT = { has_stale_intel = { who = $PEER$ intel = relative_fleet } }
+            relative_power = { who = $PEER$ category = fleet value <= equivalent }
+        }
+    }
+}
+sh_anchor79_interest = {
+    OR = {
+        AND = { is_materialist = yes has_research_agreement = $PEER$ }
+        AND = { is_megacorp = yes has_commercial_pact = $PEER$ }
+        AND = { is_xenophile = yes sh_ratified79 = { PEER = $PEER$ } }
+        AND = { is_pacifist = yes has_non_aggression_pact = $PEER$ }
+        AND = {
+            is_authoritarian = yes
+            has_intel = { who = $PEER$ intel = relative_fleet }
+            NOT = { has_stale_intel = { who = $PEER$ intel = relative_fleet } }
+            relative_power = { who = $PEER$ category = fleet value < equivalent }
+        }
+    }
+    NOT = { sh_anchor79_limit = { PEER = $PEER$ } }
+}

@@ -3,7 +3,7 @@ sihai_local = {
     resource = minerals
     type = expenditure
     category = planets
-    potential = { has_global_flag = sh_runtime40_ready sh_mode30_supply = yes OR = { sh_local_work = yes sh_dev_funding = yes sh_funds28_home = yes } }
+    potential = { has_global_flag = sh_runtime40_ready NOT = { has_country_flag = sh_stellar79 } sh_mode30_supply = yes OR = { sh_local_work = yes sh_dev_funding = yes sh_funds28_home = yes } }
     weight = {
         weight = 0.08
         modifier = { factor = 1.2 sh_posture42_supply = yes has_resource = { type = minerals amount > 300 } }
@@ -28,7 +28,7 @@ sihai_station = {
     resource = minerals
     type = expenditure
     category = stations
-    potential = { has_global_flag = sh_runtime40_ready
+    potential = { has_global_flag = sh_runtime40_ready NOT = { has_country_flag = sh_stellar79 }
         sh_mode30_civil = yes sh_active = yes country_uses_bio_ships = no has_country_flag = sh_scout sh_frontier = yes
         # Independent station funding. Deficit mining and signed projects
         # have separate entries and retain their own emergency gates.
@@ -68,7 +68,7 @@ sihai_retrofit = {
     resource = alloys
     type = expenditure
     category = ship_upgrades
-    potential = { has_global_flag = sh_runtime40_ready
+    potential = { has_global_flag = sh_runtime40_ready NOT = { has_country_flag = sh_stellar79 }
         OR = { sh_mode30_civil = yes sh_mode30_defence = yes }
         sh_active = yes
         OR = { has_country_flag = sh_guard has_country_flag = sh_line_refit }

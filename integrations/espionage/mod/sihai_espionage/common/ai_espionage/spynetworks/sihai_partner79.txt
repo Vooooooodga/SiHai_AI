@@ -1,0 +1,43 @@
+# A separate menu prevents the verification inquiry switching to sabotage.
+sh79_partner_inquiry = {
+    strategy_weight = {
+        base = 0
+        modifier = {
+            has_country_flag = sh79_partner
+            sh79_clear = yes
+            sh78_funded = yes
+            any_relation = {
+                root = { has_country_flag = sh79_peer@prev sh79_same = { PEER = prev } }
+            }
+            OR = {
+                AND = { has_country_flag = sh79_post sh_dispatch_available = yes }
+                any_spynetwork = {
+                    owner = { is_same_value = root has_country_flag = sh79_peer@prev.target }
+                    sh_probe28_station = yes
+                }
+            }
+            weight = 8
+        }
+    }
+    network_weight = {
+        base = 0
+        modifier = {
+            sh79_network = yes
+            OR = {
+                sh_probe28_station = yes
+                AND = {
+                    NOT = { exists = leader }
+                    owner = { has_country_flag = sh79_post sh_dispatch_available = yes }
+                }
+            }
+            weight = 20
+        }
+    }
+    operation_selector = weighted_random_available
+    operations = {
+        operation_gather_information = {
+            operation_policy = sh79_policy_partner
+            target_value = { min = 1 }
+        }
+    }
+}

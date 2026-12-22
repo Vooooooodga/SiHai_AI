@@ -21,7 +21,7 @@ sihai_mat_industry = {
     resource = minerals
     type = expenditure
     category = planets
-    potential = { has_global_flag = sh_runtime40_ready
+    potential = { has_global_flag = sh_runtime40_ready NOT = { has_country_flag = sh_stellar79 }
         sh_mode30_build = yes
         OR = {
             sh_mat_focus = { GOOD = volatile_motes }

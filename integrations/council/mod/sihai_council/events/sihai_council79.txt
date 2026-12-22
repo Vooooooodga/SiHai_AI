@@ -1,0 +1,34 @@
+namespace = sihaicouncil
+
+# ROOT proposed the resolution, FROM is the actual target where applicable.
+# No observer sweep. Retain only the outcome of the proposing AI's own motion.
+country_event = {
+    id = sihaicouncil.1
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = { sh79_floor = yes OR = { sh79_denouncement = yes sh79_sanction = yes } }
+    immediate = {
+        if = {
+            limit = { sh79_denouncement = yes exists = from }
+            remove_country_flag = sh79_rebuff@from
+            log = "SIHAI79 COUNCIL denouncement passed"
+        }
+        else_if = { limit = { sh79_sanction = yes } log = "SIHAI79 COUNCIL sanctions vote passed" }
+    }
+}
+
+country_event = {
+    id = sihaicouncil.2
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = { sh79_floor = yes OR = { sh79_denouncement = yes sh79_sanction = yes } }
+    immediate = {
+        if = {
+            limit = { sh79_denouncement = yes exists = from }
+            remove_country_flag = sh79_rebuff@from
+            set_timed_country_flag = { flag = sh79_rebuff@from days = 720 }
+            log = "SIHAI79 COUNCIL denouncement failed"
+        }
+        else_if = { limit = { sh79_sanction = yes } log = "SIHAI79 COUNCIL sanctions vote failed" }
+    }
+}

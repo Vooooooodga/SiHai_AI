@@ -485,6 +485,7 @@ sh_lab39_viable = {
     has_resource = { type = alloys amount > 250 }
 }
 sh_research_site_ready = {
+    NOT = { has_country_flag = sh_stellar79 }
     NOT = { has_country_flag = sh_lab46_staff_loss }
     sh_bill_safe = yes
     sh_lab39_viable = yes
@@ -492,6 +493,7 @@ sh_research_site_ready = {
     any_owned_colony = { exists = planet planet = { sh_science_site = yes } }
 }
 sh_world_program = {
+    NOT = { has_country_flag = sh_stellar79 }
     OR = {
         sh_staff31_steel = yes
         sh_forge_ready = yes

@@ -294,7 +294,7 @@ def check_scopes(mod, docs, base):
     for file in sorted((common/'on_actions').glob('*.txt')):
         for hook,b,d in blocks(source(file)):
             if not d:
-                for name in re.findall(r'\b(?:sihaiwater|sihaiobs|sihaicovert|sihailoss)\.\d+',b):
+                for name in re.findall(r'\b(?:sihaiwater|sihaiobs|sihaicovert|sihaicouncil|sihaistellar|sihaivassals|sihaipolitics|sihailoss)\.\d+',b):
                     # 4.6.2 actually delivered a ship in the 0.28.32 live run.
                     # Check that contract as well as the fleet in the vanilla comment.
                     if hook == 'on_system_survey':
@@ -526,6 +526,21 @@ def check_scopes(mod, docs, base):
     # A pre-0.27 colony cooldown may still exist when a campaign resumes.
     # The new writer records the observer as well, so retain both distinct keys.
     allowed={('planet','sh_local_rest')}
+    # Core reads these only when the separately packaged Stellar adapter
+    # has installed a short-lived country marker. Verify its real writers.
+    if not (mod/'events/sihai_stellar79.txt').exists():
+        adapter=DEFAULT.parents[1]/'integrations/stellar/mod/sihai_stellar'
+        data='\n'.join(source(f) for f in adapter.rglob('*.txt'))
+        markers=set(re.findall(r'set_timed_country_flag\s*=\s*\{\s*flag\s*=\s*(sh_stellar79|sh_persona79_\w+)\s+days\s*=\s*45\s*\}',data))
+        expected={'sh_stellar79'}|{'sh_persona79_'+x for x in 'science trade bloc friend closed'.split()}
+        if markers!=expected or 'sh_persona79_refresh = yes' not in data:
+            raise ValueError('Missing adapter writers')
+        allowed.update(('country',m) for m in markers)
+    if not (mod/'events/sihai_politics79.txt').exists():
+        path=DEFAULT.parents[1]/'integrations/politics/mod/sihai_politics/events/sihai_politics79.txt'
+        if 'set_timed_country_flag = { flag = sh_dpe79_shock days = 90 }' not in source(path):
+            raise ValueError('Missing political shock writer')
+        allowed.add(('country','sh_dpe79_shock'))
     flag_gap=dynamic or (absent-allowed) or (written-used_flags)
     return bool(problems or side_issues or flag_gap)
 

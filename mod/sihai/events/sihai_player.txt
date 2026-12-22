@@ -70,18 +70,22 @@ country_event = {
         random_list = {
             60 = {
                 modifier = { factor = 1.5 is_xenophile = yes }
+                modifier = { factor = 0 sh_anchor79_limit = { PEER = from } }
+                modifier = { factor = 1.35 sh_anchor79_interest = { PEER = from } }
                 # Another pact or supply update cannot substitute for repairing
                 # the same peer's outstanding transit commitment.
                 modifier = { factor = 1.15 OR = { sh_assured = { PEER = from } sh_rep28_reliable = { PEER = from } } NOT = { sh_credit35 = { PEER = from } } NOT = { sh_gap35_live = { PEER = from } } }
                 # The new direct-credit component adds 0.4 times the tier multiplier.
-                modifier = { factor = 1.600 sh_credit35 = { PEER = from } check_variable = { which = sihai_trust_gain_mult value = 1.5 } }
-                modifier = { factor = 1.500 sh_credit35 = { PEER = from } check_variable = { which = sihai_trust_gain_mult value = 1.25 } }
-                modifier = { factor = 1.400 sh_credit35 = { PEER = from } check_variable = { which = sihai_trust_gain_mult value = 1 } }
-                modifier = { factor = 1.360 sh_credit35 = { PEER = from } check_variable = { which = sihai_trust_gain_mult value = 0.9 } }
-                modifier = { factor = 1.320 sh_credit35 = { PEER = from } check_variable = { which = sihai_trust_gain_mult value = 0.8 } }
-                modifier = { factor = 1.260 sh_credit35 = { PEER = from } check_variable = { which = sihai_trust_gain_mult value = 0.65 } }
-                modifier = { factor = 1.200 sh_credit35 = { PEER = from } check_variable = { which = sihai_trust_gain_mult value = 0.5 } }
+                modifier = { factor = 1.300 sh_credit35 = { PEER = from } check_variable = { which = sihai_trust_gain_mult value = 1.5 } }
+                modifier = { factor = 1.250 sh_credit35 = { PEER = from } check_variable = { which = sihai_trust_gain_mult value = 1.25 } }
+                modifier = { factor = 1.200 sh_credit35 = { PEER = from } check_variable = { which = sihai_trust_gain_mult value = 1 } }
+                modifier = { factor = 1.180 sh_credit35 = { PEER = from } check_variable = { which = sihai_trust_gain_mult value = 0.9 } }
+                modifier = { factor = 1.160 sh_credit35 = { PEER = from } check_variable = { which = sihai_trust_gain_mult value = 0.8 } }
+                modifier = { factor = 1.130 sh_credit35 = { PEER = from } check_variable = { which = sihai_trust_gain_mult value = 0.65 } }
+                modifier = { factor = 1.100 sh_credit35 = { PEER = from } check_variable = { which = sihai_trust_gain_mult value = 0.5 } }
                 modifier = { factor = 1.55 sh_pass37_interest = { PEER = from } }
+                modifier = { factor = 0.4 sh_contested79 = { PEER = from } }
+                modifier = { factor = 0 sh_reserve79 = { PEER = from } }
                 modifier = { factor = 0.55 sh_pass37_security = yes NOT = { has_defensive_pact = from } }
                 modifier = { factor = 0.65 has_country_flag = sh_aim31_home }
                 modifier = { factor = 0.6 is_xenophobe = yes }

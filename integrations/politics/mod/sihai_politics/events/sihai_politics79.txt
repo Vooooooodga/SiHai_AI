@@ -1,0 +1,90 @@
+namespace = sihaipolitics
+
+# Observe only this empire's event consequences. No external event,
+# modifier or scripted trigger reference. DPE's global flag can survive
+# removal or be present in an old campaign: never act on the first sample.
+country_event = {
+    id = sihaipolitics.1
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = {
+        has_global_flag = dynamic_political_events_active
+        sh_028_active = yes
+        is_gestalt = no
+    }
+    immediate = {
+        # An observation gap starts a new baseline. War, invalidated
+        # evidence and cooldown suppress the response, not the observation.
+        if = {
+            limit = {
+                has_country_flag = sh_dpe79_baseline
+                is_at_war = no
+                NOT = { has_country_flag = sh_dpe79_rest }
+                OR = {
+                    # cc_xeno_clashes.31 and its alternate militia outcomes.
+                    AND = {
+                        has_country_flag = cc_xeno_clashes_militia_formed
+                        NOT = { has_country_flag = sh_dpe79_militia }
+                    }
+                    # DPE conspiracy .22/.24/.25; never react to a closed case.
+                    AND = {
+                        has_country_flag = dpe_uncovered_authoritarian_conspiracy
+                        NOR = {
+                            has_country_flag = dpe_authoritarian_conspiracy_chain_ended
+                            has_country_flag = sh_dpe79_plot
+                        }
+                    }
+                    # .1.B accepts extra fleet expenditure. Only a current
+                    # capacity strain makes it a domestic spending shock.
+                    AND = {
+                        has_country_flag = dpe_navy_might_demand_more
+                        NOT = { has_country_flag = sh_dpe79_navy }
+                        used_naval_capacity_percent >= 0.95
+                    }
+                    # The scandal is not proof of guilt. Require a second
+                    # symptom in our own unoccupied capital.
+                    AND = {
+                        has_country_flag = dpe_recent_corruption_scandal
+                        NOT = { has_country_flag = sh_dpe79_scandal }
+                        exists = capital_scope
+                        capital_scope = {
+                            is_controlled_by = root
+                            is_occupied_flag = no
+                            is_under_colonization = no
+                            OR = { planet_stability < 45 planet_crime >= 50 }
+                        }
+                    }
+                }
+            }
+            # The core's monthly arbiter owns recovery, war priorities
+            # and return to normal. Do not write mode or budget here.
+            set_timed_country_flag = { flag = sh_dpe79_shock days = 90 }
+            set_timed_country_flag = { flag = sh_dpe79_rest days = 360 }
+            log = "SIHAI79 DPE domestic shock \\[Root.GetName]"
+        }
+        # Snapshot positive observations only. Never renew the upstream
+        # flags: their 5-80 year durations must not lock the AI in recovery.
+        remove_country_flag = sh_dpe79_baseline
+        set_timed_country_flag = { flag = sh_dpe79_baseline days = 45 }
+        remove_country_flag = sh_dpe79_militia
+        remove_country_flag = sh_dpe79_plot
+        remove_country_flag = sh_dpe79_navy
+        remove_country_flag = sh_dpe79_scandal
+        if = {
+            limit = { has_country_flag = cc_xeno_clashes_militia_formed }
+            set_timed_country_flag = { flag = sh_dpe79_militia days = 45 }
+        }
+        if = {
+            limit = { has_country_flag = dpe_uncovered_authoritarian_conspiracy }
+            set_timed_country_flag = { flag = sh_dpe79_plot days = 45 }
+        }
+        if = {
+            limit = { has_country_flag = dpe_navy_might_demand_more }
+            set_timed_country_flag = { flag = sh_dpe79_navy days = 45 }
+        }
+        if = {
+            limit = { has_country_flag = dpe_recent_corruption_scandal }
+            set_timed_country_flag = { flag = sh_dpe79_scandal days = 45 }
+        }
+    }
+}

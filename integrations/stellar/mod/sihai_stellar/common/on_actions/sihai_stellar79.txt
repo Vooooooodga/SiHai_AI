@@ -1,0 +1,4 @@
+# Stellar AI 0.21.8 publishes this hook on each managed country's turn.
+on_stellarai_strategic_refresh = {
+    events = { sihaistellar.1 }
+}

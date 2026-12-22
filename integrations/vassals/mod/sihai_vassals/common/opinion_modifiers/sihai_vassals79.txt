@@ -1,0 +1,4 @@
+shv79_defence = {
+    opinion = { base = 4 }
+    decay = { base = 1 }
+}

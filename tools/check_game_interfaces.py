@@ -1099,11 +1099,13 @@ def check_reports(base, local, events, links, ids, docs):
         'has_country_flag = sh_start has_country_flag = sh_campaign_028 '
         'NOR = { has_country_flag = sh_retired has_country_flag = sihai_l3_initial_ai has_country_flag = sihai_l4_initial }'),
         'Review local-only session and enrollment')
+    stellar_gate = 'NOT = { has_country_flag = sh_stellar79 } '
     for name,(resource,category,weight) in local45.items():
+        guard = stellar_gate if category == 'ships' else ""
         key = 'sihai_local45_'+name
         expect(budget[key] == (
             f'resource = {resource} type = expenditure category = {category} '
-            f'potential = {{ sh_local45_gate = yes sh_local45_{name} = yes }} '
+            f'potential = {{ {guard}sh_local45_gate = yes sh_local45_{name} = yes }} '
             f'weight = {{ weight = {weight} }}'), 'Review local-only bid '+key)
     expect(triggers['sh_local45_buffer'].endswith('sh_local45_short = yes')
            and triggers['sh_local45_defend'].endswith('sh_local45_danger = yes sh_local45_short = no')
@@ -1117,16 +1119,33 @@ def check_reports(base, local, events, links, ids, docs):
                'sh_local45_danger = no sh_local45_short = no')), 'Review local-only priority order')
     budget = {key:rule for key,rule in budget.items()
               if key not in {'sihai_local45_'+name for name in local45}}
+    # Only shared budget pairs yield to Stellar. Validate this gate before
+    # comparing eligibility mirrors, which intentionally omit the common gate.
+    shared79 = {
+        'minerals': {'planets','stations','colonies','armies'},
+        'alloys': {'ships','ship_upgrades','buffer','megastructures','colonies','starbases','megastructures_habitat'},
+        'food': {'ships','ship_upgrades','colonies','armies'},
+        'energy': {'colonies'}, 'consumer_goods': {'colonies'},
+    }
+    delegated = set()
     for key, rule in budget.items():
         potentials = [compact(b) for k,b,d in blocks(rule) if k == 'potential' and not d]
         expect(len(potentials)==1 and potentials[0].startswith('has_global_flag = sh_runtime40_ready '),
                'Missing single runtime gate '+key)
         gate = potentials[0]
+        resource,category = (re.search(r'\b'+field+r' = (\w+)', rule)[1] for field in ('resource','category'))
+        if category in shared79.get(resource,set()):
+            delegated.add(key)
+            expect(gate.startswith('has_global_flag = sh_runtime40_ready '+stellar_gate)
+                   and rule.count('sh_stellar79') == 1, 'Missing Stellar budget guard '+key)
+        else:
+            expect('sh_stellar79' not in rule, 'Unexpected Stellar budget guard '+key)
         if key == 'sihai_science_reserve':
             expect('sh_bill_safe = yes' in gate and 'sh_mode30_build = yes' in triggers['sh_bill_safe']
                    and 'sh_bill41_aligned = yes' in triggers['sh_bill_safe'], 'Science reserve lost project or state gate')
         else:
             expect('sh_mode30_' in gate, 'Missing state gate '+key)
+    expect(len(delegated) == 35, 'Review delegated budget count')
     expect(len(budget) == 60, 'Review new budget permissions')
     for key, rule in budget.items():
         if 'sh_dispatch28_budget' in rule:
@@ -1150,6 +1169,46 @@ def check_reports(base, local, events, links, ids, docs):
         ref = re.search(r'\bid\s*=\s*sihaiwater\.(\d+)\b', body)
         if ref:
             bodies[int(ref[1])] = compact(body)
+    # Native policy and supplier actions stay available under the optional
+    # economic overlay. Check gates against the actual options and callback.
+    for key in ('sh_staff28_room','sh_ore28_case','sh_ore28_funds','sh_sup_opportunity',
+                'sh_research_site_ready','sh_world_program'):
+        expect(triggers[key].startswith(stellar_gate),'Review delegated action '+key)
+    for key,scope in [('sh_ore28_start','owner'),('sh_ore28_result','from'),('sh_ore28_reconsider','from'),
+                      ('sh_specialise_world','root'),('sh_redirect_world','root')]:
+        expect(effects[key].count(scope+' = { '+stellar_gate)==(2 if key=='sh_ore28_start' else 1),
+               'Review delegated colony scope '+key)
+    expect('limit = { '+stellar_gate+'sh_sup_budget = yes sh_sup_due = yes }' in effects['sh_sup_assess']
+           and 'limit = { '+stellar_gate+'sh_return29_affordable = yes }' in effects['sh_return29_compare'],
+           'Review delegated trade policy switches')
+    stance = read(base/'policies'/'00_policies.txt').split('diplomatic_stance = {',1)[1]
+    expect('sh_domestic79_hearing = yes sh_bill_safe = yes OR = { sh_show79 = yes sh_retreat79 = yes } } log = sh_court79 = yes'
+           in bodies[142] and 'can_change_policy = diplomatic_stance' in triggers['sh_domestic79_hearing']
+           and 'set_policy = { policy = diplomatic_stance option = $STANCE$ cooldown = yes }' in effects['sh_execute_stance']
+           and 'flag = sh_court79_rest days = 360' in effects['sh_court79'], 'Review domestic stance review')
+    for gate,option in [('sh_show79','diplo_stance_belligerent'),('sh_retreat79','diplo_stance_isolationist')]:
+        expect('name = "'+option+'"' in stance
+               and 'can_set_policy = { policy = diplomatic_stance option = '+option+' }' in triggers[gate]
+               and 'factor = 0 '+gate+' = no' in effects['sh_court79']
+               and 'sh_execute_stance = { STANCE = '+option+' }' in effects['sh_court79']
+               and 'has_country_flag = sh_switched_'+option+' has_policy_flag = '+option in bodies[151],
+               'Review guarded stance '+option)
+    intel = ' = { who = from intel = intel_economy_relative_power }'
+    expect('intel_economy_relative_power' in folder(base/'intel_categories')
+           and 'has_intel'+intel+' NOT = { has_stale_intel'+intel+' }' in triggers['sh_margin79_peer']
+           and 'has_country_flag = sh_margin79_rest' in triggers['sh_margin79_peer'],
+           'Review supplier competition evidence')
+    for num,gate,surplus in [(4,'sh_margin79_minerals','sh_surplus'), (182,'sh_margin79_initial','sh_vendor_surplus')]:
+        expect(surplus+' = yes' in triggers[gate] and 'sh_margin79_peer = yes' in triggers[gate]
+               and 'factor = 0.5 '+gate+' = yes sh_rep28_reliable = { PEER = from }' in bodies[num]
+               and 'flag = sh_margin79_rest days = 1080' in bodies[num], 'Review supplier refusal '+gate)
+    expect('flag = sh_margin79_initial_deep days = 115' in effects['sh_store_question']
+           and 'has_country_flag = sh_margin79_initial_deep sh_offer_still_holds = yes sh_margin79_deep = no sh_margin79_peer = yes'
+           in triggers['sh_margin79_contracted']
+           and 'factor = 0 sh_margin79_contracted = no } modifier = { factor = 0 sh_quote67_reserve = yes }' in bodies[195]
+           and 'flag = sh_withheld@from days = 1080 } from = { country_event = { id = sihaiwater.197 days = 8 scopes = { from = root } } }'
+           in bodies[195], 'Review supplier withdrawal receipt')
+    print('Stellar budget guards:',len(delegated),'native and 2 fallback. Two stance options and three supplier decisions checked.')
     # Each additional bid must exclude every eligible predecessor, including
     # when the immediately preceding one was itself excluded.
     ranks = """sihai_muster30_alloys sihai_plan_aid_alloys sihai_ready sihai_dispatch_alloys sh_refit28_build_alloys sihai_mask_alloy_ships
@@ -1172,11 +1231,14 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
            {frozenset(line.split()) for line in ranks}, 'Review shared budget categories')
     for line in ranks:
         order = line.split()
+        expect(len({key in delegated for key in order}) == 1, 'Mixed Stellar permissions in '+line)
         prior = []
         for key in order:
             gate, = [compact(b) for k,b,d in blocks(budget[key]) if not d and k=='potential']
             # Every member independently checks the single-player campaign flag.
             gate = gate.removeprefix('has_global_flag = sh_runtime40_ready ')
+            if key in delegated:
+                gate = gate.removeprefix(stellar_gate)
             suffix = ' NOR = { '+' '.join(prior)+' }' if prior else ''
             expect(gate.endswith(suffix) and gate.count('sh_bid33_') == sum(x.startswith('sh_bid33_') for x in prior),
                    'Missing or extra spending veto '+key)
@@ -3033,6 +3095,7 @@ def check_economic_plans(base, local):
     # Match every token in these two additive files, including scalars
     # outside a subplan that could accidentally change a vanilla tier.
     pattern = re.compile(r'subplan = \{ set_name = "(sihai_\w+)" potential = \{ has_global_flag = sh_runtime40_ready '
+                         r'NOT = \{ has_country_flag = sh_stellar79 \} '
                          r'(sh_target_\w+ = yes|sh_mat_focus = \{ GOOD = \w+ \}) '
                          r'\} focus = \{ ((?:\w+ = [1-9]\d* )+)\} \}')
     for path in sorted((local/'economic_plans').glob('*.txt')):
@@ -3197,7 +3260,8 @@ def check_extraction(base, local, docs):
         expect(text.count(step)==n==text.count('sh_ore28_develop = yes'), 'Mining budget must be rechecked')
     require(defs(read(path/'sihai_market.txt'))['sh_inquiry28_local'],'sh_staff28_site = { JOB = miner MIN = 1 }')
     require(read(evt/'sihai_strategy.txt'),'sh_staff28_room = yes } sh_staff28_civil = yes',
-            'sh_free = yes NOT = { has_country_flag = sh_local_lock } } sh_choose_industry = yes')
+            'is_gestalt = yes } if = { limit = { NOT = { has_country_flag = sh_stellar79 } } sh_collective_industry = yes }',
+            'sh_free = yes NOT = { has_country_flag = sh_stellar79 } NOT = { has_country_flag = sh_local_lock } } sh_choose_industry = yes')
     for resource,watch in [('energy','power'),('food','food'),('consumer_goods','goods')]:
         require(employ['sh_staff28_civil'],'has_country_flag = sh_make_'+resource,
                 'has_country_flag = sh_watch_'+watch, 'sh_tight_'+resource+' = yes',
@@ -3235,7 +3299,7 @@ def check_extraction(base, local, docs):
             'clear_variable = sh_staff28_before')
     expect(job.count('set_timed_country_flag = { flag = sh_local_lock days = 730 }')==1,'Only an observed increase earns a long lock')
     evaluate=compact(employ['sh_staff28_evaluate'])
-    require(evaluate,'owner = { sh_mode30_supply = yes sh_task290_live = no sh_task290_busy = no }',
+    require(evaluate,'owner = { NOT = { has_country_flag = sh_stellar79 } sh_mode30_supply = yes sh_task290_live = no sh_task290_busy = no }',
             'owner = { NOT = { has_country_flag = sh_dev_live } }',
             'has_carrier_flag = sh_dev_site@owner has_carrier_flag = sh_ore28_tracked@owner has_carrier_flag = sh_ore28_review@owner')
     ordered(evaluate,'trigger = num_assigned_jobs','limit = { is_variable_set = sh_staff28_before }',

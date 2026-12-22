@@ -1,0 +1,145 @@
+# A low-priority AI inquiry. Read the core watch without renewing it.
+# sh78_funded checks the current budget and survival state independently.
+sh79_clear = {
+    is_difficulty >= 2
+    NOR = {
+        has_country_flag = sh78_window
+        has_country_flag = sh_horizon
+        has_country_flag = sh_dispatch
+        has_country_flag = sh_probe_receipt
+        has_country_flag = sh_spent
+        has_country_flag = sh_hit_unknown
+        has_country_flag = sh_notice
+    }
+}
+
+# Suspicion is a reason for verification, never an attribution. The
+# commercial/academic route cannot open a dossier on an unwatched player.
+# No comparison of a neighbour's hidden resources, army or intentions.
+sh79_motive = {
+    OR = {
+        AND = {
+            has_valid_civic = civic_shadow_council
+            OR = {
+                has_country_flag = sh_watch79@$PEER$
+                has_research_agreement = $PEER$
+                has_commercial_pact = $PEER$
+            }
+        }
+        AND = {
+            has_valid_civic = civic_cutthroat_politics
+            OR = { has_country_flag = sh_watch79@$PEER$ has_embassy = $PEER$ }
+            OR = {
+                has_stale_intel = { who = $PEER$ intel = relative_fleet }
+                has_non_aggression_pact = $PEER$
+                has_country_flag = sh_aim31_exchange
+            }
+        }
+        # Criminal enterprises need no commercial pact. Require an
+        # observed anomaly or a diplomatic foothold in a trade strategy.
+        AND = {
+            has_valid_civic = civic_criminal_heritage
+            OR = {
+                has_country_flag = sh_watch79@$PEER$
+                AND = { has_embassy = $PEER$ has_country_flag = sh_aim31_exchange }
+            }
+        }
+        AND = {
+            is_xenophobe = yes
+            OR = { has_country_flag = sh_watch79@$PEER$ has_country_flag = sh_aim31_edge }
+            OR = {
+                has_closed_borders = $PEER$
+                has_stale_intel = { who = $PEER$ intel = relative_fleet }
+            }
+        }
+    }
+}
+
+# Observer country, PEER is the neighbour. A democratic review or
+# pacifist cabinet needs a lapsed report, not just a blank dossier.
+sh79_interest = {
+    OR = {
+        $PEER$ = { sh_028_active = yes }
+        AND = {
+            has_country_flag = sh_watch79@$PEER$
+            $PEER$ = { sh_player28 = yes }
+        }
+    }
+    $PEER$ = { has_communications = prev }
+    has_communications = $PEER$
+    is_neighbor_of = $PEER$
+    NOR = {
+        has_intel = { who = $PEER$ intel = relative_fleet }
+        has_country_flag = sh79_defer@$PEER$
+        has_country_flag = sh_cancel@$PEER$
+        has_country_flag = sh_empty@$PEER$
+        has_country_flag = sh_incoming_claim@$PEER$
+        has_claim = $PEER$
+        has_rival = $PEER$
+        has_truce = $PEER$
+        has_defensive_pact = $PEER$
+        is_in_federation_with = $PEER$
+        sh_disputed = { PEER = $PEER$ }
+        sh_sensitive_link = { PEER = $PEER$ }
+    }
+    OR = {
+        has_stale_intel = { who = $PEER$ intel = relative_fleet }
+        AND = {
+            is_democratic_authority = no
+            is_pacifist = no
+            NOT = { has_valid_civic = civic_parliamentary_system }
+        }
+    }
+    OR = {
+        sh79_motive = { PEER = $PEER$ }
+        AND = {
+            has_commercial_pact = $PEER$
+            OR = {
+                is_megacorp = yes
+                has_valid_civic = civic_merchant_guilds
+                AND = { has_country_flag = sh_aim31_exchange is_oligarchic_authority = yes }
+            }
+        }
+        AND = {
+            has_research_agreement = $PEER$
+            OR = {
+                has_valid_civic = civic_technocracy
+                AND = { has_country_flag = sh_aim31_lab is_materialist = yes }
+            }
+        }
+    }
+}
+
+# Do not transfer an ongoing mandate to a new controller after a switch.
+sh79_same = {
+    has_country_flag = sh79_peer@$PEER$
+    OR = {
+        AND = { has_country_flag = sh79_human@$PEER$ $PEER$ = { sh_player28 = yes } }
+        AND = { NOT = { has_country_flag = sh79_human@$PEER$ } $PEER$ = { sh_028_active = yes } }
+    }
+    sh79_interest = { PEER = $PEER$ }
+}
+
+# Already staffed, including a network not yet strong enough to spend.
+sh79_staffed = {
+    sh_probe28_station = yes
+    is_running_espionage_operation = no
+    owner = {
+        sh79_clear = yes
+        sh79_interest = { PEER = prev.target }
+    }
+}
+
+# Network scope. The same pair and interest must survive to execution.
+# A prospective network can be scored without a leader, never funded.
+sh79_network = {
+    exists = owner
+    exists = target
+    owner = {
+        has_country_flag = sh79_partner
+        sh79_clear = yes
+        sh78_funded = yes
+        sh79_same = { PEER = prev.target }
+    }
+    is_running_espionage_operation = no
+}

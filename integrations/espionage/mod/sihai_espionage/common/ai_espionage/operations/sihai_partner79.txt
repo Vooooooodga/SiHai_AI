@@ -1,0 +1,13 @@
+# No grant. EED gather_information still charges influence and energy.
+sh79_policy_partner = {
+    weight = {
+        base = 0
+        modifier = {
+            sh79_network = yes
+            sh_probe28_station = yes
+            is_spynetwork_level >= 10
+            has_available_spy_power >= 10
+            weight = 15
+        }
+    }
+}

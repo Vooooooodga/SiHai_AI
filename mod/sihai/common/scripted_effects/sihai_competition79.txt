@@ -1,0 +1,25 @@
+# A single decision instead of independent changes. The vanilla stance
+# switch and price are shared with the original diplomatic project path.
+sh_court79 = {
+    random_list = {
+        32 = {
+            modifier = { factor = 0 sh_show79 = no }
+            modifier = { factor = 1.5 is_fanatic_militarist = yes }
+            modifier = { factor = 1.5 has_valid_civic = civic_distinguished_admiralty }
+            modifier = { factor = 1.25 has_valid_civic = civic_citizen_service }
+            modifier = { factor = 0.5 has_country_flag = sh_bill_civic }
+            sh_execute_stance = { STANCE = diplo_stance_belligerent }
+        }
+        28 = {
+            modifier = { factor = 0 sh_retreat79 = no }
+            modifier = { factor = 1.5 is_fanatic_xenophobe = yes }
+            modifier = { factor = 1.25 has_valid_civic = civic_police_state }
+            modifier = { factor = 1.4 is_pacifist = yes }
+            sh_execute_stance = { STANCE = diplo_stance_isolationist }
+        }
+        45 = {
+            set_timed_country_flag = { flag = sh_court79_rest days = 360 }
+            log = "SIHAI79 STANCE retained"
+        }
+    }
+}

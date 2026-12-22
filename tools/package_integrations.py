@@ -5,7 +5,8 @@ import re
 from zipfile import ZipFile
 from package import ROOT, build_zip, ordinary, sources
 
-ADDONS={'espionage':'sihai_espionage','council':'sihai_council'}
+ADDONS={'espionage':'sihai_espionage','council':'sihai_council','stellar':'sihai_stellar',
+        'vassals':'sihai_vassals','politics':'sihai_politics'}
 
 
 def assemble(folder, name, version):
@@ -18,7 +19,9 @@ def assemble(folder, name, version):
             continue
         ordinary(path)
         key=path.relative_to(root).as_posix()
-        if key not in ('mod/'+name+'.mod','mod/'+name+'/descriptor.mod') and not (
+        language=any(key==f'mod/{name}/localisation/{lang}/{name}79_l_{lang}.yml'
+                     for lang in ('english','simp_chinese'))
+        if not language and key not in ('mod/'+name+'.mod','mod/'+name+'/descriptor.mod') and not (
                 key.startswith('mod/'+name+'/') and path.suffix=='.txt'
                 and re.fullmatch(r'(?:zz_)?sihai_[a-z0-9_]+\.txt',path.name)):
             raise ValueError(key)

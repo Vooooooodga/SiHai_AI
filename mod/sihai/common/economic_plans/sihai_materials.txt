@@ -2,102 +2,102 @@
 basic_economy_plan = {
     subplan = {
         set_name = "sihai_mat_basic_volatile_motes"
-        potential = { has_global_flag = sh_runtime40_ready sh_mat_focus = { GOOD = volatile_motes } }
+        potential = { has_global_flag = sh_runtime40_ready NOT = { has_country_flag = sh_stellar79 } sh_mat_focus = { GOOD = volatile_motes } }
         focus = { volatile_motes = 1 }
     }
     subplan = {
         set_name = "sihai_mat_basic_exotic_gases"
-        potential = { has_global_flag = sh_runtime40_ready sh_mat_focus = { GOOD = exotic_gases } }
+        potential = { has_global_flag = sh_runtime40_ready NOT = { has_country_flag = sh_stellar79 } sh_mat_focus = { GOOD = exotic_gases } }
         focus = { exotic_gases = 1 }
     }
     subplan = {
         set_name = "sihai_mat_basic_rare_crystals"
-        potential = { has_global_flag = sh_runtime40_ready sh_mat_focus = { GOOD = rare_crystals } }
+        potential = { has_global_flag = sh_runtime40_ready NOT = { has_country_flag = sh_stellar79 } sh_mat_focus = { GOOD = rare_crystals } }
         focus = { rare_crystals = 1 }
     }
 }
 intermediate_economy_plan = {
     subplan = {
         set_name = "sihai_mat_intermediate_volatile_motes"
-        potential = { has_global_flag = sh_runtime40_ready sh_mat_focus = { GOOD = volatile_motes } }
+        potential = { has_global_flag = sh_runtime40_ready NOT = { has_country_flag = sh_stellar79 } sh_mat_focus = { GOOD = volatile_motes } }
         focus = { volatile_motes = 1 }
     }
     subplan = {
         set_name = "sihai_mat_intermediate_exotic_gases"
-        potential = { has_global_flag = sh_runtime40_ready sh_mat_focus = { GOOD = exotic_gases } }
+        potential = { has_global_flag = sh_runtime40_ready NOT = { has_country_flag = sh_stellar79 } sh_mat_focus = { GOOD = exotic_gases } }
         focus = { exotic_gases = 1 }
     }
     subplan = {
         set_name = "sihai_mat_intermediate_rare_crystals"
-        potential = { has_global_flag = sh_runtime40_ready sh_mat_focus = { GOOD = rare_crystals } }
+        potential = { has_global_flag = sh_runtime40_ready NOT = { has_country_flag = sh_stellar79 } sh_mat_focus = { GOOD = rare_crystals } }
         focus = { rare_crystals = 1 }
     }
 }
 advanced_economy_plan = {
     subplan = {
         set_name = "sihai_mat_advanced_volatile_motes"
-        potential = { has_global_flag = sh_runtime40_ready sh_mat_focus = { GOOD = volatile_motes } }
+        potential = { has_global_flag = sh_runtime40_ready NOT = { has_country_flag = sh_stellar79 } sh_mat_focus = { GOOD = volatile_motes } }
         focus = { volatile_motes = 2 }
     }
     subplan = {
         set_name = "sihai_mat_advanced_exotic_gases"
-        potential = { has_global_flag = sh_runtime40_ready sh_mat_focus = { GOOD = exotic_gases } }
+        potential = { has_global_flag = sh_runtime40_ready NOT = { has_country_flag = sh_stellar79 } sh_mat_focus = { GOOD = exotic_gases } }
         focus = { exotic_gases = 2 }
     }
     subplan = {
         set_name = "sihai_mat_advanced_rare_crystals"
-        potential = { has_global_flag = sh_runtime40_ready sh_mat_focus = { GOOD = rare_crystals } }
+        potential = { has_global_flag = sh_runtime40_ready NOT = { has_country_flag = sh_stellar79 } sh_mat_focus = { GOOD = rare_crystals } }
         focus = { rare_crystals = 2 }
     }
 }
 mature_economy_plan = {
     subplan = {
         set_name = "sihai_mat_mature_volatile_motes"
-        potential = { has_global_flag = sh_runtime40_ready sh_mat_focus = { GOOD = volatile_motes } }
+        potential = { has_global_flag = sh_runtime40_ready NOT = { has_country_flag = sh_stellar79 } sh_mat_focus = { GOOD = volatile_motes } }
         focus = { volatile_motes = 2 }
     }
     subplan = {
         set_name = "sihai_mat_mature_exotic_gases"
-        potential = { has_global_flag = sh_runtime40_ready sh_mat_focus = { GOOD = exotic_gases } }
+        potential = { has_global_flag = sh_runtime40_ready NOT = { has_country_flag = sh_stellar79 } sh_mat_focus = { GOOD = exotic_gases } }
         focus = { exotic_gases = 2 }
     }
     subplan = {
         set_name = "sihai_mat_mature_rare_crystals"
-        potential = { has_global_flag = sh_runtime40_ready sh_mat_focus = { GOOD = rare_crystals } }
+        potential = { has_global_flag = sh_runtime40_ready NOT = { has_country_flag = sh_stellar79 } sh_mat_focus = { GOOD = rare_crystals } }
         focus = { rare_crystals = 2 }
     }
 }
 endgame_economy_plan = {
     subplan = {
         set_name = "sihai_mat_endgame_volatile_motes"
-        potential = { has_global_flag = sh_runtime40_ready sh_mat_focus = { GOOD = volatile_motes } }
+        potential = { has_global_flag = sh_runtime40_ready NOT = { has_country_flag = sh_stellar79 } sh_mat_focus = { GOOD = volatile_motes } }
         focus = { volatile_motes = 3 }
     }
     subplan = {
         set_name = "sihai_mat_endgame_exotic_gases"
-        potential = { has_global_flag = sh_runtime40_ready sh_mat_focus = { GOOD = exotic_gases } }
+        potential = { has_global_flag = sh_runtime40_ready NOT = { has_country_flag = sh_stellar79 } sh_mat_focus = { GOOD = exotic_gases } }
         focus = { exotic_gases = 3 }
     }
     subplan = {
         set_name = "sihai_mat_endgame_rare_crystals"
-        potential = { has_global_flag = sh_runtime40_ready sh_mat_focus = { GOOD = rare_crystals } }
+        potential = { has_global_flag = sh_runtime40_ready NOT = { has_country_flag = sh_stellar79 } sh_mat_focus = { GOOD = rare_crystals } }
         focus = { rare_crystals = 3 }
     }
 }
 beyond_endgame_economy_plan = {
     subplan = {
         set_name = "sihai_mat_beyond_endgame_volatile_motes"
-        potential = { has_global_flag = sh_runtime40_ready sh_mat_focus = { GOOD = volatile_motes } }
+        potential = { has_global_flag = sh_runtime40_ready NOT = { has_country_flag = sh_stellar79 } sh_mat_focus = { GOOD = volatile_motes } }
         focus = { volatile_motes = 3 }
     }
     subplan = {
         set_name = "sihai_mat_beyond_endgame_exotic_gases"
-        potential = { has_global_flag = sh_runtime40_ready sh_mat_focus = { GOOD = exotic_gases } }
+        potential = { has_global_flag = sh_runtime40_ready NOT = { has_country_flag = sh_stellar79 } sh_mat_focus = { GOOD = exotic_gases } }
         focus = { exotic_gases = 3 }
     }
     subplan = {
         set_name = "sihai_mat_beyond_endgame_rare_crystals"
-        potential = { has_global_flag = sh_runtime40_ready sh_mat_focus = { GOOD = rare_crystals } }
+        potential = { has_global_flag = sh_runtime40_ready NOT = { has_country_flag = sh_stellar79 } sh_mat_focus = { GOOD = rare_crystals } }
         focus = { rare_crystals = 3 }
     }
 }

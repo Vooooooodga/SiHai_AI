@@ -1,0 +1,23 @@
+namespace = sihaistellar
+
+# Accept only the current country's live refresh. Never trust stellarai_loaded
+# from an old save. Do not read last month's rival or strength assessments.
+country_event = {
+    id = sihaistellar.1
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = {
+        sh_028_active = yes
+        is_nomadic = no
+        NOT = { has_origin = origin_nomadic_purger }
+    }
+    immediate = {
+        if = {
+            limit = { NOT = { has_country_flag = sh_stellar79 } }
+            log = "SIHAI79 STELLAR planning active [Root.GetName]"
+        }
+        remove_country_flag = sh_stellar79
+        set_timed_country_flag = { flag = sh_stellar79 days = 45 }
+        sh_persona79_refresh = yes
+    }
+}

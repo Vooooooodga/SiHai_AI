@@ -34,8 +34,8 @@ sh_gate_decide = {
     set_timed_country_flag = { flag = sh_gate_rest days = 360 }
     random_list = {
         40 = {
-            modifier = { factor = 1.25 OR = { has_ai_personality = federation_builders has_ai_personality = peaceful_traders sh_direction34_exchange_civic = yes } }
-            modifier = { factor = 0.6 OR = { has_ai_personality = xenophobic_isolationists has_valid_civic = civic_nationalistic_zeal } }
+            modifier = { factor = 1.25 OR = { sh_style79_bloc = yes sh_style79_trade = yes sh_direction34_exchange_civic = yes } }
+            modifier = { factor = 0.6 OR = { sh_style79_closed = yes has_valid_civic = civic_nationalistic_zeal } }
             modifier = { factor = 1.35 has_country_flag = sh_aim31_exchange }
             modifier = { factor = 0.55 OR = { has_country_flag = sh_aim31_home has_country_flag = sh_aim31_edge } }
             modifier = { factor = 0.95 has_country_flag = sh_temper31_careful }
@@ -45,6 +45,8 @@ sh_gate_decide = {
             # effect of our own previous presence on this specific border.
             modifier = { factor = 1.35 sh_route67_protect = yes from = { NOT = { has_closed_borders = root } } }
             modifier = { factor = 0.5 sh_route67_leverage = yes }
+            modifier = { factor = 0.4 sh_contested79 = { PEER = from } }
+            modifier = { factor = 0 sh_reserve79 = { PEER = from } }
             modifier = {
                 factor = 1.15
                 OR = {

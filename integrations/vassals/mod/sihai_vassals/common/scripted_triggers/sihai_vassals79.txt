@@ -1,0 +1,82 @@
+# Country. No additional stock checks on the other party.
+shv79_voice = {
+    sh_028_active = yes
+    is_nomadic = no
+    NOT = { has_country_flag = sh_reset }
+}
+shv79_trader = {
+    OR = { has_authority = auth_corporate has_valid_civic = civic_merchant_guilds }
+}
+# Agreement. ROOT is always the subject. An existing commercial treaty
+# makes independent trade meaningful. A voting restriction alone does not
+# prohibit commerce.
+shv79_protest = {
+    OR = {
+        AND = {
+            root = {
+                OR = { is_egalitarian = yes is_xenophobe = yes }
+                has_loyalty < 0
+                has_monthly_loyalty < 0
+            }
+            has_term_value = { term = subject_integration value = subject_can_be_integrated }
+        }
+        AND = {
+            root = { shv79_trader = yes has_monthly_loyalty < 0 }
+            has_term_value = { term = subject_diplomacy value = subject_can_not_do_diplomacy }
+            has_term_value = { term = subject_expand value = subject_cannot_expand }
+        }
+        AND = {
+            root = { has_authority = auth_democratic has_valid_civic = civic_parliamentary_system }
+            has_term_value = { term = subject_diplomacy value = subject_can_do_diplomacy_but_not_vote }
+            root = { is_galactic_community_member = yes }
+        }
+    }
+}
+shv79_repair = {
+    root = { has_loyalty < 0 }
+    has_term_value = { term = subject_integration value = subject_can_not_be_integrated }
+    OR = {
+        AND = {
+            root = { shv79_trader = yes num_commercial_pacts > 0 }
+            has_term_value = { term = subject_diplomacy value = subject_can_do_diplomacy }
+            has_term_value = { term = subject_expand value = subject_can_expand }
+        }
+        AND = {
+            root = { is_materialist = yes OR = { has_valid_civic = civic_technocracy has_country_flag = sh_aim31_lab } }
+            has_term_value = { term = subject_sensors value = subject_gets_sensors }
+            has_term_value = { term = subject_diplomacy value = subject_can_do_diplomacy }
+        }
+    }
+}
+# A common defensive war is visible to both parties. It proves neither
+# arrival nor combat. Never treat an offensive war as defensive assistance.
+shv79_together = {
+    sh_subject78_defence = yes
+    OR = {
+        has_term_value = { term = joins_overlord_wars value = joins_overlord_wars_defensive }
+        has_term_value = { term = joins_overlord_wars value = joins_overlord_wars_all }
+    }
+    root = {
+        any_war = {
+            is_war_participant = { who = root side = defenders }
+            is_war_participant = { who = root.overlord side = defenders }
+        }
+    }
+}
+
+# Country, with the original subject in ROOT.
+shv79_patron = {
+    shv79_voice = yes
+    OR = { is_militarist = yes has_valid_civic = civic_feudal_realm has_valid_civic = civic_aristocratic_elite }
+    NOR = {
+        has_country_flag = shv79_patron_rest
+        has_opinion_modifier = { who = root modifier = shv79_defence }
+    }
+}
+
+# Country, with the original subject in ROOT.
+shv79_client = {
+    shv79_voice = yes
+    OR = { is_militarist = yes has_country_flag = sh_home_breached }
+    NOT = { has_opinion_modifier = { who = overlord modifier = shv79_defence } }
+}

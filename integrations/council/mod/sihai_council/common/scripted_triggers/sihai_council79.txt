@@ -1,0 +1,191 @@
+# Mirrors core eligibility without a hard reference to optional core triggers.
+# No extra country actions or votes are issued. No human is treated as an AI.
+sh79_voter = {
+    is_multiplayer = no
+    is_ai = yes
+    is_country_type = default
+    has_global_flag = sh_runtime40_ready
+    has_country_flag = sh_start
+    has_country_flag = sh_campaign_028
+    NOR = {
+        has_country_flag = sihai_l3_initial_ai
+        has_country_flag = sihai_l4_initial
+        has_country_flag = sh_retired
+    }
+}
+sh79_floor = {
+    sh79_voter = yes
+    is_galactic_community_member = yes
+}
+# Only a defeat of our own motion matters here. No inference about who voted.
+sh79_denouncement = {
+    OR = {
+        last_resolution_changed = resolution_council_denouncement
+        last_resolution_changed = resolution_mutualdefense_castigation_denouncement
+    }
+}
+sh79_sanction = {
+    OR = {
+        last_resolution_category_changed = resolution_category_sanctions_commerce_industry
+        last_resolution_category_changed = resolution_category_sanctions_politics_culture
+        last_resolution_category_changed = resolution_category_sanctions_environment_technology
+        last_resolution_category_changed = resolution_category_sanctions_defense_war
+    }
+}
+# FROM is the target of a country-specific vote. An anonymous loss, a
+# disagreement in the senate or a disputed smear alone never qualifies.
+sh79_target = {
+    sh79_floor = yes
+    exists = from
+    from = { is_country_type = default }
+    NOT = { is_same_value = from }
+    has_communications = from
+}
+sh79_precedent = {
+    OR = {
+        has_country_flag = sh_incoming_claim@from
+        has_opinion_modifier = { who = from modifier = opinion_caught_spying }
+        has_opinion_modifier = { who = from modifier = opinion_smear_campaign_caught }
+        AND = {
+            is_difficulty > 2
+            has_country_flag = sh_conf39_private@from
+            OR = {
+                has_rival = from
+                AND = {
+                    from = { is_galactic_community_member = yes }
+                    has_country_flag = sh_floor28_opposed@from
+                    has_country_flag = sh_floor28_repeat_opposed@from
+                }
+            }
+        }
+    }
+    NOT = { has_opinion_modifier = { who = from modifier = opinion_smear_campaign_espionage } }
+}
+sh79_protest = {
+    sh79_target = yes
+    sh79_precedent = yes
+    NOR = {
+        has_country_flag = sh79_rebuff@from
+        is_in_federation_with = from
+        has_defensive_pact = from
+    }
+}
+sh79_mediation = {
+    sh79_target = yes
+    sh79_precedent = no
+    OR = {
+        has_defensive_pact = from
+        is_in_federation_with = from
+        AND = {
+            from = { is_galactic_community_member = yes }
+            has_country_flag = sh_floor28_aligned@from
+            OR = { has_commercial_pact = from has_research_agreement = from }
+        }
+    }
+}
+# Consultative governments favour a vote by members. Only an active
+# diplomatic mandate extends restraint to a trading or research partner
+# without a recorded aligned vote. This never negates direct evidence.
+sh79_deliberative = {
+    has_authority = auth_democratic
+    is_xenophile = yes
+}
+sh79_dialogue = {
+    sh79_target = yes
+    sh79_deliberative = yes
+    sh79_precedent = no
+    sh79_mediation = no
+    from = { is_galactic_community_member = yes }
+    OR = { has_commercial_pact = from has_research_agreement = from }
+    OR = {
+        has_valid_civic = civic_parliamentary_system
+        has_valid_civic = civic_diplomatic_corps
+        has_country_flag = sh_aim31_exchange
+    }
+}
+# Only public penalties on known, current rivals. A commercial partner
+# or a defended ally does not become a sanction target through this check.
+sh79_competition = {
+    sh79_floor = yes
+    is_in_breach_of_any = no
+    NOR = {
+        has_modifier = resolution_denounced
+        has_modifier = resolution_adopted_ideology_denounced
+        has_country_flag = sh_domestic78_recent
+    }
+    any_rival_country = {
+        is_galactic_community_member = yes
+        has_communications = prev
+        OR = { is_in_breach_of_any = yes has_modifier = resolution_denounced }
+        NOR = {
+            has_commercial_pact = prev
+            has_defensive_pact = prev
+            is_in_federation_with = prev
+        }
+    }
+}
+sh79_exposed = {
+    OR = {
+        is_in_breach_of_any = yes
+        has_modifier = resolution_denounced
+        has_modifier = resolution_adopted_ideology_denounced
+    }
+}
+sh79_stake_tech = {
+    OR = {
+        has_country_flag = sh_aim31_lab
+        has_valid_civic = civic_technocracy
+        AND = { is_materialist = yes num_research_agreements > 0 }
+    }
+}
+sh79_stake_economic = {
+    OR = { has_authority = auth_corporate has_valid_civic = civic_merchant_guilds num_commercial_pacts > 1 }
+}
+sh79_stake_administrative = {
+    OR = {
+        has_country_flag = sh_aim31_exchange
+        has_valid_civic = civic_diplomatic_corps
+        has_valid_civic = civic_byzantine_bureaucracy
+        AND = {
+            is_spiritualist = yes
+            OR = {
+                has_valid_civic = civic_exalted_priesthood
+                has_valid_civic = civic_imperial_cult
+                has_country_flag = sh_aim31_home
+            }
+        }
+    }
+}
+sh79_stake_military = {
+    OR = { has_country_flag = sh_w30_committed has_country_flag = sh_aim31_edge has_country_flag = sh_home_breached }
+}
+# Federation law choices. Do not disturb the underlying restrictions.
+sh79_federal = { sh79_voter = yes has_federation = yes }
+sh79_guard = {
+    sh79_federal = yes
+    OR = {
+        has_country_flag = sh_domestic78_recent
+        has_country_flag = sh_mode30_rebuild
+        AND = { has_authority = auth_democratic has_country_flag = sh_law_fail }
+        has_ethic = ethic_fanatic_pacifist
+    }
+}
+sh79_joint = {
+    sh79_federal = yes
+    sh79_guard = no
+    OR = { has_country_flag = sh_home_breached has_country_flag = sh_hit_crisis has_country_flag = sh_subject78_alert }
+}
+sh79_consult = {
+    sh79_federal = yes
+    sh79_deliberative = yes
+    sh79_guard = no
+    sh79_joint = no
+}
+sh79_discretion = {
+    sh79_federal = yes
+    OR = {
+        num_commercial_pacts > 0
+        num_research_agreements > 0
+        has_country_flag = sh_aim31_exchange
+    }
+}

@@ -40,6 +40,9 @@ sh78_pair = {
             is_in_federation_with = prev.target
             has_defensive_pact = prev.target
             sh_no_reentry = { PEER = prev.target }
+            # A watch is handled by the inquiry-only strategy, even if
+            # the old menu had been nominated before suspicion arose.
+            has_country_flag = sh_watch79@prev.target
         }
     }
 }
@@ -61,6 +64,7 @@ sh78_dispute = {
 }
 sh78_probe = {
     is_spynetwork_level >= 10
+    has_available_spy_power >= 10
     owner = {
         NOT = { has_intel = { who = prev.target intel = relative_fleet } }
         OR = {

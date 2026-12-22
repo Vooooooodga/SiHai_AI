@@ -1,0 +1,79 @@
+# Supplier country ROOT, FROM is the country that sent the question.
+# A peer economy may compete without becoming an enemy. Compare only parity
+# to avoid inferring a direction from an unavailable economic ranking.
+sh_margin79_peer = {
+    sh_028_active = yes
+    is_difficulty > 2
+    exists = from
+    has_commercial_pact = from
+    is_neighbor_of = from
+    is_at_war = no
+    sh_mode30_alarm = no
+    OR = { sh_mode30_supply = yes sh_mode30_muster = yes }
+    NOR = {
+        has_country_flag = sh_margin79_rest
+        has_country_flag = sh_domestic78_recent
+        has_country_flag = sh_conf39_hold
+        has_country_flag = sh_helped@from
+        has_country_flag = sh_reneged@from
+        has_country_flag = sh_withheld@from
+        has_defensive_pact = from
+        is_in_federation_with = from
+        sh_disputed = { PEER = from }
+    }
+    OR = {
+        AND = { is_megacorp = yes has_valid_civic = civic_ruthless_competition }
+        AND = {
+            is_oligarchic_authority = yes
+            has_valid_civic = civic_merchant_guilds
+            resource_income_compare = { resource = trade value < 20 }
+        }
+        AND = { is_xenophobe = yes sh_role44_restrict = yes }
+        AND = { is_militarist = yes has_country_flag = sh_incoming_claim@from }
+    }
+    OR = {
+        has_country_flag = sh_incoming_claim@from
+        AND = {
+            has_intel = { who = from intel = intel_economy_relative_power }
+            NOT = { has_stale_intel = { who = from intel = intel_economy_relative_power } }
+            relative_power = { who = from category = economy value >= equivalent }
+            relative_power = { who = from category = economy value <= equivalent }
+        }
+    }
+}
+
+# Only an existing, real surplus can be held back. The lower bounds and
+# income checks are those of the existing offer. No new stock is granted.
+sh_margin79_minerals = {
+    sh_surplus = yes
+    has_resource = { type = minerals amount < 900 }
+    sh_margin79_peer = yes
+}
+
+# FROM carries only the addressed question's topic at initial receipt.
+sh_margin79_initial = {
+    sh_vendor_surplus = yes
+    OR = {
+        AND = { from = { has_country_flag = sh_seek_power } has_resource = { type = energy amount < 1750 } }
+        AND = { from = { has_country_flag = sh_seek_food } has_resource = { type = food amount < 950 } }
+        AND = { from = { has_country_flag = sh_seek_goods } has_resource = { type = consumer_goods amount < 750 } }
+    }
+    sh_margin79_peer = yes
+}
+
+# At follow-up only the supplier's copy counts. One positive reply locks
+# this supplier for 180 days. Snapshot and topic expire after 115 days.
+sh_margin79_deep = {
+    OR = {
+        AND = { has_country_flag = sh_offer_power has_resource = { type = energy amount >= 1750 } }
+        AND = { has_country_flag = sh_offer_food has_resource = { type = food amount >= 950 } }
+        AND = { has_country_flag = sh_offer_goods has_resource = { type = consumer_goods amount >= 750 } }
+    }
+}
+sh_margin79_contracted = {
+    is_difficulty > 3
+    has_country_flag = sh_margin79_initial_deep
+    sh_offer_still_holds = yes
+    sh_margin79_deep = no
+    sh_margin79_peer = yes
+}

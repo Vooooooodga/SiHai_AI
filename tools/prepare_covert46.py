@@ -60,7 +60,137 @@ def join_subject_actions(game,b,c,files):
     files[BASE]=base
 
 
-def prepare(game, ws, with_dpe=False):
+def protect_subjects(files):
+    # Reuse 4.6.2's existing autonomy and two-way defensive pact instead
+    # of reviving 2.4 subjects or changing an agreement by force. The AI
+    # weight must see both actual parties or the preference is ineligible.
+    key='common/agreement_presets/01_agreement_presets_ai_vassal.txt'
+    original=files[key]
+    preset=block(original,'preset_vassal_nice_01')
+    data=block(preset,'term_data')
+    for term in ('basic','advanced','research'):
+        need('key = resource_subsidies_'+term+' value = 0 }' in data,'Missing zero tariff')
+    for term in ('subject_can_do_diplomacy','subject_can_expand',
+                 'joins_overlord_wars_defensive','joins_subject_wars_defensive'):
+        need('value = '+term in data,'Review fair protection terms')
+    old=block(preset,'overlord_weight')
+    need(' '.join(masked(old).split())=='overlord_weight = { base = 75 }','Review overlord weight')
+    extra="""
+        modifier = {
+            add = 110
+            exists = from
+            sh_subject78_review = yes
+            from = {
+                sh_028_active = yes
+                has_overlord = prev
+                has_communications = prev
+                has_loyalty < 0
+                has_monthly_loyalty < 0
+                is_at_war = no
+            }
+            OR = {
+                is_pacifist = yes
+                is_egalitarian = yes
+                is_xenophile = yes
+                AND = {
+                    is_authoritarian = yes
+                    is_neighbor_of = from
+                    OR = {
+                        AND = { has_authority = auth_imperial has_valid_civic = civic_feudal_realm }
+                        AND = {
+                            OR = { has_authority = auth_imperial has_authority = auth_oligarchic }
+                            has_valid_civic = civic_aristocratic_elite
+                        }
+                    }
+                }
+                AND = {
+                    has_valid_civic = civic_diplomatic_corps
+                    has_country_flag = sh_aim31_exchange
+                }
+                AND = {
+                    is_militarist = yes
+                    is_neighbor_of = from
+                    has_country_flag = sh_subject78_alert
+                    any_agreement = {
+                        has_agreement_flag = sh_subject78_report
+                        owner = { is_same_value = prevprev }
+                        target = { is_same_value = from }
+                        sh_subject78_defence = yes
+                    }
+                }
+            }
+        }
+"""
+    patched=preset.replace(old,old[:-1]+extra+'    }',1)
+    updated=original.replace(preset,patched,1)
+    need(updated!=original and block(patched,'term_data')==data
+         and block(patched,'subject_weight')==block(preset,'subject_weight'),'Changed subject terms')
+    files[key]=updated
+
+
+def stellar_profile(game, ws, files):
+    from merge_stellar79 import merge_zones
+    stellar=subscription(ws,'3610149307','0.21.8','v4.6.2')
+    merge_zones(game,ws,files)
+    protect_subjects(files)
+    # Do not infer weakness from the hidden treasury of a player or partner.
+    # Keep the caller and the original recovery of old pending markers.
+    aid='common/scripted_effects/111_stellarai_aid_effects.txt'
+    source=read(stellar,aid,8319)
+    run=block(source,'stellarai_run_monthly_aid')
+    need('stellarai_aid_resource' in run and 'stellarai_reset_recovered_aid_episodes' in source,
+         'Review aid entry points')
+    files[aid]=source.replace(run,'stellarai_run_monthly_aid = { } # No exact-stock top-up in this profile.',1)
+    path='common/scripted_triggers/stellarai_strategy_triggers.txt'
+    original=read(stellar,path,15352)
+    known=block(original,'^stellarai_knows_fleet_strength')
+    ally=block(original,'stellarai_ally_of_size')
+    need(' '.join(masked(known).split())==
+         'stellarai_knows_fleet_strength = { OR = { has_intel = { who = $OTHER$ intel = relative_fleet } has_stale_intel = { who = $OTHER$ intel = relative_fleet } } }'
+         and ally.count('relative_power =')==1,'Review fleet evidence')
+    current='stellarai_knows_fleet_strength = { has_intel = { who = $OTHER$ intel = relative_fleet } }'
+    visible=ally.replace('relative_power =','root = { has_communications = prev has_intel = { who = prev intel = relative_fleet } }\n relative_power =')
+    files[path]=original.replace(known,current,1).replace(ally,visible,1)
+    # Keep the combined authors' operation lists and their existing war
+    # multiplier. Take only the two intel criteria and final ally exclusion.
+    key=STRATEGIES+'/00_base_strategies.txt'
+    standard=read(stellar,key,4185)
+    incoming=block(block(standard,'default_empire'),'network_weight')
+    extras=[x for k,x in top(masked(incoming).split('{',1)[1][:-1])
+            if k=='modifier' and ('has_intel_level' in x or 'is_in_federation_with' in x)]
+    need([' '.join(x.split()) for x in extras]==[
+         'owner = { NOT = { has_intel_level = { who = root.target category = '+category+' level = 1 } } } weight = 5'
+         for category in ('military','technology')]+['owner = { is_in_federation_with = root.target } factor = 0'],
+         'Review Stellar network scoring')
+    before=files[key]
+    network=block(block(before,'default_empire'),'network_weight')
+    need(network.count('is_at_war_with')==1 and 'has_intel_level' not in network
+         and 'is_in_federation_with' not in network,'Network already merged')
+    extra=''.join('\t\tmodifier = { '+' '.join(x.split())+' }\n' for x in extras)
+    after=before.replace(network,network[:-1].rstrip()+'\n'+extra+'\t}',1)
+    need(list(menu(top(masked(before))))==list(menu(top(masked(after)))),'Changed operation list')
+    files[key]=after
+    # Sihai removes the vanilla difficulty ladder. Keep the paired cost and
+    # capacity permit, normalized to the Ensign calculation for every level.
+    for folder,size,changes in [
+            ('fleet',12893,{f'difficulty_{level}_{kind}_mult':(value,'1')
+                for kind,values in [('capacity',['1.25','1.5','1.75','2']),('upkeep',['0.9','0.8','0.7','0.6'])]
+                for level,value in enumerate(values,3)}),
+            ('diplomacy',3181,{'we_can_win_opinion':('-75','-10'),
+                               'we_can_win_reach_opinion':('-75','-10'),
+                               'we_can_win_overwhelming_opinion':('-150','-20'),
+                               'not_to_be_provoked_opinion':('150','15'),
+                               'not_to_be_provoked_pathetic_opinion':('150','15')})]:
+        path='common/scripted_variables/stellarai_vars_'+folder+'.txt'
+        s=read(stellar,path,size)
+        for var,(old,new) in changes.items():
+            expr=r'(?m)^(@stellarai_'+var+r'[ \t]*=[ \t]*)'+re.escape(old)+r'[ \t]*(?:#.*)?$'
+            s,n=re.subn(expr,lambda m:m[1]+new+' # Sihai local profile',s)
+            need(n==1,'Review Stellar parameter '+var)
+        files[path]=s
+
+
+def prepare(game, ws, with_dpe=False, stellar=False):
     meta = json.loads(read(game,'launcher-settings.json'))
     need(meta.get('gameId')=='stellaris' and meta.get('rawVersion')=='v4.6.2'
          and '(9281)' in meta.get('version',''), 'Expected Stellaris 4.6.2 (9281)')
@@ -114,6 +244,8 @@ def prepare(game, ws, with_dpe=False):
         from prepare_dpe46 import prepare as political
         files.update(political(game,ws))
     join_subject_actions(game,b,c,files)
+    if stellar:
+        stellar_profile(game,ws,files)
     for name,s in files.items():
         depth=0
         for char in masked(s):
@@ -129,9 +261,10 @@ def main():
     parser.add_argument('workshop',type=Path)
     parser.add_argument('--out',type=Path)
     parser.add_argument('--with-dpe',action='store_true',help='Include DPE fixes in the same local overlay')
+    parser.add_argument('--stellar',action='store_true',help='Merge Stellar AI with Base, reduce military opinion swings and align difficulty')
     args=parser.parse_args()
     game,ws=(p.resolve(strict=True) for p in (args.game,args.workshop))
-    files=prepare(game,ws,args.with_dpe)
+    files=prepare(game,ws,args.with_dpe,args.stellar)
     print('Checked 11 paired influence/infiltration prices, 5 stale entries and one duplicate.')
     print('Merged five subject actions. Includes DPE:',args.with_dpe)
     if not args.out:
@@ -141,14 +274,17 @@ def main():
          for p in [game,ws,Path(__file__).resolve().parents[1]]),'Expected new private directory')
     dest.mkdir()
     pkg=dest/'mod/sihai_cost46'
-    desc='name="Sihai EED + CCO (private parity)"\nversion="0.78.0"\nsupported_version="4.6.2"\n'
+    desc='name="Sihai EED + CCO (private parity)"\nversion="0.79.0"\nsupported_version="4.6.2"\n'
+    if args.stellar:
+        desc=desc.replace('private parity','private parity + Stellar')
     if args.with_dpe:
         desc=desc.replace('private parity','private parity + DPE')
     for name,s in files.items():
         f=pkg/name
         f.parent.mkdir(parents=True,exist_ok=True)
-        with f.open('x',encoding='utf-8-sig',newline='\n') as w:
+        with f.open('x',encoding='utf-8',newline='\n') as w:
             w.write(s)
+        need(read(pkg,name)==s,"Readback mismatch: "+name)
     (pkg/'descriptor.mod').write_text(desc,encoding='utf-8')
     (pkg.parent/'sihai_cost46.mod').write_text(desc+'path="mod/sihai_cost46"\n',encoding='utf-8')
     print('Private overlay only. Do not distribute. No game run or deployment.')

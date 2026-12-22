@@ -428,6 +428,7 @@ sh_aid46_capital = {
 # a transit concern for aid decisions, but cannot erase that route record.
 # No promise, silence, missed sighting, passage or hearsay is a military default.
 sh_aid35_credit = {
+    sh_anchor79_credit = { PEER = $PEER$ }
     has_country_flag = sh_d35_ready
     sh_028_active = yes
     OR = {

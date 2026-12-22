@@ -1,0 +1,194 @@
+"""Read static Sihai and installed Stellar AI scripts. No save or playset access."""
+from argparse import ArgumentParser
+from pathlib import Path
+import json
+import re
+
+from check_collection79 import blocks, text
+from check_espionage_stack import read, rows, top
+from prepare_dpe46 import masked, need, subscription
+
+ROOT = Path(__file__).resolve().parents[1]
+CORE = ROOT/'mod/sihai'
+ADAPTER = ROOT/'integrations/stellar/mod/sihai_stellar'
+BUDGET = 'common/ai_budget'
+PLANS = 'common/economic_plans'
+HOOK = 'on_stellarai_strategic_refresh'
+FLAG = 'sh_stellar79'
+PROFILES = {'science':'erudite_explorers', 'friend':'fanatic_befrienders',
+            'bloc':'federation_builders', 'trade':'peaceful_traders',
+            'closed':'xenophobic_isolationists'}
+
+
+def compact(body):
+    return ' '.join(body.split())
+
+
+def one(body,name):
+    found=[s for key,s in top(body) if key==name]
+    need(len(found)==1,'Expected one direct child: '+name)
+    return found[0]
+
+
+def contains(body,*parts):
+    clean=compact(body)
+    for part in parts:
+        need(part in clean,'Missing reviewed clause: '+part)
+
+
+def gate(body,expected,name):
+    potential=one(body,'potential')
+    clauses=[compact(b) for k,b in top(potential) if k=='NOT']
+    need(('has_country_flag = '+FLAG in clauses)==expected
+         and body.count(FLAG)==int(expected), 'Unexpected exclusion: '+name)
+    need(any(x in compact(potential) for x in ('has_global_flag = sh_runtime40_ready', 'sh_local45_gate = yes')),
+         'Review budget eligibility: '+name)
+
+
+def budgets(root):
+    table={}
+    for p in sorted((root/BUDGET).glob('*.txt')):
+        source=text(p,root)
+        need(not re.search(r'\binline_script\s*=',masked(source)), 'Review indirect budget '+p.name)
+        for name,fields in blocks(source):
+            if not name:
+                continue
+            group=tuple(fields.get(k,'') for k in ('resource','type','category'))
+            need(name not in table and all(re.fullmatch(r'\w+',v) for v in group),'Review key '+name)
+            table[name]=group
+    return table
+
+
+def budgets_and_plans(stellar):
+    ours,theirs=budgets(CORE),budgets(stellar)
+    common=set(ours.values()) & set(theirs.values())
+    need(not ours.keys() & theirs.keys(),'Same-key budget override needs review')
+    need((len(ours),len(theirs),len(common))==(64,56,17),'Changed budget inventory')
+    checked=set()
+    for key,body in rows(read(CORE,BUDGET)):
+        gate(body,ours[key] in common,key)
+        checked.add(key)
+    blocked=sum(v in common for v in ours.values())
+    need(checked==ours.keys() and blocked==37,'Unexpected active budget set')
+    print('Budget: 64 Sihai vs 56 Stellar, 17 shared resource/type/category tuples, 37 excluded, 27 retained.')
+    theirs={name for name,_ in rows(read(stellar,PLANS))}
+    plans=rows(read(CORE,PLANS))
+    need(len(theirs)==6 and {k for k,_ in plans}==theirs,'Changed plan keys')
+    count=0
+    for name,plan in plans:
+        # Only direct subplans can be gated in the Sihai additions.
+        need(not re.search(r'\binline_script\s*=',plan),'Review indirect plan: '+name)
+        for key,body in top(plan):
+            need(key=='subplan','Unexpected plan member: '+key)
+            gate(body,True,name)
+            count+=1
+    need(count==114,'Changed subplan count')
+    print('Plans: six shared keys, 114 Sihai subplans excluded while the country flag holds.')
+
+
+def event(root,name,kind='country_event'):
+    matches=[]
+    for typ,body in rows(read(root,'events')):
+        if typ==kind and re.match(r'\s*id\s*=\s*'+re.escape(name)+r'\b',body):
+            matches.append(body)
+    need(len(matches)==1,'Missing or duplicate event: '+name)
+    return matches[0]
+
+
+def source(root,path):
+    return masked(text(root/path,root))
+
+
+def hook(stellar,game):
+    actions='common/on_actions/'
+    effects='common/scripted_effects/'
+    one(source(game,actions+'00_on_actions.txt'),'on_monthly_pulse')
+    pulse=one(source(stellar,actions+'stellarai_commitment_on_actions.txt'),'on_monthly_pulse')
+    need('stellarai_commitment.898' in one(pulse,'events').split(),'Missing monthly dispatch')
+    dispatch=one(one(event(stellar,'stellarai_commitment.898','event'),'immediate'),'every_country')
+    contains(dispatch,'is_country_type = default','stellarai_managed_empire = yes',
+             'country_event = { id = stellarai_commitment.904 }')
+    worker=event(stellar,'stellarai_commitment.904')
+    contains(one(worker,'trigger'),'stellarai_managed_empire = yes')
+    contains(one(worker,'immediate'),'stellarai_queue_monthly_planning = yes')
+    eligibility=one(source(stellar,'common/scripted_triggers/stellarai_planning_triggers.txt'),
+                    'stellarai_managed_empire')
+    contains(eligibility,'is_ai = yes','is_country_type = default','is_nomadic = no',
+             'NOT = { has_origin = origin_nomadic_purger }')
+    schedule=one(source(stellar,effects+'stellarai_scheduling_effects.txt'),'stellarai_queue_monthly_planning')
+    slots=[compact(b) for k,b in top(schedule) if k=='inline_script']
+    for i in range(9):
+        arm='if' if i==0 else 'else_if'
+        need(f'script = stellarai/planning_slot_arm BRANCH = {arm} BUCKET = {i} DELAY = {2+3*i}' in slots,
+             'Review planning bucket '+str(i))
+    need(len(slots)==9,'Changed planning slots')
+    inline='common/inline_scripts/stellarai/'
+    contains(source(stellar,inline+'planning_slot_arm.txt'),
+             'which = stellarai_planning_bucket value = $BUCKET$',
+             'script = stellarai/queue_planning_slot RESEARCH_DELAY = $DELAY$')
+    contains(source(stellar,inline+'queue_planning_slot.txt'),
+             'country_event = { id = stellarai_commitment.906 days = $RESEARCH_DELAY$ }')
+    contains(one(event(stellar,'stellarai_commitment.906'),'immediate'),
+             'which = stellarai_research_due_day value = trigger:days_passed',
+             'stellarai_managed_empire = yes','stellarai_refresh_strategic_facts = yes')
+    facts=one(source(stellar,effects+'stellarai_strategy_effects.txt'),'stellarai_refresh_strategic_facts')
+    contains(one(facts,'fire_on_action'),'on_action = '+HOOK)
+    one(source(stellar,actions+'stellarai_strategy_on_actions.txt'),HOOK)
+    receiver=one(source(ADAPTER,actions+'sihai_stellar79.txt'),HOOK)
+    need(compact(one(receiver,'events'))=='sihaistellar.1','Check receiver')
+    body=event(ADAPTER,'sihaistellar.1')
+    contains(one(body,'trigger'),'sh_028_active = yes','is_nomadic = no',
+             'NOT = { has_origin = origin_nomadic_purger }')
+    refresh=one(body,'immediate')
+    need(compact(one(refresh,'set_timed_country_flag'))=='flag = sh_stellar79 days = 45',
+         'Expected direct expiring country flag')
+    contains(refresh,'remove_country_flag = sh_stellar79 set_timed_country_flag',
+             'sh_persona79_refresh = yes')
+    print('Monthly pulse -> .898 -> .904 -> nine fixed slots (days 2..26) -> .906 -> country hook -> 45-day refresh.')
+
+
+def personas(stellar):
+    upstream={k for k,_ in rows(read(stellar,'common/personalities'))}
+    effect=one(source(ADAPTER,'common/scripted_effects/sihai_persona79.txt'),'sh_persona79_refresh')
+    outer=one(effect,'if')
+    contains(one(outer,'limit'),'sh_028_active = yes')
+    switch=one(outer,'if')
+    contains(one(switch,'limit'),'years_passed < 41 is_at_war = no')
+    branches=[b for k,b in top(switch) if k in ('if','else_if')]
+    need(len(branches)==5,'Changed personality branches')
+    access=source(CORE,'common/scripted_triggers/sihai_persona79.txt')
+    rest='\n'.join(source(CORE,p.relative_to(CORE)) for p in CORE.rglob('*.txt')
+                   if p.name!='sihai_persona79.txt')
+    need('has_ai_personality = expansionists_' not in compact(rest+access),'Optional ID leaked to core')
+    for tag,personality in PROFILES.items():
+        alt='expansionists_'+personality
+        flag='sh_persona79_'+tag
+        need(alt in upstream,'Missing personality '+alt)
+        contains(outer,'remove_country_flag = '+flag)
+        need(any(compact(one(b,'limit'))=='has_ai_personality = '+alt and
+                 compact(one(b,'set_timed_country_flag'))=='flag = '+flag+' days = 45' for b in branches),
+             'Missing matching writer for '+alt)
+        gate_name='sh_style79_'+tag
+        contains(one(access,gate_name),'has_ai_personality = '+personality,
+                 'has_country_flag = '+flag+' is_at_war = no years_passed < 41')
+        contains(rest,gate_name+' = yes')
+    print('Five opening personalities: upstream definitions, timed aliases, peacetime guards and literal consumers present.')
+
+
+def audit(game,ws):
+    meta=json.loads(text(game/'launcher-settings.json',game))
+    need(meta.get('gameId')=='stellaris' and meta.get('rawVersion')=='v4.6.2'
+         and '(9281)' in meta.get('version',''),'Expected 4.6.2 (9281)')
+    stellar=subscription(ws,'3610149307','0.21.8','v4.6.2')
+    budgets_and_plans(stellar)
+    hook(stellar,game)
+    personas(stellar)
+    print('Static only. No guarantee of delivery, precedence, effective allocation, release or realized behavior.')
+
+
+if __name__=='__main__':
+    parser=ArgumentParser(description=__doc__)
+    parser.add_argument('game',type=Path)
+    parser.add_argument('workshop',type=Path)
+    args=parser.parse_args()
+    audit(args.game,args.workshop)

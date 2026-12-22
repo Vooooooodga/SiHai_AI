@@ -1,0 +1,3 @@
+on_yearly_pulse_country = {
+    events = { sihaivassals.1 }
+}

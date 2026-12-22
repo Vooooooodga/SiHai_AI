@@ -1,0 +1,2 @@
+on_resolution_passed = { events = { sihaicouncil.1 } }
+on_resolution_failed = { events = { sihaicouncil.2 } }

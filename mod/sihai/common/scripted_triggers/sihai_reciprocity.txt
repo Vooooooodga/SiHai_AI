@@ -201,7 +201,7 @@ sh_route38_exception = {
     has_country_flag = sh_aim31_edge
     sh_route38_stake = no
     is_fanatic_xenophobe = no
-    NOT = { has_ai_personality = xenophobic_isolationists }
+    NOT = { sh_style79_closed = yes }
     sh_route38_corridor = yes
 }
 # A previous one-sided result changes who takes the first risk.

@@ -32,6 +32,19 @@ country_event = {
                 from = { country_event = { id = sihaiwater.197 days = 8 scopes = { from = root } } }
                 log = "SIHAI SUPPLY supplier withdrew for reserves"
             }
+            # Margin crossed downward since the initial offer. Keep the
+            # old withdrawal rule exclusive and use the same buyer receipt.
+            24 = {
+                modifier = { factor = 0 sh_margin79_contracted = no }
+                modifier = { factor = 0 sh_quote67_reserve = yes }
+                modifier = { factor = 0.5 sh_rep28_reliable = { PEER = from } }
+                set_timed_country_flag = { flag = sh_pace days = 90 }
+                set_timed_country_flag = { flag = sh_margin79_rest days = 1080 }
+                set_timed_country_flag = { flag = sh_conf39_hold days = 1080 }
+                set_timed_country_flag = { flag = sh_withheld@from days = 1080 }
+                from = { country_event = { id = sihaiwater.197 days = 8 scopes = { from = root } } }
+                log = "SIHAI79 SUPPLY reduced margin withdrawal"
+            }
             33 = {
                 modifier = { factor = 1.5 sh_rationing = yes }
                 log = "SIHAI SUPPLY no additional report"

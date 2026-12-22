@@ -351,6 +351,7 @@ sh_route56_support = {
 }
 # Only confirmed direct observations. One credit even if transit AND aid are present.
 sh_credit35 = {
+    sh_anchor79_credit = { PEER = $PEER$ }
     sh_028_active = yes
     has_country_flag = sh_d35_ready
     OR = { sh_route56_credit = { PEER = $PEER$ } has_country_flag = sh_aid28_proven@$PEER$ }

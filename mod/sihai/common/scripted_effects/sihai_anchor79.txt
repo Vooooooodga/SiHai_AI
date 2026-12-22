@@ -1,0 +1,58 @@
+# Annual .30, at most one existing relationship. The vanilla gift modifier
+# cannot tell us the donor's motive, how many gifts, or the amount. Require
+# a distinct observed action and do not count the same active timer monthly.
+sh_anchor79_review = {
+    if = {
+        limit = {
+            sh_028_active = yes
+            is_difficulty >= 2
+            is_at_war = no
+            is_xenophile = no
+            is_pacifist = no
+            OR = {
+                is_militarist = yes
+                is_xenophobe = yes
+                has_valid_civic = civic_shadow_council
+                has_valid_civic = civic_police_state
+                has_valid_civic = civic_cutthroat_politics
+                has_valid_civic = civic_criminal_heritage
+            }
+        }
+        random_relation = {
+            limit = {
+                is_country_type = default
+                has_communications = root
+                is_neighbor_of = root
+                root = {
+                    has_communications = prev
+                    has_opinion_modifier = { who = prev modifier = opinion_trade_gift }
+                    OR = {
+                        has_country_flag = sh_route39_kept@prev
+                        has_country_flag = sh_aid28_proven@prev
+                    }
+                    NOR = {
+                        has_country_flag = sh_read79@prev
+                        is_in_federation_with = prev
+                        has_defensive_pact = prev
+                        is_at_war_with = prev
+                    }
+                }
+            }
+            root = {
+                set_timed_country_flag = { flag = sh_read79@prev days = 3600 }
+                random_list = {
+                    25 = {
+                        modifier = { factor = 2 is_xenophobe = yes }
+                        modifier = { factor = 1.5 is_fanatic_xenophobe = yes }
+                        modifier = { factor = 1.5 has_valid_civic = civic_shadow_council }
+                        modifier = { factor = 1.5 has_valid_civic = civic_police_state }
+                        modifier = { factor = 0.5 has_country_flag = sh_aid28_proven@prev }
+                        set_timed_country_flag = { flag = sh_watch79@prev days = 720 }
+                        log = "SIHAI79 ANCHOR verify"
+                    }
+                    75 = { log = "SIHAI79 ANCHOR unchanged" }
+                }
+            }
+        }
+    }
+}

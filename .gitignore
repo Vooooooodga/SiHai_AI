@@ -18,4 +18,7 @@ __pycache__/
 !playtest/SihaiAI-Windows-x64.zip
 
 !playtest/sihai_council.zip
+!playtest/sihai_stellar.zip
+!playtest/sihai_vassals.zip
+!playtest/sihai_politics.zip
 !playtest/sihai_espionage.zip

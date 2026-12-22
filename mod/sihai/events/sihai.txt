@@ -20,7 +20,7 @@ country_event = {
         if = {
             limit = { years_passed < 1 NOT = { has_global_flag = sh_boot_registered } }
             set_timed_global_flag = { flag = sh_boot_registered days = 3 }
-            log = "SIHAI REGISTER 0.78.0 first eligible AI"
+            log = "SIHAI REGISTER 0.79.0 first eligible AI"
         }
     }
 }
@@ -175,8 +175,15 @@ country_event = {
                 modifier = { factor = 1.25 is_authoritarian = yes }
                 modifier = { factor = 0.85 is_democratic_authority = yes }
                 modifier = { factor = 1.7 sh_tip45_pressure = yes }
+                modifier = { factor = 3 sh_margin79_minerals = yes }
+                modifier = { factor = 0.5 sh_margin79_minerals = yes sh_rep28_reliable = { PEER = from } }
                 if = {
                     limit = { from = { sh_ask29_inbox = yes } }
+                    if = {
+                        limit = { sh_margin79_minerals = yes }
+                        set_timed_country_flag = { flag = sh_margin79_rest days = 1080 }
+                        log = "SIHAI79 SUPPLY guarded mineral refusal"
+                    }
                     sh_mineral28_decline = yes
                 }
                 else = { sh_ask29_lapse = yes }

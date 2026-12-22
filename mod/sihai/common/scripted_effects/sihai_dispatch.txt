@@ -85,13 +85,13 @@ sh_dispatch28_weigh = {
     random_list = {
         46 = {
             # Only after corroboration, current permission and own reserves.
-            modifier = { factor = 1.600 sh_aid35_credit = { PEER = from } check_variable = { which = sihai_trust_gain_mult value = 1.5 } }
-            modifier = { factor = 1.500 sh_aid35_credit = { PEER = from } check_variable = { which = sihai_trust_gain_mult value = 1.25 } }
-            modifier = { factor = 1.400 sh_aid35_credit = { PEER = from } check_variable = { which = sihai_trust_gain_mult value = 1 } }
-            modifier = { factor = 1.360 sh_aid35_credit = { PEER = from } check_variable = { which = sihai_trust_gain_mult value = 0.9 } }
-            modifier = { factor = 1.320 sh_aid35_credit = { PEER = from } check_variable = { which = sihai_trust_gain_mult value = 0.8 } }
-            modifier = { factor = 1.260 sh_aid35_credit = { PEER = from } check_variable = { which = sihai_trust_gain_mult value = 0.65 } }
-            modifier = { factor = 1.200 sh_aid35_credit = { PEER = from } check_variable = { which = sihai_trust_gain_mult value = 0.5 } }
+            modifier = { factor = 1.300 sh_aid35_credit = { PEER = from } check_variable = { which = sihai_trust_gain_mult value = 1.5 } }
+            modifier = { factor = 1.250 sh_aid35_credit = { PEER = from } check_variable = { which = sihai_trust_gain_mult value = 1.25 } }
+            modifier = { factor = 1.200 sh_aid35_credit = { PEER = from } check_variable = { which = sihai_trust_gain_mult value = 1 } }
+            modifier = { factor = 1.180 sh_aid35_credit = { PEER = from } check_variable = { which = sihai_trust_gain_mult value = 0.9 } }
+            modifier = { factor = 1.160 sh_aid35_credit = { PEER = from } check_variable = { which = sihai_trust_gain_mult value = 0.8 } }
+            modifier = { factor = 1.130 sh_aid35_credit = { PEER = from } check_variable = { which = sihai_trust_gain_mult value = 0.65 } }
+            modifier = { factor = 1.100 sh_aid35_credit = { PEER = from } check_variable = { which = sihai_trust_gain_mult value = 0.5 } }
             modifier = { factor = 1.5 sh_dispatch28_second = yes }
             modifier = { factor = 1.35 has_country_flag = sh_dispatch28_backed@from }
             modifier = { factor = 1.15 is_militarist = yes }

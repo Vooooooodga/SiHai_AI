@@ -88,7 +88,7 @@ country_event = {
                     32 = {
                         modifier = { factor = 0 NOT = { has_country_flag = sh_option_joint } }
                         modifier = { factor = 1.4 is_xenophile = yes }
-                        modifier = { factor = 1.35 has_ai_personality = federation_builders }
+                        modifier = { factor = 1.35 sh_style79_bloc = yes }
                         sh_choose_cooperation = yes
                     }
                     31 = {
@@ -124,7 +124,18 @@ country_event = {
         else_if = { limit = { NOT = { is_difficulty > 1 } } log = "SIHAI REVIEW tier" }
         else_if = {
             limit = { OR = { has_country_flag = sh_bill_civic has_country_flag = sh_bill_claim } }
-            log = "SIHAI REVIEW domestic"
+            # Only a current domestic project or funded claim. Re-read
+            # authorization and lifetime before offering a public stance.
+            if = {
+                limit = {
+                    sh_domestic79_hearing = yes
+                    sh_bill_safe = yes
+                    OR = { sh_show79 = yes sh_retreat79 = yes }
+                }
+                log = "SIHAI79 STANCE eligible"
+                sh_court79 = yes
+            }
+            else = { log = "SIHAI REVIEW domestic" }
         }
         else_if = { limit = { has_country_flag = sh_access_lock } log = "SIHAI REVIEW lock" }
         else = {
@@ -206,6 +217,7 @@ country_event = {
             random_list = {
                 48 = {
                     modifier = { factor = 0 NOT = { sh_pass37_consent = { PEER = from } } }
+                    modifier = { factor = 0.4 sh_contested79 = { PEER = from } }
                     modifier = {
                         factor = 1.45
                         OR = {
@@ -213,8 +225,8 @@ country_event = {
                             AND = { has_country_flag = sh_access_science sh_pass37_science = yes }
                         }
                     }
-                    modifier = { factor = 1.25 OR = { has_ai_personality = federation_builders has_ai_personality = peaceful_traders sh_direction34_exchange_civic = yes } }
-                    modifier = { factor = 0.6 OR = { has_ai_personality = xenophobic_isolationists has_valid_civic = civic_nationalistic_zeal } }
+                    modifier = { factor = 1.25 OR = { sh_style79_bloc = yes sh_style79_trade = yes sh_direction34_exchange_civic = yes } }
+                    modifier = { factor = 0.6 OR = { sh_style79_closed = yes has_valid_civic = civic_nationalistic_zeal } }
                     modifier = { factor = 1.35 has_country_flag = sh_aim31_exchange }
                     modifier = { factor = 0.55 OR = { has_country_flag = sh_aim31_home has_country_flag = sh_aim31_edge } }
                     modifier = { factor = 0.95 has_country_flag = sh_temper31_careful }
@@ -257,6 +269,7 @@ country_event = {
                     log = "SIHAI ACCORD private intent to withhold"
                 }
                 32 = {
+                    modifier = { factor = 1.75 sh_reserve79 = { PEER = from } }
                     set_timed_country_flag = { flag = sh_pace days = 90 }
                     from = { country_event = { id = sihaiwater.153 days = 2 scopes = { from = root } } }
                     sh_recall_access = yes
@@ -505,6 +518,8 @@ country_event = {
                     AND = { has_country_flag = sh_switched_diplo_stance_cooperative has_policy_flag = diplo_stance_cooperative }
                     AND = { has_country_flag = sh_switched_diplo_stance_expansionist has_policy_flag = diplo_stance_expansionist }
                     AND = { has_country_flag = sh_switched_diplo_stance_mercantile has_policy_flag = diplo_stance_mercantile }
+                    AND = { has_country_flag = sh_switched_diplo_stance_belligerent has_policy_flag = diplo_stance_belligerent }
+                    AND = { has_country_flag = sh_switched_diplo_stance_isolationist has_policy_flag = diplo_stance_isolationist }
                 }
             }
             log = "SIHAI ACCORD same stance at review"

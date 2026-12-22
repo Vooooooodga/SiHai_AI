@@ -1,0 +1,41 @@
+# Only the recipient of a completed action calls this. A proposal, a
+# signature or loading an old save does not generate any new evidence.
+sh_ratify79 = {
+    if = {
+        limit = { sh_ratify79_clear = { PEER = $PEER$ } }
+        if = {
+            limit = {
+                is_democratic_authority = yes
+                NOT = { has_country_flag = sh_ratify79_hearing@$PEER$ }
+            }
+            set_timed_country_flag = { flag = sh_ratify79_hearing@$PEER$ days = 90 }
+            country_event = { id = sihaiwater.7901 days = 75 scopes = { from = $PEER$ } }
+        }
+        else_if = {
+            limit = {
+                OR = { is_oligarchic_authority = yes is_megacorp = yes }
+                sh_ratify79_interest = { PEER = $PEER$ }
+            }
+            set_timed_country_flag = { flag = sh_ratify79_contract@$PEER$ days = 1080 }
+        }
+        else_if = {
+            limit = {
+                is_dictatorial_authority = yes
+                sh_ratify79_personal = { PEER = $PEER$ }
+                # A single joint term prevents a new ruler's endorsement
+                # of B from authorizing A under a former ruler's signature.
+                OR = {
+                    NOT = { has_country_flag = sh_ratify79_seal }
+                    has_country_flag = sh_ratify79_partner@$PEER$
+                }
+            }
+            set_timed_country_flag = { flag = sh_ratify79_seal days = 360 }
+            set_timed_country_flag = { flag = sh_ratify79_partner@$PEER$ days = 360 }
+            set_timed_country_flag = { flag = sh_ratify79_sponsor@ruler days = 360 }
+        }
+        else_if = {
+            limit = { is_imperial_authority = yes }
+            set_timed_country_flag = { flag = sh_ratify79_record@$PEER$ days = 5400 }
+        }
+    }
+}

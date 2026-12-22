@@ -265,6 +265,7 @@ sh_route39_mutual = {
         }
         remove_country_flag = sh_route39_kept@from
         set_timed_country_flag = { flag = sh_route39_kept@from days = 3600 }
+        sh_ratify79 = { PEER = from }
     }
 }
 sh_route39_repair = {

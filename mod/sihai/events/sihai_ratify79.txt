@@ -1,0 +1,22 @@
+namespace = sihaiwater
+
+# No rescheduling. A missing peer, change of regime or contested vote
+# produces no endorsement and the pending flag expires on its own.
+country_event = {
+    id = sihaiwater.7901
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        has_global_flag = sh_runtime40_ready
+        exists = from
+        has_country_flag = sh_ratify79_hearing@from
+        is_democratic_authority = yes
+        sh_ratify79_clear = { PEER = from }
+        sh_ratify79_links = { PEER = from }
+        NOR = { has_country_flag = sh_vote_open has_country_flag = sh_counting }
+    }
+    immediate = {
+        remove_country_flag = sh_ratify79_hearing@from
+        set_timed_country_flag = { flag = sh_ratify79_vote@from days = 1080 }
+    }
+}

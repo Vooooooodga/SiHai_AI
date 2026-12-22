@@ -1,11 +1,13 @@
 # 四海与社区模组如何分工
 
-**以四海 0.78.0 和本机 4.6.2 (9281) 为准。** 核心保留文明动机、信息边界、主状态与结果复查。适配层只选合适的行动、识别各国实际能知道的后果。相同领域只选一个负责具体规则的模组。以下是分工判断，未启用或运行工坊组合。详见[安装与回退](../integrations/README.zh.md)、[65 项原需求](REQUIREMENTS.zh.md)和[本版证据](NATIVE-078.zh.md)。
+**以四海 0.79.0 和本机 4.6.2 (9281) 为准。** 核心保留文明动机、信息边界、主状态与结果复查。适配层只选合适的行动、识别各国实际能知道的后果。相同领域只选一个负责具体规则的模组。已尝试 Mac 组合启动，出现解析错误，未进战局。[本轮证据](NATIVE-079.zh.md)。详见[安装与回退](../integrations/README.zh.md)、[65 项原需求](REQUIREMENTS.zh.md)和[本版证据](NATIVE-079.zh.md)。
 
-## 六项本机订阅
+## 八项本机订阅
 
 | 项目 | 静态核对结果 | 建议 |
 |---|---|---|
+| [Stellar AI](https://steamcommunity.com/sharedfiles/filedetails/?id=3610149307) · AvaruusSisu | 0.21.8，标注 4.6.2，提供月度战略更新。与四海有 6 个重合经济计划和 17 类重合预算 | 启用四海协作包。合用 Base 和谍报系列需要[本地覆盖](NATIVE-079.zh.md)。未加入独立的 Ship Designs |
+| [Ariphaos Unofficial Patch](https://steamcommunity.com/sharedfiles/filedetails/?id=1995601384) | 本机 4.2.4。与 EED 存在 70 个相同事件编号，与 Stellar AI 有 87 个位于不同文件的同名项 | 不加载整包。仅对当前原版农业、发电自动化加入两处区划检查 |
 | [Expanded Mods Base](https://steamcommunity.com/sharedfiles/filedetails/?id=2994821528) | 4.6.*，EED 前置。与 CCO 有五个附庸外交同名动作，与 DPE 有一个同名侮辱动作 | 先加载，见下文的本地合并 |
 | [EED](https://steamcommunity.com/sharedfiles/filedetails/?id=2574175110) | 4.6。47 项行动，其中相对本机原版新增 16 项，13 项列入本模组的 AI 策略 | 复用行动和后果。未列出的三项涉及通信、机械破坏、L 星门，不等同于游戏中无法触发 |
 | [CCO](https://steamcommunity.com/sharedfiles/filedetails/?id=3496262792) | 1.11.0，标注 4.6.*，作者列出 Nemesis。12 对玩家和电脑行动，电脑基础影响力和渗透消耗均较低 | 本地同价包校准仍保留的 11 对。其他收益、可见性和选择算法不保证与玩家相同 |
@@ -31,7 +33,7 @@
 | 24–28 | 原版通信与外交关系 | 询价、隐瞒、信用、节流、第三方预警与复核。相互友好仍可能存在独立利益冲突 |
 | 29–31 | EED、CCO 提供具体行动。另有[强化谍报效果](https://steamcommunity.com/sharedfiles/filedetails/?id=2617191468)，本组合未采用 | 动机、目标选择、损害与归因分离。未验证多国长期欺骗、伪装身份或真实发起率 |
 | 32–33 | 现行附庸协议与议会制度，可选快速议会包 | 边境兑现、宗主预警和忠诚复议。缩短议会周期不会自动实现联合拉票、联邦立法或代理战争 |
-| 34–41 | 优先考察有 4.6 测试记录的 [Stellar AI](https://steamcommunity.com/workshop/filedetails/?id=3610149307)。[StarNet](https://steamcommunity.com/sharedfiles/filedetails/?id=1712760331)、[StarTech](https://steamcommunity.com/sharedfiles/filedetails/?id=2494712590)可参考。所查 [Ariphaos](https://steamcommunity.com/sharedfiles/filedetails/?id=1995601384) 标题是 4.2 | 暂保留四海独立路径。交接前核对预算、星球定位、区划和岗位写入者。以有人工作、实际增产且维护可承受为准。第 37 项未通过。没有 60% 性能收益的证据 |
+| 34–41 | 已按本机 0.21.8 接入 [Stellar AI](https://steamcommunity.com/workshop/filedetails/?id=3610149307)。[StarNet](https://steamcommunity.com/sharedfiles/filedetails/?id=1712760331)、[StarTech](https://steamcommunity.com/sharedfiles/filedetails/?id=2494712590)可参考。所查 [Ariphaos](https://steamcommunity.com/sharedfiles/filedetails/?id=1995601384) 标题是 4.2 | 暂保留四海独立路径。交接前核对预算、星球定位、区划和岗位写入者。以有人工作、实际增产且维护可承受为准。第 37 项未通过。没有 60% 性能收益的证据 |
 | 42–47 | [Stellar AI Ship Designs](https://steamcommunity.com/sharedfiles/filedetails/?id=3648445904)提供配装。[Separate Peace Treaties](https://steamcommunity.com/sharedfiles/filedetails/?id=2489137159)涉及次要参战方退出 | 战损记忆、协防授权和兑现复查。尚未接入外部舰船方案、强制断约、有限战争赔款或战略资源禁运 |
 | 48–51 | 上述项目与[已有同类比较](PEERS.zh.md) | 从结果修正行为，比较同等礼遇下各文明的竞争差异。未找到完整等价物，不能断言全工坊独有 |
 | 52–55 | 原版运行人口、剧情、战斗与寻路 | 管理接管边界、操作频率，避免多个模组同时写同一项目 |

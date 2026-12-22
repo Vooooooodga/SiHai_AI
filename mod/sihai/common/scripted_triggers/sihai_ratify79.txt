@@ -1,0 +1,87 @@
+# Called on the AI that received performance. Keep PEER in this scope:
+# it may be prev, so never evaluate PEER inside ruler or another country.
+sh_ratify79_clear = {
+    sh_028_active = yes
+    exists = $PEER$
+    has_communications = $PEER$
+    NOR = {
+        is_same_value = $PEER$
+        is_at_war_with = $PEER$
+        has_rival = $PEER$
+        is_hostile = $PEER$
+        has_country_flag = sh_reneged@$PEER$
+        has_country_flag = sh_incoming_claim@$PEER$
+        sh_sensitive_link = { PEER = $PEER$ }
+    }
+}
+
+# A current institutional relationship, separate from the act of help.
+# Neither opinion nor the recipient's own reputation update counts twice.
+sh_ratify79_links = {
+    OR = {
+        has_defensive_pact = $PEER$
+        is_in_federation_with = $PEER$
+        has_commercial_pact = $PEER$
+        has_research_agreement = $PEER$
+    }
+}
+sh_ratify79_interest = {
+    OR = {
+        has_commercial_pact = $PEER$
+        AND = {
+            has_research_agreement = $PEER$
+            OR = {
+                is_oligarchic_authority = yes
+                has_country_flag = sh_aim31_lab
+                is_materialist = yes
+            }
+        }
+    }
+}
+# No inferred personality for an unknown ruler. A cautious executive
+# demands a security commitment. No partner scope inside the ruler block.
+sh_ratify79_personal = {
+    exists = ruler
+    OR = {
+        ruler = {
+            OR = {
+                has_trait = leader_trait_peacekeeper
+                has_trait = leader_trait_master_diplomat
+            }
+        }
+        AND = {
+            ruler = { has_trait = leader_trait_cautious }
+            OR = { has_defensive_pact = $PEER$ is_in_federation_with = $PEER$ }
+        }
+    }
+}
+
+# Only a recorded, still-valid authorization opens the high-trust path.
+# Different regimes do not inherit one another's votes, seals or contracts.
+sh_ratified79 = {
+    sh_ratify79_clear = { PEER = $PEER$ }
+    OR = {
+        AND = {
+            is_democratic_authority = yes
+            has_country_flag = sh_ratify79_vote@$PEER$
+            sh_ratify79_links = { PEER = $PEER$ }
+        }
+        AND = {
+            OR = { is_oligarchic_authority = yes is_megacorp = yes }
+            has_country_flag = sh_ratify79_contract@$PEER$
+            sh_ratify79_interest = { PEER = $PEER$ }
+        }
+        AND = {
+            is_dictatorial_authority = yes
+            exists = ruler
+            has_country_flag = sh_ratify79_seal
+            has_country_flag = sh_ratify79_partner@$PEER$
+            has_country_flag = sh_ratify79_sponsor@ruler
+            sh_ratify79_personal = { PEER = $PEER$ }
+        }
+        AND = {
+            is_imperial_authority = yes
+            has_country_flag = sh_ratify79_record@$PEER$
+        }
+    }
+}

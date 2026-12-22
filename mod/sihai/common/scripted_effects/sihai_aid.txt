@@ -114,6 +114,7 @@ sh_aid28_recognise = {
     remove_country_flag = sh_aid28_try@$ALLY$
     remove_country_flag = sh_aid28_proven@$ALLY$
     set_timed_country_flag = { flag = sh_aid28_proven@$ALLY$ days = 1800 }
+    sh_ratify79 = { PEER = $ALLY$ }
     if = {
         limit = { NOT = { has_opinion_modifier = { who = $ALLY$ modifier = sihai_opinion_aid_seen } } }
         add_opinion_modifier = { who = $ALLY$ modifier = sihai_opinion_aid_seen }

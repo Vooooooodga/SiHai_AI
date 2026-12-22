@@ -122,6 +122,11 @@ sh_store_question = {
         limit = { from = { has_country_flag = sh_seek_goods } }
         set_timed_country_flag = { flag = sh_offer_goods days = 115 }
     }
+    remove_country_flag = sh_margin79_initial_deep
+    if = {
+        limit = { is_difficulty > 3 sh_028_active = yes sh_margin79_deep = yes }
+        set_timed_country_flag = { flag = sh_margin79_initial_deep days = 115 }
+    }
     set_timed_country_flag = { flag = sh_vendor_follow@from days = 115 }
 }
 sh_send_quote_update = {

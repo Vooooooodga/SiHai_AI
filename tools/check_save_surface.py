@@ -135,9 +135,17 @@ def delay_forms(scripts, events):
             args = [{}]
             if '$' in data:
                 # Resolve named arguments only in reviewed direct templates.
-                require(outer in ('sh_vendor_reply', 'sh_sol_record', 'sh_war28_record'), 'Review delay template ' + outer)
+                require(outer in ('sh_vendor_reply', 'sh_sol_record', 'sh_war28_record', 'sh_ratify79'), 'Review delay template ' + outer)
                 args = [dict(ARG.findall(b)) for k,b,d in calls if d and k == outer]
                 require(args, 'No callers for ' + outer)
+                if outer == 'sh_ratify79':
+                    require(sorted(a.get('PEER','') for a in args)==['$ALLY$','from'],
+                            'Review aid and access ratification bindings')
+                    allies=[dict(ARG.findall(b))['ALLY'] for k,b,d in calls if d and k=='sh_aid28_recognise']
+                    require(sorted(allies)==['from','root'] and ' '.join(data.split())==
+                            'id = sihaiwater.7901 days = 75 scopes = { from = $PEER$ }',
+                            'Unexpected parliamentary review timing or peer')
+                    args=[{'PEER':value} for value in ['from',*allies]]
                 if outer == 'sh_war28_record':
                     require({a.get('PEER') for a in args} == {'root', 'from', 'fromfrom', 'fromfromfrom'},
                             'Review peace counterparty bindings')
@@ -792,6 +800,7 @@ def check(require_upgrade=False, candidate=None, baseline_version=None):
         ('0.75.0 candidate', '7a0e7ec'),
         ('0.76.0 candidate', '16e576c'),
         ('0.77.0 candidate', 'ffa01bb'),
+        ('0.78.0 candidate', '1325a54'),
     ]
     failed = []
     checked = 0

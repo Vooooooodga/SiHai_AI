@@ -1,0 +1,80 @@
+namespace = sihaivassals
+
+# Always evaluate the current direct agreement. No delayed cross-country
+# callback, no implicit renegotiation and no changes to the human's opinion.
+country_event = {
+    id = sihaivassals.1
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        is_multiplayer = no
+        is_country_type = default
+        is_subject = yes
+        exists = overlord
+        has_communications = overlord
+        overlord = { is_country_type = default has_communications = root }
+        OR = { shv79_voice = yes overlord = { shv79_voice = yes } }
+        NOT = { has_country_flag = shv79_rest }
+    }
+    immediate = {
+        random_agreement = {
+            limit = {
+                target = { is_same_value = root }
+                owner = { is_same_value = root.overlord }
+                NOT = { has_agreement_flag = shv79_reviewed }
+            }
+            if = {
+                limit = {
+                    root = { is_at_war = yes }
+                    shv79_together = yes
+                    OR = {
+                        owner = { shv79_patron = yes }
+                        root = { shv79_client = yes }
+                    }
+                }
+                if = {
+                    limit = {
+                        owner = { shv79_patron = yes }
+                    }
+                    owner = {
+                        add_opinion_modifier = { who = root modifier = shv79_defence }
+                        set_timed_country_flag = { flag = shv79_patron_rest days = 360 }
+                        log = "SIHAI VASSALS79 overlord defensive pact"
+                    }
+                }
+                if = {
+                    limit = {
+                        root = { shv79_client = yes }
+                    }
+                    root = {
+                        add_opinion_modifier = { who = overlord modifier = shv79_defence }
+                        log = "SIHAI VASSALS79 subject defensive pact"
+                    }
+                }
+                set_timed_agreement_flag = { flag = shv79_reviewed days = 1800 }
+            }
+            else_if = {
+                limit = {
+                    root = { shv79_voice = yes is_at_war = no }
+                    owner = { is_at_war = no }
+                }
+                if = {
+                    limit = { shv79_protest = yes }
+                    add_loyalty = -2
+                    set_timed_agreement_flag = { flag = shv79_reviewed days = 1800 }
+                    log = "SIHAI VASSALS79 autonomy protest"
+                }
+                else_if = {
+                    limit = { shv79_repair = yes }
+                    add_loyalty = 2
+                    set_timed_agreement_flag = { flag = shv79_reviewed days = 1800 }
+                    log = "SIHAI VASSALS79 autonomy recovery"
+                }
+            }
+            if = {
+                limit = { has_agreement_flag = shv79_reviewed }
+                root = { set_timed_country_flag = { flag = shv79_rest days = 1800 } }
+            }
+        }
+    }
+}

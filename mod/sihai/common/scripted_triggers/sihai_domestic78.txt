@@ -3,6 +3,7 @@
 # inference, foreign planet queries or sweep of the empire's colonies.
 sh_domestic78_crisis = {
     OR = {
+        has_country_flag = sh_dpe79_shock
         AND = {
             exists = capital_scope
             capital_scope = {

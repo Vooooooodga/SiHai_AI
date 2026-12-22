@@ -1,0 +1,7 @@
+version="0.79.0"
+name="四海 AI • 附庸与宗主"
+supported_version="v4.6.*"
+tags={ "AI" "Diplomacy" }
+dependencies={
+    "四海 AI • Sihai (单机)"
+}

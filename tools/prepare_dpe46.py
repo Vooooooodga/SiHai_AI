@@ -34,6 +34,7 @@ def read(root, name, length=None):
     source = p.read_text(encoding='utf-8-sig')
     # Counts are only a coarse version guard. Also check edited blocks below.
     need(length is None or len(source) == length, f'Unreviewed file revision: {name}')
+    need(not str(name).endswith('.txt') or '\ufeff' not in source,'Unexpected script BOM')
     return source
 
 
@@ -159,7 +160,7 @@ def main():
     for path,s in files.items():
         f = package/path
         f.parent.mkdir(parents=True,exist_ok=True)
-        with f.open('x',encoding='utf-8-sig',newline='\n') as stream:
+        with f.open('x',encoding='utf-8',newline='\n') as stream:
             stream.write(s)
     desc = 'name="Sihai DPE + Base (private experimental overlay)"\nversion="0.1"\nsupported_version="4.6.2"\n'
     (package/'descriptor.mod').write_text(desc,encoding='utf-8')

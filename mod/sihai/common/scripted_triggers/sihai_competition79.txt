@@ -1,0 +1,166 @@
+# Evaluating AI country, PEER is the current treaty partner. Use only
+# our own claims, our own settlement plans and our side of the treaties.
+# A friendly country can still be competing for a corridor. Never count
+# missing intel, a refusal or an unobserved foreign plan as expansion.
+sh_contested79 = {
+    sh_028_active = yes
+    is_neighbor_of = $PEER$
+    NOR = {
+        is_in_federation_with = $PEER$
+        has_defensive_pact = $PEER$
+        has_non_aggression_pact = $PEER$
+        has_truce = $PEER$
+    }
+    OR = {
+        has_claim = $PEER$
+        AND = {
+            has_country_flag = sh_aim31_edge
+            has_ai_expansion_plan = yes
+            OR = { is_xenophobe = yes is_militarist = yes has_valid_civic = civic_pompous_purists }
+            # Domestic frontier competition alone cannot be pinned on any
+            # particular neighbour. Only discount this offer if it would
+            # also grant new access to the partner through our territory.
+            has_closed_borders = $PEER$
+        }
+    }
+}
+# A direct strategic or commercial interest can still outweigh caution.
+# A security-minded executive can decline new transit despite good terms.
+sh_reserve79 = {
+    sh_contested79 = { PEER = $PEER$ }
+    OR = {
+        has_valid_civic = civic_nationalistic_zeal
+        has_valid_civic = civic_pompous_purists
+        AND = {
+            OR = { is_imperial_authority = yes is_dictatorial_authority = yes }
+            OR = { is_militarist = yes is_xenophobe = yes }
+        }
+        AND = {
+            is_oligarchic_authority = yes
+            has_valid_civic = civic_shadow_council
+            NOT = { has_commercial_pact = $PEER$ }
+        }
+    }
+    NOR = {
+        AND = { has_valid_civic = civic_merchant_guilds has_commercial_pact = $PEER$ }
+        AND = { has_valid_civic = civic_technocracy has_country_flag = sh_aim31_lab has_research_agreement = $PEER$ }
+    }
+}
+
+# Existing .142 project hearing only. No foreign control, new pulse or
+# emergency reaction. Do not reopen a pending diplomatic commitment.
+sh_domestic79_hearing = {
+    sh_028_active = yes
+    is_difficulty > 1
+    has_country_flag = sh_plan_live
+    OR = {
+        AND = { has_country_flag = sh_bill_civic has_country_flag = sh_aim31_home }
+        AND = { has_country_flag = sh_bill_claim has_country_flag = sh_aim31_edge }
+    }
+    OR = { has_policy_flag = diplo_stance_expansionist has_policy_flag = diplo_stance_cooperative }
+    has_country_flag = has_encountered_other_empire
+    has_federation = no
+    is_overlord = no
+    is_gestalt = no
+    NOR = {
+        has_country_flag = sh_access_out
+        has_country_flag = sh_access_in
+        has_country_flag = sh_access_lock
+        has_country_flag = sh_envoy28_open
+        has_country_flag = sh_domestic78_recent
+        has_country_flag = sh_incident78
+        has_country_flag = sh_stance_review
+        has_country_flag = sh_ally_fighting
+        has_country_flag = sh_recall
+        has_country_flag = sh_loss
+        has_country_flag = sh_many_fronts
+        has_country_flag = sh_court79_rest
+    }
+    sh_access_ready = yes
+    sh_policy36_foreign = yes
+    can_change_policy = diplomatic_stance
+}
+# An inward mandate is expensive: the stock stance increases upkeep and
+# friction. Require a surplus, no costly partnership or ongoing expansion.
+sh_retreat79 = {
+    has_country_flag = sh_bill_civic
+    is_megacorp = no
+    has_ai_expansion_plan = no
+    ai_colonize_plans < 1
+    has_country_resource = { type = influence amount > 250 }
+    resource_income_compare = { resource = influence value >= 2 }
+    OR = {
+        is_xenophobe = yes
+        AND = { is_pacifist = yes has_valid_civic = civic_police_state }
+    }
+    NOR = {
+        sh_style79_bloc = yes
+        sh_style79_friend = yes
+        has_ascension_perk = ap_become_the_crisis
+        has_valid_civic = civic_merchant_guilds
+        has_valid_civic = civic_technocracy
+        any_relation = {
+            OR = {
+                has_defensive_pact = root
+                has_non_aggression_pact = root
+                has_commercial_pact = root
+                has_research_agreement = root
+                root = { has_country_flag = sh_granted@prev }
+            }
+        }
+    }
+    any_neighbor_country = {
+        is_country_type = default
+        has_communications = root
+        root = {
+            has_communications = prev
+            NOT = { has_truce = prev }
+            OR = {
+                has_country_flag = sh_repeated_claim@prev
+                AND = {
+                    is_democratic_authority = no
+                    OR = { has_country_flag = sh_incoming_claim@prev has_rival = prev }
+                }
+            }
+        }
+    }
+    can_set_policy = { policy = diplomatic_stance option = diplo_stance_isolationist }
+}
+# Same neighbouring rival must justify the decision. Do not combine an
+# unrelated nation's pressure and a second nation's low visible power.
+sh_show79 = {
+    is_pacifist = no
+    has_country_resource = { type = influence amount > 150 }
+    resource_income_compare = { resource = influence value > 0 }
+    used_naval_capacity_percent > 0.5
+    has_country_resource = { type = alloys amount > 500 }
+    OR = { is_militarist = yes has_valid_civic = civic_nationalistic_zeal }
+    sh_costly_contest = no
+    any_neighbor_country = {
+        sh_claim70_rival = yes
+        root = {
+            NOR = {
+                has_truce = prev
+                has_country_flag = sh_hurt28_relief@prev
+                has_research_agreement = prev
+            }
+            OR = {
+                has_country_flag = sh_incoming_claim@prev
+                AND = {
+                    has_country_flag = sh_bill_claim
+                    has_claim = prev
+                    OR = {
+                        is_imperial_authority = yes
+                        is_dictatorial_authority = yes
+                        AND = { is_oligarchic_authority = yes has_valid_civic = civic_distinguished_admiralty }
+                    }
+                }
+            }
+            OR = {
+                NOT = { has_country_flag = sh_claim70_bound }
+                has_country_flag = sh_claim70_peer@prev
+            }
+        }
+    }
+    can_set_policy = { policy = diplomatic_stance option = diplo_stance_belligerent }
+}
