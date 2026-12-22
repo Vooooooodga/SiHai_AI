@@ -1,0 +1,187 @@
+# Agreement scope. Restrict new petitions to an ordinary vassal or subsidiary.
+# No conversion of special contracts, integration, annexation or proxy wars.
+shv80_pair = {
+    exists = owner
+    exists = target
+    OR = { agreement_preset = preset_vassal agreement_preset = preset_subsidiary }
+    owner = {
+        OR = { shv79_voice = yes sh_player28_peer = yes }
+        is_subject = no
+        has_communications = prev.target
+        is_at_war = no
+        is_homicidal = no
+    }
+    target = {
+        shv79_voice = yes
+        has_overlord = prev.owner
+        has_communications = prev.owner
+        is_at_war = no
+        is_homicidal = no
+    }
+}
+# A change of overlord cannot inherit another party's case.
+shv80_live = {
+    shv80_pair = yes
+    target = { has_country_flag = shv80_partner@prev.owner }
+}
+shv80_window = {
+    shv80_pair = yes
+    target = {
+        sh_mode30_civil = yes
+        NOT = { has_country_flag = sh_domestic78_recent }
+    }
+    owner = {
+        NOR = {
+            has_country_flag = shv80_inbox
+            has_country_flag = shv80_quiet
+            has_country_flag = sh_route28_mail
+            has_country_flag = sh_kin28_mail_recent
+            has_country_flag = sh_trade28_mail
+            has_country_flag = sh_dispatch28_mail
+            has_country_flag = sh_aid28_mail
+            has_country_flag = sh_contract_rest
+        }
+    }
+}
+# Public constraint taken from the live term, not the political stance of
+# either party. A ban on independent voting alone does not block commerce.
+shv80_diplomacy_legal = {
+    not_allowed_for_galcom_resolution_trigger = { RESOLUTION = resolution_bureaucraticsurveillance_personal_oversight }
+}
+shv80_autonomy = {
+    has_term_value = { term = subject_integration value = subject_can_be_integrated }
+    target = {
+        OR = {
+            is_egalitarian = yes
+            is_xenophobe = yes
+            AND = { is_spiritualist = yes OR = { has_valid_civic = civic_exalted_priesthood has_valid_civic = civic_imperial_cult } }
+        }
+        OR = { has_loyalty < 0 has_monthly_loyalty < 0 }
+    }
+}
+shv80_shield = {
+    OR = {
+        has_term_value = { term = joins_subject_wars value = joins_subject_wars_none }
+        has_term_value = { term = joins_subject_wars value = joins_subject_wars_offensive }
+    }
+    target = {
+        OR = { is_militarist = yes is_pacifist = yes has_valid_civic = civic_diplomatic_corps }
+        OR = {
+            has_country_flag = sh_aim31_edge
+            any_relation = { prev = { has_country_flag = sh_incoming_claim@prev } }
+        }
+    }
+}
+shv80_ballot = {
+    shv80_diplomacy_legal = yes
+    has_term_value = { term = subject_diplomacy value = subject_can_do_diplomacy_but_not_vote }
+    target = {
+        is_galactic_community_member = yes
+        is_democratic_authority = yes
+        OR = { is_xenophile = yes has_valid_civic = civic_parliamentary_system }
+    }
+}
+shv80_market = {
+    shv80_diplomacy_legal = yes
+    has_term_value = { term = subject_diplomacy value = subject_can_not_do_diplomacy }
+    target = { shv79_trader = yes }
+}
+shv80_survey = {
+    has_term_value = { term = subject_sensors value = subject_does_not_get_sensors }
+    target = {
+        is_materialist = yes
+        OR = { has_country_flag = sh_aim31_lab has_valid_civic = civic_technocracy }
+    }
+}
+# The overlord can agree to consider a request only when native negotiation
+# is wanted. This state never impersonates a formal offer.
+shv80_hearing = {
+    owner = {
+        shv79_voice = yes
+        sh_mode30_civil = yes
+        sh_contract = yes
+        NOT = { has_country_flag = sh_domestic78_recent }
+    }
+    OR = {
+        AND = {
+            has_agreement_flag = shv80_ask_autonomy
+            owner = { OR = { is_egalitarian = yes has_valid_civic = civic_feudal_realm } }
+        }
+        AND = {
+            has_agreement_flag = shv80_ask_shield
+            owner = {
+                is_neighbor_of = prev.target
+                OR = { is_militarist = yes has_valid_civic = civic_aristocratic_elite is_imperial_authority = yes }
+            }
+        }
+        AND = {
+            has_agreement_flag = shv80_ask_ballot
+            owner = { OR = { is_democratic_authority = yes has_valid_civic = civic_diplomatic_corps } }
+        }
+        AND = {
+            has_agreement_flag = shv80_ask_market
+            owner = { OR = { shv79_trader = yes is_xenophile = yes has_country_flag = sh_aim31_exchange } }
+        }
+        AND = {
+            has_agreement_flag = shv80_ask_survey
+            owner = { OR = { is_materialist = yes has_country_flag = sh_aim31_lab } }
+        }
+    }
+}
+# Only the requested clause qualifies. An unrelated renegotiation gives no
+# credit. A trading partner need not also receive independent voting rights.
+shv80_matched = {
+    OR = {
+        AND = {
+            has_agreement_flag = shv80_ask_autonomy
+            has_term_value = { term = subject_integration value = subject_can_not_be_integrated }
+        }
+        AND = { has_agreement_flag = shv80_ask_shield sh_subject78_defence = yes }
+        AND = {
+            has_agreement_flag = shv80_ask_ballot
+            has_term_value = { term = subject_diplomacy value = subject_can_do_diplomacy }
+        }
+        AND = {
+            has_agreement_flag = shv80_ask_market
+            OR = {
+                has_term_value = { term = subject_diplomacy value = subject_can_do_diplomacy }
+                has_term_value = { term = subject_diplomacy value = subject_can_do_diplomacy_but_not_vote }
+            }
+        }
+        AND = {
+            has_agreement_flag = shv80_ask_survey
+            has_term_value = { term = subject_sensors value = subject_gets_sensors }
+        }
+    }
+}
+# Player country scope. FROM is the original petitioner, never a stored
+# country name. An expired message cannot address a replacement treaty.
+shv80_reply = {
+    sh_player28_peer = yes
+    exists = from
+    from = { has_overlord = root }
+    any_agreement = {
+        owner = { is_same_value = root }
+        target = { is_same_value = from }
+        shv80_live = yes
+        has_agreement_flag = shv80_letter
+        shv80_matched = no
+    }
+}
+shv80_topic = {
+    any_agreement = {
+        owner = { is_same_value = root }
+        target = { is_same_value = from }
+        has_agreement_flag = shv80_letter
+        has_agreement_flag = shv80_ask_$CLAUSE$
+    }
+}
+shv80_still_wanted = {
+    OR = {
+        AND = { has_agreement_flag = shv80_ask_autonomy shv80_autonomy = yes }
+        AND = { has_agreement_flag = shv80_ask_shield shv80_shield = yes }
+        AND = { has_agreement_flag = shv80_ask_ballot shv80_ballot = yes }
+        AND = { has_agreement_flag = shv80_ask_market shv80_market = yes }
+        AND = { has_agreement_flag = shv80_ask_survey shv80_survey = yes }
+    }
+}

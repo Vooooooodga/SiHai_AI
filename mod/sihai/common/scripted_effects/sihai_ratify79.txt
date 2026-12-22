@@ -2,7 +2,10 @@
 # signature or loading an old save does not generate any new evidence.
 sh_ratify79 = {
     if = {
-        limit = { sh_ratify79_clear = { PEER = $PEER$ } }
+        limit = {
+            sh_ratify79_clear = { PEER = $PEER$ }
+            sh_ratify80_evidence = { PEER = $PEER$ }
+        }
         if = {
             limit = {
                 is_democratic_authority = yes
@@ -10,6 +13,7 @@ sh_ratify79 = {
             }
             set_timed_country_flag = { flag = sh_ratify79_hearing@$PEER$ days = 90 }
             country_event = { id = sihaiwater.7901 days = 75 scopes = { from = $PEER$ } }
+            log = "SIHAI80 RATIFY democracy queued 75d"
         }
         else_if = {
             limit = {
@@ -17,6 +21,7 @@ sh_ratify79 = {
                 sh_ratify79_interest = { PEER = $PEER$ }
             }
             set_timed_country_flag = { flag = sh_ratify79_contract@$PEER$ days = 1080 }
+            log = "SIHAI80 RATIFY commercial approved"
         }
         else_if = {
             limit = {
@@ -29,13 +34,18 @@ sh_ratify79 = {
                     has_country_flag = sh_ratify79_partner@$PEER$
                 }
             }
+            remove_country_flag = sh_ratify80_vacant
             set_timed_country_flag = { flag = sh_ratify79_seal days = 360 }
             set_timed_country_flag = { flag = sh_ratify79_partner@$PEER$ days = 360 }
             set_timed_country_flag = { flag = sh_ratify79_sponsor@ruler days = 360 }
+            log = "SIHAI80 RATIFY executive approved"
         }
         else_if = {
             limit = { is_imperial_authority = yes }
             set_timed_country_flag = { flag = sh_ratify79_record@$PEER$ days = 5400 }
+            # Legacy 0.79 archives do not prove that the exchange was endorsed.
+            set_timed_country_flag = { flag = sh_ratify80_archive@$PEER$ days = 5400 }
+            log = "SIHAI80 RATIFY imperial approved"
         }
     }
 }

@@ -190,7 +190,8 @@ def stellar_profile(game, ws, files):
         files[path]=s
 
 
-def prepare(game, ws, with_dpe=False, stellar=False):
+def prepare(game, ws, with_dpe=False, stellar=False, dpe_fix=False):
+    need(not dpe_fix or with_dpe,'DPE Bug Fix requires DPE')
     meta = json.loads(read(game,'launcher-settings.json'))
     need(meta.get('gameId')=='stellaris' and meta.get('rawVersion')=='v4.6.2'
          and '(9281)' in meta.get('version',''), 'Expected Stellaris 4.6.2 (9281)')
@@ -241,11 +242,19 @@ def prepare(game, ws, with_dpe=False, stellar=False):
     need(len({a for k,a,_ in selection if k=='agro_empire' and a.endswith('_ai')})==11,
          'Review changed CCO integration')
     if with_dpe:
-        from prepare_dpe46 import prepare as political
+        if dpe_fix:
+            from prepare_dpefix80 import prepare as political
+        else:
+            from prepare_dpe46 import prepare as political
         files.update(political(game,ws))
     join_subject_actions(game,b,c,files)
     if stellar:
         stellar_profile(game,ws,files)
+        from prepare_eed80 import prepare as eed
+        from prepare_base80 import prepare as base
+        for extra in (eed(game,ws),base(game,ws)):
+            need(not files.keys() & extra.keys(),'Ambiguous overlay')
+            files.update(extra)
     for name,s in files.items():
         depth=0
         for char in masked(s):
@@ -274,7 +283,7 @@ def main():
          for p in [game,ws,Path(__file__).resolve().parents[1]]),'Expected new private directory')
     dest.mkdir()
     pkg=dest/'mod/sihai_cost46'
-    desc='name="Sihai EED + CCO (private parity)"\nversion="0.79.0"\nsupported_version="4.6.2"\n'
+    desc='name="Sihai EED + CCO (private parity)"\nversion="0.80.0"\nsupported_version="4.6.2"\n'
     if args.stellar:
         desc=desc.replace('private parity','private parity + Stellar')
     if args.with_dpe:

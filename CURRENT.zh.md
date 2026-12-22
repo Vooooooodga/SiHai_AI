@@ -1,7 +1,7 @@
-# 四海 AI 0.79.0
+# 四海 AI 0.80.0
 
 当前试玩包采用游戏内三层决策。已移除外置程序、日历命令和运行确认。长期目标、互斥主状态、项目验收都跟随游戏存档。
 
-[试玩安装](FRIENDS.zh.md) · [行为变化](CHANGES_FOR_PLAYERS.md) · [架构与实测证据](research/NATIVE-079.zh.md) · [65 项需求](research/REQUIREMENTS.zh.md)
+[试玩安装](FRIENDS.zh.md) · [行为变化](CHANGES_FOR_PLAYERS.md) · [架构与实测证据](research/NATIVE-080.zh.md) · [65 项需求](research/REQUIREMENTS.zh.md)
 
-**0.79.0 组合启动未通过，已修订本机生成器，待复测。** 友好伙伴也会因边境利益、库存和政体作出不同选择。新增 [Stellar AI 协作](integrations/README.zh.md)，收到该国的月度更新后，四海暂停重叠的建设和预算判断。完整合集另需本机适配文件。[八项订阅的取舍](research/ECOSYSTEM.zh.md)
+**0.80.0 组合启动未通过，已修订本机生成器，待复测。** 友好伙伴也会因边境利益、库存和政体作出不同选择。新增 [Stellar AI 协作](integrations/README.zh.md)，收到该国的月度更新后，四海暂停重叠的建设和预算判断。完整合集另需本机适配文件。当前组合改用 DPE 加 Bug Fix、VER FunEFork，不加载旧 VER 和整份 Ariphaos。[合集订阅的取舍](research/ECOSYSTEM.zh.md)

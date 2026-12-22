@@ -1,0 +1,33 @@
+# Agreement scope, entered synchronously from the annual subject event.
+shv80_file = {
+    set_timed_agreement_flag = { flag = shv80_ask_$CLAUSE$ days = 1080 }
+    target = { set_timed_country_flag = { flag = shv80_partner@prev.owner days = 1080 } }
+    set_timed_agreement_flag = { flag = shv80_open days = 810 }
+    if = {
+        limit = { shv79_protest = yes }
+        set_timed_agreement_flag = { flag = shv80_deferred days = 810 }
+    }
+    set_timed_agreement_flag = { flag = shv79_reviewed days = 1800 }
+    owner = { set_timed_country_flag = { flag = shv80_inbox days = 720 } }
+    log = "SIHAI VASSALS80 requested $CLAUSE$"
+    if = {
+        limit = { owner = { sh_player28_peer = yes } }
+        set_timed_agreement_flag = { flag = shv80_letter days = 105 }
+        owner = { country_event = { id = sihaivassals.80 scopes = { from = root } } }
+    }
+    else_if = {
+        limit = { shv80_hearing = yes }
+        set_timed_agreement_flag = { flag = shv80_heard days = 810 }
+        log = "SIHAI VASSALS80 AI considered request"
+    }
+    # A review can finish without a settlement. Only a continuing grievance
+    # on the same treaty qualifies, never death, silence or replacement.
+    agreement_event = { id = sihaivassals.84 days = 720 }
+}
+shv80_petition = {
+    if = { limit = { shv80_autonomy = yes } shv80_file = { CLAUSE = autonomy } }
+    else_if = { limit = { shv80_shield = yes } shv80_file = { CLAUSE = shield } }
+    else_if = { limit = { shv80_ballot = yes } shv80_file = { CLAUSE = ballot } }
+    else_if = { limit = { shv80_market = yes } shv80_file = { CLAUSE = market } }
+    else_if = { limit = { shv80_survey = yes } shv80_file = { CLAUSE = survey } }
+}

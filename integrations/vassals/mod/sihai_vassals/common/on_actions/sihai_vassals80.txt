@@ -1,0 +1,3 @@
+on_agreement_change_accepted = {
+    events = { sihaivassals.82 }
+}

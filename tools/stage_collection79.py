@@ -40,43 +40,92 @@ def effective(roots):
     print('Effective TXT paths:',len(providers),'shared names:',len(shared))
 
 
-def stage(game,ws,dest):
+def stage(game,ws,dest,political=False,dpe_fix=False):
+    need(not dpe_fix or political,'--dpe-fix requires --political')
+    if dpe_fix:
+        patch=subscription(ws,'3804350662','1.1.1','4.5.*')
+        need(re.search(r'dependencies\s*=\s*\{\s*"Dynamic Political Events"\s*\}',read(patch,'descriptor.mod')),
+             'Changed DPE Bug Fix dependency')
     need(not dest.exists() and not dest.is_symlink() and
          not any(dest.is_relative_to(p) for p in (game,ws,ROOT)),'New private directory required')
     audit(game,ws)
-    parts=[combined(game,ws,stellar=True),council(game,ws),
+    parts=[combined(game,ws,with_dpe=political,stellar=True,dpe_fix=dpe_fix),council(game,ws),
            districts(game,subscription(ws,'1995601384','4.2.4','v4.2.4'))]
     paths={k for part in parts for k in part}
     need(len(paths)==sum(map(len,parts)),'Overlapping private overlays')
+    if political:
+        from prepare_funefork80 import prepare as fork
+        merged={k:v for part in parts for k,v in part.items()}
+        extra=fork(game,ws,merged)
+        for part in parts:
+            for k in set(extra) & part.keys():
+                part[k]=extra.pop(k)
+        parts.append(extra)
+        paths.update(extra)
     version,entries=sources()
     order=[]
     roots=[]
     def register(name,folder):
         order.append('mod/'+name+'.mod')
         roots.append(folder)
-    for kind in ('Base','Stellar','EED','CCO','Patch'):
-        name='ugc_'+WORKSHOP[kind]
+    stack=['Base','Stellar','EED','CCO','Patch']
+    if political:
+        stack.append('DPE')
+        if dpe_fix:
+            stack.append('DPEFix')
+        stack.append('FunEFork')
+    from trim_optional80 import trim
+    resolved={k:v for part in parts for k,v in part.items()}
+    trim(game,ws,[WORKSHOP[k] for k in stack],resolved)
+    parts=[resolved]
+    paths=set(resolved)
+    for kind in stack:
+        name='local_'+WORKSHOP[kind]
         folder=ws/WORKSHOP[kind]
-        register(name,folder)
+        need(not folder.is_symlink(), 'Linked subscription')
+        local='mod/'+name
+        register(name,dest/local)
         s=read(folder,'descriptor.mod')
-        need(not re.search(r'(?m)^\s*(path|archive|replace_path)\s*=',s)
-             and not re.search(r'["\r\n]',folder.as_posix()),'Unexpected descriptor')
-        entries[order[-1]]=(s.rstrip()+'\npath="'+folder.as_posix()+'"\n').encode()
+        need(not re.search(r'(?m)^\s*(path|archive|replace_path)\s*=',s),'Unexpected descriptor')
+        s=re.sub(r'(?m)^[ \t]*(?:remote_file_id|picture)\s*=.*$', '', s).strip()+'\n'
+        entries[order[-1]]=(s+'path="'+local+'"\n').encode()
+        entries[local+'/descriptor.mod']=s.encode()
+        for directory in ('common','events','gfx','interface','localisation'):
+            base=folder/directory
+            need(not base.is_symlink(),'Unexpected symlink')
+            for f in sorted(base.rglob('*')):
+                need(not f.is_symlink(),'Unexpected symlink')
+                if f.is_dir() or f.suffix=='.bak':
+                    continue
+                need(f.is_file() and f.suffix in ('.txt','.dds','.gfx','.yml','.gui','.png'),'Unknown content: '+f.name)
+                data=f.read_bytes()
+                if kind=='DPE' and f.name=='l_russian_mem_hive_encounter.yml' and data.startswith(b'l_russian:'):
+                    data.decode('utf-8')
+                    data=b'\xef\xbb\xbf'+data
+                entries[local+'/'+f.relative_to(folder).as_posix()]=data
     register('sihai',dest/'mod/sihai')
     for folder,name in ADDONS.items():
-        if folder=='politics':  # Requires a separate DPE test, never activate it here.
+        if folder=='politics' and not political:
             continue
         addon=assemble(folder,name,version)
         need(not entries.keys() & addon.keys(),'Duplicate package files')
         entries.update(addon)
         register(name,dest/'mod'/name)
-    register('sihai_local79',dest/'mod/sihai_local79')
+    register('sihai_local80',dest/'mod/sihai_local80')
     desc=f'name="Sihai local collection (private)"\nversion="{version}"\nsupported_version="v4.6.2"\n'
-    entries[order[-1]]=(desc+'path="mod/sihai_local79"\n').encode()
-    entries['mod/sihai_local79/descriptor.mod']=desc.encode()
+    entries[order[-1]]=(desc+'path="mod/sihai_local80"\n').encode()
+    entries['mod/sihai_local80/descriptor.mod']=desc.encode()
     for part in parts:
         for name,s in part.items():
-            entries['mod/sihai_local79/'+name]=s.encode('utf-8')
+            entries['mod/sihai_local80/'+name]=s.encode('utf-8')
+    # A mod which depends on the Sihai trigger must come after the core.
+    focus='common/scripted_triggers/stellarai_reactive_triggers.txt'
+    source=read(ws/WORKSHOP['Stellar'],focus,28909)
+    entry='stellarai_fleet_readiness_focus = {\n  OR = {\n'
+    need(source.count(entry)==1 and focus not in paths,'Changed Stellar military budget')
+    need(b'sh_mask80_stellar = {' in entries['mod/sihai/common/scripted_triggers/sihai_mask80.txt'],
+         'Missing Sihai guard')
+    entries['mod/sihai_local80/'+focus]=source.replace(entry,entry+'    sh_mask80_stellar = yes\n').encode()
     dest.mkdir()
     for name,data in entries.items():
         if name.endswith('.txt'):
@@ -96,7 +145,7 @@ def stage(game,ws,dest):
     with (dest/'dlc_load.json').open('x',encoding='utf-8') as f:
         json.dump(manifest,f,indent=2)
     need(json.loads(read(dest,'dlc_load.json'))==manifest,'Unexpected manifest')
-    print('Private profile:',len(order),'descriptors, local TXT files by source:',list(map(len,parts)))
+    print('Private profile:',len(order),'descriptors, local TXT files by source:',list(map(len,parts))+[1])
     print('No launcher changes or game test. Rebuild if Workshop files change.')
 
 
@@ -105,6 +154,8 @@ if __name__=='__main__':
     parser.add_argument('game',type=Path)
     parser.add_argument('workshop',type=Path)
     parser.add_argument('--out',required=True,type=Path)
+    parser.add_argument('--political',action='store_true',help='Include original DPE, politics adapter and VER FunEFork')
+    parser.add_argument('--dpe-fix',action='store_true',help='Apply 3804350662 below DPE before the final private overlay')
     args=parser.parse_args()
     stage(args.game.resolve(strict=True),args.workshop.resolve(strict=True),
-          args.out.parent.resolve(strict=True)/args.out.name)
+          args.out.parent.resolve(strict=True)/args.out.name,args.political,args.dpe_fix)

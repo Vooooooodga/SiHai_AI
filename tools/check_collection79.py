@@ -7,8 +7,8 @@ import json
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
-WORKSHOP = {'Stellar':'3610149307', 'Ariphaos':'1995601384', 'DPE':'1227620643',
-            'VER':'1813104049', 'Base':'2994821528', 'EED':'2574175110',
+WORKSHOP = {'Stellar':'3610149307', 'Ariphaos':'1995601384', 'DPE':'1227620643', 'DPEFix':'3804350662',
+            'FunEFork':'2183551683', 'Base':'2994821528', 'EED':'2574175110',
             'CCO':'3496262792', 'Patch':'3571310683'}
 LOCAL = {'Sihai': ROOT/'mod/sihai', **{
     tag:ROOT/'integrations'/sub/'mod'/('sihai_'+sub)

@@ -25,32 +25,52 @@ sh_anchor79_review = {
                 is_neighbor_of = root
                 root = {
                     has_communications = prev
-                    has_opinion_modifier = { who = prev modifier = opinion_trade_gift }
                     OR = {
-                        has_country_flag = sh_route39_kept@prev
-                        has_country_flag = sh_aid28_proven@prev
-                    }
-                    NOR = {
-                        has_country_flag = sh_read79@prev
-                        is_in_federation_with = prev
-                        has_defensive_pact = prev
-                        is_at_war_with = prev
+                        # A continuing gift modifier is not a new gift, even
+                        # if its value grew. Re-arm only after observing a gap.
+                        AND = {
+                            has_country_flag = sh_read79@prev
+                            NOT = { has_opinion_modifier = { who = prev modifier = opinion_trade_gift } }
+                        }
+                        AND = {
+                            NOT = { has_country_flag = sh_read79@prev }
+                            has_opinion_modifier = { who = prev modifier = opinion_trade_gift }
+                            sh_ratify80_evidence = { PEER = prev }
+                            NOR = {
+                                is_in_federation_with = prev
+                                has_defensive_pact = prev
+                                is_at_war_with = prev
+                            }
+                        }
                     }
                 }
             }
             root = {
-                set_timed_country_flag = { flag = sh_read79@prev days = 3600 }
-                random_list = {
-                    25 = {
-                        modifier = { factor = 2 is_xenophobe = yes }
-                        modifier = { factor = 1.5 is_fanatic_xenophobe = yes }
-                        modifier = { factor = 1.5 has_valid_civic = civic_shadow_council }
-                        modifier = { factor = 1.5 has_valid_civic = civic_police_state }
-                        modifier = { factor = 0.5 has_country_flag = sh_aid28_proven@prev }
-                        set_timed_country_flag = { flag = sh_watch79@prev days = 720 }
-                        log = "SIHAI79 ANCHOR verify"
+                if = {
+                    limit = { has_country_flag = sh_read79@prev }
+                    remove_country_flag = sh_read79@prev
+                    set_timed_country_flag = { flag = sh_pause80@prev days = 1800 }
+                    log = "SIHAI80 ANCHOR gift signal lapsed"
+                }
+                else = {
+                    # A bounded observation window, not a transaction count.
+                    # After expiry the next observation is always unclassified.
+                    set_timed_country_flag = { flag = sh_read79@prev days = 18000 }
+                    random_list = {
+                        25 = {
+                            modifier = { factor = 1.4 has_country_flag = sh_pause80@prev }
+                            modifier = { factor = 0.5 sh_ratified79 = { PEER = prev } }
+                            modifier = { factor = 2 is_xenophobe = yes }
+                            modifier = { factor = 1.5 is_fanatic_xenophobe = yes }
+                            modifier = { factor = 1.5 has_valid_civic = civic_shadow_council }
+                            modifier = { factor = 1.5 has_valid_civic = civic_police_state }
+                            modifier = { factor = 0.5 has_country_flag = sh_aid28_proven@prev }
+                            set_timed_country_flag = { flag = sh_watch79@prev days = 720 }
+                            log = "SIHAI79 ANCHOR verify"
+                        }
+                        75 = { log = "SIHAI79 ANCHOR unchanged" }
                     }
-                    75 = { log = "SIHAI79 ANCHOR unchanged" }
+                    remove_country_flag = sh_pause80@prev
                 }
             }
         }

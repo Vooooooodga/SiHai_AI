@@ -1,7 +1,7 @@
 namespace = sihaivassals
 
-# Always evaluate the current direct agreement. No delayed cross-country
-# callback, no implicit renegotiation and no changes to the human's opinion.
+# Always evaluate the current direct agreement. Follow-up belongs to the agreement itself.
+# No implicit renegotiation and no changes to the human's opinion.
 country_event = {
     id = sihaivassals.1
     hide_window = yes
@@ -59,13 +59,17 @@ country_event = {
                     owner = { is_at_war = no }
                 }
                 if = {
-                    limit = { shv79_protest = yes }
+                    limit = { shv80_window = yes }
+                    shv80_petition = yes
+                }
+                if = {
+                    limit = { NOT = { has_agreement_flag = shv80_open } shv79_protest = yes }
                     add_loyalty = -2
                     set_timed_agreement_flag = { flag = shv79_reviewed days = 1800 }
                     log = "SIHAI VASSALS79 autonomy protest"
                 }
                 else_if = {
-                    limit = { shv79_repair = yes }
+                    limit = { NOT = { has_agreement_flag = shv80_open } shv79_repair = yes }
                     add_loyalty = 2
                     set_timed_agreement_flag = { flag = shv79_reviewed days = 1800 }
                     log = "SIHAI VASSALS79 autonomy recovery"

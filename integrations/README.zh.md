@@ -1,6 +1,6 @@
-# 四海 AI 0.79.0 可选包
+# 四海 AI 0.80.0 可选包
 
-适用本机核对的《群星》4.6.2 (9281) 单机。**Mac 组合启动未通过，未进入战局，修订后未复测。先不要启用完整合集。** [原因与证据](../research/NATIVE-079.zh.md)。 [四海本体](../FRIENDS.zh.md)可以独立使用。下列下载只包含四海原创文件，第三方模组由 Steam 分发。
+适用本机核对的《群星》4.6.2 (9281) 单机。**Mac 组合启动未通过，未进入战局，修订后未复测。先不要启用完整合集。** [原因与证据](../research/NATIVE-080.zh.md)。 [四海本体](../FRIENDS.zh.md)可以独立使用。下列下载只包含四海原创文件，第三方模组由 Steam 分发。
 
 ## 和 Stellar AI 一起玩
 
@@ -28,6 +28,8 @@
 
 引擎仍可拒绝，其他模组也可自行提议。四海没有保证派遣特使、成功行动或锁定原版 AI。一次行动的阶段完成、取消或结束会让本扩展暂停新增建议 540 天。已有行动继续。侦测到本国受损后，AI 会更谨慎地核实情报。仅凭损害无法确认幕后国家。
 
+**秘密备战**　仅单机新局。谍报包在符合条件的独立电脑帝国中抽取一个，再以一半概率尝试抽第二个。候选不足时不补位。没有强制宣战、提前撕毁停战或隐藏真实政体。未实机验证。
+
 ## 快速议会与制裁
 
 [下载快速议会](https://raw.githubusercontent.com/Vooooooodga/SiHai_AI/main/playtest/sihai_council.zip)。安装方式同上，可单独启用。投票期由 1440 日改为 360 日，提前结束门槛由 720 日改为 180 日，休会由 720 日改为 180 日。每级科技、贸易、军容和行政制裁的主要负面效果加强 50%，外交权重扣减维持原值，对玩家和电脑同样适用。单用公开包不调整表决偏好。与 EED 组合时，需本地合并制裁，另有 26 项决议、21 项联邦法律的评价调整。请勿叠加同类议会规则或制裁修改。
@@ -44,18 +46,17 @@
 
 ## 组合测试与回退
 
-按以下顺序准备单机测试，谍报需要 Nemesis。这里只列出一套待验收组合。
+以下顺序用于开发者隔离测试。不要拿日常存档验证，也不要只按顺序勾选后跳过本地适配。
 
-1. Expanded Mods Base → Stellar AI → EED → CCO → EED & CCO Patch。
-2. 四海本体 → 谍报协作 → 快速议会与制裁 → Stellar AI 协作 → 附庸与宗主。
-3. 最后加载由本机文件生成的 Sihai local collection。它已经包含谍报同价、区划、附庸、制裁和议会适配。不要再叠加单独生成的覆盖文件。
+1. Expanded Mods Base → Stellar AI → EED → CCO → EED & CCO Patch
+2. [Dynamic Political Events](https://steamcommunity.com/sharedfiles/filedetails/?id=1227620643) → [Dynamic Political Events - Bug Fix](https://steamcommunity.com/sharedfiles/filedetails/?id=3804350662) → [Vassals Expanded and Reworked - FunEFork](https://steamcommunity.com/sharedfiles/filedetails/?id=2183551683)
+3. 四海本体 → 谍报协作 → 快速议会与制裁 → Stellar AI 协作 → 附庸与宗主 → DPE 政局协作
+4. Sihai local collection 本地适配，最后加载。不要再叠加旧版适配、原 VER、StarNet 或完整 Ariphaos。
 
-本地组合还会降低单凭舰队强弱产生的好感变化，暂停精准读取伙伴库存的自动补贴，校正舰队扩编的难度计算。没有加入旧版附庸、政治事件或整套 Ariphaos。详见[核对记录和未测项](../research/NATIVE-079.zh.md)。
-
-开发者可在仓库根目录运行准备工具。GAME 是 4.6.2 安装目录，WORKSHOP 是 workshop/content/281990，PRIVATE 为仓库、游戏和工坊目录外尚不存在的新目录。需要上面五份订阅以及 Ariphaos 4.2.4 作为本地区划对照输入。仅用于准备文件，游戏不需要 Python。
+开发者在仓库根目录准备。GAME 是 4.6.2 游戏路径，WORKSHOP 是 workshop/content/281990，PRIVATE 是三处目录以外全新的空路径。另需本机 Ariphaos 4.2.4 作为两处区划检查的对照来源。
 
 ```sh
-python3 -B tools/stage_collection79.py "$GAME" "$WORKSHOP" --out "$PRIVATE"
+python3 -B tools/stage_collection79.py "$GAME" "$WORKSHOP" --political --dpe-fix --out "$PRIVATE"
 ```
 
-输出包含本机工坊路径及第三方内容，不可转发。它不会改启动器或安装模组。工坊更新后需重新核对并另建目录。回退时停止使用这个目录，恢复原播放集和启用前的存档。研究 DPE 时可单独使用 prepare_covert46.py 的 --stellar --with-dpe 模式，不得与上述本地覆盖叠加。
+生成器会读取本机订阅并制作隔离副本，不会启动游戏或修改播放集。该目录含第三方文件，仅限自用，不要转发。更新后须重新生成。回退时停用测试目录，恢复原播放集，使用切换前的存档。[验收记录](../research/NATIVE-080.zh.md)

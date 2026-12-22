@@ -1,2 +1,11 @@
 ﻿l_english:
  shv79_defence:0 "On the same side in a defensive war under our pact"
+ SHV80_TITLE:0 "Sihai AI · Subject petition"
+ SHV80_AUTONOMY:0 "[From.GetName] asks for a guarantee against integration.\n\nHearing the petition can avert this protest. Use diplomacy to negotiate actual changes."
+ SHV80_SHIELD:0 "[From.GetName] asks us to join its defensive wars.\n\nHearing the petition neither signs a treaty nor commits our forces."
+ SHV80_BALLOT:0 "[From.GetName] requests full diplomatic independence to vote freely in the Galactic Community.\n\nHearing the petition can avert this protest. Use diplomacy to negotiate actual changes."
+ SHV80_MARKET:0 "[From.GetName] seeks the freedom to arrange its own commercial pacts, even without an independent vote.\n\nHearing the petition can avert this protest. Use diplomacy to negotiate actual changes."
+ SHV80_SURVEY:0 "[From.GetName] asks us to share sensor data under our agreement.\n\nHearing the petition does not change vision. Use diplomacy to negotiate actual changes."
+ SHV80_DEFER:0 "Set this aside."
+ SHV80_REVIEW:0 "Hear the petition without amending the treaty."
+ SHV80_MUTE:0 "Mute these petitions for ten years."

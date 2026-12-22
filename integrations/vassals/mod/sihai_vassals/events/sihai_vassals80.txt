@@ -1,0 +1,119 @@
+namespace = sihaivassals
+
+# ROOT player overlord, FROM computer subject. Access the clause only on
+# this current agreement. Selecting review does not sign anything.
+country_event = {
+    id = sihaivassals.80
+    title = SHV80_TITLE
+    picture = GFX_evt_diplomatic_visit
+    is_triggered_only = yes
+    trigger = { shv80_reply = yes }
+    abort_trigger = { shv80_reply = no }
+    desc = { text = SHV80_AUTONOMY trigger = { shv80_topic = { CLAUSE = autonomy } } }
+    desc = { text = SHV80_SHIELD trigger = { shv80_topic = { CLAUSE = shield } } }
+    desc = { text = SHV80_BALLOT trigger = { shv80_topic = { CLAUSE = ballot } } }
+    desc = { text = SHV80_MARKET trigger = { shv80_topic = { CLAUSE = market } } }
+    desc = { text = SHV80_SURVEY trigger = { shv80_topic = { CLAUSE = survey } } }
+    option = { name = SHV80_DEFER default_hide_option = yes }
+    option = {
+        name = SHV80_REVIEW
+        hidden_effect = {
+            if = {
+                limit = { shv80_reply = yes }
+                random_agreement = {
+                    limit = {
+                        owner = { is_same_value = root }
+                        target = { is_same_value = from }
+                        has_agreement_flag = shv80_letter
+                        shv80_matched = no
+                    }
+                    remove_agreement_flag = shv80_letter
+                    set_timed_agreement_flag = { flag = shv80_heard days = 810 }
+                    log = "SIHAI VASSALS80 human considered request"
+                }
+            }
+        }
+    }
+    option = {
+        name = SHV80_MUTE
+        hidden_effect = {
+            if = {
+                limit = { shv80_reply = yes }
+                set_timed_country_flag = { flag = shv80_quiet days = 3600 }
+            }
+        }
+    }
+}
+
+# Never award credit for an unrelated change or a signature alone.
+agreement_event = {
+    id = sihaivassals.82
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        has_agreement_flag = shv80_open
+        shv80_live = yes
+    }
+    immediate = {
+        if = {
+            limit = {
+                shv80_matched = yes
+                NOT = { has_agreement_flag = shv80_checking }
+            }
+            set_timed_agreement_flag = { flag = shv80_checking days = 120 }
+            agreement_event = { id = sihaivassals.83 days = 90 }
+            log = "SIHAI VASSALS80 matching amendment signed"
+        }
+        else_if = {
+            limit = { shv80_matched = no has_agreement_flag = shv80_checking }
+            # Revocation ends this case. A second signature cannot reuse
+            # the original verification timer.
+            remove_agreement_flag = shv80_checking
+            remove_agreement_flag = shv80_open
+            log = "SIHAI VASSALS80 amendment reversed"
+        }
+    }
+}
+agreement_event = {
+    id = sihaivassals.83
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        has_agreement_flag = shv80_checking
+        shv80_live = yes
+        shv80_matched = yes
+    }
+    immediate = {
+        remove_agreement_flag = shv80_checking
+        remove_agreement_flag = shv80_open
+        target = { sh_ratify79 = { PEER = overlord } }
+        log = "SIHAI VASSALS80 clause upheld, referred for domestic review"
+    }
+}
+agreement_event = {
+    id = sihaivassals.84
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        has_agreement_flag = shv80_open
+        shv80_live = yes
+        shv80_matched = no
+        NOT = { has_agreement_flag = shv80_checking }
+    }
+    immediate = {
+        remove_agreement_flag = shv80_open
+        if = {
+            limit = {
+                NOT = { has_agreement_flag = shv80_heard }
+                has_agreement_flag = shv80_deferred
+                shv79_protest = yes
+                shv80_still_wanted = yes
+            }
+            # Use the existing peaceful protest once, not a second penalty
+            # for a refused or unanswered petition.
+            add_loyalty = -2
+            log = "SIHAI VASSALS80 persistent autonomy protest"
+        }
+        else = { log = "SIHAI VASSALS80 closed without settlement" }
+    }
+}

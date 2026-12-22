@@ -202,7 +202,9 @@ country_event = {
                             modifier = { factor = 1.4 root = { is_militarist = yes } }
                             modifier = { factor = 0.7 root = { is_pacifist = yes } }
                             modifier = { factor = 1.35 root = { is_xenophile = yes } }
-                            modifier = { factor = 1.2 root = { NOT = { sh_aid35_credit = { PEER = from } } OR = { has_country_flag = sh_aid28_proven@from sh_sol_reliable = { ALLY = from } } } }
+                            # Do not reward an unapproved record more than a
+                            # ratified one. Preserve the old pre-enrolment path.
+                            modifier = { factor = 1.2 root = { NOT = { has_country_flag = sh_d35_ready } OR = { has_country_flag = sh_aid28_proven@from sh_sol_reliable = { ALLY = from } } } }
                             modifier = { factor = 1.200 root = { from = { is_ai = yes } sh_aid35_credit = { PEER = from } } }
                             modifier = { factor = 1.300 root = { from = { sh_player28 = yes } sh_aid35_credit = { PEER = from } check_variable = { which = sihai_trust_gain_mult value = 1.5 } } }
                             modifier = { factor = 1.250 root = { from = { sh_player28 = yes } sh_aid35_credit = { PEER = from } check_variable = { which = sihai_trust_gain_mult value = 1.25 } } }

@@ -1,0 +1,1 @@
+on_ruler_removed = { events = { sihaiwater.8001 } }

@@ -294,7 +294,7 @@ def check_scopes(mod, docs, base):
     for file in sorted((common/'on_actions').glob('*.txt')):
         for hook,b,d in blocks(source(file)):
             if not d:
-                for name in re.findall(r'\b(?:sihaiwater|sihaiobs|sihaicovert|sihaicouncil|sihaistellar|sihaivassals|sihaipolitics|sihailoss)\.\d+',b):
+                for name in re.findall(r'\b(?:sihaiwater|sihaiobs|sihaicovert|sihaicouncil|sihaistellar|sihaivassals|sihaimask|sihaipolitics|sihailoss)\.\d+',b):
                     # 4.6.2 actually delivered a ship in the 0.28.32 live run.
                     # Check that contract as well as the fleet in the vanilla comment.
                     if hook == 'on_system_survey':
@@ -541,6 +541,14 @@ def check_scopes(mod, docs, base):
         if 'set_timed_country_flag = { flag = sh_dpe79_shock days = 90 }' not in source(path):
             raise ValueError('Missing political shock writer')
         allowed.add(('country','sh_dpe79_shock'))
+    if not (mod/'events/sihai_cast80.txt').exists():
+        adapter=DEFAULT.parents[1]/'integrations/espionage/mod/sihai_espionage'
+        draw=source(adapter/'events/sihai_cast80.txt')
+        if ('sh_mask80_pick = yes' not in draw or 'set_global_flag = sh_mask80_drawn' not in draw
+                or 'set_country_flag = sh_mask80_cast' not in source(mod/'common/scripted_effects/sihai_mask80.txt')
+                or 'sihaimask.1' not in source(adapter/'common/on_actions/sihai_cast80.txt')):
+            raise ValueError('Missing optional casting entry')
+        allowed.update([('country','sh_mask80_cast'),('global','sh_mask80_drawn')])
     flag_gap=dynamic or (absent-allowed) or (written-used_flags)
     return bool(problems or side_issues or flag_gap)
 

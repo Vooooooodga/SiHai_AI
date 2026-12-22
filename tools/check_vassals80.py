@@ -1,0 +1,98 @@
+"""Read-only source audit. Usage: python3 -B tools/check_vassals80.py GAME SCRIPT_DOCUMENTATION."""
+import argparse
+import json
+from pathlib import Path
+import re
+
+from check_save_surface import code, require
+from check_espionage_stack import top
+
+ROOT = Path(__file__).resolve().parents[1]
+ADDON = ROOT / 'integrations/vassals/mod/sihai_vassals'
+CORE = ROOT / 'mod/sihai'
+TOPICS = {'autonomy', 'market', 'shield', 'ballot', 'survey'}
+
+
+def source(path):
+    return code(path.read_bytes())
+
+
+def definitions(folder):
+    return {key for path in folder.glob('*.txt') for key, _ in top(source(path))}
+
+
+def check(game, docs):
+    game_info = json.loads((game/'launcher-settings.json').read_text(encoding='utf-8-sig'))
+    require(game_info.get('rawVersion') == 'v4.6.2' and '(9281)' in game_info['version'], 'Review stock version')
+    common = game/'common'
+    content = []
+    for path in sorted(ADDON.rglob('*.txt')):
+        text = source(path)
+        require(text.count('{') == text.count('}'), str(path))
+        require(list(top(text)), 'Empty script: ' + str(path))
+        content.append(text)
+    data = '\n'.join(content)
+    fields = {k: v for k, v in top(source(common/'agreement_term_values/00_agreement_term_values.txt'))}
+    term_refs = re.findall(r'has_term_value\s*=\s*\{\s*term\s*=\s*(\w+)\s+value\s*=\s*(\w+)',data)
+    require(len(term_refs) == len(re.findall(r'\bhas_term_value\s*=',data)), 'Term reference not understood')
+    pairs = set(term_refs)
+    for key, value in pairs:
+        require(value in fields and re.search(r'\bterm\s*=\s*'+key+r'\b', fields[value]), value)
+    for pattern, folder in [('agreement_preset','agreement_presets'),('has_valid_civic','governments/civics'),
+                            ('has_authority','governments/authorities'),('RESOLUTION','resolutions')]:
+        missing = set(re.findall(r'\b'+pattern+r'\s*=\s*(\w+)',data)) - definitions(common/folder)
+        require(not missing, f'Missing {folder}: {missing}')
+    for group in ('scripted_triggers','scripted_effects'):
+        local = definitions(ADDON/'common'/group)
+        core = definitions(CORE/'common'/group)
+        require(not local & core, 'Core collision')
+        for key in local:
+            require(len(re.findall(r'\b'+key+r'\s*=',data)) > 1, 'Unused '+key)
+    refs = set(re.findall(r'\b(sh_\w+)\s*=',data))
+    missing = refs - definitions(CORE/'common/scripted_triggers') - definitions(CORE/'common/scripted_effects')
+    require(not missing, f'Missing core calls: {missing}')
+    hooks = source(common/'on_actions/00_on_actions.txt')
+    for name in ('on_yearly_pulse_country','on_agreement_change_accepted'):
+        require(name+' = {' in hooks and name+' = {' in data, name)
+    events = re.findall(r'(?m)^(?:country|agreement)_event = \{\s*id = (sihaivassals\.\d+)',data)
+    require(len(events) == len(set(events)) == 5 and
+            set(events) == set(re.findall(r'\bsihaivassals\.\d+',data)), 'Event references')
+    for name in ('shv80_file','shv80_topic'):
+        calls = re.findall(name+r' = \{ CLAUSE = (\w+)',data)
+        require(len(calls) == len(TOPICS) and set(calls) == TOPICS, name)
+    for name in ('shv80_hearing','shv80_matched','shv80_still_wanted'):
+        body = dict(top(data))[name]
+        require(set(re.findall(r'shv80_ask_(\w+)',body)) == TOPICS, name)
+    require(not re.search(r'\b(?:add_resource|declare_war|set_agreement_terms|set_agreement_preset|set_subject_of|set_rule_\w+)\s*=',data), 'Unexpected direct control')
+    require(data.count('sh_ratify79 =') == 1 and 'shv80_matched = yes' in data, 'Review fulfillment')
+    for file, keys in {
+        'effects': ('country_event','agreement_event','add_loyalty','add_opinion_modifier','set_timed_country_flag',
+                    'set_timed_agreement_flag','remove_agreement_flag'),
+        'triggers': ('is_war_participant','has_term_value','has_agreement_flag','has_loyalty','has_monthly_loyalty',
+                     'has_opinion_modifier','agreement_preset','any_agreement','has_overlord'),
+        'scopes': ('owner','target','overlord')
+    }.items():
+        docs_text = (docs/(file+'.log')).read_text(encoding='utf-8-sig')
+        for key in keys:
+            require(re.search(r'(?m)^'+key+' -',docs_text), key)
+    loc = set(re.findall(r'\bSHV80_\w+',data)) | {'shv79_defence'}
+    for lang in ('simp_chinese','english'):
+        file, = (ADDON/'localisation'/lang).glob('*.yml')
+        raw = file.read_bytes()
+        require(raw.startswith(b'\xef\xbb\xbf'), str(file))
+        keys = re.findall(r'(?m)^\s*(\w+):0 ',raw.decode('utf-8-sig'))
+        require(len(keys)==len(loc) and set(keys)==loc, str(file))
+    desc = (ADDON/'descriptor.mod').read_text()
+    require(ADDON.with_suffix('.mod').read_text() == desc+'path="mod/sihai_vassals"\n', 'Descriptor mismatch')
+    core_name, = re.findall(r'(?m)^name=(".+")$',(CORE/'descriptor.mod').read_text())
+    require(core_name in desc, 'Core dependency')
+    print(f'4.6.2: {len(pairs)} term/value pairs, {len(events)} events, 2 callbacks, {len(refs)} core calls, 5 petitions, {len(loc)} bilingual keys.')
+    print('Static references only. No claim of live delivery or accepted renegotiation.')
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('game',type=Path)
+    parser.add_argument('docs',type=Path)
+    args = parser.parse_args()
+    check(args.game, args.docs)

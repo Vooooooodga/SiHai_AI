@@ -1,0 +1,20 @@
+namespace = sihaiwater
+
+# A principal entering a new offensive war. An ally, summoned subject,
+# defender or participant in a proxy war does not make this disclosure.
+country_event = {
+    id = sihaiwater.8012
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        sh_mask80_hidden = yes
+        exists = from
+        from = {
+            exists = attacker
+            is_from_proxy_war = no
+            is_war_participant = { who = root side = attackers }
+            attacker = { is_same_value = root }
+        }
+    }
+    immediate = { sh_mask80_reveal = yes }
+}

@@ -1,0 +1,37 @@
+# Called only by the espionage add-on's new-game draw. No weights,
+# country names, external identifiers, messages or visible modifiers.
+sh_mask80_pick = {
+    random_country = {
+        limit = { sh_mask80_eligible = yes }
+        set_country_flag = sh_mask80_cast
+    }
+}
+# Annual .125 after the economic/defence arbiter has reconciled the plan.
+# A known neighbour outside our federation is sufficient reason to build reserves.
+# Do not inspect neighbours' private forces or issue orders to any fleet.
+sh_mask80_prepare = {
+    if = {
+        limit = {
+            sh_mask80_ready = yes
+            sh_mask45_funded = yes
+            sh_yard_alternative = yes
+            sh_free = yes
+            NOR = {
+                has_country_flag = sh_strategy_rest
+                has_country_flag = sh_mask45_low
+                has_country_flag = sh_mask45_surge
+                has_country_flag = sh_mask80_orders
+            }
+            OR = { has_country_flag = sh_aim31_edge has_country_flag = sh_aim31_exchange }
+            any_neighbor_country = {
+                is_country_type = default
+                has_communications = root
+                root = {
+                    has_communications = prev
+                    NOT = { is_in_federation_with = prev }
+                }
+            }
+        }
+        set_timed_country_flag = { flag = sh_mask80_orders days = 180 }
+    }
+}

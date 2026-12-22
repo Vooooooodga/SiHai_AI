@@ -1,0 +1,40 @@
+namespace = sihaimask
+
+# Campaign creation only. No registration, promotion or load hook rerolls this.
+country_event = {
+    id = sihaimask.1
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        is_multiplayer = no
+        is_ai = no
+        is_country_type = default
+        years_passed < 1
+        NOT = { has_global_flag = sh_mask80_drawn }
+    }
+    immediate = {
+        set_global_flag = sh_mask80_drawn
+        set_timed_country_flag = { flag = sh_mask80_draw_pending days = 3 }
+        country_event = { id = sihaimask.2 days = 2 }
+    }
+}
+
+# .1 and .221 of the core have now run for the starting countries.
+# A group of one or two is equally likely. The second draw sees the
+# first assignment and can return nothing. No replacement candidate pool.
+country_event = {
+    id = sihaimask.2
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        sh_player28 = yes
+        has_global_flag = sh_boot_registered
+        has_country_flag = sh_mask80_draw_pending
+    }
+    immediate = {
+        remove_country_flag = sh_mask80_draw_pending
+        sh_mask80_pick = yes
+        random = { chance = 50 sh_mask80_pick = yes }
+        log = "SIHAI80 CAST new game draw completed"
+    }
+}

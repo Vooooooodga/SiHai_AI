@@ -15,10 +15,34 @@ sh_ratify79_clear = {
     }
 }
 
+# Admission is narrower than a good opinion. .149 can record a kept
+# exchange without endorsing it, and the counterpart may later default.
+sh_ratify80_evidence = {
+    OR = {
+        has_country_flag = sh_aid28_proven@$PEER$
+        AND = {
+            has_country_flag = sh_route39_kept@$PEER$
+            has_country_flag = sh_route56_endorsed@$PEER$
+            NOR = {
+                has_country_flag = sh_gap35@$PEER$
+                has_country_flag = sh_route39_repair@$PEER$
+                has_country_flag = sh_route39_repeat@$PEER$
+            }
+        }
+    }
+}
+
 # A current institutional relationship, separate from the act of help.
 # Neither opinion nor the recipient's own reputation update counts twice.
 sh_ratify79_links = {
     OR = {
+        # Two independent observed acts also qualify without a treaty.
+        AND = {
+            has_country_flag = sh_aid28_proven@$PEER$
+            has_country_flag = sh_route56_endorsed@$PEER$
+            has_country_flag = sh_access_both@$PEER$
+            NOT = { has_country_flag = sh_gap35@$PEER$ }
+        }
         has_defensive_pact = $PEER$
         is_in_federation_with = $PEER$
         has_commercial_pact = $PEER$
@@ -42,11 +66,53 @@ sh_ratify79_interest = {
 # demands a security commitment. No partner scope inside the ruler block.
 sh_ratify79_personal = {
     exists = ruler
+    # Starter traits are checked at both tiers. A spy specialist requires
+    # independent corroboration even if another trait would permit approval.
     OR = {
+        ruler = { NOR = { has_trait = leader_trait_spycraft has_trait = leader_trait_spycraft_2 } }
+        sh_ratify79_links = { PEER = $PEER$ }
+    }
+    OR = {
+        AND = {
+            ruler = {
+                OR = {
+                    has_trait = leader_trait_principled
+                    has_trait = leader_trait_principled_2
+                    has_trait = leader_trait_spycraft
+                    has_trait = leader_trait_spycraft_2
+                    has_trait = trait_ruler_eye_for_talent
+                    has_trait = trait_ruler_eye_for_talent_2
+                }
+            }
+            sh_ratify79_links = { PEER = $PEER$ }
+        }
+        AND = {
+            ruler = { OR = { has_trait = leader_trait_spark_of_genius has_trait = leader_trait_spark_of_genius_2 } }
+            has_research_agreement = $PEER$
+        }
+        AND = {
+            ruler = { OR = { has_trait = trait_ruler_industrialist has_trait = trait_ruler_industrialist_2 } }
+            has_commercial_pact = $PEER$
+        }
+        AND = {
+            ruler = {
+                OR = {
+                    has_trait = leader_trait_fleet_organizer
+                    has_trait = leader_trait_fleet_organizer_2
+                    has_trait = trait_ruler_warlike
+                    has_trait = trait_ruler_warlike_2
+                    has_trait = trait_ruler_logistic_understanding
+                    has_trait = trait_ruler_logistic_understanding_2
+                }
+            }
+            has_country_flag = sh_aid28_proven@$PEER$
+        }
         ruler = {
             OR = {
                 has_trait = leader_trait_peacekeeper
                 has_trait = leader_trait_master_diplomat
+                has_trait = trait_ruler_charismatic
+                has_trait = trait_ruler_charismatic_2
             }
         }
         AND = {
@@ -61,6 +127,14 @@ sh_ratify79_personal = {
 sh_ratified79 = {
     sh_ratify79_clear = { PEER = $PEER$ }
     OR = {
+        sh_ratify80_evidence = { PEER = $PEER$ }
+        AND = {
+            is_imperial_authority = yes
+            has_country_flag = sh_ratify80_archive@$PEER$
+            NOT = { has_country_flag = sh_gap35@$PEER$ }
+        }
+    }
+    OR = {
         AND = {
             is_democratic_authority = yes
             has_country_flag = sh_ratify79_vote@$PEER$
@@ -74,6 +148,7 @@ sh_ratified79 = {
         AND = {
             is_dictatorial_authority = yes
             exists = ruler
+            NOT = { has_country_flag = sh_ratify80_vacant }
             has_country_flag = sh_ratify79_seal
             has_country_flag = sh_ratify79_partner@$PEER$
             has_country_flag = sh_ratify79_sponsor@ruler

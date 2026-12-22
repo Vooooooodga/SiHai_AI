@@ -1,0 +1,66 @@
+namespace = sihaiwater
+
+# ROOT is the observer. Choose at most one real, staffed network before
+# looking for a secret role. Neither the target's treasury nor its fleet
+# design, operation queue, victim or planned date is queried.
+country_event = {
+    id = sihaiwater.8020
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = {
+        has_global_flag = sh_mask80_drawn
+        OR = { sh_player28 = yes sh_028_active = yes }
+        has_spynetwork = yes
+        NOT = { has_country_flag = sh_mask80_scan }
+    }
+    immediate = {
+        set_timed_country_flag = { flag = sh_mask80_scan days = 350 }
+        random_spynetwork = {
+            limit = {
+                sh_probe28_station = yes
+                owner = { is_same_value = root has_communications = prev.target }
+                target = {
+                    is_country_type = default
+                    has_communications = root
+                    NOT = { is_same_value = root }
+                }
+                is_spynetwork_level >= 60
+            }
+            target = { sh_mask80_reveal = yes }
+            log = "SIHAI80 INTEL qualified network sampled"
+        }
+    }
+}
+
+# One public report at the time of exposure. Newly established contacts
+# do not get a retrospective notification. No private network is named.
+country_event = {
+    id = sihaiwater.8021
+    is_triggered_only = yes
+    title = SIHAI_UNMASK80_TITLE
+    desc = SIHAI_UNMASK80_TEXT
+    picture = GFX_evt_diplomatic_visit
+    trigger = {
+        sh_player28 = yes
+        exists = from
+        has_communications = from
+        from = {
+            is_country_type = default
+            has_communications = root
+            has_country_flag = sh_mask80_exposed
+        }
+        NOT = { has_country_flag = sh_mask80_seen@from }
+    }
+    abort_trigger = {
+        OR = {
+            NOT = { exists = from }
+            NOT = { has_communications = from }
+            sh_player28 = no
+        }
+    }
+    immediate = {
+        set_timed_country_flag = { flag = sh_mask80_seen@from days = 720 }
+        log = "SIHAI MASK80 player report"
+    }
+    option = { name = SIHAI_UNMASK80_OK default_hide_option = yes }
+}

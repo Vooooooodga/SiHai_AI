@@ -28,7 +28,11 @@ sh_anchor79_credit = {
     NOT = { sh_anchor79_limit = { PEER = $PEER$ } }
     OR = {
         sh_ratified79 = { PEER = $PEER$ }
-        AND = { is_gestalt = yes has_country_flag = sh_aid28_proven@$PEER$ }
+        AND = {
+            is_gestalt = yes
+            sh_ratify79_clear = { PEER = $PEER$ }
+            has_country_flag = sh_aid28_proven@$PEER$
+        }
     }
     OR = {
         is_xenophobe = no
@@ -47,7 +51,15 @@ sh_anchor79_credit = {
     }
 }
 sh_anchor79_interest = {
+    sh_ratify79_clear = { PEER = $PEER$ }
     OR = {
+        # Court records may outlive a short aid or route bonus. They affect
+        # this proposal only, never renew the underlying military credit.
+        AND = {
+            is_imperial_authority = yes
+            has_country_flag = sh_ratify80_archive@$PEER$
+            sh_ratified79 = { PEER = $PEER$ }
+        }
         AND = { is_materialist = yes has_research_agreement = $PEER$ }
         AND = { is_megacorp = yes has_commercial_pact = $PEER$ }
         AND = { is_xenophile = yes sh_ratified79 = { PEER = $PEER$ } }

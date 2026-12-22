@@ -1,0 +1,35 @@
+# THIS is the actor (also when reached through spy_network.target).
+# ROOT can be a third country. Do not use ROOT for either the public
+# identity or any information about who discovered the preparation.
+sh_mask80_reveal = {
+    if = {
+        limit = {
+            sh_mask80_hidden = yes
+            NOT = { has_country_flag = sh_mask80_exposed }
+        }
+        # Commit before callbacks. Subsequent competing causes are inert.
+        set_country_flag = sh_mask80_exposed
+        log = "SIHAI MASK80 preparations exposed"
+        every_relation = {
+            limit = {
+                is_country_type = default
+                NOT = { is_same_value = prev }
+                has_communications = prev
+                prev = { has_communications = prev }
+            }
+            if = {
+                limit = { sh_player28 = yes }
+                country_event = { id = sihaiwater.8021 scopes = { from = prev } }
+            }
+            else_if = {
+                limit = {
+                    sh_028_active = yes
+                    NOT = { has_country_flag = sh_watch79@prev }
+                }
+                # Reuse the existing limit on discretionary trust. No
+                # claim, blame, breach of faith or spy attribution.
+                set_timed_country_flag = { flag = sh_watch79@prev days = 720 }
+            }
+        }
+    }
+}

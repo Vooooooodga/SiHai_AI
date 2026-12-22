@@ -148,6 +148,44 @@ def sanctions(eed):
     return {path:source, standalone:'# Sihai adjustments included in EED sanctions.\n'}
 
 
+def eed_resolution_filters(source):
+    # The old route model has no equivalent in 4.6.2. Drop only the
+    # two piracy bonuses, keeping the adjacent crime weights intact.
+    piracy = (r'(?m)^\t\tmodifier = \{\s*factor = 2\.5\s*is_militarist = no\s*'
+              r'is_anti_corp = no\s*any_system_within_border = \{\s*has_trade_route = yes\s*'
+              r'trade_intercepted_value >= 30\s*\}\s*desc = gal_com_piracy\s*\}')
+    source,n = re.subn(piracy,'',source)
+    need(n==2, 'Review EED piracy weights')
+    source,n = re.subn(r'(?m)^\t\tshow_if_not_potential = yes(?=\s+modifier = \{\s+resolution_sanctions_)',
+                       '',source)
+    need(n==20,'Review EED sanctions display')
+    # These unavailable optional integrations were reported by the 4.6.2
+    # joint profile. Preserve NOT and OR around each missing positive test.
+    missing = {
+        'has_valid_civic': {'civic_machine_cult':37,'civic_agribusiness':22,
+                            'civic_starvation_fearing':18,'civic_machine_crafters':10,
+                            'civic_ethical_hedonism':10},
+        'has_civic': {'civic_living_hosts':9,'civic_ethical_hedonism':1},
+        'has_origin': {'origin_shroud_pact':24,'origin_natural_hunters':12,
+                       'origin_amoeba':10,'origin_iron_despot':2},
+        'has_ai_personality': {'vb_keepers_of_peace':38,'decadent_technocracy':10,
+                               'egalitarian_imperialists':2,'vb_sneering_technocrats':2},
+        'has_modifier': {'pacified_clouds':8,'pacified_drones':1,'prepared_for_the_end':3},
+        'has_technology': {'tech_selected_lineages_machine':2,'tech_capacity_boosters_machine':2},
+        'has_policy_flag': {'eco_policy_environmental_exploitation':4,
+                            'eco_policy_environmental_selfregulation':4,
+                            'eco_policy_environmental_deregulation':3,'eco_environmental_policy_default':2,
+                            'no_union_rights':2,'orbital_bombardment_redtoxin':2,
+                            'leader_enhancement_selected_lineages_machine':2,
+                            'leader_enhancement_capacity_boosters_machine':2},
+    }
+    for check,values in missing.items():
+        for key,count in values.items():
+            source,n = re.subn(r'\b'+check+' = '+key+r'\b','always = no',source)
+            need(n==count, 'Review EED optional condition '+key)
+    return source
+
+
 def prepare(game, workshop=None):
     meta = json.loads(read(game,'launcher-settings.json'))
     need(meta.get('gameId')=='stellaris' and meta.get('rawVersion')=='v4.6.2'
@@ -177,6 +215,8 @@ def prepare(game, workshop=None):
         source = read(game,path,SIZES[path])
         if eed and path in (STOCK,FLEET):
             source=read(eed,path,513151 if path==STOCK else 46183)
+            if path==STOCK:
+                source=eed_resolution_filters(source)
         paths[path] = insert(source,entries,'factor' if path==STOCK else 'add')
     if eed:
         paths.update(sanctions(eed))

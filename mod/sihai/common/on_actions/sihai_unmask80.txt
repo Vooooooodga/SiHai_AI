@@ -1,0 +1,5 @@
+# One observation opportunity per espionage owner, never a monthly
+# all-country scan. The original garrison and war callbacks share reveal.
+on_yearly_pulse_country = {
+    events = { sihaiwater.8020 }
+}

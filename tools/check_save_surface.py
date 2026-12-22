@@ -536,6 +536,14 @@ def check(require_upgrade=False, candidate=None, baseline_version=None):
     forms = delay_forms(current,events)
     print('current delayed forms',len(forms),'unique IDs including template targets',len({x[1] for x in forms}))
     check_owners(bodies,actions,text)
+    # In 0.80 one inline read moved to a country trigger with a bound PEER.
+    # Resolve that call only if both pieces exist in the candidate itself.
+    evidence = {key: body for key,body,depth in blocks(code(current.get('common/scripted_triggers/sihai_ratify79.txt', ''))) if not depth}
+    if (re.search(r'\bsh_ratify80_evidence\s*=\s*\{\s*PEER\s*=\s*prev\s*\}',
+                  code(current.get('common/scripted_effects/sihai_anchor79.txt', '')))
+            and re.search(r'\bhas_country_flag\s*=\s*sh_route39_kept@\$PEER\$',
+                          evidence.get('sh_ratify80_evidence', ''))):
+        reads.add(('has','country','sh_route39_kept@prev'))
     def compare(label, scripts):
         version = label.split()[0]
         past, names, markers, legacy_reads, values, args, queued = index(scripts)
@@ -801,6 +809,7 @@ def check(require_upgrade=False, candidate=None, baseline_version=None):
         ('0.76.0 candidate', '16e576c'),
         ('0.77.0 candidate', 'ffa01bb'),
         ('0.78.0 candidate', '1325a54'),
+        ('0.79.0 candidate', 'cff67ab'),
     ]
     failed = []
     checked = 0

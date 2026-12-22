@@ -265,7 +265,19 @@ sh_route39_mutual = {
         }
         remove_country_flag = sh_route39_kept@from
         set_timed_country_flag = { flag = sh_route39_kept@from days = 3600 }
-        sh_ratify79 = { PEER = from }
+        # Access restored after a gap is a repair, not a second success.
+        # .149 writes sh_access_both only after this effect returns.
+        if = {
+            limit = {
+                has_country_flag = sh_route56_endorsed@from
+                NOR = {
+                    has_country_flag = sh_gap35@from
+                    has_country_flag = sh_route39_repair@from
+                    has_country_flag = sh_route39_repeat@from
+                }
+            }
+            sh_ratify79 = { PEER = from }
+        }
     }
 }
 sh_route39_repair = {

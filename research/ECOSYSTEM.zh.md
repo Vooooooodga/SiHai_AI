@@ -1,26 +1,27 @@
 # 四海与社区模组如何分工
 
-**以四海 0.79.0 和本机 4.6.2 (9281) 为准。** 核心保留文明动机、信息边界、主状态与结果复查。适配层只选合适的行动、识别各国实际能知道的后果。相同领域只选一个负责具体规则的模组。已尝试 Mac 组合启动，出现解析错误，未进战局。[本轮证据](NATIVE-079.zh.md)。详见[安装与回退](../integrations/README.zh.md)、[65 项原需求](REQUIREMENTS.zh.md)和[本版证据](NATIVE-079.zh.md)。
+**以四海 0.80.0 和本机 4.6.2 (9281) 为准。** 核心保留文明动机、信息边界、主状态与结果复查。适配层只选合适的行动、识别各国实际能知道的后果。相同领域只选一个负责具体规则的模组。已尝试 Mac 组合启动，出现解析错误，未进战局。[本轮证据](NATIVE-080.zh.md)。详见[安装与回退](../integrations/README.zh.md)、[65 项原需求](REQUIREMENTS.zh.md)和[本版证据](NATIVE-080.zh.md)。
 
-## 八项本机订阅
+## 九项本机订阅和对照输入
 
 | 项目 | 静态核对结果 | 建议 |
 |---|---|---|
-| [Stellar AI](https://steamcommunity.com/sharedfiles/filedetails/?id=3610149307) · AvaruusSisu | 0.21.8，标注 4.6.2，提供月度战略更新。与四海有 6 个重合经济计划和 17 类重合预算 | 启用四海协作包。合用 Base 和谍报系列需要[本地覆盖](NATIVE-079.zh.md)。未加入独立的 Ship Designs |
+| [Stellar AI](https://steamcommunity.com/sharedfiles/filedetails/?id=3610149307) · AvaruusSisu | 0.21.8，标注 4.6.2，提供月度战略更新。与四海有 6 个重合经济计划和 17 类重合预算 | 启用四海协作包。合用 Base 和谍报系列需要[本地覆盖](NATIVE-080.zh.md)。未加入独立的 Ship Designs |
 | [Ariphaos Unofficial Patch](https://steamcommunity.com/sharedfiles/filedetails/?id=1995601384) | 本机 4.2.4。与 EED 存在 70 个相同事件编号，与 Stellar AI 有 87 个位于不同文件的同名项 | 不加载整包。仅对当前原版农业、发电自动化加入两处区划检查 |
 | [Expanded Mods Base](https://steamcommunity.com/sharedfiles/filedetails/?id=2994821528) | 4.6.*，EED 前置。与 CCO 有五个附庸外交同名动作，与 DPE 有一个同名侮辱动作 | 先加载，见下文的本地合并 |
 | [EED](https://steamcommunity.com/sharedfiles/filedetails/?id=2574175110) | 4.6。47 项行动，其中相对本机原版新增 16 项，13 项列入本模组的 AI 策略 | 复用行动和后果。未列出的三项涉及通信、机械破坏、L 星门，不等同于游戏中无法触发 |
 | [CCO](https://steamcommunity.com/sharedfiles/filedetails/?id=3496262792) | 1.11.0，标注 4.6.*，作者列出 Nemesis。12 对玩家和电脑行动，电脑基础影响力和渗透消耗均较低 | 本地同价包校准仍保留的 11 对。其他收益、可见性和选择算法不保证与玩家相同 |
 | [EED & CCO Patch](https://steamcommunity.com/sharedfiles/filedetails/?id=3571310683) | 工坊页、说明及更新记录为 1.5.0，本地描述符为 1.4.0，均标 4.5 系列 | 排在两个主模组下方。合并策略有效性需实测 |
-| [Dynamic Political Events](https://steamcommunity.com/sharedfiles/filedetails/?id=1227620643) | 4.4。存在 4.6 加载崩溃的玩家报告，未复现。另有[社区修补](https://steamcommunity.com/sharedfiles/filedetails/?id=3804350662)，未核验组合 | 研究用本地候选处理侮辱事件、跨物种相容及五处殖民地回调。旧领袖分支、净化事件和加载稳定性未过关 |
-| [Vassals Expanded and Reworked](https://steamcommunity.com/sharedfiles/filedetails/?id=1813104049) | 本机 ID 1813104049 标 2.4.*。旧 subjects 目录下有 22 个定义，代理战争法令仅限两类附庸。4.6.2 本机使用协议预设和条款，未找到旧 is_subject_type 的导出 | 排除。当前采用原版协议响应。没有自动降税、专属附庸移植或代理宣战 |
+| [Dynamic Political Events](https://steamcommunity.com/sharedfiles/filedetails/?id=1227620643) | 原模组 4.4，加载时发现失效的舰队演习和人口迁移相关引用 | 保留原版 DPE，在它下方启用 Bug Fix；国内危机只观察本国新发生的变化 |
+| [Dynamic Political Events - Bug Fix](https://steamcommunity.com/sharedfiles/filedetails/?id=3804350662) | 1.1.1，描述符标 4.5，覆盖 DPE 的 21 个脚本路径 | 先合并补丁，再检查侮辱、领袖及附庸等重叠内容。加入后的组合未实测 |
+| [Vassals Expanded and Reworked - FunEFork](https://steamcommunity.com/sharedfiles/filedetails/?id=2183551683) | 2.0，标注 4.4，采用协议机制，替代旧版 1813104049 | 50 个重名预设需合并，保留原税率和整合限制。分项税、独立战争和旧档兼容性待验证 |
 
 ### 为何已有兼容补丁还需要适配
 
 - 两个主模组使用同一路径的 00_base_strategies.txt。只保留 EED 文件会在策略列表里丢掉 12 个 CCO 电脑选项，只保留 CCO 文件会少四个 EED 选项。作者补丁保留了 EED 的策略、行动、政策对应关系，以市场征收取代关闭分部。CCO 原把 12 项放在默认策略，补丁把余下 11 项全部放入进取型策略。其加权条件要求和平、无联邦、非和平主义等。不能由此推断所有帝国都会使用这些行动。
 - 四海本体的边境调查只列出收集情报。独立[谍报包](../integrations/espionage/mod/sihai_espionage/)另设策略，可候选收集情报、窃取科技、破坏恒星基地、工业破坏、渗透舰队指挥、抹黑特使。玩家和电脑都可能是目标。此策略只读自己的信息和已有外交关系，不代表上游也满足四海的信息约束。例如 CCO 自带的舰队指挥策略直接读取目标军力。未核实引擎对其是否另有限制。
 - [本地准备工具](../tools/prepare_covert46.py)读取玩家自己的文件，保留作者补丁的 11 项，移除五处无对应定义的 operation_awaken_worm 和一处同策略重复工业破坏，保留 operation_consume_star。其余模组若补回旧定义，须重新核对。渗透舰队指挥的 AI 基础消耗从 80/28 改为玩家的 120/50。工具还把 CCO 的五个附庸动作并入本机 Base。四个原先与原版相同，支持独立动作保留 Base 两个国民理念条件。未核实其他依赖提供的全部理念。
-- [政治事件准备工具](../tools/prepare_dpe46.py)沿用 Base 的侮辱条件，只接入 DPE 决斗。保留原版飞升条件和权重，加入婚姻效果。核对接收事件类型后，将三个文件中五处行星转让和失主事件映射到殖民地回调。脚本匹配通过不能证明这些事件在运行时等价。没有把旧版号直接改成新版号发布。
+- [DPE 单独适配](../tools/prepare_dpe46.py)和 [DPE 加 Bug Fix 适配](../tools/prepare_dpefix80.py)使用不同输入。两份结果不能叠加。详见[测试与判据](NATIVE-080.zh.md)。
 
 ## 65 项分工
 

@@ -7,13 +7,13 @@ shv79_voice = {
 shv79_trader = {
     OR = { has_authority = auth_corporate has_valid_civic = civic_merchant_guilds }
 }
-# Agreement. ROOT is always the subject. An existing commercial treaty
+# Agreement. TARGET is always the subject. An existing commercial treaty
 # makes independent trade meaningful. A voting restriction alone does not
 # prohibit commerce.
 shv79_protest = {
     OR = {
         AND = {
-            root = {
+            target = {
                 OR = { is_egalitarian = yes is_xenophobe = yes }
                 has_loyalty < 0
                 has_monthly_loyalty < 0
@@ -21,14 +21,14 @@ shv79_protest = {
             has_term_value = { term = subject_integration value = subject_can_be_integrated }
         }
         AND = {
-            root = { shv79_trader = yes has_monthly_loyalty < 0 }
+            target = { shv79_trader = yes has_monthly_loyalty < 0 }
             has_term_value = { term = subject_diplomacy value = subject_can_not_do_diplomacy }
             has_term_value = { term = subject_expand value = subject_cannot_expand }
         }
         AND = {
-            root = { has_authority = auth_democratic has_valid_civic = civic_parliamentary_system }
+            target = { has_authority = auth_democratic has_valid_civic = civic_parliamentary_system }
             has_term_value = { term = subject_diplomacy value = subject_can_do_diplomacy_but_not_vote }
-            root = { is_galactic_community_member = yes }
+            target = { is_galactic_community_member = yes }
         }
     }
 }

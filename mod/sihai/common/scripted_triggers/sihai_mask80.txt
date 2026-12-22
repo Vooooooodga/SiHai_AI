@@ -1,0 +1,46 @@
+# Selection and subsequent authority are distinct. A ruler change does
+# not replace a country. No subject or human can spend using this role.
+sh_mask80_eligible = {
+    sh_028_active = yes
+    is_subject = no
+    is_nomadic = no
+    is_gestalt = no
+    is_homicidal = no
+    NOT = { has_country_flag = sh_mask80_cast }
+    OR = {
+        has_valid_civic = civic_shadow_council
+        has_valid_civic = civic_criminal_heritage
+        is_fanatic_xenophobe = yes
+    }
+}
+sh_mask80_hidden = {
+    has_country_flag = sh_mask80_cast
+    NOT = { has_country_flag = sh_mask80_exposed }
+    sh_028_active = yes
+    is_subject = no
+    is_nomadic = no
+    is_gestalt = no
+    is_homicidal = no
+}
+sh_mask80_ready = {
+    sh_mask80_hidden = yes
+    is_at_war = no
+    NOR = {
+        has_country_flag = sh_reset
+        has_country_flag = sh_trend69_regroup
+        has_country_flag = declared_crisis
+        has_crisis_level = crisis_level_5
+    }
+}
+
+# Optional inbound call by Stellar's peacetime readiness focus. The
+# adapter country flag selects the sole spending authority. The local
+# funded test reads only our own state and stock game rules.
+sh_mask80_stellar = {
+    has_country_flag = sh_stellar79
+    has_country_flag = sh_mask80_orders
+    sh_mask80_ready = yes
+    OR = { has_country_flag = sh_aim31_edge has_country_flag = sh_aim31_exchange }
+    sh_mode30_civil = yes
+    sh_mask80_stock = yes
+}
