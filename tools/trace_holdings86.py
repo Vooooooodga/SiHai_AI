@@ -3,6 +3,7 @@ import re
 
 from prepare_dpe46 import masked, need, read
 from prepare_owners80 import PREFIX, spans
+from prepare_holding_queue87 import KINDS, ELIGIBLE, peer_tests
 
 
 NS = 'shholdings86'
@@ -60,6 +61,28 @@ def occupied_sites():
             log = "SIHAI86 HOLDING sites end"'''
 
 
+def snapshot(phase):
+    """One carrier callback. No timers, target names or pending-order flags."""
+    if phase == 'unqueued':
+        return ''
+    tests = []
+    for key in KINDS:
+        if phase == 'queued':
+            lines = cases([
+                ('OR = { ' + peer_tests(key) + ' }', 'queue peer'),
+                ('has_building_construction = ' + key, 'queue self'),
+            ], 'queue neither')
+        else:
+            # Read only the completed type on this colony. A positive read
+            # is not a guarantee that this order placed or retained it.
+            lines = cases([('num_buildings = { type = ' + key +
+                           ' owner_type = subject_holding in_construction = no value > 0 }',
+                            'finish present')], 'finish not_seen')
+        branch = 'else_if' if tests else 'if'
+        tests.append(f'{branch} = {{ limit = {{ last_building_changed = {key} }} {lines} }}')
+    return 'if = { limit = { ' + ELIGIBLE + ' }\n' + '\n'.join(tests) + '\n}'
+
+
 def prepare(game, entries, order):
     need(len(order) == 15 and order[-1] == 'mod/sihai_local80.mod', 'Expected full holdings profile')
     need(not any(k.endswith(('/'+EVENTS, '/'+HOOKS)) or
@@ -103,6 +126,7 @@ carrier_event = {{
     immediate = {{
         log = "SIHAI86 HOLDING {phase} [Owner.GetName] / [This.GetName]"
         {label}
+        {snapshot(phase)}
         if = {{ limit = {{ exists = planet planet = {{ is_capital = yes }} }} log = "SIHAI86 HOLDING capital" }}
         else = {{ log = "SIHAI86 HOLDING not capital or unknown" }}
         {counts()}

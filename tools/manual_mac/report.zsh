@@ -88,6 +88,8 @@ END {
     start=draw=cast=plan=expose=queue=vote=stellar=ver=dpe=veto=cancelled=reversed=fork=clash=0
     peer81=withdraw81=review81=running81=0
     waitEnd=released=resumed=closedCase=withdrawn=0
+    seen103=claim103=0
+    peer104=self104=neither104=present104=absent104=0
     bids100=paired100=displaced102=lost100=noted100=open100=void100=0
     staffed=requests=readyNow=partnerEnd=0
     target81=caution81=report81=0
@@ -135,6 +137,11 @@ END {
   if (/\. SIHAI96 REVIEW closed /) closedCase++
   if (/\. SIHAI91 SUBJECT (patron|commercial) shortlist /) bids100++
   if (/\. SIHAI91 SUBJECT same pair established /) paired100++
+  if (/\. SIHAI86 HOLDING queue peer$/) peer104++
+  if (/\. SIHAI86 HOLDING queue self$/) self104++
+  if (/\. SIHAI86 HOLDING queue neither$/) neither104++
+  if (/\. SIHAI86 HOLDING finish present$/) present104++
+  if (/\. SIHAI86 HOLDING finish not_seen$/) absent104++
   if (/\. SIHAI103 CLAIM repeat candidate /) claim103++
   if (/\. SIHAI103 CLAIM repeat observed /) seen103++
   if (/\. SIHAI100 SUBJECT independence lost /) lost100++
@@ -233,6 +240,8 @@ END {
     printf "影子内阁 %d，犯罪企业 %d，附庸起源且已从属 %d，共同起源且已入联邦 %d，蜂群 %d，智械 %d。\n",shadow,crime,subj,fed,hive,machine
     if (!(small && commodore && normal && roster)) print "预设条件未全部确认，请先暂停核对。"
   }
+  if (peer104+self104+neither104+present104+absent104)
+    printf "五种电脑地产入队时，同地可见异类施工 %d，仅见本类 %d，五种均未见 %d。完工回调时本类已建 %d，未见 %d。单次观察不能证明订单成败。\n",peer104,self104,neither104,present104,absent104
   printf "非宿敌重复宣称进入候选 %d，同一非宿敌获反宣称记录 %d。分别计数，不能据此判定预算促成宣称。\n",claim103,seen103
   printf "边疆意向 %d，已中断 %d，其他事务优先 %d，目标失效 %d，准备不足 %d，通过复查 %d。待复查可能跨年。\n",wait980,wait981,wait982,wait983,wait984,wait985
   printf "动员暂停 %d，暂停期间造舰完成 %d，恢复 %d，提前终止 %d，到期未确认 %d。未确认不能视作战败。\n",held81,launch81,resume81,stop81,expired81

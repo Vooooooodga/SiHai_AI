@@ -13,15 +13,7 @@ KINDS = ('holding_garrison','holding_orbital_assembly_complex',
          'holding_propaganda_office','holding_satellite_campus','holding_emporium')
 
 
-def guard(this):
-    # The same order must not reject itself when construction is rechecked.
-    # All five have planet_limit=1. Leave same-type duplication to the game.
-    peers = '\n'.join('                    has_building_construction = '+key
-                      for key in KINDS if key != this)
-    return '''
-        NOT = {
-            AND = {
-                exists = owner
+ELIGIBLE = '''                exists = owner
                 owner = {
                     is_ai = yes
                     is_country_type = default
@@ -29,7 +21,22 @@ def guard(this):
                     exists = overlord
                     overlord = { is_ai = yes is_country_type = default }
                 }
-                OR = {
+'''
+
+
+def peer_tests(this):
+    # The same order must not reject itself when construction is rechecked.
+    # All five have planet_limit=1. Leave same-type duplication to the game.
+    return '\n'.join('                    has_building_construction = '+key
+                      for key in KINDS if key != this)
+
+
+def guard(this):
+    peers = peer_tests(this)
+    return '''
+        NOT = {
+            AND = {
+''' + ELIGIBLE + '''                OR = {
 ''' + peers + '''
                 }
             }

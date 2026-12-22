@@ -91,6 +91,7 @@ def holding_review(rows):
     pending=defaultdict(Counter)
     stats=Counter()
     sites=Counter()
+    engine=Counter()
     for day,msg in rows:
         if not msg.startswith('SIHAI86 HOLDING '):
             continue
@@ -118,8 +119,21 @@ def holding_review(rows):
                     stats['殖民地统计不完整']+=1
             kind=kinds[0]
             queue=pending[scope]
+            overlap=any(k!=kind and n>0 for k,n in queue.items())
+            # Historical runs and unguarded buildings have no direct read.
+            # Never turn their missing field into evidence of an empty queue.
+            labels={'queue peer':'异类在建','queue self':'仅见同类在建','queue neither':'五类未见施工',
+                    'finish present':'同类已建','finish not_seen':'未见同类已建'}
+            marks=[v for v in lines if v in labels]
+            if marks:
+                if len(marks)!=1 or phase!={'queue':'queued','finish':'complete_callback'}[marks[0].split()[0]]:
+                    stats['施工快照不一致']+=1
+                elif phase=='queued':
+                    engine[('有异类未收尾记录，' if overlap else '无异类未收尾记录，')+labels[marks[0]]]+=1
+                else:
+                    engine[labels[marks[0]]]+=1
             if phase=='queued':
-                if any(k!=kind and n>0 for k,n in queue.items()):
+                if overlap:
                     stats['同名地点另有异类未收尾记录']+=1
                 if queue[kind]:
                     stats['同名地点同类未收尾']+=1
@@ -136,6 +150,8 @@ def holding_review(rows):
     if stats or pending:
         print('地产记录按国名和地点名关联',dict(stats),'未收尾',sum(sum(c.values()) for c in pending.values()))
         print('不同名、漏报或同名均可影响统计。完工回调本身不证明建造成功。')
+    if engine:
+        print('五种电脑地产的同地施工与完工快照',dict(engine))
     if sites:
         print('每次完整回调中有地产的殖民地数及频次',dict(sites))
 
