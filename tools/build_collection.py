@@ -126,6 +126,30 @@ def check_owners(base):
     check_receipts(base, creation=True)
 
 
+def check_player_fixes(base):
+    """Check the delivered definitions, not the optional diagnostic profile."""
+    from prepare_dpe46 import block, compact
+    from prepare_holding_queue87 import KINDS, REL, guard
+    from prepare_residence82 import BUILDINGS, BUILDING, THEATRE
+    amenities = read(base, BUILDINGS)
+    threshold = 'free_amenities<@amenity_ai_limit'
+    for kind in (BUILDING, THEATRE):
+        obj = block(amenities, kind)
+        need(compact(obj).count(threshold) == 1
+             and threshold in compact(block(obj, 'allow'))
+             and threshold not in compact(block(obj, 'potential')),
+             '玩家合集未保留舒适度开工检查 '+kind)
+    holdings = read(base, REL)
+    for kind in KINDS:
+        allow = compact(block(block(holdings, kind), 'allow'))
+        need(allow.count(compact(guard(kind))) == 1 and 'has_building_construction=' not in allow,
+             '玩家合集未保留地产在建检查 '+kind)
+    marauders = compact(read(base, 'events/marauder_events.txt'))
+    need('if={limit={exists=leader}leader={remove_leader_flag=marauder_merc_leader'
+         'kill_leader={show_notification=no}}}delete_fleet=this' in marauders,
+         '佣兵合同结束时缺少领袖检查，需核对事件来源')
+
+
 def workshop_for(game):
     """Infer only the sibling Steam Workshop content root, never search user data."""
     game = game.resolve(strict=True)
@@ -175,6 +199,7 @@ def build(game, ws, out):
         # absent until every check passes. No dlc_load.json in player output.
         key = 'mod/'+NAME+'.mod'
         check_owners(base)
+        check_player_fixes(base)
         from prepare_nemesis115 import PERK, STOCK, verify
         need(sum(key == PERK for key,_ in rows(definitions(base, 'common/ascension_perks'))) == 1,
              '星海天罚定义缺失或重复')
