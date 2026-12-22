@@ -262,7 +262,7 @@ def check_receipts(adapter, creation=False):
     observe = dict(read_blocks('common/scripted_effects'))['sh86_observe']
     policies = dict(read_blocks(POLICIES))
     strategy = read_blocks(STRATEGIES)
-    annual, chapter, finish, cancel, posting, schedule, release, resume = [body for key,body in read_blocks('events')
+    annual, chapter, finish, cancel, posting, schedule, release, resume, stop, running = [body for key,body in read_blocks('events')
                                           if key.endswith('_event')]
     annual_hook=read_blocks('common/on_actions')
     if [v for k,v in annual_hook if k=='on_yearly_pulse_country']!=['events = { sihaicovert.6 }']:
@@ -275,12 +275,26 @@ def check_receipts(adapter, creation=False):
     expect(annual,'limit = { is_running_espionage_operation = yes }',
            'set_timed_country_flag = { flag = sh96_wait_end days = 120 }')
     expect(release,'id = sihaicovert.7','exists = owner owner = { has_country_flag = sh96_wait_end }',
-           'owner = { remove_country_flag = sh96_wait_end if = { limit = { sh_028_active = yes } country_event = { id = sihaicovert.8 days = 2 }')
+           'owner = { remove_country_flag = sh96_wait_end if = { limit = { sh_028_active = yes } set_timed_country_flag = { flag = sh81_review days = 4 } country_event = { id = sihaicovert.8 days = 2 }')
+    for hook in ('on_war_beginning','on_war_entered','on_becoming_subject'):
+        if [v for k,v in annual_hook if k==hook] != ['events = { sihaicovert.9 }']:
+            raise ValueError('Missing peacetime interruption '+hook)
+    expect(stop,'id = sihaicovert.9',
+           'every_espionage_operation = { limit = { exists = owner owner = { is_same_value = root } sh78_related = yes } '
+           'espionage_operation_event = { id = sihaicovert.10 scopes = { from = root } }',
+           'remove_country_flag = sh78_window remove_country_flag = sh79_partner remove_country_flag = sh79_post '
+           'remove_country_flag = sh96_wait_end remove_country_flag = sh81_review')
+    expect(running,'id = sihaicovert.10','owner = { is_same_value = from } sh86_link = yes',
+           'has_espionage_operation_flag = sh92_checked','immediate = { sh86_observe = yes')
+    expect(resume,'has_country_flag = sh81_review } immediate = { remove_country_flag = sh81_review')
+    if (stop.index('sihaicovert.10') > stop.index('remove_country_flag') or
+            any(k in stop+running for k in ('sh79_annual','sh78_rest','assign_leader','cancel_espionage_operation','country_event =','set_timed_'))):
+        raise ValueError('Interruption must first preserve observations and never issue orders or reset cooldowns')
     expect(resume,'id = sihaicovert.8','has_country_flag = sh79_annual } sh78_funded = yes }',
            'country_event = { id = sihaicovert.1 }')
     expect(gates['sh78_funded'],'is_running_espionage_operation = no','has_country_flag = sh78_rest')
     if (release.count('country_event =')!=1 or resume.count('country_event =')!=1
-            or 'set_timed_country_flag' in release+resume or 'sihaicovert.7' in chapter):
+            or release.count('set_timed_country_flag') != 1 or 'set_timed_country_flag' in resume or 'sihaicovert.7' in chapter):
         raise ValueError('A deferred review cannot reschedule itself')
     expect(annual,'factor = 0.25 OR = { is_spynetwork_level < 10 has_available_spy_power < 10 }',
            'flag = sh79_post days = 145 } country_event = { id = sihaicovert.5 days = 150 scopes = { from = prev } }')

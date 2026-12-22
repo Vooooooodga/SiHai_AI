@@ -2,3 +2,6 @@ on_yearly_pulse_country = { events = { sihaicovert.6 } }
 on_operation_chapter_finished = { events = { sihaicovert.2 } }
 on_operation_finished = { events = { sihaicovert.3 sihaicovert.7 } }
 on_operation_cancelled = { events = { sihaicovert.4 sihaicovert.7 } }
+on_war_beginning = { events = { sihaicovert.9 } }
+on_war_entered = { events = { sihaicovert.9 } }
+on_becoming_subject = { events = { sihaicovert.9 } }

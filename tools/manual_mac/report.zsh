@@ -86,6 +86,7 @@ END {
   if (/\. SIHAI (START |NATIVE RESUME )/) {
     intake81=clear81=regime81=eligible81=evidence81=links81=defer81=busy81=0
     start=draw=cast=plan=expose=queue=vote=stellar=ver=dpe=veto=cancelled=reversed=fork=clash=0
+    peer81=withdraw81=review81=running81=0
     waitEnd=released=resumed=closedCase=withdrawn=0
     bids100=paired100=lost100=noted100=open100=void100=0
     staffed=requests=readyNow=partnerEnd=0
@@ -122,6 +123,10 @@ END {
   if (/\. SIHAI WAR planned offensive lost /) losses++
   if (/\. SIHAI79 PARTNER (watched player )?proposed staffed$/) staffed++
   if (/\. SIHAI79 PARTNER (watched player )?proposed$/) requests++
+  if (/\. SIHAI81 SUBJECT peer interrupted /) peer81++
+  if (/\. SIHAI81 COVERT withdrawn /) withdraw81++
+  if (/\. SIHAI81 COVERT review interrupted /) review81++
+  if (/\. SIHAI81 COVERT running match /) running81++
   if (/\. SIHAI96 REVIEW waiting /) waitEnd++
   if (/\. SIHAI96 REVIEW released /) released++
   if (/\. SIHAI96 REVIEW resumed /) resumed++
@@ -220,6 +225,7 @@ END {
   printf "战时状态写入 %d，紧急状态写入 %d，具名议和回执 %d，边疆评分 %d。\n",entered,urgent,matchedPeace,edgeScored
   printf "六类行动提名 %d，吻合阶段 %d，吻合结束 %d，其他结束 %d。吻合不代表行动由四海发起。\n",nominate,matchFirst,matchFinish,otherFinish
   printf "争取附庸选定 %d，期间同一对建立关系 %d，失去独立撤销 %d。期后核实已有关系 %d，仍符合条件未成约 %d，无法继续评估 %d。不能推断是否发出或拒绝提案。\n",bids100,paired100,lost100,noted100,open100,void100
+  printf "候选邻国变化撤销附庸偏好 %d。谍报撤回 %d，中断复查 %d，撤回前匹配进行中行动 %d。匹配不能证明由四海发起。\n",peer81,withdraw81,review81,running81
   printf "参战撤销附庸偏好 %d。谍报审查等待 %d，收到结束通知 %d，恢复 %d，条件失效 %d。\n",withdrawn,waitEnd,released,resumed,closedCase
   printf "含己方边疆宣称的建网请求 %d。所有待派驻请求第 150 天复查，事由失效 %d，已派驻且达到调查门槛 %d，已派驻未达门槛 %d，未见派驻而暂缓 %d。已提前完成或失效的请求可能不进入复查。\n",edgePost,obsoletePost,readyPost,blockedPost,absentPost
   printf "伙伴核实已派驻提名 %d，其中当时符合调查条件 %d，另有待派驻提名 %d。两类合计创建吻合 %d，结案吻合 %d。\n",staffed,readyNow,requests,partnerStart,partnerEnd

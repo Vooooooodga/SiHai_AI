@@ -371,6 +371,7 @@ espionage_operation_event = {
             remove_country_flag = sh96_wait_end
             if = {
                 limit = { sh_028_active = yes }
+                set_timed_country_flag = { flag = sh81_review days = 4 }
                 country_event = { id = sihaicovert.8 days = 2 }
                 log = "SIHAI96 REVIEW released [This.GetName]"
             }
@@ -385,8 +386,9 @@ country_event = {
     id = sihaicovert.8
     is_triggered_only = yes
     hide_window = yes
-    trigger = { sh_028_active = yes }
+    trigger = { sh_028_active = yes has_country_flag = sh81_review }
     immediate = {
+        remove_country_flag = sh81_review
         if = {
             limit = {
                 NOR = { has_country_flag = sh78_window has_country_flag = sh79_partner has_country_flag = sh79_annual }
@@ -396,5 +398,73 @@ country_event = {
             country_event = { id = sihaicovert.1 }
         }
         else = { log = "SIHAI96 REVIEW closed [Root.GetName]" }
+    }
+}
+
+# End only our unspent peacetime requests. Before closing, give an
+# already running operation without a creation callback one observation.
+# No envoy recall, operation cancellation, new draw or cooldown reset.
+country_event = {
+    id = sihaicovert.9
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = {
+        OR = {
+            has_country_flag = sh78_window
+            has_country_flag = sh79_partner
+            has_country_flag = sh96_wait_end
+            has_country_flag = sh81_review
+        }
+    }
+    immediate = {
+        if = {
+            limit = {
+                OR = { has_country_flag = sh78_window has_country_flag = sh79_partner }
+                is_running_espionage_operation = yes
+            }
+            every_espionage_operation = {
+                limit = { exists = owner owner = { is_same_value = root } sh78_related = yes }
+                espionage_operation_event = { id = sihaicovert.10 scopes = { from = root } }
+            }
+        }
+        if = {
+            limit = { OR = { has_country_flag = sh78_window has_country_flag = sh79_partner } }
+            log = "SIHAI81 COVERT withdrawn [Root.GetName]"
+        }
+        if = {
+            limit = { OR = { has_country_flag = sh96_wait_end has_country_flag = sh81_review } }
+            log = "SIHAI81 COVERT review interrupted [Root.GetName]"
+        }
+        remove_country_flag = sh78_window
+        remove_country_flag = sh79_partner
+        remove_country_flag = sh79_post
+        remove_country_flag = sh96_wait_end
+        remove_country_flag = sh81_review
+    }
+}
+
+# ROOT must be the operation for the existing owner/network/type checks.
+espionage_operation_event = {
+    id = sihaicovert.10
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = {
+        exists = from
+        exists = owner
+        owner = { is_same_value = from }
+        sh86_link = yes
+        NOR = {
+            has_espionage_operation_flag = sh92_checked
+            has_espionage_operation_flag = sh78_seen
+            has_espionage_operation_flag = sh86_matched
+            has_espionage_operation_flag = sh79_observed
+        }
+    }
+    immediate = {
+        sh86_observe = yes
+        if = {
+            limit = { OR = { has_espionage_operation_flag = sh86_matched has_espionage_operation_flag = sh79_observed } }
+            log = "SIHAI81 COVERT running match [Root.Owner.GetName]"
+        }
     }
 }

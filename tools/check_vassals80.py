@@ -141,7 +141,7 @@ def check(game, docs):
             'shv91_free=yes','shv91_pair={PEER=from}')
     annual=compact(block(read(ADDON,'events/sihai_vassals91.txt').split('id = sihaivassals.92')[0],'immediate'))
     require(annual.count('random_neighbor_country=')==1 and 'shv91_pair={PEER=prev}' in annual
-            and 'flag=shv91_target@prevdays=180' in annual and 'flag=shv91_restdays=720' in annual,
+            and 'flag=shv91_target@prevdays=195' in annual and 'flag=shv91_windowdays=180' in annual and 'flag=shv91_restdays=720' in annual,
             'Review shortlist lifetime or scope')
     require('from = { has_country_flag = shv91_window has_country_flag = shv91_target@root }' in ' '.join(data.split()),
             'Do not treat unrelated new subjects as matches')
@@ -173,8 +173,17 @@ def check(game, docs):
     hooks = source(common/'on_actions/00_on_actions.txt')
     receipts={re.search(r'\bid = sihaivassals\.(\d+)',body)[1]: compact(body)
               for k,body in top(data) if k=='country_event'}
-    require('on_war_beginning={events={sihaivassals.93}}' in compact(data)
-            and 'on_becoming_subject={events={sihaivassals.92sihaivassals.94}}' in compact(data),
+    require('flag=shv81_observeddays=195' in annual and
+            'trigger={has_country_flag=shv81_observed}' in receipts['96'] and
+            'every_relation={limit={has_country_flag=shv100_reviewhas_country_flag=shv91_target@root'
+            'shv79_voice=yessh_trend_fresh={PEER=rootINTEL=diplomatic_pacts}'
+            'NOT={root={has_overlord=prev}}}remove_country_flag=shv91_window'
+            'remove_country_flag=shv100_reviewremove_country_flag=shv91_target@root' in receipts['96']
+            and not any(k in receipts['96'] for k in ('shv91_rest','shv100_tried','random_','set_timed_')),
+            'Only withdraw a current same-peer bid visible to its owner')
+    require('on_war_beginning={events={sihaivassals.93sihaivassals.96}}' in compact(data)
+            and 'on_war_entered={events={sihaivassals.93sihaivassals.96}}' in compact(data)
+            and 'on_becoming_subject={events={sihaivassals.92sihaivassals.94sihaivassals.96}}' in compact(data),
             'Review proposer interruption hooks')
     for n in ('93','94'):
         require('trigger={OR={has_country_flag=shv91_windowhas_country_flag=shv100_review}}'
@@ -192,10 +201,10 @@ def check(game, docs):
             and 'flag=shv100_tried@fromdays=1080' in follow
             and not any(x in follow for x in ('random_', 'country_event=', 'shv91_rest', 'add_opinion','add_loyalty')),
             'Review bounded observation without attribution')
-    for name in ('on_war_beginning','on_yearly_pulse_country','on_agreement_change_accepted','on_becoming_subject'):
+    for name in ('on_war_beginning','on_war_entered','on_yearly_pulse_country','on_agreement_change_accepted','on_becoming_subject'):
         require(name+' = {' in hooks and name+' = {' in data, name)
     events = re.findall(r'(?m)^(?:country|agreement)_event = \{\s*id = (sihaivassals\.\d+)',data)
-    require(len(events) == len(set(events)) == 10 and
+    require(len(events) == len(set(events)) == 11 and
             set(events) == set(re.findall(r'\bsihaivassals\.\d+',data)), 'Event references')
     for name in ('shv80_file','shv80_topic'):
         calls = re.findall(name+r' = \{ CLAUSE = (\w+)',data)
@@ -227,7 +236,7 @@ def check(game, docs):
     require(ADDON.with_suffix('.mod').read_text() == desc+'path="mod/sihai_vassals"\n', 'Descriptor mismatch')
     core_name, = re.findall(r'(?m)^name=(".+")$',(CORE/'descriptor.mod').read_text())
     require(core_name in desc, 'Core dependency')
-    print(f'4.6.2: {len(pairs)} term/value pairs, {len(events)} events, 4 callback types, {len(refs)} core calls, 5 petitions, {len(loc)} bilingual keys.')
+    print(f'4.6.2: {len(pairs)} term/value pairs, {len(events)} events, 5 callback types, {len(refs)} core calls, 5 petitions, {len(loc)} bilingual keys.')
     print('Static references only. No claim of live delivery or accepted renegotiation.')
 
 

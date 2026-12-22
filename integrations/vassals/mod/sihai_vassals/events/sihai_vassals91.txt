@@ -23,9 +23,13 @@ country_event = {
                 modifier = { factor = 2 root = { shv91_market = { PEER = prev } } }
                 modifier = { factor = 1.5 root = { has_defensive_pact = prev } }
             }
+            # A target can receive several bids. Restart the observation
+            # window on each one, without exposing any proposer's identity.
+            remove_country_flag = shv81_observed
+            set_timed_country_flag = { flag = shv81_observed days = 195 }
             root = {
                 set_timed_country_flag = { flag = shv91_rest days = 720 }
-                set_timed_country_flag = { flag = shv91_target@prev days = 180 }
+                set_timed_country_flag = { flag = shv91_target@prev days = 195 }
                 set_timed_country_flag = { flag = shv91_window days = 180 }
                 # Preserve the same peer in FROM beyond the score window.
                 # The 720-day exclusion outlasts this nonrenewable receipt.
@@ -121,5 +125,31 @@ country_event = {
             log = "SIHAI100 SUBJECT still eligible [Root.GetName] / [From.GetName]"
         }
         else = { log = "SIHAI100 SUBJECT unavailable [Root.GetName]" }
+    }
+}
+
+# The same peer must remain independent and at peace. Only notified
+# neighbours with current diplomatic intelligence may react. .92 consumes
+# the successful pair first, even when others proposed the same target.
+country_event = {
+    id = sihaivassals.96
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { has_country_flag = shv81_observed }
+    immediate = {
+        remove_country_flag = shv81_observed
+        every_relation = {
+            limit = {
+                has_country_flag = shv100_review
+                has_country_flag = shv91_target@root
+                shv79_voice = yes
+                sh_trend_fresh = { PEER = root INTEL = diplomatic_pacts }
+                NOT = { root = { has_overlord = prev } }
+            }
+            remove_country_flag = shv91_window
+            remove_country_flag = shv100_review
+            remove_country_flag = shv91_target@root
+            log = "SIHAI81 SUBJECT peer interrupted [This.GetName] / [Root.GetName]"
+        }
     }
 }

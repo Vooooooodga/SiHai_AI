@@ -142,6 +142,9 @@ def last_campaign(game, version):
         elif version=='0.80.11':
             print('未见行动创建记录，不能确认创建时匹配或该补丁已加载。')
         if version=='0.80.11':
+            print('候选邻国变化撤销附庸偏好',total('SIHAI81 SUBJECT peer interrupted'))
+            print('谍报撤回、中断复查、撤回前匹配进行中行动',
+                  [total('SIHAI81 COVERT '+key) for key in ('withdrawn','review interrupted','running match')])
             print('谍报年度复查，等待结案、收到结束通知、恢复、条件失效',
                   [total('SIHAI96 REVIEW '+key) for key in ('waiting','released','resumed','closed')])
             print('含己方边疆宣称的请求',total('SIHAI101 VERIFY frontier request'))
