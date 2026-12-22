@@ -1,4 +1,4 @@
-"""Private profile only. Fill missing Simplified Chinese keys with local English.
+"""Private profile only. Fill missing Simplified Chinese keys with reviewed Chinese, then local English.
 No network, source edits, shared replacement layer, or redistribution. Call
 after staging ALL packages. The archive-free 4.6.2 profile has loose locale
 files. Recheck if the installed game moves translations into DLC archives.
@@ -86,9 +86,17 @@ def candidates(roots,entries):
     for data in effective.values():
         code=re.sub(r'(?m)#.*$','',data.decode('utf-8-sig'))
         references.update(TOKEN.findall(code))
+    if 'random_war_participant' in references:
+        references.add('effect_random_war_participant')
     options={key:next(iter(rows)) for key,rows in english.items()
              if len(rows)==1 and key not in protected and key not in ambiguous}
+    # Reviewed Chinese may repair a broken upstream English link or
+    # ambiguous English key. It never replaces another Chinese provider.
+    options.update({key:'"'+label+'"' for key,label in reviewed_chinese().items()
+                    if key not in protected})
     pending=[k for k in options if k in references or DERIVED.fullmatch(k)[1] in references
+             or (k in {'situation_cold_war_type','situation_cold_war_monthly_change_tooltip'}
+                 and 'situation_cold_war' in references)
              or (k.startswith('mod_') and k[4:] in references)
              or (k.startswith('mod_job_') and k.endswith('_add') and k[8:-4] in references)]
     result={}
@@ -121,8 +129,16 @@ def prepare(roots,entries):
     rows=candidates(roots,entries)
     if rows:
         body='l_simp_chinese:\n'+''.join(f' {key}:0 {rows[key]}\n' for key in sorted(rows))
-        entries[OUTPUT]=body.encode('utf-8-sig')
-    print('Private English fallback keys for Simplified Chinese:',len(rows))
+        # Round-trip the complete file. A stray quote or a second header
+        # can make subsequent keys disappear despite a valid Python dict.
+        payload=body.encode('utf-8-sig')
+        lang,rendered=language(payload,OUTPUT)
+        parsed=[ROW.fullmatch(line) for line in rendered.splitlines()[1:]]
+        need(lang=='simp_chinese' and len(parsed)==len(rows) and all(parsed)
+             and {m[1]:m[2] for m in parsed}==rows,'Malformed generated locale')
+        entries[OUTPUT]=payload
+    zh=len(rows.keys() & reviewed_chinese().keys())
+    print('Private missing keys: Chinese',zh,'English fallback',len(rows)-zh)
 
 
 # Optional, read-only comparison with a previous local engine log. Never
@@ -144,3 +160,134 @@ def coverage(log,entries):
     print('Prior log, static matches only:',sum(found[k] for k in hits),'of',sum(found.values()),
           'lines;',len(hits),'of',len(found),'distinct missing keys.')
     return found.keys()-hits
+
+
+def reviewed_chinese():
+    """Original, short labels for confirmed gaps. Do not export this table
+    wholesale: candidates() requires both a consumer and a missing zh key.
+    No foreign event bodies, translated source files or versioned job numbers.
+    """
+    rows={
+        'effect_random_war_participant':'随机参战国',
+        'opinion_changed_vassal':'变更了附庸关系',
+        'opinion_released_vassal':'解除了附庸关系',
+        'tech_vassals_mod':'附庸治理',
+        'tech_vassals_feudal_mod':'封建附庸治理',
+        'espionage_balanced_name':'攻守均衡',
+        'diplospy.1.desc.a':'安全屋附近出现了星海警察的巡逻队。他们正在走访附近居民，打听近期的异常活动。特工请求指示。',
+        'diplospy.1.desc.b':'当地内务安全人员正在安全屋附近逐户走访，询问是否有陌生人出入。特工请求指示。',
+        'diplospy.234.desc.messy':'我们利用市场波动取得了收益，但撤离时未能清除全部交易记录。当地调查人员已找到指向我国的线索。',
+        'diplocontact.1.desc':'研究人员从截获的通讯中还原了部分星系的测绘资料，已将结果标入星图。',
+        'onactiondiplo.21.desc.no_headquarter':'原议会驻地已不复存在。议会决定重新选址，各成员国可参与新驻地的竞选。',
+        'fedel.15.10.desc':'我方代表试图以灵能预判对手的动作，却没能避开致命的一击。我们失去了本次角逐联邦领导权的机会。',
+        'fedel.16.hive_1.desc':'$fedel.16.intro$“竞技场里只有一个躯体，我们却始终一同作战。”',
+        'fedel.16.hive_2.desc':'$fedel.16.intro$“它听到了每一个子个体的判断。”',
+        'fedel.16.hive_3.desc':'$fedel.16.intro$“他们各自为战，我们共享每一次观察。”',
+        'mem_hive_encounter.12.desc':'前往蜂群的志愿者已经归来。他们表示，亲身体验集体意识改变了自己看待个体与群体的方式。',
+        'primitivesexpanded.207.auth':'这种主张只会动摇现有秩序。',
+        'primitivesexpanded.207.egal':'他们正在重新思考个人与社会的关系。',
+        'PREFTL_IS_MATERIALIST':'当地文明重视物质科学',
+        'PREFTL_IS_XENOPHILE':'当地文明愿意接触外星社会',
+        'PREFTL_IS_COMPETETIVE':'当地文明鼓励商业竞争',
+        'hotline':'双方已开通危机热线',
+        'situation_escalation':'冲突升级',
+        'situation_deescalation':'冲突降温',
+        'situation_cold_war_type':'核对峙',
+        'situation_cold_war_monthly_change_tooltip':'紧张程度随危机阶段和双方的应对而变化。局势越紧张，核战争的风险越高。',
+        'has_antagonistic_ethics':'双方的主流思潮相互对立',
+        'federation_acceptance_empire':'以附庸身份加入',
+        'civic_plant_organic':'$origin_wilderness$',
+        'UNIT04CHILDREN_FORCE_DECLINE':'当地无法维持四号单元子代的生存，人口将逐渐减少。',
+        'resolution_healthcare_xenomedical_research_tooltip_pops':'异种医学研究合作将提高医疗设施对当地宜居性的改善效果。',
+        'auth_authoritarian':'威权主义政体',
+        'personality_type_attack_neutrals':'倾向攻击中立目标',
+        'personality_type_multispecies':'接纳多个物种',
+        'diploevent.10.tooltip':'难民政策将改为仅接收符合公民资格的难民。',
+        'diploevent.12.tooltip':'允许未开智物种在境内生存。',
+        'diploevent.22.tooltip':'医疗政策将改为公私合办。',
+        'diploevent.22.tooltip_gestalt':'将为子个体提供基础医疗。',
+        'diploevent.23.tooltip':'医疗政策将改为全民医疗。',
+        'diploevent.23.tooltip_gestalt':'扩大子个体医疗服务的覆盖范围。',
+        'diploevent.26.a':'记录对方拒绝加入共和国的决定。',
+        'resolution_custodian_form_republic':'成立星海共和国',
+        'resolution_healthcare_clonal_medicine_tooltip_pops':'解锁促进有机人口组装的行星决议。禁止营利性医疗和不提供医疗服务的政策。',
+        'resolution_healthcare_universal_healthcare_tooltip':'要求扩大医疗保障。部分妨碍人口增长、宜居性或领袖寿命的特质将受到限制，违规成员可接受基因治疗。',
+        'resolution_lawandorder_informed_governance_tooltip_starbase':'强化恒星基地的深空黑狱设施。禁止民主政体和禁止人口控制的政策。',
+        'resolution_lawandorder_informed_governance_tooltip_pops_starbase':'强化深空黑狱设施。禁止民主及合作社政体，要求允许人口控制并限制新闻自由。',
+        'resolution_ecology_environmental_control_board_tooltip_2':'禁止将殖民地用作垃圾倾倒场，也不允许解除环境监管。',
+        'resolution_ecology_natural_sanctuaries_tooltip':'城市公园与国家公园将进一步减少废弃物。禁止放任产业自行监管或过度开发环境。',
+        'resolution_ecology_paradise_initiative_tooltip_2':'自然保护星球将产出额外凝聚力。成员国须调整默认环境政策。',
+        'spacecreatures.17.a.tooltip':'使虚空之云对我国转为中立。',
+        'spacecreatures.18.a.tooltip':'使采矿无人机对我国转为中立。',
+        'pacified_cutholoids':'已安抚岩居兽',
+        'TREEFOLK_FORCE_DECLINE':'星球上没有生命之树，照料者的数量将逐渐减少。',
+        'caretaker_refuse':'生命之树的照料者不能离开其照料的树木。',
+        'no_treefolk_assimilation':'无法同化生命之树的照料者。',
+        'too_stupid_indentured':'契约劳工必须具备独立思考能力。',
+        'must_be_citizens':'必须为这一物种提供公民身份。',
+        'no_mistreating_friends':'不得对友好物种采取这种待遇。',
+        'is_free_pop_gestalt_tooltip':'已开智，未受奴役且未被净化',
+        'wrong_outsider_policy':'当前的外来物种政策不允许这种待遇。',
+        'decision_arcology_industrial_sector_effects':'改造现有工业区可回收易爆微粒、稀有水晶和异星天然气各1000单位。',
+        'decision_arcology_project_no_subterranean':'改造理想城前，须先移除地下农场、矿场和发电设施。',
+        'decision_resort_colony_no_exploited_minerals':'需先停止开采当地矿藏。',
+        'artisan_prison_worker':'监狱工匠',
+        'catalytic_technician_prison_worker':'监狱催化技师',
+        'job_venerable_shroud_noble':'尊贵的虚境贵族',
+        'venerable_noble_desc':'这些长寿的贵族长老负责管理家族领地，将历代积累的经验传给后辈。',
+        'job_logistics_officer_desc':'后勤官协调物资采购、储运和分发，保障驻军与舰队的补给。',
+        'job_job_scrap_miner_drone_ship':'舰载拆解采矿子个体',
+        'job_job_scrap_miner_drone_ship_desc':'这些子个体在舰上拆解残骸，回收可再利用的矿物。',
+        'job_shroud_being':'虚境实体',
+        'job_shroud_being_desc':'这些实体起源于虚境，在物质世界中以不同于常规居民的方式存在。',
+        'job_spe_energy_thrall':'能量奴仆',
+        'job_spe_energy_thrall_desc':'这些受控个体被安置在生命密室中，作为抽取能量的来源。',
+        'job_xeno_zoo_animal_infernal_nascent':'异星动物园的新生狱火生物',
+        'job_xeno_zoo_animal_infernal_nascent_desc':'园方为这些幼体维持特殊的高温环境，游客可在隔离区外观察它们。',
+        'building_ranger_lodge_mach_desc':'巡护单元从这里出发，监控保护区的生态状况。',
+        'city_crime_1_desc':'地下团伙利用市区密集的交通网转移赃物，避开检查。',
+        'city_fortress_logistics_1_desc':'军用仓库与运输站沿防线分布，负责向各处要塞补给。',
+        'city_research_education_1_desc':'教学设施与实验室集中在同一城区，便于学生参与研究。',
+        'zone_generator_urban':'城市供电区',
+        'zone_generator_urban_desc':'发电设施接入城区电网，为附近的住宅与工厂供电。',
+        'zone_replicator':'复制生产区',
+        'zone_replicator_desc':'成排的复制设备在这里集中运行，配套设施负责供能与维护。',
+        'zone_dianite':'迪亚晶矿区',
+        'zone_dianite_desc':'当地矿场与加工设施负责开采和处理迪亚晶。',
+        'zone_engos':'恩吉欧斯加工区',
+        'zone_engos_desc':'专用生产线负责提取并处理恩吉欧斯物质。',
+        'eco_trait_clean':'注重清洁的物种',
+        'eco_trait_dirty':'容易污染环境的物种',
+        'origin_amoeba':'太空变形虫起源',
+        'origin_iron_despot':'钢铁专制起源',
+        'origin_natural_hunters':'天生猎手起源',
+        'origin_shroud_pact':'虚境契约起源',
+        'origin_syncretic_livestock':'共生家畜起源',
+    }
+    for key,label in [('reg_pre_ftl','各国'),('hive_pre_ftl','各蜂群')]:
+        base='primitivesexpanded.105.'+key
+        start='全面战争爆发后，我们先前对核武库的破坏阻止了核打击。'
+        rows[base+'.desc']=start+label+'相互指责，认为对方派遣间谍破坏了武器。'
+        rows[base+'.high.desc']=start+label+'最初相互指责，随后意识到外部文明可能干预了这场战争。'
+    for key,label in {'closed_hive_mind':'封闭蜂群','closed_machine_intelligence':'封闭机械智能',
+                      'decadent_technocracy':'颓废技术官僚','egalitarian_imperialists':'平等派帝国主义者',
+                      'infested_hive_mind':'寄生蜂群','knowledge_seekers':'求知者','machine_acolyte':'机械信徒',
+                      'mechanical_zealots':'机械狂热者','open_machine_intelligence':'开放机械智能',
+                      'technological_warriors':'技术战士','vb_ambitious_unifiers':'野心勃勃的统一者',
+                      'vb_keepers_of_peace':'和平守护者','vb_sneering_technocrats':'傲慢的技术官僚'}.items():
+        rows['federation_acceptance_'+key]=label+'的联邦偏好'
+        if key in ('egalitarian_imperialists','vb_keepers_of_peace'):
+            rows['personality_'+key]=label
+    for role,who in [('actor','我方'),('recipient','对方')]:
+        for kind,label in [('collective','蜂群'),('network','机械网络')]:
+            rows[f'requires_{role}_not_closed_{kind}']=who+'的'+label+'处于封闭状态，无法开展此项外交活动。'
+    # Real, existing game labels keep the player's current job naming.
+    for name in ('fe_guardian_bot fe_protector fe_xeno_keeper gestation_drone overlord_breeder '
+                 'overlord_breeder_drone overlord_healthcare overlord_knight overlord_knight_drone '
+                 'overlord_necromancer overlord_necromancer_drone overlord_recruiter '
+                 'overlord_recruiter_drone overlord_replicator overlord_spawning_drone '
+                 'overlord_spawning_drone_lithoid').split():
+        rows['mod_pop_'+name+'_bonus_workforce_mult']='$job_'+name+'$的岗位效率'
+    for name in ('clerk','resort_worker'):
+        rows['mod_pop_'+name+'_workforce_mult']='$job_'+name+'$的劳动力'
+    return rows

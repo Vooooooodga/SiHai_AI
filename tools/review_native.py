@@ -5,7 +5,7 @@ from pathlib import Path
 import re
 
 LINE = re.compile(r'\[(\d+\.\d+\.\d+)\] Log effect, .*?\. SIHAI(39|44|50|71|72|73|74|75|76|77|78|79|80)? (.+)$')
-SESSION = re.compile(r'(?:START (0\.72\.[01]|0\.(?:7[3456789]|80)\.0) single player|NATIVE RESUME (0\.72\.[01]|0\.(?:7[3456789]|80)\.0))')
+SESSION = re.compile(r'(?:START (0\.72\.[01]|0\.7[3456789]\.0|0\.80\.[01]) single player|NATIVE RESUME (0\.72\.[01]|0\.7[3456789]\.0|0\.80\.[01]))')
 PACT = re.compile(r'PACT (?:signed (?:commercial|research|non_aggression|defensive|migration)|ended commercial)')
 STEP = set(("annual counting defence deferred direction_ended expired feasible forecast hold "
             "input_lapsed input_ready input_wait invested investment_busy jobs no_direction "
@@ -402,7 +402,7 @@ def review(path):
             key = tuple(int(c.split('.')[0]) for c in cells[-4:])
             rows[epoch,key].append((when,cells[0],' '.join(cells[1:-4])))
     if not epoch or not (rows or pacts or late or decisions):
-        raise ValueError('Missing supported 0.72.x/0.73.0/0.74.0/0.75.0/0.76.0/0.77.0/0.78.0/0.79.0/0.80.0 session marker or native records')
+        raise ValueError('Missing supported 0.72.x/0.73.0/0.74.0/0.75.0/0.76.0/0.77.0/0.78.0/0.79.0/0.80.x session marker or native records')
     for (epoch_id,key), batch in rows.items():
         # Diagnostic observations cannot authorize, promote or rescind a bill.
         core = [row for row in batch if row[1] not in SIGNALS and row[1] not in ('STEP','DOCTRINE')]

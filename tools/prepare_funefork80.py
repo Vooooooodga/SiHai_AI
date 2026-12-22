@@ -347,6 +347,15 @@ def government80(out):
     before='get_ethics_check_egal_auth = yes\n\t\t\tevent_target:chosen_subject = {\n\t\t\t\tchange_government = {\n\t\t\t\t\tauthority = auth_dictatorial'
     after='event_target:chosen_subject = {\n\t\t\t\tget_ethics_check_egal_auth = yes\n\t\t\t\tchange_government = {\n\t\t\t\t\tauthority = auth_dictatorial'
     need(text.count(before)==1,'Review subject authority option')
+    # Exactly two leaders must still be able to dismiss veru.7005.
+    # Never lower the >2 requirement for assigning an official.
+    start=text.index('id = veru.7005')
+    end=text.index('name = veru.5000.official.ours',start)
+    segment=text[start:end]
+    need(segment.count('num_owned_leaders < 2')==2 and
+         segment.count('num_owned_leaders > 2')==2 and 'name = GOOD' in segment
+         and 'text = veru.7005.desc_2' in segment, 'Review leader response bounds')
+    text=text[:start]+segment.replace('num_owned_leaders < 2','num_owned_leaders <= 2')+text[end:]
     out[path]=text.replace(before,after)
     # Native 4.6 while supports count. Recheck the original guard on each
     # bounded iteration; no reliance on an ethic shift making progress.

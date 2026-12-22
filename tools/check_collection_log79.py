@@ -42,7 +42,7 @@ def report(user):
     })
     print('Log lines',len(errors.splitlines()),'counts may overlap',dict(issues))
     descriptor=(user/'mod/sihai.mod').read_text(encoding='utf-8-sig')
-    version=re.findall(r'(?m)^version="(0\.(?:79|80)\.0)"',descriptor)
+    version=re.findall(r'(?m)^version="(0\.79\.0|0\.80\.[01])"',descriptor)
     if len(version)!=1:
         raise ValueError('Unknown test version')
     session=any(marker in text['game'] for marker in
@@ -73,7 +73,8 @@ def report(user):
     print('New game dated evidence spans 50 years without detected reload or reversal:',span)
     print('Dates alone do not prove continuous observer mode, normal exit or a specific outcome.')
     for tag in ('SIHAI80 RATIFY democracy queued 75d','SIHAI80 RATIFY democracy approved after review',
-                'SIHAI80 CAST new game draw completed','SIHAI80 INTEL qualified network sampled',
+                'SIHAI80 CAST new game draw completed','SIHAI80 CAST assigned',
+                'SIHAI80 MASK preparation window opened','SIHAI80 INTEL qualified network sampled',
                 'SIHAI MASK80 preparations exposed','SIHAI79 PARTNER observed matching chapter',
                 'SIHAI79 PARTNER observed matching finished','SIHAI79 PARTNER observed matching cancelled'):
         print(tag,text['game'].count(tag))
