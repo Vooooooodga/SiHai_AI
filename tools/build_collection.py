@@ -66,6 +66,14 @@ def check_owners(base):
          and 'stellarai_war_economy_sustainable=yes' in unique('sh_mask80_route'),
          '经济或秘密备战接口异常')
     need(unique('shv91_route') == 'always=yes', '附庸接口异常')
+    interest = unique('sh79_interest')
+    need('shv91_route=yeshas_country_flag=sh_mode30_validcheck_variable={which=sh_mode30value=0}' in interest
+         and 'has_stale_intel={who=$PEER$intel=relative_fleet}$PEER$={sh_028_active=yes}' in interest
+         and 'shv91_patron=yesshv91_market={PEER=$PEER$}' in interest
+         and 'relative_power=' not in interest
+         and 'shv91_pair={PEER=from}' in unique('shv91_bid')
+         and 'relative_power={who=$PEER$category=fleetvalue>equivalent}' in unique('shv91_pair'),
+         '附庸前置调查与正式提案的军力条件不匹配')
     check_cast(base)
     check_receipts(base, creation=True)
 

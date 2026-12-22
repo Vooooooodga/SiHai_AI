@@ -69,6 +69,41 @@ def subject_offer91(game, entries):
     overlay=subject_files(game,entries[prefix+MERGED].decode())
     for path,text in overlay.items():
         entries[prefix+path]=text.encode()
+    # Only the full profile has both providers. Reuse the existing inquiry
+    # slot and its live recheck. Do not schedule a second scan or proposal.
+    key='mod/sihai_espionage/common/scripted_triggers/sihai_partner79.txt'
+    hook='                sh93_pact_question = { PEER = $PEER$ }'
+    src=entries[key].decode()
+    need(src.count(hook)==1 and 'shv91_' not in src, 'Review subject inquiry hook')
+    from prepare_dpe46 import compact, masked
+    from check_espionage_stack import top
+    # Inline existing diplomacy checks to keep the budget chain within
+    # eight levels. Stale estimates never authorize the proposal itself.
+    rules=entries['mod/sihai_vassals/common/scripted_triggers/sihai_vassals91.txt'].decode()
+    pair, = [body for key,body in top(masked(rules)) if key=='shv91_pair']
+    for test in ('sh_trend_fresh = { PEER = $PEER$ INTEL = relative_fleet }',
+                 'relative_power = { who = $PEER$ category = fleet value > equivalent }'):
+        need(pair.count(test)==1,'Review fleet check in subject offer')
+        pair=pair.replace(test,'')
+    need('relative_power' not in pair and 'relative_fleet' not in pair and
+         'sh_trend_fresh={PEER=$PEER$INTEL=opinion_breakdown}$PEER$={trust={who=prevvalue>=50}}' in compact(pair),
+         'Review pre-proposal intelligence boundaries')
+    inquiry="""                AND = {
+                    has_stale_intel = { who = $PEER$ intel = relative_fleet }
+                    $PEER$ = { sh_028_active = yes }
+                    NOR = {
+                        has_country_flag = shv91_rest
+                        has_country_flag = shv91_window
+                        has_country_flag = shv100_review
+                    }
+                    shv91_route = yes
+                    has_country_flag = sh_mode30_valid
+                    check_variable = { which = sh_mode30 value = 0 }
+                    sh_style79_closed = no
+                    is_nomadic = no
+                    NOT = { has_country_flag = sh_domestic78_recent }
+""" + ''.join('                '+line.rstrip()+'\n' for line in pair.splitlines() if line.strip()) + '                }\n'
+    entries[key]=src.replace(hook,inquiry+hook).encode()
     print('Subject demand: stock trust veto, one shortlisted pair, unchanged acceptance.')
 
 
