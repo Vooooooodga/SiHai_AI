@@ -147,6 +147,10 @@ def prepare(game, entries, order):
     ):
         src=entries['mod/'+addon+'/'+rel].decode('utf-8')
         need(src.count(anchor)==1,'Review observation site '+rel)
+        if addon=='sihai':
+            gate='sh_ratify80_evidence = { PEER = $PEER$ }\n        }'
+            need(src.count(gate)==1,'Review ratification intake')
+            src=src.replace(gate,gate+'\n        '+trace('is_democratic_authority = yes','RATIFY democratic eligible'))
         if addon=='sihai_vassals':
             put(entries,rel,src.replace(anchor,probe+'\n        '+anchor))
         else:

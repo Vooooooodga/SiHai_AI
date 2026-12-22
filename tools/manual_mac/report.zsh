@@ -84,6 +84,7 @@ END {
   match($0, /\[[0-9]+\.[0-9]+\.[0-9]+\] Log effect,/)
   day=substr($0,RSTART+1,RLENGTH-1); sub(/\].*/, "", day)
   if (/\. SIHAI (START |NATIVE RESUME )/) {
+    intake81=clear81=regime81=eligible81=evidence81=links81=defer81=busy81=0
     start=draw=cast=plan=expose=queue=vote=stellar=ver=dpe=veto=cancelled=reversed=fork=clash=0
     waitEnd=released=resumed=closedCase=withdrawn=0
     bids100=paired100=lost100=noted100=open100=void100=0
@@ -191,6 +192,14 @@ END {
   if (/\. SIHAI99 MASK own launch observed$/) watch995++
   if (/\. SIHAI80 MASK preparation window opened$/) plan++
   if (/\. SIHAI MASK80 preparations exposed$/) expose++
+  if (/\. SIHAI85 RATIFY democratic recipient$/) intake81++
+  if (/\. SIHAI85 RATIFY democratic eligible$/) clear81++
+  if (/\. SIHAI81 RATIFY regime changed$/) regime81++
+  if (/\. SIHAI81 RATIFY ineligible$/) eligible81++
+  if (/\. SIHAI81 RATIFY evidence lost$/) evidence81++
+  if (/\. SIHAI81 RATIFY uncorroborated$/) links81++
+  if (/\. SIHAI81 RATIFY election deferred$/) defer81++
+  if (/\. SIHAI81 RATIFY election unresolved$/) busy81++
   if (/\. SIHAI80 RATIFY democracy queued 75d$/) queue++
   if (/\. SIHAI80 RATIFY democracy approved after review$/) vote++
   if (/\. SIHAI79 STELLAR planning active /) stellar++
@@ -222,6 +231,8 @@ END {
   printf "潜伏者评估 %d，未满足条件合计 %d（可重叠），DPE 基线 %d，附庸审查 %d。\n",probe,blocked,baseline,review
   printf "签约回调 %d，四海协议菜单无选项 %d。两类记录相互独立。\n",pacts,empty
   printf "最近一局，最后四海记录 %s，最后主状态记录 %s。\n",last,(master ? master : "无")
+  printf "民主制收到履约记录 %d，通过资格和证据检查 %d。重复提交不一定重新排队。\n",intake81,clear81
+  printf "民主复议因选举延期 %d，再遇选举结束 %d，政体变化 %d，资格失效 %d，履约证据失效 %d，缺少旁证 %d。\n",defer81,busy81,regime81,eligible81,evidence81,links81
   printf "本版新局 %d，首个 AI 登记 %d，民主复议排队 %d、批准 %d。\n",start,registerAI,queue,vote
   printf "Stellar 启用或恢复 %d，政治冲击 %d，附庸改约后 90 天核验 %d。\n",stellar,dpe,ver
   printf "拒绝新通行承诺 %d，关联伙伴调查取消 %d，附庸复核撤销 %d。\n",veto,cancelled,reversed

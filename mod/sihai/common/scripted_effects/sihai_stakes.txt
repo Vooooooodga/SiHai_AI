@@ -86,6 +86,7 @@ sh_forget_stakes = {
     remove_country_flag = sh_route39_repair@$PEER$
     remove_country_flag = sh_route39_repeat@$PEER$
     remove_country_flag = sh_route56_endorsed@$PEER$
+    remove_country_flag = sh_ratify81_deferred@$PEER$
     # A queued .7901 can still fire for up to 75 days. Do not let it
     # consume a new hearing for this same partner after contact resumes.
     if = {

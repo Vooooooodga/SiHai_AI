@@ -1,7 +1,8 @@
 namespace = sihaiwater
 
-# No rescheduling. A missing peer, change of regime or contested vote
-# produces no endorsement and the pending flag expires on its own.
+# Review the same partner once more if the sole obstacle is an election.
+# Each callback is 75 days away, within the existing 76-day reconnect guard.
+# The follow-up never refreshes the evidence or grants provisional trust.
 country_event = {
     id = sihaiwater.7901
     hide_window = yes
@@ -11,16 +12,42 @@ country_event = {
         exists = from
         NOT = { has_country_flag = sh_ratify80_cancelled@from }
         has_country_flag = sh_ratify79_hearing@from
-        is_democratic_authority = yes
-        sh_ratify79_clear = { PEER = from }
-        sh_ratify80_evidence = { PEER = from }
-        sh_ratify79_links = { PEER = from }
-        NOR = { has_country_flag = sh_vote_open has_country_flag = sh_counting }
     }
     immediate = {
         remove_country_flag = sh_ratify79_hearing@from
-        set_timed_country_flag = { flag = sh_ratify79_vote@from days = 1080 }
-        log = "SIHAI80 RATIFY democracy approved after review"
+        if = {
+            limit = { NOT = { is_democratic_authority = yes } }
+            log = "SIHAI81 RATIFY regime changed"
+        }
+        else_if = {
+            limit = { NOT = { sh_ratify79_clear = { PEER = from } } }
+            log = "SIHAI81 RATIFY ineligible"
+        }
+        else_if = {
+            limit = { NOT = { sh_ratify80_evidence = { PEER = from } } }
+            log = "SIHAI81 RATIFY evidence lost"
+        }
+        else_if = {
+            limit = { NOT = { sh_ratify79_links = { PEER = from } } }
+            log = "SIHAI81 RATIFY uncorroborated"
+        }
+        else_if = {
+            limit = { NOR = { has_country_flag = sh_vote_open has_country_flag = sh_counting } }
+            set_timed_country_flag = { flag = sh_ratify79_vote@from days = 1080 }
+            log = "SIHAI80 RATIFY democracy approved after review"
+        }
+        else_if = {
+            limit = { NOT = { has_country_flag = sh_ratify81_deferred@from } }
+            set_timed_country_flag = { flag = sh_ratify81_deferred@from days = 90 }
+            set_timed_country_flag = { flag = sh_ratify79_hearing@from days = 90 }
+            country_event = { id = sihaiwater.7901 days = 75 scopes = { from = from } }
+            log = "SIHAI81 RATIFY election deferred"
+        }
+        else = { log = "SIHAI81 RATIFY election unresolved" }
+        if = {
+            limit = { NOT = { has_country_flag = sh_ratify79_hearing@from } }
+            remove_country_flag = sh_ratify81_deferred@from
+        }
     }
 }
 

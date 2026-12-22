@@ -62,7 +62,8 @@ def check_fulfillment(data, fields):
              'owner = { is_same_value = prevprev.overlord }', compact(rules['shv80_matched']))
     require(not re.search(r'\bshv\w+\s*=', evidence), 'Core must not call optional rules')
     contains(source(CORE/'events/sihai_ratify79.txt'),
-             'sh_ratify80_evidence = { PEER = from } sh_ratify79_links = { PEER = from }')
+             'else_if = { limit = { NOT = { sh_ratify80_evidence = { PEER = from } } }',
+             'else_if = { limit = { NOT = { sh_ratify79_links = { PEER = from } } }')
 
 
 def check(game, docs):

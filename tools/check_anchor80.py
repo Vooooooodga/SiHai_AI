@@ -28,7 +28,7 @@ def check_reconnect(stock, actions, country, gates, effects):
         'sh_forget_stakes = { PEER = root }')
     reset = effects['sh_forget_stakes']
     peer_flags = {'sh_ratify79_'+name for name in ('hearing','vote','contract','partner','record')}
-    peer_flags.update(('sh_ratify88_passage','sh_ratify88_rest','sh_ratify80_archive','sh_read79','sh_watch79','sh_pause80'))
+    peer_flags.update(('sh_ratify81_deferred','sh_ratify88_passage','sh_ratify88_rest','sh_ratify80_archive','sh_read79','sh_watch79','sh_pause80'))
     for flag in peer_flags:
         has(gates['sh_contact_memory'],'has_country_flag = '+flag+'@$PEER$')
         has(reset,'remove_country_flag = '+flag+'@$PEER$')
@@ -112,9 +112,21 @@ def check(game):
         'remove_country_flag = sh_ratify80_vacant','flag = sh_ratify80_archive@$PEER$ days = 5400')
     for term in ('seal','sponsor@ruler','partner@$PEER$'):
         has(submit,'flag = sh_ratify79_'+term+' days = 360')
-    has(country[7901],'has_country_flag = sh_ratify79_hearing@from is_democratic_authority = yes',
-        'sh_ratify79_clear = { PEER = from } sh_ratify80_evidence = { PEER = from } sh_ratify79_links = { PEER = from }',
-        'flag = sh_ratify79_vote@from days = 1080')
+    hearing = country[7901]
+    steps = ['remove_country_flag = sh_ratify79_hearing@from',
+             'if = { limit = { NOT = { is_democratic_authority = yes } }',
+             *['else_if = { limit = { NOT = { '+name+' = { PEER = from } } }'
+               for name in ('sh_ratify79_clear','sh_ratify80_evidence','sh_ratify79_links')],
+             'else_if = { limit = { NOR = { has_country_flag = sh_vote_open has_country_flag = sh_counting } } set_timed_country_flag = { flag = sh_ratify79_vote@from days = 1080 }',
+             'else_if = { limit = { NOT = { has_country_flag = sh_ratify81_deferred@from } } '
+             'set_timed_country_flag = { flag = sh_ratify81_deferred@from days = 90 } '
+             'set_timed_country_flag = { flag = sh_ratify79_hearing@from days = 90 } '
+             'country_event = { id = sihaiwater.7901 days = 75 scopes = { from = from } }',
+             'if = { limit = { NOT = { has_country_flag = sh_ratify79_hearing@from } } remove_country_flag = sh_ratify81_deferred@from']
+    has(hearing,*steps)
+    expect([hearing.index(x) for x in steps] == sorted(hearing.index(x) for x in steps)
+           and hearing.count('country_event =') == 1 and hearing.count('set_timed_country_flag =') == 3,
+           'Only an election may defer an otherwise eligible pair, once without renewing evidence')
     mutual=effects['sh_route39_mutual']
     actual='set_timed_country_flag = { flag = sh_access_both@from days = 1440 }'
     expect(mutual.index('sh_route39_endorse = yes') < mutual.index(actual) < mutual.index('sh_ratify79 =')

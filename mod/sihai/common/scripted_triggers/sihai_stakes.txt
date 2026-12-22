@@ -147,6 +147,7 @@ sh_contact_memory = {
         has_country_flag = sh_route39_receipt@$PEER$
         has_country_flag = sh_route56_endorsed@$PEER$
         # An imperial archive can outlive every original observation.
+        has_country_flag = sh_ratify81_deferred@$PEER$
         has_country_flag = sh_ratify79_hearing@$PEER$
         has_country_flag = sh_ratify79_vote@$PEER$
         has_country_flag = sh_ratify79_contract@$PEER$

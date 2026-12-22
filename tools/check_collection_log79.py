@@ -110,6 +110,11 @@ def last_campaign(game, version):
             values=[total('SIHAI'+tag) for tag in tags]
             absent=[tag.strip() for tag,n in zip(tags,values) if not n]
             print(label,values,'缺少记录',absent or '无')
+        if total('SIHAI85 RATIFY'):
+            print('民主制收到履约记录及通过资格检查',total('SIHAI85 RATIFY democratic recipient'),total('SIHAI85 RATIFY democratic eligible'))
+        if total('SIHAI81 RATIFY'):
+            print('民主复议受理、延期和未批准原因', {reason:total('SIHAI81 RATIFY '+reason)
+                  for reason in ('regime changed', 'ineligible', 'evidence lost', 'uncorroborated', 'election deferred', 'election unresolved')})
         skips='budget subject busy war safety no_candidate cooldown dlc'.split()
         print('年度谍报未提名原因（日志条数，旧记录同日可能合并）',
               {key:total('SIHAI86 COVERT skipped '+key) for key in skips})
