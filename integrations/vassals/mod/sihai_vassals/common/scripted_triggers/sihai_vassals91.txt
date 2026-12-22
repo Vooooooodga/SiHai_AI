@@ -1,0 +1,80 @@
+# Independent AI. A new subject is not required for an existing agreement
+# review, nor is an existing subject a prerequisite for this proposal.
+shv91_free = {
+    shv91_route = yes
+    shv79_voice = yes
+    sh_speaker = yes
+    sh_mode30_civil = yes
+    sh_free = yes
+    sh_urgent_front = no
+    sh_rationing = no
+    NOT = { sh_risk46 = { MONTHS = 12 } }
+    NOR = {
+        has_country_flag = sh_domestic78_recent
+        has_country_flag = sh_contract_rest
+        has_country_flag = sh_w30_committed
+        has_country_flag = sh_mask80_orders
+        has_country_flag = sh_n71_committed
+        sh_style79_closed = yes
+    }
+}
+
+# Both paths are recalculated for the same neighbour at proposal time.
+shv91_patron = {
+    OR = {
+        has_valid_civic = civic_feudal_realm
+        AND = {
+            is_authoritarian = yes
+            OR = { is_imperial_authority = yes is_dictatorial_authority = yes has_valid_civic = civic_aristocratic_elite }
+        }
+        AND = { sh_style79_hegemony = yes is_militarist = yes }
+    }
+}
+shv91_market = {
+    has_commercial_pact = $PEER$
+    OR = { shv79_trader = yes has_valid_civic = civic_franchising }
+}
+
+# Country scope, PEER = prev in a neighbour walk or from at the native action.
+# Never consult the neighbour's stores, plans or actual fleet size.
+shv91_pair = {
+    has_communications = $PEER$
+    is_neighbor_of = $PEER$
+    NOR = {
+        has_truce = $PEER$
+        has_rival = $PEER$
+        is_hostile = $PEER$
+        is_guaranteeing = $PEER$
+        is_in_federation_with = $PEER$
+        has_claim = $PEER$
+        has_country_flag = sh_incoming_claim@$PEER$
+        has_country_flag = sh_watch79@$PEER$
+        sh_sensitive_link = { PEER = $PEER$ }
+        sh_bond28_wary = { PEER = $PEER$ }
+        sh_hurt28_unresolved = { PEER = $PEER$ }
+    }
+    OR = {
+        shv91_patron = yes
+        shv91_market = { PEER = $PEER$ }
+    }
+    sh_trend_fresh = { PEER = $PEER$ INTEL = relative_fleet }
+    sh_trend_fresh = { PEER = $PEER$ INTEL = diplomatic_pacts }
+    relative_power = { who = $PEER$ category = fleet value > equivalent }
+    $PEER$ = { is_country_type = default is_subject = no is_at_war = no }
+    OR = {
+        has_embassy = $PEER$
+        has_valid_civic = civic_feudal_realm
+        has_valid_civic = civic_franchising
+        has_active_tradition = tr_diplomacy_diplomatic_networking
+    }
+}
+
+# The local action overlay calls only this trigger. The native trust veto
+# stays in place and the recipient's acceptance calculation is unchanged.
+shv91_bid = {
+    exists = from
+    has_country_flag = shv91_window
+    has_country_flag = shv91_target@from
+    shv91_free = yes
+    shv91_pair = { PEER = from }
+}

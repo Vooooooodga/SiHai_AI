@@ -61,27 +61,15 @@ def effective(roots):
     print('Effective TXT paths:',len(providers),'shared names:',len(shared))
 
 
-def subject_offer89(game, entries):
-    # Only in the local, combined profile. Preserve legal conditions,
-    # acceptance and all other actions. Refuse unfamiliar upstream edits.
-    from prepare_dpe46 import block, masked
-    path='mod/sihai_local80/common/diplomatic_actions/zzz_actions.txt'
-    original=entries[path].decode()
-    def proposal(text):
-        return block(block(text,'action_demand_subjugation'),'should_ai_propose')
-    need("# This = subject\n# From = subject's overlord\non_becoming_subject = {" in
-         read(game,'common/on_actions/00_on_actions.txt'), 'Review subject event scopes')
-    stock=proposal(read(game,'common/diplomatic_actions/00_actions.txt'))
-    old=proposal(original)
-    def tokens(body):
-        return ''.join(masked(body).split())
-    first='modifier={mult=0from={trust={who=rootvalue<50}}}'
-    extra='modifier={mult=0trust={who=rootvalue<50}}'
-    need(tokens(stock)=='should_ai_propose={'+first+'}' and
-         tokens(old)=='should_ai_propose={'+first+extra+'}', 'Review subjugation trust scopes')
-    action=block(original,'action_demand_subjugation')
-    entries[path]=original.replace(action,action.replace(old,stock,1),1).encode()
-    print('Restored vanilla subject proposal trust test in private profile.')
+def subject_offer91(game, entries):
+    from prepare_subject91 import MERGED, ROUTE, subject_files
+    prefix='mod/sihai_local80/'
+    need(prefix+ROUTE not in entries and
+         b'always = no' in entries['mod/sihai_vassals/'+ROUTE], 'Review subject preference provider')
+    overlay=subject_files(game,entries[prefix+MERGED].decode())
+    for path,text in overlay.items():
+        entries[prefix+path]=text.encode()
+    print('Subject demand: stock trust veto, one shortlisted pair, unchanged acceptance.')
 
 
 def stage(game,ws,dest,political=False,dpe_fix=False,residence=None,trace_diplomacy=False,observer_test=False):
@@ -198,7 +186,7 @@ def stage(game,ws,dest,political=False,dpe_fix=False,residence=None,trace_diplom
     if political:
         from prepare_funefork80 import policy84
         policy84(entries,order)
-        subject_offer89(game,entries)
+        subject_offer91(game,entries)
     if residence:
         from prepare_residence82 import prepare as residence_trial
         residence_trial(game,entries,order,residence)

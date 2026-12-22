@@ -1,0 +1,53 @@
+namespace = sihaivassals
+
+# At most one preferred neighbour for 180 days. No forced treaty,
+# no second draw on loss of eligibility, no changes to another planner.
+country_event = {
+    id = sihaivassals.91
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        shv91_route = yes
+        NOR = { has_country_flag = shv91_rest has_country_flag = shv91_window }
+        shv91_free = yes
+        OR = { shv91_patron = yes shv79_trader = yes has_valid_civic = civic_franchising }
+    }
+    immediate = {
+        random_neighbor_country = {
+            limit = { root = { shv91_pair = { PEER = prev } } }
+            weights = {
+                base = 1
+                modifier = { factor = 2 root = { shv91_market = { PEER = prev } } }
+                modifier = { factor = 1.5 root = { has_defensive_pact = prev } }
+            }
+            root = {
+                set_timed_country_flag = { flag = shv91_rest days = 720 }
+                set_timed_country_flag = { flag = shv91_target@prev days = 180 }
+                set_timed_country_flag = { flag = shv91_window days = 180 }
+                if = { limit = { shv91_market = { PEER = prev } } log = "SIHAI91 SUBJECT commercial shortlist [Root.GetName] / [Prev.GetName]" }
+                else = { log = "SIHAI91 SUBJECT patron shortlist [Root.GetName] / [Prev.GetName]" }
+            }
+        }
+    }
+}
+
+# This = new subject. From = overlord. War, release and negotiated
+# relationships can all reach this callback. Never infer consent here.
+country_event = {
+    id = sihaivassals.92
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        shv91_route = yes
+        exists = from
+        is_country_type = default
+        from = { has_country_flag = shv91_window has_country_flag = shv91_target@root }
+    }
+    immediate = {
+        from = {
+            remove_country_flag = shv91_window
+            remove_country_flag = shv91_target@root
+        }
+        log = "SIHAI91 SUBJECT same pair established [From.GetName] / [Root.GetName]"
+    }
+}

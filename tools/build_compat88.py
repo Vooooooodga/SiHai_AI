@@ -15,6 +15,7 @@ import re
 from pathlib import Path
 
 from prepare_stellar90 import standalone_readiness
+from prepare_subject91 import subject_files
 from prepare_covert46 import prepare as covert
 from prepare_dpefix80 import prepare as political
 from prepare_dpe46 import BASE, masked, need, read
@@ -23,7 +24,7 @@ ROOT = Path(__file__).resolve().parents[1]
 BASE_ID = ('2994821528',)
 SPY = ('2574175110', '3496262792', '3571310683')
 DPE = ('1227620643', '3804350662')
-SETS = {'stellar': ('3610149307',), 'dpe': BASE_ID + DPE, 'covert': BASE_ID + SPY, 'combined': BASE_ID + SPY + DPE}
+SETS = {'subjects': (), 'stellar': ('3610149307',), 'dpe': BASE_ID + DPE, 'covert': BASE_ID + SPY, 'combined': BASE_ID + SPY + DPE}
 
 
 def field(text, key):
@@ -44,6 +45,10 @@ def build(game, ws, preset):
         need(name not in names and '\\' not in name, '订阅名称重复或无效')
         names.append(name)
         print(root.name, name, field(desc, 'version'))
+    if preset == 'subjects':
+        names.extend(['四海 AI • Sihai (单机)', '四海 AI • 附庸与宗主'])
+        print('四海本体 → 四海附庸与宗主 → 生成项。仅限此组合，无需工坊订阅。')
+        return package_files(preset,roots,names,subject_files(game))
     if preset == 'stellar':
         names.extend(['四海 AI • Sihai (单机)', '四海 AI • Stellar AI 协作'])
         print('接着启用同版四海本体和 Stellar 协作包，最后放生成项。不要叠加其他生成配置。')
@@ -87,7 +92,7 @@ def package_files(preset,roots,names,files):
         source = next((r for r in reversed(roots) if (r / rel).is_file()),None)
         if source and read(source,rel) == text:
             continue
-        need(preset == 'stellar' or not re.search(r'\b(?:sh\d*_|sihai(?!dpe80\b))\w*',masked(text),re.I),
+        need(preset in ('stellar','subjects') or not re.search(r'\b(?:sh\d*_|sihai(?!dpe80\b))\w*',masked(text),re.I),
              '检测到四海依赖，请复核 '+rel)
         package['mod/'+slug+'/'+rel] = text
     print('个人补丁', title, '脚本数', len(package))

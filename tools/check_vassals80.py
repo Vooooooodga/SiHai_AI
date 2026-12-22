@@ -6,6 +6,8 @@ import re
 
 from check_save_surface import code, require
 from check_espionage_stack import top
+from prepare_subject91 import STOCK, ROUTE, ACTION, subject_files
+from prepare_dpe46 import block, compact, read
 
 ROOT = Path(__file__).resolve().parents[1]
 ADDON = ROOT / 'integrations/vassals/mod/sihai_vassals'
@@ -74,6 +76,37 @@ def check(game, docs):
         require(list(top(text)), 'Empty script: ' + str(path))
         content.append(text)
     data = '\n'.join(content)
+    # The optional local proposal selector is the only external consumer.
+    overlay=subject_files(game)
+    action=block(overlay[STOCK],ACTION)
+    require(overlay[ROUTE]=='shv91_route = { always = yes }\n' and
+            compact(read(ADDON,ROUTE))=='shv91_route={always=no}', 'Review proposal activation')
+    bid=compact(block(action,'should_ai_propose'))
+    require(bid.endswith('modifier={factor=2shv91_bid=yes}}') and
+            overlay[STOCK].count('shv91_bid')==1,'Review demand proposal consumer')
+    checks=dict(top(data))
+    def ordered(name, *tokens):
+        text=compact(checks[name])
+        pos=0
+        for token in tokens:
+            ix=text.find(token,pos)
+            require(ix>=0,'Review '+name+' at '+token)
+            pos=ix+len(token)
+    ordered('shv91_free','shv91_route=yes','shv79_voice=yes','sh_speaker=yes','sh_mode30_civil=yes',
+            'sh_urgent_front=no','sh_risk46={MONTHS=12}','sh_mask80_orders','sh_style79_closed=yes')
+    ordered('shv91_pair','has_truce=$PEER$','sh_sensitive_link={PEER=$PEER$}',
+            'sh_hurt28_unresolved={PEER=$PEER$}','shv91_patron=yes','shv91_market={PEER=$PEER$}',
+            'INTEL=relative_fleet','INTEL=diplomatic_pacts','relative_power={who=$PEER$category=fleetvalue>equivalent}')
+    ordered('shv91_bid','has_country_flag=shv91_window','has_country_flag=shv91_target@from',
+            'shv91_free=yes','shv91_pair={PEER=from}')
+    annual=compact(block(read(ADDON,'events/sihai_vassals91.txt').split('id = sihaivassals.92')[0],'immediate'))
+    require(annual.count('random_neighbor_country=')==1 and 'shv91_pair={PEER=prev}' in annual
+            and 'flag=shv91_target@prevdays=180' in annual and 'flag=shv91_restdays=720' in annual,
+            'Review shortlist lifetime or scope')
+    require('from = { has_country_flag = shv91_window has_country_flag = shv91_target@root }' in ' '.join(data.split()),
+            'Do not treat unrelated new subjects as matches')
+    require('diplomatic_pacts' in read(game,'common/intel_categories/01_intel_diplomacy.txt') and
+            'relative_fleet' in read(game,'common/intel_categories/04_intel_military.txt'),'Review intel categories')
     fields = {k: v for k, v in top(source(common/'agreement_term_values/00_agreement_term_values.txt'))}
     term_refs = re.findall(r'has_term_value\s*=\s*\{\s*term\s*=\s*(\w+)\s+value\s*=\s*(\w+)',data)
     require(len(term_refs) == len(re.findall(r'\bhas_term_value\s*=',data)), 'Term reference not understood')
@@ -89,15 +122,15 @@ def check(game, docs):
         core = definitions(CORE/'common'/group)
         require(not local & core, 'Core collision')
         for key in local:
-            require(len(re.findall(r'\b'+key+r'\s*=',data)) > 1, 'Unused '+key)
+            require(len(re.findall(r'\b'+key+r'\s*=',data + ' ' + block(action,'should_ai_propose'))) > 1, 'Unused '+key)
     refs = set(re.findall(r'\b(sh_\w+)\s*=',data))
     missing = refs - definitions(CORE/'common/scripted_triggers') - definitions(CORE/'common/scripted_effects')
     require(not missing, f'Missing core calls: {missing}')
     hooks = source(common/'on_actions/00_on_actions.txt')
-    for name in ('on_yearly_pulse_country','on_agreement_change_accepted'):
+    for name in ('on_yearly_pulse_country','on_agreement_change_accepted','on_becoming_subject'):
         require(name+' = {' in hooks and name+' = {' in data, name)
     events = re.findall(r'(?m)^(?:country|agreement)_event = \{\s*id = (sihaivassals\.\d+)',data)
-    require(len(events) == len(set(events)) == 5 and
+    require(len(events) == len(set(events)) == 7 and
             set(events) == set(re.findall(r'\bsihaivassals\.\d+',data)), 'Event references')
     for name in ('shv80_file','shv80_topic'):
         calls = re.findall(name+r' = \{ CLAUSE = (\w+)',data)
@@ -129,7 +162,7 @@ def check(game, docs):
     require(ADDON.with_suffix('.mod').read_text() == desc+'path="mod/sihai_vassals"\n', 'Descriptor mismatch')
     core_name, = re.findall(r'(?m)^name=(".+")$',(CORE/'descriptor.mod').read_text())
     require(core_name in desc, 'Core dependency')
-    print(f'4.6.2: {len(pairs)} term/value pairs, {len(events)} events, 2 callbacks, {len(refs)} core calls, 5 petitions, {len(loc)} bilingual keys.')
+    print(f'4.6.2: {len(pairs)} term/value pairs, {len(events)} events, 3 callback types, {len(refs)} core calls, 5 petitions, {len(loc)} bilingual keys.')
     print('Static references only. No claim of live delivery or accepted renegotiation.')
 
 

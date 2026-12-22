@@ -1,0 +1,2 @@
+# Only a local profile which also installs the proposal consumer enables this.
+shv91_route = { always = no }

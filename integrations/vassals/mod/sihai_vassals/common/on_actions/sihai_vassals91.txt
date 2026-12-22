@@ -1,0 +1,2 @@
+on_yearly_pulse_country = { events = { sihaivassals.91 } }
+on_becoming_subject = { events = { sihaivassals.92 } }
