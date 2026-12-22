@@ -1,0 +1,2 @@
+# Standalone only. The espionage adapter replaces this file.
+sh_envoy_recall_allowed = { always = yes }

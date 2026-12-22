@@ -131,6 +131,10 @@ def check_diplomacy(game,local,source,events,docs):
     expect('unassign_leader = this' in stock and 'exists = envoy_location_country' in stock
            and 'task = improve_relations' in stock and 'has_envoy_cooldown - ' in tasks,
            'Review stock envoy interface')
+    expect(triggers['sh_envoy_recall_allowed'].strip() == 'always = yes'
+           and 'sh_envoy_recall_allowed = yes' in triggers['sh_envoy28_room']
+           and raw.count('sh_envoy28_room = yes') == 4,
+           'Review standalone and adapter envoy gates')
     expect('remove_envoys_to' not in raw and raw.count('unassign_leader =') == 2
            and 'fromfrom = { set_timed_leader_flag = { flag = sh_envoy28_requested@root days = 210 } unassign_leader = this }' in effects['sh_envoy28_request'],
            'Unexpected envoy reassignment')

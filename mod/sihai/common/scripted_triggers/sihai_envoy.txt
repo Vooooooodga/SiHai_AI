@@ -1,6 +1,7 @@
 # ROOT is always the AI employing the envoy. This review competes
 # for the same annual slot as research, sector and transit reviews.
 sh_envoy28_room = {
+    sh_envoy_recall_allowed = yes
     # Reused by both delayed recall hearings. Leave passive receipts live.
     NOR = {
         has_country_flag = sh_inquest28_due

@@ -6,7 +6,7 @@ from pathlib import Path, PureWindowsPath
 
 from check_collection79 import WORKSHOP
 from check_collection_zh86 import audit
-from check_espionage_stack import check_final_menus
+from check_espionage_stack import check_final_menus, check_cast, check_receipts, read as definitions, rows
 from package import ROOT, ordinary, sources
 from package_integrations import ADDONS
 from prepare_dpe46 import need, read
@@ -43,6 +43,29 @@ def collect(profile):
             need(spelling.setdefault(key.casefold(),key)==key, '文件名大小写冲突 '+key)
             files[key] = p
     return files
+
+
+def check_owners(base):
+    """Check the winning scripts, including collisions under different filenames."""
+    triggers = {}
+    for key, body in rows(definitions(base, 'common/scripted_triggers')):
+        triggers.setdefault(key, []).append(''.join(body.split()))
+
+    def unique(key):
+        bodies = triggers.get(key, [])
+        need(len(bodies) == 1, '职责定义缺失或重复 '+key)
+        return bodies[0]
+
+    need(unique('sh_envoy_recall_allowed') == 'always=no'
+         and unique('sh_envoy28_room').startswith('sh_envoy_recall_allowed=yes')
+         and unique('sh_flank40_same').startswith('sh_envoy28_room=yes'),
+         '特使撤回权限未移交')
+    need(unique('sh_stellar_owner89') == 'stellarai_managed_empire=yes'
+         and 'stellarai_war_economy_sustainable=yes' in unique('sh_mask80_route'),
+         '经济或秘密备战接口异常')
+    need(unique('shv91_route') == 'always=yes', '附庸接口异常')
+    check_cast(base)
+    check_receipts(base, creation=True)
 
 
 def workshop_for(game):
@@ -93,6 +116,7 @@ def build(game, ws, out):
         # Recheck the actual flattened files. Keep the launcher descriptor
         # absent until every check passes. No dlc_load.json in player output.
         key = 'mod/'+NAME+'.mod'
+        check_owners(base)
         check_final_menus(game,dest,[key])
         need(audit(game,dest,mod_order=[key]), '中文或决议引用不一致，未生成启动器入口')
         desc = f'version="{version}"\nname="{LABEL}"\nsupported_version="v4.6.*"\n'
