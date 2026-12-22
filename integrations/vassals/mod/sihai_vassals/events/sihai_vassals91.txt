@@ -17,6 +17,9 @@ country_event = {
             limit = { root = { shv91_pair = { PEER = prev } } }
             weights = {
                 base = 1
+                # A second viable neighbour gets a chance. The original
+                # neighbour remains eligible, especially if it is the only one.
+                modifier = { factor = 0.5 root = { has_country_flag = shv100_tried@prev } }
                 modifier = { factor = 2 root = { shv91_market = { PEER = prev } } }
                 modifier = { factor = 1.5 root = { has_defensive_pact = prev } }
             }
@@ -24,6 +27,10 @@ country_event = {
                 set_timed_country_flag = { flag = shv91_rest days = 720 }
                 set_timed_country_flag = { flag = shv91_target@prev days = 180 }
                 set_timed_country_flag = { flag = shv91_window days = 180 }
+                # Preserve the same peer in FROM beyond the score window.
+                # The 720-day exclusion outlasts this nonrenewable receipt.
+                set_timed_country_flag = { flag = shv100_review days = 195 }
+                country_event = { id = sihaivassals.95 days = 181 scopes = { from = prev } }
                 if = { limit = { shv91_market = { PEER = prev } } log = "SIHAI91 SUBJECT commercial shortlist [Root.GetName] / [Prev.GetName]" }
                 else = { log = "SIHAI91 SUBJECT patron shortlist [Root.GetName] / [Prev.GetName]" }
             }
@@ -47,6 +54,7 @@ country_event = {
         from = {
             remove_country_flag = shv91_window
             remove_country_flag = shv91_target@root
+            remove_country_flag = shv100_review
         }
         log = "SIHAI91 SUBJECT same pair established [From.GetName] / [Root.GetName]"
     }
@@ -59,9 +67,59 @@ country_event = {
     id = sihaivassals.93
     hide_window = yes
     is_triggered_only = yes
-    trigger = { has_country_flag = shv91_window }
+    trigger = { OR = { has_country_flag = shv91_window has_country_flag = shv100_review } }
     immediate = {
         remove_country_flag = shv91_window
+        remove_country_flag = shv100_review
         log = "SIHAI91 SUBJECT wartime withdrawal [Root.GetName]"
+    }
+}
+
+# ROOT just became a subject. Its own earlier bid cannot resume if it
+# regains independence. This is separate from its overlord's .92 receipt.
+country_event = {
+    id = sihaivassals.94
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { OR = { has_country_flag = shv91_window has_country_flag = shv100_review } }
+    immediate = {
+        remove_country_flag = shv91_window
+        remove_country_flag = shv100_review
+        log = "SIHAI100 SUBJECT independence lost [Root.GetName]"
+    }
+}
+
+# Observe once, even if no diplomatic response was delivered. Nothing
+# here proves a proposal was sent or refused. No opinion or trust penalty.
+country_event = {
+    id = sihaivassals.95
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { has_country_flag = shv100_review }
+    immediate = {
+        remove_country_flag = shv100_review
+        remove_country_flag = shv91_window
+        if = {
+            limit = {
+                shv91_route = yes
+                shv79_voice = yes
+                exists = from
+                from = { has_overlord = root }
+            }
+            log = "SIHAI100 SUBJECT relation at review [Root.GetName] / [From.GetName]"
+        }
+        else_if = {
+            limit = {
+                exists = from
+                shv91_free = yes
+                shv91_pair = { PEER = from }
+            }
+            # Covers the next normal 720-day cycle, including an annual
+            # pulse arriving a year late. Never changes acceptance.
+            remove_country_flag = shv100_tried@from
+            set_timed_country_flag = { flag = shv100_tried@from days = 1080 }
+            log = "SIHAI100 SUBJECT still eligible [Root.GetName] / [From.GetName]"
+        }
+        else = { log = "SIHAI100 SUBJECT unavailable [Root.GetName]" }
     }
 }

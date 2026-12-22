@@ -142,6 +142,8 @@ def last_campaign(game, version):
             print('已派驻提名时符合调查条件，未核实引擎选择',total('SIHAI95 VERIFY ready'))
             for name in ('commercial shortlist','patron shortlist','wartime withdrawal','demand accept scopes','demand decline scopes','same pair established'):
                 print('SIHAI91 SUBJECT '+name,total('SIHAI91 SUBJECT '+name))
+            print('提议国失去独立、期后已有关系、仍符合条件未成约、无法继续评估',
+                  [total('SIHAI100 SUBJECT '+key) for key in ('independence lost','relation at review','still eligible','unavailable')])
             print('附庸意向、原版应答与同一对成立分别计数。未接受可能是超时，成立也可能来自战争。')
         if version in ('0.80.10','0.80.11'):
             print('年度经济管理范围，按次统计', {k:total('SIHAI90 OWNER '+k) for k in ('stellar','local')})

@@ -86,6 +86,7 @@ END {
   if (/\. SIHAI (START |NATIVE RESUME )/) {
     start=draw=cast=plan=expose=queue=vote=stellar=ver=dpe=veto=cancelled=reversed=fork=clash=0
     waitEnd=released=resumed=closedCase=withdrawn=0
+    bids100=paired100=lost100=noted100=open100=void100=0
     staffed=requests=readyNow=partnerEnd=0
     objectives=ships=bound=wins=losses=0
     wait980=wait981=wait982=wait983=wait984=wait985=0
@@ -118,6 +119,12 @@ END {
   if (/\. SIHAI96 REVIEW released /) released++
   if (/\. SIHAI96 REVIEW resumed /) resumed++
   if (/\. SIHAI96 REVIEW closed /) closedCase++
+  if (/\. SIHAI91 SUBJECT (patron|commercial) shortlist /) bids100++
+  if (/\. SIHAI91 SUBJECT same pair established /) paired100++
+  if (/\. SIHAI100 SUBJECT independence lost /) lost100++
+  if (/\. SIHAI100 SUBJECT relation at review /) noted100++
+  if (/\. SIHAI100 SUBJECT still eligible /) open100++
+  if (/\. SIHAI100 SUBJECT unavailable /) void100++
   if (/\. SIHAI91 SUBJECT wartime withdrawal /) withdrawn++
   if (/\. SIHAI95 VERIFY ready /) readyNow++
   if (/\. SIHAI79 PARTNER observed matching finished$/) partnerEnd++
@@ -191,6 +198,7 @@ END {
   printf "动员选定目标 %d，窗口内造舰完成 %d，同目标征服开战 %d，记胜 %d，记败 %d。各项独立计数，不能归因于评分。\n",objectives,ships,bound,wins,losses
   printf "战时状态写入 %d，紧急状态写入 %d，具名议和回执 %d，边疆评分 %d。\n",entered,urgent,matchedPeace,edgeScored
   printf "六类行动提名 %d，吻合阶段 %d，吻合结束 %d，其他结束 %d。吻合不代表行动由四海发起。\n",nominate,matchFirst,matchFinish,otherFinish
+  printf "争取附庸选定 %d，期间同一对建立关系 %d，失去独立撤销 %d。期后核实已有关系 %d，仍符合条件未成约 %d，无法继续评估 %d。不能推断是否发出或拒绝提案。\n",bids100,paired100,lost100,noted100,open100,void100
   printf "参战撤销附庸偏好 %d。谍报审查等待 %d，收到结束通知 %d，恢复 %d，条件失效 %d。\n",withdrawn,waitEnd,released,resumed,closedCase
   printf "伙伴核实已派驻提名 %d，其中当时符合调查条件 %d，另有待派驻提名 %d。两类合计创建吻合 %d，结案吻合 %d。\n",staffed,readyNow,requests,partnerStart,partnerEnd
   if (created) {

@@ -156,15 +156,31 @@ def check(game, docs):
     missing = refs - definitions(CORE/'common/scripted_triggers') - definitions(CORE/'common/scripted_effects')
     require(not missing, f'Missing core calls: {missing}')
     hooks = source(common/'on_actions/00_on_actions.txt')
-    withdrawal=compact(read(ADDON,'events/sihai_vassals91.txt').split('id = sihaivassals.93')[1])
-    require('on_war_beginning={events={sihaivassals.93}}' in compact(data) and
-            'trigger={has_country_flag=shv91_window}immediate={remove_country_flag=shv91_window' in withdrawal
-            and 'shv91_rest' not in withdrawal and 'set_timed_country_flag' not in withdrawal,
-            'War entry must invalidate the window without enabling another draw')
+    receipts={re.search(r'\bid = sihaivassals\.(\d+)',body)[1]: compact(body)
+              for k,body in top(data) if k=='country_event'}
+    require('on_war_beginning={events={sihaivassals.93}}' in compact(data)
+            and 'on_becoming_subject={events={sihaivassals.92sihaivassals.94}}' in compact(data),
+            'Review proposer interruption hooks')
+    for n in ('93','94'):
+        require('trigger={OR={has_country_flag=shv91_windowhas_country_flag=shv100_review}}'
+                'immediate={remove_country_flag=shv91_windowremove_country_flag=shv100_review' in receipts[n]
+                and 'shv91_rest' not in receipts[n] and 'set_timed_country_flag' not in receipts[n],
+                'Interruption must revoke the preference without a new draw')
+    require('remove_country_flag=shv91_target@rootremove_country_flag=shv100_review' in receipts['92']
+            and 'flag=shv100_reviewdays=195}country_event={id=sihaivassals.95days=181scopes={from=prev}}' in annual
+            and 'modifier={factor=0.5root={has_country_flag=shv100_tried@prev}}' in annual,
+            'Review terminal receipt and next-draw weight')
+    follow=receipts['95']
+    require('trigger={has_country_flag=shv100_review}immediate={remove_country_flag=shv100_reviewremove_country_flag=shv91_window' in follow
+            and 'exists=fromfrom={has_overlord=root}' in follow
+            and 'else_if={limit={exists=fromshv91_free=yesshv91_pair={PEER=from}}' in follow
+            and 'flag=shv100_tried@fromdays=1080' in follow
+            and not any(x in follow for x in ('random_', 'country_event=', 'shv91_rest', 'add_opinion','add_loyalty')),
+            'Review bounded observation without attribution')
     for name in ('on_war_beginning','on_yearly_pulse_country','on_agreement_change_accepted','on_becoming_subject'):
         require(name+' = {' in hooks and name+' = {' in data, name)
     events = re.findall(r'(?m)^(?:country|agreement)_event = \{\s*id = (sihaivassals\.\d+)',data)
-    require(len(events) == len(set(events)) == 8 and
+    require(len(events) == len(set(events)) == 10 and
             set(events) == set(re.findall(r'\bsihaivassals\.\d+',data)), 'Event references')
     for name in ('shv80_file','shv80_topic'):
         calls = re.findall(name+r' = \{ CLAUSE = (\w+)',data)
