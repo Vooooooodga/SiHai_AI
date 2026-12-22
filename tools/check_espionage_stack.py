@@ -94,9 +94,11 @@ def check_muster(core, adapter):
     plan = section(core, 'common/scripted_effects/sihai_plan.txt', 'sh_w30_plan')
     expect(plan, 'NOR = { has_country_flag = sh_w30_rest',
            'random_neighbor_country = { limit = { sh_w30_contact = yes }',
-           'root = { random_list = {', 'sh_mode30_enter = { CODE = 4 }')
+           'root = { random_list = {', 'limit = { sh_w30_ready = yes } sh_w98_commit = yes')
+    commit = section(core, 'common/scripted_effects/sihai_plan.txt', 'sh_w98_commit')
+    expect(plan,'sh_w98_commit = yes sh_mode30_enter = { CODE = 4 }')
     for flag, days in [('target@prev',350), ('window',350), ('committed',350), ('rest',730)]:
-        expect(plan, f'set_timed_country_flag = {{ flag = sh_w30_{flag} days = {days} }}')
+        expect(commit, f'set_timed_country_flag = {{ flag = sh_w30_{flag} days = {days} }}')
     active = section(core, 'common/scripted_triggers/sihai_plan.txt', 'sh_mode30_muster')
     cancel = section(core, 'common/scripted_effects/sihai_national71.txt', 'sh_w30_cancel')
     expect(active, 'check_variable = { which = sh_mode30 value = 4 }', 'sh_peace39_clear = yes')

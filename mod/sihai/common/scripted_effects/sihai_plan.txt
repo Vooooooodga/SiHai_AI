@@ -147,6 +147,7 @@ sh_temper31_init = {
     }
 }
 sh_aim31_clear = {
+    remove_country_flag = sh_w98_wait
     if = { limit = { has_country_flag = sh_trace44_live } log = "SIHAI44 STEP direction_ended \\[This.sh_trace44_a] \\[This.sh_trace44_b] \\[This.sh_trace44_c] \\[This.sh_trace44_d]" }
     sh_trace44_clear = yes
     # A revoked mandate cannot be reinstated by its cached advice.
@@ -1195,15 +1196,26 @@ sh_task290_review = {
     else = { remove_country_flag = sh_task290_warning }
 }
 
+# ROOT is the proposer and PREV the selected neighbour on both paths.
+sh_w98_commit = {
+    if = { limit = { NOT = { has_country_flag = sh_aim31_edge } } log = "SIHAI89 MUSTER independent \\[This.GetName] / \\[Prev.GetName]" }
+    set_timed_country_flag = { flag = sh_w30_target@prev days = 350 }
+    set_timed_country_flag = { flag = sh_w30_window days = 350 }
+    set_timed_country_flag = { flag = sh_w30_committed days = 350 }
+    set_timed_country_flag = { flag = sh_w30_muster days = 5 }
+    set_timed_country_flag = { flag = sh_w30_ship days = 150 }
+    set_timed_country_flag = { flag = sh_w30_rest days = 730 }
+    log = "SIHAI MUSTER objective \\[This.GetName] / \\[Prev.GetName]"
+}
 sh_w30_plan = {
     if = {
         limit = {
             sh_mode30_civil = yes
-            sh_w30_ready = yes
+            sh_w98_consider = yes
             sh_free = yes
             sh_task290_busy = no
             sh_yard_alternative = yes
-            NOR = { has_country_flag = sh_w30_rest has_country_flag = sh_strategy_rest }
+            NOR = { has_country_flag = sh_w30_rest has_country_flag = sh_w98_wait has_country_flag = sh_strategy_rest }
         }
         log = "SIHAI89 MUSTER eligible \\[This.GetName]"
         random_neighbor_country = {
@@ -1222,15 +1234,18 @@ sh_w30_plan = {
                         modifier = { factor = 1.5 has_valid_civic = civic_nationalistic_zeal }
                         modifier = { factor = 1.5 NOT = { has_country_flag = sh_hurt28_relief@prev } OR = { has_country_flag = sh_hurt28_invaded@prev has_country_flag = sh_hurt28_humiliated@prev has_country_flag = sh_hurt28_scar@prev } }
                         modifier = { factor = 0.45 has_country_flag = sh_w30_costly@prev }
-                        if = { limit = { NOT = { has_country_flag = sh_aim31_edge } } log = "SIHAI89 MUSTER independent \\[This.GetName] / \\[Prev.GetName]" }
-                        set_timed_country_flag = { flag = sh_w30_target@prev days = 350 }
-                        set_timed_country_flag = { flag = sh_w30_window days = 350 }
-                        set_timed_country_flag = { flag = sh_w30_committed days = 350 }
-                        set_timed_country_flag = { flag = sh_w30_muster days = 5 }
-                        set_timed_country_flag = { flag = sh_w30_ship days = 150 }
-                        set_timed_country_flag = { flag = sh_w30_rest days = 730 }
-                        sh_mode30_enter = { CODE = 4 }
-                        log = "SIHAI MUSTER objective \\[This.GetName] / \\[Prev.GetName]"
+                        if = {
+                            limit = { sh_w30_ready = yes }
+                            sh_w98_commit = yes
+                            sh_mode30_enter = { CODE = 4 }
+                        }
+                        else = {
+                            # The event retains the original neighbour. The 270-day
+                            # cycle lock outlasts both this review and its permission.
+                            set_timed_country_flag = { flag = sh_w98_wait days = 190 }
+                            country_event = { id = sihaiwater.9801 days = 180 scopes = { from = prev } }
+                            log = "SIHAI98 MUSTER deferred \\[This.GetName] / \\[Prev.GetName]"
+                        }
                     }
                     62 = { log = "SIHAI MUSTER declined \\[This.GetName]" }
                 }

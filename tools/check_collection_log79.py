@@ -148,7 +148,7 @@ def last_campaign(game, version):
             print('提名时符合调查补充预算条件，未核实拨款',total('SIHAI90 INQUIRY eligible at nomination'))
             print('年度仅动员',total('SIHAI90 MUSTER annual exclusive'))
         if version in ('0.80.9','0.80.10','0.80.11'):
-            for name in ('89 SUBJECT established','89 MUSTER eligible','89 MUSTER independent',' MUSTER objective',' MUSTER declined',' MUSTER pause',' MUSTER eligibility lost',' MUSTER own launch observed',' WAR planned offensive bound',' WAR planned offensive won',' WAR planned offensive lost'):
+            for name in ('98 MUSTER deferred','98 MUSTER interrupted','98 MUSTER preempted','98 MUSTER target invalid','98 MUSTER unready','98 MUSTER resumed','89 SUBJECT established','89 MUSTER eligible','89 MUSTER independent',' MUSTER objective',' MUSTER declined',' MUSTER pause',' MUSTER eligibility lost',' MUSTER own launch observed',' WAR planned offensive bound',' WAR planned offensive won',' WAR planned offensive lost'):
                 print('SIHAI'+name,total('SIHAI'+name))
         if version in ('0.80.8','0.80.9','0.80.10','0.80.11'):
             for name in ('MASK public pact intent','MASK deferred domestic approved','COVERT inquiry budget only',

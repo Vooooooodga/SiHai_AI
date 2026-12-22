@@ -1573,7 +1573,7 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
     for event in (8,125,487):
         pieces(bodies[event],'sh_basic34_tick = yes')
         expect('sh_mode30_tick' not in bodies[event], 'Extra calm reading outside the monthly pulse')
-    pieces(triggers['sh_w30_ready'],'is_difficulty > 2')
+    pieces(triggers['sh_w98_base'],'is_difficulty > 2')
     pieces(effects['sh_rally48_try'],'sh_aid28_outstanding = no')
     pieces(bodies[521],'sh_aid28_outstanding = no')
     for gate in ('civil','build'):
@@ -1722,11 +1722,25 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
            < bodies[125].index('sh_bill_ready = yes') < bodies[125].index('sh_rally48_try = yes'),
            'Annual mobilization must skip civilian approvals after emergency checks')
     expect(bodies[125].count('sh_w30_plan = yes')==1,'One annual muster draw')
-    for name in ('sh_w30_ready','sh_w30_target_valid'):
+    for name in ('sh_w98_base','sh_w30_target_valid'):
         pieces(triggers[name],'sh_w89_mandate = yes')
     pieces(triggers['sh_w89_mandate'],'NOR = { has_country_flag = sh_aim31_home has_country_flag = sh_aim31_lab has_country_flag = sh_aim31_exchange','sh_mask80_hidden = yes')
     pieces(triggers['sh_w30_contact'],'OR = { has_country_flag = sh_aim31_edge relative_power = { who = prev category = fleet value > equivalent } }','has_country_flag = sh_hurt28_invaded@prev')
-    pieces(effects['sh_w30_plan'],'sh_w30_target@prev days = 350','sh_w30_rest days = 730')
+    pieces(effects['sh_w98_commit'],'sh_w30_target@prev days = 350','sh_w30_rest days = 730')
+    expect(triggers['sh_w30_ready']=='sh_w98_base = yes sh_w98_stock = yes','Only funded plans can execute')
+    pieces(triggers['sh_w98_stock'],'type = alloys amount > 450','type = food amount > 650')
+    pieces(triggers['sh_w98_base'],'sh_treasury = yes','sh_guard61_yard = yes','resource = alloys value > 4','resource = food value > 6')
+    pieces(triggers['sh_w98_consider'],'sh_w98_base = yes OR = { sh_w98_stock = yes AND = { has_country_flag = sh_aim31_edge')
+    pieces(effects['sh_w30_plan'],'sh_w98_consider = yes','limit = { sh_w30_ready = yes } sh_w98_commit = yes sh_mode30_enter = { CODE = 4 }',
+           'flag = sh_w98_wait days = 190 } country_event = { id = sihaiwater.9801 days = 180 scopes = { from = prev }')
+    pieces(bodies[125],'flag = sh_cycle_lock days = 270')
+    pieces(bodies[9801],'remove_country_flag = sh_w98_wait','sh_mode30_civil = no','sh_task290_busy = yes',
+           'exists = from is_neighbor_of = from from = { sh_w30_contact = yes }','sh_w30_ready = no',
+           'sh_yard_alternative = no','sh_risk46 = { MONTHS = 24 }','from = { root = { sh_w98_commit = yes } } sh_mode30_enter = { CODE = 4 }')
+    expect(not any(k in bodies[9801] for k in ('random_', 'country_event =', 'sh_rally48_try','sh_w30_plan')),
+           'Do not redraw or reschedule the deferred pair')
+    for key in ('sh_aim31_clear','sh_mode30_enter','sh_reopen','sh_role65_review','sh_retire28'):
+        pieces(effects[key],'remove_country_flag = sh_w98_wait')
     pieces(bodies[487],'sh_w30_bind = yes sh_w30_cancel = yes sh_war58_change = yes sh_trend69_suspend = yes if = { limit = { is_nomadic = no is_at_war = yes } sh_basic34_tick = yes }')
     pieces(bodies[8],'exists = from is_at_war_with = from } sh_war58_change = yes } sh_basic34_tick = yes')
     pieces(bodies[491],'sh_war58_change = yes sh_trend69_suspend = yes sh_arms39_retire_war = yes')

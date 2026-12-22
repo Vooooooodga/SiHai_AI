@@ -99,6 +99,12 @@ END {
   if (/\. SIHAI REGISTER 0\.80\.11 first eligible AI$/) { registerAI=1; regDay=day }
   if (!segment) next
   last=day
+  if (/\. SIHAI98 MUSTER deferred /) wait980++
+  if (/\. SIHAI98 MUSTER interrupted /) wait981++
+  if (/\. SIHAI98 MUSTER preempted /) wait982++
+  if (/\. SIHAI98 MUSTER target invalid /) wait983++
+  if (/\. SIHAI98 MUSTER unready /) wait984++
+  if (/\. SIHAI98 MUSTER resumed /) wait985++
   if (/\. SIHAI MUSTER objective /) objectives++
   if (/\. SIHAI MUSTER own launch observed /) ships++
   if (/\. SIHAI WAR planned offensive bound /) bound++
@@ -172,6 +178,7 @@ END {
     printf "影子内阁 %d，犯罪企业 %d，附庸起源且已从属 %d，共同起源且已入联邦 %d，蜂群 %d，智械 %d。\n",shadow,crime,subj,fed,hive,machine
     if (!(small && commodore && normal && roster)) print "预设条件未全部确认，请先暂停核对。"
   }
+  printf "边疆意向 %d，已中断 %d，其他事务优先 %d，目标失效 %d，准备不足 %d，通过复查 %d。待复查可能跨年。\n",wait980,wait981,wait982,wait983,wait984,wait985
   printf "动员选定目标 %d，窗口内造舰完成 %d，同目标征服开战 %d，记胜 %d，记败 %d。各项独立计数，不能归因于评分。\n",objectives,ships,bound,wins,losses
   printf "战时状态写入 %d，紧急状态写入 %d，具名议和回执 %d，边疆评分 %d。\n",entered,urgent,matchedPeace,edgeScored
   printf "六类行动提名 %d，吻合阶段 %d，吻合结束 %d，其他结束 %d。吻合不代表行动由四海发起。\n",nominate,matchFirst,matchFinish,otherFinish

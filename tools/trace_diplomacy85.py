@@ -101,11 +101,11 @@ def prepare(entries, order):
             else_if = { limit = { sh_mode30_civil = no } log = "SIHAI90 CHECK busy" }
             else_if = { limit = { OR = { is_difficulty < 3 is_pacifist = yes is_subject = yes is_homicidal = yes } } log = "SIHAI90 CHECK restricted" }
             else_if = { limit = { sh_w89_mandate = no } log = "SIHAI90 CHECK mandate" }
-            else_if = { limit = { sh_w30_ready = no } log = "SIHAI90 CHECK readiness" }
+            else_if = { limit = { sh_w98_consider = no } log = "SIHAI90 CHECK readiness" }
             else_if = { limit = { sh_free = no } log = "SIHAI90 CHECK diplomacy" }
             else_if = { limit = { sh_task290_busy = yes } log = "SIHAI90 CHECK task" }
             else_if = { limit = { sh_yard_alternative = no } log = "SIHAI90 CHECK yard" }
-            else_if = { limit = { OR = { has_country_flag = sh_w30_rest has_country_flag = sh_strategy_rest } } log = "SIHAI90 CHECK cooldown" }
+            else_if = { limit = { OR = { has_country_flag = sh_w30_rest has_country_flag = sh_w98_wait has_country_flag = sh_strategy_rest } } log = "SIHAI90 CHECK cooldown" }
             else = { log = "SIHAI90 CHECK search" }
         }"""
     adjusted=planned.replace(gate,gate+probe)

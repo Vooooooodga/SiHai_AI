@@ -137,3 +137,63 @@ country_event = {
         }
     }
 }
+
+# One review of the original proposal. No target scan, reroll, new meeting
+# or movement orders. Invalidating the mandate does not remove the callback.
+country_event = {
+    id = sihaiwater.9801
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { has_global_flag = sh_runtime40_ready sh_028_active = yes }
+    immediate = {
+        if = {
+            limit = { NOT = { has_country_flag = sh_w98_wait } }
+            log = "SIHAI98 MUSTER interrupted [Root.GetName]"
+        }
+        else = {
+            remove_country_flag = sh_w98_wait
+            if = {
+                limit = {
+                    OR = {
+                        NOT = { has_country_flag = sh_aim31_edge }
+                        sh_mode30_civil = no
+                        sh_mode30_alarm = yes
+                        sh_urgent_front = yes
+                        sh_free = no
+                        sh_task290_busy = yes
+                        has_country_flag = sh_w30_rest
+                        has_country_flag = sh_strategy_rest
+                        has_country_flag = sh_n71_hearing
+                        has_country_flag = sh_w30_committed
+                    }
+                }
+                log = "SIHAI98 MUSTER preempted [Root.GetName]"
+            }
+            else_if = {
+                limit = {
+                    NAND = {
+                        exists = from
+                        is_neighbor_of = from
+                        from = { sh_w30_contact = yes }
+                    }
+                }
+                log = "SIHAI98 MUSTER target invalid [Root.GetName]"
+            }
+            else_if = {
+                limit = {
+                    OR = {
+                        sh_w30_ready = no
+                        sh_yard_alternative = no
+                        AND = { is_difficulty > 3 sh_risk46 = { MONTHS = 24 } }
+                    }
+                }
+                log = "SIHAI98 MUSTER unready [Root.GetName]"
+            }
+            else = {
+                from = { root = { sh_w98_commit = yes } }
+                sh_mode30_enter = { CODE = 4 }
+                log = "SIHAI98 MUSTER resumed [Root.GetName] / [From.GetName]"
+            }
+        }
+    }
+}

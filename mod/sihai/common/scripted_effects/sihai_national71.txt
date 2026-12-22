@@ -22,6 +22,7 @@ sh_mode30_enter = {
         # returns to the same macro state before its next scheduled event.
         remove_country_flag = sh_n71_hearing
         remove_country_flag = sh_i72_wait
+        remove_country_flag = sh_w98_wait
         # A transition releases the old stage, not the national goal.
         sh_stage48_clear = yes
         sh_bridge42_withdraw = yes
