@@ -34,6 +34,32 @@ def counts(where="local"):
                  f'{where} built unknown')
 
 
+def occupied_sites():
+    # A country-level num_buildings returned 0 even with two local holdings.
+    # One walk, only for actual holding callbacks. Count one site row per
+    # qualifying colony between begin/end, never unique names. Unlike a
+    # count_owned_colony ladder this also captures co-location and quantity.
+    # ROOT is still the original carrier; compare planets, not display names.
+    return f'''log = "SIHAI86 HOLDING sites begin"
+            every_owned_colony = {{
+                limit = {{
+                    num_buildings = {{ type = any owner_type = subject_holding in_construction = no value > 0 }}
+                }}
+                log = "SIHAI86 HOLDING occupied colony [This.GetName]"
+                if = {{
+                    limit = {{ exists = root.planet exists = planet }}
+                    if = {{
+                        limit = {{ planet = {{ is_same_value = root.planet }} }}
+                        log = "SIHAI86 HOLDING site same planet"
+                    }}
+                    else = {{ log = "SIHAI86 HOLDING site other planet" }}
+                }}
+                else = {{ log = "SIHAI86 HOLDING site planet unknown" }}
+                {counts('site')}
+            }}
+            log = "SIHAI86 HOLDING sites end"'''
+
+
 def prepare(game, entries, order):
     need(len(order) == 15 and order[-1] == 'mod/sihai_local80.mod', 'Expected full holdings profile')
     need(not any(k.endswith(('/'+EVENTS, '/'+HOOKS)) or
@@ -81,7 +107,7 @@ carrier_event = {{
         else = {{ log = "SIHAI86 HOLDING not capital or unknown" }}
         {counts()}
         owner = {{
-            {counts('subject')}
+            {occupied_sites()}
             every_agreement = {{
                 limit = {{ exists = target target = {{ is_same_value = root.owner }} }}
                 {term()}

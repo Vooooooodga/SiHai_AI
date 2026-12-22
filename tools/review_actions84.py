@@ -85,6 +85,61 @@ def score_review(rows, choices):
     print('评分与两日内唯一同名方向',dict(links),'仅按日历日期及显示名关联，不证明因果。')
 
 
+def holding_review(rows):
+    """Count only complete callback blocks. Never equate completion with placement."""
+    record=None
+    pending=defaultdict(Counter)
+    stats=Counter()
+    sites=Counter()
+    for day,msg in rows:
+        if not msg.startswith('SIHAI86 HOLDING '):
+            continue
+        text=msg[len('SIHAI86 HOLDING '):]
+        start=re.fullmatch(r'(queued|unqueued|complete_callback) (.+ / .+)',text)
+        if start or text=='agreement accepted':
+            if record:
+                stats['未闭合记录']+=1
+            record=(day,start[1],start[2],[]) if start else None
+        elif record and text=='end':
+            then,phase,scope,lines=record
+            record=None
+            kinds=[v for v in lines if re.fullmatch(r'holding_\w+',v)]
+            if then!=day or len(kinds)!=1:
+                stats['跨日或类型不明']+=1
+                continue
+            if lines.count('sites begin')==lines.count('sites end')==1:
+                a=lines.index('sites begin')
+                b=lines.index('sites end')
+                places=sum(x.startswith('occupied colony ') for x in lines[a+1:b])
+                reads=sum(x.startswith('site built ') for x in lines[a+1:b])
+                if a<b and places==reads:
+                    sites[places]+=1
+                else:
+                    stats['殖民地统计不完整']+=1
+            kind=kinds[0]
+            queue=pending[scope]
+            if phase=='queued':
+                if any(k!=kind and n>0 for k,n in queue.items()):
+                    stats['同名地点另有异类未收尾记录']+=1
+                if queue[kind]:
+                    stats['同名地点同类未收尾']+=1
+                queue[kind]+=1
+            elif queue[kind]:
+                queue[kind]-=1
+                stats['已见入队及完工回调' if phase=='complete_callback' else '已见撤销']+=1
+            else:
+                stats['无对应入队']+=1
+        elif record:
+            record[3].append(text)
+    if record:
+        stats['末条未收齐']+=1
+    if stats or pending:
+        print('地产记录按国名和地点名关联',dict(stats),'未收尾',sum(sum(c.values()) for c in pending.values()))
+        print('不同名、漏报或同名均可影响统计。完工回调本身不证明建造成功。')
+    if sites:
+        print('每次完整回调中有地产的殖民地数及频次',dict(sites))
+
+
 def inspect(log, version, observation, mid=None, end=None):
     segments = 0
     stamps = {}
@@ -256,6 +311,7 @@ def inspect(log, version, observation, mid=None, end=None):
             outcomes[source,label]+=1
         print('紧急供给的复查来源与当日变化',dict(outcomes))
     score_review(rows,choices)
+    holding_review(rows)
     groups=defaultdict(Counter)
     signals=Counter()
     for key, selected in choices.items():

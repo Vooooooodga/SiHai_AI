@@ -182,6 +182,8 @@ def stage(game,ws,dest,political=False,dpe_fix=False,residence=None,trace_diplom
         assimilation(game,entries,order)
         from trace_holdings86 import prepare as trace_holdings
         trace_holdings(game,entries,order)
+        from prepare_holding_queue87 import prepare as queue_guard
+        queue_guard(game,entries,order)
         from trace_hive86 import prepare as trace_hive, trace_personality
         trace_hive(game,entries,order)
         trace_personality(entries)
