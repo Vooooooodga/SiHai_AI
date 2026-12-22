@@ -127,9 +127,9 @@ def check_muster(core, adapter):
            'OR = { has_country_flag = sh_aim31_lab has_valid_civic = civic_technocracy sh78_objective = yes }')
     for name in ('infiltrate','industry'):
         expect(gate(name), 'has_available_spy_power >= 50 sh78_muster = yes')
-    expect(gate('funded'), 'has_resource = { type = influence amount >= 271 }',
+    expect(gate('funded'), 'has_resource = { type = influence amount >= 20 }',
            'has_resource = { type = energy amount >= 400 }',
-           'has_monthly_income = { resource = energy value >= 8 }',
+           'has_monthly_income = { resource = energy value >= 4 }',
            'sh_runway_short = no sh_deficit = no sh_mode30_alarm = no')
     expect(section(adapter,'common/scripted_triggers/sihai_covert78.txt','sh88_hostile_reserve'),
            'has_resource = { type = influence amount >= 300 }',
@@ -222,7 +222,7 @@ def check_inquiry_budget(game, core, adapter):
     extra=load(adapter,path,'sh90_inquiry')
     case=load(adapter,path,'sh90_case')
     for body,part in [
-        (extra,'sh78_funded = yes has_monthly_income = { resource = influence value > 0 } '
+        (extra,'sh_inquiry_finance = yes sh78_funded = yes has_monthly_income = { resource = influence value > 0 } '
                'NOT = { sh_grant28_native = { SELF = root } }'),
         (extra,'any_spynetwork = { owner = { is_same_value = root } exists = leader sh90_case = no } } '
                'any_spynetwork = { owner = { is_same_value = root } sh90_case = yes '
@@ -316,8 +316,8 @@ def check_receipts(adapter, creation=False):
     expect(annual, 'limit = { sh78_funded = yes }', 'flag = sh79_annual days = 350',
            'flag = sh86_peer@prev.target days = 120')
     expect(annual, 'limit = { sh88_hostile_reserve = no }',
-           'has_resource = { type = influence amount < 271 } has_resource = { type = energy amount < 400 } '
-           'has_monthly_income = { resource = energy value < 8 }')
+           'has_resource = { type = influence amount < 20 } has_resource = { type = energy amount < 400 } '
+           'has_monthly_income = { resource = energy value < 4 }')
     expect(annual, 'sh79_clear = yes NOT = { has_country_flag = sh79_partner } sh79_post_spare = yes } '
            'random_relation = { limit = { NOT = { is_same_value = root } '
            'root = { sh79_interest = { PEER = prev } NOT = { any_envoy = { has_envoy_task = { task = spy_network target = prevprev } } } } }')

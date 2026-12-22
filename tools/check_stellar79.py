@@ -267,11 +267,17 @@ def mask_paths(stellar):
              'has_research_agreement = prev','is_in_federation_with = prev','is_hostile = prev')
     need(compact(direction).count('has_closed_borders = prev')==2,'Check both borders')
     opening=one(one(effects,'sh_mask80_prepare'),'if')
-    contains(one(opening,'limit'),'sh_mask80_ready = yes sh_mask80_route = yes sh_mask45_funded = yes',
-             'sh_yard_alternative = yes','has_country_flag = sh_mask80_orders')
-    contains(opening,'set_timed_country_flag = { flag = sh_mask80_orders days = 180 } '
-             'remove_country_flag = sh_mask80_record '
-             'set_timed_country_flag = { flag = sh_mask80_record days = 720 }')
+    contains(one(opening,'limit'),'sh_mask80_ready = yes sh_mode30_civil = yes sh_mask99_surplus = yes',
+             'sh_free = yes','has_country_flag = sh_mask80_orders')
+    contains(opening,'used_naval_capacity_percent < 0.85 sh_mask80_route = yes sh_yard_alternative = yes } '
+             'set_timed_country_flag = { flag = sh_mask80_orders days = 180 }',
+             'else_if = { limit = { used_naval_capacity_percent >= 0.85 } sh_mask99_muster = yes }',
+             'remove_country_flag = sh_mask80_record set_timed_country_flag = { flag = sh_mask80_record days = 720 }')
+    standby=one(effects,'sh_mask99_muster')
+    contains(standby,'sh_mask99_line = yes','flag = sh_mask99_reserve@root days = 100',
+             'flag = sh_mask99_standby days = 100','id = sihaiwater.9902 days = 90 scopes = { from = prev }')
+    need(not any(key in standby for key in ('sh_mask80_orders','queue_actions','add_resource','create_ship')),
+         'Standby must not request ship orders, steer fleets or mint resources')
     need(len(re.findall(r'\bset_(?:timed_)?country_flag\s*=\s*(?:\{\s*flag\s*=\s*)?sh_mask80_record\b',
                         all_core))==1,'Unexpected retrospective evidence writer')
     reveal=one(source(CORE,'common/scripted_effects/sihai_unmask80.txt'),'sh_mask80_reveal')

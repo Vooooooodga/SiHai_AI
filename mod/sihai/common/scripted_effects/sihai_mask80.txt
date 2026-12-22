@@ -14,9 +14,8 @@ sh_mask80_prepare = {
     if = {
         limit = {
             sh_mask80_ready = yes
-            sh_mask80_route = yes
-            sh_mask45_funded = yes
-            sh_yard_alternative = yes
+            sh_mode30_civil = yes
+            sh_mask99_surplus = yes
             sh_free = yes
             NOR = {
                 has_country_flag = sh_strategy_rest
@@ -34,25 +33,70 @@ sh_mask80_prepare = {
                 }
             }
         }
-        # Evidence of an authorized planning window, never evidence that
-        # the engine paid an order or completed a hull. No migration/backfill.
-        set_timed_country_flag = { flag = sh_mask80_orders days = 180 }
-        remove_country_flag = sh_mask80_record
-        set_timed_country_flag = { flag = sh_mask80_record days = 720 }
-        # A funded bid yields the next regular annual slot. Neither
-        # historical evidence nor the cooldown can authorize spending.
-        set_timed_country_flag = { flag = sh_mask81_rest days = 540 }
         if = {
-            limit = { has_country_flag = sh_aim31_lab }
-            log = "SIHAI87 MASK research partnership"
+            limit = {
+                used_naval_capacity_percent < 0.85
+                sh_mask80_route = yes
+                sh_yard_alternative = yes
+            }
+            set_timed_country_flag = { flag = sh_mask80_orders days = 180 }
+            log = "SIHAI80 MASK preparation window opened"
         }
+        else_if = {
+            limit = { used_naval_capacity_percent >= 0.85 }
+            sh_mask99_muster = yes
+        }
+        # Only a real commitment starts the cooldown and exposure period.
         if = {
-            limit = { has_country_flag = sh_aim31_home }
-            set_timed_country_flag = { flag = sh_mask88_bound days = 180 }
-            log = "SIHAI88 MASK deferred domestic approved"
+            limit = {
+                OR = {
+                    has_country_flag = sh_mask80_orders
+                    has_country_flag = sh_mask99_standby
+                }
+            }
+            remove_country_flag = sh_mask80_record
+            set_timed_country_flag = { flag = sh_mask80_record days = 720 }
+            # A commitment yields the next regular annual slot. Neither
+            # historical evidence nor the cooldown can authorize spending.
+            set_timed_country_flag = { flag = sh_mask81_rest days = 540 }
+            if = {
+                limit = { has_country_flag = sh_aim31_lab }
+                log = "SIHAI87 MASK research partnership"
+            }
+            if = {
+                limit = { has_country_flag = sh_aim31_home }
+                set_timed_country_flag = { flag = sh_mask88_bound days = 180 }
+                log = "SIHAI88 MASK deferred domestic approved"
+            }
         }
-        log = "SIHAI80 MASK preparation window opened"
     }
+}
+# A single national decision. Reserve the actual idle line for 90 days
+# at the expense of other strategic choices. Vanilla retains all commands.
+sh_mask99_muster = {
+    if = {
+        limit = { any_owned_fleet = { sh_mask99_line = yes } }
+        random_list = {
+            65 = {
+                modifier = { factor = 1.4 has_country_flag = sh_temper31_enterprising }
+                modifier = { factor = 0.7 has_country_flag = sh_temper31_careful }
+                modifier = { factor = 1.3 is_militarist = yes }
+                modifier = { factor = 0.6 is_pacifist = yes }
+                random_owned_fleet = {
+                    limit = { sh_mask99_line = yes }
+                    set_timed_fleet_flag = { flag = sh_mask99_reserve@root days = 100 }
+                    root = {
+                        sh_strategy_spend = yes
+                        set_timed_country_flag = { flag = sh_mask99_standby days = 100 }
+                        country_event = { id = sihaiwater.9902 days = 90 scopes = { from = prev } }
+                    }
+                    log = "SIHAI99 MASK standby selected \\[Root.GetName] / \\[This.GetName]"
+                }
+            }
+            35 = { log = "SIHAI99 MASK standby declined" }
+        }
+    }
+    else = { log = "SIHAI99 MASK standby no available line" }
 }
 sh_mask99_nominate = {
     # A failed annual readiness check may leave a proposal only. Even a
@@ -63,6 +107,7 @@ sh_mask99_nominate = {
             sh_mask80_ready = yes
             sh_mode30_civil = yes
             NOR = {
+                has_country_flag = sh_mask99_standby
                 has_country_flag = sh_mask88_intent
                 has_country_flag = sh_mask80_orders
                 has_country_flag = sh_mask45_low

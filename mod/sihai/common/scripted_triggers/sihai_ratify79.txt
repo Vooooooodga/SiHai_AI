@@ -21,6 +21,14 @@ sh_ratify79_clear = {
 sh_ratify80_evidence = {
     OR = {
         has_country_flag = sh_aid28_proven@$PEER$
+        AND = {
+            is_democratic_authority = yes
+            OR = {
+                AND = { has_country_flag = sh_ratify89_trade@$PEER$ has_commercial_pact = $PEER$ }
+                AND = { has_country_flag = sh_ratify89_science@$PEER$ has_research_agreement = $PEER$ }
+            }
+            sh_ratify89_open = { PEER = $PEER$ }
+        }
         # Re-check the same treaty and public access on the hearing date.
         # Enter PEER once, then PREV is always the observer.
         AND = {
@@ -214,5 +222,36 @@ sh_ratified79 = {
             is_imperial_authority = yes
             has_country_flag = sh_ratify79_record@$PEER$
         }
+    }
+}
+
+# Also used outside the event root. Resolve the peer before switching scope.
+sh_ratify89_open = {
+    NOT = { has_closed_borders = $PEER$ }
+    $PEER$ = { NOT = { has_closed_borders = prev } }
+    NOR = {
+        has_country_flag = sh_gap35@$PEER$
+        has_country_flag = sh_route39_repair@$PEER$
+        has_country_flag = sh_route39_repeat@$PEER$
+        has_country_flag = sh_access_one@$PEER$
+        has_country_flag = sh_conf39_private@$PEER$
+        sh_hurt28_unresolved = { PEER = $PEER$ }
+    }
+}
+
+# ROOT is the recipient. Consent includes its own personality and security policy.
+sh_ratify89_intake = {
+    is_ai = yes
+    is_democratic_authority = yes
+    is_difficulty > 2
+    is_at_war = no
+    sh_ratify79_clear = { PEER = from }
+    sh_ratify89_open = { PEER = from }
+    sh_pass37_consent = { PEER = from }
+    NOR = {
+        sh_transit83_veto = { PEER = from }
+        has_country_flag = sh_ratify88_rest@from
+        has_country_flag = sh_ratify79_hearing@from
+        has_country_flag = sh_ratify80_cancelled@from
     }
 }

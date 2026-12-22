@@ -6,12 +6,12 @@ sh78_funded = {
     is_at_war = no
     is_subject = no
     is_running_espionage_operation = no
-    # Gather costs 20 influence plus 4 monthly energy in EED. Keep >250
-    # after the base cost, double the upkeep and retain a reserve. This
-    # cannot fund an empty operation budget or bypass native availability.
-    has_resource = { type = influence amount >= 271 }
+    # Advice only. Check the gather price and monthly upkeep, preserving
+    # the energy buffer. New allocations have separate stock requirements
+    # (sh_grant28_native or sh90_inquiry). Only the engine can spend.
+    has_resource = { type = influence amount >= 20 }
     has_resource = { type = energy amount >= 400 }
-    has_monthly_income = { resource = energy value >= 8 }
+    has_monthly_income = { resource = energy value >= 4 }
     sh_runway_short = no
     sh_deficit = no
     sh_mode30_alarm = no

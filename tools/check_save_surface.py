@@ -146,7 +146,8 @@ def delay_forms(scripts, events):
                                 study.index('flag = sh_ratify88_passage@from days = 360') <
                                 study.index('sh_ratify79 = { PEER = from }'),
                                 'Review bilateral evidence before ratification')
-                    require(sorted(a.get('PEER','') for a in args)==['$ALLY$','from']+(['from'] if extra else []),
+                    passive=any(k=='sh_ratify89_submit' and not d for k,b,d in calls)
+                    require(sorted(a.get('PEER','') for a in args)==['$ALLY$','from']+['from']*(extra+passive),
                             'Review aid, access and reciprocal study ratification bindings')
                     allies=[dict(ARG.findall(b))['ALLY'] for k,b,d in calls if d and k=='sh_aid28_recognise']
                     require(sorted(allies)==['from','root'] and ' '.join(data.split())==
@@ -194,7 +195,7 @@ def check_owners(bodies, actions, text):
     require(retire == ['remove_country_flag = sh_n71_pending remove_country_flag = sh_n71_quarter '
                        'remove_country_flag = sh_n71_hearing remove_country_flag = sh_i72_wait remove_country_flag = sh_w98_wait '
                        'remove_country_flag = sh_mask99_wait remove_country_flag = sh_mask80_orders '
-                       'remove_country_flag = sh_mask88_bound remove_country_flag = sh_n71_committed '
+                       'remove_country_flag = sh_mask88_bound remove_country_flag = sh_mask99_standby remove_country_flag = sh_n71_committed '
                        'remove_country_flag = sh_n71_callback clear_variable = sh_n71_slot '
                        'remove_country_flag = sh_start remove_country_flag = sh_campaign_028 '
                        'set_country_flag = sh_retired '
@@ -856,6 +857,7 @@ def check(require_upgrade=False, candidate=None, baseline_version=None):
         ('0.80.8 candidate', '7061ff9'),
         ('0.80.9 candidate', 'd586780'),
         ('0.80.10 candidate', '83f665e'),
+        ('0.80.11 candidate', '9d74565'),
     ]
     failed = []
     checked = 0

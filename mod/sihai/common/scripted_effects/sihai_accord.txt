@@ -17,6 +17,7 @@ sh_recall_access = {
     remove_country_flag = sh_access_seen
     remove_country_flag = sh_access_return
     remove_country_flag = sh_access_alone
+    remove_country_flag = sh_access89_closed
     remove_country_flag = sh_access_confirm
 }
 
@@ -141,6 +142,11 @@ sh_open_own_side = {
 
 sh_offer_answer = {
     set_timed_country_flag = { flag = sh_pace days = 90 }
+    # Only this inbox can mature before the 320-day lock expires.
+    if = {
+        limit = { from = { has_closed_borders = root } }
+        set_timed_country_flag = { flag = sh_access89_closed days = 120 }
+    }
     set_timed_country_flag = { flag = sh_access_promised days = 126 }
     from = { country_event = { id = sihaiwater.145 days = 2 scopes = { from = root } } }
     country_event = { id = sihaiwater.147 days = 105 scopes = { from = from } }

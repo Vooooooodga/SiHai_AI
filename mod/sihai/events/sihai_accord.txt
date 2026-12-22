@@ -399,6 +399,25 @@ country_event = {
                         log = "SIHAI RECIPROCITY prior civilian use favours fulfilment"
                     }
                     sh_open_own_side = yes
+                    # B saw A closed at acceptance, open before execution.
+                    # sh_access_recipient required B closed on entry.
+                    if = {
+                        limit = {
+                            has_country_flag = sh_access89_closed
+                            has_country_flag = sh_granted@from
+                            sh_ratify89_intake = yes
+                        }
+                        if = {
+                            limit = { has_country_flag = sh_access_trade has_commercial_pact = from }
+                            set_timed_country_flag = { flag = sh_ratify89_trade@from days = 360 }
+                            sh_ratify89_submit = yes
+                        }
+                        else_if = {
+                            limit = { has_country_flag = sh_access_science has_research_agreement = from }
+                            set_timed_country_flag = { flag = sh_ratify89_science@from days = 360 }
+                            sh_ratify89_submit = yes
+                        }
+                    }
                 }
                 10 = {
                     modifier = { factor = 2 is_xenophobe = yes }
@@ -673,6 +692,12 @@ country_event = {
                     sh_ratify79 = { PEER = from }
                 }
                 else = { log = "SIHAI88 RATIFY outbound use unconfirmed" }
+            }
+            # Allow a separate local check even if the observer declined
+            # to submit. No transfer of sightings or approval.
+            if = {
+                limit = { has_country_flag = sh_study_seen from = { is_ai = yes } }
+                from = { country_event = { id = sihaiwater.8901 scopes = { from = root } } }
             }
             # Ensign can observe only. The direct .142 use of this evidence
             # still requires difficulty > 3 and a fresh check of this peer.

@@ -69,3 +69,39 @@ country_event = {
         if = { limit = { exists = from } remove_country_flag = sh_ratify79_sponsor@from }
     }
 }
+
+# The research partner checks current traffic in both directions itself.
+country_event = {
+    id = sihaiwater.8901
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        has_global_flag = sh_runtime40_ready
+        exists = from
+        sh_ratify89_intake = yes
+        from = { sh_open_science_peer = yes }
+        any_owned_fleet = {
+            is_controlled_by = root
+            is_cloaked = no
+            is_disabled = no
+            is_in_combat = no
+            OR = { is_ship_class = shipclass_science_ship is_ship_class = shipclass_constructor }
+            exists = solar_system
+            solar_system = { is_within_borders_of = from }
+        }
+        any_system_within_border = {
+            any_fleet_in_system = {
+                is_in_sensor_range_of_country = root
+                is_cloaked = no
+                is_disabled = no
+                OR = { is_ship_class = shipclass_science_ship is_ship_class = shipclass_constructor }
+                is_owned_by = from
+            }
+        }
+    }
+    immediate = {
+        set_timed_country_flag = { flag = sh_ratify89_science@from days = 360 }
+        log = "SIHAI89 RATIFY recipient confirmed reciprocal civilian use"
+        sh_ratify89_submit = yes
+    }
+}

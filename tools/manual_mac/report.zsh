@@ -2,7 +2,7 @@
 # Only inspect the selected local test. No game or Steam commands.
 set -eu
 base="${0:A:h}"
-runs="${base:h}/SihaiAI_08011_Runs"
+runs="${base:h}/SihaiAI_08012_Runs"
 [[ ! -L "$runs" ]] || { print '未读取链接目录。'; exit 1; }
 trials=("$runs"/Test.????????(/Nom))
 # Original path used before separating the userdir from the Finder folder.
@@ -89,6 +89,8 @@ END {
     peer81=withdraw81=review81=running81=0
     waitEnd=released=resumed=closedCase=withdrawn=0
     seen103=claim103=0
+    request103=start103=current103=unknown103=defer103=passive89=0
+    hold99=decline99=missing99=ready99=lost99=changed99=stop99=bound99=0
     peer104=self104=neither104=present104=absent104=0
     bids100=paired100=displaced102=lost100=noted100=open100=void100=0
     staffed=requests=readyNow=partnerEnd=0
@@ -103,10 +105,10 @@ END {
     nominate=matchFirst=matchFinish=otherFinish=matchedPeace=entered=urgent=edgeScored=0
     scheduled=small=commodore=normal=roster=shadow=crime=subj=fed=hive=machine=probe=blocked=baseline=review=pacts=empty=0
     segment++
-    start=($0 ~ /\. SIHAI START 0\.80\.11 single player$/)
+    start=($0 ~ /\. SIHAI START 0\.80\.12 single player$/)
     registerAI=(start && day==regDay && segment==1)
   }
-  if (/\. SIHAI REGISTER 0\.80\.11 first eligible AI$/) { registerAI=1; regDay=day }
+  if (/\. SIHAI REGISTER 0\.80\.12 first eligible AI$/) { registerAI=1; regDay=day }
   if (!segment) next
   last=day
   if (/\. SIHAI98 MUSTER deferred /) wait980++
@@ -190,7 +192,21 @@ END {
   if (/\. SIHAI MASK80 player report$/) report81++
   if (/\. SIHAI81 MASK annual exclusive$/) masked81++
   if (/\. SIHAI81 MASK annual preempted$/) yield81++
-  if (/\. SIHAI85 MASK stock capacity$/) navy81++
+  if (/\. SIHAI85 MASK standby capacity$/) navy81++
+  if (/\. SIHAI99 MASK standby selected /) hold99++
+  if (/\. SIHAI99 MASK standby declined$/) decline99++
+  if (/\. SIHAI99 MASK standby no available line$/) missing99++
+  if (/\. SIHAI99 MASK standby line observed /) ready99++
+  if (/\. SIHAI99 MASK standby line unavailable /) lost99++
+  if (/\. SIHAI99 MASK standby conditions changed /) changed99++
+  if (/\. SIHAI99 MASK standby interrupted$/) stop99++
+  if (/\. SIHAI99 MASK partner standby approved$/) bound99++
+  if (/\. SIHAI89 RATIFY recipient submitted$/) passive89++
+  if (/\. SIHAI103 VERIFY terms( |$)/) request103++
+  if (/\. SIHAI103 START terms /) start103++
+  if (/\. SIHAI103 TERMS current /) current103++
+  if (/\. SIHAI103 TERMS still_unknown /) unknown103++
+  if (/\. SIHAI103 TERMS deferred /) defer103++
   if (/\. SIHAI85 MASK stock income$/) income81++
   if (/\. SIHAI85 MASK stock energy$/) energy81++
   if (/\. SIHAI85 MASK stock hulls$/) material81++
@@ -267,8 +283,10 @@ END {
   printf "Stellar 启用或恢复 %d，政治冲击 %d，附庸改约后 90 天核验 %d。\n",stellar,dpe,ver
   printf "拒绝新通行承诺 %d，关联伙伴调查取消 %d，附庸复核撤销 %d。\n",veto,cancelled,reversed
   printf "附庸政局自主评估 %d，严重族群冲突 %d。\n",fork,clash
-  printf "秘密备战占用年度议程 %d，让位或冷却 %d。未满足的条件可重叠，舰容 %d、能源收入 %d、能源库存 %d、造舰材料或其收入 %d。\n",masked81,yield81,navy81,income81,energy81,material81
-  printf "合作意向 %d，半年复查中断 %d，伙伴失效 %d，其他事务优先 %d，准备不足 %d，复查批准 %d。所有秘密备战窗口内首次观察到本国军舰完工 %d，不能推断下单原因。\n",maskIntent,watch990,watch991,watch992,watch993,watch994,watch995
+  printf "接收方提交复议 %d。外交情报核实请求 %d，启动 %d，有效 %d，仍未知 %d，暂缓 %d。\n",passive89,request103,start103,current103,unknown103,defer103
+  printf "现役舰队待命选中 %d，放弃 %d，无合适舰队 %d。90 天后仍适合 %d，不可用 %d，条件改变 %d，中断 %d。\n",hold99,decline99,missing99,ready99,lost99,changed99,stop99
+  printf "秘密备战占用年度议程 %d，让位或冷却 %d。舰容进入待命区间 %d 次。未满足的条件可重叠，能源收入 %d、能源库存 %d、造舰材料或其收入 %d。\n",masked81,yield81,navy81,income81,energy81,material81
+  printf "合作意向 %d，半年复查中断 %d，伙伴失效 %d，其他事务优先 %d，准备不足 %d，造舰批准 %d，现役待命批准 %d。造舰窗口内首次观察到本国军舰完工 %d，不能推断下单原因。\n",maskIntent,watch990,watch991,watch992,watch993,watch994,bound99,watch995
   printf "定向情报复核 %d，已建交 AI 警戒记录 %d，玩家曝光通知记录 %d。各阶段独立计数。\n",target81,caution81,report81
   printf "抽签完成 %d，选中 %d，秘密备战计划 %d，曝光 %d。\n",draw,cast,plan,expose
   if (!(start && registerAI)) print "未确认本版新局和 AI 登记。"

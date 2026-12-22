@@ -152,9 +152,9 @@ country_event = {
             if = {
                 limit = {
                     NOR = { has_country_flag = sh78_rest has_country_flag = sh96_wait_end }
-                    has_resource = { type = influence amount >= 271 }
+                    has_resource = { type = influence amount >= 20 }
                     has_resource = { type = energy amount >= 400 }
-                    has_monthly_income = { resource = energy value >= 8 }
+                    has_monthly_income = { resource = energy value >= 4 }
                 }
                 set_timed_country_flag = { flag = sh96_wait_end days = 120 }
                 log = "SIHAI96 REVIEW waiting [Root.GetName]"
@@ -164,9 +164,9 @@ country_event = {
         else_if = {
             limit = {
                 OR = {
-                    has_resource = { type = influence amount < 271 }
+                    has_resource = { type = influence amount < 20 }
                     has_resource = { type = energy amount < 400 }
-                    has_monthly_income = { resource = energy value < 8 }
+                    has_monthly_income = { resource = energy value < 4 }
                 }
             }
             log = "SIHAI86 COVERT skipped budget"

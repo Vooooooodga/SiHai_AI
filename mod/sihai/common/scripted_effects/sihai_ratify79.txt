@@ -50,3 +50,9 @@ sh_ratify79 = {
         }
     }
 }
+
+sh_ratify89_submit = {
+    set_timed_country_flag = { flag = sh_ratify88_rest@from days = 1800 }
+    log = "SIHAI89 RATIFY recipient submitted"
+    sh_ratify79 = { PEER = from }
+}

@@ -108,6 +108,18 @@ def event_overrides(roots, out):
                 removed.add(k)
                 text = text[:start]+'\n'*text[start:end].count('\n')+text[end:]
         need([(k,t) for k,t,_,_ in event_spans(text)]==keep, 'Event loss: '+path)
+        if stem == 'first_contact_dlc_events':
+            # In 4.6.2 bombardment supplies a planet, ground combat a colony.
+            # 5034 already dispatches 5035 as a carrier. Preserve FROM, the
+            # delay, the original trigger, and all outcomes. Check both calls.
+            need(text.count('fircon.5035') == 3 and
+                 text.count('carrier_event = { id = fircon.5035 scopes = { from = from } days = 1 }') == 1,
+                 'Review Solarpunk event callers')
+            text = replace(text, r'^colony_event(?= = \{\s+id = fircon\.5035\b)', 'carrier_event', 1)
+            text = replace(text, r'colony_event(?= = \{ id = fircon\.5035 \})', 'carrier_event', 1)
+            need([(k,t) for k,t,_,_ in event_spans(text)] ==
+                 [(k,'carrier_event' if k == 'fircon.5035' else t) for k,t in keep],
+                 'Unexpected Solarpunk event type change')
         out[path]=text
 
 

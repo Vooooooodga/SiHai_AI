@@ -146,6 +146,11 @@ sh_sortie28_available = {
         has_fleet_flag = sh_sortie28_depart
         has_fleet_flag = sh_sortie28_crossed
         has_fleet_flag = sh_rally50_busy
+        # MASK reserves only this country's wing for optional observations.
+        AND = {
+            has_fleet_flag = sh_mask99_reserve@root
+            root = { has_country_flag = sh_mask99_standby }
+        }
     }
     is_fleet_idle = yes
     has_auto_move_target = no

@@ -151,6 +151,7 @@ sh_aim31_clear = {
     remove_country_flag = sh_mask99_wait
     remove_country_flag = sh_mask80_orders
     remove_country_flag = sh_mask88_bound
+    remove_country_flag = sh_mask99_standby
     if = { limit = { has_country_flag = sh_trace44_live } log = "SIHAI44 STEP direction_ended \\[This.sh_trace44_a] \\[This.sh_trace44_b] \\[This.sh_trace44_c] \\[This.sh_trace44_d]" }
     sh_trace44_clear = yes
     # A revoked mandate cannot be reinstated by its cached advice.

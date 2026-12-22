@@ -28,7 +28,7 @@ def check_reconnect(stock, actions, country, gates, effects):
         'sh_forget_stakes = { PEER = root }')
     reset = effects['sh_forget_stakes']
     peer_flags = {'sh_ratify79_'+name for name in ('hearing','vote','contract','partner','record')}
-    peer_flags.update(('sh_ratify81_deferred','sh_ratify88_passage','sh_ratify88_rest','sh_ratify80_archive','sh_read79','sh_watch79','sh_pause80'))
+    peer_flags.update(('sh_ratify81_deferred','sh_ratify88_passage','sh_ratify88_rest','sh_ratify89_trade','sh_ratify89_science','sh_ratify80_archive','sh_read79','sh_watch79','sh_pause80'))
     for flag in peer_flags:
         has(gates['sh_contact_memory'],'has_country_flag = '+flag+'@$PEER$')
         has(reset,'remove_country_flag = '+flag+'@$PEER$')
@@ -162,7 +162,14 @@ def check(game):
     has(gates['sh_ratify80_evidence'], 'has_country_flag = sh_ratify88_passage@$PEER$ '
         'has_research_agreement = $PEER$ NOT = { has_closed_borders = $PEER$ } '
         '$PEER$ = { NOT = { has_closed_borders = prev } }')
-    expect(source.count('sh_ratify79 = { PEER = ')==3,'Unexpected basis for approval')
+    has(gates['sh_ratify89_intake'], 'is_democratic_authority = yes', 'sh_ratify89_open = { PEER = from }',
+        'sh_pass37_consent = { PEER = from }','has_country_flag = sh_ratify88_rest@from')
+    has(country[8901], 'sh_ratify89_intake = yes','is_in_sensor_range_of_country = root',
+        'is_within_borders_of = from','sh_ratify89_submit = yes')
+    has(country[147], 'has_country_flag = sh_access89_closed', 'has_country_flag = sh_granted@from',
+        'sh_ratify89_intake = yes')
+    has(effects['sh_ratify89_submit'], 'flag = sh_ratify88_rest@from days = 1800','sh_ratify79 = { PEER = from }')
+    expect(source.count('sh_ratify79 = { PEER = ')==4,'Unexpected basis for approval')
     for credit in ('sh_credit35','sh_aid35_credit'):
         has(gates[credit],'sh_anchor79_credit = { PEER = $PEER$ }','has_country_flag = sh_d35_ready')
     has(source,'factor = 1.2 root = { NOT = { has_country_flag = sh_d35_ready } OR = { has_country_flag = sh_aid28_proven@from')
@@ -182,7 +189,7 @@ def check(game):
            'Gift evidence may not grant approval')
     print('Static checks only: five authorities, nine two-tier starting traits, ruler withdrawal, '
           'cautious veto, pair-specific reconnect, delayed vote cancellation, '
-          'three core approval sources, hearing, eligibility and sampled gift episodes.')
+          'four approval entry points, hearing, eligibility and sampled gift episodes.')
 
 
 if __name__ == '__main__':

@@ -136,3 +136,22 @@ sh_mask81_slot = {
         AND = { is_difficulty > 3 sh_risk46 = { MONTHS = 24 } }
     }
 }
+
+# Country ROOT, fleet THIS. Check the same formation on both sightings.
+sh_mask99_line = {
+    sh_sortie28_available = yes
+    fleet_power > 0
+    OR = { fleet_size >= 80 fleet_power >= root.value:sh_line61_floor }
+    solar_system = {
+        is_owned_by = root
+        is_in_sensor_range_of_country = root
+        exists = starbase
+        starbase = {
+            is_owned_by = root
+            is_controlled_by = root
+            exists = fleet
+            fleet = { is_disabled = no is_in_combat = no }
+        }
+        hostile_military_power = { who = root safety_buffer = yes value <= 0 }
+    }
+}

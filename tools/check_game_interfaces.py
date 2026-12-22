@@ -1778,11 +1778,16 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
     meeting = bodies[125]
     expect(meeting.index('sh_mobilize = yes') < meeting.index('else_if = { limit = { sh_mode30_muster = yes }')
            < meeting.index('else_if = { limit = { has_country_flag = sh_mask80_orders }')
+           < meeting.index('else_if = { limit = { has_country_flag = sh_mask99_standby }')
            < meeting.index('sh_input74_mandate = yes') < meeting.index('sh_bill_ready = yes'),
            'Emergency and defence before covert orders, covert orders before new civil bills')
     pieces(effects['sh_mask99_nominate'],'random_neighbor_country = { limit = { sh_mask88_public = yes }',
            'flag = sh_mask88_contact@prev days = 720','flag = sh_mask99_wait days = 190',
            'id = sihaiwater.9901 days = 180 scopes = { from = prev }')
+    pieces(bodies[9902], 'remove_country_flag = sh_mask99_standby',
+           'used_naval_capacity_percent < 0.85','exists = from from = { has_fleet_flag = sh_mask99_reserve@root sh_mask99_line = yes }')
+    expect(bodies[9902].index('remove_country_flag = sh_mask99_standby') < bodies[9902].index('sh_mask99_line = yes'),
+           'Release own slot before checking original fleet availability')
     pieces(bodies[9901],'remove_country_flag = sh_mask99_wait','exists = from is_neighbor_of = from',
            'has_country_flag = sh_mask88_contact@from from = { sh_mask88_public = yes }',
            'OR = { sh_mask80_ready = no sh_mask81_slot = no }',
@@ -1803,7 +1808,7 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
            'spynetwork.target = { sh_mask80_reveal = yes }')
     expect(not any(k in bodies[8022] for k in ('random_', 'sh_mask80_cast','sh_mask80_record','sh_mask80_exposed')),
            'Targeted eligibility must never depend on a hidden identity or plan')
-    pieces(effects['sh_mask80_reveal'],'remove_country_flag = sh_watch79@prev set_timed_country_flag = { flag = sh_watch79@prev days = 720 }')
+    pieces(effects['sh_mask80_reveal'],'if = { limit = { has_country_flag = sh_watch79@prev } remove_country_flag = sh_watch79@prev } set_timed_country_flag = { flag = sh_watch79@prev days = 720 }')
     for key in ('sh_aim31_clear','sh_mode30_enter','sh_reopen','sh_role65_review','sh_retire28','sh_mask80_reveal'):
         pieces(effects[key],'remove_country_flag = sh_mask99_wait remove_country_flag = sh_mask80_orders remove_country_flag = sh_mask88_bound')
         expect('remove_country_flag = sh_mask80_record' not in effects[key],'Do not erase historical evidence on interruption')

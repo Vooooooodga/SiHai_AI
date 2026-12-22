@@ -115,23 +115,29 @@ def prepare(game, entries, order):
             break
     need(depth==0, 'Missing readiness limit')
     items=list(re.finditer(r'(?m)^            (\w+) = ',gate[:idx]))
-    labels=('ready','route','funded','yard','free','NOR','sh_mask87_direction','any_neighbor_country')
-    need([x[1] for x in items]==['sh_mask80_ready','sh_mask80_route','sh_mask45_funded',
-         'sh_yard_alternative','sh_free',*labels[5:]],'Review readiness conditions')
+    need([x[1] for x in items]==['sh_mask80_ready','sh_mode30_civil','sh_mask99_surplus',
+         'sh_free','NOR','sh_mask87_direction','any_neighbor_country'],'Review readiness conditions')
     probes=[at,'log = "SIHAI85 MASK reviewed"']
     for m,end,label in zip(items,[x.start() for x in items[1:]]+[idx],
-                           ('availability','stellar','reserves','shipyard','busy','commitments','direction','neighbour')):
+                           ('availability','civil','reserves','busy','commitments','direction','neighbour')):
         test=gate[m.start():end].strip()
         probes.append(trace('NOT = { '+test+' }','MASK blocked '+label))
     # Reuse the actual stock conditions rather than copying thresholds.
     # Failed components can overlap. No new sampling outside a review.
-    stock=block(entries['mod/sihai/common/scripted_triggers/sihai_campaign.txt'].decode(),
-                'sh_mask80_stock')
+    campaign=entries['mod/sihai/common/scripted_triggers/sihai_campaign.txt'].decode()
+    capacity='used_naval_capacity_percent < 0.85'
+    need(capacity in block(campaign,'sh_mask80_stock') and
+         compact(capacity+' sh_mask80_route = yes sh_yard_alternative = yes') in compact(src),
+         'Review construction-only gate')
+    probes.append(trace('NOT = { '+capacity+' }','MASK standby capacity'))
+    for condition,label in [('sh_mask80_route','stellar'),('sh_yard_alternative','shipyard')]:
+        probes.append(trace(capacity+' '+condition+' = no','MASK blocked '+label))
+    stock=block(campaign,'sh_mask99_surplus')
     checks=list(re.finditer(r'(?m)^    (\w+) [=<] ',stock))
-    need([m[1] for m in checks]==['sh_special_danger','NOR','NOR','used_naval_capacity_percent',
+    need([m[1] for m in checks]==['sh_special_danger','NOR','NOR',
          'resource_income_compare','has_resource','NOT','NOR','OR'],'Review stock diagnostic groups')
     for m,end,label in zip(checks,[n.start() for n in checks[1:]]+[stock.rindex('}')],
-                           ('danger','rebuild','stage','capacity','income','energy','consumption','other','hulls')):
+                           ('danger','rebuild','stage','income','energy','consumption','other','hulls')):
         probes.append(trace('NOT = { '+masked(stock[m.start():end]).strip()+' }','MASK stock '+label))
     put(entries,rel,src.replace(at,'\n    '.join(probes)))
 
@@ -152,7 +158,7 @@ def prepare(game, entries, order):
          trace('NOT = { has_country_flag = sh_dpe79_baseline }','DPE baseline')),
         ('sihai_vassals','events/sihai_vassals79.txt','random_agreement = {',
          'log = "SIHAI85 VER subject review"'),
-        ('sihai','common/scripted_effects/sihai_ratify79.txt','sh_ratify79 = {',
+        ('sihai','common/scripted_effects/sihai_ratify79.txt','\nsh_ratify79 = {',
          'log = "SIHAI85 RATIFY received"\n    '+trace('is_democratic_authority = yes','RATIFY democratic recipient')),
     ):
         src=entries['mod/'+addon+'/'+rel].decode('utf-8')

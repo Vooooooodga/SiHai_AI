@@ -58,6 +58,8 @@ sh_forget_stakes = {
         remove_country_flag = sh_study_pending
         remove_country_flag = sh_study_seen
     }
+    remove_country_flag = sh_ratify89_trade@$PEER$
+    remove_country_flag = sh_ratify89_science@$PEER$
     remove_country_flag = sh_ratify88_passage@$PEER$
     remove_country_flag = sh_ratify88_rest@$PEER$
     remove_country_flag = sh_science_twice@$PEER$

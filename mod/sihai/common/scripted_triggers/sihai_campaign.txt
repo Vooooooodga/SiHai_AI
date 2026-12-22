@@ -468,6 +468,11 @@ sh_mask45_funded = {
 # Share the same solvency tests with Stellar without wrapping the
 # already deep state check in a ninth scripted trigger.
 sh_mask80_stock = {
+    used_naval_capacity_percent < 0.85
+    sh_mask99_surplus = yes
+}
+# Standby has the same recovery, subsistence and reserve vetoes as construction.
+sh_mask99_surplus = {
     sh_special_danger = no
     NOR = {
         has_country_flag = sh_hazard39_exposed
@@ -487,7 +492,6 @@ sh_mask80_stock = {
             has_resource = { type = alloys amount < 450 }
         }
     }
-    used_naval_capacity_percent < 0.85
     resource_income_compare = { resource = energy value > 3 }
     has_resource = { type = energy amount > 350 }
     NOT = { sh_cp46_short = { SPAN = 24 } }

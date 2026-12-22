@@ -15,6 +15,7 @@ sh_mask80_reveal = {
         remove_country_flag = sh_mask99_wait
         remove_country_flag = sh_mask80_orders
         remove_country_flag = sh_mask88_bound
+        remove_country_flag = sh_mask99_standby
         log = "SIHAI MASK80 preparations exposed"
         every_relation = {
             limit = {
@@ -33,7 +34,10 @@ sh_mask80_reveal = {
                 # claim, blame, breach of faith or spy attribution.
                 # An earlier suspicion may have only a day left. Start
                 # the full public warning period on this one disclosure.
-                remove_country_flag = sh_watch79@prev
+                if = {
+                    limit = { has_country_flag = sh_watch79@prev }
+                    remove_country_flag = sh_watch79@prev
+                }
                 set_timed_country_flag = { flag = sh_watch79@prev days = 720 }
                 log = "SIHAI81 MASK caution received"
             }

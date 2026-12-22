@@ -60,8 +60,52 @@ country_event = {
                     limit = { has_country_flag = sh_mask80_orders }
                     log = "SIHAI99 MASK approved"
                 }
+                else_if = {
+                    limit = { has_country_flag = sh_mask99_standby }
+                    log = "SIHAI99 MASK partner standby approved"
+                }
                 else = { log = "SIHAI99 MASK unready" }
             }
+        }
+    }
+}
+
+# FROM is the original fleet. A second sighting does not prove continuous
+# readiness. Never replace a missing formation or renew a spending window.
+country_event = {
+    id = sihaiwater.9902
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { has_global_flag = sh_runtime40_ready sh_028_active = yes }
+    immediate = {
+        if = {
+            limit = { NOT = { has_country_flag = sh_mask99_standby } }
+            log = "SIHAI99 MASK standby interrupted"
+        }
+        else = {
+            remove_country_flag = sh_mask99_standby
+            if = {
+                limit = {
+                    OR = {
+                        sh_mask80_ready = no
+                        sh_mode30_civil = no
+                        sh_urgent_front = yes
+                        sh_mask87_direction = no
+                        sh_mask99_surplus = no
+                        used_naval_capacity_percent < 0.85
+                    }
+                }
+                log = "SIHAI99 MASK standby conditions changed [Root.GetName]"
+            }
+            else_if = {
+                limit = {
+                    exists = from
+                    from = { has_fleet_flag = sh_mask99_reserve@root sh_mask99_line = yes }
+                }
+                log = "SIHAI99 MASK standby line observed [Root.GetName] / [From.GetName]"
+            }
+            else = { log = "SIHAI99 MASK standby line unavailable [Root.GetName]" }
+            remove_country_flag = sh_mask88_bound
         }
     }
 }
