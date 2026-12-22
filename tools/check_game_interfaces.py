@@ -1184,6 +1184,24 @@ def check_reports(base, local, events, links, ids, docs):
         ref = re.search(r'\bid\s*=\s*sihaiwater\.(\d+)\b', body)
         if ref:
             bodies[int(ref[1])] = compact(body)
+    # Do not credit Stellar construction, including callbacks queued before
+    # a handoff. Keep late cleanup outside the scoring branch.
+    expect(all(triggers[t].startswith('sh_stellar_owner89 = no sh_project_safe = yes')
+               for t in ('sh_project_open','sh_project_pending'))
+           and all('sh_project_pending = yes' in bodies[n] for n in (44,45))
+           and all('sh_project_open = yes' in bodies[n] for n in (40,41,42,43,261))
+           and 'sh_stellar_owner89 = no' in bodies[260]
+           and 'sh_stellar_owner89 = yes } sh_drop_project = yes if = { limit = { has_country_flag = sh_dev_live } sh_dev_stop = yes }' in bodies[6]
+           and 'sh_dev_live sh_stellar_owner89 = no' in triggers['sh_dev_same']
+           and 'is_nomadic = no sh_stellar_owner89 = no' in effects['sh_dev_district']
+           and '} sh_dev_clear_site = { WHO = from } from = { sh_dev_stop = yes }' in bodies[232],
+           'Review construction handoff and old project cleanup')
+    for n,guard,cleanup in [(495,'sh_jobs60_same',None),(496,'sh_jobs60_same','clear_variable = sh_jobs42_base'),
+                            (513,'sh_jobs66_stable','remove_planet_flag = sh_jobs47_pending'),
+                            (7237,'sh_jobs66_stable','remove_planet_flag = sh_jobs72_window')]:
+        marker='from = { sh_stellar_owner89 = no } '+guard+' = yes'
+        expect(marker in bodies[n] and (not cleanup or cleanup in bodies[n].split(marker,1)[1]),
+               'Review employment handoff at '+str(n))
     # Native policy and supplier actions stay available under the optional
     # economic overlay. Check gates against the actual options and callback.
     for key in ('sh_staff28_room','sh_ore28_case','sh_ore28_funds','sh_sup_opportunity',

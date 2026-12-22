@@ -5,7 +5,7 @@ sh_dev_district = {
         limit = {
             has_carrier_flag = sh_site_busy
             NOT = { has_carrier_flag = sh_site_unclear }
-            owner = { is_difficulty > 2 is_nomadic = no }
+            owner = { is_difficulty > 2 is_nomadic = no sh_stellar_owner89 = no }
             is_controlled_by = owner
             is_capital = no
         }

@@ -23,6 +23,7 @@ sh_project_safe = {
     NOR = { has_country_flag = sh_reset has_country_flag = sh_defend has_country_flag = sh_edge_gap }
 }
 sh_project_open = {
+    sh_stellar_owner89 = no
     sh_project_safe = yes
     NOR = { has_country_flag = sh_project_lock has_country_flag = sh_invested }
 }
@@ -56,6 +57,7 @@ sh_project_stress = {
     }
 }
 sh_project_pending = {
+    sh_stellar_owner89 = no
     sh_project_safe = yes
     has_country_flag = sh_project_lock
     OR = { has_country_flag = sh_site_test has_country_flag = sh_home_test }

@@ -317,6 +317,25 @@ country_event = {
         }
         else_if = {
             limit = { sh_active = yes }
+            # Retire only in-flight construction observations on handoff.
+            # Keep the project cooldown so stale timers cannot score a new site.
+            # Planet .232 still owns site cleanup even after sh_dev_stop.
+            if = {
+                limit = {
+                    OR = {
+                        has_country_flag = sh_site_test
+                        has_country_flag = sh_home_test
+                        has_country_flag = sh_build_valid
+                        has_country_flag = sh_orbital_window
+                        has_country_flag = sh_local_window
+                        has_country_flag = sh_dev_live
+                    }
+                    sh_stellar_owner89 = yes
+                }
+                sh_drop_project = yes
+                if = { limit = { has_country_flag = sh_dev_live } sh_dev_stop = yes }
+                log = "SIHAI89 PROJECT delegated without score"
+            }
             sh_role65_review = yes
             if = {
                 limit = {
