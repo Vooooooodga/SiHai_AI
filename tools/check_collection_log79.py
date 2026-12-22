@@ -129,6 +129,9 @@ def last_campaign(game, version):
                   [total(k) for k in ('SIHAI81 MASK targeted review','SIHAI MASK80 preparations exposed',
                                      'SIHAI81 MASK caution received','SIHAI MASK80 player report')])
         if total('SIHAI85 MASK stock') or total('SIHAI81 MASK'):
+            print('潜伏者建网补贴、援军付款后补贴',total('SIHAI112 NETWORK grant'),total('SIHAI112 AID reimbursement'))
+            if total('SIHAI113 SLOT'):
+                print('年度让位原因', {key:total('SIHAI113 SLOT '+key) for key in ('state','front','commitment or cooldown')})
             print('潜伏者年度让位、独占本轮议程',total('SIHAI81 MASK annual preempted'),total('SIHAI81 MASK annual exclusive'))
             print('储备检查未满足项，可重叠', {k:total('SIHAI85 MASK stock '+k) for k in
                   ('danger','rebuild','stage','capacity','income','energy','consumption','other','hulls')})
@@ -151,6 +154,9 @@ def last_campaign(game, version):
             print('安全限制中的观察、召回、本体调查、主状态（可重叠）',
                   [total('SIHAI93 BLOCK '+k) for k in ('observing','recall','watch','state')])
         if total('SIHAI92 CREATE') or total('SIHAI92 LEGACY'):
+            if total('SIHAI114 CONTEXT'):
+                print('调查启动时的处境，不能证明评分生效',
+                      {key:total('SIHAI114 CONTEXT '+key) for key in ('security','market','current','neutral','excluded')})
             print('行动创建时核对。提名相符、伙伴调查相符、仅对象相同、无对应提名、对象未确认',
                   [total('SIHAI92 CREATE '+key) for key in
                    ('nominated','partner','pair_only','outside','unresolved')])

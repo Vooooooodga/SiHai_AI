@@ -96,6 +96,7 @@ END {
     pickLab=pickHome=pickEdge=pickExchange=earlySigned=earlyApproved=earlyInvalid=aidInvalid=0
     pref113=reserve113=empty113=0
     grant112=aid112=edge112=0
+    state113=front113=rest113=security114=market114=current114=neutral114=excluded114=0
     blocked111=raid111=raidEmpty111=aid111=aidEmpty111=0
     refused110=obs0x0=obs0x1=obs0x2=obs1x0=obs1x1=obs1x2=obs1x3=obs2x0=obs2x1=obs2x2=obs2x3=obs2x4=obs2x5=obs2x6=obs2x7=obs2x8=obs3x0=obs3x1=obs3x2=0
     state105=hold105=inputs105=deficit105=runway105=project105=rival105=0
@@ -152,6 +153,14 @@ END {
   if (/\. SIHAI111 RAID empty_at_creation$/) raidEmpty111++
   if (/\. SIHAI111 AID populated$/) aid111++
   if (/\. SIHAI111 AID empty_at_creation$/) aidEmpty111++
+  if (/\. SIHAI113 SLOT state$/) state113++
+  if (/\. SIHAI113 SLOT front$/) front113++
+  if (/\. SIHAI113 SLOT commitment or cooldown$/) rest113++
+  if (/\. SIHAI114 CONTEXT security$/) security114++
+  if (/\. SIHAI114 CONTEXT market$/) market114++
+  if (/\. SIHAI114 CONTEXT current$/) current114++
+  if (/\. SIHAI114 CONTEXT neutral$/) neutral114++
+  if (/\. SIHAI114 CONTEXT excluded$/) excluded114++
   if (/\. SIHAI112 NETWORK grant$/) grant112++
   if (/\. SIHAI112 AID reimbursement$/) aid112++
   if (/\. SIHAI112 OPENING feasible expansion$/) edge112++
@@ -343,6 +352,8 @@ END {
   printf "主动宣称，候选 %d，获选 %d，随后对同一宿敌提出宣称 %d。\n",obs0x0,obs0x1,obs0x2
   if (blocked111+raid111+raidEmpty111+aid111+aidEmpty111 > 0)
     printf "私掠被抢先 %d 次。创建时有船／暂未见船，私掠 %d／%d 支，秘密援军 %d／%d 支。未验证实际参战。\n",blocked111,raid111,raidEmpty111,aid111,aidEmpty111
+  if (state113+front113+rest113) printf "秘密备战让位原因，主状态 %d，前线 %d，承诺或冷却 %d。\n",state113,front113,rest113
+  if (security114+market114+current114+neutral114+excluded114) printf "调查创建时，安全 %d，商业 %d，情报有效 %d，中性 %d，未参与直接评分 %d。不能据此归因。\n",security114,market114,current114,neutral114,excluded114
   printf "潜伏者建网补贴 %d 次，援军补贴 %d 次。前五年扩张加权 %d 次，不代表建成。\n",grant112,aid112,edge112
   printf "潜伏者私掠，创建 %d，发起 %d，完成 %d，取消 %d。\n",obs1x0,obs1x1,obs1x2,obs1x3
   if (aidInvalid) printf "本局潜伏者秘密援军因战况失效 %d 次，未扣末期支援费用。\n",aidInvalid

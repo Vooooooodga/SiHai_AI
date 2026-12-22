@@ -18,6 +18,18 @@ espionage_operation_event = {
     immediate = {
         if = {
             limit = { sh86_link = yes }
+            # Read before nomination consumption. This records context only,
+            # not strategy identity, eligibility before payment or causation.
+            if = {
+                limit = { has_espionage_type = operation_gather_information }
+                spynetwork = {
+                    if = { limit = { sh114_context = no } log = "SIHAI114 CONTEXT excluded" }
+                    else_if = { limit = { sh114_security = yes } log = "SIHAI114 CONTEXT security" }
+                    else_if = { limit = { sh114_market = yes } log = "SIHAI114 CONTEXT market" }
+                    else_if = { limit = { sh114_current = yes } log = "SIHAI114 CONTEXT current" }
+                    else = { log = "SIHAI114 CONTEXT neutral" }
+                }
+            }
             # Consume a matching proposal once. Do not mark chapter one as seen.
             sh86_observe = yes
             # Preserve the selected question on the operation. Matching

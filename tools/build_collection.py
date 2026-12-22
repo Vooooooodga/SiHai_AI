@@ -87,6 +87,16 @@ def check_owners(base):
          and '$PEER$={sh_028_active=yes}' in terms
          and 'trust=' not in unique('shv91_pair') and 'shv91_window' not in unique('shv91_bid'),
          '外交调查或附庸信任检查不一致')
+    context=unique('sh114_context')
+    need('NOT={has_spynetwork_flag=sh78_nominated}' in context
+         and 'sh78_focus={PEER=prev.target}' in context
+         and all('has_country_flag='+k in context for k in ('sh78_window','sh79_partner','sh79_defer@prev.target'))
+         and 'sh114_context=yessh_probe28_station=yesis_running_espionage_operation=no' in unique('sh114_can_probe')
+         and 'NOT={sh_trend_fresh={PEER=prev.targetINTEL=relative_fleet}}' in unique('sh114_security')
+         and 'sh_attribution={PEER=prev.target}' in unique('sh114_security')
+         and 'NOT={sh_trend_fresh={PEER=prev.targetINTEL=diplomatic_pacts}}' in unique('sh114_market')
+         and unique('sh114_current').count('sh_trend_fresh=')==2,
+         '调查评分缺少提名互斥或情报时效条件')
     # Verify the flattened player files, independently of observer traces.
     direction = unique('sh_mask87_direction')
     need('has_country_flag=sh_mask80_castused_naval_capacity_percent>=0.85' in direction

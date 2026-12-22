@@ -306,6 +306,14 @@ def check_final_menus(game, root, order):
                     raise ValueError('Unguarded positive '+field+' for '+key)
         if not positive:
             raise ValueError('Missing conditional positive weight for '+key)
+    gather = ''.join(policies['sh106_gather'].split())
+    if not (gather.startswith('weight={base=10modifier={has_spynetwork_flag=sh86_bid_probe')
+            and gather.count('modifier={') == 4 and gather.endswith(
+                'sh78_live=yessh78_probe=yesfactor=6}'
+                'modifier={sh114_can_probe=yessh114_security=yesfactor=3}'
+                'modifier={sh114_can_probe=yessh114_security=nosh114_market=yesfactor=2}'
+                'modifier={sh114_context=yessh114_current=yesfactor=0.5}}')):
+        raise ValueError('Review direct investigation factors and nomination priority')
     if ''.join(policies['fix_chance_10'].split()) != 'weight={base=10}':
         raise ValueError('Review upstream gather fallback score')
     print('Verified final operation and policy providers for',len(pairs),'menu entries.')

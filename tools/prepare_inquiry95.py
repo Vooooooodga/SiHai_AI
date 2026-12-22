@@ -59,8 +59,83 @@ def prepare(entries, order):
     score = 'sh106_gather'
     output = ADAPTER+POLICIES+'/sihai_gather106.txt'
     need(output not in entries, 'Duplicate investigation policy')
+    # Score the network already being considered. A country need not have
+    # been solvent on its annual review date. Explicit mandates take priority.
+    direct = """
+# Network scope. Also readable at creation, after the operation is running.
+sh114_context = {
+    exists = owner
+    exists = target
+    NOT = { has_spynetwork_flag = sh78_nominated }
+    owner = {
+        sh_028_active = yes
+        has_communications = prev.target
+        is_at_war = no
+        is_neighbor_of = prev.target
+        sh78_focus = { PEER = prev.target }
+        NOR = {
+            has_country_flag = sh78_window
+            has_country_flag = sh79_partner
+            has_country_flag = sh79_defer@prev.target
+            has_country_flag = sh_cancel@prev.target
+            has_country_flag = sh_empty@prev.target
+            has_country_flag = sh78_rest
+            has_country_flag = sh_probe_spacing
+            sh_no_reentry = { PEER = prev.target }
+        }
+    }
+}
+sh114_security = {
+    owner = {
+        NOT = { sh_trend_fresh = { PEER = prev.target INTEL = relative_fleet } }
+        OR = {
+            has_country_flag = sh_incoming_claim@prev.target
+            has_country_flag = sh_watch79@prev.target
+            sh_attribution = { PEER = prev.target }
+            AND = { is_militarist = yes OR = { has_rival = prev.target has_claim = prev.target } }
+            AND = { is_xenophobe = yes has_commercial_pact = prev.target }
+            has_valid_civic = civic_shadow_council
+            has_valid_civic = civic_criminal_heritage
+            sh_mask80_hidden = yes
+        }
+    }
+}
+sh114_market = {
+    owner = {
+        OR = { has_authority = auth_corporate has_valid_civic = civic_merchant_guilds }
+        has_commercial_pact = prev.target
+        NOT = { sh_trend_fresh = { PEER = prev.target INTEL = diplomatic_pacts } }
+    }
+}
+sh114_current = {
+    owner = {
+        sh_trend_fresh = { PEER = prev.target INTEL = relative_fleet }
+        sh_trend_fresh = { PEER = prev.target INTEL = diplomatic_pacts }
+        NOR = {
+            has_rival = prev.target
+            has_claim = prev.target
+            has_country_flag = sh_incoming_claim@prev.target
+            has_country_flag = sh_watch79@prev.target
+            sh_attribution = { PEER = prev.target }
+        }
+    }
+}
+sh114_can_probe = {
+    sh114_context = yes
+    sh_probe28_station = yes
+    is_running_espionage_operation = no
+    is_spynetwork_level >= 10
+    has_available_spy_power >= 10
+    owner = { sh_deficit = no sh_mode30_alarm = no }
+}
+"""
+    need('sh114_' not in gates, 'Duplicate network context')
+    entries[triggers] += direct.encode()
     entries[output] = (score+' = {\n    weight = {\n        base = 10\n'
-                       '        modifier = { '+live+' factor = 6 }\n    }\n}\n').encode()
+                       '        modifier = { '+live+' factor = 6 }\n'
+                       '        modifier = { sh114_can_probe = yes sh114_security = yes factor = 3 }\n'
+                       '        modifier = { sh114_can_probe = yes sh114_security = no sh114_market = yes factor = 2 }\n'
+                       '        modifier = { sh114_context = yes sh114_current = yes factor = 0.5 }\n    }\n}\n').encode()
     # Multipliers leave an upstream zero score at zero. No change to the
     # separate partner selector, budgets, operation costs or target_value.
     adjustment += 'modifier = { '+live+' factor = 2 }\n\t'
