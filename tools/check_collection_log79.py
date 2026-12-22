@@ -129,16 +129,18 @@ def last_campaign(game, version):
             print('谍报定向复核、公开曝光、AI 收到警戒、玩家通知记录',
                   [total(k) for k in ('SIHAI81 MASK targeted review','SIHAI MASK80 preparations exposed',
                                      'SIHAI81 MASK caution received','SIHAI MASK80 player report')])
-        if total('SIHAI85 MASK stock') or total('SIHAI81 MASK'):
+        if version == '1.0.0' or total('SIHAI85 MASK stock') or total('SIHAI81 MASK'):
             if total('SIHAI115 PREP'):
                 print('秘密备战首项不满足条件', {key:total('SIHAI115 PREP '+key) for key in
                       ('status','reserves','busy','commitment','direction','neighbour','economy','shipyard')})
-            print('未曝光时选中星海天罚',total('SIHAI115 NEMESIS hidden selection'))
+            if total('SIHAI115 NEMESIS hidden selection'):
+                print('未曝光时选中星海天罚，不能归因于加权',total('SIHAI115 NEMESIS hidden selection'))
             print('潜伏者建网补贴、援军付款后补贴',total('SIHAI112 NETWORK grant'),total('SIHAI112 AID reimbursement'))
             if total('SIHAI113 SLOT'):
                 print('年度让位原因', {key:total('SIHAI113 SLOT '+key) for key in ('state','front','commitment or cooldown')})
             print('潜伏者年度让位、独占本轮议程',total('SIHAI81 MASK annual preempted'),total('SIHAI81 MASK annual exclusive'))
-            print('储备检查未满足项，可重叠', {k:total('SIHAI85 MASK stock '+k) for k in
+            if total('SIHAI85 MASK stock'):
+                print('储备检查未满足项，可重叠', {k:total('SIHAI85 MASK stock '+k) for k in
                   ('danger','rebuild','stage','capacity','income','energy','consumption','other','hulls')})
         if total('SIHAI85 RATIFY'):
             print('民主制收到履约记录及通过资格检查',total('SIHAI85 RATIFY democratic recipient'),total('SIHAI85 RATIFY democratic eligible'))
