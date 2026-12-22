@@ -5,6 +5,10 @@ sh_mask80_pick = {
         limit = { any_country = { sh_mask80_preferred = yes } }
         random_country = {
             limit = { sh_mask80_preferred = yes }
+            weights = {
+                base = 1
+                modifier = { factor = 4 sh_mask116_path = yes }
+            }
             sh_mask80_assign = yes
             log = "SIHAI113 CAST preferred"
         }
@@ -15,6 +19,7 @@ sh_mask80_pick = {
             limit = { sh_mask80_eligible = yes }
             weights = {
                 base = 1
+                modifier = { factor = 4 sh_mask116_path = yes }
                 modifier = { factor = 3 OR = { has_valid_civic = civic_cutthroat_politics has_valid_civic = civic_police_state } }
                 modifier = { factor = 2 OR = { is_xenophobe = yes is_authoritarian = yes } }
                 modifier = { factor = 0.25 OR = { is_pacifist = yes has_valid_civic = civic_inwards_perfection } }
@@ -27,6 +32,7 @@ sh_mask80_pick = {
 }
 sh_mask80_assign = {
     set_country_flag = sh_mask80_cast
+    if = { limit = { sh_mask116_path = yes } log = "SIHAI116 CAST path affinity" }
     log = "SIHAI80 CAST assigned"
 }
 # Shared by the annual meeting and one review of a named public partner.

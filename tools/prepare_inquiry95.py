@@ -92,8 +92,11 @@ sh114_security = {
             has_country_flag = sh_incoming_claim@prev.target
             has_country_flag = sh_watch79@prev.target
             sh_attribution = { PEER = prev.target }
-            AND = { is_militarist = yes OR = { has_rival = prev.target has_claim = prev.target } }
-            AND = { is_xenophobe = yes has_commercial_pact = prev.target }
+            AND = {
+                is_militarist = yes
+                OR = { has_rival = prev.target has_claim = prev.target has_country_flag = sh_aim31_edge }
+            }
+            is_xenophobe = yes
             has_valid_civic = civic_shadow_council
             has_valid_civic = civic_criminal_heritage
             sh_mask80_hidden = yes
@@ -103,7 +106,11 @@ sh114_security = {
 sh114_market = {
     owner = {
         OR = { has_authority = auth_corporate has_valid_civic = civic_merchant_guilds }
-        has_commercial_pact = prev.target
+        OR = {
+            has_commercial_pact = prev.target
+            has_country_flag = sh_quote_counted@prev.target
+            has_country_flag = sh_aim31_exchange
+        }
         NOT = { sh_trend_fresh = { PEER = prev.target INTEL = diplomatic_pacts } }
     }
 }

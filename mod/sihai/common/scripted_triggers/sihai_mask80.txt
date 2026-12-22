@@ -18,6 +18,18 @@ sh_mask80_preferred = {
         is_fanatic_xenophobe = yes
     }
 }
+# Opening preference, not a promise of a free perk or future eligibility.
+sh_mask116_path = {
+    has_nemesis = yes
+    OR = { is_militarist = yes is_xenophobe = yes }
+    NOR = {
+        is_xenophile = yes
+        is_pacifist = yes
+        has_origin = origin_slavers
+        has_origin = origin_endbringers
+        blocks_disruptive_gameplay = yes
+    }
+}
 sh_mask80_hidden = {
     has_country_flag = sh_mask80_cast
     NOT = { has_country_flag = sh_mask80_exposed }

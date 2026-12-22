@@ -95,6 +95,7 @@ END {
     earlyLab=earlyHome=earlyEdge=earlyExchange=earlyUnset=earlyResearch=earlyFrontier=0
     pickLab=pickHome=pickEdge=pickExchange=earlySigned=earlyApproved=earlyInvalid=aidInvalid=0
     pref113=reserve113=empty113=0
+    path116=fleet116=pacts116=0
     grant112=aid112=edge112=nemesis115=0
     state113=front113=rest113=security114=market114=current114=neutral114=excluded114=0
     blocked111=raid111=raidEmpty111=aid111=aidEmpty111=0
@@ -156,6 +157,9 @@ END {
   if (/\. SIHAI113 SLOT state$/) state113++
   if (/\. SIHAI113 SLOT front$/) front113++
   if (/\. SIHAI113 SLOT commitment or cooldown$/) rest113++
+  if (/\. SIHAI116 CAST path affinity$/) path116++
+  if (/\. SIHAI116 GAP fleet$/) fleet116++
+  if (/\. SIHAI116 GAP pacts$/) pacts116++
   if (/\. SIHAI114 CONTEXT security$/) security114++
   if (/\. SIHAI114 CONTEXT market$/) market114++
   if (/\. SIHAI114 CONTEXT current$/) current114++
@@ -354,7 +358,9 @@ END {
   if (blocked111+raid111+raidEmpty111+aid111+aidEmpty111 > 0)
     printf "私掠被抢先 %d 次。创建时有船／暂未见船，私掠 %d／%d 支，秘密援军 %d／%d 支。未验证实际参战。\n",blocked111,raid111,raidEmpty111,aid111,aidEmpty111
   if (state113+front113+rest113) printf "秘密备战让位原因，主状态 %d，前线 %d，承诺或冷却 %d。\n",state113,front113,rest113
-  if (security114+market114+current114+neutral114+excluded114) printf "调查创建时，安全 %d，商业 %d，情报有效 %d，中性 %d，未参与直接评分 %d。不能据此归因。\n",security114,market114,current114,neutral114,excluded114
+  if (security114+market114+current114+neutral114+excluded114) printf "调查创建时，安全 %d，商业 %d，情报有效 %d，中性 %d，不满足直接评分条件 %d。不能据此归因。\n",security114,market114,current114,neutral114,excluded114
+  if (fleet116+pacts116) printf "中性调查中缺有效军情 %d，缺有效协定情报 %d。两者可能重叠。\n",fleet116,pacts116
+  if (path116) print "潜伏者开局符合天灾倾向，尚须满足实际飞升条件。"
   if (nemesis115) printf "未曝光身份选中星海天罚 %d 次。不证明由四海加权促成。\n",nemesis115
   printf "潜伏者建网补贴 %d 次，援军补贴 %d 次。前五年扩张加权 %d 次，不代表建成。\n",grant112,aid112,edge112
   printf "潜伏者私掠，创建 %d，发起 %d，完成 %d，取消 %d。\n",obs1x0,obs1x1,obs1x2,obs1x3

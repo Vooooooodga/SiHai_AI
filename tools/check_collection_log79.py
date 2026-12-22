@@ -133,6 +133,8 @@ def last_campaign(game, version):
             if total('SIHAI115 PREP'):
                 print('秘密备战首项不满足条件', {key:total('SIHAI115 PREP '+key) for key in
                       ('status','reserves','busy','commitment','direction','neighbour','economy','shipyard')})
+            if total('SIHAI116 CAST path affinity'):
+                print('潜伏者符合开局天灾倾向，实际选择另计')
             if total('SIHAI115 NEMESIS hidden selection'):
                 print('未曝光时选中星海天罚，不能归因于加权',total('SIHAI115 NEMESIS hidden selection'))
             print('潜伏者建网补贴、援军付款后补贴',total('SIHAI112 NETWORK grant'),total('SIHAI112 AID reimbursement'))
@@ -164,6 +166,8 @@ def last_campaign(game, version):
             if total('SIHAI114 CONTEXT'):
                 print('调查启动时的处境，不能证明评分生效',
                       {key:total('SIHAI114 CONTEXT '+key) for key in ('security','market','current','neutral','excluded')})
+            if total('SIHAI116 GAP'):
+                print('中性调查缺有效情报，可重叠', {k:total('SIHAI116 GAP '+k) for k in ('fleet','pacts')})
             print('行动创建时核对。提名相符、伙伴调查相符、仅对象相同、无对应提名、对象未确认',
                   [total('SIHAI92 CREATE '+key) for key in
                    ('nominated','partner','pair_only','outside','unresolved')])

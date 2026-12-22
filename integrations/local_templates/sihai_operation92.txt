@@ -27,7 +27,19 @@ espionage_operation_event = {
                     else_if = { limit = { sh114_security = yes } log = "SIHAI114 CONTEXT security" }
                     else_if = { limit = { sh114_market = yes } log = "SIHAI114 CONTEXT market" }
                     else_if = { limit = { sh114_current = yes } log = "SIHAI114 CONTEXT current" }
-                    else = { log = "SIHAI114 CONTEXT neutral" }
+                    else = {
+                        log = "SIHAI114 CONTEXT neutral"
+                        owner = {
+                            if = {
+                                limit = { NOT = { sh_trend_fresh = { PEER = prev.target INTEL = relative_fleet } } }
+                                log = "SIHAI116 GAP fleet"
+                            }
+                            if = {
+                                limit = { NOT = { sh_trend_fresh = { PEER = prev.target INTEL = diplomatic_pacts } } }
+                                log = "SIHAI116 GAP pacts"
+                            }
+                        }
+                    }
                 }
             }
             # Consume a matching proposal once. Do not mark chapter one as seen.
