@@ -100,7 +100,9 @@ def last_campaign(game, version):
         stages = {
             '边疆': ('86 EDGE admitted','86 EDGE scored',' PRIORITY frontier'),
             '谍报': ('78 COVERT nominated','86 COVERT matched chapter','86 COVERT matched finished'),
-            '潜伏': ('80 CAST assigned','80 MASK preparation window opened',' MASK80 preparations exposed'),
+            '潜伏': ('80 CAST assigned','80 MASK preparation window opened','99 MASK own launch observed',' MASK80 preparations exposed'),
+            '潜伏意向与复查分支': ('88 MASK public pact intent','99 MASK interrupted','99 MASK partner lost',
+                               '99 MASK preempted','99 MASK unready','99 MASK approved'),
             '复议': ('80 RATIFY democracy queued 75d','80 RATIFY democracy approved after review'),
         }
         print('阶段分别计数，缺记录不能判定执行失败，非同一对象的因果追踪。')

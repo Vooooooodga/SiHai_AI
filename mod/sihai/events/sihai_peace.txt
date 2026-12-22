@@ -237,11 +237,26 @@ ship_event = {
     trigger = {
         has_global_flag = sh_runtime40_ready
         exists = owner
-        owner = { sh_028_active = yes OR = { has_country_flag = sh_arm43_ready AND = { has_country_flag = sh_w30_ship sh_mode30_muster = yes } } }
+        owner = {
+            sh_028_active = yes
+            OR = {
+                has_country_flag = sh_arm43_ready
+                AND = { has_country_flag = sh_w30_ship sh_mode30_muster = yes }
+                AND = { has_country_flag = sh_mask80_orders has_country_flag = sh_mask80_record sh_mask80_ready = yes }
+            }
+        }
         sh_refit28_own = { COUNTRY = root.owner }
     }
     immediate = {
         owner = {
+            # The ship may already have been queued. End the extra preference
+            # on the first qualifying launch without attributing its cause.
+            if = {
+                limit = { has_country_flag = sh_mask80_orders has_country_flag = sh_mask80_record sh_mask80_ready = yes }
+                remove_country_flag = sh_mask80_orders
+                remove_country_flag = sh_mask88_bound
+                log = "SIHAI99 MASK own launch observed"
+            }
             if = {
                 limit = { has_country_flag = sh_w30_ship sh_mode30_muster = yes }
                 remove_country_flag = sh_w30_ship

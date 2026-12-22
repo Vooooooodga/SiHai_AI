@@ -495,7 +495,11 @@ country_event = {
             sh_basic34_tick = yes
         }
         if = { limit = { sh_mode30_civil = yes } sh_mask45_review = yes }
-        if = { limit = { sh_mask80_hidden = yes } sh_mask80_prepare = yes }
+        if = {
+            limit = { sh_mask80_hidden = yes }
+            sh_mask80_prepare = yes
+            if = { limit = { NOT = { has_country_flag = sh_mask80_orders } } sh_mask99_nominate = yes }
+        }
         sh_interpret = yes
         if = { limit = { has_country_flag = sh_trace44_live } log = "SIHAI44 STEP annual [This.sh_trace44_a] [This.sh_trace44_b] [This.sh_trace44_c] [This.sh_trace44_d]" }
         if = {

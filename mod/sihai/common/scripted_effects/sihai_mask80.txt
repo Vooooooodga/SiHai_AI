@@ -7,7 +7,7 @@ sh_mask80_pick = {
         log = "SIHAI80 CAST assigned"
     }
 }
-# Annual .125 after the economic/defence arbiter has reconciled the plan.
+# Shared by the annual meeting and one review of a named public partner.
 # A known neighbour outside our federation is sufficient reason to build reserves.
 # Do not inspect neighbours' private forces or issue orders to any fleet.
 sh_mask80_prepare = {
@@ -50,10 +50,12 @@ sh_mask80_prepare = {
         }
         log = "SIHAI80 MASK preparation window opened"
     }
+}
+sh_mask99_nominate = {
     # A failed annual readiness check may leave a proposal only. Even a
     # solvent domestic planner must see the partner again at a later review.
     # No budget, evidence, exposure or paid action follows from intent alone.
-    else_if = {
+    if = {
         limit = {
             sh_mask80_ready = yes
             sh_mode30_civil = yes
@@ -69,6 +71,10 @@ sh_mask80_prepare = {
             prev = {
                 set_timed_country_flag = { flag = sh_mask88_contact@prev days = 720 }
                 set_timed_country_flag = { flag = sh_mask88_intent days = 720 }
+                # A single early review before the 270-day annual exclusion ends.
+                # The longer-lived diplomatic record is not a callback permit.
+                set_timed_country_flag = { flag = sh_mask99_wait days = 190 }
+                country_event = { id = sihaiwater.9901 days = 180 scopes = { from = prev } }
                 log = "SIHAI88 MASK public pact intent"
             }
         }

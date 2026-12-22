@@ -12,6 +12,9 @@ sh_mask80_reveal = {
         }
         # Commit before callbacks. Subsequent competing causes are inert.
         set_country_flag = sh_mask80_exposed
+        remove_country_flag = sh_mask99_wait
+        remove_country_flag = sh_mask80_orders
+        remove_country_flag = sh_mask88_bound
         log = "SIHAI MASK80 preparations exposed"
         every_relation = {
             limit = {

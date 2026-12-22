@@ -18,3 +18,56 @@ country_event = {
     }
     immediate = { sh_mask80_reveal = yes }
 }
+
+# FROM is the original treaty partner. Don't redraw, change the national
+# direction, or let a new agreement with a different neighbour stand in.
+country_event = {
+    id = sihaiwater.9901
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { has_global_flag = sh_runtime40_ready sh_028_active = yes }
+    immediate = {
+        if = {
+            limit = { NOT = { has_country_flag = sh_mask99_wait } }
+            log = "SIHAI99 MASK interrupted"
+        }
+        else = {
+            remove_country_flag = sh_mask99_wait
+            if = {
+                limit = {
+                    NAND = {
+                        exists = from
+                        is_neighbor_of = from
+                        has_country_flag = sh_mask88_intent
+                        has_country_flag = sh_mask88_contact@from
+                        from = { sh_mask88_public = yes }
+                    }
+                }
+                log = "SIHAI99 MASK partner lost"
+            }
+            else_if = {
+                limit = {
+                    OR = {
+                        sh_mask80_ready = no
+                        sh_mode30_civil = no
+                        sh_mode30_alarm = yes
+                        sh_urgent_front = yes
+                        sh_task290_busy = yes
+                        has_country_flag = sh_n71_hearing
+                        has_country_flag = sh_mask80_orders
+                        AND = { is_difficulty > 3 sh_risk46 = { MONTHS = 24 } }
+                    }
+                }
+                log = "SIHAI99 MASK preempted"
+            }
+            else = {
+                sh_mask80_prepare = yes
+                if = {
+                    limit = { has_country_flag = sh_mask80_orders }
+                    log = "SIHAI99 MASK approved"
+                }
+                else = { log = "SIHAI99 MASK unready" }
+            }
+        }
+    }
+}

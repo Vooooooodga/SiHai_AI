@@ -1741,6 +1741,23 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
            'Do not redraw or reschedule the deferred pair')
     for key in ('sh_aim31_clear','sh_mode30_enter','sh_reopen','sh_role65_review','sh_retire28'):
         pieces(effects[key],'remove_country_flag = sh_w98_wait')
+    pieces(bodies[125],'sh_mask80_prepare = yes if = { limit = { NOT = { has_country_flag = sh_mask80_orders } } sh_mask99_nominate = yes')
+    pieces(effects['sh_mask99_nominate'],'random_neighbor_country = { limit = { sh_mask88_public = yes }',
+           'flag = sh_mask88_contact@prev days = 720','flag = sh_mask99_wait days = 190',
+           'id = sihaiwater.9901 days = 180 scopes = { from = prev }')
+    pieces(bodies[9901],'remove_country_flag = sh_mask99_wait','exists = from is_neighbor_of = from',
+           'has_country_flag = sh_mask88_contact@from from = { sh_mask88_public = yes }',
+           'sh_mode30_civil = no','sh_task290_busy = yes','sh_risk46 = { MONTHS = 24 }',
+           'sh_mask80_prepare = yes if = { limit = { has_country_flag = sh_mask80_orders }')
+    expect(all(k not in bodies[9901]+effects['sh_mask80_prepare'] for k in
+               ('random_neighbor_country','country_event =','sh_mask99_nominate')),
+           'No retarget or retry during a covert review')
+    pieces(bodies[499],'sh_refit28_own = { COUNTRY = root.owner }',
+           'has_country_flag = sh_mask80_orders has_country_flag = sh_mask80_record sh_mask80_ready = yes } '
+           'remove_country_flag = sh_mask80_orders remove_country_flag = sh_mask88_bound')
+    for key in ('sh_aim31_clear','sh_mode30_enter','sh_reopen','sh_role65_review','sh_retire28','sh_mask80_reveal'):
+        pieces(effects[key],'remove_country_flag = sh_mask99_wait remove_country_flag = sh_mask80_orders remove_country_flag = sh_mask88_bound')
+        expect('remove_country_flag = sh_mask80_record' not in effects[key],'Do not erase historical evidence on interruption')
     pieces(bodies[487],'sh_w30_bind = yes sh_w30_cancel = yes sh_war58_change = yes sh_trend69_suspend = yes if = { limit = { is_nomadic = no is_at_war = yes } sh_basic34_tick = yes }')
     pieces(bodies[8],'exists = from is_at_war_with = from } sh_war58_change = yes } sh_basic34_tick = yes')
     pieces(bodies[491],'sh_war58_change = yes sh_trend69_suspend = yes sh_arms39_retire_war = yes')

@@ -23,6 +23,9 @@ sh_mode30_enter = {
         remove_country_flag = sh_n71_hearing
         remove_country_flag = sh_i72_wait
         remove_country_flag = sh_w98_wait
+        remove_country_flag = sh_mask99_wait
+        remove_country_flag = sh_mask80_orders
+        remove_country_flag = sh_mask88_bound
         # A transition releases the old stage, not the national goal.
         sh_stage48_clear = yes
         sh_bridge42_withdraw = yes

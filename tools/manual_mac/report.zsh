@@ -88,6 +88,8 @@ END {
     waitEnd=released=resumed=closedCase=withdrawn=0
     staffed=requests=readyNow=partnerEnd=0
     objectives=ships=bound=wins=losses=0
+    wait980=wait981=wait982=wait983=wait984=wait985=0
+    maskIntent=watch990=watch991=watch992=watch993=watch994=watch995=0
     master=""
     created=proposed=partnerStart=unclear=gapCheck=freshReport=stillUnknown=deferred=matchEnd=legacyEnd=0
     nominate=matchFirst=matchFinish=otherFinish=matchedPeace=entered=urgent=edgeScored=0
@@ -162,6 +164,13 @@ END {
   if (/\. SIHAI80 CAST assigned$/) cast++
   if (/\. SIHAI84 VER domestic priority considered$/) fork++
   if (/\. SIHAI84 DPE interspecies crisis observed$/) clash++
+  if (/\. SIHAI88 MASK public pact intent$/) maskIntent++
+  if (/\. SIHAI99 MASK interrupted$/) watch990++
+  if (/\. SIHAI99 MASK partner lost$/) watch991++
+  if (/\. SIHAI99 MASK preempted$/) watch992++
+  if (/\. SIHAI99 MASK unready$/) watch993++
+  if (/\. SIHAI99 MASK approved$/) watch994++
+  if (/\. SIHAI99 MASK own launch observed$/) watch995++
   if (/\. SIHAI80 MASK preparation window opened$/) plan++
   if (/\. SIHAI MASK80 preparations exposed$/) expose++
   if (/\. SIHAI80 RATIFY democracy queued 75d$/) queue++
@@ -196,6 +205,7 @@ END {
   printf "Stellar 启用或恢复 %d，政治冲击 %d，附庸改约后 90 天核验 %d。\n",stellar,dpe,ver
   printf "拒绝新通行承诺 %d，关联伙伴调查取消 %d，附庸复核撤销 %d。\n",veto,cancelled,reversed
   printf "附庸政局自主评估 %d，严重族群冲突 %d。\n",fork,clash
+  printf "合作意向 %d，半年复查中断 %d，伙伴失效 %d，其他事务优先 %d，准备不足 %d，复查批准 %d。所有秘密备战窗口内首次观察到本国军舰完工 %d，不能推断下单原因。\n",maskIntent,watch990,watch991,watch992,watch993,watch994,watch995
   printf "抽签完成 %d，选中 %d，秘密备战计划 %d，曝光 %d。\n",draw,cast,plan,expose
   if (!(start && registerAI)) print "未确认本版新局和 AI 登记。"
   else if (draw==0) printf "开局授权 %d 次，尚未记录分配完成。请在第 4 天后复查，已切观察者可继续记录其他行为。\n",scheduled
