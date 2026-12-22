@@ -191,7 +191,7 @@ def check_inquiry_budget(game, core, adapter):
     print('Single operations supplement: staffed inquiry at 10-19 only when native allocation unavailable.')
 
 
-def check_receipts(adapter):
+def check_receipts(adapter, creation=False):
     # A matching observation cannot identify which selector paid for it.
     def read_blocks(folder):
         src = code((adapter/folder/'sihai_covert78.txt').read_bytes())
@@ -246,6 +246,14 @@ def check_receipts(adapter):
                f'base = 0 modifier = {{ sh78_live = yes has_spynetwork_flag = {bid} sh78_{name} = yes weight = ')
         expect(gates['sh86_nomination'],
                f'AND = {{ has_espionage_type = operation_{op} spynetwork = {{ has_spynetwork_flag = {bid} }} }}')
+    if creation:
+        marker='has_espionage_operation_flag = sh92_checked '
+        expect(observe,'NOR = { has_espionage_operation_flag = sh78_seen '+marker)
+        observe=observe.replace(marker,'',1)
+        expect(finish,'has_espionage_operation_flag = sh92_gap@root.spynetwork.target',
+               'country_event = { id = sihaioperation92.2 days = 1 scopes = { from = root.spynetwork.target } }')
+        if 'sihaioperation92.2' in chapter+cancel:
+            raise ValueError('Review only completed investigations')
     expect(observe, 'NOR = { has_espionage_operation_flag = sh78_seen has_espionage_operation_flag = sh86_matched '
            'has_espionage_operation_flag = sh79_observed }',
            'limit = { sh86_nomination = yes } set_espionage_operation_flag = sh86_matched owner = { remove_country_flag = sh78_window }',

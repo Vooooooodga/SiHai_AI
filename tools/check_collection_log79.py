@@ -108,6 +108,22 @@ def last_campaign(game, version):
             values=[total('SIHAI'+tag) for tag in tags]
             absent=[tag.strip() for tag,n in zip(tags,values) if not n]
             print(label,values,'缺少记录',absent or '无')
+        skips='budget subject busy war safety no_candidate cooldown dlc'.split()
+        print('年度谍报未提名原因（日志条数，旧记录同日可能合并）',
+              {key:total('SIHAI86 COVERT skipped '+key) for key in skips})
+        if total('SIHAI92 CREATE') or total('SIHAI92 LEGACY'):
+            print('行动创建时核对。提名相符、伙伴调查相符、仅对象相同、无对应提名、对象未确认',
+                  [total('SIHAI92 CREATE '+key) for key in
+                   ('nominated','partner','pair_only','outside','unresolved')])
+            for tag,label in (('MATCH','创建时相符'),('UNKNOWN','创建时关系未确认'),
+                              ('LEGACY','缺少创建标记，按旧逻辑观察')):
+                print(label,'首个阶段、结案、取消（各自计数）',
+                      [total('SIHAI92 '+tag+' '+phase) for phase in ('chapter','finished','cancelled')])
+            print('军情缺口、安排复核、复核时有效、仍未知、新增暂缓',
+                  [total('SIHAI92 GAP '+key) for key in ('recorded','scheduled','current','still_unknown','deferred')])
+            print('相符只代表同一行动创建时符合提名。无法确认由哪个模组选中，结案也不保证取得情报。')
+        elif version=='0.80.11':
+            print('未见行动创建记录，不能确认创建时匹配或该补丁已加载。')
         if version=='0.80.11':
             for name in ('commercial shortlist','patron shortlist','demand accept scopes','demand decline scopes','same pair established'):
                 print('SIHAI91 SUBJECT '+name,total('SIHAI91 SUBJECT '+name))

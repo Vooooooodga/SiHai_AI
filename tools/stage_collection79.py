@@ -219,6 +219,8 @@ country_event = {
         guard_mercenary_end(game,entries)
         from trace_hive86 import prepare as trace_hive
         trace_hive(game,entries,order)
+    from prepare_operations92 import prepare as operation_receipts
+    operation_receipts(game,entries,order)
     if observer_test:
         need(trace_diplomacy and residence and dpe_fix, 'Observer profile requires full diagnostics')
         from observer_scenario85 import prepare as scenario
@@ -237,6 +239,8 @@ country_event = {
         with p.open('xb') as f:
             f.write(data)
         need(p.read_bytes()==data,'Readback failed')
+    from check_espionage_stack import check_receipts
+    check_receipts(dest/"mod/sihai_espionage",creation=True)
     effective(roots)
     manifest={'disabled_dlcs':[],'enabled_mods':order}
     for name in order:

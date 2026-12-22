@@ -86,6 +86,7 @@ END {
   if (/\. SIHAI (START |NATIVE RESUME )/) {
     start=draw=cast=plan=expose=queue=vote=stellar=ver=dpe=veto=cancelled=reversed=fork=clash=0
     master=""
+    created=proposed=partnerStart=unclear=gapCheck=freshReport=stillUnknown=deferred=matchEnd=legacyEnd=0
     nominate=matchFirst=matchFinish=otherFinish=matchedPeace=entered=urgent=edgeScored=0
     scheduled=small=commodore=normal=roster=shadow=crime=subj=fed=hive=machine=probe=blocked=baseline=review=pacts=empty=0
     segment++
@@ -95,6 +96,16 @@ END {
   if (/\. SIHAI REGISTER 0\.80\.11 first eligible AI$/) { registerAI=1; regDay=day }
   if (!segment) next
   last=day
+  if (/\. SIHAI92 CREATE /) created++
+  if (/\. SIHAI92 CREATE nominated /) proposed++
+  if (/\. SIHAI92 CREATE partner /) partnerStart++
+  if (/\. SIHAI92 CREATE unresolved /) unclear++
+  if (/\. SIHAI92 MATCH finished /) matchEnd++
+  if (/\. SIHAI92 LEGACY finished$/) legacyEnd++
+  if (/\. SIHAI92 GAP scheduled /) gapCheck++
+  if (/\. SIHAI92 GAP current /) freshReport++
+  if (/\. SIHAI92 GAP still_unknown /) stillUnknown++
+  if (/\. SIHAI92 GAP deferred /) deferred++
   if (/\. SIHAI78 COVERT nominated$/) nominate++
   if (/\. SIHAI86 COVERT matched chapter$/) matchFirst++
   if (/\. SIHAI86 COVERT matched finished$/) matchFinish++
@@ -145,7 +156,12 @@ END {
     if (!(small && commodore && normal && roster)) print "预设条件未全部确认，请先暂停核对。"
   }
   printf "战时状态写入 %d，紧急状态写入 %d，具名议和回执 %d，边疆评分 %d。\n",entered,urgent,matchedPeace,edgeScored
-  printf "谍报提名 %d，吻合阶段 %d，吻合结束 %d，其他结束 %d。吻合不代表行动由四海发起。\n",nominate,matchFirst,matchFinish,otherFinish
+  printf "六类行动提名 %d，吻合阶段 %d，吻合结束 %d，其他结束 %d。吻合不代表行动由四海发起。\n",nominate,matchFirst,matchFinish,otherFinish
+  if (created) {
+    printf "创建记录 %d，提名相符 %d，伙伴调查相符 %d，关系不明 %d，创建时相符且已结案 %d。\n",created,proposed,partnerStart,unclear,matchEnd
+    printf "军情复核安排 %d，复核时有效 %d，仍未知 %d，新暂缓 %d。军情来源可能另有其人。\n",gapCheck,freshReport,stillUnknown,deferred
+  } else print "未观察到行动创建，暂时无法确认创建回调。"
+  if (legacyEnd) printf "另有 %d 条结案缺少创建标记，按旧规则核对。\n",legacyEnd
   printf "潜伏者评估 %d，未满足条件合计 %d（可重叠），DPE 基线 %d，附庸审查 %d。\n",probe,blocked,baseline,review
   printf "签约回调 %d，四海协议菜单无选项 %d。两类记录相互独立。\n",pacts,empty
   printf "最近一局，最后四海记录 %s，最后主状态记录 %s。\n",last,(master ? master : "无")

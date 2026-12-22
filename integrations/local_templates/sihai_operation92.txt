@@ -1,0 +1,101 @@
+namespace = sihaioperation92
+
+# Called by the selected operations in the merged profile only. Check
+# ownership on the operation itself, never on the action's starbase target.
+espionage_operation_event = {
+    id = sihaioperation92.1
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        sh78_related = yes
+        NOR = {
+            has_espionage_operation_flag = sh92_checked
+            has_espionage_operation_flag = sh78_seen
+            has_espionage_operation_flag = sh86_matched
+            has_espionage_operation_flag = sh79_observed
+        }
+    }
+    immediate = {
+        if = {
+            limit = { sh86_link = yes }
+            # Consume a matching proposal once. Do not mark chapter one as seen.
+            sh86_observe = yes
+            # Only a real knowledge gap at creation can earn a later review.
+            if = {
+                limit = {
+                    has_espionage_type = operation_gather_information
+                    OR = {
+                        has_espionage_operation_flag = sh86_matched
+                        has_espionage_operation_flag = sh79_observed
+                    }
+                    owner = {
+                        has_communications = root.spynetwork.target
+                        NOT = { sh_trend_fresh = { PEER = root.spynetwork.target INTEL = relative_fleet } }
+                    }
+                }
+                set_espionage_operation_flag = sh92_gap@root.spynetwork.target
+                log = "SIHAI92 GAP recorded [Root.Owner.GetName]"
+            }
+            if = {
+                limit = { has_espionage_operation_flag = sh86_matched }
+                spynetwork.target = { log = "SIHAI92 CREATE nominated [Root.Owner.GetName] / [This.GetName]" }
+            }
+            else_if = {
+                limit = { has_espionage_operation_flag = sh79_observed }
+                spynetwork.target = { log = "SIHAI92 CREATE partner [Root.Owner.GetName] / [This.GetName]" }
+            }
+            else_if = {
+                limit = {
+                    owner = {
+                        OR = {
+                            AND = { has_country_flag = sh78_window has_country_flag = sh86_peer@root.spynetwork.target }
+                            AND = { has_country_flag = sh79_partner has_country_flag = sh79_peer@root.spynetwork.target }
+                        }
+                    }
+                }
+                spynetwork.target = { log = "SIHAI92 CREATE pair_only [Root.Owner.GetName] / [This.GetName]" }
+            }
+            else = { spynetwork.target = { log = "SIHAI92 CREATE outside [Root.Owner.GetName] / [This.GetName]" } }
+        }
+        else = {
+            set_espionage_operation_flag = sh92_unknown
+            log = "SIHAI92 CREATE unresolved [Root.Owner.GetName]"
+        }
+        # Even an unrelated start must not consume a later nomination.
+        set_espionage_operation_flag = sh92_checked
+    }
+}
+
+# A later current report may come from a different source. Do not credit
+# the operation, infer deception, or alter the target's trust.
+country_event = {
+    id = sihaioperation92.2
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        sh_028_active = yes
+        exists = from
+        from = { is_country_type = default }
+        has_communications = from
+    }
+    immediate = {
+        if = {
+            limit = { sh_trend_fresh = { PEER = from INTEL = relative_fleet } }
+            log = "SIHAI92 GAP current [Root.GetName] / [From.GetName]"
+        }
+        else = {
+            log = "SIHAI92 GAP still_unknown [Root.GetName] / [From.GetName]"
+            if = {
+                limit = {
+                    NOR = {
+                        has_country_flag = sh79_defer@from
+                        has_country_flag = sh_cancel@from
+                        has_country_flag = sh_empty@from
+                    }
+                }
+                set_timed_country_flag = { flag = sh79_defer@from days = 540 }
+                log = "SIHAI92 GAP deferred [Root.GetName] / [From.GetName]"
+            }
+        }
+    }
+}
