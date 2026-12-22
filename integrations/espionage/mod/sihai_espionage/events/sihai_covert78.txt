@@ -15,6 +15,10 @@ country_event = {
         # not identify a cause. The diagnostics never grant permission.
         if = {
             limit = { sh78_funded = yes }
+            if = {
+                limit = { sh88_hostile_reserve = no }
+                log = "SIHAI88 COVERT inquiry budget only"
+            }
             set_timed_country_flag = { flag = sh79_annual days = 350 }
             random_spynetwork = {
                 limit = {
@@ -138,9 +142,9 @@ country_event = {
         else_if = {
             limit = {
                 OR = {
-                    has_resource = { type = influence amount < 300 }
-                    has_resource = { type = energy amount < 800 }
-                    has_monthly_income = { resource = energy value < 12 }
+                    has_resource = { type = influence amount < 271 }
+                    has_resource = { type = energy amount < 400 }
+                    has_monthly_income = { resource = energy value < 8 }
                 }
             }
             log = "SIHAI86 COVERT skipped budget"

@@ -153,9 +153,9 @@ def prepare(entries, order):
     patched=original
     for reason,probe in (
         ('budget', """
-            if = { limit = { has_resource = { type = influence amount < 300 } } log = "SIHAI87 BUDGET influence" }
-            if = { limit = { has_resource = { type = energy amount < 800 } } log = "SIHAI87 BUDGET energy" }
-            if = { limit = { has_monthly_income = { resource = energy value < 12 } } log = "SIHAI87 BUDGET income" }"""),
+            if = { limit = { has_resource = { type = influence amount < 271 } } log = "SIHAI87 BUDGET influence" }
+            if = { limit = { has_resource = { type = energy amount < 400 } } log = "SIHAI87 BUDGET energy" }
+            if = { limit = { has_monthly_income = { resource = energy value < 8 } } log = "SIHAI87 BUDGET income" }"""),
         ('no_candidate', """
                 if = { limit = { sh79_clear = no } log = "SIHAI87 POST occupied" }
                 else_if = { limit = { NOT = { any_envoy = { has_envoy_task = { task = none } has_envoy_cooldown = no } } } log = "SIHAI87 POST unavailable" }

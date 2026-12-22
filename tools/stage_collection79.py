@@ -161,6 +161,13 @@ def stage(game,ws,dest,political=False,dpe_fix=False,residence=None,trace_diplom
     for part in parts:
         for name,s in part.items():
             entries['mod/sihai_local80/'+name]=s.encode('utf-8')
+    # In this profile the CCO AI variant pays the same spy power as the
+    # human variant. Recheck that cost both at nomination and at execution.
+    gate='mod/sihai_espionage/common/scripted_triggers/sihai_covert78.txt'
+    old=b'has_available_spy_power >= 26'
+    need(entries[gate].count(old)==1 and old in entries[gate].split(b'sh78_envoy = {',1)[1],
+         'Review private CCO discredit cost')
+    entries[gate]=entries[gate].replace(old,b'has_available_spy_power >= 50')
     mask=private_readiness(ws/WORKSHOP['Stellar'])
     need(not (mask.keys() & paths),'Duplicate Stellar readiness provider')
     for name,script in mask.items():

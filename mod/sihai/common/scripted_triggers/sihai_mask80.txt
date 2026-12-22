@@ -51,7 +51,28 @@ sh_mask80_stellar = {
 # partnership while preparing reserves. Revalidate the pact for both budget
 # providers. PREV is the owner, even if the budget caller has another ROOT.
 sh_mask87_direction = {
+    # A domestic window cannot outlive its named contact or silently
+    # convert into an unrelated mandate if the national direction changes.
     OR = {
+        NOT = { has_country_flag = sh_mask88_bound }
+        has_country_flag = sh_aim31_home
+    }
+    OR = {
+        AND = {
+            has_country_flag = sh_aim31_home
+            has_country_flag = sh_mask88_intent
+            OR = {
+                has_country_flag = sh_mask88_bound
+                AND = {
+                    NOT = { has_country_flag = sh_mask80_orders }
+                    timed_flag_days_left = { flag = sh_mask88_intent value > 180 }
+                }
+            }
+            any_neighbor_country = {
+                prev = { has_country_flag = sh_mask88_contact@prev }
+                sh_mask88_public = yes
+            }
+        }
         has_country_flag = sh_aim31_edge
         has_country_flag = sh_aim31_exchange
         AND = {
@@ -70,6 +91,27 @@ sh_mask87_direction = {
                     NOT = { has_closed_borders = prev }
                 }
             }
+        }
+    }
+}
+
+# THIS is a neighbour and PREV is the observer, on nomination and recheck.
+# A positive opinion or open border alone does not establish cooperation.
+sh_mask88_public = {
+    is_country_type = default
+    has_communications = prev
+    NOR = {
+        is_in_federation_with = prev
+        is_hostile = prev
+        has_closed_borders = prev
+    }
+    prev = {
+        has_communications = prev
+        NOT = { has_closed_borders = prev }
+        OR = {
+            has_commercial_pact = prev
+            has_research_agreement = prev
+            has_non_aggression_pact = prev
         }
     }
 }

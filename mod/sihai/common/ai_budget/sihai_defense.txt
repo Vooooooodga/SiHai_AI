@@ -175,7 +175,7 @@ sihai_mask_food_buffer = {
     resource = food
     type = expenditure
     category = buffer
-    potential = { has_global_flag = sh_runtime40_ready sh_mode30_civil = yes country_uses_bio_ships = yes sh_mask45_save = yes }
+    potential = { has_global_flag = sh_runtime40_ready NOT = { has_country_flag = sh_stellar79 } sh_mode30_civil = yes country_uses_bio_ships = yes sh_mask45_save = yes }
     weight = { weight = 0.08 }
 }
 sihai_mask_alloy_ships = {

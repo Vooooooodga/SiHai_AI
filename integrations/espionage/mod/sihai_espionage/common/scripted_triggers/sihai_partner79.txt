@@ -78,8 +78,12 @@ sh79_interest = {
     $PEER$ = { has_communications = prev }
     has_communications = $PEER$
     is_neighbor_of = $PEER$
+    # A stale report is a reason to verify, never proof of current weakness.
+    OR = {
+        NOT = { has_intel = { who = $PEER$ intel = relative_fleet } }
+        has_stale_intel = { who = $PEER$ intel = relative_fleet }
+    }
     NOR = {
-        has_intel = { who = $PEER$ intel = relative_fleet }
         has_country_flag = sh79_defer@$PEER$
         has_country_flag = sh_cancel@$PEER$
         has_country_flag = sh_empty@$PEER$

@@ -65,13 +65,27 @@ def budgets_and_plans(stellar):
     common=set(ours.values()) & set(theirs.values())
     need(not ours.keys() & theirs.keys(),'Same-key budget override needs review')
     need((len(ours),len(theirs),len(common))==(64,56,17),'Changed budget inventory')
+    # Category overlap undercounts indirect competition for resources.
+    # Preserve only explicit diplomatic bids, never an influence-wide exemption.
+    diplomacy={
+        'sihai_inquiry_reserve':'operations',
+        'sihai_plan_council':'resolutions',
+        'sihai_plan_negotiation':'agreement_proposals',
+        'sihai_plan_claims':'claims',
+    }
+    for key,category in diplomacy.items():
+        need(ours.get(key)==('influence','expenditure',category) and ours[key] not in common,
+             'Review exclusive influence responsibility: '+key)
     checked=set()
     for key,body in rows(read(CORE,BUDGET)):
-        gate(body,ours[key] in common,key)
+        gate(body,key not in diplomacy,key)
         checked.add(key)
-    blocked=sum(v in common for v in ours.values())
-    need(checked==ours.keys() and blocked==37,'Unexpected active budget set')
-    print('Budget: 64 Sihai vs 56 Stellar, 17 shared resource/type/category tuples, 37 excluded, 27 retained.')
+    shared={k for k,v in ours.items() if v in common}
+    delegated=set(ours)-set(diplomacy)
+    need(checked==ours.keys() and len(delegated)==60 and len(shared)==37
+         and shared<=delegated, 'Unexpected active budget set')
+    print('Budget: 64 Sihai vs 56 Stellar, 17 shared resource/type/category tuples, '
+          '60 excluded (all 37 shared plus 23 indirect), four diplomatic bids retained.')
     theirs={name for name,_ in rows(read(stellar,PLANS))}
     plans=rows(read(CORE,PLANS))
     need(len(theirs)==6 and {k for k,_ in plans}==theirs,'Changed plan keys')

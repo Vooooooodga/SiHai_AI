@@ -636,6 +636,44 @@ country_event = {
                 set_timed_country_flag = { flag = sh_progress_pact days = 165 }
                 log = "SIHAI85 PACT reciprocal research passage observed"
             }
+            # .149 handles negotiated access. A research partner already
+            # open in both directions never needs that negotiation. Require
+            # actual reciprocal use, not just the pact or seeing a visitor.
+            if = {
+                limit = {
+                    is_difficulty > 2
+                    has_country_flag = sh_study_seen
+                    sh_ratify79_clear = { PEER = from }
+                    sh_rep70_renew = { PEER = from }
+                    NOT = { sh_transit83_veto = { PEER = from } }
+                    NOR = {
+                        has_country_flag = sh_ratify88_rest@from
+                        has_country_flag = sh_gap35@from
+                        has_country_flag = sh_route39_repair@from
+                        has_country_flag = sh_route39_repeat@from
+                        has_country_flag = sh_conf39_private@from
+                        sh_hurt28_unresolved = { PEER = from }
+                    }
+                }
+                if = {
+                    limit = {
+                        any_owned_fleet = {
+                            is_controlled_by = root
+                            is_cloaked = no
+                            is_disabled = no
+                            is_in_combat = no
+                            OR = { is_ship_class = shipclass_science_ship is_ship_class = shipclass_constructor }
+                            exists = solar_system
+                            solar_system = { is_within_borders_of = from }
+                        }
+                    }
+                    set_timed_country_flag = { flag = sh_ratify88_passage@from days = 360 }
+                    set_timed_country_flag = { flag = sh_ratify88_rest@from days = 1800 }
+                    log = "SIHAI88 RATIFY reciprocal passage submitted"
+                    sh_ratify79 = { PEER = from }
+                }
+                else = { log = "SIHAI88 RATIFY outbound use unconfirmed" }
+            }
             # Ensign can observe only. The direct .142 use of this evidence
             # still requires difficulty > 3 and a fresh check of this peer.
             if = {

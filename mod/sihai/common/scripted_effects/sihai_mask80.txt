@@ -43,6 +43,34 @@ sh_mask80_prepare = {
             limit = { has_country_flag = sh_aim31_lab }
             log = "SIHAI87 MASK research partnership"
         }
+        if = {
+            limit = { has_country_flag = sh_aim31_home }
+            set_timed_country_flag = { flag = sh_mask88_bound days = 180 }
+            log = "SIHAI88 MASK deferred domestic approved"
+        }
         log = "SIHAI80 MASK preparation window opened"
+    }
+    # A failed annual readiness check may leave a proposal only. Even a
+    # solvent domestic planner must see the partner again at a later review.
+    # No budget, evidence, exposure or paid action follows from intent alone.
+    else_if = {
+        limit = {
+            sh_mask80_ready = yes
+            sh_mode30_civil = yes
+            NOR = {
+                has_country_flag = sh_mask88_intent
+                has_country_flag = sh_mask80_orders
+                has_country_flag = sh_mask45_low
+                has_country_flag = sh_mask45_surge
+            }
+        }
+        random_neighbor_country = {
+            limit = { sh_mask88_public = yes }
+            prev = {
+                set_timed_country_flag = { flag = sh_mask88_contact@prev days = 720 }
+                set_timed_country_flag = { flag = sh_mask88_intent days = 720 }
+                log = "SIHAI88 MASK public pact intent"
+            }
+        }
     }
 }

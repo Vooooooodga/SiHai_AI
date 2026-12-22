@@ -6,9 +6,12 @@ sh78_funded = {
     is_at_war = no
     is_subject = no
     is_running_espionage_operation = no
-    has_resource = { type = influence amount >= 300 }
-    has_resource = { type = energy amount >= 800 }
-    has_monthly_income = { resource = energy value >= 12 }
+    # Gather costs 20 influence plus 4 monthly energy in EED. Keep >250
+    # after the base cost, double the upkeep and retain a reserve. This
+    # cannot fund an empty operation budget or bypass native availability.
+    has_resource = { type = influence amount >= 271 }
+    has_resource = { type = energy amount >= 400 }
+    has_monthly_income = { resource = energy value >= 8 }
     sh_runway_short = no
     sh_deficit = no
     sh_mode30_alarm = no
@@ -48,8 +51,12 @@ sh78_pair = {
 }
 # A treaty partner can be watched. An active truce of friendship is not an
 # opening for sabotage. Attribution or an actual dispute is required.
+# Every hostile bid crosses this gate twice, first at snapshot and again
+# at selection. More resources later cannot add a missing snapshot bid.
 sh78_dispute = {
     owner = {
+        sh88_hostile_reserve = yes
+        NOT = { has_truce = prev.target }
         NOR = {
             has_non_aggression_pact = prev.target
             has_research_agreement = prev.target
@@ -62,6 +69,11 @@ sh78_dispute = {
         }
     }
 }
+sh88_hostile_reserve = {
+    has_resource = { type = influence amount >= 300 }
+    has_resource = { type = energy amount >= 800 }
+    has_monthly_income = { resource = energy value >= 12 }
+}
 sh78_probe = {
     is_spynetwork_level >= 10
     has_available_spy_power >= 10
@@ -72,7 +84,10 @@ sh78_probe = {
             has_country_flag = sh_cancel@prev.target
             has_country_flag = sh_empty@prev.target
         }
-        NOT = { has_intel = { who = prev.target intel = relative_fleet } }
+        OR = {
+            NOT = { has_intel = { who = prev.target intel = relative_fleet } }
+            has_stale_intel = { who = prev.target intel = relative_fleet }
+        }
         OR = {
             has_rival = prev.target
             has_claim = prev.target
@@ -108,6 +123,7 @@ sh78_tech = {
     sh78_dispute = yes
     owner = {
         has_intel = { who = prev.target intel = intel_tech_relative_power }
+        NOT = { has_stale_intel = { who = prev.target intel = intel_tech_relative_power } }
         NOT = { has_country_flag = cannot_steal_enigmatic_tech@prev.target }
         # Independent research motives do not borrow the war mandate.
         OR = { has_country_flag = sh_aim31_lab has_valid_civic = civic_technocracy sh78_objective = yes }

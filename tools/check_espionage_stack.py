@@ -117,10 +117,16 @@ def check_muster(core, adapter):
            'OR = { has_country_flag = sh_aim31_lab has_valid_civic = civic_technocracy sh78_objective = yes }')
     for name in ('infiltrate','industry'):
         expect(gate(name), 'has_available_spy_power >= 50 sh78_muster = yes')
-    expect(gate('funded'), 'has_resource = { type = influence amount >= 300 }',
+    expect(gate('funded'), 'has_resource = { type = influence amount >= 271 }',
+           'has_resource = { type = energy amount >= 400 }',
+           'has_monthly_income = { resource = energy value >= 8 }',
+           'sh_runway_short = no sh_deficit = no sh_mode30_alarm = no')
+    expect(section(adapter,'common/scripted_triggers/sihai_covert78.txt','sh88_hostile_reserve'),
+           'has_resource = { type = influence amount >= 300 }',
            'has_resource = { type = energy amount >= 800 }',
            'has_monthly_income = { resource = energy value >= 12 }')
-    expect(gate('dispute'), 'NOR = { has_non_aggression_pact = prev.target has_research_agreement = prev.target has_commercial_pact = prev.target }',
+    expect(gate('dispute'), 'owner = { sh88_hostile_reserve = yes NOT = { has_truce = prev.target }',
+           'NOR = { has_non_aggression_pact = prev.target has_research_agreement = prev.target has_commercial_pact = prev.target }',
            'OR = { has_rival = prev.target has_country_flag = sh_incoming_claim@prev.target sh_attribution = { PEER = prev.target } }')
     expect(gate('envoy'), 'is_spynetwork_level >= 50 has_available_spy_power >= 26',
            'NOT = { has_spynetwork_flag = recently_discredited_envoy } sh78_dispute = yes',
@@ -128,6 +134,10 @@ def check_muster(core, adapter):
            'owner = { is_galactic_community_member = yes NOT = { has_truce = prev.target } '
            'OR = { has_country_flag = sh_aim31_exchange has_valid_civic = civic_shadow_council '
            'has_valid_civic = civic_cutthroat_politics AND = { has_valid_civic = civic_diplomatic_corps has_rival = prev.target } } }')
+    for who,body in [('prev.target',gate('probe')),('$PEER$',section(adapter,'common/scripted_triggers/sihai_partner79.txt','sh79_interest'))]:
+        expect(body,'OR = { NOT = { has_intel = { who = '+who+' intel = relative_fleet } } '
+               'has_stale_intel = { who = '+who+' intel = relative_fleet } }')
+    expect(gate('tech'),'NOT = { has_stale_intel = { who = prev.target intel = intel_tech_relative_power } }')
     spare = section(adapter, 'common/scripted_triggers/sihai_partner79.txt', 'sh79_post_spare')
     expect(spare, 'sh_dispatch_available = yes OR = { NOT = { any_active_first_contact = { always = yes } } '
            'count_envoy = { count >= 2 limit = { has_envoy_task = { task = none } has_envoy_cooldown = no } } }')
@@ -157,6 +167,9 @@ def check_receipts(adapter):
                                           if key.endswith('_event')]
     expect(annual, 'limit = { sh78_funded = yes }', 'flag = sh79_annual days = 350',
            'flag = sh86_peer@prev.target days = 120')
+    expect(annual, 'limit = { sh88_hostile_reserve = no }',
+           'has_resource = { type = influence amount < 271 } has_resource = { type = energy amount < 400 } '
+           'has_monthly_income = { resource = energy value < 8 }')
     expect(annual, 'sh79_clear = yes NOT = { has_country_flag = sh79_partner } sh79_post_spare = yes } '
            'random_relation = { limit = { NOT = { is_same_value = root } '
            'root = { sh79_interest = { PEER = prev } NOT = { any_envoy = { has_envoy_task = { task = spy_network target = prevprev } } } } }')
@@ -269,6 +282,9 @@ def audit(game, workshop):
             if left & right:
                 print('Overlap',a,b,field,len(left & right),sorted(left & right)[:12])
     data={k:{f:read(p,f) for f in [STRATEGIES,POLICIES,OPS]} for k,p in roots.items()}
+    gather = [body for key,body in rows(data['EED'][OPS]) if key=='operation_gather_information']
+    if len(gather)!=1 or price(gather[0])!=[20,10] or 'upkeep = { energy = 4 }' not in ' '.join(gather[0].split()):
+        raise ValueError('Review EED gather operation costs')
     smear = [body for key,body in rows(data['CCO'][OPS]) if key=='operation_discredit_envoy_ai']
     if len(smear)!=1 or price(smear[0])!=[75,26]:
         raise ValueError('Review CCO envoy operation costs')

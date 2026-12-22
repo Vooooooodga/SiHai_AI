@@ -139,8 +139,15 @@ def delay_forms(scripts, events):
                 args = [dict(ARG.findall(b)) for k,b,d in calls if d and k == outer]
                 require(args, 'No callers for ' + outer)
                 if outer == 'sh_ratify79':
-                    require(sorted(a.get('PEER','') for a in args)==['$ALLY$','from'],
-                            'Review aid and access ratification bindings')
+                    study=' '.join(event_bodies(scripts).get('sihaiwater.159','').split())
+                    extra='sh_ratify88_passage@from' in study
+                    if extra:
+                        require(study.count('sh_ratify79 = { PEER = from }')==1 and
+                                study.index('flag = sh_ratify88_passage@from days = 360') <
+                                study.index('sh_ratify79 = { PEER = from }'),
+                                'Review bilateral evidence before ratification')
+                    require(sorted(a.get('PEER','') for a in args)==['$ALLY$','from']+(['from'] if extra else []),
+                            'Review aid, access and reciprocal study ratification bindings')
                     allies=[dict(ARG.findall(b))['ALLY'] for k,b,d in calls if d and k=='sh_aid28_recognise']
                     require(sorted(allies)==['from','root'] and ' '.join(data.split())==
                             'id = sihaiwater.7901 days = 75 scopes = { from = $PEER$ }',
@@ -843,6 +850,7 @@ def check(require_upgrade=False, candidate=None, baseline_version=None):
         ('0.80.4 candidate', 'e115f12'),
         ('0.80.5 candidate', 'd4b7853'),
         ('0.80.6 candidate', '3b41c70'),
+        ('0.80.7 candidate', 'f16cfea'),
     ]
     failed = []
     checked = 0

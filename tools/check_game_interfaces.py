@@ -1111,7 +1111,7 @@ def check_reports(base, local, events, links, ids, docs):
         'Review local-only session and enrollment')
     stellar_gate = 'NOT = { has_country_flag = sh_stellar79 } '
     for name,(resource,category,weight) in local45.items():
-        guard = stellar_gate if category == 'ships' else ""
+        guard = stellar_gate
         key = 'sihai_local45_'+name
         expect(budget[key] == (
             f'resource = {resource} type = expenditure category = {category} '
@@ -1129,14 +1129,10 @@ def check_reports(base, local, events, links, ids, docs):
                'sh_local45_danger = no sh_local45_short = no')), 'Review local-only priority order')
     budget = {key:rule for key,rule in budget.items()
               if key not in {'sihai_local45_'+name for name in local45}}
-    # Only shared budget pairs yield to Stellar. Validate this gate before
-    # comparing eligibility mirrors, which intentionally omit the common gate.
-    shared79 = {
-        'minerals': {'planets','stations','colonies','armies'},
-        'alloys': {'ships','ship_upgrades','buffer','megastructures','colonies','starbases','megastructures_habitat'},
-        'food': {'ships','ship_upgrades','colonies','armies'},
-        'energy': {'colonies'}, 'consumer_goods': {'colonies'},
-    }
+    # Stellar owns economic spending by purpose, even if its budget
+    # happens to be denominated in a different resource.
+    diplomacy88 = {'sihai_inquiry_reserve':'operations','sihai_plan_council':'resolutions',
+                   'sihai_plan_negotiation':'agreement_proposals','sihai_plan_claims':'claims'}
     delegated = set()
     for key, rule in budget.items():
         potentials = [compact(b) for k,b,d in blocks(rule) if k == 'potential' and not d]
@@ -1144,18 +1140,18 @@ def check_reports(base, local, events, links, ids, docs):
                'Missing single runtime gate '+key)
         gate = potentials[0]
         resource,category = (re.search(r'\b'+field+r' = (\w+)', rule)[1] for field in ('resource','category'))
-        if category in shared79.get(resource,set()):
+        if key not in diplomacy88:
             delegated.add(key)
             expect(gate.startswith('has_global_flag = sh_runtime40_ready '+stellar_gate)
                    and rule.count('sh_stellar79') == 1, 'Missing Stellar budget guard '+key)
         else:
-            expect('sh_stellar79' not in rule, 'Unexpected Stellar budget guard '+key)
+            expect('sh_stellar79' not in rule and resource == 'influence' and category == diplomacy88[key], 'Review diplomatic authority '+key)
         if key == 'sihai_science_reserve':
             expect('sh_bill_safe = yes' in gate and 'sh_mode30_build = yes' in triggers['sh_bill_safe']
                    and 'sh_bill41_aligned = yes' in triggers['sh_bill_safe'], 'Science reserve lost project or state gate')
         else:
             expect('sh_mode30_' in gate, 'Missing state gate '+key)
-    expect(len(delegated) == 35, 'Review delegated budget count')
+    expect(len(delegated) == 56, 'Review delegated budget count')
     expect(len(budget) == 60, 'Review new budget permissions')
     for key, rule in budget.items():
         if 'sh_dispatch28_budget' in rule:
@@ -1218,7 +1214,7 @@ def check_reports(base, local, events, links, ids, docs):
            and 'factor = 0 sh_margin79_contracted = no } modifier = { factor = 0 sh_quote67_reserve = yes }' in bodies[195]
            and 'flag = sh_withheld@from days = 1080 } from = { country_event = { id = sihaiwater.197 days = 8 scopes = { from = root } } }'
            in bodies[195], 'Review supplier withdrawal receipt')
-    print('Stellar budget guards:',len(delegated),'native and 2 fallback. Two stance options and three supplier decisions checked.')
+    print('Stellar budget guards:',len(delegated),'native and 4 fallback. Two stance options and three supplier decisions checked.')
     # Each additional bid must exclude every eligible predecessor, including
     # when the immediately preceding one was itself excluded.
     ranks = """sihai_muster30_alloys sihai_plan_aid_alloys sihai_ready sihai_dispatch_alloys sh_refit28_build_alloys sihai_mask_alloy_ships

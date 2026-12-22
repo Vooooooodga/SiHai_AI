@@ -20,6 +20,20 @@ sh_ratify79_clear = {
 sh_ratify80_evidence = {
     OR = {
         has_country_flag = sh_aid28_proven@$PEER$
+        # Re-check the same treaty and public access on the hearing date.
+        # Enter PEER once, then PREV is always the observer.
+        AND = {
+            has_country_flag = sh_ratify88_passage@$PEER$
+            has_research_agreement = $PEER$
+            NOT = { has_closed_borders = $PEER$ }
+            $PEER$ = { NOT = { has_closed_borders = prev } }
+            NOR = {
+                has_country_flag = sh_gap35@$PEER$
+                has_country_flag = sh_route39_repair@$PEER$
+                has_country_flag = sh_route39_repeat@$PEER$
+                has_country_flag = sh_access_one@$PEER$
+            }
+        }
         # Optional petition evidence. Resolve PEER before changing scope.
         # No optional trigger or event is required by the standalone core.
         AND = {

@@ -13,7 +13,7 @@ MASTER = re.compile(r'^SIHAI MASTER (?:develop|mobilize|war|recover|emergency)\b
 
 
 # Keep descriptor recognition and the casting requirement in sync.
-CAST_VERSIONS = tuple(f'0.80.{patch}' for patch in range(2, 8))
+CAST_VERSIONS = tuple(f'0.80.{patch}' for patch in range(2, 9))
 VERSIONS = ('0.79.0','0.80.0','0.80.1') + CAST_VERSIONS
 
 
@@ -96,7 +96,7 @@ def last_campaign(game, version):
         print(tag, total(tag))
     # Never infer an outcome from another stage or assign an observed
     # third-party operation to us without a matching acknowledgement.
-    if version in ('0.80.6','0.80.7'):
+    if version in ('0.80.6','0.80.7','0.80.8'):
         stages = {
             '边疆': ('86 EDGE admitted','86 EDGE scored',' PRIORITY frontier'),
             '谍报': ('78 COVERT nominated','86 COVERT matched chapter','86 COVERT matched finished'),
@@ -108,6 +108,10 @@ def last_campaign(game, version):
             values=[total('SIHAI'+tag) for tag in tags]
             absent=[tag.strip() for tag,n in zip(tags,values) if not n]
             print(label,values,'缺少记录',absent or '无')
+        if version=='0.80.8':
+            for name in ('MASK public pact intent','MASK deferred domestic approved','COVERT inquiry budget only',
+                         'RATIFY reciprocal passage submitted','RATIFY outbound use unconfirmed'):
+                print(name, total('SIHAI88 '+name))
         print('无匹配的谍报结案单列',total('SIHAI86 COVERT unmatched finished'))
     deadline = (start[0]+50, *start[1:])
     span = bool(fresh and not reversal and last_master and last_master >= deadline)

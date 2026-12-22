@@ -3,7 +3,7 @@ sihai_plan_commercial = {
     resource = trade
     type = expenditure
     category = trade
-    potential = { has_global_flag = sh_runtime40_ready
+    potential = { has_global_flag = sh_runtime40_ready NOT = { has_country_flag = sh_stellar79 }
         sh_firm65_only = yes
         NOR = { has_country_flag = sh_sponsor65_choice has_country_flag = sh_office28_branch }
         sh_mode30_build = yes sh_active = yes is_nomadic = no has_country_flag = sh_plan_live has_country_flag = sh_bill_firm sh_bill_safe = yes has_resource = { type = trade amount > 2500 } sh_office28_invest = no
@@ -22,7 +22,7 @@ sihai_plan_sponsor = {
     resource = trade
     type = expenditure
     category = colonies
-    potential = { has_global_flag = sh_runtime40_ready
+    potential = { has_global_flag = sh_runtime40_ready NOT = { has_country_flag = sh_stellar79 }
         has_country_flag = sh_sponsor65_choice
         has_country_flag = sh_sponsor65_live
         sh_mode30_build = yes
@@ -80,14 +80,14 @@ sihai_plan_customs = {
     resource = unity
     type = expenditure
     category = traditions
-    potential = { has_global_flag = sh_runtime40_ready sh_mode30_build = yes sh_active = yes is_nomadic = no has_country_flag = sh_plan_live has_country_flag = sh_bill_civic sh_bill_safe = yes NOT = { has_country_flag = sh_civic73_done } has_unlocked_all_traditions = no }
+    potential = { has_global_flag = sh_runtime40_ready NOT = { has_country_flag = sh_stellar79 } sh_mode30_build = yes sh_active = yes is_nomadic = no has_country_flag = sh_plan_live has_country_flag = sh_bill_civic sh_bill_safe = yes NOT = { has_country_flag = sh_civic73_done } has_unlocked_all_traditions = no }
     weight = { weight = 0.1 }
 }
 sihai_plan_staff = {
     resource = unity
     type = expenditure
     category = leaders
-    potential = { has_global_flag = sh_runtime40_ready sh_mode30_build = yes
+    potential = { has_global_flag = sh_runtime40_ready NOT = { has_country_flag = sh_stellar79 } sh_mode30_build = yes
         OR = {
             AND = { sh_active = yes is_nomadic = no has_country_flag = sh_plan_live has_country_flag = sh_bill_civic sh_bill_safe = yes NOT = { has_country_flag = sh_civic73_done } has_agenda_selected = no has_resource = { type = unity amount > 500 } }
             AND = {

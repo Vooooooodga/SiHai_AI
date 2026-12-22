@@ -76,7 +76,7 @@ sh_settle_outpost_influence = {
     resource = influence
     type = expenditure
     category = stations
-    potential = { has_global_flag = sh_runtime40_ready sh_mode30_build = yes
+    potential = { has_global_flag = sh_runtime40_ready NOT = { has_country_flag = sh_stellar79 } sh_mode30_build = yes
         sh_bill41_aligned = yes
         has_country_flag = sh_settle_funding
         has_country_flag = sh_settle_outpost
@@ -104,7 +104,7 @@ sh_settle_habitat_influence = {
     resource = influence
     type = expenditure
     category = megastructures_habitat
-    potential = { has_global_flag = sh_runtime40_ready sh_mode30_build = yes
+    potential = { has_global_flag = sh_runtime40_ready NOT = { has_country_flag = sh_stellar79 } sh_mode30_build = yes
         sh_bill41_aligned = yes
         has_country_flag = sh_settle_funding
         has_country_flag = sh_settle_habitat

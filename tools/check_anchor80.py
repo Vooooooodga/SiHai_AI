@@ -28,7 +28,7 @@ def check_reconnect(stock, actions, country, gates, effects):
         'sh_forget_stakes = { PEER = root }')
     reset = effects['sh_forget_stakes']
     peer_flags = {'sh_ratify79_'+name for name in ('hearing','vote','contract','partner','record')}
-    peer_flags.update(('sh_ratify80_archive','sh_read79','sh_watch79','sh_pause80'))
+    peer_flags.update(('sh_ratify88_passage','sh_ratify88_rest','sh_ratify80_archive','sh_read79','sh_watch79','sh_pause80'))
     for flag in peer_flags:
         has(gates['sh_contact_memory'],'has_country_flag = '+flag+'@$PEER$')
         has(reset,'remove_country_flag = '+flag+'@$PEER$')
@@ -125,7 +125,24 @@ def check(game):
         'has_country_flag = sh_route39_repair@from has_country_flag = sh_route39_repeat@from } } sh_ratify79 = { PEER = from }')
     has(effects['sh_aid28_recognise'],'flag = sh_aid28_proven@$ALLY$ days = 1800 } sh_ratify79 = { PEER = $ALLY$ }')
     source = ' '.join((folder(common/'scripted_effects')+' '+events).split())
-    expect(source.count('sh_ratify79 = { PEER = ')==2,'Unexpected basis for approval')
+    review = country[159]
+    has(review, 'has_country_flag = sh_study_peer@from',
+        'is_difficulty > 2 has_country_flag = sh_study_seen sh_ratify79_clear = { PEER = from } '
+        'sh_rep70_renew = { PEER = from } NOT = { sh_transit83_veto = { PEER = from } } '
+        'NOR = { has_country_flag = sh_ratify88_rest@from has_country_flag = sh_gap35@from '
+        'has_country_flag = sh_route39_repair@from has_country_flag = sh_route39_repeat@from',
+        'any_owned_fleet = { is_controlled_by = root is_cloaked = no is_disabled = no is_in_combat = no '
+        'OR = { is_ship_class = shipclass_science_ship is_ship_class = shipclass_constructor } '
+        'exists = solar_system solar_system = { is_within_borders_of = from } } } '
+        'set_timed_country_flag = { flag = sh_ratify88_passage@from days = 360 } '
+        'set_timed_country_flag = { flag = sh_ratify88_rest@from days = 1800 }',
+        'sh_ratify79 = { PEER = from }')
+    expect(review.index('from = { sh_open_science_peer = yes }') < review.index('flag = sh_ratify88_passage@from')
+           < review.index('sh_ratify79 = { PEER = from }'), 'Require actual study and use before approval')
+    has(gates['sh_ratify80_evidence'], 'has_country_flag = sh_ratify88_passage@$PEER$ '
+        'has_research_agreement = $PEER$ NOT = { has_closed_borders = $PEER$ } '
+        '$PEER$ = { NOT = { has_closed_borders = prev } }')
+    expect(source.count('sh_ratify79 = { PEER = ')==3,'Unexpected basis for approval')
     for credit in ('sh_credit35','sh_aid35_credit'):
         has(gates[credit],'sh_anchor79_credit = { PEER = $PEER$ }','has_country_flag = sh_d35_ready')
     has(source,'factor = 1.2 root = { NOT = { has_country_flag = sh_d35_ready } OR = { has_country_flag = sh_aid28_proven@from')
@@ -145,7 +162,7 @@ def check(game):
            'Gift evidence may not grant approval')
     print('Static checks only: five authorities, nine two-tier starting traits, ruler withdrawal, '
           'cautious veto, pair-specific reconnect, delayed vote cancellation, '
-          'two approval sources, hearing, eligibility and sampled gift episodes.')
+          'three core approval sources, hearing, eligibility and sampled gift episodes.')
 
 
 if __name__ == '__main__':
