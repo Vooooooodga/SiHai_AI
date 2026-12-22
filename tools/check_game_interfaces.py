@@ -1313,6 +1313,12 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
                 expect(mirror == gate[:len(gate)-len(suffix)],
                        'Eligibility mismatch '+key)
                 prior.append(name+' = yes')
+    expect(all('sh_stellar_owner89 = no' in triggers[t] for t in ('sh_industry_room','sh_policy36_production'))
+           and 'sh_policy36_production = yes' in triggers['sh_demobilize']
+           and 'sh_policy36_production = yes sh_industry_room = yes' in effects['sh_shift_industry']
+           and 'limit = { has_country_flag = sh_conversion sh_stellar_owner89 = yes } sh_end_conversion = yes remove_country_flag = sh_ind33_check' in bodies[70]
+           and bodies[70].index('sh_end_conversion = yes') < bodies[70].index('sh_arms35_review = yes'),
+           'Review Stellar production policy handoff')
     expect('has_country_flag = sh_conversion' in triggers['sh_demobilize']
            and 'sh_demobilize = yes' in bodies[14]
            and all('sh_ind33_pause days = 3600' in bodies[i] for i in (70,71))

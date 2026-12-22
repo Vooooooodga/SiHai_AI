@@ -61,6 +61,8 @@ def check_owners(base):
          and unique('sh_flank40_same').startswith('sh_envoy28_room=yes'),
          '特使撤回权限未移交')
     need(unique('sh_stellar_owner89') == 'stellarai_managed_empire=yes'
+         and unique('sh_policy36_production').startswith('sh_stellar_owner89=no')
+         and unique('sh_industry_room').startswith('sh_stellar_owner89=no')
          and 'stellarai_war_economy_sustainable=yes' in unique('sh_mask80_route'),
          '经济或秘密备战接口异常')
     need(unique('shv91_route') == 'always=yes', '附庸接口异常')

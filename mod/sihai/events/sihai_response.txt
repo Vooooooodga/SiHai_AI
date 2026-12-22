@@ -175,6 +175,14 @@ country_event = {
         sh_active = yes
     }
     immediate = {
+        # Retire only our own pre-handoff observations. Do not restore a
+        # policy, reset its cooldown or infer a failed conversion.
+        if = {
+            limit = { has_country_flag = sh_conversion sh_stellar_owner89 = yes }
+            sh_end_conversion = yes
+            remove_country_flag = sh_ind33_check
+            log = "SIHAI89 INDUSTRY delegated without policy change"
+        }
         sh_arms35_review = yes
         if = {
             limit = { has_country_flag = sh_conversion }
