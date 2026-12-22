@@ -24,6 +24,21 @@ sh97_pair = {
     has_communications = from
     NOR = { is_same_value = from is_at_war_with = from has_country_flag = sh_reset }
 }
+# Outbound only. The pair marker outlives cancellation, so it must
+# never veto a proposal by itself. Do not inspect FROM's private plans.
+# A live claim always selects the harm row. No calls to can_declare_war
+# or other diplomatic scores inside a diplomatic evaluation.
+sh97_muster = {
+    has_country_flag = sh_w30_committed
+    has_country_flag = sh_w30_window
+    NOT = { has_country_flag = sh_w30_hold }
+    sh_mode30_muster = yes
+    exists = from
+    has_country_flag = sh_w30_target@from
+    is_neighbor_of = from
+    has_claim = from
+    NOT = { has_truce = from }
+}
 sh97_harm = {
     OR = {
         sh_hurt28_unresolved = { PEER = from }
@@ -120,9 +135,16 @@ def treaty_scores(source, merged):
         tests=('sh97_harm = yes','sh97_harm = no sh97_caution = yes',
                'sh97_harm = no sh97_caution = no sh97_constructive = yes sh97_'+kind+' = yes')
         accept=propose=''
+        # Defensive proposals already have factor zero under a claim.
+        # Split the other harm rows without changing any acceptance score.
+        split=scores[0][1]!=0
+        if split:
+            propose+='\n        modifier = { factor = 0 sh97_pair = yes sh97_muster = yes }'
         for (points,factor),test in zip(scores,tests):
             gate='sh97_pair = yes '+test
             accept+='\n        modifier = { desc = SIHAI_PACT97_REASON add = '+str(points)+' '+gate+' }'
+            if split and test==tests[0]:
+                gate+=' sh97_muster = no'
             propose+='\n        modifier = { factor = '+str(factor)+' '+gate+' }'
         # No explicit base: use the same modifier-only form as the native
         # subject proposal. Preserve upstream acceptance and every legal test.
@@ -139,6 +161,6 @@ def treaty_scores(source, merged):
         restored=updated.replace(tail,'',1)
         if existing:
             restored=restored.replace(accept+'\n    ','',1)
-        need(restored==action and updated.count('sh97_pair = yes')==6,'Unexpected change '+name)
+        need(restored==action and updated.count('sh97_pair = yes')==6+int(split),'Unexpected change '+name)
         source=source.replace(action,updated,1)
     return source

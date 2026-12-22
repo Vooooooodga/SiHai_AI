@@ -90,13 +90,27 @@ def check(game, docs):
             'Missing standalone corporate preference')
     native=read(game,STOCK)
     require('root is recipient, from is actor' in native,'Review diplomatic roles')
+    muster=compact(block(treaties,'sh97_muster'))
+    require(muster==('sh97_muster={has_country_flag=sh_w30_committedhas_country_flag=sh_w30_window'
+                     'NOT={has_country_flag=sh_w30_hold}sh_mode30_muster=yesexists=from'
+                     'has_country_flag=sh_w30_target@fromis_neighbor_of=fromhas_claim=fromNOT={has_truce=from}}')
+            and 'has_claim=from' in compact(block(treaties,'sh97_harm')), 'Review bilateral mobilization scope')
     for kind in TREATIES:
         name='action_form_'+kind
         new=block(overlay[STOCK],name)
         require(block(new,'possible')==block(block(native,name),'possible'),'Changed treaty requirements')
         for field in ('should_ai_propose','ai_acceptance'):
             scoreset=compact(block(new,field))
-            require(scoreset.count('sh97_pair=yes')==3 and scoreset.count('sh97_harm=yes')==1
+            split=field=='should_ai_propose' and kind!='defensive_pact'
+            if split:
+                require('modifier={factor=0sh97_pair=yessh97_muster=yes}' in scoreset
+                        and 'sh97_harm=yessh97_muster=no' in scoreset and scoreset.count('sh97_muster=')==2,
+                        'Missing exclusive proposal veto '+kind)
+            else:
+                require('sh97_muster' not in scoreset,'Unexpected disclosure or redundant veto')
+                if field=='should_ai_propose':
+                    require('modifier={factor=0sh97_pair=yessh97_harm=yes}' in scoreset,'Defensive proposal veto')
+            require(scoreset.count('sh97_pair=yes')==3+int(split) and scoreset.count('sh97_harm=yes')==1
                     and scoreset.count('sh97_harm=nosh97_caution=yes')==1
                     and scoreset.count('sh97_harm=nosh97_caution=nosh97_constructive=yessh97_'+kind+'=yes')==1,
                     'Review treaty priority '+kind)

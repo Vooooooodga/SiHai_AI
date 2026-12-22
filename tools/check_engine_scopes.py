@@ -350,7 +350,8 @@ def score_entries(profile, base):
         groups[MERGED]={ACTION:[None]}
         if 'sh97_pair' in source(local/MERGED):
             from prepare_treaties97 import TREATIES
-            groups[MERGED].update({'action_form_'+key:[None]*6 for key in TREATIES})
+            groups[MERGED].update({'action_form_'+key:[None]*(6 if key=='defensive_pact' else 7)
+                                   for key in TREATIES})
     for path,items in groups.items():
         field='should_ai_propose' if path==MERGED else 'ai_weight'
         seen=set()
