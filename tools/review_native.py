@@ -5,7 +5,7 @@ from pathlib import Path
 import re
 
 LINE = re.compile(r'\[(\d+\.\d+\.\d+)\] Log effect, .*?\. SIHAI(39|44|50|71|72|73|74|75|76|77|78|79|80)? (.+)$')
-SESSION = re.compile(r'(?:START (0\.72\.[01]|0\.7[3456789]\.0|0\.80\.[0123]) single player|NATIVE RESUME (0\.72\.[01]|0\.7[3456789]\.0|0\.80\.[0123]))')
+SESSION = re.compile(r'(?:START (0\.72\.[01]|0\.7[3456789]\.0|0\.80\.[01234]) single player|NATIVE RESUME (0\.72\.[01]|0\.7[3456789]\.0|0\.80\.[01234]))')
 PACT = re.compile(r'PACT (?:signed (?:commercial|research|non_aggression|defensive|migration)|ended commercial)')
 STEP = set(("annual counting defence deferred direction_ended expired feasible forecast hold "
             "input_lapsed input_ready input_wait invested investment_busy jobs no_direction "

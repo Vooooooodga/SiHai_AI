@@ -600,7 +600,7 @@ def check_scopes(mod, docs, base):
         adapter=DEFAULT.parents[1]/'integrations/stellar/mod/sihai_stellar'
         data='\n'.join(source(f) for f in adapter.rglob('*.txt'))
         markers=set(re.findall(r'set_timed_country_flag\s*=\s*\{\s*flag\s*=\s*(sh_stellar79|sh_persona79_\w+)\s+days\s*=\s*45\s*\}',data))
-        expected={'sh_stellar79'}|{'sh_persona79_'+x for x in 'science trade bloc friend closed'.split()}
+        expected={'sh_stellar79'}|{'sh_persona79_'+x for x in 'science trade bloc friend closed honor hegemony profit'.split()}
         if markers!=expected or 'sh_persona79_refresh = yes' not in data:
             raise ValueError('Missing adapter writers')
         allowed.update(('country',m) for m in markers)

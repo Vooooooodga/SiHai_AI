@@ -21,6 +21,12 @@ country_event = {
                 is_at_war = no
                 NOT = { has_country_flag = sh_dpe79_rest }
                 OR = {
+                    # .37 marks the colony owner for ten years. Require a
+                    # prior clean reading even when upgrading a running save.
+                    AND = {
+                        has_country_flag = sh_dpe84_clear
+                        has_country_flag = cc_interspecies_genocide
+                    }
                     # cc_xeno_clashes.31 and its alternate militia outcomes.
                     AND = {
                         has_country_flag = cc_xeno_clashes_militia_formed
@@ -60,12 +66,26 @@ country_event = {
             # and return to normal. Do not write mode or budget here.
             set_timed_country_flag = { flag = sh_dpe79_shock days = 90 }
             set_timed_country_flag = { flag = sh_dpe79_rest days = 360 }
+            if = {
+                limit = {
+                    has_country_flag = sh_dpe84_clear
+                    has_country_flag = cc_interspecies_genocide
+                }
+                log = "SIHAI84 DPE interspecies crisis observed"
+            }
             log = "SIHAI79 DPE domestic shock \\[Root.GetName]"
         }
-        # Snapshot positive observations only. Never renew the upstream
+        # Snapshot the current reading. Never renew the upstream
         # flags: their 5-80 year durations must not lock the AI in recovery.
         remove_country_flag = sh_dpe79_baseline
         set_timed_country_flag = { flag = sh_dpe79_baseline days = 45 }
+        # Consume this edge even during war or cooldown. Never treat an
+        # ongoing incident as a fresh one when returning to peace.
+        remove_country_flag = sh_dpe84_clear
+        if = {
+            limit = { NOT = { has_country_flag = cc_interspecies_genocide } }
+            set_timed_country_flag = { flag = sh_dpe84_clear days = 45 }
+        }
         remove_country_flag = sh_dpe79_militia
         remove_country_flag = sh_dpe79_plot
         remove_country_flag = sh_dpe79_navy

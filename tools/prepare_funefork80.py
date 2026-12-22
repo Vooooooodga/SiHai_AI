@@ -214,6 +214,92 @@ def prepare(game,ws,existing=None):
     return out
 
 
+def policy84(entries,order):
+    """Bind only the private collection to verified FunEFork contract powers."""
+    prefix='mod/sihai_local80/'
+    roots=[name[:-4]+'/' for name in order]
+    need(roots[-1]==prefix and 'mod/local_2183551683/' in roots and
+         'mod/sihai_vassals/' in roots,'Missing private agreement providers')
+
+    def current(file,source):
+        owners=[root for root in roots if root+file in entries]
+        need(owners and owners[-1]==source,'Review policy provider: '+file)
+        return entries[source+file].decode('utf-8-sig')
+
+    # The allowed right belongs to the overlord, not the subject.
+    values=current(VALUES,prefix)
+    policy='subject_ver_policy_allowed'
+    govt='subject_ver_government_allowed'
+    for key in (policy,govt):
+        need('term='+key[:-8] in compact(block(values,key)), 'Review right: '+key)
+    need('country_event={id=veru_misc.2000}' in compact(block(values,policy)),
+         'Missing policy activation')
+    misc=current('events/veru_misc_events.txt',prefix)
+    actions=current('common/on_actions/veru_on_actions.txt','mod/local_2183551683/')
+    need('veru_misc.2000' in masked(block(actions,'on_five_year_pulse_country')),
+         'Changed policy alignment pulse')
+    align=[text for kind,text in top(masked(misc))
+           if kind=='country_event' and 'id=veru_misc.2000' in compact(text)]
+    need(len(align)==1 and 'has_policy_allowed=yes' in compact(align[0]),
+         'Review policy alignment event')
+    for name in ('diplomatic_stance','war_philosophy','first_contact_protocol','refugees'):
+        need(re.search(r'\bset_policy\s*=\s*\{\s*policy\s*=\s*'+name+r'\b',align[0]),
+             'Review aligned domain: '+name)
+
+    # Both reads start in the deciding country. A subject can itself own
+    # agreements. Never borrow the rights of one of its own dependents.
+    relation="""target = { is_same_value = prevprev }
+                    owner = { is_same_value = prevprev.overlord }"""
+    accord='common/scripted_triggers/sihai_accord.txt'
+    civil='common/scripted_effects/sihai_civil71.txt'
+    gates=current(accord,'mod/sihai/')
+    planner=current(civil,'mod/sihai/')
+    initial='sh_policy36_foreign = {'
+    limit=initial+"""
+    NOT = {
+        AND = {
+            is_subject = yes
+            exists = overlord
+            any_agreement = {
+                """+relation+"""
+                has_term_value = { term = subject_ver_policy value = subject_ver_policy_allowed }
+            }
+        }
+    }"""
+    score='if = { limit = { is_subject = yes } change_variable = { which = sh_c71_home value = 1 } }'
+    # Only a feasible home proposal. Replace the one-point subject bonus
+    # with two points once, even if the overlord controls both rights.
+    weighted="""if = {
+            limit = {
+                is_subject = yes
+                exists = overlord
+                has_monthly_loyalty < 0
+                OR = { is_democratic_authority = yes is_egalitarian = yes has_valid_civic = civic_parliamentary_system }
+                any_agreement = {
+                    """+relation+"""
+                    OR = {
+                        has_term_value = { term = subject_ver_policy value = subject_ver_policy_allowed }
+                        has_term_value = { term = subject_ver_government value = subject_ver_government_allowed }
+                    }
+                }
+            }
+            change_variable = { which = sh_c71_home value = 2 }
+            log = "SIHAI84 VER domestic priority considered"
+        }
+        else_"""+score
+    updates={}
+    for file,source,rule,old,new in (
+            (accord,gates,'sh_policy36_foreign',initial,limit),
+            (civil,planner,'sh_c71_regular',score,weighted)):
+        need(source.count(old)==1 and old in block(source,rule) and 'subject_ver_' not in source,
+             'Changed Sihai contract entry: '+rule)
+        result=source.replace(old,new,1)
+        need(names(result)==names(source) and new in block(result,rule),'Changed rule boundary: '+rule)
+        updates[prefix+file]=result.encode()
+    entries.update(updates)
+    print('FunEFork: four foreign policies yield to the current agreement, one domestic review adjustment.')
+
+
 def prune(source,key,condition,count):
     """Omit just the verified optional add-on branches, never entire events."""
     plain=masked(source)

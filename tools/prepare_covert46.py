@@ -217,6 +217,17 @@ def prepare(game, ws, with_dpe=False, stellar=False, dpe_fix=False):
         key=OPS+'/'+name
         files[key]=equalize(read(c,key))
     need(len(files)==11,'Unexpected operation count')
+    # Inspect the final pair prices, including replacements for AI variants.
+    active = dict(merged[OPS])
+    for key, data in files.items():
+        active[Path(key).name] = list(top(masked(data)))
+    costs = dict(rows(active))
+    for suffix, needed in (('gather_information',10),('steal_technology',40),
+            ('sabotage_starbase',45),('industrial_sabotage',50),
+            ('infiltrate_fleet_command_ai',50),('discredit_envoy_ai',50)):
+        value = price(costs.get('operation_'+suffix,''))
+        need(value and value[1]==needed and value[0]<=300, 'Review operation price: '+suffix)
+
     for source,name,size,count in [(p,'00_base_strategies',16677,2),(e,'00_war_strategies',5104,2),
                                    (e,'01_federation_members',10521,1)]:
         key=STRATEGIES+'/'+name+'.txt'
@@ -283,7 +294,7 @@ def main():
          for p in [game,ws,Path(__file__).resolve().parents[1]]),'Expected new private directory')
     dest.mkdir()
     pkg=dest/'mod/sihai_cost46'
-    desc='name="Sihai EED + CCO (private parity)"\nversion="0.80.3"\nsupported_version="4.6.2"\n'
+    desc='name="Sihai EED + CCO (private parity)"\nversion="0.80.4"\nsupported_version="4.6.2"\n'
     if args.stellar:
         desc=desc.replace('private parity','private parity + Stellar')
     if args.with_dpe:

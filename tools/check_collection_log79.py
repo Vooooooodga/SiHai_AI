@@ -21,6 +21,7 @@ def last_campaign(game, version):
     # the same date, discards all earlier evidence for this assessment.
     start = last = first_master = last_master = None
     marker = ''
+    segments = 0
     counts = Counter()
     reversal = False
     for line in game.splitlines():
@@ -30,6 +31,7 @@ def last_campaign(game, version):
         date = tuple(map(int, match.groups()[:3]))
         message = match[4].strip()
         if message.startswith(('SIHAI START ', 'SIHAI NATIVE RESUME ')):
+            segments += 1
             marker, start = message, date
             last = first_master = last_master = None
             counts.clear()
@@ -45,6 +47,8 @@ def last_campaign(game, version):
             last_master = date
         counts[message] += 1
 
+    if segments > 1:
+        print('同一进程出现多个战局起点。只描述最近一段，不作为独立新局验收。')
     fresh = marker == f'SIHAI START {version} single player'
     matched = fresh or marker == f'SIHAI NATIVE RESUME {version}'
     print('最近一局', marker or '缺少带日期的开局或读档记录', date_text(start),
@@ -64,7 +68,7 @@ def last_campaign(game, version):
     assigned = counts['SIHAI80 CAST assigned']
     print('秘密身份抽签完成', draws, '选中', assigned, '（读档不重抽）')
     draw_ok = True
-    if fresh and version in ('0.80.2','0.80.3'):
+    if fresh and version in ('0.80.2','0.80.3','0.80.4'):
         draw_ok = draws == 1 and assigned in (1, 2)
         if not draw_ok:
             print('缺少可验收的身份分配证据。抽签完成也可能没有合格候选。')
@@ -74,7 +78,9 @@ def last_campaign(game, version):
           counts['SIHAI79 PARTNER watched player proposed'],
           '已有人员提名（AI / 玩家）', counts['SIHAI79 PARTNER proposed staffed'],
           counts['SIHAI79 PARTNER watched player proposed staffed'])
-    for tag in ('SIHAI83 TRANSIT new pledge blocked','SIHAI VASSALS80 amendment reversed',
+    for tag in ('SIHAI84 VER domestic priority considered','SIHAI84 DPE interspecies crisis observed','SIHAI78 COVERT nominated',
+                'SIHAI78 COVERT observed finished','SIHAI78 COVERT observed cancelled',
+                'SIHAI83 TRANSIT new pledge blocked','SIHAI VASSALS80 amendment reversed',
                 'SIHAI79 ANCHOR verify','SIHAI79 ANCHOR unchanged','SIHAI79 PARTNER staffed at review',
                 'SIHAI79 COUNCIL','SIHAI79 DPE domestic shock','SIHAI VASSALS79','SIHAI VASSALS80',
                 'SIHAI MASK80','SIHAI80','SIHAI80 RATIFY democracy queued 75d',
@@ -95,7 +101,7 @@ def last_campaign(game, version):
         print('开局满 50 年后仍有 MASTER 记录', '是' if span else '未证实',
               '（所需日期至少为 '+date_text(deadline)+'）')
     print('MASTER 只记录状态切换，不能证明持续观察或连续运行。提名和备战也不证明行动完成。')
-    return matched and span and draw_ok
+    return segments == 1 and matched and span and draw_ok
 
 
 def report(user):
@@ -161,7 +167,7 @@ def report(user):
     if path.is_symlink() or not path.resolve().is_relative_to(user) or not path.is_file():
         raise ValueError('四海版本描述文件缺失或路径不安全')
     descriptor=path.read_text(encoding='utf-8-sig')
-    version=re.findall(r'(?m)^version="(0\.79\.0|0\.80\.[0123])"',descriptor)
+    version=re.findall(r'(?m)^version="(0\.79\.0|0\.80\.[01234])"',descriptor)
     if len(version)!=1:
         raise ValueError('Unknown test version')
     verified = last_campaign(text['game'],version[0])

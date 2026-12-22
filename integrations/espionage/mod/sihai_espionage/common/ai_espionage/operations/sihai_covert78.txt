@@ -1,36 +1,43 @@
+# Multipliers only. A blocked or unfunded option keeps zero weight.
 sh78_policy_probe = {
     weight = {
         base = 0
         modifier = { sh78_live = yes sh78_probe = yes weight = 20 }
+        modifier = { factor = 1.5 owner = { OR = { is_xenophobe = yes has_valid_civic = civic_police_state } } }
     }
 }
 sh78_policy_tech = {
     weight = {
         base = 0
         modifier = { sh78_live = yes sh78_tech = yes weight = 24 }
+        modifier = { factor = 1.75 owner = { OR = { has_valid_civic = civic_technocracy AND = { is_materialist = yes has_country_flag = sh_aim31_lab } } } }
     }
 }
 sh78_policy_muster = {
     weight = {
         base = 0
         modifier = { sh78_live = yes sh78_muster = yes weight = 42 }
+        modifier = { factor = 1.5 owner = { has_valid_civic = civic_distinguished_admiralty } }
     }
 }
 sh78_policy_industry = {
     weight = {
         base = 0
         modifier = { sh78_live = yes sh78_industry = yes weight = 26 }
+        modifier = { factor = 1.5 owner = { has_valid_civic = civic_nationalistic_zeal } }
     }
 }
 sh78_policy_infiltrate = {
     weight = {
         base = 0
         modifier = { sh78_live = yes sh78_infiltrate = yes weight = 45 }
+        modifier = { factor = 1.75 owner = { has_valid_civic = civic_shadow_council } }
     }
 }
 sh78_policy_envoy = {
     weight = {
         base = 0
         modifier = { sh78_live = yes sh78_envoy = yes weight = 36 }
+        modifier = { factor = 1.75 owner = { OR = { has_valid_civic = civic_diplomatic_corps has_valid_civic = civic_cutthroat_politics } } }
     }
 }

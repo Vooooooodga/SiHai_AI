@@ -259,6 +259,19 @@ def optional_events(roots, outputs):
     path='events/on_action_diplo.txt'
     s=read(eed,path,46259)
     s=replace(s,r'has_modifier = underground_railroad\b','always = no',1)
+    # on_system_lost: ROOT previous owner, FROM system, FROMFROM new owner.
+    # Only the original owner's country predicate is misplaced in this release.
+    loss=[(i,j) for k,kind,i,j in event_spans(s) if k=='onactiondiplo.1' and kind=='country_event']
+    need(len(loss)==1, 'Review system loss handler')
+    i,j=loss[0]
+    event=s[i:j]
+    need('original_owner_is@root' in event and event.count('is_nomadic = no')==2
+         and 'fromfrom = {\n\t\t\tis_nomadic = no' in event, 'Review owner guards')
+    old='\t\texists = fromfrom\n\t\tfrom = {\n\t\t\tis_nomadic = no\n'
+    need(event.count(old)==1 and old+'\t\t\tNOT = { has_star_flag = has_original_owner }' in event,
+         'Review original owner check')
+    event=event.replace(old,'\t\texists = fromfrom\n\t\tis_nomadic = no\n\t\tfrom = {\n')
+    s=s[:i]+event+s[j:]
     (start,end),=[(i,j) for k,_,i,j in event_spans(s) if k=='onactiondiplo.10']
     event=s[start:end]
     a=event.index('while = {')

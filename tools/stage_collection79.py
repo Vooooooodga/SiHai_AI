@@ -157,6 +157,9 @@ def stage(game,ws,dest,political=False,dpe_fix=False,residence=None):
     print('Private icon aliases:',len(prepare_icons(game,entries)))
     from prepare_locale80 import prepare as prepare_locale
     prepare_locale([game]+[ws/WORKSHOP[k] for k in stack],entries)
+    if political:
+        from prepare_funefork80 import policy84
+        policy84(entries,order)
     if residence:
         from prepare_residence82 import prepare as residence_trial
         residence_trial(game,entries,order,residence)

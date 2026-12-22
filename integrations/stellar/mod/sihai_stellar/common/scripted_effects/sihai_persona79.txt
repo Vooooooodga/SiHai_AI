@@ -1,6 +1,6 @@
 # Called only from the optional adapter in the managed AI country.
 # The expansion personalities are mutually exclusive. Discard the old
-# reading first, including when none of these five is selected any more.
+# reading first, including when none of these eight is selected any more.
 sh_persona79_refresh = {
     if = {
         limit = { sh_028_active = yes }
@@ -9,6 +9,9 @@ sh_persona79_refresh = {
         remove_country_flag = sh_persona79_bloc
         remove_country_flag = sh_persona79_trade
         remove_country_flag = sh_persona79_closed
+        remove_country_flag = sh_persona79_honor
+        remove_country_flag = sh_persona79_hegemony
+        remove_country_flag = sh_persona79_profit
         if = {
             limit = { years_passed < 41 is_at_war = no }
             if = {
@@ -30,6 +33,18 @@ sh_persona79_refresh = {
             else_if = {
                 limit = { has_ai_personality = expansionists_xenophobic_isolationists }
                 set_timed_country_flag = { flag = sh_persona79_closed days = 45 }
+            }
+            else_if = {
+                limit = { has_ai_personality = expansionists_honorbound_warriors }
+                set_timed_country_flag = { flag = sh_persona79_honor days = 45 }
+            }
+            else_if = {
+                limit = { has_ai_personality = expansionists_hegemonic_imperialists }
+                set_timed_country_flag = { flag = sh_persona79_hegemony days = 45 }
+            }
+            else_if = {
+                limit = { has_ai_personality = expansionists_ruthless_capitalists }
+                set_timed_country_flag = { flag = sh_persona79_profit days = 45 }
             }
         }
     }

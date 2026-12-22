@@ -35,6 +35,58 @@ def prepare(game, entries, order):
         need(n==count, 'Review optional block '+rel)
         put(rel,text)
 
+    # The stock observation chain can run on a hive. In the observed
+    # regression a new individualist ethic conflicts with gestalt status.
+    # Keep regression, rewards and cleanup, skip only this incompatible shift.
+    from prepare_eed80 import event_spans
+    source='events/strange_worlds_observation_events.txt'
+    need(not any(k.endswith('/'+source) for k in entries),'Review observation event ownership')
+    raw=read(game,source)
+    selected=[(i,j) for name,kind,i,j in event_spans(raw)
+              if name=='strange_worlds.3085' and kind=='country_event']
+    need(len(selected)==1,'Review observation regression handler')
+    i,j=selected[0]
+    evt=raw[i:j]
+    shift='shift_ethic = ethic_xenophobe'
+    need(evt.count(shift)==1 and evt.count('event_target:pre_ftl_country = {')==1
+         and '\t\t\t'+shift+'\n\t\t\tpre_ftl_regresses_one_age = yes' in evt
+         and evt.index('event_target:pre_ftl_country = {')<evt.index(shift),
+         'Review regression scope or order')
+    changed=evt.replace(shift,'if = { limit = { is_gestalt = no } '+shift+' }')
+    patched=raw[:i]+changed+raw[j:]
+    need([(k,t) for k,t,_,_ in event_spans(raw)]==[(k,t) for k,t,_,_ in event_spans(patched)],
+         'Observation events changed')
+    entries[PREFIX+source]=patched.encode('utf-8')
+    print('Private observation regression: keep gestalt ethics.')
+
+    # During the first day the old Base pool accepted owners that
+    # also met its removal test. Source only this gate from stock.
+    rel='buildings/zz_01_pop_assembly_undercoat_buildings'
+    local=get(rel)
+    vanilla=read(game,'common/buildings/01_pop_assembly_buildings.txt')
+    def pool_condition(src, key):
+        pools=[(i,j) for name,i,j in spans(src) if name=='building_spawning_pool']
+        need(len(pools)==1,'Review spawning pool provider')
+        start,end=pools[0]
+        begin=src.index('{',start,end)+1
+        parts=[(begin+i,begin+j) for name,i,j in spans(src[begin:end-1]) if name==key]
+        need(len(parts)==1, 'Review spawning pool condition: '+key)
+        a,b=parts[0]
+        return a,b,src[a:b]
+    def tokens(src, key):
+        return ''.join(masked(pool_condition(src,key)[2]).split())
+    normal='is_hive_empire=yesis_wilderness_empire=noNOT={has_origin=origin_progenitor_hive}'
+    need(tokens(local,'potential')=='potential={OR={days_passed=0owner?={'+normal+'}}}'
+         and tokens(vanilla,'potential')=='potential={exists=ownerowner={'+normal+'}}'
+         and tokens(local,'destroy_trigger')==tokens(vanilla,'destroy_trigger')
+         and tokens(vanilla,'destroy_trigger')=='destroy_trigger={exists=ownerowner={OR={is_hive_empire=nohas_origin=origin_progenitor_hive}}}',
+         'Review day-zero hive and progenitor rules')
+    left,right,_=pool_condition(local,'potential')
+    revised=local[:left]+pool_condition(vanilla,'potential')[2]+local[right:]
+    need(tokens(revised,'potential')==tokens(vanilla,'potential'),'Changed spawning pool gate')
+    put(rel,revised)
+    print('Local spawning pool eligibility aligned with stock owner checks.')
+
     change('zones/00_zones',r'^[ \t]*building_virtual_combat_arena[ \t]*\n')
     change('scripted_triggers/zz_job_undercoat_triggers',
            r'(?<=has_branch_office = yes\n)[ \t]*has_holding\s*=\s*\{\s*holding\s*=\s*building_black_market\s*owner\s*=\s*branch_office_owner\s*\}',

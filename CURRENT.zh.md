@@ -1,9 +1,7 @@
-# 四海 AI 0.80.3
+# 四海 AI 0.80.4
 
-本版统一新开境的性格限制，修正伙伴调查取消后的再次提名和附庸改约后的计时。仅完成静态检查。
+四海按思潮、政体和国民理念区分邻国的外交选择。这一版支持八种性格与 Stellar AI 的对应关系，按不同国民理念和可用渗透资源调整谍报行动优先级。附庸按现有协议让渡部分政策决定权。
 
-当前试玩包采用游戏内三层决策。已移除外置程序、日历命令和运行确认。长期目标、互斥主状态、项目验收都跟随游戏存档。
+Mac 合集已进入新局，仍有脚本错误。完整组合需要本地生成的适配文件，暂缓发布正式版。保留纯游戏内三层决策，无需外置程序。使用 DPE 与 Bug Fix、VER FunEFork，不加载旧 VER 和整份 Ariphaos。
 
-[试玩安装](FRIENDS.zh.md) · [行为变化](CHANGES_FOR_PLAYERS.md) · [架构与实测证据](research/NATIVE-080.zh.md) · [65 项需求](research/REQUIREMENTS.zh.md)
-
-**0.80.1 在加载期报错，未进入战局。0.80.2 的 Mac 隔离入口首次启动时游戏异常退出，调整路径后进入新局。加载时有 34 行工坊路径提示，局内有一次奢侈住所添加失败。最后一条四海记录为 2202.06.25，退出码 0，未通过 50 年验收。** 友好伙伴也会因边境利益、库存和政体作出不同选择。新增 [Stellar AI 协作](integrations/README.zh.md)，收到该国的月度更新后，四海暂停重叠的建设和预算判断。完整合集另需本机适配文件。当前组合改用 DPE 加 Bug Fix、VER FunEFork，不加载旧 VER 和整份 Ariphaos。[合集订阅的取舍](research/ECOSYSTEM.zh.md)
+[试玩安装](FRIENDS.zh.md) · [行为变化](CHANGES_FOR_PLAYERS.md) · [架构与实测证据](research/NATIVE-080.zh.md) · [65 项需求](research/REQUIREMENTS.zh.md) · [合集订阅的取舍](research/ECOSYSTEM.zh.md)

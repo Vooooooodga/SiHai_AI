@@ -17,7 +17,8 @@ HOOK = 'on_stellarai_strategic_refresh'
 FLAG = 'sh_stellar79'
 PROFILES = {'science':'erudite_explorers', 'friend':'fanatic_befrienders',
             'bloc':'federation_builders', 'trade':'peaceful_traders',
-            'closed':'xenophobic_isolationists'}
+            'closed':'xenophobic_isolationists', 'honor':'honorbound_warriors',
+            'hegemony':'hegemonic_imperialists', 'profit':'ruthless_capitalists'}
 
 
 def compact(body):
@@ -147,7 +148,8 @@ def hook(stellar,game):
     print('Monthly pulse -> .898 -> .904 -> nine fixed slots (days 2..26) -> .906 -> country hook -> 45-day refresh.')
 
 
-def personas(stellar):
+def personas(stellar,game):
+    stock={k for k,_ in rows(read(game,'common/personalities'))}
     upstream={k for k,_ in rows(read(stellar,'common/personalities'))}
     effect=one(source(ADAPTER,'common/scripted_effects/sihai_persona79.txt'),'sh_persona79_refresh')
     outer=one(effect,'if')
@@ -155,7 +157,7 @@ def personas(stellar):
     switch=one(outer,'if')
     contains(one(switch,'limit'),'years_passed < 41 is_at_war = no')
     branches=[b for k,b in top(switch) if k in ('if','else_if')]
-    need(len(branches)==5,'Changed personality branches')
+    need(len(branches)==len(PROFILES),'Changed personality branches')
     access=source(CORE,'common/scripted_triggers/sihai_persona79.txt')
     rest='\n'.join(source(CORE,p.relative_to(CORE)) for p in CORE.rglob('*.txt')
                    if p.name!='sihai_persona79.txt')
@@ -163,16 +165,30 @@ def personas(stellar):
     for tag,personality in PROFILES.items():
         alt='expansionists_'+personality
         flag='sh_persona79_'+tag
-        need(alt in upstream,'Missing personality '+alt)
+        need(personality in stock and personality in upstream and alt in upstream,
+             'Missing personality or opening variant: '+personality)
+        contains(one(access,'sh_style84_native'),'has_ai_personality = '+personality)
         contains(outer,'remove_country_flag = '+flag)
         need(any(compact(one(b,'limit'))=='has_ai_personality = '+alt and
                  compact(one(b,'set_timed_country_flag'))=='flag = '+flag+' days = 45' for b in branches),
              'Missing matching writer for '+alt)
         gate_name='sh_style79_'+tag
         contains(one(access,gate_name),'has_ai_personality = '+personality,
-                 'has_country_flag = '+flag+' is_at_war = no years_passed < 41')
+                 'has_country_flag = '+flag+' is_at_war = no years_passed < 41 sh_style84_native = no')
         contains(rest,gate_name+' = yes')
-    print('Five opening personalities: upstream definitions, timed aliases, peacetime guards and literal consumers present.')
+    court=one(source(CORE,'common/scripted_effects/sihai_competition79.txt'),'sh_court79')
+    choices=one(court,'random_list')
+    show=one(choices,'32')
+    contains(show,'modifier = { factor = 0 sh_show79 = no }',
+             'modifier = { factor = 0.5 has_country_flag = sh_bill_civic }',
+             'modifier = { factor = 1.4 sh_style79_honor = yes has_country_flag = sh_bill_civic }',
+             'modifier = { factor = 1.4 sh_style79_hegemony = yes has_country_flag = sh_bill_claim }',
+             'modifier = { factor = 0.6 sh_style79_profit = yes has_policy_flag = diplo_stance_cooperative '
+             'any_relation = { has_commercial_pact = root } }',
+             'sh_execute_stance = { STANCE = diplo_stance_belligerent }')
+    contains(one(choices,'28'),'modifier = { factor = 0 sh_retreat79 = no }')
+    contains(one(choices,'45'),'flag = sh_court79_rest days = 360')
+    print('Eight opening personalities: native definitions, timed aliases, guarded stance weights and consumers present.')
 
 
 ROUTE='common/scripted_triggers/sihai_mask80_route.txt'
@@ -249,7 +265,7 @@ def audit(game,ws):
     stellar=subscription(ws,'3610149307','0.21.8','v4.6.2')
     budgets_and_plans(stellar)
     hook(stellar,game)
-    personas(stellar)
+    personas(stellar,game)
     mask_paths(stellar)
     print('Static only. No guarantee of delivery, precedence, effective allocation, release or realized behavior.')
 

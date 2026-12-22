@@ -4,30 +4,63 @@
 sh_style79_science = {
     OR = {
         has_ai_personality = erudite_explorers
-        AND = { has_country_flag = sh_persona79_science is_at_war = no years_passed < 41 }
+        AND = { has_country_flag = sh_persona79_science is_at_war = no years_passed < 41 sh_style84_native = no }
     }
 }
 sh_style79_friend = {
     OR = {
         has_ai_personality = fanatic_befrienders
-        AND = { has_country_flag = sh_persona79_friend is_at_war = no years_passed < 41 }
+        AND = { has_country_flag = sh_persona79_friend is_at_war = no years_passed < 41 sh_style84_native = no }
     }
 }
 sh_style79_bloc = {
     OR = {
         has_ai_personality = federation_builders
-        AND = { has_country_flag = sh_persona79_bloc is_at_war = no years_passed < 41 }
+        AND = { has_country_flag = sh_persona79_bloc is_at_war = no years_passed < 41 sh_style84_native = no }
     }
 }
 sh_style79_trade = {
     OR = {
         has_ai_personality = peaceful_traders
-        AND = { has_country_flag = sh_persona79_trade is_at_war = no years_passed < 41 }
+        AND = { has_country_flag = sh_persona79_trade is_at_war = no years_passed < 41 sh_style84_native = no }
     }
 }
 sh_style79_closed = {
     OR = {
         has_ai_personality = xenophobic_isolationists
-        AND = { has_country_flag = sh_persona79_closed is_at_war = no years_passed < 41 }
+        AND = { has_country_flag = sh_persona79_closed is_at_war = no years_passed < 41 sh_style84_native = no }
+    }
+}
+sh_style79_honor = {
+    OR = {
+        has_ai_personality = honorbound_warriors
+        AND = { has_country_flag = sh_persona79_honor is_at_war = no years_passed < 41 sh_style84_native = no }
+    }
+}
+sh_style79_hegemony = {
+    OR = {
+        has_ai_personality = hegemonic_imperialists
+        AND = { has_country_flag = sh_persona79_hegemony is_at_war = no years_passed < 41 sh_style84_native = no }
+    }
+}
+sh_style79_profit = {
+    OR = {
+        has_ai_personality = ruthless_capitalists
+        AND = { has_country_flag = sh_persona79_profit is_at_war = no years_passed < 41 sh_style84_native = no }
+    }
+}
+
+# A native personality may return before the next refresh. Do not let
+# a previous expansion personality stack with the current native one.
+sh_style84_native = {
+    OR = {
+        has_ai_personality = erudite_explorers
+        has_ai_personality = fanatic_befrienders
+        has_ai_personality = federation_builders
+        has_ai_personality = peaceful_traders
+        has_ai_personality = xenophobic_isolationists
+        has_ai_personality = honorbound_warriors
+        has_ai_personality = hegemonic_imperialists
+        has_ai_personality = ruthless_capitalists
     }
 }

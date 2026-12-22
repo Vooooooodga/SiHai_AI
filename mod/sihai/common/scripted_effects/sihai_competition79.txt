@@ -8,6 +8,19 @@ sh_court79 = {
             modifier = { factor = 1.5 has_valid_civic = civic_distinguished_admiralty }
             modifier = { factor = 1.25 has_valid_civic = civic_citizen_service }
             modifier = { factor = 0.5 has_country_flag = sh_bill_civic }
+            # A civic bill can pass sh_show79 only in response to a
+            # neighbouring rival's own claim. Honour softens the 0.5
+            # domestic discount, while hegemons favour funded claims.
+            modifier = { factor = 1.4 sh_style79_honor = yes has_country_flag = sh_bill_civic }
+            modifier = { factor = 1.4 sh_style79_hegemony = yes has_country_flag = sh_bill_claim }
+            # Commercial ties make abandoning cooperation costly even
+            # when the local rival is not one of our trading partners.
+            modifier = {
+                factor = 0.6
+                sh_style79_profit = yes
+                has_policy_flag = diplo_stance_cooperative
+                any_relation = { has_commercial_pact = root }
+            }
             sh_execute_stance = { STANCE = diplo_stance_belligerent }
         }
         28 = {

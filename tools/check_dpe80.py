@@ -27,9 +27,55 @@ HOOKS = {
 }
 
 
+def check_clash(game, workshop, dpe, base_overlay):
+    """Verify the DPE-only and installed DPE + Bug Fix routes independently."""
+    profiles = [(dpe, base_overlay)]
+    fix = workshop/'3804350662'
+    if fix.is_dir():
+        from prepare_dpefix80 import prepare as fixed
+        profiles.append((fix, fixed(game, workshop)))
+
+    for top, overlay in profiles:
+        def active(path):
+            if path in overlay:
+                return overlay[path]
+            return read(top if (top/path).is_file() else dpe, path)
+
+        hooks = active('common/on_actions/dpe_event_init_on_actions.txt')
+        need(any(not depth and k=='on_yearly_pulse_country' and 'dpe_init.1008' in body
+                 for k,body,depth in blocks(masked(hooks))), 'Missing DPE conflict callback')
+        source = masked(active('events/zz_dpe_event_initializer.txt'))
+        init = [compact(body) for key,body,depth in blocks(source) if not depth
+                and key=='country_event' and re.match(r'\s*id\s*=\s*dpe_init\.1008\b',body)]
+        need(len(init)==1 and 'carrier_event={id=cc_xeno_clashes.1days=' in init[0]
+             and 'is_ai=no' not in init[0],
+             'Review DPE conflict eligibility')
+        clashes = masked(active('events/cc_xeno_clashes.txt'))
+        writers = [(key,compact(body)) for key,body,depth in blocks(clashes)
+                   if not depth and 'flag=cc_interspecies_genocideyears=' in compact(body)]
+        need(len(writers)==1 and writers[0][0]=='carrier_event'
+             and writers[0][1].startswith('id=cc_xeno_clashes.37title=')
+             and 'owner={set_timed_country_flag={flag=cc_interspecies_genocideyears=10}}'
+             in writers[0][1] and 'kill_pop_group=' in writers[0][1],
+             'Review DPE crisis scope or severity')
+
+    repo = Path(__file__).resolve().parents[1]
+    adapter = compact(read(repo,'integrations/politics/mod/sihai_politics/events/sihai_politics79.txt'))
+    need('has_country_flag=sh_dpe79_baselineis_at_war=noNOT={has_country_flag=sh_dpe79_rest}'
+         'OR={AND={has_country_flag=sh_dpe84_clearhas_country_flag=cc_interspecies_genocide}' in adapter
+         and 'remove_country_flag=sh_dpe84_clearif={limit={NOT={has_country_flag=cc_interspecies_genocide}}'
+         'set_timed_country_flag={flag=sh_dpe84_cleardays=45}}' in adapter
+         and adapter.count('set_timed_country_flag={flag=sh_dpe79_shockdays=90}')==1
+         and 'set_timed_country_flag={flag=sh_dpe79_restdays=360}' in adapter,
+         'Review DPE crisis baseline and recovery window')
+    print('Verified owner-scoped interspecies crisis signal in', len(profiles), 'DPE profiles.')
+
+
 def audit(game, workshop, docs):
     overlay = prepare(game,workshop)
     dpe = workshop/'1227620643'
+
+    check_clash(game, workshop, dpe, overlay)
 
     def top(folder):
         files = {f.relative_to(dpe).as_posix() for f in (dpe/folder).glob('*.txt')}
