@@ -76,7 +76,15 @@ def check(game):
     check_reconnect(stock,actions,country,gates,effects)
     # New discretionary decisions must agree. Pending commitments have
     # their own review rules and must not inherit a new veto on upgrade.
-    has(gates['sh_transit83_veto'], 'OR = { sh_anchor79_limit = { PEER = $PEER$ } sh_reserve79 = { PEER = $PEER$ } }')
+    # The target remains reserved during a funding hold, but an orphaned
+    # marker cannot block a new agreement after withdrawal or expiry.
+    expect(gates['sh_muster_peer'] == (
+        'has_country_flag = sh_w30_committed has_country_flag = sh_w30_window exists = $PEER$ '
+        'has_country_flag = sh_w30_target@$PEER$ is_neighbor_of = $PEER$ has_claim = $PEER$ '
+        'NOT = { has_truce = $PEER$ }'), 'Review bilateral commitment')
+    has(effects['sh_w30_cancel'], 'remove_country_flag = sh_w30_window', 'remove_country_flag = sh_w30_committed')
+    has(gates['sh_ratify79_clear'], 'NOR = { sh_muster_peer = { PEER = $PEER$ }')
+    has(gates['sh_transit83_veto'], 'OR = { sh_muster_peer = { PEER = $PEER$ } sh_anchor79_limit = { PEER = $PEER$ } sh_reserve79 = { PEER = $PEER$ } }')
     veto = 'sh_transit83_veto = { PEER = from }'
     has(gates['sh_access_candidate'], 'root = { NOT = { sh_transit83_veto = { PEER = prev } } }')
     has(gates['sh_appeal48_open'], 'NOT = { '+veto+' }')

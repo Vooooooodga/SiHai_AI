@@ -99,9 +99,9 @@ def check(game, docs):
     native=read(game,STOCK)
     require('root is recipient, from is actor' in native,'Review diplomatic roles')
     muster=compact(block(treaties,'sh97_muster'))
-    require(muster==('sh97_muster={has_country_flag=sh_w30_committedhas_country_flag=sh_w30_window'
-                     'NOT={has_country_flag=sh_w30_hold}sh_mode30_muster=yesexists=from'
-                     'has_country_flag=sh_w30_target@fromis_neighbor_of=fromhas_claim=fromNOT={has_truce=from}}')
+    guard_path=CORE/'common/scripted_triggers/sihai_competition79.txt'
+    guard=compact(block(guard_path.read_text(encoding='utf-8-sig'),'^sh_muster_peer'))
+    require(muster==guard.replace('sh_muster_peer','sh97_muster').replace('$PEER$','from')
             and 'has_claim=from' in compact(block(treaties,'sh97_harm')), 'Review bilateral mobilization scope')
     for kind in TREATIES:
         name='action_form_'+kind

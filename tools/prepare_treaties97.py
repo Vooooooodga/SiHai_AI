@@ -26,13 +26,13 @@ sh97_pair = {
 }
 # Outbound only. The pair marker outlives cancellation, so it must
 # never veto a proposal by itself. Do not inspect FROM's private plans.
+# Mirror sh_muster_peer inline for older 0.80.11 cores. A funding hold
+# does not release the selected neighbour.
 # A live claim always selects the harm row. No calls to can_declare_war
 # or other diplomatic scores inside a diplomatic evaluation.
 sh97_muster = {
     has_country_flag = sh_w30_committed
     has_country_flag = sh_w30_window
-    NOT = { has_country_flag = sh_w30_hold }
-    sh_mode30_muster = yes
     exists = from
     has_country_flag = sh_w30_target@from
     is_neighbor_of = from

@@ -5,6 +5,7 @@ sh_ratify79_clear = {
     exists = $PEER$
     has_communications = $PEER$
     NOR = {
+        sh_muster_peer = { PEER = $PEER$ }
         is_same_value = $PEER$
         is_at_war_with = $PEER$
         has_rival = $PEER$

@@ -47,10 +47,24 @@ sh_reserve79 = {
     }
 }
 
+# Country scope. A stock warning pauses spending, not the selected target.
+# The bilateral flag can outlive cancellation. Never read the peer's plans
+# or call war eligibility from diplomacy. No lock during scouting.
+sh_muster_peer = {
+    has_country_flag = sh_w30_committed
+    has_country_flag = sh_w30_window
+    exists = $PEER$
+    has_country_flag = sh_w30_target@$PEER$
+    is_neighbor_of = $PEER$
+    has_claim = $PEER$
+    NOT = { has_truce = $PEER$ }
+}
+
 # Only discretionary NEW access, from the deciding country's point of view.
 # Never re-evaluate a pending promise or unilaterally close an existing grant.
 sh_transit83_veto = {
     OR = {
+        sh_muster_peer = { PEER = $PEER$ }
         sh_anchor79_limit = { PEER = $PEER$ }
         sh_reserve79 = { PEER = $PEER$ }
     }
