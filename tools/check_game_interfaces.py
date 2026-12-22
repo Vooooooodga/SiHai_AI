@@ -1741,13 +1741,27 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
            'Do not redraw or reschedule the deferred pair')
     for key in ('sh_aim31_clear','sh_mode30_enter','sh_reopen','sh_role65_review','sh_retire28'):
         pieces(effects[key],'remove_country_flag = sh_w98_wait')
-    pieces(bodies[125],'sh_mask80_prepare = yes if = { limit = { NOT = { has_country_flag = sh_mask80_orders } } sh_mask99_nominate = yes')
+    pieces(bodies[125],'if = { limit = { sh_mask81_slot = yes } sh_mask80_prepare = yes }',
+           'if = { limit = { NOT = { has_country_flag = sh_mask80_orders } } sh_mask99_nominate = yes }')
+    pieces(triggers['sh_mask81_slot'],'sh_mode30_civil = yes sh_urgent_front = no sh_task290_busy = no',
+           'NOR = { has_country_flag = sh_mask80_orders has_country_flag = sh_mask81_rest has_country_flag = sh_n71_hearing has_country_flag = sh_n71_committed '
+           'has_country_flag = sh_review47_pending has_country_flag = sh_input74_wait has_country_flag = sh_plan_live '
+           'has_country_flag = sh_debate sh_risk46 = { MONTHS = 12 } AND = { is_difficulty > 3 sh_risk46 = { MONTHS = 24 } }')
+    pieces(triggers['sh_bill_ready'],'NOT = { has_country_flag = sh_mask80_orders }')
+    pieces(triggers['sh_national71_free'],'NOR = { has_country_flag = sh_mask80_orders has_country_flag = sh_n71_committed')
+    pieces(effects['sh_mask80_prepare'],'flag = sh_mask80_record days = 720 } set_timed_country_flag = { flag = sh_mask81_rest days = 540 }')
+    expect('sh_mask81_rest' not in effects['sh_mask99_nominate'], 'No cooldown on an unfunded intent')
+    meeting = bodies[125]
+    expect(meeting.index('sh_mobilize = yes') < meeting.index('else_if = { limit = { sh_mode30_muster = yes }')
+           < meeting.index('else_if = { limit = { has_country_flag = sh_mask80_orders }')
+           < meeting.index('sh_input74_mandate = yes') < meeting.index('sh_bill_ready = yes'),
+           'Emergency and defence before covert orders, covert orders before new civil bills')
     pieces(effects['sh_mask99_nominate'],'random_neighbor_country = { limit = { sh_mask88_public = yes }',
            'flag = sh_mask88_contact@prev days = 720','flag = sh_mask99_wait days = 190',
            'id = sihaiwater.9901 days = 180 scopes = { from = prev }')
     pieces(bodies[9901],'remove_country_flag = sh_mask99_wait','exists = from is_neighbor_of = from',
            'has_country_flag = sh_mask88_contact@from from = { sh_mask88_public = yes }',
-           'sh_mode30_civil = no','sh_task290_busy = yes','sh_risk46 = { MONTHS = 24 }',
+           'OR = { sh_mask80_ready = no sh_mask81_slot = no }',
            'sh_mask80_prepare = yes if = { limit = { has_country_flag = sh_mask80_orders }')
     expect(all(k not in bodies[9901]+effects['sh_mask80_prepare'] for k in
                ('random_neighbor_country','country_event =','sh_mask99_nominate')),

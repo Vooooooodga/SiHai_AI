@@ -605,6 +605,8 @@ sh_bill41_aligned = {
 }
 
 sh_bill_ready = {
+    # Includes .554 and any older pending first vote.
+    NOT = { has_country_flag = sh_mask80_orders }
     # A cancelled plan still has a pending day-150 event. Do not let that
     # callback observe a successor with the same type of bill.
     NOR = { has_country_flag = sh_n71_committed has_country_flag = sh_n71_callback }

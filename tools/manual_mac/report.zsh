@@ -90,6 +90,7 @@ END {
     waitEnd=released=resumed=closedCase=withdrawn=0
     bids100=paired100=lost100=noted100=open100=void100=0
     staffed=requests=readyNow=partnerEnd=0
+    masked81=yield81=navy81=income81=energy81=material81=0
     edgePost=obsoletePost=readyPost=blockedPost=absentPost=0
     objectives=ships=bound=wins=losses=launch81=held81=resume81=stop81=expired81=0
     wait980=wait981=wait982=wait983=wait984=wait985=0
@@ -173,6 +174,12 @@ END {
   if (/\. SIHAI85 SETUP common_ground$/) fed++
   if (/\. SIHAI85 SETUP hive$/) hive++
   if (/\. SIHAI85 SETUP machine$/) machine++
+  if (/\. SIHAI81 MASK annual exclusive$/) masked81++
+  if (/\. SIHAI81 MASK annual preempted$/) yield81++
+  if (/\. SIHAI85 MASK stock capacity$/) navy81++
+  if (/\. SIHAI85 MASK stock income$/) income81++
+  if (/\. SIHAI85 MASK stock energy$/) energy81++
+  if (/\. SIHAI85 MASK stock hulls$/) material81++
   if (/\. SIHAI85 MASK reviewed$/) probe++
   if (/\. SIHAI85 MASK blocked /) blocked++
   if (/\. SIHAI85 DPE baseline$/) baseline++
@@ -243,6 +250,7 @@ END {
   printf "Stellar 启用或恢复 %d，政治冲击 %d，附庸改约后 90 天核验 %d。\n",stellar,dpe,ver
   printf "拒绝新通行承诺 %d，关联伙伴调查取消 %d，附庸复核撤销 %d。\n",veto,cancelled,reversed
   printf "附庸政局自主评估 %d，严重族群冲突 %d。\n",fork,clash
+  printf "秘密备战占用年度议程 %d，让位或冷却 %d。未满足的条件可重叠，舰容 %d、能源收入 %d、能源库存 %d、造舰材料或其收入 %d。\n",masked81,yield81,navy81,income81,energy81,material81
   printf "合作意向 %d，半年复查中断 %d，伙伴失效 %d，其他事务优先 %d，准备不足 %d，复查批准 %d。所有秘密备战窗口内首次观察到本国军舰完工 %d，不能推断下单原因。\n",maskIntent,watch990,watch991,watch992,watch993,watch994,watch995
   printf "抽签完成 %d，选中 %d，秘密备战计划 %d，曝光 %d。\n",draw,cast,plan,expose
   if (!(start && registerAI)) print "未确认本版新局和 AI 登记。"

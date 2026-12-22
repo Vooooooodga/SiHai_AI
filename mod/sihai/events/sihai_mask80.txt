@@ -49,13 +49,7 @@ country_event = {
                 limit = {
                     OR = {
                         sh_mask80_ready = no
-                        sh_mode30_civil = no
-                        sh_mode30_alarm = yes
-                        sh_urgent_front = yes
-                        sh_task290_busy = yes
-                        has_country_flag = sh_n71_hearing
-                        has_country_flag = sh_mask80_orders
-                        AND = { is_difficulty > 3 sh_risk46 = { MONTHS = 24 } }
+                        sh_mask81_slot = no
                     }
                 }
                 log = "SIHAI99 MASK preempted"

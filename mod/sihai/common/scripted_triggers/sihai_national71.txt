@@ -27,6 +27,7 @@ sh_national71_free = {
         }
     }
     NOR = {
+        has_country_flag = sh_mask80_orders
         has_country_flag = sh_n71_committed
         has_country_flag = sh_n71_hearing
         has_country_flag = sh_i72_wait

@@ -39,6 +39,9 @@ sh_mask80_prepare = {
         set_timed_country_flag = { flag = sh_mask80_orders days = 180 }
         remove_country_flag = sh_mask80_record
         set_timed_country_flag = { flag = sh_mask80_record days = 720 }
+        # A funded bid yields the next regular annual slot. Neither
+        # historical evidence nor the cooldown can authorize spending.
+        set_timed_country_flag = { flag = sh_mask81_rest days = 540 }
         if = {
             limit = { has_country_flag = sh_aim31_lab }
             log = "SIHAI87 MASK research partnership"

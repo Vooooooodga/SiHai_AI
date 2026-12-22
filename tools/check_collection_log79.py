@@ -110,6 +110,10 @@ def last_campaign(game, version):
             values=[total('SIHAI'+tag) for tag in tags]
             absent=[tag.strip() for tag,n in zip(tags,values) if not n]
             print(label,values,'缺少记录',absent or '无')
+        if total('SIHAI85 MASK stock') or total('SIHAI81 MASK'):
+            print('潜伏者年度让位、独占本轮议程',total('SIHAI81 MASK annual preempted'),total('SIHAI81 MASK annual exclusive'))
+            print('储备检查未满足项，可重叠', {k:total('SIHAI85 MASK stock '+k) for k in
+                  ('danger','rebuild','stage','capacity','income','energy','consumption','other','hulls')})
         if total('SIHAI85 RATIFY'):
             print('民主制收到履约记录及通过资格检查',total('SIHAI85 RATIFY democratic recipient'),total('SIHAI85 RATIFY democratic eligible'))
         if total('SIHAI81 RATIFY'):

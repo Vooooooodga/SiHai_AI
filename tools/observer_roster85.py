@@ -1,7 +1,7 @@
 """Local 4.6.2 diagnostic overlay. No save access or AI/economy overrides."""
 import re
 
-from prepare_dpe46 import need, read, masked, compact
+from prepare_dpe46 import need, read, masked, compact, block
 from prepare_owners80 import PREFIX, spans
 
 # Keep identifiers, home systems, species and government prerequisites.
@@ -123,6 +123,16 @@ def prepare(game, entries, order):
                            ('availability','stellar','reserves','shipyard','busy','commitments','direction','neighbour')):
         test=gate[m.start():end].strip()
         probes.append(trace('NOT = { '+test+' }','MASK blocked '+label))
+    # Reuse the actual stock conditions rather than copying thresholds.
+    # Failed components can overlap. No new sampling outside a review.
+    stock=block(entries['mod/sihai/common/scripted_triggers/sihai_campaign.txt'].decode(),
+                'sh_mask80_stock')
+    checks=list(re.finditer(r'(?m)^    (\w+) [=<] ',stock))
+    need([m[1] for m in checks]==['sh_special_danger','NOR','NOR','used_naval_capacity_percent',
+         'resource_income_compare','has_resource','NOT','NOR','OR'],'Review stock diagnostic groups')
+    for m,end,label in zip(checks,[n.start() for n in checks[1:]]+[stock.rindex('}')],
+                           ('danger','rebuild','stage','capacity','income','energy','consumption','other','hulls')):
+        probes.append(trace('NOT = { '+masked(stock[m.start():end]).strip()+' }','MASK stock '+label))
     put(entries,rel,src.replace(at,'\n    '.join(probes)))
 
     # Distinguish a direct origin grant from a later queued construction.
