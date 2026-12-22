@@ -143,13 +143,13 @@ def prepare(game, entries, order):
 
     # Distinguish a direct origin grant from a later queued construction.
     rel='events/origin_events_3.txt'
-    need(not any(k.endswith('/'+rel) for k in entries),'Review garrison event owner')
-    src=read(game,rel)
+    need(PREFIX+rel in entries, 'Missing Fiefdom succession repair')
+    src=entries[PREFIX+rel].decode('utf-8')
     grant='\t\t\tadd_holding = {\n\t\t\t\tholding = holding_garrison\n\t\t\t\towner = event_target:overlord_empire\n\t\t\t}'
     need(src.count(grant)==1 and 'capital_scope = {\n'+grant in src,'Review garrison grant')
-    put(entries,rel,src.replace(grant,'\t\t\tlog = "SIHAI85 GARRISON origin attempt"\n'+grant+
+    entries[PREFIX+rel]=src.replace(grant,'\t\t\tlog = "SIHAI85 GARRISON origin attempt"\n'+grant+
         '\n\t\t\t'+trace('num_buildings = { type = holding_garrison owner_type = subject_holding value > 0 }',
-                         'GARRISON origin present')))
+                         'GARRISON origin present')).encode('utf-8')
     print('Private roster requested. Verify actual empires, contracts and casting in live logs.')
 
     # Use only existing callbacks. A quiet channel is not a failed action.

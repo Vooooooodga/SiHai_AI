@@ -471,6 +471,23 @@ def check_scopes(mod, docs, base, profile=None):
             raise ValueError('Check fleet/system callback signature: '+hook)
     # Verify the global observer's counter holder against its creation site.
     targets = {}
+    if 'origin.5730' in events:
+        # Scope only. A missing recipient still needs live guards at transfer.
+        def splinter_writers(rows, path=()):
+            for key,value,_ in rows:
+                if isinstance(value,list):
+                    yield from splinter_writers(value,path+(key,))
+                elif key == 'save_event_target_as' and value == 'current_splinter':
+                    yield path
+        kind, body = events['origin.5730']
+        systems = ('immediate','every_system_within_border')
+        if (kind != 'country' or list(splinter_writers(body)) != [
+                systems+('root',), systems+('random_system_planet','create_country','effect')]
+                or any(list(splinter_writers(other)) for name,(_,other) in events.items()
+                       if name != 'origin.5730')
+                or 'effect = { <effects executed on country scope> }' not in source(docs/'effects.log')):
+            raise ValueError('Review Fiefdom country target writers')
+        targets['event_target:current_splinter']='country'
     if any(name.startswith('sihaiobs.') for name in events):
         startup=source(base.parent/'events'/'game_start.txt')
         candidates=[b for k,b,_ in blocks(startup) if k=='create_country' and

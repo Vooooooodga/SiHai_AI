@@ -238,9 +238,10 @@ def stage(game,ws,dest,political=False,dpe_fix=False,residence=None,trace_diplom
     from prepare_optional82 import prepare as prepare_optional
     prepare_optional(game,entries,order)
     if dpe_fix:
-        from prepare_fiefdom86 import prepare as fiefdom
+        from prepare_fiefdom86 import prepare as fiefdom, succession
         from prepare_lab86 import prepare as colony_lab
         fiefdom(game,entries,order)
+        succession(game,entries)
         colony_lab(game,entries,order)
         from prepare_contact86 import prepare as contact
         contact(game,entries,order)

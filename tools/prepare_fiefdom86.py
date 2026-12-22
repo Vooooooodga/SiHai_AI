@@ -95,3 +95,66 @@ def prepare(game, entries, order):
          'Review generated Fiefdom effects')
     entries[PREFIX+INIT] = revised.encode('utf-8')
     entries[PREFIX+PATCH] = private.encode('utf-8')
+
+
+def succession(game, entries):
+    """Visit each eligible system once. Never use a previous system's recipient."""
+    from prepare_eed80 import event_spans
+    rel = 'events/origin_events_3.txt'
+    need(not any(k.endswith('/'+rel) for k in entries), 'Review Fiefdom event provider')
+    src = read(game, rel)
+    index = list(event_spans(src))
+    hits = [(i,j) for k,t,i,j in index if k == 'origin.5730' and t == 'country_event']
+    need(len(hits) == 1, 'Review Fiefdom succession receiver')
+    i,j = hits[0]
+    event = src[i:j]
+    loop = block(event, r'while(?=\s*=\s*\{\s*limit\s*=)')
+    system = block(loop, 'random_system_within_border')
+    planet = block(system, 'random_system_planet')
+    creation = block(planet, 'create_country')
+    transfer = block(system, 'every_system_planet')
+    need(compact(loop.replace(system,'')) == 'while={limit={any_owned_planet={is_capital=no}}}'
+         and compact(system.replace(planet,'').replace(transfer,'')) ==
+             'random_system_within_border={limit={is_capital_system=no}starbase={set_owner=event_target:current_splinter}}'
+         and compact(planet.replace(creation,'')) ==
+             'random_system_planet={limit={is_colony=yes}set_owner=event_target:current_splinter}'
+         and compact(transfer) == 'every_system_planet={limit={is_colony=yes}set_owner=event_target:current_splinter}'
+         and creation.count('save_event_target_as = current_splinter') == 1,
+         'Review Fiefdom splinter selection and transfer')
+    # Reset the local recipient to ROOT for each iteration. If creation fails,
+    # no planet or starbase may be handed to a different, earlier splinter.
+    # Preserve the original nested scope of create_country, including its fleet
+    # and war setup. Transfer the founding colony before its neighbours.
+    replacement = """        every_system_within_border = {
+            limit = {
+                is_capital_system = no
+                exists = starbase
+                starbase = { is_owned_by = root }
+                any_system_planet = { is_colony = yes is_owned_by = root }
+            }
+            root = { save_event_target_as = current_splinter }
+            random_system_planet = {
+                limit = { is_colony = yes is_owned_by = root }
+                """ + creation.lstrip() + """
+                if = {
+                    limit = { exists = event_target:current_splinter event_target:current_splinter = { NOT = { is_same_value = root } } }
+                    set_owner = event_target:current_splinter
+                }
+            }
+            if = {
+                limit = {
+                    exists = event_target:current_splinter
+                    event_target:current_splinter = { NOT = { is_same_value = root } }
+                }
+                every_system_planet = {
+                    limit = { is_colony = yes is_owned_by = root }
+                    set_owner = event_target:current_splinter
+                }
+                starbase = { set_owner = event_target:current_splinter }
+            }
+        }"""
+    updated = src[:i] + event.replace(loop, replacement, 1) + src[j:]
+    need(updated.replace(replacement, loop, 1) == src
+         and [(k,t) for k,t,_,_ in index] == [(k,t) for k,t,_,_ in event_spans(updated)],
+         'Fiefdom event boundaries changed')
+    entries[PREFIX+rel] = updated.encode('utf-8')

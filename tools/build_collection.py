@@ -82,6 +82,31 @@ def check_owners(base):
          and '$PEER$={sh_028_active=yes}' in terms
          and 'sh_trend_fresh={PEER=$PEER$INTEL=opinion_breakdown}$PEER$={trust={who=prevvalue>=50}}' in unique('shv91_pair'),
          '外交调查或附庸信任检查不一致')
+    # Verify the flattened player files, independently of observer traces.
+    direction = unique('sh_mask87_direction')
+    need('has_country_flag=sh_mask80_castused_naval_capacity_percent>=0.85' in direction
+         and 'NOR={has_country_flag=sh_mask80_ordershas_country_flag=sh_mask88_boundhas_country_flag=sh_mask80_exposed}' in direction,
+         '潜伏待命条件被覆盖')
+    contact = unique('sh_w30_contact')
+    need('is_fanatic_militarist=yesAND={is_authoritarian=yesis_militarist=yes}' in contact
+         and 'has_claim=prev' in contact and 'has_truce=prev' in contact
+         and 'can_declare_war={target=prevattacker_war_goal=wg_conquest}' in contact,
+         '动员与战争规则不一致')
+    from prepare_eed80 import event_spans
+    from prepare_dpe46 import compact
+    for file, event, required in (
+        ('sihai_bonds','sihaiwater.428',('sh_bond28_record=yes', 'sh_assembly106_note=yes')),
+        ('sihai_bonds','sihaiwater.430',('sh_bond28_read=yes', 'sh_assembly106_review=yes')),
+        ('origin_events_3','origin.5730',('every_system_within_border={limit={is_capital_system=no',
+            'any_system_planet={is_colony=yesis_owned_by=root}',
+            'root={save_event_target_as=current_splinter}', 'random_system_planet={limit={is_colony=yesis_owned_by=root}')),
+    ):
+        text = read(base,'events/'+file+'.txt')
+        candidates = [compact(text[i:j]) for k,t,i,j in event_spans(text) if k == event and t == 'country_event']
+        need(len(candidates) == 1 and all(piece in candidates[0] for piece in required),
+             '本地合集事件被覆盖 '+event)
+        if event == 'origin.5730':
+            need('random_system_within_border=' not in candidates[0], '附庸分裂仍可选中空星系')
     check_cast(base)
     check_receipts(base, creation=True)
 
