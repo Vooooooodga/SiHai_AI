@@ -163,3 +163,87 @@ def indirect_pressure(entries):
     need(source.count(date)==2 and len(re.findall(r'root\.spynetwork\s*=\s*\{\s*'+re.escape(date),source))==2
          and flag not in source, 'Review CCO support cooldown')
     entries[key]=source.replace(date,date+'\n            '+flag).encode()
+    indirect_receipts(entries)
+
+
+def indirect_receipts(entries):
+    """Observe actual operations by a ready mask at creation, regardless of selector."""
+    from prepare_eed80 import event_spans
+    from prepare_operations92 import FOLDER
+    actions = (
+        ('RAID','operations.txt','operation_arm_privateers','operation.6202',60,180,12),
+        ('AID','cco_covert_fleet_support_operations.txt','operation_covert_fleet_support_ai',
+         'cco_support.3',25,150,5),
+    )
+    # An operation-local flag survives changes to the sponsor's role. It
+    # neither authorizes a mission nor consumes a six-action nomination.
+    for label,filename,name,terminal,spy,influence,energy in actions:
+        path=PREFIX+FOLDER+filename
+        source=entries[path].decode()
+        op=block(source,name)
+        create=block(op,'on_create')
+        body=compact(op)
+        need(all(x in body for x in ('stages=3', 'event='+terminal+'}',
+             f'spy_power_cost={spy}', f'cost={{influence={influence}}}', f'upkeep={{energy={energy}}}'))
+             and 'sh109_observed' not in body, 'Review operation contract '+name)
+        note='''
+        if = {
+            limit = { exists = owner owner = { sh_mask80_ready = yes } }
+            set_espionage_operation_flag = sh109_observed
+            log = "SIHAI109 LABEL created"
+        }
+    '''.replace('LABEL',label)
+        revised=source.replace(op,op.replace(create,create[:-1]+note+'}',1),1)
+        need(revised.count(note)==1 and revised.replace(note,'')==source,'Review creation '+name)
+        entries[path]=revised.encode()
+
+    def observe(filename,ident,markers):
+        path=PREFIX+'events/'+filename
+        source=entries[path].decode()
+        start,end=next((i,j) for key,kind,i,j in event_spans(source)
+                       if key==ident and kind=='espionage_operation_event')
+        before=after=source[start:end]
+        for anchor,label,count in markers:
+            need(masked(before).count(anchor)==count, 'Review '+ident+' '+label)
+            note='\n            if = { limit = { root = { has_espionage_operation_flag = sh109_observed } } log = "SIHAI109 '+label+'" }'
+            revised=after.replace(anchor,anchor+note)
+            need(revised.count(note)==count and revised.replace(note,'')==after,'Review receipt '+label)
+            after=revised
+        entries[path]=(source[:start]+after+source[end:]).encode()
+
+    # The EED launch dispatch can still lose a race in operation.6204.
+    observe('nemesis_operations_events_2.txt','operation.6202',[
+        ('spynetwork = { add_spy_network_level_on_success_effect = { VALUE = -60 } }','RAID launched',1)])
+    support='covert_support_events.txt'
+    observe(support,'cco_support.1',[
+        ('owner = { country_event = { id = cco_support.120 } }','AID unfunded early',1)])
+    # Only the debit branch records funding. Fleet evidence is inside the
+    # created fleet effect, not the tier choice or success notification.
+    charges=[('add_resource = { alloys = -%s  influence = -%s }' % (alloys,cost),'AID funded '+tier,1)
+             for tier,alloys,cost in [('low',2000,75),('mid',4000,125),('high',7000,200)]]
+    observe(support,'cco_support.3',charges+[
+        ('country_event = { id = cco_support.120 }','AID unfunded late',1),
+        ('set_fleet_flag = cco_covert_support_spawned','AID fleet',3)])
+
+    # Terminal callbacks alone prove neither payment nor fleet creation.
+    hooks=''
+    events='namespace = sihaiindirect109\n'
+    for index,phase in enumerate(('finished','cancelled'),1):
+        ident='sihaiindirect109.'+str(index)
+        hooks+='on_operation_'+phase+' = { events = { '+ident+' } }\n'
+        events+='''
+espionage_operation_event = {
+    id = IDENT
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { has_espionage_operation_flag = sh109_observed }
+    immediate = {
+        if = { limit = { has_espionage_type = operation_arm_privateers } log = "SIHAI109 RAID PHASE" }
+        else_if = { limit = { has_espionage_type = operation_covert_fleet_support_ai } log = "SIHAI109 AID PHASE" }
+    }
+}
+'''.replace('IDENT',ident).replace('PHASE',phase)
+    for folder,script in [('common/on_actions/',hooks),('events/',events)]:
+        path=PREFIX+folder+'sihai_indirect109.txt'
+        need(path not in entries, 'Duplicate indirect receipt '+path)
+        entries[path]=script.encode()

@@ -21,7 +21,7 @@ sh_civic73_begin = {
 }
 
 # KIND is supplied only by on_agenda_finished or on_tradition_picked.
-# The first real observation satisfies the discretionary budget objective.
+# Only the first real observation is recorded.
 # The original plan, its review deadline and all vanilla spending survive.
 sh_civic73_observe = {
     if = {
@@ -34,7 +34,6 @@ sh_civic73_observe = {
             }
         }
         remove_country_flag = sh_civic73_watch
-        set_timed_country_flag = { flag = sh_civic73_done days = 365 }
         if = {
             limit = { has_country_flag = sh_plan_midpoint sh_civic73_ticket = yes }
             log = "SIHAI73 CIVIC $KIND$ \\[This.sh_bill44_a] \\[This.sh_bill44_b] \\[This.sh_bill44_c] \\[This.sh_bill44_d]"

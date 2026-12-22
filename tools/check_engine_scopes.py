@@ -4,7 +4,7 @@ This is a static source check. It does not run the engine, resolve optional
 objects, follow AI decisions or predict which branches occur in a campaign.
 Only known, documented scopes are compared. A carrier may be a ship or planet.
 """
-from collections import deque
+from collections import Counter, deque
 from functools import lru_cache
 from pathlib import Path
 import argparse
@@ -453,6 +453,120 @@ def cco_countries(profile, mod, base, events, pointers, outputs):
     return stages
 
 
+def legacy_flag_reads(mod, absent, defs, readers):
+    """Verify historical writers and the surviving read sites, never synthesize a writer."""
+    from check_save_surface import baseline, prior_package, PREFIX, code, event_bodies
+    old = baseline('7c6bed5', '0.80.14')
+    events = event_bodies(old)
+    effects = {k:' '.join(body.split()) for path,raw in old.items()
+               if path.startswith('common/scripted_effects/')
+               for k,body,d in blocks(code(raw)) if not d}
+    proven = set()
+
+    def entry(n, effect):
+        if effect in defs or effect+' = yes' not in ' '.join(events['sihaiwater.'+str(n)].split()):
+            raise ValueError('Review retired entry '+effect)
+        return effects[effect]
+
+    def writer(body, scope, name, days):
+        if f'set_timed_{scope}_flag = {{ flag = {name} days = {days} }}' not in body:
+            raise ValueError('Missing historical writer '+name)
+        proven.add((scope,re.sub(r'@.*','@*',name)))
+
+    # Original 0.26 planet lock, before adding a country suffix.
+    early = prior_package('SihaiAI-0.26.0-legacy.zip', PREFIX)
+    for group in ('strategy','workforce'):
+        writer(' '.join(code(early['common/scripted_effects/sihai_'+group+'.txt']).split()),
+               'planet','sh_local_rest',3600)
+
+    # .168 selected the partner, then .396/.484 requested withdrawal.
+    # Some current diplomatic predicates still consult these expiring values.
+    for stem, number in [('sh_envoy28',396),('sh_flank40',484)]:
+        consider = entry(168,stem+'_consider')
+        request = entry(number,stem+'_request')
+        for name in ('sh_envoy67_window','sh_envoy67_sponsor@ruler','sh_envoy28_open',stem+'_case@prev'):
+            writer(consider,'country',name,95)
+        writer(request,'country',stem+'_verify@from',15)
+        if number == 396:
+            writer(consider,'country','sh_envoy28_spy@prev',95)
+            writer(request,'country','sh_envoy67_cause@from',15)
+            writer(request,'country','sh_envoy28_need@from',210)
+            writer(request,'leader','sh_envoy28_requested@root',210)
+        else:
+            writer(request,'country','sh_flank40_mutual@from',380)
+            writer(request,'leader','sh_flank40_request@root',15)
+
+    def development(world,typ,resource):
+        if 'sh_dev_begin = { TYPE = '+typ+' PRODUCT = '+resource+' }' not in world:
+            raise ValueError('Review development receipt '+typ)
+        begin = subst(effects['sh_dev_begin'],dict(TYPE=typ, PRODUCT=resource))
+        writer(begin,'carrier','sh_eval_'+typ,570)
+        if resource != 'minerals':
+            writer(begin,'country','sh_dev_'+resource,570)
+
+    def called(body, effect, args):
+        return any(key == effect and args.items() <= dict(re.findall(r'(\w+) = (\w+)',params)).items()
+                   for key,params,_ in blocks(body))
+
+    # .166 passed these exact arguments to the old designation templates.
+    for selector, jobs in [('sh_choose_industry',('technician','miner','farmer')),
+                           ('sh_collective_industry',('technician_drone','mining_drone','agri_drone'))]:
+        calls = entry(166,selector)
+        for resource,field,designation,job in zip(('energy','minerals','food'),('power','ore','food'),
+                                                   ('generator','mining','farming'),jobs):
+            types = ['col_'+designation]
+            if selector == 'sh_collective_industry':
+                types.append('col_wilderness_'+designation)
+            for typ in types:
+                args = dict(RESOURCE=resource, FIELD='sh_field_'+field, TYPE=typ, JOB=job)
+                if not called(calls,'sh_specialise_world',args):
+                    raise ValueError('Review legacy designation '+typ)
+                world = subst(effects['sh_specialise_world'],args)
+                writer(world,'planet','sh_field_'+field,210)
+                writer(world,'planet','sh_specialist@root',210)
+                if 'sh_crew31_start = { JOB = '+job+' }' not in world:
+                    raise ValueError('Review old crew '+job)
+                writer(subst(effects['sh_crew31_start'],args),'carrier','sh_crew31_'+job,570)
+                if typ != 'col_mining':
+                    development(world,typ,resource)
+    factory = dict(PRODUCT='consumer_goods', TYPE='col_factory', FIELD='sh_industry_goods')
+    if not called(effects['sh_choose_industry'],'sh_redirect_world',factory):
+        raise ValueError('Review factory designation')
+    world = subst(effects['sh_redirect_world'],factory)
+    writer(world,'planet',factory['FIELD'],260)
+    development(world,factory['TYPE'],factory['PRODUCT'])
+
+    # Match the file, enclosing script/event, scope and literal (including
+    # @FROM vs @PREV). A new reader of an old flag needs its own review.
+    def sites(text):
+        result = Counter()
+        for key,body,d in blocks(text):
+            if d:
+                continue
+            if key.endswith('_event'):
+                key = re.search(r'\bid\s*=\s*([\w.]+)',body)[1]
+            for scope,raw in re.findall(r'\bhas_(\w+)_flag\s*=\s*([\w@$.]+)',body):
+                family = scope,re.sub(r'@.*','@*',raw)
+                if family in proven:
+                    result[key,scope,raw] += 1
+        return result
+
+    for rel in ('events','common/scripted_effects','common/scripted_triggers'):
+        for path in (mod/rel).glob('*.txt'):
+            now = sites(source(path))
+            if now:
+                additions = now - sites(code(old.get(rel+'/'+path.name,b'')))
+                if additions:
+                    raise ValueError('New reader of retired flags '+path.name+' '+str(additions))
+    for flag in sorted(proven & absent):
+        if not readers[flag] or any(re.sub(r'@.*','@*',raw) != flag[1] or
+                not file.startswith(('events/','scripted_triggers/','scripted_effects/'))
+                for raw,file in readers[flag]):
+            raise ValueError('Unverified legacy flag reference '+str(flag))
+        print('Historical timed writer only:',*flag)
+    return proven & absent
+
+
 def check_scopes(mod, docs, base, profile=None):
     external=dpe_receivers(profile,mod) if profile else {}
     common=mod/'common'
@@ -592,6 +706,7 @@ def check_scopes(mod, docs, base, profile=None):
     unknown_paths={}
     written=set()
     used_flags=set()
+    readers={}
     dynamic=set()
     flag_command=re.compile(r'(set|has)_(?:timed_)?(\w+)_flag')
 
@@ -661,10 +776,13 @@ def check_scopes(mod, docs, base, profile=None):
                 elif re.match(r'sh(?:v?\d+)?_',label):
                     bucket=written if signal[1]=='set' else used_flags
                     bucket.add((signal[2],label))
+                    if signal[1]=='has':
+                        readers.setdefault((signal[2],label),set()).add((literal,loc[0]))
             if key=='timed_flag_days_left' and group:
                 label=family(named(rhs,'flag'),args)
                 if re.match(r'sh(?:v?\d+)?_',label):
                     used_flags.add((current,label))
+                    readers.setdefault((current,label),set()).add(('',loc[0]))
             if key=='queue_actions' and group:
                 if (current!='fleet' or len(rhs)!=1 or rhs[0][0]!='move_to'
                     or rhs[0].operator!='=' or rhs[0][1]!='fromfrom'
@@ -731,6 +849,30 @@ def check_scopes(mod, docs, base, profile=None):
             elif key not in triggers and key not in effects:
                 unresolved.add(key)
 
+    if profile and 'sihaiindirect109.1' in events:
+        # Audit actual on_create sites, not a synthetic flag declaration.
+        # Only parse the two final providers with the operation scope.
+        files = {}
+        for descriptor in json.loads((profile/'dlc_load.json').read_text())['enabled_mods']:
+            folder=(profile/descriptor).with_suffix('')/'common/espionage_operation_types'
+            for path in folder.glob('*.txt'):
+                files[path.name] = path
+        matches=set()
+        for path in files.values():
+            if 'sh109_observed' not in source(path):
+                continue
+            for op,body,_ in statements(path.parent,path.name):
+                if isinstance(body,str):
+                    continue  # script constants outside operation definitions
+                for row in named(body,'on_create',[]):
+                    if row[0]!='if' or named(row[1],'set_espionage_operation_flag')!='sh109_observed':
+                        continue
+                    if op in matches or named(named(named(row[1],'limit',[]),'owner',[]),'sh_mask80_ready')!='yes':
+                        raise ValueError('Review indirect operation scope '+op)
+                    matches.add(op)
+                    walk([row],('espionage_operation',),('espionage_operation',),{},op,'on_create')
+        if matches!={'operation_arm_privateers','operation_covert_fleet_support_ai'}:
+            raise ValueError('Missing or unexpected indirect action receipt '+repr(matches))
     for name,rows,roots in scores:
         walk(rows,('country',),roots,{},name,'modifier')
     if scores:
@@ -866,13 +1008,11 @@ def check_scopes(mod, docs, base, profile=None):
     print('Flag families in inspected paths:',len(written),'written,',len(used_flags),'tested,',
           len(dynamic),'unresolved templates')
     absent=used_flags-written
-    for kind,name in sorted(absent):
+    allowed=legacy_flag_reads(mod,absent,defs,readers)
+    for kind,name in sorted(absent-allowed):
         print('Test without a visible writer:',kind,name)
     for kind,name in sorted(written-used_flags):
         print('Write without a visible test:',kind,name)
-    # A pre-0.27 colony cooldown may still exist when a campaign resumes.
-    # The new writer records the observer as well, so retain both distinct keys.
-    allowed={('planet','sh_local_rest')}
     # Core reads these only when the separately packaged Stellar adapter
     # has installed a short-lived country marker. Verify its real writers.
     if not (mod/'events/sihai_stellar79.txt').exists():

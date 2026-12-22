@@ -13,6 +13,10 @@ sh_war71_plan = {
 
         # Finish the observation associated with the previous plan before
         # replacing it. Never let a retained shipyard flag cross quarters.
+        if = {
+            limit = { has_country_flag = sh_posture42_supply sh_posture42_can_supply = yes }
+            log = "SIHAI110 SUPPLY still needed"
+        }
         sh_war71_check_port = yes
         sh_bridge39_clear = yes
         sh_ticket42_draw = { MIN = 550 MAX = 999 }
@@ -210,6 +214,25 @@ sh_war71_compare = {
         change_variable = { which = sh_war71_guard value = 1 }
     }
     if = { limit = { is_machine_empire = yes sh_loss53 = yes } change_variable = { which = sh_war71_guard value = 1 } }
+    # One vote for recent losses or two sightings. Confirm the actual
+    # raider or fallen empire again before granting a stronger home bias.
+    if = {
+        limit = {
+            OR = {
+                sh_hazard_crisis = yes
+                sh_hazard_incursion = yes
+                AND = { has_country_flag = sh_fallen_war sh_hazard_belligerent = { TYPE = fallen_empire } }
+                AND = { has_country_flag = sh_awakened_war sh_hazard_belligerent = { TYPE = awakened_fallen_empire } }
+            }
+        }
+        change_variable = { which = sh_war71_guard value = 2 }
+        log = "SIHAI110 GUARD current incursion"
+    }
+    else_if = {
+        limit = { has_country_flag = sh_edge39_watch }
+        change_variable = { which = sh_war71_guard value = 1 }
+        log = "SIHAI110 GUARD recent pressure"
+    }
     if = { limit = { check_variable = { which = sh_war71_guard value > 8 } } set_variable = { which = sh_war71_guard value = 8 } }
     if = { limit = { sh_loss53 = yes } change_variable = { which = sh_war71_guard value = 2 } }
     if = { limit = { sh_risk46 = { MONTHS = 24 } } change_variable = { which = sh_war71_guard value = 1 } }

@@ -425,7 +425,11 @@ RETIRED_BINDINGS = {
     ('sh_specialise_world', 'FIELD', 'sh_field_ore'),
     ('sh_specialise_world', 'FIELD', 'sh_field_power'),
 }
+RETIRED_RULES |= {'sh_local45_'+key for key in ('gate','short','buffer','danger','defend','alloys','food','customs')}
 RETIRED_WRITES = {
+    ('global', 'sh_runtime45_session'),
+    ('country', 'sh_civic73_done'),
+    ('country', 'sh_envoy28_idle'),
     ('country', 'sh_envoy28_ai@prev'),
     ('country', 'sh_envoy28_bond@prev'),
     ('country', 'sh_envoy28_case@prev'),
@@ -449,6 +453,7 @@ RETIRED_WRITES = {
     ('leader', 'sh_flank40_review@root'),
 }
 RETIRED_USES = {
+    ('has', 'global', 'sh_runtime45_session'),
     ('has', 'country', 'sh_acute'),
     ('has', 'country', 'sh_awakened_war'),
     ('has', 'country', 'sh_civic73_done'),
@@ -532,8 +537,7 @@ def check(require_upgrade=False, candidate=None, baseline_version=None):
     require(not RETIRED_TRANSPORT & defs
             and local['sh_runtime71_begin'] ==
             'remove_global_flag = sh_status721_adopted remove_global_flag = sh_runtime40_ready remove_global_flag = sh_runtime45_session '
-            'set_global_flag = sh_runtime40_ready '
-            'set_global_flag = sh_runtime45_session'
+            'set_global_flag = sh_runtime40_ready'
             and len(re.findall(r'\bsh_runtime71_begin\s*=\s*yes\b', text)) == 2
             and re.findall(r'\b((?:set|remove)_(?:timed_)?global_flag)\s*=\s*(?:\{\s*flag\s*=\s*)?sh_runtime40_ready\b',
                            text) == ['remove_global_flag', 'set_global_flag'],
@@ -716,6 +720,12 @@ def check(require_upgrade=False, candidate=None, baseline_version=None):
                     'sh_late_return = yes' in bodies['sihaiwater.192'], 'Review old route receipt')
             missing.remove(old_route)
         release = tuple(map(int, version.split('.')))
+        if release == (0, 80, 15):
+            # No new delayed callback exceptions. Only the unused fallback
+            # and receipts retired after 0.80.15 may disappear.
+            names -= {'sh_local45_'+v for v in ('gate','short','buffer','danger','defend','alloys','food','customs')}
+            markers -= {('country','sh_envoy28_idle'),('country','sh_civic73_done'),('global','sh_runtime45_session')}
+            legacy_reads.discard(('has','global','sh_runtime45_session'))
         if release <= (0, 80, 14):
             # Discount only reviewed forms. Other timing or scope changes
             # remain in missing, even if they target the same handler.
@@ -992,6 +1002,7 @@ def check(require_upgrade=False, candidate=None, baseline_version=None):
         ('0.80.12 candidate', '38fa156'),
         ('0.80.13 candidate', 'a7b1955'),
         ('0.80.14 candidate', '7c6bed5'),
+        ('0.80.15 candidate', '3428908'),
     ]
     failed = []
     checked = 0

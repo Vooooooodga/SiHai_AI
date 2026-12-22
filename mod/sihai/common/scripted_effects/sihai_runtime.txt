@@ -6,7 +6,6 @@ sh_runtime71_begin = {
     remove_global_flag = sh_runtime40_ready
     remove_global_flag = sh_runtime45_session
     set_global_flag = sh_runtime40_ready
-    set_global_flag = sh_runtime45_session
 }
 # Drop only the former player's transport state. A save made during a
 # pending response carries no authority to change a country's plans.

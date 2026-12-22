@@ -113,7 +113,6 @@ country_event = {
                 has_country_flag = sh_envoy28_need@from
                 fromfrom = { has_envoy_task = { task = none } has_envoy_cooldown = no }
             }
-            set_timed_country_flag = { flag = sh_envoy28_idle days = 1080 }
             log = "SIHAI ENVOY still idle after demand"
         }
         else_if = {

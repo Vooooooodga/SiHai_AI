@@ -1082,23 +1082,8 @@ def check_reports(base, local, events, links, ids, docs):
     triggers = rules('scripted_triggers')
     effects = rules('scripted_effects')
     budget = rules('ai_budget')
-    expect(triggers['sh_local45_gate'] == (
-        'NOT = { has_global_flag = sh_runtime40_ready } has_global_flag = sh_runtime45_session '
-        'is_multiplayer = no is_ai = yes is_country_type = default is_nomadic = no '
-        'has_country_flag = sh_start has_country_flag = sh_campaign_028 '
-        'NOR = { has_country_flag = sh_retired has_country_flag = sihai_l3_initial_ai has_country_flag = sihai_l4_initial }'),
-        'Review local-only session and enrollment')
     disabled = 'always = no '
-    expect(triggers['sh_local45_buffer'].endswith('sh_local45_short = yes')
-           and triggers['sh_local45_defend'].endswith('sh_local45_danger = yes sh_local45_short = no')
-           and all(triggers['sh_local45_'+key].startswith('country_uses_bio_ships = '+value+' ')
-                   and triggers['sh_local45_'+key].endswith('sh_local45_defend = yes')
-                   for key,value in [('alloys','no'),('food','yes')])
-           and all(term in triggers['sh_local45_customs'] for term in (
-               'has_country_flag = sh_plan_live','has_country_flag = sh_bill_civic',
-               'has_country_flag = sh_aim31_home','has_country_flag = sh_mode30_valid',
-               'check_variable = { which = sh_mode30 value = 0 }','is_at_war = no',
-               'sh_local45_danger = no sh_local45_short = no')), 'Review local-only priority order')
+    expect(not any(k.startswith('sh_local45_') for k in triggers), 'Retired disconnected budgets')
     for retired in ('sh_stellar_owner89','sh_choose_industry','sh_collective_industry'):
         expect(retired not in events and all(retired not in key + rule
                for group in (triggers,effects,budget) for key,rule in group.items()),
@@ -1820,7 +1805,7 @@ def check_reports(base, local, events, links, ids, docs):
         pieces(bodies[n],'sh_d35_init = yes',
                'limit = { has_country_flag = sh_mode30_valid NOT = { is_variable_set = sh_mode30 } } remove_country_flag = sh_mode30_valid')
     expect(state_text.count('sh_mode30_tick = yes')==1,'Only monthly pulse may advance mode observations')
-    expect(effects['sh_runtime71_begin']=='remove_global_flag = sh_status721_adopted remove_global_flag = sh_runtime40_ready remove_global_flag = sh_runtime45_session set_global_flag = sh_runtime40_ready set_global_flag = sh_runtime45_session'
+    expect(effects['sh_runtime71_begin']=='remove_global_flag = sh_status721_adopted remove_global_flag = sh_runtime40_ready remove_global_flag = sh_runtime45_session set_global_flag = sh_runtime40_ready'
            and state_text.count('sh_runtime71_begin = yes') == 2
            and 'flag = sh_runtime40_ready days =' not in state_text,
            'Single-player activation must survive a load without timed renewal')
@@ -2452,7 +2437,7 @@ def check_reports(base, local, events, links, ids, docs):
         expect(bodies[127].index(k+' = yes') < bodies[127].index('sh_bill44_clear = yes'), 'Missing project identity at review')
     for n, kind in [(131,'agenda'), (134,'tradition')]:
         pieces(bodies[n], 'sh_civic73_observe = { KIND = '+kind+' }', 'sh_civic44_observe = yes')
-    pieces(effects['sh_civic73_observe'], 'sh_civic73_live = yes', 'sh_civic73_ticket = yes', 'flag = sh_civic73_done days = 365')
+    pieces(effects['sh_civic73_observe'], 'sh_civic73_live = yes', 'sh_civic73_ticket = yes', 'remove_country_flag = sh_civic73_watch')
 
     for n in range(7301,7307):
         pieces(bodies[n], 'sh_pact73_unseen', 'set_timed_country_flag', 'days = 1')

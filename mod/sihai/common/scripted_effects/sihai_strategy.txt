@@ -317,6 +317,25 @@ sh_supplier_choice = {
                     limit = { sh_vendor = yes }
                     weights = {
                         base = 1
+                        # An unresolved shortage increases the value of a
+                        # reliable supplier. Do not penalize it for local costs.
+                        modifier = {
+                            factor = 1.5
+                            root = {
+                                sh_rep28_reliable = { PEER = prev }
+                                OR = {
+                                    has_country_flag = sh_acute
+                                    sh_funds28_unresolved = yes
+                                    AND = { has_country_flag = sh_seek_power has_country_flag = sh_cost_energy }
+                                    AND = { has_country_flag = sh_seek_food has_country_flag = sh_cost_food }
+                                }
+                                NOR = {
+                                    AND = { has_country_flag = sh_seek_power has_country_flag = sh_gain_energy }
+                                    AND = { has_country_flag = sh_seek_food has_country_flag = sh_gain_food }
+                                    AND = { has_country_flag = sh_seek_goods has_country_flag = sh_gain_consumer_goods }
+                                }
+                            }
+                        }
                         modifier = {
                             factor = 1.2
                             root = {

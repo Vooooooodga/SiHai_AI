@@ -2,7 +2,7 @@
 # Only inspect the selected local test. No game or Steam commands.
 set -eu
 base="${0:A:h}"
-runs="${base:h}/SihaiAI_08015_Runs"
+runs="${base:h}/SihaiAI_08016_Runs"
 [[ ! -L "$runs" ]] || { print '未读取链接目录。'; exit 1; }
 trials=("$runs"/Test.????????(/Nom))
 # Original path used before separating the userdir from the Finder folder.
@@ -91,6 +91,7 @@ END {
     seen103=claim103=0
     first106=trade106=science106=abort106=lost106=fleet106=0
     claim107=treaty107=intel107=power107=other107=pass107=0
+    refused110=obs0x0=obs0x1=obs0x2=obs1x0=obs1x1=obs1x2=obs1x3=obs2x0=obs2x1=obs2x2=obs2x3=obs2x4=obs2x5=obs2x6=obs2x7=obs2x8=obs3x0=obs3x1=obs3x2=0
     state105=hold105=inputs105=deficit105=runway105=project105=rival105=0
     request103=start103=current103=unknown103=defer103=passive89=0
     hold99=decline99=missing99=ready99=lost99=changed99=stop99=bound99=0
@@ -108,10 +109,10 @@ END {
     nominate=matchFirst=matchFinish=otherFinish=matchedPeace=entered=urgent=edgeScored=0
     scheduled=small=commodore=normal=roster=shadow=crime=subj=fed=hive=machine=probe=blocked=baseline=review=pacts=empty=0
     segment++
-    start=($0 ~ /\. SIHAI START 0\.80\.15 single player$/)
+    start=($0 ~ /\. SIHAI START 0\.80\.16 single player$/)
     registerAI=(start && day==regDay && segment==1)
   }
-  if (/\. SIHAI REGISTER 0\.80\.15 first eligible AI$/) { registerAI=1; regDay=day }
+  if (/\. SIHAI REGISTER 0\.80\.16 first eligible AI$/) { registerAI=1; regDay=day }
   if (!segment) next
   last=day
   if (/\. SIHAI106 ASSEMBLY mutual access observed$/) first106++
@@ -120,6 +121,25 @@ END {
   if (/\. SIHAI106 ASSEMBLY interrupted$/) abort106++
   if (/\. SIHAI106 ASSEMBLY treaty lost$/) lost106++
   if (/\. SIHAI106 MASK existing fleet only$/) fleet106++
+  if (/\. SIHAI108 CLAIM first candidate$/) obs0x0++
+  if (/\. SIHAI108 CLAIM first accepted$/) obs0x1++
+  if (/\. SIHAI108 CLAIM first observed$/) obs0x2++
+  if (/\. SIHAI109 RAID created$/) obs1x0++
+  if (/\. SIHAI109 RAID launched$/) obs1x1++
+  if (/\. SIHAI109 RAID finished$/) obs1x2++
+  if (/\. SIHAI109 RAID cancelled$/) obs1x3++
+  if (/\. SIHAI109 AID created$/) obs2x0++
+  if (/\. SIHAI109 AID unfunded early$/) obs2x1++
+  if (/\. SIHAI109 AID unfunded late$/) obs2x2++
+  if (/\. SIHAI109 AID funded low$/) obs2x3++
+  if (/\. SIHAI109 AID funded mid$/) obs2x4++
+  if (/\. SIHAI109 AID funded high$/) obs2x5++
+  if (/\. SIHAI109 AID fleet$/) obs2x6++
+  if (/\. SIHAI109 AID finished$/) obs2x7++
+  if (/\. SIHAI109 AID cancelled$/) obs2x8++
+  if (/\. SIHAI110 GUARD recent pressure$/) obs3x0++
+  if (/\. SIHAI110 GUARD current incursion$/) obs3x1++
+  if (/\. SIHAI110 SUPPLY still needed$/) obs3x2++
   if (/\. SIHAI107 FRONTIER unclaimed$/) claim107++
   if (/\. SIHAI107 FRONTIER treaty$/) treaty107++
   if (/\. SIHAI107 FRONTIER missing_intel$/) intel107++
@@ -137,6 +157,7 @@ END {
   if (/\. SIHAI81 MUSTER resumed /) resume81++
   if (/\. SIHAI81 MUSTER interrupted /) stop81++
   if (/\. SIHAI81 MUSTER expired /) expired81++
+  if (/\. SIHAI MUSTER declined /) refused110++
   if (/\. SIHAI MUSTER objective /) objectives++
   if (/\. SIHAI MUSTER own launch observed /) ships++
   if (/\. SIHAI WAR planned offensive bound /) bound++
@@ -279,13 +300,18 @@ END {
     if (!(small && commodore && normal && roster)) print "预设条件未全部确认，请先暂停核对。"
   }
   printf "民主制双向通行初见 %d，贸易复核 %d，科研复核 %d，中断 %d，协议失效 %d。仅动用现役舰队 %d。\n",first106,trade106,science106,abort106,lost106,fleet106
+  printf "主动宣称，候选 %d，获选 %d，随后对同一宿敌提出宣称 %d。\n",obs0x0,obs0x1,obs0x2
+  printf "潜伏者私掠，创建 %d，发起 %d，完成 %d，取消 %d。\n",obs1x0,obs1x1,obs1x2,obs1x3
+  printf "潜伏者秘密援军，创建 %d，前期资金不足 %d，后期资金不足 %d，小、中、大规模扣款 %d、%d、%d，生成舰队 %d，完成 %d，取消 %d。\n",obs2x0,obs2x1,obs2x2,obs2x3,obs2x4,obs2x5,obs2x6,obs2x7,obs2x8
+  printf "守势评估，近期压力 %d，当前威胁 %d，补给复核 %d。\n",obs3x0,obs3x1,obs3x2
+  print "分阶段统计，创建、完结和实际生效不能互相替代。潜伏者身份在行动创建时判定。"
   printf "动员筛选邻国次数，缺宣称 %d，条约 %d，军情不足 %d，军力不足 %d，动机、代价或战争规则 %d，合格 %d。\n",claim107,treaty107,intel107,power107,other107,pass107
   if (peer104+self104+neither104+present104+absent104)
     printf "五种电脑地产入队时，同地可见异类施工 %d，仅见本类 %d，五种均未见 %d。完工回调时本类已建 %d，未见 %d。单次观察不能证明订单成败。\n",peer104,self104,neither104,present104,absent104
   printf "非宿敌重复宣称进入候选 %d，同一非宿敌获反宣称记录 %d。分别计数，不能据此判定预算促成宣称。\n",claim103,seen103
   printf "边疆意向 %d，已中断 %d，其他事务优先 %d，目标失效 %d，准备不足 %d，通过复查 %d。待复查可能跨年。\n",wait980,wait981,wait982,wait983,wait984,wait985
   printf "动员暂停 %d，暂停期间造舰完成 %d，恢复 %d，提前终止 %d，到期未确认 %d。未确认不能视作战败。\n",held81,launch81,resume81,stop81,expired81
-  printf "动员选定目标 %d，窗口内造舰完成 %d，同目标征服开战 %d，记胜 %d，记败 %d。各项独立计数，不能归因于评分。\n",objectives,ships,bound,wins,losses
+  printf "找到候选后拒绝动员 %d，选定目标 %d，窗口内造舰完成 %d，同目标征服开战 %d，记胜 %d，记败 %d。各项独立计数，不能归因于评分。\n",refused110,objectives,ships,bound,wins,losses
   printf "战时状态写入 %d，紧急状态写入 %d，具名议和回执 %d，边疆评分 %d。\n",entered,urgent,matchedPeace,edgeScored
   printf "六类行动提名 %d，吻合阶段 %d，吻合结束 %d，其他结束 %d。吻合不代表行动由四海发起。\n",nominate,matchFirst,matchFinish,otherFinish
   printf "争取附庸选定 %d，期间同一对建立关系 %d，失去独立撤销 %d，动员撤销 %d。期后核实已有关系 %d，仍符合条件未成约 %d，无法继续评估 %d。不能推断是否发出或拒绝提案。\n",bids100,paired100,lost100,displaced102,noted100,open100,void100
