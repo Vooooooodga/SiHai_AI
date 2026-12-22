@@ -175,6 +175,10 @@ def build(game, ws, out):
         # absent until every check passes. No dlc_load.json in player output.
         key = 'mod/'+NAME+'.mod'
         check_owners(base)
+        from prepare_nemesis115 import PERK, STOCK, verify
+        need(sum(key == PERK for key,_ in rows(definitions(base, 'common/ascension_perks'))) == 1,
+             '星海天罚定义缺失或重复')
+        verify(game, (base/STOCK).read_text(encoding='utf-8-sig'))
         check_final_menus(game,dest,[key])
         need(audit(game,dest,mod_order=[key]), '中文或决议引用不一致，未生成启动器入口')
         desc = f'version="{version}"\nname="{LABEL}"\nsupported_version="v4.6.*"\n'

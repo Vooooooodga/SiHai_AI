@@ -1,7 +1,8 @@
-"""Inspect an isolated 0.79 or 0.80 game run. Never infer launch success from a clean exit."""
+"""Inspect an isolated multi-mod or flattened collection run. Never infer launch success from a clean exit."""
 from argparse import ArgumentParser
 from pathlib import Path
 from collections import Counter
+import json
 import re
 
 
@@ -129,6 +130,10 @@ def last_campaign(game, version):
                   [total(k) for k in ('SIHAI81 MASK targeted review','SIHAI MASK80 preparations exposed',
                                      'SIHAI81 MASK caution received','SIHAI MASK80 player report')])
         if total('SIHAI85 MASK stock') or total('SIHAI81 MASK'):
+            if total('SIHAI115 PREP'):
+                print('秘密备战首项不满足条件', {key:total('SIHAI115 PREP '+key) for key in
+                      ('status','reserves','busy','commitment','direction','neighbour','economy','shipyard')})
+            print('未曝光时选中星海天罚',total('SIHAI115 NEMESIS hidden selection'))
             print('潜伏者建网补贴、援军付款后补贴',total('SIHAI112 NETWORK grant'),total('SIHAI112 AID reimbursement'))
             if total('SIHAI113 SLOT'):
                 print('年度让位原因', {key:total('SIHAI113 SLOT '+key) for key in ('state','front','commitment or cooldown')})
@@ -300,10 +305,32 @@ def report(user):
         'scripted NOT collision':errors.count('scripted trigger NOT is overwriting'),
     })
     print('Log lines',len(errors.splitlines()),'counts may overlap',dict(issues))
-    path = user/'mod/sihai.mod'
+    # The player kit loads one flattened descriptor. The development
+    # profile loads core + adapters. Never infer the active layout from
+    # a descriptor that merely happens to be present on disk.
+    profile = user/'dlc_load.json'
+    if profile.is_symlink() or not profile.is_file() or not profile.resolve().is_relative_to(user):
+        raise ValueError('无法验证隔离播放集')
+    config=json.loads(profile.read_text(encoding='utf-8-sig'))
+    active=config.get('enabled_mods') if isinstance(config,dict) else None
+    flat='mod/sihai_collection_462.mod'
+    core='mod/sihai.mod'
+    if active == [flat]:
+        path=user/flat
+        inner=path.with_suffix('')/'descriptor.mod'
+        if inner.is_symlink() or not inner.is_file() or not inner.resolve().is_relative_to(user):
+            raise ValueError('合集内层描述文件缺失或路径不安全')
+        print('独立本地合集')
+    elif isinstance(active,list) and active.count(core)==1 and flat not in active:
+        path=user/core
+        print('多模组测试目录')
+    else:
+        raise ValueError('无法确定唯一的四海加载入口')
     if path.is_symlink() or not path.resolve().is_relative_to(user) or not path.is_file():
         raise ValueError('四海版本描述文件缺失或路径不安全')
     descriptor=path.read_text(encoding='utf-8-sig')
+    if path == user/flat and descriptor != inner.read_text(encoding='utf-8-sig')+'path="mod/sihai_collection_462"\n':
+        raise ValueError('合集内外描述文件不一致')
     version=re.findall(r'(?m)^version="([^"]+)"',descriptor)
     if len(version)!=1 or version[0] not in VERSIONS:
         raise ValueError('Unknown test version')

@@ -250,6 +250,8 @@ def stage(game,ws,dest,political=False,dpe_fix=False,residence=None,trace_diplom
         from prepare_funefork80 import policy84
         policy84(entries,order)
         subject_offer91(game,entries)
+        from prepare_nemesis115 import prepare as nemesis_preference
+        nemesis_preference(game,entries)
     if residence:
         from prepare_residence82 import prepare as residence_trial
         residence_trial(game,entries,order,residence)

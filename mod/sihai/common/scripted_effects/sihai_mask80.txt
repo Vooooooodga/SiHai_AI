@@ -68,6 +68,8 @@ sh_mask80_prepare = {
             limit = { used_naval_capacity_percent >= 0.85 }
             sh_mask99_muster = yes
         }
+        else_if = { limit = { sh_mask80_route = no } log = "SIHAI115 PREP economy" }
+        else = { log = "SIHAI115 PREP shipyard" }
         # Only a real commitment starts the cooldown and exposure period.
         if = {
             limit = {
@@ -98,6 +100,16 @@ sh_mask80_prepare = {
             }
         }
     }
+    # Anonymous first unmet condition. Only on an actual assessment.
+    else_if = { limit = { OR = { sh_mask80_ready = no sh_mode30_civil = no } } log = "SIHAI115 PREP status" }
+    else_if = { limit = { sh_mask99_surplus = no } log = "SIHAI115 PREP reserves" }
+    else_if = { limit = { sh_free = no } log = "SIHAI115 PREP busy" }
+    else_if = {
+        limit = { OR = { has_country_flag = sh_strategy_rest has_country_flag = sh_mask45_low has_country_flag = sh_mask45_surge has_country_flag = sh_mask80_orders } }
+        log = "SIHAI115 PREP commitment"
+    }
+    else_if = { limit = { sh_mask87_direction = no } log = "SIHAI115 PREP direction" }
+    else = { log = "SIHAI115 PREP neighbour" }
 }
 # A single national decision. Reserve the actual idle line for 90 days
 # at the expense of other strategic choices. Vanilla retains all commands.
