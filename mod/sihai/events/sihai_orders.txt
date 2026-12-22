@@ -122,7 +122,7 @@ planet_event = {
         is_controlled_by = from
         is_colony = yes
         has_planet_flag = sh_jobs42_busy
-        from = { sh_stellar_owner89 = no } sh_jobs60_same = yes
+        from = { always = no } sh_jobs60_same = yes
         from = { sh_028_active = yes is_regular_empire = yes is_gestalt = no is_wilderness_empire = no is_difficulty > 2 }
     }
     immediate = {
@@ -150,7 +150,7 @@ planet_event = {
     }
     immediate = {
         if = {
-            limit = { from = { sh_stellar_owner89 = no } sh_jobs60_same = yes }
+            limit = { from = { always = no } sh_jobs60_same = yes }
             # Read the first vacancy before the second observation replaces it.
             if = {
                 limit = {
@@ -395,7 +395,7 @@ planet_event = {
                 is_controlled_by = from
                 is_variable_set = sh_jobs47_before
                 has_planet_flag = sh_jobs66_checked@from
-                from = { sh_stellar_owner89 = no } sh_jobs66_stable = yes
+                from = { always = no } sh_jobs66_stable = yes
                 from = { sh_028_active = yes is_regular_empire = yes is_gestalt = no is_wilderness_empire = no is_difficulty > 2 }
             }
             if = {

@@ -20,7 +20,7 @@ PREFERENCE="""
             has_country_flag = sh_w30_window
             NOT = { has_country_flag = sh_w30_hold }
             sh_mode30_muster = yes
-            sh_stellar_owner89 = yes
+            stellarai_managed_empire = yes
             has_country_flag = sh_stellar79
             is_neighbor_of = from
             has_claim = from

@@ -1,5 +1,0 @@
-# Load after Sihai. The public adapter delegates spending to Stellar.
-# It has no private readiness hook, so do not open a fictitious order,
-# not even before the first monthly refresh or on expiry of a saved flag.
-# This switch has no bearing on diplomacy, observation or existing evidence.
-sh_mask80_route = { always = no }

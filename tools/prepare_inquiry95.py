@@ -82,4 +82,84 @@ def prepare(entries, order):
              and after.replace(adjustment,'').replace(score,'fix_chance_10')==before,
              'Only the specified network scores and gather policies may change')
         entries[path]=after.encode()
+    indirect_pressure(entries)
     print('Eight peacetime selectors prioritize live probe-only bids and yield staffed partner inquiries.')
+
+
+def indirect_pressure(entries):
+    """Only specialize the three existing peacetime slots. Never alter a shared policy."""
+    cco='mod/local_3496262792/'
+    privateer=block(entries[PREFIX+POLICIES+'/00_base_policies.txt'].decode(),'war_or_rival')
+    aid=block(entries[cco+POLICIES+'/covert_fleet_support_policy.txt'].decode(),'covert_fleet_support_policy')
+    need(compact(privateer)=='war_or_rival={weight={base=0modifier={owner={OR={has_rival=root.targetis_at_war_with=root.target}}weight=20}}}',
+         'Review upstream privateer policy')
+    need(compact(aid)=='covert_fleet_support_policy={weight={base=150modifier={owner={is_neighbor_of=root.target}add=50}}}',
+         'Review upstream covert fleet policy')
+    # The network targets a beneficiary for CCO, but a victim for EED.
+    # Existing nominations and active investigations take precedence.
+    common="""
+            sh_mask80_ready = yes
+            has_communications = root.target
+            sh_deficit = no
+            NOR = {
+                has_country_flag = sh78_window
+                has_country_flag = sh79_partner
+                has_country_flag = sh_w30_committed
+                has_country_flag = sh_watch
+                has_country_flag = sh_observing
+            }
+"""
+    raid="""
+            has_rival = root.target
+            NOT = { has_truce = root.target }
+            has_resource = { type = influence amount >= 180 }
+            has_monthly_income = { resource = energy value >= 12 }
+"""
+    relief="""
+            NOR = { has_rival = root.target is_hostile = root.target }
+            has_resource = { type = alloys amount >= 2000 }
+            has_resource = { type = influence amount >= 225 }
+            has_monthly_income = { resource = energy value >= 5 }
+            has_intel = { who = root.target intel = diplomatic_pacts }
+            NOT = { has_stale_intel = { who = root.target intel = diplomatic_pacts } }
+            any_rival_country = {
+                has_communications = prev
+                prev = {
+                    has_intel = { who = prev intel = diplomatic_pacts }
+                    NOT = { has_stale_intel = { who = prev intel = diplomatic_pacts } }
+                }
+                is_at_war_with = root.target
+            }
+"""
+    output=PREFIX+POLICIES+'/sihai_indirect109.txt'
+    need(output not in entries, 'Duplicate indirect policies')
+    policies=[]
+    for src,key,guard in [(privateer,'sh109_raid',raid),(aid,'sh109_aid',relief)]:
+        weight=block(src,'weight').strip()
+        policies.append(key+' = {\n    '+weight[:-1]+'    modifier = {\n        owner = {'
+                        +common+guard+'        }\n        factor = 3\n    }\n    }\n}\n')
+    entries[output]=''.join(policies).encode()
+    for filename,name in [('00_base_strategies.txt','agro_empire'),
+                          ('01_federation_members.txt','agro_federation_empire')]:
+        path=PREFIX+STRATEGIES+'/'+filename
+        before=entries[path].decode()
+        old=new=block(before,name)
+        slots=[('operation_arm_privateers','war_or_rival','sh109_raid')]
+        if name=='agro_empire':
+            slots.append(('operation_covert_fleet_support_ai','covert_fleet_support_policy','sh109_aid'))
+        for op,base,revised in slots:
+            slot=block(new,op)
+            need(slot.count(base)==1, 'Review policy for '+name+'/'+op)
+            new=new.replace(slot,slot.replace(base,revised),1)
+        entries[path]=before.replace(old,new,1).encode()
+    # CCO checks a network flag but writes only a date. Preserve the date
+    # for existing consumers and keep the intended per-network cooldown.
+    rel='events/covert_support_events.txt'
+    key=PREFIX+rel
+    source=entries.get(key,entries[cco+rel]).decode()
+    date='set_saved_date = { key = cco_covert_fleet_support_recently_active days_from_present = 3600 expires = 3600 }'
+    flag='set_timed_spynetwork_flag = { flag = cco_covert_fleet_support_recently_active days = 3600 }'
+    import re
+    need(source.count(date)==2 and len(re.findall(r'root\.spynetwork\s*=\s*\{\s*'+re.escape(date),source))==2
+         and flag not in source, 'Review CCO support cooldown')
+    entries[key]=source.replace(date,date+'\n            '+flag).encode()

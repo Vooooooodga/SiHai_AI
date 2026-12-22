@@ -103,7 +103,7 @@ sh_specialise_world = {
         limit = {
             exists = planet
             root = { sh_mode30_supply = yes sh_task290_live = no }
-            root = { NOT = { sh_stellar_owner89 = yes } sh_task290_busy = no NOT = { has_country_flag = sh_dev_live } }
+            root = { always = no sh_task290_busy = no NOT = { has_country_flag = sh_dev_live } }
             planet = { NOR = { has_planet_flag = sh_staff29_hold has_planet_flag = sh_jobs47_pending } }
             planet = { sh_local_capacity = { RESOURCE = $RESOURCE$ DISTRICT = $DISTRICT$ JOB = $JOB$ } }
         }
@@ -151,71 +151,6 @@ sh_specialise_world = {
             }
         }
     }
-}
-sh_choose_industry = {
-    sh_inspect_industry = { WATCH = sh_watch_power NEED = sh_tight_energy RESOURCE = energy JOB = technician DISTRICT = district_generator FIT = sh_local_energy }
-    # Day 64 and its possible retry own mining for these empires, even
-    # when no site qualified. Do not reuse an earlier survey on day 65.
-    remove_country_flag = sh_local_ore
-    if = {
-        limit = {
-            NOT = {
-                AND = {
-                    sh_028_active = yes
-                    is_difficulty > 2
-                    is_regular_empire = yes
-                    is_gestalt = no
-                    is_wilderness_empire = no
-                }
-            }
-        }
-        sh_inspect_industry = { WATCH = sh_watch_ore NEED = sh_tight_minerals RESOURCE = minerals JOB = miner DISTRICT = district_mining FIT = sh_local_ore }
-    }
-    sh_inspect_industry = { WATCH = sh_watch_food NEED = sh_tight_food RESOURCE = food JOB = farmer DISTRICT = district_farming FIT = sh_local_food }
-    random_list = {
-        38 = {
-            modifier = { factor = 0 NOT = { has_country_flag = sh_local_energy } }
-            modifier = { factor = 1.25 has_country_flag = sh_gain_energy }
-            modifier = { factor = 0.6 has_country_flag = sh_cost_energy }
-            modifier = { factor = 2 has_resource = { type = energy amount < 200 } }
-            modifier = { factor = 1.4 is_materialist = yes }
-            sh_specialise_world = { RESOURCE = energy DISTRICT = district_generator JOB = technician APTITUDE = trait_ingenious TYPE = col_generator FIELD = sh_field_power }
-        }
-        36 = {
-            modifier = { factor = 0 NOT = { has_country_flag = sh_local_ore } }
-            modifier = { factor = 1.25 has_country_flag = sh_gain_minerals }
-            modifier = { factor = 0.6 has_country_flag = sh_cost_minerals }
-            modifier = { factor = 2 has_resource = { type = minerals amount < 250 } }
-            modifier = { factor = 1.4 has_country_flag = sh_home }
-            sh_specialise_world = { RESOURCE = minerals DISTRICT = district_mining JOB = miner APTITUDE = trait_industrious TYPE = col_mining FIELD = sh_field_ore }
-        }
-        40 = {
-            modifier = { factor = 0 NOT = { has_country_flag = sh_local_food } }
-            modifier = { factor = 1.25 has_country_flag = sh_gain_food }
-            modifier = { factor = 0.6 has_country_flag = sh_cost_food }
-            modifier = { factor = 2 has_resource = { type = food amount < 100 } }
-            modifier = { factor = 1.5 country_uses_bio_ships = yes }
-            sh_specialise_world = { RESOURCE = food DISTRICT = district_farming JOB = farmer APTITUDE = trait_agrarian TYPE = col_farming FIELD = sh_field_food }
-        }
-        37 = {
-            modifier = { factor = 0 sh_factory_ready = no }
-            modifier = { factor = 1.25 has_country_flag = sh_gain_consumer_goods }
-            modifier = { factor = 0.6 has_country_flag = sh_cost_consumer_goods }
-            modifier = { factor = 1.5 has_resource = { type = consumer_goods amount < 120 } }
-            modifier = { factor = 1.35 is_egalitarian = yes }
-            modifier = { factor = 0.45 has_country_flag = sh_process_strain }
-            sh_redirect_world = { SITE = sh_factory_site PEOPLE = sh_artisan_people PRODUCT = consumer_goods ACCOUNT = consumer_goods TYPE = col_factory FIELD = sh_industry_goods LAB = no }
-        }
-        24 = {
-            modifier = { factor = 1.6 is_megacorp = yes }
-            modifier = { factor = 1.5 has_country_flag = sh_previous_shortfall }
-            modifier = { factor = 1.3 has_country_flag = sh_uneasy }
-            log = "SIHAI INDUSTRY retain current designations"
-        }
-    }
-    remove_country_flag = sh_local_energy
-    remove_country_flag = sh_local_ore
-    remove_country_flag = sh_local_food
 }
 
 # The three research policies only exist with Technological Ascendancy.

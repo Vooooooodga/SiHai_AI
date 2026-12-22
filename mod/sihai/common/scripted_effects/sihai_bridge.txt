@@ -209,8 +209,15 @@ sh_bridge39_accept = {
             # Outlast the latest possible hearing (359) and bill (375).
             # No re-use of the previous peer even if the plan ends early.
             random_neighbor_country = {
-                limit = { prev = { has_country_flag = sh_claim70_named@prev } }
-                prev = { set_timed_country_flag = { flag = sh_claim70_peer@prev days = 750 } }
+                limit = { prev = { has_country_flag = sh_claim70_named@prev } sh_claim70_response = yes }
+                prev = {
+                    set_timed_country_flag = { flag = sh_claim70_peer@prev days = 750 }
+                    if = {
+                        limit = { NOT = { has_country_flag = sh_incoming_claim@prev } }
+                        set_timed_country_flag = { flag = sh_claim108_first@prev days = 750 }
+                        log = "SIHAI108 CLAIM first accepted"
+                    }
+                }
             }
             set_timed_country_flag = { flag = sh_claim70_cooldown days = 751 }
             set_timed_country_flag = { flag = sh_site63_guide_claim days = 359 }

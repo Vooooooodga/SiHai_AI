@@ -15,7 +15,7 @@ MESSAGES = {f"mod/sihai/localisation/{lang}/sihai_l_{lang}.yml": lang for lang i
 GROUPS = {
     "events", "common/ai_budget", "common/ai_espionage/operations",
     "common/ai_espionage/spynetworks", "common/decisions", "common/defines",
-    "common/economic_plans", "common/game_rules", "common/message_types",
+    "common/game_rules", "common/message_types",
     "common/on_actions", "common/opinion_modifiers", "common/script_values",
     "common/scripted_effects", "common/scripted_triggers", "common/static_modifiers",
 }

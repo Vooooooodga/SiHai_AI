@@ -1,8 +1,6 @@
 namespace = sihaiwater
 
-# Directly reconsider only the same assignment. A new administration,
-# a new envoy, a cooldown, a protected partnership or expired evidence can
-# invalidate the case. The original diplomatic incident need not be new.
+# Existing saves may have pending reviews. Clear the case without recalling anyone.
 country_event = {
     id = sihaiwater.396
     hide_window = yes
@@ -17,58 +15,6 @@ country_event = {
     immediate = {
         remove_country_flag = sh_envoy28_open
         remove_country_flag = sh_envoy28_case@from
-        if = {
-            limit = { sh_envoy28_room = yes sh_envoy28_same = yes }
-            set_timed_country_flag = { flag = sh_envoy28_rest days = 540 }
-            sh_conf39_review = yes
-            set_timed_country_flag = { flag = sh_envoy28_peer_rest@from days = 1800 }
-            if = {
-                limit = { sh_envoy28_authorized = no }
-                log = "SIHAI ENVOY oversight retained the mission"
-            }
-            else = {
-                random_list = {
-                    38 = {
-                        modifier = { factor = 1.45 is_xenophobe = yes }
-                        modifier = { factor = 1.35 sh_hurt28_rigid = yes }
-                        modifier = { factor = 1.5 has_country_flag = sh_repeated_claim@from }
-                        modifier = { factor = 1.5 has_country_flag = sh_envoy28_pledge@from }
-                        modifier = { factor = 1.7 sh_envoy28_demand = yes }
-                        modifier = {
-                            factor = 1.35
-                            has_resource = { type = influence amount < 150 }
-                            OR = {
-                                has_policy_flag = diplo_stance_isolationist
-                                has_policy_flag = diplo_stance_belligerent
-                                has_policy_flag = diplo_stance_supremacist
-                            }
-                        }
-                        modifier = { factor = 0.55 is_difficulty > 3 has_country_flag = sh_envoy28_idle }
-                        modifier = { factor = 0.65 is_difficulty > 3 has_country_flag = sh_envoy28_return@from }
-                        if = {
-                            limit = { sh_envoy62_priority = yes }
-                            log = "SIHAI ENVOY attributed incident and repeated claims, first contact priority"
-                        }
-                        sh_envoy28_request = yes
-                    }
-                    62 = {
-                        modifier = { factor = 0 sh_envoy62_priority = yes }
-                        modifier = { factor = 1.5 sh_hurt28_conciliatory = yes }
-                        modifier = { factor = 1.5 is_xenophile = yes }
-                        modifier = { factor = 1.45 has_commercial_pact = from }
-                        modifier = { factor = 1.35 has_research_agreement = from }
-                        modifier = { factor = 1.4 has_country_flag = sh_helped@from }
-                        modifier = { factor = 1.3 sh_floor28_memory = { PEER = from SIDE = aligned } }
-                        modifier = { factor = 1.2 sh_floor28_memory = { PEER = from SIDE = repeat_aligned } }
-                        log = "SIHAI ENVOY keep diplomatic channel [Root.GetName] / [From.GetName]"
-                    }
-                }
-            }
-        }
-        else = { log = "SIHAI ENVOY review lapsed" }
-        remove_country_flag = sh_envoy28_spy@from
-        remove_country_flag = sh_envoy28_pledge@from
-        remove_country_flag = sh_envoy28_bond@from
     }
 }
 
@@ -182,7 +128,7 @@ country_event = {
     }
 }
 
-# One-sided withdrawal, never force a truce or terminate a rivalry.
+# Existing saves may have pending reviews. Clear the case without recalling anyone.
 country_event = {
     id = sihaiwater.484
     hide_window = yes
@@ -197,30 +143,6 @@ country_event = {
     immediate = {
         remove_country_flag = sh_envoy28_open
         remove_country_flag = sh_flank40_case@from
-        if = {
-            limit = { is_difficulty > 3 sh_flank40_same = yes }
-            set_timed_country_flag = { flag = sh_envoy28_rest days = 540 }
-            set_timed_country_flag = { flag = sh_envoy28_peer_rest@from days = 1800 }
-            random_list = {
-                35 = {
-                    modifier = { factor = 1.75 is_pacifist = yes }
-                    modifier = { factor = 1.5 is_megacorp = yes }
-                    modifier = { factor = 1.45 has_valid_civic = civic_diplomatic_corps }
-                    modifier = { factor = 1.3 has_country_flag = sh_aim31_exchange }
-                    modifier = { factor = 0.55 is_fanatic_xenophobe = yes }
-                    modifier = { factor = 0.6 has_valid_civic = civic_nationalistic_zeal }
-                    modifier = { factor = 0.8 from = { is_harming_relations_with = root } }
-                    modifier = { factor = 0.5 sh_hurt28_unresolved = { PEER = from } }
-                    sh_flank40_request = yes
-                }
-                65 = {
-                    modifier = { factor = 1.45 is_militarist = yes }
-                    modifier = { factor = 1.35 is_imperial_authority = yes }
-                    log = "SIHAI FLANK maintain pressure"
-                }
-            }
-        }
-        else = { log = "SIHAI FLANK evidence lapsed" }
     }
 }
 country_event = {

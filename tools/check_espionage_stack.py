@@ -262,6 +262,11 @@ def check_final_menus(game, root, order):
     expected = {(name,'operation_gather_information') for group in PEACE.values() for name in group}
     if {(s,a) for s,a,p in selected if p=='sh106_gather'} != expected:
         raise ValueError('Review eight peacetime gather policy slots')
+    if {(s,a,p) for s,a,p in selected if p.startswith('sh109_')} != {
+        ('agro_empire','operation_arm_privateers','sh109_raid'),
+        ('agro_federation_empire','operation_arm_privateers','sh109_raid'),
+        ('agro_empire','operation_covert_fleet_support_ai','sh109_aid')}:
+        raise ValueError('Unexpected indirect intervention menu')
     policies = dict(rows(tables[POLICIES]))
     if ''.join(policies['fix_chance_10'].split()) != 'weight={base=10}':
         raise ValueError('Review upstream gather fallback score')

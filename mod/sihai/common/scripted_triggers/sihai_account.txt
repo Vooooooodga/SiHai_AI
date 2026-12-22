@@ -28,7 +28,10 @@ sh_account28_rival = {
         NOT = { has_country_flag = sh_claim70_bound }
         AND = {
             has_country_flag = sh_claim70_peer@from
-            has_country_flag = sh_incoming_claim@from
+            OR = {
+                has_country_flag = sh_incoming_claim@from
+                AND = { has_country_flag = sh_claim108_first@from sh_claim108_initiative = { PEER = from } }
+            }
             NOR = { has_country_flag = sh_hurt28_relief@from has_truce = from }
         }
     }

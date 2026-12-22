@@ -1,2 +1,0 @@
-# Keep all envoy assignments under native control, even without an active bid.
-sh_envoy_recall_allowed = { always = no }

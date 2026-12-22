@@ -447,6 +447,19 @@ def primitive_survivors(roots, outputs):
     # Preserve hostile consequences and all age/ethic weights. Recheck after reroll.
     protected = replace(protected, r'^(\t\t)owner = \{\n\t\t\tadd_pre_ftl_buildings = yes\n\t\t\}',
         r'\1if = { limit = { exists = owner } owner = { add_pre_ftl_buildings = yes } }', 1)
+    # In this carrier event FROM.target is a colony, not the target country
+    # of an espionage operation. The surviving country is already THIS.
+    direct = compact(block(text, 'shift_pre_ftl_pop_ethic_event'))
+    need('from.target' not in direct and 'capital_scope={' in direct
+         and 'value:pre_ftl_pops_shifting_ethic|BONUS|$BONUS$|' in direct
+         and 'ETHOS=ethic_$ETHIC$' in direct, 'Review direct EED ethics helper')
+    country = protected[protected.index('\n\towner = {'):].split('\n\t}', 1)[0]+'\n\t}'
+    for ethic in ('pacifist', 'spiritualist'):
+        call = 'shift_pre_ftl_pop_ethic = { ETHIC = '+ethic+' BONUS = -1 }'
+        need(protected.count(call) == 1 and call in block(country, 'owner'),
+             'Review country scope of survivor ethics '+ethic)
+        protected = protected.replace(call, 'if = { limit = { exists = capital_scope } '
+                                      +call.replace('ethic =', 'ethic_event =')+' }')
     start = protected.index('\n')
     post = protected.index('\n\towner = {')
     body = protected[start+1:post]

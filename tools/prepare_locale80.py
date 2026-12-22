@@ -152,6 +152,7 @@ def prepare(roots,entries):
     translate(entries, stock_keys)
     collar_text(Path(roots[0]),entries)
     nomad_text(Path(roots[0]),entries)
+    relic_text(Path(roots[0]),entries)
     rendered=entries.get(OUTPUT,b'').decode('utf-8-sig')
     remaining=sum(bool(is_english(m[2])) for line in rendered.splitlines() if (m:=ROW.fullmatch(line)))
     print('Private missing keys:',len(rows),'rows, possible English remaining:',remaining)
@@ -354,3 +355,25 @@ def nomad_text(game, entries):
     need(out not in entries and ROW.fullmatch(row), 'Invalid nomad notification')
     entries[out] = ('l_simp_chinese:\n' + row + '\n').encode('utf-8-sig')
     print('Private Chinese nomad notification: scope-free wording')
+
+
+def relic_text(game, entries):
+    """The archive tooltip can lack a system when opened later."""
+    key = 'rudari_death_laser_prototype_desc_short'
+    source = game/'localisation/simp_chinese/grand_archive_specimens_l_simp_chinese.yml'
+    if not source.is_file() or source.is_symlink():
+        return
+    rows = [m[2] for line in source.read_text(encoding='utf-8-sig').splitlines()
+            if (m := ROW.fullmatch(line)) and m[1] == key]
+    if len(rows) != 1 or '[EVENT_TARGET_0.solar_system.GetName]' not in rows[0]:
+        return
+    for name, data in entries.items():
+        if '/localisation/' in name and name.endswith('.yml') and key.encode() in data:
+            lang, body = language(data, name)
+            if lang == 'simp_chinese' and key in KEY.findall(body):
+                return
+    out = 'mod/sihai_local80/localisation/replace/sihai_relic_l_simp_chinese.yml'
+    row = ' ' + key + ':0 "一把由早已消亡的鲁达里仓促拼装的武器化激光器，发现于一座空间站上。"'
+    need(out not in entries and ROW.fullmatch(row), 'Invalid relic description')
+    entries[out] = ('l_simp_chinese:\n' + row + '\n').encode('utf-8-sig')
+    print('Private Chinese archive tooltip: scope-free wording')

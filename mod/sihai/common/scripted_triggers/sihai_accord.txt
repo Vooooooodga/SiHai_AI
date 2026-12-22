@@ -598,7 +598,7 @@ sh_policy36_foreign = {
     }
 }
 sh_policy36_production = {
-    sh_stellar_owner89 = no
+    always = no
     sh_policy36_ready = yes
     NOT = { has_country_flag = sh_policy36_production_wait }
     OR = { sh_mode30_supply = yes sh_mode30_defence = yes }

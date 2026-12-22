@@ -93,7 +93,7 @@ def prepare(entries, order):
     probe="""
         if = {
             limit = { years_passed < 51 }
-            if = { limit = { sh_stellar_owner89 = yes } log = "SIHAI90 OWNER stellar [This.GetName]" }
+            if = { limit = { stellarai_managed_empire = yes } log = "SIHAI90 OWNER stellar [This.GetName]" }
             else = { log = "SIHAI90 OWNER local [This.GetName]" }
             if = { limit = { sh_mode30_alarm = yes } log = "SIHAI90 CHECK alarm" }
             else_if = { limit = { sh_urgent_front = yes } log = "SIHAI90 CHECK defence" }

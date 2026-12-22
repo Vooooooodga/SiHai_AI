@@ -38,8 +38,8 @@ country_event = {
     hide_window = yes
     trigger = { has_global_flag = sh_runtime40_ready OR = { sh_shortage_again = yes sh_collective_again = yes } }
     immediate = {
-        if = { limit = { is_gestalt = yes } if = { limit = { NOT = { sh_stellar_owner89 = yes } } sh_collective_industry = yes } }
-        else = {
+        if = {
+            limit = { is_gestalt = no }
             if = {
                 limit = {
                     sh_mode30_supply = yes
@@ -58,7 +58,6 @@ country_event = {
                 else = { log = "SIHAI RETRY no supplier action [Root.GetName]" }
             }
             if = { limit = { sh_staff28_room = yes } sh_staff28_civil = yes }
-            if = { limit = { sh_free = yes NOT = { sh_stellar_owner89 = yes } NOT = { has_country_flag = sh_local_lock } } sh_choose_industry = yes }
             if = { limit = { sh_free = yes NOT = { has_country_flag = sh_d35_supply_first } } sh_supplier_choice = yes }
         }
         remove_country_flag = sh_focus28_goods
@@ -164,25 +163,6 @@ country_event = {
                 any_relation = { sh_fealty39_peer = yes }
             }
             sh_fealty39_review = yes
-        }
-        # A targeted staffing decision, never a scan of foreign assignments.
-        else_if = {
-            limit = {
-                sh_envoy28_room = yes
-                NOT = { has_country_flag = sh_envoy28_open }
-                any_envoy = { sh_envoy28_candidate = yes }
-            }
-            sh_envoy28_consider = yes
-        }
-        # One attempt at reducing pressure on a second front.
-        else_if = {
-            limit = {
-                is_difficulty > 3
-                sh_envoy28_room = yes
-                NOT = { has_country_flag = sh_envoy28_open }
-                any_envoy = { sh_flank40_candidate = yes }
-            }
-            sh_flank40_consider = yes
         }
         # A confirmed diplomatic incident can also prompt a domestic
         # response. The standing opinion is not dated as a fresh attack.

@@ -7,6 +7,7 @@ from pathlib import Path, PureWindowsPath
 from check_collection79 import WORKSHOP
 from check_collection_zh86 import audit
 from check_espionage_stack import check_final_menus, check_cast, check_receipts, read as definitions, rows
+from check_stellar79 import BUDGET, CORE, PLANS
 from package import ROOT, ordinary, sources
 from package_integrations import ADDONS
 from prepare_dpe46 import need, read
@@ -47,6 +48,11 @@ def collect(profile):
 
 def check_owners(base):
     """Check the winning scripts, including collisions under different filenames."""
+    diplomatic = rows(definitions(CORE, BUDGET))
+    delivered = [(key, body) for key, body in rows(definitions(base, BUDGET))
+                 if key.startswith('sihai_')]
+    need(len(diplomatic) == 4 and sorted(delivered) == sorted(diplomatic)
+         and not any((base/PLANS).glob('sihai*.txt')), '四海外交预算被覆盖或经济计划重新进入合集')
     triggers = {}
     for key, body in rows(definitions(base, 'common/scripted_triggers')):
         triggers.setdefault(key, []).append(''.join(body.split()))
@@ -56,13 +62,12 @@ def check_owners(base):
         need(len(bodies) == 1, '职责定义缺失或重复 '+key)
         return bodies[0]
 
-    need(unique('sh_envoy_recall_allowed') == 'always=no'
-         and unique('sh_envoy28_room').startswith('sh_envoy_recall_allowed=yes')
-         and unique('sh_flank40_same').startswith('sh_envoy28_room=yes'),
-         '特使撤回权限未移交')
-    need(unique('sh_stellar_owner89') == 'stellarai_managed_empire=yes'
-         and unique('sh_policy36_production').startswith('sh_stellar_owner89=no')
-         and unique('sh_industry_room').startswith('sh_stellar_owner89=no')
+    need('sh_envoy_recall_allowed' not in triggers
+         and 'sh_envoy28_room' not in triggers, '四海不应接管特使')
+    need('sh_stellar_owner89' not in triggers
+         and unique('sh_policy36_production').startswith('always=no')
+         and unique('sh_industry_room').startswith('always=no')
+         and 'stellarai_managed_empire=yes' in unique('stellarai_fleet_readiness_focus')
          and 'stellarai_war_economy_sustainable=yes' in unique('sh_mask80_route'),
          '经济或秘密备战接口异常')
     need(unique('shv91_route') == 'always=yes', '附庸接口异常')

@@ -291,13 +291,13 @@ country_event = {
         if = {
             limit = {
                 is_difficulty > 2 is_at_war = no sh_urgent_front = no
-                OR = { sh_stellar_owner89 = no has_country_flag = sh_bill_claim has_country_flag = sh_bill_pact }
+                OR = { always = no has_country_flag = sh_bill_claim has_country_flag = sh_bill_pact }
             }
             sh_learn_plan = yes
         }
         if = {
             limit = {
-                sh_stellar_owner89 = no
+                always = no
                 sh_account28_room = yes
                 sh_account28_field = yes
                 is_variable_set = sh_account28_high
@@ -336,6 +336,10 @@ country_event = {
             set_timed_country_flag = { flag = sh_claim70_served days = 375 }
             if = {
                 limit = { sh_account28_rival = yes }
+                if = {
+                    limit = { has_country_flag = sh_claim108_first@from }
+                    log = "SIHAI108 CLAIM first observed"
+                }
                 if = {
                     limit = { NOT = { has_rival = from } }
                     log = "SIHAI103 CLAIM repeat observed \\[This.GetName] / \\[From.GetName]"
@@ -630,7 +634,7 @@ country_event = {
             else_if = { limit = { has_country_flag = sh_review47_pending } log = "SIHAI44 REVIEW deferred [This.sh_trace44_a] [This.sh_trace44_b] [This.sh_trace44_c] [This.sh_trace44_d]" }
             else = { log = "SIHAI44 REVIEW no_enactment [This.sh_trace44_a] [This.sh_trace44_b] [This.sh_trace44_c] [This.sh_trace44_d]" }
         }
-        if = { limit = { sh_stellar_owner89 = no } sh_input38_explain = yes }
+        if = { limit = { always = no } sh_input38_explain = yes }
         # Scope is always this AI. No peer identities or hidden foreign data.
         if = {
             limit = { sh_028_active = yes is_difficulty > 2 has_country_flag = sh_mode30_valid }
@@ -717,7 +721,7 @@ country_event = {
     immediate = {
         if = {
             limit = {
-                sh_stellar_owner89 = no
+                always = no
                 sh_account28_room = yes
                 sh_account28_field = yes
                 is_variable_set = sh_account28_high

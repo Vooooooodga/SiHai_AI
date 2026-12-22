@@ -1,2 +1,0 @@
-# Country scope. Ownership follows the loaded profile, never monthly telemetry.
-sh_stellar_owner89 = { stellarai_managed_empire = yes }

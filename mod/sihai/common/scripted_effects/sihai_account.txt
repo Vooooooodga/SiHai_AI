@@ -90,7 +90,7 @@ sh_account28_start = {
         }
     }
     else_if = {
-        limit = { is_difficulty > 3 sh_stellar_owner89 = no }
+        limit = { is_difficulty > 3 always = no }
         if = {
             limit = { has_country_flag = sh_bill_lab }
             if = {

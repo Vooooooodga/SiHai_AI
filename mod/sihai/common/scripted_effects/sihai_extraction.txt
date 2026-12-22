@@ -18,7 +18,7 @@ sh_ore28_start = {
         variable = sh_dev_districts
     }
     if = {
-        limit = { owner = { NOT = { sh_stellar_owner89 = yes } } has_designation = col_city is_capital = no num_districts = { type = district_mining value > 0 } }
+        limit = { owner = { always = no } has_designation = col_city is_capital = no num_districts = { type = district_mining value > 0 } }
         set_colony_type = col_mining
         if = {
             limit = { has_designation = col_mining }
@@ -27,7 +27,7 @@ sh_ore28_start = {
         }
     }
     else_if = {
-        limit = { owner = { NOT = { sh_stellar_owner89 = yes } } sh_ore28_capital = yes }
+        limit = { owner = { always = no } sh_ore28_capital = yes }
         set_colony_type = col_capital_extraction
         if = {
             limit = { has_designation = col_capital_extraction }
@@ -289,7 +289,7 @@ sh_ore28_result = {
             set_timed_carrier_flag = { flag = sh_ore28_stalled@from days = 1440 }
             if = {
                 limit = {
-                    from = { NOT = { sh_stellar_owner89 = yes } }
+                    from = { always = no }
                     has_carrier_flag = sh_ore28_switched@from
                     has_designation = col_mining
                     is_capital = no
@@ -360,7 +360,7 @@ sh_ore28_committed = {
 sh_ore28_reconsider = {
     if = {
         limit = {
-            from = { NOT = { sh_stellar_owner89 = yes } }
+            from = { always = no }
             has_carrier_flag = sh_ore28_switched@from
             has_carrier_flag = sh_eval_col_capital_extraction
             is_capital = yes

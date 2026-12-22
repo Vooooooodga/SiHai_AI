@@ -30,7 +30,7 @@ sh_first_district = {
 # reviews but never authorize two sites inside the 730-day national lock.
 sh_dev_same = {
     exists = from
-    from = { sh_active = yes has_country_flag = sh_dev_live sh_stellar_owner89 = no }
+    from = { sh_active = yes has_country_flag = sh_dev_live always = no }
     is_colony = yes
     is_owned_by = from
     is_controlled_by = from

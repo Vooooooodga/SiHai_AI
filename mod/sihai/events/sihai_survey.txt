@@ -133,7 +133,7 @@ country_event = {
                 log = "SIHAI SURVEY ship fleet confirmed"
             }
             if = {
-                limit = { sh_stellar_owner89 = no has_country_flag = sh_chart28_observe fromfrom = { fleet = { sh_chart28_pair = yes } } }
+                limit = { always = no has_country_flag = sh_chart28_observe fromfrom = { fleet = { sh_chart28_pair = yes } } }
                 fromfrom = {
                     fleet = {
                         remove_fleet_flag = sh_chart39_idle@root
@@ -193,7 +193,7 @@ country_event = {
         remove_country_flag = sh_chart28_observe
         if = {
             limit = {
-                sh_stellar_owner89 = no
+                always = no
                 is_difficulty > 3
                 is_at_war = no
                 sh_special_danger = no

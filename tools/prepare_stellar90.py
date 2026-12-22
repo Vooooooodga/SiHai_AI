@@ -99,7 +99,7 @@ def private_readiness(stellar):
          'Changed Stellar military budget')
     return {
         **conquest(stellar),
-        focus:source.replace(entry,entry+'    sh_mask80_stellar = yes\n    AND = { sh_mask80_route = yes sh_stellar_owner89 = yes has_country_flag = sh_w30_ship sh_mode30_muster = yes NOT = { has_country_flag = sh_w30_hold } sh_posture42_hold = no sh_arm43_funds = yes sh_w30_ready = yes }\n',1),
+        focus:source.replace(entry,entry+'    sh_mask80_stellar = yes\n    AND = { sh_mask80_route = yes stellarai_managed_empire = yes has_country_flag = sh_w30_ship sh_mode30_muster = yes NOT = { has_country_flag = sh_w30_hold } sh_posture42_hold = no sh_arm43_funds = yes sh_w30_ready = yes }\n',1),
         'common/scripted_triggers/sihai_mask80_route.txt':"""sh_mask80_route = {
     has_country_flag = sh_stellar79
     stellarai_war_economy_sustainable = yes

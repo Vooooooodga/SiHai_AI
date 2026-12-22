@@ -291,6 +291,12 @@ sh_claim103_style = {
         }
     }
 }
+# First claim only. The common rival gate also checks fleet intel and treaties.
+sh_claim108_initiative = {
+    sh_claim103_style = yes
+    has_rival = $PEER$
+    NOR = { has_research_agreement = $PEER$ is_guaranteeing = $PEER$ }
+}
 sh_claim103_repeat = {
     sh_claim103_style = yes
     has_country_flag = sh_incoming_claim@$PEER$
@@ -320,10 +326,12 @@ sh_claim70_rival = {
     }
 }
 sh_claim70_response = {
-    # The neighbour actually made a claim on us. The observer knows this
-    # through on_claim_system. No access to claims against third parties.
+    # Respond to a known claim or initiate against our own rival.
     prev = {
-        has_country_flag = sh_incoming_claim@prev
+        OR = {
+            has_country_flag = sh_incoming_claim@prev
+            AND = { NOT = { has_claim = prev } sh_claim108_initiative = { PEER = prev } }
+        }
         NOR = { has_country_flag = sh_hurt28_relief@prev has_truce = prev }
     }
     sh_claim70_rival = yes
@@ -365,7 +373,10 @@ sh_counterclaim = {
                 AND = {
                     OR = { has_country_flag = sh_claim70_bound has_country_flag = sh_site63_guide_claim }
                     has_country_flag = sh_claim70_peer@prev
-                    has_country_flag = sh_incoming_claim@prev
+                    OR = {
+                        has_country_flag = sh_incoming_claim@prev
+                        AND = { has_country_flag = sh_claim108_first@prev NOT = { has_claim = prev } sh_claim108_initiative = { PEER = prev } }
+                    }
                     sh_costly_contest = no
                     NOR = { has_country_flag = sh_hurt28_relief@prev has_truce = prev }
                 }
@@ -1058,7 +1069,10 @@ sh_claim87_independent = {
     # Inline the first step of sh_claim70_response to stay within eight calls.
     any_neighbor_country = {
         prev = {
-            has_country_flag = sh_incoming_claim@prev
+            OR = {
+                has_country_flag = sh_incoming_claim@prev
+                AND = { NOT = { has_claim = prev } sh_claim108_initiative = { PEER = prev } }
+            }
             NOR = { has_country_flag = sh_hurt28_relief@prev has_truce = prev }
         }
         sh_claim70_rival = yes

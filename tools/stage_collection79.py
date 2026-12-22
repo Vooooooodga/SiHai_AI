@@ -51,8 +51,6 @@ def effective(roots):
                 names[key].append(i)
     shared={key for key,owners in names.items() if len(owners)>1}
     for kind,key in sorted(shared):
-        if kind=='economic_plans' and len(names[kind,key])==2:
-            continue  # additive plans checked in check_stellar79
         if kind=='defines' and key=='NAI.PEACE_RELATIVE_NAVY_STRENGTH_FACTOR':
             need(len(set.union(*(scans[i].scalars[kind,key] for i in names[kind,key])))==1,
                  'Divergent peace weights')

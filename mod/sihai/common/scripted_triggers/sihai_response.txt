@@ -46,7 +46,7 @@ sh_present = {
 # Military inputs must be affordable and scarce on both dates. Avoid
 # open-ended spending or shifting a biological fleet onto an alloy budget.
 sh_industry_room = {
-    sh_stellar_owner89 = no
+    always = no
     sh_active = yes
     is_difficulty > 2
     is_subject = no

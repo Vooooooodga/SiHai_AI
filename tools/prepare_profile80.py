@@ -51,6 +51,9 @@ def specialize(roots, db, files):
         (r' "trait_clever"(?= "trait_natural_machinist")','',1),
         (r'^\s*opposites = \{ "trait_desert_reptile" "trait_succulent" \}$','',1)])
     update('common/pop_jobs/04_gestalt_jobs.txt',[
+        # Both Sacred Union potentials can run on a colony without an owner.
+        (r'^([ \t]*)owner = \{(?=\s+is_(?:hive|machine)_empire = yes\s+has_active_tenet = tenet_sacred_union\b)',
+         r'\1exists = owner\n\1owner = {',2),
         (r'possible = \{ simple_drone_trigger = yes \}\s*possible = \{ can_think = yes \}',
          'possible = { simple_drone_trigger = yes can_think = yes }',1),
         (r'weight = @complex_drone$','weight = @complex_drone_job_weight',1)])

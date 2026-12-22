@@ -17,7 +17,7 @@ planet_event = {
                 has_planet_flag = sh_jobs47_idle@from
                 has_planet_flag = sh_staff28_wait@from
                 NOR = { has_planet_flag = sh_jobs47_pending has_planet_flag = sh_staff29_hold has_planet_flag = sh_jobs42_busy }
-                from = { sh_stellar_owner89 = no } sh_jobs66_stable = yes
+                from = { always = no } sh_jobs66_stable = yes
                 is_variable_set = sh_jobs72_capacity
                 is_variable_set = sh_jobs72_workers
                 is_variable_set = sh_jobs72_net

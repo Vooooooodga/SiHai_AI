@@ -390,6 +390,69 @@ def score_entries(profile, base):
             raise ValueError('Missing local scores '+str(items.keys()-seen))
 
 
+def cco_countries(profile, mod, base, events, pointers, outputs):
+    """Resolve only the verified CCO stage receivers in the active collection."""
+    stages = {'cco_support.1', 'cco_support.3'}
+    if not profile or not any(name.startswith('cco_support.') for name in events):
+        return set()
+    if not stages <= events.keys():
+        raise ValueError('Missing CCO stage receiver')
+    providers = {}
+    for entry in json.loads((profile/'dlc_load.json').read_text())['enabled_mods']:
+        root = (profile/entry).with_suffix('')
+        for folder in ('common/espionage_operation_types', 'events'):
+            for path in (root/folder).glob('*.txt'):
+                providers[folder, path.name] = path
+    filename = 'covert_support_events.txt'
+    if providers['events', filename].read_bytes() != (mod/'events'/filename).read_bytes():
+        raise ValueError('Review effective CCO event file')
+    if ('none (spy network target is the target then)' not in read(base/'espionage_operation_types'/'operations.txt')
+            or not {'spy_network','espionage_operation'} <= pointers['target']
+            or 'espionage_operation' not in pointers['owner'] or outputs['owner'] != 'country'):
+        raise ValueError('Review CCO target and owner metadata')
+    expected = {'operation_covert_fleet_support', 'operation_covert_fleet_support_ai'}
+    found = []
+    for (folder, _), path in providers.items():
+        if folder != 'common/espionage_operation_types':
+            continue
+        data = source(path)
+        if not re.search(r'\bcco_support\.[13]\b', data):
+            continue
+        for key, body, depth in blocks(data):
+            if depth or (key not in expected and not re.search(r'\bcco_support\.[13]\b', body)):
+                continue
+            stage_ids = [re.findall(r'\bevent\s*=\s*([\w.]+)', part)
+                         for name, part, d in blocks(body) if not d and name == 'stage']
+            if (key not in expected or re.findall(r'\btarget\s*=\s*(\w+)', body) != ['none']
+                    or stage_ids != [['cco_support.1'], ['cco_support.2'], ['cco_support.3']]
+                    or re.findall(r'\bcco_support\.[13]\b',body) != ['cco_support.1','cco_support.3']):
+                raise ValueError('Review CCO operation stages '+key)
+            found.append(key)
+    if sorted(found) != sorted(expected):
+        raise ValueError('Missing or duplicate CCO operations')
+    def writers(rows, path=()):
+        for key, value, _ in rows:
+            if isinstance(value,list):
+                yield from writers(value,path+(key,))
+            elif key in ('save_event_target_as','save_global_event_target_as') and value in targets:
+                yield path, key, value
+    targets = {'cco_support_sponsor':'owner', 'cco_support_target':'root.target'}
+    if any(list(writers([row])) for sub in ('scripted_effects','scripted_triggers')
+           for row in statements(mod/'common'/sub)):
+        raise ValueError('Additional scripted CCO target writer')
+    for name,(kind,body) in events.items():
+        actual = list(writers(body))
+        if name in stages:
+            prefix = ('immediate',) if name == 'cco_support.1' else ('immediate','if')
+            if kind != 'espionage_operation' or actual != [
+                    (prefix+(scope,), 'save_event_target_as', target) for target,scope in targets.items()]:
+                raise ValueError('Review CCO target writers in '+name)
+        elif actual:
+            raise ValueError('Additional CCO target writer in '+name)
+    print('CCO stages 1 and 3: network target and owner are countries')
+    return stages
+
+
 def check_scopes(mod, docs, base, profile=None):
     external=dpe_receivers(profile,mod) if profile else {}
     common=mod/'common'
@@ -471,6 +534,9 @@ def check_scopes(mod, docs, base, profile=None):
             raise ValueError('Check fleet/system callback signature: '+hook)
     # Verify the global observer's counter holder against its creation site.
     targets = {}
+    cco = cco_countries(profile,mod,base,events,pointers,outputs)
+    if cco:
+        targets.update({'event_target:cco_support_sponsor':'country','event_target:cco_support_target':'country'})
     if 'origin.5730' in events:
         # Scope only. A missing recipient still needs live guards at transfer.
         def splinter_writers(rows, path=()):
@@ -568,7 +634,10 @@ def check_scopes(mod, docs, base, profile=None):
                     inspect(part,typ,pointers.get(part),loc,origin)
                     # scopes.log specifies a country for a spy network's target.
                     # A particular operation may target something different.
-                    if part == 'target' and (typ == 'spy_network' or (typ == 'agreement' and subject_target)):
+                    if (path == 'root.target' and part == 'target' and typ == 'espionage_operation'
+                            and origin in cco):
+                        typ = 'country'
+                    elif part == 'target' and (typ == 'spy_network' or (typ == 'agreement' and subject_target)):
                         typ = 'country'
                     else:
                         typ = outputs[part]
@@ -716,6 +785,19 @@ def check_scopes(mod, docs, base, profile=None):
             raise ValueError('Plan must run on a country: '+str(n))
     if events['sihaiwater.7237'][0]!='planet':
         raise ValueError('Employment recheck needs the original planet')
+    # Queued 0.80.14 (7c6bed5) calls retain their original scopes.
+    # sihai_strategy.txt:144 dispatches .167 on a planet with FROM = ROOT.
+    # sihai_envoy.txt: random_envoy -> envoy_location_country -> ROOT
+    # passes PREV (country), PREVPREV (leader) to .396/.484. Their requests
+    # forward both to .397/.485. Only .486 drops the leader.
+    for number,kind,env in [(167,'planet',('country',)), (397,'country',('country','leader')),
+                            (398,'country',('country','leader')), (485,'country',('country','leader')),
+                            (486,'country',('country',))]:
+        name = 'sihaiwater.'+str(number)
+        if events[name][0] != kind:
+            raise ValueError('Changed legacy callback type '+name)
+        work.append((name,env))
+        print('Historical 0.80.14 callback:',name,kind,'FROM chain',env)
     # Follow explicitly typed event edges only. A callback missing FROM data
     # cannot establish what object will be present during gameplay.
     for pending in (work,deque((k,()) for k in events)):

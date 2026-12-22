@@ -391,6 +391,123 @@ def reviewed_retirements(version, scripts, markers, local, bodies, actions, text
     return retired, dropped
 
 
+
+# 0.80.15 removed these bids, industry selectors and envoy recalls. Never
+# infer retirement from a missing definition or from a name prefix.
+RETIRED_BIDS = set("""
+sh_cap28_crystals sh_cap28_gas sh_cap28_motes sh_office28_planets sh_refit28_build_alloys
+sh_refit28_build_food sh_refit28_upgrade_alloys sh_refit28_upgrade_food sh_settle_colony_alloys
+sh_settle_colony_consumer_goods sh_settle_colony_energy sh_settle_colony_food
+sh_settle_colony_minerals sh_settle_habitat_alloys sh_settle_habitat_influence
+sh_settle_nexus_alloys sh_settle_outpost_alloys sh_settle_outpost_influence sihai_bio_armies
+sihai_bio_port_reserve sihai_bio_ready sihai_bio_station sihai_buffer sihai_dispatch_alloys
+sihai_dispatch_food sihai_drawdown_bio_mine sihai_drawdown_mine sihai_frontier_food
+sihai_frontier_minerals sihai_home_armies sihai_local sihai_local45_alloys sihai_local45_buffer
+sihai_local45_customs sihai_local45_food sihai_mask_alloy_buffer sihai_mask_alloy_ships
+sihai_mask_food_buffer sihai_mask_food_ships sihai_mat_industry sihai_mat_market
+sihai_muster30_alloys sihai_muster30_food sihai_nonmineral_trade sihai_plan_aid_alloys
+sihai_plan_aid_food sihai_plan_commercial sihai_plan_customs sihai_plan_mega sihai_plan_restore
+sihai_plan_settle sihai_plan_sponsor sihai_plan_staff sihai_port_reserve sihai_ready
+sihai_reanimated_armies sihai_relay_reserve sihai_retrofit sihai_science_reserve sihai_station
+""".split())
+RETIRED_RULES = set("""
+sh_choose_industry sh_collective_industry sh_envoy28_authorized sh_envoy28_bond_reason
+sh_envoy28_candidate sh_envoy28_consider sh_envoy28_demand sh_envoy28_incident sh_envoy28_kin
+sh_envoy28_peer sh_envoy28_request sh_envoy28_room sh_envoy28_same sh_envoy62_priority
+sh_envoy_recall_allowed sh_flank40_candidate sh_flank40_consider sh_flank40_peer sh_flank40_request
+sh_flank40_same sh_flank40_threat sh_stellar_owner89
+""".split())
+RETIRED_BINDINGS = {
+    ('sh_redirect_world', 'FIELD', 'sh_industry_goods'),
+    ('sh_redirect_world', 'PEOPLE', 'sh_artisan_people'),
+    ('sh_redirect_world', 'SITE', 'sh_factory_site'),
+    ('sh_specialise_world', 'FIELD', 'sh_field_food'),
+    ('sh_specialise_world', 'FIELD', 'sh_field_ore'),
+    ('sh_specialise_world', 'FIELD', 'sh_field_power'),
+}
+RETIRED_WRITES = {
+    ('country', 'sh_envoy28_ai@prev'),
+    ('country', 'sh_envoy28_bond@prev'),
+    ('country', 'sh_envoy28_case@prev'),
+    ('country', 'sh_envoy28_human@prev'),
+    ('country', 'sh_envoy28_need@from'),
+    ('country', 'sh_envoy28_open'),
+    ('country', 'sh_envoy28_peer_rest@from'),
+    ('country', 'sh_envoy28_pledge@prev'),
+    ('country', 'sh_envoy28_rest'),
+    ('country', 'sh_envoy28_spy@prev'),
+    ('country', 'sh_envoy28_verify@from'),
+    ('country', 'sh_envoy67_cause@from'),
+    ('country', 'sh_envoy67_sponsor@ruler'),
+    ('country', 'sh_envoy67_window'),
+    ('country', 'sh_flank40_case@prev'),
+    ('country', 'sh_flank40_mutual@from'),
+    ('country', 'sh_flank40_verify@from'),
+    ('leader', 'sh_envoy28_requested@root'),
+    ('leader', 'sh_envoy28_review@root'),
+    ('leader', 'sh_flank40_request@root'),
+    ('leader', 'sh_flank40_review@root'),
+}
+RETIRED_USES = {
+    ('has', 'country', 'sh_acute'),
+    ('has', 'country', 'sh_awakened_war'),
+    ('has', 'country', 'sh_civic73_done'),
+    ('has', 'country', 'sh_cost_energy'),
+    ('has', 'country', 'sh_cost_food'),
+    ('has', 'country', 'sh_edge39_watch'),
+    ('has', 'country', 'sh_envoy28_bond@from'),
+    ('has', 'country', 'sh_envoy28_idle'),
+    ('has', 'country', 'sh_envoy28_peer_rest@prev'),
+    ('has', 'country', 'sh_envoy28_pledge@from'),
+    ('has', 'country', 'sh_envoy28_rest'),
+    ('has', 'country', 'sh_envoy28_return@from'),
+    ('has', 'country', 'sh_envoy28_spy@from'),
+    ('has', 'country', 'sh_fallen_war'),
+    ('has', 'country', 'sh_gain_consumer_goods'),
+    ('has', 'country', 'sh_gain_energy'),
+    ('has', 'country', 'sh_gain_food'),
+    ('has', 'country', 'sh_local_energy'),
+    ('has', 'country', 'sh_local_food'),
+    ('has', 'country', 'sh_local_ore'),
+    ('has', 'leader', 'sh_envoy28_review@root'),
+    ('has', 'leader', 'sh_flank40_review@root'),
+    ('remove', 'country', 'sh_envoy28_ai@prev'),
+    ('remove', 'country', 'sh_envoy28_bond@from'),
+    ('remove', 'country', 'sh_envoy28_bond@prev'),
+    ('remove', 'country', 'sh_envoy28_human@prev'),
+    ('remove', 'country', 'sh_envoy28_pledge@from'),
+    ('remove', 'country', 'sh_envoy28_pledge@prev'),
+    ('remove', 'country', 'sh_envoy28_spy@from'),
+    ('remove', 'country', 'sh_envoy28_spy@prev'),
+    ('remove', 'country', 'sh_local_energy'),
+    ('remove', 'country', 'sh_local_food'),
+    ('remove', 'country', 'sh_local_ore'),
+}
+RETIRED_DELAYS = {
+    ('country_event', 'sihaiwater.' + n, days, 'from = prev fromfrom = prevprev')
+    for n in ('396', '484') for days in (35, 75)
+} | {
+    ('country_event', 'sihaiwater.' + n, 5, 'from = from fromfrom = fromfrom')
+    for n in ('397', '485')
+}
+
+
+def check_retired_callbacks(bodies, text, pending, defs, flags):
+    """Keep old request cleanup and already-issued verification without new recalls."""
+    prior = event_bodies(baseline('7c6bed5', '0.80.14'))
+    require(not (defs & (RETIRED_RULES | RETIRED_BIDS)) and not (flags & RETIRED_WRITES)
+            and not re.search(r'\bunassign_leader\s*=', text), 'Review revived economy or recall controls')
+    for n, group in [('396','sh_envoy28'), ('484','sh_flank40')]:
+        key = 'sihaiwater.' + n
+        verify = 'sihaiwater.' + str(int(n)+1)
+        before = ' '.join(prior[key].split()).split(' immediate = ',1)[0]
+        cleanup = ' immediate = { remove_country_flag = sh_envoy28_open remove_country_flag = '+group+'_case@from }'
+        require(key not in pending and verify not in pending
+                and ' '.join(bodies[key].split()) == before + cleanup
+                and ' '.join(bodies[verify].split()) == ' '.join(prior[verify].split()),
+                'Review old envoy callbacks '+key+' and '+verify)
+
+
 def check(require_upgrade=False, candidate=None, baseline_version=None):
     folder = ROOT / PREFIX
     if candidate:
@@ -573,6 +690,8 @@ def check(require_upgrade=False, candidate=None, baseline_version=None):
             and re.search(r'\bhas_country_flag\s*=\s*sh_route39_kept@\$PEER\$',
                           evidence.get('sh_ratify80_evidence', ''))):
         reads.add(('has','country','sh_route39_kept@prev'))
+    check_retired_callbacks(bodies, text, pending, defs, flags)
+
     def compare(label, scripts):
         version = label.split()[0]
         past, names, markers, legacy_reads, values, args, queued = index(scripts)
@@ -597,6 +716,18 @@ def check(require_upgrade=False, candidate=None, baseline_version=None):
                     'sh_late_return = yes' in bodies['sihaiwater.192'], 'Review old route receipt')
             missing.remove(old_route)
         release = tuple(map(int, version.split('.')))
+        if release <= (0, 80, 14):
+            # Discount only reviewed forms. Other timing or scope changes
+            # remain in missing, even if they target the same handler.
+            removed = missing & RETIRED_DELAYS
+            missing -= removed
+            queued -= {key for _,key,_,_ in removed}
+            old_bids = {k for path,raw in scripts.items() if path.startswith('common/ai_budget/')
+                        for k in DEFINITION.findall(code(raw))}
+            names -= (old_bids & RETIRED_BIDS) | RETIRED_RULES
+            args -= RETIRED_BINDINGS
+            legacy_reads -= RETIRED_USES
+            markers -= RETIRED_WRITES
         if 'sihaiwater.552' in queued:
             require((0, 43, 0) <= release <= (0, 70, 0), 'Unexpected legacy expiry source')
             expiry = ('country_event', 'sihaiwater.552', 41 if release < (0, 45, 0) else 76, 'implicit')
@@ -860,6 +991,7 @@ def check(require_upgrade=False, candidate=None, baseline_version=None):
         ('0.80.11 candidate', '9d74565'),
         ('0.80.12 candidate', '38fa156'),
         ('0.80.13 candidate', 'a7b1955'),
+        ('0.80.14 candidate', '7c6bed5'),
     ]
     failed = []
     checked = 0

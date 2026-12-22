@@ -14,8 +14,6 @@ ADAPTER = ROOT/'integrations/stellar/mod/sihai_stellar'
 BUDGET = 'common/ai_budget'
 PLANS = 'common/economic_plans'
 HOOK = 'on_stellarai_strategic_refresh'
-FLAG = 'sh_stellar_owner89'
-OWNER = 'common/scripted_triggers/sihai_economy_owner89.txt'
 PROFILES = {'science':'erudite_explorers', 'friend':'fanatic_befrienders',
             'bloc':'federation_builders', 'trade':'peaceful_traders',
             'closed':'xenophobic_isolationists', 'honor':'honorbound_warriors',
@@ -38,15 +36,6 @@ def contains(body,*parts):
         need(part in clean,'Missing reviewed clause: '+part)
 
 
-def gate(body,expected,name):
-    potential=one(body,'potential')
-    clauses=[compact(b) for k,b in top(potential) if k=='NOT']
-    need((FLAG+' = yes' in clauses)==expected
-         and body.count(FLAG)==int(expected), 'Unexpected exclusion: '+name)
-    need(any(x in compact(potential) for x in ('has_global_flag = sh_runtime40_ready', 'sh_local45_gate = yes')),
-         'Review budget eligibility: '+name)
-
-
 def budgets(root):
     table={}
     for p in sorted((root/BUDGET).glob('*.txt')):
@@ -62,12 +51,18 @@ def budgets(root):
 
 
 def budgets_and_plans(stellar):
-    for base,condition in [(CORE,'always = no'),(ADAPTER,'stellarai_managed_empire = yes')]:
-        need(compact(one(source(base,OWNER),FLAG))==condition,'Unexpected economic authority')
+    for root in (CORE, ADAPTER):
+        need(not any((root/PLANS).rglob('*.txt')), 'Unexpected economic plan in '+str(root))
+        for path in root.rglob('*.txt'):
+            body=source(root,path.relative_to(root))
+            need('sh_stellar_owner89' not in body, 'Obsolete economic authority in '+path.name)
+            if root==CORE:
+                need('stellarai_managed_empire' not in body, 'Stellar dependency in core '+path.name)
+    need(not any((ADAPTER/BUDGET).rglob('*.txt')), 'Unexpected adapter budget')
     ours,theirs=budgets(CORE),budgets(stellar)
     common=set(ours.values()) & set(theirs.values())
     need(not ours.keys() & theirs.keys(),'Same-key budget override needs review')
-    need((len(ours),len(theirs),len(common))==(64,56,17),'Changed budget inventory')
+    need((len(ours),len(theirs),len(common))==(4,56,0),'Changed budget inventory')
     # Category overlap undercounts indirect competition for resources.
     # Preserve only explicit diplomatic bids, never an influence-wide exemption.
     diplomacy={
@@ -81,27 +76,13 @@ def budgets_and_plans(stellar):
              'Review exclusive influence responsibility: '+key)
     checked=set()
     for key,body in rows(read(CORE,BUDGET)):
-        gate(body,key not in diplomacy,key)
+        potential=compact(one(body,'potential'))
+        need(potential.startswith('has_global_flag = sh_runtime40_ready ')
+             and 'always = no' not in potential, 'Review diplomatic budget eligibility: '+key)
         checked.add(key)
-    shared={k for k,v in ours.items() if v in common}
-    delegated=set(ours)-set(diplomacy)
-    need(checked==ours.keys() and len(delegated)==60 and len(shared)==37
-         and shared<=delegated, 'Unexpected active budget set')
-    print('Budget: 64 Sihai vs 56 Stellar, 17 shared resource/type/category tuples, '
-          '60 excluded (all 37 shared plus 23 indirect), four diplomatic bids retained.')
-    theirs={name for name,_ in rows(read(stellar,PLANS))}
-    plans=rows(read(CORE,PLANS))
-    need(len(theirs)==6 and {k for k,_ in plans}==theirs,'Changed plan keys')
-    count=0
-    for name,plan in plans:
-        # Only direct subplans can be gated in the Sihai additions.
-        need(not re.search(r'\binline_script\s*=',plan),'Review indirect plan: '+name)
-        for key,body in top(plan):
-            need(key=='subplan','Unexpected plan member: '+key)
-            gate(body,True,name)
-            count+=1
-    need(count==114,'Changed subplan count')
-    print('Plans: six shared keys, 114 Sihai subplans excluded for managed empires, independent of refresh timing.')
+    need(checked==ours.keys()==diplomacy.keys(), 'Unexpected diplomatic budget set')
+    need(len({name for name,_ in rows(read(stellar,PLANS))})==6, 'Changed Stellar plan keys')
+    print('Four diplomatic influence budgets, no Sihai economic plans or Stellar budget overlaps.')
 
 
 def event(root,name,kind='country_event'):
@@ -215,12 +196,16 @@ FOCUS='common/scripted_triggers/stellarai_reactive_triggers.txt'
 def check_private(entries,order):
     # Require real files in the assembled order, not just source templates.
     layers=[Path(name).stem for name in order]
-    need([name for name in layers if 'mod/'+name+'/'+OWNER in entries]==['sihai','sihai_stellar'],
-         'Expected Stellar to own economics from day one')
-    need(compact(one(entries['mod/sihai_stellar/'+OWNER].decode(),FLAG))=='stellarai_managed_empire = yes',
-         'Wrong staged economic authority')
+    for path,data in entries.items():
+        if path.startswith('mod/sihai') and path.endswith('.txt'):
+            need(b'sh_stellar_owner89' not in data, 'Obsolete authority in '+path)
+            need('/'+PLANS+'/' not in path, 'Unexpected staged economic plan '+path)
+    for name in read(CORE,BUDGET):
+        rel='/'+BUDGET+'/'+name
+        need([layer for layer in layers if 'mod/'+layer+rel in entries]==['sihai'],
+             'Changed diplomatic budget provider '+name)
     paths=[name for name in layers if 'mod/'+name+'/'+ROUTE in entries]
-    need(paths==['sihai','sihai_stellar','sihai_local80'],'Unexpected route precedence')
+    need(paths==['sihai','sihai_local80'],'Unexpected route precedence')
     route=entries['mod/sihai_local80/'+ROUTE].decode()
     need(compact(one(route,'sh_mask80_route'))==
          'has_country_flag = sh_stellar79 stellarai_war_economy_sustainable = yes '
@@ -231,11 +216,11 @@ def check_private(entries,order):
     need(consumers==['local_3610149307','sihai_local80'],'Unexpected Stellar trigger provider')
     raw=entries['mod/local_3610149307/'+FOCUS].decode('utf-8-sig').replace('\r\n','\n')
     private=entries['mod/sihai_local80/'+FOCUS].decode()
-    insert='    sh_mask80_stellar = yes\n    AND = { sh_mask80_route = yes sh_stellar_owner89 = yes has_country_flag = sh_w30_ship sh_mode30_muster = yes NOT = { has_country_flag = sh_w30_hold } sh_posture42_hold = no sh_arm43_funds = yes sh_w30_ready = yes }\n'
+    insert='    sh_mask80_stellar = yes\n    AND = { sh_mask80_route = yes stellarai_managed_empire = yes has_country_flag = sh_w30_ship sh_mode30_muster = yes NOT = { has_country_flag = sh_w30_hold } sh_posture42_hold = no sh_arm43_funds = yes sh_w30_ready = yes }\n'
     need(private.count(insert)==1 and private.replace(insert,'')==raw,
          'Changed a Stellar rule outside peacetime readiness')
     need(compact(one(one(masked(private),'stellarai_fleet_readiness_focus'),'OR'))==
-         'sh_mask80_stellar = yes AND = { sh_mask80_route = yes sh_stellar_owner89 = yes has_country_flag = sh_w30_ship sh_mode30_muster = yes NOT = { has_country_flag = sh_w30_hold } sh_posture42_hold = no sh_arm43_funds = yes sh_w30_ready = yes } stellarai_opportunity_ready = yes '
+         'sh_mask80_stellar = yes AND = { sh_mask80_route = yes stellarai_managed_empire = yes has_country_flag = sh_w30_ship sh_mode30_muster = yes NOT = { has_country_flag = sh_w30_hold } sh_posture42_hold = no sh_arm43_funds = yes sh_w30_ready = yes } stellarai_opportunity_ready = yes '
          'stellarai_science_lead_fleet_conversion = yes stellarai_should_rebuild_fleet = yes',
          'Check private budget dispatch')
     from prepare_war94 import GOALS, GATE, check_war_files
@@ -292,11 +277,9 @@ def mask_paths(stellar):
         arm=one(source(CORE,'common/scripted_triggers/'+path+'.txt'),rule)
         contains(arm,'has_country_flag = sh_mask80_orders has_country_flag = sh_mask80_record '
                  'sh_mask80_route = yes sh_mask80_ready = yes')
-    contains(one(source(CORE,ROUTE),'sh_mask80_route'),
-             'NOT = { has_country_flag = sh_stellar79 } uses_fauna_ship_sizes = no',
-             'NOT = { AND = { has_ascension_perk = ap_become_the_crisis has_crisis_level = crisis_level_2 } }')
-    need(compact(one(source(ADAPTER,ROUTE),'sh_mask80_route'))=='always = no'
-         and not (ADAPTER/BUDGET).exists(), 'Public Stellar must not write a second budget')
+    need(compact(one(source(CORE,ROUTE),'sh_mask80_route'))=='always = no'
+         and not (ADAPTER/ROUTE).exists() and not (ADAPTER/BUDGET).exists(),
+         'Only the integrated Stellar budget can offer fleet construction')
     need(compact(all_core).count('sh_mask80_route = yes')==3,'Budget route leaked into unrelated decisions')
     contains(one(source(stellar,FOCUS),'stellarai_war_economy_sustainable'),
              'NOT = { stellarai_economic_crisis = yes }',

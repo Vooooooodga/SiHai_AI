@@ -5,7 +5,7 @@ sh_redirect_world = {
         # specialise a lab during a live task. Never replace a job receipt.
         limit = {
             exists = planet
-            root = { NOT = { sh_stellar_owner89 = yes } sh_task290_busy = no NOT = { has_country_flag = sh_dev_live } }
+            root = { always = no sh_task290_busy = no NOT = { has_country_flag = sh_dev_live } }
             planet = { NOR = { has_planet_flag = sh_staff29_hold has_planet_flag = sh_jobs47_pending } }
             planet = { $SITE$ = yes }
         }
