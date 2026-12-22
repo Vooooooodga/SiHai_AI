@@ -15,6 +15,26 @@ from prepare_council46 import prepare as council
 from prepare_ariphaos46 import prepare as districts
 
 
+def guard_mercenary_end(game, entries):
+    # Only for the isolated diagnostic profile. Do not displace a Workshop fix.
+    rel='events/marauder_events.txt'
+    if any(k.lower().endswith('/'+rel) for k in entries):
+        print('Skip mercenary test guard: another provider')
+        return
+    original=read(game,rel)
+    target=tuple(i for i,line in enumerate(original.splitlines(),1)
+                 if line.strip()=='remove_leader_flag = marauder_merc_leader')
+    lines=original.splitlines(keepends=True)
+    need(3362 in target and lines[3360].strip()=='leader = {'
+         and 'id = marauder.50' in ''.join(lines[3209:3360])
+         and lines[3362].strip()=='kill_leader = { show_notification = no }'
+         and lines[3363].strip()=='}' and lines[3364].strip()=='delete_fleet = this',
+         'Review marauder.50 contract end before guarding')
+    lines[3360:3364]=['\t\t\tif = {\n\t\t\t\tlimit = { exists = leader }\n',
+                     *['\t'+line for line in lines[3360:3364]],'\t\t\t}\n']
+    entries['mod/sihai_local80/'+rel]=''.join(lines).encode('utf-8')
+
+
 def effective(roots):
     # Resolve identical paths in the proposed order, then find remaining
     # cross-mod names in separate files. Does not emulate engine loading.
@@ -184,6 +204,7 @@ def stage(game,ws,dest,political=False,dpe_fix=False,residence=None,trace_diplom
         trace_holdings(game,entries,order)
         from prepare_holding_queue87 import prepare as queue_guard
         queue_guard(game,entries,order)
+        guard_mercenary_end(game,entries)
         from trace_hive86 import prepare as trace_hive, trace_personality
         trace_hive(game,entries,order)
         trace_personality(entries)

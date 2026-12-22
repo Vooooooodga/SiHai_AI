@@ -12,6 +12,11 @@ WORKSHOP = re.compile(
 MASTER = re.compile(r'^SIHAI MASTER (?:develop|mobilize|war|recover|emergency)\b')
 
 
+# Keep descriptor recognition and the casting requirement in sync.
+CAST_VERSIONS = tuple(f'0.80.{patch}' for patch in range(2, 8))
+VERSIONS = ('0.79.0','0.80.0','0.80.1') + CAST_VERSIONS
+
+
 def date_text(stamp):
     return '%d.%02d.%02d' % stamp if stamp else '未记录'
 
@@ -68,7 +73,7 @@ def last_campaign(game, version):
     assigned = counts['SIHAI80 CAST assigned']
     print('秘密身份抽签完成', draws, '选中', assigned, '（读档不重抽）')
     draw_ok = True
-    if fresh and version in ('0.80.2','0.80.3','0.80.4','0.80.5','0.80.6','0.80.7'):
+    if fresh and version in CAST_VERSIONS:
         draw_ok = draws == 1 and assigned in (1, 2)
         if not draw_ok:
             print('缺少可验收的身份分配证据。抽签完成也可能没有合格候选。')
@@ -89,6 +94,21 @@ def last_campaign(game, version):
                 'SIHAI79 PARTNER observed matching chapter','SIHAI79 PARTNER observed matching finished',
                 'SIHAI79 PARTNER observed matching cancelled'):
         print(tag, total(tag))
+    # Never infer an outcome from another stage or assign an observed
+    # third-party operation to us without a matching acknowledgement.
+    if version in ('0.80.6','0.80.7'):
+        stages = {
+            '边疆': ('86 EDGE admitted','86 EDGE scored',' PRIORITY frontier'),
+            '谍报': ('78 COVERT nominated','86 COVERT matched chapter','86 COVERT matched finished'),
+            '潜伏': ('80 CAST assigned','80 MASK preparation window opened',' MASK80 preparations exposed'),
+            '复议': ('80 RATIFY democracy queued 75d','80 RATIFY democracy approved after review'),
+        }
+        print('阶段分别计数，缺记录不能判定执行失败，非同一对象的因果追踪。')
+        for label,tags in stages.items():
+            values=[total('SIHAI'+tag) for tag in tags]
+            absent=[tag.strip() for tag,n in zip(tags,values) if not n]
+            print(label,values,'缺少记录',absent or '无')
+        print('无匹配的谍报结案单列',total('SIHAI86 COVERT unmatched finished'))
     deadline = (start[0]+50, *start[1:])
     span = bool(fresh and not reversal and last_master and last_master >= deadline)
     print('最后四海记录', date_text(last), 'MASTER 首末状态记录',
@@ -190,8 +210,8 @@ def report(user):
     if path.is_symlink() or not path.resolve().is_relative_to(user) or not path.is_file():
         raise ValueError('四海版本描述文件缺失或路径不安全')
     descriptor=path.read_text(encoding='utf-8-sig')
-    version=re.findall(r'(?m)^version="(0\.79\.0|0\.80\.[0123456])"',descriptor)
-    if len(version)!=1:
+    version=re.findall(r'(?m)^version="([^"]+)"',descriptor)
+    if len(version)!=1 or version[0] not in VERSIONS:
         raise ValueError('Unknown test version')
     verified = last_campaign(text['game'],version[0])
     if errors.strip():
