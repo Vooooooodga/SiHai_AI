@@ -2,7 +2,7 @@
 # Only inspect the selected local test. No game or Steam commands.
 set -eu
 base="${0:A:h}"
-runs="${base:h}/SihaiAI_08013_Runs"
+runs="${base:h}/SihaiAI_08014_Runs"
 [[ ! -L "$runs" ]] || { print '未读取链接目录。'; exit 1; }
 trials=("$runs"/Test.????????(/Nom))
 # Original path used before separating the userdir from the Finder folder.
@@ -89,6 +89,8 @@ END {
     peer81=withdraw81=review81=running81=0
     waitEnd=released=resumed=closedCase=withdrawn=0
     seen103=claim103=0
+    first106=trade106=science106=abort106=lost106=fleet106=0
+    claim107=treaty107=intel107=power107=other107=pass107=0
     state105=hold105=inputs105=deficit105=runway105=project105=rival105=0
     request103=start103=current103=unknown103=defer103=passive89=0
     hold99=decline99=missing99=ready99=lost99=changed99=stop99=bound99=0
@@ -106,12 +108,24 @@ END {
     nominate=matchFirst=matchFinish=otherFinish=matchedPeace=entered=urgent=edgeScored=0
     scheduled=small=commodore=normal=roster=shadow=crime=subj=fed=hive=machine=probe=blocked=baseline=review=pacts=empty=0
     segment++
-    start=($0 ~ /\. SIHAI START 0\.80\.13 single player$/)
+    start=($0 ~ /\. SIHAI START 0\.80\.14 single player$/)
     registerAI=(start && day==regDay && segment==1)
   }
-  if (/\. SIHAI REGISTER 0\.80\.13 first eligible AI$/) { registerAI=1; regDay=day }
+  if (/\. SIHAI REGISTER 0\.80\.14 first eligible AI$/) { registerAI=1; regDay=day }
   if (!segment) next
   last=day
+  if (/\. SIHAI106 ASSEMBLY mutual access observed$/) first106++
+  if (/\. SIHAI106 ASSEMBLY retained trade and access$/) trade106++
+  if (/\. SIHAI106 ASSEMBLY retained research and access$/) science106++
+  if (/\. SIHAI106 ASSEMBLY interrupted$/) abort106++
+  if (/\. SIHAI106 ASSEMBLY treaty lost$/) lost106++
+  if (/\. SIHAI106 MASK existing fleet only$/) fleet106++
+  if (/\. SIHAI107 FRONTIER unclaimed$/) claim107++
+  if (/\. SIHAI107 FRONTIER treaty$/) treaty107++
+  if (/\. SIHAI107 FRONTIER missing_intel$/) intel107++
+  if (/\. SIHAI107 FRONTIER insufficient_power$/) power107++
+  if (/\. SIHAI107 FRONTIER motive_cost_or_law$/) other107++
+  if (/\. SIHAI107 FRONTIER eligible$/) pass107++
   if (/\. SIHAI98 MUSTER deferred /) wait980++
   if (/\. SIHAI98 MUSTER interrupted /) wait981++
   if (/\. SIHAI98 MUSTER preempted /) wait982++
@@ -264,6 +278,8 @@ END {
     printf "影子内阁 %d，犯罪企业 %d，附庸起源且已从属 %d，共同起源且已入联邦 %d，蜂群 %d，智械 %d。\n",shadow,crime,subj,fed,hive,machine
     if (!(small && commodore && normal && roster)) print "预设条件未全部确认，请先暂停核对。"
   }
+  printf "民主制双向通行初见 %d，贸易复核 %d，科研复核 %d，中断 %d，协议失效 %d。仅动用现役舰队 %d。\n",first106,trade106,science106,abort106,lost106,fleet106
+  printf "动员筛选邻国次数，缺宣称 %d，条约 %d，军情不足 %d，军力不足 %d，动机、代价或战争规则 %d，合格 %d。\n",claim107,treaty107,intel107,power107,other107,pass107
   if (peer104+self104+neither104+present104+absent104)
     printf "五种电脑地产入队时，同地可见异类施工 %d，仅见本类 %d，五种均未见 %d。完工回调时本类已建 %d，未见 %d。单次观察不能证明订单成败。\n",peer104,self104,neither104,present104,absent104
   printf "非宿敌重复宣称进入候选 %d，同一非宿敌获反宣称记录 %d。分别计数，不能据此判定预算促成宣称。\n",claim103,seen103

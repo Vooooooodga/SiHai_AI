@@ -1449,6 +1449,17 @@ sh_w30_contact = {
                 OR = {
                     has_country_flag = sh_hurt28_invaded@prev
                     has_country_flag = sh_hurt28_humiliated@prev
+                    # An existing claim can be a motive on its own for
+                    # expansionists, but only against a clearly weaker fleet.
+                    # Do not invent a grievance or bypass a settlement.
+                    AND = {
+                        relative_power = { who = prev category = fleet value > equivalent }
+                        OR = {
+                            is_fanatic_militarist = yes
+                            AND = { is_authoritarian = yes is_militarist = yes }
+                            AND = { is_xenophobe = yes has_valid_civic = civic_distinguished_admiralty }
+                        }
+                    }
                     has_country_flag = sh_hurt28_scar@prev
                     # A short dispute may expire before a committed campaign.
                     # Keep only this neighbour, within the original term. No

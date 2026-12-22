@@ -107,6 +107,7 @@ country_event = {
             }
         }
         sh_bond28_record = yes
+        sh_assembly106_note = yes
     }
 }
 
@@ -146,6 +147,7 @@ country_event = {
         if = {
             limit = { sh_bond28_pair = yes sh_bond28_same = { PEER = from } }
             sh_bond28_read = yes
+            sh_assembly106_review = yes
             if = {
                 limit = { has_country_flag = sh_mig70_watch@from }
                 sh_mig70_consider = yes

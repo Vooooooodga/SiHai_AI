@@ -59,11 +59,17 @@ sh_mask80_prepare = {
             # A commitment yields the next regular annual slot. Neither
             # historical evidence nor the cooldown can authorize spending.
             set_timed_country_flag = { flag = sh_mask81_rest days = 540 }
+            # Fleet readiness does not imply a research agreement, a
+            # domestic partner mandate or permission to purchase ships.
             if = {
+                limit = { has_country_flag = sh_mask99_standby }
+                log = "SIHAI106 MASK existing fleet only"
+            }
+            else_if = {
                 limit = { has_country_flag = sh_aim31_lab }
                 log = "SIHAI87 MASK research partnership"
             }
-            if = {
+            else_if = {
                 limit = { has_country_flag = sh_aim31_home }
                 set_timed_country_flag = { flag = sh_mask88_bound days = 180 }
                 log = "SIHAI88 MASK deferred domestic approved"

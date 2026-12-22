@@ -44,6 +44,26 @@ def prepare(entries, order):
     need(source.count(staff)==1,'Review staffed nomination scope')
     note='\n                    if = { limit = { '+ready+' } log = "SIHAI95 VERIFY ready [Root.GetName] / [This.Target.GetName]" }'
     entries[event]=source.replace(staff,staff+note).encode()
+    # The upstream strategy may already be active when we nominate. Let a
+    # probe-only nomination also compete inside its gather slot. Keep the
+    # original base score everywhere else, including on expiry or recall.
+    # Use the same network scope and live guards as the six-action menu.
+    probe = entries[ADAPTER+POLICIES+'/sihai_covert78.txt'].decode()
+    gate = block(probe, 'sh78_policy_probe')
+    need('modifier={sh78_live=yeshas_spynetwork_flag=sh86_bid_probesh78_probe=yesweight=20}' in compact(gate),
+         'Review live probe selector')
+    live = ('has_spynetwork_flag = sh86_bid_probe '
+            'NOR = { has_spynetwork_flag = sh86_bid_tech has_spynetwork_flag = sh86_bid_muster '
+            'has_spynetwork_flag = sh86_bid_industry has_spynetwork_flag = sh86_bid_infiltrate '
+            'has_spynetwork_flag = sh86_bid_envoy } sh78_live = yes sh78_probe = yes')
+    score = 'sh106_gather'
+    output = ADAPTER+POLICIES+'/sihai_gather106.txt'
+    need(output not in entries, 'Duplicate investigation policy')
+    entries[output] = (score+' = {\n    weight = {\n        base = 10\n'
+                       '        modifier = { '+live+' factor = 6 }\n    }\n}\n').encode()
+    # Multipliers leave an upstream zero score at zero. No change to the
+    # separate partner selector, budgets, operation costs or target_value.
+    adjustment += 'modifier = { '+live+' factor = 2 }\n\t'
     for filename,names in PEACE.items():
         path=PREFIX+STRATEGIES+'/'+filename
         before=after=entries[path].decode()
@@ -53,9 +73,13 @@ def prepare(entries, order):
                  'Unexpected wartime strategy '+name)
             network=block(strategy,'network_weight')
             new=strategy.replace(network,network[:-1]+adjustment+'}',1)
+            gather = block(strategy, 'operation_gather_information')
+            need(compact(gather) == 'operation_gather_information={operation_policy=fix_chance_10target_value={min=1}}',
+                 'Review existing gather slot: '+name)
+            new = new.replace(gather, gather.replace('fix_chance_10',score), 1)
             after=after.replace(strategy,new,1)
-        need(after.count(adjustment)==len(names) and after.replace(adjustment,'')==before and
-             list(menu(top(masked(after))))==list(menu(top(masked(before)))),
-             'Only ordinary peacetime network scores may change')
+        need(after.count(adjustment)==len(names) and after.count(score)==len(names)
+             and after.replace(adjustment,'').replace(score,'fix_chance_10')==before,
+             'Only the specified network scores and gather policies may change')
         entries[path]=after.encode()
-    print('Eight peacetime selectors yield only the staffed, actionable verification network.')
+    print('Eight peacetime selectors prioritize live probe-only bids and yield staffed partner inquiries.')

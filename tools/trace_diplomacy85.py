@@ -84,7 +84,7 @@ def prepare(entries, order):
     list(spans(masked(changed)))
     entries[key]=changed.encode('utf-8')
     # First blocking reason, once per annual hearing. Keep the real neighbour
-    # selection downstream: no extra draws, target walks or temporary flags.
+    # selection downstream. On search only, classify each neighbour without a draw.
     key=PREFIX+'events/sihai_plan.txt'
     planned=entries[key].decode()
     need('SIHAI86 PERSONALITY created' in planned, 'Missing country registration trace')
@@ -106,7 +106,30 @@ def prepare(entries, order):
             else_if = { limit = { sh_task290_busy = yes } log = "SIHAI90 CHECK task" }
             else_if = { limit = { sh_yard_alternative = no } log = "SIHAI90 CHECK yard" }
             else_if = { limit = { OR = { has_country_flag = sh_w30_rest has_country_flag = sh_w98_wait has_country_flag = sh_strategy_rest } } log = "SIHAI90 CHECK cooldown" }
-            else = { log = "SIHAI90 CHECK search" }
+            else = {
+                log = "SIHAI90 CHECK search"
+                every_neighbor_country = {
+                    limit = { is_country_type = default has_communications = root root = { has_communications = prev } }
+                    if = { limit = { root = { NOT = { has_claim = prev } } } log = "SIHAI107 FRONTIER unclaimed" }
+                    else_if = {
+                        limit = { root = { OR = {
+                            has_truce = prev has_defensive_pact = prev has_non_aggression_pact = prev
+                            is_in_federation_with = prev has_commercial_pact = prev has_research_agreement = prev
+                        } } }
+                        log = "SIHAI107 FRONTIER treaty"
+                    }
+                    else_if = { limit = { root = { NOT = { sh_trend_fresh = { PEER = prev INTEL = relative_fleet } } } } log = "SIHAI107 FRONTIER missing_intel" }
+                    else_if = {
+                        limit = { root = { OR = {
+                            relative_power = { who = prev category = fleet value < equivalent }
+                            AND = { NOT = { has_country_flag = sh_aim31_edge } relative_power = { who = prev category = fleet value = equivalent } }
+                        } } }
+                        log = "SIHAI107 FRONTIER insufficient_power"
+                    }
+                    else_if = { limit = { sh_w30_contact = yes } log = "SIHAI107 FRONTIER eligible" }
+                    else = { log = "SIHAI107 FRONTIER motive_cost_or_law" }
+                }
+            }
         }"""
     adjusted=planned.replace(gate,gate+probe)
     list(spans(masked(adjusted)))

@@ -56,3 +56,75 @@ sh_ratify89_submit = {
     log = "SIHAI89 RATIFY recipient submitted"
     sh_ratify79 = { PEER = from }
 }
+
+# A signed agreement alone is not evidence. Observe an active treaty and
+# public bilateral access after signing, then revisit the same pair during
+# the existing bond review. Two samples do not imply uninterrupted access.
+sh_assembly106_drop = {
+    remove_country_flag = sh_assembly106_wait@$PEER$
+    remove_country_flag = sh_assembly106_trade@$PEER$
+    remove_country_flag = sh_assembly106_science@$PEER$
+}
+
+sh_assembly106_note = {
+    if = {
+        limit = {
+            is_democratic_authority = yes
+            OR = { has_country_flag = sh_bond28_trade@from has_country_flag = sh_bond28_science@from }
+            sh_ratify89_intake = yes
+        }
+        if = {
+            limit = { has_country_flag = sh_bond28_trade@from }
+            set_timed_country_flag = { flag = sh_assembly106_trade@from days = 600 }
+        }
+        if = {
+            limit = { has_country_flag = sh_bond28_science@from }
+            set_timed_country_flag = { flag = sh_assembly106_science@from days = 600 }
+        }
+        set_timed_country_flag = { flag = sh_assembly106_wait@from days = 180 }
+        log = "SIHAI106 ASSEMBLY mutual access observed"
+    }
+}
+
+sh_assembly106_review = {
+    if = {
+        limit = {
+            OR = { has_country_flag = sh_assembly106_trade@from has_country_flag = sh_assembly106_science@from }
+        }
+        if = {
+            limit = {
+                OR = {
+                    has_country_flag = sh_bond28_queued@from
+                    NOT = { sh_ratify89_intake = yes }
+                }
+            }
+            sh_assembly106_drop = { PEER = from }
+            log = "SIHAI106 ASSEMBLY interrupted"
+        }
+        else_if = {
+            limit = { NOT = { has_country_flag = sh_assembly106_wait@from } }
+            if = {
+                limit = {
+                    has_country_flag = sh_assembly106_trade@from
+                    has_country_flag = sh_bond28_trade@from
+                    has_commercial_pact = from
+                }
+                set_timed_country_flag = { flag = sh_ratify89_trade@from days = 360 }
+                log = "SIHAI106 ASSEMBLY retained trade and access"
+                sh_ratify89_submit = yes
+            }
+            else_if = {
+                limit = {
+                    has_country_flag = sh_assembly106_science@from
+                    has_country_flag = sh_bond28_science@from
+                    has_research_agreement = from
+                }
+                set_timed_country_flag = { flag = sh_ratify89_science@from days = 360 }
+                log = "SIHAI106 ASSEMBLY retained research and access"
+                sh_ratify89_submit = yes
+            }
+            else = { log = "SIHAI106 ASSEMBLY treaty lost" }
+            sh_assembly106_drop = { PEER = from }
+        }
+    }
+}

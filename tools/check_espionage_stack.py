@@ -257,6 +257,14 @@ def check_final_menus(game, root, order):
     pairs={(strategy,operation) for strategy,operation,_ in selected}
     if not selected or len(pairs)!=len(selected):
         raise ValueError('Empty or repeated operation in merged strategy menus')
+    # Check the effective providers, after any other mod overrides.
+    from prepare_inquiry95 import PEACE
+    expected = {(name,'operation_gather_information') for group in PEACE.values() for name in group}
+    if {(s,a) for s,a,p in selected if p=='sh106_gather'} != expected:
+        raise ValueError('Review eight peacetime gather policy slots')
+    policies = dict(rows(tables[POLICIES]))
+    if ''.join(policies['fix_chance_10'].split()) != 'weight={base=10}':
+        raise ValueError('Review upstream gather fallback score')
     print('Verified final operation and policy providers for',len(pairs),'menu entries.')
 
 

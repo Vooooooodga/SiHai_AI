@@ -1238,6 +1238,13 @@ sh_w30_plan = {
                 base = 1
                 modifier = { factor = 2 root = { has_country_flag = sh_repeated_claim@prev } }
                 modifier = { factor = 1.25 root = { has_rival = prev } }
+                modifier = {
+                    factor = 2
+                    root = {
+                        OR = { is_fanatic_militarist = yes has_valid_civic = civic_nationalistic_zeal }
+                        relative_power = { who = prev category = fleet value > equivalent }
+                    }
+                }
             }
             root = {
                 random_list = {

@@ -58,6 +58,27 @@ sh_mask87_direction = {
         has_country_flag = sh_aim31_home
     }
     OR = {
+        # The concealed role itself can justify setting aside an existing
+        # formation. This branch cannot qualify either construction budget:
+        # both require orders and spare capacity. Keep old treaty-bound
+        # commitments bound to their original partner until they expire.
+        AND = {
+            has_country_flag = sh_mask80_cast
+            used_naval_capacity_percent >= 0.85
+            NOR = {
+                has_country_flag = sh_mask80_orders
+                has_country_flag = sh_mask88_bound
+                has_country_flag = sh_mask80_exposed
+            }
+            any_neighbor_country = {
+                is_country_type = default
+                has_communications = prev
+                prev = {
+                    has_communications = prev
+                    NOT = { is_in_federation_with = prev }
+                }
+            }
+        }
         AND = {
             has_country_flag = sh_aim31_home
             has_country_flag = sh_mask88_intent

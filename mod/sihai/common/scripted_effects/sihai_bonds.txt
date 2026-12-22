@@ -1,6 +1,7 @@
 # A signing opens a short observation window. The role flags cover
 # the longest possible observation (30 years) plus memory (20 years).
 sh_bond28_prime = {
+    sh_assembly106_drop = { PEER = $PEER$ }
     if = {
         limit = { NOT = { sh_bond28_same = { PEER = $PEER$ } } }
         sh_bond28_forget = { PEER = $PEER$ }
@@ -216,6 +217,10 @@ sh_bond28_forget = {
     sh_bond28_stop = { PEER = $PEER$ }
 }
 sh_bond28_stop = {
+    # Inline on retirement to keep sh_reopen within four nested calls.
+    remove_country_flag = sh_assembly106_wait@$PEER$
+    remove_country_flag = sh_assembly106_trade@$PEER$
+    remove_country_flag = sh_assembly106_science@$PEER$
     # Also on loss of contact, war with this partner and retirement.
     remove_country_flag = sh_mig70_signed@$PEER$
     remove_country_flag = sh_mig70_watch@$PEER$
