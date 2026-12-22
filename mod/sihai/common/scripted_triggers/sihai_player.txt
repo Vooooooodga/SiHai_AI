@@ -307,16 +307,17 @@ sh_appeal48_open = {
     }
 }
 
-# A pass is evidence of transit. At Ensign and above, recheck whether
-# the observer still endorses it before applying any extra credit.
+# Every tier requires a completed, endorsed round. A late reopening
+# restores passage, but has neither of the two on-time credentials.
+# From Ensign up, also recheck the observer's current reservations.
 sh_route56_credit = {
     has_country_flag = sh_access_both@$PEER$
+    has_country_flag = sh_route39_kept@$PEER$
+    has_country_flag = sh_route56_endorsed@$PEER$
     NOT = { has_country_flag = sh_gap35@$PEER$ }
     OR = {
         is_difficulty < 2
         AND = {
-            has_country_flag = sh_route39_kept@$PEER$
-            has_country_flag = sh_route56_endorsed@$PEER$
             NOR = {
                 has_country_flag = sh_conf39_private@$PEER$
                 has_country_flag = sh_route39_repair@$PEER$

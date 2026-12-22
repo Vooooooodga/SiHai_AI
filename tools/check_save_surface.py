@@ -431,6 +431,31 @@ def check(require_upgrade=False, candidate=None, baseline_version=None):
             'remove_country_flag = sh_mode30_valid sh_mode30_tick = yes log = } }',
             'Only refresh enrolled AI profile and initialize missing mode')
     profile, = [b for k,b,d in blocks(text) if not d and k == 'sh_d35_init']
+    # The only new calls allowed during recalibration are numeric checks
+    # and fixed logs. Validate their entire implementation before removing
+    # exactly the seven calls from the existing state-mutation inventory.
+    fields = ('trust_gain_mult','grudge_mult','memory_years','opportunism_prob','arbitrator_cd')
+    labels = ('TRUST','GRUDGE','MEMORY','CHANCE','MONTHS')
+    comparisons = ' '.join('check_variable = { which = sihai_'+k+' value = $'+a+'$ }'
+                           for k,a in zip(fields,labels))
+    require(local['sh_d77_profile'] == 'if = { limit = { is_difficulty = $LEVEL$ '
+            'is_variable_set = sihai_opportunism_prob '+comparisons+' } log = } else = { log = }',
+            'Tier observation must only compare the five current values and log')
+    for tier in range(7):
+        pattern = r'\bsh_d77_profile = \{ LEVEL = '+str(tier)+' '
+        pattern += ' '.join(name+r' = \d+(?:\.\d+)?' for name in labels)+r' \}'
+        profile, found = re.subn(pattern,'',profile)
+        require(found == 1, 'Expected one numeric tier readback for '+str(tier))
+    wipe='if = { limit = { is_variable_set = sh_d77_ideology } clear_variable = sh_d77_ideology }'
+    require(' '.join(bodies['sihaiwater.222'].split()) ==
+            'id = sihaiwater.222 hide_window = yes is_triggered_only = yes trigger = { sh_player28 = yes } '
+            'immediate = { sh_status45_online = yes if = { limit = { is_difficulty < 2 } '+wipe+
+            ' set_variable = { which = sh_d77_ideology value = value:ideological_strength_difficulty_bonus } '
+            'if = { limit = { NOT = { is_variable_set = sh_d77_ideology } } log = } '
+            'else_if = { limit = { check_variable = { which = sh_d77_ideology value = 0 } } log = } '
+            'else = { log = } '+wipe+' } if = { limit = { has_country_flag = sh_runtime40_first } '
+            'remove_country_flag = sh_runtime40_first country_event = { id = sihaiwater.551 } } }',
+            'Player readback must clear its own temporary and preserve existing status behavior')
     require(set(re.findall(r'\b(\w+)\s*=',profile)) <= {
             'if','else_if','else','limit','is_difficulty','set_variable','which','value',
             'set_country_flag','remove_country_flag','log'} and
@@ -763,6 +788,7 @@ def check(require_upgrade=False, candidate=None, baseline_version=None):
         ('0.73.0 candidate', '7241954'),
         ('0.74.0 candidate', '727ad0a'),
         ('0.75.0 candidate', '7a0e7ec'),
+        ('0.76.0 candidate', '16e576c'),
     ]
     failed = []
     checked = 0

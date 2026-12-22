@@ -440,6 +440,11 @@ sh_cover55_feedback = {
                 check_variable = { which = sh_cover55_after value >= 0 }
                 AND = {
                     check_variable = { which = sh_cover55_after value > sh_cover55_before }
+                    NAND = {
+                        has_country_flag = sh_make_$GOOD$
+                        sh_tight_$GOOD$ = yes
+                        sh_d77_due = { GOOD = $GOOD$ }
+                    }
                     OR = {
                         NOT = { has_country_flag = sh_d35_check_$GOOD$ }
                         AND = { is_variable_set = sh_d35_before check_variable = { which = sh_cover55_after value > sh_d35_before } }

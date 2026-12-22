@@ -187,11 +187,14 @@ sh_refit28_room = {
     is_subject = no
     sh_defence_need = no
     sh_urgent_front = no
-    sh_rationing = no
     sh_deficit = no
-    # Do not trade postwar recovery for a second military spending window.
-    NOT = { sh_risk46 = { MONTHS = 12 } }
+    # Recheck at admission and in all four live budget bids. A peace
+    # signature does not end a domestic alarm or repair a damaged colony.
+    sh_mode30_alarm = no
+    sh_posture42_reserve = yes
+    sh_war71_preserve = no
     NOT = { sh_due46 = { GOOD = alloys MONTHS = 12 } }
+    NOT = { AND = { has_country_flag = sh_civilian_rebuild sh_restore39_damage = yes } }
     NOR = {
         has_country_flag = sh_joint_reserve
         has_country_flag = sh_guard

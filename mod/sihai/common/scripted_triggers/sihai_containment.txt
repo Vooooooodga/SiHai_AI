@@ -36,7 +36,7 @@ sh_coal35_known = {
 }
 sh_coal35_opening = {
     is_pacifist = no
-    OR = { has_rival = prev is_hostile = prev has_country_flag = sh_incoming_claim@prev }
+    sh_coal77_case = yes
     relative_power = { who = prev category = fleet value > equivalent }
     OR = {
         check_variable = { which = sihai_opportunism_prob value > 10 }
@@ -64,4 +64,50 @@ sh_coal35_still = {
     is_subject = no
     is_homicidal = no
     NOT = { has_valid_civic = civic_inwards_perfection }
+}
+
+# Keep a three-reading opportunity or a warning attached to the observed
+# country and controller type. Old saves without a witness need a fresh start.
+sh_coal77_same = {
+    OR = {
+        AND = { has_country_flag = sh_coal77_ai@$PEER$ $PEER$ = { is_ai = yes } }
+        AND = { has_country_flag = sh_coal77_player@$PEER$ $PEER$ = { is_ai = no } }
+    }
+}
+
+# A reserve-minded government needs a local claim to risk a confrontation.
+# A government that verifies reports needs a formal rivalry or a claim.
+# This filters opportunities before the roll, never adds a second roll.
+sh_coal77_case = {
+    OR = {
+        has_country_flag = sh_incoming_claim@prev
+        AND = {
+            sh_role44_hold = no
+            OR = {
+                has_rival = prev
+                AND = { sh_role44_verify = no is_hostile = prev }
+            }
+        }
+    }
+}
+
+# A partner with a treaty stake may listen even without its own dispute.
+# An unrelated listener still needs local grounds. Neither grants intel.
+sh_coal77_listener = {
+    OR = {
+        has_defensive_pact = root
+        is_in_federation_with = root
+        sh_role44_stake = { PEER = root }
+        has_country_flag = sh_incoming_claim@prevprev
+        has_rival = prevprev
+        AND = { is_hostile = prevprev has_country_flag = sh_worsening@prevprev }
+    }
+    OR = {
+        NOR = { has_rival = root is_hostile = root }
+        AND = {
+            check_variable = { which = sihai_opportunism_prob value = 100 }
+            has_country_flag = sh_incoming_claim@prevprev
+            NOT = { has_truce = root }
+        }
+    }
 }

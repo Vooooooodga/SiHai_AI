@@ -1461,6 +1461,7 @@ sh_d35_init = {
         set_variable = { which = sihai_opportunism_prob value = 0 }
         set_variable = { which = sihai_arbitrator_cd value = 24 }
         set_country_flag = sh_d35_ready
+        sh_d77_profile = { LEVEL = 0 TRUST = 1.5 GRUDGE = 0.25 MEMORY = 2 CHANCE = 0 MONTHS = 24 }
         log = "SIHAI RULES 0 \\[This.GetName]"
     }
     else_if = {
@@ -1471,6 +1472,7 @@ sh_d35_init = {
         set_variable = { which = sihai_opportunism_prob value = 10 }
         set_variable = { which = sihai_arbitrator_cd value = 18 }
         set_country_flag = sh_d35_ready
+        sh_d77_profile = { LEVEL = 1 TRUST = 1.25 GRUDGE = 0.6 MEMORY = 5 CHANCE = 10 MONTHS = 18 }
         log = "SIHAI RULES 1 \\[This.GetName]"
     }
     else_if = {
@@ -1481,6 +1483,7 @@ sh_d35_init = {
         set_variable = { which = sihai_opportunism_prob value = 25 }
         set_variable = { which = sihai_arbitrator_cd value = 12 }
         set_country_flag = sh_d35_ready
+        sh_d77_profile = { LEVEL = 2 TRUST = 1 GRUDGE = 1 MEMORY = 12 CHANCE = 25 MONTHS = 12 }
         log = "SIHAI RULES 2 \\[This.GetName]"
     }
     else_if = {
@@ -1491,6 +1494,7 @@ sh_d35_init = {
         set_variable = { which = sihai_opportunism_prob value = 45 }
         set_variable = { which = sihai_arbitrator_cd value = 9 }
         set_country_flag = sh_d35_ready
+        sh_d77_profile = { LEVEL = 3 TRUST = 0.9 GRUDGE = 1.25 MEMORY = 15 CHANCE = 45 MONTHS = 9 }
         log = "SIHAI RULES 3 \\[This.GetName]"
     }
     else_if = {
@@ -1501,6 +1505,7 @@ sh_d35_init = {
         set_variable = { which = sihai_opportunism_prob value = 65 }
         set_variable = { which = sihai_arbitrator_cd value = 6 }
         set_country_flag = sh_d35_ready
+        sh_d77_profile = { LEVEL = 4 TRUST = 0.8 GRUDGE = 1.5 MEMORY = 20 CHANCE = 65 MONTHS = 6 }
         log = "SIHAI RULES 4 \\[This.GetName]"
     }
     else_if = {
@@ -1511,6 +1516,7 @@ sh_d35_init = {
         set_variable = { which = sihai_opportunism_prob value = 85 }
         set_variable = { which = sihai_arbitrator_cd value = 4 }
         set_country_flag = sh_d35_ready
+        sh_d77_profile = { LEVEL = 5 TRUST = 0.65 GRUDGE = 2 MEMORY = 30 CHANCE = 85 MONTHS = 4 }
         log = "SIHAI RULES 5 \\[This.GetName]"
     }
     else_if = {
@@ -1521,9 +1527,27 @@ sh_d35_init = {
         set_variable = { which = sihai_opportunism_prob value = 100 }
         set_variable = { which = sihai_arbitrator_cd value = 3 }
         set_country_flag = sh_d35_ready
+        sh_d77_profile = { LEVEL = 6 TRUST = 0.5 GRUDGE = 2.5 MEMORY = 50 CHANCE = 100 MONTHS = 3 }
         log = "SIHAI RULES 6 \\[This.GetName]"
     }
     else = { remove_country_flag = sh_d35_ready }
+}
+sh_d77_profile = {
+    # The script reads back numeric values here, before UI rounding. A
+    # missing zero-valued probability is distinct from an initialized zero.
+    if = {
+        limit = {
+            is_difficulty = $LEVEL$
+            is_variable_set = sihai_opportunism_prob
+            check_variable = { which = sihai_trust_gain_mult value = $TRUST$ }
+            check_variable = { which = sihai_grudge_mult value = $GRUDGE$ }
+            check_variable = { which = sihai_memory_years value = $MEMORY$ }
+            check_variable = { which = sihai_opportunism_prob value = $CHANCE$ }
+            check_variable = { which = sihai_arbitrator_cd value = $MONTHS$ }
+        }
+        log = "SIHAI77 PROFILE $LEVEL$ match"
+    }
+    else = { log = "SIHAI77 PROFILE $LEVEL$ mismatch" }
 }
 sh_d35_refit_spent = {
     if = {
@@ -1602,7 +1626,17 @@ sh_d35_compare = {
             log = "SIHAI RESOURCE nonnegative \\[This.GetName]"
         }
         else_if = {
-            limit = { check_variable = { which = sh_d35_after value > sh_d35_before } }
+            # A smaller deficit is not a recovery if this country's stock
+            # will still run out before it next reviews the same shortage.
+            limit = {
+                check_variable = { which = sh_d35_after value > sh_d35_before }
+                NAND = {
+                    sh_tight_$GOOD$ = yes
+                    has_country_flag = sh_make_$GOOD$
+                    sh_target_$GOOD$ = yes
+                    sh_d77_due = { GOOD = $GOOD$ }
+                }
+            }
             log = "SIHAI RESOURCE improving \\[This.GetName]"
         }
         else = {
@@ -1611,11 +1645,16 @@ sh_d35_compare = {
                 set_timed_country_flag = { flag = sh_d35_unresolved days = 185 }
                 if = {
                     limit = { has_country_flag = sh_d35_failed_$GOOD$ }
+                    log = "SIHAI77 ACCOUNT $GOOD$ repeated shortfall"
                     set_timed_country_flag = { flag = sh_d35_switch_$GOOD$ days = 84 }
                 }
                 set_timed_country_flag = { flag = sh_d35_stalled days = 1 }
             }
-            log = "SIHAI RESOURCE stalled \\[This.GetName]"
+            if = {
+                limit = { check_variable = { which = sh_d35_after value > sh_d35_before } }
+                log = "SIHAI77 ACCOUNT $GOOD$ improving but due before review"
+            }
+            else = { log = "SIHAI RESOURCE stalled \\[This.GetName]" }
         }
     }
     else = { log = "SIHAI RESOURCE missing" }

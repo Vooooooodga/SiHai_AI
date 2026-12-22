@@ -1031,7 +1031,7 @@ sh_unmanaged36 = {
 }
 # Master state. Preparation and approved projects are development subtasks.
 sh_mode30_civil = {
-    NOT = { has_country_flag = sh_d35_unresolved sh_rationing = yes }
+    sh_d35_hold = no
     sh_peace39_clear = yes
     OR = {
         AND = { sh_unmanaged36 = yes NOT = { has_country_flag = sh_mode30_valid } }
@@ -1417,10 +1417,26 @@ sh_focus34_exclusive = {
 
 # A military or supply interruption supersedes the discretionary slot.
 # Older sessions without the new planner keep the original admission rules.
+# The deadline is the next normal decision, not an assumed annual tick.
+# Use only current own net income and stock. No trade forecast or enemy data.
+sh_d77_due = {
+    has_country_flag = sh_d35_ready
+    is_variable_set = sihai_arbitrator_cd
+    check_variable = { which = sihai_arbitrator_cd value >= 3 }
+    check_variable = { which = sihai_arbitrator_cd value <= 24 }
+    sh_due46 = { GOOD = $GOOD$ MONTHS = sihai_arbitrator_cd }
+}
 sh_d35_hold = {
     has_country_flag = sh_d35_ready
     has_country_flag = sh_d35_unresolved
-    OR = { sh_tight_energy = yes sh_tight_food = yes sh_tight_minerals = yes sh_tight_consumer_goods = yes }
+    # The failure belongs to one product. A new shortage of something
+    # else cannot inherit this suspension after the original one clears.
+    OR = {
+        AND = { has_country_flag = sh_d35_failed_energy has_country_flag = sh_make_energy sh_tight_energy = yes }
+        AND = { has_country_flag = sh_d35_failed_food has_country_flag = sh_make_food sh_tight_food = yes }
+        AND = { has_country_flag = sh_d35_failed_minerals has_country_flag = sh_make_minerals sh_tight_minerals = yes }
+        AND = { has_country_flag = sh_d35_failed_consumer_goods has_country_flag = sh_make_consumer_goods sh_tight_consumer_goods = yes }
+    }
 }
 
 # Never carry output evidence across a change of national goal.

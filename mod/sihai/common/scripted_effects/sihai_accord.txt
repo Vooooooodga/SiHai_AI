@@ -79,6 +79,9 @@ sh_request_access = {
                 factor = 1.15
                 root = {
                     NOT = { sh_credit35 = { PEER = prev } }
+                    # Same rule as .7420. Retain the separate strategic fit
+                    # above, but withhold courtesy until repair or expiry.
+                    NOT = { sh_gap35_live = { PEER = prev } }
                     OR = {
                         has_non_aggression_pact = prev
                         sh_floor28_memory = { PEER = prev SIDE = aligned }

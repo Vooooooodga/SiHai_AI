@@ -280,7 +280,9 @@ sh_refit_means = {
             any_war = { has_war_flag = sh_cadet35_first@root sh_campaign_opposed = yes }
         }
     }
-    sh_rationing = no
+    # Gross production can mask a negative operating balance. Apply the
+    # same domestic reserve floor before consuming the national review.
+    sh_posture42_reserve = yes
     sh_exhausted = no
     has_resource = { type = alloys amount > 350 }
     has_monthly_income = { resource = alloys value > 4 }

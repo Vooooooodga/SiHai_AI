@@ -78,6 +78,11 @@ sh_forget_stakes = {
     }
     remove_country_flag = sh_access_by@$PEER$
     remove_country_flag = sh_access_to@$PEER$
+    # .121 only. Do not count an old negotiation as the first success
+    # or as a prior breach on the newly established channel.
+    remove_country_flag = sh_route39_kept@$PEER$
+    remove_country_flag = sh_route39_repair@$PEER$
+    remove_country_flag = sh_route39_repeat@$PEER$
     remove_country_flag = sh_route56_endorsed@$PEER$
     remove_country_flag = sh_access_both@$PEER$
     remove_country_flag = sh_gap35@$PEER$

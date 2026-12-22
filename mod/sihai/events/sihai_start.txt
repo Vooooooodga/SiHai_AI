@@ -11,7 +11,7 @@ country_event = {
         sh_runtime71_begin = yes
         sh_runtime40_reset = yes
         set_timed_country_flag = { flag = sh_runtime40_first days = 3 }
-        log = "SIHAI START 0.76.0 single player"
+        log = "SIHAI START 0.77.0 single player"
         country_event = { id = sihaiwater.222 days = 1 }
     }
 }
@@ -22,6 +22,24 @@ country_event = {
     trigger = { sh_player28 = yes }
     immediate = {
         sh_status45_online = yes
+        # Inspect the active script value in the actual human country once
+        # after start/load. A duplicate definition notice cannot show its value.
+        # Only this term is sampled. No correction or gameplay modifier here.
+        if = {
+            limit = { is_difficulty < 2 }
+            if = { limit = { is_variable_set = sh_d77_ideology } clear_variable = sh_d77_ideology }
+            set_variable = { which = sh_d77_ideology value = value:ideological_strength_difficulty_bonus }
+            if = {
+                limit = { NOT = { is_variable_set = sh_d77_ideology } }
+                log = "SIHAI77 IDEOLOGY unavailable"
+            }
+            else_if = {
+                limit = { check_variable = { which = sh_d77_ideology value = 0 } }
+                log = "SIHAI77 IDEOLOGY zero"
+            }
+            else = { log = "SIHAI77 IDEOLOGY nonzero" }
+            if = { limit = { is_variable_set = sh_d77_ideology } clear_variable = sh_d77_ideology }
+        }
         if = {
             limit = { has_country_flag = sh_runtime40_first }
             remove_country_flag = sh_runtime40_first
@@ -39,7 +57,7 @@ event = {
     is_triggered_only = yes
     trigger = { is_multiplayer = no }
     immediate = {
-        log = "SIHAI NATIVE RESUME 0.76.0"
+        log = "SIHAI NATIVE RESUME 0.77.0"
         sh_runtime71_begin = yes
         every_country = {
             limit = { is_country_type = default }

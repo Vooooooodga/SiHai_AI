@@ -165,7 +165,7 @@ sh_probe_spending = {
     sh_peace39_clear = yes
     OR = {
         AND = {
-            NOT = { has_country_flag = sh_d35_unresolved sh_rationing = yes }
+            sh_d35_hold = no
             OR = {
                 AND = { sh_unmanaged36 = yes NOT = { has_country_flag = sh_mode30_valid } }
                 AND = {

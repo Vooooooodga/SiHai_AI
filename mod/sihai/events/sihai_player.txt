@@ -70,7 +70,9 @@ country_event = {
         random_list = {
             60 = {
                 modifier = { factor = 1.5 is_xenophile = yes }
-                modifier = { factor = 1.15 OR = { sh_assured = { PEER = from } sh_rep28_reliable = { PEER = from } } NOT = { sh_credit35 = { PEER = from } } }
+                # Another pact or supply update cannot substitute for repairing
+                # the same peer's outstanding transit commitment.
+                modifier = { factor = 1.15 OR = { sh_assured = { PEER = from } sh_rep28_reliable = { PEER = from } } NOT = { sh_credit35 = { PEER = from } } NOT = { sh_gap35_live = { PEER = from } } }
                 # The new direct-credit component adds 0.4 times the tier multiplier.
                 modifier = { factor = 1.600 sh_credit35 = { PEER = from } check_variable = { which = sihai_trust_gain_mult value = 1.5 } }
                 modifier = { factor = 1.500 sh_credit35 = { PEER = from } check_variable = { which = sihai_trust_gain_mult value = 1.25 } }

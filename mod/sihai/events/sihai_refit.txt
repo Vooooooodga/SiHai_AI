@@ -119,13 +119,6 @@ country_event = {
         if = {
             limit = {
                 sh_refit28_room = yes
-                # Day 389. Reassess damage now. Do not let a stale early
-                # survey postpone a fleet refit in an already recovered state.
-                NOT = {
-                    has_country_flag = sh_after_war
-                    has_country_flag = sh_civilian_rebuild
-                    sh_restore39_damage = yes
-                }
                 sh_executive_room = yes
                 NOT = { has_country_flag = sh_access_lock }
                 sh_yard_alternative = yes

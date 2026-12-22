@@ -4,8 +4,8 @@ from collections import Counter, defaultdict
 from pathlib import Path
 import re
 
-LINE = re.compile(r'\[(\d+\.\d+\.\d+)\] Log effect, .*?\. SIHAI(39|44|50|71|72|73|74|75|76)? (.+)$')
-SESSION = re.compile(r'(?:START (0\.72\.[01]|0\.7[3456]\.0) single player|NATIVE RESUME (0\.72\.[01]|0\.7[3456]\.0))')
+LINE = re.compile(r'\[(\d+\.\d+\.\d+)\] Log effect, .*?\. SIHAI(39|44|50|71|72|73|74|75|76|77)? (.+)$')
+SESSION = re.compile(r'(?:START (0\.72\.[01]|0\.7[34567]\.0) single player|NATIVE RESUME (0\.72\.[01]|0\.7[34567]\.0))')
 PACT = re.compile(r'PACT (?:signed (?:commercial|research|non_aggression|defensive|migration)|ended commercial)')
 STEP = set(("annual counting defence deferred direction_ended expired feasible forecast hold "
             "input_lapsed input_ready input_wait invested investment_busy jobs no_direction "
@@ -51,6 +51,16 @@ SITE76 = re.compile(r'SITE (?:energy|minerals|food|alloys|consumer_goods|researc
 STAFF76 = re.compile(r'STAFF (?:miner|farmer|technician|artisan|foundry) (?:immediate gain lost, release provisional lock|require alternate after failed review)')
 NOTICES76 = {'FRONT offensive permission withdrawn', 'FRONT relief permission spent',
              'AID retained original mandate', 'SITE open jobs, top-up withheld'}
+LEVEL77 = re.compile(r'PROFILE [0-6] (?:match|mismatch)')
+ACCOUNT77 = re.compile(r'ACCOUNT (?:energy|minerals|food|consumer_goods) (?:improving but due before review|repeated shortfall)')
+IDEOLOGY77 = {'IDEOLOGY zero','IDEOLOGY nonzero','IDEOLOGY unavailable'}
+ALERTS = {'CONTAINMENT '+stage for stage in (
+    'independent confirmation', 'uncertain, refer to attention', 'contrary or ineligible',
+    'pressure deferred without roll', 'partner review', 'pending independent review',
+    'no eligible partner', 'invitation deferred', 'defensive review', 'pressure alert only', 'declined')}
+# Legacy account lines end with the name of the observer. Never copy it.
+BALANCE = re.compile(r'(ACCOUNT (?:observe|compare) (?:energy|food|minerals|consumer_goods)|'
+                     r'RESOURCE (?:baseline|stalled|improving|nonnegative)) .+')
 TRACK = {('75','DOCTRINE'),('71','PROPOSAL'),('71','CIVIL'),('39','ADVICE'),('39','VETO'),
          ('44','STEP'),('44','SELECT'),('44','ENACT'),('44','CHECKPOINT'),('72','HEARING'),
          ('72','INQUIRY'),('50','OBS'),('73','LAB'),('73','CIVIC')}
@@ -224,6 +234,12 @@ def review(path):
                 counts['date_rollback_without_load_marker'] += 1
             previous = when
             cells = text.split()
+            if version == '77':
+                if LEVEL77.fullmatch(text) or ACCOUNT77.fullmatch(text) or text in IDEOLOGY77:
+                    decisions[epoch,text] += 1
+                else:
+                    counts['unrecognised_77_record'] += 1
+                continue
             if version == '76':
                 if SITE76.fullmatch(text) or STAFF76.fullmatch(text) or text in NOTICES76:
                     decisions[epoch,text] += 1
@@ -237,6 +253,13 @@ def review(path):
                 decisions[epoch,text] += 1
                 continue
             if not version:
+                balance = BALANCE.fullmatch(text)
+                if balance:
+                    decisions[epoch,balance[1]] += 1
+                    continue
+                if text in ALERTS or text == 'RESOURCE missing':
+                    decisions[epoch,text] += 1
+                    continue
                 if text in JOB_EVENTS or JOB_STAGE.fullmatch(text) or JOB_FOLLOWUP.fullmatch(text) or SITE_STAGE.fullmatch(text):
                     decisions[epoch,text] += 1
                     continue
@@ -279,7 +302,7 @@ def review(path):
             key = tuple(int(c.split('.')[0]) for c in cells[-4:])
             rows[epoch,key].append((when,cells[0],' '.join(cells[1:-4])))
     if not epoch or not (rows or pacts or late or decisions):
-        raise ValueError('Missing supported 0.72.x/0.73.0/0.74.0/0.75.0/0.76.0 session marker or native records')
+        raise ValueError('Missing supported 0.72.x/0.73.0/0.74.0/0.75.0/0.76.0/0.77.0 session marker or native records')
     for (epoch_id,key), batch in rows.items():
         # Diagnostic observations cannot authorize, promote or rescind a bill.
         core = [row for row in batch if row[1] not in SIGNALS and row[1] not in ('STEP','DOCTRINE')]

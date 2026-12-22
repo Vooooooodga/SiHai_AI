@@ -1530,6 +1530,55 @@ sh_cap28_gas sihai_science_reserve""".splitlines()
     for field in keys:
         expect('check_variable = { which = sihai_'+field+' ' in state_text+' '+' '.join(triggers.values()),
                'Unused difficulty variable '+field)
+    for n,(row,choice) in enumerate(zip(profiles,choices)):
+        signature='LEVEL = '+str(n)+' '+' '.join(k+' = '+str(v) for k,v in zip(('TRUST','GRUDGE','MEMORY','CHANCE','MONTHS'),row))
+        pieces(choice,'set_country_flag = sh_d35_ready sh_d77_profile = { '+signature+' }')
+    for field,arg in zip(keys,('TRUST','GRUDGE','MEMORY','CHANCE','MONTHS')):
+        pieces(effects['sh_d77_profile'],'which = sihai_'+field+' value = $'+arg+'$')
+    pieces(bodies[553],'sh_d35_init = yes')
+    pieces(bodies[222],'is_difficulty < 2','which = sh_d77_ideology value = value:ideological_strength_difficulty_bonus',
+           'which = sh_d77_ideology value = 0','clear_variable = sh_d77_ideology')
+    pieces(triggers['sh_d77_due'],'is_variable_set = sihai_arbitrator_cd',
+           'sh_due46 = { GOOD = $GOOD$ MONTHS = sihai_arbitrator_cd }')
+    for key in ('sh_d35_compare','sh_cover55_feedback'):
+        pieces(effects[key],'sh_d77_due = { GOOD = $GOOD$ }','has_country_flag = sh_make_$GOOD$','sh_tight_$GOOD$ = yes')
+    for good in ('energy','food','minerals','consumer_goods'):
+        pieces(triggers['sh_d35_hold'],f'has_country_flag = sh_d35_failed_{good} has_country_flag = sh_make_{good} sh_tight_{good} = yes')
+    pressure=effects['sh_coal35_review']
+    expect(pressure.count('sh_coal35_roll = yes')==1 and
+           pressure.index('sh_coal35_first@prev value < 26') < pressure.index('has_global_flag = sh_coal77_turn@prev')
+           < pressure.index('sh_coal35_roll = yes'), 'Observe before gating one roll')
+    pieces(pressure,'sh_coal77_same = { PEER = prev }','sh_coal35_known = { PEER = prev }',
+           'flag = sh_coal77_turn@prev days = 270','flag = sh_coal77_invite@prevprev days = 270',
+           'sh_coal77_listener = yes','sh_coal35_known = { PEER = prevprev }',
+           'sh_coal35_danger = { PEER = prevprev }','sh_coal35_again@prev days = 110')
+    roll=effects['sh_coal35_roll']
+    expect(roll.index('prev = { is_ai = yes }') < roll.index('random_list = { 25 =') <
+           roll.index('random_list = { 45 ='), 'Computer target uses the baseline probability')
+    for odds in (10,25,45,65,85):
+        pieces(roll,f'random_list = {{ {odds} = {{ sh_coal35_commit = yes }} {100-odds} = {{ }} }}')
+    pieces(roll,'sihai_opportunism_prob value = 100 } } sh_coal35_commit = yes')
+    for key in ('sh_access_both','sh_route39_kept','sh_route56_endorsed'):
+        credit=triggers['sh_route56_credit']
+        expect(credit.index(key+'@$PEER$') < credit.index('is_difficulty < 2'),'Credit requires '+key)
+    for key in ('sh_gap35','sh_route39_kept','sh_route39_repair','sh_route39_repeat','sh_route39_receipt','sh_route56_endorsed'):
+        pieces(triggers['sh_contact_memory'],'has_country_flag = '+key+'@$PEER$')
+        pieces(effects['sh_clear_quote_memory' if key=='sh_route39_receipt' else 'sh_forget_stakes'],'remove_country_flag = '+key+'@$PEER$')
+    for body,peer in ((effects['sh_request_access'],'prev'),(bodies[7420],'from')):
+        pieces(body,'NOT = { sh_credit35 = { PEER = '+peer+' } } NOT = { sh_gap35_live = { PEER = '+peer+' } }')
+    armed=bodies[187].split('sh_d35_refit_spent = yes')[0]
+    expect('sh_d35_refit_spent = yes' in bodies[187] and armed.count('sh_arsenal_permitted =')==4
+           and armed.count('sh_missile_choice = yes')==1 and armed.count('sh_craft_choice =')==2,
+           'Check all refit alternatives before charging review')
+    pieces(armed,'sh_refit_means = yes')
+    pieces(triggers['sh_refit_means'],'sh_posture42_reserve = yes')
+    pieces(triggers['sh_refit28_room'],'sh_mode30_alarm = no','sh_posture42_reserve = yes',
+           'sh_war71_preserve = no','sh_restore39_damage = yes')
+    fit=effects['sh_adapt_ship']
+    expect(fit.index('set_policy =') < fit.index('has_country_flag = $CURRENT$ NOT = { can_change_policy = $POLICY$ }') <
+           fit.index('flag = sh_arsenal_rest days = 720'), 'Only a confirmed change starts the observation lock')
+    pieces(effects['sh_arms35_review'],'has_country_flag = sh_screen_lock has_policy_flag = fleet_doctrine_phalanx',
+           'remove_country_flag = sh_line_refit')
     print('Seven difficulty profiles: 35 values, review intervals, admission and receipt routes checked')
     pieces(effects['sh_balance31_review'],'sh_balance31_covered = no','sh_risk46 = { MONTHS = 2 }','sh_cover46 = yes')
     pieces(triggers['sh_first46'],'NOT = { sh_risk46 = { MONTHS = 2 } }')

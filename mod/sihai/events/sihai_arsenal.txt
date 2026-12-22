@@ -71,6 +71,18 @@ country_event = {
                 # Do not charge a full refit interval for an inadmissible review.
                 sh_policy36_forces = yes
                 sh_refit_means = yes
+                # A locked policy or a missing design is not a voluntary
+                # decision to keep the current fit. Preserve the Cadet's
+                # battle evidence and the tiered review if nothing is legal.
+                OR = {
+                    sh_arsenal_permitted = { MATCH = sh_choose_energy TECH = tech_lasers_2 CURRENT = preferred_weapon_energy POLICY = weapon_preference PICK = weapon_preference_energy }
+                    sh_arsenal_permitted = { MATCH = sh_choose_kinetic TECH = tech_mass_drivers_2 CURRENT = preferred_weapon_kinetic POLICY = weapon_preference PICK = weapon_preference_kinetic }
+                    sh_arsenal_permitted = { MATCH = sh_choose_armor TECH = tech_ship_armor_2 CURRENT = preferred_defense_armor POLICY = defense_preference PICK = armor_preference }
+                    sh_arsenal_permitted = { MATCH = sh_choose_shields TECH = tech_shields_2 CURRENT = preferred_defense_shields POLICY = defense_preference PICK = shields_preference }
+                    sh_missile_choice = yes
+                    sh_craft_choice = { MATCH = sh_choose_kinetic }
+                    sh_craft_choice = { MATCH = sh_choose_energy }
+                }
             }
             # Charge an admitted review even if keeping the current design.
             # Actual policy changes retain the longer, non-overlapping

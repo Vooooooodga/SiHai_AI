@@ -137,6 +137,13 @@ sh_contact_memory = {
         has_country_flag = sh_uncertain_access@$PEER$
         has_country_flag = sh_access_to@$PEER$
         has_country_flag = sh_access_by@$PEER$
+        # These can outlive both the offer and the shorter access flags.
+        has_country_flag = sh_gap35@$PEER$
+        has_country_flag = sh_route39_kept@$PEER$
+        has_country_flag = sh_route39_repair@$PEER$
+        has_country_flag = sh_route39_repeat@$PEER$
+        has_country_flag = sh_route39_receipt@$PEER$
+        has_country_flag = sh_route56_endorsed@$PEER$
         has_country_flag = sh_access_both@$PEER$
         has_country_flag = sh_access_one@$PEER$
         has_country_flag = sh_access_used@$PEER$
