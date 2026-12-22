@@ -18,16 +18,23 @@ FIX_END = {'resolution_repeal_drone_conservation_act',
            'resolution_galacticcooperation_sanctity_of_life_expanded_mega_tooltip'}
 
 
+# These DPE scripted-localisation methods only emit English inflections.
+# Preserve the source placeholders in TSV for review and remove just those
+# inflections from the final Chinese, never names, pronouns or event links.
+INFLECTION = re.compile(r'\[(?:dpe_defect_leader|dpe_duel_leader|root\.ruler|root\.leader|authoritarian)\.Get(?:IsAre|WasWere|FVes)\]')
+
+
 def translations():
     result = {}
-    for group in ('assembly', 'council', 'other', 'actions', 'covert', 'economy', 'politics'):
+    for group in ('assembly', 'council', 'other', 'actions', 'covert', 'economy', 'politics', 'society', 'diplomacy', 'encounters', 'preftl', 'spy_events',
+                  'homeworld', 'marriage', 'colonies'):
         for line in (TABLES / (group+'.tsv')).read_text(encoding='utf-8').splitlines():
             key, text = line.split('\t')
             need(key not in result and ROW.fullmatch(f' {key}:0 "{text}"') and '"' not in text
                  and HAN.search(text) and text.count('$') % 2 == 0
                  and text.count('[') == text.count(']') and text.count('£') % 2 == 0,
                  'Check translation '+key)
-            result[key] = text
+            result[key] = INFLECTION.sub('', text)
     return result
 
 
@@ -78,12 +85,29 @@ def prepare(entries, protected):
         providers.update(KEY.findall(body))
         if name == OUTPUT or name.startswith('mod/local_'):
             files[name] = body
+    # The original DPE locale gives the election title and description the
+    # same key. Only split this exact pair in a private Simplified Chinese copy.
+    base = 'mod/local_1227620643/localisation/l_simp_chinese_'
+    election = base+'dpe_random_events.yml'
+    title = 'dpe_election_unifying_candidate'
+    desc = title+'_desc'
+    raw = files.get(election, '')
+    value = 'The current ruler was elected on the promise of uniting the people, who have become divided by ideological discord.'
+    pair = title+': "'+value+'"'
+    if (providers[title] == 2 and not providers[desc] and not {title,desc}.intersection(protected)
+            and raw.count(pair)==1 and raw.count(title+': "Unifying Ruler"')==1):
+        files[election] = raw.replace(pair,desc+': "'+value+'"')
+        providers[title] -= 1
+        providers[desc] += 1
     # Only known DPE duplicates where both values occur in this same file.
     # Preserve the existing Chinese definition, including its exact wording.
     removed = []
     done = Counter()
     untouched = defaultdict(list)
     for name, body in files.items():
+        original = body
+        if name in (base+'dpe_scandals.yml',base+'dpe_conspiracies.yml'):
+            body = INFLECTION.sub('', body).replace('"相信魔法的傻瓜"', '“相信魔法的傻瓜”')
         lines = body.splitlines(keepends=True)
         if name == 'mod/local_1227620643/localisation/l_simp_chinese_dpe_diplo_events.yml':
             for key in ['dpe_xenomission_imprisoned_citizens'] + ['dpe_spiritualist_mission.'+str(n)+'.'+field for n in (982,983)
@@ -101,13 +125,20 @@ def prepare(entries, protected):
             if not row:
                 continue
             key, old = row[1], row[2][1:-1]
-            if key not in words or not is_english(old):
+            short = key == 'dpe_royal_marriages_events.904.A' and old == 'So be it.'
+            if key not in words or not (is_english(old) or short):
                 continue
             if key in protected or providers[key] != 1:
                 untouched['protected or duplicate'].append(key)
                 continue
             if key == ELECTION:
                 old = election_source(entries, name, old)
+            if (name == base+'cc_colony_events.yml'
+                    and key in ('job_dpe_guardian_of_the_peace_desc','job_dpe_gurus_followers_desc')
+                    and old.startswith('This £pop  ') and old.count('£') == 1):
+                old = old.replace('£pop  ', '£pop£ ')
+            if name.startswith(base):
+                old = INFLECTION.sub('', old)
             if not compatible(key, old, words[key]):
                 untouched['placeholder mismatch'].append(key)
                 continue
@@ -116,7 +147,7 @@ def prepare(entries, protected):
             need(check and check[1] == key and check[2][1:-1] == words[key], 'Bad translation '+key)
             done[name.split('/')[1]] += 1
         rendered = ''.join(lines)
-        if rendered != body:
+        if rendered != original:
             entries[name] = rendered.encode('utf-8-sig')
     print('Private Chinese additions',dict(done),'DPE duplicates removed',len(removed))
     for cause, keys in untouched.items():

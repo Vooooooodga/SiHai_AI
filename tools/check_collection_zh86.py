@@ -68,6 +68,12 @@ def audit(game, profile, mod_order=None):
             if is_english(v):
                 problems['possible English'].add(key)
             for ref in SUB.findall(v):
+                # Per-pop job tooltips use a runtime count in vanilla 4.6.2
+                # (e.g. mod_job_astral_researcher_per_pop). Still follow
+                # the job name, and treat VALUE elsewhere as a reference.
+                if (ref == 'VALUE' and re.fullmatch(r'mod_job_dpe_\w+_per_pop',key)
+                        and v.count('$VALUE$') == 1 and '$'+key[4:-8]+'$' in v):
+                    continue
                 if ref != 'VARIABLE':
                     visit(ref,route+(key,))
     problems=defaultdict(set)
