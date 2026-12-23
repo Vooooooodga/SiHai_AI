@@ -3820,6 +3820,23 @@ def check(game, docs):
     expect(ids.get('sihaiwater.550') == 'event' and ('on_single_player_save_game_load','sihaiwater.550') in links,
            'Single-player restore must have no country ROOT')
     commands = re.sub(r'(?m)^event\s*=\s*\{\s*id\s*=\s*sihaiwater\.550\b','{ id = sihaiwater.550',commands)
+    # Whitelist only the verified arguments inside the two exact payouts.
+    grants = ' '.join(read(ROOT/'events/sihai_frontier119.txt').split())
+    expect('add_resource - Adds specific resource to the stockpile for the country scope' in read(docs/'effects.log')
+           and {'minerals','energy'} <= set(HEADER.findall(folder(base/'strategic_resources')))
+           and grants.count('add_resource =')==2, 'Check AI settlement grants')
+    for hook,num in [('on_colonization_started',1190),('on_colonized',1191),('on_colony_conquer',1192),
+                     ('on_colony_transfer',1194),('on_colony_ownerless',1194),('on_colony_destroyed',1195)]:
+        expect((hook,'sihaiwater.'+str(num)) in links, 'Missing frontier callback '+hook)
+    for amount,guard in ((150,'sh119_landing@owner'),(200,'sh119_rebuild@from')):
+        payment='owner = { add_resource = { minerals = '+str(amount)+' energy = 100 } }'
+        expect(guard in grants and grants.count(payment)==1 and commands.count(payment)==1,
+               'Review AI settlement receipt '+guard)
+        commands=commands.replace(payment,'owner = { add_resource = { } }')
+    expect('days = 360 scopes = { from = owner }' in grants and
+           grants.count('owner = { sh_028_active = yes is_nomadic = no }')==4 and
+           'is_controlled_by = owner is_occupied_flag = no' in grants and
+           'is_ai = yes' in finance['sh_active'], 'Check ownership and AI-only settlement')
     used = set(re.findall(r'(?<![.$\w:])([a-z_]\w*)\s*[=<>]',commands)) - FIELDS
     expect(not used-known, 'Review command spellings: ' + str(sorted(used-known)))
     print('Distinct simple command/definition names:',len(used))

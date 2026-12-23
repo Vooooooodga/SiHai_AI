@@ -1,0 +1,7 @@
+# Completion, not colony ship construction or fleet occupation.
+on_colonization_started = { events = { sihaiwater.1190 } }
+on_colonized = { events = { sihaiwater.1191 } }
+on_colony_conquer = { events = { sihaiwater.1192 } }
+on_colony_transfer = { events = { sihaiwater.1194 } }
+on_colony_ownerless = { events = { sihaiwater.1194 } }
+on_colony_destroyed = { events = { sihaiwater.1195 } }

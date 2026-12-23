@@ -1,0 +1,111 @@
+namespace = sihaiwater
+
+# Flat AI-only grants across all difficulties. Never pay for declarations,
+# orbital occupation, trade, or a colonization already underway on install.
+planet_event = {
+    id = sihaiwater.1190
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        exists = owner
+        is_under_colonization = yes
+        owner = { sh_028_active = yes is_nomadic = no }
+        NOT = { has_planet_flag = sh119_settled }
+    }
+    immediate = {
+        set_timed_planet_flag = { flag = sh119_landing@owner days = 1800 }
+        log = "SIHAI119 FRONTIER started [Owner.GetName] / [This.GetName]"
+    }
+}
+
+carrier_event = {
+    id = sihaiwater.1191
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        exists = owner
+        owner = { sh_028_active = yes is_nomadic = no }
+        has_planet_flag = sh119_landing@owner
+        NOT = { has_planet_flag = sh119_settled }
+    }
+    immediate = {
+        remove_planet_flag = sh119_landing@owner
+        set_planet_flag = sh119_settled
+        owner = { add_resource = { minerals = 150 energy = 100 } }
+        log = "SIHAI119 FRONTIER settled [Owner.GetName] / [This.GetName]"
+    }
+}
+
+# The first eligible AI conquest opens one review per world. If the
+# owner changes, the previous claim lapses even when the planet returns.
+carrier_event = {
+    id = sihaiwater.1192
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        exists = from
+        exists = owner
+        is_owned_by = from
+        owner = { sh_028_active = yes is_nomadic = no }
+        NOT = { has_planet_flag = sh119_reviewed }
+    }
+    immediate = {
+        set_planet_flag = sh119_reviewed
+        set_timed_planet_flag = { flag = sh119_rebuild@owner days = 390 }
+        carrier_event = { id = sihaiwater.1193 days = 360 scopes = { from = owner } }
+        log = "SIHAI119 FRONTIER conquest [Owner.GetName] / [This.GetName]"
+    }
+}
+
+carrier_event = {
+    id = sihaiwater.1193
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { has_global_flag = sh_runtime40_ready }
+    immediate = {
+        if = {
+            limit = {
+                exists = from
+                exists = owner
+                is_owned_by = from
+                has_planet_flag = sh119_rebuild@from
+                is_colony = yes
+                is_controlled_by = owner
+                is_occupied_flag = no
+                owner = { sh_028_active = yes is_nomadic = no }
+            }
+            remove_planet_flag = sh119_rebuild@from
+            owner = { add_resource = { minerals = 200 energy = 100 } }
+            log = "SIHAI119 FRONTIER rebuilt [Owner.GetName] / [This.GetName]"
+        }
+        else = { log = "SIHAI119 FRONTIER ineligible [This.GetName]" }
+    }
+}
+
+carrier_event = {
+    id = sihaiwater.1194
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        exists = fromfrom
+        OR = { has_planet_flag = sh119_landing@fromfrom has_planet_flag = sh119_rebuild@fromfrom }
+    }
+    immediate = {
+        remove_planet_flag = sh119_landing@fromfrom
+        remove_planet_flag = sh119_rebuild@fromfrom
+    }
+}
+
+carrier_event = {
+    id = sihaiwater.1195
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        exists = owner
+        OR = { has_planet_flag = sh119_landing@owner has_planet_flag = sh119_rebuild@owner }
+    }
+    immediate = {
+        remove_planet_flag = sh119_landing@owner
+        remove_planet_flag = sh119_rebuild@owner
+    }
+}
