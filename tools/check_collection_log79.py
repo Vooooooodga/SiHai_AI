@@ -139,7 +139,7 @@ def coverage118(records):
         print('本段没有新版观测记录，不可补判历史行为。')
         return
     for topic in ('FSM','GATE','WEIGHT','RESULT','BLOCK','DPE','VER','POST','REVIEW',
-                  'BID','TYPE','CREATE','GEO','FOG','WAIT','FRONTIER','PROBE','NAVY'):
+                  'BID','TYPE','CREATE','GEO','FOG','WAIT','FRONTIER','PROBE','NAVY','SUBJECT'):
         print(topic,dict(sorted((k,n) for (t,k),n in samples.items() if t==topic)) or '未观察到')
     print('格式异常或缺少主体的诊断记录',broken)
     for dimension in ('persona','memory'):

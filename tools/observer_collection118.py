@@ -49,8 +49,35 @@ def prepare(game, source, dest):
     (dest/cast).write_text(after,encoding='utf-8')
     trace_support(dest)
     trace_navy(dest/mod)
+    trace_subject(dest/mod)
     (dest/'dlc_load.json').write_text('{"disabled_dlcs":[],"enabled_mods":["mod/sihai_collection_462.mod"]}\n',encoding='utf-8')
     print('Observer setup only. Check actual roster on start. No event outcome forced.')
+
+def trace_subject(mod):
+    # Only on an existing annual review of a known direct subject/overlord.
+    p=mod/'events/sihai_vassals79.txt'
+    text=p.read_text()
+    at='root.overlord = { log = "SIHAI117 VER review [Root.GetName] / [This.GetName]" }'
+    need(text.count(at)==1,'Review agreement diagnostic scope')
+    rows=["if = {", "limit = { sh_028_active = yes }"]
+    for condition,yes,no in (
+        ('has_loyalty < 0','negative','nonnegative'),
+        ('has_monthly_loyalty < 0','declining','not_declining'),
+        ('has_truce = root.overlord','truce','no_truce'),
+        ('can_declare_war = { target = root.overlord attacker_war_goal = wg_independence }','allowed','blocked'),
+        ('sh_trend_fresh = { PEER = root.overlord INTEL = relative_fleet }','current','unknown'),
+    ):
+        rows.append('if = { limit = { '+condition+' } log = "SIHAI120 SUBJECT '+yes+' PAIR" }')
+        rows.append('else = { log = "SIHAI120 SUBJECT '+no+' PAIR" }')
+    rows.extend([
+        'if = { limit = { sh_trend_fresh = { PEER = root.overlord INTEL = relative_fleet } }',
+        'if = { limit = { relative_power = { who = root.overlord category = fleet value > equivalent } } log = "SIHAI120 SUBJECT stronger PAIR" }',
+        'else_if = { limit = { relative_power = { who = root.overlord category = fleet value < equivalent } } log = "SIHAI120 SUBJECT weaker PAIR" }',
+        'else = { log = "SIHAI120 SUBJECT equivalent PAIR" }', '}', '}'])
+    report='\n        '.join(rows).replace('PAIR','[Root.GetName] / [Root.Overlord.GetName]')
+    need(report.count('{')==report.count('}'),'Subject observation imbalance')
+    p.write_text(text.replace(at,at+'\n        '+report))
+
 
 def trace_navy(mod):
     # Isolated diagnostics only. No changes to AI state or player package.
