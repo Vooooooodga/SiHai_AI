@@ -1,0 +1,37 @@
+# Espionage operation scope. Match shared categories so vanilla can load
+# without any CCO or EED type IDs. Exclude routine and low-cost actions.
+sh_mask121_high_intensity = {
+    OR = {
+        has_espionage_category = op_cat_provocation
+        AND = {
+            has_espionage_category = op_cat_sabotage
+            NOR = {
+                has_espionage_type = operation_kaleidoscope
+                has_espionage_type = operation_convert_fleet
+            }
+        }
+        AND = {
+            has_espionage_category = op_cat_subterfuge
+            has_espionage_category = op_cat_technology
+            NOT = { has_espionage_type = operation_weaken_galactic_empire }
+        }
+        AND = {
+            has_espionage_category = op_cat_manipulation
+            # Untagged manipulation also includes routine fleet support.
+            OR = {
+                has_espionage_category = op_cat_economy
+                has_espionage_category = op_cat_military
+                has_espionage_category = op_cat_government
+                has_espionage_category = op_cat_diplomacy
+                has_espionage_type = operation_incite_ideological_revolt
+            }
+            NOR = {
+                has_espionage_type = operation_information_manipulation
+                has_espionage_type = operation_diplomatic_incident
+                has_espionage_type = operation_extort_favors
+                has_espionage_type = operation_smear_campaign
+                has_espionage_type = operation_sow_ideological_doubt
+            }
+        }
+    }
+}

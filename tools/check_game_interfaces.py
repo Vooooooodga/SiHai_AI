@@ -1658,7 +1658,15 @@ def check_reports(base, local, events, links, ids, docs):
             'Duplicate forecast or discussion veto in covert admission')
     pieces(triggers['sh_bill_ready'],'NOT = { has_country_flag = sh_mask80_orders }')
     pieces(triggers['sh_national71_free'],'NOR = { has_country_flag = sh_mask80_orders has_country_flag = sh_n71_committed')
-    pieces(effects['sh_mask80_prepare'],'flag = sh_mask80_record days = 720 } set_timed_country_flag = { flag = sh_mask81_rest days = 540 }')
+    pieces(effects['sh_mask80_prepare'],'flag = sh_mask80_record days = 180 }','flag = sh_mask81_rest days = 540 }')
+    pieces(effects['sh_mask121_confirm'],'flag = sh_mask121_evidence days = 720')
+    pieces(effects['sh_mask80_reveal'],'has_country_flag = sh_mask121_evidence','flag = sh_mask121_response years = 5')
+    pieces(effects['sh_w98_commit'],'sh_mask121_invader = { PEER = prev }','sh_mask121_open = yes')
+    pieces(effects['sh_mask121_open'],'set_country_flag = sh_mask121_unleashed country_event = { id = sihaiwater.12104 }')
+    pieces(effects['sh_mask121_tick'],'num_ascension_perks > 2 sh_mask121_path = yes','add_ascension_perk = ap_become_the_crisis')
+    pieces(effects['sh_mask121_share'],'which = sh121_fraction value = 0.30','subtract_variable = { which = sh121_margin value = prev.sh121_fraction }')
+    pieces(bodies[9902],'sh_mask99_line = yes } } sh_mask121_confirm = yes')
+    expect('sh_mask121_confirm' not in effects['sh_mask80_prepare'], 'Opening a budget is not evidence')
     expect('sh_mask81_rest' not in effects['sh_mask99_nominate'], 'No cooldown on an unfunded intent')
     meeting = bodies[125]
     expect(meeting.index('sh_mobilize = yes') < meeting.index('else_if = { limit = { sh_mode30_muster = yes }')
@@ -1682,7 +1690,7 @@ def check_reports(base, local, events, links, ids, docs):
            'No retarget or retry during a covert review')
     pieces(bodies[499],'sh_refit28_own = { COUNTRY = root.owner }',
            'has_country_flag = sh_mask80_orders has_country_flag = sh_mask80_record sh_mask80_ready = yes } '
-           'remove_country_flag = sh_mask80_orders remove_country_flag = sh_mask88_bound')
+           'sh_mask121_confirm = yes remove_country_flag = sh_mask80_orders remove_country_flag = sh_mask88_bound')
     pieces(bodies[8022], 'has_global_flag = sh_mask80_drawn has_espionage_type = operation_gather_information',
            'exists = owner exists = spynetwork exists = spynetwork.target',
            'sh_probe28_station = yes owner = { is_same_value = root.owner } is_spynetwork_level >= 60',
@@ -3731,9 +3739,12 @@ def check(game, docs):
            {k for k,_,d in blocks(letters[0]) if not d}, 'Review stock letter withdrawal')
     expect(re.search(r'\bEVENT_AUTOSELECT_MONTHS\s*=\s*9\b',folder(base/'defines')),
            'Review event auto-selection period')
+    placement = 'set_location = prev.capital_scope.star'
+    expect('create_random_fleet = { size = $SIZE$ can_overflow = no effect = { '+placement+' if = {' in ' '.join(source.split()), 'Only a newly created reserve fleet can be placed at the capital')
+    fleet_source = source.replace(placement, '', 1)
     # move_to belongs to a fleet action queue, not to the ordinary effects list.
     # The stock fleet AI alone owns movement and follow commands.
-    expect(not re.search(r'\b(?:queue_actions|move_to|clear_fleet_actions|auto_follow_fleet|auto_move_to_planet|set_location|set_fleet_stance)\s*=',source),
+    expect(not re.search(r'\b(?:queue_actions|move_to|clear_fleet_actions|auto_follow_fleet|auto_move_to_planet|set_location|set_fleet_stance)\s*=',fleet_source),
            'Fleet orders belong to the stock AI')
     known = {'default_hide_option','percentage','abort_trigger','abort_effect','move_to'}
     native = {k:' '.join(b.split()) for k,b,d in blocks(folder(base/'ai_budget')) if not d}
@@ -3842,6 +3853,17 @@ def check(game, docs):
            grants.count('owner = { sh_028_active = yes is_nomadic = no }')==4 and
            'is_controlled_by = owner is_occupied_flag = no' in grants and
            'is_ai = yes' in finance['sh_active'], 'Check ownership and AI-only settlement')
+    # Validate new effect fields only in their approved command forms.
+    for fragment in (
+        'add_resource = { alloys = 100 mult = sh_fund121_pool }',
+        'add_resource = { alloys = -200 }','add_resource = { alloys = 200 }',
+        'set_subject_of = { who = root preset = preset_vassal }',
+        'propose_resolution = { resolution = resolution_declare_crisis target = event_target:sh121_crisis }',
+        'propose_resolution = { resolution = resolution_declare_crisis_empire target = event_target:sh121_crisis }',
+    ):
+        expect(commands.count(fragment)==1,'Check special command '+fragment)
+        commands=commands.replace(fragment,fragment.split()[0]+' = { }')
+    commands=re.sub(r'create_random_fleet\s*=\s*\{\s*size\s*=\s*\$SIZE\$\s*can_overflow\s*=\s*no\s*effect\s*=\s*\{','create_random_fleet = { {',commands)
     used = set(re.findall(r'(?<![.$\w:])([a-z_]\w*)\s*[=<>]',commands)) - FIELDS
     expect(not used-known, 'Review command spellings: ' + str(sorted(used-known)))
     print('Distinct simple command/definition names:',len(used))

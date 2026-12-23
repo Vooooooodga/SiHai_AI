@@ -1,0 +1,82 @@
+namespace = sihaiwater
+
+# FROM = the actor. Only the enrolled human receives the offer.
+country_event = {
+    id = sihaiwater.12101
+    is_triggered_only = yes
+    title = SIHAI121_OATH_TITLE
+    desc = SIHAI121_OATH_TEXT
+    picture = GFX_evt_diplomatic_visit
+    trigger = {
+        sh_mask121_patron = yes
+        exists = from
+        from = { sh_mask121_actor = yes has_communications = root is_at_war = no }
+        has_communications = from
+    }
+    abort_trigger = {
+        OR = {
+            sh_mask121_patron = no
+            NOT = { exists = from }
+            from = { OR = { sh_mask121_actor = no is_at_war = yes } }
+        }
+    }
+    option = {
+        name = SIHAI121_OATH_PRIVATE
+        from = {
+            if = {
+                limit = { sh_mask121_actor = yes is_at_war = no root = { sh_mask121_patron = yes } }
+                set_country_flag = sh121_oath@root
+                log = "SIHAI121 OATH private"
+            }
+        }
+    }
+    option = {
+        name = SIHAI121_OATH_PUBLIC
+        trigger = { from = { sh_mask121_formal = yes } }
+        from = {
+            if = {
+                limit = { sh_mask121_formal = yes root = { sh_mask121_patron = yes } }
+                set_subject_of = { who = root preset = preset_vassal }
+                if = {
+                    limit = { exists = overlord overlord = { is_same_value = root } }
+                    sh_fund121_tick = yes
+                    log = "SIHAI121 OATH subject_confirmed"
+                }
+                else = { root = { country_event = { id = sihaiwater.12102 } } }
+            }
+            else = { root = { country_event = { id = sihaiwater.12102 } } }
+        }
+    }
+    option = { name = SIHAI121_OATH_NO log = "SIHAI121 OATH refused" }
+}
+
+country_event = {
+    id = sihaiwater.12102
+    is_triggered_only = yes
+    title = SIHAI121_OATH_TITLE
+    desc = SIHAI121_OATH_FAILED
+    picture = GFX_evt_diplomatic_visit
+    trigger = { sh_player28 = yes }
+    option = { name = SIHAI_UNMASK80_OK }
+}
+
+# Separate event scope keeps the release on the actual actor even during a spy callback.
+country_event = {
+    id = sihaiwater.12103
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = {
+        sh_mask121_actor = yes
+        has_country_flag = sh_mask80_exposed
+        has_country_flag = sh_mask121_response
+    }
+    immediate = { sh_fund121_release = yes }
+}
+
+country_event = {
+    id = sihaiwater.12104
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = { sh_mask80_hidden = yes has_country_flag = sh_mask121_unleashed }
+    immediate = { sh_mask80_reveal = yes }
+}

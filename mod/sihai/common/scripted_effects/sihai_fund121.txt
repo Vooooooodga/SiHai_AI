@@ -1,0 +1,116 @@
+# A separate reserve, never a withdrawal from normal construction.
+sh_fund121_begin = {
+    if = {
+        limit = {
+            sh_mask80_hidden = yes
+            NOR = { has_country_flag = sh_fund121_open has_country_flag = sh_fund121_closed }
+        }
+        set_country_flag = sh_fund121_open
+        set_variable = { which = sh_fund121_pool value = 0 }
+        set_timed_country_flag = { flag = sh_fund121_wait days = 1800 }
+        add_modifier = { modifier = sh_secret121_growth days = 65 }
+    }
+}
+
+sh_fund121_close = {
+    set_country_flag = sh_fund121_closed
+    remove_country_flag = sh_fund121_open
+    remove_country_flag = sh_fund121_wait
+    clear_variable = sh_fund121_pool
+    remove_modifier = sh_secret121_growth
+}
+
+sh_fund121_tick = {
+    if = {
+        limit = { sh_mask121_actor = no }
+        if = { limit = { has_country_flag = sh_fund121_open } sh_fund121_close = yes }
+        if = { limit = { has_modifier = sh_secret121_active } remove_modifier = sh_secret121_active }
+        if = { limit = { has_modifier = sh_secret121_forced } remove_modifier = sh_secret121_forced }
+    }
+    else_if = {
+        limit = { sh_mask80_hidden = yes has_country_flag = sh_fund121_open }
+        # Short lease also expires if the country leaves the monthly dispatcher.
+        remove_modifier = sh_secret121_growth
+        add_modifier = { modifier = sh_secret121_growth days = 65 }
+        if = {
+            limit = { NOT = { has_country_flag = sh_fund121_wait } }
+            set_timed_country_flag = { flag = sh_fund121_wait days = 1800 }
+            if = {
+                limit = { resource_income_compare = { resource = alloys value >= 100 } }
+                change_variable = { which = sh_fund121_pool value = 8 }
+            }
+            else_if = {
+                limit = { resource_income_compare = { resource = alloys value >= 30 } }
+                change_variable = { which = sh_fund121_pool value = 4 }
+            }
+            else_if = {
+                limit = { resource_income_compare = { resource = alloys value > 0 } }
+                change_variable = { which = sh_fund121_pool value = 2 }
+            }
+            if = {
+                limit = { check_variable = { which = sh_fund121_pool value > 40 } }
+                set_variable = { which = sh_fund121_pool value = 40 }
+            }
+        }
+    }
+}
+
+# Country scope. Omitting ship_designs uses this country's AI-recruitable designs.
+sh_fund121_launch = {
+    create_random_fleet = {
+        size = $SIZE$
+        can_overflow = no
+        effect = {
+            set_location = prev.capital_scope.star
+            if = {
+                limit = { fleet_size > 0 }
+                prev = { subtract_variable = { which = sh_fund121_pool value = $SIZE$ } }
+            }
+        }
+    }
+}
+
+sh_fund121_release = {
+    if = {
+        limit = {
+            has_country_flag = sh_fund121_open
+            has_country_flag = sh_mask80_exposed
+            NOT = { has_country_flag = sh_fund121_closed }
+        }
+        if = {
+            limit = { sh_mask121_actor = yes }
+            if = {
+                limit = { has_country_flag = sh_mask121_unleashed }
+                multiply_variable = { which = sh_fund121_pool value = 1.5 }
+                add_modifier = { modifier = sh_secret121_active days = 1800 }
+            }
+            else = { add_modifier = { modifier = sh_secret121_forced days = 1080 } }
+            if = {
+                limit = {
+                    check_variable = { which = sh_fund121_pool value >= 8 }
+                    used_naval_capacity_percent < 1
+                    any_owned_design = { is_ship_size = corvette has_ship_owner_type = country }
+                    exists = capital_scope
+                    capital_scope = {
+                        is_controlled_by = prev
+                        exists = star
+                        solar_system = {
+                            is_owned_by = prevprev
+                            hostile_military_power = { who = prevprev safety_buffer = yes value <= 0 }
+                        }
+                    }
+                }
+                if = {
+                    limit = { check_variable = { which = sh_fund121_pool value >= 16 } }
+                    sh_fund121_launch = { SIZE = 16 }
+                }
+                else = { sh_fund121_launch = { SIZE = 8 } }
+            }
+            if = {
+                limit = { check_variable = { which = sh_fund121_pool value > 0 } }
+                add_resource = { alloys = 100 mult = sh_fund121_pool }
+            }
+        }
+        sh_fund121_close = yes
+    }
+}

@@ -7,11 +7,22 @@ sh_mask80_reveal = {
             sh_mask80_hidden = yes
             # A secret role, an ordinary offensive war or an unverified
             # legacy order alone cannot identify a covert preparation.
-            has_country_flag = sh_mask80_record
+            OR = {
+                has_country_flag = sh_mask121_evidence
+                has_country_flag = sh_mask121_detected
+                has_country_flag = sh_mask121_unleashed
+            }
             NOT = { has_country_flag = sh_mask80_exposed }
         }
         # Commit before callbacks. Subsequent competing causes are inert.
         set_country_flag = sh_mask80_exposed
+        set_timed_country_flag = { flag = sh_mask121_response years = 5 }
+        # The disclosure is public. Never identify the spy or assign it guilt.
+        if = { limit = { is_at_war = yes } log = "SIHAI121 REVEAL war" }
+        else_if = { limit = { sh_mode30_alarm = yes } log = "SIHAI121 REVEAL emergency" }
+        else_if = { limit = { used_naval_capacity_percent < 0.85 } log = "SIHAI121 REVEAL replenish" }
+        else = { log = "SIHAI121 REVEAL prepared" }
+        country_event = { id = sihaiwater.12103 }
         remove_country_flag = sh_mask99_wait
         remove_country_flag = sh_mask80_orders
         remove_country_flag = sh_mask88_bound
@@ -24,6 +35,7 @@ sh_mask80_reveal = {
                 has_communications = prev
                 prev = { has_communications = prev }
             }
+            sh_disclose121_pair = yes
             if = {
                 limit = { sh_player28 = yes }
                 country_event = { id = sihaiwater.8021 scopes = { from = prev } }

@@ -684,6 +684,21 @@ sh_c71_regular = {
             if = { limit = { OR = { is_fanatic_militarist = yes is_fanatic_authoritarian = yes } } change_variable = { which = sh_c71_edge value = 1 } }
             if = { limit = { has_country_flag = sh_temper31_enterprising } change_variable = { which = sh_c71_edge value = 1 } }
             if = { limit = { has_country_flag = sh_c75_refit } subtract_variable = { which = sh_c71_edge value = 2 } }
+            # A quiet frontier can grow while the fleet is still filling out.
+            # Keep the existing fleet bonus separate. No extra weight for claims or megastructures.
+            if = {
+                limit = {
+                    sh_mask80_hidden = yes sh_early = yes is_at_war = no
+                    check_variable = { which = sh_c71_pressure value = 0 }
+                    NOR = { has_country_flag = sh_c71_fragile has_country_flag = sh_c75_refit }
+                    OR = {
+                        check_variable = { which = sh_c71_site value = 1 }
+                        check_variable = { which = sh_c71_site value = 2 }
+                        check_variable = { which = sh_c71_site value = 5 }
+                    }
+                }
+                change_variable = { which = sh_c71_edge value = 3 }
+            }
             if = {
                 limit = {
                     sh_mask80_hidden = yes is_at_war = no

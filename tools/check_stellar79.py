@@ -255,24 +255,24 @@ def mask_paths(stellar):
     contains(one(opening,'limit'),'sh_mask80_ready = yes sh_mode30_civil = yes sh_mask99_surplus = yes',
              'sh_free = yes','has_country_flag = sh_mask80_orders')
     contains(opening,'used_naval_capacity_percent < 0.85 sh_mask80_route = yes sh_yard_alternative = yes } '
-             'set_timed_country_flag = { flag = sh_mask80_orders days = 180 }',
+             'remove_country_flag = sh_mask80_record set_timed_country_flag = { flag = sh_mask80_record days = 180 } set_timed_country_flag = { flag = sh_mask80_orders days = 180 }',
              'else_if = { limit = { used_naval_capacity_percent >= 0.85 } sh_mask99_muster = yes }',
-             'remove_country_flag = sh_mask80_record set_timed_country_flag = { flag = sh_mask80_record days = 720 }')
+             'flag = sh_mask81_rest days = 540 }')
     standby=one(effects,'sh_mask99_muster')
     contains(standby,'sh_mask99_line = yes','flag = sh_mask99_reserve@root days = 100',
              'flag = sh_mask99_standby days = 100','id = sihaiwater.9902 days = 90 scopes = { from = prev }')
     need(not any(key in standby for key in ('sh_mask80_orders','queue_actions','add_resource','create_ship')),
          'Standby must not request ship orders, steer fleets or mint resources')
-    need(len(re.findall(r'\bset_(?:timed_)?country_flag\s*=\s*(?:\{\s*flag\s*=\s*)?sh_mask80_record\b',
+    need(len(re.findall(r'\bset_(?:timed_)?country_flag\s*=\s*(?:\{\s*flag\s*=\s*)?sh_mask121_evidence\b',
                         all_core))==1,'Unexpected retrospective evidence writer')
     reveal=one(source(CORE,'common/scripted_effects/sihai_unmask80.txt'),'sh_mask80_reveal')
     gate=one(one(reveal,'if'),'limit')
-    contains(gate,'sh_mask80_hidden = yes has_country_flag = sh_mask80_record',
+    contains(gate,'sh_mask80_hidden = yes OR = { has_country_flag = sh_mask121_evidence',
              'NOT = { has_country_flag = sh_mask80_exposed }')
     need(compact(all_core).count('set_country_flag = sh_mask80_exposed')==1,
          'Exposure bypasses the evidence check')
     for path in ('events/sihai_unmask80.txt','events/sihai_mask80.txt'):
-        contains(source(CORE,path),'sh_mask80_reveal = yes')
+        contains(source(CORE,path),'sh_mask80_reveal = yes' if 'unmask' in path else 'sh_mask121_open = yes')
     for path,rule in [('sihai_campaign','sh_mask45_build'),('sihai_mask80','sh_mask80_stellar')]:
         arm=one(source(CORE,'common/scripted_triggers/'+path+'.txt'),rule)
         contains(arm,'has_country_flag = sh_mask80_orders has_country_flag = sh_mask80_record '
@@ -280,7 +280,7 @@ def mask_paths(stellar):
     need(compact(one(source(CORE,ROUTE),'sh_mask80_route'))=='always = no'
          and not (ADAPTER/ROUTE).exists() and not (ADAPTER/BUDGET).exists(),
          'Only the integrated Stellar budget can offer fleet construction')
-    need(compact(all_core).count('sh_mask80_route = yes')==3,'Budget route leaked into unrelated decisions')
+    need(compact(all_core).count('sh_mask80_route = yes')==4,'Budget route leaked into unrelated decisions')
     contains(one(source(stellar,FOCUS),'stellarai_war_economy_sustainable'),
              'NOT = { stellarai_economic_crisis = yes }',
              'stellarai_food_navy = no resource_income_compare = { resource = food value > @stellarai_war_food_navy_income }',

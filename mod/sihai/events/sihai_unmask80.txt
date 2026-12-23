@@ -1,8 +1,7 @@
 namespace = sihaiwater
 
-# ROOT is the observer. Choose at most one real, staffed network before
-# looking for a secret role. Neither the target's treasury nor its fleet
-# design, operation queue, victim or planned date is queried.
+# ROOT is the observer. Evaluate every staffed network independently.
+# Neither the marker nor the public report identifies the observer.
 country_event = {
     id = sihaiwater.8020
     is_triggered_only = yes
@@ -11,12 +10,11 @@ country_event = {
         has_global_flag = sh_mask80_drawn
         OR = { sh_player28 = yes sh_028_active = yes }
         has_spynetwork = yes
-        NOT = { has_country_flag = sh_mask80_scan }
     }
     immediate = {
-        set_timed_country_flag = { flag = sh_mask80_scan days = 350 }
-        random_spynetwork = {
+        every_spynetwork = {
             limit = {
+                is_spynetwork_level >= 50
                 sh_probe28_station = yes
                 owner = { is_same_value = root has_communications = prev.target }
                 target = {
@@ -24,10 +22,21 @@ country_event = {
                     has_communications = root
                     NOT = { is_same_value = root }
                 }
-                is_spynetwork_level >= 60
+                OR = {
+                    is_spynetwork_level >= 80
+                    target = {
+                        is_variable_set = sh_mask121_finished
+                        check_variable = { which = sh_mask121_finished value >= 5 }
+                    }
+                }
             }
-            target = { sh_mask80_reveal = yes }
-            log = "SIHAI80 INTEL qualified network sampled"
+            target = {
+                if = {
+                    limit = { sh_mask80_hidden = yes }
+                    set_timed_country_flag = { flag = sh_mask121_detected days = 1 }
+                    sh_mask80_reveal = yes
+                }
+            }
         }
     }
 }
@@ -38,7 +47,8 @@ country_event = {
     id = sihaiwater.8021
     is_triggered_only = yes
     title = SIHAI_UNMASK80_TITLE
-    desc = SIHAI_UNMASK80_TEXT
+    desc = { trigger = { from = { has_country_flag = sh_mask121_unleashed } } text = SIHAI_UNMASK121_OPEN }
+    desc = { trigger = { from = { NOT = { has_country_flag = sh_mask121_unleashed } } } text = SIHAI_UNMASK80_TEXT }
     picture = GFX_evt_diplomatic_visit
     trigger = {
         sh_player28 = yes
@@ -65,7 +75,7 @@ country_event = {
     option = { name = SIHAI_UNMASK80_OK default_hide_option = yes }
 }
 
-# Targeted alternative to the yearly sample. The operation's FROM may
+# Active inquiry with independent preparation evidence. The operation's FROM may
 # be another type of target. Resolve both countries through the network.
 # A completion alone is not proof of a successful information gain.
 espionage_operation_event = {
@@ -100,5 +110,35 @@ espionage_operation_event = {
         owner = { set_timed_country_flag = { flag = sh_mask81_checked@root.spynetwork.target days = 360 } }
         log = "SIHAI81 MASK targeted review"
         spynetwork.target = { sh_mask80_reveal = yes }
+    }
+}
+
+# ROOT is the finished operation. Only its sponsor accumulates a record.
+# FROM may be a non-country target. Completion never implies success.
+espionage_operation_event = {
+    id = sihaiwater.8023
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = {
+        has_global_flag = sh_runtime40_ready
+        has_global_flag = sh_mask80_drawn
+        exists = owner
+        owner = {
+            sh_mask80_hidden = yes
+            NAND = {
+                is_variable_set = sh_mask121_finished
+                check_variable = { which = sh_mask121_finished value >= 5 }
+            }
+        }
+        sh_mask121_high_intensity = yes
+    }
+    immediate = {
+        owner = {
+            if = {
+                limit = { is_variable_set = sh_mask121_finished }
+                change_variable = { which = sh_mask121_finished value = 1 }
+            }
+            else = { set_variable = { which = sh_mask121_finished value = 1 } }
+        }
     }
 }

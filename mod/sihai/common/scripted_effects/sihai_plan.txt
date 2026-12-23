@@ -1226,6 +1226,18 @@ sh_w98_commit = {
     set_timed_country_flag = { flag = sh_w30_muster days = 5 }
     set_timed_country_flag = { flag = sh_w30_ship days = 150 }
     set_timed_country_flag = { flag = sh_w30_rest days = 730 }
+    # Both paths rechecked claims, intel, treaties, war rights and funding.
+    # Going public commits to the existing decision, not a second war order.
+    if = {
+        limit = {
+            sh_mask80_hidden = yes
+            sh_mask121_invader = { PEER = prev }
+            used_naval_capacity_percent >= 0.85
+            relative_power = { who = prev category = fleet value > equivalent }
+        }
+        sh_mask121_open = yes
+        log = "SIHAI121 REVEAL voluntary \\[This.GetName] / \\[Prev.GetName]"
+    }
     log = "SIHAI MUSTER objective \\[This.GetName] / \\[Prev.GetName]"
 }
 sh_w30_plan = {
@@ -1244,6 +1256,7 @@ sh_w30_plan = {
             weights = {
                 base = 1
                 modifier = { factor = 2 root = { has_country_flag = sh_repeated_claim@prev } }
+                modifier = { factor = 4 root = { sh_mask121_invader = { PEER = prev } } }
                 modifier = { factor = 1.25 root = { has_rival = prev } }
                 modifier = {
                     factor = 2
@@ -1257,6 +1270,11 @@ sh_w30_plan = {
                 random_list = {
                     38 = {
                         # Reuse the same neighbour already screened by sh_w30_contact.
+                        modifier = {
+                            factor = 2
+                            sh_mask121_invader = { PEER = prev }
+                            relative_power = { who = prev category = fleet value > equivalent }
+                        }
                         modifier = {
                             factor = 2.5
                             OR = { is_militarist = yes has_valid_civic = civic_nationalistic_zeal }

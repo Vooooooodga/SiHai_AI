@@ -1,8 +1,5 @@
-# One observation opportunity per espionage owner, never a monthly
-# all-country scan. The original garrison and war callbacks share reveal.
-on_yearly_pulse_country = {
-    events = { sihaiwater.8020 }
-}
+# Evaluate the owner's networks, without scanning unrelated countries.
+on_monthly_pulse_country = { events = { sihaiwater.8020 } }
 
-# A completed targeted inquiry has an identified network. No scan here.
-on_operation_finished = { events = { sihaiwater.8022 } }
+# Active review and sponsor history have separate eligibility checks.
+on_operation_finished = { events = { sihaiwater.8022 sihaiwater.8023 } }

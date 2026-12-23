@@ -2,6 +2,19 @@
 # Test eligibility before drawing. Exactly one branch can draw a country.
 sh_mask80_pick = {
     if = {
+        limit = { any_country = { sh_mask80_eligible = yes sh_mask121_path = yes } }
+        random_country = {
+            limit = { sh_mask80_eligible = yes sh_mask121_path = yes }
+            weights = {
+                base = 1
+                modifier = { factor = 8 sh_mask80_preferred = yes }
+                modifier = { factor = 4 sh_mask116_path = yes }
+            }
+            sh_mask80_assign = yes
+            log = "SIHAI121 CAST compatible"
+        }
+    }
+    else_if = {
         limit = { any_country = { sh_mask80_preferred = yes } }
         random_country = {
             limit = { sh_mask80_preferred = yes }
@@ -32,8 +45,15 @@ sh_mask80_pick = {
 }
 sh_mask80_assign = {
     set_country_flag = sh_mask80_cast
+    sh_fund121_begin = yes
     if = { limit = { sh_mask116_path = yes } log = "SIHAI116 CAST path affinity" }
     log = "SIHAI80 CAST assigned"
+}
+# Country THIS. A public retaliation commitment, a qualifying launch or a second
+# observation of the selected fleet can start or refresh evidence.
+sh_mask121_confirm = {
+    remove_country_flag = sh_mask121_evidence
+    set_timed_country_flag = { flag = sh_mask121_evidence days = 720 }
 }
 # Shared by the annual meeting and one review of a named public partner.
 # A known neighbour outside our federation is sufficient reason to build reserves.
@@ -67,6 +87,9 @@ sh_mask80_prepare = {
                 sh_mask80_route = yes
                 sh_yard_alternative = yes
             }
+            # Keep the existing budget checks paired for this approval window.
+            remove_country_flag = sh_mask80_record
+            set_timed_country_flag = { flag = sh_mask80_record days = 180 }
             set_timed_country_flag = { flag = sh_mask80_orders days = 180 }
             log = "SIHAI80 MASK preparation window opened"
         }
@@ -76,7 +99,7 @@ sh_mask80_prepare = {
         }
         else_if = { limit = { sh_mask80_route = no } log = "SIHAI115 PREP economy" }
         else = { log = "SIHAI115 PREP shipyard" }
-        # Only a real commitment starts the cooldown and exposure period.
+        # Approval starts the cooldown. Evidence requires a later observation.
         if = {
             limit = {
                 OR = {
@@ -84,8 +107,6 @@ sh_mask80_prepare = {
                     has_country_flag = sh_mask99_standby
                 }
             }
-            remove_country_flag = sh_mask80_record
-            set_timed_country_flag = { flag = sh_mask80_record days = 720 }
             # A commitment yields the next regular annual slot. Neither
             # historical evidence nor the cooldown can authorize spending.
             set_timed_country_flag = { flag = sh_mask81_rest days = 540 }

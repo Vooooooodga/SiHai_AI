@@ -54,14 +54,19 @@ sh_mask80_ready = {
 # adapter country flag selects the sole spending authority. The local
 # funded test reads only our own state and stock game rules.
 sh_mask80_stellar = {
-    has_country_flag = sh_stellar79
-    has_country_flag = sh_mask80_orders
-    has_country_flag = sh_mask80_record
-    sh_mask80_route = yes
-    sh_mask80_ready = yes
-    sh_mask87_direction = yes
-    sh_mode30_civil = yes
-    sh_mask80_stock = yes
+    OR = {
+        sh_mask121_rearm = yes
+        AND = {
+            has_country_flag = sh_stellar79
+            has_country_flag = sh_mask80_orders
+            has_country_flag = sh_mask80_record
+            sh_mask80_route = yes
+            sh_mask80_ready = yes
+            sh_mask87_direction = yes
+            sh_mode30_civil = yes
+            sh_mask80_stock = yes
+        }
+    }
 }
 
 # Called only for a hidden role. A researcher can keep an actual public
@@ -186,4 +191,90 @@ sh_mask99_line = {
         }
         hostile_military_power = { who = root safety_buffer = yes value <= 0 }
     }
+}
+
+# Role survives disclosure, never a change of ownership or ordinary AI eligibility.
+sh_mask121_actor = {
+    has_country_flag = sh_mask80_cast
+    sh_028_active = yes
+    is_subject = no
+    is_nomadic = no
+    is_gestalt = no
+    is_homicidal = no
+}
+# Only the recorded principal aggressor. No blame for surveying, alliance or proximity.
+sh_mask121_invader = {
+    sh_mask121_actor = yes
+    exists = $PEER$
+    NOT = { has_country_flag = sh121_oath@$PEER$ }
+    has_country_flag = sh_hurt28_invaded@$PEER$
+    NOT = { has_country_flag = sh_hurt28_relief@$PEER$ }
+    has_communications = $PEER$
+    is_neighbor_of = $PEER$
+    NOR = {
+        is_in_federation_with = $PEER$
+        has_defensive_pact = $PEER$
+        has_non_aggression_pact = $PEER$
+    }
+}
+# Additional, positive-only branch in Stellar's existing focus. Its own
+# emergency/war/normal readiness paths remain independent.
+sh_mask121_rearm = {
+    sh_mask121_actor = yes
+    is_at_war = no
+    has_country_flag = sh_mask80_exposed
+    has_country_flag = sh_mask121_response
+    used_naval_capacity_percent < 0.85
+    sh_mode30_alarm = no
+    sh_deficit = no
+    sh_guard61_yard = yes
+    sh_mask80_route = yes
+}
+
+# Restrict the bonus to the ordinary Nemesis route. Exclude special origin
+# exceptions rather than bypass their situations or a competing crisis.
+sh_mask121_path = {
+    has_nemesis = yes
+    is_wilderness_empire = no
+    NOR = {
+        is_player_crisis = yes
+        has_ambition = yes
+        has_origin = origin_slavers
+        has_origin = origin_endbringers
+        has_origin = origin_shroud_forged
+        is_subject = yes
+        is_galactic_custodian = yes
+        is_galactic_emperor = yes
+        is_xenophile = yes
+        is_pacifist = yes
+        has_civic = civic_machine_servitor
+        has_valid_civic = civic_hive_familiar_face
+        blocks_disruptive_gameplay = yes
+        has_ascension_perk = ap_become_the_crisis
+    }
+}
+sh_mask121_power = {
+    is_at_war = no
+    sh_mode30_alarm = no
+    sh_deficit = no
+    has_resource = { type = alloys amount >= 5000 }
+    used_naval_capacity_integer >= 150
+    used_naval_capacity_percent >= 0.85
+    fleet_power >= 25000
+}
+sh_mask121_patron = {
+    sh_player28 = yes
+    has_ascension_perk = ap_become_the_crisis
+    is_subject = no
+    is_at_war = no
+}
+sh_mask121_formal = {
+    sh_mask121_actor = yes
+    has_communications = root
+    is_at_war = no
+    has_federation = no
+    is_overlord = no
+    is_galactic_emperor = no
+    is_galactic_custodian = no
+    NOT = { has_country_flag = declared_crisis }
 }

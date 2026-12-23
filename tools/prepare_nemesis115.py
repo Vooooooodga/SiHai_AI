@@ -1,4 +1,4 @@
-"""Give an undisclosed actor a preference in the native perk draw only."""
+"""Give an eligible actor a preference in the native perk draw only."""
 from prepare_dpe46 import STOCK, block, compact, need, read
 from prepare_owners80 import PREFIX
 
@@ -7,7 +7,7 @@ BONUS = """
         modifier = {
             factor = 8
             mid_game_years_passed >= 0
-            sh_mask80_hidden = yes
+            sh_mask121_actor = yes
         }
     """
 # Anonymous observation after selection. No event, opinion, or public tooltip.
@@ -15,6 +15,10 @@ NOTE = """
             if = {
                 limit = { sh_mask80_hidden = yes }
                 log = "SIHAI115 NEMESIS hidden selection"
+            }
+            else_if = {
+                limit = { sh_mask121_actor = yes has_country_flag = sh_mask80_exposed }
+                log = "SIHAI121 NEMESIS public selection"
             }
         """
 

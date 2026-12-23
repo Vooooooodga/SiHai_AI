@@ -99,6 +99,7 @@ sh114_security = {
             has_valid_civic = civic_shadow_council
             has_valid_civic = civic_criminal_heritage
             sh_mask80_hidden = yes
+            sh_mask121_invader = { PEER = prev.target }
         }
     }
 }
@@ -146,6 +147,7 @@ sh114_can_probe = {
     # Multipliers leave an upstream zero score at zero. No change to the
     # separate partner selector, budgets, operation costs or target_value.
     adjustment = '\n\t\tmodifier = { '+live+' factor = 2 }\n\t'
+    adjustment += '\n\t\tmodifier = { exists = owner exists = target owner = { sh_mask121_invader = { PEER = prev.target } NOT = { sh_trend_fresh = { PEER = prev.target INTEL = relative_fleet } } } factor = 2 }\n\t'
     for filename,names in PEACE.items():
         path=PREFIX+STRATEGIES+'/'+filename
         before=after=entries[path].decode()

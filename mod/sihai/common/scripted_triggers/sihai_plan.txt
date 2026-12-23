@@ -1440,6 +1440,7 @@ sh_w89_mandate = {
 # THIS is a neighbour. ROOT is the decision maker. Only a claim that
 # ROOT itself holds may become an offensive objective. No enemy orders.
 sh_w30_contact = {
+    root = { NOT = { has_country_flag = sh121_oath@prev } }
     is_country_type = default
     has_communications = root
     root = {

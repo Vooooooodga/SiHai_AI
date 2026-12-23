@@ -16,7 +16,7 @@ country_event = {
             attacker = { is_same_value = root }
         }
     }
-    immediate = { sh_mask80_reveal = yes }
+    immediate = { sh_mask121_open = yes }
 }
 
 # FROM is the original treaty partner. Don't redraw, change the national
@@ -102,6 +102,7 @@ country_event = {
                     exists = from
                     from = { has_fleet_flag = sh_mask99_reserve@root sh_mask99_line = yes }
                 }
+                sh_mask121_confirm = yes
                 log = "SIHAI99 MASK standby line observed [Root.GetName] / [From.GetName]"
             }
             else = { log = "SIHAI99 MASK standby line unavailable [Root.GetName]" }

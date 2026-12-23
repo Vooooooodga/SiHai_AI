@@ -285,6 +285,7 @@ ship_event = {
             # on the first qualifying launch without attributing its cause.
             if = {
                 limit = { has_country_flag = sh_mask80_orders has_country_flag = sh_mask80_record sh_mask80_ready = yes }
+                sh_mask121_confirm = yes
                 remove_country_flag = sh_mask80_orders
                 remove_country_flag = sh_mask88_bound
                 log = "SIHAI99 MASK own launch observed"

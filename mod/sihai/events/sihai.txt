@@ -309,6 +309,11 @@ country_event = {
         OR = { has_global_flag = sh_runtime40_ready sh_machine = no }
     }
     immediate = {
+        if = {
+            limit = { has_country_flag = sh_mask80_cast }
+            if = { limit = { sh_active = yes } sh_mask121_tick = yes }
+            else = { sh_fund121_tick = yes }
+        }
         # Retire before any pending project or warning handler can run.
         if = {
             limit = { sh_machine = no }

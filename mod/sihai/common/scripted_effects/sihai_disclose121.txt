@@ -1,0 +1,28 @@
+# Called once per mutual contact by sh_mask80_reveal. THIS receives the
+# report and PREV is the exposed country. ROOT may be an unrelated observer.
+sh_disclose121_pair = {
+    if = {
+        limit = {
+            OR = {
+                is_in_federation_with = prev
+                has_defensive_pact = prev
+                has_non_aggression_pact = prev
+                has_commercial_pact = prev
+                has_research_agreement = prev
+                has_country_flag = sh_bond28_lost_defence@prev
+                has_country_flag = sh_bond28_lost_peace@prev
+                prev = {
+                    OR = {
+                        has_country_flag = sh_mask88_contact@prev
+                        has_country_flag = sh_bond28_lost_defence@prev
+                        has_country_flag = sh_bond28_lost_peace@prev
+                    }
+                }
+            }
+        }
+        add_opinion_modifier = { who = prev modifier = sihai_opinion_secret121_partner }
+    }
+    else = {
+        add_opinion_modifier = { who = prev modifier = sihai_opinion_secret121_alarm }
+    }
+}
