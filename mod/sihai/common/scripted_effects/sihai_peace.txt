@@ -196,6 +196,16 @@ sh_arm43_commit = {
     country_event = { id = sihaiwater.500 days = 120 scopes = { from = from } }
 }
 sh_arm43_border = {
+    # Pre-draw factors, in hundredths. No causal claim about the draw.
+    if = { limit = { sh_transit83_veto = { PEER = from } } log = "SIHAI118 BLOCK border_transit \\[Root.GetName] / \\[From.GetName]" }
+    else = {
+        if = { limit = { is_xenophile = yes } log = "SIHAI118 WEIGHT border_persona_xenophile_160 \\[Root.GetName] / \\[From.GetName]" }
+        if = { limit = { is_pacifist = yes } log = "SIHAI118 WEIGHT border_persona_peace_145 \\[Root.GetName] / \\[From.GetName]" }
+        if = { limit = { is_xenophobe = yes } log = "SIHAI118 WEIGHT border_persona_xenophobe_035 \\[Root.GetName] / \\[From.GetName]" }
+        if = { limit = { sh_hurt28_unresolved = { PEER = from } } log = "SIHAI118 WEIGHT border_memory_unresolved_055 \\[Root.GetName] / \\[From.GetName]" }
+        if = { limit = { sh_bond28_wary = { PEER = from } } log = "SIHAI118 WEIGHT border_memory_wary_060 \\[Root.GetName] / \\[From.GetName]" }
+        if = { limit = { has_country_flag = sh_war28_lost@from } log = "SIHAI118 WEIGHT border_memory_lost_050 \\[Root.GetName] / \\[From.GetName]" }
+    }
     random_list = {
         32 = {
             modifier = { factor = 0 sh_transit83_veto = { PEER = from } }
@@ -222,14 +232,23 @@ sh_arm43_border = {
             if = {
                 limit = { NOT = { has_closed_borders = from } }
                 set_timed_country_flag = { flag = sh_arm43_open@from days = 155 }
+            log = "SIHAI118 RESULT border_open \\[Root.GetName] / \\[From.GetName]"
                 log = "SIHAI ARM open confirmed \\[Root.GetName] / \\[From.GetName]"
             }
-            else = { log = "SIHAI ARM opening unconfirmed" }
+            else = { log = "SIHAI118 RESULT border_unconfirmed \\[Root.GetName] / \\[From.GetName]" log = "SIHAI ARM opening unconfirmed" }
         }
-        68 = { log = "SIHAI ARM leave border unchanged" }
+        68 = { log = "SIHAI118 RESULT border_unchanged \\[Root.GetName] / \\[From.GetName]" log = "SIHAI ARM leave border unchanged" }
     }
 }
 sh_arm43_prepare = {
+    # Pre-draw factors, in hundredths. No causal claim about the draw.
+    if = { limit = { is_militarist = yes } log = "SIHAI118 WEIGHT prepare_persona_military_160 \\[Root.GetName] / \\[From.GetName]" }
+    if = { limit = { has_valid_civic = civic_citizen_service } log = "SIHAI118 WEIGHT prepare_persona_service_150 \\[Root.GetName] / \\[From.GetName]" }
+    if = { limit = { is_imperial_authority = yes } log = "SIHAI118 WEIGHT prepare_persona_empire_125 \\[Root.GetName] / \\[From.GetName]" }
+    if = { limit = { sh_hurt28_hard_line = { PEER = from } } log = "SIHAI118 WEIGHT prepare_memory_hardline_135 \\[Root.GetName] / \\[From.GetName]" }
+    if = { limit = { sh_arm38_repeat = yes } log = "SIHAI118 WEIGHT prepare_memory_repeat_130 \\[Root.GetName] / \\[From.GetName]" }
+    if = { limit = { has_country_flag = sh_w30_won@from } log = "SIHAI118 WEIGHT prepare_memory_won_115 \\[Root.GetName] / \\[From.GetName]" }
+    if = { limit = { has_country_flag = sh_writ28_costly@from } log = "SIHAI118 WEIGHT prepare_memory_costly_060 \\[Root.GetName] / \\[From.GetName]" }
     random_list = {
         45 = {
             modifier = { factor = 1.6 is_militarist = yes }
@@ -260,9 +279,10 @@ sh_arm43_prepare = {
             modifier = { factor = 0.65 is_megacorp = yes }
             sh_arm43_commit = yes
             set_timed_country_flag = { flag = sh_arm43_ready days = 120 }
+            log = "SIHAI118 RESULT prepare_priority \\[Root.GetName] / \\[From.GetName]"
             log = "SIHAI ARM ship priority \\[Root.GetName] / \\[From.GetName]"
         }
-        55 = { log = "SIHAI ARM conserve reserves" }
+        55 = { log = "SIHAI118 RESULT prepare_conserve \\[Root.GetName] / \\[From.GetName]" log = "SIHAI ARM conserve reserves" }
     }
 }
 

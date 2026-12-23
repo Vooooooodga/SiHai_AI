@@ -13,67 +13,93 @@ country_event = {
         is_gestalt = no
     }
     immediate = {
-        # An observation gap starts a new baseline. War, invalidated
-        # evidence and cooldown suppress the response, not the observation.
+        # Only log new edges with a valid baseline. Several simultaneous
+        # observations can produce a single national shock, never one per edge.
         if = {
+            limit = { NOT = { has_country_flag = sh_dpe79_baseline } }
+            log = "SIHAI117 DPE baseline [Root.GetName]"
+        }
+        else_if = {
             limit = {
-                has_country_flag = sh_dpe79_baseline
-                is_at_war = no
-                NOT = { has_country_flag = sh_dpe79_rest }
                 OR = {
-                    # .37 marks the colony owner for ten years. Require a
-                    # prior clean reading even when upgrading a running save.
-                    AND = {
+                    AND = { has_country_flag = sh_dpe84_clear has_country_flag = cc_interspecies_genocide }
+                    AND = { has_country_flag = cc_xeno_clashes_militia_formed NOT = { has_country_flag = sh_dpe79_militia } }
+                    AND = { has_country_flag = dpe_uncovered_authoritarian_conspiracy NOT = { has_country_flag = sh_dpe79_plot } }
+                    AND = { has_country_flag = dpe_navy_might_demand_more NOT = { has_country_flag = sh_dpe79_navy } }
+                    AND = { has_country_flag = dpe_recent_corruption_scandal NOT = { has_country_flag = sh_dpe79_scandal } }
+                }
+            }
+            if = { limit = { has_country_flag = sh_dpe84_clear has_country_flag = cc_interspecies_genocide } log = "SIHAI117 DPE genocide [Root.GetName]" }
+            if = { limit = { has_country_flag = cc_xeno_clashes_militia_formed NOT = { has_country_flag = sh_dpe79_militia } } log = "SIHAI117 DPE militia [Root.GetName]" }
+            if = { limit = { has_country_flag = dpe_uncovered_authoritarian_conspiracy NOT = { has_country_flag = sh_dpe79_plot } } log = "SIHAI117 DPE plot [Root.GetName]" }
+            if = { limit = { has_country_flag = dpe_navy_might_demand_more NOT = { has_country_flag = sh_dpe79_navy } } log = "SIHAI117 DPE navy [Root.GetName]" }
+            if = { limit = { has_country_flag = dpe_recent_corruption_scandal NOT = { has_country_flag = sh_dpe79_scandal } } log = "SIHAI117 DPE scandal [Root.GetName]" }
+            # An observation gap starts a new baseline. War, invalidated
+            # evidence and cooldown suppress the response, not the observation.
+            if = {
+                limit = {
+                    has_country_flag = sh_dpe79_baseline
+                    is_at_war = no
+                    NOT = { has_country_flag = sh_dpe79_rest }
+                    OR = {
+                        # .37 marks the colony owner for ten years. Require a
+                        # prior clean reading even when upgrading a running save.
+                        AND = {
+                            has_country_flag = sh_dpe84_clear
+                            has_country_flag = cc_interspecies_genocide
+                        }
+                        # cc_xeno_clashes.31 and its alternate militia outcomes.
+                        AND = {
+                            has_country_flag = cc_xeno_clashes_militia_formed
+                            NOT = { has_country_flag = sh_dpe79_militia }
+                        }
+                        # DPE conspiracy .22/.24/.25; never react to a closed case.
+                        AND = {
+                            has_country_flag = dpe_uncovered_authoritarian_conspiracy
+                            NOR = {
+                                has_country_flag = dpe_authoritarian_conspiracy_chain_ended
+                                has_country_flag = sh_dpe79_plot
+                            }
+                        }
+                        # .1.B accepts extra fleet expenditure. Only a current
+                        # capacity strain makes it a domestic spending shock.
+                        AND = {
+                            has_country_flag = dpe_navy_might_demand_more
+                            NOT = { has_country_flag = sh_dpe79_navy }
+                            used_naval_capacity_percent >= 0.95
+                        }
+                        # The scandal is not proof of guilt. Require a second
+                        # symptom in our own unoccupied capital.
+                        AND = {
+                            has_country_flag = dpe_recent_corruption_scandal
+                            NOT = { has_country_flag = sh_dpe79_scandal }
+                            exists = capital_scope
+                            capital_scope = {
+                                is_controlled_by = root
+                                is_occupied_flag = no
+                                is_under_colonization = no
+                                OR = { planet_stability < 45 planet_crime >= 50 }
+                            }
+                        }
+                    }
+                }
+                # The core's monthly arbiter owns recovery, war priorities
+                # and return to normal. Do not write mode or budget here.
+                set_timed_country_flag = { flag = sh_dpe79_shock days = 90 }
+                set_timed_country_flag = { flag = sh_dpe79_rest days = 360 }
+                if = {
+                    limit = {
                         has_country_flag = sh_dpe84_clear
                         has_country_flag = cc_interspecies_genocide
                     }
-                    # cc_xeno_clashes.31 and its alternate militia outcomes.
-                    AND = {
-                        has_country_flag = cc_xeno_clashes_militia_formed
-                        NOT = { has_country_flag = sh_dpe79_militia }
-                    }
-                    # DPE conspiracy .22/.24/.25; never react to a closed case.
-                    AND = {
-                        has_country_flag = dpe_uncovered_authoritarian_conspiracy
-                        NOR = {
-                            has_country_flag = dpe_authoritarian_conspiracy_chain_ended
-                            has_country_flag = sh_dpe79_plot
-                        }
-                    }
-                    # .1.B accepts extra fleet expenditure. Only a current
-                    # capacity strain makes it a domestic spending shock.
-                    AND = {
-                        has_country_flag = dpe_navy_might_demand_more
-                        NOT = { has_country_flag = sh_dpe79_navy }
-                        used_naval_capacity_percent >= 0.95
-                    }
-                    # The scandal is not proof of guilt. Require a second
-                    # symptom in our own unoccupied capital.
-                    AND = {
-                        has_country_flag = dpe_recent_corruption_scandal
-                        NOT = { has_country_flag = sh_dpe79_scandal }
-                        exists = capital_scope
-                        capital_scope = {
-                            is_controlled_by = root
-                            is_occupied_flag = no
-                            is_under_colonization = no
-                            OR = { planet_stability < 45 planet_crime >= 50 }
-                        }
-                    }
+                    log = "SIHAI84 DPE interspecies crisis observed"
                 }
+                log = "SIHAI79 DPE domestic shock [Root.GetName]"
+                log = "SIHAI117 DPE shock [Root.GetName]"
             }
-            # The core's monthly arbiter owns recovery, war priorities
-            # and return to normal. Do not write mode or budget here.
-            set_timed_country_flag = { flag = sh_dpe79_shock days = 90 }
-            set_timed_country_flag = { flag = sh_dpe79_rest days = 360 }
-            if = {
-                limit = {
-                    has_country_flag = sh_dpe84_clear
-                    has_country_flag = cc_interspecies_genocide
-                }
-                log = "SIHAI84 DPE interspecies crisis observed"
-            }
-            log = "SIHAI79 DPE domestic shock \\[Root.GetName]"
+            else_if = { limit = { is_at_war = yes } log = "SIHAI117 DPE war [Root.GetName]" }
+            else_if = { limit = { has_country_flag = sh_dpe79_rest } log = "SIHAI117 DPE cooldown [Root.GetName]" }
+            else = { log = "SIHAI117 DPE unconfirmed [Root.GetName]" }
         }
         # Snapshot the current reading. Never renew the upstream
         # flags: their 5-80 year durations must not lock the AI in recovery.

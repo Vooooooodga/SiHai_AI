@@ -83,6 +83,18 @@ sh_assembly106_note = {
         }
         set_timed_country_flag = { flag = sh_assembly106_wait@from days = 180 }
         log = "SIHAI106 ASSEMBLY mutual access observed"
+        log = "SIHAI118 GATE persona_democracy_review \\[Root.GetName] / \\[From.GetName]"
+    }
+    else_if = {
+        limit = { OR = { has_country_flag = sh_bond28_trade@from has_country_flag = sh_bond28_science@from } }
+        # First failed condition only. A different authority has its own process.
+        if = { limit = { is_democratic_authority = no } log = "SIHAI118 BLOCK review_other_authority \\[Root.GetName] / \\[From.GetName]" }
+        else_if = { limit = { NOT = { is_difficulty > 2 } } log = "SIHAI118 BLOCK review_tier \\[Root.GetName] / \\[From.GetName]" }
+        else_if = { limit = { is_at_war = yes } log = "SIHAI118 BLOCK review_war \\[Root.GetName] / \\[From.GetName]" }
+        else_if = { limit = { NOT = { sh_ratify79_clear = { PEER = from } } } log = "SIHAI118 BLOCK review_relations \\[Root.GetName] / \\[From.GetName]" }
+        else_if = { limit = { NOT = { sh_ratify89_open = { PEER = from } } } log = "SIHAI118 BLOCK review_access \\[Root.GetName] / \\[From.GetName]" }
+        else_if = { limit = { NOT = { sh_pass37_consent = { PEER = from } } } log = "SIHAI118 BLOCK review_consent \\[Root.GetName] / \\[From.GetName]" }
+        else = { log = "SIHAI118 BLOCK review_veto_or_wait \\[Root.GetName] / \\[From.GetName]" }
     }
 }
 
@@ -99,6 +111,7 @@ sh_assembly106_review = {
                 }
             }
             sh_assembly106_drop = { PEER = from }
+            log = "SIHAI118 RESULT review_interrupted \\[Root.GetName] / \\[From.GetName]"
             log = "SIHAI106 ASSEMBLY interrupted"
         }
         else_if = {
@@ -110,6 +123,7 @@ sh_assembly106_review = {
                     has_commercial_pact = from
                 }
                 set_timed_country_flag = { flag = sh_ratify89_trade@from days = 360 }
+                log = "SIHAI118 GATE memory_trade_submit \\[Root.GetName] / \\[From.GetName]"
                 log = "SIHAI106 ASSEMBLY retained trade and access"
                 sh_ratify89_submit = yes
             }
@@ -120,6 +134,7 @@ sh_assembly106_review = {
                     has_research_agreement = from
                 }
                 set_timed_country_flag = { flag = sh_ratify89_science@from days = 360 }
+                log = "SIHAI118 GATE memory_research_submit \\[Root.GetName] / \\[From.GetName]"
                 log = "SIHAI106 ASSEMBLY retained research and access"
                 sh_ratify89_submit = yes
             }

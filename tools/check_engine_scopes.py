@@ -567,7 +567,7 @@ def legacy_flag_reads(mod, absent, defs, readers):
     return proven & absent
 
 
-def check_scopes(mod, docs, base, profile=None):
+def check_scopes(mod, docs, base, profile=None, collection=None):
     external=dpe_receivers(profile,mod) if profile else {}
     common=mod/'common'
     triggers,_=metadata(docs/'triggers.log')
@@ -1009,10 +1009,6 @@ def check_scopes(mod, docs, base, profile=None):
           len(dynamic),'unresolved templates')
     absent=used_flags-written
     allowed=legacy_flag_reads(mod,absent,defs,readers)
-    for kind,name in sorted(absent-allowed):
-        print('Test without a visible writer:',kind,name)
-    for kind,name in sorted(written-used_flags):
-        print('Write without a visible test:',kind,name)
     # Core reads these only when the separately packaged Stellar adapter
     # has installed a short-lived country marker. Verify its real writers.
     if not (mod/'events/sihai_stellar79.txt').exists():
@@ -1048,6 +1044,25 @@ def check_scopes(mod, docs, base, profile=None):
                 or sorted(clauses)!=['autonomy','ballot','market','shield','survey']):
             raise ValueError('Review optional petition writers')
         allowed.update(('agreement','shv80_ask_'+name) for name in clauses)
+    if collection is not None:
+        # The core-only walk cannot see the flattened Stellar adapter.
+        # Verify actual consumers, never infer one from the generator.
+        folder=collection/'common'
+        plan=folder/'scripted_triggers/sihai_plan.txt'
+        if source(plan)!=source(mod/'common/scripted_triggers/sihai_plan.txt'):
+            raise ValueError('Generated plan differs from the inspected core')
+        hold=table(folder/'scripted_triggers')['sh_posture42_hold']
+        if 'has_country_flag = sh_posture42_hold' not in hold:
+            raise ValueError('No hold flag test in the generated trigger')
+        for rel in ('war_goals/~stellarai_war_goals.txt','scripted_triggers/stellarai_reactive_triggers.txt'):
+            if not re.search(r'\bsh_posture42_hold\s*=\s*no\b',source(folder/rel)):
+                raise ValueError('No hold consumer in '+rel)
+        used_flags.add(('country','sh_posture42_hold'))
+        print('Verified generated Stellar hold trigger consumers in war goal and reactive rules.')
+    for kind,name in sorted(absent-allowed):
+        print('Test without a visible writer:',kind,name)
+    for kind,name in sorted(written-used_flags):
+        print('Write without a visible test:',kind,name)
     flag_gap=dynamic or (absent-allowed) or (written-used_flags)
     return bool(problems or side_issues or flag_gap)
 
@@ -1058,10 +1073,11 @@ def main():
     p.add_argument('docs',type=Path)
     p.add_argument('--mod',type=Path,default=DEFAULT)
     p.add_argument('--dpe-profile',type=Path,help='Resolve DPE callbacks in a staged collection. Checks receiver declarations only.')
+    p.add_argument('--collection',type=Path,help='Check additional hold consumers in a flattened player mod')
     opt=p.parse_args()
     failed=depth_check(opt.mod,opt.game/'common','scripted_triggers')
     failed=depth_check(opt.mod,opt.game/'common','scripted_effects') or failed
-    failed=check_scopes(opt.mod,opt.docs,opt.game/'common',opt.dpe_profile) or failed
+    failed=check_scopes(opt.mod,opt.docs,opt.game/'common',opt.dpe_profile,opt.collection) or failed
     print('Literal source checks only. No engine execution or guarantee of live object validity.')
     return int(failed)
 

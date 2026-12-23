@@ -8,6 +8,7 @@ sh_mode30_enter = {
                 NOT = { check_variable = { which = sh_mode30 value = $CODE$ } }
             }
         }
+        remove_country_flag = sh118_stabilize
         if = { limit = { has_country_flag = sh_cover54_wait } set_timed_country_flag = { flag = sh_cover55_interrupted days = 100 } }
         remove_country_flag = sh_ore55_deferred
         # Discard any pre-interruption receipt before re-entering development.
@@ -26,6 +27,23 @@ sh_mode30_enter = {
         sh_bridge42_withdraw = yes
         set_variable = { which = sh_mode30 value = $CODE$ }
         remove_country_flag = sh_mode30_calm
+        # Only a real transition can start this bounded hold. Same-mode
+        # refreshes never renew it. Combat can preempt it at the next tick.
+        if = {
+            limit = { check_variable = { which = sh_mode30 value = 6 } }
+            if = { limit = { has_country_flag = sh_home_breached } log = "SIHAI118 FSM breach \\[This.GetName]" }
+            if = { limit = { has_country_flag = sh_ground_alert } log = "SIHAI118 FSM ground \\[This.GetName]" }
+            if = { limit = { has_country_flag = sh_hit_crisis } log = "SIHAI118 FSM crisis \\[This.GetName]" }
+            if = {
+                limit = { is_at_war = no has_country_flag = sh_mode30_rebuild sh_risk46 = { MONTHS = 2 } }
+                set_timed_country_flag = { flag = sh118_stabilize days = 90 }
+                log = "SIHAI118 FSM relapse \\[This.GetName]"
+            }
+            if = { limit = { sh_due46 = { GOOD = energy MONTHS = 2 } } log = "SIHAI118 FSM energy \\[This.GetName]" }
+            if = { limit = { sh_due46 = { GOOD = minerals MONTHS = 2 } } log = "SIHAI118 FSM minerals \\[This.GetName]" }
+            if = { limit = { country_uses_food = yes sh_due46 = { GOOD = food MONTHS = 2 } } log = "SIHAI118 FSM food \\[This.GetName]" }
+            if = { limit = { country_uses_consumer_goods = yes sh_due46 = { GOOD = consumer_goods MONTHS = 2 } } log = "SIHAI118 FSM consumer_goods \\[This.GetName]" }
+        }
         if = { limit = { check_variable = { which = sh_mode30 value = 0 } } log = "SIHAI MASTER develop \\[This.GetName]" }
         if = { limit = { check_variable = { which = sh_mode30 value = 3 } } log = "SIHAI MASTER recover \\[This.GetName]" }
         if = { limit = { check_variable = { which = sh_mode30 value = 4 } } log = "SIHAI MASTER mobilize \\[This.GetName]" }
@@ -171,7 +189,7 @@ sh_mode30_tick = {
             has_country_flag = sh_mode30_valid
             check_variable = { which = sh_mode30 value = 6 }
             is_at_war = no
-            sh_risk46 = { MONTHS = 3 }
+            OR = { has_country_flag = sh118_stabilize sh_risk46 = { MONTHS = 3 } }
         }
         remove_country_flag = sh_mode30_calm
         sh_mode30_enter = { CODE = 6 }
@@ -206,6 +224,11 @@ sh_mode30_tick = {
     # war retain priority. Do not spend or extend their rebuild timer here.
     else_if = {
         limit = { sh_domestic78_crisis = yes }
+        if = {
+            limit = { has_country_flag = sh_dpe79_shock NOT = { has_country_flag = sh118_dpe_seen } }
+            set_timed_country_flag = { flag = sh118_dpe_seen days = 180 }
+            log = "SIHAI117 DPE consumed \\[This.GetName]"
+        }
         if = {
             limit = { NOT = { has_country_flag = sh_domestic78_recent } }
             log = "SIHAI78 DOMESTIC recovery \\[This.GetName]"

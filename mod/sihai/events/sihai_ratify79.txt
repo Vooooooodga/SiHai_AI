@@ -17,23 +17,28 @@ country_event = {
         remove_country_flag = sh_ratify79_hearing@from
         if = {
             limit = { NOT = { is_democratic_authority = yes } }
+            log = "SIHAI118 RESULT hearing_regime_changed [Root.GetName] / [From.GetName]"
             log = "SIHAI81 RATIFY regime changed"
         }
         else_if = {
             limit = { NOT = { sh_ratify79_clear = { PEER = from } } }
+            log = "SIHAI118 RESULT hearing_ineligible [Root.GetName] / [From.GetName]"
             log = "SIHAI81 RATIFY ineligible"
         }
         else_if = {
             limit = { NOT = { sh_ratify80_evidence = { PEER = from } } }
+            log = "SIHAI118 RESULT hearing_evidence_lost [Root.GetName] / [From.GetName]"
             log = "SIHAI81 RATIFY evidence lost"
         }
         else_if = {
             limit = { NOT = { sh_ratify79_links = { PEER = from } } }
+            log = "SIHAI118 RESULT hearing_uncorroborated [Root.GetName] / [From.GetName]"
             log = "SIHAI81 RATIFY uncorroborated"
         }
         else_if = {
             limit = { NOR = { has_country_flag = sh_vote_open has_country_flag = sh_counting } }
             set_timed_country_flag = { flag = sh_ratify79_vote@from days = 1080 }
+            log = "SIHAI118 RESULT hearing_democracy_approved_after_review [Root.GetName] / [From.GetName]"
             log = "SIHAI80 RATIFY democracy approved after review"
         }
         else_if = {
@@ -41,9 +46,13 @@ country_event = {
             set_timed_country_flag = { flag = sh_ratify81_deferred@from days = 90 }
             set_timed_country_flag = { flag = sh_ratify79_hearing@from days = 90 }
             country_event = { id = sihaiwater.7901 days = 75 scopes = { from = from } }
+            log = "SIHAI118 RESULT hearing_election_deferred [Root.GetName] / [From.GetName]"
             log = "SIHAI81 RATIFY election deferred"
         }
-        else = { log = "SIHAI81 RATIFY election unresolved" }
+        else = {
+            log = "SIHAI118 RESULT hearing_election_unresolved [Root.GetName] / [From.GetName]"
+            log = "SIHAI81 RATIFY election unresolved"
+        }
         if = {
             limit = { NOT = { has_country_flag = sh_ratify79_hearing@from } }
             remove_country_flag = sh_ratify81_deferred@from

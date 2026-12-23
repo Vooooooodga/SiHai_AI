@@ -210,6 +210,35 @@ country_event = {
                     AND = { is_difficulty > 2 NOT = { has_country_flag = sh_unreturned@from } }
                 }
             }
+            # Only the sincere offer is measured here. A private promise
+            # has its own exceptions, and declining is still a random outcome.
+            if = {
+                limit = { sh_transit83_veto = { PEER = from } }
+                log = "SIHAI118 BLOCK access_transit [Root.GetName] / [From.GetName]"
+            }
+            else_if = {
+                limit = { NOT = { sh_pass37_consent = { PEER = from } } }
+                if = {
+                    limit = { sh_rep70_renew = { PEER = from } }
+                    log = "SIHAI118 GATE persona_security_veto_sincere [Root.GetName] / [From.GetName]"
+                }
+                # When security wouldn't restrict access, only the recorded
+                # private warning or repeated gaps can block renewal here.
+                else_if = {
+                    limit = { sh_pass37_security = no }
+                    log = "SIHAI118 GATE memory_veto_sincere [Root.GetName] / [From.GetName]"
+                }
+                else = { log = "SIHAI118 BLOCK access_renew [Root.GetName] / [From.GetName]" }
+            }
+            else = {
+                if = { limit = { is_xenophile = yes } log = "SIHAI118 WEIGHT sincere_persona_xenophile_140 [Root.GetName] / [From.GetName]" }
+                if = { limit = { is_xenophobe = yes } log = "SIHAI118 WEIGHT sincere_persona_xenophobe_050 [Root.GetName] / [From.GetName]" }
+                if = { limit = { is_democratic_authority = yes } log = "SIHAI118 WEIGHT sincere_persona_democracy_120 [Root.GetName] / [From.GetName]" }
+                if = { limit = { is_imperial_authority = yes } log = "SIHAI118 WEIGHT sincere_persona_empire_085 [Root.GetName] / [From.GetName]" }
+                if = { limit = { is_megacorp = yes } log = "SIHAI118 WEIGHT sincere_persona_corp_125 [Root.GetName] / [From.GetName]" }
+                if = { limit = { has_country_flag = sh_uncertain_access@from } log = "SIHAI118 WEIGHT sincere_memory_uncertain_055 [Root.GetName] / [From.GetName]" }
+                if = { limit = { is_difficulty > 3 has_country_flag = sh_two_late@from } log = "SIHAI118 WEIGHT sincere_memory_late_045 [Root.GetName] / [From.GetName]" }
+            }
             random_list = {
                 48 = {
                     modifier = { factor = 0 sh_transit83_veto = { PEER = from } }
@@ -242,6 +271,7 @@ country_event = {
                     modifier = { factor = 0.55 has_country_flag = sh_uncertain_access@from }
                     modifier = { factor = 0.45 is_difficulty > 3 has_country_flag = sh_two_late@from }
                     modifier = { factor = 1.3 sh_route67_protect = yes }
+                    log = "SIHAI118 RESULT access_sincere [Root.GetName] / [From.GetName]"
                     sh_offer_answer = yes
                 }
                 # A private intention has no observable field in the offer.
@@ -262,6 +292,7 @@ country_event = {
                     modifier = { factor = 1.4 has_valid_civic = civic_shadow_council }
                     modifier = { factor = 0.45 is_xenophile = yes }
                     modifier = { factor = 0.55 is_megacorp = yes has_commercial_pact = from }
+                    log = "SIHAI118 RESULT access_private [Root.GetName] / [From.GetName]"
                     set_timed_country_flag = { flag = sh_private_option days = 126 }
                     sh_offer_answer = yes
                     log = "SIHAI ACCORD private intent to withhold"
@@ -275,12 +306,36 @@ country_event = {
                     from = { country_event = { id = sihaiwater.153 days = 2 scopes = { from = root } } }
                     sh_recall_access = yes
                     if = { limit = { NOT = { sh_pass37_consent = { PEER = from } } } log = "SIHAI ACCORD security refusal" }
+                    log = "SIHAI118 RESULT access_decline [Root.GetName] / [From.GetName]"
                     log = "SIHAI ACCORD decline"
                 }
-                20 = { sh_recall_access = yes log = "SIHAI ACCORD silent" }
+                20 = {
+                    log = "SIHAI118 RESULT access_silent [Root.GetName] / [From.GetName]"
+                    sh_recall_access = yes
+                    log = "SIHAI ACCORD silent"
+                }
             }
         }
-        else = { sh_recall_access = yes log = "SIHAI ACCORD unavailable" }
+        else = {
+            # Only attribute the lost draw if every other gate passed.
+            if = {
+                limit = {
+                    exists = from
+                    sh_access_ready = yes
+                    sh_access_recipient = yes
+                    sh_access39_free = yes
+                    NOT = { has_country_flag = sh_raid32_harm@from }
+                    sh_hurt28_hard_line = { PEER = from }
+                    OR = {
+                        from = { NOT = { has_closed_borders = root } }
+                        AND = { is_difficulty > 2 NOT = { has_country_flag = sh_unreturned@from } }
+                    }
+                }
+                log = "SIHAI118 GATE memory_veto_access_draw [Root.GetName] / [From.GetName]"
+            }
+            sh_recall_access = yes
+            log = "SIHAI ACCORD unavailable"
+        }
     }
 }
 

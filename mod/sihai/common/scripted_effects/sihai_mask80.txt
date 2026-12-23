@@ -117,6 +117,10 @@ sh_mask80_prepare = {
     else_if = {
         limit = { sh_mask87_direction = no }
         log = "SIHAI115 PREP direction"
+        # Geography is diagnostic only. A neighbour is not proof of a blockade.
+        if = { limit = { num_owned_planets <= 2 } log = "SIHAI118 GEO small" }
+        if = { limit = { any_neighbor_country = { is_fallen_empire = yes has_communications = prev } } log = "SIHAI118 GEO fallen" }
+        if = { limit = { NOT = { any_neighbor_country = { is_country_type = default has_communications = prev } } } log = "SIHAI118 GEO no_contact" }
         # Independent observations at rejection, never additional vetoes.
         if = { limit = { used_naval_capacity_percent < 0.85 } log = "SIHAI117 MASK below85" }
         else = { log = "SIHAI117 MASK at85" }

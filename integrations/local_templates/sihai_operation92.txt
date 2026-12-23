@@ -24,6 +24,24 @@ espionage_operation_event = {
             if = { limit = { has_espionage_type = operation_industrial_sabotage } log = "SIHAI117 TYPE industry" }
             if = { limit = { has_espionage_type = operation_infiltrate_fleet_command_ai } log = "SIHAI117 TYPE infiltrate" }
             if = { limit = { has_espionage_type = operation_discredit_envoy_ai } log = "SIHAI117 TYPE envoy" }
+            # Distinguish a competing target from an operation entirely
+            # outside the lifetime of a mandate. Never infer the selector.
+            owner = {
+                if = {
+                    limit = {
+                        OR = {
+                            AND = { has_country_flag = sh78_window has_country_flag = sh86_peer@root.spynetwork.target }
+                            AND = { has_country_flag = sh79_partner has_country_flag = sh79_peer@root.spynetwork.target }
+                        }
+                    }
+                    log = "SIHAI118 CREATE same_pair"
+                }
+                else_if = {
+                    limit = { OR = { has_country_flag = sh78_window has_country_flag = sh79_partner } }
+                    log = "SIHAI118 CREATE other_pair"
+                }
+                else = { log = "SIHAI118 CREATE no_bid" }
+            }
             # Read before nomination consumption. This records context only,
             # not strategy identity, eligibility before payment or causation.
             if = {

@@ -64,12 +64,7 @@ def trace(test, label):
     return 'if = { limit = { '+test+' } log = "SIHAI85 '+label+'" }'
 
 
-def prepare(game, entries, order):
-    need(len(order)==15, 'Need the private observer profile')
-    flags = seed(game,entries)
-    # Once, after the normal draw. No selection, reward or shared intel.
-    rel='events/sihai_cast80.txt'
-    cast=entries['mod/sihai_espionage/'+rel].decode('utf-8')
+def instrument_cast(cast, flags):
     start='log = "SIHAI80 CAST new game draw completed"'
     need(cast.count(start)==1, 'Review cast completion')
     lines=[start, trace('galaxy_size = small','SETUP small'), trace('is_difficulty = 4','SETUP commodore'),
@@ -86,7 +81,16 @@ def prepare(game, entries, order):
         ('common_ground','has_origin = origin_common_ground has_federation = yes'),
     ):
         lines.append(trace(condition,'SETUP '+label))
-    put(entries,rel,cast.replace(start,'\n        '.join(lines+['}'])))
+    return cast.replace(start,'\n        '.join(lines+['}']))
+
+
+def prepare(game, entries, order):
+    need(len(order)==15, 'Need the private observer profile')
+    flags = seed(game,entries)
+    # Once, after the normal draw. No selection, reward or shared intel.
+    rel='events/sihai_cast80.txt'
+    cast=entries['mod/sihai_espionage/'+rel].decode('utf-8')
+    put(entries,rel,instrument_cast(cast,flags))
 
     # Log the preset cohort at the same decision and date as PRIORITY.
     # Never grant a bonus or use the test identifier in the decision itself.

@@ -100,6 +100,57 @@ def report_intents(records, last):
                   '已观察天数',day(last)-day(b['stamp']))
 
 
+def coverage118(records):
+    """Single campaign. Count events; never promote matching names to causal proof."""
+    samples = Counter()
+    previous = {}
+    short = Counter()
+    transitions = Counter()
+    pairs = {}
+    broken = 0
+    for stamp,msg in records:
+        day = stamp[0]*360 + stamp[1]*30 + stamp[2]
+        if MASTER.match(msg):
+            _,_,mode,name = msg.split(' ',3)
+            prior = previous.get(name)
+            if prior and prior[0] != mode:
+                transitions[prior[0],mode] += 1
+                if prior[0]=='recover' and mode=='emergency' and day-prior[1]<=90:
+                    short[name] += 1
+            previous[name] = mode,day
+        if not msg.startswith(('SIHAI117 ','SIHAI118 ')):
+            continue
+        bits = msg.split(' ',3)
+        if len(bits)<3:
+            continue
+        _,topic,tag = bits[:3]
+        samples[topic,tag] += 1
+        if topic in ('GATE','WEIGHT','RESULT','BLOCK','BID','VER','DPE','FSM'):
+            if len(bits)<4 or '[' in bits[3] or ']' in bits[3]:
+                broken += 1
+                continue
+            if topic in ('GATE','WEIGHT','RESULT','BLOCK') and ' / ' in bits[3]:
+                key = (stamp,bits[3])
+                pairs.setdefault(key,[]).append((topic,tag))
+    print('同名连续休整转应急',transitions['recover','emergency'],
+          '其中90天内',sum(short.values()),'集中度',short.most_common(3),
+          '按日志日期计算，重名或改名会影响计数。')
+    if not samples:
+        print('本段没有新版观测记录，不可补判历史行为。')
+        return
+    for topic in ('FSM','GATE','WEIGHT','RESULT','BLOCK','DPE','VER','POST','REVIEW',
+                  'BID','TYPE','CREATE','GEO'):
+        print(topic,dict(sorted((k,n) for (t,k),n in samples.items() if t==topic)) or '未观察到')
+    print('格式异常或缺少主体的诊断记录',broken)
+    for dimension in ('persona','memory'):
+        for channel in ('GATE','WEIGHT'):
+            examples = [(date_text(stamp),name,items) for (stamp,name),items in pairs.items()
+                        if any(t==channel and dimension in tag.split('_') for t,tag in items)]
+            print(dimension,channel,'不同日期与双方组合',len(examples),'首例',examples[:1])
+    print('GATE 记录选项资格或程序。WEIGHT 记录加权条件。RESULT 有选择和执行两类，'
+          '同日同名仅供定位，不能推断特定权重改变了随机结果。')
+
+
 def last_campaign(game, version):
     # The game process may host several campaigns. A reload, even into
     # the same date, discards all earlier evidence for this assessment.
@@ -136,7 +187,7 @@ def last_campaign(game, version):
         if message.startswith(('SIHAI FRONT entered ', 'SIHAI FRONT national hull lost ',
                                'SIHAI85 PEACE ', 'SIHAI PEACE ', 'SIHAI WAR repeated home loss ')):
             war_records.append((date, message))
-        if message.startswith(('SIHAI117 ', 'SIHAI85 COVERT candidate ', 'SIHAI92 CREATE ',
+        if MASTER.match(message) or message.startswith(('SIHAI117 ', 'SIHAI118 ', 'SIHAI85 COVERT candidate ', 'SIHAI92 CREATE ',
                                'SIHAI101 VERIFY ', 'SIHAI79 PARTNER ', 'SIHAI78 COVERT nominated')):
             intent_records.append((date,message))
         counts[message] += 1
@@ -305,6 +356,8 @@ def last_campaign(game, version):
     if fresh and not reversal:
         report_war_windows(war_records, start, last)
         report_intents(intent_records, last)
+    if not reversal:
+        coverage118(intent_records)
         if any(k.startswith('SIHAI117 MASK ') for k in counts):
             print('备战方向未通过时的伴随条件，可重叠',
                   {key:counts['SIHAI117 MASK '+key] for key in ('below85','at85','home','lab','intent','bound')})

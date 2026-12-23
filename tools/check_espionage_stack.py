@@ -242,6 +242,19 @@ def check_inquiry_budget(game, core, adapter):
     print('Single operations supplement: staffed inquiry at 10-19 only when native allocation unavailable.')
 
 
+# Only the slots present in the merged peacetime menus can be biased.
+_AGRO={'agro_empire','agro_federation_empire'}
+_INDUSTRY=_AGRO|{'corp_empire','corp_federation_empire'}
+BID_SLOTS={
+    'tech': ('operation_steal_technology','spy_policy_steal_technology',
+             _INDUSTRY|{'default_empire','federation_empire','diplo_empire','diplo_federation_empire'}),
+    'muster': ('operation_sabotage_starbase','spy_policy_sabotage_starbase',_AGRO),
+    'industry': ('operation_industrial_sabotage','war_or_rival',_INDUSTRY),
+    'envoy': ('operation_discredit_envoy_ai','discredit_envoy_policy',{'agro_empire'}),
+    'infiltrate': ('operation_infiltrate_fleet_command_ai','infiltrate_fleet_command_policy',{'agro_empire'}),
+}
+
+
 def check_final_menus(game, root, order):
     """Check the generated files in load order, including the stock fallback."""
     tables={k:{} for k in (STRATEGIES,POLICIES,OPS)}
@@ -306,10 +319,20 @@ def check_final_menus(game, root, order):
                     raise ValueError('Unguarded positive '+field+' for '+key)
         if not positive:
             raise ValueError('Missing conditional positive weight for '+key)
+    expected_bids={(s,a,'sh118_'+k) for k,(a,_,names) in BID_SLOTS.items() for s in names}
+    if {row for row in selected if row[2].startswith('sh118_')}!=expected_bids:
+        raise ValueError('Unexpected live bid slot changes')
+    for k,(_,policy,_) in BID_SLOTS.items():
+        base=''.join(policies[policy].split())
+        extra='modifier={has_spynetwork_flag=sh86_bid_'+k+'sh78_live=yessh78_'+k+'=yesfactor=2}'
+        if ''.join(policies['sh118_'+k].split())!=base[:-1]+extra+'}':
+            raise ValueError('Changed upstream policy or missing live bid guards '+k)
     gather = ''.join(policies['sh106_gather'].split())
     if not (gather.startswith('weight={base=10modifier={has_spynetwork_flag=sh86_bid_probe')
-            and gather.count('modifier={') == 4 and gather.endswith(
+            and gather.count('modifier={') == 5 and gather.endswith(
                 'sh78_live=yessh78_probe=yesfactor=6}'
+                'modifier={exists=ownerexists=targetowner={has_country_flag=sh79_partnerhas_country_flag=sh79_peer@prev.target}'
+                'sh79_network=yessh_probe28_station=yesis_spynetwork_level>=10has_available_spy_power>=10factor=3}'
                 'modifier={sh114_can_probe=yessh114_security=yesfactor=3}'
                 'modifier={sh114_can_probe=yessh114_security=nosh114_market=yesfactor=2}'
                 'modifier={sh114_context=yessh114_current=yesfactor=0.5}}')):

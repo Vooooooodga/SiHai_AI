@@ -222,10 +222,42 @@ country_event = {
             }
             if = {
                 limit = { sh_mode30_civil = yes sh_arm43_danger = yes sh_arm43_funds = yes sh_yard_alternative = yes }
+                # Without a current claim the only admissible danger is a
+                # current rival plus an earlier warning or unresolved harm.
+                if = {
+                    limit = { from = { NOT = { has_claim = root } } }
+                    log = "SIHAI118 GATE memory_rival_prepare [Root.GetName] / [From.GetName]"
+                }
+                else_if = {
+                    # With no fresh fleet comparison the repeated claim
+                    # recorded by this observer is required for preparation.
+                    limit = {
+                        OR = {
+                            NOT = { has_intel = { who = from intel = relative_fleet } }
+                            has_stale_intel = { who = from intel = relative_fleet }
+                        }
+                    }
+                    log = "SIHAI118 GATE memory_claim_prepare [Root.GetName] / [From.GetName]"
+                }
                 sh_arm43_prepare = yes
             }
-            else_if = { limit = { sh_arm43_offer = yes } sh_arm43_border = yes }
-            else = { log = "SIHAI ARM no eligible action" }
+            else_if = {
+                limit = { sh_arm43_offer = yes }
+                # The only non-treaty route is active outreach by a xenophile.
+                if = {
+                    limit = { NOR = { has_non_aggression_pact = from has_commercial_pact = from has_research_agreement = from } }
+                    log = "SIHAI118 GATE persona_xenophile_border [Root.GetName] / [From.GetName]"
+                }
+                sh_arm43_border = yes
+            }
+            else = {
+                # First failed preparation check, not a reason for refusing access.
+                if = { limit = { sh_mode30_civil = no } log = "SIHAI118 BLOCK prepare_state [Root.GetName] / [From.GetName]" }
+                else_if = { limit = { sh_arm43_danger = no } log = "SIHAI118 BLOCK prepare_danger [Root.GetName] / [From.GetName]" }
+                else_if = { limit = { sh_arm43_funds = no } log = "SIHAI118 BLOCK prepare_funds [Root.GetName] / [From.GetName]" }
+                else = { log = "SIHAI118 BLOCK prepare_yard [Root.GetName] / [From.GetName]" }
+                log = "SIHAI ARM no eligible action"
+            }
         }
         else = { log = "SIHAI ARM unavailable" }
     }

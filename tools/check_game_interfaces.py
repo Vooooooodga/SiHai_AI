@@ -1458,13 +1458,18 @@ def check_reports(base, local, events, links, ids, docs):
     pieces(effects['sh_mode30_tick'],
            'sh_mode30_alarm = yes } remove_country_flag = sh_mode30_calm sh_mode30_enter = { CODE = 6 } } '
            'else_if = { limit = { has_country_flag = sh_mode30_valid check_variable = { which = sh_mode30 value = 6 } '
-           'is_at_war = no sh_risk46 = { MONTHS = 3 } } remove_country_flag = sh_mode30_calm sh_mode30_enter = { CODE = 6 } } '
+           'is_at_war = no OR = { has_country_flag = sh118_stabilize sh_risk46 = { MONTHS = 3 } } } remove_country_flag = sh_mode30_calm sh_mode30_enter = { CODE = 6 } } '
            'else_if = { limit = { has_country_flag = sh_mode30_valid check_variable = { which = sh_mode30 value = 6 } '
            'NOT = { has_country_flag = sh_mode30_calm } } set_timed_country_flag = { flag = sh_mode30_calm days = 45 } '
            'sh_mode30_enter = { CODE = 6 } log = } '
            'else_if = { limit = { is_at_war = yes } sh_mode30_enter = { CODE = 5 }')
     pieces(effects['sh_mode30_enter'],'set_variable = { which = sh_mode30 value = $CODE$ } remove_country_flag = sh_mode30_calm')
     entry = effects['sh_mode30_enter']
+    pieces(entry, 'is_at_war = no has_country_flag = sh_mode30_rebuild sh_risk46 = { MONTHS = 2 }',
+                  'flag = sh118_stabilize days = 90')
+    expect(entry.count('flag = sh118_stabilize days =') == 1 and
+           entry.index('flag = sh118_stabilize days =') < entry.index('sh_w30_cancel = yes'),
+           'Relapse timer belongs only to transition entry')
     pieces(entry,'} if = { limit = { has_country_flag = sh_w30_committed NOT = { check_variable = { which = sh_mode30 value = 4 } } } sh_w30_cancel = yes } remove_country_flag = sh_mode30_valid')
     expect(entry.index('set_variable = { which = sh_mode30') < entry.index('sh_w30_cancel = yes')
            < entry.index('flag = sh_mode30_valid days = 75'), 'Cancel stale objectives before mode renewal')

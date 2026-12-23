@@ -214,6 +214,48 @@ def prepare(game,ws,existing=None):
     return out
 
 
+def observe_direct_policy(misc):
+    """Guard the real alignment event, including the five-year pulse."""
+    start=misc.index('id = veru_misc.2000')
+    end=misc.index('\ncountry_event = {',start)
+    event=misc[start:end]
+    # The Fork's generic trigger considers any agreement. A subject may
+    # itself be an overlord. Require the current direct contract as well.
+    check='has_policy_allowed = yes'
+    need(event.count(check)==1,'Review VER policy authorisation')
+    event=event.replace(check,check+"""
+        exists = overlord
+        any_agreement = {
+            exists = owner
+            exists = target
+            target = { is_same_value = root }
+            owner = { is_same_value = root.overlord }
+            has_term_value = { term = subject_ver_policy value = subject_ver_policy_allowed }
+        }""")
+    need(event.count('immediate = {')==1,'Review VER alignment entry')
+    event=event.replace('immediate = {','immediate = {'+"""
+        overlord = { log = "SIHAI117 VER align [Root.GetName] / [This.GetName]" }""")
+    # In the hunger branch the upstream option differs from the option
+    # just checked. Only issue the already-authorised option.
+    def trace(m):
+        flag,domain,option,actual=m.groups()
+        need(flag==option and (option==actual or (option,actual)==(
+            'diplo_stance_hunger','diplo_stance_cooperative')), 'Review VER policy request '+option)
+        selected=m[0].rsplit('option = ',1)[0]+'option = '+option+' cooldown = yes }'
+        return selected+"""
+                if = {
+                    limit = { has_policy_flag = OPTION }
+                    overlord = { log = "SIHAI117 VER applied OPTION [Root.GetName] / [This.GetName]" }
+                }
+                else = { overlord = { log = "SIHAI117 VER pending OPTION [Root.GetName] / [This.GetName]" } }""".replace('OPTION',option)
+    event,n=re.subn(
+        r'NOT = \{ has_policy_flag = (\w+) \}\s+can_set_policy = \{ policy = '
+        r'(diplomatic_stance|war_philosophy|first_contact_protocol|refugees) option = (\w+) \}\s*\}\s*'
+        r'set_policy = \{ policy = \2 option = (\w+) cooldown = yes \}', trace,event)
+    need(n==16,'Review controlled VER alignment options')
+    return misc[:start]+event+misc[end:]
+
+
 def policy84(entries,order):
     """Bind only the private collection to verified FunEFork contract powers."""
     prefix='mod/sihai_local80/'
@@ -248,7 +290,9 @@ def policy84(entries,order):
 
     # Both reads start in the deciding country. A subject can itself own
     # agreements. Never borrow the rights of one of its own dependents.
-    relation="""target = { is_same_value = prevprev }
+    relation="""exists = owner
+                    exists = target
+                    target = { is_same_value = prevprev }
                     owner = { is_same_value = prevprev.overlord }"""
     accord='common/scripted_triggers/sihai_accord.txt'
     civil='common/scripted_effects/sihai_civil71.txt'
@@ -285,9 +329,10 @@ def policy84(entries,order):
             }
             change_variable = { which = sh_c71_home value = 2 }
             log = "SIHAI84 VER domestic priority considered"
+            overlord = { log = "SIHAI117 VER score [Root.GetName] / [This.GetName]" }
         }
         else_"""+score
-    updates={}
+    updates={prefix+'events/veru_misc_events.txt':observe_direct_policy(misc).encode()}
     for file,source,rule,old,new in (
             (accord,gates,'sh_policy36_foreign',initial,limit),
             (civil,planner,'sh_c71_regular',score,weighted)):

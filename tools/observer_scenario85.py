@@ -14,6 +14,11 @@ def prepare(game, entries, order):
     need(len(order) == 15 and order[-1] == PREFIX.rstrip('/') + '.mod',
          'Observer preset requires the 15-entry profile with local overlay last')
     trace_indirect_fleets(entries)
+    defaults(game, entries)
+
+
+def defaults(game, entries, advanced=2):
+    need(advanced in (0,2), 'Unexpected advanced empire count')
     root = 'map/setup_scenarios/'
     need(not any('/' + root in name for name in entries), 'Review existing map settings')
     scenarios = {}
@@ -34,7 +39,7 @@ def prepare(game, entries, order):
     for key, old, new in (
         ('num_stars', '400', '400'),
         ('num_empire_default', '6', '12'),
-        ('advanced_empire_default', '1', '2'),
+        ('advanced_empire_default', '1', str(advanced)),
         ('fallen_empire_default', '1', '1'),
         ('marauder_empire_default', '1', '1'),
         ('primitive_odds', '1.0', '2.0'),
@@ -45,7 +50,7 @@ def prepare(game, entries, order):
                               '\t' + key + ' = ' + new + '\n')
     entries[PREFIX + root + 'small.txt'] = small.encode('utf-8')
     entries[PREFIX + root + 'medium.txt'] = medium.replace(default, '').encode('utf-8')
-    print('Observer defaults: small, 400 stars, 12 AI incl. 2 advanced, '
+    print(f'Observer defaults: small, 400 stars, 12 AI incl. {advanced} advanced, '
           '1 fallen, 1 marauder, pre-FTL 2x. Check the final settings in game.')
 
 

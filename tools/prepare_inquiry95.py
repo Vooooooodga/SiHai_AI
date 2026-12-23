@@ -35,7 +35,6 @@ def prepare(entries, order):
          'Unexpected inquiry policy layout')
     # Short-circuit unrelated networks before the full funding checks.
     ready='exists = owner exists = target owner = { has_country_flag = sh79_partner has_country_flag = sh79_peer@prev.target } '+conditions
-    adjustment='\n\t\tmodifier = { '+ready+' factor = 0 }\n\t'
     # Only inspect the selected network, after the observer and subject
     # identities have been recorded. No new monthly scan or country flags.
     event=ADAPTER+'events/sihai_covert78.txt'
@@ -140,12 +139,13 @@ sh114_can_probe = {
     entries[triggers] += direct.encode()
     entries[output] = (score+' = {\n    weight = {\n        base = 10\n'
                        '        modifier = { '+live+' factor = 6 }\n'
+                       '        modifier = { '+ready+' factor = 3 }\n'
                        '        modifier = { sh114_can_probe = yes sh114_security = yes factor = 3 }\n'
                        '        modifier = { sh114_can_probe = yes sh114_security = no sh114_market = yes factor = 2 }\n'
                        '        modifier = { sh114_context = yes sh114_current = yes factor = 0.5 }\n    }\n}\n').encode()
     # Multipliers leave an upstream zero score at zero. No change to the
     # separate partner selector, budgets, operation costs or target_value.
-    adjustment += 'modifier = { '+live+' factor = 2 }\n\t'
+    adjustment = '\n\t\tmodifier = { '+live+' factor = 2 }\n\t'
     for filename,names in PEACE.items():
         path=PREFIX+STRATEGIES+'/'+filename
         before=after=entries[path].decode()
@@ -164,8 +164,57 @@ sh114_can_probe = {
              and after.replace(adjustment,'').replace(score,'fix_chance_10')==before,
              'Only the specified network scores and gather policies may change')
         entries[path]=after.encode()
+    live_upstream_bids(entries, order)
     indirect_pressure(entries)
-    print('Eight peacetime selectors prioritize live probe-only bids and yield staffed partner inquiries.')
+    print('Eight peaceful menus retain partner networks and prefer live bids in existing slots.')
+
+
+def live_upstream_bids(entries, order):
+    # A separate strategy may not win before the 120-day mandate expires.
+    # Clone only existing slots into private, per-operation policies. Reuse
+    # the installed winner unchanged, including exclusions and zero scores.
+    from check_espionage_stack import BID_SLOTS
+    winners={}
+    for descriptor in order:
+        folder=descriptor[:-4]+'/'+POLICIES+'/'
+        for path in entries:
+            if path.startswith(folder) and path.endswith('.txt'):
+                winners[path[len(folder):]]=path
+    output=ADAPTER+POLICIES+'/sihai_bids118.txt'
+    need(output not in entries, 'Duplicate live bid overlay')
+    # Locate the effective file using masked text, then copy the actual
+    # policy verbatim so quoted fields are never removed.
+    sources={}
+    for path in winners.values():
+        source=entries[path].decode('utf-8')
+        for key,_ in top(masked(source)):
+            sources.setdefault(key,[]).append(source)
+    generated=[]
+    for name,(action,policy,strategies) in BID_SLOTS.items():
+        need(len(sources.get(policy,()))==1,'Review policy provider '+policy)
+        body=block(sources[policy][0],policy)
+        original=block(body,'weight')
+        need(compact(body)==policy+'={'+compact(original)+'}', 'Unexpected policy structure '+policy)
+        clone='sh118_'+name
+        extra='modifier = { has_spynetwork_flag = sh86_bid_'+name+' sh78_live = yes sh78_'+name+' = yes factor = 2 }'
+        generated.append(clone+' = {\n'+original[:-1]+'    '+extra+'\n    }\n}\n')
+        for filename,group in PEACE.items():
+            path=PREFIX+STRATEGIES+'/'+filename
+            text=entries[path].decode()
+            for strategy in group:
+                body=block(text,strategy)
+                slots=dict(top(masked(block(body,'operations')).split('{',1)[1][:-1]))
+                need((action in slots)==(strategy in strategies), 'Review '+strategy+'/'+action)
+                if strategy not in strategies:
+                    continue
+                slot=block(body,action)
+                needle='operation_policy = '+policy
+                need(slot.count(needle)==1, 'Review slot '+strategy+'/'+action)
+                changed=body.replace(slot,slot.replace(needle,'operation_policy = '+clone),1)
+                text=text.replace(body,changed,1)
+            entries[path]=text.encode()
+    entries[output]=''.join(generated).encode()
+
 
 
 def indirect_pressure(entries):

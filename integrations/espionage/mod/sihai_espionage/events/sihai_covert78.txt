@@ -128,6 +128,11 @@ country_event = {
                         set_timed_country_flag = { flag = sh79_partner days = 300 }
                         set_timed_country_flag = { flag = sh79_peer@prev days = 300 }
                         log = "SIHAI117 BID post [Root.GetName] / [Prev.GetName]"
+                        if = {
+                            limit = { any_spynetwork = { owner = { is_same_value = root } target = { is_same_value = prevprevprev } } }
+                            log = "SIHAI118 POST network"
+                        }
+                        else = { log = "SIHAI118 POST no_network" }
                         if = { limit = { has_country_flag = sh_watch79@prev } log = "SIHAI117 BASIS watch" }
                         if = { limit = { has_stale_intel = { who = prev intel = relative_fleet } } log = "SIHAI117 BASIS stale_fleet" }
                         if = {
@@ -349,6 +354,12 @@ country_event = {
             else = { log = "SIHAI101 VERIFY posted blocked [Root.GetName] / [From.GetName]" }
         }
         else = {
+            log = "SIHAI117 REVIEW absent [Root.GetName] / [From.GetName]"
+            # Snapshot only. Current capacity cannot prove the reason on day zero.
+            if = { limit = { sh78_funded = no } log = "SIHAI118 REVIEW blocked" }
+            else_if = { limit = { sh79_post_spare = no } log = "SIHAI118 REVIEW no_spare" }
+            else_if = { limit = { sh79_same = { PEER = from } } log = "SIHAI118 REVIEW waiting" }
+            else = { log = "SIHAI118 REVIEW no_interest" }
             if = {
                 limit = {
                     sh78_funded = yes
@@ -358,7 +369,6 @@ country_event = {
                 set_timed_country_flag = { flag = sh79_defer@from days = 540 }
                 log = "SIHAI79 PARTNER no posting observed deferred"
             }
-            log = "SIHAI117 REVIEW absent [Root.GetName] / [From.GetName]"
             remove_country_flag = sh79_partner
         }
     }
