@@ -1,2 +1,2 @@
-历史开发文件，玩家无需下载。
-四海 AI 合集 https://steamcommunity.com/sharedfiles/filedetails/?id=3861432576
+只使用 Sihai-collection-kit.zip。其他压缩包为历史开发文件。
+教程 https://github.com/Vooooooodga/SiHai_AI/blob/main/integrations/COLLECTION.zh.md

@@ -1,5 +1,3 @@
-# 四海 AI 试玩
+# 四海 AI 安装
 
-[在 Steam 订阅全部](https://steamcommunity.com/sharedfiles/filedetails/?id=3861432576) · [播放集顺序、各项用途与已知问题](integrations/COLLECTION.zh.md)
-
-约 2.5 MB 的旧本地包只有本体，请勿与工坊版同时启用。国家修正中显示四海版本只能确认本体加载。
+仅支持[本地生成器安装](integrations/COLLECTION.zh.md)。从 `SihaiLocal/mod/` 复制生成的两项，播放集只启用「四海 AI · 本地合集（单机）」。不要使用 `SihaiKit/mod/` 或单独启用工坊条目。

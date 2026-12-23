@@ -1,9 +1,12 @@
 # 四海 AI
 
-电脑帝国会根据性格、利益、历史和军情选择合作、施压或调查的对象。建设、舰队调动和宣战仍由游戏及相应模组处理。
+《群星》4.6.2（9281）单机非铁人。电脑帝国根据性格、军情、利益和交往记录选择合作、试探或施压的对象。[玩法说明](CHANGES_FOR_PLAYERS.md)
 
-**[在 Steam 订阅四海 AI 合集](https://steamcommunity.com/sharedfiles/filedetails/?id=3861432576)** · [14 项用途与加载顺序](integrations/COLLECTION.zh.md)
+**仅支持本地生成器安装。** [Windows 和 Mac 完整教程](https://github.com/Vooooooodga/SiHai_AI/blob/main/integrations/COLLECTION.zh.md)
 
-点「订阅全部」，等下载完成。从 Steam 启动《群星》，在 Paradox 启动器新建播放集，按合集顺序加入 14 个工坊项目。不要混入同名本地副本。无需下载本仓库、运行工具或复制文件。
+1. 在 [Steam 四海合集](https://steamcommunity.com/sharedfiles/filedetails/?id=3861432576) 点「订阅全部」，下载完成后退出游戏和启动器。
+2. [下载 Sihai-collection-kit.zip](https://github.com/Vooooooodga/SiHai_AI/releases/download/v1.0.0/Sihai-collection-kit.zip)，完整解压，用 Python 3.9+ 打开 `SihaiKit/SihaiSetup.py`。选择游戏、订阅和输出目录，点「生成合集」。
+3. 生成成功后，打开 **`SihaiLocal/mod/`**，把 `sihai_collection_462.mod` 和 `sihai_collection_462/` 一起复制到用户文档的 `Paradox Interactive/Stellaris/mod/`。**不要复制 `SihaiKit/mod/`，那里只有本体。**
+4. 从 Steam 启动，新建播放集，**只启用「四海 AI · 本地合集（单机）」**。所有工坊原订阅和单独补丁都保持关闭，无需排序。
 
-目标版本为《群星》4.6.2（9281）单机非铁人。**工坊组合仍在联调**，已知有区划、谍报条件与制裁定义冲突。此前的 [Mac 50 年观察](research/MAC-128.zh.md) 使用旧合并版本，不代表此组合已通过实测。请暂勿用于主力存档。
+此前 Mac 合并候选完成过 50 年观察，仍有报错。发布前修订、Windows 和旧档尚待实机验证。建议先开测试新局。生成结果仅供本机使用。

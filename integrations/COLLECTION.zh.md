@@ -1,30 +1,82 @@
-# 四海 AI 工坊合集
+# 四海 AI 1.0.0 安装教程
 
-四海 AI 让电脑帝国根据性格、情报与过往交涉选择对手和伙伴。合集中有八项上游作品、四海本体和五个协作补丁。
+适用于《群星》4.6.2（9281），单机非铁人。**唯一安装方式是用生成器在本机合并。Steam 负责下载素材，启动器只启用一个本地 Mod。** 已经生成成功的玩家直接看第 3 步。
 
-适用目标为《群星》4.6.2（9281）单机非铁人。工坊组合仍在联调，已知有区划引用、谍报行动条件和制裁定义冲突。此前 50 年测试使用不同的合并版本，不能证明这套订阅组合稳定。请暂勿用于主力存档。
+## 1. 下载素材和工具
 
-[四海 AI · Steam 创意工坊合集](https://steamcommunity.com/sharedfiles/filedetails/?id=3861432576)
+1. 在 [四海 AI 独立合集](https://steamcommunity.com/sharedfiles/filedetails/?id=3861432576) 点「订阅全部」。等 Steam 下载完成，再退出游戏和 Paradox 启动器。保留订阅，不把这些条目加入播放集。
+2. 安装 [Python 3.9 或更高版本](https://www.python.org/downloads/)。[下载 Sihai-collection-kit.zip](https://github.com/Vooooooodga/SiHai_AI/releases/download/v1.0.0/Sihai-collection-kit.zip)，完整解压到 Steam 游戏目录之外。不要下载 Source code 或旧版单独本体。
+3. 用 Python 打开解压后的 `SihaiKit/SihaiSetup.py`。Windows 可双击已关联 Python 的文件，Mac 可用 Python Launcher 打开。窗口打不开时请看文末。
 
-## 安装与确认
+## 2. 生成合集
 
-1. 在四海 AI 合集点「订阅全部」，等 Steam 下载完成。无需另行下载或复制文件。
-2. 从 Steam 打开《群星》，在 Paradox 启动器新建「四海 AI」播放集，加入下列 14 项，按从上到下的顺序核对。跳过同名本地副本，只选创意工坊来源。
-3. 选中该播放集，点「开始游戏」。单机新局点击国旗，在国家修正中查看「四海 AI · 游戏内脚本已加载」。这只确认本体，五个补丁仍需在播放集逐项核对。
+| 生成器中的选项 | 选择哪个文件夹 |
+|---|---|
+| 游戏目录 | Steam 库右键《群星》→ 管理 → 浏览本地文件。选含 `launcher-settings.json` 的 `steamapps/common/Stellaris`，不要选游戏程序本身 |
+| 订阅目录 | 选 `steamapps/workshop/content/281990`。若游戏和订阅在不同硬盘，以实际下载位置为准 |
+| 输出位置 | 选一个尚无 `SihaiLocal` 子文件夹的位置，例如下载目录。生成器会自动新建该子文件夹 |
 
-## 播放集顺序与每项作用
+确认找到九项订阅后点「生成合集」。**只有显示生成成功后才复制文件。** 版本或来源检查失败时，保留报错，不安装残缺输出。
 
+## 3. 复制生成结果
+
+打开**输出位置**下的 `SihaiLocal/mod/`，把下面两项一起复制到游戏用户目录的 `mod` 文件夹。不要复制整个 `mod` 目录。已有同名文件时，先将旧的两项移出，以免新旧文件混在一起。
+
+- **Windows** 按 Win + R，输入 `shell:Personal`，打开 `Paradox Interactive\Stellaris\mod`。文档可能位于 OneDrive。
+- **Mac** 在 Finder 按 ⇧⌘G，输入 `~/Documents/Paradox Interactive/Stellaris/mod/`。
+
+复制后应能看到以下结构。没有 `mod` 目录时可新建。
+
+```text
+Stellaris/mod/
+├── sihai_collection_462.mod
+└── sihai_collection_462/
+    ├── descriptor.mod
+    ├── common/
+    ├── events/
+    └── …
+```
+
+**最容易复制错的是 `SihaiKit/mod/`。** 里面的 `sihai.mod` 与 `sihai/` 只是本体。一次 Mac 实例中，本体约 2.49 MB，生成的合集约 33.24 MB。上游更新会改变体积，请以文件名和生成成功提示为准。
+
+## 4. 启用并检查
+
+从 Steam 打开启动器，新建独立播放集，**只启用「四海 AI · 本地合集（单机）」**。不启用「四海 AI • Sihai (单机)」、五个四海补丁、九项原订阅或其他本地补丁。无需手动排序。第一次验证也请关闭其他界面模组。
+
+选中该播放集，点「开始游戏」。建议新建单机非铁人测试局。点击国旗，在国家修正中查看四海加载提示。该提示只能证明本体启动，仍要核对播放集名称和唯一启用项。
+
+- 只看到「四海 AI • Sihai (单机)」时，检查是否拿错了工具目录，或复制成了 `mod/mod/`。完全退出启动器再打开。
+- 部分上游订阅标注旧版本。不要为消除提示而自行更改版本号，也不要把它们单独启用。
+- 上游更新后，换一个空输出位置重新生成，再替换上述两项。生成结果含本机游戏和第三方内容，仅供本机使用，请勿转发。
+- Mac 早期合并候选完成过 50 年观察，仍有报错。发布前修订、Windows 和旧档尚未完成实机验证。
+
+## 九项订阅与四海各自负责什么
+
+合集里共 15 项。生成器读取以下九项上游订阅。四海本体和五个协作模块随工具提供，不需要玩家逐一安装。
 1. [Expanded Mods Base](https://steamcommunity.com/sharedfiles/filedetails/?id=2994821528)　提供外交与谍报扩展共用的基础规则。
 2. [Stellar AI](https://steamcommunity.com/sharedfiles/filedetails/?id=3610149307)　负责电脑帝国的经济计划、建设和军备判断。
 3. [Expanded Espionage and Diplomacy](https://steamcommunity.com/sharedfiles/filedetails/?id=2574175110)　扩展情报网、秘密行动、外交事件和议案。
 4. [Chris’ Covert Operations](https://steamcommunity.com/sharedfiles/filedetails/?id=3496262792)　加入秘密资助援军、政治干预等行动。
-5. [Expanded Espionage and Diplomacy & CCO Patch](https://steamcommunity.com/sharedfiles/filedetails/?id=3571310683)　处理前两项的重复行动与 AI 策略。原补丁标注 4.5，仍需验证。
+5. [Expanded Espionage and Diplomacy & CCO Patch](https://steamcommunity.com/sharedfiles/filedetails/?id=3571310683)　处理前两项的重复行动与 AI 策略。
 6. [Dynamic Political Events](https://steamcommunity.com/sharedfiles/filedetails/?id=1227620643)　加入政治丑闻、内部冲突等事件。
-7. [Dynamic Political Events - Bug Fix](https://steamcommunity.com/sharedfiles/filedetails/?id=3804350662)　修正前一项的部分事件，需放在它下方。
+7. [Dynamic Political Events - Bug Fix](https://steamcommunity.com/sharedfiles/filedetails/?id=3804350662)　修正前一项的部分事件。
 8. [Vassals Expanded and Reworked - FunEFork](https://steamcommunity.com/sharedfiles/filedetails/?id=2183551683)　扩展附庸类型和宗主关系。
-9. [四海 AI • Sihai (单机)](https://steamcommunity.com/sharedfiles/filedetails/?id=3861431485)　电脑帝国依据思潮、制度、旧怨和掌握的军情选择合作、戒备或施压对象。
-10. [四海 AI • Stellar AI 协作](https://steamcommunity.com/sharedfiles/filedetails/?id=3861431592)　在 Stellar AI 更新计划时刷新四海的性格判断。造舰和建设仍由 Stellar AI 与游戏决定。
-11. [四海 AI • 谍报协作 (EED + CCO)](https://steamcommunity.com/sharedfiles/filedetails/?id=3861431621)　选出潜伏帝国，为调查提出目标，跟踪行动结果。提名不保证特使出发。
-12. [四海 AI • 快速议会与制裁](https://steamcommunity.com/sharedfiles/filedetails/?id=3861431668)　将常规表决期设为 360 天、休会期设为 180 天，并调整制裁。与外交扩展的制裁定义仍有重叠。
-13. [四海 AI • 附庸与宗主](https://steamcommunity.com/sharedfiles/filedetails/?id=3861431721)　评估已有的宗主与附庸关系，不自动改签契约或强制叛乱。
-14. [四海 AI • DPE 政局协作](https://steamcommunity.com/sharedfiles/filedetails/?id=3861431762)　跟踪丑闻、阴谋和族群冲突，把国内动荡纳入对外决策。
+9. [Ariphaos 4.2](https://steamcommunity.com/sharedfiles/filedetails/?id=1995601384)　仅核对两处区划规则，不整包加载。
+
+四海本体根据性格、情报、历史和利益选择目标。五个协作模块分别衔接 Stellar AI 军备评估、EED 与 CCO 调查及潜伏者、星海议会节奏与制裁、附庸和宗主关系、DPE 国内政局。提出调查或战备目标不保证实际派遣或宣战。
+
+## 生成窗口打不开时
+
+图形窗口需要 Tkinter。也可以在解压后的 `SihaiKit` 文件夹内打开终端，用同一个生成器执行下方对应系统的一行。把示例游戏目录换成本机路径。若订阅在另一库，在游戏路径后、`--out` 前追加带引号的 `281990` 完整路径。输出目录必须尚不存在。成功后继续第 3 步。
+
+Windows
+
+```powershell
+py -3 -B tools/build_collection.py "D:\SteamLibrary\steamapps\common\Stellaris" --out "../SihaiLocal"
+```
+
+Mac
+
+```sh
+python3 -B tools/build_collection.py "$HOME/Library/Application Support/Steam/steamapps/common/Stellaris" --out "../SihaiLocal"
+```

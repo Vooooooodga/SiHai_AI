@@ -1,3 +1,3 @@
-# 四海 AI 协作补丁
+# 四海 AI 安装
 
-[工坊订阅、补丁作用和播放集顺序](COLLECTION.zh.md)
+仅支持[本地生成器安装](COLLECTION.zh.md)。从 `SihaiLocal/mod/` 复制生成的两项，播放集只启用「四海 AI · 本地合集（单机）」。不要使用 `SihaiKit/mod/` 或单独启用工坊条目。
