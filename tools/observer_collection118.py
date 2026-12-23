@@ -48,8 +48,57 @@ def prepare(game, source, dest):
             f.write(data)
     (dest/cast).write_text(after,encoding='utf-8')
     trace_support(dest)
+    trace_navy(dest/mod)
     (dest/'dlc_load.json').write_text('{"disabled_dlcs":[],"enabled_mods":["mod/sihai_collection_462.mod"]}\n',encoding='utf-8')
     print('Observer setup only. Check actual roster on start. No event outcome forced.')
+
+def trace_navy(mod):
+    # Isolated diagnostics only. No changes to AI state or player package.
+    pulse=mod/'events/sihai.txt'
+    text=pulse.read_text()
+    marker='                sh_mode30_tick = yes'
+    need(text.count(marker)==1,'Review country pulse')
+    text=text.replace(marker,marker+"""
+                if = {
+                    limit = { has_country_flag = sh_mask80_cast }
+                    if = { limit = { used_naval_capacity_percent < 0.25 } log = "SIHAI120 NAVY under25 [This.GetName]" }
+                    else_if = { limit = { used_naval_capacity_percent < 0.60 } log = "SIHAI120 NAVY under60 [This.GetName]" }
+                    else_if = { limit = { used_naval_capacity_percent < 0.85 } log = "SIHAI120 NAVY under85 [This.GetName]" }
+                    else = { log = "SIHAI120 NAVY at_least85 [This.GetName]" }
+                    if = { limit = { is_at_war = yes } log = "SIHAI120 NAVY war [This.GetName]" }
+                    if = { limit = { sh_guard61_yard = no } log = "SIHAI120 NAVY yard_gate_failed [This.GetName]" }
+                }""")
+    pulse.write_text(text)
+    with (mod/'common/on_actions/sihai_watch120.txt').open('x') as f:
+        f.write("""on_ship_built = { events = { sihaiwatch120.1 } }
+on_ship_destroyed_victim = { events = { sihaiwatch120.2 } }
+""")
+    with (mod/'events/sihai_watch120.txt').open('x') as f:
+        f.write("""namespace = sihaiwatch120
+ship_event = {
+    id = sihaiwatch120.1
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        exists = owner
+        owner = { has_country_flag = sh_mask80_cast sh_028_active = yes }
+        sh_refit28_own = { COUNTRY = root.owner }
+    }
+    immediate = { log = "SIHAI120 NAVY built [Root.Owner.GetName] / [Root.GetName]" }
+}
+country_event = {
+    id = sihaiwatch120.2
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        has_country_flag = sh_mask80_cast
+        sh_028_active = yes
+        exists = fromfrom
+        fromfrom = { sh_refit28_own = { COUNTRY = root } }
+    }
+    immediate = { log = "SIHAI120 NAVY lost [Root.GetName] / [FromFrom.GetName]" }
+}
+""")
 
 def trace_support(dest):
     p=dest/'mod/sihai_collection_462/events/covert_support_events.txt'

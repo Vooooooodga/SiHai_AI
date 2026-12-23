@@ -1432,8 +1432,8 @@ sh_w89_mandate = {
         has_country_flag = sh_aim31_lab
         has_country_flag = sh_aim31_exchange
         has_country_flag = sh_skip32_edge
+        # Only an actual overlapping spending order excludes a new bid.
         has_country_flag = sh_mask80_orders
-        sh_mask80_hidden = yes
     }
     OR = { has_country_flag = sh_aim31_edge NOT = { has_country_flag = sh_course48_term } }
 }
@@ -1522,7 +1522,7 @@ sh_w98_base = {
     is_difficulty > 2
     is_at_war = no
     is_pacifist = no
-    is_subject = no
+    # Subject rights are checked against the actual target by sh_w30_contact.
     is_nomadic = no
     is_homicidal = no
     sh_w89_mandate = yes
@@ -1591,7 +1591,7 @@ sh_w30_still = {
 sh_w30_target_valid = {
     sh_mode30_muster = yes
     is_pacifist = no
-    is_subject = no
+    # Subject rights are checked against the actual target by sh_w30_contact.
     is_homicidal = no
     sh_w89_mandate = yes
     used_naval_capacity_percent >= 0.45

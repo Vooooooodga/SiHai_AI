@@ -104,6 +104,26 @@ def prepare(game,entries,order):
                     remove_espionage_operation_flag = sh103_terms@root.spynetwork.target
                     owner = { country_event = { id = sihaioperation92.3 days = 1 scopes = { from = root.spynetwork.target } } }
                 }""")
+    for number in (3,4):
+        start=after.index('id = sihaicovert.'+str(number)+'\n')
+        end=after.index('\n}',start)
+        tag='sh86_observe = yes'
+        segment=after[start:end]
+        need(segment.count(tag)==1,'Review terminal callback')
+        phase='finished' if number==3 else 'cancelled'
+        callback="""
+        if = {
+            limit = {
+                has_espionage_type = operation_gather_information
+                sh86_link = yes
+                has_espionage_operation_flag = sh120_gap@root.spynetwork.target
+            }
+            remove_espionage_operation_flag = sh120_gap@root.spynetwork.target
+            spynetwork.target = { log = "SIHAI120 PROBE PHASE [Root.Owner.GetName] / [This.GetName]" }
+            REVIEW
+        }""".replace('PHASE',phase).replace('REVIEW',
+            'owner = { country_event = { id = sihaioperation92.4 days = 2 scopes = { from = root.spynetwork.target } } }' if number==3 else '')
+        after=after[:start]+segment.replace(tag,tag+callback)+after[end:]
     # Avoid collapsing identical same-day skip messages from different countries.
     after,count=re.subn(r'(log = "SIHAI(?:86 COVERT skipped|87 POST|87 BUDGET) \w+)"',
                         r'\1 [Root.GetName]"',after)

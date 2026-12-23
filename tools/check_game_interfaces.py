@@ -1479,6 +1479,10 @@ def check_reports(base, local, events, links, ids, docs):
         pieces(bodies[event],'sh_basic34_tick = yes')
         expect('sh_mode30_tick' not in bodies[event], 'Extra calm reading outside the monthly pulse')
     pieces(triggers['sh_w98_base'],'is_difficulty > 2')
+    for key in ('sh_w98_base', 'sh_w30_target_valid'):
+        expect('is_subject = no' not in triggers[key], 'Use target-specific war rights in '+key)
+    pieces(triggers['sh_w30_contact'], 'has_claim = prev', 'can_declare_war = { target = prev attacker_war_goal = wg_conquest }')
+    pieces(triggers['sh_w30_target_valid'], 'has_country_flag = sh_w30_target@prev } sh_w30_contact = yes')
     pieces(effects['sh_rally48_try'],'sh_aid28_outstanding = no')
     pieces(bodies[521],'sh_aid28_outstanding = no')
     for gate in ('civil','build'):
@@ -1628,7 +1632,8 @@ def check_reports(base, local, events, links, ids, docs):
     expect(bodies[125].count('sh_w30_plan = yes')==1,'One annual muster draw')
     for name in ('sh_w98_base','sh_w30_target_valid'):
         pieces(triggers[name],'sh_w89_mandate = yes')
-    pieces(triggers['sh_w89_mandate'],'NOR = { has_country_flag = sh_aim31_home has_country_flag = sh_aim31_lab has_country_flag = sh_aim31_exchange','sh_mask80_hidden = yes')
+    pieces(triggers['sh_w89_mandate'],'NOR = { has_country_flag = sh_aim31_home has_country_flag = sh_aim31_lab has_country_flag = sh_aim31_exchange','has_country_flag = sh_mask80_orders')
+    expect('sh_mask80_hidden' not in triggers['sh_w89_mandate'], 'Concealment alone cannot block readiness')
     pieces(triggers['sh_w30_contact'],'OR = { has_country_flag = sh_aim31_edge relative_power = { who = prev category = fleet value > equivalent } }','has_country_flag = sh_hurt28_invaded@prev')
     pieces(effects['sh_w98_commit'],'sh_w30_target@prev days = 350','sh_w30_rest days = 730')
     expect(triggers['sh_w30_ready']=='sh_w98_base = yes sh_w98_stock = yes','Only funded plans can execute')

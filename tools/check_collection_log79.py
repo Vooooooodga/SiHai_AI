@@ -118,7 +118,7 @@ def coverage118(records):
                 if prior[0]=='recover' and mode=='emergency' and day-prior[1]<=90:
                     short[name] += 1
             previous[name] = mode,day
-        if not msg.startswith(('SIHAI117 ','SIHAI118 ')):
+        if not msg.startswith(('SIHAI117 ','SIHAI118 ','SIHAI119 ','SIHAI120 ')):
             continue
         bits = msg.split(' ',3)
         if len(bits)<3:
@@ -139,7 +139,7 @@ def coverage118(records):
         print('本段没有新版观测记录，不可补判历史行为。')
         return
     for topic in ('FSM','GATE','WEIGHT','RESULT','BLOCK','DPE','VER','POST','REVIEW',
-                  'BID','TYPE','CREATE','GEO'):
+                  'BID','TYPE','CREATE','GEO','FOG','WAIT','FRONTIER','PROBE','NAVY'):
         print(topic,dict(sorted((k,n) for (t,k),n in samples.items() if t==topic)) or '未观察到')
     print('格式异常或缺少主体的诊断记录',broken)
     for dimension in ('persona','memory'):
@@ -187,7 +187,7 @@ def last_campaign(game, version):
         if message.startswith(('SIHAI FRONT entered ', 'SIHAI FRONT national hull lost ',
                                'SIHAI85 PEACE ', 'SIHAI PEACE ', 'SIHAI WAR repeated home loss ')):
             war_records.append((date, message))
-        if MASTER.match(message) or message.startswith(('SIHAI117 ', 'SIHAI118 ', 'SIHAI85 COVERT candidate ', 'SIHAI92 CREATE ',
+        if MASTER.match(message) or message.startswith(('SIHAI117 ', 'SIHAI118 ', 'SIHAI119 ','SIHAI120 ', 'SIHAI85 COVERT candidate ', 'SIHAI92 CREATE ',
                                'SIHAI101 VERIFY ', 'SIHAI79 PARTNER ', 'SIHAI78 COVERT nominated')):
             intent_records.append((date,message))
         counts[message] += 1
@@ -197,7 +197,7 @@ def last_campaign(game, version):
         if msg.startswith('SIHAI119 AID '):
             aid[msg.split(' ',3)[2]]+=n
     print('CCO 全体资助方，扣款指令、后勤回读及受援方有舰船的舰队分别计数',
-          dict(aid) or '无新增读数，旧版缺少该观测')
+          dict(aid) or '未观察到，需同时确认是否使用全体资助观测包')
     print('潜伏者专属援军观察', {msg:n for msg,n in counts.items() if msg.startswith('SIHAI109 AID ')} or '未观察到')
     print('扣款指令不证明净余额，后勤回读不证明持续时长或最终参战。')
     if segments > 1:

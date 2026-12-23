@@ -168,7 +168,22 @@ country_event = {
             }
             else = { sh_inquest28_decide = yes }
         }
-        else = { log = "SIHAI WAIT uncertain" }
+        else = {
+            log = "SIHAI WAIT uncertain"
+            if = { limit = { has_stale_intel = { who = from intel = relative_fleet } } log = "SIHAI119 FOG stale [Root.GetName] / [From.GetName]" }
+            else = { log = "SIHAI119 FOG missing [Root.GetName] / [From.GetName]" }
+            # First failed prerequisite; observation only, no additional roll.
+            if = { limit = { sh_inquest28_can_ask = yes } log = "SIHAI119 WAIT scrutiny [Root.GetName] / [From.GetName]" }
+            else_if = { limit = { NOR = { sh_mode30_civil = yes AND = { sh_mode30_muster = yes sh_inquest28_urgent = yes } } } log = "SIHAI119 WAIT posture [Root.GetName] / [From.GetName]" }
+            else_if = { limit = { sh_mode30_alarm = yes } log = "SIHAI119 WAIT alarm [Root.GetName] / [From.GetName]" }
+            else_if = { limit = { sh_watch_budget = no } log = "SIHAI119 WAIT budget [Root.GetName] / [From.GetName]" }
+            else_if = { limit = { has_country_flag = sh_spent } log = "SIHAI119 WAIT busy [Root.GetName] / [From.GetName]" }
+            else_if = { limit = { has_research_agreement = from } log = "SIHAI119 WAIT treaty [Root.GetName] / [From.GetName]" }
+            else_if = { limit = { OR = { sh_no_reentry = { PEER = from } sh_probe62_pause = { PEER = from } } } log = "SIHAI119 WAIT cooldown [Root.GetName] / [From.GetName]" }
+            else_if = { limit = { sh_observer28_reason = no } log = "SIHAI119 WAIT motive [Root.GetName] / [From.GetName]" }
+            else_if = { limit = { sh_staff_case = no } log = "SIHAI119 WAIT staffing [Root.GetName] / [From.GetName]" }
+            else = { log = "SIHAI119 WAIT other [Root.GetName] / [From.GetName]" }
+        }
         remove_country_flag = sh_inquest28_low@from
         remove_country_flag = sh_inquest28_mid@from
     }

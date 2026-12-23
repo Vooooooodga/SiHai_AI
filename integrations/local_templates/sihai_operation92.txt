@@ -68,6 +68,19 @@ espionage_operation_event = {
             }
             # Consume a matching proposal once. Do not mark chapter one as seen.
             sh86_observe = yes
+            # Record the exact pair, irrespective of who proposed the operation.
+            if = {
+                limit = {
+                    has_espionage_type = operation_gather_information
+                    owner = {
+                        sh_028_active = yes
+                        has_communications = root.spynetwork.target
+                        NOT = { sh_trend_fresh = { PEER = root.spynetwork.target INTEL = relative_fleet } }
+                    }
+                }
+                set_espionage_operation_flag = sh120_gap@root.spynetwork.target
+                spynetwork.target = { log = "SIHAI120 PROBE opened [Root.Owner.GetName] / [This.GetName]" }
+            }
             # Preserve the selected question on the operation. Matching
             # a ticket does not identify the selector that gave the order.
             if = {
@@ -191,6 +204,39 @@ country_event = {
                 set_timed_country_flag = { flag = sh79_defer@from days = 540 }
                 log = "SIHAI103 TERMS deferred [Root.GetName] / [From.GetName]"
             }
+        }
+    }
+}
+
+# Completion is not evidence of a successful intelligence gain.
+country_event = {
+    id = sihaioperation92.4
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = { sh_028_active = yes exists = from }
+    immediate = {
+        if = {
+            limit = { NOT = { sh_observer28_pair = { PEER = from } } }
+            log = "SIHAI120 PROBE ineligible [Root.GetName] / [From.GetName]"
+        }
+        else_if = {
+            limit = { NOT = { sh_trend_fresh = { PEER = from INTEL = relative_fleet } } }
+            sh_view28_fleet_end = { PEER = from }
+            log = "SIHAI120 PROBE unknown [Root.GetName] / [From.GetName]"
+        }
+        else_if = {
+            limit = { NOT = { is_neighbor_of = from } }
+            log = "SIHAI120 PROBE distant [Root.GetName] / [From.GetName]"
+        }
+        else_if = {
+            limit = { has_country_flag = sh_read_short@from }
+            log = "SIHAI120 PROBE recent [Root.GetName] / [From.GetName]"
+        }
+        else = {
+            sh_assess_visible = yes
+            if = { limit = { has_country_flag = sh_defend@from } log = "SIHAI120 PROBE defend [Root.GetName] / [From.GetName]" }
+            else_if = { limit = { has_country_flag = sh_parity@from } log = "SIHAI120 PROBE hold [Root.GetName] / [From.GetName]" }
+            else = { log = "SIHAI120 PROBE unresolved [Root.GetName] / [From.GetName]" }
         }
     }
 }
