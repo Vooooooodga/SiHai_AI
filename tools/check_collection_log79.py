@@ -192,6 +192,14 @@ def last_campaign(game, version):
             intent_records.append((date,message))
         counts[message] += 1
 
+    aid=Counter()
+    for msg,n in counts.items():
+        if msg.startswith('SIHAI119 AID '):
+            aid[msg.split(' ',3)[2]]+=n
+    print('CCO 全体资助方，扣款指令、后勤回读及受援方有舰船的舰队分别计数',
+          dict(aid) or '无新增读数，旧版缺少该观测')
+    print('潜伏者专属援军观察', {msg:n for msg,n in counts.items() if msg.startswith('SIHAI109 AID ')} or '未观察到')
+    print('扣款指令不证明净余额，后勤回读不证明持续时长或最终参战。')
     if segments > 1:
         print('同一进程出现多个战局起点。只描述最近一段，不作为独立新局验收。')
     fresh = marker == f'SIHAI START {version} single player'
