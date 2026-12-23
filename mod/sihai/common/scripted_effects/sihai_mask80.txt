@@ -56,7 +56,7 @@ sh_mask121_confirm = {
     set_timed_country_flag = { flag = sh_mask121_evidence days = 720 }
 }
 # Shared by the annual meeting and one review of a named public partner.
-# A known neighbour outside our federation is sufficient reason to build reserves.
+# Domestic construction can precede contact. Standby still requires a neighbour.
 # Do not inspect neighbours' private forces or issue orders to any fleet.
 sh_mask80_prepare = {
     if = {
@@ -72,12 +72,15 @@ sh_mask80_prepare = {
                 has_country_flag = sh_mask80_orders
             }
             sh_mask87_direction = yes
-            any_neighbor_country = {
-                is_country_type = default
-                has_communications = root
-                root = {
-                    has_communications = prev
-                    NOT = { is_in_federation_with = prev }
+            OR = {
+                sh_mask128_internal = yes
+                any_neighbor_country = {
+                    is_country_type = default
+                    has_communications = root
+                    root = {
+                        has_communications = prev
+                        NOT = { is_in_federation_with = prev }
+                    }
                 }
             }
         }
@@ -117,19 +120,47 @@ sh_mask80_prepare = {
                 log = "SIHAI106 MASK existing fleet only"
             }
             else_if = {
-                limit = { has_country_flag = sh_aim31_lab }
-                log = "SIHAI87 MASK research partnership"
-            }
-            else_if = {
-                limit = { has_country_flag = sh_aim31_home }
+                limit = {
+                    has_country_flag = sh_aim31_home
+                    has_country_flag = sh_mask88_intent
+                    any_neighbor_country = {
+                        prev = { has_country_flag = sh_mask88_contact@prev }
+                        sh_mask88_public = yes
+                    }
+                }
                 set_timed_country_flag = { flag = sh_mask88_bound days = 180 }
                 log = "SIHAI88 MASK deferred domestic approved"
+            }
+            else_if = {
+                limit = { sh_mask128_internal = yes }
+                log = "SIHAI128 PREP domestic_window"
+            }
+            if = {
+                limit = { has_country_flag = sh_mask80_orders }
+                if = { limit = { sh_mask80_stellar = yes } log = "SIHAI128 PREP eligible_at_open" }
+                else = { log = "SIHAI128 PREP inactive_at_open" }
             }
         }
     }
     # Anonymous first unmet condition. Only on an actual assessment.
     else_if = { limit = { OR = { sh_mask80_ready = no sh_mode30_civil = no } } log = "SIHAI115 PREP status" }
-    else_if = { limit = { sh_mask99_surplus = no } log = "SIHAI115 PREP reserves" }
+    else_if = {
+        limit = { sh_mask99_surplus = no }
+        log = "SIHAI115 PREP reserves"
+        if = { limit = { resource_income_compare = { resource = energy value <= 3 } } log = "SIHAI128 STOCK energy_flow" }
+        if = { limit = { has_resource = { type = energy amount <= 350 } } log = "SIHAI128 STOCK energy_balance" }
+        if = { limit = { sh_cp46_short = { SPAN = 24 } } log = "SIHAI128 STOCK subsistence" }
+        if = { limit = { country_uses_bio_ships = yes OR = { has_resource = { type = food amount <= 650 } resource_income_compare = { resource = food value <= 6 } } } log = "SIHAI128 STOCK food_hulls" }
+        if = { limit = { country_uses_bio_ships = no resource_income_compare = { resource = alloys value <= 4 } } log = "SIHAI129 STOCK alloy_income" }
+        if = {
+            limit = {
+                country_uses_bio_ships = no
+                has_resource = { type = alloys amount <= 350 }
+                OR = { sh_mask128_internal = no has_resource = { type = alloys amount <= 250 } resource_income_compare = { resource = alloys value <= 8 } }
+            }
+            log = "SIHAI129 STOCK alloy_balance"
+        }
+    }
     else_if = { limit = { sh_free = no } log = "SIHAI115 PREP busy" }
     else_if = {
         limit = { OR = { has_country_flag = sh_strategy_rest has_country_flag = sh_mask45_low has_country_flag = sh_mask45_surge has_country_flag = sh_mask80_orders } }

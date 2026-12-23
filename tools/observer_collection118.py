@@ -58,10 +58,34 @@ def prepare(game, source, dest):
     body=civil.read_text()
     need(body.count(marker)==1,'Review subject score trace')
     civil.write_text(body.replace(marker,marker.replace('[',chr(92)*2+'[')))
+    trace_conquest(dest/mod)
     trace_transfers(dest/mod)
     trace_transitions(dest/mod)
     (dest/'dlc_load.json').write_text('{"disabled_dlcs":[],"enabled_mods":["mod/sihai_collection_462.mod"]}\n',encoding='utf-8')
     print('Observer setup only. Check actual roster on start. No event outcome forced.')
+
+def trace_conquest(mod):
+    # Record the real candidate pool at the original evaluation, with no draw.
+    p=mod/'common/scripted_effects/sihai_plan.txt'
+    s=p.read_text()
+    marker='        random_neighbor_country = {\n            limit = { sh_w30_contact = yes }'
+    need(s.count(marker)==1,'Review conquest selector')
+    checks={
+        'no_claim':'root = { NOT = { has_claim = prev } }',
+        'truce':'root = { has_truce = prev }',
+        'agreement':'root = { OR = { has_non_aggression_pact = prev has_research_agreement = prev has_commercial_pact = prev has_defensive_pact = prev is_in_federation_with = prev } }',
+        'no_fleet_report':'root = { NOT = { sh_trend_fresh = { PEER = prev INTEL = relative_fleet } } }',
+        'outgunned':'root = { relative_power = { who = prev category = fleet value < equivalent } }',
+        'equal_nonfrontier':'root = { NOT = { has_country_flag = sh_aim31_edge } relative_power = { who = prev category = fleet value = equivalent } }',
+        'illegal':'root = { NOT = { can_declare_war = { target = prev attacker_war_goal = wg_conquest } } }',
+        'eligible':'sh_w30_contact = yes',
+    }
+    probe='        every_neighbor_country = {\n            limit = { is_country_type = default has_communications = root }\n'
+    for pos,(label,test) in enumerate(checks.items()):
+        probe+='            '+('if' if pos==0 else 'else_if')+' = { limit = { '+test+' } log = "SIHAI129 POOL '+label+' [Root.GetName] / [This.GetName]" }\n'
+    probe+='            else = { log = "SIHAI129 POOL motive_or_cost [Root.GetName] / [This.GetName]" }\n        }\n'
+    p.write_text(s.replace(marker,probe.replace('[',chr(92)*2+'[')+marker))
+
 
 def trace_subject(mod):
     # Only on an existing annual review of a known direct subject/overlord.
@@ -107,6 +131,29 @@ country_event = {
             limit = { is_country_type = default has_communications = root }
             if = { limit = { is_neighbor_of = root } log = "SIHAI123 EDGE near [Root.GetName] / [This.GetName]" }
             else = { log = "SIHAI123 EDGE far [Root.GetName] / [This.GetName]" }
+            if = {
+                limit = { is_neighbor_of = root }
+                root = {
+                    if = {
+                        limit = {
+                            is_at_war = no
+                            stellarai_knows_fleet_strength = { OTHER = prev }
+                            stellarai_allies_too_strong = { OTHER = prev }
+                        }
+                        log = "SIHAI129 WAR coalition_risk [Root.GetName] / [Prev.GetName]"
+                    }
+                    if = { limit = { has_claim = prev } log = "SIHAI129 WAR claim [Root.GetName] / [Prev.GetName]" }
+                    if = { limit = { has_truce = prev } log = "SIHAI129 WAR truce [Root.GetName] / [Prev.GetName]" }
+                    if = { limit = { has_country_flag = sh_w30_target@prev has_country_flag = sh_w30_committed } log = "SIHAI129 WAR committed [Root.GetName] / [Prev.GetName]" }
+                    if = { limit = { OR = { has_non_aggression_pact = prev has_defensive_pact = prev is_in_federation_with = prev has_commercial_pact = prev has_research_agreement = prev } } log = "SIHAI129 WAR pact [Root.GetName] / [Prev.GetName]" }
+                    if = {
+                        limit = { sh_trend_fresh = { PEER = prev INTEL = relative_fleet } }
+                        if = { limit = { relative_power = { who = prev category = fleet value > equivalent } } log = "SIHAI129 WAR stronger [Root.GetName] / [Prev.GetName]" }
+                        else_if = { limit = { relative_power = { who = prev category = fleet value < equivalent } } log = "SIHAI129 WAR weaker [Root.GetName] / [Prev.GetName]" }
+                        else = { log = "SIHAI129 WAR parity [Root.GetName] / [Prev.GetName]" }
+                    }
+                }
+            }
 """)
         for axis in ('relative_fleet','diplomatic_pacts'):
             f.write('            if = { limit = { root = { sh_trend_fresh = { PEER = prev INTEL = '+axis+' } } } log = "SIHAI123 '+axis+' fresh [Root.GetName] / [This.GetName]" }\n')
@@ -132,15 +179,19 @@ country_event = {
     start=prior.index('stellarai_fleet_readiness_focus = {')
     end=prior.index('\n}',start)+2
     original=prior[start:end]
-    need(original.count('sh_intel123_rearm = yes')==1,'Review fleet selector')
+    need(original.count('sh128_alarm = yes')==1,'Review fleet selector')
     with (mod/'common/scripted_triggers/sihai_watch123.txt').open('x') as f:
-        f.write(original.replace('stellarai_fleet_readiness_focus','sh_watch123_other').replace('sh_intel123_rearm = yes','')+'\n')
+        f.write(original.replace('stellarai_fleet_readiness_focus','sh_watch123_other').replace('sh128_alarm = yes','')+'\n')
     text=text.replace(marker,marker+"""
                 if = {
                     limit = { has_country_flag = sh_any_assessment }
                     if = { limit = { is_pacifist = yes } log = "SIHAI123 NAVY pacifist [This.GetName]" }
                     else_if = { limit = { is_militarist = yes }
                         if = { limit = { sh_intel123_rearm = no } log = "SIHAI123 NAVY gated [This.GetName]" }
+                        else_if = { limit = { sh128_ship_bias = yes }
+                            if = { limit = { sh128_weaker = yes } log = "SIHAI123 NAVY disadvantage [This.GetName]" }
+                            else = { log = "SIHAI123 NAVY parity_bias [This.GetName]" }
+                        }
                         else_if = { limit = { sh_watch123_other = yes } log = "SIHAI123 NAVY overlap [This.GetName]" }
                         else_if = { limit = { stellarai_fleet_readiness_focus = yes } log = "SIHAI123 NAVY additional [This.GetName]" }
                     }

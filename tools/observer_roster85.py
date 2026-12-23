@@ -120,10 +120,10 @@ def prepare(game, entries, order):
     need(depth==0, 'Missing readiness limit')
     items=list(re.finditer(r'(?m)^            (\w+) = ',gate[:idx]))
     need([x[1] for x in items]==['sh_mask80_ready','sh_mode30_civil','sh_mask99_surplus',
-         'sh_free','NOR','sh_mask87_direction','any_neighbor_country'],'Review readiness conditions')
+         'sh_free','NOR','sh_mask87_direction','OR'],'Review readiness conditions')
     probes=[at,'log = "SIHAI85 MASK reviewed"']
     for m,end,label in zip(items,[x.start() for x in items[1:]]+[idx],
-                           ('availability','civil','reserves','busy','commitments','direction','neighbour')):
+                           ('availability','civil','reserves','busy','commitments','direction','mandate')):
         test=gate[m.start():end].strip()
         probes.append(trace('NOT = { '+test+' }','MASK blocked '+label))
     # Reuse the actual stock conditions rather than copying thresholds.

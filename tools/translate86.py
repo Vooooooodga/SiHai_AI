@@ -125,6 +125,43 @@ def prepare(entries, protected):
             if not row:
                 continue
             key, old = row[1], row[2][1:-1]
+            if name.startswith(base) and providers[key] == 1 and key not in protected:
+                value = old
+                if key.startswith('cc_') and key.endswith('_will_be_built'):
+                    value = old.replace('Once it is complete, the following will happen:', '完成后将产生以下效果：').replace(r'\nw文化',r'\n文化')
+                elif key == 'cc_events_mod.6.A.desc':
+                    value = old.replace('Imperial', '帝制')
+                elif key == 'cc_events_mod.18.desc':
+                    value = old.replace('revealed that ', '')
+                elif key == 'dpe_xenomission_xenophilia_torn':
+                    value = old.replace('Debate over Xenophile Marriages', '')
+                elif key == 'dpe_contraband_event.900.desc':
+                    value = old.replace('The closure of our border to the ', '')
+                if value != old:
+                    need(compatible(key, old, value), 'Review DPE placeholders '+key)
+                    lines[i] = line[:row.start(2)+1]+value+line[row.end(2)-1:]
+                    done[name.split('/')[1]] += 1
+                    continue
+            # Mixed-language rows already contain Han characters, so they
+            # need explicit, narrowly scoped substitutions before is_english.
+            if name.startswith('mod/local_3496262792/') and providers[key] == 1 and key not in protected:
+                changes = {
+                    'operation_corporate_purge_tooltip': [('Ziel:', '目标：'), ('Erfolg:', '成功后：')],
+                    'corporate_purge.3.desc': [('定向 destabilization', '定向破坏')],
+                    'smuggle_predators_fire_ignore_tooltip': [('掠食者 presence 增强', '掠食者活动加剧')],
+                }
+                if key in ('cco_fc_reassert_tt','cco_fc_seek_settlement_desc','cco_fc_seek_settlement_allow_tt'):
+                    changes[key] = [('Institutional Obstruction','制度阻挠'),('Obstruction','制度阻挠'),
+                                    ('Parallel Authority','平行权力机构'),('Reassert','重申控制'),
+                                    ('Trace','追查网络'),('Momentum','自治势头')]
+                value = old
+                for source, target in changes.get(key, ()):
+                    value = value.replace(source, target)
+                if value != old:
+                    need(compatible(key, old, value), 'Review CCO placeholders '+key)
+                    lines[i] = line[:row.start(2)+1]+value+line[row.end(2)-1:]
+                    done[name.split('/')[1]] += 1
+                    continue
             short = key == 'dpe_royal_marriages_events.904.A' and old == 'So be it.'
             if key not in words or not (is_english(old) or short):
                 continue

@@ -22,7 +22,7 @@ def main():
     panel.pack(fill='both',expand=True)
     panel.columnconfigure(0,weight=1)
     root.minsize(540,300)
-    ttk.Label(panel,text='《群星》4.6.2 (9281)  ·  单机测试',font=('TkDefaultFont',15)).grid(sticky='w')
+    ttk.Label(panel,text='《群星》4.6.2 (9281)  ·  单机',font=('TkDefaultFont',15)).grid(sticky='w')
     ttk.Label(panel,text='只生成文件。不会安装、启动游戏、读取存档或改动播放集。').grid(sticky='w',pady=(4,12))
     game,ws,parent = tk.StringVar(),tk.StringVar(),tk.StringVar(value=str(ROOT.parent))
     status = tk.StringVar(value='请选择包含 launcher-settings.json 的 Stellaris 文件夹。')
@@ -82,7 +82,7 @@ def main():
             button.configure(state='normal')
         if ok:
             status.set('已生成。请把下列文件夹中的两项复制到游戏用户目录的 mod 下。\n'+msg)
-            messagebox.showinfo('生成成功',status.get()+'\n\n新建播放集，只启用「四海 AI · 本地合集（单机测试）」。生成文件仅限本机使用。',parent=root)
+            messagebox.showinfo('生成成功',status.get()+'\n\n新建播放集，只启用「四海 AI · 本地合集（单机）」。生成文件仅限本机使用。',parent=root)
         else:
             status.set('生成失败。请勿安装本次输出。')
             messagebox.showerror('未完成',msg,parent=root)

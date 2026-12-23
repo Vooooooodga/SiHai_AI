@@ -1,3 +1,20 @@
+# Do not remove/recreate envoy slots at every monthly growth refresh.
+sh_secret129_capacity_sync = {
+    if = {
+        limit = { sh_mask121_actor = yes }
+        if = {
+            limit = { NOT = { has_modifier = sh_secret129_capacity } }
+            add_modifier = { modifier = sh_secret129_capacity days = -1 }
+            if = { limit = { has_modifier = sh_secret129_capacity } log = "SIHAI129 CAPACITY confirmed" }
+        }
+    }
+    else_if = {
+        limit = { has_modifier = sh_secret129_capacity }
+        remove_modifier = sh_secret129_capacity
+        log = "SIHAI129 CAPACITY removed"
+    }
+}
+
 # A separate reserve, never a withdrawal from normal construction.
 sh_fund121_begin = {
     if = {
@@ -5,6 +22,7 @@ sh_fund121_begin = {
             sh_mask80_hidden = yes
             NOR = { has_country_flag = sh_fund121_open has_country_flag = sh_fund121_closed }
         }
+        sh_secret129_capacity_sync = yes
         set_country_flag = sh_fund121_open
         set_variable = { which = sh_fund121_pool value = 0 }
         set_timed_country_flag = { flag = sh_fund121_wait days = 1800 }
@@ -22,6 +40,7 @@ sh_fund121_close = {
 }
 
 sh_fund121_tick = {
+    sh_secret129_capacity_sync = yes
     if = {
         limit = { sh_mask121_actor = no }
         if = { limit = { has_country_flag = sh_fund121_open } sh_fund121_close = yes }

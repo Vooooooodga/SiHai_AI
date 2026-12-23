@@ -113,7 +113,7 @@ def check(game, docs):
             split=field=='should_ai_propose' and kind!='defensive_pact'
             if split:
                 require('modifier={factor=0.1sh97_pair=yessh97_muster=yes}' in scoreset
-                        and 'sh97_harm=yessh97_muster=no' in scoreset and scoreset.count('sh97_muster=')==2,
+                        and 'sh97_harm=yessh97_muster=no' in scoreset and scoreset.count('sh97_muster=no')==3 and scoreset.count('sh97_muster=')==4,
                         'Missing exclusive proposal discount '+kind)
             else:
                 require('sh97_muster' not in scoreset,'Unexpected disclosure or redundant veto')

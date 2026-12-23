@@ -154,7 +154,7 @@ sh114_can_probe = {
     need('sh114_' not in gates, 'Duplicate network context')
     entries[triggers] += direct.encode()
     entries[output] = (score+' = {\n    weight = {\n        base = 10\n'
-                       '        modifier = { '+live+' factor = 6 }\n'
+                       '        modifier = { '+live+' factor = 3 }\n'
                        '        modifier = { '+ready+' factor = 3 }\n'
                        '        modifier = { sh114_can_probe = yes sh114_security = yes factor = 3 }\n'
                        '        modifier = { sh114_can_probe = yes sh114_security = no sh114_market = yes factor = 2 }\n'

@@ -34,7 +34,6 @@ PREFERENCE="""
                 has_research_agreement = from
             }
             sh_trend_fresh = { PEER = from INTEL = relative_fleet }
-            sh_trend_fresh = { PEER = from INTEL = diplomatic_pacts }
             relative_power = { who = from category = fleet value >= equivalent }
             OR = {
                 has_country_flag = sh_aim31_edge
@@ -68,12 +67,29 @@ def conquest(stellar):
     need(compact(weight)=='ai_weight={weight=2inline_script=}' and
          weight.count('"stellarai/war_goal_strength_gate"')==1 and
          'casus_belli=cb_claim' in compact(action),'Review conquest score')
-    patched=raw.replace(action,action.replace(weight,weight[:-1]+PREFERENCE+'}',1),1)
-    need(patched.count(PREFERENCE)==1 and patched.replace(PREFERENCE,'')==raw,
-         'Only conquest preference may change')
-    # Validate the common vetoes without replacing them for all seven goals.
+    # Expand only the conquest call in the local build. Keep the shared
+    # provider and the six other callers byte-for-byte unchanged.
     gate=read(stellar,GATE,2089)
-    need(compact(gate).count('factor=0')==3,'Review strength modifiers')
+    hard='factor = 0\n\tis_at_war = no\n\tstellarai_knows_fleet_strength = { OTHER = from }\n\tstellarai_allies_too_strong = { OTHER = from }'
+    need(gate.count(hard)==1 and compact(gate).count('factor=0')==3,'Review strength modifiers')
+    soft=gate.replace(hard,hard.replace('factor = 0','factor = 0.40'),1)
+    # Do not penalise or inspect an unobserved coalition. The solo
+    # opportunity bonus must likewise not reveal classified treaty data.
+    ally = 'factor = @stellarai_war_goal_allied_target_factor'
+    easy = 'factor = @stellarai_war_goal_easy_target_factor'
+    known = 'sh_trend_fresh = { PEER = from INTEL = diplomatic_pacts }'
+    need(soft.count(ally)==1 and soft.count(easy)==1,'Review alliance weighting')
+    soft = soft.replace(ally, ally+'\n\t'+known)
+    solo = block(soft.split(easy,1)[1], 'from')
+    need(compact(solo)=='from={NOR={has_federation=yesnum_defensive_pacts>0is_overlord=yes}}',
+         'Review isolated target branch')
+    soft = soft.replace(solo, '\t\t\tOR = {\n\t\t\t\tNOT = { '+known+' }\n'
+                        '\t\t\t\tAND = { '+known+'\n'+solo+'\n\t\t\t\t}\n\t\t\t}', 1)
+    line,=[line for line in weight.splitlines() if 'inline_script' in line]
+    adjusted=weight.replace(line,soft.rstrip())[:-1]+PREFERENCE+'}'
+    patched=raw.replace(action,action.replace(weight,adjusted,1),1)
+    need(patched.count(PREFERENCE)==1 and patched.replace(adjusted,weight,1)==raw,
+         'Only conquest scoring may change')
     return {GOALS:patched}
 
 
@@ -85,7 +101,8 @@ def check_war_files(files):
          'Ambiguous war goal providers')
     weight=block(block(files[GOALS],'wg_conquest'),'ai_weight')
     need(weight.count(PREFERENCE)==1 and
-         weight.index('stellarai/war_goal_strength_gate')<weight.index(PREFERENCE),'Review effective score and veto order')
+         weight.count('factor = 0.40')==1 and compact(weight).count('factor=0is_at_war=no')==2 and
+         weight.index('stellarai_allies_too_strong')<weight.index(PREFERENCE),'Review effective score and veto order')
     need(not any(word in weight for word in ('can_declare_war','sh_w30_still','sh_w30_contact',
          'sh_w30_target_valid','declare_war =','queue_actions','sh_w30_ship')),
          'Unsafe war evaluation dependency')

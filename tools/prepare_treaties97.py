@@ -167,7 +167,7 @@ def treaty_scores(source, merged):
             # Its acceptance bonus does not cover an outbound proposal.
             recipient=gate+(' is_megacorp = no' if existing and test==tests[2] else '')
             accept+='\n        modifier = { desc = SIHAI_PACT97_REASON add = '+str(points)+' '+recipient+' }'
-            if split and test==tests[0]:
+            if split:
                 gate+=' sh97_muster = no'
             propose+='\n        modifier = { factor = '+str(factor)+' '+gate+' }'
         # No explicit base: use the same modifier-only form as the native

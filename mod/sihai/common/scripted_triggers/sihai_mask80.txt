@@ -69,9 +69,22 @@ sh_mask80_stellar = {
     }
 }
 
-# Called only for a hidden role. A researcher can keep an actual public
-# partnership while preparing reserves. Revalidate the pact for both budget
-# providers. PREV is the owner, even if the budget caller has another ROOT.
+# A hidden country's own reserve programme can motivate peacetime shipbuilding,
+# even before first contact. The fund is a mandate, not cash for construction.
+# A signed partner commitment stays subject to its original bilateral checks.
+sh_mask128_internal = {
+    has_country_flag = sh_mask80_cast
+    has_country_flag = sh_fund121_open
+    used_naval_capacity_percent < 0.85
+    NOR = {
+        has_country_flag = sh_mask80_exposed
+        has_country_flag = sh_mask88_bound
+        has_country_flag = sh_fund121_closed
+    }
+}
+
+# This predicate runs at admission and at budget evaluation. Contact-based
+# standby at or above 85% remains distinct from the construction channel.
 sh_mask87_direction = {
     # A domestic window cannot outlive its named contact or silently
     # convert into an unrelated mandate if the national direction changes.
@@ -80,6 +93,7 @@ sh_mask87_direction = {
         has_country_flag = sh_aim31_home
     }
     OR = {
+        sh_mask128_internal = yes
         # The concealed role itself can justify setting aside an existing
         # formation. This branch cannot qualify either construction budget:
         # both require orders and spare capacity. Keep old treaty-bound

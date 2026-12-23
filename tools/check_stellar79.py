@@ -216,11 +216,11 @@ def check_private(entries,order):
     need(consumers==['local_3610149307','sihai_local80'],'Unexpected Stellar trigger provider')
     raw=entries['mod/local_3610149307/'+FOCUS].decode('utf-8-sig').replace('\r\n','\n')
     private=entries['mod/sihai_local80/'+FOCUS].decode()
-    insert='    sh_intel123_rearm = yes\n    sh_mask80_stellar = yes\n    AND = { sh_mask80_route = yes stellarai_managed_empire = yes has_country_flag = sh_w30_ship sh_mode30_muster = yes NOT = { has_country_flag = sh_w30_hold } sh_posture42_hold = no sh_arm43_funds = yes sh_w30_ready = yes }\n'
+    insert='    sh128_alarm = yes\n    sh_mask80_stellar = yes\n    AND = { sh_mask80_route = yes stellarai_managed_empire = yes has_country_flag = sh_w30_ship sh_mode30_muster = yes NOT = { has_country_flag = sh_w30_hold } sh_posture42_hold = no sh_arm43_funds = yes sh_w30_ready = yes }\n'
     need(private.count(insert)==1 and private.replace(insert,'')==raw,
          'Changed a Stellar rule outside peacetime readiness')
     need(compact(one(one(masked(private),'stellarai_fleet_readiness_focus'),'OR'))==
-         'sh_intel123_rearm = yes sh_mask80_stellar = yes AND = { sh_mask80_route = yes stellarai_managed_empire = yes has_country_flag = sh_w30_ship sh_mode30_muster = yes NOT = { has_country_flag = sh_w30_hold } sh_posture42_hold = no sh_arm43_funds = yes sh_w30_ready = yes } stellarai_opportunity_ready = yes '
+         'sh128_alarm = yes sh_mask80_stellar = yes AND = { sh_mask80_route = yes stellarai_managed_empire = yes has_country_flag = sh_w30_ship sh_mode30_muster = yes NOT = { has_country_flag = sh_w30_hold } sh_posture42_hold = no sh_arm43_funds = yes sh_w30_ready = yes } stellarai_opportunity_ready = yes '
          'stellarai_science_lead_fleet_conversion = yes stellarai_should_rebuild_fleet = yes',
          'Check private budget dispatch')
     from prepare_war94 import GOALS, GATE, check_war_files
@@ -251,7 +251,12 @@ def mask_paths(stellar):
     contains(direction,'has_country_flag = sh_aim31_lab any_neighbor_country = {',
              'has_research_agreement = prev','is_in_federation_with = prev','is_hostile = prev')
     need(compact(direction).count('has_closed_borders = prev')==2,'Check both borders')
+    internal=one(source(CORE,'common/scripted_triggers/sihai_mask80.txt'),'sh_mask128_internal')
+    contains(internal,'has_country_flag = sh_mask80_cast has_country_flag = sh_fund121_open used_naval_capacity_percent < 0.85',
+             'NOR = { has_country_flag = sh_mask80_exposed has_country_flag = sh_mask88_bound has_country_flag = sh_fund121_closed }')
+    contains(direction,'sh_mask128_internal = yes')
     opening=one(one(effects,'sh_mask80_prepare'),'if')
+    contains(one(opening,'limit'),'sh_mask87_direction = yes OR = { sh_mask128_internal = yes any_neighbor_country = {')
     contains(one(opening,'limit'),'sh_mask80_ready = yes sh_mode30_civil = yes sh_mask99_surplus = yes',
              'sh_free = yes','has_country_flag = sh_mask80_orders')
     contains(opening,'used_naval_capacity_percent < 0.85 sh_mask80_route = yes sh_yard_alternative = yes } '

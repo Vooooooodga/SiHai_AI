@@ -1,6 +1,7 @@
 # A low-priority AI inquiry. Read the core watch without renewing it.
 # sh78_funded checks the current budget and survival state independently.
 sh79_clear = {
+    is_subject = no
     is_difficulty >= 2
     NOR = {
         has_country_flag = sh78_window

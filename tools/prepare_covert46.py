@@ -87,7 +87,7 @@ def protect_subjects(files):
     need(' '.join(masked(old).split())=='overlord_weight = { base = 75 }','Review overlord weight')
     extra="""
         modifier = {
-            add = 110
+            add = BONUS
             exists = from
             sh_subject78_review = yes
             from = {
@@ -131,6 +131,18 @@ def protect_subjects(files):
             }
         }
 """
+    # Keep the upstream base 75. The evaluator is the overlord; only
+    # attributed espionage or a recorded breach by this exact subject
+    # reduces willingness to grant autonomy. A disputed smear is not proof.
+    # Mutually exclusive bands avoid charging twice for a single incident.
+    memory="""{ sh_attribution = { PEER = from } has_country_flag = sh_reneged@from }"""
+    def band(bonus, condition):
+        return extra.replace('BONUS',str(bonus)).replace(
+            '            sh_subject78_review = yes',
+            '            sh_subject78_review = yes\n            '+condition+' = '+memory)
+    extra=band(35,'NOR')+band(15,'OR')
+    need(extra.count('sh_subject78_review = yes')==2 and 'BONUS' not in extra,
+         'Review subject memory bands')
     patched=preset.replace(old,old[:-1]+extra+'    }',1)
     updated=original.replace(preset,patched,1)
     need(updated!=original and block(patched,'term_data')==data

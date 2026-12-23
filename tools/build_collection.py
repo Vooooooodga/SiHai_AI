@@ -14,7 +14,7 @@ from prepare_dpe46 import need, read
 from stage_collection79 import stage
 
 NAME = 'sihai_collection_462'
-LABEL = '四海 AI · 本地合集（单机测试）'
+LABEL = '四海 AI · 本地合集（单机）'
 
 
 def collect(profile):
@@ -198,6 +198,23 @@ def build(game, ws, out):
         # Recheck the actual flattened files. Keep the launcher descriptor
         # absent until every check passes. No dlc_load.json in player output.
         key = 'mod/'+NAME+'.mod'
+        # Stage-specific greeting may be requested for a non-staged portrait.
+        # Reference the installed female voice bank. Never copy audio.
+        voices=game/'sound/humanoids/humanoid_species.asset'
+        alias='humanoid_portrait_f_female_stage_2'
+        if voices.is_file():
+            bank=voices.read_text(encoding='utf-8-sig')
+            sounds=['humanoid_portrait_f_female_%02d' % i for i in range(1,22)]
+            if alias not in bank and all('sound = '+v in bank and (voices.parent/(v+'.wav')).is_file() for v in sounds):
+                sound=base/'sound/sihai_humanoid.asset'
+                sound.parent.mkdir(exist_ok=True)
+                content=('soundeffect = {\n name = '+alias+'\n volume = 0.15\n sounds = {\n'
+                         +''.join('  sound = '+v+'\n' for v in sounds)
+                         +' }\n max_audible = 1\n max_audible_behaviour = fail\n}\n')
+                with sound.open('x',encoding='utf-8',newline='') as f:
+                    f.write(content)
+                need(sound.read_text()==content, '语音引用读回失败')
+                files['sound/sihai_humanoid.asset']=sound
         check_owners(base)
         check_player_fixes(base)
         from prepare_nemesis115 import PERK, STOCK, verify

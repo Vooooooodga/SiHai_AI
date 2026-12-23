@@ -82,7 +82,7 @@ def report_intents(records, last):
                 if pair!=b['pair'] or ' / ' not in pair or '[' in pair:
                     continue
                 delta=day(stamp)-day(b['stamp'])
-                window=300 if b['mode']=='post' else 120
+                window={'post':300,'operation':240}.get(b['mode'],120)
                 if 0<=delta<=window+360:
                     b['events'].append(f'+{delta}天 {label}')
                 break
@@ -92,7 +92,7 @@ def report_intents(records, last):
     if anonymous!=len(bids):
         print('提名记录',anonymous,'带配对字段的记录',len(bids),'缺少配对信息时不推定对象。')
     if bids:
-        print('按国名列举最近提名及同名后续，建网标记最多300天，其余120天。另观察360天。'
+        print('按国名列举最近提名及同名后续，检索范围按建网300天、行动240天、驻员120天，另观察360天。这不延长旧局提名。'
               '同名、改名、提前撤回或后续提名都可能影响关联，只有游戏标记认定匹配，均不能证明因果。')
         for b in bids:
             print(date_text(b['stamp']),b['mode'],b['pair'],','.join(b['evidence']),
@@ -105,7 +105,7 @@ def report_views123(records):
     rows, matched, singles = {}, Counter(), Counter()
     invalid = 0
     for stamp,msg in records:
-        if not msg.startswith('SIHAI123 '):
+        if not msg.startswith(('SIHAI123 EDGE ', 'SIHAI123 relative_fleet ', 'SIHAI123 diplomatic_pacts ')):
             continue
         bits=msg.split(' ',3)
         if len(bits)!=4 or bits[3].count(' / ')!=1 or '[' in bits[3]:
@@ -131,6 +131,35 @@ def report_views123(records):
                 matched[axis,edge,('双方均缺新情报','单方有新情报','双方有新情报')[n]]+=1
     if rows or invalid:
         print('同日双向关系快照',dict(matched),'单向未配对',dict(singles),'无效或重名',invalid)
+
+
+def report_links128(records):
+    counts=Counter()
+    contexts=Counter()
+    recent={}
+    builds=Counter()
+    for stamp,msg in records:
+        day=stamp[0]*360+stamp[1]*30+stamp[2]
+        if msg.startswith(('SIHAI128 ', 'SIHAI129 ', 'SIHAI124 CONTEXT ', 'SIHAI123 CALL ')):
+            counts[' '.join(msg.split()[:3])]+=1
+        if not msg.startswith('SIHAI123 NAVY '):
+            continue
+        fields=msg.split(' ',3)
+        if len(fields)!=4 or '[' in msg or ']' in msg:
+            contexts['invalid_name']+=1
+            continue
+        tag,name=fields[2:]
+        if tag=='built':
+            prev=recent.get(name.split(' / ')[0])
+            builds[prev[1] if prev and 0<=day-prev[0]<=30 else 'unpaired']+=1
+        else:
+            contexts[tag]+=1
+            recent[name]=(day,tag)
+    if counts:
+        print('联动检查与储备（按日志次数）',dict(counts))
+    if contexts or builds:
+        print('月度战备条件',dict(contexts),'30天内同名国家完工记录',dict(builds),
+              '仅为时间相邻，既有订单也可能完工。')
 
 
 def report_windows122(records):
@@ -297,7 +326,7 @@ def last_campaign(game, version):
                                'SIHAI85 PEACE ', 'SIHAI PEACE ', 'SIHAI WAR repeated home loss ')):
             war_records.append((date, message))
         if MASTER.match(message) or message.startswith(('SIHAI117 ', 'SIHAI118 ', 'SIHAI119 ','SIHAI120 ','SIHAI121 ','SIHAI122 ', 'SIHAI85 COVERT candidate ', 'SIHAI92 CREATE ',
-                               'SIHAI123 ', 'SIHAI ACCOUNT ', 'SIHAI CONTAINMENT ', 'SIHAI101 VERIFY ', 'SIHAI79 PARTNER ', 'SIHAI78 COVERT nominated')):
+                               'SIHAI123 ', 'SIHAI124 ', 'SIHAI128 ', 'SIHAI129 ', 'SIHAI ACCOUNT ', 'SIHAI CONTAINMENT ', 'SIHAI101 VERIFY ', 'SIHAI79 PARTNER ', 'SIHAI78 COVERT nominated')):
             intent_records.append((date,message))
         counts[message] += 1
 
@@ -479,6 +508,7 @@ def last_campaign(game, version):
         report_probes122(intent_records)
         report_windows122(intent_records)
         report_views123(intent_records)
+        report_links128(intent_records)
         if any(k.startswith('SIHAI117 MASK ') for k in counts):
             print('备战方向未通过时的伴随条件，可重叠',
                   {key:counts['SIHAI117 MASK '+key] for key in ('below85','at85','home','lab','intent','bound')})

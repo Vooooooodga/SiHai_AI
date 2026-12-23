@@ -176,6 +176,7 @@
  SIHAI121_OATH_NO:0 "拒绝效忠。"
  SIHAI121_OATH_FAILED:0 "未能确认附庸契约成立。"
  sh_secret121_growth:0 "战略投资"
+ sh_secret129_capacity:0 "战略储备"
  sh_secret121_active:0 "预备动员"
  sh_secret121_forced:0 "应急动员"
  sh_secret121_slot:0 "天灾野心"

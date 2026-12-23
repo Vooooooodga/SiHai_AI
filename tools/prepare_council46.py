@@ -32,8 +32,8 @@ def policies():
     for name in DENOUNCE:
         motions[name] = [
             (1.65, 'sh79_protest = yes'),
-            (0.45, 'sh79_mediation = yes'),
-            (0.75, 'sh79_dialogue = yes'),
+            (0.45, 'sh79_mediation = yes NOT = { has_country_flag = sh79_rebuff@from }'),
+            (0.75, 'sh79_dialogue = yes NOT = { has_country_flag = sh79_rebuff@from }'),
             (0.40, 'sh79_target = yes has_country_flag = sh79_rebuff@from'),
         ]
     for sector in SECTORS:

@@ -176,6 +176,7 @@
  SIHAI121_OATH_NO:0 "Refuse."
  SIHAI121_OATH_FAILED:0 "The agreement could not be confirmed."
  sh_secret121_growth:0 "Strategic investment"
+ sh_secret129_capacity:0 "Strategic reserves"
  sh_secret121_active:0 "Prepared mobilization"
  sh_secret121_forced:0 "Emergency mobilization"
  sh_secret121_slot:0 "Crisis ambition"

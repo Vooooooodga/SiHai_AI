@@ -127,7 +127,9 @@ def prepare(game,entries,order):
     # Avoid collapsing identical same-day skip messages from different countries.
     after,count=re.subn(r'(log = "SIHAI(?:86 COVERT skipped|87 POST|87 BUDGET) \w+)"',
                         r'\1 [Root.GetName]"',after)
-    need(count>=8,'Review annual reason logs')
+    reasons = set(re.findall(r'SIHAI86 COVERT skipped (\w+) \[Root.GetName\]', after))
+    need(reasons == {'dlc','war','busy','cooldown','budget','safety','no_candidate'}
+         and count >= len(reasons), 'Review inquiry reason logs')
     list(spans(after))
     entries[key]=after.encode()
     print('Six operation creation callbacks. A matching start does not identify the selector.')

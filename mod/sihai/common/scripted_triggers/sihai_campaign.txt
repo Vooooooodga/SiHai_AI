@@ -514,7 +514,14 @@ sh_mask99_surplus = {
         }
         AND = {
             country_uses_bio_ships = no
-            has_resource = { type = alloys amount > 350 }
+            OR = {
+                has_resource = { type = alloys amount > 350 }
+                AND = {
+                    sh_mask128_internal = yes
+                    has_resource = { type = alloys amount > 250 }
+                    resource_income_compare = { resource = alloys value > 8 }
+                }
+            }
             resource_income_compare = { resource = alloys value > 4 }
         }
     }

@@ -54,7 +54,68 @@ def prepare(game, entries):
     patched = source.replace(event, event.replace(SHIFT, cleanup + SHIFT, 1), 1)
     need(communion(patched).replace(cleanup, '', 1) == event and patched != source,
          'Unexpected Communion edit')
+    # The outpost may already be gone when observation terminates.
+    # Keep the situation and carrier cleanup independent of the unlock.
+    ended = [patched[i:j] for name, kind, i, j in event_spans(patched)
+             if name == 'preftl.2049' and kind == 'situation_event']
+    unlock = '\t\t\tobservation_outpost = {\n\t\t\t\tset_event_locked = no\n\t\t\t}'
+    need(len(ended) == 1 and ended[0].count('target = {\n' + unlock) == 1,
+         'Review preftl.2049 outpost unlock')
+    safe = ('\t\t\tif = {\n\t\t\t\tlimit = { has_observation_outpost = yes }\n'
+            '\t\t\t\tobservation_outpost = { set_event_locked = no }\n\t\t\t}')
+    patched = patched.replace(ended[0], ended[0].replace(unlock, safe, 1), 1)
     entries[PREFIX + REL] = patched.encode('utf-8')
+
+    # All five treasure-trove prizes share a country recipient. Only the
+    # tricorne asks for a controller, which not every treasure scope has.
+    rel = 'common/scripted_effects/grand_archive_effects.txt'
+    need(not any(k.endswith('/'+rel) for k in entries), 'Review archive provider')
+    archive = read(game, rel)
+    grant = block(archive, '^give_random_treasure_trove_specimen')
+    bad = 'give_specimen = { key = tricorne_of_aussan origin = "TREASURE_TROVE" targets = { prev.controller } }'
+    need(grant.count(bad) == 1 and grant.count('origin = "TREASURE_TROVE" }') == 4,
+         'Review treasure trove specimen grants')
+    fixed = grant.replace(bad, bad.replace(' targets = { prev.controller }', ''))
+    # At zero nests the cap can be zero. Do not repeatedly request
+    # another fleet when the population is already at its cap.
+    ending = block(archive, 'end_voidworms_crisis')
+    cap = 'value >= value:voidworm_maximum_population'
+    need(ending.count(cap) == 1 and ending.count('while = {') == 1,
+         'Review voidworm crisis population cleanup')
+    bounded = ending.replace(cap, 'value > value:voidworm_maximum_population')
+    archive = archive.replace(ending, bounded, 1)
+    entries[PREFIX+rel] = archive.replace(grant, fixed, 1).encode()
+
+    # A depleted group may still exist until the next population update.
+    key = PREFIX + 'common/scripted_effects/02_machine_age_effects.txt'
+    src = entries[key].decode()
+    creed = block(src, 'cyberize_creed_pops_effect')
+    picker = block(creed, 'weighted_random_owned_pop_group')
+    old = '[[TINY_GROUPS]\n\t\t\t\t\tpop_group_size > 0'
+    need(picker.count(old) == 1 and creed.count('exists = event_target:source_pop_group') == 1,
+         'Review cybernetic creed source selection')
+    changed = creed.replace(picker, picker.replace(old, 'pop_group_size > 0\n\t\t\t\t[[TINY_GROUPS]'))
+    changed = changed.replace('exists = event_target:source_pop_group',
+                              'exists = event_target:source_pop_group\n\t\t\t\tevent_target:source_pop_group = { pop_group_size > 0 }')
+    entries[key] = src.replace(creed, changed, 1).encode()
+
+    # Factions can briefly lack an owner when a polity disappears.
+    for rel, before, count in (
+        ('common/pop_faction_types/00_machine_age_traditionalist.txt',
+         '\t\t\towner = {\n\t\t\t\thas_country_flag = cybernetic_creed_war',4),
+        ('common/inline_scripts/pop_faction_types/demands/cybernetic_creed.txt',
+         '\t\towner = {\n\t\t\tis_cyborg_empire = yes',1),
+        ('common/inline_scripts/pop_faction_types/demands/cybernetic_creed.txt',
+         '\t\towner = {\n\t\t\thas_country_flag = cybercreed_final_form',2),
+    ):
+        path = PREFIX+rel
+        need(not any(k != path and k.endswith('/'+rel) for k in entries),'Review faction provider')
+        source = entries[path].decode() if path in entries else read(game,rel)
+        need(source.count(before)==count, 'Review owner checks in '+rel)
+        entries[path] = source.replace(before,before.split('owner')[0]+'exists = owner\n'+before).encode()
+
+
+
 
     # Stone and bronze request identical civics. Retain an existing valid
     # authority only for this exact pair instead of rerolling it. All other
@@ -114,6 +175,21 @@ def council_traits(game, entries):
         changed,count=re.subn(r'(?m)^([ \t]+)add_trait = \{\s*trait = leader_trait_gale_speed\s*\}',grant,changed)
         need(count==1,'Review Gale Speed grant')
         source=source.replace(event,changed)
+    # Recheck normal eligibility on both draw and grant, just as for council traits.
+    for number, trait in ((5,'trickster'),(6,'aggressive'),(7,'unyielding'),(10,'cautious'),(12,'unyielding'),(15,'engineer')):
+        name='leader.'+str(number)
+        normal=[source[i:j] for n,t,i,j in event_spans(source) if n==name]
+        need(len(normal)==1, 'Review normal trait event '+name)
+        event=normal[0]
+        test='leader_class = commander'
+        grant=block(event,'add_trait')
+        need(event.count(test)==1 and compact(grant)=='add_trait={trait=leader_trait_'+trait+'}',
+             'Review normal trait grant '+name)
+        guard='can_leader_get_normal_trait_trigger = yes'
+        indent=grant[:grant.index('add_trait')]
+        changed=event.replace(test,test+'\n'+indent+guard).replace(grant,
+            indent+'if = {\n'+indent+'\tlimit = { '+guard+' }\n'+grant+'\n'+indent+'}')
+        source=source.replace(event,changed,1)
     entries[PREFIX+rel]=source.encode()
 
 
@@ -152,6 +228,30 @@ def naval_request(entries):
     change="""
             modifier = { factor = 1.5 sh_intel123_rearm = yes }
             modifier = { factor = 0.75 sh_028_active = yes is_pacifist = yes is_at_war = no }
-            modifier = { factor = 0.5 sh_028_active = yes sh_deficit = yes }
+            # DPE already scores a low mineral stock and income. Charge at
+            # most one extra shortfall, and only when neither DPE cut applies.
+            modifier = {
+                factor = 0.75
+                sh_028_active = yes
+                NAND = {
+                    has_country_resource = { type = minerals amount < 1250 }
+                    has_monthly_income = { resource = minerals value < 75 }
+                }
+                OR = { sh_tight_energy = yes sh_tight_food = yes sh_tight_consumer_goods = yes }
+            }
 """
-    entries[key]=(text[:j]+change+text[j:]).encode()
+    choice=compact(text[j:text.index('name = dpe_conspiracy.1.C',j)])
+    for stock,income in ((1250,75),(750,50)):
+        need('modifier={factor=0.33has_country_resource={type=mineralsamount<'+str(stock)
+             +'}has_monthly_income={resource=mineralsvalue<'+str(income)+'}}' in choice,
+             'Review DPE mineral funding thresholds')
+    # The final threat check formerly queried the other fleet unconditionally.
+    # Require the deciding empire to have a current comparison first.
+    needle='relative_power = {'
+    stop=text.index('name = dpe_conspiracy.1.C',j)
+    need(text[j:stop].count(needle)==1 and 'any_relation={' in choice,
+         'Review DPE external threat scope')
+    evidence="""prev = { sh_trend_fresh = { PEER = prev INTEL = relative_fleet } }
+                    """
+    text=text[:j]+change+text[j:stop].replace(needle,evidence+needle)+text[stop:]
+    entries[key]=text.encode()

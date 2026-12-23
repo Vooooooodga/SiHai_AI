@@ -1,6 +1,6 @@
 namespace = sihaicovert
 
-# One annual draw. A staffed inquiry competes for 120 days. No scripted
+# At most one mandate per 350 days. Empty reviews do not use it. No scripted
 # recruitment, creation of a spy network or forced paid operation.
 country_event = {
     id = sihaicovert.1
@@ -19,7 +19,6 @@ country_event = {
                 limit = { sh88_hostile_reserve = no }
                 log = "SIHAI88 COVERT inquiry budget only"
             }
-            set_timed_country_flag = { flag = sh79_annual days = 350 }
             random_spynetwork = {
                 limit = {
                     owner = { is_same_value = root }
@@ -31,6 +30,8 @@ country_event = {
                     # immature inquiry the same priority as a usable one.
                     modifier = { factor = 0.25 OR = { is_spynetwork_level < 10 has_available_spy_power < 10 } }
                     modifier = { sh78_muster = yes factor = 4 }
+                    modifier = { factor = 2 owner = { OR = { has_rival = prev.target has_country_flag = sh_incoming_claim@prev.target } } }
+                    modifier = { factor = 1.5 owner = { has_stale_intel = { who = prev.target intel = relative_fleet } } }
                     modifier = { sh78_envoy = yes factor = 2 }
                     modifier = { owner = { has_country_flag = sh_watch79@prev.target } factor = 3 }
                     modifier = { sh79_staffed = yes owner = { sh79_motive = { PEER = prev.target } } factor = 2 }
@@ -52,10 +53,10 @@ country_event = {
                     }
                 }
                 else = {
-                    set_timed_spynetwork_flag = { flag = sh78_nominated days = 120 }
+                    set_timed_spynetwork_flag = { flag = sh78_nominated days = 240 }
                     owner = {
-                        set_timed_country_flag = { flag = sh78_window days = 120 }
-                        set_timed_country_flag = { flag = sh86_peer@prev.target days = 120 }
+                        set_timed_country_flag = { flag = sh78_window days = 240 }
+                        set_timed_country_flag = { flag = sh86_peer@prev.target days = 240 }
                         log = "SIHAI117 BID operation [Root.GetName] / [Prev.Target.GetName]"
                         if = { limit = { has_country_flag = sh_watch79@prev.target } log = "SIHAI117 BASIS watch" }
                         if = { limit = { has_stale_intel = { who = prev.target intel = relative_fleet } } log = "SIHAI117 BASIS stale_fleet" }
@@ -66,8 +67,12 @@ country_event = {
                     # an existing balance, so it cannot veto an otherwise valid bid.
                     if = {
                         limit = { sh78_probe = yes }
-                        set_timed_spynetwork_flag = { flag = sh86_bid_probe days = 120 }
+                        set_timed_spynetwork_flag = { flag = sh86_bid_probe days = 240 }
                         log = "SIHAI85 COVERT candidate probe"
+                        owner = {
+                            if = { limit = { NOT = { sh_trend_fresh = { PEER = prev.target INTEL = relative_fleet } } } log = "SIHAI129 NEED fleet [Root.GetName] / [Prev.Target.GetName]" }
+                            if = { limit = { NOT = { sh_trend_fresh = { PEER = prev.target INTEL = diplomatic_pacts } } } log = "SIHAI129 NEED treaties [Root.GetName] / [Prev.Target.GetName]" }
+                        }
                     }
                     if = {
                         limit = { sh78_tech = yes }
@@ -151,13 +156,22 @@ country_event = {
                 }
             }
             if = {
+                limit = { OR = { has_country_flag = sh78_window has_country_flag = sh79_partner } }
+                set_timed_country_flag = { flag = sh79_annual days = 350 }
+                if = { limit = { is_subject = yes } log = "SIHAI128 BID subject_probe [Root.GetName]" }
+                else = { log = "SIHAI128 BID independent [Root.GetName]" }
+            }
+            if = {
                 limit = { NOR = { has_country_flag = sh78_window has_country_flag = sh79_partner } }
                 log = "SIHAI86 COVERT skipped no_candidate"
+                if = { limit = { NOT = { any_spynetwork = { exists = owner owner = { is_same_value = root } } } } log = "SIHAI128 BLOCK no_network [Root.GetName]" }
+                else_if = { limit = { NOT = { any_spynetwork = { exists = owner owner = { is_same_value = root } exists = target exists = leader is_spynetwork_level >= 10 has_available_spy_power >= 10 } } } log = "SIHAI128 BLOCK no_ready_network [Root.GetName]" }
+                else_if = { limit = { NOT = { any_spynetwork = { exists = owner owner = { is_same_value = root } sh78_pair = yes } } } log = "SIHAI128 BLOCK pair [Root.GetName]" }
+                else = { log = "SIHAI128 BLOCK question [Root.GetName]" }
             }
         }
         else_if = { limit = { has_nemesis = no } log = "SIHAI86 COVERT skipped dlc" }
         else_if = { limit = { is_at_war = yes } log = "SIHAI86 COVERT skipped war" }
-        else_if = { limit = { is_subject = yes } log = "SIHAI86 COVERT skipped subject" }
         else_if = {
             limit = { is_running_espionage_operation = yes }
             log = "SIHAI86 COVERT skipped busy"
@@ -375,8 +389,8 @@ country_event = {
 }
 
 # Both packages receive the same annual pulse. Yield to the core's 60-day
-# frontier review (80-day maximum observation), then evaluate live conditions
-# once. Do not reserve an envoy, a target or money during the delay.
+# frontier review (80-day maximum observation). Recheck at quarter intervals
+# while there is no mandate. No deferred event retains a network or target.
 country_event = {
     id = sihaicovert.6
     is_triggered_only = yes
@@ -384,6 +398,9 @@ country_event = {
     trigger = { sh_028_active = yes }
     immediate = {
         country_event = { id = sihaicovert.1 days = 85 }
+        country_event = { id = sihaicovert.1 days = 175 }
+        country_event = { id = sihaicovert.1 days = 265 }
+        country_event = { id = sihaicovert.1 days = 355 }
     }
 }
 

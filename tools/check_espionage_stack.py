@@ -113,7 +113,9 @@ def check_muster(core, adapter):
     expect(gate('focus'), 'OR = { NOT = { has_country_flag = sh_w30_committed } AND = { '
            'has_country_flag = sh_w30_window has_country_flag = sh_w30_target@$PEER$ '
            'has_claim = $PEER$ NOT = { has_truce = $PEER$ } } }')
-    expect(gate('pair'), 'is_neighbor_of = prev.target sh78_focus = { PEER = prev.target }')
+    expect(gate('pair'), 'OR = { is_neighbor_of = prev.target has_rival = prev.target has_country_flag = sh_incoming_claim@prev.target } NOT = { has_overlord = prev.target } sh78_focus = { PEER = prev.target }')
+    expect(gate('dispute'), 'sh88_hostile_reserve = yes is_subject = no is_neighbor_of = prev.target')
+    expect(section(adapter,'common/scripted_triggers/sihai_partner79.txt','sh79_clear'),'is_subject = no')
     expect(section(adapter,'common/scripted_triggers/sihai_partner79.txt','sh79_interest'),
            'sh78_focus = { PEER = $PEER$ }')
     if 'shv91_' in commit or 'shv100_' in commit:
@@ -138,7 +140,7 @@ def check_muster(core, adapter):
            'has_resource = { type = influence amount >= 300 }',
            'has_resource = { type = energy amount >= 800 }',
            'has_monthly_income = { resource = energy value >= 12 }')
-    expect(gate('dispute'), 'owner = { OR = { sh_task290_live = no sh_mode30_muster = yes } sh88_hostile_reserve = yes NOT = { has_truce = prev.target }',
+    expect(gate('dispute'), 'owner = { OR = { sh_task290_live = no sh_mode30_muster = yes } sh88_hostile_reserve = yes is_subject = no is_neighbor_of = prev.target NOT = { has_truce = prev.target }',
            'NOR = { has_non_aggression_pact = prev.target has_research_agreement = prev.target has_commercial_pact = prev.target }',
            'OR = { has_rival = prev.target has_country_flag = sh_incoming_claim@prev.target sh_attribution = { PEER = prev.target } }')
     expect(gate('envoy'), 'is_spynetwork_level >= 50 has_available_spy_power >= 26',
@@ -147,7 +149,9 @@ def check_muster(core, adapter):
            'owner = { is_galactic_community_member = yes NOT = { has_truce = prev.target } '
            'OR = { has_country_flag = sh_aim31_exchange has_valid_civic = civic_shadow_council '
            'has_valid_civic = civic_cutthroat_politics AND = { has_valid_civic = civic_diplomatic_corps has_rival = prev.target } } }')
-    for who,body in [('prev.target',gate('probe')),('$PEER$',section(adapter,'common/scripted_triggers/sihai_partner79.txt','sh79_interest'))]:
+    expect(gate('probe'), 'OR = { NOT = { sh_trend_fresh = { PEER = prev.target INTEL = relative_fleet } } '
+           'NOT = { sh_trend_fresh = { PEER = prev.target INTEL = diplomatic_pacts } } }')
+    for who,body in [('$PEER$',section(adapter,'common/scripted_triggers/sihai_partner79.txt','sh79_interest'))]:
         expect(body,'OR = { NOT = { has_intel = { who = '+who+' intel = relative_fleet } } '
                'has_stale_intel = { who = '+who+' intel = relative_fleet } }')
     expect(gate('tech'),'NOT = { has_stale_intel = { who = prev.target intel = intel_tech_relative_power } }')
@@ -330,7 +334,7 @@ def check_final_menus(game, root, order):
     gather = ''.join(policies['sh106_gather'].split())
     if not (gather.startswith('weight={base=10modifier={has_spynetwork_flag=sh86_bid_probe')
             and gather.count('modifier={') == 6 and gather.endswith(
-                'sh78_live=yessh78_probe=yesfactor=6}'
+                'sh78_live=yessh78_probe=yesfactor=3}'
                 'modifier={exists=ownerexists=targetowner={has_country_flag=sh79_partnerhas_country_flag=sh79_peer@prev.target}'
                 'sh79_network=yessh_probe28_station=yesis_spynetwork_level>=10has_available_spy_power>=10factor=3}'
                 'modifier={sh114_can_probe=yessh114_security=yesfactor=3}'
@@ -364,7 +368,8 @@ def check_receipts(adapter, creation=False):
     if [v for k,v in annual_hook if k=='on_yearly_pulse_country']!=['events = { sihaicovert.6 }']:
         raise ValueError('Expected one annual delayed inquiry, no same-day proposal')
     expect(schedule,'id = sihaicovert.6 is_triggered_only = yes hide_window = yes '
-           'trigger = { sh_028_active = yes } immediate = { country_event = { id = sihaicovert.1 days = 85 } }')
+           'trigger = { sh_028_active = yes } immediate = { ' +
+           ' '.join('country_event = { id = sihaicovert.1 days = '+str(d)+' }' for d in (85,175,265,355))+' }')
     for phase,ident in [('finished',3),('cancelled',4)]:
         if [v for k,v in annual_hook if k=='on_operation_'+phase]!=[f'events = {{ sihaicovert.{ident} sihaicovert.7 }}']:
             raise ValueError('Review terminal handoff: '+phase)
@@ -401,8 +406,10 @@ def check_receipts(adapter, creation=False):
     if any(k in posting for k in ('assign_leader','country_event =','sh78_rest','flag = sh79_partner days')):
         raise ValueError('Posting review must not dispatch or renew')
     expect(annual,'id = sihaicovert.1','trigger = { sh_028_active = yes NOR = { has_country_flag = sh78_window')
-    expect(annual, 'limit = { sh78_funded = yes }', 'flag = sh79_annual days = 350',
-           'flag = sh86_peer@prev.target days = 120')
+    expect(annual, 'limit = { sh78_funded = yes }', 'limit = { OR = { has_country_flag = sh78_window has_country_flag = sh79_partner } } set_timed_country_flag = { flag = sh79_annual days = 350 }',
+           'flag = sh86_peer@prev.target days = 240', 'flag = sh78_window days = 240',
+           'flag = sh78_nominated days = 240', 'flag = sh86_bid_probe days = 240',
+           'flag = sh86_bid_muster days = 120')
     expect(annual, 'limit = { sh88_hostile_reserve = no }',
            'has_resource = { type = influence amount < 20 } has_resource = { type = energy amount < 400 } '
            'has_monthly_income = { resource = energy value < 4 }')
@@ -428,7 +435,7 @@ def check_receipts(adapter, creation=False):
         raise ValueError('Review covert operation menu')
     for name,op in actions.items():
         bid = 'sh86_bid_'+name
-        expect(annual, f'limit = {{ sh78_{name} = yes }} set_timed_spynetwork_flag = {{ flag = {bid} days = 120 }}')
+        expect(annual, f'limit = {{ sh78_{name} = yes }} set_timed_spynetwork_flag = {{ flag = {bid} days = {240 if name == "probe" else 120} }}')
         if name in ('industry','infiltrate'):
             # Both choices imply a separately captured, currently feasible
             # muster bid. No need to nest their full predicates in sh86_menu.

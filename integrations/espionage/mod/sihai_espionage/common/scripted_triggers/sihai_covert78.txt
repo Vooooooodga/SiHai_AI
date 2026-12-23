@@ -4,7 +4,7 @@ sh78_funded = {
     sh_028_active = yes
     has_nemesis = yes
     is_at_war = no
-    is_subject = no
+    # A subject may ask an existing network for intelligence only.
     is_running_espionage_operation = no
     # Advice only. Check the gather price and monthly upkeep, preserving
     # the energy buffer. New allocations have separate stock requirements
@@ -67,7 +67,12 @@ sh78_pair = {
     is_running_espionage_operation = no
     owner = {
         has_communications = prev.target
-        is_neighbor_of = prev.target
+        OR = {
+            is_neighbor_of = prev.target
+            has_rival = prev.target
+            has_country_flag = sh_incoming_claim@prev.target
+        }
+        NOT = { has_overlord = prev.target }
         sh78_focus = { PEER = prev.target }
         NOR = {
             is_in_federation_with = prev.target
@@ -89,6 +94,8 @@ sh78_dispute = {
         # The extra project path can never bid for hostile operations.
         OR = { sh_task290_live = no sh_mode30_muster = yes }
         sh88_hostile_reserve = yes
+        is_subject = no
+        is_neighbor_of = prev.target
         NOT = { has_truce = prev.target }
         NOR = {
             has_non_aggression_pact = prev.target
@@ -118,10 +125,25 @@ sh78_probe = {
             has_country_flag = sh_empty@prev.target
         }
         OR = {
-            NOT = { has_intel = { who = prev.target intel = relative_fleet } }
-            has_stale_intel = { who = prev.target intel = relative_fleet }
+            NOT = { sh_trend_fresh = { PEER = prev.target INTEL = relative_fleet } }
+            NOT = { sh_trend_fresh = { PEER = prev.target INTEL = diplomatic_pacts } }
         }
         OR = {
+            # A blank file on a non-allied neighbour already matters. A
+            # lapsed estimate or an explicit dispute still ranks higher.
+            AND = {
+                is_neighbor_of = prev.target
+                NOT = { has_truce = prev.target }
+                OR = {
+                    has_stale_intel = { who = prev.target intel = relative_fleet }
+                    has_stale_intel = { who = prev.target intel = diplomatic_pacts }
+                    AND = {
+                        is_democratic_authority = no
+                        is_pacifist = no
+                        NOT = { has_valid_civic = civic_parliamentary_system }
+                    }
+                }
+            }
             has_rival = prev.target
             has_claim = prev.target
             has_country_flag = sh_incoming_claim@prev.target
@@ -234,7 +256,7 @@ sh78_related = {
 }
 
 # The network may gain or lose options between nomination and execution.
-# Its menu is the intersection of the 120-day snapshot and current gates.
+# Its menu is the intersection of the snapshot (240 days for inquiry, 120 for hostile bids) and current gates.
 # Industry and infiltration each require muster, both when recorded
 # and now. Either therefore implies a live muster bid. Test that once.
 # The six operation policies still check their own bids independently.

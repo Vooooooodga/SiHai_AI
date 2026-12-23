@@ -94,6 +94,19 @@ def candidates(roots,entries,stock_keys=None):
         references.update(TOKEN.findall(code))
     if 'random_war_participant' in references:
         references.add('effect_random_war_participant')
+    # The UI synthesizes these labels. They need not appear in event text.
+    for rel,data in effective.items():
+        if not rel.startswith('common/espionage_operation_types/'):
+            continue
+        for action in re.findall(r'(?m)^(operation_\w+)\s*=\s*\{',data.decode('utf-8-sig')):
+            for suffix in ('','_desc','_on_success'):
+                key = action + suffix
+                references.add(key)
+                if action.endswith('_ai') and key not in protected and key not in english:
+                    base = action[:-3] + suffix
+                    if base in protected or base in english:
+                        english[key].add('"$'+base+'$"')
+    references.update(k for k in english if k.startswith(('mod_operation_', 'mod_hostile_operation_', 'diplospy.', 'cco_ekf_')))
     options={key:next(iter(rows)) for key,rows in english.items()
              if len(rows)==1 and key not in protected and key not in ambiguous}
     # Reviewed Chinese may repair a broken upstream English link or
@@ -175,6 +188,7 @@ def prepare(roots,entries):
     collar_text(Path(roots[0]),entries)
     nomad_text(Path(roots[0]),entries)
     relic_text(Path(roots[0]),entries)
+    surfboard_text(Path(roots[0]),entries)
     rendered=entries.get(OUTPUT,b'').decode('utf-8-sig')
     remaining=sum(bool(is_english(m[2])) for line in rendered.splitlines() if (m:=ROW.fullmatch(line)))
     print('Private missing keys:',len(rows),'rows, possible English remaining:',remaining)
@@ -330,6 +344,35 @@ def reviewed_chinese():
         rows['mod_pop_'+name+'_bonus_workforce_mult']='$job_'+name+'$的岗位效率'
     for name in ('clerk','resort_worker'):
         rows['mod_pop_'+name+'_workforce_mult']='$job_'+name+'$的劳动力'
+    rows.update({
+        'operation_evolutionary_predator_procure_dna_preftl_desc':'$operation_evolutionary_predator_procure_dna_desc$',
+        'mod_hostile_operation_acquire_asset_difficulty_add':'抵御敌对行动（$operation_acquire_asset$）',
+        'mod_operation_arm_privateers_difficulty_add':'$operation_arm_privateers$行动难度',
+        'diplospy.105.tooltip.encryption':'我们发现[target_country.GetName]入侵了安全系统，现已更换加密方式。',
+        'diplospy.153.desc.hive.begin':'驻[fromfrom.target.GetName]的特工已向[fromfrom.target.GetAdj]突触节点注入化学制剂。药效缓慢，受感染的节点会逐渐扭曲蜂群对战况的判断。',
+        'diplospy.214.b.tooltip':r'\n§H[fromfrom.target.GetName]§!：\n失去 1 点 L-星门认知\n\n',
+        'diplospy.214.name':'已取得 L-星门研究资料',
+        'diplospy.235.name':'市场崩盘',
+    })
+    for action, outcome in {
+        'anti_war':'目标的厌战度将加速上升，稳定度降低。',
+        'change_ethics':'未来 20 年，[root.target.GetName]对我方某一思潮的吸引力提高。',
+        'counter_spy':r'干扰[root.target.GetAdj]针对我们的行动。\n若未发现[root.target.GetAdj]间谍，$role_spymaster$将检查内部安全措施，暂时提高加密能力。',
+        'deescalate':r'缓和冷战局势，降低核毁灭风险。\n\n[owner.GetDisguiseState]',
+        'disarm_nukes':r'解除该文明的核武装，避免其在核战中自毁。\n\n[owner.GetDisguiseState]',
+        'expel_corp':'驱逐目标的一家分部。',
+        'foment_rebellion':'目标的一颗星球稳定度大幅降低，动乱可能蔓延到其他邻近星球。',
+        'hack_communications':'与目标已接触的一个帝国建立联系。',
+        'hostile_takeover':'接管目标的一家分部。',
+        'industrial_sabotage':'破坏一颗[root.target.GetAdj]星球，提高破坏度并降低工业产出。',
+        'insights':r'从该文明获取更多认知。\n\n[owner.GetDisguiseState]',
+        'market_manipulation':'获得一笔能量币，目标的贸易额降低 6 年。',
+        'robot_sabotage':'入侵目标的机械和义体人口，降低产出或组装速度。',
+        'steal_galatron':'夺取银河之星。',
+        'steal_l_gate':'窃取 L-星门认知。',
+        'study_defenses':'查清目标的防线，在轰炸和入侵其星球时造成额外伤害。',
+    }.items():
+        rows['operation_'+action+'_on_success'] = r'$IF_SUCCESSFUL|E$\n' + outcome
     return rows
 
 def collar_text(game, entries):
@@ -396,6 +439,27 @@ def relic_text(game, entries):
                 return
     out = 'mod/sihai_local80/localisation/replace/sihai_relic_l_simp_chinese.yml'
     row = ' ' + key + ':0 "一把由早已消亡的鲁达里仓促拼装的武器化激光器，发现于一座空间站上。"'
+    need(out not in entries and ROW.fullmatch(row), 'Invalid relic description')
+    entries[out] = ('l_simp_chinese:\n' + row + '\n').encode('utf-8-sig')
+    print('Private Chinese archive tooltip: scope-free wording')
+
+def surfboard_text(game, entries):
+    """The archive tooltip can lack an event planet when opened later."""
+    key = 'lava_surfboard_desc_details'
+    source = game/'localisation/simp_chinese/infernals_events_l_simp_chinese.yml'
+    if not source.is_file() or source.is_symlink():
+        return
+    rows = [m[2] for line in source.read_text(encoding='utf-8-sig').splitlines()
+            if (m := ROW.fullmatch(line)) and m[1] == key]
+    if len(rows) != 1 or '[Event.Planet.GetName]' not in rows[0]:
+        return
+    for name, data in entries.items():
+        if '/localisation/' in name and name.endswith('.yml') and key.encode() in data:
+            lang, body = language(data, name)
+            if lang == 'simp_chinese' and key in KEY.findall(body):
+                return
+    out = 'mod/sihai_local80/localisation/replace/sihai_surfboard_l_simp_chinese.yml'
+    row = ' ' + key + ':0 ' + rows[0].replace('[Event.Planet.GetName]', '一颗行星的')
     need(out not in entries and ROW.fullmatch(row), 'Invalid relic description')
     entries[out] = ('l_simp_chinese:\n' + row + '\n').encode('utf-8-sig')
     print('Private Chinese archive tooltip: scope-free wording')

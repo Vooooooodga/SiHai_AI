@@ -94,23 +94,11 @@ def intel_budgets(stellar):
         need('category=ships' in compact(ships) and 'stellarai_fleet_readiness_focus=yes' in compact(ships)
              and 'sh_intel123_rearm' not in src,'Review ship budget '+key)
         extra="""
-        modifier = { factor = 1.10 is_militarist = yes sh_intel123_rearm = yes }
-        modifier = { factor = 1.08 is_fanatic_militarist = yes sh_intel123_rearm = yes }
-        modifier = { factor = 1.05 OR = { is_imperial_authority = yes is_dictatorial_authority = yes } sh_intel123_rearm = yes }
-        modifier = { factor = 1.10 OR = { has_valid_civic = civic_distinguished_admiralty has_valid_civic = civic_nationalistic_zeal } sh_intel123_rearm = yes }
-        modifier = { factor = 1.12 has_country_flag = sh_defend sh_intel123_rearm = yes
-            any_neighbor_country = {
-                is_country_type = default
-                NOT = { is_overlord_to = prev }
-                prev = {
-                    has_country_flag = sh_defend@prev
-                    has_country_flag = sh_read_short@prev
-                    sh_trend_fresh = { PEER = prev INTEL = relative_fleet }
-                    NOR = { has_defensive_pact = prev is_in_federation_with = prev is_overlord_to = prev }
-                    relative_power = { who = prev category = fleet value < equivalent }
-                }
-            }
-        }
+        modifier = { factor = 1.10 sh128_ship_bias = yes }
+        modifier = { factor = 1.06 is_fanatic_militarist = yes sh128_ship_bias = yes }
+        modifier = { factor = 1.04 OR = { is_imperial_authority = yes is_dictatorial_authority = yes } sh128_ship_bias = yes }
+        modifier = { factor = 1.08 OR = { has_valid_civic = civic_distinguished_admiralty has_valid_civic = civic_nationalistic_zeal } sh128_ship_bias = yes }
+        modifier = { factor = 1.10 has_country_flag = sh_defend sh128_ship_bias = yes sh128_weaker = yes }
     """
         changes[path]=src.replace(ships,ships.replace(w,w[:-1]+extra+'}'))
     return changes
@@ -136,7 +124,7 @@ def private_readiness(stellar):
     return {
         **conquest(stellar),
         **intel_budgets(stellar),
-        focus:source.replace(entry,entry+'    sh_intel123_rearm = yes\n    sh_mask80_stellar = yes\n    AND = { sh_mask80_route = yes stellarai_managed_empire = yes has_country_flag = sh_w30_ship sh_mode30_muster = yes NOT = { has_country_flag = sh_w30_hold } sh_posture42_hold = no sh_arm43_funds = yes sh_w30_ready = yes }\n',1),
+        focus:source.replace(entry,entry+'    sh128_alarm = yes\n    sh_mask80_stellar = yes\n    AND = { sh_mask80_route = yes stellarai_managed_empire = yes has_country_flag = sh_w30_ship sh_mode30_muster = yes NOT = { has_country_flag = sh_w30_hold } sh_posture42_hold = no sh_arm43_funds = yes sh_w30_ready = yes }\n',1),
         'common/scripted_triggers/sihai_mask80_route.txt':"""# Additional route into Stellar's single peacetime priority, never a second readiness factor.
 sh_intel123_rearm = {
     has_country_flag = sh_any_assessment
@@ -147,17 +135,52 @@ sh_intel123_rearm = {
     stellarai_managed_empire = yes
     sh_mask80_route = yes
     OR = { sh_mode30_civil = yes sh_mode30_muster = yes }
+    any_neighbor_country = { sh128_pair = yes }
+}
+# This is the neighbour, PREV is the assessing country. Never combine
+# the history of one neighbour with intelligence about another.
+sh128_pair = {
+    is_country_type = default
+    NOT = { is_overlord_to = prev }
+    prev = {
+        has_country_flag = sh_read_short@prev
+        OR = { has_country_flag = sh_defend@prev has_country_flag = sh_parity@prev }
+        sh_trend_fresh = { PEER = prev INTEL = relative_fleet }
+        NOR = { has_defensive_pact = prev is_in_federation_with = prev is_overlord_to = prev }
+        relative_power = { who = prev category = fleet value <= equivalent }
+    }
+}
+sh128_disadvantage = {
+    sh128_pair = yes
+    prev = {
+        has_country_flag = sh_defend@prev
+        relative_power = { who = prev category = fleet value < equivalent }
+    }
+}
+sh128_weaker = {
+    any_neighbor_country = { sh128_disadvantage = yes }
+}
+# Only a fresh disadvantage plus a concrete bilateral threat can switch
+# on Stellar's strong readiness. It never stacks with our routine bias.
+sh128_alarm = {
+    has_country_flag = sh_defend
+    sh_intel123_rearm = yes
     any_neighbor_country = {
-        is_country_type = default
-        NOT = { is_overlord_to = prev }
+        sh128_disadvantage = yes
         prev = {
-            has_country_flag = sh_read_short@prev
-            OR = { has_country_flag = sh_defend@prev has_country_flag = sh_parity@prev }
-            sh_trend_fresh = { PEER = prev INTEL = relative_fleet }
-            NOR = { has_defensive_pact = prev is_in_federation_with = prev is_overlord_to = prev }
-            relative_power = { who = prev category = fleet value <= equivalent }
+            OR = {
+                has_country_flag = sh_incoming_claim@prev
+                AND = {
+                    has_country_flag = sh_hurt28_invaded@prev
+                    NOT = { has_country_flag = sh_hurt28_relief@prev }
+                }
+            }
         }
     }
+}
+sh128_ship_bias = {
+    sh_intel123_rearm = yes
+    sh128_alarm = no
 }
 sh_mask80_route = {
     has_country_flag = sh_stellar79
