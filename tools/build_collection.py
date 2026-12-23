@@ -130,10 +130,10 @@ def check_player_fixes(base):
     """Check the delivered definitions, not the optional diagnostic profile."""
     from prepare_dpe46 import block, compact
     from prepare_holding_queue87 import KINDS, REL, guard
-    from prepare_residence82 import BUILDINGS, BUILDING, THEATRE
+    from prepare_residence82 import BUILDINGS, ADMISSION
     amenities = read(base, BUILDINGS)
     threshold = 'free_amenities<@amenity_ai_limit'
-    for kind in (BUILDING, THEATRE):
+    for kind in ADMISSION:
         obj = block(amenities, kind)
         need(compact(obj).count(threshold) == 1
              and threshold in compact(block(obj, 'allow'))

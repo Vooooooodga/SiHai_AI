@@ -17,6 +17,8 @@ def section(text, name):
 
 
 THEATRE = 'building_holo_theatres'
+HOUSING = (BUILDING, 'building_communal_housing', 'building_drone_storage', 'building_hive_warren')
+ADMISSION = (*HOUSING, THEATRE)
 
 
 def move_gate(stock, merged, building=BUILDING):
@@ -28,7 +30,7 @@ def move_gate(stock, merged, building=BUILDING):
     begin = obj.index('{')+1
     body = obj[begin:-1]
     a,b = section(body,'potential')
-    need(building in (BUILDING, THEATRE), 'Unreviewed amenity building')
+    need(building in ADMISSION, 'Unreviewed amenity building')
     allows = [(x,y) for k,x,y in spans(masked(body)) if k=='allow']
     if building == THEATRE:
         need(len(allows)==1 and allows[0][0] > b and
@@ -45,7 +47,7 @@ def move_gate(stock, merged, building=BUILDING):
     gate = checks[left:right]
     tokens = masked(gate).split()
     need(tokens == ('OR = { '+OP+' owner = { is_ai = no } free_amenities < @amenity_ai_limit '
-                    + ('days_passed = 0 }' if building == BUILDING else '}')).split(), 'Changed threshold or exceptions')
+                    + ('days_passed = 0 }' if building in HOUSING else '}')).split(), 'Changed threshold or exceptions')
     # Keep all permanent visibility/eligibility checks and the complete OR.
     without = body[:inner+left] + body[inner+right:]
     if allows:
@@ -69,7 +71,7 @@ def player_admission(game, entries):
     key = PREFIX + BUILDINGS
     need(key in entries, 'Missing merged amenity definitions')
     src = entries[key].decode('utf-8')
-    for building in (BUILDING, THEATRE):
+    for building in ADMISSION:
         src = move_gate(stock, src, building)
     entries[key] = src.encode('utf-8')
 
