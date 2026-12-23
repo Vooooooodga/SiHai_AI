@@ -94,7 +94,7 @@ END {
     earlyStart=($0 ~ /\. SIHAI START / && day ~ /^2200\./)
     earlyLab=earlyHome=earlyEdge=earlyExchange=earlyUnset=earlyResearch=earlyFrontier=0
     pickLab=pickHome=pickEdge=pickExchange=earlySigned=earlyApproved=earlyInvalid=aidInvalid=0
-    pref113=reserve113=empty113=0
+    pref113=reserve113=empty113=compatible121=0
     path116=fleet116=pacts116=0
     grant112=aid112=edge112=nemesis115=0
     state113=front113=rest113=security114=market114=current114=neutral114=excluded114=0
@@ -310,6 +310,7 @@ END {
   if (/\. SIHAI VASSALS80 amendment reversed$/) reversed++
   if (/\. SIHAI86 CAST scheduled once$/) scheduled++
   if (/\. SIHAI80 CAST new game draw completed$/) draw++
+  if (/\. SIHAI121 CAST compatible$/) compatible121++
   if (/\. SIHAI113 CAST preferred$/) pref113++
   if (/\. SIHAI113 CAST reserve$/) reserve113++
   if (/\. SIHAI113 CAST no eligible empire$/) empty113++
@@ -405,8 +406,8 @@ END {
   printf "抽签完成 %d，选中 %d，秘密备战计划 %d，曝光 %d。\n",draw,cast,plan,expose
   if (!(start && registerAI)) print "未确认本版新局和 AI 登记。"
   else if (draw==0) printf "开局授权 %d 次，尚未记录分配完成。请在第 4 天后复查，已切观察者可继续记录其他行为。\n",scheduled
-  else if (empty113==1 && cast==0 && draw==1 && scheduled==1 && pref113+reserve113==0) print "无合格的独立常规电脑帝国，未分配潜伏者。"
-  else if (draw!=1 || scheduled!=1 || cast!=1 || pref113+reserve113!=1 || empty113!=0) print "未确认仅一名潜伏者，候选不足或记录异常时不能用作身份测试。"
+  else if (empty113==1 && cast==0 && draw==1 && scheduled==1 && pref113+reserve113+compatible121==0) print "无合格的独立常规电脑帝国，未分配潜伏者。"
+  else if (draw!=1 || scheduled!=1 || cast!=1 || pref113+reserve113+compatible121!=1 || empty113!=0) print "未确认仅一名潜伏者，候选不足或记录异常时不能用作身份测试。"
   print "按最近一局日志计数。零次可能尚未触发，计划不代表已造舰。"
 }' "$logs/game.log"
 exit "$result"

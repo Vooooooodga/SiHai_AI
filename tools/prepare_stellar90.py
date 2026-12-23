@@ -80,6 +80,42 @@ def shared_strategy(stellar):
     return files
 
 
+def intel_budgets(stellar):
+    # Original eligibility, base weights and wartime path stay intact. One
+    # modifier per independent axis, not per neighbour or per stacked civic.
+    changes={}
+    for leaf,key in [('01_alloys_budget','alloys_expenditure_ships'),
+                     ('00_minerals_budget','minerals_expenditure_ships'),
+                     ('stellarai_strategy_budgets','stellarai_food_routine_ships')]:
+        path='common/ai_budget/'+leaf+'.txt'
+        src=read(stellar,path)
+        ships=block(src,key)
+        w=block(ships,'weight')
+        need('category=ships' in compact(ships) and 'stellarai_fleet_readiness_focus=yes' in compact(ships)
+             and 'sh_intel123_rearm' not in src,'Review ship budget '+key)
+        extra="""
+        modifier = { factor = 1.10 is_militarist = yes sh_intel123_rearm = yes }
+        modifier = { factor = 1.08 is_fanatic_militarist = yes sh_intel123_rearm = yes }
+        modifier = { factor = 1.05 OR = { is_imperial_authority = yes is_dictatorial_authority = yes } sh_intel123_rearm = yes }
+        modifier = { factor = 1.10 OR = { has_valid_civic = civic_distinguished_admiralty has_valid_civic = civic_nationalistic_zeal } sh_intel123_rearm = yes }
+        modifier = { factor = 1.12 has_country_flag = sh_defend sh_intel123_rearm = yes
+            any_neighbor_country = {
+                is_country_type = default
+                NOT = { is_overlord_to = prev }
+                prev = {
+                    has_country_flag = sh_defend@prev
+                    has_country_flag = sh_read_short@prev
+                    sh_trend_fresh = { PEER = prev INTEL = relative_fleet }
+                    NOR = { has_defensive_pact = prev is_in_federation_with = prev is_overlord_to = prev }
+                    relative_power = { who = prev category = fleet value < equivalent }
+                }
+            }
+        }
+    """
+        changes[path]=src.replace(ships,ships.replace(w,w[:-1]+extra+'}'))
+    return changes
+
+
 def private_readiness(stellar):
     # Only a local assembly can extend Stellar's real spending selector.
     # Keep the three original arms byte-for-byte. Its own sustainability
@@ -99,8 +135,31 @@ def private_readiness(stellar):
          'Changed Stellar military budget')
     return {
         **conquest(stellar),
-        focus:source.replace(entry,entry+'    sh_mask80_stellar = yes\n    AND = { sh_mask80_route = yes stellarai_managed_empire = yes has_country_flag = sh_w30_ship sh_mode30_muster = yes NOT = { has_country_flag = sh_w30_hold } sh_posture42_hold = no sh_arm43_funds = yes sh_w30_ready = yes }\n',1),
-        'common/scripted_triggers/sihai_mask80_route.txt':"""sh_mask80_route = {
+        **intel_budgets(stellar),
+        focus:source.replace(entry,entry+'    sh_intel123_rearm = yes\n    sh_mask80_stellar = yes\n    AND = { sh_mask80_route = yes stellarai_managed_empire = yes has_country_flag = sh_w30_ship sh_mode30_muster = yes NOT = { has_country_flag = sh_w30_hold } sh_posture42_hold = no sh_arm43_funds = yes sh_w30_ready = yes }\n',1),
+        'common/scripted_triggers/sihai_mask80_route.txt':"""# Additional route into Stellar's single peacetime priority, never a second readiness factor.
+sh_intel123_rearm = {
+    has_country_flag = sh_any_assessment
+    is_militarist = yes
+    sh_028_active = yes
+    is_at_war = no
+    used_naval_capacity_percent < 1
+    stellarai_managed_empire = yes
+    sh_mask80_route = yes
+    OR = { sh_mode30_civil = yes sh_mode30_muster = yes }
+    any_neighbor_country = {
+        is_country_type = default
+        NOT = { is_overlord_to = prev }
+        prev = {
+            has_country_flag = sh_read_short@prev
+            OR = { has_country_flag = sh_defend@prev has_country_flag = sh_parity@prev }
+            sh_trend_fresh = { PEER = prev INTEL = relative_fleet }
+            NOR = { has_defensive_pact = prev is_in_federation_with = prev is_overlord_to = prev }
+            relative_power = { who = prev category = fleet value <= equivalent }
+        }
+    }
+}
+sh_mask80_route = {
     has_country_flag = sh_stellar79
     stellarai_war_economy_sustainable = yes
     OR = { stellarai_food_navy = no has_resource = { type = food amount > 650 } }

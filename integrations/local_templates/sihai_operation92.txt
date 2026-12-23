@@ -52,7 +52,8 @@ espionage_operation_event = {
                     else_if = { limit = { sh114_market = yes } log = "SIHAI114 CONTEXT market" }
                     else_if = { limit = { sh114_current = yes } log = "SIHAI114 CONTEXT current" }
                     else = {
-                        log = "SIHAI114 CONTEXT neutral"
+                        if = { limit = { sh124_gap = yes } log = "SIHAI124 CONTEXT gap [Root.Owner.GetName] / [This.Target.GetName]" }
+                        else = { log = "SIHAI114 CONTEXT neutral" }
                         owner = {
                             if = {
                                 limit = { NOT = { sh_trend_fresh = { PEER = prev.target INTEL = relative_fleet } } }

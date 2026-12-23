@@ -3739,7 +3739,7 @@ def check(game, docs):
            {k for k,_,d in blocks(letters[0]) if not d}, 'Review stock letter withdrawal')
     expect(re.search(r'\bEVENT_AUTOSELECT_MONTHS\s*=\s*9\b',folder(base/'defines')),
            'Review event auto-selection period')
-    placement = 'set_location = prev.capital_scope.star'
+    placement = 'set_location = root.capital_scope.star'
     expect('create_random_fleet = { size = $SIZE$ can_overflow = no effect = { '+placement+' if = {' in ' '.join(source.split()), 'Only a newly created reserve fleet can be placed at the capital')
     fleet_source = source.replace(placement, '', 1)
     # move_to belongs to a fleet action queue, not to the ordinary effects list.

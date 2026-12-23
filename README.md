@@ -4,7 +4,7 @@
 
 **[下载完整合集生成器](https://raw.githubusercontent.com/Vooooooodga/SiHai_AI/main/playtest/Sihai-collection-kit.zip)** · [安装与订阅清单](integrations/COLLECTION.zh.md) · [具体变化](CHANGES_FOR_PLAYERS.md)
 
-[上一轮 Mac 实测](research/MAC-118.zh.md)观察到民主复议、战争记忆参与备战和潜伏者曝光。新加入的天灾路线、军备兑现、共同体提案和玩家密约尚未实机验证。Windows 和旧档待测。
+[Mac 实测与未解决问题](research/MAC-122.zh.md) · [四海与其他模组如何联动](research/CORE_LINKS.zh.md)。下载包包含实测后调整的军备、谍报和难度权重，尚未实机复验。Windows 和旧档待测。
 
 工具使用你已订阅的模组在本机生成一份合集。请用独立播放集，只启用生成的本地合集。无需后台程序。仅 AI 可领取一次性殖民和征服重建补给。潜伏帝国另有谍报和秘密援军补贴。
 

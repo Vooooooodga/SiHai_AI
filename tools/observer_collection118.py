@@ -50,6 +50,16 @@ def prepare(game, source, dest):
     trace_support(dest)
     trace_navy(dest/mod)
     trace_subject(dest/mod)
+    trace_probe(dest/mod)
+    # Scripted effect text is expanded twice. Use the same escaping as the
+    # verified military draw traces, only inside this observer copy.
+    civil=dest/mod/'common/scripted_effects/sihai_civil71.txt'
+    marker='SIHAI117 VER score [Root.GetName] / [This.GetName]'
+    body=civil.read_text()
+    need(body.count(marker)==1,'Review subject score trace')
+    civil.write_text(body.replace(marker,marker.replace('[',chr(92)*2+'[')))
+    trace_transfers(dest/mod)
+    trace_transitions(dest/mod)
     (dest/'dlc_load.json').write_text('{"disabled_dlcs":[],"enabled_mods":["mod/sihai_collection_462.mod"]}\n',encoding='utf-8')
     print('Observer setup only. Check actual roster on start. No event outcome forced.')
 
@@ -81,6 +91,28 @@ def trace_subject(mod):
 
 def trace_navy(mod):
     # Isolated diagnostics only. No changes to AI state or player package.
+    # A read-only annual census independent of operation selection. Each
+    # direction uses its own intelligence, never a foreign fleet comparison.
+    with (mod/'common/on_actions/sihai_views123.txt').open('x') as f:
+        f.write("on_yearly_pulse_country = { events = { sihaiwatch120.3 } }\n")
+    with (mod/'events/sihai_views123.txt').open('x') as f:
+        f.write("""namespace = sihaiwatch120
+country_event = {
+    id = sihaiwatch120.3
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_active = yes }
+    immediate = {
+        every_relation = {
+            limit = { is_country_type = default has_communications = root }
+            if = { limit = { is_neighbor_of = root } log = "SIHAI123 EDGE near [Root.GetName] / [This.GetName]" }
+            else = { log = "SIHAI123 EDGE far [Root.GetName] / [This.GetName]" }
+""")
+        for axis in ('relative_fleet','diplomatic_pacts'):
+            f.write('            if = { limit = { root = { sh_trend_fresh = { PEER = prev INTEL = '+axis+' } } } log = "SIHAI123 '+axis+' fresh [Root.GetName] / [This.GetName]" }\n')
+            f.write('            else_if = { limit = { root = { has_stale_intel = { who = prev intel = '+axis+' } } } log = "SIHAI123 '+axis+' stale [Root.GetName] / [This.GetName]" }\n')
+            f.write('            else = { log = "SIHAI123 '+axis+' missing [Root.GetName] / [This.GetName]" }\n')
+        f.write("        }\n    }\n}\n")
     pulse=mod/'events/sihai.txt'
     text=pulse.read_text()
     marker='                sh_mode30_tick = yes'
@@ -95,6 +127,24 @@ def trace_navy(mod):
                     if = { limit = { is_at_war = yes } log = "SIHAI120 NAVY war [This.GetName]" }
                     if = { limit = { sh_guard61_yard = no } log = "SIHAI120 NAVY yard_gate_failed [This.GetName]" }
                 }""")
+    # Evaluate the prior selector independently so overlap is not credited to Sihai.
+    prior=(mod/'common/scripted_triggers/stellarai_reactive_triggers.txt').read_text()
+    start=prior.index('stellarai_fleet_readiness_focus = {')
+    end=prior.index('\n}',start)+2
+    original=prior[start:end]
+    need(original.count('sh_intel123_rearm = yes')==1,'Review fleet selector')
+    with (mod/'common/scripted_triggers/sihai_watch123.txt').open('x') as f:
+        f.write(original.replace('stellarai_fleet_readiness_focus','sh_watch123_other').replace('sh_intel123_rearm = yes','')+'\n')
+    text=text.replace(marker,marker+"""
+                if = {
+                    limit = { has_country_flag = sh_any_assessment }
+                    if = { limit = { is_pacifist = yes } log = "SIHAI123 NAVY pacifist [This.GetName]" }
+                    else_if = { limit = { is_militarist = yes }
+                        if = { limit = { sh_intel123_rearm = no } log = "SIHAI123 NAVY gated [This.GetName]" }
+                        else_if = { limit = { sh_watch123_other = yes } log = "SIHAI123 NAVY overlap [This.GetName]" }
+                        else_if = { limit = { stellarai_fleet_readiness_focus = yes } log = "SIHAI123 NAVY additional [This.GetName]" }
+                    }
+                }""")
     pulse.write_text(text)
     with (mod/'common/on_actions/sihai_watch120.txt').open('x') as f:
         f.write("""on_ship_built = { events = { sihaiwatch120.1 } }
@@ -108,10 +158,13 @@ ship_event = {
     is_triggered_only = yes
     trigger = {
         exists = owner
-        owner = { has_country_flag = sh_mask80_cast sh_028_active = yes }
+        owner = { OR = { has_country_flag = sh_mask80_cast has_country_flag = sh_any_assessment } sh_028_active = yes }
         sh_refit28_own = { COUNTRY = root.owner }
     }
-    immediate = { log = "SIHAI120 NAVY built [Root.Owner.GetName] / [Root.GetName]" }
+    immediate = {
+        if = { limit = { owner = { has_country_flag = sh_mask80_cast } } log = "SIHAI120 NAVY built [Root.Owner.GetName] / [Root.GetName]" }
+        if = { limit = { owner = { has_country_flag = sh_any_assessment } } log = "SIHAI123 NAVY built [Root.Owner.GetName] / [Root.GetName]" }
+    }
 }
 country_event = {
     id = sihaiwatch120.2
@@ -133,6 +186,82 @@ def trace_support(dest):
     result=aid_trace(original.decode('utf-8'))
     need(result.count('{')==result.count('}'),'CCO trace imbalance')
     p.write_bytes(result.encode('utf-8'))
+
+
+def trace_probe(mod):
+    """Observe each existing operation callback without taking action."""
+    import re
+    events=mod/'events'
+    p=events/'sihai_operation92.txt'
+    text=p.read_text()
+    kinds=re.findall(r'has_espionage_type = (\w+) } log = "SIHAI117 TYPE (\w+)"',text)
+    need(len(kinds)==6,'Review probe types')
+    def logs(phase):
+        pair='[Root.Owner.GetName] / [This.GetName]'
+        lines=['if = { limit = { sh86_link = yes }']
+        for kind,label in kinds:
+            lines.append('if = { limit = { has_espionage_type = '+kind+' } spynetwork.target = { log = "SIHAI122 OP '+phase+'_'+label+' '+pair+'" } }')
+        for axis in ('relative_fleet','diplomatic_pacts'):
+            lines.append('if = { limit = { owner = { sh_trend_fresh = { PEER = root.spynetwork.target INTEL = '+axis+' } } } spynetwork.target = { log = "SIHAI122 VIEW '+phase+'_'+axis+'_fresh '+pair+'" } }')
+            lines.append('else = { spynetwork.target = { log = "SIHAI122 VIEW '+phase+'_'+axis+'_unknown '+pair+'" } }')
+        lines.append('} else = { log = "SIHAI122 OP '+phase+'_unresolved" }')
+        return '\n'.join(lines)
+    at='sh86_observe = yes'
+    need(text.count(at)==1,'Review creation')
+    p.write_text(text.replace(at,logs('created')+'\n'+at))
+    p=events/'sihai_covert78.txt'
+    text=p.read_text()
+    for n,phase in ((2,'chapter'),(3,'finished'),(4,'cancelled')):
+        i=text.index('id = sihaicovert.'+str(n)+'\n')
+        j=text.index('\n}',i)
+        part=text[i:j]
+        need(part.count(at)==1,'Review '+phase)
+        text=text[:i]+part.replace(at,logs(phase)+'\n'+at)+text[j:]
+    need(text.count('{')==text.count('}'),'Probe trace imbalance')
+    p.write_text(text)
+
+
+def trace_transfers(mod):
+    # Isolated observers only. No population amounts, outcomes or event ordering changed.
+    for folder in ('events','common/scripted_effects'):
+        for file in (mod/folder).glob('*.txt'):
+            text=file.read_bytes()
+            for action,label in [(b'add_building = building_hive_capital','capital'),
+                                 (b'transfer_pop_amount = {','transfer'),
+                                 (b'kill_pop_group = { pop_group = this amount = 200 }','kill200')]:
+                if action not in text:
+                    continue
+                import re
+                def annotate(m):
+                    return ('log = "SIHAI123 CALL '+label+' '+file.stem+'" ').encode()+m[0]
+                changed=re.sub(rb'(?m)^[ \t]*'+re.escape(action),annotate,text)
+                if changed!=text:
+                    file.write_bytes(changed)
+                    text=changed
+
+
+def trace_transitions(mod):
+    """Identify candidate callers without changing the new country's government."""
+    import re
+    for folder in ('events', 'common/scripted_effects'):
+        for file in (mod/folder).glob('*.txt'):
+            raw=file.read_bytes()
+            if not any(k in raw for k in (b'set_country_type', b'set_species_graphical_culture', b'set_graphical_culture')):
+                continue
+            src=raw.decode('utf-8')
+            pattern=r'(?m)^([ \t]*)(set_country_type = default|set_species_graphical_culture = yes|set_graphical_culture = molluscoid_01)[ \t]*(?=\r?$)'
+            def mark(m):
+                label='type' if 'country_type' in m[2] else 'graphics'
+                if file.name=='first_contact_dlc_events.txt' and label=='type':
+                    return (m[1]+'log = "SIHAI122 TRANSITION type '+file.stem+' [This.GetName]"'+chr(10)+m[0]+chr(10)+
+                            m[1]+'if = { limit = { has_valid_ai_personality = yes } log = "SIHAI123 TYPE valid [This.GetName]" }'+chr(10)+
+                            m[1]+'else = { log = "SIHAI123 TYPE missing [This.GetName]" }')
+                return m[1]+'log = "SIHAI122 TRANSITION '+label+' '+file.stem+'"'+'\n'+m[0]
+            changed,n=re.subn(pattern,mark,src)
+            if n:
+                extra=3*changed.count('SIHAI123 TYPE valid ')
+                need(all(changed.count(b)==src.count(b)+extra for b in '{}'),'Unexpected transition probe')
+                file.write_bytes(changed.encode('utf-8'))
 
 
 if __name__=='__main__':

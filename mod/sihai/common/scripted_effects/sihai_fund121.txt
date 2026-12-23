@@ -9,6 +9,7 @@ sh_fund121_begin = {
         set_variable = { which = sh_fund121_pool value = 0 }
         set_timed_country_flag = { flag = sh_fund121_wait days = 1800 }
         add_modifier = { modifier = sh_secret121_growth days = 65 }
+        if = { limit = { has_modifier = sh_secret121_growth } log = "SIHAI122 RESERVE growth_confirmed" }
     }
 }
 
@@ -61,10 +62,11 @@ sh_fund121_launch = {
         size = $SIZE$
         can_overflow = no
         effect = {
-            set_location = prev.capital_scope.star
+            set_location = root.capital_scope.star
             if = {
                 limit = { fleet_size > 0 }
-                prev = { subtract_variable = { which = sh_fund121_pool value = $SIZE$ } }
+                root = { subtract_variable = { which = sh_fund121_pool value = $SIZE$ } }
+                log = "SIHAI122 RESERVE fleet_observed"
             }
         }
     }
@@ -109,6 +111,7 @@ sh_fund121_release = {
             if = {
                 limit = { check_variable = { which = sh_fund121_pool value > 0 } }
                 add_resource = { alloys = 100 mult = sh_fund121_pool }
+                log = "SIHAI122 RESERVE alloys_ordered"
             }
         }
         sh_fund121_close = yes

@@ -216,11 +216,11 @@ def check_private(entries,order):
     need(consumers==['local_3610149307','sihai_local80'],'Unexpected Stellar trigger provider')
     raw=entries['mod/local_3610149307/'+FOCUS].decode('utf-8-sig').replace('\r\n','\n')
     private=entries['mod/sihai_local80/'+FOCUS].decode()
-    insert='    sh_mask80_stellar = yes\n    AND = { sh_mask80_route = yes stellarai_managed_empire = yes has_country_flag = sh_w30_ship sh_mode30_muster = yes NOT = { has_country_flag = sh_w30_hold } sh_posture42_hold = no sh_arm43_funds = yes sh_w30_ready = yes }\n'
+    insert='    sh_intel123_rearm = yes\n    sh_mask80_stellar = yes\n    AND = { sh_mask80_route = yes stellarai_managed_empire = yes has_country_flag = sh_w30_ship sh_mode30_muster = yes NOT = { has_country_flag = sh_w30_hold } sh_posture42_hold = no sh_arm43_funds = yes sh_w30_ready = yes }\n'
     need(private.count(insert)==1 and private.replace(insert,'')==raw,
          'Changed a Stellar rule outside peacetime readiness')
     need(compact(one(one(masked(private),'stellarai_fleet_readiness_focus'),'OR'))==
-         'sh_mask80_stellar = yes AND = { sh_mask80_route = yes stellarai_managed_empire = yes has_country_flag = sh_w30_ship sh_mode30_muster = yes NOT = { has_country_flag = sh_w30_hold } sh_posture42_hold = no sh_arm43_funds = yes sh_w30_ready = yes } stellarai_opportunity_ready = yes '
+         'sh_intel123_rearm = yes sh_mask80_stellar = yes AND = { sh_mask80_route = yes stellarai_managed_empire = yes has_country_flag = sh_w30_ship sh_mode30_muster = yes NOT = { has_country_flag = sh_w30_hold } sh_posture42_hold = no sh_arm43_funds = yes sh_w30_ready = yes } stellarai_opportunity_ready = yes '
          'stellarai_science_lead_fleet_conversion = yes stellarai_should_rebuild_fleet = yes',
          'Check private budget dispatch')
     from prepare_war94 import GOALS, GATE, check_war_files

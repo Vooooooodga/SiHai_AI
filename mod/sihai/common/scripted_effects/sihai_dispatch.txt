@@ -85,13 +85,13 @@ sh_dispatch28_weigh = {
     random_list = {
         46 = {
             # Only after corroboration, current permission and own reserves.
-            modifier = { factor = 1.300 sh_aid35_credit = { PEER = from } check_variable = { which = sihai_trust_gain_mult value = 1.5 } }
-            modifier = { factor = 1.250 sh_aid35_credit = { PEER = from } check_variable = { which = sihai_trust_gain_mult value = 1.25 } }
+            modifier = { factor = 1.440 sh_aid35_credit = { PEER = from } check_variable = { which = sihai_trust_gain_mult value = 1.5 } }
+            modifier = { factor = 1.310 sh_aid35_credit = { PEER = from } check_variable = { which = sihai_trust_gain_mult value = 1.25 } }
             modifier = { factor = 1.200 sh_aid35_credit = { PEER = from } check_variable = { which = sihai_trust_gain_mult value = 1 } }
-            modifier = { factor = 1.180 sh_aid35_credit = { PEER = from } check_variable = { which = sihai_trust_gain_mult value = 0.9 } }
-            modifier = { factor = 1.160 sh_aid35_credit = { PEER = from } check_variable = { which = sihai_trust_gain_mult value = 0.8 } }
-            modifier = { factor = 1.130 sh_aid35_credit = { PEER = from } check_variable = { which = sihai_trust_gain_mult value = 0.65 } }
-            modifier = { factor = 1.100 sh_aid35_credit = { PEER = from } check_variable = { which = sihai_trust_gain_mult value = 0.5 } }
+            modifier = { factor = 1.150 sh_aid35_credit = { PEER = from } check_variable = { which = sihai_trust_gain_mult value = 0.9 } }
+            modifier = { factor = 1.100 sh_aid35_credit = { PEER = from } check_variable = { which = sihai_trust_gain_mult value = 0.8 } }
+            modifier = { factor = 1.060 sh_aid35_credit = { PEER = from } check_variable = { which = sihai_trust_gain_mult value = 0.65 } }
+            modifier = { factor = 1.020 sh_aid35_credit = { PEER = from } check_variable = { which = sihai_trust_gain_mult value = 0.5 } }
             modifier = { factor = 1.5 sh_dispatch28_second = yes }
             modifier = { factor = 1.35 has_country_flag = sh_dispatch28_backed@from }
             modifier = { factor = 1.15 is_militarist = yes }
@@ -107,10 +107,10 @@ sh_dispatch28_weigh = {
         54 = {
             modifier = { factor = 1.240 sh_aid35_reserve = { PEER = from } check_variable = { which = sihai_grudge_mult value = 0.6 } }
             modifier = { factor = 1.400 sh_aid35_reserve = { PEER = from } check_variable = { which = sihai_grudge_mult value = 1 } }
-            modifier = { factor = 1.500 sh_aid35_reserve = { PEER = from } check_variable = { which = sihai_grudge_mult value = 1.25 } }
-            modifier = { factor = 1.600 sh_aid35_reserve = { PEER = from } check_variable = { which = sihai_grudge_mult value = 1.5 } }
-            modifier = { factor = 1.800 sh_aid35_reserve = { PEER = from } check_variable = { which = sihai_grudge_mult value = 2 } }
-            modifier = { factor = 2.000 sh_aid35_reserve = { PEER = from } check_variable = { which = sihai_grudge_mult value = 2.5 } }
+            modifier = { factor = 1.460 sh_aid35_reserve = { PEER = from } check_variable = { which = sihai_grudge_mult value = 1.25 } }
+            modifier = { factor = 1.520 sh_aid35_reserve = { PEER = from } check_variable = { which = sihai_grudge_mult value = 1.5 } }
+            modifier = { factor = 1.580 sh_aid35_reserve = { PEER = from } check_variable = { which = sihai_grudge_mult value = 2 } }
+            modifier = { factor = 1.640 sh_aid35_reserve = { PEER = from } check_variable = { which = sihai_grudge_mult value = 2.5 } }
             log = "SIHAI DISPATCH reserve retained"
         }
     }

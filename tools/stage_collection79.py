@@ -301,6 +301,17 @@ country_event = {
         trace_holdings(game,entries,order)
         from trace_hive86 import prepare as trace_hive
         trace_hive(game,entries,order)
+    if dpe_fix:
+        from prepare_scope122 import prepare as scope_checks, commercial_forum
+        from prepare_politics122 import prepare as civic_checks, council_traits, observation_target, naval_request
+        from prepare_pop122 import prepare as population_checks
+        scope_checks(game, entries)
+        commercial_forum(game, entries)
+        civic_checks(game, entries)
+        council_traits(game, entries)
+        observation_target(entries)
+        naval_request(entries)
+        population_checks(game, entries)
     # Apply tested AI holding and missing-leader checks even without tracing.
     if dpe_fix or trace_diplomacy:
         from prepare_holding_queue87 import prepare as queue_guard

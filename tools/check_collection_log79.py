@@ -100,6 +100,115 @@ def report_intents(records, last):
                   '已观察天数',day(last)-day(b['stamp']))
 
 
+def report_views123(records):
+    """Pair both directions on the same day. Missing reverse records are not missing intel."""
+    rows, matched, singles = {}, Counter(), Counter()
+    invalid = 0
+    for stamp,msg in records:
+        if not msg.startswith('SIHAI123 '):
+            continue
+        bits=msg.split(' ',3)
+        if len(bits)!=4 or bits[3].count(' / ')!=1 or '[' in bits[3]:
+            invalid+=1
+            continue
+        a,b=bits[3].split(' / ')
+        if not a or not b or a==b:
+            invalid+=1
+            continue
+        row=rows.setdefault((stamp,a,b),{})
+        row[bits[1]]=bits[2] if bits[1] not in row else None
+    for (stamp,a,b),row in rows.items():
+        reverse=rows.get((stamp,b,a),{})
+        edge=row.get('EDGE')
+        for axis in ('relative_fleet','diplomatic_pacts'):
+            val,other=row.get(axis),reverse.get(axis)
+            if not edge or not val:
+                invalid+=1
+            elif not other or reverse.get('EDGE')!=edge:
+                singles[axis,edge,val]+=1
+            elif a<b:
+                n=int(val=='fresh')+int(other=='fresh')
+                matched[axis,edge,('双方均缺新情报','单方有新情报','双方有新情报')[n]]+=1
+    if rows or invalid:
+        print('同日双向关系快照',dict(matched),'单向未配对',dict(singles),'无效或重名',invalid)
+
+
+def report_windows122(records):
+    """Use actual dated records only. No inferred decision when an outcome is missing."""
+    accounts, delays, pressure = {}, Counter(), Counter()
+    views, flips = {}, Counter()
+    for (y,m,d),msg in records:
+        day = y*360 + m*30 + d
+        if msg.startswith('SIHAI ACCOUNT '):
+            parts = msg.split(' ',4)
+            if len(parts)!=5 or '[' in parts[4]:
+                continue
+            key = tuple(parts[3:])
+            if parts[2]=='observe':
+                accounts[key] = day if key not in accounts else None
+            elif parts[2]=='compare':
+                start = accounts.pop(key,None)
+                delays[day-start if start is not None else 'unmatched'] += 1
+        elif msg.startswith('SIHAI CONTAINMENT '):
+            tag=msg.removeprefix('SIHAI CONTAINMENT ')
+            if tag in ('pressure alert only','declined','pressure deferred without roll'):
+                pressure[tag]+=1
+        elif msg.startswith('SIHAI122 VIEW '):
+            match=re.fullmatch(r'SIHAI122 VIEW (created|finished|cancelled)_(relative_fleet|diplomatic_pacts)_(fresh|unknown) (.+ / .+)',msg)
+            if not match or '[' in msg:
+                continue
+            phase,axis,state,pair=match.groups()
+            key=(pair,axis)
+            if phase=='created':
+                views[key]=state if key not in views else None
+            else:
+                before=views.pop(key,None)
+                flips[axis,phase,before or 'ambiguous',state]+=1
+    print('同名同资源观察至复核天数',dict(delays),'遏制抽选与延后',dict(pressure))
+    print('同向双方情报变化（不归因于行动）',dict(flips))
+
+
+def report_probes122(records):
+    # The operation flag in the game binds creation to the terminal callback.
+    # Names alone cannot resolve concurrent runs or countries with identical names.
+    phases, results = Counter(), Counter()
+    starts, finishes, examples = {}, {}, []
+    def day(t):
+        return t[0]*360 + (t[1]-1)*30 + t[2]-1
+    for stamp,msg in records:
+        if msg.startswith('SIHAI122 OP '):
+            phases[msg.split(' ',3)[2]]+=1
+        if not msg.startswith('SIHAI120 PROBE '):
+            continue
+        _,_,phase,pair = msg.split(' ',3)
+        if pair.count(' / ') != 1 or '[' in pair:
+            results['invalid_name']+=1
+            continue
+        if phase=='opened':
+            starts[pair]=None if pair in starts else stamp
+        elif phase in ('finished','cancelled'):
+            begin=starts.pop(pair,None)
+            if not begin:
+                results['unpaired_or_ambiguous']+=1
+            elif phase=='finished':
+                key=(pair,day(stamp)+2)
+                finishes[key]=None if key in finishes else (begin,stamp)
+            else:
+                results['cancelled']+=1
+        else:
+            earlier=finishes.pop((pair,day(stamp)),None)
+            if not earlier:
+                results['unpaired_review']+=1
+                continue
+            results[phase]+=1
+            examples.append((date_text(earlier[0]),date_text(earlier[1]),date_text(stamp),pair,phase))
+    if phases or starts or finishes or results:
+        print('行动阶段',dict(phases),'缺军情调查复核',dict(results),
+              '缺结案记录的双方',len(starts),'未见两日复查',len(finishes))
+        print('调查起止、复查、双方及结果',examples[:4],
+              '仅同名同日关联。完成不等于成功，复查时的军情也可能来自其他渠道。')
+
+
 def coverage118(records):
     """Single campaign. Count events; never promote matching names to causal proof."""
     samples = Counter()
@@ -118,7 +227,7 @@ def coverage118(records):
                 if prior[0]=='recover' and mode=='emergency' and day-prior[1]<=90:
                     short[name] += 1
             previous[name] = mode,day
-        if not msg.startswith(('SIHAI117 ','SIHAI118 ','SIHAI119 ','SIHAI120 ')):
+        if not msg.startswith(('SIHAI117 ','SIHAI118 ','SIHAI119 ','SIHAI120 ','SIHAI121 ','SIHAI122 ')):
             continue
         bits = msg.split(' ',3)
         if len(bits)<3:
@@ -139,7 +248,7 @@ def coverage118(records):
         print('本段没有新版观测记录，不可补判历史行为。')
         return
     for topic in ('FSM','GATE','WEIGHT','RESULT','BLOCK','DPE','VER','POST','REVIEW',
-                  'BID','TYPE','CREATE','GEO','FOG','WAIT','FRONTIER','PROBE','NAVY','SUBJECT'):
+                  'BID','TYPE','CREATE','GEO','FOG','WAIT','FRONTIER','PROBE','NAVY','SUBJECT','RESERVE','REVEAL','OPEN','OATH','PATH','COUNCIL'):
         print(topic,dict(sorted((k,n) for (t,k),n in samples.items() if t==topic)) or '未观察到')
     print('格式异常或缺少主体的诊断记录',broken)
     for dimension in ('persona','memory'):
@@ -187,8 +296,8 @@ def last_campaign(game, version):
         if message.startswith(('SIHAI FRONT entered ', 'SIHAI FRONT national hull lost ',
                                'SIHAI85 PEACE ', 'SIHAI PEACE ', 'SIHAI WAR repeated home loss ')):
             war_records.append((date, message))
-        if MASTER.match(message) or message.startswith(('SIHAI117 ', 'SIHAI118 ', 'SIHAI119 ','SIHAI120 ', 'SIHAI85 COVERT candidate ', 'SIHAI92 CREATE ',
-                               'SIHAI101 VERIFY ', 'SIHAI79 PARTNER ', 'SIHAI78 COVERT nominated')):
+        if MASTER.match(message) or message.startswith(('SIHAI117 ', 'SIHAI118 ', 'SIHAI119 ','SIHAI120 ','SIHAI121 ','SIHAI122 ', 'SIHAI85 COVERT candidate ', 'SIHAI92 CREATE ',
+                               'SIHAI123 ', 'SIHAI ACCOUNT ', 'SIHAI CONTAINMENT ', 'SIHAI101 VERIFY ', 'SIHAI79 PARTNER ', 'SIHAI78 COVERT nominated')):
             intent_records.append((date,message))
         counts[message] += 1
 
@@ -225,8 +334,9 @@ def last_campaign(game, version):
         draw_ok = draws == 1 and (assigned == 1 if version in ('0.80.11','0.80.12','0.80.13','0.80.14','0.80.15','0.80.16','0.80.17','1.0.0') else assigned in (1, 2))
         if version == '1.0.0':
             route = [counts['SIHAI113 CAST '+key] for key in ('preferred','reserve','no eligible empire')]
-            draw_ok = draw_ok and sum(route[:2]) == 1 and route[2] == 0 and counts['SIHAI86 CAST scheduled once'] == 1
-            print('选角记录（优先、后备、无合格帝国）', *route)
+            compatible = counts['SIHAI121 CAST compatible']
+            draw_ok = draw_ok and sum(route[:2])+compatible == 1 and route[2] == 0 and counts['SIHAI86 CAST scheduled once'] == 1
+            print('选角记录（优先、后备、无合格帝国、天灾兼容）', *route, compatible)
         if not draw_ok:
             print('缺少可验收的身份分配证据。抽签完成也可能没有合格候选。')
     print('Stellar 首次或中断后刷新', total('SIHAI79 STELLAR planning active'),
@@ -366,6 +476,9 @@ def last_campaign(game, version):
         report_intents(intent_records, last)
     if not reversal:
         coverage118(intent_records)
+        report_probes122(intent_records)
+        report_windows122(intent_records)
+        report_views123(intent_records)
         if any(k.startswith('SIHAI117 MASK ') for k in counts):
             print('备战方向未通过时的伴随条件，可重叠',
                   {key:counts['SIHAI117 MASK '+key] for key in ('below85','at85','home','lab','intent','bound')})

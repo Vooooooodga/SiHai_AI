@@ -34,19 +34,19 @@ country_event = {
                 modifier = { factor = 1.5 root = { has_country_flag = sh_aid28_proven@prev NOT = { has_country_flag = sh_d35_ready } } }
                 modifier = { factor = 1.200 is_ai = yes root = { sh_aid35_credit = { PEER = prev } } }
                 modifier = { factor = 0.714 is_ai = yes root = { sh_aid35_reserve = { PEER = prev } } }
-                modifier = { factor = 1.300 sh_player28 = yes root = { sh_aid35_credit = { PEER = prev } check_variable = { which = sihai_trust_gain_mult value = 1.5 } } }
-                modifier = { factor = 1.250 sh_player28 = yes root = { sh_aid35_credit = { PEER = prev } check_variable = { which = sihai_trust_gain_mult value = 1.25 } } }
+                modifier = { factor = 1.440 sh_player28 = yes root = { sh_aid35_credit = { PEER = prev } check_variable = { which = sihai_trust_gain_mult value = 1.5 } } }
+                modifier = { factor = 1.310 sh_player28 = yes root = { sh_aid35_credit = { PEER = prev } check_variable = { which = sihai_trust_gain_mult value = 1.25 } } }
                 modifier = { factor = 1.200 sh_player28 = yes root = { sh_aid35_credit = { PEER = prev } check_variable = { which = sihai_trust_gain_mult value = 1 } } }
-                modifier = { factor = 1.180 sh_player28 = yes root = { sh_aid35_credit = { PEER = prev } check_variable = { which = sihai_trust_gain_mult value = 0.9 } } }
-                modifier = { factor = 1.160 sh_player28 = yes root = { sh_aid35_credit = { PEER = prev } check_variable = { which = sihai_trust_gain_mult value = 0.8 } } }
-                modifier = { factor = 1.130 sh_player28 = yes root = { sh_aid35_credit = { PEER = prev } check_variable = { which = sihai_trust_gain_mult value = 0.65 } } }
-                modifier = { factor = 1.100 sh_player28 = yes root = { sh_aid35_credit = { PEER = prev } check_variable = { which = sihai_trust_gain_mult value = 0.5 } } }
+                modifier = { factor = 1.150 sh_player28 = yes root = { sh_aid35_credit = { PEER = prev } check_variable = { which = sihai_trust_gain_mult value = 0.9 } } }
+                modifier = { factor = 1.100 sh_player28 = yes root = { sh_aid35_credit = { PEER = prev } check_variable = { which = sihai_trust_gain_mult value = 0.8 } } }
+                modifier = { factor = 1.060 sh_player28 = yes root = { sh_aid35_credit = { PEER = prev } check_variable = { which = sihai_trust_gain_mult value = 0.65 } } }
+                modifier = { factor = 1.020 sh_player28 = yes root = { sh_aid35_credit = { PEER = prev } check_variable = { which = sihai_trust_gain_mult value = 0.5 } } }
                 modifier = { factor = 0.806 sh_player28 = yes root = { sh_aid35_reserve = { PEER = prev } check_variable = { which = sihai_grudge_mult value = 0.6 } } }
                 modifier = { factor = 0.714 sh_player28 = yes root = { sh_aid35_reserve = { PEER = prev } check_variable = { which = sihai_grudge_mult value = 1 } } }
-                modifier = { factor = 0.667 sh_player28 = yes root = { sh_aid35_reserve = { PEER = prev } check_variable = { which = sihai_grudge_mult value = 1.25 } } }
-                modifier = { factor = 0.625 sh_player28 = yes root = { sh_aid35_reserve = { PEER = prev } check_variable = { which = sihai_grudge_mult value = 1.5 } } }
-                modifier = { factor = 0.556 sh_player28 = yes root = { sh_aid35_reserve = { PEER = prev } check_variable = { which = sihai_grudge_mult value = 2 } } }
-                modifier = { factor = 0.500 sh_player28 = yes root = { sh_aid35_reserve = { PEER = prev } check_variable = { which = sihai_grudge_mult value = 2.5 } } }
+                modifier = { factor = 0.685 sh_player28 = yes root = { sh_aid35_reserve = { PEER = prev } check_variable = { which = sihai_grudge_mult value = 1.25 } } }
+                modifier = { factor = 0.658 sh_player28 = yes root = { sh_aid35_reserve = { PEER = prev } check_variable = { which = sihai_grudge_mult value = 1.5 } } }
+                modifier = { factor = 0.633 sh_player28 = yes root = { sh_aid35_reserve = { PEER = prev } check_variable = { which = sihai_grudge_mult value = 2 } } }
+                modifier = { factor = 0.610 sh_player28 = yes root = { sh_aid35_reserve = { PEER = prev } check_variable = { which = sihai_grudge_mult value = 2.5 } } }
                 modifier = { factor = 0.75 root = { has_country_flag = sh_late_peer@prev } }
             }
             root = {
@@ -206,13 +206,13 @@ country_event = {
                             # ratified one. Preserve the old pre-enrolment path.
                             modifier = { factor = 1.2 root = { NOT = { has_country_flag = sh_d35_ready } OR = { has_country_flag = sh_aid28_proven@from sh_sol_reliable = { ALLY = from } } } }
                             modifier = { factor = 1.200 root = { from = { is_ai = yes } sh_aid35_credit = { PEER = from } } }
-                            modifier = { factor = 1.300 root = { from = { sh_player28 = yes } sh_aid35_credit = { PEER = from } check_variable = { which = sihai_trust_gain_mult value = 1.5 } } }
-                            modifier = { factor = 1.250 root = { from = { sh_player28 = yes } sh_aid35_credit = { PEER = from } check_variable = { which = sihai_trust_gain_mult value = 1.25 } } }
+                            modifier = { factor = 1.440 root = { from = { sh_player28 = yes } sh_aid35_credit = { PEER = from } check_variable = { which = sihai_trust_gain_mult value = 1.5 } } }
+                            modifier = { factor = 1.310 root = { from = { sh_player28 = yes } sh_aid35_credit = { PEER = from } check_variable = { which = sihai_trust_gain_mult value = 1.25 } } }
                             modifier = { factor = 1.200 root = { from = { sh_player28 = yes } sh_aid35_credit = { PEER = from } check_variable = { which = sihai_trust_gain_mult value = 1 } } }
-                            modifier = { factor = 1.180 root = { from = { sh_player28 = yes } sh_aid35_credit = { PEER = from } check_variable = { which = sihai_trust_gain_mult value = 0.9 } } }
-                            modifier = { factor = 1.160 root = { from = { sh_player28 = yes } sh_aid35_credit = { PEER = from } check_variable = { which = sihai_trust_gain_mult value = 0.8 } } }
-                            modifier = { factor = 1.130 root = { from = { sh_player28 = yes } sh_aid35_credit = { PEER = from } check_variable = { which = sihai_trust_gain_mult value = 0.65 } } }
-                            modifier = { factor = 1.100 root = { from = { sh_player28 = yes } sh_aid35_credit = { PEER = from } check_variable = { which = sihai_trust_gain_mult value = 0.5 } } }
+                            modifier = { factor = 1.150 root = { from = { sh_player28 = yes } sh_aid35_credit = { PEER = from } check_variable = { which = sihai_trust_gain_mult value = 0.9 } } }
+                            modifier = { factor = 1.100 root = { from = { sh_player28 = yes } sh_aid35_credit = { PEER = from } check_variable = { which = sihai_trust_gain_mult value = 0.8 } } }
+                            modifier = { factor = 1.060 root = { from = { sh_player28 = yes } sh_aid35_credit = { PEER = from } check_variable = { which = sihai_trust_gain_mult value = 0.65 } } }
+                            modifier = { factor = 1.020 root = { from = { sh_player28 = yes } sh_aid35_credit = { PEER = from } check_variable = { which = sihai_trust_gain_mult value = 0.5 } } }
                             modifier = { factor = 0.6 root = { is_difficulty > 4 def_war_exhaustion_sum > 0.35 } }
                             modifier = { factor = 1.35 root = { sh_role44_stake = { PEER = from } } }
                             modifier = { factor = 1.2 root = { sh_role44_outreach = yes } }
@@ -244,10 +244,10 @@ country_event = {
                             modifier = { factor = 1.4 root = { from = { is_ai = yes } sh_aid35_reserve = { PEER = from } } }
                             modifier = { factor = 1.240 root = { from = { sh_player28 = yes } sh_aid35_reserve = { PEER = from } check_variable = { which = sihai_grudge_mult value = 0.6 } } }
                             modifier = { factor = 1.400 root = { from = { sh_player28 = yes } sh_aid35_reserve = { PEER = from } check_variable = { which = sihai_grudge_mult value = 1 } } }
-                            modifier = { factor = 1.500 root = { from = { sh_player28 = yes } sh_aid35_reserve = { PEER = from } check_variable = { which = sihai_grudge_mult value = 1.25 } } }
-                            modifier = { factor = 1.600 root = { from = { sh_player28 = yes } sh_aid35_reserve = { PEER = from } check_variable = { which = sihai_grudge_mult value = 1.5 } } }
-                            modifier = { factor = 1.800 root = { from = { sh_player28 = yes } sh_aid35_reserve = { PEER = from } check_variable = { which = sihai_grudge_mult value = 2 } } }
-                            modifier = { factor = 2.000 root = { from = { sh_player28 = yes } sh_aid35_reserve = { PEER = from } check_variable = { which = sihai_grudge_mult value = 2.5 } } }
+                            modifier = { factor = 1.460 root = { from = { sh_player28 = yes } sh_aid35_reserve = { PEER = from } check_variable = { which = sihai_grudge_mult value = 1.25 } } }
+                            modifier = { factor = 1.520 root = { from = { sh_player28 = yes } sh_aid35_reserve = { PEER = from } check_variable = { which = sihai_grudge_mult value = 1.5 } } }
+                            modifier = { factor = 1.580 root = { from = { sh_player28 = yes } sh_aid35_reserve = { PEER = from } check_variable = { which = sihai_grudge_mult value = 2 } } }
+                            modifier = { factor = 1.640 root = { from = { sh_player28 = yes } sh_aid35_reserve = { PEER = from } check_variable = { which = sihai_grudge_mult value = 2.5 } } }
                             log = "SIHAI AID declined watch [Root.GetName]"
                         }
                     }

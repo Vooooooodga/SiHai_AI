@@ -70,7 +70,11 @@ sh114_context = {
         sh_028_active = yes
         has_communications = prev.target
         is_at_war = no
-        is_neighbor_of = prev.target
+        OR = {
+            is_neighbor_of = prev.target
+            has_rival = prev.target
+            has_country_flag = sh_incoming_claim@prev.target
+        }
         sh78_focus = { PEER = prev.target }
         NOR = {
             has_country_flag = sh78_window
@@ -114,6 +118,17 @@ sh114_market = {
         NOT = { sh_trend_fresh = { PEER = prev.target INTEL = diplomatic_pacts } }
     }
 }
+# A known neighbour need not already be a rival to merit basic reconnaissance.
+sh124_gap = {
+    sh114_security = no
+    sh114_market = no
+    owner = {
+        OR = {
+            NOT = { sh_trend_fresh = { PEER = prev.target INTEL = relative_fleet } }
+            NOT = { sh_trend_fresh = { PEER = prev.target INTEL = diplomatic_pacts } }
+        }
+    }
+}
 sh114_current = {
     owner = {
         sh_trend_fresh = { PEER = prev.target INTEL = relative_fleet }
@@ -143,6 +158,7 @@ sh114_can_probe = {
                        '        modifier = { '+ready+' factor = 3 }\n'
                        '        modifier = { sh114_can_probe = yes sh114_security = yes factor = 3 }\n'
                        '        modifier = { sh114_can_probe = yes sh114_security = no sh114_market = yes factor = 2 }\n'
+                       '        modifier = { sh114_can_probe = yes sh124_gap = yes factor = 1.5 }\n'
                        '        modifier = { sh114_context = yes sh114_current = yes factor = 0.5 }\n    }\n}\n').encode()
     # Multipliers leave an upstream zero score at zero. No change to the
     # separate partner selector, budgets, operation costs or target_value.
