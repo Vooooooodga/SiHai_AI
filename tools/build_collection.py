@@ -216,6 +216,15 @@ def build(game, ws, out):
                 need(sound.read_text()==content, '语音引用读回失败')
                 files['sound/sihai_humanoid.asset']=sound
         check_owners(base)
+        # Keep stock hull definitions on the player's machine. Changes are
+        # applied only to this new profile, never to installed or Workshop data.
+        from prepare_hull138 import apply_hulls, verify_hulls
+        size_dir = base/'common/ship_sizes'
+        prior = set(size_dir.glob('*.txt'))
+        apply_hulls(game,base)
+        for path in set(size_dir.glob('*.txt'))-prior:
+            ordinary(path)
+            files[path.relative_to(base).as_posix()] = path
         from prepare_market133 import verify as verify_market
         verify_market(base, ws/WORKSHOP['Stellar'])
         check_player_fixes(base)
@@ -224,6 +233,7 @@ def build(game, ws, out):
              '星海天罚定义缺失或重复')
         verify(game, (base/STOCK).read_text(encoding='utf-8-sig'))
         check_final_menus(game,dest,[key])
+        verify_hulls(game,base)
         need(audit(game,dest,mod_order=[key]), '中文或决议引用不一致，未生成启动器入口')
         desc = f'version="{version}"\nname="{LABEL}"\nsupported_version="v4.6.*"\n'
         for p,data in ((base/'descriptor.mod',desc),(dest/key,desc+f'path="mod/{NAME}"\n')):
