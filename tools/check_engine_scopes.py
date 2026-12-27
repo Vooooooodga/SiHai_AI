@@ -203,6 +203,8 @@ for kinds, names in {
     'country country country war':'status_quo status_quo_forced',
     'country war':'war_end_trade_deal war_won war_lost', 'war':'war_beginning war_exited',
     'planet':'ship_built',
+    'ship':'ship_enter_fleet',
+    'fleet fleet fleet':'fleet_combat_joined_attacker fleet_combat_joined_defender',
     'galactic_object':'entering_system_fleet leaving_system_fleet',
     'galactic_object country':'system_lost',
     'galactic_object fleet':'system_survey megastructure_build_start',
@@ -709,7 +711,7 @@ def check_scopes(mod, docs, base, profile=None, collection=None):
     for file in sorted((common/'on_actions').glob('*.txt')):
         for hook,b,d in blocks(source(file)):
             if not d:
-                for name in re.findall(r'\b(?:sihaiwater|sihaiobs|sihaicovert|sihaicouncil|sihaistellar|sihaivassals|sihaimask|sihaipolitics|sihailoss|sihaisubject89|sihaidpe80|sihainetwork112|sihaiindirect109)\.\d+',b):
+                for name in re.findall(r'\b(?:sihaiwater|sihaiobs|sihaicovert|sihaicouncil|sihaistellar|sihaivassals|sihaimask|sihaipolitics|sihailoss|sihaisubject89|sihaidpe80|sihainetwork112|sihaiindirect109|sihaiobserve136)\.\d+',b):
                     # 4.6.2 actually delivered a ship in the 0.28.32 live run.
                     # Check that contract as well as the fleet in the vanilla comment.
                     if hook == 'on_system_survey':

@@ -476,4 +476,13 @@ END {
   else if (draw!=1 || scheduled!=1 || cast!=1 || pref113+reserve113+compatible121!=1 || empty113!=0) print "未确认仅一名潜伏者，候选不足或记录异常时不能用作身份测试。"
   print "按最近一局日志计数。零次可能尚未触发，计划不代表已造舰。"
 }' "$logs/game.log"
+if [[ "${2:-}" == --fleet ]]; then
+  reader="$base/sihai-fleet"
+  if [[ ! -f "$trial/user/mod/sihai_collection_462/events/sihai_fleet136.txt" ||
+        ! -f "$reader" || ! -x "$reader" || -L "$reader" || -L "$logs/game.log" ]]; then
+    print '未找到本轮专用舰队观察配置或本地读取器。'
+    exit 1
+  fi
+  "$reader" < "$logs/game.log" || result=1
+fi
 exit "$result"

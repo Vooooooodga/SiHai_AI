@@ -6,6 +6,7 @@ from observer_roster85 import seed, instrument_cast
 from observer_scenario85 import defaults
 from prepare_owners80 import PREFIX
 from prepare_dpe46 import need
+from observe_fleet136 import trace_fleet136
 
 def aid_trace(text):
     """Observe all sponsors, including non-cast empires. No orders or payouts."""
@@ -54,6 +55,7 @@ def prepare(game, source, dest):
     trace_pending_inquiries(dest/mod)
     trace_refit(dest/mod)
     trace_market(dest/mod)
+    trace_fleet136(dest/mod)
     # Scripted effect text is expanded twice. Use the same escaping as the
     # verified military draw traces, only inside this observer copy.
     civil=dest/mod/'common/scripted_effects/sihai_civil71.txt'
