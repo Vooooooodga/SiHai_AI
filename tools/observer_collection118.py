@@ -137,9 +137,10 @@ def trace_market(mod):
     naval = mod/NAVAL
     text = naval.read_text(encoding='utf-8')
     tail = '  clear_variable = sh142_bid\n'
-    need(text.count(tail) == 1 and text.count('SIHAI142 NAVY reason ') == 6,
+    reasons = ('refit', 'muster', 'warning', 'truce', 'secret', 'alarm', 'intel')
+    need(text.count(tail) == 1 and text.count('SIHAI142 NAVY reason ') == len(reasons),
          'Review single naval purchase decision')
-    for why in ('refit', 'muster', 'warning', 'secret', 'alarm', 'intel'):
+    for why in reasons:
         key = 'SIHAI142 NAVY reason '+why
         need(text.count(key+'"') == 1, 'Review naval motive '+why)
         text = text.replace(key+'"', key+' country=[Root.GetName]"')
@@ -158,6 +159,30 @@ def trace_market(mod):
      set_timed_country_flag = { flag = sh143_obs_paid days = 90 }
      log = "SIHAI143 NAVY funded '''+good+''' country=[Root.GetName]"
     }''')
+    # Read the chosen neighbour in the same purchase that verified BOTH
+    # stock deltas. No inference from names/dates or from a ship launch.
+    # Keep an unbound receipt if stamps are absent or no longer unique.
+    for good in ('alloys','food','minerals'):
+        receipt = 'log = "SIHAI142 NAVY paid '+good+' country=[Root.GetName]"'
+        need(text.count(receipt)==1, 'Missing paid receipt for '+good)
+        traces = []
+        for bid, kind, stamp in ((2,'muster','sh_w30_target'),(4,'truce','sh_arm43_chosen')):
+            target = 'root = { has_country_flag = '+stamp+'@prev }'
+            tag = 'SIHAI149 PURCHASE '+kind+' '+good
+            names = r'\\[Root.GetName] / \\[This.GetName]'
+            traces.append(f'''
+    if = {{
+     limit = {{ check_variable = {{ which = sh142_bid value = {bid} }} }}
+     if = {{
+      limit = {{ count_neighbor_country = {{ count = 1 limit = {{ {target} }} }} }}
+      every_neighbor_country = {{
+       limit = {{ {target} }}
+       log = "{tag} {names}"
+      }}
+     }}
+     else = {{ log = "SIHAI149 PURCHASE unbound {kind} {good}" }}
+    }}''')
+        text=text.replace(receipt,receipt+''.join(traces))
     # The player mod never reads or writes this diagnostic flag. It can be
     # consumed at most once per payment, including a two-loss case.
     path = mod/'events/sihai_refit.txt'
@@ -264,6 +289,54 @@ def trace_subject(mod):
     p.write_text(text.replace(at,at+'\n        '+report))
 
 
+def trace_commitments(mod, selector, watch):
+    """Read the live gate and the same selector without that gate at admission."""
+    name = 'stellarai_fleet_readiness_focus'
+    for reason, gate in (('truce', 'sh149_after_truce'), ('muster', 'sh149_muster')):
+        other = 'sh_watch149_without_'+reason
+        arm = gate+' = yes'
+        need(selector.count(name)==1 and selector.count(arm)==1,
+             'Review fleet readiness branch '+reason)
+        watch.write(selector.replace(name, other).replace(arm, '')+'\n')
+
+        def note(state):
+            # Keep both readings on one line even if the game stops abruptly.
+            key = 'SIHAI149 NAVY '+reason+' '+state
+            return ('if = { limit = { sh149_commit = yes } log = "'+key+' factor country=[Root.GetName]" } '
+                    'else = { log = "'+key+' base country=[Root.GetName]" }')
+
+        snapshot = f'''
+            if = {{
+                limit = {{ {gate} = no }}
+                if = {{ limit = {{ {other} = yes }} {note('other')} }}
+                else = {{ {note('gated')} }}
+            }}
+            else_if = {{ limit = {{ {name} = no }} {note('inconsistent')} }}
+            else_if = {{ limit = {{ {other} = yes }} {note('overlap')} }}
+            else = {{ {note('additional')} }}
+        '''
+        need(snapshot.count('{')==snapshot.count('}'), 'Unbalanced fleet priority trace')
+        if reason == 'truce':
+            p = mod/'common/scripted_effects/sihai_peace.txt'
+            text = p.read_text(encoding='utf-8')
+            marker = 'set_timed_country_flag = { flag = sh_arm43_ready days = 120 }'
+            need(text.count(marker)==1 and text.count('SIHAI ARM ship priority ')==1,
+                 'Review truce priority grant')
+            # Scripted effects expand names twice, unlike country events.
+            p.write_text(text.replace(marker, marker+snapshot.replace('[',chr(92)*2+'[')), encoding='utf-8')
+        else:
+            # The objective log precedes entry to mode 4. Sample both votes
+            # after entry and before the optional strategic refresh, even
+            # when that refresh is ineligible. Do not count wartime rallies.
+            marker = 'if = { limit = { sh_mode30_muster = yes has_country_flag = sh_w30_muster } sh_rally48_try = yes }'
+            for path in ('events/sihai_plan.txt', 'events/sihai_national71.txt'):
+                p = mod/path
+                text = p.read_text(encoding='utf-8')
+                need(text.count(marker)==1, 'Review muster admission in '+path)
+                p.write_text(text.replace(marker, marker.replace('sh_rally48_try = yes',snapshot+'sh_rally48_try = yes')),
+                             encoding='utf-8')
+
+
 def trace_navy(mod):
     # Isolated diagnostics only. No changes to AI state or player package.
     # A read-only annual census independent of operation selection. Each
@@ -335,6 +408,7 @@ country_event = {
     with (mod/'common/scripted_triggers/sihai_watch123.txt').open('x') as f:
         f.write(original.replace('stellarai_fleet_readiness_focus','sh_watch123_other').replace('sh128_alarm = yes','')+'\n')
         f.write(original.replace('stellarai_fleet_readiness_focus','sh_watch132_other').replace('sh132_dispatch = yes','')+'\n')
+        trace_commitments(mod, original, f)
     # This is a short-lived proposal. Sample it on the day of the actual
     # reply, not at the next quarterly survey after it may have expired.
     warning=mod/'common/scripted_effects/sihai_dispatch.txt'

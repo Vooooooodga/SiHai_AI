@@ -2221,7 +2221,16 @@ def check_reports(base, local, events, links, ids, docs):
            'has_country_flag = sh_arm145_ai@$PEER$ $PEER$ = { is_ai = no }',
            'has_country_flag = sh_arm145_human@$PEER$ $PEER$ = { is_ai = yes }')
     pieces(triggers['sh_arm43_pair'],'sh_arm145_same = { PEER = from }')
-    pieces(triggers['sh_arm43_budget'],'sh_arm145_same = { PEER = prev }')
+    pieces(triggers['sh_arm43_budget'],'sh_mode30_civil = yes sh_arm43_funds = yes sh_arm149_principal = yes')
+    pieces(triggers['sh_arm149_principal'], 'sh_arm145_same = { PEER = prev }',
+           'has_country_flag = sh_arm43_chosen@prev has_country_flag = sh_arm43_case@prev',
+           'OR = { has_claim = prev has_rival = prev }')
+    pieces(triggers['sh_dispatch28_budget'], 'NOT = { AND = { has_country_flag = sh_arm43_ready '
+           'sh_arm43_funds = yes sh_arm149_principal = yes } }')
+    pieces(effects['sh_arm43_prepare'], 'sh_arm43_commit = yes set_timed_country_flag = { flag = sh_arm43_ready days = 120 } '
+           'if = { limit = { sh149_after_truce = yes } run_ai_strategic_data = yes')
+    expect(effects['sh_arm43_prepare'].count('run_ai_strategic_data')==1,
+           'A post-truce bid must request a single refresh on admission')
     pieces(bodies[497],'flag = sh_arm145_sampled@from days = 1020','id = sihaiwater.498 days = 810')
     for event in (497,498,500):
         pieces(bodies[event],'sh_arm43_pair = yes')
@@ -2490,6 +2499,10 @@ def check_reports(base, local, events, links, ids, docs):
     pieces(compact(read(base/'policies/06_policies_fleets_and_starbases.txt')),
            'potential = { '+swarm_gate+' } on_enabled = { clear_starbase_weapon_preference_flags = yes '
            'set_country_flag = preferred_starbase_weapon_explosive set_ai_starbase_weapon_preference = weapon_type_explosive')
+    # The shipyard builds the first stage of a biological hull. Later
+    # growth must not close dispatch, readiness or covert bids.
+    for event in (283,438,490,499,565,6393):
+        pieces(bodies[event], 'sh_refit28_own = { COUNTRY = root.owner }', 'sh_refit68_new_hull = yes')
     pieces(bodies[490], 'sh_refit68_new_hull = yes', 'has_war_flag = sh_front41_war@prev',
            'limit = { has_country_flag = sh_front41_unfilled } remove_country_flag = sh_front41_unfilled')
     pieces(triggers['sh_war39_decline_front'],

@@ -1221,11 +1221,31 @@ def check_scopes(mod, docs, base, profile=None, collection=None):
         hold=merged['sh_posture42_hold']
         if 'has_country_flag = sh_posture42_hold' not in hold:
             raise ValueError('No hold flag test in the generated trigger')
-        for rel in ('war_goals/~stellarai_war_goals.txt','scripted_triggers/stellarai_reactive_triggers.txt'):
-            if not re.search(r'\bsh_posture42_hold\s*=\s*no\b',source(folder/rel)):
-                raise ValueError('No hold consumer in '+rel)
+        if not re.search(r'\bsh_posture42_hold\s*=\s*no\b',source(folder/'war_goals/~stellarai_war_goals.txt')):
+            raise ValueError('Missing fiscal hold in war goal')
+        # The final readiness and market decisions now consume one muster
+        # trigger. Its negative inline test must still match the whole
+        # original hold, including reversion from an unprepared posture.
+        squash=lambda s: ''.join(s.split())
+        gate=squash(merged['sh149_muster'])
+        budget=squash(merged['stellarai_fleet_readiness_focus'])
+        market=squash(source(folder/'scripted_effects/stellarai_market_strategy_effects.txt'))
+        if ('NOT={AND={'+squash(hold)+'}}' not in gate or
+                'NOT={has_country_flag=sh_w30_hold}' not in gate or
+                'sh_w30_target_valid=yes' not in gate or 'sh_arm43_funds=yes' not in gate):
+            raise ValueError('Muster lost its original hold, financing or opponent check')
+        for route in ('sh149_muster','sh149_after_truce'):
+            if (budget.count(route+'=yes')!=1 or market.count('limit={'+route+'=yes}')!=1 or
+                    'is_same_value=root' not in squash(merged[route])):
+                raise ValueError('Missing common readiness and ship purchase route '+route)
+        for name,body,_ in statements(folder/'scripted_triggers','sihai_mask80_route.txt'):
+            if name.startswith('sh149_'):
+                check_role(body,'condition')
+                walk(body,('country',),('country',),{},name,name)
+        if problems or side_issues or untyped-before_unknown:
+            raise ValueError('Check generated fleet financing scopes: '+str((problems, side_issues, untyped-before_unknown)))
         used_flags.add(('country','sh_posture42_hold'))
-        print('Verified generated Stellar hold trigger consumers in war goal and reactive rules.')
+        print('Verified Stellar hold, muster and post-truce spending in war goal, readiness and purchase rules.')
     for kind,name in sorted(absent-allowed):
         print('Test without a visible writer:',kind,name)
     for kind,name in sorted(written-used_flags):

@@ -256,9 +256,14 @@ sh_dispatch28_budget = {
     has_country_flag = sh_dispatch28_active
     sh_028_active = yes
     # A grant is provisional. The superior bid can appear after the reply.
-    # Inline room; sh_arm43_budget uses the same civil condition.
+    # Reuse the civil test above the two bids. A vanished claim, a new
+    # pact or a changed controller must release the other warning too.
     sh_mode30_civil = yes
-    NOT = { has_country_flag = sh_arm43_ready sh_arm43_funds = yes }
+    NOT = { AND = {
+        has_country_flag = sh_arm43_ready
+        sh_arm43_funds = yes
+        sh_arm149_principal = yes
+    } }
     sh_task290_busy = no
     NOT = { has_country_flag = sh_supply_call }
     sh_dispatch28_means = yes

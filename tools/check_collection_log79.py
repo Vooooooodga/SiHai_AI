@@ -74,13 +74,34 @@ def report_war_windows(records, start, last):
             print('星堡配装，安全条件未满足',stations['blocked'],'无可核对星堡',stations['no_witness'],
                   '请求重选',stations['issued'],'同站首次读到该类部件',stations['new_part'],
                   '未确认',stations['unconfirmed'],'缺回读',stations['issued']-stations['new_part']-stations['unconfirmed'])
+        if count('SIHAI149 NAVY refresh truce country='):
+            print('战后戒备请求本国战略重算', count('SIHAI149 NAVY refresh truce country='), '次，未确认造舰下单。')
+        if count('SIHAI149 PURCHASE '):
+            print('付费采购时目标唯一，战前动员',count('SIHAI149 PURCHASE muster '),
+                  '战后戒备',count('SIHAI149 PURCHASE truce '),'目标未确认',count('SIHAI149 PURCHASE unbound '),
+                  '。已计入下方成交，不能重复相加。')
+        choices = Counter(m.groups() for msg in segment if (m := re.fullmatch(
+            r'SIHAI149 NAVY (muster|truce) (gated|other|overlap|additional|inconsistent) (base|factor) country=.+',msg)))
+        for kind,label,receipt in (('muster','战前动员','SIHAI MUSTER own launch observed '),
+                                   ('truce','战后戒备','SIHAI ARM own launch during watch ')):
+            states = Counter()
+            for (source,state,weight),n in choices.items():
+                if source == kind:
+                    states[state] += n
+            if states:
+                factor = sum(choices[kind,key,'factor'] for key in ('overlap','additional'))
+                print(label,'决定时取样',sum(states.values()),'本项不符合且无其他战备依据',states['gated'],
+                      '仅其他依据成立',states['other'],'本项符合且已有其他依据',states['overlap'],
+                      '仅本项使战备成立',states['additional'],'选择器不一致',states['inconsistent'],
+                      '另满足造舰权重 ×1.45 的国家条件',factor,'同期窗口内下水事件',count(receipt),
+                      '。乘数还需匹配舰材，取样不证明预算重算或下单，完工可能来自旧订单。')
         navy = Counter(m[1] for msg in segment if (m := re.fullmatch(
-            r'SIHAI142 NAVY (refresh requested|reason (?:refit|muster|warning|secret|alarm|intel)|'
+            r'SIHAI142 NAVY (refresh requested|reason (?:refit|muster|warning|truce|secret|alarm|intel)|'
             r'waiting (?:no_deal|no_snapshot)|(?:paid|unconfirmed) (?:food|minerals|alloys|unknown))(?: country=.*)?', msg)))
         if navy:
             print('战后请求重算战略',navy['refresh requested'],'次。采购原因按优先级只记第一项，'
-                  '补舰、动员、玩家预警、潜伏者、警报、常规军情',
-                  *(navy['reason '+k] for k in ('refit','muster','warning','secret','alarm','intel')))
+                  '补舰、动员、玩家预警、战后戒备、潜伏者、警报、常规军情',
+                  *(navy['reason '+k] for k in ('refit','muster','warning','truce','secret','alarm','intel')))
             print('贸易减少且材料增加，合金、食物、矿物',
                   *(navy['paid '+k] for k in ('alloys','food','minerals')),
                   '成交标志未证实收支', sum(v for k,v in navy.items() if k.startswith('unconfirmed ')),
@@ -619,6 +640,7 @@ def last_campaign(game, version, edition=None):
             first_master = first_master or date
             last_master = date
         if message.startswith(('SIHAI FRONT entered ', 'SIHAI FRONT national hull lost ', 'SIHAI142 NAVY ', 'SIHAI143 NAVY ',
+                               'SIHAI149 NAVY ', 'SIHAI149 PURCHASE ', 'SIHAI ARM own launch during watch ', 'SIHAI MUSTER own launch observed ',
                                'SIHAI141 STATION ', 'SIHAI141 REFIT ', 'SIHAI139 FOOD ', 'SIHAI139 REFIT ', 'SIHAI137 REFIT ', 'SIHAI137 DEFER ', 'SIHAI REFIT ', 'SIHAI FRONT late launch cleared warning ',
                                'SIHAI85 PEACE ', 'SIHAI PEACE ', 'SIHAI WAR repeated home loss ')):
             war_records.append((date, message))

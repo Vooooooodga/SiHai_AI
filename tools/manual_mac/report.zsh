@@ -177,7 +177,25 @@ END {
   if (/\. SIHAI137 REFIT (build|upgrade) (food|alloys) (eligible|signal_closed|budget_closed)$/)
     refit137[$(NF-2) " " $(NF-1) " " $NF]++
   if (/\. SIHAI139 FOOD basic$/) note132["food139"]++
-  if (/\. SIHAI142 NAVY (refresh requested|reason (refit|muster|warning|secret|alarm|intel)|waiting (no_deal|no_snapshot)|(paid|unconfirmed) (food|minerals|alloys|unknown))( country=.*)?$/) {
+  if (/\. SIHAI149 NAVY (muster|truce) (gated|other|overlap|additional|inconsistent) (base|factor) country=.+$/) {
+    n149=$0
+    sub(/^.*\. SIHAI149 NAVY /,"",n149)
+    split(n149,k149," ")
+    key149="navy149 " k149[1] " "
+    note132[key149 "samples"]++
+    note132[key149 k149[2]]++
+    if ((k149[2]=="overlap" || k149[2]=="additional") && k149[3]=="factor") note132[key149 "factor"]++
+  }
+  if (/\. SIHAI ARM own launch during watch /) note132["navy149 truce launch"]++
+  if (/\. SIHAI149 NAVY refresh truce country=./) note132["navy149 truce refresh"]++
+  if (/\. SIHAI149 PURCHASE (muster|truce|unbound) /) {
+    s149=$0
+    sub(/^.*\. SIHAI149 PURCHASE /,"",s149)
+    split(s149,r149," ")
+    note132["purchase149 " r149[1]]++
+    note132["purchase149"]++
+  }
+  if (/\. SIHAI142 NAVY (refresh requested|reason (refit|muster|warning|truce|secret|alarm|intel)|waiting (no_deal|no_snapshot)|(paid|unconfirmed) (food|minerals|alloys|unknown))( country=.*)?$/) {
     n142=$0
     sub(/^.*\. SIHAI142 NAVY /,"",n142)
     sub(/ country=.*/,"",n142)
@@ -550,8 +568,15 @@ END {
   if (note132["navy143"]) {
     printf "补舰已扣费并收到材料，合金 %d 笔，食物 %d 笔。同国优先期内随后收到同类新舰 %d 次。每笔最多记一次，可能来自更早的订单。\n",note132["navy143 funded alloys"],note132["navy143 funded food"],note132["navy143 received"]
   }
+  for (i149=0;i149<2;i149++) {
+    key149=(i149?"navy149 truce ":"navy149 muster ")
+    if (note132[key149 "samples"])
+      printf "%s决定时取样 %d，战备依据均未满足 %d，仅其他依据成立 %d，本项符合且已有其他依据 %d，仅本项使战备成立 %d，选择器不一致 %d。另满足造舰权重 ×1.45 的国家条件 %d，窗口内下水事件 %d。乘数还需匹配舰材，取样不证明预算重算或下单，完工可能来自旧订单。\n",(i149?"战后戒备":"战前动员"),note132[key149 "samples"],note132[key149 "gated"],note132[key149 "other"],note132[key149 "overlap"],note132[key149 "additional"],note132[key149 "inconsistent"],note132[key149 "factor"],(i149?note132["navy149 truce launch"]:ships)
+  }
+  if (note132["navy149 truce refresh"]) printf "战后戒备请求本国战略重算 %d 次，未确认造舰下单。\n", note132["navy149 truce refresh"]
+  if (note132["purchase149"]) printf "付费采购时目标唯一，战前动员 %d，战后戒备 %d，目标未确认 %d。已计入下方成交，不能重复相加。\n",note132["purchase149 muster"],note132["purchase149 truce"],note132["purchase149 unbound"]
   if (note132["navy142"]) {
-    printf "战后请求战略重算 %d 次。造舰材料采购按第一项原因计，补舰 %d，动员 %d，玩家预警 %d，潜伏者 %d，警报 %d，常规军情 %d。\n",note132["navy142 refresh requested"],note132["navy142 reason refit"],note132["navy142 reason muster"],note132["navy142 reason warning"],note132["navy142 reason secret"],note132["navy142 reason alarm"],note132["navy142 reason intel"]
+    printf "战后请求战略重算 %d 次。造舰材料采购按第一项原因计，补舰 %d，动员 %d，玩家预警 %d，战后戒备 %d，潜伏者 %d，警报 %d，常规军情 %d。\n",note132["navy142 refresh requested"],note132["navy142 reason refit"],note132["navy142 reason muster"],note132["navy142 reason warning"],note132["navy142 reason truce"],note132["navy142 reason secret"],note132["navy142 reason alarm"],note132["navy142 reason intel"]
     printf "贸易减少且材料增加，合金 %d，食物 %d，矿物 %d。收支未证实 %d，观察版无采购前记录 %d，进入采购但未成交 %d。均非造舰订单。\n",note132["navy142 paid alloys"],note132["navy142 paid food"],note132["navy142 paid minerals"],note132["navy142 unknown"],note132["navy142 waiting no_snapshot"],note132["navy142 waiting no_deal"]
   }
   if (note132["station141"]) printf "星堡配装，安全条件未满足 %d，无可核对星堡 %d，请求重选 %d，同站首次读到该类部件 %d，未确认 %d，缺回读 %d。\n",note132["station141 blocked"],note132["station141 no_witness"],note132["station141 issued"],note132["station141 new_part"],note132["station141 unconfirmed"],note132["station141 issued"]-note132["station141 new_part"]-note132["station141 unconfirmed"]

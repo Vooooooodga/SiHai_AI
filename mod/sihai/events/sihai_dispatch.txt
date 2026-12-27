@@ -327,6 +327,7 @@ ship_event = {
             NOT = { has_country_flag = sh_dispatch28_covered }
         }
         sh_refit28_own = { COUNTRY = root.owner }
+        sh_refit68_new_hull = yes
     }
     immediate = {
         owner = {

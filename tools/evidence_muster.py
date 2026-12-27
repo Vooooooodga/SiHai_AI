@@ -49,6 +49,10 @@ _PAIR = {
     'SIHAI98 MUSTER resumed': '复核通过',
     'SIHAI145 MUSTER recent_claim': '动员时有近期宣称记录',
     'SIHAI MUSTER objective': '选定动员目标',
+    'SIHAI ARM ship priority': '战后选择戒备',
+    **{f'SIHAI149 PURCHASE {case} {item}': f'{why}期间为应对该国付费买入{goods}'
+       for case, why in (('muster','战前动员'),('truce','战后戒备'))
+       for item, goods in (('alloys','合金'),('food','食物'),('minerals','矿物'))},
     'SIHAI147 PAIR conquest': '征服战开战',
     'SIHAI147 PAIR total': '全面战争开战',
     'SIHAI147 PAIR proxy': '代理战争开战',
@@ -185,6 +189,10 @@ def report(rows: list[tuple[int, str]]) -> list[str]:
         lines.append(' → '.join(pair)+'　'+'。'.join(parts))
     if invalid:
         lines.append(f'{invalid} 条记录缺少有效国名或双方无法区分，未配对。')
+    unknown=sum(msg.startswith('SIHAI149 PURCHASE unbound ') for _,msg in rows)
+    if unknown or any(tag.startswith('SIHAI149 PURCHASE ') for series in pairs.values() for _,tag in series):
+        lines.append(f'采购按实际扣费、材料增加及同一时刻的目标记录。目标不唯一或已不可查 {unknown} 次。'
+                     '目标是备战对象，不代表交易对手。买入材料不能证明已下单造舰。')
     if lines:
         lines.insert(0, '按发起国 → 目标国核对。单国参战记录不能用来推断对手。国名可能重复或变更。')
         if not pairs:

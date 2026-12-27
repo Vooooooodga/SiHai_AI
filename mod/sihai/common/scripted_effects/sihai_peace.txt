@@ -341,6 +341,13 @@ sh_arm43_prepare = {
             modifier = { factor = 0.65 is_megacorp = yes }
             sh_arm43_commit = yes
             set_timed_country_flag = { flag = sh_arm43_ready days = 120 }
+            # A single re-evaluation after the named bid is visible to
+            # Stellar. This does not issue an order or restart a timer.
+            if = {
+                limit = { sh149_after_truce = yes }
+                run_ai_strategic_data = yes
+                log = "SIHAI149 NAVY refresh truce country=\\[Root.GetName]"
+            }
             log = "SIHAI118 RESULT prepare_priority \\[Root.GetName] / \\[From.GetName]"
             log = "SIHAI ARM ship priority \\[Root.GetName] / \\[From.GetName]"
         }

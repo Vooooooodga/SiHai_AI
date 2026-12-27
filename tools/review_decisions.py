@@ -288,9 +288,9 @@ def main():
     try:
         header,rows,withdrawals = read_campaign(args.log)
         days = args.bid_days
-        if any(s == 'SIHAI COLLECTION 1.1.0 RC16' for _,s in rows):
+        if any(s in ('SIHAI COLLECTION 1.1.0 RC16', 'SIHAI COLLECTION 1.1.0 RC17') for _,s in rows):
             if days not in (None,240):
-                raise ValueError('RC16 的普通提名期限为 240 天')
+                raise ValueError('RC16 和 RC17 的普通提名期限为 240 天')
             days = 240
         print(*header,sep='\n')
         for title, group in [('主状态',stability(rows)), ('计划',plans(rows,withdrawals)),

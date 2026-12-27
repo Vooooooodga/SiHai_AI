@@ -467,6 +467,9 @@ sh_arm43_budget = {
     has_country_flag = sh_arm43_ready
     sh_mode30_civil = yes
     sh_arm43_funds = yes
+    sh_arm149_principal = yes
+}
+sh_arm149_principal = {
     # During the short bid recheck only the named principal and public
     # acts. A different hostile neighbour cannot stand in for that peer.
     any_neighbor_country = {

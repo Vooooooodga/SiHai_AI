@@ -171,7 +171,12 @@ def intel_budgets(stellar):
         w=block(ships,'weight')
         need('category=ships' in compact(ships) and 'stellarai_fleet_readiness_focus=yes' in compact(ships)
              and 'sh_intel123_rearm' not in src,'Review ship budget '+key)
-        extra=''.join('\n        '+line for line in intel_factors())+'\n    '
+        # One short commitment, replacing the routine intelligence multipliers.
+        # A dual-input navy gets the factor once in each actual input budget.
+        currency = {'alloys_expenditure_ships':'alloy','minerals_expenditure_ships':'mineral',
+                    'stellarai_food_routine_ships':'food'}[key]
+        bonus = 'modifier = { factor = 1.45 stellarai_'+currency+'_navy = yes sh149_commit = yes }'
+        extra=''.join('\n        '+line for line in [bonus, *intel_factors()])+'\n    '
         changes[path]=src.replace(ships,ships.replace(w,w[:-1]+extra+'}'))
     return changes
 
@@ -196,7 +201,7 @@ def private_readiness(stellar):
     return {
         **conquest(stellar),
         **intel_budgets(stellar),
-        focus:source.replace(entry,entry+'    sh128_alarm = yes\n    sh132_dispatch = yes\n    sh_mask80_stellar = yes\n    AND = { sh_mask80_route = yes stellarai_managed_empire = yes has_country_flag = sh_w30_ship sh_mode30_muster = yes NOT = { has_country_flag = sh_w30_hold } sh_posture42_hold = no sh_arm43_funds = yes sh_w30_ready = yes }\n',1),
+        focus:source.replace(entry,entry+'    sh128_alarm = yes\n    sh132_dispatch = yes\n    sh_mask80_stellar = yes\n    sh149_muster = yes\n    sh149_after_truce = yes\n',1),
         'common/scripted_triggers/sihai_mask80_route.txt':"""# Additional route into Stellar's single peacetime priority, never a second readiness factor.
 # A still-valid warning from the same human ally can use that same selector.
 # Check the short grant before the expensive checks. Never open a second purse.
@@ -205,6 +210,46 @@ sh132_dispatch = {
     stellarai_managed_empire = yes
     sh_mask80_route = yes
     sh_dispatch28_budget = yes
+}
+# The ship budget and the actual material purchase use the same decision.
+# Inline the outer posture test to stay within the trigger nesting limit.
+sh149_muster = {
+    has_country_flag = sh_w30_ship
+    is_same_value = root
+    NOT = { has_country_flag = sh_w30_hold }
+    sh_mode30_muster = yes
+    stellarai_managed_empire = yes
+    sh_mask80_route = yes
+    NOT = { AND = {
+        OR = {
+            has_country_flag = sh_posture42_hold
+            AND = { has_country_flag = sh_posture42_prepare sh_war76_prepared = no }
+        }
+        sh_adopt65_changed = no
+        sh_posture42_can_hold = yes
+    } }
+    sh_w30_ready = yes
+    sh_arm43_funds = yes
+    sh_w30_target_valid = yes
+}
+# Only the original, still hostile neighbour after the truce. The existing
+# 120-day bid ends at the first qualifying launch, even for an old order.
+sh149_after_truce = {
+    has_country_flag = sh_arm43_ready
+    is_same_value = root
+    is_subject = no
+    NOR = { has_country_flag = sh_refit28_build has_country_flag = sh_refit28_upgrade }
+    stellarai_managed_empire = yes
+    sh_mask80_route = yes
+    sh_yard_alternative = yes
+    sh_arm43_budget = yes
+}
+sh149_commit = {
+    OR = { sh149_muster = yes sh149_after_truce = yes }
+    sh128_alarm = no
+    sh132_dispatch = no
+    sh_mask80_stellar = no
+    stellarai_war_fleet_push = no
 }
 sh_intel123_rearm = {
     has_country_flag = sh_any_assessment
@@ -273,6 +318,8 @@ sh128_ship_bias = {
     sh_intel123_rearm = yes
     sh128_alarm = no
     sh132_dispatch = no
+    sh149_muster = no
+    sh149_after_truce = no
     # Ordinary military preference yields to a financial pause. The separate
     # same-neighbour alarm and an authenticated allied dispatch stay intact.
     NOT = { has_country_flag = sh_w30_hold }

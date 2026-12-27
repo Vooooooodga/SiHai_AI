@@ -244,7 +244,20 @@ def check_fleet_evidence(route, budgets):
              'prev = { OR = { has_country_flag = sh_incoming_claim@prev AND = { '
              'has_country_flag = sh_hurt28_invaded@prev NOT = { has_country_flag = sh_hurt28_relief@prev }')
     contains(one(route,'sh128_ship_bias'), 'sh_intel123_rearm = yes', 'sh128_alarm = no', 'sh132_dispatch = no',
+             'sh149_muster = no sh149_after_truce = no',
              'NOT = { has_country_flag = sh_w30_hold }', 'sh_posture42_hold = no')
+    hold=compact(one(source(CORE,'common/scripted_triggers/sihai_plan.txt'),'sh_posture42_hold'))
+    need(compact(one(route,'sh149_muster')) == 'has_country_flag = sh_w30_ship is_same_value = root '
+         'NOT = { has_country_flag = sh_w30_hold } sh_mode30_muster = yes stellarai_managed_empire = yes '
+         'sh_mask80_route = yes NOT = { AND = { '+hold+' } } sh_w30_ready = yes sh_arm43_funds = yes '
+         'sh_w30_target_valid = yes', 'Check current war target, receipts and fiscal pause')
+    need(compact(one(route,'sh149_after_truce')) == 'has_country_flag = sh_arm43_ready is_same_value = root '
+         'is_subject = no NOR = { has_country_flag = sh_refit28_build has_country_flag = sh_refit28_upgrade } '
+         'stellarai_managed_empire = yes sh_mask80_route = yes sh_yard_alternative = yes '
+         'sh_arm43_budget = yes', 'Check the named former enemy and current production capacity')
+    need(compact(one(route,'sh149_commit')) == 'OR = { sh149_muster = yes sh149_after_truce = yes } '
+         'sh128_alarm = no sh132_dispatch = no sh_mask80_stellar = no stellarai_war_fleet_push = no',
+         'Repeated or conflicting peacetime pressure')
     need(compact(one(route,'sh132_dispatch')) == 'has_country_flag = sh_dispatch28_fund '
          'stellarai_managed_empire = yes sh_mask80_route = yes sh_dispatch28_budget = yes',
          'Check temporary priority after an allied warning')
@@ -260,6 +273,12 @@ def check_fleet_evidence(route, budgets):
         body = masked(budgets[BUDGET+'/'+leaf+'.txt'])
         ships = one(body, key)
         weight = one(ships, 'weight')
+        currency = {'alloys_expenditure_ships':'alloy','minerals_expenditure_ships':'mineral',
+                    'stellarai_food_routine_ships':'food'}[key]
+        intent = [compact(b) for name,b in top(weight) if name == 'modifier' and 'sh149_' in b]
+        need(body.count('sh149_') == 1 and intent ==
+             [f'factor = 1.45 stellarai_{currency}_navy = yes sh149_commit = yes'],
+             'Check one commitment on each applicable ship input '+key)
         factors = [compact(b) for name,b in top(weight) if name == 'modifier' and 'sh128_' in b]
         need(body.count('sh128_ship_bias') == 5
              and [b.split()[:3] for b in factors] == [['factor', '=', value]
@@ -345,11 +364,11 @@ def check_private(entries,order):
     need(consumers==['local_3610149307','sihai_local80'],'Unexpected Stellar trigger provider')
     raw=entries['mod/local_3610149307/'+FOCUS].decode('utf-8-sig').replace('\r\n','\n')
     private=entries['mod/sihai_local80/'+FOCUS].decode()
-    insert='    sh128_alarm = yes\n    sh132_dispatch = yes\n    sh_mask80_stellar = yes\n    AND = { sh_mask80_route = yes stellarai_managed_empire = yes has_country_flag = sh_w30_ship sh_mode30_muster = yes NOT = { has_country_flag = sh_w30_hold } sh_posture42_hold = no sh_arm43_funds = yes sh_w30_ready = yes }\n'
+    insert='    sh128_alarm = yes\n    sh132_dispatch = yes\n    sh_mask80_stellar = yes\n    sh149_muster = yes\n    sh149_after_truce = yes\n'
     need(private.count(insert)==1 and private.replace(insert,'')==raw,
          'Changed a Stellar rule outside peacetime readiness')
     need(compact(one(one(masked(private),'stellarai_fleet_readiness_focus'),'OR'))==
-         'sh128_alarm = yes sh132_dispatch = yes sh_mask80_stellar = yes AND = { sh_mask80_route = yes stellarai_managed_empire = yes has_country_flag = sh_w30_ship sh_mode30_muster = yes NOT = { has_country_flag = sh_w30_hold } sh_posture42_hold = no sh_arm43_funds = yes sh_w30_ready = yes } stellarai_opportunity_ready = yes '
+         'sh128_alarm = yes sh132_dispatch = yes sh_mask80_stellar = yes sh149_muster = yes sh149_after_truce = yes stellarai_opportunity_ready = yes '
          'stellarai_science_lead_fleet_conversion = yes stellarai_should_rebuild_fleet = yes',
          'Check private budget dispatch')
     from prepare_war94 import GOALS, GATE, check_war_files

@@ -15,7 +15,7 @@ from stage_collection79 import stage
 
 NAME = 'sihai_collection_462'
 LABEL = '四海 AI · 本地合集（单机）'
-EDITION = '1.1.0 RC16'
+EDITION = '1.1.0 RC17'
 
 
 def mark_collection(rel, raw, version):
@@ -84,7 +84,13 @@ def check_owners(base):
     need('sh_stellar_owner89' not in triggers
          and unique('sh_policy36_production').startswith('always=no')
          and unique('sh_industry_room').startswith('always=no')
-         and 'stellarai_managed_empire=yes' in unique('stellarai_fleet_readiness_focus')
+         and all(name+'=yes' in unique('stellarai_fleet_readiness_focus')
+                 and 'stellarai_managed_empire=yes' in unique(name)
+                 and 'sh_mask80_route=yes' in unique(name)
+                 for name in ('sh149_muster','sh149_after_truce'))
+         and 'sh_arm43_budget=yes' in unique('sh149_after_truce')
+         and 'sh_w30_target_valid=yes' in unique('sh149_muster')
+         and 'OR={sh149_muster=yessh149_after_truce=yes}' in unique('sh149_commit')
          and 'stellarai_war_economy_sustainable=yes' in unique('sh_mask80_route'),
          '经济或秘密备战接口异常')
     need(unique('shv91_route') == 'always=yes', '附庸接口异常')

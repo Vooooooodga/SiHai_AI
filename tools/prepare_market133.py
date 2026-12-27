@@ -195,7 +195,9 @@ def committed_lots(body, root):
    }
    else_if = {
     limit = {
-     check_variable = { which = sh142_bid value = 2 }
+     # A small navy must already have more than 450 alloys to commit.
+     # Use one 100-unit margin for either decision. Never add both.
+     OR = { check_variable = { which = sh142_bid value = 2 } check_variable = { which = sh142_bid value = 4 } }
      stellarai_alloy_navy = yes stellarai_food_navy = no
     }
     set_variable = { which = stellarai_market_buffer value = 550 }
@@ -228,9 +230,9 @@ def ship_market(root):
     # variable never carries authorization across a monthly tick.
     motives = (
         ('refit', 'OR = { sh135_build_alloys = yes sh135_build_food = yes }'),
-        ('muster', 'has_country_flag = sh_w30_ship sh_mode30_muster = yes NOT = { has_country_flag = sh_w30_hold } '
-         'sh_posture42_hold = no sh_arm43_funds = yes sh_w30_ready = yes sh_w30_target_valid = yes'),
+        ('muster', 'sh149_muster = yes'),
         ('warning', 'sh132_dispatch = yes'),
+        ('truce', 'sh149_after_truce = yes'),
         ('secret', 'sh_mask80_stellar = yes'),
         ('alarm', 'sh128_alarm = yes'),
         ('intel', 'sh128_ship_bias = yes'),
@@ -254,6 +256,7 @@ def ship_market(root):
     has_country_flag = sh_refit28_build
     has_country_flag = sh_w30_ship
     has_country_flag = sh_dispatch28_fund
+    has_country_flag = sh_arm43_ready
     has_country_flag = sh_mask80_cast
     AND = { has_country_flag = sh_any_assessment is_militarist = yes }
    }
@@ -333,7 +336,17 @@ def verify(base, root):
          'stellarai_run_monthly_market=yes' in worker.split('id=stellarai_commitment.906',1)[1].split('country_event={',1)[0],
          '请复核月度市场调用')
     folder = 'common/inline_scripts/stellarai/market_'
-    need(read(base, NAVAL) == ship_market(root), '舰船材料采购被覆盖')
+    naval = read(base, NAVAL)
+    need(naval == ship_market(root), '舰船材料采购被覆盖')
+    gates = compact(naval)
+    need('has_country_flag=sh_dispatch28_fundhas_country_flag=sh_arm43_ready' in gates
+         and 'limit={sh149_muster=yes}set_variable={which=sh142_bidvalue=2}' in gates
+         and 'limit={sh149_after_truce=yes}set_variable={which=sh142_bidvalue=4}' in gates
+         and 'OR={check_variable={which=sh142_bidvalue=2}check_variable={which=sh142_bidvalue=4}}'
+             'stellarai_alloy_navy=yesstellarai_food_navy=no}set_variable={which=stellarai_market_buffervalue=550}' in gates
+         and re.findall(r'log = "SIHAI142 NAVY reason (\w+)"', naval) ==
+         ['refit', 'muster', 'warning', 'truce', 'secret', 'alarm', 'intel'],
+         '请复核动员、盟友预警和战后警戒的舰材采购次序')
     book = read(base, MARKET)
     need(compact(book).count(SHIP_BUY+'=yes') == 1 and
          compact(block(book, 'stellarai_market_refill_buffers')).endswith(

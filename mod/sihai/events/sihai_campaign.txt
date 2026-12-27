@@ -596,6 +596,7 @@ ship_event = {
             sh_mask45_build = yes
         }
         sh_refit28_own = { COUNTRY = root.owner }
+        sh_refit68_new_hull = yes
     }
     immediate = {
         owner = {
