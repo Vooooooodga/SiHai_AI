@@ -25,10 +25,17 @@ sh151_seek_relief = {
         limit = { sh151_needs_relief = yes sh151_may_request = yes }
         random_relation = {
             limit = { sh151_nomad_contact = yes }
-            # Only a previous hire observed in our own defence counts.
+            # Joining and fighting on our territory are distinct, never stacked.
             weights = {
                 base = 1
-                modifier = { factor = 2 root = { has_country_flag = sh151_prior_service@prev } }
+                modifier = { factor = 2 root = { has_country_flag = sh157_fought@prev } }
+                modifier = {
+                    factor = 1.25
+                    root = {
+                        has_country_flag = sh151_prior_service@prev
+                        NOT = { has_country_flag = sh157_fought@prev }
+                    }
+                }
             }
             save_event_target_as = sh151_nomad
             root = {
@@ -50,6 +57,7 @@ sh151_seek_relief = {
                     }
                     set_timed_country_flag = { flag = sh151_relief_live days = 1800 }
                     set_timed_country_flag = { flag = sh151_operator@prev days = 1980 }
+                    set_timed_country_flag = { flag = sh157_watch@prev days = 1800 }
                     set_timed_country_flag = { flag = sh151_followup days = 1980 }
                     every_war = { set_timed_war_flag = { flag = sh151_relief_war@root days = 1800 } }
                     log = "SIHAI151 RELIEF issued issuer=\\[Root.GetName] operator=\\[event_target:sh151_nomad.GetName]"

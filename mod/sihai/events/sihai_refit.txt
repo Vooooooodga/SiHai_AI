@@ -331,6 +331,9 @@ country_event = {
                             NOT = { has_country_flag = sh_refit141_pair }
                             count_owned_fleet = { count = 1 limit = { sh156_original = yes } }
                         }
+                        # The next review can occur 361 days after re-entry.
+                        # Both home markers must expire first. Longer hull
+                        # watches still record deliveries without a merge.
                         set_timed_country_flag = { flag = sh156_accept days = 300 }
                         every_owned_fleet = {
                             limit = { sh156_original = yes }
@@ -506,7 +509,14 @@ ship_event = {
                     set_timed_country_flag = { flag = sh156_pending days = 15 }
                     set_timed_country_flag = { flag = sh156_new@root days = 44 }
                     root = { set_timed_ship_flag = { flag = sh156_new@root.owner days = 44 } }
-                    root.fleet = { set_timed_fleet_flag = { flag = sh156_launch@root.owner days = 15 } }
+                    # Observe every eligible delivery, but do not redirect a
+                    # fleet that was already assigned and later became idle.
+                    root.fleet = {
+                        if = {
+                            limit = { sh156_launch_free = yes }
+                            set_timed_fleet_flag = { flag = sh156_launch@root.owner days = 15 }
+                        }
+                    }
                     country_event = { id = sihaiwater.7156 days = 10 }
                     log = "SIHAI156 JOIN delivery country=[This.GetName] hull=[Root.GetName]"
                 }

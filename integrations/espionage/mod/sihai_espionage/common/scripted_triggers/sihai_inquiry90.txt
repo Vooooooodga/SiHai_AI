@@ -11,6 +11,10 @@ sh90_inquiry = {
         sh_inquiry_payback = yes
     }
     sh78_funded = yes
+    # A committed target or active project may still need intelligence.
+    # Keep shortfalls and unresolved production failures ahead of inquiries.
+    sh_d35_hold = no
+    sh_mode30_inputs = no
     has_monthly_income = { resource = influence value > 0 }
     NOT = { sh_grant28_native = { SELF = root } }
     NOR = {

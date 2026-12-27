@@ -26,9 +26,6 @@ country_event = {
                 }
                 weights = {
                     base = 1
-                    # Keep growing networks eligible without giving an
-                    # immature inquiry the same priority as a usable one.
-                    modifier = { factor = 0.25 OR = { is_spynetwork_level < 10 has_available_spy_power < 10 } }
                     modifier = { sh78_muster = yes factor = 4 }
                     modifier = { factor = 2 owner = { OR = { has_rival = prev.target has_country_flag = sh_incoming_claim@prev.target } } }
                     modifier = { factor = 1.5 owner = { has_stale_intel = { who = prev.target intel = relative_fleet } } }

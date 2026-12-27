@@ -1199,7 +1199,7 @@ def check_reports(base, local, events, links, ids, docs):
         expect(rule.startswith(prefix) and all(rule.count(field+' = ') == 1 for field in ('resource','category','type')),
                'Review diplomatic authority '+key)
         if key == 'sihai_inquiry_reserve':
-            expect(gate.endswith('sh_mode30_civil = yes OR = { sh_inquiry_envelope = yes sh90_inquiry = yes }'),
+            expect(gate.endswith('OR = { AND = { sh_mode30_civil = yes sh_inquiry_envelope = yes } sh90_inquiry = yes }'),
                    'Review inquiry eligibility')
         else:
             expect(gate.startswith('has_global_flag = sh_runtime40_ready sh_mode30_build = yes sh_active = yes '
@@ -2481,9 +2481,27 @@ def check_reports(base, local, events, links, ids, docs):
            'is_subject = no','count_war = { count = 1 limit = { always = yes } }',
            'has_country_flag = sh151_unverified_cost','has_resource = { type = trade amount >= 12000 }',
            'count_issued_contracts = 0','can_issue_contracts_trigger = yes')
+    pieces(triggers['sh151_nomad_contact'], 'NOR = { has_event_chain = contract_join_war_chain is_at_war_with = root')
     pieces(effects['sh151_seek_relief'],'sh151_needs_relief = yes sh151_may_request = yes',
-           'factor = 2 root = { has_country_flag = sh151_prior_service@prev }',
+           'factor = 2 root = { has_country_flag = sh157_fought@prev }',
+           'factor = 1.25 root = { has_country_flag = sh151_prior_service@prev NOT = { has_country_flag = sh157_fought@prev }',
+           'flag = sh157_watch@prev days = 1800',
            'has_country_flag = join_war_contract_active any_issued_mission = { is_mission_type = contract_join_war }')
+    pieces(triggers['sh157_relief_seen'],
+           'has_country_flag = sh157_watch@$OPERATOR$ has_country_flag = sh151_operator@$OPERATOR$ has_country_flag = hired_nomad_merc@$OPERATOR$',
+           'sh_refit28_national = { COUNTRY = $OPERATOR$ } is_cloaked = no is_in_sensor_range_of_country = prev',
+           'is_controlled_by = $ENEMY$ is_cloaked = no is_in_sensor_range_of_country = prev',
+           'has_war_flag = sh151_relief_war@prev exists = defender defender = { is_same_value = prevprev }',
+           'is_war_participant = { who = $OPERATOR$ side = defenders } is_war_participant = { who = $ENEMY$ side = attackers }')
+    expect(('on_entering_battle','sihaiwater.7104') in links and ids['sihaiwater.7104']=='country_event',
+           'Missing the defensive hire combat callback')
+    pieces(bodies[7104], 'is_at_war_with = from exists = fromfrom.solar_system.owner',
+           'fromfromfrom.solar_system = { is_same_value = fromfrom.solar_system }',
+           'immediate = { fromfrom.solar_system.owner = { if =',
+           'OPERATOR = root ENEMY = from FLEET = fromfrom OPPOSING = fromfromfrom } } remove_country_flag = sh157_watch@root',
+           'OPERATOR = from ENEMY = root FLEET = fromfromfrom OPPOSING = fromfrom } } remove_country_flag = sh157_watch@from',
+           'flag = sh157_fought@root days = 3600', 'flag = sh157_fought@from days = 3600')
+    expect('sh157_fought' not in effects['sh151_review_relief'], 'Joining a war cannot certify a fleet encounter')
     pieces(effects['sh151_review_relief'],'has_war_flag = sh151_relief_war@root } every_defender =',
            'has_country_flag = sh151_operator@prev has_country_flag = hired_nomad_merc@prev',
            'flag = sh151_prior_service@prev days = 3600')
@@ -2580,6 +2598,8 @@ def check_reports(base, local, events, links, ids, docs):
            'flag = sh156_new@root.owner days = 44','flag = sh156_launch@root.owner days = 15',
            'country_event = { id = sihaiwater.7156 days = 10 }')
     pieces(bodies[285],'remove_country_flag = sh156_accept remove_country_flag = sh156_pending')
+    pieces(bodies[283], 'root.fleet = { if = { limit = { sh156_launch_free = yes } set_timed_fleet_flag = { flag = sh156_launch@root.owner days = 15 } } }')
+    pieces(triggers['sh156_launch_free'], 'num_ships = 1 NOT = { exists = leader } is_fleet_idle = yes has_auto_move_target = no')
     pieces(triggers['sh156_home'],'has_fleet_flag = sh156_home@root root = { has_country_flag = sh156_home@prev } sh_refit28_national = { COUNTRY = root }')
     pieces(triggers['sh156_new_ship'],'has_ship_flag = sh156_new@root root = { has_country_flag = sh156_new@prev } sh_refit28_own = { COUNTRY = root }')
     pieces(triggers['sh156_idle'],'sh_sortie28_available = yes is_garrison = no is_designable = yes fleet_size > 0')

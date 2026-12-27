@@ -275,10 +275,27 @@ def check_fleet_evidence(route, budgets):
         weight = one(ships, 'weight')
         currency = {'alloys_expenditure_ships':'alloy','minerals_expenditure_ships':'mineral',
                     'stellarai_food_routine_ships':'food'}[key]
-        intent = [compact(b) for name,b in top(weight) if name == 'modifier' and 'sh149_' in b]
-        need(body.count('sh149_') == 1 and intent ==
+        intent = [compact(b) for name,b in top(weight) if name == 'modifier' and 'sh149_commit' in b]
+        discounts = 3 if currency == 'alloy' else 0
+        need(body.count('sh149_') == 1 + discounts and intent ==
              [f'factor = 1.45 stellarai_{currency}_navy = yes sh149_commit = yes'],
              'Check one commitment on each applicable ship input '+key)
+        if discounts:
+            expansion = [compact(b) for name,b in top(weight)
+                         if name == 'modifier' and 'stellarai_expansion_phase' in b]
+            end = (' NAND = { stellarai_alloy_navy = yes sh149_muster = yes } '
+                   'NOT = { stellarai_opportunity_ready = yes }')
+            need(expansion == [
+                'factor = @stellarai_expansion_ship_factor stellarai_expansion_phase = yes '
+                'is_machine_empire = no NOT = { stellarai_militant_pressure = yes }'+end,
+                'factor = @stellarai_expansion_machine_ship_factor stellarai_expansion_phase = yes '
+                'is_machine_empire = yes NOT = { has_valid_civic = civic_machine_terminator } '
+                'NOT = { stellarai_militant_pressure = yes }'+end,
+                'factor = @stellarai_expansion_militant_ship_factor stellarai_expansion_phase = yes '
+                'OR = { has_valid_civic = civic_machine_terminator stellarai_militant_pressure = yes }'+end,
+            ], 'Review the three alloy ship discounts during a verified muster')
+            contains(weight, 'factor = @stellarai_crisis_ship_factor is_at_war = no stellarai_economic_crisis = yes',
+                     'factor = @stellarai_energy_critical_ship_factor stellarai_energy_critical = yes')
         factors = [compact(b) for name,b in top(weight) if name == 'modifier' and 'sh128_' in b]
         need(body.count('sh128_ship_bias') == 5
              and [b.split()[:3] for b in factors] == [['factor', '=', value]

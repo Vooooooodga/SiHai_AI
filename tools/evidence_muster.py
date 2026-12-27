@@ -243,17 +243,25 @@ def report(rows: list[tuple[int, str]]) -> list[str]:
                      f'无法绑定的买前或成交记录 {unmatched} 条。付费后复核通过 {pending["resumed"]}，'
                      f'被打断 {pending["preempted"]}，目标不再合格 {pending["invalid"]}，'
                      f'仍未准备好 {pending["unready"]}。不计入正式动员付款，未到复核日或失联可能缺少结果。')
+    exemptions = defaultdict(Counter)
     relief = Counter()
     for _, msg in rows:
+        sampled = re.fullmatch(r'SIHAI157 MUSTER (ordinary|machine|militant) country=(.+)',msg)
+        if sampled and _valid(sampled[2]):
+            exemptions[sampled[2]][sampled[1]] += 1
         match = re.fullmatch(r'SIHAI151 RELIEF ([a-z0-9_]+) issuer=.+',msg)
         if match:
             relief[match[1]] += 1
+    for country, kinds in sorted(exemptions.items()):
+        lines.append(f'{country} 动员时符合取消扩张降权的条件，普通 {kinds["ordinary"]}、'
+                     f'智械 {kinds["machine"]}、强硬 {kinds["militant"]} 次。未由此确认重算、花费或订单。')
     if relief:
         lines.append(f'游牧援军，防御战损记录 {relief["loss"]} 条，申请 {relief["request"]}，'
                      f'已发布 {relief["issued"]}，发布未确认 {relief["issue_unknown"]}。'
                      f'同次贸易库存减少一万 {relief["trade_delta_minus_10000"]}，扣费未确认 {relief["cost_unknown"]}。'
                      f'确认受雇并加入原防守方 {relief["hired_and_joined"]}，结束未确认 {relief["ended_unconfirmed"]}，'
-                     f'观察到多场战争并存 {relief["additional_war"]}。不代表舰队已抵达或开火。')
+                     f'观察到多场战争并存 {relief["additional_war"]}，本土目击受雇舰队对原战敌方接战 {relief["home_battle"]}。'
+                     '接战和季度参战记录分别计数，未目击不等于未出兵。')
     if lines:
         lines.insert(0, '按发起国 → 目标国核对。单国参战记录不能用来推断对手。国名可能重复或变更。')
         if not pairs:

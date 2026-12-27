@@ -227,10 +227,13 @@ sh79_same = {
     sh79_interest = { PEER = $PEER$ }
 }
 
-# Already staffed, including a network not yet strong enough to spend.
+# A posted envoy alone cannot justify spending the annual nomination.
+# Growing networks stay eligible for the next quarterly review.
 sh79_staffed = {
     sh_probe28_station = yes
     is_running_espionage_operation = no
+    is_spynetwork_level >= 10
+    has_available_spy_power >= 10
     owner = {
         # Staffed disputes stay in sh78_probe. Watched neighbours are
         # excluded there, so only verification can use that exception.

@@ -189,6 +189,7 @@ END {
   }
   if (/\. SIHAI ARM own launch during watch /) note132["navy149 truce launch"]++
   if (/\. SIHAI149 NAVY refresh truce country=./) note132["navy149 truce refresh"]++
+  if (/\. SIHAI157 MUSTER (ordinary|machine|militant) country=./) note132["muster157"]++
   if (/\. SIHAI155 READ (intel|commit|refit)_[a-z0-9_]+ country=./) readBudget155++
   if (/\. SIHAI155 READ share_[a-z0-9_]+ country=./) readRatio155++
   if (/\. SIHAI155 READ min_[a-z0-9_]+ country=./) readMin155++
@@ -616,13 +617,14 @@ END {
       printf "%s决定时取样 %d，战备依据均未满足 %d，仅其他依据成立 %d，本项符合且已有其他依据 %d，仅本项使战备成立 %d，选择器不一致 %d。另满足造舰权重 ×1.45 的国家条件 %d，窗口内下水事件 %d。乘数还需匹配舰材，取样不证明预算重算或下单，完工可能来自旧订单。\n",(i149?"战后戒备":"战前动员"),note132[key149 "samples"],note132[key149 "gated"],note132[key149 "other"],note132[key149 "overlap"],note132[key149 "additional"],note132[key149 "inconsistent"],note132[key149 "factor"],(i149?note132["navy149 truce launch"]:ships)
   }
   if (note132["navy149 truce refresh"]) printf "战后戒备请求本国战略重算 %d 次，未确认造舰下单。\n", note132["navy149 truce refresh"]
+  if (note132["muster157"]) printf "动员时符合取消扩张期合金造舰降权的条件 %d 次，不能证明实际下单。\n", note132["muster157"]
   if (note132["purchase149"]) printf "付费采购时目标唯一，战前动员 %d，战后戒备 %d，目标未确认 %d。已计入下方成交，不能重复相加。\n",note132["purchase149 muster"],note132["purchase149 truce"],note132["purchase149 unbound"]
   for (i150=0;i150<2;i150++) {
     key150=i150?"delivery150 truce":"delivery150 muster"
     if (note132[key150]) printf "%s首艘合格军舰交付，已确认同目标采购在先 %d，未见本次专项采购凭据 %d，状态或付款存疑 %d，无法绑定 %d。可能是旧订单，不推断下单或归队。\n",(i150?"战后戒备":"战前动员"),note132[key150 " after_payment"],note132[key150 " no_receipt"],note132[key150 " uncertain"],note132[key150 " unbound"]
   }
   if (note132["relief151"]) {
-    printf "游牧援军申请 %d，确认发布 %d，发布未确认 %d，即时贸易库存减少一万 %d，费用未确认 %d。受雇并加入原防守方 %d，结束未确认 %d。未核对是否抵达战场。\n",note132["relief151 request"],note132["relief151 issued"],note132["relief151 issue_unknown"],note132["relief151 trade_delta_minus_10000"],note132["relief151 cost_unknown"],note132["relief151 hired_and_joined"],note132["relief151 ended_unconfirmed"]
+    printf "游牧援军申请 %d，确认发布 %d，发布未确认 %d，即时贸易库存减少一万 %d，费用未确认 %d。受雇并加入原防守方 %d，结束未确认 %d。本土目击受雇舰队对原战敌方接战 %d，未目击不等于未出兵。\n",note132["relief151 request"],note132["relief151 issued"],note132["relief151 issue_unknown"],note132["relief151 trade_delta_minus_10000"],note132["relief151 cost_unknown"],note132["relief151 hired_and_joined"],note132["relief151 ended_unconfirmed"],note132["relief151 home_battle"]
   }
   if (note132["frontier150 additional"] + note132["frontier150 existing"]) {
     printf "已抽中的邻国依靠边疆利益才合格 %d 次，原条件已合格 %d 次。选中不代表动员或开战。\n",note132["frontier150 additional"],note132["frontier150 existing"]

@@ -166,12 +166,42 @@ sh156_new_ship = {
 sh156_returned = {
     any_owned_fleet = { sh156_home = yes any_owned_ship = { sh156_new_ship = yes } }
 }
+# Fleet scope during on_ship_built. ROOT is the new ship here, so the
+# country-rooted sortie checks must wait for the day-ten review.
+sh156_launch_free = {
+    num_ships = 1
+    NOT = { exists = leader }
+    is_fleet_idle = yes
+    has_auto_move_target = no
+    is_garrison = no
+    is_in_combat = no
+    is_upgrading = no
+    is_being_repaired = no
+    NOR = {
+        sh_refit28_command = yes
+        has_fleet_order = repair_fleet_order
+        has_fleet_order = return_fleet_order
+        has_fleet_order = merge_fleet_order
+        has_fleet_order = follow_order
+        has_fleet_order = evade_hostiles_order
+        has_fleet_order = move_to_system_point_order
+        has_fleet_order = orbit_planet_order
+        has_fleet_order = jumpdrive_order
+        has_fleet_order = use_bypass_order
+    }
+}
 sh156_idle = {
     sh_sortie28_available = yes
     is_garrison = no
     is_designable = yes
     fleet_size > 0
-    NOT = { has_fleet_order = evade_hostiles_order }
+    NOR = {
+        has_fleet_order = evade_hostiles_order
+        has_fleet_order = move_to_system_point_order
+        has_fleet_order = orbit_planet_order
+        has_fleet_order = jumpdrive_order
+        has_fleet_order = use_bypass_order
+    }
 }
 sh156_singleton = {
     has_fleet_flag = sh156_launch@root

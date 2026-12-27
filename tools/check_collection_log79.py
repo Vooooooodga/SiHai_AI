@@ -124,6 +124,8 @@ def report_war_windows(records, start, last):
             print('星堡配装，安全条件未满足',stations['blocked'],'无可核对星堡',stations['no_witness'],
                   '请求重选',stations['issued'],'同站首次读到该类部件',stations['new_part'],
                   '未确认',stations['unconfirmed'],'缺回读',stations['issued']-stations['new_part']-stations['unconfirmed'])
+        if count('SIHAI157 MUSTER '):
+            print('动员取样时符合取消扩张期合金造舰降权条件', count('SIHAI157 MUSTER '), '次，未据此确认预算重算。')
         if count('SIHAI149 NAVY refresh truce country='):
             print('战后戒备请求本国战略重算', count('SIHAI149 NAVY refresh truce country='), '次，未确认造舰下单。')
         if count('SIHAI149 PURCHASE '):
@@ -150,7 +152,8 @@ def report_war_windows(records, start, last):
             print('防御援军，本段战损记录',relief['loss'],'申请',relief['request'],'已发布',relief['issued'],
                   '发布未确认',relief['issue_unknown'],'即时贸易库存减少一万',relief['trade_delta_minus_10000'],
                   '费用未确认',relief['cost_unknown'],'受雇并在原战防守方',relief['hired_and_joined'],
-                  '结束未确认',relief['ended_unconfirmed'],'。各步按发生时间计数，可能跨段，不代表舰队抵达。')
+                  '结束未确认',relief['ended_unconfirmed'],'本土目击受雇舰队接战',relief['home_battle'],
+                  '。各步按发生时间计数，可能跨段。未目击不等于未出兵。')
         extra, existing = (count('SIHAI150 FRONTIER '+key+' ') for key in ('additional','existing'))
         if extra or existing:
             print('已选中的邻国依靠边疆利益才合格',extra,'次，原条件已合格',existing,'次。选中后仍需表决。')
@@ -708,7 +711,7 @@ def last_campaign(game, version, edition=None):
             first_master = first_master or date
             last_master = date
         if message.startswith(('SIHAI156 JOIN ', 'SIHAI156 REFIT ', 'SIHAI FRONT entered ', 'SIHAI FRONT national hull lost ', 'SIHAI142 NAVY ', 'SIHAI143 NAVY ',
-                               'SIHAI155 READ ', 'SIHAI152 REFIT ', 'SIHAI153 ', 'SIHAI151 RELIEF ', 'SIHAI149 NAVY ', 'SIHAI149 PURCHASE ', 'SIHAI150 DELIVERY ', 'SIHAI150 PREFLIGHT ', 'SIHAI150 FRONTIER ', 'SIHAI ARM own launch during watch ', 'SIHAI MUSTER own launch observed ',
+                               'SIHAI157 MUSTER ', 'SIHAI155 READ ', 'SIHAI152 REFIT ', 'SIHAI153 ', 'SIHAI151 RELIEF ', 'SIHAI149 NAVY ', 'SIHAI149 PURCHASE ', 'SIHAI150 DELIVERY ', 'SIHAI150 PREFLIGHT ', 'SIHAI150 FRONTIER ', 'SIHAI ARM own launch during watch ', 'SIHAI MUSTER own launch observed ',
                                'SIHAI141 STATION ', 'SIHAI141 REFIT ', 'SIHAI139 FOOD ', 'SIHAI139 REFIT ', 'SIHAI137 REFIT ', 'SIHAI137 DEFER ', 'SIHAI REFIT ', 'SIHAI FRONT late launch cleared warning ',
                                'SIHAI85 PEACE ', 'SIHAI PEACE ', 'SIHAI WAR repeated home loss ')):
             war_records.append((date, message))

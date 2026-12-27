@@ -188,6 +188,8 @@ def check_muster(core, adapter):
     expect(interest,'NOT = { has_country_flag = sh130_pause_fleet@$PEER$ }')
     expect(section(adapter,partner_path,'sh79_same'),'sh79_interest = { PEER = $PEER$ }')
     expect(section(adapter,partner_path,'sh79_staffed'),
+           'sh_probe28_station = yes is_running_espionage_operation = no '
+           'is_spynetwork_level >= 10 has_available_spy_power >= 10 owner = {',
            'OR = { has_country_flag = sh_watch79@prev.target NOR = { has_country_flag = sh_incoming_claim@prev.target '
            'has_claim = prev.target has_rival = prev.target } } sh79_clear = yes sh79_interest = { PEER = prev.target }')
     expect(gate('pair'),'has_country_flag = sh_watch79@prev.target')
@@ -222,8 +224,8 @@ def check_inquiry_budget(game, core, adapter):
             if re.search(r'\bcategory\s*=\s*operations\b',b)]
     grant=load(core,'common/ai_budget/sihai_funding.txt','sihai_inquiry_reserve')
     if (grants!=['sihai_inquiry_reserve'] or
-            'potential = { has_global_flag = sh_runtime40_ready sh_mode30_civil = yes '
-            'OR = { sh_inquiry_envelope = yes sh90_inquiry = yes } }' not in grant
+            'potential = { has_global_flag = sh_runtime40_ready '
+            'OR = { AND = { sh_mode30_civil = yes sh_inquiry_envelope = yes } sh90_inquiry = yes } }' not in grant
             or 'desired_min = { base = 20 } desired_max = { base = 20 }' not in grant):
         raise ValueError('Review sole operations supplement')
     path='common/scripted_triggers/sihai_inquiry90.txt'
@@ -242,7 +244,8 @@ def check_inquiry_budget(game, core, adapter):
         raise ValueError('Review independent inquiry mandates and shared repayment terms')
     for body,part in [
         (extra,'OR = { has_resource = { type = influence amount > 250 } sh_inquiry_payback = yes } '
-               'sh78_funded = yes has_monthly_income = { resource = influence value > 0 } '
+               'sh78_funded = yes sh_d35_hold = no sh_mode30_inputs = no '
+               'has_monthly_income = { resource = influence value > 0 } '
                'NOT = { sh_grant28_native = { SELF = root } }'),
         (extra,'any_spynetwork = { owner = { is_same_value = root } exists = leader sh90_case = no } } '
                'any_spynetwork = { owner = { is_same_value = root } sh90_case = yes '
@@ -463,7 +466,8 @@ def check_receipts(adapter, creation=False, *, operation_root=None):
     if (release.count('country_event =')!=1 or resume.count('country_event =')!=1
             or release.count('set_timed_country_flag') != 1 or 'set_timed_country_flag' in resume or 'sihaicovert.7' in chapter):
         raise ValueError('A deferred review cannot reschedule itself')
-    expect(annual,'factor = 0.25 OR = { is_spynetwork_level < 10 has_available_spy_power < 10 }',
+    expect(annual,'random_spynetwork = { limit = { owner = { is_same_value = root } '
+           'OR = { sh78_available = yes sh79_staffed = yes } }',
            'flag = sh79_post days = 145 } country_event = { id = sihaicovert.5 days = 150 scopes = { from = prev } }')
     expect(posting,'id = sihaicovert.5','exists = from has_country_flag = sh79_peer@from',
            'is_running_espionage_operation = no NOT = { sh79_same = { PEER = from } } } remove_country_flag = sh79_partner',

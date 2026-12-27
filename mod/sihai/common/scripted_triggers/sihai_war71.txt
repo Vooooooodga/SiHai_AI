@@ -34,6 +34,8 @@ sh151_nomad_contact = {
     is_subject = no
     has_federation = no
     NOR = {
+        # This operator cannot take a second copy of the native contract.
+        has_event_chain = contract_join_war_chain
         is_at_war_with = root
         is_hostile = root
         has_defensive_pact = root
@@ -41,6 +43,34 @@ sh151_nomad_contact = {
     root = {
         opinion_level = { who = prev level >= neutral }
         NOT = { is_hostile = prev }
+    }
+}
+
+# On entering battle, THIS is the system owner. Prove both sides of
+# the original war and our own sighting, even if the operator joined
+# more wars at pickup. Neither the hiring flag nor proximity suffices.
+sh157_relief_seen = {
+    has_country_flag = sh157_watch@$OPERATOR$
+    has_country_flag = sh151_operator@$OPERATOR$
+    has_country_flag = hired_nomad_merc@$OPERATOR$
+    sh_028_active = yes
+    $FLEET$ = {
+        sh_refit28_national = { COUNTRY = $OPERATOR$ }
+        is_cloaked = no
+        is_in_sensor_range_of_country = prev
+    }
+    $OPPOSING$ = {
+        is_owned_by = $ENEMY$
+        is_controlled_by = $ENEMY$
+        is_cloaked = no
+        is_in_sensor_range_of_country = prev
+    }
+    any_war = {
+        has_war_flag = sh151_relief_war@prev
+        exists = defender
+        defender = { is_same_value = prevprev }
+        is_war_participant = { who = $OPERATOR$ side = defenders }
+        is_war_participant = { who = $ENEMY$ side = attackers }
     }
 }
 

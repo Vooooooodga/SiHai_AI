@@ -158,6 +158,30 @@ def intel_factors(guard=''):
             for factor, condition in conditions]
 
 
+def muster_expansion(weight):
+    """Suspend only the colony discount on an active alloy fleet muster."""
+    phase = 'stellarai_expansion_phase=yes'
+    opportunity = 'NOT = { stellarai_opportunity_ready = yes }'
+    exempt = 'NAND = { stellarai_alloy_navy = yes sh149_muster = yes }'
+    pressure = 'NOT={stellarai_militant_pressure=yes}'
+    rules = (
+        ('', 'is_machine_empire=no'+pressure),
+        ('machine_', 'is_machine_empire=yesNOT={has_valid_civic=civic_machine_terminator}'+pressure),
+        ('militant_', 'OR={has_valid_civic=civic_machine_terminatorstellarai_militant_pressure=yes}'),
+    )
+    need(compact(weight).count(phase) == len(rules) and 'sh149_' not in masked(weight),
+         'Review Stellar expansion ship discounts')
+    for variant, condition in rules:
+        factor = '@stellarai_expansion_'+variant+'ship_factor'
+        modifier = block(weight, r'modifier(?=\s*=\s*\{\s*factor\s*=\s*'+factor+r'\b)')
+        expected = 'modifier={factor='+factor+phase+condition+compact(opportunity)+'}'
+        need(compact(modifier) == expected and modifier.count(opportunity) == 1,
+             'Review Stellar ship discount '+factor)
+        guarded = modifier.replace(opportunity, exempt+'\n\t\t\t'+opportunity)
+        weight = weight.replace(modifier, guarded, 1)
+    return weight
+
+
 def intel_budgets(stellar):
     # Original eligibility, base weights and wartime path stay intact. One
     # modifier per independent axis, not per neighbour or per stacked civic.
@@ -177,7 +201,8 @@ def intel_budgets(stellar):
                     'stellarai_food_routine_ships':'food'}[key]
         bonus = 'modifier = { factor = 1.45 stellarai_'+currency+'_navy = yes sh149_commit = yes }'
         extra=''.join('\n        '+line for line in [bonus, *intel_factors()])+'\n    '
-        changes[path]=src.replace(ships,ships.replace(w,w[:-1]+extra+'}'))
+        adjusted = muster_expansion(w) if currency == 'alloy' else w
+        changes[path]=src.replace(ships,ships.replace(w,adjusted[:-1]+extra+'}'))
     return changes
 
 

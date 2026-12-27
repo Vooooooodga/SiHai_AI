@@ -617,6 +617,27 @@ def trace_commitments(mod, selector, watch):
             # The objective log precedes entry to mode 4. Sample both votes
             # after entry and before the optional strategic refresh, even
             # when that refresh is ineligible. Do not count wartime rallies.
+            # Record only the intersection changed in the alloy budget.
+            # This admission snapshot is not an observed spend or order.
+            snapshot += '''
+            if = {
+                limit = {
+                    stellarai_alloy_navy = yes
+                    sh149_muster = yes
+                    stellarai_expansion_phase = yes
+                    NOT = { stellarai_opportunity_ready = yes }
+                }
+                if = {
+                    limit = { OR = { has_valid_civic = civic_machine_terminator stellarai_militant_pressure = yes } }
+                    log = "SIHAI157 MUSTER militant country=[Root.GetName]"
+                }
+                else_if = {
+                    limit = { is_machine_empire = yes }
+                    log = "SIHAI157 MUSTER machine country=[Root.GetName]"
+                }
+                else = { log = "SIHAI157 MUSTER ordinary country=[Root.GetName]" }
+            }
+            '''
             marker = 'if = { limit = { sh_mode30_muster = yes has_country_flag = sh_w30_muster } sh_rally48_try = yes }'
             for path in ('events/sihai_plan.txt', 'events/sihai_national71.txt'):
                 p = mod/path
@@ -838,7 +859,7 @@ def trace_pending_inquiries(mod):
     # or rebuilt network cannot establish a matched investigation.
     routes=(
         ('native','sh_grant28_native = { SELF = root }'),
-        ('paused','OR = { NOT = { has_global_flag = sh_runtime40_ready } sh_mode30_civil = no }'),
+        ('paused','OR = { NOT = { has_global_flag = sh_runtime40_ready } sh78_funded = no sh_d35_hold = yes sh_mode30_inputs = yes }'),
         ('mature','prev = { is_spynetwork_level >= 20 } sh90_inquiry = yes'),
         ('growing','sh90_inquiry = yes'),
         ('reserve','NOR = { has_resource = { type = influence amount > 250 } sh_inquiry_payback = yes }'),

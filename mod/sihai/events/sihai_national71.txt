@@ -24,6 +24,43 @@ country_event = {
     immediate = { sh151_note_loss = yes }
 }
 
+# The issuer may not be a belligerent in this particular fleet encounter.
+# ROOT and FROM own fleet 1 and 2. Either can be the hired operator.
+country_event = {
+    id = sihaiwater.7104
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        has_global_flag = sh_runtime40_ready
+        has_nomads_dlc = yes
+        is_difficulty > 2
+        exists = from
+        OR = { is_nomadic = yes from = { is_nomadic = yes } }
+        is_at_war_with = from
+        exists = fromfrom.solar_system.owner
+        exists = fromfromfrom.solar_system
+        fromfromfrom.solar_system = { is_same_value = fromfrom.solar_system }
+    }
+    immediate = {
+        fromfrom.solar_system.owner = {
+            if = {
+                limit = { sh157_relief_seen = { OPERATOR = root ENEMY = from FLEET = fromfrom OPPOSING = fromfromfrom } }
+                remove_country_flag = sh157_watch@root
+                remove_country_flag = sh157_fought@root
+                set_timed_country_flag = { flag = sh157_fought@root days = 3600 }
+                log = "SIHAI151 RELIEF home_battle issuer=[This.GetName] operator=[Root.GetName] enemy=[From.GetName]"
+            }
+            else_if = {
+                limit = { sh157_relief_seen = { OPERATOR = from ENEMY = root FLEET = fromfromfrom OPPOSING = fromfrom } }
+                remove_country_flag = sh157_watch@from
+                remove_country_flag = sh157_fought@from
+                set_timed_country_flag = { flag = sh157_fought@from days = 3600 }
+                log = "SIHAI151 RELIEF home_battle issuer=[This.GetName] operator=[From.GetName] enemy=[Root.GetName]"
+            }
+        }
+    }
+}
+
 # Every country owns its clock. Monthly safety checks run in .6 first.
 # An actor keeps the same offset on later pulses, including after a load.
 country_event = {

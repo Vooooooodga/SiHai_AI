@@ -8,6 +8,8 @@ sh_register_assurance = {
 }
 sh_forget_stakes = {
     remove_country_flag = sh151_prior_service@$PEER$
+    remove_country_flag = sh157_fought@$PEER$
+    remove_country_flag = sh157_watch@$PEER$
     remove_country_flag = sh_fc28_recent@$PEER$
     remove_country_flag = sh_fc28_counted@$PEER$
     sh_bond28_forget = { PEER = $PEER$ }

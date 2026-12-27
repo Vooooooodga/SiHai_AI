@@ -29,8 +29,8 @@ sh78_funded = {
     OR = {
         sh_mode30_civil = yes
         sh_mode30_muster = yes
-        # An ongoing development project can coexist with a request for
-        # information. No new spending or hostile operation uses this path.
+        # A project can request a funded inquiry under sh90_inquiry.
+        # Hostile bids still require the separate sh78_dispute checks.
         AND = {
             has_country_flag = sh_mode30_valid
             check_variable = { which = sh_mode30 value = 0 }

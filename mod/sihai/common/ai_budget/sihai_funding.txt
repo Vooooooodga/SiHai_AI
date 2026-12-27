@@ -6,8 +6,11 @@ sihai_inquiry_reserve = {
     category = operations
     potential = {
         has_global_flag = sh_runtime40_ready
-        sh_mode30_civil = yes
-        OR = { sh_inquiry_envelope = yes sh90_inquiry = yes }
+        OR = {
+            AND = { sh_mode30_civil = yes sh_inquiry_envelope = yes }
+            # The collection checks its own peacetime mandate and reserves.
+            sh90_inquiry = yes
+        }
     }
     weight = { weight = 0.05 }
     desired_min = { base = 20 }

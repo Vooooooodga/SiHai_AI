@@ -258,7 +258,7 @@ def prepare(entries, order):
             if = { limit = { sh_runway_short = yes } log = "SIHAI105 BLOCK runway [Root.GetName]" }""")
     marker='log = "SIHAI86 COVERT skipped no_candidate"'
     probe="""
-            else_if = { limit = { sh_mode30_civil = yes sh90_inquiry = yes } log = "SIHAI90 INQUIRY eligible at nomination" }"""
+            else_if = { limit = { sh90_inquiry = yes } log = "SIHAI90 INQUIRY eligible at nomination" }"""
     end='            }\n        }\n        else_if = { limit = { has_nemesis = no }'
     need(patched.count(end)==1 and marker in patched.split(end)[0], 'Review annual funding scope')
     patched=patched.replace(end,'            }'+probe+end[len('            }'):])
