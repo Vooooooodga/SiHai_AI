@@ -2317,6 +2317,9 @@ def check_reports(base, local, events, links, ids, docs):
     pieces(bodies[10], 'limit = { OR = { sh_pressure = yes AND = { sh_w130_observe = yes sh_w140_claim_review = yes } } }',
            'sh_question62_case = { PEER = prev }')
     pieces(triggers['sh_w140_claim_review'], 'has_claim = prev', 'is_pacifist = no',
+           'OR = { has_claim = prev AND = { prev = { NOT = { has_country_flag = renounced_claims@root } } '
+           'NOT = { has_country_flag = sh_incoming_claim@prev } sh_claim103_style = yes '
+           'sh_claim146_policy = { PEER = prev } sh_w130_means = yes } }',
            'sh_w89_mandate = yes', 'sh_mode30_civil = yes', 'sh_urgent_front = no')
     pieces(effects['sh_w130_nominate'],'sh_w130_open = yes',
            'OR = { sh_pressure = yes sh_w140_claim_review = yes } root = { NOT = { sh_trend_fresh = { PEER = prev INTEL = relative_fleet } } }')
@@ -2460,6 +2463,29 @@ def check_reports(base, local, events, links, ids, docs):
            and station.index('ship = { $PART$ = no }') < station.index('remove_country_flag = sh141_station_pending')
            < station.index('rebuild_owned_starbase_designs = yes') < station.index('ship = { $PART$ = yes }'),
            'Review the single national station refresh and same-station comparison')
+    # Keep the normal fleet choice available before medium missiles unlock.
+    # Only the station refresh needs the vanilla swarmer technology gate.
+    swarm_gate = 'OR = { has_technology = tech_swarmer_missiles_1 has_technology = tech_swarmer_missiles_2 }'
+    pieces(effects['sh_choose_adaptation'],
+           'limit = { sh_missile_choice = yes } if = { limit = { '+swarm_gate+' } '
+           'sh141_station_begin = { CURRENT = preferred_weapon_explosive TYPE = weapon_type_explosive } } '
+           'else = { remove_country_flag = sh141_station_pending } '
+           'sh_adapt_ship = { MATCH = sh_choose_kinetic TECH = tech_missiles_2 CURRENT = preferred_weapon_explosive '
+           'POLICY = weapon_preference PICK = weapon_preference_explosive WATCH = sh_check_explosive } '
+           'sh141_station_finish = { CURRENT = preferred_weapon_explosive TYPE = weapon_type_explosive PART = sh141_station_swarmer }')
+    expect(triggers['sh141_station_swarmer'] ==
+           'OR = { has_component = SWARMER_MISSILE_1 has_component = SWARMER_MISSILE_2 }',
+           'Only medium swarmer missiles can confirm a station swarmer change')
+    missiles = read(base/'component_templates/00_weapons_missiles.txt')
+    for tier in ('1','2'):
+        pieces_for_slot = [b for k,b,d in blocks(re.sub(r'(?m)#.*$', '', missiles))
+                           if not d and k == 'weapon_component_template' and f'key = "SWARMER_MISSILE_{tier}"' in b]
+        expect(len(pieces_for_slot) == 1, 'Review the vanilla swarmer missile definition '+tier)
+        pieces(' '.join(pieces_for_slot[0].split()), 'size = medium',
+               f'prerequisites = {{ "tech_swarmer_missiles_{tier}" }}', 'weapon_type_explosive', 'm_slot')
+    pieces(compact(read(base/'policies/06_policies_fleets_and_starbases.txt')),
+           'potential = { '+swarm_gate+' } on_enabled = { clear_starbase_weapon_preference_flags = yes '
+           'set_country_flag = preferred_starbase_weapon_explosive set_ai_starbase_weapon_preference = weapon_type_explosive')
     pieces(bodies[490], 'sh_refit68_new_hull = yes', 'has_war_flag = sh_front41_war@prev',
            'limit = { has_country_flag = sh_front41_unfilled } remove_country_flag = sh_front41_unfilled')
     pieces(triggers['sh_war39_decline_front'],
@@ -3104,10 +3130,16 @@ def check_reports(base, local, events, links, ids, docs):
     defines = read(base/'defines'/'00_defines.txt')
     for key in ('POLICY_YEARS','TRUCE_YEARS'):
         expect(re.search(r'(?m)^\s*'+key+r'\s*=\s*10\s*(?:#|$)',defines), 'Review '+key)
-    pieces(compact(read(base/'game_rules'/'00_rules.txt')), 'can_add_claim = {',
-           'root = { has_policy_flag = unrestricted_wars }', 'owner = { is_gestalt = yes }')
-    expect('ethics' in compact(read(base/'intel_categories'/'00_intel_government.txt')).split(),
-           'Review visible ethics')
+    stock_claim = next(compact(body) for key,body,depth in blocks(read(base/'game_rules'/'00_rules.txt'))
+                       if not depth and key == 'can_add_claim')
+    claim_threat = ' '.join('has_valid_civic = civic_'+name for name in (
+        'hive_devouring_swarm', 'fanatic_purifiers', 'machine_terminator',
+        'machine_assimilator', 'scorched_earth', 'hive_scorched_earth'))
+    pieces(stock_claim, 'root = { has_policy_flag = unrestricted_wars }', 'owner = { is_gestalt = yes }',
+           'NOT = { root = { has_valid_civic = civic_machine_assimilator } }',
+           'owner = { OR = { '+claim_threat+' } } root = { NOR = { '+claim_threat+' } }')
+    expect({'ethics','authority','civics'} <= set(compact(read(base/'intel_categories'/'00_intel_government.txt')).split()),
+           'Review visible ethics, authority and civics')
     expect({('on_war_lost','sihaiwater.175'),('on_war_exited','sihaiwater.128'),
             ('on_policy_changed','sihaiwater.437'),('on_new_country_selected','sihaiwater.389')}
            <= set(links), 'Review war and handover callbacks')
@@ -3124,8 +3156,26 @@ def check_reports(base, local, events, links, ids, docs):
     pieces(effects['sh_writ28_loss'],'flag = sh_writ28_costly@from years = 15',
            'flag = sh_writ28_lock days = 280','flag = sh_writ28_sponsor@ruler days = 255',
            'id = sihaiwater.434 days = 140 scopes = { from = from }')
+    # PREV is the neighbour when evaluating a bid; FROM owns the claimed
+    # system on receipt. Each must pass the same peacetime policy.
+    for key in ('sh_claim70_rival', 'sh_counterclaim'):
+        pieces(triggers[key], 'sh_mandate28_peer_affordable = { PEER = prev }')
+    pieces(triggers['sh_account28_rival'], 'sh_mandate28_peer_affordable = { PEER = from }')
+    pieces(triggers['sh_claim146_policy'],
+           'has_communications = $PEER$ NOT = { has_valid_civic = civic_machine_assimilator } '
+           'NAND = { has_global_flag = undercoat_active has_government = gov_parasitic_overmind }',
+           'OR = { has_policy_flag = unrestricted_wars AND = { has_intel = { who = $PEER$ intel = ethics } '
+           'NOT = { has_stale_intel = { who = $PEER$ intel = ethics } } '
+           '$PEER$ = { has_ethic = ethic_gestalt_consciousness } } '
+           'AND = { has_global_flag = undercoat_active has_policy_flag = liberation_wars '
+           'has_authority = auth_democratic has_valid_ai_personality = yes has_ai_personality = democratic_crusaders '
+           'has_intel = { who = $PEER$ intel = authority } NOT = { has_stale_intel = { who = $PEER$ intel = authority } } '
+           '$PEER$ = { NOT = { has_authority = auth_democratic } } } } '
+           'if = { limit = { has_intel = { who = $PEER$ intel = civics } '
+           'NOT = { has_stale_intel = { who = $PEER$ intel = civics } } } $PEER$ = { NOR = { '
+           +claim_threat+' } } }')
     pieces(triggers['sh_mandate28_peer_affordable'],'NOT = { has_truce = $PEER$ }',
-           'has_policy_flag = unrestricted_wars','has_intel = { who = $PEER$ intel = ethics }',
+           'sh_claim146_policy = { PEER = $PEER$ }',
            'NOT = { has_country_flag = sh_writ28_costly@$PEER$ }',
            'has_intel = { who = $PEER$ intel = intel_economy_relative_power }')
     pieces(triggers['sh_writ28_actor'],'sh_028_active = yes','sh_speaker = yes',

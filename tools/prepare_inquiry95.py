@@ -224,9 +224,60 @@ sh114_can_probe = {
         need(after.count(invader)==len(names) and after.count(score)==len(names) and restored==before,
              'Only the specified network scores and gather policies may change')
         entries[path]=after.encode()
+    paid_recruitment(entries)
     live_upstream_bids(entries, order)
     indirect_pressure(entries)
     print('Eight peaceful menus retain partner networks and prefer live bids in existing slots.')
+
+
+def paid_recruitment(entries):
+    """One paid follow-up opportunity per understaffed network, not a new budget."""
+    policy='until_max_network_cap_policy'
+    for filename,names in PEACE.items():
+        path=PREFIX+STRATEGIES+'/'+filename
+        original=text=entries[path].decode()
+        for name in names:
+            strategy=block(text,name)
+            slot=block(strategy,'operation_acquire_asset')
+            need(compact(slot)=='operation_acquire_asset={operation_policy='+policy+'target_value={min=1}}',
+                 'Review asset slot '+name)
+            patched=strategy.replace(slot,slot.replace(policy,'sh146_hire'),1)
+            text=text.replace(strategy,patched,1)
+        need(text.count('sh146_hire')==len(names) and text.replace('sh146_hire',policy)==original,
+             'Review unchanged recruitment target values')
+        entries[path]=text.encode()
+    entries[ADAPTER+POLICIES+'/sihai_gather106.txt']+=b"""
+sh146_hire = {
+    weight = {
+        modifier = { is_spynetwork_max_level < 100 weight = 60 }
+        modifier = {
+            has_spynetwork_flag = sh146_vacancy
+            is_spynetwork_max_level < 100
+            num_espionage_assets = 0
+            has_nemesis = yes
+            sh114_can_probe = yes
+            is_spynetwork_level >= 30
+            has_available_spy_power >= 30
+            owner = {
+                has_resource = { type = influence amount >= 45 }
+                has_resource = { type = energy amount >= 400 }
+                has_monthly_income = { resource = energy value >= 6 }
+                OR = {
+                    NOR = {
+                        has_country_flag = sh130_pause_fleet@prev.target
+                        sh_trend_fresh = { PEER = prev.target INTEL = relative_fleet }
+                    }
+                    NOR = {
+                        has_country_flag = sh130_pause_treaties@prev.target
+                        sh_trend_fresh = { PEER = prev.target INTEL = diplomatic_pacts }
+                    }
+                }
+            }
+            factor = 1.5
+        }
+    }
+}
+"""
 
 
 def live_upstream_bids(entries, order):

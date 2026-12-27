@@ -1555,7 +1555,7 @@ sh_w140_claim_review = {
                 prev = { NOT = { has_country_flag = renounced_claims@root } }
                 NOT = { has_country_flag = sh_incoming_claim@prev }
                 sh_claim103_style = yes
-                has_policy_flag = unrestricted_wars
+                sh_claim146_policy = { PEER = prev }
                 sh_w130_means = yes
             }
         }

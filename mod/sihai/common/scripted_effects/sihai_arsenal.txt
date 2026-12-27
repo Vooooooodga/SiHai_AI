@@ -113,7 +113,7 @@ sh_adapt_ship = {
         else = { log = "SIHAI ARSENAL policy $PICK$ unconfirmed country=\\[This.GetName]" }
     }
 }
-# Bracket only the two existing direct-fire choices. The one-day marker
+# Bracket direct fire and eligible swarmer choices. The one-day marker
 # is consumed synchronously, even when the ship policy fails to change.
 sh141_station_begin = {
     remove_country_flag = sh141_station_pending
@@ -206,7 +206,15 @@ sh_choose_adaptation = {
             modifier = { factor = 0.5 has_country_flag = sh_saw_flak@from }
             if = {
                 limit = { sh_missile_choice = yes }
+                # A corvette can use small missiles before any explosive
+                # weapon fits the medium turrets of a regular starport.
+                if = {
+                    limit = { OR = { has_technology = tech_swarmer_missiles_1 has_technology = tech_swarmer_missiles_2 } }
+                    sh141_station_begin = { CURRENT = preferred_weapon_explosive TYPE = weapon_type_explosive }
+                }
+                else = { remove_country_flag = sh141_station_pending }
                 sh_adapt_ship = { MATCH = sh_choose_kinetic TECH = tech_missiles_2 CURRENT = preferred_weapon_explosive POLICY = weapon_preference PICK = weapon_preference_explosive WATCH = sh_check_explosive }
+                sh141_station_finish = { CURRENT = preferred_weapon_explosive TYPE = weapon_type_explosive PART = sh141_station_swarmer }
             }
         }
         # Standard fighters engage at 125, bypass shields and deal 1.5x to armor.

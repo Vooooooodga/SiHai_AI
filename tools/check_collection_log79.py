@@ -69,7 +69,7 @@ def report_war_windows(records, start, last):
                   '优先期部分交付',refits['partial in priority'],'优先期凑齐两艘',refits['two in priority'],
                   '按事件计，包含先前订单，不推算实际造舰订单数。')
         stations=Counter(m[1] for msg in segment if (m:=re.fullmatch(
-            r'SIHAI141 STATION (blocked|no_witness|issued|new_part|unconfirmed) weapon=weapon_type_(?:energy|kinetic) country=.*',msg)))
+            r'SIHAI141 STATION (blocked|no_witness|issued|new_part|unconfirmed) weapon=weapon_type_(?:energy|kinetic|explosive) country=.*',msg)))
         if stations:
             print('星堡配装，安全条件未满足',stations['blocked'],'无可核对星堡',stations['no_witness'],
                   '请求重选',stations['issued'],'同站首次读到该类部件',stations['new_part'],
@@ -537,6 +537,13 @@ def report_outcomes130(records, last):
     if groups('SIHAI145 MUSTER ') or groups('SIHAI145 ARM '):
         print('动员时近期宣称及战略重算',groups('SIHAI145 MUSTER '),
               '新和约重启复核',totals['SIHAI145 ARM new'])
+    if any(k.startswith('SIHAI146 ') for k in totals):
+        print('已有线人派遣检查',groups('SIHAI146 ASSET '),'实际派遣来源',groups('SIHAI146 ROUTE '))
+        print('派遣请求',groups('SIHAI146 TRY '),'同一行动回读类型与数量',groups('SIHAI146 VERIFIED '))
+        print('空缺登记与窗口内招募行动',groups('SIHAI146 HIRE '),'未证明招募成功或由四海促成。')
+        print('结案或取消',groups('SIHAI146 END '),'结束时是否仍有线人',groups('SIHAI146 SLOT '),
+              '行动结束时的报告标记',groups('SIHAI146 REPORT '))
+        print('独立派遣后复查',groups('SIHAI146 REVIEW '),'按事件计。创建后未回调、跨读档和线人损失均可能造成缺项。报告标记不能证明情报已更新。')
     print('优先方向',groups('SIHAI PRIORITY '),'参战回调',groups('SIHAI FRONT entered '))
     print('玩家互动入口记录', {k:n for k,n in totals.items() if k in
           ('SIHAI ROUTE human','SIHAI MINERALS human','SIHAI SUPPLY human','SIHAI APPEAL explanation',
@@ -618,7 +625,7 @@ def last_campaign(game, version, edition=None):
         if MASTER.match(message) or message.startswith(('SIHAI117 ', 'SIHAI118 ', 'SIHAI119 ','SIHAI120 ','SIHAI121 ','SIHAI122 ', 'SIHAI85 COVERT candidate ', 'SIHAI92 CREATE ',
                                'SIHAI123 ', 'SIHAI124 ', 'SIHAI128 ', 'SIHAI129 ', 'SIHAI ACCOUNT ', 'SIHAI CONTAINMENT ', 'SIHAI101 VERIFY ', 'SIHAI79 PARTNER ', 'SIHAI78 COVERT nominated')):
             intent_records.append((date,message))
-        elif message.startswith(EVIDENCE_PREFIXES+('SIHAI145 ', 'SIHAI144 ', 'SIHAI130 ', 'SIHAI BORDER130 ', 'SIHAI89 MUSTER ', 'SIHAI98 MUSTER ',
+        elif message.startswith(EVIDENCE_PREFIXES+('SIHAI146 ', 'SIHAI145 ', 'SIHAI144 ', 'SIHAI130 ', 'SIHAI BORDER130 ', 'SIHAI89 MUSTER ', 'SIHAI98 MUSTER ',
                                  'SIHAI MUSTER ', 'SIHAI PRIORITY ', 'SIHAI FRONT entered ', 'SIHAI ROUTE human ',
                                  'SIHAI MINERALS human ', 'SIHAI SUPPLY human ', 'SIHAI APPEAL explanation ',
                                  'SIHAI DISPATCH player ', 'SIHAI AID player ')):

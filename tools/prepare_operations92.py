@@ -14,6 +14,21 @@ ACTIONS={
     'cco_infiltrate_fleet_command_operations.txt':('infiltrate_fleet_command_ai',),
     'cco_discredit_envoy_operations.txt':('discredit_envoy_ai',),
 }
+ACQUIRE="""
+        if = {
+            limit = {
+                exists = spynetwork
+                exists = owner
+                spynetwork = {
+                    exists = owner
+                    owner = { is_same_value = root.owner }
+                    has_spynetwork_flag = sh146_vacancy
+                }
+            }
+            spynetwork = { remove_spynetwork_flag = sh146_vacancy }
+            if = { limit = { owner = { sh_028_active = yes } } log = "SIHAI146 HIRE started" }
+        }
+    """
 
 
 def prepare(game,entries,order):
@@ -34,6 +49,7 @@ def prepare(game,entries,order):
                 need(name not in seen and wanted[name]==filename,'Review provider '+name)
                 seen.add(name)
     need(seen==wanted.keys(),'Missing operation types')
+    definitions={}
     for filename,ops in ACTIONS.items():
         path=FOLDER+filename
         provider=(EED if filename=='operations.txt' else PREFIX)+path
@@ -41,13 +57,27 @@ def prepare(game,entries,order):
         before=after=entries[provider].decode('utf-8')
         for op in ops:
             action=block(after,'operation_'+op)
+            definitions['operation_'+op]=action
             create=block(action,'on_create')
             need(action.count(create)==1 and after.count(action)==1,'Review on_create '+op)
             after=after.replace(action,action.replace(create,create[:-1]+CALL+'}',1),1)
         need(after.replace(CALL,'')==before and after.count(CALL)==len(ops),
              'Changed another action or existing callback')
+        if filename=='operations.txt':
+            recruitment=block(after,'operation_acquire_asset')
+            entry=block(recruitment,'on_create')
+            need(after.count(recruitment)==1 and re.search(r'\bspy_power_cost\s*=\s*30\b',recruitment) and
+                 re.search(r'\bcost\s*=\s*\{\s*influence\s*=\s*45\s*\}',recruitment) and
+                 re.search(r'\bupkeep\s*=\s*\{\s*energy\s*=\s*6\s*\}',recruitment),
+                 'Review asset recruitment costs and entry')
+            after=after.replace(recruitment,recruitment.replace(entry,entry[:-1]+ACQUIRE+'}',1),1)
+            need(after.replace(ACQUIRE,'').replace(CALL,'')==before,'Changed asset recruitment conditions')
         list(spans(after))
         entries[PREFIX+path]=after.encode()
+    groups=check_asset_contract(game,definitions)
+    staffing=PREFIX+'common/scripted_effects/sihai_assets146.txt'
+    need(not any(path.endswith('/sihai_assets146.txt') for path in entries),'Review competing asset script')
+    entries[staffing]=staff_assets(groups).encode()
     event='events/sihai_operation92.txt'
     need(PREFIX+event not in entries,'Duplicate operation observer')
     entries[PREFIX+event]=read(Path(__file__).resolve().parents[1]/'integrations/local_templates',
@@ -76,7 +106,12 @@ def prepare(game,entries,order):
             limit = { OR = { has_espionage_operation_flag = sh86_matched has_espionage_operation_flag = sh79_observed } }
             log = "SIHAI92 MATCH PHASE [Root.Owner.GetName]"
         }'''
-        after=after.replace(token,replacement.replace('PHASE',phase))
+        replacement=replacement.replace('PHASE',phase)
+        if phase=='finished':
+            replacement+='\n        sh146_report = yes'
+        if phase in ('finished','cancelled'):
+            replacement+='\n        sh146_receipt = { PHASE = '+phase+' }'
+        after=after.replace(token,replacement)
     mark='log = "SIHAI86 COVERT matched finished"'
     need(after.count(mark)==1,'Review operation completion')
     after=after.replace(mark,mark+"""
@@ -196,3 +231,215 @@ def prepare(game,entries,order):
     list(spans(after))
     entries[key]=after.encode()
     print('Six operation creation callbacks. A matching start does not identify the selector.')
+
+
+def check_asset_contract(game, definitions):
+    """Verify actual operation categories and the vanilla asset keys used at creation."""
+    # Gathering has only a primary category. Its report event checks the
+    # assigned asset's theme instead of a second operation category.
+    operations = {
+        'gather_information': ('subterfuge',),
+        'steal_technology': ('subterfuge', 'technology'),
+        'sabotage_starbase': ('sabotage', 'military'),
+        'infiltrate_fleet_command_ai': ('sabotage', 'military'),
+        'industrial_sabotage': ('sabotage', 'economy'),
+        'discredit_envoy_ai': ('manipulation', 'diplomacy'),
+    }
+    groups = {
+        ('subterfuge', 'military'): ('junior_officer', 'warrior_drone', 'war_algorithm'),
+        ('subterfuge', 'diplomacy'): ('clerk', 'ephapse_relay', 'engagement_protocol'),
+        ('subterfuge', 'technology'): ('scientist', 'research_drone', 'research_database'),
+        ('sabotage', 'military'): ('arms_smuggler', 'weapons_platform'),
+        ('sabotage', 'economy'): ('laborer', 'resource_pylon'),
+        ('manipulation', 'diplomacy'): ('newscaster', 'pheromone_emitter'),
+    }
+    expected = {'operation_'+k: pair for k,pair in operations.items()}
+    assets = {'asset_'+k: pair for pair,keys in groups.items() for k in keys}
+    need(definitions.keys()==expected.keys() and len(assets)==15, 'Review operation or asset selection')
+    sources = dict(definitions)
+    for filename in ('00_assets_regular.txt', '01_assets_gestalt.txt'):
+        text = read(game,'common/espionage_assets/'+filename)
+        for key,start,end in spans(text):
+            if key in assets:
+                need(key not in sources, 'Duplicate asset '+key)
+                sources[key] = text[start:end]
+    reports = read(game,'common/scripted_triggers/02_scripted_triggers_espionage.txt')
+    for name,pair in {**expected, **assets}.items():
+        need(name in sources, 'Missing asset '+name)
+        obj = masked(sources[name]).strip()
+        need(list(spans(obj))==[(name,0,len(obj))], 'Review operation or asset '+name)
+        body = obj[obj.index('{')+1:-1]
+        categories = [body[i:j] for key,i,j in spans(body) if key=='categories']
+        keys = ['op_cat_'+item for item in pair]
+        need(len(categories)==1 and categories[0].split('{',1)[1][:-1].split()==keys,
+             'Review categories for '+name)
+        if name not in assets:
+            continue
+        active = block(obj,'active')
+        need(all(re.search(r'\b'+key+r'_skill_add\s*=',active) for key in keys),
+             'Review active asset skills for '+name)
+        if pair[1] in ('military','diplomacy'):
+            report = masked(block(reports,'^has_espionage_asset_'+pair[1]))
+            need(re.fullmatch(r'\s*has_espionage_asset_\w+\s*=\s*\{\s*OR\s*=\s*\{'
+                              r'(?:\s*has_espionage_asset\s*=\s*\w+)+\s*\}\s*\}',report)
+                 and name in re.findall(r'has_espionage_asset\s*=\s*(\w+)',report),
+                 'Review intelligence report asset '+name)
+    return groups
+
+
+def staff_assets(groups):
+    """A single ordered choice on a paid operation, never a second roll."""
+    # Only explicit questions can authorize a nominated investigation. A
+    # native investigation may also help if the same peer still matters.
+    fleet="""has_espionage_type = operation_gather_information
+            OR = {
+                has_espionage_operation_flag = sh130_fleet@root.spynetwork.target
+                has_espionage_operation_flag = sh92_gap@root.spynetwork.target
+                AND = {
+                    has_espionage_operation_flag = sh146_independent
+                    has_espionage_operation_flag = sh120_gap@root.spynetwork.target
+                }
+            }
+            owner = {
+                NOR = {
+                    has_country_flag = sh130_pause_fleet@root.spynetwork.target
+                    sh_trend_fresh = { PEER = root.spynetwork.target INTEL = relative_fleet }
+                }
+            }"""
+    terms="""has_espionage_type = operation_gather_information
+            has_espionage_operation_flag = sh146_treaty
+            owner = {
+                NOR = {
+                    has_country_flag = sh130_pause_treaties@root.spynetwork.target
+                    sh_trend_fresh = { PEER = root.spynetwork.target INTEL = diplomatic_pacts }
+                }
+            }"""
+    rows=[
+        ('fleet',fleet,('subterfuge','military')),
+        ('terms',terms,('subterfuge','diplomacy')),
+        ('tech','has_espionage_type = operation_steal_technology',('subterfuge','technology')),
+        ('base','has_espionage_type = operation_sabotage_starbase',('sabotage','military')),
+        ('command','has_espionage_type = operation_infiltrate_fleet_command_ai',('sabotage','military')),
+        ('industry','has_espionage_type = operation_industrial_sabotage',('sabotage','economy')),
+        ('envoy','has_espionage_type = operation_discredit_envoy_ai',('manipulation','diplomacy')),
+    ]
+    text=['sh146_select = {']
+    for topic,test,pair in rows:
+        if topic not in ('fleet','terms'):
+            test='has_espionage_operation_flag = sh86_matched\n            '+test
+        assets=groups[pair]
+        options=' '.join('has_espionage_asset = asset_'+asset for asset in assets)
+        text.extend(['    '+('if' if topic=='fleet' else 'else_if')+' = {',
+                     '        limit = {', '            '+test,
+                     '            spynetwork = { OR = { '+options+' } }', '        }'])
+        for i,asset in enumerate(assets):
+            text.extend(['        '+('if' if i==0 else 'else_if')+' = {',
+                         '            limit = { spynetwork = { has_espionage_asset = asset_'+asset+' } }',
+                         '            sh146_assign = { TYPE = asset_'+asset+' TOPIC = '+topic+' }',
+                         '        }'])
+        text.append('    }')
+    text.extend(['    else = { log = "SIHAI146 ASSET no_fit" }','}'])
+    text.append(r"""
+sh146_assign = {
+    spynetwork.target = { log = "SIHAI146 TRY $TOPIC$ \\[Root.Owner.GetName] / \\[This.GetName]" }
+    assign_espionage_asset = $TYPE$
+    if = {
+        limit = {
+            num_espionage_assets = 1
+            has_espionage_asset = $TYPE$
+        }
+        set_espionage_operation_flag = sh146_used
+        set_espionage_operation_flag = sh146_topic_$TOPIC$
+        if = {
+            limit = { has_espionage_operation_flag = sh146_independent }
+            log = "SIHAI146 ROUTE independent"
+        }
+        else = { log = "SIHAI146 ROUTE nominated" }
+        spynetwork.target = { log = "SIHAI146 VERIFIED $TOPIC$ \\[Root.Owner.GetName] / \\[This.GetName]" }
+    }
+    else = { log = "SIHAI146 ASSET unconfirmed" }
+}
+
+sh146_receipt = {
+    if = {
+        limit = { has_espionage_operation_flag = sh146_used }
+        remove_espionage_operation_flag = sh146_used
+        if = {
+            limit = {
+                sh86_link = yes
+                has_espionage_operation_flag = sh146_owner@root.owner
+                has_espionage_operation_flag = sh146_peer@root.spynetwork.target
+            }
+            if = { limit = { num_espionage_assets > 0 } log = "SIHAI146 SLOT occupied_$PHASE$" }
+            else = { log = "SIHAI146 SLOT empty_$PHASE$" }
+""")
+    for topic,_,_ in rows:
+        text.append('            if = { limit = { has_espionage_operation_flag = sh146_topic_'+topic+
+                    ' } spynetwork.target = { log = "SIHAI146 END '+topic+r'_$PHASE$ \\[Root.Owner.GetName] / \\[This.GetName]" } }')
+    text.append("""        }
+        else = { log = "SIHAI146 END unverified_$PHASE$" }
+    }
+}
+""")
+    # A report flag alone does not answer the question. An independent
+    # dispatch may reuse the country review, never the nomination receipt.
+    text.append("""sh146_report = {
+    if = {
+        limit = {
+            has_espionage_operation_flag = sh146_vacant
+            has_espionage_type = operation_gather_information
+            sh86_link = yes
+            has_espionage_operation_flag = sh146_owner@root.owner
+            has_espionage_operation_flag = sh146_peer@root.spynetwork.target
+            num_espionage_assets = 0
+            spynetwork = { num_espionage_assets = 0 NOT = { has_spynetwork_flag = sh146_vacancy } }
+        }
+        remove_espionage_operation_flag = sh146_vacant
+        spynetwork = { set_timed_spynetwork_flag = { flag = sh146_vacancy days = 1080 } }
+        log = "SIHAI146 HIRE considered"
+    }
+    if = {
+        limit = {
+            has_espionage_operation_flag = sh146_used
+            has_espionage_type = operation_gather_information
+            sh86_link = yes
+            has_espionage_operation_flag = sh146_owner@root.owner
+            has_espionage_operation_flag = sh146_peer@root.spynetwork.target
+        }""")
+    for topic,code,review,suffix in (('fleet','mil','sh130_review_fleet',6),('terms','dip','sh130_review',5)):
+        text.append('        if = { limit = { has_espionage_operation_flag = sh146_topic_'+topic+' }')
+        for level in (3,2,1):
+            action='if' if level==3 else 'else_if'
+            text.append(f'            {action} = {{ limit = {{ has_espionage_operation_flag = intel_report_{code}_{level} }} '
+                        f'log = "SIHAI146 REPORT {topic}_{level}" }}')
+        text.append('            else = { log = "SIHAI146 REPORT '+topic+'_unconfirmed" }')
+        text.append(f"""            if = {{
+                limit = {{
+                    has_espionage_operation_flag = sh146_independent
+                    owner = {{
+                        sh_observer28_pair = {{ PEER = root.spynetwork.target }}
+                        NOR = {{
+                            has_country_flag = sh78_window
+                            has_country_flag = sh79_partner
+                            has_country_flag = sh_cancel@root.spynetwork.target
+                            has_country_flag = {review}@root.spynetwork.target
+                            has_country_flag = {review}_human@root.spynetwork.target
+                        }}
+                    }}
+                }}
+                owner = {{
+                    set_timed_country_flag = {{ flag = {review}@root.spynetwork.target days = 4 }}
+                    if = {{
+                        limit = {{ root = {{ has_espionage_operation_flag = sh146_human }} }}
+                        set_timed_country_flag = {{ flag = {review}_human@root.spynetwork.target days = 4 }}
+                    }}
+                    country_event = {{ id = sihaioperation92.{suffix} days = 1 scopes = {{ from = root.spynetwork.target }} }}
+                    log = "SIHAI146 REVIEW {topic}"
+                }}
+            }}
+        }}""")
+    text.append('    }\n}\n')
+    result='\n'.join(text)
+    need([key for key,_,_ in spans(result)]==['sh146_select','sh146_assign','sh146_receipt','sh146_report'],
+         'Review asset dispatch definitions')
+    return result

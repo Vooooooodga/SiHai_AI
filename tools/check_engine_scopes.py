@@ -1143,6 +1143,81 @@ def check_scopes(mod, docs, base, profile=None, collection=None):
         if roles == count_before or side_issues:
             raise ValueError('Check generated market call roles: '+str(sorted(side_issues)))
         print('Additional market command roles examined:',roles-count_before)
+        # Only the assembled profile contains the operation dispatch.
+        # Trace the actual creation branch, its delayed receiver and both
+        # terminal uses, including the scope of the parameterized order.
+        types=('espionage_operation',)
+        events_dir=collection/'events'
+        effects_dir=folder/'scripted_effects'
+        staff = list(statements(effects_dir,'sihai_assets146.txt'))
+        if [key for key,_,_ in staff]!=['sh146_select','sh146_assign','sh146_receipt','sh146_report']:
+            raise ValueError('Missing asset selection or receipt')
+        for key,body,_ in staff:
+            defs[key]=body
+            check_role(body,'effect')
+        for filename in ('sihai_covert78.txt','sihai_partner79.txt'):
+            for key,body,_ in statements(folder/'scripted_triggers',filename):
+                if key in ('sh78_related','sh86_link','sh78_focus','sh114_context','sh114_can_probe','sh130_same'):
+                    defs[key]=body
+        def operation(filename,ident):
+            body,=[rows for kind,rows,_ in statements(events_dir,filename+'.txt')
+                   if kind=='espionage_operation_event' and named(rows,'id')==ident]
+            return body
+        def selected(rows,marker):
+            for item in rows:
+                if item[0]==marker:
+                    yield item
+                elif isinstance(item[1],list):
+                    yield from selected(item[1],marker)
+        create=operation('sihai_operation92','sihaioperation92.1')
+        task='sihaioperation92.7'
+        events[task]=(types[0],operation('sihai_operation92',task))
+        for review in ('sihaioperation92.5','sihaioperation92.6'):
+            body,=[rows for kind,rows,_ in statements(events_dir,'sihai_operation92.txt')
+                   if kind=='country_event' and named(rows,'id')==review]
+            events[review]=('country',body)
+        entry,=[
+            item for item in named(named(create,'immediate'),'if')
+            if item[0]=='if' and any(named(value,'id')==task
+                                     for _,value,_ in selected(item[1],'espionage_operation_event'))]
+        origins=[([entry],'create')]
+        for suffix,keys in [('3',['sh146_report','sh146_receipt']),('4',['sh146_receipt'])]:
+            body=operation('sihai_covert78','sihaicovert.'+suffix)
+            for key in keys:
+                site,=selected(body,key)
+                origins.append(([site],suffix))
+        before_sites=set(sites)
+        before_unknown=set(untyped)
+        hire,=[rows for key,rows,_ in statements(folder/'ai_espionage/operations','sihai_gather106.txt')
+               if key=='sh146_hire']
+        check_role(hire,'condition')
+        walk(hire,('spy_network',),('spy_network',),{},'sh146_hire','sh146_hire')
+        recruitment,=[rows for key,rows,_ in statements(folder/'espionage_operation_types','operations.txt')
+                      if key=='operation_acquire_asset']
+        consume,=[item for item in named(recruitment,'on_create') if item[0]=='if' and
+                  any(value=='sh146_vacancy' for _,value,_ in selected(item[1],'remove_spynetwork_flag'))]
+        check_role([consume],'effect')
+        walk([consume],types,types,{},'operation_acquire_asset','on_create')
+        for rows,origin in origins:
+            check_role(rows,'effect')
+            walk(rows,types,types,{},'assets.'+origin,origin)
+        if list(work)!=[(task,()),('sihaioperation92.6',('country',)),('sihaioperation92.5',('country',))]:
+            raise ValueError('Review delayed operation registration')
+        work.popleft()
+        # sh130_same is defined by the assembled adapter. The controller
+        # stamps are per question, so one may expire independently.
+        for _ in range(2):
+            receiver,env=work.popleft()
+            check_role(events[receiver][1],None)
+            walk(events[receiver][1],('country',),('country',)+env,{},receiver,receiver)
+        check_role(events[task][1],None)
+        walk(events[task][1],types,types,{},task,task)
+        direct={key for key,_,typ in sites-before_sites if typ==types[0]}
+        choices={dict(params)['TYPE'] for key,_,_,params in calls if key=='sh146_assign'}
+        if (work or problems or side_issues or untyped-before_unknown or len(choices)!=15 or
+                not {'assign_espionage_asset','has_espionage_asset','num_espionage_assets'} <= direct):
+            raise ValueError('Check generated operation scopes: '+str((problems, side_issues, untyped-before_unknown,choices)))
+        print('Verified asset dispatch scopes for',len(choices),'types and both terminal receipts.')
         hold=merged['sh_posture42_hold']
         if 'has_country_flag = sh_posture42_hold' not in hold:
             raise ValueError('No hold flag test in the generated trigger')

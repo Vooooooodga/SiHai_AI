@@ -196,7 +196,7 @@ END {
     note132["refit141 " r141]++
     note132["refit141"]++
   }
-  if (/\. SIHAI141 STATION (blocked|no_witness|issued|new_part|unconfirmed) weapon=weapon_type_(energy|kinetic) country=/) {
+  if (/\. SIHAI141 STATION (blocked|no_witness|issued|new_part|unconfirmed) weapon=weapon_type_(energy|kinetic|explosive) country=/) {
     k141=$0
     sub(/^.*\. SIHAI141 STATION /,"",k141)
     sub(/ weapon=.*/,"",k141)
@@ -340,6 +340,13 @@ END {
   if (/\. SIHAI95 VERIFY ready /) readyNow++
   if (/\. SIHAI79 PARTNER observed matching finished$/) partnerEnd++
   if (/\. SIHAI92 CREATE /) created++
+  if (/\. SIHAI146 (ASSET|TRY|VERIFIED|END|ROUTE|REPORT|SLOT|REVIEW|HIRE) /) {
+    k146=$0
+    sub(/^.*\. SIHAI146 /,"",k146)
+    split(k146,a146," ")
+    note132["146 " a146[1] " " a146[2]]++
+    note132["route146"]++
+  }
   if (/\. SIHAI89 MUSTER eligible /) note132["eligible145"]++
   if (/\. SIHAI145 (HEARING|MUSTER|ARM) / || /\. SIHAI129 POOL /) {
     k145=$0
@@ -510,6 +517,10 @@ END {
   printf "本版新局 %d，首个 AI 登记 %d，民主复议排队 %d、批准 %d。\n",start,registerAI,queue,vote
   printf "动员落空后的提名 %d，观察入选 %d，绑定宣称回读 %d（独立统计）。\n",prep130,follow130,seen130
   printf "调查到期仍缺资料且未匹配 %d，分项暂停 %d，结案后条约情报有效 %d。\n",miss130,rest130,terms130
+  if (note132["route146"]) {
+    print "谍报线人。TRY 是派遣请求，VERIFIED 表示同一行动确认类型和数量，END 区分结案与取消。报告标记仍需核对情报更新。"
+    for (k146 in note132) if (k146 ~ /^146 /) printf "  %s %d\n",substr(k146,5),note132[k146]
+  }
   if (note132["route145"]) {
     printf "年度动员初筛通过 %d 次。HEARING 按每次未通过的首个原因统计，POOL 按邻国逐对统计。重算不能证明宣战。\n",note132["eligible145"]
     for (k145 in note132) if (k145 ~ /^145 /) printf "  %s %d\n",substr(k145,5),note132[k145]

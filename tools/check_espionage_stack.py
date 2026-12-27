@@ -302,6 +302,16 @@ def check_final_menus(game, root, order):
     if {(s,a,p) for s,a,p in selected if p.startswith('sh109_')} != indirect:
         raise ValueError('Unexpected indirect intervention menu')
     policies = dict(rows(tables[POLICIES]))
+    if {(s,a) for s,a,p in selected if p=='sh146_hire'}!={(s,'operation_acquire_asset') for s in peace}:
+        raise ValueError('Review eight peacetime recruitment slots')
+    old=''.join(policies['until_max_network_cap_policy'].split())
+    fresh=''.join(policies['sh146_hire'].split())
+    if (old!='weight={modifier={is_spynetwork_max_level<100weight=60}}' or
+            not fresh.startswith(old[:-1]+'modifier={has_spynetwork_flag=sh146_vacancyis_spynetwork_max_level<100') or
+            fresh.count('modifier=')!=2 or not fresh.endswith('factor=1.5}}') or
+            'num_espionage_assets=0has_nemesis=yessh114_can_probe=yes' not in fresh or
+            'is_spynetwork_level>=30has_available_spy_power>=30' not in fresh):
+        raise ValueError('Review recruitment capacity, budget or network conditions')
 
     def direct(body):
         # A guard inside NOT, OR or another scope cannot authorize a score.
@@ -513,12 +523,37 @@ def check_receipts(adapter, creation=False, *, operation_root=None):
         # the question on the same operation and kept cancellation separate.
         def event(path, key, provider):
             events = [body for kind, body in top(code((provider/'events'/path).read_bytes()))
-                      if kind.endswith('_event') and re.search(r'\bid\s*=\s*'+re.escape(key)+r'\b',body)]
+                      if kind.endswith('_event') and re.match(r'\s*id\s*=\s*'+re.escape(key)+r'\b',body)]
             if len(events) != 1:
                 raise ValueError('Missing or duplicate inquiry event '+key)
             return ' '.join(events[0].split())
 
         create = event('sihai_operation92.txt','sihaioperation92.1',operation_root or adapter)
+        assign = event('sihai_operation92.txt','sihaioperation92.7',operation_root or adapter)
+        expect(create,'has_nemesis = yes','spynetwork = { sh114_context = yes }',
+               'set_espionage_operation_flag = sh146_owner@root.owner',
+               'set_espionage_operation_flag = sh146_peer@root.spynetwork.target',
+               'espionage_operation_event = { id = sihaioperation92.7 days = 1 }')
+        expect(assign,'trigger = { has_espionage_operation_flag = sh146_pending }',
+               'immediate = { remove_espionage_operation_flag = sh146_pending',
+               'has_nemesis = yes sh78_related = yes sh86_link = yes',
+               'has_espionage_operation_flag = sh146_owner@root.owner',
+               'has_espionage_operation_flag = sh146_peer@root.spynetwork.target',
+               'num_espionage_assets > 0','sh_probe28_station = yes is_running_espionage_operation = yes',
+               'any_espionage_operation = { is_same_value = root } NOT = { any_espionage_operation = { NOT = { is_same_value = root } } }',
+               'spynetwork = { num_espionage_assets > 0 } } sh146_select = yes')
+        if (create.count('id = sihaioperation92.7')!=1 or assign.count('sh146_select = yes')!=1
+                or assign.count('espionage_operation_event =') or 'sh146_receipt' in chapter):
+            raise ValueError('Expected one delayed assignment and no chapter retry')
+        expect(finish,'sh146_report = yes sh146_receipt = { PHASE = finished }')
+        expect(cancel,'sh146_receipt = { PHASE = cancelled }')
+        staffing=code(((operation_root or adapter)/'common/scripted_effects/sihai_assets146.txt').read_bytes())
+        dispatch=' '.join(dict(top(staffing))['sh146_assign'].split())
+        expect(dispatch,'assign_espionage_asset = $TYPE$ if = { limit = { num_espionage_assets = 1 has_espionage_asset = $TYPE$ }',
+               'set_espionage_operation_flag = sh146_used')
+        if (staffing.count('assign_espionage_asset =')!=1 or
+                re.search(r'\b(?:unassign_espionage_asset|create_espionage_asset|destroy_espionage_asset|add_intel(?:_report)?|add_resource|random_list)\s*=',staffing)):
+            raise ValueError('Staff only existing operations from the same network')
         expire = event('sihai_retry130.txt','sihairetry130.1',adapter)
         mismatch = ('if = { limit = { has_espionage_type = operation_gather_information sh86_nomination = yes '
                     'owner = { NOT = { sh130_open = { PEER = root.spynetwork.target } } } } '

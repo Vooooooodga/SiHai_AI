@@ -88,19 +88,57 @@ sh_mandate28_needs_comparison = {
         AND = { is_egalitarian = yes has_country_flag = sh_bloc_changed }
     }
 }
-sh_mandate28_peer_affordable = {
-    # Exclude a truce-bound rival as grounds for this extra claims budget.
-    # Vanilla can still make its own legal claims. A prior victory is not intel.
-    OR = { sh_028_active = no NOT = { has_truce = $PEER$ } }
-    # At peace a claim on an ordinary neighbour needs unrestricted wars.
-    # The gestalt exception must be visible to the claimant.
+# Claimant scope, PEER is the same neighbour at review, selection, spending
+# and receipt. This is a peacetime spending test, not a system claim grant.
+sh_claim146_policy = {
+    has_communications = $PEER$
+    NOT = { has_valid_civic = civic_machine_assimilator }
+    # The collection's Expanded Base also bars the parasitic claimant.
+    NAND = { has_global_flag = undercoat_active has_government = gov_parasitic_overmind }
     OR = {
         has_policy_flag = unrestricted_wars
         AND = {
             has_intel = { who = $PEER$ intel = ethics }
-            $PEER$ = { is_gestalt = yes }
+            NOT = { has_stale_intel = { who = $PEER$ intel = ethics } }
+            $PEER$ = { has_ethic = ethic_gestalt_consciousness }
+        }
+        # In this collection is_exp_cooperative is always false (Base
+        # compatibility shim). Keep the standalone game on its own rule.
+        AND = {
+            has_global_flag = undercoat_active
+            has_policy_flag = liberation_wars
+            has_authority = auth_democratic
+            has_valid_ai_personality = yes
+            has_ai_personality = democratic_crusaders
+            has_intel = { who = $PEER$ intel = authority }
+            NOT = { has_stale_intel = { who = $PEER$ intel = authority } }
+            $PEER$ = { NOT = { has_authority = auth_democratic } }
         }
     }
+    # Ordinary speakers cannot claim a known total-war neighbour. Unknown
+    # civics are not evidence for a veto. Do not read a hidden government.
+    if = {
+        limit = {
+            has_intel = { who = $PEER$ intel = civics }
+            NOT = { has_stale_intel = { who = $PEER$ intel = civics } }
+        }
+        $PEER$ = {
+            NOR = {
+                has_valid_civic = civic_hive_devouring_swarm
+                has_valid_civic = civic_fanatic_purifiers
+                has_valid_civic = civic_machine_terminator
+                has_valid_civic = civic_machine_assimilator
+                has_valid_civic = civic_scorched_earth
+                has_valid_civic = civic_hive_scorched_earth
+            }
+        }
+    }
+}
+sh_mandate28_peer_affordable = {
+    # Exclude a truce-bound rival as grounds for this extra claims budget.
+    # Vanilla can still make its own legal claims. A prior victory is not intel.
+    OR = { sh_028_active = no NOT = { has_truce = $PEER$ } }
+    sh_claim146_policy = { PEER = $PEER$ }
     OR = {
         AND = {
             sh_mandate28_needs_comparison = no

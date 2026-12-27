@@ -216,6 +216,66 @@ espionage_operation_event = {
                 spynetwork.target = { log = "SIHAI92 CREATE pair_only [Root.Owner.GetName] / [This.GetName]" }
             }
             else = { spynetwork.target = { log = "SIHAI92 CREATE outside [Root.Owner.GetName] / [This.GetName]" } }
+            # Preserve a paid operation's actual question. Let the engine
+            # finish its own assignments before looking for an empty slot.
+            if = {
+                limit = {
+                    has_nemesis = yes
+                    owner = { has_communications = root.spynetwork.target }
+                    spynetwork.target = { is_country_type = default }
+                    OR = {
+                        has_espionage_operation_flag = sh86_matched
+                        has_espionage_operation_flag = sh79_observed
+                        AND = {
+                            has_espionage_type = operation_gather_information
+                            NOT = { has_espionage_operation_flag = sh92_checked }
+                            spynetwork = { sh114_context = yes }
+                            OR = {
+                                has_espionage_operation_flag = sh120_gap@root.spynetwork.target
+                                owner = { NOT = { sh_trend_fresh = { PEER = root.spynetwork.target INTEL = diplomatic_pacts } } }
+                            }
+                        }
+                    }
+                }
+                if = {
+                    limit = { num_espionage_assets > 0 }
+                    log = "SIHAI146 ASSET occupied"
+                }
+                else = {
+                    set_espionage_operation_flag = sh146_pending
+                    set_espionage_operation_flag = sh146_owner@root.owner
+                    set_espionage_operation_flag = sh146_peer@root.spynetwork.target
+                    if = {
+                        limit = { spynetwork.target = { is_ai = no } }
+                        set_espionage_operation_flag = sh146_human
+                    }
+                    if = {
+                        limit = {
+                            NOR = {
+                                has_espionage_operation_flag = sh86_matched
+                                has_espionage_operation_flag = sh79_observed
+                            }
+                        }
+                        set_espionage_operation_flag = sh146_independent
+                    }
+                    if = {
+                        limit = {
+                            has_espionage_type = operation_gather_information
+                            OR = {
+                                has_espionage_operation_flag = sh130_terms@root.spynetwork.target
+                                has_espionage_operation_flag = sh103_terms@root.spynetwork.target
+                                AND = {
+                                    has_espionage_operation_flag = sh146_independent
+                                    owner = { NOT = { sh_trend_fresh = { PEER = root.spynetwork.target INTEL = diplomatic_pacts } } }
+                                }
+                            }
+                        }
+                        set_espionage_operation_flag = sh146_treaty
+                    }
+                    espionage_operation_event = { id = sihaioperation92.7 days = 1 }
+                    log = "SIHAI146 ASSET queued"
+                }
+            }
         }
         else = {
             set_espionage_operation_flag = sh92_unknown
@@ -226,6 +286,82 @@ espionage_operation_event = {
             limit = { NOT = { has_espionage_operation_flag = sh92_checked } }
             set_espionage_operation_flag = sh92_checked
         }
+    }
+}
+
+# Operation ROOT only. Never move an asset between two operations or
+# retry after a failed assignment. No campaign-wide network polling.
+espionage_operation_event = {
+    id = sihaioperation92.7
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = { has_espionage_operation_flag = sh146_pending }
+    immediate = {
+        remove_espionage_operation_flag = sh146_pending
+        if = {
+            limit = {
+                has_nemesis = yes
+                sh78_related = yes
+                sh86_link = yes
+                has_espionage_operation_flag = sh146_owner@root.owner
+                has_espionage_operation_flag = sh146_peer@root.spynetwork.target
+                has_espionage_operation_flag = sh92_checked
+                NOT = { has_espionage_operation_flag = sh78_seen }
+                owner = {
+                    has_communications = root.spynetwork.target
+                    NOT = { has_country_flag = sh_cancel@root.spynetwork.target }
+                }
+                spynetwork.target = {
+                    is_country_type = default
+                    OR = {
+                        AND = { is_ai = yes root = { NOT = { has_espionage_operation_flag = sh146_human } } }
+                        AND = { is_ai = no root = { has_espionage_operation_flag = sh146_human } }
+                    }
+                }
+                OR = {
+                    has_espionage_operation_flag = sh86_matched
+                    has_espionage_operation_flag = sh79_observed
+                    AND = {
+                        has_espionage_operation_flag = sh146_independent
+                        has_espionage_type = operation_gather_information
+                        spynetwork = { sh114_context = yes }
+                    }
+                }
+            }
+            if = {
+                limit = { num_espionage_assets > 0 }
+                log = "SIHAI146 ASSET already_staffed"
+            }
+            else_if = {
+                limit = {
+                    spynetwork = {
+                        sh_probe28_station = yes
+                        is_running_espionage_operation = yes
+                        any_espionage_operation = { is_same_value = root }
+                        NOT = { any_espionage_operation = { NOT = { is_same_value = root } } }
+                    }
+                }
+                if = {
+                    limit = { spynetwork = { num_espionage_assets > 0 } }
+                    sh146_select = yes
+                }
+                else = {
+                    if = {
+                        limit = {
+                            has_espionage_type = operation_gather_information
+                            OR = {
+                                has_espionage_operation_flag = sh120_gap@root.spynetwork.target
+                                has_espionage_operation_flag = sh146_treaty
+                            }
+                        }
+                        set_espionage_operation_flag = sh146_vacant
+                    }
+                    log = "SIHAI146 ASSET empty"
+                }
+            }
+            else = { log = "SIHAI146 ASSET unavailable" }
+        }
+        else = { log = "SIHAI146 ASSET invalidated" }
     }
 }
 

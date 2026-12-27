@@ -341,6 +341,13 @@ sh141_station_witness = {
     fleet = { is_mobile = no }
     ship = { is_designable = no }
 }
+# Ship scope. Ordinary small missiles are not a starbase swarmer sighting.
+sh141_station_swarmer = {
+    OR = {
+        has_component = SWARMER_MISSILE_1
+        has_component = SWARMER_MISSILE_2
+    }
+}
 sh_refit_output = {
     exists = owner
     owner = { has_country_flag = sh_refit_watch sh_active = yes }
