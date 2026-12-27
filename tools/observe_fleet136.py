@@ -9,12 +9,33 @@ No fleet order, saved event target, recurring pulse or player-facing effect.
 import re
 from pathlib import Path
 
-from prepare_dpe46 import block, masked, need
-
-_HULLS = ('corvette', 'frigate', 'destroyer', 'cruiser', 'battleship', 'titan')
+from prepare_dpe46 import block, compact, masked, need
 
 
-_HOOKS = """on_ship_destroyed_victim = { events = { sihaiobserve136.1 } }
+def _family_tests(triggers: Path):
+    """Use the refit taxonomy without reading a concurrent refit case's flags."""
+    arsenal = (triggers / 'sihai_arsenal.txt').read_text(encoding='utf-8-sig')
+    refit = (triggers / 'sihai_refit.txt').read_text(encoding='utf-8-sig')
+    standard = masked(block(arsenal, 'sh_warship'))
+    hull = masked(block(refit, 'sh_refit28_hull'))
+    bio = masked(block(refit, 'sh_refit64_bio_hull'))
+    direct = re.findall(r'\bis_ship_size\s*=\s*(\w+)', standard + hull + bio)
+    growing = re.findall(r'\bsh_refit64_bio\s*=\s*\{\s*FAMILY\s*=\s*(\w+)\s*\}', bio)
+    tests = {size: f'is_ship_size = {size}' for size in direct}
+    tests.update({family: f'sh_refit64_bio = {{ FAMILY = {family} }}' for family in growing})
+    # Separate ordinary, living and Cosmogenesis hulls even for similar names.
+    # A grown living hull and a new stage-one hull share just their own family.
+    # Anchor the definition at column zero to skip indented calls in this file.
+    match = compact(block(refit, '^sh_refit64_match'))
+    need(len(direct) == 14 and len(growing) == 4 and len(tests) == 18 and
+         'sh_warship=yes' in compact(hull) and 'sh_refit64_bio_hull=yes' in compact(hull) and
+         match.count('sh_refit64_lost_') == len(tests) and
+         all(compact(f'AND = {{ {test} $COUNTRY$ = {{ has_country_flag = sh_refit64_lost_{key} }} }}')
+             in match for key, test in tests.items()), 'Recheck observer families against refit triggers')
+    return tests
+
+
+_HOOKS = """on_ship_destroyed_victim = { events = { sihaiobserve136.1 sihaiobserve136.7 } }
 on_ship_built = { events = { sihaiobserve136.2 } }
 on_ship_enter_fleet = { events = { sihaiobserve136.3 } }
 on_fleet_combat_joined_attacker = { events = { sihaiobserve136.4 } }
@@ -40,12 +61,10 @@ country_event = {
         is_at_war_with = from
         exists = fromfrom
         fromfrom = {
-            sh_warship = yes
             sh_refit28_own = { COUNTRY = root }
             fleet = {
                 any_owned_ship = {
                     NOT = { is_same_value = fromfrom }
-                    sh_warship = yes
                     sh_refit28_own = { COUNTRY = root }
                 }
             }
@@ -57,8 +76,14 @@ country_event = {
             set_timed_global_flag = { flag = sh136_gap days = 390 }
             set_timed_global_flag = { flag = sh136_live days = 190 }
             set_timed_global_flag = { flag = sh136_for@root days = 190 }
+            # Constant sample marks are only for independent inspection.
+            # Event matching still requires both directions of object identity.
+            set_timed_country_flag = { flag = sh136_sample_owner days = 190 }
             set_timed_country_flag = { flag = sh136_origin@fromfrom.fleet days = 190 }
-            fromfrom.fleet = { set_timed_fleet_flag = { flag = sh136_origin@root days = 190 } }
+            fromfrom.fleet = {
+                set_timed_fleet_flag = { flag = sh136_sample_origin days = 190 }
+                set_timed_fleet_flag = { flag = sh136_origin@root days = 190 }
+            }
             # remember class
             log = "SIHAI136 FLEET open"
             country_event = { id = sihaiobserve136.5 days = 180 }
@@ -77,8 +102,8 @@ ship_event = {
         exists = owner
         has_global_flag = sh136_for@root.owner
         owner = { NOT = { has_country_flag = sh136_built } sh_028_active = yes }
-        sh_warship = yes
         sh_refit28_own = { COUNTRY = root.owner }
+        sh_refit68_new_hull = yes
     }
     immediate = {
         if = {
@@ -87,6 +112,7 @@ ship_event = {
                 exists = fleet
                 owner = { NOT = { has_country_flag = sh136_built } }
             }
+            set_timed_ship_flag = { flag = sh136_sample_hull days = 190 }
             set_timed_ship_flag = { flag = sh136_hull@root.owner days = 190 }
             owner = {
                 set_timed_country_flag = { flag = sh136_hull@root days = 190 }
@@ -121,6 +147,7 @@ fleet_event = {
         exists = from
         owner = {
             has_country_flag = sh136_built
+            NOT = { has_country_flag = sh136_lost }
             NOT = { has_country_flag = sh136_joined }
             has_country_flag = sh136_origin@root
             has_country_flag = sh136_hull@from
@@ -154,6 +181,7 @@ fleet_event = {
         has_global_flag = sh136_for@root.owner
         owner = {
             has_country_flag = sh136_built
+            NOT = { has_country_flag = sh136_lost }
             NOT = { has_country_flag = sh136_fought_origin }
             sh_028_active = yes
         }
@@ -206,10 +234,14 @@ country_event = {
     }
     immediate = {
         set_timed_global_flag = { flag = sh136_done days = 190 }
+        set_timed_country_flag = { flag = sh136_sample_closed days = 190 }
         if = {
             limit = {
                 sh_028_active = yes
+                has_country_flag = sh136_sample_owner
+                has_country_flag = sh136_sample_closed
                 any_owned_fleet = {
+                    has_fleet_flag = sh136_sample_origin
                     has_fleet_flag = sh136_origin@root
                     root = { has_country_flag = sh136_origin@prev }
                     sh_refit28_national = { COUNTRY = root }
@@ -217,7 +249,9 @@ country_event = {
                 }
                 OR = {
                     NOT = { has_country_flag = sh136_built }
+                    has_country_flag = sh136_lost
                     any_owned_ship = {
+                        has_ship_flag = sh136_sample_hull
                         has_ship_flag = sh136_hull@root
                         root = { has_country_flag = sh136_hull@prev }
                         sh_refit28_own = { COUNTRY = root }
@@ -227,11 +261,14 @@ country_event = {
             if = {
                 limit = {
                     has_country_flag = sh136_built
+                    NOT = { has_country_flag = sh136_lost }
                     NOT = { has_country_flag = sh136_joined }
                     any_owned_fleet = {
                         has_fleet_flag = sh136_origin@root
+                        has_fleet_flag = sh136_sample_origin
                         root = { has_country_flag = sh136_origin@prev }
                         any_owned_ship = {
+                            has_ship_flag = sh136_sample_hull
                             has_ship_flag = sh136_hull@root
                             root = { has_country_flag = sh136_hull@prev }
                             sh_refit28_own = { COUNTRY = root }
@@ -260,8 +297,35 @@ country_event = {
     }
     immediate = {
         set_timed_global_flag = { flag = sh136_done days = 190 }
+        set_timed_country_flag = { flag = sh136_sample_closed days = 190 }
         log = "SIHAI136 FLEET invalid"
         log = "SIHAI136 FLEET close"
+    }
+}
+
+# ROOT is the victim country again. Count the marked hull only, including
+# later growth. No assumption about the assailant or why the ship was lost.
+country_event = {
+    id = sihaiobserve136.7
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        has_global_flag = sh136_live
+        NOT = { has_global_flag = sh136_done }
+        has_global_flag = sh136_for@root
+        has_country_flag = sh136_built
+        NOT = { has_country_flag = sh136_lost }
+        sh_028_active = yes
+        exists = fromfrom
+        has_country_flag = sh136_hull@fromfrom
+        fromfrom = {
+            has_ship_flag = sh136_hull@root
+            sh_refit28_own = { COUNTRY = root }
+        }
+    }
+    immediate = {
+        set_timed_country_flag = { flag = sh136_lost days = 190 }
+        log = "SIHAI136 FLEET lost"
     }
 }
 """
@@ -276,10 +340,7 @@ def trace_fleet136(mod: Path):
     need(start.is_file() and not start.is_symlink() and start.stat().st_nlink == 1 and
          'SIHAI85 ROSTER' in cast.read_text(encoding='utf-8-sig') and
          not hooks.exists() and not events.exists(), 'Require a fresh observer copy for fleet observations')
-    arsenal = (mod / 'common/scripted_triggers/sihai_arsenal.txt').read_text(encoding='utf-8-sig')
-    warship = masked(block(arsenal, 'sh_warship'))
-    sizes = re.findall(r'\bis_ship_size\s*=\s*(\w+)', warship)
-    need(sorted(sizes) == sorted(_HULLS), 'Recheck observer hull classes against sh_warship')
+    families = _family_tests(mod / 'common/scripted_triggers')
     data = start.read_bytes()
     need(b'SIHAI136 FLEET' not in data, 'Fleet observation already present')
     for marker in (b'log = "SIHAI START 1.1.0 single player"', b'log = "SIHAI NATIVE RESUME 1.1.0"'):
@@ -288,12 +349,12 @@ def trace_fleet136(mod: Path):
     # Track the first delivery regardless of class. Waiting for the right
     # class would bias the measurement toward apparently successful cases.
     remember = '\n            '.join(
-        f'if = {{ limit = {{ fromfrom = {{ is_ship_size = {size} }} }} '
-        f'set_timed_country_flag = {{ flag = sh136_size_{size} days = 190 }} }}'
-        for size in _HULLS)
+        f'if = {{ limit = {{ fromfrom = {{ {test} }} }} '
+        f'set_timed_country_flag = {{ flag = sh136_size_{family} days = 190 }} }}'
+        for family, test in families.items())
     matches = '\n                    '.join(
-        f'AND = {{ has_country_flag = sh136_size_{size} root = {{ is_ship_size = {size} }} }}'
-        for size in _HULLS)
+        f'AND = {{ has_country_flag = sh136_size_{family} root = {{ {test} }} }}'
+        for family, test in families.items())
     compare = ('if = { limit = { OR = {\n                    '+matches+
                '\n                } } log = "SIHAI136 FLEET sameclass" }')
     script = _EVENTS.replace('# remember class',remember).replace('# compare class',compare)

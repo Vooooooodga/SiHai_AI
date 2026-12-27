@@ -1,0 +1,344 @@
+// Offline diagnostics for a *single* authorized text gamestate on stdin.
+// Never locates archives, writes files, controls the game or feeds the mod.
+#include <algorithm>
+#include <array>
+#include <charconv>
+#include <cstdint>
+#include <iostream>
+#include <map>
+#include <optional>
+#include <set>
+#include <stdexcept>
+#include <string>
+#include <string_view>
+#include <utility>
+
+namespace {
+using Text = std::string_view;
+using Id = std::uint32_t;
+using Ids = std::set<Id>;
+using Counts = std::map<Id, std::uint64_t>;
+constexpr Id null_id = 4294967295U;
+
+struct Invalid : std::runtime_error {
+    using std::runtime_error::runtime_error;
+};
+void check(bool ok, const char* message) {
+    if (!ok) throw Invalid(message);
+}
+bool space(char c) { return c==' ' || c=='\t' || c=='\n' || c=='\r'; }
+Text unquote(Text t) {
+    if (t.size()>=2 && t.front()=='"' && t.back()=='"') return t.substr(1,t.size()-2);
+    return t;
+}
+Id number(Text t, bool nullable=false) {
+    t = unquote(t);
+    check(!t.empty() && t.size()<=10, "编号或数量缺失");
+    Id value=0;
+    auto result=std::from_chars(t.data(),t.data()+t.size(),value);
+    check(result.ec==std::errc{} && result.ptr==t.data()+t.size() &&
+          (nullable || value!=null_id), "编号或数量无效");
+    return value;
+}
+void validate_date(Text date) {
+    auto dot=date.find('.');
+    check(dot>=1 && dot<=6 && number(date.substr(0,dot))>0,"年份无法识别");
+    date.remove_prefix(dot+1);
+    dot=date.find('.');
+    check(dot>=1 && dot<=2 && date.size()>dot+1 && date.size()<=dot+3,"日期无法识别");
+    auto month=number(date.substr(0,dot)), day=number(date.substr(dot+1));
+    check(month>=1 && month<=12 && day>=1 && day<=30,"日期超出游戏日历");
+}
+
+// Hold views into the input. Skip quoted braces, comments and nested tables
+// without tokenizing personal names or retaining their values in reports.
+struct Cursor {
+    Text rest;
+    void skip() {
+        while (!rest.empty()) {
+            if (space(rest.front())) rest.remove_prefix(1);
+            else if (rest.front()=='#') rest.remove_prefix(std::min(rest.size(),rest.find_first_of("\r\n")));
+            else break;
+        }
+    }
+    Text next() {
+        skip();
+        check(!rest.empty(), "缺少值");
+        std::size_t n=0;
+        if (rest.front()=='{' || rest.front()=='"') {
+            int depth=0;
+            bool quoted=false;
+            do {
+                check(n<rest.size(), "文本块或引号未结束");
+                char c=rest[n++];
+                if (quoted && c=='\\') {
+                    check(n<rest.size(), "转义未结束");
+                    ++n;
+                } else if (c=='"') quoted=!quoted;
+                else if (!quoted && c=='#') {
+                    while (n<rest.size() && rest[n]!='\n' && rest[n]!='\r') ++n;
+                } else if (!quoted && c=='{') check(++depth<=128, "层级过深");
+                else if (!quoted && c=='}') --depth;
+            } while (depth || quoted);
+        } else {
+            n=rest.find_first_of(" \t\r\n#{}=\"");
+            if (n==Text::npos) n=rest.size();
+            check(n>0, "无效的条目");
+        }
+        const auto token=rest.substr(0,n);
+        rest.remove_prefix(n);
+        return token;
+    }
+};
+
+Text contents(Text t) {
+    check(t.size()>=2 && t.front()=='{' && t.back()=='}', "未找到预期的数据块");
+    return t.substr(1,t.size()-2);
+}
+template<class F> void each(Text entries, F visit) {
+    Cursor in{entries};
+    while (true) {
+        in.skip();
+        if (in.rest.empty()) break;
+        auto key=in.next();
+        in.skip();
+        if (!in.rest.empty() && in.rest.front()=='=') {
+            in.rest.remove_prefix(1);
+            visit(unquote(key),in.next());
+        } else visit(Text{},key); // lists include anonymous rows
+    }
+}
+Text field(Text block, Text key) {
+    if (block.empty()) return {};
+    Text found;
+    each(contents(block),[&](Text k, Text val) {
+        if (k!=key) return;
+        check(found.empty(),"关键字段重复");
+        found=val;
+    });
+    return found;
+}
+using Rows = std::map<Id,Text>;
+Rows rows(Text table) {
+    Rows out;
+    each(contents(table),[&](Text key,Text value) {
+        check(out.size()<1000000,"表格过大");
+        check(out.emplace(number(key),value).second,"重复的对象编号");
+    });
+    return out;
+}
+Text live(const Rows& table, Id id) {
+    auto it=table.find(id);
+    check(it!=table.end() && it->second.front()=='{',"引用对象缺失或已经消失");
+    return it->second;
+}
+Ids list(Text block, Text member={}) {
+    Ids ids;
+    each(contents(block),[&](Text k, Text v) {
+        check(k.empty(),"无法识别列表格式");
+        check(ids.size()<1000000 && ids.insert(number(member.empty()?v:field(v,member))).second,
+              "列表过大或编号重复");
+    });
+    return ids;
+}
+bool marked(Text obj, Text flag) {
+    return !field(field(obj,"flags"),flag).empty();
+}
+std::optional<Id> sample(const Rows& table, Text flag) {
+    std::optional<Id> id;
+    for (auto [key,value] : table) {
+        if (value.front()!='{' || !marked(value,flag)) continue;
+        check(!id,"观察对象不唯一");
+        id=key;
+    }
+    return id;
+}
+
+// Map an actual hull back to its design. Don't infer a design from its name.
+Id actual_design(Text ship) {
+    Text primary=field(field(ship,"ship_design_implementation"),"design");
+    Text secondary=field(ship,"ship_design");
+    if (!primary.empty() && !secondary.empty())
+        check(number(primary)==number(secondary),"同舰设计编号冲突");
+    return number(primary.empty()?secondary:primary);
+}
+
+void new_hull(Text country, Id origin, const Ids& owned, const Rows& ships, const Rows& fleets) {
+    auto built=sample(ships,"sh136_sample_hull");
+    bool recorded=marked(country,"sh136_built"), lost=marked(country,"sh136_lost");
+    if (!built) {
+        check(recorded==lost,"国家完工和损失记录与舰体标记不一致");
+        std::cout << (lost ? "国家已记入新舰再损，当前没有标记舰体。\n" :
+                             "未观察到有效的新舰标记。\n");
+        return;
+    }
+    check(recorded && !lost,"舰体标记与国家记录不一致");
+    auto current=number(field(live(ships,*built),"fleet"));
+    check(owned.count(current) && list(field(live(fleets,current),"ships")).count(*built),
+          "无法确认新舰所属国或当前舰队名册");
+    std::cout << "标记新舰 " << *built << "，当前舰队 " << current
+              << (current==origin ? "，在原舰队名册中。\n" : "，本次记录中属于另一支本国舰队。\n");
+}
+
+void composition(Text tpl, const Rows& ships, const Ids& present) {
+    Counts planned, actual;
+    // Public parser documentation shows this layout, but versions may differ.
+    // Only summarize if all rows, counts and design ids are unambiguous.
+    each(contents(field(tpl,"fleet_template_design")),[&](Text k,Text v) {
+        check(k.empty(),"模板行格式未知");
+        auto design=number(field(v,"design")), count=number(field(v,"count"));
+        check(count<=100000 && planned.emplace(design,count).second,"模板重复或数量异常");
+    });
+    check(!planned.empty(),"模板没有可识别的目标数");
+    for (Id id : present) ++actual[actual_design(live(ships,id))];
+    std::uint64_t total=0;
+    for (auto [design,count] : planned) total+=count;
+    std::cout << "模板目标数 " << total << "，现役名册数 " << present.size()
+              << "。尚未核减在建、在途或改装。\n";
+    for (auto [design,count] : planned) {
+        std::cout << "设计 " << design << "，目标 " << count << "，现役 " << actual[design] << "。\n";
+    }
+    for (auto [design,count] : actual) {
+        if (!planned.count(design)) std::cout << "模板外设计 " << design << "，现役 " << count << "。\n";
+    }
+}
+
+// Only consider shipyard_build_queue. A base's own build_queue can contain
+// buildings and modules. Never equate a queue item with a reinforcement.
+void shipyards(Text stations, Text construction, Id owner, const Ids& owned, const Rows& ships,
+               const Rows& fleets) {
+    auto bases=rows(field(stations,"starbases"));
+    auto queues=rows(field(field(construction,"queue_mgr"),"queues"));
+    auto items=rows(field(field(construction,"item_mgr"),"items"));
+    Ids seen_queues, seen_items;
+    std::size_t found=0, unknown=0, unassigned=0;
+    for (auto [base,b] : bases) {
+        if (b.front()!='{') continue;
+        auto ref=field(b,"shipyard_build_queue");
+        if (ref.empty()) continue;
+        const Id qid=number(ref,true);
+        if (qid==null_id) continue;
+        Id station=0, sf=0;
+        try {
+            station=number(field(b,"station"));
+            sf=number(field(live(ships,station),"fleet"));
+        } catch (const Invalid&) {
+            ++unassigned;
+            continue;
+        }
+        if (!owned.count(sf)) continue;
+        check(list(field(live(fleets,sf),"ships")).count(station),"基地舰队名册不一致");
+        auto queue=live(queues,qid);
+        check(number(field(queue,"owner"))==owner,"本国基地与船坞队列所有者不一致");
+        check(seen_queues.insert(qid).second,"船坞队列被重复引用");
+        ++found;
+        auto entries=field(queue,"items");
+        if (entries.empty()) {
+            ++unknown;
+            continue;
+        }
+        auto refs=list(entries);
+        for (Id item : refs) {
+            live(items,item);
+            check(seen_items.insert(item).second,"一个项目出现在多个船坞位置");
+        }
+        std::cout << "基地 " << base << "，船坞队列 " << qid << "，可回查项目 " << refs.size()
+                  << "，按编号列出";
+        for (Id item : refs) std::cout << " #" << item;
+        std::cout << "。\n";
+    }
+    check(!unassigned, "存在无法确认归属的基地，已排除");
+    check(found>0 && unknown==0, "未找到本国可核对的船坞或部分队列缺少项目表");
+}
+
+bool audit(Text data, std::optional<std::pair<Id,Id>> pair) {
+    std::map<Text,Text> sections;
+    each(data,[&](Text k,Text v) {
+        if (k=="country" || k=="fleet" || k=="ships" || k=="fleet_template" ||
+            k=="version" || k=="date" || k=="starbase_mgr" || k=="construction")
+            check(sections.emplace(k,v).second,"顶层字段重复");
+    });
+    auto version=unquote(sections["version"]), date=unquote(sections["date"]);
+    auto split=version.find_last_of(" ");
+    if (split!=Text::npos) version.remove_prefix(split+1);
+    check(version=="v4.6.2" || version=="4.6.2","仅接受能识别的 4.6.2 文本");
+    validate_date(date);
+    auto countries=rows(sections["country"]), fleets=rows(sections["fleet"]), ships=rows(sections["ships"]);
+    Id owner, origin;
+    if (pair) {
+        owner=pair->first;
+        origin=pair->second;
+        std::cout << "手工指定对象，无法证明 AI 身份、损舰或观察期。\n";
+    } else {
+        auto c=sample(countries,"sh136_sample_owner"), f=sample(fleets,"sh136_sample_origin");
+        check(c && f,"缺少本案国家或原舰队标记");
+        owner=*c;
+        origin=*f;
+        check(!marked(live(countries,owner),"sh136_sample_closed"),"该案已结束");
+    }
+    auto country=live(countries,owner), fleet=live(fleets,origin);
+    auto owned=list(field(field(country,"fleets_manager"),"owned_fleets"),"fleet");
+    check(owned.count(origin),"目标舰队不属于该国");
+    auto present=list(field(fleet,"ships"));
+    check(!present.empty(),"原舰队名册为空");
+    for (Id id : present)
+        check(number(field(live(ships,id),"fleet"))==origin,"名册与实舰不一致");
+    std::cout << "游戏日期 " << date << "，国家 " << owner << "，舰队 " << origin
+              << "，可双向核对的现役舰船 " << present.size() << "。\n";
+    bool complete=true;
+    if (!pair) {
+        try {
+            new_hull(country,origin,owned,ships,fleets);
+        } catch (const Invalid& e) {
+            complete=false;
+            std::cout << "新舰去向待核。" << e.what() << "。\n";
+        }
+    }
+    try {
+        auto tid=number(field(fleet,"fleet_template"));
+        auto templates=rows(sections["fleet_template"]);
+        auto tpl=live(templates,tid);
+        check(number(field(tpl,"fleet"))==origin &&
+              list(field(field(country,"fleet_template_manager"),"fleet_template")).count(tid),
+              "舰队与国家的模板编号不一致");
+        std::cout << "三方一致的模板编号 " << tid << "。\n";
+        composition(tpl,ships,present);
+    } catch (const Invalid& e) {
+        complete=false;
+        std::cout << "模板编制未知。" << e.what() << "。\n";
+    }
+    try {
+        shipyards(sections["starbase_mgr"],sections["construction"],owner,owned,ships,fleets);
+    } catch (const Invalid& e) {
+        complete=false;
+        std::cout << "船坞记录不完整。" << e.what() << "。\n";
+    }
+    std::cout << "项目尚未关联到增援目标，无法判断在途数量、付费或应补数量。\n";
+    return complete;
+}
+} // namespace
+
+int main(int argc, char** argv) {
+    if (!(argc==1 || (argc==4 && Text(argv[1])=="--pair"))) {
+        std::cerr << "sihai-fleet-state [--pair COUNTRY_ID FLEET_ID] < gamestate\n";
+        return 64;
+    }
+    try {
+        std::optional<std::pair<Id,Id>> pair;
+        if (argc==4) pair=std::make_pair(number(argv[2]),number(argv[3]));
+        std::ios::sync_with_stdio(false);
+        std::cin.tie(nullptr);
+        std::string input;
+        std::array<char,65536> buf{};
+        while (std::cin.read(buf.data(),buf.size()) || std::cin.gcount()) {
+            check(input.size()+std::cin.gcount()<=256u*1024*1024,"文本超过 256 MiB");
+            input.append(buf.data(),std::cin.gcount());
+        }
+        check(!std::cin.bad() && std::cin.eof() && input.find('\0')==std::string::npos,
+              "只接受完整的游戏状态纯文本");
+        return audit(input,pair) ? 0 : 3;
+    } catch (const Invalid& e) {
+        std::cerr << "停止核对。" << e.what() << "。\n";
+        return 2;
+    }
+}

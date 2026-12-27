@@ -46,20 +46,21 @@ bool parse(Text s, Record& r) {
     r.day = s.substr(0,end);
     if (!number(s,'.',year) || !number(s,'.',month) || !number(s,']',day)
         || year < 1 || year > 999999 || month < 1 || month > 12 || day < 1 || day > 30
-        || !take(s," Log effect, file: events/")) return false;
+        || !take(s," Log effect, ")) return false;
     r.serial = year*360 + (month-1)*30 + day-1;
+    if (!take(s,"file: events/")) return true; // date only, no evidence of delivery
     end = s.find(" line: ");
     if (end == Text::npos) return false;
     r.file = s.substr(0,end);
     s.remove_prefix(end+7);
-    if (!number(s,'.',line) || !take(s," ") || s.substr(0,5)!="SIHAI") return false;
+    if (!number(s,'.',line) || !take(s," ")) return false;
     r.message = s;
     return true;
 }
 
 struct Case {
-    int opened = 0;
-    bool built = false, joined = false, fought = false, invalid = false;
+    int opened = 0, built = 0, invalid = 0;
+    bool joined = false, fought = false, lost = false;
     bool same_class = false, together = false;
 };
 
@@ -69,6 +70,7 @@ struct Run {
     Count losses = 0, wartime = 0, before = 0, priority = 0, upgrades = 0;
     Count opened = 0, closed = 0, invalid = 0, stale = 0, incomplete = 0;
     Count built = 0, same_class = 0, joined = 0, fought = 0, together = 0;
+    Count first90 = 0, first90_same = 0, lost = 0, lost_after_join = 0;
     Count same_joined = 0, same_together = 0;
     Case active;
 
@@ -94,7 +96,13 @@ struct Run {
         if (!ready) { broken = true; return; }
         // A load starts a new timeline. A pending pre-load sample is excluded
         // until a fresh open, even when the new date is identical to the old.
-        if (resumed && !opened && s!="open") { ++stale; return; }
+        if (resumed && !opened && s!="open") {
+            if (r.serial-started > 180 || !(s=="built" || s=="sameclass" ||
+                s=="joined" || s=="fought" || s=="together" || s=="lost" ||
+                s=="close" || s=="invalid")) broken = true;
+            else ++stale;
+            return;
+        }
         if (s=="open") {
             if (previous_open && r.serial-previous_open < 390) broken = true;
             previous_open = r.serial;
@@ -107,21 +115,28 @@ struct Run {
         } else if (!active.opened || r.serial-active.opened > 180) {
             broken = true;
         } else if (s=="close") {
-            if (active.invalid) ++invalid;
+            if (active.invalid) {
+                if (active.invalid != r.serial) broken = true;
+                ++invalid;
+            }
             else if (r.serial-active.opened != 180) broken = true;
             else ++closed;
             active = {};
         } else if (active.invalid) {
             broken = true;
         } else if (s=="invalid") {
-            active.invalid = true;
+            active.invalid = r.serial;
+        } else if (active.lost) {
+            broken = true;
         } else if (s=="built" && !active.built) {
-            active.built = true;
+            active.built = r.serial;
             ++built;
-        } else if (s=="sameclass" && active.built && !active.same_class
+            if (r.serial-active.opened <= 90) ++first90;
+        } else if (s=="sameclass" && active.built==r.serial && !active.same_class
                    && !active.joined && !active.fought) {
             active.same_class = true;
             ++same_class;
+            if (r.serial-active.opened <= 90) ++first90_same;
         } else if (s=="joined" && active.built && !active.joined) {
             active.joined = true;
             ++joined;
@@ -133,6 +148,10 @@ struct Run {
             active.together = true;
             ++together;
             if (active.same_class) ++same_together;
+        } else if (s=="lost" && active.built) {
+            active.lost = true;
+            ++lost;
+            if (active.joined) ++lost_after_join;
         } else {
             broken = true;
         }
@@ -145,7 +164,7 @@ struct Run {
                   << "原有记录　战线损舰 " << losses << "，战时同类舰完工 " << wartime
                   << "，复议前完工 " << before << "，优先期完工 " << priority
                   << "，现役舰升级命令 " << upgrades << "。各项独立计数。\n";
-        if (broken) {
+        if (broken || active.invalid) {
             std::cerr << "日期、对象观察期或事件顺序不完整，停止归因。\n";
             return 2;
         }
@@ -162,6 +181,9 @@ struct Run {
                   << "，在任意本国舰队参战 " << fought << "，随原舰队参战 " << together << "。\n"
                   << "其中与损失舰种相同　交付 " << same_class << "，进入原舰队 " << same_joined
                   << "，随原舰队参战 " << same_together << "。\n"
+                  << "损失后 0 至 90 天完工 " << first90 << "，其中同类 " << first90_same
+                  << "。91 至 180 天完工 " << built-first90 << "，其中同类 " << same_class-first90_same << "。\n"
+                  << "确认新舰再损 " << lost << "，其中曾归队 " << lost_after_join << "。\n"
                   << "同一舰体的已发生事件保留，即使之后对象失效。未观察到不等于没有发生。\n";
         return incomplete || expired ? 2 : 0;
     }
